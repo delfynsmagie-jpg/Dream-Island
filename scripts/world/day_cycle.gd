@@ -1,0 +1,172 @@
+class_name DayCycle
+extends Node3D
+## Soleil, lune, couleurs du ciel et de la lumière selon l'heure (0 à 24).
+## Les teintes sont décrites par des images clés ; tout le reste est interpolé.
+
+## heure : zénith, horizon, lueur, force de la lueur, lumière, énergie, ambiance ciel, ambiance sol, nuage clair, nuage ombre, étoiles, nuit
+const KEYS := [
+	[0.0, "#141a45", "#2b3a78", "#3f4a92", 0.15, "#8fa6ff", 0.36, "#5b68b8", "#3b4080", "#5e6db3", "#333f7e", 1.0, 1.0],
+	[4.6, "#1d2558", "#4a5196", "#8a6fae", 0.45, "#8fa0f5", 0.32, "#626dba", "#454784", "#7a7fc0", "#454c8a", 0.85, 0.95],
+	[5.8, "#5a6cb8", "#f7b9a6", "#ff9d7c", 0.95, "#ffb394", 0.44, "#9c96cf", "#8a7198", "#ffd3c4", "#a58cbb", 0.25, 0.45],
+	[7.0, "#6fa5ea", "#ffe0c2", "#ffc28d", 0.80, "#ffd9ad", 0.74, "#b6bde8", "#b49ba2", "#fff0e2", "#c5bddd", 0.0, 0.0],
+	[9.5, "#4e92ee", "#cfeafd", "#fff0cf", 0.45, "#fff0d2", 0.86, "#bccaf4", "#bcaea6", "#ffffff", "#c6d6f2", 0.0, 0.0],
+	[13.0, "#3f86ec", "#c4e6fd", "#fff6de", 0.35, "#fff5e0", 0.90, "#bccbf6", "#c2b5aa", "#ffffff", "#c8d8f4", 0.0, 0.0],
+	[16.5, "#4a8be6", "#d9e9f6", "#ffe6b8", 0.55, "#ffe9c2", 0.85, "#bdc4ec", "#c0aca0", "#fffaf0", "#c9cfe8", 0.0, 0.0],
+	[18.8, "#5f78cc", "#ffcf9e", "#ffab62", 0.95, "#ffc182", 0.74, "#aea6d6", "#a98592", "#ffe2c0", "#b79fc0", 0.0, 0.0],
+	[20.0, "#4b539f", "#f79f8b", "#ff7f5f", 0.95, "#ff9f7a", 0.48, "#8d84c2", "#86648a", "#f9b3a4", "#7f6ca6", 0.12, 0.35],
+	[21.2, "#262f70", "#6a62ab", "#a96aa0", 0.50, "#93a0f0", 0.30, "#6670b8", "#4a4a88", "#7f7cc0", "#454a8a", 0.70, 0.90],
+	[24.0, "#141a45", "#2b3a78", "#3f4a92", 0.15, "#8fa6ff", 0.36, "#5b68b8", "#3b4080", "#5e6db3", "#333f7e", 1.0, 1.0],
+]
+const SUNRISE := 5.9
+const SUNSET := 20.4
+
+var hour := 10.0
+var night := 0.0
+var sun: DirectionalLight3D
+var env: Environment
+var sky_dome: MeshInstance3D
+var sky_mat: ShaderMaterial
+var water_mats: Array[ShaderMaterial] = []
+var sky_color := Color.WHITE
+var indoor := false:                 ## vrai dans la maison : lumière d'intérieur, ciel et brume masqués
+	set(v):
+		indoor = v
+		sky_dome.visible = not v
+		env.fog_enabled = not v
+		apply(hour)
+
+var _parsed := []
+
+
+func _ready() -> void:
+	for k in KEYS:
+		var row := []
+		for v in k:
+			row.append(Color(v) if v is String else float(v))
+		_parsed.append(row)
+	sun = DirectionalLight3D.new()
+	sun.name = "Soleil"
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 42.0
+	sun.directional_shadow_fade_start = 0.82
+	sun.shadow_bias = 0.045
+	sun.shadow_normal_bias = 1.6
+	sun.shadow_opacity = 0.92
+	add_child(sun)
+	env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 45.0
+	env.fog_depth_end = 215.0
+	env.fog_depth_curve = 1.25
+	env.fog_density = 0.85
+	env.fog_sky_affect = 0.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	sky_dome = MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 235.0
+	sm.height = 470.0
+	sm.radial_segments = 24
+	sm.rings = 14
+	sky_dome.mesh = sm
+	sky_dome.layers = 1 << 9
+	sky_dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sky_dome.extra_cull_margin = 1000.0
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = preload("res://shaders/ciel.gdshader")
+	sky_mat.set_shader_parameter("nuages", preload("res://assets/textures/ciel.png"))
+	sky_dome.material_override = sky_mat
+	add_child(sky_dome)
+	apply(hour)
+
+
+func _process(_d: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		sky_dome.global_position = Vector3(cam.global_position.x, 0.0, cam.global_position.z)
+
+
+func apply(h: float) -> void:
+	hour = fposmod(h, 24.0)
+	var a: Array = _parsed[0]
+	var b: Array = _parsed[1]
+	for i in _parsed.size() - 1:
+		if hour >= _parsed[i][0] and hour <= _parsed[i + 1][0]:
+			a = _parsed[i]
+			b = _parsed[i + 1]
+			break
+	var t := smoothstep(0.0, 1.0, (hour - a[0]) / maxf(0.001, b[0] - a[0]))
+	var c := func(i: int) -> Color: return a[i].lerp(b[i], t)
+	var f := func(i: int) -> float: return lerpf(a[i], b[i], t)
+	night = f.call(12)
+	# course du soleil d'est en ouest ; la lune prend le relais la nuit
+	var day_k := (hour - SUNRISE) / (SUNSET - SUNRISE)
+	var is_day := day_k > 0.0 and day_k < 1.0
+	var sun_dir := _arc(clampf(day_k, -0.06, 1.06), 0.92)
+	var nh := fposmod(hour - SUNSET, 24.0) / (24.0 - (SUNSET - SUNRISE))
+	var moon_dir := _arc(lerpf(0.16, 0.84, clampf(nh, 0.0, 1.0)), 0.80)
+	var dir := sun_dir if is_day else moon_dir
+	var edge := 1.0
+	if is_day:
+		edge = smoothstep(0.0, 0.05, day_k) * smoothstep(1.0, 0.95, day_k)
+	else:
+		edge = smoothstep(0.0, 0.08, nh) * smoothstep(1.0, 0.92, nh)
+	# le soleil rasant ferait des ombres interminables : on garde un angle minimal
+	var light_dir := dir
+	light_dir.y = maxf(light_dir.y, 0.34)
+	light_dir = light_dir.normalized()
+	sun.look_at_from_position(light_dir * 50.0, Vector3.ZERO, Vector3.UP if absf(light_dir.y) < 0.98 else Vector3.FORWARD)
+	sun.light_color = c.call(5)
+	sun.light_energy = f.call(6) * lerpf(0.25, 1.0, edge)
+	var horizon: Color = c.call(2)
+	env.background_color = horizon
+	env.fog_light_color = horizon
+	RenderingServer.global_shader_parameter_set("amb_sky", c.call(7))
+	RenderingServer.global_shader_parameter_set("amb_ground", c.call(8))
+	RenderingServer.global_shader_parameter_set("rim_tint", (c.call(5) as Color).lerp(horizon, 0.5))
+	RenderingServer.global_shader_parameter_set("night", night)
+	sky_color = (c.call(1) as Color).lerp(horizon, 0.45)
+	sky_mat.set_shader_parameter("zenith", c.call(1))
+	sky_mat.set_shader_parameter("horizon", horizon)
+	var glow: Color = c.call(3)
+	glow.a = f.call(4)
+	sky_mat.set_shader_parameter("lueur", glow)
+	sky_mat.set_shader_parameter("nuage_clair", c.call(9))
+	sky_mat.set_shader_parameter("nuage_ombre", c.call(10))
+	sky_mat.set_shader_parameter("etoiles", f.call(11))
+	sky_mat.set_shader_parameter("soleil_dir", sun_dir)
+	sky_mat.set_shader_parameter("lune_dir", moon_dir)
+	# l'eau reprend les couleurs du ciel
+	var tint: Color = (c.call(7) as Color).lerp(c.call(5), 0.45)
+	var lum := Color.WHITE.lerp(tint, 0.55 + 0.45 * night) * lerpf(1.0, 0.62, night)
+	lum.a = 1.0
+	for m in water_mats:
+		m.set_shader_parameter("ciel_h", horizon)
+		m.set_shader_parameter("ciel_z", c.call(1))
+		m.set_shader_parameter("soleil", (c.call(5) as Color) * lerpf(1.0, 0.7, night) * edge)
+		m.set_shader_parameter("soleil_dir", dir)
+		m.set_shader_parameter("lumiere", lum)
+	if indoor:
+		_apply_indoor()
+
+
+func _apply_indoor() -> void:
+	## Lumière stable venant de l'ouverture : claire le jour, chaude et tamisée la nuit.
+	sun.look_at_from_position(Vector3(-0.42, 0.86, 0.62) * 50.0, Vector3.ZERO)
+	sun.light_color = Color("#fff1d8").lerp(Color("#a9b0f2"), night)
+	sun.light_energy = lerpf(0.60, 0.28, night)
+	env.background_color = Color("#8f86c9").lerp(Color("#2a2350"), night)
+	RenderingServer.global_shader_parameter_set("amb_sky", Color("#d9d3ee").lerp(Color("#8d83b8"), night))
+	RenderingServer.global_shader_parameter_set("amb_ground", Color("#d2b6a0").lerp(Color("#86687c"), night))
+	RenderingServer.global_shader_parameter_set("rim_tint", Color("#ffe9c8").lerp(Color("#c9a9d8"), night))
+
+
+func _arc(k: float, height: float) -> Vector3:
+	var a := k * PI
+	return Vector3(cos(a), sin(a) * height + 0.02, sin(a) * 0.42 + 0.10).normalized()

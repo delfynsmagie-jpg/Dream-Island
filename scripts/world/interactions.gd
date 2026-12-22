@@ -1,0 +1,90 @@
+class_name Interactions
+extends RefCounted
+## Index spatial des interactions : trouve la plus pertinente devant le joueur.
+
+const CELL := 4.0
+
+var _cells := {}
+var _moving: Array[Interactable] = []
+
+
+func add(i: Interactable, moving := false) -> Interactable:
+	if moving:
+		_moving.append(i)
+	else:
+		_cells.get_or_add(_key(i.pos), []).append(i)
+	return i
+
+
+func remove(i: Interactable) -> void:
+	i.enabled = false
+	_moving.erase(i)
+	var c: Array = _cells.get(_key(i.pos), [])
+	c.erase(i)
+
+
+func _key(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+
+
+func best(p: Vector3, facing: Vector2) -> Interactable:
+	var res: Interactable = null
+	var bs := 1e9
+	for i in _near(p):
+		var d := Vector2(i.pos.x - p.x, i.pos.z - p.z)
+		var l := d.length()
+		if l > i.radius or absf(i.pos.y - p.y) > 2.2:
+			continue
+		var s := l - i.priority * 0.6
+		if l > 0.35:
+			s += (1.0 - facing.dot(d / l)) * 0.55
+		if s < bs:
+			bs = s
+			res = i
+	return res
+
+
+func at_point(p: Vector3, tolerance := 0.9) -> Interactable:
+	## Interaction la plus proche d'un point touché à l'écran.
+	var res: Interactable = null
+	var bd := 1e9
+	for i in _near(p):
+		var l := Vector2(i.pos.x - p.x, i.pos.z - p.z).length()
+		var reach := maxf(tolerance, minf(i.radius, 1.5) * 0.75) + i.priority * 0.15
+		if l < reach and l < bd:
+			bd = l
+			res = i
+	return res
+
+
+func pick(cam: Camera3D, screen: Vector2, ground: Vector3, tolerance: float) -> Interactable:
+	## Interaction dont le dessin à l'écran passe le plus près du doigt.
+	var res: Interactable = null
+	var bd := tolerance
+	for i in _near(ground):
+		var span: Vector2 = {"arbre": Vector2(0.3, 1.9), "habitant": Vector2(0.2, 1.15), "porte": Vector2(-0.2, 0.7), "pierre": Vector2(0.2, 1.8), "telescope": Vector2(0.2, 1.1), "armoire": Vector2(-0.5, 0.9), "lit": Vector2(-0.1, 0.4)}.get(i.kind, Vector2(0.0, 0.25))
+		var best_i := 1e9
+		for k in 5:
+			var w := i.pos + Vector3(0, lerpf(span.x, span.y, k / 4.0), 0)
+			if cam.is_position_behind(w):
+				continue
+			best_i = minf(best_i, cam.unproject_position(w).distance_to(screen))
+		best_i -= i.priority * 8.0
+		if best_i < bd:
+			bd = best_i
+			res = i
+	return res
+
+
+func _near(p: Vector3) -> Array[Interactable]:
+	var out: Array[Interactable] = []
+	var k := _key(p)
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			for i in _cells.get(k + Vector2i(x, z), []):
+				if i.enabled:
+					out.append(i)
+	for i in _moving:
+		if i.enabled:
+			out.append(i)
+	return out

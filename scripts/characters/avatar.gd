@@ -1,0 +1,208 @@
+class_name Avatar
+extends CharacterRig
+## Avatar du joueur : assemble corps, visage, coiffure et tenue à partir d'un « look » (dictionnaire).
+
+const BODY_SCENE := preload("res://assets/models/avatar_body.glb")
+const HEAD_SCENE := preload("res://assets/models/avatar_head.glb")
+const SH_SKIN := preload("res://shaders/skin.gdshader")
+const SH_FACE := preload("res://shaders/face_human.gdshader")
+const SH_HAIR := preload("res://shaders/hair.gdshader")
+const SH_CLOTH := preload("res://shaders/cloth.gdshader")
+const HEADWEAR := ["hat", "glasses", "jewel"]
+
+static var _head_meshes := {}
+
+var look := {}
+
+var _skinned := {}      # nom -> MeshInstance3D du squelette
+var _on_head := {}      # emplacement -> MeshInstance3D
+var _skin_mat: ShaderMaterial
+var _eye := {}
+
+
+static func default_look() -> Dictionary:
+	return {
+		"name": "", "skin": 1, "eyes": 0, "eye_color": 5, "brows": 0, "mouth": 0, "cheeks": 0,
+		"hair": 0, "hair_color": 2,
+		"top": ["pyjama", 0], "bottom": ["jogging", 0], "shoes": ["chaussons", 0],
+		"hat": ["bonnet_nuit", 0], "glasses": [], "jewel": [], "neck": [], "bag": [],
+	}
+
+
+func _ready() -> void:
+	if skeleton == null:
+		setup_from(BODY_SCENE)
+		for c in skeleton.get_children():
+			if c is MeshInstance3D:
+				_skinned[String(c.name)] = c
+				c.visible = false
+				c.layers = 1 | 4
+		_load_head_meshes()
+		_skin_mat = ShaderMaterial.new()
+		_skin_mat.shader = SH_SKIN
+		face_mat = ShaderMaterial.new()
+		face_mat.shader = SH_FACE
+		_skinned["body"].visible = true
+		_skinned["body"].material_override = _skin_mat
+		var head := MeshInstance3D.new()
+		head.name = "Tete"
+		head.mesh = _head_meshes["head"]
+		head.material_override = face_mat
+		head.layers = 1 | 4
+		head_pivot.add_child(head)
+		if look.is_empty():
+			look = default_look()
+		apply_look(look)
+
+
+static func _load_head_meshes() -> void:
+	if not _head_meshes.is_empty():
+		return
+	var inst := HEAD_SCENE.instantiate()
+	for m in inst.find_children("*", "MeshInstance3D", true, false):
+		_head_meshes[String(m.name)] = m.mesh
+	inst.free()
+
+
+func apply_look(l: Dictionary) -> void:
+	look = l.duplicate(true)
+	if skeleton == null:
+		return
+	var w := Db.wardrobe
+	var skin := Color(w.skins[clampi(int(look.skin), 0, w.skins.size() - 1)])
+	_skin_mat.set_shader_parameter("skin_color", skin)
+	face_mat.set_shader_parameter("skin_color", skin)
+	_apply_face(w, skin)
+	_apply_hair(w)
+	for slot in ["top", "bottom", "shoes", "neck", "bag"]:
+		_apply_skinned_slot(slot)
+	for slot in HEADWEAR:
+		_apply_head_slot(slot)
+
+
+func _apply_face(w: Dictionary, skin: Color) -> void:
+	var e: Dictionary = w.eyes[clampi(int(look.eyes), 0, w.eyes.size() - 1)]
+	_eye = e
+	face_mat.set_shader_parameter("eye_size", Vector2(e.size[0], e.size[1]))
+	face_mat.set_shader_parameter("eye_shape", Vector2(e.shape[0], e.shape[1]))
+	face_mat.set_shader_parameter("eye_tilt", e.tilt)
+	face_mat.set_shader_parameter("lash_style", int(e.lashes))
+	face_mat.set_shader_parameter("eye_white", float(e.get("white", 1.0)))
+	base_lid = float(e.get("lid", 1.2))
+	face_mat.set_shader_parameter("iris_color", Color(w.eye_colors[clampi(int(look.eye_color), 0, w.eye_colors.size() - 1)]))
+	var hair := Color(w.hair_colors[clampi(int(look.hair_color), 0, w.hair_colors.size() - 1)])
+	var dark := skin.get_luminance() < 0.35
+	face_mat.set_shader_parameter("brow_color", hair.darkened(0.28).lerp(Color("#3a2420"), 0.35))
+	face_mat.set_shader_parameter("mouth_color", Color("#8e3b3f") if not dark else Color("#5e2328"))
+	face_mat.set_shader_parameter("blush_color", Color("#fa7a72") if not dark else Color("#d2553f"))
+	var b: Dictionary = w.brows[clampi(int(look.brows), 0, w.brows.size() - 1)]
+	base_brow = Vector4(b.v[0], b.v[1], b.v[2], b.v[3])
+	base_brow_y = b.y
+	var m: Dictionary = w.mouths[clampi(int(look.mouth), 0, w.mouths.size() - 1)]
+	face_mat.set_shader_parameter("mouth_style", int(m.style))
+	face_mat.set_shader_parameter("mouth_pos", Vector3(0.0, 0.100, m.w))
+	base_smile = m.smile
+	var c: Dictionary = w.cheeks[clampi(int(look.cheeks), 0, w.cheeks.size() - 1)]
+	face_mat.set_shader_parameter("blush_style", int(c.style))
+	base_blush = c.amount
+
+
+func _iris_base() -> float:
+	return float(_eye.get("iris", 1.0))
+
+
+func _apply_hair(w: Dictionary) -> void:
+	var id: String = w.hair[clampi(int(look.hair), 0, w.hair.size() - 1)].id
+	var mi := _head_instance("hair")
+	mi.mesh = _head_meshes["hair_" + id]
+	var hc := Color(w.hair_colors[clampi(int(look.hair_color), 0, w.hair_colors.size() - 1)])
+	var mat := ShaderMaterial.new()
+	mat.shader = SH_HAIR
+	mat.set_shader_parameter("hair_color", hc)
+	mat.set_shader_parameter("tip_color", hair_tip(hc))
+	var hat: Array = look.hat
+	if hat.size() == 2:
+		var it := Db.wardrobe_item(hat[0])
+		if it.has("plane"):
+			var p: Array = it.plane
+			mat.set_shader_parameter("hat_plane", Vector4(p[0], p[1], p[2], p[3]))
+	for i in mi.mesh.get_surface_count():
+		var sm: Material = mi.mesh.surface_get_material(i)
+		if sm and sm.resource_name == "accent":
+			var am := ShaderMaterial.new()
+			am.shader = SH_CLOTH
+			am.set_shader_parameter("color_a", Color("#ffcf5c"))
+			am.set_shader_parameter("color_b", Color("#ffcf5c"))
+			am.set_shader_parameter("color_c", Color("#ffcf5c"))
+			am.set_shader_parameter("color_d", Color("#ffcf5c"))
+			mi.set_surface_override_material(i, am)
+		else:
+			mi.set_surface_override_material(i, mat)
+
+
+static func hair_tip(c: Color) -> Color:
+	## Pointes plus claires et légèrement plus chaudes que les racines.
+	var t := c.lightened(0.20)
+	t.h = fposmod(t.h + (0.02 if c.h < 0.5 else -0.03), 1.0)
+	t.s = minf(1.0, t.s * 1.06)
+	return t
+
+
+func _head_instance(slot: String) -> MeshInstance3D:
+	if not _on_head.has(slot):
+		var mi := MeshInstance3D.new()
+		mi.name = slot
+		mi.layers = 1 | 4
+		head_pivot.add_child(mi)
+		_on_head[slot] = mi
+	return _on_head[slot]
+
+
+func _apply_head_slot(slot: String) -> void:
+	var v: Array = look.get(slot, [])
+	var mi := _head_instance(slot)
+	mi.visible = v.size() == 2
+	if mi.visible:
+		var it := Db.wardrobe_item(v[0])
+		mi.mesh = _head_meshes[it.mesh]
+		mi.material_override = cloth_material(it, int(v[1]))
+
+
+func _apply_skinned_slot(slot: String) -> void:
+	for n in _skinned:
+		if n.begins_with(slot + "_") or (n.begins_with("acc_") and _slot_of(n) == slot):
+			_skinned[n].visible = false
+	var v: Array = look.get(slot, [])
+	if v.size() != 2:
+		return
+	if slot == "bottom" and look.top.size() == 2 and Db.wardrobe_item(look.top[0]).get("covers_bottom", false):
+		return
+	var it := Db.wardrobe_item(v[0])
+	if it.is_empty() or not _skinned.has(it.mesh):
+		return
+	var mi: MeshInstance3D = _skinned[it.mesh]
+	mi.visible = true
+	mi.material_override = cloth_material(it, int(v[1]))
+
+
+func _slot_of(mesh_name: String) -> String:
+	for it in Db.wardrobe["items"]:
+		if it.mesh == mesh_name:
+			return it.slot
+	return ""
+
+
+static func cloth_material(it: Dictionary, color_index: int) -> ShaderMaterial:
+	var c: Dictionary = it.colors[clampi(color_index, 0, it.colors.size() - 1)]
+	var m := ShaderMaterial.new()
+	m.shader = SH_CLOTH
+	m.set_shader_parameter("color_a", Color(c.a))
+	m.set_shader_parameter("color_b", Color(c.b))
+	m.set_shader_parameter("color_c", Color(c.c))
+	m.set_shader_parameter("color_d", Color(c.get("d", "#6fa65e")))
+	if c.has("p"):
+		m.set_shader_parameter("pattern", load("res://assets/textures/patterns/%s.png" % c.p))
+		m.set_shader_parameter("pattern_color", Color(c.pc))
+		m.set_shader_parameter("pattern_on", 1.0)
+		m.set_shader_parameter("pattern_scale", float(it.get("scale", 7.0)))
+	return m

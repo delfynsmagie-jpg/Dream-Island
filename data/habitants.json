@@ -1,0 +1,375 @@
+{
+ "aubin": {
+  "nom": "Aubin",
+  "espece": "Renard",
+  "personnalite": "Rêveur",
+  "ciel": "Aube",
+  "anniversaire": [
+   3,
+   21
+  ],
+  "modele": "res://assets/models/aubin.glb",
+  "echelle": 1.04,
+  "visage": {
+   "texture": "res://assets/textures/habitants/aubin_visage.png",
+   "taille": 0.62,
+   "dos": "#F0935A",
+   "sombre": "#6B4152",
+   "oeil_pos": [
+    0.104,
+    0.246
+   ],
+   "oeil_taille": [
+    0.0365,
+    0.047
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.08,
+   "cils": 1,
+   "iris": "#8E6BE0",
+   "cil": "#4a2633",
+   "sourcil": "#a4553a",
+   "bouche": "#7c3440",
+   "joue": "#f77f77",
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.098,
+    0.322
+   ],
+   "bouche_pos": [
+    0.0,
+    0.122,
+    0.029
+   ],
+   "bouche_style": 1,
+   "sourire": 1.0,
+   "joues": 0.55,
+   "paupiere": 0.8
+  },
+  "tenue": {
+   "poncho": {
+    "a": "#2F7F86",
+    "b": "#F4E2B8",
+    "c": "#E9A93C",
+    "d": "#FFE08A",
+    "p": "tricot",
+    "pc": "#3F969C",
+    "scale": 11.0
+   }
+  },
+  "ciel_couleurs": [
+   "#F0935A",
+   "#FBA08A",
+   "#EE93BE",
+   "#8C82E8"
+  ],
+  "voix": {
+   "hauteur": 1.18,
+   "variation": 0.16
+  },
+  "aime": [
+   "etoile_de_mer",
+   "coquillage_nacre",
+   "cosmos",
+   "poussiere_etoile"
+  ],
+  "n_aime_pas": [
+   "caillou"
+  ],
+  "aime_types": [
+   "fleur",
+   "fruit",
+   "plage"
+  ],
+  "reveil": [
+   24.6,
+   -1.8
+  ],
+  "tente": {
+   "entree": [
+    21.0,
+    1.75
+   ],
+   "lit": [
+    22.52,
+    0.3
+   ],
+   "face": -48
+  },
+  "routine": [
+   {
+    "de": 5.0,
+    "a": 7.6,
+    "spots": [
+     {
+      "p": [
+       36.6,
+       2.4
+      ],
+      "face": [
+       1,
+       0.05
+      ],
+      "anim": "lookout",
+      "expr": "reveur",
+      "duree": [
+       40,
+       70
+      ]
+     },
+     {
+      "p": [
+       34.0,
+       -3.0
+      ],
+      "face": [
+       1,
+       -0.1
+      ],
+      "anim": "idle",
+      "expr": "content",
+      "duree": [
+       20,
+       35
+      ]
+     }
+    ]
+   },
+   {
+    "de": 7.6,
+    "a": 11.0,
+    "spots": [
+     {
+      "p": [
+       12.4,
+       2.5
+      ],
+      "face": [
+       0.1,
+       1
+      ],
+      "anim": "water",
+      "expr": "content",
+      "duree": [
+       22,
+       36
+      ]
+     },
+     {
+      "p": [22.0, -2.2],
+      "face": [
+       0.5,
+       -1
+      ],
+      "anim": "water",
+      "expr": "content",
+      "duree": [
+       22,
+       36
+      ]
+     },
+     {
+      "p": [
+       8.4,
+       0.6
+      ],
+      "face": [
+       -0.4,
+       -1
+      ],
+      "anim": "idle",
+      "expr": "reveur",
+      "duree": [
+       18,
+       30
+      ]
+     }
+    ]
+   },
+   {
+    "de": 11.0,
+    "a": 14.5,
+    "spots": [
+     {
+      "p": [
+       1.4,
+       2.9
+      ],
+      "face": [
+       0.1,
+       1
+      ],
+      "anim": "think",
+      "expr": "pensif",
+      "duree": [
+       16,
+       28
+      ]
+     },
+     {
+      "p": [
+       -6.2,
+       -0.6
+      ],
+      "face": [
+       -0.6,
+       -1
+      ],
+      "anim": "idle",
+      "expr": "content",
+      "duree": [
+       20,
+       32
+      ]
+     },
+     {
+      "p": [
+       0.4,
+       -8.0
+      ],
+      "face": [
+       0.8,
+       -0.5
+      ],
+      "anim": "lookout",
+      "expr": "reveur",
+      "duree": [
+       20,
+       34
+      ]
+     }
+    ]
+   },
+   {
+    "de": 14.5,
+    "a": 17.6,
+    "spots": [
+     {
+      "p": [
+       -1.4,
+       3.7
+      ],
+      "face": [
+       -0.1,
+       -1
+      ],
+      "anim": "sit",
+      "expr": "reveur",
+      "duree": [
+       40,
+       70
+      ],
+      "assis": true
+     },
+     {
+      "p": [
+       10.6,
+       11.4
+      ],
+      "face": [
+       0,
+       1
+      ],
+      "anim": "water",
+      "expr": "content",
+      "duree": [
+       20,
+       34
+      ]
+     },
+     {
+      "p": [
+       -9.6,
+       18.0
+      ],
+      "face": [
+       0.2,
+       1
+      ],
+      "anim": "idle",
+      "expr": "content",
+      "duree": [
+       16,
+       26
+      ]
+     }
+    ]
+   },
+   {
+    "de": 17.6,
+    "a": 20.2,
+    "spots": [
+     {
+      "p": [
+       -17.2,
+       -30.2
+      ],
+      "face": [
+       -0.6,
+       -0.8
+      ],
+      "anim": "lookout",
+      "expr": "reveur",
+      "duree": [
+       40,
+       60
+      ]
+     },
+     {
+      "p": [
+       22.7,
+       4.8
+      ],
+      "face": [
+       1,
+       0.12
+      ],
+      "anim": "think",
+      "expr": "pensif",
+      "duree": [
+       24,
+       40
+      ]
+     }
+    ]
+   },
+   {
+    "de": 20.2,
+    "a": 23.4,
+    "spots": [
+     {
+      "p": [
+       17.75,
+       3.5
+      ],
+      "face": [
+       1,
+       -0.28
+      ],
+      "anim": "flute",
+      "expr": "reveur",
+      "duree": [
+       45,
+       80
+      ],
+      "rondin": true
+     }
+    ]
+   },
+   {
+    "de": 23.4,
+    "a": 5.0,
+    "dort": true,
+    "spots": []
+   }
+  ]
+ }
+}

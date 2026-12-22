@@ -1,0 +1,125 @@
+{
+ "pomme": {
+  "nom": "Pomme d'étoile",
+  "type": "fruit",
+  "valeur": 20,
+  "mesh": "pomme",
+  "desc": "Une petite étoile claire brille sur sa peau. Elle croque comme un matin d'automne.",
+  "mangeable": true,
+  "genre": "f"
+ },
+ "noix_coco": {
+  "nom": "Noix de coco",
+  "type": "fruit",
+  "valeur": 25,
+  "mesh": "noix_coco",
+  "desc": "Quand on la secoue, on entend la mer.",
+  "mangeable": true,
+  "genre": "f"
+ },
+ "champignon": {
+  "nom": "Champignon à pois",
+  "type": "plante",
+  "valeur": 30,
+  "mesh": "champignon",
+  "desc": "Il pousse à l'ombre des sapins, toujours en bonne compagnie.",
+  "mangeable": false,
+  "genre": "m"
+ },
+ "coquillage_spirale": {
+  "nom": "Coquillage spirale",
+  "type": "plage",
+  "valeur": 15,
+  "mesh": "coquillage_spirale",
+  "desc": "Le vent y a rangé une chanson.",
+  "genre": "m"
+ },
+ "coquillage_eventail": {
+  "nom": "Coquillage éventail",
+  "type": "plage",
+  "valeur": 18,
+  "mesh": "coquillage_eventail",
+  "desc": "Rose comme les joues de quelqu'un qui a couru.",
+  "genre": "m"
+ },
+ "coquillage_nacre": {
+  "nom": "Coquillage de nacre",
+  "type": "plage",
+  "valeur": 60,
+  "mesh": "coquillage_nacre",
+  "desc": "Rare. Sa perle reflète un ciel qui n'est pas celui d'aujourd'hui.",
+  "genre": "m"
+ },
+ "etoile_de_mer": {
+  "nom": "Étoile de mer",
+  "type": "plage",
+  "valeur": 35,
+  "mesh": "etoile_de_mer",
+  "desc": "On dit qu'elle est tombée du ciel avant d'apprendre à nager.",
+  "genre": "f"
+ },
+ "branche": {
+  "nom": "Branche",
+  "type": "matiere",
+  "valeur": 5,
+  "mesh": "branche",
+  "desc": "Du bois souple, pratique pour bricoler.",
+  "genre": "f"
+ },
+ "bois_flotte": {
+  "nom": "Bois flotté",
+  "type": "matiere",
+  "valeur": 8,
+  "mesh": "bois_flotte",
+  "desc": "Poli par un long voyage.",
+  "genre": "m"
+ },
+ "caillou": {
+  "nom": "Caillou",
+  "type": "matiere",
+  "valeur": 5,
+  "mesh": "caillou",
+  "desc": "Un caillou très sûr de lui.",
+  "genre": "m"
+ },
+ "tulipe": {
+  "nom": "Tulipe",
+  "type": "fleur",
+  "valeur": 12,
+  "mesh": "fleur_tulipe",
+  "desc": "Elle se ferme la nuit pour garder ses secrets.",
+  "genre": "f"
+ },
+ "cosmos": {
+  "nom": "Cosmos",
+  "type": "fleur",
+  "valeur": 14,
+  "mesh": "fleur_cosmos",
+  "desc": "Une fleur légère, avec un nom immense.",
+  "genre": "m"
+ },
+ "jacinthe": {
+  "nom": "Jacinthe",
+  "type": "fleur",
+  "valeur": 14,
+  "mesh": "fleur_jacinthe",
+  "desc": "Son parfum arrive toujours avant elle.",
+  "genre": "f"
+ },
+ "marguerite": {
+  "nom": "Marguerite",
+  "type": "fleur",
+  "valeur": 10,
+  "mesh": "fleur_marguerite",
+  "desc": "Un peu, beaucoup, à la folie.",
+  "genre": "f"
+ },
+ "poussiere_etoile": {
+  "nom": "Poussière d'étoile",
+  "type": "magie",
+  "valeur": 150,
+  "mesh": "poussiere_etoile",
+  "desc": "Elle est tiède. Elle servira sûrement à quelque chose de grand.",
+  "genre": "f"
+ }
+}

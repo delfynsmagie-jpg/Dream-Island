@@ -1,0 +1,15 @@
+# Cache de Godot (reconstruit à l'ouverture)
+.godot/
+# Fabrications
+/build/
+/captures/
+*.apk
+*.aab
+*.idsig
+# Secrets : la clé définitive ne doit jamais être publiée
+*.jks
+*.keystore
+!/outils_android/cle_de_test.keystore
+# Python
+__pycache__/
+*.pyc

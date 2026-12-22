@@ -1,0 +1,289 @@
+"""Bande-son originale de Dream Island, entierement synthetisee (aucun echantillon externe).
+
+Musiques : theme de l'aube (titre), journee, nuit, melodie d'ocarina. Ambiances et bruitages.
+"""
+import os
+import subprocess
+import sys
+
+import numpy as np
+from numba import njit
+from scipy import signal
+
+SR = 44100
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "audio")
+os.makedirs(OUT, exist_ok=True)
+rng = np.random.default_rng(3)
+
+
+def f(m): return 440.0 * 2 ** ((m - 69) / 12)
+
+
+def env(n, a, d, s=0.0, r=0.0, hold=0.0):
+    t = np.arange(n) / SR; e = np.minimum(t / max(a, 1e-4), 1.0); k = np.clip(t - a - hold, 0, None); return e * (s + (1 - s) * np.exp(-k / max(d, 1e-4)))
+
+
+def fade(x, a=0.004, b=0.02):
+    n = len(x); i, j = int(a * SR), int(b * SR); x = x.copy()
+    if i: x[:i] *= np.linspace(0, 1, i)[(...,) + (None,) * (x.ndim - 1)]
+    if j: x[-j:] *= np.linspace(1, 0, j)[(...,) + (None,) * (x.ndim - 1)]
+    return x
+
+
+def lp(x, fc, o=2): return signal.sosfilt(signal.butter(o, min(fc, SR * 0.45), "low", fs=SR, output="sos"), x, axis=0)
+
+
+def hp(x, fc, o=2): return signal.sosfilt(signal.butter(o, fc, "high", fs=SR, output="sos"), x, axis=0)
+
+
+def bp(x, a, b, o=2): return signal.sosfilt(signal.butter(o, [a, b], "band", fs=SR, output="sos"), x, axis=0)
+
+
+@njit(cache=True)
+def _ks(buf, n, damp, stretch):
+    N = len(buf); out = np.zeros(n); p = 0; prev = 0.0
+    for i in range(n):
+        v = buf[p]; out[i] = v; nv = damp * ((1 - stretch) * v + stretch * prev); prev = v; buf[p] = nv; p += 1
+        if p >= N: p = 0
+    return out
+
+
+def pluck(m, dur, bright=0.5, damp=0.996):
+    """Corde pincee douce (ukulele)."""
+    fr = f(m); N = max(2, int(SR / fr)); b = rng.uniform(-1, 1, N); b = np.convolve(np.r_[b, b, b], np.ones(int(2 + (1 - bright) * 9)) / int(2 + (1 - bright) * 9), "same")[N:2 * N]; x = _ks(b.astype(np.float64), int(dur * SR), damp, 0.5); x = signal.resample(x, int(len(x) * (SR / (N + 0.5)) / fr)); body = bp(x, 180, 900) * 0.5; return fade((x + body) * 0.5, 0.002, 0.05)
+
+
+def kalimba(m, dur=1.6, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; w = 2 * np.pi * f(m); x = np.sin(w * t) * np.exp(-t * 2.9) + 0.22 * np.sin(w * 2.0 * t) * np.exp(-t * 5) + 0.16 * np.sin(w * 5.42 * t) * np.exp(-t * 17) + 0.07 * np.sin(w * 8.2 * t) * np.exp(-t * 30); k = rng.normal(size=n) * np.exp(-t * 240) * 0.10; return fade(x * 0.6 * v + lp(k, 3500), 0.002, 0.08)
+
+
+def musicbox(m, dur=2.6, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; w = 2 * np.pi * f(m); x = np.sin(w * t) * np.exp(-t * 1.6) + 0.35 * np.sin(w * 3.0 * t + 0.3) * np.exp(-t * 4.2) + 0.12 * np.sin(w * 6.3 * t) * np.exp(-t * 9); return fade(x * 0.42 * v, 0.002, 0.15)
+
+
+def epiano(m, dur, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; w = 2 * np.pi * f(m); md = np.sin(w * t) * (0.9 * np.exp(-t * 2.4) + 0.12); x = np.sin(w * t + md) * np.exp(-t * 0.95); x += 0.12 * np.sin(w * 4 * t) * np.exp(-t * 11); return fade(lp(x, 2600) * 0.34 * v, 0.006, 0.12)
+
+
+def pad(ms, dur, v=1.0, bright=900):
+    n = int(dur * SR); t = np.arange(n) / SR; L, R = np.zeros(n), np.zeros(n)
+    for m in ms:
+        for d, p in ((-0.055, 0.25), (0.0, 0.5), (0.06, 0.75)):
+            w = 2 * np.pi * f(m + d); ph = rng.uniform(0, 6.28); s = sum(np.sin(w * h * t + ph * h) / h ** 1.55 for h in range(1, 7)); L += s * (1 - p); R += s * p
+    e = np.minimum(t / 0.9, 1) * np.minimum((dur - t) / 0.9, 1).clip(0); x = np.stack([L, R], 1) * e[:, None]; return lp(x, bright) * 0.052 * v
+
+
+def bass(m, dur, v=1.0):
+    n = int(dur * SR); t = np.arange(n) / SR; w = 2 * np.pi * f(m); x = np.sin(w * t) + 0.30 * np.sin(2 * w * t) * np.exp(-t * 5) + 0.10 * np.sin(3 * w * t) * np.exp(-t * 9); return fade(x * np.exp(-t * 1.5) * 0.5 * v, 0.008, 0.06)
+
+
+def flute(m, dur, v=1.0, vib=5.0, breath=0.05, glide=None):
+    n = int(dur * SR); t = np.arange(n) / SR; vibr = 0.0045 * np.sin(2 * np.pi * vib * t) * np.clip((t - 0.18) * 4, 0, 1); fr = f(m) * (1 + vibr)
+    if glide: fr = fr * (1 + (f(glide) / f(m) - 1) * np.exp(-t * 26))
+    ph = 2 * np.pi * np.cumsum(fr) / SR; x = np.sin(ph) + 0.16 * np.sin(2 * ph) + 0.10 * np.sin(3 * ph); nz = bp(rng.normal(size=n), f(m) * 0.9, min(f(m) * 2.4, 12000)) * breath * 4; e = np.minimum(t / 0.05, 1) * np.minimum((dur - t) / 0.09, 1).clip(0); return (x * 0.30 + nz) * e * v
+
+
+def strings(m, dur, v=1.0): return pad([m], dur, v * 1.6, 1500)
+
+
+class Mix:
+    def __init__(self, dur): self.x = np.zeros((int(dur * SR) + SR * 6, 2)); self.wet = np.zeros_like(self.x); self.dur = dur
+
+    def add(self, s, t, g=1.0, pan=0.0, send=0.25):
+        i = int(t * SR); s = np.stack([s * np.sqrt(0.5 * (1 - pan)) * 1.414, s * np.sqrt(0.5 * (1 + pan)) * 1.414], 1) if s.ndim == 1 else s; n = min(len(s), len(self.x) - i)
+        if n > 0: self.x[i:i + n] += s[:n] * g; self.wet[i:i + n] += s[:n] * g * send
+
+    def render(self, rt=1.7, loop=True, peak=0.80, wetg=0.9):
+        n = int(rt * 1.6 * SR); t = np.arange(n) / SR; r2 = np.random.default_rng(9); ir = r2.normal(size=(n, 2)) * np.exp(-t * 6.9 / rt)[:, None]; ir = lp(hp(ir, 220), 5200); ir[:int(0.012 * SR)] *= 0.2; ir /= np.sqrt((ir ** 2).sum(0)); w = np.stack([signal.fftconvolve(self.wet[:, c], ir[:, c]) for c in (0, 1)], 1)[:len(self.x)]
+        y = self.x + w * wetg; N = int(self.dur * SR)
+        if loop:                                                   # la queue de reverberation revient au debut : boucle sans couture
+            tail = y[N:]; y = y[:N].copy(); k = min(len(tail), N); y[:k] += tail[:k]
+        y = hp(y, 32); y = np.tanh(y / (np.abs(y).max() + 1e-9) * 1.15) / np.tanh(1.15); return y * peak
+
+
+def write(name, x, q=4, mono=False):
+    from scipy.io import wavfile
+    x = np.asarray(x)
+    if mono and x.ndim == 2: x = x.mean(1)
+    wav = f"/tmp/_{name}.wav"; wavfile.write(wav, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16)); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", str(q), os.path.join(OUT, name + ".ogg")], check=True); os.remove(wav)
+
+
+def norm(x, p=0.8): return x / (np.abs(x).max() + 1e-9) * p
+
+
+# --------------------------------------------------------------------------- musiques
+def seq(bars):
+    """[[(note, duree), ...], ...] -> liste (temps, note, duree) ; None = silence."""
+    out, t = [], 0.0
+    for b in bars:
+        for m, d in b:
+            if m is not None: out.append((t, m, d))
+            t += d
+    return out
+
+
+def music_day():
+    bpm = 92; B = 60 / bpm; CH = [(41, (57, 60, 64, 67)), (45, (55, 60, 64, 67)), (46, (57, 58, 62, 65)), (48, (55, 58, 60, 64)), (41, (57, 60, 64, 67)), (38, (57, 60, 62, 65)), (43, (58, 62, 65, 67)), (48, (55, 58, 60, 64)),
+                                  (46, (57, 58, 62, 65)), (46, (55, 60, 64, 67)), (45, (55, 60, 64, 67)), (38, (57, 60, 62, 65)), (43, (58, 62, 65, 67)), (48, (55, 58, 60, 64)), (41, (57, 60, 64, 65)), (41, (57, 60, 63, 65)),
+                                  (46, (57, 58, 62, 65)), (46, (55, 58, 61, 65)), (45, (57, 60, 65, 67)), (38, (54, 60, 62, 66)), (43, (58, 62, 65, 67)), (48, (55, 58, 60, 64)), (41, (57, 60, 64, 67)), (48, (55, 58, 60, 65))]
+    mel = seq([[(72, 1.5), (69, .5), (72, 1), (76, 1)], [(74, 1.5), (72, .5), (69, 2)], [(70, 1), (74, 1), (77, 1), (76, .5), (74, .5)], [(72, 3), (67, 1)], [(69, 1.5), (72, .5), (77, 1), (76, 1)], [(74, 1.5), (77, .5), (81, 2)], [(79, 1), (77, .5), (74, .5), (70, 1), (74, 1)], [(72, 3), (None, 1)],
+               [(74, 1), (77, 1), (81, 1.5), (79, .5)], [(79, 1), (76, 1), (72, 2)], [(72, 1), (76, 1), (79, 1.5), (77, .5)], [(77, 1), (74, 1), (69, 2)], [(70, 1), (74, 1), (77, 1), (81, 1)], [(79, 1.5), (77, .5), (76, 1), (74, 1)], [(72, 2), (69, 1), (72, 1)], [(75, 2), (74, 1), (72, 1)],
+               [(74, 1.5), (77, .5), (81, 1), (82, 1)], [(73, 1.5), (77, .5), (79, 2)], [(81, 1), (77, 1), (72, 1.5), (74, .5)], [(78, 1), (81, 1), (84, 1), (81, 1)], [(82, 1), (81, .5), (79, .5), (74, 1), (77, 1)], [(76, 1), (79, 1), (82, 1), (79, 1)], [(81, 2), (77, 1), (72, 1)], [(77, 1), (74, 1), (72, 2)]])
+    M = Mix(len(CH) * 4 * B); pat = [(0, 0), (.5, 2), (1, 1), (1.5, 3), (2, 2), (2.5, 1), (3, 3), (3.5, 2)]
+    for i, (bs, ch) in enumerate(CH):
+        t0 = i * 4 * B; M.add(bass(bs, 1.9 * B, 0.95), t0, 0.62, 0, 0.05); M.add(bass(bs + (7 if i % 2 else 12), 1.2 * B, 0.7), t0 + 2 * B + (0.5 * B if i % 4 == 3 else 0), 0.5, 0, 0.05)
+        for q, k in pat: M.add(pluck(ch[k] + (0 if q % 2 else 0), 1.5, 0.45), t0 + (q + (0.06 if q % 1 else 0)) * B + rng.uniform(0, 0.008), 0.30 * (1.0 if q in (0, 2) else 0.72), -0.32, 0.30)
+        M.add(pad(ch, 4 * B + 0.8, 0.8, 1100), t0, 0.62, 0, 0.5)
+        for q in range(8):                                          # maracas legere et tapotement
+            n = int(0.09 * SR); s = hp(rng.normal(size=n), 5200) * np.exp(-np.arange(n) / SR * (55 if q % 2 else 85)); M.add(s, t0 + (q * .5 + (0.05 if q % 2 else 0)) * B, 0.050 if q % 2 else 0.028, 0.35, 0.12)
+        for q in (1, 3): n = int(0.10 * SR); s = bp(rng.normal(size=n), 900, 2600) * np.exp(-np.arange(n) / SR * 60); M.add(s, t0 + q * B, 0.10, 0.12, 0.25)
+        for q in (0, 2.5): n = int(0.16 * SR); tt = np.arange(n) / SR; M.add(np.sin(2 * np.pi * (52 * tt + 26 * (1 - np.exp(-tt * 34)) / 34 * 34 / 10)) * np.exp(-tt * 22), t0 + q * B, 0.20, 0, 0.02)
+    for t, m, d in mel:
+        v = 0.95 if t % 4 == 0 else 0.82; M.add(kalimba(m, 1.9, v), t * B + rng.uniform(0, 0.010), 0.44, 0.16, 0.42)
+        if 32 <= t < 64: M.add(flute(m, d * B * 0.95, 0.55, breath=0.03), t * B, 0.20, -0.12, 0.55)
+        if t >= 64 and d >= 1: M.add(musicbox(m + 12, 1.8, 0.7), t * B, 0.16, 0.45, 0.6)
+    return M.render(1.6)
+
+
+def music_night():
+    bpm = 63; B = 60 / bpm; CH = [(38, (57, 61, 64, 66)), (47, (57, 61, 62, 66)), (43, (55, 59, 62, 66)), (45, (57, 61, 64, 66)), (42, (57, 62, 64, 66)), (43, (55, 59, 62, 69)), (40, (55, 59, 62, 66)), (45, (55, 59, 62, 64)), (43, (55, 59, 62, 66)), (42, (57, 61, 64, 69)), (40, (55, 59, 62, 67)), (38, (57, 62, 66, 69)), (43, (55, 59, 62, 66)), (43, (55, 58, 62, 64)), (38, (57, 61, 64, 66)), (45, (55, 59, 62, 64))]
+    mel = seq([[(78, 2), (76, 1), (73, 1)], [(74, 3), (None, 1)], [(71, 1), (74, 1), (78, 2)], [(76, 3), (None, 1)], [(78, 1), (81, 1), (83, 2)], [(81, 1.5), (78, .5), (74, 2)], [(76, 1), (79, 1), (78, 1), (74, 1)], [(76, 3), (None, 1)], [(79, 2), (78, 1), (74, 1)], [(73, 1), (76, 1), (81, 2)], [(79, 1), (78, 1), (76, 1), (74, 1)], [(74, 3), (69, 1)], [(71, 1), (74, 1), (79, 2)], [(78, 1), (74, 1), (70, 2)], [(69, 1), (74, 1), (78, 2)], [(76, 2), (None, 2)]])
+    M = Mix(len(CH) * 4 * B)
+    for i, (bs, ch) in enumerate(CH):
+        t0 = i * 4 * B; M.add(pad(ch, 4 * B + 1.6, 1.0, 780), t0, 0.95, 0, 0.55); M.add(bass(bs, 3.4 * B, 0.7), t0, 0.40, 0, 0.12)
+        for q, k in ((0, 0), (1, 1), (1.5, 2), (2.5, 3), (3, 2)): M.add(epiano(ch[k], 2.4, 0.8), t0 + q * B + rng.uniform(0, 0.02), 0.30, -0.22, 0.5)
+    for t, m, d in mel: M.add(musicbox(m, 3.0, 0.9), t * B + rng.uniform(0, 0.018), 0.34, 0.2, 0.75); M.add(musicbox(m + 12, 2.0, 0.4), t * B + 0.012, 0.09, 0.4, 0.9)
+    return M.render(2.7, peak=0.72)
+
+
+THEME = [[(71, 1), (74, 1), (79, 1)], [(78, 2), (74, 1)], [(76, 1), (79, 1), (83, 1)], [(81, 3)], [(79, 1), (78, 1), (76, 1)], [(74, 2), (71, 1)], [(72, 1), (76, 1), (69, 1)], [(74, 3)],
+         [(71, 1), (74, 1), (79, 1)], [(78, 1), (75, 1), (78, 1)], [(79, 1), (83, 1), (88, 1)], [(87, 1.5), (84, 1.5)], [(83, 1), (79, 1), (74, 1)], [(76, 1), (79, 1), (81, 1)], [(78, 1.5), (76, .5), (78, 1)], [(79, 3)]]
+
+
+def music_title():
+    bpm = 108; B = 60 / bpm; CH = [(43, (59, 62, 67)), (47, (57, 62, 66)), (48, (60, 64, 67)), (50, (57, 62, 66)), (40, (59, 64, 67)), (47, (57, 62, 66)), (45, (60, 64, 69)), (50, (57, 60, 66)), (43, (59, 62, 67)), (47, (57, 59, 63)), (40, (59, 64, 67)), (48, (57, 60, 63)), (50, (59, 62, 67)), (40, (59, 64, 67)), (45, (57, 60, 66)), (43, (59, 62, 67))]
+    M = Mix(32 * 3 * B)
+    for r in range(2):
+        o = r * 16 * 3 * B
+        for i, (bs, ch) in enumerate(CH):
+            t0 = o + i * 3 * B; M.add(pad([x for x in ch] + ([ch[0] + 12] if r else []), 3 * B + 1.0, 1.0, 1000 + 500 * r), t0, 0.80, 0, 0.55); M.add(bass(bs, 2.5 * B, 0.8), t0, 0.42, 0, 0.08)
+            for q, k in ((1, 1), (2, 2)): M.add(pluck(ch[k], 1.4, 0.5), t0 + q * B, 0.24, -0.3, 0.35); M.add(pluck(ch[0], 1.4, 0.5), t0 + q * B + 0.012, 0.17, -0.25, 0.35)
+            if r: [M.add(kalimba(ch[(q + i) % 3] + 12, 1.2, 0.6), t0 + (q * .5 + .5) * B, 0.13, 0.42, 0.5) for q in range(5)]
+        for t, m, d in seq(THEME):
+            if r == 0: M.add(musicbox(m, 2.6, 0.95), o + t * B, 0.40, 0.12, 0.6)
+            else: M.add(flute(m, d * B * 0.97, 0.9, breath=0.035), o + t * B, 0.30, 0.05, 0.5); M.add(musicbox(m + 12, 1.8, 0.5), o + t * B, 0.13, 0.35, 0.7)
+    return M.render(2.1)
+
+
+def ocarina():
+    B = 60 / 84; M = Mix(16 * 3 * B + 3.0)
+    prev = None
+    for t, m, d in seq(THEME): M.add(flute(m - 5, d * B * 0.96, 0.95, 4.6, 0.055, None if prev is None else prev - 5), t * B, 0.6, 0, 0.35); prev = m
+    return M.render(1.5, True, 0.7)
+
+
+# --------------------------------------------------------------------------- ambiances
+def loopable(x, xf=1.5):
+    n = int(xf * SR); a = np.linspace(0, 1, n)[:, None] if x.ndim == 2 else np.linspace(0, 1, n); y = x[:-n].copy(); y[:n] = y[:n] * np.sqrt(a) + x[-n:] * np.sqrt(1 - a); return y
+
+
+def waves(dur=22):
+    n = int((dur + 1.5) * SR); t = np.arange(n) / SR; out = np.zeros((n, 2))
+    for c in (0, 1):
+        nz = rng.normal(size=n); low = lp(nz, 420) * 2.2; hi = bp(nz, 700, 5200)
+        e = np.zeros(n)
+        for k, (p, w) in enumerate(((7.4, 1.0), (11.2, 0.7))): ph = (t / p + 0.13 * c + 0.4 * k) % 1.0; e += w * np.where(ph < 0.36, (ph / 0.36) ** 2.0, np.exp(-(ph - 0.36) * 5.2))
+        out[:, c] = low * (0.20 + 0.32 * e) + hi * (0.02 + 0.22 * e ** 1.6)
+    return norm(loopable(out), 0.6)
+
+
+def birds(dur=26):
+    n = int((dur + 1.5) * SR); x = np.zeros((n, 2)); r = np.random.default_rng(21)
+
+    def chirp(f0, f1, d, tr=0, dep=0): t = np.arange(int(d * SR)) / SR; fr = np.interp(t / d, [0, 0.5, 1], [f0, (f0 + f1) / 2 * 1.06, f1]) * (1 + dep * np.sin(2 * np.pi * tr * t)); return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.8
+
+    def put(s, t, p, g): i = int(t * SR); k = min(len(s), n - i); x[i:i + k, 0] += s[:k] * g * (1 - p); x[i:i + k, 1] += s[:k] * g * p
+    t = 0.4
+    while t < dur - 1.5:
+        kind = r.integers(4); p, g = r.uniform(0.12, 0.88), r.uniform(0.25, 0.8)
+        if kind == 0: [put(chirp(b, b * 0.84, 0.10), t + i * 0.16, p, g * 0.7) for b in [r.uniform(2600, 3400)] for i in range(int(r.integers(2, 5)))]
+        elif kind == 1: put(chirp(r.uniform(2100, 2600), r.uniform(3000, 3600), 0.30, 28, 0.04), t, p, g * 0.6); put(chirp(3300, 2500, 0.18), t + 0.36, p, g * 0.5)
+        elif kind == 2: [put(chirp(b * (1 + 0.12 * (i % 2)), b * (1.05 + 0.12 * (i % 2)), 0.07), t + i * 0.095, p, g * 0.45) for b in [r.uniform(3400, 4300)] for i in range(int(r.integers(4, 9)))]
+        else: put(chirp(1250, 1080, 0.24), t, p, g * 0.55); put(chirp(1010, 950, 0.34), t + 0.34, p, g * 0.55)        # petit "cou-cou" lointain
+        t += r.uniform(0.7, 2.4)
+    d = np.zeros_like(x); k = int(0.21 * SR); d[k:] = lp(x[:-k][:, ::-1], 2600) * 0.32; nz = bp(rng.normal(size=(n, 2)), 300, 1200) * 0.010; return norm(loopable(x + d + nz), 0.5)
+
+
+def crickets(dur=14):
+    n = int((dur + 1.5) * SR); t = np.arange(n) / SR; x = np.zeros((n, 2))
+    for fr, rate, p, g, o in ((4150, 2.1, 0.25, 0.7, 0.0), (4620, 1.55, 0.75, 0.55, 0.3), (3820, 2.7, 0.55, 0.35, 0.6)):
+        ph = (t * rate + o) % 1.0; e = np.where(ph < 0.42, np.sin(np.pi * ph / 0.42), 0) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 31 * t))) ; s = lp(np.sin(2 * np.pi * fr * t) * e, 7000) * g; x[:, 0] += s * (1 - p); x[:, 1] += s * p
+    nz = lp(rng.normal(size=(n, 2)), 500) * 0.10; return norm(loopable(x * 0.5 + nz), 0.32)
+
+
+def water_loop(dur, a, b, bub, g):
+    n = int((dur + 1.0) * SR); x = bp(rng.normal(size=(n, 2)), a, b); r = np.random.default_rng(31)
+    for _ in range(int(bub * dur)):
+        i = r.integers(0, n - 4000); d = int(r.uniform(0.02, 0.07) * SR); t = np.arange(d) / SR; f0 = r.uniform(400, 1500); s = np.sin(2 * np.pi * (f0 * t + f0 * 3 * t * t)) * np.exp(-t * 60) * r.uniform(0.3, 1.4); p = r.uniform(); x[i:i + d, 0] += s * p; x[i:i + d, 1] += s * (1 - p)
+    return norm(loopable(x, 1.0), g)
+
+
+def fire(dur=9):
+    n = int((dur + 1.0) * SR); x = lp(rng.normal(size=n), 260) * 0.9; r = np.random.default_rng(41)
+    for _ in range(int(15 * dur)): i = r.integers(0, n - 3000); d = int(r.uniform(0.002, 0.018) * SR); x[i:i + d] += bp(rng.normal(size=max(d, 40)), 900, 7000)[:d] * np.exp(-np.arange(d) / d * 4) * r.uniform(0.5, 3.0)
+    return norm(loopable(x, 1.0), 0.5)
+
+
+# --------------------------------------------------------------------------- bruitages
+def step(kind, k):
+    r = np.random.default_rng(k * 17 + len(kind)); n = int(0.17 * SR); t = np.arange(n) / SR; nz = r.normal(size=n)
+    if kind == "herbe": x = bp(nz, 700 + 90 * k, 3600) * (np.exp(-t * 42) + 0.5 * np.exp(-((t - 0.045) * 60) ** 2)); x += lp(nz, 200) * np.exp(-t * 50) * 0.9
+    elif kind == "sable": x = bp(nz, 1500, 6500) * np.sin(np.pi * np.clip(t / 0.13, 0, 1)) ** 1.4 * 0.6; x += lp(nz, 240) * np.exp(-t * 45) * 0.8
+    elif kind == "terre": x = bp(nz, 260, 1500 + 120 * k) * np.exp(-t * 58) + 0.5 * lp(nz, 170) * np.exp(-t * 40)
+    elif kind == "bois": f0 = 175 + 22 * k; x = np.sin(2 * np.pi * f0 * t) * np.exp(-t * 38) * 0.8 + np.sin(2 * np.pi * f0 * 2.72 * t) * np.exp(-t * 60) * 0.35 + bp(nz, 800, 2800) * np.exp(-t * 120) * 0.35
+    elif kind == "pierre": x = bp(nz, 1800, 5200) * np.exp(-t * 120) + np.sin(2 * np.pi * (520 + 40 * k) * t) * np.exp(-t * 95) * 0.3
+    else: x = bp(nz, 500, 3200) * np.exp(-t * 20) * 0.7 + np.sin(2 * np.pi * (420 * t + 900 * t * t)) * np.exp(-t * 28) * 0.4
+    return fade(norm(x, 0.5), 0.002, 0.03)
+
+
+def bell_run(notes, gap, d=1.2, inst=None, tail=0.8):
+    inst = inst or musicbox; M = Mix(len(notes) * gap + d + tail)
+    for i, m in enumerate(notes): [M.add(inst(q, d + 0.6), i * gap, 0.5, 0.0, 0.45) for q in (m if isinstance(m, (list, tuple)) else [m])]
+    return M.render(1.2, False, 0.72)[:int((len(notes) * gap + d + tail) * SR)]
+
+
+def sfx():
+    S = {}
+    for k in ("herbe", "sable", "terre", "bois", "pierre", "eau"):
+        for i in range(3): S[f"pas_{k}_{i + 1}"] = step(k, i)
+    t = lambda d: np.arange(int(d * SR)) / SR
+    x = t(0.22); S["prendre"] = fade(np.sin(2 * np.pi * (520 * x + 1500 * x * x)) * np.exp(-x * 13) * 0.6 + 0.3 * np.sin(2 * np.pi * (1040 * x + 3000 * x * x)) * np.exp(-x * 18))
+    S["cueillir"] = fade(norm(bp(rng.normal(size=len(t(0.13))), 1800, 6000) * np.exp(-t(0.13) * 40), 0.35) + 0.0); y = np.zeros(int(0.42 * SR)); y[:len(S["cueillir"])] += S["cueillir"]; i = int(0.05 * SR); y[i:i + len(S["prendre"])] += S["prendre"] * 0.8; S["cueillir"] = fade(y)
+    x = t(0.95); e = np.sin(np.pi * np.clip(x / 0.9, 0, 1)) ** 0.7 * (0.55 + 0.45 * np.sin(2 * np.pi * 9 * x) ** 2); S["arbre"] = fade(norm(bp(rng.normal(size=len(x)), 1400, 7500) * e, 0.55))
+    x = t(0.20); S["chute"] = fade(norm(np.sin(2 * np.pi * (165 * x - 180 * x * x)) * np.exp(-x * 24) + lp(rng.normal(size=len(x)), 900) * np.exp(-x * 70) * 0.7, 0.7))
+    x = t(0.24); S["saut"] = fade(np.sin(2 * np.pi * (260 * x + 620 * x * x)) * np.exp(-x * 9) * np.minimum(x * 60, 1) * 0.42)
+    x = t(0.07); S["ui_clic"] = fade(np.sin(2 * np.pi * 880 * x) * np.exp(-x * 75) * 0.5 + np.sin(2 * np.pi * 1760 * x) * np.exp(-x * 110) * 0.2)
+    S["ui_ouvrir"] = bell_run([76, 81], 0.055, 0.35, kalimba, 0.15); S["ui_fermer"] = bell_run([79, 74], 0.055, 0.3, kalimba, 0.12); S["ui_valider"] = bell_run([72, 79, 84], 0.07, 0.6, kalimba, 0.3); S["refus"] = bell_run([65, 62], 0.11, 0.35, kalimba, 0.15)
+    S["coeur"] = bell_run([76, 80, 83, 88], 0.085, 0.9); S["quete"] = bell_run([67, 71, 74, 79, (83, 79), (86, 79)], 0.12, 1.5); S["cadeau"] = bell_run([(72, 76), (79, 84)], 0.14, 1.0)
+    x = t(0.55); cr = bp(rng.normal(size=len(x)), 300, 1300) * (np.exp(-((x - 0.10) * 16) ** 2) * 0.4); S["porte"] = fade(norm(cr + np.where(x > 0.30, np.sin(2 * np.pi * 120 * x) * np.exp(-(x - 0.30).clip(0) * 30), 0) * 0.8 + np.where(x > 0.30, bp(rng.normal(size=len(x)), 500, 2500) * np.exp(-(x - 0.30).clip(0) * 60), 0) * 0.35, 0.6))
+    M = Mix(5.2)
+    for i, m in enumerate((55, 62, 67, 71, 74, 79, 83, 86, 91, 95)): M.add(musicbox(m, 3.2), 0.12 * i ** 1.08, 0.34, -0.4 + 0.09 * i, 0.8)
+    M.add(pad((55, 62, 67, 71, 74), 4.8, 1.3, 1800), 0.2, 1.0, 0, 0.6); S["magie"] = M.render(2.6, False, 0.8)[:int(5.6 * SR)]
+    x = t(0.34); S["manger"] = fade(norm(bp(rng.normal(size=len(x)), 900, 4500) * (np.exp(-((x - 0.03) * 60) ** 2) + 0.8 * np.exp(-((x - 0.17) * 60) ** 2) + 0.6 * np.exp(-((x - 0.29) * 60) ** 2)), 0.5))
+    x = t(0.5); S["plouf"] = fade(norm(bp(rng.normal(size=len(x)), 350, 3800) * np.exp(-x * 10) + np.sin(2 * np.pi * (300 * x + 700 * x * x)) * np.exp(-x * 12) * 0.5, 0.55))
+    x = t(0.16); S["photo"] = fade(norm(hp(rng.normal(size=len(x)), 2500) * (np.exp(-x * 160) + 0.8 * np.exp(-(((x - 0.075) * 200).clip(0))) * (x > 0.075)), 0.5)); S["dodo"] = bell_run([79, 76, 72, 67], 0.30, 2.0)
+    # voix : syllabes douces, entre fredonnement et ocarina, a hauteur variable en jeu
+    vow = [(700, 1150), (420, 850), (320, 2100), (460, 1750), (560, 950), (380, 1900), (620, 1400), (300, 800)]
+    for i, (f1, f2) in enumerate(vow):
+        d = 0.115; x = t(d); f0 = 285 * (1 + 0.05 * np.sin(np.pi * x / d)); ph = 2 * np.pi * np.cumsum(f0) / SR; src = sum(np.sin(ph * h) / h ** 1.1 for h in range(1, 16)); a = signal.sosfilt(signal.butter(1, [f1 * 0.78, f1 * 1.28], "band", fs=SR, output="sos"), src) + 0.55 * signal.sosfilt(signal.butter(1, [f2 * 0.85, f2 * 1.18], "band", fs=SR, output="sos"), src) + 0.30 * np.sin(ph)
+        S[f"voix_{i + 1}"] = fade(norm(a * np.sin(np.pi * np.clip(x / d, 0, 1)) ** 0.55, 0.5), 0.006, 0.02)
+    return S
+
+
+if __name__ == "__main__":
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits"]
+    if "musique" in what: write("musique_titre", music_title(), 4); write("musique_jour", music_day(), 4); write("musique_nuit", music_night(), 4); write("ocarina", ocarina(), 3, True)
+    if "ambiance" in what: write("vagues", waves(), 2); write("oiseaux", birds(), 2); write("grillons", crickets(), 2); write("riviere", water_loop(8, 380, 2600, 26, 0.45), 2); write("cascade", water_loop(7, 220, 5200, 8, 0.6), 2); write("feu", fire(), 2, True)
+    if "bruits" in what:
+        for k, v in sfx().items(): write(k, v, 3, v.ndim == 2 and k not in ("magie", "quete"))
+    fs = os.listdir(OUT); print(len(fs), "sons,", round(sum(os.path.getsize(os.path.join(OUT, x)) for x in fs if x.endswith(".ogg")) / 1e6, 2), "Mo")

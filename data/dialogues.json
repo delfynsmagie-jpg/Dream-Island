@@ -1,0 +1,1029 @@
+{
+ "aubin": {
+  "conversations": [
+   {
+    "id": "rencontre",
+    "priorite": 100,
+    "si": {
+     "sans_drapeau": "rencontre_aubin"
+    },
+    "une_fois": true,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "Oh ! Tes yeux sont ouverts.",
+      "expr": "surpris",
+      "anim": "surprise",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Bonjour… ou bonne nuit. Sur une île toute neuve, on ne sait jamais vraiment.",
+      "expr": "content",
+      "anim": "wave",
+      "suite": "c"
+     },
+     "c": {
+      "dit": "Moi, c'est Aubin. Et toi, c'est {nom}. Les vagues l'ont répété toute la nuit.",
+      "expr": "content",
+      "suite": "q"
+     },
+     "q": {
+      "dit": "Tu veux me demander quelque chose ?",
+      "expr": "neutre",
+      "choix": [
+       {
+        "t": "Où sommes-nous ?",
+        "vers": "ou1"
+       },
+       {
+        "t": "Ta queue brille !",
+        "vers": "queue1"
+       },
+       {
+        "t": "À qui est cette maison ?",
+        "vers": "maison1"
+       }
+      ]
+     },
+     "ou1": {
+      "dit": "Sur une île née cette nuit. Quand un rêve est assez doux, il se met à flotter…",
+      "expr": "reveur",
+      "anim": "lookout-loop",
+      "suite": "ou2"
+     },
+     "ou2": {
+      "dit": "Et parfois, il devient une île. Celui-ci, je crois bien que c'est le tien.",
+      "expr": "content",
+      "suite": "fin"
+     },
+     "queue1": {
+      "dit": "Ah… tu as remarqué. C'est un morceau d'aube. Chez nous, chacun porte un petit bout de ciel.",
+      "expr": "gene",
+      "suite": "queue2"
+     },
+     "queue2": {
+      "dit": "On raconte que le mien fait lever le soleil. En vérité, je me lève juste très tôt.",
+      "expr": "rieur",
+      "suite": "fin"
+     },
+     "maison1": {
+      "dit": "À toi, bien sûr ! Regarde, elle porte encore son bonnet de nuit.",
+      "expr": "rieur",
+      "suite": "maison2"
+     },
+     "maison2": {
+      "dit": "Entre quand tu veux. Elle adore avoir du monde.",
+      "expr": "content",
+      "suite": "fin"
+     },
+     "fin": {
+      "dit": "J'ai une petite idée, si tu as envie de m'aider. Mais l'île n'est pas pressée, et moi non plus.",
+      "expr": "content",
+      "choix": [
+       {
+        "t": "Dis-moi ton idée !",
+        "vers": "idee"
+       },
+       {
+        "t": "Plus tard, promis.",
+        "vers": "plus_tard"
+       }
+      ],
+      "effets": {
+       "drapeau": "rencontre_aubin",
+       "amitie": 4
+      }
+     },
+     "plus_tard": {
+      "dit": "Alors promène-toi. Respire. Je serai par là… ou un peu plus loin.",
+      "expr": "reveur"
+     },
+     "idee": {
+      "dit": "Là-haut, sur la falaise, il y a une étoile tombée. On l'appelle la Pierre d'aube. Elle dort.",
+      "expr": "reveur",
+      "suite": "idee2"
+     },
+     "idee2": {
+      "dit": "Pour la réveiller, il faut lui raconter la mer. Tu m'apportes trois coquillages ? La plage en est pleine.",
+      "expr": "content",
+      "suite": "idee3",
+      "effets": {
+       "quete": [
+        "pierre",
+        "coquillages"
+       ]
+      }
+     },
+     "idee3": {
+      "dit": "Suis n'importe quel chemin. C'est une île : on finit toujours par trouver la mer.",
+      "expr": "rieur"
+     }
+    }
+   },
+   {
+    "id": "idee_plus_tard",
+    "priorite": 90,
+    "si": {
+     "drapeau": "rencontre_aubin",
+     "quete": [
+      "pierre",
+      ""
+     ]
+    },
+    "une_fois": false,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "Tu te souviens de ma petite idée ? Elle a grandi depuis tout à l'heure.",
+      "expr": "content",
+      "choix": [
+       {
+        "t": "Raconte !",
+        "vers": "idee"
+       },
+       {
+        "t": "Pas encore.",
+        "vers": "non"
+       }
+      ]
+     },
+     "non": {
+      "dit": "D'accord. Je la garde au chaud.",
+      "expr": "content"
+     },
+     "idee": {
+      "dit": "Là-haut, sur la falaise, il y a une étoile tombée. On l'appelle la Pierre d'aube. Elle dort.",
+      "expr": "reveur",
+      "suite": "idee2"
+     },
+     "idee2": {
+      "dit": "Pour la réveiller, il faut lui raconter la mer. Tu m'apportes trois coquillages ? La plage en est pleine.",
+      "expr": "content",
+      "effets": {
+       "quete": [
+        "pierre",
+        "coquillages"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "id": "coquillages_ok",
+    "priorite": 95,
+    "si": {
+     "quete": [
+      "pierre",
+      "coquillages"
+     ],
+     "objets": {
+      "coquillage_*": 3
+     }
+    },
+    "une_fois": false,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "Trois coquillages ! Écoute… on entend encore la marée dedans.",
+      "expr": "rieur",
+      "anim": "happy",
+      "choix": [
+       {
+        "t": "Tiens, ils sont pour toi.",
+        "vers": "oui"
+       },
+       {
+        "t": "Je les garde un peu.",
+        "vers": "non"
+       }
+      ]
+     },
+     "non": {
+      "dit": "Bien sûr. Les coquillages savent attendre, c'est même leur métier.",
+      "expr": "content"
+     },
+     "oui": {
+      "dit": "Merci. Je leur dirai que tu les as bien choisis.",
+      "expr": "content",
+      "anim": "give",
+      "suite": "pomme",
+      "effets": {
+       "prend": {
+        "coquillage_*": 3
+       },
+       "amitie": 8
+      }
+     },
+     "pomme": {
+      "dit": "Maintenant, il lui faut le goût de la terre. Une pomme d'étoile, bien mûre.",
+      "expr": "pensif",
+      "anim": "think-loop",
+      "suite": "pomme2",
+      "effets": {
+       "quete": [
+        "pierre",
+        "pomme"
+       ]
+      }
+     },
+     "pomme2": {
+      "dit": "Secoue un pommier, un vert tout rond. Les pommes n'attendent que ça pour descendre.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "coquillages_non",
+    "priorite": 40,
+    "si": {
+     "quete": [
+      "pierre",
+      "coquillages"
+     ]
+    },
+    "une_fois": false,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "Il me faut trois coquillages pour la Pierre d'aube. Cherche près de l'eau, là où le sable est foncé.",
+      "expr": "content",
+      "choix": [
+       {
+        "t": "J'y vais !"
+       },
+       {
+        "t": "Parlons d'autre chose.",
+        "vers": "action:menu"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "pomme_ok",
+    "priorite": 95,
+    "si": {
+     "quete": [
+      "pierre",
+      "pomme"
+     ],
+     "objets": {
+      "pomme": 1
+     }
+    },
+    "une_fois": false,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "Oh, cette odeur… C'est une pomme d'étoile, non ?",
+      "expr": "surpris",
+      "choix": [
+       {
+        "t": "Oui, elle est pour toi.",
+        "vers": "oui"
+       },
+       {
+        "t": "Peut-être…",
+        "vers": "non"
+       }
+      ]
+     },
+     "non": {
+      "dit": "Tu me taquines. Ma queue le sait, elle s'est mise à remuer.",
+      "expr": "rieur"
+     },
+     "oui": {
+      "dit": "Elle sent l'automne et la lumière. C'est parfait.",
+      "expr": "content",
+      "anim": "give",
+      "suite": "suite",
+      "effets": {
+       "prend": {
+        "pomme": 1
+       },
+       "amitie": 8
+      }
+     },
+     "suite": {
+      "dit": "Tout est prêt. Monte sur la falaise par le chemin de l'ouest, et pose ta main sur l'étoile.",
+      "expr": "reveur",
+      "suite": "fin",
+      "effets": {
+       "quete": [
+        "pierre",
+        "toucher"
+       ]
+      }
+     },
+     "fin": {
+      "dit": "Le mieux, c'est à l'aube ou à la nuit tombée. Mais une étoile n'est jamais très à cheval sur l'heure.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "pomme_non",
+    "priorite": 40,
+    "si": {
+     "quete": [
+      "pierre",
+      "pomme"
+     ]
+    },
+    "une_fois": false,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "Il nous manque une pomme d'étoile. Place-toi contre un pommier et secoue-le, sans méchanceté.",
+      "expr": "content",
+      "choix": [
+       {
+        "t": "Compris !"
+       },
+       {
+        "t": "Parlons d'autre chose.",
+        "vers": "action:menu"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "toucher_rappel",
+    "priorite": 40,
+    "si": {
+     "quete": [
+      "pierre",
+      "toucher"
+     ]
+    },
+    "une_fois": false,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "La Pierre d'aube t'attend sur la falaise. Prends le chemin de l'ouest, il monte tout doucement.",
+      "expr": "content",
+      "choix": [
+       {
+        "t": "J'y vais !"
+       },
+       {
+        "t": "Parlons d'autre chose.",
+        "vers": "action:menu"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "pierre_reveillee",
+    "priorite": 98,
+    "si": {
+     "quete": [
+      "pierre",
+      "reveillee"
+     ]
+    },
+    "une_fois": true,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "Tu l'as réveillée ! Je l'ai senti d'ici : le ciel a fait un petit bond.",
+      "expr": "rieur",
+      "anim": "happy",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Tiens, c'est pour toi. Je l'ai tressée ce matin, au cas où tu réussirais.",
+      "expr": "gene",
+      "anim": "give",
+      "suite": "c",
+      "effets": {
+       "tenue": "couronne",
+       "amitie": 20,
+       "quete": [
+        "pierre",
+        "finie"
+       ]
+      }
+     },
+     "c": {
+      "dit": "Sa lumière se voit de très loin. D'autres habitants vont sûrement l'apercevoir…",
+      "expr": "reveur",
+      "anim": "lookout-loop",
+      "suite": "d"
+     },
+     "d": {
+      "dit": "Ça veut dire que l'île va grandir. Et que je vais devoir ranger ma tente.",
+      "expr": "rieur"
+     }
+    }
+   },
+   {
+    "id": "menu",
+    "priorite": 1,
+    "si": {},
+    "une_fois": false,
+    "papote": false,
+    "noeuds": {
+     "debut": {
+      "dit": "{salut}",
+      "expr": "content",
+      "choix": [
+       {
+        "t": "Discuter",
+        "vers": "action:papote"
+       },
+       {
+        "t": "Offrir un cadeau",
+        "vers": "action:cadeau"
+       },
+       {
+        "t": "À bientôt !",
+        "vers": "aurevoir"
+       }
+      ]
+     },
+     "aurevoir": {
+      "dit": "{aurevoir}",
+      "expr": "content",
+      "anim": "wave"
+     }
+    }
+   },
+   {
+    "id": "p_aube",
+    "priorite": 10,
+    "si": {
+     "heure": [
+      5,
+      7.5
+     ]
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Chut… C'est le moment où le ciel hésite encore entre deux couleurs.",
+      "expr": "reveur",
+      "anim": "lookout-loop",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Je viens toujours l'encourager un peu.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_jacinthe",
+    "priorite": 10,
+    "si": {
+     "heure": [
+      7.5,
+      13
+     ]
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "J'ai arrosé les jacinthes. L'une d'elles m'a dit merci.",
+      "expr": "content",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Enfin… je crois qu'elle a éternué.",
+      "expr": "rieur"
+     }
+    }
+   },
+   {
+    "id": "p_nuages",
+    "priorite": 10,
+    "si": {
+     "heure": [
+      11,
+      18
+     ]
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Tu as vu comme les nuages sont lourds, l'après-midi ?",
+      "expr": "pensif",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "C'est parce qu'ils ont trop mangé de soleil. Moi aussi, d'ailleurs.",
+      "expr": "rieur"
+     }
+    }
+   },
+   {
+    "id": "p_couchant",
+    "priorite": 10,
+    "si": {
+     "heure": [
+      18,
+      21
+     ]
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Quand le soleil se couche, ma queue devient un peu jalouse.",
+      "expr": "gene",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Je lui dis que l'aube et le soir sont cousins. Ça la calme.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_lucioles",
+    "priorite": 10,
+    "si": {
+     "heure": [
+      20.6,
+      5
+     ]
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Les lucioles, ce sont des étoiles qui s'entraînent.",
+      "expr": "reveur",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Les plus douées montent. Les autres restent avec nous, et c'est tant mieux.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_maison",
+    "priorite": 10,
+    "si": {},
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Ta maison ronfle un peu, la nuit.",
+      "expr": "content",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Mais très poliment. On dirait qu'elle compte des moutons.",
+      "expr": "rieur"
+     }
+    }
+   },
+   {
+    "id": "p_cascade",
+    "priorite": 10,
+    "si": {},
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Derrière la cascade, il n'y a rien. J'ai vérifié trois fois.",
+      "expr": "content",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Quatre, si on compte la fois où j'ai glissé.",
+      "expr": "gene"
+     }
+    }
+   },
+   {
+    "id": "p_barque",
+    "priorite": 10,
+    "si": {},
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "La barque, au bout du ponton ? Elle attend la suite.",
+      "expr": "reveur",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Comme nous tous, je crois. En attendant, elle se fait bercer.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_choix_ciel",
+    "priorite": 10,
+    "si": {},
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Dis-moi, tu es plutôt aube, plutôt crépuscule… ou plutôt sieste ?",
+      "expr": "pensif",
+      "anim": "think-loop",
+      "choix": [
+       {
+        "t": "Aube !",
+        "vers": "aube",
+        "effets": {
+         "amitie": 2
+        }
+       },
+       {
+        "t": "Crépuscule.",
+        "vers": "soir",
+        "effets": {
+         "amitie": 2
+        }
+       },
+       {
+        "t": "Sieste, évidemment.",
+        "vers": "sieste",
+        "effets": {
+         "amitie": 2
+        }
+       }
+      ]
+     },
+     "aube": {
+      "dit": "Je le savais. Ça se voit à ta façon de regarder l'horizon.",
+      "expr": "rieur",
+      "anim": "happy"
+     },
+     "soir": {
+      "dit": "Alors on se complète. Je commence la journée, et toi, tu la finis.",
+      "expr": "content"
+     },
+     "sieste": {
+      "dit": "Une réponse pleine de sagesse. Je prends ma couverture.",
+      "expr": "rieur"
+     }
+    }
+   },
+   {
+    "id": "p_choix_super",
+    "priorite": 10,
+    "si": {},
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Si ta maison pouvait parler, tu crois qu'elle dirait quoi en premier ?",
+      "expr": "pensif",
+      "anim": "think-loop",
+      "choix": [
+       {
+        "t": "« Encore cinq minutes. »",
+        "vers": "a",
+        "effets": {
+         "amitie": 2
+        }
+       },
+       {
+        "t": "« Essuie tes pieds ! »",
+        "vers": "b",
+        "effets": {
+         "amitie": 2
+        }
+       },
+       {
+        "t": "« Bienvenue. »",
+        "vers": "d",
+        "effets": {
+         "amitie": 2
+        }
+       }
+      ]
+     },
+     "a": {
+      "dit": "Oui ! Avec une voix toute froissée.",
+      "expr": "rieur"
+     },
+     "b": {
+      "dit": "Oh non. J'y suis déjà entré avec du sable partout.",
+      "expr": "gene"
+     },
+     "d": {
+      "dit": "C'est joli. Je crois qu'elle le dit déjà, mais en grinçant.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_caillou",
+    "priorite": 10,
+    "si": {},
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "J'ai essayé de faire des ricochets avec un caillou. Un seul rebond.",
+      "expr": "content",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Le caillou avait l'air vexé. Je n'offre plus de cailloux à la mer, et je n'en accepte plus non plus.",
+      "expr": "gene"
+     }
+    }
+   },
+   {
+    "id": "p_pyjama",
+    "priorite": 10,
+    "si": {
+     "porte": "pyjama"
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Tu portes encore ton pyjama ? Tu as raison.",
+      "expr": "content",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "C'est la tenue officielle des gens qui rêvent les yeux ouverts.",
+      "expr": "rieur"
+     }
+    }
+   },
+   {
+    "id": "p_bonnet_nuit",
+    "priorite": 10,
+    "si": {
+     "porte": "bonnet_nuit"
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Ton bonnet et celui de ta maison vont très bien ensemble.",
+      "expr": "rieur",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Vous avez dû naître le même soir.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_couronne",
+    "priorite": 10,
+    "si": {
+     "porte": "couronne"
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "La couronne te va si bien ! Les papillons vont te suivre partout.",
+      "expr": "rieur",
+      "anim": "happy"
+     }
+    }
+   },
+   {
+    "id": "p_lunettes",
+    "priorite": 10,
+    "si": {
+     "porte": "lunettes_etoiles"
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Avec ces lunettes, est-ce que tu vois les étoiles en plein jour ?",
+      "expr": "surpris",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Ne me dis pas non. J'aime bien y croire.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_robe",
+    "priorite": 10,
+    "si": {
+     "porte": "robe"
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Quand le vent passe dans ta robe, on dirait un petit champ de fleurs qui marche.",
+      "expr": "content"
+     }
+    }
+   },
+   {
+    "id": "p_cire",
+    "priorite": 10,
+    "si": {
+     "porte": "cire"
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Un ciré ! Tu sais quelque chose que les nuages ne savent pas encore ?",
+      "expr": "surpris"
+     }
+    }
+   },
+   {
+    "id": "p_pierre",
+    "priorite": 10,
+    "si": {
+     "quete": [
+      "pierre",
+      "finie"
+     ]
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "La nuit, la Pierre d'aube fait de la lumière jusque dans ma tente.",
+      "expr": "content",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "J'ai mis des étoiles sur la toile pour qu'elle ne se sente pas seule.",
+      "expr": "reveur"
+     }
+    }
+   },
+   {
+    "id": "s_queue",
+    "priorite": 10,
+    "si": {
+     "coeurs": 1
+    },
+    "une_fois": true,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Je peux te confier quelque chose ? Ma queue ne brillait pas, avant.",
+      "expr": "gene",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "J'étais un renard très pressé. Je courais après les nuages pour en attraper un.",
+      "expr": "pensif",
+      "suite": "c"
+     },
+     "c": {
+      "dit": "Un matin, je me suis assis. Juste pour souffler. Et l'aube est venue s'installer.",
+      "expr": "reveur",
+      "suite": "d"
+     },
+     "d": {
+      "dit": "Depuis, je ne cours plus. Enfin… sauf quand il y a de la tarte.",
+      "expr": "rieur",
+      "effets": {
+       "amitie": 3
+      }
+     }
+    }
+   },
+   {
+    "id": "s_ocarina",
+    "priorite": 10,
+    "si": {
+     "coeurs": 2
+    },
+    "une_fois": true,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Le soir, près du feu, je joue de l'ocarina. C'est ma grand-mère qui me l'a donné.",
+      "expr": "content",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Elle disait : « Joue pour les gens qui ne sont pas encore arrivés. »",
+      "expr": "reveur",
+      "suite": "c"
+     },
+     "c": {
+      "dit": "Et puis un jour, tu as ouvert les yeux.",
+      "expr": "gene",
+      "effets": {
+       "amitie": 3
+      }
+     }
+    }
+   },
+   {
+    "id": "s_etoiles",
+    "priorite": 10,
+    "si": {
+     "coeurs": 3
+    },
+    "une_fois": true,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Tu sais pourquoi je compte les étoiles chaque nuit ?",
+      "expr": "reveur",
+      "suite": "b"
+     },
+     "b": {
+      "dit": "Parce qu'il en manque toujours une. Je me demandais où elle était tombée.",
+      "expr": "pensif",
+      "suite": "c"
+     },
+     "c": {
+      "dit": "Maintenant je sais. Elle avait besoin de quelqu'un pour la réveiller.",
+      "expr": "content",
+      "anim": "happy",
+      "effets": {
+       "amitie": 3
+      }
+     }
+    }
+   }
+  ],
+  "salut": {
+   "aube": [
+    "Bonjour, {nom}. Tu te lèves avec moi ?",
+    "Ah, {nom} ! Regarde vite, le ciel change."
+   ],
+   "matin": [
+    "Bonjour, {nom} !",
+    "Coucou, {nom}. Tu as bien rêvé ?"
+   ],
+   "apres_midi": [
+    "Salut, {nom} ! Il fait un temps à ne rien faire.",
+    "Te revoilà, {nom} !"
+   ],
+   "soir": [
+    "Bonsoir, {nom}. Le ciel met son manteau orange.",
+    "Oh, {nom} ! Viens voir la lumière."
+   ],
+   "nuit": [
+    "Tu ne dors pas non plus, {nom} ?",
+    "Bonsoir, {nom}. Parlons doucement."
+   ]
+  },
+  "aurevoir": [
+   "À bientôt, {nom}. Marche doucement.",
+   "File ! Je garde un œil sur le ciel.",
+   "Reviens quand tu veux."
+  ],
+  "cadeau": {
+   "adore": [
+    "C'est… c'est pour moi ? {objet} ! Je vais lui trouver la meilleure place de la tente.",
+    "{objet} ! Comment as-tu su ? Ma queue ne va plus tenir en place."
+   ],
+   "aime": [
+    "Oh, {objet} ! Merci, c'est très gentil.",
+    "{objet} ! Ça me fait vraiment plaisir."
+   ],
+   "neutre": [
+    "{objet} ? Merci. Je trouverai bien une idée.",
+    "Merci pour {objet_min}. Chaque chose a son histoire."
+   ],
+   "naime_pas": [
+    "{objet}… Il a l'air… très solide. Merci d'y avoir pensé.",
+    "Ah. {objet}. Je vais le poser là. Doucement."
+   ],
+   "deja": [
+    "Encore un cadeau aujourd'hui ? Tu vas me faire rougir jusqu'au bout des oreilles."
+   ]
+  },
+  "dort": [
+   "Zzz… encore cinq étoiles…",
+   "Zzz… non, le nuage, il était à moi…",
+   "Zzz… une tarte grande comme la lune…"
+  ]
+ },
+ "panneau": "Falaise et Pierre d'aube : chemin de l'ouest.\nCamp d'Aubin : par le pont.\nPlage et ponton : tout droit vers le sud.",
+ "lettre": "Cher rêve éveillé,\n\nVoici ton île. Elle est petite, comme toutes les choses qui commencent.\n\nRamasse, plante ton regard partout, parle à Aubin, secoue les arbres (gentiment). Dans ta maison, l'armoire change de tenue et le lit change d'heure.\n\nRien ne presse, ici.\n\nLes gens des songes",
+ "telescope": {
+  "jour": [
+   "Le ciel est trop bleu pour les étoiles. Par contre, tu vois très bien une mouette qui te regarde aussi.",
+   "Au loin, une forme sur l'horizon… Une autre île ? Elle disparaît dans la brume."
+  ],
+  "nuit": [
+   "Une étoile filante ! Tu fais un vœu, tout bas.",
+   "Tu comptes les étoiles jusqu'à cent douze. Puis tu recommences, pour le plaisir."
+  ]
+ },
+ "barque": "La barque se balance doucement. Les voyages vers d'autres îles arriveront plus tard dans l'aventure.",
+ "pierre_dort": "L'étoile de pierre est tiède. Elle dort profondément. Aubin saurait peut-être la réveiller…"
+}

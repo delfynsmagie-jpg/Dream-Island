@@ -1,0 +1,102 @@
+class_name Titre
+extends Control
+## Écran titre : logo, continuer, nouvelle partie, réglages.
+
+signal start_new
+signal resume
+signal settings
+
+var _logo: TextureRect
+var _box: VBoxContainer
+var _gear: Bouton
+var _ver: Label
+var _open := 0.0
+var _want := true
+var _t := 0.0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_STOP
+	theme = Style.theme()
+	_logo = TextureRect.new()
+	_logo.texture = load("res://assets/identite/logo.png")
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_logo.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_logo)
+	_box = VBoxContainer.new()
+	_box.add_theme_constant_override("separation", 16)
+	_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_box)
+	if Jeu.has_save:
+		var c := Bouton.pill("Continuer  ·  %s, jour %d" % [Jeu.state.name, int(Jeu.state.day)], Style.CORAIL, "ile" if ResourceLoader.exists("res://assets/icons/ile.png") else "soleil", 34)
+		c.name = "Continuer"
+		c.sound = "ui_valider"
+		c.pressed.connect(func() -> void: _leave(resume))
+		_add(c)
+	var n := Bouton.pill("Nouvelle partie", Style.CORAIL if not Jeu.has_save else Style.LAVANDE, "etoile", 34 if not Jeu.has_save else 28)
+	n.name = "Nouvelle"
+	n.sound = "ui_valider"
+	n.pressed.connect(_ask_new)
+	_add(n)
+	_gear = Bouton.disc("reglages", 88)
+	_gear.sound = "ui_ouvrir"
+	_gear.pressed.connect(func() -> void: settings.emit())
+	add_child(_gear)
+	_ver = Style.label("Prototype %s" % ProjectSettings.get_setting("application/config/version"), 20, Color(1, 1, 1, 0.85), Style.F_FORT)
+	_ver.add_theme_color_override("font_outline_color", Color(0.18, 0.14, 0.36, 0.55))
+	_ver.add_theme_constant_override("outline_size", 6)
+	add_child(_ver)
+	resized.connect(_layout)
+	_layout()
+
+
+func _add(b: Bouton) -> void:
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_box.add_child(b)
+
+
+func _layout() -> void:
+	var m := Style.safe_margins(self)
+	var ratio := _logo.texture.get_width() / float(_logo.texture.get_height())
+	var lw := minf(size.x * 0.47, size.y * 0.56 * ratio)
+	var cx := m.x + 24.0 + lw * 0.5
+	_logo.size = Vector2(lw, lw / ratio)
+	_logo.position = Vector2(cx - lw * 0.5, size.y * 0.07)
+	_logo.pivot_offset = _logo.size * 0.5
+	var top := _logo.position.y + _logo.size.y
+	_box.size = Vector2(lw, 190)
+	_box.position = Vector2(cx - lw * 0.5, top + (size.y - m.w - 30.0 - top - 190.0) * 0.5)
+	_gear.position = Vector2(size.x - m.z - 88, m.y)
+	_ver.position = Vector2(m.x, size.y - m.w - 22)
+
+
+func _ask_new() -> void:
+	if not Jeu.has_save:
+		_leave(start_new)
+		return
+	var p := Question.new("Commencer un nouveau rêve ?", "La partie de %s sera remplacée quand tu auras créé ton personnage." % Jeu.state.name, "Nouveau rêve", "Annuler")
+	p.answered.connect(func(ok: bool) -> void:
+		if ok:
+			_leave(start_new))
+	add_child(p)
+
+
+func _leave(sig: Signal) -> void:
+	if not _want:
+		return
+	_want = false
+	mouse_filter = MOUSE_FILTER_IGNORE
+	sig.emit()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_open = move_toward(_open, 1.0 if _want else 0.0, delta * (1.4 if _want else 3.0))
+	modulate.a = _open
+	var e := 1.0 - pow(1.0 - _open, 3.0)
+	_logo.scale = Vector2.ONE * (lerpf(0.86, 1.0, e) + sin(_t * 1.1) * 0.006)
+	_logo.rotation = sin(_t * 0.7) * 0.006
+	if not _want and _open <= 0.0:
+		queue_free()

@@ -1,0 +1,303 @@
+"""Identite visuelle : logo du titre, icones de l'application (Android), carte illustree de l'ile."""
+import json
+import math
+import os
+
+import cairocffi as cairo
+import numpy as np
+from fontTools.ttLib import TTFont
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from PIL import Image, ImageFilter
+from scipy.ndimage import gaussian_filter, distance_transform_edt, zoom
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+OUT = os.path.join(ROOT, "assets", "identite")
+os.makedirs(OUT, exist_ok=True)
+
+
+def rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def surf(w, h):
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    return s, cairo.Context(s)
+
+
+def to_pil(s):
+    a = np.frombuffer(bytes(s.get_data()), np.uint8).reshape(s.get_height(), s.get_width(), 4).astype(np.float32)
+    al = a[..., 3:4]
+    col = np.where(al > 0, a[..., :3] / np.maximum(al, 1) * 255, 0)[..., ::-1]
+    return Image.fromarray(np.concatenate([col, al], -1).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def star(c, x, y, r, rot=0.0, k=0.5):
+    c.new_sub_path()
+    for i in range(10):
+        a = -math.pi / 2 + rot + i * math.pi / 5
+        q = r if i % 2 == 0 else r * k
+        (c.move_to if i == 0 else c.line_to)(x + math.cos(a) * q, y + math.sin(a) * q)
+    c.close_path()
+
+
+def soft_star(c, x, y, r, col, rot=0.0, line=None):
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    if line:
+        star(c, x, y, r, rot)
+        c.set_source_rgb(*line[0])
+        c.set_line_width(r * 0.34 + line[1] * 2)
+        c.stroke()
+    star(c, x, y, r, rot)
+    c.set_source_rgb(*col)
+    c.set_line_width(r * 0.34)
+    c.stroke_preserve()
+    c.fill()
+
+
+# --------------------------------------------------------------------------- lettres du logo
+class Letters:
+    def __init__(self, path):
+        self.f = TTFont(path)
+        self.gs = self.f.getGlyphSet()
+        self.cmap = self.f.getBestCmap()
+        self.upm = self.f["head"].unitsPerEm
+
+    def width(self, ch, size):
+        return self.gs[self.cmap[ord(ch)]].width * size / self.upm
+
+    def path(self, c, ch, x, y, size, rot=0.0):
+        pen = DecomposingRecordingPen(self.gs)
+        self.gs[self.cmap[ord(ch)]].draw(pen)
+        c.save()
+        w = self.width(ch, size)
+        c.translate(x + w / 2, y - size * 0.33)
+        c.rotate(rot)
+        c.translate(-w / 2, size * 0.33)
+        k = size / self.upm
+        c.scale(k, -k)
+        cur = (0, 0)
+        for op, a in pen.value:
+            if op == "moveTo":
+                c.move_to(*a[0]); cur = a[0]
+            elif op == "lineTo":
+                c.line_to(*a[0]); cur = a[0]
+            elif op == "curveTo":
+                c.curve_to(*a[0], *a[1], *a[2]); cur = a[2]
+            elif op == "qCurveTo":
+                pts = list(a)
+                for i in range(len(pts) - 1):
+                    q = pts[i]
+                    e = pts[-1] if i == len(pts) - 2 else ((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2)
+                    c1 = (cur[0] + 2 / 3 * (q[0] - cur[0]), cur[1] + 2 / 3 * (q[1] - cur[1]))
+                    c2 = (e[0] + 2 / 3 * (q[0] - e[0]), e[1] + 2 / 3 * (q[1] - e[1]))
+                    c.curve_to(*c1, *c2, *e); cur = e
+            else:
+                c.close_path()
+        c.restore()
+
+
+def logo():
+    W, H = 1500, 640
+    s, c = surf(W, H)
+    L = Letters(os.path.join(ROOT, "assets/fonts/Fredoka-SemiBold.ttf"))
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
+    night, cream = rgb("#3b3167"), rgb("#fff6e4")
+    # lune qui berce le D, etoiles semees
+    rows = [("Dream", 300, 285, -0.045), ("Island", 300, 560, 0.035)]
+    glyphs = []
+    for text, size, base, arc in rows:
+        tw = sum(L.width(ch, size) for ch in text) - size * 0.02 * (len(text) - 1)
+        x = (W - tw) / 2 + (-70 if text == "Dream" else 60)
+        n = len(text)
+        for i, ch in enumerate(text):
+            t = (i - (n - 1) / 2) / ((n - 1) / 2)
+            glyphs.append((ch, x, base + 18 * t * t - 9 + (6 if i % 2 else -4), size, 0.035 * t + (0.025 if i % 2 else -0.025), text, i))
+            x += L.width(ch, size) - size * 0.02
+    for width, col, dy in ((64, night, 14), (64, night, 0), (34, cream, 0)):
+        for ch, x, y, size, rot, text, i in glyphs:
+            c.new_path()
+            L.path(c, ch, x, y + dy, size, rot)
+            c.set_source_rgb(*col)
+            c.set_line_width(width)
+            c.stroke()
+    for ch, x, y, size, rot, text, i in glyphs:
+        c.new_path()
+        L.path(c, ch, x, y, size, rot)
+        g = cairo.LinearGradient(0, y - size * 0.75, 0, y + size * 0.05)
+        cols = ("#ffd28a", "#ff9d86", "#e97fa6") if text == "Dream" else ("#8fd6f0", "#7f9df0", "#8a78e0")
+        for k, h in enumerate(cols):
+            g.add_color_stop_rgb(k / 2, *rgb(h))
+        c.set_source(g)
+        c.fill()
+        # reflet
+        c.save()
+        c.new_path()
+        L.path(c, ch, x, y, size, rot)
+        c.clip()
+        g = cairo.LinearGradient(0, y - size * 0.72, 0, y - size * 0.36)
+        g.add_color_stop_rgba(0, 1, 1, 1, 0.50)
+        g.add_color_stop_rgba(1, 1, 1, 1, 0.0)
+        c.set_source(g)
+        c.paint()
+        c.restore()
+    # l'etoile remplace le point du i absent : elle se pose sur le « I » et pres du « m »
+    soft_star(c, 1210, 118, 52, rgb("#ffd866"), 0.22, (night, 22))
+    soft_star(c, 1210, 118, 52, rgb("#ffd866"), 0.22, (cream, 9))
+    soft_star(c, 1210, 118, 52, rgb("#ffd866"), 0.22)
+    # croissant de lune a gauche
+    mx, my, mr = 226, 452, 100
+    d, r2 = 52, 78                                                                           # disque retire : decalage et rayon
+    x0 = (d * d + mr * mr - r2 * r2) / (2 * d); y0 = math.sqrt(mr * mr - x0 * x0)
+    t1 = math.atan2(y0, x0); t2 = math.atan2(y0, x0 - d)
+    c.save(); c.translate(mx, my); c.rotate(-0.42)
+    for w, col in ((46, night), (22, cream), (6, rgb("#ffe7a6"))):
+        c.new_path(); c.arc(0, 0, mr, t1, 2 * math.pi - t1); c.arc_negative(d, 0, r2, 2 * math.pi - t2, t2); c.close_path()
+        c.set_source_rgb(*col); c.set_line_width(w); c.stroke_preserve(); c.fill()
+    c.restore()
+    for x, y, r, a in ((1318, 236, 15, 0.1), (1342, 500, 20, 0.5)):
+        if r:
+            soft_star(c, x, y, r, cream, a, (night, 9))
+    im = to_pil(s)
+    # ombre douce
+    a = im.split()[3].filter(ImageFilter.GaussianBlur(14))
+    sh = Image.new("RGBA", im.size, (40, 28, 84, 0)); sh.putalpha(a.point(lambda v: int(v * 0.35)))
+    base = Image.new("RGBA", im.size, (0, 0, 0, 0)); base.alpha_composite(sh, (0, 10)); base.alpha_composite(im)
+    b = base.getbbox(); base = base.crop(b)
+    base.save(os.path.join(OUT, "logo.png"))
+    return base
+
+
+# --------------------------------------------------------------------------- icone de l'application
+def scene(c, S, k=1.0):
+    """Ile endormie : maison-bonnet, pommier, mer, lune. Dessin original, centre sur (S/2, S/2)."""
+    c.save()
+    c.translate(S / 2, S / 2)
+    c.scale(S / 432 * k, S / 432 * k)
+    night = rgb("#3b3167")
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_cap(cairo.LINE_CAP_ROUND)
+    # sable et herbe
+    c.save(); c.translate(0, 78); c.scale(1, 0.36); c.arc(0, 0, 132, 0, 2 * math.pi); c.restore(); c.set_source_rgb(*rgb("#ffe6b8")); c.fill()
+    c.new_path(); c.move_to(-112, 74); c.curve_to(-104, 26, -46, 30, -20, 24); c.curve_to(30, 12, 104, 26, 114, 74); c.curve_to(70, 100, -70, 100, -112, 74); c.close_path()
+    g = cairo.LinearGradient(0, 20, 0, 100); g.add_color_stop_rgb(0, *rgb("#a6dd7c")); g.add_color_stop_rgb(1, *rgb("#5fb173")); c.set_source(g); c.fill()
+    # maison : corps creme, bonnet bleu, etoile
+    c.new_path(); c.move_to(-62, 48); c.line_to(-58, 4); c.curve_to(-54, -12, 34, -12, 38, 4); c.line_to(42, 48); c.curve_to(30, 60, -50, 60, -62, 48); c.close_path()
+    g = cairo.LinearGradient(-60, 0, 44, 0); g.add_color_stop_rgb(0, *rgb("#fff6e2")); g.add_color_stop_rgb(1, *rgb("#f2d9bd")); c.set_source(g); c.fill()
+    c.new_path(); c.move_to(-26, 56); c.line_to(-26, 28); c.curve_to(-26, 8, 6, 8, 6, 28); c.line_to(6, 56); c.close_path(); c.set_source_rgb(*rgb("#4a9c95")); c.fill()
+    c.arc(24, 24, 9.5, 0, 2 * math.pi); c.set_source_rgb(*rgb("#ffd978")); c.fill()
+    c.new_path(); c.move_to(-76, 2); c.curve_to(-70, -58, -28, -104, 24, -112); c.curve_to(62, -118, 92, -96, 96, -62); c.curve_to(80, -84, 58, -84, 50, -66); c.curve_to(44, -44, 50, -20, 56, 2); c.curve_to(20, 14, -44, 14, -76, 2); c.close_path()
+    g = cairo.LinearGradient(-60, -100, 60, 10); g.add_color_stop_rgb(0, *rgb("#7f97f2")); g.add_color_stop_rgb(1, *rgb("#4f5fc9")); c.set_source(g); c.fill()
+    c.new_path(); c.move_to(-74, 4); c.curve_to(-44, 16, 22, 16, 54, 4); c.set_source_rgb(*rgb("#fffaf0")); c.set_line_width(19); c.stroke()
+    for x, y, r, a in ((-30, -38, 8.5, 0.2), (14, -72, 7.5, -0.2), (18, -26, 6.5, 0.4), (-8, -70, 0, 0)):
+        if r: soft_star(c, x, y, r, rgb("#ffe08a"), a)
+    soft_star(c, 97, -46, 17, rgb("#ffd866"), 0.2)
+    # pommier
+    c.set_source_rgb(*rgb("#9a6a4c")); c.set_line_width(11); c.move_to(84, 62); c.line_to(84, 34); c.stroke()
+    for x, y, r, h in ((84, 14, 27, "#58ad72"), (72, 24, 20, "#58ad72"), (98, 25, 20, "#4f9f6c"), (80, 6, 18, "#8bd07a")):
+        c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgb(*rgb(h)); c.fill()
+    for x, y in ((74, 26), (97, 14), (88, 34)): c.arc(x, y, 5.4, 0, 2 * math.pi); c.set_source_rgb(*rgb("#ff7568")); c.fill()
+    # fleurs
+    for x, y, h in ((-88, 62, "#ff9ccb"), (-74, 72, "#fff2b0"), (22, 72, "#ff9ccb"), (48, 66, "#ffffff"), (-44, 74, "#c9a2f5")):
+        for q in range(5):
+            a = q * 2 * math.pi / 5; c.arc(x + math.cos(a) * 4.6, y + math.sin(a) * 4.6, 3.7, 0, 2 * math.pi); c.set_source_rgb(*rgb(h)); c.fill()
+        c.arc(x, y, 2.9, 0, 2 * math.pi); c.set_source_rgb(*rgb("#ffc64d")); c.fill()
+    c.restore()
+
+
+def sky(c, S):
+    g = cairo.LinearGradient(0, 0, 0, S)
+    for t, h in ((0, "#5c63c9"), (0.38, "#a187dd"), (0.66, "#ffb0a0"), (1, "#ffd9a0")):
+        g.add_color_stop_rgb(t, *rgb(h))
+    c.set_source(g); c.paint()
+    q = cairo.RadialGradient(S * 0.5, S * 0.60, S * 0.05, S * 0.5, S * 0.60, S * 0.45)
+    q.add_color_stop_rgba(0, 1, 0.95, 0.80, 0.75); q.add_color_stop_rgba(1, 1, 0.95, 0.80, 0); c.set_source(q); c.paint()
+    # mer
+    c.rectangle(0, S * 0.66, S, S * 0.34)
+    g = cairo.LinearGradient(0, S * 0.66, 0, S); g.add_color_stop_rgb(0, *rgb("#7fd3e2")); g.add_color_stop_rgb(1, *rgb("#4a93d6")); c.set_source(g); c.fill()
+    for x, y, w in ((0.20, 0.79, 0.09), (0.72, 0.83, 0.12), (0.42, 0.90, 0.10)):
+        c.set_source_rgba(1, 1, 1, 0.55); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_width(S * 0.008); c.move_to(S * x, S * y); c.line_to(S * (x + w), S * y); c.stroke()
+    for x, y, r in ((0.22, 0.24, 0.016), (0.33, 0.15, 0.010), (0.80, 0.20, 0.013), (0.68, 0.12, 0.009), (0.13, 0.42, 0.010), (0.87, 0.40, 0.010)):
+        soft_star(c, S * x, S * y, S * r, (1, 1, 1), x * 3)
+
+
+def icons():
+    for name, S, k in (("icone_fond", 432, None), ("icone_avant", 432, 0.92), ("icone_mono", 432, 0.92)):
+        s, c = surf(S, S)
+        if name == "icone_fond": sky(c, S)
+        else: scene(c, S, k)
+        im = to_pil(s)
+        if name == "icone_mono":
+            a = im.split()[3]; im = Image.new("RGBA", im.size, (255, 255, 255, 0)); im.putalpha(a)
+        im.save(os.path.join(OUT, name + ".png"))
+    S = 512
+    s, c = surf(S, S); sky(c, S); scene(c, S, 1.12); im = to_pil(s)
+    m = Image.new("L", (S * 2, S * 2), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, S * 2 - 1, S * 2 - 1), 230, fill=255); m = m.resize((S, S), Image.LANCZOS)
+    full = im.copy(); full.convert("RGB").save(os.path.join(OUT, "icone_magasin.png"))
+    im.putalpha(m); im.save(os.path.join(OUT, "icone.png")); im.resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "icone_192.png"))
+
+
+# --------------------------------------------------------------------------- carte illustree
+def island_map():
+    d = json.load(open(os.path.join(ROOT, "data/ile.json"))); n = d["n"]; size = d["taille"]
+    H = np.fromfile(os.path.join(ROOT, "data/ile_relief.bin"), np.float32).reshape(n, n)
+    Z = np.fromfile(os.path.join(ROOT, "data/ile_zones.bin"), np.uint8).reshape(n, n)
+    ext = 104.0                                                                              # la carte couvre 104 m
+    P = 900; k0 = (size - ext) / 2 / size * (n - 1); k1 = (size + ext) / 2 / size * (n - 1)
+    ii = np.linspace(k0, k1, P); X, Y = np.meshgrid(ii, ii)
+    from scipy.ndimage import map_coordinates
+    h = map_coordinates(H, [Y, X], order=1)
+    def soft(mask, s=1.0):
+        return np.clip((gaussian_filter(map_coordinates(mask.astype(np.float32), [Y, X], order=1), 2.4 * s) - 0.5) * 5 + 0.5, 0, 1)[..., None]
+    land = np.clip((gaussian_filter(h, 2.0) + 0.02) * 9 + 0.5, 0, 1)[..., None]
+    c = lambda x: np.array(rgb(x), np.float32)
+    dist = distance_transform_edt(land[..., 0] < 0.5) / P * ext
+    ring = 0.5 + 0.5 * np.cos(np.clip(dist, 0, 9) * 1.9); ring = (ring > 0.86) * np.clip(1 - dist / 8, 0, 1)
+    sea = c("#8fd3e6") * (1 - np.clip(dist / 16, 0, 1))[..., None] + c("#6fbfe0") * np.clip(dist / 16, 0, 1)[..., None]
+    sea = sea * (1 - gaussian_filter(ring, 1.0)[..., None] * 0.55) + gaussian_filter(ring, 1.0)[..., None] * 0.55
+    img = sea
+    ground = np.broadcast_to(c("#ffe9bf"), img.shape).copy()
+    g = soft((Z == 0) | (Z == 2) | (Z == 3))
+    hs = gaussian_filter(h, 3)
+    level = np.clip(hs / 9.5, 0, 1)[..., None]
+    green = c("#a9da83") * (1 - level) + c("#7cc27e") * level
+    ground = ground * (1 - g) + green * g
+    gy, gx = np.gradient(gaussian_filter(h, 2.2)); sh = np.clip((-gx - gy) * 1.6, -0.35, 0.30)[..., None]
+    rock = soft(Z == 3); ground = ground * (1 - rock) + c("#b9aed0") * rock
+    path = soft(Z == 2, 1.2); ground = ground * (1 - path) + c("#f4dcae") * path
+    ground = ground * (1 + sh * 0.55)
+    img = img * (1 - land) + ground * land
+    from scipy.ndimage import label
+    lab, _ = label((Z == 4) | (H < 0.0)); dry_sea = distance_transform_edt(H < 0.0) * d["pas"]
+    r_ = np.hypot(*(np.mgrid[0:n, 0:n] * d["pas"] - size / 2)); coast = gaussian_filter(np.where(H < 0.0, 1.0, 0.0), 6)
+    fresh = soft((Z == 4) & (r_ < 40) & ((H > 0.15) | (coast < 0.45)), 0.9); img = img * (1 - fresh) + c("#7cc9e4") * fresh
+    edge = np.clip(1 - np.abs(land[..., 0] - 0.5) * 2.0, 0, 1)[..., None]; img = img * (1 - edge * 0.55) + c("#fffaf0") * edge * 0.55
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, P, P)
+    a = np.concatenate([img[..., ::-1].clip(0, 1) * 255, np.full((P, P, 1), 255.0)], -1).astype(np.uint8)
+    s = cairo.ImageSurface.create_for_data(bytearray(a.tobytes()), cairo.FORMAT_ARGB32, P, P)
+    q = cairo.Context(s); to = lambda x, z: ((x + ext / 2) / ext * P, (z + ext / 2) / ext * P)
+    q.set_line_cap(cairo.LINE_CAP_ROUND); q.set_line_join(cairo.LINE_JOIN_ROUND)
+    for t in sorted(d["arbres"], key=lambda t: t["z"]):
+        x, y = to(t["x"], t["z"]); r = 13 * t["s"]
+        q.arc(x + 2, y + 4, r, 0, 2 * math.pi); q.set_source_rgba(0.2, 0.25, 0.4, 0.16); q.fill()
+        col = {"pommier": ("#5cae72", "#8ed07c"), "cerisier": ("#f39ab8", "#ffc4d6"), "sapin": ("#3f8a70", "#5fae88"), "palmier": ("#7fbf5e", "#b4df80")}[t["t"]]
+        q.arc(x, y, r, 0, 2 * math.pi); q.set_source_rgb(*rgb(col[0])); q.fill(); q.arc(x - r * 0.2, y - r * 0.28, r * 0.66, 0, 2 * math.pi); q.set_source_rgb(*rgb(col[1])); q.fill()
+    for f in d["fleurs"]:
+        x, y = to(f["x"], f["z"]); q.arc(x, y, 2.6, 0, 2 * math.pi); q.set_source_rgb(*rgb({"tulipe": "#ff7f86", "cosmos": "#ffb1d3", "jacinthe": "#9a92f2", "marguerite": "#ffffff"}[f["t"]])); q.fill()
+    for r_ in d["rochers"]:
+        x, y = to(r_["x"], r_["z"]); q.arc(x, y, 4.6 * r_["s"], 0, 2 * math.pi); q.set_source_rgb(*rgb("#b4acc6")); q.fill()
+    b = d["pont"]; x, y = to(b["x"], b["z"]); q.save(); q.translate(x, y); q.rotate(-math.radians(b["rot"])); q.rectangle(-30, -8, 60, 16); q.set_source_rgb(*rgb("#c98f63")); q.fill()
+    for i in range(-3, 4): q.move_to(i * 8.4, -8); q.line_to(i * 8.4, 8); q.set_source_rgb(*rgb("#a8734d")); q.set_line_width(1.6); q.stroke()
+    q.restore()
+    pz = d["ponton"]; zz = 22.0; hh = lambda x, z: H[int(round((z + size / 2) / d["pas"])), int(round((x + size / 2) / d["pas"]))]
+    while hh(pz["x"], zz) > 0.56 and zz < 44: zz += 0.25
+    x, y = to(pz["x"], zz - 0.8); q.rectangle(x - 9, y, 18, 11 / ext * P); q.set_source_rgb(*rgb("#c98f63")); q.fill()
+    q.set_source_rgb(1, 1, 1)
+    im = to_pil(s).convert("RGB")
+    im.save(os.path.join(ROOT, "assets/textures/carte.png"))
+    return im
+
+
+if __name__ == "__main__":
+    logo(); icons(); island_map(); print("identite ok")

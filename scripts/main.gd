@@ -1,0 +1,1507 @@
+class_name Main
+extends Node3D
+## Chef d'orchestre : construit l'île, enchaîne titre, création, jeu, dialogues, maison et sauvegarde.
+
+enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
+
+const SAVE_EVERY := 60.0
+const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
+const START := Vector2(-7.6, -0.4)      ## clairière fleurie et ensoleillée, à deux pas de la maison
+
+var mode := Mode.CHARGEMENT
+var day: DayCycle
+var data: IslandData
+var world: IslandWorld
+var walk := WalkMap.new()
+var inter := Interactions.new()
+var places: Places
+var pickups: Pickups
+var fx: Effects
+var player: Player
+var aubin: Villager
+var cam: CameraRig
+var room: Room
+var inside := false
+var voile: Voile
+var hud: Hud
+var box: DialogueBox
+var layer: CanvasLayer
+var dlg := Dialogue.new()
+var talk_with: Villager
+var current: Interactable
+var pending: Interactable
+var panel: Control
+var build_ms := {}
+
+var _busy := false                   ## une action courte est en cours (cueillir, secouer, porte…)
+var _day_t := 0.0
+var _amb_t := 0.0
+var _save_t := 0.0
+var _repath := 0.0
+var _title_t := 0.0
+var _marker: MeshInstance3D
+var _seat: Interactable
+var _hold_dialogue := false
+var _narration := []
+var _narration_done := Callable()
+var _tutorial := -1
+var _tuto_from := Vector2.ZERO
+var _tuto_yaw := 0.0
+var _creator: Createur
+var _fps_acc := 0.0
+var _fps_n := 0
+var _exit_push := 0.0
+var _greeted_hearts := 0
+
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	get_tree().quit_on_go_back = false
+	voile = Voile.new()
+	add_child(voile)
+	voile.loading(0.02)
+	await _frames(2)
+	await _build()
+	if OS.has_feature("editor") or OS.is_debug_build():
+		print("CONSTRUCTION ", build_ms)
+	await _show_title()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+# --- construction -----------------------------------------------------------------------------
+
+func _build() -> void:
+	var t0 := Time.get_ticks_msec()
+	var mark := func(n: String) -> void:
+		build_ms[n] = Time.get_ticks_msec() - t0
+		t0 = Time.get_ticks_msec()
+	Settings.apply_viewport(get_viewport())
+	day = DayCycle.new()
+	add_child(day)
+	data = IslandData.load_default()
+	voile.loading(0.12)
+	await _frames(1)
+	mark.call("donnees")
+	world = IslandWorld.new()
+	add_child(world)
+	world.build(data, day)
+	voile.loading(0.32)
+	await _frames(1)
+	mark.call("ile")
+	walk.setup(data)
+	places = Places.new()
+	world.add_child(places)
+	places.build(world, walk, inter)
+	voile.loading(0.45)
+	await _frames(1)
+	mark.call("lieux")
+	player = Player.new()
+	player.walk = walk
+	add_child(player)
+	player.stepped.connect(_on_step)
+	player.landed.connect(func() -> void:
+		Son.play("chute", -12.0, 1.3)
+		if not inside:
+			fx.burst("poussiere", player.global_position + Vector3(0, 0.05, 0), 5))
+	player.arrived.connect(_on_arrived)
+	fx = Effects.new()
+	world.add_child(fx)
+	fx.setup(data, player, Settings.q().fx if Settings.get_v("effects") else 0.0)
+	voile.loading(0.58)
+	await _frames(1)
+	mark.call("personnage")
+	walk.build_grid()
+	voile.loading(0.70)
+	await _frames(1)
+	mark.call("chemins")
+	pickups = Pickups.new()
+	world.add_child(pickups)
+	pickups.build(world, walk, inter, fx)
+	mark.call("ramassage")
+	aubin = Villager.new()
+	world.add_child(aubin)
+	aubin.setup("aubin", walk, player, fx)
+	inter.add(aubin.inter, true)
+	voile.loading(0.82)
+	await _frames(1)
+	mark.call("aubin")
+	room = Room.new()
+	add_child(room)
+	room.build()
+	room.visible = false
+	cam = CameraRig.new()
+	cam.walk = walk
+	cam.target = player
+	add_child(cam)
+	_marker = _make_marker()
+	_build_ui()
+	apply_quality()
+	Settings.changed.connect(_on_setting)
+	Clock.new_day.connect(_on_new_day)
+	Jeu.item_added.connect(_on_item_added)
+	Jeu.friendship_changed.connect(_on_friendship)
+	Jeu.flag_changed.connect(func(_f: String) -> void: _refresh_goal())
+	dlg.ended.connect(_on_dialogue_ended)
+	dlg.action.connect(_on_dialogue_action)
+	mark.call("piece et interface")
+	await _warm_up()
+	mark.call("prechauffage")
+
+
+func _build_ui() -> void:
+	layer = CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	hud = Hud.new()
+	layer.add_child(hud)
+	hud.set_visible_hud(false)
+	hud.modulate.a = 0.0
+	hud._show = 0.0
+	hud.action_pressed.connect(_on_action)
+	hud.jump_pressed.connect(_on_jump)
+	hud.emote.connect(_on_emote)
+	hud.open_bag.connect(_open_bag)
+	hud.open_settings.connect(_open_settings)
+	hud.open_map.connect(_open_map)
+	hud.tapped.connect(_on_tap)
+	hud.cam_drag.connect(func(rel: Vector2) -> void:
+		var k: float = 0.0052 * float(Settings.get_v("cam_speed"))
+		cam.rotate_by(rel.x * k, rel.y * k * 0.8 * (-1.0 if Settings.get_v("cam_invert") else 1.0)))
+	hud.cam_zoom.connect(func(f: float) -> void: cam.zoom_by(f))
+	box = DialogueBox.new()
+	layer.add_child(box)
+	box.advanced.connect(_on_advanced)
+	box.line_finished.connect(func() -> void:
+		if talk_with:
+			talk_with.rig.set_talking(false)
+		Son.hush())
+
+
+func _warm_up() -> void:
+	## Affiche une fois chaque type de décor derrière l'écran de chargement : les shaders sont prêts pour le jeu.
+	player.teleport(START, Vector2(0.3, 1))
+	cam.dist = 13.0
+	cam.pitch = 0.9
+	cam.snap()
+	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note"]:
+		fx.burst(k, player.global_position + Vector3(0, 0.6, 0), 2)
+	for v in [[Vector3(-9, 7, 24), Vector3(-9, 0, 0)], [Vector3(30, 9, 14), Vector3(10, 1, 0)], [Vector3(-12, 16, -22), Vector3(-19, 8, -33)]]:
+		cam.set_shot(v[0], v[1], 60.0)
+		cam.shot_now()
+		await _frames(2)
+	voile.loading(0.92)
+	day.apply(22.0)
+	await _frames(2)
+	room.visible = true
+	day.indoor = true
+	cam.set_shot(Room.ORIGIN + Vector3(0, 3.4, 6.6), Room.ORIGIN + Vector3(0, 0.9, 0), 46.0)
+	cam.shot_now()
+	await _frames(3)
+	day.indoor = false
+	room.visible = false
+	cam.clear_shot(true)
+	cam.dist = 7.6
+	cam.pitch = 0.42
+	voile.loading(1.0)
+	await _frames(2)
+
+
+func apply_quality() -> void:
+	var q: Dictionary = Settings.q()
+	Settings.apply_viewport(get_viewport())
+	day.sun.shadow_enabled = Settings.get_v("shadows")
+	day.sun.directional_shadow_max_distance = q.shadow_dist
+	day.env.glow_enabled = q.glow
+	if q.glow:
+		day.env.glow_intensity = 0.55
+		day.env.glow_bloom = 0.04
+		day.env.glow_hdr_threshold = 0.92
+		day.env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	world.build_grass(q.grass)
+	for t in world.trees:
+		(t.get_node("Pres") as MeshInstance3D).visibility_range_end = q.leaf + 2.0
+		(t.get_node("Loin") as MeshInstance3D).visibility_range_begin = q.leaf + 2.0
+	for l in places.night_lights:
+		l.distance_fade_begin = q.shadow_dist * 0.7
+
+
+func _on_setting(key: String) -> void:
+	match key:
+		"quality", "shadows":
+			apply_quality()
+		"effects":
+			fx.visible = Settings.get_v("effects")
+			fx.process_mode = Node.PROCESS_MODE_INHERIT if fx.visible else Node.PROCESS_MODE_DISABLED
+		"reduce_motion":
+			cam.reduce = Settings.get_v("reduce_motion")
+		"clock_real":
+			Jeu.state.real_day = 0
+
+
+# --- titre et création --------------------------------------------------------------------------
+
+func _show_title() -> void:
+	mode = Mode.TITRE
+	Clock.running = false
+	_leave_room_now()
+	player.visible = false
+	hud.set_visible_hud(false)
+	Clock.hour = 8.6
+	Clock.day = int(Jeu.state.day)
+	day.apply(Clock.hour)
+	aubin.visible = true
+	aubin.force_near(Vector2(-12.9, 0.5), Vector2(0.45, 1.0))
+	places.set_stone_awake(Jeu.quest("pierre") in ["reveillee", "finie"])
+	_title_t = 0.0
+	_title_shot()
+	cam.shot_now()
+	Son.music("musique_titre", 1.5)
+	Son.ambience({"vagues": 0.35, "oiseaux": 0.5})
+	var t := Titre.new()
+	t.resume.connect(_resume)
+	t.start_new.connect(_create)
+	t.settings.connect(_open_settings)
+	layer.add_child(t)
+	panel = t
+	await _frames(2)
+	voile.aim(Vector2(0.5, 0.5))
+	await voile.open(0.9)
+
+
+func _title_shot() -> void:
+	## Maison à droite, mer à gauche derrière le logo ; léger balancement.
+	var a := deg_to_rad(28.0) + sin(_title_t * 0.06) * 0.13
+	var right := Vector3(cos(a), 0, -sin(a))
+	var wide := clampf(get_viewport().get_visible_rect().size.aspect() / 2.2, 0.75, 1.1)
+	var c := Vector3(-13.0, 4.25, -4.0) - right * 4.2 * wide
+	cam.set_shot(c + Vector3(sin(a) * 0.985, 0.16, cos(a) * 0.985) * 14.5, c, 44.0)
+
+
+func _resume() -> void:
+	Son.play("quete", -8.0)
+	await voile.close()
+	panel = null
+	_enter_play(true)
+	await _frames(2)
+	await voile.open()
+	_start_controls()
+
+
+func _create() -> void:
+	mode = Mode.CREATION
+	await voile.close()
+	panel = null
+	player.visible = true
+	player.locked = true
+	aubin.visible = false
+	Clock.hour = 9.2
+	day.apply(Clock.hour)
+	var spot := Vector2(-10.1, 2.9)
+	var look: Dictionary = Avatar.default_look()
+	player.teleport(spot, Vector2(0, 1))
+	player.avatar.apply_look(look)
+	player.avatar.play_loop("idle", 0.0)
+	_creator_shot(false)
+	cam.shot_now()
+	_creator = Createur.new(look, true)
+	_wire_creator()
+	_creator.done.connect(_on_created)
+	_creator.cancelled.connect(func() -> void:
+		await voile.close()
+		_creator = null
+		_show_title())
+	layer.add_child(_creator)
+	panel = _creator
+	await _frames(2)
+	await voile.open()
+	player.avatar.play_action("wave")
+	player.avatar.set_expression("content", 2.5)
+
+
+func _wire_creator() -> void:
+	_creator.turned.connect(func(dx: float) -> void:
+		player.dir = player.dir.rotated(-dx * 0.011)
+		player.rotation.y = atan2(player.dir.x, player.dir.y))
+	_creator.look_edited.connect(func(l: Dictionary, slot: String) -> void:
+		var shown := l.duplicate(true)
+		if slot in ["hair", "hair_color"]:
+			shown.hat = []               # le chapeau s'efface le temps de choisir la coiffure
+		player.avatar.apply_look(shown)
+		if slot in ["top", "bottom", "shoes", "hat", "bag", "neck", "all"]:
+			player.avatar.play_action("turn_pose" if player.avatar.has_anim("turn_pose") else "show")
+			player.avatar.set_expression("content", 2.0)
+		elif slot in ["eyes", "brows", "mouth", "cheeks", "skin"]:
+			player.avatar.set_expression("neutre")
+		_creator_shot(slot in ["skin", "eyes", "eye_color", "brows", "mouth", "cheeks", "hair", "hair_color", "hat", "glasses", "jewel"]))
+
+
+func _creator_shot(close_up: bool) -> void:
+	## Le personnage est cadré dans la moitié gauche, le panneau occupe la droite.
+	var p := player.global_position
+	var front := Vector3(0, 0, 1) if not inside else Vector3(0.10, 0, 1).normalized()
+	var right := Vector3(front.z, 0, -front.x)
+	var d := 2.35 if close_up else 3.9
+	var h := 0.66 if close_up else 0.42
+	var shift := right * d * 0.37
+	cam.set_shot(p + front * d + Vector3(0, h + d * 0.10, 0) + shift, p + Vector3(0, h, 0) + shift, 34.0)
+
+
+func _on_created(look: Dictionary) -> void:
+	mode = Mode.CINEMATIQUE
+	await voile.close()
+	_creator = null
+	panel = null
+	var saved_settings_day := 0
+	Jeu.erase()
+	var n: String = look.name
+	Jeu.state.name = n
+	look.erase("name")
+	Jeu.state.look = look.duplicate(true)
+	Jeu.state.started = true
+	Jeu.state.created = Time.get_datetime_string_from_system()
+	Jeu.state.real_day = saved_settings_day
+	Jeu.state.world.seed = randi_range(1, 99999)
+	Clock.day = 1
+	Clock.hour = 7.0
+	_enter_play(false)
+	await _wake_up()
+
+
+func _enter_play(resume: bool) -> void:
+	## Prépare l'île et le personnage d'après la partie en cours.
+	player.visible = true
+	player.avatar.apply_look(Jeu.state.look)
+	if resume:
+		Clock.hour = float(Jeu.state.hour)
+		Clock.day = int(Jeu.state.day)
+	pickups.refresh()
+	places.set_stone_awake(Jeu.quest("pierre") in ["reveillee", "finie"])
+	aubin.visible = true
+	aubin.place_for_hour()
+	cam.clear_shot(true)
+	var p := START
+	if resume and Jeu.state.pos.size() >= 2:
+		p = Vector2(Jeu.state.pos[0], Jeu.state.pos[1])
+		if walk.blocked(p, 0.2):
+			p = Vector2(walk.nearest_free(p))
+			if p.x > 9000.0:
+				p = START
+	if resume and Jeu.state.inside:
+		_enter_room_now()
+	else:
+		_leave_room_now()
+		player.teleport(p, Vector2(0.2, 1))
+		cam.yaw = 0.85
+		cam.pitch = 0.42
+		cam.dist = 7.6
+	day.apply(Clock.hour)
+	cam.snap()
+	_refresh_goal()
+
+
+func _start_controls() -> void:
+	mode = Mode.JEU
+	player.locked = false
+	Clock.running = true
+	hud.set_visible_hud(true)
+	_update_ambience(true)
+
+
+func _wake_up() -> void:
+	## Première minute : le rêve, le réveil sur l'herbe, la rencontre avec Aubin.
+	Son.music("", 1.2)
+	Son.ambience({"vagues": 0.5})
+	player.locked = true
+	var spot := START
+	var g := walk.height(spot.x, spot.y)
+	player.lie_at(Vector3(spot.x, g + 0.02, spot.y), deg_to_rad(50.0))
+	player.avatar.set_expression("dort")
+	aubin.force_near(spot + Vector2(4.6, -2.2), Vector2(-1.0, 0.3))
+	aubin.visible = false
+	await voile.say("Cette nuit, tu as fait un rêve très doux.", 2.0)
+	await voile.say("Si doux qu'il s'est mis à flotter…", 1.8)
+	var at := player.global_position + Vector3(0, 0.30, 0)
+	cam.set_shot(at + Vector3(1.6, 2.2, 2.0), at, 34.0)
+	cam.shot_now()
+	voile.aim(Vector2(0.5, 0.5))
+	Son.music("musique_jour", 3.0)
+	await voile.open(1.4)
+	await _wait(1.3)
+	player.avatar.set_expression("reveur")
+	await _wait(0.8)
+	player.avatar.set_expression("surpris", 2.0)
+	player.stand_up(spot)
+	player.avatar.play_action("surprise")
+	Son.play("saut", -8.0)
+	fx.burst("feuille", player.global_position + Vector3(0, 0.3, 0), 6)
+	cam.yaw = 0.95
+	cam.pitch = 0.34
+	cam.dist = 6.4
+	cam.clear_shot()
+	await _wait(1.2)
+	aubin.visible = true
+	var near := spot + Vector2(1.05, -1.05)
+	aubin.walk_to(near)
+	player.face_toward(aubin.global_position)
+	await aubin.reached
+	player.face_toward(aubin.global_position)
+	await _wait(0.2)
+	_talk(aubin)
+	_tutorial = 0
+
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+# --- boucle -----------------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if mode == Mode.CHARGEMENT:
+		return
+	_day_t -= delta
+	if _day_t <= 0.0 and mode != Mode.TITRE and mode != Mode.CREATION:
+		_day_t = 0.25
+		day.apply(Clock.hour)
+		if inside:
+			room.apply(day.night, day.sky_color)
+	if mode == Mode.TITRE:
+		_title_t += delta
+		_title_shot()
+		return
+	_amb_t -= delta
+	if _amb_t <= 0.0:
+		_amb_t = 0.4
+		_update_ambience(false)
+	if mode != Mode.JEU:
+		player.stick = Vector2.ZERO
+		return
+	Jeu.state.stats.play_seconds += delta
+	_control()
+	_find_interaction()
+	_follow_pending(delta)
+	_look_around()
+	_exit_by_walking(delta)
+	_tutorial_step()
+	_watch_fps(delta)
+	_save_t += delta
+	if _save_t > SAVE_EVERY:
+		_save_t = 0.0
+		save()
+
+
+func _control() -> void:
+	var s := hud.stick
+	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	if k != Vector2.ZERO:
+		s = k.limit_length(1.0) * (1.0 if not Input.is_key_pressed(KEY_SHIFT) else 0.55)
+	if s != Vector2.ZERO:
+		pending = null
+		_hide_marker()
+		if player.sitting and not _busy:
+			_stand_up()
+	var f := cam.forward2()
+	player.stick = (Vector2(-f.y, f.x) * s.x - f * s.y) if s != Vector2.ZERO else Vector2.ZERO
+
+
+func _spots() -> Interactions:
+	return room.inter if inside else inter
+
+
+func _find_interaction() -> void:
+	var i: Interactable = null
+	if player.sitting:
+		i = _stand_interaction()
+	elif not _busy:
+		i = _spots().best(player.global_position, player.dir)
+	if i != current or (i and i.kind == "habitant"):
+		current = i
+		hud.set_action(i)
+
+
+var _stand_i: Interactable
+
+
+func _stand_interaction() -> Interactable:
+	if _stand_i == null:
+		_stand_i = Interactable.make("debout", Vector3.ZERO, 1.0, "Se lever", "fleche_g", {}, 0)
+		_stand_i.icon = "saut"
+	return _stand_i
+
+
+func _look_around() -> void:
+	## Le personnage tourne la tête vers Aubin quand il passe près de lui.
+	if inside or aubin.mode == Villager.Mode.SLEEPING:
+		player.avatar.look_forward()
+		return
+	var d := aubin.pos2() - player.pos2()
+	if d.length() < 3.6 and (d.length() < 0.6 or player.dir.dot(d.normalized()) > -0.1):
+		player.avatar.look_toward(aubin.global_position + Vector3(0, 0.85, 0))
+	else:
+		player.avatar.look_forward()
+
+
+func _exit_by_walking(delta: float) -> void:
+	if not inside or _busy:
+		return
+	var l := player.global_position - Room.ORIGIN
+	if l.z > 1.62 and absf(l.x + 0.12) < 0.75 and player.stick.y > 0.35:
+		_exit_push += delta
+		if _exit_push > 0.22:
+			_exit_push = 0.0
+			_leave_house()
+	else:
+		_exit_push = 0.0
+
+
+func _on_step(surface: String, running: bool) -> void:
+	Son.step(surface, running)
+	if inside:
+		return
+	var p := player.global_position
+	if surface == "eau" or (surface == "sable" and p.y < 0.03):
+		fx.burst("eau", p + Vector3(0, 0.05, 0), 5)
+		if surface != "eau":
+			Son.step("eau", running)
+	elif running and surface in ["terre", "sable"]:
+		fx.burst("poussiere", p + Vector3(0, 0.04, 0), 2)
+
+
+func _on_jump() -> void:
+	if mode != Mode.JEU or _busy:
+		return
+	if player.sitting:
+		_stand_up()
+	else:
+		player.jump()
+
+
+func _update_ambience(now: bool) -> void:
+	if mode in [Mode.TITRE, Mode.CHARGEMENT, Mode.CINEMATIQUE]:
+		return
+	var h := Clock.hour
+	var is_day := h > 6.0 and h < 20.4
+	Son.music("musique_jour" if is_day else "musique_nuit", 0.8 if now else 4.0)
+	var birds := smoothstep(5.2, 6.4, h) * (1.0 - smoothstep(18.6, 20.0, h))
+	var crickets := maxf(smoothstep(19.6, 21.2, h), 1.0 - smoothstep(4.4, 5.8, h))
+	if inside:
+		Son.ambience({"vagues": 0.10, "oiseaux": birds * 0.16, "grillons": crickets * 0.16})
+		return
+	var p := player.pos2()
+	var r := p.length()
+	var foot: Array = data.layout.cascade.pied
+	var c := Vector2(foot[0], foot[2]).distance_to(p)
+	var camp: Dictionary = data.layout.camp
+	var fire := Vector2(camp.x, camp.z).distance_to(p)
+	var river := 0.0
+	for a in 8:
+		for d in [2.5, 6.0]:
+			var q: Vector2 = p + Vector2.from_angle(a * TAU / 8.0) * d
+			if data.zone(q.x, q.y) == IslandData.Zone.EAU and q.length() < 32.0:
+				river += 0.16 if d < 3.0 else 0.07
+	Son.ambience({
+		"vagues": clampf(0.18 + smoothstep(18.0, 38.0, r) * 0.82, 0.0, 1.0),
+		"oiseaux": birds * 0.75, "grillons": crickets * 0.62,
+		"riviere": clampf(river, 0.0, 0.75), "cascade": smoothstep(17.0, 3.0, c) * 0.9,
+		"feu": smoothstep(8.0, 1.2, fire) * 0.9,
+	})
+	var cherry := false
+	for t in world.trees:
+		if t.get_meta("type") == "cerisier" and Vector2(t.position.x, t.position.z).distance_to(p) < 9.0:
+			cherry = true
+			break
+	fx.near_cherry(cherry)
+
+
+func _watch_fps(delta: float) -> void:
+	## Réglage automatique : baisse la qualité d'un cran si l'appareil ne suit pas.
+	if not Settings.get_v("quality_auto"):
+		return
+	_fps_acc += delta
+	_fps_n += 1
+	if _fps_acc < 9.0:
+		return
+	var fps := _fps_n / _fps_acc
+	_fps_acc = 0.0
+	_fps_n = 0
+	var q: int = Settings.get_v("quality")
+	if fps < float(Settings.get_v("fps")) * 0.72 and q > 0:
+		Settings.set_v("quality", q - 1)
+		hud.toast("Graphismes ajustés : %s" % Settings.QUALITY_NAMES[q - 1], Style.icon("reglages"))
+
+
+# --- toucher et actions -------------------------------------------------------------------------
+
+func _make_marker() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.7, 0.7)
+	q.orientation = PlaneMesh.FACE_Y
+	m.mesh = q
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = load("res://assets/textures/p_anneau.png")
+	mat.albedo_color = Color("#fff3c9")
+	mat.disable_fog = true
+	mat.no_depth_test = false
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visible = false
+	add_child(m)
+	return m
+
+
+func _show_marker(p: Vector3) -> void:
+	_marker.position = p + Vector3(0, 0.05, 0)
+	_marker.visible = true
+	_marker.scale = Vector3.ONE * 0.5
+	create_tween().tween_property(_marker, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _hide_marker() -> void:
+	_marker.visible = false
+
+
+func ground_under(screen: Vector2) -> Vector3:
+	## Point du sol visé par le doigt (avance le long du rayon jusqu'au relief).
+	var o := cam.cam.project_ray_origin(screen)
+	var d := cam.cam.project_ray_normal(screen)
+	var w := player.walk
+	var t := 0.5
+	while t < 60.0:
+		var p := o + d * t
+		if p.y <= w.height(p.x, p.z):
+			var a := t - 0.25
+			var b := t
+			for i in 6:
+				var m := (a + b) * 0.5
+				var q := o + d * m
+				if q.y <= w.height(q.x, q.z):
+					b = m
+				else:
+					a = m
+			return o + d * b
+		t += 0.25
+	return Vector3.INF
+
+
+func _on_tap(screen: Vector2) -> void:
+	if mode != Mode.JEU or _busy:
+		return
+	var g := ground_under(screen)
+	if g == Vector3.INF:
+		return
+	var tol := 58.0 * get_viewport().get_visible_rect().size.y / 720.0
+	var i := _spots().pick(cam.cam, screen, g, tol)
+	if player.sitting:
+		_stand_up()
+	if i:
+		pending = i
+		_repath = 0.0
+		_show_marker(Vector3(i.pos.x, player.walk.height(i.pos.x, i.pos.z), i.pos.z))
+		_go_pending()
+	else:
+		pending = null
+		if player.go_to(Vector2(g.x, g.z)):
+			_show_marker(g)
+		else:
+			_hide_marker()
+
+
+func _go_pending() -> void:
+	var p := Vector2(pending.pos.x, pending.pos.z)
+	var to := pending.stand
+	if to == Vector2.INF:
+		var d := player.pos2() - p
+		to = p + d.normalized() * minf(pending.radius * 0.72, d.length())
+	if not player.go_to(to):
+		player.go_to(p)
+
+
+func _follow_pending(delta: float) -> void:
+	if pending == null:
+		if _marker.visible and player.path.is_empty():
+			_hide_marker()
+		return
+	if not pending.enabled:
+		pending = null
+		_hide_marker()
+		return
+	var d := Vector2(pending.pos.x, pending.pos.z).distance_to(player.pos2())
+	var close_enough: bool = d < pending.radius * 0.86 if pending.stand == Vector2.INF else pending.stand.distance_to(player.pos2()) < 0.3 or (player.path.is_empty() and d < pending.radius)
+	if close_enough:
+		var i := pending
+		pending = null
+		_hide_marker()
+		player.stop_path()
+		_act(i)
+		return
+	_repath += delta
+	if pending.kind == "habitant" and _repath > 0.6:
+		_repath = 0.0
+		_marker.position = pending.pos + Vector3(0, 0.05, 0)
+		_go_pending()
+	elif player.path.is_empty() and _repath > 0.5:
+		pending = null
+		_hide_marker()
+
+
+func _on_arrived() -> void:
+	if pending == null:
+		_hide_marker()
+
+
+func _on_action() -> void:
+	if mode == Mode.JEU and not _busy and current:
+		pending = null
+		_act(current)
+
+
+func _act(i: Interactable) -> void:
+	if _busy or not i.enabled and i.kind != "debout":
+		return
+	if i.kind not in ["debout"]:
+		player.face_toward(i.pos)
+	match i.kind:
+		"debout":
+			_stand_up()
+		"objet", "fleur":
+			_pick_up(i)
+		"arbre":
+			_shake(i)
+		"habitant":
+			_talk(aubin)
+		"porte":
+			_enter_house()
+		"sortie":
+			_leave_house()
+		"assise":
+			_sit(i)
+		"lit":
+			_bed_menu()
+		"armoire":
+			_open_dressing()
+		"lettre":
+			Son.play("ui_ouvrir", -6.0)
+			_open_panel(LecturePanel.new("Une lettre pour %s" % Jeu.state.name, Db.dialogues.lettre))
+		"panneau":
+			Son.play("ui_ouvrir", -6.0)
+			_open_panel(LecturePanel.new("Pancarte", Db.dialogues.panneau))
+		"telescope":
+			_telescope(i)
+		"barque":
+			_narrate([Db.dialogues.barque])
+		"pierre":
+			_touch_stone(i)
+
+
+func _pick_up(i: Interactable) -> void:
+	if not Jeu.can_add(i.data.id):
+		Son.play("refus", -6.0)
+		hud.toast("Ton sac est plein", Style.icon("sac"))
+		return
+	_busy = true
+	player.locked = true
+	player.avatar.play_action("pickup")
+	await _wait(0.30)
+	if i.enabled:
+		pickups.take(i)
+		Son.play("cueillir" if i.kind == "fleur" else "prendre", -4.0, randf_range(0.96, 1.06))
+		Settings.vibrate(15)
+	await _wait(0.22)
+	_free()
+
+
+func _shake(i: Interactable) -> void:
+	_busy = true
+	player.locked = true
+	player.avatar.play_action("shake")
+	await _wait(0.22)
+	var msg := pickups.shake(i, player.global_position)
+	await _wait(0.55)
+	if msg != "":
+		hud.toast(msg, Style.icon("arbre"))
+	_free()
+
+
+func _free() -> void:
+	_busy = false
+	if mode == Mode.JEU:
+		player.locked = false
+
+
+func _sit(i: Interactable) -> void:
+	var at: Vector2 = i.data.get("at", Vector2(i.pos.x, i.pos.z))
+	_seat = i
+	_seat_from = player.pos2()
+	player.sit_at(Vector3(at.x, i.data.y, at.y), i.data.face, i.data.get("sol", false))
+	Son.play("chute", -14.0, 1.2)
+
+
+var _seat_from := Vector2.ZERO
+
+
+func _stand_up() -> void:
+	var p := player.pos2()
+	if _seat:
+		var f: Vector2 = _seat.data.face
+		p = _seat_from
+		for c in [player.pos2() + f * 0.52, player.pos2() - f * 0.5, _seat_from]:
+			if not player.walk.blocked(c, 0.18):
+				p = c
+				break
+	_seat = null
+	player.stand_up(p)
+
+
+func _on_emote(n: String) -> void:
+	if mode != Mode.JEU or _busy:
+		return
+	player.stop_path()
+	pending = null
+	player.avatar.set_expression(EXPR.get(n, "content"), 3.0)
+	if n == "sit_ground":
+		if player.sitting:
+			_stand_up()
+		else:
+			_seat = null
+			player.sit_at(player.global_position, player.dir, true)
+		return
+	if player.sitting:
+		_stand_up()
+	if n in ["dance", "think"]:
+		player.emote_loop = n
+		if n == "dance":
+			player.avatar.set_expression("rieur", 60.0)
+			fx.burst("note", player.global_position + Vector3(0, 1.35, 0), 4)
+	else:
+		player.avatar.play_action(n)
+	if not inside:
+		await _wait(0.6)
+		aubin.react(n)
+
+
+# --- maison -----------------------------------------------------------------------------------
+
+func _enter_house() -> void:
+	if _busy:
+		return
+	_busy = true
+	player.locked = true
+	hud.set_visible_hud(false)
+	Son.play("porte", -4.0)
+	_aim_voile()
+	await voile.close(0.45)
+	_enter_room_now()
+	await _frames(2)
+	await voile.open(0.55)
+	_after_door()
+
+
+func _leave_house() -> void:
+	if _busy:
+		return
+	_busy = true
+	player.locked = true
+	hud.set_visible_hud(false)
+	Son.play("porte", -4.0)
+	_aim_voile()
+	await voile.close(0.45)
+	_leave_room_now()
+	player.teleport(places.house_door, places.house_facing)
+	cam.yaw = atan2(places.house_facing.x, places.house_facing.y) + 0.25
+	cam.snap()
+	await _frames(2)
+	await voile.open(0.55)
+	_after_door()
+
+
+func _after_door() -> void:
+	hud.set_visible_hud(true)
+	_free()
+	save()
+
+
+func _aim_voile() -> void:
+	var s := get_viewport().get_visible_rect().size
+	var p := cam.cam.unproject_position(player.global_position + Vector3(0, 0.6, 0))
+	voile.aim(Vector2(clampf(p.x / s.x, 0.1, 0.9), clampf(p.y / s.y, 0.1, 0.9)))
+
+
+func _enter_room_now() -> void:
+	inside = true
+	world.visible = false
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	room.visible = true
+	day.indoor = true
+	player.walk = room.walk
+	player.teleport(room.door, Vector2(0, -1))
+	cam.enter_room(Room.ORIGIN)
+	cam.snap()
+	room.apply(day.night, day.sky_color)
+	current = null
+	pending = null
+	_hide_marker()
+	_update_ambience(false)
+
+
+func _leave_room_now() -> void:
+	if inside:
+		cam.leave_room()
+	inside = false
+	world.visible = true
+	world.process_mode = Node.PROCESS_MODE_INHERIT
+	room.visible = false
+	day.indoor = false
+	player.walk = walk
+	current = null
+	pending = null
+	_hide_marker()
+
+
+func _bed_menu() -> void:
+	if Settings.get_v("clock_real"):
+		_narrate(["L'île suit l'heure de ta montre. Ce lit sert donc surtout à rêvasser."])
+		return
+	var h := Clock.hour
+	var opts := [{"t": "Jusqu'au matin", "h": 7.0}, {"t": "Jusqu'au soir", "h": 19.0}, {"t": "Pas maintenant", "h": -1.0}]
+	if h > 16.5 or h < 5.0:
+		opts[1] = {"t": "Jusqu'à midi", "h": 12.0}
+	_ask("Le lit est tout chaud, comme s'il t'attendait. Dormir un peu ?", opts, func(k: int) -> void:
+		if k >= 0 and opts[k].h >= 0.0:
+			_sleep(opts[k].h))
+
+
+func _sleep(until: float) -> void:
+	_busy = true
+	mode = Mode.CINEMATIQUE
+	player.locked = true
+	Clock.running = false
+	hud.set_visible_hud(false)
+	player.lie_at(room.bed + Vector3(0, 0.50, 0), deg_to_rad(18.0))
+	player.avatar.set_expression("dort")
+	cam.set_shot(room.bed + Vector3(1.5, 2.1, 2.6), room.bed + Vector3(0, 0.55, -0.1), 36.0)
+	Son.play("dodo", -3.0)
+	Son.music("", 1.5)
+	await _wait(2.2)
+	voile.aim(Vector2(0.5, 0.5))
+	await voile.close(0.9)
+	var d := Clock.day
+	Clock.sleep_until(until)
+	day.apply(Clock.hour)
+	room.apply(day.night, day.sky_color)
+	aubin.place_for_hour()
+	save()
+	await voile.say("Jour %d, %s" % [Clock.day, {"aube": "le soleil s'étire.", "matin": "le soleil s'étire.", "apres_midi": "l'île bâille un peu.", "soir": "les lampions s'allument.", "nuit": "les étoiles veillent."}[Clock.moment()]] if Clock.day != d else "Quelques heures plus tard…", 1.4)
+	await voile.open(0.9)
+	player.avatar.set_expression("content", 3.0)
+	player.stand_up(room.bed_side)
+	player.face_toward(room.bed_side_look())
+	cam.clear_shot()
+	_busy = false
+	_start_controls()
+
+
+func _open_dressing() -> void:
+	mode = Mode.MENU
+	player.locked = true
+	hud.set_visible_hud(false)
+	Son.play("ui_ouvrir", -6.0)
+	var before: Dictionary = Jeu.state.look.duplicate(true)
+	player.teleport(room.wardrobe_front, Vector2(0.10, 1))
+	_creator_shot(false)
+	_creator = Createur.new(before, false)
+	_wire_creator()
+	_creator.done.connect(func(l: Dictionary) -> void:
+		l.erase("name")
+		Jeu.set_look(l)
+		save()
+		player.avatar.play_action("happy")
+		player.avatar.set_expression("rieur", 2.0)
+		_close_creator())
+	_creator.cancelled.connect(func() -> void:
+		player.avatar.apply_look(before)
+		_close_creator())
+	layer.add_child(_creator)
+	panel = _creator
+
+
+func _close_creator() -> void:
+	_creator = null
+	panel = null
+	cam.clear_shot()
+	_start_controls()
+
+
+# --- fenêtres ---------------------------------------------------------------------------------
+
+func _open_panel(p: Panneau) -> void:
+	mode = Mode.MENU
+	player.locked = true
+	player.stop_path()
+	Clock.running = false
+	hud.set_visible_hud(false)
+	panel = p
+	p.closed.connect(func() -> void:
+		if panel == p:
+			panel = null
+			_start_controls())
+	layer.add_child(p)
+
+
+func _open_bag() -> void:
+	if mode != Mode.JEU or _busy:
+		return
+	var p := SacPanel.new(false)
+	p.eaten.connect(func(id: String) -> void:
+		Son.play("manger", -3.0)
+		player.avatar.set_expression("rieur", 2.0)
+		fx.burst("etoile", player.global_position + Vector3(0, 0.9, 0), 6)
+		hud.toast("Miam ! %s" % Db.item_name(id), load("res://assets/icons/objets/%s.png" % id)))
+	_open_panel(p)
+
+
+func _open_map() -> void:
+	if mode != Mode.JEU or _busy:
+		return
+	var p := CartePanel.new()
+	var L := data.layout
+	p.places = [["Ma maison", Vector2(L.maison.x, L.maison.z), "maison"], ["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"], ["Ponton", Vector2(L.ponton.x, 33.0), "ancre"]]
+	p.player_pos = player.pos2() if not inside else Vector2(L.maison.x, L.maison.z + 1.5)
+	p.player_dir = player.dir
+	if Jeu.flag("rencontre_aubin"):
+		p.friend_name = "Aubin"
+		p.friend_pos = aubin.pos2()
+	_open_panel(p)
+
+
+func _open_settings() -> void:
+	if mode == Mode.TITRE:
+		var t := ReglagesPanel.new(false)
+		t.erase_all.connect(func() -> void:
+			Jeu.erase()
+			t.close()
+			_back_to_title())
+		layer.add_child(t)
+		return
+	if mode != Mode.JEU or _busy:
+		return
+	var p := ReglagesPanel.new(true)
+	p.quit_to_title.connect(func() -> void:
+		save()
+		_back_to_title())
+	p.erase_all.connect(func() -> void:
+		Jeu.erase()
+		_back_to_title())
+	_open_panel(p)
+
+
+func _back_to_title() -> void:
+	voile.aim(Vector2(0.5, 0.5))
+	await voile.close()
+	for c in layer.get_children():
+		if c is Panneau or c is Titre or c is Createur:
+			c.queue_free()
+	panel = null
+	if player.sitting:
+		player.stand_up()
+	Jeu.has_save = Jeu.load_game()
+	_show_title()
+
+
+# --- dialogues --------------------------------------------------------------------------------
+
+func _talk(v: Villager) -> void:
+	mode = Mode.DIALOGUE
+	pending = null
+	_hide_marker()
+	player.locked = true
+	player.stop_path()
+	Clock.running = false
+	hud.set_visible_hud(false)
+	if player.sitting:
+		_stand_up()
+	if v.is_sleeping():
+		var lines: Array = Db.dialogues[v.id].dort
+		_narrate([lines[randi() % lines.size()]])
+		return
+	talk_with = v
+	Jeu.state.stats.talks += 1
+	player.face_toward(v.global_position)
+	v.begin_talk()
+	_talk_shot()
+	await _wait(0.35)
+	_open_box()
+	dlg.start(v.id)
+	if not dlg.over and not _hold_dialogue:
+		_show_node()
+
+
+func _open_box() -> void:
+	box.open(talk_with.fiche.nom, Color(talk_with.fiche.get("couleur", "#f08a5b")), Jeu.hearts(talk_with.id))
+
+
+func _talk_shot() -> void:
+	## Plan à deux : par-dessus l'épaule, du côté le plus dégagé.
+	var a := player.global_position
+	var b := talk_with.global_position
+	var mid := (a + b) * 0.5
+	var ax := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
+	var side := Vector3(-ax.z, 0, ax.x)
+	var cam_side := signf(side.dot(cam.cam.global_position - mid))
+	if cam_side == 0.0:
+		cam_side = 1.0
+	var best := Vector3.ZERO
+	for s in [cam_side, -cam_side]:
+		var p: Vector3 = mid + side * s * 2.75 - ax * 1.15
+		p.y = maxf(maxf(a.y, b.y) + 1.12, walk.height(p.x, p.z) + 0.5)
+		best = p
+		if not walk.blocked(Vector2(p.x, p.z), 0.35) or not walk.ground_ok(p.x, p.z):
+			break
+	cam.set_shot(best, mid + Vector3(0, 0.50, 0) + ax * 0.12, 36.0)
+
+
+func _show_node() -> void:
+	var t := dlg.text()
+	box.say(t, dlg.choices())
+	var r := talk_with.rig
+	r.set_expression(dlg.node.get("expr", "neutre"))
+	var a: String = dlg.node.get("anim", "")
+	if a.ends_with("-loop"):
+		r.play_loop(a.trim_suffix("-loop"), 0.25)
+	else:
+		if not talk_with._is_seated():
+			r.play_loop("idle" if a != "" else "talk", 0.25)
+		if a != "" and not talk_with._is_seated():
+			r.play_action(a)
+	r.set_talking(true)
+	Son.babble(talk_with.fiche.voix, clampi(int(t.length() / 3.4), 3, 26))
+
+
+func _on_advanced(choice: int) -> void:
+	if not _narration.is_empty() or _narration_done.is_valid():
+		_narration_next(choice)
+		return
+	if talk_with == null:
+		return
+	_hold_dialogue = false
+	dlg.next(choice)
+	if not dlg.over and not _hold_dialogue:
+		_show_node()
+
+
+func _on_dialogue_action(n: String) -> void:
+	if n == "papote":
+		dlg.start_papote()
+	elif n == "cadeau":
+		_hold_dialogue = true
+		box.close()
+		_choose_gift()
+	elif n.begins_with("tenue:"):
+		var it := Db.wardrobe_item(n.trim_prefix("tenue:"))
+		Son.play("quete", -3.0)
+		hud.set_visible_hud(false)
+		_gift_banner("Nouvelle tenue : %s" % it.name, load("res://assets/icons/tenue/%s.png" % it.id))
+
+
+func _choose_gift() -> void:
+	var p := SacPanel.new(true)
+	var picked := [""]
+	p.chosen.connect(func(id: String) -> void: picked[0] = id)
+	p.closed.connect(func() -> void:
+		panel = null
+		if picked[0] == "":
+			_open_box()
+			dlg.say_once("Ah, tu as changé d'avis ? Ce n'est rien. Ta visite me suffit.", "content", "nod")
+			_show_node()
+		else:
+			_give(picked[0]))
+	panel = p
+	layer.add_child(p)
+
+
+func _give(id: String) -> void:
+	player.avatar.play_action("give")
+	var tex: Texture2D = load("res://assets/icons/objets/%s.png" % id)
+	await _wait(0.55)
+	Son.play("cadeau", -3.0)
+	_float_icon(tex, (player.global_position + talk_with.global_position) * 0.5 + Vector3(0, 0.75, 0))
+	await _wait(0.55)
+	var g := dlg.give(id)
+	if g == "adore":
+		fx.burst("coeur", talk_with.global_position + Vector3(0, 1.25, 0), 14)
+	elif g == "aime":
+		fx.burst("coeur", talk_with.global_position + Vector3(0, 1.25, 0), 6)
+	_open_box()
+	_show_node()
+
+
+func _float_icon(tex: Texture2D, at: Vector3) -> void:
+	var s := Sprite3D.new()
+	s.texture = tex
+	s.pixel_size = 0.0028
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.shaded = false
+	s.position = at
+	add_child(s)
+	s.scale = Vector3.ONE * 0.2
+	var t := s.create_tween()
+	t.tween_property(s, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(s, "position", at + Vector3(0, 0.25, 0), 0.6)
+	t.tween_property(s, "modulate:a", 0.0, 0.3)
+	t.tween_callback(s.queue_free)
+
+
+func _gift_banner(text: String, tex: Texture2D) -> void:
+	## Bandeau de récompense, visible même pendant un dialogue.
+	var p := PanelContainer.new()
+	p.theme = Style.theme()
+	p.add_theme_stylebox_override("panel", Style.box(Style.CREME, 34, 18, 16, 5, Style.SOLEIL))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	var t := TextureRect.new()
+	t.texture = tex
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(88, 88)
+	h.add_child(t)
+	var l := Style.title(text, 32)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	p.add_child(h)
+	layer.add_child(p)
+	p.reset_size()
+	var s := get_viewport().get_visible_rect().size
+	p.position = Vector2((s.x - p.size.x) * 0.5, -p.size.y)
+	var tw := p.create_tween()
+	tw.tween_property(p, "position:y", 34.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.2)
+	tw.tween_property(p, "position:y", -p.size.y - 30.0, 0.35)
+	tw.tween_callback(p.queue_free)
+
+
+func _on_dialogue_ended() -> void:
+	if talk_with == null:
+		return
+	var v := talk_with
+	talk_with = null
+	_hold_dialogue = false
+	box.close()
+	Son.hush()
+	v.end_talk()
+	cam.clear_shot()
+	_refresh_goal()
+	save()
+	_start_controls()
+
+
+func _narrate(lines: Array, done := Callable()) -> void:
+	## Texte sans interlocuteur (pancarte animée, longue-vue, pensées).
+	mode = Mode.DIALOGUE
+	player.locked = true
+	player.stop_path()
+	Clock.running = false
+	hud.set_visible_hud(false)
+	_narration = lines.duplicate()
+	_narration_done = done if done.is_valid() else func(_k: int) -> void: pass
+	box.open("")
+	box.say(_narration.pop_front())
+
+
+func _ask(text: String, options: Array, done: Callable) -> void:
+	_narrate([text], done)
+	box.say(text, options)
+
+
+func _narration_next(choice: int) -> void:
+	if not _narration.is_empty():
+		box.say(_narration.pop_front())
+		return
+	var f := _narration_done
+	_narration_done = Callable()
+	box.close()
+	cam.clear_shot()
+	_start_controls()
+	f.call(choice)
+
+
+func _telescope(i: Interactable) -> void:
+	var is_night := Clock.is_between(20.6, 5.4)
+	var lines: Array = Db.dialogues.telescope["nuit" if is_night else "jour"]
+	var from := i.pos + Vector3(0.2, 1.05, 0.0)
+	if is_night:
+		cam.set_shot(from, from + Vector3(1.0, 0.62, 0.35), 40.0)
+	else:
+		cam.set_shot(from, from + Vector3(1.0, 0.05, 0.10), 22.0)
+	player.avatar.play_loop("lookout")
+	_narrate([lines[randi() % lines.size()]])
+
+
+# --- quête de la Pierre d'aube --------------------------------------------------------------------
+
+func _touch_stone(i: Interactable) -> void:
+	match Jeu.quest("pierre"):
+		"toucher":
+			_wake_stone(i)
+		"reveillee", "finie":
+			fx.burst("etoile", i.pos + Vector3(0, 1.5, 0), 10)
+			Son.play("magie", -12.0, 1.25)
+			_narrate(["L'étoile ronronne sous ta main. Elle est bien réveillée."])
+		_:
+			_narrate([Db.dialogues.pierre_dort])
+
+
+func _wake_stone(i: Interactable) -> void:
+	mode = Mode.CINEMATIQUE
+	_busy = true
+	player.locked = true
+	Clock.running = false
+	hud.set_visible_hud(false)
+	var p := i.pos
+	var d := (player.global_position - p)
+	d.y = 0.0
+	d = d.normalized()
+	var side := Vector3(-d.z, 0, d.x)
+	cam.set_shot(p + d * 4.4 + side * 1.7 + Vector3(0, 1.9, 0), p + Vector3(0, 1.05, 0), 42.0)
+	player.avatar.play_action("give")
+	await _wait(0.8)
+	Son.play("magie", 0.0)
+	Settings.vibrate(60)
+	places.set_stone_awake(true)
+	var m := places.stone_mat
+	create_tween().tween_method(func(k: float) -> void:
+		m.set_shader_parameter("lueur_jour", k * 0.75)
+		m.set_shader_parameter("lueur_force", 0.35 + k * 1.6), 0.0, 1.0, 1.4)
+	for k in 7:
+		fx.burst("etoile", p + Vector3(randf_range(-0.6, 0.6), 0.8 + k * 0.32, randf_range(-0.6, 0.6)), 12)
+		if k == 3:
+			player.avatar.set_expression("surpris", 1.6)
+			player.avatar.play_action("surprise")
+		await _wait(0.27)
+	cam.set_shot(p + d * 6.8 + side * 2.6 + Vector3(0, 1.1, 0), p + Vector3(0, 2.3, 0), 50.0)
+	for k in 5:
+		fx.burst("etoile", p + Vector3(0, 2.6 + k * 0.7, 0), 16)
+		await _wait(0.2)
+	create_tween().tween_method(func(k: float) -> void: m.set_shader_parameter("lueur_force", k), 1.95, 1.15, 1.2)
+	player.avatar.set_expression("rieur", 3.0)
+	player.avatar.play_action("happy")
+	await _wait(1.0)
+	Jeu.set_quest("pierre", "reveillee")
+	Son.play("quete", -3.0)
+	save()
+	_busy = false
+	_narrate(["L'étoile de pierre ouvre un œil doré.", "Sa lumière file au-dessus de la mer, très loin, comme une invitation."], func(_k: int) -> void:
+		hud.hint("Va vite raconter ça à Aubin !", 5.0))
+
+
+func _refresh_goal() -> void:
+	if hud == null:
+		return
+	var t := ""
+	match Jeu.quest("pierre"):
+		"coquillages":
+			var n := mini(3, Dialogue.count_like("coquillage_*"))
+			t = "Trouver 3 coquillages sur la plage  (%d/3)" % n if n < 3 else "Apporter les coquillages à Aubin"
+		"pomme":
+			t = "Secouer un pommier pour faire tomber une pomme" if Jeu.count("pomme") == 0 else "Apporter la pomme d'étoile à Aubin"
+		"toucher":
+			t = "Toucher l'étoile en haut de la falaise (chemin de l'ouest)"
+		"reveillee":
+			t = "Annoncer la nouvelle à Aubin"
+	hud.set_goal(t)
+
+
+# --- événements ---------------------------------------------------------------------------------
+
+func _on_item_added(id: String, n: int) -> void:
+	hud.toast(("%s" % Db.item_name(id)) + (" ×%d" % n if n > 1 else ""), load("res://assets/icons/objets/%s.png" % id))
+	_refresh_goal()
+
+
+func _on_friendship(who: String, pts: int, gained: int) -> void:
+	if who != "aubin" or gained <= 0:
+		return
+	var h := pts / 20
+	if talk_with:
+		fx.burst("coeur", talk_with.global_position + Vector3(0, 1.3, 0), 4 + gained)
+	Son.play("coeur", -6.0)
+	if h > (pts - gained) / 20:
+		_gift_banner("Aubin et toi : %d cœur%s" % [h, "s" if h > 1 else ""], Style.icon("coeur"))
+
+
+func _on_new_day(_d: int) -> void:
+	Jeu.state.stats.days += 1
+	pickups.new_day()
+	if mode == Mode.JEU and not inside:
+		hud.toast("Un nouveau jour se lève : l'île s'est regarnie", Style.icon("aube"))
+
+
+func _tutorial_step() -> void:
+	if _tutorial < 0:
+		return
+	var l: bool = Settings.get_v("left_handed")
+	match _tutorial:
+		0:
+			_tuto_from = player.pos2()
+			hud.hint("Glisse ton pouce à %s de l'écran pour marcher" % ("droite" if l else "gauche"), 30.0)
+			_tutorial = 1
+		1:
+			if player.pos2().distance_to(_tuto_from) > 3.0:
+				_tuto_yaw = cam.yaw
+				hud.hint("Glisse à %s pour tourner la caméra, pince pour zoomer" % ("gauche" if l else "droite"), 30.0)
+				_tutorial = 2
+		2:
+			if absf(cam.yaw - _tuto_yaw) > 0.35:
+				hud.hint("Tu peux aussi toucher un endroit ou un objet : %s y va tout seul" % Jeu.state.name, 6.0)
+				_tutorial = -1
+				Jeu.set_flag("tutoriel")
+
+
+func save() -> void:
+	if not Jeu.state.started or mode in [Mode.TITRE, Mode.CREATION, Mode.CHARGEMENT]:
+		return
+	Jeu.state.inside = inside
+	if not inside:
+		var p := _seat_from if player.sitting else player.pos2()
+		Jeu.state.pos = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
+	else:
+		Jeu.state.pos = [places.house_door.x, places.house_door.y]
+	Jeu.save_game()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if mode != Mode.CHARGEMENT:
+				save()
+			AudioServer.set_bus_mute(0, true)
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
+			Son.apply_volumes()
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			save()
+			get_tree().quit()
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_go_back()
+
+
+func _go_back() -> void:
+	## Bouton retour d'Android : ferme la fenêtre ouverte, sinon ouvre les réglages ou propose de quitter.
+	for i in range(layer.get_child_count() - 1, -1, -1):
+		var c := layer.get_child(i)
+		if c is Panneau and c._want:
+			c.close()
+			return
+	if mode == Mode.JEU and not _busy:
+		_open_settings()
+	elif mode == Mode.TITRE:
+		var q := Question.new("Quitter Dream Island ?", "L'île t'attendra, promis.", "Quitter", "Rester")
+		q.answered.connect(func(ok: bool) -> void:
+			if ok:
+				get_tree().quit())
+		layer.add_child(q)

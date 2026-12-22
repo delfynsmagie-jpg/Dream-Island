@@ -1,0 +1,197 @@
+extends Node3D
+## Outil de contrôle visuel : photographie des modèles dans le vrai moteur (hors du jeu publié).
+## godot --path . res://tools/dev/viewer.tscn -- <mode> <sortie.png> [options json]
+
+var cam: Camera3D
+
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	var mode := a[0] if a.size() > 0 else "avatars"
+	var out := a[1] if a.size() > 1 else "/tmp/view.png"
+	var opt: Dictionary = JSON.parse_string(a[2]) if a.size() > 2 else {}
+	if mode not in ["ile", "piece"]:
+		_stage(opt)
+	await call(mode, opt)
+	for i in 4:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out)
+	print("PHOTO ", out, " prims=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	get_tree().quit()
+
+
+func _stage(opt: Dictionary) -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(opt.get("bg", "#a9cdec"))
+	var we := WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-46, opt.get("sun", 32), 0)
+	sun.light_color = Color(1.0, 0.94, 0.82)
+	sun.light_energy = 1.05
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 12.0
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 1.0
+	add_child(sun)
+	var g := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(60, 60)
+	g.mesh = pm
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(opt.get("floor", "#b9d99a"))
+	gm.roughness = 1.0
+	g.material_override = gm
+	add_child(g)
+	cam = Camera3D.new()
+	cam.fov = opt.get("fov", 24)
+	add_child(cam)
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+
+
+func _aim(pos: Vector3, at: Vector3) -> void:
+	cam.look_at_from_position(pos, at)
+
+
+func avatars(opt: Dictionary) -> void:
+	var looks: Array = opt.get("looks", [{}])
+	var gap: float = opt.get("gap", 0.72)
+	for i in looks.size():
+		var av := Avatar.new()
+		var l := Avatar.default_look()
+		l.merge(looks[i], true)
+		av.look = l
+		add_child(av)
+		av.position.x = (i - (looks.size() - 1) * 0.5) * gap
+		av.rotation_degrees.y = looks[i].get("yaw", opt.get("yaw", 0.0))
+		av.set_expression(looks[i].get("expr", opt.get("expr", "neutre")))
+		var an: String = looks[i].get("anim", opt.get("anim", "idle"))
+		av.play_loop(an, 0.0)
+		if av.has_anim(an):
+			av.anim.play(an, 0.0)
+			av.anim.seek(looks[i].get("t", opt.get("t", 0.4)), true)
+			av.anim.pause()
+	var h: float = opt.get("h", 0.60)
+	var d: float = opt.get("d", 5.2)
+	_aim(Vector3(opt.get("cx", 0.0), h + opt.get("up", 0.35), d), Vector3(opt.get("cx", 0.0), h, 0))
+	for i in opt.get("frames", 40):
+		await get_tree().process_frame
+
+
+func aubin(opt: Dictionary) -> void:
+	var views: Array = opt.get("views", [{}])
+	var gap: float = opt.get("gap", 0.95)
+	for i in views.size():
+		var v: Dictionary = views[i]
+		var h := HabitantRig.new()
+		add_child(h)
+		h.build(Db.habitants.aubin)
+		h.position.x = (i - (views.size() - 1) * 0.5) * gap
+		h.rotation_degrees.y = v.get("yaw", 0.0)
+		h.set_expression(v.get("expr", "neutre"))
+		var an: String = v.get("anim", "idle")
+		h.play_loop(an, 0.0)
+		h.anim.play(an, 0.0)
+		h.anim.seek(v.get("t", 0.4), true)
+		h.anim.pause()
+	var hh: float = opt.get("h", 0.62)
+	_aim(Vector3(opt.get("cx", 0.0), hh + opt.get("up", 0.3), opt.get("d", 5.0)), Vector3(opt.get("cx", 0.0), hh, 0))
+	for i in 40:
+		await get_tree().process_frame
+
+
+func ile(opt: Dictionary) -> void:
+	cam = Camera3D.new()
+	cam.far = 280.0
+	cam.fov = opt.get("fov", 45)
+	add_child(cam)
+	get_viewport().msaa_3d = Viewport.MSAA_4X if opt.get("msaa", true) else Viewport.MSAA_DISABLED
+	var t0 := Time.get_ticks_msec()
+	var day := DayCycle.new()
+	add_child(day)
+	var w := IslandWorld.new()
+	add_child(w)
+	w.build(IslandData.load_default(), day)
+	var t1 := Time.get_ticks_msec()
+	w.build_grass(opt.get("grass", 1.0))
+	print("construction ", t1 - t0, " ms, herbe ", Time.get_ticks_msec() - t1, " ms")
+	if opt.get("lieux", true):
+		var wm := WalkMap.new()
+		wm.setup(w.data)
+		var pl := Places.new()
+		w.add_child(pl)
+		pl.build(w, wm, Interactions.new())
+	day.apply(opt.get("hour", 10.0))
+	var p: Array = opt.get("pos", [-9.6, 4.2])
+	var g := w.ground_pos(p[0], p[1])
+	RenderingServer.global_shader_parameter_set("player_pos", g)
+	if opt.get("who", true):
+		var av := Avatar.new()
+		add_child(av)
+		av.position = g
+		av.rotation_degrees.y = opt.get("yaw", 200.0)
+	var yaw := deg_to_rad(opt.get("cyaw", 20.0))
+	var pitch := deg_to_rad(opt.get("cpitch", 28.0))
+	var dist: float = opt.get("dist", 9.0)
+	var at := g + Vector3(0, opt.get("ty", 0.9), 0)
+	at += Vector3(cos(yaw), 0, -sin(yaw)) * float(opt.get("shift", 0.0))
+	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist, at)
+	for i in opt.get("frames", 12):
+		await get_tree().process_frame
+
+
+func modele(opt: Dictionary) -> void:
+	## Montre un ou plusieurs modèles statiques : {"glb": "maison", "nodes": ["maison"], ...}
+	var inst: Node3D = load("res://assets/models/%s.glb" % opt.glb).instantiate()
+	add_child(inst)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/objet.gdshader")
+	mat.set_shader_parameter("teinte_a", Color(opt.get("a", "#6f86dd")))
+	mat.set_shader_parameter("teinte_b", Color(opt.get("b", "#fff0da")))
+	mat.set_shader_parameter("teinte_c", Color(opt.get("c", "#4fa39a")))
+	var x := 0.0
+	var names: Array = opt.get("nodes", [])
+	for m: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		m.visible = names.is_empty() or String(m.name) in names
+		m.material_override = mat
+		if m.visible and opt.has("gap"):
+			m.position.x = x
+			x += opt.gap
+	RenderingServer.global_shader_parameter_set("night", opt.get("night", 0.0))
+	var yaw := deg_to_rad(opt.get("cyaw", 20.0))
+	var pitch := deg_to_rad(opt.get("cpitch", 14.0))
+	var at := Vector3(opt.get("cx", 0.0), opt.get("ty", 2.2), opt.get("cz", 0.0))
+	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * opt.get("dist", 15.0), at)
+	for i in 6:
+		await get_tree().process_frame
+
+
+func piece(opt: Dictionary) -> void:
+	cam = Camera3D.new()
+	cam.fov = opt.get("fov", 42)
+	add_child(cam)
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	var day := DayCycle.new()
+	add_child(day)
+	day.apply(opt.get("hour", 10.0))
+	day.indoor = true
+	var r := Room.new()
+	add_child(r)
+	r.build()
+	r.apply(day.night, day.sky_color)
+	var av := Avatar.new()
+	add_child(av)
+	var p: Array = opt.get("pos", [-0.1, 0.5])
+	av.position = Room.ORIGIN + Vector3(p[0], opt.get("y", 0.0), p[1])
+	av.rotation_degrees.y = opt.get("yaw", 20.0)
+	av.play_loop(opt.get("anim", "idle"), 0.0)
+	av.set_expression(opt.get("expr", "neutre"))
+	var at := Room.ORIGIN + Vector3(opt.get("cx", 0.0), opt.get("cy", 0.92), opt.get("cz", -0.2))
+	var yaw := deg_to_rad(opt.get("cyaw", 0.0))
+	var pitch := deg_to_rad(opt.get("cpitch", 26.0))
+	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(opt.get("dist", 7.2)), at)
+	for i in 30:
+		await get_tree().process_frame

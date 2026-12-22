@@ -1,0 +1,213 @@
+class_name Player
+extends Node3D
+## Contrôle du personnage : joystick ou toucher, marche, course, saut, actions et assise.
+
+signal arrived
+signal stepped(surface: String, running: bool)
+signal landed
+
+const WALK_SPEED := 1.75
+const RUN_SPEED := 4.3
+const RADIUS := 0.22
+
+var avatar: Avatar
+var walk: WalkMap
+var locked := false
+var sitting := false
+var dir := Vector2(0, 1)
+var speed := 0.0
+var stick := Vector2.ZERO            ## direction voulue dans le plan du monde, longueur 0..1
+var path := PackedVector2Array()
+var jump_t := -1.0
+var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
+
+var _vel := Vector2.ZERO
+var _phase := 0.0
+var _y := 0.0
+var _stuck := 0.0
+var _path_i := 0
+var _tries := 0
+
+
+func _ready() -> void:
+	avatar = Avatar.new()
+	add_child(avatar)
+
+
+func teleport(p: Vector2, face := Vector2.ZERO) -> void:
+	global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+	_y = global_position.y
+	_vel = Vector2.ZERO
+	path = PackedVector2Array()
+	if face != Vector2.ZERO:
+		dir = face.normalized()
+		rotation.y = atan2(dir.x, dir.y)
+
+
+func pos2() -> Vector2:
+	return Vector2(global_position.x, global_position.z)
+
+
+func face_toward(p: Vector3) -> void:
+	var d := Vector2(p.x - global_position.x, p.z - global_position.z)
+	if d.length() > 0.05:
+		dir = d.normalized()
+
+
+func go_to(p: Vector2) -> bool:
+	var pts := walk.find_path(pos2(), p)
+	if pts.is_empty():
+		return false
+	path = pts
+	_path_i = 0
+	_stuck = 0.0
+	_tries = 0
+	return true
+
+
+func stop_path() -> void:
+	path = PackedVector2Array()
+
+
+func jump() -> void:
+	if jump_t < 0.0 and not locked and not sitting:
+		jump_t = 0.0
+		avatar.play_action("jump", 0.06)
+		Son.play("saut", -6.0)
+
+
+func sit_at(p: Vector3, face: Vector2, ground := false) -> void:
+	stop_path()
+	emote_loop = ""
+	sitting = true
+	global_position = p
+	_y = p.y
+	dir = face.normalized()
+	rotation.y = atan2(dir.x, dir.y)
+	avatar.stop_action()
+	avatar.play_loop("sit_ground" if ground else "sit", 0.25)
+
+
+func lie_at(p: Vector3, yaw: float) -> void:
+	## Allongé (lit, réveil sur l'herbe) : même verrou que l'assise.
+	stop_path()
+	emote_loop = ""
+	sitting = true
+	_vel = Vector2.ZERO
+	global_position = p
+	_y = p.y
+	dir = Vector2(sin(yaw), cos(yaw))
+	rotation.y = yaw
+	avatar.stop_action()
+	avatar.play_loop("sleep", 0.0)
+
+
+func stand_up(p := Vector2.INF) -> void:
+	sitting = false
+	if p != Vector2.INF:
+		global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+		_y = global_position.y
+	avatar.play_loop("idle", 0.25)
+
+
+func _process(delta: float) -> void:
+	delta = minf(delta, 0.05)
+	var want := Vector2.ZERO
+	if not locked and not sitting:
+		if stick.length() > 0.12:
+			want = stick.limit_length(1.0)
+			stop_path()
+		elif path.size() > 0:
+			want = _follow_path(delta)
+	var target_v := Vector2.ZERO
+	if want != Vector2.ZERO:
+		var k := want.length()
+		var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
+		target_v = want.normalized() * v
+	_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
+	if _vel.length() < 0.03:
+		_vel = Vector2.ZERO
+	var before := pos2()
+	if _vel != Vector2.ZERO:
+		var p := walk.slide(before, _vel * delta, RADIUS)
+		global_position.x = p.x
+		global_position.z = p.y
+		if path.size() > 0 and p.distance_to(before) < _vel.length() * delta * 0.2:
+			_stuck += delta
+			if _stuck > 0.5:
+				_stuck = 0.0
+				_detour(before)
+		elif path.size() > 0:
+			_stuck = maxf(0.0, _stuck - delta)
+		dir = dir.slerp(_vel.normalized(), 1.0 - exp(-delta * 13.0)) if absf(dir.angle_to(_vel)) < 3.0 else dir.rotated(0.5)
+	speed = pos2().distance_to(before) / maxf(delta, 0.0001)
+	Jeu.state.stats.steps += speed * delta
+	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 16.0))
+	_vertical(delta)
+	_animate(delta)
+	RenderingServer.global_shader_parameter_set("player_pos", global_position)
+
+
+func _detour(p: Vector2) -> void:
+	## Coincé : on oublie la case devant et on cherche un autre chemin, trois fois au plus.
+	var goal := path[path.size() - 1]
+	_tries += 1
+	walk.avoid(p, path[_path_i] - p if _path_i < path.size() else dir)
+	var n := _tries
+	if n > 3 or not go_to(goal):
+		stop_path()
+		arrived.emit()
+	_tries = n
+
+
+func _follow_path(_delta: float) -> Vector2:
+	var p := pos2()
+	while _path_i < path.size() and p.distance_to(path[_path_i]) < (0.14 if _path_i == path.size() - 1 else 0.38):
+		_path_i += 1
+	if _path_i >= path.size():
+		stop_path()
+		arrived.emit()
+		return Vector2.ZERO
+	var d := path[_path_i] - p
+	var left := d.length()
+	for i in range(_path_i, path.size() - 1):
+		left += path[i].distance_to(path[i + 1])
+	return d.normalized() * (0.60 if left < 1.6 else 0.92)
+
+
+func _vertical(delta: float) -> void:
+	if sitting:
+		return
+	var g := walk.height(global_position.x, global_position.z)
+	_y = lerpf(_y, g, 1.0 - exp(-delta * 18.0))
+	var off := 0.0
+	if jump_t >= 0.0:
+		jump_t += delta
+		var k := clampf((jump_t - 0.13) / 0.40, 0.0, 1.0)
+		off = sin(k * PI) * 0.46
+		if k >= 1.0:
+			jump_t = -1.0
+			landed.emit()
+	global_position.y = _y + off
+
+
+func _animate(_delta: float) -> void:
+	if sitting:
+		return
+	if speed > 0.18 and jump_t < 0.0:
+		emote_loop = ""
+		if avatar.in_action():
+			avatar.stop_action()
+		var running := speed > 2.6
+		var n := "run" if running else "walk"
+		var rate := speed / (RUN_SPEED * 0.94 if running else WALK_SPEED * 0.92)
+		avatar.play_loop(n, 0.14, clampf(rate, 0.55, 1.35))
+		var length := avatar.anim.current_animation_length
+		if length > 0.0 and String(avatar.anim.current_animation) == n:
+			var ph := fposmod(avatar.anim.current_animation_position / length * 2.0, 1.0)
+			if ph < _phase:
+				stepped.emit(walk.surface(global_position.x, global_position.z), running)
+			_phase = ph
+	elif not avatar.in_action():
+		avatar.play_loop(emote_loop if emote_loop != "" else "idle", 0.2)
+

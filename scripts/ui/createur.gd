@@ -1,0 +1,369 @@
+class_name Createur
+extends Control
+## Création du personnage et dressing : même écran, avec aperçu 3D en direct.
+
+signal done(look: Dictionary)
+signal cancelled
+signal turned(dx: float)
+signal look_edited(look: Dictionary, slot: String)
+
+const TABS := [["visage", "Visage"], ["cheveux", "Cheveux"], ["haut", "Hauts"], ["bas", "Bas"], ["chaussures", "Chaussures"], ["chapeau", "Chapeaux"], ["lunettes", "Accessoires"], ["cintre", "Mes tenues"]]
+const NAMES := ["Lou", "Noa", "Sasha", "Charlie", "Alix", "Camille", "Eden", "Mika", "Robin", "Sacha", "Andréa", "Maé"]
+
+var look := {}
+var creation := true
+
+var _tab := 0
+var _panel: Control
+var _tabs: VBoxContainer
+var _scroll: ScrollContainer
+var _list: VBoxContainer
+var _name: LineEdit
+var _ok: Bouton
+var _dice: Bouton
+var _back: Bouton
+var _title: Label
+var _drag := false
+var _open := 0.0
+var _want := true
+var _rng := RandomNumberGenerator.new()
+
+
+func _init(l: Dictionary, is_creation := true) -> void:
+	look = l.duplicate(true)
+	creation = is_creation
+
+
+func _ready() -> void:
+	_rng.randomize()
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_STOP
+	theme = Style.theme()
+	_title = Style.title("Qui es-tu ?" if creation else "Mon dressing", 46, Color.WHITE)
+	_title.add_theme_color_override("font_outline_color", Style.NUIT)
+	_title.add_theme_constant_override("outline_size", 16)
+	add_child(_title)
+	_panel = Control.new()
+	_panel.draw.connect(func() -> void: _panel.draw_style_box(Style.box(Style.CREME, 46, 0, 22), Rect2(Vector2.ZERO, _panel.size)))
+	_panel.mouse_filter = MOUSE_FILTER_STOP
+	add_child(_panel)
+	_tabs = VBoxContainer.new()
+	_tabs.add_theme_constant_override("separation", 6)
+	_panel.add_child(_tabs)
+	for i in TABS.size():
+		if creation and TABS[i][0] == "cintre":
+			continue
+		var b := Bouton.disc(TABS[i][0], 74, Color("#ece3f4"), Style.NUIT)
+		b.pressed.connect(func() -> void: _select(i))
+		b.set_meta("tab", i)
+		_tabs.add_child(b)
+	_scroll = Panneau.scroll()
+	_panel.add_child(_scroll)
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 10)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_list)
+	if creation:
+		_name = LineEdit.new()
+		_name.placeholder_text = "Ton prénom"
+		_name.max_length = 12
+		_name.text = look.get("name", "")
+		_name.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+		_name.context_menu_enabled = false
+		_name.text_changed.connect(func(_t: String) -> void: _refresh_ok())
+		_name.text_submitted.connect(func(_t: String) -> void: _name.release_focus())
+		add_child(_name)
+	_dice = Bouton.disc("hasard", 84, Style.LAVANDE, Color.WHITE)
+	_dice.pressed.connect(_random)
+	add_child(_dice)
+	_ok = Bouton.pill("C'est moi !" if creation else "Garder", Style.CORAIL, "valider", 32)
+	_ok.sound = "ui_valider"
+	_ok.pressed.connect(_finish)
+	add_child(_ok)
+	_back = Bouton.disc("fleche_g" if creation else "fermer", 76)
+	_back.sound = "ui_fermer"
+	_back.pressed.connect(func() -> void:
+		_want = false
+		cancelled.emit())
+	add_child(_back)
+	resized.connect(_layout)
+	_layout()
+	_select(0 if creation else 2)
+	_refresh_ok()
+
+
+func _layout() -> void:
+	var m := Style.safe_margins(self)
+	var pw := clampf(size.x * 0.49, 640.0, 820.0)
+	_panel.size = Vector2(pw, size.y - m.y - m.w - 4)
+	_panel.position = Vector2(size.x - m.z - pw, m.y)
+	var th := (_panel.size.y - 44.0) / maxf(1.0, _tabs.get_child_count())
+	var d := minf(74.0, th - 6.0)
+	for b: Bouton in _tabs.get_children():
+		b.custom_minimum_size = Vector2(d, d)
+		b.icon_size = d * 0.54
+	_tabs.position = Vector2(20, 22)
+	_scroll.position = Vector2(20 + d + 18, 22)
+	_scroll.size = Vector2(pw - d - 58, _panel.size.y - 40)
+	_back.position = Vector2(m.x, m.y)
+	_title.position = Vector2(m.x + 96, m.y + 6)
+	var left_w := size.x - pw - m.z - m.x
+	_ok.size = _ok.custom_minimum_size
+	var y := size.y - m.w - 84.0
+	var total := _ok.size.x + 84 + 18.0
+	var x := m.x + (left_w - total) * 0.5
+	_dice.position = Vector2(x, y - 2)
+	_ok.position = Vector2(x + 102, y + 4)
+	if _name:
+		_name.size = Vector2(minf(330.0, left_w - 40), 72)
+		_name.position = Vector2(m.x + (left_w - _name.size.x) * 0.5, y - 88)
+
+
+func _refresh_ok() -> void:
+	if creation:
+		_ok.enabled = _name.text.strip_edges() != ""
+
+
+func _select(i: int) -> void:
+	_tab = i
+	for b: Bouton in _tabs.get_children():
+		var on: bool = b.get_meta("tab") == i
+		b.color = Style.CORAIL if on else Color("#ece3f4")
+		b.ink = Color.WHITE if on else Style.NUIT
+		b.toggled = on
+		b.queue_redraw()
+	_scroll.scroll_vertical = 0
+	_fill()
+
+
+func _fill() -> void:
+	for c in _list.get_children():
+		_list.remove_child(c)
+		c.queue_free()
+	var w: Dictionary = Db.wardrobe
+	match TABS[_tab][0]:
+		"visage":
+			_swatches("Peau", w.skins, "skin")
+			_images("Yeux", "eyes", w.eyes, "eyes")
+			_swatches("Couleur des yeux", w.eye_colors, "eye_color")
+			_images("Sourcils", "brows", w.brows, "brows")
+			_images("Bouche", "mouth", w.mouths, "mouth")
+			_images("Joues", "cheeks", w.cheeks, "cheeks")
+		"cheveux":
+			_images("Coiffure", "hair", w.hair, "hair")
+			_swatches("Couleur", w.hair_colors, "hair_color")
+		"haut":
+			_items("Hauts", "top", false)
+		"bas":
+			_items("Bas", "bottom", false)
+		"chaussures":
+			_items("Chaussures", "shoes", false)
+		"chapeau":
+			_items("Chapeaux", "hat", true)
+		"lunettes":
+			_items("Lunettes", "glasses", true)
+			_items("Bijoux", "jewel", true)
+			_items("Autour du cou", "neck", true)
+			_items("Sacs", "bag", true)
+		"cintre":
+			_saved()
+
+
+func _head(t: String) -> void:
+	_list.add_child(Style.title(t, 28))
+
+
+func _flow() -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 6)
+	f.add_theme_constant_override("v_separation", 6)
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(f)
+	return f
+
+
+func _swatches(t: String, cols: Array, key: String) -> void:
+	_head(t)
+	var f := _flow()
+	for i in cols.size():
+		var c := Case.new(Vector2(72, 72))
+		var cc: Array[Color] = [Color(cols[i])]
+		c.swatch = cc
+		c.selected = int(look[key]) == i
+		c.pressed.connect(func() -> void:
+			look[key] = i
+			_mark(f, i)
+			look_edited.emit(look, key))
+		f.add_child(c)
+
+
+func _images(t: String, key: String, arr: Array, prefix: String) -> void:
+	_head(t)
+	var f := _flow()
+	for i in arr.size():
+		var c := Case.new(Vector2(112, 112))
+		c.tex = load("res://assets/icons/tenue/%s_%s.png" % [prefix, arr[i].id])
+		c.selected = int(look[key]) == i
+		c.pressed.connect(func() -> void:
+			look[key] = i
+			_mark(f, i)
+			look_edited.emit(look, key))
+		f.add_child(c)
+
+
+func _mark(f: HFlowContainer, i: int) -> void:
+	for k in f.get_child_count():
+		f.get_child(k).selected = k == i
+
+
+func _items(t: String, slot: String, optional: bool) -> void:
+	_head(t)
+	var f := _flow()
+	var cur: Array = look.get(slot, [])
+	if optional:
+		var none := Case.new(Vector2(112, 112))
+		none.tex = Style.icon("fermer")
+		none.modulate = Color(1, 1, 1, 0.9)
+		none.selected = cur.is_empty()
+		none.pressed.connect(func() -> void:
+			look[slot] = []
+			_fill_keep()
+			look_edited.emit(look, slot))
+		f.add_child(none)
+	for it in Db.wardrobe_slot(slot):
+		var own: bool = Jeu.owns(it) and not (creation and it.has("verrou"))
+		if creation and not own:
+			continue
+		var c := Case.new(Vector2(112, 112))
+		c.tex = load("res://assets/icons/tenue/%s.png" % it.id)
+		c.locked = not own
+		c.cap = "" if own else "?"
+		c.selected = cur.size() == 2 and cur[0] == it.id
+		c.pressed.connect(func() -> void:
+			look[slot] = [it.id, 0]
+			if it.has("pair"):
+				_match_pair(it, 0)
+			_fill_keep()
+			look_edited.emit(look, slot))
+		f.add_child(c)
+	if cur.size() == 2:
+		var it := Db.wardrobe_item(cur[0])
+		var l := Style.label("%s  ·  %s" % [it.name, it.cat], 22, Style.NUIT_DOUX, Style.F_FORT)
+		_list.add_child(l)
+		var g := _flow()
+		for i in it.colors.size():
+			var c := Case.new(Vector2(72, 72))
+			var cc: Array[Color] = [Color(it.colors[i].a), Color(it.colors[i].get("pc", it.colors[i].b))]
+			c.swatch = cc
+			c.selected = int(cur[1]) == i
+			c.pressed.connect(func() -> void:
+				look[slot] = [it.id, i]
+				if it.has("pair"):
+					_match_pair(it, i)
+				_mark(g, i)
+				look_edited.emit(look, slot))
+			g.add_child(c)
+	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x))
+	if not creation and locked.size() > 0:
+		_list.add_child(Style.label("À découvrir : " + ", ".join(locked.map(func(x): return "%s (%s)" % [x.name, x.verrou])), 19, Style.NUIT_DOUX))
+		_list.get_child(-1).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _match_pair(it: Dictionary, i: int) -> void:
+	## La salopette choisit d'elle-même le pantalon de la même couleur.
+	var b := Db.wardrobe_item(it.pair)
+	for k in b.colors.size():
+		if b.colors[k].a == it.colors[i].a:
+			look.bottom = [b.id, k]
+
+
+func _fill_keep() -> void:
+	var y := _scroll.scroll_vertical
+	_fill()
+	await get_tree().process_frame
+	_scroll.scroll_vertical = y
+
+
+func _saved() -> void:
+	_head("Mes tenues")
+	var l := Style.label("Touche une tenue pour la porter. Le bouton du dessous l'enregistre.", 21, Style.NUIT_DOUX)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_list.add_child(l)
+	var f := _flow()
+	f.add_theme_constant_override("h_separation", 16)
+	f.add_theme_constant_override("v_separation", 14)
+	for i in Jeu.state.saved_looks.size():
+		var s = Jeu.state.saved_looks[i]
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		var c := Case.new(Vector2(150, 150))
+		c.cap = "Tenue %d" % (i + 1)
+		if s is Dictionary and s.get("top", []).size() == 2:
+			c.tex = load("res://assets/icons/tenue/%s.png" % s.top[0])
+			c.pressed.connect(func() -> void:
+				for k in ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag"]:
+					look[k] = s.get(k, []).duplicate()
+				look_edited.emit(look, "all"))
+		else:
+			c.empty = true
+		v.add_child(c)
+		var b := Bouton.pill("Garder", Style.MENTHE, "", 22)
+		b.custom_minimum_size = Vector2(150, 58)
+		b.sound = "ui_valider"
+		b.pressed.connect(func() -> void:
+			var o := {}
+			for k in ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag"]:
+				o[k] = look[k].duplicate()
+			Jeu.state.saved_looks[i] = o
+			_fill_keep())
+		v.add_child(b)
+		f.add_child(v)
+
+
+func _random() -> void:
+	var w: Dictionary = Db.wardrobe
+	if creation:
+		for k in [["skin", w.skins], ["eyes", w.eyes], ["eye_color", w.eye_colors], ["brows", w.brows], ["mouth", w.mouths], ["cheeks", w.cheeks], ["hair", w.hair], ["hair_color", w.hair_colors]]:
+			look[k[0]] = _rng.randi_range(0, k[1].size() - 1)
+		if _name.text.strip_edges() == "":
+			_name.text = NAMES[_rng.randi_range(0, NAMES.size() - 1)]
+			_refresh_ok()
+	for slot in ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag"]:
+		var optional: bool = slot in ["hat", "glasses", "jewel", "neck", "bag"]
+		if optional and _rng.randf() < (0.35 if slot == "hat" else 0.72):
+			look[slot] = []
+			continue
+		var list := Db.wardrobe_slot(slot).filter(func(x): return Jeu.owns(x) and not (creation and x.has("verrou")))
+		var it: Dictionary = list[_rng.randi_range(0, list.size() - 1)]
+		var col := _rng.randi_range(0, it.colors.size() - 1)
+		look[slot] = [it.id, col]
+		if it.has("pair"):
+			_match_pair(it, col)
+	_fill_keep()
+	look_edited.emit(look, "all")
+
+
+func _finish() -> void:
+	if creation:
+		var n := _name.text.strip_edges()
+		if n == "":
+			return
+		look.name = n
+	_want = false
+	done.emit(look)
+
+
+func _process(delta: float) -> void:
+	_open = move_toward(_open, 1.0 if _want else 0.0, delta * 4.5)
+	modulate.a = _open
+	if not _want and _open <= 0.0:
+		queue_free()
+
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventScreenDrag:
+		turned.emit(e.relative.x)
+	elif e is InputEventMouseMotion and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		turned.emit(e.relative.x)
+	elif e is InputEventScreenTouch and e.pressed and _name and _name.has_focus():
+		_name.release_focus()

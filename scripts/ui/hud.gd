@@ -1,0 +1,419 @@
+class_name Hud
+extends Control
+## Interface de jeu : joystick flottant, action, menu, heure, messages. Tout s'efface pendant les dialogues.
+
+signal action_pressed
+signal jump_pressed
+signal emote(name: String)
+signal open_bag
+signal open_settings
+signal open_map
+signal tapped(pos: Vector2)
+signal cam_drag(rel: Vector2)
+signal cam_zoom(factor: float)
+
+const EMOTES := [["wave", "salut"], ["dance", "danse"], ["happy", "joie"], ["surprise", "surprise"], ["sit_ground", "assis"], ["think", "pensif"]]
+const JOY_R := 92.0
+
+var stick := Vector2.ZERO
+var active := true
+
+var _joy_finger := -1
+var _joy_origin := Vector2.ZERO
+var _joy_pos := Vector2.ZERO
+var _cam_touches := {}
+var _tap := {}
+var _pinch := 0.0
+var _joy: Control
+var _act: Bouton
+var _act_label: PanelContainer
+var _act_text: Label
+var _jump: Bouton
+var _emo: Bouton
+var _emo_panel: Control
+var _bag: Bouton
+var _gear: Bouton
+var _map: Bouton
+var _clock: PanelContainer
+var _clock_icon: TextureRect
+var _clock_text: Label
+var _day_text: Label
+var _toasts: VBoxContainer
+var _hint: PanelContainer
+var _hint_text: Label
+var _goal: PanelContainer
+var _goal_text: Label
+var _fps: Label
+var _show := 1.0
+var _time := 0.0
+var _mouse_look := false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_STOP
+	theme = Style.theme()
+	_joy = Control.new()
+	_joy.mouse_filter = MOUSE_FILTER_IGNORE
+	_joy.draw.connect(_draw_joy)
+	add_child(_joy)
+	_act = Bouton.disc("main", 136, Style.CORAIL, Color.WHITE)
+	_act.pressed.connect(func() -> void: action_pressed.emit())
+	_act.silent = true
+	add_child(_act)
+	_act_label = PanelContainer.new()
+	_act_label.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.80), 18, 10, 0))
+	_act_label.mouse_filter = MOUSE_FILTER_IGNORE
+	_act_text = Style.label("", 24, Color.WHITE, Style.F_SOUS)
+	_act_label.add_child(_act_text)
+	add_child(_act_label)
+	_jump = Bouton.disc("saut", 88, Style.CIEL, Color.WHITE)
+	_jump.silent = true
+	_jump.pressed.connect(func() -> void: jump_pressed.emit())
+	add_child(_jump)
+	_emo = Bouton.disc("emote", 88, Style.SOLEIL, Color.WHITE)
+	_emo.pressed.connect(func() -> void: _toggle_emotes(not _emo_panel.visible))
+	add_child(_emo)
+	_bag = Bouton.disc("sac", 88)
+	_bag.sound = "ui_ouvrir"
+	_bag.pressed.connect(func() -> void: open_bag.emit())
+	add_child(_bag)
+	_map = Bouton.disc("carte", 88)
+	_map.sound = "ui_ouvrir"
+	_map.pressed.connect(func() -> void: open_map.emit())
+	add_child(_map)
+	_gear = Bouton.disc("reglages", 88)
+	_gear.sound = "ui_ouvrir"
+	_gear.pressed.connect(func() -> void: open_settings.emit())
+	add_child(_gear)
+	_build_emotes()
+	_build_clock()
+	_toasts = VBoxContainer.new()
+	_toasts.mouse_filter = MOUSE_FILTER_IGNORE
+	_toasts.add_theme_constant_override("separation", 8)
+	add_child(_toasts)
+	_hint = PanelContainer.new()
+	_hint.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.95), 26, 16, 10))
+	_hint.mouse_filter = MOUSE_FILTER_IGNORE
+	_hint_text = Style.label("", 26)
+	_hint_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_child(_hint_text)
+	_hint.modulate.a = 0.0
+	add_child(_hint)
+	_goal = PanelContainer.new()
+	_goal.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.62), 18, 11, 0))
+	_goal.mouse_filter = MOUSE_FILTER_IGNORE
+	_goal_text = Style.label("", 21, Color.WHITE, Style.F_FORT)
+	_goal.add_child(_goal_text)
+	_goal.visible = false
+	add_child(_goal)
+	_fps = Style.label("", 20, Color.WHITE, Style.F_FORT)
+	_fps.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	_fps.add_theme_constant_override("outline_size", 6)
+	_fps.visible = false
+	add_child(_fps)
+	resized.connect(_layout)
+	Settings.changed.connect(func(_k: String) -> void: _layout())
+	_layout()
+	set_action(null)
+
+
+func _build_emotes() -> void:
+	_emo_panel = PanelContainer.new()
+	_emo_panel.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.96), 34, 14, 12))
+	var g := GridContainer.new()
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 12)
+	for e in EMOTES:
+		var b := Bouton.disc(e[1], 82, Style.SOLEIL.lerp(Style.PECHE, 0.4), Color.WHITE)
+		b.pressed.connect(func() -> void:
+			_toggle_emotes(false)
+			emote.emit(e[0]))
+		g.add_child(b)
+	_emo_panel.add_child(g)
+	_emo_panel.visible = false
+	add_child(_emo_panel)
+
+
+func _toggle_emotes(on: bool) -> void:
+	_emo_panel.visible = on
+	_layout()
+
+
+func _build_clock() -> void:
+	_clock = PanelContainer.new()
+	_clock.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.94), 30, 10, 8))
+	_clock.mouse_filter = MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	_clock_icon = TextureRect.new()
+	_clock_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_clock_icon.custom_minimum_size = Vector2(44, 44)
+	_clock_icon.mouse_filter = MOUSE_FILTER_IGNORE
+	h.add_child(_clock_icon)
+	_clock_text = Style.title("8:00", 30)
+	h.add_child(_clock_text)
+	_day_text = Style.label("Jour 1", 21, Style.NUIT_DOUX, Style.F_FORT)
+	_day_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(_day_text)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(4, 0)
+	h.add_child(pad)
+	_clock.add_child(h)
+	add_child(_clock)
+
+
+func _layout() -> void:
+	if not is_inside_tree():
+		return
+	var m := Style.safe_margins(self)
+	var w := size.x
+	var h := size.y
+	var left: bool = Settings.get_v("left_handed")
+	var ax := (m.x + 14.0) if left else (w - m.z - 136.0 - 14.0)
+	var ay := h - m.w - 150.0
+	_act.position = Vector2(ax, ay)
+	_jump.position = Vector2(ax + (148.0 if left else -100.0), ay + 60.0)
+	_emo.position = Vector2(ax + (100.0 if left else -52.0), ay - 48.0)
+	_emo_panel.reset_size()
+	_emo_panel.position = Vector2(clampf(_emo.position.x - _emo_panel.size.x * 0.5 + 44.0, m.x, w - m.z - _emo_panel.size.x), _emo.position.y - _emo_panel.size.y - 16.0)
+	_gear.position = Vector2(w - m.z - 88.0, m.y)
+	_map.position = _gear.position - Vector2(100, 0)
+	_bag.position = _map.position - Vector2(100, 0)
+	_clock.position = Vector2(m.x, m.y)
+	_goal.position = Vector2(m.x + 2, m.y + 76)
+	_toasts.position = Vector2(m.x, m.y + 128)
+	_toasts.size = Vector2(420, 300)
+	_fps.position = Vector2(m.x + 4, h - m.w - 26)
+	_fps.visible = Settings.get_v("show_fps")
+	_place_label()
+
+
+func _place_label() -> void:
+	_act_label.reset_size()
+	var c := _act.position + _act.size * 0.5
+	_act_label.position = Vector2(clampf(c.x - _act_label.size.x * 0.5, 8.0, size.x - _act_label.size.x - 8.0), _act.position.y - _act_label.size.y - 6.0)
+	# évite de recouvrir le bouton des émotes
+	if Rect2(_act_label.position, _act_label.size).intersects(Rect2(_emo.position, _emo.size)):
+		_act_label.position.x = _emo.position.x + _emo.size.x + 6.0 if not Settings.get_v("left_handed") else _emo.position.x - _act_label.size.x - 6.0
+		_act_label.position.x = clampf(_act_label.position.x, 8.0, size.x - _act_label.size.x - 8.0)
+
+
+func set_action(i: Interactable) -> void:
+	var on := i != null
+	_act.icon = Style.icon(i.icon if on else "main")
+	_act.color = {"parler": Style.LAVANDE, "arbre": Style.MENTHE, "porte": Style.PECHE.darkened(0.05), "etoile": Style.SOLEIL.darkened(0.04)}.get(i.icon, Style.CORAIL) if on else Color("#d9d2e6")
+	_act.enabled = on
+	_act.queue_redraw()
+	_act_label.visible = on
+	if on:
+		_act_text.text = i.label
+		_place_label()
+
+
+func set_visible_hud(on: bool) -> void:
+	active = on
+	if not on:
+		release_all()
+		_toggle_emotes(false)
+
+
+func release_all() -> void:
+	_joy_finger = -1
+	stick = Vector2.ZERO
+	_cam_touches.clear()
+	_tap.clear()
+	_mouse_look = false
+	_joy.queue_redraw()
+
+
+func toast(text: String, ic: Texture2D = null, col := Style.NUIT) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.95), 24, 10, 8))
+	p.mouse_filter = MOUSE_FILTER_IGNORE
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	if ic:
+		var t := TextureRect.new()
+		t.texture = ic
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(48, 48)
+		h.add_child(t)
+	var l := Style.label(text, 24, col, Style.F_FORT)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	var sp := Control.new()
+	sp.custom_minimum_size.x = 6
+	h.add_child(sp)
+	p.add_child(h)
+	_toasts.add_child(p)
+	while _toasts.get_child_count() > 4:
+		var old := _toasts.get_child(0)
+		_toasts.remove_child(old)
+		old.queue_free()
+	p.modulate.a = 0.0
+	var tw := p.create_tween()
+	tw.tween_property(p, "modulate:a", 1.0, 0.16)
+	tw.tween_interval(2.4)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
+
+
+var _hint_tw: Tween
+
+
+func hint(text: String, seconds := 5.0) -> void:
+	_hint_text.text = text
+	_hint.reset_size()
+	_hint.position = Vector2((size.x - _hint.size.x) * 0.5, size.y - _hint.size.y - Style.safe_margins(self).w - 14.0)
+	if _hint_tw:
+		_hint_tw.kill()
+	_hint_tw = create_tween()
+	_hint_tw.tween_property(_hint, "modulate:a", 1.0, 0.25)
+	_hint_tw.tween_interval(seconds)
+	_hint_tw.tween_property(_hint, "modulate:a", 0.0, 0.5)
+
+
+func clear_hint() -> void:
+	if _hint.modulate.a > 0.0:
+		if _hint_tw:
+			_hint_tw.kill()
+		_hint_tw = create_tween()
+		_hint_tw.tween_property(_hint, "modulate:a", 0.0, 0.3)
+
+
+func set_goal(text: String) -> void:
+	_goal.visible = text != ""
+	_goal_text.text = text
+	_goal.reset_size()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_show = move_toward(_show, 1.0 if active else 0.0, delta * 5.0)
+	modulate.a = _show
+	visible = _show > 0.01
+	_clock_text.text = Clock.label()
+	_day_text.text = "Jour %d" % Clock.day
+	var ic: String = {"aube": "aube", "soir": "aube", "nuit": "lune"}.get(Clock.moment(), "soleil")
+	_clock_icon.texture = Style.icon(ic)
+	_clock_icon.modulate = {"aube": Color("#ff9f7a"), "lune": Style.LAVANDE}.get(ic, Color("#f7b531"))
+	if _fps.visible:
+		_fps.text = "%d i/s" % Engine.get_frames_per_second()
+
+
+# --- toucher ----------------------------------------------------------------------------------
+
+func _gui_input(e: InputEvent) -> void:
+	if not active:
+		return
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			_touch_down(e.index, e.position)
+		else:
+			_touch_up(e.index, e.position)
+		accept_event()
+	elif e is InputEventScreenDrag:
+		_touch_move(e.index, e.position, e.relative)
+		accept_event()
+	elif e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION:
+		# souris (essais sur ordinateur)
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				_touch_down(0, e.position)
+			else:
+				_touch_up(0, e.position)
+		elif e.button_index == MOUSE_BUTTON_RIGHT:
+			_mouse_look = e.pressed
+		elif e.button_index == MOUSE_BUTTON_WHEEL_UP:
+			cam_zoom.emit(0.92)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			cam_zoom.emit(1.08)
+	elif e is InputEventMouseMotion and e.device != InputEvent.DEVICE_ID_EMULATION:
+		if _mouse_look:
+			cam_drag.emit(e.relative)
+		elif e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_touch_move(0, e.position, e.relative)
+
+
+func _joy_side(p: Vector2) -> bool:
+	var x := p.x / size.x
+	return x > 0.58 if Settings.get_v("left_handed") else x < 0.42
+
+
+func _touch_down(i: int, p: Vector2) -> void:
+	if _emo_panel.visible:
+		_toggle_emotes(false)
+	_tap[i] = [p, _time, 0.0]
+	var mode: int = Settings.get_v("control")
+	if mode != 2 and _joy_finger < 0 and _joy_side(p) and p.y > size.y * 0.24:
+		_joy_finger = i
+		_joy_origin = p
+		_joy_pos = p
+		_joy.queue_redraw()
+	else:
+		_cam_touches[i] = p
+		if _cam_touches.size() == 2:
+			var v := _cam_touches.values()
+			_pinch = v[0].distance_to(v[1])
+
+
+func _touch_move(i: int, p: Vector2, rel: Vector2) -> void:
+	if _tap.has(i):
+		_tap[i][2] += rel.length()
+	if i == _joy_finger:
+		_joy_pos = p
+		var d := p - _joy_origin
+		if d.length() > JOY_R * 1.35:
+			_joy_origin = p - d.normalized() * JOY_R * 1.35
+			d = p - _joy_origin
+		stick = (d / JOY_R).limit_length(1.0)
+		if stick.length() < 0.14:
+			stick = Vector2.ZERO
+		_joy.queue_redraw()
+	elif _cam_touches.has(i):
+		_cam_touches[i] = p
+		if _cam_touches.size() >= 2:
+			var v := _cam_touches.values()
+			var d: float = v[0].distance_to(v[1])
+			if _pinch > 10.0 and d > 10.0:
+				cam_zoom.emit(clampf(_pinch / d, 0.85, 1.18))
+			_pinch = d
+		elif _tap.has(i) and _tap[i][2] > 10.0:
+			cam_drag.emit(rel)
+
+
+func _touch_up(i: int, p: Vector2) -> void:
+	if _tap.has(i):
+		var t: Array = _tap[i]
+		if t[2] < 18.0 and _time - t[1] < 0.32 and int(Settings.get_v("control")) != 1:
+			tapped.emit(get_global_transform() * p)
+		_tap.erase(i)
+	if i == _joy_finger:
+		_joy_finger = -1
+		stick = Vector2.ZERO
+		_joy.queue_redraw()
+	_cam_touches.erase(i)
+
+
+func _draw_joy() -> void:
+	if _joy_finger < 0:
+		if int(Settings.get_v("control")) == 2:
+			return
+		var m := Style.safe_margins(self)
+		var x := m.x + 128.0 if not Settings.get_v("left_handed") else size.x - m.z - 128.0
+		var c := Vector2(x, size.y - m.w - 128.0)
+		_joy.draw_circle(c, JOY_R * 0.92, Color(1, 1, 1, 0.12), true, -1, true)
+		_joy.draw_arc(c, JOY_R * 0.92, 0, TAU, 64, Color(1, 1, 1, 0.30), 4.0, true)
+		_joy.draw_circle(c, 36, Color(1, 1, 1, 0.30), true, -1, true)
+		return
+	_joy.draw_circle(_joy_origin, JOY_R, Color(1, 1, 1, 0.20), true, -1, true)
+	_joy.draw_arc(_joy_origin, JOY_R, 0, TAU, 64, Color(1, 1, 1, 0.55), 5.0, true)
+	var k := _joy_origin + (_joy_pos - _joy_origin).limit_length(JOY_R)
+	_joy.draw_circle(k + Vector2(0, 4), 42, Color(0.16, 0.13, 0.32, 0.25), true, -1, true)
+	_joy.draw_circle(k, 42, Style.CREME, true, -1, true)
+	_joy.draw_circle(k, 30, Style.PECHE, true, -1, true)

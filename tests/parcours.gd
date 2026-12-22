@@ -1,0 +1,615 @@
+extends Node
+## Parcours automatique : joue réellement au jeu avec de faux doigts (événements tactiles),
+## vérifie chaque étape et prend des captures. Sert sur PC comme sur l'émulateur Android.
+## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
+
+const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "panneaux", "nuit", "reprise"]
+
+var main: Main
+var out := "user://captures"
+var steps: Array = ALL
+var ok := 0
+var ko := 0
+var report := []
+var _n := 0
+var _t0 := 0
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("dossier="):
+			out = a.trim_prefix("dossier=")
+		elif a.begins_with("etapes="):
+			steps = Array(a.trim_prefix("etapes=").split(","))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+	Jeu.erase()
+	Settings.set_v("quality_auto", false)
+	Settings.set_v("text_scale", 1.0)
+	_t0 = Time.get_ticks_msec()
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
+	log_line("DEMARRAGE %d ms, construction %s" % [Time.get_ticks_msec() - _t0, main.build_ms])
+	for s in steps:
+		log_line("--- " + s)
+		await call("e_" + s)
+	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
+	for r in report:
+		log_line(r)
+	log_line("PARCOURS_FINI")
+	await get_tree().create_timer(0.5).timeout
+	get_tree().quit(1 if ko > 0 else 0)
+
+
+func log_line(s: String) -> void:
+	print("[parcours] ", s)
+
+
+func check(what: String, cond: bool) -> void:
+	if cond:
+		ok += 1
+		log_line("OK    " + what)
+	else:
+		ko += 1
+		report.append("ECHEC " + what)
+		log_line("ECHEC " + what)
+		await shot("echec_%d" % ko)
+
+
+func wait(cond: Callable, timeout := 20.0) -> bool:
+	var end := Time.get_ticks_msec() + int(timeout * 1000)
+	while Time.get_ticks_msec() < end:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return cond.call()
+
+
+func pause(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func shot(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	var im := get_viewport().get_texture().get_image()
+	im.convert(Image.FORMAT_RGB8)
+	_n += 1
+	im.save_jpg(out + "/%02d_%s.jpg" % [_n, n], 0.86)
+	log_line("photo %s : %d appels, %d triangles, %d i/s, %.0f Mo" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576.0])
+
+
+# --- doigts ------------------------------------------------------------------------------------
+
+func _px(p: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * p
+
+
+func touch(p: Vector2, down: bool, i := 0) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = _px(p)
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+func move(p: Vector2, rel: Vector2, i := 0) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = i
+	e.position = _px(p)
+	e.relative = get_viewport().get_final_transform().basis_xform(rel)
+	Input.parse_input_event(e)
+
+
+func tap(p: Vector2, i := 0) -> void:
+	touch(p, true, i)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	touch(p, false, i)
+	await get_tree().process_frame
+
+
+func drag(a: Vector2, b: Vector2, hold := 0.0, i := 0, n := 10) -> void:
+	touch(a, true, i)
+	await get_tree().process_frame
+	for k in range(1, n + 1):
+		var p := a.lerp(b, float(k) / n)
+		move(p, (b - a) / n, i)
+		await get_tree().process_frame
+	if hold > 0.0:
+		await pause(hold)
+	touch(b, false, i)
+	await get_tree().process_frame
+
+
+func buttons() -> Array:
+	return main.find_children("*", "Bouton", true, false).filter(func(b): return b.is_visible_in_tree() and b.enabled)
+
+
+func button(match_: Callable) -> Bouton:
+	var l := buttons().filter(match_)
+	return l[-1] if l.size() > 0 else null
+
+
+func press(match_: Callable, what := "bouton", timeout := 8.0) -> bool:
+	var found := await wait(func(): return button(match_) != null, timeout)
+	if not found:
+		await check("trouver le bouton « %s »" % what, false)
+		return false
+	await pause(0.25)
+	var b := button(match_)
+	if b == null:
+		return false
+	await tap(b.get_global_transform() * (b.size * 0.5))
+	return true
+
+
+func press_text(t: String) -> bool:
+	return await press(func(b): return b.text.begins_with(t), t)
+
+
+func press_icon(ic: String) -> bool:
+	var tex := Style.icon(ic)
+	return await press(func(b): return b.icon == tex, ic)
+
+
+func screen_of(p: Vector3) -> Vector2:
+	return main.cam.cam.unproject_position(p)
+
+
+# --- aides de jeu --------------------------------------------------------------------------------
+
+func playing() -> bool:
+	return main.mode == Main.Mode.JEU and not main._busy and main.voile.is_open()
+
+
+func talk_through(picks: Array = [], max_lines := 40) -> Array:
+	## Lit un dialogue jusqu'au bout ; « picks » donne le début des choix à prendre.
+	var said := []
+	for k in max_lines:
+		if not await wait(func(): return main.box.is_open(), 6.0):
+			break
+		await wait(func(): return main.box._open > 0.95, 3.0)
+		said.append(main.box._text.text)
+		if main.box._typing:
+			await tap(Vector2(640, 610))
+			await wait(func(): return not main.box._typing, 6.0)
+		await pause(0.30)
+		if main.box._wait_choice:
+			var opts: Array = main.box.get_meta("choices")
+			var idx := 0
+			for i in opts.size():
+				for q in picks:
+					if String(opts[i].t).begins_with(q):
+						idx = i
+			await press_text(opts[idx].t)
+		else:
+			await tap(Vector2(640, 610))
+		await pause(0.25)
+		if not main.box.is_open():
+			break
+	return said
+
+
+func go_near(p: Vector2, r := 0.6, timeout := 40.0) -> bool:
+	## Marche réelle par le calcul de chemin du jeu.
+	main.player.go_to(p)
+	return await wait(func(): return main.player.pos2().distance_to(p) < r or main.player.path.is_empty(), timeout) and main.player.pos2().distance_to(p) < r + 0.9
+
+
+func act() -> void:
+	await pause(0.15)
+	await tap(main.hud._act.get_global_transform() * (main.hud._act.size * 0.5))
+
+
+func find_item(prefix: String) -> Interactable:
+	var best: Interactable = null
+	var bd := 1e9
+	for c in main.inter._cells.values():
+		for i in c:
+			if i.enabled and i.kind in ["objet", "fleur"] and String(i.data.id).begins_with(prefix):
+				var d := Vector2(i.pos.x, i.pos.z).distance_to(main.player.pos2())
+				if d < bd and not main.walk.find_path(main.player.pos2(), Vector2(i.pos.x, i.pos.z)).is_empty():
+					bd = d
+					best = i
+	return best
+
+
+func pick(prefix: String) -> bool:
+	var i := find_item(prefix)
+	if i == null:
+		return false
+	var before := Jeu.count(i.data.id)
+	await go_near(Vector2(i.pos.x, i.pos.z), 0.5)
+	await wait(func(): return main.current == i, 1.0)
+	if main.current != i:
+		log_line("cible differente : %s (%s)" % [main.current.kind if main.current else "rien", i.data.id])
+	await act()
+	await wait(func(): return playing() and not i.enabled, 3.0)
+	return Jeu.count(i.data.id) == before + 1
+
+
+func meet_aubin(picks: Array = []) -> Array:
+	var a := main.aubin
+	for k in 6:
+		await go_near(a.pos2() + (main.player.pos2() - a.pos2()).normalized() * 1.0, 0.7, 45.0)
+		if main.player.pos2().distance_to(a.pos2()) < 1.7:
+			break
+	await wait(func(): return main.current != null and main.current.kind == "habitant", 2.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 4.0)
+	return await talk_through(picks)
+
+
+# --- étapes --------------------------------------------------------------------------------------
+
+func e_titre() -> void:
+	await pause(1.4)
+	await shot("titre")
+	await check("ecran titre affiche", main.mode == Main.Mode.TITRE)
+
+
+func e_creation() -> void:
+	await press_text("Nouvelle partie")
+	await wait(func(): return main._creator != null and main.voile.is_open(), 25.0)
+	await pause(0.8)
+	await shot("creation_visage")
+	var c := main._creator
+	var skin0: int = c.look.skin
+	var cases := c._list.find_children("*", "Case", true, false)
+	await tap(cases[3].get_global_transform() * (cases[3].size * 0.5))
+	await pause(0.3)
+	await check("couleur de peau modifiable", c.look.skin == 3 and c.look.skin != skin0)
+	await press_icon("cheveux")
+	await pause(0.3)
+	cases = c._list.find_children("*", "Case", true, false)
+	await tap(cases[5].get_global_transform() * (cases[5].size * 0.5))
+	await tap(cases[Db.wardrobe.hair.size() + 4].get_global_transform() * (cases[14].size * 0.5))
+	await pause(1.2)
+	await shot("creation_cheveux")
+	await check("coiffure et couleur modifiables", c.look.hair == 5 and c.look.hair_color == 4)
+	await press_icon("haut")
+	await pause(1.0)
+	await shot("creation_hauts")
+	await press_icon("hasard")
+	await pause(1.0)
+	await shot("creation_hasard")
+	var ok_btn := button(func(b): return b.text == "C'est moi !")
+	await check("le hasard propose un prenom", c._name.text != "" and ok_btn != null)
+	await tap(c._name.get_global_transform() * (c._name.size * 0.5))
+	await pause(0.2)
+	c._name.select_all()
+	for ch in "Mika":
+		var e := InputEventKey.new()
+		e.unicode = ch.unicode_at(0)
+		e.pressed = true
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+	await pause(0.2)
+	c.look = Avatar.default_look().merged({"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2}, true)
+	main.player.avatar.apply_look(c.look)
+	await check("saisie du prenom", c._name.text == "Mika")
+	c._name.release_focus()
+	await press_text("C'est moi !")
+
+
+func e_rencontre() -> void:
+	await pause(1.2)
+	await shot("reve")
+	await wait(func(): return main.voile.is_open(), 20.0)
+	await pause(0.6)
+	await shot("reveil")
+	await wait(func(): return main.mode == Main.Mode.DIALOGUE and main.box.is_open(), 40.0)
+	await pause(1.6)
+	await shot("rencontre")
+	await check("Aubin vient a ta rencontre", main.talk_with == main.aubin)
+	var said := await talk_through(["Où sommes", "Dis-moi"])
+	await check("le prenom est repris par Aubin", said.any(func(s): return s.contains("Mika")))
+	await wait(playing, 5.0)
+	await check("la quete commence", Jeu.quest("pierre") == "coquillages")
+	await pause(0.8)
+	await shot("jeu")
+
+
+func e_marche() -> void:
+	await wait(playing, 5.0)
+	var p := main.player.pos2()
+	touch(Vector2(300, 520), true)
+	await get_tree().process_frame
+	for k in 8:
+		move(Vector2(300, 520 + k * 12), Vector2(0, 12))
+		await get_tree().process_frame
+	await pause(1.0)
+	await shot("joystick")
+	await pause(0.8)
+	touch(Vector2(300, 616), false)
+	await pause(0.3)
+	await check("le joystick fait avancer (%.1f m)" % p.distance_to(main.player.pos2()), p.distance_to(main.player.pos2()) > 1.8)
+	await check("le personnage s'arrete quand on relache", main.player.speed < 0.2)
+	p = main.player.pos2()
+	var g := main.player.global_position + Vector3(1.6, 0, 1.2)
+	g.y = main.walk.height(g.x, g.z)
+	await tap(screen_of(g))
+	var moved := await wait(func(): return main.player.pos2().distance_to(Vector2(g.x, g.z)) < 0.5, 8.0)
+	await check("toucher le sol y emmene le personnage", moved)
+	await tap(main.hud._jump.get_global_transform() * (main.hud._jump.size * 0.5))
+	await pause(0.32)
+	await check("le saut decolle", main.player.global_position.y > main.walk.height(main.player.global_position.x, main.player.global_position.z) + 0.1)
+	await pause(0.8)
+
+
+func e_camera() -> void:
+	var y := main.cam.yaw
+	await drag(Vector2(1000, 330), Vector2(1220, 330))
+	await check("glisser tourne la camera", absf(main.cam.yaw - y) > 0.4)
+	var d := main.cam.dist
+	touch(Vector2(900, 300), true, 1)
+	touch(Vector2(1000, 300), true, 2)
+	await get_tree().process_frame
+	for k in 8:
+		move(Vector2(900 - k * 14, 300), Vector2(-14, 0), 1)
+		move(Vector2(1000 + k * 14, 300), Vector2(14, 0), 2)
+		await get_tree().process_frame
+	touch(Vector2(790, 300), false, 1)
+	touch(Vector2(1110, 300), false, 2)
+	await get_tree().process_frame
+	await check("pincer zoome (%.1f -> %.1f)" % [d, main.cam.dist], main.cam.dist < d - 0.5)
+	main.cam.dist = 7.6
+	await drag(Vector2(1220, 330), Vector2(1000, 330))
+
+
+func e_ramassage() -> void:
+	await check("cueillir une fleur", await pick("tulipe") or await pick("cosmos") or await pick("marguerite"))
+	await pause(0.3)
+	await shot("cueillette")
+	await check("ramasser une branche ou un caillou", await pick("branche") or await pick("caillou"))
+
+
+func e_coquillages() -> void:
+	for k in 3:
+		await check("coquillage %d" % (k + 1), await pick("coquillage"))
+		if k == 0:
+			await shot("plage")
+	var n := Dialogue.count_like("coquillage_*")
+	await check("3 coquillages dans le sac", n >= 3)
+	await meet_aubin(["Tiens"])
+	await check("Aubin prend les coquillages", Jeu.quest("pierre") == "pomme" and Dialogue.count_like("coquillage_*") == n - 3)
+
+
+func e_pomme() -> void:
+	await wait(playing, 6.0)
+	var best: Interactable = null
+	var bd := 1e9
+	for k in main.pickups._tree_inter:
+		var i: Interactable = main.pickups._tree_inter[k]
+		if i.data.type == "pommier" and main.pickups._fruit_nodes.has(k):
+			var d := Vector2(i.pos.x, i.pos.z).distance_to(main.player.pos2())
+			if d < bd and not main.walk.find_path(main.player.pos2(), Vector2(i.pos.x, i.pos.z)).is_empty():
+				bd = d
+				best = i
+	await go_near(Vector2(best.pos.x, best.pos.z), 1.0)
+	main.player.stop_path()
+	main.player.face_toward(best.pos)
+	await wait(func(): return main.current == best, 1.0)
+	await check("le pommier propose « Secouer »", main.current == best)
+	await act()
+	await pause(0.35)
+	await shot("pommier")
+	await pause(1.4)
+	await check("des pommes tombent", find_item("pomme") != null)
+	await check("ramasser une pomme", await pick("pomme"))
+	await meet_aubin(["Oui"])
+	await check("Aubin prend la pomme", Jeu.quest("pierre") == "toucher")
+
+
+func e_pierre() -> void:
+	await wait(playing, 6.0)
+	var L: Dictionary = main.data.layout.belvedere
+	await go_near(Vector2(L.x + 1.2, L.z + 1.6), 0.9, 80.0)
+	await wait(func(): return main.current and main.current.kind == "pierre", 2.0)
+	await shot("belvedere")
+	await check("la pierre est accessible a pied", main.current != null and main.current.kind == "pierre")
+	await act()
+	await pause(2.2)
+	await shot("pierre_reveil")
+	await wait(func(): return main.box.is_open(), 10.0)
+	await talk_through()
+	await wait(playing, 5.0)
+	await check("la pierre est reveillee", Jeu.quest("pierre") == "reveillee")
+
+
+func e_couronne() -> void:
+	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.4))
+	await pause(0.4)
+	await meet_aubin()
+	await wait(playing, 5.0)
+	await check("couronne de fleurs gagnee", Jeu.state.outfits.has("couronne") and Jeu.quest("pierre") == "finie")
+	await check("amitie en hausse (%d)" % Jeu.friendship("aubin"), Jeu.friendship("aubin") >= 40)
+
+
+func e_cadeau() -> void:
+	await wait(playing, 6.0)
+	Jeu.add_item("jacinthe", 1)
+	var f := Jeu.friendship("aubin")
+	await pause(0.3)
+	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 4.0)
+	await wait(func(): return main.box._wait_choice or not main.box._typing, 6.0)
+	await wait(func(): return button(func(b): return b.text == "Offrir un cadeau") != null, 6.0)
+	await shot("menu_aubin")
+	await press_text("Offrir un cadeau")
+	await wait(func(): return main.panel is SacPanel, 4.0)
+	await pause(0.5)
+	var c := main.panel.find_children("*", "Case", true, false).filter(func(x): return x.get_meta("id", "") == "jacinthe")
+	await tap(c[0].get_global_transform() * (c[0].size * 0.5))
+	await pause(0.3)
+	await shot("choix_cadeau")
+	await press_text("Offrir")
+	await wait(func(): return main.box.is_open(), 6.0)
+	await pause(0.7)
+	await shot("cadeau_adore")
+	await talk_through()
+	await wait(playing, 5.0)
+	await check("cadeau adore : +12 d'amitie", Jeu.friendship("aubin") == mini(100, f + 12) and Jeu.count("jacinthe") == 0)
+	await meet_aubin(["Discuter"])
+	await wait(playing, 5.0)
+
+
+func e_maison() -> void:
+	await wait(playing, 6.0)
+	main.player.teleport(main.places.house_door + main.places.house_facing * 2.5, -main.places.house_facing)
+	main.cam.yaw = 0.55
+	main.cam.snap()
+	await pause(0.5)
+	await shot("devant_maison")
+	await go_near(main.places.house_door, 0.4)
+	await wait(func(): return main.current and main.current.kind == "porte", 2.0)
+	await act()
+	await wait(func(): return main.inside and playing(), 8.0)
+	await pause(0.4)
+	await shot("interieur")
+	await check("entrer dans la maison", main.inside)
+
+
+func e_dressing() -> void:
+	await wait(playing, 6.0)
+	await go_near(main.room.wardrobe_front, 0.4)
+	await wait(func(): return main.current and main.current.kind == "armoire", 2.0)
+	await act()
+	await wait(func(): return main._creator != null, 4.0)
+	await pause(1.0)
+	await press_icon("chapeau")
+	await pause(0.5)
+	await shot("dressing")
+	var c := main._creator
+	var i := Db.wardrobe_slot("hat").map(func(x): return x.id).find("couronne")
+	var cases := c._list.find_children("*", "Case", true, false)
+	c._scroll.ensure_control_visible(cases[i + 1])
+	await pause(0.3)
+	await tap(cases[i + 1].get_global_transform() * (cases[i + 1].size * 0.5))
+	await pause(1.2)
+	await shot("dressing_couronne")
+	await check("porter la couronne", c.look.hat.size() == 2 and c.look.hat[0] == "couronne")
+	await press_text("Garder")
+	await wait(playing, 6.0)
+	await check("la tenue est enregistree", Jeu.state.look.hat.size() == 2 and Jeu.state.look.hat[0] == "couronne")
+
+
+func e_sommeil() -> void:
+	await wait(playing, 6.0)
+	var d := Clock.day
+	Clock.hour = 21.0
+	await go_near(main.room.bed_side, 0.5)
+	await wait(func(): return main.current and main.current.kind == "lit", 2.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 4.0)
+	await wait(func(): return main.box._wait_choice and not main.box._typing, 6.0)
+	await press_text("Jusqu'au matin")
+	await pause(1.6)
+	await shot("dodo")
+	await wait(func(): return main.mode == Main.Mode.JEU and playing(), 20.0)
+	await check("dormir mene au lendemain matin (jour %d, %s)" % [Clock.day, Clock.label()], Clock.day == d + 1 and absf(Clock.hour - 7.0) < 0.2)
+	await check("l'ile se regarnit", Jeu.state.world.shore.is_empty() and Jeu.state.world.flowers.is_empty())
+	await go_near(main.room.door, 0.5)
+	await wait(func(): return main.current and main.current.kind == "sortie", 2.0)
+	await act()
+	await wait(func(): return not main.inside and playing(), 8.0)
+	await check("ressortir de la maison", not main.inside)
+	await pause(0.5)
+	await shot("sortie_matin")
+
+
+func e_gestes() -> void:
+	await wait(playing, 6.0)
+	Clock.hour = 12.0
+	main.aubin.place_for_hour()
+	main.player.teleport(main.aubin.pos2() + Vector2(1.4, 0.6))
+	main.player.face_toward(main.aubin.global_position)
+	await pause(0.5)
+	await press_icon("emote")
+	await pause(0.4)
+	await shot("gestes")
+	await press_icon("danse")
+	var reacted := await wait(func(): return main.aubin.mode == Villager.Mode.REACTING, 3.0)
+	await pause(1.0)
+	await shot("danse")
+	await check("Aubin repond a la danse", reacted)
+
+
+func e_banc() -> void:
+	main.player.avatar.stop_action()
+	main.player.emote_loop = ""
+	main.player.teleport(Vector2(1.2, -6.2), Vector2(0.3, 1))
+	Clock.hour = 16.0
+	await wait(func(): return main.current and main.current.kind == "assise", 2.0)
+	await act()
+	await pause(0.8)
+	await shot("banc")
+	await check("s'asseoir sur le banc", main.player.sitting)
+	await act()
+	await pause(0.4)
+	await check("se relever", not main.player.sitting)
+
+
+func e_panneaux() -> void:
+	await wait(playing, 6.0)
+	await press_icon("sac")
+	await pause(0.7)
+	await shot("sac")
+	await press_icon("fermer")
+	await wait(playing, 4.0)
+	await press_icon("carte")
+	await pause(0.7)
+	await shot("carte")
+	await press_icon("fermer")
+	await wait(playing, 4.0)
+	await press_icon("reglages")
+	await pause(0.7)
+	await shot("reglages")
+	for q in [["Économique", 0], ["Ultra", 3], ["Moyen", 1]]:
+		await press_text(q[0])
+		await pause(0.5)
+		await check("qualite %s" % q[0], int(Settings.get_v("quality")) == q[1])
+	await press_text("Confort")
+	await pause(0.4)
+	await shot("reglages_confort")
+	await press_icon("fermer")
+	await wait(playing, 4.0)
+	main._go_back()
+	await pause(0.5)
+	await check("le bouton retour ouvre les reglages", main.panel is ReglagesPanel)
+	main._go_back()
+	await wait(playing, 4.0)
+
+
+func e_nuit() -> void:
+	Clock.hour = 21.7
+	main.aubin.place_for_hour()
+	var c: Dictionary = main.data.layout.camp
+	main.player.teleport(Vector2(c.x + 0.6, c.z + 2.6), Vector2(-0.2, -1))
+	main.cam.yaw = 0.5
+	main.cam.snap()
+	await pause(1.6)
+	await shot("nuit_camp")
+	main.player.teleport(Vector2(-7.0, 3.4), Vector2(-1, -0.8))
+	main.cam.yaw = 0.75
+	main.cam.snap()
+	await pause(1.2)
+	await shot("nuit_maison")
+	Clock.hour = 10.0
+
+
+func e_reprise() -> void:
+	await wait(playing, 6.0)
+	Jeu.add_item("etoile_de_mer", 2)
+	var bag := JSON.stringify(Jeu.state.bag)
+	main.player.teleport(Vector2(2.0, 6.0))
+	main.save()
+	main._back_to_title()
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 20.0)
+	await pause(1.2)
+	await shot("titre_continuer")
+	await press_text("Continuer")
+	await wait(playing, 20.0)
+	await check("la partie reprend a l'identique", JSON.stringify(Jeu.state.bag) == bag and main.player.pos2().distance_to(Vector2(2, 6)) < 0.6 and Jeu.state.name == "Mika" and Jeu.quest("pierre") == "finie")
+	await shot("reprise")

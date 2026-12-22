@@ -1,0 +1,217 @@
+class_name DialogueBox
+extends Control
+## Bulle de dialogue : nom, texte qui s'écrit, choix. Toucher l'écran accélère ou passe à la suite.
+
+signal advanced(choice: int)
+signal line_started(text: String)
+signal line_finished
+
+var _panel: Control
+var _name: Label
+var _text: Label
+var _choices: VBoxContainer
+var _arrow: Control
+var _hearts: HBoxContainer
+var _t := 0.0
+var _typing := false
+var _wait_choice := false
+var _open := 0.0
+var _want := false
+var _lock := 0.0
+var _name_col := Style.LAVANDE
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_STOP
+	theme = Style.theme()
+	visible = false
+	_panel = Control.new()
+	_panel.mouse_filter = MOUSE_FILTER_IGNORE
+	_panel.draw.connect(_draw_panel)
+	add_child(_panel)
+	_name = Style.title("", 32, Color.WHITE)
+	_panel.add_child(_name)
+	_hearts = HBoxContainer.new()
+	_hearts.add_theme_constant_override("separation", 1)
+	_hearts.mouse_filter = MOUSE_FILTER_IGNORE
+	_panel.add_child(_hearts)
+	_text = Style.label("", 32)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.add_theme_constant_override("line_spacing", 4)
+	_panel.add_child(_text)
+	_arrow = Control.new()
+	_arrow.mouse_filter = MOUSE_FILTER_IGNORE
+	_arrow.draw.connect(func() -> void:
+		_arrow.draw_colored_polygon(PackedVector2Array([Vector2(2, 8), Vector2(26, 8), Vector2(14, 23)]), Style.CORAIL)
+		_arrow.draw_polyline(PackedVector2Array([Vector2(2, 8), Vector2(26, 8), Vector2(14, 23), Vector2(2, 8)]), Style.CORAIL, 6.0, true))
+	_panel.add_child(_arrow)
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 12)
+	_choices.alignment = BoxContainer.ALIGNMENT_END
+	add_child(_choices)
+	resized.connect(_layout)
+
+
+func _layout() -> void:
+	var m := Style.safe_margins(self)
+	var w := minf(size.x - m.x - m.z - 40.0, 1060.0)
+	_panel.size = Vector2(w, 196)
+	_panel.pivot_offset = Vector2(w * 0.5, 180)
+	_panel.position = Vector2((size.x - w) * 0.5, size.y - 196 - m.w - 6.0)
+	_name.position = Vector2(52, -21)
+	_text.position = Vector2(46, 42)
+	_text.size = Vector2(w - 92, 140)
+	_arrow.position = Vector2(w - 70, 140)
+	_choices.size = Vector2(460, 320)
+	_choices.position = Vector2(_panel.position.x + w - 440, _panel.position.y - 340)
+	_panel.queue_redraw()
+
+
+func open(who: String, col := Style.LAVANDE, hearts := -1) -> void:
+	_name.text = who
+	_name_col = col
+	_want = true
+	visible = true
+	_layout()
+	_set_hearts(hearts)
+
+
+func _set_hearts(n: int) -> void:
+	for c in _hearts.get_children():
+		c.queue_free()
+	if n < 0:
+		return
+	for i in 5:
+		var t := TextureRect.new()
+		t.texture = Style.icon("coeur" if i < n else "coeur_vide")
+		t.modulate = Style.CORAIL if i < n else Color(Style.NUIT, 0.25)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.custom_minimum_size = Vector2(26, 26)
+		_hearts.add_child(t)
+	_hearts.position = Vector2(_panel.size.x - 5 * 27 - 34, 14)
+
+
+func close() -> void:
+	_want = false
+	_typing = false
+	_clear_choices()
+
+
+func is_open() -> bool:
+	return _want
+
+
+func say(text: String, choices: Array = []) -> void:
+	_clear_choices()
+	_text.text = text
+	_text.visible_characters = 0
+	_t = 0.0
+	_typing = true
+	_lock = 0.12
+	_arrow.visible = false
+	_wait_choice = choices.size() > 0
+	set_meta("choices", choices)
+	line_started.emit(text)
+
+
+func _clear_choices() -> void:
+	for c in _choices.get_children():
+		_choices.remove_child(c)
+		c.queue_free()
+
+
+func _show_choices() -> void:
+	var list: Array = get_meta("choices", [])
+	for i in list.size():
+		var b := Bouton.pill(list[i].t, [Style.CORAIL, Style.LAVANDE, Style.MENTHE, Style.PECHE][i % 4], "", 28)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_END
+		b.pressed.connect(func() -> void:
+			if _wait_choice:
+				_wait_choice = false
+				advanced.emit(i))
+		b.modulate.a = 0.0
+		_choices.add_child(b)
+		var tw := b.create_tween()
+		tw.tween_interval(0.07 * i)
+		tw.tween_property(b, "modulate:a", 1.0, 0.15)
+
+
+func _finish_line() -> void:
+	_typing = false
+	_text.visible_characters = -1
+	_arrow.visible = not _wait_choice
+	if _wait_choice:
+		_show_choices()
+	line_finished.emit()
+
+
+func _process(delta: float) -> void:
+	_open = move_toward(_open, 1.0 if _want else 0.0, delta * 5.5)
+	modulate.a = _open
+	var e := 1.0 - pow(1.0 - _open, 3.0)
+	_panel.scale = Vector2.ONE * lerpf(0.90, 1.0, e)
+	if not _want and _open <= 0.0:
+		visible = false
+	_lock -= delta
+	if _typing:
+		_t += delta * 44.0
+		var n := int(_t)
+		if n >= _text.text.length():
+			_finish_line()
+		else:
+			_text.visible_characters = n
+	elif _arrow.visible:
+		_arrow.position.y = 142.0 + sin(Time.get_ticks_msec() * 0.006) * 5.0
+
+
+func _gui_input(e: InputEvent) -> void:
+	var hit := false
+	if e is InputEventScreenTouch and e.pressed:
+		hit = true
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION:
+		hit = true
+	if not hit:
+		return
+	accept_event()
+	tap()
+
+
+func tap() -> void:
+	if not _want or _lock > 0.0:
+		return
+	if _typing:
+		_finish_line()
+		_lock = 0.10
+	elif not _wait_choice:
+		_lock = 0.15
+		Son.ui()
+		advanced.emit(-1)
+
+
+func _draw_panel() -> void:
+	var r := Rect2(Vector2.ZERO, _panel.size)
+	_panel.draw_style_box(Style.box(Color(1, 0.973, 0.918, 0.97), 46, 0, 16), r)
+	# liseré intérieur discret et petites étoiles : la signature du jeu
+	_panel.draw_style_box(_outline(), r.grow(-9))
+	for p in [Vector2(r.size.x - 40, r.size.y - 26), Vector2(r.size.x - 62, r.size.y - 18)]:
+		_star(p, 7.0 if p.x > r.size.x - 50 else 4.5, Color(Style.SOLEIL, 0.75))
+	if _name.text == "":
+		return
+	var fs := Style.ts(32)
+	var w := Style.F_TITRE.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 52
+	_panel.draw_style_box(Style.box(_name_col, 26, 0, 6), Rect2(26, -26, w, 56))
+
+
+func _outline() -> StyleBoxFlat:
+	var s := Style.box(Color(0, 0, 0, 0), 38, 0, 0, 3, Color(Style.PECHE, 0.42))
+	s.draw_center = false
+	return s
+
+
+func _star(c: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for k in 10:
+		var a := -PI / 2.0 + k * PI / 5.0
+		pts.append(c + Vector2(cos(a), sin(a)) * (r if k % 2 == 0 else r * 0.5))
+	_panel.draw_colored_polygon(pts, col)

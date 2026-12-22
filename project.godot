@@ -1,0 +1,68 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+config_version=5
+
+[application]
+
+config/name="Dream Island"
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.137, 0.118, 0.255, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Db="*res://scripts/core/db.gd"
+Settings="*res://scripts/core/settings.gd"
+Jeu="*res://scripts/core/jeu.gd"
+Clock="*res://scripts/core/clock.gd"
+Son="*res://scripts/core/son.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[physics]
+
+common/physics_ticks_per_second=60
+3d/physics_engine="GodotPhysics3D"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.62, 0.78, 0.95, 1)
+
+[shader_globals]
+
+amb_sky={
+"type": "color",
+"value": Color(0.66, 0.74, 0.98, 1)
+}
+amb_ground={
+"type": "color",
+"value": Color(0.72, 0.64, 0.62, 1)
+}
+rim_tint={
+"type": "color",
+"value": Color(1, 0.92, 0.8, 1)
+}
+player_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+wind={
+"type": "vec4",
+"value": Vector4(0.8, 0.3, 1, 0)
+}
+night={
+"type": "float",
+"value": 0.0
+}
