@@ -14,6 +14,8 @@ var _hash := {}
 var _astar := AStar2D.new()
 var _half := 0
 var _width := 1
+var _hs := PackedFloat32Array()
+var _kind := PackedByteArray()          ## 0 bloqué, 1 simple, 2 à vérifier de près
 
 
 func setup(d: IslandData) -> void:
@@ -26,9 +28,26 @@ func add_circle(x: float, z: float, r: float) -> int:
 	return _circles.size() - 1
 
 
-func add_box(x: float, z: float, hw: float, hd: float, rot := 0.0) -> void:
+func add_box(x: float, z: float, hw: float, hd: float, rot := 0.0) -> int:
 	_boxes.append({"c": Vector2(x, z), "hw": hw, "hd": hd, "rot": rot})
 	_register(x, z, Vector2(hw, hd).length(), -_boxes.size())
+	return -_boxes.size()
+
+
+func remove_shape(id: int) -> void:
+	## Retire un obstacle à partir du numéro rendu par add_circle ou add_box.
+	if id >= 0:
+		_circles[id].z = -1.0
+	else:
+		_boxes[-id - 1].hw = -1.0
+
+
+func clear_shapes() -> void:
+	## Oublie tous les obstacles et planchers (changement d'île ou de partie).
+	_circles.clear()
+	_boxes.clear()
+	_hash.clear()
+	floors.clear()
 
 
 func _register(x: float, z: float, r: float, id: int) -> void:
@@ -38,8 +57,14 @@ func _register(x: float, z: float, r: float, id: int) -> void:
 			_hash.get_or_add(Vector2i(i, j), []).append(id)
 
 
-func add_floor(x: float, z: float, hw: float, hd: float, rot: float, y: Callable) -> void:
-	floors.append({"c": Vector2(x, z), "hw": hw, "hd": hd, "rot": rot, "y": y})
+func add_floor(x: float, z: float, hw: float, hd: float, rot: float, y: Callable) -> Dictionary:
+	var f := {"c": Vector2(x, z), "hw": hw, "hd": hd, "rot": rot, "y": y}
+	floors.append(f)
+	return f
+
+
+func remove_floor(f: Dictionary) -> void:
+	floors.erase(f)
 
 
 func floor_at(x: float, z: float) -> float:
@@ -90,6 +115,8 @@ func push_out(p: Vector2, r: float) -> Vector2:
 					p = Vector2(c.x, c.y) + (d / l if l > 0.001 else Vector2.RIGHT) * m
 			else:
 				var b := _boxes[-id - 1]
+				if b.hw < 0.0:
+					continue
 				var l: Vector2 = (p - b.c).rotated(b.rot)
 				var q := Vector2(clampf(l.x, -b.hw, b.hw), clampf(l.y, -b.hd, b.hd))
 				var d: Vector2 = l - q
@@ -144,46 +171,83 @@ func build_grid() -> void:
 	_width = _half * 2 + 1
 	_astar.clear()
 	_astar.reserve_space(_width * _width)
-	var hs := PackedFloat32Array()
-	hs.resize(_width * _width)
-	var kind := PackedByteArray()          # 0 bloqué, 1 simple, 2 à vérifier de près
-	kind.resize(_width * _width)
+	_hs = PackedFloat32Array()
+	_hs.resize(_width * _width)
+	_kind = PackedByteArray()
+	_kind.resize(_width * _width)
 	for i in range(-_half, _half + 1):
 		for j in range(-_half, _half + 1):
-			var p := Vector2(i, j)
-			if not ground_ok(p.x, p.y) or blocked(p, 0.24):
-				continue
+			_make_node(i, j)
+	for i in range(-_half, _half + 1):
+		for j in range(-_half, _half + 1):
+			_link_node(i, j)
+
+
+func rebuild_area(center: Vector2, radius: float) -> void:
+	## Recalcule les cases autour d'un endroit qui vient de changer (objet posé, retiré, sol modifié).
+	if _width <= 1:
+		return
+	var a := Vector2i((center - Vector2(radius, radius)).floor()) - Vector2i.ONE
+	var b := Vector2i((center + Vector2(radius, radius)).ceil()) + Vector2i.ONE
+	a = a.clamp(Vector2i(-_half, -_half), Vector2i(_half, _half))
+	b = b.clamp(Vector2i(-_half, -_half), Vector2i(_half, _half))
+	for i in range(a.x, b.x + 1):
+		for j in range(a.y, b.y + 1):
 			var id := _id(i, j)
-			var fl := floor_at(p.x, p.y)
-			var h := maxf(data.height(p.x, p.y), fl)
-			var zone := data.zone(p.x, p.y)
-			hs[id] = h
-			var w := 1.25
-			if h < 0.02:
-				w = 3.0
-			elif zone == IslandData.Zone.CHEMIN or fl > -100.0:
-				w = 1.0
-			_astar.add_point(id, p, w)
-			var fine: bool = fl > -100.0 or zone in [IslandData.Zone.EAU, IslandData.Zone.BERGE, IslandData.Zone.ROCHE] or _box_near(p)
-			kind[id] = 2 if fine else 1
-	for i in range(-_half, _half + 1):
-		for j in range(-_half, _half + 1):
-			var a := _id(i, j)
-			if kind[a] == 0:
-				continue
-			for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]:
-				var x: int = i + d.x
-				var z: int = j + d.y
-				if absi(x) > _half or absi(z) > _half:
-					continue
-				var b := _id(x, z)
-				if kind[b] == 0 or absf(hs[a] - hs[b]) > 1.25:
-					continue
-				if d.x != 0 and d.y != 0 and (kind[_id(x, j)] == 0 or kind[_id(i, z)] == 0):
-					continue               # ne coupe pas les coins
-				if (kind[a] == 2 or kind[b] == 2) and not _edge_ok(Vector2(i, j), Vector2(x, z), hs[a]):
-					continue
-				_astar.connect_points(a, b)
+			if _astar.has_point(id):
+				_astar.remove_point(id)
+			_kind[id] = 0
+			_make_node(i, j)
+	for i in range(maxi(a.x - 1, -_half), mini(b.x + 1, _half) + 1):
+		for j in range(maxi(a.y - 1, -_half), mini(b.y + 1, _half) + 1):
+			_link_node(i, j)
+
+
+func _make_node(i: int, j: int) -> void:
+	var p := Vector2(i, j)
+	if not ground_ok(p.x, p.y) or blocked(p, 0.24):
+		return
+	var id := _id(i, j)
+	var fl := floor_at(p.x, p.y)
+	var h := maxf(data.height(p.x, p.y), fl)
+	var zone := data.zone(p.x, p.y)
+	_hs[id] = h
+	var w := 1.25
+	if h < 0.02:
+		w = 3.0
+	elif zone == IslandData.Zone.CHEMIN or fl > -100.0:
+		w = 1.0
+	_astar.add_point(id, p, w)
+	var fine: bool = fl > -100.0 or zone in [IslandData.Zone.EAU, IslandData.Zone.BERGE, IslandData.Zone.ROCHE] or _box_near(p)
+	_kind[id] = 2 if fine else 1
+
+
+func _link_node(i: int, j: int) -> void:
+	var a := _id(i, j)
+	if _kind[a] == 0:
+		return
+	for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]:
+		var x: int = i + d.x
+		var z: int = j + d.y
+		if absi(x) > _half or absi(z) > _half:
+			continue
+		var b := _id(x, z)
+		if _kind[b] == 0 or absf(_hs[a] - _hs[b]) > 1.25 or _astar.are_points_connected(a, b):
+			continue
+		if d.x != 0 and d.y != 0 and (_kind[_id(x, j)] == 0 or _kind[_id(i, z)] == 0):
+			continue               # ne coupe pas les coins
+		if (_kind[a] == 2 or _kind[b] == 2) and not _edge_ok(Vector2(i, j), Vector2(x, z), _hs[a]):
+			continue
+		_astar.connect_points(a, b)
+
+
+func connected(a: Vector2, b: Vector2) -> bool:
+	## Vrai si l'on peut aller à pied d'un endroit à l'autre.
+	var s := nearest_free(a)
+	var e := nearest_free(b)
+	if s.x > 9000 or e.x > 9000:
+		return false
+	return not _astar.get_id_path(_id(s.x, s.y), _id(e.x, e.y)).is_empty()
 
 
 func _box_near(p: Vector2) -> bool:

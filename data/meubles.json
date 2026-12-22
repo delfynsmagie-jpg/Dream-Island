@@ -1,0 +1,8010 @@
+{
+ "styles": {
+  "rustique": {
+   "nom": "rustique",
+   "niv": 2,
+   "desc": "Du bois solide, qui sent encore la forêt."
+  },
+  "scandinave": {
+   "nom": "scandinave",
+   "niv": 5,
+   "desc": "Clair et simple comme un matin de neige."
+  },
+  "moderne": {
+   "nom": "moderne",
+   "niv": 14,
+   "desc": "Des lignes nettes, une couleur qui claque."
+  },
+  "japonais": {
+   "nom": "japonais",
+   "niv": 12,
+   "desc": "Tout y est calme, même le silence."
+  },
+  "mediterraneen": {
+   "nom": "méditerranéen",
+   "niv": 9,
+   "desc": "On entend presque les cigales."
+  },
+  "tropical": {
+   "nom": "tropical",
+   "niv": 7,
+   "desc": "Il manque juste le bruit des vagues. Ah non, il y est."
+  },
+  "fantaisie": {
+   "nom": "de rêve",
+   "niv": 16,
+   "desc": "Tombé tout droit d'un rêve, encore tiède."
+  },
+  "luxe": {
+   "nom": "de luxe",
+   "niv": 20,
+   "desc": "Il brille même quand personne ne regarde."
+  },
+  "minimaliste": {
+   "nom": "minimaliste",
+   "niv": 10,
+   "desc": "Rien de trop. Rien qui manque."
+  }
+ },
+ "objets": {
+  "chaise_rustique": {
+   "nom": "Chaise rustique",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    0.43,
+    0.54
+   ],
+   "h": 0.69,
+   "prix": 60,
+   "niv": 2,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Du bois solide, qui sent encore la forêt.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_rustique": {
+   "nom": "Table rustique",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    1.15,
+    0.73
+   ],
+   "h": 0.46,
+   "prix": 110,
+   "niv": 2,
+   "recette": {
+    "bois": 4,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Du bois solide, qui sent encore la forêt.",
+   "surface": 0.46,
+   "rond": false
+  },
+  "lit_rustique": {
+   "nom": "Lit rustique",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    1.17,
+    2.01
+   ],
+   "h": 0.83,
+   "prix": 220,
+   "niv": 2,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Du bois solide, qui sent encore la forêt.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_rustique": {
+   "nom": "Canapé rustique",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    1.37,
+    0.69
+   ],
+   "h": 0.63,
+   "prix": 200,
+   "niv": 2,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Du bois solide, qui sent encore la forêt.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_rustique": {
+   "nom": "Commode rustique",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    1.01,
+    0.49
+   ],
+   "h": 0.6,
+   "prix": 150,
+   "niv": 2,
+   "recette": {
+    "bois": 5,
+    "caillou": 1,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Du bois solide, qui sent encore la forêt.",
+   "surface": 0.6
+  },
+  "etagere_rustique": {
+   "nom": "Étagère rustique",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    1.0,
+    0.29
+   ],
+   "h": 1.32,
+   "prix": 140,
+   "niv": 2,
+   "recette": {
+    "bois": 5,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Du bois solide, qui sent encore la forêt."
+  },
+  "lampe_rustique": {
+   "nom": "Lampe rustique",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    0.39,
+    0.4
+   ],
+   "h": 1.18,
+   "prix": 90,
+   "niv": 2,
+   "recette": {
+    "bois": 1,
+    "argile": 1,
+    "poussiere_etoile": 1,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Du bois solide, qui sent encore la forêt.",
+   "rond": true,
+   "lum": [
+    0,
+    0.9,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_rustique": {
+   "nom": "Tapis rustique",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "rustique",
+   "glb": "style_rustique",
+   "taille": [
+    1.96,
+    1.96
+   ],
+   "h": 0.03,
+   "prix": 80,
+   "niv": 2,
+   "recette": {
+    "fibre": 6,
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#B98A5E",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#F7F1E4"
+    ],
+    [
+     "#8DB87A",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Du bois solide, qui sent encore la forêt.",
+   "plat": true
+  },
+  "chaise_scandinave": {
+   "nom": "Chaise scandinave",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    0.44,
+    0.5
+   ],
+   "h": 0.63,
+   "prix": 70,
+   "niv": 5,
+   "recette": {
+    "bois": 3,
+    "fibre": 1
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Clair et simple comme un matin de neige.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_scandinave": {
+   "nom": "Table scandinave",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    1.17,
+    0.76
+   ],
+   "h": 0.46,
+   "prix": 130,
+   "niv": 5,
+   "recette": {
+    "bois": 5
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Clair et simple comme un matin de neige.",
+   "surface": 0.46,
+   "rond": false
+  },
+  "lit_scandinave": {
+   "nom": "Lit scandinave",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    1.16,
+    1.98
+   ],
+   "h": 0.77,
+   "prix": 265,
+   "niv": 5,
+   "recette": {
+    "bois": 6,
+    "fibre": 5
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Clair et simple comme un matin de neige.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_scandinave": {
+   "nom": "Canapé scandinave",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    1.38,
+    0.64
+   ],
+   "h": 0.57,
+   "prix": 240,
+   "niv": 5,
+   "recette": {
+    "bois": 5,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Clair et simple comme un matin de neige.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_scandinave": {
+   "nom": "Commode scandinave",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    1.01,
+    0.49
+   ],
+   "h": 0.6,
+   "prix": 180,
+   "niv": 5,
+   "recette": {
+    "bois": 6,
+    "caillou": 1
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Clair et simple comme un matin de neige.",
+   "surface": 0.6
+  },
+  "etagere_scandinave": {
+   "nom": "Étagère scandinave",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    0.99,
+    0.28
+   ],
+   "h": 1.32,
+   "prix": 170,
+   "niv": 5,
+   "recette": {
+    "bois": 6
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Clair et simple comme un matin de neige."
+  },
+  "lampe_scandinave": {
+   "nom": "Lampe scandinave",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    0.39,
+    0.42
+   ],
+   "h": 1.08,
+   "prix": 110,
+   "niv": 5,
+   "recette": {
+    "bois": 2,
+    "argile": 1,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Clair et simple comme un matin de neige.",
+   "rond": true,
+   "lum": [
+    0,
+    0.9,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_scandinave": {
+   "nom": "Tapis scandinave",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "scandinave",
+   "glb": "style_scandinave",
+   "taille": [
+    2.07,
+    1.36
+   ],
+   "h": 0.02,
+   "prix": 95,
+   "niv": 5,
+   "recette": {
+    "fibre": 6,
+    "bois": 1
+   },
+   "var": [
+    [
+     "#A9BFC9",
+     "#E6C9A0",
+     "#FBF7EF"
+    ],
+    [
+     "#F2B8A0",
+     "#E9D2AE",
+     "#FFFFFF"
+    ],
+    [
+     "#9DB79A",
+     "#DDBB8C",
+     "#F5F1E6"
+    ],
+    [
+     "#6E7F95",
+     "#CFAE82",
+     "#F7F4EE"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Clair et simple comme un matin de neige.",
+   "plat": true
+  },
+  "chaise_moderne": {
+   "nom": "Chaise moderne",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    0.42,
+    0.51
+   ],
+   "h": 0.63,
+   "prix": 85,
+   "niv": 14,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Des lignes nettes, une couleur qui claque.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_moderne": {
+   "nom": "Table moderne",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    1.15,
+    0.74
+   ],
+   "h": 0.46,
+   "prix": 155,
+   "niv": 14,
+   "recette": {
+    "bois": 4,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Des lignes nettes, une couleur qui claque.",
+   "surface": 0.46,
+   "rond": false
+  },
+  "lit_moderne": {
+   "nom": "Lit moderne",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    1.16,
+    1.99
+   ],
+   "h": 0.77,
+   "prix": 310,
+   "niv": 14,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Des lignes nettes, une couleur qui claque.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_moderne": {
+   "nom": "Canapé moderne",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    1.38,
+    0.67
+   ],
+   "h": 0.61,
+   "prix": 280,
+   "niv": 14,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Des lignes nettes, une couleur qui claque.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_moderne": {
+   "nom": "Commode moderne",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    1.01,
+    0.44
+   ],
+   "h": 0.6,
+   "prix": 210,
+   "niv": 14,
+   "recette": {
+    "bois": 5,
+    "caillou": 1,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Des lignes nettes, une couleur qui claque.",
+   "surface": 0.6
+  },
+  "etagere_moderne": {
+   "nom": "Étagère moderne",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    0.99,
+    0.28
+   ],
+   "h": 1.32,
+   "prix": 195,
+   "niv": 14,
+   "recette": {
+    "bois": 5,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Des lignes nettes, une couleur qui claque."
+  },
+  "lampe_moderne": {
+   "nom": "Lampe moderne",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    0.98,
+    0.3
+   ],
+   "h": 1.23,
+   "prix": 125,
+   "niv": 14,
+   "recette": {
+    "bois": 1,
+    "argile": 1,
+    "poussiere_etoile": 1,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Des lignes nettes, une couleur qui claque.",
+   "rond": true,
+   "lum": [
+    0.36,
+    0.9,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_moderne": {
+   "nom": "Tapis moderne",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "moderne",
+   "glb": "style_moderne",
+   "taille": [
+    2.0,
+    1.36
+   ],
+   "h": 0.02,
+   "prix": 110,
+   "niv": 14,
+   "recette": {
+    "fibre": 6,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#F7F5F8"
+    ],
+    [
+     "#4FB3B0",
+     "#3C3F55",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD166",
+     "#5B5870",
+     "#F4F1F7"
+    ],
+    [
+     "#8F7EE6",
+     "#F2F0F5",
+     "#3F3B5C"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Des lignes nettes, une couleur qui claque.",
+   "plat": true
+  },
+  "chaise_japonais": {
+   "nom": "Chaise japonaise",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    0.42,
+    0.5
+   ],
+   "h": 0.63,
+   "prix": 85,
+   "niv": 12,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Tout y est calme, même le silence.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_japonais": {
+   "nom": "Table japonaise",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    1.15,
+    0.75
+   ],
+   "h": 0.35,
+   "prix": 155,
+   "niv": 12,
+   "recette": {
+    "bois": 4,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Tout y est calme, même le silence.",
+   "surface": 0.35,
+   "rond": false
+  },
+  "lit_japonais": {
+   "nom": "Lit japonais",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    1.28,
+    1.98
+   ],
+   "h": 0.52,
+   "prix": 310,
+   "niv": 12,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Tout y est calme, même le silence.",
+   "action": "lit",
+   "lit": 0.36
+  },
+  "canape_japonais": {
+   "nom": "Canapé japonais",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    1.36,
+    0.65
+   ],
+   "h": 0.54,
+   "prix": 280,
+   "niv": 12,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Tout y est calme, même le silence.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_japonais": {
+   "nom": "Commode japonaise",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    1.01,
+    0.44
+   ],
+   "h": 0.6,
+   "prix": 210,
+   "niv": 12,
+   "recette": {
+    "bois": 5,
+    "caillou": 1,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Tout y est calme, même le silence.",
+   "surface": 0.6
+  },
+  "etagere_japonais": {
+   "nom": "Étagère japonaise",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    1.0,
+    0.29
+   ],
+   "h": 1.32,
+   "prix": 195,
+   "niv": 12,
+   "recette": {
+    "bois": 5,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Tout y est calme, même le silence."
+  },
+  "lampe_japonais": {
+   "nom": "Lampe japonaise",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    0.3,
+    0.3
+   ],
+   "h": 0.81,
+   "prix": 125,
+   "niv": 12,
+   "recette": {
+    "bois": 1,
+    "argile": 3,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Tout y est calme, même le silence.",
+   "rond": true,
+   "lum": [
+    0,
+    0.73,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_japonais": {
+   "nom": "Tapis japonais",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "japonais",
+   "glb": "style_japonais",
+   "taille": [
+    2.0,
+    1.36
+   ],
+   "h": 0.03,
+   "prix": 110,
+   "niv": 12,
+   "recette": {
+    "fibre": 6,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#B94F4F",
+     "#6B4A3A",
+     "#FFF6E2"
+    ],
+    [
+     "#6F8F5F",
+     "#54392E",
+     "#FFF9EA"
+    ],
+    [
+     "#4B5F8F",
+     "#7A5644",
+     "#FBF1DC"
+    ],
+    [
+     "#D9A3B0",
+     "#8C6A54",
+     "#FFF8EC"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Tout y est calme, même le silence.",
+   "plat": true
+  },
+  "chaise_mediterraneen": {
+   "nom": "Chaise méditerranéenne",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    0.42,
+    0.51
+   ],
+   "h": 0.63,
+   "prix": 80,
+   "niv": 9,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. On entend presque les cigales.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_mediterraneen": {
+   "nom": "Table méditerranéenne",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    0.97,
+    0.98
+   ],
+   "h": 0.47,
+   "prix": 145,
+   "niv": 9,
+   "recette": {
+    "bois": 4,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. On entend presque les cigales.",
+   "surface": 0.47,
+   "rond": true
+  },
+  "lit_mediterraneen": {
+   "nom": "Lit méditerranéen",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    1.16,
+    1.99
+   ],
+   "h": 0.77,
+   "prix": 285,
+   "niv": 9,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. On entend presque les cigales.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_mediterraneen": {
+   "nom": "Canapé méditerranéen",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    1.38,
+    0.67
+   ],
+   "h": 0.61,
+   "prix": 260,
+   "niv": 9,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. On entend presque les cigales.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_mediterraneen": {
+   "nom": "Commode méditerranéenne",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    1.01,
+    0.49
+   ],
+   "h": 0.6,
+   "prix": 195,
+   "niv": 9,
+   "recette": {
+    "bois": 5,
+    "caillou": 1,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. On entend presque les cigales.",
+   "surface": 0.6
+  },
+  "etagere_mediterraneen": {
+   "nom": "Étagère méditerranéenne",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    1.0,
+    0.29
+   ],
+   "h": 1.54,
+   "prix": 180,
+   "niv": 9,
+   "recette": {
+    "bois": 5,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. On entend presque les cigales."
+  },
+  "lampe_mediterraneen": {
+   "nom": "Lampe méditerranéenne",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    0.48,
+    0.48
+   ],
+   "h": 0.88,
+   "prix": 115,
+   "niv": 9,
+   "recette": {
+    "bois": 1,
+    "argile": 4,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. On entend presque les cigales.",
+   "rond": true,
+   "lum": [
+    0,
+    0.79,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_mediterraneen": {
+   "nom": "Tapis méditerranéen",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "mediterraneen",
+   "glb": "style_mediterraneen",
+   "taille": [
+    1.96,
+    1.96
+   ],
+   "h": 0.03,
+   "prix": 105,
+   "niv": 9,
+   "recette": {
+    "fibre": 6,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#3F8FC9",
+     "#FBF7F0",
+     "#D98A5E"
+    ],
+    [
+     "#F2B84B",
+     "#F6EFE2",
+     "#3F8FC9"
+    ],
+    [
+     "#5FB0A8",
+     "#FFFFFF",
+     "#C9744F"
+    ],
+    [
+     "#E07A5F",
+     "#F3E9DA",
+     "#4C9AA8"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. On entend presque les cigales.",
+   "plat": true
+  },
+  "chaise_tropical": {
+   "nom": "Chaise tropicale",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    0.46,
+    0.51
+   ],
+   "h": 0.65,
+   "prix": 70,
+   "niv": 7,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Il manque juste le bruit des vagues. Ah non, il y est.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_tropical": {
+   "nom": "Table tropicale",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    0.97,
+    0.98
+   ],
+   "h": 0.46,
+   "prix": 130,
+   "niv": 7,
+   "recette": {
+    "bois": 4,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Il manque juste le bruit des vagues. Ah non, il y est.",
+   "surface": 0.46,
+   "rond": true
+  },
+  "lit_tropical": {
+   "nom": "Lit tropical",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    1.2,
+    1.98
+   ],
+   "h": 0.79,
+   "prix": 265,
+   "niv": 7,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Il manque juste le bruit des vagues. Ah non, il y est.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_tropical": {
+   "nom": "Canapé tropical",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    1.4,
+    0.65
+   ],
+   "h": 0.8,
+   "prix": 240,
+   "niv": 7,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Il manque juste le bruit des vagues. Ah non, il y est.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_tropical": {
+   "nom": "Commode tropicale",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    1.01,
+    0.49
+   ],
+   "h": 0.6,
+   "prix": 180,
+   "niv": 7,
+   "recette": {
+    "bois": 5,
+    "caillou": 1,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Il manque juste le bruit des vagues. Ah non, il y est.",
+   "surface": 0.6
+  },
+  "etagere_tropical": {
+   "nom": "Étagère tropicale",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    1.0,
+    0.28
+   ],
+   "h": 1.32,
+   "prix": 170,
+   "niv": 7,
+   "recette": {
+    "bois": 5,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Il manque juste le bruit des vagues. Ah non, il y est."
+  },
+  "lampe_tropical": {
+   "nom": "Lampe tropicale",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    0.46,
+    0.4
+   ],
+   "h": 1.2,
+   "prix": 110,
+   "niv": 7,
+   "recette": {
+    "bois": 1,
+    "argile": 1,
+    "poussiere_etoile": 1,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Il manque juste le bruit des vagues. Ah non, il y est.",
+   "rond": true,
+   "lum": [
+    0,
+    0.9,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_tropical": {
+   "nom": "Tapis tropical",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "tropical",
+   "glb": "style_tropical",
+   "taille": [
+    1.96,
+    1.96
+   ],
+   "h": 0.04,
+   "prix": 95,
+   "niv": 7,
+   "recette": {
+    "fibre": 6,
+    "noix_coco": 1
+   },
+   "var": [
+    [
+     "#5FAE6B",
+     "#D9B36C",
+     "#FF8F70"
+    ],
+    [
+     "#FF9E7A",
+     "#CFA55C",
+     "#5FB87A"
+    ],
+    [
+     "#F7D04F",
+     "#B98A4A",
+     "#F28AA0"
+    ],
+    [
+     "#4FB9C4",
+     "#E0C07F",
+     "#FFB25F"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Il manque juste le bruit des vagues. Ah non, il y est.",
+   "plat": true
+  },
+  "chaise_fantaisie": {
+   "nom": "Chaise de rêve",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    0.51,
+    0.53
+   ],
+   "h": 0.65,
+   "prix": 100,
+   "niv": 16,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Tombé tout droit d'un rêve, encore tiède.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_fantaisie": {
+   "nom": "Table de rêve",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    1.0,
+    1.0
+   ],
+   "h": 0.47,
+   "prix": 185,
+   "niv": 16,
+   "recette": {
+    "bois": 4,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Tombé tout droit d'un rêve, encore tiède.",
+   "surface": 0.47,
+   "rond": true
+  },
+  "lit_fantaisie": {
+   "nom": "Lit de rêve",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    1.4,
+    2.0
+   ],
+   "h": 0.79,
+   "prix": 375,
+   "niv": 16,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Tombé tout droit d'un rêve, encore tiède.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_fantaisie": {
+   "nom": "Canapé de rêve",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    1.64,
+    0.69
+   ],
+   "h": 0.62,
+   "prix": 340,
+   "niv": 16,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Tombé tout droit d'un rêve, encore tiède.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_fantaisie": {
+   "nom": "Commode de rêve",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    1.01,
+    0.46
+   ],
+   "h": 0.6,
+   "prix": 255,
+   "niv": 16,
+   "recette": {
+    "bois": 5,
+    "caillou": 1,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Tombé tout droit d'un rêve, encore tiède.",
+   "surface": 0.6
+  },
+  "etagere_fantaisie": {
+   "nom": "Étagère de rêve",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    1.0,
+    0.29
+   ],
+   "h": 1.53,
+   "prix": 240,
+   "niv": 16,
+   "recette": {
+    "bois": 5,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Tombé tout droit d'un rêve, encore tiède."
+  },
+  "lampe_fantaisie": {
+   "nom": "Lampe de rêve",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    0.86,
+    0.36
+   ],
+   "h": 1.16,
+   "prix": 155,
+   "niv": 16,
+   "recette": {
+    "bois": 1,
+    "argile": 1,
+    "poussiere_etoile": 2
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Tombé tout droit d'un rêve, encore tiède.",
+   "rond": true,
+   "lum": [
+    0.27,
+    0.9,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_fantaisie": {
+   "nom": "Tapis de rêve",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "fantaisie",
+   "glb": "style_fantaisie",
+   "taille": [
+    1.96,
+    1.96
+   ],
+   "h": 0.03,
+   "prix": 135,
+   "niv": 16,
+   "recette": {
+    "fibre": 6,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#B9A5EE",
+     "#FDF7FF",
+     "#FFD35C"
+    ],
+    [
+     "#F9B7CE",
+     "#FFF7FA",
+     "#A9C4F5"
+    ],
+    [
+     "#9FD0F2",
+     "#F7FBFF",
+     "#FFB9A0"
+    ],
+    [
+     "#5B5AA8",
+     "#C9C4F0",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Tombé tout droit d'un rêve, encore tiède.",
+   "plat": true
+  },
+  "chaise_luxe": {
+   "nom": "Chaise de luxe",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    0.46,
+    0.52
+   ],
+   "h": 0.69,
+   "prix": 155,
+   "niv": 20,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Il brille même quand personne ne regarde.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_luxe": {
+   "nom": "Table de luxe",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    1.0,
+    1.0
+   ],
+   "h": 0.47,
+   "prix": 285,
+   "niv": 20,
+   "recette": {
+    "bois": 4,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Il brille même quand personne ne regarde.",
+   "surface": 0.47,
+   "rond": true
+  },
+  "lit_luxe": {
+   "nom": "Lit de luxe",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    1.16,
+    2.0
+   ],
+   "h": 0.83,
+   "prix": 570,
+   "niv": 20,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Il brille même quand personne ne regarde.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_luxe": {
+   "nom": "Canapé de luxe",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    1.4,
+    0.68
+   ],
+   "h": 0.66,
+   "prix": 520,
+   "niv": 20,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Il brille même quand personne ne regarde.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_luxe": {
+   "nom": "Commode de luxe",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    1.01,
+    0.49
+   ],
+   "h": 0.6,
+   "prix": 390,
+   "niv": 20,
+   "recette": {
+    "bois": 5,
+    "caillou": 1,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Il brille même quand personne ne regarde.",
+   "surface": 0.6
+  },
+  "etagere_luxe": {
+   "nom": "Étagère de luxe",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    0.99,
+    0.28
+   ],
+   "h": 1.32,
+   "prix": 365,
+   "niv": 20,
+   "recette": {
+    "bois": 5,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Il brille même quand personne ne regarde."
+  },
+  "lampe_luxe": {
+   "nom": "Lampe de luxe",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    0.48,
+    0.48
+   ],
+   "h": 1.25,
+   "prix": 235,
+   "niv": 20,
+   "recette": {
+    "bois": 1,
+    "argile": 1,
+    "poussiere_etoile": 1,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Il brille même quand personne ne regarde.",
+   "rond": true,
+   "lum": [
+    0,
+    0.9,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_luxe": {
+   "nom": "Tapis de luxe",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "luxe",
+   "glb": "style_luxe",
+   "taille": [
+    1.96,
+    1.96
+   ],
+   "h": 0.03,
+   "prix": 210,
+   "niv": 20,
+   "recette": {
+    "fibre": 6,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#3E4C9A",
+     "#7A4A3E",
+     "#E6B54A"
+    ],
+    [
+     "#8E2F4A",
+     "#4E3430",
+     "#E9BE58"
+    ],
+    [
+     "#2F7F6E",
+     "#5E3E34",
+     "#EBC66A"
+    ],
+    [
+     "#F3E6EC",
+     "#F7F1F0",
+     "#D9A441"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Il brille même quand personne ne regarde.",
+   "plat": true
+  },
+  "chaise_minimaliste": {
+   "nom": "Chaise minimaliste",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    0.42,
+    0.52
+   ],
+   "h": 0.63,
+   "prix": 65,
+   "niv": 10,
+   "recette": {
+    "bois": 2,
+    "fibre": 1,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "On s'y pose cinq minutes, on y reste une heure. Rien de trop. Rien qui manque.",
+   "assise": [
+    [
+     0,
+     0.01,
+     0,
+     0.045
+    ]
+   ]
+  },
+  "table_minimaliste": {
+   "nom": "Table minimaliste",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    1.15,
+    0.74
+   ],
+   "h": 0.46,
+   "prix": 120,
+   "niv": 10,
+   "recette": {
+    "bois": 4,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "Assez grande pour un goûter et deux coudes. Rien de trop. Rien qui manque.",
+   "surface": 0.46,
+   "rond": false
+  },
+  "lit_minimaliste": {
+   "nom": "Lit minimaliste",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    1.16,
+    1.99
+   ],
+   "h": 0.77,
+   "prix": 240,
+   "niv": 10,
+   "recette": {
+    "bois": 5,
+    "fibre": 5,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "Les rêves y font la queue. Rien de trop. Rien qui manque.",
+   "action": "lit",
+   "lit": 0.43
+  },
+  "canape_minimaliste": {
+   "nom": "Canapé minimaliste",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    1.36,
+    0.66
+   ],
+   "h": 0.57,
+   "prix": 220,
+   "niv": 10,
+   "recette": {
+    "bois": 4,
+    "fibre": 6,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "Deux places, trois en se serrant. Rien de trop. Rien qui manque.",
+   "assise": [
+    [
+     -0.29,
+     0.06,
+     0,
+     0.055
+    ],
+    [
+     0.29,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "commode_minimaliste": {
+   "nom": "Commode minimaliste",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    1.01,
+    0.44
+   ],
+   "h": 0.6,
+   "prix": 165,
+   "niv": 10,
+   "recette": {
+    "bois": 5,
+    "caillou": 3
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "Pour ranger ce qu'on retrouvera plus tard. Rien de trop. Rien qui manque.",
+   "surface": 0.6
+  },
+  "etagere_minimaliste": {
+   "nom": "Étagère minimaliste",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    1.0,
+    0.29
+   ],
+   "h": 1.32,
+   "prix": 155,
+   "niv": 10,
+   "recette": {
+    "bois": 5,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "Les livres s'y tiennent chaud. Rien de trop. Rien qui manque."
+  },
+  "lampe_minimaliste": {
+   "nom": "Lampe minimaliste",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    0.3,
+    0.3
+   ],
+   "h": 1.21,
+   "prix": 100,
+   "niv": 10,
+   "recette": {
+    "bois": 1,
+    "argile": 1,
+    "poussiere_etoile": 1,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "Elle garde un peu de jour pour la nuit. Rien de trop. Rien qui manque.",
+   "rond": true,
+   "lum": [
+    0,
+    0.9,
+    0,
+    1.1,
+    4.0,
+    "#ffdfa0"
+   ]
+  },
+  "tapis_minimaliste": {
+   "nom": "Tapis minimaliste",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "minimaliste",
+   "glb": "style_minimaliste",
+   "taille": [
+    2.0,
+    1.36
+   ],
+   "h": 0.02,
+   "prix": 90,
+   "niv": 10,
+   "recette": {
+    "fibre": 6,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#D9D4CC",
+     "#F5F1EA",
+     "#C9A67A"
+    ],
+    [
+     "#B8C4BE",
+     "#EFEAE2",
+     "#8F8A86"
+    ],
+    [
+     "#E8C9BC",
+     "#FAF7F2",
+     "#B98F6B"
+    ],
+    [
+     "#8D93A8",
+     "#E3DFDA",
+     "#5F5B6B"
+    ]
+   ],
+   "desc": "Doux pour les pieds, et pour les siestes. Rien de trop. Rien qui manque.",
+   "plat": true
+  },
+  "evier": {
+   "nom": "Évier",
+   "genre": "m",
+   "cat": "cuisine",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.04,
+    0.57
+   ],
+   "h": 0.78,
+   "prix": 180,
+   "niv": 6,
+   "recette": {
+    "bois": 3,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "L'eau y chante une note de plus que dans la rivière."
+  },
+  "cuisiniere": {
+   "nom": "Cuisinière",
+   "genre": "f",
+   "cat": "cuisine",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.74,
+    0.63
+   ],
+   "h": 0.73,
+   "prix": 260,
+   "niv": 8,
+   "recette": {
+    "minerai": 4,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Quatre feux, et toujours une marmite qui s'ennuie.",
+   "lum": [
+    0,
+    0.25,
+    0.45,
+    0.6,
+    2.2,
+    "#ffb25f"
+   ]
+  },
+  "refrigerateur": {
+   "nom": "Réfrigérateur",
+   "genre": "m",
+   "cat": "cuisine",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.66,
+    0.65
+   ],
+   "h": 1.27,
+   "prix": 280,
+   "niv": 9,
+   "recette": {
+    "minerai": 4,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Il ronronne. Ne le réveille pas."
+  },
+  "plan_travail": {
+   "nom": "Plan de travail",
+   "genre": "m",
+   "cat": "cuisine",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.04,
+    0.57
+   ],
+   "h": 0.51,
+   "prix": 140,
+   "niv": 6,
+   "recette": {
+    "bois": 4,
+    "caillou": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Pour couper, pétrir et laisser traîner des miettes.",
+   "surface": 0.505
+  },
+  "baignoire": {
+   "nom": "Baignoire-nuage",
+   "genre": "f",
+   "cat": "bain",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.54,
+    0.84
+   ],
+   "h": 0.7,
+   "prix": 340,
+   "niv": 11,
+   "recette": {
+    "argile": 6,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#BFE3F2",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#F7C9D4",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#CDE8C6",
+     "#FBF7F0",
+     "#8E8AA0"
+    ],
+    [
+     "#D9CEF5",
+     "#FFFFFF",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Le canard est fourni. Il a son petit caractère."
+  },
+  "lavabo": {
+   "nom": "Lavabo",
+   "genre": "m",
+   "cat": "bain",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.58,
+    0.45
+   ],
+   "h": 1.28,
+   "prix": 170,
+   "niv": 8,
+   "recette": {
+    "argile": 4,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#BFE3F2",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#F7C9D4",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#CDE8C6",
+     "#FBF7F0",
+     "#8E8AA0"
+    ],
+    [
+     "#D9CEF5",
+     "#FFFFFF",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Son miroir ne montre que les bonnes mines."
+  },
+  "toilettes": {
+   "nom": "Toilettes",
+   "genre": "f",
+   "cat": "bain",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.45,
+    0.67
+   ],
+   "h": 0.69,
+   "prix": 160,
+   "niv": 8,
+   "recette": {
+    "argile": 5
+   },
+   "var": [
+    [
+     "#BFE3F2",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#F7C9D4",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#CDE8C6",
+     "#FBF7F0",
+     "#8E8AA0"
+    ],
+    [
+     "#D9CEF5",
+     "#FFFFFF",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Le petit coin le plus tranquille de l'île.",
+   "assise": [
+    [
+     0,
+     0.06,
+     0,
+     0.03
+    ]
+   ]
+  },
+  "porte_serviettes": {
+   "nom": "Porte-serviettes",
+   "genre": "m",
+   "cat": "bain",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.66,
+    0.27
+   ],
+   "h": 0.72,
+   "prix": 80,
+   "niv": 7,
+   "recette": {
+    "bois": 2,
+    "fibre": 3
+   },
+   "var": [
+    [
+     "#BFE3F2",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#F7C9D4",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#CDE8C6",
+     "#FBF7F0",
+     "#8E8AA0"
+    ],
+    [
+     "#D9CEF5",
+     "#FFFFFF",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Une serviette pour toi, une pour les invités."
+  },
+  "bureau": {
+   "nom": "Bureau",
+   "genre": "m",
+   "cat": "table",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.24,
+    0.61
+   ],
+   "h": 0.77,
+   "prix": 230,
+   "niv": 6,
+   "recette": {
+    "bois": 6,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il y a déjà une lettre commencée.",
+   "lum": [
+    0.36,
+    0.75,
+    -0.08,
+    0.7,
+    2.4,
+    "#ffe2a0"
+   ]
+  },
+  "globe": {
+   "nom": "Globe",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.33,
+    0.25
+   ],
+   "h": 0.4,
+   "prix": 90,
+   "niv": 7,
+   "recette": {
+    "argile": 3,
+    "bois": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Ton île n'y est pas encore. Prends un crayon.",
+   "petit": true
+  },
+  "machine_ecrire": {
+   "nom": "Machine à écrire",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.36,
+    0.3
+   ],
+   "h": 0.33,
+   "prix": 120,
+   "niv": 10,
+   "recette": {
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "La touche « rêve » est un peu usée.",
+   "petit": true
+  },
+  "pile_livres": {
+   "nom": "Pile de livres",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.26,
+    0.22
+   ],
+   "h": 0.17,
+   "prix": 40,
+   "niv": 2,
+   "recette": {
+    "fibre": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Celui du milieu est le meilleur. Évidemment.",
+   "petit": true
+  },
+  "chevalet": {
+   "nom": "Chevalet",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.56,
+    0.59
+   ],
+   "h": 1.14,
+   "prix": 130,
+   "niv": 8,
+   "recette": {
+    "bois": 3,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un coucher de soleil pas tout à fait sec."
+  },
+  "cheminee": {
+   "nom": "Cheminée",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.26,
+    0.52
+   ],
+   "h": 1.23,
+   "prix": 380,
+   "niv": 9,
+   "recette": {
+    "caillou": 12,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle raconte des histoires, mais tout bas.",
+   "lum": [
+    0,
+    0.35,
+    0.45,
+    1.5,
+    4.2,
+    "#ff9d4d"
+   ],
+   "flamme": [
+    0,
+    0.17,
+    0.19,
+    0.45
+   ],
+   "jour": 0.8
+  },
+  "piano": {
+   "nom": "Piano droit",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.32,
+    1.54
+   ],
+   "h": 0.92,
+   "prix": 520,
+   "niv": 13,
+   "recette": {
+    "bois": 10,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Même les fausses notes y sont jolies.",
+   "action": "musique",
+   "lum": [
+    0.42,
+    1.0,
+    0,
+    0.5,
+    2.0,
+    "#ffe08a"
+   ]
+  },
+  "gramophone": {
+   "nom": "Gramophone",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.52,
+    0.38
+   ],
+   "h": 0.71,
+   "prix": 210,
+   "niv": 9,
+   "recette": {
+    "minerai": 3,
+    "bois": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il connaît toutes les chansons, et surtout les vieilles.",
+   "petit": true,
+   "action": "musique"
+  },
+  "aquarium": {
+   "nom": "Aquarium",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.9,
+    0.4
+   ],
+   "h": 0.88,
+   "prix": 320,
+   "niv": 11,
+   "recette": {
+    "cristal": 2,
+    "caillou": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Trois poissons, trois avis différents.",
+   "lum": [
+    0,
+    0.65,
+    0.3,
+    0.6,
+    2.2,
+    "#9fe0f0"
+   ]
+  },
+  "bibliotheque_haute": {
+   "nom": "Grande bibliothèque",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.18,
+    0.38
+   ],
+   "h": 1.76,
+   "prix": 300,
+   "niv": 7,
+   "recette": {
+    "bois": 10
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il faut une chaise pour l'étage des secrets."
+  },
+  "horloge_pied": {
+   "nom": "Horloge comtoise",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.44,
+    0.34
+   ],
+   "h": 1.56,
+   "prix": 260,
+   "niv": 12,
+   "recette": {
+    "bois": 6,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle a toujours une minute d'avance. Par politesse."
+  },
+  "coffre": {
+   "nom": "Coffre",
+   "genre": "m",
+   "cat": "rangement",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.8,
+    0.52
+   ],
+   "h": 0.51,
+   "prix": 150,
+   "niv": 3,
+   "recette": {
+    "bois": 5,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On y range la réserve de la maison.",
+   "action": "reserve"
+  },
+  "pouf": {
+   "nom": "Pouf",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.56,
+    0.56
+   ],
+   "h": 0.27,
+   "prix": 60,
+   "niv": 3,
+   "recette": {
+    "fibre": 5
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il fait « pouf ». C'est son métier.",
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.0
+    ]
+   ],
+   "rond": true
+  },
+  "fauteuil_nuage": {
+   "nom": "Fauteuil-nuage",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.94,
+    0.74
+   ],
+   "h": 0.79,
+   "prix": 280,
+   "niv": 15,
+   "recette": {
+    "fibre": 8,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "On s'y enfonce jusqu'à lundi prochain.",
+   "assise": [
+    [
+     0,
+     0.06,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "paravent": {
+   "nom": "Paravent",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    1.24,
+    0.15
+   ],
+   "h": 1.14,
+   "prix": 170,
+   "niv": 10,
+   "recette": {
+    "bois": 4,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pour couper une pièce en deux secrets."
+  },
+  "miroir_pied": {
+   "nom": "Miroir sur pied",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "maison",
+   "taille": [
+    0.58,
+    0.43
+   ],
+   "h": 1.33,
+   "prix": 180,
+   "niv": 9,
+   "recette": {
+    "bois": 3,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il te trouve très bien comme ça."
+  },
+  "monstera": {
+   "nom": "Grande plante",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.82,
+    0.82
+   ],
+   "h": 0.87,
+   "prix": 90,
+   "niv": 3,
+   "recette": {
+    "fibre": 3,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle pousse un peu quand tu lui parles.",
+   "rond": true
+  },
+  "cactus": {
+   "nom": "Petit cactus",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.23,
+    0.15
+   ],
+   "h": 0.26,
+   "prix": 45,
+   "niv": 4,
+   "recette": {
+    "argile": 1,
+    "fibre": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pas très câlin, mais très fidèle.",
+   "petit": true
+  },
+  "bonsai": {
+   "nom": "Arbre miniature",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.31,
+    0.17
+   ],
+   "h": 0.35,
+   "prix": 110,
+   "niv": 11,
+   "recette": {
+    "argile": 2,
+    "bois": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une forêt pour les fourmis pressées.",
+   "petit": true
+  },
+  "bouquet": {
+   "nom": "Bouquet du jardin",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.24,
+    0.22
+   ],
+   "h": 0.37,
+   "prix": 55,
+   "niv": 2,
+   "recette": {
+    "tulipe": 1,
+    "cosmos": 1,
+    "marguerite": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Cinq fleurs qui s'entendent bien.",
+   "petit": true
+  },
+  "terrarium": {
+   "nom": "Terrarium",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.26,
+    0.23
+   ],
+   "h": 0.31,
+   "prix": 130,
+   "niv": 10,
+   "recette": {
+    "cristal": 1,
+    "champignon": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une île sur ton île.",
+   "petit": true
+  },
+  "lanterne_papier": {
+   "nom": "Lanterne de papier",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.24,
+    0.25
+   ],
+   "h": 0.28,
+   "prix": 70,
+   "niv": 5,
+   "recette": {
+    "fibre": 3,
+    "bois": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Sa lumière marche sur la pointe des pieds.",
+   "petit": true,
+   "lum": [
+    0,
+    0.14,
+    0,
+    0.9,
+    3.0,
+    "#ffe0a8"
+   ]
+  },
+  "bougies": {
+   "nom": "Bougies",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.28,
+    0.28
+   ],
+   "h": 0.23,
+   "prix": 50,
+   "niv": 4,
+   "recette": {
+    "fibre": 1,
+    "argile": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Trois sœurs, jamais de la même taille.",
+   "petit": true,
+   "lum": [
+    0,
+    0.2,
+    0,
+    0.7,
+    2.6,
+    "#ffc873"
+   ]
+  },
+  "lampe_lune": {
+   "nom": "Lampe-lune",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.22,
+    0.22
+   ],
+   "h": 0.25,
+   "prix": 160,
+   "niv": 12,
+   "recette": {
+    "poussiere_etoile": 1,
+    "argile": 1
+   },
+   "var": [
+    [
+     "#FFF3CF",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#FFE0E6",
+     "#A87B55",
+     "#FFD35C"
+    ],
+    [
+     "#DDEBFF",
+     "#8E8AA0",
+     "#FFD35C"
+    ],
+    [
+     "#E9DCFF",
+     "#6B4A3A",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Une pleine lune rien que pour ta table de nuit.",
+   "petit": true,
+   "lum": [
+    0,
+    0.14,
+    0,
+    1.0,
+    3.2,
+    "#fff0c2"
+   ]
+  },
+  "peluche": {
+   "nom": "Peluche renard",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.23,
+    0.25
+   ],
+   "h": 0.38,
+   "prix": 85,
+   "niv": 5,
+   "recette": {
+    "fibre": 5
+   },
+   "var": [
+    [
+     "#F0935A",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#B9A5EE",
+     "#C79A6B",
+     "#FFE08A"
+    ],
+    [
+     "#8CC4F4",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#F79AB5",
+     "#C79A6B",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Aubin jure que ce n'est pas lui.",
+   "petit": true
+  },
+  "cheval_bascule": {
+   "nom": "Cheval à bascule",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.3,
+    0.85
+   ],
+   "h": 0.67,
+   "prix": 140,
+   "niv": 7,
+   "recette": {
+    "bois": 5
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il a fait trois fois le tour du salon."
+  },
+  "boite_musique": {
+   "nom": "Boîte à musique",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.31,
+    0.21
+   ],
+   "h": 0.28,
+   "prix": 180,
+   "niv": 9,
+   "recette": {
+    "minerai": 1,
+    "bois": 1,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle joue l'air que l'île chantait en naissant.",
+   "petit": true,
+   "action": "musique"
+  },
+  "gateau": {
+   "nom": "Gâteau étoilé",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.32,
+    0.32
+   ],
+   "h": 0.3,
+   "prix": 95,
+   "niv": 10,
+   "recette": {
+    "fraise": 2,
+    "ble": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Trop joli pour être mangé. Enfin, presque.",
+   "petit": true
+  },
+  "corbeille_fruits": {
+   "nom": "Corbeille de fruits",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.31,
+    0.31
+   ],
+   "h": 0.22,
+   "prix": 60,
+   "niv": 3,
+   "recette": {
+    "pomme": 2,
+    "branche": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Prends-en un, elle se remplit toute seule.",
+   "petit": true
+  },
+  "service_the": {
+   "nom": "Service à thé",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.47,
+    0.28
+   ],
+   "h": 0.17,
+   "prix": 100,
+   "niv": 8,
+   "recette": {
+    "argile": 4
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Deux tasses. À toi de trouver la deuxième personne.",
+   "petit": true
+  },
+  "tableau_mer": {
+   "nom": "Tableau marin",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    0.7,
+    0.11
+   ],
+   "h": 0.25,
+   "prix": 90,
+   "niv": 4,
+   "recette": {
+    "bois": 2,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Le petit bateau avance quand on ne regarde pas."
+  },
+  "tableau_montagne": {
+   "nom": "Tableau des cimes",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    0.56,
+    0.11
+   ],
+   "h": 0.34,
+   "prix": 90,
+   "niv": 6,
+   "recette": {
+    "bois": 2,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il y fait frais."
+  },
+  "tableau_ciel": {
+   "nom": "Hublot de nuit",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    0.54,
+    0.1
+   ],
+   "h": 0.27,
+   "prix": 130,
+   "niv": 11,
+   "recette": {
+    "bois": 2,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une fenêtre où il est toujours minuit.",
+   "lum": [
+    0,
+    0,
+    0.2,
+    0.4,
+    1.8,
+    "#fff0c2"
+   ]
+  },
+  "horloge_murale": {
+   "nom": "Horloge murale",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    0.4,
+    0.13
+   ],
+   "h": 0.2,
+   "prix": 80,
+   "niv": 5,
+   "recette": {
+    "bois": 1,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Tic. Tac. Elle n'en sait pas plus."
+  },
+  "guirlande": {
+   "nom": "Guirlande de fanions",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    1.5,
+    0.04
+   ],
+   "h": 0.01,
+   "prix": 50,
+   "niv": 3,
+   "recette": {
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pour fêter le fait qu'on est mardi."
+  },
+  "miroir_soleil": {
+   "nom": "Miroir-soleil",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    0.5,
+    0.08
+   ],
+   "h": 0.25,
+   "prix": 150,
+   "niv": 10,
+   "recette": {
+    "cristal": 1,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il se lève à la même heure que toi."
+  },
+  "etagere_murale": {
+   "nom": "Étagère murale",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    0.8,
+    0.36
+   ],
+   "h": 0.24,
+   "prix": 90,
+   "niv": 4,
+   "recette": {
+    "bois": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Quatre livres, une plante et une bonne étoile."
+  },
+  "couronne_fleurs": {
+   "nom": "Couronne de fleurs",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mur",
+   "taille": [
+    0.55,
+    0.14
+   ],
+   "h": 0.27,
+   "prix": 70,
+   "niv": 3,
+   "recette": {
+    "marguerite": 2,
+    "cosmos": 2,
+    "fibre": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les abeilles la confondent avec le jardin."
+  },
+  "etabli": {
+   "nom": "Établi",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    1.16,
+    0.6
+   ],
+   "h": 0.92,
+   "prix": 200,
+   "niv": 2,
+   "recette": {
+    "branche": 8,
+    "caillou": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un marteau, une idée, et hop.",
+   "action": "etabli"
+  },
+  "table_pique_nique": {
+   "nom": "Table de pique-nique",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.36,
+    1.34
+   ],
+   "h": 0.71,
+   "prix": 180,
+   "niv": 4,
+   "recette": {
+    "bois": 7
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les fourmis ont déjà réservé.",
+   "assise": [
+    [
+     -0.32,
+     0.56,
+     180,
+     0.03
+    ],
+    [
+     0.32,
+     0.56,
+     180,
+     0.03
+    ],
+    [
+     -0.32,
+     -0.56,
+     0,
+     0.03
+    ],
+    [
+     0.32,
+     -0.56,
+     0,
+     0.03
+    ]
+   ]
+  },
+  "chaise_longue": {
+   "nom": "Chaise longue",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.58,
+    1.34
+   ],
+   "h": 0.61,
+   "prix": 130,
+   "niv": 6,
+   "recette": {
+    "bois": 3,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pour regarder les nuages dans le bon sens.",
+   "assise": [
+    [
+     0,
+     0.1,
+     0,
+     -0.02
+    ]
+   ]
+  },
+  "parasol": {
+   "nom": "Parasol",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.9,
+    1.9
+   ],
+   "h": 1.95,
+   "prix": 120,
+   "niv": 6,
+   "recette": {
+    "bois": 2,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il tourne le dos au soleil, mais sans méchanceté.",
+   "rond": true,
+   "rayon": 0.2
+  },
+  "hamac": {
+   "nom": "Hamac",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    2.31,
+    0.66
+   ],
+   "h": 0.95,
+   "prix": 220,
+   "niv": 8,
+   "recette": {
+    "bois": 4,
+    "fibre": 8
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une sieste attachée à deux bouts de bois.",
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.03
+    ]
+   ]
+  },
+  "balancoire": {
+   "nom": "Balancelle",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_saison",
+   "taille": [
+    1.88,
+    1.0
+   ],
+   "h": 1.84,
+   "prix": 260,
+   "niv": 9,
+   "recette": {
+    "bois": 9,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle grince en do majeur.",
+   "assise": [
+    [
+     -0.22,
+     0.0,
+     0,
+     0.035
+    ],
+    [
+     0.22,
+     0.0,
+     0,
+     0.035
+    ]
+   ]
+  },
+  "tabouret_souche": {
+   "nom": "Souche-tabouret",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.44,
+    0.38
+   ],
+   "h": 0.29,
+   "prix": 40,
+   "niv": 2,
+   "recette": {
+    "bois": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un champignon y habite. Demande-lui avant.",
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.03
+    ]
+   ],
+   "rond": true
+  },
+  "table_souche": {
+   "nom": "Souche-table",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.76,
+    0.77
+   ],
+   "h": 0.44,
+   "prix": 70,
+   "niv": 2,
+   "recette": {
+    "bois": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On peut y compter son âge.",
+   "rond": true,
+   "surface": 0.442
+  },
+  "lanterne_sol": {
+   "nom": "Lanterne de jardin",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.22,
+    0.22
+   ],
+   "h": 0.43,
+   "prix": 80,
+   "niv": 4,
+   "recette": {
+    "minerai": 1,
+    "bois": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle montre le chemin aux escargots.",
+   "rond": true,
+   "lum": [
+    0,
+    0.2,
+    0,
+    1.1,
+    4.2,
+    "#ffe0a0"
+   ]
+  },
+  "lampions": {
+   "nom": "Fil de lampions",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    2.09,
+    0.17
+   ],
+   "h": 1.62,
+   "prix": 170,
+   "niv": 8,
+   "recette": {
+    "bois": 2,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "La fête n'est jamais loin.",
+   "lum": [
+    0,
+    1.2,
+    0,
+    1.4,
+    5.0,
+    "#ffd9a0"
+   ]
+  },
+  "brasero": {
+   "nom": "Brasero",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.63,
+    0.64
+   ],
+   "h": 0.71,
+   "prix": 150,
+   "niv": 7,
+   "recette": {
+    "minerai": 3,
+    "bois": 2
+   },
+   "var": [
+    [
+     "#8E8AA0",
+     "#5B5870",
+     "#FFD35C"
+    ],
+    [
+     "#C9744F",
+     "#8A5A46",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Un petit soleil qui sent le bois.",
+   "rond": true,
+   "lum": [
+    0,
+    0.6,
+    0,
+    1.6,
+    5.2,
+    "#ff9d4d"
+   ],
+   "flamme": [
+    0,
+    0.36,
+    0,
+    0.75
+   ],
+   "jour": 0.9
+  },
+  "borne_etoile": {
+   "nom": "Borne-étoile",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.32,
+    0.24
+   ],
+   "h": 0.89,
+   "prix": 140,
+   "niv": 10,
+   "recette": {
+    "caillou": 4,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une étoile filante qui a trouvé un travail.",
+   "rond": true,
+   "lum": [
+    0,
+    0.72,
+    0,
+    1.3,
+    4.8,
+    "#ffe6a0"
+   ]
+  },
+  "fontaine": {
+   "nom": "Fontaine",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.89,
+    1.9
+   ],
+   "h": 1.41,
+   "prix": 900,
+   "niv": 15,
+   "recette": {
+    "caillou": 20,
+    "argile": 8,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Fais un vœu. Elle est très discrète.",
+   "rond": true,
+   "son": "riviere",
+   "lum": [
+    0,
+    1.2,
+    0,
+    0.8,
+    4.0,
+    "#cfeaff"
+   ]
+  },
+  "puits": {
+   "nom": "Puits",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.24,
+    1.17
+   ],
+   "h": 1.72,
+   "prix": 420,
+   "niv": 9,
+   "recette": {
+    "caillou": 14,
+    "bois": 4
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On remplit l'arrosoir, et parfois on entend l'écho.",
+   "rond": true,
+   "action": "eau"
+  },
+  "statue_etoile": {
+   "nom": "Statue de l'étoile",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.69,
+    0.6
+   ],
+   "h": 1.28,
+   "prix": 380,
+   "niv": 13,
+   "recette": {
+    "caillou": 10,
+    "poussiere_etoile": 2
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle a posé trois jours sans bouger. Bravo.",
+   "rond": true,
+   "lum": [
+    0,
+    0.95,
+    0.2,
+    0.6,
+    3.4,
+    "#ffe6a0"
+   ]
+  },
+  "statue_lune": {
+   "nom": "Statue de la lune",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.75,
+    0.6
+   ],
+   "h": 1.25,
+   "prix": 380,
+   "niv": 13,
+   "recette": {
+    "caillou": 10,
+    "poussiere_etoile": 2
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Toujours en croissant. Elle surveille sa ligne.",
+   "rond": true,
+   "lum": [
+    0,
+    0.95,
+    0.2,
+    0.6,
+    3.4,
+    "#fff0d0"
+   ]
+  },
+  "arche_fleurie": {
+   "nom": "Arche fleurie",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.81,
+    0.43
+   ],
+   "h": 1.89,
+   "prix": 260,
+   "niv": 7,
+   "recette": {
+    "bois": 4,
+    "cosmos": 4,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On se sent un peu important en passant dessous.",
+   "arche": 0.62
+  },
+  "jardiniere": {
+   "nom": "Jardinière",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    1.02,
+    0.34
+   ],
+   "h": 0.48,
+   "prix": 85,
+   "niv": 3,
+   "recette": {
+    "bois": 3,
+    "marguerite": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un jardin qui tient sur un rebord."
+  },
+  "pot_fleurs": {
+   "nom": "Pot de fleurs roses",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.34,
+    0.34
+   ],
+   "h": 0.46,
+   "prix": 60,
+   "niv": 2,
+   "recette": {
+    "argile": 2,
+    "cosmos": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il rosit quand on le complimente.",
+   "rond": true
+  },
+  "pot_soleil": {
+   "nom": "Pot de soleils",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.34,
+    0.34
+   ],
+   "h": 0.46,
+   "prix": 60,
+   "niv": 4,
+   "recette": {
+    "argile": 2,
+    "marguerite": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il a toujours l'air de midi.",
+   "rond": true
+  },
+  "nichoir": {
+   "nom": "Nichoir",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.38,
+    0.38
+   ],
+   "h": 1.59,
+   "prix": 95,
+   "niv": 5,
+   "recette": {
+    "bois": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Le locataire paie en chansons.",
+   "rond": true,
+   "rayon": 0.12
+  },
+  "epouvantail": {
+   "nom": "Épouvantail",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.01,
+    0.56
+   ],
+   "h": 1.27,
+   "prix": 110,
+   "niv": 5,
+   "recette": {
+    "bois": 2,
+    "fibre": 5
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il n'épouvante personne, et il en est ravi.",
+   "rond": true,
+   "rayon": 0.18
+  },
+  "brouette": {
+   "nom": "Brouette fleurie",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.46,
+    1.17
+   ],
+   "h": 0.54,
+   "prix": 150,
+   "niv": 6,
+   "recette": {
+    "bois": 4,
+    "minerai": 1,
+    "tulipe": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle promène ses fleurs à une roue."
+  },
+  "tonneau": {
+   "nom": "Tonneau",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.5,
+    0.5
+   ],
+   "h": 0.54,
+   "prix": 75,
+   "niv": 4,
+   "recette": {
+    "bois": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Vide. Mais avec dignité.",
+   "rond": true,
+   "surface": 0.51
+  },
+  "moulin": {
+   "nom": "Petit moulin",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.87,
+    1.02
+   ],
+   "h": 1.77,
+   "prix": 640,
+   "niv": 14,
+   "recette": {
+    "bois": 12,
+    "caillou": 8,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il moud le vent et rend la farine des nuages.",
+   "rond": true,
+   "tourne": [
+    "ailes_moulin",
+    0,
+    1.22,
+    0.5
+   ]
+  },
+  "pergola": {
+   "nom": "Pergola",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    2.2,
+    1.96
+   ],
+   "h": 2.01,
+   "prix": 520,
+   "niv": 12,
+   "recette": {
+    "bois": 14,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "L'ombre y sent la glycine.",
+   "piliers": [
+    [
+     0.95,
+     0.8
+    ],
+    [
+     -0.95,
+     0.8
+    ],
+    [
+     0.95,
+     -0.8
+    ],
+    [
+     -0.95,
+     -0.8
+    ]
+   ]
+  },
+  "totem": {
+   "nom": "Totem rieur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.76,
+    0.34
+   ],
+   "h": 1.17,
+   "prix": 290,
+   "niv": 11,
+   "recette": {
+    "bois": 8
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Trois têtes, une seule bonne humeur.",
+   "rond": true,
+   "rayon": 0.2,
+   "lum": [
+    0,
+    1.15,
+    0.2,
+    0.5,
+    3.0,
+    "#ffe6a0"
+   ]
+  },
+  "bassin": {
+   "nom": "Bassin aux nénuphars",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.82,
+    1.42
+   ],
+   "h": 0.52,
+   "prix": 340,
+   "niv": 10,
+   "recette": {
+    "caillou": 12,
+    "argile": 3
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une grenouille passe le lundi.",
+   "rond": true
+  },
+  "rocher_moussu": {
+   "nom": "Rocher moussu",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.03,
+    0.68
+   ],
+   "h": 0.53,
+   "prix": 60,
+   "niv": 5,
+   "recette": {
+    "caillou": 6
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il ne bouge pas. Il réfléchit.",
+   "rond": true
+  },
+  "pancarte": {
+   "nom": "Pancarte",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.74,
+    0.17
+   ],
+   "h": 0.97,
+   "prix": 60,
+   "niv": 3,
+   "recette": {
+    "bois": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Écris-y ce que tu veux. Elle ne juge pas.",
+   "action": "pancarte"
+  },
+  "barque_fleurie": {
+   "nom": "Barque fleurie",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.96,
+    2.23
+   ],
+   "h": 0.47,
+   "prix": 240,
+   "niv": 11,
+   "recette": {
+    "bois": 6,
+    "tulipe": 2,
+    "jacinthe": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle navigue dans l'herbe, très lentement."
+  },
+  "cloture_blanche": {
+   "nom": "Barrière blanche",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_cloture",
+   "taille": [
+    1.02,
+    0.07
+   ],
+   "h": 0.54,
+   "prix": 25,
+   "niv": 4,
+   "recette": {
+    "branche": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#FFFFFF",
+     "#FFD35C"
+    ],
+    [
+     "#E58A72",
+     "#FFD9E2",
+     "#FFD35C"
+    ],
+    [
+     "#E58A72",
+     "#CFE6FA",
+     "#FFD35C"
+    ],
+    [
+     "#E58A72",
+     "#D8B48C",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Elle trace une limite, mais gentiment.",
+   "rang": 1.0
+  },
+  "cloture_bambou": {
+   "nom": "Palissade de bambou",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_cloture",
+   "taille": [
+    1.02,
+    0.12
+   ],
+   "h": 0.55,
+   "prix": 30,
+   "niv": 8,
+   "recette": {
+    "branche": 4
+   },
+   "var": [
+    [
+     "#6B4A3A",
+     "#C9C46C",
+     "#FFD35C"
+    ],
+    [
+     "#6B4A3A",
+     "#D9B36C",
+     "#FFD35C"
+    ],
+    [
+     "#6B4A3A",
+     "#8FB35F",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Le vent y joue de la flûte.",
+   "rang": 1.0
+  },
+  "muret": {
+   "nom": "Muret de pierre",
+   "genre": "m",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_cloture",
+   "taille": [
+    0.99,
+    0.24
+   ],
+   "h": 0.41,
+   "prix": 35,
+   "niv": 6,
+   "recette": {
+    "caillou": 4
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les lézards y prennent le soleil.",
+   "rang": 1.0
+  },
+  "haie": {
+   "nom": "Haie fleurie",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_cloture",
+   "taille": [
+    1.06,
+    0.44
+   ],
+   "h": 0.57,
+   "prix": 40,
+   "niv": 5,
+   "recette": {
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un mur qui sent bon.",
+   "rang": 1.0
+  },
+  "cloture_fleurie": {
+   "nom": "Clôture fleurie",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_cloture",
+   "taille": [
+    1.04,
+    0.15
+   ],
+   "h": 0.54,
+   "prix": 45,
+   "niv": 7,
+   "recette": {
+    "branche": 3,
+    "marguerite": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les papillons s'y arrêtent pour discuter.",
+   "rang": 1.0
+  },
+  "portillon": {
+   "nom": "Portail étoilé",
+   "genre": "m",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_cloture",
+   "taille": [
+    1.39,
+    0.15
+   ],
+   "h": 1.68,
+   "prix": 120,
+   "niv": 6,
+   "recette": {
+    "bois": 3,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Toujours ouvert. C'est le principe.",
+   "arche": 0.5,
+   "lum": [
+    0,
+    1.56,
+    0,
+    0.5,
+    2.8,
+    "#ffe6a0"
+   ]
+  },
+  "toboggan": {
+   "nom": "Toboggan",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_saison",
+   "taille": [
+    0.47,
+    1.76
+   ],
+   "h": 1.23,
+   "prix": 260,
+   "niv": 10,
+   "recette": {
+    "bois": 6,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Un petit nuage pour descendre plus vite."
+  },
+  "bac_sable": {
+   "nom": "Bac à sable",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_saison",
+   "taille": [
+    1.3,
+    1.3
+   ],
+   "h": 0.42,
+   "prix": 120,
+   "niv": 6,
+   "recette": {
+    "bois": 4,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Trois châteaux, aucun impôt."
+  },
+  "cerf_volant": {
+   "nom": "Cerf-volant",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_saison",
+   "taille": [
+    2.12,
+    0.17
+   ],
+   "h": 2.43,
+   "prix": 90,
+   "niv": 7,
+   "recette": {
+    "fibre": 5,
+    "branche": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il tire un peu. Il a envie de voir.",
+   "rond": true,
+   "rayon": 0.1
+  },
+  "bonhomme_neige": {
+   "nom": "Bonhomme de neige",
+   "genre": "m",
+   "cat": "saison",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_saison",
+   "taille": [
+    1.01,
+    0.64
+   ],
+   "h": 1.29,
+   "prix": 90,
+   "niv": 1,
+   "recette": {
+    "flocon": 6
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#4A4A5E",
+     "#FF8D78"
+    ],
+    [
+     "#7FA9C9",
+     "#6B4A3A",
+     "#FFD35C"
+    ],
+    [
+     "#8DB87A",
+     "#5B4A7A",
+     "#F79AB5"
+    ]
+   ],
+   "desc": "Il fond de tendresse, jamais de chaud.",
+   "rond": true,
+   "saison": "hiver"
+  },
+  "sapin_lumineux": {
+   "nom": "Sapin de lumière",
+   "genre": "m",
+   "cat": "saison",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    1.14,
+    1.22
+   ],
+   "h": 1.66,
+   "prix": 240,
+   "niv": 1,
+   "recette": {
+    "flocon": 4,
+    "bois": 3,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Les cadeaux sont vides, l'intention est pleine.",
+   "rond": true,
+   "saison": "hiver",
+   "lum": [
+    0,
+    1.0,
+    0,
+    1.3,
+    4.6,
+    "#ffe0a8"
+   ]
+  },
+  "citrouille": {
+   "nom": "Citrouille rieuse",
+   "genre": "f",
+   "cat": "saison",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.58,
+    0.57
+   ],
+   "h": 0.48,
+   "prix": 80,
+   "niv": 1,
+   "recette": {
+    "courge": 1
+   },
+   "var": [
+    [
+     "#F08A3C",
+     "#6E9C4E",
+     "#FFC04A"
+    ],
+    [
+     "#F7F1E4",
+     "#6E9C4E",
+     "#FFB25F"
+    ],
+    [
+     "#8CB86A",
+     "#6E9C4E",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle a mangé la bougie.",
+   "rond": true,
+   "saison": "automne",
+   "lum": [
+    0,
+    0.25,
+    0.3,
+    0.9,
+    3.2,
+    "#ffb25f"
+   ]
+  },
+  "panier_moisson": {
+   "nom": "Panier de moisson",
+   "genre": "m",
+   "cat": "saison",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.5,
+    0.5
+   ],
+   "h": 0.54,
+   "prix": 90,
+   "niv": 1,
+   "recette": {
+    "ble": 2,
+    "courge": 1,
+    "branche": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Tout l'automne dans deux anses.",
+   "petit": true,
+   "saison": "automne"
+  },
+  "oeuf_fleuri": {
+   "nom": "Grand œuf fleuri",
+   "genre": "m",
+   "cat": "saison",
+   "lieu": "partout",
+   "style": "",
+   "glb": "petit",
+   "taille": [
+    0.65,
+    0.65
+   ],
+   "h": 0.69,
+   "prix": 90,
+   "niv": 1,
+   "recette": {
+    "tulipe": 2,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il n'a pas encore éclos. On attend.",
+   "rond": true,
+   "saison": "printemps"
+  },
+  "barbecue": {
+   "nom": "Barbecue",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    0.84,
+    0.56
+   ],
+   "h": 0.59,
+   "prix": 170,
+   "niv": 9,
+   "recette": {
+    "minerai": 4
+   },
+   "var": [
+    [
+     "#E05A4E",
+     "#8A6248",
+     "#FFD35C"
+    ],
+    [
+     "#3F6E8F",
+     "#8A6248",
+     "#FFD35C"
+    ],
+    [
+     "#5B5870",
+     "#C79A6B",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Les saucisses sont à tout le monde.",
+   "rond": true,
+   "lum": [
+    0,
+    0.7,
+    0,
+    0.7,
+    2.8,
+    "#ff9d4d"
+   ]
+  },
+  "four_pierre": {
+   "nom": "Four à pain",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.08,
+    0.94
+   ],
+   "h": 1.08,
+   "prix": 360,
+   "niv": 11,
+   "recette": {
+    "caillou": 14,
+    "argile": 6
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "L'île entière sait quand il est chaud.",
+   "lum": [
+    0,
+    0.5,
+    0.6,
+    1.1,
+    3.6,
+    "#ff9d4d"
+   ]
+  },
+  "etal": {
+   "nom": "Étal de marché",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.6,
+    0.97
+   ],
+   "h": 1.49,
+   "prix": 260,
+   "niv": 10,
+   "recette": {
+    "bois": 8,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Goûter n'est pas voler. Enfin, une fois."
+  },
+  "nappe": {
+   "nom": "Nappe de pique-nique",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "dehors_decor",
+   "taille": [
+    1.5,
+    1.2
+   ],
+   "h": 0.55,
+   "prix": 100,
+   "niv": 5,
+   "recette": {
+    "fibre": 6,
+    "pomme": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Le gâteau est surveillé de près.",
+   "plat": true
+  },
+  "banc": {
+   "nom": "Banc",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    1.36,
+    0.52
+   ],
+   "h": 0.74,
+   "prix": 90,
+   "niv": 2,
+   "recette": {
+    "bois": 4
+   },
+   "var": [],
+   "desc": "Il a vu plus de couchers de soleil que toi.",
+   "assise": [
+    [
+     -0.32,
+     0.0,
+     0,
+     0.035
+    ],
+    [
+     0.32,
+     0.0,
+     0,
+     0.035
+    ]
+   ],
+   "boite": [
+    0.68,
+    0.2
+   ]
+  },
+  "lampadaire": {
+   "nom": "Lampadaire-clochette",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    0.75,
+    0.4
+   ],
+   "h": 2.2,
+   "prix": 130,
+   "niv": 5,
+   "recette": {
+    "minerai": 1,
+    "bois": 1,
+    "poussiere_etoile": 1
+   },
+   "var": [],
+   "desc": "Une fleur qui s'ouvre quand le soleil se ferme.",
+   "rond": true,
+   "rayon": 0.13,
+   "lum": [
+    0.53,
+    1.72,
+    0,
+    1.25,
+    5.6,
+    "#ffe0a0"
+   ]
+  },
+  "cloture": {
+   "nom": "Clôture de bois",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    1.34,
+    0.12
+   ],
+   "h": 0.62,
+   "prix": 20,
+   "niv": 2,
+   "recette": {
+    "branche": 3
+   },
+   "var": [],
+   "desc": "Deux planches et de la bonne volonté.",
+   "rang": 1.24,
+   "boite": [
+    0.66,
+    0.06
+   ]
+  },
+  "caisse": {
+   "nom": "Caisse",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    0.54,
+    0.54
+   ],
+   "h": 0.45,
+   "prix": 40,
+   "niv": 2,
+   "recette": {
+    "bois": 2
+   },
+   "var": [],
+   "desc": "Il y a sûrement quelque chose dedans. Ou pas.",
+   "surface": 0.43
+  },
+  "rondin": {
+   "nom": "Rondin",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    1.28,
+    0.36
+   ],
+   "h": 0.37,
+   "prix": 45,
+   "niv": 2,
+   "recette": {
+    "bois": 2
+   },
+   "var": [],
+   "desc": "Le meilleur siège pour regarder un feu.",
+   "assise": [
+    [
+     -0.28,
+     0,
+     0,
+     0.105
+    ],
+    [
+     0.28,
+     0,
+     0,
+     0.105
+    ]
+   ],
+   "boite": [
+    0.62,
+    0.17
+   ]
+  },
+  "feu": {
+   "nom": "Feu de camp",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    1.2,
+    1.2
+   ],
+   "h": 0.4,
+   "prix": 90,
+   "niv": 3,
+   "recette": {
+    "branche": 4,
+    "caillou": 6
+   },
+   "var": [],
+   "desc": "Il fait les ombres et les amitiés.",
+   "rond": true,
+   "rayon": 0.52,
+   "lum": [
+    0,
+    0.75,
+    0,
+    1.9,
+    6.2,
+    "#ff9d4d"
+   ],
+   "flamme": [
+    0,
+    0.05,
+    0,
+    1.0
+   ],
+   "jour": 0.9,
+   "son": "feu"
+  },
+  "telescope": {
+   "nom": "Longue-vue",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    0.85,
+    0.85
+   ],
+   "h": 1.2,
+   "prix": 260,
+   "niv": 9,
+   "recette": {
+    "minerai": 3,
+    "cristal": 1
+   },
+   "var": [],
+   "desc": "Pour voir de près ce qui est loin, et inversement.",
+   "rond": true,
+   "rayon": 0.34,
+   "action": "telescope"
+  },
+  "panneau": {
+   "nom": "Poteau indicateur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    0.9,
+    0.9
+   ],
+   "h": 1.65,
+   "prix": 70,
+   "niv": 3,
+   "recette": {
+    "bois": 3
+   },
+   "var": [],
+   "desc": "Il connaît le chemin, mais il aime qu'on demande.",
+   "rond": true,
+   "rayon": 0.14
+  }
+ }
+}

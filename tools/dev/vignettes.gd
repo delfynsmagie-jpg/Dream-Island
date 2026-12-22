@@ -1,6 +1,6 @@
 extends Node3D
 ## Photographie chaque objet et chaque option d'apparence pour fabriquer les vignettes de l'interface.
-## godot --path . res://tools/dev/vignettes.tscn
+## godot --path . res://tools/dev/vignettes.tscn -- [objets,tenue,visages,meubles] [filtre]
 
 var vp: SubViewport
 var cam: Camera3D
@@ -35,9 +35,17 @@ func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("night", 0.0)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/objets"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/tenue"))
-	await _items()
-	await _wardrobe()
-	await _faces()
+	var a := OS.get_cmdline_user_args()
+	var what: PackedStringArray = (a[0] if a.size() > 0 else "objets,tenue,visages,meubles").split(",")
+	var only: String = a[1] if a.size() > 1 else ""
+	if "objets" in what:
+		await _items()
+	if "tenue" in what:
+		await _wardrobe()
+	if "visages" in what:
+		await _faces()
+	if "meubles" in what:
+		await _furniture(only)
 	print("VIGNETTES ", n)
 	get_tree().quit()
 
@@ -50,7 +58,7 @@ func _clear() -> void:
 
 func _shoot(path: String, size: float, at: Vector3, dir: Vector3, out := 160) -> void:
 	cam.size = size
-	cam.look_at_from_position(at + dir.normalized() * 3.0, at)
+	cam.look_at_from_position(at + dir.normalized() * 6.0, at)
 	for i in 3:
 		await get_tree().process_frame
 	var im := vp.get_texture().get_image()
@@ -100,6 +108,64 @@ func _items() -> void:
 		root.add_child(node)
 		var s := bb.size.length() * (0.94 if not it.mesh.begins_with("fleur_") else 0.98)
 		await _shoot("res://assets/icons/objets/%s.png" % id, s, bb.get_center(), Vector3(0.15, 0.55, 1.0))
+
+
+func _furniture(only: String) -> void:
+	## Meubles et objets à poser : couleur d'origine, trois quarts, lumières allumées.
+	var all: Dictionary = Db.read_json("res://data/meubles.json").objets
+	var meshes := {}
+	for id in all:
+		var it: Dictionary = all[id]
+		if only != "" and not String(id).contains(only) and it.cat != only and it.glb != only:
+			continue
+		var path := "res://assets/models/%s.glb" % (it.glb if it.glb == "decors" else "meubles_" + it.glb)
+		if not meshes.has(path):
+			meshes[path] = {}
+			var inst: Node = load(path).instantiate()
+			for m in inst.find_children("*", "MeshInstance3D", true, false):
+				meshes[path][String(m.name)] = m.mesh
+			inst.free()
+		_clear()
+		var mesh: Mesh = meshes[path][id]
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/objet.gdshader")
+		var v: Array = it.var[0] if not it.var.is_empty() else ["#ffffff", "#ffffff", "#ffffff"]
+		for k in 3:
+			m.set_shader_parameter(["teinte_a", "teinte_b", "teinte_c"][k], Color(v[k]))
+		m.set_shader_parameter("lueur_jour", 0.55 if it.has("lum") else 0.0)
+		mi.material_override = m
+		root.add_child(mi)
+		if it.has("tourne"):
+			var w := MeshInstance3D.new()
+			w.mesh = meshes[path][it.tourne[0]]
+			w.material_override = m
+			w.position = Vector3(it.tourne[1], it.tourne[2], it.tourne[3])
+			w.rotation.z = 0.5
+			root.add_child(w)
+		var bb := mesh.get_aabb()
+		if it.has("tourne"):
+			bb = bb.merge(AABB(Vector3(-0.72, 0.5, 0.4), Vector3(1.44, 1.44, 0.2)))
+		var dir := Vector3(0.62, 0.52, 1.0)
+		if it.lieu == "mur":
+			dir = Vector3(0.22, 0.10, 1.0)
+		elif it.get("plat", false):
+			dir = Vector3(0.35, 1.1, 1.0)
+		# cadrage : boîte englobante projetée sur l'écran
+		var f := -dir.normalized()
+		var r := f.cross(Vector3.UP).normalized()
+		var u := r.cross(f)
+		var lo := Vector2(INF, INF)
+		var hi := -lo
+		for k in 8:
+			var c := bb.get_endpoint(k)
+			var q := Vector2(c.dot(r), c.dot(u))
+			lo = lo.min(q)
+			hi = hi.max(q)
+		var mid := (lo + hi) * 0.5
+		var at := r * mid.x + u * mid.y
+		await _shoot("res://assets/icons/objets/%s.png" % id, maxf(hi.x - lo.x, hi.y - lo.y) * 1.06, at, dir)
 
 
 func _wardrobe() -> void:
