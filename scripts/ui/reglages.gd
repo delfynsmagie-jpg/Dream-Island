@@ -102,7 +102,7 @@ func _fill() -> void:
 						d.set_text("Toucher encore pour tout effacer")
 						Son.play("refus", -6.0))
 				_list.add_child(d)
-			_text("Dream Island %s. Prototype. Aucune connexion, aucune publicité, aucun achat.\nPolices Fredoka et Nunito (licence OFL). Moteur Godot (licence MIT)." % ProjectSettings.get_setting("application/config/version"))
+			_text("%s %s. Prototype. Aucune connexion, aucune publicité, aucun achat.\nPolices Fredoka et Nunito (licence OFL). Moteur Godot (licence MIT)." % [Style.game_name(), ProjectSettings.get_setting("application/config/version")])
 
 
 func _text(t: String) -> void:

@@ -91,16 +91,16 @@ jobs:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: reve-de-test
         run: |
           mkdir -p build
-          godot --headless --export-release "Android" build/dream-island.apk 2>&1 | tee export.log | tail -15
-          test -s build/dream-island.apk
+          godot --headless --export-release "Android" build/island-crossing.apk 2>&1 | tee export.log | tail -15
+          test -s build/island-crossing.apk
 
       - name: Contrôler l'APK
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/apksigner verify --verbose --print-certs build/dream-island.apk | head -12
-          $BT/aapt2 dump badging build/dream-island.apk | grep -E "^package|sdkVersion|targetSdk|native-code|launchable|uses-permission|application-label:" | tee build/fiche.txt
-          $BT/zipalign -c -P 16 -v 4 build/dream-island.apk | tail -1 | tee -a build/fiche.txt
-          unzip -v build/dream-island.apk | grep -E "\.so$" | awk '{print $1, $3, $8}' | tee -a build/fiche.txt
+          $BT/apksigner verify --verbose --print-certs build/island-crossing.apk | head -12
+          $BT/aapt2 dump badging build/island-crossing.apk | grep -E "^package|sdkVersion|targetSdk|native-code|launchable|uses-permission|application-label:" | tee build/fiche.txt
+          $BT/zipalign -c -P 16 -v 4 build/island-crossing.apk | tail -1 | tee -a build/fiche.txt
+          unzip -v build/island-crossing.apk | grep -E "\.so$" | awk '{print $1, $3, $8}' | tee -a build/fiche.txt
           ls -l build | tee -a build/fiche.txt
 
       - name: Fabriquer la version d'essai pour l'émulateur
@@ -179,17 +179,17 @@ jobs:
           VERSION: ${{ needs.fabrication.outputs.version }}
           ESSAI: ${{ needs.emulateur.result }}
         run: |
-          cp recu/apk/dream-island.apk dream-island.apk
+          cp recu/apk/island-crossing.apk island-crossing.apk
           {
-            echo "Prototype jouable de Dream Island pour Android."
+            echo "Prototype jouable d'Island Crossing pour Android."
             echo
-            echo "**Installer :** touche \`dream-island.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation."
+            echo "**Installer :** touche \`island-crossing.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation."
             echo
             echo "Essai automatique sur un Android virtuel : $([ "$ESSAI" = success ] && echo réussi || echo "à vérifier (résultat : $ESSAI)")."
             echo
             echo "Signature de test : cette version sert à essayer le jeu, pas à le publier sur un magasin."
           } > notes.md
-          gh release create "v$VERSION" dream-island.apk --title "Dream Island $VERSION" --notes-file notes.md --latest
+          gh release create "v$VERSION" island-crossing.apk --title "Island Crossing $VERSION" --notes-file notes.md --latest
 
       - name: Ranger les résultats dans la branche ci-results
         env:
@@ -198,7 +198,7 @@ jobs:
           mkdir -p ../resultats && cp -r recu/captures-emulateur ../resultats/captures 2>/dev/null || true
           cp recu/apk/fiche.txt ../resultats/ 2>/dev/null || true
           cd ../resultats
-          split -b 45M -d ../${{ github.event.repository.name }}/dream-island.apk apk.part-
+          split -b 45M -d ../${{ github.event.repository.name }}/island-crossing.apk apk.part-
           echo "Version $VERSION, commit ${{ github.sha }}, émulateur : ${{ needs.emulateur.result }}" > LISEZMOI.txt
           git init -q -b ci-results && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Résultats $VERSION"

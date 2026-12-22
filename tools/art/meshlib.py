@@ -1,4 +1,4 @@
-"""Dream Island - petite boite a outils de modelisation procedurale.
+"""Island Crossing - petite boite a outils de modelisation procedurale.
 
 Tout le contenu 3D du jeu est genere par du code (aucun modele achete ou copie) :
   * formes organiques douces par champs de distance (SDF) puis maillage + simplification,
@@ -645,7 +645,7 @@ def euler_quat(rx, ry, rz):
 # --------------------------------------------------------------------------- ecriture glTF
 class GLB:
     def __init__(self):
-        self.j = {"asset": {"version": "2.0", "generator": "Dream Island art tools"}, "scene": 0,
+        self.j = {"asset": {"version": "2.0", "generator": "Island Crossing art tools"}, "scene": 0,
                   "scenes": [{"nodes": []}], "nodes": [], "meshes": [], "accessors": [], "bufferViews": [],
                   "materials": [], "buffers": [{}]}
         self.b = bytearray()

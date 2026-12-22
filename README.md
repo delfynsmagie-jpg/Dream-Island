@@ -1,4 +1,4 @@
-# Dream Island
+# Island Crossing
 
 Un jeu mobile de vie sur une île, doux et vivant. *Quand un rêve est assez doux, il se met à flotter et devient une île.*
 
@@ -7,7 +7,7 @@ Prototype jouable sur Android : une île en 3D, un personnage à ton image, ta m
 ## Jouer
 
 1. Ouvre la page [Releases](../../releases/latest) depuis ton téléphone Android.
-2. Télécharge `dream-island.apk`, ouvre le fichier et autorise l'installation.
+2. Télécharge `island-crossing.apk`, ouvre le fichier et autorise l'installation.
 3. Au premier lancement, touche « Nouvelle partie ».
 
 Android 7 ou plus récent. Aucune connexion, aucune publicité, aucun achat. La partie reste sur le téléphone.

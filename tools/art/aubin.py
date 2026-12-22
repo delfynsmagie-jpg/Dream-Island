@@ -1,4 +1,4 @@
-"""Genere Aubin, renard reveur : premier habitant de Dream Island.
+"""Genere Aubin, renard reveur : premier habitant d'Island Crossing.
 
 Signature des habitants : chacun porte un morceau de ciel dans son pelage. Celui d'Aubin est l'aube,
 visible sur sa queue (degrade peche -> rose -> lavande, etoiles qui scintillent la nuit).

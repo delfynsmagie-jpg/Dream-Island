@@ -23,6 +23,16 @@ static var _icons := {}
 static var _theme: Theme
 
 
+static func game_name() -> String:
+	## Le nom du jeu vient d'un seul endroit : les réglages du projet.
+	return ProjectSettings.get_setting("application/config/name")
+
+
+static func de(nom: String) -> String:
+	## « de Mika », « d'Alix » : l'élision devant une voyelle.
+	return ("d'" if nom.left(1).to_lower() in "aàâeéèêiîïoôuùûyh" else "de ") + nom
+
+
 static func ts(px: int) -> int:
 	return int(round(px * float(Settings.get_v("text_scale"))))
 

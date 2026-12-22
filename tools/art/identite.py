@@ -97,57 +97,45 @@ class Letters:
         c.restore()
 
 
+def game_name():
+    """Le nom du jeu n'est ecrit qu'a un endroit : project.godot."""
+    import re
+    return re.search(r'config/name="([^"]+)"', open(os.path.join(ROOT, "project.godot"), encoding="utf-8").read()).group(1)
+
+
 def logo():
-    W, H = 1500, 640
+    W, H = 1700, 760
     s, c = surf(W, H)
     L = Letters(os.path.join(ROOT, "assets/fonts/Fredoka-SemiBold.ttf"))
     c.set_line_join(cairo.LINE_JOIN_ROUND)
     night, cream = rgb("#3b3167"), rgb("#fff6e4")
-    # lune qui berce le D, etoiles semees
-    rows = [("Dream", 300, 285, -0.045), ("Island", 300, 560, 0.035)]
+    words = game_name().split(" ", 1); words = words if len(words) == 2 else [words[0], ""]
+    span = lambda text, size: sum(L.width(ch, size) for ch in text) - size * 0.02 * max(0, len(text) - 1)
+    size_b = min(300, 300 * 1290 / max(1, span(words[1], 300))) if words[1] else 0
+    size_a = min(300, 300 * 980 / span(words[0], 300))
+    base_a, base_b = 292, 292 + size_b * 0.93
     glyphs = []
-    for text, size, base, arc in rows:
-        tw = sum(L.width(ch, size) for ch in text) - size * 0.02 * (len(text) - 1)
-        x = (W - tw) / 2 + (-70 if text == "Dream" else 60)
-        n = len(text)
+    for row, (text, size, base, shift) in enumerate(((words[0], size_a, base_a, 6), (words[1], size_b, base_b, 0))):
+        x = (W - span(text, size)) / 2 + shift; n = len(text)
         for i, ch in enumerate(text):
-            t = (i - (n - 1) / 2) / ((n - 1) / 2)
-            glyphs.append((ch, x, base + 18 * t * t - 9 + (6 if i % 2 else -4), size, 0.035 * t + (0.025 if i % 2 else -0.025), text, i))
+            t = (i - (n - 1) / 2) / max(1, (n - 1) / 2)
+            bow = -20 * (1 - t * t) if row == 0 else 0                                       # la premiere ligne fait une petite arche
+            glyphs.append((ch, x, base + bow + (6 if i % 2 else -5), size, 0.055 * t * (1 - row * 0.4) + (0.022 if i % 2 else -0.022), row))
             x += L.width(ch, size) - size * 0.02
     for width, col, dy in ((64, night, 14), (64, night, 0), (34, cream, 0)):
-        for ch, x, y, size, rot, text, i in glyphs:
-            c.new_path()
-            L.path(c, ch, x, y + dy, size, rot)
-            c.set_source_rgb(*col)
-            c.set_line_width(width)
-            c.stroke()
-    for ch, x, y, size, rot, text, i in glyphs:
-        c.new_path()
-        L.path(c, ch, x, y, size, rot)
+        for ch, x, y, size, rot, row in glyphs:
+            c.new_path(); L.path(c, ch, x, y + dy, size, rot); c.set_source_rgb(*col); c.set_line_width(width); c.stroke()
+    for ch, x, y, size, rot, row in glyphs:
+        c.new_path(); L.path(c, ch, x, y, size, rot)
         g = cairo.LinearGradient(0, y - size * 0.75, 0, y + size * 0.05)
-        cols = ("#ffd28a", "#ff9d86", "#e97fa6") if text == "Dream" else ("#8fd6f0", "#7f9df0", "#8a78e0")
-        for k, h in enumerate(cols):
-            g.add_color_stop_rgb(k / 2, *rgb(h))
-        c.set_source(g)
-        c.fill()
-        # reflet
-        c.save()
-        c.new_path()
-        L.path(c, ch, x, y, size, rot)
-        c.clip()
-        g = cairo.LinearGradient(0, y - size * 0.72, 0, y - size * 0.36)
-        g.add_color_stop_rgba(0, 1, 1, 1, 0.50)
-        g.add_color_stop_rgba(1, 1, 1, 1, 0.0)
-        c.set_source(g)
-        c.paint()
-        c.restore()
-    # l'etoile remplace le point du i absent : elle se pose sur le « I » et pres du « m »
-    soft_star(c, 1210, 118, 52, rgb("#ffd866"), 0.22, (night, 22))
-    soft_star(c, 1210, 118, 52, rgb("#ffd866"), 0.22, (cream, 9))
-    soft_star(c, 1210, 118, 52, rgb("#ffd866"), 0.22)
-    # croissant de lune a gauche
-    mx, my, mr = 226, 452, 100
-    d, r2 = 52, 78                                                                           # disque retire : decalage et rayon
+        for k, h in enumerate(("#ffd28a", "#ff9d86", "#e97fa6") if row == 0 else ("#8fd6f0", "#7f9df0", "#8a78e0")): g.add_color_stop_rgb(k / 2, *rgb(h))
+        c.set_source(g); c.fill()
+        c.save(); c.new_path(); L.path(c, ch, x, y, size, rot); c.clip()                     # reflet
+        g = cairo.LinearGradient(0, y - size * 0.72, 0, y - size * 0.36); g.add_color_stop_rgba(0, 1, 1, 1, 0.50); g.add_color_stop_rgba(1, 1, 1, 1, 0.0)
+        c.set_source(g); c.paint(); c.restore()
+    half = span(words[0], size_a) / 2; xl, xr = W / 2 - half, W / 2 + half
+    # croissant de lune a gauche, etoile a droite de la premiere ligne
+    mx, my, mr = xl - 118, 214, 92; d, r2 = 48, 72                                           # disque retire : decalage et rayon
     x0 = (d * d + mr * mr - r2 * r2) / (2 * d); y0 = math.sqrt(mr * mr - x0 * x0)
     t1 = math.atan2(y0, x0); t2 = math.atan2(y0, x0 - d)
     c.save(); c.translate(mx, my); c.rotate(-0.42)
@@ -155,9 +143,10 @@ def logo():
         c.new_path(); c.arc(0, 0, mr, t1, 2 * math.pi - t1); c.arc_negative(d, 0, r2, 2 * math.pi - t2, t2); c.close_path()
         c.set_source_rgb(*col); c.set_line_width(w); c.stroke_preserve(); c.fill()
     c.restore()
-    for x, y, r, a in ((1318, 236, 15, 0.1), (1342, 500, 20, 0.5)):
-        if r:
-            soft_star(c, x, y, r, cream, a, (night, 9))
+    sx, sy = xr + 104, 196
+    soft_star(c, sx, sy, 58, rgb("#ffd866"), 0.22, (night, 22)); soft_star(c, sx, sy, 58, rgb("#ffd866"), 0.22, (cream, 9)); soft_star(c, sx, sy, 58, rgb("#ffd866"), 0.22)
+    for x, y, r, a in ((sx + 118, sy + 62, 18, 0.3), (sx + 92, sy - 74, 14, 0.1), (mx - 128, my + 66, 16, 0.5)):
+        soft_star(c, x, y, r, cream, a, (night, 9))
     im = to_pil(s)
     # ombre douce
     a = im.split()[3].filter(ImageFilter.GaussianBlur(14))

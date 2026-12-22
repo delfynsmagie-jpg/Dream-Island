@@ -29,7 +29,7 @@ func _build() -> void:
 	var side := VBoxContainer.new()
 	side.name = "Cote"
 	side.add_theme_constant_override("separation", 14)
-	side.add_child(Style.title(Jeu.state.island, 36))
+	side.add_child(Style.title("L'île " + Style.de(Jeu.state.name), 36))
 	for p in places:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)

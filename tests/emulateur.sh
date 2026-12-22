@@ -1,8 +1,8 @@
 #!/bin/bash
 # Lance le jeu sur l'émulateur Android de GitHub : d'abord la vraie APK, puis le parcours automatique.
 OUT=captures-emulateur
-VRAI=com.delfynsmagie.dreamisland.prototype
-ESSAI=com.delfynsmagie.dreamisland.essai
+VRAI=com.delfynsmagie.ile.prototype
+ESSAI=com.delfynsmagie.ile.essai
 mkdir -p $OUT
 adb wait-for-device
 adb shell wm size 720x1600
@@ -12,7 +12,7 @@ adb shell getprop ro.product.cpu.abilist | tee $OUT/appareil.txt
 adb shell getprop ro.build.version.release | tee -a $OUT/appareil.txt
 
 echo "== La vraie application"
-adb install -r build/dream-island.apk | tee -a $OUT/appareil.txt
+adb install -r build/island-crossing.apk | tee -a $OUT/appareil.txt
 adb logcat -c
 adb shell monkey -p $VRAI -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 for i in 1 2 3 4 5 6; do

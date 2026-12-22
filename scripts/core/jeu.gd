@@ -19,7 +19,7 @@ var has_save := false
 
 static func new_state() -> Dictionary:
 	return {
-		"version": VERSION, "created": "", "name": "", "island": "Dream Island", "look": {}, "started": false,
+		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
 		"hour": 8.0, "day": 1, "real_day": 0, "pos": [], "inside": false,
 		"bag": [], "seen_items": [], "flags": {}, "quests": {}, "outfits": [], "saved_looks": [null, null, null, null, null, null],
 		"friends": {}, "talked": {}, "gifts": {}, "world": {"flowers": [], "shore": [], "drops": [], "mushrooms": [], "fruits": {}, "seed": 1},
@@ -106,7 +106,7 @@ func _fill(d: Dictionary, base: Dictionary) -> void:
 
 
 func _sum(s: String) -> String:
-	return (s + "|dream-island|" + str(s.length())).sha256_text().left(24)
+	return (s + "|ile|" + str(s.length())).sha256_text().left(24)
 
 
 # --- sac ------------------------------------------------------------------------------------

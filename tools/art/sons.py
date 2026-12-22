@@ -1,4 +1,4 @@
-"""Bande-son originale de Dream Island, entierement synthetisee (aucun echantillon externe).
+"""Bande-son originale d'Island Crossing, entierement synthetisee (aucun echantillon externe).
 
 Musiques : theme de l'aube (titre), journee, nuit, melodie d'ocarina. Ambiances et bruitages.
 """

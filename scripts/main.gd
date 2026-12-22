@@ -1521,7 +1521,7 @@ func _go_back() -> void:
 	if mode == Mode.JEU and not _busy:
 		_open_settings()
 	elif mode == Mode.TITRE:
-		var q := Question.new("Quitter Dream Island ?", "L'île t'attendra, promis.", "Quitter", "Rester")
+		var q := Question.new("Quitter %s ?" % Style.game_name(), "L'île t'attendra, promis.", "Quitter", "Rester")
 		q.answered.connect(func(ok: bool) -> void:
 			if ok:
 				get_tree().quit())
