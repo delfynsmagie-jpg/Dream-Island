@@ -326,8 +326,6 @@ func _create() -> void:
 	player.teleport(spot, Vector2(0, 1))
 	player.avatar.apply_look(look)
 	player.avatar.play_loop("idle", 0.0)
-	_creator_shot(false)
-	cam.shot_now()
 	_creator = Createur.new(look, true)
 	_wire_creator()
 	_creator.done.connect(_on_created)
@@ -337,7 +335,10 @@ func _create() -> void:
 		_show_title())
 	layer.add_child(_creator)
 	panel = _creator
-	await _frames(2)
+	await _frames(1)
+	_creator_shot(false)
+	cam.shot_now()
+	await _frames(1)
 	await voile.open()
 	player.avatar.play_action("wave")
 	player.avatar.set_expression("content", 2.5)
@@ -367,7 +368,10 @@ func _creator_shot(close_up: bool) -> void:
 	var right := Vector3(front.z, 0, -front.x)
 	var d := 2.35 if close_up else 3.9
 	var h := 0.66 if close_up else 0.42
-	var shift := right * d * 0.37
+	# décalage calculé d'après la forme de l'écran : téléphone allongé ou tablette
+	var view := get_viewport().get_visible_rect().size
+	var left := _creator.panel_left() if _creator else 0.5
+	var shift := right * d * tan(deg_to_rad(17.0)) * (view.x / maxf(view.y, 1.0)) * (1.0 - left) * 1.06
 	cam.set_shot(p + front * d + Vector3(0, h + d * 0.10, 0) + shift, p + Vector3(0, h, 0) + shift, 34.0)
 
 
@@ -1035,8 +1039,8 @@ func _open_dressing() -> void:
 	Son.play("ui_ouvrir", -6.0)
 	var before: Dictionary = Jeu.state.look.duplicate(true)
 	player.teleport(room.fitting_spot, Vector2(0.10, 1))
-	_creator_shot(false)
 	_creator = Createur.new(before, false)
+	_creator.ready.connect(func() -> void: _creator_shot.call_deferred(false))
 	_wire_creator()
 	_creator.done.connect(func(l: Dictionary) -> void:
 		l.erase("name")

@@ -302,7 +302,7 @@ func _process(delta: float) -> void:
 	_clock_icon.texture = Style.icon(ic)
 	_clock_icon.modulate = {"aube": Color("#ff9f7a"), "lune": Style.LAVANDE}.get(ic, Color("#f7b531"))
 	if _fps.visible:
-		_fps.text = "%d i/s" % Engine.get_frames_per_second()
+		_fps.text = "%d images par seconde, qualité %s" % [Engine.get_frames_per_second(), Settings.QUALITY_NAMES[int(Settings.get_v("quality"))]]
 
 
 # --- toucher ----------------------------------------------------------------------------------

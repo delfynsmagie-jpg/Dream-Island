@@ -93,6 +93,11 @@ func _ready() -> void:
 	_refresh_ok()
 
 
+func panel_left() -> float:
+	## Bord gauche du panneau, en fraction de l'écran : le personnage se cadre dans la place restante.
+	return _panel.position.x / size.x if size.x > 0.0 and _panel.position.x > 0.0 else 0.5
+
+
 func _layout() -> void:
 	var m := Style.safe_margins(self)
 	var pw := clampf(size.x * 0.49, 640.0, 820.0)
