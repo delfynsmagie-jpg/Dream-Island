@@ -275,6 +275,15 @@ func piece(opt: Dictionary) -> void:
 	add_child(r)
 	r.build(opt.get("lieu", "maison:salon"), av)
 	r.apply(day.night, day.sky_color)
+	if r.plan.has("tenancier"):
+		for id in Db.habitants:
+			if Db.habitants[id].get("lieu", "") == r.lieu:
+				var h := HabitantRig.new()
+				add_child(h)
+				h.build(Db.habitants[id])
+				h.position = Interieur.ORIGIN + Vector3(r.plan.tenancier[0], 0, r.plan.tenancier[1])
+				h.rotation_degrees.y = r.plan.tenancier[2]
+				h.play_loop("idle", 0.0)
 	var k := pow(r.rz / 2.53, 0.75)
 	var at := Interieur.ORIGIN + Vector3(opt.get("cx", 0.0), opt.get("cy", 0.95), opt.get("cz", -0.25 * k))
 	var yaw := deg_to_rad(opt.get("cyaw", 0.0))

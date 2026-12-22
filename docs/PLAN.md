@@ -67,14 +67,14 @@ Une partie du prototype est convertie automatiquement (version 1 → 2), sans ri
 ## 5. Phases
 
 ### Phase 3 — Construction (version 0.3)
-- [ ] État v2, conversion, monde construit depuis la partie (arbres, fleurs, buissons, rochers retirables)
-- [ ] Obstacles et chemins recalculés par zone
-- [ ] Mode construction : caméra, catalogue, aperçu vert ou rouge avec la raison, rotation, couleurs, déplacer, ranger, annuler (20)
-- [ ] Objets d'extérieur et meubles (9 styles), générateur `tools/art/meubles.py`
-- [ ] Chemins peints (5 styles), relief (lever, creuser, aplanir), ponts
-- [ ] Bâtiments à chapeau, générateur `tools/art/batiments.py`
-- [ ] Maison : pièces à débloquer, papiers peints, sols, meubles libres, extérieur qui grandit
-- [ ] Établi, recettes, matériaux, réserve
+- [x] État v2, conversion, monde construit depuis la partie (arbres, fleurs, buissons, rochers retirables)
+- [x] Obstacles et chemins recalculés par zone
+- [x] Mode construction : caméra, catalogue, aperçu vert ou rouge avec la raison, rotation, couleurs, déplacer, ranger, annuler (20)
+- [x] Objets d'extérieur et meubles (9 styles), générateur `tools/art/meubles.py`
+- [x] Chemins peints (5 styles), relief (lever, creuser, aplanir), ponts
+- [x] Bâtiments à chapeau, générateur `tools/art/batiments.py`
+- [x] Maison : pièces à débloquer, papiers peints, sols, meubles libres, extérieur qui grandit
+- [x] Établi, recettes, matériaux, réserve
 
 ### Phase 4 — Vie et activités (0.4)
 - [ ] Saisons et météo (rendu, sons, effets sur le monde)
