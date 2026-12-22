@@ -36,6 +36,9 @@ void vertex() {
 		float t = clamp(dot(c - oeil, vers) / max(dot(vers, vers), 0.001), 0.0, 1.0);
 		float d = distance(c, oeil + vers * t);
 		gene = smoothstep(couronne * taille + 0.7, couronne * taille - 0.1, d) * smoothstep(2.2, 3.4, distance(origin.xz, player_pos.xz)) * 1.1;
+	} else {
+		// un buisson colle a la camera s'efface d'un bloc, sans se couvrir de points
+		gene = smoothstep(3.4, 2.7, distance(CAMERA_POSITION_WORLD, origin + vec3(0.0, 0.4, 0.0))) * 1.1;
 	}
 #ifdef LOINTAIN
 	if (gene > 0.5 && !IN_SHADOW_PASS) {
@@ -46,7 +49,7 @@ void vertex() {
 
 void fragment() {
 #ifndef LOINTAIN
-	if (!IN_SHADOW_PASS && max(gene, see_through(wpos, CAMERA_POSITION_WORLD)) > dither4(FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && max(gene, see_through(wpos, CAMERA_POSITION_WORLD, couronne > 0.0 ? 1.0 : 0.45)) > dither4(FRAGCOORD.xy)) {
 		discard;
 	}
 #endif

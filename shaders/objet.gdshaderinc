@@ -25,7 +25,7 @@ void vertex() {
 void fragment() {
 #ifdef TRAVERSANT
 	float voile = effacement * smoothstep(0.34, 0.46, haut) * 1.1;
-	if (!IN_SHADOW_PASS && max(voile, see_through(wpos, CAMERA_POSITION_WORLD)) > dither4(FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && max(voile, see_through(wpos, CAMERA_POSITION_WORLD, 1.0)) > dither4(FRAGCOORD.xy)) {
 		discard;
 	}
 #endif
