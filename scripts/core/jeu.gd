@@ -19,7 +19,7 @@ const STACK := 99
 const LEVEL_MAX := 30
 const TO_RESERVE := ["meuble", "plant", "pousse"]      ## ce qui va directement à la réserve
 
-var state := new_state()
+var state := {}                       ## remplie au démarrage, une fois la base de contenu lue
 var has_save := false
 var visite := {}                     ## île d'un ami pendant une visite, vide sinon
 var slot := ""                       ## suffixe de fichier : « » pour la vraie partie, « _vitrine » pour l'île vitrine
@@ -41,7 +41,7 @@ static func new_state() -> Dictionary:
 		"missions": {}, "objectifs": {}, "collection": {}, "musee": {}, "courrier": [], "succes": {}, "records": {}, "effets": {},
 		"boutique": {}, "calendrier": {}, "profil": {"badge": "", "titre": "", "fond": 0, "phrase": ""},
 		"amis": {}, "bloques": [], "permis": {"entrer": "amis", "toucher": false},
-		"world": {},
+		"world": Monde.nouveau(1),
 		"stats": {"steps": 0.0, "picked": 0, "days": 1, "gifts": 0, "talks": 0, "play_seconds": 0.0},
 	}
 
@@ -113,6 +113,7 @@ func use_slot(s: String) -> void:
 func _migrate(d: Dictionary) -> Dictionary:
 	## Complète une ancienne sauvegarde avec les champs ajoutés depuis.
 	var base := new_state()
+	base.erase("world")                # sinon un arbre retiré par le joueur reviendrait à chaque chargement
 	_whole_numbers(d)
 	if int(d.get("version", 1)) < 2:
 		d.world = Monde.depuis_v1(d.get("world", {}))

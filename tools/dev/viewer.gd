@@ -70,6 +70,8 @@ func avatars(opt: Dictionary) -> void:
 		av.set_expression(looks[i].get("expr", opt.get("expr", "neutre")))
 		var an: String = looks[i].get("anim", opt.get("anim", "idle"))
 		av.play_loop(an, 0.0)
+		if looks[i].has("tool"):
+			av.hold_tool(looks[i].tool)
 		if av.has_anim(an):
 			av.anim.play(an, 0.0)
 			av.anim.seek(looks[i].get("t", opt.get("t", 0.4)), true)
@@ -123,7 +125,9 @@ func ile(opt: Dictionary) -> void:
 		wm.setup(w.data)
 		var pl := Places.new()
 		w.add_child(pl)
-		pl.build(w, wm, Interactions.new())
+		var li := Lumieres.new()
+		w.add_child(li)
+		pl.build(w, wm, Interactions.new(), li)
 	day.apply(opt.get("hour", 10.0))
 	var p: Array = opt.get("pos", [-9.6, 4.2])
 	var g := w.ground_pos(p[0], p[1])
@@ -197,6 +201,15 @@ func batiments(opt: Dictionary) -> void:
 	for i in ids.size():
 		var c: Array = pts[ids[i]].var[int(opt.get("v", 0)) % pts[ids[i]].var.size()]
 		var mat := Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2])})
+		if ids[i] == "maison":
+			# la maison et ses agrandissements, un niveau de plus à chaque exemplaire
+			for n in ["maison"] + range(2, int(opt.get("niveau", 1 + i * 2)) + 1):
+				var m := MeshInstance3D.new()
+				m.mesh = Modeles.mesh("maison", "maison") if n is String else Modeles.mesh("maison_plus", "plus%d" % n)
+				m.material_override = mat
+				m.position = Vector3((i % cols) * float(opt.get("gap", 10.0)), 0, 0)
+				add_child(m)
+			continue
 		for n in Modeles.all("bat_" + ids[i]):
 			if n.ends_with("_ombre"):
 				continue
@@ -218,6 +231,7 @@ func batiments(opt: Dictionary) -> void:
 
 
 func piece(opt: Dictionary) -> void:
+	## Une pièce de la maison ou un lieu public : {"lieu": "boutique", "hour": 10, "pos": [x, z]}
 	cam = Camera3D.new()
 	cam.fov = opt.get("fov", 42)
 	add_child(cam)
@@ -226,20 +240,24 @@ func piece(opt: Dictionary) -> void:
 	add_child(day)
 	day.apply(opt.get("hour", 10.0))
 	day.indoor = true
-	var r := Room.new()
-	add_child(r)
-	r.build()
-	r.apply(day.night, day.sky_color)
+	if opt.has("niveau"):
+		Jeu.state.world.maison.niveau = int(opt.niveau)
+		for k in Plans.PIECES:
+			Plans.open_piece(k)
 	var av := Avatar.new()
 	add_child(av)
 	var p: Array = opt.get("pos", [-0.1, 0.5])
-	av.position = Room.ORIGIN + Vector3(p[0], opt.get("y", 0.0), p[1])
+	av.position = Interieur.ORIGIN + Vector3(p[0], opt.get("y", 0.0), p[1])
 	av.rotation_degrees.y = opt.get("yaw", 20.0)
 	av.play_loop(opt.get("anim", "idle"), 0.0)
-	av.set_expression(opt.get("expr", "neutre"))
-	var at := Room.ORIGIN + Vector3(opt.get("cx", 0.0), opt.get("cy", 0.92), opt.get("cz", -0.2))
+	var r := Interieur.new()
+	add_child(r)
+	r.build(opt.get("lieu", "maison:salon"), av)
+	r.apply(day.night, day.sky_color)
+	var k := pow(r.rz / 2.53, 0.75)
+	var at := Interieur.ORIGIN + Vector3(opt.get("cx", 0.0), opt.get("cy", 0.95), opt.get("cz", -0.25 * k))
 	var yaw := deg_to_rad(opt.get("cyaw", 0.0))
 	var pitch := deg_to_rad(opt.get("cpitch", 26.0))
-	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(opt.get("dist", 7.2)), at)
+	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(opt.get("dist", 7.2 * k)), at)
 	for i in 30:
 		await get_tree().process_frame

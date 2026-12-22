@@ -33,6 +33,9 @@ var base_blush := 0.4
 var base_brow := Vector4(0.026, 0.0046, 0.0085, 0.0)
 var base_brow_y := 0.262
 
+var tool_id := ""                    ## outil tenu en main
+
+var _tool: MeshInstance3D
 var _action := ""
 var _expr_left := 0.0
 var _cur := {"lids": Vector2(1, 1), "slant": 0.0, "brow_y": 0.0, "brow_a": 0.0, "smile": 1.0, "open": 0.0, "blush": 0.0, "iris": 1.0}
@@ -113,6 +116,37 @@ func _on_animation_finished(n: StringName) -> void:
 		if has_anim(base_loop):
 			anim.play(base_loop, 0.22)
 		action_finished.emit(String(n))
+
+
+# --- outil tenu -----------------------------------------------------------------------------
+
+## inclinaison de l'outil dans la main, en degrés : [avant, côté], puis décalage
+const HOLD := {
+	"hache": [62.0, 0.0], "pioche": [62.0, 0.0], "marteau": [70.0, 0.0], "pelle": [20.0, 0.0], "arrosoir": [90.0, 0.0], "canne": [44.0, 0.0], "filet": [58.0, 0.0],
+}
+
+
+func hold_tool(id: String) -> void:
+	## Fait apparaître un outil dans la main droite ; « » le range.
+	tool_id = id
+	if id == "":
+		if _tool:
+			_tool.visible = false
+		return
+	if _tool == null:
+		var hand := BoneAttachment3D.new()
+		hand.name = "Main"
+		skeleton.add_child(hand)
+		hand.bone_name = "RightHand"
+		_tool = MeshInstance3D.new()
+		_tool.material_override = Modeles.objet()
+		_tool.layers = 1 | 4
+		hand.add_child(_tool)
+	_tool.mesh = Modeles.mesh("outils", id)
+	var h: Array = HOLD.get(id, [70.0, 0.0])
+	_tool.rotation_degrees = Vector3(h[0], 0, h[1])
+	_tool.position = Vector3(-0.012, -0.045, 0.018)
+	_tool.visible = true
 
 
 # --- visage ---------------------------------------------------------------------------------

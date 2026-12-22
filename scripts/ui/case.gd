@@ -14,6 +14,8 @@ var selected := false:
 var empty := false
 var locked := false
 var cap := ""
+var dim := false                     ## image estompée, mais l'élément reste consultable
+var mark := ""                       ## petite icône en coin (nouveau, favori, offert)
 var tint := Color.WHITE
 
 var _from := Vector2.INF
@@ -73,7 +75,7 @@ func _draw() -> void:
 	var bg := Color.WHITE if not empty else Color(Style.SABLE, 0.55)
 	draw_style_box(Style.box(bg, 16 if small else 26, 0, 0, 5 if selected else 3, Style.LAVANDE if selected else Color(Style.SABLE, 0.9)), r)
 	if tex:
-		draw_texture_rect(tex, r.grow(-9 if tint == Color.WHITE else -28), false, Color(tint, 0.35 if locked else 1.0))
+		draw_texture_rect(tex, r.grow(-9 if tint == Color.WHITE else -28), false, Color(tint, 0.35 if locked or dim else 1.0))
 	if count > 1:
 		var s := "×%d" % count
 		var fs := 22
@@ -81,6 +83,9 @@ func _draw() -> void:
 		var br := Rect2(r.end - Vector2(w + 18, 32), Vector2(w + 14, 28))
 		draw_style_box(Style.box(Style.NUIT, 14, 0, 0), br)
 		draw_string(Style.F_TITRE, br.position + Vector2(7, 21), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+	if mark != "":
+		draw_circle(r.position + Vector2(17, 17), 15, Style.CORAIL, true, -1, true)
+		draw_texture_rect(Style.icon(mark), Rect2(r.position + Vector2(6, 6), Vector2(22, 22)), false, Color.WHITE)
 	if cap != "":
 		var fs := 18
 		var w := Style.F_FORT.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

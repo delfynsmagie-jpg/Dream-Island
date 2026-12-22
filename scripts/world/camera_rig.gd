@@ -37,13 +37,17 @@ func _ready() -> void:
 	cam.make_current()
 
 
-func enter_room(center: Vector3) -> void:
-	_saved = [yaw, pitch, dist]
+func enter_room(center: Vector3, depth := 2.53, already := false) -> void:
+	if not already:
+		_saved = [yaw, pitch, dist]
 	indoor = true
 	room_center = center
+	# plus la pièce est grande, plus la caméra recule et suit le joueur
+	_room_k = pow(depth / 2.53, 0.75)
+	_hold = clampf(0.62 - (depth - 2.53) * 0.16, 0.20, 0.62)
 	yaw = 0.0
 	pitch = 0.46
-	dist = 7.2
+	dist = 7.2 * _room_k
 
 
 func leave_room() -> void:
@@ -54,9 +58,43 @@ func leave_room() -> void:
 		dist = _saved[2]
 
 
+var free := false                    ## mode construction : la caméra suit un point que l'on déplace au doigt
+var _free_saved := []
+
+
+func start_free(t: Node3D, in_room: bool) -> void:
+	_free_saved = [target, yaw, pitch, dist]
+	free = true
+	target = t
+	pitch = 0.98 if not in_room else 0.80
+	dist = 13.0 if not in_room else 7.4 * _room_k
+
+
+func stop_free() -> void:
+	if not free:
+		return
+	free = false
+	target = _free_saved[0]
+	yaw = _free_saved[1]
+	pitch = _free_saved[2]
+	dist = _free_saved[3]
+
+
+func pan(rel: Vector2, limit: Rect2) -> void:
+	## Déplace le point suivi : le sol reste sous le doigt.
+	var k := 2.0 * _dist * tan(deg_to_rad(_fov * 0.5)) / maxf(get_viewport().get_visible_rect().size.y, 1.0)
+	var r := Vector2(cos(_yaw), -sin(_yaw))
+	var f := Vector2(sin(_yaw), cos(_yaw))
+	var p := Vector2(target.global_position.x, target.global_position.z) - r * rel.x * k - f * rel.y * k / maxf(sin(_pitch), 0.4)
+	p = p.clamp(limit.position, limit.end)
+	target.global_position = Vector3(p.x, walk.height(p.x, p.y) if not indoor else 0.0, p.y)
+
+
 func _goal() -> Vector3:
+	if free:
+		return target.global_position + Vector3(0, 0.4, 0)
 	var p := target.global_position + Vector3(0, height_off, 0)
-	return p.lerp(room_center + Vector3(0, 0.95, -0.25), 0.62) if indoor else p
+	return p.lerp(room_center + Vector3(0, 0.95, -0.25 * _room_k), _hold) if indoor else p
 
 
 func snap() -> void:
@@ -72,11 +110,11 @@ func rotate_by(dx: float, dy: float) -> void:
 	pitch = clampf(pitch + dy, PITCH_MIN, PITCH_MAX)
 	if indoor:
 		yaw = clampf(yaw, -0.62, 0.62)
-		pitch = clampf(pitch, 0.22, 0.95)
+		pitch = clampf(pitch, 0.22, 0.95 if not free else 1.12)
 
 
 func zoom_by(f: float) -> void:
-	dist = clampf(dist * f, DIST_MIN if not indoor else 4.4, DIST_MAX if not indoor else 9.0)
+	dist = clampf(dist * f, DIST_MIN if not indoor else 4.4, (DIST_MAX if not free else 24.0) if not indoor else 9.0 * _room_k)
 
 
 func set_shot(pos: Vector3, at: Vector3, fov := 34.0) -> void:
@@ -134,6 +172,8 @@ func _place(_delta: float) -> void:
 
 
 var _saved := []
+var _room_k := 1.0
+var _hold := 0.62
 var _last := Transform3D()
 var _last_fov := 34.0
 

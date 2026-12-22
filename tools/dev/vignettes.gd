@@ -39,13 +39,15 @@ func _ready() -> void:
 	var what: PackedStringArray = (a[0] if a.size() > 0 else "objets,tenue,visages,meubles").split(",")
 	var only: String = a[1] if a.size() > 1 else ""
 	if "objets" in what:
-		await _items()
+		await _items(only)
 	if "tenue" in what:
 		await _wardrobe()
 	if "visages" in what:
 		await _faces()
 	if "meubles" in what:
 		await _furniture(only)
+	if "props" in what:
+		await _props(only)
 	print("VIGNETTES ", n)
 	get_tree().quit()
 
@@ -64,21 +66,17 @@ func _shoot(path: String, size: float, at: Vector3, dir: Vector3, out := 160) ->
 	var im := vp.get_texture().get_image()
 	im.convert(Image.FORMAT_RGBA8)
 	im.resize(out, out, Image.INTERPOLATE_LANCZOS)
-	im.save_png(ProjectSettings.globalize_path(path))
+	im.save_png(ProjectSettings.globalize_path(path) if path.begins_with("res://") else path)
 	n += 1
 
 
-func _items() -> void:
-	var meshes := {}
-	for f in ["fleurs", "objets"]:
-		var inst: Node = load("res://assets/models/%s.glb" % f).instantiate()
-		for m in inst.find_children("*", "MeshInstance3D", true, false):
-			meshes[String(m.name)] = m.mesh
-		inst.free()
+func _items(only := "") -> void:
 	for id in Db.items:
-		_clear()
 		var it: Dictionary = Db.items[id]
-		var mesh: Mesh = meshes[it.mesh]
+		if it.type == "meuble" or (only != "" and not String(id).contains(only) and it.type != only and it.glb != only):
+			continue
+		_clear()
+		var mesh: Mesh = Modeles.item(id)
 		var bb := mesh.get_aabb()
 		var node: GeometryInstance3D
 		if it.mesh.begins_with("fleur_"):
@@ -90,7 +88,7 @@ func _items() -> void:
 			mm.instance_count = 1
 			mm.set_instance_transform(0, Transform3D(Basis(Vector3.RIGHT, 0.25), Vector3.ZERO))
 			mm.set_instance_color(0, Color.WHITE)
-			mm.set_instance_custom_data(0, Color({"tulipe": "#ff6f7d", "cosmos": "#ff9ccb", "jacinthe": "#8f8cf5", "marguerite": "#ffffff"}[id]))
+			mm.set_instance_custom_data(0, Color(it.get("couleur", {"tulipe": "#ff6f7d", "cosmos": "#ff9ccb", "jacinthe": "#8f8cf5", "marguerite": "#ffffff"}.get(id, "#ffffff"))))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
 			var m := ShaderMaterial.new()
@@ -112,21 +110,12 @@ func _items() -> void:
 
 func _furniture(only: String) -> void:
 	## Meubles et objets à poser : couleur d'origine, trois quarts, lumières allumées.
-	var all: Dictionary = Db.read_json("res://data/meubles.json").objets
-	var meshes := {}
-	for id in all:
-		var it: Dictionary = all[id]
-		if only != "" and not String(id).contains(only) and it.cat != only and it.glb != only:
+	for id in Db.items:
+		var it: Dictionary = Db.items[id]
+		if it.type != "meuble" or (only != "" and not String(id).contains(only) and it.cat != only and it.glb != only):
 			continue
-		var path := "res://assets/models/%s.glb" % (it.glb if it.glb == "decors" else "meubles_" + it.glb)
-		if not meshes.has(path):
-			meshes[path] = {}
-			var inst: Node = load(path).instantiate()
-			for m in inst.find_children("*", "MeshInstance3D", true, false):
-				meshes[path][String(m.name)] = m.mesh
-			inst.free()
 		_clear()
-		var mesh: Mesh = meshes[path][id]
+		var mesh: Mesh = Modeles.item(id)
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		var m := ShaderMaterial.new()
@@ -139,7 +128,7 @@ func _furniture(only: String) -> void:
 		root.add_child(mi)
 		if it.has("tourne"):
 			var w := MeshInstance3D.new()
-			w.mesh = meshes[path][it.tourne[0]]
+			w.mesh = Modeles.mesh(it.glb, it.tourne[0])
 			w.material_override = m
 			w.position = Vector3(it.tourne[1], it.tourne[2], it.tourne[3])
 			w.rotation.z = 0.5
@@ -166,6 +155,22 @@ func _furniture(only: String) -> void:
 		var mid := (lo + hi) * 0.5
 		var at := r * mid.x + u * mid.y
 		await _shoot("res://assets/icons/objets/%s.png" % id, maxf(hi.x - lo.x, hi.y - lo.y) * 1.06, at, dir)
+
+
+func _props(only: String) -> void:
+	## Aménagement des lieux publics, seulement pour le contrôle visuel : images dans /tmp/props.
+	DirAccess.make_dir_recursive_absolute("/tmp/props")
+	var all: Dictionary = Db.read_json("res://data/props.json").objets
+	for id in all:
+		if only != "" and not String(id).contains(only):
+			continue
+		_clear()
+		var mi := MeshInstance3D.new()
+		mi.mesh = Modeles.mesh("props", id)
+		mi.material_override = Modeles.objet({"teinte_a": Color("#e58a72"), "teinte_b": Color("#c79a6b"), "teinte_c": Color("#ffe3a0"), "lueur_jour": 0.4})
+		root.add_child(mi)
+		var bb := mi.mesh.get_aabb()
+		await _shoot("/tmp/props/%s.png" % id, bb.size.length() * 0.92, bb.get_center(), Vector3(0.45, 0.42, 1.0))
 
 
 func _wardrobe() -> void:

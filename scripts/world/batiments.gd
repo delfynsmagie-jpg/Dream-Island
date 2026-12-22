@@ -1,0 +1,489 @@
+class_name Batiments
+extends Node3D
+## Bâtiments de l'île, tous coiffés d'un chapeau : la maison du joueur et les lieux publics.
+## Affichage, obstacles, portes, lumières, chantiers en cours et petites animations.
+
+const DOOR_FREE := 0.95              ## rayon laissé libre devant une porte
+## obstacles ajoutés par chaque agrandissement de la maison : x, z, rayon
+const WINGS := {2: [[-2.98, -0.25, 1.10]], 3: [[2.98, -0.35, 1.02]], 5: [[2.32, 1.62, 0.36]], 6: [[-1.72, -2.06, 0.90]], 7: [[-2.62, 1.86, 0.58]]}
+
+var world: IslandWorld
+var walk: WalkMap
+var inter: Interactions
+var lights: Lumieres
+var viewer: Node3D                   ## le joueur : un bâtiment s'efface quand il le cache
+var nodes := {}                      ## numéro -> {node, mat, at, size, fade, …}
+var tents := {}                      ## tentes des visiteurs : habitant -> {…}
+var door := Vector2.ZERO             ## seuil de la maison du joueur
+var facing := Vector2(0, 1)          ## vers où regarde sa porte
+var hidden := ""                     ## bâtiment en cours de déplacement
+
+var _t := 0.0
+
+
+func setup(w: IslandWorld, wm: WalkMap, it: Interactions, l: Lumieres) -> void:
+	world = w
+	walk = wm
+	inter = it
+	lights = l
+
+
+static func local2(o: Vector2, yaw: float, x: float, z: float) -> Vector2:
+	return o + Vector2(x * cos(yaw) + z * sin(yaw), -x * sin(yaw) + z * cos(yaw))
+
+
+static func half_of(b: String) -> Vector2:
+	if b == "maison":
+		# la maison s'élargit avec ses ailes, puis avec sa tourelle
+		var n := int(Jeu.monde.maison.niveau)
+		return Vector2(2.38 if n < 2 else 3.95, 2.10 if n < 6 else 2.90)
+	var t: Array = Db.points[b].taille
+	return Vector2(t[0], t[1])
+
+
+static func threshold_of(b: String) -> Vector2:
+	## Endroit où l'on se tient devant la porte, dans le repère du bâtiment.
+	var s: Array = Db.points[b].get("seuil", [0.0, half_of(b).y + 0.95])
+	return Vector2(s[0], s[1])
+
+
+static func colors(b: String, v: int) -> Array[Color]:
+	var list: Array = Db.points[b]["var"]
+	var c: Array = list[posmod(v, list.size())]
+	return [Color(c[0]), Color(c[1]), Color(c[2])]
+
+
+static func material(b: String, v: int, through := true) -> ShaderMaterial:
+	var c := colors(b, v)
+	var m := Modeles.objet({"teinte_a": c[0], "teinte_b": c[1], "teinte_c": c[2], "lueur": Color("#ffcf7a")})
+	if through:
+		m.shader = preload("res://shaders/objet_traversant.gdshader")
+	return m
+
+
+func level_y(b: String, c: Vector2, yaw: float) -> float:
+	## Hauteur du plancher : celle du sol devant la porte, pour qu'on entre de plain-pied.
+	if b == "maison":
+		return world.data.height(c.x, c.y)
+	var s := threshold_of(b)
+	var q := local2(c, yaw, s.x, s.y)
+	return lerpf(world.data.height(c.x, c.y), world.data.height(q.x, q.y), 0.75)
+
+
+# --- charger, poser, retirer ------------------------------------------------------------------------
+
+func clear() -> void:
+	for id in nodes.keys():
+		take_away(id)
+	for who in tents.keys():
+		remove_tent(who)
+
+
+func load_world() -> void:
+	clear()
+	for id in Jeu.monde.batiments:
+		put(id)
+
+
+static func building(o: Dictionary) -> bool:
+	## Vrai pendant le chantier : le bâtiment ouvre le lendemain.
+	return int(o.get("j", 0)) >= Clock.day and int(o.get("j", 0)) > 0
+
+
+func put(id: String) -> void:
+	var o: Dictionary = Jeu.monde.batiments[id]
+	var b: String = o.b
+	var work := building(o)
+	var c := Vector2(o.x, o.z)
+	var yaw := deg_to_rad(o.r)
+	var y := level_y(b, c, yaw)
+	var hf := half_of(b)
+	var root := Node3D.new()
+	root.name = b.capitalize().replace(" ", "")
+	root.position = Vector3(c.x, y, c.y)
+	root.rotation.y = yaw
+	add_child(root)
+	var pts: Dictionary = Db.points[b]
+	var r := {"node": root, "b": b, "at": root.position, "yaw": yaw, "size": Vector3(hf.x + 0.6, float(pts.haut) * 0.62, hf.y + 0.7), "fade": 0.0, "shapes": [], "acts": [], "floors": [], "lights": [], "work": work}
+	nodes[id] = r
+	if work:
+		r["mat"] = Modeles.tinted_building("chantier", 0)
+		_mesh(root, "bat_chantier", "chantier", r.mat)
+		r.shapes.append(walk.add_box(c.x, c.y, 1.8, 1.4, yaw))
+		var i := Interactable.make("chantier", root.position + Vector3(0, 0.5, 0), 2.7, "Regarder", "marteau", {"id": id}, 1)
+		r.acts.append(inter.add(i))
+		return
+	r["mat"] = material(b, int(o.get("v", 0)))
+	if b == "maison":
+		_house(id, o, r, c, yaw)
+	else:
+		var m := _mesh(root, "bat_" + b, b, r.mat)
+		if Modeles.all("bat_" + b).has(b + "_ombre"):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_mesh(root, "bat_" + b, b + "_ombre", world.objet_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	if pts.get("ouvert", false):
+		_kiosk(r, c, yaw, y)
+	else:
+		if b != "maison":
+			r.shapes.append(walk.add_box(c.x, c.y, hf.x, hf.y, yaw))
+		for k in pts.get("colonnes", []):
+			var q := local2(c, yaw, k[0], k[1])
+			r.shapes.append(walk.add_circle(q.x, q.y, 0.17))
+		for k in pts.get("tables", []):
+			var q := local2(c, yaw, k[0], k[1])
+			r.shapes.append(walk.add_circle(q.x, q.y, 0.30))
+		var s := threshold_of(b)
+		var pd: Array = pts.get("porte", [0.0, hf.y + 0.12])
+		var d := local2(c, yaw, pd[0], pd[1])
+		var i := Interactable.make("porte", Vector3(d.x, y + 0.6, d.y), 1.5, "Entrer", "porte", {"lieu": b, "id": id}, 2)
+		i.stand = local2(c, yaw, s.x, s.y)
+		r.acts.append(inter.add(i))
+	_extras(id, o, r, pts)
+	for k in pts.get("lum", []).size():
+		var l: Array = pts.lum[k]
+		var key := "b%s_%d" % [id, k]
+		lights.put(key, root.global_transform * Vector3(l[0], l[1], l[2]), Color("#ffc873"), 1.2, 4.9)
+		r.lights.append(key)
+
+
+func _mesh(root: Node3D, file: String, n: String, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = n
+	mi.mesh = Modeles.mesh(file, n)
+	mi.material_override = mat
+	mi.layers = 1 | 2
+	root.add_child(mi)
+	return mi
+
+
+func _house(_id: String, _o: Dictionary, r: Dictionary, c: Vector2, yaw: float) -> void:
+	var root: Node3D = r.node
+	_mesh(root, "maison", "maison", r.mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mesh(root, "maison", "maison_ombre", world.objet_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	r.shapes.append(walk.add_box(c.x, c.y, 2.38, 2.10, yaw))
+	var level := int(Jeu.monde.maison.niveau)
+	for k in range(2, level + 1):
+		_mesh(root, "maison_plus", "plus%d" % k, r.mat)
+		for w: Array in WINGS.get(k, []):
+			var at := local2(c, yaw, w[0], w[1])
+			r.shapes.append(walk.add_circle(at.x, at.y, w[2]))
+	facing = Vector2(sin(yaw), cos(yaw))
+	door = local2(c, yaw, 0.0, 3.05)
+	var pts: Dictionary = Db.read_json("res://data/maison_points.json")
+	var ln: Array = pts.lanterne
+	lights.put("maison_etoile", root.global_transform * Vector3(ln[0], ln[1] - 0.1, ln[2]), Color("#ffd27a"), 1.5, 6.5)
+	r.lights.append("maison_etoile")
+	root.add_child(_smoke(Vector3(pts.fumee[0], pts.fumee[1], pts.fumee[2])))
+	# boîte aux lettres
+	var mb := local2(c, yaw, 2.35, 3.55)
+	var box := _mesh(root, "maison", "boite_lettres", Modeles.objet({"teinte_a": Color("#f08a7a")}))
+	box.position = root.global_transform.affine_inverse() * world.ground_pos(mb.x, mb.y)
+	box.rotation.y = -0.35
+	r.shapes.append(walk.add_circle(mb.x, mb.y, 0.20))
+	r.acts.append(inter.add(Interactable.make("lettre", world.ground_pos(mb.x, mb.y), 1.15, "Courrier", "lettre", {}, 1)))
+
+
+func _kiosk(r: Dictionary, c: Vector2, yaw: float, y: float) -> void:
+	## Pavillon ouvert : poteaux, plancher surélevé et marche.
+	for k in 8:
+		var a := k * PI / 4.0 + PI / 8.0
+		var q := local2(c, yaw, sin(a) * 2.25, cos(a) * 2.25)
+		r.shapes.append(walk.add_circle(q.x, q.y, 0.12))
+		if k != 7:
+			var m := local2(c, yaw, sin(a + PI / 8.0) * 2.10, cos(a + PI / 8.0) * 2.10)
+			r.shapes.append(walk.add_box(m.x, m.y, 0.80, 0.05, yaw + a + PI / 8.0))
+	r.floors.append(walk.add_floor(c.x, c.y, 1.95, 1.95, yaw, func(_x: float, _z: float) -> float: return y + 0.33))
+	r.floors.append(walk.add_floor(c.x, c.y, 1.95, 1.95, yaw + PI / 4.0, func(_x: float, _z: float) -> float: return y + 0.33))
+	var s := local2(c, yaw, 0.0, 2.55)
+	r.floors.append(walk.add_floor(s.x, s.y, 0.65, 0.32, yaw, func(_x: float, _z: float) -> float: return y + 0.24))
+	s = local2(c, yaw, 0.0, 3.0)
+	r.floors.append(walk.add_floor(s.x, s.y, 0.75, 0.22, yaw, func(_x: float, _z: float) -> float: return y + 0.10))
+	r.acts.append(inter.add(Interactable.make("kiosque", Vector3(c.x, y + 0.6, c.y), 1.7, "Écouter", "note", {}, 1)))
+
+
+func _extras(id: String, _o: Dictionary, r: Dictionary, pts: Dictionary) -> void:
+	var root: Node3D = r.node
+	if pts.has("helice"):
+		var h := _mesh(root, "bat_loisirs", "helice", world.objet_mat)
+		h.position = Vector3(pts.helice[0], pts.helice[1], pts.helice[2])
+		r["helice"] = h
+	if pts.has("horloge"):
+		for k in 2:
+			var hand := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.05, 0.24 if k == 0 else 0.36, 0.02)
+			hand.mesh = bm
+			var hm := StandardMaterial3D.new()
+			hm.albedo_color = Color("#5b4a7a")
+			hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			hand.material_override = hm
+			var pivot := Node3D.new()
+			pivot.position = Vector3(pts.horloge[0], pts.horloge[1], pts.horloge[2] + 0.03 + k * 0.02)
+			hand.position.y = 0.10 if k == 0 else 0.15
+			hand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			pivot.add_child(hand)
+			root.add_child(pivot)
+			r["aiguille%d" % k] = pivot
+	if pts.has("voie"):
+		var tr := _mesh(root, "bat_gare", "train", world.objet_mat)
+		tr.visible = false
+		r["train"] = tr
+		r["voie"] = float(pts.voie)
+		r.shapes.append(walk.add_box(local2(Vector2(r.at.x, r.at.z), r.yaw, 0.0, float(pts.voie)).x, local2(Vector2(r.at.x, r.at.z), r.yaw, 0.0, float(pts.voie)).y, 5.2, 0.35, r.yaw))
+		var q: Array = pts.quai
+		var qc := local2(Vector2(r.at.x, r.at.z), r.yaw, q[0], q[1])
+		var qy: float = r.at.y + 0.20
+		r.floors.append(walk.add_floor(qc.x, qc.y, q[2], q[3], r.yaw, func(_x: float, _z: float) -> float: return qy))
+
+
+func _smoke(p: Vector3) -> CPUParticles3D:
+	var smoke := CPUParticles3D.new()
+	smoke.position = p
+	smoke.amount = 9
+	smoke.lifetime = 4.5
+	smoke.preprocess = 4.0
+	smoke.local_coords = false
+	smoke.direction = Vector3(0.2, 1, 0.05)
+	smoke.spread = 8.0
+	smoke.gravity = Vector3(0.10, 0.05, 0.03)
+	smoke.initial_velocity_min = 0.30
+	smoke.initial_velocity_max = 0.45
+	smoke.scale_amount_min = 0.7
+	smoke.scale_amount_max = 1.2
+	var cv := Curve.new()
+	cv.add_point(Vector2(0, 0.35))
+	cv.add_point(Vector2(1, 1.0))
+	smoke.scale_amount_curve = cv
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.2, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.55), Color(1, 1, 1, 0)])
+	smoke.color_ramp = g
+	var q := QuadMesh.new()
+	q.size = Vector2(0.8, 0.8)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = load("res://assets/textures/p_doux.png")
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q.material = m
+	smoke.mesh = q
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return smoke
+
+
+func take_away(id: String) -> void:
+	_drop(nodes.get(id, {}))
+	nodes.erase(id)
+
+
+func _drop(r: Dictionary) -> void:
+	if r.is_empty():
+		return
+	for s in r.shapes:
+		walk.remove_shape(s)
+	for f in r.floors:
+		walk.remove_floor(f)
+	for i in r.acts:
+		inter.remove(i)
+	for l in r.lights:
+		lights.drop(l)
+	r.node.queue_free()
+
+
+func refresh(id: String) -> void:
+	take_away(id)
+	put(id)
+
+
+func new_day() -> Array:
+	## Les chantiers de la veille ouvrent leurs portes. Renvoie les bâtiments terminés.
+	var done := []
+	for id in nodes.keys():
+		if nodes[id].work and not building(Jeu.monde.batiments[id]):
+			refresh(id)
+			done.append(id)
+	return done
+
+
+func put_tent(who: String, c: Vector2, r_deg: float, v := 0) -> void:
+	## Tente d'un visiteur qui vient de débarquer.
+	remove_tent(who)
+	var yaw := deg_to_rad(r_deg)
+	var root := Node3D.new()
+	root.position = world.ground_pos(c.x, c.y)
+	root.rotation.y = yaw
+	add_child(root)
+	var mat := Modeles.tinted_building("tente", v)
+	_mesh(root, "bat_tente", "tente", mat)
+	var r := {"node": root, "b": "tente", "at": root.position, "yaw": yaw, "mat": mat, "shapes": [walk.add_box(c.x, c.y, 1.15, 1.0, yaw)], "acts": [], "floors": [], "lights": ["t" + who], "work": false}
+	lights.put("t" + who, root.global_transform * Vector3(0, 0.8, 0.7), Color("#ffd9a0"), 1.0, 3.6)
+	tents[who] = r
+
+
+func remove_tent(who: String) -> void:
+	_drop(tents.get(who, {}))
+	tents.erase(who)
+
+
+# --- questions utiles aux autres systèmes ---------------------------------------------------------------
+
+func find(b: String) -> String:
+	## Numéro du bâtiment de ce type, ou vide.
+	for id in Jeu.monde.batiments:
+		if Jeu.monde.batiments[id].b == b:
+			return id
+	return ""
+
+
+func opened(b: String) -> bool:
+	var id := find(b)
+	return id != "" and not building(Jeu.monde.batiments[id])
+
+
+func threshold(b: String) -> Vector2:
+	## Devant la porte d'un bâtiment, dans le monde.
+	var id := find(b)
+	if id == "":
+		return Vector2.INF
+	var o: Dictionary = Jeu.monde.batiments[id]
+	var s := threshold_of(b)
+	return local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
+
+
+func facing_of(b: String) -> Vector2:
+	var id := find(b)
+	var yaw := deg_to_rad(Jeu.monde.batiments[id].r) if id != "" else 0.0
+	return Vector2(sin(yaw), cos(yaw))
+
+
+func reserved(ignore := "") -> Array:
+	## Zones à laisser libres devant les portes : [centre, rayon].
+	var out := []
+	for id in Jeu.monde.batiments:
+		if id != ignore:
+			var o: Dictionary = Jeu.monde.batiments[id]
+			var s := threshold_of(o.b)
+			out.append([local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y), DOOR_FREE])
+	return out
+
+
+func covers(x: float, z: float, margin := 0.55) -> bool:
+	## Vrai si un bâtiment occupe cet endroit (l'herbe n'y pousse pas).
+	for id in Jeu.monde.batiments:
+		var o: Dictionary = Jeu.monde.batiments[id]
+		var hf := half_of(o.b) + Vector2(margin, margin)
+		var l := (Vector2(x, z) - Vector2(o.x, o.z)).rotated(deg_to_rad(o.r))
+		if absf(l.x) < hf.x and l.y > -hf.y and l.y < hf.y + 0.55:
+			return true
+	return false
+
+
+func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
+	## Peut-on construire ici ? « » si oui, sinon la raison en clair.
+	var c := Vector2(x, z)
+	var yaw := deg_to_rad(r)
+	var hf := half_of(b)
+	var lo := INF
+	var hi := -INF
+	for i in 5:
+		for j in 5:
+			var q := local2(c, yaw, hf.x * (i - 2) * 0.5, hf.y * (j - 2) * 0.5)
+			if absf(q.x) > 48.0 or absf(q.y) > 48.0:
+				return "C'est trop loin de l'île"
+			var y := world.data.height(q.x, q.y)
+			var zone := world.data.zone(q.x, q.y)
+			if y < 0.25 or zone == IslandData.Zone.EAU or walk.floor_at(q.x, q.y) > -100.0:
+				return "Il faut un sol bien sec"
+			if zone == IslandData.Zone.ROCHE:
+				return "La roche est trop dure ici"
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+	if hi - lo > 0.75:
+		return "Le sol penche trop. Aplanis-le ou cherche plus loin"
+	var s := threshold_of(b)
+	var d := local2(c, yaw, s.x, s.y)
+	if not world.data.is_ground(d.x, d.y) or absf(world.data.height(d.x, d.y) - level_y(b, c, yaw)) > 0.32:
+		return "La porte ne serait pas accessible"
+	if b == "port":
+		var near := false
+		for k in 16:
+			var q := c + Vector2.from_angle(k * TAU / 16.0) * 13.0
+			if world.data.height(q.x, q.y) < -0.2 and world.data.zone(q.x, q.y) != IslandData.Zone.EAU:
+				near = true
+		if not near:
+			return "Le port doit voir la mer de près"
+	var ign := {}
+	for k in nodes.get(ignore, {}).get("shapes", []):
+		ign[k] = true
+	if walk.hit(c, hf + Vector2(0.25, 0.25), yaw, ign) != WalkMap.NONE:
+		return "Un arbre, un objet ou un bâtiment gêne"
+	if walk.hit(d, Vector2(0.55, 0.55), yaw, ign) != WalkMap.NONE:
+		return "Quelque chose gêne devant la porte"
+	for z_ in reserved(ignore):
+		var l: Vector2 = (z_[0] - c).rotated(yaw)
+		if absf(l.x) < hf.x + 0.6 and absf(l.y) < hf.y + 0.6:
+			return "Laisse le passage libre devant la porte"
+	for f in Jeu.monde.fleurs.values():
+		var l := (Vector2(f.x, f.z) - c).rotated(yaw)
+		if absf(l.x) < hf.x + 0.1 and absf(l.y) < hf.y + 0.1:
+			return "Des fleurs poussent ici"
+	for f in Jeu.monde.champs:
+		var ij: PackedStringArray = f.split(",")
+		var l := (Vector2(float(ij[0]), float(ij[1])) - c).rotated(yaw)
+		if absf(l.x) < hf.x + 0.5 and absf(l.y) < hf.y + 0.5:
+			return "Il y a un potager ici"
+	return ""
+
+
+# --- animation ----------------------------------------------------------------------------------------
+
+static func hides(center: Vector3, size: Vector3, eye: Vector3, who: Vector3) -> float:
+	## 0 à 1 : le bâtiment est-il entre la caméra et le joueur ? (volume arrondi, chapeau compris)
+	var mid := center + Vector3(0, size.y * 0.61, 0)
+	var a := (eye - mid) / size
+	var b := (who + Vector3(0, 0.7, 0) - mid) / size
+	var to := b - a
+	# le dernier mètre avant le joueur ne compte pas : longer un mur ne le fait pas disparaître
+	var stop := maxf(1.0 - 1.0 / maxf(eye.distance_to(who), 1.0), 0.0)
+	var t := clampf(-a.dot(to) / maxf(to.length_squared(), 0.001), 0.0, stop)
+	return smoothstep(1.0, 0.86, (a + to * t).length())
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var cam := get_viewport().get_camera_3d()
+	for id in nodes:
+		var r: Dictionary = nodes[id]
+		if r.has("helice"):
+			r.helice.rotation.y = _t * 2.2
+		if r.has("aiguille0"):
+			r.aiguille0.rotation.z = -Clock.hour / 12.0 * TAU
+			r.aiguille1.rotation.z = -fposmod(Clock.hour, 1.0) * TAU
+		if r.has("train"):
+			_train(r)
+		if cam == null or viewer == null or r.work or not r.has("size"):
+			continue
+		var want := hides(r.at, r.size, cam.global_position, viewer.global_position) if viewer.visible and viewer.global_position.distance_squared_to(r.at) < 900.0 else 0.0
+		var v := move_toward(float(r.fade), want, delta * 3.5)
+		if v != r.fade:
+			r.fade = v
+			(r.mat as ShaderMaterial).set_shader_parameter("effacement", v)
+
+
+func _train(r: Dictionary) -> void:
+	## Le train de nuages passe toutes les heures : il arrive, s'arrête, repart.
+	var m := fposmod(Clock.hour, 1.0)
+	var tr: Node3D = r.train
+	tr.visible = m < 0.62
+	if not tr.visible:
+		return
+	var k := m / 0.62
+	var x := 0.0
+	if k < 0.35:
+		x = lerpf(-30.0, 1.0, 1.0 - pow(1.0 - k / 0.35, 2.0))
+	elif k > 0.65:
+		x = lerpf(1.0, 34.0, pow((k - 0.65) / 0.35, 2.0))
+	else:
+		x = 1.0
+	tr.position = Vector3(x, 0.05 + absf(x - 1.0) * 0.05 + sin(_t * 1.6) * 0.05, r.voie)

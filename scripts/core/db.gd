@@ -11,6 +11,10 @@ var styles := {}                     ## styles de meubles
 var fleurs := {}                     ## espèces de fleurs, couleurs et croisements
 var recettes := {}                   ## objet fabriqué -> {mat, niv, n, lieu}
 var batiments := {}
+var points := {}                     ## bâtiments : dimensions, portes, lumières, couleurs (mesurées sur les modèles)
+var props := {}                      ## aménagement des lieux publics : dimensions
+var papiers := {}                    ## papiers peints et revêtements de sol
+var interieurs := {}                 ## plans des lieux publics
 var niveaux := []
 var cles := {}                        ## système -> niveau qui l'ouvre
 
@@ -29,6 +33,10 @@ func reload() -> void:
 	ile = read_json("res://data/ile.json")
 	fleurs = read_json("res://data/fleurs.json")
 	batiments = read_json("res://data/batiments.json")
+	points = read_json("res://data/batiments_points.json")
+	props = read_json("res://data/props.json")
+	papiers = read_json("res://data/papiers.json")
+	interieurs = read_json("res://data/interieurs.json")
 	var nv: Dictionary = read_json("res://data/niveaux.json")
 	niveaux = nv.liste
 	cles = nv.cles
@@ -38,6 +46,7 @@ func reload() -> void:
 	items = read_json("res://data/objets.json")
 	_furniture()
 	_flower_plants()
+	_plants_and_rocks()
 	_recipes()
 
 
@@ -69,6 +78,14 @@ func _flower_plants() -> void:
 			}
 
 
+func _plants_and_rocks() -> void:
+	## Buissons et rochers : on peut les ranger dans la réserve et les replacer ailleurs.
+	for d in [["buisson", "Buisson", "Un ami rond et feuillu.", 60], ["buisson_fleuri", "Buisson fleuri", "Il s'est mis sur son trente et un.", 90], ["buisson_baies", "Buisson à baies", "Les oiseaux en gardent l'adresse secrète.", 90]]:
+		items["nat_" + d[0]] = {"nom": d[1], "type": "plant", "genre": "m", "valeur": d[3] / 4, "prix": d[3], "mesh": d[0], "glb": "plantes", "nature": "buisson", "t": d[0], "c": 0, "desc": d[2]}
+	for k in 3:
+		items["nat_rocher%d" % (k + 1)] = {"nom": "Rocher", "type": "plant", "genre": "m", "valeur": 20, "prix": 120, "mesh": "rocher%d" % (k + 1), "glb": "plantes", "nature": "rocher", "t": "rocher%d" % (k + 1), "c": 0, "desc": "Lourd, mais très conciliant."}
+
+
 func _recipes() -> void:
 	recettes = read_json("res://data/recettes.json")
 	for id in items:
@@ -97,6 +114,11 @@ func with_article(id: String) -> String:
 	if id in ["fibre", "argile", "ble", "bois_flotte", "poussiere_etoile", "minerai", "engrais"]:
 		return ("de l'" if n.left(1).to_lower() in "aàâeéèêiîoôuûh" else ("de la " if it.genre == "f" else "du ")) + small
 	return ("une " if it.get("genre", "m") == "f" else "un ") + small
+
+
+func giftable(id: String) -> bool:
+	## Tout s'offre, sauf les outils et le sac.
+	return items.has(id) and items[id].type not in ["outil", "amelioration"]
 
 
 func price(id: String) -> int:

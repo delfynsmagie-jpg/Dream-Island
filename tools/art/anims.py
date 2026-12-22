@@ -292,6 +292,82 @@ def turn_pose(t, T):
     return p
 
 
+# --------------------------------------------------------------------------- outils
+def _two(p, swing, elbow, lift=-22, fold=20, hand=0.0, off=10):
+    """Deux mains sur un manche : la droite devant, la gauche un peu en retrait."""
+    p.arm("Right", swing, lift, 0, elbow, hand, fold=fold); p.arm("Left", swing - off, lift, 0, elbow + 12, hand, fold=fold + 14); return p
+
+
+def hack(t, T):
+    """Coup de hache ou de pioche : on arme haut, on frappe devant."""
+    p = _base(Pose(), t); u = bump(0.0, 0.24, 0.27, 0.40, t); d = bump(0.28, 0.38, 0.50, T, t); r = np.exp(-max(0, t - 0.38) * 14) * np.sin(max(0, t - 0.38) * 46) * (t > 0.38)
+    _two(p, 128 * u + 46 * d + 4 * r, 14 + 62 * u + 6 * d, -26 + 6 * (u + d), 22 * (u + d), -16 * u + 10 * d)
+    p.add("Hips", -5 * u + 15 * d); p.add("Spine", -9 * u + 15 * d + 2 * r); p.add("Chest", -9 * u + 10 * d, 10 * u - 4 * d); p.add("Head", 4 * u - 14 * d); p.hips(0, 0.010 * u - 0.040 * d, -0.010 * u + 0.018 * d)
+    p.leg("Left", 24 * d + 6 * u, 26 * d, 0, 4, 8); p.leg("Right", -16 * d - 6 * u, 18 * d, 8 * d, 4, 8); p.tail(14 * u - 10 * d, 0); p.ears(8 * d); return p
+
+
+def dig(t, T):
+    """Pelletee : on plante, on appuie, on souleve sur le cote."""
+    p = _base(Pose(), t); a = bump(0.0, 0.20, 0.34, 0.50, t); b = bump(0.36, 0.56, 0.72, T, t)
+    _two(p, 52 * a + 66 * b, 14 + 6 * a + 30 * b, -22, 26 * (a + b), 14 * a - 18 * b, 16)
+    p.add("Hips", 24 * a + 6 * b, 0, 0); p.add("Spine", 18 * a + 2 * b, -16 * b); p.add("Chest", 10 * a, -20 * b); p.add("Head", -6 * a, 14 * b); p.hips(0, -0.060 * a - 0.014 * b, 0.010 * a)
+    p.leg("Left", 34 * a + 6 * b, 48 * a + 8 * b, 0, 4, 8); p.leg("Right", 6 * a, 34 * a + 8 * b, -20 * a, 4, 8); p.tail(16 * a, 12 * b); return p
+
+
+def net(t, T):
+    """Grand coup de filet, par-dessus puis devant."""
+    p = _base(Pose(), t); u = bump(0.0, 0.16, 0.18, 0.32, t); d = bump(0.20, 0.32, 0.56, T, t)
+    _two(p, 142 * u + 50 * d, 14 + 44 * u + 8 * d, -26 + 4 * u, 20 * (u + d), -22 * u + 16 * d)
+    p.add("Hips", -4 * u + 14 * d); p.add("Spine", -10 * u + 14 * d); p.add("Chest", -8 * u + 8 * d, 14 * u - 8 * d); p.add("Head", -4 * u - 8 * d); p.hips(0, 0.020 * u - 0.045 * d, 0.030 * d)
+    p.leg("Left", 34 * d, 34 * d, 0, 4, 8); p.leg("Right", -18 * d - 8 * u, 16 * d, 12 * d, 4, 8); p.tail(20 * u, 0); p.ears(12 * d); return p
+
+
+def cast(t, T):
+    """Lancer de ligne : on arme par-dessus l'epaule, puis coup de fouet."""
+    p = _base(Pose(), t); u = bump(0.0, 0.26, 0.32, 0.44, t); d = sm(0.34, 0.48, t)
+    p.arm("Right", 136 * u + 54 * d, -26, 0, 14 + 74 * u + 22 * d, -20 * u + 4 * d, fold=8 * d); p.arm("Left", 30 * u + 46 * d, -22, 0, 30 + 36 * d, fold=30 * d)
+    p.add("Spine", -9 * u + 5 * d); p.add("Chest", -6 * u, 16 * u - 4 * d); p.add("Head", -5 * u + 2 * d); p.hips(0, 0.004 * u - 0.010 * d, -0.012 * u); p.leg("Left", 10 * d, 8 * d, 0, 3, 8); p.leg("Right", -8 * d, 6 * d, 4 * d, 3, 8); p.tail(12 * u, 0); return p
+
+
+def fish(t, T):
+    """Attente, la canne tenue a deux mains."""
+    p = Pose(); breathe(p, t, T); s = np.sin(PI2 * t / T)
+    p.arm("Right", 54 + 2 * s, -26, 0, 36 + 2 * s, 4, fold=8); p.arm("Left", 46 + 2 * s, -22, 0, 66, fold=30)
+    p.add("Spine", 5); p.add("Head", 6, 5 * np.sin(PI2 * t / T * 0.5 * 2), 2 * s); p.leg("Left", 10, 8, 0, 3, 8); p.leg("Right", -8, 6, 4, 3, 8); p.tail(8, 14 * s); p.ears(3 * s); return p
+
+
+def reel(t, T):
+    """Ca mord : on tire vers l'arriere et on mouline."""
+    p = Pose(); a = PI2 * t / T; breathe(p, t, T, 0.5); w = np.sin(a * 2)
+    p.arm("Right", 72 + 5 * w, -26, 0, 52 + 4 * w, -8, fold=8); p.arm("Left", 48 + 10 * np.sin(a * 3), -22, 0, 70 + 12 * np.cos(a * 3), fold=32)
+    p.add("Hips", -6); p.add("Spine", -8 + 2 * w); p.add("Chest", -4, 5 * np.sin(a)); p.add("Head", 10, 4 * np.sin(a)); p.hips(0.006 * np.sin(a), -0.028, -0.020)
+    p.leg("Left", 34, 34, 0, 5, 8); p.leg("Right", 4, 36, -10, 5, 8); p.tail(20, 24 * w); p.ears(8 + 4 * w); return p
+
+
+def hammer(t, T):
+    """Trois petits coups de marteau sur l'etabli."""
+    p = _base(Pose(), t); k = bump(0, 0.14, T - 0.2, T, t); w = 0.5 - 0.5 * np.cos(PI2 * np.clip((t - 0.10) / (T - 0.30), 0, 1) * 3)
+    p.arm("Right", (44 + 44 * w) * k, -26, 0, 14 + (16 + 52 * w) * k, (12 - 20 * w) * k, fold=16 * k); p.arm("Left", 54 * k, -24, 0, 14 + 22 * k, fold=26 * k)
+    p.add("Spine", (10 - 5 * w) * k); p.add("Chest", 4 * k, 5 * w * k); p.add("Head", (12 - 4 * w) * k, 0, 3 * k); p.tail(6, 16 * np.sin(PI2 * t * 2) * k); return p
+
+
+def pour(t, T):
+    """Arroser une fois, l'arrosoir tenu devant soi."""
+    p = _base(Pose(), t); breathe(p, t, 3.0); k = bump(0, 0.24, T - 0.28, T, t); s = np.sin(PI2 * t * 1.4)
+    p.arm("Right", (56 + 3 * s) * k, -20, 0, 14 + 14 * k, (26 + 6 * s) * k, fold=6 * k); p.arm("Left", 40 * k, -24, 0, 14 + 32 * k, fold=26 * k); p.add("Spine", 8 * k); p.add("Chest", 5 * k, 6 * s * k); p.add("Head", 12 * k, 3 * s * k, 3 * k); p.tail(8, 14 * s * k); return p
+
+
+def clap(t, T):
+    p = Pose(); breathe(p, t, T); w = np.abs(np.sin(PI2 * t / T * 2)); s = np.sin(PI2 * t / T)
+    for sd in ("Left", "Right"): p.arm(sd, 62, -26, 0, 62, fold=22 + 26 * w)
+    p.add("Head", -3, 4 * s, 4 * s); p.hips(0, 0.010 * w); p.leg("Left", 0, 5 * w, 0, 2, 6); p.leg("Right", 0, 5 * (1 - w), 0, 2, 6); p.tail(14, 26 * s); p.ears(-4 * w); return p
+
+
+def eat(t, T):
+    p = _base(Pose(), t); breathe(p, t, 3.0); k = bump(0, 0.24, T - 0.3, T, t); w = np.sin(PI2 * t * 3.2) * k
+    p.arm("Right", 58 * k, -26, 0, 14 + (104 + 6 * w) * k, fold=30 * k); p.arm("Left", 58 * k, -26, 0, 14 + (104 + 6 * w) * k, fold=30 * k); p.add("Head", (6 + 5 * w) * k, 0, 4 * np.sin(PI2 * t * 0.8) * k); p.tail(10, 26 * np.sin(PI2 * t * 1.6) * k); return p
+
+
 CLIPS = {
     # nom : (fonction, duree, images/s)
     "idle-loop": (idle, 3.2, 12), "walk-loop": (walk, 0.60, 30), "run-loop": (run, 0.44, 36), "sit-loop": (sit, 3.6, 12), "sit_ground-loop": (sit_ground, 3.6, 12),
@@ -299,6 +375,8 @@ CLIPS = {
     "lookout-loop": (lookout, 5.0, 12), "water-loop": (water, 2.2, 12), "flute-loop": (play_flute, 2.4, 18),
     "wave": (wave, 1.7, 30), "pickup": (pickup, 1.0, 30), "shake": (shake, 1.0, 30), "jump": (jump, 0.72, 30), "happy": (happy, 1.6, 30), "surprise": (surprise, 1.1, 30),
     "give": (give, 1.5, 24), "show": (show, 1.9, 24), "nod": (nod, 1.1, 24), "turn_pose": (turn_pose, 2.4, 24),
+    "hack": (hack, 0.80, 30), "dig": (dig, 0.95, 30), "net": (net, 0.75, 30), "cast": (cast, 0.90, 30), "fish-loop": (fish, 3.2, 10), "reel-loop": (reel, 1.2, 20),
+    "hammer": (hammer, 1.30, 24), "pour": (pour, 1.30, 20), "clap-loop": (clap, 0.90, 20), "eat": (eat, 1.40, 20),
 }
 
 

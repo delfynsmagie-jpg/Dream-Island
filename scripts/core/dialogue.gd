@@ -250,9 +250,9 @@ func taste(id: String) -> String:
 
 func give(id: String) -> String:
 	## Offre un objet : renvoie le goût ("adore", "aime", "neutre", "naime_pas" ou "deja").
-	if not Jeu.remove_item(id, 1):
+	if not Db.giftable(id) or not Jeu.use(id, 1):
 		return ""
-	Jeu.state.stats.gifts += 1
+	Jeu.stat("gifts")
 	var g := taste(id)
 	var lines: Dictionary = Db.dialogues[who].cadeau
 	var same_day: bool = int(Jeu.state.gifts.get(who, -1)) == Clock.day
@@ -261,8 +261,7 @@ func give(id: String) -> String:
 		return "deja"
 	Jeu.state.gifts[who] = Clock.day
 	Jeu.add_friendship(who, {"adore": 12, "aime": 7, "neutre": 4, "naime_pas": 1}[g])
-	var nm: String = Db.item_name(id)
-	var with_article := ("Une " if Db.items[id].get("genre", "m") == "f" else "Un ") + nm.to_lower()
-	var t: String = _any(lines[g]).replace("{objet_min}", with_article.left(1).to_lower() + with_article.substr(1)).replace("{objet}", with_article)
+	var it_ := Db.with_article(id)
+	var t: String = _any(lines[g]).replace("{objet_min}", it_).replace("{objet}", it_.left(1).to_upper() + it_.substr(1))
 	say_once(format(t), {"adore": "rieur", "aime": "content", "neutre": "content", "naime_pas": "gene"}[g], {"adore": "happy", "aime": "nod", "neutre": "nod", "naime_pas": ""}[g])
 	return g

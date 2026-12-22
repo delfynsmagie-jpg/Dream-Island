@@ -25,6 +25,7 @@ var day: DayCycle
 var meshes := {}
 var grass_ok: Callable                  ## faux là où un bâtiment, un chemin ou un champ remplace l'herbe
 var sea_mat: ShaderMaterial
+var sol_mat: ShaderMaterial
 var objet_mat: ShaderMaterial
 var leaf_mat: ShaderMaterial
 var bush_mat: ShaderMaterial
@@ -69,6 +70,7 @@ func _build_ground() -> void:
 	mat.shader = SH_SOL
 	mat.set_shader_parameter("zones", TEX_ZONES)
 	mat.set_shader_parameter("detail", TEX_DETAIL)
+	sol_mat = mat
 	for m: MeshInstance3D in sol.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = mat
 		m.layers = 1 | 2

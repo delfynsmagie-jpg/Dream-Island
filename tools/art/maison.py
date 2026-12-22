@@ -65,7 +65,7 @@ def roof():
     # peau interieure (visible par-dessous)
     a = np.linspace(0, 2 * np.pi, 33); V = []; rows = np.linspace(0, 1, 26)
     for r in rows: V += [at(r, q, -0.10)[0] for q in a]
-    skin_ = Mesh(V, grid_faces(len(rows), 33)); skin_.smooth_normals_by_position(); ctr = np.array([0, 3, 0])
+    skin_ = Mesh(V, grid_faces(len(rows), 33)); skin_.smooth_normals_by_position(); ctr = np.array([0, TIP[1][1], 0])
     if np.mean(np.sum(skin_.n * (skin_.v - ctr), 1)) < 0: skin_.f = skin_.f[:, ::-1]; skin_.n = -skin_.n
     parts.append(z2(skin_.color(np.array(WHITE) * 0.62), 1))
     under = skin_.copy(); under.f = under.f[:, ::-1]; under.n = -under.n; parts.append(z2(under.color(hexc("#B88F68") * 0.75), 0))
@@ -226,7 +226,81 @@ def shadow_proxy():
     m = Mesh(np.array(V, F32), np.array(I, np.uint32)); m.mat = "objet"; return m
 
 
+# --- la maison grandit : une piece de plus se voit toujours de dehors ---------------------------------
+
+def bonnet(rx, rz, tip, x, z, h, windows=(), star=True, seed=3):
+    """Petite aile ronde coiffee du meme bonnet que la maison."""
+    global RX, RZ, TIP
+    keep = RX, RZ, TIP; RX, RZ, TIP = rx, rz, tip; ms = []
+    try:
+        wall = wall_shell(rx, rz, [(0.02, 0.24), (0.04, h * 0.45), (0.02, h * 0.8), (-0.03, h)], 34, 2.4); wall.c[:, :3] *= (0.90 + 0.10 * np.clip((wall.v[:, 1] - 0.3) / 1.0, 0, 1))[:, None]; ms.append(z2(wall, 2))
+        ms.append(z2(wall_shell(rx, rz, [(0.06, -0.14), (0.06, 0.26), (0.0, 0.28)], 34, 2.4, color=STONE_D)))
+        rng = np.random.default_rng(seed); n = int(11 * rx + 4)
+        for i in range(n):
+            a = (i + rng.uniform(-0.1, 0.1)) * 2 * np.pi / n; q, w = supel(np.array([a]), rx + 0.06, rz + 0.06, 2.4); e = ellipsoid((0.21, 0.13, 0.12), (0, 0, 0), 7, 4, color=mixc(STONE_D, hexc("#DAD3DA"), np.array([rng.uniform()]))[0]); e.transform(T(q[0], 0.10, w[0]) @ Ry(np.degrees(a))); ms.append(z2(e))
+        q = np.linspace(0, 2 * np.pi, 35); a, b = supel(q, rx + 0.03, rz + 0.03, 2.4); P = np.stack([a, np.full(35, h - 0.12), b], 1); P[-1] = P[0]; ms.append(z2(sweep(P, 0.065, 6, color=WOOD, caps=False)))
+        rf, top = roof(); ms += rf
+        pom = ellipsoid(0.12, top + np.array([0, 0.0, 0]), 10, 7, color=hexc("#FFF6E6")); ms.append(z2(pom))
+        if star:
+            st = star_mesh(0.15, 0.078, 0.10, color=hexc("#FFE08A")); st.transform(T(top[0], top[1] - 0.24, top[2])); ms.append(z2(st, 0, 1.0))
+        for deg, y, r, box in windows:
+            a = np.radians(deg); sx, sz = supel(np.array([a]), rx + 0.05, rz + 0.05, 2.4); ms += round_window(T(sx[0], y, sz[0]) @ Ry(deg), r, box, seed)
+    finally:
+        RX, RZ, TIP = keep
+    for m in ms: m.transform(T(x, 0, z))
+    return ms
+
+
+def growth():
+    """Ce qui s'ajoute a la maison a chaque niveau de travaux."""
+    out = {}
+    # 2 : le salon s'arrondit a gauche
+    out[2] = bonnet(1.00, 1.12, [(0, 1.16, 0), (0, 1.62, 0), (-0.05, 2.02, -0.02), (-0.24, 2.42, -0.04), (-0.56, 2.60, -0.05), (-0.86, 2.48, -0.05), (-0.98, 2.18, -0.05)], -2.98, -0.25, 1.36, [(-22, 0.82, 0.25, False), (-90, 0.82, 0.24, False)], seed=3)
+    # 3 : la cuisine et son tuyau a droite
+    ms = bonnet(0.94, 1.02, [(0, 1.10, 0), (0, 1.52, 0), (0.05, 1.90, -0.02), (0.22, 2.26, -0.04), (0.50, 2.42, -0.05), (0.76, 2.30, -0.05), (0.88, 2.04, -0.05)], 2.98, -0.35, 1.30, [(24, 0.80, 0.24, False), (90, 0.80, 0.22, False)], seed=5)
+    ms.append(z2(sweep([(3.05, 1.6, -0.85), (3.05, 2.55, -0.85)], 0.095, 8, color=hexc("#8C8494"), n=2))); cap_ = lathe([(0.20, 0), (0.10, 0.10), (0.0, 0.13)], 12, color=hexc("#C97B63")); cap_.translate(3.05, 2.66, -0.85); ms.append(z2(cap_)); ms.append(z2(ring_band(0.115, 0.05, hexc("#C97B63"), (3.05, 2.20, -0.85))))
+    out[3] = ms
+    # 4 : la lucarne de la chambre
+    ms = dormer()
+    for m in ms: m.transform(T(-0.30, 0.02, -0.02) @ S(1.12, 1, 1) @ Ry(-60))
+    out[4] = ms
+    # 5 : la salle de bain, avec son tonneau d'eau de pluie et sa gouttiere
+    ms = []; bx, bz = 2.32, 1.62
+    prof = [(0.0, 0.0), (0.27, 0.0), (0.33, 0.24), (0.345, 0.42), (0.33, 0.60), (0.28, 0.82), (0.25, 0.82), (0.25, 0.74), (0.0, 0.74)]
+    b = lathe(prof, 18, color=WOOD_L); g = np.floor((np.arctan2(b.v[:, 0], b.v[:, 2]) + np.pi) / (2 * np.pi / 12)); b.c[:, :3] *= (0.88 + 0.12 * (g % 2))[:, None]; top_ = b.v[:, 1] > 0.735; inner = top_ & (np.hypot(b.v[:, 0], b.v[:, 2]) < 0.255) & (b.v[:, 1] < 0.76); b.c[inner, :3] = hexc("#8FD3EE"); b.translate(bx, 0.0, bz); ms.append(z2(b))
+    for y in (0.17, 0.66): ms.append(z2(ring_band(0.318, 0.055, hexc("#6E6780"), (bx, y, bz))))
+    ms.append(z2(sweep([(1.95, 1.98, 1.72), (2.12, 1.86, 1.80), (2.24, 1.50, 1.74), (2.30, 1.02, 1.64)], 0.055, 7, color=hexc("#C97B63"), n=12)))
+    out[5] = ms
+    # 6 : la tourelle du bureau, derriere
+    out[6] = bonnet(0.80, 0.80, [(0, 3.10, 0), (0, 3.62, 0), (-0.05, 4.20, -0.02), (-0.24, 4.78, -0.04), (-0.58, 5.06, -0.05), (-0.90, 4.92, -0.05), (-1.04, 4.56, -0.05)], -1.72, -2.06, 3.30, [(-60, 2.45, 0.24, False), (180, 1.2, 0.22, False), (-125, 1.9, 0.22, False)], seed=7)
+    # 7 : la trappe de la cave
+    ms = []; M = T(-2.62, 0, 1.86) @ Ry(-34)
+    f = sdf_mesh(lambda p: sd_box(p, (0, 0.13, 0), (0.56, 0.17, 0.44), 0.06), (-0.7, -0.1, -0.6), (0.7, 0.4, 0.6), 0.05, 200, "objet", STONE); ms.append(z2(f))
+    for s in (-1, 1):
+        d = rbox(0.44, 0.06, 0.76, 0.02, 1, color=WHITE); g = np.floor((d.v[:, 0] + 0.22) / 0.148); d.c[:, :3] *= (0.86 + 0.14 * (g % 2))[:, None]; d.transform(T(s * 0.232, 0.335, 0) @ Rx(7)); ms.append(z2(d, 3))
+        for k in (-0.24, 0.24): ms.append(z2(rbox(0.38, 0.022, 0.05, 0.008, 1, color=hexc("#5B4636")).transform(T(s * 0.232, 0.375 - k * 0.12, k) @ Rx(7)) or z2(rbox(0.01, 0.01, 0.01, 0.002, 1, color=WHITE))))
+        an = np.linspace(0, 2 * np.pi, 13); ms.append(z2(sweep(np.stack([s * 0.07 + np.cos(an) * 0.045, np.full(13, 0.39), 0.16 + np.sin(an) * 0.045], 1), 0.012, 5, color=hexc("#F6C453"), caps=False)))
+    for m in ms: m.transform(M)
+    out[7] = [m for m in ms if m is not None]
+    # 8 : guirlande d'etoiles sous le bord du bonnet, et petite girouette sur la cheminee
+    ms = []; n = 26; a = np.linspace(0, 2 * np.pi, n * 4 + 1); x, z = supel(a, RX * 1.30 + 0.10, RZ * 1.30 + 0.10); y = 1.88 - 0.10 * np.abs(np.sin(a * n / 2)); P = np.stack([x, y, z], 1); P[-1] = P[0]; ms.append(z2(sweep(P, 0.013, 4, color=hexc("#5B4636"), caps=False)))
+    for i in range(n):
+        q = (i + 0.5) * 2 * np.pi / n; x, z = supel(np.array([q]), RX * 1.30 + 0.10, RZ * 1.30 + 0.10); st = star_mesh(0.082, 0.043, 0.055, color=[hexc("#FFE08A"), hexc("#FFB8A0"), hexc("#BFE3FF")][i % 3]); st.transform(T(x[0], 1.71, z[0]) @ Ry(np.degrees(q))); ms.append(z2(st, 0, 1.0))
+    gx, gz = -1.35, -0.62; ms.append(z2(sweep([(gx, 4.60, gz), (gx, 5.35, gz)], 0.02, 5, color=hexc("#5B4636"), n=2))); st = star_mesh(0.17, 0.085, 0.05, color=hexc("#F6C453")); st.transform(T(gx, 5.45, gz)); ms.append(z2(st, 0, 0.0)); ar = rbox(0.62, 0.03, 0.03, 0.01, 1, color=hexc("#F6C453"), center=(gx, 5.12, gz)); ms.append(z2(ar))
+    out[8] = ms
+    res = {}
+    for k, ms in out.items():
+        m = merge(ms, "objet"); vertex_ao([m], 22, 0.9, 0.8, ground=0.0); g = m.uv2[:, 1] > 0.5; m.c[g, 3] = 1.0; res["plus%d" % k] = m
+    return res
+
+
+def ring_band(r, h, color, at):
+    m = lathe([(r - 0.012, 0.0), (r, 0.01), (r, h - 0.01), (r - 0.012, h)], 18, color=color); m.translate(*at); return m
+
+
 def main():
+    if "plus" in sys.argv:
+        print("maison_plus", save_static(os.path.join(OUT, "maison_plus.glb"), growth())); return
     m, info = house(); mb = mailbox()
     print("maison", save_static(os.path.join(OUT, "maison.glb"), {"maison": m, "boite_lettres": mb, "maison_ombre": shadow_proxy()}), info)
     import json

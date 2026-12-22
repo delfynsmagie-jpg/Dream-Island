@@ -4,6 +4,9 @@ render_mode ambient_light_disabled, specular_disabled;
 // Sol de l'ile : herbe, sable, chemins et roche, avec des bords nets a toute distance.
 uniform sampler2D zones : filter_linear, repeat_disable, hint_default_black;
 uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
+uniform sampler2D chemins : filter_linear, repeat_disable, hint_default_black;   // R = trace, G = numero de style
+uniform sampler2DArray motifs : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform float peint = 0.0;
 uniform vec4 herbe_a : source_color = vec4(0.30, 0.56, 0.31, 1.0);
 uniform vec4 herbe_b : source_color = vec4(0.50, 0.72, 0.36, 1.0);
 uniform vec4 sable_a : source_color = vec4(0.88, 0.78, 0.60, 1.0);
@@ -33,6 +36,8 @@ void fragment() {
 	vec3 col = mix(herbe_a.rgb, herbe_b.rgb, smoothstep(0.12, 0.88, t));
 	col *= 1.0 + (d1.r - 0.5) * 0.34;
 
+	vec3 herbe = col;
+
 	// chemin de terre, borde d'un lisere d'herbe plus sombre
 	float pf = z.g + edge * 0.55;
 	float pw = max(fwidth(pf), 0.004);
@@ -50,6 +55,25 @@ void fragment() {
 	vec3 scol = mix(sable_a.rgb, sable_b.rgb, wet * 0.85) * (1.0 + (d1.g - 0.5) * mix(0.24, 0.12, wet));
 	scol = mix(scol, sable_b.rgb * 0.93, smoothstep(0.56, 0.50, sf) * 0.30);
 	col = mix(col, scol, sand * (1.0 - path * smoothstep(0.50, 0.95, wp.y + (d1.a - 0.5) * 0.5)));
+
+	// chemins peints par le joueur
+	if (peint > 0.5) {
+		vec2 g = (wp.xz + 80.0) * 2.0 + 0.5;
+		vec2 e = vec2(0.5, -0.5);
+		float tr = (texture(chemins, (g + e.xx) / 321.0).r + texture(chemins, (g + e.xy) / 321.0).r + texture(chemins, (g + e.yx) / 321.0).r + texture(chemins, (g + e.yy) / 321.0).r) * 0.25 + edge * 0.45;
+		float tw = max(fwidth(tr), 0.006);
+		float sur = smoothstep(0.42 - tw, 0.42 + tw, tr);
+		if (tr > 0.25) {
+			int st = int(texelFetch(chemins, ivec2(g), 0).g * 255.0 / 8.0 + 0.5) - 1;
+			vec3 pose = st >= 8 ? herbe : texture(motifs, vec3(wp.xz * 0.5, float(max(st, 0)))).rgb * (0.94 + (big - 0.5) * 0.30);
+			float bord = smoothstep(0.42, 0.52, tr);
+			if (st < 8) {
+				col = mix(col, herbe_a.rgb * 0.80, smoothstep(0.30, 0.41, tr) * (1.0 - sur) * 0.65);
+				pose *= mix(0.82, 1.0, bord);
+			}
+			col = mix(col, pose, sur);
+		}
+	}
 
 	// roche des falaises : strates douces
 	float steep = 1.0 - clamp(wn.y, 0.0, 1.0);

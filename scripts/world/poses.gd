@@ -118,6 +118,10 @@ func transform_of(p: Dictionary) -> Transform3D:
 	var h := float(p.get("h", 0.0))
 	if room:
 		return Transform3D(Basis(Vector3.UP, yaw), Vector3(origin.x + c.x, h + _lift(p, it), origin.y + c.y))
+	if p.get("s", "") != "" and store.has(p.s):
+		# posé sur un meuble : il repose exactement sur son plateau
+		var under: Dictionary = store[p.s]
+		return Transform3D(Basis(Vector3.UP, yaw), Vector3(c.x, transform_of(under).origin.y + float(Db.items[under.i].get("surface", h)), c.y))
 	var y := walk.data.height(c.x, c.y)
 	var b := Basis(Vector3.UP, yaw)
 	if it.has("rang"):

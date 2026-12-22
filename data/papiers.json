@@ -1,0 +1,400 @@
+{
+ "papiers": [
+  {
+   "nom": "Matin étoilé",
+   "genre": 0,
+   "lambris": 0.43,
+   "a": "#fbeedd",
+   "b": "#f8e3d3",
+   "m": "#f3c98f",
+   "prix": 0,
+   "niv": 1
+  },
+  {
+   "nom": "Uni crème",
+   "genre": 1,
+   "lambris": 0.43,
+   "a": "#fbf1e2",
+   "b": "#fbf1e2",
+   "m": "#e9b98a",
+   "prix": 120,
+   "niv": 2
+  },
+  {
+   "nom": "Uni menthe",
+   "genre": 1,
+   "lambris": 0.43,
+   "a": "#cfeadb",
+   "b": "#cfeadb",
+   "m": "#7fb99a",
+   "prix": 160,
+   "niv": 3
+  },
+  {
+   "nom": "Uni lavande",
+   "genre": 1,
+   "lambris": 0.43,
+   "a": "#ded5f5",
+   "b": "#ded5f5",
+   "m": "#8f7ee6",
+   "prix": 160,
+   "niv": 3
+  },
+  {
+   "nom": "Rayures de cabine",
+   "genre": 2,
+   "lambris": 0.43,
+   "a": "#fdf6ea",
+   "b": "#a9d2ea",
+   "m": "#5f9fc8",
+   "prix": 220,
+   "niv": 5
+  },
+  {
+   "nom": "Rayures bonbon",
+   "genre": 2,
+   "lambris": 0.43,
+   "a": "#fff4f2",
+   "b": "#f9c3cf",
+   "m": "#ec8fa4",
+   "prix": 220,
+   "niv": 5
+  },
+  {
+   "nom": "Pois joyeux",
+   "genre": 3,
+   "lambris": 0.43,
+   "a": "#fff6e2",
+   "b": "#8cc4f4",
+   "m": "#ff9e8a",
+   "prix": 240,
+   "niv": 4
+  },
+  {
+   "nom": "Pois de nuit",
+   "genre": 3,
+   "lambris": 0,
+   "a": "#3f3c78",
+   "b": "#8f7ee6",
+   "m": "#ffe08a",
+   "prix": 320,
+   "niv": 9
+  },
+  {
+   "nom": "Jardin de Brume",
+   "genre": 4,
+   "lambris": 0.43,
+   "a": "#f3f6e6",
+   "b": "#e2eed6",
+   "m": "#f59ab5",
+   "prix": 300,
+   "niv": 4
+  },
+  {
+   "nom": "Prairie bleue",
+   "genre": 4,
+   "lambris": 0.43,
+   "a": "#e6f0fa",
+   "b": "#d3e4f6",
+   "m": "#8f7ee6",
+   "prix": 300,
+   "niv": 8
+  },
+  {
+   "nom": "Vagues de l'est",
+   "genre": 5,
+   "lambris": 0,
+   "a": "#e9f3f6",
+   "b": "#a9d2de",
+   "m": "#3f86a8",
+   "prix": 380,
+   "niv": 12
+  },
+  {
+   "nom": "Vagues d'or",
+   "genre": 5,
+   "lambris": 0,
+   "a": "#fbf0d8",
+   "b": "#f0d49a",
+   "m": "#c08a3e",
+   "prix": 460,
+   "niv": 14
+  },
+  {
+   "nom": "Losanges",
+   "genre": 6,
+   "lambris": 0.43,
+   "a": "#f6ead9",
+   "b": "#e8d3ba",
+   "m": "#c79a6b",
+   "prix": 280,
+   "niv": 7
+  },
+  {
+   "nom": "Losanges de luxe",
+   "genre": 6,
+   "lambris": 0.6,
+   "a": "#2f3a6e",
+   "b": "#3a4682",
+   "m": "#e9c46a",
+   "prix": 620,
+   "niv": 20
+  },
+  {
+   "nom": "Briques blanches",
+   "genre": 7,
+   "lambris": 0,
+   "a": "#fbf7f0",
+   "b": "#eee6dc",
+   "m": "#d8ccc0",
+   "prix": 300,
+   "niv": 9
+  },
+  {
+   "nom": "Briques rouges",
+   "genre": 7,
+   "lambris": 0,
+   "a": "#d98f74",
+   "b": "#c97a62",
+   "m": "#a9604e",
+   "prix": 300,
+   "niv": 9
+  },
+  {
+   "nom": "Lattes claires",
+   "genre": 8,
+   "lambris": 0,
+   "a": "#ecd2a8",
+   "b": "#dcbb8a",
+   "m": "#ffffff",
+   "prix": 260,
+   "niv": 5
+  },
+  {
+   "nom": "Lattes sombres",
+   "genre": 8,
+   "lambris": 0,
+   "a": "#a87855",
+   "b": "#8f6246",
+   "m": "#ffffff",
+   "prix": 260,
+   "niv": 2
+  },
+  {
+   "nom": "Lattes blanches",
+   "genre": 8,
+   "lambris": 0,
+   "a": "#fbf8f2",
+   "b": "#eee9e1",
+   "m": "#ffffff",
+   "prix": 280,
+   "niv": 10
+  },
+  {
+   "nom": "Dans les nuages",
+   "genre": 9,
+   "lambris": 0,
+   "a": "#8ec4ee",
+   "b": "#d9effb",
+   "m": "#ffffff",
+   "prix": 420,
+   "niv": 16
+  },
+  {
+   "nom": "Nuit d'été",
+   "genre": 9,
+   "lambris": 0,
+   "a": "#2f3a78",
+   "b": "#6a6ab8",
+   "m": "#8f8ad0",
+   "prix": 460,
+   "niv": 16
+  },
+  {
+   "nom": "Forêt tropicale",
+   "genre": 10,
+   "lambris": 0.43,
+   "a": "#dcefd2",
+   "b": "#cbe6c4",
+   "m": "#57a86c",
+   "prix": 340,
+   "niv": 7
+  },
+  {
+   "nom": "Automne",
+   "genre": 10,
+   "lambris": 0.43,
+   "a": "#fbecd6",
+   "b": "#f7ddb8",
+   "m": "#e08a4a",
+   "prix": 340,
+   "niv": 8
+  },
+  {
+   "nom": "Faïence bleue",
+   "genre": 11,
+   "lambris": 0,
+   "a": "#f7fbfd",
+   "b": "#cfe6f2",
+   "m": "#4f93c0",
+   "prix": 360,
+   "niv": 8
+  },
+  {
+   "nom": "Faïence soleil",
+   "genre": 11,
+   "lambris": 0,
+   "a": "#fffaf0",
+   "b": "#fbe6b8",
+   "m": "#e9924a",
+   "prix": 360,
+   "niv": 9
+  }
+ ],
+ "sols": [
+  {
+   "nom": "Parquet miel",
+   "genre": 0,
+   "a": "#dcaa7c",
+   "b": "#c08a5e",
+   "prix": 0,
+   "niv": 1
+  },
+  {
+   "nom": "Parquet clair",
+   "genre": 0,
+   "a": "#efd4ab",
+   "b": "#dcb988",
+   "prix": 140,
+   "niv": 2
+  },
+  {
+   "nom": "Parquet sombre",
+   "genre": 0,
+   "a": "#a37352",
+   "b": "#7f553d",
+   "prix": 140,
+   "niv": 2
+  },
+  {
+   "nom": "Damier crème",
+   "genre": 1,
+   "a": "#fbf3e4",
+   "b": "#e5b99a",
+   "prix": 240,
+   "niv": 4
+  },
+  {
+   "nom": "Damier nuit",
+   "genre": 1,
+   "a": "#f4f1f7",
+   "b": "#4a4a6e",
+   "prix": 300,
+   "niv": 9
+  },
+  {
+   "nom": "Damier menthe",
+   "genre": 1,
+   "a": "#f6fbf5",
+   "b": "#a9d6bd",
+   "prix": 240,
+   "niv": 6
+  },
+  {
+   "nom": "Carrelage blanc",
+   "genre": 2,
+   "a": "#fafafa",
+   "b": "#cdd6dd",
+   "prix": 240,
+   "niv": 8
+  },
+  {
+   "nom": "Carrelage lagon",
+   "genre": 2,
+   "a": "#a9dde4",
+   "b": "#6fb9c8",
+   "prix": 260,
+   "niv": 8
+  },
+  {
+   "nom": "Chevrons",
+   "genre": 3,
+   "a": "#dfb283",
+   "b": "#bd875a",
+   "prix": 320,
+   "niv": 7
+  },
+  {
+   "nom": "Chevrons blancs",
+   "genre": 3,
+   "a": "#f4ede2",
+   "b": "#d9ccba",
+   "prix": 340,
+   "niv": 10
+  },
+  {
+   "nom": "Dalles de pierre",
+   "genre": 4,
+   "a": "#d6cfd9",
+   "b": "#a9a0b4",
+   "prix": 300,
+   "niv": 9
+  },
+  {
+   "nom": "Dalles de cave",
+   "genre": 4,
+   "a": "#a59a92",
+   "b": "#7d736e",
+   "prix": 220,
+   "niv": 7
+  },
+  {
+   "nom": "Moquette étoilée",
+   "genre": 5,
+   "a": "#6f7fcf",
+   "b": "#ffe08a",
+   "prix": 360,
+   "niv": 13
+  },
+  {
+   "nom": "Moquette rose",
+   "genre": 5,
+   "a": "#f3b7c6",
+   "b": "#fff3d6",
+   "prix": 320,
+   "niv": 8
+  },
+  {
+   "nom": "Moquette de luxe",
+   "genre": 5,
+   "a": "#7a2f45",
+   "b": "#e9c46a",
+   "prix": 560,
+   "niv": 20
+  },
+  {
+   "nom": "Tatamis",
+   "genre": 6,
+   "a": "#cfc98c",
+   "b": "#5f7a4a",
+   "prix": 380,
+   "niv": 12
+  },
+  {
+   "nom": "Tomettes",
+   "genre": 7,
+   "a": "#d98a68",
+   "b": "#b9684a",
+   "prix": 300,
+   "niv": 9
+  },
+  {
+   "nom": "Tomettes lavande",
+   "genre": 7,
+   "a": "#d8cff0",
+   "b": "#a99bd6",
+   "prix": 340,
+   "niv": 16
+  }
+ ]
+}

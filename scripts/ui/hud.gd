@@ -3,6 +3,8 @@ extends Control
 ## Interface de jeu : joystick flottant, action, menu, heure, messages. Tout s'efface pendant les dialogues.
 
 signal action_pressed
+signal second_pressed(kind: String)
+signal open_build
 signal jump_pressed
 signal emote(name: String)
 signal open_bag
@@ -33,6 +35,12 @@ var _emo: Bouton
 var _emo_panel: Control
 var _bag: Bouton
 var _gear: Bouton
+var _build: Bouton
+var _more: Array[Bouton] = []        ## actions secondaires, au-dessus de l'action principale
+var _purse: PanelContainer
+var _songes: Label
+var _level: Control
+var _shown_songes := -1.0
 var _map: Bouton
 var _clock: PanelContainer
 var _clock_icon: TextureRect
@@ -86,8 +94,13 @@ func _ready() -> void:
 	_gear.sound = "ui_ouvrir"
 	_gear.pressed.connect(func() -> void: open_settings.emit())
 	add_child(_gear)
+	_build = Bouton.disc("construire", 88)
+	_build.sound = "ui_ouvrir"
+	_build.pressed.connect(func() -> void: open_build.emit())
+	add_child(_build)
 	_build_emotes()
 	_build_clock()
+	_build_purse()
 	_toasts = VBoxContainer.new()
 	_toasts.mouse_filter = MOUSE_FILTER_IGNORE
 	_toasts.add_theme_constant_override("separation", 8)
@@ -165,6 +178,51 @@ func _build_clock() -> void:
 	add_child(_clock)
 
 
+func _build_purse() -> void:
+	## Niveau de l'île (étoile entourée de sa progression) et songes.
+	_purse = PanelContainer.new()
+	_purse.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.94), 30, 10, 8))
+	_purse.mouse_filter = MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	_level = Control.new()
+	_level.custom_minimum_size = Vector2(44, 44)
+	_level.mouse_filter = MOUSE_FILTER_IGNORE
+	_level.draw.connect(_draw_level)
+	h.add_child(_level)
+	var t := TextureRect.new()
+	t.texture = Style.icon("songe")
+	t.modulate = Color("#f7b531")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.custom_minimum_size = Vector2(38, 38)
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = MOUSE_FILTER_IGNORE
+	h.add_child(t)
+	_songes = Style.title("0", 28)
+	h.add_child(_songes)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(4, 0)
+	h.add_child(pad)
+	_purse.add_child(h)
+	add_child(_purse)
+	Jeu.eclats_changed.connect(func(_a: int, _b: int) -> void: _level.queue_redraw())
+
+
+func _draw_level() -> void:
+	var l := Jeu.level()
+	var a := Jeu.threshold(l)
+	var b := Jeu.threshold(l + 1)
+	var k := 1.0 if l >= Jeu.LEVEL_MAX else clampf(float(int(Jeu.state.eclats) - a) / maxf(b - a, 1.0), 0.0, 1.0)
+	var c := _level.size * 0.5
+	_level.draw_arc(c, 20.0, 0, TAU, 48, Color(Style.NUIT, 0.13), 5.0, true)
+	if k > 0.01:
+		_level.draw_arc(c, 20.0, -PI * 0.5, -PI * 0.5 + TAU * k, 48, Style.LAVANDE, 5.0, true)
+	var s := str(l)
+	var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	_level.draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 8.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Style.NUIT)
+
+
 func _layout() -> void:
 	if not is_inside_tree():
 		return
@@ -182,6 +240,8 @@ func _layout() -> void:
 	_gear.position = Vector2(w - m.z - 88.0, m.y)
 	_map.position = _gear.position - Vector2(100, 0)
 	_bag.position = _map.position - Vector2(100, 0)
+	_build.position = _bag.position - Vector2(100, 0)
+	_place_purse()
 	_clock.position = Vector2(m.x, m.y)
 	_goal.position = Vector2(m.x + 2, m.y + 76)
 	_toasts.position = Vector2(m.x, m.y + 128)
@@ -198,6 +258,32 @@ func _place_label() -> void:
 	# un long libellé passe au-dessus du bouton des gestes
 	if Rect2(_act_label.position, _act_label.size).intersects(Rect2(_emo.position, _emo.size).grow(4)):
 		_act_label.position.y = _emo.position.y - _act_label.size.y - 8.0
+	var y := _act_label.position.y if _act_label.visible else _act.position.y
+	for b in _more:
+		b.size = b.custom_minimum_size
+		y -= b.size.y + 8.0
+		b.position = Vector2(clampf(c.x - b.size.x * 0.5, 8.0, size.x - Style.safe_margins(self).z - b.size.x), y)
+
+
+func _place_purse() -> void:
+	_purse.reset_size()
+	_purse.position = Vector2(_clock.position.x + _clock.size.x + 12.0, _clock.position.y)
+
+
+func _set_more(list: Array) -> void:
+	for b in _more:
+		remove_child(b)
+		b.queue_free()
+	_more.clear()
+	for d: Array in list.slice(0, 3):
+		var b := Bouton.pill(d[1], Style.CIEL, d[2], 23)
+		b.icon_size = 34.0
+		b.custom_minimum_size = Vector2(b._fit().x - 14.0, 64)
+		b.silent = true
+		b.pressed.connect(func() -> void: second_pressed.emit(d[0]))
+		add_child(b)
+		move_child(b, _act.get_index())
+		_more.append(b)
 
 
 func set_action(i: Interactable) -> void:
@@ -207,6 +293,7 @@ func set_action(i: Interactable) -> void:
 	_act.enabled = on
 	_act.queue_redraw()
 	_act_label.visible = on
+	_set_more(i.extra if on else [])
 	if on:
 		_act_text.text = i.label
 		_place_label()
@@ -301,6 +388,15 @@ func _process(delta: float) -> void:
 	var ic: String = {"aube": "aube", "soir": "aube", "nuit": "lune"}.get(Clock.moment(), "soleil")
 	_clock_icon.texture = Style.icon(ic)
 	_clock_icon.modulate = {"aube": Color("#ff9f7a"), "lune": Style.LAVANDE}.get(ic, Color("#f7b531"))
+	# les songes défilent jusqu'à la nouvelle valeur
+	var want := float(Jeu.state.get("songes", 0))
+	if _shown_songes != want:
+		_shown_songes = want if _shown_songes < 0.0 or absf(want - _shown_songes) < 1.0 else lerpf(_shown_songes, want, 1.0 - exp(-delta * 9.0))
+		_songes.text = str(roundi(_shown_songes))
+		_level.queue_redraw()
+	_build.visible = Jeu.open("construire")
+	if absf(_purse.position.x - (_clock.position.x + _clock.size.x + 12.0)) > 1.0:
+		_place_purse()
 	if _fps.visible:
 		_fps.text = "%d images par seconde, qualité %s" % [Engine.get_frames_per_second(), Settings.QUALITY_NAMES[int(Settings.get_v("quality"))]]
 

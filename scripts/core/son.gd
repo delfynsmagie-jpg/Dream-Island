@@ -2,7 +2,10 @@ extends Node
 ## Musique en fondu enchaîné, ambiances de l'île, bruitages et voix des habitants.
 
 const DIR := "res://assets/audio/%s.ogg"
+const TRACKS := [["musique_jour", "Matin sur l'île"], ["musique_nuit", "Lampions du soir"], ["musique_titre", "Le rêve flottant"]]
 const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent"]
+
+var chosen := ""                     ## air choisi au gramophone : il remplace la musique du lieu
 
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
@@ -88,7 +91,15 @@ func step(surface: String, running: bool) -> void:
 	play("pas_%s_%d" % [s, _rng.randi_range(1, 3)], (-9.0 if running else -14.0) + (-3.0 if s == "pierre" else 0.0), _rng.randf_range(0.92, 1.10))
 
 
+func choose(n: String) -> void:
+	## Choisit un air (ou « » pour revenir à la musique de l'île).
+	chosen = n
+	music(n, 0.8)
+
+
 func music(n: String, seconds := 2.5) -> void:
+	if chosen != "" and n != "":
+		n = chosen
 	if n == _track:
 		return
 	_track = n

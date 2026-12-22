@@ -1,0 +1,104 @@
+class_name Annonce
+extends Control
+## Bandeau de bonne nouvelle (niveau, succès, lettre…) : il glisse du haut, puis s'efface. On peut le toucher pour passer.
+
+var _queue: Array = []
+var _card: PanelContainer
+var _tw: Tween
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	theme = Style.theme()
+
+
+func busy() -> bool:
+	return _card != null
+
+
+func push(title: String, tex: Texture2D, lines: Array = [], tint := Color.WHITE, seconds := 0.0) -> void:
+	## lines : [[image, texte], …]
+	_queue.append([title, tex, lines, tint, seconds if seconds > 0.0 else 2.6 + 0.9 * lines.size()])
+	if _card == null:
+		_next()
+
+
+func _next() -> void:
+	if _queue.is_empty():
+		return
+	var d: Array = _queue.pop_front()
+	_card = PanelContainer.new()
+	_card.add_theme_stylebox_override("panel", Style.box(Style.CREME, 36, 18, 16, 5, Style.SOLEIL))
+	var h := HBoxContainer.new()
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 18)
+	if d[1]:
+		var t := TextureRect.new()
+		t.texture = d[1]
+		t.modulate = d[3]
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(84, 84)
+		t.mouse_filter = MOUSE_FILTER_IGNORE
+		h.add_child(t)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 5)
+	v.mouse_filter = MOUSE_FILTER_IGNORE
+	var ti := Style.title(d[0], 31)
+	ti.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(ti)
+	for l: Array in d[2]:
+		var r := HBoxContainer.new()
+		r.mouse_filter = MOUSE_FILTER_IGNORE
+		r.add_theme_constant_override("separation", 9)
+		if l[0]:
+			var t := TextureRect.new()
+			t.texture = l[0]
+			if String(l[0].resource_path).get_base_dir().ends_with("icons"):
+				t.modulate = Style.LAVANDE
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			t.custom_minimum_size = Vector2(30, 30)
+			t.mouse_filter = MOUSE_FILTER_IGNORE
+			r.add_child(t)
+		var x := Style.label(l[1], 22, Style.NUIT_DOUX, Style.F_FORT)
+		x.mouse_filter = MOUSE_FILTER_IGNORE
+		r.add_child(x)
+		v.add_child(r)
+	h.add_child(v)
+	_card.add_child(h)
+	_card.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventScreenTouch and e.pressed or e is InputEventMouseButton and e.pressed:
+			_leave())
+	add_child(_card)
+	_card.reset_size()
+	var m := Style.safe_margins(self)
+	_card.position = Vector2((size.x - _card.size.x) * 0.5, -_card.size.y - 20.0)
+	_tw = _card.create_tween()
+	_tw.tween_property(_card, "position:y", m.y + 8.0, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw.tween_interval(d[4])
+	_tw.tween_callback(_leave)
+
+
+func _leave() -> void:
+	var c := _card
+	if c == null or c.has_meta("part"):
+		return
+	c.set_meta("part", true)
+	c.mouse_filter = MOUSE_FILTER_IGNORE
+	if _tw:
+		_tw.kill()
+	var t := c.create_tween()
+	t.tween_property(c, "position:y", -c.size.y - 30.0, 0.28)
+	t.tween_callback(func() -> void:
+		c.queue_free()
+		_card = null
+		_next())
+
+
+func clear() -> void:
+	_queue.clear()
+	if _card:
+		_leave()

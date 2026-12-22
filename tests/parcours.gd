@@ -3,7 +3,7 @@ extends Node
 ## vérifie chaque étape et prend des captures. Sert sur PC comme sur l'émulateur Android.
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
-const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "panneaux", "nuit", "reprise"]
+const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise"]
 
 var main: Main
 var out := "user://captures"
@@ -26,7 +26,7 @@ func _ready() -> void:
 			steps = Array(a.trim_prefix("etapes=").split(","))
 	if OS.has_feature("essai"):
 		# version fabriquée pour l'émulateur : réglage léger et étapes principales
-		steps = ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "maison", "dressing", "sommeil", "gestes", "panneaux", "reprise"]
+		steps = ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"]
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
@@ -405,9 +405,9 @@ func e_pomme() -> void:
 	await wait(playing, 6.0)
 	var best: Interactable = null
 	var bd := 1e9
-	for k in main.pickups._tree_inter:
-		var i: Interactable = main.pickups._tree_inter[k]
-		if i.data.type == "pommier" and main.pickups._fruit_nodes.has(k):
+	for k in main.nature._inter:
+		var i: Interactable = main.nature._inter[k]
+		if i.kind == "arbre" and i.data.type == "pommier" and main.pickups._fruit_nodes.has(k):
 			var d := Vector2(i.pos.x, i.pos.z).distance_to(main.player.pos2())
 			if d < bd and not main.walk.find_path(main.player.pos2(), Vector2(i.pos.x, i.pos.z)).is_empty():
 				bd = d
@@ -482,14 +482,33 @@ func e_cadeau() -> void:
 	await wait(playing, 5.0)
 
 
+func spot(kind: String) -> Interactable:
+	## Première interaction de ce genre dans le lieu où l'on se trouve.
+	for list in main._spots()._cells.values():
+		for i: Interactable in list:
+			if i.kind == kind and i.enabled:
+				return i
+	return null
+
+
+func use(kind: String) -> void:
+	## Va jusqu'à une interaction et l'utilise, comme un joueur.
+	var i := spot(kind)
+	await go_near(i.stand if i.stand != Vector2.INF else Vector2(i.pos.x, i.pos.z), 0.4 if i.stand != Vector2.INF else i.radius * 0.7)
+	main.player.stop_path()
+	main.player.face_toward(i.pos)
+	await wait(func(): return main.current and main.current.kind == kind, 2.0)
+	await act()
+
+
 func e_maison() -> void:
 	await wait(playing, 6.0)
-	main.player.teleport(main.places.house_door + main.places.house_facing * 2.5, -main.places.house_facing)
+	main.player.teleport(main.batiments.door + main.batiments.facing * 2.5, -main.batiments.facing)
 	main.cam.yaw = 0.55
 	main.cam.snap()
 	await pause(0.5)
 	await shot("devant_maison")
-	await go_near(main.places.house_door, 0.4)
+	await go_near(main.batiments.door, 0.4)
 	await wait(func(): return main.current and main.current.kind == "porte", 2.0)
 	await act()
 	await wait(func(): return main.inside and playing(), 8.0)
@@ -502,9 +521,7 @@ func e_dressing() -> void:
 	await wait(playing, 6.0)
 	if not Jeu.state.outfits.has("couronne"):
 		Jeu.state.outfits.append("couronne")     # parcours court : la quête n'a pas été jouée
-	await go_near(main.room.wardrobe_front, 0.4)
-	await wait(func(): return main.current and main.current.kind == "armoire", 2.0)
-	await act()
+	await use("habits")
 	await wait(func(): return main._creator != null, 4.0)
 	await pause(1.0)
 	await press_icon("chapeau")
@@ -528,9 +545,7 @@ func e_sommeil() -> void:
 	await wait(playing, 6.0)
 	var d := Clock.day
 	Clock.hour = 21.0
-	await go_near(main.room.bed_side, 0.5)
-	await wait(func(): return main.current and main.current.kind == "lit", 2.0)
-	await act()
+	await use("lit")
 	await wait(func(): return main.box.is_open(), 4.0)
 	await wait(func(): return main.box._wait_choice and not main.box._typing, 6.0)
 	await press_text("Jusqu'au matin")
@@ -538,7 +553,7 @@ func e_sommeil() -> void:
 	await shot("dodo")
 	await wait(func(): return main.mode == Main.Mode.JEU and playing(), 20.0)
 	await check("dormir mene au lendemain matin (jour %d, %s)" % [Clock.day, Clock.label()], Clock.day == d + 1 and absf(Clock.hour - 7.0) < 0.2)
-	await check("l'ile se regarnit", Jeu.state.world.shore.is_empty() and Jeu.state.world.flowers.is_empty())
+	await check("l'ile se regarnit", Jeu.state.world.pris.rivage.is_empty() and Jeu.state.world.pris.fleurs.is_empty())
 	await go_near(main.room.door, 0.5)
 	await wait(func(): return main.current and main.current.kind == "sortie", 2.0)
 	await act()
@@ -578,6 +593,220 @@ func e_banc() -> void:
 	await act()
 	await pause(0.4)
 	await check("se relever", not main.player.sitting)
+
+
+func e_etabli() -> void:
+	## Fabriquer un outil à l'établi, puis couper du bois avec.
+	await wait(playing, 6.0)
+	if main.inside:
+		main._go_out()
+		await wait(func(): return not main.inside and playing(), 8.0)
+	Clock.hour = 10.0
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(4))
+	Jeu.add_item("branche", 12, true)
+	Jeu.add_item("caillou", 6, true)
+	main._open_craft("etabli")
+	await pause(0.6)
+	await shot("etabli")
+	var c := main.panel.find_children("*", "Case", true, false).filter(func(x): return x.get_meta("id", "") == "hache")
+	await check("la recette de la hache est proposee", c.size() == 1)
+	if c.is_empty():
+		return
+	await tap(c[0].get_global_transform() * (c[0].size * 0.5))
+	await pause(0.3)
+	await press_text("Fabriquer")
+	await wait(func(): return Jeu.has_tool("hache"), 4.0)
+	await check("la hache est fabriquee", Jeu.has_tool("hache"))
+	await pause(0.5)
+	await shot("hache_fabriquee")
+	await press_icon("fermer")
+	await wait(playing, 4.0)
+	var tree: Interactable = null
+	for k in main.nature._inter:
+		var i: Interactable = main.nature._inter[k]
+		if i.kind == "arbre" and not main.walk.find_path(main.player.pos2(), Vector2(i.pos.x, i.pos.z)).is_empty() and (tree == null or i.pos.distance_to(main.player.global_position) < tree.pos.distance_to(main.player.global_position)):
+			tree = i
+	await go_near(Vector2(tree.pos.x, tree.pos.z), 1.0)
+	main.player.stop_path()
+	main.player.face_toward(tree.pos)
+	await wait(func(): return main.current == tree and not main.hud._more.is_empty(), 2.0)
+	await shot("arbre_deux_actions")
+	var n := Jeu.total("bois")
+	await press_text("Couper du bois")
+	await pause(0.30)
+	await shot("coup_de_hache")
+	await wait(func(): return Jeu.total("bois") > n, 4.0)
+	await check("couper du bois", Jeu.total("bois") > n)
+	await wait(playing, 4.0)
+
+
+func e_construction() -> void:
+	## Poser, déplacer, ranger, annuler, peindre un chemin et modeler le sol, au doigt.
+	await wait(playing, 6.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
+	for id in ["banc", "lampadaire", "pousse_cerisier", "fl_tulipe_4"]:
+		Jeu.state.reserve[id] = Jeu.stored(id) + 2
+	main.player.teleport(Vector2(-13.5, 8.5), Vector2(0, 1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.4)
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	await pause(0.8)
+	await shot("chantier")
+	await check("le mode construction s'ouvre", main.chantier.active)
+	var ch := main.chantier
+	await press_card("banc")
+	await pause(0.3)
+	await check("le banc suit le doigt", not ch.ghost.is_empty() and ch.ghost.item == "banc")
+	var free := _free_screen()
+	await tap(free)
+	await pause(0.4)
+	await shot("chantier_banc")
+	var before := main.outside.store.size()
+	await press_icon("tourner")
+	if not ch.ghost.ok:
+		log_line("refus : " + ch.ghost.why)
+	await press_icon("valider")
+	await pause(0.4)
+	await check("banc pose", main.outside.store.size() == before + 1)
+	await press_icon("fermer")
+	await pause(0.2)
+	var id: String = main.outside.store.keys()[-1]
+	var at := main.cam.cam.unproject_position(main.outside.transform_of(main.outside.store[id]).origin + Vector3(0, 0.3, 0))
+	await tap(at)
+	await pause(0.3)
+	await check("toucher le banc le selectionne", ch.ghost.get("id", "") == id)
+	await shot("chantier_selection")
+	await press_icon("ranger")
+	await pause(0.3)
+	await check("banc range dans la reserve", main.outside.store.size() == before and Jeu.stored("banc") >= 2)
+	await press_icon("annuler")
+	await pause(0.3)
+	await check("annuler le remet en place", main.outside.store.size() == before + 1)
+	# chemin
+	await press_icon("chemin")
+	await pause(0.4)
+	await press_card("chemin1")
+	await pause(0.2)
+	var painted: int = Jeu.monde.chemins.size()
+	var s := get_viewport().get_visible_rect().size
+	touch(s * Vector2(0.30, 0.42), true)
+	for k in 14:
+		move(s * Vector2(0.30 + 0.025 * k, 0.42 + 0.004 * k), Vector2(s.x * 0.025, 3))
+		await pause(0.05)
+	touch(s * Vector2(0.65, 0.47), false)
+	await pause(0.4)
+	await shot("chantier_chemin")
+	await check("chemin peint au doigt (%d points)" % (Jeu.monde.chemins.size() - painted), Jeu.monde.chemins.size() > painted + 20)
+	# relief
+	await press_icon("relief")
+	await pause(0.4)
+	await press_card("lever")
+	await pause(0.2)
+	var h0: int = Jeu.monde.relief.size()
+	touch(s * Vector2(0.40, 0.34), true)
+	await pause(1.6)
+	touch(s * Vector2(0.40, 0.34), false)
+	await pause(0.5)
+	await shot("chantier_relief")
+	await check("sol leve (%d points)" % Jeu.monde.relief.size(), Jeu.monde.relief.size() > h0)
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+	await check("retour au jeu", playing() and not main.chantier.active)
+	await pause(0.4)
+	await shot("apres_chantier")
+
+
+func press_card(key: String) -> void:
+	## Touche une carte du catalogue de construction.
+	for c in main.chantier.ui._cards.get_children():
+		if c is Case and c.get_meta("key", "") == key:
+			main.chantier.ui._scroll.ensure_control_visible(c)
+			await pause(0.1)
+			await tap(c.get_global_transform() * (c.size * 0.5))
+			return
+	ko += 1
+	report.append("ECHEC carte introuvable : " + key)
+	log_line("ECHEC carte introuvable : " + key)
+
+
+func _free_screen() -> Vector2:
+	## Point de l'écran où l'objet en main peut être posé.
+	var s := get_viewport().get_visible_rect().size
+	var g: Dictionary = main.chantier.ghost
+	for y in [0.42, 0.34, 0.50, 0.26]:
+		for x in [0.5, 0.42, 0.58, 0.34, 0.66, 0.26]:
+			var p := s * Vector2(x, y)
+			var q := main.ground_under(p)
+			if q != Vector3.INF and main.outside.check(g.item, q.x, q.z, g.r) == "":
+				return p
+	return s * 0.5
+
+
+func e_decoration() -> void:
+	## Décorer la maison : poser un meuble, changer le papier peint.
+	await wait(playing, 6.0)
+	Jeu.state.reserve["fauteuil_nuage"] = 1
+	Jeu.state.reserve["tableau_mer"] = 1
+	Jeu.state.songes = maxi(int(Jeu.state.songes), 2000)
+	main._go_in("maison")
+	await wait(func(): return main.inside and playing(), 8.0)
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	await pause(0.7)
+	await shot("deco_maison")
+	await press_icon("palette")
+	await pause(0.4)
+	await press_card("papier4")
+	await pause(0.4)
+	await shot("deco_papier")
+	await press_icon("valider")
+	await pause(0.3)
+	await check("papier peint adopte", int(Jeu.state.world.maison.pieces.salon.papier) == 4)
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+	main._go_out()
+	await wait(func(): return not main.inside and playing(), 8.0)
+
+
+func e_travaux() -> void:
+	## Agrandir la maison jusqu'à la cuisine, puis y entrer.
+	await wait(playing, 6.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
+	Jeu.state.songes = 5000
+	Jeu.state.reserve.merge({"bois": 90, "caillou": 90, "argile": 60, "fibre": 40, "minerai": 20}, true)
+	main._go_in("maison")
+	await wait(func(): return main.inside and playing(), 8.0)
+	for l in [2, 3]:
+		main._open_craft("etabli")
+		await pause(0.4)
+		(main.panel as EtabliPanel).show_tab("maison")
+		(main.panel as EtabliPanel).choose("travaux%d" % l)
+		await pause(0.3)
+		if l == 2:
+			await shot("travaux")
+		await press_text("Commander les travaux")
+		await wait(func(): return playing() and int(Jeu.state.world.maison.niveau) == l, 14.0)
+		await check("maison au niveau %d" % l, int(Jeu.state.world.maison.niveau) == l)
+	await pause(0.6)
+	await shot("salon_agrandi")
+	await use("passage")
+	await wait(func(): return main.room and main.room.lieu == "maison:cuisine" and playing(), 8.0)
+	await pause(0.5)
+	await shot("cuisine")
+	await check("la cuisine s'ouvre", main.room.lieu == "maison:cuisine")
+	await use("sortie")
+	await wait(func(): return main.room and main.room.lieu == "maison:salon" and playing(), 8.0)
+	await use("sortie")
+	await wait(func(): return not main.inside and playing(), 8.0)
+	main.player.teleport(main.batiments.door + main.batiments.facing * 5.0, -main.batiments.facing)
+	main.cam.yaw = atan2(main.batiments.facing.x, main.batiments.facing.y) + 0.25
+	main.cam.dist = 11.0
+	main.cam.snap()
+	await pause(0.6)
+	await shot("maison_agrandie")
+	main.cam.dist = 7.6
 
 
 func e_panneaux() -> void:

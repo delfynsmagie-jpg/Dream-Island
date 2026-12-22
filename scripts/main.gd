@@ -6,6 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque"}
 const START := Vector2(-7.6, -0.4)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -14,18 +15,26 @@ var data: IslandData
 var world: IslandWorld
 var walk := WalkMap.new()
 var inter := Interactions.new()
+var lights: Lumieres
 var places: Places
+var nature: Nature
+var batiments: Batiments
+var terrain: Terrain
+var outside: Poses                   ## objets posés sur l'île
 var pickups: Pickups
 var fx: Effects
 var player: Player
 var aubin: Villager
 var cam: CameraRig
-var room: Room
+var room: Interieur                  ## pièce où se trouve le joueur, ou rien
 var inside := false
+var systems: Array[Systeme] = []
+var chantier: Chantier
 var voile: Voile
 var hud: Hud
 var box: DialogueBox
 var layer: CanvasLayer
+var news: Annonce
 var dlg := Dialogue.new()
 var talk_with: Villager
 var current: Interactable
@@ -89,16 +98,10 @@ func _build() -> void:
 	world = IslandWorld.new()
 	add_child(world)
 	world.build(data, day)
-	voile.loading(0.32)
+	voile.loading(0.28)
 	await _frames(1)
 	mark.call("ile")
 	walk.setup(data)
-	places = Places.new()
-	world.add_child(places)
-	places.build(world, walk, inter)
-	voile.loading(0.40)
-	await _frames(1)
-	mark.call("lieux")
 	player = Player.new()
 	player.walk = walk
 	add_child(player)
@@ -108,55 +111,121 @@ func _build() -> void:
 		if not inside:
 			fx.burst("poussiere", player.global_position + Vector3(0, 0.05, 0), 5))
 	player.arrived.connect(_on_arrived)
+	lights = Lumieres.new()
+	lights.viewer = player
+	world.add_child(lights)
+	terrain = Terrain.new()
+	world.add_child(terrain)
+	terrain.setup(world, walk, lights)
+	places = Places.new()
+	world.add_child(places)
+	places.build(world, walk, inter, lights)
+	voile.loading(0.36)
+	await _frames(1)
+	mark.call("lieux")
 	fx = Effects.new()
 	world.add_child(fx)
 	fx.setup(data, player, Settings.q().fx if Settings.get_v("effects") else 0.0)
-	voile.loading(0.46)
+	voile.loading(0.42)
 	await _frames(1)
 	mark.call("personnage")
-	# les chemins de l'île se calculent en parallèle du reste du chargement
-	var paths := WorkerThreadPool.add_task(walk.build_grid, true, "Chemins de l'île")
+	nature = Nature.new()
+	world.add_child(nature)
+	nature.build(world, walk, inter)
+	batiments = Batiments.new()
+	batiments.viewer = player
+	world.add_child(batiments)
+	batiments.setup(world, walk, inter, lights)
+	outside = Poses.new()
+	world.add_child(outside)
+	outside.setup(walk, inter, lights)
+	world.grass_ok = _grass_ok
 	pickups = Pickups.new()
 	pickups.viewer = player
-	places.viewer = player
 	world.add_child(pickups)
-	pickups.build(world, walk, inter, fx)
-	mark.call("ramassage")
+	pickups.build(world, nature, walk, inter, fx)
 	aubin = Villager.new()
 	world.add_child(aubin)
 	aubin.setup("aubin", walk, player, fx)
 	inter.add(aubin.inter, true)
 	player.neighbour = aubin
-	voile.loading(0.54)
+	voile.loading(0.48)
 	await _frames(1)
-	mark.call("aubin")
-	room = Room.new()
-	add_child(room)
-	room.build()
-	room.visible = false
+	mark.call("nature et aubin")
 	cam = CameraRig.new()
 	cam.walk = walk
 	cam.target = player
 	add_child(cam)
 	_marker = _make_marker()
 	_build_ui()
+	_build_systems()
+	await load_island()
+	mark.call("ile du joueur")
 	apply_quality()
 	Settings.changed.connect(_on_setting)
 	Clock.new_day.connect(_on_new_day)
 	Jeu.item_added.connect(_on_item_added)
 	Jeu.friendship_changed.connect(_on_friendship)
 	Jeu.flag_changed.connect(func(_f: String) -> void: _refresh_goal())
+	Jeu.level_up.connect(_on_level_up)
 	dlg.ended.connect(_on_dialogue_ended)
 	dlg.action.connect(_on_dialogue_action)
 	mark.call("piece et interface")
 	await _warm_up()
 	mark.call("prechauffage")
+	voile.loading(1.0)
+	await _frames(2)
+
+
+func _build_systems() -> void:
+	chantier = Chantier.new()
+	for s in [chantier]:
+		systems.append(s)
+		add_child(s)
+		s.setup(self)
+
+
+func load_island() -> void:
+	## (Re)construit tout ce que contient l'île affichée : sol, végétation, bâtiments, objets, ramassage.
+	for s in systems:
+		s.clear()
+	pickups.clear()
+	nature.clear()
+	batiments.clear()
+	outside.clear()
+	terrain.clear_bridges()
+	walk.clear_shapes()
+	terrain.load_world()
+	places.add_shapes()
+	nature.load_world()
+	batiments.load_world()
+	outside.load_store(Jeu.monde.poses)
+	outside.reserved = reserved_spots()
+	for s in systems:
+		s.load_world()
+	pickups.refresh()
+	places.set_stone_awake(Jeu.quest("pierre") in ["reveillee", "finie"])
+	if day.env:
+		world.build_grass(Settings.q().grass)
+	# les chemins se calculent sur un autre cœur ; on attend la fin avant de rendre la main
+	var paths := WorkerThreadPool.add_task(walk.build_grid, true, "Chemins de l'île")
 	while not WorkerThreadPool.is_task_completed(paths):
 		await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(paths)
-	voile.loading(1.0)
-	await _frames(2)
-	mark.call("attente des chemins")
+
+
+func reserved_spots(ignore := "") -> Array:
+	return batiments.reserved(ignore) + places.keep_clear()
+
+
+func _grass_ok(x: float, z: float) -> bool:
+	## L'herbe décorative laisse la place aux bâtiments, aux chemins et aux champs.
+	if batiments.covers(x, z):
+		return false
+	for s in systems:
+		if s.has_method("covers") and s.covers(x, z):
+			return false
+	return true
 
 
 func _build_ui() -> void:
@@ -171,9 +240,11 @@ func _build_ui() -> void:
 	hud.action_pressed.connect(_on_action)
 	hud.jump_pressed.connect(_on_jump)
 	hud.emote.connect(_on_emote)
-	hud.open_bag.connect(_open_bag)
+	hud.open_bag.connect(func() -> void: _open_bag())
 	hud.open_settings.connect(_open_settings)
 	hud.open_map.connect(_open_map)
+	hud.second_pressed.connect(_on_second)
+	hud.open_build.connect(func() -> void: chantier.open())
 	hud.tapped.connect(_on_tap)
 	hud.cam_drag.connect(func(rel: Vector2) -> void:
 		var k: float = 0.0052 * float(Settings.get_v("cam_speed"))
@@ -181,6 +252,8 @@ func _build_ui() -> void:
 	hud.cam_zoom.connect(func(f: float) -> void: cam.zoom_by(f))
 	box = DialogueBox.new()
 	layer.add_child(box)
+	news = Annonce.new()
+	layer.add_child(news)
 	box.advanced.connect(_on_advanced)
 	box.line_finished.connect(func() -> void:
 		if talk_with:
@@ -217,13 +290,13 @@ func _warm_up() -> void:
 	day.apply(22.0)
 	await _frames(2)
 	voile.loading(0.95)
-	room.visible = true
+	_make_room("maison:salon")
 	day.indoor = true
-	cam.set_shot(Room.ORIGIN + Vector3(0, 3.4, 6.6), Room.ORIGIN + Vector3(0, 0.9, 0), 46.0)
+	cam.set_shot(Interieur.ORIGIN + Vector3(0, 3.4, 6.6), Interieur.ORIGIN + Vector3(0, 0.9, 0), 46.0)
 	cam.shot_now()
 	await _frames(3)
 	day.indoor = false
-	room.visible = false
+	_drop_room()
 	cam.clear_shot(true)
 	cam.dist = 7.6
 	cam.pitch = 0.42
@@ -243,10 +316,10 @@ func apply_quality() -> void:
 		day.env.glow_hdr_threshold = 0.92
 		day.env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	world.build_grass(q.grass)
-	world.set_detail(q.leaf, q.flowers)
+	nature.set_detail(q.leaf, q.flowers)
+	outside.set_detail(clampf(q.leaf / 22.0, 0.6, 1.3), q.leaf > 12.0)
 	pickups.set_detail(q.leaf > 20.0)
-	for l in places.night_lights:
-		l.distance_fade_begin = q.shadow_dist * 0.7
+	lights.count = q.lights
 
 
 func _on_setting(key: String) -> void:
@@ -275,7 +348,6 @@ func _show_title() -> void:
 	day.apply(Clock.hour)
 	aubin.visible = true
 	aubin.force_near(Vector2(-12.9, 0.5), Vector2(0.45, 1.0))
-	places.set_stone_awake(Jeu.quest("pierre") in ["reveillee", "finie"])
 	_title_t = 0.0
 	_title_shot()
 	cam.shot_now()
@@ -306,7 +378,7 @@ func _resume() -> void:
 	await voile.close()
 	mode = Mode.CINEMATIQUE
 	panel = null
-	_enter_play(true)
+	await _enter_play(true)
 	await _frames(2)
 	await voile.open()
 	_start_controls()
@@ -389,10 +461,11 @@ func _on_created(look: Dictionary) -> void:
 	Jeu.state.started = true
 	Jeu.state.created = Time.get_datetime_string_from_system()
 	Jeu.state.real_day = saved_settings_day
-	Jeu.state.world.seed = randi_range(1, 99999)
+	Jeu.state.world = Monde.nouveau(randi_range(1, 99999))
+	Jeu.state.songes = 100
 	Clock.day = 1
 	Clock.hour = 7.0
-	_enter_play(false)
+	await _enter_play(false)
 	await _wake_up()
 
 
@@ -403,8 +476,7 @@ func _enter_play(resume: bool) -> void:
 	if resume:
 		Clock.hour = float(Jeu.state.hour)
 		Clock.day = int(Jeu.state.day)
-	pickups.refresh()
-	places.set_stone_awake(Jeu.quest("pierre") in ["reveillee", "finie"])
+	await load_island()
 	aubin.visible = true
 	aubin.place_for_hour()
 	cam.clear_shot(true)
@@ -415,8 +487,8 @@ func _enter_play(resume: bool) -> void:
 			p = Vector2(walk.nearest_free(p))
 			if p.x > 9000.0:
 				p = START
-	if resume and Jeu.state.inside:
-		_enter_room_now()
+	if resume and String(Jeu.state.inside).begins_with("maison"):
+		_enter_room_now(Jeu.state.inside)
 	else:
 		_leave_room_now()
 		player.teleport(p, Vector2(0.2, 1))
@@ -492,6 +564,7 @@ func _process(delta: float) -> void:
 	if _day_t <= 0.0 and mode != Mode.TITRE and mode != Mode.CREATION:
 		_day_t = 0.25
 		day.apply(Clock.hour)
+		lights.night = day.night
 		if inside:
 			room.apply(day.night, day.sky_color)
 	if mode == Mode.TITRE:
@@ -506,6 +579,11 @@ func _process(delta: float) -> void:
 		player.stick = Vector2.ZERO
 		return
 	Jeu.state.stats.play_seconds += delta
+	if chantier.active:
+		player.stick = Vector2.ZERO
+		return
+	for s in systems:
+		s.tick(delta)
 	_control()
 	_find_interaction()
 	_follow_pending(delta)
@@ -545,7 +623,39 @@ func _find_interaction() -> void:
 		i = _spots().best(player.global_position, player.dir)
 	if i != current or (i and i.kind == "habitant"):
 		current = i
+		if i:
+			i.extra = _extras(i)
 		hud.set_action(i)
+
+
+func _extras(i: Interactable) -> Array:
+	## Actions secondaires, selon les outils que l'on possède.
+	var out := []
+	if i.kind == "arbre" and Jeu.has_tool("hache") and not i.data.get("jeune", false):
+		out.append(["bois", "Couper du bois", "hache"])
+	for s in systems:
+		out.append_array(s.extras(i))
+	return out
+
+
+func refresh_action() -> void:
+	## L'action proposée a pu changer (outil gagné, objet modifié) : on la recalcule.
+	current = null
+	hud.set_action(null)
+
+
+func _on_second(kind: String) -> void:
+	if mode != Mode.JEU or _busy or current == null:
+		return
+	var i := current
+	pending = null
+	player.face_toward(i.pos)
+	if kind == "bois":
+		_use_tool("hache", func() -> String: return pickups.chop(i, player.global_position))
+		return
+	for s in systems:
+		if s.second(i, kind):
+			return
 
 
 var _stand_i: Interactable
@@ -573,12 +683,12 @@ func _look_around() -> void:
 func _exit_by_walking(delta: float) -> void:
 	if not inside or _busy:
 		return
-	var l := player.global_position - Room.ORIGIN
-	if l.z > 1.62 and absf(l.x + 0.12) < 0.75 and player.stick.y > 0.35:
+	var l := player.global_position - Interieur.ORIGIN
+	if l.z > room.front - 0.34 and absf(l.x) < 0.80 and player.stick.y > 0.35:
 		_exit_push += delta
 		if _exit_push > 0.22:
 			_exit_push = 0.0
-			_leave_house()
+			_go_out(room.plan.get("retour", ""))
 	else:
 		_exit_push = 0.0
 
@@ -634,12 +744,7 @@ func _update_ambience(now: bool) -> void:
 		"riviere": clampf(river, 0.0, 0.75), "cascade": smoothstep(17.0, 3.0, c) * 0.9,
 		"feu": smoothstep(8.0, 1.2, fire) * 0.9,
 	})
-	var cherry := false
-	for t in world.trees:
-		if t.get_meta("type") == "cerisier" and Vector2(t.position.x, t.position.z).distance_to(p) < 9.0:
-			cherry = true
-			break
-	fx.near_cherry(cherry)
+	fx.near_cherry(nature.cherry_near(p))
 
 
 func _watch_fps(delta: float) -> void:
@@ -801,16 +906,24 @@ func _act(i: Interactable) -> void:
 			_shake(i)
 		"habitant":
 			_talk(aubin)
+		"rocher":
+			_use_tool("pioche", func() -> String: return pickups.mine(i, player.global_position))
+		"buisson":
+			_rummage(i)
 		"porte":
-			_enter_house()
+			_go_in(i.data.get("lieu", "maison"))
+		"passage":
+			_go_in(i.data.vers)
 		"sortie":
-			_leave_house()
+			_go_out(i.data.get("vers", ""))
+		"chantier":
+			_narrate(["Les ouvriers, c'est toi. Le chantier sera fini demain matin."])
 		"assise":
 			_sit(i)
 		"lit":
-			_bed_menu()
-		"armoire":
-			_open_dressing()
+			_bed_menu(i)
+		"habits":
+			_open_dressing(i)
 		"lettre":
 			Son.play("ui_ouvrir", -6.0)
 			_open_panel(LecturePanel.new("Une lettre pour %s" % Jeu.state.name, Db.dialogues.lettre))
@@ -823,13 +936,175 @@ func _act(i: Interactable) -> void:
 			_narrate([Db.dialogues.barque])
 		"pierre":
 			_touch_stone(i)
+		"lampe":
+			_toggle_lamp(i)
+		"etabli":
+			_open_craft("etabli")
+		"cuisine":
+			if Jeu.open("cuisine"):
+				_open_craft("cuisine")
+			else:
+				Son.play("refus", -8.0)
+				hud.toast("Les recettes de cuisine arrivent au niveau %d" % int(Db.cles.cuisine), Style.icon("verrou"))
+		"reserve":
+			_open_bag("reserve")
+		"musique":
+			_jukebox(i)
+		"pancarte":
+			_sign(i)
+		"eau":
+			_wish(i)
+		_:
+			for s in systems:
+				if s.act(i):
+					return
+
+
+func _open_craft(where: String) -> void:
+	var p := EtabliPanel.new(where)
+	Son.play("ui_ouvrir", -6.0)
+	p.made.connect(func(id: String, n: int) -> void:
+		hud.toast(Db.item_name(id) + (" ×%d" % n if n > 1 else ""), Db.icon(id))
+		if Db.items[id].type == "outil":
+			nature.refresh_tools()
+			news.push("Nouvel outil : %s" % Db.item_name(id).to_lower(), Db.icon(id), [[null, Db.items[id].desc]]))
+	p.works.connect(_house_works)
+	_open_panel(p)
+
+
+func _house_works(level: int) -> void:
+	## Agrandissement : la nouvelle pièce s'ouvre, la maison change aussi vue de dehors.
+	Jeu.monde.maison.niveau = level
+	for k: String in Plans.PIECES:
+		if int(Plans.PIECES[k].niveau) == level:
+			Plans.open_piece(k)
+	Jeu.gain(20 + level * 5)
+	Jeu.stat("travaux")
+	mode = Mode.CINEMATIQUE
+	_busy = true
+	player.locked = true
+	hud.set_visible_hud(false)
+	voile.aim(Vector2(0.5, 0.5))
+	await voile.close(0.6)
+	for k in 4:
+		Son.play("marteau", -3.0, 0.92 + 0.06 * k)
+		await _wait(0.34)
+	batiments.refresh("maison")
+	walk.rebuild_area(Vector2(Jeu.monde.batiments.maison.x, Jeu.monde.batiments.maison.z), 8.0)
+	world.refresh_grass(Vector2(Jeu.monde.batiments.maison.x, Jeu.monde.batiments.maison.z), 8.0)
+	var pushed := []
+	if inside:
+		_enter_room_now("maison:salon")
+		pushed = room.moved
+	await voile.open(0.6)
+	_busy = false
+	_start_controls()
+	save()
+	var l := [[Style.icon("porte"), "Une porte s'est ouverte : %s" % Plans.PIECES[_piece_of(level)].nom.to_lower()]] if _piece_of(level) != "" else [[Style.icon("plus"), "Ton salon a pris ses aises"]]
+	if not pushed.is_empty():
+		l.append([Style.icon("deplacer"), "%d meuble%s poussé%s pour laisser le passage" % [pushed.size(), "s" if pushed.size() > 1 else "", "s" if pushed.size() > 1 else ""]])
+	Son.play("succes", -4.0)
+	news.push(Plans.TRAVAUX[level].nom, Style.icon("maison"), l, Style.CORAIL)
+
+
+func _piece_of(level: int) -> String:
+	for k: String in Plans.PIECES:
+		if int(Plans.PIECES[k].niveau) == level:
+			return k
+	return ""
+
+
+func _jukebox(i: Interactable) -> void:
+	## Un instrument ou une radio : on choisit l'air de la pièce.
+	var tracks: Array = Son.TRACKS
+	var opts := []
+	for t: Array in tracks:
+		opts.append({"t": t[1]})
+	opts.append({"t": "La musique de l'île"})
+	_ask("Quel air on écoute ?", opts, func(k: int) -> void:
+		if k >= 0 and k < tracks.size():
+			Son.choose(tracks[k][0])
+			fx.burst("note", i.pos + Vector3(0, 0.6, 0), 6)
+		elif k >= 0:
+			Son.choose("")
+		_update_ambience(true))
+
+
+func _sign(i: Interactable) -> void:
+	## Pancarte : on lit, et chez soi on peut écrire ce que l'on veut.
+	var list := room.poses.store if inside else outside.store
+	var rec: Dictionary = list[i.data.pose]
+	if not Jeu.visite.is_empty():
+		_narrate([rec.get("txt", "La pancarte est encore toute blanche.")])
+		return
+	Son.play("ui_ouvrir", -6.0)
+	var p := SaisiePanel.new("Pancarte", rec.get("txt", ""), "Bienvenue chez moi !", 80, "Tes amis pourront la lire en visite.")
+	p.check = Filtre.refuse
+	p.written.connect(func(t: String) -> void:
+		if t == "":
+			rec.erase("txt")
+		else:
+			rec["txt"] = t
+		save())
+	_open_panel(p)
+
+
+func _wish(i: Interactable) -> void:
+	## Un vœu par jour, contre un songe : la bonne étoile veille quelques minutes.
+	if int(Jeu.state.records.get("voeu", -1)) == Clock.day:
+		_narrate(["Ton vœu de la journée est déjà en route. Ces choses-là prennent un peu de temps."])
+		return
+	_ask("L'eau brille au fond. Offrir un songe et faire un vœu ?", [{"t": "Faire un vœu"}, {"t": "Pas maintenant"}], func(k: int) -> void:
+		if k != 0:
+			return
+		if not Jeu.spend(1):
+			_narrate(["Il te faut au moins un songe. L'eau veut bien attendre."])
+			return
+		Jeu.state.records["voeu"] = Clock.day
+		Jeu.state.effets["bonne_etoile"] = Time.get_unix_time_from_system() + 600.0
+		Son.play("bouchon", -4.0)
+		fx.burst("etoile", i.pos + Vector3(0, 0.4, 0), 12)
+		news.push("Vœu exaucé", Style.icon("eclat"), [[null, "Bonne étoile pendant 10 minutes : les raretés pointent leur nez."]], Style.SOLEIL))
+
+
+func _use_tool(tool: String, hit: Callable) -> void:
+	## Un coup d'outil : geste, bruit et résultat au bon moment.
+	_busy = true
+	player.locked = true
+	player.avatar.hold_tool(tool)
+	player.avatar.play_action("hack" if player.avatar.has_anim("hack") else "shake")
+	await _wait(0.34)
+	var msg: String = hit.call()
+	await _wait(0.34)
+	player.avatar.hold_tool("")
+	if msg != "":
+		hud.toast(msg, Style.icon(tool))
+	_free()
+
+
+func _rummage(i: Interactable) -> void:
+	_busy = true
+	player.locked = true
+	player.avatar.play_action("pickup")
+	await _wait(0.26)
+	var msg := pickups.rummage(i, player.global_position)
+	await _wait(0.40)
+	if msg != "":
+		hud.toast(msg, Style.icon("feuille"))
+	_free()
+
+
+func _toggle_lamp(i: Interactable) -> void:
+	var p := room.poses if inside else outside
+	var id: String = i.data.pose
+	Son.play("tic", -4.0)
+	p.set_lamp(id, p.store[id].get("off", false))
+	refresh_action()
 
 
 func _pick_up(i: Interactable) -> void:
 	if not Jeu.can_add(i.data.id):
-		Son.play("refus", -6.0)
-		hud.toast("Ton sac est plein", Style.icon("sac_dos"))
-		return
+		hud.toast("Ton sac est plein : direction la réserve", Style.icon("coffre"))
 	_busy = true
 	player.locked = true
 	player.avatar.play_action("pickup")
@@ -913,22 +1188,30 @@ func _on_emote(n: String) -> void:
 
 # --- maison -----------------------------------------------------------------------------------
 
-func _enter_house() -> void:
+func _go_in(lieu: String) -> void:
+	## Passe une porte : de l'île vers un bâtiment, ou d'une pièce à l'autre.
 	if _busy:
 		return
+	if lieu == "maison":
+		lieu = "maison:salon"
+	var from := room.lieu if inside else ""
 	_busy = true
 	player.locked = true
 	hud.set_visible_hud(false)
 	Son.play("porte", -4.0)
 	_aim_voile()
 	await voile.close(0.45)
-	_enter_room_now()
+	_enter_room_now(lieu, from)
 	await _frames(2)
 	await voile.open(0.55)
 	_after_door()
 
 
-func _leave_house() -> void:
+func _go_out(back := "") -> void:
+	## Sort de la pièce : vers la pièce précédente, ou vers l'île.
+	if back != "":
+		_go_in(back)
+		return
 	if _busy:
 		return
 	_busy = true
@@ -937,9 +1220,12 @@ func _leave_house() -> void:
 	Son.play("porte", -4.0)
 	_aim_voile()
 	await voile.close(0.45)
+	var b := room.lieu.get_slice(":", 0)
 	_leave_room_now()
-	player.teleport(places.house_door, places.house_facing)
-	cam.yaw = atan2(places.house_facing.x, places.house_facing.y) + 0.25
+	var at := batiments.threshold(b)
+	var face := batiments.facing_of(b)
+	player.teleport(at if at != Vector2.INF else START, face)
+	cam.yaw = atan2(face.x, face.y) + 0.25
 	cam.snap()
 	await _frames(2)
 	await voile.open(0.55)
@@ -958,21 +1244,42 @@ func _aim_voile() -> void:
 	voile.aim(Vector2(clampf(p.x / s.x, 0.1, 0.9), clampf(p.y / s.y, 0.1, 0.9)))
 
 
-func _enter_room_now() -> void:
+func _make_room(lieu: String) -> void:
+	_drop_room()
+	room = Interieur.new()
+	add_child(room)
+	room.build(lieu, player)
+
+
+func _drop_room() -> void:
+	if room:
+		for s in systems:
+			s.room_left()
+		room.queue_free()
+		room = null
+
+
+func _enter_room_now(lieu: String, from := "") -> void:
+	if lieu.begins_with("maison:") and not Plans.has_piece(lieu.get_slice(":", 1)):
+		lieu = "maison:salon"
+	var was := inside
 	inside = true
 	world.visible = false
 	world.process_mode = Node.PROCESS_MODE_DISABLED
-	room.visible = true
+	_make_room(lieu)
 	day.indoor = true
 	player.walk = room.walk
-	player.teleport(room.door, Vector2(0, -1))
-	cam.enter_room(Room.ORIGIN)
+	var a := room.arrival(from)
+	player.teleport(a[0], a[1])
+	cam.enter_room(Interieur.ORIGIN, room.rz, was)
 	cam.snap()
 	room.apply(day.night, day.sky_color)
 	current = null
 	pending = null
 	_hide_marker()
 	_update_ambience(false)
+	for s in systems:
+		s.room_ready(room)
 
 
 func _leave_room_now() -> void:
@@ -981,7 +1288,7 @@ func _leave_room_now() -> void:
 	inside = false
 	world.visible = true
 	world.process_mode = Node.PROCESS_MODE_INHERIT
-	room.visible = false
+	_drop_room()
 	day.indoor = false
 	player.walk = walk
 	current = null
@@ -989,7 +1296,7 @@ func _leave_room_now() -> void:
 	_hide_marker()
 
 
-func _bed_menu() -> void:
+func _bed_menu(i: Interactable) -> void:
 	if Settings.get_v("clock_real"):
 		_narrate(["L'île suit l'heure de ta montre. Ce lit sert donc surtout à rêvasser."])
 		return
@@ -999,18 +1306,19 @@ func _bed_menu() -> void:
 		opts[1] = {"t": "Jusqu'à midi", "h": 12.0}
 	_ask("Le lit est tout chaud, comme s'il t'attendait. Dormir un peu ?", opts, func(k: int) -> void:
 		if k >= 0 and opts[k].h >= 0.0:
-			_sleep(opts[k].h))
+			_sleep(opts[k].h, i))
 
 
-func _sleep(until: float) -> void:
+func _sleep(until: float, i: Interactable) -> void:
 	_busy = true
 	mode = Mode.CINEMATIQUE
 	player.locked = true
 	Clock.running = false
 	hud.set_visible_hud(false)
-	player.lie_at(room.bed + Vector3(0, 0.50, 0), deg_to_rad(18.0))
+	var bed := Vector3(i.data.at.x, 0, i.data.at.y)
+	player.lie_at(bed + Vector3(0, i.data.lit, 0), i.data.yaw)
 	player.avatar.set_expression("dort")
-	cam.set_shot(room.bed + Vector3(1.5, 2.1, 2.6), room.bed + Vector3(0, 0.55, -0.1), 36.0)
+	cam.set_shot(bed + Vector3(1.5, 2.1, 2.6), bed + Vector3(0, 0.55, -0.1), 36.0)
 	Son.play("dodo", -3.0)
 	Son.music("", 1.5)
 	await _wait(2.2)
@@ -1025,20 +1333,20 @@ func _sleep(until: float) -> void:
 	await voile.say("Jour %d, %s" % [Clock.day, {"aube": "le soleil s'étire.", "matin": "le soleil s'étire.", "apres_midi": "l'île bâille un peu.", "soir": "les lampions s'allument.", "nuit": "les étoiles veillent."}[Clock.moment()]] if Clock.day != d else "Quelques heures plus tard…", 1.4)
 	await voile.open(0.9)
 	player.avatar.set_expression("content", 3.0)
-	player.stand_up(room.bed_side)
-	player.face_toward(room.bed_side_look())
+	player.stand_up(i.stand if not room.walk.blocked(i.stand, 0.16) else room.open_spot())
+	player.face_toward(Interieur.ORIGIN + Vector3(0.3, 0, 1.6))
 	cam.clear_shot()
 	_busy = false
 	_start_controls()
 
 
-func _open_dressing() -> void:
+func _open_dressing(_i: Interactable) -> void:
 	mode = Mode.MENU
 	player.locked = true
 	hud.set_visible_hud(false)
 	Son.play("ui_ouvrir", -6.0)
 	var before: Dictionary = Jeu.state.look.duplicate(true)
-	player.teleport(room.fitting_spot, Vector2(0.10, 1))
+	player.teleport(room.open_spot(), Vector2(0.10, 1))
 	_creator = Createur.new(before, false)
 	_creator.ready.connect(func() -> void: _creator_shot.call_deferred(false))
 	_wire_creator()
@@ -1079,15 +1387,17 @@ func _open_panel(p: Panneau) -> void:
 	layer.add_child(p)
 
 
-func _open_bag() -> void:
+func _open_bag(tab := "sac") -> void:
 	if mode != Mode.JEU or _busy:
 		return
 	var p := SacPanel.new(false)
+	p.tab = tab
 	p.eaten.connect(func(id: String) -> void:
 		Son.play("manger", -3.0)
 		player.avatar.set_expression("rieur", 2.0)
 		fx.burst("etoile", player.global_position + Vector3(0, 0.9, 0), 6)
-		hud.toast("Miam ! %s" % Db.item_name(id), load("res://assets/icons/objets/%s.png" % id)))
+		var e := Effets.start(id)
+		hud.toast("Miam ! %s" % (Db.item_name(id) if e == "" else e), Db.icon(id)))
 	_open_panel(p)
 
 
@@ -1096,8 +1406,11 @@ func _open_map() -> void:
 		return
 	var p := CartePanel.new()
 	var L := data.layout
-	p.places = [["Ma maison", Vector2(L.maison.x, L.maison.z), "maison"], ["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"], ["Ponton", Vector2(L.ponton.x, 33.0), "ancre"]]
-	p.player_pos = player.pos2() if not inside else Vector2(L.maison.x, L.maison.z + 1.5)
+	p.places = [["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"], ["Ponton", Vector2(L.ponton.x, 33.0), "ancre"]]
+	for id in Jeu.monde.batiments:
+		var o: Dictionary = Jeu.monde.batiments[id]
+		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else "Ma maison", Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
+	p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 	p.player_dir = player.dir
 	if Jeu.flag("rencontre_aubin"):
 		p.friend_name = "Aubin"
@@ -1269,7 +1582,7 @@ func _choose_gift() -> void:
 
 func _give(id: String) -> void:
 	player.avatar.play_action("give")
-	var tex: Texture2D = load("res://assets/icons/objets/%s.png" % id)
+	var tex: Texture2D = Db.icon(id)
 	await _wait(0.55)
 	Son.play("cadeau", -3.0)
 	_float_icon(tex, (player.global_position + talk_with.global_position) * 0.5 + Vector3(0, 0.75, 0))
@@ -1462,7 +1775,7 @@ func _refresh_goal() -> void:
 # --- événements ---------------------------------------------------------------------------------
 
 func _on_item_added(id: String, n: int) -> void:
-	hud.toast(("%s" % Db.item_name(id)) + (" ×%d" % n if n > 1 else ""), load("res://assets/icons/objets/%s.png" % id))
+	hud.toast(("%s" % Db.item_name(id)) + (" ×%d" % n if n > 1 else ""), Db.icon(id))
 	_refresh_goal()
 
 
@@ -1480,8 +1793,24 @@ func _on_friendship(who: String, pts: int, gained: int) -> void:
 func _on_new_day(_d: int) -> void:
 	Jeu.state.stats.days += 1
 	pickups.new_day()
+	for id in batiments.new_day():
+		walk.rebuild_area(Vector2(batiments.nodes[id].at.x, batiments.nodes[id].at.z), 6.0)
+		hud.toast("%s : les travaux sont finis !" % Db.batiments[batiments.nodes[id].b].nom, Style.icon("marteau"))
+	for s in systems:
+		s.new_day()
 	if mode == Mode.JEU and not inside:
 		hud.toast("Un nouveau jour se lève : l'île s'est regarnie", Style.icon("aube"))
+
+
+func _on_level_up(l: int) -> void:
+	## Niveau franchi : on prévient sans interrompre ce que le joueur est en train de faire.
+	nature.refresh_tools()
+	refresh_action()
+	Son.play("niveau", -4.0)
+	var gains := []
+	for g: Dictionary in Db.niveaux[l - 1].gains:
+		gains.append([Style.icon(g.i) if ResourceLoader.exists("res://assets/icons/%s.png" % g.i) else Style.icon("etoile"), g.t])
+	news.push("Niveau %d : %s" % [l, Db.niveaux[l - 1].titre], Style.icon("etoile"), gains, Style.SOLEIL)
 
 
 func _tutorial_step() -> void:
@@ -1508,12 +1837,13 @@ func _tutorial_step() -> void:
 func save() -> void:
 	if not Jeu.state.started or mode in [Mode.TITRE, Mode.CREATION, Mode.CHARGEMENT]:
 		return
-	Jeu.state.inside = inside
+	Jeu.state.inside = room.lieu if inside else ""
 	if not inside:
 		var p := _seat_from if player.sitting else player.pos2()
 		Jeu.state.pos = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
 	else:
-		Jeu.state.pos = [places.house_door.x, places.house_door.y]
+		var d := batiments.threshold(room.lieu.get_slice(":", 0))
+		Jeu.state.pos = [snappedf(d.x, 0.01), snappedf(d.y, 0.01)]
 	Jeu.save_game()
 
 

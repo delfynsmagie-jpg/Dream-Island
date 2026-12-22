@@ -30,7 +30,7 @@ func _ready() -> void:
 		main.cam.snap()
 		var base := await _measure()
 		print("VUE %s : %d appels, %d k triangles" % [v[0], base.x, base.y / 1000])
-		var fam := {"sol": [main.world.get_node("Sol")], "eau": [main.world.get_node("Mer"), main.world.get_node("EauDouce")], "arbres": [main.world.get_node("Arbres")], "buissons et rochers": [main.world.get_node("Details")], "fleurs": main.world.flower_nodes, "herbe": main.world.grass_nodes, "lieux": [main.places], "ramassage": [main.pickups], "aubin": [main.aubin], "joueur": [main.player], "effets": [main.fx]}
+		var fam := {"sol": [main.world.get_node("Sol")], "eau": [main.world.get_node("Mer"), main.world.get_node("EauDouce")], "nature": [main.nature], "objets poses": [main.outside], "batiments": [main.batiments], "herbe": _grass(), "lieux": [main.places], "ramassage": [main.pickups], "aubin": [main.aubin], "joueur": [main.player], "effets": [main.fx]}
 		for f in fam:
 			var was := []
 			for n in fam[f]:
@@ -51,3 +51,10 @@ func _measure() -> Vector2i:
 	for i in 3:
 		await RenderingServer.frame_post_draw
 	return Vector2i(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+
+
+func _grass() -> Array:
+	var l := []
+	for k in main.world._grass:
+		l.append_array(main.world._grass[k])
+	return l

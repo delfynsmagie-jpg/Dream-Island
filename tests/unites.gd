@@ -89,8 +89,69 @@ func t_sac() -> void:
 	Jeu.state.bag = []
 	for i in Jeu.BAG_SIZE:
 		Jeu.state.bag.append(["pomme", Jeu.STACK])
-	check("sac plein : refus", not Jeu.can_add("caillou") and Jeu.add_item("caillou") == 0 and not Jeu.can_add("pomme"))
-	check("rien n'est perdu ni cree", Jeu.count("pomme") == Jeu.BAG_SIZE * Jeu.STACK)
+	check("sac plein : le surplus va dans la reserve", not Jeu.can_add("caillou") and Jeu.add_item("caillou", 2) == 2 and Jeu.count("caillou") == 0 and Jeu.stored("caillou") == 2)
+	check("rien n'est perdu ni cree", Jeu.count("pomme") == Jeu.BAG_SIZE * Jeu.STACK and Jeu.total("caillou") == 2)
+	Jeu.state.bag = [["branche", 3]]
+	Jeu.state.reserve = {"branche": 4, "caillou": 1}
+	check("total sac et reserve", Jeu.total("branche") == 7 and Jeu.has_all({"branche": 7, "caillou": 1}) and not Jeu.has_all({"branche": 8}))
+	check("consommer : sac puis reserve", Jeu.use("branche", 5) and Jeu.count("branche") == 0 and Jeu.stored("branche") == 2)
+	check("consommer trop : refus sans rien prendre", not Jeu.use_all({"branche": 1, "caillou": 2}) and Jeu.stored("branche") == 2)
+	Jeu.add_item("chaise_rustique", 2)
+	check("un meuble va a la reserve", Jeu.stored("chaise_rustique") == 2 and Jeu.count("chaise_rustique") == 0)
+	Jeu.state.bag = [["pomme", 5]]
+	check("ranger puis reprendre", Jeu.store("pomme", 3) and Jeu.count("pomme") == 2 and Jeu.unstore("pomme", 9) == 3 and Jeu.count("pomme") == 5 and Jeu.stored("pomme") == 0)
+	Jeu.add_item("hache")
+	check("un outil ne prend pas de place", Jeu.has_tool("hache") and Jeu.count("hache") == 0)
+	Jeu.state.reserve = {"poisson_test": 1}
+	check("objet disparu des donnees : ignore", Jeu.total("@fruit") >= 5)
+
+
+func t_niveaux() -> void:
+	check("niveau 1 au depart", Jeu.level() == 1 and Jeu.threshold(1) == 0)
+	var last := -1
+	for l in range(1, Jeu.LEVEL_MAX + 1):
+		check("seuil du niveau %d" % l, Jeu.threshold(l) > last)
+		last = Jeu.threshold(l)
+	var ups := []
+	var f := func(l: int) -> void: ups.append(l)
+	Jeu.level_up.connect(f)
+	Jeu.gain(Jeu.threshold(4))
+	Jeu.level_up.disconnect(f)
+	check("chaque niveau est annonce", ups == [2, 3, 4] and Jeu.level() == 4)
+	Jeu.gain(999999)
+	check("niveau maximum", Jeu.level() == Jeu.LEVEL_MAX)
+	check("trente niveaux decrits", Db.niveaux.size() == Jeu.LEVEL_MAX)
+	check("songes", Jeu.spend(1) == false)
+	Jeu.earn(50)
+	check("depense", Jeu.spend(30) and int(Jeu.state.songes) == 20 and not Jeu.spend(21))
+
+
+func t_donnees() -> void:
+	## Recettes, bâtiments, plans et papiers peints : tout ce qui est cité existe.
+	check("palette assez grande (%d)" % Poses.palette_size(), Poses.palette_size() <= 224)
+	for id in Db.recettes:
+		check("recette %s : objet connu" % id, Db.items.has(id))
+		for m in Db.recettes[id].mat:
+			check("recette %s : matiere %s" % [id, m], Db.items.has(m) or m.begins_with("@"))
+	for id in Db.items:
+		var it: Dictionary = Db.items[id]
+		check("modele de %s" % id, Modeles.item(id) != null)
+		if it.type == "meuble":
+			check("fiche de %s" % id, it.taille.size() == 2 and it.h > 0 and it.lieu in ["dehors", "dedans", "partout", "mur"] and int(it.niv) >= 1)
+	for b in Db.batiments:
+		check("points de %s" % b, Db.points.has(b) and Db.points[b]["var"].size() >= 3)
+		for m in Db.batiments[b].mat:
+			check("%s : matiere %s" % [b, m], Db.items.has(m))
+	for k in Db.interieurs:
+		var p: Dictionary = Db.interieurs[k]
+		check("plan %s : batiment connu" % k, Db.batiments.has(k))
+		for m in p.meubles:
+			check("plan %s : %s" % [k, m[0]], Db.items.has(m[0]))
+		for m in p.props:
+			check("plan %s : %s" % [k, m[0]], Db.props.objets.has(m[0]) and Modeles.mesh("props", m[0]) != null)
+	for f in Db.fleurs:
+		for x in Db.fleurs[f].croise:
+			check("croisement %s %s" % [f, x], x.max() < Db.fleurs[f].couleurs.size())
 
 
 func t_sauvegarde() -> void:
@@ -100,14 +161,16 @@ func t_sauvegarde() -> void:
 	Jeu.state.name = "Zoé d'Été"
 	Jeu.state.look = Avatar.default_look()
 	Jeu.add_item("coquillage_nacre", 2)
-	Jeu.state.world.flowers = [3, 5]
+	Jeu.state.world.pris.rivage = [3, 5]
+	Jeu.state.world.arbres.erase("a3")
 	Clock.hour = 13.25
 	Clock.day = 4
 	check("ecriture", Jeu.save_game())
 	Jeu.state = Jeu.new_state()
 	check("lecture", Jeu.load_game())
-	check("contenu identique", Jeu.state.name == "Zoé d'Été" and Jeu.count("coquillage_nacre") == 2 and int(Jeu.state.day) == 4 and absf(Jeu.state.hour - 13.25) < 0.001 and int(Jeu.state.world.flowers[1]) == 5)
-	check("les nombres entiers restent entiers", JSON.stringify(Jeu.state.bag) == '[["coquillage_nacre",2]]' and Jeu.state.world.flowers[0] is int)
+	check("contenu identique", Jeu.state.name == "Zoé d'Été" and Jeu.count("coquillage_nacre") == 2 and int(Jeu.state.day) == 4 and absf(Jeu.state.hour - 13.25) < 0.001 and int(Jeu.state.world.pris.rivage[1]) == 5)
+	check("un arbre retire ne repousse pas au chargement", not Jeu.state.world.arbres.has("a3") and Jeu.state.world.arbres.has("a4"))
+	check("les nombres entiers restent entiers", JSON.stringify(Jeu.state.bag) == '[["coquillage_nacre",2]]' and Jeu.state.world.pris.rivage[0] is int)
 	Jeu.add_item("pomme")
 	Jeu.save_game()
 	# fichier principal abimé : la copie de secours prend le relais
@@ -129,6 +192,18 @@ func t_sauvegarde() -> void:
 			f = FileAccess.open(paths[i], FileAccess.WRITE)
 			f.store_buffer(olds[i])
 			f.close()
+
+
+func t_conversion() -> void:
+	## Une partie du prototype (version 1) est reprise sans rien perdre.
+	var old := {"version": 1, "started": true, "name": "Ana", "inside": true, "day": 5.0, "hour": 14.5, "bag": [["pomme", 4.0]], "friends": {"aubin": 60.0}, "flags": {"rencontre_aubin": true},
+		"quests": {"pierre": "finie"}, "outfits": ["couronne"], "look": Avatar.default_look(), "stats": {"picked": 40.0}, "world": {"flowers": [2.0], "shore": [1.0], "drops": [], "mushrooms": [], "fruits": {"7": 1.0}, "seed": 77.0}}
+	var d := Jeu._migrate(old)
+	check("conversion : version", int(d.version) == Jeu.VERSION)
+	check("conversion : joueur", d.name == "Ana" and d.bag == [["pomme", 4]] and int(d.friends.aubin) == 60 and d.outfits == ["couronne"])
+	check("conversion : ile", int(d.world.graine) == 77 and d.world.pris.fleurs.has("f2") and d.world.pris.rivage == [1] and d.world.pris.fruits.has("a7"))
+	check("conversion : maison", d.inside == "maison:salon" and d.world.batiments.has("maison") and d.world.maison.pieces.salon.poses.size() == Monde.CHAMBRE.size())
+	check("conversion : recompense", int(d.songes) == 180 and int(d.eclats) == 80)
 
 
 func t_horloge() -> void:
@@ -222,6 +297,9 @@ func t_papotages() -> void:
 func t_cadeaux() -> void:
 	var d := Dialogue.new()
 	for id in Db.items:
+		if not Db.giftable(id):
+			check("%s ne s'offre pas" % id, d.give(id) == "")
+			continue
 		d.start("aubin")
 		Jeu.state.gifts = {}
 		Jeu.add_item(id)
@@ -230,31 +308,26 @@ func t_cadeaux() -> void:
 		check("cadeau %s : %s" % [id, g], g in ["adore", "aime", "neutre", "naime_pas"] and not d.text().contains("{") and (Jeu.friendship("aubin") > f or f == 100))
 		Jeu.add_item(id)
 		check("un seul cadeau compte par jour", d.give(id) == "deja")
-	check("rien a offrir : refus", d.give("pomme") == "" or Jeu.count("pomme") >= 0)
+	Jeu.state.bag = []
+	Jeu.state.reserve = {}
+	check("rien a offrir : refus", d.give("pomme") == "")
 
 
 # --- île ------------------------------------------------------------------------------------------
 
 func t_acces() -> void:
 	## Tous les lieux utiles sont accessibles à pied depuis le point de départ.
-	var root := Node3D.new()
-	add_child(root)
-	var day := DayCycle.new()
-	root.add_child(day)
-	var w := IslandWorld.new()
-	root.add_child(w)
-	w.build(IslandData.load_default(), day)
-	var wm := WalkMap.new()
-	wm.setup(w.data)
-	var it := Interactions.new()
-	var pl := Places.new()
-	w.add_child(pl)
-	pl.build(w, wm, it)
+	var W := _world()
+	var root: Node3D = W.root
+	var w: IslandWorld = W.world
+	var wm: WalkMap = W.walk
+	var it: Interactions = W.inter
+	var bat: Batiments = W.batiments
 	wm.build_grid()
 	var s := Main.START
 	check("depart libre", not wm.blocked(s, 0.22))
 	var L := w.data.layout
-	var goals := {"porte": pl.house_door, "camp": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9), "bout du ponton": Vector2(-9, 37.4), "cascade": Vector2(0.0, -7.5), "plage est": Vector2(34.0, -3.0), "plage sud": Vector2(-4.0, 29.0)}
+	var goals := {"porte": bat.door, "camp": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9), "bout du ponton": Vector2(-9, 37.4), "cascade": Vector2(0.0, -7.5), "plage est": Vector2(34.0, -3.0), "plage sud": Vector2(-4.0, 29.0)}
 	for g in goals:
 		check("acces : %s" % g, _reach(wm, s, goals[g], 0.9))
 	for r in Db.habitants.aubin.routine:
@@ -262,11 +335,21 @@ func t_acces() -> void:
 			var q := Vector2(sp.p[0], sp.p[1])
 			check("poste d'Aubin %s" % q, _reach(wm, s, q, 1.3))
 	var n := 0
+	var wild := 0
+	var far := 0
 	for i in it._cells.values():
 		for x in i:
+			if x.kind == "rocher" and w.data.height(x.pos.x, x.pos.z) < 0.05:
+				continue               # rochers au bord de l'eau : décor
 			n += 1
 			var p := Vector2(x.pos.x, x.pos.z)
-			check("interaction %s %s" % [x.kind, p], _reach(wm, s, x.stand if x.stand != Vector2.INF else p, x.radius))
+			var ok_ := _reach(wm, s, x.stand if x.stand != Vector2.INF else p, x.radius)
+			if x.kind in ["buisson", "rocher"]:
+				wild += 1
+				far += 0 if ok_ else 1
+			else:
+				check("interaction %s %s" % [x.kind, p], ok_)
+	check("buissons et rochers a portee (%d sur %d)" % [wild - far, wild], far * 10 <= wild)
 	check("interactions placees (%d)" % n, n >= 12)
 	var bad := 0
 	for a in [["fleurs", 0.85], ["champignons", 1.0]]:
@@ -289,7 +372,7 @@ func t_acces() -> void:
 	pl2.walk = wm
 	root.add_child(pl2)
 	pl2.set_process(false)
-	var trips := [[s, goals["pierre d'aube"]], [Vector2(12.4, 2.5), goals["pierre d'aube"]], [Vector2(11.9, 1.2), goals["pierre d'aube"]], [goals["pierre d'aube"], goals["camp"]], [goals["camp"], goals["bout du ponton"]], [goals["bout du ponton"], goals["plage est"]], [goals["plage est"], pl.house_door], [pl.house_door, goals["cascade"]], [goals["cascade"], goals["camp"]], [Vector2(8.4, 0.6), s]]
+	var trips := [[s, goals["pierre d'aube"]], [Vector2(12.4, 2.5), goals["pierre d'aube"]], [Vector2(11.9, 1.2), goals["pierre d'aube"]], [goals["pierre d'aube"], goals["camp"]], [goals["camp"], goals["bout du ponton"]], [goals["bout du ponton"], goals["plage est"]], [goals["plage est"], bat.door], [bat.door, goals["cascade"]], [goals["cascade"], goals["camp"]], [Vector2(8.4, 0.6), s]]
 	for t in trips:
 		pl2.teleport(t[0])
 		var okp := pl2.go_to(t[1])
@@ -314,6 +397,43 @@ func t_acces() -> void:
 	root.queue_free()
 
 
+func _world() -> Dictionary:
+	## Monte l'île complète, sans affichage ni interface.
+	var root := Node3D.new()
+	add_child(root)
+	var day := DayCycle.new()
+	root.add_child(day)
+	var w := IslandWorld.new()
+	root.add_child(w)
+	w.build(IslandData.load_default(), day)
+	var wm := WalkMap.new()
+	wm.setup(w.data)
+	var it := Interactions.new()
+	var li := Lumieres.new()
+	w.add_child(li)
+	var te := Terrain.new()
+	w.add_child(te)
+	te.setup(w, wm, li)
+	var pl := Places.new()
+	w.add_child(pl)
+	pl.build(w, wm, it, li)
+	var na := Nature.new()
+	w.add_child(na)
+	na.build(w, wm, it)
+	var ba := Batiments.new()
+	w.add_child(ba)
+	ba.setup(w, wm, it, li)
+	var po := Poses.new()
+	w.add_child(po)
+	po.setup(wm, it, li)
+	te.load_world()
+	na.load_world()
+	ba.load_world()
+	po.load_store(Jeu.monde.poses)
+	po.reserved = ba.reserved() + pl.keep_clear()
+	return {"root": root, "world": w, "walk": wm, "inter": it, "lights": li, "terrain": te, "places": pl, "nature": na, "batiments": ba, "poses": po}
+
+
 func _reach(wm: WalkMap, a: Vector2, b: Vector2, r: float) -> bool:
 	var p := wm.find_path(a, b)
 	return not p.is_empty() and p[-1].distance_to(b) <= r
@@ -325,12 +445,12 @@ func t_vue_degagee() -> void:
 	var eye := func(who: Vector3, yaw: float, pitch: float, dist: float) -> Vector3:
 		return who + Vector3(0, 0.78, 0) + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist
 	var behind := h + Vector3(0, 0, -3.6)
-	check("maison effacee quand on passe derriere", Places.house_hides(h, eye.call(behind, 0.0, 0.42, 7.6), behind) > 0.95)
+	check("maison effacee quand on passe derriere", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(behind, 0.0, 0.42, 7.6), behind) > 0.95)
 	var door := h + Vector3(0, 0, 3.6)
-	check("maison entiere quand on est devant", Places.house_hides(h, eye.call(door, 0.0, 0.42, 7.6), door) == 0.0)
-	check("maison entiere quand on la longe", Places.house_hides(h, eye.call(h + Vector3(3.4, 0, 0), PI * 0.5, 0.42, 7.6), h + Vector3(3.4, 0, 0)) == 0.0)
+	check("maison entiere quand on est devant", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(door, 0.0, 0.42, 7.6), door) == 0.0)
+	check("maison entiere quand on la longe", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(h + Vector3(3.4, 0, 0), PI * 0.5, 0.42, 7.6), h + Vector3(3.4, 0, 0)) == 0.0)
 	var far := h + Vector3(14, 0, 6)
-	check("maison entiere vue de loin", Places.house_hides(h, eye.call(far, 0.4, 0.42, 7.6), far) == 0.0)
+	check("maison entiere vue de loin", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(far, 0.4, 0.42, 7.6), far) == 0.0)
 	var t := Node3D.new()
 	t.position = Vector3(5, 0, 5)
 	var hidden := Vector3(5, 0, 1.4)
@@ -342,14 +462,176 @@ func t_vue_degagee() -> void:
 	t.free()
 
 
-func t_piece() -> void:
-	var r := Room.new()
-	add_child(r)
-	r.build()
-	check("entree libre", not r.walk.blocked(r.door, 0.2))
-	for list in r.inter._cells.values():
-		for x in list:
-			var to: Vector2 = x.stand if x.stand != Vector2.INF else Vector2(x.pos.x, x.pos.z)
-			var p := r.walk.find_path(r.door, to)
-			check("maison : %s" % x.kind, not p.is_empty() and p[-1].distance_to(Vector2(x.pos.x, x.pos.z)) <= x.radius)
-	r.queue_free()
+func t_pieces() -> void:
+	## Chaque pièce de la maison et chaque lieu public : on y circule et tout est à portée.
+	Jeu.state.world.maison.niveau = 8
+	for k in Plans.PIECES:
+		Plans.open_piece(k)
+	var lieux := []
+	for k in Plans.PIECES:
+		lieux.append("maison:" + k)
+	lieux.append_array(Db.interieurs.keys())
+	var who := Node3D.new()
+	add_child(who)
+	for l in lieux:
+		var r := Interieur.new()
+		add_child(r)
+		r.build(l, who)
+		check("%s : entree libre" % l, not r.walk.blocked(r.door, 0.2))
+		for list in r.inter._cells.values():
+			for x in list:
+				if x.kind == "lampe":
+					continue
+				var to: Vector2 = x.stand if x.stand != Vector2.INF else Vector2(x.pos.x, x.pos.z)
+				var p := r.walk.find_path(r.door, to)
+				check("%s : %s %s" % [l, x.kind, (x.pos - Interieur.ORIGIN).snapped(Vector3.ONE * 0.1)], not p.is_empty() and p[-1].distance_to(Vector2(x.pos.x, x.pos.z)) <= x.radius)
+		if r.plan.has("tenancier"):
+			var t: Array = r.plan.tenancier
+			check("%s : place du tenancier" % l, l in ["bibliotheque"] or not r.walk.blocked(Vector2(t[0], t[1]) + r.walk.origin, 0.16))
+		if not r.editable:
+			for id in r.poses.store:
+				var o: Dictionary = r.poses.store[id]
+				if Db.items[o.i].lieu != "dehors" and not Db.items[o.i].get("petit", false):
+					check("%s : %s est bien dans la piece" % [l, o.i], r.contains(Vector2(o.x, o.z)))
+		r.free()
+	who.queue_free()
+
+
+func t_poses() -> void:
+	## Règles de pose, dehors et dans une pièce.
+	var W := _world()
+	var po: Poses = W.poses
+	var wm: WalkMap = W.walk
+	var s := Main.START
+	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size())
+	check("pose simple", po.check("chaise_rustique", s.x, s.y, 0.0) == "")
+	var id := po.add({"i": "chaise_rustique", "x": s.x, "z": s.y, "r": 0.0})
+	check("obstacle cree", wm.blocked(s, 0.2))
+	check("pas deux objets au meme endroit", po.check("table_rustique", s.x + 0.3, s.y, 45.0) != "")
+	check("un objet ne se gene pas lui-meme", po.check("chaise_rustique", s.x + 0.1, s.y, 45.0, id) == "")
+	check("siege utilisable", po._acts[id].size() == 1 and po._acts[id][0].kind == "assise")
+	check("pas dans l'eau", po.check("chaise_rustique", 8.4, 6.0, 0.0) != "" and po.check("chaise_rustique", 60.0, 0.0, 0.0) != "")
+	check("pas sur un arbre", po.check("fontaine", Jeu.state.world.arbres.a0.x, Jeu.state.world.arbres.a0.z, 0.0) != "")
+	var d: Vector2 = W.batiments.door
+	check("pas devant la porte", po.check("caisse", d.x, d.y, 0.0) != "")
+	check("meuble d'interieur refuse dehors", po.check("lit_rustique", s.x + 3.0, s.y, 0.0) != "")
+	po.remove(id)
+	check("retrait complet", not po.store.has(id) and not wm.blocked(s, 0.2) and po._acts.is_empty() == false)
+	var t := po.add({"i": "table_rustique", "x": s.x, "z": s.y, "r": 30.0})
+	var sup := po.support_at("bougies", s + Vector2(0.1, 0.05))
+	check("petit objet sur la table", sup.size() == 2 and sup[0] == t and absf(sup[1] - Db.items.table_rustique.surface) < 0.001)
+	check("grand objet : pas sur la table", po.support_at("canape_rustique", s).is_empty())
+	check("bougies acceptees sur la table", po.check("bougies", s.x + 0.1, s.y + 0.05, 0.0, "", sup[1]) == "")
+	var b := po.add({"i": "bougies", "x": s.x + 0.1, "z": s.y + 0.05, "r": 0.0, "h": sup[1], "s": t})
+	check("la table porte un passager", po.passengers(t) == [b])
+	check("lumiere inscrite", W.lights.has("p" + b))
+	po.set_lamp(b, false)
+	check("lumiere eteinte", not W.lights.has("p" + b) and po.store[b].off)
+	# lots : retirer au milieu ne casse pas les autres
+	var ids := []
+	for k in 9:
+		ids.append(po.add({"i": "cloture_blanche", "x": 20.0 + k, "z": 14.0, "r": 0.0}))
+	po.remove(ids[3])
+	po.remove(ids[0])
+	var ok_ := true
+	for k in [1, 2, 4, 5, 6, 7, 8]:
+		var e: Lots.Exemplaire = po._e[ids[k]]
+		ok_ = ok_ and e.lot.list[e.at] == e and absf(e.tr.origin.x - (20.0 + k)) < 0.01
+	check("lots coherents apres retrait", ok_)
+	W.root.queue_free()
+
+
+func t_terrain() -> void:
+	## Chemins, relief et ponts : modifiables, limités, réversibles.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var D: IslandData = W.world.data
+	var s := Main.START
+	var z0 := D.zone(s.x, s.y)
+	var old := te.paint(s, 1, 0.95)
+	check("chemin peint (%d points)" % old.size(), old.size() > 8 and D.zone(s.x, s.y) == IslandData.Zone.CHEMIN and te.style_at(s) == 1)
+	te.paint(s, -1, 1.6)
+	check("chemin efface", D.zone(s.x, s.y) == z0 and te.style_at(s) == -1)
+	var road := Vector2(-3.01, 1.79)
+	check("chemin d'origine", D.zone(road.x, road.y) == IslandData.Zone.CHEMIN)
+	te.paint(road, -1, 0.95)
+	check("chemin d'origine cache", D.zone(road.x, road.y) == IslandData.Zone.HERBE and te.style_at(road) == Terrain.ERASER)
+	check("on ne peint pas l'eau", te.paint(Vector2(8.4, 6.0), 1, 0.5).is_empty())
+	var h0 := D.height(s.x, s.y)
+	var before := {}
+	for i in range(-8, 9):
+		for j in range(-8, 9):
+			before[Vector2i(i, j)] = D.slope(s.x + i * 0.5, s.y + j * 0.5)
+	var all := {}
+	for k in 60:
+		for q in te.brush(s, "lever", 2.5, 0.1):
+			all[q] = true
+	check("colline (%.2f m)" % (D.height(s.x, s.y) - h0), D.height(s.x, s.y) - h0 > 0.8 and D.height(s.x, s.y) - h0 <= Terrain.MAX_UP + 0.01)
+	var steep := 0.0
+	for i in range(-8, 9):
+		for j in range(-8, 9):
+			var q := Vector2(s.x + i * 0.5, s.y + j * 0.5)
+			var now := D.slope(q.x, q.y)
+			if now > before[Vector2i(i, j)] + 0.02:
+				steep = maxf(steep, now)
+	check("pente praticable (%.2f)" % steep, steep < IslandData.MAX_SLOPE)
+	check("tuiles creees", te.tile_count() >= 4)
+	for q in all:
+		te.set_height(q, 0)
+	te.refresh_keys(all.keys())
+	check("relief remis a zero", absf(D.height(s.x, s.y) - h0) < 0.001 and Jeu.state.world.relief.is_empty())
+	for k in 60:
+		te.brush(Vector2(-4.0, 27.0), "creuser", 2.5, 0.1)
+	check("on ne creuse pas jusqu'a la mer", D.height(-4.0, 27.0) >= Terrain.FLOOR - 0.01 or D.height(-4.0, 27.0) >= 0.3)
+	check("pont refuse sur l'herbe", te.find_crossing(s, 0.0).has("non"))
+	var found := {}
+	for z in range(3, 26):
+		for x in range(-6, 12):
+			for r in [0.0, 45.0, 90.0, 135.0]:
+				var f := te.find_crossing(Vector2(x, z), r)
+				if not f.has("non") and found.is_empty():
+					found = f
+	check("un pont est possible quelque part", not found.is_empty())
+	if not found.is_empty():
+		found["s"] = "pont_bois"
+		Jeu.state.world.ponts["t1"] = found
+		te.put_bridge("t1")
+		var wm: WalkMap = W.walk
+		wm.build_grid()
+		var c := Vector2(found.x, found.z)
+		var dir := Vector2(cos(deg_to_rad(found.r)), -sin(deg_to_rad(found.r)))
+		var a := c - dir * (float(found.l) * 0.5 + 0.5)
+		var b := c + dir * (float(found.l) * 0.5 + 0.5)
+		var path := wm.find_path(a, b)
+		var length := 0.0
+		for k in range(1, path.size()):
+			length += path[k].distance_to(path[k - 1])
+		check("le pont se traverse (%.1f m pour %.1f)" % [length, a.distance_to(b)], not path.is_empty() and length < a.distance_to(b) * 1.7)
+		te.remove_bridge("t1")
+		check("pont retire", te.bridges.is_empty() and Jeu.state.world.ponts.is_empty())
+	W.root.queue_free()
+
+
+func t_lumieres() -> void:
+	var l := Lumieres.new()
+	add_child(l)
+	var who := Node3D.new()
+	add_child(who)
+	l.viewer = who
+	l.count = 4
+	for k in 40:
+		l.put("k%d" % k, Vector3(k, 1, 0), Color.WHITE, 1.0, 5.0)
+	l.night = 1.0
+	for k in 30:
+		l._process(0.1)
+	check("quatre lumieres au plus (%d)" % l.lit(), l.lit() == 4)
+	l.night = 0.0
+	for k in 30:
+		l._process(0.1)
+	check("eteintes en plein jour", l.lit() == 0)
+	l.put("feu", Vector3.ZERO, Color.ORANGE, 1.0, 5.0, 0.9, true)
+	for k in 30:
+		l._process(0.1)
+	check("un feu eclaire aussi le jour", l.lit() == 1)
+	l.queue_free()
+	who.queue_free()

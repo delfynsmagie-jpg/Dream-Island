@@ -54,3 +54,10 @@ static func colors(id: String, v: int) -> Array[Color]:
 		return [Color.WHITE, Color.WHITE, Color.WHITE]
 	var c: Array = list[posmod(v, list.size())]
 	return [Color(c[0]), Color(c[1]), Color(c[2])]
+
+
+static func tinted_building(b: String, v: int) -> ShaderMaterial:
+	## Matière d'un petit bâtiment (tente, chantier) dans la couleur choisie.
+	var list: Array = Db.points[b]["var"]
+	var c: Array = list[posmod(v, list.size())]
+	return objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur": Color("#ffcf7a")})

@@ -1,0 +1,507 @@
+class_name ChantierUI
+extends Control
+## Interface du mode construction : catalogue en bas, commandes autour de l'objet, gestes sur le terrain.
+
+const OUT := [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "ranger"], ["nature", "Plantes", "fleur"], ["chemin", "Chemins", "chemin"], ["relief", "Relief", "relief"], ["pont", "Ponts", "pont"], ["batiment", "Bâtiments", "maison"]]
+const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "camera"], ["tapis", "Tapis", "chemin"], ["cuisine", "Cuisine et bain", "manger"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
+const CATS := {
+	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "jeux", "saison"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"],
+	"siege": ["assise", "lit"], "table": ["table", "rangement", "mobilier"], "mur": ["mur"], "tapis": ["tapis"], "cuisine": ["cuisine", "bain"],
+}
+const SHEET := 196.0
+
+var chantier: Chantier
+var tab := ""
+
+var _tabs: HBoxContainer
+var _cards: HBoxContainer
+var _scroll: ScrollContainer
+var _sheet: Control
+var _bar: HBoxContainer
+var _ok: Bouton
+var _turn: Bouton
+var _color: Bouton
+var _keep: Bouton
+var _no: Bouton
+var _done: Bouton
+var _undo: Bouton
+var _left: Bouton
+var _right: Bouton
+var _size: Bouton
+var _status: PanelContainer
+var _status_text: Label
+var _title: Label
+var _touches := {}
+var _pinch := 0.0
+var _twist := 0.0
+var _dragging := false
+var _moved := 0.0
+var _painting := false
+var _finger := Vector2.ZERO
+var _message := ""
+var _message_t := 0.0
+var _gone := false
+var _look := []                      ## papier et sol en cours d'essai
+static var _swatches := {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_STOP
+	theme = Style.theme()
+	_sheet = Control.new()
+	_sheet.mouse_filter = MOUSE_FILTER_STOP
+	_sheet.draw.connect(func() -> void: _sheet.draw_style_box(Style.box(Color(Style.CREME, 0.97), 38, 0, 14), Rect2(Vector2.ZERO, _sheet.size + Vector2(0, 60))))
+	add_child(_sheet)
+	_tabs = HBoxContainer.new()
+	_tabs.add_theme_constant_override("separation", 8)
+	_sheet.add_child(_tabs)
+	_scroll = ScrollContainer.new()
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_scroll.scroll_deadzone = 14
+	_sheet.add_child(_scroll)
+	_cards = HBoxContainer.new()
+	_cards.add_theme_constant_override("separation", 6)
+	_scroll.add_child(_cards)
+	_bar = HBoxContainer.new()
+	_bar.add_theme_constant_override("separation", 10)
+	_bar.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_bar)
+	_no = _disc("fermer", Style.CREME, Style.NUIT, func() -> void: chantier.drop_ghost())
+	_keep = _disc("ranger", Style.PECHE, Color.WHITE, func() -> void: chantier.store_ghost())
+	_color = _disc("palette", Style.LAVANDE, Color.WHITE, func() -> void: chantier.recolor())
+	_turn = _disc("tourner", Style.CIEL, Color.WHITE, func() -> void: chantier.turn())
+	_ok = _disc("valider", Style.MENTHE, Color.WHITE, func() -> void: _validate())
+	_ok.silent = true
+	for b in [_no, _keep, _color, _turn, _ok]:
+		_bar.add_child(b)
+	_done = Bouton.pill("Terminer", Style.MENTHE, "valider", 28)
+	_done.sound = "ui_fermer"
+	_done.pressed.connect(func() -> void: chantier.close())
+	add_child(_done)
+	_undo = _disc("annuler", Style.CREME, Style.NUIT, func() -> void: chantier.undo(), 76.0)
+	add_child(_undo)
+	_left = _disc("fleche_g", Style.CREME, Style.NUIT, func() -> void: _spin(-1), 72.0)
+	add_child(_left)
+	_right = _disc("fleche_d", Style.CREME, Style.NUIT, func() -> void: _spin(1), 72.0)
+	add_child(_right)
+	_size = _disc("plus", Style.SOLEIL, Color.WHITE, func() -> void:
+		chantier.brush_size = (chantier.brush_size + 1) % 3
+		_refresh(), 76.0)
+	add_child(_size)
+	_title = Style.title("Construction", 34, Color.WHITE)
+	_title.add_theme_color_override("font_outline_color", Color(Style.NUIT, 0.75))
+	_title.add_theme_constant_override("outline_size", 10)
+	_title.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_title)
+	_status = PanelContainer.new()
+	_status.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.80), 22, 12, 0))
+	_status.mouse_filter = MOUSE_FILTER_IGNORE
+	_status_text = Style.label("", 23, Color.WHITE, Style.F_FORT)
+	_status.add_child(_status_text)
+	add_child(_status)
+	resized.connect(_layout)
+	chantier.state_changed.connect(_refresh)
+	Jeu.inventory_changed.connect(_fill)
+	show_tab("mobilier" if not chantier.main.inside else "siege")
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
+
+
+func _disc(ic: String, col: Color, ink: Color, f: Callable, d := 84.0) -> Bouton:
+	var b := Bouton.disc(ic, d, col, ink)
+	b.pressed.connect(f)
+	return b
+
+
+func tabs() -> Array:
+	var list: Array = IN if chantier.main.inside else OUT
+	return list.filter(func(t): return {"chemin": Jeu.open("chemins"), "relief": Jeu.open("relief"), "pont": Jeu.open("ponts"), "batiment": Jeu.open("boutique")}.get(t[0], true))
+
+
+func show_tab(t: String) -> void:
+	tab = t
+	if chantier.tool != "":
+		chantier.set_tool("")
+	_restore_look()
+	for c in _tabs.get_children():
+		_tabs.remove_child(c)
+		c.queue_free()
+	for d in tabs():
+		var on: bool = d[0] == tab
+		var b := Bouton.pill(d[1], Style.LAVANDE, d[2], 22) if on else Bouton.disc(d[2], 62.0, Style.SABLE, Style.NUIT_DOUX)
+		if on:
+			b.icon_size = 32.0
+			b.custom_minimum_size = Vector2(b._fit().x - 12, 62)
+		else:
+			b.pressed.connect(func() -> void: show_tab(d[0]))
+		_tabs.add_child(b)
+	_fill()
+	_refresh()
+
+
+func _fill() -> void:
+	## Remplit le catalogue de l'onglet : uniquement ce que l'on possède (ou ce que l'on peut bâtir).
+	if _gone:
+		return
+	for c in _cards.get_children():
+		_cards.remove_child(c)
+		c.queue_free()
+	var empty := ""
+	match tab:
+		"chemin":
+			for k in Terrain.STYLES.size():
+				var st: Dictionary = Terrain.STYLES[k]
+				var c := _card(_swatch(k), func() -> void: chantier.set_tool("chemin", k), "chemin%d" % k)
+				_lock(c, int(st.niv))
+			_card(Style.icon("gomme"), func() -> void: chantier.set_tool("gomme"), "gomme").tint = Style.NUIT_DOUX
+		"relief":
+			for r in [["lever", "Lever"], ["creuser", "Creuser"], ["aplanir", "Aplanir"]]:
+				var c := _card(Style.icon(r[0]), func() -> void: chantier.set_tool(r[0]), r[0])
+				c.tint = Style.NUIT_DOUX
+				c.cap = r[1]
+		"pont":
+			for k in Terrain.PONTS:
+				var c := _card(Db.icon(k), func() -> void: chantier.start_bridge(k), k)
+				_lock(c, int(Terrain.PONTS[k].niv))
+		"batiment":
+			for b in Db.batiments:
+				if b == "maison" or chantier.main.batiments.find(b) != "":
+					continue
+				var c := _card(Db.icon("bat_" + b), func() -> void: chantier.start_building(b), b, Vector2(124, 108))
+				_lock(c, int(Db.batiments[b].niv))
+			if _cards.get_child_count() == 0:
+				empty = "Tous les bâtiments sont construits. Touche-en un pour le déplacer."
+		"papier", "sol":
+			var list: Array = Db.papiers.papiers if tab == "papier" else Db.papiers.sols
+			for k in list.size():
+				var p: Dictionary = list[k]
+				var c := Case.new(Vector2(96, 104))
+				c.swatch = [Color(p.a), Color(p.b)] as Array[Color]
+				c.selected = chantier.main.room.look_of()[0 if tab == "papier" else 1] == k
+				c.set_meta("key", "%s%d" % [tab, k])
+				c.pressed.connect(func() -> void: _try_look(k))
+				_cards.add_child(c)
+				_lock(c, int(p.niv))
+		_:
+			var ids: Array = Jeu.state.reserve.keys().filter(func(id): return Db.items.has(id) and _fits(Db.items[id]))
+			ids.sort_custom(func(a, b): return Db.items[a].nom < Db.items[b].nom)
+			for id in ids:
+				var c := _card(Db.icon(id), func() -> void:
+					chantier.start(id)
+					_hint_item(id), id)
+				c.count = Jeu.stored(id)
+			if ids.is_empty():
+				empty = "Rien de ce genre dans ta réserve. Fabrique, achète, ou touche un objet posé."
+	if empty != "":
+		var l := Style.label(empty, 24, Style.NUIT_DOUX)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_cards.add_child(l)
+	_layout()
+
+
+func _fits(it: Dictionary) -> bool:
+	if it.type in ["plant", "pousse"]:
+		return tab == "nature" and not chantier.main.inside
+	if it.type != "meuble" or not CATS.get(tab, []).has(it.cat):
+		return false
+	return it.lieu != "dehors" if chantier.main.inside else it.lieu in ["dehors", "partout"]
+
+
+func _card(tex: Texture2D, f: Callable, key: String, s := Vector2(108, 108)) -> Case:
+	var c := Case.new(s)
+	c.tex = tex
+	c.set_meta("key", key)
+	c.pressed.connect(f)
+	_cards.add_child(c)
+	return c
+
+
+func _lock(c: Case, level: int) -> void:
+	if Jeu.level() < level and not Jeu.state.get("vitrine", false):
+		c.locked = true
+		c.cap = "Niv. %d" % level
+
+
+static func _swatch(k: int) -> Texture2D:
+	## Aperçu d'un style de chemin, tiré de la texture du sol.
+	if not _swatches.has(k):
+		var arr: Texture2DArray = load("res://assets/textures/chemins.png")
+		var im := arr.get_layer_data(k)
+		if im.is_compressed():
+			im.decompress()
+		im.clear_mipmaps()
+		_swatches[k] = ImageTexture.create_from_image(im)
+	return _swatches[k]
+
+
+func _hint_item(id: String) -> void:
+	say("%s : %s" % [Db.item_name(id), Db.items[id].desc], 3.4)
+
+
+func say(text: String, seconds := 2.6) -> void:
+	_message = text
+	_message_t = seconds
+	_refresh()
+
+
+# --- papiers peints ---------------------------------------------------------------------------------------
+
+func _owned(k: int) -> bool:
+	return Jeu.flag("%s_%d" % [tab, k]) or int((Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[k].prix) == 0
+
+
+func _try_look(k: int) -> void:
+	## Essaie un papier ou un sol ; il n'est payé qu'une fois, ensuite il sert partout.
+	var r := chantier.main.room
+	if _look.is_empty():
+		_look = r.look_of()
+	_look[0 if tab == "papier" else 1] = k
+	r.show_look(_look[0], _look[1])
+	for c in _cards.get_children():
+		c.selected = c.get_meta("key", "") == "%s%d" % [tab, k]
+	if _owned(k):
+		_adopt()
+	_refresh()
+
+
+func _adopt() -> void:
+	var p: Dictionary = Jeu.monde.maison.pieces[chantier.main.room.piece()]
+	p[tab] = _look[0 if tab == "papier" else 1]
+	chantier._dirty = true
+	_look = []
+	Son.play("pinceau", -3.0)
+
+
+func _buy_look() -> void:
+	var k: int = _look[0 if tab == "papier" else 1]
+	var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[k]
+	if not Jeu.state.get("vitrine", false) and not Jeu.spend(int(o.prix)):
+		Son.play("refus", -6.0)
+		say("Il te manque %d songes" % (int(o.prix) - int(Jeu.state.songes)))
+		return
+	Jeu.set_flag("%s_%d" % [tab, k])
+	Son.play("songes", -4.0)
+	_adopt()
+	say("%s : c'est posé" % o.nom)
+
+
+func _restore_look() -> void:
+	if not _look.is_empty() and chantier.main.room:
+		var l := chantier.main.room.look_of()
+		chantier.main.room.show_look(l[0], l[1])
+	_look = []
+
+
+# --- état et disposition ------------------------------------------------------------------------------------
+
+func _validate() -> void:
+	if not _look.is_empty():
+		_buy_look()
+		return
+	if not chantier.confirm() and not chantier.ghost.is_empty():
+		say(chantier.ghost.why)
+
+
+func _refresh() -> void:
+	if _gone or not is_inside_tree():
+		return
+	var g := chantier.ghost
+	var on := not g.is_empty()
+	var trying := not _look.is_empty()
+	_bar.visible = on or trying
+	_no.visible = on
+	_keep.visible = on and g.has("id") and g.genre != "batiment"
+	_color.visible = on and chantier.has_colors()
+	_turn.visible = on and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur")
+	_ok.color = Style.MENTHE if trying or (on and g.ok) else Color("#c9c3d8")
+	_ok.queue_redraw()
+	_undo.enabled = chantier.can_undo()
+	_size.visible = chantier.tool != ""
+	for c in _cards.get_children():
+		if c is Case and tab not in ["papier", "sol"]:
+			var k: String = c.get_meta("key", "")
+			c.selected = on and k == g.item or chantier.tool != "" and k == (chantier.tool if chantier.tool != "chemin" else "chemin%d" % chantier.style)
+	var t := ""
+	if _message_t > 0.0:
+		t = _message
+	elif on and g.why != "":
+		t = g.why
+	elif trying:
+		var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[_look[0 if tab == "papier" else 1]]
+		t = "%s : %d songes pour l'adopter" % [o.nom, int(o.prix)]
+	elif on and g.genre == "batiment" and not g.has("id"):
+		t = "%s : %s" % [Db.batiments[g.item].nom, _price(Db.batiments[g.item])]
+	elif on and g.genre == "pont" and not g.has("id"):
+		t = "%s : %s" % [Terrain.PONTS[g.item].nom, _price(Terrain.PONTS[g.item])]
+	elif on:
+		t = "Glisse l'objet, tourne-le, puis valide"
+	elif chantier.tool == "gomme":
+		t = "Passe le doigt pour effacer un chemin (deux doigts pour bouger)"
+	elif chantier.tool == "chemin":
+		t = "%s : dessine avec le doigt (deux doigts pour bouger)" % Terrain.STYLES[chantier.style].nom
+	elif chantier.tool != "":
+		t = "Garde le doigt posé (deux doigts pour bouger)"
+	elif tab == "relief":
+		t = "Choisis un outil de relief"
+	else:
+		t = "Touche un objet pour le déplacer, ou choisis-en un en bas"
+	_status_text.text = t
+	_place_bar()
+
+
+static func _price(c: Dictionary) -> String:
+	var l := ["%d songes" % int(c.prix)]
+	for m in c.mat:
+		l.append("%d × %s" % [int(c.mat[m]), Db.item_name(m).to_lower()])
+	return ", ".join(l)
+
+
+func _layout() -> void:
+	if not is_inside_tree():
+		return
+	var m := Style.safe_margins(self)
+	_sheet.size = Vector2(size.x - m.x - m.z + 12, SHEET + m.w)
+	_sheet.position = Vector2(m.x - 6, size.y - SHEET - m.w)
+	_tabs.position = Vector2(22, 10)
+	_tabs.size = Vector2(_sheet.size.x - 44, 62)
+	_scroll.position = Vector2(20, 80)
+	_scroll.size = Vector2(_sheet.size.x - 40, 112)
+	_done.size = _done.custom_minimum_size
+	_done.position = Vector2(size.x - m.z - _done.size.x, m.y)
+	_undo.position = Vector2(_done.position.x - 92, m.y - 2)
+	_title.position = Vector2(m.x + 6, m.y + 2)
+	_left.position = Vector2(m.x, size.y * 0.42)
+	_right.position = Vector2(m.x + 84, size.y * 0.42)
+	_size.position = Vector2(size.x - m.z - 84, size.y * 0.42)
+	_place_bar()
+
+
+func _place_bar() -> void:
+	_status.reset_size()
+	_status.position = Vector2((size.x - _status.size.x) * 0.5, _sheet.position.y - _status.size.y - 10)
+	_bar.reset_size()
+	var c := chantier.ghost_screen()
+	var p := Vector2((size.x - _bar.size.x) * 0.5, _status.position.y - _bar.size.y - 8)
+	if c != Vector2.INF:
+		p = Vector2(c.x - _bar.size.x * 0.5, c.y + 62.0)
+		if p.y + _bar.size.y > _status.position.y - 6:
+			p.y = c.y - _bar.size.y - 120.0
+	_bar.position = Vector2(clampf(p.x, 12.0, size.x - _bar.size.x - 12.0), clampf(p.y, 96.0, _status.position.y - _bar.size.y - 6.0))
+
+
+func _spin(sens: int) -> void:
+	var c := chantier.main.cam
+	if c.indoor:
+		c.yaw = clampf(c.yaw + sens * 0.31, -0.62, 0.62)
+	else:
+		c.yaw = snappedf(c.yaw + sens * PI * 0.25, PI * 0.125)
+
+
+func close() -> void:
+	_gone = true
+	_restore_look()
+	mouse_filter = MOUSE_FILTER_IGNORE
+	var t := create_tween()
+	t.tween_property(self, "modulate:a", 0.0, 0.18)
+	t.tween_callback(queue_free)
+
+
+func _process(delta: float) -> void:
+	if _gone:
+		return
+	if _message_t > 0.0:
+		_message_t -= delta
+		if _message_t <= 0.0:
+			_refresh()
+	if _painting and _touches.size() == 1:
+		chantier.stroke(_finger, delta)
+	if not chantier.ghost.is_empty():
+		_place_bar()
+
+
+# --- gestes ---------------------------------------------------------------------------------------------------
+
+func _limit() -> Rect2:
+	var m := chantier.main
+	if m.inside:
+		return Rect2(Interieur.ORIGIN.x - m.room.rx * 0.6, -m.room.rz * 0.6, m.room.rx * 1.2, m.room.rz * 1.2)
+	return Rect2(-44, -44, 88, 88)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if _gone:
+		return
+	if e is InputEventScreenTouch:
+		_down(e.index, e.position) if e.pressed else _up(e.index, e.position)
+		accept_event()
+	elif e is InputEventScreenDrag:
+		_drag(e.index, e.position, e.relative)
+		accept_event()
+	elif e is InputEventMouseButton and e.device != InputEvent.DEVICE_ID_EMULATION:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			_down(0, e.position) if e.pressed else _up(0, e.position)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
+			chantier.main.cam.zoom_by(0.92)
+		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
+			chantier.main.cam.zoom_by(1.08)
+	elif e is InputEventMouseMotion and e.device != InputEvent.DEVICE_ID_EMULATION and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_drag(0, e.position, e.relative)
+
+
+func _down(i: int, p: Vector2) -> void:
+	_touches[i] = p
+	if _touches.size() == 1:
+		_moved = 0.0
+		_finger = p
+		var g := chantier.ghost_screen()
+		_dragging = g != Vector2.INF and g.distance_to(p) < 110.0
+		if chantier.tool != "":
+			_painting = true
+	else:
+		if _painting:
+			_painting = false
+			chantier.end_stroke()
+		_dragging = false
+		var v := _touches.values()
+		_pinch = v[0].distance_to(v[1])
+		_twist = (v[1] - v[0]).angle()
+		_moved = 99.0
+
+
+func _drag(i: int, p: Vector2, rel: Vector2) -> void:
+	if not _touches.has(i):
+		return
+	_touches[i] = p
+	_moved += rel.length()
+	if _touches.size() >= 2:
+		var v := _touches.values()
+		var d: float = v[0].distance_to(v[1])
+		if _pinch > 10.0 and d > 10.0:
+			chantier.main.cam.zoom_by(clampf(_pinch / d, 0.85, 1.18))
+		_pinch = d
+		var a: float = (v[1] - v[0]).angle()
+		if not chantier.main.inside:
+			chantier.main.cam.yaw += angle_difference(_twist, a)
+		_twist = a
+		chantier.main.cam.pan(rel * 0.5, _limit())
+	elif _painting:
+		_finger = p
+	elif _dragging:
+		if _moved > 8.0:
+			chantier.drag_ghost(p - Vector2(0, 26))
+	elif _moved > 10.0:
+		chantier.main.cam.pan(rel, _limit())
+
+
+func _up(i: int, p: Vector2) -> void:
+	if _touches.size() == 1 and _touches.has(i):
+		if _painting:
+			_painting = false
+			chantier.end_stroke()
+		elif _moved < 14.0:
+			chantier.tap(p)
+	_touches.erase(i)
+	if _touches.is_empty():
+		_dragging = false
