@@ -6,9 +6,10 @@ Prototype jouable sur Android : une île en 3D, un personnage à ton image, ta m
 
 ## Jouer
 
-1. Ouvre la page [Releases](../../releases/latest) depuis ton téléphone Android.
-2. Télécharge `island-crossing.apk`, ouvre le fichier et autorise l'installation.
-3. Au premier lancement, touche « Nouvelle partie ».
+1. Ouvre `island-crossing.apk` sur ton téléphone Android et autorise l'installation.
+2. Au premier lancement, touche « Nouvelle partie ».
+
+L'APK sort de l'onglet **Actions** (processus « APK Android »). Pour la proposer à d'autres dans l'onglet **Releases**, le propriétaire du dépôt lance lui-même ce processus : Actions, « APK Android », « Run workflow ».
 
 Android 7 ou plus récent. Aucune connexion, aucune publicité, aucun achat. La partie reste sur le téléphone.
 
@@ -48,7 +49,7 @@ godot --headless res://tests/unites.tscn                    # tests unitaires
 godot res://tests/parcours.tscn -- dossier=/tmp/captures    # parcours joué automatiquement, avec captures
 ```
 
-Chaque envoi sur la branche `main` lance les tests, fabrique l'APK, l'essaie sur un Android virtuel et la publie dans les Releases (`.github/workflows/apk.yml`).
+Chaque envoi sur la branche `main` lance les tests, fabrique l'APK et l'essaie sur un Android virtuel (`.github/workflows/apk.yml`). Les captures, la fiche de l'APK et l'APK elle-même sont rangées dans la branche `ci-results`.
 
 Pour refabriquer un modèle ou un son : Python 3.11 ou plus, puis `pip install numpy scipy scikit-image pillow cairocffi fast-simplification numba fonttools bpy` et par exemple `python tools/art/nature.py`.
 

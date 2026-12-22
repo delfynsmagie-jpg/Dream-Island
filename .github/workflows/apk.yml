@@ -160,8 +160,8 @@ jobs:
           path: captures-emulateur/
           retention-days: 14
 
-  publication:
-    name: Publication
+  resultats:
+    name: Résultats
     needs: [fabrication, emulateur]
     if: ${{ !cancelled() && needs.fabrication.result == 'success' }}
     runs-on: ubuntu-latest
@@ -173,15 +173,45 @@ jobs:
         with:
           path: recu
 
-      - name: Mettre l'APK en téléchargement
+      - name: Ranger les résultats dans la branche ci-results
+        env:
+          VERSION: ${{ needs.fabrication.outputs.version }}
+        run: |
+          APK="$PWD/recu/apk/island-crossing.apk"
+          mkdir -p ../resultats && cp -r recu/captures-emulateur ../resultats/captures 2>/dev/null || true
+          cp recu/apk/fiche.txt ../resultats/ 2>/dev/null || true
+          cd ../resultats
+          split -b 45M -d "$APK" apk.part-
+          echo "Version $VERSION, commit ${{ github.sha }}, émulateur : ${{ needs.emulateur.result }}" > LISEZMOI.txt
+          git init -q -b ci-results && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Résultats $VERSION"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results
+
+  # La mise en téléchargement publique est une décision du propriétaire du dépôt :
+  # elle n'a lieu que s'il lance lui-même le processus (onglet Actions, « Run workflow »).
+  publication:
+    name: Mise en téléchargement
+    needs: [fabrication, emulateur]
+    if: ${{ github.event_name == 'workflow_dispatch' && !cancelled() && needs.fabrication.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: recu/apk
+
+      - name: Créer la version téléchargeable
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.fabrication.outputs.version }}
           ESSAI: ${{ needs.emulateur.result }}
         run: |
-          cp recu/apk/island-crossing.apk island-crossing.apk
+          NOM=$(grep -oP 'config/name="\K[^"]+' project.godot)
           {
-            echo "Prototype jouable d'Island Crossing pour Android."
+            echo "Prototype jouable de « $NOM » pour Android."
             echo
             echo "**Installer :** touche \`island-crossing.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation."
             echo
@@ -189,17 +219,4 @@ jobs:
             echo
             echo "Signature de test : cette version sert à essayer le jeu, pas à le publier sur un magasin."
           } > notes.md
-          gh release create "v$VERSION" island-crossing.apk --title "Island Crossing $VERSION" --notes-file notes.md --latest
-
-      - name: Ranger les résultats dans la branche ci-results
-        env:
-          VERSION: ${{ needs.fabrication.outputs.version }}
-        run: |
-          mkdir -p ../resultats && cp -r recu/captures-emulateur ../resultats/captures 2>/dev/null || true
-          cp recu/apk/fiche.txt ../resultats/ 2>/dev/null || true
-          cd ../resultats
-          split -b 45M -d ../${{ github.event.repository.name }}/island-crossing.apk apk.part-
-          echo "Version $VERSION, commit ${{ github.sha }}, émulateur : ${{ needs.emulateur.result }}" > LISEZMOI.txt
-          git init -q -b ci-results && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Résultats $VERSION"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results
+          gh release create "v$VERSION" recu/apk/island-crossing.apk --title "$NOM $VERSION" --notes-file notes.md --latest
