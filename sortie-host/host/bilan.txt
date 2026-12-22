@@ -1,0 +1,10 @@
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
+erreurs de liaison : 0
+[parcours] DEMARRAGE 67647 ms, construction { "donnees": 115, "ile": 744, "lieux": 1093, "personnage": 1317, "ramassage": 1351, "aubin": 1740, "piece et interface": 1999, "prechauffage": 63390, "attente des chemins": 63772 }
+[parcours] photo titre : 135 appels, 95291 triangles, 10 i/s, 56 Mo
+[parcours] photo creation_visage : 288 appels, 133300 triangles, 7 i/s, 61 Mo
+[parcours] photo creation_cheveux : 241 appels, 130182 triangles, 7 i/s, 61 Mo
+[parcours] photo creation_hauts : 193 appels, 124904 triangles, 8 i/s, 61 Mo
+[parcours] photo creation_hasard : 192 appels, 122856 triangles, 6 i/s, 61 Mo
+[parcours] photo reve : 142 appels, 129982 triangles, 8 i/s, 60 Mo
+[parcours] photo reveil : 81 appels, 111931 triangles, 11 i/s, 60 Mo

@@ -1,0 +1,6 @@
+OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+erreurs de liaison : 0
+[parcours] DEMARRAGE 45549 ms, construction { "donnees": 276, "ile": 976, "lieux": 1351, "personnage": 1638, "ramassage": 1647, "aubin": 2231, "piece et interface": 2558, "prechauffage": 34872, "attente des chemins": 36097 }
+[parcours] photo titre : 135 appels, 95289 triangles, 2 i/s, 56 Mo
+[parcours] photo creation_visage : 288 appels, 133302 triangles, 1 i/s, 61 Mo
+[parcours] photo creation_cheveux : 241 appels, 130182 triangles, 2 i/s, 61 Mo
