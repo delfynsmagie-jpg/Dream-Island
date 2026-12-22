@@ -2,7 +2,7 @@ extends Node
 ## Musique en fondu enchaîné, ambiances de l'île, bruitages et voix des habitants.
 
 const DIR := "res://assets/audio/%s.ogg"
-const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu"]
+const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent"]
 
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []

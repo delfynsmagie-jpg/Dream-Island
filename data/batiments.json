@@ -1,0 +1,254 @@
+{
+ "maison": {
+  "nom": "Ta maison",
+  "chapeau": "bonnet de nuit",
+  "tenancier": "",
+  "niv": 1,
+  "prix": 0,
+  "mat": {},
+  "desc": "Une maison-bonnet. Elle dort debout.",
+  "taille": [
+   2.45,
+   2.2
+  ],
+  "porte": [
+   0,
+   2.3
+  ],
+  "seuil": [
+   0,
+   3.05
+  ]
+ },
+ "boutique": {
+  "nom": "Boutique",
+  "article": "la",
+  "chapeau": "béret",
+  "tenancier": "grisou",
+  "niv": 3,
+  "prix": 300,
+  "mat": {
+   "bois": 8,
+   "caillou": 6
+  },
+  "desc": "On y vend, on y achète, et Grisou y dort l'après-midi.",
+  "heures": [
+   8,
+   20
+  ]
+ },
+ "jardinerie": {
+  "nom": "Jardinerie",
+  "article": "la",
+  "chapeau": "chapeau de paille",
+  "tenancier": "brume",
+  "niv": 4,
+  "prix": 450,
+  "mat": {
+   "bois": 10,
+   "argile": 8
+  },
+  "desc": "Graines, fleurs et chuchotements.",
+  "heures": [
+   7,
+   18
+  ]
+ },
+ "port": {
+  "nom": "Port",
+  "article": "le",
+  "chapeau": "casquette de marin",
+  "tenancier": "neree",
+  "niv": 5,
+  "prix": 600,
+  "mat": {
+   "bois": 16,
+   "fibre": 8
+  },
+  "desc": "Cannes, poissons du jour, et le départ vers les îles rêvées.",
+  "heures": [
+   6,
+   21
+  ],
+  "rivage": true
+ },
+ "atelier": {
+  "nom": "Atelier",
+  "article": "l'",
+  "chapeau": "chapka",
+  "tenancier": "kaki",
+  "niv": 7,
+  "prix": 900,
+  "mat": {
+   "bois": 18,
+   "caillou": 16
+  },
+  "desc": "Kaki y agrandit les maisons et invente des choses qui tiennent debout.",
+  "heures": [
+   8,
+   19
+  ]
+ },
+ "musee": {
+  "nom": "Musée",
+  "article": "le",
+  "chapeau": "chapeau d'explorateur",
+  "tenancier": "quasar",
+  "niv": 8,
+  "prix": 1300,
+  "mat": {
+   "caillou": 26,
+   "argile": 14,
+   "minerai": 3
+  },
+  "desc": "Toutes les trouvailles de l'île, avec leur petite étiquette.",
+  "heures": [
+   9,
+   22
+  ]
+ },
+ "cafe": {
+  "nom": "Café de l'Ours",
+  "article": "le",
+  "chapeau": "toque",
+  "tenancier": "honore",
+  "niv": 10,
+  "prix": 1700,
+  "mat": {
+   "bois": 18,
+   "argile": 16,
+   "minerai": 4
+  },
+  "desc": "On y mange bien, on y parle mieux.",
+  "heures": [
+   7,
+   23
+  ]
+ },
+ "couture": {
+  "nom": "Maison de couture",
+  "article": "la",
+  "chapeau": "capeline",
+  "tenancier": "boreal",
+  "niv": 12,
+  "prix": 2100,
+  "mat": {
+   "bois": 16,
+   "fibre": 26,
+   "cristal": 1
+  },
+  "desc": "Boréal mesure tout, même les compliments.",
+  "heures": [
+   10,
+   20
+  ]
+ },
+ "mairie": {
+  "nom": "Mairie",
+  "article": "la",
+  "chapeau": "haut-de-forme",
+  "tenancier": "aubin",
+  "niv": 14,
+  "prix": 2800,
+  "mat": {
+   "caillou": 30,
+   "bois": 20,
+   "minerai": 6
+  },
+  "desc": "Le bureau d'Aubin. Les dossiers y sont rangés par couleur de ciel.",
+  "heures": [
+   8,
+   18
+  ]
+ },
+ "salle_fetes": {
+  "nom": "Salle des fêtes",
+  "article": "la",
+  "chapeau": "chapeau pointu",
+  "tenancier": "clapotine",
+  "niv": 16,
+  "prix": 3300,
+  "mat": {
+   "bois": 26,
+   "fibre": 20,
+   "argile": 14
+  },
+  "desc": "Il y a toujours quelque chose à fêter. Sinon, Clapotine invente.",
+  "heures": [
+   10,
+   24
+  ]
+ },
+ "loisirs": {
+  "nom": "Centre de loisirs",
+  "article": "le",
+  "chapeau": "casquette à hélice",
+  "tenancier": "samare",
+  "niv": 18,
+  "prix": 3900,
+  "mat": {
+   "bois": 26,
+   "minerai": 10,
+   "fibre": 16
+  },
+  "desc": "Courses, chasses au trésor et chronomètre très strict.",
+  "heures": [
+   8,
+   21
+  ]
+ },
+ "bibliotheque": {
+  "nom": "Bibliothèque",
+  "article": "la",
+  "chapeau": "mortier de diplômé",
+  "tenancier": "",
+  "niv": 20,
+  "prix": 4600,
+  "mat": {
+   "bois": 34,
+   "caillou": 20,
+   "cristal": 2
+  },
+  "desc": "On y chuchote, même les livres.",
+  "heures": [
+   8,
+   22
+  ]
+ },
+ "gare": {
+  "nom": "Gare des nuages",
+  "article": "la",
+  "chapeau": "képi de chef de gare",
+  "tenancier": "",
+  "niv": 22,
+  "prix": 5600,
+  "mat": {
+   "caillou": 34,
+   "minerai": 14,
+   "cristal": 3
+  },
+  "desc": "Le train passe toutes les heures. Il est en ouate.",
+  "heures": [
+   5,
+   24
+  ]
+ },
+ "kiosque": {
+  "nom": "Kiosque du jardin public",
+  "article": "le",
+  "chapeau": "ombrelle",
+  "tenancier": "",
+  "niv": 24,
+  "prix": 5000,
+  "mat": {
+   "bois": 30,
+   "cristal": 3,
+   "poussiere_etoile": 2
+  },
+  "desc": "Un concert chaque soir, si le vent est d'accord.",
+  "heures": [
+   0,
+   24
+  ]
+ }
+}

@@ -1,0 +1,508 @@
+class_name Poses
+extends Node3D
+## Objets posés par le joueur, dehors ou dans une pièce : affichage par lots, obstacles, sièges, lumières et actions.
+
+signal changed
+
+const MAX_OUT := 800
+const MAX_ROOM := 120
+const ACTIONS := {
+	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
+	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "cuisine": ["Cuisiner", "manger", 2],
+}
+
+static var _mat: ShaderMaterial
+static var _pal := {}
+
+var store := {}                      ## objets posés : numéro -> {i, x, z, r, v, h, s, off}
+var walk: WalkMap
+var inter: Interactions
+var lights: Lumieres
+var room: Interieur                  ## pièce concernée, ou rien si l'on est dehors
+var origin := Vector2.ZERO           ## décalage de la pièce dans le monde
+var prefix := "p"                    ## préfixe des lumières, pour ne pas mélanger dehors et dedans
+var reserved: Array = []             ## zones à laisser libres (portes) : [centre, rayon]
+var lots: Lots
+var shadows := true
+
+var _e := {}
+var _shapes := {}
+var _acts := {}
+var _extra := {}                     ## pièces animées (ailes de moulin) et flammes
+var _t := 0.0
+
+
+func setup(w: WalkMap, it: Interactions, l: Lumieres, r: Interieur = null) -> void:
+	walk = w
+	inter = it
+	lights = l
+	room = r
+	if r:
+		origin = Vector2(r.position.x, r.position.z)
+		prefix = "q"
+	lots = Lots.new()
+	lots.cell = 24.0 if r == null else 200.0
+	add_child(lots)
+
+
+# --- couleurs -------------------------------------------------------------------------------------
+
+static func material() -> ShaderMaterial:
+	## Une seule matière pour tous les meubles : chaque exemplaire porte des numéros de couleur.
+	if _mat == null:
+		var cols := PackedColorArray([Color("#ffcc6b"), Color.WHITE])
+		_pal = {"#ffcc6b": 0, "#ffffff": 1}
+		for id in Db.items:
+			var it: Dictionary = Db.items[id]
+			if it.type != "meuble":
+				continue
+			for v in it["var"]:
+				for c in v:
+					_index(String(c).to_lower(), cols)
+			if it.has("lum"):
+				_index(String(it.lum[5]).to_lower(), cols)
+		cols.resize(224)
+		_mat = ShaderMaterial.new()
+		_mat.shader = preload("res://shaders/objet_lot.gdshader")
+		_mat.set_shader_parameter("palette", cols)
+	return _mat
+
+
+static func _index(c: String, cols: PackedColorArray) -> void:
+	if not _pal.has(c):
+		_pal[c] = cols.size()
+		cols.append(Color(c))
+
+
+static func palette_size() -> int:
+	material()
+	return _pal.size()
+
+
+static func custom_of(item: String, v: int, off := false) -> Color:
+	## Couleurs et lumière d'un exemplaire, sous forme de numéros de palette.
+	material()
+	var it: Dictionary = Db.items[item]
+	var c := [1, 1, 1]
+	var list: Array = it.get("var", [])
+	if not list.is_empty():
+		c = (list[posmod(v, list.size())] as Array).map(func(x): return _pal[String(x).to_lower()])
+	var w := -1.0
+	if it.has("lum") and not off:
+		w = float(_pal[String(it.lum[5]).to_lower()]) + (0.5 if it.has("jour") else 0.0)
+	elif not it.has("lum"):
+		w = 0.0
+	return Color(c[0], c[1], c[2], w)
+
+
+# --- géométrie ------------------------------------------------------------------------------------
+
+static func half_of(it: Dictionary) -> Vector2:
+	## Demi-dimensions au sol.
+	return Vector2(it.taille[0], it.taille[1]) * 0.5
+
+
+static func local2(o: Vector2, yaw: float, x: float, z: float) -> Vector2:
+	return o + Vector2(x * cos(yaw) + z * sin(yaw), -x * sin(yaw) + z * cos(yaw))
+
+
+func ground(x: float, z: float) -> float:
+	return 0.0 if room else walk.data.height(x, z)
+
+
+func transform_of(p: Dictionary) -> Transform3D:
+	## Position dans le monde d'un objet posé, assis proprement sur le sol même en pente.
+	var it: Dictionary = Db.items[p.i]
+	var yaw := deg_to_rad(p.r)
+	var c := Vector2(p.x, p.z)
+	var h := float(p.get("h", 0.0))
+	if room:
+		return Transform3D(Basis(Vector3.UP, yaw), Vector3(origin.x + c.x, h + _lift(p, it), origin.y + c.y))
+	var y := walk.data.height(c.x, c.y)
+	var b := Basis(Vector3.UP, yaw)
+	if it.has("rang"):
+		# les clôtures suivent la pente
+		var a := local2(c, yaw, -0.5 * float(it.rang), 0.0)
+		var d := local2(c, yaw, 0.5 * float(it.rang), 0.0)
+		var ya := walk.data.height(a.x, a.y)
+		var yd := walk.data.height(d.x, d.y)
+		b.x += Vector3(0, (yd - ya) / float(it.rang), 0)
+		y = (ya + yd) * 0.5
+	elif it.get("plat", false):
+		b = Basis(Quaternion(Vector3.UP, walk.data.normal(c.x, c.y))) * b
+		y += 0.015
+	elif h == 0.0:
+		var hf := half_of(it) * 0.8
+		var lo := y
+		for k in [Vector2(hf.x, hf.y), Vector2(-hf.x, hf.y), Vector2(hf.x, -hf.y), Vector2(-hf.x, -hf.y)]:
+			var q := local2(c, yaw, k.x, k.y)
+			lo = minf(lo, walk.data.height(q.x, q.y))
+		y = maxf(lerpf(lo, y, 0.35), y - 0.22)
+	return Transform3D(b, Vector3(c.x, y + h + _lift(p, it), c.y))
+
+
+func _lift(p: Dictionary, it: Dictionary) -> float:
+	## Deux tapis superposés ne clignotent pas : chacun a son petit décalage.
+	return 0.002 * (hash(p.get("id", "")) % 6) if it.get("plat", false) else 0.0
+
+
+# --- charger, poser, retirer ------------------------------------------------------------------------
+
+func load_store(s: Dictionary) -> void:
+	clear()
+	store = s
+	for id in store:
+		if Db.items.has(store[id].i):
+			put(id)
+
+
+func clear() -> void:
+	for id in _e.keys():
+		take_away(id)
+	lots.clear()
+	store = {}
+
+
+func put(id: String) -> void:
+	## Affiche un objet inscrit dans la partie et installe ses obstacles et actions.
+	var p: Dictionary = store[id]
+	p["id"] = id
+	var it: Dictionary = Db.items[p.i]
+	var tr := transform_of(p)
+	var h := float(it.h)
+	var reach := 34.0 if h < 0.5 else (55.0 if h < 1.2 else 95.0)
+	_e[id] = lots.add(Modeles.item(p.i), material(), tr, custom_of(p.i, int(p.get("v", 0)), p.get("off", false)), reach, shadows and not it.get("plat", false))
+	_obstacles(id, p, it)
+	_actions(id, p, it, tr)
+	_light(id, p, it, tr)
+	_moving(id, p, it, tr)
+
+
+func _obstacles(id: String, p: Dictionary, it: Dictionary) -> void:
+	if it.get("plat", false) or it.lieu == "mur" or float(p.get("h", 0.0)) > 0.05:
+		return
+	var c := Vector2(p.x, p.z) + origin
+	var yaw := deg_to_rad(p.r)
+	var out := []
+	if it.has("arche"):
+		for s in [-1, 1]:
+			var q := local2(c, yaw, float(it.arche) * s, 0.0)
+			out.append(walk.add_circle(q.x, q.y, 0.10))
+	elif it.has("piliers"):
+		for k in it.piliers:
+			var q := local2(c, yaw, k[0], k[1])
+			out.append(walk.add_circle(q.x, q.y, 0.09))
+	elif it.has("boite"):
+		out.append(walk.add_box(c.x, c.y, it.boite[0], it.boite[1], yaw))
+	elif it.get("rond", false):
+		out.append(walk.add_circle(c.x, c.y, float(it.get("rayon", maxf(it.taille[0], it.taille[1]) * 0.46))))
+	elif it.get("petit", false):
+		out.append(walk.add_circle(c.x, c.y, maxf(0.08, minf(it.taille[0], it.taille[1]) * 0.42)))
+	else:
+		var hf := half_of(it)
+		out.append(walk.add_box(c.x, c.y, maxf(0.05, hf.x - 0.03), maxf(0.05, hf.y - 0.03), yaw))
+	_shapes[id] = out
+
+
+func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void:
+	var c := Vector2(p.x, p.z) + origin
+	var yaw := deg_to_rad(p.r)
+	var out := []
+	var g := tr.origin
+	for s in it.get("assise", []):
+		var at := local2(c, yaw, s[0], s[1])
+		var face := yaw + deg_to_rad(s[2])
+		out.append(Interactable.make("assise", Vector3(at.x, g.y, at.y), 1.05, "S'asseoir", "assis", {"face": Vector2(sin(face), cos(face)), "y": g.y + float(s[3]), "at": at, "sol": false, "pose": id}, 0))
+	var a: String = it.get("action", "")
+	if p.i == "cuisiniere" or p.i == "four_pierre" or p.i == "barbecue":
+		a = "cuisine"
+	if ACTIONS.has(a):
+		var front := local2(c, yaw, 0.0, half_of(it).y + 0.42)
+		var i := Interactable.make(a, g + Vector3(0, minf(float(it.h) * 0.5, 0.8), 0), half_of(it).y + 1.15, ACTIONS[a][0], ACTIONS[a][1], {"pose": id, "yaw": yaw, "item": p.i}, ACTIONS[a][2])
+		if a == "lit":
+			front = local2(c, yaw, half_of(it).x + 0.32, 0.4)
+			if walk.blocked(front, 0.18):
+				front = local2(c, yaw, -half_of(it).x - 0.32, 0.4)
+			i.data["lit"] = float(it.get("lit", 0.5))
+			i.data["at"] = local2(c, yaw, 0.0, 0.02)
+			i.radius = 1.5
+		i.stand = front
+		out.append(i)
+	elif it.has("lum") and a == "" and it.get("assise", []).is_empty():
+		var i := Interactable.make("lampe", g + Vector3(0, minf(float(it.h) * 0.4, 0.7), 0), half_of(it).length() + 0.62, "Allumer" if p.get("off", false) else "Éteindre", "ampoule", {"pose": id}, -1)
+		out.append(i)
+	for i in out:
+		inter.add(i)
+	_acts[id] = out
+
+
+func _light(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void:
+	if not it.has("lum") or lights == null:
+		return
+	if p.get("off", false):
+		lights.drop(prefix + id)
+		return
+	var l: Array = it.lum
+	lights.put(prefix + id, tr * Vector3(l[0], l[1], l[2]), Color(l[5]), l[3], l[4], float(it.get("jour", 0.0)), it.has("flamme"))
+
+
+func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void:
+	if it.has("tourne"):
+		var m := MeshInstance3D.new()
+		m.mesh = Modeles.mesh(it.glb, it.tourne[0])
+		m.material_override = Modeles.tinted(p.i, int(p.get("v", 0)))
+		m.transform = tr * Transform3D(Basis(), Vector3(it.tourne[1], it.tourne[2], it.tourne[3]))
+		m.layers = 1 | 2
+		m.visibility_range_end = 90.0
+		m.set_meta("roue", true)
+		add_child(m)
+		_extra[id] = m
+	elif it.has("flamme") and not p.get("off", false):
+		var m := flame_node()
+		m.position = tr * Vector3(it.flamme[0], it.flamme[1], it.flamme[2])
+		m.set_meta("k", float(it.flamme[3]))
+		add_child(m)
+		_extra[id] = m
+
+
+static func flame_node() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = Modeles.mesh("decors", "flamme")
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.vertex_color_use_as_albedo = true
+	fm.disable_fog = true
+	m.material_override = fm
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visibility_range_end = 60.0
+	return m
+
+
+func take_away(id: String) -> void:
+	## Retire l'affichage d'un objet (la partie est modifiée par l'appelant).
+	lots.remove(_e.get(id))
+	_e.erase(id)
+	for s in _shapes.get(id, []):
+		walk.remove_shape(s)
+	_shapes.erase(id)
+	for i in _acts.get(id, []):
+		inter.remove(i)
+	_acts.erase(id)
+	if _extra.has(id):
+		_extra[id].queue_free()
+		_extra.erase(id)
+	if lights:
+		lights.drop(prefix + id)
+
+
+func refresh(id: String) -> void:
+	take_away(id)
+	put(id)
+
+
+func add(rec: Dictionary) -> String:
+	## Inscrit et affiche un nouvel objet.
+	var id := Monde.numero(Jeu.monde)
+	store[id] = rec
+	put(id)
+	changed.emit()
+	return id
+
+
+func remove(id: String) -> Dictionary:
+	var rec: Dictionary = store.get(id, {})
+	take_away(id)
+	store.erase(id)
+	changed.emit()
+	return rec
+
+
+func hide_one(id: String, on: bool) -> void:
+	lots.show_one(_e.get(id), not on)
+	if _extra.has(id):
+		_extra[id].visible = not on
+
+
+func set_lamp(id: String, on: bool) -> void:
+	var p: Dictionary = store[id]
+	if on:
+		p.erase("off")
+	else:
+		p["off"] = true
+	refresh(id)
+
+
+func shape_ids(id: String) -> Dictionary:
+	var d := {}
+	for s in _shapes.get(id, []):
+		d[s] = true
+	return d
+
+
+func passengers(id: String) -> Array:
+	## Petits objets posés sur un meuble.
+	return store.keys().filter(func(k): return store[k].get("s", "") == id)
+
+
+# --- règles de pose -------------------------------------------------------------------------------
+
+func support_at(item: String, c: Vector2, ignore := "") -> Array:
+	## Meuble sous un petit objet : [numéro, hauteur], ou vide si l'on pose par terre.
+	if not Db.items[item].get("petit", false):
+		return []
+	for id in store:
+		var p: Dictionary = store[id]
+		if id == ignore or not Db.items.has(p.i):
+			continue
+		var it: Dictionary = Db.items[p.i]
+		if not it.has("surface") or p.get("s", "") != "":
+			continue
+		var l := (c - Vector2(p.x, p.z)).rotated(deg_to_rad(p.r))
+		var hf := half_of(it) - Vector2(0.06, 0.06)
+		var on: bool = Vector2(l.x / hf.x, l.y / hf.y).length() < 1.0 if it.get("rond", false) else absf(l.x) < hf.x and absf(l.y) < hf.y
+		if on:
+			return [id, float(it.surface)]
+	return []
+
+
+func check(item: String, x: float, z: float, r: float, ignore := "", h := 0.0) -> String:
+	## Peut-on poser cet objet ici ? Renvoie « » si oui, sinon la raison en clair.
+	var it: Dictionary = Db.items[item]
+	var c := Vector2(x, z)
+	var yaw := deg_to_rad(r)
+	var hf := half_of(it)
+	if store.size() - (1 if ignore != "" else 0) >= (MAX_ROOM if room else MAX_OUT):
+		return "Il y a déjà beaucoup d'objets ici"
+	if it.lieu == "dehors" and room:
+		return "Cet objet se pose dehors"
+	if it.lieu in ["dedans", "mur"] and room == null:
+		return "Cet objet se pose dans la maison"
+	if it.lieu == "mur":
+		return _check_wall(it, c, h, ignore)
+	if room:
+		for k in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			if not room.contains(local2(c, yaw, hf.x * 0.96 * k.x, hf.y * 0.96 * k.y)):
+				return "Ça dépasse du mur"
+	else:
+		var why := _check_ground(it, c, yaw, hf)
+		if why != "":
+			return why
+	var sup := support_at(item, c, ignore)
+	var plat: bool = it.get("plat", false)
+	for id in store:
+		if id == ignore or store[id].get("s", "") == ignore and ignore != "":
+			continue
+		var p: Dictionary = store[id]
+		if not Db.items.has(p.i):
+			continue
+		var o: Dictionary = Db.items[p.i]
+		if o.lieu == "mur":
+			continue
+		var oplat: bool = o.get("plat", false)
+		if plat != oplat or not sup.is_empty() and id == sup[0]:
+			continue
+		if plat and oplat and room:
+			continue                  # les tapis peuvent se chevaucher dans la maison
+		if (p.get("s", "") != "") != (not sup.is_empty()):
+			if p.get("s", "") != "" or not sup.is_empty():
+				continue              # l'un est sur un meuble, l'autre par terre
+		var a := Vector2(p.x, p.z)
+		var m := 0.03 if not it.has("rang") or not o.has("rang") else 0.09
+		if a.distance_to(c) < hf.length() + half_of(o).length() and _overlap(it, c, yaw, o, a, deg_to_rad(p.r), m):
+			return "Il y a déjà quelque chose ici"
+	if room == null and not plat and sup.is_empty():
+		var ign := shape_ids(ignore)
+		for id in _shapes:
+			for s in _shapes[id]:
+				ign[s] = true         # déjà vérifié juste au-dessus
+		if walk.hit(c, _solid_half(it), yaw, ign) != WalkMap.NONE:
+			return "Un arbre, un rocher ou un bâtiment gêne"
+	if not plat and sup.is_empty():
+		for z_ in reserved:
+			var l: Vector2 = (z_[0] - origin - c).rotated(yaw)
+			var q := Vector2(clampf(l.x, -hf.x, hf.x), clampf(l.y, -hf.y, hf.y))
+			if l.distance_to(q) < float(z_[1]):
+				return "Laisse le passage libre devant la porte"
+	return ""
+
+
+static func _solid_half(it: Dictionary) -> Vector2:
+	## Encombrement réel au sol (le pied d'un parasol est plus petit que sa toile).
+	if it.has("boite"):
+		return Vector2(it.boite[0], it.boite[1])
+	if it.has("rayon"):
+		return Vector2(it.rayon, it.rayon)
+	return half_of(it)
+
+
+static func _overlap(a: Dictionary, ca: Vector2, ra: float, b: Dictionary, cb: Vector2, rb: float, m: float) -> bool:
+	var ha := _solid_half(a) - Vector2(m, m)
+	var hb := _solid_half(b) - Vector2(m, m)
+	if a.get("rond", false) and b.get("rond", false):
+		return ca.distance_to(cb) < maxf(ha.x, ha.y) + maxf(hb.x, hb.y)
+	return WalkMap.boxes_touch(ca, ha.max(Vector2(0.02, 0.02)), ra, cb, hb.max(Vector2(0.02, 0.02)), rb)
+
+
+func _check_ground(it: Dictionary, c: Vector2, yaw: float, hf: Vector2) -> String:
+	var lo := INF
+	var hi := -INF
+	var e := hf.max(Vector2(0.12, 0.12))
+	for k in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var q := local2(c, yaw, e.x * k.x, e.y * k.y)
+		if absf(q.x) > 50.0 or absf(q.y) > 50.0:
+			return "C'est trop loin de l'île"
+		var y := walk.data.height(q.x, q.y)
+		var zone := walk.data.zone(q.x, q.y)
+		if y < 0.10 or zone == IslandData.Zone.EAU or walk.floor_at(q.x, q.y) > -100.0:
+			return "Il faut un sol bien sec"
+		if zone == IslandData.Zone.ROCHE:
+			return "La roche est trop dure ici"
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	if hi - lo > (0.95 if it.has("rang") else 0.42 + hf.length() * 0.10):
+		return "Le sol penche trop"
+	if not it.get("plat", false) and not it.has("rang"):
+		for f in Jeu.monde.fleurs.values():
+			var l := (Vector2(f.x, f.z) - c).rotated(yaw)
+			if absf(l.x) < hf.x + 0.10 and absf(l.y) < hf.y + 0.10:
+				return "Des fleurs poussent ici"
+	return ""
+
+
+func _check_wall(it: Dictionary, c: Vector2, h: float, ignore: String) -> String:
+	if room == null or not room.on_wall(c):
+		return "Cet objet s'accroche au mur"
+	if h - float(it.h) < 0.35 or h + float(it.h) > room.wall_top():
+		return "Trop haut ou trop bas"
+	for z_ in room.wall_free:
+		if absf(z_[0].x - c.x) + absf(z_[0].y - c.y) < z_[1] + float(it.taille[0]) * 0.5:
+			return "Il y a déjà une ouverture ici"
+	for id in store:
+		if id == ignore or not Db.items.has(store[id].i):
+			continue
+		var p: Dictionary = store[id]
+		var o: Dictionary = Db.items[p.i]
+		if o.lieu != "mur":
+			continue
+		if Vector2(p.x, p.z).distance_to(c) < (float(it.taille[0]) + float(o.taille[0])) * 0.48 and absf(float(p.get("h", 0.0)) - h) < float(it.h) + float(o.h):
+			return "Il y a déjà quelque chose ici"
+	return ""
+
+
+# --- animation --------------------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_t += delta
+	for id in _extra:
+		var m: Node3D = _extra[id]
+		if m.has_meta("roue"):
+			m.rotate_object_local(Vector3(0, 0, 1), delta * 0.9)
+		else:
+			var k: float = m.get_meta("k")
+			m.scale = Vector3(1.0 + sin(_t * 9.0) * 0.06, 1.0 + sin(_t * 12.7) * 0.10 + sin(_t * 7.3) * 0.06, 1.0 + cos(_t * 8.1) * 0.06) * k
+			m.rotation.y = _t * 1.7
+
+
+func set_detail(k: float, with_shadows: bool) -> void:
+	shadows = with_shadows
+	lots.set_reach(k, with_shadows)

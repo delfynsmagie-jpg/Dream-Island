@@ -1,0 +1,378 @@
+{
+ "cles": {
+  "etabli": 2,
+  "construire": 2,
+  "chemins": 3,
+  "boutique": 3,
+  "jardinerie": 4,
+  "potager": 4,
+  "port": 5,
+  "peche": 5,
+  "insectes": 6,
+  "rochers": 6,
+  "atelier": 7,
+  "maison2": 7,
+  "fouilles": 8,
+  "musee": 8,
+  "cuisine": 8,
+  "ponts": 10,
+  "cafe": 10,
+  "relief": 11,
+  "couture": 12,
+  "voyages": 13,
+  "mairie": 14,
+  "salle_fetes": 16,
+  "loisirs": 18,
+  "bibliotheque": 20,
+  "gare": 22,
+  "kiosque": 24,
+  "poussiere": 17
+ },
+ "liste": [
+  {
+   "titre": "Rêveur du premier matin",
+   "gains": []
+  },
+  {
+   "titre": "Bricoleur du dimanche",
+   "gains": [
+    {
+     "i": "marteau",
+     "t": "L'établi : fabrique tes premiers objets"
+    },
+    {
+     "i": "hache",
+     "t": "La hache, pour les bûches"
+    },
+    {
+     "i": "construire",
+     "t": "Le mode construction : pose, tourne, range"
+    }
+   ]
+  },
+  {
+   "titre": "Traceur de chemins",
+   "gains": [
+    {
+     "i": "chemin",
+     "t": "Les chemins : terre, pavés, briques, planches"
+    },
+    {
+     "i": "grisou",
+     "t": "Grisou, un chat farceur, débarque avec ses cartons"
+    }
+   ]
+  },
+  {
+   "titre": "Jardinier en herbe",
+   "gains": [
+    {
+     "i": "pelle",
+     "t": "La pelle et l'arrosoir"
+    },
+    {
+     "i": "graine",
+     "t": "Le potager et ses premières graines"
+    },
+    {
+     "i": "brume",
+     "t": "Brume, une lapine timide, plante sa tente"
+    }
+   ]
+  },
+  {
+   "titre": "Pêcheur patient",
+   "gains": [
+    {
+     "i": "canne",
+     "t": "La canne à pêche"
+    },
+    {
+     "i": "neree",
+     "t": "Nérée, une loutre joyeuse, accoste"
+    },
+    {
+     "i": "style",
+     "t": "Le style scandinave"
+    }
+   ]
+  },
+  {
+   "titre": "Chasseur de papillons",
+   "gains": [
+    {
+     "i": "filet",
+     "t": "Le filet à papillons"
+    },
+    {
+     "i": "pioche",
+     "t": "La pioche : minerai et cristaux dans les rochers"
+    }
+   ]
+  },
+  {
+   "titre": "Maître de maison",
+   "gains": [
+    {
+     "i": "maison",
+     "t": "Ta maison peut s'agrandir"
+    },
+    {
+     "i": "kaki",
+     "t": "Kaki, une panda roux aventurière, arrive"
+    },
+    {
+     "i": "style",
+     "t": "Le style tropical"
+    }
+   ]
+  },
+  {
+   "titre": "Collectionneur",
+   "gains": [
+    {
+     "i": "musee",
+     "t": "Les fouilles : des fossiles dorment sous l'herbe"
+    },
+    {
+     "i": "quasar",
+     "t": "Quasar, un hérisson curieux, veut un musée"
+    },
+    {
+     "i": "manger",
+     "t": "La cuisine et ses recettes"
+    }
+   ]
+  },
+  {
+   "titre": "Gardien des clés",
+   "gains": [
+    {
+     "i": "style",
+     "t": "Le style méditerranéen"
+    },
+    {
+     "i": "sac_dos",
+     "t": "Des recettes de plats et de meubles rares"
+    }
+   ]
+  },
+  {
+   "titre": "Bâtisseur de ponts",
+   "gains": [
+    {
+     "i": "pont",
+     "t": "Les ponts : enjambe la rivière où tu veux"
+    },
+    {
+     "i": "honore",
+     "t": "Honoré, un ours gourmand, sent l'odeur du pain"
+    },
+    {
+     "i": "style",
+     "t": "Le style minimaliste"
+    }
+   ]
+  },
+  {
+   "titre": "Sculpteur de collines",
+   "gains": [
+    {
+     "i": "relief",
+     "t": "Le relief : lève, creuse, aplanis"
+    }
+   ]
+  },
+  {
+   "titre": "Élégant de l'île",
+   "gains": [
+    {
+     "i": "boreal",
+     "t": "Boréal, un pingouin élégant, descend du brouillard"
+    },
+    {
+     "i": "style",
+     "t": "Le style japonais"
+    }
+   ]
+  },
+  {
+   "titre": "Grand voyageur",
+   "gains": [
+    {
+     "i": "ancre",
+     "t": "Les îles rêvées : pars du port avec une perle de rêve"
+    }
+   ]
+  },
+  {
+   "titre": "Premier citoyen",
+   "gains": [
+    {
+     "i": "mairie",
+     "t": "Aubin rêve d'une mairie"
+    },
+    {
+     "i": "style",
+     "t": "Le style moderne"
+    }
+   ]
+  },
+  {
+   "titre": "Vieux copain des vagues",
+   "gains": [
+    {
+     "i": "fontaine",
+     "t": "La fontaine et le fauteuil-nuage"
+    },
+    {
+     "i": "sac_dos",
+     "t": "Le sac de voyage"
+    }
+   ]
+  },
+  {
+   "titre": "Roi de la fête",
+   "gains": [
+    {
+     "i": "clapotine",
+     "t": "Clapotine, une grenouille artiste, cherche une scène"
+    },
+    {
+     "i": "style",
+     "t": "Le style fantaisie"
+    }
+   ]
+  },
+  {
+   "titre": "Oreille des coquillages",
+   "gains": [
+    {
+     "i": "perle",
+     "t": "Plus de poussière d'étoile, la nuit"
+    }
+   ]
+  },
+  {
+   "titre": "Champion du tour de l'île",
+   "gains": [
+    {
+     "i": "samare",
+     "t": "Samare, une écureuil sportive, a un chronomètre"
+    }
+   ]
+  },
+  {
+   "titre": "Ami de tout le monde",
+   "gains": [
+    {
+     "i": "coeur",
+     "t": "L'amitié peut atteindre six cœurs"
+    }
+   ]
+  },
+  {
+   "titre": "Lecteur du soir",
+   "gains": [
+    {
+     "i": "livre",
+     "t": "La bibliothèque"
+    },
+    {
+     "i": "style",
+     "t": "Le style de luxe"
+    }
+   ]
+  },
+  {
+   "titre": "Chef d'orchestre des saisons",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Passager des nuages",
+   "gains": [
+    {
+     "i": "gare",
+     "t": "La gare des nuages"
+    }
+   ]
+  },
+  {
+   "titre": "Dompteur de comètes",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Jardinier du ciel",
+   "gains": [
+    {
+     "i": "kiosque",
+     "t": "Le kiosque du jardin public"
+    }
+   ]
+  },
+  {
+   "titre": "Légende locale",
+   "gains": [
+    {
+     "i": "ancre",
+     "t": "Une troisième île rêvée"
+    }
+   ]
+  },
+  {
+   "titre": "Phare de la nuit",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Conteur d'étoiles",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Cartographe du rêve",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Presque une étoile",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Étoile de l'île",
+   "gains": [
+    {
+     "i": "etoile",
+     "t": "La statue d'or, et un titre rien qu'à toi"
+    }
+   ]
+  }
+ ]
+}

@@ -4319,7 +4319,7 @@
    "niv": 3,
    "recette": {
     "bois": 5,
-    "minerai": 1
+    "caillou": 4
    },
    "var": [
     [
@@ -5302,7 +5302,7 @@
    ],
    "h": 0.2,
    "prix": 80,
-   "niv": 5,
+   "niv": 6,
    "recette": {
     "bois": 1,
     "minerai": 1
@@ -5916,7 +5916,7 @@
    "prix": 80,
    "niv": 4,
    "recette": {
-    "minerai": 1,
+    "argile": 2,
     "bois": 1
    },
    "var": [
@@ -6572,7 +6572,7 @@
    ],
    "h": 0.54,
    "prix": 150,
-   "niv": 6,
+   "niv": 7,
    "recette": {
     "bois": 4,
     "minerai": 1,
@@ -7818,11 +7818,10 @@
    ],
    "h": 2.2,
    "prix": 130,
-   "niv": 5,
+   "niv": 6,
    "recette": {
     "minerai": 1,
-    "bois": 1,
-    "poussiere_etoile": 1
+    "bois": 2
    },
    "var": [],
    "desc": "Une fleur qui s'ouvre quand le soleil se ferme.",
@@ -8005,6 +8004,304 @@
    "desc": "Il connaît le chemin, mais il aime qu'on demande.",
    "rond": true,
    "rayon": 0.14
+  },
+  "lit_reve": {
+   "nom": "Lit de rêve",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    1.28,
+    1.93
+   ],
+   "h": 1.24,
+   "prix": 260,
+   "niv": 3,
+   "recette": {
+    "bois": 6,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#8fa3ec",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#f79ab5",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#8dcfb0",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#f6c36a",
+     "#ffffff",
+     "#ffffff"
+    ]
+   ],
+   "desc": "C'est ici que tout a commencé.",
+   "mesh": "lit",
+   "action": "lit",
+   "lit": 0.5,
+   "boite": [
+    0.62,
+    0.95
+   ]
+  },
+  "armoire_reve": {
+   "nom": "Armoire étoilée",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    1.27,
+    0.63
+   ],
+   "h": 2.13,
+   "prix": 240,
+   "niv": 3,
+   "recette": {
+    "bois": 8
+   },
+   "var": [
+    [
+     "#ffffff",
+     "#ffffff",
+     "#b9a5ee"
+    ],
+    [
+     "#ffffff",
+     "#ffffff",
+     "#f7a5b5"
+    ],
+    [
+     "#ffffff",
+     "#ffffff",
+     "#8cc4f4"
+    ],
+    [
+     "#ffffff",
+     "#ffffff",
+     "#8dcfb0"
+    ]
+   ],
+   "desc": "Elle sait déjà ce que tu vas porter.",
+   "mesh": "armoire",
+   "action": "habits",
+   "boite": [
+    0.6,
+    0.28
+   ]
+  },
+  "table_reve": {
+   "nom": "Guéridon fleuri",
+   "genre": "m",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    0.92,
+    0.92
+   ],
+   "h": 0.94,
+   "prix": 120,
+   "niv": 3,
+   "recette": {
+    "bois": 4,
+    "marguerite": 1
+   },
+   "var": [],
+   "desc": "Le bouquet change tout seul la nuit.",
+   "mesh": "table",
+   "rond": true,
+   "rayon": 0.46
+  },
+  "tabouret_reve": {
+   "nom": "Tabouret",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    0.4,
+    0.41
+   ],
+   "h": 0.31,
+   "prix": 45,
+   "niv": 2,
+   "recette": {
+    "bois": 2
+   },
+   "var": [],
+   "desc": "Trois pieds, et l'équilibre d'un chat.",
+   "mesh": "tabouret",
+   "rond": true,
+   "rayon": 0.15,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.035
+    ]
+   ]
+  },
+  "etagere_reve": {
+   "nom": "Étagère aux trésors",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    1.05,
+    0.29
+   ],
+   "h": 1.59,
+   "prix": 130,
+   "niv": 3,
+   "recette": {
+    "bois": 5
+   },
+   "var": [],
+   "desc": "Chaque livre a une page cornée.",
+   "mesh": "etagere",
+   "boite": [
+    0.52,
+    0.15
+   ]
+  },
+  "lampe_reve": {
+   "nom": "Lampe-champignon",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    0.4,
+    0.4
+   ],
+   "h": 1.38,
+   "prix": 110,
+   "niv": 4,
+   "recette": {
+    "bois": 2,
+    "champignon": 1
+   },
+   "var": [],
+   "desc": "Elle s'allume quand tu bâilles.",
+   "mesh": "lampe",
+   "rond": true,
+   "rayon": 0.18,
+   "lum": [
+    0.26,
+    1.25,
+    0,
+    1.5,
+    5.0,
+    "#ffd79a"
+   ]
+  },
+  "tapis_reve": {
+   "nom": "Tapis étoilé",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    2.1,
+    2.1
+   ],
+   "h": 0.04,
+   "prix": 90,
+   "niv": 3,
+   "recette": {
+    "fibre": 8
+   },
+   "var": [
+    [
+     "#9db2f0",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#f7a5b5",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#8dcfb0",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#e58a72",
+     "#ffffff",
+     "#ffffff"
+    ]
+   ],
+   "desc": "Il amortit même les mauvais jours.",
+   "mesh": "tapis",
+   "plat": true,
+   "rond": true
+  },
+  "plante_reve": {
+   "nom": "Plante du matin",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    0.5,
+    0.5
+   ],
+   "h": 0.58,
+   "prix": 60,
+   "niv": 2,
+   "recette": {
+    "argile": 2,
+    "fibre": 2
+   },
+   "var": [],
+   "desc": "Elle se tourne vers toi, pas vers le soleil.",
+   "mesh": "plante",
+   "rond": true,
+   "rayon": 0.22
+  },
+  "tableau_reve": {
+   "nom": "Tableau de l'île",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "interieur",
+   "taille": [
+    0.72,
+    0.07
+   ],
+   "h": 0.52,
+   "prix": 80,
+   "niv": 3,
+   "recette": {
+    "bois": 2,
+    "fibre": 1
+   },
+   "var": [],
+   "desc": "Peint par quelqu'un qui te connaît bien.",
+   "mesh": "tableau"
   }
  }
 }

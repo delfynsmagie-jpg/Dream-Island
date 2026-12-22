@@ -927,7 +927,7 @@ UNIQUES = {
     "aquarium": (aquarium, "Aquarium", "m", "deco", "dedans", 320, {"cristal": 2, "caillou": 4}, V1, 11, "Trois poissons, trois avis différents.", F(lum=[0, 0.65, 0.3, 0.6, 2.2, "#9fe0f0"])),
     "bibliotheque_haute": (bibliotheque_haute, "Grande bibliothèque", "f", "rangement", "dedans", 300, {"bois": 10}, V1, 7, "Il faut une chaise pour l'étage des secrets.", F()),
     "horloge_pied": (horloge_pied, "Horloge comtoise", "f", "deco", "dedans", 260, {"bois": 6, "minerai": 2}, V1, 12, "Elle a toujours une minute d'avance. Par politesse.", F()),
-    "coffre": (coffre, "Coffre", "m", "rangement", "partout", 150, {"bois": 5, "minerai": 1}, V1, 3, "On y range la réserve de la maison.", F(action="reserve")),
+    "coffre": (coffre, "Coffre", "m", "rangement", "partout", 150, {"bois": 5, "caillou": 4}, V1, 3, "On y range la réserve de la maison.", F(action="reserve")),
     "pouf": (pouf, "Pouf", "m", "assise", "partout", 60, {"fibre": 5}, V1, 3, "Il fait « pouf ». C'est son métier.", F(assise=[[0, 0, 0, 0.0]], rond=True)),
     "fauteuil_nuage": (fauteuil_nuage, "Fauteuil-nuage", "m", "assise", "partout", 280, {"fibre": 8, "poussiere_etoile": 1}, V2, 15, "On s'y enfonce jusqu'à lundi prochain.", F(assise=[[0, 0.06, 0, 0.055]])),
     "paravent": (paravent, "Paravent", "m", "deco", "dedans", 170, {"bois": 4, "fibre": 4}, V1, 10, "Pour couper une pièce en deux secrets.", F()),
@@ -951,7 +951,7 @@ UNIQUES = {
     "tableau_mer": (tableau_mer, "Tableau marin", "m", "mur", "mur", 90, {"bois": 2, "fibre": 2}, V1, 4, "Le petit bateau avance quand on ne regarde pas.", F()),
     "tableau_montagne": (tableau_montagne, "Tableau des cimes", "m", "mur", "mur", 90, {"bois": 2, "fibre": 2}, V1, 6, "Il y fait frais.", F()),
     "tableau_ciel": (tableau_ciel, "Hublot de nuit", "m", "mur", "mur", 130, {"bois": 2, "poussiere_etoile": 1}, V1, 11, "Une fenêtre où il est toujours minuit.", F(lum=[0, 0, 0.2, 0.4, 1.8, "#fff0c2"])),
-    "horloge_murale": (horloge_murale, "Horloge murale", "f", "mur", "mur", 80, {"bois": 1, "minerai": 1}, V1, 5, "Tic. Tac. Elle n'en sait pas plus.", F()),
+    "horloge_murale": (horloge_murale, "Horloge murale", "f", "mur", "mur", 80, {"bois": 1, "minerai": 1}, V1, 6, "Tic. Tac. Elle n'en sait pas plus.", F()),
     "guirlande": (guirlande, "Guirlande de fanions", "f", "mur", "mur", 50, {"fibre": 4}, V1, 3, "Pour fêter le fait qu'on est mardi.", F()),
     "miroir_soleil": (miroir_soleil, "Miroir-soleil", "m", "mur", "mur", 150, {"cristal": 1, "minerai": 1}, V1, 10, "Il se lève à la même heure que toi.", F()),
     "etagere_murale": (etagere_murale, "Étagère murale", "f", "mur", "mur", 90, {"bois": 3}, V1, 4, "Quatre livres, une plante et une bonne étoile.", F()),
@@ -966,7 +966,7 @@ UNIQUES = {
     "tabouret_souche": (tabouret_souche, "Souche-tabouret", "f", "mobilier", "dehors", 40, {"bois": 2}, V1, 2, "Un champignon y habite. Demande-lui avant.", F(assise=[[0, 0, 0, 0.03]], rond=True)),
     "table_souche": (table_souche, "Souche-table", "f", "mobilier", "dehors", 70, {"bois": 4}, V1, 2, "On peut y compter son âge.", F(rond=True, surface=0.442)),
     # --- exterieur : lumieres
-    "lanterne_sol": (lanterne_sol, "Lanterne de jardin", "f", "lumiere", "partout", 80, {"minerai": 1, "bois": 1}, V1, 4, "Elle montre le chemin aux escargots.", F(rond=True, lum=[0, 0.2, 0, 1.1, 4.2, "#ffe0a0"])),
+    "lanterne_sol": (lanterne_sol, "Lanterne de jardin", "f", "lumiere", "partout", 80, {"argile": 2, "bois": 1}, V1, 4, "Elle montre le chemin aux escargots.", F(rond=True, lum=[0, 0.2, 0, 1.1, 4.2, "#ffe0a0"])),
     "lampions": (lampions, "Fil de lampions", "m", "lumiere", "dehors", 170, {"bois": 2, "fibre": 6}, VJ, 8, "La fête n'est jamais loin.", F(lum=[0, 1.2, 0, 1.4, 5.0, "#ffd9a0"])),
     "brasero": (brasero, "Brasero", "m", "lumiere", "dehors", 150, {"minerai": 3, "bois": 2}, [["#8E8AA0", "#5B5870", "#FFD35C"], ["#C9744F", "#8A5A46", "#FFD35C"]], 7, "Un petit soleil qui sent le bois.", F(rond=True, lum=[0, 0.6, 0, 1.6, 5.2, "#ff9d4d"], flamme=[0, 0.36, 0, 0.75], jour=0.9)),
     "borne_etoile": (borne_etoile, "Borne-étoile", "f", "lumiere", "dehors", 140, {"caillou": 4, "poussiere_etoile": 1}, V3, 10, "Une étoile filante qui a trouvé un travail.", F(rond=True, lum=[0, 0.72, 0, 1.3, 4.8, "#ffe6a0"])),
@@ -981,7 +981,7 @@ UNIQUES = {
     "pot_soleil": (lambda: pot_fleurs(["#FFD35C", "#FFB23F", "#FFF1B0"]), "Pot de soleils", "m", "nature", "partout", 60, {"argile": 2, "marguerite": 1}, V1, 4, "Il a toujours l'air de midi.", F(rond=True)),
     "nichoir": (nichoir, "Nichoir", "m", "deco", "dehors", 95, {"bois": 4}, V1, 5, "Le locataire paie en chansons.", F(rond=True, rayon=0.12)),
     "epouvantail": (epouvantail, "Épouvantail", "m", "deco", "dehors", 110, {"bois": 2, "fibre": 5}, V1, 5, "Il n'épouvante personne, et il en est ravi.", F(rond=True, rayon=0.18)),
-    "brouette": (brouette, "Brouette fleurie", "f", "deco", "dehors", 150, {"bois": 4, "minerai": 1, "tulipe": 2}, V1, 6, "Elle promène ses fleurs à une roue.", F()),
+    "brouette": (brouette, "Brouette fleurie", "f", "deco", "dehors", 150, {"bois": 4, "minerai": 1, "tulipe": 2}, V1, 7, "Elle promène ses fleurs à une roue.", F()),
     "tonneau": (tonneau, "Tonneau", "m", "deco", "partout", 75, {"bois": 4}, V1, 4, "Vide. Mais avec dignité.", F(rond=True, surface=0.51)),
     "moulin": (moulin, "Petit moulin", "m", "deco", "dehors", 640, {"bois": 12, "caillou": 8, "fibre": 6}, V3, 14, "Il moud le vent et rend la farine des nuages.", F(rond=True, tourne=["ailes_moulin", 0, 1.22, 0.50])),
     "pergola": (pergola, "Pergola", "f", "deco", "dehors", 520, {"bois": 14, "fibre": 6}, V1, 12, "L'ombre y sent la glycine.", F(piliers=[[0.95, 0.80], [-0.95, 0.80], [0.95, -0.80], [-0.95, -0.80]])),
@@ -1016,12 +1016,21 @@ UNIQUES = {
 # objets deja modelises dans decors.glb
 REPRIS = {
     "banc": ("Banc", "m", "mobilier", 90, {"bois": 4}, 2, "Il a vu plus de couchers de soleil que toi.", [1.36, 0.52], 0.74, F(assise=[[-0.32, 0.0, 0, 0.035], [0.32, 0.0, 0, 0.035]], boite=[0.68, 0.20])),
-    "lampadaire": ("Lampadaire-clochette", "m", "lumiere", 130, {"minerai": 1, "bois": 1, "poussiere_etoile": 1}, 5, "Une fleur qui s'ouvre quand le soleil se ferme.", [0.75, 0.40], 2.2, F(rond=True, rayon=0.13, lum=[0.53, 1.72, 0, 1.25, 5.6, "#ffe0a0"])),
+    "lampadaire": ("Lampadaire-clochette", "m", "lumiere", 130, {"minerai": 1, "bois": 2}, 6, "Une fleur qui s'ouvre quand le soleil se ferme.", [0.75, 0.40], 2.2, F(rond=True, rayon=0.13, lum=[0.53, 1.72, 0, 1.25, 5.6, "#ffe0a0"])),
     "cloture": ("Clôture de bois", "f", "cloture", 20, {"branche": 3}, 2, "Deux planches et de la bonne volonté.", [1.34, 0.12], 0.62, F(rang=1.24, boite=[0.66, 0.06])),
     "caisse": ("Caisse", "f", "deco", 40, {"bois": 2}, 2, "Il y a sûrement quelque chose dedans. Ou pas.", [0.54, 0.54], 0.45, F(surface=0.43)),
     "rondin": ("Rondin", "m", "mobilier", 45, {"bois": 2}, 2, "Le meilleur siège pour regarder un feu.", [1.28, 0.36], 0.37, F(assise=[[-0.28, 0, 0, 0.105], [0.28, 0, 0, 0.105]], boite=[0.62, 0.17])),
     "feu": ("Feu de camp", "m", "lumiere", 90, {"branche": 4, "caillou": 6}, 3, "Il fait les ombres et les amitiés.", [1.2, 1.2], 0.4, F(rond=True, rayon=0.52, lum=[0, 0.75, 0, 1.9, 6.2, "#ff9d4d"], flamme=[0, 0.05, 0, 1.0], jour=0.9, son="feu")),
     "telescope": ("Longue-vue", "f", "deco", 260, {"minerai": 3, "cristal": 1}, 9, "Pour voir de près ce qui est loin, et inversement.", [0.85, 0.85], 1.2, F(rond=True, rayon=0.34, action="telescope")),
+    "lit_reve": ("Lit de rêve", "m", "lit", 260, {"bois": 6, "fibre": 6}, 3, "C'est ici que tout a commencé.", [1.28, 1.93], 1.24, F(glb="interieur", mesh="lit", lieu="dedans", action="lit", lit=0.50, boite=[0.62, 0.95], var=[["#8fa3ec", "#ffffff", "#ffffff"], ["#f79ab5", "#ffffff", "#ffffff"], ["#8dcfb0", "#ffffff", "#ffffff"], ["#f6c36a", "#ffffff", "#ffffff"]])),
+    "armoire_reve": ("Armoire étoilée", "f", "rangement", 240, {"bois": 8}, 3, "Elle sait déjà ce que tu vas porter.", [1.27, 0.63], 2.13, F(glb="interieur", mesh="armoire", lieu="dedans", action="habits", boite=[0.60, 0.28], var=[["#ffffff", "#ffffff", "#b9a5ee"], ["#ffffff", "#ffffff", "#f7a5b5"], ["#ffffff", "#ffffff", "#8cc4f4"], ["#ffffff", "#ffffff", "#8dcfb0"]])),
+    "table_reve": ("Guéridon fleuri", "m", "table", 120, {"bois": 4, "marguerite": 1}, 3, "Le bouquet change tout seul la nuit.", [0.92, 0.92], 0.94, F(glb="interieur", mesh="table", lieu="partout", rond=True, rayon=0.46)),
+    "tabouret_reve": ("Tabouret", "m", "assise", 45, {"bois": 2}, 2, "Trois pieds, et l'équilibre d'un chat.", [0.40, 0.41], 0.31, F(glb="interieur", mesh="tabouret", lieu="partout", rond=True, rayon=0.15, assise=[[0, 0, 0, 0.035]])),
+    "etagere_reve": ("Étagère aux trésors", "f", "rangement", 130, {"bois": 5}, 3, "Chaque livre a une page cornée.", [1.05, 0.29], 1.59, F(glb="interieur", mesh="etagere", lieu="dedans", boite=[0.52, 0.15])),
+    "lampe_reve": ("Lampe-champignon", "f", "lumiere", 110, {"bois": 2, "champignon": 1}, 4, "Elle s'allume quand tu bâilles.", [0.40, 0.40], 1.38, F(glb="interieur", mesh="lampe", lieu="partout", rond=True, rayon=0.18, lum=[0.26, 1.25, 0, 1.5, 5.0, "#ffd79a"])),
+    "tapis_reve": ("Tapis étoilé", "m", "tapis", 90, {"fibre": 8}, 3, "Il amortit même les mauvais jours.", [2.10, 2.10], 0.04, F(glb="interieur", mesh="tapis", lieu="dedans", plat=True, rond=True, var=[["#9db2f0", "#ffffff", "#ffffff"], ["#f7a5b5", "#ffffff", "#ffffff"], ["#8dcfb0", "#ffffff", "#ffffff"], ["#e58a72", "#ffffff", "#ffffff"]])),
+    "plante_reve": ("Plante du matin", "f", "nature", 60, {"argile": 2, "fibre": 2}, 2, "Elle se tourne vers toi, pas vers le soleil.", [0.50, 0.50], 0.58, F(glb="interieur", mesh="plante", lieu="partout", rond=True, rayon=0.22)),
+    "tableau_reve": ("Tableau de l'île", "m", "mur", 80, {"bois": 2, "fibre": 1}, 3, "Peint par quelqu'un qui te connaît bien.", [0.72, 0.07], 0.52, F(glb="interieur", mesh="tableau", lieu="mur")),
     "panneau": ("Poteau indicateur", "m", "deco", 70, {"bois": 3}, 3, "Il connaît le chemin, mais il aime qu'on demande.", [0.9, 0.9], 1.65, F(rond=True, rayon=0.14)),
 }
 GROUPES = {"cuisine": "piece", "bain": "piece", "table": "piece", "rangement": "piece", "assise": "piece", "deco": None, "nature": "petit", "lumiere": "petit", "mur": "mur"}
@@ -1039,6 +1048,22 @@ def finish(ms, ground=0.0, wall=False):
     m = merge(ms, "objet"); vertex_ao([m], 16, 0.5, 0.72, ground=None if wall else ground); g = m.uv2[:, 1] > 0.4; m.c[g, 3] = 1
     for c in CLAIR: k = np.abs(m.c[:, :3] - c).max(1) < 0.004; m.c[k, 3] = np.maximum(m.c[k, 3], 0.80 + 0.20 * m.c[k, 3])
     return m
+
+
+def reprises(out):
+    for iid, (nom, gen, cat, prix, mat, niv, desc, size, h, ex) in REPRIS.items():
+        d = dict(nom=nom, genre=gen, cat=cat, lieu="dehors", style="", glb="decors", taille=size, h=h, prix=prix, niv=niv, recette=mat, var=[], desc=desc); d.update(ex); out[iid] = d
+
+
+def ecrire(out):
+    json.dump(dict(styles={k: dict(nom=v["nom"], niv=STYLE_NIV[k], desc=STYLE_DESC[k]) for k, v in STYLES.items()}, objets=out), open(os.path.join(ROOT, "data/meubles.json"), "w"), ensure_ascii=False, indent=1)
+
+
+def fiches():
+    """Met a jour les fiches (noms, prix, recettes...) sans refabriquer les modeles : dimensions conservees."""
+    out = json.load(open(os.path.join(ROOT, "data/meubles.json")))["objets"]
+    for iid, (fn, nom, gen, cat, lieu, prix, mat, var, niv, desc, ex) in UNIQUES.items(): o = out[iid]; new = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb=o["glb"], taille=o["taille"], h=o["h"], prix=prix, niv=niv, recette=mat, var=var, desc=desc); new.update(ex); out[iid] = new
+    reprises(out); ecrire(out); print(len(out), "fiches")
 
 
 def main(only=None):
@@ -1064,12 +1089,12 @@ def main(only=None):
         m = finish(fn(), wall=(lieu == "mur")); size, h = measure(m); gid = "mur" if lieu == "mur" else ("dehors_" + ("cloture" if cat == "cloture" else ("saison" if cat in ("saison", "jeux") else "decor")) if lieu == "dehors" else ("maison" if lieu == "dedans" else "petit")); put(gid, iid, m)
         out[iid] = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb=gid, taille=size, h=h, prix=prix, niv=niv, recette=mat, var=var, desc=desc, **ex)
     put("dehors_decor", "ailes_moulin", finish(ailes_moulin(), wall=True))
-    for iid, (nom, gen, cat, prix, mat, niv, desc, size, h, ex) in REPRIS.items(): out[iid] = dict(nom=nom, genre=gen, cat=cat, lieu="dehors", style="", glb="decors", taille=size, h=h, prix=prix, niv=niv, recette=mat, var=[], desc=desc, **ex)
+    reprises(out)
     tot = 0
     for gid, ms in files.items(): st = save_static(os.path.join(ROOT, "assets/models/meubles_%s.glb" % gid if gid != "decors" else gid), ms); tot += sum(st.values()); print(gid, st, flush=True)
-    json.dump(dict(styles={k: dict(nom=v["nom"], niv=STYLE_NIV[k], desc=STYLE_DESC[k]) for k, v in STYLES.items()}, objets=out), open(os.path.join(ROOT, "data/meubles.json"), "w"), ensure_ascii=False, indent=1)
+    ecrire(out)
     print(len(out), "objets,", tot, "triangles")
 
 
 if __name__ == "__main__":
-    main()
+    fiches() if sys.argv[1:] == ["fiches"] else main()

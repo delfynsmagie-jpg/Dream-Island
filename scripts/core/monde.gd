@@ -1,0 +1,95 @@
+class_name Monde
+extends RefCounted
+## Contenu d'une île : ce qui pousse, ce qui est posé, ce qui a été construit.
+## Uniquement des données simples : la même île peut être enregistrée, envoyée à un ami ou vérifiée par un serveur.
+
+const PRIS := {"fleurs": {}, "rivage": [], "trouvailles": [], "champignons": [], "fruits": {}, "bois": {}, "rochers": {}, "buissons": {}, "fouilles": []}
+
+## mobilier présent au premier matin : objet, x, z, angle
+const MOBILIER := [
+	["lampadaire", -7.2, 3.9, 200.0], ["lampadaire", 3.6, 2.4, 170.0], ["lampadaire", 13.6, -0.6, 0.0], ["lampadaire", -11.4, 13.0, 90.0],
+	["lampadaire", -10.6, 27.0, 90.0], ["lampadaire", -27.6, -9.0, 60.0],
+	["banc", -1.4, 3.7, 186.0], ["banc", 1.6, -5.4, 156.0], ["banc", -12.9, 25.0, 25.0], ["banc", -16.4, -31.4, 238.0],
+	["panneau", -7.9, 4.9, 20.0], ["cloture", -19.6, 0.4, 100.0], ["cloture", -19.4, -1.0, 96.0], ["cloture", -18.7, 2.4, 40.0],
+]
+## pièce du premier matin : objet, x, z, angle, couleur, hauteur
+const CHAMBRE := [
+	["lit_reve", -1.42, -1.02, 18.0, 0, 0.0], ["armoire_reve", 1.18, -1.72, -26.0, 0, 0.0], ["etagere_reve", 2.13, -0.52, -78.0, 0, 0.0], ["table_reve", 1.12, 0.62, 0.0, 0, 0.0],
+	["tabouret_reve", 0.52, 1.02, 128.0, 0, 0.0], ["tabouret_reve", 1.66, 1.00, -125.0, 0, 0.0], ["lampe_reve", -2.12, 0.28, 10.0, 0, 0.0],
+	["tapis_reve", -0.12, 0.42, 14.0, 0, 0.0], ["plante_reve", 2.18, 0.62, 0.0, 0, 0.0], ["tableau_reve", -2.40, -0.98, 67.0, 0, 1.62],
+]
+
+
+static func vide(graine: int) -> Dictionary:
+	return {
+		"graine": graine, "n": 1000, "nom": "",
+		"arbres": {}, "fleurs": {}, "buissons": {}, "rochers": {}, "poses": {}, "batiments": {}, "ponts": {},
+		"chemins": {}, "relief": {}, "champs": {},
+		"maison": {"niveau": 1, "pieces": {}},
+		"pris": PRIS.duplicate(true),
+	}
+
+
+static func nouveau(graine: int) -> Dictionary:
+	## L'île du premier matin, telle qu'elle est sortie du rêve.
+	var L: Dictionary = Db.ile
+	var w := vide(graine)
+	for i in L.arbres.size():
+		var t: Dictionary = L.arbres[i]
+		w.arbres["a%d" % i] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
+	for i in L.buissons.size():
+		var t: Dictionary = L.buissons[i]
+		w.buissons["b%d" % i] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
+	for i in L.rochers.size():
+		var t: Dictionary = L.rochers[i]
+		w.rochers["r%d" % i] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
+	for i in L.fleurs.size():
+		var f: Dictionary = L.fleurs[i]
+		w.fleurs["f%d" % i] = {"t": f.t, "c": int(f.c), "x": f.x, "z": f.z}
+	for m in MOBILIER:
+		poser(w.poses, w, m[0], m[1], m[2], m[3])
+	w.batiments["maison"] = {"b": "maison", "x": L.maison.x, "z": L.maison.z, "r": L.maison.rot, "j": 0}
+	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
+	for m in CHAMBRE:
+		poser(w.maison.pieces.salon.poses, w, m[0], m[1], m[2], m[3], m[4], m[5])
+	return w
+
+
+static func poser(liste: Dictionary, w: Dictionary, objet: String, x: float, z: float, r: float, v := 0, h := 0.0) -> String:
+	## Ajoute un objet posé à une liste (dehors ou dans une pièce) et rend son numéro.
+	var id := numero(w)
+	var p := {"i": objet, "x": snappedf(x, 0.01), "z": snappedf(z, 0.01), "r": snappedf(r, 0.1)}
+	if v != 0:
+		p["v"] = v
+	if h != 0.0:
+		p["h"] = snappedf(h, 0.01)
+	liste[id] = p
+	return id
+
+
+static func numero(w: Dictionary) -> String:
+	w.n = int(w.n) + 1
+	return "n%d" % w.n
+
+
+static func depuis_v1(old: Dictionary) -> Dictionary:
+	## Convertit l'île du prototype : les listes de numéros deviennent des repères durables.
+	var w := nouveau(int(old.get("seed", 1)))
+	for i in old.get("flowers", []):
+		w.pris.fleurs["f%d" % int(i)] = 1
+	w.pris.rivage = old.get("shore", []).duplicate()
+	w.pris.trouvailles = old.get("drops", []).duplicate()
+	w.pris.champignons = old.get("mushrooms", []).duplicate()
+	for k in old.get("fruits", {}):
+		w.pris.fruits["a%s" % k] = 1
+	return w
+
+
+static func age(o: Dictionary, jour: int) -> int:
+	## Âge en jours d'un arbre ou d'une plante ; 99 pour ce qui était là au premier matin.
+	return maxi(0, jour - int(o.j)) if o.has("j") else 99
+
+
+static func taille_arbre(o: Dictionary, jour: int) -> float:
+	## Une pousse met trois jours à devenir un arbre.
+	return [0.30, 0.52, 0.78, 1.0][clampi(age(o, jour), 0, 3)]

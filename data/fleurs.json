@@ -1,0 +1,212 @@
+{
+ "tulipe": {
+  "nom": "Tulipe",
+  "genre": "f",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "couleurs": [
+   [
+    "corail",
+    "#ff6f7d"
+   ],
+   [
+    "soleil",
+    "#ffc24a"
+   ],
+   [
+    "neige",
+    "#fff3f0"
+   ],
+   [
+    "lilas",
+    "#b98cf2"
+   ],
+   [
+    "orangée",
+    "#ff9147"
+   ],
+   [
+    "rose poudré",
+    "#ffc0cf"
+   ],
+   [
+    "de nuit",
+    "#514f9e"
+   ]
+  ],
+  "croise": [
+   [
+    0,
+    1,
+    4
+   ],
+   [
+    0,
+    2,
+    5
+   ],
+   [
+    3,
+    4,
+    6
+   ]
+  ]
+ },
+ "cosmos": {
+  "nom": "Cosmos",
+  "genre": "m",
+  "couleurs": [
+   [
+    "rose",
+    "#ff9ccb"
+   ],
+   [
+    "blanc",
+    "#ffffff"
+   ],
+   [
+    "fuchsia",
+    "#f1629c"
+   ],
+   [
+    "nacré",
+    "#ffd9e8"
+   ],
+   [
+    "pêche",
+    "#ffb58a"
+   ],
+   [
+    "rouge",
+    "#e0455e"
+   ],
+   [
+    "bleu rêve",
+    "#7fb2ff"
+   ]
+  ],
+  "croise": [
+   [
+    0,
+    1,
+    4
+   ],
+   [
+    2,
+    2,
+    5
+   ],
+   [
+    3,
+    5,
+    6
+   ]
+  ]
+ },
+ "jacinthe": {
+  "nom": "Jacinthe",
+  "genre": "f",
+  "couleurs": [
+   [
+    "violette",
+    "#8f8cf5"
+   ],
+   [
+    "bleue",
+    "#6fb6f7"
+   ],
+   [
+    "rose",
+    "#f7a5d4"
+   ],
+   [
+    "ivoire",
+    "#fdf6ff"
+   ],
+   [
+    "turquoise",
+    "#5fd0c9"
+   ],
+   [
+    "jaune",
+    "#ffe07a"
+   ],
+   [
+    "étoilée",
+    "#4a55c9"
+   ]
+  ],
+  "croise": [
+   [
+    0,
+    1,
+    4
+   ],
+   [
+    2,
+    3,
+    5
+   ],
+   [
+    0,
+    4,
+    6
+   ]
+  ]
+ },
+ "marguerite": {
+  "nom": "Marguerite",
+  "genre": "f",
+  "couleurs": [
+   [
+    "blanche",
+    "#ffffff"
+   ],
+   [
+    "crème",
+    "#fff2b0"
+   ],
+   [
+    "rose",
+    "#ffd3dc"
+   ],
+   [
+    "de lait",
+    "#fffaf2"
+   ],
+   [
+    "orange",
+    "#ffae5e"
+   ],
+   [
+    "mauve",
+    "#c9a2f5"
+   ],
+   [
+    "d'aurore",
+    "#ff8fd0"
+   ]
+  ],
+  "croise": [
+   [
+    1,
+    2,
+    4
+   ],
+   [
+    0,
+    2,
+    5
+   ],
+   [
+    4,
+    5,
+    6
+   ]
+  ]
+ }
+}

@@ -10,7 +10,7 @@ func _ready() -> void:
 	var mode := a[0] if a.size() > 0 else "avatars"
 	var out := a[1] if a.size() > 1 else "/tmp/view.png"
 	var opt: Dictionary = JSON.parse_string(a[2]) if a.size() > 2 else {}
-	if mode not in ["ile", "piece"]:
+	if mode not in ["ile", "piece", "batiments"]:
 		_stage(opt)
 	await call(mode, opt)
 	for i in 4:
@@ -161,6 +161,54 @@ func modele(opt: Dictionary) -> void:
 			m.position.x = x
 			x += opt.gap
 	RenderingServer.global_shader_parameter_set("night", opt.get("night", 0.0))
+	var yaw := deg_to_rad(opt.get("cyaw", 20.0))
+	var pitch := deg_to_rad(opt.get("cpitch", 14.0))
+	var at := Vector3(opt.get("cx", 0.0), opt.get("ty", 2.2), opt.get("cz", 0.0))
+	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * opt.get("dist", 15.0), at)
+	for i in 6:
+		await get_tree().process_frame
+
+
+func batiments(opt: Dictionary) -> void:
+	## Montre des bâtiments côte à côte : {"ids": [...], "v": 0, "cyaw": 20}
+	var pts: Dictionary = Db.read_json("res://data/batiments_points.json")
+	cam = Camera3D.new()
+	cam.fov = opt.get("fov", 30)
+	add_child(cam)
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	var day := DayCycle.new()
+	add_child(day)
+	day.apply(opt.get("hour", 10.0))
+	day.sun.directional_shadow_max_distance = 70.0
+	var g := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(300, 300)
+	g.mesh = pm
+	g.material_override = Modeles.objet({"teinte_a": Color.WHITE})
+	pm.material = null
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color("#7fae5c")
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	g.material_override = gm
+	add_child(g)
+	var ids: Array = opt.get("ids", [])
+	var cols: int = opt.get("cols", 4)
+	RenderingServer.global_shader_parameter_set("night", opt.get("night", 0.0))
+	for i in ids.size():
+		var c: Array = pts[ids[i]].var[int(opt.get("v", 0)) % pts[ids[i]].var.size()]
+		var mat := Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2])})
+		for n in Modeles.all("bat_" + ids[i]):
+			if n.ends_with("_ombre"):
+				continue
+			var m := MeshInstance3D.new()
+			m.mesh = Modeles.mesh("bat_" + ids[i], n)
+			m.material_override = mat
+			m.position = Vector3((i % cols) * float(opt.get("gap", 10.0)), 0, (i / cols) * -float(opt.get("gapz", 9.0)))
+			if n == "helice":
+				m.position += Vector3(0, pts.loisirs.helice[1], 0)
+			if n == "train":
+				m.position += Vector3(-1.0, 0, pts.gare.voie)
+			add_child(m)
 	var yaw := deg_to_rad(opt.get("cyaw", 20.0))
 	var pitch := deg_to_rad(opt.get("cpitch", 14.0))
 	var at := Vector3(opt.get("cx", 0.0), opt.get("ty", 2.2), opt.get("cz", 0.0))

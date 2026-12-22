@@ -6,7 +6,8 @@
   "mesh": "pomme",
   "desc": "Une petite étoile claire brille sur sa peau. Elle croque comme un matin d'automne.",
   "mangeable": true,
-  "genre": "f"
+  "genre": "f",
+  "glb": "objets"
  },
  "noix_coco": {
   "nom": "Noix de coco",
@@ -15,7 +16,8 @@
   "mesh": "noix_coco",
   "desc": "Quand on la secoue, on entend la mer.",
   "mangeable": true,
-  "genre": "f"
+  "genre": "f",
+  "glb": "objets"
  },
  "champignon": {
   "nom": "Champignon à pois",
@@ -24,7 +26,8 @@
   "mesh": "champignon",
   "desc": "Il pousse à l'ombre des sapins, toujours en bonne compagnie.",
   "mangeable": false,
-  "genre": "m"
+  "genre": "m",
+  "glb": "objets"
  },
  "coquillage_spirale": {
   "nom": "Coquillage spirale",
@@ -32,7 +35,8 @@
   "valeur": 15,
   "mesh": "coquillage_spirale",
   "desc": "Le vent y a rangé une chanson.",
-  "genre": "m"
+  "genre": "m",
+  "glb": "objets"
  },
  "coquillage_eventail": {
   "nom": "Coquillage éventail",
@@ -40,7 +44,8 @@
   "valeur": 18,
   "mesh": "coquillage_eventail",
   "desc": "Rose comme les joues de quelqu'un qui a couru.",
-  "genre": "m"
+  "genre": "m",
+  "glb": "objets"
  },
  "coquillage_nacre": {
   "nom": "Coquillage de nacre",
@@ -48,7 +53,8 @@
   "valeur": 60,
   "mesh": "coquillage_nacre",
   "desc": "Rare. Sa perle reflète un ciel qui n'est pas celui d'aujourd'hui.",
-  "genre": "m"
+  "genre": "m",
+  "glb": "objets"
  },
  "etoile_de_mer": {
   "nom": "Étoile de mer",
@@ -56,7 +62,8 @@
   "valeur": 35,
   "mesh": "etoile_de_mer",
   "desc": "On dit qu'elle est tombée du ciel avant d'apprendre à nager.",
-  "genre": "f"
+  "genre": "f",
+  "glb": "objets"
  },
  "branche": {
   "nom": "Branche",
@@ -64,7 +71,8 @@
   "valeur": 5,
   "mesh": "branche",
   "desc": "Du bois souple, pratique pour bricoler.",
-  "genre": "f"
+  "genre": "f",
+  "glb": "objets"
  },
  "bois_flotte": {
   "nom": "Bois flotté",
@@ -72,7 +80,8 @@
   "valeur": 8,
   "mesh": "bois_flotte",
   "desc": "Poli par un long voyage.",
-  "genre": "m"
+  "genre": "m",
+  "glb": "objets"
  },
  "caillou": {
   "nom": "Caillou",
@@ -80,7 +89,8 @@
   "valeur": 5,
   "mesh": "caillou",
   "desc": "Un caillou très sûr de lui.",
-  "genre": "m"
+  "genre": "m",
+  "glb": "objets"
  },
  "tulipe": {
   "nom": "Tulipe",
@@ -88,7 +98,8 @@
   "valeur": 12,
   "mesh": "fleur_tulipe",
   "desc": "Elle se ferme la nuit pour garder ses secrets.",
-  "genre": "f"
+  "genre": "f",
+  "glb": "fleurs"
  },
  "cosmos": {
   "nom": "Cosmos",
@@ -96,7 +107,8 @@
   "valeur": 14,
   "mesh": "fleur_cosmos",
   "desc": "Une fleur légère, avec un nom immense.",
-  "genre": "m"
+  "genre": "m",
+  "glb": "fleurs"
  },
  "jacinthe": {
   "nom": "Jacinthe",
@@ -104,7 +116,8 @@
   "valeur": 14,
   "mesh": "fleur_jacinthe",
   "desc": "Son parfum arrive toujours avant elle.",
-  "genre": "f"
+  "genre": "f",
+  "glb": "fleurs"
  },
  "marguerite": {
   "nom": "Marguerite",
@@ -112,7 +125,8 @@
   "valeur": 10,
   "mesh": "fleur_marguerite",
   "desc": "Un peu, beaucoup, à la folie.",
-  "genre": "f"
+  "genre": "f",
+  "glb": "fleurs"
  },
  "poussiere_etoile": {
   "nom": "Poussière d'étoile",
@@ -120,6 +134,704 @@
   "valeur": 150,
   "mesh": "poussiere_etoile",
   "desc": "Elle est tiède. Elle servira sûrement à quelque chose de grand.",
+  "genre": "f",
+  "glb": "objets"
+ },
+ "bois": {
+  "nom": "Bûches",
+  "type": "matiere",
+  "valeur": 10,
+  "mesh": "bois",
+  "glb": "collection",
+  "desc": "Coupées avec le sourire. L'arbre repousse, promis.",
+  "genre": "f",
+  "pluriel": true
+ },
+ "fibre": {
+  "nom": "Fibre d'herbe",
+  "type": "matiere",
+  "valeur": 4,
+  "mesh": "fibre",
+  "glb": "collection",
+  "desc": "Souple et solide. Ça se tresse, ça se noue, ça s'oublie dans une poche.",
   "genre": "f"
+ },
+ "argile": {
+  "nom": "Argile",
+  "type": "matiere",
+  "valeur": 8,
+  "mesh": "argile",
+  "glb": "collection",
+  "desc": "Elle garde l'empreinte de tes doigts, juste pour le souvenir.",
+  "genre": "f"
+ },
+ "minerai": {
+  "nom": "Minerai doré",
+  "type": "matiere",
+  "valeur": 30,
+  "mesh": "minerai",
+  "glb": "collection",
+  "desc": "Un caillou qui a avalé un coucher de soleil.",
+  "genre": "m"
+ },
+ "cristal": {
+  "nom": "Cristal de rêve",
+  "type": "matiere",
+  "valeur": 90,
+  "mesh": "cristal",
+  "glb": "collection",
+  "desc": "Il tinte tout seul quand quelqu'un fait un beau rêve.",
+  "genre": "m"
+ },
+ "flocon": {
+  "nom": "Flocon",
+  "type": "matiere",
+  "valeur": 12,
+  "mesh": "flocon",
+  "glb": "collection",
+  "desc": "Il ne fond pas. Il a décidé de rester.",
+  "genre": "m"
+ },
+ "poire": {
+  "nom": "Poire de miel",
+  "type": "fruit",
+  "valeur": 22,
+  "mesh": "poire",
+  "glb": "collection",
+  "desc": "Elle colle un peu aux doigts. C'est bon signe.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "orange": {
+  "nom": "Orange",
+  "type": "fruit",
+  "valeur": 24,
+  "mesh": "orange",
+  "glb": "collection",
+  "desc": "Un petit soleil avec une peau.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "peche": {
+  "nom": "Pêche",
+  "type": "fruit",
+  "valeur": 26,
+  "mesh": "peche",
+  "glb": "collection",
+  "desc": "Douce comme une joue.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "citron": {
+  "nom": "Citron",
+  "type": "fruit",
+  "valeur": 22,
+  "mesh": "citron",
+  "glb": "collection",
+  "desc": "Il fait la grimace avant toi.",
+  "genre": "m",
+  "mangeable": true
+ },
+ "cerise": {
+  "nom": "Cerises",
+  "type": "fruit",
+  "valeur": 18,
+  "mesh": "cerise",
+  "glb": "collection",
+  "desc": "Toujours par deux, elles ont peur du noir.",
+  "genre": "f",
+  "mangeable": true,
+  "pluriel": true
+ },
+ "tomate": {
+  "nom": "Tomate",
+  "type": "legume",
+  "valeur": 28,
+  "mesh": "tomate",
+  "glb": "collection",
+  "desc": "Rouge de plaisir.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "carotte": {
+  "nom": "Carotte",
+  "type": "legume",
+  "valeur": 24,
+  "mesh": "carotte",
+  "glb": "collection",
+  "desc": "Le lapin du coin a signé une pétition.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "pomme_de_terre": {
+  "nom": "Pomme de terre",
+  "type": "legume",
+  "valeur": 22,
+  "mesh": "pomme_de_terre",
+  "glb": "collection",
+  "desc": "Ni pomme, ni tout à fait terre.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "fraise": {
+  "nom": "Fraise",
+  "type": "fruit",
+  "valeur": 34,
+  "mesh": "fraise",
+  "glb": "collection",
+  "desc": "La plus petite est toujours la meilleure.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "courge": {
+  "nom": "Courge",
+  "type": "legume",
+  "valeur": 60,
+  "mesh": "courge",
+  "glb": "collection",
+  "desc": "Elle prend toute la place dans le sac, et elle le sait.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "mais": {
+  "nom": "Maïs",
+  "type": "legume",
+  "valeur": 36,
+  "mesh": "mais",
+  "glb": "collection",
+  "desc": "Il attend son moment pour exploser de joie.",
+  "genre": "m",
+  "mangeable": true
+ },
+ "ble": {
+  "nom": "Blé",
+  "type": "legume",
+  "valeur": 14,
+  "mesh": "ble",
+  "glb": "collection",
+  "desc": "Le vent adore jouer dedans.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "salade": {
+  "nom": "Salade",
+  "type": "legume",
+  "valeur": 20,
+  "mesh": "salade",
+  "glb": "collection",
+  "desc": "Croquante, et un brin prétentieuse.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "graine_tomate": {
+  "nom": "Graines de tomate",
+  "type": "graine",
+  "valeur": 7,
+  "mesh": "graine_tomate",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 28,
+  "pluriel": true,
+  "culture": "tomate"
+ },
+ "graine_carotte": {
+  "nom": "Graines de carotte",
+  "type": "graine",
+  "valeur": 4,
+  "mesh": "graine_carotte",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 18,
+  "pluriel": true,
+  "culture": "carotte"
+ },
+ "graine_pomme_de_terre": {
+  "nom": "Graines de pomme de terre",
+  "type": "graine",
+  "valeur": 5,
+  "mesh": "graine_pomme_de_terre",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 22,
+  "pluriel": true,
+  "culture": "pomme_de_terre"
+ },
+ "graine_fraise": {
+  "nom": "Graines de fraise",
+  "type": "graine",
+  "valeur": 10,
+  "mesh": "graine_fraise",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 40,
+  "pluriel": true,
+  "culture": "fraise"
+ },
+ "graine_courge": {
+  "nom": "Graines de courge",
+  "type": "graine",
+  "valeur": 11,
+  "mesh": "graine_courge",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 44,
+  "pluriel": true,
+  "culture": "courge"
+ },
+ "graine_mais": {
+  "nom": "Graines de maïs",
+  "type": "graine",
+  "valeur": 9,
+  "mesh": "graine_mais",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 36,
+  "pluriel": true,
+  "culture": "mais"
+ },
+ "graine_ble": {
+  "nom": "Graines de blé",
+  "type": "graine",
+  "valeur": 5,
+  "mesh": "graine_ble",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 20,
+  "pluriel": true,
+  "culture": "ble"
+ },
+ "graine_salade": {
+  "nom": "Graines de salade",
+  "type": "graine",
+  "valeur": 4,
+  "mesh": "graine_salade",
+  "glb": "collection",
+  "desc": "À semer dans une terre bien retournée.",
+  "genre": "f",
+  "prix": 16,
+  "pluriel": true,
+  "culture": "salade"
+ },
+ "pousse_pommier": {
+  "nom": "Pousse de pommier",
+  "type": "pousse",
+  "valeur": 30,
+  "mesh": "pousse_pommier",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 120,
+  "arbre": "pommier"
+ },
+ "pousse_cerisier": {
+  "nom": "Pousse de cerisier",
+  "type": "pousse",
+  "valeur": 30,
+  "mesh": "pousse_cerisier",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 120,
+  "arbre": "cerisier"
+ },
+ "pousse_sapin": {
+  "nom": "Pousse de sapin",
+  "type": "pousse",
+  "valeur": 22,
+  "mesh": "pousse_sapin",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 90,
+  "arbre": "sapin"
+ },
+ "pousse_palmier": {
+  "nom": "Pousse de palmier",
+  "type": "pousse",
+  "valeur": 30,
+  "mesh": "pousse_palmier",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 120,
+  "arbre": "palmier"
+ },
+ "pousse_poirier": {
+  "nom": "Pousse de poirier",
+  "type": "pousse",
+  "valeur": 50,
+  "mesh": "pousse_poirier",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 200,
+  "arbre": "poirier"
+ },
+ "pousse_oranger": {
+  "nom": "Pousse de oranger",
+  "type": "pousse",
+  "valeur": 55,
+  "mesh": "pousse_oranger",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 220,
+  "arbre": "oranger"
+ },
+ "pousse_pecher": {
+  "nom": "Pousse de pêcher",
+  "type": "pousse",
+  "valeur": 55,
+  "mesh": "pousse_pecher",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 220,
+  "arbre": "pecher"
+ },
+ "pousse_citronnier": {
+  "nom": "Pousse de citronnier",
+  "type": "pousse",
+  "valeur": 55,
+  "mesh": "pousse_citronnier",
+  "glb": "collection",
+  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "genre": "f",
+  "prix": 220,
+  "arbre": "citronnier"
+ },
+ "engrais": {
+  "nom": "Engrais étoilé",
+  "type": "jardin",
+  "valeur": 10,
+  "mesh": "engrais",
+  "glb": "collection",
+  "desc": "Une pincée, et la plante prend un jour d'avance.",
+  "genre": "m",
+  "prix": 40
+ },
+ "bouteille": {
+  "nom": "Bouteille à la mer",
+  "type": "divers",
+  "valeur": 5,
+  "mesh": "bouteille",
+  "glb": "collection",
+  "desc": "Il y a un message dedans. Il a fait un long voyage.",
+  "genre": "f"
+ },
+ "perle_reve": {
+  "nom": "Perle de rêve",
+  "type": "magie",
+  "valeur": 60,
+  "mesh": "perle_reve",
+  "glb": "collection",
+  "desc": "On y voit une île, tout au fond. Le port saura t'y emmener.",
+  "genre": "f"
+ },
+ "tarte_pomme": {
+  "nom": "Tarte aux pommes",
+  "type": "plat",
+  "valeur": 110,
+  "mesh": "tarte_pomme",
+  "glb": "collection",
+  "desc": "Encore tiède. Personne ne résiste à l'odeur.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   180
+  ]
+ },
+ "soupe_courge": {
+  "nom": "Soupe de courge",
+  "type": "plat",
+  "valeur": 150,
+  "mesh": "soupe_courge",
+  "glb": "collection",
+  "desc": "Elle réchauffe jusqu'aux chaussettes.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   240
+  ]
+ },
+ "salade_composee": {
+  "nom": "Grande salade",
+  "type": "plat",
+  "valeur": 120,
+  "mesh": "salade_composee",
+  "glb": "collection",
+  "desc": "Tout le potager s'est donné rendez-vous.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   180
+  ]
+ },
+ "pain": {
+  "nom": "Pain doré",
+  "type": "plat",
+  "valeur": 70,
+  "mesh": "pain",
+  "glb": "collection",
+  "desc": "La croûte chante quand on la casse.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   120
+  ]
+ },
+ "confiture": {
+  "nom": "Confiture de fraises",
+  "type": "plat",
+  "valeur": 140,
+  "mesh": "confiture",
+  "glb": "collection",
+  "desc": "Le bout de la cuillère n'est jamais propre.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   180
+  ]
+ },
+ "gratin": {
+  "nom": "Gratin de l'ours",
+  "type": "plat",
+  "valeur": 140,
+  "mesh": "gratin",
+  "glb": "collection",
+  "desc": "Recette d'Honoré. Il a mis « beaucoup » partout.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   240
+  ]
+ },
+ "crepes": {
+  "nom": "Pile de crêpes",
+  "type": "plat",
+  "valeur": 120,
+  "mesh": "crepes",
+  "glb": "collection",
+  "desc": "La première est toujours pour le cuisinier.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   150
+  ]
+ },
+ "jus_orange": {
+  "nom": "Jus d'orange",
+  "type": "plat",
+  "valeur": 80,
+  "mesh": "jus_orange",
+  "glb": "collection",
+  "desc": "Un verre de matin.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   120
+  ]
+ },
+ "limonade": {
+  "nom": "Limonade",
+  "type": "plat",
+  "valeur": 80,
+  "mesh": "limonade",
+  "glb": "collection",
+  "desc": "Elle pique, puis elle s'excuse.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   120
+  ]
+ },
+ "chocolat_chaud": {
+  "nom": "Chocolat chaud",
+  "type": "plat",
+  "valeur": 130,
+  "mesh": "chocolat_chaud",
+  "glb": "collection",
+  "desc": "Trois petits nuages flottent dessus.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   240
+  ]
+ },
+ "poisson_grille": {
+  "nom": "Poisson grillé",
+  "type": "plat",
+  "valeur": 130,
+  "mesh": "poisson_grille",
+  "glb": "collection",
+  "desc": "Avec une tranche de citron et la vue sur la mer.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "patience",
+   240
+  ]
+ },
+ "gateau_etoile": {
+  "nom": "Gâteau étoilé",
+  "type": "plat",
+  "valeur": 260,
+  "mesh": "gateau_etoile",
+  "glb": "collection",
+  "desc": "On fait un vœu, même quand ce n'est pas son jour.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   360
+  ]
+ },
+ "glace": {
+  "nom": "Glace trois boules",
+  "type": "plat",
+  "valeur": 120,
+  "mesh": "glace",
+  "glb": "collection",
+  "desc": "À manger avant qu'elle ne décide de partir.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   180
+  ]
+ },
+ "the_fleurs": {
+  "nom": "Thé aux fleurs",
+  "type": "plat",
+  "valeur": 90,
+  "mesh": "the_fleurs",
+  "glb": "collection",
+  "desc": "Il sent le jardin de Brume.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   240
+  ]
+ },
+ "brochette": {
+  "nom": "Brochettes du jardin",
+  "type": "plat",
+  "valeur": 150,
+  "mesh": "brochette",
+  "glb": "collection",
+  "desc": "Un légume, un autre, et ainsi de suite.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "patience",
+   240
+  ],
+  "pluriel": true
+ },
+ "compote": {
+  "nom": "Compote de grand-mère",
+  "type": "plat",
+  "valeur": 90,
+  "mesh": "compote",
+  "glb": "collection",
+  "desc": "La grand-mère de qui ? Mystère. Mais elle est douée.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   180
+  ]
+ },
+ "hache": {
+  "nom": "Hache polie",
+  "type": "outil",
+  "valeur": 20,
+  "mesh": "hache",
+  "glb": "outils",
+  "desc": "Elle demande pardon à l'arbre avant chaque coup.",
+  "genre": "f"
+ },
+ "pelle": {
+  "nom": "Pelle",
+  "type": "outil",
+  "valeur": 20,
+  "mesh": "pelle",
+  "glb": "outils",
+  "desc": "Pour retourner la terre et les vieux secrets.",
+  "genre": "f"
+ },
+ "arrosoir": {
+  "nom": "Arrosoir",
+  "type": "outil",
+  "valeur": 20,
+  "mesh": "arrosoir",
+  "glb": "outils",
+  "desc": "Toujours plein, on ne sait pas comment.",
+  "genre": "m"
+ },
+ "canne": {
+  "nom": "Canne à pêche",
+  "type": "outil",
+  "valeur": 20,
+  "mesh": "canne",
+  "glb": "outils",
+  "desc": "Le plus dur, c'est d'attendre. Le mieux aussi.",
+  "genre": "f"
+ },
+ "pioche": {
+  "nom": "Pioche",
+  "type": "outil",
+  "valeur": 20,
+  "mesh": "pioche",
+  "glb": "outils",
+  "desc": "Elle frappe là où ça brille.",
+  "genre": "f"
+ },
+ "filet": {
+  "nom": "Filet à papillons",
+  "type": "outil",
+  "valeur": 20,
+  "mesh": "filet",
+  "glb": "outils",
+  "desc": "Aussi doux qu'un nuage, aucun insecte ne s'en plaint.",
+  "genre": "m"
+ },
+ "grand_sac": {
+  "nom": "Grand sac",
+  "type": "amelioration",
+  "valeur": 60,
+  "mesh": "bourse",
+  "glb": "collection",
+  "desc": "Huit poches de plus. Dont une secrète.",
+  "genre": "m",
+  "sac": 32
+ },
+ "sac_infini": {
+  "nom": "Sac de voyage",
+  "type": "amelioration",
+  "valeur": 200,
+  "mesh": "bourse",
+  "glb": "collection",
+  "desc": "Quarante poches. Il faudra bien les remplir.",
+  "genre": "m",
+  "sac": 40
  }
 }

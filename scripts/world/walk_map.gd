@@ -4,6 +4,7 @@ extends RefCounted
 ## et recherche de chemin. Sans moteur physique : léger sur mobile et rejouable à l'identique sur un serveur.
 
 const HASH := 4.0
+const NONE := 1 << 40
 
 var data: IslandData
 var floors: Array[Dictionary] = []       ## surfaces surélevées : {x, z, hw, hd, rot, y: Callable}
@@ -93,6 +94,43 @@ func surface(x: float, z: float) -> String:
 		IslandData.Zone.ROCHE:
 			return "pierre"
 	return "herbe"
+
+
+static func boxes_touch(ca: Vector2, a: Vector2, ra: float, cb: Vector2, b: Vector2, rb: float) -> bool:
+	## Deux rectangles tournés se recouvrent-ils ? (centre, demi-tailles, angle)
+	var axes := [Vector2(cos(ra), -sin(ra)), Vector2(sin(ra), cos(ra)), Vector2(cos(rb), -sin(rb)), Vector2(sin(rb), cos(rb))]
+	var d := cb - ca
+	for n: Vector2 in axes:
+		var pa: float = a.x * absf(axes[0].dot(n)) + a.y * absf(axes[1].dot(n))
+		var pb: float = b.x * absf(axes[2].dot(n)) + b.y * absf(axes[3].dot(n))
+		if absf(d.dot(n)) >= pa + pb:
+			return false
+	return true
+
+
+func hit(c: Vector2, half: Vector2, rot: float, ignore := {}) -> int:
+	## Premier obstacle que toucherait un rectangle posé ici, ou NONE.
+	var r := half.length()
+	var seen := {}
+	for i in range(floori((c.x - r) / HASH), floori((c.x + r) / HASH) + 1):
+		for j in range(floori((c.y - r) / HASH), floori((c.y + r) / HASH) + 1):
+			for id in _hash.get(Vector2i(i, j), []):
+				if seen.has(id) or ignore.has(id):
+					continue
+				seen[id] = true
+				if id >= 0:
+					var k := _circles[id]
+					if k.z <= 0.0:
+						continue
+					var l: Vector2 = (Vector2(k.x, k.y) - c).rotated(rot)
+					var q := Vector2(clampf(l.x, -half.x, half.x), clampf(l.y, -half.y, half.y))
+					if l.distance_to(q) < k.z:
+						return id
+				else:
+					var b := _boxes[-id - 1]
+					if b.hw > 0.0 and boxes_touch(c, half, rot, b.c, Vector2(b.hw, b.hd), b.rot):
+						return id
+	return NONE
 
 
 func ground_ok(x: float, z: float) -> bool:

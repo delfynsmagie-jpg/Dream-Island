@@ -1,28 +1,47 @@
 extends Node
-## État de la partie : avatar, sac, amitiés, quêtes, île. Sauvegarde locale fiable (fichier + copie).
+## État de la partie : avatar, sac, réserve, songes, éclats, amitiés, île. Sauvegarde locale fiable (fichier + copie).
 
 signal inventory_changed
 signal item_added(id: String, count: int)
 signal friendship_changed(who: String, points: int, gained: int)
 signal flag_changed(flag: String)
 signal look_changed
+signal songes_changed(total: int, gained: int)
+signal eclats_changed(total: int, gained: int)
+signal level_up(level: int)
+signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 1
+const VERSION := 2
 const BAG_SIZE := 24
 const STACK := 99
+const LEVEL_MAX := 30
+const TO_RESERVE := ["meuble", "plant", "pousse"]      ## ce qui va directement à la réserve
 
 var state := new_state()
 var has_save := false
+var visite := {}                     ## île d'un ami pendant une visite, vide sinon
+var slot := ""                       ## suffixe de fichier : « » pour la vraie partie, « _vitrine » pour l'île vitrine
+
+## île affichée : la sienne, ou celle d'un ami pendant une visite
+var monde: Dictionary:
+	get:
+		return visite if not visite.is_empty() else state.world
 
 
 static func new_state() -> Dictionary:
 	return {
 		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
-		"hour": 8.0, "day": 1, "real_day": 0, "pos": [], "inside": false,
-		"bag": [], "seen_items": [], "flags": {}, "quests": {}, "outfits": [], "saved_looks": [null, null, null, null, null, null],
-		"friends": {}, "talked": {}, "gifts": {}, "world": {"flowers": [], "shore": [], "drops": [], "mushrooms": [], "fruits": {}, "seed": 1},
+		"hour": 8.0, "day": 1, "real_day": 0, "pos": [], "inside": "",
+		"songes": 0, "eclats": 0, "vu_niveau": 1,
+		"bag": [], "bag_size": BAG_SIZE, "reserve": {}, "outils": [], "recettes": [], "styles": ["rustique"],
+		"seen_items": [], "flags": {}, "quests": {}, "outfits": [], "saved_looks": [null, null, null, null, null, null],
+		"friends": {}, "talked": {}, "gifts": {}, "habitants": {},
+		"missions": {}, "objectifs": {}, "collection": {}, "musee": {}, "courrier": [], "succes": {}, "records": {}, "effets": {},
+		"boutique": {}, "calendrier": {}, "profil": {"badge": "", "titre": "", "fond": 0, "phrase": ""},
+		"amis": {}, "bloques": [], "permis": {"entrer": "amis", "toucher": false},
+		"world": {},
 		"stats": {"steps": 0.0, "picked": 0, "days": 1, "gifts": 0, "talks": 0, "play_seconds": 0.0},
 	}
 
@@ -33,8 +52,16 @@ func _enter_tree() -> void:
 
 # --- sauvegarde -----------------------------------------------------------------------------
 
+func path() -> String:
+	return PATH.replace(".json", slot + ".json")
+
+
+func backup() -> String:
+	return BACKUP.replace(".bak", slot + ".bak")
+
+
 func load_game() -> bool:
-	for p in [PATH, BACKUP]:
+	for p in [path(), backup()]:
 		if not FileAccess.file_exists(p):
 			continue
 		var raw := FileAccess.get_file_as_string(p)
@@ -55,9 +82,9 @@ func save_game() -> bool:
 	state.day = Clock.day
 	var data := JSON.stringify(state)
 	var txt := JSON.stringify({"data": data, "sum": _sum(data)})
-	if FileAccess.file_exists(PATH):
-		DirAccess.copy_absolute(ProjectSettings.globalize_path(PATH), ProjectSettings.globalize_path(BACKUP))
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if FileAccess.file_exists(path()):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(path()), ProjectSettings.globalize_path(backup()))
+	var f := FileAccess.open(path(), FileAccess.WRITE)
 	if f == null:
 		push_warning("Sauvegarde impossible : %s" % error_string(FileAccess.get_open_error()))
 		return false
@@ -68,7 +95,7 @@ func save_game() -> bool:
 
 
 func erase() -> void:
-	for p in [PATH, BACKUP]:
+	for p in [path(), backup()]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	state = new_state()
@@ -77,11 +104,24 @@ func erase() -> void:
 	Clock.day = 1
 
 
+func use_slot(s: String) -> void:
+	## Passe de la partie normale à l'île vitrine (ou l'inverse), sans mélanger les fichiers.
+	slot = s
+	has_save = load_game()
+
+
 func _migrate(d: Dictionary) -> Dictionary:
 	## Complète une ancienne sauvegarde avec les champs ajoutés depuis.
 	var base := new_state()
 	_whole_numbers(d)
+	if int(d.get("version", 1)) < 2:
+		d.world = Monde.depuis_v1(d.get("world", {}))
+		d.inside = "maison:salon" if d.get("inside") is bool and d.inside else ""
+		# le temps passé dans le prototype n'est pas perdu : il devient des songes et des éclats
+		d.songes = 100 + int(d.get("stats", {}).get("picked", 0)) * 2
+		d.eclats = mini(80, int(d.get("stats", {}).get("picked", 0)) + int(d.get("friends", {}).get("aubin", 0)))
 	_fill(d, base)
+	_fill(d.world, Monde.vide(1))
 	d.version = VERSION
 	return d
 
@@ -109,9 +149,10 @@ func _sum(s: String) -> String:
 	return (s + "|ile|" + str(s.length())).sha256_text().left(24)
 
 
-# --- sac ------------------------------------------------------------------------------------
+# --- sac et réserve ---------------------------------------------------------------------------
 
 func count(id: String) -> int:
+	## Quantité dans le sac.
 	var n := 0
 	for s in state.bag:
 		if s[0] == id:
@@ -119,8 +160,38 @@ func count(id: String) -> int:
 	return n
 
 
+func stored(id: String) -> int:
+	return int(state.reserve.get(id, 0))
+
+
+func total(id: String) -> int:
+	## Quantité disponible, sac et réserve réunis. « @type » compte tous les objets d'un type.
+	if id.begins_with("@"):
+		var n := 0
+		for k in _of_type(id):
+			n += count(k) + stored(k)
+		return n
+	return count(id) + stored(id)
+
+
+func _of_type(id: String) -> Array:
+	## Objets possédés d'un type donné, les moins précieux d'abord.
+	var t := id.trim_prefix("@")
+	var out := {}
+	for s in state.bag:
+		if Db.items.has(s[0]) and Db.items[s[0]].type == t:
+			out[s[0]] = true
+	for k in state.reserve:
+		if Db.items.has(k) and Db.items[k].type == t:
+			out[k] = true
+	var l := out.keys()
+	l.sort_custom(func(a, b): return Db.items[a].valeur < Db.items[b].valeur)
+	return l
+
+
 func can_add(id: String) -> bool:
-	if state.bag.size() < BAG_SIZE:
+	## Vrai s'il reste de la place dans le sac (sinon l'objet file à la réserve).
+	if state.bag.size() < int(state.bag_size):
 		return true
 	for s in state.bag:
 		if s[0] == id and s[1] < STACK:
@@ -128,32 +199,50 @@ func can_add(id: String) -> bool:
 	return false
 
 
-func add_item(id: String, n := 1) -> int:
-	## Ajoute des objets ; renvoie la quantité réellement rangée.
+func add_item(id: String, n := 1, quiet := false) -> int:
+	## Range des objets : dans le sac d'abord, dans la réserve de la maison ensuite. Rien ne se perd.
 	if not Db.items.has(id) or n <= 0:
 		return 0
-	var left := n
-	for s in state.bag:
-		if s[0] == id and s[1] < STACK and left > 0:
-			var k := mini(left, STACK - int(s[1]))
-			s[1] = int(s[1]) + k
-			left -= k
-	while left > 0 and state.bag.size() < BAG_SIZE:
-		var k := mini(left, STACK)
-		state.bag.append([id, k])
-		left -= k
-	var got := n - left
-	if got > 0:
-		if not state.seen_items.has(id):
-			state.seen_items.append(id)
-		inventory_changed.emit()
-		item_added.emit(id, got)
-	return got
+	var type: String = Db.items[id].type
+	if type == "outil":
+		if not state.outils.has(id):
+			state.outils.append(id)
+		n = 1
+	elif type == "amelioration":
+		state.bag_size = maxi(int(state.bag_size), int(Db.items[id].sac))
+		n = 1
+	else:
+		var left := n
+		if type not in TO_RESERVE:
+			for s in state.bag:
+				if s[0] == id and s[1] < STACK and left > 0:
+					var k := mini(left, STACK - int(s[1]))
+					s[1] = int(s[1]) + k
+					left -= k
+			while left > 0 and state.bag.size() < int(state.bag_size):
+				var k := mini(left, STACK)
+				state.bag.append([id, k])
+				left -= k
+		if left > 0:
+			state.reserve[id] = stored(id) + left
+	if not state.seen_items.has(id):
+		state.seen_items.append(id)
+	inventory_changed.emit()
+	if not quiet:
+		item_added.emit(id, n)
+	return n
 
 
 func remove_item(id: String, n := 1) -> bool:
+	## Retire des objets du sac seulement.
 	if n <= 0 or count(id) < n:
 		return false
+	_take_bag(id, n)
+	inventory_changed.emit()
+	return true
+
+
+func _take_bag(id: String, n: int) -> int:
 	var left := n
 	for i in range(state.bag.size() - 1, -1, -1):
 		var s: Array = state.bag[i]
@@ -163,8 +252,141 @@ func remove_item(id: String, n := 1) -> bool:
 			left -= k
 			if s[1] <= 0:
 				state.bag.remove_at(i)
+	return n - left
+
+
+func use(id: String, n := 1) -> bool:
+	## Consomme des objets, dans le sac puis dans la réserve.
+	if n <= 0 or total(id) < n:
+		return false
+	var ids := _of_type(id) if id.begins_with("@") else [id]
+	var left := n
+	for k in ids:
+		if left <= 0:
+			break
+		left -= _take_bag(k, mini(left, count(k)))
+		var r := mini(left, stored(k))
+		if r > 0:
+			_take_store(k, r)
+			left -= r
 	inventory_changed.emit()
 	return true
+
+
+func _take_store(id: String, n: int) -> void:
+	var r := stored(id) - n
+	if r > 0:
+		state.reserve[id] = r
+	else:
+		state.reserve.erase(id)
+
+
+func has_all(mat: Dictionary) -> bool:
+	for id in mat:
+		if total(id) < int(mat[id]):
+			return false
+	return true
+
+
+func use_all(mat: Dictionary) -> bool:
+	if not has_all(mat):
+		return false
+	for id in mat:
+		use(id, int(mat[id]))
+	return true
+
+
+func store(id: String, n := 1) -> bool:
+	## Du sac vers la réserve.
+	if count(id) < n:
+		return false
+	_take_bag(id, n)
+	state.reserve[id] = stored(id) + n
+	inventory_changed.emit()
+	return true
+
+
+func unstore(id: String, n := 1) -> int:
+	## De la réserve vers le sac, tant qu'il y a de la place. Rend la quantité déplacée.
+	if Db.items[id].type in TO_RESERVE:
+		return 0
+	var want := mini(n, stored(id))
+	if want <= 0:
+		return 0
+	_take_store(id, want)
+	var before := count(id)
+	add_item(id, want, true)
+	inventory_changed.emit()
+	return count(id) - before
+
+
+func has_tool(t: String) -> bool:
+	return state.outils.has(t)
+
+
+# --- songes, éclats, niveaux --------------------------------------------------------------------
+
+func earn(n: int) -> void:
+	if n > 0:
+		state.songes = int(state.songes) + n
+		stat("songes_gagnes", n)
+		songes_changed.emit(int(state.songes), n)
+
+
+func spend(n: int) -> bool:
+	if n < 0 or int(state.songes) < n:
+		return false
+	state.songes = int(state.songes) - n
+	songes_changed.emit(int(state.songes), -n)
+	return true
+
+
+static func threshold(level: int) -> int:
+	## Éclats nécessaires pour atteindre un niveau.
+	return roundi(30.0 * pow(maxf(level - 1.0, 0.0), 1.6))
+
+
+func level() -> int:
+	var e := int(state.eclats)
+	var n := 1
+	while n < LEVEL_MAX and e >= threshold(n + 1):
+		n += 1
+	return n
+
+
+func gain(n: int) -> void:
+	## Ajoute des éclats ; annonce chaque niveau franchi.
+	if n <= 0:
+		return
+	var before := level()
+	state.eclats = int(state.eclats) + n
+	eclats_changed.emit(int(state.eclats), n)
+	for l in range(before + 1, level() + 1):
+		level_up.emit(l)
+
+
+func open(key: String) -> bool:
+	## Un système est-il débloqué ? (voir data/niveaux.json)
+	return level() >= int(Db.cles.get(key, 1))
+
+
+func stat(key: String, n := 1) -> int:
+	state.stats[key] = int(state.stats.get(key, 0)) + n
+	stat_changed.emit(key, state.stats[key])
+	return state.stats[key]
+
+
+func knows(id: String) -> bool:
+	## Recette connue : apprise, du bon niveau, ou d'un style de meubles possédé.
+	var r: Dictionary = Db.recettes.get(id, {})
+	if r.is_empty():
+		return false
+	if state.recettes.has(id):
+		return true
+	var it: Dictionary = Db.items.get(id, {})
+	if it.get("style", "") != "":
+		return state.styles.has(it.style)
+	return not it.has("saison") and level() >= int(r.niv)
 
 
 # --- amitié, quêtes, souvenirs ----------------------------------------------------------------

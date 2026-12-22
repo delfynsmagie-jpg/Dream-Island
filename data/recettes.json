@@ -1,0 +1,305 @@
+{
+ "hache": {
+  "mat": {
+   "branche": 3,
+   "caillou": 3
+  },
+  "niv": 2,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pelle": {
+  "mat": {
+   "bois": 3,
+   "caillou": 3
+  },
+  "niv": 4,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "arrosoir": {
+  "mat": {
+   "argile": 4,
+   "bois": 1
+  },
+  "niv": 4,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "canne": {
+  "mat": {
+   "branche": 4,
+   "fibre": 4
+  },
+  "niv": 5,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pioche": {
+  "mat": {
+   "bois": 4,
+   "caillou": 5
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "filet": {
+  "mat": {
+   "branche": 3,
+   "fibre": 6
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "engrais": {
+  "mat": {
+   "champignon": 1,
+   "fibre": 2
+  },
+  "niv": 4,
+  "n": 3,
+  "lieu": "etabli"
+ },
+ "grand_sac": {
+  "mat": {
+   "fibre": 12,
+   "bois": 4
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "sac_infini": {
+  "mat": {
+   "fibre": 20,
+   "cristal": 2
+  },
+  "niv": 15,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "perle_reve": {
+  "mat": {
+   "poussiere_etoile": 1,
+   "coquillage_nacre": 1
+  },
+  "niv": 13,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_pommier": {
+  "mat": {
+   "pomme": 3,
+   "engrais": 1
+  },
+  "niv": 5,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_cerisier": {
+  "mat": {
+   "branche": 4,
+   "engrais": 2
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_sapin": {
+  "mat": {
+   "branche": 4,
+   "engrais": 1
+  },
+  "niv": 5,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_palmier": {
+  "mat": {
+   "noix_coco": 2,
+   "engrais": 1
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_poirier": {
+  "mat": {
+   "poire": 3,
+   "engrais": 1
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_oranger": {
+  "mat": {
+   "orange": 3,
+   "engrais": 1
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_pecher": {
+  "mat": {
+   "peche": 3,
+   "engrais": 1
+  },
+  "niv": 10,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pousse_citronnier": {
+  "mat": {
+   "citron": 3,
+   "engrais": 1
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "compote": {
+  "mat": {
+   "pomme": 3
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "pain": {
+  "mat": {
+   "ble": 4
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "salade_composee": {
+  "mat": {
+   "salade": 1,
+   "tomate": 1,
+   "carotte": 1
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "the_fleurs": {
+  "mat": {
+   "marguerite": 3
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "soupe_courge": {
+  "mat": {
+   "courge": 1,
+   "carotte": 1
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "confiture": {
+  "mat": {
+   "fraise": 4
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "jus_orange": {
+  "mat": {
+   "orange": 3
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "limonade": {
+  "mat": {
+   "citron": 3
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "poisson_grille": {
+  "mat": {
+   "@poisson": 1,
+   "citron": 1
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "tarte_pomme": {
+  "mat": {
+   "pomme": 3,
+   "ble": 2
+  },
+  "niv": 10,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "gratin": {
+  "mat": {
+   "pomme_de_terre": 3,
+   "tomate": 1
+  },
+  "niv": 10,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "crepes": {
+  "mat": {
+   "ble": 3,
+   "citron": 1
+  },
+  "niv": 10,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "chocolat_chaud": {
+  "mat": {
+   "noix_coco": 1,
+   "ble": 2
+  },
+  "niv": 10,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "brochette": {
+  "mat": {
+   "tomate": 1,
+   "mais": 1,
+   "carotte": 1
+  },
+  "niv": 11,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "glace": {
+  "mat": {
+   "fraise": 2,
+   "flocon": 2
+  },
+  "niv": 12,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "gateau_etoile": {
+  "mat": {
+   "ble": 3,
+   "fraise": 2,
+   "poussiere_etoile": 1
+  },
+  "niv": 14,
+  "n": 1,
+  "lieu": "cuisine"
+ }
+}

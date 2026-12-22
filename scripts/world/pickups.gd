@@ -1,17 +1,20 @@
 class_name Pickups
 extends Node3D
-## Ce qui se ramasse : coquillages, branches, champignons, fleurs et fruits des arbres.
+## Ce qui se ramasse : coquillages, branches, champignons, fruits, bûches, minerais.
 ## Le contenu du jour est tiré d'une graine : seules les choses déjà prises sont enregistrées.
 
 signal picked(id: String, count: int)
 
-const SHORE := [["coquillage_spirale", 30], ["coquillage_eventail", 28], ["etoile_de_mer", 15], ["bois_flotte", 15], ["coquillage_nacre", 6], ["noix_coco", 6]]
-const DROPS := [["branche", 62], ["caillou", 38]]
-const FRUIT := {"pommier": "pomme", "palmier": "noix_coco"}
+const SHORE := [["coquillage_spirale", 29], ["coquillage_eventail", 27], ["etoile_de_mer", 14], ["bois_flotte", 14], ["coquillage_nacre", 6], ["noix_coco", 6], ["bouteille", 4]]
+const DROPS := [["branche", 44], ["caillou", 27], ["fibre", 21], ["argile", 8]]
 const APPLE_SPOTS := [Vector3(0.95, 2.02, 0.62), Vector3(-0.95, 2.10, 0.52), Vector3(0.18, 1.92, -1.05)]
 const COCO_SPOTS := [Vector3(0.95, 2.62, 0.34), Vector3(0.62, 2.60, -0.12)]
+const ROCK := [["caillou", 46], ["argile", 22], ["minerai", 26], ["cristal", 6]]
+const ROCK_HITS := 4                 ## coups utiles par rocher et par jour
+const WOOD_HITS := 3                 ## bûches par arbre et par jour
 
 var world: IslandWorld
+var nature: Nature
 var walk: WalkMap
 var inter: Interactions
 var fx: Effects
@@ -20,15 +23,14 @@ var shadows := false
 var viewer: Node3D                   ## le joueur, pour savoir quel arbre le cache
 var _next_check := 0.0
 var _holder: Node3D
-var _tree_inter := {}
 var _fruit_nodes := {}
 var _nacre: StandardMaterial3D
-var _bob: Array[Node3D] = []
 var _t := 0.0
 
 
-func build(w: IslandWorld, wm: WalkMap, it: Interactions, e: Effects) -> void:
+func build(w: IslandWorld, n: Nature, wm: WalkMap, it: Interactions, e: Effects) -> void:
 	world = w
+	nature = n
 	walk = wm
 	inter = it
 	fx = e
@@ -39,15 +41,9 @@ func build(w: IslandWorld, wm: WalkMap, it: Interactions, e: Effects) -> void:
 	_nacre.emission_enabled = true
 	_nacre.emission = Color("#6a5f8c")
 	_nacre.emission_energy_multiplier = 0.4
-	for i in world.trees.size():
-		var t := world.trees[i]
-		var kind: String = t.get_meta("type")
-		_tree_inter[i] = inter.add(Interactable.make("arbre", t.position, 1.15, "Secouer", "arbre", {"tree": i, "type": kind}, 0))
-	refresh()
 
 
-func refresh() -> void:
-	## (Re)remplit l'île selon le jour et ce qui a déjà été pris.
+func clear() -> void:
 	if _holder:
 		for c in _holder.get_children():
 			if c.has_meta("inter"):
@@ -56,37 +52,24 @@ func refresh() -> void:
 	_holder = Node3D.new()
 	_holder.name = "Ramassage"
 	add_child(_holder)
-	_bob.clear()
 	_fruit_nodes.clear()
-	var st: Dictionary = Jeu.state.world
+
+
+func refresh() -> void:
+	## (Re)remplit l'île selon le jour et ce qui a déjà été pris.
+	clear()
+	var st: Dictionary = Jeu.monde.pris
 	var rng := RandomNumberGenerator.new()
-	rng.seed = int(st.seed) * 1000 + Clock.day * 17 + 5
+	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.day * 17 + 5
 	var L := world.data.layout
-	_spread(rng, L.rivage, 17, SHORE, "shore", st)
-	_spread(rng, L.trouvailles, 13, DROPS, "drops", st)
+	_spread(rng, L.rivage, 17, SHORE, "rivage", st)
+	_spread(rng, L.trouvailles, 13, DROPS, "trouvailles", st)
 	var mush := []
 	for m in L.champignons:
 		mush.append([m.x, m.z])
-	_spread(rng, mush, 5, [["champignon", 1]], "mushrooms", st)
-	for i in world.flower_slots:
-		var s: Array = world.flower_slots[i]
-		var taken: bool = _has(st.flowers, i)
-		(s[0] as MultiMeshInstance3D).multimesh.set_instance_transform(s[1], Transform3D(Basis.from_scale(Vector3.ONE * 0.001), s[2].origin) if taken else s[2])
-		if not taken:
-			var f: Dictionary = L.fleurs[i]
-			var it := inter.add(Interactable.make("fleur", s[2].origin, 0.85, "Cueillir", "main", {"id": f.t, "slot": i}, 0))
-			var mark := Node.new()
-			mark.set_meta("inter", it)
-			_holder.add_child(mark)
-	for i in world.trees.size():
-		_hang_fruits(i, st)
-
-
-func _has(a: Array, v: int) -> bool:
-	for x in a:
-		if int(x) == v:
-			return true
-	return false
+	_spread(rng, mush, 5, [["champignon", 1]], "champignons", st)
+	for id in nature.trees:
+		hang_fruits(id)
 
 
 func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary) -> void:
@@ -96,27 +79,32 @@ func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key
 		var tmp: int = order[i]
 		order[i] = order[j]
 		order[j] = tmp
-	var total := 0
-	for t in table:
-		total += int(t[1])
 	for k in mini(n, order.size()):
 		var idx: int = order[k]
-		var r := rng.randi_range(0, total - 1)
-		var id: String = table[0][0]
-		for t in table:
-			r -= int(t[1])
-			if r < 0:
-				id = t[0]
-				break
+		var id := draw(rng, table)
 		var yaw := rng.randf() * TAU
-		if not _has(st[key], idx):
-			var p: Array = slots[idx]
+		var p: Array = slots[idx]
+		# un objet posé ou un bâtiment a pu prendre la place
+		if not st[key].has(idx) and not walk.blocked(Vector2(p[0], p[1]), 0.16):
 			_ground_item(id, world.ground_pos(p[0], p[1]), yaw, {"key": key, "slot": idx})
 
 
-func _mesh_node(id: String) -> MeshInstance3D:
+static func draw(rng: RandomNumberGenerator, table: Array) -> String:
+	## Tirage dans une table [[objet, poids], …].
+	var total := 0
+	for t in table:
+		total += int(t[1])
+	var r := rng.randi_range(0, total - 1)
+	for t in table:
+		r -= int(t[1])
+		if r < 0:
+			return t[0]
+	return table[0][0]
+
+
+func mesh_node(id: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = world.meshes[Db.items[id].mesh]
+	mi.mesh = Modeles.item(id)
 	for s in mi.mesh.get_surface_count():
 		var m: Material = mi.mesh.surface_get_material(s)
 		if m and m.resource_name == "nacre":
@@ -135,11 +123,11 @@ func set_detail(with_shadows: bool) -> void:
 
 
 func _ground_item(id: String, p: Vector3, yaw: float, d := {}) -> Node3D:
-	var mi := _mesh_node(id)
+	var mi := mesh_node(id)
 	var n := world.data.normal(p.x, p.z)
 	mi.position = p
 	mi.basis = Basis(Quaternion(Vector3.UP, n)) * Basis(Vector3.UP, yaw)
-	mi.scale = Vector3.ONE * 1.25
+	mi.scale = Vector3.ONE * (1.25 if Db.items[id].glb == "objets" else 0.95)
 	mi.visibility_range_end = 34.0
 	_holder.add_child(mi)
 	var data := {"id": id, "node": mi}
@@ -149,96 +137,176 @@ func _ground_item(id: String, p: Vector3, yaw: float, d := {}) -> Node3D:
 	return mi
 
 
-func _hang_fruits(i: int, st: Dictionary) -> void:
-	var t := world.trees[i]
+func hang_fruits(id: String) -> void:
+	## Accroche les fruits d'un arbre adulte qui n'a pas encore été secoué aujourd'hui.
+	drop_fruit_nodes(id)
+	var t: Node3D = nature.trees[id]
 	var kind: String = t.get_meta("type")
-	if not FRUIT.has(kind) or st.fruits.has(str(i)):
+	if not Nature.FRUIT.has(kind) or not t.get_meta("grown", true) or Jeu.monde.pris.fruits.has(id):
 		return
+	var palm := kind == "palmier"
 	var list := []
-	for s in (APPLE_SPOTS if kind == "pommier" else COCO_SPOTS):
-		var mi := _mesh_node(FRUIT[kind])
-		mi.scale = Vector3.ONE * (1.35 if kind == "pommier" else 1.1)
+	for s in (COCO_SPOTS if palm else APPLE_SPOTS):
+		var mi := mesh_node(Nature.FRUIT[kind])
+		mi.scale = Vector3.ONE * (1.1 if palm else 1.35)
 		mi.visibility_range_end = 32.0
 		mi.visibility_range_begin = 3.2      # le feuillage s'efface près de la caméra, ses fruits aussi
 		_holder.add_child(mi)
 		mi.global_position = t.to_global(s) - Vector3(0, 0.10, 0)
 		list.append(mi)
-	_fruit_nodes[i] = list
+	_fruit_nodes[id] = list
+
+
+func drop_fruit_nodes(id: String) -> void:
+	## Oublie les fruits d'un arbre (arbre retiré ou déplacé).
+	for n in _fruit_nodes.get(id, []):
+		if is_instance_valid(n):
+			n.queue_free()
+	_fruit_nodes.erase(id)
 
 
 # --- actions --------------------------------------------------------------------------------
 
 func take(it: Interactable) -> bool:
-	## Range un objet ou une fleur dans le sac. Renvoie faux si le sac est plein.
+	## Range un objet ou une fleur. Rien n'est perdu : le surplus file à la réserve.
 	var id: String = it.data.id
-	if not Jeu.can_add(id):
-		return false
-	var st: Dictionary = Jeu.state.world
 	if it.kind == "fleur":
-		var i: int = it.data.slot
-		st.flowers.append(i)
-		var s: Array = world.flower_slots[i]
-		(s[0] as MultiMeshInstance3D).multimesh.set_instance_transform(s[1], Transform3D(Basis.from_scale(Vector3.ONE * 0.001), s[2].origin))
+		nature.pick_flower(it.data.slot)
 		fx.burst("petale", it.pos + Vector3(0, 0.3, 0), 7)
 	else:
 		if it.data.has("key"):
-			st[it.data.key].append(it.data.slot)
+			Jeu.monde.pris[it.data.key].append(it.data.slot)
 		var n: Node3D = it.data.node
 		if is_instance_valid(n):
 			n.queue_free()
 		fx.burst("etoile", it.pos + Vector3(0, 0.15, 0), 7)
-	inter.remove(it)
+		inter.remove(it)
 	Jeu.add_item(id, 1)
-	Jeu.state.stats.picked += 1
+	Jeu.gain(1)
+	Jeu.stat("picked")
 	picked.emit(id, 1)
 	return true
 
 
+func _shiver(t: Node3D, player_pos: Vector3, force := 3.4) -> void:
+	var yaw := deg_to_rad(float(Jeu.monde.arbres[t.get_meta("id")].r))
+	var axis := (t.global_position - player_pos).normalized().cross(Vector3.UP)
+	var k := t.scale
+	var tw := create_tween()
+	for i in 6:
+		var a := deg_to_rad(force) * (1.0 - i / 6.0) * (1 if i % 2 == 0 else -1)
+		tw.tween_property(t, "basis", Basis(Quaternion(axis, a) * Quaternion(Vector3.UP, yaw)).scaled_local(k), 0.085)
+	tw.tween_property(t, "basis", Basis(Vector3.UP, yaw).scaled_local(k), 0.08)
+
+
 func shake(it: Interactable, player_pos: Vector3) -> String:
 	## Secoue un arbre : fait tomber ce qu'il porte. Renvoie une courte phrase s'il ne porte rien.
-	var i: int = it.data.tree
-	var t := world.trees[i]
+	var id: String = it.data.tree
+	var t: Node3D = nature.trees[id]
 	var kind: String = it.data.type
-	var tw := create_tween()
-	var axis := (t.global_position - player_pos).normalized().cross(Vector3.UP)
-	for k in 6:
-		var a := deg_to_rad(3.4) * (1.0 - k / 6.0) * (1 if k % 2 == 0 else -1)
-		tw.tween_property(t, "quaternion", Quaternion(axis, a) * Quaternion(Vector3.UP, deg_to_rad(world.data.layout.arbres[i].r)), 0.085)
-	tw.tween_property(t, "quaternion", Quaternion(Vector3.UP, deg_to_rad(world.data.layout.arbres[i].r)), 0.08)
+	_shiver(t, player_pos)
 	var top := t.global_position + Vector3(0, 2.2 * t.scale.y, 0)
-	fx.burst("petale" if kind == "cerisier" else "feuille", top, 16)
+	fx.burst("petale" if kind == "cerisier" else "feuille", top, 16 if t.get_meta("grown", true) else 5)
 	Son.play("arbre", -3.0)
 	Settings.vibrate(30)
-	var st: Dictionary = Jeu.state.world
-	if _fruit_nodes.has(i):
-		st.fruits[str(i)] = 1
-		var list: Array = _fruit_nodes[i]
-		_fruit_nodes.erase(i)
+	if not t.get_meta("grown", true):
+		return "Il est encore tout petit. %s." % it.label
+	var st: Dictionary = Jeu.monde.pris
+	if _fruit_nodes.has(id):
+		st.fruits[id] = 1
+		var list: Array = _fruit_nodes[id]
+		_fruit_nodes.erase(id)
 		for n in list.size():
-			_drop_fruit(list[n], FRUIT[kind], t.global_position, player_pos, n, list.size())
+			_drop(list[n], Nature.FRUIT[kind], t.global_position, player_pos, n, list.size())
 		return ""
-	if not st.fruits.has(str(i)):
-		st.fruits[str(i)] = 1
+	if not st.fruits.has(id):
+		st.fruits[id] = 1
 		var rng := RandomNumberGenerator.new()
-		rng.seed = int(st.seed) * 31 + Clock.day * 101 + i * 7
+		rng.seed = hash("%s|%d|%d" % [id, int(Jeu.monde.graine), Clock.day])
 		var r := rng.randf()
-		var id := ""
-		if kind == "sapin" and r < 0.45:
-			id = "branche"
-		elif Clock.is_between(20.5, 5.0) and r > 0.90:
-			id = "poussiere_etoile"
-		elif kind == "cerisier" and r < 0.18:
-			id = "branche"
-		if id != "":
-			var mi := _mesh_node(id)
-			_holder.add_child(mi)
-			mi.global_position = top
-			_drop_fruit(mi, id, t.global_position, player_pos, 0, 1)
+		var got := ""
+		var star := 0.90 if not Jeu.open("poussiere") else 0.82
+		if Clock.is_between(20.5, 5.0) and r > star:
+			got = "poussiere_etoile"
+		elif kind == "sapin" and r < 0.45:
+			got = "branche"
+		elif kind == "cerisier" and r < 0.40:
+			got = "cerise" if r < 0.22 else "branche"
+		if got != "":
+			let_fall(got, top, t.global_position, player_pos)
 			return ""
 	return "Quelques feuilles tombent en dansant."
 
 
-func _drop_fruit(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vector3, k: int, n: int) -> void:
+func let_fall(id: String, from: Vector3, trunk: Vector3, player_pos: Vector3, k := 0, n := 1) -> void:
+	## Fait tomber un objet d'un point en hauteur jusqu'au sol, près du joueur.
+	var mi := mesh_node(id)
+	_holder.add_child(mi)
+	mi.global_position = from
+	_drop(mi, id, trunk, player_pos, k, n)
+
+
+func wood_left(id: String) -> int:
+	return maxi(0, WOOD_HITS - int(Jeu.monde.pris.bois.get(id, 0)))
+
+
+func chop(it: Interactable, player_pos: Vector3) -> String:
+	## Un coup de hache : une bûche tombe, l'arbre reste debout. Trois par arbre et par jour.
+	var id: String = it.data.tree
+	var t: Node3D = nature.trees[id]
+	_shiver(t, player_pos, 2.0)
+	fx.burst("feuille", t.global_position + Vector3(0, 1.9 * t.scale.y, 0), 6)
+	Son.play("hache", -4.0, randf_range(0.94, 1.06))
+	Settings.vibrate(35)
+	if wood_left(id) <= 0:
+		return "Cet arbre a assez donné pour aujourd'hui."
+	Jeu.monde.pris.bois[id] = int(Jeu.monde.pris.bois.get(id, 0)) + 1
+	let_fall("bois", t.global_position + Vector3(0, 0.9, 0), t.global_position, player_pos, WOOD_HITS - wood_left(id), WOOD_HITS)
+	Jeu.gain(1)
+	return ""
+
+
+func rock_left(id: String) -> int:
+	return maxi(0, ROCK_HITS - int(Jeu.monde.pris.rochers.get(id, 0)))
+
+
+func mine(it: Interactable, player_pos: Vector3) -> String:
+	## Un coup de pioche : le contenu dépend du rocher et du jour, jamais du nombre d'essais.
+	var id: String = it.data.id
+	fx.burst("etincelle", it.pos + Vector3(0, 0.45, 0), 8)
+	Son.play("pioche", -4.0, randf_range(0.92, 1.08))
+	Settings.vibrate(40)
+	if rock_left(id) <= 0:
+		return "Ce rocher se repose jusqu'à demain."
+	var n := int(Jeu.monde.pris.rochers.get(id, 0))
+	Jeu.monde.pris.rochers[id] = n + 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s|%d|%d|%d" % [id, int(Jeu.monde.graine), Clock.day, n])
+	let_fall(draw(rng, ROCK), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
+	Jeu.gain(1)
+	return ""
+
+
+func rummage(it: Interactable, player_pos: Vector3) -> String:
+	## Fouille un buisson : un peu de fibre chaque jour.
+	var id: String = it.data.id
+	fx.burst("feuille", it.pos + Vector3(0, 0.6, 0), 9)
+	Son.play("arbre", -7.0, 1.35)
+	var b: Node3D = nature.bushes[id]
+	var k := b.scale
+	var tw := create_tween()
+	for i in 4:
+		tw.tween_property(b, "scale", k * Vector3(1.0 + 0.05 * (1 if i % 2 == 0 else -1), 1.0 - 0.05 * (1 if i % 2 == 0 else -1), 1.0), 0.07)
+	tw.tween_property(b, "scale", k, 0.07)
+	if Jeu.monde.pris.buissons.has(id):
+		return "Il n'y a plus que des feuilles, et un oiseau vexé."
+	Jeu.monde.pris.buissons[id] = 1
+	for i in 2:
+		let_fall("fibre", it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, i, 2)
+	return ""
+
+
+func _drop(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vector3, k: int, n: int) -> void:
 	var to_p := Vector2(player_pos.x - trunk.x, player_pos.z - trunk.z).normalized()
 	var spot := Vector2.INF
 	for tries in 14:
@@ -252,6 +320,8 @@ func _drop_fruit(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vec
 	var g := Vector3(spot.x, walk.height(spot.x, spot.y), spot.y)
 	var start := mi.global_position
 	mi.visibility_range_end = 0.0
+	mi.visibility_range_begin = 0.0
+	mi.visible = true
 	var tw := create_tween()
 	tw.tween_interval(0.20 + k * 0.09)
 	tw.tween_method(func(f: float) -> void:
@@ -280,19 +350,17 @@ func _hide_fruits() -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or viewer == null:
 		return
-	for i in _fruit_nodes:
-		var t := world.trees[i]
-		var show := t.position.distance_squared_to(cam.global_position) > 220.0 or not IslandWorld.tree_in_the_way(t, cam.global_position, viewer.global_position)
-		for f in _fruit_nodes[i]:
+	for id in _fruit_nodes:
+		var t: Node3D = nature.trees.get(id)
+		if t == null:
+			continue
+		var show := t.visible and (t.position.distance_squared_to(cam.global_position) > 220.0 or not IslandWorld.tree_in_the_way(t, cam.global_position, viewer.global_position))
+		for f in _fruit_nodes[id]:
 			if is_instance_valid(f):
 				f.visible = show
 
 
 func new_day() -> void:
-	var st: Dictionary = Jeu.state.world
-	st.flowers = []
-	st.shore = []
-	st.drops = []
-	st.mushrooms = []
-	st.fruits = {}
+	Jeu.monde.pris = Monde.PRIS.duplicate(true)
+	nature.new_day()
 	refresh()

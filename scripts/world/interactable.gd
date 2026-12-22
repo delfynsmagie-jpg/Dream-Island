@@ -11,6 +11,7 @@ var priority := 0
 var enabled := true
 var stand := Vector2.INF   ## endroit conseillé où se placer (facultatif)
 var data := {}
+var extra: Array = []      ## actions secondaires proposées à côté du bouton : [[genre, texte, icône], …]
 
 
 static func make(k: String, p: Vector3, r: float, text: String, ic: String, d := {}, prio := 0) -> Interactable:

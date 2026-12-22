@@ -280,8 +280,44 @@ def sfx():
     return S
 
 
+def sfx2():
+    """Bruits des outils, de la construction, de la peche, des commerces et du temps qu'il fait."""
+    S = {}; t = lambda d: np.arange(int(d * SR)) / SR; nz = lambda x: rng.normal(size=len(x))
+    knock = lambda x, f0, k: np.sin(2 * np.pi * f0 * x) * np.exp(-x * k)
+    x = t(0.30); S["hache"] = fade(norm(knock(x, 205, 30) + 0.6 * knock(x, 560, 55) + bp(nz(x), 700, 3400) * np.exp(-x * 75) * 0.9 + bp(nz(x), 1500, 5000) * np.exp(-((x - 0.10) * 40) ** 2) * 0.12, 0.75))
+    x = t(0.45); S["pioche"] = fade(norm(knock(x, 1850, 14) * 0.30 + knock(x, 2960, 20) * 0.20 + knock(x, 330, 45) * 0.7 + bp(nz(x), 1800, 6500) * np.exp(-x * 60) * 0.8 + bp(nz(x), 700, 2600) * np.exp(-((x - 0.13) * 26) ** 2) * 0.16, 0.7))
+    x = t(0.26); S["marteau"] = fade(norm(knock(x, 420, 38) + 0.5 * knock(x, 1130, 48) + bp(nz(x), 900, 3800) * np.exp(-x * 110) * 0.7, 0.7))
+    x = t(0.24); S["poser"] = fade(norm(knock(x, 190 , 26) + 0.45 * knock(x, 470, 45) + lp(nz(x), 1100) * np.exp(-x * 65) * 0.6, 0.62)); S["ranger"] = bell_run([79, 72], 0.06, 0.25, kalimba, 0.1); S["tourner"] = fade(norm(knock(t(0.09), 640, 60) + 0.4 * knock(t(0.09), 1280, 80), 0.35))
+    x = t(0.42); S["creuser"] = fade(norm(bp(nz(x), 300, 1900) * (np.exp(-((x - 0.06) * 22) ** 2) + 0.7 * np.exp(-((x - 0.25) * 17) ** 2)) + knock(x, 120, 22) * 0.4, 0.6))
+    x = t(0.16); S["pinceau"] = fade(norm(bp(nz(x), 1100, 4200) * np.sin(np.pi * x / 0.16) ** 1.3 + knock(x, 230, 40) * 0.35, 0.34)); x = t(0.5); S["terrain"] = fade(norm(lp(nz(x), 420) * np.sin(np.pi * x / 0.5) ** 1.2 + bp(nz(x), 500, 1600) * np.sin(np.pi * x / 0.5) ** 2 * 0.25, 0.6))
+    x = t(1.0); dr = sum(np.sin(2 * np.pi * (rng.uniform(700, 1700) * (x - a) + 900 * (x - a) ** 2)) * np.exp(-(x - a).clip(0) * 55) * (x > a) for a in rng.uniform(0.05, 0.85, 16)); S["arroser"] = fade(norm(bp(nz(x), 1600, 6500) * np.sin(np.pi * x) ** 0.6 * 0.55 + dr * 0.35, 0.5))
+    x = t(0.30); S["semer"] = fade(norm(sum(bp(nz(x), 2200, 7000) * np.exp(-((x - a) * 190) ** 2) for a in (0.03, 0.08, 0.12, 0.18, 0.23)), 0.4)); S["recolter"] = bell_run([74, 79, 83], 0.05, 0.5, kalimba, 0.2)
+    x = t(0.38); S["lancer"] = fade(norm(bp(nz(x), 700, 4200) * np.sin(np.pi * np.clip(x / 0.3, 0, 1)) ** 2.2 + 0.0, 0.40)); x = t(0.42); S["filet"] = fade(norm(bp(nz(x), 500, 2900) * np.sin(np.pi * np.clip(x / 0.34, 0, 1)) ** 2.6, 0.48))
+    x = t(0.24); S["bouchon"] = fade(norm(np.sin(2 * np.pi * (520 * x + 800 * x * x)) * np.exp(-x * 18) + bp(nz(x), 600, 2600) * np.exp(-x * 30) * 0.4, 0.42)); x = t(0.60); ck = sum(knock((x - a).clip(0), 1500 + 130 * (i % 3), 160) * (x > a) for i, a in enumerate(np.arange(0.0, 0.56, 0.042))); S["moulinet"] = fade(norm(ck + bp(nz(x), 2500, 7000) * 0.02, 0.40))
+    S["prise"] = bell_run([67, 72, 76, 79, 84], 0.075, 1.1); S["rate"] = bell_run([69, 65, 60], 0.13, 0.5, kalimba, 0.2); S["songes"] = bell_run([88, 93], 0.05, 0.7, musicbox, 0.3); S["niveau"] = bell_run([60, 64, 67, 72, (76, 72), (79, 76), (84, 79, 72)], 0.105, 2.0)
+    S["succes"] = bell_run([72, 76, 79, (84, 76), (88, 79)], 0.09, 1.4); S["message"] = bell_run([84, 88, 84], 0.09, 0.6, musicbox, 0.3); S["depart"] = bell_run([(60, 67), (64, 72), (67, 76)], 0.16, 1.2, epiano, 0.6); S["tic"] = fade(norm(knock(t(0.06), 1400, 90), 0.4)); S["gong"] = bell_run([(48, 55, 60, 67)], 0.1, 3.0, musicbox, 1.0)
+    x = t(2.6); S["tonnerre"] = fade(norm(lp(nz(x), 150) * (np.exp(-((x - 0.25) * 3.2) ** 2) + 0.7 * np.exp(-((x - 0.95) * 2.0) ** 2) + 0.4 * np.exp(-((x - 1.7) * 1.8) ** 2)) + bp(nz(x), 150, 700) * np.exp(-((x - 0.16) * 9) ** 2) * 0.35, 0.75), 0.02, 0.5)
+    x = t(0.9); ap = sum(bp(nz(x), 900, 3200) * np.exp(-(x - a).clip(0) * 90) * (x > a) * rng.uniform(0.5, 1) for a in np.sort(rng.uniform(0.0, 0.75, 26))); S["bravo"] = fade(norm(ap, 0.45), 0.004, 0.12); x = t(0.7); S["bulle"] = fade(norm(sum(np.sin(2 * np.pi * (f_ * (x - a) + 1400 * (x - a) ** 2)) * np.exp(-(x - a).clip(0) * 26) * (x > a) for a, f_ in ((0.0, 420), (0.14, 560), (0.25, 480), (0.40, 690))), 0.4))
+    x = t(1.1); S["train"] = fade(norm((np.sin(2 * np.pi * 523 * x) + np.sin(2 * np.pi * 659 * x) + 0.8 * np.sin(2 * np.pi * 784 * x)) * np.sin(np.pi * np.clip(x / 1.0, 0, 1)) ** 0.5 * 0.4 + bp(nz(x), 1500, 5000) * 0.10 * np.sin(np.pi * np.clip(x / 1.0, 0, 1)), 0.45), 0.02, 0.2)
+    return S
+
+
+def rain(dur=12):
+    n = int((dur + 1.5) * SR); x = bp(rng.normal(size=(n, 2)), 1100, 9000, 1) * 0.35 + lp(rng.normal(size=(n, 2)), 420) * 0.10
+    for _ in range(int(dur * 120)):
+        i = int(rng.uniform(0, n - 900)); m = int(rng.uniform(140, 520)); tt = np.arange(m) / SR; x[i:i + m, int(rng.integers(2))] += np.sin(2 * np.pi * rng.uniform(1400, 5200) * tt) * np.exp(-tt * rng.uniform(260, 700)) * rng.uniform(0.05, 0.35)
+    return norm(loopable(x), 0.5)
+
+
+def wind(dur=16):
+    n = int((dur + 1.5) * SR); t = np.arange(n) / SR; g = 0.55 + 0.25 * np.sin(2 * np.pi * t / 7.7) + 0.20 * np.sin(2 * np.pi * t / 3.1 + 1.0); x = bp(rng.normal(size=(n, 2)), 180, 900, 1) * g[:, None] + bp(rng.normal(size=(n, 2)), 700, 2200, 1) * (g ** 2)[:, None] * 0.25; return norm(loopable(x), 0.5)
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2"]
+    if "bruits2" in what:
+        for k, v in sfx2().items(): write(k, v, 3, v.ndim == 2 and k not in ("niveau", "succes", "gong", "depart"))
+        write("pluie", rain(), 2); write("vent", wind(), 2)
     if "musique" in what: write("musique_titre", music_title(), 4); write("musique_jour", music_day(), 4); write("musique_nuit", music_night(), 4); write("ocarina", ocarina(), 3, True)
     if "ambiance" in what: write("vagues", waves(), 2); write("oiseaux", birds(), 2); write("grillons", crickets(), 2); write("riviere", water_loop(8, 380, 2600, 26, 0.45), 2); write("cascade", water_loop(7, 220, 5200, 8, 0.6), 2); write("feu", fire(), 2, True)
     if "bruits" in what:
