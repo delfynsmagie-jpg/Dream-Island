@@ -1,0 +1,1521 @@
+{
+ "p_goujon": {
+  "nom": "Goujon",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_goujon",
+  "eaux": [
+   "riviere"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   8,
+   16
+  ],
+  "rarete": 0,
+  "valeur": 24,
+  "ombre": 1,
+  "desc": "Petit, vif, et persuadé d'être un requin.",
+  "n": 1
+ },
+ "p_truite": {
+  "nom": "Truite",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_truite",
+  "eaux": [
+   "riviere"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   4,
+   11
+  ],
+  "meteo": [],
+  "taille_cm": [
+   24,
+   52
+  ],
+  "rarete": 1,
+  "valeur": 90,
+  "ombre": 3,
+  "desc": "Elle remonte le courant en ronchonnant.",
+  "n": 2
+ },
+ "p_carpe": {
+  "nom": "Carpe",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_carpe",
+  "eaux": [
+   "riviere",
+   "lac"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   30,
+   78
+  ],
+  "rarete": 0,
+  "valeur": 60,
+  "ombre": 4,
+  "desc": "Muette. On ne lui a jamais posé de question.",
+  "n": 3
+ },
+ "p_perche": {
+  "nom": "Perche",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_perche",
+  "eaux": [
+   "riviere",
+   "lac"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   8,
+   20
+  ],
+  "meteo": [],
+  "taille_cm": [
+   18,
+   40
+  ],
+  "rarete": 0,
+  "valeur": 42,
+  "ombre": 2,
+  "desc": "Ses rayures sont verticales. Ça l'allonge.",
+  "n": 4
+ },
+ "p_saumon": {
+  "nom": "Saumon",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_saumon",
+  "eaux": [
+   "riviere"
+  ],
+  "saisons": [
+   "automne"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   55,
+   105
+  ],
+  "rarete": 2,
+  "valeur": 260,
+  "ombre": 5,
+  "desc": "Il rentre chez lui. Il a gardé la clé.",
+  "n": 5
+ },
+ "p_anguille": {
+  "nom": "Anguille",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_anguille",
+  "eaux": [
+   "riviere"
+  ],
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   18,
+   6
+  ],
+  "meteo": [],
+  "taille_cm": [
+   40,
+   95
+  ],
+  "rarete": 2,
+  "valeur": 230,
+  "ombre": 4,
+  "desc": "Elle n'a jamais fait un trajet en ligne droite.",
+  "n": 6
+ },
+ "p_brochet": {
+  "nom": "Brochet",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_brochet",
+  "eaux": [
+   "riviere",
+   "lac"
+  ],
+  "saisons": [
+   "printemps",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   6,
+   18
+  ],
+  "meteo": [],
+  "taille_cm": [
+   50,
+   110
+  ],
+  "rarete": 2,
+  "valeur": 210,
+  "ombre": 5,
+  "desc": "Un sourire plein de dents et aucune blague.",
+  "n": 7
+ },
+ "p_ecrevisse": {
+  "nom": "Écrevisse",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_ecrevisse",
+  "eaux": [
+   "riviere"
+  ],
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "heures": [
+   16,
+   23
+  ],
+  "meteo": [],
+  "taille_cm": [
+   7,
+   14
+  ],
+  "rarete": 1,
+  "valeur": 80,
+  "ombre": 1,
+  "desc": "Elle avance à reculons. Elle voit d'où elle vient.",
+  "n": 8
+ },
+ "p_poisson_rouge": {
+  "nom": "Poisson rouge",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_poisson_rouge",
+  "eaux": [
+   "lac",
+   "etang"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   8,
+   20
+  ],
+  "rarete": 1,
+  "valeur": 100,
+  "ombre": 1,
+  "desc": "Il a oublié pourquoi il est là. Toi aussi, parfois.",
+  "n": 9
+ },
+ "p_koi": {
+  "nom": "Carpe koï",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_koi",
+  "eaux": [
+   "lac",
+   "etang"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   5,
+   20
+  ],
+  "meteo": [],
+  "taille_cm": [
+   35,
+   72
+  ],
+  "rarete": 2,
+  "valeur": 380,
+  "ombre": 4,
+  "desc": "Un tableau qui nage.",
+  "n": 10
+ },
+ "p_tanche": {
+  "nom": "Tanche",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_tanche",
+  "eaux": [
+   "lac",
+   "etang"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   22,
+   48
+  ],
+  "rarete": 0,
+  "valeur": 48,
+  "ombre": 3,
+  "desc": "Elle aime la vase. Il en faut pour tous les goûts.",
+  "n": 11
+ },
+ "p_silure": {
+  "nom": "Silure",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_silure",
+  "eaux": [
+   "lac"
+  ],
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   20,
+   5
+  ],
+  "meteo": [],
+  "taille_cm": [
+   90,
+   210
+  ],
+  "rarete": 3,
+  "valeur": 620,
+  "ombre": 6,
+  "desc": "Il dit qu'il a connu le lac tout petit.",
+  "n": 12
+ },
+ "p_axolotl": {
+  "nom": "Axolotl",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_axolotl",
+  "eaux": [
+   "lac",
+   "etang"
+  ],
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [
+   "pluie",
+   "brouillard"
+  ],
+  "taille_cm": [
+   15,
+   28
+  ],
+  "rarete": 3,
+  "valeur": 720,
+  "ombre": 2,
+  "desc": "Il sourit. On ne sait pas depuis quand.",
+  "n": 13
+ },
+ "p_sardine": {
+  "nom": "Sardine",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_sardine",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   10,
+   20
+  ],
+  "rarete": 0,
+  "valeur": 22,
+  "ombre": 1,
+  "desc": "Elle se sent un peu seule sans sa boîte.",
+  "n": 14
+ },
+ "p_maquereau": {
+  "nom": "Maquereau",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_maquereau",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   24,
+   42
+  ],
+  "rarete": 0,
+  "valeur": 40,
+  "ombre": 2,
+  "desc": "Rayé comme un transat.",
+  "n": 15
+ },
+ "p_daurade": {
+  "nom": "Daurade",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_daurade",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   6,
+   20
+  ],
+  "meteo": [],
+  "taille_cm": [
+   25,
+   55
+  ],
+  "rarete": 1,
+  "valeur": 110,
+  "ombre": 3,
+  "desc": "Elle porte une petite couronne dorée. Discrètement.",
+  "n": 16
+ },
+ "p_bar": {
+  "nom": "Bar",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_bar",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   35,
+   80
+  ],
+  "rarete": 0,
+  "valeur": 70,
+  "ombre": 4,
+  "desc": "Non, il ne sert pas à boire.",
+  "n": 17
+ },
+ "p_sole": {
+  "nom": "Sole",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_sole",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   22,
+   48
+  ],
+  "rarete": 1,
+  "valeur": 120,
+  "ombre": 3,
+  "desc": "Plate, mais pleine d'humour.",
+  "n": 18
+ },
+ "p_clown": {
+  "nom": "Poisson-clown",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_clown",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   6,
+   12
+  ],
+  "rarete": 1,
+  "valeur": 130,
+  "ombre": 1,
+  "desc": "Très sérieux, en réalité.",
+  "n": 19
+ },
+ "p_lune": {
+  "nom": "Poisson-lune",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_lune",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   4,
+   21
+  ],
+  "meteo": [],
+  "taille_cm": [
+   120,
+   260
+  ],
+  "rarete": 3,
+  "valeur": 780,
+  "ombre": 6,
+  "desc": "La mer aussi a sa lune. Elle est en dessous.",
+  "n": 20
+ },
+ "p_hippocampe": {
+  "nom": "Hippocampe",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_hippocampe",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   6,
+   14
+  ],
+  "rarete": 2,
+  "valeur": 240,
+  "ombre": 1,
+  "desc": "Il galope très, très lentement.",
+  "n": 21
+ },
+ "p_thon": {
+  "nom": "Thon",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_thon",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   110,
+   240
+  ],
+  "rarete": 3,
+  "valeur": 700,
+  "ombre": 6,
+  "desc": "Une torpille qui a bon caractère.",
+  "n": 22
+ },
+ "p_crabe": {
+  "nom": "Crabe",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_crabe",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   8,
+   18
+  ],
+  "rarete": 1,
+  "valeur": 85,
+  "ombre": 2,
+  "desc": "Il marche de côté pour surprendre.",
+  "n": 23
+ },
+ "p_homard": {
+  "nom": "Homard",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_homard",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   28,
+   60
+  ],
+  "rarete": 2,
+  "valeur": 340,
+  "ombre": 4,
+  "desc": "Bleu de naissance. Ne parle pas de cuisson.",
+  "n": 24
+ },
+ "p_pieuvre": {
+  "nom": "Pieuvre",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_pieuvre",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   35,
+   90
+  ],
+  "rarete": 1,
+  "valeur": 170,
+  "ombre": 3,
+  "desc": "Huit bras, et jamais assez pour les câlins.",
+  "n": 25
+ },
+ "p_meduse": {
+  "nom": "Méduse",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_meduse",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   10,
+   35
+  ],
+  "rarete": 0,
+  "valeur": 34,
+  "ombre": 2,
+  "desc": "Elle danse. Regarde, mais ne touche pas.",
+  "n": 26
+ },
+ "p_raie": {
+  "nom": "Raie",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_raie",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   4,
+   21
+  ],
+  "meteo": [],
+  "taille_cm": [
+   60,
+   150
+  ],
+  "rarete": 2,
+  "valeur": 280,
+  "ombre": 5,
+  "desc": "Elle vole, mais mouillée.",
+  "n": 27
+ },
+ "p_lanterne": {
+  "nom": "Poisson-lanterne",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_lanterne",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   19,
+   5
+  ],
+  "meteo": [],
+  "taille_cm": [
+   18,
+   40
+  ],
+  "rarete": 3,
+  "valeur": 680,
+  "ombre": 3,
+  "desc": "Il a peur du noir. Il s'est débrouillé.",
+  "n": 28
+ },
+ "p_coelacanthe": {
+  "nom": "Cœlacanthe",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_coelacanthe",
+  "eaux": [
+   "mer"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [
+   "pluie",
+   "orage",
+   "neige"
+  ],
+  "taille_cm": [
+   120,
+   190
+  ],
+  "rarete": 3,
+  "valeur": 1200,
+  "ombre": 6,
+  "desc": "On le croyait disparu. Il était juste en retard.",
+  "n": 29
+ },
+ "p_nuage": {
+  "nom": "Poisson-nuage",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_nuage",
+  "eaux": [
+   "mer",
+   "riviere",
+   "lac",
+   "etang"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   4,
+   9
+  ],
+  "meteo": [
+   "brouillard"
+  ],
+  "taille_cm": [
+   20,
+   45
+  ],
+  "rarete": 3,
+  "valeur": 900,
+  "ombre": 3,
+  "desc": "Il est tombé d'un matin. On ne le voit que dans la brume.",
+  "n": 30
+ },
+ "p_aurore": {
+  "nom": "Carpe d'aurore",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_aurore",
+  "eaux": [
+   "lac",
+   "etang"
+  ],
+  "saisons": [
+   "hiver"
+  ],
+  "heures": [
+   20,
+   5
+  ],
+  "meteo": [],
+  "taille_cm": [
+   40,
+   80
+  ],
+  "rarete": 3,
+  "valeur": 1000,
+  "ombre": 4,
+  "desc": "Chaque écaille se souvient d'une nuit d'hiver.",
+  "n": 31
+ },
+ "i_pieride": {
+  "nom": "Piéride",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_pieride",
+  "vie": "fleur",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   6,
+   19
+  ],
+  "rarete": 0,
+  "valeur": 18,
+  "desc": "Un bout de papier qui a décidé de partir.",
+  "n": 1
+ },
+ "i_citron": {
+  "nom": "Papillon citron",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_citron",
+  "vie": "fleur",
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "heures": [
+   6,
+   19
+  ],
+  "rarete": 0,
+  "valeur": 22,
+  "desc": "Le premier du printemps. Il a mis un réveil.",
+  "n": 2
+ },
+ "i_paon": {
+  "nom": "Paon-du-jour",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_paon",
+  "vie": "fleur",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   7,
+   19
+  ],
+  "rarete": 1,
+  "valeur": 70,
+  "desc": "Il te regarde avec des yeux qui ne sont pas des yeux.",
+  "n": 3
+ },
+ "i_machaon": {
+  "nom": "Machaon",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_machaon",
+  "vie": "fleur",
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   8,
+   18
+  ],
+  "rarete": 2,
+  "valeur": 190,
+  "desc": "Il a des queues à sa redingote.",
+  "n": 4
+ },
+ "i_azure": {
+  "nom": "Azuré",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_azure",
+  "vie": "fleur",
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "heures": [
+   8,
+   18
+  ],
+  "rarete": 1,
+  "valeur": 60,
+  "desc": "Un éclat de ciel, petit format.",
+  "n": 5
+ },
+ "i_monarque": {
+  "nom": "Monarque",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_monarque",
+  "vie": "fleur",
+  "saisons": [
+   "automne"
+  ],
+  "heures": [
+   8,
+   17
+  ],
+  "rarete": 1,
+  "valeur": 95,
+  "desc": "Il traverse des continents sur un coup de vent.",
+  "n": 6
+ },
+ "i_papillon_lune": {
+  "nom": "Papillon de lune",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_papillon_lune",
+  "vie": "fleur",
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   21,
+   4
+  ],
+  "rarete": 3,
+  "valeur": 620,
+  "desc": "Il ne vit qu'une semaine. Il ne perd pas une nuit.",
+  "n": 7
+ },
+ "i_givre": {
+  "nom": "Papillon de givre",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_givre",
+  "vie": "fleur",
+  "saisons": [
+   "hiver"
+  ],
+  "heures": [
+   7,
+   18
+  ],
+  "rarete": 2,
+  "valeur": 260,
+  "desc": "Il fond si on lui parle trop chaudement.",
+  "n": 8
+ },
+ "i_coccinelle": {
+  "nom": "Coccinelle",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_coccinelle",
+  "vie": "fleur",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   7,
+   19
+  ],
+  "rarete": 0,
+  "valeur": 20,
+  "desc": "Elle a perdu un point. Elle le cherche.",
+  "n": 9
+ },
+ "i_abeille": {
+  "nom": "Abeille",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_abeille",
+  "vie": "fleur",
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "heures": [
+   7,
+   18
+  ],
+  "rarete": 0,
+  "valeur": 26,
+  "desc": "Elle travaille en chantant. En si bémol.",
+  "n": 10
+ },
+ "i_bourdon": {
+  "nom": "Bourdon",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_bourdon",
+  "vie": "fleur",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   7,
+   19
+  ],
+  "rarete": 0,
+  "valeur": 30,
+  "desc": "Rond, poilu, convaincu d'être aérodynamique.",
+  "n": 11
+ },
+ "i_libellule": {
+  "nom": "Libellule",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_libellule",
+  "vie": "eau",
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   8,
+   19
+  ],
+  "rarete": 1,
+  "valeur": 65,
+  "desc": "Elle s'arrête en plein ciel pour réfléchir.",
+  "n": 12
+ },
+ "i_libellule_rouge": {
+  "nom": "Libellule rouge",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_libellule_rouge",
+  "vie": "eau",
+  "saisons": [
+   "automne"
+  ],
+  "heures": [
+   8,
+   18
+  ],
+  "rarete": 1,
+  "valeur": 90,
+  "desc": "Elle annonce la fin des glaces.",
+  "n": 13
+ },
+ "i_sauterelle": {
+  "nom": "Sauterelle",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_sauterelle",
+  "vie": "sol",
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   8,
+   19
+  ],
+  "rarete": 0,
+  "valeur": 24,
+  "desc": "Toujours un bond d'avance.",
+  "n": 14
+ },
+ "i_grillon": {
+  "nom": "Grillon",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_grillon",
+  "vie": "sol",
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   18,
+   5
+  ],
+  "rarete": 0,
+  "valeur": 28,
+  "desc": "Musicien de nuit, cherche public.",
+  "n": 15
+ },
+ "i_cigale": {
+  "nom": "Cigale",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_cigale",
+  "vie": "tronc",
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   8,
+   18
+  ],
+  "rarete": 1,
+  "valeur": 55,
+  "desc": "Elle ne sait faire qu'un bruit, mais elle y croit.",
+  "n": 16
+ },
+ "i_scarabee": {
+  "nom": "Scarabée doré",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_scarabee",
+  "vie": "tronc",
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   18,
+   6
+  ],
+  "rarete": 2,
+  "valeur": 240,
+  "desc": "Il brille même quand il fait semblant de rien.",
+  "n": 17
+ },
+ "i_lucane": {
+  "nom": "Lucane",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_lucane",
+  "vie": "tronc",
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   18,
+   6
+  ],
+  "rarete": 2,
+  "valeur": 280,
+  "desc": "De grandes pinces, un grand timide.",
+  "n": 18
+ },
+ "i_rhinoceros": {
+  "nom": "Scarabée-rhinocéros",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_rhinoceros",
+  "vie": "tronc",
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   19,
+   6
+  ],
+  "rarete": 3,
+  "valeur": 460,
+  "desc": "Le plus fort du monde. À sa taille.",
+  "n": 19
+ },
+ "i_hanneton": {
+  "nom": "Hanneton",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_hanneton",
+  "vie": "tronc",
+  "saisons": [
+   "printemps"
+  ],
+  "heures": [
+   17,
+   23
+  ],
+  "rarete": 0,
+  "valeur": 32,
+  "desc": "Il vole comme on tombe dans un escalier.",
+  "n": 20
+ },
+ "i_luciole": {
+  "nom": "Luciole",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_luciole",
+  "vie": "nuit",
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   20,
+   3
+  ],
+  "rarete": 1,
+  "valeur": 85,
+  "desc": "Une étoile qui a préféré l'herbe.",
+  "n": 21
+ },
+ "i_mante": {
+  "nom": "Mante",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_mante",
+  "vie": "fleur",
+  "saisons": [
+   "automne"
+  ],
+  "heures": [
+   8,
+   18
+  ],
+  "rarete": 1,
+  "valeur": 100,
+  "desc": "Elle prie. Personne ne sait pour quoi.",
+  "n": 22
+ },
+ "i_phasme": {
+  "nom": "Phasme",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_phasme",
+  "vie": "tronc",
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "rarete": 2,
+  "valeur": 170,
+  "desc": "Tu l'as déjà vu. Tu as cru que c'était une brindille.",
+  "n": 23
+ },
+ "i_escargot": {
+  "nom": "Escargot",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_escargot",
+  "vie": "pluie",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "rarete": 0,
+  "valeur": 26,
+  "desc": "Il arrive.",
+  "n": 24
+ },
+ "f_ammonite": {
+  "nom": "Ammonite",
+  "genre": "f",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_ammonite",
+  "rarete": 0,
+  "valeur": 90,
+  "desc": "Elle s'est enroulée pour se protéger du temps. Ça a marché.",
+  "n": 1
+ },
+ "f_trilobite": {
+  "nom": "Trilobite",
+  "genre": "m",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_trilobite",
+  "rarete": 1,
+  "valeur": 160,
+  "desc": "Il a vu les premières vagues. Il les trouvait déjà froides.",
+  "n": 2
+ },
+ "f_dent_geante": {
+  "nom": "Dent géante",
+  "genre": "f",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_dent_geante",
+  "rarete": 0,
+  "valeur": 110,
+  "desc": "La petite souris n'est jamais passée. Trop peur.",
+  "n": 3
+ },
+ "f_feuille_fossile": {
+  "nom": "Fougère de pierre",
+  "genre": "f",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_feuille_fossile",
+  "rarete": 0,
+  "valeur": 80,
+  "desc": "Une feuille d'automne, il y a trois cents millions d'automnes.",
+  "n": 4
+ },
+ "f_poisson_fossile": {
+  "nom": "Poisson de pierre",
+  "genre": "m",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_poisson_fossile",
+  "rarete": 1,
+  "valeur": 170,
+  "desc": "Il nage encore, mais très lentement.",
+  "n": 5
+ },
+ "f_oeuf_fossile": {
+  "nom": "Œuf fossile",
+  "genre": "m",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_oeuf_fossile",
+  "rarete": 1,
+  "valeur": 200,
+  "desc": "Il éclora peut-être. Personne n'ose s'asseoir dessus.",
+  "n": 6
+ },
+ "f_empreinte": {
+  "nom": "Empreinte",
+  "genre": "f",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_empreinte",
+  "rarete": 0,
+  "valeur": 95,
+  "desc": "Quelqu'un de très grand est passé. Il allait par là.",
+  "n": 7
+ },
+ "f_ambre": {
+  "nom": "Ambre",
+  "genre": "m",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_ambre",
+  "rarete": 2,
+  "valeur": 320,
+  "desc": "Une goutte de soleil avec un moustique dedans.",
+  "n": 8
+ },
+ "f_crane_reveur": {
+  "nom": "Crâne du Rêveur",
+  "genre": "m",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_crane_reveur",
+  "rarete": 2,
+  "valeur": 420,
+  "desc": "Première pièce du grand squelette du musée. Il a l'air de bonne humeur.",
+  "n": 9
+ },
+ "f_vertebre": {
+  "nom": "Vertèbre du Rêveur",
+  "genre": "f",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_vertebre",
+  "rarete": 1,
+  "valeur": 260,
+  "desc": "Une parmi cent douze. Quasar les a comptées.",
+  "n": 10
+ },
+ "f_griffe": {
+  "nom": "Griffe du Rêveur",
+  "genre": "f",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_griffe",
+  "rarete": 1,
+  "valeur": 280,
+  "desc": "Pour se gratter, pas pour griffer. C'est ce qu'il disait.",
+  "n": 11
+ },
+ "f_os_long": {
+  "nom": "Fémur du Rêveur",
+  "genre": "m",
+  "type": "fossile",
+  "glb": "faune",
+  "mesh": "f_os_long",
+  "rarete": 1,
+  "valeur": 270,
+  "desc": "Aubin a voulu le lancer. Quasar s'est évanoui.",
+  "n": 12
+ }
+}

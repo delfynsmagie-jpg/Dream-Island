@@ -16,6 +16,7 @@ const TEX_DETAIL := preload("res://assets/textures/sol_details.png")
 const TEX_VAGUES := preload("res://assets/textures/eau_vagues.png")
 const TEX_CARTE := preload("res://assets/textures/ile_eau.png")
 const CELL := 18.0
+const FAMILLE := {"cerisier": 1, "sapin": 2, "palmier": 2}    ## saisons : cerisier à part, arbres toujours verts
 const CROWN := 2.0                   ## rayon moyen d'une couronne d'arbre, en mètres
 const GRASS_HALF := 46.0
 const GRASS_CELLS := 6
@@ -28,6 +29,7 @@ var sea_mat: ShaderMaterial
 var sol_mat: ShaderMaterial
 var objet_mat: ShaderMaterial
 var leaf_mat: ShaderMaterial
+var _leaf_kinds := {}
 var bush_mat: ShaderMaterial
 var leaf_far_mat: ShaderMaterial        ## arbres lointains et ombres : sans trou, plus rapide
 var bush_far_mat: ShaderMaterial
@@ -57,6 +59,10 @@ func _load_meshes() -> void:
 	leaf_far_mat = ShaderMaterial.new()
 	leaf_far_mat.shader = SH_LEAF_FAR
 	leaf_far_mat.set_shader_parameter("couronne", CROWN)
+	for k in [1, 2]:
+		_leaf_kinds[k] = [leaf_mat.duplicate(), leaf_far_mat.duplicate()]
+		for m: ShaderMaterial in _leaf_kinds[k]:
+			m.set_shader_parameter("espece", float(k))
 	bush_far_mat = ShaderMaterial.new()
 	bush_far_mat.shader = SH_LEAF_FAR
 	objet_mat = ShaderMaterial.new()
@@ -134,10 +140,11 @@ func _plant(node: Node3D, kind: String) -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = v
 		mi.mesh = meshes[kind + ("" if v == "Pres" else "_loin")]
-		if v == "Pres":
-			mi.material_override = bush_mat if kind.begins_with("buisson") else leaf_mat
+		var near: int = 0 if v == "Pres" else 1
+		if kind.begins_with("buisson"):
+			mi.material_override = [bush_mat, bush_far_mat][near]
 		else:
-			mi.material_override = bush_far_mat if kind.begins_with("buisson") else leaf_far_mat
+			mi.material_override = _leaf_kinds.get(FAMILLE.get(kind, 0), [leaf_mat, leaf_far_mat])[near]
 		mi.layers = 1 | 2
 		if v == "Ombre":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

@@ -1,0 +1,163 @@
+{
+ "fleurs": {
+  "nom": "Fête des fleurs",
+  "jour": 4,
+  "heures": [
+   9,
+   20
+  ],
+  "icone": "fleur",
+  "couleur": "#f29bb0",
+  "hote": "brume",
+  "lieu": "place",
+  "desc": "Brume compte les couleurs. Chacun montre ses plus jolies fleurs, et l'île entière sent bon.",
+  "regle": "Offre des fleurs à Brume : trois couleurs différentes suffisent.",
+  "objectif": {
+   "genre": "fleurs",
+   "n": 3
+  },
+  "gain": {
+   "objet": "arche_fleurie",
+   "songes": 300,
+   "eclats": 60
+  }
+ },
+ "peche": {
+  "nom": "Concours de pêche",
+  "jour": 10,
+  "heures": [
+   9,
+   19
+  ],
+  "icone": "poisson",
+  "couleur": "#5b9be0",
+  "hote": "neree",
+  "lieu": "ponton",
+  "desc": "Nérée sort son mètre ruban. Le plus petit poisson compte aussi : il a fait de son mieux.",
+  "regle": "Pêche cinq poissons dans la journée, où tu veux.",
+  "objectif": {
+   "genre": "peche",
+   "n": 5
+  },
+  "gain": {
+   "objet": "aquarium",
+   "songes": 350,
+   "eclats": 60
+  }
+ },
+ "musique": {
+  "nom": "Fête de la musique",
+  "jour": 13,
+  "heures": [
+   16,
+   23
+  ],
+  "icone": "note",
+  "couleur": "#8c6fd8",
+  "hote": "clapotine",
+  "lieu": "place",
+  "desc": "On chante, on tape sur des casseroles, et si l'on ne sait pas danser, on danse quand même.",
+  "regle": "Danse avec trois habitants.",
+  "objectif": {
+   "genre": "danse",
+   "n": 3
+  },
+  "gain": {
+   "objet": "gramophone",
+   "songes": 300,
+   "eclats": 60
+  }
+ },
+ "recoltes": {
+  "nom": "Marché des récoltes",
+  "jour": 17,
+  "heures": [
+   9,
+   19
+  ],
+  "icone": "potager",
+  "couleur": "#e8883a",
+  "hote": "honore",
+  "lieu": "place",
+  "desc": "Honoré goûte tout. Deux fois. Pour être juste.",
+  "regle": "Apporte trois récoltes ou fruits différents.",
+  "objectif": {
+   "genre": "recoltes",
+   "n": 3
+  },
+  "gain": {
+   "objet": "panier_moisson",
+   "songes": 400,
+   "eclats": 60
+  }
+ },
+ "lanternes": {
+  "nom": "Nuit des lanternes",
+  "jour": 20,
+  "heures": [
+   18,
+   24
+  ],
+  "icone": "lampe",
+  "couleur": "#f2b33d",
+  "hote": "aubin",
+  "lieu": "place",
+  "desc": "On allume une lumière pour chaque belle chose de l'année. Le ciel répond parfois.",
+  "regle": "Trouve les six lanternes cachées sur l'île.",
+  "objectif": {
+   "genre": "lanternes",
+   "n": 6
+  },
+  "gain": {
+   "objet": "lampions",
+   "songes": 350,
+   "eclats": 60
+  }
+ },
+ "neige": {
+  "nom": "Fête des flocons",
+  "jour": 24,
+  "heures": [
+   9,
+   23
+  ],
+  "icone": "neige",
+  "couleur": "#7cc4ea",
+  "hote": "boreal",
+  "lieu": "place",
+  "desc": "Chacun prépare un paquet pour quelqu'un d'autre. Même Boréal met un pull. Il est affreux. Il l'adore.",
+  "regle": "Offre un cadeau à trois habitants.",
+  "objectif": {
+   "genre": "cadeaux",
+   "n": 3
+  },
+  "gain": {
+   "objet": "sapin_lumineux",
+   "songes": 400,
+   "eclats": 60
+  }
+ },
+ "voeux": {
+  "nom": "Nuit des vœux",
+  "jour": 28,
+  "heures": [
+   18,
+   24
+  ],
+  "icone": "etoile",
+  "couleur": "#6b56b8",
+  "hote": "quasar",
+  "lieu": "belvedere",
+  "desc": "La dernière nuit de l'année, le ciel laisse tomber ses étoiles en trop.",
+  "regle": "Attrape cinq étoiles filantes, la nuit.",
+  "objectif": {
+   "genre": "etoiles",
+   "n": 5
+  },
+  "gain": {
+   "objet": "telescope",
+   "songes": 400,
+   "eclats": 80
+  }
+ }
+}

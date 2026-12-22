@@ -197,7 +197,8 @@ func take(it: Interactable) -> bool:
 
 func _shiver(t: Node3D, player_pos: Vector3, force := 3.4) -> void:
 	var yaw := deg_to_rad(float(Jeu.monde.arbres[t.get_meta("id")].r))
-	var axis := (t.global_position - player_pos).normalized().cross(Vector3.UP)
+	var away := t.global_position - player_pos
+	var axis := Vector3(away.x, 0, away.z).normalized().cross(Vector3.UP)
 	var k := t.scale
 	var tw := create_tween()
 	for i in 6:
@@ -308,8 +309,17 @@ func rummage(it: Interactable, player_pos: Vector3) -> String:
 	if Jeu.monde.pris.buissons.has(id):
 		return "Il n'y a plus que des feuilles, et un oiseau vexé."
 	Jeu.monde.pris.buissons[id] = 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s|%d|%d|buisson" % [id, int(Jeu.monde.graine), Clock.day])
+	var bonus := ""
+	if Jeu.open("potager") and rng.randf() < 0.34:
+		# un oiseau étourdi y a laissé des graines
+		var s := Db.cultures.keys()
+		bonus = "graine_" + String(s[rng.randi_range(0, s.size() - 1)])
 	for i in 2:
-		let_fall("fibre", it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, i, 2)
+		let_fall("fibre", it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, i, 3 if bonus != "" else 2)
+	if bonus != "":
+		let_fall(bonus, it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, 2, 3)
 	return ""
 
 

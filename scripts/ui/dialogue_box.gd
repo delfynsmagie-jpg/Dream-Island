@@ -82,14 +82,15 @@ func _set_hearts(n: int) -> void:
 		c.queue_free()
 	if n < 0:
 		return
-	for i in 5:
+	var top := Jeu.hearts_max()
+	for i in top:
 		var t := TextureRect.new()
 		t.texture = Style.icon("coeur" if i < n else "coeur_vide")
 		t.modulate = Style.CORAIL if i < n else Color(Style.NUIT, 0.25)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.custom_minimum_size = Vector2(26, 26)
 		_hearts.add_child(t)
-	_hearts.position = Vector2(_panel.size.x - 5 * 27 - 34, 14)
+	_hearts.position = Vector2(_panel.size.x - top * 27 - 34, 14)
 
 
 func close() -> void:

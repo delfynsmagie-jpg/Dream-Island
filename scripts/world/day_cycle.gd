@@ -35,6 +35,10 @@ var indoor := false:                 ## vrai dans la maison : lumière d'intéri
 		env.fog_enabled = not v
 		apply(hour)
 
+var gray := 0.0                      ## couverture nuageuse (météo)
+var haze := 0.0                      ## brouillard
+var flash := 0.0                     ## lueur d'un éclair
+
 var _parsed := []
 
 
@@ -102,7 +106,14 @@ func apply(h: float) -> void:
 			b = _parsed[i + 1]
 			break
 	var t := smoothstep(0.0, 1.0, (hour - a[0]) / maxf(0.001, b[0] - a[0]))
-	var c := func(i: int) -> Color: return a[i].lerp(b[i], t)
+	# un ciel couvert rapproche toutes les teintes d'un gris bleuté, plus ou moins clair selon l'heure
+	var c := func(i: int) -> Color:
+		var x: Color = a[i].lerp(b[i], t)
+		if gray < 0.01:
+			return x
+		var l := x.get_luminance()
+		var veil := Color(l * 0.90, l * 0.97, l * 1.10)
+		return x.lerp(veil, gray * (0.72 if i <= 3 else 0.55)) * lerpf(1.0, 0.86 if i <= 2 else 0.94, gray)
 	var f := func(i: int) -> float: return lerpf(a[i], b[i], t)
 	night = f.call(12)
 	# course du soleil d'est en ouest ; la lune prend le relais la nuit
@@ -123,10 +134,15 @@ func apply(h: float) -> void:
 	light_dir = light_dir.normalized()
 	sun.look_at_from_position(light_dir * 50.0, Vector3.ZERO, Vector3.UP if absf(light_dir.y) < 0.98 else Vector3.FORWARD)
 	sun.light_color = c.call(5)
-	sun.light_energy = f.call(6) * lerpf(0.25, 1.0, edge)
+	sun.light_energy = f.call(6) * lerpf(0.25, 1.0, edge) * lerpf(1.0, 0.62, gray) * lerpf(1.0, 0.72, haze) + flash * 0.9
+	sun.shadow_opacity = lerpf(0.92, 0.45, gray)
 	var horizon: Color = c.call(2)
 	env.background_color = horizon
 	env.fog_light_color = horizon
+	env.fog_depth_begin = lerpf(45.0, 5.0, haze)
+	env.fog_depth_end = lerpf(215.0, 62.0, haze)
+	env.fog_depth_curve = lerpf(1.25, 0.85, haze)
+	env.fog_density = lerpf(0.85, 0.96, haze)
 	RenderingServer.global_shader_parameter_set("amb_sky", c.call(7))
 	RenderingServer.global_shader_parameter_set("amb_ground", c.call(8))
 	RenderingServer.global_shader_parameter_set("rim_tint", (c.call(5) as Color).lerp(horizon, 0.5))
@@ -139,7 +155,10 @@ func apply(h: float) -> void:
 	sky_mat.set_shader_parameter("lueur", glow)
 	sky_mat.set_shader_parameter("nuage_clair", c.call(9))
 	sky_mat.set_shader_parameter("nuage_ombre", c.call(10))
-	sky_mat.set_shader_parameter("etoiles", f.call(11))
+	sky_mat.set_shader_parameter("etoiles", float(f.call(11)) * (1.0 - gray * 0.9) * (1.0 - haze * 0.8))
+	sky_mat.set_shader_parameter("couverture", lerpf(0.5, 1.75, gray))
+	sky_mat.set_shader_parameter("voile", haze * 0.92)
+	sky_mat.set_shader_parameter("eclair", flash)
 	sky_mat.set_shader_parameter("soleil_dir", sun_dir)
 	sky_mat.set_shader_parameter("lune_dir", moon_dir)
 	# l'eau reprend les couleurs du ciel

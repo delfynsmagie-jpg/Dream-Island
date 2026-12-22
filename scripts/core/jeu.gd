@@ -321,6 +321,16 @@ func unstore(id: String, n := 1) -> int:
 	return count(id) - before
 
 
+func discover(id: String, size := 0.0, n := 1) -> bool:
+	## Inscrit une trouvaille dans les collections. Vrai si c'est la toute première.
+	var first: bool = not state.collection.has(id)
+	var r: Dictionary = state.collection.get_or_add(id, {"n": 0, "j": Clock.day})
+	r["n"] = int(r.n) + n
+	if size > float(r.get("max", 0.0)):
+		r["max"] = snappedf(size, 0.1)
+	return first
+
+
 func has_tool(t: String) -> bool:
 	return state.outils.has(t)
 
@@ -386,7 +396,7 @@ func knows(id: String) -> bool:
 		return true
 	var it: Dictionary = Db.items.get(id, {})
 	if it.get("style", "") != "":
-		return state.styles.has(it.style)
+		return state.styles.has(it.style) or level() >= int(Db.styles[it.style].niv)
 	return not it.has("saison") and level() >= int(r.niv)
 
 
@@ -397,12 +407,17 @@ func friendship(who: String) -> int:
 
 
 func hearts(who: String) -> int:
-	return clampi(friendship(who) / 20, 0, 5)
+	return clampi(friendship(who) / 20, 0, hearts_max())
+
+
+func hearts_max() -> int:
+	## Le sixième cœur s'ouvre au niveau 19.
+	return 6 if level() >= 19 else 5
 
 
 func add_friendship(who: String, pts: int) -> void:
 	var b := friendship(who)
-	state.friends[who] = clampi(b + pts, 0, 100)
+	state.friends[who] = clampi(b + pts, 0, hearts_max() * 20)
 	if state.friends[who] != b:
 		friendship_changed.emit(who, state.friends[who], state.friends[who] - b)
 

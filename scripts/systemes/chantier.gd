@@ -137,7 +137,7 @@ func _free_player() -> void:
 # --- annulation -------------------------------------------------------------------------------------------
 
 func _begin() -> void:
-	_cur = {"listes": {}, "reserve": {}, "songes": int(Jeu.state.songes), "chemins": {}, "relief": {}}
+	_cur = {"listes": {}, "reserve": {}, "songes": int(Jeu.state.songes), "chemins": {}, "relief": {}, "champs": {}}
 
 
 func _note(list: String, id: String) -> void:
@@ -190,6 +190,9 @@ func undo() -> void:
 		else:
 			Jeu.state.reserve.erase(item)
 	Jeu.state.songes = u.songes
+	for k in u.champs:
+		main.garden.restore(k, u.champs[k])
+		area = _grow(area, Vector2(Potager.cell(k)))
 	if not u.chemins.is_empty():
 		for k in u.chemins:
 			main.terrain.set_cell(k, int(u.chemins[k]))
@@ -743,6 +746,9 @@ func confirm() -> bool:
 		main.fx.burst("poussiere", at + Vector3(0, 0.1, 0), 5)
 	if fresh:
 		Jeu.stat("poses")
+		if ghost.genre == "fleur":
+			Jeu.stat("fleurs_plantees")
+			Jeu.monde.fleurs[id]["p"] = 1     # plantée à la main : elle pourra se croiser
 		Jeu.gain({"batiment": 40, "pont": 15}.get(ghost.genre, 1))
 	_after_confirm(fresh)
 	return true
@@ -955,6 +961,8 @@ func set_tool(t: String, st := 0) -> void:
 
 
 func radius() -> float:
+	if tool in ["champ", "friche"]:
+		return 0.5
 	return (BRUSH if tool in ["chemin", "gomme"] else RELIEF_BRUSH)[brush_size]
 
 
@@ -970,7 +978,18 @@ func stroke(screen: Vector2, delta: float) -> void:
 		_stroke_level = main.world.data.height(p.x, p.y)
 		_stroke_box = Rect2()
 	_show_brush(g)
-	if tool in ["chemin", "gomme"]:
+	if tool in ["champ", "friche"]:
+		var steps := maxi(1, ceili(_stroke_from.distance_to(p) / 0.4))
+		for k in range(1, steps + 1):
+			var q := _stroke_from.lerp(p, float(k) / steps)
+			var old := main.garden.till(q) if tool == "champ" else main.garden.untill(q)
+			for key in old:
+				if not _cur.champs.has(key):
+					_cur.champs[key] = old[key]
+				_stroke_box = _grow(_stroke_box, Vector2(Potager.cell(key)))
+				Son.play("creuser", -8.0, randf_range(0.95, 1.1))
+				Settings.vibrate(15)
+	elif tool in ["chemin", "gomme"]:
 		var n := maxi(1, ceili(_stroke_from.distance_to(p) / 0.3))
 		for k in range(1, n + 1):
 			var q := _stroke_from.lerp(p, float(k) / n)
@@ -1020,6 +1039,8 @@ func _show_brush(g: Vector3) -> void:
 	var r := radius()
 	_plate.visible = true
 	_plate_mat.albedo_color = Color(1.0, 0.95, 0.72, 0.30)
+	if tool in ["champ", "friche"]:
+		g = Vector3(roundf(g.x), g.y, roundf(g.z))
 	_plate.transform = Transform3D(Basis().scaled(Vector3(r * 2, 1, r * 2)), g + Vector3(0, 0.05, 0))
 
 
@@ -1028,7 +1049,7 @@ func _end_stroke() -> void:
 		return
 	_stroke_from = Vector2.INF
 	_plate.visible = false
-	if _cur.chemins.is_empty() and _cur.relief.is_empty():
+	if _cur.chemins.is_empty() and _cur.relief.is_empty() and _cur.champs.is_empty():
 		_cur = {}
 		return
 	if not _cur.relief.is_empty():

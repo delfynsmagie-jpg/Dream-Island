@@ -26,6 +26,27 @@ static func item(id: String) -> Mesh:
 	return mesh(it.glb, it.mesh) if not it.is_empty() else null
 
 
+static func show(id: String, mat: Material = null) -> MeshInstance3D:
+	## Nœud prêt à afficher : matière d'objet partout, ailes battantes pour les insectes.
+	var mi := MeshInstance3D.new()
+	mi.mesh = item(id)
+	var m: Material = mat if mat else tinted(id, 0)
+	for s in mi.mesh.get_surface_count():
+		var src := mi.mesh.surface_get_material(s)
+		mi.set_surface_override_material(s, wing_material() if src and src.resource_name == "aile" else m)
+	return mi
+
+
+static var _wing: ShaderMaterial
+
+
+static func wing_material() -> ShaderMaterial:
+	if _wing == null:
+		_wing = ShaderMaterial.new()
+		_wing.shader = preload("res://shaders/aile.gdshader")
+	return _wing
+
+
 static func loaded(file: String) -> bool:
 	return _files.has(file)
 

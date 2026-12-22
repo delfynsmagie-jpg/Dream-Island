@@ -10,7 +10,13 @@ uniform float translucency = 0.55;
 uniform float flutter = 1.0;
 // rayon de la couronne ; 0 pour les buissons, qui ne cachent jamais le joueur
 uniform float couronne = 0.0;
+// 0 = feuilles qui tombent, 1 = cerisier (rose au printemps, vert en ete), 2 = toujours vert
+uniform float espece = 0.0;
+global uniform float automne;
+global uniform float ete;
+global uniform float neige;
 varying float wood;
+varying float alea;
 varying float gene;
 varying vec3 wpos;
 
@@ -18,6 +24,7 @@ void vertex() {
 	wood = UV2.x;
 	vec3 origin = MODEL_MATRIX[3].xyz;
 	float ph = dot(origin.xz, vec2(0.31, 0.23));
+	alea = fract(sin(dot(floor(origin.xz * 4.0), vec2(12.7, 78.2))) * 437.5);
 	float h = max(VERTEX.y, 0.0);
 	float gust = sin(TIME * 0.85 + ph) * 0.6 + sin(TIME * 1.9 + ph * 2.3) * 0.28 + 0.25;
 	vec3 push = inverse(mat3(MODEL_MATRIX)) * vec3(wind.x, 0.0, wind.y);
@@ -54,8 +61,21 @@ void fragment() {
 	}
 #endif
 	float ao = COLOR.a;
-	vec3 col = COLOR.rgb * mix(vec3(0.66, 0.66, 0.86), vec3(1.0), ao);
-	ALBEDO = col;
+	vec3 col = COLOR.rgb;
+	if (wood < 0.5 && espece < 1.5) {
+		// saisons : la luminance de la feuille est gardee, sa couleur change
+		float l = dot(col, vec3(0.30, 0.59, 0.11));
+		float h = fract(alea + UV.x * 0.35);
+		if (espece > 0.5) {
+			col = mix(col, vec3(0.50, 0.96, 0.44) * l * 1.05, ete);
+			col = mix(col, vec3(1.62, 0.50, 0.38) * l, automne * 0.94);
+		} else {
+			vec3 a = h < 0.36 ? vec3(1.95, 0.92, 0.26) : (h < 0.72 ? vec3(1.88, 1.32, 0.30) : vec3(1.80, 0.58, 0.30));
+			col = mix(col, a * l * 1.15, automne * 0.90);
+			col = mix(col, col * vec3(1.05, 1.0, 0.84), ete * 0.8);
+		}
+	}
+	col *= mix(vec3(0.66, 0.66, 0.86), vec3(1.0), ao);
 	vec3 n = NORMAL;
 	if (!FRONT_FACING) {
 		n = -n;
@@ -63,6 +83,8 @@ void fragment() {
 	// normales arrondies d'origine : pas de retournement sur les faces arriere
 	NORMAL = n;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz;
+	col = mix(col, vec3(0.90, 0.94, 1.0) * mix(0.72, 1.0, ao), neige * smoothstep(0.10, 0.62, wn.y + (UV.x - 0.5) * 0.25) * (1.0 - wood * 0.7) * 0.92);
+	ALBEDO = col;
 	EMISSION = col * hemi(wn) * mix(0.60, 1.0, ao) * 0.60;
 }
 

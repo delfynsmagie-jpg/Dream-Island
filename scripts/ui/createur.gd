@@ -239,8 +239,8 @@ func _items(t: String, slot: String, optional: bool) -> void:
 		f.add_child(none)
 	for it in Db.wardrobe_slot(slot):
 		var own: bool = Jeu.owns(it) and not (creation and it.has("verrou"))
-		if creation and not own:
-			continue
+		if not own and (creation or it.has("prix")):
+			continue                      # la collection de Boréal se découvre dans sa boutique
 		var c := Case.new(Vector2(112, 112))
 		c.tex = load("res://assets/icons/tenue/%s.png" % it.id)
 		c.locked = not own
@@ -271,9 +271,15 @@ func _items(t: String, slot: String, optional: bool) -> void:
 				look_edited.emit(look, slot))
 			g.add_child(c)
 	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x))
-	if not creation and locked.size() > 0:
-		_list.add_child(Style.label("À découvrir : " + ", ".join(locked.map(func(x): return "%s (%s)" % [x.name, x.verrou])), 19, Style.NUIT_DOUX))
-		_list.get_child(-1).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var sold := locked.filter(func(x): return x.has("prix")).size()
+	var hints := locked.filter(func(x): return not x.has("prix")).map(func(x): return "%s (%s)" % [x.name, x.verrou])
+	if sold > 0:
+		hints.append("%d modèle%s chez Boréal, à la maison de couture" % [sold, "s" if sold > 1 else ""])
+	if not creation and not hints.is_empty():
+		var l := Style.label("À découvrir : " + ", ".join(hints), 19, Style.NUIT_DOUX)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_list.add_child(l)
 
 
 func _match_pair(it: Dictionary, i: int) -> void:

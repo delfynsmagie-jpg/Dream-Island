@@ -18,6 +18,8 @@ var fx: Effects
 var mode := Mode.CHOOSING
 var inter: Interactable
 var dir := Vector2(0, 1)
+var bubble: Bulle                    ## petite icône au-dessus de la tête
+var duty := {}                       ## place à tenir pendant une fête ; vide le reste du temps
 
 var _spot := {}
 var _timer := 0.0
@@ -41,7 +43,10 @@ func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
 	rig = HabitantRig.new()
 	add_child(rig)
 	rig.build(fiche)
-	inter = Interactable.make("habitant", Vector3.ZERO, 1.75, "Parler", "parler", {"who": who}, 3)
+	inter = Interactable.make("habitant", Vector3.ZERO, 1.75, "Parler", "parler", {"who": who}, 1)
+	bubble = Bulle.new()
+	bubble.position = Vector3(0, 1.52 * rig.scale.y, 0)
+	add_child(bubble)
 	_flute = AudioStreamPlayer3D.new()
 	_flute.stream = Son.stream("ocarina")
 	_flute.bus = "Effets"
@@ -69,12 +74,30 @@ func place_for_hour() -> void:
 	_slot = _slot_for(Clock.hour)
 	var r: Dictionary = fiche.routine[_slot]
 	_stop_effects()
+	if not duty.is_empty():
+		_spot = duty
+		_warp(Vector2(_spot.p[0], _spot.p[1]))
+		_begin_activity()
+		return
 	if r.get("dort", false):
 		_lie_down()
 		return
-	_spot = r.spots[_rng.randi_range(0, r.spots.size() - 1)]
+	var l := _open_spots(r.spots)
+	_spot = l[_rng.randi_range(0, l.size() - 1)]
 	_warp(Vector2(_spot.p[0], _spot.p[1]))
 	_begin_activity()
+
+
+func _open_spots(list: Array) -> Array:
+	## Ses endroits habituels encore libres : le joueur a pu y poser un meuble ou un bâtiment.
+	var l := list.filter(func(s: Dictionary) -> bool: return s.get("assis", false) or s.get("rondin", false) or not walk.blocked(Vector2(s.p[0], s.p[1]), 0.2))
+	if not l.is_empty():
+		return l
+	var s: Dictionary = list[0].duplicate()
+	var q := walk.nearest_free(Vector2(s.p[0], s.p[1]))
+	if q.x < 9000:
+		s["p"] = [float(q.x), float(q.y)]
+	return [s]
 
 
 func _warp(p: Vector2) -> void:
@@ -104,11 +127,13 @@ func walk_to(p: Vector2) -> void:
 func _choose() -> void:
 	_slot = _slot_for(Clock.hour)
 	var r: Dictionary = fiche.routine[_slot]
-	if r.get("dort", false):
+	if not duty.is_empty():
+		_spot = duty
+	elif r.get("dort", false):
 		var e: Array = fiche.tente.entree
 		_spot = {"p": e, "face": [0, 1], "anim": "idle", "expr": "reveur", "duree": [1, 1], "coucher": true}
 	else:
-		var list: Array = r.spots.duplicate()
+		var list := _open_spots(r.spots)
 		if list.size() > 1:
 			list = list.filter(func(s): return s != _spot)
 		_spot = list[_rng.randi_range(0, list.size() - 1)]

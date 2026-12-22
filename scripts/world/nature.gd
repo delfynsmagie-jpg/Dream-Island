@@ -5,6 +5,7 @@ extends Node3D
 const MODELE := {"poirier": "pommier", "oranger": "pommier", "pecher": "pommier", "citronnier": "pommier"}
 const FRUIT := {"pommier": "pomme", "palmier": "noix_coco", "poirier": "poire", "oranger": "orange", "pecher": "peche", "citronnier": "citron"}
 const NOM := {"pommier": "pommier", "cerisier": "cerisier", "sapin": "sapin", "palmier": "palmier", "poirier": "poirier", "oranger": "oranger", "pecher": "pêcher", "citronnier": "citronnier"}
+const BUD := Color("#8fc06a")         ## couleur des boutons hors saison
 const LISTES := {"arbre": "arbres", "buisson": "buissons", "rocher": "rochers", "fleur": "fleurs"}
 
 var world: IslandWorld
@@ -177,9 +178,13 @@ func hide_one(kind: String, id: String, on: bool) -> void:
 
 
 func _refresh_flower(id: String) -> void:
+	## Cueillie : elle repousse demain. Hors de sa saison : elle attend en bouton, toute verte.
 	var taken: bool = Jeu.monde.pris.fleurs.has(id)
+	var o := rec("fleur", id)
+	var bloom: bool = Saison.of() in Db.fleurs[o.t].saisons
 	flowers.show_one(_flower[id], not taken)
-	_inter[id].enabled = not taken
+	flowers.set_custom(_flower[id], Color(Db.fleurs[o.t].couleurs[int(o.c)][1]) if bloom else BUD)
+	_inter[id].enabled = not taken and bloom
 
 
 func pick_flower(id: String) -> void:

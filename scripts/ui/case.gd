@@ -75,7 +75,11 @@ func _draw() -> void:
 	var bg := Color.WHITE if not empty else Color(Style.SABLE, 0.55)
 	draw_style_box(Style.box(bg, 16 if small else 26, 0, 0, 5 if selected else 3, Style.LAVANDE if selected else Color(Style.SABLE, 0.9)), r)
 	if tex:
-		draw_texture_rect(tex, r.grow(-9 if tint == Color.WHITE else -28), false, Color(tint, 0.35 if locked or dim else 1.0))
+		var box := r.grow(-9 if tint == Color.WHITE else -28)
+		if cap != "":
+			# l'image laisse la place à sa légende
+			box = Rect2(box.position + Vector2(10, 0), box.size - Vector2(20, 20)) if tint == Color.WHITE else Rect2(box.position - Vector2(0, 8), box.size)
+		draw_texture_rect(tex, box, false, Color(tint, 0.35 if locked or dim else 1.0))
 	if count > 1:
 		var s := "×%d" % count
 		var fs := 22

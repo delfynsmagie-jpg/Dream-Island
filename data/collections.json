@@ -1,0 +1,106 @@
+{
+ "poissons": {
+  "nom": "Poissons",
+  "icone": "poisson",
+  "type": [
+   "poisson"
+  ],
+  "gain": {
+   "songes": 2000,
+   "objet": "aquarium"
+  }
+ },
+ "insectes": {
+  "nom": "Insectes",
+  "icone": "insecte",
+  "type": [
+   "insecte"
+  ],
+  "gain": {
+   "songes": 2000,
+   "objet": "terrarium"
+  }
+ },
+ "fossiles": {
+  "nom": "Fossiles",
+  "icone": "fossile",
+  "type": [
+   "fossile"
+  ],
+  "gain": {
+   "songes": 1500,
+   "objet": "globe"
+  }
+ },
+ "fleurs": {
+  "nom": "Fleurs",
+  "icone": "fleur",
+  "type": [
+   "plant"
+  ],
+  "gain": {
+   "songes": 2000,
+   "objet": "arche_fleurie"
+  }
+ },
+ "potager": {
+  "nom": "Fruits et légumes",
+  "icone": "graine",
+  "type": [
+   "fruit",
+   "legume"
+  ],
+  "gain": {
+   "songes": 800,
+   "objet": "corbeille_fruits"
+  }
+ },
+ "plats": {
+  "nom": "Plats",
+  "icone": "manger",
+  "type": [
+   "plat"
+  ],
+  "gain": {
+   "songes": 1200,
+   "objet": "gateau"
+  }
+ },
+ "tresors": {
+  "nom": "Trésors",
+  "icone": "etoile",
+  "type": [
+   "plage",
+   "matiere",
+   "magie",
+   "plante",
+   "divers"
+  ],
+  "gain": {
+   "songes": 800,
+   "objet": "lampe_lune"
+  }
+ },
+ "meubles": {
+  "nom": "Meubles",
+  "icone": "meuble",
+  "type": [
+   "meuble"
+  ],
+  "gain": {
+   "songes": 5000,
+   "objet": "statue_etoile"
+  }
+ },
+ "vetements": {
+  "nom": "Vêtements",
+  "icone": "cintre",
+  "type": [
+   "tenue"
+  ],
+  "gain": {
+   "songes": 3000,
+   "objet": "miroir_soleil"
+  }
+ }
+}

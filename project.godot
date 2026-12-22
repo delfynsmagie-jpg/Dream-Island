@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Island Crossing"
-config/version="0.3.0"
+config/version="0.4.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.137, 0.118, 0.255, 1)
@@ -66,4 +66,20 @@ wind={
 night={
 "type": "float",
 "value": 0.0
+}
+neige={
+"type": "float",
+"value": 0.0
+}
+automne={
+"type": "float",
+"value": 0.0
+}
+ete={
+"type": "float",
+"value": 0.0
+}
+teinte_herbe={
+"type": "color",
+"value": Color(1, 1, 1, 1)
 }

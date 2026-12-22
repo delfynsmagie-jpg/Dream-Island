@@ -437,10 +437,10 @@
    }
   },
   "aime": [
-   "sardine",
-   "carpe",
-   "ruban_souvenir",
-   "gramophone"
+   "p_sardine",
+   "p_carpe",
+   "boite_musique",
+   "cerf_volant"
   ],
   "aime_types": [
    "poisson",
@@ -595,8 +595,8 @@
   },
   "aime": [
    "coquillage_nacre",
-   "crabe",
-   "maquereau",
+   "p_crabe",
+   "p_maquereau",
    "etoile_de_mer"
   ],
   "aime_types": [
@@ -678,15 +678,15 @@
    "cristal",
    "minerai",
    "brochette",
-   "ammonite"
+   "f_ammonite"
   ],
   "aime_types": [
    "matiere",
-   "fossile",
-   "outil"
+   "fossile"
   ],
   "n_aime_pas": [
-   "perle_reve"
+   "perle_reve",
+   "peluche"
   ],
   "vie": {
    "explorer": 4,
@@ -754,8 +754,8 @@
   },
   "aime": [
    "poussiere_etoile",
-   "ammonite",
-   "luciole",
+   "f_ammonite",
+   "i_luciole",
    "telescope"
   ],
   "aime_types": [
@@ -764,7 +764,7 @@
    "magie"
   ],
   "n_aime_pas": [
-   "ruban_souvenir"
+   "limonade"
   ],
   "vie": {
    "observer": 4,
@@ -819,7 +819,7 @@
    }
   },
   "aime": [
-   "miel",
+   "confiture",
    "tarte_pomme",
    "gateau_etoile",
    "courge"
@@ -831,7 +831,7 @@
   ],
   "n_aime_pas": [
    "fibre",
-   "insecte_test"
+   "p_meduse"
   ],
   "vie": {
    "cueillir": 3,
@@ -895,7 +895,7 @@
    "flocon",
    "coquillage_nacre",
    "perle_reve",
-   "papillon_lune"
+   "i_papillon_lune"
   ],
   "aime_types": [
    "fleur",
@@ -904,7 +904,7 @@
   ],
   "n_aime_pas": [
    "pomme_de_terre",
-   "crabe"
+   "p_crabe"
   ],
   "vie": {
    "vue": 3,
@@ -969,7 +969,7 @@
   "aime": [
    "gramophone",
    "cosmos",
-   "libellule",
+   "i_libellule",
    "glace"
   ],
   "aime_types": [
@@ -1048,10 +1048,10 @@
    }
   },
   "aime": [
-   "pomme_pin",
+   "cerise",
    "jus_orange",
    "pomme",
-   "ballon"
+   "cerf_volant"
   ],
   "aime_types": [
    "fruit",

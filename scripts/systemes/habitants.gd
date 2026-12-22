@@ -1,0 +1,555 @@
+class_name Habitants
+extends Systeme
+## Les habitants : arrivées sous la tente, emménagements, journées inventées, présence derrière le comptoir.
+
+const TENTS := [[Vector2(-13.6, 25.4), 160.0], [Vector2(-3.2, 26.2), 195.0], [Vector2(-18.4, 21.8), 140.0]]
+const VISITORS_MAX := 2
+
+var all := {}                        ## identifiant -> Villager (Aubin compris)
+var inside_who: Voisin
+var _t := 0.0
+var _tents := {}                     ## habitant -> endroit devant sa tente
+
+
+func _setup() -> void:
+	all["aubin"] = main.aubin
+
+
+static func order() -> Array:
+	## Habitants dans l'ordre d'arrivée.
+	var l := Db.habitants.keys().filter(func(w: String) -> bool: return w != "aubin")
+	l.sort_custom(func(a: String, b: String) -> bool: return level_of(a) < level_of(b))
+	return l
+
+
+static func level_of(who: String) -> int:
+	return int(Db.batiments[Db.habitants[who].lieu].niv)
+
+
+static func state(who: String) -> String:
+	## « » (pas encore là), « tente » ou « installe ».
+	if who == "aubin":
+		return Jeu.state.habitants.get("aubin", {}).get("etat", "tente")
+	return Jeu.state.habitants.get(who, {}).get("etat", "")
+
+
+static func present() -> Array:
+	return ["aubin"] + order().filter(func(w: String) -> bool: return state(w) != "")
+
+
+static func keeper(building: String) -> String:
+	for w: String in Db.habitants:
+		if Db.habitants[w].lieu == building:
+			return w
+	return ""
+
+
+func load_world() -> void:
+	## Les tentes d'abord : elles comptent dans le calcul des chemins.
+	for who: String in order():
+		if state(who) == "tente" and Jeu.visite.is_empty():
+			_tent(who, int(Jeu.state.habitants[who].get("tente", 0)) % TENTS.size())
+
+
+func world_ready() -> void:
+	for who: String in order():
+		if state(who) != "" and Jeu.visite.is_empty() and not all.has(who):
+			_spawn(who)
+	main.aubin.visible = Jeu.visite.is_empty()
+	dress()
+
+
+func place_all() -> void:
+	## Saut dans le temps ou retour en jeu : chacun est déjà là où il devrait être.
+	for w in all:
+		all[w].place_for_hour()
+
+
+func party() -> bool:
+	return Fetes.open_now(Fetes.of())
+
+
+func gather() -> void:
+	## Prévient tout le monde : chacun choisit une nouvelle occupation tout de suite.
+	for w in all:
+		var v: Villager = all[w]
+		if v.visible and v.mode == Villager.Mode.BUSY:
+			v._timer = randf_range(0.0, 2.5)
+
+
+func react(gesture: String) -> Array:
+	## Les habitants tout proches répondent aux gestes du joueur. Renvoie qui a répondu.
+	var out := []
+	if main.inside:
+		if inside_who and inside_who.mode == Villager.Mode.BUSY:
+			inside_who.greet_back(gesture)
+			out.append(inside_who.id)
+		return out
+	for w in all:
+		if all[w].visible:
+			all[w].react(gesture)
+			if all[w].mode == Villager.Mode.REACTING:
+				out.append(w)
+	return out
+
+
+func on_map() -> Array:
+	## Ceux que l'on peut croiser dehors en ce moment : [[nom, position, portrait], …].
+	var out := []
+	for w: String in all:
+		var v: Villager = all[w]
+		if Jeu.flag("rencontre_" + w) and (v.visible if not main.inside else v.get("away") != true) and v.global_position.x < 300.0:
+			out.append([v.fiche.nom, v.pos2(), CourrierPanel.face(w)])
+	return out
+
+
+func clear() -> void:
+	inside_who = null
+	for who in all.keys():
+		if who != "aubin":
+			_remove(who)
+	_tents.clear()
+
+
+func _remove(who: String) -> void:
+	var v: Voisin = all[who]
+	v._leave_seat()
+	main.inter.remove(v.inter)
+	v.queue_free()
+	all.erase(who)
+	main.batiments.remove_tent(who)
+
+
+func _spawn(who: String) -> Voisin:
+	var v := Voisin.new()
+	v.chief = self
+	main.world.add_child(v)
+	all[who] = v
+	if state(who) == "tente":
+		if not _tents.has(who):
+			_tent(who, int(Jeu.state.habitants[who].get("tente", 0)) % TENTS.size())
+			main.walk.rebuild_area(_tents[who], 4.0)
+		v.tent = _tents[who]
+	else:
+		v.home = Db.habitants[who].lieu
+	v.setup(who, main.walk, main.player, main.fx)
+	main.inter.add(v.inter, true)
+	v.rig.dress(Saison.of())
+	return v
+
+
+func _tent(who: String, k: int) -> void:
+	var t: Array = TENTS[k]
+	var c := _free_tent(t[0], t[1])
+	main.batiments.put_tent(who, c, t[1], order().find(who))
+	var a := deg_to_rad(t[1])
+	_tents[who] = c + Vector2(sin(a), cos(a)) * 1.75
+
+
+func _free_tent(p: Vector2, r: float) -> Vector2:
+	## La tente se pose au plus près de l'endroit prévu, là où rien ne gêne.
+	for ring in 9:
+		for k in (1 if ring == 0 else 12):
+			var c := p + Vector2.from_angle(k * TAU / 12.0) * ring * 0.8
+			if main.walk.hit(c, Vector2(1.35, 1.2), deg_to_rad(r)) == WalkMap.NONE and main.world.data.zone(c.x, c.y) in [IslandData.Zone.HERBE, IslandData.Zone.SABLE] and main.world.data.slope(c.x, c.y) < 0.45:
+				return c
+	return p
+
+
+func dress() -> void:
+	for w in all:
+		all[w].rig.dress(Saison.of())
+
+
+func new_day() -> void:
+	dress()
+	# un bâtiment terminé accueille son habitant
+	for who: String in present():
+		var b: String = Db.habitants[who].lieu
+		if state(who) == "tente" and main.batiments.opened(b):
+			_move_in(who, b)
+	_t = 1.0
+
+
+func _move_in(who: String, b: String) -> void:
+	var h: Dictionary = Jeu.state.habitants.get_or_add(who, {})
+	h["etat"] = "installe"
+	h["emmenage"] = Clock.day
+	Jeu.gain(30)
+	main.news.push("%s emménage !" % Db.habitants[who].nom, Style.icon("maison"), [[Style.icon("cle"), "%s : passe lui rendre visite" % Db.batiments[b].nom]], Style.CORAIL)
+	if who == "aubin":
+		return
+	main.batiments.remove_tent(who)
+	_tents.erase(who)
+	var v: Voisin = all[who]
+	main.walk.rebuild_area(v.tent, 4.0)
+	v.home = b
+	v.place_for_hour()
+
+
+func tick(delta: float) -> void:
+	_t -= delta
+	if _t > 0.0 or main.inside or main.chantier.active or not Jeu.visite.is_empty():
+		return
+	_t = 2.0
+	_arrivals()
+
+
+func _arrivals() -> void:
+	## Au niveau voulu, un visiteur débarque ; jamais plus de deux tentes à la fois.
+	var waiting := order().filter(func(w: String) -> bool: return state(w) == "tente")
+	if waiting.size() >= VISITORS_MAX or not Jeu.flag("rencontre_aubin") or Clock.is_between(21.0, 7.0):
+		return
+	for who: String in order():
+		if state(who) != "" or Jeu.level() < level_of(who):
+			continue
+		var used := waiting.map(func(w: String) -> int: return int(Jeu.state.habitants[w].get("tente", 0)))
+		var k := 0
+		while k in used:
+			k += 1
+		# si son bâtiment est déjà là (île vitrine), il s'installe tout de suite
+		var ready_: bool = main.batiments.opened(Db.habitants[who].lieu)
+		Jeu.state.habitants[who] = {"etat": "installe" if ready_ else "tente", "jour": Clock.day, "tente": k}
+		var v := _spawn(who)
+		Son.play("depart", -8.0)
+		if ready_:
+			continue
+		v.force_near(v.tent, Vector2(0.2, 1.0))
+		main.news.push("Quelqu'un débarque au ponton !", Style.icon("ancre"), [[null, "Une tente vient de se monter tout près."]], Style.CIEL)
+		main.save()
+		return
+
+
+# --- derrière le comptoir ------------------------------------------------------------------------------------
+
+func room_ready(r: Interieur) -> void:
+	room_left()
+	if not r.plan.has("tenancier"):
+		return
+	var who := keeper(r.lieu)
+	if who == "" or state(who) != "installe":
+		return
+	var t: Array = r.plan.tenancier
+	# une petite marche derrière le comptoir : on voit bien le visage du tenancier
+	var at := Interieur.ORIGIN + Vector3(t[0], float(r.plan.get("marche", 0.0)), t[1])
+	if who == "aubin":
+		_desk(r, at, deg_to_rad(t[2]))
+		return
+	inside_who = all[who]
+	inside_who.reparent(main)            # l'île est masquée tant qu'on est à l'intérieur
+	inside_who.enter_room(at, deg_to_rad(t[2]))
+	main.inter.remove(inside_who.inter)
+	inside_who.inter.enabled = true
+	inside_who.inter.radius = 2.35
+	inside_who.inter.stand = _front(r, at, deg_to_rad(t[2]))
+	r.inter.add(inside_who.inter, true)
+	main.player.neighbour = null
+
+
+func _desk(r: Interieur, at: Vector3, yaw: float) -> void:
+	## Aubin garde sa routine ; dans sa mairie, on le retrouve à son bureau.
+	var v := main.aubin
+	v.reparent(main)
+	v.set_meta("bureau", true)
+	v.set_process(false)
+	v._stop_effects()
+	v.global_position = at
+	v.dir = Vector2(sin(yaw), cos(yaw))
+	v.rotation.y = yaw
+	v.mode = Villager.Mode.BUSY
+	v._spot = {"p": [at.x, at.z], "face": [sin(yaw), cos(yaw)], "anim": "idle", "expr": "content", "duree": [9999, 9999]}
+	v.rig.set_expression("content")
+	v.rig.play_loop("idle", 0.0)
+	v.visible = true
+	main.inter.remove(v.inter)
+	v.inter.pos = at
+	v.inter.enabled = true
+	v.inter.radius = 2.35
+	v.inter.stand = _front(r, at, yaw)
+	r.inter.add(v.inter, true)
+
+
+static func _front(r: Interieur, at: Vector3, yaw: float) -> Vector2:
+	## Place du visiteur, de l'autre côté du comptoir.
+	for d: float in [1.45, 1.7, 1.2, 1.95]:
+		var p := Vector2(at.x, at.z) + Vector2(sin(yaw), cos(yaw)) * d
+		if not r.walk.blocked(p, 0.2):
+			return p
+	return Vector2(at.x, at.z) + Vector2(sin(yaw), cos(yaw)) * 1.5
+
+
+func room_left() -> void:
+	var a := main.aubin
+	if a.has_meta("bureau"):
+		a.reparent(main.world)
+		a.remove_meta("bureau")
+		a.set_process(true)
+		a.inter.radius = 1.75
+		a.inter.stand = Vector2.INF
+		main.inter.add(a.inter, true)
+		a.inter.enabled = true
+		a.place_for_hour()
+	if inside_who == null:
+		return
+	inside_who.inter.radius = 1.75
+	inside_who.inter.stand = Vector2.INF
+	main.inter.add(inside_who.inter, true)
+	inside_who.reparent(main.world)
+	inside_who.leave_room()
+	inside_who = null
+
+
+# --- journées ---------------------------------------------------------------------------------------------------
+
+func nearest(p: Vector2, reach := 3.6) -> Villager:
+	var best: Villager = null
+	for w in all:
+		var v: Villager = all[w]
+		if not v.visible or v.mode == Villager.Mode.SLEEPING:
+			continue
+		var d := v.pos2().distance_to(p)
+		if d < reach:
+			reach = d
+			best = v
+	return best
+
+
+func _spot_at(p: Vector2, face: Vector2, anim := "idle", expr := "content", secs := [8, 18], more := {}) -> Dictionary:
+	var d := {"p": [p.x, p.y], "face": [face.x, face.y] if face != Vector2.ZERO else [0.0, 1.0], "anim": anim, "expr": expr, "duree": secs}
+	d.merge(more)
+	return d
+
+
+func free_spot(v: Voisin, around: Vector2, rmin: float, rmax: float) -> Vector2:
+	## Point libre et accessible autour d'un endroit, ou INF.
+	var from := v.pos2() if not v.away else v.door()
+	for k in 10:
+		var p := around + Vector2.from_angle(v._rng.randf() * TAU) * v._rng.randf_range(rmin, rmax)
+		if main.walk.ground_ok(p.x, p.y) and not main.walk.blocked(p, 0.24) and main.walk.connected(from, p) and not _crowded(v, p):
+			return p
+	return Vector2.INF
+
+
+func _crowded(v: Voisin, p: Vector2) -> bool:
+	for w in all:
+		var o: Villager = all[w]
+		if o != v and o.visible and not o._spot.is_empty() and Vector2(o._spot.p[0], o._spot.p[1]).distance_to(p) < 0.9:
+			return true
+	return false
+
+
+func activity(v: Voisin) -> Dictionary:
+	## Choisit l'occupation suivante selon le caractère, la météo, l'heure et la fête du jour.
+	if party() and v._rng.randf() < 0.85:
+		var fest := Fetes.of()
+		var c := place_of(fest)
+		var q := free_spot(v, c, 1.4, 4.2)
+		if q != Vector2.INF:
+			var kinds: Array = [["dance", "rieur"], ["clap", "rieur"], ["idle", "content"], ["talk", "content"]]
+			var k: Array = kinds[v._rng.randi_range(0, 3 if fest.id != "musique" else 1)]
+			return _spot_at(q, (c - q).normalized(), k[0], k[1], [12, 26])
+	var w := {}
+	w.merge(v.fiche.get("vie", {"flaner": 1}))
+	var rain := Saison.raining()
+	if rain and v.id not in ["clapotine", "neree", "brume"]:
+		w = {"abri": 6, "flaner": 1}
+	var night := Clock.is_between(19.5, 5.0)
+	if night:
+		w["feu"] = 4
+		w["vue"] = int(w.get("vue", 0)) + 2
+		for k in ["insectes", "fleurs", "potager", "peindre"]:
+			w.erase(k)
+	for tries in 6:
+		var total := 0
+		for k in w:
+			total += int(w[k])
+		var r := v._rng.randi_range(0, maxi(total - 1, 0))
+		for k: String in w:
+			r -= int(w[k])
+			if r < 0:
+				var s := _make(v, k)
+				if not s.is_empty():
+					return s
+				break
+	var here := v.door() if v.away else v.pos2()
+	return _spot_at(here, v.dir, "idle", "content", [4, 8])
+
+
+func _make(v: Voisin, kind: String) -> Dictionary:
+	var rng := v._rng
+	var L: Dictionary = main.data.layout
+	match kind:
+		"flaner", "explorer", "courir":
+			var hubs := _hubs()
+			var c: Vector2 = hubs[rng.randi_range(0, hubs.size() - 1)]
+			var p := free_spot(v, c, 2.0, 7.0 if kind != "explorer" else 14.0)
+			if p == Vector2.INF:
+				return {}
+			var a: Array = [["idle", "content"], ["lookout", "reveur"], ["stretch", "content"], ["think", "pensif"]][rng.randi_range(0, 3)]
+			if kind == "courir":
+				return _spot_at(p, Vector2.from_angle(rng.randf() * TAU), "idle", "rieur", [3, 6], {"court": true, "geste": "stretch", "rythme": 1.2})
+			if a[0] == "stretch":
+				return _spot_at(p, Vector2.from_angle(rng.randf() * TAU), "idle", a[1], [6, 14], {"geste": "stretch", "rythme": 3.5})
+			return _spot_at(p, Vector2.from_angle(rng.randf() * TAU), a[0], a[1], [7, 18])
+		"banc", "lire", "feu", "sieste":
+			if kind == "feu":
+				var f := Vector2(L.camp.x, L.camp.z)
+				var q := free_spot(v, f, 1.5, 2.4)
+				return _spot_at(q, (f - q).normalized(), "clap" if rng.randf() < 0.4 else "idle", "content", [14, 30]) if q != Vector2.INF else {}
+			if kind == "sieste" and not Clock.is_between(12.5, 16.5):
+				return {}
+			if kind == "sieste":
+				var t := _near_thing(v, "arbres", 0.95, 1.5)
+				return _spot_at(t[0], -t[1], "sleep", "dort", [25, 45], {"dodo": true}) if not t.is_empty() else {}
+			var seats: Array[Interactable] = []
+			for l: Array in main.outside._acts.values():
+				for i: Interactable in l:
+					if i.kind == "assise" and i.enabled and not i.data.has("pris"):
+						seats.append(i)
+			for k in 4:
+				if seats.is_empty():
+					return {}
+				var i: Interactable = seats[rng.randi_range(0, seats.size() - 1)]
+				var at: Vector2 = i.data.at + i.data.face * 0.55
+				if not main.walk.blocked(at, 0.2) and main.walk.connected(v.door(), at):
+					return _spot_at(at, i.data.face, "sit", "pensif" if kind == "lire" else "content", [18, 40], {"siege": i})
+			return {}
+		"plage", "vue", "observer":
+			if kind == "vue" and rng.randf() < 0.4:
+				var b := Vector2(L.belvedere.x + 1.4, L.belvedere.z + 2.2)
+				var p := free_spot(v, b, 0.2, 1.4)
+				return _spot_at(p, Vector2(-0.6, -0.8), "lookout", "reveur", [14, 28]) if p != Vector2.INF else {}
+			if kind == "observer" and Clock.is_between(19.0, 5.0):
+				var p := free_spot(v, _hubs()[0], 3.0, 8.0)
+				return _spot_at(p, Vector2(0.4, -1).normalized(), "lookout", "reveur", [16, 34]) if p != Vector2.INF else {}
+			var s: Array = L.rivage[rng.randi_range(0, L.rivage.size() - 1)]
+			var q := free_spot(v, Vector2(s[0], s[1]), 0.3, 1.8)
+			return _spot_at(q, q.normalized(), "lookout" if rng.randf() < 0.5 else "idle", "content", [10, 22]) if q != Vector2.INF else {}
+		"bavarder", "blague":
+			var others: Array[Voisin] = []
+			for w in all:
+				var o := all[w] as Voisin
+				if o and o != v and o.visible and not o.away and o.mode == Villager.Mode.BUSY and not o._is_seated() and o.friend == null:
+					others.append(o)
+			if others.is_empty():
+				return {}
+			var o: Voisin = others[rng.randi_range(0, others.size() - 1)]
+			var d := (v.pos2() - o.pos2()).normalized()
+			for a in [0.0, 0.6, -0.6, 1.4, -1.4]:
+				var p := o.pos2() + d.rotated(a) * 1.15
+				if not main.walk.blocked(p, 0.22):
+					var s := _spot_at(p, -d.rotated(a), "idle", "rieur" if kind == "blague" else "content", [12, 22], {"ami": o.id})
+					get_tree().create_timer(0.1).timeout.connect(func() -> void: _pair(v, o))
+					return s
+			return {}
+		"fleurs", "insectes":
+			var t := _near_thing(v, "fleurs", 0.55, 0.8)
+			if t.is_empty():
+				return {}
+			if kind == "insectes":
+				return _spot_at(t[0], t[1], "idle", "surpris", [8, 16], {"outil": "filet", "geste": "net", "rythme": 3.0})
+			return _spot_at(t[0], t[1], "water", "content", [8, 16], {"outil": "arrosoir"})
+		"potager":
+			if Jeu.monde.champs.is_empty():
+				return _make(v, "fleurs")
+			var ks: Array = Jeu.monde.champs.keys()
+			var k: String = ks[rng.randi_range(0, ks.size() - 1)]
+			var c := Vector2(float(k.get_slice(",", 0)), float(k.get_slice(",", 1)))
+			var p := free_spot(v, c, 0.9, 1.3)
+			return _spot_at(p, (c - p).normalized(), "water", "content", [8, 16], {"outil": "arrosoir"}) if p != Vector2.INF else {}
+		"peche":
+			var w := _shore(v)
+			return _spot_at(w[0], w[1], "fish", "content", [24, 50], {"outil": "canne"}) if not w.is_empty() else {}
+		"rocher", "cueillir":
+			var t := _near_thing(v, "rochers" if kind == "rocher" else "arbres", 0.95, 1.25)
+			if t.is_empty():
+				return {}
+			if kind == "rocher":
+				return _spot_at(t[0], t[1], "idle", "content", [7, 14], {"outil": "pioche", "geste": "hack", "rythme": 1.9, "eclat": "etincelle"})
+			return _spot_at(t[0], t[1], "idle", "content", [6, 12], {"geste": "pickup", "rythme": 3.2})
+		"danse", "musique", "peindre", "sport":
+			var hubs := _hubs()
+			var p := free_spot(v, hubs[rng.randi_range(0, hubs.size() - 1)], 2.0, 6.0)
+			if p == Vector2.INF:
+				return {}
+			var f := (main.player.pos2() - p).normalized()
+			match kind:
+				"danse":
+					return _spot_at(p, f, "dance", "rieur", [12, 24])
+				"musique":
+					return _spot_at(p, f, "clap", "rieur", [10, 20])
+				"peindre":
+					return _spot_at(p, f, "think", "pensif", [10, 20], {"geste": "show", "rythme": 4.5})
+			return _spot_at(p, f, "idle", "rieur", [9, 18], {"geste": ["stretch", "happy"][rng.randi_range(0, 1)], "rythme": 2.0})
+		"abri":
+			var d := v.door()
+			var p := free_spot(v, d, 0.2, 1.6)
+			return _spot_at(p, Vector2(0, 1), "idle", "pensif", [12, 26]) if p != Vector2.INF else {}
+	return {}
+
+
+func _pair(a: Voisin, b: Voisin) -> void:
+	## Les deux bavards se retrouvent face à face une fois le premier arrivé.
+	for k in 60:
+		await get_tree().create_timer(0.3).timeout
+		if not is_instance_valid(a) or not is_instance_valid(b) or b.mode != Villager.Mode.BUSY or a._spot.get("ami", "") != b.id:
+			return
+		if a.mode == Villager.Mode.BUSY and a.pos2().distance_to(b.pos2()) < 1.7:
+			a.friend = b
+			b.dir = (a.pos2() - b.pos2()).normalized()
+			b._timer = maxf(b._timer, a._timer)
+			return
+
+
+func _hubs() -> Array:
+	## Lieux de passage : maison, camp, ponton, bâtiments ouverts.
+	var L: Dictionary = main.data.layout
+	var h := [main.batiments.threshold("maison"), Vector2(L.camp.x, L.camp.z), Vector2(L.ponton.x, 25.0), Vector2(8.0, 14.0)]
+	for id in Jeu.monde.batiments:
+		var b: String = Jeu.monde.batiments[id].b
+		if b != "maison" and Db.points.has(b):
+			h.append(main.batiments.threshold(b))
+	return h
+
+
+func _near_thing(v: Voisin, list: String, rmin: float, rmax: float) -> Array:
+	## Place libre à côté d'une plante ou d'un rocher : [position, direction].
+	var ids: Array = Jeu.monde[list].keys()
+	for k in 6:
+		if ids.is_empty():
+			return []
+		var o: Dictionary = Jeu.monde[list][ids[v._rng.randi_range(0, ids.size() - 1)]]
+		var c := Vector2(o.x, o.z)
+		if c.distance_to(v.pos2()) > 38.0:
+			continue
+		var p := free_spot(v, c, rmin, rmax)
+		if p != Vector2.INF:
+			return [p, (c - p).normalized()]
+	return []
+
+
+func _shore(v: Voisin) -> Array:
+	## Bord de l'eau accessible : [position, direction de l'eau].
+	var L: Dictionary = main.data.layout
+	for k in 12:
+		var c := Vector2(L.ponton.x, 36.0) if k == 0 else Vector2.from_angle(v._rng.randf() * TAU) * v._rng.randf_range(20.0, 36.0)
+		var p := free_spot(v, c, 0.1, 2.2)
+		if p == Vector2.INF:
+			continue
+		for a in 12:
+			var d := Vector2.from_angle(a * TAU / 12.0)
+			var q := p + d * 2.4
+			if main.world.data.height(q.x, q.y) < -0.25:
+				return [p, d]
+	return []
+
+
+func place_of(fest: Dictionary) -> Vector2:
+	## Centre de la fête : place du village (devant la maison), ponton ou belvédère.
+	var L: Dictionary = main.data.layout
+	match fest.lieu:
+		"ponton":
+			return Vector2(L.ponton.x, 25.5)
+		"belvedere":
+			return Vector2(L.belvedere.x + 1.8, L.belvedere.z + 3.0)
+	return main.batiments.door + main.batiments.facing * 6.0

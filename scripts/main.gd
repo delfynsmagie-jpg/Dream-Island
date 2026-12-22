@@ -30,6 +30,14 @@ var room: Interieur                  ## pièce où se trouve le joueur, ou rien
 var inside := false
 var systems: Array[Systeme] = []
 var chantier: Chantier
+var meteo: Meteo
+var folk: Habitants
+var garden: Potager
+var fishing: Peche
+var bugs: Insectes
+var digs: Fouilles
+var quests: Missions
+var mail: Courrier
 var voile: Voile
 var hud: Hud
 var box: DialogueBox
@@ -148,7 +156,6 @@ func _build() -> void:
 	world.add_child(aubin)
 	aubin.setup("aubin", walk, player, fx)
 	inter.add(aubin.inter, true)
-	player.neighbour = aubin
 	voile.loading(0.48)
 	await _frames(1)
 	mark.call("nature et aubin")
@@ -179,7 +186,16 @@ func _build() -> void:
 
 func _build_systems() -> void:
 	chantier = Chantier.new()
-	for s in [chantier]:
+	meteo = Meteo.new()
+	folk = Habitants.new()
+	garden = Potager.new()
+	fishing = Peche.new()
+	bugs = Insectes.new()
+	digs = Fouilles.new()
+	quests = Missions.new()
+	mail = Courrier.new()
+	dlg.more = _menu_choices
+	for s: Systeme in [chantier, meteo, folk, garden, fishing, bugs, digs, quests, mail]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -212,6 +228,8 @@ func load_island() -> void:
 	while not WorkerThreadPool.is_task_completed(paths):
 		await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(paths)
+	for s in systems:
+		s.world_ready()
 
 
 func reserved_spots(ignore := "") -> Array:
@@ -334,6 +352,8 @@ func _on_setting(key: String) -> void:
 			cam.reduce = Settings.get_v("reduce_motion")
 		"clock_real":
 			Jeu.state.real_day = 0
+			meteo.refresh()
+			folk.dress()
 
 
 # --- titre et création --------------------------------------------------------------------------
@@ -479,7 +499,7 @@ func _enter_play(resume: bool) -> void:
 		Clock.day = int(Jeu.state.day)
 	await load_island()
 	aubin.visible = true
-	aubin.place_for_hour()
+	folk.place_all()
 	cam.clear_shot(true)
 	var p := START
 	if resume and Jeu.state.pos.size() >= 2:
@@ -670,13 +690,15 @@ func _stand_interaction() -> Interactable:
 
 
 func _look_around() -> void:
-	## Le personnage tourne la tête vers Aubin quand il passe près de lui.
-	if inside or aubin.mode == Villager.Mode.SLEEPING:
+	## Le personnage tourne la tête vers l'habitant qu'il croise, et ne lui marche pas sur les pieds.
+	var v := folk.nearest(player.pos2())
+	player.neighbour = v if not inside else null
+	if v == null:
 		player.avatar.look_forward()
 		return
-	var d := aubin.pos2() - player.pos2()
-	if d.length() < 3.6 and (d.length() < 0.6 or player.dir.dot(d.normalized()) > -0.1):
-		player.avatar.look_toward(aubin.global_position + Vector3(0, 0.85, 0))
+	var d := v.pos2() - player.pos2()
+	if d.length() < 0.6 or player.dir.dot(d.normalized()) > -0.1:
+		player.avatar.look_toward(v.global_position + Vector3(0, 0.85, 0))
 	else:
 		player.avatar.look_forward()
 
@@ -725,7 +747,9 @@ func _update_ambience(now: bool) -> void:
 	var birds := smoothstep(5.2, 6.4, h) * (1.0 - smoothstep(18.6, 20.0, h))
 	var crickets := maxf(smoothstep(19.6, 21.2, h), 1.0 - smoothstep(4.4, 5.8, h))
 	if inside:
-		Son.ambience({"vagues": 0.10, "oiseaux": birds * 0.16, "grillons": crickets * 0.16})
+		var soft := {"vagues": 0.10, "oiseaux": birds * 0.16, "grillons": crickets * 0.16}
+		meteo.sounds(soft)
+		Son.ambience(soft)
 		return
 	var p := player.pos2()
 	var r := p.length()
@@ -739,12 +763,14 @@ func _update_ambience(now: bool) -> void:
 			var q: Vector2 = p + Vector2.from_angle(a * TAU / 8.0) * d
 			if data.zone(q.x, q.y) == IslandData.Zone.EAU and q.length() < 32.0:
 				river += 0.16 if d < 3.0 else 0.07
-	Son.ambience({
+	var amb := {
 		"vagues": clampf(0.18 + smoothstep(18.0, 38.0, r) * 0.82, 0.0, 1.0),
 		"oiseaux": birds * 0.75, "grillons": crickets * 0.62,
 		"riviere": clampf(river, 0.0, 0.75), "cascade": smoothstep(17.0, 3.0, c) * 0.9,
 		"feu": smoothstep(8.0, 1.2, fire) * 0.9,
-	})
+	}
+	meteo.sounds(amb)
+	Son.ambience(amb)
 	fx.near_cherry(nature.cherry_near(p))
 
 
@@ -827,6 +853,9 @@ func _on_tap(screen: Vector2) -> void:
 	var g := ground_under(screen)
 	if g == Vector3.INF:
 		return
+	for s in systems:
+		if s.world_tap(screen, g):
+			return
 	var tol := 58.0 * get_viewport().get_visible_rect().size.y / 720.0
 	var i := _spots().pick(cam.cam, screen, g, tol)
 	if player.sitting:
@@ -906,13 +935,13 @@ func _act(i: Interactable) -> void:
 		"arbre":
 			_shake(i)
 		"habitant":
-			_talk(aubin)
+			_talk(folk.all[i.data.who])
 		"rocher":
 			_use_tool("pioche", func() -> String: return pickups.mine(i, player.global_position))
 		"buisson":
 			_rummage(i)
 		"porte":
-			_go_in(i.data.get("lieu", "maison"))
+			_knock(i.data.get("lieu", "maison"))
 		"passage":
 			_go_in(i.data.vers)
 		"sortie":
@@ -925,9 +954,6 @@ func _act(i: Interactable) -> void:
 			_bed_menu(i)
 		"habits":
 			_open_dressing(i)
-		"lettre":
-			Son.play("ui_ouvrir", -6.0)
-			_open_panel(LecturePanel.new("Une lettre pour %s" % Jeu.state.name, Db.dialogues.lettre))
 		"panneau":
 			Son.play("ui_ouvrir", -6.0)
 			_open_panel(LecturePanel.new("Pancarte", Db.dialogues.panneau))
@@ -966,6 +992,9 @@ func _open_craft(where: String) -> void:
 	Son.play("ui_ouvrir", -6.0)
 	p.made.connect(func(id: String, n: int) -> void:
 		hud.toast(Db.item_name(id) + (" ×%d" % n if n > 1 else ""), Db.icon(id))
+		if Db.items[id].type == "plat":
+			Jeu.stat("plats", n)
+			Jeu.discover(id, 0.0, n)
 		if Db.items[id].type == "outil":
 			nature.refresh_tools()
 			news.push("Nouvel outil : %s" % Db.item_name(id).to_lower(), Db.icon(id), [[null, Db.items[id].desc]]))
@@ -1095,6 +1124,42 @@ func _rummage(i: Interactable) -> void:
 	_free()
 
 
+func celebrate(id: String, detail: String, first: bool, record := false) -> void:
+	## Le joueur montre sa trouvaille à la caméra : nom, fiche, première fois ou record.
+	var it: Dictionary = Db.items[id]
+	var to := cam.cam.global_position - player.global_position
+	var f := Vector3(to.x, 0, to.z).normalized()
+	cam.set_shot(player.global_position + f * 3.2 + Vector3(0, 1.45, 0), player.global_position + Vector3(0, 1.08, 0), 38.0)
+	player.face_toward(player.global_position + Vector3(to.x, 0, to.z))
+	player.avatar.hold_tool("")
+	player.avatar.play_loop("idle", 0.15)
+	player.avatar.play_action("show")
+	player.avatar.set_expression("rieur", 3.0)
+	var mi := Modeles.show(id, world.objet_mat)
+	var bb := mi.mesh.get_aabb()
+	var s := clampf(0.56 / maxf(bb.size.length(), 0.01), 0.8, 3.2)
+	var hold := Node3D.new()
+	hold.add_child(mi)
+	mi.position = -bb.get_center() * s
+	mi.scale = Vector3.ONE * s
+	player.add_child(hold)
+	hold.position = Vector3(0.0, 1.40, 0.10)
+	hold.scale = Vector3.ONE * 0.1
+	create_tween().tween_property(hold, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(hold, "rotation:y", TAU * 0.92, 2.4).from(-0.5)
+	Son.play("prise" if not first else "bravo", -3.0)
+	fx.burst("etoile", player.global_position + Vector3(0, 1.35, 0), 12 if not first else 22)
+	var l := [[null, it.desc]]
+	if first:
+		l.push_front([Style.icon("etoile"), "Première rencontre !"])
+	elif record:
+		l.push_front([Style.icon("coupe"), "Ton nouveau record !"])
+	news.push(it.nom + ("" if detail == "" else ", " + detail), Db.icon(id), l, Color.WHITE, 2.4)
+	await _wait(2.3)
+	hold.queue_free()
+	cam.clear_shot()
+
+
 func _toggle_lamp(i: Interactable) -> void:
 	var p := room.poses if inside else outside
 	var id: String = i.data.pose
@@ -1182,12 +1247,30 @@ func _on_emote(n: String) -> void:
 			fx.burst("note", player.global_position + Vector3(0, 1.35, 0), 4)
 	else:
 		player.avatar.play_action(n)
-	if not inside:
-		await _wait(0.6)
-		aubin.react(n)
+	if n == "dance":
+		Jeu.stat("danses")
+	await _wait(0.6)
+	folk.react(n)
 
 
 # --- maison -----------------------------------------------------------------------------------
+
+func _knock(lieu: String) -> void:
+	## Porte d'un bâtiment : chaque lieu a ses horaires et son habitant.
+	var b := lieu.get_slice(":", 0)
+	if b != "maison":
+		var h: Array = Db.batiments[b].get("heures", [0, 24])
+		var who := Habitants.keeper(b)
+		if who != "" and Habitants.state(who) != "installe":
+			Son.play("refus", -8.0)
+			_narrate(["%s range encore ses cartons. Ce sera ouvert demain matin." % Db.habitants[who].nom])
+			return
+		if not Clock.is_between(float(h[0]), float(h[1]) if int(h[1]) < 24 else 24.0) and not Jeu.state.get("vitrine", false):
+			Son.play("refus", -8.0)
+			_narrate(["%s : c'est fermé. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % int(h[1])]])
+			return
+	_go_in(lieu)
+
 
 func _go_in(lieu: String) -> void:
 	## Passe une porte : de l'île vers un bâtiment, ou d'une pièce à l'autre.
@@ -1275,7 +1358,7 @@ func _enter_room_now(lieu: String, from := "") -> void:
 	cam.enter_room(Interieur.ORIGIN, room.rz, was)
 	cam.snap()
 	room.apply(day.night, day.sky_color)
-	current = null
+	refresh_action()
 	pending = null
 	_hide_marker()
 	_update_ambience(false)
@@ -1292,7 +1375,7 @@ func _leave_room_now() -> void:
 	_drop_room()
 	day.indoor = false
 	player.walk = walk
-	current = null
+	refresh_action()
 	pending = null
 	_hide_marker()
 
@@ -1329,7 +1412,8 @@ func _sleep(until: float, i: Interactable) -> void:
 	Clock.sleep_until(until)
 	day.apply(Clock.hour)
 	room.apply(day.night, day.sky_color)
-	aubin.place_for_hour()
+	folk.place_all()
+	meteo.refresh()
 	save()
 	await voile.say("Jour %d, %s" % [Clock.day, {"aube": "le soleil s'étire.", "matin": "le soleil s'étire.", "apres_midi": "l'île bâille un peu.", "soir": "les lampions s'allument.", "nuit": "les étoiles veillent."}[Clock.moment()]] if Clock.day != d else "Quelques heures plus tard…", 1.4)
 	await voile.open(0.9)
@@ -1353,6 +1437,8 @@ func _open_dressing(_i: Interactable) -> void:
 	_wire_creator()
 	_creator.done.connect(func(l: Dictionary) -> void:
 		l.erase("name")
+		if l != before:
+			Jeu.stat("tenues")
 		Jeu.set_look(l)
 		save()
 		player.avatar.play_action("happy")
@@ -1413,9 +1499,7 @@ func _open_map() -> void:
 		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else "Ma maison", Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
 	p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 	p.player_dir = player.dir
-	if Jeu.flag("rencontre_aubin"):
-		p.friend_name = "Aubin"
-		p.friend_pos = aubin.pos2()
+	p.friends = folk.on_map()
 	_open_panel(p)
 
 
@@ -1450,6 +1534,10 @@ func _back_to_title() -> void:
 	if player.sitting:
 		player.stand_up()
 	Jeu.has_save = Jeu.load_game()
+	if not Jeu.has_save:
+		# partie effacée : le titre montre à nouveau l'île du premier matin
+		_leave_room_now()
+		await load_island()
 	_show_title()
 
 
@@ -1470,7 +1558,7 @@ func _talk(v: Villager) -> void:
 		_narrate([lines[randi() % lines.size()]])
 		return
 	talk_with = v
-	Jeu.state.stats.talks += 1
+	Jeu.stat("talks")
 	player.face_toward(v.global_position)
 	v.begin_talk()
 	_talk_shot()
@@ -1489,6 +1577,12 @@ func _talk_shot() -> void:
 	## Plan à deux : par-dessus l'épaule, du côté le plus dégagé.
 	var a := player.global_position
 	var b := talk_with.global_position
+	if inside:
+		# chez l'habitant, la pièce est ouverte vers l'avant : on se place de biais, un peu au-dessus du comptoir
+		var m := (a + b) * 0.5
+		var s := 1.0 if a.x - Interieur.ORIGIN.x < 0.0 else -1.0
+		cam.set_shot(m + Vector3(1.35 * s, 1.42, 2.75), m + Vector3(0.0, 0.70, -0.1), 36.0)
+		return
 	var mid := (a + b) * 0.5
 	var ax := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
 	var side := Vector3(-ax.z, 0, ax.x)
@@ -1551,7 +1645,18 @@ func _on_advanced(choice: int) -> void:
 		_show_node()
 
 
+func _menu_choices(who: String) -> Array:
+	## Choix ajoutés au menu d'un habitant : service à rendre, boutique…
+	var out := []
+	for s in systems:
+		out.append_array(s.menu(who))
+	return out
+
+
 func _on_dialogue_action(n: String) -> void:
+	for s in systems:
+		if s.dialogue(n):
+			return
 	if n == "papote":
 		dlg.start_papote()
 	elif n == "cadeau":
@@ -1563,6 +1668,22 @@ func _on_dialogue_action(n: String) -> void:
 		Son.play("quete", -3.0)
 		hud.set_visible_hud(false)
 		_gift_banner("Nouvelle tenue : %s" % it.name, load("res://assets/icons/tenue/%s.png" % it.id))
+
+
+func dialogue_panel(p: Panneau, after: String) -> void:
+	## Ouvre une fenêtre au milieu d'un dialogue, puis reprend la parole.
+	_hold_dialogue = true
+	box.close()
+	Son.play("ui_ouvrir", -6.0)
+	p.closed.connect(func() -> void:
+		panel = null
+		if talk_with == null:
+			return
+		_open_box()
+		dlg.say_once(after, "content", "nod")
+		_show_node())
+	panel = p
+	layer.add_child(p)
 
 
 func _choose_gift() -> void:
@@ -1746,6 +1867,8 @@ func _refresh_goal() -> void:
 			t = "Toucher l'étoile en haut de la falaise (chemin de l'ouest)"
 		"reveillee":
 			t = "Annoncer la nouvelle à Aubin"
+	if t == "":
+		t = Missions.goal_text()
 	hud.set_goal(t)
 
 
@@ -1757,14 +1880,14 @@ func _on_item_added(id: String, n: int) -> void:
 
 
 func _on_friendship(who: String, pts: int, gained: int) -> void:
-	if who != "aubin" or gained <= 0:
+	if gained <= 0 or not Db.habitants.has(who):
 		return
 	var h := pts / 20
 	if talk_with:
 		fx.burst("coeur", talk_with.global_position + Vector3(0, 1.3, 0), 4 + gained)
 	Son.play("coeur", -6.0)
 	if h > (pts - gained) / 20:
-		_gift_banner("Aubin et toi : %d cœur%s" % [h, "s" if h > 1 else ""], Style.icon("coeur"))
+		_gift_banner("%s et toi : %d cœur%s" % [Db.habitants[who].nom, h, "s" if h > 1 else ""], Style.icon("coeur"))
 
 
 func _on_new_day(_d: int) -> void:

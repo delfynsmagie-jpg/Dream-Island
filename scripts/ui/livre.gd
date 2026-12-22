@@ -204,13 +204,17 @@ func _need(l: Array) -> Control:
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(42, 42)
 		t.mouse_filter = MOUSE_FILTER_IGNORE
-		if l.size() > 3:
-			t.modulate = l[3]
+		t.modulate = l[3] if l.size() > 3 else Style.tint_of(l[0])
 		h.add_child(t)
 	var ok: bool = l[2] if l.size() > 2 else true
 	var tx := Style.label(l[1], 22, Style.NUIT if ok else Color("#d65a4e"), Style.F_FORT)
 	tx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tx.mouse_filter = MOUSE_FILTER_IGNORE
+	# une ligne trop longue passe à la suite au lieu d'élargir la fiche
+	var room_ := side_w - (62.0 if l[0] else 10.0)
+	if tx.get_theme_font("font").get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, tx.get_theme_font_size("font_size")).x > room_:
+		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tx.custom_minimum_size.x = room_
 	h.add_child(tx)
 	return h
 

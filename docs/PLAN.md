@@ -77,11 +77,11 @@ Une partie du prototype est convertie automatiquement (version 1 → 2), sans ri
 - [x] Établi, recettes, matériaux, réserve
 
 ### Phase 4 — Vie et activités (0.4)
-- [ ] Saisons et météo (rendu, sons, effets sur le monde)
-- [ ] Neuf habitants, routines, bavardages entre eux, dialogues propres
-- [ ] Potager, fleurs croisées, arbres fruitiers
-- [ ] Pêche, insectes, fouilles, rochers
-- [ ] Missions, lettres, anniversaires
+- [x] Saisons et météo (rendu, sons, effets sur le monde)
+- [x] Neuf habitants, routines, bavardages entre eux, dialogues propres
+- [x] Potager, fleurs croisées, arbres fruitiers
+- [x] Pêche, insectes, fouilles, rochers
+- [x] Missions, lettres, anniversaires
 
 ### Phase 5 — Progression (0.5)
 - [ ] Éclats, niveaux, déblocages, objectifs facultatifs, succès, profil

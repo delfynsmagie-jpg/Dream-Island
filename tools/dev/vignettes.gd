@@ -44,12 +44,17 @@ func _ready() -> void:
 		await _wardrobe()
 	if "visages" in what:
 		await _faces()
+	if "portraits" in what:
+		await _portraits(only)
 	if "meubles" in what:
 		await _furniture(only)
 	if "props" in what:
 		await _props(only)
 	print("VIGNETTES ", n)
 	get_tree().quit()
+
+
+const VUS_DE_HAUT := ["p_crabe", "p_ecrevisse", "p_homard", "p_sole", "p_raie", "p_axolotl", "p_pieuvre", "f_trilobite", "f_feuille_fossile", "f_poisson_fossile", "f_empreinte", "f_os_long"]
 
 
 func _clear() -> void:
@@ -96,12 +101,15 @@ func _items(only := "") -> void:
 			mmi.material_override = m
 			node = mmi
 		else:
-			var mi := MeshInstance3D.new()
-			mi.mesh = mesh
-			var m := ShaderMaterial.new()
-			m.shader = load("res://shaders/objet.gdshader")
-			mi.material_override = m
+			var mi := Modeles.show(id)
+			Modeles.wing_material().set_shader_parameter("ampleur", 0.0)
 			mi.rotation_degrees = Vector3(12, 24, 0) if id != "coquillage_eventail" else Vector3(38, 10, 0)
+			if it.type == "poisson":
+				mi.rotation_degrees = Vector3(40, 28, 0) if String(id) in VUS_DE_HAUT else Vector3(8, -22, 0)
+			elif it.type == "insecte":
+				mi.rotation_degrees = Vector3(34, 34, 0) if it.vie in ["sol", "pluie"] else Vector3(56, 24, 0)
+			elif it.type == "fossile":
+				mi.rotation_degrees = Vector3(44, 24, 0) if String(id) in VUS_DE_HAUT else Vector3(10, 24, 0)
 			node = mi
 		root.add_child(node)
 		var s := bb.size.length() * (0.94 if not it.mesh.begins_with("fleur_") else 0.98)
@@ -266,3 +274,26 @@ func _still(av: Avatar) -> void:
 	av._blink_in = 99.0
 	av._animate_face(5.0)
 	av._blink_in = 99.0
+
+
+func _portraits(only: String) -> void:
+	## Médaillon de chaque habitant (carte, courrier, missions, niveaux).
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/portraits"))
+	for who: String in Db.habitants:
+		if only != "" and who != only:
+			continue
+		_clear()
+		var r := HabitantRig.new()
+		root.add_child(r)
+		r.build(Db.habitants[who])
+		r.set_expression("content")
+		r.anim.seek(0.0, true)
+		r.anim.pause()
+		for i in 2:
+			await get_tree().process_frame
+		r.set_process(false)
+		r._blink_in = 99.0
+		r._animate_face(5.0)
+		# cadrage sur la tête : l'os « Head » et ce qui dépasse au-dessus
+		var h: Vector3 = r.head_pivot.global_position
+		await _shoot("res://assets/icons/portraits/%s.png" % who, 0.86 * r.scale.y, h + Vector3(0, 0.235 * r.scale.y, 0), Vector3(0.16, 0.05, 1.0), 192)

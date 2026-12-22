@@ -1,0 +1,731 @@
+{
+ "histoires": {
+  "aubin_1": {
+   "who": "aubin",
+   "coeurs": 2,
+   "titre": "Un coin pour rêver",
+   "propose": [
+    "J'aimerais un endroit où regarder l'aube à deux.|reveur",
+    "Un banc suffirait. Les grands rêves ne prennent pas beaucoup de place.|content"
+   ],
+   "objectif": {
+    "poser": [
+     "assise_dehors",
+     3
+    ]
+   },
+   "rappel": "Trois sièges dehors, et l'île aura l'air de nous attendre.",
+   "fin": [
+    "Je me suis assis sur les trois. Le deuxième grince en do majeur.|rieur",
+    "Merci. Ce soir, je garde une place pour toi.|content|happy"
+   ],
+   "gain": {
+    "songes": 200,
+    "eclats": 30,
+    "objet": "hamac"
+   }
+  },
+  "aubin_2": {
+   "who": "aubin",
+   "coeurs": 4,
+   "titre": "La lumière du chemin",
+   "propose": [
+    "La nuit, j'ai peur que quelqu'un se perde en rentrant.|pensif",
+    "Si l'on posait des lumières, même les étoiles trouveraient l'île plus vite.|content|nod"
+   ],
+   "objectif": {
+    "poser": [
+     "lumiere_dehors",
+     5
+    ]
+   },
+   "rappel": "Cinq lumières dehors, et plus personne ne se perd.",
+   "fin": [
+    "Tu as vu ? Une étoile filante a ralenti pour regarder.|surpris",
+    "Tiens, je l'ai gardé longtemps. Il te revient.|content"
+   ],
+   "gain": {
+    "songes": 350,
+    "eclats": 40,
+    "objet": "borne_etoile"
+   }
+  },
+  "grisou_1": {
+   "who": "grisou",
+   "coeurs": 2,
+   "titre": "La blague invisible",
+   "propose": [
+    "J'ai une farce en préparation. Il me faut trois fibres et une fleur.|content",
+    "Ne demande pas laquelle. La fleur sait.|rieur"
+   ],
+   "objectif": {
+    "apporter": {
+     "fibre": 3,
+     "@fleur": 1
+    }
+   },
+   "rappel": "Trois fibres, une fleur. Et ton plus bel air innocent.",
+   "fin": [
+    "Parfait ! Je tresse une moustache pour la statue. On va dire que c'est l'automne.|rieur|clap",
+    "Et voici ta part du butin.|content"
+   ],
+   "gain": {
+    "songes": 180,
+    "eclats": 25,
+    "objet": "cheval_bascule"
+   }
+  },
+  "grisou_2": {
+   "who": "grisou",
+   "coeurs": 4,
+   "titre": "Le grand stock",
+   "propose": [
+    "Je veux une vitrine dont on parlera jusqu'à la prochaine île.|content",
+    "Vends-moi vingt trucs. N'importe lesquels. Je m'occupe du mystère.|rieur"
+   ],
+   "objectif": {
+    "compte": [
+     "vendus",
+     20
+    ]
+   },
+   "rappel": "Vingt objets vendus. J'ai déjà fait l'étiquette « rare ».",
+   "fin": [
+    "Regarde-moi ça ! On dirait presque que je sais ce que je fais !|rieur|happy",
+    "Garde ceci. C'était le seul objet que je n'arrivais pas à vendre : je l'aimais trop.|gene"
+   ],
+   "gain": {
+    "songes": 400,
+    "eclats": 40,
+    "objet": "totem"
+   }
+  },
+  "brume_1": {
+   "who": "brume",
+   "coeurs": 2,
+   "titre": "Trois couleurs",
+   "propose": [
+    "Je voudrais… un parterre de trois couleurs. Si tu veux bien.|gene",
+    "Plante-les où tu veux. Les fleurs, elles, savent où regarder.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "fleurs_plantees",
+     6
+    ]
+   },
+   "rappel": "Six fleurs plantées, même toutes petites.",
+   "fin": [
+    "Oh… Elles se tiennent déjà la main.|content",
+    "J'ai mis une graine de côté pour toi. Une que je ne montre pas d'habitude.|gene|nod"
+   ],
+   "gain": {
+    "songes": 180,
+    "eclats": 25,
+    "objet": "jardiniere"
+   }
+  },
+  "brume_2": {
+   "who": "brume",
+   "coeurs": 4,
+   "titre": "La fleur qui n'existe pas",
+   "propose": [
+    "Dans mon carnet, il y a une page vide. Pour une couleur que je n'ai jamais vue.|reveur",
+    "Quand deux fleurs voisines s'aiment bien, il en naît une nouvelle. Tu essaies ?|content"
+   ],
+   "objectif": {
+    "compte": [
+     "croisements",
+     1
+    ]
+   },
+   "rappel": "Deux fleurs de la même espèce côte à côte, un peu d'eau, et une nuit.",
+   "fin": [
+    "Elle est… Je ne trouve pas le mot. Myosotis.|surpris",
+    "Je l'ai dessinée sur la page vide. Et j'ai écrit ton nom, tout petit.|gene|happy"
+   ],
+   "gain": {
+    "songes": 350,
+    "eclats": 45,
+    "objet": "arche_fleurie"
+   }
+  },
+  "neree_1": {
+   "who": "neree",
+   "coeurs": 2,
+   "titre": "Le poisson timide",
+   "propose": [
+    "MATELOT ! Il y a un poisson qui me regarde depuis trois jours !|rieur",
+    "Pêches-en trois, n'importe lesquels ! Il est forcément dans le tas !|content|clap"
+   ],
+   "objectif": {
+    "compte": [
+     "poissons",
+     3
+    ]
+   },
+   "rappel": "Trois poissons, et on saura qui me regarde !",
+   "fin": [
+    "C'était lui ! Ou lui ! Bon, je leur ai dit bonjour à tous !|rieur|happy",
+    "Tiens, un souvenir de marin !|content"
+   ],
+   "gain": {
+    "songes": 200,
+    "eclats": 30,
+    "objet": "barque_fleurie"
+   }
+  },
+  "neree_2": {
+   "who": "neree",
+   "coeurs": 4,
+   "titre": "Le chant du coquillage",
+   "propose": [
+    "Il existe des coquillages nacrés qui se souviennent de la mer.|reveur",
+    "Rapporte-m'en deux. Je voudrais entendre une histoire avant de dormir.|content"
+   ],
+   "objectif": {
+    "apporter": {
+     "coquillage_nacre": 2
+    }
+   },
+   "rappel": "Deux coquillages nacrés. Colle l'oreille, c'est permis !",
+   "fin": [
+    "Écoute… Tu entends ? C'est une vague qui raconte sa journée !|reveur",
+    "Je te confie ce que la mer m'a donné quand j'étais petite.|content|happy"
+   ],
+   "gain": {
+    "songes": 400,
+    "eclats": 45,
+    "objet": "aquarium"
+   }
+  },
+  "kaki_1": {
+   "who": "kaki",
+   "coeurs": 2,
+   "titre": "Du solide",
+   "propose": [
+    "Ton île a besoin de réserves. Une exploratrice prévoit toujours l'hiver.|content",
+    "Rapporte-moi dix bûches et cinq cailloux. Je m'occupe du reste.|content|nod"
+   ],
+   "objectif": {
+    "apporter": {
+     "bois": 10,
+     "caillou": 5
+    }
+   },
+   "rappel": "Dix bûches, cinq cailloux. Plie les genoux, pas le dos.",
+   "fin": [
+    "Beau travail. Je t'ai construit un truc, tu l'as mérité.|content",
+    "Ne me remercie pas. Bon, si, un peu.|rieur"
+   ],
+   "gain": {
+    "songes": 220,
+    "eclats": 30,
+    "objet": "table_pique_nique"
+   }
+  },
+  "kaki_2": {
+   "who": "kaki",
+   "coeurs": 4,
+   "titre": "Le chemin des crêtes",
+   "propose": [
+    "J'ai repéré un passage. Il manque un vrai chemin pour y aller.|content",
+    "Trace-moi un sentier. Quarante pas de large ou de long, je ne suis pas difficile.|content|nod"
+   ],
+   "objectif": {
+    "chemin": 40
+   },
+   "rappel": "Un chemin bien tracé, dans le mode construction. Suis ton envie.",
+   "fin": [
+    "Je l'ai essayé dans les deux sens. Les deux sont bons.|rieur",
+    "Voilà de quoi marquer l'arrivée.|content"
+   ],
+   "gain": {
+    "songes": 400,
+    "eclats": 45,
+    "objet": "pergola"
+   }
+  },
+  "quasar_1": {
+   "who": "quasar",
+   "coeurs": 2,
+   "titre": "Le grand recensement",
+   "propose": [
+    "Il faut compter les insectes ! Tous ! Enfin, cinq. Commençons par cinq.|surpris",
+    "Un filet, des pas de velours, et surtout : on leur dit pardon.|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "insectes",
+     5
+    ]
+   },
+   "rappel": "Cinq insectes. Approche-toi en marchant, pas en courant.",
+   "fin": [
+    "Merveilleux ! L'un d'eux m'a mordu ! C'est un excellent signe !|rieur|happy",
+    "Prends cette lampe. Elle attire les idées, et les papillons.|content"
+   ],
+   "gain": {
+    "songes": 250,
+    "eclats": 30,
+    "objet": "terrarium"
+   }
+  },
+  "quasar_2": {
+   "who": "quasar",
+   "coeurs": 4,
+   "titre": "Sous nos pieds",
+   "propose": [
+    "Mes calculs sont formels : il y a quelqu'un sous l'île. Depuis très longtemps.|surpris",
+    "Déterre trois fossiles, et je pourrai lui dire bonjour.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "fossiles",
+     3
+    ]
+   },
+   "rappel": "Trois fossiles. Cherche les fentes en étoile dans le sol.",
+   "fin": [
+    "C'est un Rêveur ! Le premier habitant d'une île flottante !|surpris|surprise",
+    "Il s'est endormi en souriant. Je trouve cela rassurant.|content"
+   ],
+   "gain": {
+    "songes": 450,
+    "eclats": 50,
+    "objet": "globe"
+   }
+  },
+  "honore_1": {
+   "who": "honore",
+   "coeurs": 2,
+   "titre": "La soupe de l'amitié",
+   "propose": [
+    "Ce soir, je fais une soupe. Il me manque presque tout.|gene",
+    "Trois légumes de ton potager, et je t'en garde un grand bol.|content|nod"
+   ],
+   "objectif": {
+    "apporter": {
+     "@legume": 3
+    }
+   },
+   "rappel": "Trois légumes, n'importe lesquels. La soupe n'est pas jalouse.",
+   "fin": [
+    "Mmmh ! Goûte ! Attention, c'est chaud ! Ah, trop tard, moi aussi.|rieur",
+    "Tiens, pour cuisiner chez toi.|content|happy"
+   ],
+   "gain": {
+    "songes": 250,
+    "eclats": 30,
+    "objet": "four_pierre"
+   }
+  },
+  "honore_2": {
+   "who": "honore",
+   "coeurs": 4,
+   "titre": "La recette perdue",
+   "propose": [
+    "J'ai retrouvé un bout de papier de ma grand-mère. Il manque la fin.|triste",
+    "Cuisine trois plats différents, je saurai reconnaître le bon à l'odeur.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "plats",
+     3
+    ]
+   },
+   "rappel": "Trois plats cuisinés. Laisse la fenêtre ouverte, je sentirai.",
+   "fin": [
+    "C'est celui-là ! Non, lui ! Non… les trois. Elle mettait les trois.|surpris",
+    "Merci, {nom}. Je n'ai plus faim. C'est dire si c'est grave.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 450,
+    "eclats": 50,
+    "objet": "gateau"
+   }
+  },
+  "boreal_1": {
+   "who": "boreal",
+   "coeurs": 2,
+   "titre": "Une allure",
+   "propose": [
+    "{nom}, je ne peux pas dessiner sans modèle. Et tu es le seul qui tienne en place.|neutre",
+    "Change de tenue. Surprends-moi. Je saurai si tu as triché.|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "tenues",
+     1
+    ]
+   },
+   "rappel": "Une nouvelle tenue. Devant l'armoire, le doute est un ami.",
+   "fin": [
+    "Ah. Voilà. Là, il se passe quelque chose.|content|clap",
+    "J'ai pris des notes. Et voici de quoi t'admirer.|content"
+   ],
+   "gain": {
+    "songes": 250,
+    "eclats": 30,
+    "objet": "miroir_soleil"
+   }
+  },
+  "boreal_2": {
+   "who": "boreal",
+   "coeurs": 4,
+   "titre": "L'intérieur parle",
+   "propose": [
+    "On juge une personne à son salon. Je n'en suis pas fier, mais c'est vrai.|gene",
+    "Pose douze meubles chez toi. Assortis, si possible. Assumés, sinon.|content"
+   ],
+   "objectif": {
+    "decor": 12
+   },
+   "rappel": "Douze meubles dans ta maison. Respire entre chaque.",
+   "fin": [
+    "C'est toi. Des pieds aux rideaux. Je n'aurais rien osé changer.|surpris",
+    "Si, le tapis. Non. Même le tapis.|content|nod"
+   ],
+   "gain": {
+    "songes": 500,
+    "eclats": 50,
+    "objet": "paravent"
+   }
+  },
+  "clapotine_1": {
+   "who": "clapotine",
+   "coeurs": 2,
+   "titre": "Danse avec moi",
+   "propose": [
+    "Un, deux, trois… Il me manque quelqu'un pour le quatre !|rieur|clap",
+    "Danse trois fois ! Partout ! Sous la pluie, sur le ponton, dans la cuisine !|rieur|happy"
+   ],
+   "objectif": {
+    "compte": [
+     "danses",
+     3
+    ]
+   },
+   "rappel": "Le bouton des gestes, et hop, tu danses ! Trois fois !",
+   "fin": [
+    "Quel talent ! Quelle fougue ! Quel pied gauche !|rieur|clap",
+    "La troupe te remercie ! La troupe, c'est moi !|rieur"
+   ],
+   "gain": {
+    "songes": 250,
+    "eclats": 30,
+    "objet": "boite_musique"
+   }
+  },
+  "clapotine_2": {
+   "who": "clapotine",
+   "coeurs": 4,
+   "titre": "Le tableau manquant",
+   "propose": [
+    "J'expose bientôt, et il reste un trou sur le mur. Un trou, c'est triste, même bien encadré.|triste",
+    "Rapporte-moi trois fleurs différentes. Je peindrai ce qu'elles pensent.|content|nod"
+   ],
+   "objectif": {
+    "apporter": {
+     "@fleur": 3
+    }
+   },
+   "rappel": "Trois fleurs. Choisis des bavardes.",
+   "fin": [
+    "Regarde ! C'est toi, au milieu ! Oui, le truc jaune !|rieur|happy",
+    "Emporte-le. Un tableau, ça se partage.|content"
+   ],
+   "gain": {
+    "songes": 450,
+    "eclats": 50,
+    "objet": "chevalet"
+   }
+  },
+  "samare_1": {
+   "who": "samare",
+   "coeurs": 2,
+   "titre": "Top départ",
+   "propose": [
+    "Allez, coéquipier ! Échauffement ! Ramasse quinze trucs sur l'île !|rieur",
+    "Se baisser, se relever : le meilleur exercice du monde, et ça remplit le sac !|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "picked",
+     15
+    ]
+   },
+   "rappel": "Quinze ramassages. Le dos droit, le sourire aussi !",
+   "fin": [
+    "Impeccable ! Tu sens tes cuisses ? Moi je sens les miennes pour toi !|rieur|happy",
+    "Récompense : du repos. Mais du repos sportif !|content"
+   ],
+   "gain": {
+    "songes": 250,
+    "eclats": 30,
+    "objet": "balancoire"
+   }
+  },
+  "samare_2": {
+   "who": "samare",
+   "coeurs": 4,
+   "titre": "Cent sur cent",
+   "propose": [
+    "J'ai un défi. Un vrai. Joue trois fois au centre de loisirs !|rieur",
+    "Le score, on s'en moque. Bon, moi, non. Mais toi, tu peux.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "parties",
+     3
+    ]
+   },
+   "rappel": "Trois parties au centre de loisirs. Et on s'étire après.",
+   "fin": [
+    "Voilà ! C'est ça, l'esprit d'équipe : jouer même quand on perd !|rieur|clap",
+    "Tiens, pour ton jardin. Interdiction de ne pas glisser.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 500,
+    "eclats": 50,
+    "objet": "toboggan"
+   }
+  }
+ },
+ "demandes": {
+  "objets": [
+   [
+    "pomme",
+    2,
+    4,
+    1,
+    []
+   ],
+   [
+    "fibre",
+    2,
+    4,
+    1,
+    []
+   ],
+   [
+    "branche",
+    3,
+    5,
+    1,
+    []
+   ],
+   [
+    "caillou",
+    3,
+    5,
+    1,
+    []
+   ],
+   [
+    "coquillage_eventail",
+    1,
+    3,
+    1,
+    []
+   ],
+   [
+    "coquillage_spirale",
+    1,
+    3,
+    1,
+    []
+   ],
+   [
+    "champignon",
+    1,
+    2,
+    1,
+    []
+   ],
+   [
+    "tulipe",
+    1,
+    3,
+    1,
+    []
+   ],
+   [
+    "cosmos",
+    1,
+    3,
+    1,
+    []
+   ],
+   [
+    "marguerite",
+    1,
+    3,
+    1,
+    []
+   ],
+   [
+    "bois",
+    3,
+    6,
+    2,
+    []
+   ],
+   [
+    "argile",
+    2,
+    3,
+    3,
+    []
+   ],
+   [
+    "cerise",
+    1,
+    3,
+    3,
+    [
+     "printemps"
+    ]
+   ],
+   [
+    "tomate",
+    2,
+    3,
+    5,
+    []
+   ],
+   [
+    "carotte",
+    2,
+    4,
+    5,
+    []
+   ],
+   [
+    "pomme_de_terre",
+    2,
+    4,
+    5,
+    []
+   ],
+   [
+    "salade",
+    2,
+    3,
+    5,
+    []
+   ],
+   [
+    "p_goujon",
+    1,
+    2,
+    5,
+    []
+   ],
+   [
+    "p_sardine",
+    1,
+    3,
+    5,
+    []
+   ],
+   [
+    "p_carpe",
+    1,
+    1,
+    6,
+    []
+   ],
+   [
+    "p_perche",
+    1,
+    2,
+    6,
+    []
+   ],
+   [
+    "i_pieride",
+    1,
+    1,
+    7,
+    [
+     "printemps",
+     "ete",
+     "automne"
+    ]
+   ],
+   [
+    "i_coccinelle",
+    1,
+    1,
+    7,
+    [
+     "printemps",
+     "ete",
+     "automne"
+    ]
+   ],
+   [
+    "i_bourdon",
+    1,
+    1,
+    7,
+    [
+     "printemps",
+     "ete",
+     "automne"
+    ]
+   ],
+   [
+    "minerai",
+    1,
+    3,
+    7,
+    []
+   ],
+   [
+    "mais",
+    2,
+    3,
+    8,
+    []
+   ],
+   [
+    "ble",
+    3,
+    5,
+    8,
+    []
+   ],
+   [
+    "fraise",
+    2,
+    4,
+    8,
+    []
+   ],
+   [
+    "courge",
+    1,
+    2,
+    9,
+    []
+   ],
+   [
+    "pain",
+    1,
+    1,
+    10,
+    []
+   ],
+   [
+    "compote",
+    1,
+    1,
+    10,
+    []
+   ]
+  ],
+  "par_jour": 3
+ }
+}

@@ -15,6 +15,8 @@ uniform vec4 terre : source_color = vec4(0.80, 0.65, 0.47, 1.0);
 uniform vec4 roche_a : source_color = vec4(0.47, 0.43, 0.55, 1.0);
 uniform vec4 roche_b : source_color = vec4(0.70, 0.65, 0.70, 1.0);
 global uniform float night;
+global uniform vec4 teinte_herbe : source_color;
+global uniform float neige;
 
 varying vec3 wp;
 varying vec3 wn;
@@ -35,8 +37,10 @@ void fragment() {
 	float t = clamp(z.a * 0.62 + big * 0.55 - 0.10, 0.0, 1.0);
 	vec3 col = mix(herbe_a.rgb, herbe_b.rgb, smoothstep(0.12, 0.88, t));
 	col *= 1.0 + (d1.r - 0.5) * 0.34;
+	col *= teinte_herbe.rgb;
 
 	vec3 herbe = col;
+	float trace = 0.0;                  // la neige tient moins sur les chemins
 
 	// chemin de terre, borde d'un lisere d'herbe plus sombre
 	float pf = z.g + edge * 0.55;
@@ -45,6 +49,7 @@ void fragment() {
 	col = mix(col, herbe_a.rgb * 0.86, smoothstep(0.415, 0.49, pf) * (1.0 - path) * 0.75);
 	vec3 pcol = terre.rgb * (0.90 + (d1.b - 0.5) * 0.52) * mix(0.90, 1.05, smoothstep(0.50, 0.64, pf));
 	col = mix(col, pcol, path);
+	trace = path;
 
 	// sable
 	float sf = z.r + edge * 0.60;
@@ -72,6 +77,7 @@ void fragment() {
 				pose *= mix(0.82, 1.0, bord);
 			}
 			col = mix(col, pose, sur);
+			trace = max(trace, st < 8 ? sur : 0.0);
 		}
 	}
 
@@ -93,6 +99,14 @@ void fragment() {
 	rcol = mix(rcol, herbe_a.rgb * 0.92, smoothstep(0.58, 0.72, d1.a * 0.5 + big * 0.5) * smoothstep(0.2, 0.9, cell.y) * 0.45);
 	rcol = mix(rcol, herbe_a.rgb, smoothstep(0.60, 0.50, rf) * 0.35);
 	col = mix(col, rcol, rock);
+
+	// neige : epaisse sur l'herbe, legere sur les chemins et le sable, absente pres de l'eau
+	if (neige > 0.01) {
+		float tient = neige * mix(1.0, 0.46, trace) * mix(1.0, 0.62, sand) * smoothstep(0.55, 0.92, wn.y) * smoothstep(0.10, 0.45, wp.y);
+		float n = fine * 0.55 + big * 0.35 + d1.a * 0.20;
+		float m = smoothstep(1.02 - tient, 1.16 - tient, n + 0.28);
+		col = mix(col, vec3(0.90, 0.94, 1.0) * (0.95 + (d1.r - 0.5) * 0.12), m);
+	}
 
 	// fond marin
 	col = mix(col, vec3(0.24, 0.62, 0.66), smoothstep(-0.10, -2.2, wp.y) * 0.80);

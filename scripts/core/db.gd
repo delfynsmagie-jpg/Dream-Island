@@ -15,6 +15,13 @@ var points := {}                     ## bâtiments : dimensions, portes, lumièr
 var props := {}                      ## aménagement des lieux publics : dimensions
 var papiers := {}                    ## papiers peints et revêtements de sol
 var interieurs := {}                 ## plans des lieux publics
+var evenements := {}                 ## fêtes de l'année
+var missions := {}                   ## histoires des habitants, demandes et objectifs
+var succes := {}
+var objectifs := {}                  ## petites idées du jour et de la semaine
+var collections := {}
+var livres := {}                     ## livres de la bibliothèque
+var cultures := {}                   ## légumes : jours de croissance, récolte, saisons préférées
 var niveaux := []
 var cles := {}                        ## système -> niveau qui l'ouvre
 
@@ -46,11 +53,80 @@ func reload() -> void:
 	_wardrobe_by_id.clear()
 	for it in wardrobe["items"]:
 		_wardrobe_by_id[it.id] = it
+	evenements = read_json("res://data/evenements.json")
+	missions = read_json("res://data/missions.json")
+	cultures = read_json("res://data/cultures.json")
+	succes = read_json("res://data/succes.json")
+	objectifs = read_json("res://data/objectifs.json")
+	collections = read_json("res://data/collections.json")
+	livres = read_json("res://data/livres.json")
+	_expand_talks(read_json("res://data/bavardages.json"))
 	items = read_json("res://data/objets.json")
+	items.merge(read_json("res://data/faune.json"))
+	for t in fleurs:
+		items[t]["saisons"] = fleurs[t].saisons
 	_furniture()
 	_flower_plants()
 	_plants_and_rocks()
 	_recipes()
+
+
+func _expand_talks(all: Dictionary) -> void:
+	## Déplie les paroles écrites en court (« texte|expression|geste ») en conversations complètes.
+	for who: String in all:
+		var b: Dictionary = all[who]
+		if not b.get("ajout", false):
+			dialogues[who] = {"conversations": [], "salut": b.salut, "aurevoir": b.aurevoir, "cadeau": b.cadeau, "dort": b.dort}
+		var d: Dictionary = dialogues[who]
+		var list: Array = d.conversations
+		for k in ["demande", "merci_demande", "boutique", "fete", "fete_joueur", "lettres"]:
+			d[k] = b.get(k, {} if k == "lettres" else [])
+		if b.has("rencontre"):
+			list.append(_chain("rencontre_" + who, b.rencontre, {"sans_drapeau": "rencontre_" + who}, 100, true, {"drapeau": "rencontre_" + who, "amitie": 5}))
+			for i in b.attente.size():
+				list.append(_chain("%s_attente%d" % [who, i], [b.attente[i]], {"etat": "tente"}, 0, false, {}, true))
+			list.append(_menu(who))
+		if b.has("emmenage"):
+			list.append(_chain("emmenage_" + who, b.emmenage, {"etat": "installe", "sans_drapeau": "emmenage_" + who}, 90, true, {"drapeau": "emmenage_" + who, "amitie": 10}))
+		list.append(_chain("fete_" + who, b.fete, {"anniversaire": true, "sans_jour": "fete_" + who}, 80, false, {"jour": "fete_" + who}))
+		list.append(_chain("fetej_" + who, b.fete_joueur, {"mon_anniversaire": true, "sans_jour": "fetej_" + who}, 85, false, {"jour": "fetej_" + who, "amitie": 3}))
+		var papotes: Array = b.papotes
+		for i in papotes.size():
+			var p = papotes[i]
+			var t: Array = p.t if p is Dictionary else (p if p is Array else [p])
+			list.append(_chain("%s_p%d" % [who, i], t, p.get("si", {}) if p is Dictionary else {}, 0, false, {}, true))
+		for h in [3, 5]:
+			if b.has("coeur%d" % h):
+				list.append(_chain("%s_coeur%d" % [who, h], b["coeur%d" % h], {"coeurs": h}, 0, true, {"amitie": 6}, true))
+
+
+static func _line(raw: String) -> Dictionary:
+	var p := raw.split("|")
+	var n := {"dit": p[0], "expr": p[1] if p.size() > 1 else "content"}
+	if p.size() > 2:
+		n["anim"] = p[2]
+	return n
+
+
+static func _chain(id: String, lines: Array, si: Dictionary, prio: int, once: bool, effects: Dictionary, papote := false) -> Dictionary:
+	## Une suite de répliques sans choix ; les effets s'appliquent à la dernière.
+	var nodes := {}
+	for i in lines.size():
+		var n := _line(lines[i])
+		if i < lines.size() - 1:
+			n["suite"] = "l%d" % (i + 1)
+		else:
+			n["effets"] = effects
+		nodes["debut" if i == 0 else "l%d" % i] = n
+	return {"id": id, "priorite": prio, "si": si, "une_fois": once, "papote": papote, "noeuds": nodes}
+
+
+static func _menu(_who: String) -> Dictionary:
+	return {"id": "menu", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {
+		"debut": {"dit": "{salut}", "expr": "content", "suite": "q"},
+		"q": {"dit": "{quoi}", "expr": "content", "choix": [{"t": "Papoter", "vers": "action:papote"}, {"t": "Offrir quelque chose", "vers": "action:cadeau"}, {"t": "À bientôt", "vers": "fin"}]},
+		"fin": {"dit": "{aurevoir}", "expr": "content", "anim": "wave"},
+	}}
 
 
 func _furniture() -> void:

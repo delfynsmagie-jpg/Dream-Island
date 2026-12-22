@@ -4,6 +4,7 @@ extends CharacterRig
 
 const BODY_SCENE := preload("res://assets/models/avatar_body.glb")
 const HEAD_SCENE := preload("res://assets/models/avatar_head.glb")
+const PLUS_SCENE := preload("res://assets/models/avatar_plus.glb")      ## chapeaux et ailes de la maison Boréal
 const SH_SKIN := preload("res://shaders/skin.gdshader")
 const SH_FACE := preload("res://shaders/face_human.gdshader")
 const SH_HAIR := preload("res://shaders/hair.gdshader")
@@ -58,10 +59,11 @@ func _ready() -> void:
 static func _load_head_meshes() -> void:
 	if not _head_meshes.is_empty():
 		return
-	var inst := HEAD_SCENE.instantiate()
-	for m in inst.find_children("*", "MeshInstance3D", true, false):
-		_head_meshes[String(m.name)] = m.mesh
-	inst.free()
+	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE]:
+		var inst := scene.instantiate()
+		for m in inst.find_children("*", "MeshInstance3D", true, false):
+			_head_meshes[String(m.name)] = m.mesh
+		inst.free()
 
 
 func apply_look(l: Dictionary) -> void:
@@ -169,6 +171,8 @@ func _apply_head_slot(slot: String) -> void:
 
 
 func _apply_skinned_slot(slot: String) -> void:
+	if slot == "bag" and _back:
+		_back.visible = false
 	for n in _skinned:
 		if n.begins_with(slot + "_") or (n.begins_with("acc_") and _slot_of(n) == slot):
 			_skinned[n].visible = false
@@ -178,11 +182,33 @@ func _apply_skinned_slot(slot: String) -> void:
 	if slot == "bottom" and look.top.size() == 2 and Db.wardrobe_item(look.top[0]).get("covers_bottom", false):
 		return
 	var it := Db.wardrobe_item(v[0])
+	if not it.is_empty() and String(it.mesh).begins_with("dos_"):
+		_put_on_back(it, int(v[1]))
+		return
 	if it.is_empty() or not _skinned.has(it.mesh):
 		return
 	var mi: MeshInstance3D = _skinned[it.mesh]
 	mi.visible = true
 	mi.material_override = cloth_material(it, int(v[1]))
+
+
+var _back: MeshInstance3D           ## accessoire rigide porté dans le dos (ailes)
+
+
+func _put_on_back(it: Dictionary, color: int) -> void:
+	if _back == null:
+		var b := BoneAttachment3D.new()
+		b.name = "Dos"
+		skeleton.add_child(b)
+		b.bone_name = "Chest"
+		_back = MeshInstance3D.new()
+		_back.layers = 1 | 4
+		b.add_child(_back)
+		# le modèle est dessiné dans le repère du corps au repos : on le ramène dans celui de l'os
+		_back.transform = skeleton.get_bone_global_rest(skeleton.find_bone("Chest")).affine_inverse()
+	_back.mesh = _head_meshes[it.mesh]
+	_back.material_override = cloth_material(it, color)
+	_back.visible = true
 
 
 func _slot_of(mesh_name: String) -> String:

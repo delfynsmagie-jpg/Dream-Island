@@ -36,7 +36,7 @@ func _next() -> void:
 	if d[1]:
 		var t := TextureRect.new()
 		t.texture = d[1]
-		t.modulate = d[3]
+		t.modulate = d[3] if d[3] != Color.WHITE else Style.tint_of(d[1])
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(84, 84)
@@ -56,8 +56,7 @@ func _next() -> void:
 		if l[0]:
 			var t := TextureRect.new()
 			t.texture = l[0]
-			if String(l[0].resource_path).get_base_dir().ends_with("icons"):
-				t.modulate = Style.LAVANDE
+			t.modulate = Style.tint_of(l[0])
 			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			t.custom_minimum_size = Vector2(30, 30)

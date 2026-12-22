@@ -43,6 +43,11 @@ static func icon(n: String) -> Texture2D:
 	return _icons[n]
 
 
+static func tint_of(tex: Texture2D) -> Color:
+	## Les pictogrammes sont blancs : on les teinte sur fond clair. Les vignettes d'objets gardent leurs couleurs.
+	return LAVANDE if tex and String(tex.resource_path).get_base_dir().ends_with("icons") else Color.WHITE
+
+
 static func box(col: Color, radius := 28, pad := 18, shadow := 10, border := 0, bcol := Color.WHITE) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = col

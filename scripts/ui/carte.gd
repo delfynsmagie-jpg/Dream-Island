@@ -6,8 +6,7 @@ const EXT := 104.0
 
 var player_pos := Vector2.ZERO
 var player_dir := Vector2(0, 1)
-var friend_pos := Vector2.INF
-var friend_name := ""
+var friends := []           ## habitants dehors : [[nom, position, portrait], …]
 var places := []            ## [[nom, position, icône], …]
 
 var _map: Control
@@ -30,29 +29,34 @@ func _build() -> void:
 	side.name = "Cote"
 	side.add_theme_constant_override("separation", 14)
 	side.add_child(Style.title("L'île " + Style.de(Jeu.state.name), 36))
+	side.add_child(Style.label("%s, %s" % [Saison.label(), String(Saison.METEOS[Saison.weather()]).to_lower()], 22, Style.CORAIL, Style.F_FORT))
+	var sc := Panneau.scroll()
+	sc.name = "Defilement"
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 10)
 	for p in places:
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 10)
-		var t := TextureRect.new()
-		t.texture = Style.icon(p[2])
-		t.modulate = Style.CORAIL
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.custom_minimum_size = Vector2(38, 38)
-		h.add_child(t)
-		h.add_child(Style.label(p[0], 24, Style.NUIT, Style.F_FORT))
-		side.add_child(h)
-	if friend_name != "":
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 10)
-		var t := TextureRect.new()
-		t.texture = Style.icon("parler")
-		t.modulate = Style.LAVANDE
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.custom_minimum_size = Vector2(38, 38)
-		h.add_child(t)
-		h.add_child(Style.label(friend_name, 24, Style.NUIT, Style.F_FORT))
-		side.add_child(h)
+		list.add_child(_row(Style.icon(p[2]), p[0], Style.CORAIL))
+	for f in friends:
+		list.add_child(_row(f[2], f[0], Color.WHITE))
+	sc.add_child(list)
+	side.add_child(sc)
 	body.add_child(side)
+
+
+static func _row(tex: Texture2D, text: String, tint: Color) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	var t := TextureRect.new()
+	t.texture = tex
+	t.modulate = tint
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(38, 38)
+	t.mouse_filter = MOUSE_FILTER_IGNORE
+	h.add_child(t)
+	h.add_child(Style.label(text, 23, Style.NUIT, Style.F_FORT))
+	return h
 
 
 func _layout() -> void:
@@ -61,7 +65,10 @@ func _layout() -> void:
 		var d := body.size.y + 8.0
 		_map.size = Vector2(d, d)
 		_map.position = Vector2(0, -4)
-		body.get_node("Cote").position = Vector2(d + 34, 6)
+		var side: VBoxContainer = body.get_node("Cote")
+		side.position = Vector2(d + 30, 6)
+		side.size = Vector2(body.size.x - d - 30, body.size.y - 6)
+		side.get_node("Defilement").custom_minimum_size = Vector2(side.size.x, body.size.y - 118)
 
 
 func _at(p: Vector2) -> Vector2:
@@ -81,8 +88,8 @@ func _draw_map() -> void:
 	_map.draw_style_box(_frame(), r.grow(7))
 	for p in places:
 		_pin(_at(p[1]), p[2], Style.CORAIL)
-	if friend_pos != Vector2.INF:
-		_pin(_at(friend_pos), "parler", Style.LAVANDE)
+	for f in friends:
+		_face(_at(f[1]), f[2])
 	var c := _at(player_pos)
 	var k := 1.0 + 0.10 * sin(_t * 4.0)
 	_map.draw_circle(c, 17 * k, Color(1, 1, 1, 0.45), true, -1, true)
@@ -105,3 +112,10 @@ func _pin(p: Vector2, ic: String, col: Color) -> void:
 	_map.draw_circle(c, 20, col, true, -1, true)
 	_map.draw_circle(c, 16.5, Style.CREME, true, -1, true)
 	_map.draw_texture_rect(Style.icon(ic), Rect2(c - Vector2(12, 12), Vector2(24, 24)), false, col)
+
+
+func _face(p: Vector2, tex: Texture2D) -> void:
+	## Petit médaillon d'un habitant.
+	_map.draw_circle(p, 21, Style.LAVANDE, true, -1, true)
+	_map.draw_circle(p, 18, Style.CREME, true, -1, true)
+	_map.draw_texture_rect(tex, Rect2(p - Vector2(16, 16), Vector2(32, 32)), false)

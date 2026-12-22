@@ -20,6 +20,26 @@ func load_world() -> void:
 	pass
 
 
+func world_ready() -> void:
+	## Tout est en place et les chemins sont calculés : les habitants peuvent bouger.
+	pass
+
+
+func menu(_who: String) -> Array:
+	## Choix à ajouter au menu d'un habitant : [{t, vers}, …].
+	return []
+
+
+func world_tap(_screen: Vector2, _ground: Vector3) -> bool:
+	## Le joueur touche le monde. Rendre vrai si ce module s'en charge.
+	return false
+
+
+func dialogue(_n: String) -> bool:
+	## Une action vient d'un dialogue. Rendre vrai si ce module s'en charge.
+	return false
+
+
 func clear() -> void:
 	## L'île va changer : retirer ses affichages et ses actions.
 	pass

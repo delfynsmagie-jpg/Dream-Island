@@ -1,0 +1,86 @@
+"""Succes, objectifs facultatifs et collections. Ecrit data/succes.json, data/objectifs.json et data/collections.json."""
+import json
+import os
+
+D = os.path.join(os.path.dirname(__file__), "..", "..", "data")
+S = {}
+
+
+def s(id, nom, desc, icone, mesure, n, songes, titre=""):
+    """mesure : « stat:cle » (compteur) ou « calc:nom » (valeur calculee par Progres)."""
+    S[id] = dict(nom=nom, desc=desc, icone=icone, mesure=mesure, n=n, songes=songes, titre=titre)
+
+
+s("pas_1", "Premiers pas", "Marcher 500 mètres.", "chaussures", "stat:steps", 500, 50)
+s("pas_2", "Le tour de l'île", "Marcher 10 kilomètres.", "chaussures", "stat:steps", 10000, 300, "Grand marcheur")
+s("ramasse_1", "Poches pleines", "Ramasser 50 trouvailles.", "main", "stat:picked", 50, 80)
+s("ramasse_2", "Rien ne se perd", "Ramasser 500 trouvailles.", "main", "stat:picked", 500, 400, "Glaneur")
+s("parole_1", "Bonjour bonjour", "Parler 20 fois avec les habitants.", "parler", "stat:talks", 20, 80)
+s("parole_2", "Moulin à paroles", "Parler 200 fois avec les habitants.", "parler", "stat:talks", 200, 400, "Oreille attentive")
+s("cadeau_1", "Un petit paquet", "Offrir 10 cadeaux.", "cadeau", "stat:gifts", 10, 120)
+s("cadeau_2", "Père Noël toute l'année", "Offrir 75 cadeaux.", "cadeau", "stat:gifts", 75, 500, "Cœur généreux")
+s("lettre_1", "Une jolie plume", "Envoyer 10 lettres.", "lettre", "stat:lettres", 10, 200, "Plume de l'île")
+s("poisson_1", "Ça mord !", "Pêcher 10 poissons.", "poisson", "stat:poissons", 10, 120)
+s("poisson_2", "Vieux loup de mer", "Pêcher 100 poissons.", "poisson", "stat:poissons", 100, 600, "Vieux loup de mer")
+s("espece_p1", "Carnet d'écailles", "Découvrir 15 espèces de poissons.", "poisson", "calc:poissons", 15, 300)
+s("espece_p2", "Amitié aquatique", "Découvrir toutes les espèces de poissons.", "poisson", "calc:poissons", 31, 1500, "Maître des eaux")
+s("insecte_1", "Pas de velours", "Attraper 10 insectes.", "filet", "stat:insectes", 10, 120)
+s("insecte_2", "Ailes dans le vent", "Attraper 100 insectes.", "filet", "stat:insectes", 100, 600, "Ami des papillons")
+s("espece_i1", "Six pattes, douze amis", "Découvrir 12 espèces d'insectes.", "insecte", "calc:insectes", 12, 300)
+s("espece_i2", "Bestiaire complet", "Découvrir tous les insectes.", "insecte", "calc:insectes", 24, 1500, "Entomologiste rêveur")
+s("fossile_1", "Sous la terre", "Déterrer 5 fossiles.", "pelle", "stat:fossiles", 5, 150)
+s("fossile_2", "Le Rêveur endormi", "Découvrir tous les fossiles.", "fossile", "calc:fossiles", 12, 1200, "Gardien du Rêveur")
+s("recolte_1", "Les mains dans la terre", "Récolter 20 légumes.", "graine", "stat:recoltes", 20, 150)
+s("recolte_2", "Panier débordant", "Récolter 200 légumes.", "graine", "stat:recoltes", 200, 600, "Main verte")
+s("fleur_1", "Une couleur nouvelle", "Voir naître une fleur croisée.", "fleur", "stat:croisements", 1, 120)
+s("fleur_2", "Arc-en-ciel de pétales", "Découvrir 20 couleurs de fleurs.", "fleur", "calc:fleurs", 20, 800, "Peintre de jardins")
+s("batir_1", "Un vrai village", "Construire 3 bâtiments.", "maison", "calc:batiments", 3, 250)
+s("batir_2", "Petite ville, grands chapeaux", "Construire les 13 bâtiments.", "maison", "calc:batiments", 13, 2000, "Bâtisseur")
+s("deco_1", "À ma façon", "Poser 25 objets.", "meuble", "stat:poses", 25, 120)
+s("deco_2", "Il y a de l'idée", "Poser 200 objets.", "meuble", "stat:poses", 200, 700, "Décorateur né")
+s("chemin_1", "Par ici", "Tracer 150 pas de chemin.", "chemin", "calc:chemins", 150, 200)
+s("fabrique_1", "Fait maison", "Fabriquer 10 objets.", "marteau", "stat:fabriques", 10, 120)
+s("fabrique_2", "Doigts d'or", "Fabriquer 75 objets.", "marteau", "stat:fabriques", 75, 600, "Doigts d'or")
+s("cuisine_1", "Ça sent bon", "Cuisiner 10 plats.", "manger", "stat:plats", 10, 150)
+s("cuisine_2", "Toque étoilée", "Goûter les 16 plats de l'île.", "manger", "calc:plats", 16, 900, "Toque étoilée")
+s("maison_1", "Chez moi, en mieux", "Agrandir la maison jusqu'au niveau 4.", "cle", "calc:maison", 4, 250)
+s("maison_2", "De la cave au grenier", "Terminer tous les travaux de la maison.", "cle", "calc:maison", 8, 1500, "Propriétaire heureux")
+s("songes_1", "Tirelire", "Gagner 5 000 songes en tout.", "songe", "stat:songes_gagnes", 5000, 200)
+s("songes_2", "Matelas de songes", "Gagner 50 000 songes en tout.", "songe", "stat:songes_gagnes", 50000, 1000, "Riche en songes")
+s("vente_1", "Bon commerce", "Vendre 100 objets.", "vendre", "stat:vendus", 100, 250)
+s("ami_1", "Un cœur plein", "Atteindre 5 cœurs avec un habitant.", "coeur", "calc:meilleur_ami", 5, 300)
+s("ami_2", "Tout le monde t'aime", "Atteindre 3 cœurs avec les dix habitants.", "coeur", "calc:amis3", 10, 1500, "Ami de tout le monde")
+s("histoire_1", "Il était une fois", "Terminer 5 histoires d'habitants.", "quete", "stat:histoires", 5, 300)
+s("histoire_2", "Le livre de l'île", "Terminer les 20 histoires.", "quete", "stat:histoires", 20, 1500, "Conteur")
+s("service_1", "Toujours là", "Rendre 15 petits services.", "valider", "stat:demandes", 15, 300)
+s("fete_1", "Lampions et confettis", "Réussir une fête.", "note", "stat:fetes", 1, 200)
+s("fete_2", "Une année de fêtes", "Réussir les sept fêtes.", "note", "calc:fetes", 7, 1200, "Roi de la fête")
+s("voyage_1", "Au-delà des vagues", "Visiter une île rêvée.", "ancre", "calc:iles", 1, 200)
+s("voyage_2", "Cartographe", "Visiter toutes les îles rêvées.", "ancre", "calc:iles", 3, 900, "Cartographe du rêve")
+s("mode_1", "Garde-robe", "Acheter 8 vêtements chez Boréal.", "cintre", "calc:vetements", 8, 400, "Élégance naturelle")
+s("jeu_1", "Bon joueur", "Jouer 10 parties au centre de loisirs.", "chrono", "stat:parties", 10, 200)
+s("niveau_10", "Dixième étoile", "Atteindre le niveau 10.", "etoile", "calc:niveau", 10, 300)
+s("niveau_30", "Étoile de l'île", "Atteindre le niveau 30.", "etoile", "calc:niveau", 30, 3000, "Étoile de l'île")
+
+# objectifs facultatifs : compteur, fourchette, texte, niveau, icone
+JOUR = [["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
+        ["fabriques", 1, 3, "Fabriquer {n} objet(s)", 2, "marteau"], ["poissons", 2, 4, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 2, 3, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 3, 6, "Récolter {n} légumes", 5, "graine"],
+        ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"]]
+SEMAINE = [["picked", 50, 80, "Ramasser {n} trouvailles", 1, "main"], ["poissons", 12, 18, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 8, 12, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 18, 30, "Récolter {n} légumes", 5, "graine"],
+           ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} songes", 3, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
+
+C = dict(
+    poissons=dict(nom="Poissons", icone="poisson", type=["poisson"], gain=dict(songes=2000, objet="aquarium")),
+    insectes=dict(nom="Insectes", icone="insecte", type=["insecte"], gain=dict(songes=2000, objet="terrarium")),
+    fossiles=dict(nom="Fossiles", icone="fossile", type=["fossile"], gain=dict(songes=1500, objet="globe")),
+    fleurs=dict(nom="Fleurs", icone="fleur", type=["plant"], gain=dict(songes=2000, objet="arche_fleurie")),
+    potager=dict(nom="Fruits et légumes", icone="graine", type=["fruit", "legume"], gain=dict(songes=800, objet="corbeille_fruits")),
+    plats=dict(nom="Plats", icone="manger", type=["plat"], gain=dict(songes=1200, objet="gateau")),
+    tresors=dict(nom="Trésors", icone="etoile", type=["plage", "matiere", "magie", "plante", "divers"], gain=dict(songes=800, objet="lampe_lune")),
+    meubles=dict(nom="Meubles", icone="meuble", type=["meuble"], gain=dict(songes=5000, objet="statue_etoile")),
+    vetements=dict(nom="Vêtements", icone="cintre", type=["tenue"], gain=dict(songes=3000, objet="miroir_soleil")),
+)
+
+for n, o in (("succes", S), ("objectifs", dict(jour=JOUR, semaine=SEMAINE)), ("collections", C)):
+    json.dump(o, open(os.path.join(D, n + ".json"), "w"), ensure_ascii=False, indent=1)
+print(len(S), "succès,", len(JOUR), "+", len(SEMAINE), "objectifs,", len(C), "collections")

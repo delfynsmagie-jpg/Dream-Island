@@ -1,0 +1,452 @@
+{
+ "pas_1": {
+  "nom": "Premiers pas",
+  "desc": "Marcher 500 mètres.",
+  "icone": "chaussures",
+  "mesure": "stat:steps",
+  "n": 500,
+  "songes": 50,
+  "titre": ""
+ },
+ "pas_2": {
+  "nom": "Le tour de l'île",
+  "desc": "Marcher 10 kilomètres.",
+  "icone": "chaussures",
+  "mesure": "stat:steps",
+  "n": 10000,
+  "songes": 300,
+  "titre": "Grand marcheur"
+ },
+ "ramasse_1": {
+  "nom": "Poches pleines",
+  "desc": "Ramasser 50 trouvailles.",
+  "icone": "main",
+  "mesure": "stat:picked",
+  "n": 50,
+  "songes": 80,
+  "titre": ""
+ },
+ "ramasse_2": {
+  "nom": "Rien ne se perd",
+  "desc": "Ramasser 500 trouvailles.",
+  "icone": "main",
+  "mesure": "stat:picked",
+  "n": 500,
+  "songes": 400,
+  "titre": "Glaneur"
+ },
+ "parole_1": {
+  "nom": "Bonjour bonjour",
+  "desc": "Parler 20 fois avec les habitants.",
+  "icone": "parler",
+  "mesure": "stat:talks",
+  "n": 20,
+  "songes": 80,
+  "titre": ""
+ },
+ "parole_2": {
+  "nom": "Moulin à paroles",
+  "desc": "Parler 200 fois avec les habitants.",
+  "icone": "parler",
+  "mesure": "stat:talks",
+  "n": 200,
+  "songes": 400,
+  "titre": "Oreille attentive"
+ },
+ "cadeau_1": {
+  "nom": "Un petit paquet",
+  "desc": "Offrir 10 cadeaux.",
+  "icone": "cadeau",
+  "mesure": "stat:gifts",
+  "n": 10,
+  "songes": 120,
+  "titre": ""
+ },
+ "cadeau_2": {
+  "nom": "Père Noël toute l'année",
+  "desc": "Offrir 75 cadeaux.",
+  "icone": "cadeau",
+  "mesure": "stat:gifts",
+  "n": 75,
+  "songes": 500,
+  "titre": "Cœur généreux"
+ },
+ "lettre_1": {
+  "nom": "Une jolie plume",
+  "desc": "Envoyer 10 lettres.",
+  "icone": "lettre",
+  "mesure": "stat:lettres",
+  "n": 10,
+  "songes": 200,
+  "titre": "Plume de l'île"
+ },
+ "poisson_1": {
+  "nom": "Ça mord !",
+  "desc": "Pêcher 10 poissons.",
+  "icone": "poisson",
+  "mesure": "stat:poissons",
+  "n": 10,
+  "songes": 120,
+  "titre": ""
+ },
+ "poisson_2": {
+  "nom": "Vieux loup de mer",
+  "desc": "Pêcher 100 poissons.",
+  "icone": "poisson",
+  "mesure": "stat:poissons",
+  "n": 100,
+  "songes": 600,
+  "titre": "Vieux loup de mer"
+ },
+ "espece_p1": {
+  "nom": "Carnet d'écailles",
+  "desc": "Découvrir 15 espèces de poissons.",
+  "icone": "poisson",
+  "mesure": "calc:poissons",
+  "n": 15,
+  "songes": 300,
+  "titre": ""
+ },
+ "espece_p2": {
+  "nom": "Amitié aquatique",
+  "desc": "Découvrir toutes les espèces de poissons.",
+  "icone": "poisson",
+  "mesure": "calc:poissons",
+  "n": 31,
+  "songes": 1500,
+  "titre": "Maître des eaux"
+ },
+ "insecte_1": {
+  "nom": "Pas de velours",
+  "desc": "Attraper 10 insectes.",
+  "icone": "filet",
+  "mesure": "stat:insectes",
+  "n": 10,
+  "songes": 120,
+  "titre": ""
+ },
+ "insecte_2": {
+  "nom": "Ailes dans le vent",
+  "desc": "Attraper 100 insectes.",
+  "icone": "filet",
+  "mesure": "stat:insectes",
+  "n": 100,
+  "songes": 600,
+  "titre": "Ami des papillons"
+ },
+ "espece_i1": {
+  "nom": "Six pattes, douze amis",
+  "desc": "Découvrir 12 espèces d'insectes.",
+  "icone": "insecte",
+  "mesure": "calc:insectes",
+  "n": 12,
+  "songes": 300,
+  "titre": ""
+ },
+ "espece_i2": {
+  "nom": "Bestiaire complet",
+  "desc": "Découvrir tous les insectes.",
+  "icone": "insecte",
+  "mesure": "calc:insectes",
+  "n": 24,
+  "songes": 1500,
+  "titre": "Entomologiste rêveur"
+ },
+ "fossile_1": {
+  "nom": "Sous la terre",
+  "desc": "Déterrer 5 fossiles.",
+  "icone": "pelle",
+  "mesure": "stat:fossiles",
+  "n": 5,
+  "songes": 150,
+  "titre": ""
+ },
+ "fossile_2": {
+  "nom": "Le Rêveur endormi",
+  "desc": "Découvrir tous les fossiles.",
+  "icone": "fossile",
+  "mesure": "calc:fossiles",
+  "n": 12,
+  "songes": 1200,
+  "titre": "Gardien du Rêveur"
+ },
+ "recolte_1": {
+  "nom": "Les mains dans la terre",
+  "desc": "Récolter 20 légumes.",
+  "icone": "graine",
+  "mesure": "stat:recoltes",
+  "n": 20,
+  "songes": 150,
+  "titre": ""
+ },
+ "recolte_2": {
+  "nom": "Panier débordant",
+  "desc": "Récolter 200 légumes.",
+  "icone": "graine",
+  "mesure": "stat:recoltes",
+  "n": 200,
+  "songes": 600,
+  "titre": "Main verte"
+ },
+ "fleur_1": {
+  "nom": "Une couleur nouvelle",
+  "desc": "Voir naître une fleur croisée.",
+  "icone": "fleur",
+  "mesure": "stat:croisements",
+  "n": 1,
+  "songes": 120,
+  "titre": ""
+ },
+ "fleur_2": {
+  "nom": "Arc-en-ciel de pétales",
+  "desc": "Découvrir 20 couleurs de fleurs.",
+  "icone": "fleur",
+  "mesure": "calc:fleurs",
+  "n": 20,
+  "songes": 800,
+  "titre": "Peintre de jardins"
+ },
+ "batir_1": {
+  "nom": "Un vrai village",
+  "desc": "Construire 3 bâtiments.",
+  "icone": "maison",
+  "mesure": "calc:batiments",
+  "n": 3,
+  "songes": 250,
+  "titre": ""
+ },
+ "batir_2": {
+  "nom": "Petite ville, grands chapeaux",
+  "desc": "Construire les 13 bâtiments.",
+  "icone": "maison",
+  "mesure": "calc:batiments",
+  "n": 13,
+  "songes": 2000,
+  "titre": "Bâtisseur"
+ },
+ "deco_1": {
+  "nom": "À ma façon",
+  "desc": "Poser 25 objets.",
+  "icone": "meuble",
+  "mesure": "stat:poses",
+  "n": 25,
+  "songes": 120,
+  "titre": ""
+ },
+ "deco_2": {
+  "nom": "Il y a de l'idée",
+  "desc": "Poser 200 objets.",
+  "icone": "meuble",
+  "mesure": "stat:poses",
+  "n": 200,
+  "songes": 700,
+  "titre": "Décorateur né"
+ },
+ "chemin_1": {
+  "nom": "Par ici",
+  "desc": "Tracer 150 pas de chemin.",
+  "icone": "chemin",
+  "mesure": "calc:chemins",
+  "n": 150,
+  "songes": 200,
+  "titre": ""
+ },
+ "fabrique_1": {
+  "nom": "Fait maison",
+  "desc": "Fabriquer 10 objets.",
+  "icone": "marteau",
+  "mesure": "stat:fabriques",
+  "n": 10,
+  "songes": 120,
+  "titre": ""
+ },
+ "fabrique_2": {
+  "nom": "Doigts d'or",
+  "desc": "Fabriquer 75 objets.",
+  "icone": "marteau",
+  "mesure": "stat:fabriques",
+  "n": 75,
+  "songes": 600,
+  "titre": "Doigts d'or"
+ },
+ "cuisine_1": {
+  "nom": "Ça sent bon",
+  "desc": "Cuisiner 10 plats.",
+  "icone": "manger",
+  "mesure": "stat:plats",
+  "n": 10,
+  "songes": 150,
+  "titre": ""
+ },
+ "cuisine_2": {
+  "nom": "Toque étoilée",
+  "desc": "Goûter les 16 plats de l'île.",
+  "icone": "manger",
+  "mesure": "calc:plats",
+  "n": 16,
+  "songes": 900,
+  "titre": "Toque étoilée"
+ },
+ "maison_1": {
+  "nom": "Chez moi, en mieux",
+  "desc": "Agrandir la maison jusqu'au niveau 4.",
+  "icone": "cle",
+  "mesure": "calc:maison",
+  "n": 4,
+  "songes": 250,
+  "titre": ""
+ },
+ "maison_2": {
+  "nom": "De la cave au grenier",
+  "desc": "Terminer tous les travaux de la maison.",
+  "icone": "cle",
+  "mesure": "calc:maison",
+  "n": 8,
+  "songes": 1500,
+  "titre": "Propriétaire heureux"
+ },
+ "songes_1": {
+  "nom": "Tirelire",
+  "desc": "Gagner 5 000 songes en tout.",
+  "icone": "songe",
+  "mesure": "stat:songes_gagnes",
+  "n": 5000,
+  "songes": 200,
+  "titre": ""
+ },
+ "songes_2": {
+  "nom": "Matelas de songes",
+  "desc": "Gagner 50 000 songes en tout.",
+  "icone": "songe",
+  "mesure": "stat:songes_gagnes",
+  "n": 50000,
+  "songes": 1000,
+  "titre": "Riche en songes"
+ },
+ "vente_1": {
+  "nom": "Bon commerce",
+  "desc": "Vendre 100 objets.",
+  "icone": "vendre",
+  "mesure": "stat:vendus",
+  "n": 100,
+  "songes": 250,
+  "titre": ""
+ },
+ "ami_1": {
+  "nom": "Un cœur plein",
+  "desc": "Atteindre 5 cœurs avec un habitant.",
+  "icone": "coeur",
+  "mesure": "calc:meilleur_ami",
+  "n": 5,
+  "songes": 300,
+  "titre": ""
+ },
+ "ami_2": {
+  "nom": "Tout le monde t'aime",
+  "desc": "Atteindre 3 cœurs avec les dix habitants.",
+  "icone": "coeur",
+  "mesure": "calc:amis3",
+  "n": 10,
+  "songes": 1500,
+  "titre": "Ami de tout le monde"
+ },
+ "histoire_1": {
+  "nom": "Il était une fois",
+  "desc": "Terminer 5 histoires d'habitants.",
+  "icone": "quete",
+  "mesure": "stat:histoires",
+  "n": 5,
+  "songes": 300,
+  "titre": ""
+ },
+ "histoire_2": {
+  "nom": "Le livre de l'île",
+  "desc": "Terminer les 20 histoires.",
+  "icone": "quete",
+  "mesure": "stat:histoires",
+  "n": 20,
+  "songes": 1500,
+  "titre": "Conteur"
+ },
+ "service_1": {
+  "nom": "Toujours là",
+  "desc": "Rendre 15 petits services.",
+  "icone": "valider",
+  "mesure": "stat:demandes",
+  "n": 15,
+  "songes": 300,
+  "titre": ""
+ },
+ "fete_1": {
+  "nom": "Lampions et confettis",
+  "desc": "Réussir une fête.",
+  "icone": "note",
+  "mesure": "stat:fetes",
+  "n": 1,
+  "songes": 200,
+  "titre": ""
+ },
+ "fete_2": {
+  "nom": "Une année de fêtes",
+  "desc": "Réussir les sept fêtes.",
+  "icone": "note",
+  "mesure": "calc:fetes",
+  "n": 7,
+  "songes": 1200,
+  "titre": "Roi de la fête"
+ },
+ "voyage_1": {
+  "nom": "Au-delà des vagues",
+  "desc": "Visiter une île rêvée.",
+  "icone": "ancre",
+  "mesure": "calc:iles",
+  "n": 1,
+  "songes": 200,
+  "titre": ""
+ },
+ "voyage_2": {
+  "nom": "Cartographe",
+  "desc": "Visiter toutes les îles rêvées.",
+  "icone": "ancre",
+  "mesure": "calc:iles",
+  "n": 3,
+  "songes": 900,
+  "titre": "Cartographe du rêve"
+ },
+ "mode_1": {
+  "nom": "Garde-robe",
+  "desc": "Acheter 8 vêtements chez Boréal.",
+  "icone": "cintre",
+  "mesure": "calc:vetements",
+  "n": 8,
+  "songes": 400,
+  "titre": "Élégance naturelle"
+ },
+ "jeu_1": {
+  "nom": "Bon joueur",
+  "desc": "Jouer 10 parties au centre de loisirs.",
+  "icone": "chrono",
+  "mesure": "stat:parties",
+  "n": 10,
+  "songes": 200,
+  "titre": ""
+ },
+ "niveau_10": {
+  "nom": "Dixième étoile",
+  "desc": "Atteindre le niveau 10.",
+  "icone": "etoile",
+  "mesure": "calc:niveau",
+  "n": 10,
+  "songes": 300,
+  "titre": ""
+ },
+ "niveau_30": {
+  "nom": "Étoile de l'île",
+  "desc": "Atteindre le niveau 30.",
+  "icone": "etoile",
+  "mesure": "calc:niveau",
+  "n": 30,
+  "songes": 3000,
+  "titre": "Étoile de l'île"
+ }
+}

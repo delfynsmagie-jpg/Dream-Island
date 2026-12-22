@@ -84,6 +84,7 @@ func _fill() -> void:
 		3:
 			_choice("Taille du texte", "text_scale", ["Normale", "Grande", "Très grande"], [1.0, 1.15, 1.3])
 			_switch("Réduire les mouvements de caméra", "reduce_motion")
+			_switch("Pêche et filet simplifiés", "easy")
 			_choice("Horloge", "clock_real", ["Temps du jeu", "Heure réelle"], [false, true], "Temps du jeu : une journée dure 24 minutes. Heure réelle : l'île suit ta montre.")
 			_text("Langue : français. D'autres langues viendront plus tard.")
 		4:

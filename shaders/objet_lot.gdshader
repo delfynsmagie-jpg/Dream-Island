@@ -5,6 +5,7 @@ render_mode ambient_light_disabled, specular_disabled;
 // numeros de palette : x, y, z = tissu, structure, accent ; w = couleur de la lumiere (-1 eteinte,
 // partie decimale 0,5 = allumee meme le jour).
 global uniform float night;
+global uniform float neige;
 uniform vec4 palette[224] : source_color;
 uniform float enveloppe = 0.26;
 
@@ -29,8 +30,9 @@ void vertex() {
 void fragment() {
 	float ao = COLOR.a;
 	vec3 col = COLOR.rgb * mix(vec3(0.60, 0.56, 0.76), vec3(1.0), smoothstep(0.15, 0.95, ao));
-	ALBEDO = col * (1.0 - v_glow * 0.7);
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	col = mix(col, vec3(0.92, 0.95, 1.0) * mix(0.75, 1.0, ao), neige * smoothstep(0.55, 0.85, wn.y) * smoothstep(0.35, 0.9, ao) * 0.82);
+	ALBEDO = col * (1.0 - v_glow * 0.7);
 	float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	EMISSION = col * hemi(wn) * mix(0.60, 1.0, ao) * 0.60 * (1.0 - v_glow) + rim_tint.rgb * col * f * 0.20 + v_lueur * v_glow;
 }

@@ -11,6 +11,8 @@ uniform vec3 soleil_dir = vec3(0.3, 0.6, 0.4);
 uniform vec3 lune_dir = vec3(-0.3, 0.6, -0.4);
 uniform float etoiles = 0.0;
 uniform float couverture = 0.5;
+uniform float voile = 0.0;          // brouillard : le ciel disparait
+uniform float eclair = 0.0;
 
 varying vec3 wdir;
 
@@ -52,6 +54,8 @@ void fragment() {
 		cc = mix(cc, lueur.rgb, halo * lueur.a * 0.55);
 		col = mix(col, cc, cover * 0.94);
 	}
+	col = mix(col, horizon.rgb, voile * smoothstep(1.0, 0.15, d.y));
+	col += vec3(0.42, 0.44, 0.60) * eclair;
 	// sous l'horizon : brume de mer
 	col = mix(col, horizon.rgb, smoothstep(0.02, -0.02, d.y));
 	ALBEDO = col + (fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;

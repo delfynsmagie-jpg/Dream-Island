@@ -5,12 +5,13 @@ extends RefCounted
 signal ended
 signal action(name: String)
 
-const MOTS := {"aube": "aube", "matin": "matin", "apres_midi": "apres_midi", "soir": "soir", "nuit": "nuit"}
+const QUOI := ["Alors, quoi de neuf ?", "Qu'est-ce qui t'amène ?", "Je suis tout ouïe.", "Tu tombes bien !", "Dis-moi tout."]
 
 var who := ""
 var conv := {}
 var node := {}
 var over := true
+var more := Callable()               ## choix ajoutés au menu par les systèmes de jeu : more(who) -> [{t, vers}, …]
 
 var _rng := RandomNumberGenerator.new()
 var _recent: Array[String] = []
@@ -108,6 +109,31 @@ func ok(si: Dictionary) -> bool:
 			"porte":
 				if not wears(v):
 					return false
+			"etat":
+				if Habitants.state(who) != v:
+					return false
+			"installe":
+				if Habitants.state(v) != "installe":
+					return false
+			"saison":
+				if Saison.of() != v:
+					return false
+			"meteo":
+				if not v.has(Saison.weather()):
+					return false
+			"anniversaire":
+				if Fetes.birthday() != who:
+					return false
+			"mon_anniversaire":
+				if not Fetes.my_birthday():
+					return false
+			"sans_jour":
+				# une seule fois dans la journée
+				if int(Jeu.state.calendrier.get(v, -1)) == Clock.day:
+					return false
+			"niveau":
+				if Jeu.level() < int(v):
+					return false
 	return true
 
 
@@ -159,7 +185,11 @@ func text() -> String:
 
 
 func choices() -> Array:
-	return node.get("choix", []).filter(func(c): return ok(c.get("si", {})))
+	var l: Array = node.get("choix", []).filter(func(c): return ok(c.get("si", {})))
+	if conv.get("id", "") == "menu" and not l.is_empty() and more.is_valid():
+		# les propositions du moment se glissent avant « À bientôt »
+		return l.slice(0, -1) + more.call(who) + [l[-1]]
+	return l
 
 
 func next(choice := -1) -> void:
@@ -205,6 +235,12 @@ func _apply(e: Dictionary) -> void:
 			"prend":
 				for id in v:
 					_take_like(id, int(v[id]))
+			"jour":
+				Jeu.state.calendrier[v] = Clock.day
+			"songes":
+				Jeu.earn(int(v))
+			"action":
+				action.emit(str(v))
 
 
 func _take_like(id: String, n: int) -> void:
@@ -228,6 +264,8 @@ func format(t: String) -> String:
 		t = t.replace("{salut}", _any(Db.dialogues[who].salut[Clock.moment()]))
 	if t.contains("{aurevoir}"):
 		t = t.replace("{aurevoir}", _any(Db.dialogues[who].aurevoir))
+	if t.contains("{quoi}"):
+		t = t.replace("{quoi}", _any(QUOI))
 	return t.replace("{nom}", Jeu.state.name if Jeu.state.name != "" else "toi")
 
 
@@ -260,7 +298,7 @@ func give(id: String) -> String:
 		say_once(format(_any(lines.deja)), "gene")
 		return "deja"
 	Jeu.state.gifts[who] = Clock.day
-	Jeu.add_friendship(who, {"adore": 12, "aime": 7, "neutre": 4, "naime_pas": 1}[g])
+	Jeu.add_friendship(who, int({"adore": 12, "aime": 7, "neutre": 4, "naime_pas": 1}[g]) * (2 if Fetes.birthday() == who else 1))
 	var it_ := Db.with_article(id)
 	var t: String = _any(lines[g]).replace("{objet_min}", it_).replace("{objet}", it_.left(1).to_upper() + it_.substr(1))
 	say_once(format(t), {"adore": "rieur", "aime": "content", "neutre": "content", "naime_pas": "gene"}[g], {"adore": "happy", "aime": "nod", "neutre": "nod", "naime_pas": ""}[g])

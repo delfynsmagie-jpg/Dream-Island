@@ -409,7 +409,7 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 		var near := false
 		for k in 16:
 			var q := c + Vector2.from_angle(k * TAU / 16.0) * 13.0
-			if world.data.height(q.x, q.y) < -0.2 and world.data.zone(q.x, q.y) != IslandData.Zone.EAU:
+			if world.data.height(q.x, q.y) < -0.2:      # seuls la mer et l'estuaire descendent sous zéro
 				near = true
 		if not near:
 			return "Le port doit voir la mer de près"

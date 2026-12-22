@@ -2,7 +2,7 @@
 
 Un jeu mobile de vie sur une île, doux et vivant. *Quand un rêve est assez doux, il se met à flotter et devient une île.*
 
-Prototype jouable sur Android : une île en 3D, un personnage à ton image, ta maison-bonnet, des arbres, des fleurs, des choses à ramasser et Aubin, un renard qui porte un morceau d'aube dans sa queue.
+Jouable sur Android : une île en 3D à aménager, un personnage à ton image, une maison-bonnet qui grandit, quatre saisons, dix habitants qui portent chacun un morceau de ciel, un potager, la pêche, les papillons, les fouilles et les lettres.
 
 ## Jouer
 
@@ -28,7 +28,8 @@ Les réglages permettent de changer la qualité graphique (4 niveaux), les comma
 | Dossier | Contenu |
 |---|---|
 | `scripts/core` | Règles : partie, horloge, dialogues, réglages, son |
-| `scripts/world` | Île, maison, déplacements, ramassage, lumière, effets |
+| `scripts/systemes` | Construction, météo, habitants, potager, pêche, insectes, fouilles, missions, courrier |
+| `scripts/world` | Île, bâtiments, pièces, objets posés, déplacements, ramassage, lumière, effets |
 | `scripts/characters` | Joueur, habitants, visages, animations |
 | `scripts/ui` | Écrans et boutons |
 | `data` | Contenu modifiable sans toucher au code : objets, tenues, habitants, dialogues, île |

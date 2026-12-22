@@ -1,0 +1,182 @@
+{
+ "jour": [
+  [
+   "picked",
+   8,
+   15,
+   "Ramasser {n} trouvailles",
+   1,
+   "main"
+  ],
+  [
+   "talks",
+   3,
+   5,
+   "Discuter {n} fois",
+   1,
+   "parler"
+  ],
+  [
+   "gifts",
+   1,
+   2,
+   "Offrir {n} cadeau(x)",
+   1,
+   "cadeau"
+  ],
+  [
+   "poses",
+   3,
+   6,
+   "Poser {n} objets",
+   2,
+   "meuble"
+  ],
+  [
+   "fabriques",
+   1,
+   3,
+   "Fabriquer {n} objet(s)",
+   2,
+   "marteau"
+  ],
+  [
+   "poissons",
+   2,
+   4,
+   "Pêcher {n} poissons",
+   5,
+   "poisson"
+  ],
+  [
+   "insectes",
+   2,
+   3,
+   "Attraper {n} insectes",
+   6,
+   "insecte"
+  ],
+  [
+   "recoltes",
+   3,
+   6,
+   "Récolter {n} légumes",
+   5,
+   "graine"
+  ],
+  [
+   "arrosages",
+   4,
+   8,
+   "Arroser {n} plantes",
+   4,
+   "arrosoir"
+  ],
+  [
+   "fossiles",
+   1,
+   2,
+   "Déterrer {n} fossile(s)",
+   8,
+   "fossile"
+  ],
+  [
+   "vendus",
+   5,
+   10,
+   "Vendre {n} objets",
+   3,
+   "vendre"
+  ],
+  [
+   "demandes",
+   1,
+   2,
+   "Rendre {n} service(s)",
+   3,
+   "quete"
+  ],
+  [
+   "danses",
+   1,
+   3,
+   "Danser {n} fois",
+   1,
+   "danse"
+  ]
+ ],
+ "semaine": [
+  [
+   "picked",
+   50,
+   80,
+   "Ramasser {n} trouvailles",
+   1,
+   "main"
+  ],
+  [
+   "poissons",
+   12,
+   18,
+   "Pêcher {n} poissons",
+   5,
+   "poisson"
+  ],
+  [
+   "insectes",
+   8,
+   12,
+   "Attraper {n} insectes",
+   6,
+   "insecte"
+  ],
+  [
+   "recoltes",
+   18,
+   30,
+   "Récolter {n} légumes",
+   5,
+   "graine"
+  ],
+  [
+   "gifts",
+   5,
+   8,
+   "Offrir {n} cadeaux",
+   1,
+   "cadeau"
+  ],
+  [
+   "fabriques",
+   6,
+   12,
+   "Fabriquer {n} objets",
+   2,
+   "marteau"
+  ],
+  [
+   "poses",
+   15,
+   25,
+   "Poser {n} objets",
+   2,
+   "meuble"
+  ],
+  [
+   "songes_gagnes",
+   1500,
+   3000,
+   "Gagner {n} songes",
+   3,
+   "songe"
+  ],
+  [
+   "demandes",
+   4,
+   6,
+   "Rendre {n} services",
+   3,
+   "quete"
+  ]
+ ]
+}

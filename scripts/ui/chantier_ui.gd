@@ -2,7 +2,7 @@ class_name ChantierUI
 extends Control
 ## Interface du mode construction : catalogue en bas, commandes autour de l'objet, gestes sur le terrain.
 
-const OUT := [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "ranger"], ["nature", "Plantes", "fleur"], ["chemin", "Chemins", "chemin"], ["relief", "Relief", "relief"], ["pont", "Ponts", "pont"], ["batiment", "Bâtiments", "maison"]]
+const OUT := [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "ranger"], ["nature", "Plantes", "fleur"], ["champ", "Potager", "graine"], ["chemin", "Chemins", "chemin"], ["relief", "Relief", "relief"], ["pont", "Ponts", "pont"], ["batiment", "Bâtiments", "maison"]]
 const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "camera"], ["tapis", "Tapis", "chemin"], ["cuisine", "Cuisine et bain", "manger"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
 const CATS := {
 	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "jeux", "saison"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"],
@@ -117,7 +117,7 @@ func _disc(ic: String, col: Color, ink: Color, f: Callable, d := 84.0) -> Bouton
 
 func tabs() -> Array:
 	var list: Array = IN if chantier.main.inside else OUT
-	return list.filter(func(t): return {"chemin": Jeu.open("chemins"), "relief": Jeu.open("relief"), "pont": Jeu.open("ponts"), "batiment": Jeu.open("boutique")}.get(t[0], true))
+	return list.filter(func(t): return {"champ": Jeu.open("potager"), "chemin": Jeu.open("chemins"), "relief": Jeu.open("relief"), "pont": Jeu.open("ponts"), "batiment": Jeu.open("boutique")}.get(t[0], true))
 
 
 func show_tab(t: String) -> void:
@@ -156,6 +156,11 @@ func _fill() -> void:
 				var c := _card(_swatch(k), func() -> void: chantier.set_tool("chemin", k), "chemin%d" % k)
 				_lock(c, int(st.niv))
 			_card(Style.icon("gomme"), func() -> void: chantier.set_tool("gomme"), "gomme").tint = Style.NUIT_DOUX
+		"champ":
+			for r in [["champ", "Bêcher", "pelle"], ["friche", "Reboucher", "gomme"]]:
+				var c := _card(Style.icon(r[2]), func() -> void: _pick_field(r[0]), r[0])
+				c.tint = Style.NUIT_DOUX
+				c.cap = r[1]
 		"relief":
 			for r in [["lever", "Lever"], ["creuser", "Creuser"], ["aplanir", "Aplanir"]]:
 				var c := _card(Style.icon(r[0]), func() -> void: chantier.set_tool(r[0]), r[0])
@@ -222,6 +227,14 @@ func _lock(c: Case, level: int) -> void:
 	if Jeu.level() < level and not Jeu.state.get("vitrine", false):
 		c.locked = true
 		c.cap = "Niv. %d" % level
+
+
+func _pick_field(t: String) -> void:
+	if t == "champ" and not Jeu.has_tool("pelle") and not Jeu.state.get("vitrine", false):
+		Son.play("refus", -6.0)
+		say("Fabrique d'abord une pelle à l'établi")
+		return
+	chantier.set_tool(t)
 
 
 static func _swatch(k: int) -> Texture2D:
@@ -318,7 +331,7 @@ func _refresh() -> void:
 	_ok.color = Style.MENTHE if trying or (on and g.ok) else Color("#c9c3d8")
 	_ok.queue_redraw()
 	_undo.enabled = chantier.can_undo()
-	_size.visible = chantier.tool != ""
+	_size.visible = chantier.tool not in ["", "champ", "friche"]
 	for c in _cards.get_children():
 		if c is Case and tab not in ["papier", "sol"]:
 			var k: String = c.get_meta("key", "")
@@ -337,6 +350,10 @@ func _refresh() -> void:
 		t = "%s : %s" % [Terrain.PONTS[g.item].nom, _price(Terrain.PONTS[g.item])]
 	elif on:
 		t = "Glisse l'objet, tourne-le, puis valide"
+	elif chantier.tool == "champ":
+		t = "Glisse le doigt sur l'herbe : chaque carré accueille une plante"
+	elif chantier.tool == "friche":
+		t = "Passe sur un carré pour le rendre à l'herbe"
 	elif chantier.tool == "gomme":
 		t = "Passe le doigt pour effacer un chemin (deux doigts pour bouger)"
 	elif chantier.tool == "chemin":
@@ -345,6 +362,8 @@ func _refresh() -> void:
 		t = "Garde le doigt posé (deux doigts pour bouger)"
 	elif tab == "relief":
 		t = "Choisis un outil de relief"
+	elif tab == "champ":
+		t = "Bêche des carrés de terre, puis sème dedans"
 	else:
 		t = "Touche un objet pour le déplacer, ou choisis-en un en bas"
 	_status_text.text = t

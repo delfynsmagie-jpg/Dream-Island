@@ -1,0 +1,308 @@
+extends Node
+## Dessine le village de « l'île vitrine » en respectant les vraies règles de pose, puis l'enregistre dans data/vitrine.json.
+## godot --headless --path . res://tools/dev/batir_vitrine.tscn
+
+const PLAN := [
+	["mairie", -3.6, -5.8, 0.0, 0], ["boutique", -2.4, 8.4, 270.0, 0], ["cafe", -2.4, 16.6, 270.0, 0], ["jardinerie", -16.4, 9.6, 90.0, 0], ["couture", -16.6, 17.4, 90.0, 0],
+	["port", -3.6, 24.6, 270.0, 0], ["atelier", -27.4, 4.6, 67.5, 0], ["bibliotheque", -28.0, 14.4, 67.5, 0], ["salle_fetes", 17.6, -8.6, 337.5, 0], ["loisirs", 30.0, 3.6, 270.0, 0],
+	["musee", 18.0, 14.0, 337.5, 0], ["kiosque", 28.0, 17.0, 0.0, 0], ["gare", 14.0, -28.6, 0.0, 0],
+]
+const CROSS := Vector2(-9.0, 2.6)
+const CAMP := Vector2(17.4, 3.2)
+
+var W := {}
+var wm: WalkMap
+var D: IslandData
+var po: Poses
+var ba: Batiments
+var na: Nature
+var te: Terrain
+var rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	rng.seed = 12
+	Jeu.state = Jeu.new_state()
+	Jeu.state.eclats = Jeu.threshold(30)
+	Clock.day = 40
+	Jeu.state.world = Monde.nouveau(2026)
+	Jeu.state.world.nom = "Île vitrine"
+	_mount()
+	for p in PLAN:
+		_build(p)
+	wm.build_grid()
+	_roads()
+	wm.build_grid()
+	_garden()
+	_decor()
+	_flowerbeds()
+	_house()
+	var w: Dictionary = Jeu.state.world
+	print("VITRINE batiments=%d poses=%d fleurs=%d arbres=%d chemins=%d champs=%d" % [w.batiments.size(), w.poses.size(), w.fleurs.size(), w.arbres.size(), w.chemins.size(), w.champs.size()])
+	wm.build_grid()
+	for b in w.batiments:
+		var o: Dictionary = w.batiments[b]
+		var s := Batiments.threshold_of(o.b)
+		var t := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
+		if not wm.connected(ba.threshold("maison"), t):
+			print("INACCESSIBLE ", b)
+	var f := FileAccess.open("res://data/vitrine.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(w))
+	f.close()
+	get_tree().quit()
+
+
+func _mount() -> void:
+	var root := Node3D.new()
+	add_child(root)
+	var day := DayCycle.new()
+	root.add_child(day)
+	var w := IslandWorld.new()
+	root.add_child(w)
+	w.build(IslandData.load_default(), day)
+	D = w.data
+	wm = WalkMap.new()
+	wm.setup(w.data)
+	var it := Interactions.new()
+	var li := Lumieres.new()
+	w.add_child(li)
+	te = Terrain.new()
+	w.add_child(te)
+	te.setup(w, wm, li)
+	var pl := Places.new()
+	w.add_child(pl)
+	pl.build(w, wm, it, li)
+	na = Nature.new()
+	w.add_child(na)
+	na.build(w, wm, it)
+	ba = Batiments.new()
+	w.add_child(ba)
+	ba.setup(w, wm, it, li)
+	po = Poses.new()
+	w.add_child(po)
+	po.setup(wm, it, li)
+	te.load_world()
+	na.load_world()
+	ba.load_world()
+	po.load_store(Jeu.monde.poses)
+	po.reserved = ba.reserved() + pl.keep_clear()
+	W = {"places": pl}
+
+
+func _reserve() -> void:
+	po.reserved = ba.reserved() + W.places.keep_clear()
+
+
+# --- bâtiments ----------------------------------------------------------------------------------------
+
+func _build(p: Array) -> void:
+	var b: String = p[0]
+	for ring in 26:
+		for k in (1 if ring == 0 else 16):
+			for turn in [0.0, 22.5, -22.5]:
+				var c := Vector2(p[1], p[2]) + Vector2.from_angle(k * TAU / 16.0) * ring * 0.4
+				var gone := _clear_for(b, c, float(p[3]) + turn)
+				if gone.size() <= 8 and ba.check(b, c.x, c.y, float(p[3]) + turn) == "":
+					Jeu.monde.batiments[b] = {"b": b, "x": snappedf(c.x, 0.01), "z": snappedf(c.y, 0.01), "r": fposmod(float(p[3]) + turn, 360.0), "v": p[4], "j": 0}
+					ba.put(b)
+					_reserve()
+					print("%s posé à %.1f m, %d éléments déplacés" % [b, c.distance_to(Vector2(p[1], p[2])), gone.size()])
+					return
+				_undo(gone)
+	print("ECHEC ", b)
+
+
+func _clear_for(b: String, c: Vector2, r: float) -> Array:
+	## Retire la végétation et le mobilier sous le bâtiment et devant sa porte.
+	var gone := []
+	var hf := Batiments.half_of(b) + Vector2(0.55, 0.55)
+	var yaw := deg_to_rad(r)
+	var s := Batiments.threshold_of(b)
+	var d := Batiments.local2(c, yaw, s.x, s.y)
+	for l in [["arbres", "arbre", 0.8], ["buissons", "buisson", 0.55], ["rochers", "rocher", 0.55], ["fleurs", "fleur", 0.1]]:
+		for id in Jeu.monde[l[0]].keys():
+			var o: Dictionary = Jeu.monde[l[0]][id]
+			var q := (Vector2(o.x, o.z) - c).rotated(yaw)
+			if absf(q.x) < hf.x + l[2] and absf(q.y) < hf.y + l[2] or Vector2(o.x, o.z).distance_to(d) < 1.3 + l[2]:
+				gone.append([l[0], l[1], id, o])
+				na.take_away(l[1], id)
+				Jeu.monde[l[0]].erase(id)
+	for id in po.store.keys():
+		var o: Dictionary = po.store[id]
+		var q := (Vector2(o.x, o.z) - c).rotated(yaw)
+		if absf(q.x) < hf.x + 0.5 and absf(q.y) < hf.y + 0.5 or Vector2(o.x, o.z).distance_to(d) < 1.5:
+			gone.append(["poses", "", id, o])
+			po.take_away(id)
+			po.store.erase(id)
+	return gone
+
+
+func _undo(gone: Array) -> void:
+	for g in gone:
+		if g[0] == "poses":
+			po.store[g[2]] = g[3]
+			po.put(g[2])
+		else:
+			Jeu.monde[g[0]][g[2]] = g[3]
+			na.put(g[1], g[2])
+
+
+# --- chemins --------------------------------------------------------------------------------------------
+
+func _roads() -> void:
+	## De chaque porte au chemin le plus proche.
+	for b in Jeu.monde.batiments:
+		if b == "maison":
+			continue
+		var o: Dictionary = Jeu.monde.batiments[b]
+		var s := Batiments.threshold_of(o.b)
+		var at := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
+		var goals := [CROSS, CAMP, Vector2(-9.4, 14.0), Vector2(-9.2, 24.0), Vector2(-17.6, -28.6), Vector2(-27.0, -10.0)]
+		var best := PackedVector2Array()
+		var bl := 1e9
+		for g in goals:
+			var path := wm.find_path(at, g)
+			if path.is_empty():
+				continue
+			var l := at.distance_to(path[0])
+			for i in path.size() - 1:
+				l += path[i].distance_to(path[i + 1])
+			if l < bl:
+				bl = l
+				best = path
+		_paint(at, best, 1 if b in ["mairie", "boutique", "cafe", "musee"] else (4 if b == "gare" else 0))
+	# petite place pavée devant la mairie
+	var m := ba.threshold("mairie")
+	for r in [0.0, 0.7, 1.4, 2.0]:
+		for k in 12:
+			te.paint(m + Vector2(0, 1.2) + Vector2.from_angle(k * TAU / 12.0) * r, 1, 0.8)
+
+
+func _paint(from: Vector2, path: PackedVector2Array, style: int) -> void:
+	var cur := from
+	te.paint(cur, style, 1.05)
+	for q in path:
+		var n := maxi(1, ceili(cur.distance_to(q) / 0.35))
+		for k in range(1, n + 1):
+			var p := cur.lerp(q, float(k) / n)
+			if D.zone(p.x, p.y) == IslandData.Zone.CHEMIN and int(te.style_at(p)) < 0:
+				return
+			_sweep(p, 0.95)
+			te.paint(p, style, 0.85)
+		cur = q
+
+
+func _sweep(p: Vector2, r: float) -> void:
+	## Dégage les fleurs et l'herbe haute sur le tracé.
+	for id in Jeu.monde.fleurs.keys():
+		if Vector2(Jeu.monde.fleurs[id].x, Jeu.monde.fleurs[id].z).distance_to(p) < r:
+			na.take_away("fleur", id)
+			Jeu.monde.fleurs.erase(id)
+
+
+# --- potager ---------------------------------------------------------------------------------------------
+
+func _garden() -> void:
+	## Derrière la jardinerie : quatre planches de légumes à tous les stades.
+	var crops := ["tomate", "carotte", "salade", "fraise", "mais", "ble", "courge", "pomme_de_terre"]
+	var n := 0
+	for x in [-24, -23, -21, -20]:
+		for z in range(6, 14):
+			var p := Vector2(x, z)
+			for l in [["arbres", "arbre", 1.0], ["buissons", "buisson", 1.1], ["rochers", "rocher", 1.1]]:
+				for id in Jeu.monde[l[0]].keys():
+					if Vector2(Jeu.monde[l[0]][id].x, Jeu.monde[l[0]][id].z).distance_to(p) < l[2]:
+						na.take_away(l[1], id)
+						Jeu.monde[l[0]].erase(id)
+			if D.zone(p.x, p.y) != IslandData.Zone.HERBE or ba.covers(p.x, p.y, 0.75) or wm.hit(p, Vector2(0.46, 0.46), 0.0) != WalkMap.NONE or D.slope(p.x, p.y) > 0.5:
+				continue
+			_sweep(p, 0.85)
+			var kind: String = crops[(z - 6 + (4 if x < -22 else 0)) % 8]
+			var g: float = float(Db.cultures[kind].jours) * float([1.0, 1.0, 0.5, 0.0, 1.0][n % 5])
+			Jeu.monde.champs["%d,%d" % [x, z]] = {"c": kind, "g": g, "j": 1, "e": 3}
+			n += 1
+
+
+# --- décor --------------------------------------------------------------------------------------------------
+
+func _put(item: String, x: float, z: float, r: float, v := 0, slack := 1.6) -> bool:
+	for ring in int(slack / 0.25) + 1:
+		for k in (1 if ring == 0 else 12):
+			var c := Vector2(x, z) + Vector2.from_angle(k * TAU / 12.0) * ring * 0.25
+			if _in_field(c):
+				continue
+			if po.check(item, c.x, c.y, r) == "" and not (D.zone(c.x, c.y) == IslandData.Zone.CHEMIN and not Db.items[item].get("plat", false)):
+				_sweep(c, 0.6)
+				var id := Monde.poser(Jeu.monde.poses, Jeu.monde, item, c.x, c.y, r, v)
+				po.put(id)
+				return true
+	return false
+
+
+func _in_field(c: Vector2) -> bool:
+	for k in Jeu.monde.champs:
+		if Vector2(Potager.cell(k)).distance_to(c) < 0.9:
+			return true
+	return false
+
+
+func _around(b: String, items: Array) -> void:
+	## Objets décrits dans le repère du bâtiment : [objet, x, z, angle, couleur].
+	var o: Dictionary = Jeu.monde.batiments.get(b, {})
+	if o.is_empty():
+		return
+	var yaw := deg_to_rad(o.r)
+	for i in items:
+		var p := Batiments.local2(Vector2(o.x, o.z), yaw, i[1], i[2])
+		_put(i[0], p.x, p.y, fposmod(float(o.r) + float(i[3]), 360.0), int(i[4]) if i.size() > 4 else 0)
+
+
+func _decor() -> void:
+	_around("mairie", [["fontaine", 0.0, 6.6, 0], ["banc", -2.6, 5.4, 60], ["banc", 2.6, 5.4, -60], ["lampadaire", -3.4, 3.8, 0], ["lampadaire", 3.4, 3.8, 180], ["jardiniere", -1.9, 3.1, 0, 1], ["jardiniere", 1.9, 3.1, 0, 1], ["haie", -4.2, 1.5, 90], ["haie", -4.2, 0.4, 90], ["haie", 4.2, 1.5, 90], ["haie", 4.2, 0.4, 90]])
+	_around("boutique", [["caisse", 2.4, 2.9, 12], ["tonneau", -2.4, 2.9, 0], ["etal", 3.4, 4.4, -20, 1], ["lanterne_sol", -1.2, 3.2, 0], ["pancarte", -3.2, 3.6, 15], ["pot_fleurs", 1.4, 2.9, 0, 2]])
+	_around("cafe", [["table_mediterraneen", 2.4, 4.0, 0], ["chaise_mediterraneen", 1.6, 4.0, 90], ["chaise_mediterraneen", 3.2, 4.0, -90], ["table_mediterraneen", -2.6, 4.2, 0, 1], ["chaise_mediterraneen", -3.4, 4.2, 90, 1], ["chaise_mediterraneen", -1.8, 4.2, -90, 1], ["lampions", 0.0, 5.6, 0], ["corbeille_fruits", 3.8, 2.8, 0], ["barbecue", -4.2, 2.6, 30]])
+	_around("jardinerie", [["brouette", 3.2, 3.4, 40], ["epouvantail", -4.6, 5.0, 0], ["puits", 4.2, 4.6, 0], ["jardiniere", -1.8, 3.0, 0, 2], ["pot_soleil", 1.4, 2.9, 0], ["arche_fleurie", 0.0, 4.6, 0], ["nichoir", -3.6, 3.2, 0]])
+	_around("couture", [["statue_lune", 3.0, 3.6, -20], ["pot_fleurs", 1.5, 3.0, 0, 1], ["pot_fleurs", -1.5, 3.0, 0, 3], ["canape_luxe", -3.4, 4.4, 40], ["borne_etoile", 2.0, 4.6, 0], ["borne_etoile", -2.0, 4.8, 0]])
+	_around("port", [["barque_fleurie", 3.6, 3.6, 30], ["tonneau", -2.3, 3.0, 0], ["caisse", -3.0, 3.4, 20], ["telescope", 4.6, 1.4, 60], ["lampadaire", 2.2, 3.6, 0]])
+	_around("atelier", [["etabli", 3.0, 3.6, -15], ["table_souche", -3.0, 3.8, 0], ["tabouret_souche", -3.7, 3.4, 0], ["tabouret_souche", -2.3, 4.3, 0], ["brasero", 2.2, 5.2, 0], ["caisse", 3.8, 2.4, 30], ["totem", -4.2, 2.4, 20]])
+	_around("bibliotheque", [["banc", 2.8, 4.0, -150], ["pergola", -3.4, 4.6, 20], ["fauteuil_nuage", -3.2, 4.4, 160], ["pile_livres", 1.6, 3.0, 0], ["lampadaire", 1.8, 4.6, 0], ["bassin", 5.0, 2.4, 60]])
+	_around("salle_fetes", [["lampions", -2.6, 5.0, 0], ["lampions", 2.6, 5.0, 0], ["gramophone", 2.6, 3.5, -20], ["cerf_volant", -4.4, 3.4, 20], ["table_fantaisie", 0.0, 7.2, 0], ["chaise_fantaisie", -1.0, 7.2, 90], ["chaise_fantaisie", 1.0, 7.2, -90]])
+	_around("loisirs", [["toboggan", 3.4, 4.6, 20], ["balancoire", -3.4, 5.2, -10], ["bac_sable", 3.6, 7.6, 0], ["cheval_bascule", -1.9, 3.6, 30], ["portillon", 0.0, 6.6, 0]])
+	_around("musee", [["statue_etoile", 3.6, 5.0, -30], ["statue_etoile", -3.6, 5.0, 30], ["haie", 4.4, 3.6, 0], ["haie", -4.4, 3.6, 0], ["lampadaire", 2.4, 6.2, 0], ["globe", -2.4, 4.8, 0]])
+	_around("kiosque", [["banc", 3.6, 4.0, 200], ["banc", -3.6, 4.0, 160], ["moulin", 5.2, -2.0, -30], ["table_pique_nique", -5.0, 1.0, 20], ["nappe", 0.6, 6.2, 10], ["parasol", 1.6, 7.6, 0], ["hamac", -5.0, -3.0, 40]])
+	_around("gare", [["banc", 3.2, 3.8, 190], ["borne_etoile", -1.6, 3.6, 0], ["borne_etoile", 1.6, 3.6, 0], ["statue_lune", -4.6, 3.4, 20], ["lampadaire", -2.8, 4.6, 0]])
+	# plage
+	for q in [["chaise_longue", 29.6, 27.4, 40.0, 0], ["parasol", 30.8, 26.4, 0.0, 1], ["chaise_longue", 31.4, 25.2, 60.0, 1], ["chaise_longue", -34.0, 16.0, 260.0, 2], ["parasol", -35.0, 14.6, 0.0, 2], ["feu", 24.0, 31.0, 0.0, 0], ["rondin", 22.6, 31.6, 70.0, 0], ["rondin", 25.2, 32.0, 290.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4])
+	# le long du chemin de la plage
+	for z in [6.5, 12.5, 19.5]:
+		_put("lampadaire", -11.4, z, 90.0)
+	for z in [9.0, 15.0, 21.0]:
+		_put("banc", -11.6, z, 90.0)
+
+
+func _flowerbeds() -> void:
+	## Massifs colorés, couleurs rares comprises.
+	var kinds := Db.fleurs.keys()
+	var beds := [Vector2(-5.6, 5.2), Vector2(-5.8, 12.6), Vector2(-12.2, 5.6), Vector2(-20.4, 3.6), Vector2(13.6, 5.8), Vector2(23.4, 7.6), Vector2(8.6, 9.6), Vector2(-22.0, 11.6), Vector2(23.0, -3.8), Vector2(8.0, -30.4), Vector2(23.6, 19.6), Vector2(-10.2, -28.0)]
+	for b in beds.size():
+		var t: String = kinds[b % kinds.size()]
+		for k in 9:
+			var p: Vector2 = beds[b] + Vector2((k % 3 - 1) * 0.55, (k / 3 - 1) * 0.55) + Vector2(rng.randf_range(-0.08, 0.08), rng.randf_range(-0.08, 0.08))
+			if D.zone(p.x, p.y) != IslandData.Zone.HERBE or ba.covers(p.x, p.y, 0.4) or wm.hit(p, Vector2(0.15, 0.15), 0.0) != WalkMap.NONE or _in_field(p):
+				continue
+			var busy := false
+			for f in Jeu.monde.fleurs.values():
+				busy = busy or Vector2(f.x, f.z).distance_to(p) < 0.34
+			if not busy:
+				var id := Monde.numero(Jeu.monde)
+				Jeu.monde.fleurs[id] = {"t": t, "c": (k * 2 + b) % 7, "x": snappedf(p.x, 0.01), "z": snappedf(p.y, 0.01), "p": 1}
+				na.put("fleur", id)
+
+
+func _house() -> void:
+	## Maison au dernier niveau, chaque pièce ouverte ; les meubles sont choisis par Vitrine au premier lancement.
+	Jeu.monde.maison.niveau = 8
+	for k: String in Plans.PIECES:
+		if not Jeu.monde.maison.pieces.has(k):
+			Plans.open_piece(k)

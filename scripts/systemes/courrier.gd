@@ -1,0 +1,126 @@
+class_name Courrier
+extends Systeme
+## Boîte aux lettres : mots des habitants, annonces de fêtes, cartes d'anniversaire, lettres des amis.
+
+const MAX := 60
+const CADEAUX := {
+	"aubin": {"2": ["poussiere_etoile", 1], "4": ["lampe_lune", 1], "6": ["perle_reve", 1]}, "grisou": {"2": ["confiture", 1], "4": ["peluche", 1], "6": ["cerf_volant", 1]},
+	"brume": {"2": ["graine_fraise", 3], "4": ["pousse_cerisier", 1], "6": ["bonsai", 1]}, "neree": {"2": ["coquillage_nacre", 1], "4": ["p_sole", 1], "6": ["tableau_mer", 1]},
+	"kaki": {"2": ["minerai", 3], "4": ["cristal", 1], "6": ["brasero", 1]}, "quasar": {"2": ["f_feuille_fossile", 1], "4": ["f_ambre", 1], "6": ["statue_lune", 1]},
+	"honore": {"2": ["tarte_pomme", 1], "4": ["gateau_etoile", 1], "6": ["service_the", 1]}, "boreal": {"2": ["flocon", 3], "4": ["miroir_pied", 1], "6": ["statue_etoile", 1]},
+	"clapotine": {"2": ["guirlande", 1], "4": ["bouquet", 1], "6": ["piano", 1]}, "samare": {"2": ["jus_orange", 2], "4": ["compote", 2], "6": ["pouf", 1]},
+}
+
+var bubble: Bulle
+
+
+func _setup() -> void:
+	bubble = Bulle.new()
+	add_child(bubble)
+
+
+static func deliver(from: String, title: String, text: String, item := "", n := 1) -> void:
+	Jeu.state.courrier.push_front({"de": from, "jour": Clock.day, "titre": title, "texte": text, "objet": item, "n": n, "lu": false})
+	# les plus vieilles lettres lues, sans cadeau en attente, laissent la place
+	var l: Array = Jeu.state.courrier
+	var k := l.size() - 1
+	while l.size() > MAX and k > 0:
+		if l[k].lu and l[k].objet == "":
+			l.remove_at(k)
+		k -= 1
+
+
+static func unread() -> int:
+	return Jeu.state.courrier.filter(func(c: Dictionary) -> bool: return not c.lu).size()
+
+
+static func sender(from: String) -> String:
+	if Db.habitants.has(from):
+		return Db.habitants[from].nom
+	return {"songes": "Les gens des songes", "ile": "Le bureau des fêtes"}.get(from, from)
+
+
+func load_world() -> void:
+	if not Jeu.flag("lettre_bienvenue") and Jeu.state.started:
+		Jeu.set_flag("lettre_bienvenue")
+		deliver("songes", "Bienvenue", Db.dialogues.lettre)
+	_place()
+
+
+func _place() -> void:
+	bubble.visible = false
+	if main.places == null:
+		return
+	for list in main.inter._cells.values():
+		for i: Interactable in list:
+			if i.kind == "lettre":
+				bubble.global_position = i.pos + Vector3(0, 1.05, 0)
+
+
+func new_day() -> void:
+	var sent := 0
+	for who: String in Habitants.present():
+		var l: Dictionary = Db.dialogues[who].get("lettres", {})
+		for h: String in l:
+			if sent < 2 and Jeu.hearts(who) >= int(h) and not Jeu.flag("lettre_%s_%s" % [who, h]):
+				Jeu.set_flag("lettre_%s_%s" % [who, h])
+				var g: Array = CADEAUX[who][h]
+				deliver(who, l[h][0], fill(l[h][1]), g[0], int(g[1]))
+				sent += 1
+	# réponses aux lettres du joueur
+	for a: Dictionary in Jeu.state.get("reponses", []):
+		deliver(a.de, "Réponse", fill(a.texte))
+	Jeu.state["reponses"] = []
+	var fest := Fetes.of(Clock.day + 1)
+	if not fest.is_empty() and Jeu.level() >= 3:
+		var host: String = fest.hote if Habitants.state(fest.hote) == "installe" else "aubin"
+		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [fest.desc, fest.regle, int(fest.heures[0]), int(fest.heures[1])])
+	var b := Fetes.birthday(Clock.day + 1) if not Saison.real() else ""
+	if b != "" and Habitants.state(b) == "installe":
+		deliver("ile", "Demain, c'est la fête de %s" % Db.habitants[b].nom, "Un petit mot, une petite attention : ce jour-là, tout compte double.\n\nLe bureau des fêtes")
+	if Fetes.my_birthday() and int(Jeu.state.records.get("mon_anniv", 0)) != int(Saison.date().year):
+		Jeu.state.records["mon_anniv"] = int(Saison.date().year)
+		deliver("ile", "Joyeux anniversaire !", fill("Cher {nom},\n\nToute l'île s'est levée en chuchotant. Voici un gâteau. Il a failli ne pas arriver : Honoré était de corvée de livraison.\n\nTous les habitants"), "gateau", 1)
+	if unread() > 0:
+		main.hud.toast("Tu as du courrier", Style.icon("lettre"))
+
+
+static func fill(t: String) -> String:
+	return t.replace("{nom}", Jeu.state.name if Jeu.state.name != "" else "toi")
+
+
+func act(i: Interactable) -> bool:
+	if i.kind != "lettre":
+		return false
+	Son.play("ui_ouvrir", -5.0)
+	var p := CourrierPanel.new()
+	p.wrote.connect(_reply)
+	main._open_panel(p)
+	return true
+
+
+func _reply(who: String, text: String, gift: String) -> void:
+	## Une lettre envoyée fait toujours plaisir ; la réponse arrive le lendemain.
+	var l: Array = Jeu.state.get("reponses", [])
+	if l.any(func(a: Dictionary) -> bool: return a.de == who):
+		main.hud.toast("%s a déjà une lettre de toi à lire" % Db.habitants[who].nom, Style.icon("lettre"))
+		return
+	var taste := "neutre"
+	if gift != "" and Jeu.use(gift, 1):
+		main.dlg.who = who
+		taste = main.dlg.taste(gift)
+		Jeu.stat("gifts")
+	Jeu.add_friendship(who, 3 + (0 if gift == "" else {"adore": 8, "aime": 5, "neutre": 3, "naime_pas": 1}[taste]))
+	var words := "Ta lettre est accrochée au-dessus de mon lit." if text.length() < 60 else "J'ai lu ta lettre deux fois. Puis une troisième, pour le plaisir."
+	var thanks: String = "" if gift == "" else "\n\n" + String(Db.dialogues[who].cadeau[taste][0]).replace("{objet_min}", Db.with_article(gift)).replace("{objet}", Db.item_name(gift))
+	l.append({"de": who, "texte": "Cher {nom},\n\n%s%s\n\n%s" % [words, thanks, Db.habitants[who].nom]})
+	Jeu.state["reponses"] = l
+	Jeu.stat("lettres")
+	Jeu.gain(3)
+	Son.play("message", -4.0)
+	main.hud.toast("Lettre postée pour %s" % Db.habitants[who].nom, Style.icon("lettre"))
+
+
+func tick(_delta: float) -> void:
+	if not main.inside and unread() > 0:
+		bubble.show_icon(Style.icon("lettre"), Style.CORAIL, 0.5)

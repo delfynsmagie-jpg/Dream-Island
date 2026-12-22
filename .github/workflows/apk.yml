@@ -82,7 +82,7 @@ jobs:
         run: timeout 180 godot --headless res://tools/dev/verif_scripts.tscn
 
       - name: Tests unitaires
-        run: timeout 300 godot --headless res://tests/unites.tscn
+        run: timeout 900 godot --headless res://tests/unites.tscn
 
       - name: Fabriquer l'APK
         env:

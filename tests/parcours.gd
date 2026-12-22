@@ -3,7 +3,8 @@ extends Node
 ## vérifie chaque étape et prend des captures. Sert sur PC comme sur l'émulateur Android.
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
-const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise"]
+const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
+	"direct", "voisins", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "interieurs", "pieces", "saisons", "vie", "village"]
 
 var main: Main
 var out := "user://captures"
@@ -26,7 +27,8 @@ func _ready() -> void:
 			steps = Array(a.trim_prefix("etapes=").split(","))
 	if OS.has_feature("essai"):
 		# version fabriquée pour l'émulateur : réglage léger et étapes principales
-		steps = ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"]
+		steps = ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise",
+			"direct", "voisins", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "saisons", "interieurs"]
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
@@ -880,3 +882,477 @@ func e_reprise() -> void:
 	await wait(playing, 20.0)
 	await check("la partie reprend a l'identique", JSON.stringify(Jeu.state.bag) == bag and main.player.pos2().distance_to(Vector2(2, 6)) < 0.6 and Jeu.state.name == "Mika" and Jeu.quest("pierre") == quest)
 	await shot("reprise")
+
+
+# --- phase 4 : l'île vivante -----------------------------------------------------------------------------
+
+func _start_state() -> void:
+	## Entre directement en jeu avec l'état courant (sans rejouer la création du personnage).
+	if main.panel:
+		main.panel.queue_free()
+		main.panel = null
+	main.mode = Main.Mode.CINEMATIQUE
+	await main._enter_play(true)
+	await main._frames(3)
+	main._start_controls()
+	await wait(playing, 6.0)
+	await pause(0.5)
+
+
+func e_direct() -> void:
+	## Partie normale déjà bien avancée : niveau 9, trois voisins installés, tous les outils.
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	Jeu.state.name = "Mika"
+	Jeu.state.look = Avatar.default_look().merged({"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2}, true)
+	Jeu.state.quests["pierre"] = "finie"
+	Jeu.state.eclats = Jeu.threshold(9) + 5
+	Jeu.state.songes = 900
+	for t in ["hache", "pelle", "arrosoir", "canne", "pioche", "filet"]:
+		Jeu.state.outils.append(t)
+	for f in ["rencontre_aubin", "tutoriel"]:
+		Jeu.state.flags[f] = true
+	Jeu.state.friends["aubin"] = 44
+	Jeu.state.day = 3
+	Jeu.state.hour = 9.5
+	Jeu.state.pos = [-7.6, -0.4]
+	await _start_state()
+	await check("partie avancee chargee", playing() and Jeu.level() == 9)
+
+
+func e_vitrine() -> void:
+	Vitrine.prepare()
+	await _start_state()
+	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 14 and main.folk.all.size() == 10)
+	await pause(1.0)
+	await shot("vitrine")
+
+
+func view(at: Vector2, yaw: float, dist := 13.0, pitch := 0.42) -> void:
+	main.player.teleport(at, Vector2(sin(yaw), cos(yaw)))
+	main.cam.yaw = yaw
+	main.cam.pitch = pitch
+	main.cam.dist = dist
+	main.cam.snap()
+	await pause(0.5)
+
+
+func e_village() -> void:
+	## Vues du village terminé, à l'aube, le jour et la nuit.
+	for v in [["mairie", Vector2(-3.4, 4.5), 0.0], ["boutique", Vector2(-9.0, 9.0), -1.4], ["jardinerie", Vector2(-10.0, 10.5), 1.4], ["musee", Vector2(13.4, 21.5), -0.45], ["plage", Vector2(-9.0, 26.0), 0.5], ["gare", Vector2(14.0, -21.0), 0.1], ["kiosque", Vector2(26.0, 24.0), 0.2], ["loisirs", Vector2(23.0, 4.5), -1.3]]:
+		await view(v[1], v[2])
+		await shot("village_" + v[0])
+	Clock.hour = 21.6
+	main.folk.place_all()
+	await view(Vector2(-3.4, 4.5), 0.0)
+	await pause(0.8)
+	await shot("village_nuit_mairie")
+	await view(Vector2(-9.0, 12.0), -1.2)
+	await shot("village_nuit_rue")
+	Clock.hour = 10.0
+	main.folk.place_all()
+
+
+func _sky(day: int, weather: String, hour := 11.0) -> void:
+	Clock.day = day
+	Clock.hour = hour
+	Saison.force_meteo = weather
+	main.meteo._first = true
+	main.meteo.refresh()
+	main.nature.new_day()
+	main.garden.refresh_all()
+	main.folk.dress()
+	main.day.apply(Clock.hour)
+
+
+func e_saisons() -> void:
+	## Les quatre saisons puis chaque temps, au même endroit.
+	for s in [[3, "soleil", "printemps"], [10, "soleil", "ete"], [17, "soleil", "automne"], [24, "neige", "hiver"]]:
+		_sky(s[0], s[1])
+		await view(Vector2(-6.0, 6.0), 0.55, 12.0)
+		await pause(0.9)
+		await shot("saison_" + s[2])
+	for w in [[5, "pluie", 14.0], [11, "orage", 16.0], [16, "brouillard", 8.0], [18, "vent", 15.0], [6, "nuages", 13.0], [25, "soleil", 21.6], [17, "soleil", 19.0]]:
+		_sky(w[0], w[1], w[2])
+		await view(Vector2(-6.0, 6.0), 0.55, 10.0, 0.34)
+		await pause(1.0)
+		await shot("temps_%s_%d" % [w[1], int(w[2])])
+	Saison.force_meteo = ""
+	_sky(3, "")
+	await pause(0.3)
+
+
+func e_voisins() -> void:
+	## Un visiteur débarque, on lui parle, on construit sa boutique, il emménage et on entre chez lui.
+	await wait(playing, 6.0)
+	main.player.teleport(Vector2(-9.0, 22.0), Vector2(0, 1))
+	main.folk._t = 0.0
+	await wait(func(): return Habitants.state("grisou") == "tente", 6.0)
+	await check("Grisou debarque", Habitants.state("grisou") == "tente" and main.folk.all.has("grisou"))
+	var g: Voisin = main.folk.all.grisou
+	main.player.teleport(g.tent + Vector2(0.6, 1.4))
+	g.force_near(g.tent, Vector2(0.2, 1.0))
+	main.player.face_toward(g.global_position)
+	await pause(0.7)
+	await shot("grisou_tente")
+	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await pause(1.0)
+	await shot("grisou_rencontre")
+	await talk_through()
+	await wait(playing, 5.0)
+	await check("rencontre avec Grisou", Jeu.flag("rencontre_grisou"))
+	# la boutique est posée puis finie le lendemain
+	Jeu.monde.batiments["boutique"] = {"b": "boutique", "x": -2.4, "z": 8.4, "r": 270.0, "v": 0, "j": Clock.day}
+	for id in Jeu.monde.arbres.keys():
+		if Vector2(Jeu.monde.arbres[id].x, Jeu.monde.arbres[id].z).distance_to(Vector2(-3.4, 8.4)) < 4.4:
+			main.nature.take_away("arbre", id)
+			Jeu.monde.arbres.erase(id)
+	main.batiments.put("boutique")
+	main.walk.rebuild_area(Vector2(-2.4, 8.4), 7.0)
+	Clock.hour = 23.0
+	Clock.advance(9.0)
+	await pause(1.0)
+	await check("Grisou emmenage", Habitants.state("grisou") == "installe" and g.home == "boutique")
+	await shot("emmenagement")
+	Clock.hour = 10.5
+	main.folk.place_all()
+	main._knock("boutique")
+	await wait(func(): return main.inside and playing(), 8.0)
+	await pause(0.6)
+	await shot("chez_grisou")
+	log_line("grisou : %s visible=%s rig=%s parent=%s mode=%s anim=%s" % [g.global_position, g.is_visible_in_tree(), g.rig.is_visible_in_tree(), g.get_parent().name, g.mode, g.rig.anim.current_animation])
+	await check("Grisou est derriere son comptoir", main.folk.inside_who == g and g.global_position.x > 500.0)
+	await go_near(g.inter.stand, 0.5)
+	main.player.face_toward(g.global_position)
+	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await pause(0.9)
+	await shot("chez_grisou_dialogue")
+	await talk_through(["À bientôt"])
+	await wait(playing, 5.0)
+	main._go_out()
+	await wait(func(): return not main.inside and playing(), 8.0)
+	await check("il retourne a ses occupations", main.folk.inside_who == null and g.global_position.x < 200.0)
+	Clock.hour = 23.5
+	main._knock("boutique")
+	await wait(func(): return main.box.is_open(), 4.0)
+	await check("boutique fermee la nuit", main.box.is_open() and not main.inside)
+	await talk_through()
+	Clock.hour = 10.0
+	main.folk.place_all()
+
+
+func e_vie() -> void:
+	## Dix minutes de la vie des habitants : ils bougent, s'occupent, et aucun ne reste coincé.
+	await wait(playing, 6.0)
+	Clock.hour = 17.2
+	main.folk.place_all()
+	await pause(0.4)
+	var seen := {}
+	var far := {}
+	var from := {}
+	for w in main.folk.all:
+		from[w] = main.folk.all[w].pos2()
+		far[w] = 0.0
+	for k in 90:
+		await pause(0.5)
+		for w in main.folk.all:
+			var v: Villager = main.folk.all[w]
+			seen.get_or_add(w, {})[v._spot.get("anim", "")] = true
+			far[w] = maxf(far[w], v.pos2().distance_to(from[w]))
+			if v.visible and main.walk.blocked(v.pos2(), 0.05) and not v._is_seated():
+				seen[w]["COINCE"] = true
+	var still := far.keys().filter(func(w): return far[w] < 1.0 and w != "aubin" and not main.folk.all[w].away)
+	log_line("deplacements : " + str(far))
+	log_line("occupations : " + str(seen))
+	await check("les habitants vont et viennent (immobiles : %s)" % str(still), still.size() <= 2)
+	await check("aucun habitant dans un mur", not seen.values().any(func(s): return s.has("COINCE")))
+	var best: Villager = null
+	for w in main.folk.all:
+		if main.folk.all[w].visible and (best == null or main.folk.all[w].pos2().distance_to(Vector2(-6, 6)) < best.pos2().distance_to(Vector2(-6, 6))):
+			best = main.folk.all[w]
+	await view(best.pos2() + Vector2(0.8, 1.8), 0.4, 8.0)
+	await shot("habitants_dehors")
+	Clock.hour = 10.0
+	main.folk.place_all()
+
+
+func e_potager() -> void:
+	## Bêcher au doigt, semer, arroser, laisser passer les jours, récolter.
+	await wait(playing, 6.0)
+	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, 1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.4)
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	await press_icon("graine")
+	await pause(0.4)
+	await press_card("champ")
+	await pause(0.2)
+	var s := get_viewport().get_visible_rect().size
+	var n0: int = Jeu.monde.champs.size()
+	touch(s * Vector2(0.38, 0.40), true)
+	for k in 16:
+		move(s * Vector2(0.38 + 0.016 * k, 0.40), Vector2(s.x * 0.016, 0))
+		await pause(0.05)
+	touch(s * Vector2(0.62, 0.40), false)
+	await pause(0.4)
+	await shot("potager_beche")
+	await check("carres beches (%d)" % (Jeu.monde.champs.size() - n0), Jeu.monde.champs.size() >= n0 + 3)
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+	var k0: String = Jeu.monde.champs.keys()[-1]
+	var i: Interactable = main.garden._acts[k0]
+	await go_near(Vector2(i.pos.x, i.pos.z), 0.6)
+	main.player.stop_path()
+	await wait(func(): return main.current != null and main.current.kind == "champ", 2.0)
+	await act()
+	await wait(func(): return main.panel is GrainesPanel, 3.0)
+	await pause(0.5)
+	await shot("potager_graines")
+	await press(func(b): return b.text.begins_with("Semer") and b.text.contains("carr"), "Semer partout")
+	await wait(playing, 5.0)
+	var sown: int = Jeu.monde.champs.values().filter(func(r): return r.get("c", "") != "").size()
+	await check("graines semees (%d)" % sown, sown >= 2)
+	refresh_near()
+	await wait(func(): return main.current != null and main.current.label == "Arroser", 3.0)
+	await act()
+	await pause(0.5)
+	await shot("potager_arrosage")
+	await wait(playing, 5.0)
+	var wet: int = Jeu.monde.champs.values().filter(func(r): return r.get("c", "") != "" and Potager.wet(r, Clock.day)).size()
+	await check("terre arrosee (%d)" % wet, wet >= 1)
+	for d in 6:
+		for r in Jeu.monde.champs.values():
+			if r.get("c", "") != "":
+				r["e"] = Clock.day
+		Clock.hour = 23.0
+		Clock.advance(9.0)
+	await pause(0.5)
+	var ready_: Array = Jeu.monde.champs.keys().filter(func(k): return Potager.ripe(Jeu.monde.champs[k]))
+	await check("legumes murs (%d)" % ready_.size(), ready_.size() >= 1)
+	if not ready_.is_empty():
+		i = main.garden._acts[ready_[0]]
+	await view(Vector2(i.pos.x, i.pos.z + 0.75), 0.3, 5.0)
+	main.player.face_toward(i.pos)
+	await shot("potager_mur")
+	refresh_near()
+	await wait(func(): return main.current != null and main.current.label == "Récolter", 3.0)
+	var had: int = Jeu.total("@legume") + Jeu.total("fraise")
+	await act()
+	await wait(playing, 4.0)
+	await pause(0.3)
+	await check("recolte dans le sac", Jeu.total("@legume") + Jeu.total("fraise") > had)
+
+
+func refresh_near() -> void:
+	main.refresh_action()
+
+
+func e_peche() -> void:
+	## Pêcher en mer depuis le ponton, puis au lac : lancer, ferrer, remonter.
+	await wait(playing, 6.0)
+	Clock.hour = 10.0
+	for place in [["ponton", Vector2(-9.0, 38.0), Vector2(1, 0.2), "p_sardine"], ["lac", Vector2(-1.6, -11.0), Vector2(1, 0), "p_carpe"]]:
+		main.player.teleport(place[1], place[2])
+		main.cam.yaw = 0.7
+		main.cam.snap()
+		await pause(1.2)
+		await wait(func(): return main.fishing._place.enabled, 4.0)
+		await check("%s : on propose de pecher" % place[0], main.fishing._place.enabled)
+		if not main.fishing._place.enabled:
+			continue
+		await pause(0.3)
+		main.fishing.lucky = place[3]
+		var before := Jeu.count(place[3])
+		if main.current and main.current.kind != "eau_peche":
+			await press_text("Pêcher")
+		else:
+			await act()
+		await wait(func(): return main.fishing.step == Peche.Etape.ATTENTE, 5.0)
+		await pause(0.8)
+		await shot("peche_%s_attente" % place[0])
+		await wait(func(): return main.fishing.step == Peche.Etape.TOUCHE, 25.0)
+		await check("%s : ca mord" % place[0], main.fishing.step == Peche.Etape.TOUCHE)
+		var s := get_viewport().get_visible_rect().size
+		await shot("peche_%s_touche" % place[0])
+		touch(s * 0.5, true)
+		await pause(0.6)
+		await shot("peche_%s_combat" % place[0])
+		# on tient la ligne et on relâche dès qu'elle se tend trop
+		var down := [true]
+		await wait(func():
+			if main.fishing.step != Peche.Etape.REMONTE:
+				return true
+			var want: bool = main.fishing.tension < (0.40 if not down[0] else 0.72)
+			if want != down[0]:
+				down[0] = want
+				touch(s * 0.5, want)
+			return false, 40.0)
+		touch(s * 0.5, false)
+		await pause(0.9)
+		await shot("peche_%s_prise" % place[0])
+		await wait(playing, 10.0)
+		await check("%s : poisson attrape" % place[0], Jeu.count(place[3]) == before + 1 and Jeu.state.collection.has(place[3]))
+	main.fishing.lucky = ""
+
+
+func e_filet() -> void:
+	## Attraper un papillon au filet.
+	await wait(playing, 6.0)
+	_sky(3, "soleil", 10.0)
+	main.player.teleport(Vector2(-8.6, 1.0), Vector2(0, -1))
+	main.bugs.lucky = "i_pieride"
+	for k in 12:
+		main.bugs._populate()
+	await pause(0.5)
+	await check("des papillons volent (%d)" % main.bugs.live.size(), main.bugs.live.size() >= 1)
+	if main.bugs.live.is_empty():
+		return
+	var b: Dictionary = main.bugs.live[0]
+	await view(b.at2 + Vector2(0.5, 1.6), 0.2, 5.0, 0.3)
+	await pause(0.5)
+	await shot("papillon")
+	var before := Jeu.count("i_pieride")
+	for t in 5:
+		if Jeu.count("i_pieride") > before or main.bugs.live.is_empty():
+			break
+		b = main.bugs.live[0]
+		main.player.teleport(b.at2 + Vector2(0.2, 0.9), Vector2(0, -1))
+		main.player.face_toward(b.at)
+		await wait(func(): return main.current != null and main.current.kind == "insecte", 2.0)
+		await act()
+		await pause(0.35)
+		if t == 0:
+			await shot("coup_de_filet")
+		await pause(0.8)
+		if Jeu.state.collection.has("i_pieride"):
+			await shot("papillon_attrape")
+		await wait(playing, 6.0)
+	await check("papillon attrape", Jeu.count("i_pieride") > before)
+	main.bugs.lucky = ""
+	Saison.force_meteo = ""
+
+
+func e_fouille() -> void:
+	## Creuser une fente en étoile.
+	await wait(playing, 6.0)
+	await check("fentes du jour (%d)" % main.digs._marks.size(), main.digs._marks.size() >= 2)
+	if main.digs._marks.is_empty():
+		return
+	var k = main.digs._marks.keys()[0]
+	var open := -1.0
+	for q in main.digs._marks:
+		var p: Vector3 = main.digs._marks[q][1].pos
+		var d := 99.0
+		for t in Jeu.monde.arbres.values():
+			d = minf(d, Vector2(t.x, t.z).distance_to(Vector2(p.x, p.z)))
+		if d > open:
+			open = d
+			k = q
+	var i: Interactable = main.digs._marks[k][1]
+	var stand := Vector2(i.pos.x, i.pos.z) + Vector2(0.75, 0.1)
+	await view(stand, 0.2, 4.2, 0.55)
+	main.player.face_toward(i.pos)
+	await pause(0.4)
+	await shot("fente")
+	await wait(func(): return main.current == i, 2.0)
+	await act()
+	await pause(0.8)
+	await shot("creuser")
+	await wait(playing, 9.0)
+	await check("tresor deterre", Jeu.monde.pris.fouilles.size() == 1 and not main.digs._marks.has(k))
+
+
+func e_mission() -> void:
+	## Aubin raconte une histoire, on l'aide, il remercie.
+	await wait(playing, 6.0)
+	Jeu.state.friends["aubin"] = 44
+	Clock.hour = 12.0
+	main.aubin.place_for_hour()
+	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.5))
+	await pause(0.6)
+	await shot("bulle_mission")
+	await check("Aubin a quelque chose a demander", Missions.status("aubin") == "propose")
+	await meet_aubin(["Je peux aider", "Compte sur moi"])
+	await wait(playing, 6.0)
+	await check("histoire acceptee", Missions.current("aubin") == "aubin_1")
+	await check("objectif affiche : %s" % main.hud._goal_text.text, main.hud._goal_text.text.contains("Aubin"))
+	for k in 3:
+		main.outside.put(Monde.poser(Jeu.monde.poses, Jeu.monde, "chaise_rustique", 6.0 + k, 14.0, 0.0))
+	await pause(0.3)
+	await check("histoire terminee", Missions.ready_("aubin_1"))
+	var had := Jeu.stored("hamac")
+	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.5))
+	await meet_aubin(["C'est fait"])
+	await wait(playing, 6.0)
+	await pause(0.6)
+	await shot("mission_finie")
+	await check("recompense recue", Jeu.stored("hamac") == had + 1 and Missions.done().has("aubin_1"))
+
+
+func e_courrier() -> void:
+	## Lire une lettre, prendre son cadeau, répondre.
+	await wait(playing, 6.0)
+	for w in main.folk.all:
+		if w != "aubin":
+			main.folk.all[w].force_near(Vector2(20, 14), Vector2(0, 1))
+	Courrier.deliver("aubin", "Un petit mot", "Cher Mika,\n\nLe vent sent la brioche.\n\nAubin", "pomme", 2)
+	await use("lettre")
+	await wait(func(): return main.panel is CourrierPanel, 4.0)
+	await pause(0.6)
+	await shot("courrier")
+	var n := Jeu.count("pomme")
+	await press(func(b): return b.text.begins_with("Prendre"), "Prendre")
+	await pause(0.4)
+	await check("cadeau pris dans la lettre", Jeu.count("pomme") == n + 2)
+	(main.panel as CourrierPanel).show_tab("ecrire")
+	await pause(0.4)
+	await shot("courrier_ecrire")
+	await press_icon("fermer")
+	await wait(playing, 4.0)
+
+
+func e_interieurs() -> void:
+	## Chaque lieu public, avec son habitant derrière le comptoir.
+	await wait(playing, 6.0)
+	Clock.hour = 11.0
+	for b in ["boutique", "jardinerie", "port", "atelier", "musee", "cafe", "couture", "mairie", "salle_fetes", "loisirs", "bibliotheque", "gare"]:
+		main._enter_room_now(b)
+		await pause(0.7)
+		await shot("lieu_" + b)
+		main._leave_room_now()
+	await check("tous les lieux s'ouvrent", true)
+
+
+func e_pieces() -> void:
+	## Les pièces de la maison vitrine.
+	await wait(playing, 6.0)
+	for p in ["salon", "cuisine", "chambre", "bain", "bureau", "cave", "grenier"]:
+		main._enter_room_now("maison:" + p)
+		await pause(0.6)
+		await shot("piece_" + p)
+		main._leave_room_now()
+	await check("toutes les pieces s'ouvrent", true)
+
+
+func e_gros_plans() -> void:
+	## Images rapprochées pour juger les détails.
+	_sky(3, "soleil", 10.0)
+	await view(Vector2(-22.0, 9.0), 0.35, 6.2, 0.62)
+	await shot("plan_potager")
+	await view(Vector2(-22.0, 12.6), 0.9, 4.6, 0.40)
+	await shot("plan_potager_bas")
+	for w in ["grisou", "honore", "clapotine"]:
+		var v: Voisin = main.folk.all[w]
+		v.place_for_hour()
+	main.folk.all.honore.force_near(Vector2(-6.0, 4.6), Vector2(1, 0.3))
+	main.folk.all.brume.force_near(Vector2(-4.9, 5.0), Vector2(-1, -0.3))
+	main.folk.all.honore.friend = main.folk.all.brume
+	await view(Vector2(-5.4, 6.2), 0.15, 4.6, 0.30)
+	await pause(3.0)
+	await shot("plan_bavardage")

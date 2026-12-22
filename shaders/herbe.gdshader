@@ -4,6 +4,8 @@ render_mode ambient_light_disabled, specular_disabled, cull_disabled, shadows_di
 // Brins d'herbe : prennent la couleur du sol a la base, s'ecartent au passage du joueur.
 global uniform vec4 wind;
 global uniform vec3 player_pos;
+global uniform vec4 teinte_herbe : source_color;
+global uniform float neige;
 uniform sampler2D zones : filter_linear, repeat_disable, hint_default_black;
 uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
 uniform vec4 herbe_a : source_color = vec4(0.30, 0.56, 0.31, 1.0);
@@ -37,6 +39,7 @@ void vertex() {
 
 void fragment() {
 	vec3 col = mix(base_col * 0.96, mix(base_col, pointe.rgb, 0.55), UV.y * (0.55 + UV.x * 0.45));
+	col = mix(col * teinte_herbe.rgb, vec3(0.90, 0.94, 1.0), neige * (0.30 + 0.62 * UV.y));
 	ALBEDO = col;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	EMISSION = col * amb_sky.rgb * 0.66;

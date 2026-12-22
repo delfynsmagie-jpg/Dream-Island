@@ -55,6 +55,7 @@ var _fps: Label
 var _show := 1.0
 var _time := 0.0
 var _mouse_look := false
+var _sky_t := 0.0
 
 
 func _ready() -> void:
@@ -325,6 +326,7 @@ func toast(text: String, ic: Texture2D = null, col := Style.NUIT) -> void:
 	if ic:
 		var t := TextureRect.new()
 		t.texture = ic
+		t.modulate = Style.tint_of(ic)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(48, 48)
@@ -384,10 +386,12 @@ func _process(delta: float) -> void:
 	modulate.a = _show
 	visible = _show > 0.01
 	_clock_text.text = Clock.label()
-	_day_text.text = "Jour %d" % Clock.day
-	var ic: String = {"aube": "aube", "soir": "aube", "nuit": "lune"}.get(Clock.moment(), "soleil")
-	_clock_icon.texture = Style.icon(ic)
-	_clock_icon.modulate = {"aube": Color("#ff9f7a"), "lune": Style.LAVANDE}.get(ic, Color("#f7b531"))
+	_sky_t -= delta
+	if _sky_t <= 0.0:
+		_sky_t = 0.5
+		_day_text.text = Saison.label()
+		_clock_icon.texture = Saison.icon()
+		_clock_icon.modulate = Saison.color()
 	# les songes défilent jusqu'à la nouvelle valeur
 	var want := float(Jeu.state.get("songes", 0))
 	if _shown_songes != want:

@@ -73,7 +73,7 @@ func t_dialogues() -> void:
 					if ch.has("vers"):
 						check("%s/%s choix vers %s" % [c.id, k, ch.vers], c.noeuds.has(ch.vers) or String(ch.vers).begins_with("action:"))
 				for e in n.get("effets", {}):
-					check("effet %s connu" % e, e in ["drapeau", "amitie", "quete", "donne", "tenue", "prend"])
+					check("effet %s connu" % e, e in ["drapeau", "amitie", "quete", "donne", "tenue", "prend", "jour", "songes", "action"])
 					if e == "quete":
 						check("etape %s" % n.effets.quete[1], quests[n.effets.quete[0]].has(n.effets.quete[1]))
 
@@ -635,3 +635,256 @@ func t_lumieres() -> void:
 	check("un feu eclaire aussi le jour", l.lit() == 1)
 	l.queue_free()
 	who.queue_free()
+
+
+# --- phase 4 : saisons, habitants, activités ---------------------------------------------------------
+
+func t_saisons() -> void:
+	check("printemps au depart", Saison.of(1) == "printemps" and Saison.day_in(1) == 1 and Saison.label(1) == "Printemps 1")
+	check("sept jours par saison", Saison.of(7) == "printemps" and Saison.of(8) == "ete" and Saison.of(15) == "automne" and Saison.of(22) == "hiver" and Saison.of(29) == "printemps")
+	check("beau temps les deux premiers jours", Saison.weather(1, 0) == "soleil" and Saison.weather(2, 2) == "soleil")
+	var seen := {}
+	for d in range(3, 400):
+		for s in 3:
+			var w := Saison.weather(d, s)
+			check("meteo connue %s" % w, Saison.METEOS.has(w)) if not seen.has(w) else null
+			seen[w] = int(seen.get(w, 0)) + 1
+			if w == "neige" and Saison.of(d) != "hiver" or w == "orage" and Saison.of(d) == "hiver":
+				check("pas de %s en %s" % [w, Saison.of(d)], false)
+	check("toutes les meteos arrivent (%s)" % str(seen), seen.size() == Saison.METEOS.size())
+	check("meme jour, meme temps", Saison.weather(33, 1) == Saison.weather(33, 1))
+	var fests := {}
+	for d in range(1, 29):
+		var e := Fetes.of(d)
+		if not e.is_empty():
+			fests[e.id] = Saison.of(d)
+			check("beau temps pour %s" % e.id, Saison.weather(d, 1) == ("neige" if Saison.of(d) == "hiver" else "soleil"))
+	check("sept fetes par an", fests.size() == Db.evenements.size() and fests.size() == 7)
+	var births := {}
+	for d in range(1, 29):
+		if Fetes.birthday(d) != "":
+			births[Fetes.birthday(d)] = d
+	check("chaque habitant a son anniversaire (%d)" % births.size(), births.size() == Db.habitants.size())
+
+
+func t_habitants() -> void:
+	## Fiches, portraits, paroles et lettres de chacun.
+	check("dix habitants", Db.habitants.size() == 10)
+	check("ordre d'arrivee", Habitants.order()[0] == "grisou" and Habitants.order().size() == 9)
+	for who: String in Db.habitants:
+		var h: Dictionary = Db.habitants[who]
+		check("%s : fiche" % who, h.has("personnalite") and h.has("voix") and h.has("lieu") and Db.batiments.has(h.lieu) and h.has("aime") and h.has("vie") or who == "aubin")
+		check("%s : portrait" % who, ResourceLoader.exists("res://assets/icons/portraits/%s.png" % who))
+		check("%s : modele" % who, ResourceLoader.exists(h.modele))
+		for id in h.aime + h.n_aime_pas:
+			check("%s aime %s : objet connu" % [who, id], Db.items.has(id))
+		for g in Courrier.CADEAUX[who]:
+			check("%s : cadeau de lettre %s" % [who, Courrier.CADEAUX[who][g][0]], Db.items.has(Courrier.CADEAUX[who][g][0]))
+		check("%s : trois lettres" % who, Db.dialogues[who].get("lettres", {}).size() == 3)
+
+
+func t_voisins_paroles() -> void:
+	## De la première rencontre à l'amitié : toutes les conversations s'enchaînent et se terminent.
+	Jeu.state.look = Avatar.default_look()
+	Jeu.state.name = "Lou"
+	Jeu.set_flag("rencontre_aubin")
+	for who in Habitants.order():
+		Jeu.state.habitants[who] = {"etat": "tente", "jour": 1}
+		var d := Dialogue.new()
+		d.start(who)
+		check("%s : premiere rencontre" % who, d.conv.id == "rencontre_" + who)
+		_run(d)
+		check("%s : rencontre retenue" % who, Jeu.flag("rencontre_" + who) and Jeu.friendship(who) > 0)
+		d.start(who)
+		check("%s : menu ensuite" % who, d.conv.id == "menu")
+		_run(d, ["À bientôt"])
+		d.start_papote()
+		check("%s : paroles d'attente (%s)" % [who, d.conv.get("id", "")], d.conv.get("id", "") != "")
+		_run(d)
+		Jeu.state.habitants[who].etat = "installe"
+		d.start(who)
+		check("%s : emmenagement" % who, d.conv.id == "emmenage_" + who)
+		_run(d)
+		var seen := {}
+		for day in [2, 9, 16, 23]:
+			Clock.day = day
+			for w in Saison.METEOS:
+				Saison.force_meteo = w
+				for h in [6.0, 10.0, 15.0, 19.0, 23.0]:
+					Clock.hour = h
+					d.who = who
+					d.over = false
+					d.start_papote()
+					seen[d.conv.get("id", "")] = true
+					check("%s : quelque chose a dire" % who, d.conv.get("id", "") != "") if not d.conv.has("id") else null
+					_run(d)
+		check("%s : au moins 12 sujets (%d)" % [who, seen.size()], seen.size() >= 12)
+		Jeu.state.friends[who] = 100
+		d.over = false
+		d.start_papote()
+		check("%s : histoire personnelle a trois coeurs" % who, d.conv.id == who + "_coeur3")
+		_run(d)
+		Clock.day = int(Db.habitants[who].anniv_jeu)
+		d.start(who)
+		check("%s : anniversaire (%s)" % [who, d.conv.id], d.conv.id == "fete_" + who)
+		_run(d)
+		d.start(who)
+		check("%s : on ne le dit qu'une fois" % who, d.conv.id == "menu")
+		var t := Db.dialogues[who].cadeau as Dictionary
+		check("%s : cinq reactions aux cadeaux" % who, t.has_all(["adore", "aime", "neutre", "naime_pas", "deja"]))
+	Saison.force_meteo = ""
+
+
+func t_missions() -> void:
+	## Histoires : propositions au bon moment, avancement, récompense une seule fois.
+	for id in Db.missions.histoires:
+		var h: Dictionary = Db.missions.histoires[id]
+		for l in h.propose + h.fin + [h.rappel]:
+			check("mission %s : longueur (%d)" % [id, String(l).get_slice("|", 0).length()], String(l).get_slice("|", 0).length() <= 125)
+			var ex := String(l).get_slice("|", 1) if String(l).contains("|") else "content"
+			check("mission %s : expression %s" % [id, ex], CharacterRig.EXPRESSIONS.has(ex))
+		check("mission %s : cadeau connu" % id, Db.items.has(h.gain.objet))
+		check("mission %s : habitant connu" % id, Db.habitants.has(h.who))
+	Jeu.state.started = true
+	Jeu.state.name = "Lou"
+	Jeu.set_flag("rencontre_grisou")
+	Jeu.state.habitants["grisou"] = {"etat": "tente"}
+	Jeu.state.friends["grisou"] = 45
+	check("rien tant qu'il vit sous la tente", Missions.offered("grisou") == "")
+	Jeu.state.habitants.grisou.etat = "installe"
+	check("histoire proposee a deux coeurs", Missions.offered("grisou") == "grisou_1" and Missions.status("grisou") == "propose")
+	var m := Missions.new()
+	Missions.store().histoires["grisou_1"] = {"etat": "active", "depuis": {}, "jour": 1}
+	check("en cours", Missions.current("grisou") == "grisou_1" and Missions.status("grisou") == "encours")
+	Jeu.add_item("fibre", 3)
+	check("pas encore complete", not Missions.ready_("grisou_1"))
+	Jeu.add_item("tulipe", 1)
+	check("prete", Missions.ready_("grisou_1") and Missions.status("grisou") == "prete" and Missions.goal_text().contains("Grisou"))
+	var c := m.conversation("grisou")
+	check("conclusion", c.noeuds.values()[-1].effets.action == "mission:finir:grisou_1")
+	Missions.store().histoires["brume_2"] = {"etat": "active", "depuis": {"croisements": 4}, "jour": 1}
+	Jeu.state.stats["croisements"] = 4
+	check("un compteur part de l'acceptation", not Missions.ready_("brume_2"))
+	Jeu.stat("croisements")
+	check("puis il avance", Missions.ready_("brume_2"))
+	# demandes du jour
+	Clock.day = 9
+	Jeu.gain(4000)
+	for w in ["brume", "neree", "kaki"]:
+		Jeu.set_flag("rencontre_" + w)
+		Jeu.state.habitants[w] = {"etat": "installe"}
+	m._day_requests()
+	var l: Dictionary = Missions.store().demandes.liste
+	check("trois demandes au plus (%d)" % l.size(), l.size() >= 1 and l.size() <= 3)
+	for w in l:
+		check("demande de %s realiste" % w, Db.items.has(l[w].objet) and int(l[w].n) >= 1 and int(l[w].songes) > 0 and Habitants.state(w) == "installe")
+		check("demande de saison", Missions._possible(l[w].objet, Saison.of()))
+	var snapshot := JSON.stringify(l)
+	m._day_requests()
+	check("les demandes ne changent pas dans la journee", JSON.stringify(Missions.store().demandes.liste) == snapshot)
+	for o in Db.missions.demandes.objets:
+		check("demande possible : %s" % o[0], Db.items.has(o[0]))
+	m.free()
+
+
+func t_potager() -> void:
+	for c in Db.cultures:
+		check("culture %s : graine et recolte" % c, Db.items.has("graine_" + c) and Db.items.has(c) and Db.items["graine_" + c].culture == c)
+		check("culture %s : modeles" % c, Modeles.mesh("cultures", c + "_jeune") != null and Modeles.mesh("cultures", c + "_mur") != null)
+		check("culture %s : rentable" % c, int(Db.items[c].valeur) * int(Db.cultures[c].n[0]) > int(Db.items["graine_" + c].valeur))
+	var r := {"c": "tomate", "g": 0.0, "j": 8, "e": 8}
+	check("terre humide le jour meme", Potager.wet(r, 8) and not Potager.wet(r, 9))
+	check("le ble garde l'eau trois jours", Potager.wet({"c": "ble", "e": 5}, 7) and not Potager.wet({"c": "ble", "e": 5}, 8))
+	Potager.one_day(r, "ete", true)
+	check("un jour en saison", absf(r.g - 1.0) < 0.001 and Potager.stage(r) == 2)
+	Potager.one_day(r, "ete", false)
+	check("sans eau : elle attend, elle ne meurt pas", absf(r.g - 1.0) < 0.001)
+	Potager.one_day(r, "hiver", true)
+	check("hors saison : deux fois plus lent", absf(r.g - 1.5) < 0.001)
+	for i in 4:
+		Potager.one_day(r, "ete", true)
+	check("mure", Potager.ripe(r) and Potager.stage(r) == 3 and absf(r.g - 3.0) < 0.001)
+	var lo := 99
+	var hi := 0
+	for s in 200:
+		var n := Potager.yield_of(r, "ete", s)
+		lo = mini(lo, n)
+		hi = maxi(hi, n)
+	check("recolte entre %d et %d" % [lo, hi], lo == 2 and hi == 5)
+	check("main verte : un de plus", Potager.yield_of(r, "hiver", 3, true) == Potager.yield_of(r, "hiver", 3) + 1)
+	check("terre vide", Potager.stage({}) == 0 and Potager.stage({"e": 3}) == 0)
+	check("croisement des tulipes", Potager.cross("tulipe", 1, 0) == 4 and Potager.cross("tulipe", 3, 4) == 6 and Potager.cross("tulipe", 1, 3) == -1)
+	for f in Db.fleurs:
+		check("fleur %s : deux saisons au moins" % f, Db.fleurs[f].saisons.size() >= 2)
+	for s in Saison.ORDRE:
+		check("des fleurs en %s" % s, Db.fleurs.values().any(func(f: Dictionary) -> bool: return s in f.saisons))
+
+
+func t_faune() -> void:
+	## Chaque eau et chaque saison ont leurs espèces ; aucune n'est impossible à attraper.
+	var fish := {}
+	for k in ["mer", "riviere", "lac", "etang"]:
+		for s in Saison.ORDRE:
+			for h in [6.0, 12.0, 17.0, 23.0]:
+				var base := Peche.pool(k, s, h, "soleil")
+				check("%s, %s, %d h : %d especes" % [k, s, int(h), base.size()], base.size() >= 1)
+				for w in Saison.METEOS:
+					for x in Peche.pool(k, s, h, w):
+						fish[x[0]] = true
+	var bug := {}
+	for v in ["fleur", "tronc", "sol", "eau", "nuit", "pluie"]:
+		for s in Saison.ORDRE:
+			for h in range(24):
+				for w in Saison.METEOS:
+					for x in Insectes.pool(v, s, h + 0.5, w):
+						bug[x[0]] = true
+	for id in Db.items:
+		var it: Dictionary = Db.items[id]
+		if it.type == "poisson":
+			check("%s peut mordre" % id, fish.has(id))
+		elif it.type == "insecte":
+			check("%s peut apparaitre" % id, bug.has(id))
+	for s in Saison.ORDRE:
+		var n := 0
+		for v in ["fleur", "tronc", "sol", "eau", "nuit"]:
+			for h in [10.5, 22.0]:
+				n += Insectes.pool(v, s, h, "soleil").size()
+		check("des insectes en %s (%d)" % [s, n], n >= 1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for id in Db.items:
+		if Db.items[id].type == "poisson":
+			for i in 6:
+				var c := Peche.size_of(rng, id)
+				check("taille de %s" % id, c >= float(Db.items[id].taille_cm[0]) and c <= float(Db.items[id].taille_cm[1])) if c < float(Db.items[id].taille_cm[0]) or c > float(Db.items[id].taille_cm[1]) else null
+	var got := {}
+	for i in 600:
+		var t := Fouilles.treasure(rng, {})
+		got[t[0] + ":" + t[1]] = true
+		check("tresor connu", t[0] == "songes" or Db.items.has(t[1])) if t[0] != "songes" and not Db.items.has(t[1]) else null
+	check("tous les fossiles sortent de terre", Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "fossile" and not got.has("objet:" + x)).is_empty())
+	Jeu.discover("p_goujon", 9.5)
+	check("collection : premiere puis suivante", not Jeu.discover("p_goujon", 12.0) and int(Jeu.state.collection.p_goujon.n) == 2 and absf(Jeu.state.collection.p_goujon.max - 12.0) < 0.01)
+
+
+func t_eaux() -> void:
+	var E := Eaux.new(IslandData.load_default())
+	check("le lac au pied de la cascade", E.kind(Vector2(4.4, -11.6)) == "lac" and absf(E.level(Vector2(4.4, -11.6)) - Eaux.LAC) < 0.01)
+	check("l'etang du plateau", E.kind(E._spring) == "etang" and E.level(E._spring) > 4.0)
+	check("la mer au large", E.kind(Vector2(-9, 46)) == "mer" and E.level(Vector2(-9, 46)) == 0.0)
+	check("la riviere", E.kind(Vector2(8.6, 4.0)) == "riviere" and E.level(Vector2(8.6, 4.0)) > 0.3)
+	check("la terre ferme", E.kind(Vector2(-13, 5)) == "")
+	for k in E.points:
+		check("%s : %d endroits pour les poissons" % [k, E.points[k].size()], E.points[k].size() >= 5)
+
+
+func t_courrier() -> void:
+	for i in 70:
+		Courrier.deliver("grisou", "Titre %d" % i, "Texte")
+	check("courrier non lu : rien n'est jete", Jeu.state.courrier.size() == 70 and Courrier.unread() == 70)
+	for c in Jeu.state.courrier:
+		c.lu = true
+	Jeu.state.courrier[-1].objet = "pomme"
+	Courrier.deliver("aubin", "Nouvelle", "Texte")
+	check("les vieilles lettres lues laissent la place (%d)" % Jeu.state.courrier.size(), Jeu.state.courrier.size() == Courrier.MAX and Jeu.state.courrier[-1].objet == "pomme" and Jeu.state.courrier[0].titre == "Nouvelle")
+	check("nom du destinataire", Courrier.fill("Cher {nom}") == "Cher toi")
