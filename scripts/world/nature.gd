@@ -32,7 +32,6 @@ func build(w: IslandWorld, wm: WalkMap, it: Interactions) -> void:
 	add_child(rocks)
 	flowers = Lots.new()
 	flowers.cell = 27.0
-	flowers.with_colors = true
 	add_child(flowers)
 	_flower_mat = ShaderMaterial.new()
 	_flower_mat.shader = IslandWorld.SH_FLEUR

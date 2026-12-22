@@ -31,6 +31,8 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
 	Settings.set_v("quality", quality)
+	if quality == 0:
+		Settings.set_v("shadows", false)
 	Settings.set_v("quality_auto", false)
 	Settings.set_v("text_scale", 1.0)
 	_t0 = Time.get_ticks_msec()
@@ -178,6 +180,11 @@ func press_icon(ic: String) -> bool:
 	return await press(func(b): return b.icon == tex, ic)
 
 
+func press_node(b: Control) -> void:
+	## Touche le centre d'un bouton précis.
+	await tap(b.get_global_transform() * (b.size * 0.5))
+
+
 func screen_of(p: Vector3) -> Vector2:
 	return main.cam.cam.unproject_position(p)
 
@@ -319,7 +326,7 @@ func e_creation() -> void:
 
 
 func e_rencontre() -> void:
-	await pause(1.2)
+	await pause(2.4)
 	await shot("reve")
 	await wait(func(): return main.voile.is_open(), 20.0)
 	await pause(0.6)
@@ -422,7 +429,8 @@ func e_pomme() -> void:
 	await shot("pommier")
 	await pause(1.4)
 	await check("des pommes tombent", find_item("pomme") != null)
-	await check("ramasser une pomme", await pick("pomme"))
+	await wait(func(): return Jeu.count("pomme") > 0, 4.0)
+	await check("la pomme tombee rejoint le sac", Jeu.count("pomme") > 0 or await pick("pomme"))
 	await meet_aubin(["Oui"])
 	await check("Aubin prend la pomme", Jeu.quest("pierre") == "toucher")
 
@@ -635,7 +643,7 @@ func e_etabli() -> void:
 	await press_text("Couper du bois")
 	await pause(0.30)
 	await shot("coup_de_hache")
-	await wait(func(): return Jeu.total("bois") > n, 4.0)
+	await wait(func(): return Jeu.total("bois") > n, 6.0)
 	await check("couper du bois", Jeu.total("bois") > n)
 	await wait(playing, 4.0)
 
@@ -667,10 +675,10 @@ func e_construction() -> void:
 	await press_icon("tourner")
 	if not ch.ghost.ok:
 		log_line("refus : " + ch.ghost.why)
-	await press_icon("valider")
+	await press_node(ch.ui._ok)
 	await pause(0.4)
 	await check("banc pose", main.outside.store.size() == before + 1)
-	await press_icon("fermer")
+	await press_node(ch.ui._no)
 	await pause(0.2)
 	var id: String = main.outside.store.keys()[-1]
 	var at := main.cam.cam.unproject_position(main.outside.transform_of(main.outside.store[id]).origin + Vector3(0, 0.3, 0))
@@ -678,7 +686,7 @@ func e_construction() -> void:
 	await pause(0.3)
 	await check("toucher le banc le selectionne", ch.ghost.get("id", "") == id)
 	await shot("chantier_selection")
-	await press_icon("ranger")
+	await press_node(ch.ui._keep)
 	await pause(0.3)
 	await check("banc range dans la reserve", main.outside.store.size() == before and Jeu.stored("banc") >= 2)
 	await press_icon("annuler")
@@ -761,7 +769,7 @@ func e_decoration() -> void:
 	await press_card("papier4")
 	await pause(0.4)
 	await shot("deco_papier")
-	await press_icon("valider")
+	await press_node(main.chantier.ui._ok)
 	await pause(0.3)
 	await check("papier peint adopte", int(Jeu.state.world.maison.pieces.salon.papier) == 4)
 	await press_text("Terminer")

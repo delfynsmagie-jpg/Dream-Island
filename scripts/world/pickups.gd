@@ -12,6 +12,7 @@ const COCO_SPOTS := [Vector3(0.95, 2.62, 0.34), Vector3(0.62, 2.60, -0.12)]
 const ROCK := [["caillou", 46], ["argile", 22], ["minerai", 26], ["cristal", 6]]
 const ROCK_HITS := 4                 ## coups utiles par rocher et par jour
 const WOOD_HITS := 3                 ## bûches par arbre et par jour
+const REACH := 1.25                  ## ce que l'on a fait tomber vient au joueur s'il reste à côté
 
 var world: IslandWorld
 var nature: Nature
@@ -26,6 +27,7 @@ var _holder: Node3D
 var _fruit_nodes := {}
 var _nacre: StandardMaterial3D
 var _t := 0.0
+var _fallen: Array = []              ## [interaction, instant de la chute]
 
 
 func build(w: IslandWorld, n: Nature, wm: WalkMap, it: Interactions, e: Effects) -> void:
@@ -44,6 +46,11 @@ func build(w: IslandWorld, n: Nature, wm: WalkMap, it: Interactions, e: Effects)
 
 
 func clear() -> void:
+	# ce qui est resté au sol après un coup d'outil n'est pas perdu : il attend dans la réserve
+	for f in _fallen:
+		if is_instance_valid(f[0].data.node) and f[0].enabled:
+			Jeu.state.reserve[f[0].data.id] = Jeu.stored(f[0].data.id) + 1
+	_fallen.clear()
 	if _holder:
 		for c in _holder.get_children():
 			if c.has_meta("inter"):
@@ -335,7 +342,7 @@ func _drop(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vector3, 
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(mi):
 			mi.queue_free()
-			_ground_item(id, g, _t))
+			_fallen.append([_ground_item(id, g, _t).get_meta("inter"), _t]))
 
 
 func _process(delta: float) -> void:
@@ -343,6 +350,7 @@ func _process(delta: float) -> void:
 	if _t > _next_check:
 		_next_check = _t + 0.12
 		_hide_fruits()
+		_collect()
 
 
 func _hide_fruits() -> void:
@@ -364,3 +372,19 @@ func new_day() -> void:
 	Jeu.monde.pris = Monde.PRIS.duplicate(true)
 	nature.new_day()
 	refresh()
+
+
+func _collect() -> void:
+	## Bûches, fruits et minerais que l'on vient de faire tomber : un par un, ils rejoignent le sac.
+	if viewer == null:
+		return
+	for k in range(_fallen.size() - 1, -1, -1):
+		if not is_instance_valid(_fallen[k][0].data.node):
+			_fallen.remove_at(k)
+	for f in _fallen:
+		var it: Interactable = f[0]
+		if _t - float(f[1]) > 0.55 and Vector2(it.pos.x - viewer.global_position.x, it.pos.z - viewer.global_position.z).length() < REACH:
+			_fallen.erase(f)
+			Son.play("prendre", -7.0, randf_range(0.98, 1.12))
+			take(it)
+			return

@@ -18,7 +18,6 @@ class Exemplaire:
 const HIDDEN := Vector3(0.0001, 0.0001, 0.0001)
 
 var cell := 20.0
-var with_colors := false             ## la matière des fleurs attend aussi une couleur par exemplaire
 var range_scale := 1.0
 
 var _lots := {}
@@ -37,7 +36,8 @@ func add(mesh: Mesh, mat: Material, tr: Transform3D, custom := Color.WHITE, reac
 		lot = Lot.new()
 		lot.mm = MultiMesh.new()
 		lot.mm.transform_format = MultiMesh.TRANSFORM_3D
-		lot.mm.use_colors = with_colors
+		# toujours présentes : sans couleur d'exemplaire, le moteur « Compatibility » dessine le lot en noir
+		lot.mm.use_colors = true
 		lot.mm.use_custom_data = true
 		lot.mm.mesh = mesh
 		lot.node = MultiMeshInstance3D.new()
@@ -69,8 +69,7 @@ func _write(e: Exemplaire) -> void:
 	var tr := e.tr if not e.hidden else Transform3D(Basis.from_scale(HIDDEN), e.tr.origin)
 	e.lot.mm.set_instance_transform(e.at, tr)
 	e.lot.mm.set_instance_custom_data(e.at, e.custom)
-	if with_colors:
-		e.lot.mm.set_instance_color(e.at, Color.WHITE)
+	e.lot.mm.set_instance_color(e.at, Color.WHITE)
 
 
 func remove(e: Exemplaire) -> void:

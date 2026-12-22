@@ -227,7 +227,7 @@ func _lock(c: Case, level: int) -> void:
 static func _swatch(k: int) -> Texture2D:
 	## Aperçu d'un style de chemin, tiré de la texture du sol.
 	if not _swatches.has(k):
-		var arr: Texture2DArray = load("res://assets/textures/chemins.png")
+		var arr: TextureLayered = load("res://assets/textures/chemins.png")
 		var im := arr.get_layer_data(k)
 		if im.is_compressed():
 			im.decompress()

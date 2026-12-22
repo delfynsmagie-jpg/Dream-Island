@@ -92,7 +92,8 @@ func pan(rel: Vector2, limit: Rect2) -> void:
 
 func _goal() -> Vector3:
 	if free:
-		return target.global_position + Vector3(0, 0.4, 0)
+		# le catalogue couvre le bas de l'écran : on vise un peu plus près pour garder le sujet au milieu de ce qui reste
+		return target.global_position + Vector3(0, 0.4, 0) + Vector3(sin(yaw), 0, cos(yaw)) * dist * 0.13
 	var p := target.global_position + Vector3(0, height_off, 0)
 	return p.lerp(room_center + Vector3(0, 0.95, -0.25 * _room_k), _hold) if indoor else p
 

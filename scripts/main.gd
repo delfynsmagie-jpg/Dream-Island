@@ -270,7 +270,7 @@ func _warm_up() -> void:
 	cam.snap()
 	var parts: Array[Node3D] = []
 	for n in world.get_children() + places.get_children():
-		if n is Node3D and not n is Light3D and n != places and n.visible:
+		if n is Node3D and not n is Light3D and n != places and n.visible and not n.is_queued_for_deletion():
 			n.visible = false
 			parts.append(n)
 	var views := [[Vector3(-9, 7, 24), Vector3(-9, 0, 0)], [Vector3(30, 9, 14), Vector3(10, 1, 0)], [Vector3(-12, 16, -22), Vector3(-19, 8, -33)]]
@@ -315,7 +315,8 @@ func apply_quality() -> void:
 		day.env.glow_bloom = 0.04
 		day.env.glow_hdr_threshold = 0.92
 		day.env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
-	world.build_grass(q.grass)
+	if world._density != q.grass:
+		world.build_grass(q.grass)
 	nature.set_detail(q.leaf, q.flowers)
 	outside.set_detail(clampf(q.leaf / 22.0, 0.6, 1.3), q.leaf > 12.0)
 	pickups.set_detail(q.leaf > 20.0)
@@ -1613,32 +1614,8 @@ func _float_icon(tex: Texture2D, at: Vector3) -> void:
 
 
 func _gift_banner(text: String, tex: Texture2D) -> void:
-	## Bandeau de récompense, visible même pendant un dialogue.
-	var p := PanelContainer.new()
-	p.theme = Style.theme()
-	p.add_theme_stylebox_override("panel", Style.box(Style.CREME, 34, 18, 16, 5, Style.SOLEIL))
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 16)
-	var t := TextureRect.new()
-	t.texture = tex
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.custom_minimum_size = Vector2(88, 88)
-	h.add_child(t)
-	var l := Style.title(text, 32)
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	h.add_child(l)
-	p.add_child(h)
-	layer.add_child(p)
-	p.reset_size()
-	var s := get_viewport().get_visible_rect().size
-	p.position = Vector2((s.x - p.size.x) * 0.5, -p.size.y)
-	var tw := p.create_tween()
-	tw.tween_property(p, "position:y", 34.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(3.2)
-	tw.tween_property(p, "position:y", -p.size.y - 30.0, 0.35)
-	tw.tween_callback(p.queue_free)
+	## Récompense ou amitié : les bandeaux passent l'un après l'autre, même pendant un dialogue.
+	news.push(text, tex, [], Color.WHITE, 3.0)
 
 
 func _on_dialogue_ended() -> void:

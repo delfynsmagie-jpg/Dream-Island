@@ -904,15 +904,15 @@ func find_at(screen: Vector2) -> Array:
 	## Élément dont le dessin passe le plus près du doigt : [liste, numéro].
 	var cam := main.cam.cam
 	var best := []
-	var bd := 74.0
+	var bd := [74.0]                     # un tableau : une fonction locale ne modifie pas une variable simple
 	var P := poses()
 	var test := func(list: String, id: String, a: Vector3, b: Vector3, bonus: float) -> void:
 		if cam.is_position_behind(a):
 			return
 		var q := Geometry2D.get_closest_point_to_segment(screen, cam.unproject_position(a), cam.unproject_position(b))
 		var d := q.distance_to(screen) - bonus
-		if d < bd:
-			bd = d
+		if d < bd[0]:
+			bd[0] = d
 			best.assign([list, id])
 	for id in P.store:
 		var o: Dictionary = P.store[id]

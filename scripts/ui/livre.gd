@@ -172,6 +172,10 @@ func _show_sheet() -> void:
 		_text.add_child(_need(l))
 	for b: Array in s.get("boutons", []):
 		var p := Bouton.pill(b[0], b[1], b[2], 26)
+		while p.custom_minimum_size.x > side_w and p.font_size > 18:
+			p.font_size -= 1
+			p.icon_size -= 1.5
+			p.custom_minimum_size = p._fit()
 		p.enabled = b[4] if b.size() > 4 else true
 		p.silent = b.size() > 5
 		p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
