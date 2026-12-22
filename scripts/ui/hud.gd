@@ -74,7 +74,7 @@ func _ready() -> void:
 	_emo = Bouton.disc("emote", 88, Style.SOLEIL, Color.WHITE)
 	_emo.pressed.connect(func() -> void: _toggle_emotes(not _emo_panel.visible))
 	add_child(_emo)
-	_bag = Bouton.disc("sac", 88)
+	_bag = Bouton.disc("sac_dos", 88)
 	_bag.sound = "ui_ouvrir"
 	_bag.pressed.connect(func() -> void: open_bag.emit())
 	add_child(_bag)
@@ -195,10 +195,9 @@ func _place_label() -> void:
 	_act_label.reset_size()
 	var c := _act.position + _act.size * 0.5
 	_act_label.position = Vector2(clampf(c.x - _act_label.size.x * 0.5, 8.0, size.x - _act_label.size.x - 8.0), _act.position.y - _act_label.size.y - 6.0)
-	# évite de recouvrir le bouton des émotes
-	if Rect2(_act_label.position, _act_label.size).intersects(Rect2(_emo.position, _emo.size)):
-		_act_label.position.x = _emo.position.x + _emo.size.x + 6.0 if not Settings.get_v("left_handed") else _emo.position.x - _act_label.size.x - 6.0
-		_act_label.position.x = clampf(_act_label.position.x, 8.0, size.x - _act_label.size.x - 8.0)
+	# un long libellé passe au-dessus du bouton des gestes
+	if Rect2(_act_label.position, _act_label.size).intersects(Rect2(_emo.position, _emo.size).grow(4)):
+		_act_label.position.y = _emo.position.y - _act_label.size.y - 8.0
 
 
 func set_action(i: Interactable) -> void:

@@ -19,6 +19,7 @@ var _tabs: VBoxContainer
 var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _name: LineEdit
+var _name_y := 0.0
 var _ok: Bouton
 var _dice: Bouton
 var _back: Bouton
@@ -116,7 +117,8 @@ func _layout() -> void:
 	_ok.position = Vector2(x + 102, y + 4)
 	if _name:
 		_name.size = Vector2(minf(330.0, left_w - 40), 72)
-		_name.position = Vector2(m.x + (left_w - _name.size.x) * 0.5, y - 88)
+		_name_y = y - 88.0
+		_name.position = Vector2(m.x + (left_w - _name.size.x) * 0.5, _name_y)
 
 
 func _refresh_ok() -> void:
@@ -223,7 +225,7 @@ func _items(t: String, slot: String, optional: bool) -> void:
 	if optional:
 		var none := Case.new(Vector2(112, 112))
 		none.tex = Style.icon("fermer")
-		none.modulate = Color(1, 1, 1, 0.9)
+		none.tint = Color("#b9b2cc")
 		none.selected = cur.is_empty()
 		none.pressed.connect(func() -> void:
 			look[slot] = []
@@ -354,6 +356,13 @@ func _finish() -> void:
 
 
 func _process(delta: float) -> void:
+	if _name:
+		# le clavier d'Android couvre le bas de l'écran : le prénom remonte au-dessus
+		var y := _name_y
+		var kb := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+		if _name.has_focus() and kb > 0:
+			y = minf(y, size.y - kb * size.y / maxf(1.0, DisplayServer.window_get_size().y) - _name.size.y - 14.0)
+		_name.position.y = lerpf(_name.position.y, maxf(8.0, y), 1.0 - exp(-delta * 14.0))
 	_open = move_toward(_open, 1.0 if _want else 0.0, delta * 4.5)
 	modulate.a = _open
 	if not _want and _open <= 0.0:

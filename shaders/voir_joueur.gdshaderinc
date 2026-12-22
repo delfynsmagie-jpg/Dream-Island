@@ -17,6 +17,6 @@ float see_through(vec3 wp, vec3 cam) {
 	float along = dot(f, dir);
 	float perp = length(f - dir * along);
 	float hide = smoothstep(1.45, 0.75, perp) * step(along, tl - 0.75) * step(0.0, along);
-	hide = max(hide, smoothstep(2.6, 1.3, length(f)));
-	return hide * 0.92;
+	// ce qui touche la camera disparait tout a fait, le reste garde un leger voile
+	return max(hide * 0.92, smoothstep(3.5, 2.3, length(f)) * 1.1);
 }

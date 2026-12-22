@@ -1,0 +1,61 @@
+# Dream Island
+
+Un jeu mobile de vie sur une île, doux et vivant. *Quand un rêve est assez doux, il se met à flotter et devient une île.*
+
+Prototype jouable sur Android : une île en 3D, un personnage à ton image, ta maison-bonnet, des arbres, des fleurs, des choses à ramasser et Aubin, un renard qui porte un morceau d'aube dans sa queue.
+
+## Jouer
+
+1. Ouvre la page [Releases](../../releases/latest) depuis ton téléphone Android.
+2. Télécharge `dream-island.apk`, ouvre le fichier et autorise l'installation.
+3. Au premier lancement, touche « Nouvelle partie ».
+
+Android 7 ou plus récent. Aucune connexion, aucune publicité, aucun achat. La partie reste sur le téléphone.
+
+| Geste | Effet |
+|---|---|
+| Glisser à gauche | Marcher, puis courir |
+| Glisser à droite | Tourner la caméra |
+| Pincer | Zoomer |
+| Toucher un endroit ou un objet | Y aller et agir |
+| Gros bouton rond | Cueillir, ramasser, parler, secouer, s'asseoir, entrer |
+
+Les réglages permettent de changer la qualité graphique (4 niveaux), les commandes (joystick, toucher, gaucher), le son, la taille du texte et l'horloge (temps du jeu ou heure réelle).
+
+## Dossiers
+
+| Dossier | Contenu |
+|---|---|
+| `scripts/core` | Règles : partie, horloge, dialogues, réglages, son |
+| `scripts/world` | Île, maison, déplacements, ramassage, lumière, effets |
+| `scripts/characters` | Joueur, habitants, visages, animations |
+| `scripts/ui` | Écrans et boutons |
+| `data` | Contenu modifiable sans toucher au code : objets, tenues, habitants, dialogues, île |
+| `assets`, `shaders` | Modèles, textures, sons, rendu |
+| `tools/art` | Programmes Python qui fabriquent les modèles, les textures, les icônes et la musique |
+| `tools/dev` | Outils de vérification et de mesure |
+| `tests` | Tests automatiques et parcours de jeu complet |
+| `docs/SUIVI.md` | Fonctionnalités, tests, bugs connus, décisions, prochaines étapes |
+
+## Travailler sur le projet
+
+Le projet s'ouvre avec [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (version standard, aucun module à ajouter).
+
+```bash
+godot --headless --import                                   # première ouverture
+godot                                                       # lancer le jeu
+godot --headless res://tests/unites.tscn                    # tests unitaires
+godot res://tests/parcours.tscn -- dossier=/tmp/captures    # parcours joué automatiquement, avec captures
+```
+
+Chaque envoi sur la branche `main` lance les tests, fabrique l'APK, l'essaie sur un Android virtuel et la publie dans les Releases (`.github/workflows/apk.yml`).
+
+Pour refabriquer un modèle ou un son : Python 3.11 ou plus, puis `pip install numpy scipy scikit-image pillow cairocffi fast-simplification numba fonttools bpy` et par exemple `python tools/art/nature.py`.
+
+## Originalité et licences
+
+Les personnages, les modèles, les textures, les icônes, les musiques, les sons et les textes sont créés pour ce jeu. Aucun élément ne vient d'un autre jeu.
+
+Polices Fredoka et Nunito : licence SIL OFL (`assets/fonts`). Moteur Godot : licence MIT.
+
+La clé `outils_android/cle_de_test.keystore` est publique et ne sert qu'aux versions d'essai. La version destinée à un magasin aura un autre identifiant et une clé secrète, jamais publiée ici.

@@ -295,6 +295,9 @@ def island_map():
     x, y = to(pz["x"], zz - 0.8); q.rectangle(x - 9, y, 18, 11 / ext * P); q.set_source_rgb(*rgb("#c98f63")); q.fill()
     q.set_source_rgb(1, 1, 1)
     im = to_pil(s).convert("RGB")
+    from PIL import ImageDraw
+    m = Image.new("L", (P * 2, P * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, P * 2 - 1, P * 2 - 1), 92, fill=255)
+    im.putalpha(m.resize((P, P), Image.LANCZOS))
     im.save(os.path.join(ROOT, "assets/textures/carte.png"))
     return im
 

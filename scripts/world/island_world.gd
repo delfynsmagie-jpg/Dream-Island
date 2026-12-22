@@ -14,7 +14,7 @@ const TEX_ZONES := preload("res://assets/textures/ile_sols.png")
 const TEX_DETAIL := preload("res://assets/textures/sol_details.png")
 const TEX_VAGUES := preload("res://assets/textures/eau_vagues.png")
 const TEX_CARTE := preload("res://assets/textures/ile_eau.png")
-const CELL := 13.0
+const CELL := 18.0
 
 const FLOWER_COLORS := {
 	"tulipe": ["#ff6f7d", "#ffc24a", "#fff3f0", "#b98cf2"],
@@ -27,7 +27,9 @@ var data: IslandData
 var day: DayCycle
 var meshes := {}
 var grass_nodes: Array[MultiMeshInstance3D] = []
+var flower_nodes: Array[MultiMeshInstance3D] = []
 var trees: Array[Node3D] = []
+var bushes: Array[Node3D] = []
 var flower_slots := {}          ## index de fleur -> [MultiMeshInstance3D, index, transform]
 var sea_mat: ShaderMaterial
 var objet_mat: ShaderMaterial
@@ -69,6 +71,9 @@ func _build_ground() -> void:
 	for m: MeshInstance3D in sol.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = mat
 		m.layers = 1 | 2
+		# seules les dalles qui portent la falaise projettent une ombre : deux fois moins de triangles
+		if m.mesh.get_aabb().size.y < 3.0:
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sol)
 
 
@@ -132,21 +137,31 @@ func _build_trees() -> void:
 		node.scale = Vector3.ONE * float(t.s)
 		node.set_meta("type", t.t)
 		node.set_meta("index", i)
-		for far in [false, true]:
-			var mi := MeshInstance3D.new()
-			mi.mesh = meshes[t.t + ("_loin" if far else "")]
-			mi.material_override = leaf_mat
-			mi.layers = 1 | 2
-			if far:
+		_plant(node, t.t)
+		holder.add_child(node)
+		trees.append(node)
+
+
+func _plant(node: Node3D, kind: String) -> void:
+	## Trois versions d'un végétal : détaillée, lointaine, et une silhouette simple qui projette l'ombre.
+	for v in ["Pres", "Loin", "Ombre"]:
+		var mi := MeshInstance3D.new()
+		mi.name = v
+		mi.mesh = meshes[kind + ("" if v == "Pres" else "_loin")]
+		mi.material_override = leaf_mat
+		mi.layers = 1 | 2
+		if v == "Ombre":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			mi.visibility_range_end = 60.0
+		else:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if v == "Loin":
 				mi.visibility_range_begin = 24.0
 				mi.visibility_range_begin_margin = 1.5
 			else:
 				mi.visibility_range_end = 24.0
 				mi.visibility_range_end_margin = 1.5
-			mi.name = "Loin" if far else "Pres"
-			node.add_child(mi)
-		holder.add_child(node)
-		trees.append(node)
+		node.add_child(mi)
 
 
 func _build_scatter() -> void:
@@ -154,13 +169,13 @@ func _build_scatter() -> void:
 	holder.name = "Details"
 	add_child(holder)
 	for b in data.layout.buissons:
-		var mi := MeshInstance3D.new()
-		mi.mesh = meshes[b.t]
-		mi.material_override = leaf_mat
-		mi.position = ground_pos(b.x, b.z)
-		mi.rotation_degrees.y = b.r
-		mi.scale = Vector3.ONE * float(b.s)
-		holder.add_child(mi)
+		var node := Node3D.new()
+		node.position = ground_pos(b.x, b.z)
+		node.rotation_degrees.y = b.r
+		node.scale = Vector3.ONE * float(b.s)
+		_plant(node, b.t)
+		holder.add_child(node)
+		bushes.append(node)
 	var by := {}
 	for r in data.layout.rochers:
 		by.get_or_add(r.t, []).append(r)
@@ -212,6 +227,18 @@ func _build_flowers() -> void:
 		mmi.material_override = mat
 		mmi.visibility_range_end = 60.0
 		add_child(mmi)
+		flower_nodes.append(mmi)
+
+
+func set_detail(leaf: float, flowers: float) -> void:
+	## Distances d'affichage selon le niveau graphique.
+	for pair in [[trees, leaf + 2.0], [bushes, leaf * 0.7 + 2.0]]:
+		for t in pair[0]:
+			(t.get_node("Pres") as MeshInstance3D).visibility_range_end = pair[1]
+			(t.get_node("Loin") as MeshInstance3D).visibility_range_begin = pair[1]
+	for f in flower_nodes:
+		f.visibility_range_end = flowers
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if flowers > 40.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func build_grass(density: float) -> void:
@@ -232,7 +259,7 @@ func build_grass(density: float) -> void:
 	for cx in cells:
 		for cz in cells:
 			var lists := {"herbe": [], "herbe_haute": [], "trefle": []}
-			var count := int(230 * density)
+			var count := int(440 * density)
 			for i in count:
 				var x := -half + (cx + rng.randf()) * CELL
 				var z := -half + (cz + rng.randf()) * CELL

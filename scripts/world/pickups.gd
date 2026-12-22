@@ -16,6 +16,7 @@ var walk: WalkMap
 var inter: Interactions
 var fx: Effects
 
+var shadows := false
 var _holder: Node3D
 var _tree_inter := {}
 var _fruit_nodes := {}
@@ -120,7 +121,15 @@ func _mesh_node(id: String) -> MeshInstance3D:
 			mi.set_surface_override_material(s, _nacre)
 		else:
 			mi.set_surface_override_material(s, world.objet_mat)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+func set_detail(with_shadows: bool) -> void:
+	## Les petits objets ne projettent une ombre que dans les réglages élevés.
+	shadows = with_shadows
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _ground_item(id: String, p: Vector3, yaw: float, d := {}) -> Node3D:
@@ -129,7 +138,7 @@ func _ground_item(id: String, p: Vector3, yaw: float, d := {}) -> Node3D:
 	mi.position = p
 	mi.basis = Basis(Quaternion(Vector3.UP, n)) * Basis(Vector3.UP, yaw)
 	mi.scale = Vector3.ONE * 1.25
-	mi.visibility_range_end = 40.0
+	mi.visibility_range_end = 34.0
 	_holder.add_child(mi)
 	var data := {"id": id, "node": mi}
 	data.merge(d)
@@ -147,7 +156,8 @@ func _hang_fruits(i: int, st: Dictionary) -> void:
 	for s in (APPLE_SPOTS if kind == "pommier" else COCO_SPOTS):
 		var mi := _mesh_node(FRUIT[kind])
 		mi.scale = Vector3.ONE * (1.35 if kind == "pommier" else 1.1)
-		mi.visibility_range_end = 45.0
+		mi.visibility_range_end = 32.0
+		mi.visibility_range_begin = 3.2      # le feuillage s'efface près de la caméra, ses fruits aussi
 		_holder.add_child(mi)
 		mi.global_position = t.to_global(s) - Vector3(0, 0.10, 0)
 		list.append(mi)

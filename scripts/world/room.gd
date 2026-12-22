@@ -11,6 +11,7 @@ var bed := Vector3.ZERO
 var bed_side := Vector2.ZERO
 var wardrobe_front := Vector2.ZERO
 var wardrobe_pos := Vector3.ZERO
+var fitting_spot := Vector2.ZERO     ## endroit dégagé où l'on se voit en entier pour s'habiller
 
 var _meshes := {}
 var _window_mat: ShaderMaterial
@@ -45,6 +46,7 @@ func build() -> void:
 	var ar := local2(Vector2(1.18, -1.72), deg_to_rad(-26.0), 0.0, 0.85)
 	wardrobe_pos = ORIGIN + Vector3(1.18, 0.0, -1.72)
 	wardrobe_front = _w(ar)
+	fitting_spot = _w(Vector2(-0.25, 0.15))
 	inter.add(Interactable.make("armoire", ORIGIN + Vector3(1.08, 0.8, -1.52), 1.35, "S'habiller", "cintre", {}, 2)).stand = wardrobe_front
 	_place("etagere", Vector2(2.13, -0.52), -78.0, null, [[0.0, 0.0, 0.52, 0.15]])
 	_place("table", Vector2(1.12, 0.62), 0.0, null, [])

@@ -114,10 +114,8 @@ func _build() -> void:
 	voile.loading(0.58)
 	await _frames(1)
 	mark.call("personnage")
-	walk.build_grid()
-	voile.loading(0.70)
-	await _frames(1)
-	mark.call("chemins")
+	# les chemins de l'île se calculent en parallèle du reste du chargement
+	var paths := WorkerThreadPool.add_task(walk.build_grid, true, "Chemins de l'île")
 	pickups = Pickups.new()
 	world.add_child(pickups)
 	pickups.build(world, walk, inter, fx)
@@ -150,6 +148,12 @@ func _build() -> void:
 	mark.call("piece et interface")
 	await _warm_up()
 	mark.call("prechauffage")
+	while not WorkerThreadPool.is_task_completed(paths):
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(paths)
+	voile.loading(1.0)
+	await _frames(2)
+	mark.call("attente des chemins")
 
 
 func _build_ui() -> void:
@@ -206,8 +210,8 @@ func _warm_up() -> void:
 	cam.clear_shot(true)
 	cam.dist = 7.6
 	cam.pitch = 0.42
-	voile.loading(1.0)
-	await _frames(2)
+	voile.loading(0.97)
+	await _frames(1)
 
 
 func apply_quality() -> void:
@@ -222,9 +226,8 @@ func apply_quality() -> void:
 		day.env.glow_hdr_threshold = 0.92
 		day.env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	world.build_grass(q.grass)
-	for t in world.trees:
-		(t.get_node("Pres") as MeshInstance3D).visibility_range_end = q.leaf + 2.0
-		(t.get_node("Loin") as MeshInstance3D).visibility_range_begin = q.leaf + 2.0
+	world.set_detail(q.leaf, q.flowers)
+	pickups.set_detail(q.leaf > 20.0)
 	for l in places.night_lights:
 		l.distance_fade_begin = q.shadow_dist * 0.7
 
@@ -284,6 +287,7 @@ func _title_shot() -> void:
 func _resume() -> void:
 	Son.play("quete", -8.0)
 	await voile.close()
+	mode = Mode.CINEMATIQUE
 	panel = null
 	_enter_play(true)
 	await _frames(2)
@@ -803,7 +807,7 @@ func _act(i: Interactable) -> void:
 func _pick_up(i: Interactable) -> void:
 	if not Jeu.can_add(i.data.id):
 		Son.play("refus", -6.0)
-		hud.toast("Ton sac est plein", Style.icon("sac"))
+		hud.toast("Ton sac est plein", Style.icon("sac_dos"))
 		return
 	_busy = true
 	player.locked = true
@@ -1013,7 +1017,7 @@ func _open_dressing() -> void:
 	hud.set_visible_hud(false)
 	Son.play("ui_ouvrir", -6.0)
 	var before: Dictionary = Jeu.state.look.duplicate(true)
-	player.teleport(room.wardrobe_front, Vector2(0.10, 1))
+	player.teleport(room.fitting_spot, Vector2(0.10, 1))
 	_creator_shot(false)
 	_creator = Createur.new(before, false)
 	_wire_creator()
@@ -1156,14 +1160,31 @@ func _talk_shot() -> void:
 	var cam_side := signf(side.dot(cam.cam.global_position - mid))
 	if cam_side == 0.0:
 		cam_side = 1.0
+	# plusieurs cadrages possibles : on garde celui que rien ne cache
 	var best := Vector3.ZERO
-	for s in [cam_side, -cam_side]:
-		var p: Vector3 = mid + side * s * 2.75 - ax * 1.15
-		p.y = maxf(maxf(a.y, b.y) + 1.12, walk.height(p.x, p.z) + 0.5)
-		best = p
-		if not walk.blocked(Vector2(p.x, p.z), 0.35) or not walk.ground_ok(p.x, p.z):
-			break
+	var cost := 1e9
+	var rank := 0.0
+	for back in [1.15, 0.1, 2.1]:
+		for s in [cam_side, -cam_side]:
+			for d in [2.75, 2.1]:
+				var p: Vector3 = mid + side * s * d - ax * back
+				p.y = maxf(maxf(a.y, b.y) + 1.12, walk.height(p.x, p.z) + 0.5)
+				var c := rank + 10.0 * (_hidden(p, a) + _hidden(p, b))
+				rank += 0.1
+				if c < cost:
+					cost = c
+					best = p
 	cam.set_shot(best, mid + Vector3(0, 0.50, 0) + ax * 0.12, 36.0)
+
+
+func _hidden(from: Vector3, to: Vector3) -> int:
+	## Nombre d'obstacles rencontrés entre la caméra et un personnage.
+	var n := 0
+	for k in 9:
+		var q := from.lerp(to + Vector3(0, 0.8, 0), k * 0.1)
+		if walk.blocked(Vector2(q.x, q.z), 0.26) or q.y < walk.height(q.x, q.z) + 0.12:
+			n += 1
+	return n
 
 
 func _show_node() -> void:
@@ -1377,7 +1398,7 @@ func _wake_stone(i: Interactable) -> void:
 	var m := places.stone_mat
 	create_tween().tween_method(func(k: float) -> void:
 		m.set_shader_parameter("lueur_jour", k * 0.75)
-		m.set_shader_parameter("lueur_force", 0.35 + k * 1.6), 0.0, 1.0, 1.4)
+		m.set_shader_parameter("lueur_force", 0.35 + k * 0.85), 0.0, 1.0, 1.4)
 	for k in 7:
 		fx.burst("etoile", p + Vector3(randf_range(-0.6, 0.6), 0.8 + k * 0.32, randf_range(-0.6, 0.6)), 12)
 		if k == 3:
@@ -1388,7 +1409,7 @@ func _wake_stone(i: Interactable) -> void:
 	for k in 5:
 		fx.burst("etoile", p + Vector3(0, 2.6 + k * 0.7, 0), 16)
 		await _wait(0.2)
-	create_tween().tween_method(func(k: float) -> void: m.set_shader_parameter("lueur_force", k), 1.95, 1.15, 1.2)
+	create_tween().tween_method(func(k: float) -> void: m.set_shader_parameter("lueur_force", k), 1.2, 0.85, 1.2)
 	player.avatar.set_expression("rieur", 3.0)
 	player.avatar.play_action("happy")
 	await _wait(1.0)

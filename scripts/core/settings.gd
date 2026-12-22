@@ -5,12 +5,12 @@ signal changed(key: String)
 
 const PATH := "user://reglages.cfg"
 const QUALITY_NAMES := ["Économique", "Moyen", "Élevé", "Ultra"]
-## échelle 3D, anticrénelage, ombres (taille, portée, filtre), herbe, particules, reflets, halo, distance des arbres détaillés
+## échelle 3D, anticrénelage, ombres (taille, portée, filtre), herbe, particules, reflets, halo, distance des arbres détaillés et des fleurs
 const QUALITY := [
-	{"scale": 0.62, "msaa": 0, "shadow": 1024, "shadow_dist": 24.0, "filter": 0, "grass": 0.0, "fx": 0.4, "reflect": 0.0, "glow": false, "lod": 2.5, "leaf": 10.0},
-	{"scale": 0.80, "msaa": 1, "shadow": 2048, "shadow_dist": 30.0, "filter": 2, "grass": 0.45, "fx": 0.7, "reflect": 0.0, "glow": false, "lod": 1.6, "leaf": 15.0},
-	{"scale": 1.0, "msaa": 1, "shadow": 2048, "shadow_dist": 38.0, "filter": 3, "grass": 0.85, "fx": 1.0, "reflect": 0.0, "glow": true, "lod": 1.0, "leaf": 22.0},
-	{"scale": 1.0, "msaa": 2, "shadow": 4096, "shadow_dist": 46.0, "filter": 4, "grass": 1.25, "fx": 1.3, "reflect": 0.5, "glow": true, "lod": 0.6, "leaf": 30.0},
+	{"scale": 0.62, "msaa": 0, "shadow": 1024, "shadow_dist": 24.0, "filter": 0, "grass": 0.0, "fx": 0.4, "reflect": 0.0, "glow": false, "lod": 2.5, "leaf": 10.0, "flowers": 30.0},
+	{"scale": 0.80, "msaa": 1, "shadow": 2048, "shadow_dist": 30.0, "filter": 2, "grass": 0.45, "fx": 0.7, "reflect": 0.0, "glow": false, "lod": 1.6, "leaf": 15.0, "flowers": 38.0},
+	{"scale": 1.0, "msaa": 1, "shadow": 2048, "shadow_dist": 38.0, "filter": 3, "grass": 0.85, "fx": 1.0, "reflect": 0.0, "glow": true, "lod": 1.0, "leaf": 22.0, "flowers": 52.0},
+	{"scale": 1.0, "msaa": 2, "shadow": 4096, "shadow_dist": 46.0, "filter": 4, "grass": 1.25, "fx": 1.3, "reflect": 0.5, "glow": true, "lod": 0.6, "leaf": 30.0, "flowers": 64.0},
 ]
 
 const DEFAULTS := {

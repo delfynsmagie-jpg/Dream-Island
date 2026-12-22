@@ -188,6 +188,14 @@ def bushes():
     br = [ellipsoid(0.048, np.array([0, 0.34, 0]) + p * np.array([0.58, 0.44, 0.55]), 7, 5, "feuillage", hexc("#E8485C")) for p in fib(34) if p[1] > -0.05]
     for m in br: m.uv[:] = (0.5, 0.3)
     G["buisson_baies"] = canopy(b, (hexc("#2C6B4B"), hexc("#4C9857"), hexc("#86C169")), 100, 0.20, 13, 160, 0.18) + br
+    # versions lointaines, qui servent aussi a projeter l'ombre
+    dot = lambda ms, col, n: [ellipsoid(0.075, m.v.mean(0), 5, 3, "feuillage", col) for m in ms[::max(1, len(ms) // n)]]
+    G["buisson_loin"] = canopy(b, (hexc("#347A46"), hexc("#5EAB4C"), hexc("#A2D364")), 26, 0.37, 11, 90, 0.18, blades=2)
+    G["buisson_fleuri_loin"] = canopy(b, (hexc("#2F7550"), hexc("#55A35A"), hexc("#97CB6E")), 24, 0.37, 12, 90, 0.18, blades=2) + dot(fl, hexc("#FFE6EF"), 7)
+    G["buisson_baies_loin"] = canopy(b, (hexc("#2C6B4B"), hexc("#4C9857"), hexc("#86C169")), 24, 0.37, 13, 90, 0.18, blades=2) + dot(br, hexc("#E8485C"), 8)
+    for k in ("buisson_fleuri_loin", "buisson_baies_loin"):
+        for m in G[k][-8:]:
+            if len(m.v) < 40: m.uv[:] = (0.5, 0.5)
     return G
 
 

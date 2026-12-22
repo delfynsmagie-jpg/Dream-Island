@@ -107,6 +107,7 @@ func t_sauvegarde() -> void:
 	Jeu.state = Jeu.new_state()
 	check("lecture", Jeu.load_game())
 	check("contenu identique", Jeu.state.name == "Zoé d'Été" and Jeu.count("coquillage_nacre") == 2 and int(Jeu.state.day) == 4 and absf(Jeu.state.hour - 13.25) < 0.001 and int(Jeu.state.world.flowers[1]) == 5)
+	check("les nombres entiers restent entiers", JSON.stringify(Jeu.state.bag) == '[["coquillage_nacre",2]]' and Jeu.state.world.flowers[0] is int)
 	Jeu.add_item("pomme")
 	Jeu.save_game()
 	# fichier principal abimé : la copie de secours prend le relais

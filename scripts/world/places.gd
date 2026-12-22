@@ -97,7 +97,10 @@ func _house() -> void:
 	var yaw := deg_to_rad(L.rot)
 	var y := world.data.height(c.x, c.y)
 	house_mat = _objet({"teinte_a": Color("#5f74d6"), "teinte_b": Color("#fff0da"), "teinte_c": Color("#4a9c95"), "lueur": Color("#ffcf7a"), "lueur_force": 1.0})
-	put("maison", Vector3(c.x, y, c.y), yaw, house_mat)
+	house_mat.shader = preload("res://shaders/objet_traversant.gdshader")
+	var house := put("maison", Vector3(c.x, y, c.y), yaw, house_mat)
+	house.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	put("maison_ombre", Vector3(c.x, y, c.y), yaw).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	walk.add_box(c.x, c.y, 2.38, 2.10, yaw)
 	house_facing = Vector2(sin(yaw), cos(yaw))
 	house_door = local2(c, yaw, 0.0, 3.05)
@@ -229,7 +232,7 @@ func _seat(p: Vector2, face: Vector2, lift: float, label: String) -> void:
 
 func _lookout() -> void:
 	var L: Dictionary = world.data.layout.belvedere
-	stone_mat = _objet({"lueur": Color("#ffd9a0"), "lueur_force": 1.0})
+	stone_mat = _objet({"lueur": Color("#ffc95a"), "lueur_force": 1.0})
 	put("pierre_aube", world.ground_pos(L.x, L.z), 0.3, stone_mat)
 	walk.add_circle(L.x, L.z, 1.16)
 	for i in 6:
@@ -257,8 +260,8 @@ func _street_furniture() -> void:
 		put("banc", world.ground_pos(p.x, p.y), yw)
 		walk.add_box(p.x, p.y, 0.68, 0.20, yw)
 		_seat(p, Vector2(sin(yw), cos(yw)), 0.035, "S'asseoir")
-	var s := Vector2(-6.4, 1.0)
-	put("panneau", world.ground_pos(s.x, s.y), deg_to_rad(12.0))
+	var s := Vector2(-7.9, 4.9)
+	put("panneau", world.ground_pos(s.x, s.y), deg_to_rad(20.0))
 	walk.add_circle(s.x, s.y, 0.14)
 	inter.add(Interactable.make("panneau", world.ground_pos(s.x, s.y), 1.1, "Lire", "lire", {}, 0))
 	# petite clôture autour des fleurs de la maison
@@ -271,7 +274,7 @@ func _street_furniture() -> void:
 
 func set_stone_awake(on: bool) -> void:
 	stone_mat.set_shader_parameter("lueur_jour", 0.75 if on else 0.0)
-	stone_mat.set_shader_parameter("lueur_force", 1.15 if on else 0.35)
+	stone_mat.set_shader_parameter("lueur_force", 0.85 if on else 0.35)
 	stone_light.set_meta("e", 2.6 if on else 0.0)
 	stone_light.set_meta("always", on)
 

@@ -1,0 +1,205 @@
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_TEMPLATES: 4.7.2.stable
+
+jobs:
+  fabrication:
+    name: Tests et fabrication
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Godot en cache
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-1
+
+      - name: Télécharger Godot et ses modèles d'export
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-cache && cd ~/godot-cache
+          BASE=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_export_templates.tpz
+          curl -fsSLO $BASE/SHA512-SUMS.txt
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          mkdir -p garde
+          unzip -q -j Godot_v${GODOT_VERSION}_export_templates.tpz 'templates/android_*.apk' 'templates/version.txt' -d garde
+          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          rm -f *.zip *.tpz
+          ls -la . garde
+
+      - name: Installer Godot
+        run: |
+          sudo install -m 755 ~/godot-cache/Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/$GODOT_TEMPLATES ~/.config/godot
+          cp ~/godot-cache/garde/* ~/.local/share/godot/export_templates/$GODOT_TEMPLATES/
+          cat > ~/.config/godot/editor_settings-4.7.tres <<FIN
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          FIN
+          sed -i 's/^ *//' ~/.config/godot/editor_settings-4.7.tres
+          godot --version
+
+      - name: Numéro de version
+        id: version
+        run: |
+          V=$(grep -oP 'config/version="\K[^"]+' project.godot)
+          echo "version=$V.${{ github.run_number }}" >> $GITHUB_OUTPUT
+          sed -i "s|^config/version=.*|config/version=\"$V.${{ github.run_number }}\"|" project.godot
+          sed -i "s|^version/code=.*|version/code=${{ github.run_number }}|" export_presets.cfg
+
+      - name: Importer le projet
+        run: |
+          godot --headless --import > /dev/null 2>&1 || true   # premier passage : construit la liste des classes
+          godot --headless --import 2>&1 | tee import.log | tail -5
+          if grep -E "SCRIPT ERROR|Parse Error|SHADER ERROR" import.log; then exit 1; fi
+
+      - name: Vérifier tous les scripts
+        run: timeout 180 godot --headless res://tools/dev/verif_scripts.tscn
+
+      - name: Tests unitaires
+        run: timeout 300 godot --headless res://tests/unites.tscn
+
+      - name: Fabriquer l'APK
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/outils_android/cle_de_test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: prototype
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: reve-de-test
+        run: |
+          mkdir -p build
+          godot --headless --export-release "Android" build/dream-island.apk 2>&1 | tee export.log | tail -15
+          test -s build/dream-island.apk
+
+      - name: Contrôler l'APK
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --verbose --print-certs build/dream-island.apk | head -12
+          $BT/aapt2 dump badging build/dream-island.apk | grep -E "^package|sdkVersion|targetSdk|native-code|launchable|uses-permission|application-label:" | tee build/fiche.txt
+          $BT/zipalign -c -P 16 -v 4 build/dream-island.apk | tail -1 | tee -a build/fiche.txt
+          unzip -v build/dream-island.apk | grep -E "\.so$" | awk '{print $1, $3, $8}' | tee -a build/fiche.txt
+          ls -l build | tee -a build/fiche.txt
+
+      - name: Fabriquer la version d'essai pour l'émulateur
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/outils_android/cle_de_test.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: prototype
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: reve-de-test
+        run: |
+          cp project.godot /tmp/project.godot
+          sed -i 's|run/main_scene=.*|run/main_scene="res://tests/parcours.tscn"|' project.godot
+          godot --headless --export-debug "Essai emulateur" build/essai.apk 2>&1 | tail -5
+          cp /tmp/project.godot project.godot
+          test -s build/essai.apk
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: build/
+          retention-days: 14
+
+  emulateur:
+    name: Essai sur un Android virtuel
+    needs: fabrication
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: build
+
+      - name: Autoriser l'accélération matérielle
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Jouer au jeu sur l'émulateur
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tests/emulateur.sh
+
+      - name: Garder les captures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures-emulateur
+          path: captures-emulateur/
+          retention-days: 14
+
+  publication:
+    name: Publication
+    needs: [fabrication, emulateur]
+    if: always() && needs.fabrication.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: recu
+
+      - name: Mettre l'APK en téléchargement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.fabrication.outputs.version }}
+          ESSAI: ${{ needs.emulateur.result }}
+        run: |
+          cp recu/apk/dream-island.apk dream-island.apk
+          {
+            echo "Prototype jouable de Dream Island pour Android."
+            echo
+            echo "**Installer :** touche \`dream-island.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation."
+            echo
+            echo "Essai automatique sur un Android virtuel : $([ "$ESSAI" = success ] && echo réussi || echo "à vérifier (résultat : $ESSAI)")."
+            echo
+            echo "Signature de test : cette version sert à essayer le jeu, pas à le publier sur un magasin."
+          } > notes.md
+          gh release create "v$VERSION" dream-island.apk --title "Dream Island $VERSION" --notes-file notes.md --latest
+
+      - name: Ranger les résultats dans la branche ci-results
+        env:
+          VERSION: ${{ needs.fabrication.outputs.version }}
+        run: |
+          mkdir -p ../resultats && cp -r recu/captures-emulateur ../resultats/captures 2>/dev/null || true
+          cp recu/apk/fiche.txt ../resultats/ 2>/dev/null || true
+          cd ../resultats
+          split -b 45M -d ../${{ github.event.repository.name }}/dream-island.apk apk.part-
+          echo "Version $VERSION, commit ${{ github.sha }}, émulateur : ${{ needs.emulateur.result }}" > LISEZMOI.txt
+          git init -q -b ci-results && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Résultats $VERSION"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results

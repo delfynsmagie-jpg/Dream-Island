@@ -199,9 +199,36 @@ def mailbox():
     m = merge(ms, "objet"); vertex_ao([m], 20, 0.5, 0.7, ground=0.0); return m
 
 
+def shadow_proxy():
+    """Volume tres simple, glisse sous la surface : lui seul projette l'ombre de la maison."""
+    na, V, I = 14, [], []
+    A = np.linspace(0, 2 * np.pi, na, endpoint=False)
+    def ring(pts): V.extend(pts); return len(V) - na
+    prev = None
+    for y in (-0.1, 2.3):
+        x, z = supel(A, RX - 0.03, RZ - 0.03); r = ring([(x[k], y, z[k]) for k in range(na)])
+        if prev is not None:
+            for k in range(na): a, b = prev + k, prev + (k + 1) % na; c, d = r + k, r + (k + 1) % na; I += [(a, b, d), (a, d, c)]
+        prev = r
+    n = 40; C = bezier(TIP, n); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = L / L[-1]
+    kr = np.interp(t, [0, 0.07, 0.18, 0.32, 0.46, 0.60, 0.74, 0.88, 1.0], [1.30, 1.16, 0.90, 0.63, 0.43, 0.29, 0.195, 0.125, 0.055])
+    tan = np.gradient(C, axis=0); tan /= np.linalg.norm(tan, axis=1, keepdims=True); side0 = np.array([0, 0, 1.0]); prev = None
+    for i in range(n):
+        z = side0 - tan[i] * np.dot(side0, tan[i]); z /= np.linalg.norm(z); x = np.cross(tan[i], z); side0 = z
+        if x[0] < 0: x = -x
+        if i % 3 and i != n - 1: continue
+        k = max(0.02, kr[i] - 0.03); sx, sz = supel(A, RX * k, RZ * k, np.interp(t[i], [0, 0.35, 0.6], [3.0, 2.3, 2.0])); r = ring([tuple(C[i] + x * sx[q] + z * sz[q]) for q in range(na)])
+        if prev is not None:
+            for q in range(na): a, b = prev + q, prev + (q + 1) % na; c, d = r + q, r + (q + 1) % na; I += [(a, b, d), (a, d, c)]
+        else:
+            for q in range(1, na - 1): I.append((r, r + q + 1, r + q))
+        prev = r
+    m = Mesh(np.array(V, F32), np.array(I, np.uint32)); m.mat = "objet"; return m
+
+
 def main():
     m, info = house(); mb = mailbox()
-    print("maison", save_static(os.path.join(OUT, "maison.glb"), {"maison": m, "boite_lettres": mb}), info)
+    print("maison", save_static(os.path.join(OUT, "maison.glb"), {"maison": m, "boite_lettres": mb, "maison_ombre": shadow_proxy()}), info)
     import json
     json.dump(info, open(os.path.join(OUT, "..", "..", "data", "maison_points.json"), "w"))
 

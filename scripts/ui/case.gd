@@ -14,6 +14,7 @@ var selected := false:
 var empty := false
 var locked := false
 var cap := ""
+var tint := Color.WHITE
 
 var _from := Vector2.INF
 var _moved := 0.0
@@ -72,7 +73,7 @@ func _draw() -> void:
 	var bg := Color.WHITE if not empty else Color(Style.SABLE, 0.55)
 	draw_style_box(Style.box(bg, 16 if small else 26, 0, 0, 5 if selected else 3, Style.LAVANDE if selected else Color(Style.SABLE, 0.9)), r)
 	if tex:
-		draw_texture_rect(tex, r.grow(-9), false, Color(1, 1, 1, 0.35 if locked else 1.0))
+		draw_texture_rect(tex, r.grow(-9 if tint == Color.WHITE else -28), false, Color(tint, 0.35 if locked else 1.0))
 	if count > 1:
 		var s := "×%d" % count
 		var fs := 22

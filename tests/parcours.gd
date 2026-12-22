@@ -8,6 +8,7 @@ const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage",
 var main: Main
 var out := "user://captures"
 var steps: Array = ALL
+var quality := 1
 var ok := 0
 var ko := 0
 var report := []
@@ -19,10 +20,17 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("dossier="):
 			out = a.trim_prefix("dossier=")
+		elif a.begins_with("qualite="):
+			quality = int(a.trim_prefix("qualite="))
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
+	if OS.has_feature("essai"):
+		# version fabriquée pour l'émulateur : réglage léger et étapes principales
+		steps = ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "maison", "dressing", "sommeil", "gestes", "panneaux", "reprise"]
+		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
+	Settings.set_v("quality", quality)
 	Settings.set_v("quality_auto", false)
 	Settings.set_v("text_scale", 1.0)
 	_t0 = Time.get_ticks_msec()
@@ -57,11 +65,13 @@ func check(what: String, cond: bool) -> void:
 
 
 func wait(cond: Callable, timeout := 20.0) -> bool:
-	var end := Time.get_ticks_msec() + int(timeout * 1000)
-	while Time.get_ticks_msec() < end:
+	## Délai compté en temps de jeu : le résultat est le même sur une machine lente.
+	var t := 0.0
+	while t < timeout:
 		if cond.call():
 			return true
 		await get_tree().process_frame
+		t += get_process_delta_time()
 	return cond.call()
 
 
@@ -428,7 +438,8 @@ func e_couronne() -> void:
 
 func e_cadeau() -> void:
 	await wait(playing, 6.0)
-	Jeu.add_item("jacinthe", 1)
+	var had := Jeu.count("cosmos")
+	Jeu.add_item("cosmos", 1)
 	var f := Jeu.friendship("aubin")
 	await pause(0.3)
 	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
@@ -440,7 +451,7 @@ func e_cadeau() -> void:
 	await press_text("Offrir un cadeau")
 	await wait(func(): return main.panel is SacPanel, 4.0)
 	await pause(0.5)
-	var c := main.panel.find_children("*", "Case", true, false).filter(func(x): return x.get_meta("id", "") == "jacinthe")
+	var c := main.panel.find_children("*", "Case", true, false).filter(func(x): return x.get_meta("id", "") == "cosmos")
 	await tap(c[0].get_global_transform() * (c[0].size * 0.5))
 	await pause(0.3)
 	await shot("choix_cadeau")
@@ -450,7 +461,7 @@ func e_cadeau() -> void:
 	await shot("cadeau_adore")
 	await talk_through()
 	await wait(playing, 5.0)
-	await check("cadeau adore : +12 d'amitie", Jeu.friendship("aubin") == mini(100, f + 12) and Jeu.count("jacinthe") == 0)
+	await check("cadeau adore : +12 d'amitie", Jeu.friendship("aubin") == mini(100, f + 12) and Jeu.count("cosmos") == had)
 	await meet_aubin(["Discuter"])
 	await wait(playing, 5.0)
 
@@ -473,6 +484,8 @@ func e_maison() -> void:
 
 func e_dressing() -> void:
 	await wait(playing, 6.0)
+	if not Jeu.state.outfits.has("couronne"):
+		Jeu.state.outfits.append("couronne")     # parcours court : la quête n'a pas été jouée
 	await go_near(main.room.wardrobe_front, 0.4)
 	await wait(func(): return main.current and main.current.kind == "armoire", 2.0)
 	await act()
@@ -553,7 +566,7 @@ func e_banc() -> void:
 
 func e_panneaux() -> void:
 	await wait(playing, 6.0)
-	await press_icon("sac")
+	await press_icon("sac_dos")
 	await pause(0.7)
 	await shot("sac")
 	await press_icon("fermer")
@@ -603,6 +616,7 @@ func e_reprise() -> void:
 	await wait(playing, 6.0)
 	Jeu.add_item("etoile_de_mer", 2)
 	var bag := JSON.stringify(Jeu.state.bag)
+	var quest := Jeu.quest("pierre")
 	main.player.teleport(Vector2(2.0, 6.0))
 	main.save()
 	main._back_to_title()
@@ -611,5 +625,5 @@ func e_reprise() -> void:
 	await shot("titre_continuer")
 	await press_text("Continuer")
 	await wait(playing, 20.0)
-	await check("la partie reprend a l'identique", JSON.stringify(Jeu.state.bag) == bag and main.player.pos2().distance_to(Vector2(2, 6)) < 0.6 and Jeu.state.name == "Mika" and Jeu.quest("pierre") == "finie")
+	await check("la partie reprend a l'identique", JSON.stringify(Jeu.state.bag) == bag and main.player.pos2().distance_to(Vector2(2, 6)) < 0.6 and Jeu.state.name == "Mika" and Jeu.quest("pierre") == quest)
 	await shot("reprise")

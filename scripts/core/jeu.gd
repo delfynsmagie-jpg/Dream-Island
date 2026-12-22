@@ -80,9 +80,21 @@ func erase() -> void:
 func _migrate(d: Dictionary) -> Dictionary:
 	## Complète une ancienne sauvegarde avec les champs ajoutés depuis.
 	var base := new_state()
+	_whole_numbers(d)
 	_fill(d, base)
 	d.version = VERSION
 	return d
+
+
+func _whole_numbers(v: Variant) -> void:
+	## Le format JSON rend tous les nombres à virgule : on rétablit les entiers.
+	var keys: Array = v.keys() if v is Dictionary else range(v.size())
+	for k in keys:
+		var x = v[k]
+		if x is float and x == floorf(x) and absf(x) < 1e9:
+			v[k] = int(x)
+		elif x is Dictionary or x is Array:
+			_whole_numbers(x)
 
 
 func _fill(d: Dictionary, base: Dictionary) -> void:
