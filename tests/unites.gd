@@ -298,12 +298,48 @@ func t_acces() -> void:
 			pl2._process(0.05)
 			k += 1
 		check("marche %s -> %s : arrive a %.1f m en %.0f s (%s)" % [t[0], t[1], pl2.pos2().distance_to(t[1]), k * 0.05, pl2.pos2()], okp and pl2.pos2().distance_to(t[1]) < 0.9)
+	# l'habitant ne se laisse pas traverser
+	var other := Node3D.new()
+	root.add_child(other)
+	other.global_position = Vector3(s.x + 2.0, wm.height(s.x + 2.0, s.y), s.y)
+	pl2.neighbour = other
+	pl2.teleport(s, Vector2(1, 0))
+	var nearest := 9.0
+	pl2.stick = Vector2(0.6, 0.0)
+	for k in 40:
+		pl2._process(0.05)
+		nearest = minf(nearest, pl2.pos2().distance_to(Vector2(s.x + 2.0, s.y)))
+	pl2.stick = Vector2.ZERO
+	check("distance gardee avec l'habitant (%.2f m)" % nearest, nearest > 0.40)
 	root.queue_free()
 
 
 func _reach(wm: WalkMap, a: Vector2, b: Vector2, r: float) -> bool:
 	var p := wm.find_path(a, b)
 	return not p.is_empty() and p[-1].distance_to(b) <= r
+
+
+func t_vue_degagee() -> void:
+	## Ce qui cache le joueur s'efface ; ce qui ne le cache pas reste entier.
+	var h := Vector3(-13.6, 0.6, -3.2)
+	var eye := func(who: Vector3, yaw: float, pitch: float, dist: float) -> Vector3:
+		return who + Vector3(0, 0.78, 0) + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist
+	var behind := h + Vector3(0, 0, -3.6)
+	check("maison effacee quand on passe derriere", Places.house_hides(h, eye.call(behind, 0.0, 0.42, 7.6), behind) > 0.95)
+	var door := h + Vector3(0, 0, 3.6)
+	check("maison entiere quand on est devant", Places.house_hides(h, eye.call(door, 0.0, 0.42, 7.6), door) == 0.0)
+	check("maison entiere quand on la longe", Places.house_hides(h, eye.call(h + Vector3(3.4, 0, 0), PI * 0.5, 0.42, 7.6), h + Vector3(3.4, 0, 0)) == 0.0)
+	var far := h + Vector3(14, 0, 6)
+	check("maison entiere vue de loin", Places.house_hides(h, eye.call(far, 0.4, 0.42, 7.6), far) == 0.0)
+	var t := Node3D.new()
+	t.position = Vector3(5, 0, 5)
+	var hidden := Vector3(5, 0, 1.4)
+	check("arbre efface quand il cache le joueur", IslandWorld.tree_in_the_way(t, eye.call(hidden, 0.0, 0.42, 7.6), hidden))
+	var foot := Vector3(5, 0, 4.0)
+	check("arbre entier quand on est a son pied", not IslandWorld.tree_in_the_way(t, eye.call(foot, 0.0, 0.42, 7.6), foot))
+	var beside := Vector3(-1, 0, 5)
+	check("arbre entier quand il est a cote", not IslandWorld.tree_in_the_way(t, eye.call(beside, 0.0, 0.42, 7.6), beside))
+	t.free()
 
 
 func t_piece() -> void:

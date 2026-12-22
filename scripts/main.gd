@@ -96,7 +96,7 @@ func _build() -> void:
 	places = Places.new()
 	world.add_child(places)
 	places.build(world, walk, inter)
-	voile.loading(0.45)
+	voile.loading(0.40)
 	await _frames(1)
 	mark.call("lieux")
 	player = Player.new()
@@ -111,12 +111,14 @@ func _build() -> void:
 	fx = Effects.new()
 	world.add_child(fx)
 	fx.setup(data, player, Settings.q().fx if Settings.get_v("effects") else 0.0)
-	voile.loading(0.58)
+	voile.loading(0.46)
 	await _frames(1)
 	mark.call("personnage")
 	# les chemins de l'île se calculent en parallèle du reste du chargement
 	var paths := WorkerThreadPool.add_task(walk.build_grid, true, "Chemins de l'île")
 	pickups = Pickups.new()
+	pickups.viewer = player
+	places.viewer = player
 	world.add_child(pickups)
 	pickups.build(world, walk, inter, fx)
 	mark.call("ramassage")
@@ -124,7 +126,8 @@ func _build() -> void:
 	world.add_child(aubin)
 	aubin.setup("aubin", walk, player, fx)
 	inter.add(aubin.inter, true)
-	voile.loading(0.82)
+	player.neighbour = aubin
+	voile.loading(0.54)
 	await _frames(1)
 	mark.call("aubin")
 	room = Room.new()
@@ -187,19 +190,33 @@ func _build_ui() -> void:
 
 func _warm_up() -> void:
 	## Affiche une fois chaque type de décor derrière l'écran de chargement : les shaders sont prêts pour le jeu.
+	## Les décors arrivent un par un, pour que la barre d'étoiles avance au lieu de rester figée.
 	player.teleport(START, Vector2(0.3, 1))
 	cam.dist = 13.0
 	cam.pitch = 0.9
 	cam.snap()
+	var parts: Array[Node3D] = []
+	for n in world.get_children() + places.get_children():
+		if n is Node3D and not n is Light3D and n != places and n.visible:
+			n.visible = false
+			parts.append(n)
+	var views := [[Vector3(-9, 7, 24), Vector3(-9, 0, 0)], [Vector3(30, 9, 14), Vector3(10, 1, 0)], [Vector3(-12, 16, -22), Vector3(-19, 8, -33)]]
+	cam.set_shot(views[0][0], views[0][1], 60.0)
+	cam.shot_now()
+	for i in parts.size():
+		parts[i].visible = true
+		voile.loading(lerpf(0.58, 0.84, float(i + 1) / parts.size()))
+		await _frames(1)
 	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note"]:
 		fx.burst(k, player.global_position + Vector3(0, 0.6, 0), 2)
-	for v in [[Vector3(-9, 7, 24), Vector3(-9, 0, 0)], [Vector3(30, 9, 14), Vector3(10, 1, 0)], [Vector3(-12, 16, -22), Vector3(-19, 8, -33)]]:
+	for v in views:
 		cam.set_shot(v[0], v[1], 60.0)
 		cam.shot_now()
 		await _frames(2)
-	voile.loading(0.92)
+	voile.loading(0.90)
 	day.apply(22.0)
 	await _frames(2)
+	voile.loading(0.95)
 	room.visible = true
 	day.indoor = true
 	cam.set_shot(Room.ORIGIN + Vector3(0, 3.4, 6.6), Room.ORIGIN + Vector3(0, 0.9, 0), 46.0)
@@ -210,7 +227,7 @@ func _warm_up() -> void:
 	cam.clear_shot(true)
 	cam.dist = 7.6
 	cam.pitch = 0.42
-	voile.loading(0.97)
+	voile.loading(0.98)
 	await _frames(1)
 
 

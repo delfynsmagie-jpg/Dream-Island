@@ -22,10 +22,6 @@ void vertex() {
 }
 
 void fragment() {
-	// passe de reflet : on ne garde que ce qui depasse de l'eau
-	if (CAMERA_POSITION_WORLD.y < 0.0 && wp.y < 0.0) {
-		discard;
-	}
 	vec4 z = texture(zones, UV);
 	vec4 d1 = texture(detail, wp.xz * 0.27);
 	float big = texture(detail, wp.zx * 0.037 + 0.31).a;

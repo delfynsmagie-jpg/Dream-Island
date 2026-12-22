@@ -10,6 +10,9 @@ var meshes := {}
 var night_lights: Array[OmniLight3D] = []
 var lamp_mats: Array[ShaderMaterial] = []
 var house_mat: ShaderMaterial
+var viewer: Node3D                   ## le joueur : la maison s'efface quand elle le cache
+var house_at := Vector3.ZERO
+var _house_fade := 0.0
 var flame: Node3D
 var flame_light: OmniLight3D
 var stone_mat: ShaderMaterial
@@ -98,6 +101,7 @@ func _house() -> void:
 	var y := world.data.height(c.x, c.y)
 	house_mat = _objet({"teinte_a": Color("#5f74d6"), "teinte_b": Color("#fff0da"), "teinte_c": Color("#4a9c95"), "lueur": Color("#ffcf7a"), "lueur_force": 1.0})
 	house_mat.shader = preload("res://shaders/objet_traversant.gdshader")
+	house_at = Vector3(c.x, y, c.y)
 	var house := put("maison", Vector3(c.x, y, c.y), yaw, house_mat)
 	house.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	put("maison_ombre", Vector3(c.x, y, c.y), yaw).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -279,7 +283,31 @@ func set_stone_awake(on: bool) -> void:
 	stone_light.set_meta("always", on)
 
 
+static func house_hides(center: Vector3, eye: Vector3, who: Vector3) -> float:
+	## 0 à 1 : la maison est-elle entre la caméra et le joueur ? (volume arrondi, toit compris)
+	var size := Vector3(3.0, 3.6, 2.8)
+	var a := (eye - center - Vector3(0, 2.2, 0)) / size
+	var b := (who + Vector3(0, 0.7, 0) - center - Vector3(0, 2.2, 0)) / size
+	var to := b - a
+	# le dernier mètre avant le joueur ne compte pas : longer un mur ne le fait pas disparaître
+	var stop := maxf(1.0 - 1.0 / maxf(eye.distance_to(who), 1.0), 0.0)
+	var t := clampf(-a.dot(to) / maxf(to.length_squared(), 0.001), 0.0, stop)
+	return smoothstep(1.0, 0.86, (a + to * t).length())
+
+
+func _fade_house(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or viewer == null or house_mat == null:
+		return
+	var want := house_hides(house_at, cam.global_position, viewer.global_position) if viewer.visible else 0.0
+	var v := move_toward(_house_fade, want, delta * 3.5)
+	if v != _house_fade:
+		_house_fade = v
+		house_mat.set_shader_parameter("effacement", v)
+
+
 func _process(delta: float) -> void:
+	_fade_house(delta)
 	_t += delta
 	var n := world.day.night
 	for l in night_lights:

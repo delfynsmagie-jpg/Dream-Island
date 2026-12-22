@@ -4,6 +4,7 @@ extends Node3D
 
 const SH_SOL := preload("res://shaders/sol.gdshader")
 const SH_LEAF := preload("res://shaders/feuillage.gdshader")
+const SH_LEAF_FAR := preload("res://shaders/feuillage_loin.gdshader")
 const SH_HERBE := preload("res://shaders/herbe.gdshader")
 const SH_FLEUR := preload("res://shaders/fleur.gdshader")
 const SH_OBJET := preload("res://shaders/objet.gdshader")
@@ -15,6 +16,7 @@ const TEX_DETAIL := preload("res://assets/textures/sol_details.png")
 const TEX_VAGUES := preload("res://assets/textures/eau_vagues.png")
 const TEX_CARTE := preload("res://assets/textures/ile_eau.png")
 const CELL := 18.0
+const CROWN := 2.0                   ## rayon moyen d'une couronne d'arbre, en mètres
 
 const FLOWER_COLORS := {
 	"tulipe": ["#ff6f7d", "#ffc24a", "#fff3f0", "#b98cf2"],
@@ -34,6 +36,9 @@ var flower_slots := {}          ## index de fleur -> [MultiMeshInstance3D, index
 var sea_mat: ShaderMaterial
 var objet_mat: ShaderMaterial
 var leaf_mat: ShaderMaterial
+var bush_mat: ShaderMaterial
+var leaf_far_mat: ShaderMaterial        ## arbres lointains et ombres : sans trou, plus rapide
+var bush_far_mat: ShaderMaterial
 
 var _fresh_mats: Array[ShaderMaterial] = []
 
@@ -57,6 +62,14 @@ func _load_meshes() -> void:
 		inst.free()
 	leaf_mat = ShaderMaterial.new()
 	leaf_mat.shader = SH_LEAF
+	leaf_mat.set_shader_parameter("couronne", CROWN)
+	bush_mat = ShaderMaterial.new()
+	bush_mat.shader = SH_LEAF
+	leaf_far_mat = ShaderMaterial.new()
+	leaf_far_mat.shader = SH_LEAF_FAR
+	leaf_far_mat.set_shader_parameter("couronne", CROWN)
+	bush_far_mat = ShaderMaterial.new()
+	bush_far_mat.shader = SH_LEAF_FAR
 	objet_mat = ShaderMaterial.new()
 	objet_mat.shader = SH_OBJET
 
@@ -148,7 +161,10 @@ func _plant(node: Node3D, kind: String) -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = v
 		mi.mesh = meshes[kind + ("" if v == "Pres" else "_loin")]
-		mi.material_override = leaf_mat
+		if v == "Pres":
+			mi.material_override = bush_mat if kind.begins_with("buisson") else leaf_mat
+		else:
+			mi.material_override = bush_far_mat if kind.begins_with("buisson") else leaf_far_mat
 		mi.layers = 1 | 2
 		if v == "Ombre":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -228,6 +244,15 @@ func _build_flowers() -> void:
 		mmi.visibility_range_end = 60.0
 		add_child(mmi)
 		flower_nodes.append(mmi)
+
+
+static func tree_in_the_way(t: Node3D, eye: Vector3, who: Vector3) -> bool:
+	## Vrai quand cet arbre cache le joueur (même calcul que dans le shader du feuillage).
+	var k := t.scale.y
+	var c := t.position + Vector3(0, 2.45 * k, 0)
+	var to := who + Vector3(0, 0.7, 0) - eye
+	var d := c.distance_to(eye + to * clampf((c - eye).dot(to) / maxf(to.length_squared(), 0.001), 0.0, 1.0))
+	return d < CROWN * k + 0.3 and Vector2(t.position.x - who.x, t.position.z - who.z).length() > 2.8
 
 
 func set_detail(leaf: float, flowers: float) -> void:

@@ -3,8 +3,6 @@ render_mode unshaded, cull_back;
 // Riviere, bassin et source : le courant suit UV.y ; COLOR.a vaut 0 sur les bords, COLOR.r fond les raccords.
 global uniform float night;
 uniform sampler2D vagues : filter_linear_mipmap, repeat_enable;
-uniform sampler2D reflet : source_color, filter_linear, repeat_disable, hint_default_transparent;
-uniform float reflet_on = 0.0;
 uniform float courant = 0.55;
 uniform vec4 clair : source_color = vec4(0.62, 0.93, 0.90, 1.0);
 uniform vec4 fond : source_color = vec4(0.22, 0.66, 0.80, 1.0);

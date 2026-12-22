@@ -8,6 +8,7 @@ signal landed
 
 const WALK_SPEED := 1.75
 const RUN_SPEED := 4.3
+const PERSONAL_SPACE := 0.46
 const RADIUS := 0.22
 
 var avatar: Avatar
@@ -19,6 +20,7 @@ var speed := 0.0
 var stick := Vector2.ZERO            ## direction voulue dans le plan du monde, longueur 0..1
 var path := PackedVector2Array()
 var jump_t := -1.0
+var neighbour: Node3D                ## habitant à ne pas traverser
 var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
 
 var _vel := Vector2.ZERO
@@ -140,12 +142,25 @@ func _process(delta: float) -> void:
 		elif path.size() > 0:
 			_stuck = maxf(0.0, _stuck - delta)
 		dir = dir.slerp(_vel.normalized(), 1.0 - exp(-delta * 13.0)) if absf(dir.angle_to(_vel)) < 3.0 else dir.rotated(0.5)
+	_keep_distance()
 	speed = pos2().distance_to(before) / maxf(delta, 0.0001)
 	Jeu.state.stats.steps += speed * delta
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 16.0))
 	_vertical(delta)
 	_animate(delta)
 	RenderingServer.global_shader_parameter_set("player_pos", global_position)
+
+
+func _keep_distance() -> void:
+	## Ne traverse pas l'habitant : on s'écarte doucement s'il est trop près.
+	if neighbour == null or locked or sitting or not neighbour.is_visible_in_tree():
+		return
+	var d := pos2() - Vector2(neighbour.global_position.x, neighbour.global_position.z)
+	if d.length() < PERSONAL_SPACE:
+		var away := d.normalized() if d.length() > 0.02 else dir.orthogonal()
+		var p := walk.slide(pos2(), away * (PERSONAL_SPACE - d.length()), RADIUS)
+		global_position.x = p.x
+		global_position.z = p.y
 
 
 func _detour(p: Vector2) -> void:

@@ -7,12 +7,13 @@ const NUIT := Color(0.137, 0.118, 0.255)
 var _rect: ColorRect
 var _mat: ShaderMaterial
 var _root: Control
+var _sky: Control
+var _stars: Array[Vector4] = []      ## position (0 à 1), taille, phase
 var _logo: TextureRect
 var _bar: Control
 var _text: Label
 var _k := 0.0
 var _progress := 0.0
-var _shown := 0.0
 var _loading := false
 
 
@@ -30,6 +31,16 @@ func _ready() -> void:
 	_rect.material = _mat
 	_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_rect)
+	_sky = Control.new()
+	_sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sky.draw.connect(_draw_sky)
+	_sky.modulate.a = 0.0
+	_root.add_child(_sky)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	for i in 54:
+		_stars.append(Vector4(rng.randf(), rng.randf(), rng.randf_range(2.5, 9.0), rng.randf() * TAU))
 	_logo = TextureRect.new()
 	_logo.texture = load("res://assets/identite/logo.png")
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -129,24 +140,47 @@ func _input(e: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if _loading:
-		_shown = move_toward(_shown, _progress, delta * 1.6)
 		_bar.queue_redraw()
+	# le ciel du rêve : seulement derrière le chargement et les phrases du narrateur
+	var want := 1.0 if _k < 0.001 and (_loading or _text.modulate.a > 0.01) else 0.0
+	_sky.modulate.a = move_toward(_sky.modulate.a, want, minf(delta, 0.05) * (1.4 if want > 0.0 else 7.0))
+	_sky.visible = _sky.modulate.a > 0.0
+	if _sky.visible:
+		_sky.queue_redraw()
+
+
+func _draw_sky() -> void:
+	var s := _sky.size
+	var t := Time.get_ticks_msec() / 1000.0
+	var low := Color(0.44, 0.34, 0.74, 0.62)
+	var none := Color(0.44, 0.34, 0.74, 0.0)
+	_sky.draw_polygon(PackedVector2Array([Vector2(0, s.y * 0.42), Vector2(s.x, s.y * 0.42), s, Vector2(0, s.y)]), PackedColorArray([none, none, low, low]))
+	for st in _stars:
+		# les étoiles montent doucement, comme l'île
+		var p := Vector2(st.x, fposmod(st.y - t * (0.006 + st.z * 0.0016), 1.0))
+		var a := 0.30 + 0.70 * absf(sin(t * (0.35 + st.z * 0.05) + st.w))
+		a *= smoothstep(0.0, 0.10, p.y) * smoothstep(1.0, 0.90, p.y)
+		# elles laissent la phrase bien lisible
+		a *= 0.25 + 0.75 * clampf(maxf(absf(p.x - 0.5) / 0.34, absf(p.y - 0.5) / 0.09) - 0.6, 0.0, 1.0)
+		_star(_sky, p * s, st.z, Color(1.0, 0.95, 0.80, a), 0.0)
 
 
 func _draw_bar() -> void:
 	for i in 7:
 		var on := clampf(_progress * 7.0 - i, 0.0, 1.0)
 		var c := Vector2(25 + i * 48.5, 25)
-		_star(c, 17.0, Color(1, 1, 1, 0.13))
+		_star(_bar, c, 17.0, Color(1, 1, 1, 0.13), 4.0)
 		if on > 0.0:
-			_star(c, 17.0 * (0.55 + 0.45 * on), Color("#ffd866").lerp(Color("#ff9d86"), i / 7.0))
+			_star(_bar, c, 17.0 * (0.55 + 0.45 * on), Color("#ffd866").lerp(Color("#ff9d86"), i / 7.0), 4.0)
 
 
-func _star(c: Vector2, r: float, col: Color) -> void:
+static func _star(on: Control, c: Vector2, r: float, col: Color, edge: float) -> void:
+	## Étoile à cinq branches ; `edge` arrondit ses pointes.
 	var pts := PackedVector2Array()
 	for k in 10:
 		var a := -PI / 2.0 + k * PI / 5.0
 		pts.append(c + Vector2(cos(a), sin(a)) * (r if k % 2 == 0 else r * 0.52))
-	_bar.draw_colored_polygon(pts, col)
-	pts.append(pts[0])
-	_bar.draw_polyline(pts, col, 4.0, true)
+	on.draw_colored_polygon(pts, col)
+	if edge > 0.0:
+		pts.append(pts[0])
+		on.draw_polyline(pts, col, edge, true)

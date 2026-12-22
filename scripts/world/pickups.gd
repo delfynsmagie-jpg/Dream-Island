@@ -17,6 +17,8 @@ var inter: Interactions
 var fx: Effects
 
 var shadows := false
+var viewer: Node3D                   ## le joueur, pour savoir quel arbre le cache
+var _next_check := 0.0
 var _holder: Node3D
 var _tree_inter := {}
 var _fruit_nodes := {}
@@ -268,6 +270,22 @@ func _drop_fruit(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vec
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _t > _next_check:
+		_next_check = _t + 0.12
+		_hide_fruits()
+
+
+func _hide_fruits() -> void:
+	## Les fruits s'effacent avec leur arbre quand il passe devant le joueur.
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or viewer == null:
+		return
+	for i in _fruit_nodes:
+		var t := world.trees[i]
+		var show := t.position.distance_squared_to(cam.global_position) > 220.0 or not IslandWorld.tree_in_the_way(t, cam.global_position, viewer.global_position)
+		for f in _fruit_nodes[i]:
+			if is_instance_valid(f):
+				f.visible = show
 
 
 func new_day() -> void:

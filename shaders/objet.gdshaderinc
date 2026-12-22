@@ -13,15 +13,19 @@ uniform float enveloppe = 0.26;
 #ifdef TRAVERSANT
 #include "res://shaders/voir_joueur.gdshaderinc"
 varying vec3 wpos;
+varying float haut;
+uniform float effacement = 0.0;     // 1 = tout s'efface, sauf le socle de pierre
 
 void vertex() {
+	haut = VERTEX.y;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 #endif
 
 void fragment() {
 #ifdef TRAVERSANT
-	if (!IN_SHADOW_PASS && see_through(wpos, CAMERA_POSITION_WORLD) > dither4(FRAGCOORD.xy)) {
+	float voile = effacement * smoothstep(0.34, 0.46, haut) * 1.1;
+	if (!IN_SHADOW_PASS && max(voile, see_through(wpos, CAMERA_POSITION_WORLD)) > dither4(FRAGCOORD.xy)) {
 		discard;
 	}
 #endif

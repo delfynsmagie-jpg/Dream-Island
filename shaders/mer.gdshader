@@ -1,11 +1,9 @@
 shader_type spatial;
 render_mode unshaded, depth_draw_opaque, cull_back;
-// Mer : degrade selon la profondeur, ecume qui vient lecher le sable, reflet du ciel et des decors.
+// Mer : degrade selon la profondeur, ecume qui vient lecher le sable, reflet du ciel.
 global uniform float night;
 uniform sampler2D carte : filter_linear, repeat_disable, hint_default_white;
 uniform sampler2D vagues : filter_linear_mipmap, repeat_enable;
-uniform sampler2D reflet : source_color, filter_linear, repeat_disable, hint_default_transparent;
-uniform float reflet_on = 0.0;
 uniform float taille_ile = 160.0;
 uniform vec4 clair : source_color = vec4(0.56, 0.93, 0.87, 1.0);
 uniform vec4 moyen : source_color = vec4(0.20, 0.72, 0.84, 1.0);
@@ -61,11 +59,6 @@ void fragment() {
 	vec3 r = reflect(-vdir, nrm);
 	vec3 sky = mix(ciel_h.rgb, ciel_z.rgb, smoothstep(0.0, 0.75, r.y));
 	vec3 col = mix(water * lumiere.rgb, sky, clamp(fres * 0.82 + 0.05, 0.0, 0.88));
-	if (reflet_on > 0.5) {
-		vec2 suv = vec2(1.0 - SCREEN_UV.x, SCREEN_UV.y) + slope * vec2(0.028, 0.045);
-		vec4 rf = texture(reflet, clamp(suv, 0.001, 0.999));
-		col = mix(col, rf.rgb, rf.a * clamp(0.16 + fres * 0.85, 0.0, 0.80) * smoothstep(0.02, 0.35, depth));
-	}
 	// eclat du soleil ou de la lune, decoupe en paillettes
 	vec3 h = normalize(soleil_dir + vdir);
 	float sp = pow(clamp(dot(nrm, h), 0.0, 1.0), 260.0);

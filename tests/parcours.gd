@@ -85,7 +85,23 @@ func shot(n: String) -> void:
 	im.convert(Image.FORMAT_RGB8)
 	_n += 1
 	im.save_jpg(out + "/%02d_%s.jpg" % [_n, n], 0.86)
-	log_line("photo %s : %d appels, %d triangles, %d i/s, %.0f Mo" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576.0])
+	var shades := variety(im)
+	log_line("photo %s : %d nuances, %d appels, %d triangles, %d i/s, %.0f Mo" % [n, shades, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576.0])
+	# le jeu peut répondre alors que rien ne s'affiche : l'image elle-même est contrôlée
+	if shades < 6:
+		ko += 1
+		report.append("ECHEC image vide : " + n)
+		log_line("ECHEC image vide : " + n)
+
+
+static func variety(im: Image) -> int:
+	## Nombre de couleurs nettement différentes dans l'image (1 pour un écran uni).
+	var seen := {}
+	for y in 24:
+		for x in 48:
+			var c := im.get_pixel(int((x + 0.5) * im.get_width() / 48.0), int((y + 0.5) * im.get_height() / 24.0))
+			seen[(int(c.r * 15.0) << 8) | (int(c.g * 15.0) << 4) | int(c.b * 15.0)] = true
+	return seen.size()
 
 
 # --- doigts ------------------------------------------------------------------------------------

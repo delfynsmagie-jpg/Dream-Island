@@ -2,11 +2,10 @@
 global uniform vec3 player_pos;
 
 float dither4(vec2 fc) {
-	int x = int(mod(fc.x, 4.0));
-	int y = int(mod(fc.y, 4.0));
-	int i = x + y * 4;
-	float m[16] = { 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 };
-	return (m[i] + 0.5) / 16.0;
+	// trame de Bayer 4x4 calculee sans tableau : bien plus leger sur telephone
+	vec2 a = floor(mod(fc, 4.0));
+	vec2 b = floor(a * 0.5);
+	return fract(b.x * 0.5 + b.y * b.y * 0.75) * 0.25 + fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.03125;
 }
 
 float see_through(vec3 wp, vec3 cam) {
