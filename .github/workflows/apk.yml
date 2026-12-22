@@ -163,7 +163,7 @@ jobs:
   publication:
     name: Publication
     needs: [fabrication, emulateur]
-    if: always() && needs.fabrication.result == 'success'
+    if: ${{ !cancelled() && needs.fabrication.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
