@@ -164,7 +164,10 @@
       ]
      },
      {
-      "p": [22.0, -2.2],
+      "p": [
+       22.0,
+       -2.2
+      ],
       "face": [
        0.5,
        -1
@@ -370,6 +373,707 @@
     "dort": true,
     "spots": []
    }
-  ]
+  ],
+  "anniv_jeu": 6,
+  "metier": "veille sur l'île",
+  "lieu": "mairie",
+  "couleur": "#f08a5b",
+  "vie": {
+   "flaner": 2,
+   "banc": 2,
+   "fleurs": 2,
+   "musique": 2,
+   "vue": 2,
+   "bavarder": 2
+  }
+ },
+ "grisou": {
+  "nom": "Grisou",
+  "espece": "Chat",
+  "personnalite": "Farceur",
+  "ciel": "Orage d'été",
+  "anniversaire": [
+   7,
+   14
+  ],
+  "anniv_jeu": 11,
+  "metier": "tient la boutique",
+  "lieu": "boutique",
+  "couleur": "#7A80A6",
+  "tenue": {
+   "haut": {
+    "a": "#F7F1E6",
+    "b": "#E5685A",
+    "c": "#FFFFFF",
+    "p": "rayures",
+    "pc": "#E58A72",
+    "scale": 9
+   },
+   "gilet": {
+    "a": "#3F7F6E",
+    "b": "#2D5F55",
+    "c": "#F6C453"
+   },
+   "noeud": {
+    "a": "#E5685A",
+    "b": "#E5685A",
+    "c": "#FFD166"
+   },
+   "chapeau": {
+    "a": "#D9584F",
+    "b": "#9C3B3B",
+    "c": "#FFD166"
+   },
+   "echarpe_hiver": {
+    "a": "#F6C453",
+    "b": "#F6C453",
+    "c": "#E5685A"
+   },
+   "collier_ete": {
+    "a": "#FFFFFF",
+    "b": "#FFB36B",
+    "c": "#FF8D9E",
+    "d": "#F6C453"
+   }
+  },
+  "aime": [
+   "sardine",
+   "carpe",
+   "ruban_souvenir",
+   "gramophone"
+  ],
+  "aime_types": [
+   "poisson",
+   "jardin",
+   "divers"
+  ],
+  "n_aime_pas": [
+   "citron",
+   "salade"
+  ],
+  "vie": {
+   "flaner": 3,
+   "banc": 2,
+   "plage": 1,
+   "bavarder": 3,
+   "blague": 2,
+   "sieste": 2
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "brume": {
+  "nom": "Brume",
+  "espece": "Lapine",
+  "personnalite": "Timide",
+  "ciel": "Nuage du matin",
+  "anniversaire": [
+   4,
+   8
+  ],
+  "anniv_jeu": 3,
+  "metier": "tient la jardinerie",
+  "lieu": "jardinerie",
+  "couleur": "#C99BC0",
+  "tenue": {
+   "haut": {
+    "a": "#BFD9F2",
+    "b": "#FFFFFF",
+    "c": "#F7A5B8",
+    "p": "fleurs",
+    "pc": "#FFFFFF",
+    "scale": 7
+   },
+   "tablier": {
+    "a": "#FFF7EA",
+    "b": "#8FBF7A",
+    "c": "#F7A5B8"
+   },
+   "chapeau": {
+    "a": "#EBCB8B",
+    "b": "#F29BB0",
+    "c": "#FFFFFF"
+   },
+   "echarpe_hiver": {
+    "a": "#F7A5B8",
+    "b": "#F7A5B8",
+    "c": "#FFFFFF"
+   },
+   "collier_ete": {
+    "a": "#FFFFFF",
+    "b": "#F7C6D9",
+    "c": "#C7D6F7",
+    "d": "#FFD35C"
+   }
+  },
+  "aime": [
+   "carotte",
+   "marguerite",
+   "the_fleurs"
+  ],
+  "aime_types": [
+   "fleur",
+   "legume",
+   "plant",
+   "graine"
+  ],
+  "n_aime_pas": [
+   "minerai",
+   "caillou"
+  ],
+  "vie": {
+   "fleurs": 5,
+   "flaner": 2,
+   "banc": 1,
+   "potager": 4,
+   "bavarder": 1,
+   "lire": 1
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "neree": {
+  "nom": "Nérée",
+  "espece": "Loutre",
+  "personnalite": "Joyeuse",
+  "ciel": "Nuit de mer",
+  "anniversaire": [
+   6,
+   21
+  ],
+  "anniv_jeu": 9,
+  "metier": "garde le port",
+  "lieu": "port",
+  "couleur": "#3F7F9E",
+  "tenue": {
+   "haut": {
+    "a": "#FFFFFF",
+    "b": "#3B5BA5",
+    "c": "#FFFFFF",
+    "p": "rayures",
+    "pc": "#3B5BA5",
+    "scale": 9
+   },
+   "bas": {
+    "a": "#F2D49B",
+    "b": "#D9AE6B",
+    "c": "#FFFFFF"
+   },
+   "foulard": {
+    "a": "#E5685A",
+    "b": "#E5685A",
+    "c": "#FFFFFF"
+   },
+   "chapeau": {
+    "a": "#FFFFFF",
+    "b": "#2C4480",
+    "c": "#F6C453"
+   },
+   "echarpe_hiver": {
+    "a": "#2C4480",
+    "b": "#2C4480",
+    "c": "#FFFFFF"
+   },
+   "collier_ete": {
+    "a": "#FFFFFF",
+    "b": "#FF8D78",
+    "c": "#FFD166",
+    "d": "#F6C453"
+   }
+  },
+  "aime": [
+   "coquillage_nacre",
+   "crabe",
+   "maquereau",
+   "etoile_de_mer"
+  ],
+  "aime_types": [
+   "poisson",
+   "plage"
+  ],
+  "n_aime_pas": [
+   "bois",
+   "fibre"
+  ],
+  "vie": {
+   "peche": 5,
+   "plage": 4,
+   "flaner": 1,
+   "bavarder": 2,
+   "danse": 1
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "kaki": {
+  "nom": "Kaki",
+  "espece": "Panda roux",
+  "personnalite": "Aventurière",
+  "ciel": "Crépuscule",
+  "anniversaire": [
+   10,
+   30
+  ],
+  "anniv_jeu": 19,
+  "metier": "dirige l'atelier",
+  "lieu": "atelier",
+  "couleur": "#C65B34",
+  "tenue": {
+   "haut": {
+    "a": "#F4E3C3",
+    "b": "#D9B98A",
+    "c": "#FFFFFF"
+   },
+   "gilet": {
+    "a": "#6E8B4A",
+    "b": "#4F6A36",
+    "c": "#F6C453"
+   },
+   "bas": {
+    "a": "#8A6A4A",
+    "b": "#6B4F38",
+    "c": "#F6C453"
+   },
+   "foulard": {
+    "a": "#F2B33D",
+    "b": "#F2B33D",
+    "c": "#FFF1DE"
+   },
+   "chapeau": {
+    "a": "#9C3B45",
+    "b": "#F4E6D4",
+    "c": "#F6C453"
+   },
+   "echarpe_hiver": {
+    "a": "#6E8B4A",
+    "b": "#6E8B4A",
+    "c": "#F4E3C3"
+   },
+   "collier_ete": {
+    "a": "#FFB36B",
+    "b": "#FFFFFF",
+    "c": "#E5685A",
+    "d": "#8A5A36"
+   }
+  },
+  "aime": [
+   "cristal",
+   "minerai",
+   "brochette",
+   "ammonite"
+  ],
+  "aime_types": [
+   "matiere",
+   "fossile",
+   "outil"
+  ],
+  "n_aime_pas": [
+   "perle_reve"
+  ],
+  "vie": {
+   "explorer": 4,
+   "rocher": 3,
+   "flaner": 2,
+   "sport": 1,
+   "banc": 1,
+   "vue": 3
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "quasar": {
+  "nom": "Quasar",
+  "espece": "Hérisson",
+  "personnalite": "Curieux",
+  "ciel": "Voie lactée",
+  "anniversaire": [
+   1,
+   4
+  ],
+  "anniv_jeu": 26,
+  "metier": "tient le musée",
+  "lieu": "musee",
+  "couleur": "#6B56B8",
+  "tenue": {
+   "haut": {
+    "a": "#EFEAFB",
+    "b": "#6B56B8",
+    "c": "#F6C453",
+    "d": "#4A4F8E"
+   },
+   "lunettes": {
+    "a": "#E07A3C",
+    "b": "#E07A3C",
+    "c": "#E07A3C"
+   },
+   "noeud": {
+    "a": "#F29A4A",
+    "b": "#F29A4A",
+    "c": "#FFE08A"
+   },
+   "chapeau": {
+    "a": "#C9A56B",
+    "b": "#7A4F36",
+    "c": "#7AC0B0"
+   },
+   "echarpe_hiver": {
+    "a": "#6B56B8",
+    "b": "#6B56B8",
+    "c": "#FFE08A"
+   },
+   "collier_ete": {
+    "a": "#C9A2F5",
+    "b": "#FFFFFF",
+    "c": "#8CC4F4",
+    "d": "#FFD35C"
+   }
+  },
+  "aime": [
+   "poussiere_etoile",
+   "ammonite",
+   "luciole",
+   "telescope"
+  ],
+  "aime_types": [
+   "fossile",
+   "insecte",
+   "magie"
+  ],
+  "n_aime_pas": [
+   "ruban_souvenir"
+  ],
+  "vie": {
+   "observer": 4,
+   "lire": 4,
+   "flaner": 2,
+   "insectes": 3,
+   "vue": 2
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "honore": {
+  "nom": "Honoré",
+  "espece": "Ours",
+  "personnalite": "Gourmand",
+  "ciel": "Plein soleil",
+  "anniversaire": [
+   8,
+   15
+  ],
+  "anniv_jeu": 14,
+  "metier": "cuisine au café",
+  "lieu": "cafe",
+  "couleur": "#D98A3C",
+  "tenue": {
+   "foulard": {
+    "a": "#E5685A",
+    "b": "#E5685A",
+    "c": "#FFFFFF"
+   },
+   "chapeau": {
+    "a": "#FFFFFF",
+    "b": "#E5685A",
+    "c": "#FFFFFF"
+   },
+   "echarpe_hiver": {
+    "a": "#C0563F",
+    "b": "#C0563F",
+    "c": "#FFF1DE"
+   },
+   "collier_ete": {
+    "a": "#FFD35C",
+    "b": "#FFFFFF",
+    "c": "#FF9E7A",
+    "d": "#8A5A36"
+   }
+  },
+  "aime": [
+   "miel",
+   "tarte_pomme",
+   "gateau_etoile",
+   "courge"
+  ],
+  "aime_types": [
+   "fruit",
+   "legume",
+   "plat"
+  ],
+  "n_aime_pas": [
+   "fibre",
+   "insecte_test"
+  ],
+  "vie": {
+   "cueillir": 3,
+   "banc": 3,
+   "flaner": 2,
+   "sieste": 3,
+   "feu": 2,
+   "bavarder": 2
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "boreal": {
+  "nom": "Boréal",
+  "espece": "Pingouin",
+  "personnalite": "Élégant",
+  "ciel": "Aurore boréale",
+  "anniversaire": [
+   12,
+   21
+  ],
+  "anniv_jeu": 23,
+  "metier": "dessine à la couture",
+  "lieu": "couture",
+  "couleur": "#4B6FB0",
+  "tenue": {
+   "noeud": {
+    "a": "#8E6BD6",
+    "b": "#8E6BD6",
+    "c": "#FFD166"
+   },
+   "monocle": {
+    "a": "#F6C453",
+    "b": "#F6C453",
+    "c": "#F6C453"
+   },
+   "chapeau": {
+    "a": "#6B5AA8",
+    "b": "#F7A5B8",
+    "c": "#FFE08A"
+   },
+   "echarpe_hiver": {
+    "a": "#5FC7B0",
+    "b": "#5FC7B0",
+    "c": "#FFFFFF"
+   },
+   "collier_ete": {
+    "a": "#FFFFFF",
+    "b": "#B9A2F0",
+    "c": "#F7A5B8",
+    "d": "#FFD35C"
+   }
+  },
+  "aime": [
+   "flocon",
+   "coquillage_nacre",
+   "perle_reve",
+   "papillon_lune"
+  ],
+  "aime_types": [
+   "fleur",
+   "magie",
+   "plant"
+  ],
+  "n_aime_pas": [
+   "pomme_de_terre",
+   "crabe"
+  ],
+  "vie": {
+   "vue": 3,
+   "flaner": 4,
+   "banc": 3,
+   "lire": 2,
+   "fleurs": 1
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "clapotine": {
+  "nom": "Clapotine",
+  "espece": "Grenouille",
+  "personnalite": "Artiste",
+  "ciel": "Arc-en-ciel",
+  "anniversaire": [
+   5,
+   5
+  ],
+  "anniv_jeu": 7,
+  "metier": "anime la salle des fêtes",
+  "lieu": "salle_fetes",
+  "couleur": "#5FA85A",
+  "tenue": {
+   "haut": {
+    "a": "#FFFFFF",
+    "b": "#FFD35C",
+    "c": "#FF9EB5",
+    "p": "pois",
+    "pc": "#FF9EB5",
+    "scale": 8
+   },
+   "tutu": {
+    "a": "#FFD35C",
+    "b": "#FF9EB5",
+    "c": "#8CC4F4"
+   },
+   "chapeau": {
+    "a": "#7C6FE0",
+    "b": "#FF8D78",
+    "c": "#FFE08A"
+   },
+   "echarpe_hiver": {
+    "a": "#FF8D78",
+    "b": "#FF8D78",
+    "c": "#FFE08A"
+   },
+   "collier_ete": {
+    "a": "#FF9EB5",
+    "b": "#8CC4F4",
+    "c": "#FFD35C",
+    "d": "#FFFFFF"
+   }
+  },
+  "aime": [
+   "gramophone",
+   "cosmos",
+   "libellule",
+   "glace"
+  ],
+  "aime_types": [
+   "fleur",
+   "insecte",
+   "plat"
+  ],
+  "n_aime_pas": [
+   "noix_coco"
+  ],
+  "vie": {
+   "danse": 5,
+   "musique": 4,
+   "flaner": 2,
+   "plage": 1,
+   "bavarder": 3,
+   "peindre": 3
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
+ },
+ "samare": {
+  "nom": "Samare",
+  "espece": "Écureuil",
+  "personnalite": "Sportive",
+  "ciel": "Soir d'automne",
+  "anniversaire": [
+   11,
+   9
+  ],
+  "anniv_jeu": 16,
+  "metier": "arbitre au centre de loisirs",
+  "lieu": "loisirs",
+  "couleur": "#C65A2C",
+  "tenue": {
+   "haut": {
+    "a": "#F6C453",
+    "b": "#E5685A",
+    "c": "#FFFFFF",
+    "p": "etoiles",
+    "pc": "#FFE9A8",
+    "scale": 6
+   },
+   "bas": {
+    "a": "#3F6FB5",
+    "b": "#FFFFFF",
+    "c": "#F6C453"
+   },
+   "chaussures": {
+    "a": "#FFFFFF",
+    "b": "#E5685A",
+    "c": "#3F6FB5"
+   },
+   "chapeau": {
+    "a": "#E5685A",
+    "b": "#3F6FB5",
+    "c": "#F6C453",
+    "d": "#5B4636"
+   },
+   "echarpe_hiver": {
+    "a": "#E8883A",
+    "b": "#E8883A",
+    "c": "#3F6FB5"
+   },
+   "collier_ete": {
+    "a": "#FF8D78",
+    "b": "#FFFFFF",
+    "c": "#6CC9AD",
+    "d": "#F6C453"
+   }
+  },
+  "aime": [
+   "pomme_pin",
+   "jus_orange",
+   "pomme",
+   "ballon"
+  ],
+  "aime_types": [
+   "fruit",
+   "jardin"
+  ],
+  "n_aime_pas": [
+   "gateau_etoile"
+  ],
+  "vie": {
+   "sport": 6,
+   "courir": 5,
+   "flaner": 1,
+   "bavarder": 2,
+   "vue": 1
+  },
+  "saisons": {
+   "hiver": [
+    "echarpe_hiver"
+   ],
+   "ete": [
+    "collier_ete"
+   ]
+  }
  }
 }

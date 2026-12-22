@@ -56,6 +56,27 @@ func _aim(pos: Vector3, at: Vector3) -> void:
 	cam.look_at_from_position(pos, at)
 
 
+func habitants(opt: Dictionary) -> void:
+	## Des habitants côte à côte : {"ids": ["grisou"], "yaw": 0, "anim": "idle", "expr": "content", "saison": ""}
+	var ids: Array = opt.get("ids", Db.habitants.keys())
+	var gap: float = opt.get("gap", 0.80)
+	for i in ids.size():
+		var r := HabitantRig.new()
+		add_child(r)
+		r.build(Db.habitants[ids[i]])
+		r.dress(opt.get("saison", ""))
+		r.position.x = (i - (ids.size() - 1) * 0.5) * gap
+		r.rotation_degrees.y = opt.get("yaw", 0.0)
+		r.set_expression(opt.get("expr", "neutre"))
+		r.play_loop(opt.get("anim", "idle"), 0.0)
+		r.anim.seek(float(opt.get("t", 0.4)), true)
+	var pitch := deg_to_rad(opt.get("cpitch", 7.0))
+	var at := Vector3(opt.get("cx", 0.0), opt.get("ty", 0.62), 0)
+	_aim(at + Vector3(0, sin(pitch), cos(pitch)) * opt.get("dist", 10.0), at)
+	for i in 14:
+		await get_tree().process_frame
+
+
 func avatars(opt: Dictionary) -> void:
 	var looks: Array = opt.get("looks", [{}])
 	var gap: float = opt.get("gap", 0.72)

@@ -29,6 +29,9 @@ func _enter_tree() -> void:
 func reload() -> void:
 	wardrobe = read_json("res://data/wardrobe.json")
 	habitants = read_json("res://data/habitants.json")
+	var looks: Dictionary = read_json("res://data/habitants_apparence.json")
+	for id in looks:
+		habitants[id].merge(looks[id], true)
 	dialogues = read_json("res://data/dialogues.json")
 	ile = read_json("res://data/ile.json")
 	fleurs = read_json("res://data/fleurs.json")

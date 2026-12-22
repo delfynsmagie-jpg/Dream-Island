@@ -2,11 +2,15 @@ class_name HabitantRig
 extends CharacterRig
 ## Corps d'un habitant animal, entièrement décrit par sa fiche dans data/habitants.json.
 
+const EXTRAS := ["echarpe_hiver", "collier_ete"]      ## morceaux de tenue réservés à une saison
+
 const SH_FUR := preload("res://shaders/fur.gdshader")
 const SH_FACE := preload("res://shaders/face_fur.gdshader")
 const SH_SKY := preload("res://shaders/sky_fur.gdshader")
 
 var fiche := {}
+
+var _parts := {}
 
 
 func build(f: Dictionary) -> void:
@@ -25,6 +29,7 @@ func build(f: Dictionary) -> void:
 		sky.set_shader_parameter(["sky_a", "sky_b", "sky_c", "sky_d"][i], Color(cc[i]))
 	for mi: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | 4
+		_parts[String(mi.name)] = mi
 		var outfit: Dictionary = f.tenue.get(String(mi.name), {})
 		for i in mi.mesh.get_surface_count():
 			var sm: Material = mi.mesh.surface_get_material(i)
@@ -33,6 +38,17 @@ func build(f: Dictionary) -> void:
 				"sky_fur": mi.set_surface_override_material(i, sky)
 				"cloth": mi.set_surface_override_material(i, Avatar.cloth_material({"colors": [outfit], "scale": outfit.get("scale", 7.0)}, 0))
 				_: mi.set_surface_override_material(i, fur)
+	dress("")
+
+
+func dress(season: String) -> void:
+	## Les habitants s'habillent selon la saison : écharpe en hiver, collier de fleurs en été.
+	var on: Array = fiche.get("saisons", {}).get(season, [])
+	for n in EXTRAS:
+		if _parts.has(n):
+			_parts[n].visible = n in on
+	if _parts.has("foulard"):
+		_parts.foulard.visible = on.is_empty()
 
 
 func _face_material(v: Dictionary) -> ShaderMaterial:
