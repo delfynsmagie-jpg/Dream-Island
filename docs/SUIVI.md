@@ -32,6 +32,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Île**
 - Relief, plage, rivière, bassin, cascade, falaise, pont, ponton, belvédère, camp.
+- Vue toujours dégagée : la maison et les arbres s'effacent quand ils cachent le personnage.
 - 74 arbres de quatre espèces, 132 fleurs à cueillir, buissons, rochers.
 - Cycle de 24 heures (temps du jeu ou heure réelle), soleil, lune, étoiles, nuages, lampadaires.
 - Pétales, papillons, lucioles, mouettes, fumée, éclaboussures.
@@ -51,6 +52,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Autour du jeu**
 - Sauvegarde automatique contrôlée, avec copie de secours.
 - Carte de l'île, sac, lettre, pancarte, longue-vue.
+- Écrans vérifiés de la tablette (4:3) au téléphone très allongé (21:9), encoche comprise.
 - Réglages : 4 niveaux graphiques, ombres, effets, 30 ou 60 images par seconde, son en 4 volumes, commandes, taille du texte, mouvements réduits.
 - Baisse automatique de la qualité si le téléphone ne suit pas.
 - 4 musiques et 51 sons originaux.
@@ -62,11 +64,32 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Niveaux, monnaie utilisable, musée, boutique (phase 5). La « valeur en songes » des objets est déjà affichée, mais rien ne s'achète.
 - Multijoueur, comptes (phase 6). iPhone, autres langues (phase 7).
 
+## Essais
+
+| Essai | Ce qui est vérifié | Où |
+|---|---|---|
+| Règles du jeu | Contenu, sauvegarde, dialogues, quête, accès à chaque objet, vue dégagée | `tests/unites.gd` |
+| Partie complète | 44 étapes jouées avec de vrais événements tactiles, photos à l'appui | `tests/parcours.gd` |
+| Partie courte sur Android 14 virtuel | 28 étapes, de la création à la reprise de la partie | `tests/emulateur.sh` |
+| L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | `tests/emulateur.sh` |
+
+Une image vide, une erreur graphique ou une erreur de script fait échouer l'essai. Résultats, captures et APK de la dernière version : branche `ci-results`.
+
+## Bugs
+
+| Problème | État |
+|---|---|
+| Écran vide sur l'Android virtuel, alors que le jeu répondait | Corrigé le 22/12/2026. Le moteur graphique « swiftshader » de l'émulateur refuse les programmes de Godot ; l'essai utilise maintenant `-gpu host` (Mesa), conforme à la norme OpenGL ES |
+| Caméra à l'intérieur du toit quand on passe derrière la maison | Corrigé le 22/12/2026 |
+| On traversait Aubin | Corrigé le 22/12/2026 |
+| Personnage coupé dans l'écran de création sur tablette | Corrigé le 22/12/2026 |
+| Fermeture si Android recrée l'application pendant son chargement | Connu, lié au moteur : il suffit de la rouvrir |
+
 ## Limites connues
 
 - Pas encore essayé sur un vrai téléphone : la fluidité, la chauffe et l'autonomie restent à mesurer.
 - Les reflets de la mer sont simulés par la couleur du ciel, à tous les niveaux graphiques.
-- Si Android recrée l'application pendant son chargement, elle se ferme ; il suffit de la rouvrir (comportement du moteur).
+- Le premier lancement est plus long que les suivants : le téléphone prépare les graphismes une fois pour toutes.
 
 ## Décisions techniques
 
@@ -77,7 +100,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Contenu en JSON (`data/`) | Ajouter un objet, une tenue ou un habitant sans toucher au code |
 | Objets du jour tirés d'une graine (`Jeu.state.world.seed`) | La sauvegarde ne note que ce qui a été pris |
 | Modèles, textures et sons fabriqués par programme (`tools/art`) | Originalité garantie, tout peut être refait ou ajusté |
-| Trois versions des végétaux : proche, lointaine, ombre | Deux fois moins de triangles pour la même image |
+| Trois versions des végétaux : proche, lointaine, ombre | Deux fois moins de triangles pour la même image. Les deux dernières ne percent jamais les feuilles, ce qui soulage le processeur graphique |
 | Identifiant d'application neutre (`com.delfynsmagie.ile.prototype`) | Le nom du jeu peut changer sans perdre les parties ni casser les mises à jour |
 | Nom du jeu écrit une seule fois (`project.godot`) | Le logo, l'écran titre et l'APK le reprennent |
 | Clé de signature de test publique | Les mises à jour du prototype s'installent par-dessus. La version de magasin aura une clé secrète |
