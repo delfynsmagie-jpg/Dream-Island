@@ -10,12 +10,14 @@ const GRID_OUT := 0.25
 const GRID_IN := 0.125
 const BRUSH := [0.55, 0.95, 1.6]
 const RELIEF_BRUSH := [1.7, 2.5, 3.6]
+const SHAPE_BRUSH := [1.0, 1.7, 2.8]           ## falaises et rivières
+const SHAPES := ["etage0", "etage1", "etage2", "etage3", "eau", "terre"]
 const TILE_SPEED := 0.95             ## mètres par seconde levés ou creusés au centre du pinceau
 
 var active := false
 var ui: ChantierUI
 var ghost := {}                      ## objet en cours de pose : {genre, item, x, z, r, v, h, id?, ok, why}
-var tool := ""                       ## « », « chemin », « gomme », « lever », « creuser », « aplanir »
+var tool := ""                       ## « », « chemin », « gomme », « etage0..3 », « eau », « terre », « rampe », « lever », « creuser », « aplanir »
 var style := 0
 var brush_size := 1
 var focus := Node3D.new()
@@ -91,6 +93,7 @@ func open(tab := "") -> bool:
 	main.player.locked = true
 	main.player.stop_path()
 	Clock.running = false
+	main.news.hold = true
 	main.hud.set_visible_hud(false)
 	Son.play("ui_ouvrir", -4.0)
 	focus.global_position = main.player.global_position if not main.inside else Interieur.ORIGIN + Vector3(0, 0, 0.1)
@@ -117,6 +120,7 @@ func close() -> void:
 	main.cam.stop_free()
 	_free_player()
 	Clock.running = true
+	main.news.hold = false
 	main.refresh_action()
 	if _dirty:
 		main.save()
@@ -137,7 +141,7 @@ func _free_player() -> void:
 # --- annulation -------------------------------------------------------------------------------------------
 
 func _begin() -> void:
-	_cur = {"listes": {}, "reserve": {}, "songes": int(Jeu.state.songes), "chemins": {}, "relief": {}, "champs": {}}
+	_cur = {"listes": {}, "reserve": {}, "songes": int(Jeu.state.songes), "chemins": {}, "relief": {}, "eau": {}, "champs": {}}
 
 
 func _note(list: String, id: String) -> void:
@@ -198,11 +202,18 @@ func undo() -> void:
 			main.terrain.set_cell(k, int(u.chemins[k]))
 			area = _grow(area, main.terrain.pos_of(main.terrain._ij(k)))
 		main.terrain.repaint_all()
-	if not u.relief.is_empty():
+	if not u.relief.is_empty() or not u.eau.is_empty():
 		for k in u.relief:
 			main.terrain.set_height(k, int(u.relief[k]))
 			area = _grow(area, main.terrain.pos_of(main.terrain._ij(k)))
-		main.terrain.refresh_keys(u.relief.keys())
+		for k in u.eau:
+			main.terrain.set_water(k, u.eau[k])
+			area = _grow(area, main.terrain.pos_of(main.terrain._ij(k)))
+		main.terrain.refresh_keys(u.relief.keys() + u.eau.keys())
+		main.terrain.settle_water()
+		_follow_ground(area.grow(2.0))
+		if not u.eau.is_empty():
+			main.fishing.water_changed()
 	_settle(area)
 	Jeu.inventory_changed.emit()
 	Son.play("ui_fermer", -4.0)
@@ -963,6 +974,10 @@ func set_tool(t: String, st := 0) -> void:
 func radius() -> float:
 	if tool in ["champ", "friche"]:
 		return 0.5
+	if tool == "rampe":
+		return [0.9, 1.25, 1.8][brush_size]
+	if tool in SHAPES:
+		return SHAPE_BRUSH[brush_size]
 	return (BRUSH if tool in ["chemin", "gomme"] else RELIEF_BRUSH)[brush_size]
 
 
@@ -977,7 +992,15 @@ func stroke(screen: Vector2, delta: float) -> void:
 		_stroke_from = p
 		_stroke_level = main.world.data.height(p.x, p.y)
 		_stroke_box = Rect2()
+		_ramp_from = p
+		_shaped = false
 	_show_brush(g)
+	if tool == "rampe":
+		_ramp_to = p                     # la rampe se pose quand le doigt se lève
+		return
+	if tool in SHAPES:
+		_shape(p)
+		return
 	if tool in ["champ", "friche"]:
 		var steps := maxi(1, ceili(_stroke_from.distance_to(p) / 0.4))
 		for k in range(1, steps + 1):
@@ -1016,6 +1039,75 @@ func stroke(screen: Vector2, delta: float) -> void:
 
 
 var _t_sound := 0.0
+var _ramp_from := Vector2.INF
+var _ramp_to := Vector2.INF
+var _shaped := false
+
+
+func _shape(p: Vector2) -> void:
+	## Falaise ou eau le long du doigt, sans refaire deux fois le même endroit.
+	if _shaped and _stroke_from.distance_to(p) < 0.14:
+		return
+	var steps := maxi(1, ceili(_stroke_from.distance_to(p) / 1.2))
+	var from := _stroke_from
+	for k in range(1, steps + 1):
+		var q := _stroke_from.lerp(p, float(k) / steps)
+		var old: Dictionary
+		match tool:
+			"eau":
+				old = main.terrain.dig(from, q, radius(), _fixed_ground)
+			"terre":
+				old = main.terrain.fill(from, q, radius(), _fixed_ground)
+			_:
+				old = main.terrain.cliff(from, q, int(tool.right(1)), radius(), _fixed_ground)
+		_merge(old)
+		if not (old.relief.is_empty() and old.eau.is_empty()):
+			_stroke_box = _grow(_stroke_box, q)
+			if _t_sound <= 0.0:
+				_t_sound = 0.30
+				Son.play("bulle" if tool == "eau" else "terrain", -8.0, randf_range(0.8, 1.0))
+				Settings.vibrate(12)
+		from = q
+	_shaped = true
+	_stroke_from = p
+
+
+func _merge(old: Dictionary) -> void:
+	for list: String in ["relief", "eau"]:
+		for key in old[list]:
+			if not _cur[list].has(key):
+				_cur[list][key] = old[list][key]
+
+
+func _tidy(area: Rect2) -> int:
+	## Ce qui se retrouve dans l'eau ou contre une falaise part dans la réserve.
+	var D := main.world.data
+	var n := 0
+	var lost := func(x: float, z: float) -> bool:
+		var w := D.level(x, z)
+		return w > IslandData.SEC and w - D.height(x, z) > 0.04 or D.slope(x, z) > 0.95
+	for list: String in ["poses", "arbres", "buissons", "rochers", "fleurs"]:
+		var src: Dictionary = main.outside.store if list == "poses" else Jeu.monde[list]
+		for id: String in src.keys():
+			if not src.has(id):
+				continue
+			var o: Dictionary = src[id]
+			if not area.has_point(Vector2(o.x, o.z)) or not lost.call(o.x, o.z):
+				continue
+			var ids := [id]
+			if list == "poses":
+				ids.append_array(main.outside.passengers(id))
+			for k: String in ids:
+				var item: String = src[k].i if list == "poses" else item_of(_kind_of_list(list), src[k])
+				_note(list, k)
+				_note_reserve(item)
+				_hide(list, k)
+				src.erase(k)
+				Jeu.state.reserve[item] = Jeu.stored(item) + 1
+				n += 1
+	if n > 0:
+		Jeu.inventory_changed.emit()
+	return n
 
 
 func _fixed_ground(q: Vector2) -> bool:
@@ -1041,6 +1133,17 @@ func _show_brush(g: Vector3) -> void:
 	_plate_mat.albedo_color = Color(1.0, 0.95, 0.72, 0.30)
 	if tool in ["champ", "friche"]:
 		g = Vector3(roundf(g.x), g.y, roundf(g.z))
+	if tool == "rampe" and _ramp_from != Vector2.INF:
+		# aperçu : une bande du point de départ jusqu'au doigt
+		var a := _ramp_from
+		var b := Vector2(g.x, g.z)
+		var ha := main.world.data.height(a.x, a.y)
+		var l := maxf(a.distance_to(b), 0.2)
+		var ok_ := absf(g.y - ha) > 0.6 and absf(g.y - ha) / l <= 0.66
+		_plate_mat.albedo_color = Color(0.42, 0.85, 0.62, 0.45) if ok_ else Color(1.0, 0.75, 0.38, 0.45)
+		var mid := Vector3((a.x + b.x) * 0.5, (ha + g.y) * 0.5 + 0.12, (a.y + b.y) * 0.5)
+		_plate.transform = Transform3D(Basis(Vector3.UP, atan2(b.x - a.x, b.y - a.y)) * Basis(Vector3.RIGHT, -atan2(g.y - ha, l)) * Basis.from_scale(Vector3(r * 2, 1, l)), mid)
+		return
 	_plate.transform = Transform3D(Basis().scaled(Vector3(r * 2, 1, r * 2)), g + Vector3(0, 0.05, 0))
 
 
@@ -1049,14 +1152,39 @@ func _end_stroke() -> void:
 		return
 	_stroke_from = Vector2.INF
 	_plate.visible = false
-	if _cur.chemins.is_empty() and _cur.relief.is_empty() and _cur.champs.is_empty():
+	if tool == "rampe":
+		var r: Dictionary = main.terrain.ramp(_ramp_from, _ramp_to, radius(), _fixed_ground) if _ramp_to != Vector2.INF else {"non": "Glisse du bas vers le haut de la falaise"}
+		_ramp_to = Vector2.INF
+		if r.has("non"):
+			_cur = {}
+			Son.play("refus", -6.0)
+			if ui:
+				ui.say(r.non)
+			return
+		_merge(r)
+		_stroke_box = Rect2(_ramp_from, Vector2(0.01, 0.01))
+		for key in _cur.relief:
+			_stroke_box = _stroke_box.expand(main.terrain.pos_of(main.terrain._ij(key)))
+		Son.play("terrain", -5.0)
+	if _cur.chemins.is_empty() and _cur.relief.is_empty() and _cur.champs.is_empty() and _cur.eau.is_empty():
 		_cur = {}
 		return
-	if not _cur.relief.is_empty():
-		_follow_ground(_stroke_box.grow(radius() + 0.6))
-	_settle(_stroke_box, radius() + 1.5)
+	var land: bool = not _cur.relief.is_empty() or not _cur.eau.is_empty()
+	var away := 0
+	if land:
+		away = _tidy(_stroke_box.grow(radius() + 2.2))
+		_follow_ground(_stroke_box.grow(radius() + 2.2))
+		main.terrain.settle_water()
+		if not _cur.eau.is_empty():
+			main.fishing.water_changed()
+	_settle(_stroke_box, radius() + 2.4)
 	var shut := blocked_place()
+	var shaped: bool = land or not _cur.chemins.is_empty()
 	_commit()
+	if shaped and shut == "":
+		Jeu.stat("modelages")
+	if away > 0 and shut == "" and ui:
+		ui.say("%d objet%s rangé%s dans ta réserve" % [away, "s" if away > 1 else "", "s" if away > 1 else ""])
 	if shut != "":
 		undo()
 		main.hud.toast("Ça couperait le chemin vers %s" % shut, Style.icon("stop"))

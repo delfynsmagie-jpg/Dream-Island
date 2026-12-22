@@ -7,13 +7,16 @@ uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
 uniform sampler2D chemins : filter_linear, repeat_disable, hint_default_black;   // R = trace, G = numero de style
 uniform sampler2DArray motifs : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform float peint = 0.0;
+uniform sampler2D retouches : filter_linear, repeat_disable, hint_default_black;  // falaises et rivieres du joueur : R = remodele, G = sable, B = sans chemin d'origine
+uniform float retouche = 0.0;
+uniform sampler2D roche : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;    // R = clair, G = creux, B = mousse, A = relief
 uniform vec4 herbe_a : source_color = vec4(0.30, 0.56, 0.31, 1.0);
 uniform vec4 herbe_b : source_color = vec4(0.50, 0.72, 0.36, 1.0);
 uniform vec4 sable_a : source_color = vec4(0.88, 0.78, 0.60, 1.0);
 uniform vec4 sable_b : source_color = vec4(0.73, 0.61, 0.46, 1.0);
 uniform vec4 terre : source_color = vec4(0.80, 0.65, 0.47, 1.0);
-uniform vec4 roche_a : source_color = vec4(0.47, 0.43, 0.55, 1.0);
-uniform vec4 roche_b : source_color = vec4(0.70, 0.65, 0.70, 1.0);
+uniform vec4 roche_a : source_color = vec4(0.40, 0.36, 0.48, 1.0);
+uniform vec4 roche_b : source_color = vec4(0.88, 0.81, 0.82, 1.0);
 global uniform float night;
 global uniform vec4 teinte_herbe : source_color;
 global uniform float neige;
@@ -28,6 +31,14 @@ void vertex() {
 
 void fragment() {
 	vec4 z = texture(zones, UV);
+	float raide = 0.28;                 // part de la pente dans l'apparition de la roche
+	if (retouche > 0.5) {
+		vec3 m = texture(retouches, ((wp.xz + 80.0) * 2.0 + 0.5) / 321.0).rgb;
+		z.r = mix(z.r, m.g * 0.72, m.r);
+		z.g = mix(z.g, 0.0, m.b);
+		z.b = mix(z.b, 0.26, m.r);
+		raide = mix(raide, 1.25, m.r);
+	}
 	vec4 d1 = texture(detail, wp.xz * 0.27);
 	float big = texture(detail, wp.zx * 0.037 + 0.31).a;
 	float fine = texture(detail, wp.xz * 0.105).a;
@@ -81,24 +92,29 @@ void fragment() {
 		}
 	}
 
-	// roche des falaises : strates douces
+	// roche des falaises : pierres empilees, projetees de face, avec une frange d'herbe qui deborde en haut
 	float steep = 1.0 - clamp(wn.y, 0.0, 1.0);
-	float rf = z.b + (fine - 0.5) * 0.16 + (steep - 0.30) * 0.28;
-	float rw = max(fwidth(rf), 0.01);
-	float rock = smoothstep(0.5 - rw, 0.5 + rw, rf);
-	// blocs taches a la main : le long de la falaise (u) et en hauteur (y)
-	float along = wp.x * 0.92 + wp.z * 0.38;
-	float rowf = wp.y * 0.78 + (fine - 0.5) * 0.9;
-	float row = floor(rowf);
-	float u = along * 0.42 + row * 0.37 + (big - 0.5) * 2.6;
-	vec2 cell = vec2(abs(fract(u) - 0.5) * 2.0, abs(fract(rowf) - 0.5) * 2.0);
-	float seam = max(smoothstep(0.80, 0.98, cell.x) * 0.8, smoothstep(0.84, 0.99, cell.y));
-	float id = fract(sin(floor(u) * 12.7 + row * 78.2) * 437.5);
-	vec3 rcol = mix(roche_a.rgb, roche_b.rgb, 0.18 + id * 0.45 + (fine - 0.5) * 0.55 + (1.0 - cell.y) * 0.12);
-	rcol = mix(rcol, roche_a.rgb * 0.66, seam * 0.62);
-	rcol = mix(rcol, herbe_a.rgb * 0.92, smoothstep(0.58, 0.72, d1.a * 0.5 + big * 0.5) * smoothstep(0.2, 0.9, cell.y) * 0.45);
-	rcol = mix(rcol, herbe_a.rgb, smoothstep(0.60, 0.50, rf) * 0.35);
-	col = mix(col, rcol, rock);
+	float rf = z.b + (steep - 0.30) * raide;
+	float rock = 0.0;
+	if (rf > 0.30) {
+		vec2 cote = abs(normalize(wn.xz + 1e-4));
+		float kx = smoothstep(0.38, 0.62, cote.x * cote.x);          // face tournee vers x ou vers z
+		vec4 ra = texture(roche, vec2(wp.x, -wp.y) * 0.205), rb = texture(roche, vec2(wp.z + 2.3, -wp.y) * 0.205);
+		vec4 rk = mix(ra, rb, kx);
+		float frange = texture(detail, vec2(mix(wp.x, wp.z, kx) * 0.42, wp.y * 0.05)).a;
+		float seuil = 0.5 + (frange - 0.5) * 0.20 + (rk.a - 0.55) * 0.10;
+		float rw = max(fwidth(rf), 0.012);
+		rock = smoothstep(seuil - rw, seuil + rw, rf);
+		vec3 rcol = mix(roche_a.rgb, roche_b.rgb, clamp(rk.r + (big - 0.5) * 0.22, 0.0, 1.0));
+		rcol *= 1.0 - rk.g * 0.50;
+		vec3 mousse = mix(herbe_a.rgb, herbe_b.rgb, 0.25 + rk.r * 0.5) * teinte_herbe.rgb;
+		rcol = mix(rcol, mousse * (0.72 + rk.r * 0.4), rk.b * smoothstep(0.35, 0.65, big) * 0.80);
+		// pied et sommet : l'herbe mord sur la pierre, l'ombre se pose dessous
+		float bord = smoothstep(seuil + 0.13, seuil, rf);
+		rcol *= 1.0 - bord * 0.30;
+		col = mix(col, herbe_a.rgb * teinte_herbe.rgb * 0.92, smoothstep(seuil - 0.10, seuil, rf) * (1.0 - rock) * 0.55);
+		col = mix(col, rcol, rock);
+	}
 
 	// neige : epaisse sur l'herbe, legere sur les chemins et le sable, absente pres de l'eau
 	if (neige > 0.01) {

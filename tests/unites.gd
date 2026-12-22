@@ -46,7 +46,7 @@ func t_contenu() -> void:
 
 func t_modeles() -> void:
 	var names := {}
-	for f in ["avatar_body", "avatar_head"]:
+	for f in ["avatar_body", "avatar_head", "avatar_plus"]:
 		var n: Node = load("res://assets/models/%s.glb" % f).instantiate()
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			names[String(m.name)] = true
@@ -354,6 +354,8 @@ func t_acces() -> void:
 	var bad := 0
 	for a in [["fleurs", 0.85], ["champignons", 1.0]]:
 		for f in L[a[0]]:
+			if f.get("t", "") == "-":
+				continue
 			if not _reach(wm, s, Vector2(f.x, f.z), a[1]):
 				bad += 1
 				print("  inaccessible : ", a[0], " ", f)
@@ -363,6 +365,8 @@ func t_acces() -> void:
 				bad += 1
 				print("  inaccessible : ", k, " ", p)
 	for t in L.arbres:
+		if t.t == "-":
+			continue
 		if not _reach(wm, s, Vector2(t.x, t.z), 1.15):
 			bad += 1
 			print("  inaccessible : arbre ", t)
@@ -869,7 +873,7 @@ func t_faune() -> void:
 
 func t_eaux() -> void:
 	var E := Eaux.new(IslandData.load_default())
-	check("le lac au pied de la cascade", E.kind(Vector2(4.4, -11.6)) == "lac" and absf(E.level(Vector2(4.4, -11.6)) - Eaux.LAC) < 0.01)
+	check("le lac au pied de la cascade", E.kind(Vector2(4.4, -11.6)) == "lac" and absf(E.level(Vector2(4.4, -11.6)) - 0.78) < 0.02)
 	check("l'etang du plateau", E.kind(E._spring) == "etang" and E.level(E._spring) > 4.0)
 	check("la mer au large", E.kind(Vector2(-9, 46)) == "mer" and E.level(Vector2(-9, 46)) == 0.0)
 	check("la riviere", E.kind(Vector2(8.6, 4.0)) == "riviere" and E.level(Vector2(8.6, 4.0)) > 0.3)
@@ -888,3 +892,399 @@ func t_courrier() -> void:
 	Courrier.deliver("aubin", "Nouvelle", "Texte")
 	check("les vieilles lettres lues laissent la place (%d)" % Jeu.state.courrier.size(), Jeu.state.courrier.size() == Courrier.MAX and Jeu.state.courrier[-1].objet == "pomme" and Jeu.state.courrier[0].titre == "Nouvelle")
 	check("nom du destinataire", Courrier.fill("Cher {nom}") == "Cher toi")
+
+
+# --- phase 5 : commerce, musée, fêtes, objectifs, voyages ------------------------------------------------------
+
+func t_commerce() -> void:
+	Jeu.state.eclats = Jeu.threshold(20)
+	for shop: String in Commerce.SHOPS:
+		for day in range(1, 57):
+			var a := Commerce.stock(shop, day, 20, Saison.of(day), 77)
+			var b := Commerce.stock(shop, day, 20, Saison.of(day), 77)
+			if day < 4:
+				check("%s jour %d : meme etal sur deux telephones" % [shop, day], JSON.stringify(a) == JSON.stringify(b))
+			var seen := {}
+			for s: Dictionary in a:
+				check("%s jour %d : %s connu" % [shop, day, s.id], Commerce.name_of(s.id) != "" and Commerce.icon_of(s.id) != null)
+				check("%s jour %d : %s a un prix" % [shop, day, s.id], int(s.prix) > 0)
+				check("%s jour %d : %s une seule fois" % [shop, day, s.id], not seen.has(s.id))
+				check("%s : piece unique jamais en vente (%s)" % [shop, s.id], not Db.items.get(s.id, {}).has("exclu"))
+				seen[s.id] = true
+	# personne ne gagne d'argent en achetant pour revendre
+	for shop: String in Commerce.SHOPS:
+		for day in range(1, 29):
+			Clock.day = day
+			for s: Dictionary in Commerce.stock(shop, day, 30, Saison.of(day), 3):
+				if Db.items.has(s.id):
+					for other: String in Commerce.SHOPS:
+						check("revente de %s (%s jour %d) sans benefice" % [s.id, shop, day], Commerce.offer(s.id, other) < int(s.prix) / maxi(1, int(s.get("lot", 1))))
+	Clock.day = 1
+	Jeu.state.songes = 0
+	var first: Dictionary = Commerce.today("boutique")[0]
+	check("sans songes, pas d'achat", Commerce.buy("boutique", first.id) != "" and int(Jeu.state.songes) == 0)
+	Jeu.state.songes = 100000
+	check("achat accepte", Commerce.buy("boutique", first.id) == "")
+	check("paye au bon prix", int(Jeu.state.songes) == 100000 - int(first.prix))
+	Jeu.add_item("pomme", 4)
+	var one := Commerce.offer("pomme", "boutique")
+	var before := int(Jeu.state.songes)
+	check("vente de trois pommes", Commerce.sell("boutique", "pomme", 3) == one * 3 and Jeu.count("pomme") == 1 and int(Jeu.state.songes) == before + one * 3)
+	check("on ne vend pas plus que ce que l'on a", Commerce.sell("boutique", "pomme", 50) == one and Jeu.count("pomme") == 0)
+	check("une piece unique ne se vend pas", not Commerce.sellable("relique_conque"))
+
+
+func t_musee() -> void:
+	check("67 pieces a exposer", Musee.members("poisson").size() + Musee.members("insecte").size() + Musee.members("fossile").size() == 67 and int(Musee.STEPS[-1][0]) == 67)
+	for id: String in Musee.BONES:
+		check("os du Reveur : %s" % id, Db.items.has(id))
+	for s: Array in Musee.STEPS:
+		check("cadeau du palier %d" % s[0], s[2] == "" or Db.items.has(s[2]))
+	check("rien a donner", Musee.wanted().is_empty() and not Musee.give("p_carpe"))
+	Jeu.add_item("p_carpe", 2)
+	check("la carpe interesse le musee", Musee.wanted() == ["p_carpe"])
+	check("don accepte une fois", Musee.give("p_carpe") and not Musee.give("p_carpe") and Jeu.count("p_carpe") == 1)
+	Jeu.state.bag = []
+	for k in Musee.members("poisson").slice(0, 5):
+		Jeu.add_item(k)
+		Musee.give(k)
+	check("cinq pieces : lettre de Quasar", Jeu.state.courrier.any(func(c: Dictionary) -> bool: return c.de == "quasar"))
+
+
+func t_evenements() -> void:
+	for id: String in Db.evenements:
+		var e: Dictionary = Db.evenements[id]
+		check("fete %s : souvenir" % id, Db.items.has("souvenir_" + id) and Db.items["souvenir_" + id].has("exclu"))
+		check("fete %s : cadeau %s" % [id, e.gain.objet], Db.items.has(e.gain.objet))
+		check("fete %s : decor" % id, Evenements.DECOR.has(id))
+		check("fete %s : icone" % id, ResourceLoader.exists("res://assets/icons/%s.png" % Evenements.ICONS.get(e.icone, e.icone)))
+		check("fete %s : hote" % id, Db.habitants.has(e.hote))
+	for k: String in Evenements.DECOR:
+		for d: Array in Evenements.DECOR[k]:
+			check("decor de %s : %s" % [k, d[0]], Db.items.has(d[0]) and Db.items[d[0]].type == "meuble")
+	for w: int in Evenements.SEMAINE:
+		var e: Dictionary = Evenements.SEMAINE[w]
+		check("rendez-vous %s complet" % e.id, Db.habitants.has(e.hote) and ResourceLoader.exists("res://assets/icons/%s.png" % e.icone) and Evenements.DECOR.has(e.id))
+		check("rendez-vous %s : cadeau" % e.id, not e.gain.has("objet") or Db.items.has(e.gain.objet))
+	# un jour de fête passe avant le rendez-vous de la semaine ; tout revient d'une année à l'autre
+	Jeu.state.eclats = Jeu.threshold(30)
+	for day in range(1, 29):
+		check("jour %d : meme programme l'annee suivante" % day, Evenements.of(day).get("id", "") == Evenements.of(day + 28).get("id", ""))
+	Clock.day = 20
+	Clock.hour = 19.0
+	var e := Evenements.of()
+	check("jour 20 : nuit des lanternes", e.id == "lanternes" and Evenements.opened(e))
+	Evenements.book(e).n.append(1)
+	check("avancement garde le jour meme", Evenements.progress(e) == 1)
+	Clock.day = 48
+	check("nouvelle annee, nouvelle fete", Evenements.progress(Evenements.of()) == 0)
+	check("sans l'hote prevu, Aubin prend le relais", Evenements.host(Db.evenements.fleurs) == "aubin")
+
+
+func t_objectifs() -> void:
+	for l: int in [1, 4, 9, 18, 30]:
+		Jeu.state = Jeu.new_state()
+		Jeu.state.eclats = Jeu.threshold(l)
+		for day in range(1, 36):
+			Clock.day = day
+			Progres.refresh_goals()
+			var g := Progres.goals()
+			check("niveau %d jour %d : cinq idees" % [l, day], g.size() == 5)
+			for o: Dictionary in g:
+				check("idee lisible : %s" % Progres.text_of(o), Progres.text_of(o) != "" and int(o.n) > 0 and not Progres.text_of(o).contains("{") and not Progres.text_of(o).contains("("))
+				check("idee avec image : %s" % Progres.icon_of(o), ResourceLoader.exists("res://assets/icons/%s.png" % Progres.icon_of(o)))
+	Jeu.state = Jeu.new_state()
+	Clock.day = 3
+	Progres.refresh_goals()
+	var o: Dictionary = Progres.goals()[0]
+	check("compteur a zero au debut", Progres.progress(o) == 0)
+	Jeu.stat(o.k, int(o.n) + 5)
+	check("compteur plafonne", Progres.progress(o) == int(o.n))
+	for id: String in Db.succes:
+		var s: Dictionary = Db.succes[id]
+		check("succes %s mesurable" % id, Progres.value(s.mesure) >= 0 and int(s.n) > 0 and ResourceLoader.exists("res://assets/icons/%s.png" % s.icone))
+	for id: String in Db.collections:
+		var c := Progres.count_of(id)
+		check("collection %s : %d elements" % [id, c.y], c.y > 0 and Db.items.has(Db.collections[id].gain.objet))
+		check("collection %s incomplete : pas de recompense" % id, not Progres.claim(id))
+	for l: int in Progres.SURPRISES:
+		check("surprise du niveau %d" % l, Db.items.has(Progres.SURPRISES[l][0]))
+
+
+func t_reputation() -> void:
+	var empty := Progres.reputation()
+	check("ile neuve : une etoile", int(empty.etoiles) == 1 and empty.conseil != "")
+	Vitrine.prepare()
+	var full := Progres.reputation()
+	check("ile vitrine : cinq etoiles (%d points)" % int(full.points), int(full.etoiles) == 5)
+	for p: String in Mairie.PROJETS:
+		for i: String in Mairie.PROJETS[p].get("objets", {}):
+			check("projet %s : %s existe" % [p, i], Db.items.has(i))
+	Jeu.state.world.erase("projets")
+	Jeu.state.songes = 100
+	check("projet trop cher refuse", not Mairie.launch("bancs") and int(Jeu.state.songes) == 100)
+	Jeu.state.songes = 5000
+	check("projet vote une seule fois", Mairie.launch("bancs") and not Mairie.launch("bancs") and int(Jeu.state.songes) == 4500)
+
+
+func t_livres() -> void:
+	for id: String in Db.livres:
+		var b: Dictionary = Db.livres[id]
+		check("livre %s complet" % id, b.titre != "" and b.pages.size() >= 2 and (b.recette == "" or Db.recettes.has(b.recette)))
+
+
+func t_iles_revees() -> void:
+	## Sur chaque île rêvée, tout est accessible depuis le ponton.
+	for id: String in Voyages.ILES:
+		var d := IslandData.load_dream(id)
+		var L: Dictionary = d.layout
+		check("%s : relief complet" % id, d.heights.size() == d.n * d.n and d.zones.size() == d.n * d.n)
+		for f in ["ile_%s_sols" % id, "ile_%s_eau" % id, "carte_%s" % id]:
+			check("%s : image %s" % [id, f], ResourceLoader.exists("res://assets/textures/%s.png" % f))
+		var w := WalkMap.new()
+		w.setup(d)
+		for t in L.arbres:
+			w.add_circle(t.x, t.z, Nature.radius_of("arbre", t))
+		for t in L.buissons:
+			w.add_circle(t.x, t.z, Nature.radius_of("buisson", t))
+		for t in L.rochers:
+			if d.height(t.x, t.z) > -0.5:
+				w.add_circle(t.x, t.z, Nature.radius_of("rocher", t))
+		w.build_grid()
+		var from := Vector2(L.depart[0], L.depart[1])
+		check("%s : depart libre" % id, not w.blocked(from, 0.3) and w.ground_ok(from.x, from.y))
+		for k in ["secret", "stele"]:
+			var p := Vector2(L[k][0], L[k][1])
+			var near := false
+			for a in 12:
+				var q := p + Vector2.from_angle(a * TAU / 12.0) * 1.0
+				near = near or not w.blocked(q, 0.25) and w.connected(from, q)
+			check("%s : %s accessible" % [id, k], near)
+		var lost := 0
+		for q in L.rivage + L.trouvailles:
+			if not w.connected(from, Vector2(q[0], q[1])):
+				lost += 1
+		check("%s : ramassage accessible (%d perdus sur %d)" % [id, lost, L.rivage.size() + L.trouvailles.size()], lost <= 1)
+		var b: Dictionary = Voyages.ILES[id].butin
+		for list in ["rivage", "trouvailles", "rochers"]:
+			for x: Array in b[list]:
+				check("%s : butin %s" % [id, x[0]], Db.items.has(x[0]))
+		check("%s : relique" % id, Db.items[Voyages.ILES[id].secret].has("exclu"))
+		var e := Eaux.new(d)
+		var kinds := {}
+		for s: Array in Eaux_points(e):
+			kinds[s[0]] = true
+		check("%s : eaux %s" % [id, kinds.keys()], kinds.has("mer") and kinds.has("lac"))
+
+
+func Eaux_points(e: Eaux) -> Array:
+	var out := []
+	for k: String in e.points:
+		if not e.points[k].is_empty():
+			out.append([k, e.points[k].size()])
+	return out
+
+
+func t_vetements() -> void:
+	var ids := {}
+	for w: Dictionary in Db.wardrobe["items"]:
+		check("vetement %s unique" % w.id, not ids.has(w.id))
+		ids[w.id] = true
+	Jeu.state.songes = 0
+	var shop: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix"))
+	check("vetements en boutique : %d" % shop.size(), shop.size() >= 25)
+	for w: Dictionary in shop:
+		check("%s pas encore possede" % w.id, not Jeu.owns(w))
+
+
+func t_recettes_secretes() -> void:
+	check("trente recettes secretes", Db.secretes.size() == 30)
+	Jeu.state.eclats = Jeu.threshold(Jeu.LEVEL_MAX)
+	for id: String in Db.secretes:
+		var s: Dictionary = Db.secretes[id]
+		check("%s fabricable" % id, Db.recettes.has(id) and not Db.recettes[id].mat.is_empty())
+		check("%s reste secrete au niveau 30" % id, not Jeu.knows(id))
+		check("%s : rarete" % id, Db.rarity_of(id) in [1, 2, 3])
+		check("%s : indice" % id, EtabliPanel.hint(id) != "")
+		var k: String = s.s.get_slice(":", 1)
+		match s.s.get_slice(":", 0):
+			"bouteille":
+				check("%s : message" % id, s.mot != "")
+			"ami":
+				check("%s : habitant" % id, Db.habitants.has(k) and s.mot != "")
+			"fete":
+				check("%s : fete" % id, Db.evenements.has(k))
+			"musee":
+				check("%s : palier" % id, Musee.STEPS.any(func(x: Array) -> bool: return str(x[0]) == k))
+			"ile":
+				check("%s : ile" % id, Voyages.ILES.has(k))
+			_:
+				check("%s : source connue" % id, false)
+	var first := Jeu.learn_from("bouteille")
+	check("une bouteille apprend une recette", first != "" and Jeu.knows(first))
+	check("la suivante en apprend une autre", Jeu.learn_from("bouteille") != first)
+	for n in 10:
+		Jeu.learn_from("bouteille")
+	check("plus rien a apprendre", Jeu.learn_from("bouteille") == "")
+	# une partie de la version 0.4 garde les recettes qu'elle connaissait
+	var old := Jeu.new_state()
+	old.version = 2
+	old.eclats = Jeu.threshold(6)
+	old.recettes = []
+	var d := Jeu._migrate(old)
+	check("ancienne partie : le puits reste connu", d.recettes.has("puits"))
+	check("ancienne partie : le moulin reste a decouvrir", not d.recettes.has("moulin"))
+	var fresh := Jeu.new_state()
+	fresh.eclats = Jeu.threshold(20)
+	check("partie nouvelle : rien d'offert", Jeu._migrate(fresh).recettes.is_empty())
+
+
+func _benches(d: Dictionary) -> int:
+	var n := int(d.reserve.get("etabli", 0))
+	for id in d.world.poses:
+		n += 1 if d.world.poses[id].i == "etabli" else 0
+	return n
+
+
+func t_premiers_pas() -> void:
+	## Tout ce que demande le guide doit être faisable dès le début, sans rien attendre.
+	var s := Jeu.new_state()
+	check("un etabli attend devant la maison", _benches(s) == 1)
+	var old := Jeu.new_state()
+	old.version = 2
+	for id in old.world.poses.keys():
+		if old.world.poses[id].i == "etabli":
+			old.world.poses.erase(id)
+	check("ancienne partie : l'etabli est rendu", _benches(Jeu._migrate(old.duplicate(true))) == 1)
+	var busy: Dictionary = old.duplicate(true)
+	Monde.poser(busy.world.poses, busy.world, "banc", -14.6, 0.2, 0.0)
+	check("place prise : l'etabli va dans la reserve", int(Jeu._migrate(busy).reserve.get("etabli", 0)) == 1)
+	Jeu.state.eclats = 0
+	for t in ["hache", "pelle", "canne", "filet", "arrosoir", "pioche"]:
+		check("niveau 1 : recette de %s" % t, Jeu.knows(t))
+		for m in Db.recettes[t].mat:
+			check("%s : %s se trouve sans outil rare" % [t, m], m in ["branche", "caillou", "fibre", "bois", "argile"])
+	for k in ["etabli", "construire", "chemins", "relief", "peche", "insectes", "fouilles"]:
+		check("ouvert des le debut : %s" % k, Jeu.open(k))
+	for k in ["boutique", "maison2", "potager"]:
+		check("ouvert au niveau 2 : %s" % k, int(Db.cles[k]) == 2)
+	check("musee et couture au niveau 3", int(Db.cles.musee) == 3 and int(Db.cles.couture) == 3)
+	for b in Db.batiments:
+		if b != "maison":
+			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles[b]))
+	for p in Guide.PAS:
+		check("etape %s : pas encore faite" % p[0], not Guide.ok(p[0]))
+		check("etape %s : icone" % p[0], Guide.icon_of(p[0]) != null)
+		if Db.recettes.has(p[0]):            # ce que le guide annonce est bien ce que l'établi demande
+			for m in Db.recettes[p[0]].mat:
+				check("etape %s : quantite de %s annoncee" % [p[0], m], String(p[2]).contains("%d " % int(Db.recettes[p[0]].mat[m])))
+	check("premiere etape : la hache", Guide.next() == "hache")
+	Jeu.state.outils.append("hache")
+	check("la hache coche son etape", Guide.ok("hache"))
+
+
+func t_modeler() -> void:
+	## Falaises, rivières, cascades et rampes : dessinées, praticables, réversibles, enregistrées.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var D: IslandData = W.world.data
+	var wm: WalkMap = W.walk
+	var h0 := D.heights.duplicate()
+	var w0 := D.water.duplicate()
+	var natural: int = W.world.eaux.falls.size()
+	check("une seule cascade d'origine (%d)" % natural, natural == 1)
+	var undo := {"relief": {}, "eau": {}}
+	var keep := func(old: Dictionary) -> int:
+		for l in ["relief", "eau"]:
+			for k in old[l]:
+				if not undo[l].has(k):
+					undo[l][k] = old[l][k]
+		return old.relief.size() + old.eau.size()
+	# une terrasse sur la plaine de l'est
+	var a := Vector2(40, -8)
+	var b := Vector2(48, -8)
+	check("falaise dessinee", keep.call(te.cliff(a, b, 1, 2.8)) > 40)
+	check("le dessus est a la hauteur de l'etage", absf(D.height(44, -8) - Terrain.ETAGES[1]) < 0.02)
+	check("le bord est infranchissable", D.slope(44, -11.1) > IslandData.MAX_SLOPE and D.zone(44, -11.1) == IslandData.Zone.ROCHE)
+	check("repasser au meme endroit ne change plus rien", keep.call(te.cliff(a, b, 1, 2.8)) == 0)
+	wm.build_grid()
+	check("on ne monte pas sans rampe", not wm.connected(Vector2(44, 2), Vector2(44, -8)))
+	# rampe
+	check("rampe trop raide refusee", te.ramp(Vector2(44, -4.8), Vector2(44, -6.6), 1.25).has("non"))
+	var r := te.ramp(Vector2(44, -1.6), Vector2(44, -6.0), 1.25)
+	check("rampe posee", not r.has("non") and keep.call(r) > 10)
+	wm.build_grid()
+	check("la rampe mene en haut", wm.connected(Vector2(44, 2), Vector2(44, -8)))
+	# riviere sur la terrasse puis dans la plaine : l'eau doit tomber
+	for k in 12:
+		keep.call(te.dig(Vector2(47.0, -8.0 - 0.6 * k), Vector2(47.0, -8.6 - 0.6 * k), 1.0))
+	te.settle_water()
+	var up := D.level(47, -8.6)
+	var down := D.level(47, -14.6)
+	check("eau en haut (%.2f) et en bas (%.2f)" % [up, down], up > 2.4 and down > 0.4 and down < 1.3)
+	check("une cascade est nee (%d)" % W.world.eaux.falls.size(), W.world.eaux.falls.size() == natural + 1)
+	check("le courant va vers la chute", D.current(47, -9.6).y < -0.1)
+	check("on ne marche pas dans l'eau creusee", not D.is_ground(47, -14.6))
+	var E := Eaux.new(D)
+	check("des poissons peuvent y vivre", E.kind(Vector2(47, -14.6)) in ["riviere", "etang"] and E.depth(Vector2(47, -14.6)) > 0.3)
+	# la partie enregistree redonne exactement la meme ile
+	var h1 := D.heights.duplicate()
+	var w1 := D.water.duplicate()
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(Jeu.state.world))
+	Jeu._whole_numbers(saved)
+	Jeu.state.world = saved
+	te.load_world()
+	var dh := 0.0
+	var dw := 0.0
+	for k in h1.size():
+		dh = maxf(dh, absf(h1[k] - D.heights[k]))
+		dw = maxf(dw, absf(w1[k] - D.water[k]))
+	check("relief et eau relus a l'identique (%.3f, %.3f)" % [dh, dw], dh < 0.006 and dw < 0.006)
+	# reboucher
+	for k in 12:
+		keep.call(te.fill(Vector2(47.0, -8.0 - 0.6 * k), Vector2(47.0, -8.6 - 0.6 * k), 1.7))
+	te.settle_water()
+	check("l'eau est rebouchee", D.level(47, -14.0) <= IslandData.SEC and W.world.eaux.falls.size() == natural)
+	# la cote ne bouge pas
+	check("la plage garde sa forme", te.cliff(Vector2(-9, 40), Vector2(-9, 40), 2, 1.7).relief.is_empty())
+	# la riviere d'origine se rebouche et se rend
+	keep.call(te.fill(Vector2(8.6, 4), Vector2(8.6, 5), 2.8))
+	check("la riviere d'origine se rebouche", D.level(8.6, 4.5) <= IslandData.SEC)
+	for k in undo.relief:
+		te.set_height(k, int(undo.relief[k]))
+	for k in undo.eau:
+		te.set_water(k, undo.eau[k])
+	te.refresh_keys(undo.relief.keys() + undo.eau.keys())
+	te.settle_water()
+	dh = 0.0
+	dw = 0.0
+	for k in h0.size():
+		dh = maxf(dh, absf(h0[k] - D.heights[k]))
+		dw = maxf(dw, absf(w0[k] - D.water[k]))
+	check("tout annuler rend l'ile d'origine (%.3f, %.3f)" % [dh, dw], dh < 0.001 and dw < 0.001 and Jeu.state.world.relief.is_empty() and Jeu.state.world.eau.is_empty())
+	W.root.queue_free()
+
+
+func t_agrandissement() -> void:
+	## Une île de la version 0.4 grandit sans rien perdre de ce que le joueur a fait.
+	var L: Dictionary = Db.ile
+	var old := Jeu.new_state()
+	old.version = 2
+	old.started = true
+	# la 0.4 n'avait que les premiers éléments ; un arbre a été abattu, un autre planté, un rocher déplacé
+	for k: String in ["arbres", "buissons", "rochers", "fleurs"]:
+		for id: String in old.world[k].keys():
+			if int(id.substr(1)) >= int(L.avant[k]):
+				old.world[k].erase(id)
+	old.world.arbres.erase("a4")
+	old.world.arbres["n2001"] = {"t": "poirier", "x": 1.0, "z": 9.0, "r": 0.0, "s": 1.0, "j": 2}
+	old.world.rochers["r2"] = {"t": "rocher1", "x": -3.0, "z": 9.0, "r": 0.0, "s": 1.0}
+	var d := Jeu._migrate(JSON.parse_string(JSON.stringify(old)))
+	check("arbre abattu : il ne revient pas", not d.world.arbres.has("a4"))
+	check("arbre plante : il reste", d.world.arbres.has("n2001"))
+	check("rocher deplace : il garde sa place", absf(float(d.world.rochers.r2.x) + 3.0) < 0.01)
+	check("les plaines sont boisees (%d arbres)" % d.world.arbres.size(), d.world.arbres.size() > int(L.avant.arbres) + 25)
+	check("les fleurs aussi", d.world.fleurs.size() > int(L.avant.fleurs) + 40)
+	check("la nouvelle est annoncee", d.flags.has("ile_agrandie"))
+	check("une seule fois", Jeu._migrate(d.duplicate(true)).world.hash() == d.world.hash())
+	check("numeros differents pour chaque genre", not d.world.arbres.has("f150") and d.world.fleurs.has("f150"))

@@ -17,6 +17,7 @@ var cap := ""
 var dim := false                     ## image estompée, mais l'élément reste consultable
 var mark := ""                       ## petite icône en coin (nouveau, favori, offert)
 var tint := Color.WHITE
+var shadow := false                  ## silhouette : on devine la forme, pas plus
 
 var _from := Vector2.INF
 var _moved := 0.0
@@ -79,7 +80,7 @@ func _draw() -> void:
 		if cap != "":
 			# l'image laisse la place à sa légende
 			box = Rect2(box.position + Vector2(10, 0), box.size - Vector2(20, 20)) if tint == Color.WHITE else Rect2(box.position - Vector2(0, 8), box.size)
-		draw_texture_rect(tex, box, false, Color(tint, 0.35 if locked or dim else 1.0))
+		draw_texture_rect(tex, box, false, Color(0.05, 0.03, 0.14, 0.22) if shadow else Color(tint, 0.35 if locked or dim else 1.0))
 	if count > 1:
 		var s := "×%d" % count
 		var fs := 22

@@ -10,6 +10,7 @@ signal emote(name: String)
 signal open_bag
 signal open_settings
 signal open_map
+signal open_book
 signal tapped(pos: Vector2)
 signal cam_drag(rel: Vector2)
 signal cam_zoom(factor: float)
@@ -42,6 +43,8 @@ var _songes: Label
 var _level: Control
 var _shown_songes := -1.0
 var _map: Bouton
+var _book: Bouton                    ## carnet : collections, histoires, calendrier, profil…
+var _book_new := 0                   ## nouveautés à voir dans le carnet
 var _clock: PanelContainer
 var _clock_icon: TextureRect
 var _clock_text: Label
@@ -91,6 +94,11 @@ func _ready() -> void:
 	_map.sound = "ui_ouvrir"
 	_map.pressed.connect(func() -> void: open_map.emit())
 	add_child(_map)
+	_book = Bouton.disc("carnet", 88)
+	_book.sound = "ui_ouvrir"
+	_book.pressed.connect(func() -> void: open_book.emit())
+	_book.draw.connect(_draw_new)
+	add_child(_book)
 	_gear = Bouton.disc("reglages", 88)
 	_gear.sound = "ui_ouvrir"
 	_gear.pressed.connect(func() -> void: open_settings.emit())
@@ -130,6 +138,19 @@ func _ready() -> void:
 	Settings.changed.connect(func(_k: String) -> void: _layout())
 	_layout()
 	set_action(null)
+
+
+func set_new(n: int) -> void:
+	## Petite pastille sur le carnet quand il y a quelque chose à y voir.
+	if n != _book_new:
+		_book_new = n
+		_book.queue_redraw()
+
+
+func _draw_new() -> void:
+	if _book_new > 0:
+		_book.draw_circle(Vector2(72, 16), 13, Color.WHITE, true, -1, true)
+		_book.draw_circle(Vector2(72, 16), 10, Style.CORAIL, true, -1, true)
 
 
 func _build_emotes() -> void:
@@ -239,7 +260,8 @@ func _layout() -> void:
 	_emo_panel.reset_size()
 	_emo_panel.position = Vector2(clampf(_emo.position.x - _emo_panel.size.x * 0.5 + 44.0, m.x, w - m.z - _emo_panel.size.x), _emo.position.y - _emo_panel.size.y - 16.0)
 	_gear.position = Vector2(w - m.z - 88.0, m.y)
-	_map.position = _gear.position - Vector2(100, 0)
+	_book.position = _gear.position - Vector2(100, 0)
+	_map.position = _book.position - Vector2(100, 0)
 	_bag.position = _map.position - Vector2(100, 0)
 	_build.position = _bag.position - Vector2(100, 0)
 	_place_purse()
@@ -398,7 +420,7 @@ func _process(delta: float) -> void:
 		_shown_songes = want if _shown_songes < 0.0 or absf(want - _shown_songes) < 1.0 else lerpf(_shown_songes, want, 1.0 - exp(-delta * 9.0))
 		_songes.text = str(roundi(_shown_songes))
 		_level.queue_redraw()
-	_build.visible = Jeu.open("construire")
+	_build.visible = Jeu.open("construire") and not Jeu.away()
 	if absf(_purse.position.x - (_clock.position.x + _clock.size.x + 12.0)) > 1.0:
 		_place_purse()
 	if _fps.visible:

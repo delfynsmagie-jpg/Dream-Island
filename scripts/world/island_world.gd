@@ -9,20 +9,20 @@ const SH_HERBE := preload("res://shaders/herbe.gdshader")
 const SH_FLEUR := preload("res://shaders/fleur.gdshader")
 const SH_OBJET := preload("res://shaders/objet.gdshader")
 const SH_MER := preload("res://shaders/mer.gdshader")
-const SH_DOUCE := preload("res://shaders/eau_douce.gdshader")
-const SH_CASCADE := preload("res://shaders/cascade.gdshader")
 const TEX_ZONES := preload("res://assets/textures/ile_sols.png")
 const TEX_DETAIL := preload("res://assets/textures/sol_details.png")
+const TEX_ROCHE := preload("res://assets/textures/roche.png")
 const TEX_VAGUES := preload("res://assets/textures/eau_vagues.png")
 const TEX_CARTE := preload("res://assets/textures/ile_eau.png")
 const CELL := 18.0
 const FAMILLE := {"cerisier": 1, "sapin": 2, "palmier": 2}    ## saisons : cerisier à part, arbres toujours verts
 const CROWN := 2.0                   ## rayon moyen d'une couronne d'arbre, en mètres
-const GRASS_HALF := 46.0
-const GRASS_CELLS := 6
+const GRASS_HALF := 72.0
+const GRASS_CELLS := 8
 
 var data: IslandData
 var day: DayCycle
+var eaux: EauDouce
 var meshes := {}
 var grass_ok: Callable                  ## faux là où un bâtiment, un chemin ou un champ remplace l'herbe
 var sea_mat: ShaderMaterial
@@ -34,7 +34,7 @@ var bush_mat: ShaderMaterial
 var leaf_far_mat: ShaderMaterial        ## arbres lointains et ombres : sans trou, plus rapide
 var bush_far_mat: ShaderMaterial
 
-var _fresh_mats: Array[ShaderMaterial] = []
+var _water: Array[ShaderMaterial] = []  ## eaux douces de l'île affichée
 var _grass := {}                        ## dalle -> lots d'herbe
 var _grass_mat: ShaderMaterial
 var _density := 0.0
@@ -69,14 +69,41 @@ func _load_meshes() -> void:
 	objet_mat.shader = SH_OBJET
 
 
+func change(d: IslandData) -> void:
+	## Remplace le sol et les eaux par ceux d'une autre île ; la mer et les matières restent.
+	data = d
+	for n in ["Sol", "EauDouce"]:
+		var old := get_node_or_null(n)
+		if old:
+			remove_child(old)
+			old.queue_free()
+	for m in _water:
+		day.water_mats.erase(m)
+	_water.clear()
+	_build_ground()
+	_fresh_water()
+	sea_mat.set_shader_parameter("carte", _map_of("eau"))
+	if _grass_mat:
+		_grass_mat.set_shader_parameter("zones", _map_of("sols"))
+
+
+func _map_of(what: String) -> Texture2D:
+	## Texture de l'île affichée : « sols » (herbe, sable…) ou « eau » (profondeur).
+	if data.id() != "":
+		return load("res://assets/textures/ile_%s_%s.png" % [data.id(), what])
+	return TEX_ZONES if what == "sols" else TEX_CARTE
+
+
 func _build_ground() -> void:
-	var sol: Node3D = load("res://assets/models/ile_sol.glb").instantiate()
+	var sol: Node3D = load("res://assets/models/ile_sol.glb" if data.id() == "" else "res://assets/models/ile_%s_sol.glb" % data.id()).instantiate()
 	sol.name = "Sol"
-	var mat := ShaderMaterial.new()
-	mat.shader = SH_SOL
-	mat.set_shader_parameter("zones", TEX_ZONES)
-	mat.set_shader_parameter("detail", TEX_DETAIL)
-	sol_mat = mat
+	if sol_mat == null:
+		sol_mat = ShaderMaterial.new()
+		sol_mat.shader = SH_SOL
+		sol_mat.set_shader_parameter("detail", TEX_DETAIL)
+		sol_mat.set_shader_parameter("roche", TEX_ROCHE)
+	var mat := sol_mat
+	mat.set_shader_parameter("zones", _map_of("sols"))
 	for m: MeshInstance3D in sol.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = mat
 		m.layers = 1 | 2
@@ -109,25 +136,19 @@ func _build_water() -> void:
 		q.position = Vector3(r.get_center().x, 0.0, r.get_center().y)
 		q.material_override = sea_mat
 		add_child(q)
-	var eau: Node3D = load("res://assets/models/ile_eau.glb").instantiate()
-	eau.name = "EauDouce"
-	var foot: Array = data.layout.cascade.pied
-	for m: MeshInstance3D in eau.find_children("*", "MeshInstance3D", true, false):
-		var mat := ShaderMaterial.new()
-		if String(m.name) == "cascade":
-			mat.shader = SH_CASCADE
-		else:
-			mat.shader = SH_DOUCE
-			mat.set_shader_parameter("courant", 0.0 if String(m.name) in ["bassin", "source"] else 0.62)
-			if String(m.name) in ["bassin", "riviere"]:
-				mat.set_shader_parameter("chute", Vector3(foot[0], foot[1], foot[2]))
-			_fresh_mats.append(mat)
-		mat.set_shader_parameter("vagues", TEX_VAGUES)
-		m.material_override = mat
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		day.water_mats.append(mat)
-	add_child(eau)
+	_fresh_water()
 	day.water_mats.append(sea_mat)
+
+
+func _fresh_water() -> void:
+	## Rivières, bassins et cascades : calculés à partir du niveau d'eau de chaque point.
+	eaux = EauDouce.new()
+	eaux.name = "EauDouce"
+	add_child(eaux)
+	eaux.setup(data, TEX_VAGUES)
+	for m: ShaderMaterial in [eaux.mat, eaux.fall_mat]:
+		_water.append(m)
+		day.water_mats.append(m)
 
 
 func ground_pos(x: float, z: float) -> Vector3:
@@ -181,7 +202,7 @@ func build_grass(density: float) -> void:
 	if _grass_mat == null:
 		_grass_mat = ShaderMaterial.new()
 		_grass_mat.shader = SH_HERBE
-		_grass_mat.set_shader_parameter("zones", TEX_ZONES)
+		_grass_mat.set_shader_parameter("zones", _map_of("sols"))
 		_grass_mat.set_shader_parameter("detail", TEX_DETAIL)
 	for cx in GRASS_CELLS:
 		for cz in GRASS_CELLS:

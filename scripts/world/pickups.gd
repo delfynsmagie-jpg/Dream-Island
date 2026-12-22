@@ -69,12 +69,14 @@ func refresh() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.day * 17 + 5
 	var L := world.data.layout
-	_spread(rng, L.rivage, 17, SHORE, "rivage", st)
-	_spread(rng, L.trouvailles, 13, DROPS, "trouvailles", st)
+	var loot: Dictionary = Voyages.ILES[world.data.id()].butin if world.data.id() != "" else {}
+	var more := 6 if not Jeu.away() and Mairie.has("plage") else 0
+	_spread(rng, L.rivage, int(loot.get("rivage_n", 17 + more)), loot.get("rivage", SHORE), "rivage", st)
+	_spread(rng, L.trouvailles, int(loot.get("trouvailles_n", 22)), loot.get("trouvailles", DROPS), "trouvailles", st)
 	var mush := []
 	for m in L.champignons:
 		mush.append([m.x, m.z])
-	_spread(rng, mush, 5, [["champignon", 1]], "champignons", st)
+	_spread(rng, mush, int(loot.get("champignons_n", 5)), [["champignon", 1]], "champignons", st)
 	for id in nature.trees:
 		hang_fruits(id)
 
@@ -233,12 +235,12 @@ func shake(it: Interactable, player_pos: Vector3) -> String:
 		rng.seed = hash("%s|%d|%d" % [id, int(Jeu.monde.graine), Clock.day])
 		var r := rng.randf()
 		var got := ""
-		var star := 0.90 if not Jeu.open("poussiere") else 0.82
+		var star := (0.90 if not Jeu.open("poussiere") else 0.82) - (0.06 if Mairie.has("ciel") else 0.0)
 		if Clock.is_between(20.5, 5.0) and r > star:
 			got = "poussiere_etoile"
-		elif kind == "sapin" and r < 0.45:
+		elif kind == "sapin" and r < 0.75:
 			got = "branche"
-		elif kind == "cerisier" and r < 0.40:
+		elif kind == "cerisier" and r < 0.72:
 			got = "cerise" if r < 0.22 else "branche"
 		if got != "":
 			let_fall(got, top, t.global_position, player_pos)
@@ -270,6 +272,7 @@ func chop(it: Interactable, player_pos: Vector3) -> String:
 		return "Cet arbre a assez donné pour aujourd'hui."
 	Jeu.monde.pris.bois[id] = int(Jeu.monde.pris.bois.get(id, 0)) + 1
 	let_fall("bois", t.global_position + Vector3(0, 0.9, 0), t.global_position, player_pos, WOOD_HITS - wood_left(id), WOOD_HITS)
+	Jeu.stat("bois")
 	Jeu.gain(1)
 	return ""
 
@@ -290,7 +293,7 @@ func mine(it: Interactable, player_pos: Vector3) -> String:
 	Jeu.monde.pris.rochers[id] = n + 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%d|%d|%d" % [id, int(Jeu.monde.graine), Clock.day, n])
-	let_fall(draw(rng, ROCK), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
+	let_fall(draw(rng, ROCK if world.data.id() == "" else Voyages.ILES[world.data.id()].butin.rochers), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
 	Jeu.gain(1)
 	return ""
 

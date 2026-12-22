@@ -13,7 +13,7 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 2
+const VERSION := 3
 const BAG_SIZE := 24
 const STACK := 99
 const LEVEL_MAX := 30
@@ -28,6 +28,21 @@ var slot := ""                       ## suffixe de fichier : « » pour la vraie
 var monde: Dictionary:
 	get:
 		return visite if not visite.is_empty() else state.world
+
+
+func away() -> bool:
+	## Vrai quand on n'est pas sur sa propre île (île rêvée ou visite chez un ami).
+	return not visite.is_empty()
+
+
+func dream() -> bool:
+	## Vrai sur une île rêvée : on y cueille, on y pêche, mais on n'y bâtit pas.
+	return visite.has("reve")
+
+
+func guest() -> bool:
+	## Vrai chez un ami : ses affaires sont à lui.
+	return away() and not dream()
 
 
 static func new_state() -> Dictionary:
@@ -123,8 +138,41 @@ func _migrate(d: Dictionary) -> Dictionary:
 		d.eclats = mini(80, int(d.get("stats", {}).get("picked", 0)) + int(d.get("friends", {}).get("aubin", 0)))
 	_fill(d, base)
 	_fill(d.world, Monde.vide(1))
+	if int(d.get("version", 1)) < 3:
+		# certaines recettes sont devenues secrètes : on ne retire rien à qui les connaissait déjà
+		var lv := 1
+		for l in range(1, LEVEL_MAX + 1):
+			if int(d.eclats) >= threshold(l):
+				lv = l
+		for id: String in Db.secretes:
+			if not Db.items[id].has("saison") and lv >= int(Db.recettes[id].niv) and not d.recettes.has(id):
+				d.recettes.append(id)
+		_give_bench(d)
+		if d.get("started", false):
+			Monde.agrandir(d.world)
+			d.flags["ile_agrandie"] = 1
 	d.version = VERSION
 	return d
+
+
+func _give_bench(d: Dictionary) -> void:
+	## Jusqu'à la version 0.4, aucun établi n'attendait le joueur : on en pose un devant la maison.
+	var lists: Array = [d.world.poses]
+	for k in d.world.maison.pieces:
+		lists.append(d.world.maison.pieces[k].get("poses", {}))
+	var free := true
+	for l: Dictionary in lists:
+		for id in l:
+			if l[id].i == "etabli":
+				return
+			if l == d.world.poses and Vector2(l[id].x, l[id].z).distance_to(Vector2(-14.8, 0.0)) < 1.6:
+				free = false
+	if int(d.reserve.get("etabli", 0)) > 0:
+		return
+	if free:
+		Monde.poser(d.world.poses, d.world, "etabli", -14.8, 0.0, 22.0)
+	else:
+		d.reserve["etabli"] = 1
 
 
 func _whole_numbers(v: Variant) -> void:
@@ -394,10 +442,29 @@ func knows(id: String) -> bool:
 		return false
 	if state.recettes.has(id):
 		return true
+	if Db.secretes.has(id):
+		return false
 	var it: Dictionary = Db.items.get(id, {})
 	if it.get("style", "") != "":
 		return state.styles.has(it.style) or level() >= int(Db.styles[it.style].niv)
 	return not it.has("saison") and level() >= int(r.niv)
+
+
+func learn(id: String) -> bool:
+	## Apprend une recette ; faux si elle était déjà connue.
+	if not Db.recettes.has(id) or knows(id):
+		return false
+	state.recettes.append(id)
+	stat("recettes")
+	return true
+
+
+func learn_from(source: String) -> String:
+	## Première recette secrète de cette source que l'on ne connaît pas encore ; « » s'il n'y en a plus.
+	for id: String in Db.secretes:
+		if Db.secretes[id].s == source and learn(id):
+			return id
+	return ""
 
 
 # --- amitié, quêtes, souvenirs ----------------------------------------------------------------
@@ -412,7 +479,7 @@ func hearts(who: String) -> int:
 
 func hearts_max() -> int:
 	## Le sixième cœur s'ouvre au niveau 19.
-	return 6 if level() >= 19 else 5
+	return 6 if level() >= 11 else 5
 
 
 func add_friendship(who: String, pts: int) -> void:

@@ -15,13 +15,13 @@ const PIECES := {
 ## agrandissements proposés par Kaki : niveau de maison -> songes, matériaux, niveau d'île, texte
 const TRAVAUX := [
 	{}, {},
-	{"nom": "Un salon plus grand", "prix": 600, "mat": {"bois": 12, "caillou": 8}, "niv": 7},
-	{"nom": "Une cuisine", "prix": 900, "mat": {"bois": 14, "argile": 8}, "niv": 8},
-	{"nom": "Une chambre", "prix": 1200, "mat": {"bois": 18, "fibre": 10}, "niv": 9},
-	{"nom": "Une salle de bain", "prix": 1500, "mat": {"argile": 18, "minerai": 3}, "niv": 11},
-	{"nom": "Un bureau", "prix": 1900, "mat": {"bois": 22, "minerai": 4}, "niv": 13},
-	{"nom": "Une cave", "prix": 2400, "mat": {"caillou": 34, "bois": 12}, "niv": 15},
-	{"nom": "Un grenier", "prix": 3000, "mat": {"bois": 34, "cristal": 2}, "niv": 17},
+	{"nom": "Un salon plus grand", "prix": 250, "mat": {"bois": 8, "caillou": 6}, "niv": 2},
+	{"nom": "Une cuisine", "prix": 450, "mat": {"bois": 10, "argile": 4}, "niv": 3},
+	{"nom": "Une chambre", "prix": 650, "mat": {"bois": 14, "fibre": 8}, "niv": 4},
+	{"nom": "Une salle de bain", "prix": 900, "mat": {"argile": 12, "minerai": 2}, "niv": 5},
+	{"nom": "Un bureau", "prix": 1200, "mat": {"bois": 18, "minerai": 3}, "niv": 6},
+	{"nom": "Une cave", "prix": 1600, "mat": {"caillou": 26, "bois": 12}, "niv": 7},
+	{"nom": "Un grenier", "prix": 2000, "mat": {"bois": 28, "cristal": 1}, "niv": 8},
 ]
 
 

@@ -50,9 +50,12 @@ func entries(t: String) -> Array:
 		if it.type == "outil" and Jeu.has_tool(id) or it.type == "amelioration" and int(Jeu.state.bag_size) >= int(it.sac):
 			continue
 		var known := Jeu.knows(id)
+		var secret: bool = Db.secretes.has(id) and not known
 		var next: bool = int(Db.recettes[id].niv) <= lv + 2 and it.get("style", "") == "" and not it.has("saison")
-		if known or next:
-			out.append({"id": id, "tex": Db.icon(id), "verrou": not known, "cap": "" if known else "Niv. %d" % int(Db.recettes[id].niv), "marque": "valider" if known and Jeu.has_all(Db.recettes[id].mat) else "", "k": 0 if known else 1})
+		if secret and place != "livre":
+			continue                     # à l'établi, on ne montre que ce que l'on peut bientôt faire
+		if known or next or secret:
+			out.append({"id": id, "tex": Db.icon(id), "verrou": not known and not secret, "ombre": secret, "cap": "" if known else ("Secrète" if secret else "Niv. %d" % int(Db.recettes[id].niv)), "marque": "valider" if known and Jeu.has_all(Db.recettes[id].mat) else "", "k": 0 if known else (2 if secret else 1)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a.k != b.k:
 			return a.k < b.k
@@ -71,9 +74,29 @@ func choose(id: String) -> void:
 	super(id)
 
 
+static func hint(id: String) -> String:
+	## Où se découvre une recette secrète, sans tout révéler.
+	var s: String = Db.secretes[id].s
+	var k := s.get_slice(":", 1)
+	match s.get_slice(":", 0):
+		"bouteille":
+			return "Une bouteille à la mer en garde le plan."
+		"ami":
+			return "%s la confie à ses vrais amis." % Db.habitants[k].nom if Jeu.flag("rencontre_" + k) else "Quelqu'un que tu ne connais pas encore la garde."
+		"fete":
+			return "On l'apprend pendant une fête : %s." % Db.evenements[k].nom
+		"musee":
+			return "Quasar l'offre quand le musée compte %s pièces." % k
+		"ile":
+			return "Gravée sur une pierre, loin d'ici : %s." % Voyages.ILES[k].nom
+	return ""
+
+
 func sheet(id: String) -> Dictionary:
 	if id.begins_with("travaux"):
 		return _works_sheet(int(id.trim_prefix("travaux")))
+	if Db.secretes.has(id) and not Jeu.knows(id):
+		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Recette secrète", "sous": Fiche.RARETE[Db.rarity_of(id)], "desc": hint(id)}
 	var it: Dictionary = Db.items[id]
 	var r: Dictionary = Db.recettes[id]
 	var known := Jeu.knows(id)
@@ -94,7 +117,10 @@ func sheet(id: String) -> Dictionary:
 		under = "Style %s" % Db.styles[it.style].nom.to_lower() if it.get("style", "") != "" else ("Tu en as %d en réserve" % have if have > 0 else "")
 	elif it.type == "plat":
 		under = "%s, %d min" % [Effets.NOMS[it.effet[0]][0], int(it.effet[1])] if it.has("effet") else "Se vend %d songes" % int(it.valeur)
-	return {"tex": Db.icon(id), "teinte": Color.WHITE if known else Color(1, 1, 1, 0.4), "nom": it.nom, "sous": under, "desc": it.desc, "lignes": LivrePanel.need_lines(need), "boutons": b}
+	var lines := LivrePanel.need_lines(need)
+	if Db.rarity_of(id) > 0:
+		lines.append([Style.icon("etoile"), "Recette %s" % String(Fiche.RARETE[Db.rarity_of(id)]).to_lower(), true, [Style.NUIT_DOUX, Style.CIEL, Style.LAVANDE, Color("#f2b33d")][Db.rarity_of(id)]])
+	return {"tex": Db.icon(id), "teinte": Color.WHITE if known else Color(1, 1, 1, 0.4), "nom": it.nom, "sous": under, "desc": it.desc, "lignes": lines, "boutons": b}
 
 
 func _more() -> void:

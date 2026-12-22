@@ -10,7 +10,7 @@ const MOBILIER := [
 	["lampadaire", -7.2, 3.9, 200.0], ["lampadaire", 3.6, 2.4, 170.0], ["lampadaire", 13.6, -0.6, 0.0], ["lampadaire", -11.4, 13.0, 90.0],
 	["lampadaire", -10.6, 27.0, 90.0], ["lampadaire", -27.6, -9.0, 60.0],
 	["banc", -1.4, 3.7, 186.0], ["banc", 1.6, -5.4, 156.0], ["banc", -12.9, 25.0, 25.0], ["banc", -16.4, -31.4, 238.0],
-	["panneau", -7.9, 4.9, 20.0], ["cloture", -19.6, 0.4, 100.0], ["cloture", -19.4, -1.0, 96.0], ["cloture", -18.7, 2.4, 40.0],
+	["etabli", -14.8, 0.0, 22.0], ["panneau", -7.9, 4.9, 20.0], ["cloture", -19.6, 0.4, 100.0], ["cloture", -19.4, -1.0, 96.0], ["cloture", -18.7, 2.4, 40.0],
 ]
 ## pièce du premier matin : objet, x, z, angle, couleur, hauteur
 const CHAMBRE := [
@@ -24,7 +24,7 @@ static func vide(graine: int) -> Dictionary:
 	return {
 		"graine": graine, "n": 1000, "nom": "",
 		"arbres": {}, "fleurs": {}, "buissons": {}, "rochers": {}, "poses": {}, "batiments": {}, "ponts": {},
-		"chemins": {}, "relief": {}, "champs": {},
+		"chemins": {}, "relief": {}, "eau": {}, "champs": {},
 		"maison": {"niveau": 1, "pieces": {}},
 		"pris": PRIS.duplicate(true),
 	}
@@ -36,15 +36,23 @@ static func nouveau(graine: int) -> Dictionary:
 	var w := vide(graine)
 	for i in L.arbres.size():
 		var t: Dictionary = L.arbres[i]
+		if t.t == "-":
+			continue                     # place vide : l'élément a disparu quand l'île a grandi
 		w.arbres["a%d" % i] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
 	for i in L.buissons.size():
 		var t: Dictionary = L.buissons[i]
+		if t.t == "-":
+			continue
 		w.buissons["b%d" % i] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
 	for i in L.rochers.size():
 		var t: Dictionary = L.rochers[i]
+		if t.t == "-":
+			continue
 		w.rochers["r%d" % i] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
 	for i in L.fleurs.size():
 		var f: Dictionary = L.fleurs[i]
+		if f.t == "-":
+			continue
 		w.fleurs["f%d" % i] = {"t": f.t, "c": int(f.c), "x": f.x, "z": f.z}
 	for m in MOBILIER:
 		poser(w.poses, w, m[0], m[1], m[2], m[3])
@@ -53,6 +61,23 @@ static func nouveau(graine: int) -> Dictionary:
 	for m in CHAMBRE:
 		poser(w.maison.pieces.salon.poses, w, m[0], m[1], m[2], m[3], m[4], m[5])
 	return w
+
+
+static func agrandir(w: Dictionary) -> void:
+	## Une île d'avant l'agrandissement reçoit les arbres, fleurs et rochers des nouvelles plaines.
+	var L: Dictionary = Db.ile
+	for k: String in ["arbres", "buissons", "rochers", "fleurs"]:
+		var tag := k.left(1)
+		for i in L[k].size():
+			var t: Dictionary = L[k][i]
+			var id := "%s%d" % [tag, i]
+			if t.t == "-":
+				w[k].erase(id)               # il poussait sur l'ancienne plage
+			elif i >= int(L.avant[k]):
+				w[k][id] = {"t": t.t, "c": int(t.c), "x": t.x, "z": t.z} if k == "fleurs" else {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
+			elif k == "rochers" and i >= int(L.avant[k]) - 4 and w[k].has(id) and Vector2(w[k][id].x, w[k][id].z).distance_to(Vector2(t.x, t.z)) < 6.0:
+				w[k][id].x = t.x
+				w[k][id].z = t.z
 
 
 static func poser(liste: Dictionary, w: Dictionary, objet: String, x: float, z: float, r: float, v := 0, h := 0.0) -> String:

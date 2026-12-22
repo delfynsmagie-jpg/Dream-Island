@@ -38,6 +38,15 @@ var bugs: Insectes
 var digs: Fouilles
 var quests: Missions
 var mail: Courrier
+var trade: Commerce
+var museum: Musee
+var events: Evenements
+var race: Course
+var leisure: Loisirs
+var goals: Progres
+var travel: Voyages
+var town: Mairie
+var guide: Guide
 var voile: Voile
 var hud: Hud
 var box: DialogueBox
@@ -194,8 +203,17 @@ func _build_systems() -> void:
 	digs = Fouilles.new()
 	quests = Missions.new()
 	mail = Courrier.new()
+	trade = Commerce.new()
+	museum = Musee.new()
+	events = Evenements.new()
+	race = Course.new()
+	leisure = Loisirs.new()
+	goals = Progres.new()
+	travel = Voyages.new()
+	town = Mairie.new()
+	guide = Guide.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [chantier, meteo, folk, garden, fishing, bugs, digs, quests, mail]:
+	for s: Systeme in [chantier, meteo, folk, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -261,6 +279,7 @@ func _build_ui() -> void:
 	hud.open_bag.connect(func() -> void: _open_bag())
 	hud.open_settings.connect(_open_settings)
 	hud.open_map.connect(_open_map)
+	hud.open_book.connect(_open_book)
 	hud.second_pressed.connect(_on_second)
 	hud.open_build.connect(func() -> void: chantier.open())
 	hud.tapped.connect(_on_tap)
@@ -287,10 +306,14 @@ func _warm_up() -> void:
 	cam.pitch = 0.9
 	cam.snap()
 	var parts: Array[Node3D] = []
+	var same: Array[Node3D] = []         # touffes d'herbe : une seule matière, inutile de les découvrir une à une
 	for n in world.get_children() + places.get_children():
 		if n is Node3D and not n is Light3D and n != places and n.visible and not n.is_queued_for_deletion():
 			n.visible = false
-			parts.append(n)
+			if n is MultiMeshInstance3D and n.material_override == world._grass_mat:
+				same.append(n)
+			else:
+				parts.append(n)
 	var views := [[Vector3(-9, 7, 24), Vector3(-9, 0, 0)], [Vector3(30, 9, 14), Vector3(10, 1, 0)], [Vector3(-12, 16, -22), Vector3(-19, 8, -33)]]
 	cam.set_shot(views[0][0], views[0][1], 60.0)
 	cam.shot_now()
@@ -298,6 +321,9 @@ func _warm_up() -> void:
 		parts[i].visible = true
 		voile.loading(lerpf(0.58, 0.84, float(i + 1) / parts.size()))
 		await _frames(1)
+	for n in same:
+		n.visible = true
+	await _frames(1)
 	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note"]:
 		fx.burst(k, player.global_position + Vector3(0, 0.6, 0), 2)
 	for v in views:
@@ -360,6 +386,7 @@ func _on_setting(key: String) -> void:
 
 func _show_title() -> void:
 	mode = Mode.TITRE
+	news.clear()
 	Clock.running = false
 	_leave_room_now()
 	player.visible = false
@@ -378,6 +405,7 @@ func _show_title() -> void:
 	t.resume.connect(_resume)
 	t.start_new.connect(_create)
 	t.settings.connect(_open_settings)
+	t.showcase.connect(_visit_showcase)
 	layer.add_child(t)
 	panel = t
 	await _frames(2)
@@ -401,6 +429,23 @@ func _resume() -> void:
 	panel = null
 	await _enter_play(true)
 	await _frames(2)
+	await voile.open()
+	_start_controls()
+
+
+func _visit_showcase() -> void:
+	## L'île vitrine : tout y est déjà construit, pour se promener et donner des idées. La vraie partie n'est pas touchée.
+	Son.play("quete", -8.0)
+	await voile.close()
+	mode = Mode.CINEMATIQUE
+	panel = null
+	Jeu.use_slot("_vitrine")
+	Vitrine.prepare()
+	Clock.hour = 10.0
+	Clock.day = int(Jeu.state.day)
+	await _enter_play(false)
+	await _frames(2)
+	await voile.say("Une île rêvée jusqu'au bout. Promène-toi, tout est ouvert.", 1.8)
 	await voile.open()
 	_start_controls()
 
@@ -752,19 +797,18 @@ func _update_ambience(now: bool) -> void:
 		Son.ambience(soft)
 		return
 	var p := player.pos2()
-	var r := p.length()
-	var foot: Array = data.layout.cascade.pied
-	var c := Vector2(foot[0], foot[2]).distance_to(p)
-	var camp: Dictionary = data.layout.camp
+	var c := world.eaux.nearest_fall(p)
+	# une île rêvée n'a pas de feu de camp
+	var camp: Dictionary = data.layout.get("camp", {"x": 999.0, "z": 999.0})
 	var fire := Vector2(camp.x, camp.z).distance_to(p)
 	var river := 0.0
 	for a in 8:
 		for d in [2.5, 6.0]:
 			var q: Vector2 = p + Vector2.from_angle(a * TAU / 8.0) * d
-			if data.zone(q.x, q.y) == IslandData.Zone.EAU and q.length() < 32.0:
+			if data.level(q.x, q.y) > IslandData.SEC:
 				river += 0.16 if d < 3.0 else 0.07
 	var amb := {
-		"vagues": clampf(0.18 + smoothstep(18.0, 38.0, r) * 0.82, 0.0, 1.0),
+		"vagues": clampf(0.18 + smoothstep(28.0, 6.0, data.shore(p.x, p.y)) * 0.82, 0.0, 1.0),
 		"oiseaux": birds * 0.75, "grillons": crickets * 0.62,
 		"riviere": clampf(river, 0.0, 0.75), "cascade": smoothstep(17.0, 3.0, c) * 0.9,
 		"feu": smoothstep(8.0, 1.2, fire) * 0.9,
@@ -959,8 +1003,6 @@ func _act(i: Interactable) -> void:
 			_open_panel(LecturePanel.new("Pancarte", Db.dialogues.panneau))
 		"telescope":
 			_telescope(i)
-		"barque":
-			_narrate([Db.dialogues.barque])
 		"pierre":
 			_touch_stone(i)
 		"lampe":
@@ -1250,7 +1292,9 @@ func _on_emote(n: String) -> void:
 	if n == "dance":
 		Jeu.stat("danses")
 	await _wait(0.6)
-	folk.react(n)
+	var with := folk.react(n)
+	if n == "dance":
+		events.danced(with)
 
 
 # --- maison -----------------------------------------------------------------------------------
@@ -1493,6 +1537,14 @@ func _open_map() -> void:
 		return
 	var p := CartePanel.new()
 	var L := data.layout
+	if data.id() != "":
+		p.show_dream(data.id())
+		p.places = [["Ponton", Vector2(L.ponton.x, float(L.ponton.z) + 4.0), "ancre"], ["Pierre du Rêveur", Vector2(L.stele[0], L.stele[1]), "livre"]]
+		p.player_pos = player.pos2()
+		p.player_dir = player.dir
+		_open_panel(p)
+		return
+	p.changes = terrain.map_image()
 	p.places = [["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"], ["Ponton", Vector2(L.ponton.x, 33.0), "ancre"]]
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
@@ -1501,6 +1553,49 @@ func _open_map() -> void:
 	p.player_dir = player.dir
 	p.friends = folk.on_map()
 	_open_panel(p)
+
+
+func _open_book() -> void:
+	## Le carnet, puis la page choisie.
+	if mode != Mode.JEU or _busy:
+		return
+	var p := CarnetPanel.new()
+	p.badges = goals.news_count()
+	p.go.connect(open_page)
+	_open_panel(p)
+
+
+func open_page(what: String) -> void:
+	## Une page du carnet. La page de garde se referme en même temps que celle-ci s'ouvre.
+	var p: Panneau
+	match what:
+		"carte":
+			panel = null
+			_start_controls()
+			_open_map()
+			return
+		"reglages":
+			panel = null
+			_start_controls()
+			_open_settings()
+			return
+		"guide":
+			p = GuidePanel.new()
+		"histoires", "objectifs", "succes":
+			p = HistoiresPanel.new(what)
+		"collections":
+			p = CollectionsPanel.new()
+		"recettes":
+			p = EtabliPanel.new("livre")
+		"calendrier":
+			p = CalendrierPanel.new()
+		"habitants":
+			p = HabitantsPanel.new()
+		"profil":
+			p = ProfilPanel.new()
+	if p:
+		goals.seen(what)
+		_open_panel(p)
 
 
 func _open_settings() -> void:
@@ -1533,7 +1628,16 @@ func _back_to_title() -> void:
 	panel = null
 	if player.sitting:
 		player.stand_up()
-	Jeu.has_save = Jeu.load_game()
+	if inside:
+		_leave_room_now()
+	if Jeu.away():
+		Jeu.visite = {}
+		await travel.show_island("")
+	if Jeu.slot != "":
+		Jeu.use_slot("")
+		await load_island()
+	else:
+		Jeu.has_save = Jeu.load_game()
 	if not Jeu.has_save:
 		# partie effacée : le titre montre à nouveau l'île du premier matin
 		_leave_room_now()
@@ -1679,6 +1783,9 @@ func dialogue_panel(p: Panneau, after: String) -> void:
 		panel = null
 		if talk_with == null:
 			return
+		if p.get_meta("part", false):
+			dlg._finish()                # on part jouer ou voyager : la conversation s'arrête là
+			return
 		_open_box()
 		dlg.say_once(after, "content", "nod")
 		_show_node())
@@ -1710,6 +1817,8 @@ func _give(id: String) -> void:
 	_float_icon(tex, (player.global_position + talk_with.global_position) * 0.5 + Vector3(0, 0.75, 0))
 	await _wait(0.55)
 	var g := dlg.give(id)
+	# les goûts découverts s'inscrivent dans le carnet
+	Jeu.state.habitants.get_or_add(talk_with.id, {}).get_or_add("gouts", {})[id] = g
 	if g == "adore":
 		fx.burst("coeur", talk_with.global_position + Vector3(0, 1.25, 0), 14)
 	elif g == "aime":
@@ -1867,8 +1976,16 @@ func _refresh_goal() -> void:
 			t = "Toucher l'étoile en haut de la falaise (chemin de l'ouest)"
 		"reveillee":
 			t = "Annoncer la nouvelle à Aubin"
+	if travel and data.id() != "":
+		t = travel.goal_text()
+		hud.set_goal(t)
+		return
+	if events and events.goal_text() != "":
+		t = events.goal_text()
 	if t == "":
 		t = Missions.goal_text()
+	if t == "":
+		t = Guide.goal_text()
 	hud.set_goal(t)
 
 
@@ -1891,6 +2008,9 @@ func _on_friendship(who: String, pts: int, gained: int) -> void:
 
 
 func _on_new_day(_d: int) -> void:
+	if Jeu.away():
+		travel.late = true               # l'île de la maison attend le retour du joueur pour changer de jour
+		return
 	Jeu.state.stats.days += 1
 	pickups.new_day()
 	for id in batiments.new_day():
@@ -1909,7 +2029,8 @@ func _on_level_up(l: int) -> void:
 	Son.play("niveau", -4.0)
 	var gains := []
 	for g: Dictionary in Db.niveaux[l - 1].gains:
-		gains.append([Style.icon(g.i) if ResourceLoader.exists("res://assets/icons/%s.png" % g.i) else Style.icon("etoile"), g.t])
+		var tex: Texture2D = CourrierPanel.face(g.i) if Db.habitants.has(g.i) else (Style.icon(g.i) if ResourceLoader.exists("res://assets/icons/%s.png" % g.i) else Style.icon("etoile"))
+		gains.append([tex, g.t])
 	news.push("Niveau %d : %s" % [l, Db.niveaux[l - 1].titre], Style.icon("etoile"), gains, Style.SOLEIL)
 
 
@@ -1938,7 +2059,9 @@ func save() -> void:
 	if not Jeu.state.started or mode in [Mode.TITRE, Mode.CREATION, Mode.CHARGEMENT]:
 		return
 	Jeu.state.inside = room.lieu if inside else ""
-	if not inside:
+	if Jeu.away():
+		Jeu.state.pos = [places.pier.x, places.pier.y - 1.6]   # en voyage, on reprendra au ponton de la maison
+	elif not inside:
 		var p := _seat_from if player.sitting else player.pos2()
 		Jeu.state.pos = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
 	else:

@@ -147,20 +147,20 @@ static func progress(id: String) -> Array:
 				out.append([Style.icon("valider"), LABELS.get(g[k][0], g[k][0]), clampi(n, 0, int(g[k][1])), int(g[k][1])])
 			"poser":
 				var n := 0
-				for id_ in Jeu.monde.poses:
-					var it: Dictionary = Db.items.get(Jeu.monde.poses[id_].i, {})
+				for id_ in Jeu.state.world.poses:
+					var it: Dictionary = Db.items.get(Jeu.state.world.poses[id_].i, {})
 					if g[k][0] == "assise_dehors" and it.has("assise") or g[k][0] == "lumiere_dehors" and it.has("lum"):
 						n += 1
 				out.append([Style.icon("meuble" if g[k][0] == "assise_dehors" else "ampoule"), "Sièges dehors" if g[k][0] == "assise_dehors" else "Lumières dehors", mini(n, int(g[k][1])), int(g[k][1])])
 			"chemin":
 				var n := 0
-				for c in Jeu.monde.chemins:
-					n += 1 if int(Jeu.monde.chemins[c]) != Terrain.ERASER else 0
+				for c in Jeu.state.world.chemins:
+					n += 1 if int(Jeu.state.world.chemins[c]) != Terrain.ERASER else 0
 				out.append([Style.icon("chemin"), "Chemin tracé", mini(n, int(g[k])), int(g[k])])
 			"decor":
 				var n := 0
-				for p in Jeu.monde.maison.pieces:
-					n += Jeu.monde.maison.pieces[p].poses.size()
+				for p in Jeu.state.world.maison.pieces:
+					n += Jeu.state.world.maison.pieces[p].poses.size()
 				out.append([Style.icon("meuble"), "Meubles posés", mini(n, int(g[k])), int(g[k])])
 	return out
 

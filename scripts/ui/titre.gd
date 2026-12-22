@@ -5,6 +5,7 @@ extends Control
 signal start_new
 signal resume
 signal settings
+signal showcase
 
 var _logo: TextureRect
 var _box: VBoxContainer
@@ -40,6 +41,12 @@ func _ready() -> void:
 	n.sound = "ui_valider"
 	n.pressed.connect(_ask_new)
 	_add(n)
+	var v := Bouton.pill("Visiter l'île modèle", Color(Style.CREME, 0.92), "carte", 23)
+	v.name = "Vitrine"
+	v.ink = Style.NUIT
+	v.sound = "ui_valider"
+	v.pressed.connect(func() -> void: _leave(showcase))
+	_add(v)
 	_gear = Bouton.disc("reglages", 88)
 	_gear.sound = "ui_ouvrir"
 	_gear.pressed.connect(func() -> void: settings.emit())
@@ -66,8 +73,9 @@ func _layout() -> void:
 	_logo.position = Vector2(cx - lw * 0.5, size.y * 0.07)
 	_logo.pivot_offset = _logo.size * 0.5
 	var top := _logo.position.y + _logo.size.y
-	_box.size = Vector2(lw, 190)
-	_box.position = Vector2(cx - lw * 0.5, top + (size.y - m.w - 30.0 - top - 190.0) * 0.5)
+	var bh := _box.get_combined_minimum_size().y
+	_box.size = Vector2(lw, bh)
+	_box.position = Vector2(cx - lw * 0.5, minf(top + maxf(0.0, (size.y - m.w - 24.0 - top - bh) * 0.5), size.y - m.w - 24.0 - bh))
 	_gear.position = Vector2(size.x - m.z - 88, m.y)
 	_ver.position = Vector2(m.x, size.y - m.w - 22)
 

@@ -205,7 +205,7 @@ func _id(i: int, j: int) -> int:
 func build_grid() -> void:
 	## Graphe des déplacements, une case par mètre. Chaque liaison est vérifiée : on ne traverse ni
 	## rambarde, ni clôture, ni marche trop haute, même quand l'obstacle est plus fin qu'une case.
-	_half = int(data.size * 0.5 - 30)
+	_half = 75 if data.id() == "" else 50
 	_width = _half * 2 + 1
 	_astar.clear()
 	_astar.reserve_space(_width * _width)

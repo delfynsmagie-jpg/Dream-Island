@@ -21,7 +21,7 @@
    "Peut-être que nos fleurs sont encore les siennes."
   ],
   "recette": "",
-  "niv": 8
+  "niv": 4
  },
  "reveurs_3": {
   "titre": "Les Rêveurs, tome 3",
@@ -33,7 +33,7 @@
    "Si tu lis ces lignes, regarde tes mains. Elles ont de la terre sous les ongles ? Alors tu as compris."
   ],
   "recette": "",
-  "niv": 20
+  "niv": 12
  },
  "cuisine": {
   "titre": "Ce que dit la marmite",
@@ -129,7 +129,7 @@
    "Et si tu tombes, relève-toi avec une pirouette. Personne ne saura."
   ],
   "recette": "jus_orange",
-  "niv": 18
+  "niv": 10
  },
  "couleurs": {
   "titre": "J'ai peint le vent",

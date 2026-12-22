@@ -130,6 +130,7 @@ func refresh() -> void:
 			c.tex = e.get("tex")
 			c.count = int(e.get("n", 0))
 			c.dim = e.get("verrou", false)
+			c.shadow = e.get("ombre", false)
 			c.cap = e.get("cap", "")
 			c.tint = e.get("teinte", Color.WHITE)
 			c.mark = e.get("marque", "")

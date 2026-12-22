@@ -2,6 +2,12 @@ class_name Annonce
 extends Control
 ## Bandeau de bonne nouvelle (niveau, succès, lettre…) : il glisse du haut, puis s'efface. On peut le toucher pour passer.
 
+## vrai pendant la construction : les nouvelles attendent leur tour au lieu de couvrir les outils
+var hold := false:
+	set(v):
+		hold = v
+		if not hold and _card == null and is_inside_tree():
+			_next()
 var _queue: Array = []
 var _card: PanelContainer
 var _tw: Tween
@@ -25,7 +31,7 @@ func push(title: String, tex: Texture2D, lines: Array = [], tint := Color.WHITE,
 
 
 func _next() -> void:
-	if _queue.is_empty():
+	if _queue.is_empty() or hold:
 		return
 	var d: Array = _queue.pop_front()
 	_card = PanelContainer.new()
@@ -76,7 +82,7 @@ func _next() -> void:
 	var m := Style.safe_margins(self)
 	_card.position = Vector2((size.x - _card.size.x) * 0.5, -_card.size.y - 20.0)
 	_tw = _card.create_tween()
-	_tw.tween_property(_card, "position:y", m.y + 8.0, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw.tween_property(_card, "position:y", m.y + 92.0, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tw.tween_interval(d[4])
 	_tw.tween_callback(_leave)
 

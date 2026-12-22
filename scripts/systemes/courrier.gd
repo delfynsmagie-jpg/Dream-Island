@@ -44,6 +44,9 @@ func load_world() -> void:
 	if not Jeu.flag("lettre_bienvenue") and Jeu.state.started:
 		Jeu.set_flag("lettre_bienvenue")
 		deliver("songes", "Bienvenue", Db.dialogues.lettre)
+	if Jeu.flag("ile_agrandie") and not Jeu.flag("lettre_ile"):
+		Jeu.set_flag("lettre_ile")
+		deliver("aubin", "L'île a grandi !", fill("{nom},\n\nCette nuit, l'île s'est étirée dans son sommeil. Ce matin, il y a deux grandes plaines, une à l'est et une à l'ouest. De la place pour des magasins, des maisons, et même une sieste très longue.\n\nAutre bonne nouvelle : j'ai posé un établi devant ta porte. Tu peux y fabriquer une hache, une pelle, une canne à pêche…\n\nEt dans le mode construction, un nouvel onglet permet de dessiner des falaises et des rivières.\n\nAubin"))
 	_place()
 
 
@@ -66,6 +69,13 @@ func new_day() -> void:
 				Jeu.set_flag("lettre_%s_%s" % [who, h])
 				var g: Array = CADEAUX[who][h]
 				deliver(who, l[h][0], fill(l[h][1]), g[0], int(g[1]))
+				sent += 1
+		# à trois cœurs, chacun confie une recette qu'il ne donne qu'à ses amis
+		if sent < 2 and Jeu.hearts(who) >= 3 and not Jeu.flag("plan_" + who):
+			Jeu.set_flag("plan_" + who)
+			var plan := Jeu.learn_from("ami:" + who)
+			if plan != "":
+				deliver(who, "Un plan rien que pour toi", fill("{nom},\n\n%s\n\nRecette apprise : %s.\n\n%s" % [Db.secretes[plan].mot, Db.item_name(plan), Db.habitants[who].nom]))
 				sent += 1
 	# réponses aux lettres du joueur
 	for a: Dictionary in Jeu.state.get("reponses", []):

@@ -201,6 +201,11 @@ func _wardrobe() -> void:
 		var s := 0.5
 		var dir := Vector3(0.22, 0.10, 1.0)
 		if frames.has(it.slot):
+			if String(it.mesh).begins_with("dos_"):
+				av._put_on_back(it, 0)
+				await _shoot("res://assets/icons/tenue/%s.png" % it.id, 0.86, Vector3(0.0, 0.50, 0), Vector3(-0.35, 0.18, -1.0))
+				av._back.visible = false
+				continue
 			var mi: MeshInstance3D = bodies.get_node(NodePath(it.mesh))
 			mi.visible = true
 			mi.material_override = Avatar.cloth_material(it, 0)

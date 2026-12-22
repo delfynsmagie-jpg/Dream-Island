@@ -1,32 +1,32 @@
 {
  "cles": {
-  "etabli": 2,
-  "construire": 2,
-  "chemins": 3,
-  "boutique": 3,
+  "etabli": 1,
+  "construire": 1,
+  "chemins": 1,
+  "peche": 1,
+  "insectes": 1,
+  "rochers": 1,
+  "fouilles": 1,
+  "relief": 1,
+  "potager": 2,
+  "boutique": 2,
+  "maison2": 2,
+  "musee": 3,
+  "couture": 3,
+  "ponts": 3,
   "jardinerie": 4,
-  "potager": 4,
-  "port": 5,
-  "peche": 5,
-  "insectes": 6,
-  "rochers": 6,
-  "atelier": 7,
-  "maison2": 7,
-  "fouilles": 8,
-  "musee": 8,
-  "cuisine": 8,
-  "ponts": 10,
-  "cafe": 10,
-  "relief": 11,
-  "couture": 12,
-  "voyages": 13,
-  "mairie": 14,
-  "salle_fetes": 16,
-  "loisirs": 18,
-  "bibliotheque": 20,
-  "gare": 22,
-  "kiosque": 24,
-  "poussiere": 17
+  "port": 4,
+  "cuisine": 4,
+  "atelier": 5,
+  "cafe": 6,
+  "voyages": 7,
+  "mairie": 8,
+  "salle_fetes": 9,
+  "loisirs": 10,
+  "poussiere": 10,
+  "bibliotheque": 12,
+  "gare": 13,
+  "kiosque": 15
  },
  "liste": [
   {
@@ -37,59 +37,16 @@
    "titre": "Bricoleur du dimanche",
    "gains": [
     {
-     "i": "marteau",
-     "t": "L'établi : fabrique tes premiers objets"
-    },
-    {
-     "i": "hache",
-     "t": "La hache, pour les bûches"
-    },
-    {
-     "i": "construire",
-     "t": "Le mode construction : pose, tourne, range"
-    }
-   ]
-  },
-  {
-   "titre": "Traceur de chemins",
-   "gains": [
-    {
-     "i": "chemin",
-     "t": "Les chemins : terre, pavés, briques, planches"
-    },
-    {
      "i": "grisou",
      "t": "Grisou, un chat farceur, débarque avec ses cartons"
-    }
-   ]
-  },
-  {
-   "titre": "Jardinier en herbe",
-   "gains": [
+    },
     {
-     "i": "pelle",
-     "t": "La pelle et l'arrosoir"
+     "i": "maison",
+     "t": "Ta maison peut s'agrandir, à l'établi"
     },
     {
      "i": "graine",
      "t": "Le potager et ses premières graines"
-    },
-    {
-     "i": "brume",
-     "t": "Brume, une lapine timide, plante sa tente"
-    }
-   ]
-  },
-  {
-   "titre": "Pêcheur patient",
-   "gains": [
-    {
-     "i": "canne",
-     "t": "La canne à pêche"
-    },
-    {
-     "i": "neree",
-     "t": "Nérée, une loutre joyeuse, accoste"
     },
     {
      "i": "style",
@@ -98,28 +55,19 @@
    ]
   },
   {
-   "titre": "Chasseur de papillons",
+   "titre": "Sculpteur de collines",
    "gains": [
     {
-     "i": "filet",
-     "t": "Le filet à papillons"
+     "i": "quasar",
+     "t": "Quasar, un hérisson curieux, veut un musée"
     },
     {
-     "i": "pioche",
-     "t": "La pioche : minerai et cristaux dans les rochers"
-    }
-   ]
-  },
-  {
-   "titre": "Maître de maison",
-   "gains": [
-    {
-     "i": "maison",
-     "t": "Ta maison peut s'agrandir"
+     "i": "boreal",
+     "t": "Boréal, un pingouin élégant, rêve d'une maison de couture"
     },
     {
-     "i": "kaki",
-     "t": "Kaki, une panda roux aventurière, arrive"
+     "i": "pont",
+     "t": "Les ponts : enjambe la rivière où tu veux"
     },
     {
      "i": "style",
@@ -128,15 +76,15 @@
    ]
   },
   {
-   "titre": "Collectionneur",
+   "titre": "Pêcheur patient",
    "gains": [
     {
-     "i": "musee",
-     "t": "Les fouilles : des fossiles dorment sous l'herbe"
+     "i": "neree",
+     "t": "Nérée, une loutre joyeuse, accoste"
     },
     {
-     "i": "quasar",
-     "t": "Quasar, un hérisson curieux, veut un musée"
+     "i": "brume",
+     "t": "Brume, une lapine timide, plante sa tente"
     },
     {
      "i": "manger",
@@ -148,47 +96,21 @@
    "titre": "Gardien des clés",
    "gains": [
     {
-     "i": "style",
-     "t": "Le style méditerranéen"
+     "i": "kaki",
+     "t": "Kaki, une panda roux aventurière, arrive"
     },
     {
-     "i": "sac_dos",
-     "t": "Des recettes de plats et de meubles rares"
+     "i": "style",
+     "t": "Les styles méditerranéen et minimaliste"
     }
    ]
   },
   {
-   "titre": "Bâtisseur de ponts",
+   "titre": "Voisin rêvé",
    "gains": [
-    {
-     "i": "pont",
-     "t": "Les ponts : enjambe la rivière où tu veux"
-    },
     {
      "i": "honore",
      "t": "Honoré, un ours gourmand, sent l'odeur du pain"
-    },
-    {
-     "i": "style",
-     "t": "Le style minimaliste"
-    }
-   ]
-  },
-  {
-   "titre": "Sculpteur de collines",
-   "gains": [
-    {
-     "i": "relief",
-     "t": "Le relief : lève, creuse, aplanis"
-    }
-   ]
-  },
-  {
-   "titre": "Élégant de l'île",
-   "gains": [
-    {
-     "i": "boreal",
-     "t": "Boréal, un pingouin élégant, descend du brouillard"
     },
     {
      "i": "style",
@@ -215,19 +137,10 @@
     {
      "i": "style",
      "t": "Le style moderne"
-    }
-   ]
-  },
-  {
-   "titre": "Vieux copain des vagues",
-   "gains": [
-    {
-     "i": "fontaine",
-     "t": "La fontaine et le fauteuil-nuage"
     },
     {
-     "i": "sac_dos",
-     "t": "Le sac de voyage"
+     "i": "fontaine",
+     "t": "La fontaine et le sac de voyage"
     }
    ]
   },
@@ -245,20 +158,15 @@
    ]
   },
   {
-   "titre": "Oreille des coquillages",
-   "gains": [
-    {
-     "i": "perle",
-     "t": "Plus de poussière d'étoile, la nuit"
-    }
-   ]
-  },
-  {
    "titre": "Champion du tour de l'île",
    "gains": [
     {
      "i": "samare",
      "t": "Samare, une écureuil sportive, a un chronomètre"
+    },
+    {
+     "i": "perle",
+     "t": "Plus de poussière d'étoile, la nuit"
     }
    ]
   },
@@ -285,15 +193,6 @@
    ]
   },
   {
-   "titre": "Chef d'orchestre des saisons",
-   "gains": [
-    {
-     "i": "cadeau",
-     "t": "Une surprise dans la boîte aux lettres"
-    }
-   ]
-  },
-  {
    "titre": "Passager des nuages",
    "gains": [
     {
@@ -303,7 +202,7 @@
    ]
   },
   {
-   "titre": "Dompteur de comètes",
+   "titre": "Vieux copain des vagues",
    "gains": [
     {
      "i": "cadeau",
@@ -321,11 +220,92 @@
    ]
   },
   {
+   "titre": "Chef d'orchestre des saisons",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
    "titre": "Légende locale",
    "gains": [
     {
      "i": "ancre",
      "t": "Une troisième île rêvée"
+    }
+   ]
+  },
+  {
+   "titre": "Dompteur de comètes",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Oreille des coquillages",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Traceur de chemins",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Chasseur de papillons",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Collectionneur",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Élégant de l'île",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Bâtisseur de ponts",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
+    }
+   ]
+  },
+  {
+   "titre": "Jardinier d'étoiles",
+   "gains": [
+    {
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
     }
    ]
   },

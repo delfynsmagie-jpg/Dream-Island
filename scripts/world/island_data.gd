@@ -8,6 +8,7 @@ enum Zone { HERBE, SABLE, CHEMIN, ROCHE, EAU, BERGE }
 const SEA_LEVEL := 0.0
 const WADE_DEPTH := -0.16      ## profondeur maximale où l'on peut marcher (bord de mer)
 const MAX_SLOPE := 1.05
+const SEC := -100.0            ## pas d'eau douce à cet endroit
 
 var layout := {}
 var size := 160.0
@@ -15,6 +16,20 @@ var step := 0.5
 var n := 321
 var heights: PackedFloat32Array
 var zones: PackedByteArray
+var water: PackedFloat32Array  ## niveau de l'eau douce, point par point (SEC = sol sec)
+var flow: PackedByteArray      ## courant : deux octets signés par point (x, z)
+var coast: PackedByteArray     ## distance au rivage en décimètres, vers l'intérieur des terres
+
+
+func _load_water(stem: String) -> void:
+	water = FileAccess.get_file_as_bytes(stem + "_eau.bin").to_float32_array()
+	flow = FileAccess.get_file_as_bytes(stem + "_courant.bin")
+	if water.size() != n * n:
+		water.resize(n * n)
+		water.fill(SEC)
+	if flow.size() != n * n * 2:
+		flow.resize(n * n * 2)
+		flow.fill(0)
 
 
 static func load_default() -> IslandData:
@@ -25,7 +40,27 @@ static func load_default() -> IslandData:
 	d.n = int(d.layout.n)
 	d.heights = FileAccess.get_file_as_bytes("res://data/ile_relief.bin").to_float32_array()
 	d.zones = FileAccess.get_file_as_bytes("res://data/ile_zones.bin")
+	d.coast = FileAccess.get_file_as_bytes("res://data/ile_cote.bin")
+	d._load_water("res://data/ile")
 	return d
+
+
+static func load_dream(id: String) -> IslandData:
+	## Île rêvée : même grille que l'île principale, autre relief.
+	var d := IslandData.new()
+	d.layout = Db.read_json("res://data/iles/%s.json" % id)
+	d.size = d.layout.taille
+	d.step = d.layout.pas
+	d.n = int(d.layout.n)
+	d.heights = FileAccess.get_file_as_bytes("res://data/iles/%s_relief.bin" % id).to_float32_array()
+	d.zones = FileAccess.get_file_as_bytes("res://data/iles/%s_zones.bin" % id)
+	d._load_water("res://data/iles/%s" % id)
+	return d
+
+
+func id() -> String:
+	## « » pour l'île principale, sinon l'identifiant de l'île rêvée.
+	return layout.get("id", "")
 
 
 func height(x: float, z: float) -> float:
@@ -49,6 +84,26 @@ func zone(x: float, z: float) -> int:
 	return zones[j * n + i]
 
 
+func node(x: float, z: float) -> int:
+	## Numéro du point de grille le plus proche.
+	return clampi(roundi((z + size * 0.5) / step), 0, n - 1) * n + clampi(roundi((x + size * 0.5) / step), 0, n - 1)
+
+
+func level(x: float, z: float) -> float:
+	## Niveau de l'eau douce à cet endroit, ou SEC.
+	return water[node(x, z)]
+
+
+func shore(x: float, z: float) -> float:
+	## Distance au rivage, en mètres.
+	return coast[node(x, z)] * 0.1 if coast.size() == n * n else clampf(38.0 - Vector2(x, z).length(), 0.0, 25.0)
+
+
+func current(x: float, z: float) -> Vector2:
+	var k := node(x, z) * 2
+	return Vector2(flow.decode_s8(k), flow.decode_s8(k + 1)) / 127.0
+
+
 func normal(x: float, z: float) -> Vector3:
 	var e := 0.4
 	return Vector3(height(x - e, z) - height(x + e, z), 2.0 * e, height(x, z - e) - height(x, z + e)).normalized()
@@ -64,15 +119,7 @@ func is_ground(x: float, z: float) -> bool:
 	var h := height(x, z)
 	if h < WADE_DEPTH:
 		return false
-	if zone(x, z) == Zone.EAU and h > 0.2 and _fresh_depth(x, z) > 0.30:
+	var w := level(x, z)
+	if w > SEC and w - h > 0.26:
 		return false
 	return slope(x, z) < MAX_SLOPE
-
-
-func _fresh_depth(x: float, z: float) -> float:
-	## Profondeur approximative de l'eau douce : creux par rapport aux berges proches.
-	var h := height(x, z)
-	var m := h
-	for o in [Vector2(2.2, 0), Vector2(-2.2, 0), Vector2(0, 2.2), Vector2(0, -2.2)]:
-		m = maxf(m, height(x + o.x, z + o.y))
-	return m - h

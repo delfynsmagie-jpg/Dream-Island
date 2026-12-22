@@ -1,0 +1,365 @@
+class_name Voyages
+extends Systeme
+## Îles rêvées : on y part du port, une perle de rêve à la main, ou de la gare des nuages une fois par jour.
+## Chacune vit une saison sans fin, avec ses poissons, ses cristaux, une vieille pierre à lire et un secret.
+
+const ILES := {
+	"palmes": {
+		"nom": "L'île aux Palmes", "niv": 7, "saison": "ete", "secret": "relique_conque",
+		"desc": "Un été qui ne finit jamais, un lagon tiède et des coquillages plein les poches.",
+		"arrivee": "Le sable est chaud. Quelque part, une mouette fait la sieste.",
+		"pierre": "Un Rêveur s'est allongé ici, les pieds dans l'eau.\nIl a dormi si longtemps que le lagon a pris sa forme.\nOn dit qu'il a laissé sa conque tout à l'est, là où les palmiers se penchent pour écouter.",
+		"indice": "Tout à l'est, là où les palmiers se penchent",
+		"butin": {"rivage_n": 26, "rivage": [["coquillage_nacre", 26], ["coquillage_spirale", 20], ["coquillage_eventail", 20], ["etoile_de_mer", 18], ["noix_coco", 10], ["bouteille", 6]], "trouvailles_n": 12, "trouvailles": [["fibre", 40], ["branche", 30], ["argile", 22], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["argile", 34], ["caillou", 26], ["minerai", 24], ["cristal", 16]]},
+	},
+	"givre": {
+		"nom": "L'île de Givre", "niv": 7, "saison": "hiver", "secret": "relique_flocon",
+		"desc": "Il y neige tout doucement. Les rochers sont pleins de cristaux, le lac ne gèle jamais.",
+		"arrivee": "La neige craque sous tes pas. Le silence a une couleur, ici : le bleu.",
+		"pierre": "Un Rêveur a ri dans l'hiver, et son rire s'est figé.\nDepuis, chaque rocher en garde un éclat.\nLe tout premier flocon attend à l'ouest, au bord de la plage, que quelqu'un le remarque.",
+		"indice": "À l'ouest, au bord de la plage",
+		"butin": {"rivage_n": 12, "rivage": [["bois_flotte", 40], ["coquillage_spirale", 30], ["coquillage_nacre", 20], ["bouteille", 10]], "trouvailles_n": 18, "trouvailles": [["flocon", 56], ["branche", 24], ["caillou", 12], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["cristal", 34], ["minerai", 36], ["caillou", 30]]},
+	},
+	"feuilles": {
+		"nom": "L'île des Mille Feuilles", "niv": 17, "saison": "automne", "secret": "relique_feuille",
+		"desc": "Une forêt d'or et de cuivre, des champignons partout et des fossiles sous chaque colline.",
+		"arrivee": "Une feuille se pose sur ton épaule. Elle avait l'air de t'attendre.",
+		"pierre": "Le plus vieux des Rêveurs comptait les feuilles pour s'endormir.\nArrivé à mille, il recommençait.\nLa mille et unième brille encore, tout à l'est, prise dans une goutte de miel.",
+		"indice": "Tout à l'est, passé les collines",
+		"butin": {"rivage_n": 10, "rivage": [["bois_flotte", 50], ["coquillage_eventail", 30], ["bouteille", 20]], "trouvailles_n": 18, "trouvailles": [["branche", 34], ["fibre", 26], ["argile", 24], ["poussiere_etoile", 16]], "champignons_n": 16, "rochers": [["minerai", 40], ["caillou", 30], ["argile", 14], ["cristal", 16]]},
+	},
+}
+
+var late := false                    ## un jour a passé pendant l'absence
+var _home: IslandData
+var _node: Node3D
+var _acts: Array[Interactable] = []
+var _busy := false
+
+
+func _setup() -> void:
+	_home = main.data
+
+
+# --- d'où l'on part -------------------------------------------------------------------------------------------------
+
+func menu(who: String) -> Array:
+	return [{"t": "Partir en voyage", "vers": "action:voyager"}] if who == "neree" and Habitants.state(who) == "installe" and Jeu.open("voyages") else []
+
+
+func dialogue(n: String) -> bool:
+	if n != "voyager":
+		return false
+	main.dialogue_panel(_choice(false), "Les vagues seront encore là demain. Moi aussi !")
+	return true
+
+
+func act(i: Interactable) -> bool:
+	match i.kind:
+		"barque":
+			if Jeu.away():
+				_ask_return()
+			elif not Jeu.open("voyages") or not main.batiments.opened("port"):
+				main._narrate([Db.dialogues.barque] if not Jeu.open("voyages") else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
+			else:
+				Son.play("ui_ouvrir", -5.0)
+				main._open_panel(_choice(false))
+		"train":
+			Son.play("ui_ouvrir", -5.0)
+			main._open_panel(_choice(true))
+		"stele":
+			Son.play("ui_ouvrir", -6.0)
+			var plan := Jeu.learn_from("ile:" + main.data.id())
+			main._open_panel(LecturePanel.new("La pierre du Rêveur", ILES[main.data.id()].pierre + ("\n\nAu dos, quelqu'un a gravé un plan. Recette apprise : %s." % Db.item_name(plan) if plan != "" else "")))
+			_note(main.data.id())["pierre"] = true
+			main._refresh_goal()
+		"secret":
+			_find(i)
+		_:
+			return false
+	return true
+
+
+static func _note(id: String) -> Dictionary:
+	## Souvenirs d'une île : nombre de visites, pierre lue, secret trouvé, ramassage du jour.
+	return Jeu.state.calendrier.get_or_add("iles", {}).get_or_add(id, {"n": 0})
+
+
+static func free_train() -> bool:
+	return int(Jeu.state.calendrier.get("train", -1)) != Clock.day
+
+
+func _choice(train: bool) -> ChoixPanel:
+	var pearls := Jeu.total("perle_reve")
+	var p := ChoixPanel.new("La gare des nuages" if train else "Le port", ("Un aller-retour par jour, offert par les nuages." if free_train() else "Le train est déjà passé aujourd'hui. Il repasse demain matin.") if train else "Il faut une perle de rêve pour retrouver le chemin. Tu en as %d." % pearls, Vector2(1080, 600))
+	p.leaves = true
+	for id: String in ILES:
+		var d: Dictionary = ILES[id]
+		var ok: bool = Jeu.level() >= int(d.niv) and (free_train() if train else pearls > 0)
+		var txt: String = d.desc
+		if Jeu.level() < int(d.niv):
+			txt = "Encore perdue dans la brume, jusqu'au niveau %d." % int(d.niv)
+		elif Jeu.state.calendrier.get("iles", {}).get(id, {}).get("secret", false):
+			txt += " Secret trouvé !"
+		p.options.append([d.nom, txt, load("res://assets/textures/carte_%s.png" % id), func() -> void: leave_for(id, train), ok])
+	return p
+
+
+func leave_for(id: String, train := false) -> void:
+	## Paie le passage, puis part. Le choix peut venir d'un dialogue : on attend qu'il soit terminé.
+	if _busy:
+		return
+	_busy = true
+	if train:
+		Jeu.state.calendrier["train"] = Clock.day
+	elif not Jeu.use("perle_reve", 1):
+		_busy = false
+		return
+	while main.mode == Main.Mode.DIALOGUE or main.panel != null:
+		await main.get_tree().process_frame
+	await go(id, train)
+	_busy = false
+
+
+# --- trajet ---------------------------------------------------------------------------------------------------------------
+
+func go(id: String, train := false) -> void:
+	## Change d'île. « » ramène à la maison.
+	main.mode = Main.Mode.CINEMATIQUE
+	main._busy = true
+	main.player.locked = true
+	main.player.stop_path()
+	main.pending = null
+	Clock.running = false
+	main.hud.set_visible_hud(false)
+	if main.player.sitting:
+		main._stand_up()
+	Son.play("depart", -4.0)
+	if not train and not main.inside:
+		await _sail()
+	else:
+		main.voile.aim(Vector2(0.5, 0.5))
+		await main.voile.close(0.8)
+	Son.music("", 1.0)
+	if main.inside:
+		main._leave_room_now()
+	var from := main.data.id()
+	if from != "":
+		_note(from)["pris"] = Jeu.visite.pris
+		_note(from)["jour"] = int(Jeu.visite.jour)
+	if id != "":
+		if from == "":
+			main.save()
+		Jeu.visite = world_of(id)
+	else:
+		Jeu.visite = {}
+	await show_island(id)
+	if id != "":
+		var n := _note(id)
+		n["n"] = int(n.n) + 1
+		Jeu.stat("voyages")
+		await main.voile.say(ILES[id].arrivee, 2.2)
+	else:
+		await main.voile.say("Te revoilà chez toi. L'île t'a gardé ta place.", 1.6)
+	await main.voile.open(0.9)
+	main._busy = false
+	main._start_controls()
+	main.refresh_action()
+	if id == "" and late:
+		late = false
+		main._on_new_day(Clock.day)
+	if id != "":
+		if int(_note(id).n) == 1:
+			Jeu.gain(25)
+		main.news.push(ILES[id].nom, Style.icon("ile"), [[Style.icon("calendrier"), "%s, toute l'année" % Saison.NOMS[ILES[id].saison]], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL)
+
+
+func _sail() -> void:
+	## La barque s'éloigne du ponton, puis le voile se ferme.
+	var boat: Node3D = (main.places.get_node("Barque") if not Jeu.away() else _node.get_node("Barque"))
+	var base: Vector3 = boat.get_meta("base")
+	main.voile.aim(Vector2(0.5, 0.5))
+	await main.voile.close(0.35)
+	main.player.sit_at(base + Vector3(0, 0.20, -0.25), Vector2(0, 1))
+	main.player.avatar.set_expression("rieur", 6.0)
+	main.cam.set_shot(base + Vector3(3.9, 2.0, 5.6), base + Vector3(0, 0.5, 1.8), 44.0)
+	main.cam.shot_now()
+	await main.voile.open(0.4)
+	var tw := main.create_tween()
+	tw.tween_method(func(k: float) -> void:
+		var p := base + Vector3(0, 0, k * 15.0)
+		boat.set_meta("base", p)
+		main.player.global_position = p + Vector3(0, 0.20 + sin(k * 14.0) * 0.03, -0.25), 0.0, 1.0, 4.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	Son.play("rame", -6.0)
+	await main._wait(1.5)
+	Son.play("rame", -7.0, 0.95)
+	await main._wait(1.5)
+	await main.voile.close(1.0)
+	if tw.is_running():
+		await tw.finished
+	boat.set_meta("base", base)
+	main.player.stand_up()
+	main.cam.clear_shot(true)
+
+
+func world_of(id: String) -> Dictionary:
+	## Contenu d'une île rêvée. Ce qui a été ramassé le jour même le reste.
+	var L: Dictionary = Db.read_json("res://data/iles/%s.json" % id)
+	var w := Monde.vide(hash("%d|%s" % [int(Jeu.state.world.graine), id]) & 0xFFFF)
+	Jeu._whole_numbers(L)
+	for k: Array in [["arbres", "a"], ["buissons", "b"], ["rochers", "r"], ["fleurs", "f"]]:
+		for i in L[k[0]].size():
+			w[k[0]]["%s%d" % [k[1], i]] = L[k[0]][i]
+	w["reve"] = id
+	w["nom"] = ILES[id].nom
+	w["saison"] = ILES[id].saison
+	w["jour"] = Clock.day
+	var n := _note(id)
+	if int(n.get("jour", -1)) == Clock.day and n.has("pris"):
+		w.pris = n.pris
+		for k: String in Monde.PRIS:
+			if not w.pris.has(k):
+				w.pris[k] = Monde.PRIS[k].duplicate(true)
+	return w
+
+
+func show_island(id: String) -> void:
+	## Installe le relief, l'eau et tout ce qui vit sur l'île demandée (« » : chez soi).
+	var d := _home if id == "" else IslandData.load_dream(id)
+	main.data = d
+	main.terrain.change(d)
+	main.world.change(d)
+	main.walk.setup(d)
+	main.fx.data = d
+	await main.load_island()
+	main.apply_quality()
+	var L: Dictionary = d.layout
+	var at := Vector2(main.places.pier.x, main.places.pier.y - 1.6) if id == "" else Vector2(L.depart[0], L.depart[1])
+	if main.walk.blocked(at, 0.2):
+		at = Vector2(main.walk.nearest_free(at))
+	main.player.visible = true
+	main.player.teleport(at, Vector2(0, -1))
+	main.cam.clear_shot(true)
+	main.cam.yaw = 0.0
+	main.cam.pitch = 0.40
+	main.cam.dist = 7.6
+	main.cam.snap()
+	main.meteo.refresh()
+	main.day.apply(Clock.hour)
+	if id == "":
+		main.folk.place_all()
+	main._refresh_goal()
+
+
+func _ask_return() -> void:
+	main._ask("On rentre à la maison ?", [{"t": "Oui, larguez les amarres"}, {"t": "Encore un peu"}], func(k: int) -> void:
+		if k == 0 and not _busy:
+			_busy = true
+			await go("")
+			_busy = false)
+
+
+# --- décor de l'île rêvée -----------------------------------------------------------------------------------------------------
+
+func clear() -> void:
+	for i in _acts:
+		main.inter.remove(i)
+	_acts.clear()
+	if _node:
+		_node.queue_free()
+		_node = null
+
+
+func load_world() -> void:
+	var id := main.data.id()
+	if id == "":
+		return
+	var L: Dictionary = main.data.layout
+	_node = Node3D.new()
+	_node.name = "Escale"
+	main.world.add_child(_node)
+	# ponton et barque
+	var py := 0.62
+	var P := Vector2(L.ponton.x, L.ponton.z)
+	_put("decors", "ponton", Vector3(P.x, py, P.y - 0.8))
+	main.walk.add_floor(P.x, P.y - 0.8 + 5.5, 1.02, 5.55, 0.0, func(_x: float, _z: float) -> float: return py)
+	main.walk.add_box(P.x - 0.62, P.y - 0.8 + 7.6, 0.27, 0.27, deg_to_rad(14.0))
+	main.walk.add_circle(P.x - 0.66, P.y + 8.8, 0.18)
+	var boat := _put("decors", "barque", Vector3(P.x + 2.05, 0.10, P.y + 6.6), deg_to_rad(6.0))
+	boat.name = "Barque"
+	boat.set_meta("base", boat.position)
+	_act(Interactable.make("barque", Vector3(P.x + 1.0, py, P.y + 6.6), 1.35, "Rentrer", "ancre", {}, 0))
+	_act(Interactable.make("assise", Vector3(P.x, py, P.y - 0.8 + 10.82), 0.95, "S'asseoir", "assis", {"face": Vector2(0, 1), "y": py, "sol": true, "bord": true}, 0))
+	# la pierre du Rêveur
+	var s := Vector2(L.stele[0], L.stele[1])
+	var g := main.world.ground_pos(s.x, s.y)
+	var glow := Modeles.objet({"lueur": Color("#ffc95a"), "lueur_jour": 0.5, "lueur_force": 0.8})
+	_put("decors", "pierre_aube", g, 0.3, glow, 0.62)
+	main.walk.add_circle(s.x, s.y, 0.74)
+	_act(Interactable.make("stele", g, 1.7, "Lire la pierre", "livre", {}, 1))
+	# le secret
+	if not _note(id).get("secret", false):
+		var c := Vector2(L.secret[0], L.secret[1])
+		var q := main.world.ground_pos(c.x, c.y)
+		var mi := Modeles.show(ILES[id].secret)
+		mi.name = "Secret"
+		mi.position = q
+		mi.rotation.y = deg_to_rad(L.secret[2])
+		_node.add_child(mi)
+		main.lights.put("secret", q + Vector3(0, 0.7, 0), Color("#ffe3a0"), 1.0, 3.0, 0.4)
+		main.walk.add_circle(c.x, c.y, 0.30)
+		_act(Interactable.make("secret", q, 1.35, "Ramasser", "etoile", {}, 2))
+
+
+func _put(file: String, mesh: String, p: Vector3, yaw := 0.0, mat: Material = null, s := 1.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = Modeles.mesh(file, mesh)
+	mi.material_override = mat if mat else main.world.objet_mat
+	mi.position = p
+	mi.rotation.y = yaw
+	mi.scale = Vector3.ONE * s
+	mi.layers = 1 | 2
+	_node.add_child(mi)
+	return mi
+
+
+func _act(i: Interactable) -> void:
+	_acts.append(main.inter.add(i))
+
+
+func _find(i: Interactable) -> void:
+	## Le secret de l'île : une relique que l'on ne trouve nulle part ailleurs.
+	var id := main.data.id()
+	var item: String = ILES[id].secret
+	_note(id)["secret"] = true
+	main.inter.remove(i)
+	main._busy = true
+	main.player.locked = true
+	main.player.avatar.play_action("pickup")
+	await main._wait(0.35)
+	_node.get_node("Secret").queue_free()
+	main.lights.drop("secret")
+	Jeu.add_item(item, 1, true)
+	Jeu.gain(60)
+	Jeu.stat("secrets")
+	await main.celebrate(item, "", true)
+	main._free()
+	main.refresh_action()
+
+
+func goal_text() -> String:
+	## Une fois la pierre lue, l'indice du secret reste sous les yeux.
+	var id := main.data.id()
+	if id == "" or _note(id).get("secret", false) or not _note(id).get("pierre", false):
+		return ""
+	return "Un secret t'attend. %s" % ILES[id].indice
+
+
+func _process(_delta: float) -> void:
+	if _node == null:
+		return
+	var boat: Node3D = _node.get_node_or_null("Barque")
+	if boat:
+		var t := Time.get_ticks_msec() * 0.001
+		boat.position = boat.get_meta("base") + Vector3(0, sin(t * 1.1) * 0.035, 0)
+		boat.rotation = Vector3(sin(t * 0.9) * 0.02, deg_to_rad(6.0), sin(t * 1.3) * 0.03)

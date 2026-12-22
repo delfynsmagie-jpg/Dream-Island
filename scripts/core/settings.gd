@@ -17,7 +17,7 @@ const DEFAULTS := {
 	"quality": 1, "quality_auto": true, "shadows": true, "effects": true, "fps": 60,
 	"vol_master": 0.9, "vol_music": 0.65, "vol_amb": 0.8, "vol_sfx": 0.9,
 	"control": 0, "cam_speed": 1.0, "cam_invert": false, "vibration": true, "left_handed": false,
-	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false,
+	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "guide": true,
 }
 
 var values := DEFAULTS.duplicate()

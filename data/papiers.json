@@ -18,7 +18,7 @@
    "b": "#fbf1e2",
    "m": "#e9b98a",
    "prix": 120,
-   "niv": 2
+   "niv": 1
   },
   {
    "nom": "Uni menthe",
@@ -28,7 +28,7 @@
    "b": "#cfeadb",
    "m": "#7fb99a",
    "prix": 160,
-   "niv": 3
+   "niv": 2
   },
   {
    "nom": "Uni lavande",
@@ -38,7 +38,7 @@
    "b": "#ded5f5",
    "m": "#8f7ee6",
    "prix": 160,
-   "niv": 3
+   "niv": 2
   },
   {
    "nom": "Rayures de cabine",
@@ -48,7 +48,7 @@
    "b": "#a9d2ea",
    "m": "#5f9fc8",
    "prix": 220,
-   "niv": 5
+   "niv": 2
   },
   {
    "nom": "Rayures bonbon",
@@ -58,7 +58,7 @@
    "b": "#f9c3cf",
    "m": "#ec8fa4",
    "prix": 220,
-   "niv": 5
+   "niv": 2
   },
   {
    "nom": "Pois joyeux",
@@ -68,7 +68,7 @@
    "b": "#8cc4f4",
    "m": "#ff9e8a",
    "prix": 240,
-   "niv": 4
+   "niv": 2
   },
   {
    "nom": "Pois de nuit",
@@ -78,7 +78,7 @@
    "b": "#8f7ee6",
    "m": "#ffe08a",
    "prix": 320,
-   "niv": 9
+   "niv": 5
   },
   {
    "nom": "Jardin de Brume",
@@ -88,7 +88,7 @@
    "b": "#e2eed6",
    "m": "#f59ab5",
    "prix": 300,
-   "niv": 4
+   "niv": 2
   },
   {
    "nom": "Prairie bleue",
@@ -98,7 +98,7 @@
    "b": "#d3e4f6",
    "m": "#8f7ee6",
    "prix": 300,
-   "niv": 8
+   "niv": 4
   },
   {
    "nom": "Vagues de l'est",
@@ -108,7 +108,7 @@
    "b": "#a9d2de",
    "m": "#3f86a8",
    "prix": 380,
-   "niv": 12
+   "niv": 6
   },
   {
    "nom": "Vagues d'or",
@@ -118,7 +118,7 @@
    "b": "#f0d49a",
    "m": "#c08a3e",
    "prix": 460,
-   "niv": 14
+   "niv": 8
   },
   {
    "nom": "Losanges",
@@ -128,7 +128,7 @@
    "b": "#e8d3ba",
    "m": "#c79a6b",
    "prix": 280,
-   "niv": 7
+   "niv": 3
   },
   {
    "nom": "Losanges de luxe",
@@ -138,7 +138,7 @@
    "b": "#3a4682",
    "m": "#e9c46a",
    "prix": 620,
-   "niv": 20
+   "niv": 12
   },
   {
    "nom": "Briques blanches",
@@ -148,7 +148,7 @@
    "b": "#eee6dc",
    "m": "#d8ccc0",
    "prix": 300,
-   "niv": 9
+   "niv": 5
   },
   {
    "nom": "Briques rouges",
@@ -158,7 +158,7 @@
    "b": "#c97a62",
    "m": "#a9604e",
    "prix": 300,
-   "niv": 9
+   "niv": 5
   },
   {
    "nom": "Lattes claires",
@@ -168,7 +168,7 @@
    "b": "#dcbb8a",
    "m": "#ffffff",
    "prix": 260,
-   "niv": 5
+   "niv": 2
   },
   {
    "nom": "Lattes sombres",
@@ -178,7 +178,7 @@
    "b": "#8f6246",
    "m": "#ffffff",
    "prix": 260,
-   "niv": 2
+   "niv": 1
   },
   {
    "nom": "Lattes blanches",
@@ -188,7 +188,7 @@
    "b": "#eee9e1",
    "m": "#ffffff",
    "prix": 280,
-   "niv": 10
+   "niv": 5
   },
   {
    "nom": "Dans les nuages",
@@ -198,7 +198,7 @@
    "b": "#d9effb",
    "m": "#ffffff",
    "prix": 420,
-   "niv": 16
+   "niv": 9
   },
   {
    "nom": "Nuit d'été",
@@ -208,7 +208,7 @@
    "b": "#6a6ab8",
    "m": "#8f8ad0",
    "prix": 460,
-   "niv": 16
+   "niv": 9
   },
   {
    "nom": "Forêt tropicale",
@@ -218,7 +218,7 @@
    "b": "#cbe6c4",
    "m": "#57a86c",
    "prix": 340,
-   "niv": 7
+   "niv": 3
   },
   {
    "nom": "Automne",
@@ -228,7 +228,7 @@
    "b": "#f7ddb8",
    "m": "#e08a4a",
    "prix": 340,
-   "niv": 8
+   "niv": 4
   },
   {
    "nom": "Faïence bleue",
@@ -238,7 +238,7 @@
    "b": "#cfe6f2",
    "m": "#4f93c0",
    "prix": 360,
-   "niv": 8
+   "niv": 4
   },
   {
    "nom": "Faïence soleil",
@@ -248,7 +248,7 @@
    "b": "#fbe6b8",
    "m": "#e9924a",
    "prix": 360,
-   "niv": 9
+   "niv": 5
   }
  ],
  "sols": [
@@ -266,7 +266,7 @@
    "a": "#efd4ab",
    "b": "#dcb988",
    "prix": 140,
-   "niv": 2
+   "niv": 1
   },
   {
    "nom": "Parquet sombre",
@@ -274,7 +274,7 @@
    "a": "#a37352",
    "b": "#7f553d",
    "prix": 140,
-   "niv": 2
+   "niv": 1
   },
   {
    "nom": "Damier crème",
@@ -282,7 +282,7 @@
    "a": "#fbf3e4",
    "b": "#e5b99a",
    "prix": 240,
-   "niv": 4
+   "niv": 2
   },
   {
    "nom": "Damier nuit",
@@ -290,7 +290,7 @@
    "a": "#f4f1f7",
    "b": "#4a4a6e",
    "prix": 300,
-   "niv": 9
+   "niv": 5
   },
   {
    "nom": "Damier menthe",
@@ -298,7 +298,7 @@
    "a": "#f6fbf5",
    "b": "#a9d6bd",
    "prix": 240,
-   "niv": 6
+   "niv": 3
   },
   {
    "nom": "Carrelage blanc",
@@ -306,7 +306,7 @@
    "a": "#fafafa",
    "b": "#cdd6dd",
    "prix": 240,
-   "niv": 8
+   "niv": 4
   },
   {
    "nom": "Carrelage lagon",
@@ -314,7 +314,7 @@
    "a": "#a9dde4",
    "b": "#6fb9c8",
    "prix": 260,
-   "niv": 8
+   "niv": 4
   },
   {
    "nom": "Chevrons",
@@ -322,7 +322,7 @@
    "a": "#dfb283",
    "b": "#bd875a",
    "prix": 320,
-   "niv": 7
+   "niv": 3
   },
   {
    "nom": "Chevrons blancs",
@@ -330,7 +330,7 @@
    "a": "#f4ede2",
    "b": "#d9ccba",
    "prix": 340,
-   "niv": 10
+   "niv": 5
   },
   {
    "nom": "Dalles de pierre",
@@ -338,7 +338,7 @@
    "a": "#d6cfd9",
    "b": "#a9a0b4",
    "prix": 300,
-   "niv": 9
+   "niv": 5
   },
   {
    "nom": "Dalles de cave",
@@ -346,7 +346,7 @@
    "a": "#a59a92",
    "b": "#7d736e",
    "prix": 220,
-   "niv": 7
+   "niv": 3
   },
   {
    "nom": "Moquette étoilée",
@@ -354,7 +354,7 @@
    "a": "#6f7fcf",
    "b": "#ffe08a",
    "prix": 360,
-   "niv": 13
+   "niv": 7
   },
   {
    "nom": "Moquette rose",
@@ -362,7 +362,7 @@
    "a": "#f3b7c6",
    "b": "#fff3d6",
    "prix": 320,
-   "niv": 8
+   "niv": 4
   },
   {
    "nom": "Moquette de luxe",
@@ -370,7 +370,7 @@
    "a": "#7a2f45",
    "b": "#e9c46a",
    "prix": 560,
-   "niv": 20
+   "niv": 12
   },
   {
    "nom": "Tatamis",
@@ -378,7 +378,7 @@
    "a": "#cfc98c",
    "b": "#5f7a4a",
    "prix": 380,
-   "niv": 12
+   "niv": 6
   },
   {
    "nom": "Tomettes",
@@ -386,7 +386,7 @@
    "a": "#d98a68",
    "b": "#b9684a",
    "prix": 300,
-   "niv": 9
+   "niv": 5
   },
   {
    "nom": "Tomettes lavande",
@@ -394,7 +394,8 @@
    "a": "#d8cff0",
    "b": "#a99bd6",
    "prix": 340,
-   "niv": 16
+   "niv": 9
   }
- ]
+ ],
+ "rythme": 2
 }

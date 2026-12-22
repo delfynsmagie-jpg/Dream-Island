@@ -152,6 +152,7 @@ func _dig(i: Interactable) -> void:
 	pl.avatar.hold_tool("")
 	var n := int(i.data.n)
 	Jeu.monde.pris.get_or_add("fouilles", []).append(n)
+	Jeu.stat("fouilles")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%d|%d|tresor" % [int(Jeu.monde.graine), Clock.day, n])
 	var t := treasure(rng, Jeu.state.collection)

@@ -1,0 +1,338 @@
+class_name Commerce
+extends Systeme
+## Boutiques : stock du jour tiré de la graine de l'île, achats, ventes, articles exposés sur les podiums.
+## Les prix sont affichés partout, rien n'est tiré au sort après paiement.
+
+const SHOPS := {
+	"boutique": {"titre": "Chez Grisou", "aime": [], "phrase": "Ouvert, sauf quand c'est fermé."},
+	"jardinerie": {"titre": "La jardinerie de Brume", "aime": ["legume", "fleur", "plante", "plant", "graine"], "phrase": "Les graines préfèrent qu'on leur parle doucement."},
+	"port": {"titre": "Le comptoir du port", "aime": ["poisson", "plage"], "phrase": "Tout ce qui sent la mer vaut son pesant de songes !"},
+	"atelier": {"titre": "L'atelier de Kaki", "aime": ["matiere"], "phrase": "Du solide. Le reste, c'est de la décoration."},
+	"musee": {"titre": "La boutique du musée", "aime": ["insecte", "fossile"], "phrase": "Je n'achète que ce que le musée possède déjà, bien sûr."},
+	"cafe": {"titre": "La carte d'Honoré", "aime": ["fruit", "plat", "legume"], "phrase": "Goûte. Non, vraiment, goûte."},
+	"couture": {"titre": "Maison Boréal", "aime": [], "phrase": "On n'achète pas un vêtement, on l'adopte."},
+	"marche": {"titre": "Le marché nocturne", "aime": [], "phrase": "Ce qui se vend sous les lampions ne se vend pas ailleurs."},
+}
+const TYPES := {"poisson": "les poissons", "insecte": "les insectes", "fruit": "les fruits", "legume": "les légumes", "plage": "les coquillages", "matiere": "les matériaux", "fleur": "les fleurs", "plat": "les plats cuisinés"}
+const GOOD := 1.2                    ## un commerçant paie mieux ce qu'il connaît
+const HOT := 1.5                     ## type recherché du jour, chez Grisou
+
+var _shown: Array = []               ## nœuds exposés dans la pièce ouverte
+var _stands := []                    ## [pièce, interaction] posés avec les articles exposés
+
+
+# --- règles (sans affichage) ---------------------------------------------------------------------------------
+
+static func _rng(tag: String, day: int, seed_: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%d|%d|%s" % [seed_, day, tag])
+	return r
+
+
+static func _pull(r: RandomNumberGenerator, list: Array) -> Variant:
+	return list.pop_at(r.randi_range(0, list.size() - 1))
+
+
+static func stock(shop: String, day: int, level: int, season: String, seed_: int) -> Array:
+	## Articles du jour : [{id, prix, n, promo}, …]. Le même jour donne toujours la même vitrine.
+	var r := _rng("stock " + shop, day, seed_)
+	var out := []
+	match shop:
+		"boutique":
+			var list := Db.items.keys().filter(func(id: String) -> bool:
+				var it: Dictionary = Db.items[id]
+				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat != "saison" and not it.has("exclu"))
+			var cats := {}
+			for tries in 60:
+				if out.size() >= 7 or list.is_empty():
+					break
+				var id: String = _pull(r, list)
+				if int(cats.get(Db.items[id].cat, 0)) >= 2:
+					continue
+				cats[Db.items[id].cat] = int(cats.get(Db.items[id].cat, 0)) + 1
+				out.append(_item(id, 2))
+			if not out.is_empty():
+				# une bonne affaire par jour, au vrai prix barré
+				var k := r.randi_range(0, out.size() - 1)
+				out[k]["promo"] = out[k].prix
+				out[k].prix = int(out[k].prix * 0.7)
+			for id: String in Db.items:
+				if Db.items[id].type == "meuble" and Db.items[id].cat == "saison" and (Db.items[id].get("saison", "") == season):
+					out.append(_item(id, 2))
+			var next := Db.styles.keys().filter(func(s: String) -> bool: return int(Db.styles[s].niv) > level)
+			next.sort_custom(func(a: String, b: String) -> bool: return int(Db.styles[a].niv) < int(Db.styles[b].niv))
+			if not next.is_empty() and level >= 4:
+				out.append({"id": "style:" + next[0], "prix": 400 + 90 * int(Db.styles[next[0]].niv), "n": 1})
+		"jardinerie":
+			var good := []
+			var rest := []
+			for c: String in Db.cultures:
+				(good if season in Db.cultures[c].saisons else rest).append("graine_" + c)
+			for id: String in good:
+				out.append(_item(id, 30))
+			for k in 2:
+				if not rest.is_empty():
+					out.append(_item(_pull(r, rest), 10))
+			out.append(_item("engrais", 20))
+			var sap := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "pousse")
+			for k in 3:
+				out.append(_item(_pull(r, sap), 2))
+			for t: String in Db.fleurs:
+				if season in Db.fleurs[t].saisons:
+					out.append(_item("fl_%s_%d" % [t, r.randi_range(0, 3)], 6))
+			out.append(_item(["nat_buisson", "nat_buisson_fleuri", "nat_buisson_baies"][r.randi_range(0, 2)], 3))
+		"port":
+			if level >= int(Db.cles.voyages):
+				out.append({"id": "perle_reve", "prix": 480, "n": 1})
+			for id in ["coquillage_nacre", "bois_flotte", "bouteille"]:
+				out.append(_item(id, 3))
+			var sea := ["barque_fleurie", "aquarium", "telescope", "tableau_mer", "tonneau", "chaise_longue", "parasol", "hamac"].filter(func(id: String) -> bool: return int(Db.items[id].niv) <= level + 3)
+			for k in 3:
+				if not sea.is_empty():
+					out.append(_item(_pull(r, sea), 1))
+		"atelier":
+			for m in [["bois", 20], ["caillou", 20], ["argile", 12], ["fibre", 15], ["minerai", 6], ["cristal", 1]]:
+				out.append(_item(m[0], m[1]))
+			out.append({"id": "nat_rocher%d" % r.randi_range(1, 3), "prix": 120, "n": 2})
+			for t in ["hache", "pelle", "arrosoir", "canne", "pioche", "filet"]:
+				out.append({"id": t, "prix": 260, "n": 1})
+		"cafe":
+			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat")
+			for k in 5:
+				var id: String = _pull(r, menu)
+				out.append({"id": id, "prix": maxi(30, int(Db.items[id].valeur * 1.6)), "n": 4})
+			var fruits := ["poire", "orange", "peche", "citron", "cerise", "fraise"]
+			for k in 3:
+				out.append(_item(_pull(r, fruits), 5))
+		"couture":
+			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and (not w.has("saison") or w.saison == season))
+			for k in 8:
+				if not list.is_empty():
+					var w: Dictionary = _pull(r, list)
+					out.append({"id": "tenue:" + w.id, "prix": int(w.prix), "n": 1})
+		"musee":
+			for id in ["globe", "terrarium", "machine_ecrire", "tableau_ciel"]:
+				out.append(_item(id, 1))
+		"marche":
+			var rare := []
+			for t: String in Db.fleurs:
+				for c in [4, 5]:
+					rare.append("fl_%s_%d" % [t, c])
+			for k in 3:
+				out.append({"id": _pull(r, rare), "prix": 220, "n": 2})
+			out.append({"id": "poussiere_etoile", "prix": 260, "n": 2})
+			out.append({"id": "cristal", "prix": 180, "n": 3})
+			var deco := ["lampe_lune", "statue_etoile", "statue_lune", "borne_etoile", "arche_fleurie", "totem", "boite_musique", "bonsai", "gramophone", "pergola"]
+			for k in 3:
+				out.append(_item(_pull(r, deco), 1))
+	return out
+
+
+static func _item(id: String, n: int) -> Dictionary:
+	return {"id": id, "prix": Db.price(id), "n": n}
+
+
+static func hot(day: int, seed_: int) -> String:
+	## Ce que Grisou recherche aujourd'hui.
+	var r := _rng("recherche", day, seed_)
+	return TYPES.keys()[r.randi_range(0, TYPES.size() - 1)]
+
+
+static func sellable(id: String) -> bool:
+	return Db.items.has(id) and Db.items[id].type not in ["outil", "amelioration"] and int(Db.items[id].valeur) > 0
+
+
+static func offer(id: String, shop: String) -> int:
+	## Ce que l'on reçoit pour un exemplaire dans cette boutique.
+	var it: Dictionary = Db.items[id]
+	var k := 1.0
+	if it.type in SHOPS[shop].aime:
+		k = GOOD
+	if shop == "boutique" and it.type == hot(Clock.day, int(Jeu.state.world.graine)):
+		k = HOT
+	return maxi(1, int(round(int(it.valeur) * k)))
+
+
+static func bought(shop: String) -> Dictionary:
+	## Quantités déjà achetées aujourd'hui dans cette boutique.
+	var b: Dictionary = Jeu.state.boutique
+	if int(b.get("jour", -1)) != Clock.day:
+		b.clear()
+		b["jour"] = Clock.day
+	return b.get_or_add(shop, {})
+
+
+static func today(shop: String) -> Array:
+	## Vitrine du jour, avec ce qu'il en reste.
+	var out := stock(shop, Clock.day, Jeu.level(), Saison.of(), int(Jeu.state.world.graine))
+	var got := bought(shop)
+	for s: Dictionary in out:
+		s["reste"] = maxi(0, int(s.n) - int(got.get(s.id, 0)))
+		if owned(s.id):
+			s.reste = 0
+			s["deja"] = true
+	return out
+
+
+static func owned(id: String) -> bool:
+	if id.begins_with("tenue:"):
+		return Jeu.state.outfits.has(id.trim_prefix("tenue:"))
+	if id.begins_with("style:"):
+		return Jeu.state.styles.has(id.trim_prefix("style:"))
+	return Db.items.get(id, {}).get("type", "") == "outil" and Jeu.has_tool(id)
+
+
+static func buy(shop: String, id: String, n := 1) -> String:
+	## Achète. Renvoie « » si tout va bien, sinon la raison.
+	for s: Dictionary in today(shop):
+		if s.id != id:
+			continue
+		if s.get("deja", false):
+			return "Tu l'as déjà"
+		if int(s.reste) < n:
+			return "Il n'y en a plus aujourd'hui"
+		if not Jeu.spend(int(s.prix) * n):
+			return "Il te manque %d songes" % (int(s.prix) * n - int(Jeu.state.songes))
+		var got := bought(shop)
+		got[id] = int(got.get(id, 0)) + n
+		if id.begins_with("tenue:"):
+			Jeu.state.outfits.append(id.trim_prefix("tenue:"))
+		elif id.begins_with("style:"):
+			Jeu.state.styles.append(id.trim_prefix("style:"))
+		else:
+			Jeu.add_item(id, n, true)
+		Jeu.stat("achats", n)
+		Jeu.stat("depenses", int(s.prix) * n)
+		return ""
+	return "Cet article n'est pas en vitrine"
+
+
+static func sell(shop: String, id: String, n: int) -> int:
+	## Vend depuis le sac puis la réserve. Renvoie les songes gagnés.
+	if not sellable(id) or n <= 0:
+		return 0
+	var k := mini(n, Jeu.total(id))
+	var gain := offer(id, shop) * k
+	if k <= 0 or not Jeu.use(id, k):
+		return 0
+	Jeu.earn(gain)
+	Jeu.stat("vendus", k)
+	return gain
+
+
+static func name_of(id: String) -> String:
+	if id.begins_with("tenue:"):
+		return Db.wardrobe_item(id.trim_prefix("tenue:")).name
+	if id.begins_with("style:"):
+		return "Carnet : style %s" % Db.styles[id.trim_prefix("style:")].nom
+	return Db.item_name(id)
+
+
+static func icon_of(id: String) -> Texture2D:
+	if id.begins_with("tenue:"):
+		return load("res://assets/icons/tenue/%s.png" % id.trim_prefix("tenue:"))
+	if id.begins_with("style:"):
+		return Db.icon("chaise_" + id.trim_prefix("style:"))
+	return Db.icon(id)
+
+
+static func desc_of(id: String) -> String:
+	if id.begins_with("tenue:"):
+		var w := Db.wardrobe_item(id.trim_prefix("tenue:"))
+		return String(w.get("desc", "Coupe %s, %d couleurs au choix." % [String(w.cat).to_lower(), w.colors.size()]))
+	if id.begins_with("style:"):
+		var s: Dictionary = Db.styles[id.trim_prefix("style:")]
+		return "%s Huit recettes de meubles, tout de suite, sans attendre le niveau %d." % [s.desc, int(s.niv)]
+	return Db.items[id].desc
+
+
+# --- dans la boutique ---------------------------------------------------------------------------------------------
+
+func menu(who: String) -> Array:
+	var b: String = Db.habitants[who].lieu
+	if not SHOPS.has(b) or Habitants.state(who) != "installe":
+		return []
+	if b == "musee" and not main.inside:
+		return []
+	return [{"t": {"cafe": "Voir la carte", "couture": "Voir la collection", "atelier": "Acheter des matériaux"}.get(b, "Voir ta boutique"), "vers": "action:boutique"}]
+
+
+func dialogue(n: String) -> bool:
+	if n != "boutique":
+		return false
+	var who := main.dlg.who
+	var words: Array = Db.dialogues[who].get("boutique", [])
+	main.dialogue_panel(BoutiquePanel.new(Db.habitants[who].lieu), String(words[randi() % words.size()]) if not words.is_empty() else "Merci de ta visite !")
+	return true
+
+
+func act(i: Interactable) -> bool:
+	match i.kind:
+		"podium":
+			var p := BoutiquePanel.new(i.data.shop)
+			p.sel = i.data.id
+			Son.play("ui_ouvrir", -6.0)
+			p.closed.connect(func() -> void: room_ready(main.room) if main.inside and main.room else null)
+			main._open_panel(p)
+			return true
+		"cabine":
+			main._open_dressing(i)
+			return true
+	return false
+
+
+func room_ready(r: Interieur) -> void:
+	## Expose les articles du jour sur les podiums (et les tenues sur les mannequins).
+	room_left()
+	if r == null or not SHOPS.has(r.lieu) or r.lieu == "musee":
+		return
+	var list := today(r.lieu).filter(func(s: Dictionary) -> bool: return not String(s.id).contains(":") and Db.items[s.id].type not in ["outil"])
+	# le plus beau d'abord
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.prix) > int(b.prix))
+	var k := 0
+	for p: Array in r.plan.get("props", []):
+		if p[0] != "podium" or k >= list.size():
+			continue
+		var s: Dictionary = list[k]
+		k += 1
+		_expose(r, s, Vector3(p[1], 0.17, p[2]))
+
+
+func _expose(r: Interieur, s: Dictionary, at: Vector3) -> void:
+	var it: Dictionary = Db.items[s.id]
+	var mesh := Modeles.item(s.id)
+	if mesh == null:
+		return
+	var node := Node3D.new()
+	node.position = Interieur.ORIGIN + at
+	main.add_child(node)
+	var mi := Modeles.show(s.id)
+	var bb := mesh.get_aabb()
+	var wide := maxf(bb.size.x, bb.size.z)
+	var k := clampf(1.0 / maxf(wide, 0.01), 0.35, 2.4 if it.type != "meuble" else 1.0)
+	k = minf(k, 1.35 / maxf(bb.size.y, 0.01))
+	mi.scale = Vector3.ONE * k
+	mi.position = Vector3(-bb.get_center().x * k, -bb.position.y * k, -bb.get_center().z * k)
+	mi.visible = int(s.reste) > 0
+	node.add_child(mi)
+	node.set_meta("tourne", true)
+	_shown.append(node)
+	var i := Interactable.make("podium", Interieur.ORIGIN + Vector3(at.x, 0.4, at.z), 1.45, "%s : %d songes" % [Db.item_name(s.id), int(s.prix)] if int(s.reste) > 0 else "Déjà vendu", "songe", {"shop": r.lieu, "id": s.id}, 1)
+	r.inter.add(i)
+	_stands.append([r, i])
+
+
+func room_left() -> void:
+	for n in _shown:
+		if is_instance_valid(n):
+			n.queue_free()
+	_shown.clear()
+	for s: Array in _stands:             # sinon chaque passage en boutique ajouterait un bouton de plus
+		if is_instance_valid(s[0]):
+			s[0].inter.remove(s[1])
+	_stands.clear()
+
+
+func _process(delta: float) -> void:
+	for n: Node3D in _shown:
+		n.rotation.y += delta * 0.45

@@ -78,7 +78,7 @@ func _populate() -> void:
 		if b.at2.distance_to(p) > FAR + 8.0 or not Peche.awake(it.heures, Clock.hour) and b.at2.distance_to(p) > 9.0:
 			_forget(b)
 			live.remove_at(k)
-	if not Jeu.open("insectes") or live.size() >= MAX or not Jeu.visite.is_empty():
+	if not Jeu.open("insectes") or live.size() >= MAX or Jeu.guest():
 		return
 	var ways := ["fleur", "fleur", "tronc", "sol", "eau", "nuit", "pluie", "pluie"]
 	var vie: String = ways[_rng.randi_range(0, ways.size() - 1)]

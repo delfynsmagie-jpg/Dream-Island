@@ -2,8 +2,9 @@ class_name CartePanel
 extends Panneau
 ## Carte illustrée de l'île : lieux, joueur et habitant.
 
-const EXT := 104.0
-
+var box := Rect2(-78, -47, 156, 100) ## terrain montré, en mètres
+var changes: Image                   ## falaises, eaux et chemins du joueur, un pixel par point de grille
+var dream := ""                      ## île rêvée affichée
 var player_pos := Vector2.ZERO
 var player_dir := Vector2(0, 1)
 var friends := []           ## habitants dehors : [[nom, position, portrait], …]
@@ -11,15 +12,25 @@ var places := []            ## [[nom, position, icône], …]
 
 var _map: Control
 var _tex: Texture2D
+var _over: Texture2D
 var _t := 0.0
 
 
 func _init() -> void:
-	super("", Vector2(1000, 684))
+	super("", Vector2(1330, 690))
+
+
+func show_dream(id: String) -> void:
+	## Carte d'une île rêvée, plus petite et dessinée à part.
+	dream = id
+	box = Rect2(-36, -36, 72, 72)
+	card_size = Vector2(1000, 684)
 
 
 func _build() -> void:
-	_tex = load("res://assets/textures/carte.png")
+	_tex = load("res://assets/textures/carte.png" if dream == "" else "res://assets/textures/carte_%s.png" % dream)
+	if changes:
+		_over = ImageTexture.create_from_image(changes)
 	_map = Control.new()
 	_map.clip_contents = false
 	_map.draw.connect(_draw_map)
@@ -28,7 +39,9 @@ func _build() -> void:
 	var side := VBoxContainer.new()
 	side.name = "Cote"
 	side.add_theme_constant_override("separation", 14)
-	side.add_child(Style.title("L'île " + Style.de(Jeu.state.name), 36))
+	var name_ := Style.title(Mairie.island_name(), 34)
+	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(name_)
 	side.add_child(Style.label("%s, %s" % [Saison.label(), String(Saison.METEOS[Saison.weather()]).to_lower()], 22, Style.CORAIL, Style.F_FORT))
 	var sc := Panneau.scroll()
 	sc.name = "Defilement"
@@ -62,9 +75,10 @@ static func _row(tex: Texture2D, text: String, tint: Color) -> Control:
 func _layout() -> void:
 	super()
 	if _map:
-		var d := body.size.y + 8.0
-		_map.size = Vector2(d, d)
-		_map.position = Vector2(0, -4)
+		var ratio := box.size.x / box.size.y
+		var d := minf((body.size.y + 8.0) * ratio, body.size.x - 300.0)
+		_map.size = Vector2(d, d / ratio)
+		_map.position = Vector2(0, maxf(-4.0, (body.size.y - d / ratio) * 0.5 - 4.0))
 		var side: VBoxContainer = body.get_node("Cote")
 		side.position = Vector2(d + 30, 6)
 		side.size = Vector2(body.size.x - d - 30, body.size.y - 6)
@@ -72,7 +86,7 @@ func _layout() -> void:
 
 
 func _at(p: Vector2) -> Vector2:
-	return (p / EXT + Vector2(0.5, 0.5)) * _map.size
+	return (p - box.position) / box.size * _map.size
 
 
 func _process(delta: float) -> void:
@@ -85,6 +99,8 @@ func _draw_map() -> void:
 	var r := Rect2(Vector2.ZERO, _map.size)
 	_map.draw_style_box(Style.box(Color("#7cc6e2"), 34, 0, 0), r.grow(6))
 	_map.draw_texture_rect(_tex, r, false)
+	if _over:
+		_map.draw_texture_rect_region(_over, r, Rect2((box.position + Vector2(80, 80)) * 2.0, box.size * 2.0))
 	_map.draw_style_box(_frame(), r.grow(7))
 	for p in places:
 		_pin(_at(p[1]), p[2], Style.CORAIL)

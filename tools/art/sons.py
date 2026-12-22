@@ -302,6 +302,18 @@ def sfx2():
     return S
 
 
+def sfx3():
+    """Rame, fusee, feu d'artifice, cloche de visite, declic d'echange."""
+    S = {}; t = lambda d: np.arange(int(d * SR)) / SR; nz = lambda x: rng.normal(size=len(x))
+    x = t(1.0); S["rame"] = fade(norm(bp(nz(x), 260, 1500) * np.sin(np.pi * np.clip(x / 0.75, 0, 1)) ** 1.8 * 0.8 + bp(nz(x), 1200, 4200) * np.exp(-((x - 0.16) * 12) ** 2) * 0.35 + sum(np.sin(2 * np.pi * (f_ * (x - a) + 1500 * (x - a) ** 2)) * np.exp(-(x - a).clip(0) * 42) * (x > a) * 0.16 for a, f_ in ((0.62, 700), (0.74, 940), (0.86, 620))), 0.5), 0.02, 0.1)
+    x = t(1.0); S["fusee"] = fade(norm(np.sin(2 * np.pi * (520 * x + 620 * x * x + 9 * np.sin(2 * np.pi * 14 * x))) * np.sin(np.pi * x) ** 0.8 * 0.5 + bp(nz(x), 1800, 6000) * np.sin(np.pi * x) * 0.25, 0.4), 0.05, 0.2)
+    x = t(2.2); cr = np.zeros(len(x))
+    for a in np.sort(rng.uniform(0.22, 1.7, 70)): i = int(a * SR); m = min(len(x) - i, 260); cr[i:i + m] += hp(rng.normal(size=300), 2500)[:m] * np.exp(-np.arange(m) / 38) * rng.uniform(0.2, 1) * np.exp(-a * 1.1)
+    S["artifice"] = fade(norm(lp(nz(x), 190) * np.exp(-x * 5.5) * 2.4 + np.sin(2 * np.pi * (62 * x + 30 * np.exp(-x * 20))) * np.exp(-x * 9) * 1.1 + bp(nz(x), 400, 2600) * np.exp(-x * 16) * 0.5 + cr * 0.30, 0.8), 0.003, 0.4)
+    S["visite"] = bell_run([(72, 79), (76, 84), (79, 88)], 0.14, 1.6, musicbox, 0.8); S["echange"] = bell_run([79, 84, 79, 86], 0.07, 0.6, kalimba, 0.3); S["declic"] = fade(norm(np.sin(2 * np.pi * 2100 * t(0.05)) * np.exp(-t(0.05) * 120) + 0.5 * bp(nz(t(0.05)), 1500, 6000) * np.exp(-t(0.05) * 160), 0.4))
+    return S
+
+
 def rain(dur=12):
     n = int((dur + 1.5) * SR); x = bp(rng.normal(size=(n, 2)), 1100, 9000, 1) * 0.35 + lp(rng.normal(size=(n, 2)), 420) * 0.10
     for _ in range(int(dur * 120)):
@@ -314,7 +326,9 @@ def wind(dur=16):
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3"]
+    if "bruits3" in what:
+        for k, v in sfx3().items(): write(k, v, 3, v.ndim == 2 and k not in ("visite",))
     if "bruits2" in what:
         for k, v in sfx2().items(): write(k, v, 3, v.ndim == 2 and k not in ("niveau", "succes", "gong", "depart"))
         write("pluie", rain(), 2); write("vent", wind(), 2)

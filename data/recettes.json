@@ -4,52 +4,52 @@
    "branche": 3,
    "caillou": 3
   },
-  "niv": 2,
+  "niv": 1,
   "n": 1,
   "lieu": "etabli"
  },
  "pelle": {
   "mat": {
    "bois": 3,
-   "caillou": 3
+   "caillou": 2
   },
-  "niv": 4,
+  "niv": 1,
   "n": 1,
   "lieu": "etabli"
  },
  "arrosoir": {
   "mat": {
-   "argile": 4,
+   "argile": 3,
    "bois": 1
   },
-  "niv": 4,
+  "niv": 1,
   "n": 1,
   "lieu": "etabli"
  },
  "canne": {
   "mat": {
-   "branche": 4,
-   "fibre": 4
+   "branche": 3,
+   "fibre": 3
   },
-  "niv": 5,
+  "niv": 1,
   "n": 1,
   "lieu": "etabli"
  },
  "pioche": {
   "mat": {
-   "bois": 4,
-   "caillou": 5
+   "bois": 3,
+   "caillou": 4
   },
-  "niv": 6,
+  "niv": 1,
   "n": 1,
   "lieu": "etabli"
  },
  "filet": {
   "mat": {
    "branche": 3,
-   "fibre": 6
+   "fibre": 4
   },
-  "niv": 6,
+  "niv": 1,
   "n": 1,
   "lieu": "etabli"
  },
@@ -58,7 +58,7 @@
    "champignon": 1,
    "fibre": 2
   },
-  "niv": 4,
+  "niv": 2,
   "n": 3,
   "lieu": "etabli"
  },
@@ -67,7 +67,7 @@
    "fibre": 12,
    "bois": 4
   },
-  "niv": 8,
+  "niv": 4,
   "n": 1,
   "lieu": "etabli"
  },
@@ -76,7 +76,7 @@
    "fibre": 20,
    "cristal": 2
   },
-  "niv": 15,
+  "niv": 9,
   "n": 1,
   "lieu": "etabli"
  },
@@ -85,7 +85,7 @@
    "poussiere_etoile": 1,
    "coquillage_nacre": 1
   },
-  "niv": 13,
+  "niv": 7,
   "n": 1,
   "lieu": "etabli"
  },
@@ -94,7 +94,7 @@
    "pomme": 3,
    "engrais": 1
   },
-  "niv": 5,
+  "niv": 2,
   "n": 1,
   "lieu": "etabli"
  },
@@ -103,7 +103,7 @@
    "branche": 4,
    "engrais": 2
   },
-  "niv": 6,
+  "niv": 3,
   "n": 1,
   "lieu": "etabli"
  },
@@ -112,7 +112,7 @@
    "branche": 4,
    "engrais": 1
   },
-  "niv": 5,
+  "niv": 2,
   "n": 1,
   "lieu": "etabli"
  },
@@ -121,7 +121,7 @@
    "noix_coco": 2,
    "engrais": 1
   },
-  "niv": 6,
+  "niv": 3,
   "n": 1,
   "lieu": "etabli"
  },
@@ -130,7 +130,7 @@
    "poire": 3,
    "engrais": 1
   },
-  "niv": 8,
+  "niv": 4,
   "n": 1,
   "lieu": "etabli"
  },
@@ -139,7 +139,7 @@
    "orange": 3,
    "engrais": 1
   },
-  "niv": 9,
+  "niv": 5,
   "n": 1,
   "lieu": "etabli"
  },
@@ -148,7 +148,7 @@
    "peche": 3,
    "engrais": 1
   },
-  "niv": 10,
+  "niv": 5,
   "n": 1,
   "lieu": "etabli"
  },
@@ -157,7 +157,7 @@
    "citron": 3,
    "engrais": 1
   },
-  "niv": 9,
+  "niv": 5,
   "n": 1,
   "lieu": "etabli"
  },
@@ -165,7 +165,7 @@
   "mat": {
    "pomme": 3
   },
-  "niv": 8,
+  "niv": 4,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -173,7 +173,7 @@
   "mat": {
    "ble": 4
   },
-  "niv": 8,
+  "niv": 4,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -183,7 +183,7 @@
    "tomate": 1,
    "carotte": 1
   },
-  "niv": 8,
+  "niv": 4,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -191,7 +191,7 @@
   "mat": {
    "marguerite": 3
   },
-  "niv": 8,
+  "niv": 4,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -200,7 +200,7 @@
    "courge": 1,
    "carotte": 1
   },
-  "niv": 9,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -208,7 +208,7 @@
   "mat": {
    "fraise": 4
   },
-  "niv": 9,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -216,7 +216,7 @@
   "mat": {
    "orange": 3
   },
-  "niv": 9,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -224,7 +224,7 @@
   "mat": {
    "citron": 3
   },
-  "niv": 9,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -233,7 +233,7 @@
    "@poisson": 1,
    "citron": 1
   },
-  "niv": 9,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -242,7 +242,7 @@
    "pomme": 3,
    "ble": 2
   },
-  "niv": 10,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -251,7 +251,7 @@
    "pomme_de_terre": 3,
    "tomate": 1
   },
-  "niv": 10,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -260,7 +260,7 @@
    "ble": 3,
    "citron": 1
   },
-  "niv": 10,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -269,7 +269,7 @@
    "noix_coco": 1,
    "ble": 2
   },
-  "niv": 10,
+  "niv": 5,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -279,7 +279,7 @@
    "mais": 1,
    "carotte": 1
   },
-  "niv": 11,
+  "niv": 6,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -288,7 +288,7 @@
    "fraise": 2,
    "flocon": 2
   },
-  "niv": 12,
+  "niv": 6,
   "n": 1,
   "lieu": "cuisine"
  },
@@ -298,7 +298,7 @@
    "fraise": 2,
    "poussiere_etoile": 1
   },
-  "niv": 14,
+  "niv": 8,
   "n": 1,
   "lieu": "cuisine"
  }

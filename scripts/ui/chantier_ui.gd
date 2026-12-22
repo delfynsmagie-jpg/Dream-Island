@@ -2,7 +2,19 @@ class_name ChantierUI
 extends Control
 ## Interface du mode construction : catalogue en bas, commandes autour de l'objet, gestes sur le terrain.
 
-const OUT := [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "ranger"], ["nature", "Plantes", "fleur"], ["champ", "Potager", "graine"], ["chemin", "Chemins", "chemin"], ["relief", "Relief", "relief"], ["pont", "Ponts", "pont"], ["batiment", "Bâtiments", "maison"]]
+## dehors, trois métiers : poser des objets, modeler l'île, bâtir
+const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"], ["bati", "Bâtir", "maison"]]
+const OUT := {
+	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "ranger"], ["nature", "Plantes", "fleur"]],
+	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["pont", "Ponts", "pont"], ["champ", "Potager", "graine"]],
+	"bati": [["batiment", "Magasins et bâtiments", "boutique"]],
+}
+const SHAPES := {
+	"falaise": [["etage0", "Plaine", "Ramène le sol à la hauteur de la plaine"], ["etage1", "Étage 1", "Dessine une falaise d'un étage"], ["etage2", "Étage 2", "Dessine une falaise de deux étages"], ["etage3", "Étage 3", "Dessine une falaise de trois étages"], ["rampe", "Rampe", "Glisse du bas vers le haut d'une falaise pour y monter à pied"]],
+	"eau": [["eau", "Creuser", "Dessine une rivière ou un étang ; au bord d'une falaise, l'eau tombe en cascade"], ["terre", "Reboucher", "Passe sur l'eau pour la remplacer par de l'herbe"]],
+	"relief": [["lever", "Lever", "Garde le doigt posé pour gonfler une colline"], ["creuser", "Creuser", "Garde le doigt posé pour creuser"], ["aplanir", "Aplanir", "Garde le doigt posé pour adoucir"]],
+}
+const SHAPE_ICONS := {"etage0": "plaine", "eau": "riviere", "terre": "combler"}
 const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "camera"], ["tapis", "Tapis", "chemin"], ["cuisine", "Cuisine et bain", "manger"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
 const CATS := {
 	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "jeux", "saison"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"],
@@ -12,6 +24,7 @@ const SHEET := 196.0
 
 var chantier: Chantier
 var tab := ""
+var job := "decor"
 
 var _tabs: HBoxContainer
 var _cards: HBoxContainer
@@ -31,6 +44,7 @@ var _size: Bouton
 var _status: PanelContainer
 var _status_text: Label
 var _title: Label
+var _modes: HBoxContainer
 var _touches := {}
 var _pinch := 0.0
 var _twist := 0.0
@@ -94,7 +108,12 @@ func _ready() -> void:
 	_title.add_theme_color_override("font_outline_color", Color(Style.NUIT, 0.75))
 	_title.add_theme_constant_override("outline_size", 10)
 	_title.mouse_filter = MOUSE_FILTER_IGNORE
+	_title.visible = chantier.main.inside
 	add_child(_title)
+	_modes = HBoxContainer.new()
+	_modes.add_theme_constant_override("separation", 8)
+	_modes.visible = not chantier.main.inside
+	add_child(_modes)
 	_status = PanelContainer.new()
 	_status.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.80), 22, 12, 0))
 	_status.mouse_filter = MOUSE_FILTER_IGNORE
@@ -116,12 +135,38 @@ func _disc(ic: String, col: Color, ink: Color, f: Callable, d := 84.0) -> Bouton
 
 
 func tabs() -> Array:
-	var list: Array = IN if chantier.main.inside else OUT
-	return list.filter(func(t): return {"champ": Jeu.open("potager"), "chemin": Jeu.open("chemins"), "relief": Jeu.open("relief"), "pont": Jeu.open("ponts"), "batiment": Jeu.open("boutique")}.get(t[0], true))
+	return IN if chantier.main.inside else OUT[job]
+
+
+func locked_level(t: String) -> int:
+	## Niveau auquel un onglet s'ouvre, 0 s'il l'est déjà.
+	var k: String = {"champ": "potager", "chemin": "chemins", "relief": "relief", "falaise": "relief", "eau": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
+	return 0 if k == "" or Jeu.open(k) or Jeu.state.get("vitrine", false) else int(Db.cles[k])
+
+
+func show_job(j: String) -> void:
+	job = j
+	chantier.drop_ghost()
+	show_tab(OUT[j][0][0])
 
 
 func show_tab(t: String) -> void:
 	tab = t
+	if not chantier.main.inside:
+		for j: String in OUT:
+			if OUT[j].any(func(d: Array) -> bool: return d[0] == t):
+				job = j
+		for c in _modes.get_children():
+			_modes.remove_child(c)
+			c.queue_free()
+		for m: Array in MODES:
+			var on: bool = m[0] == job
+			var b := Bouton.pill(m[1], Style.CORAIL if on else Style.CREME, m[2], 24)
+			if not on:
+				b.ink = Style.NUIT
+				b.pressed.connect(func() -> void: show_job(m[0]))
+			b.name = "Metier_" + m[0]
+			_modes.add_child(b)
 	if chantier.tool != "":
 		chantier.set_tool("")
 	_restore_look()
@@ -161,11 +206,15 @@ func _fill() -> void:
 				var c := _card(Style.icon(r[2]), func() -> void: _pick_field(r[0]), r[0])
 				c.tint = Style.NUIT_DOUX
 				c.cap = r[1]
-		"relief":
-			for r in [["lever", "Lever"], ["creuser", "Creuser"], ["aplanir", "Aplanir"]]:
-				var c := _card(Style.icon(r[0]), func() -> void: chantier.set_tool(r[0]), r[0])
+				_lock(c, locked_level(tab))
+		"relief", "falaise", "eau":
+			for r: Array in SHAPES[tab]:
+				var c := _card(Style.icon(SHAPE_ICONS.get(r[0], r[0])), func() -> void:
+					chantier.set_tool(r[0])
+					say(r[2], 4.0), r[0], Vector2(132, 108))
 				c.tint = Style.NUIT_DOUX
 				c.cap = r[1]
+				_lock(c, locked_level(tab))
 		"pont":
 			for k in Terrain.PONTS:
 				var c := _card(Db.icon(k), func() -> void: chantier.start_bridge(k), k)
@@ -358,10 +407,14 @@ func _refresh() -> void:
 		t = "Passe le doigt pour effacer un chemin (deux doigts pour bouger)"
 	elif chantier.tool == "chemin":
 		t = "%s : dessine avec le doigt (deux doigts pour bouger)" % Terrain.STYLES[chantier.style].nom
+	elif chantier.tool == "rampe":
+		t = "Glisse du bas vers le haut de la falaise, puis lâche"
+	elif chantier.tool in Chantier.SHAPES:
+		t = "Dessine avec le doigt (deux doigts pour bouger)"
 	elif chantier.tool != "":
 		t = "Garde le doigt posé (deux doigts pour bouger)"
-	elif tab == "relief":
-		t = "Choisis un outil de relief"
+	elif tab in ["relief", "falaise", "eau"]:
+		t = "Choisis un outil, puis dessine sur l'île avec le doigt"
 	elif tab == "champ":
 		t = "Bêche des carrés de terre, puis sème dedans"
 	else:
@@ -391,6 +444,8 @@ func _layout() -> void:
 	_done.position = Vector2(size.x - m.z - _done.size.x, m.y)
 	_undo.position = Vector2(_done.position.x - 92, m.y - 2)
 	_title.position = Vector2(m.x + 6, m.y + 2)
+	_modes.reset_size()
+	_modes.position = Vector2(m.x, m.y)
 	_left.position = Vector2(m.x, size.y * 0.42)
 	_right.position = Vector2(m.x + 84, size.y * 0.42)
 	_size.position = Vector2(size.x - m.z - 84, size.y * 0.42)
@@ -446,7 +501,7 @@ func _limit() -> Rect2:
 	var m := chantier.main
 	if m.inside:
 		return Rect2(Interieur.ORIGIN.x - m.room.rx * 0.6, -m.room.rz * 0.6, m.room.rx * 1.2, m.room.rz * 1.2)
-	return Rect2(-44, -44, 88, 88)
+	return Rect2(-70, -42, 140, 88)
 
 
 func _gui_input(e: InputEvent) -> void:

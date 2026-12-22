@@ -7,6 +7,7 @@ const VISITORS_MAX := 2
 
 var all := {}                        ## identifiant -> Villager (Aubin compris)
 var inside_who: Voisin
+var guests: Array[Voisin] = []       ## clients présents dans le lieu où se trouve le joueur
 var _t := 0.0
 var _tents := {}                     ## habitant -> endroit devant sa tente
 
@@ -66,7 +67,7 @@ func place_all() -> void:
 
 
 func party() -> bool:
-	return Fetes.open_now(Fetes.of())
+	return main != null and main.events != null and not main.events.here.is_empty()
 
 
 func gather() -> void:
@@ -226,6 +227,7 @@ func room_ready(r: Interieur) -> void:
 	room_left()
 	if not r.plan.has("tenancier"):
 		return
+	_guests(r)
 	var who := keeper(r.lieu)
 	if who == "" or state(who) != "installe":
 		return
@@ -236,14 +238,42 @@ func room_ready(r: Interieur) -> void:
 		_desk(r, at, deg_to_rad(t[2]))
 		return
 	inside_who = all[who]
-	inside_who.reparent(main)            # l'île est masquée tant qu'on est à l'intérieur
-	inside_who.enter_room(at, deg_to_rad(t[2]))
-	main.inter.remove(inside_who.inter)
-	inside_who.inter.enabled = true
-	inside_who.inter.radius = 2.35
-	inside_who.inter.stand = _front(r, at, deg_to_rad(t[2]))
-	r.inter.add(inside_who.inter, true)
+	_bring(inside_who, r, at, deg_to_rad(t[2]), 2.35, _front(r, at, deg_to_rad(t[2])))
 	main.player.neighbour = null
+
+
+func _bring(v: Voisin, r: Interieur, at: Vector3, yaw: float, reach: float, stand: Vector2) -> void:
+	v.reparent(main)                     # l'île est masquée tant qu'on est à l'intérieur
+	v.enter_room(at, yaw)
+	main.inter.remove(v.inter)
+	v.inter.enabled = true
+	v.inter.radius = reach
+	v.inter.stand = stand
+	r.inter.add(v.inter, true)
+
+
+func _take_back(v: Voisin) -> void:
+	v.inter.radius = 1.75
+	v.inter.stand = Vector2.INF
+	main.inter.add(v.inter, true)
+	v.reparent(main.world)
+	v.leave_room()
+
+
+func _guests(r: Interieur) -> void:
+	## Des habitants en temps libre passent dans les magasins, au café, à la bibliothèque.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d|%d|%s|clients" % [Clock.day, int(Clock.hour / 1.5), r.lieu])
+	var free: Array = order().filter(func(w: String) -> bool:
+		return all.has(w) and state(w) == "installe" and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
+	for c: Array in r.plan.get("clients", []):
+		if free.is_empty() or rng.randf() > (0.85 if r.lieu in ["cafe", "salle_fetes", "loisirs"] else 0.45):
+			continue
+		var v: Voisin = all[free.pop_at(rng.randi_range(0, free.size() - 1))]
+		_bring(v, r, Interieur.ORIGIN + Vector3(c[0], 0, c[1]), deg_to_rad(c[2]), 1.6, Vector2.INF)
+		v.rig.play_loop(["idle", "talk", "idle"][rng.randi_range(0, 2)], 0.0)
+		r.walk.add_circle(Interieur.ORIGIN.x + c[0], Interieur.ORIGIN.z + c[1], 0.30)
+		guests.append(v)
 
 
 func _desk(r: Interieur, at: Vector3, yaw: float) -> void:
@@ -289,13 +319,12 @@ func room_left() -> void:
 		main.inter.add(a.inter, true)
 		a.inter.enabled = true
 		a.place_for_hour()
+	for v in guests:
+		_take_back(v)
+	guests.clear()
 	if inside_who == null:
 		return
-	inside_who.inter.radius = 1.75
-	inside_who.inter.stand = Vector2.INF
-	main.inter.add(inside_who.inter, true)
-	inside_who.reparent(main.world)
-	inside_who.leave_room()
+	_take_back(inside_who)
 	inside_who = null
 
 
@@ -341,12 +370,11 @@ func _crowded(v: Voisin, p: Vector2) -> bool:
 func activity(v: Voisin) -> Dictionary:
 	## Choisit l'occupation suivante selon le caractère, la météo, l'heure et la fête du jour.
 	if party() and v._rng.randf() < 0.85:
-		var fest := Fetes.of()
-		var c := place_of(fest)
+		var c := main.events.center
 		var q := free_spot(v, c, 1.4, 4.2)
 		if q != Vector2.INF:
 			var kinds: Array = [["dance", "rieur"], ["clap", "rieur"], ["idle", "content"], ["talk", "content"]]
-			var k: Array = kinds[v._rng.randi_range(0, 3 if fest.id != "musique" else 1)]
+			var k: Array = kinds[v._rng.randi_range(0, 3 if main.events.here.id != "musique" else 1)]
 			return _spot_at(q, (c - q).normalized(), k[0], k[1], [12, 26])
 	var w := {}
 	w.merge(v.fiche.get("vie", {"flaner": 1}))
@@ -439,7 +467,11 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 				var p := o.pos2() + d.rotated(a) * 1.15
 				if not main.walk.blocked(p, 0.22):
 					var s := _spot_at(p, -d.rotated(a), "idle", "rieur" if kind == "blague" else "content", [12, 22], {"ami": o.id})
-					get_tree().create_timer(0.1).timeout.connect(func() -> void: _pair(v, o))
+					var a_ := v.id
+					var b_ := o.id
+					get_tree().create_timer(0.1).timeout.connect(func() -> void:
+						if all.has(a_) and all.has(b_):          # l'île a pu changer entre-temps
+							_pair(all[a_], all[b_]))
 					return s
 			return {}
 		"fleurs", "insectes":

@@ -34,6 +34,9 @@ static func prepare() -> void:
 	s.songes = 60000
 	s.bag_size = 40
 	s.styles = Db.styles.keys()
+	for id: String in Db.succes:         # ici, on se promène : pas de pluie de récompenses
+		s.succes[id] = 1
+	s.records["succes_vus"] = Db.succes.size()
 	for id: String in Db.items:
 		var it: Dictionary = Db.items[id]
 		match it.type:

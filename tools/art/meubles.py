@@ -1056,6 +1056,9 @@ def reprises(out):
 
 
 def ecrire(out):
+    # les objets uniques (tools/art/reliques.py) gardent leur fiche
+    for k, v in json.load(open(os.path.join(ROOT, "data/meubles.json")))["objets"].items():
+        if v.get("exclu") and k not in out: out[k] = v
     json.dump(dict(styles={k: dict(nom=v["nom"], niv=STYLE_NIV[k], desc=STYLE_DESC[k]) for k, v in STYLES.items()}, objets=out), open(os.path.join(ROOT, "data/meubles.json"), "w"), ensure_ascii=False, indent=1)
 
 

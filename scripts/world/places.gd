@@ -111,6 +111,12 @@ func _lookout() -> void:
 func add_shapes() -> void:
 	## (Ré)installe tout ce qui bloque ou porte : appelé à chaque chargement d'île.
 	var D := world.data
+	var home := D.id() == ""
+	visible = home
+	for i in _acts:
+		inter.remove(i)
+	if not home:
+		return                           # une île rêvée a son propre ponton (voir Voyages)
 	var L: Dictionary = D.layout.camp
 	var c := Vector2(L.x, L.z)
 	var tent := c + Vector2(2.9, -2.6)
@@ -151,6 +157,8 @@ func add_shapes() -> void:
 func keep_clear() -> Array:
 	## Zones à garder libres autour des repères : [centre, rayon].
 	var L := world.data.layout
+	if world.data.id() != "":
+		return [[Vector2(L.depart[0], L.depart[1]), 2.6], [Vector2(L.secret[0], L.secret[1]), 1.4], [Vector2(L.stele[0], L.stele[1]), 1.8]]
 	return [[Vector2(L.camp.x, L.camp.z), 3.2], [Vector2(L.belvedere.x, L.belvedere.z), 3.0], [Vector2(L.pont.x - 4.2, L.pont.z), 1.1], [Vector2(L.pont.x + 4.2, L.pont.z), 1.1], [Vector2(pier.x, pier.y - 1.4), 1.4], [Vector2(24.6, -1.8), 0.9]]
 
 

@@ -9,6 +9,7 @@ var dialogues := {}
 var ile := {}                        ## disposition d'origine de l'île principale
 var styles := {}                     ## styles de meubles
 var fleurs := {}                     ## espèces de fleurs, couleurs et croisements
+var secretes := {}                   ## recettes à découvrir -> {r: rareté, s: source, mot}
 var recettes := {}                   ## objet fabriqué -> {mat, niv, n, lieu}
 var batiments := {}
 var points := {}                     ## bâtiments : dimensions, portes, lumières, couleurs (mesurées sur les modèles)
@@ -135,7 +136,7 @@ func _furniture() -> void:
 	for id in m.objets:
 		var it: Dictionary = m.objets[id]
 		it["type"] = "meuble"
-		it["valeur"] = maxi(1, int(it.prix) / 4)
+		it["valeur"] = 0 if it.has("exclu") else maxi(1, int(it.prix) / 4)     # une pièce unique ne se vend pas
 		if not it.has("mesh"):
 			it["mesh"] = id
 		if it.glb not in ["decors", "interieur"]:
@@ -169,8 +170,17 @@ func _recipes() -> void:
 	recettes = read_json("res://data/recettes.json")
 	for id in items:
 		var it: Dictionary = items[id]
-		if it.type == "meuble":
+		if it.type == "meuble" and not it.has("exclu"):
 			recettes[id] = {"mat": it.recette, "niv": it.niv, "n": 1, "lieu": "etabli"}
+	secretes = read_json("res://data/recettes_secretes.json")
+
+
+func rarity_of(recipe: String) -> int:
+	## Rareté d'une recette : 0 commune, 1 peu commune, 2 rare, 3 très rare.
+	if secretes.has(recipe):
+		return int(secretes[recipe].r)
+	var n := int(recettes[recipe].niv)
+	return 0 if n <= 4 else (1 if n <= 7 else 2)
 
 
 func wardrobe_item(id: String) -> Dictionary:
@@ -214,7 +224,7 @@ func rarity(id: String) -> int:
 	if it.get("type", "") == "meuble":
 		if it.recette.has("poussiere_etoile"):
 			return 3
-		return 0 if int(it.niv) < 6 else (1 if int(it.niv) < 11 else 2)
+		return 0 if int(it.niv) < 4 else (1 if int(it.niv) < 7 else 2)
 	if it.get("type", "") == "plant":
 		return 0 if int(it.c) < 4 else (3 if int(it.c) == 6 else 2)
 	var v := int(it.get("valeur", 0))

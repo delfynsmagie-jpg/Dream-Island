@@ -232,16 +232,15 @@ def island_map():
     d = json.load(open(os.path.join(ROOT, "data/ile.json"))); n = d["n"]; size = d["taille"]
     H = np.fromfile(os.path.join(ROOT, "data/ile_relief.bin"), np.float32).reshape(n, n)
     Z = np.fromfile(os.path.join(ROOT, "data/ile_zones.bin"), np.uint8).reshape(n, n)
-    ext = 104.0                                                                              # la carte couvre 104 m
-    P = 900; k0 = (size - ext) / 2 / size * (n - 1); k1 = (size + ext) / 2 / size * (n - 1)
-    ii = np.linspace(k0, k1, P); X, Y = np.meshgrid(ii, ii)
+    x0, x1, z0, z1 = -78.0, 78.0, -47.0, 53.0; S = 8.0                                         # etendue de la carte (metres) et pixels par metre
+    P, Q = int((x1 - x0) * S), int((z1 - z0) * S); ii = lambda a, b, k: (np.linspace(a, b, k) + size / 2) / size * (n - 1); X, Y = np.meshgrid(ii(x0, x1, P), ii(z0, z1, Q))
     from scipy.ndimage import map_coordinates
     h = map_coordinates(H, [Y, X], order=1)
     def soft(mask, s=1.0):
         return np.clip((gaussian_filter(map_coordinates(mask.astype(np.float32), [Y, X], order=1), 2.4 * s) - 0.5) * 5 + 0.5, 0, 1)[..., None]
     land = np.clip((gaussian_filter(h, 2.0) + 0.02) * 9 + 0.5, 0, 1)[..., None]
     c = lambda x: np.array(rgb(x), np.float32)
-    dist = distance_transform_edt(land[..., 0] < 0.5) / P * ext
+    dist = distance_transform_edt(land[..., 0] < 0.5) / S
     ring = 0.5 + 0.5 * np.cos(np.clip(dist, 0, 9) * 1.9); ring = (ring > 0.86) * np.clip(1 - dist / 8, 0, 1)
     sea = c("#8fd3e6") * (1 - np.clip(dist / 16, 0, 1))[..., None] + c("#6fbfe0") * np.clip(dist / 16, 0, 1)[..., None]
     sea = sea * (1 - gaussian_filter(ring, 1.0)[..., None] * 0.55) + gaussian_filter(ring, 1.0)[..., None] * 0.55
@@ -260,36 +259,37 @@ def island_map():
     from scipy.ndimage import label
     lab, _ = label((Z == 4) | (H < 0.0)); dry_sea = distance_transform_edt(H < 0.0) * d["pas"]
     r_ = np.hypot(*(np.mgrid[0:n, 0:n] * d["pas"] - size / 2)); coast = gaussian_filter(np.where(H < 0.0, 1.0, 0.0), 6)
-    fresh = soft((Z == 4) & (r_ < 40) & ((H > 0.15) | (coast < 0.45)), 0.9); img = img * (1 - fresh) + c("#7cc9e4") * fresh
+    W = np.fromfile(os.path.join(ROOT, "data/ile_eau.bin"), np.float32).reshape(n, n); fresh = soft(W > -50, 0.9); img = img * (1 - fresh) + c("#7cc9e4") * fresh
     edge = np.clip(1 - np.abs(land[..., 0] - 0.5) * 2.0, 0, 1)[..., None]; img = img * (1 - edge * 0.55) + c("#fffaf0") * edge * 0.55
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, P, P)
-    a = np.concatenate([img[..., ::-1].clip(0, 1) * 255, np.full((P, P, 1), 255.0)], -1).astype(np.uint8)
-    s = cairo.ImageSurface.create_for_data(bytearray(a.tobytes()), cairo.FORMAT_ARGB32, P, P)
-    q = cairo.Context(s); to = lambda x, z: ((x + ext / 2) / ext * P, (z + ext / 2) / ext * P)
+    a = np.concatenate([img[..., ::-1].clip(0, 1) * 255, np.full((Q, P, 1), 255.0)], -1).astype(np.uint8)
+    s = cairo.ImageSurface.create_for_data(bytearray(a.tobytes()), cairo.FORMAT_ARGB32, P, Q)
+    q = cairo.Context(s); to = lambda x, z: ((x - x0) * S, (z - z0) * S)
     q.set_line_cap(cairo.LINE_CAP_ROUND); q.set_line_join(cairo.LINE_JOIN_ROUND)
-    for t in sorted(d["arbres"], key=lambda t: t["z"]):
+    for t in sorted([t for t in d["arbres"] if t["t"] != "-"], key=lambda t: t["z"]):
         x, y = to(t["x"], t["z"]); r = 13 * t["s"]
         q.arc(x + 2, y + 4, r, 0, 2 * math.pi); q.set_source_rgba(0.2, 0.25, 0.4, 0.16); q.fill()
         col = {"pommier": ("#5cae72", "#8ed07c"), "cerisier": ("#f39ab8", "#ffc4d6"), "sapin": ("#3f8a70", "#5fae88"), "palmier": ("#7fbf5e", "#b4df80")}[t["t"]]
         q.arc(x, y, r, 0, 2 * math.pi); q.set_source_rgb(*rgb(col[0])); q.fill(); q.arc(x - r * 0.2, y - r * 0.28, r * 0.66, 0, 2 * math.pi); q.set_source_rgb(*rgb(col[1])); q.fill()
-    for f in d["fleurs"]:
+    for f in [f for f in d["fleurs"] if f["t"] != "-"]:
         x, y = to(f["x"], f["z"]); q.arc(x, y, 2.6, 0, 2 * math.pi); q.set_source_rgb(*rgb({"tulipe": "#ff7f86", "cosmos": "#ffb1d3", "jacinthe": "#9a92f2", "marguerite": "#ffffff"}[f["t"]])); q.fill()
-    for r_ in d["rochers"]:
+    for r_ in [r_ for r_ in d["rochers"] if r_["t"] != "-"]:
         x, y = to(r_["x"], r_["z"]); q.arc(x, y, 4.6 * r_["s"], 0, 2 * math.pi); q.set_source_rgb(*rgb("#b4acc6")); q.fill()
     b = d["pont"]; x, y = to(b["x"], b["z"]); q.save(); q.translate(x, y); q.rotate(-math.radians(b["rot"])); q.rectangle(-30, -8, 60, 16); q.set_source_rgb(*rgb("#c98f63")); q.fill()
     for i in range(-3, 4): q.move_to(i * 8.4, -8); q.line_to(i * 8.4, 8); q.set_source_rgb(*rgb("#a8734d")); q.set_line_width(1.6); q.stroke()
     q.restore()
     pz = d["ponton"]; zz = 22.0; hh = lambda x, z: H[int(round((z + size / 2) / d["pas"])), int(round((x + size / 2) / d["pas"]))]
     while hh(pz["x"], zz) > 0.56 and zz < 44: zz += 0.25
-    x, y = to(pz["x"], zz - 0.8); q.rectangle(x - 9, y, 18, 11 / ext * P); q.set_source_rgb(*rgb("#c98f63")); q.fill()
+    x, y = to(pz["x"], zz - 0.8); q.rectangle(x - 9, y, 18, 11 * S); q.set_source_rgb(*rgb("#c98f63")); q.fill()
     q.set_source_rgb(1, 1, 1)
     im = to_pil(s).convert("RGB")
     from PIL import ImageDraw
-    m = Image.new("L", (P * 2, P * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, P * 2 - 1, P * 2 - 1), 92, fill=255)
-    im.putalpha(m.resize((P, P), Image.LANCZOS))
+    m = Image.new("L", (P * 2, Q * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, P * 2 - 1, Q * 2 - 1), 92, fill=255)
+    im.putalpha(m.resize((P, Q), Image.LANCZOS))
     im.save(os.path.join(ROOT, "assets/textures/carte.png"))
     return im
 
 
 if __name__ == "__main__":
+    import sys
+    if "carte" in sys.argv: island_map(); sys.exit()
     logo(); icons(); island_map(); print("identite ok")

@@ -40,6 +40,8 @@ static func year_day(day := -1) -> int:
 
 
 static func of(day := -1) -> String:
+	if day < 0 and Jeu.visite.has("saison"):
+		return Jeu.visite.saison         # une île rêvée vit toujours la même saison
 	if real() and day < 0:
 		return ORDRE[((int(date().month) - 3 + 12) % 12) / 3]
 	return ORDRE[(year_day(day) - 1) / LONG]
@@ -100,4 +102,6 @@ static func color(w := "") -> Color:
 
 
 static func label(day := -1) -> String:
+	if day < 0 and Jeu.visite.has("saison"):
+		return NOMS[Jeu.visite.saison]
 	return "%s %d" % [NOMS[of(day)], day_in(day)]

@@ -24,10 +24,8 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = wp.xz / taille_ile + 0.5;
-	vec3 m = vec3(1.0);
-	if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
-		m = texture(carte, uv).rgb;
-	}
+	vec2 bord = abs(uv - 0.5);
+	vec3 m = mix(texture(carte, uv).rgb, vec3(1.0), smoothstep(0.462, 0.499, max(bord.x, bord.y)));     // le large commence sans ligne visible
 	float depth = m.r * 3.0;
 	float shore = m.g * 8.0;
 	float far = m.b;

@@ -1,0 +1,218 @@
+class_name Mairie
+extends Systeme
+## La mairie : nom de l'île, réputation du village et grands projets, payés en songes et utiles à tout le monde.
+
+const PROJETS := {
+	"bancs": {"nom": "Des bancs partout", "icone": "assis", "prix": 500, "desc": "On est toujours mieux assis pour ne rien faire.", "effet": "Six bancs et deux tables de pique-nique, à poser où tu veux.", "objets": {"banc": 6, "table_pique_nique": 2}},
+	"lumieres": {"nom": "Des lumières pour rentrer", "icone": "ampoule", "prix": 700, "desc": "Samare en a assez de courir dans le noir. Quasar, lui, vote contre.", "effet": "Huit lampadaires et quatre bornes étoilées.", "objets": {"lampadaire": 8, "borne_etoile": 4}},
+	"plage": {"nom": "Grand ménage de la plage", "icone": "ancre", "prix": 900, "desc": "Nérée fournit les seaux. Et les chansons.", "effet": "Davantage de trésors sur le sable, chaque matin, pour toujours."},
+	"verger": {"nom": "Le verger partagé", "icone": "pomme", "prix": 1000, "desc": "Honoré a déjà dressé la liste des tartes.", "effet": "Deux poiriers, deux orangers, deux pêchers et deux citronniers à planter.", "objets": {"pousse_poirier": 2, "pousse_oranger": 2, "pousse_pecher": 2, "pousse_citronnier": 2}},
+	"marche": {"nom": "Le marché s'installe", "icone": "boutique", "prix": 1400, "desc": "Grisou promet d'être à l'heure. Personne n'y croit.", "effet": "Le marché du samedi ouvre dès 10 h, et plus seulement la nuit."},
+	"ciel": {"nom": "Un ciel plus près", "icone": "eclat", "prix": 1800, "desc": "On déplace deux nuages, on époussette la Voie lactée, et voilà.", "effet": "La poussière d'étoile tombe plus souvent des arbres, la nuit."},
+}
+const ARTIFICE := 250
+const TEINTES := ["#ff8d78", "#ffd166", "#6cc9ad", "#8cc4f4", "#c9a2f5", "#f79ab5"]
+
+const CIEL := {
+	"fete": ["Le ciel s'ouvre en fleurs, une par une.", "Oh, la bleue ! Non, la rose ! Non, encore la bleue !", "Quelque part sur l'île, quelqu'un applaudit."],
+	"nuit": ["Les étoiles ont l'air plus proches, vues d'un banc.", "Celle-ci cligne de l'œil. Ou alors c'est toi.", "Un Rêveur s'est peut-être endormi juste au-dessus.", "Tu en comptes douze, puis tu perds le compte. C'est le but."],
+}
+
+var _next := 0.0
+var _sky: Interactable               ## « Regarder le ciel », pendant le feu d'artifice
+var _gaze := Vector2.ZERO            ## direction regardée ; nulle quand on ne regarde pas le ciel
+var _told := -1
+
+
+func _setup() -> void:
+	_sky = Interactable.make("ciel", Vector3.ZERO, 1.6, "Regarder le ciel", "eclat", {}, -2)
+	_sky.enabled = false
+	main.inter.add(_sky, true)
+
+
+static func has(p: String) -> bool:
+	return Jeu.state.world.get("projets", {}).has(p)
+
+
+static func launch(p: String) -> bool:
+	## Vote et finance un projet. Vrai si c'est fait.
+	var d: Dictionary = PROJETS[p]
+	if has(p) or not Jeu.spend(int(d.prix)):
+		return false
+	Jeu.state.world.get_or_add("projets", {})[p] = Clock.day
+	for id: String in d.get("objets", {}):
+		Jeu.add_item(id, int(d.objets[id]), true)
+	Jeu.gain(30)
+	Jeu.stat("projets")
+	return true
+
+
+static func island_name() -> String:
+	## Le nom choisi, ou « L'île de Mika ».
+	var n: String = Jeu.monde.get("nom", "")
+	return n if n != "" else "L'île " + Style.de(String(Jeu.monde.get("maire", Jeu.state.name)))
+
+
+func menu(who: String) -> Array:
+	return [{"t": "Les affaires de l'île", "vers": "action:mairie"}] if who == "aubin" and main.batiments.opened("mairie") else []
+
+
+func dialogue(n: String) -> bool:
+	if n != "mairie":
+		return false
+	main.dialogue_panel(_panel(), "Je range tout ça dans le bon tiroir. Enfin, dans un tiroir.")
+	return true
+
+
+func extras(i: Interactable) -> Array:
+	## Assis dehors, la nuit, on peut lever les yeux.
+	if i == _sky or main.inside:
+		return []
+	return [["ciel", "Regarder le ciel", "eclat"]] if _sky.enabled or main.player.sitting and Clock.is_between(20.8, 4.8) and Saison.weather() == "soleil" else []
+
+
+func second(_i: Interactable, k: String) -> bool:
+	if k != "ciel":
+		return false
+	_look_up()
+	return true
+
+
+func _look_up() -> void:
+	## La caméra passe derrière l'épaule et se lève ; un toucher suffit pour revenir.
+	var p := main.player.global_position
+	var f := main.player.dir if main.player.sitting else Vector2(p.x, p.z).normalized()
+	if f == Vector2.ZERO:
+		f = Vector2(0, 1)
+	if not main.player.sitting:
+		main.player.face_toward(p + Vector3(f.x, 0, f.y))
+		main.player.avatar.play_loop("lookout")
+	main.player.avatar.set_expression("reveur", 8.0)
+	_gaze = f
+	var side := Vector3(-f.y, 0, f.x)
+	main.cam.set_shot(p + Vector3(-f.x * 2.3, 0.62, -f.y * 2.3) + side * 0.7, p + Vector3(f.x * 14.0, 6.4, f.y * 14.0), 62.0)
+	var lines: Array = CIEL["fete" if _firing() else "nuit"]
+	main._narrate([lines[randi() % lines.size()]], func(_k: int) -> void:
+		_gaze = Vector2.ZERO
+		if not main.player.sitting:
+			main.player.avatar.play_loop("idle"))
+
+
+func act(i: Interactable) -> bool:
+	if i.kind == "ciel":
+		_look_up()
+		return true
+	if i.kind != "mairie":
+		return false
+	Son.play("ui_ouvrir", -5.0)
+	main._open_panel(_panel())
+	return true
+
+
+func _panel() -> MairiePanel:
+	var p := MairiePanel.new()
+	p.lit.connect(func() -> void:
+		Jeu.state.calendrier["artifice"] = Clock.day
+		main.hud.toast("Feu d'artifice ce soir, de 21 h à 23 h !", Style.icon("eclat")))
+	return p
+
+
+# --- feu d'artifice ------------------------------------------------------------------------------------------------
+
+func _firing() -> bool:
+	return not main.inside and not Jeu.guest() and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day and Clock.is_between(21.0, 23.0)
+
+
+func tick(_delta: float) -> void:
+	var on := _firing()
+	if on:
+		_sky.pos = main.player.global_position + Vector3(main.player.dir.x, 0, main.player.dir.y) * 0.7
+		if _told != Clock.day:
+			_told = Clock.day
+			main.hud.toast("Le feu d'artifice commence : lève les yeux !", Style.icon("eclat"))
+	if on != _sky.enabled:
+		_sky.enabled = on
+		main.refresh_action()
+
+
+func _process(delta: float) -> void:
+	if main == null or main.mode not in [Main.Mode.JEU, Main.Mode.DIALOGUE] or not _firing():
+		return
+	_next -= delta
+	if _next > 0.0:
+		return
+	_next = randf_range(0.45, 1.5) if _gaze != Vector2.ZERO else randf_range(1.4, 3.2)
+	var p := main.player.global_position
+	var f := _gaze if _gaze != Vector2.ZERO else Vector2(p.x, p.z).normalized()
+	var side := Vector2(-f.y, f.x)
+	var at := Vector2(p.x, p.z) + f * randf_range(24.0, 36.0) + side * randf_range(-15.0, 15.0)
+	_rocket(Vector3(at.x, 0.0, at.y), randf_range(12.0, 20.0))
+
+
+func _rocket(from: Vector3, high: float) -> void:
+	## Une fusée monte, puis s'ouvre en fleur d'étoiles.
+	Son.play("fusee", -14.0, randf_range(0.85, 1.2))
+	var col := Color(TEINTES[randi() % TEINTES.size()])
+	var head := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.16
+	s.height = 0.32
+	s.radial_segments = 8
+	s.rings = 4
+	head.mesh = s
+	head.material_override = _glow(Color("#fff3c9"))
+	head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	main.world.add_child(head)
+	head.position = from
+	var tw := head.create_tween()
+	tw.tween_property(head, "position:y", high, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void:
+		head.queue_free()
+		Son.play("artifice", -6.0, randf_range(0.85, 1.15))
+		_bloom(from + Vector3(0, high, 0), col))
+
+
+func _bloom(at: Vector3, col: Color) -> void:
+	var b := CPUParticles3D.new()
+	b.one_shot = true
+	b.explosiveness = 0.98
+	b.amount = 110
+	b.lifetime = 2.1
+	b.local_coords = true                # sinon la gerbe s'ouvre au centre de l'île
+	b.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	b.emission_sphere_radius = 0.3
+	b.direction = Vector3.UP
+	b.spread = 180.0
+	b.initial_velocity_min = 7.4
+	b.initial_velocity_max = 10.4
+	b.damping_min = 2.2
+	b.damping_max = 3.0
+	b.gravity = Vector3(0, -1.5, 0)
+	var q := QuadMesh.new()
+	q.size = Vector2(1.15, 1.15)
+	var m := _glow(Color.WHITE)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_texture = Style.icon("etoile")
+	m.vertex_color_use_as_albedo = true
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	q.material = m
+	b.mesh = q
+	var g := Gradient.new()
+	g.set_color(0, Color(col.lightened(0.45), 1.0))
+	g.set_color(1, Color(col, 0.0))
+	g.add_point(0.6, Color(col, 0.95))
+	b.color_ramp = g
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	main.world.add_child(b)
+	b.position = at
+	b.emitting = true
+	b.finished.connect(b.queue_free)
+
+
+static func _glow(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = c
+	m.disable_fog = true
+	return m

@@ -25,11 +25,11 @@
   "article": "la",
   "chapeau": "béret",
   "tenancier": "grisou",
-  "niv": 3,
-  "prix": 300,
+  "niv": 2,
+  "prix": 150,
   "mat": {
-   "bois": 8,
-   "caillou": 6
+   "bois": 5,
+   "caillou": 4
   },
   "desc": "On y vend, on y achète, et Grisou y dort l'après-midi.",
   "heures": [
@@ -43,10 +43,10 @@
   "chapeau": "chapeau de paille",
   "tenancier": "brume",
   "niv": 4,
-  "prix": 450,
+  "prix": 350,
   "mat": {
-   "bois": 10,
-   "argile": 8
+   "bois": 8,
+   "argile": 4
   },
   "desc": "Graines, fleurs et chuchotements.",
   "heures": [
@@ -59,10 +59,10 @@
   "article": "le",
   "chapeau": "casquette de marin",
   "tenancier": "neree",
-  "niv": 5,
+  "niv": 4,
   "prix": 600,
   "mat": {
-   "bois": 16,
+   "bois": 14,
    "fibre": 8
   },
   "desc": "Cannes, poissons du jour, et le départ vers les îles rêvées.",
@@ -77,11 +77,11 @@
   "article": "l'",
   "chapeau": "chapka",
   "tenancier": "kaki",
-  "niv": 7,
-  "prix": 900,
+  "niv": 5,
+  "prix": 800,
   "mat": {
-   "bois": 18,
-   "caillou": 16
+   "bois": 16,
+   "caillou": 14
   },
   "desc": "Kaki y agrandit les maisons et invente des choses qui tiennent debout.",
   "heures": [
@@ -94,12 +94,11 @@
   "article": "le",
   "chapeau": "chapeau d'explorateur",
   "tenancier": "quasar",
-  "niv": 8,
-  "prix": 1300,
+  "niv": 3,
+  "prix": 450,
   "mat": {
-   "caillou": 26,
-   "argile": 14,
-   "minerai": 3
+   "bois": 8,
+   "caillou": 14
   },
   "desc": "Toutes les trouvailles de l'île, avec leur petite étiquette.",
   "heures": [
@@ -112,12 +111,12 @@
   "article": "le",
   "chapeau": "toque",
   "tenancier": "honore",
-  "niv": 10,
-  "prix": 1700,
+  "niv": 6,
+  "prix": 1200,
   "mat": {
-   "bois": 18,
-   "argile": 16,
-   "minerai": 4
+   "bois": 16,
+   "argile": 10,
+   "minerai": 2
   },
   "desc": "On y mange bien, on y parle mieux.",
   "heures": [
@@ -130,12 +129,11 @@
   "article": "la",
   "chapeau": "capeline",
   "tenancier": "boreal",
-  "niv": 12,
-  "prix": 2100,
+  "niv": 3,
+  "prix": 500,
   "mat": {
-   "bois": 16,
-   "fibre": 26,
-   "cristal": 1
+   "bois": 10,
+   "fibre": 12
   },
   "desc": "Boréal mesure tout, même les compliments.",
   "heures": [
@@ -148,12 +146,12 @@
   "article": "la",
   "chapeau": "haut-de-forme",
   "tenancier": "aubin",
-  "niv": 14,
-  "prix": 2800,
+  "niv": 8,
+  "prix": 1800,
   "mat": {
-   "caillou": 30,
-   "bois": 20,
-   "minerai": 6
+   "caillou": 24,
+   "bois": 18,
+   "minerai": 4
   },
   "desc": "Le bureau d'Aubin. Les dossiers y sont rangés par couleur de ciel.",
   "heures": [
@@ -166,12 +164,12 @@
   "article": "la",
   "chapeau": "chapeau pointu",
   "tenancier": "clapotine",
-  "niv": 16,
-  "prix": 3300,
+  "niv": 9,
+  "prix": 2200,
   "mat": {
-   "bois": 26,
-   "fibre": 20,
-   "argile": 14
+   "bois": 22,
+   "fibre": 18,
+   "argile": 10
   },
   "desc": "Il y a toujours quelque chose à fêter. Sinon, Clapotine invente.",
   "heures": [
@@ -184,12 +182,12 @@
   "article": "le",
   "chapeau": "casquette à hélice",
   "tenancier": "samare",
-  "niv": 18,
-  "prix": 3900,
+  "niv": 10,
+  "prix": 2600,
   "mat": {
-   "bois": 26,
-   "minerai": 10,
-   "fibre": 16
+   "bois": 22,
+   "minerai": 8,
+   "fibre": 14
   },
   "desc": "Courses, chasses au trésor et chronomètre très strict.",
   "heures": [
@@ -202,12 +200,12 @@
   "article": "la",
   "chapeau": "mortier de diplômé",
   "tenancier": "",
-  "niv": 20,
-  "prix": 4600,
+  "niv": 12,
+  "prix": 3000,
   "mat": {
-   "bois": 34,
-   "caillou": 20,
-   "cristal": 2
+   "bois": 28,
+   "caillou": 18,
+   "cristal": 1
   },
   "desc": "On y chuchote, même les livres.",
   "heures": [
@@ -220,12 +218,12 @@
   "article": "la",
   "chapeau": "képi de chef de gare",
   "tenancier": "",
-  "niv": 22,
-  "prix": 5600,
+  "niv": 13,
+  "prix": 3800,
   "mat": {
-   "caillou": 34,
-   "minerai": 14,
-   "cristal": 3
+   "caillou": 28,
+   "minerai": 12,
+   "cristal": 2
   },
   "desc": "Le train passe toutes les heures. Il est en ouate.",
   "heures": [
@@ -238,11 +236,11 @@
   "article": "le",
   "chapeau": "ombrelle",
   "tenancier": "",
-  "niv": 24,
-  "prix": 5000,
+  "niv": 15,
+  "prix": 4000,
   "mat": {
-   "bois": 30,
-   "cristal": 3,
+   "bois": 26,
+   "cristal": 2,
    "poussiere_etoile": 2
   },
   "desc": "Un concert chaque soir, si le vent est d'accord.",

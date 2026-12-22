@@ -1,7 +1,8 @@
 class_name Terrain
 extends Node3D
-## Sol modifiable : chemins peints, relief retouché et ponts posés par le joueur.
-## Les données tiennent dans la partie : « i,j » -> style de chemin, « i,j » -> centimètres ajoutés au relief.
+## Sol modifiable : chemins peints, falaises, rivières, relief retouché et ponts posés par le joueur.
+## Les données tiennent dans la partie : « i,j » -> style de chemin, « i,j » -> centimètres ajoutés au relief,
+## « i,j » -> niveau de l'eau en centimètres (0 : l'eau d'origine a été rebouchée).
 
 signal reshaped(center: Vector2, radius: float)
 
@@ -14,12 +15,17 @@ const SIDES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1),
 const FLOOR := 0.42                  ## on ne creuse jamais jusqu'à la mer
 const ERASER := 15                   ## style « herbe » : efface aussi les chemins d'origine
 const STYLES := [
-	{"nom": "Terre battue", "son": "terre", "niv": 3}, {"nom": "Pavés ronds", "son": "pierre", "niv": 3},
-	{"nom": "Briques", "son": "pierre", "niv": 5}, {"nom": "Planches", "son": "bois", "niv": 4},
-	{"nom": "Dalles étoilées", "son": "pierre", "niv": 14}, {"nom": "Sable fin", "son": "sable", "niv": 6},
-	{"nom": "Mosaïque", "son": "pierre", "niv": 12}, {"nom": "Gravier", "son": "terre", "niv": 8},
+	{"nom": "Terre battue", "son": "terre", "niv": 1}, {"nom": "Pavés ronds", "son": "pierre", "niv": 1},
+	{"nom": "Briques", "son": "pierre", "niv": 1}, {"nom": "Planches", "son": "bois", "niv": 1},
+	{"nom": "Dalles étoilées", "son": "pierre", "niv": 6}, {"nom": "Sable fin", "son": "sable", "niv": 2},
+	{"nom": "Mosaïque", "son": "pierre", "niv": 5}, {"nom": "Gravier", "son": "terre", "niv": 3},
 ]
-const PONTS := {"pont_bois": {"nom": "Pont de bois", "prix": 400, "mat": {"bois": 12}, "niv": 10}, "pont_pierre": {"nom": "Pont de pierre", "prix": 700, "mat": {"caillou": 24}, "niv": 11}, "pont_lune": {"nom": "Pont de lune", "prix": 1200, "mat": {"bois": 10, "cristal": 2}, "niv": 16}}
+## hauteurs des étages : la plaine, puis trois terrasses
+const ETAGES: Array[float] = [1.25, 3.15, 5.05, 6.95]
+const STEEP := 3.4                   ## mètres de chute par mètre d'avancée : une falaise bien franche
+const COTE := 70                     ## on ne remodèle ni la plage ni les falaises de bord de mer (décimètres)
+const RETRAIT := 0.30                ## l'eau creusée affleure un peu sous l'herbe
+const PONTS := {"pont_bois": {"nom": "Pont de bois", "prix": 200, "mat": {"bois": 8}, "niv": 3}, "pont_pierre": {"nom": "Pont de pierre", "prix": 400, "mat": {"caillou": 18}, "niv": 4}, "pont_lune": {"nom": "Pont de lune", "prix": 1200, "mat": {"bois": 10, "cristal": 1}, "niv": 8}}
 
 var world: IslandWorld
 var walk: WalkMap
@@ -28,13 +34,20 @@ var lights: Lumieres
 var bridges := {}
 
 var _base: PackedFloat32Array
-var _zones: PackedByteArray
+var _zones0: PackedByteArray         ## sols d'origine
+var _zones: PackedByteArray          ## sols après falaises et rivières, avant les chemins
+var _water0: PackedFloat32Array
+var _flow0: PackedByteArray
+var _mask: Image                     ## R = point remodelé, G = sable au bord de l'eau, B = plus de chemin d'origine
+var _mask_tex: ImageTexture
 var _ao: PackedByteArray
 var _img: Image
 var _tex: ImageTexture
 var _tiles := {}                     ## tuile -> MeshInstance3D
 var _slabs := {}                     ## dalle -> vrai si remplacée par des tuiles
 var _paint_dirty := false
+var _mask_dirty := false
+var _had_water := false              ## l'île affichée avait des eaux creusées : à refaire en changeant de partie
 
 
 func setup(w: IslandWorld, wm: WalkMap, l: Lumieres) -> void:
@@ -42,20 +55,44 @@ func setup(w: IslandWorld, wm: WalkMap, l: Lumieres) -> void:
 	walk = wm
 	data = w.data
 	lights = l
-	_base = data.heights.duplicate()
-	_zones = data.zones.duplicate()
+	_keep_original()
 	_ao = FileAccess.get_file_as_bytes("res://data/ile_ao.bin")
+	_mask = Image.create(data.n, data.n, false, Image.FORMAT_RGB8)
+	_mask_tex = ImageTexture.create_from_image(_mask)
+	world.sol_mat.set_shader_parameter("retouches", _mask_tex)
 	_img = Image.create(data.n, data.n, false, Image.FORMAT_RG8)
 	_tex = ImageTexture.create_from_image(_img)
 	world.sol_mat.set_shader_parameter("chemins", _tex)
 	world.sol_mat.set_shader_parameter("motifs", load("res://assets/textures/chemins.png"))
 
 
+func change(d: IslandData) -> void:
+	## Une autre île s'affiche : on oublie les retouches et on repart de son relief à elle.
+	for k in _tiles:
+		_tiles[k].queue_free()
+	_tiles.clear()
+	_slabs.clear()
+	data = d
+	_keep_original()
+
+
+func _keep_original() -> void:
+	_base = data.heights.duplicate()
+	_zones0 = data.zones.duplicate()
+	_zones = data.zones.duplicate()
+	_water0 = data.water.duplicate()
+	_flow0 = data.flow.duplicate()
+
+
 func load_world() -> void:
 	## Remet le sol d'origine puis applique les retouches de l'île affichée.
 	data.heights = _base.duplicate()
+	_zones = _zones0.duplicate()
 	data.zones = _zones.duplicate()
+	data.water = _water0.duplicate()
+	data.flow = _flow0.duplicate()
 	_img.fill(Color(0, 0, 0))
+	_mask.fill(Color(0, 0, 0))
 	for k in _tiles:
 		_tiles[k].queue_free()
 	_tiles.clear()
@@ -66,9 +103,30 @@ func load_world() -> void:
 		_drop_bridge(id)
 	for key in Jeu.monde.relief:
 		data.heights[_index(key)] = _base[_index(key)] + float(Jeu.monde.relief[key]) * 0.01
+	for key in Jeu.monde.eau:
+		data.water[_index(key)] = float(Jeu.monde.eau[key]) * 0.01 if int(Jeu.monde.eau[key]) > 0 else IslandData.SEC
+	var wet: bool = not Jeu.monde.eau.is_empty()
+	var changed := {}
+	for list: Dictionary in [Jeu.monde.relief, Jeu.monde.eau]:
+		for key in list:
+			var c := _ij(key)
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					changed[c + Vector2i(dx, dy)] = true
+	for c in changed:
+		_reground(c)
+	if not changed.is_empty():
+		data.zones = _zones.duplicate()
+		_mask_tex.update(_mask)
+	world.sol_mat.set_shader_parameter("retouche", 0.0 if changed.is_empty() else 1.0)
 	for key in Jeu.monde.chemins:
 		_mark(_ij(key), int(Jeu.monde.chemins[key]))
 	_flush()
+	if wet:
+		_user_flow()
+	if wet or _had_water:
+		world.eaux.rebuild()
+	_had_water = wet
 	var touched := {}
 	for key in Jeu.monde.relief:
 		touched[_slab_of(_ij(key))] = true
@@ -174,6 +232,8 @@ func _repaint(r: Rect2i) -> void:
 
 
 func _mark(c: Vector2i, style: int) -> void:
+	if _zones[c.y * data.n + c.x] in [IslandData.Zone.EAU, IslandData.Zone.ROCHE]:
+		return                           # le chemin attend sous l'eau ou contre la falaise
 	var g := float(style + 1) * 8.0 / 255.0
 	for dx in [-1, 0, 1]:
 		for dy in [-1, 0, 1]:
@@ -197,6 +257,10 @@ func _flush() -> void:
 func _process(_delta: float) -> void:
 	if _paint_dirty:
 		_flush()
+	if _mask_dirty:
+		_mask_dirty = false
+		_mask_tex.update(_mask)
+		world.sol_mat.set_shader_parameter("retouche", 1.0)
 
 
 # --- relief ---------------------------------------------------------------------------------------------
@@ -254,12 +318,12 @@ func brush(p: Vector2, mode: String, radius: float, strength: float, target := 0
 		before[key] = int(Jeu.monde.relief.get(key, 0))
 		set_height(key, roundi((float(next[q]) - _base[k]) * 100.0))
 	if not before.is_empty():
-		_refresh_ground(c, r)
+		_after_shape(c - Vector2i(r, r), c + Vector2i(r, r), false)
 	return before
 
 
 func _soft(k: int) -> bool:
-	return _zones[k] in [IslandData.Zone.HERBE, IslandData.Zone.CHEMIN, IslandData.Zone.SABLE] and _base[k] > 0.5
+	return _zones[k] in [IslandData.Zone.HERBE, IslandData.Zone.CHEMIN, IslandData.Zone.SABLE] and _base[k] > 0.5 and data.water[k] <= IslandData.SEC
 
 
 func set_height(key: String, cm: int) -> void:
@@ -279,7 +343,7 @@ func refresh_keys(keys: Array) -> void:
 	for k in keys:
 		lo = lo.min(_ij(k))
 		hi = hi.max(_ij(k))
-	_refresh_ground((lo + hi) / 2, maxi(hi.x - lo.x, hi.y - lo.y) / 2 + 2)
+	_after_shape(lo, hi, true)
 
 
 func _refresh_ground(c: Vector2i, r: int) -> void:
@@ -378,6 +442,325 @@ func _build_tile(t: Vector2i) -> void:
 		_tiles[t] = mi
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if mesh.get_aabb().size.y > 1.6 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+# --- falaises, rivières et rampes -------------------------------------------------------------------------
+
+func map_image() -> Image:
+	## Ce que le joueur a changé, vu du ciel : un pixel par point. Rien si l'île est encore d'origine.
+	if Jeu.monde.relief.is_empty() and Jeu.monde.eau.is_empty() and Jeu.monde.chemins.is_empty():
+		return null
+	var im := Image.create(data.n, data.n, false, Image.FORMAT_RGBA8)
+	var paths: Array[Color] = [Color("#e6c48f"), Color("#cfc8d8"), Color("#d98f73"), Color("#c99a68"), Color("#dcd3ee"), Color("#f2dca4"), Color("#9ed3d6"), Color("#c8c2cc")]
+	for list: Dictionary in [Jeu.monde.relief, Jeu.monde.eau, Jeu.monde.chemins]:
+		for key in list:
+			var c := _ij(key)
+			var k := c.y * data.n + c.x
+			var h := data.heights[k]
+			var col := Color("#a9da83").lerp(Color("#6fb573"), clampf((h - 1.0) / 6.5, 0.0, 1.0))
+			if data.water[k] > IslandData.SEC:
+				col = Color("#7cc9e4")
+			elif _zones[k] == IslandData.Zone.ROCHE:
+				col = Color("#b9aed0")
+			elif int(Jeu.monde.chemins.get(key, -1)) in range(paths.size()):
+				col = paths[int(Jeu.monde.chemins[key])]
+			im.set_pixelv(c, col)
+	return im
+
+
+func editable(k: int) -> bool:
+	## La plage et la côte gardent leur forme ; tout l'intérieur de l'île se remodèle.
+	return data.coast.size() == _base.size() and data.coast[k] >= COTE
+
+
+func _reground(c: Vector2i) -> void:
+	## Nature du sol d'un point après falaises et rivières, et retouche de son dessin.
+	if c.x < 1 or c.y < 1 or c.x > data.n - 2 or c.y > data.n - 2:
+		return
+	var n := data.n
+	var k := c.y * n + c.x
+	var mod := absf(data.heights[k] - _base[k]) > 0.004 or data.water[k] != _water0[k]
+	var near := 0.0
+	var close := mod
+	for o in SIDES:
+		var q := k + o.y * n + o.x
+		if data.water[q] > IslandData.SEC:
+			near = maxf(near, 0.92 if o.x == 0 or o.y == 0 else 0.78)
+		close = close or absf(data.heights[q] - _base[q]) > 0.004 or data.water[q] != _water0[q]
+	var wet := data.water[k] > IslandData.SEC
+	var steep := Vector2(data.heights[k + 1] - data.heights[k - 1], data.heights[k + n] - data.heights[k - n]).length() / (2.0 * data.step)
+	var z := _zones0[k]
+	if close:
+		if wet:
+			z = IslandData.Zone.EAU
+		elif steep > 1.0:
+			z = IslandData.Zone.ROCHE
+		elif near > 0.0:
+			z = IslandData.Zone.BERGE
+		elif z in [IslandData.Zone.EAU, IslandData.Zone.BERGE, IslandData.Zone.ROCHE]:
+			z = IslandData.Zone.HERBE if data.heights[k] > 0.0 else IslandData.Zone.EAU
+	_zones[k] = z
+	var moved := absf(data.heights[k] - _base[k]) > 0.55
+	if close and not wet and near == 0.0 and c.x > 2 and c.y > 2 and c.x < n - 3 and c.y < n - 3:
+		# deuxième rang : le sable s'efface en douceur au lieu de suivre les carreaux de la grille
+		for o: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+			if data.water[k + o.y * n + o.x] > IslandData.SEC:
+				near = 0.40
+	_mask.set_pixelv(c, Color(1.0 if close else 0.0, 1.0 if wet else near, 1.0 if close and (wet or steep > 1.0 or moved) else 0.0))
+
+
+func set_water(key: String, v: Variant) -> void:
+	## Niveau de l'eau d'un point : centimètres, 0 pour reboucher, null pour l'eau d'origine.
+	var k := _index(key)
+	if v == null:
+		Jeu.monde.eau.erase(key)
+		data.water[k] = _water0[k]
+	else:
+		Jeu.monde.eau[key] = int(v)
+		data.water[k] = float(v) * 0.01 if int(v) > 0 else IslandData.SEC
+
+
+func _apply(next: Dictionary, wet: Dictionary) -> Dictionary:
+	## Écrit de nouvelles hauteurs et de nouveaux niveaux d'eau ; rend les anciens, pour l'annulation.
+	var out := {"relief": {}, "eau": {}}
+	var lo := Vector2i(9999, 9999)
+	var hi := Vector2i(-1, -1)
+	for c: Vector2i in next:
+		var k: int = c.y * data.n + c.x
+		if absf(float(next[c]) - data.heights[k]) < 0.0065:
+			continue
+		var key := "%d,%d" % [c.x, c.y]
+		out.relief[key] = int(Jeu.monde.relief.get(key, 0))
+		set_height(key, roundi((float(next[c]) - _base[k]) * 100.0))
+		lo = lo.min(c)
+		hi = hi.max(c)
+	for c: Vector2i in wet:
+		var k: int = c.y * data.n + c.x
+		var w: float = wet[c]
+		if absf(w - data.water[k]) < 0.004:
+			continue
+		var key := "%d,%d" % [c.x, c.y]
+		out.eau[key] = Jeu.monde.eau.get(key)
+		set_water(key, null if absf(w - _water0[k]) < 0.006 else (roundi(w * 100.0) if w > IslandData.SEC else 0))
+		lo = lo.min(c)
+		hi = hi.max(c)
+	if hi.x >= 0:
+		_after_shape(lo, hi, not out.eau.is_empty())
+	return out
+
+
+func _after_shape(lo: Vector2i, hi: Vector2i, water: bool) -> void:
+	## Remet d'accord sols, dessins, maillages et eau dans un rectangle de points.
+	for i in range(lo.x - 1, hi.x + 2):
+		for j in range(lo.y - 1, hi.y + 2):
+			_reground(Vector2i(i, j))
+	_mask_dirty = true
+	_repaint(Rect2i(lo - Vector2i(2, 2), hi - lo + Vector2i(5, 5)))
+	_refresh_ground((lo + hi) / 2, maxi(hi.x - lo.x, hi.y - lo.y) / 2 + 2)
+	if water or not _wet_near(lo, hi).is_empty():
+		world.eaux.refresh(lo, hi, false)
+		_had_water = true
+
+
+func _wet_near(lo: Vector2i, hi: Vector2i) -> Array:
+	for i in range(maxi(lo.x - 3, 0), mini(hi.x + 4, data.n)):
+		for j in range(maxi(lo.y - 3, 0), mini(hi.y + 4, data.n)):
+			if data.water[j * data.n + i] > IslandData.SEC:
+				return [Vector2i(i, j)]
+	return []
+
+
+func settle_water() -> void:
+	## À la fin d'un geste : courant, cascades et poissons.
+	_user_flow()
+	world.eaux.rebuild()
+
+
+func _along(a: Vector2, b: Vector2, r: float) -> Dictionary:
+	## Points de grille à moins de r mètres d'un trait : point -> distance.
+	var out := {}
+	var lo := node_at(a.min(b) - Vector2(r, r))
+	var hi := node_at(a.max(b) + Vector2(r, r))
+	for i in range(maxi(lo.x, 2), mini(hi.x, data.n - 3) + 1):
+		for j in range(maxi(lo.y, 2), mini(hi.y, data.n - 3) + 1):
+			var c := Vector2i(i, j)
+			var q := pos_of(c)
+			var d := q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)) if a != b else q.distance_to(a)
+			if d <= r:
+				out[c] = d
+	return out
+
+
+func cliff(a: Vector2, b: Vector2, level: int, radius: float, blocked := Callable()) -> Dictionary:
+	## Met une bande de terrain à la hauteur d'un étage ; ses bords tombent à pic.
+	var target: float = ETAGES[level]
+	var next := {}
+	var wet := {}
+	var near := _along(a, b, radius + 1.8)
+	for c: Vector2i in near:
+		var k := c.y * data.n + c.x
+		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
+			continue
+		var d := maxf(near[c] - radius, 0.0)
+		var h := data.heights[k]
+		var want := target if d <= 0.0 else clampf(h, target - d * STEEP, target + d * STEEP)
+		if want == h:
+			continue
+		next[c] = want
+		var w := data.water[k]
+		if w > IslandData.SEC and (d <= 0.0 or want > w - 0.05 or w > want + 1.2):
+			wet[c] = IslandData.SEC
+	return _apply(next, wet)
+
+
+func water_level(p: Vector2, reach: float) -> float:
+	## Niveau que prendrait l'eau creusée ici : celui de l'eau voisine, sinon juste sous l'herbe.
+	var k := data.node(p.x, p.y)
+	if data.water[k] > IslandData.SEC:
+		return data.water[k]
+	var g := data.heights[k]
+	var best := g - RETRAIT
+	var bd := 1e9
+	var near := _along(p, p, reach)
+	for c: Vector2i in near:
+		var w := data.water[c.y * data.n + c.x]
+		if w > IslandData.SEC and absf(w + RETRAIT - g) < 0.80 and near[c] < bd:
+			bd = near[c]
+			best = w
+	return best
+
+
+func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
+	## Creuse une rivière ou un bassin le long du trait.
+	var lv := water_level(b, radius + 1.0)
+	var next := {}
+	var wet := {}
+	var near := _along(a, b, radius + 1.1)
+	for c: Vector2i in near:
+		var k := c.y * data.n + c.x
+		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
+			continue
+		var h := data.heights[k]
+		var old := data.water[k]
+		# un autre étage : la falaise reste, c'est elle qui fera la cascade
+		if absf((old if old > IslandData.SEC else h) - lv) > (0.80 if old > IslandData.SEC else 1.05):
+			continue
+		var d: float = near[c] - radius
+		if d <= 0.0:
+			var bed := lv - 0.16 - 0.42 * smoothstep(0.0, 0.9, -d)
+			next[c] = minf(h, bed)
+			if old <= IslandData.SEC:
+				wet[c] = lv
+		elif old <= IslandData.SEC:
+			next[c] = minf(h, lv + 0.05 + 1.35 * d)
+	return _apply(next, wet)
+
+
+func fill(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
+	## Rebouche l'eau le long du trait et remet le sol à hauteur de berge.
+	var next := {}
+	var wet := {}
+	var near := _along(a, b, radius + 0.6)
+	var lv := IslandData.SEC
+	for c: Vector2i in near:
+		lv = maxf(lv, data.water[c.y * data.n + c.x])
+	if lv <= IslandData.SEC:
+		return {"relief": {}, "eau": {}}
+	for c: Vector2i in near:
+		var k := c.y * data.n + c.x
+		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
+			continue
+		var h := data.heights[k]
+		var w := data.water[k]
+		var top := (w if w > IslandData.SEC else lv) + RETRAIT
+		if w <= IslandData.SEC and absf(h + RETRAIT - top) > 0.8:
+			continue
+		var d := maxf(near[c] - radius, 0.0)
+		var want := maxf(h, top - 1.5 * d)
+		if want > h:
+			next[c] = want
+		if w > IslandData.SEC and want > w - 0.03:
+			wet[c] = IslandData.SEC
+	return _apply(next, wet)
+
+
+func ramp(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
+	## Rampe douce entre deux points de hauteurs différentes. { "non": raison } si c'est impossible.
+	var ha := data.height(a.x, a.y)
+	var hb := data.height(b.x, b.y)
+	var l := a.distance_to(b)
+	if data.level(a.x, a.y) > IslandData.SEC or data.level(b.x, b.y) > IslandData.SEC:
+		return {"non": "Une rampe commence et finit au sec"}
+	if absf(ha - hb) < 0.6:
+		return {"non": "Trace la rampe du bas vers le haut d'une falaise"}
+	if absf(ha - hb) / maxf(l, 0.1) > 0.66:
+		return {"non": "Trop raide : commence plus loin de la falaise"}
+	var next := {}
+	var wet := {}
+	var near := _along(a, b, radius + 1.8)
+	var ab := (b - a) / (l * l)
+	for c: Vector2i in near:
+		var k := c.y * data.n + c.x
+		var q := pos_of(c)
+		if not editable(k) or (blocked.is_valid() and blocked.call(q)):
+			continue
+		var t := (q - a).dot(ab)
+		if t < 0.0 or t > 1.0:
+			continue
+		var hr := lerpf(ha, hb, t)
+		var d := maxf(near[c] - radius, 0.0)
+		var h := data.heights[k]
+		var want := hr if d <= 0.0 else clampf(h, hr - d * STEEP, hr + d * STEEP)
+		if want != h:
+			next[c] = want
+			if data.water[k] > IslandData.SEC:
+				wet[c] = IslandData.SEC
+	return _apply(next, wet)
+
+
+func _user_flow() -> void:
+	## Courant des eaux creusées : chaque point coule vers la cascade ou la rivière la plus proche.
+	data.flow = _flow0.duplicate()
+	var n := data.n
+	var mine := {}
+	for key in Jeu.monde.eau:
+		if int(Jeu.monde.eau[key]) > 0:
+			mine[_index(key)] = true
+	if mine.is_empty():
+		return
+	var dist := {}
+	var queue: Array[int] = []
+	for k: int in mine:
+		var w := data.water[k]
+		for o in [1, -1, n, -n]:
+			var q: int = k + o
+			var drop: bool = data.heights[q] < w - 0.12 and maxf(data.water[q], data.heights[q]) < w - EauDouce.DROP
+			var river: bool = not mine.has(q) and data.water[q] > IslandData.SEC and Vector2(_flow0.decode_s8(q * 2), _flow0.decode_s8(q * 2 + 1)).length() > 14.0
+			if drop or river:
+				dist[k] = 0
+				queue.append(k)
+				break
+	var at := 0
+	while at < queue.size():
+		var k := queue[at]
+		at += 1
+		for o in [1, -1, n, -n]:
+			var q: int = k + o
+			if mine.has(q) and not dist.has(q) and data.water[q] > data.water[k] - 0.3:
+				dist[q] = int(dist[k]) + 1
+				queue.append(q)
+	for k: int in dist:
+		var v := Vector2.ZERO
+		for o in SIDES:
+			var q := k + o.y * n + o.x
+			if dist.has(q):
+				v += Vector2(o).normalized() * float(int(dist[k]) - int(dist[q]))
+			elif data.water[q] > IslandData.SEC and int(dist[k]) < 2 or data.water[q] <= IslandData.SEC and data.heights[q] < data.water[k] - 0.5:
+				v += Vector2(o).normalized() * 0.8
+		if v.length() > 0.1:
+			v = v.normalized() * (0.18 + 0.55 * exp(-float(int(dist[k])) / 26.0))
+			data.flow.encode_s8(k * 2, roundi(v.x * 127.0))
+			data.flow.encode_s8(k * 2 + 1, roundi(v.y * 127.0))
 
 
 func tile_count() -> int:

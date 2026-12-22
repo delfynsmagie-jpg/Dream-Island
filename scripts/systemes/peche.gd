@@ -14,6 +14,7 @@ const LENGTH := [0.55, 0.75, 1.0, 1.3, 1.7, 2.2]
 enum Etape { RIEN, LANCE, ATTENTE, TOUCHE, REMONTE, FIN }
 
 var water: Eaux
+var _dug := false                    ## des eaux ont été creusées sur l'île affichée
 var step := Etape.RIEN
 var spot := Vector2.INF              ## où flotte le bouchon
 var fish := {}                       ## poisson qui a mordu : ombre
@@ -62,6 +63,19 @@ func _setup() -> void:
 	_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_line.visible = false
 	main.world.add_child(_line)
+
+
+func load_world() -> void:
+	if water.data != main.data or not Jeu.monde.eau.is_empty() or _dug:
+		water = Eaux.new(main.data)
+	_dug = not Jeu.monde.eau.is_empty()
+
+
+func water_changed() -> void:
+	## Le joueur a creusé ou rebouché : les poissons découvrent les nouvelles eaux.
+	_dug = true
+	clear()
+	water = Eaux.new(main.data)
 
 
 func clear() -> void:
@@ -213,7 +227,7 @@ func _offer() -> void:
 
 
 func _water_ahead() -> bool:
-	if not Jeu.has_tool("canne") or not Jeu.visite.is_empty():
+	if main.inside or not Jeu.has_tool("canne") or Jeu.guest():
 		return false
 	var q := water.shore(main.player.pos2(), main.player.dir, 2.2)
 	if q == Vector2.INF:

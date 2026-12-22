@@ -64,6 +64,8 @@ func sheet(id: String) -> Dictionary:
 	elif tab == "sac":
 		if it.get("mangeable", false) or it.type == "plat":
 			b.append(["Manger", Style.MENTHE, "manger", func() -> void: _eat(id)])
+		if id == "bouteille":
+			b.append(["Ouvrir", Style.MENTHE, "message", _open_bottle])
 		b.append(["Ranger", Style.CIEL, "coffre", func() -> void:
 			Son.play("ranger", -6.0)
 			Jeu.store(id, Jeu.count(id))
@@ -95,3 +97,20 @@ func _eat(id: String) -> void:
 	if Jeu.use(id, 1):
 		eaten.emit(id)
 		refresh()
+
+
+func _open_bottle() -> void:
+	## Un message, et souvent le plan d'un objet que personne d'autre ne connaît.
+	if not Jeu.use("bouteille", 1):
+		return
+	Son.play("bouchon", -4.0)
+	Jeu.stat("bouteilles")
+	var id := Jeu.learn_from("bouteille")
+	var text := "« Si tu lis ceci, c'est que la mer a bien travaillé. »\n\nIl n'y a rien d'autre, à part quelques songes, encore humides."
+	if id != "":
+		text = "%s\n\nRecette apprise : %s" % [Db.secretes[id].mot, Db.item_name(id)]
+		Son.play("succes", -5.0)
+	else:
+		Jeu.earn(60)
+	refresh()
+	add_child(LecturePanel.new("Message dans la bouteille", text))

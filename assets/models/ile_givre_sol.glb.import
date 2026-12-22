@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://6owalqm1vjac"
-path="res://.godot/imported/ile_eau.glb-fc65cbd371d5476531894f2a2c581a30.scn"
+uid="uid://c7m5mqm1561u1"
+path="res://.godot/imported/ile_givre_sol.glb-201ea75996f23b3aea3f7a84d02a94ee.scn"
 
 [deps]
 
-source_file="res://assets/models/ile_eau.glb"
-dest_files=["res://.godot/imported/ile_eau.glb-fc65cbd371d5476531894f2a2c581a30.scn"]
+source_file="res://assets/models/ile_givre_sol.glb"
+dest_files=["res://.godot/imported/ile_givre_sol.glb-201ea75996f23b3aea3f7a84d02a94ee.scn"]
 
 [params]
 
