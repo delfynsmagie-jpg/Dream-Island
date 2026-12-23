@@ -7,6 +7,11 @@ class Lot:
 	var node: MultiMeshInstance3D
 	var mm: MultiMesh
 	var list: Array[Exemplaire] = []
+	var base: Material                    ## matière habituelle
+	var clear: Material                   ## matière qui laisse voir à travers, si ce lot en a une
+	var half := Vector3.ZERO              ## demi-taille du modèle
+	var tall := false                     ## assez grand pour cacher le joueur
+	var mid := Vector2.ZERO               ## centre de la dalle
 
 class Exemplaire:
 	var lot: Lot
@@ -43,6 +48,8 @@ func add(mesh: Mesh, mat: Material, tr: Transform3D, custom := Color.WHITE, reac
 		lot.node = MultiMeshInstance3D.new()
 		lot.node.multimesh = lot.mm
 		lot.node.material_override = mat
+		lot.base = mat
+		lot.mid = (Vector2(floorf(tr.origin.x / cell), floorf(tr.origin.z / cell)) + Vector2(0.5, 0.5)) * cell
 		lot.node.layers = 1 | 2
 		lot.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		lot.node.set_meta("reach", reach)
@@ -101,6 +108,43 @@ func show_one(e: Exemplaire, on: bool) -> void:
 	if e and e.hidden == on:
 		e.hidden = not on
 		_write(e)
+
+
+func clear_view(eye: Vector3, who: Vector3) -> void:
+	## Un meuble collé à la caméra, ou un grand meuble entre elle et le joueur : son lot laisse voir à travers.
+	var to := who + Vector3(0, 0.62, 0) - eye
+	var len := maxf(to.length(), 0.03)
+	var dir := to / len
+	var far := len + 2.0
+	for l: Lot in _lots.values():
+		if l.clear == null:
+			continue
+		var on := false
+		var r := l.half.length()
+		if absf(l.mid.x - eye.x) > far + r + cell * 0.5 or absf(l.mid.y - eye.z) > far + r + cell * 0.5:
+			_wear(l, false)
+			continue
+		for e: Exemplaire in l.list:
+			var c := e.tr.origin - eye
+			if absf(c.x) > far + r or absf(c.z) > far + r:
+				continue
+			c.y += l.half.y
+			var along := c.dot(dir)
+			if c.length() < r + 2.1 or l.tall and along - r < len - 0.75 and (c - dir * clampf(along, 0.0, len)).length() < r + 1.0:
+				on = true
+				break
+		_wear(l, on)
+
+
+func clear_all(on: bool) -> void:
+	for l: Lot in _lots.values():
+		_wear(l, on and l.clear != null)
+
+
+func _wear(l: Lot, on: bool) -> void:
+	var m := l.clear if on else l.base
+	if l.node.material_override != m:
+		l.node.material_override = m
 
 
 func set_reach(k: float, shadows := true) -> void:

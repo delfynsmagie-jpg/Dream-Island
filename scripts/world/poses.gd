@@ -12,6 +12,7 @@ const ACTIONS := {
 }
 
 static var _mat: ShaderMaterial
+static var _mat_clear: Array[ShaderMaterial] = []      ## la même, qui laisse voir à travers : petits meubles, grands meubles
 static var _pal := {}
 
 var store := {}                      ## objets posés : numéro -> {i, x, z, r, v, h, s, off}
@@ -25,6 +26,7 @@ var reserved: Array = []             ## zones à laisser libres (portes) : [cent
 var lots: Lots
 var shadows := true
 var decor := false                   ## décor de fête : on le lit, on s'y assoit, mais on n'y change rien
+var viewer: Node3D                   ## le joueur, que les meubles ne doivent pas cacher
 
 var _e := {}
 var _shapes := {}
@@ -32,6 +34,7 @@ var _mine := {}                      ## tous nos obstacles, pour les reconnaîtr
 var _acts := {}
 var _extra := {}                     ## pièces animées (ailes de moulin) et flammes
 var _t := 0.0
+var _look := 0.0
 
 
 func setup(w: WalkMap, it: Interactions, l: Lumieres, r: Interieur = null) -> void:
@@ -67,6 +70,12 @@ static func material() -> ShaderMaterial:
 		_mat = ShaderMaterial.new()
 		_mat.shader = preload("res://shaders/objet_lot.gdshader")
 		_mat.set_shader_parameter("palette", cols)
+		for k in 2:
+			var m := ShaderMaterial.new()
+			m.shader = preload("res://shaders/objet_lot_traversant.gdshader")
+			m.set_shader_parameter("palette", cols)
+			m.set_shader_parameter("passage", float(k))
+			_mat_clear.append(m)
 	return _mat
 
 
@@ -177,7 +186,13 @@ func put(id: String) -> void:
 	var tr := transform_of(p)
 	var h := float(it.h)
 	var reach := 34.0 if h < 0.5 else (55.0 if h < 1.2 else 95.0)
-	_e[id] = lots.add(Modeles.item(p.i), material(), tr, custom_of(p.i, int(p.get("v", 0)), p.get("off", false)), reach, shadows and not it.get("plat", false))
+	var e := lots.add(Modeles.item(p.i), material(), tr, custom_of(p.i, int(p.get("v", 0)), p.get("off", false)), reach, shadows and not it.get("plat", false))
+	_e[id] = e
+	if e.lot.clear == null and h > 0.25:
+		var hf := half_of(it)
+		e.lot.half = Vector3(hf.x, h * 0.5, hf.y)
+		e.lot.tall = h > 1.25 and maxf(hf.x, hf.y) > 0.24
+		e.lot.clear = _mat_clear[int(e.lot.tall)]
 	_obstacles(id, p, it)
 	_actions(id, p, it, tr)
 	_light(id, p, it, tr)
@@ -503,6 +518,15 @@ func _check_wall(it: Dictionary, c: Vector2, h: float, ignore: String) -> String
 
 func _process(delta: float) -> void:
 	_t += delta
+	_look -= delta
+	if _look <= 0.0 and viewer:
+		_look = 0.1
+		var cam := get_viewport().get_camera_3d()
+		var rig := cam.get_parent() as CameraRig if cam else null
+		if rig and (rig.free or rig.photo):
+			lots.clear_all(false)            # on construit ou on photographie : chaque meuble reste entier
+		elif cam:
+			lots.clear_view(cam.global_position, viewer.global_position)
 	for id in _extra:
 		var m: Node3D = _extra[id]
 		if m.has_meta("roue"):

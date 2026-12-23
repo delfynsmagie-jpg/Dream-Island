@@ -2,6 +2,7 @@ extends "res://tests/parcours.gd"
 ## Un joueur qui touche à tout, au hasard, pendant des heures de jeu : il ouvre, ferme, ramasse, construit, voyage, change de
 ## jour. On cherche les erreurs de script, les situations sans issue et les sauvegardes abîmées. Chaque hasard se rejoue.
 ## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine]
+## avec un écran : photos=8 dossier=/tmp/x prend une image toutes les huit secondes, à regarder ensuite
 ## depart=reprise continue la partie déjà enregistrée (celle d'une ancienne version, par exemple) après l'avoir comparée au fichier.
 
 const JAMAIS := ["Effacer", "Toucher encore", "Copier ma partie", "Copier dans", "Reprendre une copie", "Remplacer", "Créer une île", "Rejoindre", "Continuer l'île", "Nouvelle île", "Copier le rapport", "Nouvelle partie", "Nouveau rêve"]
@@ -14,7 +15,8 @@ var _last := ""
 var _free_at := 0
 var alone := false                       ## vrai : le joueur au hasard joue seul ; faux : ses gestes servent à un autre essai
 var forbidden: Array = JAMAIS
-var _pictures := 0.0                     ## une image toutes les tant de secondes, sur l'émulateur
+var _pictures := 0.0                     ## une image toutes les tant de secondes
+var _watchful := false                   ## sur l'émulateur, c'est la montre qui compte : trop lent, le jeu ralentit son propre temps
 
 
 func _ready() -> void:
@@ -26,7 +28,7 @@ func _ready() -> void:
 	if OS.has_feature("essai"):          # sur l'émulateur, les choix viennent d'un petit fichier
 		args = FileAccess.get_file_as_string("user://groupe.txt").strip_edges().split(" ", false)
 		_pictures = 45.0
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+		_watchful = true
 		Settings.values.shadows = false
 	for a in args:
 		if a.begins_with("graine="):
@@ -35,6 +37,12 @@ func _ready() -> void:
 			last = float(a.trim_prefix("duree="))
 		elif a.begins_with("depart="):
 			from = a.trim_prefix("depart=")
+		elif a.begins_with("photos="):
+			_pictures = float(a.trim_prefix("photos="))
+		elif a.begins_with("dossier="):
+			out = a.trim_prefix("dossier=")
+	if _pictures > 0.0:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	rng.seed = seed_
 	seed(seed_)
 	_t0 = Time.get_ticks_msec()
@@ -60,8 +68,7 @@ func _ready() -> void:
 		var t0 := Time.get_ticks_msec()
 		var before := _clock
 		await one()
-		# sur l'émulateur, c'est la montre qui compte : trop lent, le jeu ralentit son propre temps
-		t += _clock - before if _pictures == 0.0 else (Time.get_ticks_msec() - t0) / 1000.0
+		t += _clock - before if not _watchful else (Time.get_ticks_msec() - t0) / 1000.0
 		beat += _clock - before
 		_watch(_clock - before)
 		if stuck > 90.0 and Time.get_ticks_msec() - _free_at > 40000:      # sans image, une île se charge en bien plus d'images

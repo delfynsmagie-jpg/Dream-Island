@@ -61,6 +61,7 @@ func build(where: String, who: Node3D) -> void:
 	add_child(poses)
 	poses.position = -ORIGIN             # les objets posés sont placés en coordonnées du monde
 	poses.setup(walk, inter, lights, self)
+	poses.viewer = who
 	_exit()
 	poses.load_store(_store())
 	if editable and Jeu.visite.is_empty():
@@ -165,10 +166,13 @@ func _shell() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Piece"
 	mi.mesh = Modeles.mesh("pieces", "piece_" + String(plan.taille))
+	# les poteaux de l'ouverture passent devant le joueur quand on tourne la caméra : ils laissent voir à travers
+	var frame := Modeles.objet({"couloir": 0.6})
+	frame.shader = preload("res://shaders/objet_traversant.gdshader")
 	for i in mi.mesh.get_surface_count():
 		var sm := mi.mesh.surface_get_material(i)
 		var n := sm.resource_name if sm else ""
-		mi.set_surface_override_material(i, _wall_mat if n == "mur" else (_floor_mat if n == "plancher" else Modeles.objet()))
+		mi.set_surface_override_material(i, _wall_mat if n == "mur" else (_floor_mat if n == "plancher" else frame))
 	add_child(mi)
 
 
@@ -189,15 +193,15 @@ func show_look(wall: int, ground: int) -> void:
 
 func _back() -> void:
 	## Fond étoilé derrière la pièce.
+	# une grande boîte tout autour : le dessin est calculé à l'écran, aucun bord ne se voit, où que la caméra regarde
 	var back := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(160, 110)
+	var q := BoxMesh.new()
+	q.size = Vector3(120, 120, 120)
 	back.mesh = q
 	var bm := ShaderMaterial.new()
 	bm.shader = preload("res://shaders/fond.gdshader")
 	bm.render_priority = -10
 	back.material_override = bm
-	back.position = Vector3(0, 0, -30)
 	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(back)
 

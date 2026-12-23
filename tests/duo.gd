@@ -9,6 +9,7 @@ var common := "/tmp/duo"
 var scene := "base"
 var address := ""
 var slow := 1.0                      ## l'autre joueur est sur un émulateur : on lui laisse le temps
+var guests := 1                      ## combien d'amis jouent, pour les scènes qui en acceptent plusieurs
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 			"dossier": out = v
 			"adresse": address = v
 			"lent": slow = float(v)
+			"amis": guests = int(v)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
 	Settings.set_v("quality", 0)
@@ -2026,14 +2028,18 @@ func hote_hasard() -> void:
 	await _start_state()
 	await check("ile ouverte", main.share.open_island())
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
-	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
-	rng.seed = num * 1000 + int(Time.get_unix_time_from_system()) % 997
+	await must("les amis arrivent", await real_wait(func(): return main.share.players() == 1 + guests, 150.0))
+	rng.seed = int(Time.get_unix_time_from_system()) % 99991
+	log_line("graine %d" % rng.seed)
 	for turn in 4:
-		await until("pret%d" % turn, 120.0)
+		flag("tour%d" % turn)
 		await _random_play(45.0)
-		await check("l'ami est toujours la (tour %d)" % turn, main.share.company())
-		await until("pause%d" % turn, 120.0)
+		await check("les amis sont toujours la (tour %d)" % turn, main.share.players() == 1 + guests)
+		for k in guests:
+			await until("pause%d_%d" % [turn, k + 1], 120.0)
 		await give_digest("hasard%d" % turn)
+		for k in guests:
+			await until("vu%d_%d" % [turn, k + 1], 120.0)
 	# l'hôte revient au menu : on lui demande confirmation, puis l'ami rentre chez lui
 	await wait(playing, 10.0)
 	main._open_settings()
@@ -2045,11 +2051,12 @@ func hote_hasard() -> void:
 	await check("revenir au menu demande confirmation", main.share.company() and main.mode != Main.Mode.TITRE and button(func(b: Bouton) -> bool: return b.text.begins_with("Toucher encore : tes amis")) != null)
 	await press_text("Toucher encore : tes amis rentreront")
 	await check("puis l'hote est au titre", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
-	await until("fini_ami1", 90.0)
+	for k in guests:
+		await until("fini_ami%d" % (k + 1), 90.0)
 
 
 func ami_hasard() -> void:
-	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
+	state_of(["Zoé", "Noé", "Lila", "Sami"][num - 1], {"skin": 6 - num, "hair": 2 + num, "hair_color": num, "top": ["tee", 1], "hat": []})
 	Jeu.state.songes = 30000
 	Jeu.state.eclats = Jeu.threshold(20)
 	Jeu.state.outils = ["hache", "pelle", "arrosoir", "canne", "pioche", "filet"]
@@ -2057,11 +2064,13 @@ func ami_hasard() -> void:
 	var c := (await until("code", 200.0)).split("|")
 	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
-	rng.seed = num * 7000 + int(Time.get_unix_time_from_system()) % 991
+	rng.seed = num * 100000 + int(Time.get_unix_time_from_system()) % 99991
+	log_line("graine %d" % rng.seed)
 	for turn in 4:
-		flag("pret%d" % turn)
+		await until("tour%d" % turn, 200.0)
 		await _random_play(45.0)
 		await check("toujours chez l'ami (tour %d)" % turn, main.share.role == "ami" and main.share.stage == "joue")
-		flag("pause%d" % turn)
+		flag("pause%d_%d" % [turn, num])
 		await compare("hasard%d" % turn)
+		flag("vu%d_%d" % [turn, num])
 	await check("l'hote s'en va : de retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))

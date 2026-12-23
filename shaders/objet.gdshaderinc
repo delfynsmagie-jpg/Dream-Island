@@ -16,6 +16,7 @@ uniform float enveloppe = 0.26;
 varying vec3 wpos;
 varying float haut;
 uniform float effacement = 0.0;     // 1 = tout s'efface, sauf le socle de pierre
+uniform float couloir = 1.0;        // largeur du passage degage : 1 pour une maison, moins pour un petit decor
 
 void vertex() {
 	haut = VERTEX.y;
@@ -26,7 +27,7 @@ void vertex() {
 void fragment() {
 #ifdef TRAVERSANT
 	float voile = effacement * smoothstep(0.34, 0.46, haut) * 1.1;
-	if (!IN_SHADOW_PASS && max(voile, see_through(wpos, CAMERA_POSITION_WORLD, 1.0)) > dither4(FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && max(voile, see_through(wpos, CAMERA_POSITION_WORLD, couloir)) > dither4(FRAGCOORD.xy)) {
 		discard;
 	}
 #endif

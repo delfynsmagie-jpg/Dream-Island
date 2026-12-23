@@ -39,6 +39,13 @@ func put(mesh: String, p: Vector3, yaw := 0.0, mat: Material = null, s := 1.0) -
 	return mi
 
 
+func _open(mi: MeshInstance3D, width: float) -> void:
+	## Décor assez grand pour cacher le joueur ou remplir l'écran : il laisse voir à travers.
+	var m := Modeles.objet({"couloir": width})
+	m.shader = preload("res://shaders/objet_traversant.gdshader")
+	mi.material_override = m
+
+
 func local2(origin: Vector2, yaw: float, x: float, z: float) -> Vector2:
 	return origin + Vector2(x * cos(yaw) + z * sin(yaw), -x * sin(yaw) + z * cos(yaw))
 
@@ -54,7 +61,7 @@ func _camp() -> void:
 	var L: Dictionary = world.data.layout.camp
 	var c := Vector2(L.x, L.z)
 	var tent := c + Vector2(2.9, -2.6)
-	put("tente", world.ground_pos(tent.x, tent.y), deg_to_rad(-48.0))
+	_open(put("tente", world.ground_pos(tent.x, tent.y), deg_to_rad(-48.0)), 0.8)
 	var fire := world.ground_pos(c.x, c.y)
 	put("feu", fire, 0.4)
 	flame = Node3D.new()
@@ -67,7 +74,7 @@ func _camp() -> void:
 		put("rondin", world.ground_pos(p.x, p.y), deg_to_rad(a[2]))
 		_seat(p, Vector2(c - p).normalized(), 0.105, "S'asseoir")
 	var tl := c + Vector2(3.9, 1.9)
-	put("telescope", world.ground_pos(tl.x, tl.y), deg_to_rad(100.0))
+	_open(put("telescope", world.ground_pos(tl.x, tl.y), deg_to_rad(100.0)), 0.62)
 	_act(Interactable.make("telescope", world.ground_pos(tl.x, tl.y), 1.25, "Observer", "oeil", {}, 1))
 	var cr := tent + Vector2(-1.55, -1.15)
 	put("caisse", world.ground_pos(cr.x, cr.y), 0.5)

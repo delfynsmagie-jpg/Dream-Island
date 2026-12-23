@@ -4,14 +4,14 @@ extends Node
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
 const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "interieurs", "pieces", "saisons", "vie", "village",
+	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "meubles", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "reglages"],
-	"village": ["vitrine", "saisons", "interieurs", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"village": ["vitrine", "meubles", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
 }
 
@@ -1167,6 +1167,48 @@ func view(at: Vector2, yaw: float, dist := 13.0, pitch := 0.42) -> void:
 	main.cam.dist = dist
 	main.cam.snap()
 	await pause(0.5)
+
+
+func e_meubles() -> void:
+	## Un grand meuble entre la caméra et le joueur, ou collé à la caméra : il laisse voir à travers, et redevient plein après.
+	var poses: Poses = main.outside
+	var seen := {}
+	for id: String in poses.store.keys():
+		var p: Dictionary = poses.store[id]
+		var it: Dictionary = Db.items[p.i]
+		if float(it.h) < 1.25 or seen.has(p.i) or seen.size() >= 9:
+			continue
+		for a in 8:
+			var d := Vector2.from_angle(a * TAU / 8.0)
+			var at := Vector2(p.x, p.z) - d * 1.5
+			if main.walk.blocked(at, 0.3) or main.batiments.nodes.values().any(func(b: Dictionary) -> bool: return b.has("size") and Vector2(b.at.x, b.at.z).distance_to(at) < 7.0):
+				continue
+			seen[p.i] = true
+			await view(at, atan2(d.x, d.y), 6.0, 0.16)
+			var lot: Lots.Lot = poses._e[id].lot
+			await check("%s devant le joueur : on voit a travers" % p.i, not lot.tall or lot.node.material_override == lot.clear)
+			await shot("devant_" + p.i)
+			await view(at, atan2(d.x, d.y) + PI, 6.0, 0.6)
+			if lot.half.length() < 1.6:          # sous une pergola, on est à la fois devant et derrière
+				await check("%s derriere le joueur : plein" % p.i, lot.node.material_override == lot.base)
+			break
+	await check("des grands meubles ont ete essayes (%d)" % seen.size(), seen.size() >= 5)
+
+
+func e_fond() -> void:
+	## Dans une grande pièce, caméra levée et tournée : le fond étoilé n'a pas de bord.
+	for w: String in ["mairie", "musee", "salle_fetes"]:
+		main._enter_room_now(w)
+		await pause(0.4)
+		for v in [[0.6, 1.1], [-0.6, 0.9], [0.0, 0.3]]:
+			main.cam.yaw = v[0]
+			main.cam.pitch = v[1]
+			main.cam.dist = 9.0
+			main.cam.snap()
+			await pause(0.4)
+			await shot("fond_%s_%d" % [w, int(v[1] * 10)])
+	main._leave_room_now()
+	await pause(0.4)
 
 
 func e_village() -> void:

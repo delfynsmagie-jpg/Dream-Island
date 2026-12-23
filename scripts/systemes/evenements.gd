@@ -39,6 +39,7 @@ func _setup() -> void:
 	_deco = Poses.new()
 	main.world.add_child(_deco)
 	_deco.setup(main.walk, main.inter, main.lights)
+	_deco.viewer = main.player
 	_deco.prefix = "f"
 	_deco.decor = true
 

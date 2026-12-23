@@ -162,11 +162,12 @@ func _process(delta: float) -> void:
 func _free_part(p: float, d: float) -> float:
 	## Part du regard, de 0 à 1, que le relief laisse libre entre le joueur et une caméra placée à cet angle.
 	# le rayon part des genoux du joueur : c'est lui tout entier qu'on veut voir, pas seulement sa tête
-	var f := Vector2(sin(_yaw), cos(_yaw)) * cos(p) * d
-	var up := sin(p) * d
+	# en construction, il part de l'endroit visé : le point que l'on cadre est décalé et peut se trouver dans une falaise
+	var a := _focus - Vector3(0, 0.45, 0) if not free else target.global_position + Vector3(0, 0.4, 0)
+	var b := _focus + Vector3(sin(_yaw) * cos(p), sin(p), cos(_yaw) * cos(p)) * d
 	for i in range(1, 15):
-		var t := i / 14.0
-		if _focus.y - 0.45 * (1.0 - t) + up * t < walk.data.height(_focus.x + f.x * t, _focus.z + f.y * t) + 0.08:
+		var q := a.lerp(b, i / 14.0)
+		if q.y < walk.data.height(q.x, q.z) + 0.08:
 			return (i - 1) / 14.0
 	return 1.0
 
@@ -180,7 +181,7 @@ func _see_over(delta: float) -> void:
 		while part < 1.0 and _pitch + need < 1.34:
 			need += 0.07
 			part = _free_part(_pitch + need, _dist)
-		if part < 1.0:
+		if part < 1.0 and not free:          # en construction, on garde toujours la même distance
 			close = clampf(part - 0.04, 0.24, 1.0)
 	if delta >= 1.0:
 		_lift = need

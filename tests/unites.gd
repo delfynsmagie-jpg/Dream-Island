@@ -657,6 +657,95 @@ func t_camera_falaise() -> void:
 	who.queue_free()
 
 
+func t_meubles_transparents() -> void:
+	## Un meuble qui bouche la vue laisse voir à travers ; tous les autres gardent la matière légère.
+	var W := _world()
+	var poses: Poses = W.poses
+	var wm: WalkMap = W.walk
+	var put := func(item: String, p: Vector2) -> Lots.Lot:
+		poses.store["essai_" + item] = {"i": item, "x": p.x, "z": p.y, "r": 0.0}
+		poses.put("essai_" + item)
+		return poses._e["essai_" + item].lot
+	var who := Vector3(-6.0, wm.height(-6.0, 10.0), 10.0)
+	var eye := who + Vector3(0, 1.7, 7.4)
+	var statue: Lots.Lot = put.call("statue_etoile", Vector2(-6.0, 12.0))
+	var behind: Lots.Lot = put.call("puits", Vector2(-6.0, 7.4))
+	var beside: Lots.Lot = put.call("pergola", Vector2(-1.0, 11.0))
+	var low: Lots.Lot = put.call("banc", Vector2(-6.4, 13.4))
+	poses.lots.clear_view(eye, who)
+	check("grand meuble devant le joueur : on voit a travers", statue.tall and statue.node.material_override == statue.clear)
+	check("meuble derriere le joueur : plein", behind.tall and behind.node.material_override == behind.base)
+	check("meuble a cote : plein", beside.tall and beside.node.material_override == beside.base)
+	check("banc devant le joueur : plein", not low.tall and low.node.material_override == low.base)
+	poses.lots.clear_view(Vector3(-6.4, wm.height(-6.4, 13.4) + 0.9, 14.4), who)
+	check("banc colle a la camera : on voit a travers", low.node.material_override == low.clear)
+	poses.lots.clear_view(who + Vector3(0, 1.7, -9.0), who)
+	check("la camera a tourne : plein de nouveau", low.node.material_override == low.base and statue.node.material_override == statue.base)
+	# une île très meublée : le calcul reste léger
+	for k in 700:
+		var id := "foule%d" % k
+		poses.store[id] = {"i": ["banc", "lampadaire", "statue_etoile", "puits"][k % 4], "x": -50.0 + (k % 40) * 2.5, "z": -22.0 + (k / 40) * 2.5, "r": 0.0}
+		poses.put(id)
+	var t := Time.get_ticks_usec()
+	for k in 50:
+		poses.lots.clear_view(eye, who)
+	var each := (Time.get_ticks_usec() - t) / 50000.0
+	print("vue degagee : %.2f ms avec 700 objets" % each)
+	check("vue degagee en moins de 2 ms avec 700 objets (%.2f)" % each, each < 2.0)
+	W.root.queue_free()
+	await get_tree().process_frame
+
+
+func t_camera_chantier() -> void:
+	## En construction, la caméra garde ses distances partout, même derrière une falaise, et montre l'endroit visé.
+	for model in [false, true]:
+		if model:
+			Vitrine.prepare()
+		var W := _world()
+		var walk: WalkMap = W.walk
+		var rig := CameraRig.new()
+		add_child(rig)
+		rig.walk = walk
+		rig.set_process(false)
+		var player := Node3D.new()
+		add_child(player)
+		rig.target = player
+		var spot := Node3D.new()
+		add_child(spot)
+		rig.start_free(spot, false)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 31
+		var dives := []
+		var hidden := []
+		var tries := 0
+		while tries < 1500:
+			var p := Vector2(rng.randf_range(-64, 64), rng.randf_range(-42, 46))
+			if walk.data.height(p.x, p.y) < 0.1:
+				continue
+			tries += 1
+			spot.global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+			rig.yaw = rng.randf() * TAU
+			rig.dist = [13.0, 18.5, 8.0][tries % 3]
+			rig.snap()
+			var eye := rig.cam.global_position
+			var at := spot.global_position + Vector3(0, 0.4, 0)
+			if eye.distance_to(at) < rig.dist * 0.7:
+				dives.append("%s a %.1f m au lieu de %.1f" % [p.snappedf(0.1), eye.distance_to(at), rig.dist])
+			for k in range(1, 60):
+				var q := at.lerp(eye, k / 60.0)
+				if q.y < walk.data.height(q.x, q.z):
+					hidden.append(p.snappedf(0.1))
+					break
+		print("camera du chantier : %d plongeons, %d endroits caches sur %d" % [dives.size(), hidden.size(), tries])
+		check("%s : en construction, la camera ne plonge jamais (%d) %s" % ["ile modele" if model else "ile neuve", dives.size(), dives.slice(0, 3)], dives.is_empty())
+		check("et l'endroit vise se voit (%d caches sur %d) %s" % [hidden.size(), tries, hidden.slice(0, 5)], hidden.size() <= tries / 100)
+		rig.queue_free()
+		spot.queue_free()
+		player.queue_free()
+		W.root.queue_free()
+		await get_tree().process_frame
+
+
 func t_pieces() -> void:
 	## Chaque pièce de la maison et chaque lieu public : on y circule et tout est à portée.
 	Jeu.state.world.maison.niveau = 8

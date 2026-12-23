@@ -162,6 +162,7 @@ func _build() -> void:
 	outside = Poses.new()
 	world.add_child(outside)
 	outside.setup(walk, inter, lights)
+	outside.viewer = player
 	world.grass_ok = _grass_ok
 	pickups = Pickups.new()
 	pickups.viewer = player
@@ -343,10 +344,15 @@ func _warm_up() -> void:
 	await _frames(1)
 	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note"]:
 		fx.burst(k, player.global_position + Vector3(0, 0.6, 0), 2)
+	outside.set_process(false)
 	for v in views:
 		cam.set_shot(v[0], v[1], 60.0)
 		cam.shot_now()
-		await _frames(2)
+		outside.lots.clear_all(true)       # les meubles percés, puis pleins : les deux matières sont prêtes
+		await _frames(1)
+		outside.lots.clear_all(false)
+		await _frames(1)
+	outside.set_process(true)
 	voile.loading(0.90)
 	day.apply(22.0)
 	await _frames(2)
@@ -355,7 +361,10 @@ func _warm_up() -> void:
 	day.indoor = true
 	cam.set_shot(Interieur.ORIGIN + Vector3(0, 3.4, 6.6), Interieur.ORIGIN + Vector3(0, 0.9, 0), 46.0)
 	cam.shot_now()
-	await _frames(3)
+	room.poses.set_process(false)
+	await _frames(2)
+	room.poses.lots.clear_all(true)
+	await _frames(1)
 	day.indoor = false
 	_drop_room()
 	cam.clear_shot(true)
