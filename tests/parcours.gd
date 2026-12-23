@@ -40,7 +40,10 @@ func _ready() -> void:
 		if want.get_slice(" ", 0) in ["hote", "ami"]:
 			get_tree().change_scene_to_file.call_deferred("res://tests/duo.tscn")
 			return
-		steps = GROUPS.get(want, GROUPS.histoire)
+		if want.get_slice(" ", 0) == "hasard":
+			get_tree().change_scene_to_file.call_deferred("res://tests/singe.tscn")
+			return
+		steps = GROUPS.get(want.get_slice(" ", 0), GROUPS.histoire)
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
@@ -959,6 +962,15 @@ func press_card(key: String) -> void:
 	ko += 1
 	report.append("ECHEC carte introuvable : " + key)
 	log_line("ECHEC carte introuvable : " + key)
+
+
+func press_tile(title: String) -> void:
+	## Touche une grande tuile de la fenêtre ouverte.
+	for t in main.panel.find_children("*", "Tuile", true, false):
+		if t.get_meta("id", "") == title:
+			await tap(t.get_global_transform() * (t.size * 0.5))
+			return
+	await check("trouver la tuile « %s »" % title, false)
 
 
 func _free_screen() -> Vector2:
@@ -2029,6 +2041,26 @@ func e_biblio() -> void:
 	Jeu.state.eclats = e
 	await press_icon("fermer")
 	await leave_shop()
+	# le kiosque à musique : on y choisit l'air du jardin
+	var k: Interactable = null
+	for c in main.inter._cells.values():
+		for i: Interactable in c:
+			if i.kind == "kiosque":
+				k = i
+	Clock.hour = 15.0
+	main.player.teleport(Vector2(k.pos.x, k.pos.z) + Vector2(0.3, 0.9), Vector2(0, -1))
+	await pause(0.6)
+	await act()
+	await wait(func(): return main.panel is ChoixPanel, 4.0)
+	await shot("kiosque")
+	await check("au kiosque, « Écouter » propose les airs", main.panel is ChoixPanel)
+	if main.panel:
+		await pause(0.6)
+		await press_tile(Son.TRACKS[2][1])
+		await pause(0.6)
+		await check("et l'air choisi se joue", Son.chosen == Son.TRACKS[2][0])
+		Son.choose("")
+	await wait(playing, 5.0)
 
 
 func e_jeux() -> void:

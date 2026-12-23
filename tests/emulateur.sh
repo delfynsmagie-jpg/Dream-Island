@@ -1,6 +1,7 @@
 #!/bin/bash
 # Lance le jeu sur un émulateur Android de GitHub. Chaque émulateur joue un groupe d'étapes :
 #   histoire   la vraie APK, puis le début du jeu        voisins, village, loisirs   la suite du parcours
+#   hasard     un joueur qui touche à tout pendant sept minutes, différent à chaque fabrication
 #   reseau     le multijoueur local : l'émulateur et une copie du jeu sur l'ordinateur, chacun hôte à son tour
 # Un écran vide, une erreur graphique ou une étape ratée font échouer l'essai.
 GROUPE=${1:-histoire}
@@ -152,7 +153,7 @@ parcours() {
   adb install -r build/essai.apk | tail -1
   adb logcat -G 8M
   adb logcat -c
-  echo "$GROUPE" | ecrire groupe.txt
+  echo "$GROUPE graine=${GITHUB_RUN_NUMBER:-1} duree=420 depart=vitrine" | ecrire groupe.txt      # les réglages ne servent qu'au joueur au hasard
   lancer $ESSAI
   local fini=non
   for i in $(seq 1 270); do

@@ -93,7 +93,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Courrier : boîte aux lettres, cadeaux joints, réponse par phrases choisies.
 
 **Autour du jeu**
-- Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1 et 0.3 sont reprises.
+- Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1, 0.3 et 0.6 sont reprises.
 - Carte de l'île avec les habitants, sac et réserve, pancartes à écrire (filtre de mots), longue-vue.
 - Réglages : 4 niveaux graphiques, ombres, effets, 30 ou 60 images par seconde, son en 4 volumes, commandes, taille du texte, mouvements réduits, activités simplifiées.
 - Écrans vérifiés de la tablette (4:3) au téléphone très allongé (21:9), encoche comprise.
@@ -109,9 +109,9 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 45 000 vérifications, 0 échec |
 | Partie complète (`tests/parcours.gd`) | 54 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
 | Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, Wi-Fi lent simulé, téléphone qui se fige | 0 échec après corrections |
-| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur | Branche `ci-results` |
+| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur, un sixième touche à tout au hasard | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
-| Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages et les parties abîmées | Plus de 25 000 gestes sur 20 parties, 0 erreur après corrections |
+| Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet et les parties abîmées | Plus de 35 000 gestes sur 30 parties, 0 erreur après corrections |
 | Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | 415 choses sur l'île neuve, 533 sur l'île modèle, 0 échec |
 | Partie commencée avec la 0.6 | « Continuer » dans la 0.7, comparaison avec l'ancien fichier, puis plusieurs minutes de jeu | Réussi le 23 décembre, sur une partie jouée et sur une île pleine |
 | Téléphone resté en 0.6 | Il voit l'île d'un ami en 0.7, avec la phrase « installez la même APK des deux côtés » | Réussi le 23 décembre |
@@ -128,6 +128,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Un ami qui a seulement le droit de ramasser ne pouvait pas éteindre une lampe (présent dans la 0.6) | Corrigé dans la 0.7 |
 | Toucher un buisson, une chaise ou un rocher serré entre deux obstacles : le personnage s'approchait, puis rien (présent dans la 0.6) | Corrigé dans la 0.7 : il cherche par quel côté passer |
 | Pancarte et lampes du décor d'une fête : boutons sans effet (présent dans la 0.6) | Corrigé dans la 0.7 : la pancarte donne la règle du jour |
+| « Écouter », au kiosque à musique : bouton sans effet (présent dans la 0.5 et la 0.6) | Corrigé dans la 0.7 : on y choisit l'air que l'on veut |
 | Arrêt d'une demi-seconde à l'ouverture d'une fête, au lever du jour ou quand un habitant partait loin | Corrigé dans la 0.7 : trajets calculés cinq fois plus vite, herbe refaite par petits morceaux |
 | Un habitant en marche s'éloignait pendant qu'on touchait « Parler » | Corrigé dans la 0.7 : il s'arrête un instant et se tourne vers le joueur |
 | Un pont posé en biais n'était pas emprunté par la marche automatique | Corrigé dans la 0.7 |

@@ -12,13 +12,20 @@ var acts := 0
 var stuck := 0.0
 var _last := ""
 var _free_at := 0
+var _pictures := 0.0                     ## une image toutes les tant de secondes, sur l'émulateur
 
 
 func _ready() -> void:
 	var seed_ := 1
 	var last := 600.0
 	var from := "direct"
-	for a in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	if OS.has_feature("essai"):          # sur l'émulateur, les choix viennent d'un petit fichier
+		args = FileAccess.get_file_as_string("user://groupe.txt").strip_edges().split(" ", false)
+		_pictures = 45.0
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+		Settings.values.shadows = false
+	for a in args:
 		if a.begins_with("graine="):
 			seed_ = int(a.trim_prefix("graine="))
 		elif a.begins_with("duree="):
@@ -27,6 +34,8 @@ func _ready() -> void:
 			from = a.trim_prefix("depart=")
 	rng.seed = seed_
 	seed(seed_)
+	_t0 = Time.get_ticks_msec()
+	log_line("DEMARRAGE joueur au hasard, graine %d, %.0f s, depart %s" % [seed_, last, from])
 	if from != "reprise":
 		Jeu.slot = "_singe%d" % seed_
 		Jeu.erase()
@@ -39,9 +48,12 @@ func _ready() -> void:
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
 	await call("e_" + from)
 	var t := 0.0
-	var days := 0
 	var beat := 0.0
+	var next := 0.0
 	while t < last:
+		if _pictures > 0.0 and t >= next:
+			next += _pictures
+			await _picture("hasard_%03d" % int(t))
 		var t0 := Time.get_ticks_msec()
 		var before := _clock
 		await one()
@@ -49,25 +61,34 @@ func _ready() -> void:
 		beat += _clock - before
 		_watch(_clock - before)
 		if stuck > 90.0 and Time.get_ticks_msec() - _free_at > 40000:      # sans image, une île se charge en bien plus d'images
-			log_line("BLOQUE mode %d, occupe %s, fenetre %s" % [main.mode, main._busy, main.panel])
+			ko += 1
+			log_line("ECHEC BLOQUE mode %d, occupe %s, fenetre %s, dernier geste : %s" % [main.mode, main._busy, main.panel, _last])
 			break
 		if beat > 60.0:
 			beat = 0.0
-			days += 1
+			ok += 1
 			main.save()
 			var was := JSON.stringify(Jeu.state)
 			var box := FileAccess.get_file_as_string(Jeu.path())
 			if Jeu.state.started and JSON.parse_string(box) == null:
-				log_line("SAUVEGARDE ILLISIBLE")
+				ko += 1
+				log_line("ECHEC SAUVEGARDE ILLISIBLE")
 			if was.length() > 3_000_000:
-				log_line("PARTIE ENORME %d" % was.length())
+				ko += 1
+				log_line("ECHEC PARTIE ENORME %d" % was.length())
 	log_line("SINGE graine %d : %d gestes en %.0f s de jeu, jour %d, niveau %d, %d songes, %d objets poses, partie de %d Ko" % [seed_, acts, t, Clock.day, Jeu.level(), int(Jeu.state.songes), Jeu.monde.poses.size(), JSON.stringify(Jeu.state).length() / 1024])
+	for k: String in _pressed:
+		if _pressed[k][0] == 0:
+			print("[bouton muet] %d fois : %s" % [_pressed[k][1], k])
 	var l := _slow.keys()
 	l.sort_custom(func(a: String, b: String) -> bool: return _slow[a][1] > _slow[b][1])
 	for k: String in l.slice(0, 12):
 		print("[lent] %4.0f ms, %d fois : %s" % [_slow[k][1], _slow[k][0], k])
 	Jeu.erase()
-	get_tree().quit()
+	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
+	log_line("PARCOURS_FINI")
+	await get_tree().create_timer(0.5).timeout
+	get_tree().quit(1 if ko > 0 else 0)
 
 
 var _clock := 0.0
@@ -139,11 +160,30 @@ func _watch(dt: float) -> void:
 
 
 func usable() -> Array:
-	return buttons().filter(func(b: Bouton) -> bool: return not JAMAIS.any(func(n: String) -> bool: return b.text.begins_with(n)))
+	return buttons().filter(func(b: Bouton) -> bool: return not JAMAIS.any(func(n: String) -> bool: return b.text.begins_with(n)) and _in_view(b))
+
+
+func _in_view(b: Control) -> bool:
+	## Un bouton plus bas dans une liste ne se touche pas sans la faire défiler.
+	var at := b.get_global_transform() * (b.size * 0.5)
+	var n: Node = b.get_parent()
+	while n is Control:
+		if n is ScrollContainer and not Rect2(n.global_position, n.size).has_point(at):
+			return false
+		n = n.get_parent()
+	return true
 
 
 func shot(_n: String) -> void:
 	pass                                 # sans carte graphique, aucune image ne vient
+
+
+func _picture(n: String) -> void:
+	## Un instantané de temps en temps, à regarder après coup : à un moment tiré au hasard, l'écran a le droit d'être noir.
+	await RenderingServer.frame_post_draw
+	var im := get_viewport().get_texture().get_image()
+	im.convert(Image.FORMAT_RGB8)
+	im.save_jpg(out + "/%s.jpg" % n, 0.8)
 
 
 func say(what: String) -> void:
@@ -177,9 +217,17 @@ func one() -> void:
 			await pause(0.3)
 			return
 		var b: Bouton = l[rng.randi() % l.size()]
-		say("bouton « %s » %s" % [b.text, b.icon.resource_path.get_file() if b.icon else ""])
+		var name_ := "%s « %s » %s" % [_window_of(b), b.text.left(40), b.icon.resource_path.get_file() if b.icon else ""]
+		say("bouton " + name_)
+		var was := _face()
 		await press_node(b)
-		await pause(0.15)
+		var served := false
+		for k in 12:
+			await get_tree().process_frame
+			if _face() != was:
+				served = true
+				break
+		_pressed.get_or_add(name_, [0, 0])[0 if served else 1] += 1
 	elif r < 0.56:
 		var s := get_viewport().get_visible_rect().size
 		var p := Vector2(rng.randf_range(0.02, 0.98) * s.x, rng.randf_range(0.05, 0.98) * s.y)
@@ -260,11 +308,59 @@ func go_somewhere() -> void:
 	if main.current == null or not playing():
 		return
 	var more: Array = main._extras(main.current)
+	var was := _sign_of_life()
+	var on: Interactable = main.current
+	var act_ := "principale"
 	if more.size() > 0 and rng.randf() < 0.5:
 		var k: Array = more[rng.randi() % more.size()]
+		act_ = k[0]
 		say("action %s sur %s" % [k[0], main.current.kind])
 		main._on_second(k[0])
 	else:
 		say("agit sur %s" % main.current.kind)
 		main._on_action()
-	await pause(0.4)
+	for k in 14:
+		await get_tree().process_frame
+		if _sign_of_life() != was:
+			return
+	print("[sans effet] %s, action %s, %s" % [on.kind, act_, str(on.data).left(80)])
+
+
+var _pressed := {}                       ## bouton -> [fois où quelque chose a changé, fois où rien n'a changé]
+
+
+func _window_of(b: Control) -> String:
+	var n: Node = b
+	while n and n.get_parent() != main.layer:
+		n = n.get_parent()
+	return (n.get_script() as Script).get_global_name() if n and n.get_script() else "?"
+
+
+func _face() -> int:
+	## Empreinte de tout ce que l'on voit : textes, boutons enfoncés, curseurs, et ce qui a changé derrière.
+	var l := _sign_of_life()
+	l.append(Settings.values.hash())
+	l.append(main.cam.yaw)
+	l.append(main.wheels.riding())
+	l.append(str(main.chantier.ghost).hash() if main.chantier.active else 0)
+	l.append(str(main.chantier.get("tool")))
+	for c: Control in main.layer.find_children("*", "Control", true, false):
+		if c.is_visible_in_tree():
+			l.append(c.get_instance_id())
+			if c is Label:
+				l.append(c.text)
+			elif c is Bouton:
+				l.append([c.text, c.enabled, c.toggled, c.color, c.icon])
+			elif c is LineEdit or c is TextEdit:
+				l.append([c.text, c.has_focus()])
+			elif c is ScrollContainer:
+				l.append([c.scroll_vertical, c.scroll_horizontal])
+			else:
+				l.append(c.modulate)
+	return l.hash()
+
+
+func _sign_of_life() -> Array:
+	## Ce qui change quand un bouton a servi à quelque chose : fenêtre, dialogue, geste, petit message, partie, lumière…
+	var a := main.player.avatar
+	return [main.mode, main.panel != null, main.box.is_open(), main.inside, main._busy, main.player.sitting, main.chantier.active, a.in_action(), a.tool_id, a.base_loop, main.hud._toasts.get_child_count(), int(Jeu.state.songes), Jeu.state.bag.size(), Jeu.monde.poses.hash(), main.current != null, Son.chosen, main.fishing != null and main.fishing.get("active") == true]

@@ -1169,7 +1169,7 @@ func _act(i: Interactable) -> void:
 				hud.toast("Les recettes de cuisine arrivent au niveau %d" % int(Db.cles.cuisine), Style.icon("verrou"))
 		"reserve":
 			_open_bag("reserve")
-		"musique":
+		"musique", "kiosque":
 			_jukebox(i)
 		"pancarte":
 			_sign(i)
@@ -1239,8 +1239,8 @@ func _piece_of(level: int) -> String:
 
 
 func _jukebox(i: Interactable) -> void:
-	## Un instrument ou une radio : on choisit l'air de la pièce.
-	var p := ChoixPanel.new("Quel air on écoute ?", "")
+	## Un instrument, une radio ou le kiosque du jardin : on choisit l'air que l'on veut entendre.
+	var p := ChoixPanel.new("Quel air on écoute ?", "Tous les jours, de 17 h à 19 h, il y a concert ici." if i.kind == "kiosque" else "")
 	var pick := func(t: String) -> void:
 		Son.choose(t)
 		if t != "":
