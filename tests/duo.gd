@@ -1489,6 +1489,186 @@ func _tree_inter(id: String) -> Interactable:
 	return null
 
 
+# --- arbres et trous, à deux ----------------------------------------------------------------------------------------------------------
+
+func _cargo_list() -> String:
+	## Ce que porte chaque arbre, dans un ordre qui ne dépend pas du téléphone.
+	var out := []
+	for id: String in main.nature.trees:
+		var c := Array(main.pickups.cargo(id))
+		c.sort()
+		out.append("%s:%s" % [id, ",".join(PackedStringArray(c))])
+	out.sort()
+	return "\n".join(PackedStringArray(out))
+
+
+func _shown() -> bool:
+	## Ce qui pend aux arbres à l'écran est ce qu'ils portent.
+	for id: String in main.nature.trees:
+		var a := Array(main.pickups.cargo(id))
+		var b: Array = main.pickups._hung.get(id, []).map(func(h: Array) -> String: return h[1])
+		a.sort()
+		b.sort()
+		if a != b:
+			return false
+	return true
+
+
+func _holes_list() -> String:
+	var k: Array = main.digs._holes.keys().map(func(x: Variant) -> int: return int(x))
+	k.sort()
+	return str(k)
+
+
+func hote_nature() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.state.day = 3
+	Jeu.state.hour = 22.0
+	Jeu.state.eclats = Jeu.threshold(12)
+	for t in ["pelle", "hache"]:
+		if not Jeu.state.outils.has(t):
+			Jeu.state.outils.append(t)
+	Settings.set_v("accueil", 2)
+	await _start_state()
+	# un trampoline, pas loin
+	var tramp := ""
+	for t in 900:
+		var q := main.player.pos2() + Vector2.from_angle(t * 2.4) * sqrt(t) * 0.7
+		if main.outside.check("trampoline", q.x, q.y, 0.0) == "" and not main.walk.find_path(main.player.pos2(), q + Vector2(0, 1.7)).is_empty():
+			tramp = main.outside.add({"i": "trampoline", "x": snappedf(q.x, 0.01), "z": snappedf(q.y, 0.01), "r": 0.0, "v": 1, "h": 0.0})
+			break
+	await check("ile ouverte", main.share.open_island())
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await pause(1.0)
+	flag("trampoline", tramp)
+	var a: Ami = main.share.friends.values()[0].noeud
+	var high := [0.0]
+	await real_wait(func():
+		high[0] = maxf(high[0], a.global_position.y - main.walk.height(a.global_position.x, a.global_position.z))
+		return FileAccess.file_exists(common + "/rebondi.flag"), 30.0)
+	await check("on voit l'ami rebondir (%.1f m de haut)" % high[0], high[0] > 1.2)
+	# la nuit : poussière d'étoile comprise, les deux téléphones montrent les mêmes arbres
+	var mine := _cargo_list()
+	var his := await until("arbres_nuit")
+	await check("la nuit, les memes choses pendent aux arbres sur les deux telephones", mine == his and "poussiere_etoile" in mine)
+	flag("secoue")
+	var shaken := await until("secoue_fini")
+	await check("l'arbre secoue par l'ami est vide chez nous aussi", await real_wait(func(): return Jeu.monde.pris.fruits.has(shaken) and main.pickups.cargo(shaken).is_empty(), 6.0))
+	await check("et plus rien n'y pend", await real_wait(func(): return not main.pickups._hung.has(shaken) and _shown(), 6.0))
+	flag("a_nous")
+	# il creuse : son trou se voit ici
+	var k := int(await until("creuse"))
+	await check("le trou de l'ami s'ouvre chez nous", await real_wait(func(): return main.digs._holes.has(k), 8.0))
+	var h: Array = main.digs._holes[k]
+	await check("on ne marche pas dedans", main.walk.blocked(Vector2(h[1].pos.x, h[1].pos.z), 0.1))
+	main.player.teleport(Vector2(h[1].pos.x + 0.8, h[1].pos.z + 0.5), Vector2(-1, 0))
+	await pause(0.5)
+	await shot("trou_de_lami")
+	# on le rebouche, il se referme chez lui
+	await reach(h[1])
+	main._act(h[1])                      # l'ami, tout près, passerait devant
+	await pause(0.3)
+	await wait(playing, 8.0)
+	await check("rebouche ici", await real_wait(func(): return not main.digs._holes.has(k), 6.0))
+	flag("rebouche")
+	await until("referme")
+	# à nous de creuser et de secouer : l'ami le voit
+	var m: int = main.digs._marks.keys()[0]
+	await reach(main.digs._marks[m][1])
+	main._act(main.digs._marks[m][1])
+	await wait(playing, 9.0)
+	await check("notre trou est ouvert", main.digs._holes.has(m))
+	var id := ""
+	for t: String in main.nature.trees:
+		if main.pickups.cargo(t).size() >= 2 and Vector2(Jeu.monde.arbres[t].x, Jeu.monde.arbres[t].z).distance_to(main.player.pos2()) < 30.0 and _tree_inter(t) != null:
+			id = t
+			break
+	await reach(_tree_inter(id))
+	main._act(_tree_inter(id))
+	await wait(playing, 6.0)
+	flag("hote_fini", "%d|%s" % [m, id])
+	await until("ami_a_vu")
+	# un nouveau jour : tout se referme, tout repousse, pareil partout
+	Clock.sleep_until(7.0)
+	await pause(2.0)
+	flag("matin", _cargo_list() + "#" + _holes_list())
+	await until("fini", 60.0)
+
+
+func ami_nature() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
+	Jeu.state.day = 5
+	Jeu.state.eclats = Jeu.threshold(3)      # un autre niveau que l'hôte : sa poussière d'étoile ne doit pas dépendre du nôtre
+	for t in ["pelle", "hache"]:
+		if not Jeu.state.outils.has(t):
+			Jeu.state.outils.append(t)
+	Jeu.save_game()
+	var c := (await until("code", 200.0)).split("|")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await pause(1.5)
+	var tramp := await until("trampoline")
+	var tr: Interactable = main.outside._acts[tramp][0]
+	await reach(tr)
+	var from := main.player.pos2()
+	main._act(tr)
+	await pause(1.0)
+	await wait(playing, 9.0)
+	await check("on rebondit chez l'ami, et on revient", not main.player.locked and main.player.pos2().distance_to(from) < 0.3)
+	flag("rebondi")
+	await check("chaque arbre montre ce qu'il porte", _shown())
+	flag("arbres_nuit", _cargo_list())
+	await until("secoue")
+	# le premier arbre à portée qui porte une étoile
+	var id := ""
+	var far := 1e9
+	for t: String in main.pickups._stars:
+		var d := Vector2(Jeu.monde.arbres[t].x, Jeu.monde.arbres[t].z).distance_to(main.player.pos2())
+		if d < far and _tree_inter(t) != null and not main.walk.approach(main.player.pos2(), Vector2(Jeu.monde.arbres[t].x, Jeu.monde.arbres[t].z), 1.4).is_empty():
+			far = d
+			id = t
+	var load := Array(main.pickups.cargo(id))
+	var before := {}
+	for x: String in load:
+		before[x] = Jeu.count(x) + Jeu.stored(x)
+	await reach(_tree_inter(id))
+	main._act(_tree_inter(id))
+	await wait(playing, 6.0)
+	await pause(2.0)
+	var got := []
+	for x: String in before:
+		var n: int = Jeu.count(x) + Jeu.stored(x) - int(before[x]) + main.pickups._fallen.filter(func(f: Array) -> bool: return is_instance_valid(f[0].data.node) and f[0].enabled and f[0].data.id == x).size()
+		for k in n:
+			got.append(x)
+	load.sort()
+	got.sort()
+	await check("l'arbre secoue chez l'ami donne ce qu'il montrait (%s)" % [got], got == load and "poussiere_etoile" in got)
+	flag("secoue_fini", id)
+	await until("a_nous")
+	# creuser chez lui
+	var k: int = main.digs._marks.keys()[0]
+	await reach(main.digs._marks[k][1])
+	await act()
+	await wait(playing, 10.0)
+	await check("on a creuse, le trou est la", await real_wait(func(): return main.digs._holes.has(k) and not main.digs._marks.has(k), 8.0))
+	await shot("trou_chez_lui")
+	flag("creuse", str(k))
+	await until("rebouche")
+	await check("il l'a rebouche : ferme ici aussi", await real_wait(func(): return not main.digs._holes.has(k), 8.0))
+	flag("referme")
+	var v := (await until("hote_fini", 120.0)).split("|")
+	await check("son trou s'ouvre ici", await real_wait(func(): return main.digs._holes.has(int(v[0])), 8.0))
+	await check("l'arbre qu'il a secoue est vide ici", await real_wait(func(): return main.pickups.cargo(v[1]).is_empty() and not main.pickups._hung.has(v[1]), 8.0))
+	flag("ami_a_vu")
+	var w := (await until("matin")).split("#")
+	await check("au matin, les memes arbres et plus aucun trou (%s)" % _holes_list(), await real_wait(func(): return _cargo_list() == w[0] and _holes_list() == w[1] and main.digs._holes.is_empty(), 10.0))
+	await check("chaque arbre montre encore ce qu'il porte", await real_wait(_shown, 6.0))
+	main.share.close()
+	await pause(1.0)
+	flag("fini")
+
+
 # --- un village entier à visiter -----------------------------------------------------------------------------------------------------
 
 func hote_village() -> void:

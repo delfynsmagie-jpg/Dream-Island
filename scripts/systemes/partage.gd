@@ -1230,6 +1230,7 @@ func _morning() -> void:
 	for id in main.batiments.new_day():
 		main.walk.rebuild_area(Vector2(main.batiments.nodes[id].at.x, main.batiments.nodes[id].at.z), 6.0)
 	main.garden.refresh_all()
+	main.pickups.hang_all()              # ce que portent les arbres change chaque matin
 	main.meteo.refresh()
 	if not main.inside:
 		main.hud.toast("Un nouveau jour se lève sur l'île", Style.icon("aube"))
