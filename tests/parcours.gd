@@ -2121,6 +2121,7 @@ func e_fetes() -> void:
 	# la fête des lanternes se termine vraiment
 	Clock.day = 28 + 20
 	Clock.hour = 19.0
+	main.meteo.refresh()
 	main.events._t = 0.0
 	await wait(func(): return main.events.here.get("id", "") == "lanternes", 5.0)
 	await check("lanternes cachees : %d" % main.events._hidden.size(), main.events._hidden.size() == 6)

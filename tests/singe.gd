@@ -2,6 +2,7 @@ extends "res://tests/parcours.gd"
 ## Un joueur qui touche à tout, au hasard, pendant des heures de jeu : il ouvre, ferme, ramasse, construit, voyage, change de
 ## jour. On cherche les erreurs de script, les situations sans issue et les sauvegardes abîmées. Chaque hasard se rejoue.
 ## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine]
+## depart=reprise continue la partie déjà enregistrée (celle d'une ancienne version, par exemple) après l'avoir comparée au fichier.
 
 const JAMAIS := ["Effacer", "Toucher encore", "Copier ma partie", "Copier dans", "Reprendre une copie", "Remplacer", "Créer une île", "Rejoindre", "Continuer l'île", "Nouvelle île", "Copier le rapport", "Nouvelle partie", "Nouveau rêve"]
 
@@ -26,8 +27,9 @@ func _ready() -> void:
 			from = a.trim_prefix("depart=")
 	rng.seed = seed_
 	seed(seed_)
-	Jeu.slot = "_singe%d" % seed_
-	Jeu.erase()
+	if from != "reprise":
+		Jeu.slot = "_singe%d" % seed_
+		Jeu.erase()
 	Settings.values.quality = 0
 	Settings.values.quality_auto = false
 	Settings.values.multi = true
@@ -82,6 +84,48 @@ func _process(delta: float) -> void:
 		var o: Array = _slow.get(k, [0, 0.0])
 		_slow[k] = [o[0] + 1, maxf(o[1], ms)]
 	_tick = now
+
+
+func e_reprise() -> void:
+	## Une partie d'une ancienne version : rien ne doit manquer après « Continuer ».
+	var old: Dictionary = JSON.parse_string(JSON.parse_string(FileAccess.get_file_as_string("user://partie.json")).data)
+	var b := button(func(x: Bouton) -> bool: return x.text.begins_with("Continuer"))
+	log_line("ancienne partie : version %s, bouton « %s »" % [old.get("version", "?"), b.text if b else "ABSENT"])
+	if b == null:
+		return
+	await press_node(b)
+	var t := Time.get_ticks_msec()
+	while not playing() and Time.get_ticks_msec() - t < 60000:
+		await get_tree().process_frame
+	var bad := []
+	_compare(old, Jeu.state, "", bad)
+	log_line("REPRISE %s : %d differences %s" % ["ok" if playing() else "BLOQUEE", bad.size(), bad.slice(0, 30)])
+
+
+func _compare(a: Variant, b: Variant, at: String, bad: Array) -> void:
+	## Tout ce que contenait l'ancien fichier doit se retrouver, à l'exception de ce qui bouge tout seul.
+	if at.get_file() in ["heure", "hour", "vu", "temps", "steps", "seconds", "date", "place", "pos", "id"] or bad.size() > 60:
+		return
+	if a is Dictionary:
+		if not b is Dictionary:
+			bad.append(at + " n'est plus un dictionnaire")
+			return
+		for k: Variant in a:
+			if not b.has(k):
+				bad.append("%s/%s absent (%s)" % [at, k, str(a[k]).left(40)])
+			else:
+				_compare(a[k], b[k], "%s/%s" % [at, k], bad)
+	elif a is Array:
+		if not b is Array or b.size() < a.size():
+			bad.append("%s raccourci" % at)
+			return
+		for k in a.size():
+			_compare(a[k], b[k], "%s/%d" % [at, k], bad)
+	elif (a is float or a is int) and (b is float or b is int):
+		if absf(float(a) - float(b)) > 0.011:
+			bad.append("%s %s -> %s" % [at, a, b])
+	elif a != b:
+		bad.append("%s %s -> %s" % [at, str(a).left(24), str(b).left(24)])
 
 
 func _watch(dt: float) -> void:

@@ -111,6 +111,10 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, Wi-Fi lent simulé, téléphone qui se fige | 0 échec après corrections |
 | Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
+| Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages et les parties abîmées | Plus de 25 000 gestes sur 20 parties, 0 erreur après corrections |
+| Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | 415 choses sur l'île neuve, 533 sur l'île modèle, 0 échec |
+| Partie commencée avec la 0.6 | « Continuer » dans la 0.7, comparaison avec l'ancien fichier, puis plusieurs minutes de jeu | Réussi le 23 décembre, sur une partie jouée et sur une île pleine |
+| Téléphone resté en 0.6 | Il voit l'île d'un ami en 0.7, avec la phrase « installez la même APK des deux côtés » | Réussi le 23 décembre |
 | Fenêtres « Enregistrer » et « Ouvrir » d'Android | Copier sa partie dans Téléchargements, puis la reprendre | Réussi le 23 décembre |
 | Paquet Google Play (AAB) | Fabrication, contrôle par l'outil de Google, version visée | Réussi le 23 décembre |
 
@@ -122,6 +126,11 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 |---|---|
 | Chez un ami, un objet ramassé pouvait disparaître au lieu d'arriver dans le sac, surtout sur un téléphone qui peine (présent dans la 0.6) | Corrigé dans la 0.7 : l'accord de l'hôte et la nouvelle « ce n'est plus sur l'île » arrivaient dans la même image |
 | Un ami qui a seulement le droit de ramasser ne pouvait pas éteindre une lampe (présent dans la 0.6) | Corrigé dans la 0.7 |
+| Toucher un buisson, une chaise ou un rocher serré entre deux obstacles : le personnage s'approchait, puis rien (présent dans la 0.6) | Corrigé dans la 0.7 : il cherche par quel côté passer |
+| Pancarte et lampes du décor d'une fête : boutons sans effet (présent dans la 0.6) | Corrigé dans la 0.7 : la pancarte donne la règle du jour |
+| Arrêt d'une demi-seconde à l'ouverture d'une fête, au lever du jour ou quand un habitant partait loin | Corrigé dans la 0.7 : trajets calculés cinq fois plus vite, herbe refaite par petits morceaux |
+| Un habitant en marche s'éloignait pendant qu'on touchait « Parler » | Corrigé dans la 0.7 : il s'arrête un instant et se tourne vers le joueur |
+| Un pont posé en biais n'était pas emprunté par la marche automatique | Corrigé dans la 0.7 |
 | Nuages coupés net au nord du ciel, et étirés tout en haut | Corrigé dans la 0.7 |
 | Rayures d'ombre sur les toits ronds | Corrigé dans la 0.7 |
 | Sable et objets clairs brûlés par le soleil, image plus sombre sans ombres | Corrigé dans la 0.7 |
