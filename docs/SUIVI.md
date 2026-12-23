@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.5 (phase 5, progression, villageois et véhicules), 23 décembre 2026.
+Version : 0.6 (phase 6, multijoueur local), 23 décembre 2026.
 
 ## Avancement
 
@@ -13,8 +13,8 @@ Version : 0.5 (phase 5, progression, villageois et véhicules), 23 décembre 202
 | 3. Construction | Terminée (0.3) |
 | 4. Vie et activités | Terminée (0.4) |
 | 5. Progression | Terminée (0.5) |
-| 6. Multijoueur local | En cours |
-| 7. Finalisation | À faire |
+| 6. Multijoueur local | Terminée (0.6) |
+| 7. Finalisation | En cours |
 
 Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
 
@@ -66,6 +66,15 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
 - Îles rêvées par le port, île vitrine depuis l'écran titre pour tout voir sans toucher à sa partie.
 
+**Multijoueur local (phase 6)**
+- Bouton « Multijoueur local » dans le menu et dans le jeu. Un joueur ouvre son île, les autres la trouvent toute seule et tapent un code à quatre chiffres. Cinq joueurs au plus, hôte compris. Ni compte, ni serveur, ni internet : même Wi-Fi, ou partage de connexion d'un des téléphones.
+- Deux choix pour l'hôte : ouvrir sa propre île, ou commencer une « île commune » gardée à part de sa partie. Un ami sans partie crée d'abord son personnage.
+- Tout le monde voit la même île : personnages, tenues, gestes, véhicules, habitants, heure, saison, temps, trouvailles, constructions, potager, meubles, fêtes, musée. Une trouvaille n'est ramassée qu'une fois.
+- L'hôte choisit ce que chacun peut faire : se promener, ramasser, ou construire avec la réserve de l'île. Il peut raccompagner ou bloquer un joueur. Le choix est retenu pour la fois suivante.
+- Phrases toutes faites, messages écrits filtrés (que l'on peut masquer), cadeaux, échanges en deux temps : un objet n'est jamais perdu ni doublé, même si la liaison se coupe.
+- Jouer ensemble : course à pied, course sur roues, chasse aux étoiles, concours de décoration avec une malle d'objets prêtés et des notes. Classement à la fin.
+- Coupure : le jeu retrouve l'île tout seul pendant vingt secondes, puis ramène l'ami chez lui. Chacun garde son sac, ses songes et sa partie.
+
 **Activités (phase 4)**
 - Potager : bêcher, semer, arroser, récolter ; 8 cultures selon les saisons ; fleurs qui se croisent la nuit. Rien ne meurt.
 - Pêche : mer, rivière, lac ; ombres, touche, combat ; mode simplifié pour qui le souhaite.
@@ -80,8 +89,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 ## Pas encore fait
 
-- Multijoueur local : île privée jusqu'à 5 joueurs, en Wi-Fi ou partage de connexion (phase 6, en cours).
-- Mode photo et liste d'amis du carnet (phases 6 et 7). iPhone, autres langues, jeu en ligne à distance (après la phase 7).
+- Mode photo (phase 7, en cours). iPhone, autres langues, jeu à distance par internet (après la phase 7).
 
 ## Essais
 
@@ -89,7 +97,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 |---|---|---|
 | Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 44 000 vérifications, 0 échec |
 | Partie complète (`tests/parcours.gd`) | 53 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
-| Partie courte sur Android 14 virtuel (`tests/emulateur.sh`) | De la création à la reprise de la partie, activités comprises | Branche `ci-results` |
+| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, Wi-Fi lent simulé | 0 échec après corrections |
+| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 
 Une image vide, une erreur graphique ou une erreur de script fait échouer l'essai.
@@ -98,6 +107,9 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| En revenant d'une île commune au menu, sa vraie partie pouvait reprendre au jour de l'autre | Corrigé dans la 0.6, avant toute version publiée |
+| Chez un ami, « annuler » s'effaçait aussitôt après chaque pose | Corrigé dans la 0.6, avant toute version publiée |
+| Deux amis arrivés en même temps ne se voyaient pas | Corrigé dans la 0.6, avant toute version publiée |
 | Aucun établi n'attendait le joueur : impossible de fabriquer le moindre outil sans atteindre un niveau élevé (présent dans la 0.4) | Corrigé dans la 0.5, y compris dans les parties déjà commencées |
 | Cascade plate et eau sans courant, falaises étirées, bords visibles entre l'eau et la terre | Refait dans la 0.5 |
 | Toutes les cartes de bâtiments et de ponts montraient une étoile à la place du lieu (présent dans la 0.4) | Corrigé dans la 0.5 |
@@ -134,6 +146,9 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Un module par sujet (`scripts/systemes`) | Pêche, potager ou missions se modifient sans risque pour le reste |
 | Météo, stocks et trouvailles tirés d'une graine et du jour | Même résultat sur deux téléphones, et la sauvegarde reste petite |
 | Tout ce qui appartient à l'île est dans `state.world` | C'est ce bloc, et lui seul, qu'un ami visitera |
+| Multijoueur sans serveur : le téléphone de l'hôte décide de tout ce qui touche son île (`scripts/systemes/partage.gd`) | Demande du 22 décembre. Un ami demande, l'hôte vérifie, puis tout le monde voit le résultat |
+| Seules les différences voyagent (`scripts/net/rustine.gd`) | Quel que soit le système qui modifie l'île, les autres téléphones reçoivent ce qui a changé et rien d'autre |
+| Tout message reçu est contrôlé (`scripts/net/protocole.gd`) | Un jeu modifié ne peut ni voler, ni construire sans droit, ni faire planter l'hôte. Il peut en revanche tricher sur son propre sac : personne ne le vérifie sans serveur |
 | Modèles, textures et sons fabriqués par programme (`tools/art`) | Originalité garantie, tout peut être refait ou ajusté |
 | Trois versions des végétaux : proche, lointaine, ombre | Deux fois moins de triangles pour la même image |
 | Identifiant d'application neutre (`com.delfynsmagie.ile.prototype`) | Le nom du jeu peut changer sans perdre les parties ni casser les mises à jour |
@@ -146,6 +161,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 - `scripts/main.gd` : enchaînement du jeu (titre, création, jeu, dialogues, maison, sauvegarde).
 - `scripts/core` : partie, horloge, saisons, dialogues, réglages, son.
 - `scripts/systemes` : construction, météo, habitants, villageois (`residents.gd`), potager, pêche, insectes, fouilles, missions, courrier, commerce, musée, fêtes, voyages, véhicules, progrès, guide.
+- `scripts/net` : liaison entre téléphones, recherche des îles proches, protocole, différences, amis affichés, échanges.
 - `scripts/world` : île, bâtiments, objets posés, ramassage, déplacements, lumière, effets, pièces.
 - `scripts/characters` : joueur, habitants, visages, animations.
 - `scripts/ui` : écrans.
@@ -153,6 +169,5 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 ## Prochaines étapes
 
-1. Phase 6 : « Multijoueur local », île privée jusqu'à 5 joueurs, sans compte ni serveur.
-2. Phase 7 : finitions, mode photo, optimisation, sécurité, fiche de magasin.
-3. Par le propriétaire : essai sur un vrai téléphone, compte Google Play, choix définitif du nom.
+1. Phase 7 : finitions, mode photo, musiques, optimisation, sécurité, fiche de magasin.
+2. Par le propriétaire : essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi, compte Google Play, choix définitif du nom.

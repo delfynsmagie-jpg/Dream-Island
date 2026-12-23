@@ -2,7 +2,7 @@
 
 Un jeu mobile de vie sur une île, doux et vivant. *Quand un rêve est assez doux, il se met à flotter et devient une île.*
 
-Jouable sur Android : une île en 3D à aménager et à modeler (falaises, rivières, cascades), un personnage à ton image, une maison-bonnet qui grandit, quatre saisons, dix commerçants qui portent chacun un morceau de ciel, cinq villageois à choisir parmi les visiteurs de la semaine, un potager, la pêche, les papillons, les fouilles, un musée et ses trophées, des magasins, des fêtes, des îles rêvées, et quatre façons de rouler.
+Jouable sur Android : une île en 3D à aménager et à modeler (falaises, rivières, cascades), un personnage à ton image, une maison-bonnet qui grandit, quatre saisons, dix commerçants qui portent chacun un morceau de ciel, cinq villageois à choisir parmi les visiteurs de la semaine, un potager, la pêche, les papillons, les fouilles, un musée et ses trophées, des magasins, des fêtes, des îles rêvées, quatre façons de rouler, et la même île à cinq en multijoueur local.
 
 ## Jouer
 
@@ -11,7 +11,15 @@ Jouable sur Android : une île en 3D à aménager et à modeler (falaises, rivi�
 
 L'APK sort de l'onglet **Actions** (processus « APK Android »). Pour la proposer à d'autres dans l'onglet **Releases**, le propriétaire du dépôt lance lui-même ce processus : Actions, « APK Android », « Run workflow ».
 
-Android 7 ou plus récent. Aucune connexion, aucune publicité, aucun achat. La partie reste sur le téléphone.
+Android 7 ou plus récent. Ni compte, ni publicité, ni achat. La partie reste sur le téléphone.
+
+### À plusieurs
+
+1. Mettez la même APK sur chaque téléphone, et tous les téléphones sur le même Wi-Fi (ou sur le partage de connexion de l'un d'eux).
+2. L'un touche « Multijoueur local », puis « Créer une île privée ». Un code à quatre chiffres s'affiche.
+3. Les autres touchent « Multijoueur local », « Rejoindre une île », choisissent l'île et tapent le code. Cinq joueurs au plus.
+
+L'hôte décide de ce que chacun peut faire : se promener, ramasser ou construire.
 
 | Geste | Effet |
 |---|---|
@@ -29,6 +37,7 @@ Les réglages permettent de changer la qualité graphique (4 niveaux), les comma
 |---|---|
 | `scripts/core` | Règles : partie, horloge, dialogues, réglages, son |
 | `scripts/systemes` | Construction, météo, habitants, villageois, potager, pêche, insectes, fouilles, missions, courrier, commerce, musée, fêtes, voyages, véhicules |
+| `scripts/net` | Multijoueur local : liaison, recherche des îles proches, protocole, différences, échanges |
 | `scripts/world` | Île, bâtiments, pièces, objets posés, déplacements, ramassage, lumière, effets |
 | `scripts/characters` | Joueur, habitants, visages, animations |
 | `scripts/ui` | Écrans et boutons |

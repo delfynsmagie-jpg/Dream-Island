@@ -101,11 +101,13 @@ Ajouts demandés le 22 décembre :
 
 ### Phase 6 — Multijoueur local (0.6)
 Décision du 22 décembre : « C'est un multijoueur local, c'est pas un multijoueur. » Pas de compte, pas de serveur : les téléphones se parlent directement, en Wi-Fi ou par le partage de connexion de l'un d'eux.
-- [ ] Bouton « Multijoueur local » dans le menu ; créer une île privée ou la rejoindre avec un code ; 5 joueurs au plus
-- [ ] Même île pour tous : déplacements, véhicules, gestes, villageois, heure et temps identiques
-- [ ] Permissions choisies par l'hôte (se promener, ramasser, construire), retrait et blocage d'un joueur
-- [ ] Phrases toutes faites et texte filtré, cadeaux et échanges confirmés des deux côtés, visites de maisons
-- [ ] Liste des amis déjà rencontrés, concours de décoration
+- [x] Bouton « Multijoueur local » dans le menu ; créer une île privée ou la rejoindre avec un code ; 5 joueurs au plus
+- [x] Deux sortes d'îles : la sienne, ou une « île commune » gardée à part de sa partie
+- [x] Même île pour tous : déplacements, véhicules, gestes, villageois, heure et temps identiques
+- [x] Permissions choisies par l'hôte (se promener, ramasser, construire), retrait et blocage d'un joueur
+- [x] Phrases toutes faites et texte filtré, cadeaux et échanges confirmés des deux côtés, visites de maisons
+- [x] Liste des amis déjà rencontrés
+- [x] Jouer ensemble : course à pied, course sur roues, chasse aux étoiles, concours de décoration, avec classement
 
 ### Phase 7 — Finitions (0.7)
 - [ ] Musiques et sons des nouveaux lieux, mode photo, retouches graphiques
