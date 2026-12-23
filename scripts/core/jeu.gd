@@ -65,7 +65,7 @@ static func new_state() -> Dictionary:
 		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
 		"hour": 8.0, "day": 1, "real_day": 0, "pos": [], "inside": "",
 		"songes": 0, "eclats": 0, "vu_niveau": 1,
-		"bag": [], "bag_size": BAG_SIZE, "reserve": {}, "outils": [], "recettes": [], "styles": ["rustique"],
+		"bag": [], "bag_size": BAG_SIZE, "reserve": {}, "chute": [], "outils": [], "recettes": [], "styles": ["rustique"],
 		"seen_items": [], "flags": {}, "quests": {}, "outfits": [], "saved_looks": [null, null, null, null, null, null],
 		"friends": {}, "talked": {}, "gifts": {}, "habitants": {},
 		"missions": {}, "objectifs": {}, "collection": {}, "musee": {}, "courrier": [], "succes": {}, "records": {}, "effets": {},

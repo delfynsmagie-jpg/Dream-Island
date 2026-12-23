@@ -4,13 +4,13 @@ extends Node
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
 const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "reglages"],
+	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
 }
@@ -458,7 +458,7 @@ func e_pomme() -> void:
 	var bd := 1e9
 	for k in main.nature._inter:
 		var i: Interactable = main.nature._inter[k]
-		if i.kind == "arbre" and i.data.type == "pommier" and main.pickups._fruit_nodes.has(k):
+		if i.kind == "arbre" and i.data.type == "pommier" and main.pickups._hung.has(k):
 			var d := Vector2(i.pos.x, i.pos.z).distance_to(main.player.pos2())
 			if d < bd and not main.walk.find_path(main.player.pos2(), Vector2(i.pos.x, i.pos.z)).is_empty():
 				bd = d
@@ -1810,9 +1810,9 @@ func e_filet() -> void:
 
 
 func e_fouille() -> void:
-	## Creuser une fente en étoile.
+	## Creuser là où la terre est grattée : un vrai trou s'ouvre, puis on le rebouche.
 	await wait(playing, 6.0)
-	await check("fentes du jour (%d)" % main.digs._marks.size(), main.digs._marks.size() >= 2)
+	await check("places a creuser du jour (%d)" % main.digs._marks.size(), main.digs._marks.size() >= 2)
 	if main.digs._marks.is_empty():
 		return
 	var k = main.digs._marks.keys()[0]
@@ -1830,13 +1830,111 @@ func e_fouille() -> void:
 	await view(stand, 0.2, 4.2, 0.55)
 	main.player.face_toward(i.pos)
 	await pause(0.4)
-	await shot("fente")
+	await shot("terre_grattee")
+	main.cam.dist = 2.6
+	main.cam.pitch = 0.85
+	main.cam.snap()
+	await pause(0.3)
+	await shot("terre_grattee_de_pres")
 	await wait(func(): return main.current == i, 2.0)
 	await act()
 	await pause(0.8)
 	await shot("creuser")
 	await wait(playing, 9.0)
 	await check("tresor deterre", Jeu.monde.pris.fouilles.size() == 1 and not main.digs._marks.has(k))
+	var c := Vector2(i.pos.x, i.pos.z)
+	await check("le trou reste ouvert, on ne marche pas dedans", main.digs._holes.has(k) and Jeu.monde.pris.trous.has(str(k)) and main.walk.blocked(c, 0.1))
+	await view(stand, 0.2, 4.2, 0.55)
+	main.player.face_toward(i.pos)
+	await pause(0.5)
+	await shot("trou")
+	main.cam.dist = 2.6
+	main.cam.pitch = 0.85
+	main.cam.snap()
+	await pause(0.3)
+	await shot("trou_de_pres")
+	var h: Interactable = main.digs._holes[k][1]
+	await check("on peut le reboucher", await wait(func(): return main.current == h, 2.0))
+	await act()
+	await pause(0.6)
+	await wait(playing, 6.0)
+	await check("trou rebouche", not main.digs._holes.has(k) and not Jeu.monde.pris.trous.has(str(k)) and not main.walk.blocked(c, 0.1))
+	await pause(0.4)
+	await shot("trou_rebouche")
+
+
+func e_arbres() -> void:
+	## Ce que l'on voit dans un arbre est exactement ce qui tombe, pour chaque sorte d'arbre, de jour comme de nuit.
+	await wait(playing, 6.0)
+	var P := main.pickups
+	var same := func() -> bool:
+		for id: String in main.nature.trees:
+			var a: Array = Array(P.cargo(id))
+			var b: Array = P._hung.get(id, []).map(func(h: Array) -> String: return h[1])
+			a.sort()
+			b.sort()
+			if a != b:
+				return false
+		return true
+	await check("chaque arbre montre ce qu'il porte", same.call())
+	await check("aucun arbre n'est vide le matin", main.nature.trees.keys().all(func(id: String) -> bool: return not P.cargo(id).is_empty() or not main.nature.trees[id].get_meta("grown", true) or Jeu.monde.pris.fruits.has(id)))
+	for kind: String in ["sapin", "cerisier", "palmier", "pommier", "etoile"]:
+		if kind == "etoile":
+			Clock.hour = 22.0
+			main.day.apply(22.0)
+			await pause(0.4)
+			await check("la nuit, chaque arbre montre encore ce qu'il porte", same.call())
+		var id := ""
+		for t: String in main.nature.trees:
+			var o: Dictionary = Jeu.monde.arbres[t]
+			var free := not main.walk.blocked(Vector2(o.x + 0.95, o.z + 0.3), 0.3)
+			if free and (o.t == kind or kind == "etoile" and P._stars.has(t)) and P.cargo(t).size() >= 2:
+				id = t
+				if "branche" in P.cargo(t):
+					break
+		if id == "":
+			log_line("pas d'arbre pour : %s" % kind)
+			continue
+		var c: Dictionary = Jeu.monde.arbres[id]
+		await view(Vector2(c.x + 0.95, c.z + 0.3), 0.35, 7.6, 0.42)
+		main.player.face_toward(Vector3(c.x, main.player.position.y, c.z))
+		await check("%s : on peut le secouer" % kind, await wait(func(): return main.current != null and main.current.kind == "arbre" and main.current.data.tree == id, 2.0))
+		var load := P.cargo(id)
+		var told := {}
+		for x in load:
+			told[x] = load.count(x)
+		await check("%s : le bouton annonce %s" % [kind, load], main.hud._act_row.find_children("*", "TextureRect", true, false).size() == told.size())
+		await shot("arbre_" + kind)
+		var before := {}
+		for x: String in told:
+			before[x] = Jeu.count(x) + Jeu.stored(x)
+		await act()
+		await pause(0.30)
+		await shot("arbre_%s_secoue" % kind)
+		await wait(playing, 5.0)
+		await pause(1.2)
+		var got := {}
+		for x: String in told:
+			got[x] = Jeu.count(x) + Jeu.stored(x) - before[x] + P._fallen.filter(func(f: Array) -> bool: return is_instance_valid(f[0].data.node) and f[0].enabled and f[0].data.id == x).size()
+		await check("%s : il tombe ce que l'on voyait (%s)" % [kind, got], got == told)
+		await check("%s : l'arbre est vide, on le dit" % kind, P.cargo(id).is_empty() and not P._hung.has(id))
+	Clock.hour = 10.0
+	main.day.apply(10.0)
+	# une tente se monte, l'île se remplit de nouveau, pendant que les fruits tombent : rien ne se perd
+	for t: String in main.nature.trees:
+		if P.cargo(t).size() == 3:
+			var o: Dictionary = Jeu.monde.arbres[t]
+			var n := Jeu.count("pomme") + Jeu.stored("pomme")
+			if o.t == "pommier" and not main.walk.blocked(Vector2(o.x + 0.95, o.z + 0.3), 0.3):
+				await view(Vector2(o.x + 0.95, o.z + 0.3), 0.35, 7.6, 0.42)
+				P.shake(main.nature._inter[t], main.player.global_position)
+				await pause(0.3)
+				P.refresh()
+				await pause(0.3)
+				await check("trois objets notes pendant la chute", Jeu.state.chute.size() == 3)
+				await pause(4.0)
+				await check("rien ne se perd si l'ile se remplit pendant la chute (%d)" % (Jeu.count("pomme") + Jeu.stored("pomme") - n), Jeu.count("pomme") + Jeu.stored("pomme") - n == 3 and Jeu.state.chute.is_empty())
+				break
 
 
 func e_mission() -> void:

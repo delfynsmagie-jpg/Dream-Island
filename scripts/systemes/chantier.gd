@@ -281,7 +281,7 @@ func _show(list: String, id: String) -> void:
 		_:
 			main.nature.put(_kind_of_list(list), id)
 			if list == "arbres":
-				main.pickups.hang_fruits(id)
+				main.pickups.hang(id)
 
 
 func _hide(list: String, id: String) -> void:
@@ -294,7 +294,7 @@ func _hide(list: String, id: String) -> void:
 			main.terrain._drop_bridge(id)
 		_:
 			if list == "arbres":
-				main.pickups.drop_fruit_nodes(id)
+				main.pickups.unhang(id)
 			main.nature.take_away(_kind_of_list(list), id)
 
 
@@ -400,8 +400,7 @@ func pick(list: String, id: String) -> void:
 			ghost = {"genre": kind, "item": item_of(kind, o), "x": o.x, "z": o.z, "r": float(o.get("r", 0.0)), "v": 0, "h": 0.0, "id": id}
 			main.nature.hide_one(kind, id, true)
 			if kind == "arbre":
-				for f in main.pickups._fruit_nodes.get(id, []):
-					f.visible = false
+				main.pickups.hide_hung()
 	ghost["ok"] = true
 	ghost["why"] = ""
 	_dress()

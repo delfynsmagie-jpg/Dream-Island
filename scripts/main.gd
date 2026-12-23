@@ -173,6 +173,9 @@ func _build() -> void:
 	pickups.viewer = player
 	world.add_child(pickups)
 	pickups.build(world, nature, walk, inter, fx)
+	pickups.hung_changed.connect(func(id: String) -> void:
+		if current and current.kind == "arbre" and current.data.tree == id:
+			refresh_action())
 	aubin = Villager.new()
 	world.add_child(aubin)
 	aubin.setup("aubin", walk, player, fx)
@@ -277,7 +280,7 @@ func reserved_spots(ignore := "") -> Array:
 
 func _grass_ok(x: float, z: float) -> bool:
 	## L'herbe décorative laisse la place aux bâtiments, aux chemins et aux champs.
-	return not garden.covers(x, z) and not batiments.covers(x, z)
+	return not garden.covers(x, z) and not batiments.covers(x, z) and not digs.covers(x, z)
 
 
 func _build_ui() -> void:
@@ -828,7 +831,14 @@ func _find_interaction() -> void:
 		current = i
 		if i:
 			i.extra = _extras(i)
-		hud.set_action(i)
+		if i and i.kind == "arbre" and not i.data.get("jeune", false):
+			# on annonce ce qui tombera : les mêmes images que dans le sac
+			var load := pickups.cargo(i.data.tree)
+			hud.set_action(i, load)
+			if load.is_empty():
+				hud.say_empty()
+		else:
+			hud.set_action(i)
 
 
 func _extras(i: Interactable) -> Array:

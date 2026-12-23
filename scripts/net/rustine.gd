@@ -222,8 +222,11 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 				return null
 			return [String(a[0]), Protocole.real(a[1], -80, 80), Protocole.real(a[2], -80, 80), Protocole.real(a[3], -10, 10)]
 		"fentes":
-			var a := Protocole.list(v, 2)
-			return [Protocole.real(a[0], -80, 80), Protocole.real(a[1], -80, 80)] if a.size() == 2 and k.is_valid_int() else null
+			var a := Protocole.list(v, 3)
+			if a.size() < 2 or not k.is_valid_int():
+				return null
+			var at := [Protocole.real(a[0], -80, 80), Protocole.real(a[1], -80, 80)]
+			return at if a.size() == 2 else at + [1]
 		"fete":
 			return record("poses", k, v)
 	if s.begins_with("pris:"):

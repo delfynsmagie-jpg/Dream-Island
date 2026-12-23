@@ -12,7 +12,7 @@ const PAS := [
 	["filet", "Fabriquer un filet à papillons", "À l'établi, avec 3 branches et 4 fibres.", "filet"],
 	["insecte", "Attraper un insecte", "Papillons sur les fleurs, scarabées sur les troncs : avance doucement, sinon ils s'envolent.", "insecte"],
 	["pelle", "Fabriquer une pelle", "À l'établi, avec 3 bûches et 2 cailloux.", "pelle"],
-	["fouille", "Creuser le sol", "Une petite étoile fendue brille dans l'herbe ? Creuse : c'est un fossile, de l'argile ou une surprise.", "fossile"],
+	["fouille", "Creuser le sol", "La terre a été grattée par endroits, autour d'un petit trou. Creuse là : c'est un fossile, de l'argile ou une surprise.", "fossile"],
 	["poser", "Poser un objet", "Le bouton « Construire », en haut de l'écran, ouvre le mode construction. Choisis un objet, glisse-le, valide.", "construire"],
 	["modeler", "Modeler l'île", "Dans le mode construction, onglets « Chemins » et « Relief » : dessine avec le doigt.", "relief"],
 	["boutique", "Bâtir la boutique", "Mode construction, onglet « Bâtiments ». Grisou y vend des meubles et achète tes trouvailles.", "boutique"],

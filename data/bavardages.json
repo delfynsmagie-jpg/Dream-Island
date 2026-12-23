@@ -761,7 +761,7 @@
     "J'ai une règle : ne jamais refuser un détour.|content",
     "C'est comme ça que je suis arrivée ici.|rieur"
    ],
-   "Si le sol est fendu en étoile, creuse. Il y a une histoire dessous.|content",
+   "Si la terre est grattée quelque part, creuse. Il y a une histoire dessous.|content",
    "Le bois a des nœuds, les gens aussi. Il faut les travailler doucement.|content",
    [
     "Ma première cabane s'est écroulée.|content",
@@ -947,7 +947,7 @@
    "Quasar, savant. Mes piquants viennent de la Voie lactée. J'ai demandé un reçu.|content",
    "Cette île est extraordinaire ! Des poissons, des insectes, des os ! Personne n'a rien étiqueté !|surpris|clap",
    "Offre-moi un musée, et je raconterai l'histoire de chaque chose que tu trouveras.|content|nod",
-   "Et si tu vois une fente en étoile dans le sol : creuse ! Les fossiles adorent être invités.|content"
+   "Et si tu vois un petit trou dans la terre grattée : creuse ! Les fossiles adorent être invités.|content"
   ],
   "attente": [
    "J'ai classé les cailloux du camp par ordre de sagesse. C'est provisoire.|content",

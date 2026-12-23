@@ -11,7 +11,8 @@ signal failed(text: String)
 
 const STATE_EVERY := 0.07            ## états des joueurs : quatorze fois par seconde
 const FOLK_EVERY := 3                ## habitants : un envoi sur trois
-const WAIT := 9.0                    ## secondes d'attente avant de renoncer à une connexion
+const WAIT := 9.0                    ## secondes d'attente avant de rappeler
+const CALLS := 3                     ## appels avant de renoncer : un téléphone qui peine peut mettre du temps à répondre
 const QUIET := 20.0                  ## on tente de se retrouver pendant ce temps-là après une coupure
 const TRIES := 5                     ## codes faux avant une pause
 const REACH := 7.0                   ## distance maximale entre un ami et ce qu'il ramasse
@@ -270,7 +271,7 @@ func _read(section: String) -> Dictionary:
 			"fete":
 				return main.events.scenery()
 			"divers":
-				return {"saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"]}
+				return {"saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"], "etoiles": str(Pickups.star_line())}
 	return Rustine.view(Jeu.monde, section)
 
 
@@ -708,7 +709,7 @@ func _answer(id: int, d: Dictionary) -> void:
 	var q := Protocole.num(d.get("q"), 0, 1 << 30)
 	var list := Protocole.text(d.get("l"), 16)
 	var key := Protocole.text(d.get("id"), 24)
-	var there = main.pickups.ground.get("%s:%s" % [list, key]) if list != "fouilles" else main.digs.cracks().get(key)
+	var there = main.pickups.ground.get("%s:%s" % [list, key]) if list != "fouilles" else main.digs.closed(key)
 	var r := _grant(id, list, key)
 	if r[0]:
 		# de quoi remettre la chose en place si sa réponse arrive trop tard
@@ -733,6 +734,7 @@ func _take_back(what: Array) -> void:
 				main.pickups.lay("%s:%s" % [list, key], what[2])
 		"fouilles":
 			pris.get_or_add("fouilles", []).erase(int(key))
+			pris.get_or_add("trous", {}).erase(key)
 			main.digs.set_crack(int(key), what[2])
 		"fleurs":
 			pris.fleurs.erase(key)
@@ -745,7 +747,7 @@ func _take_back(what: Array) -> void:
 			else:
 				pris[list].erase(key)
 			if list == "fruits":
-				main.pickups.hang_fruits(key)
+				main.pickups.hang(key)
 
 
 func _grant(id: int, list: String, key: String) -> Array:
@@ -768,10 +770,10 @@ func _grant(id: int, list: String, key: String) -> Array:
 				pris[list].append(int(key))
 			return [true, 1]
 		"fouilles":
-			var c := main.digs.cracks()
-			if not c.has(key) or not near.call(Vector2(c[key][0], c[key][1])):
+			var c := main.digs.closed(key)
+			if c.is_empty() or not near.call(Vector2(c[0], c[1])):
 				return [false, 1]
-			main.digs.set_crack(int(key), null)
+			main.digs.dig_out(int(key))
 			pris.get_or_add("fouilles", []).append(int(key))
 			return [true, 1]
 		"fleurs":
@@ -790,7 +792,7 @@ func _grant(id: int, list: String, key: String) -> Array:
 				return [false, n]
 			pris[list][key] = n + 1
 			if list == "fruits":
-				main.pickups.drop_fruit_nodes(key)
+				main.pickups.unhang(key)
 			return [true, n + 1]
 		"rochers", "buissons":
 			var o: Dictionary = Jeu.monde[list].get(key, {})
@@ -1015,14 +1017,14 @@ func _swap(s: String, k: String, v: Variant, area: Rect2) -> Rect2:
 			var kind := Chantier._kind_of_list(s)
 			if src.has(k):
 				if s == "arbres":
-					main.pickups.drop_fruit_nodes(k)
+					main.pickups.unhang(k)
 				main.nature.take_away(kind, k)
 				src.erase(k)
 			if v is Dictionary:
 				src[k] = v
 				main.nature.put(kind, k)
 				if s == "arbres":
-					main.pickups.hang_fruits(k)
+					main.pickups.hang(k)
 	if v is Dictionary:
 		area = Chantier._grow(area, Vector2(v.x, v.z))
 	return area
@@ -1051,10 +1053,7 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 		match list:
 			"fruits":
 				if main.nature.trees.has(k):
-					if v != null:
-						main.pickups.drop_fruit_nodes(k)
-					else:
-						main.pickups.hang_fruits(k)
+					main.pickups.hang(k)
 			"fleurs":
 				if main.nature._flower.has(k):
 					main.nature._refresh_flower(k)
@@ -1076,7 +1075,7 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 				Jeu.visite.fentes[k] = v
 			else:
 				Jeu.visite.fentes.erase(k)
-			if not _granted.has("fouilles:" + k):
+			if not _granted.has("fouilles:" + k) or v is Array and v.size() == 3:
 				main.digs.set_crack(int(k), v)
 		"reserve":
 			if v != null and Db.items.has(k):
@@ -1119,6 +1118,9 @@ func _apply_news(k: String, v: Variant) -> void:
 			Jeu.visite["date"] = Protocole.text(v, 24)
 		"nom":
 			Jeu.visite["nom"] = Protocole.text(v, 24)
+		"etoiles":
+			Jeu.visite["etoiles"] = clampf(Protocole.text(v, 8).to_float(), 0.8, 1.0)
+			main.pickups.hang_all()
 		"pierre":
 			main.places.set_stone_awake(v == true)
 
@@ -1301,6 +1303,7 @@ func _arrive(d: Dictionary) -> void:
 	w["saison"] = more.saison if more.get("saison") in Saison.ORDRE else "printemps"
 	w["meteo"] = more.meteo if Saison.METEOS.has(more.get("meteo")) else "soleil"
 	w["date"] = Protocole.text(more.get("date"), 24)
+	w["etoiles"] = clampf(Protocole.text(more.get("etoiles"), 8).to_float(), 0.8, 1.0)
 	if not w.batiments.has("maison"):
 		stage = "appel"
 		_go_home(Protocole.Raison.PERDUE)
@@ -1379,9 +1382,9 @@ func _quiet_newcomer(p: Array) -> void:
 
 func _lost() -> void:
 	## Pas de réponse, ou liaison coupée pour de bon.
-	if stage == "retour" and int(_call.essais) < 4:
+	if stage == "retour" and int(_call.essais) < 4 or stage == "appel" and int(_call.essais) < CALLS - 1:
 		_call.essais = int(_call.essais) + 1
-		_call.t = QUIET / 5.0
+		_call.t = QUIET / 5.0 if stage == "retour" else WAIT
 		link.join(_call.adresse, _call.port)
 		return
 	_go_home(Protocole.Raison.PERDUE)

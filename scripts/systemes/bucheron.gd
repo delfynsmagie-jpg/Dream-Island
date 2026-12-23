@@ -66,11 +66,10 @@ func fell(id: String) -> void:
 	av.hold_tool("")
 	# la partie change tout de suite : même si l'on quitte pendant la chute, rien ne se perd
 	var at := t.global_position
-	var fruits: int = main.pickups._fruit_nodes.get(id, []).size()
+	var hung := main.pickups.cargo(id)
 	var left := take(id)
-	for k in fruits:                     # les fruits encore accrochés tombent avec lui
-		left.objets.append(Nature.FRUIT[t.get_meta("type")])
-	main.pickups.drop_fruit_nodes(id)
+	left.objets.append_array(hung)       # ce qui pendait encore aux branches tombe avec lui
+	main.pickups.unhang(id)
 	main.nature.trees.erase(id)          # l'arbre affiché nous appartient : il lui reste à tomber
 	main.nature.take_away("arbre", id)
 	main.outside.add(left.souche)

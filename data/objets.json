@@ -74,6 +74,15 @@
   "genre": "f",
   "glb": "objets"
  },
+ "pomme_de_pin": {
+  "nom": "Pomme de pin",
+  "type": "matiere",
+  "valeur": 6,
+  "mesh": "pomme_de_pin",
+  "glb": "nouveautes",
+  "desc": "Elle s'ouvre quand il fait beau, se ferme quand il pleut. Elle ne se trompe jamais.",
+  "genre": "f"
+ },
  "bois_flotte": {
   "nom": "Bois flotté",
   "type": "matiere",
@@ -235,7 +244,7 @@
  "cerise": {
   "nom": "Cerises",
   "type": "fruit",
-  "valeur": 18,
+  "valeur": 12,
   "mesh": "cerise",
   "glb": "collection",
   "desc": "Toujours par deux, elles ont peur du noir.",

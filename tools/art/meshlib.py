@@ -549,7 +549,8 @@ def ellipsoid(r, center=(0, 0, 0), seg=16, rings=10, mat="mat", color=(1, 1, 1))
 
 def vertex_ao(meshes, samples=40, dist=1.2, strength=1.0, ground=None, seed=1):
     """Occlusion ambiante cuite dans l'alpha des sommets (rayons lances avec le BVH de Blender)."""
-    import bpy  # noqa: F401  (fournit mathutils)
+    try: import bpy  # noqa: F401  (fournit mathutils ; sinon « pip install mathutils » suffit)
+    except ImportError: pass
     from mathutils.bvhtree import BVHTree
     from mathutils import Vector
     V = np.concatenate([m.v for m in meshes]); off = 0; Fs = []

@@ -33,6 +33,7 @@ var _pinch := 0.0
 var _joy: Control
 var _act: Bouton
 var _act_label: PanelContainer
+var _act_row: HBoxContainer          ## le libellé, puis ce que l'action va donner
 var _act_text: Label
 var _jump: Bouton
 var _emo: Bouton
@@ -87,7 +88,11 @@ func _ready() -> void:
 	_act_label.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.80), 18, 10, 0))
 	_act_label.mouse_filter = MOUSE_FILTER_IGNORE
 	_act_text = Style.label("", 24, Color.WHITE, Style.F_SOUS)
-	_act_label.add_child(_act_text)
+	_act_row = HBoxContainer.new()
+	_act_row.add_theme_constant_override("separation", 6)
+	_act_row.mouse_filter = MOUSE_FILTER_IGNORE
+	_act_row.add_child(_act_text)
+	_act_label.add_child(_act_row)
 	add_child(_act_label)
 	_jump = Bouton.disc("saut", 88, Style.CIEL, Color.WHITE)
 	_jump.silent = true
@@ -392,7 +397,14 @@ func _set_more(list: Array) -> void:
 		_more.append(b)
 
 
-func set_action(i: Interactable) -> void:
+func say_empty() -> void:
+	## Cet arbre n'a plus rien aujourd'hui : on le dit avant de le secouer.
+	_act_text.text += " (plus rien)"
+	_place_label()
+
+
+func set_action(i: Interactable, gives: Array[String] = []) -> void:
+	## gives : objets que l'action fera tomber, montrés à côté du libellé.
 	var on := i != null
 	_act.icon = Style.icon(i.icon if on else "main")
 	_act.color = {"parler": Style.LAVANDE, "arbre": Style.MENTHE, "porte": Style.PECHE.darkened(0.05), "etoile": Style.SOLEIL.darkened(0.04)}.get(i.icon, Style.CORAIL) if on else Color("#d9d2e6")
@@ -400,8 +412,30 @@ func set_action(i: Interactable) -> void:
 	_act.queue_redraw()
 	_act_label.visible = on
 	_set_more(i.extra if on else [])
+	while _act_row.get_child_count() > 1:
+		var old := _act_row.get_child(1)
+		_act_row.remove_child(old)
+		old.queue_free()
 	if on:
 		_act_text.text = i.label
+		var told := {}
+		for id: String in gives:
+			if told.has(id):
+				continue
+			told[id] = true
+			var chip := PanelContainer.new()
+			chip.add_theme_stylebox_override("panel", Style.box(Color(1, 1, 1, 0.92), 14, 3, 0))
+			chip.mouse_filter = MOUSE_FILTER_IGNORE
+			var pic := TextureRect.new()
+			pic.texture = Db.icon(id)
+			pic.custom_minimum_size = Vector2(38, 38)
+			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pic.mouse_filter = MOUSE_FILTER_IGNORE
+			chip.add_child(pic)
+			_act_row.add_child(chip)
+			if gives.count(id) > 1:
+				_act_row.add_child(Style.label("×%d" % gives.count(id), 22, Color.WHITE, Style.F_SOUS))
 		_place_label()
 
 

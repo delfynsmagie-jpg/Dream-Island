@@ -46,7 +46,7 @@ static func lines(id: String) -> Array:
 		out.append([Style.icon("calendrier"), seasons(it.saisons)])
 		out.append([Style.icon("chrono"), hours(it.heures)])
 	if it.type == "fossile":
-		out.append([Style.icon("pelle"), "Sous les fentes en étoile"])
+		out.append([Style.icon("pelle"), "Là où la terre a été grattée"])
 	if it.has("rarete"):
 		out.append([Style.icon("etoile"), RARETE[int(it.rarete)]])
 	var c: Dictionary = Jeu.state.collection.get(id, {})

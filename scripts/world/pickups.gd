@@ -5,14 +5,16 @@ extends Node3D
 
 signal picked(id: String, count: int)
 signal shaken(kind: String, id: String)                 ## arbre secoué, rocher frappé : les amis le voient aussi
+signal hung_changed(id: String)                         ## ce que porte cet arbre vient de changer
 
 const SHORE := [["coquillage_spirale", 29], ["coquillage_eventail", 27], ["etoile_de_mer", 14], ["bois_flotte", 14], ["coquillage_nacre", 6], ["noix_coco", 6], ["bouteille", 4]]
 const DROPS := [["branche", 44], ["caillou", 27], ["fibre", 21], ["argile", 8]]
 ## toujours présents chaque matin : de quoi fabriquer les premiers outils et aider Aubin, quelle que soit la chance
 const SURE := ["branche", "caillou", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "fibre", "argile", "argile", "caillou"]
 const SURE_SHORE := ["coquillage_spirale", "coquillage_eventail", "coquillage_spirale", "coquillage_eventail", "coquillage_spirale"]
-const APPLE_SPOTS := [Vector3(0.95, 2.02, 0.62), Vector3(-0.95, 2.10, 0.52), Vector3(0.18, 1.92, -1.05)]
-const COCO_SPOTS := [Vector3(0.95, 2.62, 0.34), Vector3(0.62, 2.60, -0.12)]
+## grandeur de ce qui pend aux arbres : on le reconnaît de loin, il reprend sa taille en tombant
+const BIG := {"noix_coco": 1.7, "cerise": 2.8, "branche": 2.0, "pomme_de_pin": 2.2, "poussiere_etoile": 2.6}
+const NIGHT := [20.5, 5.0]           ## heures où une poussière d'étoile peut tourner autour d'un arbre
 const ROCK := [["caillou", 46], ["argile", 22], ["minerai", 26], ["cristal", 6]]
 const ROCK_HITS := 4                 ## coups utiles par rocher et par jour
 const WOOD_HITS := 3                 ## bûches par arbre et par jour
@@ -28,8 +30,14 @@ var shadows := false
 var viewer: Node3D                   ## le joueur, pour savoir quel arbre le cache
 var _next_check := 0.0
 var _holder: Node3D
-var _fruit_nodes := {}
+var _hung := {}                      ## arbre -> [[exemplaire, objet], …] : tout ce que l'on voit dans les arbres
+var _fruit: Lots
+var _stars := {}                     ## arbre -> l'étoile qui tourne autour cette nuit
+var _spots := {}                     ## où accrocher, par sorte d'arbre (voir tools/art/fruits.py)
+var _dark := false
 var _nacre: StandardMaterial3D
+var _star: StandardMaterial3D
+var _pierced: ShaderMaterial         ## fruits dans l'arbre : percés comme son feuillage quand ils cachent le joueur
 var _t := 0.0
 var _fallen: Array = []              ## [interaction, instant de la chute]
 var ground := {}                     ## ce qui attend au sol aujourd'hui : « rivage:12 » -> [objet, x, z, angle]
@@ -49,13 +57,25 @@ func build(w: IslandWorld, n: Nature, wm: WalkMap, it: Interactions, e: Effects)
 	_nacre.emission_enabled = true
 	_nacre.emission = Color("#6a5f8c")
 	_nacre.emission_energy_multiplier = 0.4
+	_star = StandardMaterial3D.new()
+	_star.vertex_color_use_as_albedo = true
+	_star.emission_enabled = true
+	_star.emission = Color("#ffc94a")
+	_star.emission_energy_multiplier = 0.55
+	_pierced = ShaderMaterial.new()
+	_pierced.shader = preload("res://shaders/objet_traversant.gdshader")
+	_spots = Db.read_json("res://data/arbres_points.json")
+	_fruit = Lots.new()
+	_fruit.cell = 24.0
+	add_child(_fruit)
 
 
 func clear() -> void:
-	# ce qui est resté au sol après un coup d'outil n'est pas perdu : il attend dans la réserve
-	for f in _fallen:
-		if is_instance_valid(f[0].data.node) and f[0].enabled:
-			Jeu.state.reserve[f[0].data.id] = Jeu.stored(f[0].data.id) + 1
+	## Changement d'île ou de partie. Ce qui tombait ou traînait encore au sol n'est pas perdu : il attend dans la réserve.
+	for id: String in Jeu.state.get("chute", []):
+		if Db.items.has(id):
+			Jeu.state.reserve[id] = int(Jeu.state.reserve.get(id, 0)) + 1
+	Jeu.state["chute"] = []
 	_fallen.clear()
 	if _holder:
 		for c in _holder.get_children():
@@ -65,20 +85,27 @@ func clear() -> void:
 	_holder = Node3D.new()
 	_holder.name = "Ramassage"
 	add_child(_holder)
-	_fruit_nodes.clear()
+	_hung.clear()
+	_stars.clear()
+	_fruit.clear()
 	_laid.clear()
 	ground.clear()
 
 
 func refresh() -> void:
-	## (Re)remplit l'île selon le jour et ce qui a déjà été pris.
-	clear()
+	## (Re)remplit l'île selon le jour et ce qui a déjà été pris. Ce qui vient de tomber d'un arbre reste où il est.
+	for k: String in _laid:
+		var n: Node3D = _laid[k]
+		if is_instance_valid(n):
+			inter.remove(n.get_meta("inter"))
+			n.queue_free()
+	_laid.clear()
+	ground.clear()
 	if Jeu.guest():
 		# chez un ami, c'est son téléphone qui sait ce qui reste à ramasser
 		for k: String in Jeu.visite.get("sol", {}):
 			lay(k, Jeu.visite.sol[k])
-		for id in nature.trees:
-			hang_fruits(id)
+		hang_all()
 		return
 	var st: Dictionary = Jeu.monde.pris
 	var rng := RandomNumberGenerator.new()
@@ -92,8 +119,7 @@ func refresh() -> void:
 	for m in L.champignons:
 		mush.append([m.x, m.z])
 	_spread(rng, mush, int(loot.get("champignons_n", 5)), [["champignon", 1]], "champignons", st)
-	for id in nature.trees:
-		hang_fruits(id)
+	hang_all()
 
 
 func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary, sure: Array = []) -> void:
@@ -150,12 +176,13 @@ func mesh_node(id: String) -> MeshInstance3D:
 	mi.mesh = Modeles.item(id)
 	for s in mi.mesh.get_surface_count():
 		var m: Material = mi.mesh.surface_get_material(s)
-		if m and m.resource_name == "nacre":
-			mi.set_surface_override_material(s, _nacre)
-		else:
-			mi.set_surface_override_material(s, world.objet_mat)
+		mi.set_surface_override_material(s, _matter(m.resource_name if m else ""))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+func _matter(kind: String) -> Material:
+	return {"nacre": _nacre, "etoile": _star}.get(kind, world.objet_mat)
 
 
 func set_detail(with_shadows: bool) -> void:
@@ -165,12 +192,16 @@ func set_detail(with_shadows: bool) -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+static func _ground_size(id: String) -> float:
+	return 1.25 if Db.items[id].glb == "objets" else 0.95
+
+
 func _ground_item(id: String, p: Vector3, yaw: float, d := {}) -> Node3D:
 	var mi := mesh_node(id)
 	var n := world.data.normal(p.x, p.z)
 	mi.position = p
 	mi.basis = Basis(Quaternion(Vector3.UP, n)) * Basis(Vector3.UP, yaw)
-	mi.scale = Vector3.ONE * (1.25 if Db.items[id].glb == "objets" else 0.95)
+	mi.scale = Vector3.ONE * _ground_size(id)
 	mi.visibility_range_end = 34.0
 	_holder.add_child(mi)
 	var data := {"id": id, "node": mi}
@@ -180,32 +211,118 @@ func _ground_item(id: String, p: Vector3, yaw: float, d := {}) -> Node3D:
 	return mi
 
 
-func hang_fruits(id: String) -> void:
-	## Accroche les fruits d'un arbre adulte qui n'a pas encore été secoué aujourd'hui.
-	drop_fruit_nodes(id)
-	var t: Node3D = nature.trees[id]
+# --- ce que portent les arbres --------------------------------------------------------------
+
+func cargo(id: String) -> Array[String]:
+	## Ce que porte un arbre en ce moment : exactement ce qui tombera si on le secoue, ni plus ni moins.
+	var out: Array[String] = []
+	var t: Node3D = nature.trees.get(id)
+	if t == null or not t.get_meta("grown", true) or Jeu.monde.pris.fruits.has(id):
+		return out
 	var kind: String = t.get_meta("type")
-	if not Nature.FRUIT.has(kind) or not t.get_meta("grown", true) or Jeu.monde.pris.fruits.has(id):
-		return
-	var palm := kind == "palmier"
+	if Nature.FRUIT.has(kind):
+		for k in _spots_of(kind).fruits.size():
+			out.append(Nature.FRUIT[kind])
+		return out
+	var r := _luck(id)
+	for k in 2:
+		out.append("pomme_de_pin" if kind == "sapin" else "cerise")
+	if r < (0.75 if kind == "sapin" else 0.5):
+		out.append("branche")
+	if _dark and r > star_line():
+		out.append("poussiere_etoile")
+	return out
+
+
+func _luck(id: String) -> float:
+	## Tirage du jour d'un arbre : le même pour tous ceux qui sont sur l'île.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s|%d|%d" % [id, int(Jeu.monde.graine), Clock.day])
+	return rng.randf()
+
+
+static func star_line() -> float:
+	## Au-dessus de ce tirage, une poussière d'étoile vient la nuit. Chez un ami, c'est son île qui décide.
+	if Jeu.guest():
+		return float(Jeu.visite.get("etoiles", 0.96))
+	return (0.96 if not Jeu.open("poussiere") else 0.93) - (0.03 if Mairie.has("ciel") else 0.0)
+
+
+func _spots_of(kind: String) -> Dictionary:
+	return _spots[Nature.MODELE.get(kind, kind)]
+
+
+static func _v3(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+func _place_of(t: Node3D, item: String, n: int) -> Transform3D:
+	## Où et comment pend un objet : les fruits au bord du feuillage, là où la caméra les voit ; la branche morte dépasse.
+	var P := _spots_of(t.get_meta("type"))
+	var s: float = BIG.get(item, 1.9)
+	if item == "branche":
+		var d := (t.basis.orthonormalized() * _v3(P.branche[1])).normalized()
+		var side := d.cross(Vector3.UP).normalized()
+		return Transform3D(Basis(d, side.cross(d), side).scaled_local(Vector3.ONE * s), t.to_global(_v3(P.branche[0])) + d * 0.2 * s)
+	if item == "poussiere_etoile":
+		# elle fait lentement le tour du feuillage, comme une luciole : on la voit de tous les côtés
+		var a := _t * 0.45 + t.position.x
+		return Transform3D(Basis(Vector3.UP, _t * 1.6).scaled(Vector3.ONE * s), t.global_position + Vector3(sin(a) * float(P.ronde[0]), float(P.ronde[1]) + sin(_t * 1.3 + a) * 0.10, cos(a) * float(P.ronde[0])) * t.scale.y)
+	var spot := _v3(P.fruits[n % P.fruits.size()])
+	var at := t.to_global(spot)
+	# la queue rentre dans le feuillage, le fruit reste dehors
+	var out := t.basis.orthonormalized() * Vector3(spot.x, 0.0, spot.z).normalized()
+	var up := (Vector3.UP - out * float({"cerise": 1.1, "noix_coco": 0.2}.get(item, 0.4))).normalized()
+	var b := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, float(hash(str(t.get_meta("id")) + str(n)) % 63) * 0.1)
+	if item == "pomme_de_pin":
+		return Transform3D((b * Basis(Vector3.RIGHT, PI)).scaled(Vector3.ONE * s), at + up * 0.08 * s)
+	return Transform3D(b.scaled(Vector3.ONE * s), at - up * (0.04 if item == "cerise" else 0.09) * s)
+
+
+func hang(id: String) -> void:
+	## Accroche aux branches ce que porte un arbre, visible de tous les côtés.
+	unhang(id)
+	var t: Node3D = nature.trees[id]
 	var list := []
-	for s in (COCO_SPOTS if palm else APPLE_SPOTS):
-		var mi := mesh_node(Nature.FRUIT[kind])
-		mi.scale = Vector3.ONE * (1.1 if palm else 1.35)
-		mi.visibility_range_end = 32.0
-		mi.visibility_range_begin = 3.2      # le feuillage s'efface près de la caméra, ses fruits aussi
-		_holder.add_child(mi)
-		mi.global_position = t.to_global(s) - Vector3(0, 0.10, 0)
-		list.append(mi)
-	_fruit_nodes[id] = list
+	var n := 0
+	for item in cargo(id):
+		var mesh := Modeles.item(item)
+		var m := mesh.surface_get_material(0)
+		list.append([_fruit.add(mesh, _star if m and m.resource_name == "etoile" else _pierced, _place_of(t, item, n), Color.WHITE, 40.0, false), item])
+		if item == "poussiere_etoile":
+			_stars[id] = list[-1][0]
+		n += 1 if item not in ["branche", "poussiere_etoile"] else 0
+	if not list.is_empty():
+		_hung[id] = list
+	hung_changed.emit(id)
 
 
-func drop_fruit_nodes(id: String) -> void:
-	## Oublie les fruits d'un arbre (arbre retiré ou déplacé).
-	for n in _fruit_nodes.get(id, []):
-		if is_instance_valid(n):
-			n.queue_free()
-	_fruit_nodes.erase(id)
+func hang_all() -> void:
+	_dark = Clock.is_between(NIGHT[0], NIGHT[1])
+	for id: String in nature.trees:
+		hang(id)
+
+
+func unhang(id: String) -> void:
+	## Oublie ce qui pend à un arbre (secoué, retiré ou déplacé).
+	if not _hung.has(id):
+		return
+	for h: Array in _hung[id]:
+		_fruit.remove(h[0])
+	_hung.erase(id)
+	_stars.erase(id)
+	hung_changed.emit(id)
+
+
+func _nightfall() -> void:
+	## À la nuit tombée, des étoiles viennent tourner autour de quelques arbres ; elles repartent avec le jour.
+	var dark := Clock.is_between(NIGHT[0], NIGHT[1])
+	if dark == _dark:
+		return
+	_dark = dark
+	for id: String in nature.trees:
+		if not Nature.FRUIT.has(nature.trees[id].get_meta("type")) and _luck(id) > star_line():
+			hang(id)
 
 
 # --- actions --------------------------------------------------------------------------------
@@ -217,6 +334,8 @@ func take(it: Interactable) -> bool:
 		nature.pick_flower(it.data.slot)
 		fx.burst("petale", it.pos + Vector3(0, 0.3, 0), 7)
 	else:
+		if it.data.has("chute"):
+			Jeu.state.get("chute", []).erase(id)
 		if it.data.has("key"):
 			var key := "%s:%d" % [it.data.key, int(it.data.slot)]
 			if not Jeu.monde.pris[it.data.key].has(it.data.slot):
@@ -290,38 +409,22 @@ func shake(it: Interactable, player_pos: Vector3) -> String:
 	Settings.vibrate(30)
 	if not t.get_meta("grown", true):
 		return "Il est encore tout petit. %s." % it.label
-	var st: Dictionary = Jeu.monde.pris
-	if _fruit_nodes.has(id):
-		st.fruits[id] = 1
-		var list: Array = _fruit_nodes[id]
-		_fruit_nodes.erase(id)
-		for n in list.size():
-			_drop(list[n], Nature.FRUIT[kind], t.global_position, player_pos, n, list.size())
-		return ""
-	if not st.fruits.has(id):
-		st.fruits[id] = 1
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash("%s|%d|%d" % [id, int(Jeu.monde.graine), Clock.day])
-		var r := rng.randf()
-		var got := ""
-		var star := (0.90 if not Jeu.open("poussiere") else 0.82) - (0.06 if Mairie.has("ciel") else 0.0)
-		if Clock.is_between(20.5, 5.0) and r > star:
-			got = "poussiere_etoile"
-		elif kind == "sapin" and r < 0.75:
-			got = "branche"
-		elif kind == "cerisier" and r < 0.72:
-			got = "cerise" if r < 0.22 else "branche"
-		if got != "":
-			let_fall(got, top, t.global_position, player_pos)
-			return ""
-	return "Quelques feuilles tombent en dansant."
+	var load := cargo(id)
+	if load.is_empty():
+		return "Il n'a plus rien à donner aujourd'hui. Reviens demain."
+	Jeu.monde.pris.fruits[id] = 1
+	var from: Array = _hung.get(id, []).map(func(h: Array) -> Transform3D: return h[0].tr)
+	unhang(id)
+	for n in load.size():
+		let_fall(load[n], from[n].origin if n < from.size() else top, t.global_position, player_pos, n, load.size(), from[n].basis if n < from.size() else Basis())
+	return ""
 
 
-func let_fall(id: String, from: Vector3, trunk: Vector3, player_pos: Vector3, k := 0, n := 1) -> void:
+func let_fall(id: String, from: Vector3, trunk: Vector3, player_pos: Vector3, k := 0, n := 1, turned := Basis()) -> void:
 	## Fait tomber un objet d'un point en hauteur jusqu'au sol, près du joueur.
 	var mi := mesh_node(id)
 	_holder.add_child(mi)
-	mi.global_position = from
+	mi.global_transform = Transform3D(turned, from)
 	_drop(mi, id, trunk, player_pos, k, n)
 
 
@@ -411,15 +514,17 @@ func _drop(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vector3, 
 		spot = Vector2(player_pos.x, player_pos.z)
 	var g := Vector3(spot.x, walk.height(spot.x, spot.y), spot.y)
 	var start := mi.global_position
-	mi.visibility_range_end = 0.0
-	mi.visibility_range_begin = 0.0
-	mi.visible = true
-	var tw := create_tween()
+	var big := mi.scale.x
+	var small := _ground_size(id)
+	var turn := mi.quaternion
+	# noté dans la partie dès maintenant : si l'on quitte pendant la chute, l'objet nous attend dans la réserve
+	Jeu.state.get_or_add("chute", []).append(id)
+	var tw := mi.create_tween()
 	tw.tween_interval(0.20 + k * 0.09)
 	tw.tween_method(func(f: float) -> void:
 		if is_instance_valid(mi):
 			mi.global_position = Vector3(lerpf(start.x, g.x, f), lerpf(start.y, g.y, f * f), lerpf(start.z, g.z, f))
-			mi.rotation.x = f * 3.0, 0.0, 1.0, 0.42)
+			mi.basis = Basis(turn.slerp(Quaternion(Vector3.UP, _t), f)).scaled(Vector3.ONE * lerpf(big, small, f)), 0.0, 1.0, 0.42)
 	tw.tween_callback(func() -> void: Son.play("chute", -5.0, 0.9 + k * 0.1))
 	tw.tween_method(func(f: float) -> void:
 		if is_instance_valid(mi):
@@ -427,30 +532,32 @@ func _drop(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vector3, 
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(mi):
 			mi.queue_free()
-			_fallen.append([_ground_item(id, g, _t).get_meta("inter"), _t]))
+			_fallen.append([_ground_item(id, g, _t, {"chute": true}).get_meta("inter"), _t]))
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	for id: String in _stars:
+		_fruit.set_transform_of(_stars[id], _place_of(nature.trees[id], "poussiere_etoile", 0))
 	if _t > _next_check:
 		_next_check = _t + 0.12
-		_hide_fruits()
+		_nightfall()
+		hide_hung()
 		_collect()
 
 
-func _hide_fruits() -> void:
-	## Les fruits s'effacent avec leur arbre quand il passe devant le joueur.
+func hide_hung() -> void:
+	## Ce qui pend s'efface avec son arbre, quand il passe devant le joueur ou qu'on le déplace.
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or viewer == null:
 		return
-	for id in _fruit_nodes:
+	for id: String in _hung:
 		var t: Node3D = nature.trees.get(id)
 		if t == null:
 			continue
 		var show := t.visible and (t.position.distance_squared_to(cam.global_position) > 220.0 or not IslandWorld.tree_in_the_way(t, cam.global_position, viewer.global_position))
-		for f in _fruit_nodes[id]:
-			if is_instance_valid(f):
-				f.visible = show
+		for h: Array in _hung[id]:
+			_fruit.show_one(h[0], show)
 
 
 func new_day() -> void:
