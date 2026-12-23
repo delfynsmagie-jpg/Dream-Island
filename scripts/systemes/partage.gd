@@ -56,6 +56,11 @@ func _setup() -> void:
 	Jeu.look_changed.connect(func() -> void: _spread_look())
 
 
+func load_world() -> void:
+	if role == "":
+		_trades.all_back()               # le jeu s'est peut-être fermé au milieu d'un envoi
+
+
 # --- questions simples ----------------------------------------------------------------------------------------------
 
 func hosting() -> bool:
@@ -160,6 +165,7 @@ func close(text := "") -> void:
 
 
 func _tell() -> void:
+	Recherche.keep_awake(company() or role == "ami" and stage == "joue")
 	main.hud.set_session(players())
 	changed.emit()
 
@@ -1534,6 +1540,3 @@ func meet(id: int) -> void:
 	if friends.has(id):
 		main._open_panel(AmiPanel.new(self, id))
 
-
-func extras(_i: Interactable) -> Array:
-	return []

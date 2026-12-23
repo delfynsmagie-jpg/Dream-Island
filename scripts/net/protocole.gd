@@ -117,8 +117,10 @@ static func text(v: Variant, longest: int) -> String:
 
 
 static func num(v: Variant, lo: int, hi: int, otherwise := 0) -> int:
-	if v is int or v is float and is_finite(v):
-		return clampi(int(v), lo, hi)
+	if v is int:
+		return clampi(v, lo, hi)
+	if v is float and is_finite(v):
+		return int(clampf(v, lo, hi))    # borné avant d'être arrondi : un nombre énorme ferait sinon le tour du compteur
 	return otherwise
 
 

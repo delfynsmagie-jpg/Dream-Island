@@ -1429,3 +1429,176 @@ func t_agrandissement() -> void:
 	var again := Jeu._migrate(d.duplicate(true))
 	check("une seule fois", again.world.arbres.size() == d.world.arbres.size() and again.world.poses.size() == d.world.poses.size())
 	check("numeros differents pour chaque genre", not d.world.arbres.has("f150") and d.world.fleurs.has("f150"))
+
+
+# --- multijoueur local ----------------------------------------------------------------------------
+
+func t_protocole() -> void:
+	# aller et retour, petit et grand paquet
+	for v in [{"a": 1, "b": [1.5, "é", true]}, [], "texte", 12, {"long": "x".repeat(5000)}]:
+		for kind in [0, 9, Protocole.M.size() - 1]:
+			var r := Protocole.unpack(Protocole.pack(kind, v))
+			check("paquet %d relu a l'identique" % kind, r.size() == 2 and r[0] == kind and JSON.stringify(r[1]) == JSON.stringify(v))
+	check("un grand paquet est comprime", Protocole.pack(3, {"long": "x".repeat(5000)}).size() < 300)
+	# un paquet abîmé ne fait rien
+	check("paquet vide refuse", Protocole.unpack(PackedByteArray()).is_empty())
+	check("genre inconnu refuse", Protocole.unpack(PackedByteArray([200, 0, 1, 2, 3, 4, 5, 6])).is_empty())
+	check("drapeau inconnu refuse", Protocole.unpack(PackedByteArray([1, 9, 1, 2, 3, 4, 5, 6])).is_empty())
+	# une bombe : beaucoup de zéros dans un petit paquet
+	var bomb := PackedByteArray()
+	bomb.resize(4_000_000)
+	var small := PackedByteArray([3, 1])
+	small.append_array(bomb.compress(FileAccess.COMPRESSION_DEFLATE))
+	check("bombe de compression refusee (%d octets)" % small.size(), small.size() < 50_000 and Protocole.unpack(small).is_empty())
+	# lectures prudentes
+	check("nombres bornes", Protocole.num(1e30, 0, 9) == 9 and Protocole.num(NAN, 0, 9, 3) == 3 and Protocole.num("7", 0, 9, 2) == 2 and Protocole.num(-5, 0, 9) == 0)
+	check("reels bornes", Protocole.real(INF, -1, 1, 0.5) == 0.5 and Protocole.real(3, -1, 1) == 1.0)
+	check("textes nettoyes", Protocole.text("a\n\tb" + "c".repeat(99), 10) == "abcccccc" and Protocole.text(5, 10) == "")
+	check("version : la fabrication peut differer", Protocole.same_version(Protocole.version()) and Protocole.same_version(".".join(Protocole.version().split(".").slice(0, 3)) + ".999") and not Protocole.same_version("0.1.0"))
+	check("preuve du code", Protocole.proof("1234", "n", "moi") == Protocole.proof("1234", "n", "moi") and Protocole.proof("1234", "n", "moi") != Protocole.proof("1235", "n", "moi") and Protocole.proof("1234", "m", "moi") != Protocole.proof("1234", "n", "moi"))
+	# tenue : une pièce inconnue ou à la mauvaise place disparaît
+	var l := Protocole.look({"skin": 999, "hair": "x", "hat": ["tee", 0], "top": ["tee", 77], "shoes": 5, "name": "moi", "pirate": 1})
+	check("tenue remise au propre", l.skin == Db.wardrobe.skins.size() - 1 and l.hat == [] and l.top[0] == "tee" and l.top[1] < Db.wardrobe_item("tee").colors.size() and l.shoes == [] and not l.has("pirate") and not l.has("name"))
+	# état d'un joueur : 15 octets, au centimètre près
+	for lieu in Protocole.places():
+		var s := {"lieu": lieu, "p": Vector3(-12.34, 3.21, 56.78), "a": 4.0, "v": 3.5, "pose": "run", "outil": "hache", "visage": "rieur", "roule": 2, "teinte": 3, "etat": 5}
+		var r := Protocole.read_state(Protocole.write_state(s))
+		check("etat relu (%s)" % lieu, r.lieu == lieu and r.p.distance_to(s.p) < 0.011 and absf(r.a - 4.0) < 0.03 and absf(r.v - 3.5) < 0.03 and r.pose == "run" and r.outil == "hache" and r.visage == "rieur" and r.roule == 2 and r.teinte == 3 and r.etat == 5)
+	check("etat trop court ignore", Protocole.read_state(PackedByteArray([1, 2, 3])).is_empty())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for k in 300:
+		var b := PackedByteArray()
+		for i in 15:
+			b.append(rng.randi() & 255)
+		var r := Protocole.read_state(b)
+		check("etat au hasard lisible", r.lieu in Protocole.places() and r.pose in Protocole.BOUCLES and r.p.is_finite())
+	check("tous les outils ont un numero", Db.items.keys().filter(func(id): return Db.items[id].type == "outil").all(func(id): return id in Protocole.OUTILS))
+
+
+func t_rustines() -> void:
+	## Deux copies d'une île : ce qui change sur l'une se retrouve sur l'autre, et rien d'autre ne voyage.
+	var a := Monde.nouveau(7)
+	var b: Dictionary = JSON.parse_string(JSON.stringify(a))
+	var r := Rustine.new()
+	var read := func(s: String) -> Dictionary: return Rustine.view(a, s)
+	var all := Rustine.names(a)
+	r.learn(all, read)
+	check("rien n'a change", r.scan(all, read).is_empty())
+	var tree: String = a.arbres.keys()[0]
+	var pose: String = a.poses.keys()[0]
+	a.arbres.erase(tree)
+	a.poses[pose].x = float(a.poses[pose].x) + 1.0
+	a.poses["neuf"] = {"i": "banc", "x": 1.0, "z": 2.0, "r": 90.0}
+	a.relief["120,120"] = 200
+	a.chemins["121,120"] = 2
+	a.eau["122,120"] = 50
+	a.champs["3,4"] = {"c": Db.cultures.keys()[0], "g": 0.5, "j": 2, "e": 3}
+	a.pris.rivage.append(12)
+	a.pris.bois["a1"] = 2
+	a.maison.niveau = 2
+	a.maison.pieces["cuisine"] = {"papier": 3, "sol": 1, "poses": {"f1": {"i": "banc", "x": 0.0, "z": 0.0, "r": 0.0}}}
+	var out := r.scan(Rustine.names(a), read)
+	var n := Rustine.size(out)
+	check("seules les differences voyagent (%d)" % n, n >= 12 and n <= 16 and out.arbres == {tree: null})
+	var got := Rustine.clean_host(Protocole.unpack(Protocole.pack(Protocole.M.RUSTINE, out))[1])
+	check("rien ne se perd au nettoyage", Rustine.size(got) == n)
+	for s: String in got:
+		for k: String in got[s]:
+			Rustine.write(b, s, k, got[s][k])
+	for s: String in Rustine.names(a):
+		var x := Rustine.view(a, s)
+		var y := Rustine.view(b, s)
+		check("section %s identique" % s, x.size() == y.size() and x.keys().all(func(k): return y.has(k) and JSON.stringify(JSON.parse_string(JSON.stringify(x[k])), "", true) == JSON.stringify(JSON.parse_string(JSON.stringify(y[k])), "", true)))
+	check("et puis plus rien", r.scan(Rustine.names(a), read).is_empty())
+	# toute la vitrine passe par le nettoyage sans rien perdre
+	Vitrine.prepare()
+	var w: Dictionary = Jeu.state.world
+	for s: String in Rustine.names(w):
+		var live := Rustine.view(w, s)
+		var c: Dictionary = Rustine.clean_host({s: live}).get(s, {})
+		check("vitrine, %s : %d sur %d" % [s, c.size(), live.size()], c.size() == live.size())
+	# ce qu'un ami ne peut pas envoyer
+	for bad: Array in [["batiments", "maison", {"b": "maison", "x": 0, "z": 0, "r": 0}], ["ponts", "p", {"s": "pont_bois"}], ["pris:bois", "a1", 1], ["reserve", "banc", 9], ["poses", "x", {"i": "pomme", "x": 0, "z": 0}], ["poses", "x", "banc"], ["relief", "9999,1", 3], ["relief", "a,b", 3], ["relief", "3,4", "haut"], ["champs", "1,1", {"c": "or"}], ["arbres", "a", {"t": "dragon", "x": 0, "z": 0}], ["fleurs", "f", {"t": "or"}], ["maison", "niveau", 9], ["n'importe", "a", 1], ["poses", "k".repeat(40), {"i": "banc"}]]:
+		check("refuse d'un ami : %s %s" % [bad[0], str(bad[1]).left(12)], Rustine.clean({bad[0]: {bad[1]: bad[2]}}).is_empty())
+	check("position impossible ramenee sur l'ile", absf(Rustine.clean({"poses": {"x": {"i": "banc", "x": 1e9, "z": NAN, "r": INF}}}).poses.x.x) <= 80.0)
+	var many := {}
+	for k in Rustine.SIZE_MAX + 5:
+		many["%d,%d" % [k % 300, k / 300]] = 1
+	check("rustine demesuree refusee", Rustine.clean({"relief": many}).is_empty())
+	for v in [null, 3, "x", [], {3: 4}, {"poses": 5}, {"poses": {5: 6}}]:
+		check("n'importe quoi ignore", Rustine.clean(v).is_empty() and Rustine.clean_host(v).is_empty())
+
+
+func t_liaison() -> void:
+	## Un hôte et deux amis dans le même programme, par le vrai réseau de la machine.
+	var h := Liaison.new()
+	check("l'hote ouvre", h.host(48210) == OK and h.hosting)
+	var seen := {"arrives": [], "partis": [], "hote": [], "ami": []}
+	h.joined.connect(func(id: int) -> void: seen.arrives.append(id))
+	h.left.connect(func(id: int, why: int) -> void: seen.partis.append([id, why]))
+	h.message.connect(func(id: int, k: int, v: Variant) -> void: seen.hote.append([id, k, v]))
+	var a := Liaison.new()
+	var b := Liaison.new()
+	a.message.connect(func(_id: int, k: int, v: Variant) -> void: seen.ami.append([k, v]))
+	var bye := [0]
+	b.left.connect(func(_id: int, why: int) -> void: bye[0] = why)
+	check("deux amis appellent", a.join("127.0.0.1", h.port) == OK and b.join("127.0.0.1", h.port) == OK)
+	var turn := func(until: Callable) -> bool:
+		for k in 400:
+			h.poll()
+			a.poll()
+			b.poll()
+			if until.call():
+				return true
+			OS.delay_msec(5)
+		return until.call()
+	check("ils sont arrives", turn.call(func() -> bool: return seen.arrives.size() == 2))
+	check("numeros differents, a partir de 2", seen.arrives == [2, 3])
+	a.send(1, Protocole.M.PHRASE, {"k": 3})
+	b.send(1, Protocole.M.BATIR, {"gros": "z".repeat(40000)})
+	h.send_all(Protocole.M.ETATS, {"h": 9.5}, seen.arrives, Protocole.Voie.VIVE)
+	check("les messages passent dans les deux sens", turn.call(func() -> bool: return seen.hote.size() == 2 and seen.ami.size() == 1))
+	check("contenu intact", seen.hote.any(func(m): return m[1] == Protocole.M.PHRASE and m[2] == {"k": 3}) and seen.hote.any(func(m): return m[1] == Protocole.M.BATIR and m[2].gros.length() == 40000) and seen.ami[0][1] == {"h": 9.5})
+	h.drop(3, Protocole.Raison.RETIRE)
+	check("raccompagne, avec la raison", turn.call(func() -> bool: return bye[0] == Protocole.Raison.RETIRE))
+	for k in 900:
+		a.send(1, Protocole.M.GESTE, {"n": "wave"})
+	check("un bavard est raccroche", turn.call(func() -> bool: return seen.partis.any(func(p): return p[0] == 2)))
+	# la porte est prise : on essaie la suivante
+	var h2 := Liaison.new()
+	check("deux iles sur la meme machine", h2.host(48210) == OK and h2.port == 48211)
+	for l: Liaison in [a, b, h, h2]:
+		l.close()
+	check("tout est referme", not h.active() and not a.active())
+
+
+func t_recherche() -> void:
+	for a in ["192.168.1.20", "10.0.0.4", "172.20.10.3", "169.254.3.4", "192.168.43.1"]:
+		check("%s est tout pres" % a, Recherche.is_near(a))
+	for a in ["8.8.8.8", "100.64.3.2", "172.32.0.1", "192.169.1.1", "::1", "fe80::1", "127.0.0.1", ""]:
+		check("%s n'est pas ici" % a, not Recherche.is_near(a))
+	for i in ["rmnet_data0", "ccmni1", "tun0", "lo", "v4-rmnet_data1", "dummy0", "p2p-p2p0", "wlan0", "ap0", "swlan0", "eth0", "rndis0", "softap0", "bt-pan"]:
+		check("carte %s" % i, Recherche.is_far(i) == (i in ["rmnet_data0", "ccmni1", "tun0", "lo", "v4-rmnet_data1", "dummy0"]))
+	check("adresse de tout le monde", Recherche._around("192.168.1.23") == "192.168.1.255")
+	# une île s'annonce, l'autre l'entend, sans doublon
+	var h := Recherche.new()
+	var f := Recherche.new()
+	check("l'ile s'annonce", h.announce(func() -> Dictionary: return {"nom": "Île d'essai", "hote": "Mika", "joueurs": 2, "version": Protocole.version(), "cle": "abc", "port": 48210}))
+	check("on ecoute", f.listen())
+	for k in 200:
+		h.poll(0.01)
+		f.poll(0.01)
+		if f.found.size() > 0 and k > 60:
+			break
+		OS.delay_msec(4)
+	check("l'ile est trouvee, une seule fois (%s)" % str(f.found.keys()), f.found.size() == 1 and f.found.values()[0].hote == "Mika" and f.found.values()[0].port == 48210 and f.found.values()[0].joueurs == 2)
+	h.stop()
+	for k in 90:
+		f.poll(0.1)
+	check("fermee, elle disparait de la liste", f.found.is_empty())
+	for junk in ["", "ILE!", "ILE!{", "ILE![1]", "ILE!{\"hote\":5}", "ILE!" + "x".repeat(700)]:
+		f._hear(junk.to_utf8_buffer(), "192.168.1.9")
+	check("annonces illisibles ignorees", f.found.is_empty())
+	f.stop()
+

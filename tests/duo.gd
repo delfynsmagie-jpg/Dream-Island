@@ -8,10 +8,17 @@ var num := 1
 var common := "/tmp/duo"
 var scene := "base"
 var address := ""
+var slow := 1.0                      ## l'autre joueur est sur un émulateur : on lui laisse le temps
 
 
 func _ready() -> void:
-	for a in OS.get_cmdline_user_args():
+	var args := Array(OS.get_cmdline_user_args())
+	if OS.has_feature("essai"):
+		# sur l'émulateur Android, les réglages viennent d'un fichier : « ami base adresse=10.0.2.2 lent=4 »
+		var w := FileAccess.get_file_as_string("user://groupe.txt").strip_edges().split(" ", false)
+		args = ["role=" + w[0], "scene=" + w[1], "commun=user://duo", "dossier=user://captures"] + Array(w.slice(2))
+		DirAccess.make_dir_recursive_absolute("user://duo")
+	for a: String in args:
 		var v := a.get_slice("=", 1)
 		match a.get_slice("=", 0):
 			"role": role = v
@@ -20,6 +27,7 @@ func _ready() -> void:
 			"scene": scene = v
 			"dossier": out = v
 			"adresse": address = v
+			"lent": slow = float(v)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
 	Settings.set_v("quality", 0)
@@ -60,7 +68,7 @@ func flag(n: String, text := "") -> void:
 
 func until(n: String, seconds := 90.0) -> String:
 	## Attend un signal de l'autre joueur, en temps réel.
-	var end := Time.get_ticks_msec() + int(seconds * 1000)
+	var end := Time.get_ticks_msec() + int(seconds * 1000 * slow)
 	var p := "%s/%s.flag" % [common, n]
 	while Time.get_ticks_msec() < end:
 		if FileAccess.file_exists(p):
@@ -71,8 +79,12 @@ func until(n: String, seconds := 90.0) -> String:
 	return ""
 
 
+func pause(s: float) -> void:
+	await super(s * (1.0 + (slow - 1.0) * 0.5))
+
+
 func real_wait(cond: Callable, seconds := 10.0) -> bool:
-	var end := Time.get_ticks_msec() + int(seconds * 1000)
+	var end := Time.get_ticks_msec() + int(seconds * 1000 * slow)
 	while Time.get_ticks_msec() < end:
 		if cond.call():
 			return true
@@ -287,10 +299,20 @@ func ami_base() -> void:
 	var panel := func() -> AmisPanel:
 		var l := main.layer.get_children().filter(func(n): return n is AmisPanel)
 		return l[0] if l.size() > 0 else null
-	await check("l'ile est trouvee toute seule", await real_wait(func(): return main.share.search.found.size() > 0, 15.0))
-	await pause(0.5)
-	await shot("iles_proches")
-	await tap_tile(main.share.search.found.keys()[0])
+	if address == "":
+		await must("l'ile est trouvee toute seule", await real_wait(func(): return main.share.search.found.size() > 0, 15.0))
+		await pause(0.5)
+		await shot("iles_proches")
+		await tap_tile(main.share.search.found.keys()[0])
+	else:
+		# l'émulateur a son propre réseau : on tape l'adresse, comme sur un Wi-Fi qui cache les téléphones
+		await press_text("Je ne la vois pas")
+		await pause(0.5)
+		var ask: SaisiePanel = main.find_children("*", "SaisiePanel", true, false)[0]
+		ask._field.text = address
+		await pause(0.3)
+		await shot("adresse")
+		await press_node(ask.body.get_node("Ok"))
 	await pause(0.5)
 	# d'abord un mauvais code
 	for d in ("0000" if c[0] != "0000" else "1111"):
@@ -509,6 +531,12 @@ func hote_cinq() -> void:
 	for k in 4:
 		got += int(await until("tente_%d" % (k + 1)))
 	await check("un seul joueur a eu le coquillage (%d)" % got, got == 1)
+	# entre amis : l'hôte ne fait que passer les objets
+	var bag := JSON.stringify(Jeu.state.bag)
+	flag("trocs")
+	for k in 4:
+		await until("troque_%d" % (k + 1), 60.0)
+	await check("notre sac n'a pas bouge", JSON.stringify(Jeu.state.bag) == bag and main.share._trades._deals.is_empty())
 	flag("fin")
 	for k in 4:
 		await until("parti_%d" % (k + 1), 60.0)
@@ -556,6 +584,57 @@ func ami_cinq() -> void:
 	await get_tree().create_timer(0.4).timeout
 	var r: int = await main.share.claim("rivage", "999")
 	flag("tente_%d" % num, "1" if r == 1 else "0")
+	await until("trocs")
+	var T: Trocs = main.share._trades
+	var who := func(n: String) -> int:
+		for k: int in main.share.friends:
+			if main.share.friends[k].nom == n:
+				return k
+		return 0
+	Jeu.state.bag = []
+	match num:
+		1:                               # un cadeau à Noa
+			Jeu.add_item("pomme", 5, true)
+			T.gift(who.call("Noa"), "pomme", 3)
+			await check("cadeau bien arrive", await real_wait(func(): return Jeu.state.en_route.is_empty(), 7.0) and Jeu.count("pomme") == 2)
+		2:
+			await check("cadeau de Zoe recu", await real_wait(func(): return Jeu.count("pomme") == 3, 10.0))
+		3:                               # un échange avec Tom, puis un autre annulé
+			Jeu.add_item("cristal", 2, true)
+			await check("Tom est la", who.call("Tom") > 0)
+			T.invite(who.call("Tom"))
+			await check("table ouverte", await real_wait(func(): return T.with != 0, 10.0))
+			T.offer([["cristal", 1]])
+			await real_wait(func(): return T.theirs == [["pomme", 4]], 8.0)
+			T.set_ready(true)
+			await check("echange conclu", await real_wait(func(): return Jeu.count("pomme") == 4 and Jeu.count("cristal") == 1, 10.0))
+			await wait(playing, 6.0)
+			await until("encore")
+			T.invite(who.call("Tom"))
+			await real_wait(func(): return T.with != 0, 10.0)
+			T.offer([["cristal", 1]])
+			await real_wait(func(): return T.theirs.size() == 1, 8.0)
+			T.leave()
+			await pause(0.6)
+			await check("annule : on garde tout", Jeu.count("pomme") == 4 and Jeu.count("cristal") == 1 and Jeu.state.en_route.is_empty())
+		4:
+			Jeu.add_item("pomme", 6, true)
+			for turn in 2:
+				await check("invitation", await real_wait(func(): return main.panel is Question, 15.0))
+				(main.panel as Question).answered.emit(true)
+				(main.panel as Question).close()
+				await real_wait(func(): return T.with != 0, 10.0)
+				await real_wait(func(): return T.theirs == [["cristal", 1]], 8.0)
+				T.offer([["pomme", 4 if turn == 0 else 1]])
+				if turn == 0:
+					T.set_ready(true)
+					await check("cristal recu", await real_wait(func(): return Jeu.count("cristal") == 1 and Jeu.count("pomme") == 2, 10.0))
+					await wait(playing, 6.0)
+					flag("encore")
+				else:
+					await check("l'autre renonce", await real_wait(func(): return T.with == 0, 10.0))
+					await check("rien n'est perdu", Jeu.count("cristal") == 1 and Jeu.count("pomme") == 2 and Jeu.state.en_route.is_empty())
+	flag("troque_%d" % num)
 	await until("fin", 60.0)
 	main.share.go_back()
 	await check("de retour", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
@@ -916,6 +995,23 @@ func hote_atelier() -> void:
 	main.batiments.put("boutique")
 	main.share.hurry()
 	await give_digest("deplacee")
+	# une fête : le décor posé sur la place se voit chez l'ami, et s'en va à la fin
+	Clock.day = 28 + 20
+	Clock.hour = 19.0
+	main.events._t = 0.0
+	main.meteo.refresh()
+	await check("la fete commence", await real_wait(func(): return main.events.here.get("id", "") == "lanternes", 8.0))
+	main.share.hurry()
+	await pause(0.5)
+	flag("fete", JSON.stringify([main.events._deco.store.size(), main.events.center.x, main.events.center.y]))
+	await until("fete_vue")
+	Clock.hour = 23.9
+	Clock.advance(6.0)
+	main.events._t = 0.0
+	await real_wait(func(): return main.events.here.is_empty(), 8.0)
+	main.share.hurry()
+	flag("fete_finie")
+	await until("rangee")
 	flag("fin")
 	await until("fini_ami1", 60.0)
 
@@ -1006,6 +1102,16 @@ func ami_atelier() -> void:
 	await wait(playing, 5.0)
 	await compare("boutique")
 	await compare("deplacee")
+	var f: Array = JSON.parse_string(await until("fete"))
+	await check("le decor de la fete (%d objets sur %d)" % [main.events._deco.store.size(), int(f[0])], int(f[0]) > 3 and await real_wait(func(): return main.events._deco.store.size() == int(f[0]), 10.0))
+	await view(Vector2(f[1] + 0.4, f[2] + 4.6), 0.0, 9.0, 0.36)
+	await pause(0.8)
+	await shot("fete")
+	await check("le soir tombe ici aussi (%s, %s)" % [Clock.label(), Saison.label()], Clock.hour >= 19.0 and Saison.of() == "automne")
+	flag("fete_vue")
+	await until("fete_finie")
+	await check("le decor est range", await real_wait(func(): return main.events._deco.store.is_empty(), 10.0))
+	flag("rangee")
 	await until("fin")
 	await shot("fin")
 	main.share.go_back()
@@ -1285,8 +1391,6 @@ func hote_village() -> void:
 	main.share.hurry()
 	flag("fete", JSON.stringify([main.events._deco.store.size(), main.events.center.x, main.events.center.y]))
 	await until("fete_vue")
-	# partir en bateau pendant qu'il est là : non ; dormir : non
-	main.travel.second(null, "") if false else null
 	flag("fin")
 	await until("fini_ami1", 60.0)
 

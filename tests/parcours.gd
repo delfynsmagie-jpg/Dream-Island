@@ -7,6 +7,14 @@ const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage",
 	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "interieurs", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "voyage", "secret", "titre_vitrine"]
 
+## ce que joue chaque émulateur : ils travaillent en même temps
+const GROUPS := {
+	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
+	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier"],
+	"village": ["vitrine", "saisons", "interieurs", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"loisirs": ["vitrine", "jeux", "fetes", "course", "voyage", "secret", "titre_vitrine"],
+}
+
 var main: Main
 var out := "user://captures"
 var steps: Array = ALL
@@ -27,9 +35,12 @@ func _ready() -> void:
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
 	if OS.has_feature("essai"):
-		# version fabriquée pour l'émulateur : réglage léger et étapes principales
-		steps = ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise",
-			"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "saisons", "interieurs", "boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "course", "voyage", "secret", "titre_vitrine"]
+		# version fabriquée pour l'émulateur : réglage léger, une partie des étapes à la fois (choisie dans un petit fichier)
+		var want := FileAccess.get_file_as_string("user://groupe.txt").strip_edges() if FileAccess.file_exists("user://groupe.txt") else "histoire"
+		if want.get_slice(" ", 0) in ["hote", "ami"]:
+			get_tree().change_scene_to_file.call_deferred("res://tests/duo.tscn")
+			return
+		steps = GROUPS.get(want, GROUPS.histoire)
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()

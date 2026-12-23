@@ -121,11 +121,16 @@ jobs:
           path: build/
           retention-days: 14
 
+  # Plusieurs émulateurs jouent en même temps, chacun une partie du jeu ; le dernier essaie le multijoueur local.
   emulateur:
-    name: Essai sur un Android virtuel
+    name: Android virtuel (${{ matrix.groupe }})
     needs: fabrication
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        groupe: [histoire, voisins, village, loisirs, reseau]
     steps:
       - uses: actions/checkout@v7
 
@@ -133,6 +138,23 @@ jobs:
         with:
           name: apk
           path: build
+
+      - name: Godot en cache, pour l'autre joueur
+        if: matrix.groupe == 'reseau'
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-1
+
+      - name: Préparer l'autre joueur
+        if: matrix.groupe == 'reseau'
+        env:
+          VERSION: ${{ needs.fabrication.outputs.version }}
+        run: |
+          sudo install -m 755 ~/godot-cache/Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          sed -i "s|^config/version=.*|config/version=\"$VERSION\"|" project.godot
+          godot --headless --import > /dev/null 2>&1 || true
+          godot --headless --import 2>&1 | tail -2
 
       # Le moteur graphique « swiftshader » de l'émulateur refuse les programmes de Godot (il compte aussi
       # les variables rangées en blocs) : l'écran reste vide. « host » passe par Mesa, conforme à la norme.
@@ -156,13 +178,13 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu host -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: bash tests/emulateur.sh
+          script: bash tests/emulateur.sh ${{ matrix.groupe }}
 
       - name: Garder les captures
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: captures-emulateur
+          name: captures-${{ matrix.groupe }}
           path: captures-emulateur/
           retention-days: 14
 
@@ -184,7 +206,8 @@ jobs:
           VERSION: ${{ needs.fabrication.outputs.version }}
         run: |
           APK="$PWD/recu/apk/island-crossing.apk"
-          mkdir -p ../resultats && cp -r recu/captures-emulateur ../resultats/captures 2>/dev/null || true
+          mkdir -p ../resultats/captures
+          for d in recu/captures-*; do cp -r "$d" "../resultats/captures/${d#recu/captures-}"; done
           cp recu/apk/fiche.txt ../resultats/ 2>/dev/null || true
           cd ../resultats
           split -b 45M -d "$APK" apk.part-

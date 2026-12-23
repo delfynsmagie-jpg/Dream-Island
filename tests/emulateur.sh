@@ -1,6 +1,9 @@
 #!/bin/bash
-# Lance le jeu sur l'émulateur Android de GitHub : d'abord la vraie APK, puis le parcours automatique.
+# Lance le jeu sur un émulateur Android de GitHub. Chaque émulateur joue un groupe d'étapes :
+#   histoire   la vraie APK, puis le début du jeu        voisins, village, loisirs   la suite du parcours
+#   reseau     le multijoueur local : l'émulateur et une copie du jeu sur l'ordinateur, chacun hôte à son tour
 # Un écran vide, une erreur graphique ou une étape ratée font échouer l'essai.
+GROUPE=${1:-histoire}
 OUT=captures-emulateur
 VRAI=com.delfynsmagie.ile.prototype
 ESSAI=com.delfynsmagie.ile.essai
@@ -11,13 +14,18 @@ note() { echo "$1" | tee -a $OUT/appareil.txt; }
 rate() { note "RATÉ : $1"; RATES=$((RATES + 1)); }
 
 adb wait-for-device
-adb shell wm size 720x1600
-adb shell wm density 280
+if [ "$GROUPE" = reseau ]; then
+  # deux jeux se partagent la machine, et l'image compte moins que les messages
+  adb shell wm size 432x960
+  adb shell wm density 170
+else
+  adb shell wm size 720x1600
+  adb shell wm density 280
+fi
 adb shell settings put system screen_off_timeout 1800000
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put global hide_error_dialogs 1
-note "$(adb shell getprop ro.product.cpu.abilist)"
-note "Android $(adb shell getprop ro.build.version.release)"
+note "Groupe $GROUPE, $(adb shell getprop ro.product.cpu.abilist), Android $(adb shell getprop ro.build.version.release)"
 
 # le système termine son démarrage (réseau, thème) : lancer trop tôt recrée l'application en plein chargement
 sleep 60
@@ -50,52 +58,135 @@ attendre_image() { # nom, poids minimal en octets, durée maximale en secondes
   return 1
 }
 
-echo "== La vraie application"
-adb install -r build/island-crossing.apk | tail -1 | tee -a $OUT/appareil.txt
-adb logcat -G 8M
-adb logcat -c
-lancer $VRAI
-photo vraie_1_chargement
-attendre_image vraie_2_titre 700000 420
-# un vrai toucher sur « Nouvelle partie »
-adb shell input tap 425 558
-sleep 12
-attendre_image vraie_3_creation 400000 90
-# quitter le jeu, puis y revenir : rien ne doit être perdu
-adb shell input keyevent KEYCODE_HOME
-sleep 6
-photo vraie_4_accueil_android
-ouvrir $VRAI
-sleep 10
-attendre_image vraie_5_retour_dans_le_jeu 400000 90
-PID=$(adb shell pidof $VRAI)
-[ -n "$PID" ] || rate "la vraie application s'est fermée"
-adb shell dumpsys meminfo $VRAI | grep -E "TOTAL PSS|Native Heap|Graphics" | head -4 | tee -a $OUT/appareil.txt
-adb logcat -d > $OUT/logcat_vraie_appli.txt
-adb shell am force-stop $VRAI
-
-echo "== Le parcours automatique"
-adb install -r build/essai.apk | tail -1
-adb logcat -c
-lancer $ESSAI
-FINI=non
-for i in $(seq 1 330); do
+vraie_appli() {
+  echo "== La vraie application"
+  adb install -r build/island-crossing.apk | tail -1 | tee -a $OUT/appareil.txt
+  adb logcat -G 8M
+  adb logcat -c
+  lancer $VRAI
+  photo vraie_1_chargement
+  attendre_image vraie_2_titre 700000 420
+  # de vrais touchers : le multijoueur local, retour, puis « Nouvelle partie »
+  adb shell input tap 480 550
+  sleep 8
+  photo vraie_3_multijoueur
+  adb shell input keyevent KEYCODE_BACK
+  sleep 5
+  adb shell input tap 480 462
+  sleep 12
+  attendre_image vraie_4_creation 400000 90
+  # quitter le jeu, puis y revenir : rien ne doit être perdu
+  adb shell input keyevent KEYCODE_HOME
+  sleep 6
+  photo vraie_5_accueil_android
+  ouvrir $VRAI
   sleep 10
-  if adb logcat -d | grep -q "PARCOURS_FINI"; then FINI=oui; break; fi
-  if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; break; fi
-done
-photo dernier_ecran
-adb logcat -d > $OUT/logcat_essai.txt
-adb exec-out run-as $ESSAI tar -cf - files/captures > /tmp/captures.tar 2>/dev/null && tar -xf /tmp/captures.tar -C $OUT --strip-components=2
-grep -oE "\[parcours\].*" $OUT/logcat_essai.txt | tee $OUT/parcours.txt | grep -E "ECHEC|RESULTAT|DEMARRAGE|FINI" || true
-[ "$FINI" = oui ] || rate "le parcours n'est pas allé au bout"
-grep -q "ECHEC" $OUT/parcours.txt && rate "$(grep -c "ECHEC" $OUT/parcours.txt) échec(s) dans le parcours"
+  attendre_image vraie_6_retour_dans_le_jeu 400000 90
+  PID=$(adb shell pidof $VRAI)
+  [ -n "$PID" ] || rate "la vraie application s'est fermée"
+  adb shell dumpsys meminfo $VRAI | grep -E "TOTAL PSS|Native Heap|Graphics" | head -4 | tee -a $OUT/appareil.txt
+  adb logcat -d > $OUT/logcat_vraie_appli.txt
+  adb shell am force-stop $VRAI
+}
 
-for f in vraie_appli essai; do
-  grep -oE "OpenGL API.*" $OUT/logcat_$f.txt | tail -1 | cut -c1-160 | tee -a $OUT/appareil.txt
-  N=$(grep -E "godot|AndroidRuntime|DEBUG|libc" $OUT/logcat_$f.txt | grep -cE "$FAUTES")
-  [ "$N" = 0 ] || rate "$N erreur(s) du moteur dans logcat_$f.txt"
-done
+ecrire() { # fichier du téléphone : contenu lu sur l'entrée
+  adb shell "run-as $ESSAI sh -c 'mkdir -p files/duo && cat > files/$1'"
+}
+
+controler() { # journal
+  grep -oE "OpenGL API.*" "$1" | tail -1 | cut -c1-160 | tee -a $OUT/appareil.txt
+  local n
+  n=$(grep -E "godot|AndroidRuntime|DEBUG|libc" "$1" | grep -cE "$FAUTES")
+  [ "$n" = 0 ] || rate "$n erreur(s) du moteur dans $(basename "$1")"
+}
+
+parcours() {
+  echo "== Le parcours automatique : $GROUPE"
+  adb install -r build/essai.apk | tail -1
+  adb logcat -G 8M
+  adb logcat -c
+  echo "$GROUPE" | ecrire groupe.txt
+  lancer $ESSAI
+  local fini=non
+  for i in $(seq 1 270); do
+    sleep 10
+    if adb logcat -d | grep -q "PARCOURS_FINI"; then fini=oui; break; fi
+    if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; break; fi
+  done
+  photo dernier_ecran
+  adb logcat -d > $OUT/logcat_essai.txt
+  adb exec-out run-as $ESSAI tar -cf - files/captures > /tmp/captures.tar 2>/dev/null && tar -xf /tmp/captures.tar -C $OUT --strip-components=2
+  grep -oE "\[parcours\].*" $OUT/logcat_essai.txt | tee $OUT/parcours.txt | grep -E "ECHEC|RESULTAT|DEMARRAGE|FINI" || true
+  [ "$fini" = oui ] || rate "le parcours n'est pas allé au bout"
+  grep -q "ECHEC" $OUT/parcours.txt && rate "$(grep -c "ECHEC" $OUT/parcours.txt) échec(s) dans le parcours"
+  controler $OUT/logcat_essai.txt
+}
+
+# --- multijoueur local : les deux joueurs s'attendent grâce à de petits fichiers, recopiés d'une machine à l'autre
+COMMUN=/tmp/duo
+relais() {
+  touch $COMMUN/.vus
+  while [ ! -e $COMMUN/.stop ]; do
+    for f in $(adb shell "run-as $ESSAI ls files/duo" 2>/dev/null | tr -d '\r' | grep '\.flag$'); do
+      grep -qxF "$f" $COMMUN/.vus && continue
+      adb exec-out "run-as $ESSAI cat files/duo/$f" > "$COMMUN/.$f" && mv "$COMMUN/.$f" "$COMMUN/$f" && echo "$f" >> $COMMUN/.vus
+    done
+    for p in $COMMUN/*.flag; do
+      [ -e "$p" ] || continue
+      f=$(basename "$p")
+      grep -qxF "$f" $COMMUN/.vus && continue
+      adb shell "run-as $ESSAI sh -c 'cat > files/duo/.$f && mv files/duo/.$f files/duo/$f'" < "$p" && echo "$f" >> $COMMUN/.vus
+    done
+    sleep 0.5
+  done
+}
+
+duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène
+  local tel=$1 ordi=$2 scene=$3 dossier=$OUT/$1_android
+  note "--- $scene : Android $tel, ordinateur $ordi"
+  mkdir -p "$dossier"
+  adb shell am force-stop $ESSAI
+  adb shell "run-as $ESSAI rm -rf files/duo files/captures"
+  rm -rf $COMMUN; mkdir -p $COMMUN
+  adb logcat -c
+  if [ "$tel" = ami ]; then echo "ami $scene num=1 adresse=10.0.2.2 lent=5" | ecrire groupe.txt; else echo "hote $scene num=1 lent=5" | ecrire groupe.txt; fi
+  relais &
+  local relai=$!
+  XDG_DATA_HOME=/tmp/duo_donnees_$1 timeout 1500 godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 640x288 --max-fps 15 res://tests/duo.tscn -- \
+    role=$ordi num=1 commun=$COMMUN scene=$scene dossier=$PWD/$dossier/ordinateur lent=5 $([ "$ordi" = ami ] && echo adresse=127.0.0.1) > "$dossier/ordinateur.txt" 2>&1 &
+  local pc=$!
+  lancer $ESSAI
+  local fini=non
+  for i in $(seq 1 150); do
+    sleep 8
+    if adb logcat -d | grep -q "PARCOURS_FINI"; then fini=oui; break; fi
+    if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; break; fi
+  done
+  wait $pc
+  touch $COMMUN/.stop
+  wait $relai
+  adb logcat -d > "$dossier/logcat.txt"
+  adb exec-out run-as $ESSAI tar -cf - files/captures > /tmp/captures.tar 2>/dev/null && tar -xf /tmp/captures.tar -C "$dossier" --strip-components=2
+  { grep -oE "\[(hote|ami)1\].*" "$dossier/logcat.txt"; grep -oE "^\[(hote|ami)1\].*" "$dossier/ordinateur.txt"; } | tee "$dossier/parcours.txt" | grep -E "ECHEC|RESULTAT" | tee -a $OUT/appareil.txt
+  [ "$fini" = oui ] || rate "le duo n'est pas allé au bout"
+  grep -q "ECHEC" "$dossier/parcours.txt" && rate "$(grep -c "ECHEC" "$dossier/parcours.txt") échec(s) avec Android $tel"
+  controler "$dossier/logcat.txt"
+  grep -E "$FAUTES" "$dossier/ordinateur.txt" | head -5
+}
+
+case $GROUPE in
+  histoire) vraie_appli; parcours ;;
+  reseau)
+    adb install -r build/essai.apk | tail -1
+    adb logcat -G 8M
+    # l'émulateur est derrière un petit routeur : on lui ouvre la porte du jeu
+    adb shell svc wifi disable
+    sleep 5
+    note "porte du jeu : $(adb emu redir add udp:47556:47556 | tr -d '\r' | tail -1)"
+    duo hote ami base
+    duo ami hote base ;;
+  *) parcours ;;
+esac
 note "bilan : $RATES problème(s)"
 ls -la $OUT
 exit $((RATES > 0))

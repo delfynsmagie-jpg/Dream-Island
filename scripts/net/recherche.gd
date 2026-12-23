@@ -9,6 +9,8 @@ signal changed
 const APPEL := "ILE?"
 const ICI := "ILE!"
 const SILENCE := 6.0                 ## secondes sans nouvelles avant d'oublier une île
+## réseaux à laisser tranquilles : données mobiles, réseaux privés virtuels, faux réseaux du système
+const AILLEURS := ["lo", "rmnet", "rev_rmnet", "ccmni", "ccemni", "pdp", "ppp", "wwan", "qmi", "seth", "vsim", "tun", "tap", "ipsec", "v4-", "clat", "dummy", "sit", "ip6", "nan", "aware"]
 
 var found := {}                      ## adresse:porte -> {nom, hote, joueurs, version, adresse, port, vu}
 
@@ -17,16 +19,25 @@ var _sign := Callable()              ## côté hôte : ce que l'île annonce
 var _t := 0.0
 var _clock := 0.0
 var _queue: PackedStringArray = []
+var _round := 0
 var _lock: Object
+static var _fast: Object             ## Wi-Fi réveillé le temps d'une partie à plusieurs
 
 
 static func addresses() -> PackedStringArray:
-	## Adresses de ce téléphone sur les réseaux proches (IPv4 privées).
+	## Adresses de ce téléphone sur les réseaux proches (IPv4 privées), Wi-Fi ou partage de connexion.
 	var out := PackedStringArray()
-	for a in IP.get_local_addresses():
-		if is_near(a) and not out.has(a):
-			out.append(a)
+	for i: Dictionary in IP.get_local_interfaces():
+		if not is_far(String(i.get("name", "")).to_lower()):
+			for a: String in i.get("addresses", []):
+				if is_near(a) and not out.has(a):
+					out.append(a)
 	return out
+
+
+static func is_far(card: String) -> bool:
+	## Ce réseau sort de la pièce (données mobiles…) : on n'y cherche personne.
+	return AILLEURS.any(func(p: String) -> bool: return card.begins_with(p))
 
 
 static func is_near(a: String) -> bool:
@@ -63,6 +74,7 @@ func listen() -> bool:
 		return false
 	_multicast(true)
 	_t = 0.0
+	_round = 0
 	return true
 
 
@@ -115,14 +127,20 @@ func _say(ip: String, p: int) -> void:
 
 func _friend_side() -> void:
 	if _t <= 0.0:
-		_t = 2.5
+		_t = 2.0
+		_round += 1
+		# porte à porte aux tours 1, 2, 4, 8… puis tous les huit tours : de moins en moins souvent, pour la batterie
+		var door := _queue.is_empty() and (_round & (_round - 1) == 0 or _round % 8 == 0)
 		_call("255.255.255.255")
 		for a in addresses():
 			_call(_around(a))
-			var stem := a.left(a.rfind(".") + 1)
-			for k in range(1, 255):
-				if stem + str(k) != a:
-					_queue.append(stem + str(k))
+			if door:
+				var stem := a.left(a.rfind(".") + 1)
+				for k in range(1, 255):
+					if stem + str(k) != a:
+						_queue.append(stem + str(k))
+		for k in found:
+			_call(found[k].adresse)          # celles que l'on connaît déjà : sont-elles toujours ouvertes ?
 		_call("127.0.0.1")
 	# 24 adresses par image : tout le voisinage en moins d'une seconde, sans engorger le Wi-Fi
 	for k in mini(24, _queue.size()):
@@ -179,10 +197,10 @@ func _multicast(on: bool) -> void:
 			_lock.release()
 			_lock = null
 		return
-	if _lock or not OS.has_feature("android") or not Engine.has_singleton("AndroidRuntime"):
+	if _lock:
 		return
-	var wifi: Object = Engine.get_singleton("AndroidRuntime").getApplicationContext().getSystemService("wifi")
-	if wifi == null or JavaClassWrapper.get_exception() != null:
+	var wifi := _wifi()
+	if wifi == null:
 		return
 	_lock = wifi.createMulticastLock("ile")
 	if _lock:
@@ -190,3 +208,34 @@ func _multicast(on: bool) -> void:
 		_lock.acquire()
 	if JavaClassWrapper.get_exception() != null:
 		_lock = null
+
+
+static func _wifi() -> Object:
+	if not OS.has_feature("android") or not Engine.has_singleton("AndroidRuntime"):
+		return null
+	var w: Object = Engine.get_singleton("AndroidRuntime").getApplicationContext().getSystemService("wifi")
+	return w if JavaClassWrapper.get_exception() == null else null
+
+
+static func keep_awake(on: bool) -> void:
+	## Entre deux messages, le Wi-Fi d'Android s'assoupit et les amis avancent par à-coups.
+	## On lui demande de rester réactif, seulement pendant une partie à plusieurs.
+	if not on:
+		if _fast:
+			_fast.release()
+			_fast = null
+		return
+	if _fast:
+		return
+	var wifi := _wifi()
+	if wifi == null:
+		return
+	# WIFI_MODE_FULL_LOW_LATENCY à partir d'Android 10, WIFI_MODE_FULL_HIGH_PERF avant
+	_fast = wifi.createWifiLock(4 if int(OS.get_version()) >= 10 else 3, "ile")
+	if JavaClassWrapper.get_exception() != null:
+		_fast = null
+	if _fast:
+		_fast.setReferenceCounted(false)
+		_fast.acquire()
+		if JavaClassWrapper.get_exception() != null:
+			_fast = null

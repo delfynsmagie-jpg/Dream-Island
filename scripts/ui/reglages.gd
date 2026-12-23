@@ -103,7 +103,7 @@ func _fill() -> void:
 						d.set_text("Toucher encore pour tout effacer")
 						Son.play("refus", -6.0))
 				_list.add_child(d)
-			_text("%s, version %s. Aucune connexion, aucune publicité, aucun achat.\nPolices Fredoka et Nunito (licence OFL). Moteur Godot (licence MIT)." % [Style.game_name(), ProjectSettings.get_setting("application/config/version")])
+			_text("%s, version %s. Ni compte, ni publicité, ni achat. Le multijoueur local relie les téléphones entre eux, sans passer par internet.\nPolices Fredoka et Nunito (licence OFL). Moteur Godot (licence MIT)." % [Style.game_name(), ProjectSettings.get_setting("application/config/version")])
 
 
 func _text(t: String) -> void:
