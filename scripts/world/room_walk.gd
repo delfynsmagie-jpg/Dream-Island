@@ -48,7 +48,7 @@ func build_grid() -> void:
 	for i in range(-_n, _n + 1):
 		for j in range(-_n, _n + 1):
 			var p := origin + Vector2(i, j) * STEP
-			_grid.set_point_solid(Vector2i(i, j), not ground_ok(p.x, p.y) or super.push_out(p, 0.20).distance_to(p) > 0.02)
+			_grid.set_point_solid(Vector2i(i, j), not ground_ok(p.x, p.y) or touches(p, 0.20))
 
 
 func nearest_free(p: Vector2) -> Vector2i:

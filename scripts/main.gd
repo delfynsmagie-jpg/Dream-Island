@@ -270,12 +270,7 @@ func reserved_spots(ignore := "") -> Array:
 
 func _grass_ok(x: float, z: float) -> bool:
 	## L'herbe décorative laisse la place aux bâtiments, aux chemins et aux champs.
-	if batiments.covers(x, z):
-		return false
-	for s in systems:
-		if s.has_method("covers") and s.covers(x, z):
-			return false
-	return true
+	return not garden.covers(x, z) and not batiments.covers(x, z)
 
 
 func _build_ui() -> void:
@@ -383,7 +378,7 @@ func apply_quality() -> void:
 		day.env.glow_hdr_threshold = 0.92
 		day.env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	if world._density != q.grass:
-		world.build_grass(q.grass)
+		world.thin_grass(q.grass, player.pos2() if player else Vector2.ZERO)
 	nature.set_detail(q.leaf, q.flowers)
 	outside.set_detail(clampf(q.leaf / 22.0, 0.6, 1.3), q.leaf > 12.0)
 	pickups.set_detail(q.leaf > 20.0)
@@ -1067,11 +1062,15 @@ func _on_tap(screen: Vector2) -> void:
 func _go_pending() -> void:
 	var p := Vector2(pending.pos.x, pending.pos.z)
 	var to := pending.stand
-	if to == Vector2.INF:
-		var d := player.pos2() - p
-		to = p + d.normalized() * minf(pending.radius * 0.72, d.length())
-	if not player.go_to(to):
+	if to != Vector2.INF and player.go_to(to) and player.path[-1].distance_to(to) < 0.3:
+		return
+	if to == Vector2.INF and player.pos2().distance_to(p) < pending.radius * 0.8 and player.walk.same_level(player.pos2(), p):
+		return                           # déjà à portée
+	var pts := player.walk.approach(player.pos2(), p, pending.radius)
+	if pts.is_empty():
 		player.go_to(p)
+	else:
+		player.follow(pts)
 
 
 func _follow_pending(delta: float) -> void:
@@ -1083,9 +1082,10 @@ func _follow_pending(delta: float) -> void:
 		pending = null
 		_hide_marker()
 		return
-	var d := Vector2(pending.pos.x, pending.pos.z).distance_to(player.pos2())
-	var close_enough: bool = d < pending.radius * 0.86 if pending.stand == Vector2.INF else pending.stand.distance_to(player.pos2()) < 0.3 or (player.path.is_empty() and d < pending.radius)
-	if close_enough:
+	var p := Vector2(pending.pos.x, pending.pos.z)
+	var d := p.distance_to(player.pos2())
+	var close_enough: bool = player.path.is_empty() and d < pending.radius or (d < pending.radius * 0.86 if pending.stand == Vector2.INF else pending.stand.distance_to(player.pos2()) < 0.3)
+	if close_enough and player.walk.same_level(player.pos2(), p):
 		var i := pending
 		pending = null
 		_hide_marker()
@@ -1255,9 +1255,9 @@ func _jukebox(i: Interactable) -> void:
 
 func _sign(i: Interactable) -> void:
 	## Pancarte : on lit, et chez soi on peut écrire ce que l'on veut.
-	var list := room.poses.store if inside else outside.store
-	var rec: Dictionary = list[i.data.pose]
-	if not Jeu.visite.is_empty():
+	var from: Poses = i.data.de
+	var rec: Dictionary = from.store[i.data.pose]
+	if from.decor or not Jeu.visite.is_empty():
 		_narrate([rec.get("txt", "La pancarte est encore toute blanche.")])
 		return
 	Son.play("ui_ouvrir", -6.0)
@@ -1360,7 +1360,7 @@ func celebrate(id: String, detail: String, first: bool, record := false) -> void
 
 
 func _toggle_lamp(i: Interactable) -> void:
-	var p := room.poses if inside else outside
+	var p: Poses = i.data.de
 	var id: String = i.data.pose
 	Son.play("tic", -4.0)
 	p.set_lamp(id, p.store[id].get("off", false))

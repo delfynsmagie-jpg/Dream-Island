@@ -764,6 +764,13 @@ func t_terrain() -> void:
 		for k in range(1, path.size()):
 			length += path[k].distance_to(path[k - 1])
 		check("le pont se traverse (%.1f m pour %.1f)" % [length, a.distance_to(b)], not path.is_empty() and length < a.distance_to(b) * 1.7)
+		var na := wm.nearest_free(a)
+		var nb := wm.nearest_free(b)
+		var raw := wm._astar.get_point_path(wm._id(na.x, na.y), wm._id(nb.x, nb.y))
+		length = 0.0
+		for k in range(1, raw.size()):
+			length += raw[k].distance_to(raw[k - 1])
+		check("un pont en biais fait partie des trajets (%.1f m)" % length, raw.size() > 2 and length < a.distance_to(b) * 1.7)
 		te.remove_bridge("t1")
 		check("pont retire", te.bridges.is_empty() and Jeu.state.world.ponts.is_empty())
 	W.root.queue_free()
@@ -1476,6 +1483,63 @@ func t_premiers_pas() -> void:
 	check("premiere etape : la hache", Guide.next() == "hache")
 	Jeu.state.outils.append("hache")
 	check("la hache coche son etape", Guide.ok("hache"))
+
+
+func t_portee() -> void:
+	## Toucher une chose y mène toujours assez près pour s'en servir, d'où que l'on vienne, même serrée entre deux arbres.
+	for model in [false, true]:
+		if model:
+			Vitrine.prepare()
+		var W := _world()
+		var wm: WalkMap = W.walk
+		wm.build_grid()
+		var n := 0
+		var far := []
+		for c: Array in W.inter._cells.values():
+			for i: Interactable in c:
+				if not i.enabled:
+					continue
+				n += 1
+				var p := Vector2(i.pos.x, i.pos.z)
+				for s: Vector2 in [Vector2(0, 0), Vector2(22, 10), Vector2(-20, -8)]:
+					var a := Vector2(wm.nearest_free(s))
+					var pts := wm.find_path(a, i.stand) if i.stand != Vector2.INF else PackedVector2Array()
+					if pts.is_empty() or pts[-1].distance_to(i.stand) > 0.3:
+						pts = wm.approach(a, p, i.radius)
+					if pts.is_empty() or pts[-1].distance_to(p) > i.radius - 0.14 and pts[-1].distance_to(i.stand) > 0.3 or not wm.same_level(pts[-1], p):
+						far.append("%s %s" % [i.kind, p])
+						break
+		check("%s : %d choses, toutes a portee %s" % ["ile modele" if model else "ile neuve", n, far.slice(0, 5)], n > 150 and far.is_empty())
+		# les raccourcis de calcul disent la même chose que le calcul fin
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		var wrong := 0
+		for k in 6000:
+			var p := Vector2(rng.randf_range(-60, 60), rng.randf_range(-60, 60))
+			if wm.ground_ok(p.x, p.y) != (wm.floor_at(p.x, p.y) > -100.0 or wm.data.is_ground(p.x, p.y)):
+				wrong += 1
+			if wm.touches(p, 0.23) and wm.push_out(p, 0.23).distance_to(p) < 0.005:
+				wrong += 1
+		check("sol et obstacles : aucun raccourci faux (%d)" % wrong, wrong == 0)
+		# un chemin ne traverse rien
+		var cut := 0
+		for k in 150:
+			var a := Vector2(wm.nearest_free(Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40))))
+			var b := Vector2(wm.nearest_free(Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40))))
+			var at := a
+			for q: Vector2 in wm.find_path(a, b):
+				var m := maxi(1, ceili(at.distance_to(q) / 0.1))
+				var off := 0             # le bord d'un ruisseau se frôle sur quelques centimètres, pas plus
+				for j in m + 1:
+					var x := at.lerp(q, float(j) / m)
+					off = 0 if wm.floor_at(x.x, x.y) > -100.0 or wm.data.is_ground(x.x, x.y) else off + 1
+					if off > 3 or wm.push_out(x, 0.12).distance_to(x) > 0.02:
+						cut += 1
+						break
+				at = q
+		check("cent cinquante trajets ne traversent rien (%d)" % cut, cut == 0)
+		W.root.queue_free()
+		await get_tree().process_frame
 
 
 func t_modeler() -> void:

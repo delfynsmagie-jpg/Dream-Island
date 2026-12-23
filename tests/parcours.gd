@@ -278,14 +278,16 @@ func pick(prefix: String) -> bool:
 
 func catch_up(v: Villager) -> void:
 	## Rejoint un habitant, même s'il est en train de marcher.
+	var ready := func() -> bool: return main.current != null and main.current.kind == "habitant" and main.current.data.who == v.id
 	for k in 60:
 		if main.player.pos2().distance_to(v.pos2()) < 1.45:
-			break
+			main.player.stop_path()
+			main.player.face_toward(v.global_position)
+			if await wait(ready, 0.6):
+				return
 		main.player.go_to(v.pos2() + (main.player.pos2() - v.pos2()).normalized() * 0.9)
 		await wait(func(): return main.player.pos2().distance_to(v.pos2()) < 1.45 or main.player.path.is_empty(), 1.2)
-	main.player.stop_path()
-	main.player.face_toward(v.global_position)
-	await wait(func(): return main.current != null and main.current.kind == "habitant" and main.current.data.who == v.id, 2.5)
+	log_line("%s ne se laisse pas rejoindre (%.1f m)" % [v.id, main.player.pos2().distance_to(v.pos2())])
 
 
 func meet_aubin(picks: Array = []) -> Array:
@@ -417,6 +419,23 @@ func e_ramassage() -> void:
 	await pause(0.3)
 	await shot("cueillette")
 	await check("ramasser une branche ou un caillou", await pick("branche") or await pick("caillou"))
+	# un buisson serré entre deux arbres : on le touche du doigt, le personnage trouve par où passer
+	var here := main.player.pos2()
+	for id: String in ["b10", "b15"]:
+		var b: Interactable = main.nature._inter.get(id)
+		if b == null:
+			continue
+		var p := Vector2(b.pos.x, b.pos.z)
+		var from := Vector2(main.walk.nearest_free(p + (Vector2.ZERO - p).normalized() * 4.0))
+		await view(from, atan2(from.x - p.x, from.y - p.y), 7.0, 0.5)
+		main.pending = null
+		await tap(screen_of(b.pos + Vector3(0, 0.15, 0)))
+		await check("toucher le buisson %s : on y va" % id, main.pending == b or Jeu.monde.pris.buissons.has(id))
+		await wait(func(): return Jeu.monde.pris.buissons.has(id), 14.0)
+		await check("et on le fouille", Jeu.monde.pris.buissons.has(id))
+		await wait(playing, 5.0)
+	main.player.teleport(here, Vector2(0, 1))
+	main.cam.snap()
 
 
 func e_coquillages() -> void:
@@ -682,7 +701,13 @@ func near(ok_: Callable) -> Interactable:
 
 
 func reach(i: Interactable) -> void:
-	await go_near(Vector2(i.pos.x, i.pos.z), i.radius * 0.7)
+	## Même chemin que lorsqu'on touche la chose à l'écran.
+	var pts := main.player.walk.approach(main.player.pos2(), Vector2(i.pos.x, i.pos.z), i.radius)
+	if pts.is_empty():
+		await go_near(Vector2(i.pos.x, i.pos.z), i.radius * 0.7)
+	else:
+		main.player.follow(pts)
+		await wait(func(): return main.player.path.is_empty(), 40.0)
 	main.player.stop_path()
 	main.player.face_toward(i.pos)
 	await wait(func(): return main.current == i, 2.0)
@@ -2029,6 +2054,30 @@ func e_jeux() -> void:
 	await wait(playing, 6.0)
 
 
+func _decor_fete(fete: String) -> void:
+	## Le décor d'une fête se lit et s'admire ; aucun de ses boutons ne doit rester sans effet.
+	var lamps := 0
+	var sign: Interactable = null
+	for c in main.inter._cells.values():
+		for i: Interactable in c:
+			if i.enabled and String(i.data.get("pose", "")).begins_with("fete"):
+				if i.kind == "lampe":
+					lamps += 1
+				elif i.kind == "pancarte":
+					sign = i
+	await check("%s : on n'eteint pas ses lampes" % fete, lamps == 0)
+	if sign == null:
+		return
+	main.player.teleport(sign.stand, (Vector2(sign.pos.x, sign.pos.z) - sign.stand).normalized())
+	await pause(0.5)
+	await act()
+	await wait(func(): return main.box.is_open(), 4.0)
+	await check("%s : la pancarte se lit" % fete, main.box.is_open())
+	var said := await talk_through()
+	await check("%s : elle donne la regle (%s)" % [fete, said], said == [Evenements.said(main.events.here, main.events.here.regle)])
+	await wait(playing, 6.0)
+
+
 func e_fetes() -> void:
 	## Les sept fêtes de l'année et les rendez-vous de la semaine : décor, monde, hôte présent.
 	Saison.force_meteo = "soleil"
@@ -2046,6 +2095,7 @@ func e_fetes() -> void:
 		main.news.clear()
 		await pause(0.6)
 		await shot("fete_" + id)
+		await _decor_fete(String(e.nom))
 	# la fête des lanternes se termine vraiment
 	Clock.day = 28 + 20
 	Clock.hour = 19.0

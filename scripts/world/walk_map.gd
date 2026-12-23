@@ -16,7 +16,8 @@ var _astar := AStar2D.new()
 var _half := 0
 var _width := 1
 var _hs := PackedFloat32Array()
-var _kind := PackedByteArray()          ## 0 bloqué, 1 simple, 2 à vérifier de près
+var _kind := PackedByteArray()          ## 0 bloqué, 1 simple, 2 sol à vérifier de près, 3 sol banal mais obstacle tout proche
+var _soft := PackedByteArray()          ## 1 si le sol est banal ici (herbe, sable, chemin), qu'il y ait ou non un objet dessus
 
 
 func setup(d: IslandData) -> void:
@@ -59,7 +60,7 @@ func _register(x: float, z: float, r: float, id: int) -> void:
 
 
 func add_floor(x: float, z: float, hw: float, hd: float, rot: float, y: Callable) -> Dictionary:
-	var f := {"c": Vector2(x, z), "hw": hw, "hd": hd, "rot": rot, "y": y}
+	var f := {"c": Vector2(x, z), "hw": hw, "hd": hd, "rot": rot, "y": y, "r": Vector2(hw, hd).length()}
 	floors.append(f)
 	return f
 
@@ -71,7 +72,11 @@ func remove_floor(f: Dictionary) -> void:
 func floor_at(x: float, z: float) -> float:
 	## Hauteur d'un plancher à cet endroit, ou -INF s'il n'y en a pas.
 	for f in floors:
-		var l: Vector2 = (Vector2(x, z) - f.c).rotated(f.rot)
+		var c: Vector2 = f.c
+		var r: float = f.r
+		if absf(x - c.x) > r or absf(z - c.y) > r:
+			continue
+		var l := (Vector2(x, z) - c).rotated(f.rot)
 		if absf(l.x) <= f.hw and absf(l.y) <= f.hd:
 			return f.y.call(l.x, l.y)
 	return -INF
@@ -134,7 +139,38 @@ func hit(c: Vector2, half: Vector2, rot: float, ignore := {}) -> int:
 
 
 func ground_ok(x: float, z: float) -> bool:
-	return floor_at(x, z) > -100.0 or data.is_ground(x, z)
+	return _plain(x, z) or floor_at(x, z) > -100.0 or data.is_ground(x, z)
+
+
+func _plain(x: float, z: float) -> bool:
+	## Terrain banal, sûr d'après les quatre cases voisines : ni eau, ni roche, ni pente. Évite presque tous les calculs fins.
+	var i := floori(x)
+	var j := floori(z)
+	if i < -_half or j < -_half or i >= _half or j >= _half:
+		return false
+	var a := _id(i, j)
+	var c := a + _width
+	if _soft[a] == 0 or _soft[a + 1] == 0 or _soft[c] == 0 or _soft[c + 1] == 0:
+		return false
+	return absf(_hs[a] - _hs[c + 1]) < 0.55 and absf(_hs[a + 1] - _hs[c]) < 0.55 and _hs[a] + _hs[c + 1] > 0.3
+
+
+func touches(p: Vector2, r: float) -> bool:
+	## Vrai si un disque posé ici mord sur un obstacle, à deux centimètres près.
+	for id: int in _hash.get(Vector2i(floori(p.x / HASH), floori(p.y / HASH)), []):
+		if id >= 0:
+			var c := _circles[id]
+			if c.z > 0.0 and Vector2(c.x, c.y).distance_squared_to(p) < (c.z + r - 0.02) * (c.z + r - 0.02):
+				return true
+		else:
+			var b := _boxes[-id - 1]
+			var hw: float = b.hw
+			if hw < 0.0:
+				continue
+			var l := (p - (b.c as Vector2)).rotated(b.rot)
+			if Vector2(maxf(absf(l.x) - hw, 0.0), maxf(absf(l.y) - float(b.hd), 0.0)).length_squared() < (r - 0.02) * (r - 0.02):
+				return true
+	return false
 
 
 func push_out(p: Vector2, r: float) -> Vector2:
@@ -176,7 +212,7 @@ func push_out(p: Vector2, r: float) -> Vector2:
 
 
 func blocked(p: Vector2, r: float) -> bool:
-	return push_out(p, r).distance_to(p) > 0.02 or not ground_ok(p.x, p.y)
+	return touches(p, r) or not ground_ok(p.x, p.y)
 
 
 func slide(from: Vector2, motion: Vector2, r: float) -> Vector2:
@@ -213,6 +249,8 @@ func build_grid() -> void:
 	_hs.resize(_width * _width)
 	_kind = PackedByteArray()
 	_kind.resize(_width * _width)
+	_soft = PackedByteArray()
+	_soft.resize(_width * _width)
 	for i in range(-_half, _half + 1):
 		for j in range(-_half, _half + 1):
 			_make_node(i, j)
@@ -243,21 +281,26 @@ func rebuild_area(center: Vector2, radius: float) -> void:
 
 func _make_node(i: int, j: int) -> void:
 	var p := Vector2(i, j)
-	if not ground_ok(p.x, p.y) or blocked(p, 0.24):
-		return
 	var id := _id(i, j)
+	_soft[id] = 0
+	if not ground_ok(p.x, p.y):
+		return
 	var fl := floor_at(p.x, p.y)
 	var h := maxf(data.height(p.x, p.y), fl)
 	var zone := data.zone(p.x, p.y)
 	_hs[id] = h
+	if fl < -100.0 and zone in [IslandData.Zone.HERBE, IslandData.Zone.SABLE, IslandData.Zone.CHEMIN]:
+		_soft[id] = 1
+	if touches(p, 0.24):
+		return
 	var w := 1.25
 	if h < 0.02:
 		w = 3.0
 	elif zone == IslandData.Zone.CHEMIN or fl > -100.0:
 		w = 1.0
 	_astar.add_point(id, p, w)
-	var fine: bool = fl > -100.0 or zone in [IslandData.Zone.EAU, IslandData.Zone.BERGE, IslandData.Zone.ROCHE] or _box_near(p)
-	_kind[id] = 2 if fine else 1
+	var fine: bool = fl > -100.0 or zone in [IslandData.Zone.EAU, IslandData.Zone.BERGE, IslandData.Zone.ROCHE]
+	_kind[id] = 2 if fine else (3 if touches(p, 1.5) else 1)
 
 
 func _link_node(i: int, j: int) -> void:
@@ -272,9 +315,10 @@ func _link_node(i: int, j: int) -> void:
 		var b := _id(x, z)
 		if _kind[b] == 0 or absf(_hs[a] - _hs[b]) > 1.25 or _astar.are_points_connected(a, b):
 			continue
-		if d.x != 0 and d.y != 0 and (_kind[_id(x, j)] == 0 or _kind[_id(i, z)] == 0):
-			continue               # ne coupe pas les coins
-		if (_kind[a] == 2 or _kind[b] == 2) and not _edge_ok(Vector2(i, j), Vector2(x, z), _hs[a]):
+		if _kind[a] == 2 or _kind[b] == 2:
+			if not _edge_ok(Vector2(i, j), Vector2(x, z), _hs[a]):
+				continue               # vérifié pas à pas : un pont en biais se traverse
+		elif (_kind[a] == 3 or _kind[b] == 3) and not _way_ok(Vector2(i, j), Vector2(x, z)):
 			continue
 		_astar.connect_points(a, b)
 
@@ -288,16 +332,14 @@ func connected(a: Vector2, b: Vector2) -> bool:
 	return not _astar.get_id_path(_id(s.x, s.y), _id(e.x, e.y)).is_empty()
 
 
-func _box_near(p: Vector2) -> bool:
-	for id in _hash.get(Vector2i(floori(p.x / HASH), floori(p.y / HASH)), []):
-		if id < 0:
-			return true
-	return false
+func _way_ok(a: Vector2, b: Vector2) -> bool:
+	## Entre deux cases voisines au sol banal : aucun obstacle, même fin, sur le trajet.
+	return not touches(a.lerp(b, 0.5), 0.23) and not touches(a.lerp(b, 0.25), 0.23) and not touches(a.lerp(b, 0.75), 0.23)
 
 
 func _edge_ok(a: Vector2, b: Vector2, h: float) -> bool:
 	var step := a.distance_to(b) * 0.2
-	for k in [0.2, 0.4, 0.6, 0.8, 1.0]:
+	for k: float in [0.2, 0.4, 0.6, 0.8, 1.0]:
 		var p := a.lerp(b, k)
 		if blocked(p, 0.23):
 			return false
@@ -323,6 +365,8 @@ func nearest_free(p: Vector2) -> Vector2i:
 				if maxi(absi(q.x), absi(q.y)) > _half or not _astar.has_point(_id(q.x, q.y)):
 					continue
 				var d := Vector2(q).distance_to(p)
+				if d >= bd:
+					continue
 				if free and d < 2.2 and not _edge_ok(p, Vector2(q), height(p.x, p.y)):
 					d += 3.0
 				if d < bd:
@@ -341,21 +385,88 @@ func find_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var pts := _astar.get_point_path(_id(s.x, s.y), _id(e.x, e.y), true)
 	if pts.is_empty():
 		return pts
-	# simplifie : on saute les points visibles en ligne droite
+	# simplifie : de tournant en tournant, on file tout droit tant que la voie est libre
 	var out := PackedVector2Array()
+	var end := pts.size() - 1
 	var cur := a
 	var i := 0
-	while i < pts.size():
-		var j := pts.size() - 1
-		while j > i and not _clear(cur, pts[j]):
-			j -= 1 if j - i < 12 else 4
-		j = maxi(j, i)
+	while true:
+		if pts[end].distance_to(cur) < 18.0 and _clear(cur, pts[end]):
+			out.append(pts[end])
+			break
+		var j := i
+		var k := i
+		while k < end:
+			k += 1
+			while k < end and pts[k + 1] - pts[k] == pts[k] - pts[k - 1]:
+				k += 1
+			if _clear(cur, pts[k]):
+				j = k
+				continue
+			while k - j > 1:                 # le plus loin possible avant l'angle caché
+				@warning_ignore("integer_division")
+				var m := (j + k) / 2
+				if _clear(cur, pts[m]):
+					j = m
+				else:
+					k = m
+			break
 		out.append(pts[j])
+		if j >= end:
+			break
 		cur = pts[j]
 		i = j + 1
-	if not blocked(b, 0.22) and out.size() > 0 and out[-1].distance_to(b) < 1.6 and _edge_ok(out[-1], b, height(out[-1].x, out[-1].y)):
-		out[-1] = b
+	# les derniers pas, plus fins qu'une case : jusqu'au but, ou au plus près s'il est encombré
+	var last := out[-1]
+	if last.distance_to(b) < 1.8:
+		var q := _advance(last, b)
+		if q.distance_to(last) > 0.05:
+			if _clear(out[-2] if out.size() > 1 else a, q):
+				out[-1] = q
+			else:
+				out.append(q)
 	return out
+
+
+func _advance(a: Vector2, b: Vector2) -> Vector2:
+	## Va tout droit de « a » vers « b » et s'arrête juste avant le premier obstacle.
+	var n := ceili(a.distance_to(b) / 0.12)
+	var at := a
+	var h := height(a.x, a.y)
+	for k in range(1, n + 1):
+		var p := a.lerp(b, float(k) / n)
+		var y := height(p.x, p.y)
+		if blocked(p, 0.225) or absf(y - h) > 0.27:
+			break
+		h = y
+		at = p
+	return at
+
+
+func same_level(a: Vector2, p: Vector2) -> bool:
+	## Vrai si « p » se touche depuis « a » sans grimper : pas de l'autre côté d'une falaise. Ce qui est dans l'eau se touche de la rive.
+	return not ground_ok(p.x, p.y) or absf(height(a.x, a.y) - height(p.x, p.y)) < 1.2
+
+
+func approach(from: Vector2, p: Vector2, r: float) -> PackedVector2Array:
+	## Chemin vers un endroit d'où la chose placée en « p » est vraiment à portée, du côté d'où l'on vient si possible.
+	## Vide si aucun endroit ne convient : une chose serrée entre deux arbres se prend par le côté resté libre.
+	var d := from - p
+	var way := d.normalized() if d.length() > 0.01 else Vector2(0, 1)
+	var tries := 0
+	for f: float in [0.70, 0.80, 0.56]:
+		for k in 16:
+			@warning_ignore("integer_division")
+			var q := p + way.rotated((k + 1) / 2 * (1 if k % 2 else -1) * TAU / 16.0) * r * f
+			if blocked(q, 0.225) or not same_level(q, p):
+				continue
+			var pts := find_path(from, q)
+			if pts.size() > 0 and pts[-1].distance_to(q) < 0.2:
+				return pts
+			tries += 1
+			if tries >= 10:
+				return PackedVector2Array()
+	return PackedVector2Array()
 
 
 func avoid(p: Vector2, dir: Vector2) -> void:
@@ -366,14 +477,21 @@ func avoid(p: Vector2, dir: Vector2) -> void:
 
 
 func _clear(a: Vector2, b: Vector2) -> bool:
-	var d := a.distance_to(b)
-	var n := maxi(1, ceili(d / 0.36))
-	var prev := height(a.x, a.y)
+	var n := maxi(1, ceili(a.distance_to(b) / 0.42))
+	var prev := INF                          # hauteur du pas précédent, inconnue tant que le terrain est banal
 	for k in range(1, n + 1):
 		var p := a.lerp(b, float(k) / n)
-		if blocked(p, 0.26):
+		if touches(p, 0.26):
+			return false
+		if _plain(p.x, p.y):
+			prev = INF
+			continue
+		if not ground_ok(p.x, p.y):
 			return false
 		var h := height(p.x, p.y)
+		if prev == INF:
+			var o := a.lerp(b, float(k - 1) / n)
+			prev = height(o.x, o.y)
 		if absf(h - prev) > 0.34 or h < -0.05:
 			return false
 		prev = h

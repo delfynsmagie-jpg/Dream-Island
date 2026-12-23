@@ -24,9 +24,11 @@ var prefix := "p"                    ## préfixe des lumières, pour ne pas mél
 var reserved: Array = []             ## zones à laisser libres (portes) : [centre, rayon]
 var lots: Lots
 var shadows := true
+var decor := false                   ## décor de fête : on le lit, on s'y assoit, mais on n'y change rien
 
 var _e := {}
 var _shapes := {}
+var _mine := {}                      ## tous nos obstacles, pour les reconnaître d'un coup
 var _acts := {}
 var _extra := {}                     ## pièces animées (ailes de moulin) et flammes
 var _t := 0.0
@@ -206,6 +208,8 @@ func _obstacles(id: String, p: Dictionary, it: Dictionary) -> void:
 		var hf := half_of(it)
 		out.append(walk.add_box(c.x, c.y, maxf(0.05, hf.x - 0.03), maxf(0.05, hf.y - 0.03), yaw))
 	_shapes[id] = out
+	for s: int in out:
+		_mine[s] = true
 
 
 func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void:
@@ -222,7 +226,7 @@ func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> voi
 		a = "cuisine"
 	if ACTIONS.has(a):
 		var front := local2(c, yaw, 0.0, half_of(it).y + 0.42)
-		var i := Interactable.make(a, g + Vector3(0, minf(float(it.h) * 0.5, 0.8), 0), half_of(it).y + 1.15, ACTIONS[a][0], ACTIONS[a][1], {"pose": id, "yaw": yaw, "item": p.i}, ACTIONS[a][2])
+		var i := Interactable.make(a, g + Vector3(0, minf(float(it.h) * 0.5, 0.8), 0), half_of(it).y + 1.15, ACTIONS[a][0], ACTIONS[a][1], {"pose": id, "de": self, "yaw": yaw, "item": p.i}, ACTIONS[a][2])
 		if a == "lit":
 			front = local2(c, yaw, half_of(it).x + 0.32, 0.4)
 			if walk.blocked(front, 0.18):
@@ -232,8 +236,8 @@ func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> voi
 			i.radius = 1.5
 		i.stand = front
 		out.append(i)
-	elif it.has("lum") and a == "" and it.get("assise", []).is_empty():
-		var i := Interactable.make("lampe", g + Vector3(0, minf(float(it.h) * 0.4, 0.7), 0), half_of(it).length() + 0.62, "Allumer" if p.get("off", false) else "Éteindre", "ampoule", {"pose": id}, -1)
+	elif it.has("lum") and a == "" and it.get("assise", []).is_empty() and not decor:
+		var i := Interactable.make("lampe", g + Vector3(0, minf(float(it.h) * 0.4, 0.7), 0), half_of(it).length() + 0.62, "Allumer" if p.get("off", false) else "Éteindre", "ampoule", {"pose": id, "de": self}, -1)
 		out.append(i)
 	for i in out:
 		inter.add(i)
@@ -288,6 +292,7 @@ func take_away(id: String) -> void:
 	_e.erase(id)
 	for s in _shapes.get(id, []):
 		walk.remove_shape(s)
+		_mine.erase(s)
 	_shapes.erase(id)
 	for i in _acts.get(id, []):
 		inter.remove(i)
@@ -350,13 +355,26 @@ func passengers(id: String) -> Array:
 
 # --- règles de pose -------------------------------------------------------------------------------
 
+static var _widest := 0.0
+
+
+static func widest() -> float:
+	## Demi-diagonale du plus grand objet du jeu : au-delà, inutile de comparer deux objets.
+	if _widest == 0.0:
+		for id: String in Db.items:
+			if Db.items[id].type == "meuble":
+				_widest = maxf(_widest, half_of(Db.items[id]).length())
+	return _widest
+
+
 func support_at(item: String, c: Vector2, ignore := "") -> Array:
 	## Meuble sous un petit objet : [numéro, hauteur], ou vide si l'on pose par terre.
 	if not Db.items[item].get("petit", false):
 		return []
+	var far := widest()
 	for id in store:
 		var p: Dictionary = store[id]
-		if id == ignore or not Db.items.has(p.i):
+		if absf(float(p.x) - c.x) > far or absf(float(p.z) - c.y) > far or id == ignore or not Db.items.has(p.i):
 			continue
 		var it: Dictionary = Db.items[p.i]
 		if not it.has("surface") or p.get("s", "") != "":
@@ -393,11 +411,12 @@ func check(item: String, x: float, z: float, r: float, ignore := "", h := 0.0) -
 			return why
 	var sup := support_at(item, c, ignore)
 	var plat: bool = it.get("plat", false)
+	var far := hf.length() + widest()
 	for id in store:
-		if id == ignore or store[id].get("s", "") == ignore and ignore != "":
-			continue
 		var p: Dictionary = store[id]
-		if not Db.items.has(p.i):
+		if absf(float(p.x) - x) > far or absf(float(p.z) - z) > far:
+			continue
+		if id == ignore or p.get("s", "") == ignore and ignore != "" or not Db.items.has(p.i):
 			continue
 		var o: Dictionary = Db.items[p.i]
 		if o.lieu == "mur":
@@ -415,11 +434,7 @@ func check(item: String, x: float, z: float, r: float, ignore := "", h := 0.0) -
 		if a.distance_to(c) < hf.length() + half_of(o).length() and _overlap(it, c, yaw, o, a, deg_to_rad(p.r), m):
 			return "Il y a déjà quelque chose ici"
 	if room == null and not plat and sup.is_empty():
-		var ign := shape_ids(ignore)
-		for id in _shapes:
-			for s in _shapes[id]:
-				ign[s] = true         # déjà vérifié juste au-dessus
-		if walk.hit(c, _solid_half(it), yaw, ign) != WalkMap.NONE:
+		if walk.hit(c, _solid_half(it), yaw, _mine) != WalkMap.NONE:       # les nôtres sont déjà vérifiés juste au-dessus
 			return "Un arbre, un rocher ou un bâtiment gêne"
 	if not plat and sup.is_empty():
 		for z_ in reserved:

@@ -309,6 +309,8 @@ static func _swatch(k: int) -> Texture2D:
 	if not _swatches.has(k):
 		var arr: TextureLayered = load("res://assets/textures/chemins.png")
 		var im := arr.get_layer_data(k)
+		if im == null:
+			return null                  # sans carte graphique (essais automatiques), pas d'aperçu
 		if im.is_compressed():
 			im.decompress()
 		im.clear_mipmaps()

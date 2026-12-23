@@ -196,6 +196,7 @@ func build_grass(density: float) -> void:
 		for n in _grass[k]:
 			n.queue_free()
 	_grass.clear()
+	_grass_todo.clear()
 	_density = density
 	if density <= 0.0:
 		return
@@ -209,15 +210,38 @@ func build_grass(density: float) -> void:
 			_grass_cell(Vector2i(cx, cz))
 
 
+var _grass_todo: Array[Vector2i] = []
+
+
+func thin_grass(density: float, near: Vector2) -> void:
+	## Change la densité de l'herbe pendant la partie : dalle après dalle, en partant du joueur, sans arrêt sur image.
+	if density <= 0.0 or _density <= 0.0 and _grass_mat == null:
+		build_grass(density)
+		return
+	_density = density
+	_grass_todo.clear()
+	for cx in GRASS_CELLS:
+		for cz in GRASS_CELLS:
+			_grass_todo.append(Vector2i(cx, cz))
+	var at := (near + Vector2(GRASS_HALF, GRASS_HALF)) / CELL - Vector2(0.5, 0.5)
+	_grass_todo.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return at.distance_squared_to(a) < at.distance_squared_to(b))
+
+
 func refresh_grass(center: Vector2, radius: float) -> void:
-	## Refait seulement les dalles d'herbe autour d'un endroit modifié.
+	## Refait seulement les dalles d'herbe autour d'un endroit modifié, une par image pour rester fluide.
 	if _density <= 0.0:
 		return
 	var a := Vector2i(((center - Vector2(radius, radius)) / CELL + Vector2(GRASS_HALF, GRASS_HALF) / CELL).floor())
 	var b := Vector2i(((center + Vector2(radius, radius)) / CELL + Vector2(GRASS_HALF, GRASS_HALF) / CELL).floor())
 	for cx in range(maxi(a.x, 0), mini(b.x, GRASS_CELLS - 1) + 1):
 		for cz in range(maxi(a.y, 0), mini(b.y, GRASS_CELLS - 1) + 1):
-			_grass_cell(Vector2i(cx, cz))
+			if not _grass_todo.has(Vector2i(cx, cz)):
+				_grass_todo.append(Vector2i(cx, cz))
+
+
+func _process(_delta: float) -> void:
+	if not _grass_todo.is_empty():
+		_grass_cell(_grass_todo.pop_front())
 
 
 func _grass_cell(c: Vector2i) -> void:
@@ -237,7 +261,7 @@ func _grass_cell(c: Vector2i) -> void:
 		if data.zone(x, z) != IslandData.Zone.HERBE:
 			continue
 		var h := data.height(x, z)
-		if h < 0.95 or data.slope(x, z) > 0.55 or (grass_ok.is_valid() and not grass_ok.call(x, z)):
+		if h < 0.95 or Vector2(data.height(x + 0.5, z) - h, data.height(x, z + 0.5) - h).length() > 0.275 or (grass_ok.is_valid() and not grass_ok.call(x, z)):
 			continue
 		var kind := "herbe" if r < 0.78 else ("herbe_haute" if r < 0.90 else "trefle")
 		lists[kind].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3(s, s * tall, s)), Vector3(x, h, z)))

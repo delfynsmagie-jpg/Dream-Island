@@ -372,6 +372,8 @@ func covers(x: float, z: float, margin := 0.55) -> bool:
 	## Vrai si un bâtiment occupe cet endroit (l'herbe n'y pousse pas).
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
+		if absf(x - float(o.x)) > 9.0 or absf(z - float(o.z)) > 9.0:
+			continue
 		var hf := half_of(o.b) + Vector2(margin, margin)
 		var l := (Vector2(x, z) - Vector2(o.x, o.z)).rotated(deg_to_rad(o.r))
 		if absf(l.x) < hf.x and l.y > -hf.y and l.y < hf.y + 0.55:

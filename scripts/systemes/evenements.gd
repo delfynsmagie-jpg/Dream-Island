@@ -40,6 +40,7 @@ func _setup() -> void:
 	main.world.add_child(_deco)
 	_deco.setup(main.walk, main.inter, main.lights)
 	_deco.prefix = "f"
+	_deco.decor = true
 
 
 # --- calendrier ------------------------------------------------------------------------------------------------
@@ -178,8 +179,10 @@ func open(e: Dictionary) -> void:
 		if main.outside.check(d[0], p.x, p.y, float(d[3])) == "":
 			k += 1
 			store["fete%d" % k] = {"i": d[0], "x": p.x, "z": p.y, "r": float(d[3]), "v": int(d[4]) if d.size() > 4 else 0}
+			if d[0] == "pancarte":
+				store["fete%d" % k]["txt"] = said(e, e.regle)
 	_deco.load_store(store)
-	main.walk.rebuild_area(center, 6.0)
+	main.walk.rebuild_area(center, 5.0)
 	main.world.refresh_grass(center, 5.0)
 	match e.objectif.genre:
 		"lanternes":
@@ -207,7 +210,7 @@ func close() -> void:
 	here = {}
 	_hint = ""
 	_deco.load_store({})
-	main.walk.rebuild_area(center, 6.0)
+	main.walk.rebuild_area(center, 5.0)
 	for k in _hidden:
 		_hidden[k][0].queue_free()
 		main.inter.remove(_hidden[k][1])
@@ -237,18 +240,21 @@ func _find_center(e: Dictionary) -> Vector2:
 	## Place la plus dégagée autour de l'endroit prévu.
 	var base := main.folk.place_of(e)
 	var best := base
-	var bs := -1
+	var bs := -1.0
+	var all: Array = DECOR.get(e.id, [])
 	for ring in 5:
+		if bs >= all.size() - ring * 0.5:
+			break                        # plus loin, on ne fera pas mieux
 		for k in (1 if ring == 0 else 10):
 			var c := base + Vector2.from_angle(k * TAU / 10.0) * ring * 1.6
 			if not main.walk.ground_ok(c.x, c.y) or main.walk.blocked(c, 0.4) or not main.walk.connected(main.batiments.threshold("maison"), c):
 				continue
 			var n := 0
-			for d: Array in DECOR.get(e.id, []):
+			for d: Array in all:
 				if main.outside.check(d[0], c.x + float(d[1]), c.y + float(d[2]), float(d[3])) == "":
 					n += 1
 			if n - ring * 0.5 > bs:
-				bs = n - ring
+				bs = n - ring * 0.5
 				best = c
 	return best
 

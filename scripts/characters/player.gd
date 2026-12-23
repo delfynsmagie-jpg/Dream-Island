@@ -78,11 +78,16 @@ func go_to(p: Vector2) -> bool:
 	var pts := walk.find_path(pos2(), p)
 	if pts.is_empty():
 		return false
+	follow(pts)
+	return true
+
+
+func follow(pts: PackedVector2Array) -> void:
+	## Suit un chemin déjà calculé.
 	path = pts
 	_path_i = 0
 	_stuck = 0.0
 	_tries = 0
-	return true
 
 
 func stop_path() -> void:
