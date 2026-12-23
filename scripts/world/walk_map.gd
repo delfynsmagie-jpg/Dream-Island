@@ -21,6 +21,9 @@ var _hs := PackedFloat32Array()
 var _kind := PackedByteArray()          ## 0 bloqué, 1 simple, 2 sol à vérifier de près, 3 sol banal mais obstacle tout proche
 var _avoided := {}                      ## cases écartées pour un moment : case -> heure où on les rouvre
 var _soft := PackedByteArray()          ## 1 si le sol est banal ici (herbe, sable, chemin), qu'il y ait ou non un objet dessus
+var building := false                   ## les chemins de l'île se calculent sur un autre cœur : aucun trajet en attendant
+var _turn := 0                          ## numéro du dernier calcul demandé : un calcul dépassé est jeté
+var _late: Array = []                   ## endroits retouchés pendant le calcul : [centre, rayon]
 
 
 func setup(d: IslandData) -> void:
@@ -245,19 +248,57 @@ func _id(i: int, j: int) -> int:
 	return (i + _half) * _width + j + _half
 
 
-func build_grid() -> void:
-	## Graphe des déplacements, une case par mètre. Chaque liaison est vérifiée : on ne traverse ni
-	## rambarde, ni clôture, ni marche trop haute, même quand l'obstacle est plus fin qu'une case.
+func build_aside() -> void:
+	## Même calcul que build_grid(), sur un autre cœur, sans figer l'image. Il travaille sur des copies : pendant ce temps,
+	## les habitants, les amis et les objets posés peuvent interroger ou changer la carte sans que deux cœurs se partagent
+	## la même mémoire (c'était la cause d'arrêts brutaux, très rares, au chargement d'une île).
+	_turn += 1
+	var mine := _turn
+	var twin := WalkMap.new()
+	twin.data = data.frozen()
+	twin._circles = _circles.duplicate()
+	twin._boxes = _boxes.duplicate(true)
+	twin._hash = _hash.duplicate(true)
+	twin.floors = floors.duplicate()
+	_blank()
+	_late.clear()
+	building = true
+	var task := WorkerThreadPool.add_task(twin.build_grid, true, "Chemins de l'île")
+	while not WorkerThreadPool.is_task_completed(task):
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	WorkerThreadPool.wait_for_task_completion(task)
+	if mine != _turn:
+		return                             # une autre île a été chargée entre-temps
+	_half = twin._half
+	_width = twin._width
+	_astar = twin._astar
+	_hs = twin._hs
+	_kind = twin._kind
+	_soft = twin._soft
+	building = false
+	for l: Array in _late:
+		rebuild_area(l[0], l[1])
+	_late.clear()
+
+
+func _blank() -> void:
+	## Carte vide, aux dimensions de l'île : aucune case libre, donc aucun trajet.
 	_half = 75 if data.id() == "" else 50
 	_width = _half * 2 + 1
-	_astar.clear()
-	_astar.reserve_space(_width * _width)
+	_astar = AStar2D.new()
 	_hs = PackedFloat32Array()
 	_hs.resize(_width * _width)
 	_kind = PackedByteArray()
 	_kind.resize(_width * _width)
 	_soft = PackedByteArray()
 	_soft.resize(_width * _width)
+
+
+func build_grid() -> void:
+	## Graphe des déplacements, une case par mètre. Chaque liaison est vérifiée : on ne traverse ni
+	## rambarde, ni clôture, ni marche trop haute, même quand l'obstacle est plus fin qu'une case.
+	_blank()
+	_astar.reserve_space(_width * _width)
 	for i in range(-_half, _half + 1):
 		for j in range(-_half, _half + 1):
 			_make_node(i, j)
@@ -269,6 +310,9 @@ func build_grid() -> void:
 func rebuild_area(center: Vector2, radius: float) -> void:
 	## Recalcule les cases autour d'un endroit qui vient de changer (objet posé, retiré, sol modifié).
 	if _width <= 1:
+		return
+	if building:
+		_late.append([center, radius])
 		return
 	var a := Vector2i((center - Vector2(radius, radius)).floor()) - Vector2i.ONE
 	var b := Vector2i((center + Vector2(radius, radius)).ceil()) + Vector2i.ONE

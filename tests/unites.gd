@@ -1750,6 +1750,39 @@ func t_portee() -> void:
 		await get_tree().process_frame
 
 
+func t_deux_coeurs() -> void:
+	## Les chemins se calculent sur un autre cœur : pendant ce temps on demande des trajets, on pose et on retire des obstacles.
+	var w := WalkMap.new()
+	w.setup(IslandData.load_default())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for k in 60:
+		w.add_circle(rng.randf_range(-40, 40), rng.randf_range(-35, 35), 0.5)
+	for t in 2:
+		var over := [0]
+		var go := func() -> void:
+			await w.build_aside()
+			over[0] += 1
+		go.call()
+		check("aucun trajet pendant le calcul", w.building and w.find_path(Vector2(-7.6, -0.4), Vector2(4, 4)).is_empty())
+		if t == 1:
+			go.call()                        # l'île change avant la fin : le premier calcul est jeté
+		var posed := []
+		while over[0] < t + 1:
+			for q in 30:
+				var p := Vector2(rng.randf_range(-30, 30), rng.randf_range(-30, 30))
+				w.find_path(Vector2(-7.6, -0.4), p)
+				if q % 6 == 0:
+					posed.append(w.add_circle(p.x, p.y, 0.4))
+					w.rebuild_area(p, 1.5)
+			await get_tree().process_frame
+		var kinds := w._kind.duplicate()
+		var n := w._astar.get_point_count()
+		check("trajet de nouveau possible", not w.building and not w.find_path(Vector2(-7.6, -0.4), Vector2(-4, 1)).is_empty())
+		w.build_grid()
+		check("meme carte qu'un calcul ordinaire (%d obstacles poses pendant)" % posed.size(), posed.size() > 0 and kinds == w._kind and n == w._astar.get_point_count())
+
+
 func t_modeler() -> void:
 	## Falaises, rivières, cascades et rampes : dessinées, praticables, réversibles, enregistrées.
 	var W := _world()

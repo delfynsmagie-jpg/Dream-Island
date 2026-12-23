@@ -266,10 +266,7 @@ func load_island() -> void:
 	if day.env:
 		world.build_grass(Settings.q().grass)
 	# les chemins se calculent sur un autre cœur ; on attend la fin avant de rendre la main
-	var paths := WorkerThreadPool.add_task(walk.build_grid, true, "Chemins de l'île")
-	while not WorkerThreadPool.is_task_completed(paths):
-		await get_tree().process_frame
-	WorkerThreadPool.wait_for_task_completion(paths)
+	await walk.build_aside()
 	for s in systems:
 		s.world_ready()
 

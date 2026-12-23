@@ -21,6 +21,21 @@ var flow: PackedByteArray      ## courant : deux octets signés par point (x, z)
 var coast: PackedByteArray     ## distance au rivage en décimètres, vers l'intérieur des terres
 
 
+func frozen() -> IslandData:
+	## Copie figée, à lire depuis un autre cœur. Les tableaux ne sont recopiés que si quelqu'un y écrit entre-temps.
+	var d := IslandData.new()
+	d.layout = layout
+	d.size = size
+	d.step = step
+	d.n = n
+	d.heights = heights
+	d.zones = zones
+	d.water = water
+	d.flow = flow
+	d.coast = coast
+	return d
+
+
 func _load_water(stem: String) -> void:
 	water = FileAccess.get_file_as_bytes(stem + "_eau.bin").to_float32_array()
 	flow = FileAccess.get_file_as_bytes(stem + "_courant.bin")
