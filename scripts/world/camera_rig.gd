@@ -6,6 +6,8 @@ const PITCH_MIN := 0.10
 const PITCH_MAX := 1.12
 const DIST_MIN := 3.4
 const DIST_MAX := 14.0
+const IN_DIST := 3.9                 ## dans une pièce : distance du personnage, pour une petite pièce et un écran large
+const IN_MIN := 2.9
 
 var cam: Camera3D
 var target: Node3D
@@ -45,19 +47,51 @@ func _ready() -> void:
 	cam.make_current()
 
 
-func enter_room(center: Vector3, depth := 2.53, already := false) -> void:
+func enter_room(center: Vector3, half := Vector2(2.75, 2.53), already := false) -> void:
 	if not already:
 		_saved = [yaw, pitch, dist]
 	indoor = true
 	room_center = center
-	# plus la pièce est grande, plus la caméra recule et suit le joueur
-	_room_k = pow(depth / 2.53, 0.75)
-	_hold = clampf(0.62 - (depth - 2.53) * 0.16, 0.20, 0.62)
+	_room_half = half
+	_room_k = pow(half.y / 2.53, 0.75)
+	# dans une pièce, la caméra reste tout près du personnage : on est entré, on ne regarde pas une maquette
+	_hold = clampf(0.34 - (half.y - 2.53) * 0.08, 0.16, 0.34)
 	yaw = 0.0
-	pitch = 0.46
-	# écran large : on s'approche ; écran presque carré : on garde toute la largeur de la pièce
+	pitch = clampf(0.42 + (half.y - 2.53) * 0.045, 0.42, 0.54)       # les grandes salles ont des comptoirs et des vitrines : on regarde de plus haut
+	# écran large : on s'approche ; écran presque carré : un peu de recul, sinon les côtés manquent
+	_room_dist = IN_DIST * pow(half.y / 2.53, 0.30) * lerpf(1.18, 1.0, clampf((_aspect() - 1.4) / 0.6, 0.0, 1.0))
+	dist = clampf(_room_dist * _in_zoom, IN_MIN, 9.0 * _room_k)
+
+
+func _aspect() -> float:
 	var v := get_viewport().get_visible_rect().size
-	dist = 7.2 * _room_k * lerpf(1.0, 0.82, clampf((v.x / maxf(v.y, 1.0) - 1.4) / 0.6, 0.0, 1.0))
+	return v.x / maxf(v.y, 1.0)
+
+
+func _indoor_goal(p: Vector3) -> Vector3:
+	## Vers le fond de la pièce, la caméra suit le personnage ; vers les côtés, elle s'arrête avant que l'image ne montre plus que l'autre côté du mur.
+	var q := p.lerp(room_center + Vector3(0, 0.95, -0.25 * _room_k), _hold)
+	var seen := dist * tan(deg_to_rad(_fov * 0.5)) * _aspect()       # moitié de la largeur visible autour du personnage
+	var side := maxf(_room_half.x + 0.35 - seen, _room_half.x * 0.17)
+	q.x = room_center.x + side * tanh((p.x - room_center.x) / side)
+	# caméra tournée, au bord de la pièce : le personnage reste tout entier dans l'image
+	var near := Vector3(sin(yaw), 0, cos(yaw))
+	var across := Vector3(cos(yaw), 0, -sin(yaw))
+	var off := p - q
+	var ahead := minf(off.dot(near), dist * 0.23)
+	q += near * (off.dot(near) - ahead)
+	var lat := off.dot(across)
+	var room_for := seen * (1.0 - ahead * cos(pitch) / dist) * 0.80     # plus il est près de la caméra, moins l'image est large autour de lui
+	q += across * (lat - clampf(lat, -room_for, room_for))
+	return q
+
+
+func step_in() -> void:
+	## En passant la porte, la caméra finit de s'approcher pendant que l'image s'ouvre.
+	if not reduce:
+		_dist = dist * 1.45
+		_glide = 2.0
+		_place(1.0)
 
 
 func leave_room() -> void:
@@ -107,7 +141,7 @@ func _goal() -> Vector3:
 	var p := target.global_position + Vector3(0, height_off, 0)
 	if photo:
 		return p
-	return p.lerp(room_center + Vector3(0, 0.95, -0.25 * _room_k), _hold) if indoor else p
+	return _indoor_goal(p) if indoor else p
 
 
 func snap() -> void:
@@ -133,7 +167,10 @@ func zoom_by(f: float) -> void:
 	if photo:
 		dist = clampf(dist * f, 1.25, 20.0 if not indoor else 9.0 * _room_k)
 		return
-	dist = clampf(dist * f, DIST_MIN if not indoor else 4.4, (DIST_MAX if not free else 24.0) if not indoor else 9.0 * _room_k)
+	dist = clampf(dist * f, DIST_MIN if not indoor else (IN_MIN if not free else 4.4), (DIST_MAX if not free else 24.0) if not indoor else 9.0 * _room_k)
+	_glide = 0.0
+	if indoor and not free:
+		_in_zoom = dist / _room_dist     # la distance choisie en pinçant sert aussi dans les pièces suivantes
 
 
 func sight(from: Vector3, to: Vector3) -> int:
@@ -234,7 +271,8 @@ func _process(delta: float) -> void:
 	_focus = _focus.lerp(_goal(), 1.0 - exp(-delta * 11.0))
 	_yaw = lerp_angle(_yaw, yaw, k)
 	_pitch = lerpf(_pitch, pitch, k)
-	_dist = lerpf(_dist, dist, 1.0 - exp(-delta * 7.0))
+	_dist = lerpf(_dist, dist, 1.0 - exp(-delta * (7.0 if _glide <= 0.0 else 1.9)))
+	_glide -= delta
 	var want := 0.0 if _shot.is_empty() else 1.0
 	_k = move_toward(_k, want, delta * (1.9 if not reduce else 100.0))
 	if _shot.is_empty() and _k < 0.35:
@@ -307,6 +345,10 @@ func _place(delta: float) -> void:
 
 var _saved := []
 var _room_k := 1.0
+var _room_half := Vector2(2.75, 2.53)
+var _room_dist := 3.9
+var _in_zoom := 1.0
+var _glide := 0.0                    ## la caméra s'approche doucement pendant ce temps-là
 var _hold := 0.62
 var _last := Transform3D()
 var _last_fov := 34.0

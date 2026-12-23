@@ -1616,8 +1616,9 @@ func _enter_room_now(lieu: String, from := "") -> void:
 	player.walk = room.walk
 	var a := room.arrival(from)
 	player.teleport(a[0], a[1])
-	cam.enter_room(Interieur.ORIGIN, room.rz, was)
+	cam.enter_room(Interieur.ORIGIN, Vector2(room.rx, room.rz), was)
 	cam.snap()
+	cam.step_in()
 	room.apply(day.night, day.sky_color)
 	refresh_action()
 	pending = null

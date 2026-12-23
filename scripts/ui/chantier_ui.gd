@@ -5,7 +5,7 @@ extends Control
 ## dehors, trois métiers : poser des objets, modeler l'île, bâtir
 const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"], ["bati", "Bâtir", "maison"]]
 const OUT := {
-	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "ranger"], ["nature", "Plantes", "fleur"]],
+	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"]],
 	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["pont", "Ponts", "pont"], ["champ", "Potager", "graine"]],
 	"bati": [["batiment", "Magasins et bâtiments", "boutique"]],
 }
@@ -15,7 +15,7 @@ const SHAPES := {
 	"relief": [["lever", "Lever", "Garde le doigt posé pour gonfler une colline"], ["creuser", "Creuser", "Garde le doigt posé pour creuser"], ["aplanir", "Aplanir", "Garde le doigt posé pour adoucir"]],
 }
 const SHAPE_ICONS := {"etage0": "plaine", "eau": "riviere", "terre": "combler"}
-const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "camera"], ["tapis", "Tapis", "chemin"], ["cuisine", "Cuisine et bain", "manger"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
+const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "cadre"], ["tapis", "Tapis", "tapis"], ["cuisine", "Cuisine et bain", "manger"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
 const CATS := {
 	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "saison"], "jeux": ["jeux"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"],
 	"siege": ["assise", "lit"], "table": ["table", "rangement", "mobilier"], "mur": ["mur"], "tapis": ["tapis"], "cuisine": ["cuisine", "bain"],

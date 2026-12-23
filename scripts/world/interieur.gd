@@ -279,7 +279,7 @@ func _openings() -> void:
 		_put(kind, t, Modeles.objet(_tints()))
 		var deep := 0.72 if kind == "porte_int" else 1.25
 		var stand := t * Vector3(0, 0, deep)
-		var it := Interactable.make("passage", ORIGIN + t * Vector3(0, 0.9, 0.25), 1.35, Plans.label(d[1]), {"escalier_haut": "haut", "escalier_bas": "bas"}.get(kind, "porte"), {"vers": d[1]}, 1)
+		var it := Interactable.make("passage", ORIGIN + t * Vector3(0, 0.9, 0.25), 1.35, Plans.label(d[1]), {"escalier_haut": "monter", "escalier_bas": "descendre"}.get(kind, "porte"), {"vers": d[1]}, 1)
 		it.stand = _w(Vector2(stand.x, stand.z))
 		inter.add(it)
 		if kind != "porte_int":

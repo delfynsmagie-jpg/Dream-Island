@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.7 (phase 7, finitions), 23 décembre 2026.
+Version : 0.8 (demandes du 23 décembre), 23 décembre 2026.
 
 ## Avancement
 
@@ -14,7 +14,7 @@ Version : 0.7 (phase 7, finitions), 23 décembre 2026.
 | 4. Vie et activités | Terminée (0.4) |
 | 5. Progression | Terminée (0.5) |
 | 6. Multijoueur local | Terminée (0.6) |
-| 7. Finalisation | Terminée côté jeu (0.7). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
+| 7. Finalisation | Terminée côté jeu (0.7, complétée par la 0.8). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
 
 Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
 
@@ -42,8 +42,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Mode construction : catalogue, aperçu vert ou rouge avec la raison du refus, rotation, couleurs, déplacer, ranger, annuler 20 fois.
 - « Modeler l'île » : falaises à deux étages, rivières, cascades et mares, rampes, sols et chemins en cinq styles, collines, ponts, potager. Tout s'ouvre dès le début, sans gros niveau à atteindre.
 - 24 bâtiments coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules et 9 maisons de villageois.
-- Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles.
-- Établi, cuisine, recettes, matériaux, outils, réserve.
+- Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles. 311 objets à poser, dehors, dans les pièces ou au mur.
+- Établi, cuisine, recettes, matériaux, outils, réserve. Onglets Jeux, Murs et tapis.
 
 **Habitants (phase 4)**
 - Dix habitants, dix espèces, dix caractères. Chacun arrive au bon niveau, plante sa tente, demande un lieu, puis tient ce lieu aux heures affichées.
@@ -62,7 +62,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Éclats et 30 niveaux, 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, guide des premiers pas.
 - Boutique, maison de couture (59 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
 - Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
-- 218 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
+- 324 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
 - Îles rêvées par le port, île vitrine depuis l'écran titre pour tout voir sans toucher à sa partie.
 
@@ -88,6 +88,13 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Hiver : du givre à la place de la mousse sur les falaises, une neige qui garde du relief en plein soleil.
 - Paquet AAB pour Google Play, fiche, images et politique de confidentialité prêts (`docs/PUBLICATION.md`).
 
+**Demandes du 23 décembre (0.8)**
+- 106 nouveaux objets (`tools/art/nouveautes.py`) : plage, jeux, jardin, rue, salon, cuisine, bain, musique, tapis, murs. Trampoline où l'on rebondit, borne d'arcade et flipper où l'on joue, lits superposés, piscine, bain nordique, tourniquet et bascule où l'on s'assoit, pièces qui tournent (phare, ventilateur, boule à facettes).
+- Arbres : on voit tout ce qu'ils portent (fruits, pommes de pin, branches, étoile la nuit) et le bouton « Secouer » l'annonce. Ce qui tombe est exactement ce que l'on voyait, seul ou à plusieurs.
+- Trous : terre grattée là où l'on peut creuser, vrai trou dans le sol avec son tas de terre jusqu'au lendemain, que l'on peut reboucher ; ils se voient aussi chez les amis.
+- Pièces : la caméra s'approche en entrant et reste près du personnage, dans la maison, les magasins et chez les habitants.
+- Mises à jour : l'écran titre annonce une nouvelle version ; mise en ligne automatique si le propriétaire le choisit (`docs/MISES_A_JOUR.md`).
+
 **Activités (phase 4)**
 - Potager : bêcher, semer, arroser, récolter ; 8 cultures selon les saisons ; fleurs qui se croisent la nuit. Rien ne meurt.
 - Pêche : mer, rivière, lac ; ombres, touche, combat ; mode simplifié pour qui le souhaite.
@@ -108,19 +115,23 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 | Essai | Ce qui est vérifié | Dernier résultat |
 |---|---|---|
-| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 45 000 vérifications, 0 échec |
-| Partie complète (`tests/parcours.gd`) | 54 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
-| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, Wi-Fi lent simulé, téléphone qui se fige | 0 échec après corrections |
+| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 49 000 vérifications, 0 échec |
+| Partie complète (`tests/parcours.gd`) | 58 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
+| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige | 0 échec après corrections |
 | Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur, un sixième touche à tout au hasard | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 | Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet et les parties abîmées | Plus de 35 000 gestes sur 30 parties, 0 erreur après corrections |
 | De deux à cinq joueurs au hasard sur la même île (`tests/duo.gd`, scène `hasard`) | Chacun touche à tout de son côté, puis toutes les îles sont comparées élément par élément, quatre fois par partie | Neuf parties, dont une à cinq : 2 100 éléments identiques à chaque fois |
 | Tour de l'île et des pièces en images (`tools/dev/tour.tscn`) | Photos sous des angles tirés au hasard : promenade, construction, 29 pièces, dialogues, trouvailles, longue-vue, regardées une à une | 330 images le 23 décembre, six défauts trouvés et corrigés |
-| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 4 700 textes, 0 problème |
-| Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | 415 choses sur l'île neuve, 533 sur l'île modèle, 0 échec |
+| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 4 959 textes, 0 problème |
+| Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | Île neuve et île modèle, 0 échec |
 | Partie commencée avec la 0.6 | « Continuer » dans la 0.7, comparaison avec l'ancien fichier, puis plusieurs minutes de jeu | Réussi le 23 décembre, sur une partie jouée et sur une île pleine |
 | Téléphone resté en 0.6 | Il voit l'île d'un ami en 0.7, avec la phrase « installez la même APK des deux côtés » | Réussi le 23 décembre |
 | Fenêtres « Enregistrer » et « Ouvrir » d'Android | Copier sa partie dans Téléchargements, puis la reprendre | Réussi le 23 décembre |
+| Chacun des 106 nouveaux objets | Posé là où le jeu l'annonce, chaque place assise essayée, trampoline, borne d'arcade, instruments, lampes, lits superposés | 40 vérifications, 0 échec |
+| Caméra des pièces | 200 places tirées au hasard dans huit pièces, sur téléphone et tablette : le personnage est toujours tout entier à l'image | 0 échec |
+| Annonce des nouvelles versions | Réponses justes, fausses, coupées ou d'une autre adresse avec un petit serveur d'essai ; vraie question à GitHub depuis l'Android virtuel | Réussi le 23 décembre |
+| Calcul des chemins sur un autre cœur (`tools/dev/deux_fils.gd`) | Des centaines de recherches pendant que l'île se charge | Un arrêt et deux blocages en trois essais avant correction, aucun en 42 tours après |
 | Paquet Google Play (AAB) | Fabrication, contrôle par l'outil de Google, version visée | Réussi le 23 décembre |
 
 Une image vide, une erreur graphique ou une erreur de script fait échouer l'essai.
@@ -129,6 +140,11 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Arrêt brutal, rare, pendant le chargement d'une île : deux cœurs du téléphone lisaient le même plan des chemins (présent de la 0.5 à la 0.7) | Corrigé dans la 0.8 : le calcul se fait sur une copie |
+| Fruits perdus si une tente se montait pendant qu'ils tombaient d'un arbre (présent dans la 0.7) | Corrigé dans la 0.8 |
+| Rejoindre un ami depuis un téléphone lent : un seul appel sans réponse, et le jeu renonçait | Corrigé dans la 0.8 : trois appels |
+| Escaliers de la cave et du grenier : le bouton montrait un pantalon et un tee-shirt | Corrigé dans la 0.8 |
+| Jouets d'intérieur rangés dans l'onglet « Jardin » de l'établi | Corrigé dans la 0.8 : onglet « Jeux » |
 | Chez un ami, un objet ramassé pouvait disparaître au lieu d'arriver dans le sac, surtout sur un téléphone qui peine (présent dans la 0.6) | Corrigé dans la 0.7 : l'accord de l'hôte et la nouvelle « ce n'est plus sur l'île » arrivaient dans la même image |
 | Un ami qui a seulement le droit de ramasser ne pouvait pas éteindre une lampe (présent dans la 0.6) | Corrigé dans la 0.7 |
 | Toucher un buisson, une chaise ou un rocher serré entre deux obstacles : le personnage s'approchait, puis rien (présent dans la 0.6) | Corrigé dans la 0.7 : il cherche par quel côté passer |
@@ -186,7 +202,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 - Pas encore essayé sur un vrai téléphone : la fluidité, la chauffe et l'autonomie restent à mesurer.
 - Les reflets de la mer sont simulés par la couleur du ciel, à tous les niveaux graphiques.
 - Le premier lancement est plus long que les suivants : le téléphone prépare les graphismes une fois pour toutes.
-- Île vitrine (20 bâtiments, 16 habitants dehors) : 278 000 triangles et 353 appels de dessin au plus, qualité économique.
+- Île vitrine (20 bâtiments, 16 habitants dehors, 187 objets) : 295 000 triangles et 406 appels de dessin au plus, qualité économique.
 
 ## Décisions techniques
 
@@ -211,7 +227,8 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Identifiant d'application neutre (`com.delfynsmagie.ile.prototype`) | Le nom du jeu peut changer sans perdre les parties ni casser les mises à jour |
 | Nom du jeu écrit une seule fois (`project.godot`) | Le logo, l'écran titre et l'APK le reprennent |
 | Clé de signature de test publique | Les mises à jour s'installent par-dessus. La version de magasin aura une clé secrète |
-| Mise en téléchargement (Releases) lancée à la main | Décision réservée au propriétaire du dépôt |
+| Mise en téléchargement (Releases) à la main, ou automatique si la variable `PUBLIER` du dépôt vaut `oui` | Décision réservée au propriétaire du dépôt |
+| L'annonce d'une version lit seulement l'adresse de renvoi de GitHub | Pas de limite de demandes, rien à analyser ; l'adresse du fichier est toujours la nôtre |
 
 ## Où se trouve quoi
 
@@ -226,5 +243,5 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 ## Prochaines étapes
 
-1. Par le propriétaire : essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
+1. Par le propriétaire : mises à jour automatiques (`docs/MISES_A_JOUR.md`) ; essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
 2. Selon ces essais : réglages de fluidité, puis langues, iPhone ou nouveautés.

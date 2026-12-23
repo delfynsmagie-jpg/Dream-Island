@@ -32,6 +32,7 @@ var _next_check := 0.0
 var _holder: Node3D
 var _hung := {}                      ## arbre -> [[exemplaire, objet], …] : tout ce que l'on voit dans les arbres
 var _fruit: Lots
+var _hung_day := -1                  ## jour pour lequel les arbres sont garnis
 var _stars := {}                     ## arbre -> l'étoile qui tourne autour cette nuit
 var _spots := {}                     ## où accrocher, par sorte d'arbre (voir tools/art/fruits.py)
 var _dark := false
@@ -299,6 +300,7 @@ func hang(id: String) -> void:
 
 func hang_all() -> void:
 	_dark = Clock.is_between(NIGHT[0], NIGHT[1])
+	_hung_day = Clock.day
 	for id: String in nature.trees:
 		hang(id)
 
@@ -316,6 +318,9 @@ func unhang(id: String) -> void:
 
 func _nightfall() -> void:
 	## À la nuit tombée, des étoiles viennent tourner autour de quelques arbres ; elles repartent avec le jour.
+	if Clock.day != _hung_day:
+		hang_all()                       # le tirage change chaque jour : ce que l'on voit suit toujours
+		return
 	var dark := Clock.is_between(NIGHT[0], NIGHT[1])
 	if dark == _dark:
 		return

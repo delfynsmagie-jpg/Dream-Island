@@ -5,7 +5,7 @@ extends LivrePanel
 signal made(id: String, n: int)
 signal works(level: int)
 
-const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "camera"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "ranger"], ["maison", "Maison", "maison"]]
+const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "cadre"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "cloture"], ["maison", "Maison", "maison"]]
 const GROUPS := {"assise": "siege", "lit": "siege", "table": "table", "rangement": "table", "mobilier": "table", "cuisine": "table", "bain": "table", "lumiere": "lumiere", "cloture": "dehors", "nature": "dehors", "jeux": "jeux", "mur": "mur", "tapis": "mur"}
 
 var place := "etabli"
@@ -196,7 +196,7 @@ func _house() -> Array:
 	var now := int(Jeu.monde.maison.niveau)
 	for l in range(2, Plans.TRAVAUX.size()):
 		var t: Dictionary = Plans.TRAVAUX[l]
-		var ic: String = ["maison", "maison", "maison", "manger", "lit", "goutte", "livre", "bas", "haut"][l]
+		var ic: String = ["maison", "maison", "maison", "manger", "lit", "goutte", "livre", "descendre", "monter"][l]
 		out.append({"id": "travaux%d" % l, "tex": Style.icon(ic), "teinte": Style.MENTHE if l <= now else (Style.LAVANDE if l == now + 1 else Style.NUIT_DOUX), "verrou": l > now + 1, "cap": "Fait" if l <= now else ("" if l == now + 1 else "Ensuite")})
 	return out
 

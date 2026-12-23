@@ -9,8 +9,8 @@ const PIECES := {
 	"chambre": {"nom": "Chambre", "niveau": 4, "de": "salon", "a": 118.0, "icone": "lit", "papier": 0, "sol": 0},
 	"bain": {"nom": "Salle de bain", "niveau": 5, "de": "chambre", "a": 118.0, "icone": "goutte", "papier": 23, "sol": 7},
 	"bureau": {"nom": "Bureau", "niveau": 6, "de": "cuisine", "a": 242.0, "icone": "livre", "papier": 1, "sol": 2},
-	"cave": {"nom": "Cave", "niveau": 7, "de": "salon", "a": 276.0, "porte": "escalier_bas", "icone": "bas", "papier": 14, "sol": 11},
-	"grenier": {"nom": "Grenier", "niveau": 8, "de": "salon", "a": 84.0, "porte": "escalier_haut", "icone": "haut", "papier": 17, "sol": 0},
+	"cave": {"nom": "Cave", "niveau": 7, "de": "salon", "a": 276.0, "porte": "escalier_bas", "icone": "descendre", "papier": 14, "sol": 11},
+	"grenier": {"nom": "Grenier", "niveau": 8, "de": "salon", "a": 84.0, "porte": "escalier_haut", "icone": "monter", "papier": 17, "sol": 0},
 }
 ## agrandissements proposés par Kaki : niveau de maison -> songes, matériaux, niveau d'île, texte
 const TRAVAUX := [

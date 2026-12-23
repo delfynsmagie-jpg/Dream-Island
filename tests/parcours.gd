@@ -397,7 +397,7 @@ func e_creation() -> void:
 
 
 func e_rencontre() -> void:
-	await pause(2.4)
+	await wait(func(): return main.voile._text.modulate.a > 0.9, 8.0)      # la phrase du rêve est écrite sur le voile
 	await shot("reve")
 	await wait(func(): return main.voile.is_open(), 20.0)
 	await pause(0.6)
@@ -1920,7 +1920,10 @@ func e_arbres() -> void:
 			if a != b:
 				return false
 		return true
+	await pause(0.3)
 	await check("chaque arbre montre ce qu'il porte", same.call())
+	# ce qui est déjà par terre, tombé pendant les étapes d'avant, ne compte pas
+	var lying := func(x: String) -> int: return Jeu.count(x) + Jeu.stored(x) + P._fallen.filter(func(f: Array) -> bool: return is_instance_valid(f[0].data.node) and f[0].enabled and f[0].data.id == x).size()
 	await check("aucun arbre n'est vide le matin", main.nature.trees.keys().all(func(id: String) -> bool: return not P.cargo(id).is_empty() or not main.nature.trees[id].get_meta("grown", true) or Jeu.monde.pris.fruits.has(id)))
 	for kind: String in ["sapin", "cerisier", "palmier", "pommier", "etoile"]:
 		if kind == "etoile":
@@ -1951,7 +1954,7 @@ func e_arbres() -> void:
 		await shot("arbre_" + kind)
 		var before := {}
 		for x: String in told:
-			before[x] = Jeu.count(x) + Jeu.stored(x)
+			before[x] = lying.call(x)
 		await act()
 		await pause(0.30)
 		await shot("arbre_%s_secoue" % kind)
@@ -1959,7 +1962,7 @@ func e_arbres() -> void:
 		await pause(1.2)
 		var got := {}
 		for x: String in told:
-			got[x] = Jeu.count(x) + Jeu.stored(x) - before[x] + P._fallen.filter(func(f: Array) -> bool: return is_instance_valid(f[0].data.node) and f[0].enabled and f[0].data.id == x).size()
+			got[x] = lying.call(x) - before[x]
 		await check("%s : il tombe ce que l'on voyait (%s)" % [kind, got], got == told)
 		await check("%s : l'arbre est vide, on le dit" % kind, P.cargo(id).is_empty() and not P._hung.has(id))
 	Clock.hour = 10.0
@@ -1968,16 +1971,17 @@ func e_arbres() -> void:
 	for t: String in main.nature.trees:
 		if P.cargo(t).size() == 3:
 			var o: Dictionary = Jeu.monde.arbres[t]
-			var n := Jeu.count("pomme") + Jeu.stored("pomme")
+			var n: int = lying.call("pomme")
+			var noted: int = Jeu.state.chute.size()
 			if o.t == "pommier" and not main.walk.blocked(Vector2(o.x + 0.95, o.z + 0.3), 0.3):
 				await view(Vector2(o.x + 0.95, o.z + 0.3), 0.35, 7.6, 0.42)
 				P.shake(main.nature._inter[t], main.player.global_position)
 				await pause(0.3)
 				P.refresh()
 				await pause(0.3)
-				await check("trois objets notes pendant la chute", Jeu.state.chute.size() == 3)
+				await check("trois objets notes pendant la chute", Jeu.state.chute.size() == noted + 3)
 				await pause(4.0)
-				await check("rien ne se perd si l'ile se remplit pendant la chute (%d)" % (Jeu.count("pomme") + Jeu.stored("pomme") - n), Jeu.count("pomme") + Jeu.stored("pomme") - n == 3 and Jeu.state.chute.is_empty())
+				await check("rien ne se perd si l'ile se remplit pendant la chute (%d)" % (lying.call("pomme") - n), lying.call("pomme") - n == 3)
 				break
 
 
@@ -2257,6 +2261,30 @@ func e_interieurs() -> void:
 		await shot("lieu_" + b)
 		main._leave_room_now()
 	await check("tous les lieux s'ouvrent", true)
+	# caméra rapprochée : où que l'on aille dans une pièce, le personnage reste tout entier à l'image
+	var out := []
+	var tries := 0
+	for b in ["maison:salon", "maison:cuisine", "maison:bureau", "boutique", "musee", "mairie", "cafe", "chez_caramel"]:
+		if b.begins_with("maison:") and not Plans.has_piece(b.get_slice(":", 1)):
+			continue
+		main._enter_room_now(b)
+		await check("%s : la camera est pres du personnage (%.1f m)" % [b, main.cam.dist], main.cam.dist < 5.7 and main.cam._dist >= main.cam.dist)
+		var s := get_viewport().get_visible_rect().size
+		for k in 60:
+			var q := main.room.door + Vector2(randf_range(-main.room.rx, main.room.rx), randf_range(-main.room.rz * 1.8, 0.0))
+			if main.room.walk.blocked(q, 0.18):
+				continue
+			main.player.teleport(q, Vector2(0, 1))
+			main.cam.yaw = randf_range(-0.62, 0.62) if k % 3 == 0 else 0.0
+			main.cam.snap()
+			await get_tree().process_frame
+			tries += 1
+			for h: float in [0.05, 1.15]:
+				var at := screen_of(main.player.global_position + Vector3(0, h, 0)) / s
+				if at.x < 0.05 or at.x > 0.95 or at.y < 0.04 or at.y > 0.98:
+					out.append("%s %s" % [b, at])
+		main._leave_room_now()
+	await check("%d places essayees, le personnage est toujours a l'image %s" % [tries, out.slice(0, 5)], tries > 150 and out.is_empty())
 
 
 func e_pieces() -> void:
