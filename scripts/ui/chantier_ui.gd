@@ -32,6 +32,7 @@ var _scroll: ScrollContainer
 var _sheet: Control
 var _bar: HBoxContainer
 var _ok: Bouton
+var _warned := {}
 var _turn: Bouton
 var _color: Bouton
 var _keep: Bouton
@@ -92,7 +93,7 @@ func _ready() -> void:
 		_bar.add_child(b)
 	_done = Bouton.pill("Terminer", Style.MENTHE, "valider", 28)
 	_done.sound = "ui_fermer"
-	_done.pressed.connect(func() -> void: chantier.close())
+	_done.pressed.connect(_leave_mode)
 	add_child(_done)
 	_undo = _disc("annuler", Style.CREME, Style.NUIT, func() -> void: chantier.undo(), 76.0)
 	add_child(_undo)
@@ -220,8 +221,11 @@ func _fill() -> void:
 				var c := _card(Db.icon(k), func() -> void: chantier.start_bridge(k), k)
 				_lock(c, int(Terrain.PONTS[k].niv))
 		"batiment":
-			for b in Db.batiments:
-				if b == "maison" or chantier.main.batiments.find(b) != "":
+			# les maisons promises d'abord, puis les magasins dans l'ordre des niveaux
+			var all: Array = Db.batiments.keys()
+			all.sort_custom(func(p: String, q: String) -> bool: return _rank(p) < _rank(q))
+			for b: String in all:
+				if b == "maison" or chantier.main.batiments.find(b) != "" or Db.batiments[b].get("voisin", false) and not Residents.invited(Db.batiments[b].tenancier):
 					continue
 				var c := _card(Db.icon("bat_" + b), func() -> void: chantier.start_building(b), b, Vector2(124, 108))
 				_lock(c, int(Db.batiments[b].niv))
@@ -253,6 +257,10 @@ func _fill() -> void:
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_cards.add_child(l)
 	_layout()
+
+
+static func _rank(b: String) -> int:
+	return -1 if Db.batiments[b].get("voisin", false) else int(Db.batiments[b].niv) * 100 + Db.batiments.keys().find(b)
 
 
 func _fits(it: Dictionary) -> bool:
@@ -358,6 +366,16 @@ func _restore_look() -> void:
 
 # --- état et disposition ------------------------------------------------------------------------------------
 
+func _leave_mode() -> void:
+	## « Terminer » avec quelque chose en main : on prévient une fois, au lieu de l'abandonner en silence.
+	if not chantier.ghost.is_empty() and chantier.ghost != _warned:
+		_warned = chantier.ghost
+		Son.play("refus", -8.0)
+		say("Tu tiens encore quelque chose : valide ou annule d'abord", 3.5)
+		return
+	chantier.close()
+
+
 func _validate() -> void:
 	if not _look.is_empty():
 		_buy_look()
@@ -424,6 +442,8 @@ func _refresh() -> void:
 
 
 static func _price(c: Dictionary) -> String:
+	if int(c.prix) == 0 and c.mat.is_empty():
+		return "c'est offert"
 	var l := ["%d songes" % int(c.prix)]
 	for m in c.mat:
 		l.append("%d × %s" % [int(c.mat[m]), Db.item_name(m).to_lower()])
@@ -458,7 +478,9 @@ func _place_bar() -> void:
 	_bar.reset_size()
 	var c := chantier.ghost_screen()
 	var p := Vector2((size.x - _bar.size.x) * 0.5, _status.position.y - _bar.size.y - 8)
-	if c != Vector2.INF:
+	if chantier.ghost.get("genre", "") == "batiment":
+		p.x = size.x - Style.safe_margins(self).z - _bar.size.x      # à droite : le bâtiment reste bien visible
+	elif c != Vector2.INF:
 		p = Vector2(c.x - _bar.size.x * 0.5, c.y + 62.0)
 		if p.y + _bar.size.y > _status.position.y - 6:
 			p.y = c.y - _bar.size.y - 120.0

@@ -47,11 +47,25 @@ func _setup() -> void:
 	_plate_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_plate_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_plate_mat.disable_fog = true
-	_plate_mat.no_depth_test = true
+	_plate_mat.albedo_texture = _frame()
+	_plate_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_plate.material_override = _plate_mat
 	_plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_plate.visible = false
 	add_child(_plate)
+
+
+static func _frame() -> Texture2D:
+	## Cadre arrondi : bord net, intérieur léger. Il montre la place prise au sol.
+	var im := Image.create(96, 96, true, Image.FORMAT_RGBA8)
+	for y in 96:
+		for x in 96:
+			var q := (Vector2(x + 0.5, y + 0.5) - Vector2(48, 48)).abs() - Vector2(34, 34)
+			var d := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - 12.0
+			var a := clampf(0.5 - d, 0.0, 1.0) * lerpf(0.42, 1.0, clampf(d + 6.5, 0.0, 1.0))
+			im.set_pixel(x, y, Color(1, 1, 1, a))
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
 
 
 func clear() -> void:
@@ -87,6 +101,7 @@ func open(tab := "") -> bool:
 		return false
 	if main.player.sitting:
 		main._stand_up()
+	main.wheels.step_off()
 	active = true
 	_dirty = false
 	main.mode = Main.Mode.MENU
@@ -309,10 +324,21 @@ func start(item: String, v := 0) -> void:
 func start_building(b: String) -> void:
 	drop_ghost()
 	tool = ""
-	var c := focus.global_position
-	ghost = {"genre": "batiment", "item": b, "x": c.x, "z": c.z, "r": snappedf(rad_to_deg(main.cam.yaw), 22.5), "v": 0, "h": 0.0, "ok": false, "why": ""}
+	main.cam.dist = maxf(main.cam.dist, 18.5)      # un peu de recul pour voir où va le bâtiment
+	var r := snappedf(rad_to_deg(main.cam.yaw), 22.5)
+	# le fantôme se présente d'emblée sur une place libre, la plus proche possible
+	var c := main.batiments.suggest(b, Vector2(focus.global_position.x, focus.global_position.z), r)
+	ghost = {"genre": "batiment", "item": b, "x": c.x, "z": c.y, "r": r, "v": 0, "h": 0.0, "ok": false, "why": ""}
 	_dress()
-	_move_to(Vector2(c.x, c.z))
+	_move_to(c)
+	_glide_to(c)
+
+
+func _glide_to(c: Vector2) -> void:
+	## La vue accompagne le fantôme quand il se présente loin du centre de l'écran.
+	var to := Vector3(c.x, focus.global_position.y, c.y)
+	if focus.global_position.distance_to(to) > 3.0:
+		create_tween().tween_property(focus, "global_position", to, 0.55).set_trans(Tween.TRANS_SINE)
 
 
 func start_bridge(kind: String) -> void:
@@ -337,6 +363,7 @@ func pick(list: String, id: String) -> void:
 				poses().hide_one(k, true)
 		"batiments":
 			ghost = {"genre": "batiment", "item": o.b, "x": o.x, "z": o.z, "r": o.r, "v": int(o.get("v", 0)), "h": 0.0, "id": id}
+			main.cam.dist = maxf(main.cam.dist, 18.5)
 			main.batiments.nodes[id].node.visible = false
 		"ponts":
 			ghost = {"genre": "pont", "item": o.s, "x": o.x, "z": o.z, "r": o.r, "v": 0, "h": 0.0, "id": id}
@@ -534,7 +561,11 @@ func _place() -> void:
 			elif ghost.genre == "arbre":
 				s = 0.30
 			_node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3.ONE * s), Vector3(ghost.x, y, ghost.z))
-	_plate_mat.albedo_color = Color(0.42, 0.85, 0.62, 0.42) if ghost.ok else Color(1.0, 0.42, 0.38, 0.46)
+	# place libre : le cadre reste au sol ; place prise : il passe devant tout, en rouge
+	_plate_mat.no_depth_test = not ghost.ok or main.inside
+	_plate_mat.albedo_color = Color(0.36, 0.86, 0.60, 0.85) if ghost.ok else Color(1.0, 0.36, 0.32, 0.72)
+	if ghost.genre == "batiment":
+		hf += Vector2(0.32, 0.32)
 	_plate.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(hf.x * 2.0, 1, hf.y * 2.0)), Vector3(ghost.x, y + 0.03, ghost.z) + o)
 	if ghost.genre == "meuble" and Db.items[ghost.item].lieu == "mur":
 		_plate.visible = false
@@ -578,10 +609,9 @@ func _why_nature(id: String) -> String:
 	var D := main.world.data
 	var zone := D.zone(p.x, p.y)
 	var t: String = Db.items[ghost.item].get("arbre", "")
-	if D.height(p.x, p.y) < 0.15 or zone == IslandData.Zone.EAU or main.walk.floor_at(p.x, p.y) > -100.0:
-		return "Il faut un sol bien sec"
-	if zone == IslandData.Zone.ROCHE:
-		return "La roche est trop dure ici"
+	var no := D.unfit(p.x, p.y, 0.15)
+	if no != "" or main.walk.floor_at(p.x, p.y) > -100.0:
+		return no if no != "" else "Il faut un sol bien sec"
 	if ghost.genre != "rocher" and zone == IslandData.Zone.CHEMIN:
 		return "C'est un chemin"
 	if zone == IslandData.Zone.SABLE and ghost.genre in ["arbre", "fleur", "buisson"] and t != "palmier":
@@ -724,6 +754,9 @@ func confirm() -> bool:
 	else:
 		_hide(list, id)
 	src[id] = rec
+	var picked := 0
+	if not main.inside and (ghost.genre == "batiment" or ghost.genre == "meuble" and not Db.items[ghost.item].get("plat", false) and not Db.items[ghost.item].has("rang")):
+		picked = _store_flowers(Vector2(ghost.x, ghost.z), Batiments.half_of(ghost.item) if ghost.genre == "batiment" else Poses.half_of(Db.items[ghost.item]), deg_to_rad(ghost.r))
 	_show(list, id)
 	for k in riders:
 		src[k].merge(riders[k], true)
@@ -745,11 +778,14 @@ func confirm() -> bool:
 		_place()
 		ghost.ok = false
 		ghost.why = why_
-		_plate_mat.albedo_color = Color(1.0, 0.42, 0.38, 0.46)
+		_plate_mat.no_depth_test = true
+		_plate_mat.albedo_color = Color(1.0, 0.36, 0.32, 0.72)
 		Son.play("refus", -6.0)
 		state_changed.emit()
 		return false
 	_commit()
+	if picked > 0 and ui:
+		ui.say("%d fleur%s dans ta réserve" % [picked, "s rangées" if picked > 1 else " rangée"], 3.0)
 	Son.play("poser" if ghost.genre != "batiment" else "marteau", -2.0, randf_range(0.95, 1.05))
 	Settings.vibrate(18)
 	var at := _node.global_position
@@ -763,6 +799,24 @@ func confirm() -> bool:
 		Jeu.gain({"batiment": 40, "pont": 15}.get(ghost.genre, 1))
 	_after_confirm(fresh)
 	return true
+
+
+func _store_flowers(c: Vector2, hf: Vector2, yaw: float) -> int:
+	## Les fleurs qui poussaient là partent dans la réserve : rien n'est perdu, et l'on peut annuler.
+	var n := 0
+	for id: String in Jeu.monde.fleurs.keys():
+		var f: Dictionary = Jeu.monde.fleurs[id]
+		var l := (Vector2(f.x, f.z) - c).rotated(yaw)
+		if absf(l.x) >= hf.x + 0.10 or absf(l.y) >= hf.y + 0.10:
+			continue
+		var item := item_of("fleur", f)
+		_note("fleurs", id)
+		_note_reserve(item)
+		_hide("fleurs", id)
+		Jeu.monde.fleurs.erase(id)
+		Jeu.state.reserve[item] = Jeu.stored(item) + 1
+		n += 1
+	return n
 
 
 func _after_confirm(fresh: bool) -> void:
@@ -1130,7 +1184,8 @@ func _fixed_ground(q: Vector2) -> bool:
 func _show_brush(g: Vector3) -> void:
 	var r := radius()
 	_plate.visible = true
-	_plate_mat.albedo_color = Color(1.0, 0.95, 0.72, 0.30)
+	_plate_mat.no_depth_test = true
+	_plate_mat.albedo_color = Color(1.0, 0.95, 0.72, 0.85)
 	if tool in ["champ", "friche"]:
 		g = Vector3(roundf(g.x), g.y, roundf(g.z))
 	if tool == "rampe" and _ramp_from != Vector2.INF:
@@ -1140,7 +1195,7 @@ func _show_brush(g: Vector3) -> void:
 		var ha := main.world.data.height(a.x, a.y)
 		var l := maxf(a.distance_to(b), 0.2)
 		var ok_ := absf(g.y - ha) > 0.6 and absf(g.y - ha) / l <= 0.66
-		_plate_mat.albedo_color = Color(0.42, 0.85, 0.62, 0.45) if ok_ else Color(1.0, 0.75, 0.38, 0.45)
+		_plate_mat.albedo_color = Color(0.36, 0.86, 0.60, 0.9) if ok_ else Color(1.0, 0.72, 0.32, 0.9)
 		var mid := Vector3((a.x + b.x) * 0.5, (ha + g.y) * 0.5 + 0.12, (a.y + b.y) * 0.5)
 		_plate.transform = Transform3D(Basis(Vector3.UP, atan2(b.x - a.x, b.y - a.y)) * Basis(Vector3.RIGHT, -atan2(g.y - ha, l)) * Basis.from_scale(Vector3(r * 2, 1, l)), mid)
 		return

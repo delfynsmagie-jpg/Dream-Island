@@ -24,7 +24,8 @@ func _build() -> void:
 func refresh() -> void:
 	super()
 	var m := Musee.members(tab)
-	_count.text = "%d / %d" % [m.filter(Musee.has).size(), m.size()]
+	var r := Musee.rank(tab)
+	_count.text = "%d / %d" % [Musee.count(tab), m.size()] + (", trophée de bronze à %d" % Musee.TROPHIES[tab][0] if r == 0 else (", trophée d'argent à %d" % Musee.TROPHIES[tab][1] if r == 1 else (", trophée d'or à %d" % Musee.TROPHIES[tab][2] if r == 2 else ", trophée d'or")))
 	_count.reset_size()
 	_layout()
 

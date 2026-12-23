@@ -1,0 +1,261 @@
+class_name Vehicules
+extends Systeme
+## Trottinette, vélo, rollers et skateboard : achat chez Ventôse, couleurs, mise en selle, sonnette.
+## Un véhicule tient dans la poche : on en descend tout seul dès que l'on a besoin de ses mains.
+
+const REPAINT := 30
+const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard"}
+
+var _shown: Array[Node3D] = []
+var _spots: Array = []
+var _m := 0.0                        ## mètres roulés, pas encore comptés
+var _bell := 0.0
+var _look := 0.0
+var _roll: AudioStreamPlayer
+
+
+# --- règles (sans affichage) ---------------------------------------------------------------------------------
+
+static func store() -> Dictionary:
+	return Jeu.state.get_or_add("vehicules", {"a": {}, "choix": ""})
+
+
+static func owned() -> Array:
+	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id))
+
+
+static func color_of(id: String) -> int:
+	return int(store().a.get(id, 0))
+
+
+static func current() -> String:
+	var c: String = store().choix
+	if store().a.has(c):
+		return c
+	return "" if owned().is_empty() else String(owned()[0])
+
+
+static func locked(id: String) -> int:
+	## Niveau à atteindre avant de pouvoir l'acheter, 0 s'il est déjà ouvert.
+	var n := int(Db.vehicules[id].niv)
+	return n if Jeu.level() < n and not Jeu.state.get("vitrine", false) else 0
+
+
+static func buy(id: String, color: int) -> String:
+	## Achète, ou repeint celui que l'on a déjà. « » si c'est fait, sinon la raison.
+	if store().a.has(id):
+		if color_of(id) == color:
+			return "C'est déjà sa couleur"
+		if int(Jeu.state.songes) < REPAINT:
+			return "Il manque %d songes" % (REPAINT - int(Jeu.state.songes))
+		Jeu.spend(REPAINT)
+		store().a[id] = color
+		return ""
+	if locked(id) > 0:
+		return "Disponible au niveau %d" % locked(id)
+	var price := int(Db.vehicules[id].prix)
+	if int(Jeu.state.songes) < price:
+		return "Il manque %d songes" % (price - int(Jeu.state.songes))
+	Jeu.spend(price)
+	store().a[id] = color
+	store().choix = id
+	Jeu.gain(20)
+	Jeu.stat("vehicules")
+	return ""
+
+
+# --- sur l'île -----------------------------------------------------------------------------------------------
+
+func _setup() -> void:
+	_roll = AudioStreamPlayer.new()
+	_roll.bus = "Effets" if AudioServer.get_bus_index("Effets") >= 0 else "Master"
+	add_child(_roll)
+
+
+func world_ready() -> void:
+	step_off()
+	refresh_button()
+
+
+func clear() -> void:
+	step_off()
+
+
+func riding() -> bool:
+	return main.player.ride.id != ""
+
+
+func refresh_button() -> void:
+	main.hud.set_ride("" if main.inside else current(), riding())
+
+
+func why_not() -> String:
+	if main.inside:
+		return "On roule dehors"
+	if main.race and main.race.running:
+		return "La course se fait à pied"
+	return ""
+
+
+func toggle(id := "") -> void:
+	## Bouton de l'écran : monte sur le véhicule choisi, ou en descend.
+	if riding() and (id == "" or id == main.player.ride.id):
+		step_off()
+		return
+	if main.mode != Main.Mode.JEU or main._busy:
+		return
+	var no := why_not()
+	if no != "":
+		Son.play("refus", -6.0)
+		main.hud.toast(no, Style.icon("verrou"))
+		return
+	if id != "":
+		store().choix = id
+	var k := current()
+	if k == "":
+		return
+	if main.player.sitting:
+		main._stand_up()
+	main.player.mount(k, color_of(k))
+	main.fx.burst("poussiere", main.player.global_position + Vector3(0, 0.1, 0), 5)
+	Son.play("sonnette" if k in ["velo", "trottinette"] else "poser", -7.0)
+	Settings.vibrate(20)
+	refresh_button()
+
+
+func step_off() -> void:
+	if main.player == null or main.player.ride == null or not riding():
+		return
+	main.player.dismount()
+	_roll.stop()
+	refresh_button()
+
+
+func tick(delta: float) -> void:
+	_look -= delta
+	if _look <= 0.0:
+		_look = 0.4
+		if main.hud._ride.visible != (current() != "" and not main.inside):
+			refresh_button()
+	if not riding():
+		return
+	if main.inside:
+		step_off()
+		return
+	var v: float = main.player.speed
+	# distance parcourue, comptée tous les dix mètres
+	_m += v * delta
+	if _m >= 10.0:
+		_m -= 10.0
+		Jeu.stat("roule", 10)
+	_rolling_sound(v, delta)
+	_bell -= delta
+	if v > 2.6 and _bell <= 0.0:
+		var who := main.folk.nearest(main.player.pos2() + main.player.dir * 2.0, 2.4)
+		if who and (who.pos2() - main.player.pos2()).dot(main.player.dir) > 0.4:
+			# un petit coup de sonnette à l'approche, et l'on se salue
+			_bell = 7.0
+			if main.player.ride.id in ["velo", "trottinette"]:
+				Son.play("sonnette", -6.0)
+			who.react("wave")
+
+
+func _rolling_sound(v: float, delta: float) -> void:
+	if _roll.stream == null:
+		_roll.stream = Son.stream("roule", true)
+	if not _roll.playing and v > 0.3:
+		_roll.volume_db = -60.0
+		_roll.play()
+	var hard: bool = main.walk.surface(main.player.global_position.x, main.player.global_position.z) in ["terre", "bois", "pierre"]
+	var want := -60.0 if v < 0.3 or main.player.jump_t >= 0.0 else lerpf(-32.0, -17.0, clampf(v / 6.0, 0.0, 1.0)) + (3.0 if hard else 0.0)
+	_roll.volume_db = lerpf(_roll.volume_db, want, 1.0 - exp(-delta * 9.0))
+	_roll.pitch_scale = clampf(0.72 + v * 0.075, 0.7, 1.4)
+	if _roll.volume_db < -52.0 and v < 0.3:
+		_roll.stop()
+
+
+# --- La Tortue pressée ---------------------------------------------------------------------------------------
+
+func menu(who: String) -> Array:
+	return [{"t": "Voir les véhicules", "vers": "action:vehicules"}] if who == "ventose" and Habitants.state(who) == "installe" else []
+
+
+func dialogue(n: String) -> bool:
+	if n != "vehicules":
+		return false
+	main.dialogue_panel(VehiculesPanel.new(), "Regarde loin devant, plie les genoux, et souris. Le reste, c'est du vent.")
+	return true
+
+
+func act(i: Interactable) -> bool:
+	if i.kind != "vehicule":
+		return false
+	Son.play("ui_ouvrir", -6.0)
+	var p := VehiculesPanel.new(i.data.id)
+	p.closed.connect(func() -> void:
+		if main.inside and main.room:
+			room_ready(main.room))
+	main._open_panel(p)
+	return true
+
+
+func room_ready(r: Interieur) -> void:
+	room_left()
+	if r == null or r.lieu != "garage":
+		return
+	var stands: Array = r.plan.props.filter(func(p: Array) -> bool: return p[0] == "podium")
+	var ids := Db.vehicules.keys()
+	for k in mini(stands.size(), ids.size()):
+		var p: Array = stands[k]
+		var at := Interieur.ORIGIN + Vector3(p[1], 0.17, p[2])
+		var n := model(ids[k], color_of(ids[k]))
+		n.position = at
+		n.scale = Vector3.ONE * 1.3
+		n.rotation.y = 0.8 * k
+		main.add_child(n)
+		_shown.append(n)
+		var f: Dictionary = Db.vehicules[ids[k]]
+		var i := Interactable.make("vehicule", Vector3(at.x, 0.4, at.z), 1.45, "%s : %d songes" % [f.nom, int(f.prix)] if not store().a.has(ids[k]) else "%s, à toi" % f.nom, "songe", {"id": ids[k]}, 1)
+		r.inter.add(i)
+		_spots.append([r, i])
+
+
+func room_left() -> void:
+	for n in _shown:
+		if is_instance_valid(n):
+			n.queue_free()
+	_shown.clear()
+	for s: Array in _spots:
+		if is_instance_valid(s[0]):
+			s[0].inter.remove(s[1])
+	_spots.clear()
+
+
+func _process(delta: float) -> void:
+	for n in _shown:
+		n.rotation.y += delta * 0.45
+
+
+static func model(id: String, color: int) -> Node3D:
+	## Le véhicule seul, pour les présentoirs et les vignettes.
+	var root := Node3D.new()
+	var spec: Dictionary = Db.vehicules[id]
+	var c: Array = spec["var"][posmod(color, spec["var"].size())]
+	var mat := Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur_jour": 0.35})
+	var add := func(n: String, p: Vector3, turn := 0.0) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = Modeles.mesh("vehicules", n)
+		mi.material_override = mat
+		mi.position = p
+		mi.rotation.y = turn
+		root.add_child(mi)
+	if id == "roller":
+		add.call("roller", Vector3(0.075, 0, -0.03), 0.12)
+		add.call("roller", Vector3(-0.075, 0, 0.04), -0.20)
+		return root
+	add.call(id, Vector3.ZERO)
+	for w: Array in spec.roues:
+		add.call(id + "_roue", Vector3(0, w[0], w[1]))
+	if spec.has("pedalier"):
+		add.call(id + "_pedalier", Vector3(0, spec.pedalier[0], spec.pedalier[1]))
+	return root

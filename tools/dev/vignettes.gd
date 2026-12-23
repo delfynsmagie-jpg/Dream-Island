@@ -50,6 +50,10 @@ func _ready() -> void:
 		await _furniture(only)
 	if "props" in what:
 		await _props(only)
+	if "batiments" in what:
+		await _buildings(only)
+	if "vehicules" in what:
+		await _vehicles(only)
 	print("VIGNETTES ", n)
 	get_tree().quit()
 
@@ -163,6 +167,82 @@ func _furniture(only: String) -> void:
 		var mid := (lo + hi) * 0.5
 		var at := r * mid.x + u * mid.y
 		await _shoot("res://assets/icons/objets/%s.png" % id, maxf(hi.x - lo.x, hi.y - lo.y) * 1.06, at, dir)
+
+
+func _vehicles(only: String) -> void:
+	## Chaque véhicule dans chaque couleur, pour la vitrine de Ventôse.
+	for id: String in Db.vehicules:
+		if only != "" and id != only:
+			continue
+		for c in Db.vehicules[id]["var"].size():
+			_clear()
+			var n := Vehicules.model(id, c)
+			root.add_child(n)
+			n.rotation.y = -0.95 if id != "roller" else -0.6
+			var bb := AABB()
+			for m: MeshInstance3D in n.get_children():
+				var one: AABB = n.transform * m.transform * m.mesh.get_aabb()
+				bb = one if bb.size == Vector3.ZERO else bb.merge(one)
+			await _shoot("res://assets/icons/objets/veh_%s_%d.png" % [id, c], maxf(bb.size.x, bb.size.y) * 1.22, bb.get_center(), Vector3(0.0, 0.42, 1.0), 176)
+
+
+func _buildings(only: String) -> void:
+	## Vignette de chaque bâtiment et de chaque pont, pour le mode construction.
+	var pts: Dictionary = Db.points
+	var list := []
+	for b: String in Db.batiments:
+		if b != "maison":
+			list.append(b)
+	for b: String in list + Terrain.PONTS.keys():
+		if only != "" and not b.contains(only):
+			continue
+		_clear()
+		var bridge := Terrain.PONTS.has(b)
+		var bb := AABB()
+		var mat: ShaderMaterial
+		if bridge:
+			mat = Modeles.objet({"teinte_a": Color("#e58a72"), "teinte_b": Color("#b98a5e"), "teinte_c": Color("#ffe3a0"), "lueur_jour": 0.4})
+		else:
+			var c: Array = pts[b]["var"][0]
+			mat = Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur_jour": 0.35})
+		for m: String in ([b] if bridge else Modeles.all("bat_" + b)):
+			if m.ends_with("_ombre"):
+				continue
+			var mi := MeshInstance3D.new()
+			mi.mesh = Modeles.mesh("terrain" if bridge else "bat_" + b, m)
+			mi.material_override = mat
+			if m == "helice":
+				mi.position = Vector3(0, pts.loisirs.helice[1], 0)
+			elif m == "train":
+				mi.position = Vector3(-1.0, 0, pts.gare.voie)
+			root.add_child(mi)
+			if m not in ["train"]:
+				var one := mi.mesh.get_aabb()
+				one.position += mi.position
+				bb = one if bb.size == Vector3.ZERO else bb.merge(one)
+		var dir := Vector3(0.42, 0.34, 1.0) if not bridge else Vector3(0.7, 0.62, 1.0)
+		var f := -dir.normalized()
+		var r := f.cross(Vector3.UP).normalized()
+		var u := r.cross(f)
+		var lo := Vector2(INF, INF)
+		var hi := -lo
+		for k in 8:
+			var p := bb.get_endpoint(k)
+			var q := Vector2(p.dot(r), p.dot(u))
+			lo = lo.min(q)
+			hi = hi.max(q)
+		var mid := (lo + hi) * 0.5
+		cam.far = 200.0
+		cam.near = 0.1
+		cam.size = maxf(hi.x - lo.x, hi.y - lo.y) * 0.96
+		cam.look_at_from_position(r * mid.x + u * mid.y + dir.normalized() * 40.0, r * mid.x + u * mid.y)
+		for i in 3:
+			await get_tree().process_frame
+		var im := vp.get_texture().get_image()
+		im.convert(Image.FORMAT_RGBA8)
+		im.resize(176, 176, Image.INTERPOLATE_LANCZOS)
+		im.save_png(ProjectSettings.globalize_path("res://assets/icons/objets/%s.png" % (b if bridge else "bat_" + b)))
+		n += 1
 
 
 func _props(only: String) -> void:

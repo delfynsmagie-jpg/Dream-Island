@@ -11,6 +11,18 @@ uniform vec4 hat_plane = vec4(0.0, 1.0, 0.0, 10.0);
 varying vec3 hp;
 
 void vertex() {
+	if (hat_plane.w < 5.0) {
+		// juste sous le bord du chapeau, les cheveux se tassent : ils ne traversent plus le tissu
+		float s = dot(VERTEX, hat_plane.xyz) - hat_plane.w;
+		float y = (VERTEX.y - 0.220) / 0.206;
+		float k = sqrt(max(1.0 - y * y, 0.02));                  // tour de tête à cette hauteur
+		vec2 q = VERTEX.xz - vec2(0.0, 0.004);
+		float r = length(q / (vec2(0.224, 0.206) * k + 0.0125));
+		float t = smoothstep(-0.075, -0.016, s);
+		if (r > 1.0) {
+			VERTEX.xz = mix(q, q / r, t) + vec2(0.0, 0.004);
+		}
+	}
 	hp = VERTEX;
 }
 

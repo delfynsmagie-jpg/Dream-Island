@@ -12,15 +12,46 @@ const STEPS := [
 	[50, 1200, "tableau_ciel", "Cinquante pièces ! J'ai dû m'asseoir. Puis me relever, parce que j'étais assis sur un trilobite."],
 	[67, 3000, "aquarium", "Tout. Il ne manque plus rien. J'ai éteint les lumières et je suis resté là, à écouter. Merci."],
 ]
+## pièces exposées pour gagner le trophée de bronze, d'argent et d'or de chaque salle
+const TROPHIES := {"poisson": [8, 18, 31], "insecte": [6, 14, 24], "fossile": [4, 8, 12]}
+const METALS := ["bronze", "argent", "or"]
 const WATER := Rect2(-1.38, 0.92, 2.76, 1.16)      ## espace de nage dans le grand aquarium
 
 var _nodes: Array = []
 var _fish: Array = []                ## [{n, a, w, c, y, z, sol}]
 var _t := 0.0
+var _t2 := 0.0
 
 
 static func has(id: String) -> bool:
 	return Jeu.state.musee.has(id)
+
+
+static func count(kind: String) -> int:
+	return members(kind).filter(has).size()
+
+
+static func rank(kind: String) -> int:
+	## Trophée le plus haut déjà mérité : 0 (aucun) à 3 (or).
+	var n := count(kind)
+	return TROPHIES[kind].filter(func(t: int) -> bool: return n >= t).size()
+
+
+static func claim() -> Array:
+	## Trophées gagnés depuis la dernière fois : ils arrivent dans la réserve, prêts à être posés.
+	var won: Dictionary = Jeu.state.get_or_add("trophees", {})
+	var out := []
+	for kind: String in TROPHIES:
+		for r in rank(kind):
+			out.append("trophee_%s_%d" % [kind, r + 1])
+	if Jeu.state.musee.size() >= members("poisson").size() + members("insecte").size() + members("fossile").size():
+		out.append("trophee_musee")
+	out = out.filter(func(id: String) -> bool: return not won.has(id))
+	for id: String in out:
+		won[id] = Clock.day
+		Jeu.state.reserve[id] = Jeu.stored(id) + 1
+		Jeu.gain(25)
+	return out
 
 
 static func members(kind: String) -> Array:
@@ -115,6 +146,17 @@ func act(i: Interactable) -> bool:
 
 # --- salles --------------------------------------------------------------------------------------------------------------
 
+func tick(delta: float) -> void:
+	_t2 -= delta
+	if _t2 > 0.0 or Jeu.away() or Jeu.state.get("vitrine", false):
+		return
+	_t2 = 0.7
+	for id: String in claim():
+		Son.play("succes", -3.0)
+		main.news.push("%s !" % Db.item_name(id), Db.icon(id), [[Style.icon("coffre"), "Il t'attend dans la réserve, pour l'exposer chez toi"], [Style.icon("musee"), "Quasar en garde un double au musée"]], Color.WHITE, 6.0)
+		main.save()
+
+
 func room_ready(r: Interieur) -> void:
 	room_left()
 	if r.lieu == "musee":
@@ -152,6 +194,19 @@ func show_all(r: Interieur) -> void:
 		if has(old[k]) and k < stands.size():
 			_stand(old[k], stands[k])
 	_dreamer(r)
+	_trophies(r)
+
+
+func _trophies(r: Interieur) -> void:
+	## Sur le buffet de l'entrée : le plus beau trophée de chaque salle.
+	var t: Array = r.plan.get("trophees", [])
+	if t.is_empty():
+		return
+	var base := Transform3D(Basis(Vector3.UP, deg_to_rad(t[3])), Interieur.ORIGIN + Vector3(t[0], t[1], t[2]))
+	var kinds := TROPHIES.keys()
+	for k in kinds.size():
+		if rank(kinds[k]) > 0:
+			_add("trophee_%s_%d" % [kinds[k], rank(kinds[k])], base * Transform3D(Basis.IDENTITY, Vector3((k - 1) * 0.42, 0, 0)), 0.92)
 
 
 func _add(id: String, at: Transform3D, s: float) -> MeshInstance3D:

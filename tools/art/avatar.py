@@ -5,6 +5,7 @@ Sorties :
   assets/models/avatar_head.glb  pieces rigides fixees a la tete (origine = os Head)
 Les couleurs de sommets des vetements sont des masques : R = lisere, G = detail clair, B = detail fonce.
 """
+import json
 import os
 import sys
 
@@ -170,7 +171,22 @@ def body_skin():
     segs = {**{k: v for k, v in SEG_ALL.items() if k not in ("Hips", "Spine")},
             "Neck": ((0, 0.585, 0), (0, 0.625, 0), 0.045), "Head": ((0, 0.655, 0), (0, 0.70, 0), 0.045),
             "Chest": ((0, 0.50, 0), (0, 0.555, 0), 0.07)}
+    m.uv2 = np.stack(limb_params(m.v), 1).astype(F32) + 1.0; arm_, leg_ = m.v[:, 0] ** 2 > 0.0081, m.v[:, 1] < 0.36
+    m.uv2[~(arm_ & ~leg_ & (m.v[:, 1] < 0.60)), 0] = 0; m.uv2[~leg_ | (np.abs(m.v[:, 0]) > 0.125), 1] = 0
     return skin(m, RIG, segs, 5)
+
+
+def limb_params(v):
+    """Position le long du bras (0 epaule, 1 poignet) et de la jambe (0 hanche, 1 cheville)."""
+    q = np.asarray(v, float).copy(); q[:, 0] = np.abs(q[:, 0]); a, l = WR - SH, AN - HIP
+    return (q - SH) @ a / (a @ a), (q - HIP) @ l / (l @ l)
+
+
+def coverage(ms):
+    """Jusqu'ou un vetement couvre les bras et les jambes, et d'ou part une chaussure."""
+    v = np.concatenate([m.v for m in ms]); j = np.concatenate([m.j[np.arange(len(m.v)), np.argmax(m.w, 1)] for m in ms]); names = np.array(RIG.names)[j]; ta, tl = limb_params(v)
+    a = np.array([("Arm" in n or "Hand" in n) for n in names]); l = np.array([("Leg" in n or "Foot" in n) for n in names])
+    return [round(float(np.percentile(ta[a], 98)), 3) if a.sum() > 30 else 0.0, round(float(np.percentile(tl[l], 97)), 3) if l.sum() > 30 else 0.0, round(float(np.percentile(tl[l], 4)), 3) if l.sum() > 30 else 9.0]
 
 
 HC = np.array([0, 0.845, 0.004]); HR = np.array([0.224, 0.206, 0.206])
@@ -863,9 +879,12 @@ def main():
     sk, base = g.skeleton(RIG)
     stats = {}
 
+    cover = {}
+
     def add(name, ms):
         ms = join(ms); stats[name] = sum(m.tris() for m in ms)
         g.node(name, g.mesh(name, ms), skin=sk)
+        if name != "body": cover[name] = coverage(ms)
     add("body", body_skin())
     for k, v in tops().items(): add("top_" + k, v)
     for k, v in bottoms().items(): add("bottom_" + k, v)
@@ -873,6 +892,8 @@ def main():
     for k, v in worn_accessories().items(): add("acc_" + k, v)
     build_animations(g, RIG, base, scale=1.0)
     g.save(os.path.join(OUT, "avatar_body.glb"))
+    cover["bottom_jupe"][1] = cover["top_robe"][1] = 0.55                         # une jupe cache le haut des jambes sans les suivre
+    json.dump(cover, open(os.path.join(OUT, "..", "..", "data", "couvertures.json"), "w"), indent=1)
 
     g = GLB()
     off = -np.array([0, 0.625, 0])  # reference de modelisation de la tete

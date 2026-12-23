@@ -217,7 +217,7 @@ jobs:
         run: |
           NOM=$(grep -oP 'config/name="\K[^"]+' project.godot)
           {
-            echo "Prototype jouable de « $NOM » pour Android."
+            echo "Version d'essai de « $NOM » pour Android."
             echo
             echo "**Installer :** touche \`island-crossing.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation."
             echo

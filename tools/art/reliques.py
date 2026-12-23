@@ -110,6 +110,58 @@ def s_voeux():
     return ms + [St(0.10, 0, 0.22, 0, 1, None, 0.05, Rz(12), glow=1.0)] + [Sp(0.014, 0.014, 0.014, np.cos(a) * 0.09, y, np.sin(a) * 0.09, 1, None, 6, 4, glow=1.0) for a, y in ((0.4, 0.12), (2.2, 0.31), (4.1, 0.15), (5.2, 0.29))]
 
 
+# ------------------------------------------------------------------------------------------------ trophees du musee
+def socle_t(rang):
+    """Deux marches de bois et une plaque ; l'or ajoute des lauriers."""
+    r = 0.17 + 0.02 * rang; ms = [Cy(r, r * 0.96, 0.07, 0, 0, 0, 2, None, 22), Cy(r * 0.82, r * 0.78, 0.06, 0, 0.07, 0, 2, None, 22), Cy(r * 0.70, r * 0.70, 0.022, 0, 0.128, 0, 0, None, 22)]
+    pl = B(0.13, 0.036, 0.012, 0, 0.018, r * 0.965, 0, r=0.004); ms.append(pl); ms.append(St(0.013, 0, 0.036, r * 0.99, 1, None, 0.006))
+    if rang == 3:
+        for s in (-1, 1):
+            q = [(s * (0.05 + 0.155 * np.sin(a)), 0.17 + 0.20 - 0.20 * np.cos(a), -0.075) for a in np.linspace(0.05, 2.1, 9)]; ms.append(Tu(q, 0.0085, 0, seg=6))
+            for k in range(1, 8): x, y, z = q[k]; ms += [Sp(0.016, 0.034, 0.010, x + s * 0.018, y + 0.016, z, 0, None, 7, 5), Sp(0.014, 0.028, 0.009, x - s * 0.018, y + 0.014, z, 1, None, 7, 5)]
+    return ms, 0.15
+
+
+def t_poisson(rang):
+    """Un poisson bondit au-dessus d'une vague."""
+    ms, y = socle_t(rang); k = 0.80 + 0.14 * rang; a = np.linspace(-1.05, 1.0, 13); P = np.array([(np.sin(t) * 0.165 * k, y + (0.075 + np.cos(t) * 0.165) * k, 0) for t in a]); e = np.sin(np.linspace(0.12, PI - 0.05, 13)) ** 0.7
+    c = Tu([tuple(p) for p in P], list(0.012 + 0.052 * k * e), 0, seg=12); c.v[:, 2] *= 0.62; c.recompute_normals(); ms.append(c); q = P[0]; d = np.array([-np.cos(a[0]), np.sin(a[0]) * -1 * -1, 0]); 
+    for s in (0.55, -0.55): b = np.arctan2(-0.62, -0.78) + s; ms.append(Tu([tuple(q), tuple(q + np.array([np.cos(b), np.sin(b), 0]) * 0.045 * k), tuple(q + np.array([np.cos(b), np.sin(b), 0]) * 0.095 * k)], [0.010, 0.022 * k, 0.006], 1, seg=8, n=6))
+    top = P[6]; ms += [M_.Ex([(-0.066 * k, 0.034 * k), (-0.052 * k, 0.098 * k), (-0.020 * k, 0.092 * k), (0.020 * k, 0.066 * k), (0.052 * k, 0.032 * k), (0.0, 0.020 * k)], 0.014, top[0], top[1], 0, 2, bevel=0.004), Tu([(P[5][0], y - 0.01, -0.004), (P[5][0] - 0.010, y + 0.07 * k, -0.004), (P[5][0], P[5][1] - 0.030 * k, 0)], 0.0085, 0, seg=7, n=7)] + [Sp(0.011 * k, 0.011 * k, 0.007, P[10][0] + 0.006, P[10][1] + 0.014 * k, s * 0.031 * k, 0, H("#3B3560"), 7, 5) for s in (-1, 1)] + [Sp(0.030 * k, 0.016 * k, 0.008, P[7][0], P[7][1] - 0.010 * k, s * 0.040 * k, 1, None, 8, 5) for s in (-1, 1)]
+    for j in range(5): b = -1.9 + j * 0.95; ms.append(Tu([(np.cos(b) * 0.075 * k, y - 0.012, np.sin(b) * 0.055 * k), (np.cos(b) * 0.088 * k, y + 0.042 * k, np.sin(b) * 0.066 * k), (np.cos(b) * 0.056 * k, y + 0.070 * k, np.sin(b) * 0.040 * k)], [0.024 * k, 0.017 * k, 0.005], 1, seg=8, n=7))
+    return ms
+
+
+def t_insecte(rang):
+    """Un papillon s'envole d'une tige."""
+    ms, y = socle_t(rang); k = 0.80 + 0.14 * rang; c = np.array([0, y + 0.235 * k, 0.012]); ms += [Tu([(0, y - 0.01, 0), (0.024, y + 0.09 * k, 0.0), tuple(c - (0, 0.055 * k, 0))], 0.0085, 0, seg=7, n=8), Sp(0.012 * k, 0.060 * k, 0.012 * k, *c, 0, None, 9, 8), Sp(0.017 * k, 0.017 * k, 0.017 * k, c[0], c[1] + 0.068 * k, c[2], 0, None, 9, 7)]
+    ms += [Tu([(0.004 * s, c[1] + 0.078 * k, c[2]), (0.026 * s * k, c[1] + 0.120 * k, c[2] + 0.004), (0.050 * s * k, c[1] + 0.128 * k, c[2] + 0.008)], 0.0036, 0, seg=5, n=6) for s in (-1, 1)] + [Sp(0.0075, 0.0075, 0.0075, 0.050 * s * k, c[1] + 0.128 * k, c[2] + 0.008, 1, None, 6, 4) for s in (-1, 1)]
+    up = [(0.006, 0.000), (0.050, 0.110), (0.110, 0.150), (0.160, 0.140), (0.168, 0.090), (0.140, 0.030), (0.080, -0.008), (0.020, -0.016)]; dn = [(0.008, -0.006), (0.070, -0.012), (0.120, -0.034), (0.128, -0.080), (0.100, -0.118), (0.062, -0.110), (0.030, -0.070)]
+    for s in (-1, 1):
+        for poly, z in ((up, 0), (dn, 1)):
+            w = M_.Ex([(x * k, v * k) for x, v in poly][::1], 0.013, 0, 0, 0, z + 1, bevel=0.004); w.transform(T(*c) @ Ry(-20 * s) @ (np.diag([s, 1, 1, 1]).astype(float)))
+            ms.append(w)
+        for x, v, r in ((0.112, 0.098, 0.021), (0.084, -0.066, 0.017)): b = Sp(r * k, r * k, 0.011, 0, 0, 0, 1 if v > 0 else 0, None, 10, 6); b.transform(T(*c) @ Ry(-20 * s) @ T(s * x * k, v * k, 0)); ms.append(b)
+    return ms
+
+
+def t_fossile(rang):
+    """Une ammonite dressee, aux cotes bien marquees."""
+    ms, y = socle_t(rang); k = 0.80 + 0.14 * rang; n = 60; t = np.linspace(0, 1, n); a = 1.0 - t * 2 * PI * 2.35; R = (0.118 * np.exp(-1.55 * t) + 0.004) * k; w = 0.052 * np.exp(-1.45 * t) * k * (1 + 0.10 * np.cos(t * 2 * PI * 26)); c = np.array([0, y + 0.150 * k, 0])
+    ms.append(Tu([tuple(c + (np.cos(x) * r, np.sin(x) * r, 0)) for x, r in zip(a, R)], list(w), 0, seg=11)); ms += [Sp(0.020 * k, 0.020 * k, 0.030 * k, *c, 1, None, 9, 7), Tu([(-0.05, y - 0.01, 0), (0, y + 0.018, 0), (0.05, y - 0.01, 0)], 0.022, 0, seg=8, n=7)]; p = c + (np.cos(1.0) * R[0], np.sin(1.0) * R[0], 0); ms.append(Sp(0.040 * k, 0.040 * k, 0.050 * k, *p, 1, None, 11, 8)); return ms
+
+
+def t_musee():
+    """La grande coupe du conservateur : tout le musee reuni."""
+    ms = [Cy(0.27, 0.26, 0.09, 0, 0, 0, 2, None, 26), Cy(0.22, 0.21, 0.08, 0, 0.09, 0, 2, None, 26), Cy(0.185, 0.185, 0.03, 0, 0.165, 0, 0, None, 26), La([(0, 0), (0.090, 0), (0.040, 0.05), (0.034, 0.12), (0.070, 0.16), (0.190, 0.27), (0.232, 0.42), (0.238, 0.52), (0.252, 0.545), (0.222, 0.545), (0.205, 0.42), (0, 0.24)], 0, 0.19, 0, 0, None, seg=28)]
+    ms += [Tu([(s * 0.222, 0.66, 0), (s * 0.350, 0.68, 0), (s * 0.345, 0.50, 0), (s * 0.165, 0.45, 0)], 0.018, 0, seg=8, n=14) for s in (-1, 1)] + [St(0.105, 0, 0.555, 0.222, 1, None, 0.04, glow=0.5), St(0.15, 0, 0.90, 0, 0, None, 0.08, glow=0.6), Sp(0.200, 0.030, 0.200, 0, 0.700, 0, 1, None, 20, 6, glow=0.4)]
+    return ms + [Sp(0.020, 0.020, 0.020, np.cos(b) * 0.215, 0.105, np.sin(b) * 0.215, 1, None, 7, 5) for b in np.linspace(0, 2 * PI, 11)[:-1]]
+
+
+METAUX = [("bronze", "de bronze", ["#C98652", "#F2C9A0", "#6E4B3A"]), ("argent", "d'argent", ["#C9CEDA", "#FFFFFF", "#4B4A6C"]), ("or", "d'or", ["#F2B73A", "#FFE9A8", "#6E3F4E"])]
+TROPHEES = {"poisson": (t_poisson, "Trophée %s du pêcheur", "Le poisson a posé sans bouger. Enfin, presque."), "insecte": (t_insecte, "Trophée %s de l'entomologiste", "Il bat des ailes dès que tu regardes ailleurs."), "fossile": (t_fossile, "Trophée %s du chercheur d'os", "Il a attendu ce moment pendant cent millions d'années.")}
+
+
 L = lambda y, e, d, c: dict(lum=[0, y, 0, e, d, c])
 OBJETS = {
     "relique_conque": (conque, "Conque du Rêveur", "f", "deco", "partout", [["#F6C9D6", "#FFF3E6", "#E9927E"], ["#BFE3F2", "#FFFFFF", "#7FB9D9"], ["#E3D4FF", "#FFF6FF", "#A48AD6"]], 13, "Colle ton oreille : ce n'est pas la mer. C'est quelqu'un qui dort bien.", dict(rond=True, **L(0.5, 0.4, 2.6, "#ffd9e4"))),
@@ -126,11 +178,17 @@ OBJETS = {
 }
 
 
+for _k, (_f, _n, _d) in TROPHEES.items():
+    for _r, (_m, _de, _v) in enumerate(METAUX): OBJETS["trophee_%s_%d" % (_k, _r + 1)] = ((lambda f=_f, r=_r + 1: f(r)), _n % _de, "m", "deco", "partout", [_v, [_v[0], _v[1], "#8A5A3B"]], 1, _d, dict(rond=True))
+OBJETS["trophee_musee"] = (t_musee, "Grande coupe du musée", "f", "deco", "partout", [["#F2B73A", "#FFE9A8", "#6E5FA8"], ["#F2B73A", "#FFFFFF", "#8A5A3B"]], 1, "Quasar l'a fait graver. Il a pleuré sur le graveur.", dict(rond=True, **L(0.7, 0.8, 3.2, "#ffe0a0")))
+
+
 def main():
+    sys.path.insert(0, os.path.join(ROOT, "tools", "contenu")); from progression import tot        # catalogue deja au rythme du jeu
     p = os.path.join(ROOT, "data/meubles.json"); base = json.load(open(p)); out = base["objets"]; ms = {}
     for iid, (fn, nom, gen, cat, lieu, var, niv, desc, ex) in OBJETS.items():
         m = finish(fn()); size, h = measure(m); ms[iid] = m; size = [max(s, 0.3) for s in size]
-        d = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb="reliques", taille=size, h=h, prix=0, niv=niv, recette={}, var=var, desc=desc, exclu=True); d.update(ex); out[iid] = d
+        d = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb="reliques", taille=size, h=h, prix=0, niv=tot(niv) if base.get("rythme") else niv, recette={}, var=var, desc=desc, exclu=True); d.update(ex); out[iid] = d
     print(save_static(os.path.join(ROOT, "assets/models/meubles_reliques.glb"), ms)); json.dump(base, open(p, "w"), ensure_ascii=False, indent=1); print(len(out), "objets")
 
 

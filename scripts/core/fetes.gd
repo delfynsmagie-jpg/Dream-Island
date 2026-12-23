@@ -18,13 +18,13 @@ static func birthday(day := -1) -> String:
 	## Habitant dont c'est l'anniversaire, ou « ».
 	if Saison.real() and day < 0:
 		var d := Saison.date()
-		for id: String in Db.habitants:
+		for id: String in Habitants.present():
 			var a: Array = Db.habitants[id].anniversaire
 			if int(a[0]) == int(d.month) and int(a[1]) == int(d.day):
 				return id
 		return ""
 	var y := Saison.year_day(day)
-	for id: String in Db.habitants:
+	for id: String in Habitants.present():
 		if int(Db.habitants[id].get("anniv_jeu", 0)) == y:
 			return id
 	return ""

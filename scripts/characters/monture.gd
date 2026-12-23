@@ -1,0 +1,138 @@
+class_name Monture
+extends Node3D
+## Un véhicule et sa posture : modèle, roues qui tournent, pédales, inclinaison dans les virages.
+## Le même nœud sert au joueur et à ses amis en multijoueur.
+
+const LEAN_MAX := 0.34
+
+static var _taught := false
+
+var avatar: Avatar
+var id := ""
+var spec := {}
+var speed := 0.0
+var turning := 0.0                   ## vitesse de rotation, en radians par seconde
+var pushing := false                 ## le joueur accélère
+
+var _wheels: Array[MeshInstance3D] = []
+var _crank: MeshInstance3D
+var _boots: Array[Node3D] = []
+var _spin := 0.0
+var _lean := 0.0
+var _beat := 0.0
+
+
+static func teach(a: Avatar) -> void:
+	## Ajoute les postures de conduite aux animations de l'avatar (une seule fois : la bibliothèque est partagée).
+	var lib := a.anim.get_animation_library("")
+	if _taught and lib.has_animation("trott"):
+		return
+	var inst: Node = load("res://assets/models/conduite.glb").instantiate()
+	var from: AnimationLibrary = (inst.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer).get_animation_library("")
+	for n in from.get_animation_list():
+		if not lib.has_animation(n):
+			lib.add_animation(n, from.get_animation(n))
+	inst.free()
+	_taught = true
+
+
+func ride(k: String, color := 0) -> void:
+	get_off()
+	id = k
+	spec = Db.vehicules[k]
+	teach(avatar)
+	var c: Array = spec["var"][posmod(color, spec["var"].size())]
+	var mat := Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur_jour": 0.35})
+	if k == "roller":
+		avatar.show_shoes(false)
+		for bone: String in ["LeftFoot", "RightFoot"]:
+			var at := BoneAttachment3D.new()
+			avatar.skeleton.add_child(at)
+			at.bone_name = bone
+			var rest: Vector3 = avatar.skeleton.get_bone_global_rest(avatar.skeleton.find_bone(bone)).origin
+			at.add_child(_piece("roller", mat, Vector3(0, -rest.y - float(spec.h), 0)))
+			_boots.append(at)
+	else:
+		add_child(_piece(k, mat))
+		for w: Array in spec.roues:
+			var r := _piece(k + "_roue", mat, Vector3(0, w[0], w[1]))
+			_wheels.append(r)
+			add_child(r)
+		if spec.has("pedalier"):
+			_crank = _piece(k + "_pedalier", mat, Vector3(0, spec.pedalier[0], spec.pedalier[1]))
+			add_child(_crank)
+	_lean = 0.0
+	_pose(0.0)
+
+
+func _piece(n: String, mat: Material, p := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = Modeles.mesh("vehicules", n)
+	mi.material_override = mat
+	mi.position = p
+	mi.layers = 1 | 4
+	return mi
+
+
+func get_off() -> void:
+	if id == "":
+		return
+	id = ""
+	for c in get_children():
+		c.queue_free()
+	for b in _boots:
+		b.queue_free()
+	_boots.clear()
+	_wheels.clear()
+	_crank = null
+	avatar.show_shoes(true)
+	avatar.transform = Transform3D.IDENTITY
+	transform = Transform3D.IDENTITY
+	avatar.play_loop("idle", 0.2)
+
+
+func roll(delta: float) -> void:
+	## À chaque image, une fois la vitesse connue.
+	if id == "":
+		return
+	_spin += speed * delta / maxf(float(spec.get("rayon", 0.03)), 0.02)
+	for w in _wheels:
+		w.rotation.x = _spin
+	var k := clampf(speed / float(spec.v), 0.0, 1.0)
+	_lean = lerpf(_lean, clampf(-turning * k * 0.17, -LEAN_MAX, LEAN_MAX), 1.0 - exp(-delta * 7.0))
+	_animate(delta, k)
+	_pose(_lean)
+
+
+func _pose(lean: float) -> void:
+	## Le véhicule et son pilote penchent ensemble autour du contact avec le sol.
+	var tilt := Transform3D(Basis(Vector3.BACK, lean), Vector3.ZERO)
+	transform = tilt
+	avatar.transform = tilt * Transform3D(Basis.IDENTITY, Vector3(0, float(spec.h), 0))
+
+
+func _animate(delta: float, k: float) -> void:
+	if avatar.in_action():
+		return
+	_beat += delta
+	var n := ""
+	var rate := 1.0
+	match id:
+		"velo":
+			n = "velo" if pushing or k > 0.75 else "velo_libre"
+			rate = clampf(0.45 + k * 0.75, 0.5, 1.2)
+		"roller":
+			n = "patin" if pushing and speed > 0.4 else "patin_repos"
+			rate = clampf(0.65 + k * 0.45, 0.7, 1.1)
+		_:
+			# deux poussées pour prendre de la vitesse, puis une de temps en temps
+			var push := pushing and (k < 0.80 or fmod(_beat, 2.6) < 0.8)
+			var stem := "trott" if id == "trottinette" else "skate"
+			n = stem + "_pousse" if push else stem
+			rate = clampf(0.8 + k * 0.35, 0.8, 1.15) if push else 1.0
+	avatar.play_loop(n, 0.22, rate)
+	if _crank and String(avatar.anim.current_animation) == "velo":
+		var l := avatar.anim.current_animation_length
+		_crank.rotation.x = lerp_angle(_crank.rotation.x, avatar.anim.current_animation_position / l * TAU, 1.0 - exp(-delta * 30.0))
+	elif _crank:
+		_crank.rotation.x = lerp_angle(_crank.rotation.x, 0.6, 1.0 - exp(-delta * 10.0))

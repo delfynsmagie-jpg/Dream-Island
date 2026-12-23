@@ -2,15 +2,22 @@ extends Node
 ## Place le joueur et la caméra dans la vraie partie, puis photographie (contrôle visuel rapide).
 ## godot --path . res://tools/dev/regard.tscn -- dossier=/tmp/regard vues='[[x,z,yaw,pitch,dist,heure],…]' qualite=1
 ## Une vue de huit nombres place la caméra librement : [x, y, z, vers x, y, z, heure, angle].
+## plus='[["chez_caramel", x, z, angle, couleur], …]' ajoute des bâtiments, persos='[["caramel", x, z, angle], …]' des habitants.
 
 func _ready() -> void:
 	var out := "/tmp/regard"
 	var views: Array = []
+	var more: Array = []
+	var folks: Array = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("dossier="):
 			out = a.trim_prefix("dossier=")
 		elif a.begins_with("vues="):
 			views = JSON.parse_string(a.trim_prefix("vues="))
+		elif a.begins_with("plus="):
+			more = JSON.parse_string(a.trim_prefix("plus="))
+		elif a.begins_with("persos="):
+			folks = JSON.parse_string(a.trim_prefix("persos="))
 		elif a.begins_with("qualite="):
 			Settings.values.quality = int(a.trim_prefix("qualite="))
 	Settings.values.quality_auto = false
@@ -29,7 +36,40 @@ func _ready() -> void:
 	main.mode = Main.Mode.CINEMATIQUE
 	main.player.visible = true
 	main.cam.clear_shot(true)
+	for b: Array in more:
+		Jeu.monde.batiments[b[0]] = {"b": b[0], "x": b[1], "z": b[2], "r": b[3], "v": int(b[4]), "j": 0}
+		main.batiments.put(b[0])
+		main.world.refresh_grass(Vector2(b[1], b[2]), 6.0)
+	for p: Array in folks:
+		var r := HabitantRig.new()
+		main.world.add_child(r)
+		r.build(Db.habitants[p[0]])
+		r.dress(Saison.of())
+		r.position = main.world.ground_pos(p[1], p[2])
+		r.rotation_degrees.y = p[3]
+		r.set_expression("content")
+		r.play_loop("idle", 0.0)
 	for i in views.size():
+		if views[i] is String:             # « chez_caramel » : l'intérieur, avec son habitant
+			Clock.hour = 12.8
+			var w := Habitants.keeper(views[i])
+			if w != "":
+				Jeu.state.habitants[w] = {"etat": "installe", "jour": 1}
+				Jeu.set_flag("rencontre_" + w)
+				if not main.folk.all.has(w):
+					main.folk._spawn(w)
+				if w != "aubin":
+					main.folk.all[w].home = Db.habitants[w].lieu
+			if main.folk.all.has(w) and w != "aubin":
+				main.folk.all[w].place_for_hour()
+				main.folk.all[w]._vanish()
+			main._enter_room_now(views[i])
+			for k in 40:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/%02d.png" % [out, i])
+			main._leave_room_now()
+			continue
 		var v: Array = views[i]
 		if v.size() >= 8:
 			Clock.hour = v[6]

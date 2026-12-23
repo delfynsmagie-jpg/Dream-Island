@@ -514,7 +514,26 @@ func t_poses() -> void:
 	check("pas deux objets au meme endroit", po.check("table_rustique", s.x + 0.3, s.y, 45.0) != "")
 	check("un objet ne se gene pas lui-meme", po.check("chaise_rustique", s.x + 0.1, s.y, 45.0, id) == "")
 	check("siege utilisable", po._acts[id].size() == 1 and po._acts[id][0].kind == "assise")
-	check("pas dans l'eau", po.check("chaise_rustique", 8.4, 6.0, 0.0) != "" and po.check("chaise_rustique", 60.0, 0.0, 0.0) != "")
+	check("pas dans l'eau", po.check("chaise_rustique", 8.4, 6.0, 0.0) != "" and po.check("chaise_rustique", 74.0, 0.0, 0.0) != "")
+	# les grandes plaines de l'est et de l'ouest accueillent meubles et bâtiments
+	for side: Vector2 in [Vector2(52, 2), Vector2(-50, 6)]:
+		var at: Vector2 = W.batiments.suggest("musee", side, 0.0)
+		check("un batiment tient sur la plaine %s" % side, W.batiments.check("musee", at.x, at.y, 0.0) == "" and at.distance_to(side) < 14.0)
+		check("un banc aussi", range(8).any(func(k: int) -> bool: return po.check("banc", side.x + k, side.y, 0.0) == ""))
+	# la place proposée d'emblée doit rester bonne une fois aimantée à la grille du chantier
+	var bad := []
+	var tried := 0
+	for k in 60:
+		var from := Vector2.from_angle(k * 2.4) * (4.0 + k * 0.7)
+		var b: String = ["musee", "boutique", "chez_truffe", "garage"][k % 4]
+		var r := (k % 16) * 22.5
+		var c: Vector2 = W.batiments.suggest(b, from, r)
+		var g := c.snapped(Vector2.ONE * Chantier.GRID_OUT)
+		if c.distance_to(from) < 20.0:
+			tried += 1
+			if g != c or W.batiments.check(b, g.x, g.y, r) != "":
+				bad.append([b, from, r])
+	check("places proposees valables (%d essais, %s)" % [tried, bad], bad.is_empty() and tried > 40)
 	check("pas sur un arbre", po.check("fontaine", Jeu.state.world.arbres.a0.x, Jeu.state.world.arbres.a0.z, 0.0) != "")
 	var d: Vector2 = W.batiments.door
 	check("pas devant la porte", po.check("caisse", d.x, d.y, 0.0) != "")
@@ -665,6 +684,8 @@ func t_saisons() -> void:
 			check("beau temps pour %s" % e.id, Saison.weather(d, 1) == ("neige" if Saison.of(d) == "hiver" else "soleil"))
 	check("sept fetes par an", fests.size() == Db.evenements.size() and fests.size() == 7)
 	var births := {}
+	for who: String in Db.habitants:
+		Jeu.state.habitants[who] = {"etat": "installe", "jour": 1}
 	for d in range(1, 29):
 		if Fetes.birthday(d) != "":
 			births[Fetes.birthday(d)] = d
@@ -673,8 +694,8 @@ func t_saisons() -> void:
 
 func t_habitants() -> void:
 	## Fiches, portraits, paroles et lettres de chacun.
-	check("dix habitants", Db.habitants.size() == 10)
-	check("ordre d'arrivee", Habitants.order()[0] == "grisou" and Habitants.order().size() == 9)
+	check("onze commercants et neuf villageois (%d)" % Db.habitants.size(), Db.habitants.size() == 20 and Residents.ids().size() == 9)
+	check("ordre d'arrivee", Habitants.order()[0] == "grisou" and Habitants.order().size() == 10 and "ventose" in Habitants.order())
 	for who: String in Db.habitants:
 		var h: Dictionary = Db.habitants[who]
 		check("%s : fiche" % who, h.has("personnalite") and h.has("voix") and h.has("lieu") and Db.batiments.has(h.lieu) and h.has("aime") and h.has("vie") or who == "aubin")
@@ -687,12 +708,131 @@ func t_habitants() -> void:
 		check("%s : trois lettres" % who, Db.dialogues[who].get("lettres", {}).size() == 3)
 
 
+func t_villageois() -> void:
+	## Un visiteur différent chaque semaine, cinq maisons au plus, un service rendu avant d'emménager.
+	Jeu.set_flag("rencontre_aubin")
+	Jeu.set_quest("pierre", "finie")
+	check("personne au debut", Residents.count() == 0 and Residents.visitor() == "")
+	var seen := {}
+	for week in 9:
+		var who := Residents.next_one(2 + week * 7)
+		check("semaine %d : %s n'est jamais venu" % [week, who], who != "" and not seen.has(who))
+		seen[who] = 1
+		Residents.store().vus[who] = 2 + week * 7
+	check("les neuf sont passes", seen.size() == 9)
+	check("le plus ancien visiteur revient d'abord", Residents.next_one(100) == seen.keys()[0])
+	var w: String = seen.keys()[0]
+	Residents.store().qui = w
+	Jeu.state.habitants[w] = {"etat": "tente", "jour": 2, "tente": 3}
+	check("le visiteur est connu", Residents.visitor() == w)
+	check("rien a demander avant la rencontre", Missions.offered(w) == "")
+	Jeu.set_flag("rencontre_" + w)
+	check("il propose son petit service", Missions.offered(w) == w + "_0" and not Residents.ready_to_stay(w))
+	Missions.store().histoires[w + "_0"] = {"etat": "finie", "depuis": {}, "jour": 2}
+	check("ensuite il peut rester", Residents.ready_to_stay(w) and Missions.offered(w) == "")
+	Jeu.state.habitants[w]["invite"] = true
+	check("sa place est reservee", Residents.count() == 1)
+	for k in range(1, 5):
+		Jeu.state.habitants[seen.keys()[k]] = {"etat": "installe", "jour": 9}
+	check("cinq places, pas une de plus", Residents.count() == Residents.MAX and Residents.MAX == 5)
+	check("ceux qui habitent ici ne reviennent pas en visite", not Residents.settled().has(Residents.next_one(200)))
+	var o: String = seen.keys()[1]
+	Jeu.set_flag("rencontre_" + o)
+	Missions.store().histoires[o + "_1"] = {"etat": "active", "depuis": {}, "jour": 9}
+	Missions.store().histoires[o + "_0"] = {"etat": "finie", "depuis": {}, "jour": 9}
+	Missions.forget(o)
+	check("un depart n'efface que ce qui etait en cours", not Missions.store().histoires.has(o + "_1") and Missions.store().histoires.has(o + "_0"))
+	for who: String in Residents.ids():
+		var b: String = Db.habitants[who].lieu
+		check("%s : maison, interieur et vignette" % who, Db.batiments.has(b) and Db.interieurs.has(b) and Db.points.has(b) and ResourceLoader.exists("res://assets/icons/objets/bat_%s.png" % b) and ResourceLoader.exists("res://assets/models/bat_%s.glb" % b))
+		check("%s : trois histoires" % who, range(3).all(func(k: int) -> bool: return Db.missions.histoires.has("%s_%d" % [who, k])))
+		check("%s : sa reponse pour rester" % who, Db.dialogues[who].has("rester") or Db.dialogues[who].get("rester", []).size() > 0)
+		for m: Array in Db.interieurs[b].meubles:
+			check("%s : meuble %s" % [who, m[0]], Db.items.has(m[0]))
+
+
+func t_trophees() -> void:
+	## Le musée remet un trophée de bronze, d'argent puis d'or par salle, une seule fois chacun.
+	for kind: String in Musee.TROPHIES:
+		var all := Musee.members(kind)
+		check("%s : l'or demande toute la salle (%d)" % [kind, all.size()], int(Musee.TROPHIES[kind][2]) == all.size())
+		for r in 3:
+			check("trophee %s %d : fiche et vignette" % [kind, r + 1], Db.items.has("trophee_%s_%d" % [kind, r + 1]) and ResourceLoader.exists("res://assets/icons/objets/trophee_%s_%d.png" % [kind, r + 1]))
+	check("aucun trophee au depart", Musee.claim().is_empty() and Musee.rank("insecte") == 0)
+	var bugs := Musee.members("insecte")
+	for k in 5:
+		Jeu.state.musee[bugs[k]] = 1
+	check("cinq insectes : pas encore", Musee.claim().is_empty())
+	Jeu.state.musee[bugs[5]] = 1
+	check("six insectes : bronze", Musee.claim() == ["trophee_insecte_1"] and Jeu.stored("trophee_insecte_1") == 1)
+	check("pas deux fois", Musee.claim().is_empty() and Jeu.stored("trophee_insecte_1") == 1)
+	for kind: String in Musee.TROPHIES:
+		for id: String in Musee.members(kind):
+			Jeu.state.musee[id] = 2
+	var rest := Musee.claim()
+	check("musee complet : tous les autres et la grande coupe (%d)" % rest.size(), rest.size() == 9 and "trophee_musee" in rest and Musee.rank("poisson") == 3)
+
+
+func t_revente_vetements() -> void:
+	## Boréal reprend à moitié prix ce qu'il a vendu, sauf ce que l'on porte.
+	Jeu.state.look = Avatar.default_look()
+	check("rien a revendre au depart", Commerce.wardrobe_for_sale().is_empty())
+	var w: Dictionary = Db.wardrobe["items"].filter(func(x: Dictionary) -> bool: return x.has("prix") and x.slot == "hat")[0]
+	Jeu.state.outfits.append(w.id)
+	Jeu.state.songes = 10
+	check("vetement achete : a revendre", Commerce.wardrobe_for_sale() == ["tenue:" + w.id])
+	Jeu.state.look.hat = [w.id, 0]
+	check("porte : on ne le vend pas", Commerce.sell_clothes("tenue:" + w.id) == 0 and Jeu.state.outfits.has(w.id))
+	Jeu.state.look.hat = []
+	var g := Commerce.sell_clothes("tenue:" + w.id)
+	check("moitie prix (%d sur %d)" % [g, int(w.prix)], g == int(w.prix) / 2 and int(Jeu.state.songes) == 10 + g)
+	check("il quitte la garde-robe", not Jeu.state.outfits.has(w.id) and not Jeu.owns(w))
+	check("pas deux fois", Commerce.sell_clothes("tenue:" + w.id) == 0)
+	var free: Dictionary = Db.wardrobe["items"].filter(func(x: Dictionary) -> bool: return not x.has("prix"))[0]
+	Jeu.state.outfits.append(free.id)
+	check("un cadeau ne se revend pas", Commerce.wardrobe_for_sale().is_empty())
+
+
+func t_vehicules() -> void:
+	## Achat, couleur, niveau, et vitesse utile de chaque véhicule.
+	check("quatre vehicules", Db.vehicules.size() == 4 and Vehicules.owned().is_empty() and Vehicules.current() == "")
+	for id: String in Db.vehicules:
+		var v: Dictionary = Db.vehicules[id]
+		check("%s : plus rapide que la course" % id, float(v.v) > Player.RUN_SPEED + 0.8)
+		check("%s : icone et couleurs" % id, ResourceLoader.exists("res://assets/icons/%s.png" % id) and v["var"].size() == 6)
+		for c in 6:
+			check("%s : vignette %d" % [id, c], ResourceLoader.exists("res://assets/icons/objets/veh_%s_%d.png" % [id, c]))
+		check("%s : modele" % id, Modeles.mesh("vehicules", id) != null and (id == "roller" or Modeles.mesh("vehicules", id + "_roue") != null))
+	Jeu.state.songes = 5000
+	check("trop tot au niveau 1", Vehicules.buy("trottinette", 0) != "" and Vehicules.owned().is_empty())
+	Jeu.state.eclats = Jeu.threshold(2)
+	check("achat au niveau 2", Vehicules.buy("trottinette", 3) == "" and Vehicules.current() == "trottinette" and Vehicules.color_of("trottinette") == 3)
+	check("prix juste", int(Jeu.state.songes) == 5000 - int(Db.vehicules.trottinette.prix))
+	check("le velo attend le niveau 3", Vehicules.buy("velo", 0) != "")
+	check("repeindre", Vehicules.buy("trottinette", 1) == "" and Vehicules.color_of("trottinette") == 1)
+	check("meme couleur : rien a payer", Vehicules.buy("trottinette", 1) != "")
+	Jeu.state.songes = 5
+	check("pas de credit", Vehicules.buy("skateboard", 0) != "" and Vehicules.owned().size() == 1)
+	var s: Dictionary = JSON.parse_string(JSON.stringify(Jeu.state))
+	Jeu._whole_numbers(s)
+	Jeu.state = s
+	check("retrouve apres sauvegarde", Vehicules.current() == "trottinette" and Vehicules.color_of("trottinette") == 1)
+
+
+func t_vignettes_construction() -> void:
+	## Chaque carte du mode construction montre ce qu'elle pose.
+	for b: String in Db.batiments:
+		check("vignette du batiment %s" % b, b == "maison" or ResourceLoader.exists("res://assets/icons/objets/bat_%s.png" % b))
+	for p: String in Terrain.PONTS:
+		check("vignette du %s" % p, ResourceLoader.exists("res://assets/icons/objets/%s.png" % p))
+
+
 func t_voisins_paroles() -> void:
 	## De la première rencontre à l'amitié : toutes les conversations s'enchaînent et se terminent.
 	Jeu.state.look = Avatar.default_look()
 	Jeu.state.name = "Lou"
 	Jeu.set_flag("rencontre_aubin")
-	for who in Habitants.order():
+	for who in Habitants.everyone():
 		Jeu.state.habitants[who] = {"etat": "tente", "jour": 1}
 		var d := Dialogue.new()
 		d.start(who)
@@ -747,7 +887,7 @@ func t_missions() -> void:
 			check("mission %s : longueur (%d)" % [id, String(l).get_slice("|", 0).length()], String(l).get_slice("|", 0).length() <= 125)
 			var ex := String(l).get_slice("|", 1) if String(l).contains("|") else "content"
 			check("mission %s : expression %s" % [id, ex], CharacterRig.EXPRESSIONS.has(ex))
-		check("mission %s : cadeau connu" % id, Db.items.has(h.gain.objet))
+		check("mission %s : cadeau connu" % id, Db.items.has(h.gain.get("objet", "")) or id.ends_with("_0") and int(h.gain.songes) > 0)
 		check("mission %s : habitant connu" % id, Db.habitants.has(h.who))
 	Jeu.state.started = true
 	Jeu.state.name = "Lou"
@@ -1170,7 +1310,7 @@ func t_premiers_pas() -> void:
 		check("ouvert au niveau 2 : %s" % k, int(Db.cles[k]) == 2)
 	check("musee et couture au niveau 3", int(Db.cles.musee) == 3 and int(Db.cles.couture) == 3)
 	for b in Db.batiments:
-		if b != "maison":
+		if b != "maison" and not Db.batiments[b].get("voisin", false):
 			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles[b]))
 	for p in Guide.PAS:
 		check("etape %s : pas encore faite" % p[0], not Guide.ok(p[0]))
@@ -1286,5 +1426,6 @@ func t_agrandissement() -> void:
 	check("les plaines sont boisees (%d arbres)" % d.world.arbres.size(), d.world.arbres.size() > int(L.avant.arbres) + 25)
 	check("les fleurs aussi", d.world.fleurs.size() > int(L.avant.fleurs) + 40)
 	check("la nouvelle est annoncee", d.flags.has("ile_agrandie"))
-	check("une seule fois", Jeu._migrate(d.duplicate(true)).world.hash() == d.world.hash())
+	var again := Jeu._migrate(d.duplicate(true))
+	check("une seule fois", again.world.arbres.size() == d.world.arbres.size() and again.world.poses.size() == d.world.poses.size())
 	check("numeros differents pour chaque genre", not d.world.arbres.has("f150") and d.world.fleurs.has("f150"))

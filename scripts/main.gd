@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo"}
 const START := Vector2(-7.6, -0.4)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -32,6 +32,8 @@ var systems: Array[Systeme] = []
 var chantier: Chantier
 var meteo: Meteo
 var folk: Habitants
+var residents: Residents
+var wheels: Vehicules
 var garden: Potager
 var fishing: Peche
 var bugs: Insectes
@@ -197,6 +199,8 @@ func _build_systems() -> void:
 	chantier = Chantier.new()
 	meteo = Meteo.new()
 	folk = Habitants.new()
+	residents = Residents.new()
+	wheels = Vehicules.new()
 	garden = Potager.new()
 	fishing = Peche.new()
 	bugs = Insectes.new()
@@ -213,7 +217,7 @@ func _build_systems() -> void:
 	town = Mairie.new()
 	guide = Guide.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [chantier, meteo, folk, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide]:
+	for s: Systeme in [chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -281,6 +285,7 @@ func _build_ui() -> void:
 	hud.open_map.connect(_open_map)
 	hud.open_book.connect(_open_book)
 	hud.second_pressed.connect(_on_second)
+	hud.ride_pressed.connect(func(id: String) -> void: wheels.toggle(id))
 	hud.open_build.connect(func() -> void: chantier.open())
 	hud.tapped.connect(_on_tap)
 	hud.cam_drag.connect(func(rel: Vector2) -> void:
@@ -291,6 +296,7 @@ func _build_ui() -> void:
 	layer.add_child(box)
 	news = Annonce.new()
 	layer.add_child(news)
+	hud.banner = news
 	box.advanced.connect(_on_advanced)
 	box.line_finished.connect(func() -> void:
 		if talk_with:
@@ -969,6 +975,7 @@ func _on_action() -> void:
 func _act(i: Interactable) -> void:
 	if _busy or not i.enabled and i.kind != "debout":
 		return
+	wheels.step_off()                    # les deux mains sont prises : le véhicule retourne dans la poche
 	if i.kind not in ["debout"]:
 		player.face_toward(i.pos)
 	match i.kind:
@@ -1272,6 +1279,7 @@ func _on_emote(n: String) -> void:
 		return
 	player.stop_path()
 	pending = null
+	wheels.step_off()
 	player.avatar.set_expression(EXPR.get(n, "content"), 3.0)
 	if n == "sit_ground":
 		if player.sitting:
@@ -1391,6 +1399,7 @@ func _enter_room_now(lieu: String, from := "") -> void:
 	if lieu.begins_with("maison:") and not Plans.has_piece(lieu.get_slice(":", 1)):
 		lieu = "maison:salon"
 	var was := inside
+	wheels.step_off()
 	inside = true
 	world.visible = false
 	world.process_mode = Node.PROCESS_MODE_DISABLED

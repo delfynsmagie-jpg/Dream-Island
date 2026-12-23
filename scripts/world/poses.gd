@@ -453,23 +453,14 @@ func _check_ground(it: Dictionary, c: Vector2, yaw: float, hf: Vector2) -> Strin
 	var e := hf.max(Vector2(0.12, 0.12))
 	for k in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 		var q := local2(c, yaw, e.x * k.x, e.y * k.y)
-		if absf(q.x) > 50.0 or absf(q.y) > 50.0:
-			return "C'est trop loin de l'île"
+		var no := walk.data.unfit(q.x, q.y, 0.10)
+		if no != "" or walk.floor_at(q.x, q.y) > -100.0:
+			return no if no != "" else "Il faut un sol bien sec"
 		var y := walk.data.height(q.x, q.y)
-		var zone := walk.data.zone(q.x, q.y)
-		if y < 0.10 or zone == IslandData.Zone.EAU or walk.floor_at(q.x, q.y) > -100.0:
-			return "Il faut un sol bien sec"
-		if zone == IslandData.Zone.ROCHE:
-			return "La roche est trop dure ici"
 		lo = minf(lo, y)
 		hi = maxf(hi, y)
 	if hi - lo > (0.95 if it.has("rang") else 0.42 + hf.length() * 0.10):
 		return "Le sol penche trop"
-	if not it.get("plat", false) and not it.has("rang"):
-		for f in Jeu.monde.fleurs.values():
-			var l := (Vector2(f.x, f.z) - c).rotated(yaw)
-			if absf(l.x) < hf.x + 0.10 and absf(l.y) < hf.y + 0.10:
-				return "Des fleurs poussent ici"
 	return ""
 
 

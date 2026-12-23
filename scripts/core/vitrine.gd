@@ -66,9 +66,13 @@ static func prepare() -> void:
 		if w.has("verrou"):
 			s.outfits.append(w.id)
 	s.quests["pierre"] = "finie"
+	s.vehicules = {"a": {"trottinette": 0, "velo": 0, "roller": 1, "skateboard": 0}, "choix": "velo"}
 	for f in ["rencontre_aubin", "tutoriel", "premieres_graines", "lettre_bienvenue"]:
 		s.flags[f] = true
 	for who: String in Db.habitants:
+		# tous les commerçants, et les cinq villageois qui ont leur maison ici
+		if Db.habitants[who].get("voisin", false) and not s.world.batiments.has(Db.habitants[who].lieu):
+			continue
 		s.flags["rencontre_" + who] = true
 		s.flags["emmenage_" + who] = true
 		s.habitants[who] = {"etat": "installe", "jour": 1}

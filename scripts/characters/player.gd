@@ -22,6 +22,7 @@ var path := PackedVector2Array()
 var jump_t := -1.0
 var neighbour: Node3D                ## habitant à ne pas traverser
 var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
+var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
 var _vel := Vector2.ZERO
 var _phase := 0.0
@@ -29,11 +30,28 @@ var _y := 0.0
 var _stuck := 0.0
 var _path_i := 0
 var _tries := 0
+var _roll := 0.0                     ## vitesse du véhicule
 
 
 func _ready() -> void:
 	avatar = Avatar.new()
 	add_child(avatar)
+	ride = Monture.new()
+	ride.avatar = avatar
+	add_child(ride)
+
+
+func mount(id: String, color := 0) -> void:
+	emote_loop = ""
+	avatar.stop_action()
+	_roll = minf(speed, 3.0)
+	ride.ride(id, color)
+
+
+func dismount() -> void:
+	if ride.id != "":
+		_roll = 0.0
+		ride.get_off()
 
 
 func teleport(p: Vector2, face := Vector2.ZERO) -> void:
@@ -74,11 +92,13 @@ func stop_path() -> void:
 func jump() -> void:
 	if jump_t < 0.0 and not locked and not sitting:
 		jump_t = 0.0
-		avatar.play_action("jump", 0.06)
+		if ride.id == "":
+			avatar.play_action("jump", 0.06)
 		Son.play("saut", -6.0)
 
 
 func sit_at(p: Vector3, face: Vector2, ground := false) -> void:
+	dismount()
 	stop_path()
 	emote_loop = ""
 	sitting = true
@@ -92,6 +112,7 @@ func sit_at(p: Vector3, face: Vector2, ground := false) -> void:
 
 func lie_at(p: Vector3, yaw: float) -> void:
 	## Allongé (lit, réveil sur l'herbe) : même verrou que l'assise.
+	dismount()
 	stop_path()
 	emote_loop = ""
 	sitting = true
@@ -122,11 +143,16 @@ func _process(delta: float) -> void:
 		elif path.size() > 0:
 			want = _follow_path(delta)
 	var target_v := Vector2.ZERO
-	if want != Vector2.ZERO:
-		var k := want.length()
-		var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
-		target_v = want.normalized() * v
-	_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
+	var rolling := ride.id != ""
+	var was := dir
+	if rolling:
+		_drive(delta, want)
+	else:
+		if want != Vector2.ZERO:
+			var k := want.length()
+			var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
+			target_v = want.normalized() * v
+		_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
 	if _vel.length() < 0.03:
 		_vel = Vector2.ZERO
 	var before := pos2()
@@ -141,14 +167,41 @@ func _process(delta: float) -> void:
 				_detour(before)
 		elif path.size() > 0:
 			_stuck = maxf(0.0, _stuck - delta)
-		dir = dir.slerp(_vel.normalized(), 1.0 - exp(-delta * 13.0)) if absf(dir.angle_to(_vel)) < 3.0 else dir.rotated(0.5)
+		if rolling:
+			# contre un mur, on perd son élan ; de biais, on glisse le long
+			_roll = minf(_roll, p.distance_to(before) / maxf(delta, 0.0001) + 0.5)
+		else:
+			dir = dir.slerp(_vel.normalized(), 1.0 - exp(-delta * 13.0)) if absf(dir.angle_to(_vel)) < 3.0 else dir.rotated(0.5)
 	_keep_distance()
 	speed = pos2().distance_to(before) / maxf(delta, 0.0001)
 	Jeu.state.stats.steps += speed * delta
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 16.0))
 	_vertical(delta)
-	_animate(delta)
+	if rolling:
+		ride.speed = speed
+		ride.turning = was.angle_to(dir) / maxf(delta, 0.0001)
+		ride.roll(delta)
+	else:
+		_animate(delta)
 	RenderingServer.global_shader_parameter_set("player_pos", global_position)
+
+
+func _drive(delta: float, want: Vector2) -> void:
+	## Conduite : on accélère, on tourne en courbe, on continue sur sa lancée. Le sable et l'eau freinent.
+	var s: Dictionary = ride.spec
+	var ground := walk.surface(global_position.x, global_position.z)
+	var grip: float = {"sable": 0.70, "eau": 0.48, "terre": 1.06, "pierre": 1.06, "bois": 1.0}.get(ground, 0.94)
+	ride.pushing = want != Vector2.ZERO
+	if want != Vector2.ZERO:
+		var a := dir.angle_to(want)
+		# à l'arrêt, on pivote presque sur place ; lancé, on décrit une courbe
+		var rate := float(s.tour) * lerpf(2.6, 1.0, clampf(_roll / float(s.v), 0.0, 1.0))
+		dir = dir.rotated(clampf(a, -rate * delta, rate * delta))
+		var goal := float(s.v) * grip * lerpf(0.32, 1.0, clampf((want.length() - 0.15) / 0.80, 0.0, 1.0)) * clampf(1.12 - absf(a) * 0.45, 0.20, 1.0)
+		_roll = move_toward(_roll, goal, delta * (float(s.acc) if goal > _roll else float(s.frein) * 2.4))
+	else:
+		_roll = move_toward(_roll, 0.0, delta * float(s.frein))
+	_vel = dir * _roll
 
 
 func _keep_distance() -> void:
@@ -177,7 +230,8 @@ func _detour(p: Vector2) -> void:
 
 func _follow_path(_delta: float) -> Vector2:
 	var p := pos2()
-	while _path_i < path.size() and p.distance_to(path[_path_i]) < (0.14 if _path_i == path.size() - 1 else 0.38):
+	var near := Vector2(0.14, 0.38) if ride.id == "" else Vector2(0.55, 0.95)
+	while _path_i < path.size() and p.distance_to(path[_path_i]) < (near.x if _path_i == path.size() - 1 else near.y):
 		_path_i += 1
 	if _path_i >= path.size():
 		stop_path()

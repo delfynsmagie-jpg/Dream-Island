@@ -51,7 +51,7 @@ func _ready() -> void:
 	_gear.sound = "ui_ouvrir"
 	_gear.pressed.connect(func() -> void: settings.emit())
 	add_child(_gear)
-	_ver = Style.label("Prototype %s" % ProjectSettings.get_setting("application/config/version"), 20, Color(1, 1, 1, 0.85), Style.F_FORT)
+	_ver = Style.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 20, Color(1, 1, 1, 0.85), Style.F_FORT)
 	_ver.add_theme_color_override("font_outline_color", Color(0.18, 0.14, 0.36, 0.55))
 	_ver.add_theme_constant_override("outline_size", 6)
 	add_child(_ver)

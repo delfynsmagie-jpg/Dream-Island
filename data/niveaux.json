@@ -11,6 +11,7 @@
   "potager": 2,
   "boutique": 2,
   "maison2": 2,
+  "garage": 2,
   "musee": 3,
   "couture": 3,
   "ponts": 3,
@@ -39,6 +40,10 @@
     {
      "i": "grisou",
      "t": "Grisou, un chat farceur, débarque avec ses cartons"
+    },
+    {
+     "i": "ventose",
+     "t": "Ventôse, une tortue pressée, vend tout ce qui roule"
     },
     {
      "i": "maison",

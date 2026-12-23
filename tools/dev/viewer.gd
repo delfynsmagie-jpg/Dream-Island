@@ -104,6 +104,36 @@ func avatars(opt: Dictionary) -> void:
 		await get_tree().process_frame
 
 
+func montures(opt: Dictionary) -> void:
+	## Avatars sur leurs véhicules : {"v": [["velo", "velo", t], …], "yaw": 30}
+	var list: Array = opt.get("v", [])
+	var gap: float = opt.get("gap", 1.1)
+	for i in list.size():
+		var root := Node3D.new()
+		add_child(root)
+		root.position.x = (i - (list.size() - 1) * 0.5) * gap
+		root.rotation_degrees.y = opt.get("yaw", 30.0)
+		var av := Avatar.new()
+		av.look = Avatar.default_look().merged(opt.get("look", {}), true)
+		root.add_child(av)
+		var m := Monture.new()
+		m.avatar = av
+		root.add_child(m)
+		m.ride(list[i][0], int(opt.get("couleur", 0)))
+		av.play_loop(list[i][1], 0.0)
+		av.anim.play(list[i][1], 0.0)
+		av.anim.seek(float(list[i][2]), true)
+		av.anim.pause()
+		if m._crank and list[i][1] == "velo":
+			m._crank.rotation.x = float(list[i][2]) / av.anim.current_animation_length * TAU
+		m._pose(float(opt.get("lean", 0.0)))
+	var pitch := deg_to_rad(opt.get("cpitch", 9.0))
+	var at := Vector3(opt.get("cx", 0.0), opt.get("ty", 0.55), 0)
+	_aim(at + Vector3(0, sin(pitch), cos(pitch)) * opt.get("dist", 9.0), at)
+	for i in 12:
+		await get_tree().process_frame
+
+
 func aubin(opt: Dictionary) -> void:
 	var views: Array = opt.get("views", [{}])
 	var gap: float = opt.get("gap", 0.95)

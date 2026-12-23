@@ -7,6 +7,9 @@ signal picked(id: String, count: int)
 
 const SHORE := [["coquillage_spirale", 29], ["coquillage_eventail", 27], ["etoile_de_mer", 14], ["bois_flotte", 14], ["coquillage_nacre", 6], ["noix_coco", 6], ["bouteille", 4]]
 const DROPS := [["branche", 44], ["caillou", 27], ["fibre", 21], ["argile", 8]]
+## toujours présents chaque matin : de quoi fabriquer les premiers outils et aider Aubin, quelle que soit la chance
+const SURE := ["branche", "caillou", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "fibre", "argile", "argile", "caillou"]
+const SURE_SHORE := ["coquillage_spirale", "coquillage_eventail", "coquillage_spirale", "coquillage_eventail", "coquillage_spirale"]
 const APPLE_SPOTS := [Vector3(0.95, 2.02, 0.62), Vector3(-0.95, 2.10, 0.52), Vector3(0.18, 1.92, -1.05)]
 const COCO_SPOTS := [Vector3(0.95, 2.62, 0.34), Vector3(0.62, 2.60, -0.12)]
 const ROCK := [["caillou", 46], ["argile", 22], ["minerai", 26], ["cristal", 6]]
@@ -71,8 +74,8 @@ func refresh() -> void:
 	var L := world.data.layout
 	var loot: Dictionary = Voyages.ILES[world.data.id()].butin if world.data.id() != "" else {}
 	var more := 6 if not Jeu.away() and Mairie.has("plage") else 0
-	_spread(rng, L.rivage, int(loot.get("rivage_n", 17 + more)), loot.get("rivage", SHORE), "rivage", st)
-	_spread(rng, L.trouvailles, int(loot.get("trouvailles_n", 22)), loot.get("trouvailles", DROPS), "trouvailles", st)
+	_spread(rng, L.rivage, int(loot.get("rivage_n", 17 + more)), loot.get("rivage", SHORE), "rivage", st, SURE_SHORE if world.data.id() == "" else [])
+	_spread(rng, L.trouvailles, int(loot.get("trouvailles_n", 24)), loot.get("trouvailles", DROPS), "trouvailles", st, SURE if world.data.id() == "" else [])
 	var mush := []
 	for m in L.champignons:
 		mush.append([m.x, m.z])
@@ -81,7 +84,7 @@ func refresh() -> void:
 		hang_fruits(id)
 
 
-func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary) -> void:
+func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary, sure: Array = []) -> void:
 	var order := range(slots.size())
 	for i in range(order.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -91,6 +94,8 @@ func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key
 	for k in mini(n, order.size()):
 		var idx: int = order[k]
 		var id := draw(rng, table)
+		if k < sure.size():
+			id = sure[k]
 		var yaw := rng.randf() * TAU
 		var p: Array = slots[idx]
 		# un objet posé ou un bâtiment a pu prendre la place

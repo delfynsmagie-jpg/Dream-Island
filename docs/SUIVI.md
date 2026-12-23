@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.4 (phase 4, vie et activités), 22 décembre 2026.
+Version : 0.5 (phase 5, progression, villageois et véhicules), 23 décembre 2026.
 
 ## Avancement
 
@@ -12,8 +12,8 @@ Version : 0.4 (phase 4, vie et activités), 22 décembre 2026.
 | 2. Premier prototype | Terminée (0.1) |
 | 3. Construction | Terminée (0.3) |
 | 4. Vie et activités | Terminée (0.4) |
-| 5. Progression | En cours |
-| 6. Multijoueur | À faire |
+| 5. Progression | Terminée (0.5) |
+| 6. Multijoueur local | En cours |
 | 7. Finalisation | À faire |
 
 Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
@@ -33,13 +33,15 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Bouton d'action qui change selon ce qui est proche, actions secondaires au-dessus ; bouton retour d'Android.
 
 **Île**
-- Relief, plage, rivière, bassin, cascade, falaise, pont, ponton, belvédère, camp.
+- Île de 147 m sur 83 m, moitié plus grande que dans la 0.4 (8 340 m² de terre contre 5 500) : deux plaines à l'est et à l'ouest pour les magasins et les maisons. Les parties commencées avant reçoivent les nouvelles plaines sans rien perdre.
+- Relief, plages, rivière qui coule de marche en marche, cascade, bassin, falaises, mare, pont, ponton, belvédère, camp.
 - Cycle de 24 heures (temps du jeu ou heure réelle), quatre saisons de sept jours, sept temps (soleil, nuages, pluie, orage, brouillard, vent, neige) avec leurs sons.
 - Vue toujours dégagée : la maison et les arbres s'effacent quand ils cachent le personnage.
 
 **Construction (phase 3)**
 - Mode construction : catalogue, aperçu vert ou rouge avec la raison du refus, rotation, couleurs, déplacer, ranger, annuler 20 fois.
-- 14 bâtiments coiffés d'un chapeau, chemins peints en cinq styles, relief (lever, creuser, aplanir), ponts, arbres et rochers déplaçables.
+- « Modeler l'île » : falaises à deux étages, rivières, cascades et mares, rampes, sols et chemins en cinq styles, collines, ponts, potager. Tout s'ouvre dès le début, sans gros niveau à atteindre.
+- 24 bâtiments coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules et 9 maisons de villageois.
 - Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles.
 - Établi, cuisine, recettes, matériaux, outils, réserve.
 
@@ -48,6 +50,21 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Vie autonome : journée découpée, déplacements, repas, sommeil, activités selon le temps, bavardages entre eux, réactions aux gestes du joueur.
 - Dialogues propres à chacun, selon l'heure, la saison, le temps, l'amitié et les anniversaires. Une activité s'affiche en bulle au-dessus de la tête.
 - 20 histoires à suivre et des services du jour, sans date limite.
+
+**Villageois (phase 5)**
+- Dix villageois possibles, cinq places. Chaque semaine un visiteur plante sa tente pour deux jours : on lui parle, on lui rend un service, puis on décide s'il reste. S'il reste, on choisit où poser sa maison ; il emménage le lendemain.
+- Un villageois peut repartir si le joueur le lui demande ; un autre pourra venir à sa place. Chacun a ses heures, ses habitudes, ses paroles et ses histoires.
+
+**Véhicules (phase 5)**
+- Un magasin de véhicules tenu par Ventôse : skateboard, rollers, trottinette, vélo, six couleurs chacun. Ils vont plus vite que la course, s'arrêtent en roue libre et sonnent. On descend tout seul pour cueillir, construire ou entrer.
+
+**Progression (phase 5)**
+- Éclats et 30 niveaux, 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, guide des premiers pas.
+- Boutique, maison de couture (59 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
+- Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
+- 218 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
+- Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
+- Îles rêvées par le port, île vitrine depuis l'écran titre pour tout voir sans toucher à sa partie.
 
 **Activités (phase 4)**
 - Potager : bêcher, semer, arroser, récolter ; 8 cultures selon les saisons ; fleurs qui se croisent la nuit. Rien ne meurt.
@@ -63,15 +80,15 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 ## Pas encore fait
 
-- Boutiques, musée, collections, fêtes, objectifs, îles secondaires (phase 5, en cours).
-- Multijoueur, comptes (phase 6). iPhone, autres langues (après la phase 7).
+- Multijoueur local : île privée jusqu'à 5 joueurs, en Wi-Fi ou partage de connexion (phase 6, en cours).
+- Mode photo et liste d'amis du carnet (phases 6 et 7). iPhone, autres langues, jeu en ligne à distance (après la phase 7).
 
 ## Essais
 
 | Essai | Ce qui est vérifié | Dernier résultat |
 |---|---|---|
-| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, potager, pêche, saisons, accès à chaque objet | 8 066 vérifications, 0 échec |
-| Partie complète (`tests/parcours.gd`) | Toutes les étapes jouées avec de vrais événements tactiles, 119 photos | 93 étapes, 0 échec |
+| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 44 000 vérifications, 0 échec |
+| Partie complète (`tests/parcours.gd`) | 53 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
 | Partie courte sur Android 14 virtuel (`tests/emulateur.sh`) | De la création à la reprise de la partie, activités comprises | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 
@@ -81,6 +98,15 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Aucun établi n'attendait le joueur : impossible de fabriquer le moindre outil sans atteindre un niveau élevé (présent dans la 0.4) | Corrigé dans la 0.5, y compris dans les parties déjà commencées |
+| Cascade plate et eau sans courant, falaises étirées, bords visibles entre l'eau et la terre | Refait dans la 0.5 |
+| Toutes les cartes de bâtiments et de ponts montraient une étoile à la place du lieu (présent dans la 0.4) | Corrigé dans la 0.5 |
+| Bâtiments et meubles refusés loin du centre de l'île | Corrigé dans la 0.5 |
+| La place proposée d'emblée pour un bâtiment pouvait être refusée d'un quart de mètre | Corrigé dans la 0.5 |
+| Certains jours, trop peu de pierres ou de branches pour fabriquer un premier outil | Corrigé dans la 0.5 : chaque jour en donne assez |
+| Peau visible à travers les vêtements, cheveux à travers les chapeaux | Corrigé dans la 0.5 |
+| Une tente pouvait se poser sur des coquillages, alors impossibles à ramasser | Corrigé dans la 0.5 |
+| « Pêcher » restait proposé dans une pièce quand on y entrait depuis le bord de l'eau | Corrigé dans la 0.5 |
 | Le port ne pouvait pas être posé : la règle refusait la mer elle-même (présent dans la 0.3) | Corrigé dans la 0.4 |
 | Les styles de meubles ne s'ouvraient pas au niveau prévu (présent dans la 0.3) | Corrigé dans la 0.4 |
 | Commerçant invisible ou hors d'atteinte dans son magasin | Corrigé dans la 0.4 |
@@ -96,7 +122,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 - Pas encore essayé sur un vrai téléphone : la fluidité, la chauffe et l'autonomie restent à mesurer.
 - Les reflets de la mer sont simulés par la couleur du ciel, à tous les niveaux graphiques.
 - Le premier lancement est plus long que les suivants : le téléphone prépare les graphismes une fois pour toutes.
-- Village complet (14 bâtiments, 113 objets) : 277 000 triangles et 264 appels de dessin au plus, qualité économique.
+- Île vitrine (20 bâtiments, 16 habitants dehors) : 278 000 triangles et 353 appels de dessin au plus, qualité économique.
 
 ## Décisions techniques
 
@@ -119,7 +145,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 - `scripts/main.gd` : enchaînement du jeu (titre, création, jeu, dialogues, maison, sauvegarde).
 - `scripts/core` : partie, horloge, saisons, dialogues, réglages, son.
-- `scripts/systemes` : construction, météo, habitants, potager, pêche, insectes, fouilles, missions, courrier.
+- `scripts/systemes` : construction, météo, habitants, villageois (`residents.gd`), potager, pêche, insectes, fouilles, missions, courrier, commerce, musée, fêtes, voyages, véhicules, progrès, guide.
 - `scripts/world` : île, bâtiments, objets posés, ramassage, déplacements, lumière, effets, pièces.
 - `scripts/characters` : joueur, habitants, visages, animations.
 - `scripts/ui` : écrans.
@@ -127,7 +153,6 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 ## Prochaines étapes
 
-1. Phase 5 : boutiques, musée, collections, fêtes, objectifs facultatifs, îles secondaires, île vitrine.
-2. Phase 6 : visites entre amis en Wi-Fi local, puis serveur en ligne.
-3. Phase 7 : finitions, optimisation, sécurité, fiche de magasin.
-4. Par le propriétaire : essai sur un vrai téléphone, compte Google Play, choix définitif du nom.
+1. Phase 6 : « Multijoueur local », île privée jusqu'à 5 joueurs, sans compte ni serveur.
+2. Phase 7 : finitions, mode photo, optimisation, sécurité, fiche de magasin.
+3. Par le propriétaire : essai sur un vrai téléphone, compte Google Play, choix définitif du nom.

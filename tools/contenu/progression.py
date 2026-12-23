@@ -11,7 +11,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data")
 TOT = [0, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 12, 12, 13, 14, 15, 17, 18, 19, 20, 22, 30]
 
 CLES = {
-    "etabli": 1, "construire": 1, "chemins": 1, "peche": 1, "insectes": 1, "rochers": 1, "fouilles": 1, "relief": 1, "potager": 2, "boutique": 2, "maison2": 2,
+    "etabli": 1, "construire": 1, "chemins": 1, "peche": 1, "insectes": 1, "rochers": 1, "fouilles": 1, "relief": 1, "potager": 2, "boutique": 2, "maison2": 2, "garage": 2,
     "musee": 3, "couture": 3, "ponts": 3, "jardinerie": 4, "port": 4, "cuisine": 4, "atelier": 5, "cafe": 6, "voyages": 7, "mairie": 8, "salle_fetes": 9,
     "loisirs": 10, "poussiere": 10, "bibliotheque": 12, "gare": 13, "kiosque": 15,
 }
@@ -26,7 +26,7 @@ PRIX = {
 }
 NIVEAUX = [
     ("Rêveur du premier matin", []),
-    ("Bricoleur du dimanche", [("grisou", "Grisou, un chat farceur, débarque avec ses cartons"), ("maison", "Ta maison peut s'agrandir, à l'établi"), ("graine", "Le potager et ses premières graines"), ("style", "Le style scandinave")]),
+    ("Bricoleur du dimanche", [("grisou", "Grisou, un chat farceur, débarque avec ses cartons"), ("ventose", "Ventôse, une tortue pressée, vend tout ce qui roule"), ("maison", "Ta maison peut s'agrandir, à l'établi"), ("graine", "Le potager et ses premières graines"), ("style", "Le style scandinave")]),
     ("Sculpteur de collines", [("quasar", "Quasar, un hérisson curieux, veut un musée"), ("boreal", "Boréal, un pingouin élégant, rêve d'une maison de couture"), ("pont", "Les ponts : enjambe la rivière où tu veux"), ("style", "Le style tropical")]),
     ("Pêcheur patient", [("neree", "Nérée, une loutre joyeuse, accoste"), ("brume", "Brume, une lapine timide, plante sa tente"), ("manger", "La cuisine et ses recettes")]),
     ("Gardien des clés", [("kaki", "Kaki, une panda roux aventurière, arrive"), ("style", "Les styles méditerranéen et minimaliste")]),

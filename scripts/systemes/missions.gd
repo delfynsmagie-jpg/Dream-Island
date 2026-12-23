@@ -102,17 +102,29 @@ static func done() -> Array:
 static func offered(who: String) -> String:
 	## Ce que cet habitant a à proposer maintenant : histoire d'abord, puis demande du jour.
 	var m := store()
-	if who != "aubin" and Habitants.state(who) != "installe" or not Jeu.flag("rencontre_" + who):
+	var camping := Residents.is_one(who) and Habitants.state(who) == "tente"
+	if who != "aubin" and Habitants.state(who) != "installe" and not camping or not Jeu.flag("rencontre_" + who):
 		return ""
 	for id: String in Db.missions.histoires:
 		var h: Dictionary = Db.missions.histoires[id]
 		if h.who == who and not m.histoires.has(id):
-			if Jeu.hearts(who) >= int(h.coeurs) and (who != "aubin" or Jeu.quest("pierre") == "finie"):
+			if Jeu.hearts(who) >= int(h.coeurs) and (who != "aubin" or Jeu.quest("pierre") == "finie") and (not camping or id.ends_with("_0")):
 				return id
 			break
+	if camping:
+		return ""
 	if m.demandes.liste.get(who, {}).get("etat", "") == "libre":
 		return "jour_" + who
 	return ""
+
+
+static func forget(who: String) -> void:
+	## Il quitte l'île : ce qui était commencé s'efface, il le redemandera s'il revient.
+	var m := store()
+	for id: String in m.histoires.keys():
+		if m.histoires[id].etat == "active" and Db.missions.histoires.has(id) and who_of(id) == who:
+			m.histoires.erase(id)
+	m.demandes.liste.erase(who)
 
 
 static func current(who: String) -> String:
@@ -165,7 +177,7 @@ static func progress(id: String) -> Array:
 	return out
 
 
-const LABELS := {"vendus": "Objets vendus", "fleurs_plantees": "Fleurs plantées", "croisements": "Fleur croisée", "poissons": "Poissons pêchés", "insectes": "Insectes attrapés", "fossiles": "Fossiles déterrés", "plats": "Plats cuisinés", "tenues": "Nouvelle tenue", "danses": "Danses", "parties": "Parties jouées", "picked": "Trouvailles ramassées"}
+const LABELS := {"vendus": "Objets vendus", "fleurs_plantees": "Fleurs plantées", "croisements": "Fleur croisée", "poissons": "Poissons pêchés", "insectes": "Insectes attrapés", "fossiles": "Fossiles déterrés", "plats": "Plats cuisinés", "tenues": "Nouvelle tenue", "danses": "Danses", "parties": "Parties jouées", "picked": "Trouvailles ramassées", "roule": "Mètres à roulettes", "fouilles": "Trous fouillés", "talks": "Bavardages", "fabriques": "Objets fabriqués", "recoltes": "Légumes récoltés", "gifts": "Cadeaux offerts", "modelages": "Terrain modelé"}
 
 
 static func ready_(id: String) -> bool:

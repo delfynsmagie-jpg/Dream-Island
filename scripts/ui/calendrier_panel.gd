@@ -59,10 +59,15 @@ static func events(y: int) -> Array:
 		if Jeu.level() >= int(w.niv):
 			out.append([Style.icon(w.icone), w.nom, Color(w.couleur)])
 	if not Saison.real():
-		for id: String in Db.habitants:
+		for id: String in _known():
 			if int(Db.habitants[id].anniv_jeu) == y:
 				out.append([CourrierPanel.face(id), "Anniversaire %s" % Style.de(Db.habitants[id].nom), Color.WHITE])
 	return out
+
+
+static func _known() -> Array:
+	## Seulement ceux que l'on connaît et qui vivent ici : les autres gardent leur surprise.
+	return Habitants.present().filter(func(w: String) -> bool: return w == "aubin" or Jeu.flag("rencontre_" + w))
 
 
 func _draw_grid() -> void:
@@ -127,7 +132,7 @@ func _fill() -> void:
 		_line(e.desc, 22, Style.NUIT_DOUX)
 		if Jeu.state.calendrier.get("reussies", {}).has(e.get("id", "")) and e.has("jour"):
 			_line("Déjà réussie une fois !", 21, Color("#3f9a7c"), Style.F_FORT)
-	for id: String in Db.habitants:
+	for id: String in _known():
 		var h: Dictionary = Db.habitants[id]
 		if not Saison.real() and int(h.anniv_jeu) == sel:
 			any = true
@@ -137,7 +142,7 @@ func _fill() -> void:
 		_line("Rien de prévu. C'est souvent le meilleur programme.", 22, Style.NUIT_DOUX)
 	if Saison.real():
 		_line("Anniversaires", 24, Style.NUIT, Style.F_TITRE)
-		var l := Db.habitants.keys()
+		var l := _known()
 		l.sort_custom(func(a: String, b: String) -> bool: return int(Db.habitants[a].anniversaire[0]) * 40 + int(Db.habitants[a].anniversaire[1]) < int(Db.habitants[b].anniversaire[0]) * 40 + int(Db.habitants[b].anniversaire[1]))
 		for id: String in l:
 			_side.add_child(CartePanel._row(CourrierPanel.face(id), "%s : %d %s" % [Db.habitants[id].nom, int(Db.habitants[id].anniversaire[1]), ProfilPanel.MOIS[int(Db.habitants[id].anniversaire[0]) - 1]], Color.WHITE))

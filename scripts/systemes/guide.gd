@@ -17,6 +17,8 @@ const PAS := [
 	["modeler", "Modeler l'île", "Dans le mode construction, onglets « Chemins » et « Relief » : dessine avec le doigt.", "relief"],
 	["boutique", "Bâtir la boutique", "Mode construction, onglet « Bâtiments ». Grisou y vend des meubles et achète tes trouvailles.", "boutique"],
 	["maison", "Agrandir ta maison", "À l'établi, onglet « Maison » : jusqu'à huit pièces, à meubler comme tu veux.", "maison"],
+	["vehicule", "Rouler sur l'île", "Bâtis La Tortue pressée, le magasin de Ventôse, puis choisis une trottinette, un vélo, des rollers ou un skateboard. Un bouton apparaît à l'écran pour monter dessus.", "trottinette"],
+	["voisin", "Accueillir un villageois", "Chaque semaine, un visiteur plante sa tente à l'est du camp d'Aubin. Parle-lui, rends-lui service, puis propose-lui de rester. Cinq maisons au maximum.", "tente"],
 	["musee", "Bâtir le musée", "Quasar y expose tes poissons, tes insectes et tes fossiles.", "musee"],
 	["don", "Offrir cinq pièces au musée", "Chaque collection complète rapporte un trophée à poser chez toi.", "medaille"],
 	["couture", "Bâtir la maison de couture", "Boréal y vend des vêtements, et rachète ceux que tu ne portes plus.", "cintre"],
@@ -57,6 +59,10 @@ static func ok(id: String) -> bool:
 			return int(st.get("modelages", 0)) > 0
 		"maison":
 			return int(Jeu.state.world.maison.niveau) > 1
+		"voisin":
+			return Residents.count() > 0
+		"vehicule":
+			return not Vehicules.owned().is_empty()
 		"don":
 			return Jeu.state.musee.size() >= 5
 		"boutique", "musee", "couture":
@@ -86,6 +92,15 @@ static func goal_text() -> String:
 		if p[0] == id:
 			return p[1]
 	return ""
+
+
+func load_world() -> void:
+	## Partie commencée avant l'arrivée du guide : ce qui est déjà fait se coche sans cérémonie.
+	if Jeu.away() or not store().is_empty() or not Jeu.flag("rencontre_aubin"):
+		return
+	for p: Array in PAS:
+		if ok(p[0]):
+			store()[p[0]] = Clock.day
 
 
 func tick(delta: float) -> void:

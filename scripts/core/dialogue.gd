@@ -266,7 +266,8 @@ func format(t: String) -> String:
 		t = t.replace("{aurevoir}", _any(Db.dialogues[who].aurevoir))
 	if t.contains("{quoi}"):
 		t = t.replace("{quoi}", _any(QUOI))
-	return t.replace("{nom}", Jeu.state.name if Jeu.state.name != "" else "toi")
+	var me: String = Jeu.state.name if Jeu.state.name != "" else "toi"
+	return t.replace("{nom}", me).replace("{NOM}", me.to_upper())
 
 
 func _any(a: Array) -> String:

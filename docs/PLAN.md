@@ -24,18 +24,20 @@ Chaque habitant porte un morceau de ciel et tient un lieu. Sa maison est à l'é
 
 | Id | Nom | Espèce | Personnalité | Ciel | Lieu et chapeau | Niveau |
 |---|---|---|---|---|---|---|
-| aubin | Aubin | renard | rêveur | aube | mairie, haut-de-forme | 1 (mairie : 14) |
-| grisou | Grisou | chat | farceur | orage d'été | boutique, béret | 3 |
+| aubin | Aubin | renard | rêveur | aube | mairie, haut-de-forme | 1 (mairie : 8) |
+| grisou | Grisou | chat | farceur | orage d'été | boutique, béret | 2 |
 | brume | Brume | lapine | timide | nuage du matin | jardinerie, chapeau de paille | 4 |
-| neree | Nérée | loutre | joyeuse | nuit de mer | port, casquette de marin | 5 |
-| kaki | Kaki | panda roux | aventurière | crépuscule | atelier, chapka | 7 |
-| quasar | Quasar | hérisson | curieux | Voie lactée | musée, chapeau d'explorateur | 8 |
-| honore | Honoré | ours | gourmand | plein soleil | café-restaurant, toque | 10 |
-| boreal | Boréal | pingouin | élégant | aurore boréale | couture, capeline | 12 |
-| clapotine | Clapotine | grenouille | artiste | arc-en-ciel | salle des fêtes, chapeau pointu | 16 |
-| samare | Samare | écureuil | sportive | soir d'automne | centre de loisirs, casquette à hélice | 18 |
+| neree | Nérée | loutre | joyeuse | nuit de mer | port, casquette de marin | 4 |
+| kaki | Kaki | panda roux | aventurière | crépuscule | atelier, chapka | 5 |
+| quasar | Quasar | hérisson | curieux | Voie lactée | musée, chapeau d'explorateur | 3 |
+| honore | Honoré | ours | gourmand | plein soleil | café-restaurant, toque | 6 |
+| boreal | Boréal | pingouin | élégant | aurore boréale | couture, capeline | 3 |
+| clapotine | Clapotine | grenouille | artiste | arc-en-ciel | salle des fêtes, chapeau pointu | 9 |
+| samare | Samare | écureuil | sportive | soir d'automne | centre de loisirs, casquette à hélice | 10 |
 
-Sans tenancier : bibliothèque (mortier, niveau 20), gare des nuages (casquette de chef de gare, niveau 22), jardin public (kiosque, niveau 24).
+Sans tenancier : bibliothèque (mortier, niveau 12), gare des nuages (casquette de chef de gare, niveau 13), jardin public (kiosque, niveau 15).
+
+Les villageois s'ajoutent aux commerçants : dix possibles, cinq au plus, un visiteur par semaine (`scripts/systemes/residents.gd`, `data/villageois.json`). Ventôse, la tortue pressée, tient le magasin de véhicules (niveau 2).
 
 Arrivée : au niveau voulu, le visiteur plante sa tente près du ponton. On lui parle, il demande un lieu ; on pose son bâtiment (songes + matériaux) ; il emménage le lendemain.
 
@@ -60,9 +62,8 @@ Une partie du prototype est convertie automatiquement (version 1 → 2), sans ri
 | `scripts/world` | poses, chantier, batiments, interieur, relief et chemins, potager, peche, insectes, fouilles, meteo |
 | `scripts/characters` | habitants (gestion), activités |
 | `scripts/ui` | chantier, établi, boutique, carnet, collections, profil, missions, calendrier, courrier, amis, photo |
-| `scripts/net` | protocole, client, hôte Wi-Fi, avatars distants |
-| `serveur/` | serveur en ligne (Cloudflare Workers + Durable Objects) et ses tests |
-| `data` | meubles, batiments, recettes, habitants, dialogues, poissons, insectes, cultures, niveaux, evenements, missions |
+| `scripts/net` | liaison entre téléphones, recherche des îles proches, avatars des amis |
+| `data` | meubles, batiments, recettes, habitants, villageois, vehicules, dialogues, poissons, insectes, cultures, niveaux, evenements, missions |
 
 ## 5. Phases
 
@@ -83,24 +84,33 @@ Une partie du prototype est convertie automatiquement (version 1 → 2), sans ri
 - [x] Pêche, insectes, fouilles, rochers
 - [x] Missions, lettres, anniversaires
 
-### Phase 5 — Progression (0.5)
-- [ ] Éclats, niveaux, déblocages, objectifs facultatifs, succès, profil
-- [ ] Boutiques, stocks du jour, café, couture
-- [ ] Collections avec fiches, musée visitable
-- [ ] Calendrier, fêtes, concours, chasse au trésor, course
-- [ ] Îles secondaires par le port
-- [ ] Île vitrine
+### Phase 5 — Progression, villageois et véhicules (0.5)
+- [x] Éclats, niveaux, déblocages, objectifs facultatifs, succès, profil
+- [x] Boutiques, stocks du jour, café, couture
+- [x] Collections avec fiches, musée visitable
+- [x] Calendrier, fêtes, concours, chasse au trésor, course
+- [x] Îles secondaires par le port
+- [x] Île vitrine
 
-### Phase 6 — Multijoueur (0.6)
-- [ ] Protocole commun ; visites en Wi-Fi local, sans compte ni serveur
-- [ ] Serveur en ligne : comptes anonymes, code ami, sauvegarde, visites, lettres, échanges en quatre étapes
-- [ ] Permissions, phrases toutes faites, filtre, blocage, signalement, contrôle parental
-- [ ] Mise en ligne en un clic par le propriétaire du dépôt (compte Cloudflare à lui)
+Ajouts demandés le 22 décembre :
+- [x] Tout s'ouvre tôt ; un établi attend le joueur dès le premier jour, un guide montre les premiers pas
+- [x] Île agrandie, falaises, rivières et cascades refaites, outil « Modeler l'île »
+- [x] Un visiteur par semaine, cinq villageois au plus, maisons à poser, services et histoires
+- [x] Magasin de véhicules : skateboard, rollers, trottinette, vélo
+- [x] Trophées du musée, revente de vêtements
+
+### Phase 6 — Multijoueur local (0.6)
+Décision du 22 décembre : « C'est un multijoueur local, c'est pas un multijoueur. » Pas de compte, pas de serveur : les téléphones se parlent directement, en Wi-Fi ou par le partage de connexion de l'un d'eux.
+- [ ] Bouton « Multijoueur local » dans le menu ; créer une île privée ou la rejoindre avec un code ; 5 joueurs au plus
+- [ ] Même île pour tous : déplacements, véhicules, gestes, villageois, heure et temps identiques
+- [ ] Permissions choisies par l'hôte (se promener, ramasser, construire), retrait et blocage d'un joueur
+- [ ] Phrases toutes faites et texte filtré, cadeaux et échanges confirmés des deux côtés, visites de maisons
+- [ ] Liste des amis déjà rencontrés, concours de décoration
 
 ### Phase 7 — Finitions (0.7)
-- [ ] Musiques et sons des nouveaux lieux, photo, retouches graphiques
+- [ ] Musiques et sons des nouveaux lieux, mode photo, retouches graphiques
 - [ ] Optimisation (lots, distances), mesures
 - [ ] Sécurité, clé de magasin, bundle AAB, fiche Google Play, confidentialité
 - [ ] Tests complets, documentation
 
-Hors de portée d'ici, à faire par le propriétaire : compte Google Play et publication, compte Cloudflare, compte Apple et Mac, vrais essais sur téléphone, relecture juridique.
+Hors de portée d'ici, à faire par le propriétaire : compte Google Play et publication, compte Apple et Mac, vrais essais sur téléphone, relecture juridique.

@@ -2,7 +2,7 @@
 
 Un jeu mobile de vie sur une île, doux et vivant. *Quand un rêve est assez doux, il se met à flotter et devient une île.*
 
-Jouable sur Android : une île en 3D à aménager, un personnage à ton image, une maison-bonnet qui grandit, quatre saisons, dix habitants qui portent chacun un morceau de ciel, un potager, la pêche, les papillons, les fouilles et les lettres.
+Jouable sur Android : une île en 3D à aménager et à modeler (falaises, rivières, cascades), un personnage à ton image, une maison-bonnet qui grandit, quatre saisons, dix commerçants qui portent chacun un morceau de ciel, cinq villageois à choisir parmi les visiteurs de la semaine, un potager, la pêche, les papillons, les fouilles, un musée et ses trophées, des magasins, des fêtes, des îles rêvées, et quatre façons de rouler.
 
 ## Jouer
 
@@ -28,14 +28,15 @@ Les réglages permettent de changer la qualité graphique (4 niveaux), les comma
 | Dossier | Contenu |
 |---|---|
 | `scripts/core` | Règles : partie, horloge, dialogues, réglages, son |
-| `scripts/systemes` | Construction, météo, habitants, potager, pêche, insectes, fouilles, missions, courrier |
+| `scripts/systemes` | Construction, météo, habitants, villageois, potager, pêche, insectes, fouilles, missions, courrier, commerce, musée, fêtes, voyages, véhicules |
 | `scripts/world` | Île, bâtiments, pièces, objets posés, déplacements, ramassage, lumière, effets |
 | `scripts/characters` | Joueur, habitants, visages, animations |
 | `scripts/ui` | Écrans et boutons |
-| `data` | Contenu modifiable sans toucher au code : objets, tenues, habitants, dialogues, île |
+| `data` | Contenu modifiable sans toucher au code : objets, tenues, habitants, dialogues, véhicules, île |
 | `assets`, `shaders` | Modèles, textures, sons, rendu |
 | `tools/art` | Programmes Python qui fabriquent les modèles, les textures, les icônes et la musique |
-| `tools/dev` | Outils de vérification et de mesure |
+| `tools/contenu` | Programmes Python qui rangent les textes et les listes dans `data` |
+| `tools/dev` | Outils de vérification et de mesure ; `compte.tscn` donne les chiffres du contenu |
 | `tests` | Tests automatiques et parcours de jeu complet |
 | `docs/SUIVI.md` | Fonctionnalités, tests, bugs connus, décisions, prochaines étapes |
 

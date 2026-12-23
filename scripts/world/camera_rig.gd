@@ -47,7 +47,9 @@ func enter_room(center: Vector3, depth := 2.53, already := false) -> void:
 	_hold = clampf(0.62 - (depth - 2.53) * 0.16, 0.20, 0.62)
 	yaw = 0.0
 	pitch = 0.46
-	dist = 7.2 * _room_k
+	# écran large : on s'approche ; écran presque carré : on garde toute la largeur de la pièce
+	var v := get_viewport().get_visible_rect().size
+	dist = 7.2 * _room_k * lerpf(1.0, 0.82, clampf((v.x / maxf(v.y, 1.0) - 1.4) / 0.6, 0.0, 1.0))
 
 
 func leave_room() -> void:

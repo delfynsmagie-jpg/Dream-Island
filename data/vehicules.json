@@ -1,0 +1,215 @@
+{
+ "skateboard": {
+  "nom": "Skateboard",
+  "article": "le",
+  "prix": 220,
+  "niv": 2,
+  "v": 5.4,
+  "acc": 5.0,
+  "frein": 2.6,
+  "tour": 3.4,
+  "h": 0.0856,
+  "desc": "Une planche, quatre roues, et beaucoup de confiance.",
+  "roues": [
+   [
+    0.0285,
+    0.172
+   ],
+   [
+    0.0285,
+    -0.172
+   ]
+  ],
+  "rayon": 0.0285,
+  "var": [
+   [
+    "#F2A33D",
+    "#FFF3DE",
+    "#5FB3C9"
+   ],
+   [
+    "#8F7EE6",
+    "#FFFFFF",
+    "#F7E08A"
+   ],
+   [
+    "#63B98D",
+    "#FFF3DE",
+    "#F2849A"
+   ],
+   [
+    "#F2726F",
+    "#FFFFFF",
+    "#FFE8A0"
+   ],
+   [
+    "#5E8FD6",
+    "#FFFFFF",
+    "#FFB35C"
+   ],
+   [
+    "#3E3A56",
+    "#FFFFFF",
+    "#F2849A"
+   ]
+  ]
+ },
+ "roller": {
+  "nom": "Rollers",
+  "article": "les",
+  "prix": 260,
+  "niv": 2,
+  "v": 5.7,
+  "acc": 4.4,
+  "frein": 2.4,
+  "tour": 3.8,
+  "h": 0.052,
+  "desc": "Une paire. Le deuxième n'est pas en option.",
+  "var": [
+   [
+    "#FFFFFF",
+    "#FFF3DE",
+    "#F2849A"
+   ],
+   [
+    "#8F7EE6",
+    "#FFFFFF",
+    "#FFD35C"
+   ],
+   [
+    "#6CC9E0",
+    "#FFFFFF",
+    "#F7A5C4"
+   ],
+   [
+    "#F2726F",
+    "#FFFFFF",
+    "#FFE08A"
+   ],
+   [
+    "#63B98D",
+    "#FFFFFF",
+    "#FFB35C"
+   ],
+   [
+    "#3E3A56",
+    "#FFFFFF",
+    "#7FE0C8"
+   ]
+  ]
+ },
+ "trottinette": {
+  "nom": "Trottinette",
+  "article": "la",
+  "prix": 320,
+  "niv": 2,
+  "v": 6.2,
+  "acc": 4.6,
+  "frein": 3.0,
+  "tour": 3.0,
+  "h": 0.0885,
+  "desc": "Elle tient debout toute seule. Toi aussi, normalement.",
+  "roues": [
+   [
+    0.06,
+    0.262
+   ],
+   [
+    0.06,
+    -0.3
+   ]
+  ],
+  "rayon": 0.06,
+  "var": [
+   [
+    "#F2726F",
+    "#FFF3DE",
+    "#FFD35C"
+   ],
+   [
+    "#4FA8C9",
+    "#FFF3DE",
+    "#FFB35C"
+   ],
+   [
+    "#8F7EE6",
+    "#FFFFFF",
+    "#F7A5C4"
+   ],
+   [
+    "#63B98D",
+    "#FFF3DE",
+    "#FFE08A"
+   ],
+   [
+    "#3E4C78",
+    "#FFFFFF",
+    "#8CC4F4"
+   ],
+   [
+    "#F7A5C4",
+    "#FFFFFF",
+    "#B9A5EE"
+   ]
+  ]
+ },
+ "velo": {
+  "nom": "Vélo",
+  "article": "le",
+  "prix": 520,
+  "niv": 3,
+  "v": 7.4,
+  "acc": 4.0,
+  "frein": 3.2,
+  "tour": 2.5,
+  "h": 0.0,
+  "desc": "Panier fleuri compris. Les fleurs changent d'avis au printemps.",
+  "roues": [
+   [
+    0.172,
+    0.33
+   ],
+   [
+    0.172,
+    -0.33
+   ]
+  ],
+  "rayon": 0.172,
+  "pedalier": [
+   0.165,
+   -0.015
+  ],
+  "var": [
+   [
+    "#7FC4B4",
+    "#FFF3DE",
+    "#C98A5A"
+   ],
+   [
+    "#F2849A",
+    "#FFFFFF",
+    "#8A5B45"
+   ],
+   [
+    "#F2B33D",
+    "#FFF3DE",
+    "#6B5B8C"
+   ],
+   [
+    "#5E8FD6",
+    "#FFFFFF",
+    "#D98C4F"
+   ],
+   [
+    "#B9A5EE",
+    "#FFFFFF",
+    "#F58FA8"
+   ],
+   [
+    "#4A4560",
+    "#FFF3DE",
+    "#E5705A"
+   ]
+  ]
+ }
+}

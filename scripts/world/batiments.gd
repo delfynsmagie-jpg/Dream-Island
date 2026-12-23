@@ -389,14 +389,10 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 	for i in 5:
 		for j in 5:
 			var q := local2(c, yaw, hf.x * (i - 2) * 0.5, hf.y * (j - 2) * 0.5)
-			if absf(q.x) > 48.0 or absf(q.y) > 48.0:
-				return "C'est trop loin de l'île"
+			var no := world.data.unfit(q.x, q.y)
+			if no != "" or walk.floor_at(q.x, q.y) > -100.0:
+				return no if no != "" else "Il faut un sol bien sec"
 			var y := world.data.height(q.x, q.y)
-			var zone := world.data.zone(q.x, q.y)
-			if y < 0.25 or zone == IslandData.Zone.EAU or walk.floor_at(q.x, q.y) > -100.0:
-				return "Il faut un sol bien sec"
-			if zone == IslandData.Zone.ROCHE:
-				return "La roche est trop dure ici"
 			lo = minf(lo, y)
 			hi = maxf(hi, y)
 	if hi - lo > 0.75:
@@ -424,16 +420,25 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 		var l: Vector2 = (z_[0] - c).rotated(yaw)
 		if absf(l.x) < hf.x + 0.6 and absf(l.y) < hf.y + 0.6:
 			return "Laisse le passage libre devant la porte"
-	for f in Jeu.monde.fleurs.values():
-		var l := (Vector2(f.x, f.z) - c).rotated(yaw)
-		if absf(l.x) < hf.x + 0.1 and absf(l.y) < hf.y + 0.1:
-			return "Des fleurs poussent ici"
 	for f in Jeu.monde.champs:
 		var ij: PackedStringArray = f.split(",")
 		var l := (Vector2(float(ij[0]), float(ij[1])) - c).rotated(yaw)
 		if absf(l.x) < hf.x + 0.5 and absf(l.y) < hf.y + 0.5:
 			return "Il y a un potager ici"
 	return ""
+
+
+func suggest(b: String, around: Vector2, r: float) -> Vector2:
+	## Place libre la plus proche pour ce bâtiment ; l'endroit demandé s'il n'y en a pas.
+	## On essaie les positions de la grille du chantier : le fantôme s'y aimante, un quart de mètre peut tout changer.
+	var grid := Vector2.ONE * Chantier.GRID_OUT
+	for ring in 16:
+		var n := 1 if ring == 0 else 6 + ring * 2
+		for k in n:
+			var c := (around + Vector2.from_angle(k * TAU / n) * ring * 2.2).snapped(grid)
+			if check(b, c.x, c.y, r) == "":
+				return c
+	return around.snapped(grid)
 
 
 # --- animation ----------------------------------------------------------------------------------------

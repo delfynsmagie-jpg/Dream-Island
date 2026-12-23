@@ -18,6 +18,7 @@ var look := {}
 var _skinned := {}      # nom -> MeshInstance3D du squelette
 var _on_head := {}      # emplacement -> MeshInstance3D
 var _skin_mat: ShaderMaterial
+var _no_shoes := false
 var _eye := {}
 
 
@@ -80,6 +81,7 @@ func apply_look(l: Dictionary) -> void:
 		_apply_skinned_slot(slot)
 	for slot in HEADWEAR:
 		_apply_head_slot(slot)
+	_tuck_skin()
 
 
 func _apply_face(w: Dictionary, skin: Color) -> void:
@@ -170,6 +172,34 @@ func _apply_head_slot(slot: String) -> void:
 		mi.material_override = cloth_material(it, int(v[1]))
 
 
+static var _cover := {}
+
+
+func _tuck_skin() -> void:
+	## Dit au corps ce que la tenue couvre, pour que la peau ne perce pas le tissu.
+	if _cover.is_empty():
+		_cover = Db.read_json("res://data/couvertures.json")
+	var c := Vector3(0.0, 0.0, 9.0)
+	for n: String in _skinned:
+		if _skinned[n].visible and _cover.has(n):
+			var v: Array = _cover[n]
+			if n.begins_with("shoes_"):
+				c.z = minf(c.z, v[2])
+			else:
+				c.x = maxf(c.x, v[0])
+				c.y = maxf(c.y, v[1])
+	if _no_shoes:
+		c.z = 0.66                       # la tige du roller
+	_skin_mat.set_shader_parameter("couvert", c)
+
+
+func show_shoes(on: bool) -> void:
+	## Les rollers remplacent les chaussures le temps d'une balade.
+	_no_shoes = not on
+	_apply_skinned_slot("shoes")
+	_tuck_skin()
+
+
 func _apply_skinned_slot(slot: String) -> void:
 	if slot == "bag" and _back:
 		_back.visible = false
@@ -177,7 +207,7 @@ func _apply_skinned_slot(slot: String) -> void:
 		if n.begins_with(slot + "_") or (n.begins_with("acc_") and _slot_of(n) == slot):
 			_skinned[n].visible = false
 	var v: Array = look.get(slot, [])
-	if v.size() != 2:
+	if v.size() != 2 or slot == "shoes" and _no_shoes:
 		return
 	if slot == "bottom" and look.top.size() == 2 and Db.wardrobe_item(look.top[0]).get("covers_bottom", false):
 		return

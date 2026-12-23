@@ -314,6 +314,20 @@ def sfx3():
     return S
 
 
+def rolling(dur=3.0):
+    """Roues sur le sol : un souffle grave et regulier, avec de petits cliquetis."""
+    n = int((dur + 1.0) * SR); x = bp(rng.normal(0, 1, n), 90, 620, 2) * 0.9 + bp(rng.normal(0, 1, n), 900, 2600, 2) * 0.16; t = np.arange(n) / SR
+    x *= 1 + 0.22 * np.sin(2 * np.pi * 7.0 * t) + 0.10 * np.sin(2 * np.pi * 13.0 * t + 1)
+    for k in np.arange(0.05, dur + 0.9, 0.143): i = int((k + rng.uniform(-0.01, 0.01)) * SR); m = int(0.03 * SR); x[i:i + m] += (bp(rng.normal(0, 1, m), 500, 2200) * np.exp(-np.arange(m) / SR * 190) * 0.9)[:max(0, n - i)]
+    return norm(loopable(x, 1.0), 0.5)
+
+
+def bike_bell():
+    """Sonnette de guidon : deux coups clairs."""
+    n = int(1.3 * SR); t = np.arange(n) / SR; one = sum(a * np.sin(2 * np.pi * f_ * t + p) * np.exp(-t * d) for f_, a, d, p in ((2093, 1.0, 5.0, 0), (2637, 0.6, 6.0, 1), (4190, 0.45, 9.0, 2), (5510, 0.25, 14.0, 0.5))); one[:60] *= np.linspace(0, 1, 60); x = np.zeros(n); k = int(0.135 * SR); x += one; x[k:] += one[:-k] * 0.9
+    return norm(fade(x, 0.0, 0.2), 0.55)
+
+
 def rain(dur=12):
     n = int((dur + 1.5) * SR); x = bp(rng.normal(size=(n, 2)), 1100, 9000, 1) * 0.35 + lp(rng.normal(size=(n, 2)), 420) * 0.10
     for _ in range(int(dur * 120)):
@@ -326,7 +340,7 @@ def wind(dur=16):
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues"]
     if "bruits3" in what:
         for k, v in sfx3().items(): write(k, v, 3, v.ndim == 2 and k not in ("visite",))
     if "bruits2" in what:
@@ -334,6 +348,7 @@ if __name__ == "__main__":
         write("pluie", rain(), 2); write("vent", wind(), 2)
     if "musique" in what: write("musique_titre", music_title(), 4); write("musique_jour", music_day(), 4); write("musique_nuit", music_night(), 4); write("ocarina", ocarina(), 3, True)
     if "ambiance" in what: write("vagues", waves(), 2); write("oiseaux", birds(), 2); write("grillons", crickets(), 2); write("riviere", water_loop(8, 380, 2600, 26, 0.45), 2); write("cascade", water_loop(7, 220, 5200, 8, 0.6), 2); write("feu", fire(), 2, True)
+    if "roues" in what: write("roule", rolling(), 2, True); write("sonnette", bike_bell(), 3, True)
     if "bruits" in what:
         for k, v in sfx().items(): write(k, v, 3, v.ndim == 2 and k not in ("magie", "quete"))
     fs = os.listdir(OUT); print(len(fs), "sons,", round(sum(os.path.getsize(os.path.join(OUT, x)) for x in fs if x.endswith(".ogg")) / 1e6, 2), "Mo")

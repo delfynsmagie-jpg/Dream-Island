@@ -69,6 +69,11 @@ static func host(e: Dictionary) -> String:
 	return e.hote if e.hote == "aubin" or Habitants.state(e.hote) == "installe" else "aubin"
 
 
+static func said(e: Dictionary, t: String) -> String:
+	## Le texte d'une fête, avec le nom de celui qui la tient vraiment.
+	return t.replace(Db.habitants[e.hote].nom, Db.habitants[host(e)].nom) if e.has("hote") else t
+
+
 static func book(e: Dictionary) -> Dictionary:
 	## Avancement de l'évènement du jour ; remis à zéro à chaque nouvelle date.
 	var c: Dictionary = Jeu.state.calendrier
@@ -170,7 +175,7 @@ func open(e: Dictionary) -> void:
 	main.folk.gather()
 	if not e.get("prive", false) and not book(e).get("vu", false):
 		book(e)["vu"] = true
-		main.news.push(e.nom, Style.icon(ICONS.get(e.icone, e.icone)), [[null, e.regle], [Style.icon("parler"), "%s t'attend %s" % [Db.habitants[host(e)].nom, {"ponton": "près du ponton", "belvedere": "au belvédère"}.get(e.lieu, "sur la place, devant ta maison")]]], Color(e.couleur), 6.0)
+		main.news.push(e.nom, Style.icon(ICONS.get(e.icone, e.icone)), [[Style.icon("parler"), "%s t'attend %s" % [Db.habitants[host(e)].nom, {"ponton": "près du ponton", "belvedere": "au belvédère"}.get(e.lieu, "sur la place, devant ta maison")]], [null, said(e, e.regle)]], Color(e.couleur), 6.0)
 		Son.play("bravo", -8.0)
 
 
@@ -429,7 +434,7 @@ func _talk() -> Dictionary:
 			var r := Progres.reputation()
 			return Db._chain("f", ["Alors, voyons ce carnet…|pensif|think", "Je te donne %d étoile%s sur cinq !|rieur|clap" % [int(r.etoiles), "s" if int(r.etoiles) > 1 else ""], "%s|content|nod" % r.conseil], {}, 0, false, {"action": "fete:gain"})
 		"course":
-			var c := Db._chain("f", [e.desc + "|rieur", e.regle + "|content"], {}, 0, false, {})
+			var c := Db._chain("f", [said(e, e.desc) + "|rieur", said(e, e.regle) + "|content"], {}, 0, false, {})
 			var last: Dictionary = c.noeuds["l1"]
 			last.erase("effets")
 			last["choix"] = [{"t": "À vos marques !", "vers": "action:fete:course"}, {"t": "Plus tard", "vers": "non"}]
@@ -440,7 +445,7 @@ func _talk() -> Dictionary:
 				return Db._chain("f", [("Oh… toutes ces couleurs. C'est exactement ça, une fête.|surpris|clap" if e.objectif.genre == "fleurs" else "Hmm ! Croquant, sucré, parfait ! Je note : vingt sur vingt !|rieur|clap")], {}, 0, false, {"action": "fete:donne"})
 	if progress(e) >= want:
 		return Db._chain("f", ["Tu as réussi ! Je le savais, je l'avais dit à tout le monde !|rieur|happy", "Tiens, c'est pour toi. Et merci d'être là.|content"], {}, 0, false, {"action": "fete:gain"})
-	return Db._chain("f", [e.desc + "|rieur", e.regle + "|content|nod"] + (["Pour l'instant : %d sur %d.|content" % [progress(e), want]] if progress(e) > 0 else []), {}, 0, false, {})
+	return Db._chain("f", [said(e, e.desc) + "|rieur", said(e, e.regle) + "|content|nod"] + (["Pour l'instant : %d sur %d.|content" % [progress(e), want]] if progress(e) > 0 else []), {}, 0, false, {})
 
 
 func _bring() -> void:

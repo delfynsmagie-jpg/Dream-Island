@@ -6,6 +6,8 @@ extends Control
 var hold := false:
 	set(v):
 		hold = v
+		if hold and _card:
+			_leave()
 		if not hold and _card == null and is_inside_tree():
 			_next()
 var _queue: Array = []

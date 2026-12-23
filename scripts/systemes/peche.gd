@@ -84,6 +84,10 @@ func clear() -> void:
 	_shadows.clear()
 
 
+func room_ready(_r: Interieur) -> void:
+	_place.enabled = false               # on ne pêche pas dans le salon, même en arrivant du bord de l'eau
+
+
 # --- qui nage là ? (sans affichage, vérifié par les tests) ----------------------------------------------------
 
 static func pool(kind: String, season: String, hour: float, weather: String) -> Array:

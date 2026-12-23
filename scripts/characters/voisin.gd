@@ -26,6 +26,8 @@ func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
 	bed = 21.6 + n * 0.45
 	up = 5.8 + n * 0.35
 	hours = [[8.6 + n * 0.5, 11.4 + n * 0.5], [13.6 + n * 0.5, 16.2 + n * 0.5]]
+	if Residents.is_one(who):            # pas de magasin à tenir : il rentre déjeuner, puis en fin de journée
+		hours = [[12.2 + n * 0.3, 13.6 + n * 0.3], [18.4 + n * 0.4, 19.6 + n * 0.5]]
 	super(who, w, p, e)
 
 

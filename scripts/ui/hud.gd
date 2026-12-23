@@ -3,6 +3,7 @@ extends Control
 ## Interface de jeu : joystick flottant, action, menu, heure, messages. Tout s'efface pendant les dialogues.
 
 signal action_pressed
+signal ride_pressed(id: String)
 signal second_pressed(kind: String)
 signal open_build
 signal jump_pressed
@@ -49,7 +50,12 @@ var _clock: PanelContainer
 var _clock_icon: TextureRect
 var _clock_text: Label
 var _day_text: Label
+var _ride: Bouton
+var _ride_panel: PanelContainer
+var _ride_box: HBoxContainer
+var _riding := false
 var _toasts: VBoxContainer
+var banner: Annonce                  ## bandeau des nouvelles : les petits messages lui laissent la place
 var _hint: PanelContainer
 var _hint_text: Label
 var _goal: PanelContainer
@@ -83,6 +89,11 @@ func _ready() -> void:
 	_jump.silent = true
 	_jump.pressed.connect(func() -> void: jump_pressed.emit())
 	add_child(_jump)
+	_ride = Bouton.disc("velo", 88, Style.MENTHE, Color.WHITE)
+	_ride.silent = true
+	_ride.visible = false
+	_ride.pressed.connect(_tap_ride)
+	add_child(_ride)
 	_emo = Bouton.disc("emote", 88, Style.SOLEIL, Color.WHITE)
 	_emo.pressed.connect(func() -> void: _toggle_emotes(not _emo_panel.visible))
 	add_child(_emo)
@@ -169,9 +180,52 @@ func _build_emotes() -> void:
 	_emo_panel.add_child(g)
 	_emo_panel.visible = false
 	add_child(_emo_panel)
+	_ride_panel = PanelContainer.new()
+	_ride_panel.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.96), 34, 14, 12))
+	_ride_box = HBoxContainer.new()
+	_ride_box.add_theme_constant_override("separation", 12)
+	_ride_panel.add_child(_ride_box)
+	_ride_panel.visible = false
+	add_child(_ride_panel)
+
+
+func set_ride(id: String, riding: bool) -> void:
+	## Bouton du véhicule : absent tant que l'on n'en possède pas, corail quand on roule.
+	_ride.visible = id != ""
+	if id == "":
+		_ride_panel.visible = false
+		return
+	_ride.icon = Style.icon(id)
+	_ride.color = Style.CORAIL if riding else Style.MENTHE
+	_riding = riding
+	_ride.queue_redraw()
+	_layout()
+
+
+func _tap_ride() -> void:
+	## Un seul véhicule : on monte tout de suite. Plusieurs : petit choix, comme pour les gestes.
+	var mine := Vehicules.owned()
+	if _riding or mine.size() < 2:
+		ride_pressed.emit("")
+		return
+	for c in _ride_box.get_children():
+		_ride_box.remove_child(c)
+		c.queue_free()
+	for id: String in mine:
+		var b := Bouton.disc(id, 82, Style.LAVANDE if id == Vehicules.current() else Style.MENTHE, Color.WHITE)
+		b.silent = true
+		b.pressed.connect(func() -> void:
+			_ride_panel.visible = false
+			ride_pressed.emit(id))
+		_ride_box.add_child(b)
+	_ride_panel.visible = not _ride_panel.visible
+	_emo_panel.visible = false
+	_layout()
 
 
 func _toggle_emotes(on: bool) -> void:
+	if on:
+		_ride_panel.visible = false
 	_emo_panel.visible = on
 	_layout()
 
@@ -257,6 +311,11 @@ func _layout() -> void:
 	_act.position = Vector2(ax, ay)
 	_jump.position = Vector2(ax + (148.0 if left else -100.0), ay + 60.0)
 	_emo.position = Vector2(ax + (100.0 if left else -52.0), ay - 48.0)
+	_ride.position = Vector2(ax + (230.0 if left else -190.0), ay + 78.0)
+	_ride_panel.reset_size()
+	# le choix des véhicules s'ouvre à côté des autres boutons, jamais dessus
+	var rx := maxf(_ride.position.x, _emo.position.x + 100.0) if left else minf(_ride.position.x + 88.0, _emo.position.x - 12.0) - _ride_panel.size.x
+	_ride_panel.position = Vector2(clampf(rx, m.x, w - m.z - _ride_panel.size.x), _ride.position.y - _ride_panel.size.y - 16.0)
 	_emo_panel.reset_size()
 	_emo_panel.position = Vector2(clampf(_emo.position.x - _emo_panel.size.x * 0.5 + 44.0, m.x, w - m.z - _emo_panel.size.x), _emo.position.y - _emo_panel.size.y - 16.0)
 	_gear.position = Vector2(w - m.z - 88.0, m.y)
@@ -407,6 +466,9 @@ func _process(delta: float) -> void:
 	_show = move_toward(_show, 1.0 if active else 0.0, delta * 5.0)
 	modulate.a = _show
 	visible = _show > 0.01
+	if _toasts.get_child_count() > 0:
+		var top := Style.safe_margins(self).y + (232.0 if banner and banner.busy() else 128.0)
+		_toasts.position.y = move_toward(_toasts.position.y, top, delta * 900.0)
 	_clock_text.text = Clock.label()
 	_sky_t -= delta
 	if _sky_t <= 0.0:

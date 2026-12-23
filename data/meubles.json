@@ -8707,6 +8707,324 @@
     3.4,
     "#ffe9a0"
    ]
+  },
+  "trophee_poisson_1": {
+   "nom": "Trophée de bronze du pêcheur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.45,
+    0.38
+   ],
+   "h": 0.47,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C98652",
+     "#F2C9A0",
+     "#6E4B3A"
+    ],
+    [
+     "#C98652",
+     "#F2C9A0",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Le poisson a posé sans bouger. Enfin, presque.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_poisson_2": {
+   "nom": "Trophée d'argent du pêcheur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.51,
+    0.42
+   ],
+   "h": 0.51,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#4B4A6C"
+    ],
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Le poisson a posé sans bouger. Enfin, presque.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_poisson_3": {
+   "nom": "Trophée d'or du pêcheur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.58,
+    0.46
+   ],
+   "h": 0.56,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#6E3F4E"
+    ],
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Le poisson a posé sans bouger. Enfin, presque.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_insecte_1": {
+   "nom": "Trophée de bronze de l'entomologiste",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.38,
+    0.38
+   ],
+   "h": 0.51,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C98652",
+     "#F2C9A0",
+     "#6E4B3A"
+    ],
+    [
+     "#C98652",
+     "#F2C9A0",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Il bat des ailes dès que tu regardes ailleurs.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_insecte_2": {
+   "nom": "Trophée d'argent de l'entomologiste",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.42,
+    0.42
+   ],
+   "h": 0.57,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#4B4A6C"
+    ],
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Il bat des ailes dès que tu regardes ailleurs.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_insecte_3": {
+   "nom": "Trophée d'or de l'entomologiste",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.48,
+    0.46
+   ],
+   "h": 0.62,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#6E3F4E"
+    ],
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Il bat des ailes dès que tu regardes ailleurs.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_fossile_1": {
+   "nom": "Trophée de bronze du chercheur d'os",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.38,
+    0.38
+   ],
+   "h": 0.43,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C98652",
+     "#F2C9A0",
+     "#6E4B3A"
+    ],
+    [
+     "#C98652",
+     "#F2C9A0",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Il a attendu ce moment pendant cent millions d'années.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_fossile_2": {
+   "nom": "Trophée d'argent du chercheur d'os",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.42,
+    0.42
+   ],
+   "h": 0.47,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#4B4A6C"
+    ],
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Il a attendu ce moment pendant cent millions d'années.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_fossile_3": {
+   "nom": "Trophée d'or du chercheur d'os",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.48,
+    0.46
+   ],
+   "h": 0.51,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#6E3F4E"
+    ],
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Il a attendu ce moment pendant cent millions d'années.",
+   "exclu": true,
+   "rond": true
+  },
+  "trophee_musee": {
+   "nom": "Grande coupe du musée",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.77,
+    0.54
+   ],
+   "h": 1.05,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#6E5FA8"
+    ],
+    [
+     "#F2B73A",
+     "#FFFFFF",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Quasar l'a fait graver. Il a pleuré sur le graveur.",
+   "exclu": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.7,
+    0,
+    0.8,
+    3.2,
+    "#ffe0a0"
+   ]
   }
  },
  "rythme": 2

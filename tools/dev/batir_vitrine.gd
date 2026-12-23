@@ -6,6 +6,8 @@ const PLAN := [
 	["mairie", -3.6, -5.8, 0.0, 0], ["boutique", -2.4, 8.4, 270.0, 0], ["cafe", -2.4, 16.6, 270.0, 0], ["jardinerie", -16.4, 9.6, 90.0, 0], ["couture", -16.6, 17.4, 90.0, 0],
 	["port", -3.6, 24.6, 270.0, 0], ["atelier", -27.4, 4.6, 67.5, 0], ["bibliotheque", -28.0, 14.4, 67.5, 0], ["salle_fetes", 17.6, -8.6, 337.5, 0], ["loisirs", 30.0, 3.6, 270.0, 0],
 	["musee", 18.0, 14.0, 337.5, 0], ["kiosque", 28.0, 17.0, 0.0, 0], ["gare", 14.0, -28.6, 0.0, 0],
+	["garage", 43.0, -2.6, 0.0, 0], ["chez_caramel", 50.6, -4.0, 337.5, 0], ["chez_praline", 50.0, 9.0, 270.0, 0], ["chez_truffe", 42.0, 12.6, 180.0, 0],
+	["chez_sirius", -47.6, 1.0, 22.5, 0], ["chez_colvert", -50.6, 10.6, 90.0, 0],
 ]
 const CROSS := Vector2(-9.0, 2.6)
 const CAMP := Vector2(17.4, 3.2)
@@ -157,7 +159,7 @@ func _roads() -> void:
 		var o: Dictionary = Jeu.monde.batiments[b]
 		var s := Batiments.threshold_of(o.b)
 		var at := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
-		var goals := [CROSS, CAMP, Vector2(-9.4, 14.0), Vector2(-9.2, 24.0), Vector2(-17.6, -28.6), Vector2(-27.0, -10.0)]
+		var goals := [CROSS, CAMP, Vector2(-9.4, 14.0), Vector2(-9.2, 24.0), Vector2(-17.6, -28.6), Vector2(-27.0, -10.0), Vector2(44.0, 6.0), Vector2(-44.0, 8.0)]
 		var best := PackedVector2Array()
 		var bl := 1e9
 		for g in goals:
@@ -271,6 +273,12 @@ func _decor() -> void:
 	_around("musee", [["statue_etoile", 3.6, 5.0, -30], ["statue_etoile", -3.6, 5.0, 30], ["haie", 4.4, 3.6, 0], ["haie", -4.4, 3.6, 0], ["lampadaire", 2.4, 6.2, 0], ["globe", -2.4, 4.8, 0]])
 	_around("kiosque", [["banc", 3.6, 4.0, 200], ["banc", -3.6, 4.0, 160], ["moulin", 5.2, -2.0, -30], ["table_pique_nique", -5.0, 1.0, 20], ["nappe", 0.6, 6.2, 10], ["parasol", 1.6, 7.6, 0], ["hamac", -5.0, -3.0, 40]])
 	_around("gare", [["banc", 3.2, 3.8, 190], ["borne_etoile", -1.6, 3.6, 0], ["borne_etoile", 1.6, 3.6, 0], ["statue_lune", -4.6, 3.4, 20], ["lampadaire", -2.8, 4.6, 0]])
+	_around("garage", [["caisse", 2.9, 3.2, 14], ["borne_etoile", -1.7, 3.6, 0], ["borne_etoile", 1.7, 3.6, 0], ["lampadaire", 3.8, 4.4, 0], ["tonneau", -3.6, 2.6, 0]])
+	_around("chez_caramel", [["cerf_volant", 2.8, 2.6, -20], ["banc", -2.6, 3.6, 150]])
+	_around("chez_praline", [["jardiniere", 2.2, 2.8, 0, 2], ["pot_fleurs", -2.0, 2.8, 0, 1], ["arche_fleurie", 0.0, 4.4, 0]])
+	_around("chez_truffe", [["statue_lune", 2.6, 3.0, -20], ["pot_soleil", -2.2, 2.8, 0], ["banc", 3.2, 4.6, 210]])
+	_around("chez_sirius", [["telescope", 2.6, 2.8, 30], ["lanterne_sol", -1.6, 2.8, 0], ["lanterne_sol", 1.4, 3.6, 0]])
+	_around("chez_colvert", [["bassin", 3.0, 3.2, 0], ["tonneau", -2.4, 2.4, 0], ["banc", -2.8, 4.0, 160]])
 	# plage
 	for q in [["chaise_longue", 29.6, 27.4, 40.0, 0], ["parasol", 30.8, 26.4, 0.0, 1], ["chaise_longue", 31.4, 25.2, 60.0, 1], ["chaise_longue", -34.0, 16.0, 260.0, 2], ["parasol", -35.0, 14.6, 0.0, 2], ["feu", 24.0, 31.0, 0.0, 0], ["rondin", 22.6, 31.6, 70.0, 0], ["rondin", 25.2, 32.0, 290.0, 0]]:
 		_put(q[0], q[1], q[2], q[3], q[4])

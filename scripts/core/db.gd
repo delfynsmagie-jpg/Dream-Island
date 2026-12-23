@@ -16,6 +16,7 @@ var points := {}                     ## bâtiments : dimensions, portes, lumièr
 var props := {}                      ## aménagement des lieux publics : dimensions
 var papiers := {}                    ## papiers peints et revêtements de sol
 var interieurs := {}                 ## plans des lieux publics
+var vehicules := {}                  ## trottinette, vélo, rollers, skateboard
 var evenements := {}                 ## fêtes de l'année
 var missions := {}                   ## histoires des habitants, demandes et objectifs
 var succes := {}
@@ -37,6 +38,8 @@ func _enter_tree() -> void:
 func reload() -> void:
 	wardrobe = read_json("res://data/wardrobe.json")
 	habitants = read_json("res://data/habitants.json")
+	var more: Dictionary = read_json("res://data/villageois.json")     # visiteurs de la semaine et magasin de véhicules
+	habitants.merge(more.fiches)
 	var looks: Dictionary = read_json("res://data/habitants_apparence.json")
 	for id in looks:
 		habitants[id].merge(looks[id], true)
@@ -44,10 +47,12 @@ func reload() -> void:
 	ile = read_json("res://data/ile.json")
 	fleurs = read_json("res://data/fleurs.json")
 	batiments = read_json("res://data/batiments.json")
+	batiments.merge(more.batiments)
 	points = read_json("res://data/batiments_points.json")
 	props = read_json("res://data/props.json")
 	papiers = read_json("res://data/papiers.json")
 	interieurs = read_json("res://data/interieurs.json")
+	interieurs.merge(more.interieurs)
 	var nv: Dictionary = read_json("res://data/niveaux.json")
 	niveaux = nv.liste
 	cles = nv.cles
@@ -56,12 +61,15 @@ func reload() -> void:
 		_wardrobe_by_id[it.id] = it
 	evenements = read_json("res://data/evenements.json")
 	missions = read_json("res://data/missions.json")
+	missions.histoires.merge(more.histoires)
 	cultures = read_json("res://data/cultures.json")
 	succes = read_json("res://data/succes.json")
 	objectifs = read_json("res://data/objectifs.json")
 	collections = read_json("res://data/collections.json")
 	livres = read_json("res://data/livres.json")
+	vehicules = read_json("res://data/vehicules.json")
 	_expand_talks(read_json("res://data/bavardages.json"))
+	_expand_talks(more.paroles)
 	items = read_json("res://data/objets.json")
 	items.merge(read_json("res://data/faune.json"))
 	for t in fleurs:
@@ -80,7 +88,7 @@ func _expand_talks(all: Dictionary) -> void:
 			dialogues[who] = {"conversations": [], "salut": b.salut, "aurevoir": b.aurevoir, "cadeau": b.cadeau, "dort": b.dort}
 		var d: Dictionary = dialogues[who]
 		var list: Array = d.conversations
-		for k in ["demande", "merci_demande", "boutique", "fete", "fete_joueur", "lettres"]:
+		for k in ["demande", "merci_demande", "boutique", "fete", "fete_joueur", "lettres", "rester"]:
 			d[k] = b.get(k, {} if k == "lettres" else [])
 		if b.has("rencontre"):
 			list.append(_chain("rencontre_" + who, b.rencontre, {"sans_drapeau": "rencontre_" + who}, 100, true, {"drapeau": "rencontre_" + who, "amitie": 5}))

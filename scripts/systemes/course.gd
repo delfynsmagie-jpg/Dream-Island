@@ -26,6 +26,7 @@ func start() -> void:
 		return
 	if main.inside:
 		main._leave_room_now()
+	main.wheels.step_off()
 	main.voile.aim(Vector2(0.5, 0.5))
 	main.mode = Main.Mode.CINEMATIQUE
 	main.player.locked = true

@@ -3,6 +3,21 @@ render_mode ambient_light_disabled, specular_disabled;
 #include "res://shaders/soft_light.gdshaderinc"
 
 uniform vec4 skin_color : source_color = vec4(0.98, 0.80, 0.68, 1.0);
+// jusqu'où les manches et le pantalon couvrent, et d'où part la chaussure (0 = épaule ou hanche, 1 = poignet ou cheville)
+uniform vec3 couvert = vec3(0.0, 0.0, 9.0);
+
+void vertex() {
+	// la peau cachée par les vêtements s'affine : elle ne perce plus quand un genou ou un coude se plie
+	float k = 0.0;
+	if (UV2.x > 0.4) {
+		k = 0.55 - 0.55 * smoothstep(couvert.x - 0.16, couvert.x - 0.04, UV2.x - 1.0);
+	}
+	if (UV2.y > 0.4) {
+		float t = UV2.y - 1.0;
+		k = max(1.0 - smoothstep(couvert.y - 0.14, couvert.y - 0.03, t), smoothstep(couvert.z + 0.03, couvert.z + 0.12, t));
+	}
+	VERTEX -= NORMAL * 0.027 * k;
+}
 
 void fragment() {
 	float ao = COLOR.a;

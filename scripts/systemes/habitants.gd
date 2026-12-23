@@ -2,7 +2,8 @@ class_name Habitants
 extends Systeme
 ## Les habitants : arrivées sous la tente, emménagements, journées inventées, présence derrière le comptoir.
 
-const TENTS := [[Vector2(-13.6, 25.4), 160.0], [Vector2(-3.2, 26.2), 195.0], [Vector2(-18.4, 21.8), 140.0]]
+## Les trois premières places sont pour les commerçants, la dernière pour le visiteur de la semaine.
+const TENTS := [[Vector2(-13.6, 25.4), 160.0], [Vector2(-3.2, 26.2), 195.0], [Vector2(-18.4, 21.8), 140.0], [Vector2(4.6, 25.2), 180.0]]
 const VISITORS_MAX := 2
 
 var all := {}                        ## identifiant -> Villager (Aubin compris)
@@ -17,8 +18,8 @@ func _setup() -> void:
 
 
 static func order() -> Array:
-	## Habitants dans l'ordre d'arrivée.
-	var l := Db.habitants.keys().filter(func(w: String) -> bool: return w != "aubin")
+	## Commerçants dans l'ordre d'arrivée. Les villageois de passage sont gérés à part (Residents).
+	var l := Db.habitants.keys().filter(func(w: String) -> bool: return w != "aubin" and not Residents.is_one(w))
 	l.sort_custom(func(a: String, b: String) -> bool: return level_of(a) < level_of(b))
 	return l
 
@@ -34,8 +35,12 @@ static func state(who: String) -> String:
 	return Jeu.state.habitants.get(who, {}).get("etat", "")
 
 
+static func everyone() -> Array:
+	return order() + Residents.ids()
+
+
 static func present() -> Array:
-	return ["aubin"] + order().filter(func(w: String) -> bool: return state(w) != "")
+	return ["aubin"] + everyone().filter(func(w: String) -> bool: return state(w) != "")
 
 
 static func keeper(building: String) -> String:
@@ -47,13 +52,13 @@ static func keeper(building: String) -> String:
 
 func load_world() -> void:
 	## Les tentes d'abord : elles comptent dans le calcul des chemins.
-	for who: String in order():
+	for who: String in everyone():
 		if state(who) == "tente" and Jeu.visite.is_empty():
 			_tent(who, int(Jeu.state.habitants[who].get("tente", 0)) % TENTS.size())
 
 
 func world_ready() -> void:
-	for who: String in order():
+	for who: String in everyone():
 		if state(who) != "" and Jeu.visite.is_empty() and not all.has(who):
 			_spawn(who)
 	main.aubin.visible = Jeu.visite.is_empty()
@@ -130,6 +135,7 @@ func _spawn(who: String) -> Voisin:
 		if not _tents.has(who):
 			_tent(who, int(Jeu.state.habitants[who].get("tente", 0)) % TENTS.size())
 			main.walk.rebuild_area(_tents[who], 4.0)
+			main.pickups.refresh()       # rien ne reste coincé sous la toile
 		v.tent = _tents[who]
 	else:
 		v.home = Db.habitants[who].lieu
@@ -142,7 +148,7 @@ func _spawn(who: String) -> Voisin:
 func _tent(who: String, k: int) -> void:
 	var t: Array = TENTS[k]
 	var c := _free_tent(t[0], t[1])
-	main.batiments.put_tent(who, c, t[1], order().find(who))
+	main.batiments.put_tent(who, c, t[1], everyone().find(who))
 	var a := deg_to_rad(t[1])
 	_tents[who] = c + Vector2(sin(a), cos(a)) * 1.75
 
@@ -152,9 +158,17 @@ func _free_tent(p: Vector2, r: float) -> Vector2:
 	for ring in 9:
 		for k in (1 if ring == 0 else 12):
 			var c := p + Vector2.from_angle(k * TAU / 12.0) * ring * 0.8
-			if main.walk.hit(c, Vector2(1.35, 1.2), deg_to_rad(r)) == WalkMap.NONE and main.world.data.zone(c.x, c.y) in [IslandData.Zone.HERBE, IslandData.Zone.SABLE] and main.world.data.slope(c.x, c.y) < 0.45:
+			if main.walk.hit(c, Vector2(1.35, 1.2), deg_to_rad(r)) == WalkMap.NONE and not _reserved(c, 1.6) and main.world.data.zone(c.x, c.y) in [IslandData.Zone.HERBE, IslandData.Zone.SABLE] and main.world.data.slope(c.x, c.y) < 0.45:
 				return c
 	return p
+
+
+func _reserved(c: Vector2, r: float) -> bool:
+	## Devant une porte ou autour d'un repère, on ne plante pas sa tente.
+	for z: Array in main.reserved_spots():
+		if c.distance_to(z[0]) < float(z[1]) + r:
+			return true
+	return false
 
 
 func dress() -> void:
@@ -238,6 +252,10 @@ func room_ready(r: Interieur) -> void:
 		_desk(r, at, deg_to_rad(t[2]))
 		return
 	inside_who = all[who]
+	if Residents.is_one(who) and not inside_who.away:
+		inside_who = null                # il se promène : on peut entrer, mais il n'y a personne
+		main.hud.toast("%s est en balade" % Db.habitants[who].nom, CourrierPanel.face(who))
+		return
 	_bring(inside_who, r, at, deg_to_rad(t[2]), 2.35, _front(r, at, deg_to_rad(t[2])))
 	main.player.neighbour = null
 
@@ -264,7 +282,7 @@ func _guests(r: Interieur) -> void:
 	## Des habitants en temps libre passent dans les magasins, au café, à la bibliothèque.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%d|%s|clients" % [Clock.day, int(Clock.hour / 1.5), r.lieu])
-	var free: Array = order().filter(func(w: String) -> bool:
+	var free: Array = everyone().filter(func(w: String) -> bool:
 		return all.has(w) and state(w) == "installe" and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
 	for c: Array in r.plan.get("clients", []):
 		if free.is_empty() or rng.randf() > (0.85 if r.lieu in ["cafe", "salle_fetes", "loisirs"] else 0.45):

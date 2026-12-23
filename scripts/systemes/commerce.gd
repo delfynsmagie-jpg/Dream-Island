@@ -138,6 +138,25 @@ static func hot(day: int, seed_: int) -> String:
 	return TYPES.keys()[r.randi_range(0, TYPES.size() - 1)]
 
 
+static func wardrobe_for_sale() -> Array:
+	## Vêtements que Boréal reprend : achetés un jour, et pas portés en ce moment.
+	return Jeu.state.outfits.filter(func(w: String) -> bool: return int(Db.wardrobe_item(w).get("prix", 0)) > 0 and not Dialogue.wears(w)).map(func(w: String) -> String: return "tenue:" + w)
+
+
+static func clothes_price(id: String) -> int:
+	return maxi(5, int(Db.wardrobe_item(id.trim_prefix("tenue:")).get("prix", 0)) / 2)
+
+
+static func sell_clothes(id: String) -> int:
+	## Revend un vêtement à moitié prix. Il pourra revenir en vitrine.
+	if not id in wardrobe_for_sale():
+		return 0
+	Jeu.state.outfits.erase(id.trim_prefix("tenue:"))
+	Jeu.earn(clothes_price(id))
+	Jeu.stat("vendus")
+	return clothes_price(id)
+
+
 static func sellable(id: String) -> bool:
 	return Db.items.has(id) and Db.items[id].type not in ["outil", "amelioration"] and int(Db.items[id].valeur) > 0
 

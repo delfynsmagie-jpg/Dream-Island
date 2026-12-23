@@ -9,6 +9,11 @@ const CADEAUX := {
 	"kaki": {"2": ["minerai", 3], "4": ["cristal", 1], "6": ["brasero", 1]}, "quasar": {"2": ["f_feuille_fossile", 1], "4": ["f_ambre", 1], "6": ["statue_lune", 1]},
 	"honore": {"2": ["tarte_pomme", 1], "4": ["gateau_etoile", 1], "6": ["service_the", 1]}, "boreal": {"2": ["flocon", 3], "4": ["miroir_pied", 1], "6": ["statue_etoile", 1]},
 	"clapotine": {"2": ["guirlande", 1], "4": ["bouquet", 1], "6": ["piano", 1]}, "samare": {"2": ["jus_orange", 2], "4": ["compote", 2], "6": ["pouf", 1]},
+	"caramel": {"2": ["branche", 5], "4": ["cerf_volant", 1], "6": ["cheval_bascule", 1]}, "praline": {"2": ["cerise", 3], "4": ["boite_musique", 1], "6": ["machine_ecrire", 1]},
+	"nimbus": {"2": ["fibre", 6], "4": ["pouf", 1], "6": ["fauteuil_nuage", 1]}, "sorbier": {"2": ["champignon", 3], "4": ["pile_livres", 1], "6": ["gramophone", 1]},
+	"colvert": {"2": ["coquillage_eventail", 2], "4": ["terrarium", 1], "6": ["tableau_mer", 1]}, "eucalypte": {"2": ["compote", 1], "4": ["plante_reve", 1], "6": ["lit_japonais", 1]},
+	"truffe": {"2": ["bouquet", 1], "4": ["miroir_soleil", 1], "6": ["piano", 1]}, "sirius": {"2": ["poussiere_etoile", 1], "4": ["lampe_lune", 1], "6": ["telescope", 1]},
+	"biscotte": {"2": ["pain", 2], "4": ["corbeille_fruits", 1], "6": ["service_the", 1]}, "ventose": {"2": ["minerai", 2], "4": ["tonneau", 1], "6": ["globe", 1]},
 }
 
 var bubble: Bulle
@@ -84,7 +89,7 @@ func new_day() -> void:
 	var fest := Fetes.of(Clock.day + 1)
 	if not fest.is_empty() and Jeu.level() >= 3:
 		var host: String = fest.hote if Habitants.state(fest.hote) == "installe" else "aubin"
-		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [fest.desc, fest.regle, int(fest.heures[0]), int(fest.heures[1])])
+		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [Evenements.said(fest, fest.desc), Evenements.said(fest, fest.regle), int(fest.heures[0]), int(fest.heures[1])])
 	var b := Fetes.birthday(Clock.day + 1) if not Saison.real() else ""
 	if b != "" and Habitants.state(b) == "installe":
 		deliver("ile", "Demain, c'est la fête de %s" % Db.habitants[b].nom, "Un petit mot, une petite attention : ce jour-là, tout compte double.\n\nLe bureau des fêtes")
@@ -96,7 +101,8 @@ func new_day() -> void:
 
 
 static func fill(t: String) -> String:
-	return t.replace("{nom}", Jeu.state.name if Jeu.state.name != "" else "toi")
+	var me: String = Jeu.state.name if Jeu.state.name != "" else "toi"
+	return t.replace("{nom}", me).replace("{NOM}", me.to_upper())
 
 
 func act(i: Interactable) -> bool:
