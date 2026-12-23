@@ -9025,6 +9025,4809 @@
     3.2,
     "#ffe0a0"
    ]
+  },
+  "chaise_jardin": {
+   "nom": "Chaise de jardin",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    0.55,
+    0.59
+   ],
+   "h": 1.04,
+   "prix": 75,
+   "niv": 2,
+   "recette": {
+    "minerai": 1,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Elle laisse de jolies marques dans l'herbe.",
+   "assise": [
+    [
+     0,
+     0.02,
+     0,
+     0.07
+    ]
+   ]
+  },
+  "table_jardin": {
+   "nom": "Table de jardin",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    0.98,
+    0.98
+   ],
+   "h": 0.49,
+   "prix": 110,
+   "niv": 2,
+   "recette": {
+    "minerai": 2,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Deux cafés, un secret, et elle tient encore debout.",
+   "rond": true,
+   "surface": 0.484
+  },
+  "bain_nordique": {
+   "nom": "Bain nordique",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    1.55,
+    2.3
+   ],
+   "h": 1.16,
+   "prix": 420,
+   "niv": 8,
+   "recette": {
+    "bois": 12,
+    "caillou": 6
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On y entre en frissonnant, on en sort en nouille.",
+   "rond": true,
+   "rayon": 0.78,
+   "assise": [
+    [
+     -0.32,
+     0.16,
+     0,
+     0.08
+    ],
+    [
+     0.32,
+     0.16,
+     0,
+     0.08
+    ]
+   ]
+  },
+  "piscine": {
+   "nom": "Piscine gonflable",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    1.77,
+    1.76
+   ],
+   "h": 0.68,
+   "prix": 160,
+   "niv": 4,
+   "recette": {
+    "fibre": 8,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Profondeur : un canard et demi.",
+   "rond": true,
+   "rayon": 0.88,
+   "assise": [
+    [
+     -0.3,
+     0.22,
+     0,
+     -0.06
+    ],
+    [
+     0.28,
+     0.22,
+     0,
+     -0.06
+    ]
+   ]
+  },
+  "chateau_sable": {
+   "nom": "Château de sable",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    1.42,
+    1.26
+   ],
+   "h": 0.74,
+   "prix": 90,
+   "niv": 3,
+   "recette": {
+    "argile": 2,
+    "coquillage_eventail": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "La marée a promis de le contourner.",
+   "rond": true,
+   "rayon": 0.62
+  },
+  "planche_surf": {
+   "nom": "Planche de surf",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    0.67,
+    0.8
+   ],
+   "h": 1.72,
+   "prix": 120,
+   "niv": 4,
+   "recette": {
+    "bois": 3,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Elle attend la vague parfaite depuis mardi.",
+   "rond": true,
+   "rayon": 0.26
+  },
+  "cabine_plage": {
+   "nom": "Cabine de plage",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    1.08,
+    1.04
+   ],
+   "h": 1.75,
+   "prix": 360,
+   "niv": 6,
+   "recette": {
+    "bois": 12,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pour enfiler son maillot sans perdre l'équilibre devant tout le monde."
+  },
+  "phare": {
+   "nom": "Petit phare",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    0.99,
+    1.0
+   ],
+   "h": 2.54,
+   "prix": 780,
+   "niv": 9,
+   "recette": {
+    "caillou": 24,
+    "bois": 6,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Petit, mais les bateaux en papier l'adorent.",
+   "rond": true,
+   "rayon": 0.5,
+   "lum": [
+    0,
+    2.05,
+    0,
+    2.0,
+    8.0,
+    "#fff0c0"
+   ],
+   "tourne": [
+    "lentille_phare",
+    0,
+    2.06,
+    0,
+    "y",
+    1.4
+   ]
+  },
+  "tente_camping": {
+   "nom": "Tente de camping",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    2.02,
+    1.9
+   ],
+   "h": 1.33,
+   "prix": 260,
+   "niv": 5,
+   "recette": {
+    "bois": 4,
+    "fibre": 10,
+    "pomme_de_pin": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Dedans, il fait toujours un temps de vacances."
+  },
+  "voile_ombrage": {
+   "nom": "Voile d'ombrage",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    2.07,
+    1.78
+   ],
+   "h": 1.9,
+   "prix": 240,
+   "niv": 6,
+   "recette": {
+    "bois": 6,
+    "fibre": 8
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Elle n'avance pas, mais elle fait de l'ombre comme une grande.",
+   "piliers": [
+    [
+     0.95,
+     0.8
+    ],
+    [
+     -0.95,
+     0.8
+    ],
+    [
+     0.95,
+     -0.8
+    ],
+    [
+     -0.95,
+     -0.8
+    ]
+   ]
+  },
+  "chariot_glaces": {
+   "nom": "Chariot de glaces",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    1.45,
+    1.85
+   ],
+   "h": 1.74,
+   "prix": 380,
+   "niv": 7,
+   "recette": {
+    "bois": 8,
+    "minerai": 3,
+    "fraise": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Vanille, fraise, menthe. La pistache est partie en vacances."
+  },
+  "ancre": {
+   "nom": "Vieille ancre",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    0.94,
+    0.97
+   ],
+   "h": 1.19,
+   "prix": 210,
+   "niv": 5,
+   "recette": {
+    "minerai": 5,
+    "caillou": 3
+   },
+   "var": [
+    [
+     "#8E8AA0",
+     "#5B5870",
+     "#FFD35C"
+    ],
+    [
+     "#C9744F",
+     "#8A5A46",
+     "#FFD35C"
+    ],
+    [
+     "#3F6E8F",
+     "#8E8AA0",
+     "#FFF1D6"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ]
+   ],
+   "desc": "Elle empêche l'île de dériver. On n'a jamais vérifié."
+  },
+  "casiers": {
+   "nom": "Casiers de pêcheur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    1.29,
+    0.86
+   ],
+   "h": 0.63,
+   "prix": 90,
+   "niv": 3,
+   "recette": {
+    "bois": 3,
+    "fibre": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Le homard jure qu'il ne faisait que visiter."
+  },
+  "cloture_corde": {
+   "nom": "Barrière de corde",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_plage",
+   "taille": [
+    1.13,
+    0.13
+   ],
+   "h": 0.55,
+   "prix": 20,
+   "niv": 1,
+   "recette": {
+    "branche": 2,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle retient surtout les conversations.",
+   "rang": 1.0
+  },
+  "trampoline": {
+   "nom": "Trampoline",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    1.97,
+    1.97
+   ],
+   "h": 0.41,
+   "prix": 320,
+   "niv": 5,
+   "recette": {
+    "minerai": 4,
+    "fibre": 8
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Attention à la tête. Il y a des nuages.",
+   "rond": true,
+   "rayon": 0.96,
+   "action": "trampoline"
+  },
+  "tourniquet": {
+   "nom": "Tourniquet",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    1.79,
+    1.79
+   ],
+   "h": 0.92,
+   "prix": 340,
+   "niv": 7,
+   "recette": {
+    "minerai": 4,
+    "bois": 6
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Au troisième tour, on ne sait plus son prénom.",
+   "rond": true,
+   "rayon": 0.88,
+   "assise": [
+    [
+     0,
+     0.5,
+     180,
+     0.035
+    ],
+    [
+     0,
+     -0.5,
+     0,
+     0.035
+    ]
+   ]
+  },
+  "bascule": {
+   "nom": "Balançoire à bascule",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    2.08,
+    0.32
+   ],
+   "h": 0.79,
+   "prix": 190,
+   "niv": 4,
+   "recette": {
+    "bois": 6,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Toute seule, elle boude d'un côté.",
+   "assise": [
+    [
+     -0.86,
+     0,
+     90,
+     0.01
+    ],
+    [
+     0.86,
+     0,
+     270,
+     0.25
+    ]
+   ]
+  },
+  "but_foot": {
+   "nom": "But de foot",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    2.03,
+    1.27
+   ],
+   "h": 1.15,
+   "prix": 170,
+   "niv": 4,
+   "recette": {
+    "bois": 4,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Le gardien est en retard. C'est le moment."
+  },
+  "panier_basket": {
+   "nom": "Panier de basket",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    1.05,
+    1.28
+   ],
+   "h": 2.13,
+   "prix": 210,
+   "niv": 5,
+   "recette": {
+    "minerai": 4,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il compte double quand personne ne regarde.",
+   "rond": true,
+   "rayon": 0.36
+  },
+  "ballon_plage": {
+   "nom": "Ballon de plage",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    0.34,
+    0.34
+   ],
+   "h": 0.34,
+   "prix": 40,
+   "niv": 1,
+   "recette": {
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Gonflé à bloc, et très fier de l'être.",
+   "petit": true,
+   "rond": true
+  },
+  "quilles": {
+   "nom": "Jeu de quilles",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    0.57,
+    1.04
+   ],
+   "h": 0.41,
+   "prix": 110,
+   "niv": 3,
+   "recette": {
+    "bois": 4
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Elles tombent exprès pour te faire plaisir."
+  },
+  "marelle": {
+   "nom": "Marelle",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    0.7,
+    2.84
+   ],
+   "h": 0.04,
+   "prix": 50,
+   "niv": 1,
+   "recette": {
+    "argile": 2,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Un pied, deux pieds, le ciel.",
+   "plat": true
+  },
+  "cible": {
+   "nom": "Cible à flèches",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jeux",
+   "taille": [
+    0.84,
+    1.16
+   ],
+   "h": 1.31,
+   "prix": 130,
+   "niv": 4,
+   "recette": {
+    "bois": 3,
+    "fibre": 5
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "En plein milieu ! Enfin, presque."
+  },
+  "ruche": {
+   "nom": "Ruche de paille",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    0.63,
+    0.86
+   ],
+   "h": 0.95,
+   "prix": 150,
+   "niv": 4,
+   "recette": {
+    "bois": 3,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elles travaillent dur, et ne prennent jamais le miel au sérieux.",
+   "rond": true,
+   "rayon": 0.3
+  },
+  "poulailler": {
+   "nom": "Poulailler",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.06,
+    1.42
+   ],
+   "h": 1.13,
+   "prix": 390,
+   "niv": 6,
+   "recette": {
+    "bois": 12,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un œuf par jour, deux les jours de bonne humeur."
+  },
+  "niche": {
+   "nom": "Niche",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.12,
+    1.4
+   ],
+   "h": 0.95,
+   "prix": 170,
+   "niv": 4,
+   "recette": {
+    "bois": 7
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Le chien est fourni par l'imagination."
+  },
+  "bain_oiseaux": {
+   "nom": "Bain d'oiseaux",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    0.93,
+    0.8
+   ],
+   "h": 0.85,
+   "prix": 160,
+   "niv": 3,
+   "recette": {
+    "caillou": 7
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Baignade surveillée par un merle.",
+   "rond": true,
+   "rayon": 0.24
+  },
+  "serre": {
+   "nom": "Petite serre",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.9,
+    1.45
+   ],
+   "h": 1.6,
+   "prix": 620,
+   "niv": 8,
+   "recette": {
+    "minerai": 6,
+    "cristal": 3,
+    "bois": 4
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Il y fait déjà la saison prochaine."
+  },
+  "treillis": {
+   "nom": "Treillis fleuri",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.29,
+    0.21
+   ],
+   "h": 1.6,
+   "prix": 130,
+   "niv": 4,
+   "recette": {
+    "bois": 4,
+    "cosmos": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les fleurs y grimpent pour voir la mer."
+  },
+  "buis_boules": {
+   "nom": "Buis en boules",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    0.52,
+    0.51
+   ],
+   "h": 1.21,
+   "prix": 120,
+   "niv": 3,
+   "recette": {
+    "fibre": 4,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Trois boules. Aucune à la vanille.",
+   "rond": true
+  },
+  "buis_spirale": {
+   "nom": "Buis en spirale",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    0.73,
+    0.69
+   ],
+   "h": 1.36,
+   "prix": 160,
+   "niv": 5,
+   "recette": {
+    "fibre": 5,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il a le tournis depuis tout petit.",
+   "rond": true
+  },
+  "buis_lapin": {
+   "nom": "Buis lapin",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    0.66,
+    0.58
+   ],
+   "h": 1.28,
+   "prix": 260,
+   "niv": 7,
+   "recette": {
+    "fibre": 8,
+    "bois": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Ne le taille pas trop : il est chatouilleux."
+  },
+  "lanterne_pierre": {
+   "nom": "Lanterne de pierre",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    0.61,
+    0.7
+   ],
+   "h": 1.15,
+   "prix": 230,
+   "niv": 6,
+   "recette": {
+    "caillou": 9,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle éclaire depuis mille ans, ou depuis mardi.",
+   "rond": true,
+   "lum": [
+    0,
+    0.72,
+    0,
+    1.2,
+    4.2,
+    "#ffe0a0"
+   ]
+  },
+  "jardin_sable": {
+   "nom": "Jardin de sable",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.51,
+    1.01
+   ],
+   "h": 0.26,
+   "prix": 240,
+   "niv": 6,
+   "recette": {
+    "bois": 4,
+    "caillou": 5,
+    "argile": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On ratisse, on respire, un chat passe, on recommence."
+  },
+  "reserve_buches": {
+   "nom": "Abri à bûches",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.36,
+    0.58
+   ],
+   "h": 1.11,
+   "prix": 160,
+   "niv": 3,
+   "recette": {
+    "bois": 9,
+    "pomme_de_pin": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "L'hiver peut venir : le feu a de quoi discuter."
+  },
+  "botte_foin": {
+   "nom": "Botte de foin",
+   "genre": "f",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.07,
+    0.62
+   ],
+   "h": 0.44,
+   "prix": 45,
+   "niv": 1,
+   "recette": {
+    "fibre": 8
+   },
+   "var": [],
+   "desc": "Ça pique un peu, mais ça sent l'été.",
+   "assise": [
+    [
+     -0.22,
+     0,
+     0,
+     0.12
+    ],
+    [
+     0.22,
+     0,
+     0,
+     0.12
+    ]
+   ]
+  },
+  "charrette": {
+   "nom": "Charrette du potager",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.2,
+    2.51
+   ],
+   "h": 0.89,
+   "prix": 230,
+   "niv": 6,
+   "recette": {
+    "bois": 8,
+    "courge": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle revient du marché. Enfin, elle y pensait."
+  },
+  "fontaine_bambou": {
+   "nom": "Fontaine de bambou",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.42,
+    1.02
+   ],
+   "h": 1.06,
+   "prix": 280,
+   "niv": 7,
+   "recette": {
+    "branche": 8,
+    "caillou": 8
+   },
+   "var": [],
+   "desc": "Toc. Voilà, une minute de calme.",
+   "son": "riviere"
+  },
+  "champignon_geant": {
+   "nom": "Champignon géant",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.11,
+    1.12
+   ],
+   "h": 1.17,
+   "prix": 300,
+   "niv": 8,
+   "recette": {
+    "champignon": 4,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "La nuit, il veille sur ceux qui rentrent tard.",
+   "rond": true,
+   "rayon": 0.26,
+   "lum": [
+    0,
+    0.72,
+    0,
+    1.4,
+    5.0,
+    "#ffe3b0"
+   ]
+  },
+  "geode": {
+   "nom": "Géode",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_jardin",
+   "taille": [
+    1.12,
+    1.01
+   ],
+   "h": 0.7,
+   "prix": 340,
+   "niv": 9,
+   "recette": {
+    "caillou": 8,
+    "cristal": 4
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle cachait bien son jeu.",
+   "rond": true,
+   "lum": [
+    0,
+    0.45,
+    0.2,
+    0.8,
+    3.2,
+    "#d9c8ff"
+   ]
+  },
+  "cabane_livres": {
+   "nom": "Cabane à livres",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    0.71,
+    0.46
+   ],
+   "h": 1.49,
+   "prix": 140,
+   "niv": 3,
+   "recette": {
+    "bois": 5
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Prends un livre, laisse une histoire.",
+   "rond": true,
+   "rayon": 0.2
+  },
+  "mat_drapeau": {
+   "nom": "Mât au drapeau",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    1.79,
+    0.34
+   ],
+   "h": 2.6,
+   "prix": 120,
+   "niv": 2,
+   "recette": {
+    "bois": 3,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il salue tout le monde, sans se fatiguer.",
+   "rond": true,
+   "rayon": 0.17
+  },
+  "cabine_telephone": {
+   "nom": "Cabine téléphonique",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    0.84,
+    0.84
+   ],
+   "h": 2.27,
+   "prix": 450,
+   "niv": 8,
+   "recette": {
+    "minerai": 8,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#E05A4E",
+     "#8A6248",
+     "#FFD35C"
+    ],
+    [
+     "#3F6E8F",
+     "#8A6248",
+     "#FFD35C"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Décroche : c'est la mer, elle voulait juste des nouvelles.",
+   "lum": [
+    0,
+    1.5,
+    0.3,
+    0.7,
+    3.0,
+    "#fff1c4"
+   ]
+  },
+  "horloge_place": {
+   "nom": "Horloge de la place",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    0.6,
+    0.4
+   ],
+   "h": 2.26,
+   "prix": 360,
+   "niv": 7,
+   "recette": {
+    "minerai": 6,
+    "caillou": 4
+   },
+   "var": [
+    [
+     "#8E8AA0",
+     "#5B5870",
+     "#FFD35C"
+    ],
+    [
+     "#C9744F",
+     "#8A5A46",
+     "#FFD35C"
+    ],
+    [
+     "#3F6E8F",
+     "#8E8AA0",
+     "#FFF1D6"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ]
+   ],
+   "desc": "À l'heure, sauf quand on s'amuse.",
+   "rond": true,
+   "rayon": 0.2,
+   "lum": [
+    0,
+    1.8,
+    0.3,
+    0.6,
+    3.0,
+    "#fff1c4"
+   ]
+  },
+  "reverbere": {
+   "nom": "Réverbère",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    0.4,
+    0.34
+   ],
+   "h": 2.24,
+   "prix": 200,
+   "niv": 4,
+   "recette": {
+    "minerai": 4,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#8E8AA0",
+     "#5B5870",
+     "#FFD35C"
+    ],
+    [
+     "#C9744F",
+     "#8A5A46",
+     "#FFD35C"
+    ],
+    [
+     "#3F6E8F",
+     "#8E8AA0",
+     "#FFF1D6"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ]
+   ],
+   "desc": "Les papillons de nuit s'y donnent rendez-vous.",
+   "rond": true,
+   "rayon": 0.17,
+   "lum": [
+    0,
+    1.9,
+    0,
+    1.5,
+    6.0,
+    "#ffe0a0"
+   ]
+  },
+  "statue_renard": {
+   "nom": "Statue du renard",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    0.72,
+    0.72
+   ],
+   "h": 1.14,
+   "prix": 420,
+   "niv": 9,
+   "recette": {
+    "caillou": 12,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Aubin passe devant trois fois par jour. Par hasard.",
+   "rond": true,
+   "rayon": 0.34
+  },
+  "velo_fleuri": {
+   "nom": "Vélo fleuri",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    0.52,
+    1.56
+   ],
+   "h": 0.97,
+   "prix": 190,
+   "niv": 5,
+   "recette": {
+    "minerai": 2,
+    "bois": 2,
+    "tulipe": 2,
+    "cosmos": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il a pris sa retraite, mais il sourit encore."
+  },
+  "cloture_fer": {
+   "nom": "Grille en fer forgé",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    1.02,
+    0.12
+   ],
+   "h": 0.87,
+   "prix": 45,
+   "niv": 6,
+   "recette": {
+    "minerai": 1,
+    "caillou": 1
+   },
+   "var": [
+    [
+     "#8E8AA0",
+     "#5B5870",
+     "#FFD35C"
+    ],
+    [
+     "#C9744F",
+     "#8A5A46",
+     "#FFD35C"
+    ],
+    [
+     "#3F6E8F",
+     "#8E8AA0",
+     "#FFF1D6"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ]
+   ],
+   "desc": "Très élégante. Elle le sait.",
+   "rang": 1.0
+  },
+  "coffre_tresor": {
+   "nom": "Coffre au trésor",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_rue",
+   "taille": [
+    0.87,
+    0.83
+   ],
+   "h": 0.71,
+   "prix": 330,
+   "niv": 8,
+   "recette": {
+    "bois": 5,
+    "minerai": 3,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Le trésor, c'était la promenade. Mais il y a aussi de l'or."
+  },
+  "television": {
+   "nom": "Télévision",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.92,
+    0.44
+   ],
+   "h": 1.2,
+   "prix": 320,
+   "niv": 5,
+   "recette": {
+    "minerai": 4,
+    "cristal": 1,
+    "bois": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Ce soir : un coucher de soleil, en rediffusion.",
+   "lum": [
+    -0.05,
+    0.68,
+    0.45,
+    0.6,
+    2.6,
+    "#9fe0f0"
+   ]
+  },
+  "ordinateur": {
+   "nom": "Ordinateur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.48,
+    0.32
+   ],
+   "h": 0.42,
+   "prix": 280,
+   "niv": 7,
+   "recette": {
+    "minerai": 4,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Trois fenêtres ouvertes, dont une sur la mer.",
+   "petit": true,
+   "lum": [
+    0,
+    0.28,
+    0.2,
+    0.4,
+    1.6,
+    "#9fc8ff"
+   ]
+  },
+  "canape_angle": {
+   "nom": "Canapé d'angle",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    1.78,
+    1.42
+   ],
+   "h": 0.62,
+   "prix": 460,
+   "niv": 7,
+   "recette": {
+    "bois": 6,
+    "fibre": 12
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Chacun son coin, et le chat au milieu.",
+   "assise": [
+    [
+     0.44,
+     -0.25,
+     0,
+     0.05
+    ],
+    [
+     0.0,
+     -0.25,
+     0,
+     0.05
+    ],
+    [
+     -0.42,
+     0.36,
+     90,
+     0.05
+    ]
+   ]
+  },
+  "fauteuil_club": {
+   "nom": "Fauteuil club",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.83,
+    0.71
+   ],
+   "h": 0.76,
+   "prix": 210,
+   "niv": 3,
+   "recette": {
+    "bois": 3,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il grince juste ce qu'il faut pour avoir l'air savant.",
+   "assise": [
+    [
+     0,
+     0.08,
+     0,
+     0.05
+    ]
+   ]
+  },
+  "chaise_bureau": {
+   "nom": "Chaise de bureau",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.6,
+    0.57
+   ],
+   "h": 0.88,
+   "prix": 130,
+   "niv": 3,
+   "recette": {
+    "minerai": 2,
+    "fibre": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Elle tourne. C'est bien là tout le problème.",
+   "rond": true,
+   "assise": [
+    [
+     0,
+     0.03,
+     0,
+     0.075
+    ]
+   ]
+  },
+  "bar": {
+   "nom": "Comptoir",
+   "genre": "m",
+   "cat": "table",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    1.48,
+    0.54
+   ],
+   "h": 1.03,
+   "prix": 330,
+   "niv": 6,
+   "recette": {
+    "bois": 9,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un sirop pour la dame, un sirop pour le capitaine.",
+   "surface": 0.752
+  },
+  "tabouret_bar": {
+   "nom": "Tabouret haut",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.34,
+    0.34
+   ],
+   "h": 0.6,
+   "prix": 70,
+   "niv": 4,
+   "recette": {
+    "bois": 2,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On y a les pieds en l'air, et l'esprit aussi.",
+   "rond": true,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.3
+    ]
+   ]
+  },
+  "table_basse": {
+   "nom": "Table basse",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    1.02,
+    0.56
+   ],
+   "h": 0.31,
+   "prix": 100,
+   "niv": 2,
+   "recette": {
+    "bois": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pile à la hauteur des tasses oubliées.",
+   "surface": 0.312
+  },
+  "table_nuit": {
+   "nom": "Table de nuit",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.46,
+    0.44
+   ],
+   "h": 0.49,
+   "prix": 90,
+   "niv": 2,
+   "recette": {
+    "bois": 3,
+    "caillou": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Un verre d'eau, un livre, et tout va bien.",
+   "surface": 0.486
+  },
+  "lits_superposes": {
+   "nom": "Lits superposés",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    1.28,
+    1.9
+   ],
+   "h": 1.59,
+   "prix": 420,
+   "niv": 5,
+   "recette": {
+    "bois": 10,
+    "fibre": 10
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Celui du haut raconte, celui du bas s'endort.",
+   "action": "lit",
+   "lit": 0.46
+  },
+  "berceau": {
+   "nom": "Berceau",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.9,
+    0.65
+   ],
+   "h": 1.17,
+   "prix": 180,
+   "niv": 4,
+   "recette": {
+    "bois": 4,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il se balance même vide, au cas où."
+  },
+  "coiffeuse": {
+   "nom": "Coiffeuse",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.92,
+    1.14
+   ],
+   "h": 1.19,
+   "prix": 290,
+   "niv": 6,
+   "recette": {
+    "bois": 5,
+    "cristal": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Dix ampoules pour une seule mèche rebelle.",
+   "action": "habits",
+   "lum": [
+    0,
+    0.84,
+    0.15,
+    0.7,
+    2.4,
+    "#fff1d0"
+   ]
+  },
+  "coussins": {
+   "nom": "Montagne de coussins",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.92,
+    1.0
+   ],
+   "h": 0.38,
+   "prix": 70,
+   "niv": 2,
+   "recette": {
+    "fibre": 7
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une montagne où personne n'a le vertige.",
+   "assise": [
+    [
+     0.02,
+     0.02,
+     0,
+     0.0
+    ]
+   ]
+  },
+  "malle_voyage": {
+   "nom": "Malle de voyage",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.97,
+    0.46
+   ],
+   "h": 0.45,
+   "prix": 160,
+   "niv": 4,
+   "recette": {
+    "bois": 4,
+    "fibre": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle a fait trois ports et demi.",
+   "surface": 0.445
+  },
+  "lampadaire_arc": {
+   "nom": "Lampe à grand bras",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    1.14,
+    0.42
+   ],
+   "h": 1.88,
+   "prix": 190,
+   "niv": 5,
+   "recette": {
+    "minerai": 3,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Elle se penche pour lire par-dessus ton épaule.",
+   "rond": true,
+   "rayon": 0.2,
+   "lum": [
+    0.3,
+    1.28,
+    0,
+    1.3,
+    4.6,
+    "#ffe6b8"
+   ]
+  },
+  "lampe_bulles": {
+   "nom": "Lampe à bulles",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.15,
+    0.15
+   ],
+   "h": 0.45,
+   "prix": 120,
+   "niv": 6,
+   "recette": {
+    "cristal": 1,
+    "argile": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "On la regarde cinq minutes, et il est minuit.",
+   "petit": true,
+   "lum": [
+    0,
+    0.25,
+    0,
+    0.6,
+    2.2,
+    "#ffc0d8"
+   ]
+  },
+  "boule_facettes": {
+   "nom": "Boule à facettes",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.33,
+    0.62
+   ],
+   "h": 1.18,
+   "prix": 300,
+   "niv": 8,
+   "recette": {
+    "cristal": 3,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Mille petites lunes, et une seule chanson.",
+   "rond": true,
+   "rayon": 0.2,
+   "lum": [
+    0,
+    0.9,
+    0.25,
+    1.2,
+    4.8,
+    "#e8dcff"
+   ],
+   "tourne": [
+    "boule_miroir",
+    0,
+    0.88,
+    0,
+    "y",
+    0.8
+   ]
+  },
+  "arbre_chat": {
+   "nom": "Arbre à chat",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.78,
+    0.56
+   ],
+   "h": 1.13,
+   "prix": 190,
+   "niv": 5,
+   "recette": {
+    "bois": 4,
+    "fibre": 6
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Le chat tolère que tu passes devant."
+  },
+  "bocal_poisson": {
+   "nom": "Bocal au poisson",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.28,
+    0.28
+   ],
+   "h": 0.22,
+   "prix": 90,
+   "niv": 3,
+   "recette": {
+    "cristal": 1,
+    "caillou": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il fait le tour du monde toutes les huit secondes.",
+   "petit": true
+  },
+  "ventilateur": {
+   "nom": "Ventilateur",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.45,
+    0.34
+   ],
+   "h": 0.95,
+   "prix": 140,
+   "niv": 4,
+   "recette": {
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Un petit vent de mer, à trois vitesses.",
+   "rond": true,
+   "tourne": [
+    "pales_ventilateur",
+    0,
+    0.72,
+    0.06,
+    "z",
+    9.0
+   ]
+  },
+  "nounours": {
+   "nom": "Gros nounours",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_salon",
+   "taille": [
+    0.75,
+    0.84
+   ],
+   "h": 0.95,
+   "prix": 260,
+   "niv": 6,
+   "recette": {
+    "fibre": 14
+   },
+   "var": [
+    [
+     "#C79A6B",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#FF9FB2",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#8CC4F4",
+     "#C79A6B",
+     "#FFFFFF"
+    ],
+    [
+     "#8A6248",
+     "#C79A6B",
+     "#E6C9A0"
+    ]
+   ],
+   "desc": "Il garde tous les secrets dans sa bourre."
+  },
+  "machine_cafe": {
+   "nom": "Machine à café",
+   "genre": "f",
+   "cat": "cuisine",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_cuisine",
+   "taille": [
+    0.26,
+    0.4
+   ],
+   "h": 0.39,
+   "prix": 150,
+   "niv": 5,
+   "recette": {
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Elle parle fort avant huit heures. Personne ne lui en veut.",
+   "petit": true
+  },
+  "micro_ondes": {
+   "nom": "Four à micro-ondes",
+   "genre": "m",
+   "cat": "cuisine",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_cuisine",
+   "taille": [
+    0.46,
+    0.37
+   ],
+   "h": 0.27,
+   "prix": 140,
+   "niv": 4,
+   "recette": {
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Ding ! C'est prêt, et brûlant juste au milieu.",
+   "petit": true
+  },
+  "grille_pain": {
+   "nom": "Grille-pain",
+   "genre": "m",
+   "cat": "cuisine",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_cuisine",
+   "taille": [
+    0.32,
+    0.19
+   ],
+   "h": 0.26,
+   "prix": 80,
+   "niv": 3,
+   "recette": {
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Ses tartines sautent de joie.",
+   "petit": true
+  },
+  "machine_laver": {
+   "nom": "Machine à laver",
+   "genre": "f",
+   "cat": "bain",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_cuisine",
+   "taille": [
+    0.6,
+    0.63
+   ],
+   "h": 0.94,
+   "prix": 260,
+   "niv": 5,
+   "recette": {
+    "minerai": 5
+   },
+   "var": [
+    [
+     "#BFE3F2",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#F7C9D4",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#CDE8C6",
+     "#FBF7F0",
+     "#8E8AA0"
+    ],
+    [
+     "#D9CEF5",
+     "#FFFFFF",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Elle garde une chaussette sur deux. C'est son pourboire."
+  },
+  "douche": {
+   "nom": "Douche",
+   "genre": "f",
+   "cat": "bain",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_cuisine",
+   "taille": [
+    0.9,
+    0.91
+   ],
+   "h": 1.75,
+   "prix": 300,
+   "niv": 7,
+   "recette": {
+    "argile": 6,
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#BFE3F2",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#F7C9D4",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#CDE8C6",
+     "#FBF7F0",
+     "#8E8AA0"
+    ],
+    [
+     "#D9CEF5",
+     "#FFFFFF",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Concert tous les matins, public trempé."
+  },
+  "panier_linge": {
+   "nom": "Panier à linge",
+   "genre": "m",
+   "cat": "bain",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_cuisine",
+   "taille": [
+    0.53,
+    0.4
+   ],
+   "h": 0.55,
+   "prix": 60,
+   "niv": 3,
+   "recette": {
+    "fibre": 5
+   },
+   "var": [
+    [
+     "#BFE3F2",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#F7C9D4",
+     "#FFFFFF",
+     "#F0C25A"
+    ],
+    [
+     "#CDE8C6",
+     "#FBF7F0",
+     "#8E8AA0"
+    ],
+    [
+     "#D9CEF5",
+     "#FFFFFF",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "Plein dès qu'on a le dos tourné.",
+   "rond": true
+  },
+  "guitare": {
+   "nom": "Guitare",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.42,
+    0.5
+   ],
+   "h": 0.97,
+   "prix": 180,
+   "niv": 4,
+   "recette": {
+    "bois": 4,
+    "fibre": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle connaît trois accords et toutes les chansons.",
+   "rond": true,
+   "rayon": 0.22,
+   "action": "musique"
+  },
+  "batterie": {
+   "nom": "Batterie",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    1.61,
+    1.31
+   ],
+   "h": 1.17,
+   "prix": 380,
+   "niv": 7,
+   "recette": {
+    "minerai": 4,
+    "bois": 4,
+    "fibre": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Les voisins adorent. Ils habitent loin.",
+   "action": "musique"
+  },
+  "harpe": {
+   "nom": "Harpe",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    1.0,
+    0.3
+   ],
+   "h": 1.43,
+   "prix": 460,
+   "niv": 9,
+   "recette": {
+    "bois": 6,
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ],
+   "desc": "On dirait qu'il pleut de la lumière.",
+   "action": "musique"
+  },
+  "piano_queue": {
+   "nom": "Piano à queue",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    1.37,
+    1.68
+   ],
+   "h": 1.34,
+   "prix": 900,
+   "niv": 9,
+   "recette": {
+    "bois": 16,
+    "minerai": 6
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#4A4A5E",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#FFFFFF",
+     "#FFD35C"
+    ],
+    [
+     "#8DB87A",
+     "#8A6248",
+     "#FFE08A"
+    ],
+    [
+     "#B9A5EE",
+     "#C86F7E",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il occupe la moitié du salon, et toute la soirée.",
+   "action": "musique"
+  },
+  "borne_arcade": {
+   "nom": "Borne d'arcade",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.67,
+    0.68
+   ],
+   "h": 1.53,
+   "prix": 520,
+   "niv": 8,
+   "recette": {
+    "minerai": 6,
+    "bois": 5,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Le record est tenu par une mouette.",
+   "action": "arcade",
+   "lum": [
+    0,
+    1.0,
+    0.45,
+    0.7,
+    2.8,
+    "#b9a5ff"
+   ]
+  },
+  "flipper": {
+   "nom": "Flipper",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.62,
+    1.19
+   ],
+   "h": 1.18,
+   "prix": 480,
+   "niv": 9,
+   "recette": {
+    "minerai": 6,
+    "bois": 4,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Tilt ! Pardon, c'était trop tentant.",
+   "action": "arcade",
+   "lum": [
+    0,
+    0.9,
+    0.1,
+    0.6,
+    2.6,
+    "#ffd0a0"
+   ]
+  },
+  "baby_foot": {
+   "nom": "Baby-foot",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    1.12,
+    1.16
+   ],
+   "h": 0.74,
+   "prix": 340,
+   "niv": 6,
+   "recette": {
+    "bois": 8,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Interdit de faire la moulinette. Ce n'est écrit nulle part."
+  },
+  "billard": {
+   "nom": "Billard",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.98,
+    2.05
+   ],
+   "h": 0.67,
+   "prix": 420,
+   "niv": 7,
+   "recette": {
+    "bois": 10,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "La blanche a toujours un plan."
+  },
+  "maison_poupee": {
+   "nom": "Maison de poupée",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.69,
+    0.42
+   ],
+   "h": 0.84,
+   "prix": 230,
+   "niv": 6,
+   "recette": {
+    "bois": 6
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "À l'intérieur, il y en a une encore plus petite."
+  },
+  "petit_train": {
+   "nom": "Petit train",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    1.12,
+    0.76
+   ],
+   "h": 0.21,
+   "prix": 210,
+   "niv": 5,
+   "recette": {
+    "bois": 3,
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Toujours à l'heure : il n'a qu'une gare."
+  },
+  "robot": {
+   "nom": "Robot de fer-blanc",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.33,
+    0.17
+   ],
+   "h": 0.47,
+   "prix": 130,
+   "niv": 4,
+   "recette": {
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Bip. Ça veut dire « je t'aime bien ».",
+   "petit": true
+  },
+  "tipi": {
+   "nom": "Tipi",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    1.29,
+    1.18
+   ],
+   "h": 1.61,
+   "prix": 240,
+   "niv": 4,
+   "recette": {
+    "bois": 4,
+    "fibre": 8,
+    "pomme_de_pin": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Mot de passe obligatoire. Un indice : c'est « biscuit ».",
+   "rond": true,
+   "rayon": 0.62,
+   "lum": [
+    0,
+    0.9,
+    0.45,
+    0.5,
+    2.4,
+    "#ffe6a0"
+   ]
+  },
+  "distributeur_bonbons": {
+   "nom": "Distributeur de bonbons",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.41,
+    0.41
+   ],
+   "h": 1.0,
+   "prix": 220,
+   "niv": 6,
+   "recette": {
+    "minerai": 3,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Un seul par jour. Ou deux. On ne compte pas.",
+   "rond": true
+  },
+  "echiquier": {
+   "nom": "Échiquier",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_musique",
+   "taille": [
+    0.46,
+    0.46
+   ],
+   "h": 0.13,
+   "prix": 100,
+   "niv": 5,
+   "recette": {
+    "bois": 2,
+    "caillou": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Les cavaliers sont sortis faire un tour.",
+   "petit": true
+  },
+  "tapis_nuage": {
+   "nom": "Tapis nuage",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_tapis",
+   "taille": [
+    2.09,
+    1.5
+   ],
+   "h": 0.03,
+   "prix": 110,
+   "niv": 3,
+   "recette": {
+    "fibre": 8
+   },
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On marche dessus sur la pointe des rêves.",
+   "plat": true
+  },
+  "tapis_feuille": {
+   "nom": "Tapis feuille",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_tapis",
+   "taille": [
+    1.31,
+    1.96
+   ],
+   "h": 0.02,
+   "prix": 90,
+   "niv": 2,
+   "recette": {
+    "fibre": 7
+   },
+   "var": [
+    [
+     "#8DB87A",
+     "#6E9C4E",
+     "#FFF1D6"
+    ],
+    [
+     "#F08A3C",
+     "#C9744F",
+     "#FFE08A"
+    ],
+    [
+     "#6CC9AD",
+     "#4FB3B0",
+     "#FFF1D6"
+    ],
+    [
+     "#C86F7E",
+     "#8A6248",
+     "#F4D6B0"
+    ]
+   ],
+   "desc": "Tombée d'un très, très grand arbre.",
+   "plat": true
+  },
+  "tapis_patchwork": {
+   "nom": "Tapis de souvenirs",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_tapis",
+   "taille": [
+    1.9,
+    1.3
+   ],
+   "h": 0.02,
+   "prix": 120,
+   "niv": 4,
+   "recette": {
+    "fibre": 10
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Vingt-quatre souvenirs cousus ensemble.",
+   "plat": true
+  },
+  "tapis_long": {
+   "nom": "Tapis de couloir",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_tapis",
+   "taille": [
+    0.74,
+    2.26
+   ],
+   "h": 0.02,
+   "prix": 100,
+   "niv": 3,
+   "recette": {
+    "fibre": 8
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il mène quelque part, c'est sûr.",
+   "plat": true
+  },
+  "tapis_soleil": {
+   "nom": "Tapis soleil",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nouveau_tapis",
+   "taille": [
+    1.96,
+    1.96
+   ],
+   "h": 0.03,
+   "prix": 110,
+   "niv": 5,
+   "recette": {
+    "fibre": 8
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il se lève avec toi, mais il reste couché.",
+   "plat": true,
+   "rond": true
+  },
+  "tapis_yoga": {
+   "nom": "Tapis de gymnastique",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nouveau_tapis",
+   "taille": [
+    0.64,
+    1.68
+   ],
+   "h": 0.11,
+   "prix": 60,
+   "niv": 2,
+   "recette": {
+    "fibre": 5
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Posture du jour : l'étoile de mer oubliée.",
+   "plat": true
+  },
+  "cadres_photos": {
+   "nom": "Cadres de famille",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.92,
+    0.12
+   ],
+   "h": 0.26,
+   "prix": 110,
+   "niv": 3,
+   "recette": {
+    "bois": 3,
+    "fibre": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Tout le monde a les yeux fermés, sauf le chat."
+  },
+  "carte_tresor": {
+   "nom": "Carte au trésor",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.85,
+    0.12
+   ],
+   "h": 0.31,
+   "prix": 140,
+   "niv": 5,
+   "recette": {
+    "fibre": 4,
+    "branche": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "La croix est au bon endroit. C'est l'île qui a bougé."
+  },
+  "neon_etoile": {
+   "nom": "Néon étoile",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.62,
+    0.14
+   ],
+   "h": 0.31,
+   "prix": 240,
+   "niv": 8,
+   "recette": {
+    "cristal": 2,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il bourdonne tout bas, comme une abeille élégante.",
+   "lum": [
+    0,
+    0,
+    0.25,
+    0.9,
+    3.0,
+    "#ffb0c8"
+   ]
+  },
+  "patere": {
+   "nom": "Porte-manteau mural",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.87,
+    0.46
+   ],
+   "h": 0.15,
+   "prix": 70,
+   "niv": 2,
+   "recette": {
+    "bois": 2,
+    "minerai": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il garde ton chapeau, et ta place."
+  },
+  "plante_suspendue": {
+   "nom": "Plante suspendue",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.28,
+    0.63
+   ],
+   "h": 0.39,
+   "prix": 80,
+   "niv": 3,
+   "recette": {
+    "argile": 2,
+    "fibre": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle descend voir ce qui se passe en bas."
+  },
+  "gouvernail": {
+   "nom": "Roue de bateau",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.68,
+    0.22
+   ],
+   "h": 0.34,
+   "prix": 150,
+   "niv": 5,
+   "recette": {
+    "bois": 4
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Cap sur le canapé, toute !"
+  },
+  "attrape_reves": {
+   "nom": "Attrape-rêves",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.36,
+    0.12
+   ],
+   "h": 0.34,
+   "prix": 100,
+   "niv": 6,
+   "recette": {
+    "fibre": 4,
+    "branche": 1,
+    "poussiere_etoile": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il laisse passer les beaux, et garde les drôles."
+  },
+  "coucou": {
+   "nom": "Pendule à coucou",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.37,
+    0.42
+   ],
+   "h": 0.33,
+   "prix": 190,
+   "niv": 6,
+   "recette": {
+    "bois": 4,
+    "minerai": 1,
+    "pomme_de_pin": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "L'oiseau sort à l'heure, dit coucou, et rentre vexé."
+  },
+  "affiche_cinema": {
+   "nom": "Affiche de cinéma",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    0.46,
+    0.12
+   ],
+   "h": 0.33,
+   "prix": 90,
+   "niv": 4,
+   "recette": {
+    "fibre": 3,
+    "argile": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "« Le Phare de minuit ». Cinq étoiles, un pop-corn."
+  },
+  "guirlande_lumineuse": {
+   "nom": "Guirlande lumineuse",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nouveau_mur",
+   "taille": [
+    1.26,
+    0.12
+   ],
+   "h": 0.15,
+   "prix": 120,
+   "niv": 4,
+   "recette": {
+    "fibre": 3,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "C'est la fête, ou mardi. Elle n'a jamais bien su.",
+   "lum": [
+    0,
+    -0.05,
+    0.2,
+    0.7,
+    2.8,
+    "#ffe0b0"
+   ]
   }
  },
  "rythme": 2

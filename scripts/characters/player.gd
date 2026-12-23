@@ -20,6 +20,7 @@ var speed := 0.0
 var stick := Vector2.ZERO            ## direction voulue dans le plan du monde, longueur 0..1
 var path := PackedVector2Array()
 var jump_t := -1.0
+var aloft := false                   ## en plein rebond : c'est le trampoline qui tient la hauteur
 var neighbour: Node3D                ## habitant à ne pas traverser
 var _squeeze := 0.0                  ## depuis combien de temps on pousse contre lui
 var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
@@ -59,6 +60,7 @@ func teleport(p: Vector2, face := Vector2.ZERO) -> void:
 	global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
 	_y = global_position.y
 	_vel = Vector2.ZERO
+	aloft = false
 	path = PackedVector2Array()
 	if face != Vector2.ZERO:
 		dir = face.normalized()
@@ -93,6 +95,19 @@ func follow(pts: PackedVector2Array) -> void:
 
 func stop_path() -> void:
 	path = PackedVector2Array()
+
+
+func hop(to: Vector2, y: float, high: float, time: float) -> void:
+	## Un bond d'ici jusqu'à un endroit, à la hauteur voulue ; le corps suit, l'ombre reste au sol.
+	aloft = true
+	jump_t = -1.0
+	var a := global_position
+	avatar.play_action("jump", 0.06)
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void:
+		if aloft:
+			global_position = Vector3(lerpf(a.x, to.x, k), lerpf(a.y, y, k) + sin(k * PI) * high, lerpf(a.z, to.y, k)), 0.0, 1.0, time)
+	await tw.finished
 
 
 func jump() -> void:
@@ -263,7 +278,7 @@ func _follow_path(_delta: float) -> Vector2:
 
 
 func _vertical(delta: float) -> void:
-	if sitting:
+	if sitting or aloft:
 		return
 	var g := walk.height(global_position.x, global_position.z)
 	_y = lerpf(_y, g, 1.0 - exp(-delta * 18.0))

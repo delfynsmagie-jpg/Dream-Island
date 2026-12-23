@@ -67,7 +67,32 @@ func _clear() -> void:
 		c.queue_free()
 
 
+var _plain := {}
+
+
+func _studio(m: Material) -> void:
+	## Lumière de studio : la même pour toutes les vignettes depuis le début, sans l'adoucissement du plein soleil en jeu.
+	if not m is ShaderMaterial or not String(m.shader.resource_path).get_file().begins_with("objet"):
+		return
+	var from: Shader = m.shader
+	if not _plain.has(from):
+		var code := from.code
+		for t in 4:
+			for file: String in ["soft_light", "objet", "objet_lot", "voir_joueur"]:
+				code = code.replace("#include \"res://shaders/%s.gdshaderinc\"" % file, FileAccess.get_file_as_string("res://shaders/%s.gdshaderinc" % file))
+		var a := code.find("vec3 epaule(")
+		var b := code.find("\n}\n", a)
+		var sh := Shader.new()
+		sh.code = code.substr(0, a) + "vec3 epaule(vec3 albedo, vec3 direct, bool directional) {\n\treturn direct;\n}\n" + code.substr(b + 3)
+		_plain[from] = sh
+	m.shader = _plain[from]
+
+
 func _shoot(path: String, size: float, at: Vector3, dir: Vector3, out := 160) -> void:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		_studio(mi.material_override)
+		for k in mi.get_surface_override_material_count():
+			_studio(mi.get_surface_override_material(k))
 	cam.size = size
 	cam.look_at_from_position(at + dir.normalized() * 6.0, at)
 	for i in 3:
@@ -124,7 +149,7 @@ func _furniture(only: String) -> void:
 	## Meubles et objets à poser : couleur d'origine, trois quarts, lumières allumées.
 	for id in Db.items:
 		var it: Dictionary = Db.items[id]
-		if it.type != "meuble" or (only != "" and not String(id).contains(only) and it.cat != only and it.glb != only):
+		if it.type != "meuble" or (only != "" and not String(id).contains(only) and it.cat != only and not String(it.glb).contains(only)):
 			continue
 		_clear()
 		var mesh: Mesh = Modeles.item(id)
@@ -147,7 +172,8 @@ func _furniture(only: String) -> void:
 			root.add_child(w)
 		var bb := mesh.get_aabb()
 		if it.has("tourne"):
-			bb = bb.merge(AABB(Vector3(-0.72, 0.5, 0.4), Vector3(1.44, 1.44, 0.2)))
+			var half := Modeles.mesh(it.glb, it.tourne[0]).get_aabb().size.length() * 0.5
+			bb = bb.merge(AABB(Vector3(it.tourne[1] - half * 0.9, it.tourne[2] - half * 0.9, it.tourne[3] - 0.1), Vector3(half * 1.8, half * 1.8, 0.2)) if id != "moulin" else AABB(Vector3(-0.72, 0.5, 0.4), Vector3(1.44, 1.44, 0.2)))
 		var dir := Vector3(0.62, 0.52, 1.0)
 		if it.lieu == "mur":
 			dir = Vector3(0.22, 0.10, 1.0)

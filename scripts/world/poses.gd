@@ -9,6 +9,7 @@ const MAX_ROOM := 120
 const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
 	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "cuisine": ["Cuisiner", "manger", 2],
+	"trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1],
 }
 
 static var _mat: ShaderMaterial
@@ -277,7 +278,9 @@ func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void
 		m.transform = tr * Transform3D(Basis(), Vector3(it.tourne[1], it.tourne[2], it.tourne[3]))
 		m.layers = 1 | 2
 		m.visibility_range_end = 90.0
-		m.set_meta("roue", true)
+		# tour sur soi-même : autour de l'axe avant (moulin, ventilateur) ou debout (phare, boule à facettes)
+		var t: Array = it.tourne
+		m.set_meta("roue", (Vector3.UP if t.size() > 4 and t[4] == "y" else Vector3.BACK) * (float(t[5]) if t.size() > 5 else 0.9))
 		add_child(m)
 		_extra[id] = m
 	elif it.has("flamme") and not p.get("off", false):
@@ -530,7 +533,8 @@ func _process(delta: float) -> void:
 	for id in _extra:
 		var m: Node3D = _extra[id]
 		if m.has_meta("roue"):
-			m.rotate_object_local(Vector3(0, 0, 1), delta * 0.9)
+			var turn: Vector3 = m.get_meta("roue")
+			m.rotate_object_local(turn.normalized(), delta * turn.length())
 		else:
 			var k: float = m.get_meta("k")
 			m.scale = Vector3(1.0 + sin(_t * 9.0) * 0.06, 1.0 + sin(_t * 12.7) * 0.10 + sin(_t * 7.3) * 0.06, 1.0 + cos(_t * 8.1) * 0.06) * k

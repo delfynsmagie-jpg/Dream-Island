@@ -4,7 +4,7 @@ extends Node
 ## godot --path . res://tools/dev/tour.tscn -- [vitrine=1] [pas=16] [part=0/2] [qualite=2] [jour=3] [temps=pluie] [heure=14] [dossier=/tmp/tour]
 
 func _ready() -> void:
-	var o := {"vitrine": "0", "pas": "16", "part": "0/1", "qualite": "2", "jour": "3", "temps": "", "heure": "14", "dossier": "/tmp/tour", "graine": "1", "haut": "0.4", "loin": "8", "points": "", "ombres": "1", "mode": "", "ile": "", "sorte": ""}
+	var o := {"vitrine": "0", "pas": "16", "part": "0/1", "qualite": "2", "jour": "3", "temps": "", "heure": "14", "dossier": "/tmp/tour", "graine": "1", "haut": "0.4", "loin": "8", "points": "", "ombres": "1", "mode": "", "ile": "", "sorte": "", "dedans": "0"}
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	Settings.values.quality = int(o.qualite)
@@ -47,6 +47,9 @@ func _ready() -> void:
 		return
 	if o.mode == "plans":
 		await _shots(main, rng, o)
+		return
+	if o.mode == "objets":
+		await _gallery(main, o)
 		return
 	if o.mode == "arbres":
 		await _trees(main, rng, o)
@@ -295,4 +298,117 @@ func _rooms(main: Main, rng: RandomNumberGenerator, o: Dictionary) -> void:
 		main._leave_room_now()
 		await main._frames(2)
 	print("tour : %d vues de %d pieces" % [n, all.size()])
+	get_tree().quit()
+
+
+func _gallery(main: Main, o: Dictionary) -> void:
+	## Expose des objets côte à côte : sorte= plage, jardin… (début du nom de fichier), dehors sur l'herbe ou dans une grande pièce.
+	var ids: Array = Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "meuble" and String(Db.items[id].glb).begins_with("meubles_" + o.sorte))
+	var out := ids.filter(func(id: String) -> bool: return Db.items[id].lieu in ["dehors", "partout"])
+	var inn := ids.filter(func(id: String) -> bool: return Db.items[id].lieu in ["dedans", "mur"] or o.dedans == "1" and Db.items[id].lieu == "partout")
+	# un coin d'herbe bien plat, débarrassé
+	var best := Vector2.ZERO
+	var bd := 1e9
+	for x in range(-50, 50, 2):
+		for z in range(-34, 34, 2):
+			var lo := 1e9
+			var hi := -1e9
+			for b: Dictionary in main.batiments.nodes.values():
+				if Vector2(b.at.x, b.at.z).distance_to(Vector2(x, z + 3)) < 13.0:
+					hi = 99.0
+			for i in range(-5, 6):
+				for j in range(-3, 4):
+					var h := main.world.data.height(x + i * 1.5, z + j * 1.5)
+					lo = minf(lo, h)
+					hi = maxf(hi, h)
+					if main.world.data.zone(x + i * 1.5, z + j * 1.5) != IslandData.Zone.HERBE:
+						hi += 0.5
+			if hi - lo < bd:
+				bd = hi - lo
+				best = Vector2(x, z)
+	for l: String in ["arbres", "buissons", "rochers", "fleurs"]:
+		for id: String in Jeu.monde[l].keys():
+			if absf(Jeu.monde[l][id].x - best.x) < 10.0 and absf(Jeu.monde[l][id].z - best.y - 2.0) < 11.0:
+				if l == "arbres":
+					main.pickups.unhang(id)
+				main.nature.take_away(Chantier._kind_of_list(l), id)
+				Jeu.monde[l].erase(id)
+	for id: String in main.outside.store.keys():
+		if absf(main.outside.store[id].x - best.x) < 10.0 and absf(main.outside.store[id].z - best.y) < 11.0:
+			main.outside.remove(id)
+	print("galerie : %d dehors, %d dedans, terrain a %.2f près" % [out.size(), inn.size(), bd])
+	var page := 0
+	if o.dedans != "1":
+		while not out.is_empty():
+			var here := []
+			for row in 2:
+				var x := -5.6
+				while not out.is_empty():
+					var it: Dictionary = Db.items[out[0]]
+					var w: float = it.taille[0] + 0.5
+					if x + w > 5.8:
+						break
+					var id: String = out.pop_front()
+					here.append(main.outside.add({"i": id, "x": best.x + x + w * 0.5, "z": best.y + 0.4 - row * 2.7, "r": 0.0, "v": (page + here.size()) % maxi(1, it["var"].size()), "h": 0.0}))
+					x += w
+			main.player.teleport(best + Vector2(-5.2, 1.9), Vector2(0.4, 1))
+			main.cam.start_free(main.player, false)
+			var eye := Vector3(best.x, main.world.data.height(best.x, best.y) + 4.6, best.y + 9.2)
+			main.cam.set_shot(eye, Vector3(best.x, main.world.data.height(best.x, best.y) + 0.5, best.y - 1.0), 40.0)
+			main.cam.shot_now()
+			await main._frames(12)
+			await _save(o, "dehors_%s_%d" % [o.sorte, page])
+			for id: String in here:
+				main.outside.remove(id)
+			page += 1
+	var rooms := ["salon", "cuisine", "chambre", "bureau"]
+	page = 0
+	while not inn.is_empty() and page < 12:
+		main._enter_room_now("maison:" + rooms[page % 4])
+		await main._frames(3)
+		var P := main.room.poses
+		for id: String in P.store.keys():
+			P.remove(id)
+		# au mur, puis au sol, là où le jeu accepte de les poser
+		var left := []
+		var walls := 0
+		for id: String in inn:
+			var it: Dictionary = Db.items[id]
+			var done := false
+			var hf := Poses.half_of(it)
+			if it.lieu == "mur":
+				for t in 80:
+					var a := deg_to_rad(180.0 + (float(t % 40) / 39.0 - 0.5) * 130.0)
+					var w := main.room.snap_wall(Vector2(sin(a) * main.room.rx, cos(a) * main.room.rz) * 0.98)
+					var h := 1.25 if t < 40 else 0.75
+					if P.check(id, w.x, w.z, w.r, "", h) == "":
+						P.add({"i": id, "x": w.x, "z": w.z, "r": w.r, "v": (page + walls) % maxi(1, it["var"].size()), "h": h})
+						done = true
+						walls += 1
+						break
+			else:
+				for t in 400:
+					var z := -main.room.rz + 0.3 + hf.y + floorf(t / 40.0) * 0.45
+					var x := -main.room.rx + 0.2 + hf.x + (t % 40) * 0.13
+					if P.check(id, x, z, 0.0) == "":
+						P.add({"i": id, "x": x, "z": z, "r": 0.0, "v": (page + walls) % maxi(1, it["var"].size()), "h": 0.0})
+						done = true
+						walls += 1
+						break
+			if not done:
+				left.append(id)
+		if left.size() == inn.size():
+			break
+		inn = left
+		main.cam.yaw = 0.0
+		main.cam.pitch = 0.62
+		main.cam.dist = 7.4
+		main.player.teleport(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z + main.room.front - 0.3), Vector2(0, -1))
+		main.cam.snap()
+		await main._frames(10)
+		await _save(o, "dedans_%s_%d" % [o.sorte, page])
+		main._leave_room_now()
+		await main._frames(2)
+		page += 1
+	print("non posés : ", inn)
 	get_tree().quit()

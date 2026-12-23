@@ -47,6 +47,11 @@ func act(i: Interactable) -> bool:
 		"jeu", "borne":
 			Son.play("ui_ouvrir", -5.0)
 			main._open_panel(_choices())
+		"arcade":
+			Son.play("ui_ouvrir", -5.0)
+			main._open_panel(_choices(true))
+		"trampoline":
+			_bounce(i)
 		"fete":
 			Son.play("ui_ouvrir", -5.0)
 			main._open_panel(_party())
@@ -58,8 +63,33 @@ func act(i: Interactable) -> bool:
 	return true
 
 
-func _choices() -> ChoixPanel:
-	var p := ChoixPanel.new("Centre de loisirs", "Cinq parties récompensées par jour, puis on joue pour le plaisir.")
+func _bounce(i: Interactable) -> void:
+	## Trampoline : on saute dessus, trois rebonds de plus en plus hauts, puis on revient d'où l'on vient.
+	var pl := main.player
+	main._busy = true
+	pl.locked = true
+	pl.dismount()
+	pl.stop_path()
+	var from := pl.pos2()
+	var c := Vector2(i.data.de.store[i.data.pose].x, i.data.de.store[i.data.pose].z)
+	var low := main.walk.height(from.x, from.y)
+	var top := main.walk.height(c.x, c.y) + 0.38
+	var way: Array = [[c, top, 0.55, 0.55], [c, top, 0.95, 0.72], [c, top, 1.45, 0.88], [c, top, 1.95, 1.02], [from, low, 0.60, 0.60]]
+	for k in way.size():
+		Son.play("saut", -6.0, 0.86 + 0.10 * k)
+		await pl.hop(way[k][0], way[k][1], way[k][2], way[k][3])
+		if not pl.aloft:
+			break                        # l'île a changé pendant le saut
+		if k < 4:
+			Settings.vibrate(20)
+			main.fx.burst("etoile" if k == 3 else "poussiere", pl.global_position, 6)
+	pl.aloft = false
+	Jeu.stat("rebonds")
+	main._free()
+
+
+func _choices(arcade := false) -> ChoixPanel:
+	var p := ChoixPanel.new("Salle de jeux" if arcade else "Centre de loisirs", "Cinq parties récompensées par jour, puis on joue pour le plaisir.")
 	p.leaves = true
 	var r: Dictionary = Jeu.state.records
 	p.options = [
@@ -67,6 +97,8 @@ func _choices() -> ChoixPanel:
 		["Pluie d'étoiles", "Glisse le panier, évite les nuages gris." + (" Record : %d." % int(r.pluie) if r.has("pluie") else ""), "etoile", func() -> void: _launch("pluie")],
 		["Les paires de l'île", "Retrouve les images jumelles." + (" Record : %d coups." % int(r.paires) if r.has("paires") else ""), "carte", func() -> void: _launch("paires")],
 	]
+	if arcade:
+		p.options.pop_front()            # la course se court dehors
 	return p
 
 
