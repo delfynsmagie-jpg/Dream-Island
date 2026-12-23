@@ -1,4 +1,4 @@
-extends "res://tests/parcours.gd"
+extends "res://tests/singe.gd"
 ## Multijoueur local, pour de vrai : plusieurs copies du jeu, chacune avec sa partie, se parlent par le réseau.
 ## L'une ouvre son île, les autres la rejoignent. Elles s'attendent grâce à de petits fichiers dans un dossier commun.
 ## godot --path . res://tests/duo.tscn -- role=hote|ami num=1 commun=/tmp/duo scene=base dossier=/tmp/duo/hote
@@ -66,7 +66,8 @@ var _frame := 0
 var _frame_at := 0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	super(delta)
 	var now := Time.get_ticks_msec()
 	if _frame_at > 0:
 		_frame = maxi(_frame, now - _frame_at)
@@ -929,7 +930,10 @@ func ami_triche() -> void:
 # --- comparer les deux îles ---------------------------------------------------------------------------------------------------
 
 static func _same_form(v: Variant) -> String:
-	return JSON.stringify(JSON.parse_string(JSON.stringify(v)), "", true)
+	var o: Variant = JSON.parse_string(JSON.stringify(v))
+	if o is Dictionary:
+		o.erase("id")                    # numéro recopié dans l'objet quand on l'affiche : une pièce jamais ouverte ne l'a pas encore
+	return JSON.stringify(o, "", true)
 
 
 func digest() -> Dictionary:
@@ -1968,3 +1972,88 @@ func ami_arret() -> void:
 				flag("chasse")
 		await check("rentre (%d)" % turn, await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 		await check("plus rien du jeu (%d)" % turn, main.games.step == "" and not main.race.running and Jeu.malle == null and main.games._stars.is_empty() and not main.chantier.active)
+
+
+# --- deux joueurs au hasard sur la même île ---------------------------------------------------------------------------------------
+
+const ENSEMBLE := ["Retour à l'écran", "Oui, larguez", "Rentrer", "Quitter", "Fermer", "Refermer", "Raccompagner", "Bloquer", "Revenir au menu", "Partir", "Effacer", "Toucher encore", "Copier", "Reprendre une copie", "Remplacer", "Créer une", "Rejoindre", "Continuer l'île", "Nouvelle", "Nouveau rêve", "Se promener", "Multijoueur local", "Oui, on y va", "Prendre la mer", "Monter dans le train", "Rêver"]
+
+
+func _random_play(seconds: float) -> void:
+	## Touche à tout pendant un moment, puis revient les mains libres, dehors.
+	forbidden = ENSEMBLE + JAMAIS
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	var texts := []
+	while Time.get_ticks_msec() < end and main.share.role != "":
+		await one()
+		if main.panel is AmisPanel or main.panel is AmiPanel or main.panel is ReglagesPanel:
+			main.panel.close()           # c'est là que l'on se sépare : un doigt perdu y mettrait fin à l'essai
+			await pause(0.5)
+		if main.share.stage != "joue" and main.share.role == "ami" or main.share.role == "":
+			for l: Label in main.layer.find_children("*", "Label", true, false):
+				if l.is_visible_in_tree() and l.text.length() > 8 and not texts.has(l.text):
+					texts.append(l.text)
+	if not texts.is_empty():
+		log_line("SEPARES (etape %s) apres « %s » : %s" % [main.share.stage, _last, texts.slice(0, 12)])
+	for k in 24:
+		if playing() and main.panel == null and not main.chantier.active and not main.inside and not main.player.sitting and not main.box.is_open():
+			break
+		if main.box.is_open():
+			var opts := usable().filter(func(b: Bouton) -> bool: return main.box.is_ancestor_of(b))
+			if opts.size() > 0:
+				await press_node(opts[-1])
+			else:
+				main.box.tap()
+		elif main.chantier.active:
+			main.chantier.drop_ghost()
+			main.chantier.close()
+		elif main.panel is Panneau:
+			main.panel.close()
+		elif main.inside and playing():
+			main._leave_room_now()
+		elif main.player.sitting and playing():
+			main._stand_up()
+		await pause(0.6)
+	log_line("%d gestes, dernier : %s" % [acts, _last])
+
+
+func hote_hasard() -> void:
+	Vitrine.prepare()
+	Jeu.state.name = "Mika"
+	Jeu.state.reserve["banc"] = 9
+	Jeu.state.reserve["lampadaire"] = 9
+	Settings.set_v("accueil", 3)
+	await _start_state()
+	await check("ile ouverte", main.share.open_island())
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	rng.seed = num * 1000 + int(Time.get_unix_time_from_system()) % 997
+	for turn in 4:
+		await until("pret%d" % turn, 120.0)
+		await _random_play(45.0)
+		await check("l'ami est toujours la (tour %d)" % turn, main.share.company())
+		await until("pause%d" % turn, 120.0)
+		await give_digest("hasard%d" % turn)
+	flag("fin")
+	await until("fini_ami1", 90.0)
+
+
+func ami_hasard() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
+	Jeu.state.songes = 30000
+	Jeu.state.eclats = Jeu.threshold(20)
+	Jeu.state.outils = ["hache", "pelle", "arrosoir", "canne", "pioche", "filet"]
+	Jeu.save_game()
+	var c := (await until("code", 200.0)).split("|")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	rng.seed = num * 7000 + int(Time.get_unix_time_from_system()) % 991
+	for turn in 4:
+		flag("pret%d" % turn)
+		await _random_play(45.0)
+		await check("toujours chez l'ami (tour %d)" % turn, main.share.role == "ami" and main.share.stage == "joue")
+		flag("pause%d" % turn)
+		await compare("hasard%d" % turn)
+	await until("fin")
+	main.share.go_back()
+	await check("de retour", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))

@@ -1804,6 +1804,8 @@ func _open_settings() -> void:
 	if mode != Mode.JEU or _busy:
 		return
 	var p := ReglagesPanel.new(true)
+	if share.role == "hote" and share.company():
+		p.company = "Toucher encore : tes amis rentreront"
 	p.quit_to_title.connect(func() -> void:
 		save()
 		_back_to_title())

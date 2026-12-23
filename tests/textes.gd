@@ -8,6 +8,7 @@ var looked := 0
 
 
 func _ready() -> void:
+	alone = true
 	var w := 1600
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("largeur="):

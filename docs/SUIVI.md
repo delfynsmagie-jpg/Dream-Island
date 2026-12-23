@@ -112,6 +112,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur, un sixième touche à tout au hasard | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 | Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet et les parties abîmées | Plus de 35 000 gestes sur 30 parties, 0 erreur après corrections |
+| Deux joueurs au hasard sur la même île (`tests/duo.gd`, scène `hasard`) | Chacun touche à tout de son côté, puis les deux îles sont comparées élément par élément, quatre fois par partie | 2 100 éléments identiques à chaque fois |
 | Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 4 700 textes, 0 problème |
 | Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | 415 choses sur l'île neuve, 533 sur l'île modèle, 0 échec |
 | Partie commencée avec la 0.6 | « Continuer » dans la 0.7, comparaison avec l'ancien fichier, puis plusieurs minutes de jeu | Réussi le 23 décembre, sur une partie jouée et sur une île pleine |
@@ -137,6 +138,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Avec cinq réponses possibles, le dernier bouton couvrait la réplique | Corrigé dans la 0.7 |
 | En « Très grande » taille de texte : répliques coupées, noms hors de la carte ; le réglage n'agissait sur les dialogues qu'au lancement suivant | Corrigé dans la 0.7 |
 | Une bonne nouvelle pouvait s'afficher par-dessus les réponses d'un dialogue | Corrigé dans la 0.7 : elle attend la fin de la conversation |
+| Revenir au menu avec des amis sur l'île les renvoyait chez eux sans prévenir | Corrigé dans la 0.7 : le jeu demande confirmation |
 | Course en solo injuste sur un téléphone lent : le chronomètre allait plus vite que le personnage | Corrigé dans la 0.7 |
 | Nuages coupés net au nord du ciel, et étirés tout en haut | Corrigé dans la 0.7 |
 | Rayures d'ombre sur les toits ronds | Corrigé dans la 0.7 |

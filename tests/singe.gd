@@ -12,10 +12,13 @@ var acts := 0
 var stuck := 0.0
 var _last := ""
 var _free_at := 0
+var alone := false                       ## vrai : le joueur au hasard joue seul ; faux : ses gestes servent à un autre essai
+var forbidden: Array = JAMAIS
 var _pictures := 0.0                     ## une image toutes les tant de secondes, sur l'émulateur
 
 
 func _ready() -> void:
+	alone = true
 	var seed_ := 1
 	var last := 600.0
 	var from := "direct"
@@ -161,7 +164,7 @@ func _watch(dt: float) -> void:
 
 
 func usable() -> Array:
-	return buttons().filter(func(b: Bouton) -> bool: return not (_pictures > 0.0 and b.text in ["Ultra", "Élevé", "Moyen"]) and not JAMAIS.any(func(n: String) -> bool: return b.text.begins_with(n)) and _in_view(b))
+	return buttons().filter(func(b: Bouton) -> bool: return not (_pictures > 0.0 and b.text in ["Ultra", "Élevé", "Moyen"]) and not forbidden.any(func(n: String) -> bool: return b.text.begins_with(n)) and _in_view(b))
 
 
 func _in_view(b: Control) -> bool:
@@ -175,8 +178,9 @@ func _in_view(b: Control) -> bool:
 	return true
 
 
-func shot(_n: String) -> void:
-	pass                                 # sans carte graphique, aucune image ne vient
+func shot(n: String) -> void:
+	if not alone:                        # sans carte graphique, aucune image ne vient
+		await super(n)
 
 
 func _picture(n: String) -> void:
@@ -254,7 +258,7 @@ func one() -> void:
 			await pause(rng.randf_range(0.3, 1.5))
 			main.hud.stick = Vector2.ZERO
 	elif r < 0.985:
-		if playing() and Clock.running:
+		if playing() and Clock.running and main.share.role != "ami":      # chez un ami, l'heure est la sienne
 			var h := rng.randf_range(0.5, 5.0)
 			say("le temps passe : %.1f h" % h)
 			var x := Clock.hour + h
