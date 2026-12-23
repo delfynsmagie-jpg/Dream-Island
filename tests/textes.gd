@@ -1,0 +1,216 @@
+extends "res://tests/singe.gd"
+## Ouvre toutes les fenêtres, onglet par onglet, aux trois tailles de texte, et signale chaque texte coupé ou qui dépasse.
+## godot --headless --fixed-fps 20 --path . res://tests/textes.tscn [-- largeur=1600]
+
+var seen := {}
+var where := ""
+var looked := 0
+
+
+func _ready() -> void:
+	var w := 1600
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("largeur="):
+			w = int(a.trim_prefix("largeur="))
+	_t0 = Time.get_ticks_msec()
+	Settings.values.quality = 0
+	Settings.values.quality_auto = false
+	Jeu.slot = "_textes"
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	get_window().size = Vector2i(w, 720)
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
+	for e: float in [1.0, 1.15, 1.3]:
+		_size(e)
+		where = "titre x%.2f" % e
+		main._show_title()
+		await pause(0.6)
+		scan()
+	where = "creation x1.30"
+	await press_text("Nouvelle partie")
+	await wait(func(): return main._creator != null and main.voile.is_open(), 60.0)
+	await pause(0.6)
+	scan()
+	for ic: String in ["cheveux", "tshirt", "chaussure", "chapeau", "lunettes"]:
+		var b := button(func(x: Bouton) -> bool: return x.icon == (Style.icon(ic) if ResourceLoader.exists("res://assets/icons/%s.png" % ic) else null) and x.icon != null)
+		if b:
+			await press_node(b)
+			await pause(0.3)
+			scan()
+	_size(1.0)
+	await e_vitrine()
+	var t := Time.get_ticks_msec()
+	while not playing() and Time.get_ticks_msec() - t < 60000:
+		await get_tree().process_frame
+	await pause(1.5)
+	Jeu.state.courrier.append({"de": "aubin", "jour": 1, "lu": false, "n": 1, "objet": "banc", "titre": "Une lettre pour toi", "texte": "Cher Mika,\nVoici un petit mot."})
+	var windows := {
+		"sac": func() -> Panneau: return SacPanel.new(), "cadeau": func() -> Panneau: return SacPanel.new(true),
+		"etabli": func() -> Panneau: return EtabliPanel.new("etabli"), "cuisine": func() -> Panneau: return EtabliPanel.new("cuisine"),
+		"boutique": func() -> Panneau: return BoutiquePanel.new("boutique"), "jardinerie": func() -> Panneau: return BoutiquePanel.new("jardinerie"),
+		"couture": func() -> Panneau: return BoutiquePanel.new("couture"), "marche": func() -> Panneau: return BoutiquePanel.new("marche"),
+		"cafe": func() -> Panneau: return BoutiquePanel.new("cafe") if Commerce.SHOPS.has("cafe") else null,
+		"atelier": func() -> Panneau: return BoutiquePanel.new("atelier") if Commerce.SHOPS.has("atelier") else null,
+		"carnet": func() -> Panneau: return CarnetPanel.new(), "calendrier": func() -> Panneau: return CalendrierPanel.new(),
+		"collections": func() -> Panneau: return CollectionsPanel.new(), "courrier": func() -> Panneau: return CourrierPanel.new(),
+		"habitants": func() -> Panneau: return HabitantsPanel.new(), "histoires": func() -> Panneau: return HistoiresPanel.new(),
+		"guide": func() -> Panneau: return GuidePanel.new(), "livres": func() -> Panneau: return LivresPanel.new(),
+		"mairie": func() -> Panneau: return MairiePanel.new(), "musee": func() -> Panneau: return MuseePanel.new(),
+		"places": func() -> Panneau: return PlacesPanel.new(main.systems.filter(func(s: Systeme) -> bool: return s is Residents)[0]), "profil": func() -> Panneau: return ProfilPanel.new(),
+		"phrases": func() -> Panneau: return PhrasesPanel.new(main.share), "amis": func() -> Panneau: return AmisPanel.new(main.share),
+		"vehicules": func() -> Panneau: return VehiculesPanel.new(), "reglages": func() -> Panneau: return ReglagesPanel.new(),
+		"date": func() -> Panneau: return DatePanel.new(), "album": func() -> Panneau: return AlbumPanel.new(),
+		"question": func() -> Panneau: return Question.new("Revenir au menu ?", "Ta partie est enregistrée. Tu retrouveras ton île telle que tu la laisses.", "Revenir au menu", "Rester sur l'île"),
+	}
+	for e: float in [1.0, 1.15, 1.3]:
+		_size(e)
+		for k: String in windows:
+			where = "%s x%.2f" % [k, e]
+			var p: Panneau = windows[k].call()
+			if p == null:
+				continue
+			main._open_panel(p)
+			await pause(0.7)
+			await _tabs()
+			for n in 4:
+				if main.panel == null:
+					break
+				main._go_back()
+				await pause(0.4)
+		where = "carte x%.2f" % e
+		main.box.open("Clapotine", Style.LAVANDE, 3)
+		main.box.say("Pour la réveiller, il faut lui raconter la mer. Tu m'apportes trois coquillages ? La plage en est pleine.", [{"t": "Bien sûr, j'y cours tout de suite !"}, {"t": "Parle-moi de la fête"}, {"t": "Offrir un cadeau"}, {"t": "Rester discuter un moment"}, {"t": "À bientôt"}])
+		await pause(0.4)
+		main.box.tap()
+		await pause(0.8)
+		where = "dialogue x%.2f" % e
+		scan()
+		var ch := main.box._choices.get_global_rect()
+		var pa := main.box._panel.get_global_rect()
+		var all := get_viewport().get_visible_rect()
+		if main.box._choices.get_child_count() != 5 or ch.end.y > pa.position.y or ch.position.y < 0.0 or ch.position.x < 0.0 or ch.end.x > all.end.x:
+			_note("reponses mal placees %s, bulle %s" % [ch, pa], "cinq reponses")
+		if main.box._text.get_line_count() * main.box._text.get_line_height() + 42.0 > pa.size.y:
+			_note("replique plus haute que la bulle", main.box._text.text)
+		if main.box._text.get_theme_font_size("font_size") != roundi(32.0 * e):
+			_note("la taille du texte ne change pas aussitot", "dialogue")
+		main.box.close()
+		await pause(0.4)
+		where = "carte x%.2f" % e
+		await press_icon("carte")
+		await pause(0.7)
+		scan()
+		main._go_back()
+		await pause(0.5)
+		where = "construire x%.2f" % e
+		await press_icon("construire")
+		await pause(0.8)
+		await _tabs()
+		for n in 3:
+			if main.chantier.active:
+				main._go_back()
+				await pause(0.5)
+	await check("%d textes regardes, %d qui debordent" % [looked, seen.size()], seen.is_empty())
+	Jeu.erase()
+	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
+	log_line("PARCOURS_FINI")
+	get_tree().quit(1 if ko > 0 else 0)
+
+
+func _tabs() -> void:
+	## La fenêtre telle qu'elle s'ouvre, puis chaque onglet et quelques fiches.
+	scan()
+	var done := {}
+	for turn in 16:
+		if main.panel == null and not main.chantier.active:
+			return
+		var l := usable().filter(func(b: Bouton) -> bool: return b.text == "" and b.icon and not done.has(b.icon.resource_path) and b.icon.resource_path.get_file() not in ["fermer.png", "corbeille.png", "partager.png", "reglages.png", "carnet.png", "carte.png", "sac_dos.png", "construire.png"])
+		if main.panel != null:
+			l = l.filter(func(b: Bouton) -> bool: return main.panel.is_ancestor_of(b))
+		if l.is_empty():
+			break
+		done[l[0].icon.resource_path] = true
+		await press_node(l[0])
+		await pause(0.3)
+		scan()
+		var c := main.layer.find_children("*", "Case", true, false).filter(func(x: Control) -> bool: return x.is_visible_in_tree() and _in_view(x))
+		for j in mini(3, c.size()):
+			await press_node(c[j * (c.size() - 1) / 2])
+			await pause(0.2)
+			scan()
+
+
+func _size(e: float) -> void:
+	Settings.set_v("text_scale", e)
+
+
+func _note(what: String, text: String) -> void:
+	var key := text.left(48)
+	if not seen.has(key):
+		seen[key] = true
+		log_line("DEBORDE %s : %s « %s »" % [where, what, text.left(80).replace("\n", " / ")])
+
+
+func scan() -> void:
+	var view := get_viewport().get_visible_rect()
+	var frame := view
+	var inner: Control = null
+	if main.panel != null and main.panel.get("card") is Control:        # l'écran titre et la création n'ont pas de carte
+		frame = (main.panel.get("card") as Control).get_global_rect()
+		inner = main.panel
+	for c: Control in main.layer.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or inner and not inner.is_ancestor_of(c) or not _in_view(c):
+			continue
+		var r := c.get_global_rect()
+		if c is Label and c.text.strip_edges() != "":
+			looked += 1
+			var f: Font = c.get_theme_font("font")
+			var fs: int = c.get_theme_font_size("font_size")
+			var wide := 0.0
+			for s: String in c.text.split("\n"):
+				wide = maxf(wide, f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+			if c.autowrap_mode == TextServer.AUTOWRAP_OFF:
+				if wide > r.size.x + 3.0 and (c.clip_text or c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING):
+					_note("coupe, %.0f dans %.0f" % [wide, r.size.x], c.text)
+				var x := r.position.x if c.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT else r.get_center().x - wide * 0.5
+				if x + wide > frame.end.x + 3.0 or x < frame.position.x - 3.0:
+					_note("sort du cadre, %.0f > %.0f" % [x + wide, frame.end.x], c.text)
+			elif c.get_visible_line_count() < c.get_line_count():
+				_note("%d lignes visibles sur %d" % [c.get_visible_line_count(), c.get_line_count()], c.text)
+			var low: float = r.end.y if c.vertical_alignment != VERTICAL_ALIGNMENT_TOP else r.position.y + c.get_line_count() * float(c.get_line_height())
+			if not _scrolled(c) and low > frame.end.y + 3.0 and r.position.y < frame.end.y:
+				_note("sort en bas, %.0f > %.0f" % [low, frame.end.y], c.text)
+		elif c is Bouton and c.text != "":
+			looked += 1
+			var need: float = Style.F_TITRE.get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(c.font_size)).x + (c.icon_size + 8.0 if c.icon else 0.0)
+			if need > r.size.x - 8.0:
+				_note("bouton trop petit, %.0f dans %.0f" % [need, r.size.x], c.text)
+			if r.end.x > frame.end.x + 3.0 and not _scrolled(c):
+				_note("bouton hors du cadre, %.0f > %.0f" % [r.end.x, frame.end.x], c.text)
+		elif c is Tuile:
+			looked += 1
+			var d := minf(c.size.y - 22.0, 92.0)
+			var w: float = c.size.x - (12.0 + d + 16.0 if c.tex else 22.0) - 14.0
+			if c.wide:
+				if Style.F_TITRE.get_string_size(c.title, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(26)).x > w + 1.0:
+					_note("titre de tuile coupe", c.title)
+				if c.text != "":
+					var h := Style.F_TEXTE.get_multiline_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(20)).y
+					if h > Style.F_TEXTE.get_multiline_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(20), 3).y + 1.0:
+						_note("tuile : plus de trois lignes", c.text)
+					elif h + Style.ts(26) * 1.15 > c.size.y - 4.0:
+						_note("tuile trop basse, %.0f dans %.0f" % [h + Style.ts(26) * 1.15, c.size.y], c.text)
+			elif Style.F_TITRE.get_string_size(c.title, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(24)).x > c.size.x - 6.0:
+				_note("titre de tuile trop large", c.title)
+		elif c is Interrupteur:
+			looked += 1
+			if Style.F_SOUS.get_string_size(c.label, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(26)).x > c.size.x - 120.0:
+				_note("reglage coupe", c.label)
+
+
+func _scrolled(c: Node) -> bool:
+	while c:
+		if c is ScrollContainer:
+			return true
+		c = c.get_parent()
+	return false

@@ -394,6 +394,10 @@ func _on_setting(key: String) -> void:
 			fx.process_mode = Node.PROCESS_MODE_INHERIT if fx.visible else Node.PROCESS_MODE_DISABLED
 		"reduce_motion":
 			cam.reduce = Settings.get_v("reduce_motion")
+		"text_scale":
+			Style.rescale(layer)
+			hud._layout()
+			box._layout()
 		"multi":
 			# fermé par un parent pendant une partie à plusieurs : elle s'arrête tout de suite
 			if not Settings.get_v("multi") and share.role == "ami":
@@ -750,6 +754,9 @@ func _process(delta: float) -> void:
 		_title_t += delta
 		_title_shot()
 		return
+	var quiet := box.is_open() or chantier.active or photo.active
+	if news.hold != quiet:
+		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation
 	_amb_t -= delta
 	if _amb_t <= 0.0:
 		_amb_t = 0.4

@@ -1485,6 +1485,30 @@ func t_premiers_pas() -> void:
 	check("la hache coche son etape", Guide.ok("hache"))
 
 
+func t_bulle() -> void:
+	## Toutes les répliques tiennent dans la bulle de dialogue, même en très grands caractères.
+	var all := []
+	var walk := func(o: Variant, me: Callable) -> void:
+		if o is Dictionary:
+			for k: Variant in o:
+				me.call(o[k], me)
+		elif o is Array:
+			for v: Variant in o:
+				me.call(v, me)
+		elif o is String and o.contains(" ") and not o.contains("\n") and o.length() < 260:
+			all.append(o.get_slice("|", 0))
+	for f: String in ["dialogues", "villageois", "bavardages", "missions", "habitants"]:
+		walk.call(JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % f)), walk)
+	var keep: float = Settings.values.text_scale
+	for e: float in [1.0, 1.15, 1.3]:
+		Settings.values.text_scale = e
+		var worst := 0.0
+		for t: String in all:
+			worst = maxf(worst, DialogueBox.text_height(t.replace("{moi}", "Marguerite"), 968.0))
+		check("bulle x%.2f : %d repliques, la plus haute fait %.0f" % [e, all.size(), worst], all.size() > 1500 and worst < 260.0)
+	Settings.values.text_scale = keep
+
+
 func t_portee() -> void:
 	## Toucher une chose y mène toujours assez près pour s'en servir, d'où que l'on vienne, même serrée entre deux arbres.
 	for model in [false, true]:

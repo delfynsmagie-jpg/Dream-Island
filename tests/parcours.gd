@@ -1227,7 +1227,7 @@ func e_voisins() -> void:
 	main.player.face_toward(g.global_position)
 	await pause(0.7)
 	await shot("grisou_tente")
-	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+	await catch_up(g)
 	await act()
 	await wait(func(): return main.box.is_open(), 5.0)
 	await pause(1.0)

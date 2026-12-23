@@ -6,12 +6,16 @@ extends Control
 var hold := false:
 	set(v):
 		hold = v
-		if hold and _card:
+		if hold and _card and not _card.has_meta("part"):
+			if Time.get_ticks_msec() - _since < 1000.0 * float(_data[4]) * 0.6:
+				_queue.push_front(_data)     # à peine lue : elle reviendra après
 			_leave()
 		if not hold and _card == null and is_inside_tree():
 			_next()
 var _queue: Array = []
 var _card: PanelContainer
+var _data := []
+var _since := 0
 var _tw: Tween
 
 
@@ -36,6 +40,9 @@ func _next() -> void:
 	if _queue.is_empty() or hold:
 		return
 	var d: Array = _queue.pop_front()
+	_data = d
+	_since = Time.get_ticks_msec()
+	var widest := size.x - 300.0             # tablette et grands caractères : une longue phrase passe à la ligne
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", Style.box(Style.CREME, 36, 18, 16, 5, Style.SOLEIL))
 	var h := HBoxContainer.new()
@@ -72,6 +79,9 @@ func _next() -> void:
 			r.add_child(t)
 		var x := Style.label(l[1], 22, Style.NUIT_DOUX, Style.F_FORT)
 		x.mouse_filter = MOUSE_FILTER_IGNORE
+		if x.get_minimum_size().x > widest:
+			x.custom_minimum_size.x = widest
+			x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		r.add_child(x)
 		v.add_child(r)
 	h.add_child(v)

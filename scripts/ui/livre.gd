@@ -233,7 +233,7 @@ func _layout() -> void:
 	_sc.size = Vector2(gw, body.size.y - top)
 	_grid.columns = maxi(1, int((gw - 12.0 + 8.0) / (cell.x + 8.0)))
 	_empty.position = Vector2(30, top + 60)
-	_empty.size = Vector2(gw - 60, 160)
+	_empty.size = Vector2(body.size.x - 60, 160)      # rien à détailler à droite : le message se place au milieu
 	_side.position = Vector2(body.size.x - side_w, top)
 	_side.size = Vector2(side_w, body.size.y - top)
 	var ih := clampf(_side.size.y * 0.27, 96.0, 140.0)

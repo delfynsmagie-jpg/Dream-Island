@@ -56,16 +56,43 @@ func _ready() -> void:
 func _layout() -> void:
 	var m := Style.safe_margins(self)
 	var w := minf(size.x - m.x - m.z - 40.0, 1060.0)
-	_panel.size = Vector2(w, 196)
-	_panel.pivot_offset = Vector2(w * 0.5, 180)
-	_panel.position = Vector2((size.x - w) * 0.5, size.y - 196 - m.w - 6.0)
+	var h := maxf(196.0, 42.0 + text_height(_text.text, w - 92.0) + 24.0)       # en grands caractères, la bulle s'agrandit
+	_panel.size = Vector2(w, h)
+	_panel.pivot_offset = Vector2(w * 0.5, h - 16.0)
+	_panel.position = Vector2((size.x - w) * 0.5, size.y - h - m.w - 6.0)
 	_name.position = Vector2(52, -21)
 	_text.position = Vector2(46, 42)
-	_text.size = Vector2(w - 92, 140)
-	_arrow.position = Vector2(w - 70, 140)
-	_choices.size = Vector2(460, 320)
-	_choices.position = Vector2(_panel.position.x + w - 440, _panel.position.y - 340)
+	_text.size = Vector2(w - 92, h - 56)
+	_arrow.position = Vector2(w - 70, h - 56)
+	_place_choices()
 	_panel.queue_redraw()
+
+
+func _place_choices() -> void:
+	## Les réponses s'empilent juste au-dessus de la bulle, sans jamais la couvrir : plus elles sont nombreuses, plus elles se serrent.
+	var n := _choices.get_child_count()
+	if n == 0:
+		return
+	var room := _panel.position.y - 34.0
+	var wide := 0.0
+	var high := 0.0
+	for b: Bouton in _choices.get_children():
+		wide = maxf(wide, b._fit().x)
+		high = maxf(high, b._fit().y)
+	var gap := clampf((room - high * n) / maxf(1.0, n - 1.0), 5.0, 12.0)
+	high = minf(high, (room - gap * (n - 1)) / n)
+	for b: Bouton in _choices.get_children():
+		b.custom_minimum_size = Vector2(b._fit().x, high)
+	_choices.add_theme_constant_override("separation", int(gap))
+	_choices.size = Vector2(wide, high * n + gap * (n - 1))
+	_choices.position = Vector2(_panel.position.x + _panel.size.x + 20.0 - wide, _panel.position.y - 24.0 - _choices.size.y)
+
+
+static func text_height(t: String, w: float) -> float:
+	## Hauteur d'une réplique une fois passée à la ligne, avec l'écart entre les lignes.
+	var fs := Style.ts(32)
+	var h := Style.F_TEXTE.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
+	return h + 4.0 * maxf(0.0, roundf(h / Style.F_TEXTE.get_height(fs)) - 1.0)
 
 
 func open(who: String, col := Style.LAVANDE, hearts := -1) -> void:
@@ -107,6 +134,7 @@ func say(text: String, choices: Array = []) -> void:
 	_clear_choices()
 	_text.text = text
 	_text.visible_characters = 0
+	_layout()
 	_t = 0.0
 	_typing = true
 	_lock = 0.12
@@ -136,6 +164,7 @@ func _show_choices() -> void:
 		var tw := b.create_tween()
 		tw.tween_interval(0.07 * i)
 		tw.tween_property(b, "modulate:a", 1.0, 0.15)
+	_place_choices()
 
 
 func _finish_line() -> void:
@@ -163,7 +192,7 @@ func _process(delta: float) -> void:
 		else:
 			_text.visible_characters = n
 	elif _arrow.visible:
-		_arrow.position.y = 142.0 + sin(Time.get_ticks_msec() * 0.006) * 5.0
+		_arrow.position.y = _panel.size.y - 54.0 + sin(Time.get_ticks_msec() * 0.006) * 5.0
 
 
 func _gui_input(e: InputEvent) -> void:

@@ -123,7 +123,15 @@ static func label(text: String, size := 26, col := NUIT, font: Font = F_TEXTE) -
 	l.add_theme_font_override("font", font)
 	l.add_theme_font_size_override("font_size", ts(size))
 	l.add_theme_color_override("font_color", col)
+	l.set_meta("px", size)
 	return l
+
+
+static func rescale(root: Node) -> void:
+	## Le réglage « Taille du texte » vient de changer : les textes déjà affichés suivent aussitôt.
+	for l: Label in root.find_children("*", "Label", true, false):
+		if l.has_meta("px"):
+			l.add_theme_font_size_override("font_size", ts(int(l.get_meta("px"))))
 
 
 static func title(text: String, size := 40, col := NUIT) -> Label:

@@ -42,11 +42,15 @@ func _build() -> void:
 	var name_ := Style.title(Mairie.island_name(), 34)
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(name_)
-	side.add_child(Style.label("%s, %s" % [Saison.label(), String(Saison.METEOS[Saison.weather()]).to_lower()], 22, Style.CORAIL, Style.F_FORT))
+	var sky := Style.label("%s, %s" % [Saison.label(), String(Saison.METEOS[Saison.weather()]).to_lower()], 22, Style.CORAIL, Style.F_FORT)
+	sky.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(sky)
 	var sc := Panneau.scroll()
 	sc.name = "Defilement"
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for p in places:
 		list.add_child(_row(Style.icon(p[2]), p[0], Style.CORAIL))
 	for f in friends:
@@ -68,7 +72,11 @@ static func _row(tex: Texture2D, text: String, tint: Color) -> Control:
 	t.custom_minimum_size = Vector2(38, 38)
 	t.mouse_filter = MOUSE_FILTER_IGNORE
 	h.add_child(t)
-	h.add_child(Style.label(text, 23, Style.NUIT, Style.F_FORT))
+	var l := Style.label(text, 23, Style.NUIT, Style.F_FORT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # en grands caractères, un nom long passe à la ligne
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
 	return h
 
 
@@ -76,13 +84,16 @@ func _layout() -> void:
 	super()
 	if _map:
 		var ratio := box.size.x / box.size.y
-		var d := minf((body.size.y + 8.0) * ratio, body.size.x - 300.0)
+		var d := minf((body.size.y + 8.0) * ratio, body.size.x - 300.0 * minf(1.12, float(Settings.get_v("text_scale"))))
 		_map.size = Vector2(d, d / ratio)
 		_map.position = Vector2(0, maxf(-4.0, (body.size.y - d / ratio) * 0.5 - 4.0))
 		var side: VBoxContainer = body.get_node("Cote")
 		side.position = Vector2(d + 30, 6)
-		side.size = Vector2(body.size.x - d - 30, body.size.y - 6)
-		side.get_node("Defilement").custom_minimum_size = Vector2(side.size.x, body.size.y - 118)
+		var room := Vector2(body.size.x - d - 30, body.size.y - 14)
+		for c: Control in side.get_children():
+			c.custom_minimum_size.x = room.x      # la largeur d'abord : la hauteur des textes en dépend
+		side.size = room
+		side.set_deferred("size", room)
 
 
 func _at(p: Vector2) -> Vector2:
