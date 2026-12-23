@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.6 (phase 6, multijoueur local), 23 décembre 2026.
+Version : 0.7 (phase 7, finitions), 23 décembre 2026.
 
 ## Avancement
 
@@ -14,7 +14,7 @@ Version : 0.6 (phase 6, multijoueur local), 23 décembre 2026.
 | 4. Vie et activités | Terminée (0.4) |
 | 5. Progression | Terminée (0.5) |
 | 6. Multijoueur local | Terminée (0.6) |
-| 7. Finalisation | En cours |
+| 7. Finalisation | Terminée côté jeu (0.7). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
 
 Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
 
@@ -75,6 +75,17 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Jouer ensemble : course à pied, course sur roues, chasse aux étoiles, concours de décoration avec une malle d'objets prêtés et des notes. Classement à la fin.
 - Coupure : le jeu retrouve l'île tout seul pendant vingt secondes, puis ramène l'ami chez lui. Chacun garde son sac, ses songes et sa partie.
 
+**Finitions (phase 7)**
+- Mode photo : 14 poses et gestes, 10 expressions, 8 filtres, 5 cadres, caméra libre. Album de 80 photos, copie vers le téléphone à l'endroit choisi.
+- 15 musiques originales : une par moment du jour, par saison, sous la pluie, dans les magasins, au musée, au café, pendant les fêtes, les courses et sur les îles rêvées. Gramophone et radio pour choisir l'air.
+- « Abattre l'arbre » : quand un arbre a donné ses trois bûches du jour, on peut le faire tomber. Il laisse des bûches, une pousse à replanter et une souche où s'asseoir.
+- Réglages, Famille : multijoueur et messages écrits à fermer, avec un code à quatre chiffres.
+- Réglages, Partie : copier sa partie dans un fichier et la reprendre, sur le même téléphone ou un autre.
+- Réglages, Infos : aide, rapport technique à coller dans un message, vie privée, mentions légales et licences.
+- Lumière revue : le sable, la neige et les toits clairs ne virent plus au blanc en plein soleil ; même éclairage avec ou sans ombres ; matins et soirs plus lumineux.
+- La caméra passe au-dessus des falaises qui cacheraient le personnage ; un arbre collé à la caméra s'efface d'un bloc.
+- Paquet AAB pour Google Play, fiche, images et politique de confidentialité prêts (`docs/PUBLICATION.md`).
+
 **Activités (phase 4)**
 - Potager : bêcher, semer, arroser, récolter ; 8 cultures selon les saisons ; fleurs qui se croisent la nuit. Rien ne meurt.
 - Pêche : mer, rivière, lac ; ombres, touche, combat ; mode simplifié pour qui le souhaite.
@@ -89,17 +100,19 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 ## Pas encore fait
 
-- Mode photo (phase 7, en cours). iPhone, autres langues, jeu à distance par internet (après la phase 7).
+- iPhone, autres langues, jeu à distance par internet, achats : à décider après les premiers essais sur de vrais téléphones.
 
 ## Essais
 
 | Essai | Ce qui est vérifié | Dernier résultat |
 |---|---|---|
-| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 44 000 vérifications, 0 échec |
-| Partie complète (`tests/parcours.gd`) | 53 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
-| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, Wi-Fi lent simulé | 0 échec après corrections |
+| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 45 000 vérifications, 0 échec |
+| Partie complète (`tests/parcours.gd`) | 54 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
+| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, Wi-Fi lent simulé, téléphone qui se fige | 0 échec après corrections |
 | Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
+| Fenêtres « Enregistrer » et « Ouvrir » d'Android | Copier sa partie dans Téléchargements, puis la reprendre | Réussi le 23 décembre |
+| Paquet Google Play (AAB) | Fabrication, contrôle par l'outil de Google, version visée | Réussi le 23 décembre |
 
 Une image vide, une erreur graphique ou une erreur de script fait échouer l'essai.
 
@@ -107,6 +120,17 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Chez un ami, un objet ramassé pouvait disparaître au lieu d'arriver dans le sac, surtout sur un téléphone qui peine (présent dans la 0.6) | Corrigé dans la 0.7 : l'accord de l'hôte et la nouvelle « ce n'est plus sur l'île » arrivaient dans la même image |
+| Un ami qui a seulement le droit de ramasser ne pouvait pas éteindre une lampe (présent dans la 0.6) | Corrigé dans la 0.7 |
+| Nuages coupés net au nord du ciel, et étirés tout en haut | Corrigé dans la 0.7 |
+| Rayures d'ombre sur les toits ronds | Corrigé dans la 0.7 |
+| Sable et objets clairs brûlés par le soleil, image plus sombre sans ombres | Corrigé dans la 0.7 |
+| Personnage caché par une falaise ou par un arbre collé à la caméra | Corrigé dans la 0.7 |
+| Le train de nuages traversait le belvédère et ses promeneurs | Corrigé dans la 0.7 : il vole haut et ne descend que devant la gare |
+| Musique coupée en changeant vite de lieu | Corrigé dans la 0.7 |
+| Papillons sous la neige, lucioles sous la pluie | Corrigé dans la 0.7 |
+| Un geste (« Coucou », joie) cachait la main derrière la tête | Corrigé dans la 0.7 |
+| Fermeture brutale en quittant, après une fenêtre de fichiers d'Android | Corrigé dans la 0.7, avant toute version publiée |
 | En revenant d'une île commune au menu, sa vraie partie pouvait reprendre au jour de l'autre | Corrigé dans la 0.6, avant toute version publiée |
 | Chez un ami, « annuler » s'effaçait aussitôt après chaque pose | Corrigé dans la 0.6, avant toute version publiée |
 | Deux amis arrivés en même temps ne se voyaient pas | Corrigé dans la 0.6, avant toute version publiée |
@@ -149,6 +173,9 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Multijoueur sans serveur : le téléphone de l'hôte décide de tout ce qui touche son île (`scripts/systemes/partage.gd`) | Demande du 22 décembre. Un ami demande, l'hôte vérifie, puis tout le monde voit le résultat |
 | Seules les différences voyagent (`scripts/net/rustine.gd`) | Quel que soit le système qui modifie l'île, les autres téléphones reçoivent ce qui a changé et rien d'autre |
 | Tout message reçu est contrôlé (`scripts/net/protocole.gd`) | Un jeu modifié ne peut ni voler, ni construire sans droit, ni faire planter l'hôte. Il peut en revanche tricher sur son propre sac : personne ne le vérifie sans serveur |
+| Pas de compte : la partie se copie dans un fichier que le joueur garde où il veut (`scripts/core/fichiers.gd`) | Rien à collecter ni à protéger ; le jeu ne voit que le fichier choisi |
+| Le code famille n'est gardé que sous forme d'empreinte | Le lire dans le téléphone ne donne pas le code |
+| Total de lumière calculé dans `shaders/soft_light.gdshaderinc` | Le moteur mobile additionne autrement avec et sans ombres : une seule formule donne la même image |
 | Modèles, textures et sons fabriqués par programme (`tools/art`) | Originalité garantie, tout peut être refait ou ajusté |
 | Trois versions des végétaux : proche, lointaine, ombre | Deux fois moins de triangles pour la même image |
 | Identifiant d'application neutre (`com.delfynsmagie.ile.prototype`) | Le nom du jeu peut changer sans perdre les parties ni casser les mises à jour |
@@ -160,7 +187,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 - `scripts/main.gd` : enchaînement du jeu (titre, création, jeu, dialogues, maison, sauvegarde).
 - `scripts/core` : partie, horloge, saisons, dialogues, réglages, son.
-- `scripts/systemes` : construction, météo, habitants, villageois (`residents.gd`), potager, pêche, insectes, fouilles, missions, courrier, commerce, musée, fêtes, voyages, véhicules, progrès, guide.
+- `scripts/systemes` : construction, météo, habitants, villageois (`residents.gd`), hache (`bucheron.gd`), photo, potager, pêche, insectes, fouilles, missions, courrier, commerce, musée, fêtes, voyages, véhicules, progrès, guide.
 - `scripts/net` : liaison entre téléphones, recherche des îles proches, protocole, différences, amis affichés, échanges.
 - `scripts/world` : île, bâtiments, objets posés, ramassage, déplacements, lumière, effets, pièces.
 - `scripts/characters` : joueur, habitants, visages, animations.
@@ -169,5 +196,5 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 ## Prochaines étapes
 
-1. Phase 7 : finitions, mode photo, musiques, optimisation, sécurité, fiche de magasin.
-2. Par le propriétaire : essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi, compte Google Play, choix définitif du nom.
+1. Par le propriétaire : essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
+2. Selon ces essais : réglages de fluidité, puis langues, iPhone ou nouveautés.

@@ -851,11 +851,18 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 	if right < Protocole.Droit.RAMASSER or not v is Dictionary:
 		return false
 	# sans le droit de construire : arroser et allumer, rien d'autre
-	var old: Dictionary = _read(s).get(k, {})
-	if old.is_empty():
+	return only_care(s, k, _read(s).get(k), v)
+
+
+static func only_care(s: String, k: String, old: Variant, new_: Variant) -> bool:
+	## Vrai si ce changement n'est qu'un soin : arroser, allumer ou éteindre. Les deux versions passent par la même mise au
+	## propre : l'ami a reçu des nombres arrondis, les nôtres peuvent avoir plus de décimales ou être entiers.
+	var x: Variant = Rustine.record(s, k, old)
+	var y: Variant = Rustine.record(s, k, new_)
+	if not x is Dictionary or not y is Dictionary:
 		return false
-	var a := old.duplicate()
-	var b: Dictionary = v.duplicate()
+	var a: Dictionary = x.duplicate()
+	var b: Dictionary = y.duplicate()
 	for e: String in (["e"] if s in ["champs", "fleurs"] else (["off"] if s == "poses" or s.begins_with("piece:") else [])):
 		a.erase(e)
 		b.erase(e)

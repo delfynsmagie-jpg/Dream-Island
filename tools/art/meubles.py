@@ -968,7 +968,7 @@ UNIQUES = {
     # --- exterieur : lumieres
     "lanterne_sol": (lanterne_sol, "Lanterne de jardin", "f", "lumiere", "partout", 80, {"argile": 2, "bois": 1}, V1, 4, "Elle montre le chemin aux escargots.", F(rond=True, lum=[0, 0.2, 0, 1.1, 4.2, "#ffe0a0"])),
     "lampions": (lampions, "Fil de lampions", "m", "lumiere", "dehors", 170, {"bois": 2, "fibre": 6}, VJ, 8, "La fête n'est jamais loin.", F(lum=[0, 1.2, 0, 1.4, 5.0, "#ffd9a0"])),
-    "brasero": (brasero, "Brasero", "m", "lumiere", "dehors", 150, {"minerai": 3, "bois": 2}, [["#8E8AA0", "#5B5870", "#FFD35C"], ["#C9744F", "#8A5A46", "#FFD35C"]], 7, "Un petit soleil qui sent le bois.", F(rond=True, lum=[0, 0.6, 0, 1.6, 5.2, "#ff9d4d"], flamme=[0, 0.36, 0, 0.75], jour=0.9)),
+    "brasero": (brasero, "Brasero", "m", "lumiere", "dehors", 150, {"minerai": 3, "bois": 2}, [["#8E8AA0", "#5B5870", "#FFD35C"], ["#C9744F", "#8A5A46", "#FFD35C"]], 7, "Un petit soleil qui sent le bois.", F(rond=True, lum=[0, 0.6, 0, 1.6, 5.2, "#ff9d4d"], flamme=[0, 0.36, 0, 0.75], jour=0.35)),
     "borne_etoile": (borne_etoile, "Borne-étoile", "f", "lumiere", "dehors", 140, {"caillou": 4, "poussiere_etoile": 1}, V3, 10, "Une étoile filante qui a trouvé un travail.", F(rond=True, lum=[0, 0.72, 0, 1.3, 4.8, "#ffe6a0"])),
     # --- exterieur : decors
     "fontaine": (fontaine, "Fontaine", "f", "deco", "dehors", 900, {"caillou": 20, "argile": 8, "cristal": 2}, V3, 15, "Fais un vœu. Elle est très discrète.", F(rond=True, son="riviere", lum=[0, 1.2, 0, 0.8, 4.0, "#cfeaff"])),
@@ -1020,7 +1020,7 @@ REPRIS = {
     "cloture": ("Clôture de bois", "f", "cloture", 20, {"branche": 3}, 2, "Deux planches et de la bonne volonté.", [1.34, 0.12], 0.62, F(rang=1.24, boite=[0.66, 0.06])),
     "caisse": ("Caisse", "f", "deco", 40, {"bois": 2}, 2, "Il y a sûrement quelque chose dedans. Ou pas.", [0.54, 0.54], 0.45, F(surface=0.43)),
     "rondin": ("Rondin", "m", "mobilier", 45, {"bois": 2}, 2, "Le meilleur siège pour regarder un feu.", [1.28, 0.36], 0.37, F(assise=[[-0.28, 0, 0, 0.105], [0.28, 0, 0, 0.105]], boite=[0.62, 0.17])),
-    "feu": ("Feu de camp", "m", "lumiere", 90, {"branche": 4, "caillou": 6}, 3, "Il fait les ombres et les amitiés.", [1.2, 1.2], 0.4, F(rond=True, rayon=0.52, lum=[0, 0.75, 0, 1.9, 6.2, "#ff9d4d"], flamme=[0, 0.05, 0, 1.0], jour=0.9, son="feu")),
+    "feu": ("Feu de camp", "m", "lumiere", 90, {"branche": 4, "caillou": 6}, 3, "Il fait les ombres et les amitiés.", [1.2, 1.2], 0.4, F(rond=True, rayon=0.52, lum=[0, 0.75, 0, 1.9, 6.2, "#ff9d4d"], flamme=[0, 0.05, 0, 1.0], jour=0.35, son="feu")),
     "telescope": ("Longue-vue", "f", "deco", 260, {"minerai": 3, "cristal": 1}, 9, "Pour voir de près ce qui est loin, et inversement.", [0.85, 0.85], 1.2, F(rond=True, rayon=0.34, action="telescope")),
     "lit_reve": ("Lit de rêve", "m", "lit", 260, {"bois": 6, "fibre": 6}, 3, "C'est ici que tout a commencé.", [1.28, 1.93], 1.24, F(glb="interieur", mesh="lit", lieu="dedans", action="lit", lit=0.50, boite=[0.62, 0.95], var=[["#8fa3ec", "#ffffff", "#ffffff"], ["#f79ab5", "#ffffff", "#ffffff"], ["#8dcfb0", "#ffffff", "#ffffff"], ["#f6c36a", "#ffffff", "#ffffff"]])),
     "armoire_reve": ("Armoire étoilée", "f", "rangement", 240, {"bois": 8}, 3, "Elle sait déjà ce que tu vas porter.", [1.27, 0.63], 2.13, F(glb="interieur", mesh="armoire", lieu="dedans", action="habits", boite=[0.60, 0.28], var=[["#ffffff", "#ffffff", "#b9a5ee"], ["#ffffff", "#ffffff", "#f7a5b5"], ["#ffffff", "#ffffff", "#8cc4f4"], ["#ffffff", "#ffffff", "#8dcfb0"]])),

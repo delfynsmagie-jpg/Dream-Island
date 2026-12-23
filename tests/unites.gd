@@ -1782,6 +1782,26 @@ func t_jeux_amis() -> void:
 	check("objet prete : la marque voyage", Rustine.record("poses", "a", {"i": "banc", "x": 1.0, "z": 1.0, "pret": 3}).pret == 3 and not Rustine.record("piece:salon", "a", {"i": "banc", "x": 1.0, "z": 1.0, "pret": 3}).has("pret"))
 
 
+func t_soins() -> void:
+	## Un ami qui ne peut que ramasser a le droit d'arroser et d'éteindre une lampe, rien d'autre.
+	var lamp := {"i": "lampadaire", "x": 12, "z": -3.4567, "r": 90, "v": 1}
+	var seen: Dictionary = Rustine.record("poses", "p1", lamp)
+	var off := seen.duplicate()
+	off["off"] = true
+	check("eteindre une lampe, malgre les arrondis", Partage.only_care("poses", "p1", lamp, off))
+	check("la rallumer aussi", Partage.only_care("poses", "p1", lamp.merged({"off": true}), seen))
+	var moved := seen.duplicate()
+	moved["x"] = 13.0
+	check("la deplacer, non", not Partage.only_care("poses", "p1", lamp, moved))
+	check("la changer de couleur, non", not Partage.only_care("poses", "p1", lamp, seen.merged({"v": 2}, true)))
+	check("la retirer, non", not Partage.only_care("poses", "p1", lamp, null))
+	check("en ajouter une, non", not Partage.only_care("poses", "p2", null, seen))
+	var bed := {"c": Db.cultures.keys()[0], "g": 1, "j": 3}
+	check("arroser un semis", Partage.only_care("champs", "4,5", bed, {"c": bed.c, "g": 1.0, "j": 3, "e": 4}))
+	check("arracher un semis, non", not Partage.only_care("champs", "4,5", bed, {}))
+	check("couper un arbre, non", not Partage.only_care("arbres", "a1", {"t": "pommier", "x": 1, "z": 1, "r": 0, "s": 1}, {"t": "pommier", "x": 1, "z": 1, "r": 0, "s": 1.2}))
+
+
 func t_adresses() -> void:
 	check("adresse simple", AmisPanel.read_address("192.168.1.20") == ["192.168.1.20", Protocole.PORT])
 	check("adresse avec porte", AmisPanel.read_address(" 10.0.0.4:47557 ") == ["10.0.0.4", 47557])

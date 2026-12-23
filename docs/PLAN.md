@@ -110,9 +110,11 @@ Décision du 22 décembre : « C'est un multijoueur local, c'est pas un multijou
 - [x] Jouer ensemble : course à pied, course sur roues, chasse aux étoiles, concours de décoration, avec classement
 
 ### Phase 7 — Finitions (0.7)
-- [ ] Musiques et sons des nouveaux lieux, mode photo, retouches graphiques
-- [ ] Optimisation (lots, distances), mesures
-- [ ] Sécurité, clé de magasin, bundle AAB, fiche Google Play, confidentialité
-- [ ] Tests complets, documentation
+- [x] Quinze musiques selon le lieu, l'heure, le temps et la saison ; mode photo et album ; retouches graphiques sur toute l'île, de jour, de nuit, sous la pluie et sous la neige
+- [x] Abattre un arbre, contrôle parental, copie de la partie, aide et mentions légales
+- [x] Optimisation : effacement des arbres d'un bloc, même image sans ombres pour les téléphones modestes, mesures du poids et de la mémoire
+- [x] Sécurité : messages du réseau et fichiers de partie contrôlés, code famille gardé en empreinte
+- [x] Paquet AAB fabriqué et contrôlé, guide et fiche Google Play, images, confidentialité
+- [x] Tests complets sur cinq Android virtuels, documentation
 
 Hors de portée d'ici, à faire par le propriétaire : compte Google Play et publication, compte Apple et Mac, vrais essais sur téléphone, relecture juridique.

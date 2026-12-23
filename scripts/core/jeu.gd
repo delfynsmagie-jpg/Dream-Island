@@ -133,7 +133,7 @@ func export_bytes() -> PackedByteArray:
 
 func import_bytes(b: PackedByteArray) -> String:
 	## Remplace la partie en cours par une copie. « » si c'est fait, sinon la raison. L'ancienne reste en secours.
-	if b.is_empty() or b.size() > 20_000_000:
+	if b.is_empty() or b.size() > 4_000_000:
 		return "Ce fichier est vide ou trop gros"
 	var box = JSON.parse_string(b.get_string_from_utf8())
 	if not box is Dictionary or not box.get("data") is String or box.get("sum", "") != _sum(box.data):

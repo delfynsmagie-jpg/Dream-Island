@@ -6048,7 +6048,7 @@
     0,
     0.75
    ],
-   "jour": 0.9
+   "jour": 0.35
   },
   "borne_etoile": {
    "nom": "Borne-étoile",
@@ -7956,7 +7956,7 @@
     0,
     1.0
    ],
-   "jour": 0.9,
+   "jour": 0.35,
    "son": "feu"
   },
   "telescope": {

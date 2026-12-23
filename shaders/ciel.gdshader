@@ -42,14 +42,20 @@ void fragment() {
 	float moon = smoothstep(0.99930, 0.99955, md) * (1.0 - smoothstep(0.99945, 0.99965, bite));
 	col += vec3(0.75, 0.80, 1.0) * pow(clamp(md, 0.0, 1.0), 240.0) * 0.30 * etoiles;
 	col = mix(col, vec3(1.0, 0.98, 0.88), moon * clamp(etoiles * 1.6, 0.0, 1.0));
-	// nuages : bande au-dessus de l'horizon
+	// nuages : bande au-dessus de l'horizon. Le dessin fait exactement cinq fois le tour du ciel, sans couture ;
+	// la ou l'angle saute de -pi a pi, on mesure sa variation a partir de l'angle oppose, qui, lui, ne saute pas
+	float tour = atan(d.x, d.z) * (5.0 / TAU);
+	float envers = atan(-d.x, -d.z) * (5.0 / TAU);
+	vec2 cuv = vec2(tour, 0.60 / (max(d.y, 0.0) + 0.42));
+	vec2 suit = abs(tour) > 1.25 ? vec2(dFdx(envers), dFdy(envers)) : vec2(dFdx(tour), dFdy(tour));
+	vec2 gx = vec2(suit.x, dFdx(cuv.y));
+	vec2 gy = vec2(suit.y, dFdy(cuv.y));
 	if (d.y > 0.015) {
-		vec2 cuv = vec2(atan(d.x, d.z) * 0.80, 1.0 / (d.y + 0.42)) * vec2(1.0, 0.60);
 		cuv.x += TIME * 0.0022;
-		vec4 c = texture(nuages, cuv);
+		vec4 c = textureGrad(nuages, cuv, gx, gy);
 		float dens = c.r + (c.g - 0.5) * 0.30;
-		float cover = smoothstep(0.62 - couverture * 0.42, 0.74 - couverture * 0.36, dens) * smoothstep(0.015, 0.10, d.y) * smoothstep(1.0, 0.55, d.y);
-		float lit = texture(nuages, cuv + vec2(soleil_dir.x * 0.020, 0.022)).r;
+		float cover = smoothstep(0.62 - couverture * 0.42, 0.74 - couverture * 0.36, dens) * smoothstep(0.015, 0.10, d.y) * smoothstep(0.70, 0.44, d.y);   // plus haut, ils couleraient comme des gouttes
+		float lit = textureGrad(nuages, cuv + vec2(soleil_dir.x * 0.020, 0.022), gx, gy).r;
 		vec3 cc = mix(nuage_ombre.rgb, nuage_clair.rgb, smoothstep(-0.05, 0.42, dens - lit + 0.22));
 		cc = mix(cc, lueur.rgb, halo * lueur.a * 0.55);
 		col = mix(col, cc, cover * 0.94);

@@ -31,7 +31,9 @@ vec3 soft_diffuse(vec3 n, vec3 l, float att, bool directional, vec3 col, float w
 // la même image, les ombres en moins. Une racine carrée suffit pour passer aux valeurs d'écran.
 vec3 epaule(vec3 albedo, vec3 direct, bool directional) {
 	if (!directional) {
-		return direct;
+		// une lampe ou un feu tout proche : meme idee, plus simple
+		vec3 eclat = albedo * direct;
+		return direct / (1.0 + 0.55 * max(eclat.r, max(eclat.g, eclat.b)));
 	}
 	vec3 base = sqrt(albedo) * amb_sky.rgb * 0.675;
 	vec3 c = base + sqrt(albedo * direct);

@@ -29,7 +29,9 @@ L'hôte décide de ce que chacun peut faire : se promener, ramasser ou construir
 | Toucher un endroit ou un objet | Y aller et agir |
 | Gros bouton rond | Cueillir, ramasser, parler, secouer, s'asseoir, entrer |
 
-Les réglages permettent de changer la qualité graphique (4 niveaux), les commandes (joystick, toucher, gaucher), le son, la taille du texte et l'horloge (temps du jeu ou heure réelle).
+Une photo ? Carnet, puis « Photo » : pose, expression, filtre, cadre, et l'album garde tout.
+
+Les réglages permettent de changer la qualité graphique (4 niveaux), les commandes (joystick, toucher, gaucher), le son, la taille du texte et l'horloge (temps du jeu ou heure réelle), de fermer le multijoueur par un code, et de copier sa partie dans un fichier pour changer de téléphone.
 
 ## Dossiers
 
@@ -48,6 +50,7 @@ Les réglages permettent de changer la qualité graphique (4 niveaux), les comma
 | `tools/dev` | Outils de vérification et de mesure ; `compte.tscn` donne les chiffres du contenu |
 | `tests` | Tests automatiques et parcours de jeu complet |
 | `docs/SUIVI.md` | Fonctionnalités, tests, bugs connus, décisions, prochaines étapes |
+| `docs/PUBLICATION.md`, `docs/CONFIDENTIALITE.md`, `docs/boutique` | Tout pour publier sur Google Play : étapes, textes, images, vie privée |
 
 ## Travailler sur le projet
 
@@ -70,4 +73,4 @@ Les personnages, les modèles, les textures, les icônes, les musiques, les sons
 
 Polices Fredoka et Nunito : licence SIL OFL (`assets/fonts`). Moteur Godot : licence MIT.
 
-La clé `outils_android/cle_de_test.keystore` est publique et ne sert qu'aux versions d'essai. La version destinée à un magasin aura un autre identifiant et une clé secrète, jamais publiée ici.
+La clé `outils_android/cle_de_test.keystore` est publique et ne sert qu'aux versions d'essai. La version destinée à un magasin a un autre identifiant et sera signée avec la clé secrète du propriétaire, jamais publiée ici.
