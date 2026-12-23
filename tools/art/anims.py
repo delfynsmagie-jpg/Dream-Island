@@ -211,10 +211,18 @@ def _base(p, t):
     p.leg("Left", 0, 0, 0, 1.5, 6); p.leg("Right", 0, 0, 0, 1.5, 6); return p
 
 
+def up(p, side, k, lift, bend, front=26.0):
+    """Leve un bras a cote de la tete et non derriere : la tete est large, une main levee droit devient invisible."""
+    s = 1 if side == "Left" else -1
+    p.arm(side, 0, -26 + lift * k, -front * k, 14 - 10 * k)
+    p.add(side + "LowerArm", 0, 0, bend * k * s)
+    return p
+
+
 def wave(t, T):
     p = _base(Pose(), t); breathe(p, t, 3.2); k = bump(0.0, 0.22, T - 0.35, T, t); w = np.sin(PI2 * t * 2.6)
-    L = -26 + k * 152; p.arm("Right", 12 * k, L, 0, 14 + k * (34 + 22 * w))
-    p.add("Head", -3 * k, -5 * k, 9 * k + 1.5 * k * w); p.add("Chest", 0, 0, 4 * k); p.hips(-0.005 * k, 0.003 * k * w)
+    up(p, "Right", k, 90, 28 + 25 * w); p.add("RightHand", 0, 0, -14 * w * k)
+    p.add("Head", -3 * k, -4 * k, -9 * k - 1.5 * k * w); p.add("Chest", 0, 0, -4 * k); p.hips(0.006 * k, 0.003 * k * w)
     p.tail(10 * k, 24 * k * w); p.ears(-4 * k)
     return p
 
@@ -248,7 +256,7 @@ def jump(t, T):
 
 def happy(t, T):
     p = _base(Pose(), t); k = bump(0, 0.16, T - 0.3, T, t); h = np.abs(np.sin(PI2 * t * 1.25)) * k
-    p.hips(0, 0.085 * h - 0.02 * k * (1 - h)); p.arm("Left", 22 * k, -26 + 150 * k, 0, 18 + 14 * h); p.arm("Right", 22 * k, -26 + 150 * k, 0, 18 + 14 * h)
+    p.hips(0, 0.085 * h - 0.02 * k * (1 - h)); up(p, "Left", k, 88 + 10 * h, 22 + 14 * h, 18); up(p, "Right", k, 88 + 10 * h, 22 + 14 * h, 18)
     p.leg("Left", 8 * k + 20 * h, 14 * k + 40 * h, -14 * h, 4, 6); p.leg("Right", 8 * k + 10 * h, 14 * k + 26 * h, -14 * h, 4, 6)
     p.add("Head", -10 * k, 0, 5 * np.sin(PI2 * t * 1.25) * k); p.add("Chest", -5 * k); p.tail(24 * k, 34 * np.sin(PI2 * t * 4) * k); p.ears(-6 * k)
     return p
@@ -272,8 +280,8 @@ def give(t, T):
 def show(t, T):
     """Brandit fierement un objet au-dessus de la tete."""
     p = _base(Pose(), t); breathe(p, t, 3.0); k = bump(0, 0.26, T - 0.35, T, t)
-    p.arm("Right", 26 * k, -26 + 168 * k, 0, 14 - 4 * k); p.arm("Left", 0, -26 + 26 * k, 0, 14 + 72 * k, fold=-30 * k)
-    p.add("Head", -14 * k, -6 * k, -4 * k); p.add("Chest", -6 * k); p.hips(0, 0.004 * k); p.leg("Left", 0, 0, 0, 1.5 + 4 * k, 6); p.leg("Right", 0, 0, 0, 1.5 + 4 * k, 6)
+    up(p, "Right", k, 100, 30, 34); p.arm("Left", 0, -26 + 26 * k, 0, 14 + 72 * k, fold=-30 * k)
+    p.add("Head", -12 * k, -6 * k, -9 * k); p.add("Chest", -6 * k, 0, -3 * k); p.hips(0, 0.004 * k); p.leg("Left", 0, 0, 0, 1.5 + 4 * k, 6); p.leg("Right", 0, 0, 0, 1.5 + 4 * k, 6)
     p.tail(20 * k, 20 * np.sin(PI2 * t * 2) * k)
     return p
 

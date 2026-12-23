@@ -101,6 +101,17 @@ func play_action(n: String, blend := 0.12) -> void:
 	action_started.emit(n)
 
 
+func hold_pose(n: String, at: float) -> void:
+	## Se fige au milieu d'un geste, pour une photo. « stop_action » rend la vie.
+	if not has_anim(n):
+		return
+	_action = "pose"
+	anim.speed_scale = 1.0
+	anim.play(n, 0.0)
+	anim.seek(anim.get_animation(n).length * at, true)
+	anim.pause()
+
+
 func stop_action() -> void:
 	if _action != "":
 		_action = ""

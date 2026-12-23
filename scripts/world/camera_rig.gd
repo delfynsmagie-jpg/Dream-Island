@@ -17,6 +17,7 @@ var height_off := 0.78
 var indoor := false                 ## pièce : angle limité, la caméra vise entre la pièce et le joueur
 var room_center := Vector3.ZERO
 var reduce := false                 ## réduit les mouvements (réglage de confort)
+var photo := false                  ## mode photo : on peut se baisser, s'approcher et tourner bien plus librement
 
 var _focus := Vector3.ZERO
 var _yaw := 0.35
@@ -97,6 +98,8 @@ func _goal() -> Vector3:
 		# le catalogue couvre le bas de l'écran : on vise un peu plus près pour garder le sujet au milieu de ce qui reste
 		return target.global_position + Vector3(0, 0.4, 0) + Vector3(sin(yaw), 0, cos(yaw)) * dist * 0.13
 	var p := target.global_position + Vector3(0, height_off, 0)
+	if photo:
+		return p
 	return p.lerp(room_center + Vector3(0, 0.95, -0.25 * _room_k), _hold) if indoor else p
 
 
@@ -110,13 +113,19 @@ func snap() -> void:
 
 func rotate_by(dx: float, dy: float) -> void:
 	yaw -= dx
-	pitch = clampf(pitch + dy, PITCH_MIN, PITCH_MAX)
-	if indoor:
+	pitch = clampf(pitch + dy, PITCH_MIN if not photo else -0.45, PITCH_MAX if not photo else 1.40)
+	if photo and indoor:
+		yaw = clampf(yaw, -0.95, 0.95)
+		pitch = clampf(pitch, 0.0, 1.20)
+	elif indoor:
 		yaw = clampf(yaw, -0.62, 0.62)
 		pitch = clampf(pitch, 0.22, 0.95 if not free else 1.12)
 
 
 func zoom_by(f: float) -> void:
+	if photo:
+		dist = clampf(dist * f, 1.25, 20.0 if not indoor else 9.0 * _room_k)
+		return
 	dist = clampf(dist * f, DIST_MIN if not indoor else 4.4, (DIST_MAX if not free else 24.0) if not indoor else 9.0 * _room_k)
 
 
@@ -154,13 +163,14 @@ func _place(_delta: float) -> void:
 	var pos := _focus + dir * d
 	if walk and not indoor:
 		# reste au-dessus du sol : on se rapproche si une falaise gêne
+		var low := 0.45 if not photo else 0.14
 		for i in 8:
-			var need := walk.height(pos.x, pos.z) + 0.45
-			if pos.y >= need and pos.y > 0.5:
+			var need := walk.height(pos.x, pos.z) + low
+			if pos.y >= need and pos.y > low + 0.05:
 				break
-			d *= 0.88
+			d *= 0.88 if not photo else 0.94
 			pos = _focus + dir * d
-		pos.y = maxf(pos.y, maxf(walk.height(pos.x, pos.z) + 0.40, 0.55))
+		pos.y = maxf(pos.y, maxf(walk.height(pos.x, pos.z) + low - 0.05, low + 0.10))
 	var tr := Transform3D(Basis.IDENTITY, pos).looking_at(_focus)
 	var fov := _fov
 	if _k > 0.0 and (not _shot.is_empty() or _k > 0.0):

@@ -738,6 +738,61 @@ func ami_coupure() -> void:
 	flag("chez_lui")
 
 
+# --- une réponse qui arrive trop tard : la trouvaille ne doit pas disparaître ---------------------------------------------------------------
+
+func hote_retard() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.day = 3
+	Jeu.state.hour = 10.0
+	await _start_state()
+	main.share.open_island()
+	flag("pid", str(OS.get_process_id()))
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var n: int = main.pickups.ground.size()
+	flag("debut", str(n))
+	await until("demande")
+	await pause(1.5)
+	await check("la trouvaille est revenue (%d sur %d)" % [main.pickups.ground.size(), n], main.pickups.ground.size() == n)
+	await check("l'arbre a repris son coup de hache", not Jeu.monde.pris.bois.has("a1"))
+	flag("vu")
+	await until("reprise")
+	await pause(0.5)
+	await check("cette fois, elle est prise", main.pickups.ground.size() == n - 1)
+
+
+func ami_retard() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2})
+	Clock.day = 5
+	Jeu.save_game()
+	var c := (await until("code", 200.0)).split("|")
+	var pid := await until("pid")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await until("debut")
+	var k: String = main.pickups.ground.keys()[0]
+	var at := Vector2(main.pickups.ground[k][1], main.pickups.ground[k][2])
+	var tree: Dictionary = Jeu.monde.arbres.a1
+	for turn in [[k.get_slice(":", 0), k.get_slice(":", 1), at], ["bois", "a1", Vector2(tree.x, tree.z)]]:
+		main.player.teleport(Vector2(main.walk.nearest_free(turn[2])), Vector2(0, 1))
+		await pause(0.8)
+		OS.execute("kill", ["-STOP", pid])
+		var t0 := Time.get_ticks_msec()
+		var r: int = await main.share.claim(turn[0], turn[1])
+		log_line("reponse %d apres %d ms" % [r, Time.get_ticks_msec() - t0])
+		OS.execute("kill", ["-CONT", pid])
+		await check("pas de reponse (%s)" % turn[0], r == -1)
+		await pause(1.0)
+	await check("la trouvaille est toujours la chez nous", await real_wait(func(): return main.pickups.ground.has(k), 5.0))
+	flag("demande")
+	await until("vu")
+	main.player.teleport(Vector2(main.walk.nearest_free(at)), Vector2(0, 1))
+	await pause(0.8)
+	await check("a la demande suivante, elle est a nous", await main.share.claim(k.get_slice(":", 0), k.get_slice(":", 1)) == 1)
+	flag("reprise")
+	await until("fini_hote1", 30.0)
+
+
 # --- un téléphone bricolé --------------------------------------------------------------------------------------------------
 
 func hote_triche() -> void:

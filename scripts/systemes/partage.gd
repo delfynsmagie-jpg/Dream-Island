@@ -15,6 +15,7 @@ const WAIT := 9.0                    ## secondes d'attente avant de renoncer à 
 const QUIET := 20.0                  ## on tente de se retrouver pendant ce temps-là après une coupure
 const TRIES := 5                     ## codes faux avant une pause
 const REACH := 7.0                   ## distance maximale entre un ami et ce qu'il ramasse
+const PATIENCE := 4.0                ## secondes d'attente d'une réponse de l'hôte, sans compter les images trop longues
 const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "divers"]
 
 var role := ""                       ## « », « hote » ou « ami »
@@ -38,6 +39,7 @@ var _wrong := {}                     ## adresse -> [essais, jusqu'à quand]
 var _call := {}                      ## côté ami : {adresse, port, code, t}
 var _q := 0
 var _answers := {}
+var _late := {}                      ## demandes abandonnées : si l'hôte finit par dire oui, on lui rend la chose
 var _granted := {}                   ## « liste:numéro » accordé : l'effet se joue ici, pas dans la rustine
 var _queue: Array = []               ## rustines reçues pendant que l'île se construit
 var _silence := 0.0
@@ -154,6 +156,7 @@ func close(text := "") -> void:
 	_queue.clear()
 	_granted.clear()
 	_answers.clear()
+	_late.clear()
 	if main.inside:
 		main.world.process_mode = Node.PROCESS_MODE_DISABLED
 	if was == "ami":
@@ -692,13 +695,55 @@ func kick(id: int, and_block := false) -> void:
 
 func _answer(id: int, d: Dictionary) -> void:
 	## « Puis-je prendre ceci ? » L'hôte regarde, note, puis répond : la même chose ne se ramasse jamais deux fois.
+	var f: Dictionary = friends[id]
+	if d.has("rends"):
+		var back := Protocole.num(d.rends, 0, 1 << 30)
+		if f.get("pris", {}).has(back):
+			_take_back(f.pris[back])
+			f.pris.erase(back)
+			hurry()
+		return
 	var q := Protocole.num(d.get("q"), 0, 1 << 30)
 	var list := Protocole.text(d.get("l"), 16)
 	var key := Protocole.text(d.get("id"), 24)
+	var there = main.pickups.ground.get("%s:%s" % [list, key]) if list != "fouilles" else main.digs.cracks().get(key)
 	var r := _grant(id, list, key)
+	if r[0]:
+		# de quoi remettre la chose en place si sa réponse arrive trop tard
+		var l: Dictionary = f.get_or_add("pris", {})
+		l[q] = [list, key, there]
+		if l.size() > 6:
+			l.erase(l.keys()[0])
 	link.send(id, Protocole.M.REPONSE, {"q": q, "ok": r[0], "v": r[1]})
 	if r[0]:
 		hurry()
+
+
+func _take_back(what: Array) -> void:
+	## L'ami n'a pas pu garder ce qu'on lui avait accordé (téléphone figé, réponse trop tardive) : tout revient sur l'île.
+	var list: String = what[0]
+	var key: String = what[1]
+	var pris: Dictionary = Jeu.monde.pris
+	match list:
+		"rivage", "trouvailles", "champignons":
+			pris[list].erase(int(key))
+			if what[2] is Array:
+				main.pickups.lay("%s:%s" % [list, key], what[2])
+		"fouilles":
+			pris.get_or_add("fouilles", []).erase(int(key))
+			main.digs.set_crack(int(key), what[2])
+		"fleurs":
+			pris.fleurs.erase(key)
+			if main.nature._flower.has(key):
+				main.nature._refresh_flower(key)
+		"fruits", "bois", "rochers", "buissons":
+			var n := int(pris[list].get(key, 0)) - 1
+			if n > 0:
+				pris[list][key] = n
+			else:
+				pris[list].erase(key)
+			if list == "fruits":
+				main.pickups.hang_fruits(key)
 
 
 func _grant(id: int, list: String, key: String) -> Array:
@@ -1109,7 +1154,13 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				Son.play("refus", -8.0)
 				main.hud.toast("%s n'a pas pu garder ce changement" % host_name, Style.icon("stop"))
 		Protocole.M.REPONSE:
-			_answers[Protocole.num(d.get("q"), 0, 1 << 30)] = [d.get("ok") == true, Protocole.num(d.get("v"), 0, 99)]
+			var q := Protocole.num(d.get("q"), 0, 1 << 30)
+			if _late.has(q):
+				_late.erase(q)
+				if d.get("ok") == true:
+					link.send(1, Protocole.M.DEMANDE, {"rends": q})
+			else:
+				_answers[q] = [d.get("ok") == true, Protocole.num(d.get("v"), 0, 99)]
 		Protocole.M.ARRIVEE:
 			_newcomer(d)
 		Protocole.M.DEPART:
@@ -1397,10 +1448,13 @@ func claim(list: String, key: String) -> int:
 	_q += 1
 	var q := _q
 	link.send(1, Protocole.M.DEMANDE, {"q": q, "l": list, "id": key})
-	var t0 := Time.get_ticks_msec()
-	while not _answers.has(q) and Time.get_ticks_msec() - t0 < 2500 and stage == "joue":
+	var waited := 0.0
+	while not _answers.has(q) and waited < PATIENCE and stage == "joue":
 		await get_tree().process_frame
+		waited += minf(get_process_delta_time(), 0.12)
 	var r: Array = _answers.get(q, [false, -1])
+	if not _answers.has(q):
+		_late[q] = true
 	_answers.erase(q)
 	if stage != "joue":
 		return -1

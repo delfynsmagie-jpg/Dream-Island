@@ -5,14 +5,14 @@ extends Node
 
 const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "interieurs", "pieces", "saisons", "vie", "village",
-	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "voyage", "secret", "titre_vitrine"]
+	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier"],
 	"village": ["vitrine", "saisons", "interieurs", "boutique", "musee", "carnet", "mairie", "biblio"],
-	"loisirs": ["vitrine", "jeux", "fetes", "course", "voyage", "secret", "titre_vitrine"],
+	"loisirs": ["vitrine", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
 }
 
 var main: Main
@@ -2079,6 +2079,79 @@ func e_course() -> void:
 	await check("course terminee, record %.1f s" % float(Jeu.state.records.get("course", 0.0)), float(Jeu.state.records.get("course", 0.0)) > 0.0)
 	await pause(0.6)
 	await shot("course_arrivee")
+
+
+func e_photo() -> void:
+	## Mode photo : pose, humeur, filtre, cadre, déclencheur, album.
+	await wait(playing, 6.0)
+	for n in Album.all():
+		Album.remove(n)
+	Clock.hour = 15.0
+	main.player.teleport(Vector2(-7.6, 1.2), Vector2(0.2, 1))
+	main.cam.yaw = 0.35
+	main.cam.snap()
+	await press_icon("carnet")
+	await wait(func(): return main.panel is CarnetPanel, 5.0)
+	var l := main.panel.find_children("*", "Tuile", true, false).filter(func(t): return t.get_meta("id", "") == "photo")
+	await check("la page Photo est dans le carnet", l.size() == 1)
+	await tap(l[0].get_global_transform() * (l[0].size * 0.5))
+	await check("le mode photo s'ouvre", await wait(func(): return main.photo.active, 5.0))
+	await pause(0.8)
+	await shot("photo_ouvert")
+	var ui := main.photo.ui
+	await press_icon("danse")
+	await pause(0.3)
+	await press_text("Coucou")
+	await press_icon("visage")
+	await pause(0.3)
+	await press_text("Rieur")
+	await pause(0.5)
+	await shot("photo_pose")
+	await press_icon("palette")
+	await pause(0.3)
+	await press_text("Soleil")
+	await press_icon("scene")
+	await pause(0.3)
+	await press_text("Carte postale")
+	await press_icon("scene")
+	var yaw := main.cam.yaw
+	var s := get_viewport().get_visible_rect().size
+	await drag(s * Vector2(0.5, 0.5), s * Vector2(0.58, 0.47))
+	await pause(0.5)
+	await check("la camera tourne au doigt", absf(main.cam.yaw - yaw) > 0.05)
+	await shot("photo_cadre")
+	await press_node(ui._shoot)
+	await wait(func(): return Album.all().size() == 1 and not ui._busy, 6.0)
+	await check("la photo est dans l'album", Album.all().size() == 1)
+	var im := Image.load_from_file(ProjectSettings.globalize_path("%s/%s" % [Album.DOSSIER, Album.all()[0]]))
+	await check("elle montre bien quelque chose, sans les boutons (%d x %d, %d nuances)" % [im.get_width(), im.get_height(), variety(im)], variety(im) > 20 and im.get_pixel(int(im.get_width() * 0.5), im.get_height() - 4).get_luminance() > 0.9)
+	im.save_jpg(out + "/album_photo.jpg", 0.9)
+	await pause(1.4)
+	for k in ModePhoto.FILTERS.size():
+		ui._choose("filtre", k)
+		await pause(0.15)
+		if k in [3, 4, 6]:
+			await shot("photo_filtre_%d" % k)
+	ui._choose("filtre", 0)
+	ui._choose("cadre", 0)
+	await press_node(ui._album)
+	await wait(func(): return main.layer.get_children().any(func(n): return n is AlbumPanel), 3.0)
+	await pause(0.5)
+	await shot("album")
+	var p: AlbumPanel = main.layer.get_children().filter(func(n): return n is AlbumPanel)[0]
+	await press_node(p._grid.get_child(0))
+	await pause(0.4)
+	await check("on la regarde en grand", p._one != "" and p._tex != null)
+	await shot("album_photo_grande")
+	await press_text("Supprimer")
+	await press_text("Toucher encore pour supprimer")
+	await pause(0.3)
+	await check("supprimer demande confirmation puis efface", Album.all().is_empty())
+	p.close()
+	await pause(0.4)
+	await press_icon("fermer")
+	await check("retour au jeu", await wait(playing, 5.0) and not main.photo.active and not main.cam.photo)
+	await check("le personnage reprend vie", main.player.avatar._action == "" and main.player.avatar.expression == "neutre")
 
 
 func e_voyage() -> void:

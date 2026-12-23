@@ -21,6 +21,9 @@ func _ready() -> void:
 		elif a.begins_with("qualite="):
 			Settings.values.quality = int(a.trim_prefix("qualite="))
 	Settings.values.quality_auto = false
+	Settings.values.shadows = not "ombres=0" in OS.get_cmdline_user_args()
+	if "neuf=1" in OS.get_cmdline_user_args():
+		Jeu.erase()                      # l'île du premier matin
 	DirAccess.make_dir_recursive_absolute(out)
 	var main: Main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)

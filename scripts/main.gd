@@ -50,6 +50,7 @@ var travel: Voyages
 var town: Mairie
 var guide: Guide
 var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
+var photo: ModePhoto
 var share: Partage                   ## multijoueur local : l'île ouverte aux amis, ou la visite chez l'un d'eux
 var voile: Voile
 var hud: Hud
@@ -221,8 +222,9 @@ func _build_systems() -> void:
 	guide = Guide.new()
 	share = Partage.new()
 	games = JeuxAmis.new()
+	photo = ModePhoto.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1734,6 +1736,11 @@ func open_page(what: String) -> void:
 			_start_controls()
 			_open_friends()
 			return
+		"photo":
+			panel = null
+			_start_controls()
+			photo.open()
+			return
 	if p:
 		goals.seen(what)
 		_open_panel(p)
@@ -1782,6 +1789,7 @@ func close_windows() -> void:
 			c.queue_free()
 	panel = null
 	_creator = null
+	photo.close()
 	if chantier.active:
 		chantier.close()
 	if box.is_open():
@@ -2279,7 +2287,11 @@ func _go_back() -> void:
 		if c is Panneau and c._want:
 			c.close()
 			return
-	if mode == Mode.JEU and not _busy:
+	if photo.active:
+		photo.close()
+	elif chantier.active:
+		chantier.close()
+	elif mode == Mode.JEU and not _busy:
 		_open_settings()
 	elif mode == Mode.TITRE:
 		var q := Question.new("Quitter %s ?" % Style.game_name(), "L'île t'attendra, promis.", "Quitter", "Rester")
