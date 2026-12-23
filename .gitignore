@@ -13,3 +13,6 @@
 # Python
 __pycache__/
 *.pyc
+
+# modèle de fabrication Android, installé sur la machine de GitHub
+/android/

@@ -3,12 +3,12 @@ extends Node
 ## godot --path . res://tools/dev/tour.tscn -- [vitrine=1] [pas=16] [part=0/2] [qualite=2] [jour=3] [temps=pluie] [heure=14] [dossier=/tmp/tour]
 
 func _ready() -> void:
-	var o := {"vitrine": "0", "pas": "16", "part": "0/1", "qualite": "2", "jour": "3", "temps": "", "heure": "14", "dossier": "/tmp/tour", "graine": "1", "haut": "0.4", "loin": "8", "points": ""}
+	var o := {"vitrine": "0", "pas": "16", "part": "0/1", "qualite": "2", "jour": "3", "temps": "", "heure": "14", "dossier": "/tmp/tour", "graine": "1", "haut": "0.4", "loin": "8", "points": "", "ombres": "1"}
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	Settings.values.quality = int(o.qualite)
 	Settings.values.quality_auto = false
-	Settings.values.shadows = true
+	Settings.values.shadows = o.ombres == "1"
 	Jeu.erase()
 	DirAccess.make_dir_recursive_absolute(o.dossier)
 	var main: Main = load("res://scenes/main.tscn").instantiate()

@@ -182,12 +182,12 @@ func _plant(node: Node3D, kind: String) -> void:
 
 
 static func tree_in_the_way(t: Node3D, eye: Vector3, who: Vector3) -> bool:
-	## Vrai quand cet arbre cache le joueur (même calcul que dans le shader du feuillage).
+	## Vrai quand cet arbre cache le joueur ou colle à la caméra (même calcul que dans le shader du feuillage).
 	var k := t.scale.y
 	var c := t.position + Vector3(0, 2.45 * k, 0)
 	var to := who + Vector3(0, 0.7, 0) - eye
 	var d := c.distance_to(eye + to * clampf((c - eye).dot(to) / maxf(to.length_squared(), 0.001), 0.0, 1.0))
-	return d < CROWN * k + 0.3 and Vector2(t.position.x - who.x, t.position.z - who.z).length() > 2.8
+	return (d < CROWN * k + 0.3 or c.distance_to(eye) < CROWN * k + 2.95) and Vector2(t.position.x - who.x, t.position.z - who.z).length() > 2.8
 
 
 func build_grass(density: float) -> void:

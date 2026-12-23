@@ -218,6 +218,18 @@ func t_copies() -> void:
 		check("copie douteuse refusee", Jeu.import_bytes(b) != "" and Jeu.state.name == "Autre" and Jeu.load_game() and Jeu.state.name == "Autre")
 	var new_ := JSON.stringify({"version": Jeu.VERSION + 1, "started": true})
 	check("copie d'une version plus recente refusee", "récente" in Jeu.import_bytes(JSON.stringify({"data": new_, "sum": Jeu._sum(new_)}).to_utf8_buffer()))
+	# un fichier bricolé, mais bien signé : le jeu s'en remet sans rien casser
+	var odd := Jeu.new_state()
+	odd.started = true
+	odd.name = 12
+	odd.bag = [["pomme", 2], ["objet_inconnu", 1], 5, ["pomme"], [3, 4], ["pomme", "beaucoup"]]
+	odd.reserve = {"banc": 1, "rien_du_tout": 4, "chaise_rustique": "deux"}
+	odd.friends = []
+	odd.world = "ailleurs"
+	var txt := JSON.stringify(odd)
+	check("fichier bricole : accepte et repare", Jeu.import_bytes(JSON.stringify({"data": txt, "sum": Jeu._sum(txt)}).to_utf8_buffer()) == "" and Jeu.state.name is String and JSON.stringify(Jeu.state.bag) == '[["pomme",2]]' and Jeu.state.reserve == {"banc": 1} and Jeu.state.friends is Dictionary and Jeu.monde.arbres.size() > 50)
+	Jeu.state.name = "Autre"
+	Jeu.save_game()
 	check("copie reprise", Jeu.import_bytes(copy) == "" and Jeu.state.name == "Zoé" and Jeu.count("pomme") == 3 and Clock.day == 9 and absf(Clock.hour - 15.5) < 0.001)
 	var f := FileAccess.open(Jeu.path(), FileAccess.WRITE)
 	f.store_string("cassé")

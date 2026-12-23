@@ -1,0 +1,40 @@
+# Politique de confidentialité d'Island Crossing
+
+Dernière mise à jour : 23 décembre 2026.
+
+**Island Crossing ne collecte aucune donnée.** Pas de compte, pas de publicité, pas de mesure d'audience, aucun serveur.
+
+## Ce qui reste sur ton téléphone
+
+- ta partie : prénom choisi, personnage, île, progression ;
+- tes réglages, tes photos prises dans le jeu et la liste des amis avec qui tu as joué.
+
+Si la sauvegarde d'Android est activée, ton téléphone peut copier ta partie dans l'espace Google qui t'appartient. Nous n'y avons pas accès. Pour tout effacer : Réglages, Partie, « Effacer la partie », ou désinstalle le jeu.
+
+## Multijoueur local
+
+Quand tu joues avec des amis, les téléphones se parlent directement, par le même Wi-Fi ou un partage de connexion. Ils s'échangent le prénom choisi, l'apparence du personnage, les déplacements, ce qui est construit ou ramassé, et les messages. Rien ne passe par internet et rien n'est conservé ailleurs que sur ces téléphones. Chaque téléphone retient le numéro tiré au hasard et le prénom des amis rencontrés, pour les reconnaître ou les bloquer.
+
+Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits passent par un filtre de mots et peuvent être coupés dans Réglages, Famille. Un parent peut aussi y fermer tout le multijoueur, avec un code.
+
+## Fichiers que tu choisis d'enregistrer
+
+« Copier ma partie » et « Copier dans le téléphone » (album) ouvrent la fenêtre d'Android : tu choisis l'endroit, et le jeu n'a accès qu'à ce fichier-là.
+
+## Autorisations
+
+| Autorisation | Pourquoi |
+|---|---|
+| Réseau et Wi-Fi | Trouver l'île d'un ami et y jouer |
+| Empêcher la mise en veille | Garder la partie à plusieurs ouverte |
+| Vibreur | Retours au toucher, désactivables |
+
+Le jeu ne demande ni contacts, ni position, ni micro, ni appareil photo.
+
+## Enfants
+
+Le jeu convient à tous les âges. Il ne contient ni achat, ni publicité, ni rencontre avec des inconnus à distance.
+
+## Nous écrire
+
+Une question ? Ouvre un ticket sur la page du projet : https://github.com/delfynsmagie-jpg/Dream-Island/issues

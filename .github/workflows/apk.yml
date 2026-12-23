@@ -32,7 +32,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/godot-cache
-          key: godot-${{ env.GODOT_VERSION }}-1
+          key: godot-${{ env.GODOT_VERSION }}-2
 
       - name: Télécharger Godot et ses modèles d'export
         if: steps.cache.outputs.cache-hit != 'true'
@@ -44,7 +44,7 @@ jobs:
           curl -fsSLO $BASE/SHA512-SUMS.txt
           sha512sum -c --ignore-missing SHA512-SUMS.txt
           mkdir -p garde
-          unzip -q -j Godot_v${GODOT_VERSION}_export_templates.tpz 'templates/android_*.apk' 'templates/version.txt' -d garde
+          unzip -q -j Godot_v${GODOT_VERSION}_export_templates.tpz 'templates/android_*.apk' 'templates/android_source.zip' 'templates/version.txt' -d garde
           unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
           rm -f *.zip *.tpz
           ls -la . garde
@@ -144,7 +144,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/godot-cache
-          key: godot-${{ env.GODOT_VERSION }}-1
+          key: godot-${{ env.GODOT_VERSION }}-2
 
       - name: Préparer l'autre joueur
         if: matrix.groupe == 'reseau'
@@ -188,9 +188,66 @@ jobs:
           path: captures-emulateur/
           retention-days: 14
 
+  # Le paquet que demande Google Play (AAB). Ici il est signé avec la clé de test : c'est un contrôle, pas une version
+  # publiable. Pour publier, le propriétaire range sa propre clé dans les secrets du dépôt (voir docs/PUBLICATION.md).
+  magasin:
+    name: Paquet Google Play
+    needs: fabrication
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Godot en cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-2
+
+      - name: Installer Godot
+        env:
+          VERSION: ${{ needs.fabrication.outputs.version }}
+        run: |
+          sudo install -m 755 ~/godot-cache/Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/$GODOT_TEMPLATES ~/.config/godot
+          cp ~/godot-cache/garde/* ~/.local/share/godot/export_templates/$GODOT_TEMPLATES/
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME_17_X64" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
+          sed -i "s|^config/version=.*|config/version=\"$VERSION\"|" project.godot
+          sed -i "s|^version/code=.*|version/code=${{ github.run_number }}|" export_presets.cfg
+          godot --headless --import > /dev/null 2>&1 || true
+          godot --headless --import 2>&1 | tail -2
+
+      - name: Fabriquer le paquet
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/outils_android/cle_de_test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: prototype
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: reve-de-test
+        run: |
+          mkdir -p build
+          godot --headless --install-android-build-template --export-release "Google Play" build/island-crossing.aab 2>&1 | tee export.log | tail -25
+          test -s build/island-crossing.aab
+
+      - name: Contrôler le paquet
+        run: |
+          curl -fsSL -o /tmp/bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          java -jar /tmp/bundletool.jar validate --bundle=build/island-crossing.aab | head -20
+          {
+            ls -l build/island-crossing.aab
+            for c in /manifest/@package /manifest/@android:versionName /manifest/uses-sdk/@android:minSdkVersion /manifest/uses-sdk/@android:targetSdkVersion /manifest/uses-permission/@android:name; do
+              echo "$c : $(java -jar /tmp/bundletool.jar dump manifest --bundle=build/island-crossing.aab --xpath=$c | tr '\n' ' ')"
+            done
+            java -jar /tmp/bundletool.jar build-apks --bundle=build/island-crossing.aab --output=/tmp/jeu.apks --mode=universal && ls -l /tmp/jeu.apks
+          } 2>&1 | tee build/fiche_magasin.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: magasin
+          path: build/fiche_magasin.txt
+          retention-days: 14
+
   resultats:
     name: Résultats
-    needs: [fabrication, emulateur]
+    needs: [fabrication, emulateur, magasin]
     if: ${{ !cancelled() && needs.fabrication.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -209,6 +266,7 @@ jobs:
           mkdir -p ../resultats/captures
           for d in recu/captures-*; do cp -r "$d" "../resultats/captures/${d#recu/captures-}"; done
           cp recu/apk/fiche.txt ../resultats/ 2>/dev/null || true
+          cp recu/magasin/fiche_magasin.txt ../resultats/ 2>/dev/null || true
           cd ../resultats
           split -b 45M -d "$APK" apk.part-
           echo "Version $VERSION, commit ${{ github.sha }}, émulateur : ${{ needs.emulateur.result }}" > LISEZMOI.txt

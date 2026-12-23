@@ -1,0 +1,65 @@
+name: Google Play
+
+# À lancer à la main par le propriétaire du dépôt, une fois sa clé rangée dans les secrets (docs/PUBLICATION.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_TEMPLATES: 4.7.2.stable
+
+jobs:
+  paquet:
+    name: Paquet signé
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: La clé est-elle là ?
+        env:
+          CLE: ${{ secrets.CLE_ENVOI }}
+        run: |
+          if [ -z "$CLE" ]; then echo "::error::Range d'abord ta clé d'envoi dans les secrets du dépôt (voir docs/PUBLICATION.md)."; exit 1; fi
+
+      - uses: actions/checkout@v7
+
+      - name: Installer Godot
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          BASE=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_export_templates.tpz
+          curl -fsSLO $BASE/SHA512-SUMS.txt
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          mkdir -p garde ~/.local/share/godot/export_templates/$GODOT_TEMPLATES ~/.config/godot
+          unzip -q -j Godot_v${GODOT_VERSION}_export_templates.tpz 'templates/android_*.apk' 'templates/android_source.zip' 'templates/version.txt' -d ~/.local/share/godot/export_templates/$GODOT_TEMPLATES
+          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          sudo install -m 755 Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME_17_X64" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
+
+      - name: Fabriquer et signer
+        env:
+          CLE: ${{ secrets.CLE_ENVOI }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/envoi.jks
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.CLE_ENVOI_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.CLE_ENVOI_MOT_DE_PASSE }}
+        run: |
+          umask 077
+          echo "$CLE" | base64 -d > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          # le numéro doit augmenter à chaque envoi : on compte les minutes depuis 2026
+          CODE=$(( ($(date +%s) - 1767225600) / 60 ))
+          sed -i "s|^version/code=.*|version/code=$CODE|" export_presets.cfg
+          godot --headless --import > /dev/null 2>&1 || true
+          godot --headless --import 2>&1 | tail -2
+          mkdir -p build
+          godot --headless --install-android-build-template --export-release "Google Play" build/island-crossing.aab 2>&1 | tail -20
+          rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          test -s build/island-crossing.aab
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: island-crossing-google-play
+          path: build/island-crossing.aab
+          retention-days: 7

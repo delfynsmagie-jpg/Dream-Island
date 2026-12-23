@@ -7,13 +7,13 @@ extends Node3D
 const KEYS := [
 	[0.0, "#141a45", "#2b3a78", "#3f4a92", 0.15, "#9db1ff", 0.52, "#7885d2", "#555a9f", "#5e6db3", "#333f7e", 1.0, 1.0],
 	[4.6, "#1d2558", "#4a5196", "#8a6fae", 0.45, "#9daaf7", 0.47, "#7a84ce", "#5a5a9e", "#7a7fc0", "#454c8a", 0.85, 0.95],
-	[5.8, "#5a6cb8", "#f7b9a6", "#ff9d7c", 0.95, "#ffb394", 0.44, "#9c96cf", "#8a7198", "#ffd3c4", "#a58cbb", 0.25, 0.45],
-	[7.0, "#6fa5ea", "#ffe0c2", "#ffc28d", 0.80, "#ffd9ad", 0.74, "#b6bde8", "#b49ba2", "#fff0e2", "#c5bddd", 0.0, 0.0],
-	[9.5, "#4e92ee", "#cfeafd", "#fff0cf", 0.45, "#fff0d2", 0.86, "#bccaf4", "#bcaea6", "#ffffff", "#c6d6f2", 0.0, 0.0],
+	[5.8, "#5a6cb8", "#f7b9a6", "#ff9d7c", 0.95, "#ffb394", 0.56, "#9c96cf", "#8a7198", "#ffd3c4", "#a58cbb", 0.25, 0.45],
+	[7.0, "#6fa5ea", "#ffe0c2", "#ffc28d", 0.80, "#ffdcb4", 1.02, "#b6bde8", "#b49ba2", "#fff0e2", "#c5bddd", 0.0, 0.0],
+	[9.5, "#4e92ee", "#cfeafd", "#fff0cf", 0.45, "#fff0d2", 0.92, "#bccaf4", "#bcaea6", "#ffffff", "#c6d6f2", 0.0, 0.0],
 	[13.0, "#3f86ec", "#c4e6fd", "#fff6de", 0.35, "#fff5e0", 0.90, "#bccbf6", "#c2b5aa", "#ffffff", "#c8d8f4", 0.0, 0.0],
 	[16.5, "#4a8be6", "#d9e9f6", "#ffe6b8", 0.55, "#ffe9c2", 0.85, "#bdc4ec", "#c0aca0", "#fffaf0", "#c9cfe8", 0.0, 0.0],
-	[18.8, "#5f78cc", "#ffcf9e", "#ffab62", 0.95, "#ffc182", 0.74, "#aea6d6", "#a98592", "#ffe2c0", "#b79fc0", 0.0, 0.0],
-	[20.0, "#4b539f", "#f79f8b", "#ff7f5f", 0.95, "#ff9f7a", 0.52, "#958dca", "#8c6b92", "#f9b3a4", "#7f6ca6", 0.12, 0.35],
+	[18.8, "#5f78cc", "#ffcf9e", "#ffab62", 0.95, "#ffc68c", 0.98, "#aea6d6", "#a98592", "#ffe2c0", "#b79fc0", 0.0, 0.0],
+	[20.0, "#4b539f", "#f79f8b", "#ff7f5f", 0.95, "#ffa886", 0.68, "#958dca", "#8c6b92", "#f9b3a4", "#7f6ca6", 0.12, 0.35],
 	[21.2, "#262f70", "#6a62ab", "#a96aa0", 0.50, "#a0abf3", 0.46, "#7e87cf", "#605ea0", "#7f7cc0", "#454a8a", 0.70, 0.90],
 	[24.0, "#141a45", "#2b3a78", "#3f4a92", 0.15, "#9db1ff", 0.52, "#7885d2", "#555a9f", "#5e6db3", "#333f7e", 1.0, 1.0],
 ]
@@ -55,7 +55,7 @@ func _ready() -> void:
 	sun.directional_shadow_max_distance = 42.0
 	sun.directional_shadow_fade_start = 0.82
 	sun.shadow_bias = 0.045
-	sun.shadow_normal_bias = 1.6
+	sun.shadow_normal_bias = 3.0
 	sun.shadow_opacity = 0.92
 	add_child(sun)
 	env = Environment.new()

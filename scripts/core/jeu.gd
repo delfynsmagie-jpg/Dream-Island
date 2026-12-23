@@ -197,7 +197,14 @@ func _migrate(d: Dictionary) -> Dictionary:
 		d.songes = 100 + int(d.get("stats", {}).get("picked", 0)) * 2
 		d.eclats = mini(80, int(d.get("stats", {}).get("picked", 0)) + int(d.get("friends", {}).get("aubin", 0)))
 	_fill(d, base)
+	if not d.get("world") is Dictionary:
+		d.world = Monde.nouveau(1)
 	_fill(d.world, Monde.vide(1))
+	# un objet inconnu (fichier bricolé, objet retiré du jeu) bloquerait le sac ou la réserve
+	d.bag = d.bag.filter(func(s: Variant) -> bool: return s is Array and s.size() == 2 and s[0] is String and Db.items.has(s[0]) and s[1] is int and s[1] > 0)
+	for id: String in d.reserve.keys():
+		if not Db.items.has(id) or not d.reserve[id] is int:
+			d.reserve.erase(id)
 	if int(d.get("version", 1)) < 3:
 		# certaines recettes sont devenues secrètes : on ne retire rien à qui les connaissait déjà
 		var lv := 1
@@ -247,8 +254,9 @@ func _whole_numbers(v: Variant) -> void:
 
 
 func _fill(d: Dictionary, base: Dictionary) -> void:
+	## Ajoute ce qui manque, et remplace ce qui n'est pas du bon genre (fichier bricolé, vieille version).
 	for k in base:
-		if not d.has(k):
+		if not d.has(k) or typeof(d[k]) != typeof(base[k]) and not ((d[k] is int or d[k] is float) and (base[k] is int or base[k] is float)):
 			d[k] = base[k]
 		elif base[k] is Dictionary and d[k] is Dictionary and not base[k].is_empty():
 			_fill(d[k], base[k])

@@ -39,6 +39,19 @@ func _ready() -> void:
 	main.mode = Main.Mode.CINEMATIQUE
 	main.player.visible = true
 	main.cam.clear_shot(true)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("temps="):
+			Saison.force_meteo = a.trim_prefix("temps=")
+	if "vitrine=1" in OS.get_cmdline_user_args():
+		# l'île modèle, pour les images de présentation ; jour=N choisit la saison
+		Vitrine.prepare()
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("jour="):
+				Jeu.state.day = int(a.trim_prefix("jour="))
+		await main._enter_play(true)
+		main.hud.set_visible_hud(false)
+		main.voile.visible = false
+	main.meteo.refresh()
 	for b: Array in more:
 		Jeu.monde.batiments[b[0]] = {"b": b[0], "x": b[1], "z": b[2], "r": b[3], "v": int(b[4]), "j": 0}
 		main.batiments.put(b[0])

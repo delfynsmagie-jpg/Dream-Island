@@ -42,7 +42,9 @@ void vertex() {
 		vec3 vers = player_pos + vec3(0.0, 0.7, 0.0) - oeil;
 		float t = clamp(dot(c - oeil, vers) / max(dot(vers, vers), 0.001), 0.0, 1.0);
 		float d = distance(c, oeil + vers * t);
-		gene = smoothstep(couronne * taille + 0.7, couronne * taille - 0.1, d) * smoothstep(2.2, 3.4, distance(origin.xz, player_pos.xz)) * 1.1;
+		// un arbre tout pres de la camera remplirait l'ecran : il s'efface lui aussi d'un bloc, sans points
+		float colle = smoothstep(couronne * taille + 3.15, couronne * taille + 2.80, distance(oeil, c));
+		gene = max(smoothstep(couronne * taille + 0.50, couronne * taille + 0.15, d), colle) * smoothstep(2.5, 3.1, distance(origin.xz, player_pos.xz)) * 1.1;
 	} else {
 		// un buisson colle a la camera s'efface d'un bloc, sans se couvrir de points
 		gene = smoothstep(3.4, 2.7, distance(CAMERA_POSITION_WORLD, origin + vec3(0.0, 0.4, 0.0))) * 1.1;

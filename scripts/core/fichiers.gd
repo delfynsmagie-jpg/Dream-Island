@@ -5,6 +5,10 @@ extends RefCounted
 ## ou, à défaut, dans le dossier du jeu.
 
 
+static var _data := PackedByteArray()
+static var _done := Callable()
+
+
 static func ready_() -> bool:
 	return DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE)
 
@@ -21,11 +25,23 @@ static func save_as(name_: String, data: PackedByteArray, filter: String, done: 
 				return
 		done.call("Impossible d'enregistrer ici")
 		return
-	DisplayServer.file_dialog_show("Enregistrer", "", name_, false, DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray([filter]), func(ok: bool, paths: PackedStringArray, _k: int) -> void:
-		if not ok or paths.is_empty():
-			done.call("")
-		else:
-			done.call("Enregistré" if write(paths[0], data) else "Impossible d'enregistrer ici"))
+	_data = data
+	_done = done
+	# Android garde le dernier rappel jusqu'à la fermeture du jeu : une fonction anonyme le ferait planter en quittant
+	DisplayServer.file_dialog_show("Enregistrer", "", name_, false, DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray([filter]), _save_picked)
+
+
+static func _save_picked(ok: bool, paths: PackedStringArray, _k: int) -> void:
+	var data := _data
+	var done := _done
+	_data = PackedByteArray()
+	_done = Callable()
+	if not done.is_valid():
+		return                           # la fenêtre qui attendait a été fermée entre-temps
+	if not ok or paths.is_empty():
+		done.call("")
+	else:
+		done.call("Enregistré" if write(paths[0], data) else "Impossible d'enregistrer ici")
 
 
 static func write(p: String, data: PackedByteArray) -> bool:
@@ -43,11 +59,18 @@ static func open_one(filter: String, done: Callable) -> void:
 	if not ready_():
 		done.call(PackedByteArray())
 		return
-	DisplayServer.file_dialog_show("Ouvrir", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray([filter]), func(ok: bool, paths: PackedStringArray, _k: int) -> void:
-		var out := PackedByteArray()
-		if ok and not paths.is_empty():
-			var f := FileAccess.open(paths[0], FileAccess.READ)
-			if f:
-				out = f.get_buffer(mini(f.get_length(), 40_000_000))
-				f.close()
-		done.call(out))
+	_done = done
+	DisplayServer.file_dialog_show("Ouvrir", "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray([filter]), _open_picked)
+
+
+static func _open_picked(ok: bool, paths: PackedStringArray, _k: int) -> void:
+	var done := _done
+	_done = Callable()
+	var out := PackedByteArray()
+	if ok and not paths.is_empty():
+		var f := FileAccess.open(paths[0], FileAccess.READ)
+		if f:
+			out = f.get_buffer(mini(f.get_length(), 40_000_000))
+			f.close()
+	if done.is_valid():
+		done.call(out)
