@@ -1666,7 +1666,9 @@ func _sleep(until: float, i: Interactable) -> void:
 	var bed := Vector3(i.data.at.x, 0, i.data.at.y)
 	player.lie_at(bed + Vector3(0, i.data.lit, 0), i.data.yaw)
 	player.avatar.set_expression("dort")
-	cam.set_shot(bed + Vector3(1.5, 2.1, 2.6), bed + Vector3(0, 0.55, -0.1), 36.0)
+	var eye: Array = i.data.vue            # sous un lit du haut, on regarde de plus bas
+	room.poses.whole = true
+	cam.set_shot(bed + Vector3(eye[0], eye[1], eye[2]), bed + Vector3(0, 0.55, -0.1), 36.0)
 	Son.play("dodo", -3.0)
 	Son.music("", 1.5)
 	await _wait(2.2)
@@ -1685,6 +1687,7 @@ func _sleep(until: float, i: Interactable) -> void:
 	player.stand_up(i.stand if not room.walk.blocked(i.stand, 0.16) else room.open_spot())
 	player.face_toward(Interieur.ORIGIN + Vector3(0.3, 0, 1.6))
 	cam.clear_shot()
+	room.poses.whole = false
 	_busy = false
 	_start_controls()
 

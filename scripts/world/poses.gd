@@ -28,6 +28,7 @@ var lots: Lots
 var shadows := true
 var decor := false                   ## décor de fête : on le lit, on s'y assoit, mais on n'y change rien
 var viewer: Node3D                   ## le joueur, que les meubles ne doivent pas cacher
+var whole := false                   ## plan choisi exprès (on dort) : aucun meuble ne se perce
 
 var _e := {}
 var _shapes := {}
@@ -249,6 +250,7 @@ func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> voi
 				front = local2(c, yaw, -half_of(it).x - 0.32, 0.4)
 			i.data["lit"] = float(it.get("lit", 0.5))
 			i.data["at"] = local2(c, yaw, 0.0, 0.02)
+			i.data["vue"] = it.get("vue", [1.5, 2.1, 2.6])
 			i.radius = 1.5
 		i.stand = front
 		out.append(i)
@@ -526,7 +528,7 @@ func _process(delta: float) -> void:
 		_look = 0.1
 		var cam := get_viewport().get_camera_3d()
 		var rig := cam.get_parent() as CameraRig if cam else null
-		if rig and (rig.free or rig.photo):
+		if whole or rig and (rig.free or rig.photo):
 			lots.clear_all(false)            # on construit ou on photographie : chaque meuble reste entier
 		elif cam:
 			lots.clear_view(cam.global_position, viewer.global_position)

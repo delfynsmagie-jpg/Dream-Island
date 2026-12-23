@@ -14,6 +14,10 @@ const SHOPS := {
 	"marche": {"titre": "Le marché nocturne", "aime": [], "phrase": "Ce qui se vend sous les lampions ne se vend pas ailleurs."},
 }
 const TYPES := {"poisson": "les poissons", "insecte": "les insectes", "fruit": "les fruits", "legume": "les légumes", "plage": "les coquillages", "matiere": "les matériaux", "fleur": "les fleurs", "plat": "les plats cuisinés"}
+const SEA := ["barque_fleurie", "aquarium", "telescope", "tableau_mer", "tonneau", "chaise_longue", "parasol", "hamac", "phare", "cabine_plage", "planche_surf", "casiers", "ancre", "chateau_sable", "piscine", "ballon_plage",
+	"voile_ombrage", "chariot_glaces", "gouvernail", "coffre_tresor", "carte_tresor", "cloture_corde", "bocal_poisson"]      ## objets de bord de mer, au comptoir du port
+const NIGHT := ["lampe_lune", "statue_etoile", "statue_lune", "borne_etoile", "arche_fleurie", "totem", "boite_musique", "bonsai", "gramophone", "pergola", "boule_facettes", "geode", "champignon_geant", "lampe_bulles", "neon_etoile",
+	"fontaine_bambou", "lanterne_pierre", "attrape_reves", "statue_renard"]      ## ce qui brille sous les lampions du marché
 const GOOD := 1.2                    ## un commerçant paie mieux ce qu'il connaît
 const HOT := 1.5                     ## type recherché du jour, chez Grisou
 
@@ -44,7 +48,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat != "saison" and not it.has("exclu"))
 			var cats := {}
 			for tries in 60:
-				if out.size() >= 7 or list.is_empty():
+				if out.size() >= 10 or list.is_empty():
 					break
 				var id: String = _pull(r, list)
 				if int(cats.get(Db.items[id].cat, 0)) >= 2:
@@ -86,8 +90,8 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 				out.append({"id": "perle_reve", "prix": 480, "n": 1})
 			for id in ["coquillage_nacre", "bois_flotte", "bouteille"]:
 				out.append(_item(id, 3))
-			var sea := ["barque_fleurie", "aquarium", "telescope", "tableau_mer", "tonneau", "chaise_longue", "parasol", "hamac"].filter(func(id: String) -> bool: return int(Db.items[id].niv) <= level + 3)
-			for k in 3:
+			var sea := SEA.filter(func(id: String) -> bool: return int(Db.items[id].niv) <= level + 3)
+			for k in 5:
 				if not sea.is_empty():
 					out.append(_item(_pull(r, sea), 1))
 		"atelier":
@@ -122,8 +126,8 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 				out.append({"id": _pull(r, rare), "prix": 220, "n": 2})
 			out.append({"id": "poussiere_etoile", "prix": 260, "n": 2})
 			out.append({"id": "cristal", "prix": 180, "n": 3})
-			var deco := ["lampe_lune", "statue_etoile", "statue_lune", "borne_etoile", "arche_fleurie", "totem", "boite_musique", "bonsai", "gramophone", "pergola"]
-			for k in 3:
+			var deco := NIGHT.duplicate()
+			for k in 4:
 				out.append(_item(_pull(r, deco), 1))
 	return out
 

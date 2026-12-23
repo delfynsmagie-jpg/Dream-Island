@@ -1009,7 +1009,7 @@ NOUVEAUX = {
     "tabouret_bar": (tabouret_bar, "Tabouret haut", "m", "assise", "dedans", "salon", 70, {"bois": 2, "minerai": 1}, V1, 4, "On y a les pieds en l'air, et l'esprit aussi.", F(rond=True, assise=[[0, 0, 0, 0.30]])),
     "table_basse": (table_basse, "Table basse", "f", "table", "partout", "salon", 100, {"bois": 4}, V1, 2, "Pile à la hauteur des tasses oubliées.", F(surface=0.312)),
     "table_nuit": (table_nuit, "Table de nuit", "f", "table", "dedans", "salon", 90, {"bois": 3, "caillou": 1}, V1, 2, "Un verre d'eau, un livre, et tout va bien.", F(surface=0.486)),
-    "lits_superposes": (lits_superposes, "Lits superposés", "m", "lit", "dedans", "salon", 420, {"bois": 10, "fibre": 10}, V1, 5, "Celui du haut raconte, celui du bas s'endort.", F(action="lit", lit=0.46)),
+    "lits_superposes": (lits_superposes, "Lits superposés", "m", "lit", "dedans", "salon", 420, {"bois": 10, "fibre": 10}, V1, 5, "Celui du haut raconte, celui du bas s'endort.", F(action="lit", lit=0.36, vue=[-0.55, 0.98, 2.8])),
     "berceau": (berceau, "Berceau", "m", "deco", "dedans", "salon", 180, {"bois": 4, "fibre": 4}, V1, 4, "Il se balance même vide, au cas où.", F()),
     "coiffeuse": (coiffeuse, "Coiffeuse", "f", "table", "dedans", "salon", 290, {"bois": 5, "cristal": 2}, V2, 6, "Dix ampoules pour une seule mèche rebelle.", F(action="habits", lum=[0, 0.84, 0.15, 0.7, 2.4, "#fff1d0"])),
     "coussins": (coussins, "Montagne de coussins", "f", "assise", "partout", "salon", 70, {"fibre": 7}, V1, 2, "Une montagne où personne n'a le vertige.", F(assise=[[0.02, 0.02, 0, 0.0]])),

@@ -11735,7 +11735,12 @@
    ],
    "desc": "Celui du haut raconte, celui du bas s'endort.",
    "action": "lit",
-   "lit": 0.46
+   "lit": 0.36,
+   "vue": [
+    -0.55,
+    0.98,
+    2.8
+   ]
   },
   "berceau": {
    "nom": "Berceau",

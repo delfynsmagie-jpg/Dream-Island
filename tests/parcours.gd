@@ -4,7 +4,7 @@ extends Node
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
 const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
@@ -12,7 +12,7 @@ const GROUPS := {
 	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
-	"loisirs": ["vitrine", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
+	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
 }
 
 var main: Main
@@ -1935,6 +1935,223 @@ func e_arbres() -> void:
 				await pause(4.0)
 				await check("rien ne se perd si l'ile se remplit pendant la chute (%d)" % (Jeu.count("pomme") + Jeu.stored("pomme") - n), Jeu.count("pomme") + Jeu.stored("pomme") - n == 3 and Jeu.state.chute.is_empty())
 				break
+
+
+func _news(places: Array) -> Array:
+	## Les objets ajoutés en 0.8 qui se posent à ces endroits.
+	return Db.items.keys().filter(func(id: String) -> bool:
+		var it: Dictionary = Db.items[id]
+		return it.type == "meuble" and String(it.glb).begins_with("meubles_nouveau") and it.lieu in places)
+
+
+func _place_out(id: String, around: Vector2) -> String:
+	## Pose un objet dehors au premier endroit que le jeu accepte, avec de quoi se tenir devant ; renvoie son numéro.
+	var front := Poses.half_of(Db.items[id]).y + 0.7
+	for k in 1500:
+		var q := around + Vector2.from_angle(k * 2.4) * sqrt(k) * 0.9
+		if main.outside.check(id, q.x, q.y, 0.0) == "" and not main.walk.blocked(q + Vector2(0, front), 0.3) and not main.walk.find_path(main.player.pos2(), q + Vector2(0, front)).is_empty():
+			return main.outside.add({"i": id, "x": q.x, "z": q.y, "r": 0.0, "v": k % maxi(1, Db.items[id]["var"].size()), "h": 0.0})
+	return ""
+
+
+func _place_in(id: String) -> String:
+	## Pose un objet dans la pièce ou l'accroche à son mur, là où le jeu l'accepte.
+	var P := main.room.poses
+	var it: Dictionary = Db.items[id]
+	var hf := Poses.half_of(it)
+	for t in 600:
+		if it.lieu == "mur":
+			var a := deg_to_rad(180.0 + (float(t % 60) / 59.0 - 0.5) * 150.0)
+			var w := main.room.snap_wall(Vector2(sin(a) * main.room.rx, cos(a) * main.room.rz) * 0.98)
+			var h: float = [1.25, 1.0, 0.8, 1.5][(t / 60) % 4]
+			if P.check(id, w.x, w.z, w.r, "", h) == "":
+				return P.add({"i": id, "x": w.x, "z": w.z, "r": w.r, "v": 0, "h": h})
+			continue
+		var c := Vector2.from_angle(t * 2.4) * sqrt(t) * 0.12
+		if P.check(id, c.x, c.y, 0.0) == "" and not main.room.walk.blocked(P.origin + c + Vector2(0, hf.y + 0.4), 0.2):
+			return P.add({"i": id, "x": c.x, "z": c.y, "r": 0.0, "v": 0, "h": 0.0})
+	return ""
+
+
+func _stand_by(i: Interactable) -> bool:
+	## Devant la chose, comme si l'on venait d'y marcher.
+	var c := Vector2(i.pos.x, i.pos.z)
+	for k in 48:
+		var q := c + Vector2.from_angle(PI * 0.5 + k * 2.4) * (0.35 + 0.045 * k)
+		if not main.player.walk.blocked(q, 0.2) and q.distance_to(c) < i.radius:
+			main.player.teleport(q, (c - q).normalized())
+			if await wait(func(): return main.current == i, 0.6):
+				return true
+	return false
+
+
+func _try_seats(poses: Poses, p: String, name_: String) -> void:
+	## Chaque place assise : on s'y assoit à la bonne hauteur, puis on se relève sans rester coincé.
+	var seats: Array = poses._acts[p].filter(func(i: Interactable) -> bool: return i.kind == "assise")
+	for k in seats.size():
+		var i: Interactable = seats[k]
+		if not await _stand_by(i):
+			await check("%s, place %d : a portee" % [name_, k + 1], false)
+			continue
+		await act()
+		await pause(0.6)
+		var good := main.player.sitting and main.player.pos2().distance_to(i.data.at) < 0.05 and absf(main.player.global_position.y - float(i.data.y)) < 0.05
+		if k == 0:
+			await shot("assis_" + name_)
+		await act()
+		await pause(0.4)
+		var free := not main.player.sitting and not main.player.walk.blocked(main.player.pos2(), 0.14)
+		await check("%s, place %d : on s'assoit et on se releve" % [name_, k + 1], good and free)
+
+
+func e_nouveautes() -> void:
+	## Les nouveaux objets : chacun se pose là où le jeu l'annonce, s'affiche, et fait ce que dit son bouton.
+	await wait(playing, 8.0)
+	_sky(3, "soleil", 11.0)
+	main.folk.place_all()
+	var here := main.player.pos2()
+	for v: Villager in main.folk.all.values():
+		v.inter.enabled = false              # personne ne vient bavarder pendant l'essai
+	var all := _news(["dehors", "partout", "dedans", "mur"])
+	var bare := all.filter(func(id: String) -> bool: return Modeles.item(id) == null or not ResourceLoader.exists("res://assets/icons/objets/%s.png" % id) or String(Db.items[id].desc).length() < 10)
+	await check("%d nouveaux objets, tous avec leur modele, leur image et leur description %s" % [all.size(), bare], all.size() == 106 and bare.is_empty())
+	# dehors : tous, l'un après l'autre
+	var poses: Poses = main.outside
+	var out := _news(["dehors", "partout"])
+	var no := []
+	for id: String in out:
+		var p := _place_out(id, here)
+		if p == "" or not poses._e.has(p):
+			no.append(id)
+			continue
+		if not Db.items[id].get("plat", false) and float(Db.items[id].h) > 0.05 and poses._shapes.get(p, []).is_empty():
+			no.append(id + " (sans obstacle)")
+		poses.remove(p)
+	await check("dehors, %d objets se posent sur l'ile %s" % [out.size(), no], no.is_empty())
+	await check("un objet de maison est refuse dehors", poses.check("baby_foot", here.x, here.y, 0.0) == "Cet objet se pose dans la maison")
+	for id: String in ["bain_nordique", "piscine", "tourniquet", "bascule", "chaise_jardin", "botte_foin", "coussins", "fauteuil_club"]:
+		var p := _place_out(id, here)
+		await _try_seats(poses, p, id)
+		poses.remove(p)
+	# trampoline : on monte, on redescend d'où l'on vient
+	var t := _place_out("trampoline", here)
+	var tr: Interactable = poses._acts[t][0]
+	await _stand_by(tr)
+	var from := main.player.pos2()
+	var ground := main.player.global_position.y
+	await check("trampoline : le bouton propose de rebondir", main.current == tr and tr.label == "Rebondir")
+	await act()
+	var high := 0.0
+	var seen := false
+	for k in 400:
+		await get_tree().process_frame
+		high = maxf(high, main.player.global_position.y - ground)
+		if high > 1.7 and not seen:
+			seen = true
+			await shot("trampoline")
+		if k > 5 and not main.player.aloft and playing():
+			break
+	await check("trampoline : %.2f m de haut, puis retour au point de depart" % high, high > 1.8 and main.player.pos2().distance_to(from) < 0.1 and absf(main.player.global_position.y - ground) < 0.05 and not main.player.locked)
+	poses.remove(t)
+	# lampes, pièces qui tournent
+	var l := _place_out("phare", here)
+	var turn: Node3D = poses._extra[l]
+	var b0 := turn.basis
+	await pause(0.5)
+	await check("la lentille du phare tourne", not turn.basis.is_equal_approx(b0))
+	var sw: Interactable = poses._acts[l][0]
+	await _stand_by(sw)
+	await act()
+	await pause(0.4)
+	await check("le phare s'eteint", poses.store[l].get("off", false))
+	await _stand_by(poses._acts[l][0])
+	await act()
+	await pause(0.4)
+	await check("le phare se rallume", not poses.store[l].get("off", false))
+	poses.remove(l)
+	for v: Villager in main.folk.all.values():
+		v.inter.enabled = true
+
+
+func e_nouveaux_meubles() -> void:
+	## Les mêmes, dans la maison : pose, places assises, borne d'arcade, instruments, coiffeuse et lits superposés.
+	await wait(playing, 8.0)
+	var no := []
+	main._enter_room_now("maison:salon")
+	await pause(0.4)
+	var R := main.room.poses
+	var keep := R.store.duplicate(true)
+	for id: String in R.store.keys():
+		R.remove(id)
+	var inn := _news(["dedans", "partout", "mur"])
+	for id: String in inn:
+		var p := _place_in(id)
+		if p == "" or not R._e.has(p):
+			no.append(id)
+			continue
+		R.remove(p)
+	await check("dans la maison, %d objets se posent (salon de %.1f m) %s" % [inn.size(), main.room.rx * 2.0, no], no.is_empty())
+	await check("un objet d'exterieur est refuse dedans", R.check("serre", 0.0, 0.0, 0.0) == "Cet objet se pose dehors")
+	for id: String in ["canape_angle", "chaise_bureau", "tabouret_bar", "fauteuil_club", "coussins"]:
+		var p := _place_in(id)
+		await _try_seats(R, p, id)
+		R.remove(p)
+	# borne et flipper : deux jeux
+	for id: String in ["borne_arcade", "flipper"]:
+		var p := _place_in(id)
+		await _stand_by(R._acts[p][0])
+		await act()
+		await wait(func(): return main.panel is ChoixPanel, 4.0)
+		await pause(0.4)
+		await check("%s : deux jeux proposes" % id, main.panel is ChoixPanel and main.panel.options.size() == 2)
+		if id == "borne_arcade":
+			await shot("borne_arcade")
+			await press_tile("Les paires de l'île")
+			await check("la partie s'ouvre", await wait(func(): return main.panel is PairesPanel, 5.0))
+		await press_icon("fermer")
+		await wait(playing, 6.0)
+		R.remove(p)
+	# instruments
+	for id: String in ["guitare", "batterie", "harpe", "piano_queue"]:
+		var p := _place_in(id)
+		await _stand_by(R._acts[p][0])
+		await act()
+		var opened := await wait(func(): return main.panel is ChoixPanel, 4.0)
+		await pause(0.3)
+		await check("%s : on choisit un air" % id, opened)
+		await press_icon("fermer")
+		await wait(playing, 6.0)
+		R.remove(p)
+	# coiffeuse : l'armoire à habits
+	var d := _place_in("coiffeuse")
+	await _stand_by(R._acts[d][0])
+	await act()
+	await check("coiffeuse : on se change", await wait(func(): return main.panel is Createur, 5.0))
+	await pause(0.8)
+	await shot("coiffeuse")
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	await pause(0.6)                     # le dressing finit de glisser hors de l'écran
+	R.remove(d)
+	# lits superposés : on dort en bas
+	var e := _place_in("lits_superposes")
+	Clock.hour = 21.0
+	var day := Clock.day
+	await _stand_by(R._acts[e][0])
+	await act()
+	await wait(func(): return main.box.is_open(), 4.0)
+	await wait(func(): return main.box._wait_choice and not main.box._typing, 6.0)
+	await press_text("Jusqu'au matin")
+	await pause(1.6)
+	await shot("lits_superposes")
+	await wait(func(): return main.mode == Main.Mode.JEU and playing(), 20.0)
+	await check("lits superposes : on y dort jusqu'au matin", Clock.day == day + 1)
+	R.remove(e)
+	for id: String in keep:
+		R.store[id] = keep[id]
+		R.put(id)
+	main._leave_room_now()
+	await wait(playing, 6.0)
 
 
 func e_mission() -> void:

@@ -5,8 +5,8 @@ extends LivrePanel
 signal made(id: String, n: int)
 signal works(level: int)
 
-const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["lumiere", "Lumières", "ampoule"], ["dehors", "Jardin", "ranger"], ["maison", "Maison", "maison"]]
-const GROUPS := {"assise": "siege", "lit": "siege", "table": "table", "rangement": "table", "mobilier": "table", "cuisine": "table", "bain": "table", "lumiere": "lumiere", "cloture": "dehors", "nature": "dehors", "jeux": "dehors"}
+const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "camera"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "ranger"], ["maison", "Maison", "maison"]]
+const GROUPS := {"assise": "siege", "lit": "siege", "table": "table", "rangement": "table", "mobilier": "table", "cuisine": "table", "bain": "table", "lumiere": "lumiere", "cloture": "dehors", "nature": "dehors", "jeux": "jeux", "mur": "mur", "tapis": "mur"}
 
 var place := "etabli"
 var times := 1
@@ -33,7 +33,7 @@ static func group(id: String) -> String:
 	var it: Dictionary = Db.items[id]
 	if it.type != "meuble":
 		return "outils"
-	if it.lieu == "dehors" and it.cat != "lumiere":
+	if it.lieu == "dehors" and it.cat not in ["lumiere", "jeux"]:
 		return "dehors"
 	return GROUPS.get(it.cat, "deco")
 
