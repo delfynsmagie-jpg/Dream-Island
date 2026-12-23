@@ -9,7 +9,7 @@ var ko := 0
 func _ready() -> void:
 	var keep := [Jeu.state.duplicate(true), Jeu.has_save]
 	for m in get_method_list():
-		if String(m.name).begins_with("t_"):
+		if String(m.name).begins_with("t_") and (OS.get_cmdline_user_args().is_empty() or m.name in OS.get_cmdline_user_args()):
 			Jeu.state = Jeu.new_state()
 			Clock.running = false
 			Clock.hour = 10.0
@@ -537,6 +537,55 @@ func t_vue_degagee() -> void:
 	var beside := Vector3(-1, 0, 5)
 	check("arbre entier quand il est a cote", not IslandWorld.tree_in_the_way(t, eye.call(beside, 0.0, 0.42, 7.6), beside))
 	t.free()
+
+
+func t_camera_falaise() -> void:
+	## Au pied d'une falaise, la caméra passe au-dessus : le relief ne cache jamais le joueur.
+	var data := IslandData.load_default()
+	var walk := WalkMap.new()
+	walk.setup(data)
+	var rig := CameraRig.new()
+	add_child(rig)
+	var who := Node3D.new()
+	add_child(who)
+	rig.walk = walk
+	rig.target = who
+	rig.set_process(false)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var tries := 0
+	var hidden := [0, 0]
+	while tries < 400:
+		var p := Vector2(rng.randf_range(-70, 70), rng.randf_range(-60, 60))
+		if data.height(p.x, p.y) < 0.1 or walk.blocked(p, 0.2):
+			continue
+		var top := -9.0
+		for k in 12:
+			var q := p + Vector2.from_angle(k * TAU / 12.0) * 3.0
+			top = maxf(top, data.height(q.x, q.y))
+		if top < data.height(p.x, p.y) + 1.6:
+			continue
+		tries += 1
+		who.position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+		rig.yaw = rng.randf() * TAU
+		rig.pitch = rng.randf_range(0.2, 0.7)
+		rig.dist = rng.randf_range(5.0, 12.0)
+		rig.snap()
+		var eye := rig.cam.global_position
+		var at := who.position + Vector3(0, 0.78, 0)
+		var straight := at + Vector3(sin(rig.yaw) * cos(rig.pitch), sin(rig.pitch), cos(rig.yaw) * cos(rig.pitch)) * rig.dist
+		for w in 2:
+			var from: Vector3 = [eye, straight][w]
+			for k in range(1, 40):
+				var q := at.lerp(from, k / 40.0)
+				if q.y < data.height(q.x, q.z):
+					hidden[w] += 1
+					break
+	check("au pied des falaises, le relief cacherait souvent le joueur (%d sur %d)" % [hidden[1], tries], hidden[1] > 60)
+	check("la camera l'evite (%d sur %d)" % [hidden[0], tries], hidden[0] <= 4)
+	print("camera au pied des falaises : cache %d fois sur %d avant, %d apres" % [hidden[1], tries, hidden[0]])
+	rig.queue_free()
+	who.queue_free()
 
 
 func t_pieces() -> void:

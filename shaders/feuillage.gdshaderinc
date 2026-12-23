@@ -89,7 +89,7 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += soft_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, 0.45);
+	DIFFUSE_LIGHT += epaule(ALBEDO, soft_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, 0.45), LIGHT_IS_DIRECTIONAL);
 	float back = pow(clamp(dot(-VIEW, LIGHT) * 0.5 + 0.5, 0.0, 1.0), 3.0);
 	DIFFUSE_LIGHT += LIGHT_COLOR / PI * back * translucency * (1.0 - wood) * mix(0.25, 1.0, ATTENUATION) * 0.55;
 }

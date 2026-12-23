@@ -483,12 +483,15 @@ func _train(r: Dictionary) -> void:
 	tr.visible = m < 0.62
 	if not tr.visible:
 		return
+	# loin du quai, il vole haut : il passe au-dessus des promeneurs et des décors, et se pose devant la gare
 	var k := m / 0.62
-	var x := 0.0
+	var x := 1.0
 	if k < 0.35:
-		x = lerpf(-30.0, 1.0, 1.0 - pow(1.0 - k / 0.35, 2.0))
+		x = lerpf(-70.0, 1.0, 1.0 - pow(1.0 - k / 0.35, 2.0))
 	elif k > 0.65:
-		x = lerpf(1.0, 34.0, pow((k - 0.65) / 0.35, 2.0))
-	else:
-		x = 1.0
-	tr.position = Vector3(x, 0.05 + absf(x - 1.0) * 0.05 + sin(_t * 1.6) * 0.05, r.voie)
+		x = lerpf(1.0, 72.0, pow((k - 0.65) / 0.35, 2.0))
+	var d := absf(x - 1.0)
+	var drop := exp(-d * d / 700.0)
+	tr.position = Vector3(x, 0.05 + 13.0 * (1.0 - drop) + sin(_t * 1.6) * 0.05, r.voie)
+	tr.rotation.z = atan(13.0 * 2.0 * (x - 1.0) / 700.0 * drop)
+	tr.scale = Vector3.ONE * clampf((71.0 - d) / 9.0, 0.01, 1.0)

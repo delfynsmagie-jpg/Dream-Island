@@ -92,7 +92,7 @@ func refresh() -> void:
 func _season_look() -> void:
 	RenderingServer.global_shader_parameter_set("automne", 1.0 if season == "automne" else 0.0)
 	RenderingServer.global_shader_parameter_set("ete", 1.0 if season == "ete" else 0.0)
-	RenderingServer.global_shader_parameter_set("teinte_herbe", {"printemps": Color(1.0, 1.0, 1.0), "ete": Color(1.05, 1.0, 0.86), "automne": Color(1.34, 0.98, 0.62), "hiver": Color(0.94, 0.98, 1.02)}[season])
+	RenderingServer.global_shader_parameter_set("teinte_herbe", {"printemps": Color(1.0, 1.0, 1.0), "ete": Color(1.05, 1.0, 0.86), "automne": Color(1.28, 0.93, 0.62), "hiver": Color(0.94, 0.98, 1.02)}[season])
 	var c: Array = {"printemps": ["#ffc6d9", "#fff0f5"], "ete": ["#cfe88a", "#a9d86a"], "automne": ["#f29a3c", "#d9563a"], "hiver": ["#ffffff", "#ffffff"]}[season]
 	_leaf_mat.set_shader_parameter("teinte", Color(c[0]))
 	_leaf_mat.set_shader_parameter("teinte_b", Color(c[1]))

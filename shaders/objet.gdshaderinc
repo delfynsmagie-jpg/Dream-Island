@@ -50,7 +50,7 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += soft_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, enveloppe);
+	DIFFUSE_LIGHT += epaule(ALBEDO, soft_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, enveloppe), LIGHT_IS_DIRECTIONAL);
 	if (brillance > 0.0) {
 		vec3 h = normalize(LIGHT + VIEW);
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * pow(clamp(dot(NORMAL, h), 0.0, 1.0), 40.0) * brillance * ATTENUATION;

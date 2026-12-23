@@ -40,7 +40,7 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += soft_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, 0.34);
+	DIFFUSE_LIGHT += epaule(ALBEDO, soft_diffuse(NORMAL, LIGHT, ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, 0.34), LIGHT_IS_DIRECTIONAL);
 	// reflet doux et large, un peu colore
 	vec3 h = normalize(LIGHT + VIEW);
 	float s = pow(clamp(dot(NORMAL, h), 0.0, 1.0), 18.0) * smoothstep(0.0, 0.2, dot(NORMAL, LIGHT));

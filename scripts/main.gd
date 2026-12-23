@@ -373,6 +373,7 @@ func apply_quality() -> void:
 	var q: Dictionary = Settings.q()
 	Settings.apply_viewport(get_viewport())
 	day.sun.shadow_enabled = Settings.get_v("shadows")
+	RenderingServer.global_shader_parameter_set("plein_soleil", 1.0 if Settings.get_v("shadows") else 0.0)
 	day.sun.directional_shadow_max_distance = q.shadow_dist
 	day.env.glow_enabled = q.glow
 	if q.glow:

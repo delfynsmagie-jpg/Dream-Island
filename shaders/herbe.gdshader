@@ -46,5 +46,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * clamp(dot(NORMAL, LIGHT) * 0.80 + 0.20, 0.0, 1.0) * ATTENUATION;
+	DIFFUSE_LIGHT += epaule(ALBEDO, LIGHT_COLOR / PI * clamp(dot(NORMAL, LIGHT) * 0.80 + 0.20, 0.0, 1.0) * ATTENUATION, LIGHT_IS_DIRECTIONAL);
 }

@@ -83,3 +83,7 @@ teinte_herbe={
 "type": "color",
 "value": Color(1, 1, 1, 1)
 }
+plein_soleil={
+"type": "float",
+"value": 1.0
+}

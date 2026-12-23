@@ -14,6 +14,9 @@ var _butterflies: Array[Node3D] = []
 var _gulls: Array[Node3D] = []
 var _bursts := {}
 var _t := 0.0
+var _look_out := 0.0
+var _warm := true
+var _mellow := true
 var _rng := RandomNumberGenerator.new()
 
 
@@ -202,12 +205,19 @@ func _process(delta: float) -> void:
 	_petals.global_position = pp + Vector3(0, 3.4, 0)
 	_fireflies.global_position = pp + Vector3(0, 0.95, 0)
 	var h := Clock.hour
-	var is_night := h > 20.6 or h < 5.2
-	if _fireflies.emitting != is_night:
-		_fireflies.emitting = is_night
+	_look_out -= delta
+	if _look_out <= 0.0:
+		# papillons et lucioles restent à l'abri sous la pluie, et dorment tout l'hiver
+		_look_out = 1.0
+		var mild := not Saison.weather() in ["pluie", "orage", "neige"]
+		_warm = mild and Saison.of() != "hiver"
+		_mellow = mild and Saison.of() in ["printemps", "ete"]
+	var glow := _mellow and (h > 20.6 or h < 5.2)
+	if _fireflies.emitting != glow:
+		_fireflies.emitting = glow
 	for i in _butterflies.size():
 		var b := _butterflies[i]
-		b.visible = h > 6.8 and h < 19.4
+		b.visible = _warm and h > 6.8 and h < 19.4
 		if not b.visible:
 			continue
 		var s: float = b.get_meta("seed")

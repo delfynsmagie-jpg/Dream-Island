@@ -26,6 +26,8 @@ var _dist := 7.6
 var _shot := {}                ## plan imposé (dialogue) : {pos, at, fov}
 var _k := 0.0
 var _fov := 42.0
+var _lift := 0.0                    ## la caméra se redresse quand une falaise ou une butte cache le joueur
+var _near := 1.0                    ## et s'approche si se redresser ne suffit pas
 
 
 func _ready() -> void:
@@ -157,9 +159,42 @@ func _process(delta: float) -> void:
 	_place(delta)
 
 
-func _place(_delta: float) -> void:
-	var dir := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
-	var d := _dist
+func _free_part(p: float, d: float) -> float:
+	## Part du regard, de 0 à 1, que le relief laisse libre entre le joueur et une caméra placée à cet angle.
+	# le rayon part des genoux du joueur : c'est lui tout entier qu'on veut voir, pas seulement sa tête
+	var f := Vector2(sin(_yaw), cos(_yaw)) * cos(p) * d
+	var up := sin(p) * d
+	for i in range(1, 15):
+		var t := i / 14.0
+		if _focus.y - 0.45 * (1.0 - t) + up * t < walk.data.height(_focus.x + f.x * t, _focus.z + f.y * t) + 0.08:
+			return (i - 1) / 14.0
+	return 1.0
+
+
+func _see_over(delta: float) -> void:
+	## Cherche le plus petit redressement qui laisse voir le joueur par-dessus le relief, puis y va en douceur.
+	var need := 0.0
+	var close := 1.0
+	if walk and not indoor and not photo:
+		var part := _free_part(_pitch, _dist)
+		while part < 1.0 and _pitch + need < 1.34:
+			need += 0.07
+			part = _free_part(_pitch + need, _dist)
+		if part < 1.0:
+			close = clampf(part - 0.04, 0.24, 1.0)
+	if delta >= 1.0:
+		_lift = need
+		_near = close
+		return
+	_lift = lerpf(_lift, need, 1.0 - exp(-delta * (7.0 if need > _lift else 2.2)))
+	_near = lerpf(_near, close, 1.0 - exp(-delta * (7.0 if close < _near else 2.2)))
+
+
+func _place(delta: float) -> void:
+	_see_over(delta)
+	var p := minf(_pitch + _lift, 1.42) if not photo else _pitch
+	var dir := Vector3(sin(_yaw) * cos(p), sin(p), cos(_yaw) * cos(p))
+	var d := _dist * _near
 	var pos := _focus + dir * d
 	if walk and not indoor:
 		# reste au-dessus du sol : on se rapproche si une falaise gêne
