@@ -9,6 +9,8 @@ uniform sampler2DArray motifs : filter_linear_mipmap_anisotropic, repeat_enable,
 uniform float peint = 0.0;
 uniform sampler2D retouches : filter_linear, repeat_disable, hint_default_black;  // falaises et rivieres du joueur : R = remodele, G = sable, B = sans chemin d'origine
 uniform float retouche = 0.0;
+uniform sampler2D taches : filter_linear, repeat_disable, hint_default_white;     // ombres douces au pied des choses, sans ombres portees
+uniform float taches_force = 0.0;
 uniform sampler2D roche : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;    // R = clair, G = creux, B = mousse, A = relief
 uniform vec4 herbe_a : source_color = vec4(0.30, 0.56, 0.31, 1.0);
 uniform vec4 herbe_b : source_color = vec4(0.50, 0.72, 0.36, 1.0);
@@ -96,6 +98,7 @@ void fragment() {
 	float steep = 1.0 - clamp(wn.y, 0.0, 1.0);
 	float rf = z.b + (steep - 0.30) * raide;
 	float rock = 0.0;
+	float lisiere = 0.0;                // bande d'herbe au bord des falaises : trop en pente pour la neige, le givre la couvre
 	if (rf > 0.30) {
 		vec2 cote = abs(normalize(wn.xz + 1e-4));
 		float kx = smoothstep(0.38, 0.62, cote.x * cote.x);          // face tournee vers x ou vers z
@@ -108,20 +111,29 @@ void fragment() {
 		vec3 rcol = mix(roche_a.rgb, roche_b.rgb, clamp(rk.r + (big - 0.5) * 0.22, 0.0, 1.0));
 		rcol *= 1.0 - rk.g * 0.50;
 		vec3 mousse = mix(herbe_a.rgb, herbe_b.rgb, 0.25 + rk.r * 0.5) * teinte_herbe.rgb;
+		mousse = mix(mousse, vec3(0.86, 0.91, 1.0), neige * 0.85);      // en hiver, le givre prend la place de la mousse
 		rcol = mix(rcol, mousse * (0.72 + rk.r * 0.4), rk.b * smoothstep(0.35, 0.65, big) * 0.80);
 		// pied et sommet : l'herbe mord sur la pierre, l'ombre se pose dessous
 		float bord = smoothstep(seuil + 0.13, seuil, rf);
 		rcol *= 1.0 - bord * 0.30;
 		col = mix(col, herbe_a.rgb * teinte_herbe.rgb * 0.92, smoothstep(seuil - 0.10, seuil, rf) * (1.0 - rock) * 0.55);
 		col = mix(col, rcol, rock);
+		lisiere = smoothstep(seuil - 0.20, seuil - 0.04, rf) * (1.0 - rock);
 	}
 
 	// neige : epaisse sur l'herbe, legere sur les chemins et le sable, absente pres de l'eau
 	if (neige > 0.01) {
 		float tient = neige * mix(1.0, 0.46, trace) * mix(1.0, 0.62, sand) * smoothstep(0.55, 0.92, wn.y) * smoothstep(0.10, 0.45, wp.y);
 		float n = fine * 0.55 + big * 0.35 + d1.a * 0.20;
-		float m = smoothstep(1.02 - tient, 1.16 - tient, n + 0.28);
-		col = mix(col, vec3(0.90, 0.94, 1.0) * (0.95 + (d1.r - 0.5) * 0.12), m);
+		float m = max(smoothstep(1.02 - tient, 1.16 - tient, n + 0.28), lisiere * neige * 0.92);
+		// de larges nappes bleutees et un grain fin : en plein soleil, la neige garde du relief au lieu d'etre toute blanche
+		float nappe = clamp(0.62 + (big - 0.5) * 1.5 + (d1.r - 0.5) * 0.5 + (fine - 0.5) * 0.35, 0.0, 1.0);
+		col = mix(col, mix(vec3(0.70, 0.78, 0.94), vec3(0.89, 0.93, 1.0), nappe), m);
+	}
+
+	if (taches_force > 0.0) {
+		float t = texture(taches, (wp.xz + 80.0) / 160.0).r;
+		col *= mix(vec3(1.0), mix(vec3(0.24, 0.30, 0.50), vec3(1.0), t), taches_force * (1.0 - night * 0.35));
 	}
 
 	// fond marin

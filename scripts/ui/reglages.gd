@@ -9,7 +9,7 @@ signal restored                      ## une copie vient de remplacer la partie
 const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos"]
 const VIE_PRIVEE := "Island Crossing ne collecte rien : ni compte, ni publicité, ni mesure d'audience. Ta partie, tes photos et ta liste d'amis restent sur ce téléphone.\nEn multijoueur local, ton prénom, ton personnage et ce que tu fais sur l'île partent directement vers les téléphones de la partie, et vers eux seuls. Rien ne passe par internet.\nAutorisations demandées à Android : réseau et Wi-Fi pour le multijoueur local, vibreur pour les retours au toucher."
 const AIDE := [
-	["Le jeu saccade ou chauffe", "Réglages, Graphismes : descends d'un cran, puis passe à 30 images par seconde."],
+	["Le jeu saccade ou chauffe", "Le jeu s'allège tout seul au bout de quelques secondes. Pour aller plus loin : Réglages, Graphismes, un cran plus bas, 30 images par seconde, puis sans ombres."],
 	["Un ami ne voit pas mon île", "Vérifiez que vous avez la même version, écrite en bas de l'écran titre, et le même Wi-Fi. Certains Wi-Fi publics séparent les téléphones : utilisez le partage de connexion de l'un de vous, ou « Je ne la vois pas » pour taper l'adresse."],
 	["J'ai rangé un objet et je ne le retrouve plus", "Il est dans ta réserve : ouvre le sac, onglet Réserve, ou le mode construction."],
 	["Je veux changer de téléphone", "Réglages, Partie : « Copier ma partie », envoie-toi le fichier, puis « Reprendre une copie » sur le nouveau."],
@@ -281,9 +281,7 @@ func _choice(t: String, key: String, names: Array, vals: Array, help := "") -> v
 		b.color = Style.MENTHE if on else Color("#e9e2d3")
 		b.ink = Color.WHITE if on else Style.NUIT
 		b.pressed.connect(func() -> void:
-			if key == "quality":
-				Settings.set_v("quality_auto", false)
-			Settings.set_v(key, vals[i])
+			Settings.choose(key, vals[i])
 			_refill())
 		h.add_child(b)
 	v.add_child(h)
@@ -301,7 +299,7 @@ func _refill() -> void:
 
 func _switch(t: String, key: String) -> void:
 	var c := Interrupteur.new(t, bool(Settings.get_v(key)))
-	c.toggled.connect(func(v: bool) -> void: Settings.set_v(key, v))
+	c.toggled.connect(func(v: bool) -> void: Settings.choose(key, v))
 	_list.add_child(c)
 
 

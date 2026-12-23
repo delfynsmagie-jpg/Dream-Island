@@ -4,7 +4,7 @@ extends Node
 ## godot --path . res://tools/dev/tour.tscn -- [vitrine=1] [pas=16] [part=0/2] [qualite=2] [jour=3] [temps=pluie] [heure=14] [dossier=/tmp/tour]
 
 func _ready() -> void:
-	var o := {"vitrine": "0", "pas": "16", "part": "0/1", "qualite": "2", "jour": "3", "temps": "", "heure": "14", "dossier": "/tmp/tour", "graine": "1", "haut": "0.4", "loin": "8", "points": "", "ombres": "1", "mode": ""}
+	var o := {"vitrine": "0", "pas": "16", "part": "0/1", "qualite": "2", "jour": "3", "temps": "", "heure": "14", "dossier": "/tmp/tour", "graine": "1", "haut": "0.4", "loin": "8", "points": "", "ombres": "1", "mode": "", "ile": ""}
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	Settings.values.quality = int(o.qualite)
@@ -30,6 +30,10 @@ func _ready() -> void:
 	main.mode = Main.Mode.CINEMATIQUE
 	await main._enter_play(true)
 	await main._frames(4)
+	if o.ile != "":
+		Jeu.visite = main.travel.world_of(o.ile)
+		await main.travel.show_island(o.ile)
+		await main._frames(6)
 	main.layer.visible = false
 	main.hud.set_visible_hud(false)
 	main.voile.visible = false

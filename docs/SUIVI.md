@@ -83,7 +83,9 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Réglages, Partie : copier sa partie dans un fichier et la reprendre, sur le même téléphone ou un autre.
 - Réglages, Infos : aide, rapport technique à coller dans un message, vie privée, mentions légales et licences.
 - Lumière revue : le sable, la neige et les toits clairs ne virent plus au blanc en plein soleil ; même éclairage avec ou sans ombres ; matins et soirs plus lumineux.
-- La caméra passe au-dessus des falaises qui cacheraient le personnage ; un arbre collé à la caméra s'efface d'un bloc.
+- La caméra passe au-dessus des falaises qui cacheraient le personnage ; un arbre collé à la caméra s'efface d'un bloc. Meubles, tentes et poteaux de pièce laissent voir à travers eux.
+- Petit téléphone : le jeu s'allège tout seul, cran par cran (qualité, puis 30 images par seconde régulières, puis ombres simplifiées), sans jamais toucher à ce que le joueur a choisi. Sans ombres portées, chaque chose garde une ombre douce à son pied.
+- Hiver : du givre à la place de la mousse sur les falaises, une neige qui garde du relief en plein soleil.
 - Paquet AAB pour Google Play, fiche, images et politique de confidentialité prêts (`docs/PUBLICATION.md`).
 
 **Activités (phase 4)**
@@ -144,6 +146,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Dans une grande pièce, caméra levée, le bord du fond étoilé se voyait | Corrigé dans la 0.7 |
 | Pendant un dialogue sur la place, un autre habitant pouvait passer devant la caméra | Corrigé dans la 0.7 : le cadrage évite la foule, et un passant qui gêne encore s'efface le temps de la conversation |
 | Au pied d'une falaise ou d'un mur, la caméra qui montre une trouvaille pouvait se retrouver dedans | Corrigé dans la 0.7 : elle choisit un côté libre (essai `t_plans_degages`, 900 endroits) |
+| Ombres coupées : personnages, meubles et arbres semblaient flotter au-dessus du sol | Corrigé dans la 0.7 : ombres douces au pied de chaque chose (`scripts/world/taches.gd`) |
 | Une longue-vue posée face à une maison ne montrait que son mur | Corrigé dans la 0.7 : elle regarde vers l'horizon libre, ou par-dessus les toits |
 | Revenir au menu avec des amis sur l'île les renvoyait chez eux sans prévenir | Corrigé dans la 0.7 : le jeu demande confirmation |
 | Course en solo injuste sur un téléphone lent : le chronomètre allait plus vite que le personnage | Corrigé dans la 0.7 |
@@ -203,6 +206,8 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Total de lumière calculé dans `shaders/soft_light.gdshaderinc` | Le moteur mobile additionne autrement avec et sans ombres : une seule formule donne la même image |
 | Modèles, textures et sons fabriqués par programme (`tools/art`) | Originalité garantie, tout peut être refait ou ajusté |
 | Trois versions des végétaux : proche, lointaine, ombre | Deux fois moins de triangles pour la même image |
+| Sans ombres portées, l'ombre des choses immobiles est une seule petite image que le sol consulte | Aucun dessin de plus à faire ; elle se recalcule en 10 ms quand on pose ou retire quelque chose |
+| Seuls les meubles qui gênent la vue passent à la matière percée | Percer empêche les téléphones d'aller vite : les autres meubles gardent la matière pleine |
 | Identifiant d'application neutre (`com.delfynsmagie.ile.prototype`) | Le nom du jeu peut changer sans perdre les parties ni casser les mises à jour |
 | Nom du jeu écrit une seule fois (`project.godot`) | Le logo, l'écran titre et l'APK le reprennent |
 | Clé de signature de test publique | Les mises à jour s'installent par-dessus. La version de magasin aura une clé secrète |

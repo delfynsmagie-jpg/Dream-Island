@@ -14,7 +14,7 @@ const QUALITY := [
 ]
 
 const DEFAULTS := {
-	"quality": 1, "quality_auto": true, "shadows": true, "effects": true, "fps": 60,
+	"quality": 1, "quality_auto": true, "shadows": true, "shadows_auto": true, "effects": true, "fps": 60, "fps_auto": true,
 	"vol_master": 0.9, "vol_music": 0.65, "vol_amb": 0.8, "vol_sfx": 0.9,
 	"control": 0, "cam_speed": 1.0, "cam_invert": false, "vibration": true, "left_handed": false,
 	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "guide": true,
@@ -63,6 +63,14 @@ func set_v(key: String, v: Variant) -> void:
 		apply_fps()
 	save()
 	changed.emit(key)
+
+
+func choose(key: String, v: Variant) -> void:
+	## Choix fait par le joueur dans les réglages : le jeu n'y touchera plus tout seul.
+	if DEFAULTS.has(key + "_auto"):
+		values[key + "_auto"] = false
+	set_v(key, v)
+	save()
 
 
 func save() -> void:

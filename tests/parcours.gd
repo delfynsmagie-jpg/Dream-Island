@@ -4,14 +4,14 @@ extends Node
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
 const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "meubles", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "reglages"],
-	"village": ["vitrine", "meubles", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"village": ["vitrine", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
 }
 
@@ -1223,6 +1223,47 @@ func e_foule() -> void:
 		await pause(0.8)
 		await check("apres le dialogue, tout le monde est la", main.folk.all.values().all(func(w: Villager) -> bool: return not w.aside))
 	await check("six dialogues dans la foule (%d), %d passants ecartes" % [n, hidden], n == 6)
+
+
+func e_adaptation() -> void:
+	## Un téléphone qui ne suit pas : le jeu s'allège tout seul, cran par cran, et chaque chose garde une ombre à son pied.
+	var keep := {}
+	for k in ["quality", "quality_auto", "fps", "fps_auto", "shadows", "shadows_auto"]:
+		keep[k] = Settings.get_v(k)
+	for k: Array in [["quality_auto", true], ["fps_auto", true], ["shadows_auto", true], ["quality", 1], ["fps", 60], ["shadows", true]]:
+		Settings.set_v(k[0], k[1])
+	var slow := func(fps: float, seconds: float) -> void:
+		main._fps_acc = 0.0
+		main._fps_n = 0
+		for k in ceili(seconds * fps) + 1:
+			main._watch_fps(1.0 / fps)
+	slow.call(58.0, 40.0)
+	await check("un telephone a l'aise garde ses reglages", Settings.get_v("quality") == 1 and Settings.get_v("fps") == 60)
+	slow.call(25.0, 9.1)
+	await check("a 25 images par seconde, la qualite baisse d'un cran", Settings.get_v("quality") == 0 and Settings.get_v("fps") == 60)
+	slow.call(25.0, 9.1)
+	await check("une seule mauvaise mesure ne suffit pas pour la suite", Settings.get_v("fps") == 60)
+	slow.call(25.0, 9.1)
+	await check("puis 30 images regulieres", Settings.get_v("fps") == 30 and Settings.get_v("shadows"))
+	slow.call(25.0, 30.0)
+	await check("25 sur 30 : c'est assez, les ombres restent", Settings.get_v("shadows"))
+	slow.call(18.0, 19.0)
+	await check("a 18, les ombres sont simplifiees", not Settings.get_v("shadows") and main.spots.on)
+	await pause(1.0)
+	await check("chaque chose garde une tache a son pied, les personnages aussi", main.spots._tex != null and main.spots._mm.visible_instance_count > 0)
+	var t0 := Time.get_ticks_usec()
+	main.spots.draw_ground()
+	var first := (Time.get_ticks_usec() - t0) / 1000.0
+	log_line("image des taches refaite en %.1f ms" % first)
+	await check("refaire les taches de toute l'ile reste bref", first < 60.0 or OS.has_feature("essai"))
+	await view(Vector2(-7, 10), 4.7, 7.0, 0.5)
+	await shot("ombres_simplifiees")
+	Settings.choose("shadows", true)
+	slow.call(18.0, 40.0)
+	await check("le joueur les remet : le jeu n'y touche plus", Settings.get_v("shadows") and not main.spots.on)
+	for k: String in keep:
+		Settings.set_v(k, keep[k])
+	await pause(0.3)
 
 
 func e_fond() -> void:

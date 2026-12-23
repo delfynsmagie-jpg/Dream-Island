@@ -21,6 +21,7 @@ var nature: Nature
 var batiments: Batiments
 var terrain: Terrain
 var outside: Poses                   ## objets posés sur l'île
+var spots: Taches                    ## ombres douces, quand les vraies sont coupées
 var pickups: Pickups
 var fx: Effects
 var player: Player
@@ -81,6 +82,7 @@ var _tuto_from := Vector2.ZERO
 var _tuto_yaw := 0.0
 var _creator: Createur
 var _fps_acc := 0.0
+var _fps_low := 0                    ## mesures trop basses d'affilée, une fois au réglage le plus léger
 var _fps_n := 0
 var _exit_push := 0.0
 var _greeted_hearts := 0
@@ -163,6 +165,9 @@ func _build() -> void:
 	world.add_child(outside)
 	outside.setup(walk, inter, lights)
 	outside.viewer = player
+	spots = Taches.new()
+	add_child(spots)
+	spots.setup(self)
 	world.grass_ok = _grass_ok
 	pickups = Pickups.new()
 	pickups.viewer = player
@@ -380,6 +385,8 @@ func apply_quality() -> void:
 	Settings.apply_viewport(get_viewport())
 	day.sun.shadow_enabled = Settings.get_v("shadows")
 	RenderingServer.global_shader_parameter_set("plein_soleil", 1.0 if Settings.get_v("shadows") else 0.0)
+	if spots.on == Settings.get_v("shadows"):
+		spots.turn(not Settings.get_v("shadows"))
 	day.sun.directional_shadow_max_distance = q.shadow_dist
 	day.env.glow_enabled = q.glow
 	if q.glow:
@@ -989,9 +996,24 @@ func _watch_fps(delta: float) -> void:
 	_fps_acc = 0.0
 	_fps_n = 0
 	var q: int = Settings.get_v("quality")
-	if fps < float(Settings.get_v("fps")) * 0.72 and q > 0:
+	if fps >= float(Settings.get_v("fps")) * 0.72:
+		_fps_low = 0
+		return
+	if q > 0:
 		Settings.set_v("quality", q - 1)
 		hud.toast("Graphismes ajustés : %s" % Settings.QUALITY_NAMES[q - 1], Style.icon("reglages"))
+		return
+	# déjà au plus léger : 30 images régulières valent mieux que 40 qui sautent, puis on simplifie les ombres
+	_fps_low += 1
+	if _fps_low < 2:
+		return
+	_fps_low = 0
+	if int(Settings.get_v("fps")) > 30 and Settings.get_v("fps_auto"):
+		Settings.set_v("fps", 30)
+		hud.toast("Graphismes ajustés : 30 images par seconde", Style.icon("reglages"))
+	elif Settings.get_v("shadows") and Settings.get_v("shadows_auto"):
+		Settings.set_v("shadows", false)
+		hud.toast("Graphismes ajustés : ombres simplifiées", Style.icon("reglages"))
 
 
 # --- toucher et actions -------------------------------------------------------------------------

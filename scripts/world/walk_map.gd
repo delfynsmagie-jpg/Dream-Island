@@ -8,6 +8,7 @@ const NONE := 1 << 40
 const AVOID_MS := 6000
 
 var data: IslandData
+var version := 0                         ## change à chaque obstacle ajouté ou retiré
 var floors: Array[Dictionary] = []       ## surfaces surélevées : {x, z, hw, hd, rot, y: Callable}
 
 var _circles: Array[Vector3] = []        ## x, z, rayon
@@ -27,12 +28,14 @@ func setup(d: IslandData) -> void:
 
 
 func add_circle(x: float, z: float, r: float) -> int:
+	version += 1
 	_circles.append(Vector3(x, z, r))
 	_register(x, z, r, _circles.size() - 1)
 	return _circles.size() - 1
 
 
 func add_box(x: float, z: float, hw: float, hd: float, rot := 0.0) -> int:
+	version += 1
 	_boxes.append({"c": Vector2(x, z), "hw": hw, "hd": hd, "rot": rot})
 	_register(x, z, Vector2(hw, hd).length(), -_boxes.size())
 	return -_boxes.size()
@@ -40,6 +43,7 @@ func add_box(x: float, z: float, hw: float, hd: float, rot := 0.0) -> int:
 
 func remove_shape(id: int) -> void:
 	## Retire un obstacle à partir du numéro rendu par add_circle ou add_box.
+	version += 1
 	if id >= 0:
 		_circles[id].z = -1.0
 	else:
@@ -48,6 +52,7 @@ func remove_shape(id: int) -> void:
 
 func clear_shapes() -> void:
 	## Oublie tous les obstacles et planchers (changement d'île ou de partie).
+	version += 1
 	_circles.clear()
 	_boxes.clear()
 	_hash.clear()
