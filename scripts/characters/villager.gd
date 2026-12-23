@@ -28,6 +28,8 @@ var _path := PackedVector2Array()
 var _pi := 0
 var _slot := -1
 var _greet_cool := 0.0
+var _waited := 0.0                   ## depuis combien de temps il attend que le joueur lui parle
+var _wait_cool := 0.0
 var _fx_t := 0.0
 var _rng := RandomNumberGenerator.new()
 var _flute: AudioStreamPlayer3D
@@ -343,9 +345,20 @@ func _walk(delta: float) -> void:
 	if d.length() < 0.16:
 		_pi += 1
 		return
-	# laisse passer le joueur s'il est juste devant
+	# le joueur vient lui parler : il s'arrête un instant et se tourne vers lui
 	var tp := player.pos2() - p
-	if tp.length() < 0.62 and d.normalized().dot(tp.normalized()) > 0.5:
+	var l := tp.length()
+	_wait_cool -= delta
+	if l < 1.75 and l > 0.05 and _wait_cool <= 0.0 and player.dir.dot(tp) < -0.4 * l:
+		_waited += delta
+		if _waited < 2.8:
+			dir = dir.lerp(tp / l, 1.0 - exp(-delta * 6.0)).normalized()
+			rig.play_loop("idle", 0.2)
+			return
+		_wait_cool = 8.0                 # finalement non : il reprend sa route
+	_waited = 0.0
+	# laisse passer le joueur s'il est juste devant
+	if l < 0.62 and d.normalized().dot(tp.normalized()) > 0.5:
 		rig.play_loop("idle", 0.2)
 		return
 	dir = dir.lerp(d.normalized(), 1.0 - exp(-delta * 8.0)).normalized()

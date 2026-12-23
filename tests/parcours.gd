@@ -1470,12 +1470,14 @@ func drive(s: Vector2, seconds: float) -> void:
 func e_vie() -> void:
 	## Dix minutes de la vie des habitants : ils bougent, s'occupent, et aucun ne reste coincé.
 	await wait(playing, 6.0)
+	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(0, 12))), Vector2(0, 1))
 	Clock.hour = 17.2
 	main.folk.place_all()
 	await pause(0.4)
 	var seen := {}
 	var far := {}
 	var from := {}
+	var hurt := {}
 	for w in main.folk.all:
 		from[w] = main.folk.all[w].pos2()
 		far[w] = 0.0
@@ -1484,14 +1486,34 @@ func e_vie() -> void:
 		for w in main.folk.all:
 			var v: Villager = main.folk.all[w]
 			seen.get_or_add(w, {})[v._spot.get("anim", "")] = true
-			far[w] = maxf(far[w], v.pos2().distance_to(from[w]))
-			if v.visible and main.walk.blocked(v.pos2(), 0.05) and not v._is_seated():
+			far[w] = maxf(far.get(w, 0.0), v.pos2().distance_to(from.get_or_add(w, v.pos2())))
+			# frôler une berge une demi-seconde n'est pas être coincé
+			hurt[w] = int(hurt.get(w, 0)) + 1 if v.visible and main.walk.blocked(v.pos2(), 0.05) and not v._is_seated() else 0
+			if hurt[w] == 2:
+				log_line("%s dans un obstacle en %s : %s, mode %d, fete %s" % [w, v.pos2(), v._spot, v.mode, main.events.here.get("id", "")])
 				seen[w]["COINCE"] = true
 	var still := far.keys().filter(func(w): return far[w] < 1.0 and w != "aubin" and not main.folk.all[w].away)
 	log_line("deplacements : " + str(far))
 	log_line("occupations : " + str(seen))
 	await check("les habitants vont et viennent (immobiles : %s)" % str(still), still.size() <= 2)
 	await check("aucun habitant dans un mur", not seen.values().any(func(s): return s.has("COINCE")))
+	# celui qui marche s'arrête quand on vient lui parler, puis repart si on ne dit rien
+	Clock.hour = 15.0
+	main.folk.place_all()
+	await pause(0.3)
+	var a: Villager = main.aubin
+	a.force_near(Vector2(main.walk.nearest_free(Vector2(-2, 14))), Vector2(1, 0))
+	var goal := Vector2(main.walk.nearest_free(a.pos2() + Vector2(12, 3)))
+	a.walk_to(goal)
+	await pause(0.8)
+	await check("Aubin se met en marche", a.mode == Villager.Mode.WALKING and a.pos2().distance_to(goal) > 6.0)
+	main.player.teleport(a.pos2() - Vector2(1.2, 0.3), Vector2(1.2, 0.3).normalized())
+	await pause(0.5)
+	var stop := a.pos2()
+	await pause(1.2)
+	await check("il s'arrete quand on vient lui parler (%.2f m)" % a.pos2().distance_to(stop), a.pos2().distance_to(stop) < 0.1 and main.current == a.inter)
+	await pause(3.5)
+	await check("sans un mot, il reprend sa route (%.1f m)" % a.pos2().distance_to(stop), a.pos2().distance_to(stop) > 0.8)
 	var best: Villager = null
 	for w in main.folk.all:
 		if main.folk.all[w].visible and (best == null or main.folk.all[w].pos2().distance_to(Vector2(-6, 6)) < best.pos2().distance_to(Vector2(-6, 6))):

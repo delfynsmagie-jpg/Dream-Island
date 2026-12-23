@@ -486,13 +486,15 @@ func _clear(a: Vector2, b: Vector2) -> bool:
 		if _plain(p.x, p.y):
 			prev = INF
 			continue
-		if not ground_ok(p.x, p.y):
-			return false
-		var h := height(p.x, p.y)
 		if prev == INF:
 			var o := a.lerp(b, float(k - 1) / n)
 			prev = height(o.x, o.y)
-		if absf(h - prev) > 0.34 or h < -0.05:
-			return false
-		prev = h
+		for f: float in [0.5, 0.0]:          # près de l'eau ou des falaises, on regarde deux fois plus souvent
+			var q := a.lerp(b, (k - f) / n)
+			if not ground_ok(q.x, q.y):
+				return false
+			var h := height(q.x, q.y)
+			if absf(h - prev) > 0.27 or h < -0.05:
+				return false
+			prev = h
 	return true
