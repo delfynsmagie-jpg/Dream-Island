@@ -478,11 +478,68 @@ func t_acces() -> void:
 	pl2.teleport(s, Vector2(1, 0))
 	var nearest := 9.0
 	pl2.stick = Vector2(0.6, 0.0)
-	for k in 40:
+	for k in 32:
 		pl2._process(0.05)
 		nearest = minf(nearest, pl2.pos2().distance_to(Vector2(s.x + 2.0, s.y)))
-	pl2.stick = Vector2.ZERO
 	check("distance gardee avec l'habitant (%.2f m)" % nearest, nearest > 0.40)
+	for k in 60:
+		pl2._process(0.05)
+	check("en insistant, on finit par passer (%.1f m plus loin)" % (pl2.pos2().x - s.x - 2.0), pl2.pos2().x > s.x + 2.4)
+	pl2.stick = Vector2.ZERO
+	# une case écartée faute de place se rouvre
+	var ga := Vector2(wm.nearest_free(s))
+	wm.avoid(ga - Vector2(0.7, 0), Vector2(1, 0))
+	check("case ecartee", wm._astar.is_point_disabled(wm._id(int(ga.x), int(ga.y))))
+	for id: int in wm._avoided:
+		wm._avoided[id] = 0
+	wm.find_path(ga, ga + Vector2(3, 0))
+	check("puis rouverte", not wm._astar.is_point_disabled(wm._id(int(ga.x), int(ga.y))) and wm._avoided.is_empty())
+	# mais il ne barre jamais la route : en insistant, on se faufile, même au milieu d'un pont
+	for f: Dictionary in wm.floors.duplicate():
+		var c: Vector2 = f.c
+		var along := Vector2(cos(f.rot), -sin(f.rot)) if f.hw > f.hd else Vector2(sin(f.rot), cos(f.rot))
+		var half := maxf(f.hw, f.hd) + 0.9
+		var a: Vector2 = c - along * half
+		var b: Vector2 = c + along * half
+		if minf(f.hw, f.hd) > 1.2 or maxf(f.hw, f.hd) < 1.5 or wm.blocked(a, 0.23) or wm.blocked(b, 0.23) or wm.find_path(a, b).is_empty():
+			continue
+		other.global_position = Vector3(c.x, wm.height(c.x, c.y), c.y)
+		pl2.teleport(a, along)
+		pl2.go_to(b)
+		var k := 0
+		while pl2.path.size() > 0 and k < 400:
+			pl2._process(0.05)
+			k += 1
+		check("passer un habitant arrete au milieu du pont %s : %.1f m en %.1f s" % [c.round(), pl2.pos2().distance_to(b), k * 0.05], pl2.pos2().distance_to(b) < 0.9 and k * 0.05 < 9.0)
+		# deux habitants de front, comme un jour de fête : on se faufile encore, et le pont reste praticable ensuite
+		var side := along.orthogonal() * 0.36
+		var second := Node3D.new()
+		root.add_child(second)
+		other.global_position = Vector3(c.x + side.x, wm.height(c.x, c.y), c.y + side.y)
+		second.global_position = Vector3(c.x - side.x, wm.height(c.x, c.y), c.y - side.y)
+		pl2.teleport(a, along)
+		pl2.go_to(b)
+		k = 0
+		while pl2.path.size() > 0 and k < 600:
+			pl2.neighbour = other if pl2.pos2().distance_to(Vector2(other.position.x, other.position.z)) < pl2.pos2().distance_to(Vector2(second.position.x, second.position.z)) else second
+			pl2._process(0.05)
+			k += 1
+		check("passer deux habitants de front sur le pont : %.1f m en %.1f s" % [pl2.pos2().distance_to(b), k * 0.05], pl2.pos2().distance_to(b) < 0.9 and k * 0.05 < 12.0)
+		var back := wm.find_path(b, a)
+		var l := 0.0
+		for j in range(1, back.size()):
+			l += back[j].distance_to(back[j - 1])
+		check("le pont reste praticable (%.1f m)" % l, back.size() > 0 and l + b.distance_to(back[0]) < a.distance_to(b) * 1.6)
+		pl2.neighbour = other
+	# s'arrêter tout contre lui ne projette personne : l'écart se refait en douceur
+	other.global_position = Vector3(s.x + 0.1, wm.height(s.x, s.y), s.y)
+	pl2.teleport(s, Vector2(1, 0))
+	var jump := 0.0
+	for k in 20:
+		var was := pl2.pos2()
+		pl2._process(0.05)
+		jump = maxf(jump, pl2.pos2().distance_to(was))
+	check("l'ecart se refait en douceur (%.2f m par image, %.2f m au bout)" % [jump, pl2.pos2().distance_to(Vector2(s.x + 0.1, s.y))], jump < 0.2 and pl2.pos2().distance_to(Vector2(s.x + 0.1, s.y)) > 0.40)
 	root.queue_free()
 
 

@@ -57,7 +57,8 @@ func _ready() -> void:
 		var t0 := Time.get_ticks_msec()
 		var before := _clock
 		await one()
-		t += _clock - before
+		# sur l'émulateur, c'est la montre qui compte : trop lent, le jeu ralentit son propre temps
+		t += _clock - before if _pictures == 0.0 else (Time.get_ticks_msec() - t0) / 1000.0
 		beat += _clock - before
 		_watch(_clock - before)
 		if stuck > 90.0 and Time.get_ticks_msec() - _free_at > 40000:      # sans image, une île se charge en bien plus d'images
@@ -160,7 +161,7 @@ func _watch(dt: float) -> void:
 
 
 func usable() -> Array:
-	return buttons().filter(func(b: Bouton) -> bool: return not JAMAIS.any(func(n: String) -> bool: return b.text.begins_with(n)) and _in_view(b))
+	return buttons().filter(func(b: Bouton) -> bool: return not (_pictures > 0.0 and b.text in ["Ultra", "Élevé", "Moyen"]) and not JAMAIS.any(func(n: String) -> bool: return b.text.begins_with(n)) and _in_view(b))
 
 
 func _in_view(b: Control) -> bool:

@@ -112,6 +112,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur, un sixième touche à tout au hasard | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 | Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet et les parties abîmées | Plus de 35 000 gestes sur 30 parties, 0 erreur après corrections |
+| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 4 700 textes, 0 problème |
 | Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | 415 choses sur l'île neuve, 533 sur l'île modèle, 0 échec |
 | Partie commencée avec la 0.6 | « Continuer » dans la 0.7, comparaison avec l'ancien fichier, puis plusieurs minutes de jeu | Réussi le 23 décembre, sur une partie jouée et sur une île pleine |
 | Téléphone resté en 0.6 | Il voit l'île d'un ami en 0.7, avec la phrase « installez la même APK des deux côtés » | Réussi le 23 décembre |
@@ -132,6 +133,11 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Arrêt d'une demi-seconde à l'ouverture d'une fête, au lever du jour ou quand un habitant partait loin | Corrigé dans la 0.7 : trajets calculés cinq fois plus vite, herbe refaite par petits morceaux |
 | Un habitant en marche s'éloignait pendant qu'on touchait « Parler » | Corrigé dans la 0.7 : il s'arrête un instant et se tourne vers le joueur |
 | Un pont posé en biais n'était pas emprunté par la marche automatique | Corrigé dans la 0.7 |
+| Un endroit où l'on était resté coincé restait interdit à la marche automatique jusqu'au redémarrage, parfois tout un pont | Corrigé dans la 0.7 : il se rouvre au bout de six secondes, et un habitant n'arrête plus personne |
+| Avec cinq réponses possibles, le dernier bouton couvrait la réplique | Corrigé dans la 0.7 |
+| En « Très grande » taille de texte : répliques coupées, noms hors de la carte ; le réglage n'agissait sur les dialogues qu'au lancement suivant | Corrigé dans la 0.7 |
+| Une bonne nouvelle pouvait s'afficher par-dessus les réponses d'un dialogue | Corrigé dans la 0.7 : elle attend la fin de la conversation |
+| Course en solo injuste sur un téléphone lent : le chronomètre allait plus vite que le personnage | Corrigé dans la 0.7 |
 | Nuages coupés net au nord du ciel, et étirés tout en haut | Corrigé dans la 0.7 |
 | Rayures d'ombre sur les toits ronds | Corrigé dans la 0.7 |
 | Sable et objets clairs brûlés par le soleil, image plus sombre sans ombres | Corrigé dans la 0.7 |

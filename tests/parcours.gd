@@ -2203,10 +2203,12 @@ func e_course() -> void:
 	await wait(func(): return main.race.running and main.race._count <= 0.0, 12.0)
 	await shot("course_depart")
 	var t0 := Time.get_ticks_msec()
-	while main.race.running and Time.get_ticks_msec() - t0 < 200000:
+	while main.race.running and Time.get_ticks_msec() - t0 < 400000:
 		var k := main.race.next
+		var since := main.race.time
 		main.player.go_to(main.race._way[k])
-		await wait(func(): return not main.race.running or main.race.next != k, 14.0)
+		# compté au chronomètre de la course, qui ralentit avec le jeu sur une machine lente
+		await wait(func(): return not main.race.running or main.race.next != k or main.race.time - since > 14.0, 200.0)
 		if main.race.running and main.race.next == k:
 			break
 		if k == 7:

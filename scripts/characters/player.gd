@@ -21,6 +21,7 @@ var stick := Vector2.ZERO            ## direction voulue dans le plan du monde, 
 var path := PackedVector2Array()
 var jump_t := -1.0
 var neighbour: Node3D                ## habitant à ne pas traverser
+var _squeeze := 0.0                  ## depuis combien de temps on pousse contre lui
 var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
@@ -177,7 +178,7 @@ func _process(delta: float) -> void:
 			_roll = minf(_roll, p.distance_to(before) / maxf(delta, 0.0001) + 0.5)
 		else:
 			dir = dir.slerp(_vel.normalized(), 1.0 - exp(-delta * 13.0)) if absf(dir.angle_to(_vel)) < 3.0 else dir.rotated(0.5)
-	_keep_distance()
+	_keep_distance(delta)
 	speed = pos2().distance_to(before) / maxf(delta, 0.0001)
 	Jeu.state.stats.steps += speed * delta
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 16.0))
@@ -209,14 +210,23 @@ func _drive(delta: float, want: Vector2) -> void:
 	_vel = dir * _roll
 
 
-func _keep_distance() -> void:
-	## Ne traverse pas l'habitant : on s'écarte doucement s'il est trop près.
+func _keep_distance(delta: float) -> void:
+	## Ne traverse pas l'habitant : on s'écarte doucement s'il est trop près. S'il barre un passage étroit, on finit par se faufiler.
 	if neighbour == null or locked or sitting or not neighbour.is_visible_in_tree():
+		_squeeze = 0.0
 		return
 	var d := pos2() - Vector2(neighbour.global_position.x, neighbour.global_position.z)
-	if d.length() < PERSONAL_SPACE:
-		var away := d.normalized() if d.length() > 0.02 else dir.orthogonal()
-		var p := walk.slide(pos2(), away * (PERSONAL_SPACE - d.length()), RADIUS)
+	var l := d.length()
+	if l > PERSONAL_SPACE + 0.3:
+		_squeeze = 0.0
+	elif _vel.length() > 0.4:
+		if l < PERSONAL_SPACE + 0.08 and _vel.dot(d) < 0.0:
+			_squeeze += delta                # on pousse contre lui
+	else:
+		_squeeze = maxf(0.0, _squeeze - delta * 2.0)
+	if l < PERSONAL_SPACE and _squeeze < 0.9:
+		var away := d / l if l > 0.02 else dir.orthogonal()
+		var p := walk.slide(pos2(), away * minf(PERSONAL_SPACE - l, maxf(_vel.length(), 1.6) * delta * 1.1), RADIUS)
 		global_position.x = p.x
 		global_position.z = p.y
 
@@ -224,6 +234,9 @@ func _keep_distance() -> void:
 func _detour(p: Vector2) -> void:
 	## Coincé : on oublie la case devant et on cherche un autre chemin, trois fois au plus.
 	var goal := path[path.size() - 1]
+	if neighbour and is_instance_valid(neighbour) and p.distance_to(Vector2(neighbour.global_position.x, neighbour.global_position.z)) < PERSONAL_SPACE + 0.35 and _squeeze < 0.9:
+		_squeeze = 0.9                       # ce n'est qu'un habitant : le chemin reste bon, on passe à côté de lui
+		return
 	_tries += 1
 	walk.avoid(p, path[_path_i] - p if _path_i < path.size() else dir)
 	var n := _tries

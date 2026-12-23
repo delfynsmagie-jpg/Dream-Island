@@ -349,7 +349,7 @@ func _walk(delta: float) -> void:
 	var tp := player.pos2() - p
 	var l := tp.length()
 	_wait_cool -= delta
-	if l < 1.75 and l > 0.05 and _wait_cool <= 0.0 and player.dir.dot(tp) < -0.4 * l:
+	if l < 1.75 and l > 0.05 and _wait_cool <= 0.0 and player.speed < 0.8 and player.dir.dot(tp) < -0.4 * l:
 		_waited += delta
 		if _waited < 2.8:
 			dir = dir.lerp(tp / l, 1.0 - exp(-delta * 6.0)).normalized()

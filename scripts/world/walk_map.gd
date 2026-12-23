@@ -5,6 +5,7 @@ extends RefCounted
 
 const HASH := 4.0
 const NONE := 1 << 40
+const AVOID_MS := 6000
 
 var data: IslandData
 var floors: Array[Dictionary] = []       ## surfaces surélevées : {x, z, hw, hd, rot, y: Callable}
@@ -17,6 +18,7 @@ var _half := 0
 var _width := 1
 var _hs := PackedFloat32Array()
 var _kind := PackedByteArray()          ## 0 bloqué, 1 simple, 2 sol à vérifier de près, 3 sol banal mais obstacle tout proche
+var _avoided := {}                      ## cases écartées pour un moment : case -> heure où on les rouvre
 var _soft := PackedByteArray()          ## 1 si le sol est banal ici (herbe, sable, chemin), qu'il y ait ou non un objet dessus
 
 
@@ -378,6 +380,8 @@ func nearest_free(p: Vector2) -> Vector2i:
 
 
 func find_path(a: Vector2, b: Vector2) -> PackedVector2Array:
+	if not _avoided.is_empty():
+		_forgive()
 	var s := nearest_free(a)
 	var e := nearest_free(b)
 	if s.x > 9000 or e.x > 9000:
@@ -474,6 +478,16 @@ func avoid(p: Vector2, dir: Vector2) -> void:
 	var q := Vector2i((p + dir.normalized() * 0.7).round())
 	if maxi(absi(q.x), absi(q.y)) <= _half and _astar.has_point(_id(q.x, q.y)):
 		_astar.set_point_disabled(_id(q.x, q.y), true)
+		_avoided[_id(q.x, q.y)] = Time.get_ticks_msec() + AVOID_MS
+
+
+func _forgive() -> void:
+	## Une case écartée redevient praticable au bout d'un moment : ce qui gênait (un habitant, souvent) est reparti.
+	for id: int in _avoided.keys():
+		if Time.get_ticks_msec() > int(_avoided[id]):
+			_avoided.erase(id)
+			if _astar.has_point(id):
+				_astar.set_point_disabled(id, false)
 
 
 func _clear(a: Vector2, b: Vector2) -> bool:
