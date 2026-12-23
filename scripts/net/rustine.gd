@@ -192,7 +192,10 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 		"batiments":
 			if not v is Dictionary or not v.get("b") is String or not Db.batiments.has(v.b) or not Db.points.has(v.b) and v.b != "maison":
 				return null
-			return {"b": String(v.b), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "v": Protocole.num(v.get("v"), 0, 63), "j": Protocole.num(v.get("j"), 0, 999999)}
+			var b := {"b": String(v.b), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "j": Protocole.num(v.get("j"), 0, 999999)}
+			if v.has("v"):
+				b["v"] = Protocole.num(v.v, 0, 63)
+			return b
 		"ponts":
 			if not v is Dictionary or not v.get("s") is String or not Terrain.PONTS.has(v.s):
 				return null

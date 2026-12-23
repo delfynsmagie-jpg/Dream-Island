@@ -262,18 +262,65 @@ func _read(section: String) -> Dictionary:
 	return Rustine.view(Jeu.monde, section)
 
 
-func _send_patch(out: Dictionary, except := 0) -> void:
-	var box := {"s": out, "j": Clock.day}
-	var to := friends.keys().filter(func(id: int) -> bool: return friends[id].etat in ["charge", "joue"] and id != except)
-	if not out.has("reserve"):
-		link.send_all(Protocole.M.RUSTINE, box, to)
-		return
-	# la réserve ne regarde que ceux qui ont le droit de construire
-	link.send_all(Protocole.M.RUSTINE, box, to.filter(func(id: int) -> bool: return int(friends[id].droit) >= Protocole.Droit.CONSTRUIRE))
-	var plain := out.duplicate()
-	plain.erase("reserve")
-	if not plain.is_empty():
-		link.send_all(Protocole.M.RUSTINE, {"s": plain, "j": Clock.day}, to.filter(func(id: int) -> bool: return int(friends[id].droit) < Protocole.Droit.CONSTRUIRE))
+func _send_patch(out: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	var same := []                       # ceux qui reçoivent exactement la même chose
+	for id: int in friends:
+		var f: Dictionary = friends[id]
+		if not f.etat in ["charge", "joue"]:
+			continue
+		# la réserve ne regarde que ceux qui ont le droit de construire
+		var hide := out.has("reserve") and int(f.droit) < Protocole.Droit.CONSTRUIRE
+		var said: Dictionary = f.get("dit", {})
+		if not hide and said.is_empty():
+			same.append(id)
+			_sent(f, out, now)
+			continue
+		var mine := {}
+		for s: String in out:
+			if s == "reserve" and hide:
+				continue
+			if not said.has(s):
+				mine[s] = out[s]
+				continue
+			# ce qu'il vient de faire lui-même ne lui revient pas : son geste serait rejoué, et son « annuler » perdu
+			var d := {}
+			for k: String in out[s]:
+				if not said[s].has(k) or said[s][k] != hash(out[s][k]):
+					d[k] = out[s][k]
+				said[s].erase(k)
+			if said[s].is_empty():
+				said.erase(s)
+			if not d.is_empty():
+				mine[s] = d
+		if not mine.is_empty():
+			link.send(id, Protocole.M.RUSTINE, {"s": mine, "j": Clock.day})
+			_sent(f, mine, now)
+	if not same.is_empty():
+		link.send_all(Protocole.M.RUSTINE, {"s": out, "j": Clock.day}, same)
+
+
+func _sent(f: Dictionary, patch: Dictionary, now: int) -> void:
+	## Retient quelques secondes ce qui vient de partir vers cet ami.
+	var l: Array = f.get_or_add("envois", [])
+	l.append([now, patch])
+	while l.size() > 0 and now - int(l[0][0]) > 4000:
+		l.pop_front()
+
+
+func _knows(f: Dictionary, patch: Dictionary) -> void:
+	## Ce travail vient de lui : il l'a déjà sous les yeux. Sauf si nous lui avons envoyé autre chose au même endroit
+	## juste avant : les deux messages se sont croisés, et il faut lui redire ce qui a été gardé.
+	var now := Time.get_ticks_msec()
+	var late: Array = f.get("envois", []).filter(func(e: Array) -> bool: return now - int(e[0]) < 3000)
+	var said: Dictionary = f.get_or_add("dit", {})
+	for s: String in patch:
+		for k: String in patch[s]:
+			if late.any(func(e: Array) -> bool: return e[1].has(s) and e[1][s].has(k)):
+				if said.has(s):
+					said[s].erase(k)
+				continue
+			said.get_or_add(s, {})[k] = hash(patch[s][k])
 
 
 # --- états ---------------------------------------------------------------------------------------------------------------
@@ -724,6 +771,7 @@ func _receive_work(id: int, data: Variant) -> void:
 	if Rustine.size(patch) > 0:
 		main.chantier.forget_undo(patch)
 		apply(patch)
+		_knows(f, patch)
 		main.save()
 	if not no.is_empty():
 		# ce qui est refusé revient comme avant sur son téléphone

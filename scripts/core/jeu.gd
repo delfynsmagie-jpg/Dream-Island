@@ -148,6 +148,10 @@ func use_slot(s: String) -> void:
 	## Passe de la partie normale à l'île vitrine (ou l'inverse), sans mélanger les fichiers.
 	slot = s
 	has_save = load_game()
+	if has_save:
+		# l'horloge suit tout de suite : une sauvegarde faite pendant le changement garderait sinon le jour de l'autre partie
+		Clock.day = int(state.day)
+		Clock.hour = float(state.hour)
 
 
 func _migrate(d: Dictionary) -> Dictionary:

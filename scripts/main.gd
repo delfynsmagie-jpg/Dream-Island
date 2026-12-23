@@ -400,6 +400,10 @@ func _on_setting(key: String) -> void:
 # --- titre et création --------------------------------------------------------------------------
 
 func _show_title() -> void:
+	for c in layer.get_children():
+		if c is Titre:
+			layer.remove_child(c)
+			c.queue_free()
 	mode = Mode.TITRE
 	news.clear()
 	Clock.running = false
