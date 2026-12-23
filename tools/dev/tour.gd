@@ -41,6 +41,9 @@ func _ready() -> void:
 	if o.mode == "pieces":
 		await _rooms(main, rng, o)
 		return
+	if o.mode == "plans":
+		await _shots(main, rng, o)
+		return
 	var spots: Array[Vector2] = []
 	var step := float(o.pas)
 	var z := -72.0
@@ -93,6 +96,96 @@ func _ready() -> void:
 		im.save_jpg("%s/%03d_%d_%d_%d.jpg" % [o.dossier, i, roundi(spots[i].x), roundi(spots[i].y), roundi(rad_to_deg(yaw))], 0.9)
 		n += 1
 	print("tour : %d vues sur %d endroits" % [n, spots.size()])
+	get_tree().quit()
+
+
+func _save(o: Dictionary, n: String) -> void:
+	await RenderingServer.frame_post_draw
+	var im := get_viewport().get_texture().get_image()
+	im.convert(Image.FORMAT_RGB8)
+	im.save_jpg("%s/%s.jpg" % [o.dossier, n], 0.9)
+
+
+func _shots(main: Main, rng: RandomNumberGenerator, o: Dictionary) -> void:
+	## Les plans que le jeu impose : montrer une trouvaille, regarder à la longue-vue, lever les yeux, bavarder.
+	main._start_controls()
+	await main._frames(4)
+	var free := func() -> Vector2:
+		while true:
+			var p := Vector2(rng.randf_range(-60, 60), rng.randf_range(-42, 42))
+			if not main.walk.blocked(p, 0.3):
+				return p
+		return Vector2.ZERO
+	var ids: Array = Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type in ["poisson", "insecte", "fossile", "coquillage"])
+	for k in int(o.pas):
+		main.player.teleport(free.call(), Vector2.from_angle(rng.randf() * TAU))
+		main.cam.yaw = rng.randf() * TAU
+		main.cam.pitch = rng.randf_range(0.2, 0.9)
+		main.cam.snap()
+		await main._frames(2)
+		main.celebrate(ids[rng.randi() % ids.size()], "", false)
+		main.cam.shot_now()
+		await main._frames(10)
+		await _save(o, "a_trouvaille_%02d" % k)
+		while not main.cam._shot.is_empty():
+			await get_tree().process_frame
+		main.player.locked = false
+	var n := 0
+	for c: Array in main.inter._cells.values():
+		for i: Interactable in c:
+			if i.kind != "telescope" or n >= 8:
+				continue
+			for h in [11.0, 22.0]:
+				Clock.hour = h
+				main.day.apply(h)
+				main.mode = Main.Mode.JEU
+				main.player.teleport(i.stand if i.stand != Vector2.INF else Vector2(i.pos.x, i.pos.z + 1.0), Vector2(0, 1))
+				main._telescope(i)
+				main.cam.shot_now()
+				await main._frames(8)
+				await _save(o, "b_longuevue_%02d_%d" % [n, int(h)])
+				main.box.close()
+				main.cam.clear_shot(true)
+				await main._frames(3)
+			n += 1
+	Clock.hour = 22.0
+	main.day.apply(22.0)
+	for k in 8:
+		main.mode = Main.Mode.JEU
+		main.player.teleport(free.call(), Vector2.from_angle(rng.randf() * TAU))
+		await main._frames(2)
+		main.town._look_up()
+		main.cam.shot_now()
+		await main._frames(8)
+		await _save(o, "c_ciel_%02d" % k)
+		main.box.close()
+		main.cam.clear_shot(true)
+		await main._frames(3)
+	for h in [9.0, 13.0, 18.0] if o.points == "" else []:
+		Clock.hour = h
+		main.day.apply(h)
+		main.folk.place_all()
+		await main._frames(4)
+		for who: String in main.folk.all:
+			var v: Villager = main.folk.all[who]
+			if not v.visible or v.get("in_room") == true or v.get("away") == true or v.is_sleeping() or main.walk.blocked(v.pos2(), 0.05) and not v._is_seated():
+				continue
+			main.mode = Main.Mode.JEU
+			var at := v.inter.stand if v.inter.stand != Vector2.INF else v.pos2() + Vector2.from_angle(rng.randf() * TAU) * 1.2
+			at = Vector2(main.walk.nearest_free(at))
+			if at.distance_to(v.pos2()) > 2.2:
+				continue
+			main.player.teleport(at, (v.pos2() - at).normalized())
+			main.cam.yaw = rng.randf() * TAU
+			main.cam.snap()
+			main.talk_with = v
+			main._talk_shot()
+			main.cam.shot_now()
+			await main._frames(8)
+			await _save(o, "d_bavardage_%02d_%s" % [int(h), who])
+			main.talk_with = null
+			main.cam.clear_shot(true)
+	print("tour : plans termines")
 	get_tree().quit()
 
 

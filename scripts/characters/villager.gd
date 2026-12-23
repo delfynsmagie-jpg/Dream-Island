@@ -21,6 +21,12 @@ var dir := Vector2(0, 1)
 var bubble: Bulle                    ## petite icône au-dessus de la tête
 var duty := {}                       ## place à tenir pendant une fête ; vide le reste du temps
 var partner: Node3D                  ## ami avec qui il parle (multijoueur) ; rien quand c'est le joueur de ce téléphone
+var aside := false:                  ## il passait devant la caméra pendant un dialogue : on ne le voit plus, le temps du plan
+	set(v):
+		if v != aside:
+			aside = v
+			rig.visible = not v
+			bubble.position.y = 1.52 * rig.scale.y - (60.0 if v else 0.0)
 
 var _spot := {}
 var _timer := 0.0

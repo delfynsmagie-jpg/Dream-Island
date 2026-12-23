@@ -178,6 +178,7 @@ func _build() -> void:
 	cam = CameraRig.new()
 	cam.walk = walk
 	cam.target = player
+	cam.crowd = _crowd
 	add_child(cam)
 	_marker = _make_marker()
 	_build_ui()
@@ -1343,9 +1344,10 @@ func celebrate(id: String, detail: String, first: bool, record := false) -> void
 	## Le joueur montre sa trouvaille à la caméra : nom, fiche, première fois ou record.
 	var it: Dictionary = Db.items[id]
 	var to := cam.cam.global_position - player.global_position
-	var f := Vector3(to.x, 0, to.z).normalized()
+	var f := cam.open_side(player.global_position, Vector3(to.x, 0, to.z).normalized(), 3.2, 1.45)
 	cam.set_shot(player.global_position + f * 3.2 + Vector3(0, 1.45, 0), player.global_position + Vector3(0, 1.08, 0), 38.0)
-	player.face_toward(player.global_position + Vector3(to.x, 0, to.z))
+	cam.stage([player.global_position], [player])
+	player.face_toward(player.global_position + f)
 	player.avatar.hold_tool("")
 	player.avatar.play_loop("idle", 0.15)
 	player.avatar.play_action("show")
@@ -1939,6 +1941,7 @@ func _talk_shot() -> void:
 		var m := (a + b) * 0.5
 		var s := 1.0 if a.x - Interieur.ORIGIN.x < 0.0 else -1.0
 		cam.set_shot(m + Vector3(1.35 * s, 1.42, 2.75), m + Vector3(0.0, 0.70, -0.1), 36.0)
+		cam.stage([a, b], [player, talk_with])
 		return
 	var mid := (a + b) * 0.5
 	var ax := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
@@ -1950,17 +1953,30 @@ func _talk_shot() -> void:
 	var best := Vector3.ZERO
 	var cost := 1e9
 	var rank := 0.0
+	var others := _crowd().filter(func(w: Node3D) -> bool: return w != talk_with and w.visible and w.global_position.distance_squared_to(mid) < 30.0)
 	for back in [1.15, 0.1, 2.1]:
 		for s in [cam_side, -cam_side]:
 			for d in [2.75, 2.1]:
 				var p: Vector3 = mid + side * s * d - ax * back
 				p.y = maxf(maxf(a.y, b.y) + 1.12, walk.height(p.x, p.z) + 0.5)
 				var c := rank + 10.0 * (_hidden(p, a) + _hidden(p, b))
+				for w: Node3D in others:
+					c += 4.0 if CameraRig.blocks(w.global_position, p, [a, b]) else 0.0
 				rank += 0.1
 				if c < cost:
 					cost = c
 					best = p
 	cam.set_shot(best, mid + Vector3(0, 0.50, 0) + ax * 0.12, 36.0)
+	cam.stage([a, b], [player, talk_with])
+
+
+func _crowd() -> Array:
+	## Habitants et amis affichés : ceux qui passent devant la caméra d'un dialogue s'effacent.
+	var l := folk.all.values()
+	for f: Dictionary in share.friends.values():
+		if is_instance_valid(f.get("noeud")):
+			l.append(f.noeud)
+	return l
 
 
 func _hidden(from: Vector3, to: Vector3) -> int:
@@ -2150,11 +2166,16 @@ func _narration_next(choice: int) -> void:
 func _telescope(i: Interactable) -> void:
 	var is_night := Clock.is_between(20.6, 5.4)
 	var lines: Array = Db.dialogues.telescope["nuit" if is_night else "jour"]
-	var from := i.pos + Vector3(0.2, 1.05, 0.0)
-	if is_night:
-		cam.set_shot(from, from + Vector3(1.0, 0.62, 0.35), 40.0)
+	var from := i.pos + Vector3(0.0, 1.05, 0.0)
+	# vers l'horizon le plus dégagé ; dans une pièce, par le côté ouvert
+	var f := Vector3(0, 0, 1) if inside else cam.far_side(from, Vector3(1.0, 0.0, 0.10).normalized())
+	from += f * 0.2
+	# au milieu du village, on lève la longue-vue par-dessus les toits
+	var up := 0.05 if cam.far > 45.0 or inside else clampf(4.6 / maxf(cam.far, 1.0), 0.05, 0.75)
+	if is_night or inside:
+		cam.set_shot(from, from + f + Vector3(0, maxf(0.62, up + 0.2), 0), 40.0)
 	else:
-		cam.set_shot(from, from + Vector3(1.0, 0.05, 0.10), 22.0)
+		cam.set_shot(from, from + f + Vector3(0, up, 0), 22.0)
 	player.avatar.play_loop("lookout")
 	_narrate([lines[randi() % lines.size()]])
 

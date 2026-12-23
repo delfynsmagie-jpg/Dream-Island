@@ -221,7 +221,7 @@ func _process(delta: float) -> void:
 		return
 	# loin de la caméra, il continue sa journée sans être animé
 	var far := pos2().distance_to(player.pos2())
-	rig.visible = far < 58.0
+	rig.visible = far < 58.0 and not aside
 	rig.anim.active = far < 34.0
 	super(delta)
 	if mode == Mode.BUSY and is_instance_valid(friend):

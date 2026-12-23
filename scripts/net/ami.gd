@@ -19,6 +19,12 @@ var state := {}
 var speed := 0.0
 var words := ""                      ## dernier message, affiché en bulle
 var words_left := 0.0
+var aside := false:                  ## il passait devant la caméra pendant un dialogue : on ne le voit plus, le temps du plan
+	set(v):
+		if v != aside:
+			aside = v
+			avatar.visible = not v
+			ride.visible = not v
 
 var _buf: Array = []                 ## [instant, place, angle]
 var _t := 0.0

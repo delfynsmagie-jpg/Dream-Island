@@ -342,6 +342,7 @@ func _shot() -> void:
 	at.y = maxf(p.y, 0.0) + 2.7
 	at.y = maxf(at.y, main.walk.height(at.x, at.z) + 0.9)
 	main.cam.set_shot(at, mid + Vector3(0, 0.25, 0), 40.0)
+	main.cam.stage([p, Vector3(spot.x, 0, spot.y)], [main.player])
 
 
 func _tip() -> Vector3:

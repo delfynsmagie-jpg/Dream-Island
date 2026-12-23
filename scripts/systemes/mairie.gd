@@ -84,13 +84,27 @@ func _look_up() -> void:
 	var f := main.player.dir if main.player.sitting else Vector2(p.x, p.z).normalized()
 	if f == Vector2.ZERO:
 		f = Vector2(0, 1)
+	# dos à un mur ou le nez sur une maison : debout, on se tourne vers le ciel libre ; la caméra se rapproche s'il le faut
+	var shift := Vector3.ZERO
+	var least := 1e9
+	for turn: float in [0.0] if main.player.sitting else [0.0, 0.5, -0.5, 1.0, -1.0, 1.8, -1.8, PI]:
+		var g := f.rotated(turn)
+		var free := main.cam.clear_way(p + Vector3(0, 1.3, 0), Vector3(g.x, 0, g.y), 18.0)
+		for b: float in [2.3, 1.7, 1.1]:
+			for s: float in [0.7, -0.7]:
+				var to := Vector3(-g.x * b - g.y * s, 0.62, -g.y * b + g.x * s)
+				var n := main.cam.sight(p + to, p + to * 0.4 + Vector3(0, 0.5, 0)) * 10.0 - free - b * 3.0 + (0.0 if s > 0.0 else 0.5)
+				if n < least:
+					least = n
+					shift = to
+					_gaze = g
+	f = _gaze
 	if not main.player.sitting:
 		main.player.face_toward(p + Vector3(f.x, 0, f.y))
 		main.player.avatar.play_loop("lookout")
 	main.player.avatar.set_expression("reveur", 8.0)
-	_gaze = f
-	var side := Vector3(-f.y, 0, f.x)
-	main.cam.set_shot(p + Vector3(-f.x * 2.3, 0.62, -f.y * 2.3) + side * 0.7, p + Vector3(f.x * 14.0, 6.4, f.y * 14.0), 62.0)
+	main.cam.set_shot(p + shift, p + Vector3(f.x * 14.0, 6.4, f.y * 14.0), 62.0)
+	main.cam.stage([p], [main.player])
 	var lines: Array = CIEL["fete" if _firing() else "nuit"]
 	main._narrate([lines[randi() % lines.size()]], func(_k: int) -> void:
 		_gaze = Vector2.ZERO

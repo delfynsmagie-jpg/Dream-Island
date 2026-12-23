@@ -19,6 +19,11 @@ var room_center := Vector3.ZERO
 var reduce := false                 ## réduit les mouvements (réglage de confort)
 var photo := false                  ## mode photo : on peut se baisser, s'approcher et tourner bien plus librement
 
+var crowd := func() -> Array: return []      ## tous les personnages affichés, fournis par le jeu
+
+var far := 0.0                      ## distance dégagée trouvée par far_side()
+var _stage := {}                    ## scène filmée par un plan imposé : {pos, faces, cast}
+var _aside := false                 ## des passants se sont effacés pour ne pas la cacher
 var _focus := Vector3.ZERO
 var _yaw := 0.35
 var _pitch := 0.42
@@ -131,8 +136,84 @@ func zoom_by(f: float) -> void:
 	dist = clampf(dist * f, DIST_MIN if not indoor else 4.4, (DIST_MAX if not free else 24.0) if not indoor else 9.0 * _room_k)
 
 
+func sight(from: Vector3, to: Vector3) -> int:
+	## Nombre d'obstacles entre une caméra posée en « from » et ce qu'elle regarde : 0 quand la vue est dégagée.
+	var n := 0
+	for k in 10:
+		var q := from.lerp(to, k * 0.1)
+		if walk.touches(Vector2(q.x, q.z), 0.26) or q.y < walk.height(q.x, q.z) + 0.12:
+			n += 1
+	return n
+
+
+func open_side(at: Vector3, dir: Vector3, d: float, up: float) -> Vector3:
+	## Direction la plus proche de « dir » d'où une caméra, à la distance d et à la hauteur up, voit bien ce qui est en « at ».
+	var best := dir
+	var least := 1e9
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3, PI]:
+		var f := dir.rotated(Vector3.UP, turn)
+		var c := sight(at + f * d + Vector3(0, up, 0), at + Vector3(0, 0.8, 0)) * 10.0 + absf(turn)
+		if c < least:
+			least = c
+			best = f
+	return best
+
+
+func far_side(from: Vector3, dir: Vector3, reach := 60.0) -> Vector3:
+	## Direction où le regard porte le plus loin depuis ce point, sur toute la largeur de l'image ; à égalité, la plus proche de « dir ».
+	var best := dir
+	var most := -1e9
+	for k in 16:
+		var turn := wrapf(k * TAU / 16.0, -PI, PI)
+		var d := reach
+		for side: float in [0.0, 0.24, -0.24]:
+			d = minf(d, clear_way(from, dir.rotated(Vector3.UP, turn + side), d))
+		if d - absf(turn) * 1.5 > most:
+			most = d - absf(turn) * 1.5
+			best = dir.rotated(Vector3.UP, turn)
+			far = d
+	return best
+
+
+func clear_way(from: Vector3, f: Vector3, reach: float) -> float:
+	## Distance que le regard parcourt dans une direction avant un mur, un tronc ou une falaise.
+	var d := 0.8
+	while d < reach:
+		var q := from + f * d
+		if walk.touches(Vector2(q.x, q.z), 0.25) or walk.height(q.x, q.z) > from.y - 0.25:
+			return d
+		d += 0.5 if d < 12.0 else 1.5
+	return reach
+
+
 func set_shot(pos: Vector3, at: Vector3, fov := 34.0) -> void:
 	_shot = {"pos": pos, "at": at, "fov": fov}
+	_stage = {}
+
+
+func stage(faces: Array, cast: Array) -> void:
+	## Le plan imposé montre ces endroits et ces personnages : tout passant qui les cache s'efface le temps du plan.
+	_stage = {"pos": _shot.pos, "faces": faces, "cast": cast}
+
+
+static func blocks(p: Vector3, eye: Vector3, faces: Array) -> bool:
+	## Quelqu'un debout en p cache-t-il un de ces endroits, ou remplit-il l'image à lui seul ?
+	var q := Vector2(p.x - eye.x, p.z - eye.z)
+	if q.length() < 1.5 and absf(p.y - eye.y) < 2.5:
+		return true
+	for f: Vector3 in faces:
+		var to := Vector2(f.x - eye.x, f.z - eye.z)
+		var t := clampf(q.dot(to) / maxf(to.length_squared(), 0.01), 0.0, 1.0)
+		if t < 0.9 and (q - to * t).length() < 0.6:
+			return true
+	return false
+
+
+func _sweep() -> void:
+	_aside = false
+	for who: Node3D in crowd.call():
+		who.aside = not _stage.is_empty() and not who in _stage.cast and blocks(who.global_position, _stage.pos, _stage.faces)
+		_aside = _aside or who.aside
 
 
 func clear_shot(now := false) -> void:
@@ -156,6 +237,10 @@ func _process(delta: float) -> void:
 	_dist = lerpf(_dist, dist, 1.0 - exp(-delta * 7.0))
 	var want := 0.0 if _shot.is_empty() else 1.0
 	_k = move_toward(_k, want, delta * (1.9 if not reduce else 100.0))
+	if _shot.is_empty() and _k < 0.35:
+		_stage = {}
+	if not _stage.is_empty() or _aside:
+		_sweep()
 	_place(delta)
 
 

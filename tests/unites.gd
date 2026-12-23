@@ -696,6 +696,44 @@ func t_meubles_transparents() -> void:
 	await get_tree().process_frame
 
 
+func t_plans_degages() -> void:
+	## Trouvaille montrée à la caméra, longue-vue, regard vers le ciel : la caméra ne finit ni dans une falaise, ni dans un mur.
+	Vitrine.prepare()
+	var W := _world()
+	var walk: WalkMap = W.walk
+	var rig := CameraRig.new()
+	add_child(rig)
+	rig.walk = walk
+	rig.set_process(false)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var bad := [0, 0, 0, 0]
+	var tries := 0
+	while tries < 900:
+		var p := Vector2(rng.randf_range(-62, 62), rng.randf_range(-44, 44))
+		if walk.blocked(p, 0.25):
+			continue
+		tries += 1
+		var at := Vector3(p.x, walk.height(p.x, p.y), p.y)
+		var f := Vector3(0, 0, 1).rotated(Vector3.UP, rng.randf() * TAU)
+		var to := at + Vector3(0, 0.8, 0)
+		bad[0] += 1 if rig.sight(at + f * 3.2 + Vector3(0, 1.45, 0), to) > 0 else 0
+		bad[1] += 1 if rig.sight(at + rig.open_side(at, f, 3.2, 1.45) * 3.2 + Vector3(0, 1.45, 0), to) > 0 else 0
+		var eye := at + Vector3(0, 1.65, 0)
+		for w in 2:
+			var g: Vector3 = [Vector3(1.0, 0.0, 0.10).normalized(), rig.far_side(eye, Vector3(1.0, 0.0, 0.10).normalized())][w]
+			for d in [1.0, 1.8, 2.6, 3.6]:
+				if walk.touches(Vector2(eye.x + g.x * d, eye.z + g.z * d), 0.25) or walk.height(eye.x + g.x * d, eye.z + g.z * d) > eye.y - 0.25:
+					bad[2 + w] += 1
+					break
+	print("plans degages : %d vues bouchees sur %d avant, %d apres ; longue-vue %d avant, %d apres" % [bad[0], tries, bad[1], bad[2], bad[3]])
+	check("la longue-vue regarde au loin (%d bouchees sur %d, contre %d)" % [bad[3], tries, bad[2]], bad[3] <= tries / 100)
+	check("montrer sa trouvaille : la camera voit le joueur (%d sur %d, contre %d)" % [bad[1], tries, bad[0]], bad[1] <= tries / 100)
+	rig.queue_free()
+	W.root.queue_free()
+	await get_tree().process_frame
+
+
 func t_camera_chantier() -> void:
 	## En construction, la caméra garde ses distances partout, même derrière une falaise, et montre l'endroit visé.
 	for model in [false, true]:

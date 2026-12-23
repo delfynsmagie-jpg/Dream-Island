@@ -4,14 +4,14 @@ extends Node
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
 const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "meubles", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "meubles", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "reglages"],
-	"village": ["vitrine", "meubles", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"village": ["vitrine", "meubles", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
 }
 
@@ -1193,6 +1193,36 @@ func e_meubles() -> void:
 				await check("%s derriere le joueur : plein" % p.i, lot.node.material_override == lot.base)
 			break
 	await check("des grands meubles ont ete essayes (%d)" % seen.size(), seen.size() >= 5)
+
+
+func e_foule() -> void:
+	## Tout le village est réuni : pendant un dialogue, personne ne passe devant la caméra, puis chacun réapparaît.
+	_sky(3, "soleil", 18.0)
+	main.folk.place_all()
+	await pause(0.5)
+	var n := 0
+	var hidden := 0
+	for who: String in main.folk.all:
+		var v: Villager = main.folk.all[who]
+		var at := Vector2(main.walk.nearest_free(v.pos2() + (Vector2(-6, 6) - v.pos2()).normalized() * 1.2))
+		if n >= 6 or not v.visible or v.is_sleeping() or v.get("away") == true or at.distance_to(v.pos2()) > 2.0 or is_instance_valid(v.partner):
+			continue
+		n += 1
+		main.player.teleport(at, (v.pos2() - at).normalized())
+		main._talk(v)
+		await wait(func(): return main.box.is_open(), 5.0)
+		await pause(0.5)
+		var eye := main.cam.cam.global_position
+		var faces := [main.player.global_position, v.global_position]
+		var still := main.folk.all.values().filter(func(w: Villager) -> bool: return w != v and w.visible and w.rig.visible and CameraRig.blocks(w.global_position, eye, faces))
+		hidden += main.folk.all.values().filter(func(w: Villager) -> bool: return w.aside).size()
+		await check("dialogue avec %s : personne devant la camera" % who, still.is_empty())
+		await shot("foule_" + who)
+		await talk_through([], 14)
+		await wait(playing, 6.0)
+		await pause(0.8)
+		await check("apres le dialogue, tout le monde est la", main.folk.all.values().all(func(w: Villager) -> bool: return not w.aside))
+	await check("six dialogues dans la foule (%d), %d passants ecartes" % [n, hidden], n == 6)
 
 
 func e_fond() -> void:
