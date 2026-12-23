@@ -915,6 +915,27 @@ func t_revente_vetements() -> void:
 	check("un cadeau ne se revend pas", Commerce.wardrobe_for_sale().is_empty())
 
 
+func t_abattre() -> void:
+	## Un arbre abattu laisse bûches, pousse et souche ; il ne revient pas au chargement et la pousse se replante.
+	Jeu.state.look = Avatar.default_look()
+	var id: String = Jeu.monde.arbres.keys()[0]
+	check("sans hache, l'arbre reste debout", not Bucheron.can(id))
+	Jeu.state.outils.append("hache")
+	check("avec une hache, chez soi", Bucheron.can(id))
+	Jeu.visite = {"ile": "essai"}
+	check("jamais chez un ami ni sur une ile revee", not Bucheron.can(id))
+	Jeu.visite = {}
+	for k: String in Rustine.KINDS.arbres:
+		check("pousse de %s" % k, Db.items.has("pousse_" + k) and Db.items["pousse_" + k].arbre == k)
+	var o: Dictionary = Jeu.monde.arbres[id].duplicate()
+	Jeu.monde.pris.bois[id] = 3
+	var left := Bucheron.take(id)
+	check("l'arbre quitte la partie", not Jeu.monde.arbres.has(id) and not Jeu.monde.pris.bois.has(id) and not Bucheron.can(id))
+	check("il laisse des buches et sa pousse", left.objets.count("bois") == Bucheron.BUCHES and left.objets[-1] == "pousse_" + o.t)
+	check("la souche est a sa place", Db.items.has(left.souche.i) and is_equal_approx(left.souche.x, o.x) and is_equal_approx(left.souche.z, o.z))
+	check("la souche voyage par le reseau", not Rustine.record("poses", "s1", left.souche).is_empty())
+
+
 func t_vehicules() -> void:
 	## Achat, couleur, niveau, et vitesse utile de chaque véhicule.
 	check("quatre vehicules", Db.vehicules.size() == 4 and Vehicules.owned().is_empty() and Vehicules.current() == "")

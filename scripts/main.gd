@@ -223,8 +223,9 @@ func _build_systems() -> void:
 	share = Partage.new()
 	games = JeuxAmis.new()
 	photo = ModePhoto.new()
+	var wood := Bucheron.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -814,7 +815,7 @@ func _find_interaction() -> void:
 func _extras(i: Interactable) -> Array:
 	## Actions secondaires, selon les outils que l'on possède.
 	var out := []
-	if i.kind == "arbre" and Jeu.has_tool("hache") and not i.data.get("jeune", false):
+	if i.kind == "arbre" and Jeu.has_tool("hache") and not i.data.get("jeune", false) and (pickups.wood_left(i.data.tree) > 0 or not Bucheron.can(i.data.tree)):
 		out.append(["bois", "Couper du bois", "hache"])
 	for s in systems:
 		out.append_array(s.extras(i))
@@ -835,7 +836,9 @@ func _on_second(kind: String) -> void:
 	player.face_toward(i.pos)
 	if kind == "bois":
 		if not share.refuse(i):
-			_use_tool("hache", func() -> String: return pickups.chop(i, player.global_position), ["bois", i.data.tree])
+			await _use_tool("hache", func() -> String: return pickups.chop(i, player.global_position), ["bois", i.data.tree])
+			if pickups.wood_left(i.data.tree) <= 0:
+				refresh_action()                 # plus de bois aujourd'hui : on propose de l'abattre
 		return
 	for s in systems:
 		if s.second(i, kind):

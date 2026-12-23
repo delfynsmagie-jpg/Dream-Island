@@ -39,6 +39,7 @@ var _wrong := {}                     ## adresse -> [essais, jusqu'à quand]
 var _call := {}                      ## côté ami : {adresse, port, code, t}
 var _q := 0
 var _answers := {}
+var _asked := {}                     ## demandes en cours : numéro -> « liste:clé »
 var _late := {}                      ## demandes abandonnées : si l'hôte finit par dire oui, on lui rend la chose
 var _granted := {}                   ## « liste:numéro » accordé : l'effet se joue ici, pas dans la rustine
 var _queue: Array = []               ## rustines reçues pendant que l'île se construit
@@ -157,6 +158,7 @@ func close(text := "") -> void:
 	_granted.clear()
 	_answers.clear()
 	_late.clear()
+	_asked.clear()
 	if main.inside:
 		main.world.process_mode = Node.PROCESS_MODE_DISABLED
 	if was == "ami":
@@ -1161,6 +1163,10 @@ func _guest_hears(kind: int, data: Variant) -> void:
 					link.send(1, Protocole.M.DEMANDE, {"rends": q})
 			else:
 				_answers[q] = [d.get("ok") == true, Protocole.num(d.get("v"), 0, 99)]
+				# la nouvelle « ce n'est plus sur l'île » suit de près, parfois dans la même image : elle ne doit pas
+				# effacer l'objet avant que le geste en cours ne l'ait mis dans le sac
+				if d.get("ok") == true and _asked.has(q):
+					_granted[_asked[q]] = true
 		Protocole.M.ARRIVEE:
 			_newcomer(d)
 		Protocole.M.DEPART:
@@ -1447,6 +1453,7 @@ func claim(list: String, key: String) -> int:
 		return -1
 	_q += 1
 	var q := _q
+	_asked[q] = "%s:%s" % [list, key]
 	link.send(1, Protocole.M.DEMANDE, {"q": q, "l": list, "id": key})
 	var waited := 0.0
 	while not _answers.has(q) and waited < PATIENCE and stage == "joue":
@@ -1456,6 +1463,7 @@ func claim(list: String, key: String) -> int:
 	if not _answers.has(q):
 		_late[q] = true
 	_answers.erase(q)
+	_asked.erase(q)
 	if stage != "joue":
 		return -1
 	if int(r[1]) < 0:

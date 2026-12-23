@@ -774,6 +774,36 @@ func e_etabli() -> void:
 	await shot("coup_de_hache")
 	await wait(func(): return Jeu.total("bois") > n, 6.0)
 	await check("couper du bois", Jeu.total("bois") > n)
+	# deux coups de plus, puis l'arbre a tout donné : on peut l'abattre
+	await wait(playing, 5.0)
+	var felled: String = tree.data.tree
+	if true:
+		Jeu.monde.pris.bois[felled] = 3
+		# la bûche tombée au pied du tronc d'abord, puis l'arbre
+		for k in 3:
+			await go_near(Vector2(tree.pos.x, tree.pos.z), 0.9)
+			main.player.stop_path()
+			main.player.face_toward(tree.pos)
+			main.refresh_action()
+			await wait(func(): return main.current != null, 1.5)
+			if main.current == null or main.current.kind == "arbre":
+				break
+			await act()
+			await pause(0.3)
+			await wait(playing, 4.0)
+		await pause(0.4)
+		await press_text("Abattre")
+		await wait(func(): return main.panel is Question, 4.0)
+		await pause(0.5)
+		await shot("abattre_question")
+		await press_text("Abattre")
+		await wait(func(): return not Jeu.monde.arbres.has(felled), 8.0)
+		await pause(0.75)
+		await shot("arbre_qui_tombe")
+		await wait(func(): return playing() and not main.nature.trees.has(felled), 8.0)
+		await pause(1.2)
+		await shot("arbre_abattu")
+		await check("l'arbre est tombe, la souche reste", not Jeu.monde.arbres.has(felled) and Jeu.monde.poses.values().any(func(q: Dictionary) -> bool: return q.i == "tabouret_souche"))
 	await wait(playing, 4.0)
 
 

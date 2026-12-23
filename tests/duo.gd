@@ -292,9 +292,9 @@ func hote_base() -> void:
 	await shot("ami_trottinette")
 	flag("vu_roule")
 	# les habitants : il parle à Aubin
-	await until("parle")
+	var who := await until("parle")
 	await pause(0.4)
-	await check("Aubin l'ecoute", main.aubin.mode == Villager.Mode.TALKING and main.aubin.partner == a)
+	await check("%s l'ecoute" % who, main.folk.all.has(who) and main.folk.all[who].mode == Villager.Mode.TALKING and main.folk.all[who].partner == a)
 	flag("vu_parle")
 	# à la maison
 	main._enter_room_now("maison:salon")
@@ -480,8 +480,8 @@ func ami_base() -> void:
 	var v: Villager = main.folk.all.aubin
 	await catch_up(v)
 	await act()
-	await check("Aubin nous parle", await real_wait(func(): return main.box.is_open(), 8.0))
-	flag("parle")
+	await check("un habitant nous parle", await real_wait(func(): return main.box.is_open(), 8.0))
+	flag("parle", main.talk_with.id if main.talk_with else "")
 	await until("vu_parle")
 	await shot("aubin_chez_l_ami")
 	await talk_through(["À bientôt"])
@@ -790,6 +790,53 @@ func ami_retard() -> void:
 	await pause(0.8)
 	await check("a la demande suivante, elle est a nous", await main.share.claim(k.get_slice(":", 0), k.get_slice(":", 1)) == 1)
 	flag("reprise")
+	await until("fini_hote1", 30.0)
+
+
+# --- la réponse et la nouvelle de l'île dans la même image ------------------------------------------------------------------
+
+func hote_fige() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.day = 3
+	Jeu.state.hour = 10.0
+	await _start_state()
+	main.share.open_island()
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var n: int = main.pickups.ground.size()
+	flag("debut")
+	var got := int(await until("fige_fini", 120.0))
+	await pause(1.0)
+	await check("tout ce qu'il a pris a quitte l'ile (%d)" % got, main.pickups.ground.size() == n - 8)
+
+
+func ami_fige() -> void:
+	## Un téléphone qui se fige reçoit d'un coup « d'accord » et « l'objet n'est plus là » : l'objet doit quand même arriver dans le sac.
+	state_of("Zoé", {"skin": 6, "hair": 2})
+	var c := (await until("code", 200.0)).split("|")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await until("debut")
+	var won := 0
+	var tried := 0
+	for k: String in main.pickups.ground.keys():
+		if tried >= 8:
+			break
+		var i: Interactable = main.pickups._laid[k].get_meta("inter")
+		main.player.teleport(Vector2(main.walk.nearest_free(Vector2(i.pos.x, i.pos.z))), Vector2(0, 1))
+		await pause(0.3)
+		var had := Jeu.count(i.data.id) + Jeu.stored(i.data.id)
+		tried += 1
+		main._pick_up(i)
+		# la demande part à l'image suivante ; ensuite seulement, le téléphone se fige
+		await get_tree().process_frame
+		await get_tree().process_frame
+		OS.delay_msec(600)
+		await wait(playing, 5.0)
+		await pause(0.2)
+		won += Jeu.count(i.data.id) + Jeu.stored(i.data.id) - had
+	await check("huit objets demandes, huit objets recus (%d)" % won, won == 8)
+	flag("fige_fini", str(won))
 	await until("fini_hote1", 30.0)
 
 

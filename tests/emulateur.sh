@@ -131,7 +131,7 @@ fenetres() {
     case "$suite" in
       *enregistrer*) toucher "^(SAVE|Save|ENREGISTRER|Enregistrer)$" && break ;;
       *)
-        toucher "${suite##* }" && break
+        toucher "^${suite##* }\$" && break      # le nom seul : la loupe à côté cite aussi le fichier
         # le fichier n'est pas dans les récents : on va le chercher dans les téléchargements
         if [ "$essai" = 5 ]; then toucher "^(Show roots|Afficher les racines)$"; sleep 3; toucher "^(Downloads|Téléchargements)$"; fi ;;
     esac
