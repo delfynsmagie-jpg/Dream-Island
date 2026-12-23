@@ -228,6 +228,13 @@ func _garden() -> void:
 # --- décor --------------------------------------------------------------------------------------------------
 
 func _put(item: String, x: float, z: float, r: float, v := 0, slack := 1.6) -> bool:
+	if _try_put(item, x, z, r, v, slack) or _try_put(item, x, z, r + 45.0, v, 4.0):
+		return true
+	print("SANS PLACE ", item, " ", snappedf(x, 0.1), " ", snappedf(z, 0.1))
+	return false
+
+
+func _try_put(item: String, x: float, z: float, r: float, v: int, slack: float) -> bool:
 	for ring in int(slack / 0.25) + 1:
 		for k in (1 if ring == 0 else 12):
 			var c := Vector2(x, z) + Vector2.from_angle(k * TAU / 12.0) * ring * 0.25
@@ -260,28 +267,30 @@ func _around(b: String, items: Array) -> void:
 
 
 func _decor() -> void:
-	_around("mairie", [["fontaine", 0.0, 6.6, 0], ["banc", -2.6, 5.4, 60], ["banc", 2.6, 5.4, -60], ["lampadaire", -3.4, 3.8, 0], ["lampadaire", 3.4, 3.8, 180], ["jardiniere", -1.9, 3.1, 0, 1], ["jardiniere", 1.9, 3.1, 0, 1], ["haie", -4.2, 1.5, 90], ["haie", -4.2, 0.4, 90], ["haie", 4.2, 1.5, 90], ["haie", 4.2, 0.4, 90]])
-	_around("boutique", [["caisse", 2.4, 2.9, 12], ["tonneau", -2.4, 2.9, 0], ["etal", 3.4, 4.4, -20, 1], ["lanterne_sol", -1.2, 3.2, 0], ["pancarte", -3.2, 3.6, 15], ["pot_fleurs", 1.4, 2.9, 0, 2]])
-	_around("cafe", [["table_mediterraneen", 2.4, 4.0, 0], ["chaise_mediterraneen", 1.6, 4.0, 90], ["chaise_mediterraneen", 3.2, 4.0, -90], ["table_mediterraneen", -2.6, 4.2, 0, 1], ["chaise_mediterraneen", -3.4, 4.2, 90, 1], ["chaise_mediterraneen", -1.8, 4.2, -90, 1], ["lampions", 0.0, 5.6, 0], ["corbeille_fruits", 3.8, 2.8, 0], ["barbecue", -4.2, 2.6, 30]])
-	_around("jardinerie", [["brouette", 3.2, 3.4, 40], ["epouvantail", -4.6, 5.0, 0], ["puits", 4.2, 4.6, 0], ["jardiniere", -1.8, 3.0, 0, 2], ["pot_soleil", 1.4, 2.9, 0], ["arche_fleurie", 0.0, 4.6, 0], ["nichoir", -3.6, 3.2, 0]])
-	_around("couture", [["statue_lune", 3.0, 3.6, -20], ["pot_fleurs", 1.5, 3.0, 0, 1], ["pot_fleurs", -1.5, 3.0, 0, 3], ["canape_luxe", -3.4, 4.4, 40], ["borne_etoile", 2.0, 4.6, 0], ["borne_etoile", -2.0, 4.8, 0]])
-	_around("port", [["barque_fleurie", 3.6, 3.6, 30], ["tonneau", -2.3, 3.0, 0], ["caisse", -3.0, 3.4, 20], ["telescope", 4.6, 1.4, 60], ["lampadaire", 2.2, 3.6, 0]])
-	_around("atelier", [["etabli", 3.0, 3.6, -15], ["table_souche", -3.0, 3.8, 0], ["tabouret_souche", -3.7, 3.4, 0], ["tabouret_souche", -2.3, 4.3, 0], ["brasero", 2.2, 5.2, 0], ["caisse", 3.8, 2.4, 30], ["totem", -4.2, 2.4, 20]])
-	_around("bibliotheque", [["banc", 2.8, 4.0, -150], ["pergola", -3.4, 4.6, 20], ["fauteuil_nuage", -3.2, 4.4, 160], ["pile_livres", 1.6, 3.0, 0], ["lampadaire", 1.8, 4.6, 0], ["bassin", 5.0, 2.4, 60]])
-	_around("salle_fetes", [["lampions", -2.6, 5.0, 0], ["lampions", 2.6, 5.0, 0], ["gramophone", 2.6, 3.5, -20], ["cerf_volant", -4.4, 3.4, 20], ["table_fantaisie", 0.0, 7.2, 0], ["chaise_fantaisie", -1.0, 7.2, 90], ["chaise_fantaisie", 1.0, 7.2, -90]])
-	_around("loisirs", [["toboggan", 3.4, 4.6, 20], ["balancoire", -3.4, 5.2, -10], ["bac_sable", 3.6, 7.6, 0], ["cheval_bascule", -1.9, 3.6, 30], ["portillon", 0.0, 6.6, 0]])
-	_around("musee", [["statue_etoile", 3.6, 5.0, -30], ["statue_etoile", -3.6, 5.0, 30], ["haie", 4.4, 3.6, 0], ["haie", -4.4, 3.6, 0], ["lampadaire", 2.4, 6.2, 0], ["globe", -2.4, 4.8, 0]])
-	_around("kiosque", [["banc", 3.6, 4.0, 200], ["banc", -3.6, 4.0, 160], ["moulin", 5.2, -2.0, -30], ["table_pique_nique", -5.0, 1.0, 20], ["nappe", 0.6, 6.2, 10], ["parasol", 1.6, 7.6, 0], ["hamac", -5.0, -3.0, 40]])
+	_around("mairie", [["fontaine", 0.0, 6.6, 0], ["banc", -2.6, 5.4, 60], ["banc", 2.6, 5.4, -60], ["lampadaire", -3.4, 3.8, 0], ["lampadaire", 3.4, 3.8, 180], ["jardiniere", -1.9, 3.1, 0, 1], ["jardiniere", 1.9, 3.1, 0, 1], ["haie", -4.2, 1.5, 90], ["haie", -4.2, 0.4, 90], ["haie", 4.2, 1.5, 90], ["haie", 4.2, 0.4, 90], ["mat_drapeau", -5.6, 4.8, 0], ["horloge_place", 5.6, 5.6, 0]])
+	_around("boutique", [["caisse", 2.4, 2.9, 12], ["tonneau", -2.4, 2.9, 0], ["etal", 3.4, 4.4, -20, 1], ["lanterne_sol", -1.2, 3.2, 0], ["pancarte", -3.2, 3.6, 15], ["pot_fleurs", 1.4, 2.9, 0, 2], ["cabine_telephone", 4.8, 2.2, 0]])
+	_around("cafe", [["table_mediterraneen", 2.4, 4.0, 0], ["chaise_mediterraneen", 1.6, 4.0, 90], ["chaise_mediterraneen", 3.2, 4.0, -90], ["table_mediterraneen", -2.6, 4.2, 0, 1], ["chaise_mediterraneen", -3.4, 4.2, 90, 1], ["chaise_mediterraneen", -1.8, 4.2, -90, 1], ["lampions", 0.0, 5.6, 0], ["corbeille_fruits", 3.8, 2.8, 0], ["barbecue", -4.2, 2.6, 30], ["velo_fleuri", 5.4, 3.2, 70], ["chariot_glaces", -5.6, 5.2, 30]])
+	_around("jardinerie", [["brouette", 3.2, 3.4, 40], ["epouvantail", -4.6, 5.0, 0], ["puits", 4.2, 4.6, 0], ["jardiniere", -1.8, 3.0, 0, 2], ["pot_soleil", 1.4, 2.9, 0], ["arche_fleurie", 0.0, 4.6, 0], ["nichoir", -3.6, 3.2, 0], ["serre", -6.6, 3.4, 20], ["ruche", 6.4, 3.0, -20], ["botte_foin", 5.6, 6.4, 30], ["charrette", -6.4, 7.0, 60]])
+	_around("couture", [["statue_lune", 3.0, 3.6, -20], ["pot_fleurs", 1.5, 3.0, 0, 1], ["pot_fleurs", -1.5, 3.0, 0, 3], ["canape_luxe", -3.4, 4.4, 40], ["borne_etoile", 2.0, 4.6, 0], ["borne_etoile", -2.0, 4.8, 0], ["buis_boules", 3.6, 2.6, 0], ["buis_boules", -3.6, 2.6, 0]])
+	_around("port", [["barque_fleurie", 3.6, 3.6, 30], ["tonneau", -2.3, 3.0, 0], ["caisse", -3.0, 3.4, 20], ["telescope", 4.6, 1.4, 60], ["lampadaire", 2.2, 3.6, 0], ["casiers", -6.2, 2.0, 20], ["ancre", -4.6, 3.4, 20]])
+	_around("atelier", [["etabli", 3.0, 3.6, -15], ["table_souche", -3.0, 3.8, 0], ["tabouret_souche", -3.7, 3.4, 0], ["tabouret_souche", -2.3, 4.3, 0], ["brasero", 2.2, 5.2, 0], ["caisse", 3.8, 2.4, 30], ["totem", -4.2, 2.4, 20], ["reserve_buches", 5.4, 3.2, -30]])
+	_around("bibliotheque", [["banc", 2.8, 4.0, -150], ["pergola", -3.4, 4.6, 20], ["fauteuil_nuage", -3.2, 4.4, 160], ["pile_livres", 1.6, 3.0, 0], ["lampadaire", 1.8, 4.6, 0], ["bassin", 5.0, 2.4, 60], ["cabane_livres", -1.6, 3.4, 0]])
+	_around("salle_fetes", [["lampions", -2.6, 5.0, 0], ["lampions", 2.6, 5.0, 0], ["gramophone", 2.6, 3.5, -20], ["cerf_volant", -4.4, 3.4, 20], ["table_fantaisie", 0.0, 7.2, 0], ["chaise_fantaisie", -1.0, 7.2, 90], ["chaise_fantaisie", 1.0, 7.2, -90], ["champignon_geant", 5.0, 5.4, 0], ["champignon_geant", -5.2, 5.6, 0, 1]])
+	_around("loisirs", [["toboggan", 3.4, 4.6, 20], ["balancoire", -3.4, 5.2, -10], ["bac_sable", 3.6, 7.6, 0], ["cheval_bascule", -1.9, 3.6, 30], ["portillon", 0.0, 6.6, 0], ["trampoline", -6.4, 3.4, 0], ["tourniquet", 0.2, 9.8, 0], ["bascule", 6.4, 5.0, 20], ["but_foot", -6.2, 9.0, 40], ["panier_basket", 6.6, 9.0, -30], ["marelle", 1.8, 4.8, 10], ["quilles", -2.6, 8.8, 0], ["cible", 5.4, 2.6, -20]])
+	_around("musee", [["statue_etoile", 3.6, 5.0, -30], ["statue_etoile", -3.6, 5.0, 30], ["haie", 4.4, 3.6, 0], ["haie", -4.4, 3.6, 0], ["lampadaire", 2.4, 6.2, 0], ["globe", -2.4, 4.8, 0], ["buis_spirale", 5.4, 4.8, 0], ["buis_spirale", -5.4, 4.8, 0], ["statue_renard", 0.0, 7.6, 0]])
+	_around("kiosque", [["banc", 3.6, 4.0, 200], ["banc", -3.6, 4.0, 160], ["moulin", 5.2, -2.0, -30], ["table_pique_nique", -5.0, 1.0, 20], ["nappe", 0.6, 6.2, 10], ["parasol", 1.6, 7.6, 0], ["hamac", -5.0, -3.0, 40], ["geode", -6.4, 4.6, 0], ["buis_lapin", 6.0, 6.0, 0]])
 	_around("gare", [["banc", 3.2, 3.8, 190], ["borne_etoile", -1.6, 3.6, 0], ["borne_etoile", 1.6, 3.6, 0], ["statue_lune", -4.6, 3.4, 20], ["lampadaire", -2.8, 4.6, 0]])
-	_around("garage", [["caisse", 2.9, 3.2, 14], ["borne_etoile", -1.7, 3.6, 0], ["borne_etoile", 1.7, 3.6, 0], ["lampadaire", 3.8, 4.4, 0], ["tonneau", -3.6, 2.6, 0]])
-	_around("chez_caramel", [["cerf_volant", 2.8, 2.6, -20], ["banc", -2.6, 3.6, 150]])
-	_around("chez_praline", [["jardiniere", 2.2, 2.8, 0, 2], ["pot_fleurs", -2.0, 2.8, 0, 1], ["arche_fleurie", 0.0, 4.4, 0]])
-	_around("chez_truffe", [["statue_lune", 2.6, 3.0, -20], ["pot_soleil", -2.2, 2.8, 0], ["banc", 3.2, 4.6, 210]])
-	_around("chez_sirius", [["telescope", 2.6, 2.8, 30], ["lanterne_sol", -1.6, 2.8, 0], ["lanterne_sol", 1.4, 3.6, 0]])
-	_around("chez_colvert", [["bassin", 3.0, 3.2, 0], ["tonneau", -2.4, 2.4, 0], ["banc", -2.8, 4.0, 160]])
+	_around("garage", [["caisse", 2.9, 3.2, 14], ["borne_etoile", -1.7, 3.6, 0], ["borne_etoile", 1.7, 3.6, 0], ["lampadaire", 3.8, 4.4, 0], ["tonneau", -3.6, 2.6, 0], ["reverbere", -4.6, 4.4, 0]])
+	_around("chez_caramel", [["cerf_volant", 2.8, 2.6, -20], ["banc", -2.6, 3.6, 150], ["niche", 4.0, 1.6, -20], ["poulailler", -4.4, 2.2, 30]])
+	_around("chez_praline", [["jardiniere", 2.2, 2.8, 0, 2], ["pot_fleurs", -2.0, 2.8, 0, 1], ["arche_fleurie", 0.0, 4.4, 0], ["table_jardin", 3.8, 4.4, 0], ["chaise_jardin", 3.0, 4.4, 90], ["chaise_jardin", 4.6, 4.4, 270], ["treillis", -3.8, 2.8, 0]])
+	_around("chez_truffe", [["statue_lune", 2.6, 3.0, -20], ["pot_soleil", -2.2, 2.8, 0], ["banc", 3.2, 4.6, 210], ["bain_nordique", -4.2, 3.4, 30]])
+	_around("chez_sirius", [["telescope", 2.6, 2.8, 30], ["lanterne_sol", -1.6, 2.8, 0], ["lanterne_sol", 1.4, 3.6, 0], ["jardin_sable", 4.2, 4.0, 0], ["lanterne_pierre", -3.2, 3.4, 0], ["fontaine_bambou", 5.2, 2.0, 0]])
+	_around("chez_colvert", [["bassin", 3.0, 3.2, 0], ["tonneau", -2.4, 2.4, 0], ["banc", -2.8, 4.0, 160], ["bain_oiseaux", 4.8, 4.6, 0], ["coffre_tresor", -4.4, 2.6, 20]])
 	# plage
-	for q in [["chaise_longue", 29.6, 27.4, 40.0, 0], ["parasol", 30.8, 26.4, 0.0, 1], ["chaise_longue", 31.4, 25.2, 60.0, 1], ["chaise_longue", -34.0, 16.0, 260.0, 2], ["parasol", -35.0, 14.6, 0.0, 2], ["feu", 24.0, 31.0, 0.0, 0], ["rondin", 22.6, 31.6, 70.0, 0], ["rondin", 25.2, 32.0, 290.0, 0]]:
-		_put(q[0], q[1], q[2], q[3], q[4])
+	for q in [["chaise_longue", 29.6, 27.4, 40.0, 0], ["parasol", 30.8, 26.4, 0.0, 1], ["chaise_longue", 31.4, 25.2, 60.0, 1], ["chaise_longue", -34.0, 16.0, 260.0, 2], ["parasol", -35.0, 14.6, 0.0, 2], ["feu", 24.0, 31.0, 0.0, 0], ["rondin", 22.6, 31.6, 70.0, 0], ["rondin", 25.2, 32.0, 290.0, 0],
+			["phare", 34.0, 21.0, 0.0, 0], ["cabine_plage", 27.4, 25.6, 20.0, 0], ["cabine_plage", 26.0, 26.4, 20.0, 1], ["chateau_sable", 30.2, 29.4, 0.0, 0], ["ballon_plage", 28.6, 29.8, 0.0, 0], ["planche_surf", 28.2, 26.8, 30.0, 1],
+			["tente_camping", 20.4, 30.2, 60.0, 0], ["voile_ombrage", -36.0, 18.6, 80.0, 0], ["piscine", -33.4, 19.4, 0.0, 1]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 4.0)
 	# le long du chemin de la plage
 	for z in [6.5, 12.5, 19.5]:
 		_put("lampadaire", -11.4, z, 90.0)

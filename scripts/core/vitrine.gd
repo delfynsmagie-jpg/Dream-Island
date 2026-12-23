@@ -7,13 +7,13 @@ const SLOT := "_vitrine"
 
 ## pièces meublées : objet, x, z, angle, couleur, hauteur (au mur)
 const PIECES := {
-	"salon": {"papier": 8, "sol": 8, "m": [["tapis_scandinave", 0.0, 0.25, 0], ["canape_scandinave", 0.0, -1.75, 0], ["table_scandinave", 0.0, 0.2, 0], ["pouf", -1.35, 0.35, 90], ["pouf", 1.35, 0.35, 270, 1], ["cheminee", -1.7, -2.1, 26], ["bibliotheque_haute", 1.65, -2.15, -26], ["plante_reve", 2.35, 1.4, 0], ["horloge_pied", -2.4, 1.35, 70], ["tableau_mer", 0.95, -2.8, 0, 0, 1.75], ["tableau_montagne", -0.95, -2.8, 0, 0, 1.75], ["service_the", 0.0, 0.2, 0]]},
-	"cuisine": {"papier": 24, "sol": 3, "m": [["evier", -0.95, -2.0, 14], ["cuisiniere", 0.15, -2.1, 0], ["refrigerateur", 1.15, -1.85, -24], ["plan_travail", 1.95, -0.95, -60], ["table_mediterraneen", 0.1, 0.35, 0], ["chaise_mediterraneen", -0.75, 0.35, 90], ["chaise_mediterraneen", 0.95, 0.35, 270], ["corbeille_fruits", 0.1, 0.35, 0], ["tapis_rustique", 0.1, 0.35, 0]]},
-	"chambre": {"papier": 3, "sol": 12, "m": [["lit_fantaisie", -1.05, -1.0, 16], ["armoire_reve", 0.95, -1.8, -20], ["commode_fantaisie", 1.95, 0.55, -78], ["tapis_fantaisie", 0.3, 0.5, 0], ["lampe_fantaisie", -2.1, 0.45, 60], ["peluche", 0.35, 0.75, 0], ["boite_musique", 1.95, 0.55, -78], ["guirlande", -0.2, -2.4, 0, 0, 2.1]]},
-	"bain": {"papier": 23, "sol": 7, "m": [["baignoire", -0.9, -1.55, 18], ["lavabo", 0.75, -2.0, -14], ["toilettes", 1.75, -1.25, -48], ["porte_serviettes", -2.1, 0.1, 80], ["tapis_minimaliste", 0.2, 0.5, 0], ["monstera", 1.9, 0.75, 0], ["miroir_soleil", 0.55, -2.45, 0, 0, 1.85]]},
-	"bureau": {"papier": 13, "sol": 14, "m": [["bureau", -0.2, -1.55, 0], ["chaise_luxe", -0.2, -0.85, 180], ["etagere_luxe", 1.35, -1.75, -32], ["bibliotheque_haute", -1.6, -1.65, 36], ["globe", 1.9, 0.2, 0], ["machine_ecrire", -0.2, -1.55, 0], ["tapis_luxe", 0.1, 0.4, 0], ["chevalet", 1.5, 0.95, -40], ["lampe_luxe", -1.95, 0.55, 0]]},
-	"cave": {"papier": 14, "sol": 11, "m": [["tonneau", -2.1, -1.6, 0], ["tonneau", -1.5, -2.0, 0, 1], ["coffre", 0.0, -2.3, 0], ["piano", 1.4, -1.3, -30], ["tabouret_reve", 0.7, -0.4, 150], ["tapis_rustique", -0.3, 0.5, 0], ["gramophone", -2.3, 0.4, 80], ["bougies", 0.0, -2.3, 0], ["canape_rustique", -0.5, -0.6, 0]]},
-	"grenier": {"papier": 20, "sol": 0, "m": [["telescope", 1.5, -1.3, -30], ["lit_japonais", -1.6, -1.1, 18], ["tapis_reve", 0.2, 0.4, 0], ["pile_livres", 0.6, 0.6, 20], ["fauteuil_nuage", 0.0, -1.9, 0], ["cheval_bascule", 2.3, 0.5, -60], ["terrarium", 2.1, -0.4, 0], ["lampe_lune", -2.5, 0.6, 0], ["machine_ecrire", -0.8, 0.9, 20]]},
+	"salon": {"papier": 8, "sol": 8, "m": [["tapis_scandinave", 0.0, 0.25, 0], ["canape_angle", 0.0, -1.65, 0, 1], ["table_basse", 0.0, 0.15, 0], ["fauteuil_club", 1.36, 0.28, 270, 2], ["coussins", -1.23, 0.44, 90, 1], ["cheminee", -1.89, -2.01, 34], ["bibliotheque_haute", 1.75, -2.1, -28], ["lampadaire_arc", 1.32, -1.17, 180], ["horloge_pied", -2.4, 1.35, 70], ["monstera", 2.35, 1.4, 0], ["bocal_poisson", 0.25, 0.15, 0], ["cadres_photos", 1.08, -2.8, -16, 0, 1.75], ["tableau_mer", -1.0, -2.82, 15, 0, 1.75]]},
+	"cuisine": {"papier": 24, "sol": 3, "m": [["evier", -0.9, -1.94, 14], ["cuisiniere", 0.15, -2.1, 0], ["refrigerateur", 1.15, -1.85, -24], ["plan_travail", 1.95, -0.95, -60], ["table_mediterraneen", 0.1, 0.35, 0], ["chaise_mediterraneen", -0.75, 0.35, 90], ["chaise_mediterraneen", 0.95, 0.35, 270], ["corbeille_fruits", -0.08, 0.25, 0], ["grille_pain", 0.3, 0.48, 10, 1], ["tapis_rustique", 0.1, 0.35, 0], ["micro_ondes", 1.83, -1.2, -60], ["machine_cafe", 2.12, -0.65, -60], ["plante_suspendue", -0.94, -2.27, 19, 0, 1.75]]},
+	"chambre": {"papier": 3, "sol": 12, "m": [["lit_fantaisie", -1.0, -0.94, 16], ["armoire_reve", 0.95, -1.8, -20], ["coiffeuse", 1.95, 0.35, -78, 3], ["tapis_nuage", 0.3, 0.5, 0], ["table_nuit", -2.05, -0.75, 60], ["lampe_bulles", -2.05, -0.75, 0], ["nounours", -0.04, -1.77, 0], ["boule_facettes", -2.0, 0.75, 0], ["attrape_reves", -1.22, -2.16, 26, 0, 1.75], ["guirlande_lumineuse", 1.14, -2.19, -24, 0, 2.1]]},
+	"bain": {"papier": 23, "sol": 7, "m": [["baignoire", -0.9, -1.55, 18], ["lavabo", 0.55, -2.05, -8], ["douche", 1.5, -1.45, -38], ["toilettes", 2.0, -0.3, -80], ["machine_laver", -2.05, 0.05, 80], ["panier_linge", -1.75, 0.75, 60], ["tapis_nuage", 0.2, 0.5, 0, 1], ["porte_serviettes", 1.85, 0.85, -80], ["miroir_soleil", 0.88, -2.29, -18, 0, 1.85]]},
+	"bureau": {"papier": 13, "sol": 14, "m": [["table_moderne", -0.2, -1.55, 0, 1], ["chaise_bureau", -0.2, -0.85, 180, 1], ["ordinateur", -0.2, -1.6, 0], ["machine_ecrire", 1.95, -0.5, -70], ["etagere_luxe", 1.35, -1.75, -32], ["bibliotheque_haute", -1.6, -1.65, 36], ["globe", 1.9, 0.2, 0], ["tapis_luxe", 0.1, 0.4, 0], ["chevalet", 1.5, 0.95, -40], ["lampe_luxe", -1.95, 0.55, 0], ["malle_voyage", -1.9, -0.4, 80], ["carte_tresor", -1.02, -2.24, 21, 0, 1.75], ["gouvernail", 0.94, -2.27, -19, 0, 1.75]]},
+	"cave": {"papier": 14, "sol": 11, "m": [["borne_arcade", -2.2, -1.5, 45], ["flipper", -1.35, -1.95, 22], ["distributeur_bonbons", -0.55, -2.5, 0], ["bar", 1.55, -1.75, -30], ["tabouret_bar", 1.1, -1.25, 150], ["tabouret_bar", 1.7, -0.95, 150], ["billard", -1.2, 0.1, 90, 1], ["baby_foot", 1.35, 0.55, 90], ["boule_facettes", 2.75, -0.5, 0], ["television", 0.45, -2.45, 0], ["neon_etoile", -1.23, -2.75, 19, 0, 1.8], ["affiche_cinema", 1.32, -2.72, -20, 0, 1.6]]},
+	"grenier": {"papier": 20, "sol": 0, "m": [["lits_superposes", -1.75, -1.19, 24], ["tipi", 1.95, -1.15, -24], ["tapis_soleil", 0.1, 0.45, 0], ["petit_train", 0.1, 0.45, 0], ["maison_poupee", 0.75, -2.35, -8], ["nounours", -0.3, -2.1, 0], ["robot", 1.15, 0.55, -40], ["cheval_bascule", 2.5, 0.5, -60], ["arbre_chat", -2.6, 0.35, 70], ["batterie", 1.79, 1.28, -50], ["guitare", -2.0, 1.2, 50], ["lampe_lune", -0.95, 0.9, 0]]},
 }
 
 
@@ -85,7 +85,10 @@ static func prepare() -> void:
 		room.sol = PIECES[p].sol
 		room.poses = {}
 		for m: Array in PIECES[p].m:
-			Monde.poser(room.poses, s.world, m[0], m[1], m[2], m[3], int(m[4]) if m.size() > 4 else 0, float(m[5]) if m.size() > 5 else 0.0)
+			var top := Poses.support_in(room.poses, m[0], Vector2(m[1], m[2]))      # un petit objet se pose sur le meuble du dessous
+			var id := Monde.poser(room.poses, s.world, m[0], m[1], m[2], m[3], int(m[4]) if m.size() > 4 else 0, float(m[5]) if m.size() > 5 else (0.0 if top.is_empty() else float(top[1])))
+			if not top.is_empty():
+				room.poses[id]["s"] = top[0]
 	Clock.day = 3
 	Clock.hour = 10.0
 	s.day = 3

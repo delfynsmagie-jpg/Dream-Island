@@ -389,11 +389,16 @@ static func widest() -> float:
 
 func support_at(item: String, c: Vector2, ignore := "") -> Array:
 	## Meuble sous un petit objet : [numéro, hauteur], ou vide si l'on pose par terre.
+	return support_in(store, item, c, ignore)
+
+
+static func support_in(list: Dictionary, item: String, c: Vector2, ignore := "") -> Array:
+	## La même règle, sur n'importe quelle liste d'objets posés.
 	if not Db.items[item].get("petit", false):
 		return []
 	var far := widest()
-	for id in store:
-		var p: Dictionary = store[id]
+	for id in list:
+		var p: Dictionary = list[id]
 		if absf(float(p.x) - c.x) > far or absf(float(p.z) - c.y) > far or id == ignore or not Db.items.has(p.i):
 			continue
 		var it: Dictionary = Db.items[p.i]
