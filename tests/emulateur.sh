@@ -211,6 +211,14 @@ duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène
     if adb logcat -d | grep -q "PARCOURS_FINI"; then fini=oui; break; fi
     if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; break; fi
   done
+  if [ "$fini" != oui ]; then
+    # de quoi comprendre sans télécharger les captures : la mémoire, la fin des deux journaux, la première erreur en entier
+    note "mémoire de la machine : $(free -m | awk '/Mem/ {print $3 " Mo pris sur " $2}') ; charge $(cut -d' ' -f1-3 /proc/loadavg)"
+    adb logcat -d | grep -iE "lowmemorykiller|am_kill|am_crash|Fatal signal|ANR in" | grep -i "$ESSAI\|lowmemory" | tail -5
+    adb logcat -d | grep -oE "\[(hote|ami)1\].*" | tail -8
+    grep -aE "^\[(hote|ami)1\]" "$dossier/ordinateur.txt" | tail -8
+    grep -a -A4 -m1 "SCRIPT ERROR" "$dossier/ordinateur.txt"
+  fi
   wait $pc
   touch $COMMUN/.stop
   wait $relai

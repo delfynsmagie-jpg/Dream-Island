@@ -228,6 +228,7 @@ func hote_base() -> void:
 	flag("hote_place")
 	await until("ami_place")
 	await pause(0.5)
+	await real_wait(func(): return a.visible and a.pos2().distance_to(Vector2(-5.6, 1.6)) < 0.35, 4.0)      # son téléphone peut peiner
 	await check("on le voit au bon endroit (%s)" % a.pos2(), a.visible and a.pos2().distance_to(Vector2(-5.6, 1.6)) < 0.35)
 	await shot("deux_sur_l_ile")
 	# il marche : la position suit
