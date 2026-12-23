@@ -2666,7 +2666,7 @@ func e_fetes() -> void:
 	await check("six lanternes allumees", Evenements.progress(main.events.here) == 6)
 	var h: Villager = main.folk.all[Evenements.host(main.events.here)]
 	var had := Jeu.stored("souvenir_lanternes")
-	main.player.teleport(h.pos2() + Vector2(0.9, 0.7), (h.pos2() - main.player.pos2()).normalized())
+	main.player.teleport(Vector2(main.walk.nearest_free(h.pos2() + Vector2(0.9, 0.7))), (h.pos2() - main.player.pos2()).normalized())      # l'hôte peut être sur un pont
 	await pause(0.5)
 	await catch_up(h)
 	await act()
