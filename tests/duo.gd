@@ -2034,7 +2034,17 @@ func hote_hasard() -> void:
 		await check("l'ami est toujours la (tour %d)" % turn, main.share.company())
 		await until("pause%d" % turn, 120.0)
 		await give_digest("hasard%d" % turn)
-	flag("fin")
+	# l'hôte revient au menu : on lui demande confirmation, puis l'ami rentre chez lui
+	await wait(playing, 10.0)
+	main._open_settings()
+	await pause(0.7)
+	await press_text("Partie")
+	await pause(0.4)
+	await press_text("Retour à l'écran titre")
+	await pause(0.6)
+	await check("revenir au menu demande confirmation", main.share.company() and main.mode != Main.Mode.TITRE and button(func(b: Bouton) -> bool: return b.text.begins_with("Toucher encore : tes amis")) != null)
+	await press_text("Toucher encore : tes amis rentreront")
+	await check("puis l'hote est au titre", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 	await until("fini_ami1", 90.0)
 
 
@@ -2054,6 +2064,4 @@ func ami_hasard() -> void:
 		await check("toujours chez l'ami (tour %d)" % turn, main.share.role == "ami" and main.share.stage == "joue")
 		flag("pause%d" % turn)
 		await compare("hasard%d" % turn)
-	await until("fin")
-	main.share.go_back()
-	await check("de retour", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
+	await check("l'hote s'en va : de retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))

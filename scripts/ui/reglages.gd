@@ -15,7 +15,7 @@ const AIDE := [
 	["Je veux changer de téléphone", "Réglages, Partie : « Copier ma partie », envoie-toi le fichier, puis « Reprendre une copie » sur le nouveau."],
 ]
 
-var company := ""                    ## partie à plusieurs : ce que l'on demande de confirmer avant de revenir au titre
+var company := func() -> bool: return false     ## vrai quand des amis sont sur l'île : on fait confirmer avant de les renvoyer
 var in_game := true
 
 var _tabs: VBoxContainer
@@ -106,13 +106,13 @@ func _fill() -> void:
 			_text("Pas de compte à créer : ta partie s'enregistre toute seule sur ce téléphone, toutes les minutes et quand tu quittes. Une copie de secours est gardée à côté.")
 			if in_game:
 				var b := Bouton.pill("Retour à l'écran titre", Style.LAVANDE, "maison", 26)
-				var sure := [company == ""]
+				var sure := [false]
 				b.pressed.connect(func() -> void:
-					if sure[0]:
+					if sure[0] or not company.call():
 						quit_to_title.emit()
 						return
 					sure[0] = true
-					b.set_text(company)
+					b.set_text("Toucher encore : tes amis rentreront")
 					Son.play("refus", -6.0))
 				_list.add_child(b)
 			_copies()
