@@ -44,7 +44,7 @@ func go(v: String) -> void:
 	body.add_child(_page)
 	_list = null
 	_status = null
-	heading = {"creer": "Créer une île privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "appel": "On frappe à la porte…", "hote": "Mon île est ouverte", "ami": "Chez %s" % share.host_name, "carnet": "Mes amis"}.get(v, "Multijoueur local")
+	heading = {"creer": "Créer une île privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "appel": "On frappe à la porte…", "hote": "Mon île est ouverte", "ami": "Chez %s" % share.host_name, "carnet": "Mes amis", "jeux": "Jouer ensemble"}.get(v, "Multijoueur local")
 	if v != "rejoindre" and share.role == "":
 		share.search.stop()
 	call("_page_" + v)
@@ -52,6 +52,8 @@ func go(v: String) -> void:
 
 
 func _on_changed() -> void:
+	if view == "jeux" and share.company():
+		return
 	if view in ["hote", "ami"] or share.role == "hote":
 		go("hote" if share.role == "hote" else ("ami" if share.role == "ami" and share.stage == "joue" else "accueil"))
 
@@ -209,12 +211,26 @@ func _on_found() -> void:
 	_layout()
 
 
+static func read_address(t: String) -> Array:
+	## « 192.168.1.20 » ou « 192.168.1.20:47557 » : [adresse, porte], ou rien si ce n'en est pas une.
+	var ip := t.strip_edges().get_slice(":", 0)
+	var p := t.strip_edges().get_slice(":", 1) if t.contains(":") else str(Protocole.PORT)
+	if not ip.is_valid_ip_address() or ip.count(".") != 3 or not p.is_valid_int() or int(p) < 1024 or int(p) > 65535 or t.count(":") > 1:
+		return []
+	return [ip, int(p)]
+
+
+static func write_address(ip: String, port: int) -> String:
+	return ip if port == Protocole.PORT else "%s:%d" % [ip, port]
+
+
 func _by_hand() -> void:
 	## Certains Wi-Fi empêchent les téléphones de se voir : l'hôte dicte son adresse.
-	var p := SaisiePanel.new("Adresse de l'île", "", "192.168.1.20", 15, "Elle est écrite sur l'écran de ton ami, sous le code.")
-	p.check = func(t: String) -> String: return "" if t.is_valid_ip_address() and t.count(".") == 3 else "Une adresse ressemble à 192.168.1.20"
+	var p := SaisiePanel.new("Adresse de l'île", "", "192.168.1.20", 21, "Elle est écrite sur l'écran de ton ami, sous le code.")
+	p.check = func(t: String) -> String: return "" if not read_address(t).is_empty() else "Une adresse ressemble à 192.168.1.20"
 	p.written.connect(func(t: String) -> void:
-		_found = {"nom": "L'île à cette adresse", "hote": "", "adresse": t, "port": Protocole.PORT}
+		var a := read_address(t)
+		_found = {"nom": "L'île à cette adresse", "hote": "", "adresse": a[0], "port": a[1]}
 		_digits = ""
 		go("code"))
 	add_child(p)
@@ -300,9 +316,11 @@ func _page_hote() -> void:
 	_page.add_child(boxes)
 	_text("Donne ce code à tes amis", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
 	var ip := Recherche.addresses()
-	var where := "Adresse de secours : %s" % ip[0] if not ip.is_empty() else "Pas de Wi-Fi : active le partage de connexion d'un des téléphones"
+	var where := "Adresse de secours : %s" % write_address(ip[0], share.link.port) if not ip.is_empty() else "Pas de Wi-Fi : active le partage de connexion d'un des téléphones"
 	_text(where + "\nChez eux : Multijoueur local, puis Rejoindre une île.", Vector2(4, 170), 430, 21).name = "Ou"
 	_button("Fermer", "Fermer l'île", Style.CORAIL, "fermer", _ask_close, 25)
+	if share.company():
+		_button("Jeux", "Jouer ensemble", Style.MENTHE, "coupe", func() -> void: go("jeux"), 25)
 	var sc := Panneau.scroll()
 	sc.name = "Defilement"
 	_page.add_child(sc)
@@ -374,6 +392,32 @@ func _ask_close() -> void:
 			share.close()
 			go("accueil"))
 	add_child(q)
+
+
+# --- jouer ensemble ----------------------------------------------------------------------------------------------------------------------------
+
+func _page_jeux() -> void:
+	_text("Tes amis reçoivent une invitation, et ceux qui veulent jouent. Chacun garde ce qu'il gagne.", Vector2(4, 0), body.size.x - 8, 23).name = "Aide"
+	var g := GridContainer.new()
+	g.name = "Grille"
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 14)
+	_page.add_child(g)
+	var cols := [Style.SOLEIL, Style.CIEL, Style.CORAIL, Style.LAVANDE]
+	for k: String in JeuxAmis.GAMES:
+		var d: Dictionary = JeuxAmis.GAMES[k]
+		var t := Tuile.new(Vector2(500, 170), d.nom, d.texte, Style.icon(d.icone), cols[g.get_child_count()])
+		t.set_meta("id", k)
+		t.on = share.company()
+		t.pressed.connect(func() -> void:
+			if not share.company():
+				Son.play("refus", -8.0)
+				return
+			close()
+			share.main.games.propose.call_deferred(k))
+		g.add_child(t)
+	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("hote"), 25).ink = Style.NUIT
 
 
 # --- chez un ami ---------------------------------------------------------------------------------------------------------------------------
@@ -475,8 +519,17 @@ func _layout() -> void:
 			f.position = Vector2(0, s.y - f.size.y)
 			if view == "hote":
 				_page.get_node("Chiffres").position = Vector2(2, 42)
+				var j := _page.get_node_or_null("Jeux") as Bouton
+				if j:
+					j.position = Vector2(0, f.position.y - j.size.y - 14.0)
 			_page.get_node("Defilement").position = Vector2(480, 0)
 			_page.get_node("Defilement").size = Vector2(s.x - 480, s.y)
+		"jeux":
+			help.size.x = s.x - 8
+			var g := _page.get_node("Grille") as GridContainer
+			g.position = Vector2(0, 48)
+			for t: Tuile in g.get_children():
+				t.custom_minimum_size = Vector2((s.x - 14.0) * 0.5, 170)
 		"carnet":
 			help.size.x = s.x - 8
 			_page.get_node("Defilement").position = Vector2(0, 78)

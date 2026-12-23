@@ -113,7 +113,7 @@ func _ready() -> void:
 	add_child(_title)
 	_modes = HBoxContainer.new()
 	_modes.add_theme_constant_override("separation", 8)
-	_modes.visible = not chantier.main.inside
+	_modes.visible = not chantier.main.inside and chantier.fence.is_empty()
 	add_child(_modes)
 	_status = PanelContainer.new()
 	_status.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.80), 22, 12, 0))
@@ -124,7 +124,7 @@ func _ready() -> void:
 	resized.connect(_layout)
 	chantier.state_changed.connect(_refresh)
 	Jeu.inventory_changed.connect(_fill)
-	show_tab("mobilier" if not chantier.main.inside else "siege")
+	show_tab("malle" if not chantier.fence.is_empty() else ("mobilier" if not chantier.main.inside else "siege"))
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
 
@@ -136,6 +136,8 @@ func _disc(ic: String, col: Color, ink: Color, f: Callable, d := 84.0) -> Bouton
 
 
 func tabs() -> Array:
+	if not chantier.fence.is_empty():
+		return [["malle", String(chantier.fence.nom), "coffre"]]
 	var l: Array = IN if chantier.main.inside else OUT[job]
 	# chez un ami, on arrange et on modèle ; ce qui se paie reste son affaire
 	return l.filter(func(t: Array) -> bool: return t[0] not in ["papier", "sol", "pont"]) if Jeu.guest() else l
@@ -254,7 +256,9 @@ func _fill() -> void:
 					chantier.start(id)
 					_hint_item(id), id)
 				c.count = Jeu.in_stock(id)
-			if ids.is_empty():
+			if ids.is_empty() and tab == "malle":
+				empty = "Ta malle est vide : tout est posé. Touche un objet pour le déplacer."
+			elif ids.is_empty():
 				empty = "Rien de ce genre dans ta réserve. Fabrique, achète, ou touche un objet posé." if not Jeu.guest() else "Rien de ce genre dans la réserve de %s. Touche un objet posé pour le déplacer." % chantier.main.share.host_name
 	if empty != "":
 		var l := Style.label(empty, 24, Style.NUIT_DOUX)
@@ -268,6 +272,8 @@ static func _rank(b: String) -> int:
 
 
 func _fits(it: Dictionary) -> bool:
+	if tab == "malle":
+		return true
 	if it.type in ["plant", "pousse"]:
 		return tab == "nature" and not chantier.main.inside
 	if it.type != "meuble" or not CATS.get(tab, []).has(it.cat):

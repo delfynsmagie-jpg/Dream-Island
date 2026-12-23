@@ -125,6 +125,9 @@ func poll() -> void:
 				if hosting:
 					_adopt(p, _next)
 					_next += 1
+				# ENet peut jeter des messages rapides de lui-même quand le délai s'allonge (Wi-Fi capricieux, téléphone
+				# qui peine). Les nôtres sont petits, et chacun remplace le précédent : on les laisse tous partir.
+				p.throttle_configure(5000, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
 				joined.emit(int(p.get_meta("id", 0)))
 			ENetConnection.EVENT_DISCONNECT:
 				var id := int((ev[1] as ENetPacketPeer).get_meta("id", 0))

@@ -141,6 +141,7 @@ func close(text := "") -> void:
 		link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.FERMEE}, friends.keys())
 		link.flush()
 	_trades.cancel_all()
+	main.games.leave()
 	link.close(Protocole.Raison.FERMEE)
 	search.stop()
 	for id in friends.keys():
@@ -221,7 +222,7 @@ func _guest_frame(delta: float) -> void:
 			if _state_t <= 0.0:
 				_state_t = STATE_EVERY
 				link.send(1, Protocole.M.MOI, Protocole.write_state(my_state()), Protocole.Voie.VIVE)
-			if Jeu.right() >= Protocole.Droit.RAMASSER:
+			if Jeu.right() >= Protocole.Droit.RAMASSER or main.games.step == "deco":
 				var all := Rustine.names(Jeu.visite, false)
 				var out := {}
 				if _soon:
@@ -473,6 +474,7 @@ func _say_bye(id: int) -> void:
 	var f: Dictionary = friends[id]
 	var was: bool = f.etat == "joue"
 	_trades.drop(id)
+	main.games.drop(id)
 	_forget_friend(id)
 	friends.erase(id)
 	_nonce.erase(id)
@@ -550,6 +552,8 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 			_relay_effect(id, Protocole.text(d.get("g"), 12), Protocole.text(d.get("id"), 24))
 		Protocole.M.TROC:
 			_trades.host_hears(id, Protocole.dict(data))
+		Protocole.M.JEU:
+			main.games.host_hears(id, Protocole.dict(data))
 
 
 func _greet(id: int, d: Dictionary) -> void:
@@ -761,7 +765,8 @@ func _receive_work(id: int, data: Variant) -> void:
 	var no := {}
 	for s: String in patch.keys():
 		for k: String in patch[s].keys():
-			if not _allowed(f, s, k, patch[s][k]):
+			var lent := main.games.lent(id, k, patch[s][k]) if s == "poses" else -1
+			if lent == 0 or lent < 0 and not _allowed(f, s, k, patch[s][k]):
 				no.get_or_add(s, []).append(k)
 				patch[s].erase(k)
 	var bill := _bill(patch)
@@ -829,8 +834,8 @@ func _bill(patch: Dictionary) -> Dictionary:
 
 
 func _item_of(s: String, o: Variant) -> String:
-	if not o is Dictionary or o.is_empty():
-		return ""
+	if not o is Dictionary or o.is_empty() or o.has("pret"):
+		return ""                        # rien, ou un objet prêté : il ne vient pas de la réserve
 	return o.i if s == "poses" or s.begins_with("piece:") else main.chantier.item_of(Chantier._kind_of_list(s), o)
 
 
@@ -1112,6 +1117,7 @@ func _guest_hears(kind: int, data: Variant) -> void:
 			if friends.has(id):
 				main.hud.toast("%s a repris la mer" % friends[id].nom, Style.icon("ancre"))
 				_trades.drop(id)
+				main.games.drop(id)
 				_forget_friend(id)
 				friends.erase(id)
 				_tell()
@@ -1135,6 +1141,9 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				main.pickups.echo(Protocole.text(d.get("g"), 12), Protocole.text(d.get("id"), 24), a.global_position)
 		Protocole.M.TROC:
 			_trades.guest_hears(d)
+		Protocole.M.JEU:
+			if stage == "joue":
+				main.games.hears(1, d)
 
 
 func _hear_patch(d: Dictionary) -> void:
@@ -1179,7 +1188,7 @@ func _hear_right(level: int, reserve: Dictionary) -> void:
 	Jeu.visite.erase("reserve")
 	if level >= Protocole.Droit.CONSTRUIRE:
 		Jeu.visite["reserve"] = _clean_reserve(reserve)
-	elif main.chantier.active:
+	elif main.chantier.active and main.chantier.fence.is_empty():
 		main.chantier.close()
 	_patch.learn(Rustine.names(Jeu.visite, false), _read)
 	main.refresh_action()
@@ -1317,6 +1326,7 @@ func _lost() -> void:
 func _reach_again() -> void:
 	## Coupure en pleine partie (tunnel, écran éteint…) : on frappe à nouveau à la porte, sans rien dire au joueur trop vite.
 	stage = "retour"
+	main.games.leave()
 	_call.t = QUIET / 5.0
 	_call.essais = 0
 	main.hud.hint("La liaison a sauté. On retente…", QUIET)

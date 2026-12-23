@@ -33,6 +33,9 @@ var _stroke_box := Rect2()
 var _dirty := false
 
 
+var fence := {}                      ## concours : {c: centre, r: rayon, qui: numéro du joueur, nom: thème}
+
+
 func _setup() -> void:
 	add_child(focus)
 	_node = MeshInstance3D.new()
@@ -80,6 +83,8 @@ func poses() -> Poses:
 
 func allowed() -> String:
 	## Peut-on construire ici et maintenant ? « » si oui.
+	if not fence.is_empty():
+		return "Le concours se passe dehors" if main.inside else ""
 	if not Jeu.open("construire"):
 		return "Le mode construction s'ouvre au niveau %d" % int(Db.cles.construire)
 	if Jeu.dream():
@@ -114,6 +119,8 @@ func open(tab := "") -> bool:
 	main.hud.set_visible_hud(false)
 	Son.play("ui_ouvrir", -4.0)
 	focus.global_position = main.player.global_position if not main.inside else Interieur.ORIGIN + Vector3(0, 0, 0.1)
+	if not fence.is_empty():
+		focus.global_position = main.world.ground_pos(fence.c.x, fence.c.y)
 	main.cam.start_free(focus, main.inside)
 	ui = ChantierUI.new()
 	ui.chantier = self
@@ -596,6 +603,8 @@ func _place() -> void:
 func why() -> String:
 	## Raison pour laquelle on ne peut pas valider ici, ou « ».
 	var id: String = ghost.get("id", "")
+	if not fence.is_empty() and Vector2(ghost.x, ghost.z).distance_to(fence.c) > float(fence.r):
+		return "C'est hors de ton coin"
 	match ghost.genre:
 		"meuble":
 			return poses().check(ghost.item, ghost.x, ghost.z, ghost.r, id, ghost.h)
@@ -734,6 +743,8 @@ func confirm() -> bool:
 			rec["i"] = ghost.item
 			rec["v"] = ghost.v
 			rec["h"] = snappedf(ghost.h, 0.01)
+			if not fence.is_empty():
+				rec["pret"] = int(fence.qui)
 			if ghost.has("s"):
 				rec["s"] = ghost.s
 			else:
@@ -775,7 +786,7 @@ func confirm() -> bool:
 		_hide(list, id)
 	src[id] = rec
 	var picked := 0
-	if not main.inside and (ghost.genre == "batiment" or ghost.genre == "meuble" and not Db.items[ghost.item].get("plat", false) and not Db.items[ghost.item].has("rang")):
+	if not main.inside and fence.is_empty() and (ghost.genre == "batiment" or ghost.genre == "meuble" and not Db.items[ghost.item].get("plat", false) and not Db.items[ghost.item].has("rang")):
 		picked = _store_flowers(Vector2(ghost.x, ghost.z), Batiments.half_of(ghost.item) if ghost.genre == "batiment" else Poses.half_of(Db.items[ghost.item]), deg_to_rad(ghost.r))
 	_show(list, id)
 	for k in riders:
@@ -811,7 +822,7 @@ func confirm() -> bool:
 	var at := _node.global_position
 	if not main.inside:
 		main.fx.burst("poussiere", at + Vector3(0, 0.1, 0), 5)
-	if fresh:
+	if fresh and fence.is_empty():
 		Jeu.stat("poses")
 		if ghost.genre == "fleur":
 			Jeu.stat("fleurs_plantees")
@@ -988,6 +999,11 @@ func tap(screen: Vector2) -> void:
 		return
 	var hit := find_at(screen)
 	if hit.is_empty():
+		return
+	if not fence.is_empty() and (hit[0] != "poses" or int(poses().store[hit[1]].get("pret", 0)) != int(fence.qui)):
+		Son.play("refus", -8.0)
+		if ui:
+			ui.say("Celui-là n'est pas dans ta malle")
 		return
 	if Jeu.guest() and hit[0] in ["batiments", "ponts"]:
 		Son.play("refus", -8.0)

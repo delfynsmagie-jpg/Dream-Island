@@ -49,6 +49,7 @@ var goals: Progres
 var travel: Voyages
 var town: Mairie
 var guide: Guide
+var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
 var share: Partage                   ## multijoueur local : l'île ouverte aux amis, ou la visite chez l'un d'eux
 var voile: Voile
 var hud: Hud
@@ -219,8 +220,9 @@ func _build_systems() -> void:
 	town = Mairie.new()
 	guide = Guide.new()
 	share = Partage.new()
+	games = JeuxAmis.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
+	for s: Systeme in [share, games, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -230,6 +232,8 @@ func load_island() -> void:
 	## (Re)construit tout ce que contient l'île affichée : sol, végétation, bâtiments, objets, ramassage.
 	for s in systems:
 		s.clear()
+	if share.role == "":
+		JeuxAmis.tidy(Jeu.monde)
 	pickups.clear()
 	nature.clear()
 	batiments.clear()

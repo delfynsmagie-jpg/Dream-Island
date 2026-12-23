@@ -287,6 +287,8 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 			o["s"] = String(v.s)
 		if v.has("off"):
 			o["off"] = bool(v.off)
+		if v.has("pret") and s == "poses":
+			o["pret"] = Protocole.num(v.pret, 1, 1 << 30, 1)      # objet prêté pendant un concours
 		if v.has("txt"):
 			o["txt"] = Protocole.text(v.txt, 80)
 		return o

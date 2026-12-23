@@ -142,7 +142,7 @@ relais() {
 }
 
 duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène
-  local tel=$1 ordi=$2 scene=$3 dossier=$OUT/$1_android
+  local tel=$1 ordi=$2 scene=$3 dossier=$OUT/$1_android_$3
   note "--- $scene : Android $tel, ordinateur $ordi"
   mkdir -p "$dossier"
   adb shell am force-stop $ESSAI
@@ -152,7 +152,7 @@ duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène
   if [ "$tel" = ami ]; then echo "ami $scene num=1 adresse=10.0.2.2 lent=5" | ecrire groupe.txt; else echo "hote $scene num=1 lent=5" | ecrire groupe.txt; fi
   relais &
   local relai=$!
-  XDG_DATA_HOME=/tmp/duo_donnees_$1 timeout 1500 godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 640x288 --max-fps 15 res://tests/duo.tscn -- \
+  XDG_DATA_HOME=/tmp/duo_donnees_$1_$3 timeout 1500 godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 640x288 --max-fps 15 res://tests/duo.tscn -- \
     role=$ordi num=1 commun=$COMMUN scene=$scene dossier=$PWD/$dossier/ordinateur lent=5 $([ "$ordi" = ami ] && echo adresse=127.0.0.1) > "$dossier/ordinateur.txt" 2>&1 &
   local pc=$!
   lancer $ESSAI
@@ -168,6 +168,7 @@ duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène
   adb logcat -d > "$dossier/logcat.txt"
   adb exec-out run-as $ESSAI tar -cf - files/captures > /tmp/captures.tar 2>/dev/null && tar -xf /tmp/captures.tar -C "$dossier" --strip-components=2
   { grep -oE "\[(hote|ami)1\].*" "$dossier/logcat.txt"; grep -oE "^\[(hote|ami)1\].*" "$dossier/ordinateur.txt"; } | tee "$dossier/parcours.txt" | grep -E "ECHEC|RESULTAT" | tee -a $OUT/appareil.txt
+  grep -h "liaison :" "$dossier/parcours.txt" | tee -a $OUT/appareil.txt
   [ "$fini" = oui ] || rate "le duo n'est pas allé au bout"
   grep -q "ECHEC" "$dossier/parcours.txt" && rate "$(grep -c "ECHEC" "$dossier/parcours.txt") échec(s) avec Android $tel"
   controler "$dossier/logcat.txt"
@@ -184,7 +185,10 @@ case $GROUPE in
     sleep 5
     note "porte du jeu : $(adb emu redir add udp:47556:47556 | tr -d '\r' | tail -1)"
     duo hote ami base
-    duo ami hote base ;;
+    # au tour de l'ordinateur d'ouvrir son île : il lui faut sa porte
+    adb emu redir del udp:47556 | tr -d '\r' | tail -1
+    duo ami hote base
+    duo ami hote atelier ;;
   *) parcours ;;
 esac
 note "bilan : $RATES problème(s)"

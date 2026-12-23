@@ -2033,6 +2033,7 @@ func e_fetes() -> void:
 	var had := Jeu.stored("souvenir_lanternes")
 	main.player.teleport(h.pos2() + Vector2(0.9, 0.7), (h.pos2() - main.player.pos2()).normalized())
 	await pause(0.5)
+	await catch_up(h)
 	await act()
 	await wait(func(): return main.box.is_open(), 5.0)
 	await talk_through(["Parle-moi de la fête"])

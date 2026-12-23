@@ -19,11 +19,39 @@ var _label: Label
 var _count := 0.0
 var _way: Array[Vector2] = []
 
+var friends := false                 ## course entre amis : l'hôte classe les arrivées
+var wheels := false                  ## course sur roues
+
 
 func start() -> void:
 	## Amène le joueur au départ puis lance le décompte.
 	if running or not Jeu.visite.is_empty():
 		return
+	friends = false
+	wheels = false
+	var way: Array[Vector2] = []
+	for p: Array in free_way():
+		way.append(Vector2(p[0], p[1]))
+	await _line_up(way, 0.0)
+
+
+func start_with(way: Array[Vector2], k: int, n: int, on_wheels: bool) -> void:
+	## Course entre amis : chacun sa place sur la ligne de départ.
+	if running or way.size() < 3:
+		return
+	friends = true
+	wheels = on_wheels
+	await _line_up(way, (k - (n - 1) * 0.5) * 0.95)
+
+
+func free_way() -> Array:
+	## Le parcours, en décalant vers l'endroit libre le plus proche un anneau tombé dans un mur.
+	return WAY.map(func(p: Vector2) -> Array:
+		var q := p if not main.walk.blocked(p, 0.35) else Vector2(main.walk.nearest_free(p))
+		return [snappedf(q.x, 0.01), snappedf(q.y, 0.01)])
+
+
+func _line_up(way: Array[Vector2], side: float) -> void:
 	if main.inside:
 		main._leave_room_now()
 	main.wheels.step_off()
@@ -31,12 +59,21 @@ func start() -> void:
 	main.mode = Main.Mode.CINEMATIQUE
 	main.player.locked = true
 	await main.voile.close(0.4)
-	_way.clear()
-	for p in WAY:
-		# un anneau tombé dans un mur se décale vers l'endroit libre le plus proche
-		_way.append(p if not main.walk.blocked(p, 0.35) else Vector2(main.walk.nearest_free(p)))
+	_way.assign(way)
 	_build()
-	main.player.teleport(_way[0] + Vector2(-0.6, -1.6), (_way[1] - _way[0]).normalized())
+	var ahead := (_way[1] - _way[0]).normalized()
+	var spot := _way[0] - ahead * 1.7 + ahead.orthogonal() * side
+	main.player.teleport(spot if not main.walk.blocked(spot, 0.2) else Vector2(main.walk.nearest_free(spot)), ahead)
+	if friends and main.games.step != "jeu":
+		# la partie s'est arrêtée pendant que l'on se plaçait
+		_clear_rings()
+		await main.voile.open(0.4)
+		main._start_controls()
+		return
+	if wheels:
+		var k := Vehicules.current()
+		main.player.mount(k if k != "" else "skateboard", Vehicules.color_of(k) if k != "" else 0)
+		main.wheels.refresh_button()
 	main.cam.yaw = atan2(-(_way[1] - _way[0]).x, -(_way[1] - _way[0]).y)
 	main.cam.dist = 7.6
 	main.cam.snap()
@@ -110,11 +147,16 @@ func _make_ui() -> void:
 	var b := Bouton.pill("Abandonner", Style.SABLE, "fermer", 22)
 	b.ink = Style.NUIT
 	b.name = "Stop"
-	b.pressed.connect(func() -> void: stop("Une autre fois !"))
+	b.pressed.connect(func() -> void:
+		if friends:
+			main.games.gave_up()
+		stop("Une autre fois !"))
 	_ui.add_child(b)
 
 
 func stop(text: String) -> void:
+	if running and wheels:
+		main.wheels.step_off()
 	running = false
 	_clear_rings()
 	if _ui:
@@ -142,6 +184,8 @@ func tick(delta: float) -> void:
 	if not running:
 		return
 	if main.inside:
+		if friends:
+			main.games.gave_up()
 		stop("La course s'arrête à la porte")
 		return
 	var s := _ui.size
@@ -168,16 +212,24 @@ func tick(delta: float) -> void:
 		Son.play("tic", -2.0, 1.0 + next * 0.05)
 		Settings.vibrate(20)
 		next += 1
+		if friends:
+			main.games.ring(next)
 		if next >= _way.size():
 			_finish()
 			return
 		_show()
-	if time > 180.0:
+	if time > 180.0 and not friends:
 		stop("Pause ! L'île est faite pour flâner aussi.")
 
 
 func _finish() -> void:
 	var t := time
+	if friends:
+		stop("")
+		main.player.avatar.play_action("happy")
+		main.player.avatar.set_expression("rieur", 3.0)
+		main.games.arrived(t)
+		return
 	var k := medal(t)
 	stop("")
 	var rec: Dictionary = Jeu.state.records

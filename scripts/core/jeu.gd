@@ -50,9 +50,13 @@ func right() -> int:
 	return int(visite.get("droit", 1)) if guest() else 3
 
 
+var malle = null                     ## objets prêtés pendant un concours : le chantier ne connaît plus qu'eux
+
 ## réserve où puise le mode construction : la sienne, ou celle de l'ami chez qui l'on construit
 var stock: Dictionary:
 	get:
+		if malle != null:
+			return malle
 		return visite.reserve if guest() and visite.has("reserve") else state.reserve
 
 

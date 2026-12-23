@@ -506,7 +506,7 @@ func _process(delta: float) -> void:
 		_shown_songes = want if _shown_songes < 0.0 or absf(want - _shown_songes) < 1.0 else lerpf(_shown_songes, want, 1.0 - exp(-delta * 9.0))
 		_songes.text = str(roundi(_shown_songes))
 		_level.queue_redraw()
-	_build.visible = Jeu.open("construire") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.CONSTRUIRE
+	_build.visible = Jeu.open("construire") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.CONSTRUIRE or Jeu.malle != null
 	if absf(_purse.position.x - (_clock.position.x + _clock.size.x + 12.0)) > 1.0:
 		_place_purse()
 	if _fps.visible:

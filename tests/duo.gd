@@ -52,6 +52,53 @@ func log_line(s: String) -> void:
 	print("[%s%d] " % [role, num], s)
 
 
+func _where() -> String:
+	return address if address != "" else "127.0.0.1"
+
+
+# --- santé de la liaison : états reçus, silences, images trop longues ----------------------------------------------
+
+var _heard := 0
+var _heard_at := 0
+var _heard_t := -1.0
+var _gap := 0
+var _frame := 0
+var _frame_at := 0
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if _frame_at > 0:
+		_frame = maxi(_frame, now - _frame_at)
+	_frame_at = now
+	var a := friend() if main and main.share else null
+	if a == null or a._buf.is_empty():
+		_heard_at = 0
+		return
+	var t: float = a._buf[-1][0]
+	if t != _heard_t:
+		if _heard_at > 0:
+			_gap = maxi(_gap, now - _heard_at)
+		_heard_t = t
+		_heard_at = now
+		_heard += 1
+
+
+func health() -> String:
+	var l: Liaison = main.share.link
+	var p: ENetPacketPeer = l._peers.values()[0] if l._peers.size() > 0 else null
+	var out := "liaison : %d etats recus, plus long silence %d ms, dernier il y a %d ms, image la plus longue %d ms" % [_heard, _gap, Time.get_ticks_msec() - _heard_at if _heard_at > 0 else -1, _frame]
+	if p and p.is_active():
+		out += ", aller-retour %d ms, perte %.1f %%, frein %d/32" % [p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME), p.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / 655.36, p.get_statistic(ENetPacketPeer.PEER_PACKET_THROTTLE)]
+	return out
+
+
+func check(what: String, cond: bool) -> bool:
+	if not cond and main and main.share and main.share.role != "":
+		log_line("    " + health())
+	return await super(what, cond)
+
+
 func shot(n: String) -> void:
 	if DisplayServer.get_name() != "headless":
 		await super(n)
@@ -252,8 +299,7 @@ func hote_base() -> void:
 	# à la maison
 	main._enter_room_now("maison:salon")
 	await until("dans_la_maison")
-	await pause(0.6)
-	await check("on se retrouve dans le salon", a.visible and a.lieu == "maison:salon")
+	await check("on se retrouve dans le salon", await real_wait(func(): return a.visible and a.lieu == "maison:salon", 4.0))
 	await shot("dans_le_salon")
 	await check("l'ile vit encore dehors", main.world.process_mode != Node.PROCESS_MODE_DISABLED)
 	flag("vu_salon")
@@ -273,6 +319,7 @@ func hote_base() -> void:
 	await press_text("Fermer l'île")
 	await press_text("Fermer")
 	await check("l'ile est refermee", await wait(func(): return main.share.role == "", 5.0))
+	log_line(health())
 	await press_icon("fermer")
 	await wait(playing, 5.0)
 	await check("la chaise de l'ami est restee", Jeu.monde.poses.has(id))
@@ -324,8 +371,6 @@ func ami_base() -> void:
 	for d in c[0]:
 		await press_node(panel.call()._page.find_child("T" + d, true, false))
 		await pause(0.12)
-	await pause(0.1)
-	await shot("on_frappe")
 	await must("on arrive sur l'ile", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await pause(0.6)
 	await shot("arrivee")
@@ -342,6 +387,7 @@ func ami_base() -> void:
 	flag("ami_place")
 	await pause(0.8)
 	var h := friend(1)
+	await real_wait(func(): return h.visible and h.pos2().distance_to(Vector2(-7.0, 1.0)) < 0.3, 3.0)
 	await check("on voit l'hote (%s)" % h.pos2(), h != null and h.visible and h.pos2().distance_to(Vector2(-7.0, 1.0)) < 0.3)
 	await shot("deux_sur_l_ile")
 	await until("marche")
@@ -459,6 +505,7 @@ func ami_base() -> void:
 	await check("notre partie est intacte : jour %d, %s" % [int(Jeu.state.day), Jeu.state.name], int(Jeu.state.day) == 12 and absf(float(Jeu.state.hour) - 15.0) < 0.2 and not Jeu.away())
 	await check("on garde ce que l'on a recu", Jeu.count("coquillage_nacre") >= 2 and Jeu.count("pomme") >= 3)
 	flag("rentre")
+	log_line(health())
 
 
 func tap_tile(id: String) -> void:
@@ -555,7 +602,7 @@ func ami_cinq() -> void:
 		await get_tree().create_timer(num * 0.7).timeout
 	var why := [""]
 	main.share.failed.connect(func(t: String) -> void: why[0] = t)
-	main.share.join(address if address != "" else "127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	if num == 5:
 		await real_wait(func(): return why[0] != "", 15.0)
 		await check("le sixieme est refuse : %s" % why[0], why[0].contains("pleine"))
@@ -664,7 +711,7 @@ func ami_coupure() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	var pid := await until("pid")
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	main.player.teleport(Vector2(-6.0, 3.0), Vector2(0, 1))
 	await pause(1.0)
@@ -731,7 +778,7 @@ func ami_triche() -> void:
 	var c := (await until("code", 200.0)).split("|")
 	var L: Liaison = main.share.link
 	# avant même de se présenter : des octets au hasard
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("vas_y")
 	var M := Protocole.M
@@ -1023,7 +1070,7 @@ func ami_atelier() -> void:
 	Clock.day = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await compare("depart")
 	main.player.teleport(Vector2(-13.5, 8.5), Vector2(0, 1))
@@ -1158,7 +1205,7 @@ func ami_tenue() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	log_line("envoye : %s" % str(Jeu.state.look))
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("place")
 	main.player.teleport(Vector2(-6.0, 1.0), Vector2(0, 1))
@@ -1252,7 +1299,7 @@ func ami_droits() -> void:
 	Clock.day = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("promener")
 	await check("on ne peut que se promener", Jeu.right() == 1)
@@ -1311,14 +1358,14 @@ func ami_droits() -> void:
 	await until("reviens")
 	var why := [""]
 	main.share.failed.connect(func(t: String) -> void: why[0] = t)
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive encore", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	flag("arrive_2")
 	await check("on est renvoye", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 	flag("rentre_2")
 	await until("essaie")
 	why[0] = ""
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await real_wait(func(): return why[0] != "", 15.0)
 	await check("la porte est fermee : %s" % why[0], why[0] != "" and main.share.role == "")
 	flag("bloque")
@@ -1402,7 +1449,7 @@ func ami_village() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	var t0 := Time.get_ticks_msec()
-	main.share.join("127.0.0.1", int(c[1]), c[0])
+	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	log_line("ile recue et construite en %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	var h: Array = JSON.parse_string(await until("habitants"))
@@ -1479,3 +1526,343 @@ func ami_village() -> void:
 	main.share.go_back()
 	await check("de retour", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 	await check("l'achat est dans notre reserve a nous", Jeu.state.reserve.size() > 0 and int(Jeu.state.songes) < 3000)
+
+
+# --- jouer ensemble : course, course sur roues, étoiles, concours ------------------------------------------------------------------------
+
+func _run_race() -> void:
+	## Court d'un anneau à l'autre, comme un joueur pressé.
+	await real_wait(func(): return main.race.running and main.race._count <= 0.0, 20.0)
+	var t0 := Time.get_ticks_msec()
+	while main.race.running and Time.get_ticks_msec() - t0 < 150000 * slow:
+		var k := main.race.next
+		main.player.go_to(main.race._way[k])
+		if not await wait(func(): return not main.race.running or main.race.next != k, 16.0):
+			break
+
+
+func _podium(n: String) -> Array:
+	await check("le podium s'affiche (%s)" % n, await real_wait(func(): return main.panel is PodiumPanel, 240.0))
+	if not main.panel is PodiumPanel:
+		return []
+	await pause(0.5)
+	await shot("podium_" + n)
+	var rows: Array = main.panel.data.r
+	log_line("classement : " + str(rows.map(func(r): return "%s (%s)" % [r[1], r[2]])))
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	return rows
+
+
+func hote_jeux() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
+	Jeu.state.day = 3
+	Jeu.state.hour = 10.0
+	await _start_state()
+	main.share.open_island()
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("deux amis arrivent", await real_wait(func(): return main.share.players() == 3, 150.0))
+	flag("tous_la")
+	await until("pret_1")
+	await until("pret_2")
+	# personne ne veut : rien ne se passe
+	main.games.propose("course")
+	await check("invitation refusee par tous", await real_wait(func(): return main.games.step == "", 30.0) and not main.race.running)
+	flag("course")
+	await until("non_vu")
+	# la course à pied, à trois, lancée au doigt
+	main._open_friends()
+	await pause(0.5)
+	await press_text("Jouer ensemble")
+	await pause(0.5)
+	await shot("jouer_ensemble")
+	await tap_tile("course")
+	await check("la course part a trois", await real_wait(func(): return main.games.playing() and main.games.crew.size() == 3, 30.0))
+	await real_wait(func(): return main.race.running and main.race._count <= 0.0, 20.0)
+	await shot("course_depart")
+	await _run_race()
+	var r := await _podium("course")
+	await check("trois joueurs classes", r.size() == 3 and r[0][3] <= r[1][3])
+	flag("course_finie")
+	await until("suite_1")
+	await until("suite_2")
+	# sur roues
+	main.games.propose("roues")
+	await real_wait(func(): return main.race.running and main.race._count <= 0.0, 40.0)
+	await check("tout le monde roule (%s, %s)" % [main.player.ride.id, str(main.share.friends.values().map(func(f): return f.noeud.ride.id))], main.player.ride.id != "" and await real_wait(func(): return main.share.friends.values().all(func(f): return f.noeud.ride.id != ""), 5.0))
+	await pause(1.0)
+	await shot("course_roues")
+	main.games.gave_up()
+	main.race.stop("Une autre fois !")
+	r = await _podium("roues")
+	await check("abandonner met en dernier", r.size() == 3 and r[2][0] == 1)
+	await check("on ne garde pas la planche pretee", main.player.ride.id == "")
+	flag("roues_finies")
+	await until("suite2_1")
+	await until("suite2_2")
+	# la chasse aux étoiles
+	main.games.propose("etoiles")
+	await check("les etoiles tombent", await real_wait(func(): return main.games.step == "jeu" and main.games._stars.size() > 15, 30.0))
+	log_line("%d etoiles" % main.games._stars.size())
+	flag("etoiles", str(main.games._stars.size()))
+	await _hunt_stars(40.0)
+	await shot("etoiles")
+	main.games.left = minf(main.games.left, 4.0)
+	r = await _podium("etoiles")
+	var total := 0
+	for x in r:
+		total += int(String(x[2]).get_slice(" ", 0))
+	await check("chaque etoile comptee une fois (%d)" % total, total > 4 and total <= 60)
+	flag("etoiles_finies")
+	await until("suite3_1")
+	await until("suite3_2")
+	# le concours de décoration
+	var before: Dictionary = Jeu.monde.poses.duplicate(true)
+	var stock := JSON.stringify(Jeu.state.reserve)
+	main.games.propose("deco")
+	await check("le concours commence", await real_wait(func(): return main.games.step == "coin", 30.0))
+	main.player.teleport(Vector2(-13.5, 6.5), Vector2(0, 1))
+	await shot("concours_coin")
+	main.games.left = 1.0
+	await check("la malle est ouverte", await real_wait(func(): return main.chantier.active and main.chantier.ui.tab == "malle", 20.0))
+	await pause(0.6)
+	await shot("concours_malle")
+	flag("deco")
+	var n := await _decorate(6)
+	await check("%d objets poses dans notre coin" % n, n >= 4)
+	await until("deco_1")
+	await until("deco_2")
+	await pause(0.8)
+	var lent: Array = Jeu.monde.poses.values().filter(func(p): return p.has("pret"))
+	await check("on voit ce que posent les autres (%d objets pretes)" % lent.size(), lent.size() >= n + 6)
+	await shot("concours_decor")
+	main.games.left = 0.5
+	await _vote_all()
+	r = await _podium("deco")
+	await check("trois decors classes", r.size() == 3)
+	await pause(1.0)
+	await check("tout le materiel prete est reparti", not Jeu.monde.poses.values().any(func(p): return p.has("pret")) and _same_form(Jeu.monde.poses) == _same_form(before))
+	await check("notre reserve n'a pas change", JSON.stringify(Jeu.state.reserve) == stock and Jeu.malle == null)
+	flag("deco_finie")
+	await give_digest("jeux")
+	await until("fini_ami1", 60.0)
+
+
+func _hunt_stars(seconds: float) -> void:
+	var t0 := Time.get_ticks_msec()
+	while main.games.step == "jeu" and Time.get_ticks_msec() - t0 < seconds * 1000:
+		var best := Vector2.INF
+		for s in main.games._stars:
+			if is_instance_valid(s[0]) and s[0].visible and (best == Vector2.INF or s[1].distance_to(main.player.pos2()) < best.distance_to(main.player.pos2())):
+				best = s[1]
+		if best == Vector2.INF:
+			return
+		main.player.go_to(best)
+		await wait(func(): return main.games.step != "jeu" or main.player.pos2().distance_to(best) < 0.8, 8.0)
+
+
+func _decorate(want: int) -> int:
+	## Pose des objets de la malle un peu partout dans son coin.
+	var c: Vector2 = main.chantier.fence.c
+	var n := 0
+	for id: String in Jeu.malle.keys():
+		if n >= want:
+			break
+		main.chantier.start(id)
+		var put := false
+		for a in 24:
+			if put:
+				break
+			main.chantier._move_to(c + Vector2.from_angle(a * 2.4) * (0.4 + a * 0.15))
+			if main.chantier.ghost.get("ok", false):
+				put = main.chantier.confirm()
+		main.chantier.drop_ghost()
+		if put:
+			n += 1
+		await pause(0.1)
+	return n
+
+
+func _vote_all() -> void:
+	var seen := []
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000 * slow and seen.size() < 3 and main.games.step in ["deco", "vote"]:
+		if main.games.step == "vote" and not main.games.showing in seen:
+			seen.append(main.games.showing)
+			await pause(1.2)
+			await shot("note_%d" % main.games.showing)
+			if main.games.showing != main.games.me():
+				await press(func(b): return b.has_meta("note") and int(b.get_meta("note")) == 1 + (main.games.showing + num) % 5, "noter")
+		await get_tree().process_frame
+	await check("trois coins regardes", seen.size() == 3)
+
+
+func ami_jeux() -> void:
+	state_of(["Zoé", "Noa"][num - 1], {"skin": 6 if num == 1 else 1, "hair": num + 1, "hair_color": num * 2, "top": [["tee", 1], ["pull", 0]][num - 1], "hat": []})
+	Jeu.state.eclats = 0
+	if num == 1:
+		Jeu.state["vehicules"] = {"a": {"velo": 1}, "choix": "velo"}
+	Clock.day = 5
+	Jeu.save_game()
+	var c := (await until("code", 200.0)).split("|")
+	await get_tree().create_timer(num * 0.6).timeout
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await until("tous_la")
+	flag("pret_%d" % num)
+	await check("une invitation arrive", await real_wait(func(): return main.panel is Question, 20.0))
+	await pause(0.4)
+	if num == 1:
+		await shot("invitation")
+	await press_text("Pas cette fois")
+	await wait(playing, 5.0)
+	await until("course")
+	if num == 1:
+		flag("non_vu")
+	await real_wait(func(): return main.panel is Question, 40.0)
+	await pause(0.3)
+	await press_text("Je joue !")
+	await check("on est au depart", await real_wait(func(): return main.race.running, 30.0))
+	if num == 1:
+		await real_wait(func(): return main.race._count <= 0.0, 20.0)
+		await shot("course_depart")
+	await _run_race()
+	await _podium("course")
+	flag("suite_%d" % num)
+	await until("course_finie")
+	await real_wait(func(): return main.panel is Question, 40.0)
+	await pause(0.3)
+	await press_text("Je joue !")
+	await real_wait(func(): return main.race.running and main.race._count <= 0.0, 40.0)
+	await check("sur roues (%s)" % main.player.ride.id, main.player.ride.id == ("velo" if num == 1 else "skateboard"))
+	await _run_race()
+	await _podium("roues")
+	await check("a pied apres la course", main.player.ride.id == "")
+	flag("suite2_%d" % num)
+	await until("roues_finies")
+	await real_wait(func(): return main.panel is Question, 40.0)
+	await pause(0.3)
+	await press_text("Je joue !")
+	await real_wait(func(): return main.games.step == "jeu" and main.games._stars.size() > 0, 30.0)
+	await check("memes etoiles que l'hote", main.games._stars.size() == int(await until("etoiles")))
+	await _hunt_stars(60.0)
+	if num == 1:
+		await shot("etoiles")
+	await _podium("etoiles")
+	flag("suite3_%d" % num)
+	await until("etoiles_finies")
+	await real_wait(func(): return main.panel is Question, 40.0)
+	await pause(0.3)
+	await press_text("Je joue !")
+	await real_wait(func(): return main.games.step == "coin", 30.0)
+	main.player.teleport([Vector2(-22.0, 13.0), Vector2(3.0, 9.5)][num - 1], Vector2(0, 1))
+	main.games.left = 1.0
+	await check("notre malle est ouverte, meme sans droit de construire (%d)" % Jeu.right(), await real_wait(func(): return main.chantier.active and main.chantier.ui.tab == "malle", 30.0) and Jeu.right() == 2)
+	await until("deco")
+	var n := await _decorate(6)
+	await check("%d objets poses" % n, n >= 3)
+	# hors de son coin : refusé ici, et chez l'hôte aussi
+	var id: String = Jeu.malle.keys()[0]
+	main.chantier.start(id)
+	main.chantier._move_to(main.chantier.fence.c + Vector2(9.0, 0.0))
+	await check("pas en dehors de son coin", not main.chantier.confirm())
+	main.chantier.drop_ghost()
+	if num == 2:
+		main.share.link.send(1, Protocole.M.BATIR, {"poses": {"zz1": {"i": id, "x": 30.0, "z": 5.0, "r": 0.0, "pret": main.share.me}, "zz2": {"i": id, "x": main.chantier.fence.c.x, "z": main.chantier.fence.c.y, "r": 0.0, "pret": 1}}})
+	await pause(0.5)
+	flag("deco_%d" % num)
+	await real_wait(func(): return main.games.step == "vote", 60.0)
+	await _vote_all()
+	await _podium("deco")
+	await until("deco_finie")
+	if num == 1:
+		await compare("jeux")
+	await check("notre reserve n'a pas change", Jeu.malle == null and main.chantier.fence.is_empty() and Jeu.state.reserve.is_empty())
+
+
+
+# --- un jeu interrompu : rien ne doit rester en travers -----------------------------------------------------------------------------------
+
+func hote_arret() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.day = 3
+	Jeu.state.hour = 10.0
+	await _start_state()
+	main.share.open_island()
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	var poses := _same_form(Jeu.monde.poses)
+	# 1. l'ami part en pleine course
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("la_1")
+	main.games.propose("course")
+	await check("course lancee", await real_wait(func(): return main.race.running and main.race._count <= 0.0, 40.0))
+	flag("pars_1")
+	await check("il est parti : la course s'arrete", await real_wait(func(): return main.share.friends.is_empty() and main.games.step == "" and not main.race.running, 20.0))
+	await check("on peut de nouveau marcher", await wait(playing, 5.0) and not main.player.locked)
+	# 2. il part en plein concours : tout le matériel prêté disparaît
+	await must("un ami arrive encore", await real_wait(func(): return main.share.company(), 120.0))
+	await until("la_2")
+	main.games.propose("deco")
+	await real_wait(func(): return main.games.step == "coin", 40.0)
+	main.player.teleport(Vector2(-13.5, 6.5), Vector2(0, 1))
+	main.games.left = 1.0
+	await real_wait(func(): return main.chantier.active, 20.0)
+	await _decorate(3)
+	await until("pose_2")
+	await pause(0.6)
+	await check("du materiel prete est sur l'ile", Jeu.monde.poses.values().filter(func(p): return p.has("pret")).size() >= 4)
+	flag("pars_2")
+	await check("le concours s'arrete", await real_wait(func(): return main.games.step == "" and not main.chantier.active, 20.0))
+	await pause(0.6)
+	await check("l'ile est comme avant", _same_form(Jeu.monde.poses) == poses and Jeu.malle == null and main.chantier.fence.is_empty())
+	await wait(playing, 5.0)
+	# 3. l'hôte ferme son île pendant la chasse aux étoiles
+	await must("un ami arrive une derniere fois", await real_wait(func(): return main.share.company(), 120.0))
+	await until("la_3")
+	main.games.propose("etoiles")
+	await check("chasse lancee", await real_wait(func(): return main.games.step == "jeu" and main.games._stars.size() > 5, 40.0))
+	await until("chasse")
+	main.share.close()
+	await check("plus d'etoiles, plus de jeu", main.games.step == "" and main.games._stars.is_empty() and main.games.crew.is_empty())
+	# 4. un objet prêté oublié dans une sauvegarde repart au chargement
+	Jeu.monde.poses["oubli"] = {"i": "banc", "x": -12.0, "z": 6.0, "r": 0.0, "pret": 1}
+	Jeu.save_game()
+	Jeu.load_game()
+	await main.load_island()
+	await check("l'objet oublie est reparti", _same_form(Jeu.monde.poses) == poses)
+	await until("fini_ami1", 60.0)
+
+
+func ami_arret() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "top": ["tee", 1], "hat": []})
+	Clock.day = 5
+	Jeu.save_game()
+	var c := (await until("code", 200.0)).split("|")
+	for turn in [1, 2, 3]:
+		main.share.join(_where(), int(c[1]), c[0])
+		await must("arrive (%d)" % turn, await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+		flag("la_%d" % turn)
+		await real_wait(func(): return main.panel is Question, 30.0)
+		await pause(0.3)
+		await press_text("Je joue !")
+		match turn:
+			1:
+				await real_wait(func(): return main.race.running and main.race._count <= 0.0, 30.0)
+				await until("pars_1")
+				main.share.go_back()
+			2:
+				await real_wait(func(): return main.games.step == "coin", 30.0)
+				main.player.teleport(Vector2(3.0, 9.5), Vector2(0, 1))
+				main.games.left = 1.0
+				await real_wait(func(): return main.chantier.active, 30.0)
+				await _decorate(3)
+				await pause(0.5)
+				flag("pose_2")
+				await until("pars_2")
+				main.share.go_back()
+			3:
+				await real_wait(func(): return main.games.step == "jeu" and main.games._stars.size() > 5, 30.0)
+				await pause(0.5)
+				flag("chasse")
+		await check("rentre (%d)" % turn, await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
+		await check("plus rien du jeu (%d)" % turn, main.games.step == "" and not main.race.running and Jeu.malle == null and main.games._stars.is_empty() and not main.chantier.active)

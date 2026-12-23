@@ -92,7 +92,7 @@ func refresh_button() -> void:
 func why_not() -> String:
 	if main.inside:
 		return "On roule dehors"
-	if main.race and main.race.running:
+	if main.race and main.race.running and not main.race.wheels:
 		return "La course se fait à pied"
 	return ""
 

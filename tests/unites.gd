@@ -1602,3 +1602,66 @@ func t_recherche() -> void:
 	check("annonces illisibles ignorees", f.found.is_empty())
 	f.stop()
 
+
+func t_jeux_amis() -> void:
+	for th: Dictionary in JeuxAmis.THEMES:
+		check("malle de %s : 14 objets" % th.nom, th.malle.size() == 14)
+		for id: String in th.malle:
+			check("%s : %s existe et se pose dehors" % [th.nom, id], Db.items.has(id) and Db.items[id].type == "meuble" and Db.items[id].lieu in ["dehors", "partout"])
+	for k in JeuxAmis.GAMES:
+		check("icone de %s" % k, ResourceLoader.exists("res://assets/icons/%s.png" % JeuxAmis.GAMES[k].icone) or Style.icon(JeuxAmis.GAMES[k].icone) != null)
+	var w := Monde.nouveau(3)
+	var n: int = w.poses.size()
+	w.poses["prete"] = {"i": "banc", "x": 0.0, "z": 0.0, "r": 0.0, "pret": 3}
+	JeuxAmis.tidy(w)
+	check("un objet prete oublie repart au chargement", w.poses.size() == n)
+	check("l'etoile a ses vingt faces", JeuxAmis.star_mesh().get_faces().size() == 60)
+	# la réserve prêtée remplace l'autre, sans la toucher
+	Jeu.state.reserve = {"banc": 2}
+	Jeu.malle = {"nappe": 1}
+	check("le chantier ne voit que la malle", Jeu.in_stock("nappe") == 1 and Jeu.in_stock("banc") == 0)
+	Jeu.add_stock("nappe", -1)
+	check("la malle se vide", Jeu.malle.is_empty() and Jeu.state.reserve == {"banc": 2})
+	Jeu.malle = null
+	check("puis la reserve revient", Jeu.in_stock("banc") == 2)
+	check("objet prete : la marque voyage", Rustine.record("poses", "a", {"i": "banc", "x": 1.0, "z": 1.0, "pret": 3}).pret == 3 and not Rustine.record("piece:salon", "a", {"i": "banc", "x": 1.0, "z": 1.0, "pret": 3}).has("pret"))
+
+
+func t_adresses() -> void:
+	check("adresse simple", AmisPanel.read_address("192.168.1.20") == ["192.168.1.20", Protocole.PORT])
+	check("adresse avec porte", AmisPanel.read_address(" 10.0.0.4:47557 ") == ["10.0.0.4", 47557])
+	for bad in ["", "bonjour", "192.168.1", "192.168.1.300", "1.2.3.4:5", "1.2.3.4:abc", "1.2.3.4:5:6", "::1"]:
+		check("adresse refusee : %s" % bad, AmisPanel.read_address(bad).is_empty())
+	check("la porte n'est ecrite que si elle change", AmisPanel.write_address("10.0.0.4", Protocole.PORT) == "10.0.0.4" and AmisPanel.write_address("10.0.0.4", 47558) == "10.0.0.4:47558")
+
+
+func t_liaison_lente() -> void:
+	## Un téléphone qui peine répond par à-coups : ses états rapides doivent arriver quand même (ENet en jetterait la plupart).
+	var h := Liaison.new()
+	var a := Liaison.new()
+	h.host(48260)
+	var got := [0, 0]
+	a.message.connect(func(_id: int, k: int, _v: Variant) -> void: got[0] += 1 if k == Protocole.M.ETATS else 0)
+	h.message.connect(func(_id: int, k: int, _v: Variant) -> void: got[1] += 1 if k == Protocole.M.MOI else 0)
+	a.join("127.0.0.1", h.port)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var next := 0
+	var sent := 0
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 6000:
+		var now := Time.get_ticks_msec() - t0
+		if now >= next:
+			next = now + rng.randi_range(40, 420)
+			h.poll()
+			h.send_all(Protocole.M.ETATS, now, h._peers.keys(), Protocole.Voie.VIVE)
+			sent += 1 if h._peers.size() > 0 else 0
+		a.poll()
+		if sent > 0:
+			a.send(1, Protocole.M.MOI, now, Protocole.Voie.VIVE)
+		OS.delay_msec(20)
+	check("etats de l'hote recus (%d sur %d)" % [got[0], sent], sent > 10 and got[0] >= sent * 0.9 - 1)
+	check("etats de l'ami recus (%d)" % got[1], got[1] > 150)
+	a.close()
+	h.close()
+
