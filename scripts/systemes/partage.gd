@@ -1,0 +1,1491 @@
+class_name Partage
+extends Systeme
+## Multijoueur local : ouvrir son île à des amis tout proches, ou se promener sur la leur. Cinq joueurs au plus.
+## Pas de compte, pas de serveur : les téléphones se parlent directement, en Wi-Fi ou par un partage de connexion.
+##
+## L'hôte garde son île et décide de tout ce qui la concerne (heure, habitants, ramassage, constructions).
+## Chaque ami garde son sac, ses songes et sa tenue sur son propre téléphone.
+
+signal changed                       ## joueurs, droits ou étape de la connexion
+signal failed(text: String)
+
+const STATE_EVERY := 0.07            ## états des joueurs : quatorze fois par seconde
+const FOLK_EVERY := 3                ## habitants : un envoi sur trois
+const WAIT := 9.0                    ## secondes d'attente avant de renoncer à une connexion
+const QUIET := 20.0                  ## on tente de se retrouver pendant ce temps-là après une coupure
+const TRIES := 5                     ## codes faux avant une pause
+const REACH := 7.0                   ## distance maximale entre un ami et ce qu'il ramasse
+const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "divers"]
+
+var role := ""                       ## « », « hote » ou « ami »
+var stage := ""                      ## côté ami : « appel », « ile », « joue », « retour »
+var link := Liaison.new()
+var search := Recherche.new()
+var code := ""
+var friends := {}                    ## numéro -> {nom, look, moi, droit, etat, noeud, …} (sans soi)
+var me := 1                          ## son propre numéro : l'hôte est toujours 1
+var host_name := ""
+var welcome := Protocole.Droit.RAMASSER                 ## droit donné à qui n'est jamais venu
+
+var _patch := Rustine.new()
+var _key := ""
+var _turn := 0
+var _soon := false                   ## une différence attend : on regarde tout, tout de suite
+var _state_t := 0.0
+var _beat := 0
+var _nonce := {}
+var _wrong := {}                     ## adresse -> [essais, jusqu'à quand]
+var _call := {}                      ## côté ami : {adresse, port, code, t}
+var _q := 0
+var _answers := {}
+var _granted := {}                   ## « liste:numéro » accordé : l'effet se joue ici, pas dans la rustine
+var _queue: Array = []               ## rustines reçues pendant que l'île se construit
+var _silence := 0.0
+var _broken := 0                     ## la liaison est tombée pendant que l'île se construisait : raison à donner
+var _trades := Trocs.new()
+
+
+func _setup() -> void:
+	link.joined.connect(_on_joined)
+	link.left.connect(_on_left)
+	link.message.connect(_on_message)
+	_trades.setup(self)
+	main.tags.share = self
+	main.pickups.shaken.connect(func(kind: String, id: String) -> void: _spread_effect(kind, id))
+	main.player.avatar.action_started.connect(func(n: String) -> void: _spread_gesture(n))
+	Jeu.look_changed.connect(func() -> void: _spread_look())
+
+
+# --- questions simples ----------------------------------------------------------------------------------------------
+
+func hosting() -> bool:
+	return role == "hote"
+
+
+func company() -> bool:
+	## Vrai quand au moins un ami est sur l'île que l'on héberge.
+	return role == "hote" and friends.values().any(func(f: Dictionary) -> bool: return f.etat == "joue")
+
+
+func players() -> int:
+	return 0 if role == "" else 1 + friends.values().filter(func(f: Dictionary) -> bool: return f.etat == "joue").size()
+
+
+func here() -> String:
+	return main.room.lieu if main.inside else ""
+
+
+func on_map() -> Array:
+	var out := []
+	for f: Dictionary in friends.values():
+		var a: Ami = f.get("noeud")
+		if a and a.lieu == "":
+			out.append([f.nom, a.pos2(), Style.icon("profil")])
+	return out
+
+
+func seated_at(at: Vector2) -> bool:
+	for f: Dictionary in friends.values():
+		var a: Ami = f.get("noeud")
+		if a and a.visible and int(a.state.get("etat", 0)) & Ami.Etat.ASSIS and a.pos2().distance_to(at) < 0.45:
+			return true
+	return false
+
+
+func hurry() -> void:
+	## Quelque chose vient de changer sur l'île : l'envoyer sans attendre son tour.
+	_soon = true
+
+
+# --- ouvrir et fermer son île ------------------------------------------------------------------------------------------
+
+func open_island() -> bool:
+	if role != "":
+		return role == "hote"
+	if not Jeu.state.started or Jeu.away():
+		return false
+	if link.host() != OK:
+		failed.emit("Impossible d'ouvrir l'île : le Wi-Fi est peut-être coupé.")
+		return false
+	role = "hote"
+	me = 1
+	host_name = Jeu.state.name
+	code = "%04d" % randi_range(1000, 9999)
+	_key = Crypto.new().generate_random_bytes(6).hex_encode()
+	welcome = clampi(int(Settings.get_v("accueil")), 1, 3)
+	search.announce(_sign)
+	_patch.forget()
+	_patch.learn(_sections(), _read)
+	Clock.shared = true
+	DisplayServer.screen_set_keep_on(true)
+	_tell()
+	return true
+
+
+func _sign() -> Dictionary:
+	## Ce que l'île annonce aux téléphones voisins : juste de quoi la reconnaître.
+	return {"nom": Mairie.island_name(), "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port}
+
+
+func close(text := "") -> void:
+	## Referme l'île (hôte) ou quitte celle de l'ami. Chacun garde ce qu'il a ramassé.
+	if role == "" and stage == "":
+		return
+	var was := role
+	if role == "hote":
+		link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.FERMEE}, friends.keys())
+		link.flush()
+	_trades.cancel_all()
+	link.close(Protocole.Raison.FERMEE)
+	search.stop()
+	for id in friends.keys():
+		_forget_friend(id)
+	friends.clear()
+	role = ""
+	stage = ""
+	code = ""
+	Clock.shared = false
+	_queue.clear()
+	_granted.clear()
+	_answers.clear()
+	if main.inside:
+		main.world.process_mode = Node.PROCESS_MODE_DISABLED
+	if was == "ami":
+		Clock.guided = false
+		Clock.hour = float(Jeu.state.hour)
+		Clock.day = int(Jeu.state.day)
+	_tell()
+	if text != "" and main.mode != Main.Mode.TITRE:
+		main.hud.toast(text, Style.icon("wifi"))
+
+
+func _tell() -> void:
+	main.hud.set_session(players())
+	changed.emit()
+
+
+func _process(delta: float) -> void:
+	search.poll(delta)
+	if not link.active() and stage != "retour":
+		return
+	link.poll()
+	if role == "hote":
+		_host_frame(delta)
+	elif role == "ami":
+		_guest_frame(delta)
+
+
+func _host_frame(delta: float) -> void:
+	var on := _playing()
+	for id in friends.keys():
+		if friends[id].etat == "inconnu":
+			friends[id].t += delta
+			if friends[id].t > 6.0:
+				link.drop(id, Protocole.Raison.PERDUE)      # il ne s'est jamais présenté
+				friends.erase(id)
+	if friends.is_empty():
+		return
+	_state_t -= delta
+	if _state_t <= 0.0 and not on.is_empty():
+		_state_t = STATE_EVERY
+		_beat += 1
+		link.send_all(Protocole.M.ETATS, _everyone(), on, Protocole.Voie.VIVE)
+	var out := {}
+	var all := _sections()
+	if _soon:
+		_soon = false
+		out = _patch.scan(all, _read)
+	else:
+		# une section par image : l'île entière est relue en moins d'une seconde, sans à-coup
+		_turn = (_turn + 1) % all.size()
+		out = _patch.scan([all[_turn]], _read)
+	if not out.is_empty():
+		_send_patch(out)
+
+
+func _guest_frame(delta: float) -> void:
+	match stage:
+		"appel", "retour":
+			_call.t -= delta
+			if _call.t <= 0.0:
+				_lost()
+		"joue":
+			_silence += delta
+			_state_t -= delta
+			if _state_t <= 0.0:
+				_state_t = STATE_EVERY
+				link.send(1, Protocole.M.MOI, Protocole.write_state(my_state()), Protocole.Voie.VIVE)
+			if Jeu.right() >= Protocole.Droit.RAMASSER:
+				var all := Rustine.names(Jeu.visite, false)
+				var out := {}
+				if _soon:
+					_soon = false
+					out = _patch.scan(all, _read)
+				else:
+					_turn = (_turn + 1) % all.size()
+					out = _patch.scan([all[_turn]], _read)
+				if not out.is_empty():
+					link.send(1, Protocole.M.BATIR, out)
+
+
+func _playing(except := 0) -> Array:
+	return friends.keys().filter(func(id: int) -> bool: return friends[id].etat == "joue" and id != except)
+
+
+# --- ce que l'on voit de l'île, section par section ------------------------------------------------------------------------
+
+func _sections() -> Array:
+	return Rustine.names(Jeu.monde) + EXTRAS
+
+
+func _read(section: String) -> Dictionary:
+	if role == "hote" and section in EXTRAS:
+		match section:
+			"reserve":
+				var out := {}
+				for id: String in Jeu.state.reserve:
+					if Db.items.has(id) and Db.items[id].type in Jeu.TO_RESERVE:
+						out[id] = int(Jeu.state.reserve[id])
+				return out
+			"habitants":
+				return main.folk.places()
+			"musee":
+				return Jeu.state.musee
+			"sol":
+				return main.pickups.ground
+			"fentes":
+				return main.digs.cracks()
+			"fete":
+				return main.events.scenery()
+			"divers":
+				return {"saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"]}
+	return Rustine.view(Jeu.monde, section)
+
+
+func _send_patch(out: Dictionary, except := 0) -> void:
+	var box := {"s": out, "j": Clock.day}
+	var to := friends.keys().filter(func(id: int) -> bool: return friends[id].etat in ["charge", "joue"] and id != except)
+	if not out.has("reserve"):
+		link.send_all(Protocole.M.RUSTINE, box, to)
+		return
+	# la réserve ne regarde que ceux qui ont le droit de construire
+	link.send_all(Protocole.M.RUSTINE, box, to.filter(func(id: int) -> bool: return int(friends[id].droit) >= Protocole.Droit.CONSTRUIRE))
+	var plain := out.duplicate()
+	plain.erase("reserve")
+	if not plain.is_empty():
+		link.send_all(Protocole.M.RUSTINE, {"s": plain, "j": Clock.day}, to.filter(func(id: int) -> bool: return int(friends[id].droit) < Protocole.Droit.CONSTRUIRE))
+
+
+# --- états ---------------------------------------------------------------------------------------------------------------
+
+func my_state() -> Dictionary:
+	var pl := main.player
+	var etat := 0
+	if pl.sitting:
+		etat |= Ami.Etat.ASSIS
+	if pl.ride.pushing:
+		etat |= Ami.Etat.POUSSE
+	if main.chantier.active:
+		etat |= Ami.Etat.CHANTIER
+	elif main.mode in [Main.Mode.MENU, Main.Mode.DIALOGUE]:
+		etat |= Ami.Etat.OCCUPE
+	return {
+		"lieu": here(), "p": pl.global_position - (Interieur.ORIGIN if main.inside else Vector3.ZERO), "a": fposmod(pl.rotation.y, TAU), "v": pl.speed,
+		"pose": pl.avatar.base_loop if pl.avatar.base_loop in Protocole.BOUCLES else "idle", "outil": pl.avatar.tool_id, "visage": pl.avatar.expression,
+		"roule": Db.vehicules.keys().find(pl.ride.id) + 1, "teinte": Vehicules.color_of(pl.ride.id) if pl.ride.id != "" else 0, "etat": etat,
+	}
+
+
+func _everyone() -> PackedByteArray:
+	## Heure, jour, joueurs, puis habitants (un envoi sur trois).
+	var b := PackedByteArray()
+	b.resize(8)
+	b.encode_float(0, Clock.hour)
+	b.encode_u16(4, clampi(Clock.day, 0, 65535))
+	var n := 1
+	var rows := PackedByteArray([1])
+	rows.append_array(Protocole.write_state(my_state()))
+	for id in _playing():
+		var a: Ami = friends[id].get("noeud")
+		if a and not a.state.is_empty():
+			n += 1
+			rows.append(id & 0xFF)
+			rows.append_array(Protocole.write_state(a.state))
+	b[6] = n
+	b.append_array(rows)
+	var m := 0
+	if _beat % FOLK_EVERY == 0:
+		var names := Db.habitants.keys()
+		for who: String in main.folk.all:
+			m += 1
+			b.append(names.find(who))
+			b.append_array(Protocole.write_state(_folk_state(main.folk.all[who])))
+	b[7] = m
+	return b
+
+
+func _folk_state(v: Villager) -> Dictionary:
+	var gone: bool = v.get("away") == true or v.get("in_room") == true or v.has_meta("bureau")
+	var pose := v.rig.base_loop
+	return {
+		"lieu": "", "p": v.global_position if not gone else Vector3.ZERO, "a": fposmod(v.rotation.y, TAU), "pose": pose if pose in Protocole.BOUCLES else "idle",
+		"outil": v.rig.tool_id, "visage": v.rig.expression, "etat": 1 if gone else 0,
+	}
+
+
+func _hear_states(b: PackedByteArray) -> void:
+	if b.size() < 8 or stage != "joue":
+		return
+	_silence = 0.0
+	var h := b.decode_float(0)
+	if is_finite(h):
+		Clock.hour = clampf(h, 0.0, 23.9999)
+	var at := 8
+	for k in b[6]:
+		if at + 16 > b.size():
+			return
+		var id := int(b[at])
+		if id != (me & 0xFF) and friends.has(id) and friends[id].get("noeud"):
+			friends[id].noeud.push(Protocole.read_state(b, at + 1))
+		at += 16
+	var names := Db.habitants.keys()
+	for k in b[7]:
+		if at + 16 > b.size():
+			return
+		var who: String = names[mini(b[at], names.size() - 1)]
+		var v: Villager = main.folk.all.get(who)
+		if v is Figurant:
+			(v as Figurant).push(Protocole.read_state(b, at + 1))
+		at += 16
+	_place_friends()
+
+
+func _place_friends() -> void:
+	## Seuls les amis qui sont au même endroit que nous sont affichés.
+	var h := here()
+	for f: Dictionary in friends.values():
+		var a: Ami = f.get("noeud")
+		if a == null:
+			continue
+		var show: bool = a.lieu == h and not a.state.is_empty() and main.mode != Main.Mode.TITRE
+		var where := main.room.get_instance_id() if main.inside else 0
+		if show != a.visible or show and int(a.get_meta("salle", -1)) != where:
+			a.visible = show
+			a.inter.enabled = show
+			main.inter.remove(a.inter)
+			if main.room:
+				main.room.inter.remove(a.inter)
+			if show:
+				a.inter.enabled = true
+				(main.room.inter if main.inside else main.inter).add(a.inter, true)
+			a.set_meta("salle", where)
+
+
+func room_ready(_r: Interieur) -> void:
+	_place_friends()
+
+
+func room_left() -> void:
+	_place_friends.call_deferred()
+
+
+# --- arrivées et départs ---------------------------------------------------------------------------------------------------
+
+func _on_joined(id: int) -> void:
+	if role == "hote":
+		_nonce[id] = Crypto.new().generate_random_bytes(8).hex_encode()
+		friends[id] = {"nom": "", "look": {}, "moi": "", "droit": 1, "etat": "inconnu", "t": 0.0}
+		link.send(id, Protocole.M.QUI, {"n": _nonce[id], "p": Protocole.NUMERO, "v": Protocole.version()})
+
+
+func _on_left(id: int, why: int) -> void:
+	if role == "hote":
+		_say_bye(id)
+		return
+	if role != "ami":
+		return
+	if why != 0 and why != Protocole.Raison.PERDUE:
+		_go_home(why)
+	elif stage == "ile":
+		_broken = Protocole.Raison.PERDUE
+	elif stage == "joue":
+		_reach_again()
+	elif stage == "appel":
+		_lost()
+
+
+func _say_bye(id: int) -> void:
+	if not friends.has(id):
+		return
+	var f: Dictionary = friends[id]
+	var was: bool = f.etat == "joue"
+	_trades.drop(id)
+	_forget_friend(id)
+	friends.erase(id)
+	_nonce.erase(id)
+	if was:
+		link.send_all(Protocole.M.DEPART, {"id": id}, _playing())
+		main.hud.toast("%s a repris la mer" % f.nom, Style.icon("ancre"))
+		Son.play("depart", -10.0)
+		if not company() and main.inside:
+			main.world.process_mode = Node.PROCESS_MODE_DISABLED
+	_tell()
+
+
+func _forget_friend(id: int) -> void:
+	var a: Ami = friends.get(id, {}).get("noeud")
+	if a:
+		for w in main.folk.all:
+			if main.folk.all[w].partner == a:
+				main.folk.hold(w, null)
+		main.inter.remove(a.inter)
+		if main.room:
+			main.room.inter.remove(a.inter)
+		a.queue_free()
+		friends[id].erase("noeud")
+
+
+func _make_friend(id: int, nom: String, l: Dictionary) -> void:
+	var a := Ami.new()
+	main.add_child(a)
+	a.setup(id, nom, l)
+	friends[id]["noeud"] = a
+
+
+func _on_message(id: int, kind: int, data: Variant) -> void:
+	if role == "hote":
+		if friends.has(id):
+			_host_hears(id, kind, data)
+	elif role == "ami":
+		_guest_hears(kind, data)
+
+
+# --- côté hôte --------------------------------------------------------------------------------------------------------------
+
+func _host_hears(id: int, kind: int, data: Variant) -> void:
+	var f: Dictionary = friends[id]
+	if f.etat == "inconnu":
+		if kind == Protocole.M.BONJOUR:
+			_greet(id, Protocole.dict(data))
+		return
+	match kind:
+		Protocole.M.PRET:
+			if f.etat == "charge":
+				_let_in(id)
+		Protocole.M.MOI:
+			if data is PackedByteArray and f.has("noeud"):
+				f.noeud.push(Protocole.read_state(data))
+				_place_friends()
+		Protocole.M.DEMANDE:
+			_answer(id, Protocole.dict(data))
+		Protocole.M.BATIR:
+			_receive_work(id, data)
+		Protocole.M.GESTE:
+			_relay_gesture(id, Protocole.text(Protocole.dict(data).get("n"), 16))
+		Protocole.M.TENUE:
+			f.look = Protocole.look(Protocole.dict(data).get("l"))
+			if f.has("noeud"):
+				f.noeud.wear(f.look)
+			link.send_all(Protocole.M.TENUE, {"id": id, "l": f.look}, _playing(id))
+		Protocole.M.PHRASE:
+			_relay_words(id, Protocole.dict(data))
+		Protocole.M.PARLE:
+			var d := Protocole.dict(data)
+			main.folk.hold(Protocole.text(d.get("qui"), 16), f.get("noeud") if d.get("on") == true else null)
+		Protocole.M.EFFET:
+			var d := Protocole.dict(data)
+			_relay_effect(id, Protocole.text(d.get("g"), 12), Protocole.text(d.get("id"), 24))
+		Protocole.M.TROC:
+			_trades.host_hears(id, Protocole.dict(data))
+
+
+func _greet(id: int, d: Dictionary) -> void:
+	## Un téléphone se présente : version, code, prénom, place libre. Tout est vérifié ici, jamais chez lui.
+	var ip := link.address_of(id)
+	var who := Protocole.text(d.get("moi"), 40)
+	var nom := Protocole.text(d.get("nom"), Protocole.NOM_MAX)
+	var why := Protocole.Raison.AUCUNE
+	var w: Array = _wrong.get(ip, [0, 0])
+	if Time.get_ticks_msec() < int(w[1]):
+		why = Protocole.Raison.TROP
+	elif Protocole.num(d.get("p"), 0, 999) != Protocole.NUMERO or not Protocole.same_version(Protocole.text(d.get("v"), 16)):
+		why = Protocole.Raison.VERSION
+	elif who in Settings.get_v("bloques"):
+		why = Protocole.Raison.BLOQUE
+	elif Protocole.text(d.get("preuve"), 40) != Protocole.proof(code, _nonce.get(id, ""), who):
+		why = Protocole.Raison.CODE
+		w = [int(w[0]) + 1, 0]
+		if int(w[0]) >= TRIES:
+			w = [0, Time.get_ticks_msec() + 60000]
+		_wrong[ip] = w
+	elif nom == "" or Filtre.refuse(nom) != "":
+		why = Protocole.Raison.NOM
+	else:
+		# le même téléphone qui revient après une coupure prend la place de l'ancienne liaison
+		for k in friends.keys():
+			if k != id and friends[k].moi == who and who != "":
+				link.drop(k, Protocole.Raison.PERDUE)
+				_say_bye(k)
+		if friends.size() > Protocole.JOUEURS - 1:
+			why = Protocole.Raison.COMPLET
+	if why != Protocole.Raison.AUCUNE:
+		link.send(id, Protocole.M.NON, {"r": why})
+		link.drop(id, why)
+		friends.erase(id)
+		return
+	_wrong.erase(ip)
+	var same := [Jeu.state.name] + friends.values().map(func(f: Dictionary) -> String: return f.nom)
+	if nom in same:
+		nom = nom.left(Protocole.NOM_MAX - 2) + " 2"
+	var known: Dictionary = Settings.get_v("amis").get(who, {})
+	friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": clampi(int(known.get("droit", welcome)), 1, 3), "etat": "charge"}, true)
+	_send_island(id)
+
+
+func _send_island(id: int) -> void:
+	var f: Dictionary = friends[id]
+	var plus := {}
+	for s: String in EXTRAS:
+		if s != "reserve" or int(f.droit) >= Protocole.Droit.CONSTRUIRE:
+			plus[s] = _read(s)
+	var monde := {}
+	for s: String in Rustine.names(Jeu.monde):
+		monde[s] = Rustine.view(Jeu.monde, s)
+	var list := [[1, String(Jeu.state.name), Jeu.state.look, 3]]
+	for k in _playing():
+		list.append([k, friends[k].nom, friends[k].look, int(friends[k].droit)])
+	link.send(id, Protocole.M.ILE, {"toi": id, "droit": int(f.droit), "graine": int(Jeu.monde.graine), "maire": String(Jeu.monde.get("maire", Jeu.state.name)), "hote": String(Jeu.state.name), "nom": f.nom,
+		"jour": Clock.day, "heure": Clock.hour, "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
+
+
+func _let_in(id: int) -> void:
+	var f: Dictionary = friends[id]
+	f.etat = "joue"
+	_make_friend(id, f.nom, f.look)
+	link.send_all(Protocole.M.ARRIVEE, {"id": id, "nom": f.nom, "look": f.look, "droit": int(f.droit)}, _playing(id))
+	# d'autres ont pu accoster pendant que son île se construisait : on les lui présente aussi
+	for k: int in _playing(id):
+		link.send(id, Protocole.M.ARRIVEE, {"id": k, "nom": friends[k].nom, "look": friends[k].look, "droit": int(friends[k].droit), "deja": true})
+	# rencontré : il reste dans la liste d'amis, avec le droit qu'on lui a donné
+	_remember(f)
+	if main.inside:
+		main.world.process_mode = Node.PROCESS_MODE_INHERIT
+	Son.play("visite", -4.0)
+	main.news.push("%s arrive sur l'île !" % f.nom, Style.icon("amis"), [[null, "Un bateau vient d'accoster au ponton."]], Style.MENTHE, 4.0)
+	Jeu.stat("visiteurs")
+	main.save()
+	_tell()
+
+
+func set_right(id: int, level: int) -> void:
+	## L'hôte change ce qu'un ami peut faire. Le choix est retenu pour ses prochaines visites.
+	if not hosting() or not friends.has(id):
+		return
+	var f: Dictionary = friends[id]
+	f.droit = clampi(level, 1, 3)
+	_remember(f)
+	link.send(id, Protocole.M.DROITS, {"d": int(f.droit), "reserve": _read("reserve") if int(f.droit) == Protocole.Droit.CONSTRUIRE else {}})
+	changed.emit()
+
+
+func _remember(f: Dictionary) -> void:
+	## Le carnet d'amis reste sur ce téléphone, à part des parties : trente personnes au plus.
+	var all: Dictionary = Settings.get_v("amis").duplicate()
+	all[f.moi] = {"nom": f.nom, "droit": int(f.droit), "vu": int(Time.get_unix_time_from_system())}
+	while all.size() > 30:
+		var old: String = all.keys()[0]
+		for k: String in all:
+			if int(all[k].vu) < int(all[old].vu):
+				old = k
+		all.erase(old)
+	Settings.set_v("amis", all)
+
+
+func set_welcome(level: int) -> void:
+	welcome = clampi(level, 1, 3)
+	Settings.set_v("accueil", welcome)
+	changed.emit()
+
+
+static func block(who: String, nom: String, on: bool) -> void:
+	## Un joueur bloqué ne peut plus entrer, même avec le bon code. On peut revenir sur sa décision.
+	var l: Array = Settings.get_v("bloques").duplicate()
+	var all: Dictionary = Settings.get_v("amis").duplicate()
+	if on and not who in l:
+		l.append(who)
+		if not all.has(who):
+			all[who] = {"nom": nom, "droit": 1, "vu": int(Time.get_unix_time_from_system())}
+	elif not on:
+		l.erase(who)
+	Settings.set_v("bloques", l)
+	Settings.set_v("amis", all)
+
+
+func kick(id: int, and_block := false) -> void:
+	if not hosting() or not friends.has(id):
+		return
+	var f: Dictionary = friends[id]
+	if and_block and f.moi != "":
+		block(f.moi, f.nom, true)
+	link.send(id, Protocole.M.FIN, {"r": Protocole.Raison.RETIRE})
+	link.drop(id, Protocole.Raison.RETIRE)
+	_say_bye(id)
+	main.save()
+
+
+func _answer(id: int, d: Dictionary) -> void:
+	## « Puis-je prendre ceci ? » L'hôte regarde, note, puis répond : la même chose ne se ramasse jamais deux fois.
+	var q := Protocole.num(d.get("q"), 0, 1 << 30)
+	var list := Protocole.text(d.get("l"), 16)
+	var key := Protocole.text(d.get("id"), 24)
+	var r := _grant(id, list, key)
+	link.send(id, Protocole.M.REPONSE, {"q": q, "ok": r[0], "v": r[1]})
+	if r[0]:
+		hurry()
+
+
+func _grant(id: int, list: String, key: String) -> Array:
+	## [accordé, valeur à jour].
+	var pris: Dictionary = Jeu.monde.pris
+	var a: Ami = friends[id].get("noeud")
+	if int(friends[id].droit) < Protocole.Droit.RAMASSER or a == null:
+		return [false, 0]
+	var near := func(p: Vector2) -> bool: return a.lieu == "" and a.pos2().distance_to(p) < REACH
+	match list:
+		"rivage", "trouvailles", "champignons":
+			var k := "%s:%s" % [list, key]
+			if not main.pickups.ground.has(k):
+				return [false, 1]
+			var v: Array = main.pickups.ground[k]
+			if not near.call(Vector2(v[1], v[2])):
+				return [false, 0]
+			main.pickups.forget(k)
+			if not pris[list].has(int(key)):
+				pris[list].append(int(key))
+			return [true, 1]
+		"fouilles":
+			var c := main.digs.cracks()
+			if not c.has(key) or not near.call(Vector2(c[key][0], c[key][1])):
+				return [false, 1]
+			main.digs.set_crack(int(key), null)
+			pris.get_or_add("fouilles", []).append(int(key))
+			return [true, 1]
+		"fleurs":
+			var o: Dictionary = Jeu.monde.fleurs.get(key, {})
+			if o.is_empty() or pris.fleurs.has(key) or not near.call(Vector2(o.x, o.z)):
+				return [false, 1]
+			main.nature.pick_flower(key)
+			return [true, 1]
+		"fruits", "bois":
+			var o: Dictionary = Jeu.monde.arbres.get(key, {})
+			var most := 1 if list == "fruits" else Pickups.WOOD_HITS
+			var n := int(pris[list].get(key, 0))
+			if o.is_empty() or not near.call(Vector2(o.x, o.z)) or Monde.taille_arbre(o, Clock.day) < 1.0:
+				return [false, 0]
+			if n >= most:
+				return [false, n]
+			pris[list][key] = n + 1
+			if list == "fruits":
+				main.pickups.drop_fruit_nodes(key)
+			return [true, n + 1]
+		"rochers", "buissons":
+			var o: Dictionary = Jeu.monde[list].get(key, {})
+			var most := Pickups.ROCK_HITS if list == "rochers" else 1
+			var n := int(pris[list].get(key, 0))
+			if o.is_empty() or not near.call(Vector2(o.x, o.z)):
+				return [false, 0]
+			if n >= most:
+				return [false, n]
+			pris[list][key] = n + 1
+			return [true, n + 1]
+	return [false, 0]
+
+
+func _receive_work(id: int, data: Variant) -> void:
+	## Un ami a construit, jardiné ou allumé une lampe. On vérifie, on applique, et tout le monde le voit.
+	var f: Dictionary = friends[id]
+	var patch := Rustine.clean(data)
+	var no := {}
+	for s: String in patch.keys():
+		for k: String in patch[s].keys():
+			if not _allowed(f, s, k, patch[s][k]):
+				no.get_or_add(s, []).append(k)
+				patch[s].erase(k)
+	var bill := _bill(patch)
+	if bill.values().any(func(n: int) -> bool: return n > 0) and bill.keys().any(func(it: String) -> bool: return bill[it] > Jeu.stored(it)):
+		# il manque des objets dans la réserve : rien n'est posé
+		for s: String in patch:
+			if s in Rustine.LISTS or s.begins_with("piece:"):
+				no.get_or_add(s, []).append_array(patch[s].keys())
+				patch[s] = {}
+		bill = {}
+	for item: String in bill:
+		Jeu.add_stock(item, -int(bill[item]))
+	if Rustine.size(patch) > 0:
+		main.chantier.forget_undo(patch)
+		apply(patch)
+		main.save()
+	if not no.is_empty():
+		# ce qui est refusé revient comme avant sur son téléphone
+		var back := {}
+		for s: String in no:
+			var live := _read(s)
+			var d := {}
+			for k: String in no[s]:
+				d[k] = live.get(k)
+			back[s] = d
+		link.send(id, Protocole.M.REFUS, {"s": back})
+	hurry()
+
+
+func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
+	var right := int(f.droit)
+	if right >= Protocole.Droit.CONSTRUIRE:
+		return s in Rustine.CELLS or s == "champs" or s.begins_with("piece:") and Jeu.monde.maison.pieces.has(s.trim_prefix("piece:")) or s in ["arbres", "buissons", "rochers", "fleurs", "poses"]
+	if right < Protocole.Droit.RAMASSER or not v is Dictionary:
+		return false
+	# sans le droit de construire : arroser et allumer, rien d'autre
+	var old: Dictionary = _read(s).get(k, {})
+	if old.is_empty():
+		return false
+	var a := old.duplicate()
+	var b: Dictionary = v.duplicate()
+	for e: String in (["e"] if s in ["champs", "fleurs"] else (["off"] if s == "poses" or s.begins_with("piece:") else [])):
+		a.erase(e)
+		b.erase(e)
+	return a == b and (s in ["champs", "fleurs", "poses"] or s.begins_with("piece:"))
+
+
+func _bill(patch: Dictionary) -> Dictionary:
+	## Objets à sortir de la réserve (positif) ou à y remettre (négatif) pour accepter ce travail.
+	var out := {}
+	for s: String in patch:
+		if not (s in ["arbres", "buissons", "rochers", "fleurs", "poses"] or s.begins_with("piece:")):
+			continue
+		var live := _read(s)
+		for k: String in patch[s]:
+			var was := _item_of(s, live.get(k))
+			var now := _item_of(s, patch[s][k])
+			if was != now:
+				if was != "":
+					out[was] = int(out.get(was, 0)) - 1
+				if now != "":
+					out[now] = int(out.get(now, 0)) + 1
+	return out
+
+
+func _item_of(s: String, o: Variant) -> String:
+	if not o is Dictionary or o.is_empty():
+		return ""
+	return o.i if s == "poses" or s.begins_with("piece:") else main.chantier.item_of(Chantier._kind_of_list(s), o)
+
+
+# --- appliquer une rustine à l'île affichée --------------------------------------------------------------------------------------
+
+func apply(patch: Dictionary) -> void:
+	var w := Jeu.monde
+	var area := Rect2()
+	var shape := []
+	var wet := false
+	var paint := false
+	for s: String in patch:
+		for k: String in patch[s]:
+			var v = patch[s][k]
+			if role == "ami":
+				_patch.note(s, k, v)     # chez l'hôte, au contraire, la différence doit repartir vers tous les amis
+			match s:
+				"arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts":
+					area = _swap(s, k, v, area)
+				"champs":
+					if w.champs.get(k) == v and v != null:
+						continue
+					if w.champs.has(k):
+						main.garden._drop(k)
+						w.champs.erase(k)
+					if v != null:
+						w.champs[k] = v
+						main.garden._put(k)
+					area = Chantier._grow(area, Vector2(Potager.cell(k)))
+				"chemins":
+					main.terrain.set_cell(k, int(v) if v != null else -1)
+					area = Chantier._grow(area, main.terrain.pos_of(main.terrain._ij(k)))
+					paint = true
+				"relief":
+					main.terrain.set_height(k, int(v) if v != null else 0)
+					area = Chantier._grow(area, main.terrain.pos_of(main.terrain._ij(k)))
+					shape.append(k)
+				"eau":
+					main.terrain.set_water(k, v)
+					area = Chantier._grow(area, main.terrain.pos_of(main.terrain._ij(k)))
+					shape.append(k)
+					wet = true
+				"maison":
+					Rustine.write(w, s, k, v)
+					if k == "niveau":
+						main.batiments.refresh("maison")
+						area = Chantier._grow(area, main.batiments.door)
+					elif main.inside and main.room.lieu == "maison:" + k.get_slice(":", 1):
+						var l: Dictionary = w.maison.pieces[k.get_slice(":", 1)]
+						main.room.show_look(int(l.papier), int(l.sol))
+				_:
+					_apply_rest(s, k, v)
+	if paint:
+		main.terrain.repaint_all()
+	if not shape.is_empty():
+		main.terrain.refresh_keys(shape)
+		main.terrain.settle_water()
+		main.chantier._follow_ground(area.grow(2.0))
+		if wet:
+			main.fishing.water_changed()
+	if area.size != Vector2.ZERO:
+		var c := area.get_center()
+		var r := area.size.length() * 0.5 + 5.0
+		main.walk.rebuild_area(c, r)
+		main.world.refresh_grass(c, r)
+		main.outside.reserved = main.reserved_spots()
+		if not main.inside and not main.chantier.active and not main.player.sitting and main.walk.blocked(main.player.pos2(), 0.18):
+			var q := main.walk.nearest_free(main.player.pos2())
+			if q.x < 9000:
+				main.player.teleport(Vector2(q))
+	if main.chantier.active:
+		Jeu.inventory_changed.emit()
+	main.refresh_action()
+
+
+func _swap(s: String, k: String, v: Variant, area: Rect2) -> Rect2:
+	## Remplace un élément de l'île : l'ancien disparaît, le nouveau apparaît.
+	var src: Dictionary = main.outside.store if s == "poses" else Jeu.monde[s]
+	var old: Dictionary = src.get(k, {})
+	if v is Dictionary and old == v:
+		return area
+	if main.chantier.ghost.get("id", "") == k and main.chantier.list_of() == s:
+		main.chantier.drop_ghost()           # quelqu'un d'autre vient de prendre cet objet
+	if not old.is_empty():
+		var a := old.duplicate()
+		var b: Dictionary = (v as Dictionary).duplicate() if v is Dictionary else {}
+		if s == "poses" and v is Dictionary:
+			a.erase("off")
+			b.erase("off")
+			if a == b:
+				main.outside.set_lamp(k, not bool(v.get("off", false)))
+				src[k] = v
+				return area
+		if s == "fleurs" and v is Dictionary:
+			a.erase("e")
+			b.erase("e")
+			if a == b:
+				src[k] = v
+				return area
+		area = Chantier._grow(area, Vector2(old.x, old.z))
+	match s:
+		"poses":
+			if src.has(k):
+				main.outside.take_away(k)
+				src.erase(k)
+			if v is Dictionary:
+				src[k] = v
+				main.outside.put(k)
+		"batiments":
+			if src.has(k):
+				main.batiments.take_away(k)
+				src.erase(k)
+			if v is Dictionary:
+				src[k] = v
+				main.batiments.put(k)
+		"ponts":
+			main.terrain._drop_bridge(k)
+			src.erase(k)
+			if v is Dictionary:
+				src[k] = v
+				main.terrain.put_bridge(k)
+		_:
+			var kind := Chantier._kind_of_list(s)
+			if src.has(k):
+				if s == "arbres":
+					main.pickups.drop_fruit_nodes(k)
+				main.nature.take_away(kind, k)
+				src.erase(k)
+			if v is Dictionary:
+				src[k] = v
+				main.nature.put(kind, k)
+				if s == "arbres":
+					main.pickups.hang_fruits(k)
+	if v is Dictionary:
+		area = Chantier._grow(area, Vector2(v.x, v.z))
+	return area
+
+
+func _apply_rest(s: String, k: String, v: Variant) -> void:
+	## Meubles d'une pièce, ramassage du jour et tout ce que l'hôte nous raconte de son île.
+	if s.begins_with("piece:"):
+		var d := Rustine.view(Jeu.monde, s)
+		if d.get(k) == v and v != null:
+			return
+		var shown: bool = main.inside and main.room.lieu == "maison:" + s.trim_prefix("piece:")
+		if shown and d.has(k):
+			main.room.poses.take_away(k)
+		Rustine.write(Jeu.monde, s, k, v)
+		if shown and v != null:
+			main.room.poses.put(k)
+		if shown:
+			main.room.walk.build_grid()
+		return
+	if s.begins_with("pris:"):
+		var list := s.trim_prefix("pris:")
+		if _granted.has("%s:%s" % [list, k]):
+			return
+		Rustine.write(Jeu.monde, s, k, v)
+		match list:
+			"fruits":
+				if main.nature.trees.has(k):
+					if v != null:
+						main.pickups.drop_fruit_nodes(k)
+					else:
+						main.pickups.hang_fruits(k)
+			"fleurs":
+				if main.nature._flower.has(k):
+					main.nature._refresh_flower(k)
+		return
+	if role != "ami":
+		return
+	match s:
+		"sol":
+			if _granted.has(k):
+				return
+			if v is Array and v.size() == 4 and Db.items.has(v[0]):
+				Jeu.visite.sol[k] = v
+				main.pickups.lay(k, v)
+			else:
+				Jeu.visite.sol.erase(k)
+				main.pickups.forget(k)
+		"fentes":
+			if v != null:
+				Jeu.visite.fentes[k] = v
+			else:
+				Jeu.visite.fentes.erase(k)
+			if not _granted.has("fouilles:" + k):
+				main.digs.set_crack(int(k), v)
+		"reserve":
+			if v != null and Db.items.has(k):
+				Jeu.visite.get_or_add("reserve", {})[k] = Protocole.num(v, 0, 99999)
+			elif Jeu.visite.has("reserve"):
+				Jeu.visite.reserve.erase(k)
+		"habitants":
+			if v is Dictionary and Db.habitants.has(k):
+				Jeu.visite.habitants[k] = v
+			else:
+				Jeu.visite.habitants.erase(k)
+			main.folk.guest_change(k)
+		"musee":
+			if v != null:
+				Jeu.visite.musee[k] = v
+				if main.inside and main.room.lieu == "musee":
+					main.museum.show_all(main.room)
+		"fete":
+			if v is Dictionary:
+				Jeu.visite.fete[k] = v
+			else:
+				Jeu.visite.fete.erase(k)
+			main.events.show_scenery.call_deferred()
+		"divers":
+			_apply_news(k, v)
+
+
+func _apply_news(k: String, v: Variant) -> void:
+	match k:
+		"saison":
+			if v in Saison.ORDRE:
+				Jeu.visite["saison"] = v
+				main.meteo.refresh()
+				main.folk.dress()
+		"meteo":
+			if Saison.METEOS.has(v):
+				Jeu.visite["meteo"] = v
+				main.meteo.refresh()
+		"date":
+			Jeu.visite["date"] = Protocole.text(v, 24)
+		"nom":
+			Jeu.visite["nom"] = Protocole.text(v, 24)
+		"pierre":
+			main.places.set_stone_awake(v == true)
+
+
+# --- côté ami -----------------------------------------------------------------------------------------------------------------
+
+func join(address: String, port: int, with_code: String) -> void:
+	close()
+	if link.join(address, port) != OK:
+		failed.emit("Cette adresse ne répond pas.")
+		return
+	role = "ami"
+	stage = "appel"
+	_call = {"adresse": address, "port": port, "code": with_code, "t": WAIT, "essais": 0}
+	changed.emit()
+
+
+func _guest_hears(kind: int, data: Variant) -> void:
+	var d := Protocole.dict(data)
+	match kind:
+		Protocole.M.QUI:
+			if stage in ["appel", "retour"]:
+				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), Settings.me()), "moi": Settings.me(), "nom": Jeu.state.name, "look": Jeu.state.look})
+		Protocole.M.NON:
+			_go_home(Protocole.num(d.get("r"), 0, 99))
+		Protocole.M.FIN:
+			_go_home(Protocole.num(d.get("r"), 0, 99, Protocole.Raison.FERMEE))
+		Protocole.M.ILE:
+			if stage in ["appel", "retour"]:
+				_arrive(d)
+		Protocole.M.ETATS:
+			if data is PackedByteArray:
+				_hear_states(data)
+		Protocole.M.RUSTINE:
+			if stage == "joue":
+				_hear_patch(d)
+			elif stage == "ile":
+				_queue.append(d)
+		Protocole.M.REFUS:
+			if stage == "joue":
+				_hear_patch(d)
+				Son.play("refus", -8.0)
+				main.hud.toast("%s n'a pas pu garder ce changement" % host_name, Style.icon("stop"))
+		Protocole.M.REPONSE:
+			_answers[Protocole.num(d.get("q"), 0, 1 << 30)] = [d.get("ok") == true, Protocole.num(d.get("v"), 0, 99)]
+		Protocole.M.ARRIVEE:
+			_newcomer(d)
+		Protocole.M.DEPART:
+			var id := Protocole.num(d.get("id"), 0, 1 << 30)
+			if friends.has(id):
+				main.hud.toast("%s a repris la mer" % friends[id].nom, Style.icon("ancre"))
+				_trades.drop(id)
+				_forget_friend(id)
+				friends.erase(id)
+				_tell()
+		Protocole.M.GESTE:
+			var a: Ami = friends.get(Protocole.num(d.get("id"), 0, 1 << 30), {}).get("noeud")
+			var n := Protocole.text(d.get("n"), 16)
+			if a and n in Protocole.GESTES:
+				a.gesture(n)
+		Protocole.M.TENUE:
+			var id := Protocole.num(d.get("id"), 0, 1 << 30)
+			if friends.has(id) and friends[id].has("noeud"):
+				friends[id].look = Protocole.look(d.get("l"))
+				friends[id].noeud.wear(friends[id].look)
+		Protocole.M.PHRASE:
+			_hear_words(Protocole.num(d.get("id"), 0, 1 << 30), d)
+		Protocole.M.DROITS:
+			_hear_right(Protocole.num(d.get("d"), 1, 3, 1), Protocole.dict(d.get("reserve")))
+		Protocole.M.EFFET:
+			var a: Ami = friends.get(Protocole.num(d.get("id_"), 0, 1 << 30), {}).get("noeud")
+			if a and not main.inside:
+				main.pickups.echo(Protocole.text(d.get("g"), 12), Protocole.text(d.get("id"), 24), a.global_position)
+		Protocole.M.TROC:
+			_trades.guest_hears(d)
+
+
+func _hear_patch(d: Dictionary) -> void:
+	var day := Protocole.num(d.get("j"), 0, 999999, Clock.day)
+	var patch := Rustine.clean_host(d.get("s"))
+	var fresh := day != Clock.day and d.has("j")
+	if fresh:
+		Clock.day = day
+	main.chantier.forget_undo(patch)
+	apply(patch)
+	if fresh:
+		_morning()
+
+
+func _morning() -> void:
+	## Un nouveau jour se lève chez l'ami : ce qui dépend du jour se remet à jour, le reste arrive par les rustines.
+	main.nature.new_day()
+	for id in main.batiments.new_day():
+		main.walk.rebuild_area(Vector2(main.batiments.nodes[id].at.x, main.batiments.nodes[id].at.z), 6.0)
+	main.garden.refresh_all()
+	main.meteo.refresh()
+	if not main.inside:
+		main.hud.toast("Un nouveau jour se lève sur l'île", Style.icon("aube"))
+
+
+func _newcomer(d: Dictionary) -> void:
+	var id := Protocole.num(d.get("id"), 1, 1 << 30)
+	if id == me or friends.has(id):
+		return
+	friends[id] = {"nom": Protocole.text(d.get("nom"), Protocole.NOM_MAX), "look": Protocole.look(d.get("look")), "moi": "", "droit": Protocole.num(d.get("droit"), 1, 3, 1), "etat": "joue"}
+	_make_friend(id, friends[id].nom, friends[id].look)
+	if d.get("deja") != true:
+		Son.play("visite", -6.0)
+		main.hud.toast("%s arrive sur l'île" % friends[id].nom, Style.icon("amis"))
+	_tell()
+
+
+func _hear_right(level: int, reserve: Dictionary) -> void:
+	if not Jeu.guest():
+		return
+	Jeu.visite["droit"] = level
+	Jeu.visite.erase("reserve")
+	if level >= Protocole.Droit.CONSTRUIRE:
+		Jeu.visite["reserve"] = _clean_reserve(reserve)
+	elif main.chantier.active:
+		main.chantier.close()
+	_patch.learn(Rustine.names(Jeu.visite, false), _read)
+	main.refresh_action()
+	main.hud.toast({1: "%s te laisse te promener", 2: "%s te laisse ramasser et pêcher", 3: "%s te laisse construire"}[level] % host_name, Style.icon("cle"))
+	changed.emit()
+
+
+static func _clean_reserve(v: Variant) -> Dictionary:
+	var out := {}
+	for id in Protocole.dict(v):
+		if id is String and Db.items.has(id) and Db.items[id].type in Jeu.TO_RESERVE:
+			out[id] = Protocole.num(v[id], 0, 99999)
+	return out
+
+
+func _arrive(d: Dictionary) -> void:
+	## L'île de l'ami est arrivée : on la vérifie, on la construit, puis on accoste.
+	var again := stage == "retour"
+	stage = "ile"
+	_broken = 0
+	if not again and main.mode != Main.Mode.TITRE:
+		main.save()
+	changed.emit()
+	me = Protocole.num(d.get("toi"), 2, 1 << 30, 2)
+	host_name = Protocole.text(d.get("hote"), Protocole.NOM_MAX)
+	if Filtre.refuse(host_name) != "":
+		host_name = "ton ami"
+	var w := Monde.vide(Protocole.num(d.get("graine"), 0, 1 << 30, 1))
+	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
+	var all := Protocole.dict(d.get("monde"))
+	var clean := Rustine.clean_host(all)
+	for s: String in clean:
+		for k: String in clean[s]:
+			Rustine.write(w, s, k, clean[s][k])
+	var plus := Protocole.dict(d.get("plus"))
+	w["n"] = 1000
+	w["marque"] = "j%d_%d_" % [me, randi() % 1000]
+	w["droit"] = Protocole.num(d.get("droit"), 1, 3, 1)
+	w["maire"] = Protocole.text(d.get("maire"), Protocole.NOM_MAX)
+	for k: String in ["habitants", "musee", "sol", "fentes", "fete"]:
+		w[k] = Protocole.dict(plus.get(k)).duplicate(true)
+	if w.droit >= Protocole.Droit.CONSTRUIRE:
+		w["reserve"] = _clean_reserve(plus.get("reserve"))
+	var more := Protocole.dict(plus.get("divers"))
+	w["nom"] = Protocole.text(more.get("nom"), 24)
+	w["saison"] = more.saison if more.get("saison") in Saison.ORDRE else "printemps"
+	w["meteo"] = more.meteo if Saison.METEOS.has(more.get("meteo")) else "soleil"
+	w["date"] = Protocole.text(more.get("date"), 24)
+	if not w.batiments.has("maison"):
+		stage = "appel"
+		_go_home(Protocole.Raison.PERDUE)
+		return
+	Son.play("quete", -8.0)
+	main._busy = true
+	main.player.locked = true
+	main.voile.aim(Vector2(0.5, 0.5))
+	await main.voile.close(0.6)
+	main.mode = Main.Mode.CINEMATIQUE
+	main.close_windows()
+	main.hud.set_visible_hud(false)
+	if main.player.sitting:
+		main.player.stand_up()
+	var from := main.player.pos2()
+	if main.inside:
+		main._leave_room_now()
+	for id in friends.keys():
+		_forget_friend(id)
+	friends.clear()
+	Jeu.visite = w
+	Clock.guided = true
+	Clock.running = false
+	Clock.day = Protocole.num(d.get("jour"), 1, 999999, 1)
+	Clock.hour = Protocole.real(d.get("heure"), 0.0, 23.99, 9.0)
+	main.player.visible = true
+	main.player.avatar.apply_look(Jeu.state.look)
+	await main.travel.show_island("")
+	if again and not main.walk.blocked(from, 0.2):
+		main.player.teleport(from)
+		main.cam.snap()
+	main.places.set_stone_awake(more.get("pierre") == true)
+	main.events.show_scenery()
+	for p in Protocole.list(d.get("joueurs"), Protocole.JOUEURS):
+		if p is Array and p.size() == 4:
+			_quiet_newcomer(p)
+	_patch.forget()
+	_patch.learn(Rustine.names(w, false), _read)
+	stage = "joue"
+	if _broken != 0:
+		_go_home(_broken)
+		return
+	_silence = 0.0
+	link.send(1, Protocole.M.PRET, {})
+	for q: Dictionary in _queue:
+		_hear_patch(q)
+	_queue.clear()
+	DisplayServer.screen_set_keep_on(true)
+	Jeu.stat("visites")
+	if not again:
+		await main.voile.say("Bienvenue sur %s." % (w.nom if w.nom != "" else "l'île " + Style.de(host_name)), 1.6)
+	await main.voile.open(0.9)
+	main._busy = false
+	if stage == "joue":
+		main._start_controls()
+		main.refresh_action()
+		main._refresh_goal()
+		if not again:
+			main.news.push("Chez %s" % host_name, Style.icon("amis"), [[Style.icon("cle"), RIGHTS[int(w.droit)][1]], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL, 5.0)
+	_tell()
+
+
+const RIGHTS := {
+	1: ["Se promener", "Tu peux te promener et discuter"],
+	2: ["Ramasser", "Tu peux ramasser, pêcher et arroser"],
+	3: ["Construire", "Tu peux aussi construire avec la réserve de l'île"],
+}
+
+
+func _quiet_newcomer(p: Array) -> void:
+	var id := Protocole.num(p[0], 1, 1 << 30)
+	if id != me and not friends.has(id):
+		friends[id] = {"nom": Protocole.text(p[1], Protocole.NOM_MAX), "look": Protocole.look(p[2]), "moi": "", "droit": Protocole.num(p[3], 1, 3, 1), "etat": "joue"}
+		_make_friend(id, friends[id].nom, friends[id].look)
+
+
+func _lost() -> void:
+	## Pas de réponse, ou liaison coupée pour de bon.
+	if stage == "retour" and int(_call.essais) < 4:
+		_call.essais = int(_call.essais) + 1
+		_call.t = QUIET / 5.0
+		link.join(_call.adresse, _call.port)
+		return
+	_go_home(Protocole.Raison.PERDUE)
+
+
+func _reach_again() -> void:
+	## Coupure en pleine partie (tunnel, écran éteint…) : on frappe à nouveau à la porte, sans rien dire au joueur trop vite.
+	stage = "retour"
+	_call.t = QUIET / 5.0
+	_call.essais = 0
+	main.hud.hint("La liaison a sauté. On retente…", QUIET)
+	for f: Dictionary in friends.values():
+		if f.get("noeud"):
+			f.noeud.visible = false
+	if link.join(_call.adresse, _call.port) != OK:
+		_go_home(Protocole.Raison.PERDUE)
+	changed.emit()
+
+
+func _go_home(why: int) -> void:
+	## Retour chez soi : le titre si l'on n'était pas encore arrivé, sinon un petit trajet.
+	if stage == "ile":
+		_broken = why                    # l'île se construit : on finit, puis on repart
+		return
+	var text: String = Protocole.RAISONS.get(why, Protocole.RAISONS[Protocole.Raison.PERDUE])
+	var there := Jeu.guest()
+	close()
+	failed.emit(text)
+	if there:
+		main.hud.clear_hint()
+		await leave_visit(text)
+
+
+func ask_leave() -> void:
+	main._ask("On rentre à la maison ?", [{"t": "Oui, larguez les amarres"}, {"t": "Encore un peu"}], func(k: int) -> void:
+		if k == 0:
+			go_back())
+
+
+func go_back() -> void:
+	## L'ami choisit de partir.
+	close()
+	leave_visit("")
+
+
+func leave_visit(text: String) -> void:
+	if not Jeu.guest():
+		return
+	main.save()
+	main._busy = true
+	main.player.locked = true
+	Son.play("depart", -6.0)
+	main.voile.aim(Vector2(0.5, 0.5))
+	await main.voile.close(0.6)
+	main.mode = Main.Mode.CINEMATIQUE
+	main.close_windows()
+	main.hud.set_visible_hud(false)
+	if main.player.sitting:
+		main.player.stand_up()
+	main._busy = false
+	if text != "":
+		await main.voile.say(text, 2.4)
+	await main._back_to_title()
+
+
+# --- demander à l'hôte ------------------------------------------------------------------------------------------------------------
+
+func claim(list: String, key: String) -> int:
+	## Avant de ramasser quelque chose chez un ami, on demande : deux joueurs ne prennent jamais la même chose.
+	## 1 : accordé. 0 : il ne reste plus rien ici. -1 : pas de réponse.
+	if role != "ami":
+		hurry.call_deferred()
+		return 1
+	if stage != "joue":
+		return -1
+	_q += 1
+	var q := _q
+	link.send(1, Protocole.M.DEMANDE, {"q": q, "l": list, "id": key})
+	var t0 := Time.get_ticks_msec()
+	while not _answers.has(q) and Time.get_ticks_msec() - t0 < 2500 and stage == "joue":
+		await get_tree().process_frame
+	var r: Array = _answers.get(q, [false, -1])
+	_answers.erase(q)
+	if stage != "joue":
+		return -1
+	if int(r[1]) < 0:
+		main.hud.toast("%s ne répond pas, réessaie" % host_name, Style.icon("wifi"))
+		return -1
+	var pris: Dictionary = Jeu.visite.pris
+	if r[0]:
+		# le geste qui suit comptera lui-même ce coup-ci
+		var tag := "%s:%s" % [list, key]
+		_granted[tag] = true
+		get_tree().create_timer(3.0).timeout.connect(func() -> void: _granted.erase(tag))
+		if list in ["bois", "rochers"]:
+			if int(r[1]) > 1:
+				pris[list][key] = int(r[1]) - 1
+			else:
+				pris[list].erase(key)
+		elif list in Rustine.MARKS:
+			pris[list].erase(key)
+	elif list in Rustine.MARKS and int(r[1]) > 0:
+		pris[list][key] = int(r[1])
+	elif list in ["rivage", "trouvailles", "champignons"]:
+		main.pickups.forget("%s:%s" % [list, key])
+		main.hud.toast("Quelqu'un vient de le prendre", Style.icon("main"))
+	return 1 if r[0] else 0
+
+
+func talk(who: String, on: bool) -> void:
+	if role == "ami" and stage == "joue":
+		link.send(1, Protocole.M.PARLE, {"qui": who, "on": on})
+
+
+func refuse(i: Interactable) -> bool:
+	## Chez un ami : ce qui n'est pas permis est expliqué, jamais ignoré en silence.
+	if not Jeu.guest():
+		return false
+	if i.kind in ["objet", "fleur", "arbre", "rocher", "buisson", "fouille", "insecte", "eau_peche", "lampe"] and Jeu.right() < Protocole.Droit.RAMASSER:
+		Son.play("refus", -8.0)
+		main.hud.toast("%s n'a pas ouvert la cueillette" % host_name, Style.icon("bouclier"))
+		return true
+	var words: String = {
+		"lettre": "C'est le courrier %s. Même les îles ont droit à leurs secrets." % Style.de(host_name),
+		"lit": "Le lit %s a l'air très moelleux. On ne s'endort pas chez les gens, ils finissent par éteindre la lumière." % Style.de(host_name),
+		"mairie": "Le registre de l'île appartient %s." % ("à " + host_name),
+		"fete": "Les fêtes d'ici, c'est %s qui les organise. Glisse-lui l'idée !" % host_name,
+		"borne": "La borne de course attend l'habitant de l'île. Demande à %s de lancer un départ." % host_name,
+	}.get(i.kind, "")
+	if words == "":
+		return false
+	main._narrate([words])
+	return true
+
+
+# --- gestes, tenues, effets, paroles ------------------------------------------------------------------------------------------------
+
+func _spread_gesture(n: String) -> void:
+	if role == "" or not n in Protocole.GESTES:
+		return
+	if role == "ami":
+		if stage == "joue":
+			link.send(1, Protocole.M.GESTE, {"n": n})
+	else:
+		link.send_all(Protocole.M.GESTE, {"id": 1, "n": n}, _playing())
+
+
+func _relay_gesture(id: int, n: String) -> void:
+	if not n in Protocole.GESTES or not friends[id].has("noeud"):
+		return
+	friends[id].noeud.gesture(n)
+	link.send_all(Protocole.M.GESTE, {"id": id, "n": n}, _playing(id))
+
+
+func _spread_look() -> void:
+	if role == "ami" and stage == "joue":
+		link.send(1, Protocole.M.TENUE, {"l": Jeu.state.look})
+	elif role == "hote":
+		link.send_all(Protocole.M.TENUE, {"id": 1, "l": Jeu.state.look}, _playing())
+
+
+func _spread_effect(kind: String, id: String) -> void:
+	if role == "ami" and stage == "joue":
+		link.send(1, Protocole.M.EFFET, {"g": kind, "id": id})
+	elif role == "hote":
+		link.send_all(Protocole.M.EFFET, {"id_": 1, "g": kind, "id": id}, _playing())
+
+
+func _relay_effect(from: int, kind: String, id: String) -> void:
+	if not kind in ["arbre", "bois", "rocher", "buisson"] or not friends[from].has("noeud"):
+		return
+	if not main.inside:
+		main.pickups.echo(kind, id, friends[from].noeud.global_position)
+	link.send_all(Protocole.M.EFFET, {"id_": from, "g": kind, "id": id}, _playing(from))
+
+
+const PHRASES := ["Coucou !", "Suis-moi !", "J'arrive !", "Attends-moi !", "Regarde ça !", "Merci !", "Bravo !", "Trop beau !", "On pêche ?", "On construit ?", "On fait la course ?", "Par ici !", "Oui !", "Non merci", "Désolé !", "À bientôt !"]
+
+
+func say(k: int, text := "") -> String:
+	## Dit une phrase toute faite, ou un court message. Renvoie la raison d'un refus.
+	if text != "":
+		var why := Filtre.refuse(text)
+		if why != "":
+			return why
+	var d := {"t": text.left(Protocole.PHRASE_MAX)} if text != "" else {"k": k}
+	main.tags.say(text if text != "" else PHRASES[k])
+	if role == "ami" and stage == "joue":
+		link.send(1, Protocole.M.PHRASE, d)
+	elif role == "hote":
+		d["id"] = 1
+		link.send_all(Protocole.M.PHRASE, d, _playing())
+	return ""
+
+
+func _relay_words(id: int, d: Dictionary) -> void:
+	## L'hôte repasse chaque message au filtre avant de le montrer ou de le transmettre.
+	var now := Time.get_ticks_msec()
+	if now - int(friends[id].get("parle", 0)) < 700:
+		return
+	friends[id]["parle"] = now
+	var t := _words(d)
+	if t == "":
+		return
+	_hear_words(id, d)
+	link.send_all(Protocole.M.PHRASE, {"id": id, "k": d.k} if d.has("k") else {"id": id, "t": t}, _playing(id))
+
+
+static func _words(d: Dictionary) -> String:
+	if d.has("k"):
+		return PHRASES[Protocole.num(d.k, 0, PHRASES.size() - 1)]
+	var t := Protocole.text(d.get("t"), Protocole.PHRASE_MAX)
+	return t if t != "" and Filtre.refuse(t) == "" else ""
+
+
+func _hear_words(id: int, d: Dictionary) -> void:
+	var a: Ami = friends.get(id, {}).get("noeud")
+	var t := _words(d)
+	if a == null or t == "" or d.has("t") and not Settings.get_v("ecrire"):
+		return
+	a.say(t)
+	Son.play("message", -8.0)
+	if not a.visible:
+		main.hud.toast("%s : %s" % [a.nom, t], Style.icon("message"))
+
+
+func meet(id: int) -> void:
+	## On s'approche d'un ami : saluer, offrir, échanger.
+	if friends.has(id):
+		main._open_panel(AmiPanel.new(self, id))
+
+
+func extras(_i: Interactable) -> Array:
+	return []

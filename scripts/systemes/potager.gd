@@ -279,8 +279,8 @@ func act(i: Interactable) -> bool:
 		return false
 	var k: String = i.data.k
 	var rec: Dictionary = Jeu.monde.champs[k]
-	if not Jeu.visite.is_empty():
-		main.hud.toast("Ce potager est celui de ton ami", Style.icon("graine"))
+	if Jeu.right() < Protocole.Droit.CONSTRUIRE and not (Jeu.right() == Protocole.Droit.RAMASSER and stage(rec) in [1, 2]):
+		main.hud.toast("Ce potager est celui %s" % Style.de(main.share.host_name), Style.icon("graine"))
 		return true
 	match stage(rec):
 		0:
@@ -301,9 +301,9 @@ func act(i: Interactable) -> bool:
 
 func extras(i: Interactable) -> Array:
 	var out := []
-	if i.kind == "fleur" and Jeu.has_tool("arrosoir") and Jeu.visite.is_empty() and int(Jeu.monde.fleurs.get(i.data.slot, {}).get("e", -9)) != Clock.day and not Saison.raining():
+	if i.kind == "fleur" and Jeu.has_tool("arrosoir") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.RAMASSER and int(Jeu.monde.fleurs.get(i.data.slot, {}).get("e", -9)) != Clock.day and not Saison.raining():
 		out.append(["arroser", "Arroser", "arrosoir"])
-	if i.kind != "champ" or not Jeu.visite.is_empty():
+	if i.kind != "champ" or Jeu.right() < Protocole.Droit.CONSTRUIRE:
 		return out
 	var rec: Dictionary = Jeu.monde.champs[i.data.k]
 	if stage(rec) == 0:

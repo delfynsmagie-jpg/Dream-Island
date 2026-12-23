@@ -23,8 +23,13 @@ var _t := 0.0
 var _t2 := 0.0
 
 
+static func shown() -> Dictionary:
+	## Pièces exposées dans le musée où l'on se trouve : le sien, ou celui de l'ami que l'on visite.
+	return Jeu.visite.get("musee", {}) if Jeu.guest() else Jeu.state.musee
+
+
 static func has(id: String) -> bool:
-	return Jeu.state.musee.has(id)
+	return shown().has(id)
 
 
 static func count(kind: String) -> int:
@@ -99,7 +104,7 @@ static func bones() -> int:
 # --- avec Quasar ----------------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
-	if who != "quasar" or Habitants.state(who) != "installe" or not main.batiments.opened("musee"):
+	if who != "quasar" or Habitants.state(who) != "installe" or not main.batiments.opened("musee") or Jeu.guest():
 		return []
 	var n := wanted().size()
 	return [{"t": "Donner mes trouvailles (%d)" % n, "vers": "action:donner"}] if n > 0 else []

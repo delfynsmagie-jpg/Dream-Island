@@ -20,6 +20,7 @@ var inter: Interactable
 var dir := Vector2(0, 1)
 var bubble: Bulle                    ## petite icône au-dessus de la tête
 var duty := {}                       ## place à tenir pendant une fête ; vide le reste du temps
+var partner: Node3D                  ## ami avec qui il parle (multijoueur) ; rien quand c'est le joueur de ce téléphone
 
 var _spot := {}
 var _timer := 0.0
@@ -211,14 +212,19 @@ func begin_talk() -> void:
 	if mode == Mode.SLEEPING:
 		return
 	mode = Mode.TALKING
-	var d := player.pos2() - pos2()
+	var d := _other() - global_position
 	if not _is_seated():
-		dir = d.normalized()
+		dir = Vector2(d.x, d.z).normalized()
 		rig.play_loop("idle", 0.25)
-	rig.look_toward(player.global_position + Vector3(0, 0.85, 0))
+	rig.look_toward(_other() + Vector3(0, 0.85, 0))
+
+
+func _other() -> Vector3:
+	return partner.global_position if is_instance_valid(partner) else player.global_position
 
 
 func end_talk() -> void:
+	partner = null
 	rig.set_talking(false)
 	if mode == Mode.SLEEPING:
 		return
@@ -324,7 +330,7 @@ func _process(delta: float) -> void:
 		else:
 			rig.look_forward()
 	elif mode == Mode.TALKING:
-		rig.look_toward(player.global_position + Vector3(0, 0.85, 0))
+		rig.look_toward(_other() + Vector3(0, 0.85, 0))
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 7.0))
 
 

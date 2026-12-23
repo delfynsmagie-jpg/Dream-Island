@@ -316,7 +316,7 @@ func put_tent(who: String, c: Vector2, r_deg: float, v := 0) -> void:
 	add_child(root)
 	var mat := Modeles.tinted_building("tente", v)
 	_mesh(root, "bat_tente", "tente", mat)
-	var r := {"node": root, "b": "tente", "at": root.position, "yaw": yaw, "mat": mat, "shapes": [walk.add_box(c.x, c.y, 1.15, 1.0, yaw)], "acts": [], "floors": [], "lights": ["t" + who], "work": false}
+	var r := {"node": root, "b": "tente", "at": root.position, "yaw": yaw, "mat": mat, "shapes": [walk.add_box(c.x, c.y, 1.15, 1.0, yaw)], "acts": [], "floors": [], "lights": ["t" + who], "work": false, "place": [snappedf(c.x, 0.01), snappedf(c.y, 0.01), r_deg]}
 	lights.put("t" + who, root.global_transform * Vector3(0, 0.8, 0.7), Color("#ffd9a0"), 1.0, 3.6)
 	tents[who] = r
 

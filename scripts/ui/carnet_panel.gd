@@ -11,7 +11,7 @@ const PAGES := [
 ]
 
 var badges := {}
-var closed_pages := ["amis", "photo"]   ## pages qui n'existent pas encore
+var closed_pages := ["photo"]        ## pages qui n'existent pas encore
 
 var _grid: GridContainer
 

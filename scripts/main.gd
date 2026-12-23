@@ -49,8 +49,10 @@ var goals: Progres
 var travel: Voyages
 var town: Mairie
 var guide: Guide
+var share: Partage                   ## multijoueur local : l'île ouverte aux amis, ou la visite chez l'un d'eux
 var voile: Voile
 var hud: Hud
+var tags: Etiquettes
 var box: DialogueBox
 var layer: CanvasLayer
 var news: Annonce
@@ -216,8 +218,9 @@ func _build_systems() -> void:
 	travel = Voyages.new()
 	town = Mairie.new()
 	guide = Guide.new()
+	share = Partage.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
+	for s: Systeme in [share, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -277,6 +280,10 @@ func _build_ui() -> void:
 	hud.set_visible_hud(false)
 	hud.modulate.a = 0.0
 	hud._show = 0.0
+	tags = Etiquettes.new()
+	tags.main = self
+	layer.add_child(tags)
+	layer.move_child(tags, 0)            # sous les boutons et les fenêtres
 	hud.action_pressed.connect(_on_action)
 	hud.jump_pressed.connect(_on_jump)
 	hud.emote.connect(_on_emote)
@@ -287,6 +294,8 @@ func _build_ui() -> void:
 	hud.second_pressed.connect(_on_second)
 	hud.ride_pressed.connect(func(id: String) -> void: wheels.toggle(id))
 	hud.open_build.connect(func() -> void: chantier.open())
+	hud.open_friends.connect(_open_friends)
+	hud.open_chat.connect(_open_chat)
 	hud.tapped.connect(_on_tap)
 	hud.cam_drag.connect(func(rel: Vector2) -> void:
 		var k: float = 0.0052 * float(Settings.get_v("cam_speed"))
@@ -412,8 +421,14 @@ func _show_title() -> void:
 	t.start_new.connect(_create)
 	t.settings.connect(_open_settings)
 	t.showcase.connect(_visit_showcase)
+	t.local.connect(_open_friends)
 	layer.add_child(t)
 	panel = t
+	if _then != "":
+		# le personnage vient d'être créé pour rejoindre un ami : on reprend là où l'on en était
+		var page := _then
+		_then = ""
+		_open_friends(page)
 	await _frames(2)
 	voile.aim(Vector2(0.5, 0.5))
 	await voile.open(0.9)
@@ -433,6 +448,14 @@ func _resume() -> void:
 	await voile.close()
 	mode = Mode.CINEMATIQUE
 	panel = null
+	if Jeu.flag("reveil_a_venir"):
+		# personnage créé pour rendre visite à un ami : son propre premier matin l'attend encore
+		Jeu.state.flags.erase("reveil_a_venir")
+		Clock.day = 1
+		Clock.hour = 7.0
+		await _enter_play(false)
+		await _wake_up()
+		return
 	await _enter_play(true)
 	await _frames(2)
 	await voile.open()
@@ -537,8 +560,27 @@ func _on_created(look: Dictionary) -> void:
 	Jeu.state.songes = 100
 	Clock.day = 1
 	Clock.hour = 7.0
+	if _then != "":
+		Jeu.set_flag("reveil_a_venir")
+		Jeu.save_game()
+		player.visible = false
+		await load_island()
+		_show_title()
+		return
 	await _enter_play(false)
 	await _wake_up()
+
+
+var _then := ""                      ## page du multijoueur à rouvrir une fois le personnage créé
+
+
+func create_for(page: String) -> void:
+	## Pas encore de personnage : on le crée d'abord, puis on revient au multijoueur.
+	_then = page
+	for c in layer.get_children():
+		if c is Panneau or c is Titre:
+			c.queue_free()
+	_create()
 
 
 func _enter_play(resume: bool) -> void:
@@ -578,6 +620,58 @@ func _start_controls() -> void:
 	Clock.running = true
 	hud.set_visible_hud(true)
 	_update_ambience(true)
+	if _host_next:
+		# « Créer une île privée » depuis le titre : la partie est chargée, on ouvre aux amis
+		_host_next = false
+		if share.open_island():
+			_open_friends()
+
+
+var _host_next := false
+
+
+func host_from_title(which: String) -> void:
+	## Lance la partie choisie, puis l'ouvre aux amis dès que le joueur a la main.
+	for c in layer.get_children():
+		if c is Panneau:
+			c.queue_free()
+	if which != "":
+		var look: Dictionary = Jeu.state.look.duplicate(true)
+		var nom: String = Jeu.state.name
+		Jeu.use_slot(which)
+		if not Jeu.has_save:
+			Jeu.state = Jeu.new_state()
+			Jeu.state.name = nom
+			Jeu.state.look = look
+			Jeu.state.started = true
+			Jeu.state.created = Time.get_datetime_string_from_system()
+			Jeu.state.world = Monde.nouveau(randi_range(1, 99999))
+			Jeu.state.world["nom"] = "L'île commune"
+			Jeu.state.songes = 100
+			Jeu.set_flag("reveil_a_venir")
+			Jeu.save_game()
+	_host_next = true
+	(panel as Titre)._leave((panel as Titre).resume)
+
+
+func invited(from: int) -> void:
+	## Un ami propose un échange. Occupé à autre chose, on décline poliment.
+	if mode != Mode.JEU or _busy:
+		share._trades.answer(false)
+		return
+	var q := Question.new("%s propose un échange" % share.friends[from].nom, "Chacun pose ses objets sur la table, et vous validez ensemble.", "Voir", "Plus tard")
+	q.answered.connect(func(ok: bool) -> void: share._trades.answer(ok))
+	_open_panel(q)
+
+
+func open_trade() -> void:
+	if panel is Panneau:
+		(panel as Panneau).close()
+		await _frames(1)
+	if mode == Mode.JEU:
+		_open_panel(TrocPanel.new(share))
+	else:
+		share._trades.leave()
 
 
 func _wake_up() -> void:
@@ -723,7 +817,8 @@ func _on_second(kind: String) -> void:
 	pending = null
 	player.face_toward(i.pos)
 	if kind == "bois":
-		_use_tool("hache", func() -> String: return pickups.chop(i, player.global_position))
+		if not share.refuse(i):
+			_use_tool("hache", func() -> String: return pickups.chop(i, player.global_position), ["bois", i.data.tree])
 		return
 	for s in systems:
 		if s.second(i, kind):
@@ -978,6 +1073,8 @@ func _act(i: Interactable) -> void:
 	wheels.step_off()                    # les deux mains sont prises : le véhicule retourne dans la poche
 	if i.kind not in ["debout"]:
 		player.face_toward(i.pos)
+	if share.refuse(i):
+		return
 	match i.kind:
 		"debout":
 			_stand_up()
@@ -987,8 +1084,10 @@ func _act(i: Interactable) -> void:
 			_shake(i)
 		"habitant":
 			_talk(folk.all[i.data.who])
+		"ami":
+			share.meet(i.data.ami)
 		"rocher":
-			_use_tool("pioche", func() -> String: return pickups.mine(i, player.global_position))
+			_use_tool("pioche", func() -> String: return pickups.mine(i, player.global_position), ["rochers", i.data.id])
 		"buisson":
 			_rummage(i)
 		"porte":
@@ -1146,10 +1245,13 @@ func _wish(i: Interactable) -> void:
 		news.push("Vœu exaucé", Style.icon("eclat"), [[null, "Bonne étoile pendant 10 minutes : les raretés pointent leur nez."]], Style.SOLEIL))
 
 
-func _use_tool(tool: String, hit: Callable) -> void:
+func _use_tool(tool: String, hit: Callable, what := []) -> void:
 	## Un coup d'outil : geste, bruit et résultat au bon moment.
 	_busy = true
 	player.locked = true
+	if not what.is_empty() and await share.claim(what[0], what[1]) < 0:
+		_free()
+		return
 	player.avatar.hold_tool(tool)
 	player.avatar.play_action("hack" if player.avatar.has_anim("hack") else "shake")
 	await _wait(0.34)
@@ -1164,6 +1266,9 @@ func _use_tool(tool: String, hit: Callable) -> void:
 func _rummage(i: Interactable) -> void:
 	_busy = true
 	player.locked = true
+	if await share.claim("buissons", i.data.id) < 0:
+		_free()
+		return
 	player.avatar.play_action("pickup")
 	await _wait(0.26)
 	var msg := pickups.rummage(i, player.global_position)
@@ -1222,6 +1327,10 @@ func _pick_up(i: Interactable) -> void:
 		hud.toast("Ton sac est plein : direction la réserve", Style.icon("coffre"))
 	_busy = true
 	player.locked = true
+	var list: String = "fleurs" if i.kind == "fleur" else i.data.get("key", "")
+	if list != "" and await share.claim(list, str(i.data.slot)) <= 0:
+		_free()
+		return
 	player.avatar.play_action("pickup")
 	await _wait(0.30)
 	if i.enabled:
@@ -1235,6 +1344,9 @@ func _pick_up(i: Interactable) -> void:
 func _shake(i: Interactable) -> void:
 	_busy = true
 	player.locked = true
+	if await share.claim("fruits", i.data.tree) < 0:
+		_free()
+		return
 	player.avatar.play_action("shake")
 	await _wait(0.22)
 	var msg := pickups.shake(i, player.global_position)
@@ -1252,6 +1364,9 @@ func _free() -> void:
 
 func _sit(i: Interactable) -> void:
 	var at: Vector2 = i.data.get("at", Vector2(i.pos.x, i.pos.z))
+	if share.seated_at(at):
+		hud.toast("La place est prise", Style.icon("assis"))
+		return
 	_seat = i
 	_seat_from = player.pos2()
 	player.sit_at(Vector3(at.x, i.data.y, at.y), i.data.face, i.data.get("sol", false))
@@ -1402,7 +1517,8 @@ func _enter_room_now(lieu: String, from := "") -> void:
 	wheels.step_off()
 	inside = true
 	world.visible = false
-	world.process_mode = Node.PROCESS_MODE_DISABLED
+	if not share.company():
+		world.process_mode = Node.PROCESS_MODE_DISABLED      # avec des amis dehors, l'île continue de vivre
 	_make_room(lieu)
 	day.indoor = true
 	player.walk = room.walk
@@ -1441,6 +1557,9 @@ func _bed_menu(i: Interactable) -> void:
 	var opts := [{"t": "Jusqu'au matin", "h": 7.0}, {"t": "Jusqu'au soir", "h": 19.0}, {"t": "Pas maintenant", "h": -1.0}]
 	if h > 16.5 or h < 5.0:
 		opts[1] = {"t": "Jusqu'à midi", "h": 12.0}
+	if share.company():
+		_narrate(["Tes amis sont encore debout. On dormira quand ils seront rentrés chez eux."])
+		return
 	_ask("Le lit est tout chaud, comme s'il t'attendait. Dormir un peu ?", opts, func(k: int) -> void:
 		if k >= 0 and opts[k].h >= 0.0:
 			_sleep(opts[k].h, i))
@@ -1557,10 +1676,10 @@ func _open_map() -> void:
 	p.places = [["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"], ["Ponton", Vector2(L.ponton.x, 33.0), "ancre"]]
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
-		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else "Ma maison", Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
+		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else ("Ma maison" if not Jeu.guest() else "Maison %s" % Style.de(share.host_name)), Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
 	p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 	p.player_dir = player.dir
-	p.friends = folk.on_map()
+	p.friends = share.on_map() + folk.on_map()
 	_open_panel(p)
 
 
@@ -1602,6 +1721,11 @@ func open_page(what: String) -> void:
 			p = HabitantsPanel.new()
 		"profil":
 			p = ProfilPanel.new()
+		"amis":
+			panel = null
+			_start_controls()
+			_open_friends()
+			return
 	if p:
 		goals.seen(what)
 		_open_panel(p)
@@ -1628,9 +1752,44 @@ func _open_settings() -> void:
 	_open_panel(p)
 
 
+func _open_friends(page := "") -> void:
+	## Multijoueur local : depuis le titre ou depuis le jeu.
+	if mode == Mode.TITRE:
+		var t := AmisPanel.new(share, page)
+		layer.add_child(t)
+		return
+	if mode == Mode.JEU and not _busy:
+		_open_panel(AmisPanel.new(share, page))
+
+
+func _open_chat() -> void:
+	if mode == Mode.JEU and not _busy and share.role != "":
+		_open_panel(PhrasesPanel.new(share))
+
+
+func close_windows() -> void:
+	## Referme tout ce qui est ouvert, sans rien valider : une île arrive, ou s'en va.
+	for c in layer.get_children():
+		if c is Panneau or c is Titre or c is Createur:
+			c.queue_free()
+	panel = null
+	_creator = null
+	if chantier.active:
+		chantier.close()
+	if box.is_open():
+		_narration.clear()
+		_narration_done = Callable()
+		if talk_with:
+			talk_with.end_talk()
+			talk_with = null
+		box.close()
+	cam.clear_shot(true)
+
+
 func _back_to_title() -> void:
 	voile.aim(Vector2(0.5, 0.5))
 	await voile.close()
+	share.close()
 	for c in layer.get_children():
 		if c is Panneau or c is Titre or c is Createur:
 			c.queue_free()
@@ -1669,6 +1828,9 @@ func _talk(v: Villager) -> void:
 	if v.is_sleeping():
 		var lines: Array = Db.dialogues[v.id].dort
 		_narrate([lines[randi() % lines.size()]])
+		return
+	if is_instance_valid(v.partner):
+		_narrate(["%s est en pleine conversation. Chacun son tour !" % v.fiche.nom])
 		return
 	talk_with = v
 	Jeu.stat("talks")
@@ -1762,7 +1924,8 @@ func _menu_choices(who: String) -> Array:
 	## Choix ajoutés au menu d'un habitant : service à rendre, boutique…
 	var out := []
 	for s in systems:
-		out.append_array(s.menu(who))
+		if not Jeu.guest() or s in [trade, wheels]:      # chez un ami, les magasins servent aussi les visiteurs
+			out.append_array(s.menu(who))
 	return out
 
 
@@ -1917,6 +2080,10 @@ func _telescope(i: Interactable) -> void:
 # --- quête de la Pierre d'aube --------------------------------------------------------------------
 
 func _touch_stone(i: Interactable) -> void:
+	if Jeu.guest():
+		fx.burst("etoile", i.pos + Vector3(0, 1.5, 0), 8)
+		_narrate(["C'est la Pierre d'aube %s. Elle est tiède, comme une joue." % Style.de(share.host_name)])
+		return
 	match Jeu.quest("pierre"):
 		"toucher":
 			_wake_stone(i)
@@ -1988,6 +2155,9 @@ func _refresh_goal() -> void:
 	if travel and data.id() != "":
 		t = travel.goal_text()
 		hud.set_goal(t)
+		return
+	if Jeu.guest():
+		hud.set_goal("Chez %s" % share.host_name)
 		return
 	if events and events.goal_text() != "":
 		t = events.goal_text()
@@ -2067,7 +2237,7 @@ func _tutorial_step() -> void:
 func save() -> void:
 	if not Jeu.state.started or mode in [Mode.TITRE, Mode.CREATION, Mode.CHARGEMENT]:
 		return
-	Jeu.state.inside = room.lieu if inside else ""
+	Jeu.state.inside = room.lieu if inside and not Jeu.away() else ""
 	if Jeu.away():
 		Jeu.state.pos = [places.pier.x, places.pier.y - 1.6]   # en voyage, on reprendra au ponton de la maison
 	elif not inside:

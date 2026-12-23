@@ -3,6 +3,7 @@ extends Node3D
 ## Base commune à l'avatar et aux habitants : squelette, animations, visage vivant.
 
 signal action_finished(action: String)
+signal action_started(action: String)
 
 const EXPRESSIONS := {
 	# paupières (haut, bas), inclinaison, sourcils (hauteur, pente), sourire, bouche ouverte, joues, iris
@@ -97,6 +98,7 @@ func play_action(n: String, blend := 0.12) -> void:
 	_action = n
 	anim.speed_scale = 1.0
 	anim.play(n, blend)
+	action_started.emit(n)
 
 
 func stop_action() -> void:

@@ -1,0 +1,82 @@
+class_name Etiquettes
+extends Control
+## Prénoms et bulles de texte au-dessus des amis, dessinés à plat pour rester lisibles de loin.
+
+const REACH := 30.0
+
+var main: Main
+var share: Partage
+var mine := ""                       ## mon dernier message
+var mine_left := 0.0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func say(t: String) -> void:
+	mine = t
+	mine_left = clampf(3.0 + t.length() * 0.07, 3.5, 9.0)
+
+
+func _process(delta: float) -> void:
+	mine_left = maxf(0.0, mine_left - delta)
+	visible = share != null and share.role != "" and main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open()
+	if visible:
+		queue_redraw()
+
+
+func _draw() -> void:
+	var cam := main.cam.cam
+	if mine_left > 0.0 and main.mode == Main.Mode.JEU:
+		_bubble(cam, main.player.global_position, mine, mine_left)
+	for id: int in share.friends:
+		var a: Ami = share.friends[id].get("noeud")
+		if a == null or not a.visible:
+			continue
+		var head := a.global_position + Vector3(0, 1.42 if a.ride.id == "" else 1.60, 0)
+		var d := head.distance_to(cam.global_position)
+		if d > REACH or cam.is_position_behind(head):
+			continue
+		var p := cam.unproject_position(head)
+		var fade := clampf((REACH - d) / 6.0, 0.0, 1.0)
+		if a.words_left > 0.0:
+			_bubble(cam, a.global_position, a.words, a.words_left)
+		else:
+			_name(p, a, fade)
+
+
+func _name(p: Vector2, a: Ami, fade: float) -> void:
+	var fs := Style.ts(22)
+	var w := Style.F_FORT.get_string_size(a.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var ic := ""
+	if int(a.state.get("etat", 0)) & Ami.Etat.CHANTIER:
+		ic = "marteau"
+	elif int(a.state.get("etat", 0)) & Ami.Etat.OCCUPE:
+		ic = "parler"
+	var iw := 28.0 if ic != "" else 0.0
+	var r := Rect2(p + Vector2(-(w + iw) * 0.5 - 12.0, -fs * 1.55), Vector2(w + iw + 24.0, fs * 1.55))
+	draw_style_box(Style.box(Color(Style.NUIT, 0.62 * fade), 16, 0, 0), r)
+	draw_string(Style.F_FORT, Vector2(r.position.x + 12.0, r.end.y - fs * 0.44), a.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, fade))
+	if ic != "":
+		draw_texture_rect(Style.icon(ic), Rect2(Vector2(r.end.x - 34.0, r.get_center().y - 12.0), Vector2(24, 24)), false, Color(1, 1, 1, fade))
+
+
+func _bubble(cam: Camera3D, who: Vector3, t: String, left: float) -> void:
+	var head := who + Vector3(0, 1.46, 0)
+	if cam.is_position_behind(head):
+		return
+	var p := cam.unproject_position(head)
+	var fs := Style.ts(24)
+	var room := minf(360.0, size.x * 0.4)
+	var s := Style.F_TEXTE.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, room, fs)
+	s.x = minf(room, maxf(s.x, 40.0))
+	var k := clampf(left / 0.25, 0.0, 1.0)
+	var r := Rect2(p + Vector2(-s.x * 0.5 - 18.0, -s.y - 34.0), s + Vector2(36, 22))
+	r.position.x = clampf(r.position.x, 10.0, size.x - r.size.x - 10.0)
+	r.position.y = maxf(r.position.y, 10.0)
+	draw_style_box(Style.box(Color(Style.CREME, 0.97 * k), 22, 0, 8), r)
+	var c := Vector2(clampf(p.x, r.position.x + 24.0, r.end.x - 24.0), r.end.y)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -2), c + Vector2(10, -2), c + Vector2(0, 12)]), Color(Style.CREME, 0.97 * k))
+	draw_multiline_string(Style.F_TEXTE, r.position + Vector2(18, 10 + Style.F_TEXTE.get_ascent(fs)), t, HORIZONTAL_ALIGNMENT_CENTER, s.x, fs, -1, Color(Style.NUIT, k))

@@ -21,7 +21,7 @@ func _init(where := "etabli") -> void:
 	if where == "cuisine":
 		tabs = [["cuisine", "Cuisine", "manger"]]
 	else:
-		tabs = TABS.filter(func(t: Array) -> bool: return t[0] != "maison" or (Jeu.open("maison2") and where == "etabli"))
+		tabs = TABS.filter(func(t: Array) -> bool: return t[0] != "maison" or (Jeu.open("maison2") and where == "etabli" and not Jeu.away()))
 		if where == "livre":
 			tabs.append(["cuisine", "Cuisine", "manger"])
 

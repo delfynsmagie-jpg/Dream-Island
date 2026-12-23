@@ -28,6 +28,8 @@ func tick(delta: float) -> void:
 	if _t > 0.0:
 		return
 	_t = 1.5
+	if Jeu.guest():
+		return                           # chez un ami, nos histoires attendent à la maison
 	_bubbles()
 	for id in active():
 		if ready_(id) and not _told.has(id):

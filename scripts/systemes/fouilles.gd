@@ -19,6 +19,10 @@ func clear() -> void:
 
 func load_world() -> void:
 	clear()
+	if Jeu.guest():
+		for k: String in Jeu.visite.get("fentes", {}):
+			_put(int(k), Vector2(Jeu.visite.fentes[k][0], Jeu.visite.fentes[k][1]))
+		return
 	if not Jeu.open("fouilles"):
 		return
 	for d: Array in spots(Clock.day):
@@ -28,6 +32,25 @@ func load_world() -> void:
 
 func new_day() -> void:
 	load_world()
+
+
+func cracks() -> Dictionary:
+	## Fentes encore fermées, pour les amis : numéro -> place.
+	var out := {}
+	for k: int in _marks:
+		var p: Vector2 = _marks[k][1].data.p
+		out[str(k)] = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
+	return out
+
+
+func set_crack(k: int, v: Variant) -> void:
+	## Chez un ami : une fente apparaît, ou quelqu'un vient de la creuser.
+	if _marks.has(k):
+		_marks[k][0].queue_free()
+		main.inter.remove(_marks[k][1])
+		_marks.erase(k)
+	if v is Array and v.size() == 2:
+		_put(k, Vector2(v[0], v[1]))
 
 
 func _setup() -> void:
@@ -141,6 +164,9 @@ func _dig(i: Interactable) -> void:
 	main._busy = true
 	var pl := main.player
 	pl.locked = true
+	if await main.share.claim("fouilles", str(int(i.data.n))) <= 0:
+		main._free()
+		return
 	pl.avatar.hold_tool("pelle")
 	for k in 2:
 		pl.avatar.play_action("dig")
@@ -151,14 +177,14 @@ func _dig(i: Interactable) -> void:
 		await main._wait(0.48)
 	pl.avatar.hold_tool("")
 	var n := int(i.data.n)
-	Jeu.monde.pris.get_or_add("fouilles", []).append(n)
+	if not Jeu.monde.pris.get_or_add("fouilles", []).has(n):
+		Jeu.monde.pris.fouilles.append(n)
 	Jeu.stat("fouilles")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%d|%d|tresor" % [int(Jeu.monde.graine), Clock.day, n])
 	var t := treasure(rng, Jeu.state.collection)
-	_marks[n][0].queue_free()
+	set_crack(n, null)
 	main.inter.remove(i)
-	_marks.erase(n)
 	Jeu.stat("trous")
 	if t[0] == "songes":
 		main.fx.burst("etoile", i.pos + Vector3(0, 0.3, 0), 14)

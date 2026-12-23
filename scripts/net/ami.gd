@@ -1,0 +1,147 @@
+class_name Ami
+extends Node3D
+## Un ami sur la même île : son personnage, son véhicule et ses gestes, rejoués d'après ce qu'envoie son téléphone.
+
+const LATE := 0.14                   ## on montre le passé tout proche : les à-coups du Wi-Fi disparaissent
+const JUMP := 4.0                    ## au-delà, ce n'est plus un pas mais un changement d'endroit
+
+## ce que l'ami est en train de faire (champ « etat »)
+enum Etat { POUSSE = 1, ASSIS = 2, OCCUPE = 4, CHANTIER = 8 }
+
+var id := 0
+var nom := ""
+var look := {}
+var avatar: Avatar
+var ride: Monture
+var inter: Interactable
+var lieu := ""                       ## « » dehors, sinon la pièce où il se trouve
+var state := {}
+var speed := 0.0
+var words := ""                      ## dernier message, affiché en bulle
+var words_left := 0.0
+
+var _buf: Array = []                 ## [instant, place, angle]
+var _t := 0.0
+var _turn := 0.0
+
+
+func setup(who: int, name_: String, l: Dictionary) -> void:
+	id = who
+	nom = name_
+	look = l
+	avatar = Avatar.new()
+	add_child(avatar)
+	avatar.apply_look(look)
+	ride = Monture.new()
+	ride.avatar = avatar
+	add_child(ride)
+	inter = Interactable.make("ami", Vector3.ZERO, 1.7, nom, "amis", {"ami": who}, 1)
+	inter.enabled = false
+	visible = false
+
+
+func wear(l: Dictionary) -> void:
+	look = l
+	avatar.apply_look(look)
+
+
+func pos2() -> Vector2:
+	return Vector2(global_position.x, global_position.z)
+
+
+static func world_pos(s: Dictionary) -> Vector3:
+	## Les pièces sont toutes construites au même endroit, loin de l'île : la place est donnée par rapport à elles.
+	return s.p + (Interieur.ORIGIN if s.lieu != "" else Vector3.ZERO)
+
+
+func push(s: Dictionary) -> void:
+	## Nouvel état reçu.
+	if s.is_empty():
+		return
+	var p := world_pos(s)
+	if _buf.is_empty() or s.lieu != lieu or (_buf[-1][1] as Vector3).distance_to(p) > JUMP:
+		_buf.clear()
+		global_position = p
+		rotation.y = s.a
+	_buf.append([_t, p, s.a])
+	if _buf.size() > 14:
+		_buf.pop_front()
+	lieu = s.lieu
+	if s.outil != avatar.tool_id:
+		avatar.hold_tool(s.outil)
+	if s.visage != avatar.expression:
+		avatar.set_expression(s.visage)
+	_mount(int(s.roule), int(s.teinte))
+	state = s
+
+
+func _mount(k: int, color: int) -> void:
+	var want: String = Db.vehicules.keys()[k - 1] if k > 0 and k <= Db.vehicules.size() else ""
+	if want == ride.id and (want == "" or int(ride.get_meta("teinte", 0)) == color):
+		return
+	if want == "":
+		ride.get_off()
+	else:
+		ride.set_meta("teinte", color)
+		ride.ride(want, color)
+
+
+func gesture(n: String) -> void:
+	if avatar.has_anim(n):
+		avatar.play_action(n)
+
+
+func say(t: String) -> void:
+	words = t
+	words_left = clampf(3.0 + t.length() * 0.07, 3.5, 9.0)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	words_left = maxf(0.0, words_left - delta)
+	if state.is_empty():
+		return
+	var before := global_position
+	var was := rotation.y
+	_follow()
+	inter.pos = global_position
+	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length() / maxf(delta, 0.0001)
+	speed = lerpf(speed, minf(moved, 9.0), 1.0 - exp(-delta * 9.0))
+	_turn = lerpf(_turn, angle_difference(was, rotation.y) / maxf(delta, 0.0001), 1.0 - exp(-delta * 9.0))
+	if visible:
+		_animate(delta)
+
+
+func _follow() -> void:
+	## Place et angle entre les deux derniers états connus autour de l'instant montré.
+	var t := _t - LATE
+	while _buf.size() > 2 and float(_buf[1][0]) <= t:
+		_buf.pop_front()
+	var a: Array = _buf[0]
+	var b: Array = _buf[1] if _buf.size() > 1 else a
+	var k := 0.0
+	if float(b[0]) > float(a[0]):
+		k = clampf((t - float(a[0])) / (float(b[0]) - float(a[0])), 0.0, 1.35)      # un peu d'avance si un état se fait attendre
+	global_position = (a[1] as Vector3).lerp(b[1], k)
+	rotation.y = lerp_angle(a[2], b[2], minf(k, 1.0))
+
+
+func _animate(delta: float) -> void:
+	var etat := int(state.etat)
+	if ride.id != "":
+		ride.speed = speed
+		ride.turning = -_turn
+		ride.pushing = etat & Etat.POUSSE != 0
+		ride.roll(delta)
+		return
+	var pose: String = state.pose
+	if etat & Etat.ASSIS or pose in ["sit", "sit_ground", "sleep"]:
+		avatar.play_loop(pose, 0.2)
+		return
+	if speed > 0.22:
+		if avatar.in_action():
+			avatar.stop_action()
+		var run := speed > 2.6
+		avatar.play_loop("run" if run else "walk", 0.14, clampf(speed / (Player.RUN_SPEED * 0.94 if run else Player.WALK_SPEED * 0.92), 0.55, 1.35))
+	elif not avatar.in_action():
+		avatar.play_loop("idle" if pose in ["walk", "run"] else pose, 0.2)

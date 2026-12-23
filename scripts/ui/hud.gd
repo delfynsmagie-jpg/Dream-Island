@@ -12,6 +12,8 @@ signal open_bag
 signal open_settings
 signal open_map
 signal open_book
+signal open_friends
+signal open_chat
 signal tapped(pos: Vector2)
 signal cam_drag(rel: Vector2)
 signal cam_zoom(factor: float)
@@ -61,6 +63,8 @@ var _hint_text: Label
 var _goal: PanelContainer
 var _goal_text: Label
 var _fps: Label
+var _friends: Bouton                 ## joueurs présents, pendant une partie à plusieurs
+var _chat: Bouton
 var _show := 1.0
 var _time := 0.0
 var _mouse_look := false
@@ -118,6 +122,16 @@ func _ready() -> void:
 	_build.sound = "ui_ouvrir"
 	_build.pressed.connect(func() -> void: open_build.emit())
 	add_child(_build)
+	_friends = Bouton.disc("amis", 76, Style.LAVANDE, Color.WHITE)
+	_friends.sound = "ui_ouvrir"
+	_friends.pressed.connect(func() -> void: open_friends.emit())
+	_friends.visible = false
+	add_child(_friends)
+	_chat = Bouton.disc("parler", 76, Style.MENTHE, Color.WHITE)
+	_chat.sound = "ui_ouvrir"
+	_chat.pressed.connect(func() -> void: open_chat.emit())
+	_chat.visible = false
+	add_child(_chat)
 	_build_emotes()
 	_build_clock()
 	_build_purse()
@@ -149,6 +163,14 @@ func _ready() -> void:
 	Settings.changed.connect(func(_k: String) -> void: _layout())
 	_layout()
 	set_action(null)
+
+
+func set_session(players: int) -> void:
+	## Partie à plusieurs : deux boutons de plus, sous le menu. 0 quand on joue seul.
+	_friends.visible = players > 0
+	_friends.badge = players
+	_friends.queue_redraw()
+	_chat.visible = players > 1
 
 
 func set_new(n: int) -> void:
@@ -323,6 +345,8 @@ func _layout() -> void:
 	_map.position = _book.position - Vector2(100, 0)
 	_bag.position = _map.position - Vector2(100, 0)
 	_build.position = _bag.position - Vector2(100, 0)
+	_friends.position = _gear.position + Vector2(12, 98)
+	_chat.position = _friends.position - Vector2(90, 0)
 	_place_purse()
 	_clock.position = Vector2(m.x, m.y)
 	_goal.position = Vector2(m.x + 2, m.y + 76)
@@ -482,7 +506,7 @@ func _process(delta: float) -> void:
 		_shown_songes = want if _shown_songes < 0.0 or absf(want - _shown_songes) < 1.0 else lerpf(_shown_songes, want, 1.0 - exp(-delta * 9.0))
 		_songes.text = str(roundi(_shown_songes))
 		_level.queue_redraw()
-	_build.visible = Jeu.open("construire") and not Jeu.away()
+	_build.visible = Jeu.open("construire") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.CONSTRUIRE
 	if absf(_purse.position.x - (_clock.position.x + _clock.size.x + 12.0)) > 1.0:
 		_place_purse()
 	if _fps.visible:

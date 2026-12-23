@@ -61,6 +61,8 @@ static func slot(hour := -1.0) -> int:
 static func weather(day := -1, s := -1) -> String:
 	if force_meteo != "":
 		return force_meteo
+	if day < 0 and Jeu.visite.has("meteo"):
+		return Jeu.visite.meteo          # chez un ami, il fait le temps de chez lui
 	var d := day if day >= 0 else Clock.day
 	var k := s if s >= 0 else slot()
 	var season := of(day)
@@ -102,6 +104,8 @@ static func color(w := "") -> Color:
 
 
 static func label(day := -1) -> String:
+	if day < 0 and Jeu.visite.has("date"):
+		return Jeu.visite.date
 	if day < 0 and Jeu.visite.has("saison"):
 		return NOMS[Jeu.visite.saison]
 	return "%s %d" % [NOMS[of(day)], day_in(day)]

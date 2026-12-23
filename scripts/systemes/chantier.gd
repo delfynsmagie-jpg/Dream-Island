@@ -82,7 +82,9 @@ func allowed() -> String:
 	## Peut-on construire ici et maintenant ? « » si oui.
 	if not Jeu.open("construire"):
 		return "Le mode construction s'ouvre au niveau %d" % int(Db.cles.construire)
-	if not Jeu.visite.is_empty() and not Jeu.visite.get("permis", false):
+	if Jeu.dream():
+		return "Une île rêvée reste comme on l'a rêvée"
+	if Jeu.right() < Protocole.Droit.CONSTRUIRE:
 		return "Ici, c'est ton ami qui décore"
 	if main.inside and not main.room.editable:
 		return "Cette pièce appartient à tout le monde"
@@ -169,16 +171,37 @@ func _note(list: String, id: String) -> void:
 
 func _note_reserve(item: String) -> void:
 	if not _cur.reserve.has(item):
-		_cur.reserve[item] = Jeu.stored(item)
+		_cur.reserve[item] = Jeu.in_stock(item)
 
 
-func _commit() -> void:
+func _seal() -> void:
+	## Range le geste dans l'historique. Songes et réserve y sont notés en différences :
+	## à plusieurs, un ami a pu prendre ou rendre des objets entre-temps.
+	for item in _cur.reserve:
+		_cur.reserve[item] = Jeu.in_stock(item) - int(_cur.reserve[item])
+	_cur.songes = int(Jeu.state.songes) - int(_cur.songes)
 	_undo.append(_cur)
 	if _undo.size() > UNDO_MAX:
 		_undo.pop_front()
 	_cur = {}
+
+
+func _commit() -> void:
+	_seal()
 	_dirty = true
+	main.share.hurry()
 	state_changed.emit()
+
+
+func forget_undo(patch: Dictionary) -> void:
+	## Un ami vient de toucher à ces éléments : les annuler maintenant abîmerait son travail.
+	for k in range(_undo.size() - 1, -1, -1):
+		var u: Dictionary = _undo[k]
+		for s: String in patch:
+			var mine: Dictionary = u.get(s, {}) if s in Rustine.CELLS or s == "champs" else u.listes.get("poses" if s.begins_with("piece:") else s, {})
+			if patch[s].keys().any(func(id: String) -> bool: return mine.has(id)):
+				_undo.remove_at(k)
+				break
 
 
 func can_undo() -> bool:
@@ -204,11 +227,8 @@ func undo() -> void:
 				area = _grow(area, Vector2(rec.x, rec.z))
 				_show(list, id)
 	for item in u.reserve:
-		if int(u.reserve[item]) > 0:
-			Jeu.state.reserve[item] = int(u.reserve[item])
-		else:
-			Jeu.state.reserve.erase(item)
-	Jeu.state.songes = u.songes
+		Jeu.add_stock(item, -int(u.reserve[item]))
+	Jeu.state.songes = maxi(0, int(Jeu.state.songes) - int(u.songes))
 	for k in u.champs:
 		main.garden.restore(k, u.champs[k])
 		area = _grow(area, Vector2(Potager.cell(k)))
@@ -686,7 +706,7 @@ func confirm() -> bool:
 		state_changed.emit()
 		return false
 	var fresh := not ghost.has("id")
-	if fresh and ghost.genre not in ["batiment", "pont"] and Jeu.stored(ghost.item) <= 0:
+	if fresh and ghost.genre not in ["batiment", "pont"] and Jeu.in_stock(ghost.item) <= 0:
 		return false
 	_begin()
 	var list := list_of()
@@ -750,7 +770,7 @@ func confirm() -> bool:
 				Jeu.use_all(c.mat)
 		else:
 			_note_reserve(ghost.item)
-			Jeu._take_store(ghost.item, 1)
+			Jeu.add_stock(ghost.item, -1)
 	else:
 		_hide(list, id)
 	src[id] = rec
@@ -766,7 +786,7 @@ func confirm() -> bool:
 	var shut := blocked_place()
 	if shut != "":
 		var why_ := "Ça bloquerait le passage vers %s" % shut
-		_undo.append(_cur)
+		_seal()
 		var keep := ghost.duplicate()
 		undo()
 		ghost = keep
@@ -814,7 +834,7 @@ func _store_flowers(c: Vector2, hf: Vector2, yaw: float) -> int:
 		_note_reserve(item)
 		_hide("fleurs", id)
 		Jeu.monde.fleurs.erase(id)
-		Jeu.state.reserve[item] = Jeu.stored(item) + 1
+		Jeu.add_stock(item, 1)
 		n += 1
 	return n
 
@@ -827,7 +847,7 @@ func _after_confirm(fresh: bool) -> void:
 	ghost = {}
 	_node.visible = false
 	_plate.visible = false
-	if fresh and g.genre not in ["batiment", "pont"] and Jeu.stored(item) > 0:
+	if fresh and g.genre not in ["batiment", "pont"] and Jeu.in_stock(item) > 0:
 		var step := _next_step(g)
 		ghost = {"genre": g.genre, "item": item, "x": g.x, "z": g.z, "r": g.r, "v": g.v, "h": g.h, "ok": false, "why": ""}
 		_dress()
@@ -872,11 +892,11 @@ func store_ghost() -> void:
 			var c: Dictionary = Terrain.PONTS[item]
 			for m in c.mat:
 				_note_reserve(m)
-				Jeu.state.reserve[m] = Jeu.stored(m) + int(c.mat[m])
+				Jeu.add_stock(m, int(c.mat[m]))
 			Jeu.state.songes = int(Jeu.state.songes) + int(c.prix) / 2
 		else:
 			_note_reserve(item)
-			Jeu.state.reserve[item] = Jeu.stored(item) + 1
+			Jeu.add_stock(item, 1)
 	ghost = {}
 	_node.visible = false
 	_plate.visible = false
@@ -967,8 +987,14 @@ func tap(screen: Vector2) -> void:
 		drag_ghost(screen)
 		return
 	var hit := find_at(screen)
-	if not hit.is_empty():
-		pick(hit[0], hit[1])
+	if hit.is_empty():
+		return
+	if Jeu.guest() and hit[0] in ["batiments", "ponts"]:
+		Son.play("refus", -8.0)
+		if ui:
+			ui.say("Les bâtiments et les ponts, c'est l'affaire de %s" % main.share.host_name)
+		return
+	pick(hit[0], hit[1])
 
 
 func find_at(screen: Vector2) -> Array:
@@ -1157,7 +1183,7 @@ func _tidy(area: Rect2) -> int:
 				_note_reserve(item)
 				_hide(list, k)
 				src.erase(k)
-				Jeu.state.reserve[item] = Jeu.stored(item) + 1
+				Jeu.add_stock(item, 1)
 				n += 1
 	if n > 0:
 		Jeu.inventory_changed.emit()

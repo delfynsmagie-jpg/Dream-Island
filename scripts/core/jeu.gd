@@ -45,6 +45,17 @@ func guest() -> bool:
 	return away() and not dream()
 
 
+func right() -> int:
+	## Ce que l'on peut faire sur l'île affichée : 1 se promener, 2 ramasser, 3 construire. Chez soi, tout.
+	return int(visite.get("droit", 1)) if guest() else 3
+
+
+## réserve où puise le mode construction : la sienne, ou celle de l'ami chez qui l'on construit
+var stock: Dictionary:
+	get:
+		return visite.reserve if guest() and visite.has("reserve") else state.reserve
+
+
 static func new_state() -> Dictionary:
 	return {
 		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
@@ -93,8 +104,9 @@ func load_game() -> bool:
 func save_game() -> bool:
 	if not state.started:
 		return false
-	state.hour = Clock.hour
-	state.day = Clock.day
+	if not Clock.guided:                 # chez un ami, l'heure affichée est la sienne : on garde celle de chez soi
+		state.hour = Clock.hour
+		state.day = Clock.day
 	var data := JSON.stringify(state)
 	var txt := JSON.stringify({"data": data, "sum": _sum(data)})
 	if FileAccess.file_exists(path()):
@@ -117,6 +129,19 @@ func erase() -> void:
 	has_save = false
 	Clock.hour = 8.0
 	Clock.day = 1
+
+
+func peek(s: String) -> Dictionary:
+	## Regarde une autre partie sans l'ouvrir : {} si elle n'existe pas encore.
+	var was := slot
+	var here := state
+	var has := has_save
+	slot = s
+	var out := {"day": int(state.day), "name": state.name} if load_game() else {}
+	slot = was
+	state = here
+	has_save = has
+	return out
 
 
 func use_slot(s: String) -> void:
@@ -211,6 +236,19 @@ func count(id: String) -> int:
 
 func stored(id: String) -> int:
 	return int(state.reserve.get(id, 0))
+
+
+func in_stock(id: String) -> int:
+	return int(stock.get(id, 0))
+
+
+func add_stock(id: String, n: int) -> void:
+	## Ajoute (ou retire) des objets à la réserve du mode construction.
+	var left := in_stock(id) + n
+	if left > 0:
+		stock[id] = left
+	else:
+		stock.erase(id)
 
 
 func total(id: String) -> int:

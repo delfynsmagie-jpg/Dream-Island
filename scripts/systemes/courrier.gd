@@ -138,5 +138,5 @@ func _reply(who: String, text: String, gift: String) -> void:
 
 
 func tick(_delta: float) -> void:
-	if not main.inside and unread() > 0:
+	if not main.inside and not Jeu.away() and unread() > 0:
 		bubble.show_icon(Style.icon("lettre"), Style.CORAIL, 0.5)

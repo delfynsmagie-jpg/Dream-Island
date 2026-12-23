@@ -119,6 +119,23 @@ func load_world() -> void:
 
 func clear() -> void:
 	close()
+	if _deco.store.size() > 0:
+		_deco.load_store({})
+
+
+func scenery() -> Dictionary:
+	## Décor de la fête en cours, pour les amis qui passent par là.
+	return _deco.store
+
+
+func show_scenery() -> void:
+	## Chez un ami : on installe le décor de sa fête, sans ses épreuves.
+	if not Jeu.guest():
+		return
+	_deco.load_store(Jeu.visite.get("fete", {}))
+	for k: String in _deco.store:
+		main.walk.rebuild_area(Vector2(_deco.store[k].x, _deco.store[k].z), 6.0)
+		return
 
 
 func world_ready() -> void:

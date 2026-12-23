@@ -18,6 +18,7 @@ const DEFAULTS := {
 	"vol_master": 0.9, "vol_music": 0.65, "vol_amb": 0.8, "vol_sfx": 0.9,
 	"control": 0, "cam_speed": 1.0, "cam_invert": false, "vibration": true, "left_handed": false,
 	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "guide": true,
+	"moi": "", "ecrire": true, "accueil": 2, "amis": {}, "bloques": [],
 }
 
 var values := DEFAULTS.duplicate()
@@ -34,6 +35,14 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	apply_fps()
+
+
+func me() -> String:
+	## Numéro tiré au hasard, propre à ce téléphone : il permet à un ami de nous reconnaître, ou de nous bloquer.
+	if values.moi == "":
+		values.moi = Crypto.new().generate_random_bytes(9).hex_encode()
+		save()
+	return values.moi
 
 
 func get_v(key: String) -> Variant:

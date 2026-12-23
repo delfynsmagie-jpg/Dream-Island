@@ -6,6 +6,7 @@ signal start_new
 signal resume
 signal settings
 signal showcase
+signal local
 
 var _logo: TextureRect
 var _box: VBoxContainer
@@ -27,7 +28,7 @@ func _ready() -> void:
 	_logo.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_logo)
 	_box = VBoxContainer.new()
-	_box.add_theme_constant_override("separation", 16)
+	_box.add_theme_constant_override("separation", 14)
 	_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_box)
 	if Jeu.has_save:
@@ -40,7 +41,21 @@ func _ready() -> void:
 	n.name = "Nouvelle"
 	n.sound = "ui_valider"
 	n.pressed.connect(_ask_new)
-	_add(n)
+	var l := Bouton.pill("Multijoueur local", Style.MENTHE, "amis", 28)
+	l.name = "Local"
+	l.sound = "ui_ouvrir"
+	l.pressed.connect(func() -> void: local.emit())
+	if Jeu.has_save:
+		# deux boutons de même rang côte à côte : la colonne ne recouvre jamais le logo
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 14)
+		h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		h.add_child(n)
+		h.add_child(l)
+		_box.add_child(h)
+	else:
+		_add(n)
+		_add(l)
 	var v := Bouton.pill("Visiter l'île modèle", Color(Style.CREME, 0.92), "carte", 23)
 	v.name = "Vitrine"
 	v.ink = Style.NUIT

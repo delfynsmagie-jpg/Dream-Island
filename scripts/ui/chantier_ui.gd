@@ -136,7 +136,9 @@ func _disc(ic: String, col: Color, ink: Color, f: Callable, d := 84.0) -> Bouton
 
 
 func tabs() -> Array:
-	return IN if chantier.main.inside else OUT[job]
+	var l: Array = IN if chantier.main.inside else OUT[job]
+	# chez un ami, on arrange et on modèle ; ce qui se paie reste son affaire
+	return l.filter(func(t: Array) -> bool: return t[0] not in ["papier", "sol", "pont"]) if Jeu.guest() else l
 
 
 func locked_level(t: String) -> int:
@@ -161,6 +163,8 @@ func show_tab(t: String) -> void:
 			_modes.remove_child(c)
 			c.queue_free()
 		for m: Array in MODES:
+			if m[0] == "bati" and Jeu.guest():
+				continue
 			var on: bool = m[0] == job
 			var b := Bouton.pill(m[1], Style.CORAIL if on else Style.CREME, m[2], 24)
 			if not on:
@@ -243,15 +247,15 @@ func _fill() -> void:
 				_cards.add_child(c)
 				_lock(c, int(p.niv))
 		_:
-			var ids: Array = Jeu.state.reserve.keys().filter(func(id): return Db.items.has(id) and _fits(Db.items[id]))
+			var ids: Array = Jeu.stock.keys().filter(func(id): return Db.items.has(id) and _fits(Db.items[id]))
 			ids.sort_custom(func(a, b): return Db.items[a].nom < Db.items[b].nom)
 			for id in ids:
 				var c := _card(Db.icon(id), func() -> void:
 					chantier.start(id)
 					_hint_item(id), id)
-				c.count = Jeu.stored(id)
+				c.count = Jeu.in_stock(id)
 			if ids.is_empty():
-				empty = "Rien de ce genre dans ta réserve. Fabrique, achète, ou touche un objet posé."
+				empty = "Rien de ce genre dans ta réserve. Fabrique, achète, ou touche un objet posé." if not Jeu.guest() else "Rien de ce genre dans la réserve de %s. Touche un objet posé pour le déplacer." % chantier.main.share.host_name
 	if empty != "":
 		var l := Style.label(empty, 24, Style.NUIT_DOUX)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -8,10 +8,12 @@ const SECONDS_PER_HOUR := 60.0
 var hour := 8.0
 var day := 1
 var running := false
+var shared := false                  ## des amis sont là : le temps ne s'arrête plus quand on ouvre un menu
+var guided := false                  ## chez un ami : c'est son téléphone qui donne l'heure
 
 
 func _process(delta: float) -> void:
-	if not running:
+	if guided or not running and not shared:
 		return
 	if Settings.get_v("clock_real"):
 		var t := Time.get_datetime_dict_from_system()

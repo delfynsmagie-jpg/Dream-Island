@@ -47,7 +47,7 @@ func entries(t: String) -> Array:
 func sheet(id: String) -> Dictionary:
 	var it: Dictionary = Db.items[id]
 	if Musee.has(id):
-		return {"tex": Db.icon(id), "nom": it.nom, "sous": "Exposé depuis le jour %d" % int(Jeu.state.musee[id]), "desc": it.desc, "lignes": Fiche.lines(id)}
+		return {"tex": Db.icon(id), "nom": it.nom, "sous": "Exposé depuis le jour %d" % int(Musee.shown().get(id, 1)), "desc": it.desc, "lignes": Fiche.lines(id)}
 	var known := Progres.known(id)
 	var b := []
 	if Jeu.total(id) > 0:

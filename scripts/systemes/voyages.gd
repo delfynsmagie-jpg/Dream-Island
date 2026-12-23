@@ -57,7 +57,11 @@ func dialogue(n: String) -> bool:
 func act(i: Interactable) -> bool:
 	match i.kind:
 		"barque":
-			if Jeu.away():
+			if Jeu.guest():
+				main.share.ask_leave()
+			elif main.share.company():
+				main._narrate(["Tes amis sont encore sur l'île. On ne largue pas les amarres sans eux."])
+			elif Jeu.away():
 				_ask_return()
 			elif not Jeu.open("voyages") or not main.batiments.opened("port"):
 				main._narrate([Db.dialogues.barque] if not Jeu.open("voyages") else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
@@ -65,6 +69,9 @@ func act(i: Interactable) -> bool:
 				Son.play("ui_ouvrir", -5.0)
 				main._open_panel(_choice(false))
 		"train":
+			if Jeu.guest() or main.share.company():
+				main._narrate(["Le train des nuages ne prend qu'un voyageur à la fois. À plusieurs, on reste ici."])
+				return true
 			Son.play("ui_ouvrir", -5.0)
 			main._open_panel(_choice(true))
 		"stele":

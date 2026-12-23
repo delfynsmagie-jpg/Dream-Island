@@ -24,6 +24,9 @@ func _init() -> void:
 func start(w: String) -> void:
 	who = w
 	over = false
+	if Jeu.guest():
+		start_id("menu")                 # chez un ami : on bavarde, mais son histoire à soi attend à la maison
+		return
 	_open(_pick(false))
 
 

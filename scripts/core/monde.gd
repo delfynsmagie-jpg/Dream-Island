@@ -93,8 +93,9 @@ static func poser(liste: Dictionary, w: Dictionary, objet: String, x: float, z: 
 
 
 static func numero(w: Dictionary) -> String:
+	## Numéro neuf. Chez un ami, il porte la marque du téléphone : deux joueurs ne donnent jamais le même.
 	w.n = int(w.n) + 1
-	return "n%d" % w.n
+	return "%sn%d" % [w.get("marque", ""), w.n]
 
 
 static func depuis_v1(old: Dictionary) -> Dictionary:

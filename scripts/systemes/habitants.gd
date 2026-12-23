@@ -28,11 +28,16 @@ static func level_of(who: String) -> int:
 	return int(Db.batiments[Db.habitants[who].lieu].niv)
 
 
+static func book() -> Dictionary:
+	## Registre des habitants de l'île affichée : la sienne, ou celle de l'ami que l'on visite.
+	return Jeu.visite.get("habitants", {}) if Jeu.guest() else Jeu.state.habitants
+
+
 static func state(who: String) -> String:
 	## « » (pas encore là), « tente » ou « installe ».
 	if who == "aubin":
-		return Jeu.state.habitants.get("aubin", {}).get("etat", "tente")
-	return Jeu.state.habitants.get(who, {}).get("etat", "")
+		return book().get("aubin", {}).get("etat", "tente")
+	return book().get(who, {}).get("etat", "")
 
 
 static func everyone() -> Array:
@@ -55,6 +60,9 @@ func load_world() -> void:
 	for who: String in everyone():
 		if state(who) == "tente" and Jeu.visite.is_empty():
 			_tent(who, int(Jeu.state.habitants[who].get("tente", 0)) % TENTS.size())
+	if Jeu.guest():
+		for who: String in book():
+			_guest_tent(who)
 
 
 func world_ready() -> void:
@@ -62,7 +70,64 @@ func world_ready() -> void:
 		if state(who) != "" and Jeu.visite.is_empty() and not all.has(who):
 			_spawn(who)
 	main.aubin.visible = Jeu.visite.is_empty()
+	main.aubin.inter.enabled = main.aubin.visible
+	if Jeu.guest():
+		for who: String in book():
+			_guest_spawn(who)
 	dress()
+
+
+# --- chez un ami ---------------------------------------------------------------------------------------------
+
+func _guest_tent(who: String) -> void:
+	## La tente est exactement là où l'hôte la voit.
+	var t: Array = book()[who].get("place", [])
+	if state(who) != "tente" or t.size() != 3 or who == "aubin":
+		return
+	main.batiments.put_tent(who, Vector2(t[0], t[1]), t[2], everyone().find(who))
+	var a := deg_to_rad(t[2])
+	_tents[who] = Vector2(t[0], t[1]) + Vector2(sin(a), cos(a)) * 1.75
+
+
+func _guest_spawn(who: String) -> void:
+	if not Db.habitants.has(who) or all.get(who) is Figurant:
+		return
+	var v := Figurant.new()
+	v.chief = self
+	main.world.add_child(v)
+	all[who] = v
+	v.home = Db.habitants[who].lieu if state(who) == "installe" else ""
+	v.tent = _tents.get(who, Vector2.INF)
+	v.setup(who, main.walk, main.player, main.fx)
+	v.visible = false
+	v.inter.enabled = false
+	main.inter.add(v.inter, true)
+	v.rig.dress(Saison.of())
+
+
+func guest_change(who: String) -> void:
+	## L'hôte annonce une arrivée, un emménagement ou un départ.
+	if inside_who and inside_who.id == who or guests.any(func(g: Voisin) -> bool: return g.id == who):
+		return                           # il est avec nous dans la pièce : on verra en sortant
+	if all.get(who) is Figurant:
+		_remove(who)
+	_tents.erase(who)
+	if state(who) != "":
+		_guest_tent(who)
+		_guest_spawn(who)
+	main.outside.reserved = main.reserved_spots()
+
+
+func places() -> Dictionary:
+	## Registre à envoyer aux amis : qui est là, dans quel état, et où est sa tente.
+	var out := {}
+	for who: String in present():
+		var r := {"etat": state(who)}
+		if main.batiments.tents.has(who):
+			var t: Dictionary = main.batiments.tents[who]
+			r["place"] = t.place
+		out[who] = r
+	return out
 
 
 func place_all() -> void:
@@ -112,8 +177,9 @@ func on_map() -> Array:
 func clear() -> void:
 	inside_who = null
 	for who in all.keys():
-		if who != "aubin":
+		if all[who] != main.aubin:
 			_remove(who)
+	all["aubin"] = main.aubin
 	_tents.clear()
 
 
@@ -169,6 +235,19 @@ func _reserved(c: Vector2, r: float) -> bool:
 		if c.distance_to(z[0]) < float(z[1]) + r:
 			return true
 	return false
+
+
+func hold(who: String, by: Node3D) -> void:
+	## Un ami vient lui parler (ou s'en va, si « by » est vide) : il s'arrête et se tourne vers lui.
+	var v: Villager = all.get(who)
+	if v == null or v.is_sleeping() or v == main.talk_with or v.get("in_room") == true or v.get("away") == true:
+		return
+	if by == null:
+		if v.partner != null or v.mode == Villager.Mode.TALKING:
+			v.end_talk()
+	elif v.mode in [Villager.Mode.BUSY, Villager.Mode.WALKING, Villager.Mode.CHOOSING]:
+		v.partner = by
+		v.begin_talk()
 
 
 func dress() -> void:
@@ -248,7 +327,7 @@ func room_ready(r: Interieur) -> void:
 	var t: Array = r.plan.tenancier
 	# une petite marche derrière le comptoir : on voit bien le visage du tenancier
 	var at := Interieur.ORIGIN + Vector3(t[0], float(r.plan.get("marche", 0.0)), t[1])
-	if who == "aubin":
+	if who == "aubin" and not Jeu.guest():
 		_desk(r, at, deg_to_rad(t[2]))
 		return
 	inside_who = all[who]

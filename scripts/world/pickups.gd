@@ -4,6 +4,7 @@ extends Node3D
 ## Le contenu du jour est tiré d'une graine : seules les choses déjà prises sont enregistrées.
 
 signal picked(id: String, count: int)
+signal shaken(kind: String, id: String)                 ## arbre secoué, rocher frappé : les amis le voient aussi
 
 const SHORE := [["coquillage_spirale", 29], ["coquillage_eventail", 27], ["etoile_de_mer", 14], ["bois_flotte", 14], ["coquillage_nacre", 6], ["noix_coco", 6], ["bouteille", 4]]
 const DROPS := [["branche", 44], ["caillou", 27], ["fibre", 21], ["argile", 8]]
@@ -31,6 +32,8 @@ var _fruit_nodes := {}
 var _nacre: StandardMaterial3D
 var _t := 0.0
 var _fallen: Array = []              ## [interaction, instant de la chute]
+var ground := {}                     ## ce qui attend au sol aujourd'hui : « rivage:12 » -> [objet, x, z, angle]
+var _laid := {}                      ## « rivage:12 » -> affichage
 
 
 func build(w: IslandWorld, n: Nature, wm: WalkMap, it: Interactions, e: Effects) -> void:
@@ -63,11 +66,20 @@ func clear() -> void:
 	_holder.name = "Ramassage"
 	add_child(_holder)
 	_fruit_nodes.clear()
+	_laid.clear()
+	ground.clear()
 
 
 func refresh() -> void:
 	## (Re)remplit l'île selon le jour et ce qui a déjà été pris.
 	clear()
+	if Jeu.guest():
+		# chez un ami, c'est son téléphone qui sait ce qui reste à ramasser
+		for k: String in Jeu.visite.get("sol", {}):
+			lay(k, Jeu.visite.sol[k])
+		for id in nature.trees:
+			hang_fruits(id)
+		return
 	var st: Dictionary = Jeu.monde.pris
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.day * 17 + 5
@@ -100,7 +112,24 @@ func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key
 		var p: Array = slots[idx]
 		# un objet posé ou un bâtiment a pu prendre la place
 		if not st[key].has(idx) and not walk.blocked(Vector2(p[0], p[1]), 0.16):
-			_ground_item(id, world.ground_pos(p[0], p[1]), yaw, {"key": key, "slot": idx})
+			lay("%s:%d" % [key, idx], [id, float(p[0]), float(p[1]), snappedf(yaw, 0.01)])
+
+
+func lay(key: String, v: Array) -> void:
+	## Pose au sol une trouvaille du jour.
+	forget(key)
+	ground[key] = v
+	_laid[key] = _ground_item(v[0], world.ground_pos(v[1], v[2]), v[3], {"key": key.get_slice(":", 0), "slot": int(key.get_slice(":", 1))})
+
+
+func forget(key: String) -> void:
+	## Retire une trouvaille sans la donner à personne ici : un ami vient de la ramasser.
+	ground.erase(key)
+	var n: Node3D = _laid.get(key)
+	_laid.erase(key)
+	if is_instance_valid(n) and not n.is_queued_for_deletion():
+		inter.remove(n.get_meta("inter"))
+		n.queue_free()
 
 
 static func draw(rng: RandomNumberGenerator, table: Array) -> String:
@@ -189,7 +218,11 @@ func take(it: Interactable) -> bool:
 		fx.burst("petale", it.pos + Vector3(0, 0.3, 0), 7)
 	else:
 		if it.data.has("key"):
-			Jeu.monde.pris[it.data.key].append(it.data.slot)
+			var key := "%s:%d" % [it.data.key, int(it.data.slot)]
+			if not Jeu.monde.pris[it.data.key].has(it.data.slot):
+				Jeu.monde.pris[it.data.key].append(it.data.slot)
+			ground.erase(key)
+			_laid.erase(key)
 		var n: Node3D = it.data.node
 		if is_instance_valid(n):
 			n.queue_free()
@@ -214,9 +247,40 @@ func _shiver(t: Node3D, player_pos: Vector3, force := 3.4) -> void:
 	tw.tween_property(t, "basis", Basis(Vector3.UP, yaw).scaled_local(k), 0.08)
 
 
+func echo(kind: String, id: String, from: Vector3) -> void:
+	## Un ami secoue cet arbre, frappe ce rocher ou fouille ce buisson : on le voit et on l'entend d'ici.
+	var far := viewer.global_position.distance_to(from) if viewer else 0.0
+	var at := from
+	var soft := -far * 0.8
+	match kind:
+		"arbre", "bois":
+			if not nature.trees.has(id):
+				return
+			var t: Node3D = nature.trees[id]
+			at = t.global_position + Vector3(0, 2.0 * t.scale.y, 0)
+			_shiver(t, from, 3.4 if kind == "arbre" else 2.0)
+			fx.burst("petale" if t.get_meta("type") == "cerisier" else "feuille", at, 12 if kind == "arbre" else 5)
+			if far < 26.0:
+				Son.play("arbre" if kind == "arbre" else "hache", -4.0 + soft)
+		"rocher":
+			if not Jeu.monde.rochers.has(id):
+				return
+			at = world.ground_pos(Jeu.monde.rochers[id].x, Jeu.monde.rochers[id].z)
+			fx.burst("etincelle", at + Vector3(0, 0.45, 0), 8)
+			if far < 26.0:
+				Son.play("pioche", -4.0 + soft, randf_range(0.92, 1.08))
+		"buisson":
+			if not nature.bushes.has(id):
+				return
+			fx.burst("feuille", nature.bushes[id].global_position + Vector3(0, 0.6, 0), 9)
+			if far < 18.0:
+				Son.play("arbre", -8.0 + soft, 1.35)
+
+
 func shake(it: Interactable, player_pos: Vector3) -> String:
 	## Secoue un arbre : fait tomber ce qu'il porte. Renvoie une courte phrase s'il ne porte rien.
 	var id: String = it.data.tree
+	shaken.emit("arbre", id)
 	var t: Node3D = nature.trees[id]
 	var kind: String = it.data.type
 	_shiver(t, player_pos)
@@ -268,6 +332,7 @@ func wood_left(id: String) -> int:
 func chop(it: Interactable, player_pos: Vector3) -> String:
 	## Un coup de hache : une bûche tombe, l'arbre reste debout. Trois par arbre et par jour.
 	var id: String = it.data.tree
+	shaken.emit("bois", id)
 	var t: Node3D = nature.trees[id]
 	_shiver(t, player_pos, 2.0)
 	fx.burst("feuille", t.global_position + Vector3(0, 1.9 * t.scale.y, 0), 6)
@@ -289,6 +354,7 @@ func rock_left(id: String) -> int:
 func mine(it: Interactable, player_pos: Vector3) -> String:
 	## Un coup de pioche : le contenu dépend du rocher et du jour, jamais du nombre d'essais.
 	var id: String = it.data.id
+	shaken.emit("rocher", id)
 	fx.burst("etincelle", it.pos + Vector3(0, 0.45, 0), 8)
 	Son.play("pioche", -4.0, randf_range(0.92, 1.08))
 	Settings.vibrate(40)
@@ -306,6 +372,7 @@ func mine(it: Interactable, player_pos: Vector3) -> String:
 func rummage(it: Interactable, player_pos: Vector3) -> String:
 	## Fouille un buisson : un peu de fibre chaque jour.
 	var id: String = it.data.id
+	shaken.emit("buisson", id)
 	fx.burst("feuille", it.pos + Vector3(0, 0.6, 0), 9)
 	Son.play("arbre", -7.0, 1.35)
 	var b: Node3D = nature.bushes[id]
