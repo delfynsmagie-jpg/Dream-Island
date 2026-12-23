@@ -93,6 +93,53 @@ ecrire() { # fichier du téléphone : contenu lu sur l'entrée
   adb shell "run-as $ESSAI sh -c 'mkdir -p files/duo && cat > files/$1'"
 }
 
+# Les fenêtres « Enregistrer » et « Ouvrir » appartiennent à Android : le jeu les demande, et c'est ici qu'on y touche.
+toucher() { # texte ou identifiant cherché (expression régulière) : touche le premier élément visible qui correspond
+  adb shell uiautomator dump /sdcard/ecran.xml > /dev/null 2>&1
+  adb exec-out cat /sdcard/ecran.xml > /tmp/ecran.xml
+  local ou
+  ou=$(python3 -I - "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as E
+try:
+    arbre = E.parse("/tmp/ecran.xml")
+except Exception:
+    sys.exit()
+for n in arbre.iter("node"):
+    if any(re.search(sys.argv[1], n.get(c, "")) for c in ("text", "content-desc", "resource-id")) and n.get("enabled") == "true":
+        a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+        if c > a and d > b:
+            print((a + c) // 2, (b + d) // 2)
+            break
+PY
+)
+  [ -n "$ou" ] || return 1
+  adb shell input tap $ou
+}
+
+FENETRES=0
+fenetres() {
+  # chaque ligne « FENETRE … » du journal demande une seule fois un geste dans la fenêtre d'Android
+  local demandes suite essai
+  demandes=$(adb logcat -d | grep -oE "\[parcours\] FENETRE .*" | tr -d '\r')
+  [ "$(echo "$demandes" | grep -c FENETRE)" -gt $FENETRES ] || return 0
+  FENETRES=$((FENETRES + 1))
+  suite=$(echo "$demandes" | sed -n "${FENETRES}p")
+  note "fenêtre d'Android demandée : ${suite#*FENETRE }"
+  for essai in $(seq 1 20); do
+    sleep 4
+    photo "fenetre_${FENETRES}_$essai"
+    case "$suite" in
+      *enregistrer*) toucher "^(SAVE|Save|ENREGISTRER|Enregistrer)$" && break ;;
+      *)
+        toucher "${suite##* }" && break
+        # le fichier n'est pas dans les récents : on va le chercher dans les téléchargements
+        if [ "$essai" = 5 ]; then toucher "^(Show roots|Afficher les racines)$"; sleep 3; toucher "^(Downloads|Téléchargements)$"; fi ;;
+    esac
+  done
+  sleep 4
+  photo "fenetre_${FENETRES}_apres"
+}
+
 controler() { # journal
   grep -oE "OpenGL API.*" "$1" | tail -1 | cut -c1-160 | tee -a $OUT/appareil.txt
   local n
@@ -110,6 +157,7 @@ parcours() {
   local fini=non
   for i in $(seq 1 270); do
     sleep 10
+    fenetres
     if adb logcat -d | grep -q "PARCOURS_FINI"; then fini=oui; break; fi
     if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; break; fi
   done
