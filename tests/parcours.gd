@@ -5,12 +5,12 @@ extends Node
 
 const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "vitrine", "interieurs", "pieces", "saisons", "vie", "village",
-	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine"]
+	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier"],
+	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "saisons", "interieurs", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
 }
@@ -2252,3 +2252,123 @@ func e_titre_vitrine() -> void:
 	await check("la vraie partie est intacte : %s, %d songes" % [Jeu.state.name, int(Jeu.state.songes)], Jeu.slot == "" and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 321)
 	await press_text("Continuer")
 	await check("et elle reprend", await wait(playing, 60.0) and Jeu.monde.batiments.size() == 1)
+
+
+# --- réglages : famille, copies de la partie, aide ------------------------------------------------------------------------
+
+func _settings_tab(t: String) -> ReglagesPanel:
+	if not main.panel is ReglagesPanel:
+		if main.panel != null and not main.panel is Titre:
+			await press_icon("fermer")
+			await wait(playing, 5.0)
+		if not main.layer.get_children().any(func(n): return n is ReglagesPanel):
+			await press_icon("reglages")
+	var found := func() -> Array: return main.layer.get_children().filter(func(n): return n is ReglagesPanel and not n.is_queued_for_deletion())
+	await wait(func(): return found.call().size() > 0, 5.0)
+	await pause(0.5)
+	await press_text(t)
+	await pause(0.4)
+	return found.call()[0]
+
+
+func _write(p: Control, t: String) -> void:
+	## Écrit dans la petite fenêtre ouverte par-dessus, puis valide.
+	await wait(func(): return p.get_children().any(func(n): return n is SaisiePanel), 4.0)
+	var s: SaisiePanel = p.get_children().filter(func(n): return n is SaisiePanel)[-1]
+	await pause(0.4)
+	s._field.text = t
+	await press_node(s.body.get_node("Ok"))
+	await pause(0.5)
+
+
+func _toggle(p: ReglagesPanel, t: String) -> Interrupteur:
+	return p._list.get_children().filter(func(n): return n is Interrupteur and n.label == t)[0]
+
+
+func _reply(p: ReglagesPanel) -> String:
+	return p._list.get_node("Reponse").text if is_instance_valid(p) and p._list.has_node("Reponse") else ""
+
+
+func e_reglages() -> void:
+	## Contrôle parental, copie de la partie et reprise de cette copie, aide et mentions légales.
+	await e_direct()
+	Settings.set_v("code_famille", "")
+	Settings.set_v("multi", true)
+	var p := await _settings_tab("Famille")
+	await shot("reglages_famille")
+	await press_text("Protéger")
+	await _write(p, "12a4")
+	await check("un code famille a quatre chiffres", Settings.get_v("code_famille") == "")
+	await _write(p, "4821")
+	await check("code famille enregistre", String(Settings.get_v("code_famille")).length() == 64)
+	await press_node(_toggle(p, "Multijoueur local"))
+	await _write(p, "1111")
+	await shot("reglages_code_refuse")
+	await check("un mauvais code n'ouvre rien", Settings.get_v("multi"))
+	await _write(p, "4821")
+	await check("le bon code ferme le multijoueur", not Settings.get_v("multi"))
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await press_icon("carnet")
+	await wait(func(): return main.panel is CarnetPanel, 5.0)
+	var tile: Control = main.panel.find_children("*", "Tuile", true, false).filter(func(t): return t.get_meta("id", "") == "amis")[0]
+	await press_node(tile)
+	await wait(func(): return main.panel is Question, 5.0)
+	await pause(0.6)
+	await shot("multijoueur_ferme")
+	await check("le multijoueur est bien ferme", main.panel is Question)
+	await press_text("Fermer")
+	await wait(playing, 5.0)
+	p = await _settings_tab("Famille")
+	await press_node(_toggle(p, "Multijoueur local"))
+	await _write(p, "4821")
+	await press_text("Retirer")
+	await _write(p, "4821")
+	await check("tout est rouvert", Settings.get_v("multi") and Settings.get_v("code_famille") == "")
+	p = await _settings_tab("Infos")
+	await shot("reglages_infos")
+	p._sc.scroll_vertical = 4000
+	await pause(0.3)
+	await shot("reglages_infos_bas")
+	await press_text("Lire les licences")
+	await pause(0.6)
+	await shot("licences")
+	await press_icon("fermer")
+	await pause(0.5)
+	# copier la partie, continuer à jouer, puis reprendre la copie
+	p = await _settings_tab("Partie")
+	await shot("reglages_partie")
+	Jeu.state.songes = 4321
+	var alone := not Fichiers.ready_()
+	log_line("FENETRE enregistrer" if not alone else "pas de fenetre de fichiers ici : copie dans les documents")
+	await press_text("Copier ma partie")
+	await wait(func(): return _reply(p).begins_with("Enregistré"), 20.0 if alone else 240.0)
+	await check("la partie est copiee (%s)" % _reply(p), _reply(p).begins_with("Enregistré"))
+	var where := _reply(p).trim_prefix("Enregistré dans ")
+	await shot("partie_copiee")
+	Jeu.state.songes = 7
+	Jeu.state.name = "Autre"
+	await press_text("Retour à l'écran titre")
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 30.0)
+	await pause(1.0)
+	p = await _settings_tab("Partie")
+	if alone:
+		var f := where.path_join("island-crossing_mika_jour3.ile")
+		var b := FileAccess.get_file_as_bytes(f)
+		DirAccess.remove_absolute(f)
+		await check("le fichier copie est complet", b.size() > 1000)
+		if Jeu.import_bytes(b) == "":
+			p.restored.emit()
+	else:
+		await press_text("Reprendre une copie")
+		await pause(0.3)
+		log_line("FENETRE ouvrir island-crossing_mika_jour3.ile")
+		await press_text("Remplacer")
+	await wait(func(): return Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321 and not main.voile.is_open(), 10.0 if alone else 240.0)
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 40.0)
+	await check("la copie a remplace la partie", Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321)
+	await pause(1.0)
+	await shot("partie_reprise")
+	await press_text("Continuer")
+	await wait(playing, 40.0)
+	await check("on rejoue la partie reprise", playing() and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321)

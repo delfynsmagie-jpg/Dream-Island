@@ -11,6 +11,8 @@ var _max := 60
 var _help := ""
 var _note: Label
 var check := Callable()              ## vérification facultative : renvoie « » ou la raison du refus
+var digits := false                  ## clavier à chiffres
+var masked := false                  ## ce qu'on tape reste caché
 
 
 func _init(title_text: String, value := "", placeholder := "", longest := 60, help := "") -> void:
@@ -28,6 +30,9 @@ func _build() -> void:
 	_field.max_length = _max
 	_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_field.caret_blink = true
+	if digits:
+		_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	_field.secret = masked
 	body.add_child(_field)
 	_note = Style.label(_help, 22, Style.NUIT_DOUX)
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

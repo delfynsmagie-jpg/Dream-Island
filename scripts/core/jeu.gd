@@ -125,6 +125,33 @@ func save_game() -> bool:
 	return true
 
 
+func export_bytes() -> PackedByteArray:
+	## La partie en cours, telle qu'elle est enregistrée, à ranger ailleurs ou à passer sur un autre téléphone.
+	save_game()
+	return FileAccess.get_file_as_bytes(path())
+
+
+func import_bytes(b: PackedByteArray) -> String:
+	## Remplace la partie en cours par une copie. « » si c'est fait, sinon la raison. L'ancienne reste en secours.
+	if b.is_empty() or b.size() > 20_000_000:
+		return "Ce fichier est vide ou trop gros"
+	var box = JSON.parse_string(b.get_string_from_utf8())
+	if not box is Dictionary or not box.get("data") is String or box.get("sum", "") != _sum(box.data):
+		return "Ce n'est pas une partie, ou le fichier est abîmé"
+	var d = JSON.parse_string(box.data)
+	if not d is Dictionary or not d.get("started", false) or int(d.get("version", 0)) > VERSION:
+		return "Cette partie vient d'une version plus récente du jeu" if d is Dictionary and int(d.get("version", 0)) > VERSION else "Ce fichier ne contient pas de partie commencée"
+	if FileAccess.file_exists(path()):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(path()), ProjectSettings.globalize_path(backup()))
+	if not Fichiers.write(path(), b):
+		return "Le téléphone n'a plus de place"
+	has_save = load_game()
+	if has_save:
+		Clock.day = int(state.day)
+		Clock.hour = float(state.hour)
+	return "" if has_save else "Cette partie n'a pas pu être lue"
+
+
 func erase() -> void:
 	for p in [path(), backup()]:
 		if FileAccess.file_exists(p):

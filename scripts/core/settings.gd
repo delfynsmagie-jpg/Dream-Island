@@ -19,6 +19,7 @@ const DEFAULTS := {
 	"control": 0, "cam_speed": 1.0, "cam_invert": false, "vibration": true, "left_handed": false,
 	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "guide": true,
 	"moi": "", "ecrire": true, "accueil": 2, "amis": {}, "bloques": [],
+	"multi": true, "code_famille": "",
 }
 
 var values := DEFAULTS.duplicate()
@@ -43,6 +44,11 @@ func me() -> String:
 		values.moi = Crypto.new().generate_random_bytes(9).hex_encode()
 		save()
 	return values.moi
+
+
+func family_code(code: String) -> String:
+	## Empreinte du code famille : le code lui-même n'est écrit nulle part.
+	return ("famille|%s|%s" % [code, me()]).sha256_text() if code != "" else ""
 
 
 func get_v(key: String) -> Variant:

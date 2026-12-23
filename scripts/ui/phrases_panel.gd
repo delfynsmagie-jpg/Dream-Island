@@ -27,6 +27,7 @@ func _build() -> void:
 			share.say(k))
 		_grid.add_child(b)
 	_write = Bouton.pill("Écrire un message", Style.CREME, "message", 26)
+	_write.visible = Settings.get_v("ecrire")
 	_write.ink = Style.NUIT
 	_write.pressed.connect(_open_write)
 	body.add_child(_write)

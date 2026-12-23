@@ -14,7 +14,7 @@ func _ready() -> void:
 			Clock.running = false
 			Clock.hour = 10.0
 			Clock.day = 1
-			call(m.name)
+			await call(m.name)
 	Jeu.state = keep[0]
 	Jeu.has_save = keep[1]
 	print("UNITES reussis=%d echecs=%d" % [ok, ko])
@@ -192,6 +192,79 @@ func t_sauvegarde() -> void:
 			f = FileAccess.open(paths[i], FileAccess.WRITE)
 			f.store_buffer(olds[i])
 			f.close()
+
+
+func t_copies() -> void:
+	## Copier sa partie puis la reprendre ailleurs ; un fichier douteux ne touche à rien.
+	var was := Jeu.slot
+	Jeu.slot = "_essai_copie"
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	Jeu.state.name = "Zoé"
+	Jeu.state.look = Avatar.default_look()
+	Jeu.add_item("pomme", 3)
+	Clock.day = 9
+	Clock.hour = 15.5
+	var copy := Jeu.export_bytes()
+	check("la copie contient quelque chose", copy.size() > 500)
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	Jeu.state.name = "Autre"
+	Clock.day = 2
+	Jeu.save_game()
+	var bad := copy.duplicate()
+	bad[bad.size() / 2] = 65 if bad[bad.size() / 2] != 65 else 66
+	for b: PackedByteArray in [PackedByteArray(), "bonjour".to_utf8_buffer(), bad, copy.slice(0, copy.size() / 2), '{"data": 4, "sum": "x"}'.to_utf8_buffer(), "[1,2]".to_utf8_buffer(), PackedByteArray([0, 255, 254, 3])]:
+		check("copie douteuse refusee", Jeu.import_bytes(b) != "" and Jeu.state.name == "Autre" and Jeu.load_game() and Jeu.state.name == "Autre")
+	var new_ := JSON.stringify({"version": Jeu.VERSION + 1, "started": true})
+	check("copie d'une version plus recente refusee", "récente" in Jeu.import_bytes(JSON.stringify({"data": new_, "sum": Jeu._sum(new_)}).to_utf8_buffer()))
+	check("copie reprise", Jeu.import_bytes(copy) == "" and Jeu.state.name == "Zoé" and Jeu.count("pomme") == 3 and Clock.day == 9 and absf(Clock.hour - 15.5) < 0.001)
+	var f := FileAccess.open(Jeu.path(), FileAccess.WRITE)
+	f.store_string("cassé")
+	f.close()
+	check("l'ancienne partie reste en secours", Jeu.load_game() and Jeu.state.name == "Autre")
+	Jeu.erase()
+	Jeu.slot = was
+
+
+func t_famille() -> void:
+	var old: String = Settings.get_v("code_famille")
+	var c := Settings.family_code("4821")
+	check("le code n'est pas ecrit en clair", not "4821" in c and c.length() == 64)
+	check("le bon code ouvre, un autre non", c == Settings.family_code("4821") and c != Settings.family_code("4812") and Settings.family_code("") == "")
+	Settings.values.code_famille = old
+
+
+func t_musiques() -> void:
+	## Chaque air cité dans le jeu existe, et changer vite de lieu ne coupe pas la musique.
+	var known: Array = Son.TRACKS.map(func(t: Array) -> String: return t[0])
+	for n: String in known:
+		var s := Son.stream(n)
+		check("musique %s" % n, s is AudioStreamOggVorbis and s.get_length() > 30.0)
+	var text := FileAccess.get_file_as_string("res://scripts/main.gd") if FileAccess.file_exists("res://scripts/main.gd") else ""
+	var reg := RegEx.create_from_string("\"(musique_[a-z]+)\"")
+	for m in reg.search_all(text):
+		check("air connu : %s" % m.get_string(1), m.get_string(1) in known)
+	for l in ["boutique", "musee", "cafe", "fete"]:
+		check("air d'un lieu : %s" % l, ("musique_" + l) in known)
+	Son.music("musique_jour", 0.4)
+	await get_tree().create_timer(0.1).timeout
+	Son.music("musique_boutique", 0.4)
+	await get_tree().create_timer(0.1).timeout
+	Son.music("musique_soir", 0.4)
+	await get_tree().create_timer(1.0).timeout
+	var on := Son._music.filter(func(p: AudioStreamPlayer) -> bool: return p.playing)
+	check("apres trois changements rapides, un seul air, a son niveau", on.size() == 1 and on[0].stream == Son.stream("musique_soir") and absf(on[0].volume_db + 9.0) < 0.1)
+	Son.music("", 0.2)
+	await get_tree().create_timer(0.5).timeout
+	check("silence demande", Son._music.all(func(p: AudioStreamPlayer) -> bool: return not p.playing))
+
+
+func t_infos() -> void:
+	var r := ReglagesPanel.report()
+	check("rapport technique", "qualité" in r and "version" not in r.to_lower().substr(0, 4) and not Settings.me() in r)
+	var l := ReglagesPanel.licences()
+	check("licences", "Godot Engine" in l and "SIL Open Font License" in l and l.length() > 1500)
 
 
 func t_conversion() -> void:

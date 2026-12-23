@@ -439,9 +439,10 @@ func _page_ami() -> void:
 	for id: int in share.friends:
 		n += 1
 		_list.add_child(_player(share.friends[id].nom + (", sur son île" if id == 1 else ""), [Style.MENTHE, Style.LAVANDE, Style.CIEL, Style.PECHE][n % 4], id))
-	var i := Interrupteur.new("Voir les messages écrits", Settings.get_v("ecrire"))
-	i.toggled.connect(func(on: bool) -> void: Settings.set_v("ecrire", on))
-	_list.add_child(i)
+	if Settings.get_v("code_famille") == "":
+		var i := Interrupteur.new("Messages écrits", Settings.get_v("ecrire"))
+		i.toggled.connect(func(on: bool) -> void: Settings.set_v("ecrire", on))
+		_list.add_child(i)
 
 
 # --- carnet d'amis ----------------------------------------------------------------------------------------------------------------------------

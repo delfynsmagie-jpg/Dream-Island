@@ -397,6 +397,12 @@ func _on_setting(key: String) -> void:
 			fx.process_mode = Node.PROCESS_MODE_INHERIT if fx.visible else Node.PROCESS_MODE_DISABLED
 		"reduce_motion":
 			cam.reduce = Settings.get_v("reduce_motion")
+		"multi":
+			# fermé par un parent pendant une partie à plusieurs : elle s'arrête tout de suite
+			if not Settings.get_v("multi") and share.role == "ami":
+				share.go_back()
+			elif not Settings.get_v("multi"):
+				share.close("Ton île est refermée")
 		"clock_real":
 			Jeu.state.real_day = 0
 			meteo.refresh()
@@ -894,12 +900,38 @@ func _on_jump() -> void:
 		player.jump()
 
 
+func _music_for(h: float) -> String:
+	## L'air du moment : le jeu en cours, le lieu, la fête, puis l'heure, le temps et la saison.
+	if race.running or games.playing() and games.kind == "etoiles":
+		return "musique_course"
+	if games.playing():
+		return "musique_fete"
+	if inside:
+		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete"}.get(room.lieu, "")
+		if there != "":
+			return "musique_" + there
+	elif not events.here.is_empty() and player.pos2().distance_to(events.center) < (21.0 if Son.playing() == "musique_fete" else 16.0):
+		return "musique_fete"
+	if Jeu.dream():
+		return "musique_reve"
+	if h >= 20.4 or h < 5.0:
+		return "musique_nuit"
+	if h < 9.0:
+		return "musique_matin"
+	if h >= 17.6:
+		return "musique_soir"
+	if Saison.raining():
+		return "musique_pluie"
+	# en journée, l'air de la saison et celui de l'île se relaient
+	var own: String = {"ete": "musique_ete", "automne": "musique_automne", "hiver": "musique_hiver"}.get(Saison.of(), "musique_jour")
+	return own if int(h / 1.8) % 2 == 0 else ("musique_jour" if own != "musique_jour" else "musique_ete" if Clock.day % 2 == 0 else "musique_jour")
+
+
 func _update_ambience(now: bool) -> void:
 	if mode in [Mode.TITRE, Mode.CHARGEMENT, Mode.CINEMATIQUE]:
 		return
 	var h := Clock.hour
-	var is_day := h > 6.0 and h < 20.4
-	Son.music("musique_jour" if is_day else "musique_nuit", 0.8 if now else 4.0)
+	Son.music(_music_for(h), 0.8 if now else 4.0)
 	var birds := smoothstep(5.2, 6.4, h) * (1.0 - smoothstep(18.6, 20.0, h))
 	var crickets := maxf(smoothstep(19.6, 21.2, h), 1.0 - smoothstep(4.4, 5.8, h))
 	if inside:
@@ -1204,18 +1236,17 @@ func _piece_of(level: int) -> String:
 
 func _jukebox(i: Interactable) -> void:
 	## Un instrument ou une radio : on choisit l'air de la pièce.
-	var tracks: Array = Son.TRACKS
-	var opts := []
-	for t: Array in tracks:
-		opts.append({"t": t[1]})
-	opts.append({"t": "La musique de l'île"})
-	_ask("Quel air on écoute ?", opts, func(k: int) -> void:
-		if k >= 0 and k < tracks.size():
-			Son.choose(tracks[k][0])
+	var p := ChoixPanel.new("Quel air on écoute ?", "")
+	var pick := func(t: String) -> void:
+		Son.choose(t)
+		if t != "":
 			fx.burst("note", i.pos + Vector3(0, 0.6, 0), 6)
-		elif k >= 0:
-			Son.choose("")
-		_update_ambience(true))
+		_update_ambience.call_deferred(true)
+	p.options = [["La musique de l'île", "Elle change avec l'heure, le temps et la saison.", "ile", func() -> void: pick.call(""), true, Style.MENTHE]]
+	for t: Array in Son.TRACKS:
+		p.options.append([t[1], "En ce moment" if Son.chosen == t[0] else "", "note", func() -> void: pick.call(t[0]), true, Style.CORAIL if Son.chosen == t[0] else Style.LAVANDE])
+	Son.play("ui_ouvrir", -5.0)
+	_open_panel(p)
 
 
 func _sign(i: Interactable) -> void:
@@ -1753,6 +1784,10 @@ func _open_settings() -> void:
 			Jeu.erase()
 			t.close()
 			_back_to_title())
+		t.restored.connect(func() -> void:
+			t.close()
+			await _back_to_title(true)
+			hud.toast("Ta partie est revenue", Style.icon("ile")))
 		layer.add_child(t)
 		return
 	if mode != Mode.JEU or _busy:
@@ -1769,6 +1804,16 @@ func _open_settings() -> void:
 
 func _open_friends(page := "") -> void:
 	## Multijoueur local : depuis le titre ou depuis le jeu.
+	if not Settings.get_v("multi"):
+		var no := Question.new("Multijoueur local", "Il est fermé pour l'instant. Il se rouvre dans Réglages, Famille.", "Réglages", "Fermer")
+		no.answered.connect(func(ok: bool) -> void:
+			if ok:
+				_open_settings.call_deferred())
+		if mode == Mode.TITRE:
+			layer.add_child(no)
+		elif mode == Mode.JEU and not _busy:
+			_open_panel(no)
+		return
 	if mode == Mode.TITRE:
 		var t := AmisPanel.new(share, page)
 		layer.add_child(t)
@@ -1802,7 +1847,7 @@ func close_windows() -> void:
 	cam.clear_shot(true)
 
 
-func _back_to_title() -> void:
+func _back_to_title(rebuild := false) -> void:
 	voile.aim(Vector2(0.5, 0.5))
 	await voile.close()
 	share.close()
@@ -1822,8 +1867,8 @@ func _back_to_title() -> void:
 		await load_island()
 	else:
 		Jeu.has_save = Jeu.load_game()
-	if not Jeu.has_save:
-		# partie effacée : le titre montre à nouveau l'île du premier matin
+	if not Jeu.has_save or rebuild:
+		# partie effacée ou remplacée : le titre montre l'île d'aujourd'hui, pas celle d'avant
 		_leave_room_now()
 		await load_island()
 	_show_title()

@@ -1,7 +1,8 @@
 class_name Fichiers
 extends RefCounted
 ## Enregistrer ou ouvrir un fichier avec la fenêtre du téléphone : le joueur choisit l'endroit, et le jeu
-## n'a accès qu'à ce fichier-là. Sans cette fenêtre (certains ordinateurs), le fichier va dans les documents.
+## n'a accès qu'à ce fichier-là. Sans cette fenêtre (certains ordinateurs), le fichier va dans les documents
+## ou, à défaut, dans le dossier du jeu.
 
 
 static func ready_() -> bool:
@@ -14,8 +15,11 @@ static func save_as(name_: String, data: PackedByteArray, filter: String, done: 
 		done.call("Impossible de lire ce fichier")
 		return
 	if not ready_():
-		var d := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
-		done.call("Enregistré dans tes documents" if d != "" and write(d.path_join(name_), data) else "Impossible d'enregistrer ici")
+		for d: String in [OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS), ProjectSettings.globalize_path("user://")]:
+			if d != "" and write(d.path_join(name_), data):
+				done.call("Enregistré dans " + d)
+				return
+		done.call("Impossible d'enregistrer ici")
 		return
 	DisplayServer.file_dialog_show("Enregistrer", "", name_, false, DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray([filter]), func(ok: bool, paths: PackedStringArray, _k: int) -> void:
 		if not ok or paths.is_empty():

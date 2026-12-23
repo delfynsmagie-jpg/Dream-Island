@@ -4,8 +4,16 @@ extends Panneau
 
 signal quit_to_title
 signal erase_all
+signal restored                      ## une copie vient de remplacer la partie
 
-const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Partie"]
+const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos"]
+const VIE_PRIVEE := "Island Crossing ne collecte rien : ni compte, ni publicité, ni mesure d'audience. Ta partie, tes photos et ta liste d'amis restent sur ce téléphone.\nEn multijoueur local, ton prénom, ton personnage et ce que tu fais sur l'île partent directement vers les téléphones de la partie, et vers eux seuls. Rien ne passe par internet.\nAutorisations demandées à Android : réseau et Wi-Fi pour le multijoueur local, vibreur pour les retours au toucher."
+const AIDE := [
+	["Le jeu saccade ou chauffe", "Réglages, Graphismes : descends d'un cran, puis passe à 30 images par seconde."],
+	["Un ami ne voit pas mon île", "Vérifiez que vous avez la même version, écrite en bas de l'écran titre, et le même Wi-Fi. Certains Wi-Fi publics séparent les téléphones : utilisez le partage de connexion de l'un de vous, ou « Je ne la vois pas » pour taper l'adresse."],
+	["J'ai rangé un objet et je ne le retrouve plus", "Il est dans ta réserve : ouvre le sac, onglet Réserve, ou le mode construction."],
+	["Je veux changer de téléphone", "Réglages, Partie : « Copier ma partie », envoie-toi le fichier, puis « Reprendre une copie » sur le nouveau."],
+]
 
 var in_game := true
 
@@ -14,6 +22,7 @@ var _sc: ScrollContainer
 var _list: VBoxContainer
 var _tab := 0
 var _erase_armed := false
+var _import_armed := false
 
 
 func _init(playing := true) -> void:
@@ -23,12 +32,12 @@ func _init(playing := true) -> void:
 
 func _build() -> void:
 	_tabs = VBoxContainer.new()
-	_tabs.add_theme_constant_override("separation", 10)
+	_tabs.add_theme_constant_override("separation", 8)
 	body.add_child(_tabs)
 	for i in TABS.size():
 		var b := Bouton.pill(TABS[i], Color("#ece3f4"), "", 25)
 		b.ink = Style.NUIT
-		b.custom_minimum_size = Vector2(230, 72)
+		b.custom_minimum_size = Vector2(230, 66)
 		b.pressed.connect(func() -> void: _select(i))
 		_tabs.add_child(b)
 	_sc = Panneau.scroll()
@@ -50,6 +59,7 @@ func _layout() -> void:
 func _select(i: int) -> void:
 	_tab = i
 	_erase_armed = false
+	_import_armed = false
 	for k in _tabs.get_child_count():
 		var b: Bouton = _tabs.get_child(k)
 		b.color = Style.CORAIL if k == i else Color("#ece3f4")
@@ -88,11 +98,16 @@ func _fill() -> void:
 			_choice("Horloge", "clock_real", ["Temps du jeu", "Heure réelle"], [false, true], "Temps du jeu : une journée dure 24 minutes. Heure réelle : l'île suit ta montre.")
 			_text("Langue : français. D'autres langues viendront plus tard.")
 		4:
-			_text("Ta partie s'enregistre toute seule sur ce téléphone, toutes les minutes et quand tu quittes.")
+			_family()
+		6:
+			_infos()
+		5:
+			_text("Pas de compte à créer : ta partie s'enregistre toute seule sur ce téléphone, toutes les minutes et quand tu quittes. Une copie de secours est gardée à côté.")
 			if in_game:
 				var b := Bouton.pill("Retour à l'écran titre", Style.LAVANDE, "maison", 26)
 				b.pressed.connect(func() -> void: quit_to_title.emit())
 				_list.add_child(b)
+			_copies()
 			if Jeu.has_save:
 				var d := Bouton.pill("Effacer la partie", Color("#d86a6a"), "", 26)
 				d.pressed.connect(func() -> void:
@@ -103,7 +118,139 @@ func _fill() -> void:
 						d.set_text("Toucher encore pour tout effacer")
 						Son.play("refus", -6.0))
 				_list.add_child(d)
-			_text("%s, version %s. Ni compte, ni publicité, ni achat. Le multijoueur local relie les téléphones entre eux, sans passer par internet.\nPolices Fredoka et Nunito (licence OFL). Moteur Godot (licence MIT)." % [Style.game_name(), ProjectSettings.get_setting("application/config/version")])
+
+
+# --- copies de la partie ---------------------------------------------------------------------------------------------------
+
+func _copies() -> void:
+	## Garder sa partie ailleurs, ou la passer sur un autre téléphone.
+	var say := func(t: String, l: Label) -> void:
+		if is_instance_valid(l) and t != "":
+			l.text = t
+	if Jeu.has_save and not Jeu.away():
+		var c := Bouton.pill("Copier ma partie", Style.MENTHE, "copier", 26)
+		c.pressed.connect(func() -> void:
+			var n := "island-crossing_%s_jour%d.ile" % [String(Jeu.state.name).to_lower().validate_filename().replace(" ", "-"), int(Jeu.state.day)]
+			Fichiers.save_as(n, Jeu.export_bytes(), "*.ile;Partie;application/octet-stream", say.bind(_list.get_node("Reponse"))))
+		_list.add_child(c)
+	if not in_game:
+		var r := Bouton.pill("Reprendre une copie", Style.CIEL, "ranger", 26)
+		r.pressed.connect(func() -> void:
+			if Jeu.has_save and not _import_armed:
+				_import_armed = true
+				r.set_text("Remplacer la partie actuelle ? Toucher encore")
+				return
+			Fichiers.open_one("*.ile;Partie;application/octet-stream", func(b: PackedByteArray) -> void:
+				if b.is_empty():
+					return
+				var why := Jeu.import_bytes(b)
+				if why == "":
+					restored.emit()
+				else:
+					Son.play("refus", -6.0)
+					say.call(why, _list.get_node("Reponse"))))
+		_list.add_child(r)
+	var l := Style.label("Le fichier contient toute ton île : garde-le où tu veux." if Jeu.has_save else "Tu as une copie d'une ancienne partie ? Reprends-la ici.", 22, Style.NUIT_DOUX)
+	l.name = "Reponse"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(l)
+
+
+# --- famille ------------------------------------------------------------------------------------------------------------------
+
+func _family() -> void:
+	## Ce que les parents peuvent fermer, protégé ou non par un code.
+	_text("Il n'y a rien à acheter dans le jeu, et personne d'inconnu à rencontrer : on ne joue à plusieurs qu'avec des téléphones tout proches, et avec un code.")
+	_guarded("Multijoueur local", "multi")
+	_guarded("Messages écrits entre amis", "ecrire")
+	_text("Sans les messages écrits, il reste les phrases toutes faites. Les messages passent toujours par un filtre de mots.")
+	var on: bool = Settings.get_v("code_famille") != ""
+	var b := Bouton.pill("Retirer le code famille" if on else "Protéger ces choix par un code", Style.LAVANDE, "cle", 26)
+	b.pressed.connect(func() -> void:
+		if on:
+			_with_code(func() -> void:
+				Settings.set_v("code_famille", "")
+				_refill())
+		else:
+			var p := SaisiePanel.new("Nouveau code famille", "", "4 chiffres", 4, "Note-le : sans lui, ces deux choix restent comme ils sont.")
+			p.digits = true
+			p.check = func(t: String) -> String: return "" if RegEx.create_from_string("^[0-9]{4}$").search(t) else "Il faut quatre chiffres"
+			p.written.connect(func(t: String) -> void:
+				Settings.set_v("code_famille", Settings.family_code(t))
+				_refill())
+			add_child(p))
+	_list.add_child(b)
+
+
+func _guarded(t: String, key: String) -> void:
+	var c := Interrupteur.new(t, bool(Settings.get_v(key)))
+	c.toggled.connect(func(v: bool) -> void:
+		if Settings.get_v("code_famille") == "":
+			Settings.set_v(key, v)
+			return
+		_refill()                        # l'interrupteur revient en place tant que le code n'est pas donné
+		_with_code(func() -> void:
+			Settings.set_v(key, v)
+			_refill()))
+	_list.add_child(c)
+
+
+func _with_code(then: Callable) -> void:
+	var p := SaisiePanel.new("Code famille", "", "4 chiffres", 4, "Demande-le à la personne qui l'a choisi.")
+	p.digits = true
+	p.masked = true
+	p.check = func(t: String) -> String: return "" if Settings.family_code(t) == Settings.get_v("code_famille") else "Ce n'est pas le bon code"
+	p.written.connect(func(_t: String) -> void: then.call())
+	add_child(p)
+
+
+# --- infos ----------------------------------------------------------------------------------------------------------------------
+
+func _head(t: String) -> void:
+	_list.add_child(Style.label(t, 27, Style.NUIT, Style.F_SOUS))
+
+
+func _infos() -> void:
+	_head("Un souci ?")
+	for a: Array in AIDE:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		_list.add_child(v)
+		v.add_child(Style.label(a[0], 23, Style.NUIT, Style.F_FORT))
+		var l := Style.label(a[1], 22, Style.NUIT_DOUX)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(l)
+	var b := Bouton.pill("Copier le rapport technique", Style.CIEL, "copier", 25)
+	b.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(report())
+		b.set_text("Copié : colle-le dans ton message"))
+	_list.add_child(b)
+	_head("Notifications")
+	_text("Le jeu n'en envoie aucune. L'île ne se fâche pas quand on l'oublie.")
+	_head("Vie privée")
+	_text(VIE_PRIVEE)
+	_head("Mentions légales")
+	_text("%s, version %s. Musiques, sons, modèles, personnages et textes originaux, créés pour ce jeu. Polices Fredoka et Nunito (licence OFL). Moteur Godot (licence MIT)." % [Style.game_name(), ProjectSettings.get_setting("application/config/version")])
+	var li := Bouton.pill("Lire les licences", Style.SABLE, "livre", 25)
+	li.ink = Style.NUIT
+	li.pressed.connect(func() -> void: add_child(TextePanel.new("Licences", licences())))
+	_list.add_child(li)
+
+
+static func report() -> String:
+	## Ce qu'il faut savoir pour comprendre un problème. Aucune donnée personnelle.
+	var s := DisplayServer.window_get_size()
+	return "\n".join(["%s %s" % [Style.game_name(), ProjectSettings.get_setting("application/config/version")], "%s %s, %s" % [OS.get_name(), OS.get_version(), OS.get_model_name()], "%s, %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()],
+		"écran %d x %d, qualité %s%s, %d images par seconde demandées, %d obtenues" % [s.x, s.y, Settings.QUALITY_NAMES[int(Settings.get_v("quality"))], " (automatique)" if Settings.get_v("quality_auto") else "", int(Settings.get_v("fps")), int(Engine.get_frames_per_second())],
+		"mémoire %d Mo, jour %d, niveau %d" % [OS.get_static_memory_usage() / 1048576, int(Jeu.state.day), Jeu.level()]])
+
+
+static func licences() -> String:
+	var out := "Polices\n\nFredoka : Copyright The Fredoka Project Authors. Nunito : Copyright The Nunito Project Authors. SIL Open Font License 1.1, scripts.sil.org/OFL\n\nMoteur de jeu\n\n" + Engine.get_license_text() + "\n\nBibliothèques utilisées par le moteur\n"
+	for c: Dictionary in Engine.get_copyright_info():
+		out += "\n%s (%s)" % [c.name, ", ".join(c.parts.map(func(p: Dictionary) -> String: return p.license))]
+	return out
 
 
 func _text(t: String) -> void:

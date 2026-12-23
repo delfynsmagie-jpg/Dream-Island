@@ -4,7 +4,7 @@ extends Systeme
 
 const POSES := [
 	["idle", "Naturel", 0.0, true], ["wave", "Coucou", 0.45, false], ["happy", "Joie", 0.40, false], ["dance", "Danse", 0.30, true], ["clap", "Bravo", 0.35, true], ["surprise", "Oh !", 0.40, false],
-	["think", "Pensif", 0.5, true], ["sit_ground", "Assis", 0.0, true], ["sleep", "Sieste", 0.0, true], ["show", "Regarde !", 0.55, false], ["stretch", "S'étirer", 0.5, true], ["flute", "Musique", 0.3, true],
+	["think", "Pensif", 0.5, true], ["sit_ground", "Assis", 0.0, true], ["sleep", "Sieste", 0.0, true], ["show", "Regarde !", 0.55, false], ["give", "Tiens !", 0.5, false], ["flute", "Musique", 0.3, true],
 ]
 const MOODS := [["neutre", "Calme"], ["content", "Content"], ["rieur", "Rieur"], ["surpris", "Surpris"], ["reveur", "Rêveur"], ["pensif", "Pensif"], ["gene", "Timide"], ["triste", "Triste"], ["fache", "Boudeur"], ["dort", "Endormi"]]
 const FILTERS := ["Naturel", "Soleil", "Menthe", "Rêve", "Sépia", "Noir et blanc", "Vieux film"]

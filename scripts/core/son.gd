@@ -2,7 +2,13 @@ extends Node
 ## Musique en fondu enchaîné, ambiances de l'île, bruitages et voix des habitants.
 
 const DIR := "res://assets/audio/%s.ogg"
-const TRACKS := [["musique_jour", "Matin sur l'île"], ["musique_nuit", "Lampions du soir"], ["musique_titre", "Le rêve flottant"]]
+const TRACKS := [
+	["musique_titre", "Le rêve flottant"], ["musique_matin", "La rosée"], ["musique_jour", "Matin sur l'île"], ["musique_ete", "Sieste au soleil"], ["musique_automne", "Valse des feuilles"], ["musique_hiver", "Premiers flocons"],
+	["musique_soir", "Dernier rayon"], ["musique_nuit", "Lampions du soir"], ["musique_pluie", "Gouttes au carreau"], ["musique_boutique", "Clochette à la porte"], ["musique_musee", "Pas feutrés"], ["musique_cafe", "Le goûter"],
+	["musique_fete", "Ronde sur la place"], ["musique_course", "À toutes jambes"], ["musique_reve", "Harpe de brume"],
+]
+## airs joués sans pause ; les autres laissent respirer l'île entre deux passages
+const SANS_PAUSE := ["ocarina", "musique_titre", "musique_boutique", "musique_musee", "musique_cafe", "musique_fete", "musique_course"]
 const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent"]
 
 var chosen := ""                     ## air choisi au gramophone : il remplace la musique du lieu
@@ -12,6 +18,7 @@ var _pool: Array[AudioStreamPlayer] = []
 var _pi := 0
 var _music: Array[AudioStreamPlayer] = []
 var _mi := 0
+var _fades: Array[Tween] = []
 var _track := ""
 var _amb := {}
 var _amb_target := {}
@@ -67,7 +74,7 @@ func apply_volumes() -> void:
 func stream(n: String, loop := false) -> AudioStream:
 	if not _streams.has(n):
 		var s: AudioStream = load(DIR % n)
-		if s is AudioStreamOggVorbis and (loop or n in ["ocarina", "musique_titre"]):
+		if s is AudioStreamOggVorbis and (loop or n in SANS_PAUSE):
 			s.loop = true
 		_streams[n] = s
 	return _streams[n]
@@ -106,14 +113,27 @@ func music(n: String, seconds := 2.5) -> void:
 	_mi = 1 - _mi
 	var a := _music[_mi]
 	var b := _music[1 - _mi]
+	# un fondu encore en cours couperait le nouvel air en arrivant au bout
+	for t: Tween in _fades:
+		t.kill()
+	_fades.clear()
 	if n != "":
 		a.stream = stream(n)
 		a.volume_db = -40.0
 		a.play()
-		create_tween().tween_property(a, "volume_db", -9.0, seconds)
-	var t := create_tween()
-	t.tween_property(b, "volume_db", -60.0, seconds)
-	t.tween_callback(b.stop)
+		var up := create_tween()
+		up.tween_property(a, "volume_db", -9.0, seconds)
+		_fades.append(up)
+	else:
+		a.stop()
+	var down := create_tween()
+	down.tween_property(b, "volume_db", -60.0, seconds)
+	down.tween_callback(b.stop)
+	_fades.append(down)
+
+
+func playing() -> String:
+	return _track
 
 
 func _music_done(p: AudioStreamPlayer) -> void:
