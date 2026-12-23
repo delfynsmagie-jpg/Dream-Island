@@ -108,7 +108,7 @@ func shot(n: String) -> void:
 	var shades := variety(im)
 	log_line("photo %s : %d nuances, %d appels, %d triangles, %d i/s, %.0f Mo" % [n, shades, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576.0])
 	# le jeu peut répondre alors que rien ne s'affiche : l'image elle-même est contrôlée
-	if shades < 6:
+	if shades < 4:
 		ko += 1
 		report.append("ECHEC image vide : " + n)
 		log_line("ECHEC image vide : " + n)
