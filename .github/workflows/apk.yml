@@ -279,7 +279,8 @@ jobs:
   publication:
     name: Mise en téléchargement
     needs: [fabrication, emulateur]
-    if: ${{ github.event_name == 'workflow_dispatch' && !cancelled() && needs.fabrication.result == 'success' }}
+    # À la main (« Run workflow »), ou toute seule quand tout est vert, seulement si le propriétaire a créé la variable PUBLIER avec la valeur oui.
+    if: ${{ !cancelled() && needs.fabrication.result == 'success' && (github.event_name == 'workflow_dispatch' || (vars.PUBLIER == 'oui' && needs.emulateur.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -297,13 +298,18 @@ jobs:
           ESSAI: ${{ needs.emulateur.result }}
         run: |
           NOM=$(grep -oP 'config/name="\K[^"]+' project.godot)
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "La version $VERSION est déjà en ligne."
+            exit 0
+          fi
           {
-            echo "Version d'essai de « $NOM » pour Android."
+            echo "**Installer ou mettre à jour :** touche \`island-crossing.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation. Rien à supprimer : la partie en cours reste en place."
             echo
-            echo "**Installer :** touche \`island-crossing.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation."
+            # la première partie de docs/NOUVEAUTES.md
+            awk '/^## /{n++} n==1' docs/NOUVEAUTES.md
             echo
-            echo "Essai automatique sur un Android virtuel : $([ "$ESSAI" = success ] && echo réussi || echo "à vérifier (résultat : $ESSAI)")."
+            echo "Pour jouer à plusieurs, tout le monde installe la même version."
             echo
-            echo "Signature de test : cette version sert à essayer le jeu, pas à le publier sur un magasin."
+            echo "Essai automatique sur un Android virtuel : $([ "$ESSAI" = success ] && echo réussi || echo "à vérifier (résultat : $ESSAI)"). Signature de test : cette version sert à essayer le jeu, pas à le publier sur un magasin."
           } > notes.md
           gh release create "v$VERSION" recu/apk/island-crossing.apk --title "$NOM $VERSION" --notes-file notes.md --latest

@@ -1693,6 +1693,70 @@ func t_bulle() -> void:
 	Settings.values.text_scale = keep
 
 
+# --- nouvelles versions --------------------------------------------------------------------------------------------------------
+
+func t_versions() -> void:
+	## Comparer deux numéros, lire la réponse de GitHub, et ne jamais ouvrir une autre adresse que la nôtre.
+	for c: Array in [["0.8.1", "0.8.0", true], ["0.8.0.10", "0.8.0.9", true], ["0.8.0.9", "0.8.0.10", false], ["0.8.0", "0.8.0", false], ["0.8.0.1", "0.8.0", true], ["1.0.0", "0.99.99.99", true], ["0.7.0.50", "0.8.0.1", false], ["", "0.8.0", false]]:
+		check("%s plus recente que %s : %s" % c, MiseAJour.newer(c[0], c[1]) == c[2])
+	var home := "https://github.com/%s" % MiseAJour.DEPOT
+	for c: Array in [[home + "/releases/tag/v0.8.0.31", "0.8.0.31"], [home + "/releases/tag/v0.9.0", "0.9.0"], [home.to_lower() + "/releases/tag/v0.8.0.31", "0.8.0.31"], [home + "/releases", ""], [home + "/releases/tag/essai", ""],
+			[home + "/releases/tag/v0.8.0.31/../../../autre", ""], [home + "/releases/tag/v0.8", ""], ["https://github.com/quelquun/autre/releases/tag/v9.9.9.9", ""], ["https://exemple.fr/releases/tag/v9.9.9.9", ""], [home + "x/releases/tag/v9.9.9.9", ""], [home + "/releases/tag/v99999.1.1", ""]]:
+		check("reponse « %s » : « %s »" % c, MiseAJour.read(PackedStringArray(["Server: github.com", "Location: " + c[0]])) == c[1])
+	check("sans renvoi, pas de version", MiseAJour.read(PackedStringArray(["Server: github.com"])) == "")
+	check("adresse du fichier", MiseAJour.address("0.8.0.31") == home + "/releases/download/v0.8.0.31/island-crossing.apk")
+	# une vraie question, posée à un petit serveur d'essai
+	var keep := [Settings.values.version_vue, Settings.values.version_quand, Settings.values.nouveautes, MiseAJour.source]
+	MiseAJour.forced = true
+	Settings.values.nouveautes = true
+	var srv := TCPServer.new()
+	check("serveur d'essai", srv.listen(0, "127.0.0.1") == OK)
+	var at := "http://127.0.0.1:%d" % srv.get_local_port()
+	MiseAJour.source = at + "/releases/latest"
+	for c: Array in [["HTTP/1.1 302 Found\r\nLocation: %s/releases/tag/v9.1.2.3\r\nContent-Length: 0\r\n\r\n" % at, true, "9.1.2.3"], ["HTTP/1.1 302 Found\r\nLocation: %s/releases/tag/v0.0.1.1\r\nContent-Length: 0\r\n\r\n" % at, true, ""],
+			["HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nsalut", false, ""], ["HTTP/1.1 302 Found\r\nLocation: http://exemple.fr/releases/tag/v9.9.9.9\r\nContent-Length: 0\r\n\r\n", false, ""], ["n'importe quoi\r\n\r\n", false, ""], ["", false, ""]]:
+		Settings.values.version_vue = ""
+		Settings.values.version_quand = 0.0
+		var m := MiseAJour.new()
+		add_child(m)
+		check("il est temps de demander", m.due())
+		var got := []
+		m.answered.connect(func(ok: bool) -> void: got.append(ok))
+		m.ask()
+		var peer: StreamPeerTCP = null
+		var heard := ""
+		var end := Time.get_ticks_msec() + 14000
+		while got.is_empty() and Time.get_ticks_msec() < end:
+			if peer == null and srv.is_connection_available():
+				peer = srv.take_connection()
+			elif peer:
+				peer.poll()
+				if peer.get_status() == StreamPeerTCP.STATUS_CONNECTED and peer.get_available_bytes() > 0:
+					heard += peer.get_utf8_string(peer.get_available_bytes())
+				if heard.contains("\r\n\r\n"):
+					if c[0] != "":
+						peer.put_data(String(c[0]).to_utf8_buffer())
+					heard = heard.replace("\r\n\r\n", "")
+					await get_tree().process_frame
+					await get_tree().process_frame
+					peer.disconnect_from_host()
+			await get_tree().process_frame
+		check("reponse %s : comprise %s, version « %s »" % [String(c[0]).left(60).replace("\r\n", " "), got, MiseAJour.known()], got == [c[1]] and MiseAJour.known() == c[2])
+		check("on ne dit rien du joueur", not heard.to_lower().contains("cookie") and heard.begins_with("HEAD /releases/latest") and not heard.contains(Settings.me()))
+		check("on n'insiste pas apres une reponse", m.due() != c[1])
+		m.queue_free()
+	Settings.values.version_vue = "9.1.2.3"
+	Settings.values.nouveautes = false
+	check("coupe dans les reglages : plus d'annonce", MiseAJour.known() == "")
+	srv.stop()
+	Settings.values.version_vue = keep[0]
+	Settings.values.version_quand = keep[1]
+	Settings.values.nouveautes = keep[2]
+	MiseAJour.source = keep[3]
+	MiseAJour.forced = false
+	check("ailleurs que sur un telephone, on ne demande rien", not MiseAJour.possible())
+
+
 func t_portee() -> void:
 	## Toucher une chose y mène toujours assez près pour s'en servir, d'où que l'on vienne, même serrée entre deux arbres.
 	for model in [false, true]:

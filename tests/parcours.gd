@@ -3,13 +3,13 @@ extends Node
 ## vérifie chaque étape et prend des captures. Sert sur PC comme sur l'émulateur Android.
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
-const ALL := ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
+const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
-	"histoire": ["titre", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
+	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
@@ -306,6 +306,50 @@ func e_titre() -> void:
 	await pause(1.4)
 	await shot("titre")
 	await check("ecran titre affiche", main.mode == Main.Mode.TITRE)
+
+
+func e_version() -> void:
+	## Une version plus récente est sortie : l'écran titre le dit, le navigateur ne s'ouvre qu'après le code famille s'il y en a un.
+	var t: Titre = main.panel
+	MiseAJour.forced = true
+	if OS.get_name() == "Android":
+		# vraie question à GitHub ; selon la machine, la réponse peut manquer : on note, sans en faire un échec
+		var m := MiseAJour.new()
+		add_child(m)
+		var got := []
+		m.answered.connect(func(ok_: bool) -> void: got.append(ok_))
+		m.ask()
+		await wait(func(): return not got.is_empty(), 25.0)
+		log_line("GITHUB repond %s, version vue « %s », la notre « %s »" % [got, Settings.get_v("version_vue"), MiseAJour.mine()])
+		m.queue_free()
+	Settings.set_v("version_vue", "")
+	t._tell_version()
+	await pause(0.2)
+	await check("rien de nouveau : aucun bouton", not t._new.visible)
+	Settings.set_v("version_vue", "99.1.0.7")
+	t._tell_version()
+	await pause(0.4)
+	await shot("version_annoncee")
+	await press_text("Version 99.1.0 disponible")
+	await pause(0.6)
+	await shot("version_question")
+	await press_text("Plus tard")
+	await pause(0.6)
+	await check("l'ecran titre est toujours la", main.mode == Main.Mode.TITRE and t._new.visible)
+	Settings.set_v("code_famille", Settings.family_code("4821"))
+	await press_text("Version 99.1.0 disponible")
+	await pause(0.5)
+	await press_text("Télécharger")
+	await pause(0.6)
+	var ask := main.find_children("*", "SaisiePanel", true, false)
+	await check("avec un code famille, on le demande avant d'ouvrir le navigateur", ask.size() == 1)
+	if not ask.is_empty():
+		ask[0].close()
+	await pause(0.5)
+	Settings.set_v("code_famille", "")
+	Settings.set_v("version_vue", "")
+	t._tell_version()
+	MiseAJour.forced = false
 
 
 func e_creation() -> void:
@@ -2890,8 +2934,16 @@ func e_reglages() -> void:
 	await press_text("Retirer")
 	await _write(p, "4821")
 	await check("tout est rouvert", Settings.get_v("multi") and Settings.get_v("code_famille") == "")
+	MiseAJour.forced = true
+	Settings.set_v("version_vue", "99.1.0.7")
 	p = await _settings_tab("Infos")
 	await shot("reglages_infos")
+	p._sc.ensure_control_visible(p.find_child("Version", true, false))
+	await pause(0.3)
+	await check("les reglages proposent la nouvelle version", p.find_child("Version", true, false).text == "Télécharger la version 99.1.0")
+	await shot("reglages_version")
+	Settings.set_v("version_vue", "")
+	MiseAJour.forced = false
 	p._sc.scroll_vertical = 4000
 	await pause(0.3)
 	await shot("reglages_infos_bas")

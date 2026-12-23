@@ -9,7 +9,7 @@ Jouable sur Android : une île en 3D à aménager et à modeler (falaises, rivi�
 1. Ouvre `island-crossing.apk` sur ton téléphone Android et autorise l'installation.
 2. Au premier lancement, touche « Nouvelle partie ».
 
-L'APK sort de l'onglet **Actions** (processus « APK Android »). Pour la proposer à d'autres dans l'onglet **Releases**, le propriétaire du dépôt lance lui-même ce processus : Actions, « APK Android », « Run workflow ».
+L'APK sort de l'onglet **Actions** (processus « APK Android »). Le propriétaire du dépôt choisit si elle paraît aussi dans l'onglet **Releases**, et si les téléphones reçoivent les nouvelles versions tout seuls : [docs/MISES_A_JOUR.md](docs/MISES_A_JOUR.md). Une nouvelle version s'installe par-dessus l'ancienne, sans perdre la partie.
 
 Android 7 ou plus récent. Ni compte, ni publicité, ni achat. La partie reste sur le téléphone.
 
@@ -50,6 +50,7 @@ Les réglages permettent de changer la qualité graphique (4 niveaux), les comma
 | `tools/dev` | Outils de vérification et de mesure ; `compte.tscn` donne les chiffres du contenu |
 | `tests` | Tests automatiques et parcours de jeu complet |
 | `docs/SUIVI.md` | Fonctionnalités, tests, bugs connus, décisions, prochaines étapes |
+| `docs/NOUVEAUTES.md`, `docs/MISES_A_JOUR.md` | Ce qui change à chaque version, et comment la recevoir |
 | `docs/PUBLICATION.md`, `docs/CONFIDENTIALITE.md`, `docs/boutique` | Tout pour publier sur Google Play : étapes, textes, images, vie privée |
 
 ## Travailler sur le projet

@@ -20,6 +20,7 @@ const DEFAULTS := {
 	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "guide": true,
 	"moi": "", "ecrire": true, "accueil": 2, "amis": {}, "bloques": [],
 	"multi": true, "code_famille": "",
+	"nouveautes": true, "version_vue": "", "version_quand": 0.0,
 }
 
 var values := DEFAULTS.duplicate()

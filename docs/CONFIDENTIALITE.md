@@ -17,6 +17,10 @@ Quand tu joues avec des amis, les téléphones se parlent directement, par le m�
 
 Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits passent par un filtre de mots et peuvent être coupés dans Réglages, Famille. Un parent peut aussi y fermer tout le multijoueur, avec un code.
 
+## Nouvelles versions
+
+La version que l'on installe soi-même (fichier APK) demande à GitHub, quelques fois par jour au plus et seulement sur l'écran titre, le numéro de la dernière version du jeu. Rien sur le joueur n'est envoyé ; comme pour toute page visitée, GitHub voit l'adresse internet du téléphone. Cela se coupe dans Réglages, Infos. La version de Google Play ne pose pas cette question.
+
 ## Fichiers que tu choisis d'enregistrer
 
 « Copier ma partie » et « Copier dans le téléphone » (album) ouvrent la fenêtre d'Android : tu choisis l'endroit, et le jeu n'a accès qu'à ce fichier-là.
@@ -25,7 +29,7 @@ Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits pas
 
 | Autorisation | Pourquoi |
 |---|---|
-| Réseau et Wi-Fi | Trouver l'île d'un ami et y jouer |
+| Réseau et Wi-Fi | Trouver l'île d'un ami et y jouer, savoir s'il existe une nouvelle version |
 | Empêcher la mise en veille | Garder la partie à plusieurs ouverte |
 | Vibreur | Retours au toucher, désactivables |
 

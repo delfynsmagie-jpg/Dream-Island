@@ -12,6 +12,7 @@ var _logo: TextureRect
 var _box: VBoxContainer
 var _gear: Bouton
 var _ver: Label
+var _new: Bouton                     ## une version plus récente existe
 var _open := 0.0
 var _want := true
 var _t := 0.0
@@ -70,8 +71,37 @@ func _ready() -> void:
 	_ver.add_theme_color_override("font_outline_color", Color(0.18, 0.14, 0.36, 0.55))
 	_ver.add_theme_constant_override("outline_size", 6)
 	add_child(_ver)
+	_new = Bouton.pill("Nouvelle version", Style.MENTHE, "telecharger", 25)
+	_new.name = "NouvelleVersion"
+	_new.sound = "ui_ouvrir"
+	_new.visible = false
+	_new.pressed.connect(_offer)
+	add_child(_new)
 	resized.connect(_layout)
 	_layout()
+	_tell_version()
+	var m := MiseAJour.new()
+	add_child(m)
+	if m.due():
+		m.answered.connect(func(_ok: bool) -> void: _tell_version())
+		m.ask()
+
+
+func _tell_version() -> void:
+	var v := MiseAJour.known()
+	_new.visible = v != ""
+	if v != "":
+		_new.set_text("Version %s disponible" % MiseAJour.short(v))
+		_layout.call_deferred()
+
+
+func _offer() -> void:
+	## Rien ne se supprime : la nouvelle version prend la place de l'ancienne, la partie reste.
+	var p := Question.new("Une nouvelle version est prête", "Elle s'installe par-dessus celle-ci, sans rien supprimer : ta partie reste en place. Le fichier arrive par ton navigateur ; touche-le ensuite pour l'installer.", "Télécharger", "Plus tard")
+	p.answered.connect(func(ok: bool) -> void:
+		if ok:
+			ReglagesPanel.with_code(self, MiseAJour.open_download))
+	add_child(p)
 
 
 func _add(b: Bouton) -> void:
@@ -93,6 +123,8 @@ func _layout() -> void:
 	_box.position = Vector2(cx - lw * 0.5, minf(top + maxf(0.0, (size.y - m.w - 24.0 - top - bh) * 0.5), size.y - m.w - 24.0 - bh))
 	_gear.position = Vector2(size.x - m.z - 88, m.y)
 	_ver.position = Vector2(m.x, size.y - m.w - 22)
+	_new.size = _new.custom_minimum_size
+	_new.position = Vector2(_gear.position.x - 18.0 - _new.size.x, m.y + (88.0 - _new.size.y) * 0.5)
 
 
 func _ask_new() -> void:

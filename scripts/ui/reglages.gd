@@ -7,7 +7,8 @@ signal erase_all
 signal restored                      ## une copie vient de remplacer la partie
 
 const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos"]
-const VIE_PRIVEE := "Island Crossing ne collecte rien : ni compte, ni publicité, ni mesure d'audience. Ta partie, tes photos et ta liste d'amis restent sur ce téléphone.\nEn multijoueur local, ton prénom, ton personnage et ce que tu fais sur l'île partent directement vers les téléphones de la partie, et vers eux seuls. Rien ne passe par internet.\nAutorisations demandées à Android : réseau et Wi-Fi pour le multijoueur local, vibreur pour les retours au toucher."
+const VIE_PRIVEE := "Island Crossing ne collecte rien : ni compte, ni publicité, ni mesure d'audience. Ta partie, tes photos et ta liste d'amis restent sur ce téléphone.\nEn multijoueur local, ton prénom, ton personnage et ce que tu fais sur l'île partent directement vers les téléphones de la partie, et vers eux seuls. Rien de tout cela ne passe par internet.\nAutorisations demandées à Android : réseau et Wi-Fi pour le multijoueur local, vibreur pour les retours au toucher."
+const NOUVEAUTES := "\nUne seule question part sur internet : quelques fois par jour au plus, l'écran titre demande à GitHub le numéro de la dernière version du jeu. Rien sur toi n'est envoyé, et cela se coupe juste au-dessus."
 const AIDE := [
 	["Le jeu saccade ou chauffe", "Le jeu s'allège tout seul au bout de quelques secondes. Pour aller plus loin : Réglages, Graphismes, un cran plus bas, 30 images par seconde, puis sans ombres."],
 	["Un ami ne voit pas mon île", "Vérifiez que vous avez la même version, écrite en bas de l'écran titre, et le même Wi-Fi. Certains Wi-Fi publics séparent les téléphones : utilisez le partage de connexion de l'un de vous, ou « Je ne la vois pas » pour taper l'adresse."],
@@ -205,12 +206,20 @@ func _guarded(t: String, key: String) -> void:
 
 
 func _with_code(then: Callable) -> void:
+	with_code(self, then)
+
+
+static func with_code(host: Node, then: Callable) -> void:
+	## Fait ce qui est demandé, après le code famille si l'on en a choisi un.
+	if Settings.get_v("code_famille") == "":
+		then.call()
+		return
 	var p := SaisiePanel.new("Code famille", "", "4 chiffres", 4, "Demande-le à la personne qui l'a choisi.")
 	p.digits = true
 	p.masked = true
 	p.check = func(t: String) -> String: return "" if Settings.family_code(t) == Settings.get_v("code_famille") else "Ce n'est pas le bon code"
 	p.written.connect(func(_t: String) -> void: then.call())
-	add_child(p)
+	host.add_child(p)
 
 
 # --- infos ----------------------------------------------------------------------------------------------------------------------
@@ -234,16 +243,49 @@ func _infos() -> void:
 		DisplayServer.clipboard_set(report())
 		b.set_text("Copié : colle-le dans ton message"))
 	_list.add_child(b)
+	if MiseAJour.possible():
+		_updates()
 	_head("Notifications")
 	_text("Le jeu n'en envoie aucune. L'île ne se fâche pas quand on l'oublie.")
 	_head("Vie privée")
-	_text(VIE_PRIVEE)
+	_text(VIE_PRIVEE + (NOUVEAUTES if MiseAJour.possible() else ""))
 	_head("Mentions légales")
 	_text("%s, version %s. Musiques, sons, modèles, personnages et textes originaux, créés pour ce jeu. Polices Fredoka et Nunito (licence OFL). Moteur Godot (licence MIT)." % [Style.game_name(), ProjectSettings.get_setting("application/config/version")])
 	var li := Bouton.pill("Lire les licences", Style.SABLE, "livre", 25)
 	li.ink = Style.NUIT
 	li.pressed.connect(func() -> void: add_child(TextePanel.new("Licences", licences())))
 	_list.add_child(li)
+
+
+func _updates() -> void:
+	## Nouvelles versions : être prévenu ou non, chercher tout de suite, télécharger.
+	_head("Mises à jour")
+	var c := Interrupteur.new("Me prévenir d'une nouvelle version", bool(Settings.get_v("nouveautes")))
+	c.toggled.connect(func(v: bool) -> void:
+		Settings.set_v("nouveautes", v)
+		_refill())
+	_list.add_child(c)
+	if not Settings.get_v("nouveautes"):
+		return
+	var v := MiseAJour.known()
+	var b := Bouton.pill("Télécharger la version %s" % MiseAJour.short(v) if v != "" else "Chercher maintenant", Style.MENTHE, "telecharger" if v != "" else "recherche", 25)
+	b.name = "Version"
+	b.pressed.connect(func() -> void:
+		if MiseAJour.known() != "":
+			with_code(self, MiseAJour.open_download)
+			return
+		b.enabled = false
+		b.set_text("Je regarde…")
+		var m := MiseAJour.new()
+		add_child(m)
+		m.answered.connect(func(ok: bool) -> void:
+			m.queue_free()
+			b.enabled = true
+			var n := MiseAJour.known()
+			b.set_text("Télécharger la version %s" % MiseAJour.short(n) if n != "" else ("Tu as la dernière version" if ok else "Pas de réponse, réessaie plus tard")))
+		m.ask())
+	_list.add_child(b)
+	_text("La nouvelle version s'installe par-dessus celle-ci : ta partie reste en place, il n'y a rien à supprimer.")
 
 
 static func report() -> String:
