@@ -117,6 +117,16 @@ PY
   adb shell input tap $ou
 }
 
+degager() {
+  # Sur une machine lente, l'accueil d'Android peut cesser de répondre : sa fenêtre d'alerte recouvre tout, on ferme l'accueil.
+  local qui
+  qui=$(adb shell dumpsys window windows 2>/dev/null | grep -oE "Application Not Responding: [A-Za-z0-9._]+" | head -1 | sed 's/.*: //')
+  [ -n "$qui" ] || return 0
+  case "$qui" in com.delfynsmagie*) note "le jeu lui-même ne répond plus"; return 0 ;; esac
+  note "« $qui » ne répond plus sur cet Android virtuel : fermé"
+  adb shell am force-stop "$qui"
+}
+
 FENETRES=0
 fenetres() {
   # chaque ligne « FENETRE … » du journal demande une seule fois un geste dans la fenêtre d'Android
@@ -128,6 +138,7 @@ fenetres() {
   note "fenêtre d'Android demandée : ${suite#*FENETRE }"
   for essai in $(seq 1 20); do
     sleep 4
+    degager
     photo "fenetre_${FENETRES}_$essai"
     case "$suite" in
       *enregistrer*) toucher "^(SAVE|Save|ENREGISTRER|Enregistrer)$" && break ;;
