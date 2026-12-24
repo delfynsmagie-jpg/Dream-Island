@@ -171,10 +171,20 @@ func _copies() -> void:
 
 func _family() -> void:
 	## Ce que les parents peuvent fermer, protégé ou non par un code.
-	_text("Il n'y a rien à acheter dans le jeu, et personne d'inconnu à rencontrer : on ne joue à plusieurs qu'avec des téléphones tout proches, et avec un code.")
+	_text("Il n'y a rien à acheter dans le jeu, et rien ne passe par internet : on ne joue à plusieurs qu'avec des téléphones tout proches, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
 	_guarded("Multijoueur local", "multi")
 	_guarded("Messages écrits entre amis", "ecrire")
 	_text("Sans les messages écrits, il reste les phrases toutes faites. Les messages passent toujours par un filtre de mots.")
+	_guarded("Rencontres dans la grande ville", "ville_multi")
+	_text("À Belle-Étoile, les joueurs du même Wi-Fi se voient sans code. Ils ne peuvent s'y dire que des phrases toutes faites. Sur un Wi-Fi public, mieux vaut fermer ces rencontres.")
+	var gone: int = Settings.get_v("bloques").filter(func(x: Variant) -> bool: return String(x).begins_with("v:")).size()
+	if gone > 0:
+		var again := Bouton.pill("Revoir les %d joueurs cachés en ville" % gone if gone > 1 else "Revoir le joueur caché en ville", Style.CIEL, "oeil", 26)
+		again.pressed.connect(func() -> void:
+			_with_code(func() -> void:
+				Settings.set_v("bloques", Settings.get_v("bloques").filter(func(x: Variant) -> bool: return not String(x).begins_with("v:")))
+				_refill()))
+		_list.add_child(again)
 	var on: bool = Settings.get_v("code_famille") != ""
 	var b := Bouton.pill("Retirer le code famille" if on else "Protéger ces choix par un code", Style.LAVANDE, "cle", 26)
 	b.pressed.connect(func() -> void:
@@ -183,7 +193,7 @@ func _family() -> void:
 				Settings.set_v("code_famille", "")
 				_refill())
 		else:
-			var p := SaisiePanel.new("Nouveau code famille", "", "4 chiffres", 4, "Note-le : sans lui, ces deux choix restent comme ils sont.")
+			var p := SaisiePanel.new("Nouveau code famille", "", "4 chiffres", 4, "Note-le : sans lui, ces choix restent comme ils sont.")
 			p.digits = true
 			p.check = func(t: String) -> String: return "" if RegEx.create_from_string("^[0-9]{4}$").search(t) else "Il faut quatre chiffres"
 			p.written.connect(func(t: String) -> void:

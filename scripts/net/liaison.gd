@@ -22,12 +22,12 @@ func active() -> bool:
 	return _c != null
 
 
-func host(from := Protocole.PORT) -> Error:
+func host(from := Protocole.PORT, room := Protocole.JOUEURS + 3) -> Error:
 	## Ouvre l'île. Si la porte est prise par un autre jeu, on essaie les suivantes.
 	close()
 	for k in 6:
 		var c := ENetConnection.new()
-		if c.create_host_bound("*", from + k, Protocole.JOUEURS + 3, Protocole.Voie.size()) == OK:
+		if c.create_host_bound("*", from + k, room, Protocole.Voie.size()) == OK:
 			_c = c
 			port = from + k
 			hosting = true

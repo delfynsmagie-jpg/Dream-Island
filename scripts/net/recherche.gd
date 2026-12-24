@@ -12,7 +12,7 @@ const SILENCE := 6.0                 ## secondes sans nouvelles avant d'oublier 
 ## réseaux à laisser tranquilles : données mobiles, réseaux privés virtuels, faux réseaux du système
 const AILLEURS := ["lo", "rmnet", "rev_rmnet", "ccmni", "ccemni", "pdp", "ppp", "wwan", "qmi", "seth", "vsim", "tun", "tap", "ipsec", "v4-", "clat", "dummy", "sit", "ip6", "nan", "aware"]
 
-var found := {}                      ## adresse:porte -> {nom, hote, joueurs, version, adresse, port, vu}
+var found := {}                      ## adresse:porte -> {nom, hote, joueurs, version, adresse, port, vu, ville, signe}
 
 var _s: PacketPeerUDP
 var _sign := Callable()              ## côté hôte : ce que l'île annonce
@@ -171,7 +171,7 @@ func _hear(b: PackedByteArray, ip: String) -> void:
 		return
 	var d: Dictionary = j.data
 	var one := {
-		"nom": Protocole.text(d.get("nom"), 24), "hote": Protocole.text(d.get("hote"), Protocole.NOM_MAX), "joueurs": Protocole.num(d.get("joueurs"), 1, Protocole.JOUEURS, 1),
+		"nom": Protocole.text(d.get("nom"), 24), "hote": Protocole.text(d.get("hote"), Protocole.NOM_MAX), "joueurs": Protocole.num(d.get("joueurs"), 1, Protocole.EN_VILLE, 1), "ville": Protocole.num(d.get("ville"), 0, 1), "signe": Protocole.text(d.get("m"), 16),
 		"version": Protocole.text(d.get("version"), 16), "cle": Protocole.text(d.get("cle"), 24), "adresse": ip, "port": Protocole.num(d.get("port"), 1024, 65535, Protocole.PORT), "vu": _clock,
 	}
 	if one.hote == "" or Filtre.refuse(one.hote) != "" or Filtre.refuse(one.nom) != "":

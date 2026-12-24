@@ -19,7 +19,8 @@ func _build() -> void:
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
 	body.add_child(_grid)
-	for k in Partage.PHRASES.size():
+	var town := share.town.on
+	for k: int in (Partage.EN_VILLE if town else range(16)):
 		var b := Bouton.pill(Partage.PHRASES[k], [Style.LAVANDE, Style.CORAIL, Style.MENTHE, Style.CIEL][(k + k / 4) % 4], "", 24)
 		b.set_meta("phrase", k)
 		b.pressed.connect(func() -> void:
@@ -27,7 +28,7 @@ func _build() -> void:
 			share.say(k))
 		_grid.add_child(b)
 	_write = Bouton.pill("Écrire un message", Style.CREME, "message", 26)
-	_write.visible = Settings.get_v("ecrire")
+	_write.visible = Settings.get_v("ecrire") and not town
 	_write.ink = Style.NUIT
 	_write.pressed.connect(_open_write)
 	body.add_child(_write)

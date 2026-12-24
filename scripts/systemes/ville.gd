@@ -103,7 +103,12 @@ func go() -> void:
 	await _show(true)
 	store()["n"] = int(store().get("n", 0)) + 1
 	Jeu.stat("villes")
+	main.share.town.enter()              # d'autres joueurs sont peut-être là : on écoute pendant que le voile se lève
 	await main.voile.say("Belle-Étoile. Même le port a mis un chapeau." if first else "Te revoilà en ville.", 1.8)
+	var t := 0.0
+	while main.share.town.waiting() and t < 4.0:
+		await main.get_tree().process_frame
+		t += main.get_process_delta_time()
 	await main.voile.open(0.9)
 	_free()
 	if first:
@@ -118,6 +123,7 @@ func leave() -> void:
 		return
 	_busy = true
 	await _cast_off()
+	main.share.close()                   # ceux qui restent en ville continuent sans nous
 	await come_home()
 	await main.voile.say("Te revoilà chez toi. L'île t'a gardé ta place.", 1.6)
 	await main.voile.open(0.9)
@@ -167,14 +173,15 @@ func _cast_off() -> void:
 	main.cam.set_shot(eye, base * Vector3(2.0, 2.6, 0.0), 46.0)
 	main.cam.shot_now()
 	await main.voile.open(0.4)
-	Son.play("depart", -2.0)
+	Son.play("corne", -3.0)
+	Son.play("depart", -8.0)
 	var tw := main.create_tween()
 	tw.tween_method(func(k: float) -> void:
 		var tr := base.translated_local(Vector3(k * 22.0, 0, 0))
 		ship.set_meta("base", tr)
 		main.player.global_position = tr * Vector3(7.0, 2.55 + sin(k * 9.0) * 0.04, 0.0), 0.0, 1.0, 5.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await main._wait(1.8)
-	Son.play("depart", -5.0, 0.9)
+	Son.play("depart", -7.0, 0.9)
 	await main._wait(1.9)
 	await main.voile.close(1.0)
 	if tw.is_running():
@@ -353,8 +360,9 @@ func cabin_at(k: int) -> Vector3:
 	return Vector3(pts.moyeu[0] + cos(a) * float(pts.rayon), pts.moyeu[1] + sin(a) * float(pts.rayon), pts.moyeu[2])
 
 
-func _turn(delta: float) -> void:
-	spin = fposmod(spin + delta * 0.10, TAU)
+func _turn(_delta: float) -> void:
+	# elle suit l'heure de la ville : tous les joueurs voient les nacelles à la même place
+	spin = fposmod((Time.get_unix_time_from_system() + Clock.skew * 60.0) * 0.10, TAU)
 	wheel.rotation.z = spin
 	for k in cabins.size():
 		cabins[k].position = cabin_at(k)

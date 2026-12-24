@@ -116,7 +116,13 @@ func _process(delta: float) -> void:
 	speed = lerpf(speed, minf(moved, 9.0), 1.0 - exp(-delta * 9.0))
 	_turn = lerpf(_turn, angle_difference(was, rotation.y) / maxf(delta, 0.0001), 1.0 - exp(-delta * 9.0))
 	if visible:
-		_animate(delta)
+		# au loin, il avance sans être animé, puis on ne le dessine plus : la ville reste fluide à douze
+		var eye := get_viewport().get_camera_3d()
+		var far := global_position.distance_to(eye.global_position) if eye else 0.0
+		avatar.visible = far < 70.0 and not aside
+		avatar.anim.active = far < 38.0
+		if avatar.visible:
+			_animate(delta)
 
 
 func _follow() -> void:

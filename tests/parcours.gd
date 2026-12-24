@@ -6,13 +6,15 @@ extends Node
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
-	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages"]
+	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
+	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
@@ -3746,3 +3748,366 @@ func e_reglages() -> void:
 	await press_text("Solo")
 	await wait(playing, 40.0)
 	await check("on rejoue la partie reprise", playing() and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321)
+
+
+# --- le deuxième port et la grande ville --------------------------------------------------------------------------------------
+
+func _any_kind(kind: String) -> Interactable:
+	for c in main.inter._cells.values():
+		for i: Interactable in c:
+			if i.kind == kind and i.enabled:
+				return i
+	return null
+
+
+func _stand_at(i: Interactable, back := 1.0) -> bool:
+	## Se place devant une interaction, tourné vers elle.
+	var p := Vector2(i.pos.x, i.pos.z)
+	var at: Vector2 = i.stand if i.stand != Vector2.INF else p + Vector2(0, back)
+	if main.walk.blocked(at, 0.2):
+		at = Vector2(main.walk.nearest_free(at))
+	main.player.teleport(at, (p - at).normalized())
+	await pause(0.5)
+	return main.current == i
+
+
+func e_ports() -> void:
+	## Deux ports au bord de l'eau : le petit pour les îles rêvées, le grand pour la ville. Le paquebot attend le niveau 10.
+	await wait(playing, 8.0)
+	Jeu.set_flag("rencontre_aubin")
+	Clock.hour = 10.0
+	main.folk.place_all()
+	var w := main.walk
+	var hut: Dictionary = Jeu.monde.batiments.port
+	await check("la maison du port a les pieds dans l'eau", main.data.height(hut.x, hut.z + 2.0) < 0.1 and Batiments.at_sea(Vector2(hut.x, hut.z)))
+	await check("on va a pied de la maison aux deux ports", w.connected(main.batiments.threshold("maison"), main.batiments.threshold("port")) and w.connected(main.batiments.threshold("maison"), main.batiments.threshold("grand_port")))
+	await check("chaque port est relie par une rue", Voirie.lonely(main.world.data, Jeu.monde).filter(func(b: String) -> bool: return b in ["port", "grand_port"]).is_empty())
+	await view(main.batiments.threshold("port") + Vector2(-0.2, 1.4), 0.0, 11.0, 0.42)
+	await shot("port_au_bord_de_l_eau")
+	await view(Places.STEPS + Vector2(0, -1.0), 0.0, 12.0, 0.44)
+	main.player.go_to(Places.QUAY + Vector2(3.9, 1.0))
+	await check("on monte sur le grand quai a pied", await wait(func(): return main.player.pos2().distance_to(Places.QUAY + Vector2(3.9, 1.0)) < 0.7, 14.0) and main.player.global_position.y > 1.0)
+	await shot("grand_quai")
+	await view(Places.QUAY + Vector2(1.0, 1.6), PI, 9.0, 0.24)
+	await shot("grand_quai_paquebot")
+	var i := _any_kind("paquebot")
+	await check("le paquebot est amarre", i != null and is_instance_valid(main.city.ship))
+	Jeu.state.eclats = Jeu.threshold(4)
+	main.cam.yaw = 0.0
+	await _stand_at(main.batiments.nodes[main.batiments.find("grand_port")].acts[0])
+	await act()
+	var said := await talk_through()
+	await check("avant le niveau 10, il faut attendre : %s" % str(said), not said.is_empty() and String(said[-1]).contains("niveau 10") and not Jeu.in_town())
+	await wait(playing, 5.0)
+	Jeu.state.eclats = Jeu.threshold(10) - 1
+	Jeu.gain(5)
+	await pause(1.2)
+	await check("au niveau 10, le jeu annonce le paquebot", Jeu.level() == 10 and Progres.gains_of(10).any(func(g: Dictionary) -> bool: return String(g.t).contains("Belle-Étoile")))
+	await shot("niveau_10")
+
+
+func e_traversee() -> void:
+	## On embarque au doigt, le paquebot part, on arrive en ville.
+	await wait(playing, 8.0)
+	Jeu.set_flag("rencontre_aubin")
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(10))
+	Clock.hour = 10.0
+	await _stand_at(main.batiments.nodes[main.batiments.find("grand_port")].acts[0])
+	await act()
+	await check("la traversee est proposee", await wait(func(): return main.panel is ChoixPanel, 5.0))
+	await pause(0.7)
+	await shot("paquebot_choix")
+	var home := JSON.stringify(Jeu.state.world.batiments, "", true)
+	var h := Clock.hour
+	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+	await pause(2.6)
+	await shot("paquebot_depart")
+	await check("arrivee a Belle-Etoile", await wait(func(): return Jeu.in_town() and playing(), 90.0))
+	await pause(1.2)
+	await shot("ville_arrivee")
+	await check("mon ile n'a pas bouge", JSON.stringify(Jeu.state.world.batiments, "", true) == home and Jeu.home == Jeu.state.world)
+	await check("l'heure de la ville est la sienne, celle de l'ile attend (%.1f)" % h, Clock.town and absf(Clock.own - h) < 1.5)
+	await check("%d habitants connus en ville" % Citadins.book().size(), Citadins.book().size() == 22)
+
+
+func _to_town(hour := 14.0) -> void:
+	await wait(playing, 8.0)
+	Jeu.set_flag("rencontre_aubin")
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
+	Jeu.state.songes = maxi(int(Jeu.state.songes), 30000)
+	if not Jeu.in_town():
+		await main.city.go()
+		await wait(func(): return Jeu.in_town() and playing(), 90.0)
+	Clock.fixed = hour
+	Jeu.visite["meteo"] = "soleil"
+	main.meteo.refresh()
+	main.folk.place_all()
+	await pause(0.8)
+
+
+func e_ville() -> void:
+	## Les rues, les gens, les boutiques, le coiffeur.
+	await _to_town(14.0)
+	var out: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and not (v as Voisin).away)
+	await check("%d habitants dehors a 14 h" % out.size(), out.size() >= 6)
+	await view(Vector2(0, 21), 0.0, 13.0, 0.30)
+	await shot("ville_place")
+	await view(Vector2(-14, 15.4), 0.55, 12.0, 0.26)
+	await shot("ville_rue")
+	await main._open_map()
+	await pause(0.8)
+	await shot("ville_carte")
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	# une rencontre
+	var v: Voisin = null
+	for o: Voisin in out:
+		if not Jeu.flag("rencontre_" + o.id) and not Citadins.keeper(o.id) and o._seat.is_empty():
+			v = o
+	if await check("quelqu'un a rencontrer", v != null):
+		v.force_near(Vector2(main.walk.nearest_free(Vector2(3.5, 17.0))), Vector2(-0.4, 1.0))
+		v._timer = 90.0
+		main.player.teleport(Vector2(1.6, 18.4), Vector2(1, -0.6))
+		await meet_villager(v)
+		await wait(playing, 6.0)
+		await check("rencontre avec %s" % v.id, Jeu.flag("rencontre_" + v.id) and Guide.townsfolk_met() >= 1)
+	for who: String in Citadins.book():
+		Jeu.set_flag("rencontre_" + who)      # les présentations sont faites : chacun parle de son métier
+	# les boutiques
+	for b: Array in [["mille_tiroirs", "Voir les tiroirs"], ["paillette", "Voir la collection"], ["casserole", "Voir la carte"], ["octave", "Voir"], ["verriere", "Voir"]]:
+		if not await check("quelqu'un tient %s" % b[0], await keeper(b[0], 14.0)):
+			await leave_shop()
+			continue
+		await shot("ville_" + b[0])
+		if await check("%s ouvre sa vitrine" % b[0], await ask_keeper(b[1]) and main.panel is BoutiquePanel):
+			await pause(0.6)
+			await shot("ville_%s_vitrine" % b[0])
+			var p: BoutiquePanel = main.panel
+			var goods := Commerce.today(b[0]).filter(func(s): return int(s.reste) > 0 and not s.get("deja", false) and not s.has("niv"))
+			var id: String = goods[0].id
+			p.choose(id)
+			await pause(0.3)
+			var money := int(Jeu.state.songes)
+			await press(func(x): return x.text.begins_with("Acheter") and x.is_visible_in_tree() and not x.disabled, "Acheter")
+			await pause(0.4)
+			await check("%s : %s pour %d piécettes (%d articles)" % [b[0], id, money - int(Jeu.state.songes), goods.size()], int(Jeu.state.songes) < money and Guide._stat("achats_" + b[0]) == 1)
+			await press_icon("fermer")
+			await talk_through()
+		await leave_shop()
+	# le coiffeur
+	await check("Basile est au salon", await keeper("coiffeur", 14.0))
+	var before := int(Jeu.state.look.hair)
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await talk_through(["Changer de coiffure"])
+	if await check("le miroir du salon s'ouvre", await wait(func(): return main._creator != null, 12.0)):
+		await pause(1.0)
+		var c := main._creator
+		var cut: int = Db.wardrobe.hair.map(func(h: Dictionary) -> String: return h.id).find("lion")
+		var cases := c._list.find_children("*", "Case", true, false)
+		c._scroll.ensure_control_visible(cases[cut])
+		await pause(0.3)
+		await tap(cases[cut].get_global_transform() * (cases[cut].size * 0.5))
+		await pause(1.2)
+		await shot("ville_coiffeur")
+		var money := int(Jeu.state.songes)
+		await press_text("Adopter")
+		await wait(playing, 8.0)
+		await check("nouvelle coupe, payee %d piécettes" % (money - int(Jeu.state.songes)), int(Jeu.state.look.hair) == cut and cut != before and money > int(Jeu.state.songes))
+	await leave_shop()
+
+
+func e_plaisirs() -> void:
+	## La Grande Roue, la tour, les étoiles d'or, les jeux, les petites annonces, les sonnettes.
+	await _to_town(16.0)
+	for who: String in Citadins.book():
+		Jeu.set_flag("rencontre_" + who)
+	var i := _any_kind("roue")
+	await _stand_at(i, 1.2)
+	await act()
+	await check("on monte dans la Grande Roue", await wait(func(): return main.fun.perch == "roue" and playing(), 8.0))
+	var y0 := main.player.global_position.y
+	await pause(9.0)
+	await shot("ville_grande_roue")
+	await check("la nacelle s'eleve (%.1f m)" % (main.player.global_position.y - y0), main.player.global_position.y > y0 + 0.8)
+	await act()
+	await check("on redescend quand on veut", await wait(func(): return main.fun.perch == "" and playing(), 8.0) and main.walk.ground_ok(main.player.pos2().x, main.player.pos2().y))
+	i = _any_kind("tour")
+	await _stand_at(i)
+	await act()
+	await check("on monte en haut de la tour", await wait(func(): return main.fun.perch == "tour" and playing(), 8.0) and main.player.global_position.y > 15.0)
+	await pause(0.8)
+	await shot("ville_vue_de_la_tour")
+	main.cam.yaw = 0.4
+	main.cam.snap()
+	await pause(0.6)
+	await shot("ville_vue_de_la_tour_2")
+	await act()
+	await wait(func(): return main.fun.perch == "" and playing(), 8.0)
+	# les étoiles d'or
+	var n := Plaisirs.gold()
+	i = _any_kind("etoile_or")
+	await check("des etoiles d'or sont cachees (%d)" % main.fun._stars.size(), i != null and main.fun._stars.size() == Plaisirs.STARS)
+	await _stand_at(i, 0.9)
+	await shot("ville_etoile_or")
+	await act()
+	await pause(0.8)
+	await check("une etoile d'or attrapee", Plaisirs.gold() == n + 1 and main.fun._stars.size() == Plaisirs.STARS - 1)
+	# les jeux de Pistache
+	await check("Pistache est la", await keeper("palais_jeux", 16.0))
+	await shot("ville_palais")
+	await ask_keeper("On joue")
+	await check("le palais propose ses jeux", await wait(func(): return main.panel is ChoixPanel, 5.0))
+	await pause(0.6)
+	await shot("ville_jeux_choix")
+	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+	if await check("Coucou chapeau commence", await wait(func(): return main.panel is ChapeauxPanel, 10.0)):
+		await pause(5.0)
+		await shot("jeu_chapeaux")
+		await press_icon("fermer")
+		await wait(playing, 8.0)
+	main._open_panel(MelodiePanel.new())
+	await pause(3.0)
+	await shot("jeu_melodie")
+	await press_icon("fermer")
+	await wait(playing, 8.0)
+	await leave_shop()
+	# les petites annonces
+	await check("Tamaris est la", await keeper("voisins", 16.0))
+	await ask_keeper("Lire les annonces")
+	await check("trois annonces affichees", await wait(func(): return main.panel is ChoixPanel, 5.0) and Plaisirs.jobs().size() == Plaisirs.JOBS)
+	await pause(0.6)
+	await shot("ville_annonces")
+	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+	await pause(0.6)
+	await talk_through()
+	await leave_shop()
+	var j := Plaisirs.current()
+	await check("une annonce acceptee : %s" % main.city.goal_text(), not j.is_empty())
+	if not j.is_empty() and int(j.e) == 1:
+		var lost := _any_kind("perdu")
+		await _stand_at(lost, 1.0)
+		await shot("ville_objet_perdu")
+		await act()
+		await pause(0.8)
+		await check("objet retrouve", int(Plaisirs.current().get("e", 0)) == 2)
+	if not j.is_empty():
+		var money := int(Jeu.state.songes)
+		var v: Voisin = main.folk.all[j.a]
+		if v.away:
+			v._warp(Vector2(2, 18))
+			v._appear()
+		v.force_near(Vector2(main.walk.nearest_free(Vector2(3.0, 17.0))), Vector2(-0.4, 1.0))
+		v._timer = 90.0
+		Jeu.set_flag("rencontre_" + String(j.a))
+		main.player.teleport(Vector2(1.2, 18.4), Vector2(1, -0.6))
+		await meet_villager(v, ["J'ai un colis", "J'ai retrouvé"])
+		await wait(playing, 6.0)
+		await check("annonce rendue, %d piécettes" % (int(Jeu.state.songes) - money), int(Jeu.state.songes) > money and Plaisirs.current().is_empty())
+	i = _any_kind("sonnette")
+	await _stand_at(i)
+	await act()
+	await check("on sonne a un immeuble", await wait(func(): return main.box.is_open(), 5.0))
+	await talk_through()
+
+
+func e_fete_ville() -> void:
+	## Chaque soir, la fête : musique, lumières, danseurs, feu d'artifice.
+	await _to_town(20.6)
+	main.player.teleport(Vector2(0, -5.5), Vector2(0, -1))
+	await check("la fete bat son plein", await wait(func(): return main.fun._show.visible and main.fun._dance.enabled, 6.0) and Citadins.party())
+	main.player.teleport(Vector2(0.6, -8.6), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.dist = 11.0
+	main.cam.pitch = 0.24
+	main.cam.snap()
+	await pause(9.0)
+	var crowd: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and not (v as Voisin).away and v.pos2().distance_to(Vector2(0, -13)) < 15.0)
+	await check("%d habitants a la fete" % crowd.size(), crowd.size() >= 4)
+	await shot("fete_de_la_ville")
+	var n := Guide._stat("fete_ville")
+	await main._on_emote("dance")
+	await pause(1.5)
+	await shot("fete_danse")
+	await check("on danse avec eux", Guide._stat("fete_ville") == n + 1 and main.player.emote_loop == "dance")
+	await check("la musique de la fete", Son.playing() == "musique_ville_fete")
+	Clock.fixed = 22.4
+	await pause(5.0)
+	main.cam.pitch = 0.12
+	main.cam.snap()
+	await pause(1.5)
+	await shot("fete_feu_d_artifice")
+	Clock.fixed = -1.0
+
+
+func e_invitation() -> void:
+	## Un habitant de la ville accepte de venir vivre sur l'île : il débarque le lendemain avec ses valises.
+	await _to_town(14.0)
+	var who := "zephyr"
+	var v: Voisin = main.folk.all[who]
+	Jeu.set_flag("rencontre_" + who)
+	if v.away:
+		v._warp(Vector2(2, 18))
+		v._appear()
+	v.force_near(Vector2(main.walk.nearest_free(Vector2(3.0, 17.0))), Vector2(-0.4, 1.0))
+	v._timer = 200.0
+	main.player.teleport(Vector2(1.2, 18.4), Vector2(1, -0.6))
+	await meet_villager(v, ["Viens habiter", "Compte sur moi"])
+	await wait(playing, 6.0)
+	await check("il demande d'abord un service", Missions.current(who) == who + "_0")
+	var g: Dictionary = Db.missions.histoires[who + "_0"].objectif
+	for k: String in g.get("apporter", {}):
+		Jeu.add_item(k, int(g.apporter[k]), true)
+	v._timer = 200.0
+	await meet_villager(v, ["Viens habiter"])
+	await wait(playing, 6.0)
+	await check("service rendu", Residents.ready_to_stay(who))
+	v._timer = 200.0
+	await meet_villager(v, ["Viens habiter", "Marché conclu"])
+	await wait(playing, 6.0)
+	await check("il fait ses valises", Residents.awaited() == who)
+	await shot("ville_invitation")
+	# on rentre par le paquebot
+	await _stand_at(_any_kind("paquebot"), -1.2)
+	await act()
+	await talk_through(["Oui"])
+	await check("retour sur l'ile", await wait(func(): return not Jeu.in_town() and playing(), 90.0))
+	await pause(1.0)
+	await shot("retour_de_la_ville")
+	await check("on descend sur le grand quai", main.player.pos2().distance_to(main.batiments.threshold("grand_port")) < 3.0)
+	if Residents.visitor() != "":
+		main.residents._go(Residents.visitor())
+	Clock.hour = 23.0
+	Clock.advance(10.5)
+	await check("le lendemain, il debarque", await wait(func(): return Residents.visitor() == who, 14.0) and Residents.invited(who))
+	await check("il n'est plus en ville", not Residents.at_home(who) == "" and Residents.homeless() == [who])
+	await pause(1.0)
+	await shot("invitation_arrivee")
+
+
+func e_quetes_niveau() -> void:
+	## Trois quêtes par niveau, la moitié des éclats, et jamais de dernier niveau.
+	await wait(playing, 8.0)
+	Jeu.set_flag("rencontre_aubin")
+	Jeu.state.eclats = Jeu.threshold(12)
+	Progres.refresh_trials()
+	await check("trois quetes ouvertes", Progres.trials().size() == Progres.TRIALS)
+	await main.open_quests()
+	await pause(0.8)
+	await shot("quetes_de_niveau")
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	var g: Dictionary = Progres.trials()[0]
+	var e := int(Jeu.state.eclats)
+	Jeu.stat(g.k, int(g.n))
+	await check("quete finie : %s, %d eclats" % [Progres.text_of(g), int(g.prix)], await wait(func(): return g.get("fait", false), 6.0) and int(Jeu.state.eclats) >= e + int(g.prix))
+	await pause(0.8)
+	await shot("quete_de_niveau_finie")
+	Jeu.gain(Jeu.threshold(13) - int(Jeu.state.eclats))
+	await pause(0.5)
+	await check("au niveau 13, trois quetes a nouveau", Jeu.level() == 13 and Progres.trials().filter(func(x: Dictionary) -> bool: return not x.get("fait", false)).size() == Progres.TRIALS)
+	Jeu.state.eclats = Jeu.threshold(47) - 1
+	Jeu.gain(1)
+	await pause(1.0)
+	await shot("niveau_47")
+	await check("apres le niveau 30, l'aventure continue : %s" % Progres.title_of(47), Jeu.level() == 47)

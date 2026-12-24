@@ -228,6 +228,8 @@ func _on_found() -> void:
 		c.queue_free()
 	for k: String in share.search.found:
 		var f: Dictionary = share.search.found[k]
+		if int(f.ville) == 1:
+			continue                     # des joueurs à Belle-Étoile : on les retrouve en prenant le paquebot
 		var same := Protocole.same_version(f.version)
 		var full: bool = f.joueurs >= Protocole.JOUEURS
 		var t := Tuile.new(Vector2(300, 108), f.nom, "Chez %s, %d joueur%s sur 5" % [f.hote, f.joueurs, "s" if f.joueurs > 1 else ""] if same else "Version %s du jeu : installez la même APK des deux côtés" % f.version, Style.icon("ile"), Style.MENTHE)

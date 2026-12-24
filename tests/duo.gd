@@ -2553,3 +2553,213 @@ func ami_hasard() -> void:
 		await compare("hasard%d" % turn)
 		flag("vu%d_%d" % [turn, num])
 	await check("l'hote s'en va : de retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
+
+
+# --- la grande ville : on s'y retrouve sans code, et elle continue quand celui qui l'animait rentre chez lui -------------------
+
+func _in_town(nom: String, look: Dictionary, money := 900) -> void:
+	## Une partie déjà avancée, puis le paquebot.
+	state_of(nom, look)
+	Jeu.state.eclats = Jeu.threshold(12)
+	Jeu.state.songes = money
+	Jeu.add_item("pomme", 4, true)
+	Settings.set_v("bloques", [])
+	Assemblee.anywhere = true
+	await _start_state()
+
+
+func _embark() -> void:
+	await main.city.go()
+	await must("arrive en ville", await real_wait(func(): return Jeu.in_town() and playing(), 120.0))
+
+
+func _see(nom: String) -> Ami:
+	for f: Dictionary in main.share.friends.values():
+		if f.nom == nom and f.get("noeud"):
+			return f.noeud
+	return null
+
+
+func _crowd() -> String:
+	## Où sont les habitants, vus d'ici : « nom:x:z » pour ceux qui sont dehors.
+	var out := PackedStringArray()
+	for w: String in main.folk.all:
+		var v: Villager = main.folk.all[w]
+		if v is Voisin and not (v as Voisin).away and v.visible:
+			out.append("%s:%.1f:%.1f" % [w, v.pos2().x, v.pos2().y])
+	return "|".join(out)
+
+
+func _same_crowd(other: String) -> Array:
+	## [communs, écart moyen] avec la foule vue par un autre téléphone.
+	var n := 0
+	var d := 0.0
+	for x in other.split("|", false):
+		var p := x.split(":")
+		var v: Villager = main.folk.all.get(p[0])
+		if v and v.visible:
+			n += 1
+			d += v.pos2().distance_to(Vector2(float(p[1]), float(p[2])))
+	return [n, d / maxf(n, 1.0)]
+
+
+func hote_ville() -> void:
+	## Mika arrive en premier : son téléphone anime la ville. Puis il rentre, et revient en simple visiteur.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	await _embark()
+	var s := main.share
+	await check("personne d'autre : ce telephone anime la ville", await real_wait(func(): return s.role == "hote" and s.town.step == "anime", 12.0))
+	await check("les habitants vivent ici", main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and not v is Figurant).size() == 22)
+	main.player.teleport(Vector2(0, 21), Vector2(0, -1))
+	flag("a_en_ville")
+	await must("deux joueurs nous rejoignent sans code", await real_wait(func(): return s.players() == 3, 150.0))
+	await check("on les voit", await real_wait(func(): return _see("Zoé") != null and _see("Léo") != null and _see("Zoé").visible and _see("Léo").visible, 8.0))
+	await until("b_place")
+	await check("Zoe est au bon endroit", await real_wait(func(): return _see("Zoé").pos2().distance_to(Vector2(2.0, 20.0)) < 0.6, 6.0))
+	flag("foule", _crowd() + "#%.3f" % Clock.hour)
+	await until("b_foule")
+	await until("c_foule")
+	# un geste, une phrase
+	main.player.avatar.play_action("wave")
+	flag("geste")
+	await until("c_dit")
+	await check("Leo a parle : %s" % _see("Léo").words, await real_wait(func(): return _see("Léo").words == Partage.PHRASES[17], 6.0))
+	await check("en ville, pas de texte libre", s.say(-1, "Bonjour toi") != "")
+	# un habitant à qui l'on parle s'arrête
+	var who := await until("parle")
+	await check("%s ecoute Zoe" % who, await real_wait(func(): return main.folk.all[who].mode == Villager.Mode.TALKING, 5.0))
+	flag("vu_parle")
+	await until("cadeau_fait")
+	await check("la partie de chacun est a soi", Jeu.level() == 12 and int(Jeu.state.songes) in range(900, 1300) and Jeu.state.world.batiments.has("maison"))
+	# il rentre chez lui
+	flag("a_part")
+	await main.city.leave()
+	await real_wait(func(): return not Jeu.in_town() and playing(), 60.0)
+	await check("de retour chez soi, la liaison est fermee", s.role == "" and not s.town.on and not Jeu.in_town())
+	await check("mon horloge n'a pas saute (%.1f h, jour %d)" % [Clock.hour, Clock.day], Clock.hour < 14.0 and Clock.day <= 2)
+	await until("releve")
+	# et il revient
+	await _embark()
+	await check("la ville a continue : on la rejoint", await real_wait(func(): return s.role == "ami" and s.stage == "joue" and s.players() == 3, 20.0))
+	await check("les habitants suivent l'autre telephone", main.folk.all.values().filter(func(v: Villager) -> bool: return v is Figurant).size() >= 20)
+	flag("a_revenu")
+	await until("fin", 120.0)
+
+
+func ami_ville() -> void:
+	var s := main.share
+	if num == 1:
+		await _in_town("Zoé", {"skin": 1, "hair": 2})
+	else:
+		await _in_town("Léo", {"skin": 5, "hair": 7})
+	await until("a_en_ville", 200.0)
+	if num == 2:
+		await until("b_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return s.role == "ami" and s.stage == "joue", 20.0))
+	flag("b_en_ville" if num == 1 else "c_en_ville")
+	await check("on voit Mika", await real_wait(func(): return _see("Mika") != null and _see("Mika").visible, 8.0))
+	await until("c_en_ville", 200.0)
+	await check("nous sommes trois", await real_wait(func(): return s.players() == 3, 10.0))
+	await check("ma partie est la mienne", not Jeu.guest() and Jeu.state.name in ["Zoé", "Léo"] and Jeu.state.world.batiments.has("maison"))
+	main.player.teleport(Vector2(2.0, 20.0) if num == 1 else Vector2(-2.0, 20.0), Vector2(0, -1))
+	flag("b_place" if num == 1 else "c_place")
+	var told := await until("foule")
+	var m := _same_crowd(told.get_slice("#", 0))
+	await check("les memes habitants, aux memes endroits (%d, %.1f m)" % [m[0], m[1]], int(m[0]) >= 4 and float(m[1]) < 6.0)
+	await check("la meme heure (%.2f)" % Clock.hour, absf(Clock.hour - float(told.get_slice("#", 1))) < 0.4)
+	flag("b_foule" if num == 1 else "c_foule")
+	await until("geste")
+	if num == 2:
+		s.say(17)
+		flag("c_dit")
+		await until("vu_parle")
+		await until("cadeau")
+		await check("un cadeau de Zoe", await real_wait(func(): return Jeu.count("pomme") == 7, 10.0))
+		flag("cadeau_recu")
+	else:
+		# on parle à un habitant : chez Mika, il s'arrête aussi
+		var v: Figurant = null
+		for w: String in main.folk.all:
+			var o: Villager = main.folk.all[w]
+			if o is Figurant and o.visible and not (o as Figurant).is_sleeping():
+				v = o
+		await must("quelqu'un a qui parler", v != null)
+		main.player.teleport(v.pos2() + Vector2(0.9, 0.6))
+		v.begin_talk()
+		flag("parle", v.id)
+		await until("vu_parle")
+		v.end_talk()
+		var leo := 0
+		for k: int in s.friends:
+			if s.friends[k].nom == "Léo":
+				leo = k
+		await check("on peut offrir et echanger", s.town.can_trade(leo))
+		s._trades.gift(leo, "pomme", 3)
+		flag("cadeau")
+		await until("cadeau_recu")
+		await check("mon sac a trois pommes de moins", await real_wait(func(): return Jeu.count("pomme") == 1 and Jeu.state.get("en_route", {}).is_empty(), 10.0))
+		flag("cadeau_fait")
+	# Mika rentre chez lui : la ville continue
+	await until("a_part")
+	if num == 1:
+		await check("Zoe prend la suite", await real_wait(func(): return s.role == "hote" and s.town.step == "anime", 60.0))
+		await check("Leo la retrouve", await real_wait(func(): return s.players() == 2 and _see("Léo") != null, 20.0))
+		await check("les habitants vivent maintenant ici", await real_wait(func(): return main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and not v is Figurant).size() == 22, 8.0))
+		flag("releve")
+	else:
+		await check("Leo retrouve Zoe", await real_wait(func(): return s.role == "ami" and s.stage == "joue" and s.host_name == "Zoé", 80.0))
+	await until("a_revenu", 200.0)
+	await check("Mika est revenu", await real_wait(func(): return s.players() == 3 and _see("Mika") != null, 15.0))
+	flag("trois_%d" % num)
+	await until("trois_%d" % (3 - num))
+	# « ne plus voir ce joueur »
+	if num == 1:
+		for k: int in s.friends.keys():
+			if s.friends[k].nom == "Léo":
+				s.town.vanish(k)
+		await check("Leo a disparu pour Zoe", await real_wait(func(): return _see("Léo") == null and _see("Mika") != null, 5.0))
+		await pause(12.0)
+		await check("et il ne revient pas", _see("Léo") == null and s.role == "hote")
+	else:
+		await check("Leo ne voit plus Zoe", await real_wait(func(): return _see("Zoé") == null, 15.0))
+		await check("il anime sa propre ville", await real_wait(func(): return s.role == "hote" and s.town.step == "anime", 20.0))
+		await pause(9.0)
+		await check("sans rejoindre celle de Zoe", s.role == "hote" and _see("Zoé") == null)
+	flag("fin_%d" % num)
+	await until("fin_%d" % (3 - num))
+	flag("fin")
+
+
+func hote_villes() -> void:
+	## Deux joueurs arrivent au même instant et ouvrent chacun leur ville : elles se rejoignent toutes seules.
+	await _two_towns("Mika")
+
+
+func ami_villes() -> void:
+	await _two_towns("Zoé")
+
+
+func _two_towns(nom: String) -> void:
+	await _in_town(nom, {"hair": 3 if nom == "Mika" else 6})
+	Settings.set_v("ville_multi", false)
+	await _embark()
+	await check("rencontres fermees par les parents : on reste seul", main.share.role == "" and not main.share.town.on)
+	flag("pret_" + nom)
+	await until("pret_" + ("Zoé" if nom == "Mika" else "Mika"), 200.0)
+	Settings.values.ville_multi = true
+	main.share.town.on = true
+	main.share.town.scout.listen()
+	main.share.town._host()
+	await check("chacun sa ville, au depart", main.share.role == "hote")
+	await check("les deux villes n'en font plus qu'une", await real_wait(func(): return main.share.players() == 2, 25.0))
+	var keys := "%s|%s" % [main.share.role, main.share.host_name]
+	flag("etat_" + nom, keys)
+	var other := await until("etat_" + ("Zoé" if nom == "Mika" else "Mika"))
+	await check("un seul anime (%s / %s)" % [keys, other], main.share.role != other.get_slice("|", 0) and main.share.host_name == other.get_slice("|", 1))
+	Settings.set_v("ville_multi", false)
+	await check("les parents ferment : la liaison s'arrete tout de suite", await real_wait(func(): return main.share.role == "" and not main.share.town.on, 3.0) and Jeu.in_town())
+	await pause(1.0)
+	Settings.set_v("ville_multi", true)
+	flag("fini_villes_" + nom)
+	await until("fini_villes_" + ("Zoé" if nom == "Mika" else "Mika"))

@@ -19,7 +19,7 @@ const DEFAULTS := {
 	"control": 0, "cam_speed": 1.0, "cam_invert": false, "vibration": true, "left_handed": false,
 	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "guide": true, "allees": true, "createur": false,
 	"moi": "", "ecrire": true, "accueil": 2, "accueil_multi": 3, "amis": {}, "bloques": [],
-	"multi": true, "code_famille": "",
+	"multi": true, "ville_multi": true, "code_famille": "",
 	"nouveautes": true, "version_vue": "", "version_quand": 0.0,
 }
 

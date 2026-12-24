@@ -23,6 +23,7 @@ var role := ""                       ## « », « hote » ou « ami »
 var stage := ""                      ## côté ami : « appel », « ile », « joue », « retour »
 var link := Liaison.new()
 var search := Recherche.new()
+var town := Assemblee.new()          ## à Belle-Étoile, les joueurs du même Wi-Fi se retrouvent tout seuls
 var code := ""
 var friends := {}                    ## numéro -> {nom, look, moi, droit, etat, noeud, …} (sans soi)
 var me := 1                          ## son propre numéro : l'hôte est toujours 1
@@ -55,6 +56,7 @@ func _setup() -> void:
 	link.left.connect(_on_left)
 	link.message.connect(_on_message)
 	_trades.setup(self)
+	town.setup(self)
 	main.tags.share = self
 	main.pickups.shaken.connect(func(kind: String, id: String) -> void: _spread_effect(kind, id))
 	main.player.avatar.action_started.connect(func(n: String) -> void: _spread_gesture(n))
@@ -135,17 +137,34 @@ func open_island() -> bool:
 
 func _sign() -> Dictionary:
 	## Ce que l'île annonce aux téléphones voisins : juste de quoi la reconnaître.
+	if town.on:
+		return {"nom": Ville.NOM, "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port, "ville": 1, "m": Assemblee.mask(Settings.me())}
 	return {"nom": Mairie.island_name(), "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port}
 
 
 func close(text := "") -> void:
 	## Referme l'île (hôte) ou quitte celle de l'ami. Chacun garde ce qu'il a ramassé.
-	if role == "" and stage == "":
+	if role == "" and stage == "" and not town.on:
 		return
 	var was := role
+	var met := town.on
 	if role == "hote":
 		link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.FERMEE}, friends.keys())
 		link.flush()
+	town.stop()
+	hang_up()
+	if was == "ami" and not met:
+		Clock.guided = false
+		Ouvrages.skew = 0.0
+		Clock.hour = float(Jeu.state.hour)
+		Clock.day = int(Jeu.state.day)
+	_tell()
+	if text != "" and main.mode != Main.Mode.TITRE:
+		main.hud.toast(text, Style.icon("wifi"))
+
+
+func hang_up() -> void:
+	## Raccroche et oublie tout le monde, sans rien changer d'autre.
 	_trades.cancel_all()
 	main.games.leave()
 	link.close(Protocole.Raison.FERMEE)
@@ -165,14 +184,19 @@ func close(text := "") -> void:
 	_asked.clear()
 	if main.inside:
 		main.world.process_mode = Node.PROCESS_MODE_DISABLED
-	if was == "ami":
-		Clock.guided = false
-		Ouvrages.skew = 0.0
-		Clock.hour = float(Jeu.state.hour)
-		Clock.day = int(Jeu.state.day)
+
+
+func see_off(id: int, quiet := false) -> void:
+	## Ce joueur n'est plus là, pour nous.
+	if not friends.has(id):
+		return
+	if not quiet:
+		main.hud.toast(("%s a repris le paquebot" if town.on else "%s a repris la mer") % friends[id].nom, Style.icon("ancre"))
+	_trades.drop(id)
+	main.games.drop(id)
+	_forget_friend(id)
+	friends.erase(id)
 	_tell()
-	if text != "" and main.mode != Main.Mode.TITRE:
-		main.hud.toast(text, Style.icon("wifi"))
 
 
 func _tell() -> void:
@@ -183,6 +207,7 @@ func _tell() -> void:
 
 func _process(delta: float) -> void:
 	search.poll(delta)
+	town.frame(delta)
 	if not link.active() and stage != "retour":
 		return
 	link.poll()
@@ -207,6 +232,8 @@ func _host_frame(delta: float) -> void:
 		_state_t = STATE_EVERY
 		_beat += 1
 		link.send_all(Protocole.M.ETATS, _everyone(), on, Protocole.Voie.VIVE)
+	if town.on:
+		return                           # la ville est la même pour tous : rien de ce qu'on y fait ne la change
 	var out := {}
 	var all := _sections()
 	if _soon:
@@ -236,6 +263,8 @@ func _guest_frame(delta: float) -> void:
 			if _state_t <= 0.0:
 				_state_t = STATE_EVERY
 				link.send(1, Protocole.M.MOI, Protocole.write_state(my_state()), Protocole.Voie.VIVE)
+			if town.on:
+				return
 			if Jeu.right() >= Protocole.Droit.RAMASSER or main.games.step == "deco":
 				var all := Rustine.names(Jeu.visite, false)
 				var out := {}
@@ -409,7 +438,7 @@ func _hear_states(b: PackedByteArray) -> void:
 		return
 	_silence = 0.0
 	var h := b.decode_float(0)
-	if is_finite(h):
+	if is_finite(h) and not town.on:
 		Clock.hour = clampf(h, 0.0, 23.9999)
 	var at := 8
 	for k in b[6]:
@@ -475,6 +504,12 @@ func _on_left(id: int, why: int) -> void:
 		return
 	if role != "ami":
 		return
+	if town.on:
+		if stage == "joue":
+			town.regroup(why in [Protocole.Raison.FERMEE, Protocole.Raison.DEMENAGE])
+		else:
+			town.refused(why)
+		return
 	if why != 0 and why != Protocole.Raison.PERDUE:
 		_go_home(why)
 	elif stage == "ile":
@@ -497,7 +532,7 @@ func _say_bye(id: int) -> void:
 	_nonce.erase(id)
 	if was:
 		link.send_all(Protocole.M.DEPART, {"id": id}, _playing())
-		main.hud.toast("%s a repris la mer" % f.nom, Style.icon("ancre"))
+		main.hud.toast(("%s a repris le paquebot" if town.on else "%s a repris la mer") % f.nom, Style.icon("ancre"))
 		Son.play("depart", -10.0)
 		if not company() and main.inside:
 			main.world.process_mode = Node.PROCESS_MODE_DISABLED
@@ -540,6 +575,15 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		if kind == Protocole.M.BONJOUR:
 			_greet(id, Protocole.dict(data))
 		return
+	if town.on:
+		# en ville, personne n'a rien à demander à celui qui l'anime, sinon de ne plus voir quelqu'un
+		if kind == Protocole.M.DEMANDE:
+			town.hears(id, Protocole.dict(data))
+			return
+		if kind in [Protocole.M.BATIR, Protocole.M.EXPLOIT, Protocole.M.JEU, Protocole.M.EFFET]:
+			return
+		if kind == Protocole.M.TROC and not _fair(id, Protocole.dict(data)):
+			return
 	match kind:
 		Protocole.M.PRET:
 			if f.etat == "charge":
@@ -577,6 +621,16 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 			main.games.host_hears(id, Protocole.dict(data))
 
 
+func _fair(id: int, d: Dictionary) -> bool:
+	## Une partie où tout est gratuit n'offre rien et n'échange rien en ville : sinon, plus rien n'aurait de valeur.
+	var to := Protocole.num(d.get("a"), 0, 1 << 30)
+	var free: bool = friends[id].get("libre", false) or (Assemblee.loose_slot() if to == 1 else bool(friends.get(to, {}).get("libre", false)))
+	if not free or not d.get("g") in ["don", "invite"]:
+		return true
+	_trades._to(id, {"g": "rate", "u": Protocole.text(d.get("u"), 40)} if d.g == "don" else {"g": "non"})
+	return false
+
+
 func _greet(id: int, d: Dictionary) -> void:
 	## Un téléphone se présente : version, code, prénom, place libre. Tout est vérifié ici, jamais chez lui.
 	var ip := link.address_of(id)
@@ -588,7 +642,7 @@ func _greet(id: int, d: Dictionary) -> void:
 		why = Protocole.Raison.TROP
 	elif Protocole.num(d.get("p"), 0, 999) != Protocole.NUMERO or not Protocole.same_version(Protocole.text(d.get("v"), 16)):
 		why = Protocole.Raison.VERSION
-	elif who in Settings.get_v("bloques"):
+	elif who in Settings.get_v("bloques") or town.on and Assemblee.muted(Assemblee.mask(who)):
 		why = Protocole.Raison.BLOQUE
 	elif Protocole.text(d.get("preuve"), 40) != Protocole.proof(code, _nonce.get(id, ""), who):
 		why = Protocole.Raison.CODE
@@ -604,7 +658,7 @@ func _greet(id: int, d: Dictionary) -> void:
 			if k != id and friends[k].moi == who and who != "":
 				link.drop(k, Protocole.Raison.PERDUE)
 				_say_bye(k)
-		if friends.size() > Protocole.JOUEURS - 1:
+		if friends.size() > (Protocole.EN_VILLE if town.on else Protocole.JOUEURS) - 1:
 			why = Protocole.Raison.COMPLET
 	if why != Protocole.Raison.AUCUNE:
 		link.send(id, Protocole.M.NON, {"r": why})
@@ -615,6 +669,10 @@ func _greet(id: int, d: Dictionary) -> void:
 	var same := [Jeu.state.name] + friends.values().map(func(f: Dictionary) -> String: return f.nom)
 	if nom in same:
 		nom = nom.left(Protocole.NOM_MAX - 2) + " 2"
+	if town.on:
+		friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": 1, "etat": "charge", "signe": Assemblee.mask(who), "libre": d.get("libre") == true}, true)
+		town.welcome(id)
+		return
 	var known: Dictionary = Settings.get_v("amis").get(who, {})
 	friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": clampi(int(known.get("droit_multi" if Jeu.multi() else "droit", welcome)), 1, 3), "etat": "charge"}, true)
 	_send_island(id)
@@ -640,10 +698,18 @@ func _let_in(id: int) -> void:
 	var f: Dictionary = friends[id]
 	f.etat = "joue"
 	_make_friend(id, f.nom, f.look)
-	link.send_all(Protocole.M.ARRIVEE, {"id": id, "nom": f.nom, "look": f.look, "droit": int(f.droit)}, _playing(id))
+	link.send_all(Protocole.M.ARRIVEE, {"id": id, "nom": f.nom, "look": f.look, "droit": int(f.droit), "signe": f.get("signe", ""), "libre": f.get("libre", false)}, _playing(id))
 	# d'autres ont pu accoster pendant que son île se construisait : on les lui présente aussi
 	for k: int in _playing(id):
-		link.send(id, Protocole.M.ARRIVEE, {"id": k, "nom": friends[k].nom, "look": friends[k].look, "droit": int(friends[k].droit), "deja": true})
+		link.send(id, Protocole.M.ARRIVEE, {"id": k, "nom": friends[k].nom, "look": friends[k].look, "droit": int(friends[k].droit), "signe": friends[k].get("signe", ""), "libre": friends[k].get("libre", false), "deja": true})
+	if town.on:
+		if main.inside:
+			main.world.process_mode = Node.PROCESS_MODE_INHERIT      # les habitants vivent aussi pour ceux qui sont dehors
+		Son.play("visite", -5.0)
+		main.hud.toast("%s arrive en ville" % f.nom, Style.icon("amis"))
+		Jeu.stat("retrouvailles")
+		_tell()
+		return
 	# rencontré : il reste dans la liste d'amis, avec le droit qu'on lui a donné
 	_remember(f)
 	if main.inside:
@@ -1242,13 +1308,21 @@ func _guest_hears(kind: int, data: Variant) -> void:
 	match kind:
 		Protocole.M.QUI:
 			if stage in ["appel", "retour"]:
-				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), Settings.me()), "moi": Settings.me(), "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() else Jeu.state.look})
+				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), Settings.me()), "moi": Settings.me(), "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() and not town.on else Jeu.state.look, "libre": Assemblee.loose_slot()})
 		Protocole.M.NON:
-			_go_home(Protocole.num(d.get("r"), 0, 99))
+			if town.on:
+				town.refused(Protocole.num(d.get("r"), 0, 99))
+			else:
+				_go_home(Protocole.num(d.get("r"), 0, 99))
 		Protocole.M.FIN:
-			_go_home(Protocole.num(d.get("r"), 0, 99, Protocole.Raison.FERMEE))
+			if town.on:
+				town.regroup(true)
+			else:
+				_go_home(Protocole.num(d.get("r"), 0, 99, Protocole.Raison.FERMEE))
 		Protocole.M.ILE:
-			if stage in ["appel", "retour"]:
+			if town.on:
+				town.arrive(d)
+			elif stage in ["appel", "retour"] and not d.has("ville"):
 				_arrive(d)
 		Protocole.M.ETATS:
 			if data is PackedByteArray:
@@ -1278,14 +1352,7 @@ func _guest_hears(kind: int, data: Variant) -> void:
 		Protocole.M.ARRIVEE:
 			_newcomer(d)
 		Protocole.M.DEPART:
-			var id := Protocole.num(d.get("id"), 0, 1 << 30)
-			if friends.has(id):
-				main.hud.toast("%s a repris la mer" % friends[id].nom, Style.icon("ancre"))
-				_trades.drop(id)
-				main.games.drop(id)
-				_forget_friend(id)
-				friends.erase(id)
-				_tell()
+			see_off(Protocole.num(d.get("id"), 0, 1 << 30), d.get("cache") == true)
 		Protocole.M.GESTE:
 			var a: Ami = friends.get(Protocole.num(d.get("id"), 0, 1 << 30), {}).get("noeud")
 			var n := Protocole.text(d.get("n"), 16)
@@ -1341,13 +1408,18 @@ func _morning() -> void:
 
 func _newcomer(d: Dictionary) -> void:
 	var id := Protocole.num(d.get("id"), 1, 1 << 30)
-	if id == me or friends.has(id):
+	if id == me or friends.has(id) or friends.size() >= Protocole.EN_VILLE:
 		return
-	friends[id] = {"nom": Protocole.text(d.get("nom"), Protocole.NOM_MAX), "look": Protocole.look(d.get("look")), "moi": "", "droit": Protocole.num(d.get("droit"), 1, 3, 1), "etat": "joue"}
+	friends[id] = {"nom": Protocole.text(d.get("nom"), Protocole.NOM_MAX), "look": Protocole.look(d.get("look")), "moi": "", "droit": Protocole.num(d.get("droit"), 1, 3, 1), "etat": "joue", "signe": Protocole.text(d.get("signe"), 16), "libre": d.get("libre") == true}
+	if town.on and (Filtre.refuse(friends[id].nom) != "" or friends[id].nom == ""):
+		friends[id].nom = "Quelqu'un"
+	if town.on and Assemblee.muted(friends[id].signe):
+		town._hide(id)                   # on a choisi de ne plus le voir : il ne nous verra pas non plus
+		return
 	_make_friend(id, friends[id].nom, friends[id].look)
 	if d.get("deja") != true:
 		Son.play("visite", -6.0)
-		main.hud.toast("%s arrive sur l'île" % friends[id].nom, Style.icon("amis"))
+		main.hud.toast(("%s arrive en ville" if town.on else "%s arrive sur l'île") % friends[id].nom, Style.icon("amis"))
 	_tell()
 
 
@@ -1500,6 +1572,9 @@ func _quiet_newcomer(p: Array) -> void:
 
 func _lost() -> void:
 	## Pas de réponse, ou liaison coupée pour de bon.
+	if town.on:
+		town.refused()
+		return
 	if stage == "retour" and int(_call.essais) < 4 or stage == "appel" and int(_call.essais) < CALLS - 1:
 		_call.essais = int(_call.essais) + 1
 		_call.t = QUIET / 5.0 if stage == "retour" else WAIT
@@ -1577,7 +1652,7 @@ func leave_visit(text: String) -> void:
 func claim(list: String, key: String) -> int:
 	## Avant de ramasser quelque chose chez un ami, on demande : deux joueurs ne prennent jamais la même chose.
 	## 1 : accordé. 0 : il ne reste plus rien ici. -1 : pas de réponse.
-	if role != "ami":
+	if role != "ami" or town.on:
 		hurry.call_deferred()
 		return 1
 	if stage != "joue":
@@ -1698,11 +1773,15 @@ func _relay_effect(from: int, kind: String, id: String) -> void:
 	link.send_all(Protocole.M.EFFET, {"id_": from, "g": kind, "id": id}, _playing(from))
 
 
-const PHRASES := ["Coucou !", "Suis-moi !", "J'arrive !", "Attends-moi !", "Regarde ça !", "Merci !", "Bravo !", "Trop beau !", "On pêche ?", "On construit ?", "On fait la course ?", "Par ici !", "Oui !", "Non merci", "Désolé !", "À bientôt !"]
+const PHRASES := ["Coucou !", "Suis-moi !", "J'arrive !", "Attends-moi !", "Regarde ça !", "Merci !", "Bravo !", "Trop beau !", "On pêche ?", "On construit ?", "On fait la course ?", "Par ici !", "Oui !", "Non merci", "Désolé !", "À bientôt !",
+	"On danse ?", "On monte dans la roue ?", "On va en haut de la tour ?", "On fait les boutiques ?"]
+const EN_VILLE := [0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17, 18, 19]      ## celles qui ont un sens à Belle-Étoile
 
 
 func say(k: int, text := "") -> String:
 	## Dit une phrase toute faite, ou un court message. Renvoie la raison d'un refus.
+	if text != "" and town.on:
+		return "En ville, on se parle avec les phrases toutes faites."
 	if text != "":
 		var why := Filtre.refuse(text)
 		if why != "":
@@ -1724,7 +1803,7 @@ func _relay_words(id: int, d: Dictionary) -> void:
 		return
 	friends[id]["parle"] = now
 	var t := _words(d)
-	if t == "":
+	if t == "" or town.on and not d.has("k"):
 		return
 	_hear_words(id, d)
 	link.send_all(Protocole.M.PHRASE, {"id": id, "k": d.k} if d.has("k") else {"id": id, "t": t}, _playing(id))
@@ -1740,7 +1819,7 @@ static func _words(d: Dictionary) -> String:
 func _hear_words(id: int, d: Dictionary) -> void:
 	var a: Ami = friends.get(id, {}).get("noeud")
 	var t := _words(d)
-	if a == null or t == "" or d.has("t") and not Settings.get_v("ecrire"):
+	if a == null or t == "" or d.has("t") and (town.on or not Settings.get_v("ecrire")):
 		return
 	a.say(t)
 	Son.play("message", -8.0)

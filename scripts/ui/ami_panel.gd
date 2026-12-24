@@ -26,11 +26,17 @@ func _build() -> void:
 	_tile("Saluer", "Un grand geste de la main.", "salut", Style.SOLEIL, func() -> void:
 		close()
 		share.main._on_emote.call_deferred("wave"))
-	_tile("Offrir un cadeau", "Choisis dans ton sac ou ta réserve : il arrive aussitôt.", "cadeau", Style.CORAIL, _gift)
-	_tile("Proposer un échange", "Chacun pose ses objets. Rien ne bouge avant que vous soyez prêts tous les deux.", "echange", Style.MENTHE, func() -> void:
-		close()
-		share._trades.invite(id))
-	if share.hosting():
+	if share.town.can_trade(id):
+		_tile("Offrir un cadeau", "Choisis dans ton sac ou ta réserve : il arrive aussitôt.", "cadeau", Style.CORAIL, _gift)
+		_tile("Proposer un échange", "Chacun pose ses objets. Rien ne bouge avant que vous soyez prêts tous les deux.", "echange", Style.MENTHE, func() -> void:
+			close()
+			share._trades.invite(id))
+	if share.town.on:
+		_tile("Dire quelque chose", "Des phrases toutes faites, pour se comprendre sans rien dire de soi.", "message", Style.CIEL, func() -> void:
+			close()
+			share.main._open_chat.call_deferred())
+		_tile("Ne plus voir %s" % share.friends[id].nom, "Vous disparaissez chacun des yeux de l'autre, aujourd'hui et les prochaines fois. Personne n'est prévenu.", "bloquer", Color("#c9645a"), func() -> void: _vanish())
+	elif share.hosting():
 		_rows.add_child(rights(share, id))
 		_tile("Raccompagner au ponton", "Le code permet toujours de revenir.", "ancre", Style.CIEL, func() -> void: _ask(false))
 		_tile("Bloquer", "Plus d'entrée possible, même avec le code. Tu peux changer d'avis dans la page Amis.", "bloquer", Color("#c9645a"), func() -> void: _ask(true))
@@ -86,6 +92,16 @@ func _gift() -> void:
 					share._trades.gift(id, item, mini(99, int(k[1])))])
 		add_child(c))
 	add_child(p)
+
+
+func _vanish() -> void:
+	var nom: String = share.friends[id].nom
+	var q := Question.new("Ne plus voir %s ?" % nom, "Tu pourras changer d'avis dans Réglages, Famille.", "Ne plus le voir", "Annuler")
+	q.answered.connect(func(ok: bool) -> void:
+		if ok and share.friends.has(id):
+			close()
+			share.town.vanish(id))
+	add_child(q)
 
 
 func _ask(block: bool) -> void:

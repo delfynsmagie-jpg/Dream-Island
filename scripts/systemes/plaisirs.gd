@@ -349,6 +349,7 @@ func tick(delta: float) -> void:
 	if _slow > 0.0:
 		return
 	_slow = 0.5
+	_ring_hours()
 	var on := Citadins.party()
 	if _show.visible != on:
 		_show.visible = on
@@ -364,6 +365,22 @@ func tick(delta: float) -> void:
 		main.fx.burst("note", Vector3(randf_range(-5.4, 5.4), y + randf_range(1.6, 3.0), -19.0), 3)
 		if randf() < 0.35:
 			main.fx.burst(["petale", "etoile"][randi() % 2], Vector3(randf_range(-6.0, 6.0), y + 4.2, randf_range(-16.0, -8.0)), 8)
+
+
+var _hour := -1
+
+
+func _ring_hours() -> void:
+	## La grande tour sonne quelques heures de la journée ; plus on en est loin, plus c'est doux.
+	var h := int(Clock.hour)
+	if h == _hour:
+		return
+	var before := _hour
+	_hour = h
+	if before < 0 or not h in [0, 8, 12, 16, 20] or main.inside:
+		return
+	var d := main.player.pos2().distance_to(Vector2(0, -32))
+	Son.play("cloches", -9.0 - d * 0.14)
 
 
 static func music(p: Vector2, h: float) -> String:

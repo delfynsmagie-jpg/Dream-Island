@@ -105,6 +105,46 @@ func follows() -> bool:
 	return Jeu.in_town() and main.share != null and main.share.role == "ami" and main.share.stage == "joue"
 
 
+var _stale := false                  ## quelqu'un derrière un comptoir n'a pas encore changé de mains : on le fera en sortant
+
+
+func recast() -> void:
+	## En ville : c'est désormais un autre téléphone qui fait vivre les habitants, ou de nouveau le nôtre. Chacun reste où il est.
+	if not Jeu.in_town():
+		return
+	var led := follows()
+	_stale = false
+	var was := {}
+	for who: String in all.keys():
+		var v: Villager = all[who]
+		if v == main.aubin:
+			continue
+		if v == inside_who or v in guests or v == main.talk_with:
+			_stale = _stale or (v is Figurant) != led
+			continue
+		if (v is Figurant) == led and book().has(who):
+			continue
+		was[who] = [v.pos2(), v.dir, v.visible and not (v as Voisin).away]
+		_remove(who)
+	var n := 0
+	for who: String in book().keys():
+		if all.has(who):
+			continue
+		if follows() != led or not Jeu.in_town():
+			return                       # la situation a encore changé entre-temps : un autre passage s'en charge
+		if led:
+			_guest_spawn(who)
+		else:
+			var v := _spawn(who)
+			v.place_for_hour()
+			if was.has(who) and was[who][2] and not v.away:
+				v.force_near(was[who][0], was[who][1])
+		n += 1
+		if n % 2 == 0 and main.voile.is_open():
+			await get_tree().process_frame       # deux par image : la ville ne saccade pas
+	dress()
+
+
 func _guest_spawn(who: String) -> void:
 	if not Db.habitants.has(who) or all.get(who) is Figurant:
 		return
@@ -439,6 +479,8 @@ func room_left() -> void:
 	for v in guests:
 		_take_back(v)
 	guests.clear()
+	if _stale:
+		recast.call_deferred()
 	if inside_who == null:
 		return
 	_take_back(inside_who)

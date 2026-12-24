@@ -526,9 +526,18 @@ func _on_setting(key: String) -> void:
 			Style.rescale(layer)
 			hud._layout()
 			box._layout()
+		"ville_multi":
+			if not Settings.get_v("ville_multi") and share.town.on:
+				share.close()
+				folk.recast()
+			elif Settings.get_v("ville_multi"):
+				share.town.enter()
 		"multi":
 			# fermé par un parent pendant une partie à plusieurs : elle s'arrête tout de suite
-			if not Settings.get_v("multi") and share.role == "ami":
+			if share.town.on and not Settings.get_v("multi"):
+				share.close()
+				folk.recast()
+			elif not Settings.get_v("multi") and share.role == "ami":
 				share.go_back()
 			elif not Settings.get_v("multi"):
 				share.close("Ton île est refermée")
@@ -1020,6 +1029,7 @@ func _stand_interaction() -> Interactable:
 	if _stand_i == null:
 		_stand_i = Interactable.make("debout", Vector3.ZERO, 1.0, "Se lever", "fleche_g", {}, 0)
 		_stand_i.icon = "saut"
+	_stand_i.label = "Descendre" if fun != null and fun.perch != "" else "Se lever"
 	return _stand_i
 
 
@@ -2145,6 +2155,10 @@ func _open_friends(page := "") -> void:
 			layer.add_child(no)
 		elif mode == Mode.JEU and not _busy:
 			_open_panel(no)
+		return
+	if Jeu.in_town():
+		if mode == Mode.JEU and not _busy:
+			_open_panel(JoueursPanel.new(share))
 		return
 	if mode == Mode.TITRE:
 		var t := AmisPanel.new(share, page)
