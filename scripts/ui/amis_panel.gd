@@ -424,7 +424,7 @@ func _page_jeux() -> void:
 
 func _page_ami() -> void:
 	_text(Partage.RIGHTS[Jeu.right()][1] + ".", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
-	_text("Ton sac, tes songes et tes trouvailles restent à toi, sur ton téléphone. L'île, elle, est gardée chez %s." % share.host_name, Vector2(4, 90), 430, 22).name = "Ou"
+	_text("Ton sac, tes piécettes et tes trouvailles restent à toi, sur ton téléphone. L'île, elle, est gardée chez %s." % share.host_name, Vector2(4, 90), 430, 22).name = "Ou"
 	_button("Fermer", "Rentrer chez moi", Style.CORAIL, "ancre", func() -> void:
 		close()
 		share.go_back.call_deferred(), 25)

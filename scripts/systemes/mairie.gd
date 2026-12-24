@@ -1,6 +1,6 @@
 class_name Mairie
 extends Systeme
-## La mairie : nom de l'île, réputation du village et grands projets, payés en songes et utiles à tout le monde.
+## La mairie : nom de l'île, réputation du village et grands projets, payés en piécettes et utiles à tout le monde.
 
 const PROJETS := {
 	"bancs": {"nom": "Des bancs partout", "icone": "assis", "prix": 500, "desc": "On est toujours mieux assis pour ne rien faire.", "effet": "Six bancs et deux tables de pique-nique, à poser où tu veux.", "objets": {"banc": 6, "table_pique_nique": 2}},
@@ -54,14 +54,54 @@ static func island_name() -> String:
 
 
 func menu(who: String) -> Array:
-	return [{"t": "Les affaires de l'île", "vers": "action:mairie"}] if who == "aubin" and main.batiments.opened("mairie") else []
+	if who != "aubin" or not main.batiments.opened("mairie"):
+		return []
+	var out := [{"t": "Les affaires de l'île", "vers": "action:mairie"}]
+	if main.inside and main.room.lieu == "mairie" and not Jeu.away():
+		out.push_front({"t": "Je voudrais agrandir ma maison", "vers": "action:agrandir"})
+		if not Residents.homeless().is_empty():
+			out.push_front({"t": "Je voudrais bâtir une maison", "vers": "action:batir"})
+	return out
 
 
 func dialogue(n: String) -> bool:
+	if n == "batir":
+		main.dlg._open(_homes_talk())
+		return true
+	if n.begins_with("batir:"):
+		main.residents._place_house.call_deferred(n.trim_prefix("batir:"))
+		return true
+	if n == "agrandir":
+		main.dlg._open(_house_talk())
+		return true
+	if n == "agrandir:plans":
+		var p := MaisonPanel.new()
+		p.works.connect(main._house_works)
+		main.dialogue_panel(p, "Tout est noté dans le registre. Reviens quand tu veux, la porte est ouverte.")
+		return true
 	if n != "mairie":
 		return false
 	main.dialogue_panel(_panel(), "Je range tout ça dans le bon tiroir. Enfin, dans un tiroir.")
 	return true
+
+
+func _homes_talk() -> Dictionary:
+	## Une maison par villageois invité : Aubin a les plans, le joueur choisit l'endroit.
+	var c := []
+	for w: String in Residents.homeless().slice(0, 3):
+		c.append({"t": "La maison %s" % Style.de(Db.habitants[w].nom), "vers": "action:batir:" + w})
+	c.append({"t": "Plus tard"})
+	return {"id": "batir", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": "Une nouvelle maison ? J'ai déjà taillé mon crayon. Pour qui ?", "expr": "content", "anim": "nod", "choix": c}}}
+
+
+func _house_talk() -> Dictionary:
+	## La demande se fait à son bureau : il répond selon l'état de la maison, puis sort les plans.
+	var d := {"dit": "Agrandir ta maison ? Bonne idée. Les plans sont dans ce tiroir. Non, dans l'autre. Voilà.", "expr": "content", "anim": "nod", "choix": [{"t": "Voir les plans", "vers": "action:agrandir:plans"}, {"t": "Une autre fois"}]}
+	if Jeu.monde.maison.has("travaux"):
+		d = {"dit": "Les ouvriers sont déjà chez toi. Encore %s, et ce sera prêt." % Ouvrages.text(Ouvrages.left(Jeu.monde.maison.travaux)), "expr": "content", "choix": [{"t": "Voir les plans", "vers": "action:agrandir:plans"}, {"t": "Merci, Aubin !"}]}
+	elif int(Jeu.monde.maison.niveau) >= Plans.TRAVAUX.size() - 1:
+		d = {"dit": "Ta maison a déjà toutes ses pièces, de la cave au grenier. Il ne reste plus qu'à y rêver.", "expr": "rieur"}
+	return {"id": "agrandir", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": d}}
 
 
 func extras(i: Interactable) -> Array:

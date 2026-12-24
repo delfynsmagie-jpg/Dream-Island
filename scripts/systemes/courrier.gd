@@ -42,7 +42,7 @@ static func unread() -> int:
 static func sender(from: String) -> String:
 	if Db.habitants.has(from):
 		return Db.habitants[from].nom
-	return {"songes": "Les gens des songes", "ile": "Le bureau des fêtes"}.get(from, from)
+	return {"songes": "Les gens des rêves", "ile": "Le bureau des fêtes"}.get(from, from)
 
 
 func load_world() -> void:

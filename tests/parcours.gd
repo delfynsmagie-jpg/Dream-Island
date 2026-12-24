@@ -3,16 +3,18 @@ extends Node
 ## vérifie chaque étape et prend des captures. Sert sur PC comme sur l'émulateur Android.
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
-const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
-	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_vitrine", "reglages"]
+const Vitrine := preload("res://tests/vitrine.gd")
+
+const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
+	"direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
-	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "etabli", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["direct", "voisins", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
+	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
+	"voisins": ["direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
-	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_vitrine"],
+	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour"],
 }
 
 var main: Main
@@ -430,8 +432,14 @@ func e_marche() -> void:
 	await check("le joystick fait avancer (%.1f m)" % p.distance_to(main.player.pos2()), p.distance_to(main.player.pos2()) > 1.8)
 	await check("le personnage s'arrete quand on relache", main.player.speed < 0.2)
 	p = main.player.pos2()
-	var g := main.player.global_position + Vector3(1.6, 0, 1.2)
-	g.y = main.walk.height(g.x, g.z)
+	# un bout de sol libre, sans personne ni porte tout près : toucher quelqu'un, c'est aller le voir
+	var g := Vector3.INF
+	for k in 16:
+		var a := Vector2(main.walk.nearest_free(main.player.pos2() + Vector2.from_angle(TAU * k / 16.0) * 2.4))
+		var spot := Vector3(a.x, main.walk.height(a.x, a.y), a.y)
+		if a.distance_to(main.player.pos2()) > 1.2 and main._spots().pick(main.cam.cam, screen_of(spot), spot, 90.0) == null:
+			g = spot
+			break
 	await tap(screen_of(g))
 	var moved := await wait(func(): return main.player.pos2().distance_to(Vector2(g.x, g.z)) < 0.5, 8.0)
 	await check("toucher le sol y emmene le personnage", moved)
@@ -1056,25 +1064,72 @@ func e_decoration() -> void:
 	await wait(func(): return not main.inside and playing(), 8.0)
 
 
+func ask_town_hall(pick: Array) -> void:
+	## Entre à la mairie, va au bureau d'Aubin et lui demande quelque chose.
+	if not (main.inside and main.room.lieu == "mairie"):
+		if main.inside:
+			main._go_out()
+			await wait(func(): return not main.inside and playing(), 8.0)
+		Clock.hour = 10.0
+		main._knock("mairie")
+		await wait(func(): return main.inside and main.room.lieu == "mairie" and playing(), 8.0)
+	await pause(0.5)
+	await go_near(main.aubin.inter.stand, 0.5)
+	main.player.face_toward(main.aubin.global_position)
+	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await talk_through(pick, 8)
+
+
 func e_travaux() -> void:
-	## Agrandir la maison jusqu'à la cuisine, puis y entrer.
+	## Demander à la mairie d'agrandir la maison, voir le temps qu'il reste, payer pour finir, puis attendre pour la suite.
 	await wait(playing, 6.0)
 	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
 	Jeu.state.songes = 5000
 	Jeu.state.reserve.merge({"bois": 90, "caillou": 90, "argile": 60, "fibre": 40, "minerai": 20}, true)
-	main._go_in("maison")
-	await wait(func(): return main.inside and playing(), 8.0)
 	for l in [2, 3]:
-		main._open_craft("etabli")
+		await ask_town_hall(["Je voudrais agrandir", "Voir les plans"])
+		if not await check("Aubin sort les plans", await wait(func(): return main.panel is MaisonPanel, 6.0)):
+			return
 		await pause(0.4)
-		(main.panel as EtabliPanel).show_tab("maison")
-		(main.panel as EtabliPanel).choose("travaux%d" % l)
-		await pause(0.3)
 		if l == 2:
 			await shot("travaux")
 		await press_text("Commander les travaux")
-		await wait(func(): return playing() and int(Jeu.state.world.maison.niveau) == l, 14.0)
-		await check("maison au niveau %d" % l, int(Jeu.state.world.maison.niveau) == l)
+		await wait(func(): return not main.panel is MaisonPanel, 5.0)
+		await talk_through(["À bientôt"], 8)
+		await wait(playing, 6.0)
+		await check("travaux commences : %s" % Ouvrages.text(Ouvrages.left(Jeu.monde.maison.get("travaux", {}))), Ouvrages.left(Jeu.monde.maison.get("travaux", {})) > 60.0 and int(Jeu.state.world.maison.niveau) == l - 1)
+		main._go_out()
+		await wait(func(): return not main.inside and playing(), 8.0)
+		main.player.teleport(main.batiments.door + main.batiments.facing * 5.0, -main.batiments.facing)
+		main.cam.yaw = atan2(main.batiments.facing.x, main.batiments.facing.y) + 0.25
+		main.cam.dist = 11.0
+		main.cam.snap()
+		await pause(0.7)
+		if l == 2:
+			await shot("travaux_compte_a_rebours")
+			await check("le temps restant s'affiche au-dessus de la maison", main.works._tags.visible and main.works._tags.shown >= 1)
+			# payer pour finir tout de suite, depuis la page des quêtes
+			await press_node(main.hud.goal)
+			await wait(func(): return main.panel is QuetesPanel, 5.0)
+			(main.panel as QuetesPanel).choose("travaux:maison")
+			await pause(0.5)
+			await shot("quetes_travaux")
+			var gold := int(Jeu.state.songes)
+			await press_text("Finir maintenant")
+			await pause(0.5)
+			await shot("accelerer")
+			await press_text("Payer")
+			await check("paye pour finir (%d piécettes)" % (gold - int(Jeu.state.songes)), await wait(func(): return int(Jeu.state.world.maison.niveau) == 2, 8.0) and int(Jeu.state.songes) < gold)
+		else:
+			# sans payer : le temps passe, et c'est prêt
+			Ouvrages.skew += 1000.0
+			await check("le temps passe : les travaux finissent seuls", await wait(func(): return int(Jeu.state.world.maison.niveau) == 3, 8.0))
+			Ouvrages.skew = 0.0
+		await wait(playing, 6.0)
+	main._go_in("maison")
+	await wait(func(): return main.inside and playing(), 8.0)
 	await pause(0.6)
 	await shot("salon_agrandi")
 	await use("passage")
@@ -1092,7 +1147,99 @@ func e_travaux() -> void:
 	main.cam.snap()
 	await pause(0.6)
 	await shot("maison_agrandie")
-	main.cam.dist = 7.6
+	main.cam.dist = CameraRig.WALK
+
+
+func e_quetes() -> void:
+	## Le rappel à l'écran, la page des quêtes, les chapitres, les magasins, la carte.
+	await wait(playing, 6.0)
+	Jeu.set_flag("rencontre_aubin")
+	Jeu.set_quest("pierre", "finie")
+	Jeu.state.guide = {"chapitres": 1}
+	Jeu.state.suivi = ""
+	Jeu.state.outils = []
+	var had: Dictionary = Jeu.state.reserve.duplicate()
+	for m: String in ["branche", "caillou", "bois"]:
+		Jeu.state.reserve.erase(m)
+		while Jeu.count(m) > 0:
+			Jeu.remove_item(m, 1)
+	Jeu.state.reserve["branche"] = 1
+	Jeu.inventory_changed.emit()
+	main._refresh_goal()
+	await pause(0.4)
+	await shot("rappel_quete")
+	await check("le rappel dit l'etape et ce qu'il manque : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Fabriquer une hache") and main.hud.goal._chips.visible)
+	await press_node(main.hud.goal)
+	if not await check("le toucher ouvre les quetes", await wait(func(): return main.panel is QuetesPanel, 5.0)):
+		return
+	var p: QuetesPanel = main.panel
+	await pause(0.5)
+	await shot("quetes_a_faire")
+	await check("la fiche dit ce qu'il manque et ou", p._text.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.begins_with("Il en manque 2 :")))
+	await press_text("Voir sur la carte")
+	await check("la carte montre l'endroit", await wait(func(): return main.panel is CartePanel and not (main.panel as CartePanel).mark.is_empty(), 5.0))
+	await pause(0.4)
+	await shot("quetes_carte")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await press_node(main.hud.goal)
+	await wait(func(): return main.panel is QuetesPanel, 5.0)
+	p = main.panel
+	p.show_tab("pas")
+	await pause(0.4)
+	await shot("quetes_chapitres")
+	p.show_tab("lieux")
+	await pause(0.4)
+	await shot("quetes_magasins")
+	await check("tous les magasins dans la liste", p.entries("lieux").size() == Village.PLACES.size())
+	p.show_tab("faire")
+	p.choose("maison:2")
+	await pause(0.3)
+	await press_text("Suivre à l'écran")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await pause(0.3)
+	await shot("rappel_suivi")
+	await check("la quete suivie s'affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Agrandir ta maison"))
+	Quetes.follow("")
+	# on fabrique la hache : l'étape se coche, la suivante arrive
+	Jeu.state.reserve.merge({"branche": 9, "caillou": 9}, true)
+	Jeu.state.outils.append("hache")
+	await check("etape cochee toute seule", await wait(func(): return Guide.store().has("hache"), 4.0))
+	await pause(0.8)
+	await shot("etape_faite")
+	await check("la suivante s'affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Couper du bois"))
+	# fin de chapitre : un cadeau
+	var lamps := Jeu.stored("lampadaire")
+	Jeu.state.outils.append("pioche")
+	Jeu.stat("bois")
+	Jeu.stat("roches")
+	await check("chapitre fini : le cadeau est dans la reserve", await wait(func(): return Guide.store().has("fin_outils"), 8.0) and Jeu.stored("lampadaire") == lamps + 2)
+	await pause(1.0)
+	await shot("chapitre_fini")
+	Jeu.state.reserve.merge(had, false)
+
+
+func e_enseignes() -> void:
+	## Chaque magasin a son nom écrit dessus, de tous les côtés utiles, de jour comme de nuit.
+	await wait(playing, 6.0)
+	var none := []
+	for id: String in main.batiments.nodes:
+		var b: String = main.batiments.nodes[id].b
+		var has: bool = main.batiments.nodes[id].has("enseigne")
+		if has == (b == "maison" or Db.batiments[b].get("voisin", false)):
+			none.append(b)
+	await check("une enseigne par magasin, aucune sur les maisons %s" % [none], none.is_empty())
+	for v: Array in [["boutique", 11.0], ["garage", 15.0], ["mairie", 21.5]]:
+		Clock.hour = v[1]
+		main.day.apply(v[1])
+		var t := main.batiments.threshold(v[0])
+		var f := main.batiments.facing_of(v[0])
+		await view(t + f * 2.6, atan2(f.x, f.y), 9.0, 0.36)
+		await pause(0.6)
+		await shot("enseigne_" + v[0])
+	Clock.hour = 10.0
+	main.day.apply(10.0)
 
 
 func e_panneaux() -> void:
@@ -1372,18 +1519,18 @@ func e_saisons() -> void:
 
 
 func e_voisins() -> void:
-	## Un visiteur débarque, on lui parle, on construit sa boutique, il emménage et on entre chez lui.
+	## Grisou se promène près de sa boutique, déjà ouverte : on fait sa connaissance, puis on entre chez lui.
 	await wait(playing, 6.0)
-	main.player.teleport(Vector2(-9.0, 22.0), Vector2(0, 1))
-	main.folk._t = 0.0
-	await wait(func(): return Habitants.state("grisou") == "tente", 6.0)
-	await check("Grisou debarque", Habitants.state("grisou") == "tente" and main.folk.all.has("grisou"))
+	Clock.hour = 13.0
+	main.folk.place_all()
+	await check("tous les commercants sont installes", Habitants.order().all(func(w: String) -> bool: return Habitants.state(w) == "installe" and main.folk.all.has(w)))
+	await check("tous les magasins sont ouverts", Village.PLACES.keys().all(func(b: String) -> bool: return main.batiments.opened(b)))
 	var g: Voisin = main.folk.all.grisou
-	main.player.teleport(g.tent + Vector2(0.6, 1.4))
-	g.force_near(g.tent, Vector2(0.2, 1.0))
+	g._appear()
+	g.force_near(Vector2(main.walk.nearest_free(main.batiments.threshold("boutique") + Vector2(-2.0, 1.0))), Vector2(0.2, 1.0))
+	main.player.teleport(Vector2(main.walk.nearest_free(g.pos2() + Vector2(0.6, 1.4))))
 	main.player.face_toward(g.global_position)
 	await pause(0.7)
-	await shot("grisou_tente")
 	await catch_up(g)
 	await act()
 	await wait(func(): return main.box.is_open(), 5.0)
@@ -1392,19 +1539,6 @@ func e_voisins() -> void:
 	await talk_through()
 	await wait(playing, 5.0)
 	await check("rencontre avec Grisou", Jeu.flag("rencontre_grisou"))
-	# la boutique est posée puis finie le lendemain
-	Jeu.monde.batiments["boutique"] = {"b": "boutique", "x": -2.4, "z": 8.4, "r": 270.0, "v": 0, "j": Clock.day}
-	for id in Jeu.monde.arbres.keys():
-		if Vector2(Jeu.monde.arbres[id].x, Jeu.monde.arbres[id].z).distance_to(Vector2(-3.4, 8.4)) < 4.4:
-			main.nature.take_away("arbre", id)
-			Jeu.monde.arbres.erase(id)
-	main.batiments.put("boutique")
-	main.walk.rebuild_area(Vector2(-2.4, 8.4), 7.0)
-	Clock.hour = 23.0
-	Clock.advance(9.0)
-	await pause(1.0)
-	await check("Grisou emmenage", Habitants.state("grisou") == "installe" and g.home == "boutique")
-	await shot("emmenagement")
 	Clock.hour = 10.5
 	main.folk.place_all()
 	main._knock("boutique")
@@ -1469,7 +1603,12 @@ func e_villageois() -> void:
 	await meet_villager(v, ["C'est fait"])
 	await wait(playing, 5.0)
 	await check("il veut bien rester", Residents.ready_to_stay(who))
-	await meet_villager(v, ["Et si tu restais", "Choisir"], false)
+	await meet_villager(v, ["Et si tu restais", "Je m'occupe"], true)
+	await wait(playing, 6.0)
+	await check("il attend sa maison", Residents.homeless() == [who])
+	Jeu.state.songes = maxi(int(Jeu.state.songes), 400)
+	Jeu.state.reserve.merge({"bois": 40, "caillou": 40}, true)
+	await ask_town_hall(["Je voudrais bâtir", "La maison"])
 	if not await check("le mode construction s'ouvre avec sa maison", await wait(func(): return main.chantier.active and not main.chantier.ghost.is_empty(), 10.0) and main.chantier.ghost.item == Db.habitants[who].lieu):
 		return
 	await check("une place libre est proposee d'emblee", main.chantier.ghost.ok)
@@ -1483,16 +1622,22 @@ func e_villageois() -> void:
 	main.chantier._move_to(c)
 	await pause(0.9)
 	await shot("visiteur_maison_choix")
+	await check("le cout s'affiche avec ce que l'on a", main.chantier.ui._needs.visible and main.chantier.ui._needs.find_children("*", "Label", true, false).size() == 3)
+	var paid := int(Jeu.state.songes)
 	await press_node(main.chantier.ui._ok)
 	await pause(0.5)
-	await check("maison posee sans rien payer", main.batiments.find(Db.habitants[who].lieu) != "")
+	await check("maison posee et payee", main.batiments.find(Db.habitants[who].lieu) != "" and int(Jeu.state.songes) < paid)
+	await shot("maison_en_travaux")
 	main.chantier.close()
 	await wait(playing, 6.0)
-	Clock.hour = 23.0
-	Clock.advance(9.0)
-	await pause(1.2)
+	await pause(0.6)
+	await check("en travaux : il reste %s" % Ouvrages.text(Ouvrages.current()[0].reste if not Ouvrages.current().is_empty() else 0.0), not main.batiments.opened(Db.habitants[who].lieu) and Habitants.state(who) == "tente")
+	Ouvrages.skew += 400.0
+	await wait(func(): return Habitants.state(who) == "installe", 6.0)
+	Ouvrages.skew = 0.0
+	await pause(1.0)
 	await shot("visiteur_emmenage")
-	await check("il emmenage le lendemain", Habitants.state(who) == "installe" and Residents.count() == 1 and v.home == Db.habitants[who].lieu)
+	await check("les travaux finis, il emmenage", Habitants.state(who) == "installe" and Residents.count() == 1 and v.home == Db.habitants[who].lieu)
 	await check("plus de visiteur cette semaine", Residents.visitor() == "")
 	Clock.hour = 13.1
 	main.folk.place_all()
@@ -2215,7 +2360,7 @@ func e_mission() -> void:
 	await meet_aubin(["Je peux aider", "Compte sur moi"])
 	await wait(playing, 6.0)
 	await check("histoire acceptee", Missions.current("aubin") == "aubin_1")
-	await check("objectif affiche : %s" % main.hud._goal_text.text, main.hud._goal_text.text.contains("Aubin"))
+	await check("objectif affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Aubin"))
 	for k in 3:
 		main.outside.put(Monde.poser(Jeu.monde.poses, Jeu.monde, "chaise_rustique", 6.0 + k, 14.0, 0.0))
 	await pause(0.3)
@@ -2364,7 +2509,7 @@ func e_boutique() -> void:
 	var had := Jeu.total(id)
 	await press_text("Acheter")
 	await pause(0.3)
-	await check("achat : %s pour %d songes" % [Db.item_name(id), money - int(Jeu.state.songes)], Jeu.total(id) > had and int(Jeu.state.songes) < money)
+	await check("achat : %s pour %d piécettes" % [Db.item_name(id), money - int(Jeu.state.songes)], Jeu.total(id) > had and int(Jeu.state.songes) < money)
 	Jeu.add_item("pomme", 5, true)
 	p.show_tab("vendre")
 	p.choose("pomme")
@@ -2373,7 +2518,7 @@ func e_boutique() -> void:
 	money = int(Jeu.state.songes)
 	await press_text("Vendre 1")
 	await pause(0.3)
-	await check("vente : %d songes gagnes" % (int(Jeu.state.songes) - money), int(Jeu.state.songes) > money)
+	await check("vente : %d piécettes gagnes" % (int(Jeu.state.songes) - money), int(Jeu.state.songes) > money)
 	await press_icon("fermer")
 	await talk_through()
 	await leave_shop()
@@ -2389,7 +2534,7 @@ func e_boutique() -> void:
 	var gold := int(Jeu.state.songes)
 	await press(func(b): return b.text.begins_with("Revendre :"), "Revendre")
 	await pause(0.3)
-	await check("un vetement revendu (%d songes)" % (int(Jeu.state.songes) - gold), Jeu.state.outfits.size() == clothes - 1 and int(Jeu.state.songes) > gold)
+	await check("un vetement revendu (%d piécettes)" % (int(Jeu.state.songes) - gold), Jeu.state.outfits.size() == clothes - 1 and int(Jeu.state.songes) > gold)
 	await press_icon("fermer")
 	await talk_through()
 	await leave_shop()
@@ -2835,7 +2980,7 @@ func e_secret() -> void:
 	await shot("pierre_du_reveur")
 	await press_icon("fermer")
 	await wait(playing, 6.0)
-	await check("indice affiche : %s" % main.hud._goal_text.text, main.hud._goal_text.text.contains("secret"))
+	await check("indice affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("secret"))
 	main.player.teleport(Vector2(L.secret[0] - 1.0, L.secret[1]), Vector2(1, 0))
 	await pause(0.5)
 	await act()
@@ -2865,8 +3010,8 @@ func e_secret() -> void:
 	await check("la maison et les batiments sont la", main.batiments.nodes.size() == Jeu.state.world.batiments.size())
 
 
-func e_titre_vitrine() -> void:
-	## La vitrine se visite depuis le titre sans toucher à la vraie partie.
+func e_titre_retour() -> void:
+	## L'île modèle a disparu de l'écran titre ; la partie s'enregistre, et reprend.
 	await wait(playing, 8.0)
 	Jeu.state = Jeu.new_state()
 	Jeu.state.started = true
@@ -2879,16 +3024,10 @@ func e_titre_vitrine() -> void:
 	await main._back_to_title()
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 40.0)
 	await pause(0.8)
-	await shot("titre_trois_boutons")
-	await press_text("Visiter l'île modèle")
-	await check("la vitrine s'ouvre", await wait(func(): return playing() and Jeu.slot == "_vitrine", 90.0) and Jeu.monde.batiments.size() == 20)
-	await pause(0.8)
-	await shot("vitrine_depuis_titre")
-	await main._back_to_title()
-	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0)
-	await check("la vraie partie est intacte : %s, %d songes" % [Jeu.state.name, int(Jeu.state.songes)], Jeu.slot == "" and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 321)
+	await shot("titre_sans_modele")
+	await check("plus d'ile modele", not main.panel.find_children("*", "Bouton", true, false).any(func(b: Bouton) -> bool: return b.text.contains("modèle")))
 	await press_text("Continuer")
-	await check("et elle reprend", await wait(playing, 60.0) and Jeu.monde.batiments.size() == 1)
+	await check("la partie reprend", await wait(playing, 60.0) and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 321)
 
 
 # --- réglages : famille, copies de la partie, aide ------------------------------------------------------------------------

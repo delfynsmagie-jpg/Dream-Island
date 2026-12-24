@@ -27,7 +27,7 @@ func _build() -> void:
 
 
 func _count() -> void:
-	_purse.text = "%d songes" % int(Jeu.state.songes)
+	_purse.text = "%d piécettes" % int(Jeu.state.songes)
 	_purse.reset_size()
 
 
@@ -86,7 +86,7 @@ func sheet(id: String) -> Dictionary:
 	for s: Dictionary in Commerce.today(shop):
 		if s.id != id:
 			continue
-		var l := [[Style.icon("songe"), "%d songes" % int(s.prix) + (" au lieu de %d" % int(s.promo) if s.has("promo") else ""), int(Jeu.state.songes) >= int(s.prix), Color("#f7b531")]]
+		var l := [[Style.icon("songe"), "%d piécettes" % int(s.prix) + (" au lieu de %d" % int(s.promo) if s.has("promo") else ""), int(Jeu.state.songes) >= int(s.prix), Color("#f7b531")]]
 		if not id.contains(":"):
 			l.append([Style.icon("coffre"), "Tu en as %d" % Jeu.total(id)] if Jeu.total(id) > 0 else [Style.icon("etoile"), "Il en reste %d" % int(s.reste)])
 		var b := []
@@ -106,10 +106,10 @@ func _sell_sheet(id: String) -> Dictionary:
 	if shop == "couture":
 		var g := Commerce.clothes_price(id)
 		return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": "Repris à moitié prix", "desc": "Boréal le recoudra, le rangera, et le remettra peut-être en vitrine.",
-			"lignes": [[Style.icon("songe"), "%d songes" % g, true, Color("#f7b531")]], "boutons": [["Revendre : %d" % g, Style.CORAIL, "vendre", func() -> void: _sell_clothes(id), true, true]]}
+			"lignes": [[Style.icon("songe"), "%d piécettes" % g, true, Color("#f7b531")]], "boutons": [["Revendre : %d" % g, Style.CORAIL, "vendre", func() -> void: _sell_clothes(id), true, true]]}
 	var n := Jeu.total(id)
 	var one := Commerce.offer(id, shop)
-	var l := [[Style.icon("songe"), "%d songes l'un" % one if n > 1 else "%d songes" % one, true, Color("#f7b531")]]
+	var l := [[Style.icon("songe"), "%d piécettes l'unité" % one if n > 1 else "%d piécettes" % one, true, Color("#f7b531")]]
 	if one > int(Db.items[id].valeur):
 		l.append([Style.icon("plus"), "Mieux payé ici aujourd'hui", true, Style.MENTHE])
 	if shop == "boutique":

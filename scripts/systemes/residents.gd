@@ -176,10 +176,7 @@ func dialogue(n: String) -> bool:
 			Jeu.gain(25)
 			main._refresh_goal()
 			main.save()
-			_place_house.call_deferred(who)
-			return true
-		"rester:maison":
-			_place_house.call_deferred(who)
+			main.dlg._open(_word("%s" % _where_to_ask()))
 			return true
 		"rester:places":
 			main.dialogue_panel(PlacesPanel.new(self), "C'est toi qui vois. Je ne suis pas pressé." if Db.habitants[who].espece in ["Chien", "Cerf", "Canard", "Koala", "Loup"] else "C'est toi qui vois. Je ne suis pas pressée.")
@@ -187,11 +184,24 @@ func dialogue(n: String) -> bool:
 	return false
 
 
+static func homeless() -> Array:
+	## Villageois invités dont la maison reste à poser.
+	return ids().filter(func(w: String) -> bool: return invited(w) and Habitants.state(w) == "tente" and not Quetes.built(Db.habitants[w].lieu))
+
+
+func _where_to_ask() -> String:
+	return "Pour ma maison, c'est Aubin qui a les plans, à la mairie. Il te laissera choisir l'endroit." if main.batiments.opened("mairie") else "Pour ma maison, il faudra une mairie : c'est là qu'on garde les plans. Je peux attendre."
+
+
+static func _word(t: String) -> Dictionary:
+	return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": t, "expr": "content", "anim": "nod"}}}
+
+
 func _ask(who: String) -> Dictionary:
 	## Réponse à « Et si tu restais ? » : un petit service d'abord, puis une place libre.
 	var d: Dictionary = Db.dialogues[who]
 	if invited(who):
-		return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": "Montre-moi l'endroit, et je commence à déballer.", "expr": "content", "choix": [{"t": "Choisir l'endroit", "vers": "action:rester:maison"}, {"t": "Bientôt !"}]}}}
+		return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": "Mes cartons sont prêts ! " + _where_to_ask(), "expr": "content", "anim": "nod"}}}
 	if not ready_to_stay(who):
 		var c := main.quests.conversation(who)
 		if not c.is_empty():
@@ -207,7 +217,7 @@ func _ask(who: String) -> Dictionary:
 		if i < l.size() - 1:
 			n["suite"] = "l%d" % (i + 1)
 		else:
-			n["choix"] = [{"t": "Choisir l'endroit de sa maison", "vers": "action:rester:oui"}, {"t": "Finalement, plus tard"}]
+			n["choix"] = [{"t": "Je m'occupe de ta maison !", "vers": "action:rester:oui"}, {"t": "Finalement, plus tard"}]
 		nodes["debut" if i == 0 else "l%d" % i] = n
 	return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": nodes}
 
@@ -219,6 +229,13 @@ func _place_house(who: String) -> void:
 		if main.mode == Main.Mode.JEU and not main._busy:
 			break
 		await main.get_tree().create_timer(0.1).timeout
+	if main.inside:
+		# on sort de la mairie pour choisir l'endroit
+		main._go_out()
+		for k in 80:
+			if main.mode == Main.Mode.JEU and not main._busy and not main.inside:
+				break
+			await main.get_tree().create_timer(0.1).timeout
 	if main.chantier.open("batiment"):
 		main.chantier.start_building(Db.habitants[who].lieu)
 		main.chantier.ui.say("Glisse la maison %s où tu veux, puis valide" % Style.de(Db.habitants[who].nom), 6.0)

@@ -57,9 +57,9 @@
    "Psst ! Par ici. Oui, toi, avec les cheveux.|content|wave",
    "Je m'appelle Grisou. Je suis tombé d'un nuage d'orage. J'ai rebondi deux fois.|rieur|clap",
    "Regarde ma queue : c'est l'orage. Elle gronde quand on me chatouille.|content",
-   "Ton île est chouette, mais il lui manque une boutique. Par chance, je suis marchand !|surpris|surprise",
-   "Trouve-moi un coin où la bâtir et je m'occupe du reste : vendre, acheter, faire des blagues.|content|nod",
-   "Le plan est dans ton mode construction, onglet Bâtiments. Prends ton temps. Mais pas trop.|content"
+   "Ton île est chouette, et la Boutique au béret rouge, c'est la mienne. Par chance, je suis marchand !|surpris|surprise",
+   "J'y vends des meubles, j'y achète tes trouvailles, et je raconte des blagues. Les blagues sont gratuites.|content|nod",
+   "Passe quand tu veux, de 8 h à 20 h. Prends ton temps. Mais pas trop.|content"
   ],
   "attente": [
    "Ma tente est très bien. Les courants d'air la trouvent formidable aussi.|content",
@@ -72,7 +72,7 @@
   ],
   "boutique": [
    "Entre, entre ! Tout est à vendre, sauf moi. Moi, je suis en promotion.",
-   "Regarde avec les yeux, achète avec les songes.",
+   "Regarde avec les yeux, achète avec les piécettes.",
    "Aujourd'hui, prix d'ami. Comme hier. Comme demain."
   ],
   "demande": [
@@ -286,8 +286,8 @@
    "Oh ! Pardon… je ne voulais pas te faire peur. Ou l'inverse.|gene",
    "Je m'appelle Brume. J'étais un nuage du matin. On m'a trop regardée, je suis descendue.|gene",
    "J'ai apporté des graines. Elles sont timides aussi, elles ne sortent qu'avec de l'eau.|content",
-   "Si… si tu voulais bien une jardinerie, je saurais m'en occuper. Vraiment.|content|nod",
-   "Dans le mode construction, il y a un plan avec un chapeau de paille. C'est… le mien.|gene"
+   "Si… si tu veux des graines ou des fleurs, je tiens la jardinerie. Vraiment.|content|nod",
+   "C'est la maison avec un chapeau de paille. C'est… le mien.|gene"
   ],
   "attente": [
    "La tente est très bien. J'entends pousser l'herbe.|content",
@@ -295,8 +295,8 @@
    "J'ai planté une pâquerette devant ma tente. Je lui ai dit que c'était provisoire.|gene"
   ],
   "emmenage": [
-   "C'est… c'est à moi ? Avec un chapeau et tout ?|surpris",
-   "Je vendrai des graines, des plants et du silence. Le silence est gratuit.|content|happy"
+   "Oh… te revoilà. Ça me fait… quelque chose de doux.|gene",
+   "Je vends des graines, des plants et du silence. Le silence est gratuit.|content|happy"
   ],
   "boutique": [
    "Entre… Attention au pot, il vient de s'endormir.",
@@ -506,8 +506,8 @@
    "OHÉ ! Terre en vue ! Enfin, c'est moi qui suis en vue.|rieur|wave",
    "Moi, c'est Nérée ! Ma queue, c'est la mer la nuit. Regarde, il y a même des étoiles dedans !|rieur|happy",
    "J'ai nagé jusqu'ici depuis… je ne sais plus. C'était mouillé.|content",
-   "Ton ponton est superbe, mais il lui faut un vrai port ! Avec moi dedans !|surpris|clap",
-   "Construis-le près de l'eau et je t'apprendrai à pêcher. Promis, juré, trempé !|rieur|nod"
+   "Et le port, là, c'est chez moi ! Avec une cloche ! Je la sonne quand je veux !|surpris|clap",
+   "Viens me voir, je vends des trésors de la mer, et je rachète ton poisson. Promis, juré, trempé !|rieur|nod"
   ],
   "attente": [
    "Je dors dans la tente et je me lave dans la mer. La belle vie !|rieur",
@@ -515,7 +515,7 @@
    "J'ai déjà salué toutes les mouettes. Elles sont trois. Ou une, qui revient.|content"
   ],
   "emmenage": [
-   "UN PORT ! Un vrai ! Avec une cloche ! Je peux sonner la cloche ? Je sonne la cloche !|rieur|happy",
+   "OHÉ ! Tu reviens voir le port ? Attends, je sonne la cloche ! Voilà, tout le monde le sait !|rieur|happy",
    "Je vends des cannes, je rachète ton poisson, et bientôt on partira visiter d'autres îles !|content|nod"
   ],
   "boutique": [
@@ -726,8 +726,8 @@
    "Halte ! Ah, un humain. Parfait, j'en cherchais un.|content|wave",
    "Kaki, exploratrice et bricoleuse. J'ai traversé douze îles à pied. Et à la nage, entre les îles.|content",
    "Ma queue annonce le soir. Pratique, quand on oublie l'heure en grimpant.|content",
-   "Il me faudrait un atelier : quatre murs, un établi, une chapka sur le toit pour l'hiver.|neutre|nod",
-   "En échange, je t'apprends à agrandir ta maison, et à fabriquer ce qui ne s'achète pas. Marché conclu ?|rieur|nod"
+   "L'atelier à la chapka, c'est le mien : quatre murs, un établi, et de quoi passer l'hiver.|neutre|nod",
+   "J'y vends des matériaux et des outils. S'il te manque trois bûches pour finir, pense à moi.|rieur|nod"
   ],
   "attente": [
    "J'ai consolidé la tente. Elle résisterait à un ours. On m'a dit qu'il y en avait un, gourmand.|content",
@@ -735,8 +735,8 @@
    "En attendant, j'ai réparé ton ponton. Il n'était pas cassé, mais il l'est encore moins.|content|nod"
   ],
   "emmenage": [
-   "Ça sent le bois neuf ! J'adore. Touche le mur. Voilà, on est amis avec le mur.|rieur|happy",
-   "Passe quand tu veux agrandir la maison ou trouver un modèle rare. Et ramène tes dix doigts.|content|nod"
+   "Te revoilà ! Touche le mur de l'atelier. Voilà, vous êtes amis, lui et toi.|rieur|happy",
+   "Passe quand il te manque un matériau ou un modèle rare. Et ramène tes dix doigts.|content|nod"
   ],
   "boutique": [
    "Matériaux, modèles, conseils. Les conseils sont gratuits, mais ils piquent.",
@@ -946,7 +946,7 @@
    "Ne bouge pas ! Voilà. Tu peux bouger, j'ai fini de t'observer.|surpris|surprise",
    "Quasar, savant. Mes piquants viennent de la Voie lactée. J'ai demandé un reçu.|content",
    "Cette île est extraordinaire ! Des poissons, des insectes, des os ! Personne n'a rien étiqueté !|surpris|clap",
-   "Offre-moi un musée, et je raconterai l'histoire de chaque chose que tu trouveras.|content|nod",
+   "Je tiens le musée. Apporte-moi ce que tu trouves, et je raconterai l'histoire de chaque chose.|content|nod",
    "Et si tu vois un petit trou dans la terre grattée : creuse ! Les fossiles adorent être invités.|content"
   ],
   "attente": [
@@ -1176,8 +1176,8 @@
   "rencontre": [
    "Bonjour, bonjour. J'ai suivi une odeur de pomme pendant quatre jours. Elle venait d'ici.|content|wave",
    "Je suis Honoré. Je porte le soleil sur le ventre : c'est là qu'il fait le plus chaud.|rieur",
-   "J'ai une marmite, un fouet et beaucoup d'affection. Il me manque un café.|content",
-   "Si tu m'en construis un, il y aura toujours une chaise pour toi. Et quelque chose de chaud dessus. À côté, plutôt.|rieur|nod"
+   "J'ai une marmite, un fouet et beaucoup d'affection. Et un café, avec une toque sur le toit.|content",
+   "Il y a toujours une chaise pour toi. Et quelque chose de chaud dessus. À côté, plutôt.|rieur|nod"
   ],
   "attente": [
    "J'ai fait une soupe sur le feu de camp. Trois fois. J'ai tout mangé, il faudra me croire.|gene",
@@ -1185,7 +1185,7 @@
    "Ne te presse pas. Les bonnes choses mijotent.|content|nod"
   ],
   "emmenage": [
-   "Oh… il y a un four. Un vrai. Donne-moi une minute, {nom}, j'ai une miette dans l'œil.|triste",
+   "Entre, {nom}, entre. Le four est chaud, la marmite aussi. Moi aussi, un peu.|content",
    "Chaque jour, un nouveau menu ! Et j'achète tes récoltes, les belles et les moches.|rieur|happy"
   ],
   "boutique": [
@@ -1396,8 +1396,8 @@
    "Bonjour. Ne me présente pas, je m'en charge.|content|wave",
    "Boréal. Couturier. Le manteau que je porte est une aurore ; il n'en existe qu'un.|content",
    "J'ai quitté la banquise. Trop de blanc. On n'y voyait plus mes idées.|triste",
-   "Ton île a du caractère, mais tes habitants manquent d'ourlets. Il faut une maison de couture.|neutre|nod",
-   "Avec une capeline sur le toit. Bien inclinée. L'inclinaison, {nom}, c'est tout.|content"
+   "Ton île a du caractère, mais ses habitants manquaient d'ourlets. J'ai donc ouvert une maison de couture.|neutre|nod",
+   "Elle porte une capeline. Bien inclinée. L'inclinaison, {nom}, c'est tout.|content"
   ],
   "attente": [
    "J'ai drapé la tente. Elle a maintenant une taille.|content",
@@ -1405,7 +1405,7 @@
    "Pour l'emplacement, pense à la lumière du nord. Elle ne ment pas aux couleurs.|neutre|nod"
   ],
   "emmenage": [
-   "Des miroirs, du velours, un rideau. {nom}, tu as compris quelque chose.|surpris",
+   "Des miroirs, du velours, un rideau. Entre, {nom}, tu tombes bien.|surpris",
    "Passe essayer les nouveautés. Et ne dis jamais « c'est confortable » devant moi. Même si ça l'est.|content|nod"
   ],
   "boutique": [
@@ -1624,8 +1624,8 @@
    "TADAM ! Entrée en scène ! Oh, un public ! Bonjour, public !|rieur|happy",
    "Clapotine ! Artiste ! Je peins, je chante, je danse, et parfois les trois, et là, ça éclabousse.|rieur|clap",
    "Mon dos, c'est un arc-en-ciel. Il est sorti quand j'ai ri sous la pluie.|content",
-   "Une île sans salle des fêtes, c'est un gâteau sans bougies ! On en construit une ?|surpris|nod",
-   "Avec un chapeau pointu sur le toit ! Et des concerts ! Et des bals ! Et… construis d'abord, je m'emballe.|rieur"
+   "Et la salle des fêtes, là, avec son chapeau pointu ? C'est CHEZ MOI !|surpris|nod",
+   "On y fait des concerts ! Et des bals ! Et… viens d'abord, je m'emballe.|rieur"
   ],
   "attente": [
    "J'ai donné un concert dans la tente. J'étais aussi le public. Très chaleureux.|rieur",
@@ -1633,7 +1633,7 @@
    "J'ai peint les piquets de la tente. Et un peu la mer.|gene"
   ],
   "emmenage": [
-   "UNE SCÈNE ! Avec un rideau ! {nom}, retiens-moi, je vais saluer pendant une heure !|rieur|happy",
+   "Te voilà ! Retiens-moi, {nom}, je vais saluer pendant une heure !|rieur|happy",
    "Ici, on fera des fêtes, des concours, des concerts. Et les jours sans rien, on fera semblant !|content|clap"
   ],
   "boutique": [
@@ -1840,8 +1840,8 @@
    "Pfiou ! Quatre minutes douze, le tour de l'île ! Nouveau record ! Tu as vu ?|rieur|happy",
    "Samare ! Je cours, je saute, je grimpe. Le soir d'automne me suit partout, il est juste derrière.|rieur|clap",
    "Vous êtes gentils, ici, mais vous êtes assis. Beaucoup.|content",
-   "Il faut un centre de loisirs ! Avec des jeux, des courses et moi en maillot !|surpris|nod",
-   "Et une casquette à hélice sur le toit. C'est réglementaire. Je crois.|rieur"
+   "Heureusement, il y a mon centre de loisirs ! Avec des jeux, des courses et moi en maillot !|surpris|nod",
+   "La casquette à hélice sur le toit, c'est réglementaire. Je crois.|rieur"
   ],
   "attente": [
    "J'ai fait des pompes dans la tente. La tente aussi, un peu.|rieur",
@@ -1850,7 +1850,7 @@
   ],
   "emmenage": [
    "OUVERT ! Le centre est OUVERT ! Qui veut jouer ? Moi ! Moi aussi ! Égalité !|rieur|happy",
-   "Passe quand tu veux : jeux de rythme, courses, chasse au trésor. Et on gagne des songes en s'amusant !|content|nod"
+   "Passe quand tu veux : jeux de rythme, courses, chasse au trésor. Et on gagne des piécettes en s'amusant !|content|nod"
   ],
   "boutique": [
    "Prêt ? Échauffé ? Alors choisis ton jeu !",
@@ -2023,6 +2023,7 @@
   ],
   "boutique": [
    "Bienvenue à la mairie. J'ai un bureau. Je ne sais pas encore à quoi sert le bureau.",
+   "Ta maison te semble petite ? J'ai les plans dans ce tiroir. Ou dans l'autre.",
    "Le maire ? C'est toi. Moi, je m'occupe des rideaux et du ciel."
   ],
   "papotes": [
@@ -2146,8 +2147,8 @@
    "Joyeux anniversaire, {nom}. J'ai demandé à l'aube de faire un effort. Tu as vu ces couleurs ?|rieur|happy"
   ],
   "emmenage": [
-   "Une mairie… avec un vrai plafond. Je vais pouvoir y accrocher des nuages.|surpris",
-   "Ma tente me manquera un peu. Je la garde pour les nuits d'étoiles filantes.|content|nod"
+   "Tu as vu la mairie ? Un vrai plafond ! J'y ai accroché des nuages.|content",
+   "Pour agrandir ta maison, ou en bâtir une pour un villageois, viens m'y voir. De 7 h à 22 h.|content|nod"
   ]
  }
 }

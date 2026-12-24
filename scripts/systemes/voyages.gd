@@ -249,7 +249,7 @@ func show_island(id: String) -> void:
 	main.cam.clear_shot(true)
 	main.cam.yaw = 0.0
 	main.cam.pitch = 0.40
-	main.cam.dist = 7.6
+	main.cam.dist = CameraRig.WALK
 	main.cam.snap()
 	main.meteo.refresh()
 	main.day.apply(Clock.hour)

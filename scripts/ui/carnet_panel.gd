@@ -5,7 +5,7 @@ extends Panneau
 signal go(what: String)
 
 const PAGES := [
-	["guide", "Premiers pas", "drapeau", "#6cc9ad"], ["carte", "Carte", "carte", "#4fb3a5"], ["histoires", "Histoires", "quete", "#ff8d78"], ["objectifs", "Idées du jour", "valider", "#8cc4f4"], ["succes", "Succès", "medaille", "#f2b33d"],
+	["quetes", "Quêtes", "drapeau", "#6cc9ad"], ["carte", "Carte", "carte", "#4fb3a5"], ["histoires", "Histoires", "quete", "#ff8d78"], ["objectifs", "Idées du jour", "valider", "#8cc4f4"], ["succes", "Succès", "medaille", "#f2b33d"],
 	["collections", "Collections", "etoile", "#8f7ee6"], ["recettes", "Recettes", "marteau", "#c9763a"], ["calendrier", "Calendrier", "calendrier", "#f79ab5"], ["habitants", "Habitants", "tete", "#e8683c"],
 	["profil", "Profil", "profil", "#5fb98a"], ["amis", "Amis", "amis", "#6b9be6"], ["photo", "Photo", "camera", "#a57ad8"], ["reglages", "Réglages", "reglages", "#8a86a6"],
 ]

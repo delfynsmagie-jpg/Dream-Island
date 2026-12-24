@@ -31,7 +31,7 @@ func _build() -> void:
 func _layout() -> void:
 	super()
 	if _purse:
-		_purse.text = "%d songes" % int(Jeu.state.songes)
+		_purse.text = "%d piécettes" % int(Jeu.state.songes)
 		_purse.reset_size()
 		_purse.position = Vector2(card.size.x - _purse.size.x - 100, 26)
 
@@ -57,12 +57,12 @@ func sheet(k: String) -> Dictionary:
 		l.append([Style.icon("valider"), "À toi", true, Style.MENTHE])
 		b.append(["Rouler avec", Style.LAVANDE, Vehicules.ICONS[tab], func() -> void: _choose_ride()])
 	elif mine:
-		l.append([Style.icon("songe"), "Repeindre : %d songes" % Vehicules.REPAINT, int(Jeu.state.songes) >= Vehicules.REPAINT, Color("#f7b531")])
+		l.append([Style.icon("songe"), "Repeindre : %d piécettes" % Vehicules.REPAINT, int(Jeu.state.songes) >= Vehicules.REPAINT, Color("#f7b531")])
 		b.append(["Choisir cette couleur", Style.PECHE, "palette", func() -> void: _buy(c), true, true])
 	elif lock > 0:
 		l.append([Style.icon("verrou"), "Disponible au niveau %d" % lock, false])
 	else:
-		l.append([Style.icon("songe"), "%d songes" % int(v.prix), int(Jeu.state.songes) >= int(v.prix), Color("#f7b531")])
+		l.append([Style.icon("songe"), "%d piécettes" % int(v.prix), int(Jeu.state.songes) >= int(v.prix), Color("#f7b531")])
 		b.append(["Acheter", Style.MENTHE, "songe", func() -> void: _buy(c), true, true])
 	return {"tex": picture(tab, c), "nom": v.nom, "desc": v.desc, "lignes": l, "boutons": b}
 

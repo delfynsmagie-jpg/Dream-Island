@@ -354,7 +354,13 @@ func start_building(b: String) -> void:
 	main.cam.dist = maxf(main.cam.dist, 18.5)      # un peu de recul pour voir où va le bâtiment
 	var r := snappedf(rad_to_deg(main.cam.yaw), 22.5)
 	# le fantôme se présente d'emblée sur une place libre, la plus proche possible
-	var c := main.batiments.suggest(b, Vector2(focus.global_position.x, focus.global_position.z), r)
+	var from := Vector2(focus.global_position.x, focus.global_position.z)
+	var c := main.batiments.suggest(b, from, r)
+	for turn: float in [45.0, -45.0, 90.0, -90.0, 180.0]:
+		if main.batiments.check(b, c.x, c.y, r) == "":
+			break
+		r += turn                        # pas de place dans ce sens : on essaie en tournant la maison
+		c = main.batiments.suggest(b, from, r)
 	ghost = {"genre": "batiment", "item": b, "x": c.x, "z": c.y, "r": r, "v": 0, "h": 0.0, "ok": false, "why": ""}
 	_dress()
 	_move_to(c)
@@ -609,11 +615,11 @@ func why() -> String:
 			return poses().check(ghost.item, ghost.x, ghost.z, ghost.r, id, ghost.h)
 		"batiment":
 			if id == "" and not _afford(cost_of(ghost.item)):
-				return "Il manque des songes ou des matériaux"
+				return Besoins.sentence(Besoins.rows(cost_of(ghost.item)))
 			return main.batiments.check(ghost.item, ghost.x, ghost.z, ghost.r, id)
 		"pont":
 			if id == "" and not _afford(Terrain.PONTS[ghost.item]):
-				return "Il manque des songes ou des matériaux"
+				return Besoins.sentence(Besoins.rows(Terrain.PONTS[ghost.item]))
 			var saved: Dictionary = {}
 			if id != "":
 				saved = Jeu.monde.ponts[id]
@@ -671,7 +677,7 @@ func _why_nature(id: String) -> String:
 
 
 static func cost_of(b: String) -> Dictionary:
-	return Db.batiments[b]
+	return Plans.cost(b)
 
 
 func _afford(c: Dictionary) -> bool:
@@ -753,9 +759,13 @@ func confirm() -> bool:
 			rec["v"] = ghost.v
 			if fresh:
 				rec["j"] = Clock.day if not Jeu.state.get("vitrine", false) else 0
+				if int(rec.j) > 0:
+					Ouvrages.begin(rec, Ouvrages.seconds_for(cost_of(ghost.item)))
 		"pont":
 			rec.merge(ghost.at, true)
 			rec["s"] = ghost.item
+			if fresh and not Jeu.state.get("vitrine", false):
+				Ouvrages.begin(rec, Ouvrages.seconds_for(Terrain.PONTS[ghost.item]))
 		"arbre":
 			if fresh:
 				rec = {"t": Db.items[ghost.item].arbre, "s": snappedf(randf_range(0.90, 1.08), 0.01), "j": Clock.day}
@@ -821,6 +831,8 @@ func confirm() -> bool:
 	var at := _node.global_position
 	if not main.inside:
 		main.fx.burst("poussiere", at + Vector3(0, 0.1, 0), 5)
+	if fresh and ghost.genre in ["batiment", "pont"] and rec.has("fin") and ui:
+		ui.say("Les travaux commencent ! Prêt dans %s" % Ouvrages.text(Ouvrages.left(rec)), 4.5)
 	if fresh and fence.is_empty():
 		Jeu.stat("poses")
 		if ghost.genre == "fleur":
@@ -1013,7 +1025,8 @@ func tap(screen: Vector2) -> void:
 
 
 func find_at(screen: Vector2) -> Array:
-	## Élément dont le dessin passe le plus près du doigt : [liste, numéro].
+	## Élément dont le dessin passe le plus près du doigt : [liste, numéro]. Seulement ce que l'on a posé soi-même, les
+	## bâtiments et les ponts : la verdure, les rochers et les lampadaires d'origine restent à leur place.
 	var cam := main.cam.cam
 	var best := []
 	var bd := [74.0]                     # un tableau : une fonction locale ne modifie pas une variable simple
@@ -1028,6 +1041,8 @@ func find_at(screen: Vector2) -> Array:
 			best.assign([list, id])
 	for id in P.store:
 		var o: Dictionary = P.store[id]
+		if o.get("fixe", false):
+			continue                     # mobilier d'origine : il fait partie de l'île
 		var it: Dictionary = Db.items[o.i]
 		var tr := P.transform_of(o)
 		if tr.origin.distance_to(cam.global_position) > 42.0:
@@ -1037,13 +1052,6 @@ func find_at(screen: Vector2) -> Array:
 		test.call("poses", id, tr.origin, top, minf(px, 60.0) * (0.35 if it.get("plat", false) else 0.8) + (10.0 if it.get("petit", false) else 0.0))
 	if main.inside:
 		return best
-	for list in ["arbres", "buissons", "rochers", "fleurs"]:
-		for id in Jeu.monde[list]:
-			var o: Dictionary = Jeu.monde[list][id]
-			var p := main.world.ground_pos(o.x, o.z)
-			if p.distance_to(cam.global_position) > 34.0:
-				continue
-			test.call(list, id, p, p + Vector3(0, {"arbres": 2.2, "buissons": 0.8, "rochers": 0.6, "fleurs": 0.35}[list], 0), 8.0)
 	for id in Jeu.monde.batiments:
 		if not main.batiments.nodes.has(id):
 			continue

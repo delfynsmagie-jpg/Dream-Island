@@ -1,9 +1,6 @@
-class_name Vitrine
 extends RefCounted
-## « Île vitrine » : une partie à part où tout est débloqué et construit, pour tout essayer sans attendre.
-## Elle vit dans son propre fichier et n'écrase jamais la vraie partie.
-
-const SLOT := "_vitrine"
+## L'île des essais : tout y est débloqué et construit. Elle sert aux tests et aux outils, jamais au jeu publié
+## (l'ancienne « île modèle » de l'écran titre, retirée en 0.8.1).
 
 ## pièces meublées : objet, x, z, angle, couleur, hauteur (au mur)
 const PIECES := {
@@ -26,7 +23,7 @@ static func prepare() -> void:
 	s.created = Time.get_datetime_string_from_system()
 	s.name = "Alix"
 	s.look = Avatar.default_look().merged({"skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3, "top": ["robe", 0], "hat": ["couronne", 0], "shoes": ["bottes", 0]}, true)
-	s.world = Db.read_json("res://data/vitrine.json")
+	s.world = Db.read_json("res://tests/vitrine.json")
 	Jeu._whole_numbers(s.world)
 	Jeu._fill(s.world, Monde.vide(1))
 	s.eclats = Jeu.threshold(Jeu.LEVEL_MAX)

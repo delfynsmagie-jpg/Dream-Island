@@ -26,7 +26,7 @@ func _build() -> void:
 		if i == 0 or data.r[i - 1][3] != r[3]:
 			rank = i
 		_list.add_child(_row(rank, r[0], r[1], r[2]))
-	_gain = Style.label(", ".join(data.gain.map(func(l: Array) -> String: return l[1])) + (" gagnés" if data.gain[0][1].contains("songes") else ""), 25, Style.NUIT_DOUX, Style.F_FORT)
+	_gain = Style.label(", ".join(data.gain.map(func(l: Array) -> String: return l[1])) + (" gagnées" if data.gain[0][1].contains("piécettes") else ""), 25, Style.NUIT_DOUX, Style.F_FORT)
 	_gain.mouse_filter = MOUSE_FILTER_IGNORE
 	body.add_child(_gain)
 	if games.main.share.hosting():

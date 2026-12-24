@@ -137,7 +137,7 @@ dialogues = {"aubin": {
         "deja": ["Encore un cadeau aujourd'hui ? Tu vas me faire rougir jusqu'au bout des oreilles."]},
     "dort": ["Zzz… encore cinq étoiles…", "Zzz… non, le nuage, il était à moi…", "Zzz… une tarte grande comme la lune…"],
 }, "panneau": "Falaise et Pierre d'aube : chemin de l'ouest.\nCamp d'Aubin : par le pont.\nPlage et ponton : tout droit vers le sud.",
-    "lettre": "Cher rêve éveillé,\n\nVoici ton île. Elle est petite, comme toutes les choses qui commencent.\n\nRamasse, plante ton regard partout, parle à Aubin, secoue les arbres (gentiment). Dans ta maison, l'armoire change de tenue et le lit change d'heure.\n\nRien ne presse, ici.\n\nLes gens des songes",
+    "lettre": "Cher rêve éveillé,\n\nVoici ton île. Elle est petite, comme toutes les choses qui commencent.\n\nRamasse, plante ton regard partout, parle à Aubin, secoue les arbres (gentiment). Dans ta maison, l'armoire change de tenue et le lit change d'heure.\n\nRien ne presse, ici.\n\nLes gens des rêves",
     "telescope": {"jour": ["Le ciel est trop bleu pour les étoiles. Par contre, tu vois très bien une mouette qui te regarde aussi.", "Au loin, une forme sur l'horizon… Une autre île ? Elle disparaît dans la brume."], "nuit": ["Une étoile filante ! Tu fais un vœu, tout bas.", "Tu comptes les étoiles jusqu'à cent douze. Puis tu recommences, pour le plaisir."]},
     "barque": "La barque se balance doucement. Les voyages vers d'autres îles arriveront plus tard dans l'aventure.",
     "pierre_dort": "L'étoile de pierre est tiède. Elle dort profondément. Aubin saurait peut-être la réveiller…"}

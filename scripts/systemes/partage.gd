@@ -4,7 +4,7 @@ extends Systeme
 ## Pas de compte, pas de serveur : les téléphones se parlent directement, en Wi-Fi ou par un partage de connexion.
 ##
 ## L'hôte garde son île et décide de tout ce qui la concerne (heure, habitants, ramassage, constructions).
-## Chaque ami garde son sac, ses songes et sa tenue sur son propre téléphone.
+## Chaque ami garde son sac, ses piécettes et sa tenue sur son propre téléphone.
 
 signal changed                       ## joueurs, droits ou étape de la connexion
 signal failed(text: String)
@@ -164,6 +164,7 @@ func close(text := "") -> void:
 		main.world.process_mode = Node.PROCESS_MODE_DISABLED
 	if was == "ami":
 		Clock.guided = false
+		Ouvrages.skew = 0.0
 		Clock.hour = float(Jeu.state.hour)
 		Clock.day = int(Jeu.state.day)
 	_tell()
@@ -618,7 +619,7 @@ func _send_island(id: int) -> void:
 	for k in _playing():
 		list.append([k, friends[k].nom, friends[k].look, int(friends[k].droit)])
 	link.send(id, Protocole.M.ILE, {"toi": id, "droit": int(f.droit), "graine": int(Jeu.monde.graine), "maire": String(Jeu.monde.get("maire", Jeu.state.name)), "hote": String(Jeu.state.name), "nom": f.nom,
-		"jour": Clock.day, "heure": Clock.hour, "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
+		"jour": Clock.day, "heure": Clock.hour, "instant": Ouvrages.now(), "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
 
 
 func _let_in(id: int) -> void:
@@ -848,6 +849,8 @@ func _receive_work(id: int, data: Variant) -> void:
 
 func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 	var right := int(f.droit)
+	if s == "poses" and _read(s).get(k) is Dictionary and _read(s)[k].has("fixe"):
+		return v is Dictionary and only_care(s, k, _read(s)[k], v)      # le mobilier d'origine ne bouge pour personne
 	if right >= Protocole.Droit.CONSTRUIRE:
 		return s in Rustine.CELLS or s == "champs" or s.begins_with("piece:") and Jeu.monde.maison.pieces.has(s.trim_prefix("piece:")) or s in ["arbres", "buissons", "rochers", "fleurs", "poses"]
 	if right < Protocole.Droit.RAMASSER or not v is Dictionary:
@@ -1328,6 +1331,8 @@ func _arrive(d: Dictionary) -> void:
 	Jeu.visite = w
 	Clock.guided = true
 	Clock.running = false
+	Ouvrages.skew = 0.0
+	Ouvrages.skew = Protocole.real(d.get("instant"), 0.0, 4.0e9, Ouvrages.now()) - Ouvrages.now()      # les chantiers suivent son horloge
 	Clock.day = Protocole.num(d.get("jour"), 1, 999999, 1)
 	Clock.hour = Protocole.real(d.get("heure"), 0.0, 23.99, 9.0)
 	main.player.visible = true

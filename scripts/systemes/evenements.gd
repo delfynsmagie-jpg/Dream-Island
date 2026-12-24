@@ -494,7 +494,7 @@ func _reward() -> void:
 	var l := []
 	if songes > 0:
 		Jeu.earn(songes)
-		l.append([Style.icon("songe"), "%d songes" % songes])
+		l.append([Style.icon("songe"), "%d piécettes" % songes])
 	if g.has("objet"):
 		var n := 2 if Db.items[g.objet].type != "meuble" else 1
 		Jeu.add_item(g.objet, n, true)

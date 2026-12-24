@@ -2307,14 +2307,14 @@
     "ATTENTION ! Ouf. J'ai freiné. J'allais à deux à l'heure !|surpris|surprise",
     "Ventôse ! Né d'un coup de vent de mars ! On m'a mis une carapace pour me calmer !|rieur",
     "Je vends tout ce qui roule. Trottinettes, vélos, rollers, skates. Une tortue sait ce que vaut une roue !|content|nod",
-    "Il me faut un garage. Le plan est dans ton mode construction, onglet « Bâtir ». Et après… vroum !|rieur|clap"
+    "Mon magasin, c'est La Tortue pressée. Passe choisir ta première machine. Et après… vroum !|rieur|clap"
    ],
    "attente": [
     "J'ai mis des roulettes à ma tente. Elle est partie sans moi ce matin.|gene",
     "Alors, ce garage ? Je chauffe ! Je chauffe sur place, mais je chauffe !|rieur"
    ],
    "emmenage": [
-    "Mon garage ! Il y a une ligne d'arrivée DANS le magasin !|rieur|happy",
+    "Tu as vu ? Il y a une ligne d'arrivée DANS le magasin !|rieur|happy",
     "Entre, choisis, essaie. Et on met un casque. Même pour rire.|content"
    ],
    "boutique": [
@@ -3055,7 +3055,7 @@
    "coeurs": 4,
    "titre": "Un paquet pour chacun",
    "propose": [
-    "Un cadeau, ça ne se compte pas en songes. Ça se compte en sourires.|content",
+    "Un cadeau, ça ne se compte pas en piécettes. Ça se compte en sourires.|content",
     "Offres-en huit. À qui tu veux. Et regarde bien leurs yeux.|content|nod"
    ],
    "objectif": {

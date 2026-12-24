@@ -5,7 +5,6 @@ extends Control
 signal start_new
 signal resume
 signal settings
-signal showcase
 signal local
 
 var _logo: TextureRect
@@ -57,12 +56,6 @@ func _ready() -> void:
 	else:
 		_add(n)
 		_add(l)
-	var v := Bouton.pill("Visiter l'île modèle", Color(Style.CREME, 0.92), "carte", 23)
-	v.name = "Vitrine"
-	v.ink = Style.NUIT
-	v.sound = "ui_valider"
-	v.pressed.connect(func() -> void: _leave(showcase))
-	_add(v)
 	_gear = Bouton.disc("reglages", 88)
 	_gear.sound = "ui_ouvrir"
 	_gear.pressed.connect(func() -> void: settings.emit())

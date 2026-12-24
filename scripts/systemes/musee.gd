@@ -93,7 +93,7 @@ static func give(id: String) -> bool:
 			Jeu.earn(int(s[1]))
 			var plan := Jeu.learn_from("musee:%d" % n)
 			var more := "\n\nJ'ajoute un vieux plan retrouvé dans les réserves : %s." % Db.item_name(plan).to_lower() if plan != "" else ""
-			Courrier.deliver("quasar", "%d pièces au musée" % n, "{nom},\n\n%s\n\nCi-joint, %d songes de la caisse aux curiosités.%s\n\nQuasar" % [s[3], int(s[1]), more], s[2])
+			Courrier.deliver("quasar", "%d pièces au musée" % n, "{nom},\n\n%s\n\nCi-joint, %d piécettes de la caisse aux curiosités.%s\n\nQuasar" % [s[3], int(s[1]), more], s[2])
 	return true
 
 

@@ -3,6 +3,8 @@ extends Node
 ## mode=chantier : la caméra de construction ; mode=pieces : toutes les pièces, caméra tournée au hasard ; mode=large : hauteurs et distances extrêmes
 ## godot --path . res://tools/dev/tour.tscn -- [vitrine=1] [pas=16] [part=0/2] [qualite=2] [jour=3] [temps=pluie] [heure=14] [dossier=/tmp/tour]
 
+const Vitrine := preload("res://tests/vitrine.gd")
+
 func _ready() -> void:
 	var o := {"vitrine": "0", "pas": "16", "part": "0/1", "qualite": "2", "jour": "3", "temps": "", "heure": "14", "dossier": "/tmp/tour", "graine": "1", "haut": "0.4", "loin": "8", "points": "", "ombres": "1", "mode": "", "ile": "", "sorte": "", "dedans": "0"}
 	for a in OS.get_cmdline_user_args():

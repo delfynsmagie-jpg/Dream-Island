@@ -27,7 +27,7 @@ func _ready() -> void:
 	Jeu.state = Jeu.new_state()
 	Jeu.state.eclats = Jeu.threshold(30)
 	Clock.day = 40
-	Jeu.state.world = Monde.nouveau(2026)
+	Jeu.state.world = Monde.nouveau(2026, true)
 	Jeu.state.world.nom = "Île vitrine"
 	_mount()
 	for p in PLAN:
@@ -48,7 +48,7 @@ func _ready() -> void:
 		var t := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
 		if not wm.connected(ba.threshold("maison"), t):
 			print("INACCESSIBLE ", b)
-	var f := FileAccess.open("res://data/vitrine.json", FileAccess.WRITE)
+	var f := FileAccess.open("res://tests/vitrine.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(w))
 	f.close()
 	get_tree().quit()

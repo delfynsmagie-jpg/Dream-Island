@@ -208,19 +208,19 @@
  },
  "batir_1": {
   "nom": "Un vrai village",
-  "desc": "Construire 3 bâtiments.",
+  "desc": "Bâtir 2 maisons de villageois.",
   "icone": "maison",
-  "mesure": "calc:batiments",
-  "n": 3,
+  "mesure": "calc:maisons",
+  "n": 2,
   "songes": 250,
   "titre": ""
  },
  "batir_2": {
   "nom": "Petite ville, grands chapeaux",
-  "desc": "Construire les 13 bâtiments.",
+  "desc": "Bâtir les 5 maisons de villageois.",
   "icone": "maison",
-  "mesure": "calc:batiments",
-  "n": 13,
+  "mesure": "calc:maisons",
+  "n": 5,
   "songes": 2000,
   "titre": "Bâtisseur"
  },
@@ -307,7 +307,7 @@
  },
  "songes_1": {
   "nom": "Tirelire",
-  "desc": "Gagner 5 000 songes en tout.",
+  "desc": "Gagner 5 000 piécettes en tout.",
   "icone": "songe",
   "mesure": "stat:songes_gagnes",
   "n": 5000,
@@ -315,13 +315,13 @@
   "titre": ""
  },
  "songes_2": {
-  "nom": "Matelas de songes",
-  "desc": "Gagner 50 000 songes en tout.",
+  "nom": "Matelas de piécettes",
+  "desc": "Gagner 50 000 piécettes en tout.",
   "icone": "songe",
   "mesure": "stat:songes_gagnes",
   "n": 50000,
   "songes": 1000,
-  "titre": "Riche en songes"
+  "titre": "Riche en piécettes"
  },
  "vente_1": {
   "nom": "Bon commerce",

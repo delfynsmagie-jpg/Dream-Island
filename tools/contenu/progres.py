@@ -34,8 +34,8 @@ s("recolte_1", "Les mains dans la terre", "Récolter 20 légumes.", "graine", "s
 s("recolte_2", "Panier débordant", "Récolter 200 légumes.", "graine", "stat:recoltes", 200, 600, "Main verte")
 s("fleur_1", "Une couleur nouvelle", "Voir naître une fleur croisée.", "fleur", "stat:croisements", 1, 120)
 s("fleur_2", "Arc-en-ciel de pétales", "Découvrir 20 couleurs de fleurs.", "fleur", "calc:fleurs", 20, 800, "Peintre de jardins")
-s("batir_1", "Un vrai village", "Construire 3 bâtiments.", "maison", "calc:batiments", 3, 250)
-s("batir_2", "Petite ville, grands chapeaux", "Construire les 13 bâtiments.", "maison", "calc:batiments", 13, 2000, "Bâtisseur")
+s("batir_1", "Un vrai village", "Bâtir 2 maisons de villageois.", "maison", "calc:maisons", 2, 250)
+s("batir_2", "Petite ville, grands chapeaux", "Bâtir les 5 maisons de villageois.", "maison", "calc:maisons", 5, 2000, "Bâtisseur")
 s("deco_1", "À ma façon", "Poser 25 objets.", "meuble", "stat:poses", 25, 120)
 s("deco_2", "Il y a de l'idée", "Poser 200 objets.", "meuble", "stat:poses", 200, 700, "Décorateur né")
 s("chemin_1", "Par ici", "Tracer 150 pas de chemin.", "chemin", "calc:chemins", 150, 200)
@@ -45,8 +45,8 @@ s("cuisine_1", "Ça sent bon", "Cuisiner 10 plats.", "manger", "stat:plats", 10,
 s("cuisine_2", "Toque étoilée", "Goûter les 16 plats de l'île.", "manger", "calc:plats", 16, 900, "Toque étoilée")
 s("maison_1", "Chez moi, en mieux", "Agrandir la maison jusqu'au niveau 4.", "cle", "calc:maison", 4, 250)
 s("maison_2", "De la cave au grenier", "Terminer tous les travaux de la maison.", "cle", "calc:maison", 8, 1500, "Propriétaire heureux")
-s("songes_1", "Tirelire", "Gagner 5 000 songes en tout.", "songe", "stat:songes_gagnes", 5000, 200)
-s("songes_2", "Matelas de songes", "Gagner 50 000 songes en tout.", "songe", "stat:songes_gagnes", 50000, 1000, "Riche en songes")
+s("songes_1", "Tirelire", "Gagner 5 000 piécettes en tout.", "songe", "stat:songes_gagnes", 5000, 200)
+s("songes_2", "Matelas de piécettes", "Gagner 50 000 piécettes en tout.", "songe", "stat:songes_gagnes", 50000, 1000, "Riche en piécettes")
 s("vente_1", "Bon commerce", "Vendre 100 objets.", "vendre", "stat:vendus", 100, 250)
 s("ami_1", "Un cœur plein", "Atteindre 5 cœurs avec un habitant.", "coeur", "calc:meilleur_ami", 5, 300)
 s("ami_2", "Tout le monde t'aime", "Atteindre 3 cœurs avec les dix habitants.", "coeur", "calc:amis3", 10, 1500, "Ami de tout le monde")
@@ -67,7 +67,7 @@ JOUR = [["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5
         ["fabriques", 1, 3, "Fabriquer {n} objet(s)", 2, "marteau"], ["poissons", 2, 4, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 2, 3, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 3, 6, "Récolter {n} légumes", 5, "graine"],
         ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"]]
 SEMAINE = [["picked", 50, 80, "Ramasser {n} trouvailles", 1, "main"], ["poissons", 12, 18, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 8, 12, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 18, 30, "Récolter {n} légumes", 5, "graine"],
-           ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} songes", 3, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
+           ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} piécettes", 3, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
 
 C = dict(
     poissons=dict(nom="Poissons", icone="poisson", type=["poisson"], gain=dict(songes=2000, objet="aquarium")),

@@ -3,7 +3,7 @@ extends Systeme
 ## Fouilles : chaque jour, la terre est grattée à quelques endroits. À la pelle, on y trouve des fossiles, des songes,
 ## des minerais. Le trou creusé reste ouvert jusqu'au lendemain, ou jusqu'à ce qu'on le rebouche.
 
-const PER_DAY := 4
+const PER_DAY := 8
 const WEIGHT := [48.0, 26.0, 11.0, 4.0]
 const HEAP := Vector3(0.66, 0.0, 0.10)          ## le petit tas de terre, à côté du trou (voir tools/art/creuse.py)
 
@@ -105,7 +105,7 @@ func spots(day: int) -> Array:
 		for z_ in main.reserved_spots():
 			ok = ok and p.distance_to(z_[0]) > float(z_[1]) + 0.3
 		for o in out:
-			ok = ok and p.distance_to(o[1]) > 9.0
+			ok = ok and p.distance_to(o[1]) > 7.0
 		if ok:
 			out.append([out.size(), p])
 	return out
@@ -224,16 +224,17 @@ static func _disc() -> ArrayMesh:
 static func treasure(rng: RandomNumberGenerator, known: Dictionary) -> Array:
 	## Ce qui dort sous la terre : [genre, identifiant, quantité]. Les fossiles encore inconnus sortent plus souvent.
 	var r := rng.randf()
-	if r < 0.72:
+	if r < 0.45:
 		var list := []
 		for id: String in Db.items:
 			if Db.items[id].type == "fossile":
 				list.append([id, WEIGHT[int(Db.items[id].rarete)] * (1.0 if known.has(id) else 1.9)])
 		return ["objet", Peche.pick(rng, list), 1]
-	if r < 0.84:
+	if r < 0.60:
 		return ["songes", "", 20 * rng.randi_range(4, 11)]
-	if r < 0.95:
-		return ["objet", ["minerai", "cristal", "argile"][rng.randi_range(0, 2)], rng.randi_range(1, 3)]
+	if r < 0.96:
+		var what: String = Pickups.draw(rng, [["argile", 38], ["minerai", 34], ["caillou", 18], ["cristal", 10]])
+		return ["objet", what, 1 if what == "cristal" else rng.randi_range(2, 4)]
 	return ["objet", "poussiere_etoile", 1]
 
 
@@ -304,7 +305,7 @@ func _dig(i: Interactable) -> void:
 		main.fx.burst("etoile", i.pos + Vector3(0, 0.3, 0), 14)
 		Son.play("songes", -3.0)
 		Jeu.earn(int(t[2]))
-		main.news.push("Un petit trésor !", Style.icon("songe"), [[null, "%d songes enfouis par une pie prévoyante" % int(t[2])]], Style.SOLEIL)
+		main.news.push("Un petit trésor !", Style.icon("songe"), [[null, "%d piécettes enfouies par une pie prévoyante" % int(t[2])]], Style.SOLEIL)
 		main.refresh_action()
 		main._free()
 		return

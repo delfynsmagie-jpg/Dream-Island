@@ -4,6 +4,8 @@ extends Node
 ## Une vue de huit nombres place la caméra librement : [x, y, z, vers x, y, z, heure, angle].
 ## plus='[["chez_caramel", x, z, angle, couleur], …]' ajoute des bâtiments, persos='[["caramel", x, z, angle], …]' des habitants.
 
+const Vitrine := preload("res://tests/vitrine.gd")
+
 func _ready() -> void:
 	var out := "/tmp/regard"
 	var views: Array = []

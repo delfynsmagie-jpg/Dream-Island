@@ -47,7 +47,7 @@ func _gift(l: int) -> void:
 	## Niveaux élevés : une vraie surprise arrive par la poste.
 	if SURPRISES.has(l):
 		var g: Array = SURPRISES[l]
-		Courrier.deliver("songes", "Niveau %d" % l, "Cher rêve éveillé,\n\n%s\n\nLes gens des songes" % g[2], g[0], int(g[1]))
+		Courrier.deliver("songes", "Niveau %d" % l, "Cher rêve éveillé,\n\n%s\n\nLes gens des rêves" % g[2], g[0], int(g[1]))
 
 
 # --- mesures --------------------------------------------------------------------------------------------------
@@ -67,6 +67,8 @@ static func value(m: String) -> int:
 			return _known_of("plat")
 		"fleurs":
 			return Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].has("fleur") and known(id)).size()
+		"maisons":
+			return Guide.houses()
 		"batiments":
 			return Jeu.state.world.batiments.values().filter(func(o: Dictionary) -> bool: return o.b != "maison").size()
 		"chemins":
@@ -124,7 +126,7 @@ func check_some(count: int) -> void:
 			Jeu.earn(int(s.songes))
 			Jeu.gain(10)
 			Son.play("succes", -5.0)
-			var l := [[Style.icon("songe"), "%d songes" % int(s.songes)]]
+			var l := [[Style.icon("songe"), "%d piécettes" % int(s.songes)]]
 			if s.titre != "":
 				l.append([Style.icon("profil"), "Nouveau titre : %s" % s.titre])
 			main.news.push("Succès : %s" % s.nom, Style.icon(s.icone), l, Style.SOLEIL)
@@ -137,7 +139,7 @@ func check_some(count: int) -> void:
 			Jeu.gain(35 if week else 9)
 			Jeu.stat("objectifs")
 			Son.play("quete", -6.0)
-			main.news.push(text_of(g), Style.icon("valider"), [[Style.icon("songe"), "%d songes" % (350 if week else 70)]], Style.MENTHE, 2.6)
+			main.news.push(text_of(g), Style.icon("valider"), [[Style.icon("songe"), "%d piécettes" % (350 if week else 70)]], Style.MENTHE, 2.6)
 			return
 
 
@@ -276,11 +278,11 @@ static func reputation() -> Dictionary:
 		decor[p.i] = int(decor.get(p.i, 0)) + 1
 	var kinds := decor.size()
 	var parts := {
-		"batiments": mini(130, value("calc:batiments") * 10),
-		"habitants": mini(100, Habitants.present().size() * 10),
+		"batiments": mini(130, 10 + Guide.houses() * 24),
+		"habitants": mini(100, 10 + Residents.count() * 18),
 		"decor": mini(120, w.poses.size()) + mini(60, kinds * 2),
 		"nature": mini(60, w.fleurs.size() / 5) + mini(40, w.arbres.size() / 3),
-		"chemins": mini(50, w.chemins.size() / 12) + mini(20, w.ponts.size() * 10),
+		"chemins": mini(50, maxi(0, w.chemins.size() - Db.village.chemins.size()) / 12) + mini(20, w.ponts.size() * 10),
 		"amitie": mini(100, Db.habitants.keys().reduce(func(a: int, h: String) -> int: return a + Jeu.hearts(h), 0) * 2),
 		"maison": int(w.maison.niveau) * 5,
 	}
@@ -288,7 +290,7 @@ static func reputation() -> Dictionary:
 	for k in parts:
 		sum += parts[k]
 	var tips := {
-		"batiments": "Un nouveau bâtiment ferait sensation.", "habitants": "De nouveaux voisins ne tarderont pas si tu gagnes des éclats.", "decor": "Varie les décorations : bancs, lampes, statues, clôtures.",
+		"batiments": "Une maison de plus pour un villageois ferait sensation.", "habitants": "Invite le visiteur de la semaine à rester : il lui faudra une maison.", "decor": "Varie les décorations : bancs, lampes, statues, clôtures.",
 		"nature": "Plante des fleurs et des arbres, l'île respirera mieux.", "chemins": "Des chemins bien tracés relieraient joliment les maisons.", "amitie": "Passe du temps avec les habitants, tout le monde le remarque.", "maison": "Ta maison aimerait quelques travaux.",
 	}
 	var full := {"batiments": 130.0, "habitants": 100.0, "decor": 180.0, "nature": 100.0, "chemins": 70.0, "amitie": 100.0, "maison": 40.0}

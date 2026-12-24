@@ -12,6 +12,7 @@ signal open_bag
 signal open_settings
 signal open_map
 signal open_book
+signal open_quests
 signal open_friends
 signal open_chat
 signal tapped(pos: Vector2)
@@ -61,8 +62,7 @@ var _toasts: VBoxContainer
 var banner: Annonce                  ## bandeau des nouvelles : les petits messages lui laissent la place
 var _hint: PanelContainer
 var _hint_text: Label
-var _goal: PanelContainer
-var _goal_text: Label
+var goal: Suivi                      ## l'étape en cours et ce qu'il manque ; on le touche pour ouvrir les quêtes
 var _fps: Label
 var _friends: Bouton                 ## joueurs présents, pendant une partie à plusieurs
 var _chat: Bouton
@@ -152,13 +152,10 @@ func _ready() -> void:
 	_hint.add_child(_hint_text)
 	_hint.modulate.a = 0.0
 	add_child(_hint)
-	_goal = PanelContainer.new()
-	_goal.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.62), 18, 11, 0))
-	_goal.mouse_filter = MOUSE_FILTER_IGNORE
-	_goal_text = Style.label("", 21, Color.WHITE, Style.F_FORT)
-	_goal.add_child(_goal_text)
-	_goal.visible = false
-	add_child(_goal)
+	goal = Suivi.new()
+	goal.name = "Suivi"
+	goal.pressed.connect(func() -> void: open_quests.emit())
+	add_child(goal)
 	_fps = Style.label("", 20, Color.WHITE, Style.F_FORT)
 	_fps.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	_fps.add_theme_constant_override("outline_size", 6)
@@ -354,8 +351,9 @@ func _layout() -> void:
 	_chat.position = _friends.position - Vector2(90, 0)
 	_place_purse()
 	_clock.position = Vector2(m.x, m.y)
-	_goal.position = Vector2(m.x + 2, m.y + 76)
-	_toasts.position = Vector2(m.x, m.y + 128)
+	goal.refit()
+	goal.position = Vector2(m.x, m.y + 78)
+	_toasts.position = Vector2(m.x, _under_goal())
 	_toasts.size = Vector2(420, 300)
 	_fps.position = Vector2(m.x + 4, h - m.w - 26)
 	_fps.visible = Settings.get_v("show_fps")
@@ -472,6 +470,9 @@ func toast(text: String, ic: Texture2D = null, col := Style.NUIT) -> void:
 		h.add_child(t)
 	var l := Style.label(text, 24, col, Style.F_FORT)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if Style.F_FORT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(24)).x > 600.0:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 600.0
 	h.add_child(l)
 	var sp := Control.new()
 	sp.custom_minimum_size.x = 6
@@ -513,10 +514,15 @@ func clear_hint() -> void:
 		_hint_tw.tween_property(_hint, "modulate:a", 0.0, 0.3)
 
 
-func set_goal(text: String) -> void:
-	_goal.visible = text != ""
-	_goal_text.text = text
-	_goal.reset_size()
+func set_goal(g: Dictionary, can_open := true) -> void:
+	goal.enabled = can_open
+	goal.visible = can_open or g.t != ""
+	goal.show_goal(g)
+
+
+func _under_goal() -> float:
+	## Les petits messages se rangent sous le rappel, quelle que soit sa hauteur.
+	return goal.position.y + goal.size.y + 10.0 if goal.visible else Style.safe_margins(self).y + 84.0
 
 
 func _process(delta: float) -> void:
@@ -525,7 +531,7 @@ func _process(delta: float) -> void:
 	modulate.a = _show
 	visible = _show > 0.01
 	if _toasts.get_child_count() > 0:
-		var top := Style.safe_margins(self).y + (232.0 if banner and banner.busy() else 128.0)
+		var top := maxf(_under_goal(), Style.safe_margins(self).y + 232.0 if banner and banner.busy() else 0.0)
 		_toasts.position.y = move_toward(_toasts.position.y, top, delta * 900.0)
 	_clock_text.text = Clock.label()
 	_sky_t -= delta

@@ -7,6 +7,7 @@ var text := ""
 var color := Style.LAVANDE
 var badge := 0
 var wide := true                     ## image à gauche ; sinon image au-dessus du titre
+var tone := Style.NUIT_DOUX          ## couleur de la petite ligne
 var on := true                       ## faux : possible à lire, mais pas à choisir
 
 
@@ -40,7 +41,10 @@ func _draw() -> void:
 		var y := r.position.y + (r.size.y - fs * 1.15 - lines) * 0.5 + fs * 0.92
 		draw_string(Style.F_TITRE, Vector2(x, y), title, HORIZONTAL_ALIGNMENT_LEFT, w, fs, ink)
 		if text != "":
-			draw_multiline_string(Style.F_TEXTE, Vector2(x, y + ts_ * 1.25), text, HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3, Color(Style.NUIT_DOUX, 1.0 if on else 0.6))
+			draw_multiline_string(Style.F_TEXTE, Vector2(x, y + ts_ * 1.25), text, HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3, Color(tone, 1.0 if on else 0.6))
+		if mark != "":
+			draw_circle(b.position + Vector2(8, 8), 17, Style.MENTHE if mark == "valider" else Style.CORAIL, true, -1, true)
+			draw_texture_rect(Style.icon(mark), Rect2(b.position + Vector2(-4, -4), Vector2(24, 24)), false, Color.WHITE)
 	else:
 		var fs := Style.ts(24)
 		var d := minf(r.size.y - fs * 1.4 - 26.0, 84.0)

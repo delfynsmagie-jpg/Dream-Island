@@ -328,7 +328,7 @@ func finish(id: String) -> bool:
 	var lines := []
 	if int(gain.get("songes", 0)) > 0:
 		Jeu.earn(int(gain.songes))
-		lines.append([Style.icon("songe"), "%d songes" % int(gain.songes)])
+		lines.append([Style.icon("songe"), "%d piécettes" % int(gain.songes)])
 	if gain.has("objet"):
 		Jeu.add_item(gain.objet, 1, true)
 		lines.append([Db.icon(gain.objet), Db.item_name(gain.objet)])

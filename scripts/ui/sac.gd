@@ -87,7 +87,7 @@ func _under(id: String, it: Dictionary) -> String:
 		return "Ne s'use jamais"
 	if it.type == "amelioration":
 		return "%d places" % int(it.sac)
-	var t := "Se vend %d songes" % int(it.valeur)
+	var t := "Se vend %d piécettes" % int(it.valeur)
 	if it.type == "plat" and it.has("effet"):
 		t = "%s, %d min" % [Effets.NOMS[it.effet[0]][0], int(it.effet[1])]
 	return t if Jeu.open("boutique") or it.type == "plat" else ""
@@ -106,7 +106,7 @@ func _open_bottle() -> void:
 	Son.play("bouchon", -4.0)
 	Jeu.stat("bouteilles")
 	var id := Jeu.learn_from("bouteille")
-	var text := "« Si tu lis ceci, c'est que la mer a bien travaillé. »\n\nIl n'y a rien d'autre, à part quelques songes, encore humides."
+	var text := "« Si tu lis ceci, c'est que la mer a bien travaillé. »\n\nIl n'y a rien d'autre, à part quelques piécettes, encore humides."
 	if id != "":
 		text = "%s\n\nRecette apprise : %s" % [Db.secretes[id].mot, Db.item_name(id)]
 		Son.play("succes", -5.0)

@@ -30,8 +30,8 @@ static func vide(graine: int) -> Dictionary:
 	}
 
 
-static func nouveau(graine: int) -> Dictionary:
-	## L'île du premier matin, telle qu'elle est sortie du rêve.
+static func nouveau(graine: int, nu := false) -> Dictionary:
+	## L'île du premier matin, telle qu'elle est sortie du rêve. « nu » : sans les magasins (pour les outils).
 	var L: Dictionary = Db.ile
 	var w := vide(graine)
 	for i in L.arbres.size():
@@ -55,12 +55,26 @@ static func nouveau(graine: int) -> Dictionary:
 			continue
 		w.fleurs["f%d" % i] = {"t": f.t, "c": int(f.c), "x": f.x, "z": f.z}
 	for m in MOBILIER:
-		poser(w.poses, w, m[0], m[1], m[2], m[3])
+		w.poses[poser(w.poses, w, m[0], m[1], m[2], m[3])]["fixe"] = 1
 	w.batiments["maison"] = {"b": "maison", "x": L.maison.x, "z": L.maison.z, "r": L.maison.rot, "j": 0}
+	if not nu:
+		_village(w)
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
 	for m in CHAMBRE:
 		poser(w.maison.pieces.salon.poses, w, m[0], m[1], m[2], m[3], m[4], m[5])
 	return w
+
+
+static func _village(w: Dictionary) -> void:
+	## Magasins, lieux publics et chemins qui y mènent ; la verdure leur laisse la place (voir tools/dev/batir_village.gd).
+	var V: Dictionary = Db.village
+	for l: String in V.partis:
+		for id: String in V.partis[l]:
+			w[l].erase(id)
+	for b: String in V.batiments:
+		w.batiments[b] = {"b": b, "x": V.batiments[b][0], "z": V.batiments[b][1], "r": V.batiments[b][2], "v": 0, "j": 0}
+	for k: String in V.chemins:
+		w.chemins[k] = int(V.chemins[k])
 
 
 static func agrandir(w: Dictionary) -> void:
@@ -73,11 +87,52 @@ static func agrandir(w: Dictionary) -> void:
 			var id := "%s%d" % [tag, i]
 			if t.t == "-":
 				w[k].erase(id)               # il poussait sur l'ancienne plage
+			elif i >= int(L.get("avant2", {}).get(k, 1 << 30)):
+				continue                     # ce qui est venu plus tard : voir enrichir()
 			elif i >= int(L.avant[k]):
 				w[k][id] = {"t": t.t, "c": int(t.c), "x": t.x, "z": t.z} if k == "fleurs" else {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
 			elif k == "rochers" and i >= int(L.avant[k]) - 4 and w[k].has(id) and Vector2(w[k][id].x, w[k][id].z).distance_to(Vector2(t.x, t.z)) < 6.0:
 				w[k][id].x = t.x
 				w[k][id].z = t.z
+
+
+static func enrichir(w: Dictionary) -> int:
+	## Une île d'avant l'abondance (0.8.1) reçoit des arbres, des buissons et des rochers à casser, là où la place est libre :
+	## rien ne pousse sur ce que le joueur a posé, bâti, tracé, cultivé ou remodelé. Rend le nombre de nouveaux venus.
+	var L: Dictionary = Db.ile
+	var busy := []                       # [x, z, rayon]
+	for id: String in w.batiments:
+		busy.append([w.batiments[id].x, w.batiments[id].z, 6.5])
+	for id: String in w.ponts:
+		busy.append([w.ponts[id].x, w.ponts[id].z, 4.0])
+	for id: String in w.poses:
+		busy.append([w.poses[id].x, w.poses[id].z, 1.5])
+	for l: Array in [["arbres", 1.9], ["buissons", 1.3], ["rochers", 1.3], ["fleurs", 0.8]]:
+		for id: String in w[l[0]]:
+			busy.append([w[l[0]][id].x, w[l[0]][id].z, l[1]])
+	for k: String in w.champs:
+		busy.append([float(k.get_slice(",", 0)), float(k.get_slice(",", 1)), 1.3])
+	for l: String in ["chemins", "relief", "eau"]:
+		for k: String in w[l]:
+			busy.append([float(k.get_slice(",", 0)) * float(L.pas) - float(L.taille) * 0.5, float(k.get_slice(",", 1)) * float(L.pas) - float(L.taille) * 0.5, 0.9])
+	var n := 0
+	for k: String in ["arbres", "buissons", "rochers"]:
+		for i in range(int(L.avant2[k]), L[k].size()):
+			var t: Dictionary = L[k][i]
+			var id := "%s%d" % [k.left(1), i]
+			if w[k].has(id) or busy.any(func(b: Array) -> bool: return Vector2(b[0], b[1]).distance_squared_to(Vector2(t.x, t.z)) < b[2] * b[2]):
+				continue
+			w[k][id] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
+			n += 1
+	return n
+
+
+static func fixer(w: Dictionary) -> void:
+	## Le mobilier d'origine, resté à sa place, fait partie de l'île : on ne le déplace plus par mégarde.
+	for id: String in w.poses:
+		var o: Dictionary = w.poses[id]
+		if MOBILIER.any(func(m: Array) -> bool: return m[0] == o.i and Vector2(m[1], m[2]).distance_to(Vector2(o.x, o.z)) < 0.05):
+			o["fixe"] = 1
 
 
 static func poser(liste: Dictionary, w: Dictionary, objet: String, x: float, z: float, r: float, v := 0, h := 0.0) -> String:

@@ -9,7 +9,7 @@ var _concert := false
 
 
 static func pay(songes: int) -> Array:
-	## Récompense d'une partie : les cinq premières de la journée rapportent des songes.
+	## Récompense d'une partie : les cinq premières de la journée rapportent des piécettes.
 	var r: Dictionary = Jeu.state.records
 	if int(r.get("jeux_jour", -1)) != Clock.day:
 		r["jeux_jour"] = Clock.day
@@ -19,7 +19,7 @@ static func pay(songes: int) -> Array:
 		return [[Style.icon("note"), "Pour le plaisir"]]
 	Jeu.earn(songes)
 	Jeu.gain(6)
-	return [[Style.icon("songe"), "%d songes" % songes]]
+	return [[Style.icon("songe"), "%d piécettes" % songes]]
 
 
 func menu(who: String) -> Array:
@@ -120,7 +120,7 @@ func _party() -> ChoixPanel:
 	var p := ChoixPanel.new("Organiser une fête", "Ce soir ou tout de suite, les habitants rappliquent sur la place. La fête dure trois heures de jeu.")
 	for id: String in PARTY:
 		var e: Dictionary = Db.evenements[id]
-		p.options.append([e.nom, "%d songes. %s" % [PARTY[id], e.desc.get_slice(".", 0) + "."], Evenements.ICONS.get(e.icone, e.icone), func() -> void: _throw(id)])
+		p.options.append([e.nom, "%d piécettes. %s" % [PARTY[id], e.desc.get_slice(".", 0) + "."], Evenements.ICONS.get(e.icone, e.icone), func() -> void: _throw(id)])
 	return p
 
 
@@ -130,7 +130,7 @@ func _throw(id: String) -> void:
 		return
 	if not Jeu.spend(PARTY[id]):
 		Son.play("refus", -6.0)
-		main.hud.toast("Il te manque des songes pour les lampions", Style.icon("songe"))
+		main.hud.toast("Il te manque des piécettes pour les lampions", Style.icon("songe"))
 		return
 	Jeu.stat("fetes_privees")
 	main.events.private_party(id)

@@ -147,6 +147,7 @@ func apply(h: float) -> void:
 	RenderingServer.global_shader_parameter_set("amb_ground", c.call(8))
 	RenderingServer.global_shader_parameter_set("rim_tint", (c.call(5) as Color).lerp(horizon, 0.5))
 	RenderingServer.global_shader_parameter_set("night", night)
+	Enseigne.dim(night)
 	sky_color = (c.call(1) as Color).lerp(horizon, 0.45)
 	sky_mat.set_shader_parameter("zenith", c.call(1))
 	sky_mat.set_shader_parameter("horizon", horizon)

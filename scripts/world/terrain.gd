@@ -25,7 +25,7 @@ const ETAGES: Array[float] = [1.25, 3.15, 5.05, 6.95]
 const STEEP := 3.4                   ## mètres de chute par mètre d'avancée : une falaise bien franche
 const COTE := 70                     ## on ne remodèle ni la plage ni les falaises de bord de mer (décimètres)
 const RETRAIT := 0.30                ## l'eau creusée affleure un peu sous l'herbe
-const PONTS := {"pont_bois": {"nom": "Pont de bois", "prix": 200, "mat": {"bois": 8}, "niv": 3}, "pont_pierre": {"nom": "Pont de pierre", "prix": 400, "mat": {"caillou": 18}, "niv": 4}, "pont_lune": {"nom": "Pont de lune", "prix": 1200, "mat": {"bois": 10, "cristal": 1}, "niv": 8}}
+const PONTS := {"pont_bois": {"nom": "Pont de bois", "prix": 200, "mat": {"bois": 8}, "niv": 3, "temps": 60}, "pont_pierre": {"nom": "Pont de pierre", "prix": 400, "mat": {"caillou": 18}, "niv": 4, "temps": 90}, "pont_lune": {"nom": "Pont de lune", "prix": 1200, "mat": {"bois": 10, "cristal": 1}, "niv": 8, "temps": 150}}
 
 var world: IslandWorld
 var walk: WalkMap
@@ -826,6 +826,12 @@ func put_bridge(id: String) -> void:
 	mi.transform = bridge_transform(o)
 	mi.layers = 1 | 2
 	add_child(mi)
+	if Ouvrages.left(o) > 0.0:
+		# en travaux : on voit où il passera, mais on ne traverse pas encore
+		mi.material_override = _draft_mat()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bridges[id] = {"node": mi, "shapes": [], "floor": null, "work": true}
+		return
 	var yaw := deg_to_rad(o.r)
 	var l := float(o.l)
 	var y := float(o.y)
@@ -838,13 +844,27 @@ func put_bridge(id: String) -> void:
 	bridges[id] = r
 
 
+static var _draft: StandardMaterial3D
+
+
+static func _draft_mat() -> StandardMaterial3D:
+	if _draft == null:
+		_draft = StandardMaterial3D.new()
+		_draft.vertex_color_use_as_albedo = true
+		_draft.albedo_color = Color(1.0, 0.95, 0.82, 0.48)
+		_draft.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_draft.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return _draft
+
+
 func _drop_bridge(id: String) -> void:
 	var r: Dictionary = bridges.get(id, {})
 	if r.is_empty():
 		return
 	for s in r.shapes:
 		walk.remove_shape(s)
-	walk.remove_floor(r.floor)
+	if r.floor != null:
+		walk.remove_floor(r.floor)
 	lights.drop("pont" + id)
 	r.node.queue_free()
 	bridges.erase(id)

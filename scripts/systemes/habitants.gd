@@ -1,10 +1,9 @@
 class_name Habitants
 extends Systeme
-## Les habitants : arrivées sous la tente, emménagements, journées inventées, présence derrière le comptoir.
+## Les habitants : visiteurs sous la tente, emménagements, journées inventées, présence derrière le comptoir.
 
 ## Les trois premières places sont pour les commerçants, la dernière pour le visiteur de la semaine.
 const TENTS := [[Vector2(-13.6, 25.4), 160.0], [Vector2(-3.2, 26.2), 195.0], [Vector2(-18.4, 21.8), 140.0], [Vector2(4.6, 25.2), 180.0]]
-const VISITORS_MAX := 2
 
 var all := {}                        ## identifiant -> Villager (Aubin compris)
 var inside_who: Voisin
@@ -25,7 +24,8 @@ static func order() -> Array:
 
 
 static func level_of(who: String) -> int:
-	return int(Db.batiments[Db.habitants[who].lieu].niv)
+	## Rang dans la liste : l'ordre où l'aventure les fait rencontrer.
+	return Quetes.ORDRE.find(Db.habitants[who].lieu)
 
 
 static func book() -> Dictionary:
@@ -257,12 +257,16 @@ func dress() -> void:
 
 func new_day() -> void:
 	dress()
-	# un bâtiment terminé accueille son habitant
+	welcome()
+	_t = 1.0
+
+
+func welcome() -> void:
+	## Un bâtiment terminé accueille son habitant.
 	for who: String in present():
 		var b: String = Db.habitants[who].lieu
 		if state(who) == "tente" and main.batiments.opened(b):
 			_move_in(who, b)
-	_t = 1.0
 
 
 func _move_in(who: String, b: String) -> void:
@@ -279,39 +283,6 @@ func _move_in(who: String, b: String) -> void:
 	main.walk.rebuild_area(v.tent, 4.0)
 	v.home = b
 	v.place_for_hour()
-
-
-func tick(delta: float) -> void:
-	_t -= delta
-	if _t > 0.0 or main.inside or main.chantier.active or not Jeu.visite.is_empty():
-		return
-	_t = 2.0
-	_arrivals()
-
-
-func _arrivals() -> void:
-	## Au niveau voulu, un visiteur débarque ; jamais plus de deux tentes à la fois.
-	var waiting := order().filter(func(w: String) -> bool: return state(w) == "tente")
-	if waiting.size() >= VISITORS_MAX or not Jeu.flag("rencontre_aubin") or Clock.is_between(21.0, 7.0):
-		return
-	for who: String in order():
-		if state(who) != "" or Jeu.level() < level_of(who):
-			continue
-		var used := waiting.map(func(w: String) -> int: return int(Jeu.state.habitants[w].get("tente", 0)))
-		var k := 0
-		while k in used:
-			k += 1
-		# si son bâtiment est déjà là (île vitrine), il s'installe tout de suite
-		var ready_: bool = main.batiments.opened(Db.habitants[who].lieu)
-		Jeu.state.habitants[who] = {"etat": "installe" if ready_ else "tente", "jour": Clock.day, "tente": k}
-		var v := _spawn(who)
-		Son.play("depart", -8.0)
-		if ready_:
-			continue
-		v.force_near(v.tent, Vector2(0.2, 1.0))
-		main.news.push("Quelqu'un débarque au ponton !", Style.icon("ancre"), [[null, "Une tente vient de se monter tout près."]], Style.CIEL)
-		main.save()
-		return
 
 
 # --- derrière le comptoir ------------------------------------------------------------------------------------
@@ -394,6 +365,10 @@ func _desk(r: Interieur, at: Vector3, yaw: float) -> void:
 	v.inter.radius = 2.35
 	v.inter.stand = _front(r, at, yaw)
 	r.inter.add(v.inter, true)
+	# son bureau porte aussi les dossiers : devant lui, on lui parle d'abord (toucher les dossiers les ouvre toujours)
+	for i: Interactable in r.inter.all():
+		if i.kind == "mairie":
+			i.priority = -3
 
 
 static func _front(r: Interieur, at: Vector3, yaw: float) -> Vector2:

@@ -126,12 +126,20 @@ func _arrive() -> void:
 	if _spot.get("rentre", false):
 		_vanish()
 		return
-	if _spot.has("siege"):
+	super()
+	_chat_t = 0.0
+
+
+func _begin_activity() -> void:
+	## S'asseoir demande un vrai siège, libre et toujours là. Sinon il reste debout : personne ne s'assied dans le vide.
+	if _spot.has("siege") and _seat.is_empty():
 		var a: Interactable = _spot.siege
-		if a.data.get("pris", null) == null and is_instance_valid(chief):
+		if a.enabled and a.data.get("pris", null) == null and not _gone(a) and is_instance_valid(chief):
 			_seat = {"inter": a}
 			a.data["pris"] = self
 			a.enabled = false
+		else:
+			_spot = {"p": [pos2().x, pos2().y], "face": [dir.x, dir.y], "anim": "idle", "expr": "content", "duree": [2, 5]}
 	super()
 	if not _seat.is_empty():
 		var at: Vector2 = _seat.inter.data.at
@@ -141,7 +149,21 @@ func _arrive() -> void:
 		rig.play_loop("sit", 0.3)
 	if _spot.has("outil"):
 		rig.hold_tool(_spot.outil)
-	_chat_t = 0.0
+
+
+static func _gone(a: Interactable) -> bool:
+	return a.data.get("parti", false) or a.data.get("en_main", false)
+
+
+func _stand() -> void:
+	## Son siège vient de disparaître : il se retrouve debout, les pieds sur l'herbe.
+	var at := pos2()
+	_leave_seat()
+	var q := walk.nearest_free(at)
+	_warp(Vector2(q) if q.x < 9000 and walk.blocked(at, 0.2) else at)
+	rig.play_loop("idle", 0.2)
+	if mode != Mode.TALKING:
+		mode = Mode.CHOOSING
 
 
 func _leave_seat() -> void:
@@ -219,6 +241,8 @@ func _process(delta: float) -> void:
 			_appear()
 			_slot = Moment.DEHORS
 		return
+	if not _seat.is_empty() and _gone(_seat.inter):
+		_stand()
 	# loin de la caméra, il continue sa journée sans être animé
 	var far := pos2().distance_to(player.pos2())
 	rig.visible = far < 58.0 and not aside

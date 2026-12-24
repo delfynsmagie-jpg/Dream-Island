@@ -87,7 +87,7 @@ func _ready() -> void:
 			if was.length() > 3_000_000:
 				ko += 1
 				log_line("ECHEC PARTIE ENORME %d" % was.length())
-	log_line("SINGE graine %d : %d gestes en %.0f s de jeu, jour %d, niveau %d, %d songes, %d objets poses, partie de %d Ko" % [seed_, acts, t, Clock.day, Jeu.level(), int(Jeu.state.songes), Jeu.monde.poses.size(), JSON.stringify(Jeu.state).length() / 1024])
+	log_line("SINGE graine %d : %d gestes en %.0f s de jeu, jour %d, niveau %d, %d piécettes, %d objets poses, partie de %d Ko" % [seed_, acts, t, Clock.day, Jeu.level(), int(Jeu.state.songes), Jeu.monde.poses.size(), JSON.stringify(Jeu.state).length() / 1024])
 	for k: String in _pressed:
 		if _pressed[k][0] == 0:
 			print("[bouton muet] %d fois : %s" % [_pressed[k][1], k])

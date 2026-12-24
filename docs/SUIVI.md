@@ -73,7 +73,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - L'hôte choisit ce que chacun peut faire : se promener, ramasser, ou construire avec la réserve de l'île. Il peut raccompagner ou bloquer un joueur. Le choix est retenu pour la fois suivante.
 - Phrases toutes faites, messages écrits filtrés (que l'on peut masquer), cadeaux, échanges en deux temps : un objet n'est jamais perdu ni doublé, même si la liaison se coupe.
 - Jouer ensemble : course à pied, course sur roues, chasse aux étoiles, concours de décoration avec une malle d'objets prêtés et des notes. Classement à la fin.
-- Coupure : le jeu retrouve l'île tout seul pendant vingt secondes, puis ramène l'ami chez lui. Chacun garde son sac, ses songes et sa partie.
+- Coupure : le jeu retrouve l'île tout seul pendant vingt secondes, puis ramène l'ami chez lui. Chacun garde son sac, ses piécettes et sa partie.
 
 **Finitions (phase 7)**
 - Mode photo : 14 poses et gestes, 10 expressions, 8 filtres, 5 cadres, caméra libre. Album de 80 photos, copie vers le téléphone à l'endroit choisi.

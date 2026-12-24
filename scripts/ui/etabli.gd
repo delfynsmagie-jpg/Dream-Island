@@ -1,11 +1,10 @@
 class_name EtabliPanel
 extends LivrePanel
-## Livre de recettes : fabriquer à l'établi, cuisiner aux fourneaux, agrandir la maison.
+## Livre de recettes : fabriquer à l'établi, cuisiner aux fourneaux.
 
 signal made(id: String, n: int)
-signal works(level: int)
 
-const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "cadre"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "cloture"], ["maison", "Maison", "maison"]]
+const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "cadre"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "cloture"]]
 const GROUPS := {"assise": "siege", "lit": "siege", "table": "table", "rangement": "table", "mobilier": "table", "cuisine": "table", "bain": "table", "lumiere": "lumiere", "cloture": "dehors", "nature": "dehors", "jeux": "jeux", "mur": "mur", "tapis": "mur"}
 
 var place := "etabli"
@@ -18,10 +17,11 @@ var _making := ""
 func _init(where := "etabli") -> void:
 	super({"etabli": "Établi", "cuisine": "Cuisine", "livre": "Livre de recettes"}[where], Vector2(1300, 670))
 	place = where
+	side_w = 400.0
 	if where == "cuisine":
 		tabs = [["cuisine", "Cuisine", "manger"]]
 	else:
-		tabs = TABS.filter(func(t: Array) -> bool: return t[0] != "maison" or (Jeu.open("maison2") and where == "etabli" and not Jeu.away()))
+		tabs = TABS.duplicate()
 		if where == "livre":
 			tabs.append(["cuisine", "Cuisine", "manger"])
 
@@ -39,8 +39,6 @@ static func group(id: String) -> String:
 
 
 func entries(t: String) -> Array:
-	if t == "maison":
-		return _house()
 	var out := []
 	var lv := Jeu.level()
 	for id: String in Db.recettes:
@@ -93,8 +91,6 @@ static func hint(id: String) -> String:
 
 
 func sheet(id: String) -> Dictionary:
-	if id.begins_with("travaux"):
-		return _works_sheet(int(id.trim_prefix("travaux")))
 	if Db.secretes.has(id) and not Jeu.knows(id):
 		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Recette secrète", "sous": Fiche.RARETE[Db.rarity_of(id)], "desc": hint(id)}
 	var it: Dictionary = Db.items[id]
@@ -116,7 +112,7 @@ func sheet(id: String) -> Dictionary:
 		var have := Jeu.stored(id)
 		under = "Style %s" % Db.styles[it.style].nom.to_lower() if it.get("style", "") != "" else ("Tu en as %d en réserve" % have if have > 0 else "")
 	elif it.type == "plat":
-		under = "%s, %d min" % [Effets.NOMS[it.effet[0]][0], int(it.effet[1])] if it.has("effet") else "Se vend %d songes" % int(it.valeur)
+		under = "%s, %d min" % [Effets.NOMS[it.effet[0]][0], int(it.effet[1])] if it.has("effet") else "Se vend %d piécettes" % int(it.valeur)
 	var lines := LivrePanel.need_lines(need)
 	if Db.rarity_of(id) > 0:
 		lines.append([Style.icon("etoile"), "Recette %s" % String(Fiche.RARETE[Db.rarity_of(id)]).to_lower(), true, [Style.NUIT_DOUX, Style.CIEL, Style.LAVANDE, Color("#f2b33d")][Db.rarity_of(id)]])
@@ -187,39 +183,3 @@ func close() -> void:
 		_busy = 0.001
 		_process(0.01)
 	super()
-
-
-# --- travaux de la maison -----------------------------------------------------------------------------
-
-func _house() -> Array:
-	var out := []
-	var now := int(Jeu.monde.maison.niveau)
-	for l in range(2, Plans.TRAVAUX.size()):
-		var t: Dictionary = Plans.TRAVAUX[l]
-		var ic: String = ["maison", "maison", "maison", "manger", "lit", "goutte", "livre", "descendre", "monter"][l]
-		out.append({"id": "travaux%d" % l, "tex": Style.icon(ic), "teinte": Style.MENTHE if l <= now else (Style.LAVANDE if l == now + 1 else Style.NUIT_DOUX), "verrou": l > now + 1, "cap": "Fait" if l <= now else ("" if l == now + 1 else "Ensuite")})
-	return out
-
-
-func _works_sheet(l: int) -> Dictionary:
-	var t: Dictionary = Plans.TRAVAUX[l]
-	var now := int(Jeu.monde.maison.niveau)
-	if l <= now:
-		return {"tex": Style.icon("valider"), "teinte": Style.MENTHE, "nom": t.nom, "desc": "Ces travaux sont terminés. Pousse la porte pour en profiter !"}
-	var lines := LivrePanel.need_lines(t.mat)
-	lines.push_front([Style.icon("songe"), "%d / %d songes" % [int(Jeu.state.songes), int(t.prix)], int(Jeu.state.songes) >= int(t.prix), Style.SOLEIL])
-	var ready_ := l == now + 1 and Jeu.level() >= int(t.niv)
-	var ok := ready_ and Jeu.has_all(t.mat) and int(Jeu.state.songes) >= int(t.prix)
-	var under := "Travaux précédents d'abord" if l > now + 1 else ("" if ready_ else "Au niveau %d" % int(t.niv))
-	return {"tex": Style.icon("maison"), "teinte": Style.LAVANDE, "nom": t.nom, "sous": under, "desc": "La maison grandit aussi vue de dehors. Tes meubles restent bien à leur place.", "lignes": lines,
-		"boutons": [["Commander les travaux", Style.MENTHE if ok else Color("#c9c3d8"), "marteau", func() -> void: _order(l, ok), true, true]]}
-
-
-func _order(l: int, ok: bool) -> void:
-	var t: Dictionary = Plans.TRAVAUX[l]
-	if not ok or not Jeu.has_all(t.mat) or not Jeu.spend(int(t.prix)):
-		Son.play("refus", -6.0)
-		return
-	Jeu.use_all(t.mat)
-	works.emit(l)
-	close()

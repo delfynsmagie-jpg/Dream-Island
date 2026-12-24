@@ -188,6 +188,8 @@ func put(id: String) -> void:
 	var tr := transform_of(p)
 	var h := float(it.h)
 	var reach := 34.0 if h < 0.5 else (55.0 if h < 1.2 else 95.0)
+	if it.has("assise"):
+		reach = maxf(reach, 66.0)        # on voit les habitants jusqu'à 58 m : leur siège ne doit pas disparaître avant eux
 	var e := lots.add(Modeles.item(p.i), material(), tr, custom_of(p.i, int(p.get("v", 0)), p.get("off", false)), reach, shadows and not it.get("plat", false))
 	_e[id] = e
 	if e.lot.clear == null and h > 0.25:
@@ -314,7 +316,8 @@ func take_away(id: String) -> void:
 		walk.remove_shape(s)
 		_mine.erase(s)
 	_shapes.erase(id)
-	for i in _acts.get(id, []):
+	for i: Interactable in _acts.get(id, []):
+		i.data["parti"] = true           # qui était assis dessus se relève
 		inter.remove(i)
 	_acts.erase(id)
 	if _extra.has(id):
@@ -348,6 +351,8 @@ func remove(id: String) -> Dictionary:
 
 func hide_one(id: String, on: bool) -> void:
 	lots.show_one(_e.get(id), not on)
+	for i: Interactable in _acts.get(id, []):
+		i.data["en_main"] = on           # soulevé en mode construction : personne n'y reste assis
 	if _extra.has(id):
 		_extra[id].visible = not on
 

@@ -1,0 +1,338 @@
+class_name Quetes
+extends RefCounted
+## Tout ce qu'il y a à faire, au même endroit : l'histoire d'Aubin, le chapitre en cours, les chantiers, les services
+## promis, les maisons à bâtir, la sienne et le prochain niveau. Chaque quête sait dire ce qu'il manque pour la suivante.
+## Une quête se nomme « genre:nom » : pierre, pas:hache, bat:musee, travaux:boutique, maison:3, mission:grisou_1, parler:grisou, niveau.
+
+
+const ORDRE := ["boutique", "garage", "port", "couture", "musee", "mairie", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "bibliotheque", "gare", "kiosque"]
+
+
+static func todo() -> Array:
+	## Quêtes ouvertes, de la plus utile à la plus lointaine.
+	var out := []
+	if Jeu.quest("pierre") in ["coquillages", "pomme", "toucher", "reveillee"]:
+		out.append("pierre")
+	elif not Jeu.flag("rencontre_aubin"):
+		out.append("rencontre")
+		return out
+	# le chapitre en cours : son étape d'abord, puis les autres étapes que l'on peut faire dans l'ordre que l'on veut
+	var step := Guide.next()
+	if step != "":
+		out.append("pas:" + step)
+		for s: String in Guide.CHAPITRES[Guide.chapter_of(step)][4]:
+			if s != step and not Guide.store().has(s):
+				out.append("pas:" + s)
+	for w: Dictionary in Ouvrages.current():
+		out.append("travaux:" + String(w.id))
+	for id: String in Missions.active():
+		out.append("mission:" + id)
+	for who: String in Db.habitants:
+		if Missions.status(who) == "propose":
+			out.append("parler:" + who)
+	for w: String in Residents.homeless():
+		out.append("bat:" + String(Db.habitants[w].lieu))
+	var l := int(Jeu.state.world.maison.niveau) + 1
+	if l < Plans.TRAVAUX.size() and not Jeu.state.world.maison.has("travaux") and step != "maison":
+		out.append("maison:%d" % l)
+	if Jeu.level() < Jeu.LEVEL_MAX:
+		out.append("niveau:%d" % (Jeu.level() + 1))
+	return out
+
+
+static func shops() -> Array:
+	## Magasins et lieux publics, dans l'ordre où l'aventure les fait découvrir.
+	return ORDRE.filter(func(b: String) -> bool: return built(b))
+
+
+static func built(b: String) -> bool:
+	return Jeu.state.world.batiments.values().any(func(o: Dictionary) -> bool: return o.b == b)
+
+
+# --- suivre une quête à l'écran --------------------------------------------------------------------------------
+
+static func followed() -> String:
+	## Quête choisie par le joueur, « » si elle est finie ou s'il laisse le jeu choisir.
+	var id: String = Jeu.state.get("suivi", "")
+	return id if id != "" and open_(id) else ""
+
+
+static func follow(id: String) -> void:
+	Jeu.state["suivi"] = id
+
+
+static func open_(id: String) -> bool:
+	## Cette quête a-t-elle encore un sens ?
+	var k := id.get_slice(":", 1)
+	match id.get_slice(":", 0):
+		"bat":
+			return Db.batiments.has(k) and not built(k)
+		"pas":
+			return Guide.PAS.has(k) and not Guide.store().has(k)
+		"maison":
+			return int(k) > int(Jeu.state.world.maison.niveau) and not Jeu.state.world.maison.has("travaux")
+		"mission":
+			return k in Missions.active()
+		"niveau":
+			return int(k) > Jeu.level()
+	return id in todo()
+
+
+static func main_one() -> String:
+	## Quête principale : celle que l'on a choisie, sinon la suite naturelle.
+	var f := followed()
+	if f != "":
+		return f
+	for id: String in todo():
+		if id.get_slice(":", 0) in ["rencontre", "pierre", "pas", "bat", "maison", "niveau"]:
+			return id
+	return ""
+
+
+static func goal() -> Dictionary:
+	## Rappel à l'écran : {t, besoins, note, plus}. « plus » est le service promis le plus avancé.
+	var id := main_one()
+	if id == "" or not Settings.get_v("guide") and followed() == "" and id not in ["pierre", "rencontre"]:
+		return {"t": "", "besoins": [], "plus": Missions.goal_text()}
+	var q := info(id)
+	var out := {"t": q.court if q.has("court") else q.nom, "besoins": q.besoins, "plus": ""}
+	if id.begins_with("pas:"):
+		var c := Guide.chapter_of(id.trim_prefix("pas:"))
+		out["sur"] = "Chapitre %d  ·  %d / %d" % [c + 1, Guide.chapter_done(c), Guide.CHAPITRES[c][4].size()]
+	if not id.begins_with("mission:"):
+		out.plus = Missions.goal_text()
+	if id.begins_with("bat:") or id.begins_with("pas:"):
+		if not q.besoins.is_empty() and Besoins.ready_(q.besoins) and not q.besoins.any(func(r: Dictionary) -> bool: return r.get("compte", false)):
+			out["note"] = "Tu as tout ce qu'il faut !"
+	return out
+
+
+# --- fiche d'une quête --------------------------------------------------------------------------------------------
+
+static func info(id: String) -> Dictionary:
+	## {tex, teinte, nom, court, sous, desc, besoins, gain, fait}
+	var k := id.get_slice(":", 1)
+	var q := {"tex": Style.icon("quete"), "teinte": Style.LAVANDE, "nom": "", "sous": "", "desc": "", "besoins": [], "gain": [], "fait": false}
+	match id.get_slice(":", 0):
+		"rencontre":
+			q.merge({"tex": CourrierPanel.face("aubin"), "nom": "Rencontrer Aubin", "desc": "Quelqu'un campe à l'est, de l'autre côté du pont. Va lui dire bonjour.", "sous": "Pour commencer"}, true)
+		"pierre":
+			q.merge({"tex": CourrierPanel.face("aubin"), "nom": stone(), "sous": "L'histoire d'Aubin", "desc": "La Pierre d'aube dort en haut de la falaise du nord. Aubin sait comment la réveiller."}, true)
+			if Jeu.quest("pierre") == "coquillages":
+				q.besoins = [{"id": "coquillages", "tex": Db.icon("coquillage_spirale"), "nom": "Coquillages", "a": mini(3, Dialogue.count_like("coquillage_*")), "n": 3, "teinte": Color.WHITE}]
+		"pas":
+			var p: Array = Guide.PAS[k]
+			var at := Guide.chapter_of(k)
+			q.merge({"tex": Guide.icon_of(k), "nom": p[0], "desc": p[1], "sous": "Chapitre %d : %s" % [at + 1, Guide.CHAPITRES[at][1]], "fait": Guide.store().has(k),
+				"gain": [[Style.icon("songe"), Besoins.coins(Guide.SONGES), true, Besoins.OR], [Style.icon("etoile"), "%d éclats" % Guide.ECLATS]]}, true)
+			q.teinte = Style.tint_of(q.tex)
+			q.besoins = step_needs(k)
+		"chapitre":
+			var c: Array = Guide.CHAPITRES[int(k)]
+			var n := Guide.chapter_done(int(k))
+			var list := PackedStringArray()
+			for p: String in c[4]:
+				list.append(String(Guide.PAS[p][0]) + (" : fait" if Guide.store().has(p) else ""))
+			q.merge({"tex": Style.icon(c[2]), "teinte": Style.LAVANDE if n < c[4].size() else Style.MENTHE, "nom": "Chapitre %d : %s" % [int(k) + 1, c[1]], "sous": "%d étape%s sur %d" % [n, "s" if n > 1 else "", c[4].size()], "fait": n == c[4].size(), "desc": "\n".join(list),
+				"gain": [[Style.icon("songe"), Besoins.coins(Guide.BONUS), true, Besoins.OR], [Db.icon(c[3][0]), "Cadeau : " + Db.item_name(c[3][0]).to_lower() + (" ×%d" % int(c[3][1]) if int(c[3][1]) > 1 else "")]]}, true)
+		"bat":
+			var b: Dictionary = Plans.cost(k)
+			var who: String = Db.batiments[k].tenancier
+			q.merge({"tex": Db.icon("bat_" + k), "teinte": Color.WHITE, "nom": "Bâtir la maison %s" % Style.de(Db.habitants[who].nom), "sous": "À demander à la mairie", "besoins": Besoins.rows(b), "fait": built(k),
+				"desc": "%s a fait ses cartons. Va voir Aubin à la mairie, de 7 h à 22 h, choisis « Je voudrais bâtir une maison », puis l'endroit." % Db.habitants[who].nom,
+				"gain": [[Style.icon("chrono"), "Durée des travaux : %s" % Ouvrages.text(Ouvrages.seconds_for(b))]]}, true)
+		"lieu":
+			var d: Dictionary = Db.batiments[k]
+			var h: Array = d.get("heures", [0, 24])
+			var now := is_open(k)
+			q.merge({"tex": Db.icon("bat_" + k), "teinte": Color.WHITE, "nom": d.nom, "sous": "Ouvert" if now else "Fermé pour l'instant", "ouvert": now, "desc": d.desc, "horaire": "À toute heure" if int(h[0]) == 0 and int(h[1]) == 24 else "De %d h à %s" % [int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % int(h[1])]}, true)
+			if d.get("tenancier", "") != "":
+				q["qui"] = d.tenancier
+		"travaux":
+			for w: Dictionary in Ouvrages.current():
+				if w.id == k:
+					q.merge({"tex": w.tex, "teinte": Style.tint_of(w.tex), "nom": w.nom, "sous": "Encore %s" % Ouvrages.text(w.reste), "desc": "Les travaux avancent tout seuls, même quand le jeu est fermé. " + Ouvrages.DORMIR, "reste": w.reste, "dur": w.dur, "prix": Ouvrages.rush_price(w), "at": w.at}, true)
+		"maison":
+			var t: Dictionary = Plans.TRAVAUX[int(k)]
+			q.merge({"tex": Style.icon("maison"), "teinte": Style.CORAIL, "nom": "Agrandir ta maison : %s" % String(t.nom).to_lower(), "sous": "Ta maison", "besoins": Besoins.rows(t),
+				"desc": "Va voir Aubin à la mairie, de 7 h à 22 h, et choisis « Je voudrais agrandir ma maison ».",
+				"gain": [[Style.icon("chrono"), "Durée des travaux : %s" % Ouvrages.text(Ouvrages.seconds_for(t))]]}, true)
+		"mission":
+			if k not in Missions.active():
+				return q
+			var who := Missions.who_of(k)
+			var ok := Missions.ready_(k)
+			q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": "%s : %s" % [Db.habitants[who].nom, Missions.title(k).to_lower()], "sous": "Service promis", "besoins": mission_needs(k),
+				"desc": "Tout est prêt : retourne voir %s." % Db.habitants[who].nom if ok else "Rien ne presse. %s attendra le temps qu'il faut." % Db.habitants[who].nom}, true)
+			var g := Missions.gain_of(k)
+			if int(g.get("songes", 0)) > 0:
+				q.gain.append([Style.icon("songe"), Besoins.coins(int(g.songes)), true, Besoins.OR])
+			if g.has("objet"):
+				q.gain.append([Db.icon(g.objet), Db.item_name(g.objet)])
+		"parler":
+			q.merge({"tex": CourrierPanel.face(k), "teinte": Color.WHITE, "nom": "%s a quelque chose à te demander" % Db.habitants[k].nom, "sous": "Un habitant t'attend", "desc": "Va lui parler et choisis « Je peux aider ? ». Il y a une récompense à la clé."}, true)
+		"niveau":
+			var l := int(k)
+			var a := Jeu.threshold(l - 1)
+			var gains := PackedStringArray()
+			for g: Dictionary in Db.niveaux[l - 1].gains:
+				gains.append(g.t)
+			q.merge({"tex": Style.icon("etoile"), "teinte": Color("#f2b33d"), "nom": "Passer au niveau %d" % l, "sous": Db.niveaux[l - 1].titre, "desc": "Ramasse, pêche, construis, rends service : tout rapporte des éclats.\n\n%s." % ". ".join(gains),
+				"besoins": [{"id": "eclats", "tex": Style.icon("etoile"), "nom": "Éclats", "a": clampi(int(Jeu.state.eclats) - a, 0, Jeu.threshold(l) - a), "n": Jeu.threshold(l) - a, "teinte": Color("#f2b33d")}]}, true)
+	return q
+
+
+static func is_open(b: String) -> bool:
+	var h: Array = Db.batiments[b].get("heures", [0, 24])
+	return Clock.is_between(float(h[0]), float(h[1]) if int(h[1]) < 24 else 24.0)
+
+
+static func stone() -> String:
+	match Jeu.quest("pierre"):
+		"coquillages":
+			var n := mini(3, Dialogue.count_like("coquillage_*"))
+			return "Trouver 3 coquillages sur la plage" if n < 3 else "Apporter les coquillages à Aubin"
+		"pomme":
+			return "Secouer un pommier pour faire tomber une pomme" if Jeu.count("pomme") == 0 else "Apporter la pomme d'étoile à Aubin"
+		"toucher":
+			return "Toucher l'étoile en haut de la falaise (chemin de l'ouest)"
+		"reveillee":
+			return "Annoncer la nouvelle à Aubin"
+	return ""
+
+
+static func step_needs(k: String) -> Array:
+	## Ce que demande une étape, et ce que l'on a déjà.
+	if Guide.store().has(k):
+		return []
+	match k:
+		"hache", "pioche", "canne", "filet", "pelle":
+			return Besoins.rows({"mat": Db.recettes[k].mat})
+		"bois":
+			return Besoins.rows({"outil": "hache"})
+		"roche":
+			return Besoins.rows({"outil": "pioche"})
+		"poisson":
+			return Besoins.rows({"outil": "canne"})
+		"insecte":
+			return Besoins.rows({"outil": "filet"})
+		"fouille":
+			return Besoins.rows({"outil": "pelle"})
+		"vendre":
+			return [_count("vendu", "vendre", "Vendus", Guide._stat("vendus"), 3)]
+		"rouler":
+			return [_count("roule", "trottinette", "Mètres", Guide._stat("roule"), 200)]
+		"don":
+			return [_count("don", "musee", "Pièces offertes", Jeu.state.musee.size(), 5)]
+		"meubler":
+			return [_count("meuble", "meuble", "Meubles posés", Guide.furnished(), 3)]
+		"trois_voisins":
+			return [_count("voisins", "tete", "Villageois logés", Guide.houses(), 3)]
+		"meuble", "vetement", "graine", "gouter", "materiau", "achat_port":
+			return cheapest({"meuble": "boutique", "vetement": "couture", "graine": "jardinerie", "gouter": "cafe", "materiau": "atelier", "achat_port": "port"}[k])
+		"vehicule":
+			var best := {}
+			for v: String in Db.vehicules:
+				if best.is_empty() or int(Db.vehicules[v].prix) < int(best.prix):
+					best = {"prix": int(Db.vehicules[v].prix), "niv": int(Db.vehicules[v].niv)}
+			return Besoins.rows(best)
+		"maison":
+			return Besoins.rows(Plans.TRAVAUX[2])
+		"maison_voisin":
+			return Besoins.rows(Plans.MAISONS[0])
+		"semer":
+			return Besoins.rows({"niv": int(Db.cles.potager), "outil": "pelle"})
+		"pont":
+			return Besoins.rows(Terrain.PONTS.pont_bois)
+		"cuisiner":
+			var out := Besoins.rows({"niv": int(Db.cles.cuisine)})
+			if int(Jeu.state.world.maison.niveau) < 3:
+				out.append(_count("cuisine", "manger", "Cuisine", 0, 1))
+			return out
+		"voyage":
+			return Besoins.rows({"niv": int(Db.cles.voyages), "mat": {"perle_reve": 1}})
+	return []
+
+
+static func _count(id: String, ic: String, nom: String, a: int, n: int) -> Dictionary:
+	return {"id": id, "tex": Style.icon(ic), "nom": nom, "a": mini(a, n), "n": n, "teinte": Style.LAVANDE, "compte": true}
+
+
+static func cheapest(shop: String) -> Array:
+	## L'article le moins cher du jour : de quoi savoir si l'on a assez de piécettes.
+	var best := 1 << 30
+	for s: Dictionary in Commerce.today(shop):
+		if int(s.reste) > 0 and not s.get("deja", false):
+			best = mini(best, int(s.prix))
+	return Besoins.rows({"prix": best}) if best < 1 << 30 else []
+
+
+static func mission_needs(id: String) -> Array:
+	var g := Missions.goal_of(id)
+	var items: Array = g.get("apporter", {}).keys()
+	var out := []
+	var n := 0
+	for p: Array in Missions.progress(id):
+		var it: String = items[n] if n < items.size() else ""
+		out.append({"id": it if it != "" else "fait", "tex": p[0], "nom": p[1], "a": int(p[2]), "n": int(p[3]), "teinte": Style.tint_of(p[0])})
+		n += 1
+	return out
+
+
+static func place(id: String, main: Main) -> Vector2:
+	## Où aller pour cette quête ; INF si elle se fait n'importe où.
+	var k := id.get_slice(":", 1)
+	var L := main.data.layout
+	match id.get_slice(":", 0):
+		"rencontre":
+			return main.aubin.pos2()
+		"pierre":
+			return Vector2(L.belvedere.x, L.belvedere.z) if Jeu.quest("pierre") == "toucher" else (main.aubin.pos2() if Jeu.quest("pierre") == "reveillee" or Jeu.quest("pierre") == "coquillages" and Dialogue.count_like("coquillage_*") >= 3 or Jeu.quest("pierre") == "pomme" and Jeu.count("pomme") > 0 else Vector2.INF)
+		"travaux":
+			for w: Dictionary in Ouvrages.current():
+				if w.id == k:
+					return w.at
+		"maison", "bat":
+			return main.batiments.threshold("mairie")
+		"mission", "parler":
+			var who := Missions.who_of(k) if id.begins_with("mission:") else k
+			if id.begins_with("mission:") and not Missions.ready_(k):
+				return Vector2.INF
+			var v: Villager = main.folk.all.get(who)
+			return v.pos2() if v != null and v.global_position.x < 300.0 else main.batiments.threshold(Db.habitants[who].lieu)
+		"lieu":
+			return main.batiments.threshold(k)
+		"pas":
+			var where: String = Guide.PAS[k][3]
+			match where:
+				"":
+					return Vector2.INF
+				"etabli":
+					return bench(main)
+				"visiteur":
+					var w := Residents.visitor()
+					return main.folk.all[w].pos2() if w != "" and main.folk.all.has(w) else Vector2.INF
+				"fouille":
+					var best := Vector2.INF
+					for m: Array in main.digs._marks.values():
+						if best == Vector2.INF or main.player.pos2().distance_to(m[3]) < main.player.pos2().distance_to(best):
+							best = m[3]
+					return best
+			if k.begins_with("voir_"):
+				# le commerçant se promène peut-être : on le montre, lui, plutôt que sa porte
+				var v: Villager = main.folk.all.get(Habitants.keeper(where))
+				if v is Voisin and v.visible and not (v as Voisin).away and v.global_position.x < 300.0:
+					return v.pos2()
+			return main.batiments.threshold(where)
+	return Vector2.INF
+
+
+static func bench(main: Main) -> Vector2:
+	## L'établi le plus proche.
+	var best := Vector2.INF
+	for id: String in Jeu.monde.poses:
+		var o: Dictionary = Jeu.monde.poses[id]
+		var p := Vector2(o.x, o.z)
+		if o.i == "etabli" and (best == Vector2.INF or main.batiments.door.distance_to(p) < main.batiments.door.distance_to(best)):
+			best = p
+	return best

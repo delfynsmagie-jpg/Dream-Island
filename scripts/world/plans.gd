@@ -12,7 +12,7 @@ const PIECES := {
 	"cave": {"nom": "Cave", "niveau": 7, "de": "salon", "a": 276.0, "porte": "escalier_bas", "icone": "descendre", "papier": 14, "sol": 11},
 	"grenier": {"nom": "Grenier", "niveau": 8, "de": "salon", "a": 84.0, "porte": "escalier_haut", "icone": "monter", "papier": 17, "sol": 0},
 }
-## agrandissements proposés par Kaki : niveau de maison -> songes, matériaux, niveau d'île, texte
+## agrandissements demandés à la mairie : niveau de maison -> piécettes, matériaux, niveau d'île, texte
 const TRAVAUX := [
 	{}, {},
 	{"nom": "Un salon plus grand", "prix": 250, "mat": {"bois": 8, "caillou": 6}, "niv": 2},
@@ -23,6 +23,25 @@ const TRAVAUX := [
 	{"nom": "Une cave", "prix": 1600, "mat": {"caillou": 26, "bois": 12}, "niv": 7},
 	{"nom": "Un grenier", "prix": 2000, "mat": {"bois": 28, "cristal": 1}, "niv": 8},
 ]
+
+
+## maisons des villageois, demandées à la mairie : la première est à portée de tous, les suivantes un peu plus chères
+const MAISONS := [
+	{"prix": 100, "mat": {"bois": 6, "caillou": 4}, "temps": 120},
+	{"prix": 200, "mat": {"bois": 10, "caillou": 8}, "temps": 180},
+	{"prix": 350, "mat": {"bois": 14, "caillou": 10, "argile": 4}, "temps": 240},
+	{"prix": 500, "mat": {"bois": 18, "caillou": 14, "argile": 8}, "temps": 300},
+	{"prix": 700, "mat": {"bois": 22, "caillou": 18, "minerai": 4}, "temps": 420},
+]
+
+
+static func cost(b: String) -> Dictionary:
+	## Ce que demande un bâtiment : {nom, niv, prix, mat, temps}. Pour une maison, cela dépend de celles déjà posées.
+	var d: Dictionary = Db.batiments[b]
+	if not d.get("voisin", false):
+		return d
+	var n: int = Jeu.monde.batiments.values().filter(func(o: Dictionary) -> bool: return o.b != b and Db.batiments[o.b].get("voisin", false)).size()
+	return {"nom": d.nom, "niv": 1}.merged(MAISONS[mini(n, MAISONS.size() - 1)])
 
 
 static func of(lieu: String) -> Dictionary:

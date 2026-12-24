@@ -83,7 +83,7 @@
    "bois": 16,
    "caillou": 14
   },
-  "desc": "Kaki y agrandit les maisons et invente des choses qui tiennent debout.",
+  "desc": "Kaki y vend des matériaux et invente des choses qui tiennent debout.",
   "heures": [
    8,
    19
@@ -146,17 +146,16 @@
   "article": "la",
   "chapeau": "haut-de-forme",
   "tenancier": "aubin",
-  "niv": 8,
-  "prix": 1800,
+  "niv": 2,
+  "prix": 250,
   "mat": {
-   "caillou": 24,
-   "bois": 18,
-   "minerai": 4
+   "bois": 8,
+   "caillou": 8
   },
   "desc": "Le bureau d'Aubin. Les dossiers y sont rangés par couleur de ciel.",
   "heures": [
-   8,
-   18
+   7,
+   22
   ]
  },
  "salle_fetes": {

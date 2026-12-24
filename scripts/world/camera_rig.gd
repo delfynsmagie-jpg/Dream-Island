@@ -4,6 +4,7 @@ extends Node3D
 
 const PITCH_MIN := 0.10
 const PITCH_MAX := 1.12
+const WALK := 7.6                    ## en promenade ; le joueur règle ensuite avec deux doigts
 const DIST_MIN := 3.4
 const DIST_MAX := 14.0
 const IN_DIST := 3.9                 ## dans une pièce : distance du personnage, pour une petite pièce et un écran large
@@ -14,7 +15,7 @@ var target: Node3D
 var walk: WalkMap
 var yaw := 0.35
 var pitch := 0.42
-var dist := 7.6
+var dist := WALK
 var height_off := 0.78
 var indoor := false                 ## pièce : angle limité, la caméra vise entre la pièce et le joueur
 var room_center := Vector3.ZERO
@@ -29,7 +30,7 @@ var _aside := false                 ## des passants se sont effacés pour ne pas
 var _focus := Vector3.ZERO
 var _yaw := 0.35
 var _pitch := 0.42
-var _dist := 7.6
+var _dist := WALK
 var _shot := {}                ## plan imposé (dialogue) : {pos, at, fov}
 var _k := 0.0
 var _fov := 42.0

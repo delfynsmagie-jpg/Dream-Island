@@ -1,0 +1,199 @@
+class_name Besoins
+extends RefCounted
+## Ce qu'il faut pour construire ou fabriquer quelque chose, ce que l'on a déjà, ce qu'il manque, et où le trouver.
+## Une seule façon de l'écrire pour l'établi, le mode construction, les quêtes et le rappel à l'écran.
+
+const OR := Color("#f7b531")
+## au singulier, au pluriel
+const NOMS := {
+	"bois": ["bûche", "bûches"], "branche": ["branche", "branches"], "caillou": ["caillou", "cailloux"], "fibre": ["fibre d'herbe", "fibres d'herbe"],
+	"argile": ["motte d'argile", "mottes d'argile"], "minerai": ["minerai", "minerais"], "cristal": ["cristal de rêve", "cristaux de rêve"],
+	"poussiere_etoile": ["poussière d'étoile", "poussières d'étoile"], "songes": ["piécette", "piécettes"], "engrais": ["engrais", "engrais"],
+	"flocon": ["flocon", "flocons"], "coquillage_nacre": ["coquillage de nacre", "coquillages de nacre"], "champignon": ["champignon", "champignons"],
+	"@poisson": ["poisson au choix", "poissons au choix"], "@fruit": ["fruit au choix", "fruits au choix"], "@fleur": ["fleur au choix", "fleurs au choix"], "@legume": ["légume au choix", "légumes au choix"], "@insecte": ["insecte au choix", "insectes au choix"],
+}
+const SORTES := {"@poisson": "poisson", "@fruit": "pomme", "@fleur": "fleur", "@legume": "graine", "@insecte": "insecte"}
+
+
+static func some(id: String, n: int) -> String:
+	## « 3 bûches », « 1 caillou », « 2 × noix de coco ».
+	if NOMS.has(id):
+		return "%d %s" % [n, NOMS[id][1 if n > 1 else 0]]
+	return "%d × %s" % [n, Db.item_name(id).to_lower()] if n > 1 else "1 %s" % Db.item_name(id).to_lower()
+
+
+static func coins(n: int) -> String:
+	return some("songes", n)
+
+
+static func rows(c: Dictionary) -> Array:
+	## Coût {niv, outil, mat, prix} -> [{id, tex, nom, a, n, teinte}, …]. Le niveau et l'outil ne sont cités que s'ils manquent.
+	var out := []
+	if int(c.get("niv", 0)) > Jeu.level():
+		out.append({"id": "niv", "tex": Style.icon("etoile"), "nom": "Niveau", "a": Jeu.level(), "n": int(c.niv), "teinte": Style.LAVANDE})
+	if c.has("outil") and not Jeu.has_tool(c.outil):
+		out.append({"id": "outil:" + String(c.outil), "tex": Db.icon(c.outil), "nom": Db.item_name(c.outil), "a": 0, "n": 1, "teinte": Color.WHITE})
+	for m: String in c.get("mat", {}):
+		out.append({"id": m, "tex": Style.icon(SORTES[m]) if SORTES.has(m) else Db.icon(m), "nom": _title(m), "a": Jeu.total(m), "n": int(c.mat[m]), "teinte": Style.LAVANDE if SORTES.has(m) else Color.WHITE})
+	if int(c.get("prix", 0)) > 0:
+		out.append({"id": "songes", "tex": Style.icon("songe"), "nom": "Piécettes", "a": int(Jeu.state.songes), "n": int(c.prix), "teinte": OR})
+	return out
+
+
+static func _title(m: String) -> String:
+	if NOMS.has(m) and m.begins_with("@"):
+		return String(NOMS[m][0]).left(1).to_upper() + String(NOMS[m][0]).substr(1)
+	return Db.item_name(m)
+
+
+static func ready_(list: Array) -> bool:
+	return list.all(func(r: Dictionary) -> bool: return r.a >= r.n)
+
+
+static func sentence(list: Array) -> String:
+	## « Il te manque 3 bûches, 2 cailloux et 50 piécettes », ou « » si tout est là.
+	var lack := PackedStringArray()
+	var lv := 0
+	for r: Dictionary in list:
+		if r.a >= r.n:
+			continue
+		if r.id == "niv":
+			lv = r.n
+		elif String(r.id).begins_with("outil:"):
+			lack.append(Db.with_article(String(r.id).trim_prefix("outil:")))
+		else:
+			lack.append(some(r.id, int(r.n) - int(r.a)) if NOMS.has(r.id) or Db.items.has(r.id) else "%d × %s" % [int(r.n) - int(r.a), String(r.nom).to_lower()])
+	var t := ""
+	if not lack.is_empty():
+		t = "Il te manque " + (lack[0] if lack.size() == 1 else ", ".join(lack.slice(0, -1)) + " et " + lack[-1])
+	if lv > 0:
+		t = "Il faut le niveau %d" % lv if t == "" else "Il faut le niveau %d. %s" % [lv, t]
+	return t
+
+
+static func lines(list: Array) -> Array:
+	## Lignes pour une fiche : [[image, texte, ok, teinte, « il en manque 3 : où les trouver »], …].
+	var out := []
+	for r: Dictionary in list:
+		var ok: bool = r.a >= r.n
+		var hint := ""
+		if not ok:
+			var w := where(r.id)
+			if r.id == "niv":
+				hint = w
+			elif String(r.id).begins_with("outil:"):
+				hint = "Il te le manque. " + w
+			else:
+				hint = "Il en manque %d%s" % [int(r.n) - int(r.a), " : " + w if w != "" else ""]
+		out.append([r.tex, "%s  %d / %d" % [r.nom, r.a, r.n], ok, r.teinte, hint])
+	return out
+
+
+static func where(id: String) -> String:
+	## Où trouver ce qui manque, selon ce que le joueur sait déjà faire.
+	match id:
+		"niv":
+			var need := Jeu.threshold(Jeu.level() + 1) - int(Jeu.state.eclats)
+			return "encore %d éclat%s pour le niveau %d. Ramasse, pêche, construis, rends service : tout en rapporte" % [need, "s" if need > 1 else "", Jeu.level() + 1]
+		"songes":
+			return "vends tes trouvailles à la Boutique, rends service, creuse la terre grattée" if _has("boutique") else "suis les quêtes, rends service aux habitants, creuse la terre grattée"
+		"bois":
+			return "approche-toi d'un arbre, puis « Couper du bois »" if Jeu.has_tool("hache") else "fabrique d'abord une hache à l'établi, puis coupe du bois aux arbres"
+		"branche":
+			return "par terre au pied des arbres, ou secoue-les"
+		"caillou":
+			return "par terre au pied des rochers, ou casse-les à la pioche" if Jeu.has_tool("pioche") else "par terre au pied des rochers. Avec une pioche, tu pourras aussi les casser"
+		"fibre":
+			return "fouille les buissons, regarde dans l'herbe"
+		"argile":
+			return "au pied des rochers, ou sous la terre grattée, à la pelle"
+		"minerai":
+			return "casse des rochers à la pioche" if Jeu.has_tool("pioche") else "fabrique une pioche à l'établi, puis casse des rochers"
+		"cristal":
+			return "il se cache dans les rochers et sous la terre grattée. Il est rare" + (" ; Kaki en vend à l'Atelier" if _has("atelier") else "")
+		"poussiere_etoile":
+			return "la nuit, secoue un arbre où tourne une étoile"
+		"flocon":
+			return "l'hiver, quand il neige"
+		"champignon":
+			return "à l'ombre des sapins"
+		"pomme_de_pin":
+			return "secoue les sapins"
+		"engrais":
+			return "à la Jardinerie, ou fabrique-le à l'établi"
+		"@fruit":
+			return "secoue les arbres"
+		"@poisson":
+			return "va pêcher"
+		"@insecte":
+			return "attrape-les au filet"
+		"@fleur":
+			return "cueille-les dans l'herbe"
+		"@legume":
+			return "sème et récolte au potager"
+	if id.begins_with("outil:"):
+		return "Fabrique-le à l'établi, devant ta maison"
+	var it: Dictionary = Db.items.get(id, {})
+	match it.get("type", ""):
+		"fruit":
+			return "secoue les arbres" if Nature.FRUIT.values().has(id) or id == "cerise" else "sème et récolte au potager"
+		"legume":
+			return "sème et récolte au potager"
+		"plage":
+			return "sur la plage, au bord de l'eau"
+		"fleur":
+			return "cueille-les dans l'herbe"
+		"poisson":
+			return "va pêcher"
+		"insecte":
+			return "attrape-le au filet"
+		"fossile":
+			return "creuse la terre grattée"
+		"plat":
+			return "cuisine-le aux fourneaux"
+		"meuble":
+			return "à l'établi ou à la Boutique"
+	return ""
+
+
+static func _has(b: String) -> bool:
+	for id: String in Jeu.state.world.batiments:
+		if Jeu.state.world.batiments[id].b == b and not Batiments.building(Jeu.state.world.batiments[id]):
+			return true
+	return false
+
+
+static func chips(list: Array, dark := true, px := 21) -> HBoxContainer:
+	## Rangée « image 2/5 » : vert quand c'est bon, rouge quand il en manque.
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for r: Dictionary in list:
+		var ok: bool = r.a >= r.n
+		var c := PanelContainer.new()
+		c.add_theme_stylebox_override("panel", Style.box(Color(1, 1, 1, 0.94) if dark else Color(Style.SABLE, 0.7), 14, 0, 0, 3, Style.MENTHE if ok else Style.CORAIL))
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := MarginContainer.new()
+		for side in ["left", "right"]:
+			m.add_theme_constant_override("margin_" + side, 8)
+		for side in ["top", "bottom"]:
+			m.add_theme_constant_override("margin_" + side, 3)
+		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 5)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var t := TextureRect.new()
+		t.texture = r.tex
+		t.modulate = r.teinte
+		t.custom_minimum_size = Vector2(px + 9, px + 9)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(t)
+		var l := Style.label("%d/%d" % [mini(int(r.a), int(r.n)) if r.id == "songes" else int(r.a), int(r.n)], px, Color("#2f8a68") if ok else Color("#cf4f42"), Style.F_FORT)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(l)
+		m.add_child(row)
+		c.add_child(m)
+		h.add_child(c)
+	return h

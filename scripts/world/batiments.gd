@@ -86,7 +86,9 @@ func load_world() -> void:
 
 
 static func building(o: Dictionary) -> bool:
-	## Vrai pendant le chantier : le bâtiment ouvre le lendemain.
+	## Vrai pendant le chantier. Avant la 0.8.1, un bâtiment ouvrait le lendemain : ces chantiers-là gardent leur règle.
+	if o.has("fin"):
+		return Ouvrages.left(o) > 0.0
 	return int(o.get("j", 0)) >= Clock.day and int(o.get("j", 0)) > 0
 
 
@@ -110,7 +112,7 @@ func put(id: String) -> void:
 		r["mat"] = Modeles.tinted_building("chantier", 0)
 		_mesh(root, "bat_chantier", "chantier", r.mat)
 		r.shapes.append(walk.add_box(c.x, c.y, 1.8, 1.4, yaw))
-		var i := Interactable.make("chantier", root.position + Vector3(0, 0.5, 0), 2.7, "Regarder", "marteau", {"id": id}, 1)
+		var i := Interactable.make("chantier", root.position + Vector3(0, 0.5, 0), 2.7, "Voir le chantier", "marteau", {"id": id}, 1)
 		r.acts.append(inter.add(i))
 		return
 	r["mat"] = material(b, int(o.get("v", 0)))
@@ -121,6 +123,10 @@ func put(id: String) -> void:
 		if Modeles.all("bat_" + b).has(b + "_ombre"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_mesh(root, "bat_" + b, b + "_ombre", world.objet_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	var sign_ := Enseigne.make(b)
+	if sign_:
+		root.add_child(sign_)
+		r["enseigne"] = sign_
 	if pts.get("ouvert", false):
 		_kiosk(r, c, yaw, y)
 	else:
@@ -478,6 +484,8 @@ func _process(delta: float) -> void:
 		if v != r.fade:
 			r.fade = v
 			(r.mat as ShaderMaterial).set_shader_parameter("effacement", v)
+			if r.has("enseigne"):
+				r.enseigne.visible = v < 0.4
 
 
 func _train(r: Dictionary) -> void:

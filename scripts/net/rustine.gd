@@ -187,6 +187,14 @@ static func clean_host(patch: Variant) -> Dictionary:
 	return out
 
 
+static func _works(v: Dictionary, out: Dictionary) -> Dictionary:
+	## Chantier en cours : quand il se termine et combien de temps il prend.
+	if v.has("fin"):
+		out["fin"] = Protocole.num(v.fin, 0, 1 << 31)
+		out["dur"] = Protocole.num(v.get("dur"), 1, 86400, 60)
+	return out
+
+
 static func host_record(s: String, k: String, v: Variant) -> Variant:
 	match s:
 		"batiments":
@@ -195,11 +203,11 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 			var b := {"b": String(v.b), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "j": Protocole.num(v.get("j"), 0, 999999)}
 			if v.has("v"):
 				b["v"] = Protocole.num(v.v, 0, 63)
-			return b
+			return _works(v, b)
 		"ponts":
 			if not v is Dictionary or not v.get("s") is String or not Terrain.PONTS.has(v.s):
 				return null
-			return {"s": String(v.s), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "l": Protocole.real(v.get("l"), 1, 30, 4), "y": Protocole.real(v.get("y"), -3, 20)}
+			return _works(v, {"s": String(v.s), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "l": Protocole.real(v.get("l"), 1, 30, 4), "y": Protocole.real(v.get("y"), -3, 20)})
 		"maison":
 			if k == "niveau":
 				return Protocole.num(v, 1, 9, 1)
@@ -288,6 +296,8 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 			o["h"] = snappedf(Protocole.real(v.h, 0.0, 6.0), 0.01)
 		if v.get("s") is String and String(v.s).length() < 24:
 			o["s"] = String(v.s)
+		if v.has("fixe") and s == "poses":
+			o["fixe"] = 1
 		if v.has("off"):
 			o["off"] = bool(v.off)
 		if v.has("pret") and s == "poses":

@@ -23,6 +23,13 @@ func remove(i: Interactable) -> void:
 	c.erase(i)
 
 
+func all() -> Array:
+	var out := []
+	for c: Array in _cells.values():
+		out.append_array(c)
+	return out + _moving
+
+
 func _key(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 

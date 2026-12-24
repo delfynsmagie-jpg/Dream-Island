@@ -58,7 +58,7 @@ func sheet(id: String) -> Dictionary:
 		return {"tex": Commerce.icon_of(id), "nom": w.name if ok else "Pas encore dans ta garde-robe", "sous": w.cat, "desc": Commerce.desc_of(id) if ok else String(w.get("verrou", "")), "boutons": b}
 	var it: Dictionary = Db.items[id]
 	if ok:
-		return {"tex": Db.icon(id), "nom": it.nom, "sous": "Vaut %d songes" % int(it.valeur) if int(it.valeur) > 0 else "", "desc": it.desc, "lignes": Fiche.lines(id), "boutons": b}
+		return {"tex": Db.icon(id), "nom": it.nom, "sous": "Vaut %d piécettes" % int(it.valeur) if int(it.valeur) > 0 else "", "desc": it.desc, "lignes": Fiche.lines(id), "boutons": b}
 	# on dit où chercher, pas ce que c'est
 	var l := Fiche.lines(id)
 	if it.type == "meuble":

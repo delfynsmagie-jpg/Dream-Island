@@ -75,7 +75,7 @@ func _line_up(way: Array[Vector2], side: float) -> void:
 		main.player.mount(k if k != "" else "skateboard", Vehicules.color_of(k) if k != "" else 0)
 		main.wheels.refresh_button()
 	main.cam.yaw = atan2(-(_way[1] - _way[0]).x, -(_way[1] - _way[0]).y)
-	main.cam.dist = 7.6
+	main.cam.dist = CameraRig.WALK
 	main.cam.snap()
 	await main.voile.open(0.4)
 	main._start_controls()

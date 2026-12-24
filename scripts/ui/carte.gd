@@ -10,6 +10,8 @@ var player_dir := Vector2(0, 1)
 var friends := []           ## habitants dehors : [[nom, position, portrait], …]
 var places := []            ## [[nom, position, icône], …]
 
+var mark := []                       ## endroit à montrer pour une quête : [nom, position, icône]
+
 var _map: Control
 var _tex: Texture2D
 var _over: Texture2D
@@ -51,6 +53,8 @@ func _build() -> void:
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 10)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not mark.is_empty():
+		list.add_child(_row(Style.icon(mark[2]), mark[0], Style.LAVANDE))
 	for p in places:
 		list.add_child(_row(Style.icon(p[2]), p[0], Style.CORAIL))
 	for f in friends:
@@ -117,6 +121,11 @@ func _draw_map() -> void:
 		_pin(_at(p[1]), p[2], Style.CORAIL)
 	for f in friends:
 		_face(_at(f[1]), f[2])
+	if not mark.is_empty():
+		var q := _at(mark[1])
+		var w := fposmod(_t * 0.9, 1.0)
+		_map.draw_arc(q, 14.0 + 34.0 * w, 0, TAU, 40, Color(Style.LAVANDE, 1.0 - w), 6.0, true)
+		_pin(q - Vector2(0, 6.0 * absf(sin(_t * 3.2))), mark[2], Style.LAVANDE)
 	var c := _at(player_pos)
 	var k := 1.0 + 0.10 * sin(_t * 4.0)
 	_map.draw_circle(c, 17 * k, Color(1, 1, 1, 0.45), true, -1, true)

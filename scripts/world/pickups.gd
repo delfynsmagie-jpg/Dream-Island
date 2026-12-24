@@ -8,16 +8,22 @@ signal shaken(kind: String, id: String)                 ## arbre secoué, rocher
 signal hung_changed(id: String)                         ## ce que porte cet arbre vient de changer
 
 const SHORE := [["coquillage_spirale", 29], ["coquillage_eventail", 27], ["etoile_de_mer", 14], ["bois_flotte", 14], ["coquillage_nacre", 6], ["noix_coco", 6], ["bouteille", 4]]
-const DROPS := [["branche", 44], ["caillou", 27], ["fibre", 21], ["argile", 8]]
-## toujours présents chaque matin : de quoi fabriquer les premiers outils et aider Aubin, quelle que soit la chance
-const SURE := ["branche", "caillou", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "fibre", "argile", "argile", "caillou"]
+const DROPS := [["branche", 36], ["caillou", 30], ["fibre", 20], ["argile", 14]]
+## selon l'endroit : au pied des rochers, on trouve des pierres ; au pied des arbres, du bois
+const BY_ROCK := [["caillou", 58], ["argile", 26], ["minerai", 16]]
+const BY_TREE := [["branche", 62], ["fibre", 26], ["bois", 12]]
+const LAID := 72                     ## branches, cailloux et compagnie étalés dans l'herbe chaque matin
+## toujours présents chaque matin, pas trop loin de la maison : de quoi fabriquer les premiers outils, quelle que soit la chance
+const SURE := ["branche", "caillou", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "branche", "caillou", "fibre", "branche", "caillou", "fibre", "argile", "argile", "caillou", "branche", "fibre", "caillou", "branche", "fibre", "argile"]
+const HOME_REACH := 30.0
 const SURE_SHORE := ["coquillage_spirale", "coquillage_eventail", "coquillage_spirale", "coquillage_eventail", "coquillage_spirale"]
 ## grandeur de ce qui pend aux arbres : on le reconnaît de loin, il reprend sa taille en tombant
 const BIG := {"noix_coco": 1.7, "cerise": 2.8, "branche": 2.0, "pomme_de_pin": 2.2, "poussiere_etoile": 2.6}
 const NIGHT := [20.5, 5.0]           ## heures où une poussière d'étoile peut tourner autour d'un arbre
 const ROCK := [["caillou", 46], ["argile", 22], ["minerai", 26], ["cristal", 6]]
-const ROCK_HITS := 4                 ## coups utiles par rocher et par jour
-const WOOD_HITS := 3                 ## bûches par arbre et par jour
+const ROCK_HITS := 5                 ## coups utiles par rocher et par jour
+const WOOD_HITS := 4                 ## bûches par arbre et par jour
+const FIBRES := 3                    ## fibres par buisson et par jour
 const REACH := 1.25                  ## ce que l'on a fait tomber vient au joueur s'il reste à côté
 
 var world: IslandWorld
@@ -113,26 +119,31 @@ func refresh() -> void:
 	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.day * 17 + 5
 	var L := world.data.layout
 	var loot: Dictionary = Voyages.ILES[world.data.id()].butin if world.data.id() != "" else {}
-	var more := 6 if not Jeu.away() and Mairie.has("plage") else 0
-	_spread(rng, L.rivage, int(loot.get("rivage_n", 17 + more)), loot.get("rivage", SHORE), "rivage", st, SURE_SHORE if world.data.id() == "" else [])
-	_spread(rng, L.trouvailles, int(loot.get("trouvailles_n", 24)), loot.get("trouvailles", DROPS), "trouvailles", st, SURE if world.data.id() == "" else [])
+	var more := 14 if not Jeu.away() and Mairie.has("plage") else 0
+	_spread(rng, L.rivage, int(loot.get("rivage_n", 26 + more)), loot.get("rivage", SHORE), "rivage", st, SURE_SHORE if world.data.id() == "" else [])
+	_spread(rng, L.trouvailles, int(loot.get("trouvailles_n", LAID)), loot.get("trouvailles", DROPS), "trouvailles", st, SURE if world.data.id() == "" else [], loot.is_empty())
 	var mush := []
 	for m in L.champignons:
 		mush.append([m.x, m.z])
-	_spread(rng, mush, int(loot.get("champignons_n", 5)), [["champignon", 1]], "champignons", st)
+	_spread(rng, mush, int(loot.get("champignons_n", 7)), [["champignon", 1]], "champignons", st)
 	hang_all()
 
 
-func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary, sure: Array = []) -> void:
+func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary, sure: Array = [], leaning := false) -> void:
 	var order := range(slots.size())
 	for i in range(order.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var tmp: int = order[i]
 		order[i] = order[j]
 		order[j] = tmp
+	if leaning and not sure.is_empty():
+		# les trouvailles assurées se trouvent près de la maison : on ne traverse pas l'île pour trois branches
+		var home := Vector2(world.data.layout.maison.x, world.data.layout.maison.z)
+		var close := order.filter(func(i: int) -> bool: return home.distance_to(Vector2(slots[i][0], slots[i][1])) < HOME_REACH).slice(0, sure.size())
+		order = close + order.filter(func(i: int) -> bool: return i not in close)
 	for k in mini(n, order.size()):
 		var idx: int = order[k]
-		var id := draw(rng, table)
+		var id := draw(rng, table if not leaning else _table_at(Vector2(slots[idx][0], slots[idx][1])))
 		if k < sure.size():
 			id = sure[k]
 		var yaw := rng.randf() * TAU
@@ -140,6 +151,16 @@ func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key
 		# un objet posé ou un bâtiment a pu prendre la place
 		if not st[key].has(idx) and not walk.blocked(Vector2(p[0], p[1]), 0.16):
 			lay("%s:%d" % [key, idx], [id, float(p[0]), float(p[1]), snappedf(yaw, 0.01)])
+
+
+func _table_at(p: Vector2) -> Array:
+	## Ce que l'on trouve à cet endroit dépend de ce qui se dresse à côté.
+	for k: Array in [["rochers", 1.9, BY_ROCK], ["arbres", 2.0, BY_TREE]]:
+		for id: String in Jeu.monde[k[0]]:
+			var o: Dictionary = Jeu.monde[k[0]][id]
+			if p.distance_squared_to(Vector2(o.x, o.z)) < k[1] * k[1]:
+				return k[2]
+	return DROPS
 
 
 func lay(key: String, v: Array) -> void:
@@ -224,11 +245,13 @@ func cargo(id: String) -> Array[String]:
 	if Nature.FRUIT.has(kind):
 		for k in _spots_of(kind).fruits.size():
 			out.append(Nature.FRUIT[kind])
+		if _luck(id) < 0.45:
+			out.append("branche")
 		return out
 	var r := _luck(id)
 	for k in 2:
 		out.append("pomme_de_pin" if kind == "sapin" else "cerise")
-	if r < (0.75 if kind == "sapin" else 0.5):
+	if r < (0.95 if kind == "sapin" else 0.8):
 		out.append("branche")
 	if _dark and r > star_line():
 		out.append("poussiere_etoile")
@@ -438,7 +461,7 @@ func wood_left(id: String) -> int:
 
 
 func chop(it: Interactable, player_pos: Vector3) -> String:
-	## Un coup de hache : une bûche tombe, l'arbre reste debout. Trois par arbre et par jour.
+	## Un coup de hache : une bûche tombe, l'arbre reste debout. Quatre par arbre et par jour.
 	var id: String = it.data.tree
 	shaken.emit("bois", id)
 	var t: Node3D = nature.trees[id]
@@ -470,6 +493,7 @@ func mine(it: Interactable, player_pos: Vector3) -> String:
 		return "Ce rocher se repose jusqu'à demain."
 	var n := int(Jeu.monde.pris.rochers.get(id, 0))
 	Jeu.monde.pris.rochers[id] = n + 1
+	Jeu.stat("roches")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%d|%d|%d" % [id, int(Jeu.monde.graine), Clock.day, n])
 	let_fall(draw(rng, ROCK if world.data.id() == "" else Voyages.ILES[world.data.id()].butin.rochers), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
@@ -499,10 +523,10 @@ func rummage(it: Interactable, player_pos: Vector3) -> String:
 		# un oiseau étourdi y a laissé des graines
 		var s := Db.cultures.keys()
 		bonus = "graine_" + String(s[rng.randi_range(0, s.size() - 1)])
-	for i in 2:
-		let_fall("fibre", it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, i, 3 if bonus != "" else 2)
+	for i in FIBRES:
+		let_fall("fibre", it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, i, FIBRES + (1 if bonus != "" else 0))
 	if bonus != "":
-		let_fall(bonus, it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, 2, 3)
+		let_fall(bonus, it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, FIBRES, FIBRES + 1)
 	return ""
 
 

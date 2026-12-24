@@ -13,7 +13,7 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 3
+const VERSION := 4
 const BAG_SIZE := 24
 const STACK := 99
 const LEVEL_MAX := 30
@@ -22,7 +22,7 @@ const TO_RESERVE := ["meuble", "plant", "pousse"]      ## ce qui va directement 
 var state := {}                       ## remplie au démarrage, une fois la base de contenu lue
 var has_save := false
 var visite := {}                     ## île d'un ami pendant une visite, vide sinon
-var slot := ""                       ## suffixe de fichier : « » pour la vraie partie, « _vitrine » pour l'île vitrine
+var slot := ""                       ## suffixe de fichier : « » pour la vraie partie, un autre pour l'île commune
 
 ## île affichée : la sienne, ou celle d'un ami pendant une visite
 var monde: Dictionary:
@@ -64,7 +64,7 @@ static func new_state() -> Dictionary:
 	return {
 		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
 		"hour": 8.0, "day": 1, "real_day": 0, "pos": [], "inside": "",
-		"songes": 0, "eclats": 0, "vu_niveau": 1,
+		"songes": 0, "eclats": 0, "vu_niveau": 1, "suivi": "",
 		"bag": [], "bag_size": BAG_SIZE, "reserve": {}, "chute": [], "outils": [], "recettes": [], "styles": ["rustique"],
 		"seen_items": [], "flags": {}, "quests": {}, "outfits": [], "saved_looks": [null, null, null, null, null, null],
 		"friends": {}, "talked": {}, "gifts": {}, "habitants": {},
@@ -77,6 +77,9 @@ static func new_state() -> Dictionary:
 
 
 func _enter_tree() -> void:
+	for p: String in [PATH.replace(".json", "_vitrine.json"), BACKUP.replace(".bak", "_vitrine.bak")]:
+		if FileAccess.file_exists(p):    # l'île modèle n'existe plus depuis la 0.8.1 : sa partie à part s'en va avec elle
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	has_save = load_game()
 
 
@@ -176,7 +179,7 @@ func peek(s: String) -> Dictionary:
 
 
 func use_slot(s: String) -> void:
-	## Passe de la partie normale à l'île vitrine (ou l'inverse), sans mélanger les fichiers.
+	## Passe d'une partie à l'autre (la sienne, l'île commune) sans mélanger les fichiers.
 	slot = s
 	has_save = load_game()
 	if has_save:
@@ -218,6 +221,9 @@ func _migrate(d: Dictionary) -> Dictionary:
 		if d.get("started", false):
 			Monde.agrandir(d.world)
 			d.flags["ile_agrandie"] = 1
+	if int(d.get("version", 1)) < 4 and d.get("started", false):
+		Monde.enrichir(d.world)
+		Monde.fixer(d.world)
 	d.version = VERSION
 	return d
 

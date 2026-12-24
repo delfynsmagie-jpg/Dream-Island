@@ -2,12 +2,12 @@ class_name ChantierUI
 extends Control
 ## Interface du mode construction : catalogue en bas, commandes autour de l'objet, gestes sur le terrain.
 
-## dehors, trois métiers : poser des objets, modeler l'île, bâtir
-const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"], ["bati", "Bâtir", "maison"]]
+## dehors, deux métiers : poser des objets et modeler l'île. Les maisons se demandent à la mairie, qui ouvre « bati »
+const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"]]
 const OUT := {
 	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"]],
 	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["pont", "Ponts", "pont"], ["champ", "Potager", "graine"]],
-	"bati": [["batiment", "Magasins et bâtiments", "boutique"]],
+	"bati": [["batiment", "Maison d'un villageois", "maison"]],
 }
 const SHAPES := {
 	"falaise": [["etage0", "Plaine", "Ramène le sol à la hauteur de la plaine"], ["etage1", "Étage 1", "Dessine une falaise d'un étage"], ["etage2", "Étage 2", "Dessine une falaise de deux étages"], ["etage3", "Étage 3", "Dessine une falaise de trois étages"], ["rampe", "Rampe", "Glisse du bas vers le haut d'une falaise pour y monter à pied"]],
@@ -44,6 +44,8 @@ var _right: Bouton
 var _size: Bouton
 var _status: PanelContainer
 var _status_text: Label
+var _needs: HBoxContainer            ## ce que coûte la construction en main : ce que l'on a, ce qu'il manque
+var _asked := ""                     ## bâtiment encore fermé dont on lit le coût
 var _title: Label
 var _modes: HBoxContainer
 var _touches := {}
@@ -119,7 +121,16 @@ func _ready() -> void:
 	_status.add_theme_stylebox_override("panel", Style.box(Color(Style.NUIT, 0.80), 22, 12, 0))
 	_status.mouse_filter = MOUSE_FILTER_IGNORE
 	_status_text = Style.label("", 23, Color.WHITE, Style.F_FORT)
-	_status.add_child(_status_text)
+	_status_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	col.mouse_filter = MOUSE_FILTER_IGNORE
+	col.add_child(_status_text)
+	_needs = HBoxContainer.new()
+	_needs.alignment = BoxContainer.ALIGNMENT_CENTER
+	_needs.mouse_filter = MOUSE_FILTER_IGNORE
+	col.add_child(_needs)
+	_status.add_child(col)
 	add_child(_status)
 	resized.connect(_layout)
 	chantier.state_changed.connect(_refresh)
@@ -165,8 +176,6 @@ func show_tab(t: String) -> void:
 			_modes.remove_child(c)
 			c.queue_free()
 		for m: Array in MODES:
-			if m[0] == "bati" and Jeu.guest():
-				continue
 			var on: bool = m[0] == job
 			var b := Bouton.pill(m[1], Style.CORAIL if on else Style.CREME, m[2], 24)
 			if not on:
@@ -225,18 +234,15 @@ func _fill() -> void:
 		"pont":
 			for k in Terrain.PONTS:
 				var c := _card(Db.icon(k), func() -> void: chantier.start_bridge(k), k)
-				_lock(c, int(Terrain.PONTS[k].niv))
+				_price_tag(c, Terrain.PONTS[k], k)
 		"batiment":
-			# les maisons promises d'abord, puis les magasins dans l'ordre des niveaux
-			var all: Array = Db.batiments.keys()
-			all.sort_custom(func(p: String, q: String) -> bool: return _rank(p) < _rank(q))
-			for b: String in all:
-				if b == "maison" or chantier.main.batiments.find(b) != "" or Db.batiments[b].get("voisin", false) and not Residents.invited(Db.batiments[b].tenancier):
-					continue
+			# une seule maison à la fois : celle que l'on vient de demander à la mairie
+			for w: String in Residents.homeless():
+				var b: String = Db.habitants[w].lieu
 				var c := _card(Db.icon("bat_" + b), func() -> void: chantier.start_building(b), b, Vector2(124, 108))
-				_lock(c, int(Db.batiments[b].niv))
+				_price_tag(c, Plans.cost(b), b)
 			if _cards.get_child_count() == 0:
-				empty = "Tous les bâtiments sont construits. Touche-en un pour le déplacer."
+				empty = "Aucune maison à bâtir pour l'instant. Touche un bâtiment pour le déplacer."
 		"papier", "sol":
 			var list: Array = Db.papiers.papiers if tab == "papier" else Db.papiers.sols
 			for k in list.size():
@@ -267,10 +273,6 @@ func _fill() -> void:
 	_layout()
 
 
-static func _rank(b: String) -> int:
-	return -1 if Db.batiments[b].get("voisin", false) else int(Db.batiments[b].niv) * 100 + Db.batiments.keys().find(b)
-
-
 func _fits(it: Dictionary) -> bool:
 	if tab == "malle":
 		return true
@@ -294,6 +296,24 @@ func _lock(c: Case, level: int) -> void:
 	if Jeu.level() < level and not Jeu.state.get("vitrine", false):
 		c.locked = true
 		c.cap = "Niv. %d" % level
+
+
+func _price_tag(c: Case, cost: Dictionary, key: String) -> void:
+	## Vert : on peut bâtir. Sinon la carte reste à toucher, et dit ce qu'il manque.
+	if Jeu.state.get("vitrine", false):
+		return
+	if Jeu.level() < int(cost.niv):
+		c.dim = true
+		c.cap = "Niv. %d" % int(cost.niv)
+		for f in c.pressed.get_connections():
+			c.pressed.disconnect(f.callable)
+		c.pressed.connect(func() -> void:
+			chantier.drop_ghost()
+			_asked = key
+			_message_t = 0.0
+			_refresh())
+	elif Besoins.ready_(Besoins.rows(cost)):
+		c.mark = "valider"
 
 
 func _pick_field(t: String) -> void:
@@ -323,6 +343,7 @@ func _hint_item(id: String) -> void:
 
 
 func say(text: String, seconds := 2.6) -> void:
+	_asked = ""
 	_message = text
 	_message_t = seconds
 	_refresh()
@@ -361,7 +382,7 @@ func _buy_look() -> void:
 	var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[k]
 	if not Jeu.state.get("vitrine", false) and not Jeu.spend(int(o.prix)):
 		Son.play("refus", -6.0)
-		say("Il te manque %d songes" % (int(o.prix) - int(Jeu.state.songes)))
+		say("Il te manque %d piécettes" % (int(o.prix) - int(Jeu.state.songes)))
 		return
 	Jeu.set_flag("%s_%d" % [tab, k])
 	Son.play("songes", -4.0)
@@ -416,17 +437,33 @@ func _refresh() -> void:
 			var k: String = c.get_meta("key", "")
 			c.selected = on and k == g.item or chantier.tool != "" and k == (chantier.tool if chantier.tool != "chemin" else "chemin%d" % chantier.style)
 	var t := ""
-	if _message_t > 0.0:
+	var bill := {}
+	if on:
+		_asked = ""
+	if on and not g.has("id") and g.genre in ["batiment", "pont"] and not Jeu.state.get("vitrine", false):
+		bill = Plans.cost(g.item) if g.genre == "batiment" else Terrain.PONTS[g.item]
+	elif _asked != "":
+		bill = Terrain.PONTS[_asked]
+	for c in _needs.get_children():
+		_needs.remove_child(c)
+		c.queue_free()
+	var rows := Besoins.rows(bill) if not bill.is_empty() else []
+	_needs.visible = not rows.is_empty()
+	if not rows.is_empty():
+		_needs.add_child(Besoins.chips(rows, true, 23))
+	if _asked != "":
+		t = "%s : %s" % [bill.nom, Besoins.sentence(rows).left(1).to_lower() + Besoins.sentence(rows).substr(1)]
+	elif _message_t > 0.0:
 		t = _message
 	elif on and g.why != "":
 		t = g.why
 	elif trying:
 		var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[_look[0 if tab == "papier" else 1]]
-		t = "%s : %d songes pour l'adopter" % [o.nom, int(o.prix)]
+		t = "%s : %d piécettes pour l'adopter" % [o.nom, int(o.prix)]
 	elif on and g.genre == "batiment" and not g.has("id"):
-		t = "%s : %s" % [Db.batiments[g.item].nom, _price(Db.batiments[g.item])]
+		t = _offer(Plans.cost(g.item))
 	elif on and g.genre == "pont" and not g.has("id"):
-		t = "%s : %s" % [Terrain.PONTS[g.item].nom, _price(Terrain.PONTS[g.item])]
+		t = _offer(Terrain.PONTS[g.item])
 	elif on:
 		t = "Glisse l'objet, tourne-le, puis valide"
 	elif chantier.tool == "champ":
@@ -448,18 +485,14 @@ func _refresh() -> void:
 	elif tab == "champ":
 		t = "Bêche des carrés de terre, puis sème dedans"
 	else:
-		t = "Touche un objet pour le déplacer, ou choisis-en un en bas"
+		t = "Touche un de tes meubles ou un bâtiment pour le déplacer, ou choisis un objet en bas"
 	_status_text.text = t
 	_place_bar()
 
 
-static func _price(c: Dictionary) -> String:
-	if int(c.prix) == 0 and c.mat.is_empty():
-		return "c'est offert"
-	var l := ["%d songes" % int(c.prix)]
-	for m in c.mat:
-		l.append("%d × %s" % [int(c.mat[m]), Db.item_name(m).to_lower()])
-	return ", ".join(l)
+static func _offer(c: Dictionary) -> String:
+	## On a tout : ce que l'on bâtit, et le temps que ça prendra.
+	return "%s : %s de travaux. Choisis l'endroit, puis valide" % [c.nom, Ouvrages.text(Ouvrages.seconds_for(c))]
 
 
 func _layout() -> void:

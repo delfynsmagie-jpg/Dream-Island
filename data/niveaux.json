@@ -21,7 +21,7 @@
   "atelier": 5,
   "cafe": 6,
   "voyages": 7,
-  "mairie": 8,
+  "mairie": 2,
   "salle_fetes": 9,
   "loisirs": 10,
   "poussiere": 10,
@@ -38,20 +38,16 @@
    "titre": "Bricoleur du dimanche",
    "gains": [
     {
-     "i": "grisou",
-     "t": "Grisou, un chat farceur, débarque avec ses cartons"
-    },
-    {
-     "i": "ventose",
-     "t": "Ventôse, une tortue pressée, vend tout ce qui roule"
-    },
-    {
      "i": "maison",
-     "t": "Ta maison peut s'agrandir, à l'établi"
+     "t": "Ta maison peut s'agrandir : va voir Aubin à la mairie"
     },
     {
      "i": "graine",
      "t": "Le potager et ses premières graines"
+    },
+    {
+     "i": "trottinette",
+     "t": "Trottinette, rollers et skateboard, chez Ventôse"
     },
     {
      "i": "style",
@@ -63,16 +59,12 @@
    "titre": "Sculpteur de collines",
    "gains": [
     {
-     "i": "quasar",
-     "t": "Quasar, un hérisson curieux, veut un musée"
-    },
-    {
-     "i": "boreal",
-     "t": "Boréal, un pingouin élégant, rêve d'une maison de couture"
-    },
-    {
      "i": "pont",
      "t": "Les ponts : enjambe la rivière où tu veux"
+    },
+    {
+     "i": "velo",
+     "t": "Le vélo, chez Ventôse"
     },
     {
      "i": "style",
@@ -84,16 +76,12 @@
    "titre": "Pêcheur patient",
    "gains": [
     {
-     "i": "neree",
-     "t": "Nérée, une loutre joyeuse, accoste"
-    },
-    {
-     "i": "brume",
-     "t": "Brume, une lapine timide, plante sa tente"
-    },
-    {
      "i": "manger",
      "t": "La cuisine et ses recettes"
+    },
+    {
+     "i": "sac_dos",
+     "t": "Un plus grand sac, à l'établi"
     }
    ]
   },
@@ -101,8 +89,8 @@
    "titre": "Gardien des clés",
    "gains": [
     {
-     "i": "kaki",
-     "t": "Kaki, une panda roux aventurière, arrive"
+     "i": "recherche",
+     "t": "La chasse au trésor de Kaki"
     },
     {
      "i": "style",
@@ -113,10 +101,6 @@
   {
    "titre": "Voisin rêvé",
    "gains": [
-    {
-     "i": "honore",
-     "t": "Honoré, un ours gourmand, sent l'odeur du pain"
-    },
     {
      "i": "style",
      "t": "Le style japonais"
@@ -136,10 +120,6 @@
    "titre": "Premier citoyen",
    "gains": [
     {
-     "i": "mairie",
-     "t": "Aubin rêve d'une mairie"
-    },
-    {
      "i": "style",
      "t": "Le style moderne"
     },
@@ -153,10 +133,6 @@
    "titre": "Roi de la fête",
    "gains": [
     {
-     "i": "clapotine",
-     "t": "Clapotine, une grenouille artiste, cherche une scène"
-    },
-    {
      "i": "style",
      "t": "Le style fantaisie"
     }
@@ -165,10 +141,6 @@
   {
    "titre": "Champion du tour de l'île",
    "gains": [
-    {
-     "i": "samare",
-     "t": "Samare, une écureuil sportive, a un chronomètre"
-    },
     {
      "i": "perle",
      "t": "Plus de poussière d'étoile, la nuit"
@@ -188,10 +160,6 @@
    "titre": "Lecteur du soir",
    "gains": [
     {
-     "i": "livre",
-     "t": "La bibliothèque"
-    },
-    {
      "i": "style",
      "t": "Le style de luxe"
     }
@@ -201,8 +169,8 @@
    "titre": "Passager des nuages",
    "gains": [
     {
-     "i": "gare",
-     "t": "La gare des nuages"
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
     }
    ]
   },
@@ -219,8 +187,8 @@
    "titre": "Jardinier du ciel",
    "gains": [
     {
-     "i": "kiosque",
-     "t": "Le kiosque du jardin public"
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
     }
    ]
   },

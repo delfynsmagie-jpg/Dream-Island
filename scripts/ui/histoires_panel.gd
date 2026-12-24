@@ -56,7 +56,7 @@ func sheet(id: String) -> Dictionary:
 			var g := Missions.gain_of(id)
 			var gain := []
 			if int(g.get("songes", 0)) > 0:
-				gain.append("%d songes" % int(g.songes))
+				gain.append("%d piécettes" % int(g.songes))
 			if g.has("objet"):
 				gain.append(Db.item_name(g.objet))
 			if not over and not gain.is_empty():
@@ -67,11 +67,11 @@ func sheet(id: String) -> Dictionary:
 			var week: bool = g.get("semaine", false)
 			var ok: bool = g.get("fait", false)
 			return {"tex": Style.icon(Progres.icon_of(g)), "teinte": Style.MENTHE if ok else Style.CORAIL, "nom": Progres.text_of(g), "sous": "Cette semaine" if week else "Aujourd'hui", "desc": "C'est fait ! Bravo." if ok else "Une simple idée, si le cœur t'en dit. Demain, il y en aura d'autres.",
-				"lignes": [[Style.icon("chrono"), "%d / %d" % [int(g.n) if ok else Progres.progress(g), int(g.n)]], [Style.icon("songe"), "%d songes" % (350 if week else 70)]]}
+				"lignes": [[Style.icon("chrono"), "%d / %d" % [int(g.n) if ok else Progres.progress(g), int(g.n)]], [Style.icon("songe"), "%d piécettes" % (350 if week else 70)]]}
 		"succes":
 			var s: Dictionary = Db.succes[id]
 			var ok: bool = Jeu.state.succes.has(id)
-			var l := [[Style.icon("valider"), "Gagné au jour %d" % int(Jeu.state.succes[id])] if ok else [Style.icon("chrono"), "%d / %d" % [mini(Progres.value(s.mesure), int(s.n)), int(s.n)]], [Style.icon("songe"), "%d songes" % int(s.songes)]]
+			var l := [[Style.icon("valider"), "Gagné au jour %d" % int(Jeu.state.succes[id])] if ok else [Style.icon("chrono"), "%d / %d" % [mini(Progres.value(s.mesure), int(s.n)), int(s.n)]], [Style.icon("songe"), "%d piécettes" % int(s.songes)]]
 			if s.titre != "":
 				l.append([Style.icon("profil"), "Titre : %s" % s.titre])
 			return {"tex": Style.icon(s.icone), "teinte": Color("#f2b33d") if ok else Color("#b9b3cc"), "nom": s.nom, "desc": s.desc, "lignes": l}

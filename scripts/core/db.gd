@@ -22,6 +22,7 @@ var missions := {}                   ## histoires des habitants, demandes et obj
 var succes := {}
 var objectifs := {}                  ## petites idées du jour et de la semaine
 var collections := {}
+var village := {}                    ## place des magasins sur une île neuve
 var livres := {}                     ## livres de la bibliothèque
 var cultures := {}                   ## légumes : jours de croissance, récolte, saisons préférées
 var niveaux := []
@@ -45,6 +46,7 @@ func reload() -> void:
 		habitants[id].merge(looks[id], true)
 	dialogues = read_json("res://data/dialogues.json")
 	ile = read_json("res://data/ile.json")
+	village = read_json("res://data/village.json")
 	fleurs = read_json("res://data/fleurs.json")
 	batiments = read_json("res://data/batiments.json")
 	batiments.merge(more.batiments)

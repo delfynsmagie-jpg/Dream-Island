@@ -1,30 +1,89 @@
 class_name Guide
 extends Systeme
-## Les premiers pas : une liste d'idées, dans l'ordre, pour découvrir tout ce que l'on peut faire.
-## Rien n'est obligatoire : une étape déjà faite se coche toute seule, et le guide peut être masqué.
+## Le fil de l'aventure : des chapitres, dans l'ordre, et dans chacun quelques étapes. Chaque chapitre fait découvrir un
+## lieu ou un savoir-faire, et se termine par un cadeau. Une étape se coche toute seule dès qu'elle est faite, même en
+## avance : on n'est jamais bloqué, et il y a toujours une prochaine étape.
 
-## identifiant, titre, explication, icône
-const PAS := [
-	["hache", "Fabriquer une hache", "L'établi est devant ta maison, à gauche de la porte. Il faut 3 branches et 3 cailloux : on en trouve dans l'herbe, et les sapins secoués en perdent.", "hache"],
-	["bois", "Couper du bois", "Approche-toi d'un arbre et choisis « Couper ». Trois coups de hache font tomber des bûches, l'arbre reste debout.", "bois"],
-	["canne", "Fabriquer une canne à pêche", "À l'établi, avec 3 branches et 3 fibres. Fouille les buissons pour trouver des fibres.", "canne"],
-	["poisson", "Pêcher un poisson", "Une ombre dans l'eau ? Place-toi face à elle et choisis « Pêcher ». Quand le bouchon plonge, touche l'écran.", "poisson"],
-	["filet", "Fabriquer un filet à papillons", "À l'établi, avec 3 branches et 4 fibres.", "filet"],
-	["insecte", "Attraper un insecte", "Papillons sur les fleurs, scarabées sur les troncs : avance doucement, sinon ils s'envolent.", "insecte"],
-	["pelle", "Fabriquer une pelle", "À l'établi, avec 3 bûches et 2 cailloux.", "pelle"],
-	["fouille", "Creuser le sol", "La terre a été grattée par endroits, autour d'un petit trou. Creuse là : c'est un fossile, de l'argile ou une surprise.", "fossile"],
-	["poser", "Poser un objet", "Le bouton « Construire », en haut de l'écran, ouvre le mode construction. Choisis un objet, glisse-le, valide.", "construire"],
-	["modeler", "Modeler l'île", "Dans le mode construction, onglets « Chemins » et « Relief » : dessine avec le doigt.", "relief"],
-	["boutique", "Bâtir la boutique", "Mode construction, onglet « Bâtiments ». Grisou y vend des meubles et achète tes trouvailles.", "boutique"],
-	["maison", "Agrandir ta maison", "À l'établi, onglet « Maison » : jusqu'à huit pièces, à meubler comme tu veux.", "maison"],
-	["vehicule", "Rouler sur l'île", "Bâtis La Tortue pressée, le magasin de Ventôse, puis choisis une trottinette, un vélo, des rollers ou un skateboard. Un bouton apparaît à l'écran pour monter dessus.", "trottinette"],
-	["voisin", "Accueillir un villageois", "Chaque semaine, un visiteur plante sa tente à l'est du camp d'Aubin. Parle-lui, rends-lui service, puis propose-lui de rester. Cinq maisons au maximum.", "tente"],
-	["musee", "Bâtir le musée", "Quasar y expose tes poissons, tes insectes et tes fossiles.", "musee"],
-	["don", "Offrir cinq pièces au musée", "Chaque collection complète rapporte un trophée à poser chez toi.", "medaille"],
-	["couture", "Bâtir la maison de couture", "Boréal y vend des vêtements, et rachète ceux que tu ne portes plus.", "cintre"],
+## identifiant -> [titre, explication, icône, lieu où aller (ou « »)]
+const PAS := {
+	"hache": ["Fabriquer une hache", "L'établi est devant ta maison, à gauche de la porte. Touche-le, choisis la hache, puis « Fabriquer ».", "hache", "etabli"],
+	"bois": ["Couper du bois", "Approche-toi d'un arbre et choisis « Couper du bois ». Chaque coup fait tomber une bûche, l'arbre reste debout.", "bois", ""],
+	"pioche": ["Fabriquer une pioche", "À l'établi, comme la hache. Elle casse les rochers.", "pioche", "etabli"],
+	"roche": ["Casser un rocher", "Approche-toi d'un rocher et choisis « Frapper ». On y trouve cailloux, argile, minerai, et parfois un cristal.", "caillou", ""],
+
+	"voir_boutique": ["Rencontrer Grisou", "Le chat au béret tient la Boutique. Il s'y trouve une partie de la journée, sinon il se promène tout près.", "boutique", "boutique"],
+	"vendre": ["Vendre trois trouvailles", "Entre dans la Boutique, va au comptoir, onglet « Vendre ». Fruits, coquillages, branches : tout se vend.", "vendre", "boutique"],
+	"meuble": ["Acheter un meuble", "À la Boutique, onglet « Acheter ». Les articles changent chaque jour.", "meuble", "boutique"],
+	"poser": ["Poser un objet", "Le bouton « Construire », en haut de l'écran, ouvre ta réserve. Choisis un objet, glisse-le, puis valide.", "construire", ""],
+
+	"voir_garage": ["Rencontrer Ventôse", "La tortue la plus rapide de l'île vend tout ce qui roule.", "ventose", "garage"],
+	"vehicule": ["Acheter un véhicule", "Trottinette, vélo, rollers ou skateboard : entre dans le magasin et touche celui qui te plaît.", "velo", "garage"],
+	"rouler": ["Rouler 200 mètres", "Dehors, touche le bouton du véhicule pour monter dessus, puis en avant !", "trottinette", ""],
+
+	"voir_port": ["Rencontrer Nérée", "La loutre du port parle fort, mais elle sait tout de la mer.", "ancre", "port"],
+	"canne": ["Fabriquer une canne à pêche", "À l'établi. Les fibres se trouvent en fouillant les buissons.", "canne", "etabli"],
+	"poisson": ["Pêcher un poisson", "Une ombre dans l'eau ? Place-toi face à elle et choisis « Pêcher ». Quand le bouchon plonge, touche l'écran.", "poisson", ""],
+	"achat_port": ["Acheter quelque chose au port", "Au comptoir du port : coquillages, bouteilles et souvenirs de la mer.", "panier", "port"],
+
+	"voir_couture": ["Rencontrer Boréal", "Le pingouin couturier a ouvert une maison sous une grande capeline rose.", "cintre", "couture"],
+	"vetement": ["Acheter un vêtement", "À la maison de couture, onglet « Acheter ». Boréal rachète aussi ce que tu ne portes plus.", "cintre", "couture"],
+	"tenue": ["Changer de tenue", "Chez toi, touche l'armoire pour choisir comment tu t'habilles.", "chapeau", "maison"],
+
+	"voir_musee": ["Rencontrer Quasar", "Le hérisson savant veut une chose de chaque sorte pour son musée.", "musee", "musee"],
+	"filet": ["Fabriquer un filet à papillons", "À l'établi.", "filet", "etabli"],
+	"insecte": ["Attraper un insecte", "Papillons sur les fleurs, scarabées sur les troncs : avance doucement, sinon ils s'envolent.", "insecte", ""],
+	"pelle": ["Fabriquer une pelle", "À l'établi.", "pelle", "etabli"],
+	"fouille": ["Creuser la terre grattée", "Par endroits, la terre est grattée autour d'un petit trou. Creuse là : un fossile, de l'argile ou une surprise.", "fossile", "fouille"],
+	"don": ["Offrir cinq pièces au musée", "Au musée, choisis « Donner mes trouvailles » : poissons, insectes et fossiles.", "medaille", "musee"],
+
+	"maison": ["Agrandir ta maison", "Va voir Aubin à la mairie, de 7 h à 22 h, et choisis « Je voudrais agrandir ma maison ».", "maison", "mairie"],
+	"meubler": ["Poser trois meubles chez toi", "À l'intérieur, touche le bouton « Construire » et choisis dans ta réserve.", "lit", "maison"],
+
+	"voisin": ["Inviter un villageois", "Chaque semaine, un visiteur plante sa tente à l'est du camp d'Aubin. Rends-lui service, puis propose-lui de rester.", "tente", "visiteur"],
+	"maison_voisin": ["Bâtir sa maison", "Va à la mairie et choisis « Je voudrais bâtir une maison ». Aubin te laisse choisir l'endroit, puis les travaux commencent.", "maison", "mairie"],
+
+	"voir_jardinerie": ["Rencontrer Brume", "La lapine timide tient la jardinerie, sous un chapeau de paille.", "fleur", "jardinerie"],
+	"graine": ["Acheter des graines", "À la jardinerie, onglet « Acheter ».", "graine", "jardinerie"],
+	"semer": ["Semer au potager", "« Construire », puis « Modeler l'île », onglet « Potager » : bêche un carré de terre. Ferme, puis touche la terre pour semer.", "goutte", ""],
+	"recolter": ["Récolter un légume", "Arrose chaque jour. Quand la plante est mûre, touche-la.", "panier", ""],
+
+	"voir_atelier": ["Rencontrer Kaki", "La panda roux exploratrice vend des matériaux et des outils.", "marteau", "atelier"],
+	"materiau": ["Acheter un matériau", "À l'atelier : bûches, cailloux, argile, fibres, minerai. Pratique quand il en manque un peu.", "minerai", "atelier"],
+	"pont": ["Construire un pont", "« Construire », puis « Modeler l'île », onglet « Ponts ». Il enjambe la rivière où tu veux.", "pont", ""],
+
+	"voir_cafe": ["Rencontrer Honoré", "L'ours gourmand cuisine toujours trop. Tant mieux.", "manger", "cafe"],
+	"gouter": ["Acheter un plat", "Au Café, le menu change chaque jour. Un bon plat donne un petit coup de pouce.", "gateau", "cafe"],
+	"cuisiner": ["Cuisiner un plat", "Il faut une cuisine : c'est le deuxième agrandissement de ta maison, à la mairie. Ensuite, touche les fourneaux.", "manger", "maison"],
+
+	"voir_salle": ["Rencontrer Clapotine", "La grenouille artiste répète à la salle des fêtes.", "joie", "salle_fetes"],
+	"danser": ["Danser", "Touche le bouton des gestes, puis la danse. Les habitants tout proches te suivent.", "danse", ""],
+	"voir_loisirs": ["Rencontrer Samare", "L'écureuil sportive tient le centre de jeux.", "jeu", "loisirs"],
+	"jouer": ["Jouer une partie", "Au centre de jeux : rythme, mémoire ou pluie d'étoiles.", "chrono", "loisirs"],
+	"lire": ["Lire un livre", "La bibliothèque est ouverte à tous. Touche une étagère.", "livre", "bibliotheque"],
+
+	"modeler": ["Modeler l'île", "« Construire », puis « Modeler l'île » : falaises, rivières, collines, chemins. Dessine avec le doigt.", "relief", ""],
+	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque semaine. Chacun a besoin de sa maison.", "tete", "visiteur"],
+	"voyage": ["Partir en voyage", "Nérée t'emmène sur les îles rêvées, contre une perle de rêve. Le port en vend.", "gare", "port"],
+}
+## [identifiant, nom, icône, cadeau de fin, étapes]
+const CHAPITRES := [
+	["outils", "Premiers outils", "marteau", ["lampadaire", 2], ["hache", "bois", "pioche", "roche"]],
+	["boutique", "La Boutique de Grisou", "boutique", ["banc", 2], ["voir_boutique", "vendre", "meuble", "poser"]],
+	["garage", "Tout ce qui roule", "velo", ["borne_etoile", 2], ["voir_garage", "vehicule", "rouler"]],
+	["port", "L'appel de la mer", "ancre", ["telescope", 1], ["voir_port", "canne", "poisson", "achat_port"]],
+	["couture", "Du fil et des boutons", "cintre", ["miroir_pied", 1], ["voir_couture", "vetement", "tenue"]],
+	["musee", "Les trésors de Quasar", "musee", ["globe", 1], ["voir_musee", "filet", "insecte", "pelle", "fouille", "don"]],
+	["maison", "Une maison à toi", "maison", ["horloge_pied", 1], ["maison", "meubler"]],
+	["voisin", "Un voisin de plus", "tete", ["table_pique_nique", 1], ["voisin", "maison_voisin"]],
+	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "graine", "semer", "recolter"]],
+	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
+	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
+	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
+	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 ]
 const SONGES := 40
 const ECLATS := 14
+const BONUS := 150                   ## piécettes à la fin d'un chapitre, avec le cadeau
 
 var _t := 0.0
 
@@ -33,74 +92,146 @@ static func store() -> Dictionary:
 	return Jeu.state.get_or_add("guide", {})
 
 
+static func steps() -> Array:
+	## Toutes les étapes, dans l'ordre des chapitres.
+	var out := []
+	for c: Array in CHAPITRES:
+		out.append_array(c[4])
+	return out
+
+
+static func chapter_of(step: String) -> int:
+	for k in CHAPITRES.size():
+		if step in CHAPITRES[k][4]:
+			return k
+	return -1
+
+
+static func chapter_done(k: int) -> int:
+	return CHAPITRES[k][4].filter(func(s: String) -> bool: return store().has(s)).size()
+
+
 static func icon_of(id: String) -> Texture2D:
-	for p: Array in PAS:
-		if p[0] == id:
-			return Db.icon(p[3]) if Db.items.has(p[3]) else Style.icon(p[3])
-	return Style.icon("etoile")
+	var i: String = PAS[id][2] if PAS.has(id) else "etoile"
+	if Db.habitants.has(i):
+		return CourrierPanel.face(i)
+	return Db.icon(i) if Db.items.has(i) else Style.icon(i)
+
+
+static func _stat(k: String) -> int:
+	return int(Jeu.state.stats.get(k, 0))
 
 
 static func ok(id: String) -> bool:
-	var st: Dictionary = Jeu.state.stats
+	## Cette étape est-elle faite ? On regarde la partie, jamais la façon d'y arriver.
+	var w: Dictionary = Jeu.state.world
 	match id:
-		"hache", "canne", "filet", "pelle":
+		"hache", "pioche", "canne", "filet", "pelle":
 			return Jeu.has_tool(id)
 		"bois":
-			return int(st.get("bois", 0)) > 0
-		"poisson":
-			return int(st.get("poissons", 0)) > 0
-		"insecte":
-			return int(st.get("insectes", 0)) > 0
-		"fouille":
-			return int(st.get("fouilles", 0)) > 0
+			return _stat("bois") > 0
+		"roche":
+			return _stat("roches") > 0
+		"voir_boutique", "voir_garage", "voir_port", "voir_couture", "voir_musee", "voir_jardinerie", "voir_atelier", "voir_cafe", "voir_loisirs", "voir_salle":
+			var b := id.trim_prefix("voir_") if id != "voir_salle" else "salle_fetes"
+			return Jeu.flag("rencontre_" + Habitants.keeper(b))
+		"vendre":
+			return _stat("vendus") >= 3
+		"meuble":
+			return _stat("achats_boutique") > 0
 		"poser":
-			return int(st.get("poses", 0)) > 0
-		"modeler":
-			return int(st.get("modelages", 0)) > 0
-		"maison":
-			return int(Jeu.state.world.maison.niveau) > 1
-		"voisin":
-			return Residents.count() > 0
+			return _stat("poses") > 0
 		"vehicule":
 			return not Vehicules.owned().is_empty()
+		"rouler":
+			return _stat("roule") >= 200
+		"poisson":
+			return _stat("poissons") > 0
+		"achat_port":
+			return _stat("achats_port") > 0
+		"vetement":
+			return _stat("achats_couture") > 0
+		"tenue":
+			return _stat("tenues") > 0
+		"insecte":
+			return _stat("insectes") > 0
+		"fouille":
+			return _stat("fouilles") > 0
 		"don":
 			return Jeu.state.musee.size() >= 5
-		"boutique", "musee", "couture":
-			for b in Jeu.state.world.batiments:
-				if Jeu.state.world.batiments[b].b == id:
-					return true
+		"maison":
+			return int(w.maison.niveau) > 1 or w.maison.has("travaux")
+		"meubler":
+			return furnished() >= 3
+		"voisin":
+			return Residents.count() > 0
+		"maison_voisin":
+			return houses() >= 1
+		"trois_voisins":
+			return houses() >= 3
+		"graine":
+			return _stat("achats_jardinerie") > 0
+		"semer":
+			return _stat("semis") > 0
+		"recolter":
+			return _stat("recoltes") > 0
+		"materiau":
+			return _stat("achats_atelier") > 0
+		"pont":
+			return not w.ponts.is_empty()
+		"gouter":
+			return _stat("achats_cafe") > 0
+		"cuisiner":
+			return _stat("plats") > 0
+		"danser":
+			return _stat("danses") > 0
+		"jouer":
+			return _stat("parties") > 0
+		"lire":
+			return _stat("livres") > 0
+		"modeler":
+			return _stat("modelages") > 0
+		"voyage":
+			return _stat("voyages") > 0
 	return false
 
 
+static func houses() -> int:
+	## Maisons de villageois déjà posées.
+	return Jeu.state.world.batiments.values().filter(func(o: Dictionary) -> bool: return Db.batiments[o.b].get("voisin", false)).size()
+
+
+static func furnished() -> int:
+	## Meubles posés chez soi par le joueur, en plus de ceux du premier matin.
+	var n := -Monde.CHAMBRE.size()
+	for p: String in Jeu.state.world.maison.pieces:
+		n += Jeu.state.world.maison.pieces[p].poses.size()
+	return maxi(0, n)
+
+
 static func next() -> String:
-	## Première étape qui reste à faire, ou « » quand tout est découvert.
-	for p: Array in PAS:
-		if not store().has(p[0]):
-			return p[0]
+	## Première étape qui reste à faire, ou « » quand l'aventure est finie.
+	for s: String in steps():
+		if not store().has(s):
+			return s
 	return ""
 
 
 static func done_count() -> int:
-	return PAS.filter(func(p: Array) -> bool: return store().has(p[0])).size()
-
-
-static func goal_text() -> String:
-	if not Settings.get_v("guide") or not Jeu.flag("rencontre_aubin"):
-		return ""
-	var id := next()
-	for p: Array in PAS:
-		if p[0] == id:
-			return p[1]
-	return ""
+	return steps().filter(func(s: String) -> bool: return store().has(s)).size()
 
 
 func load_world() -> void:
-	## Partie commencée avant l'arrivée du guide : ce qui est déjà fait se coche sans cérémonie.
-	if Jeu.away() or not store().is_empty() or not Jeu.flag("rencontre_aubin"):
+	## Partie commencée avant les chapitres : ce qui est déjà fait se coche sans cérémonie, une seule fois.
+	if Jeu.away() or store().has("chapitres") or not Jeu.flag("rencontre_aubin"):
 		return
-	for p: Array in PAS:
-		if ok(p[0]):
-			store()[p[0]] = Clock.day
+	store()["chapitres"] = Clock.day
+	for s: String in steps():
+		if ok(s) and not store().has(s):
+			store()[s] = Clock.day
+	for k in CHAPITRES.size():
+		if chapter_done(k) == CHAPITRES[k][4].size():
+			store()["fin_" + String(CHAPITRES[k][0])] = Clock.day
 
 
 func tick(delta: float) -> void:
@@ -110,16 +241,29 @@ func tick(delta: float) -> void:
 	_t = 0.0
 	if Jeu.away() or not Jeu.flag("rencontre_aubin") or Jeu.state.get("vitrine", false):
 		return
-	for p: Array in PAS:
-		if not store().has(p[0]) and ok(p[0]):
-			store()[p[0]] = Clock.day
-			Jeu.earn(SONGES)
-			Jeu.gain(ECLATS)
-			var after := next()
-			var l := [[Style.icon("songe"), "%d songes" % SONGES]]
-			for q: Array in PAS:
-				if q[0] == after:
-					l.append([icon_of(after), "Ensuite : %s" % String(q[1]).to_lower()])
-			main.news.push("Premiers pas : %s" % String(p[1]).to_lower(), icon_of(p[0]), l, Style.MENTHE)
-			main._refresh_goal()
+	if not store().has("chapitres"):
+		store()["chapitres"] = Clock.day
+	for s: String in steps():
+		if not store().has(s) and ok(s):
+			_done(s)
 			return
+
+
+func _done(s: String) -> void:
+	## Une étape de faite : récompense, puis la suite. Le chapitre fini, un cadeau rejoint la réserve.
+	store()[s] = Clock.day
+	Jeu.earn(SONGES)
+	Jeu.gain(ECLATS)
+	var k := chapter_of(s)
+	var c: Array = CHAPITRES[k]
+	var after := next()
+	var follow := [[icon_of(after), "Ensuite : %s" % String(PAS[after][0]).to_lower()]] if after != "" else [[Style.icon("etoile"), "L'aventure est complète. L'île est à toi !"]]
+	if chapter_done(k) < c[4].size() or store().has("fin_" + String(c[0])):
+		main.news.push("C'est fait : %s" % String(PAS[s][0]).to_lower(), icon_of(s), [[Style.icon("songe"), Besoins.coins(SONGES)]] + follow, Style.MENTHE)
+	else:
+		store()["fin_" + String(c[0])] = Clock.day
+		Jeu.earn(BONUS)
+		Jeu.add_stock(c[3][0], int(c[3][1]))
+		Son.play("succes", -4.0)
+		main.news.push("Chapitre %d terminé : %s" % [k + 1, c[1]], Style.icon(c[2]), [[Style.icon("songe"), Besoins.coins(SONGES + BONUS)], [Db.icon(c[3][0]), "Cadeau : %s" % (("%d × " % int(c[3][1]) if int(c[3][1]) > 1 else "") + Db.item_name(c[3][0]).to_lower())]] + follow, Style.SOLEIL, 6.0)
+	main._refresh_goal()

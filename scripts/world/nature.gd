@@ -101,7 +101,6 @@ func put(kind: String, id: String) -> void:
 			_rock[id] = rocks.add(world.meshes[o.t], world.objet_mat, Transform3D(b, p - Vector3(0, 0.08 * o.s, 0)), Color.WHITE, 90.0)
 			if p.y > -0.12:
 				_inter[id] = inter.add(Interactable.make("rocher", p, 0.75 + 0.5 * float(o.s), "Frapper", "pioche", {"id": id}, 0))
-				_inter[id].enabled = Jeu.has_tool("pioche")
 		"fleur":
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(id)
@@ -199,12 +198,6 @@ func new_day() -> void:
 	for id in trees:
 		if not trees[id].get_meta("grown", true):
 			grow(id)
-
-
-func refresh_tools() -> void:
-	for id in _rock:
-		if _inter.has(id):
-			_inter[id].enabled = Jeu.has_tool("pioche")
 
 
 func nearest(kind: String, p: Vector2, reach: float) -> String:

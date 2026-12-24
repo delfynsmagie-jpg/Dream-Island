@@ -2,6 +2,8 @@ extends Node
 ## Tests sans affichage : données, sauvegarde, sac, dialogues, quête, horloge et accès de l'île.
 ## godot --headless --path . res://tests/unites.tscn
 
+const Vitrine := preload("res://tests/vitrine.gd")
+
 var ok := 0
 var ko := 0
 
@@ -162,14 +164,14 @@ func t_sauvegarde() -> void:
 	Jeu.state.look = Avatar.default_look()
 	Jeu.add_item("coquillage_nacre", 2)
 	Jeu.state.world.pris.rivage = [3, 5]
-	Jeu.state.world.arbres.erase("a3")
+	Jeu.state.world.arbres.erase("a5")
 	Clock.hour = 13.25
 	Clock.day = 4
 	check("ecriture", Jeu.save_game())
 	Jeu.state = Jeu.new_state()
 	check("lecture", Jeu.load_game())
 	check("contenu identique", Jeu.state.name == "Zoé d'Été" and Jeu.count("coquillage_nacre") == 2 and int(Jeu.state.day) == 4 and absf(Jeu.state.hour - 13.25) < 0.001 and int(Jeu.state.world.pris.rivage[1]) == 5)
-	check("un arbre retire ne repousse pas au chargement", not Jeu.state.world.arbres.has("a3") and Jeu.state.world.arbres.has("a4"))
+	check("un arbre retire ne repousse pas au chargement", not Jeu.state.world.arbres.has("a5") and Jeu.state.world.arbres.has("a6"))
 	check("les nombres entiers restent entiers", JSON.stringify(Jeu.state.bag) == '[["coquillage_nacre",2]]' and Jeu.state.world.pris.rivage[0] is int)
 	Jeu.add_item("pomme")
 	Jeu.save_game()
@@ -412,7 +414,7 @@ func t_acces() -> void:
 	var s := Main.START
 	check("depart libre", not wm.blocked(s, 0.22))
 	var L := w.data.layout
-	var goals := {"porte": bat.door, "camp": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9), "bout du ponton": Vector2(-9, 37.4), "cascade": Vector2(0.0, -7.5), "plage est": Vector2(34.0, -3.0), "plage sud": Vector2(-4.0, 29.0)}
+	var goals := {"porte": bat.door, "camp": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9), "bout du ponton": Vector2(-9, 37.4), "cascade": Vector2(0.0, -7.5), "plage est": Vector2(31.5, -8.5), "plage sud": Vector2(-4.0, 29.0)}
 	for g in goals:
 		check("acces : %s" % g, _reach(wm, s, goals[g], 0.9))
 	for r in Db.habitants.aubin.routine:
@@ -438,20 +440,18 @@ func t_acces() -> void:
 	check("interactions placees (%d)" % n, n >= 12)
 	var bad := 0
 	for a in [["fleurs", 0.85], ["champignons", 1.0]]:
-		for f in L[a[0]]:
-			if f.get("t", "") == "-":
-				continue
+		for f in (Jeu.monde.fleurs.values() if a[0] == "fleurs" else L[a[0]]):
 			if not _reach(wm, s, Vector2(f.x, f.z), a[1]):
 				bad += 1
 				print("  inaccessible : ", a[0], " ", f)
 	for k in ["rivage", "trouvailles"]:
 		for p in L[k]:
+			if wm.blocked(Vector2(p[0], p[1]), 0.16):
+				continue               # un magasin occupe la place : rien n'y est posé
 			if not _reach(wm, s, Vector2(p[0], p[1]), 1.0):
 				bad += 1
 				print("  inaccessible : ", k, " ", p)
-	for t in L.arbres:
-		if t.t == "-":
-			continue
+	for t in Jeu.monde.arbres.values():
 		if not _reach(wm, s, Vector2(t.x, t.z), 1.15):
 			bad += 1
 			print("  inaccessible : arbre ", t)
@@ -825,7 +825,7 @@ func t_poses() -> void:
 	var po: Poses = W.poses
 	var wm: WalkMap = W.walk
 	var s := Main.START
-	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size())
+	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size() - Db.village.partis.poses.size())
 	check("pose simple", po.check("chaise_rustique", s.x, s.y, 0.0) == "")
 	var id := po.add({"i": "chaise_rustique", "x": s.x, "z": s.y, "r": 0.0})
 	check("obstacle cree", wm.blocked(s, 0.2))
@@ -843,7 +843,7 @@ func t_poses() -> void:
 	var tried := 0
 	for k in 60:
 		var from := Vector2.from_angle(k * 2.4) * (4.0 + k * 0.7)
-		var b: String = ["musee", "boutique", "chez_truffe", "garage"][k % 4]
+		var b: String = ["chez_truffe", "chez_caramel", "chez_sirius", "chez_colvert"][k % 4]
 		var r := (k % 16) * 22.5
 		var c: Vector2 = W.batiments.suggest(b, from, r)
 		var g := c.snapped(Vector2.ONE * Chantier.GRID_OUT)
@@ -1658,12 +1658,10 @@ func t_premiers_pas() -> void:
 	for b in Db.batiments:
 		if b != "maison" and not Db.batiments[b].get("voisin", false):
 			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles[b]))
-	for p in Guide.PAS:
-		check("etape %s : pas encore faite" % p[0], not Guide.ok(p[0]))
-		check("etape %s : icone" % p[0], Guide.icon_of(p[0]) != null)
-		if Db.recettes.has(p[0]):            # ce que le guide annonce est bien ce que l'établi demande
-			for m in Db.recettes[p[0]].mat:
-				check("etape %s : quantite de %s annoncee" % [p[0], m], String(p[2]).contains("%d " % int(Db.recettes[p[0]].mat[m])))
+	for p: String in Guide.PAS:
+		check("etape %s : pas encore faite" % p, not Guide.ok(p))
+		check("etape %s : icone" % p, Guide.icon_of(p) != null)
+		check("etape %s : rangee dans un chapitre" % p, Guide.chapter_of(p) >= 0)
 	check("premiere etape : la hache", Guide.next() == "hache")
 	Jeu.state.outils.append("hache")
 	check("la hache coche son etape", Guide.ok("hache"))
@@ -1697,6 +1695,8 @@ func t_bulle() -> void:
 
 func t_versions() -> void:
 	## Comparer deux numéros, lire la réponse de GitHub, et ne jamais ouvrir une autre adresse que la nôtre.
+	for k in 3:
+		await get_tree().process_frame       # les essais d'avant ont figé l'image : l'attente du réseau compterait ce temps
 	for c: Array in [["0.8.1", "0.8.0", true], ["0.8.0.10", "0.8.0.9", true], ["0.8.0.9", "0.8.0.10", false], ["0.8.0", "0.8.0", false], ["0.8.0.1", "0.8.0", true], ["1.0.0", "0.99.99.99", true], ["0.7.0.50", "0.8.0.1", false], ["", "0.8.0", false]]:
 		check("%s plus recente que %s : %s" % c, MiseAJour.newer(c[0], c[1]) == c[2])
 	var home := "https://github.com/%s" % MiseAJour.DEPOT
@@ -1935,6 +1935,7 @@ func t_agrandissement() -> void:
 	var old := Jeu.new_state()
 	old.version = 2
 	old.started = true
+	old.world = Monde.nouveau(1, true)
 	# la 0.4 n'avait que les premiers éléments ; un arbre a été abattu, un autre planté, un rocher déplacé
 	for k: String in ["arbres", "buissons", "rochers", "fleurs"]:
 		for id: String in old.world[k].keys():
@@ -1953,6 +1954,174 @@ func t_agrandissement() -> void:
 	var again := Jeu._migrate(d.duplicate(true))
 	check("une seule fois", again.world.arbres.size() == d.world.arbres.size() and again.world.poses.size() == d.world.poses.size())
 	check("numeros differents pour chaque genre", not d.world.arbres.has("f150") and d.world.fleurs.has("f150"))
+
+
+# --- village, quêtes, chantiers -------------------------------------------------------------------
+
+func t_village() -> void:
+	## Tous les magasins sont là dès le premier matin, chacun à sa place, et rien ne pousse dessous.
+	var w := Monde.nouveau(7)
+	for b: String in Village.PLACES:
+		check("%s : deja construit" % b, w.batiments.has(b) and not Batiments.building(w.batiments[b]))
+		check("%s : son enseigne" % b, Enseigne.word(b) != "")
+		if not w.batiments.has(b):
+			continue
+		var o: Dictionary = w.batiments[b]
+		check("%s : rien dessous" % b, Village.in_the_way(w, b, Vector2(o.x, o.z), o.r).is_empty())
+	for id: String in Db.batiments:
+		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id == "maison" or Db.batiments[id].get("voisin", false)))
+	for a: String in w.batiments:
+		for b: String in w.batiments:
+			if a < b:
+				var p: Dictionary = w.batiments[a]
+				var q: Dictionary = w.batiments[b]
+				check("%s et %s ne se touchent pas" % [a, b], not WalkMap.boxes_touch(Vector2(p.x, p.z), Batiments.half_of(p.b), deg_to_rad(p.r), Vector2(q.x, q.z), Batiments.half_of(q.b), deg_to_rad(q.r)))
+	check("aucun manquant", Village.missing(w).is_empty())
+	check("une ancienne ile : tous manquent", Village.missing(Monde.nouveau(7, true)).size() == Village.PLACES.size())
+	# mobilier d'origine : fixe ; posé par le joueur : libre
+	check("les lampadaires d'origine sont fixes", w.poses.values().all(func(o: Dictionary) -> bool: return o.has("fixe")))
+	var old := Monde.nouveau(7, true)
+	for o: Dictionary in old.poses.values():
+		o.erase("fixe")
+	var mine := Monde.poser(old.poses, old, "banc", 30.0, 9.0, 0.0)
+	Monde.fixer(old)
+	check("ancienne partie : l'origine devient fixe, pas ce que l'on a pose", old.poses.values().filter(func(o: Dictionary) -> bool: return o.has("fixe")).size() == Monde.MOBILIER.size() and not old.poses[mine].has("fixe"))
+
+
+func t_abondance() -> void:
+	## Une île commencée avant la 0.8.1 reçoit arbres et rochers, jamais sur ce que le joueur a fait.
+	var L: Dictionary = Db.ile
+	var w := Monde.nouveau(3, true)
+	for k: String in ["arbres", "buissons", "rochers"]:
+		for id: String in w[k].keys():
+			if int(id.substr(1)) >= int(L.avant2[k]):
+				w[k].erase(id)
+	var first: Dictionary = L.rochers[int(L.avant2.rochers)]
+	Monde.poser(w.poses, w, "banc", first.x, first.z, 0.0)
+	var path: Dictionary = L.arbres[int(L.avant2.arbres)]
+	w.chemins["%d,%d" % [roundi((path.x + 80.0) / 0.5), roundi((path.z + 80.0) / 0.5)]] = 1
+	var had := {"a": w.arbres.size(), "r": w.rochers.size()}
+	var n := Monde.enrichir(w)
+	check("de la verdure en plus (%d)" % n, n > 40 and w.arbres.size() > int(had.a) + 15 and w.rochers.size() > int(had.r) + 15)
+	check("rien sur un banc", not w.rochers.has("r%d" % int(L.avant2.rochers)))
+	check("rien sur un chemin trace", not w.arbres.has("a%d" % int(L.avant2.arbres)))
+	check("une seule fois", Monde.enrichir(w) == 0)
+	check("assez d'endroits ou trouver (%d)" % L.trouvailles.size(), L.trouvailles.size() >= Pickups.LAID * 2)
+	for t: Array in [Pickups.DROPS, Pickups.BY_ROCK, Pickups.BY_TREE]:
+		for d: Array in t:
+			check("trouvaille %s connue" % d[0], Db.items.has(d[0]))
+
+
+func t_besoins() -> void:
+	Jeu.state.songes = 50
+	Jeu.state.reserve = {"bois": 2, "caillou": 9}
+	var c := {"niv": 1, "prix": 100, "mat": {"bois": 6, "caillou": 4}}
+	var l := Besoins.rows(c)
+	check("trois lignes", l.size() == 3 and not Besoins.ready_(l))
+	check("phrase : %s" % Besoins.sentence(l), Besoins.sentence(l) == "Il te manque 4 bûches et 50 piécettes")
+	var lines := Besoins.lines(l)
+	check("la ligne dit combien et ou", lines[0][1].contains("2 / 6") and lines[0][4].begins_with("Il en manque 4 : ") and lines[1][4] == "")
+	Jeu.state.reserve.bois = 5
+	Jeu.state.songes = 100
+	check("singulier : %s" % Besoins.sentence(Besoins.rows(c)), Besoins.sentence(Besoins.rows(c)) == "Il te manque 1 bûche")
+	Jeu.state.reserve.bois = 6
+	check("tout y est", Besoins.ready_(Besoins.rows(c)) and Besoins.sentence(Besoins.rows(c)) == "")
+	check("niveau : %s" % Besoins.sentence(Besoins.rows({"niv": 4})), Besoins.sentence(Besoins.rows({"niv": 4})) == "Il faut le niveau 4")
+	# chaque chose demandée quelque part sait dire où elle se trouve
+	var asked := {}
+	for r: String in Db.recettes:
+		for m: String in Db.recettes[r].mat:
+			asked[m] = r
+	for t: Dictionary in Plans.MAISONS + Plans.TRAVAUX.slice(2) + Terrain.PONTS.values():
+		for m: String in t.mat:
+			asked[m] = "batir"
+	for m: String in asked:
+		for tools: Array in [[], ["hache", "pioche", "pelle"]]:
+			Jeu.state.outils = tools.duplicate()
+			check("ou trouver %s (%s)" % [m, asked[m]], Besoins.where(m) != "")
+	for t: String in Db.batiments.keys() + Db.dialogues.keys():
+		check("aucun « songe » oublie : %s" % t, not JSON.stringify(Db.batiments.get(t, Db.dialogues.get(t, {}))).contains(" songes"))
+
+
+func t_ouvrages() -> void:
+	## Le temps des travaux avance avec la vraie heure ; dormir le termine ; l'accélérer coûte cher et se paie en piécettes.
+	Jeu.state.started = true
+	var o := {"b": "chez_caramel", "x": 50.0, "z": 0.0, "r": 0.0, "j": 1}
+	Jeu.state.world.batiments["chez_caramel"] = o
+	check("sans temps ecrit, rien ne se construit", Ouvrages.current().is_empty())
+	Ouvrages.begin(o, 120)
+	check("en travaux", Batiments.building(o) and Ouvrages.left(o) > 118.0 and Ouvrages.left(o) <= 120.0)
+	check("on le voit dans la liste", Ouvrages.current().size() == 1 and Ouvrages.current()[0].nom == Db.batiments.chez_caramel.nom)
+	Ouvrages.skew = 121.0
+	check("deux minutes plus tard, c'est fini", not Batiments.building(o) and Ouvrages.current().is_empty())
+	Ouvrages.skew = -9000.0
+	check("horloge reculee : jamais plus que la duree prevue", Ouvrages.left(o) == 120.0)
+	Ouvrages.skew = 0.0
+	for c: Array in [[3900.0, "1 h 05 min"], [125.0, "2 min 05 s"], [120.0, "2 min"], [41.2, "42 s"], [0.0, "1 s"]]:
+		check("temps ecrit : %s" % Ouvrages.text(c[0]), Ouvrages.text(c[0]) == c[1])
+	var price := Ouvrages.rush_price(Ouvrages.current()[0])
+	check("accelerer coute cher (%d)" % price, price >= int(Plans.MAISONS[0].prix))
+	o.fin = int(o.fin) - 90
+	check("moins cher quand il reste peu", Ouvrages.rush_price(Ouvrages.current()[0]) < price)
+	Jeu.state.songes = 10
+	check("sans piecettes : refus", not Ouvrages.rush("chez_caramel") and int(Jeu.state.songes) == 10 and Batiments.building(o))
+	Jeu.state.songes = 5000
+	var due := Ouvrages.rush_price(Ouvrages.current()[0])
+	check("paye : fini tout de suite", Ouvrages.rush("chez_caramel") and int(Jeu.state.songes) == 5000 - due and not Batiments.building(o))
+	Ouvrages.begin(o, 300)
+	Jeu.state.world.maison["travaux"] = {"l": 2}
+	Ouvrages.begin(Jeu.state.world.maison.travaux, 120)
+	check("deux chantiers, le plus court d'abord", Ouvrages.current().size() == 2 and Ouvrages.current()[0].genre == "maison")
+	# enregistrer et relire garde le temps
+	var back = JSON.parse_string(JSON.stringify(Jeu.state.world))
+	Jeu._whole_numbers(back)
+	check("le temps survit a la sauvegarde", int(back.batiments.chez_caramel.fin) == int(o.fin) and back.batiments.chez_caramel.fin is int)
+	check("un ami le recoit", Rustine.host_record("batiments", "chez_caramel", o).fin == int(o.fin))
+	Ouvrages.rest()
+	check("une nuit de sommeil termine tout", Ouvrages.current().is_empty())
+	# le prix des maisons monte doucement, et ne dépend pas de l'ordre
+	var last := 0
+	for w: String in ["chez_praline", "chez_nimbus", "chez_sorbier", "chez_colvert"]:
+		var c := Plans.cost(w)
+		check("maison %s : %d piecettes" % [w, int(c.prix)], int(c.prix) > last and not c.mat.is_empty())
+		last = int(c.prix)
+		Jeu.state.world.batiments[w] = {"b": w, "x": 0.0, "z": 0.0, "r": 0.0, "j": 0}
+
+
+func t_quetes() -> void:
+	## Il y a toujours une prochaine étape, elle dit ce qu'il manque, et aucune ne bloque la suite.
+	check("d'abord, rencontrer Aubin", Quetes.todo() == ["rencontre"] and Quetes.goal().t != "")
+	Jeu.set_flag("rencontre_aubin")
+	check("puis la hache", Quetes.main_one() == "pas:hache" and Quetes.goal().besoins.size() == 2)
+	check("la phrase le dit", Besoins.sentence(Quetes.goal().besoins).begins_with("Il te manque 3 branches"))
+	var seen := {}
+	for c: Array in Guide.CHAPITRES:
+		check("chapitre %s : cadeau connu" % c[0], Db.items.has(c[3][0]) and c[4].size() >= 2)
+		for s: String in c[4]:
+			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
+			seen[s] = true
+			var where: String = Guide.PAS[s][3]
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison"] or Village.PLACES.has(where))
+	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
+	# on coche tout, une par une : la quête principale ne manque jamais
+	for s: String in Guide.steps():
+		check("a l'etape %s, le jeu sait quoi dire" % s, Quetes.main_one() == "pas:" + s and Quetes.info("pas:" + s).nom != "" and Quetes.goal().get("sur", "") != "")
+		for r: Dictionary in Quetes.step_needs(s):
+			check("etape %s : besoin %s lisible" % [s, r.id], r.tex != null and r.nom != "" and int(r.n) > 0)
+		Guide.store()[s] = 1
+	check("aventure finie : il reste la maison et les niveaux", Quetes.main_one().begins_with("maison:") and Quetes.todo().size() >= 2)
+	for id: String in Quetes.todo():
+		var q := Quetes.info(id)
+		check("quete %s complete" % id, q.nom != "" and q.desc != "" and q.tex != null)
+	# suivre une quête, puis l'oublier quand elle est finie
+	Quetes.follow("maison:2")
+	check("quete suivie", Quetes.main_one() == "maison:2")
+	Jeu.state.world.maison.niveau = 2
+	check("finie : le jeu reprend la main", Quetes.followed() == "" and Quetes.main_one() == "maison:3")
+	for b: String in Quetes.shops():
+		var q := Quetes.info("lieu:" + b)
+		check("magasin %s : horaire et description" % b, q.horaire != "" and q.desc != "")
+	check("tous les magasins sont listes", Quetes.shops().size() == Village.PLACES.size())
 
 
 # --- multijoueur local ----------------------------------------------------------------------------

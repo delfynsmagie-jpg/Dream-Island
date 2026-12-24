@@ -74,7 +74,7 @@ func sheet(id: String) -> Dictionary:
 		return {"tex": Style.icon(d[1]), "teinte": Style.LAVANDE, "nom": d[0], "sous": "%d points sur %d" % [int(r.parts[id]), int(d[2])], "desc": d[3], "lignes": [[Style.icon("message"), "Conseil d'Aubin : %s" % r.conseil]]}
 	if id == "artifice":
 		var on: bool = int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day
-		return {"tex": Style.icon("eclat"), "teinte": Style.CORAIL, "nom": "Feu d'artifice ce soir", "desc": "De 21 h à 23 h, au-dessus de la mer. Apporte une couverture.", "lignes": [[Style.icon("songe"), "%d songes" % Mairie.ARTIFICE, int(Jeu.state.songes) >= Mairie.ARTIFICE, Color("#f7b531")]],
+		return {"tex": Style.icon("eclat"), "teinte": Style.CORAIL, "nom": "Feu d'artifice ce soir", "desc": "De 21 h à 23 h, au-dessus de la mer. Apporte une couverture.", "lignes": [[Style.icon("songe"), "%d piécettes" % Mairie.ARTIFICE, int(Jeu.state.songes) >= Mairie.ARTIFICE, Color("#f7b531")]],
 			"boutons": [["C'est prévu !" if on else "Allumer le ciel", Style.CORAIL, "eclat", func() -> void:
 				if Jeu.spend(Mairie.ARTIFICE):
 					Son.play("songes", -3.0)
@@ -86,7 +86,7 @@ func sheet(id: String) -> Dictionary:
 	var done := Mairie.has(id)
 	var l := [[Style.icon("etoile"), p.effet]]
 	if not done:
-		l.append([Style.icon("songe"), "%d songes" % int(p.prix), int(Jeu.state.songes) >= int(p.prix), Color("#f7b531")])
+		l.append([Style.icon("songe"), "%d piécettes" % int(p.prix), int(Jeu.state.songes) >= int(p.prix), Color("#f7b531")])
 	else:
 		l.append([Style.icon("valider"), "Voté au jour %d" % int(Jeu.state.world.projets[id]), true, Style.MENTHE])
 	return {"tex": Style.icon(_ic(id)), "teinte": Style.MENTHE if done else Style.LAVANDE, "nom": p.nom, "desc": p.desc, "lignes": l,

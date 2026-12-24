@@ -73,6 +73,7 @@ MARE = (54.0, 15.5)                    # etang de la plaine de l'est
 BUTTE = (-57.0, 13.0)                  # petite butte de la plaine de l'ouest
 PLACES = [(44.0, 6.0, 4.4), (-44.0, 8.0, 3.8)]
 AVANT = (74, 26, 38, 132)                 # nombre d'arbres, buissons, rochers et fleurs avant l'agrandissement (version 0.4)
+AVANT2 = (126, 44, 58)                    # nombre d'arbres, buissons et rochers avant l'abondance (version 0.8.0)
 PATHS = [curve(p, 50) for p in (
     [(-11.2, 0.6), (-8.0, 2.6), (-2.0, 1.6), (4.0, 0.8), (8.4, 0.6), (13.0, 1.0), (17.0, 2.4)],
     [(-9.0, 2.2), (-9.6, 9.0), (-11.6, 17.0), (-10.4, 26.0), (-9.0, 36.0)],
@@ -336,6 +337,64 @@ def scatter(g, waterfall):
     return trees, rocks, bushes, flowers, mush, shore, drops
 
 
+def enrich(g, data):
+    """Abondance (0.8.1) : plus d'arbres, de rochers, de buissons, et beaucoup plus d'endroits ou trouver branches et cailloux.
+    Tout s'ajoute a la fin des listes, avec son propre hasard : rien de ce qui existait ne bouge. Les nouveaux venus se serrent
+    contre les bois et les falaises deja la ; les clairieres restent libres pour batir."""
+    r_ = np.random.default_rng(20261224)
+    val = lambda k, x, z: float(sample(g[k], x, z)[0])
+    trees, rocks, bushes = data["arbres"], data["rochers"], data["buissons"]
+    live = lambda l: [t for t in l if t["t"] != "-"]
+    placed = [(t["x"], t["z"], 1.5) for t in live(trees)] + [(t["x"], t["z"], 0.75 * t["s"]) for t in live(rocks)] + [(t["x"], t["z"], 0.9) for t in live(bushes)]
+    placed += [(f["x"], f["z"], 0.45) for f in live(data["fleurs"])] + [(m["x"], m["z"], 0.4) for m in data["champignons"]]
+    placed += [(HOUSE["x"], HOUSE["z"], 7.0), (CAMP["x"], CAMP["z"], 6.0), (LOOKOUT["x"], LOOKOUT["z"], 4.0), (DOCK["x"], DOCK["z"], 4.0), (BRIDGE["x"], BRIDGE["z"], 4.5), (MARE[0], MARE[1], 6.0), (SPRING[0], SPRING[1], 2.5)] + [(x, z, r + 2.0) for x, z, r in PLACES]
+    free = lambda x, z, r: all((x - a) ** 2 + (z - b) ** 2 > (r + c) ** 2 for a, b, c in placed)
+    dry = lambda x, z, path, water: val("slope", x, z) < 0.42 and val("pd", x, z) > path and val("fresh", x, z) > water and val("upf", x, z) > water * 0.7
+    low = lambda x, z: 0.95 < val("H", x, z) < 2.0 and val("sand", x, z) < -0.6
+    high = lambda x, z: val("H", x, z) > 4.6 and val("d", x, z) > 4
+    heart = lambda x, z: abs(x) > 33 and val("d", x, z) > 13.0                         # coeur des plaines : on y batit
+    spot = lambda: (float(r_.uniform(-68, 68)), float(r_.uniform(-40, 36)))
+    wood = [(t["x"], t["z"]) for t in live(trees) if t["t"] != "palmier"]
+    by_wood = lambda x, z, a, b: a < min(np.hypot(x - i, z - j) for i, j in wood) < b
+    n = 0
+    for _ in range(20000):                                  # arbres : les bois s'epaississent
+        if n >= 22: break
+        x, z = spot()
+        if not (low(x, z) or high(x, z)) or heart(x, z) or not dry(x, z, 1.7, 1.9) or not free(x, z, 0.9) or not by_wood(x, z, 2.4, 4.4): continue
+        k = "sapin" if high(x, z) and r_.uniform() < 0.6 else ["sapin", "sapin", "pommier", "cerisier"][int(r_.integers(4))]
+        trees.append(dict(t=k, x=round(x, 2), z=round(z, 2), r=round(float(r_.uniform(0, 360)), 0), s=round(float(r_.uniform(0.88, 1.12)), 2))); placed.append((x, z, 1.5)); wood.append((x, z)); n += 1
+    n = 0; stones = [(t["x"], t["z"]) for t in live(rocks)]
+    for _ in range(30000):                                  # rochers a casser, sur la terre ferme, jamais loin l'un de l'autre
+        if n >= 22: break
+        x, z = spot(); near = np.hypot(x - HOUSE["x"], z - HOUSE["z"]) < 20
+        if not (low(x, z) or high(x, z)) or heart(x, z) or not dry(x, z, 1.5, 1.4) or not free(x, z, 0.75) or not by_wood(x, z, 1.6, 4.6): continue
+        if n < 5 and not near or min(np.hypot(x - i, z - j) for i, j in stones) < 4.0: continue
+        s = round(float(r_.uniform(0.62, 1.0)), 2); rocks.append(dict(t="rocher%d" % r_.integers(1, 4), x=round(x, 2), z=round(z, 2), r=int(r_.integers(360)), s=s)); placed.append((x, z, 0.75 * s)); stones.append((x, z)); n += 1
+    n = 0
+    for _ in range(20000):
+        if n >= 14: break
+        x, z = spot()
+        if not (low(x, z) or high(x, z)) or heart(x, z) or not dry(x, z, 1.0, 1.1) or not free(x, z, 0.7) or not by_wood(x, z, 1.7, 5.0): continue
+        bushes.append(dict(t=["buisson", "buisson_fleuri", "buisson_baies"][int(r_.integers(3))], x=round(x, 2), z=round(z, 2), r=int(r_.integers(360)), s=round(float(r_.uniform(0.85, 1.15)), 2))); placed.append((x, z, 0.9)); n += 1
+    # trouvailles : au pied des rochers et des arbres d'abord, puis partout dans l'herbe
+    drops = data["trouvailles"]
+    ok = lambda x, z: (low(x, z) or high(x, z)) and dry(x, z, 0.4, 0.9) and all((x - s_[0]) ** 2 + (z - s_[1]) ** 2 > 3.2 for s_ in drops)
+    body = [(t["x"], t["z"], 0.42) for t in live(trees)] + [(t["x"], t["z"], 0.62 * t["s"]) for t in live(rocks)] + [(t["x"], t["z"], 0.62) for t in live(bushes)] + [(HOUSE["x"], HOUSE["z"], 4.6), (CAMP["x"], CAMP["z"], 4.0), (LOOKOUT["x"], LOOKOUT["z"], 2.6)]
+    clear = lambda x, z: all((x - a) ** 2 + (z - b) ** 2 > (0.30 + c) ** 2 for a, b, c in body)
+    for src, want, lo, hi in ((stones, 46, 0.95, 1.7), (wood, 60, 0.95, 1.9)):
+        got = 0
+        for _ in range(9000):
+            if got >= want: break
+            i, j = src[int(r_.integers(len(src)))]; a = r_.uniform(0, 2 * np.pi); q = r_.uniform(lo, hi); x, z = float(i + np.cos(a) * q), float(j + np.sin(a) * q)
+            if ok(x, z) and clear(x, z): drops.append([round(x, 2), round(z, 2)]); got += 1
+    for _ in range(9000):
+        if len(drops) >= 200: break
+        x, z = spot()
+        if ok(x, z) and clear(x, z): drops.append([round(x, 2), round(z, 2)])
+    data["avant2"] = dict(arbres=AVANT2[0], buissons=AVANT2[1], rochers=AVANT2[2])
+    return data
+
+
 def main():
     g = build()
     for p in ("data", "assets/models", "assets/textures"): os.makedirs(os.path.join(ROOT, p), exist_ok=True)
@@ -344,6 +403,8 @@ def main():
     trees, rocks, bushes, flowers, mush, shore, drops = scatter(g, foot)
     data = dict(version=1, taille=SIZE, pas=STEP, n=N, maison=HOUSE, camp=CAMP, ponton=DOCK, pont=BRIDGE, belvedere=LOOKOUT, cascade=dict(pied=foot, dir=fdir), bassin=list(POND), mare=list(MARE), butte=list(BUTTE), places=[list(q) for q in PLACES], avant=dict(arbres=AVANT[0], buissons=AVANT[1], rochers=AVANT[2], fleurs=AVANT[3]), depart=[-9.6, 4.2],
                 arbres=trees, rochers=rocks, buissons=bushes, fleurs=flowers, champignons=mush, rivage=shore, trouvailles=drops, chemins=[[[round(float(a), 2), round(float(b), 2)] for a, b in p[::3]] for p in PATHS])
+    assert (len(trees), len(bushes), len(rocks)) == AVANT2, "l'ile d'avant l'abondance a change : les parties commencees ne la reconnaitraient plus"
+    enrich(g, data)
     json.dump(data, open(os.path.join(ROOT, "data/ile.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
     print("arbres", Counter(t["t"] for t in trees), "| rochers", len(rocks), "| buissons", len(bushes), "| fleurs", len(flowers), "| champignons", len(mush), "| rivage", len(shore), "| trouvailles", len(drops))

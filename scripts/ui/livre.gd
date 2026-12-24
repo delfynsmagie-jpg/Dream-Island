@@ -26,6 +26,11 @@ func entries(_t: String) -> Array:
 	return []
 
 
+func new_cell(_e: Dictionary) -> Case:
+	## Case d'un élément ; une page peut préférer des lignes plus larges.
+	return Case.new(cell)
+
+
 func sheet(_id: String) -> Dictionary:
 	## Fiche de l'élément choisi : {tex, teinte, nom, sous, desc, lignes [[image, texte, ok]], boutons [[texte, couleur, icône, action, actif]]}
 	return {}
@@ -122,7 +127,7 @@ func refresh() -> void:
 				sel = e.id
 				break
 	for e: Dictionary in list:
-		var c := Case.new(cell)
+		var c := new_cell(e)
 		if e.get("id", "") == "":
 			c.empty = true
 		else:
@@ -184,16 +189,29 @@ func _show_sheet() -> void:
 		_btns.add_child(p)
 
 
-func _line(l: Label) -> void:
+func _wrap(l: Label) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func _line(l: Label) -> void:
+	_wrap(l)
 	_text.add_child(l)
 
 
 func _need(l: Array) -> Control:
-	## Ligne « image, texte » : matériau, récompense, horaire…
+	## Ligne « image, texte » : matériau, récompense, horaire… Un cinquième élément s'écrit dessous, en petit : ce qu'il manque.
+	if l.size() > 4 and String(l[4]) != "":
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		v.mouse_filter = MOUSE_FILTER_IGNORE
+		v.add_child(_need(l.slice(0, 4)))
+		var under := Style.label(l[4], 19, Color("#b8483c"), Style.F_TEXTE)
+		_wrap(under)
+		v.add_child(under)
+		return v
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 10)
@@ -248,13 +266,5 @@ func _layout() -> void:
 
 
 static func need_lines(mat: Dictionary) -> Array:
-	## Matériaux demandés, avec ce que l'on possède.
-	var out := []
-	for m: String in mat:
-		var have := Jeu.total(m)
-		var n := int(mat[m])
-		if m.begins_with("@"):
-			out.append([Style.icon({"@poisson": "poisson", "@fruit": "pomme"}.get(m, "etoile")), "%s  %d / %d" % [{"@poisson": "Poisson au choix", "@fruit": "Fruit au choix"}.get(m, m), have, n], have >= n, Style.NUIT_DOUX])
-		else:
-			out.append([Db.icon(m), "%s  %d / %d" % [Db.item_name(m), have, n], have >= n])
-	return out
+	## Matériaux demandés, ce que l'on possède, ce qu'il manque et où le trouver.
+	return Besoins.lines(Besoins.rows({"mat": mat}))

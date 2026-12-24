@@ -7,7 +7,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
 const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo"}
-const START := Vector2(-7.6, -0.4)      ## clairière fleurie et ensoleillée, à deux pas de la maison
+const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
 var day: DayCycle
@@ -47,6 +47,7 @@ var events: Evenements
 var race: Course
 var leisure: Loisirs
 var goals: Progres
+var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
 var town: Mairie
 var guide: Guide
@@ -234,8 +235,9 @@ func _build_systems() -> void:
 	games = JeuxAmis.new()
 	photo = ModePhoto.new()
 	var wood := Bucheron.new()
+	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood, works]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -259,6 +261,12 @@ func load_island() -> void:
 	batiments.load_world()
 	outside.load_store(Jeu.monde.poses)
 	outside.reserved = reserved_spots()
+	if not Jeu.away():
+		var added := Village.complete(self)
+		if added > 0:
+			outside.reserved = reserved_spots()
+			if Jeu.state.started and Jeu.flag("rencontre_aubin"):
+				Courrier.deliver("aubin", "Le village est ouvert !", Courrier.fill("{nom},\n\nTous les magasins sont là : tu n'as plus à les construire. Chacun a son enseigne, tu ne peux pas te tromper.\n\nMon bureau est à la mairie, tout près de chez toi. C'est là que l'on demande à agrandir sa maison, ou à en bâtir une pour un villageois. Passe me voir, de 7 h à 22 h.\n\nPour savoir quoi faire, touche la ligne des quêtes, en haut à gauche. Et si un bâtiment te gêne, tu peux le déplacer.\n\nAubin"))
 	for s in systems:
 		s.load_world()
 	pickups.refresh()
@@ -299,6 +307,7 @@ func _build_ui() -> void:
 	hud.open_bag.connect(func() -> void: _open_bag())
 	hud.open_settings.connect(_open_settings)
 	hud.open_map.connect(_open_map)
+	hud.open_quests.connect(func() -> void: open_quests())
 	hud.open_book.connect(_open_book)
 	hud.second_pressed.connect(_on_second)
 	hud.ride_pressed.connect(func(id: String) -> void: wheels.toggle(id))
@@ -374,7 +383,7 @@ func _warm_up() -> void:
 	day.indoor = false
 	_drop_room()
 	cam.clear_shot(true)
-	cam.dist = 7.6
+	cam.dist = CameraRig.WALK
 	cam.pitch = 0.42
 	voile.loading(0.98)
 	await _frames(1)
@@ -454,7 +463,6 @@ func _show_title() -> void:
 	t.resume.connect(_resume)
 	t.start_new.connect(_create)
 	t.settings.connect(_open_settings)
-	t.showcase.connect(_visit_showcase)
 	t.local.connect(_open_friends)
 	layer.add_child(t)
 	panel = t
@@ -492,23 +500,6 @@ func _resume() -> void:
 		return
 	await _enter_play(true)
 	await _frames(2)
-	await voile.open()
-	_start_controls()
-
-
-func _visit_showcase() -> void:
-	## L'île vitrine : tout y est déjà construit, pour se promener et donner des idées. La vraie partie n'est pas touchée.
-	Son.play("quete", -8.0)
-	await voile.close()
-	mode = Mode.CINEMATIQUE
-	panel = null
-	Jeu.use_slot("_vitrine")
-	Vitrine.prepare()
-	Clock.hour = 10.0
-	Clock.day = int(Jeu.state.day)
-	await _enter_play(false)
-	await _frames(2)
-	await voile.say("Une île rêvée jusqu'au bout. Promène-toi, tout est ouvert.", 1.8)
 	await voile.open()
 	_start_controls()
 
@@ -642,7 +633,7 @@ func _enter_play(resume: bool) -> void:
 		player.teleport(p, Vector2(0.2, 1))
 		cam.yaw = 0.85
 		cam.pitch = 0.42
-		cam.dist = 7.6
+		cam.dist = CameraRig.WALK
 	day.apply(Clock.hour)
 	cam.snap()
 	_refresh_goal()
@@ -841,7 +832,7 @@ func _find_interaction() -> void:
 func _extras(i: Interactable) -> Array:
 	## Actions secondaires, selon les outils que l'on possède.
 	var out := []
-	if i.kind == "arbre" and Jeu.has_tool("hache") and not i.data.get("jeune", false) and (pickups.wood_left(i.data.tree) > 0 or not Bucheron.can(i.data.tree)):
+	if i.kind == "arbre" and not i.data.get("jeune", false) and (pickups.wood_left(i.data.tree) > 0 or not Bucheron.can(i.data.tree)):
 		out.append(["bois", "Couper du bois", "hache"])
 	for s in systems:
 		out.append_array(s.extras(i))
@@ -862,6 +853,8 @@ func _on_second(kind: String) -> void:
 	player.face_toward(i.pos)
 	if kind == "bois":
 		if not share.refuse(i):
+			if _lacks("hache", "couper du bois"):
+				return
 			await _use_tool("hache", func() -> String: return pickups.chop(i, player.global_position), ["bois", i.data.tree])
 			if pickups.wood_left(i.data.tree) <= 0:
 				refresh_action()                 # plus de bois aujourd'hui : on propose de l'abattre
@@ -1179,6 +1172,8 @@ func _act(i: Interactable) -> void:
 		"ami":
 			share.meet(i.data.ami)
 		"rocher":
+			if _lacks("pioche", "casser ce rocher"):
+				return
 			_use_tool("pioche", func() -> String: return pickups.mine(i, player.global_position), ["rochers", i.data.id])
 		"buisson":
 			_rummage(i)
@@ -1189,7 +1184,7 @@ func _act(i: Interactable) -> void:
 		"sortie":
 			_go_out(i.data.get("vers", ""))
 		"chantier":
-			_narrate(["Les ouvriers, c'est toi. Le chantier sera fini demain matin."])
+			_look_at_works(i.data.id)
 		"assise":
 			_sit(i)
 		"lit":
@@ -1236,20 +1231,47 @@ func _open_craft(where: String) -> void:
 			Jeu.stat("plats", n)
 			Jeu.discover(id, 0.0, n)
 		if Db.items[id].type == "outil":
-			nature.refresh_tools()
 			news.push("Nouvel outil : %s" % Db.item_name(id).to_lower(), Db.icon(id), [[null, Db.items[id].desc]]))
-	p.works.connect(_house_works)
 	_open_panel(p)
 
 
 func _house_works(level: int) -> void:
-	## Agrandissement : la nouvelle pièce s'ouvre, la maison change aussi vue de dehors.
+	## Commande payée : les travaux commencent, avec leur compte à rebours au-dessus de la maison.
+	Jeu.monde.maison["travaux"] = {"l": level}
+	Ouvrages.begin(Jeu.monde.maison.travaux, Ouvrages.seconds_for(Plans.TRAVAUX[level]))
+	Son.play("marteau", -3.0)
+	news.push("Les travaux commencent !", Style.icon("marteau"), [[Style.icon("maison"), Plans.TRAVAUX[level].nom], [Style.icon("chrono"), "Prêt dans %s" % Ouvrages.text(Ouvrages.left(Jeu.monde.maison.travaux))]], Style.PECHE)
+	_refresh_goal()
+	save()
+
+
+func _look_at_works(id: String) -> void:
+	## Devant un chantier : ce que l'on construit, et le temps qu'il reste.
+	var o: Dictionary = Jeu.monde.batiments.get(id, {})
+	if o.is_empty():
+		return
+	var t := "%s : %s de travaux." % [Db.batiments[o.b].nom, Ouvrages.note(o)] if o.has("fin") else "%s : ce sera fini demain matin." % Db.batiments[o.b].nom
+	if not Jeu.away() and o.has("fin"):
+		open_quests("faire", "travaux:" + id)
+		return
+	_narrate([t, "Tu peux aller te promener, ça avance tout seul. " + Ouvrages.DORMIR])
+
+
+func finish_house(level: int) -> void:
 	Jeu.monde.maison.niveau = level
 	for k: String in Plans.PIECES:
 		if int(Plans.PIECES[k].niveau) == level:
 			Plans.open_piece(k)
 	Jeu.gain(20 + level * 5)
 	Jeu.stat("travaux")
+	if not (inside and room.lieu.begins_with("maison")):
+		# on est ailleurs : la maison grandit sans interrompre personne
+		batiments.refresh("maison")
+		walk.rebuild_area(Vector2(Jeu.monde.batiments.maison.x, Jeu.monde.batiments.maison.z), 8.0)
+		world.refresh_grass(Vector2(Jeu.monde.batiments.maison.x, Jeu.monde.batiments.maison.z), 8.0)
+		works._free_way()
+		_tell_house(level, 0)
+		return
 	mode = Mode.CINEMATIQUE
 	_busy = true
 	player.locked = true
@@ -1270,9 +1292,13 @@ func _house_works(level: int) -> void:
 	_busy = false
 	_start_controls()
 	save()
+	_tell_house(level, pushed.size())
+
+
+func _tell_house(level: int, pushed: int) -> void:
 	var l := [[Style.icon("porte"), "Une porte s'est ouverte : %s" % Plans.PIECES[_piece_of(level)].nom.to_lower()]] if _piece_of(level) != "" else [[Style.icon("plus"), "Ton salon a pris ses aises"]]
-	if not pushed.is_empty():
-		l.append([Style.icon("deplacer"), "%d meuble%s poussé%s pour laisser le passage" % [pushed.size(), "s" if pushed.size() > 1 else "", "s" if pushed.size() > 1 else ""]])
+	if pushed > 0:
+		l.append([Style.icon("deplacer"), "%d meuble%s poussé%s pour laisser le passage" % [pushed, "s" if pushed > 1 else "", "s" if pushed > 1 else ""]])
 	Son.play("succes", -4.0)
 	news.push(Plans.TRAVAUX[level].nom, Style.icon("maison"), l, Style.CORAIL)
 
@@ -1319,21 +1345,32 @@ func _sign(i: Interactable) -> void:
 
 
 func _wish(i: Interactable) -> void:
-	## Un vœu par jour, contre un songe : la bonne étoile veille quelques minutes.
+	## Un vœu par jour, contre une piécette : la bonne étoile veille quelques minutes.
 	if int(Jeu.state.records.get("voeu", -1)) == Clock.day:
 		_narrate(["Ton vœu de la journée est déjà en route. Ces choses-là prennent un peu de temps."])
 		return
-	_ask("L'eau brille au fond. Offrir un songe et faire un vœu ?", [{"t": "Faire un vœu"}, {"t": "Pas maintenant"}], func(k: int) -> void:
+	_ask("L'eau brille au fond. Offrir une piécette et faire un vœu ?", [{"t": "Faire un vœu"}, {"t": "Pas maintenant"}], func(k: int) -> void:
 		if k != 0:
 			return
 		if not Jeu.spend(1):
-			_narrate(["Il te faut au moins un songe. L'eau veut bien attendre."])
+			_narrate(["Il te faut au moins une piécette. L'eau veut bien attendre."])
 			return
 		Jeu.state.records["voeu"] = Clock.day
 		Jeu.state.effets["bonne_etoile"] = Time.get_unix_time_from_system() + 600.0
 		Son.play("bouchon", -4.0)
 		fx.burst("etoile", i.pos + Vector3(0, 0.4, 0), 12)
 		news.push("Vœu exaucé", Style.icon("eclat"), [[null, "Bonne étoile pendant 10 minutes : les raretés pointent leur nez."]], Style.SOLEIL))
+
+
+func _lacks(tool: String, what: String) -> bool:
+	## Il manque l'outil : on dit lequel, et ce qu'il faut pour le fabriquer.
+	if Jeu.has_tool(tool):
+		return false
+	Son.play("refus", -8.0)
+	var need := Besoins.rows({"mat": Db.recettes[tool].mat})
+	var t := Besoins.sentence(need)
+	hud.toast("Pour %s, il faut %s. %s" % [what, Db.with_article(tool), "Tu as de quoi la fabriquer à l'établi !" if t == "" else t + " pour la fabriquer."], Db.icon(tool))
+	return true
 
 
 func _use_tool(tool: String, hit: Callable, what := []) -> void:
@@ -1522,7 +1559,7 @@ func _knock(lieu: String) -> void:
 		var who := Habitants.keeper(b)
 		if who != "" and Habitants.state(who) != "installe":
 			Son.play("refus", -8.0)
-			_narrate(["%s range encore ses cartons. Ce sera ouvert demain matin." % Db.habitants[who].nom])
+			_narrate(["%s range encore ses cartons. Repasse dans un petit moment." % Db.habitants[who].nom])
 			return
 		if not Clock.is_between(float(h[0]), float(h[1]) if int(h[1]) < 24 else 24.0) and not Jeu.state.get("vitrine", false):
 			Son.play("refus", -8.0)
@@ -1677,6 +1714,8 @@ func _sleep(until: float, i: Interactable) -> void:
 	await voile.close(0.9)
 	var d := Clock.day
 	Clock.sleep_until(until)
+	if not Jeu.away():
+		Ouvrages.rest()
 	day.apply(Clock.hour)
 	room.apply(day.night, day.sky_color)
 	folk.place_all()
@@ -1756,7 +1795,8 @@ func _open_bag(tab := "sac") -> void:
 	_open_panel(p)
 
 
-func _open_map() -> void:
+func _open_map(mark := []) -> void:
+	## mark : [nom, position, icône] d'un endroit à montrer.
 	if mode != Mode.JEU or _busy:
 		return
 	var p := CartePanel.new()
@@ -1775,6 +1815,10 @@ func _open_map() -> void:
 		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else ("Ma maison" if not Jeu.guest() else "Maison %s" % Style.de(share.host_name)), Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
 	p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 	p.player_dir = player.dir
+	var desk := Quetes.bench(self)
+	if desk != Vector2.INF:
+		p.places.append(["Établi", desk, "marteau"])
+	p.mark = mark
 	p.friends = share.on_map() + folk.on_map()
 	_open_panel(p)
 
@@ -1803,8 +1847,9 @@ func open_page(what: String) -> void:
 			_start_controls()
 			_open_settings()
 			return
-		"guide":
-			p = GuidePanel.new()
+		"quetes":
+			open_quests()
+			return
 		"histoires", "objectifs", "succes":
 			p = HistoiresPanel.new(what)
 		"collections":
@@ -1830,6 +1875,18 @@ func open_page(what: String) -> void:
 	if p:
 		goals.seen(what)
 		_open_panel(p)
+
+
+func open_quests(tab := "faire", which := "") -> void:
+	## La page des quêtes : depuis le rappel à l'écran, le carnet ou un chantier.
+	if mode == Mode.MENU and panel != null:
+		panel = null                     # le carnet se referme en même temps
+	elif mode != Mode.JEU or _busy:
+		return
+	var p := QuetesPanel.new(tab, which)
+	p.main_ = self
+	p.show_place.connect(func(at: Vector2, name_: String) -> void: _open_map([name_, at, "quete"]))
+	_open_panel(p)
 
 
 func _open_settings() -> void:
@@ -2275,33 +2332,17 @@ func _wake_stone(i: Interactable) -> void:
 
 
 func _refresh_goal() -> void:
+	## Le rappel à l'écran : l'étape en cours, et ce qu'il manque pour la suivante.
 	if hud == null:
 		return
-	var t := ""
-	match Jeu.quest("pierre"):
-		"coquillages":
-			var n := mini(3, Dialogue.count_like("coquillage_*"))
-			t = "Trouver 3 coquillages sur la plage  (%d/3)" % n if n < 3 else "Apporter les coquillages à Aubin"
-		"pomme":
-			t = "Secouer un pommier pour faire tomber une pomme" if Jeu.count("pomme") == 0 else "Apporter la pomme d'étoile à Aubin"
-		"toucher":
-			t = "Toucher l'étoile en haut de la falaise (chemin de l'ouest)"
-		"reveillee":
-			t = "Annoncer la nouvelle à Aubin"
 	if travel and data.id() != "":
-		t = travel.goal_text()
-		hud.set_goal(t)
-		return
-	if Jeu.guest():
-		hud.set_goal("Chez %s" % share.host_name)
-		return
-	if events and events.goal_text() != "":
-		t = events.goal_text()
-	if t == "":
-		t = Missions.goal_text()
-	if t == "":
-		t = Guide.goal_text()
-	hud.set_goal(t)
+		hud.set_goal({"t": travel.goal_text()}, false)
+	elif Jeu.guest():
+		hud.set_goal({"t": "Chez %s" % share.host_name}, false)
+	elif events and events.goal_text() != "":
+		hud.set_goal({"t": events.goal_text()})
+	else:
+		hud.set_goal(Quetes.goal())
 
 
 # --- événements ---------------------------------------------------------------------------------
@@ -2339,7 +2380,6 @@ func _on_new_day(_d: int) -> void:
 
 func _on_level_up(l: int) -> void:
 	## Niveau franchi : on prévient sans interrompre ce que le joueur est en train de faire.
-	nature.refresh_tools()
 	refresh_action()
 	Son.play("niveau", -4.0)
 	var gains := []

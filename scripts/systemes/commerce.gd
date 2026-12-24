@@ -6,7 +6,7 @@ extends Systeme
 const SHOPS := {
 	"boutique": {"titre": "Chez Grisou", "aime": [], "phrase": "Ouvert, sauf quand c'est fermé."},
 	"jardinerie": {"titre": "La jardinerie de Brume", "aime": ["legume", "fleur", "plante", "plant", "graine"], "phrase": "Les graines préfèrent qu'on leur parle doucement."},
-	"port": {"titre": "Le comptoir du port", "aime": ["poisson", "plage"], "phrase": "Tout ce qui sent la mer vaut son pesant de songes !"},
+	"port": {"titre": "Le comptoir du port", "aime": ["poisson", "plage"], "phrase": "Tout ce qui sent la mer vaut son pesant de piécettes !"},
 	"atelier": {"titre": "L'atelier de Kaki", "aime": ["matiere"], "phrase": "Du solide. Le reste, c'est de la décoration."},
 	"musee": {"titre": "La boutique du musée", "aime": ["insecte", "fossile"], "phrase": "Je n'achète que ce que le musée possède déjà, bien sûr."},
 	"cafe": {"titre": "La carte d'Honoré", "aime": ["fruit", "plat", "legume"], "phrase": "Goûte. Non, vraiment, goûte."},
@@ -215,7 +215,7 @@ static func buy(shop: String, id: String, n := 1) -> String:
 		if int(s.reste) < n:
 			return "Il n'y en a plus aujourd'hui"
 		if not Jeu.spend(int(s.prix) * n):
-			return "Il te manque %d songes" % (int(s.prix) * n - int(Jeu.state.songes))
+			return "Il te manque %d piécettes" % (int(s.prix) * n - int(Jeu.state.songes))
 		var got := bought(shop)
 		got[id] = int(got.get(id, 0)) + n
 		if id.begins_with("tenue:"):
@@ -225,6 +225,7 @@ static func buy(shop: String, id: String, n := 1) -> String:
 		else:
 			Jeu.add_item(id, n, true)
 		Jeu.stat("achats", n)
+		Jeu.stat("achats_" + shop, n)          # les quêtes demandent d'essayer chaque magasin
 		Jeu.stat("depenses", int(s.prix) * n)
 		return ""
 	return "Cet article n'est pas en vitrine"
@@ -340,7 +341,7 @@ func _expose(r: Interieur, s: Dictionary, at: Vector3) -> void:
 	node.add_child(mi)
 	node.set_meta("tourne", true)
 	_shown.append(node)
-	var i := Interactable.make("podium", Interieur.ORIGIN + Vector3(at.x, 0.4, at.z), 1.45, "%s : %d songes" % [Db.item_name(s.id), int(s.prix)] if int(s.reste) > 0 else "Déjà vendu", "songe", {"shop": r.lieu, "id": s.id}, 1)
+	var i := Interactable.make("podium", Interieur.ORIGIN + Vector3(at.x, 0.4, at.z), 1.45, "%s : %d piécettes" % [Db.item_name(s.id), int(s.prix)] if int(s.reste) > 0 else "Déjà vendu", "songe", {"shop": r.lieu, "id": s.id}, 1)
 	r.inter.add(i)
 	_stands.append([r, i])
 

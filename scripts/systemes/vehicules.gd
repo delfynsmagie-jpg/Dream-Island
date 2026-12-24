@@ -47,7 +47,7 @@ static func buy(id: String, color: int) -> String:
 		if color_of(id) == color:
 			return "C'est déjà sa couleur"
 		if int(Jeu.state.songes) < REPAINT:
-			return "Il manque %d songes" % (REPAINT - int(Jeu.state.songes))
+			return "Il manque %d piécettes" % (REPAINT - int(Jeu.state.songes))
 		Jeu.spend(REPAINT)
 		store().a[id] = color
 		return ""
@@ -55,7 +55,7 @@ static func buy(id: String, color: int) -> String:
 		return "Disponible au niveau %d" % locked(id)
 	var price := int(Db.vehicules[id].prix)
 	if int(Jeu.state.songes) < price:
-		return "Il manque %d songes" % (price - int(Jeu.state.songes))
+		return "Il manque %d piécettes" % (price - int(Jeu.state.songes))
 	Jeu.spend(price)
 	store().a[id] = color
 	store().choix = id
@@ -215,7 +215,7 @@ func room_ready(r: Interieur) -> void:
 		main.add_child(n)
 		_shown.append(n)
 		var f: Dictionary = Db.vehicules[ids[k]]
-		var i := Interactable.make("vehicule", Vector3(at.x, 0.4, at.z), 1.45, "%s : %d songes" % [f.nom, int(f.prix)] if not store().a.has(ids[k]) else "%s, à toi" % f.nom, "songe", {"id": ids[k]}, 1)
+		var i := Interactable.make("vehicule", Vector3(at.x, 0.4, at.z), 1.45, "%s : %d piécettes" % [f.nom, int(f.prix)] if not store().a.has(ids[k]) else "%s, à toi" % f.nom, "songe", {"id": ids[k]}, 1)
 		r.inter.add(i)
 		_spots.append([r, i])
 
