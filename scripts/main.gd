@@ -2031,6 +2031,7 @@ func _talk(v: Villager) -> void:
 	_talk_shot()
 	await _wait(0.35)
 	_open_box()
+	dlg.at_desk = v == aubin and inside and room.lieu == "mairie"
 	dlg.start(v.id)
 	if not dlg.over and not _hold_dialogue:
 		_show_node()

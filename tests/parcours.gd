@@ -858,7 +858,7 @@ func e_etabli() -> void:
 	await wait(playing, 5.0)
 	var felled: String = tree.data.tree
 	if true:
-		Jeu.monde.pris.bois[felled] = 3
+		Jeu.monde.pris.bois[felled] = Pickups.WOOD_HITS
 		# la bûche tombée au pied du tronc d'abord, puis l'arbre
 		for k in 3:
 			await go_near(Vector2(tree.pos.x, tree.pos.z), 0.9)
@@ -1077,9 +1077,18 @@ func ask_town_hall(pick: Array) -> void:
 	await go_near(main.aubin.inter.stand, 0.5)
 	main.player.face_toward(main.aubin.global_position)
 	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
-	await act()
-	await wait(func(): return main.box.is_open(), 5.0)
-	await talk_through(pick, 8)
+	# il a parfois quelque chose à raconter d'abord : on l'écoute, puis on lui reparle
+	for k in 4:
+		await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+		await act()
+		await wait(func(): return main.box.is_open(), 5.0)
+		var said := await talk_through(pick, 8)
+		if main.chantier.active or main.panel or main._busy:
+			return
+		await pause(0.6)
+		if main.chantier.active or main.panel or main._busy:
+			return
+		print("[parcours] Aubin : ", said)
 
 
 func e_travaux() -> void:
@@ -1182,8 +1191,10 @@ func e_quetes() -> void:
 	await shot("quetes_carte")
 	await press_icon("fermer")
 	await wait(playing, 5.0)
+	await pause(0.8)
 	await press_node(main.hud.goal)
-	await wait(func(): return main.panel is QuetesPanel, 5.0)
+	if not await check("on revient aux quetes", await wait(func(): return main.panel is QuetesPanel, 5.0)):
+		return
 	p = main.panel
 	p.show_tab("pas")
 	await pause(0.4)
@@ -1193,7 +1204,7 @@ func e_quetes() -> void:
 	await shot("quetes_magasins")
 	await check("tous les magasins dans la liste", p.entries("lieux").size() == Village.PLACES.size())
 	p.show_tab("faire")
-	p.choose("maison:2")
+	p.choose(p.entries("faire").filter(func(e: Dictionary) -> bool: return String(e.id).begins_with("maison:"))[0].id)
 	await pause(0.3)
 	await press_text("Suivre à l'écran")
 	await press_icon("fermer")

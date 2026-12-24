@@ -72,7 +72,10 @@ static func value(m: String) -> int:
 		"batiments":
 			return Jeu.state.world.batiments.values().filter(func(o: Dictionary) -> bool: return o.b != "maison").size()
 		"chemins":
-			return Jeu.state.world.chemins.values().filter(func(s: int) -> bool: return s != Terrain.ERASER).size()
+			# seulement ceux que le joueur a tracés, pas ceux du village déjà bâti
+			var C: Dictionary = Jeu.state.world.chemins
+			var given: Dictionary = Db.village.chemins
+			return C.keys().filter(func(k: String) -> bool: return int(C[k]) != Terrain.ERASER and int(given.get(k, -1)) != int(C[k])).size()
 		"maison":
 			return int(Jeu.state.world.maison.niveau)
 		"meilleur_ami":

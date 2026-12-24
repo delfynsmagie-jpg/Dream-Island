@@ -27,6 +27,7 @@ func _ready() -> void:
 		_build([b] + Village.PLACES[b] + [0])
 	wm.build_grid()
 	_roads()
+	_clear_paths()
 	wm.build_grid()
 	var out := {"batiments": {}, "partis": {}, "chemins": Jeu.monde.chemins}
 	for b: String in Village.PLACES:
@@ -175,6 +176,17 @@ func _paint(from: Vector2, path: PackedVector2Array, style: int) -> void:
 			_sweep(p, 0.95)
 			te.paint(p, style, 0.85)
 		cur = q
+
+
+func _clear_paths() -> void:
+	## Rien ne pousse ni ne dépasse sur un chemin : même règle que tests/controle.gd.
+	for l: Array in [["arbres", "arbre"], ["buissons", "buisson"], ["rochers", "rocher"], ["fleurs", "fleur"]]:
+		for id: String in Jeu.monde[l[0]].keys():
+			var t: Dictionary = Jeu.monde[l[0]][id]
+			var r := maxf(0.12, Nature.radius_of(l[1], t)) * 0.8
+			if [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)].any(func(q: Vector2) -> bool: return D.height(t.x, t.z) > 0.1 and D.zone(t.x + q.x, t.z + q.y) == IslandData.Zone.CHEMIN):
+				na.take_away(l[1], id)
+				Jeu.monde[l[0]].erase(id)
 
 
 func _sweep(p: Vector2, r: float) -> void:

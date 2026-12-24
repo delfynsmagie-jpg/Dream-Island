@@ -157,6 +157,7 @@ func choose(id: String) -> void:
 			c.selected = c.get_meta("id") == id
 	_text_sc.scroll_vertical = 0
 	_show_sheet()
+	_layout()                            # une fiche peut avoir plus de boutons que la précédente
 
 
 func _show_sheet() -> void:

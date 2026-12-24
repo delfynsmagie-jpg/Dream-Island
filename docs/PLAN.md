@@ -8,7 +8,7 @@ Règles tenues à chaque étape : code testé (unités, parcours, Android virtue
 
 | Mot | Sens |
 |---|---|
-| songes | monnaie. On vend à `valeur`, on achète à 4 × `valeur` (arrondi) |
+| songes | nom interne des piécettes, la monnaie du jeu. On vend à `valeur`, on achète à 4 × `valeur` (arrondi) |
 | éclats | expérience de l'île. Niveau n atteint à `30 × (n-1)^1,6` éclats, niveaux 1 à 30 |
 | réserve | objets à poser et matériaux rangés à la maison, sans limite. Le sac reste limité (24 cases, puis 32 et 40) |
 | carnet | menu qui regroupe carte, missions, collections, recettes, profil, calendrier, amis, photo, réglages |
@@ -41,7 +41,7 @@ Les villageois s'ajoutent aux commerçants : dix possibles, cinq au plus, un vis
 
 Arrivée : au niveau voulu, le visiteur plante sa tente près du ponton. On lui parle, il demande un lieu ; on pose son bâtiment (songes + matériaux) ; il emménage le lendemain.
 
-« Île vitrine » : bouton sur l'écran titre, partie à part où tout est débloqué et posé, pour tout essayer (joueur testeur, tests automatiques). Elle n'écrase jamais la partie normale.
+« Île vitrine » : partie à part où tout est débloqué et posé, réservée aux essais automatiques (`tests/vitrine.gd`) ; son bouton a été retiré de l'écran titre dans la 0.8.1. Elle n'écrase jamais la partie normale.
 
 ## 3. État de la partie (version 2)
 
