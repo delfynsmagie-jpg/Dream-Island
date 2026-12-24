@@ -59,7 +59,19 @@ func load_world() -> void:
 	if Jeu.dream():
 		return
 	var got: Array = taken()
-	for s: Array in spots(main.walk, int(Jeu.monde.graine), Clock.day):
+	var w := Jeu.monde
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d|%d|plongee" % [int(w.graine), Clock.day])
+	var places := []
+	for t in 9000:
+		if places.size() >= PER_DAY:
+			break
+		_try(main.walk, rng, places)
+		if Souffle.due():
+			await Souffle.wait()
+			if not is_same(w, Jeu.monde):
+				return                   # une autre île est arrivée entre-temps
+	for s: Array in places:
 		if got.has(int(s[0])):
 			continue
 		var p: Vector2 = s[1]
@@ -102,25 +114,33 @@ static func spots(w: WalkMap, seed_: int, day: int) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%d|plongee" % [seed_, day])
 	var out := []
-	var lim := w.data.size * 0.5 - 6.0
 	for t in 9000:
 		if out.size() >= PER_DAY:
 			break
-		var p := Vector2(rng.randf_range(-lim, lim), rng.randf_range(-lim, lim))
-		var sea := w.data.level(p.x, p.y) <= IslandData.SEC
-		if not w.swimmable(p.x, p.y) or w.depth(p.x, p.y) < (0.8 if sea else 0.34) or w.touches(p, 0.6) or w.floor_at(p.x, p.y) > -100.0 or not _still_water(w, p):
-			continue
-		if sea and out.filter(func(s: Array) -> bool: return s[2]).size() >= PER_DAY - 5 or out.any(func(s: Array) -> bool: return (s[1] as Vector2).distance_to(p) < (9.0 if sea else 4.0)):
-			continue
-		var near := false
-		for a in 16:
-			for r: float in [4.0, 8.0, 12.0]:
-				var q := p + Vector2.from_angle(a * TAU / 16.0) * r
-				if not near and w.ground_ok(q.x, q.y) and w.swim_clear(q, p):
-					near = true
-		if near:
-			out.append([out.size(), p, sea])
+		_try(w, rng, out)
 	return out
+
+
+static func _try(w: WalkMap, rng: RandomNumberGenerator, out: Array) -> void:
+	## Un tirage : l'endroit est gardé s'il est en eau calme, libre, et accessible à la nage.
+	var lim := w.data.size * 0.5 - 6.0
+	var p := Vector2(rng.randf_range(-lim, lim), rng.randf_range(-lim, lim))
+	var sea := w.data.level(p.x, p.y) <= IslandData.SEC
+	if not w.swimmable(p.x, p.y) or w.depth(p.x, p.y) < (0.8 if sea else 0.34) or w.touches(p, 0.6) or w.floor_at(p.x, p.y) > -100.0 or not _still_water(w, p):
+		return
+	if sea and out.filter(func(s: Array) -> bool: return s[2]).size() >= PER_DAY - 5 or out.any(func(s: Array) -> bool: return (s[1] as Vector2).distance_to(p) < (9.0 if sea else 4.0)):
+		return
+	var near := false
+	for a in 16:
+		for r: float in [4.0, 8.0, 12.0]:
+			var q := p + Vector2.from_angle(a * TAU / 16.0) * r
+			if w.ground_ok(q.x, q.y) and w.swim_clear(q, p):
+				near = true
+				break
+		if near:
+			break
+	if near:
+		out.append([out.size(), p, sea])
 
 
 static func _still_water(w: WalkMap, p: Vector2) -> bool:

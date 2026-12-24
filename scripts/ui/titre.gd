@@ -89,7 +89,7 @@ func _ready() -> void:
 
 
 func _add_showcase() -> void:
-	_done = Bouton.pill("Île terminée", Color(Style.CREME, 0.92), "eclat", 24)
+	_done = Bouton.pill("Île terminée", Style.LAVANDE, "eclat", 24)
 	_done.name = "IleTerminee"
 	_done.sound = "ui_valider"
 	_done.pressed.connect(func() -> void: _leave(showcase))

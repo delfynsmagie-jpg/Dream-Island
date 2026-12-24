@@ -1234,7 +1234,7 @@ func e_quetes() -> void:
 
 
 func e_enseignes() -> void:
-	## Chaque magasin a son nom écrit dessus, de tous les côtés utiles, de jour comme de nuit.
+	## Chaque magasin a son nom écrit dessus, en façade seulement, de jour comme de nuit.
 	await wait(playing, 6.0)
 	var none := []
 	for id: String in main.batiments.nodes:
@@ -1389,23 +1389,30 @@ func e_rues() -> void:
 	await shot("rues_marche")
 	await view(Vector2(30, 9.0), 0.0, 24.0, 0.8)
 	await shot("rues_est")
-	# une boutique change de place : son allée la suit
-	var d0 := main.batiments.threshold("atelier")
+	# les boutiques ne bougent plus ; une maison, si : son allée la suit
+	await check("ni boutique ni mairie a deplacer, mais les maisons oui", not Chantier.movable("boutique") and not Chantier.movable("mairie") and Chantier.movable("maison") and Chantier.movable("chez_caramel"))
+	var d0 := main.batiments.threshold("chez_caramel")
 	var cells: int = Jeu.monde.chemins.size()
 	var before := JSON.stringify(Jeu.monde.chemins, "", true)
 	await check("le mode construction s'ouvre", main.chantier.open())
-	main.chantier.pick("batiments", "atelier")
-	main.chantier._move_to(main.batiments.suggest("atelier", Vector2(-36.0, 14.0), 0.0))
+	main.chantier.focus.global_position = main.batiments.nodes.salle_fetes.at + Vector3(0, 0, 3)
+	await pause(1.2)
+	var on_shop: Vector2 = main.cam.cam.unproject_position(main.batiments.nodes.salle_fetes.at + Vector3(0, 1.6, 0))
+	main.chantier.tap(on_shop)
+	await check("toucher une boutique ne la prend pas", main.chantier.ghost.is_empty() or main.chantier.ghost.genre != "batiment")
+	main.chantier.drop_ghost()
+	main.chantier.pick("batiments", "chez_caramel")
+	main.chantier._move_to(main.batiments.suggest("chez_caramel", Vector2(-36.0, 14.0), 0.0))
 	main.chantier.ghost.r = 0.0
 	main.chantier._place()
-	await check("l'atelier demenage (%s)" % main.chantier.why(), main.chantier.confirm())
-	var d1 := main.batiments.threshold("atelier")
+	await check("la maison demenage (%s)" % main.chantier.why(), main.chantier.confirm())
+	var d1 := main.batiments.threshold("chez_caramel")
 	await check("il est loin (%.0f m) et son chemin l'a suivi (%d points)" % [d0.distance_to(d1), Jeu.monde.chemins.size() - cells], d0.distance_to(d1) > 8.0 and Voirie.lonely(main.world.data, Jeu.monde).is_empty() and Jeu.monde.chemins.size() > cells)
 	await check("ces points ne comptent pas comme peints par le joueur", Voirie.own(Jeu.monde) == Voirie.own({"chemins": JSON.parse_string(before)}))
 	await pause(0.6)
-	await shot("rues_atelier")
+	await shot("rues_maison")
 	main.chantier.undo()
-	await check("annuler remet tout, chemin compris", main.batiments.threshold("atelier").distance_to(d0) < 0.05 and JSON.stringify(Jeu.monde.chemins, "", true) == before)
+	await check("annuler remet tout, chemin compris", main.batiments.threshold("chez_caramel").distance_to(d0) < 0.05 and JSON.stringify(Jeu.monde.chemins, "", true) == before)
 	main.chantier.close()
 	await wait(playing, 6.0)
 	Jeu.save_game()

@@ -69,6 +69,8 @@ func world_ready() -> void:
 	for who: String in everyone():
 		if state(who) != "" and Jeu.visite.is_empty() and not all.has(who):
 			_spawn(who)
+			if Souffle.due():
+				await Souffle.wait()
 	main.aubin.visible = Jeu.visite.is_empty()
 	main.aubin.inter.enabled = main.aubin.visible
 	if Jeu.guest():
@@ -201,7 +203,10 @@ func _spawn(who: String) -> Voisin:
 		if not _tents.has(who):
 			_tent(who, int(Jeu.state.habitants[who].get("tente", 0)) % TENTS.size())
 			main.walk.rebuild_area(_tents[who], 4.0)
+			var was := Souffle.on
+			Souffle.on = false
 			main.pickups.refresh()       # rien ne reste coincé sous la toile
+			Souffle.on = was
 		v.tent = _tents[who]
 	else:
 		v.home = Db.habitants[who].lieu

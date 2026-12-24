@@ -71,6 +71,10 @@ func apply_volumes() -> void:
 		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)))
 
 
+static func path_of(n: String) -> String:
+	return DIR % n
+
+
 func stream(n: String, loop := false) -> AudioStream:
 	if not _streams.has(n):
 		var s: AudioStream = load(DIR % n)

@@ -45,7 +45,9 @@ func build(d: IslandData, day_cycle: DayCycle) -> void:
 	day = day_cycle
 	_load_meshes()
 	_build_ground()
-	_build_water()
+	if Souffle.due():
+		await Souffle.wait()
+	await _build_water()
 
 
 func _load_meshes() -> void:
@@ -136,7 +138,9 @@ func _build_water() -> void:
 		q.position = Vector3(r.get_center().x, 0.0, r.get_center().y)
 		q.material_override = sea_mat
 		add_child(q)
-	_fresh_water()
+	if Souffle.due():
+		await Souffle.wait()
+	await _fresh_water()
 	day.water_mats.append(sea_mat)
 
 
@@ -145,7 +149,7 @@ func _fresh_water() -> void:
 	eaux = EauDouce.new()
 	eaux.name = "EauDouce"
 	add_child(eaux)
-	eaux.setup(data, TEX_VAGUES)
+	await eaux.setup(data, TEX_VAGUES)
 	for m: ShaderMaterial in [eaux.mat, eaux.fall_mat]:
 		_water.append(m)
 		day.water_mats.append(m)
@@ -208,6 +212,8 @@ func build_grass(density: float) -> void:
 	for cx in GRASS_CELLS:
 		for cz in GRASS_CELLS:
 			_grass_cell(Vector2i(cx, cz))
+			if Souffle.due():
+				await Souffle.wait()
 
 
 var _grass_todo: Array[Vector2i] = []

@@ -69,6 +69,7 @@ var current: Interactable
 var pending: Interactable
 var panel: Control
 var build_ms := {}
+var stage := "lancement"            ## étape du chargement, pour les mesures (tests/demarrage.gd)
 
 var _busy := false                   ## une action courte est en cours (cueillir, secouer, porte…)
 var _day_t := 0.0
@@ -116,18 +117,26 @@ func _build() -> void:
 	var t0 := Time.get_ticks_msec()
 	var mark := func(n: String) -> void:
 		build_ms[n] = Time.get_ticks_msec() - t0
+		stage = "apres " + n
 		t0 = Time.get_ticks_msec()
 	Settings.apply_viewport(get_viewport())
+	if Jeu.has_save:
+		Clock.day = int(Jeu.state.day)      # l'île se construit tout de suite au bon jour : « Solo » n'aura rien à refaire
+		Clock.hour = float(Jeu.state.hour)
+	Souffle.start()
+	get_viewport().disable_3d = true
+	await Modeles.fetch(Modeles.needed(Jeu.monde), ["res://assets/models/ile_sol.glb", Son.path_of("musique_titre")], func(k: float) -> void: voile.loading(lerpf(0.03, 0.30, k), "On réveille l'île…"))
+	mark.call("modeles")
 	day = DayCycle.new()
 	add_child(day)
 	data = IslandData.load_default()
-	voile.loading(0.12)
+	voile.loading(0.32)
 	await _frames(1)
 	mark.call("donnees")
 	world = IslandWorld.new()
 	add_child(world)
-	world.build(data, day)
-	voile.loading(0.28)
+	await world.build(data, day)
+	voile.loading(0.36)
 	await _frames(1)
 	mark.call("ile")
 	walk.setup(data)
@@ -149,13 +158,13 @@ func _build() -> void:
 	places = Places.new()
 	world.add_child(places)
 	places.build(world, walk, inter, lights)
-	voile.loading(0.36)
+	voile.loading(0.39)
 	await _frames(1)
 	mark.call("lieux")
 	fx = Effects.new()
 	world.add_child(fx)
 	fx.setup(data, player, Settings.q().fx if Settings.get_v("effects") else 0.0)
-	voile.loading(0.42)
+	voile.loading(0.41)
 	await _frames(1)
 	mark.call("personnage")
 	nature = Nature.new()
@@ -184,17 +193,22 @@ func _build() -> void:
 	world.add_child(aubin)
 	aubin.setup("aubin", walk, player, fx)
 	inter.add(aubin.inter, true)
-	voile.loading(0.48)
+	voile.loading(0.44)
 	await _frames(1)
 	mark.call("nature et aubin")
+	voile.loading(0.44, "On ouvre les boutiques…")
 	cam = CameraRig.new()
 	cam.walk = walk
 	cam.target = player
 	cam.crowd = _crowd
 	add_child(cam)
 	_marker = _make_marker()
+	stage = "interface"
 	_build_ui()
+	await _frames(1)
+	stage = "systemes"
 	_build_systems()
+	await _frames(1)
 	await load_island()
 	mark.call("ile du joueur")
 	apply_quality()
@@ -252,8 +266,25 @@ func _build_systems() -> void:
 var tidied := 0                      ## magasins déplacés par le dernier rangement du village, -1 s'il a fallu y renoncer
 
 
+var _shown := {}                     ## l'île actuellement construite à l'écran, et son jour
+var _shown_day := 0
+
+
 func load_island() -> void:
 	## (Re)construit tout ce que contient l'île affichée : sol, végétation, bâtiments, objets, ramassage.
+	# derrière le voile, et sans ami au bout du fil : le travail se fait par petits morceaux, l'écran reste animé
+	var calm := share.role == "" and voile.is_closed()
+	if calm:
+		Souffle.start()
+	else:
+		Souffle.stop()
+	get_viewport().disable_3d = calm     # rien à voir derrière le voile : tout le temps va au chargement
+	var since := Time.get_ticks_msec()
+	var step := func(k: float) -> void:
+		if mode == Mode.CHARGEMENT:
+			voile.loading(lerpf(0.45, 0.62, k))
+		elif calm and Time.get_ticks_msec() - since > 350:
+			voile.loading(k, "On prépare l'île…")      # un passage plus long que prévu : on montre qu'il avance
 	for s in systems:
 		s.clear()
 	if share.role == "":
@@ -264,18 +295,29 @@ func load_island() -> void:
 	outside.clear()
 	terrain.clear_bridges()
 	walk.clear_shapes()
-	terrain.load_world()
+	stage = "sol"
+	if Souffle.due():
+		await Souffle.wait()
+	await terrain.load_world()
 	places.add_shapes()
-	nature.load_world()
-	batiments.load_world()
-	outside.load_store(Jeu.monde.poses)
+	if Souffle.due():
+		await Souffle.wait()
+	stage = "nature"
+	await nature.load_world()
+	stage = "batiments"
+	step.call(0.2)
+	await batiments.load_world()
+	step.call(0.4)
+	stage = "objets"
+	await outside.load_store(Jeu.monde.poses)
+	step.call(0.6)
 	outside.reserved = reserved_spots()
 	if not Jeu.away() and not Jeu.creative():
 		var added := Village.complete(self)
 		if added > 0:
 			outside.reserved = reserved_spots()
 			if Jeu.state.started and Jeu.flag("rencontre_aubin"):
-				Courrier.deliver("aubin", "Le village est ouvert !", Courrier.fill("{nom},\n\nTous les magasins sont là : tu n'as plus à les construire. Chacun a son enseigne, tu ne peux pas te tromper.\n\nMon bureau est à la mairie, tout près de chez toi. C'est là que l'on demande à agrandir sa maison, ou à en bâtir une pour un villageois. Passe me voir, de 7 h à 22 h.\n\nPour savoir quoi faire, touche la ligne des quêtes, en haut à gauche. Et si un bâtiment te gêne, tu peux le déplacer.\n\nAubin"))
+				Courrier.deliver("aubin", "Le village est ouvert !", Courrier.fill("{nom},\n\nTous les magasins sont là : tu n'as plus à les construire. Chacun a son enseigne, tu ne peux pas te tromper.\n\nMon bureau est à la mairie, tout près de chez toi. C'est là que l'on demande à agrandir sa maison, ou à en bâtir une pour un villageois. Passe me voir, de 7 h à 22 h.\n\nPour savoir quoi faire, touche la ligne des quêtes, en haut à gauche. Les maisons se déplacent en mode construction ; les magasins, eux, restent le long des rues.\n\nAubin"))
 		match String(Jeu.monde.get("a_faire", "")):
 			"ranger":
 				Jeu.monde.erase("a_faire")
@@ -288,15 +330,31 @@ func load_island() -> void:
 				Jeu.monde.erase("a_faire")
 				Village.relier(self)
 	for s in systems:
-		s.load_world()
-	pickups.refresh()
+		stage = "charge " + s.get_script().get_global_name()
+		await s.load_world()
+		if Souffle.due():
+			await Souffle.wait()
+	stage = "trouvailles"
+	await pickups.refresh()
+	stage = "divers"
+	step.call(0.8)
 	places.set_stone_awake(Jeu.quest("pierre") in ["reveillee", "finie"])
 	if day.env:
-		world.build_grass(Settings.q().grass)
+		stage = "herbe"
+		await world.build_grass(Settings.q().grass)
 	# les chemins se calculent sur un autre cœur ; on attend la fin avant de rendre la main
+	stage = "trajets"
 	await walk.build_aside()
+	step.call(0.9)
 	for s in systems:
-		s.world_ready()
+		stage = "pret " + s.get_script().get_global_name()
+		await s.world_ready()
+		if Souffle.due():
+			await Souffle.wait()
+	Souffle.stop()
+	get_viewport().disable_3d = false
+	_shown = Jeu.monde
+	_shown_day = Clock.day
 
 
 func reserved_spots(ignore := "") -> Array:
@@ -319,6 +377,7 @@ func _build_ui() -> void:
 	hud._show = 0.0
 	tags = Etiquettes.new()
 	tags.main = self
+	tags.visible = false
 	layer.add_child(tags)
 	layer.move_child(tags, 0)            # sous les boutons et les fenêtres
 	hud.action_pressed.connect(_on_action)
@@ -358,6 +417,7 @@ func _warm_up() -> void:
 	cam.dist = 13.0
 	cam.pitch = 0.9
 	cam.snap()
+	get_viewport().scaling_3d_scale = 0.25      # personne ne voit ces images : petites, elles préparent les matières aussi bien
 	var parts: Array[Node3D] = []
 	var same: Array[Node3D] = []         # touffes d'herbe : une seule matière, inutile de les découvrir une à une
 	for n in world.get_children() + places.get_children():
@@ -372,7 +432,7 @@ func _warm_up() -> void:
 	cam.shot_now()
 	for i in parts.size():
 		parts[i].visible = true
-		voile.loading(lerpf(0.58, 0.84, float(i + 1) / parts.size()))
+		voile.loading(lerpf(0.62, 0.86, float(i + 1) / parts.size()), "On allume les lampes…")
 		await _frames(1)
 	for n in same:
 		n.visible = true
@@ -393,7 +453,7 @@ func _warm_up() -> void:
 	outside.set_process(true)
 	meteo.warm = false
 	froth.queue_free()
-	voile.loading(0.90)
+	voile.loading(0.90, "Presque prêt…")
 	day.apply(22.0)
 	await _frames(2)
 	voile.loading(0.95)
@@ -410,6 +470,7 @@ func _warm_up() -> void:
 	cam.clear_shot(true)
 	cam.dist = CameraRig.WALK
 	cam.pitch = 0.42
+	Settings.apply_relief(get_viewport())
 	voile.loading(0.98)
 	await _frames(1)
 
@@ -497,18 +558,30 @@ func _show_title() -> void:
 		var page := _then
 		_then = ""
 		_open_friends(page)
-	await _frames(2)
+	await _settle_down()
 	voile.aim(Vector2(0.5, 0.5))
 	await voile.open(0.9)
+	Modeles.done_fetching()
+
+
+func _settle_down() -> void:
+	## La vue se dessine d'abord derrière le voile : on n'ouvre qu'une fois les images redevenues régulières.
+	var calm := 0
+	var t0 := Time.get_ticks_msec()
+	var last := Time.get_ticks_usec()
+	while calm < 4 and Time.get_ticks_msec() - t0 < 1600:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		calm = calm + 1 if now - last < 40000 else 0
+		last = now
 
 
 func _title_shot() -> void:
-	## Maison à droite, mer à gauche derrière le logo ; léger balancement.
-	var a := deg_to_rad(28.0) + sin(_title_t * 0.06) * 0.13
-	var right := Vector3(cos(a), 0, -sin(a))
+	## La maison à droite, le ciel et la mer derrière le logo ; léger balancement. La caméra se tient sur la place, assez
+	## près pour que peu de choses se dessinent : l'accueil est plus léger que le jeu.
 	var wide := clampf(get_viewport().get_visible_rect().size.aspect() / 2.2, 0.75, 1.1)
-	var c := Vector3(-13.0, 4.25, -4.0) - right * 4.2 * wide
-	cam.set_shot(c + Vector3(sin(a) * 0.985, 0.16, cos(a) * 0.985) * 14.5, c, 44.0)
+	var c := Vector3(-13.3 - 2.9 * wide, 3.9, -4.2)
+	cam.set_shot(c + Vector3(6.6, 1.1, 10.4).rotated(Vector3.UP, sin(_title_t * 0.06) * 0.09), c, 50.0)
 
 
 func _resume() -> void:
@@ -542,6 +615,7 @@ func _visit_showcase() -> void:
 	if not me.is_empty():
 		Jeu.state.name = me[0]
 		Jeu.state.look = (me[1] as Dictionary).duplicate(true)
+	Vitrine.quiet_day()
 	Clock.day = int(Jeu.state.day)
 	Clock.hour = float(Jeu.state.hour)
 	await _enter_play(false)
@@ -662,7 +736,8 @@ func _enter_play(resume: bool) -> void:
 	if resume:
 		Clock.hour = float(Jeu.state.hour)
 		Clock.day = int(Jeu.state.day)
-	await load_island()
+	if not (is_same(_shown, Jeu.monde) and _shown_day == Clock.day and share.role == "" and not Jeu.away()):
+		await load_island()              # sinon, c'est l'île de l'écran titre : elle est déjà prête
 	aubin.visible = true
 	folk.place_all()
 	cam.clear_shot(true)
@@ -816,8 +891,9 @@ func _process(delta: float) -> void:
 		if inside:
 			room.apply(day.night, day.sky_color)
 	if mode == Mode.TITRE:
-		_title_t += delta
+		_title_t += minf(delta, 0.05)
 		_title_shot()
+		_ease_title(delta)
 		return
 	var quiet := box.is_open() or chantier.active or photo.active
 	if news.hold != quiet:
@@ -1039,6 +1115,12 @@ func _update_ambience(now: bool) -> void:
 	meteo.sounds(amb)
 	Son.ambience(amb)
 	fx.near_cherry(nature.cherry_near(p))
+
+
+func _ease_title(delta: float) -> void:
+	## L'accueil aussi s'allège quand l'appareil peine. Les réglages, eux, ne changent qu'en jeu.
+	if Settings.get_v("quality_auto") and voile.is_open() and Settings.allege.frame(delta, float(Settings.get_v("fps"))):
+		Settings.apply_relief(get_viewport())
 
 
 func _watch_fps(delta: float) -> void:

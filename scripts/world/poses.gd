@@ -183,9 +183,11 @@ func _lift(p: Dictionary, it: Dictionary) -> float:
 func load_store(s: Dictionary) -> void:
 	clear()
 	store = s
-	for id in store:
+	for id in store.keys():
 		if Db.items.has(store[id].i):
 			put(id)
+		if Souffle.due():
+			await Souffle.wait()
 
 
 func clear() -> void:

@@ -81,8 +81,10 @@ func clear() -> void:
 
 func load_world() -> void:
 	clear()
-	for id in Jeu.monde.batiments:
+	for id in Jeu.monde.batiments.keys():
 		put(id)
+		if Souffle.due():
+			await Souffle.wait()
 
 
 static func building(o: Dictionary) -> bool:

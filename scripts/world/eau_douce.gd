@@ -27,7 +27,7 @@ func setup(d: IslandData, waves: Texture2D) -> void:
 	fall_mat = ShaderMaterial.new()
 	fall_mat.shader = SH_CHUTE
 	fall_mat.set_shader_parameter("vagues", waves)
-	rebuild()
+	await rebuild()
 
 
 func rebuild() -> void:
@@ -35,9 +35,11 @@ func rebuild() -> void:
 	for t in _tiles:
 		_tiles[t].queue_free()
 	_tiles.clear()
-	_find_falls()
+	await _find_falls()
 	var seen := {}
 	for k in data.water.size():
+		if k & 4095 == 0 and Souffle.due():
+			await Souffle.wait()
 		if data.water[k] > SEC:
 			var t := Vector2i(k % data.n, k / data.n) / TILE
 			seen[t] = true
@@ -48,6 +50,8 @@ func rebuild() -> void:
 				seen[t - Vector2i(0, 1)] = true
 	for t: Vector2i in seen:
 		_build_tile(t)
+		if Souffle.due():
+			await Souffle.wait()
 
 
 func refresh(lo: Vector2i, hi: Vector2i, with_falls := true) -> void:
@@ -180,6 +184,8 @@ func _find_falls() -> void:
 	for k in data.water.size():
 		var w := data.water[k]
 		if w <= 0.3:
+			if k & 4095 == 0 and Souffle.due():
+				await Souffle.wait()
 			continue
 		var i := k % n
 		var j := k / n

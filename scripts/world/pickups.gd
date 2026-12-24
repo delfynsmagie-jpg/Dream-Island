@@ -112,7 +112,7 @@ func refresh() -> void:
 		# chez un ami, c'est son téléphone qui sait ce qui reste à ramasser
 		for k: String in Jeu.visite.get("sol", {}):
 			lay(k, Jeu.visite.sol[k])
-		hang_all()
+		await hang_all()
 		return
 	var st: Dictionary = Jeu.monde.pris
 	var rng := RandomNumberGenerator.new()
@@ -120,13 +120,13 @@ func refresh() -> void:
 	var L := world.data.layout
 	var loot: Dictionary = Voyages.ILES[world.data.id()].butin if world.data.id() != "" else {}
 	var more := 14 if not Jeu.away() and Mairie.has("plage") else 0
-	_spread(rng, L.rivage, int(loot.get("rivage_n", 26 + more)), loot.get("rivage", SHORE), "rivage", st, SURE_SHORE if world.data.id() == "" else [])
-	_spread(rng, L.trouvailles, int(loot.get("trouvailles_n", LAID)), loot.get("trouvailles", DROPS), "trouvailles", st, SURE if world.data.id() == "" else [], loot.is_empty())
+	await _spread(rng, L.rivage, int(loot.get("rivage_n", 26 + more)), loot.get("rivage", SHORE), "rivage", st, SURE_SHORE if world.data.id() == "" else [])
+	await _spread(rng, L.trouvailles, int(loot.get("trouvailles_n", LAID)), loot.get("trouvailles", DROPS), "trouvailles", st, SURE if world.data.id() == "" else [], loot.is_empty())
 	var mush := []
 	for m in L.champignons:
 		mush.append([m.x, m.z])
-	_spread(rng, mush, int(loot.get("champignons_n", 7)), [["champignon", 1]], "champignons", st)
-	hang_all()
+	await _spread(rng, mush, int(loot.get("champignons_n", 7)), [["champignon", 1]], "champignons", st)
+	await hang_all()
 
 
 func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key: String, st: Dictionary, sure: Array = [], leaning := false) -> void:
@@ -151,6 +151,8 @@ func _spread(rng: RandomNumberGenerator, slots: Array, n: int, table: Array, key
 		# un objet posé ou un bâtiment a pu prendre la place
 		if not st[key].has(idx) and not walk.blocked(Vector2(p[0], p[1]), 0.16):
 			lay("%s:%d" % [key, idx], [id, float(p[0]), float(p[1]), snappedf(yaw, 0.01)])
+		if Souffle.due():
+			await Souffle.wait()
 
 
 func _table_at(p: Vector2) -> Array:
@@ -324,8 +326,10 @@ func hang(id: String) -> void:
 func hang_all() -> void:
 	_dark = Clock.is_between(NIGHT[0], NIGHT[1])
 	_hung_day = Clock.day
-	for id: String in nature.trees:
+	for id: String in nature.trees.keys():
 		hang(id)
+		if Souffle.due():
+			await Souffle.wait()
 
 
 func unhang(id: String) -> void:

@@ -253,7 +253,7 @@ func _fill() -> void:
 				var c := _card(Db.icon("bat_" + b), func() -> void: chantier.start_building(b), b, Vector2(124, 108))
 				_price_tag(c, Plans.cost(b), b)
 			if _cards.get_child_count() == 0:
-				empty = "Aucune maison à bâtir pour l'instant. Touche un bâtiment pour le déplacer."
+				empty = "Aucune maison à bâtir pour l'instant. Touche une maison pour la déplacer."
 		"papier", "sol":
 			var list: Array = Db.papiers.papiers if tab == "papier" else Db.papiers.sols
 			for k in list.size():
@@ -492,7 +492,7 @@ func _refresh() -> void:
 	elif tab == "roche":
 		t = "Choisis un rocher en bas, ou touche un rocher que tu as posé"
 	else:
-		t = "Touche un de tes meubles ou un bâtiment pour le déplacer, ou choisis un objet en bas"
+		t = "Touche un de tes meubles ou %s pour le déplacer, ou choisis un objet en bas" % ("un bâtiment" if Jeu.creative() else "une maison")
 	_status_text.text = t
 	_place_bar()
 

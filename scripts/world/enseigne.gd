@@ -1,21 +1,21 @@
 class_name Enseigne
 extends Node3D
-## L'enseigne d'un bâtiment : une planche peinte avec un dessin et un mot, devant et derrière, pour savoir d'un coup d'œil
+## L'enseigne d'un bâtiment : une planche peinte avec un dessin et un mot, en façade seulement, pour savoir d'un coup d'œil
 ## ce que c'est. Les maisons des villageois et celle du joueur n'en ont pas.
 
 const HIGH := 0.62                   ## hauteur de la planche
 const LETTER := 0.0044               ## mètres par pixel de police
 const FONT := 88
 const FAR := 52.0
-## bâtiment -> [mot, dessin, hauteur, avancée devant, avancée derrière]
+## bâtiment -> [mot, dessin, hauteur, avancée]
 const TOUT := {
-	"boutique": ["Boutique", "boutique", 2.60, 2.90, 2.88], "jardinerie": ["Jardinerie", "graine", 2.62, 3.05, 3.24],
-	"port": ["Port", "ancre", 2.62, 2.80, 2.74], "atelier": ["Atelier", "marteau", 2.62, 2.84, 2.84],
-	"musee": ["Musée", "musee", 3.42, 3.24, 2.92], "cafe": ["Café", "manger", 2.78, 2.86, 2.84],
-	"couture": ["Vêtements", "cintre", 2.74, 3.22, 3.40], "mairie": ["Mairie", "mairie", 2.56, 3.44, 2.98],
-	"salle_fetes": ["Salle des fêtes", "joie", 2.62, 2.96, 2.90], "loisirs": ["Jeux", "jeu", 2.72, 2.74, 2.68],
-	"bibliotheque": ["Bibliothèque", "livre", 2.66, 2.62, 2.60], "gare": ["Gare", "gare", 2.92, 2.74, 2.34],
-	"kiosque": ["Kiosque", "note", 2.56, 3.16, 3.14], "garage": ["Vélos et rollers", "velo", 2.70, 2.80, 2.70],
+	"boutique": ["Boutique", "boutique", 2.60, 2.90], "jardinerie": ["Jardinerie", "graine", 2.62, 3.05],
+	"port": ["Port", "ancre", 2.62, 2.80], "atelier": ["Atelier", "marteau", 2.62, 2.84],
+	"musee": ["Musée", "musee", 3.42, 3.24], "cafe": ["Café", "manger", 2.78, 2.86],
+	"couture": ["Vêtements", "cintre", 2.74, 3.22], "mairie": ["Mairie", "mairie", 2.56, 3.44],
+	"salle_fetes": ["Salle des fêtes", "joie", 2.62, 2.96], "loisirs": ["Jeux", "jeu", 2.72, 2.74],
+	"bibliotheque": ["Bibliothèque", "livre", 2.66, 2.62], "gare": ["Gare", "gare", 2.92, 2.74],
+	"kiosque": ["Kiosque", "note", 2.56, 3.16], "garage": ["Vélos et rollers", "velo", 2.70, 2.80],
 }
 
 static var _wood: StandardMaterial3D
@@ -32,18 +32,17 @@ static func make(b: String) -> Enseigne:
 	var e := Enseigne.new()
 	e.name = "Enseigne"
 	var t: Array = TOUT[b]
-	e._side(t, float(t[3]), 0.0)
-	e._side(t, float(t[4]), PI)
+	e._front(t)
 	return e
 
 
-func _side(t: Array, out: float, turn: float) -> void:
+func _front(t: Array) -> void:
 	var wide := Style.F_TITRE.get_string_size(t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT).x * LETTER
 	var pic := 0.44
 	var all := wide + pic + 0.12
 	var root := Node3D.new()
-	root.basis = Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -0.16)      # un peu penchée vers le ciel : la caméra regarde d'en haut
-	root.position = Vector3(0, float(t[2]), out).rotated(Vector3.UP, turn)
+	root.basis = Basis(Vector3.RIGHT, -0.16)      # un peu penchée vers le ciel : la caméra regarde d'en haut
+	root.position = Vector3(0, float(t[2]), float(t[3]))
 	add_child(root)
 	var board := MeshInstance3D.new()
 	board.mesh = _board(snappedf(all + 0.42, 0.05))

@@ -57,8 +57,10 @@ func load_world() -> void:
 	## (Re)construit toute la végétation d'après l'île affichée. Les obstacles viennent d'être vidés par l'appelant.
 	clear()
 	for kind in LISTES:
-		for id in Jeu.monde[LISTES[kind]]:
+		for id in Jeu.monde[LISTES[kind]].keys():
 			put(kind, id)
+			if Souffle.due():
+				await Souffle.wait()
 
 
 # --- un élément à la fois -----------------------------------------------------------------------

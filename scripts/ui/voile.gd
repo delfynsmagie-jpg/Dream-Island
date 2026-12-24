@@ -15,6 +15,8 @@ var _text: Label
 var _k := 0.0
 var _progress := 0.0
 var _loading := false
+var _seen := 0.0                     ## avancée affichée, qui rattrape la vraie en douceur
+var _word: Label                     ## ce qui se passe, sous les étoiles
 
 
 func _ready() -> void:
@@ -53,6 +55,10 @@ func _ready() -> void:
 	_bar.draw.connect(_draw_bar)
 	_bar.visible = false
 	_root.add_child(_bar)
+	_word = Style.label("", 25, Color(1.0, 0.95, 0.86, 0.85), Style.F_SOUS)
+	_word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_word.visible = false
+	_root.add_child(_word)
 	_text = Style.label("", 34, Color("#fff3dc"), Style.F_SOUS)
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -74,7 +80,9 @@ func _layout() -> void:
 	_logo.size = Vector2(h * 2.13, h)
 	_logo.position = Vector2((s.x - _logo.size.x) * 0.5, s.y * 0.20)
 	_bar.size = Vector2(340, 50)
-	_bar.position = Vector2((s.x - 340) * 0.5, s.y * 0.74)
+	_bar.position = Vector2((s.x - 340) * 0.5, s.y * 0.72)
+	_word.size = Vector2(700, 40)
+	_word.position = Vector2((s.x - 700) * 0.5, s.y * 0.72 + 62)
 
 
 func _set_k(k: float) -> void:
@@ -92,10 +100,16 @@ func aim(p: Vector2) -> void:
 	_mat.set_shader_parameter("centre", p)
 
 
-func open(seconds := 0.75) -> void:
+func _put_away() -> void:
 	_loading = false
+	_progress = 0.0
 	_logo.visible = false
 	_bar.visible = false
+	_word.visible = false
+
+
+func open(seconds := 0.75) -> void:
+	_put_away()
 	var t := create_tween()
 	t.tween_method(_set_k, _k, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await t.finished
@@ -107,16 +121,27 @@ func close(seconds := 0.55) -> void:
 	await t.finished
 
 
-func loading(p: float) -> void:
+func is_closed() -> bool:
+	return _k <= 0.001
+
+
+func loading(p: float, what := "") -> void:
+	## Avancée du chargement, et ce qui se passe en ce moment.
+	if not _loading:
+		_seen = p
 	_loading = true
 	_logo.visible = true
 	_bar.visible = true
-	_progress = p
+	_word.visible = true
+	_progress = maxf(_progress, p)
+	if what != "":
+		_word.text = what
 	_bar.queue_redraw()
 
 
 func say(text: String, seconds := 2.6) -> void:
 	## Phrase du narrateur sur le voile fermé. Un toucher passe à la suite.
+	_put_away()
 	_text.text = text
 	var t := create_tween()
 	t.tween_property(_text, "modulate:a", 1.0, 0.6)
@@ -140,6 +165,11 @@ func _input(e: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if _loading:
+		# les étoiles se remplissent en douceur, même quand le travail avance par bonds
+		var d := minf(delta, 0.05)
+		_seen = move_toward(_seen, _progress, d * maxf(0.10, (_progress - _seen) * 3.0))
+		_logo.pivot_offset = _logo.size * 0.5
+		_logo.scale = Vector2.ONE * (1.0 + sin(Time.get_ticks_msec() * 0.0016) * 0.012)
 		_bar.queue_redraw()
 	# le ciel du rêve : seulement derrière le chargement et les phrases du narrateur
 	var want := 1.0 if _k < 0.001 and (_loading or _text.modulate.a > 0.01) else 0.0
@@ -167,7 +197,7 @@ func _draw_sky() -> void:
 
 func _draw_bar() -> void:
 	for i in 7:
-		var on := clampf(_progress * 7.0 - i, 0.0, 1.0)
+		var on := clampf(_seen * 7.0 - i, 0.0, 1.0)
 		var c := Vector2(25 + i * 48.5, 25)
 		_star(_bar, c, 17.0, Color(1, 1, 1, 0.13), 4.0)
 		if on > 0.0:

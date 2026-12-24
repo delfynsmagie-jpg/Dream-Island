@@ -5,15 +5,78 @@ extends RefCounted
 static var _files := {}
 
 
+static func path(file: String) -> String:
+	return "res://assets/models/%s.glb" % file
+
+
 static func all(file: String) -> Dictionary:
 	if not _files.has(file):
-		var d := {}
-		var inst: Node = (load("res://assets/models/%s.glb" % file) as PackedScene).instantiate()
-		for m in inst.find_children("*", "MeshInstance3D", true, false):
-			d[String(m.name)] = m.mesh
-		inst.free()
-		_files[file] = d
+		_keep(file, load(path(file)))
 	return _files[file]
+
+
+static func _keep(file: String, scene: PackedScene) -> void:
+	var d := {}
+	var inst: Node = scene.instantiate()
+	for m in inst.find_children("*", "MeshInstance3D", true, false):
+		d[String(m.name)] = m.mesh
+	inst.free()
+	_files[file] = d
+
+
+# --- au lancement : sur les autres cœurs ---------------------------------------------------------------------------------------
+
+static func needed(w: Dictionary) -> Array:
+	## Fichiers que cette île va demander tout de suite : on les ouvre d'avance, pendant que l'écran de chargement s'anime.
+	var out := {}
+	for f: String in ["arbres", "plantes", "fleurs", "decors", "creuse", "collection", "cultures", "vehicules", "conduite", "pieces", "props", "interieur", "maison", "maison_plus"]:
+		out[f] = true
+	for o: Dictionary in w.get("batiments", {}).values():
+		out["bat_" + String(o.b)] = true
+	var lists: Array = [w.get("poses", {})]
+	lists.append(w.get("maison", {}).get("pieces", {}).get("salon", {}).get("poses", {}))
+	for l: Dictionary in lists:
+		for o: Dictionary in l.values():
+			if Db.items.has(o.i) and Db.items[o.i].has("glb"):
+				out[Db.items[o.i].glb] = true
+	return out.keys().filter(func(f: String) -> bool: return not _files.has(f) and ResourceLoader.exists(path(f)))
+
+
+static func fetch(files: Array, more: Array, told: Callable) -> void:
+	## Ouvre ces modèles, et d'autres ressources, sur les autres cœurs. « told » reçoit l'avancée, de 0 à 1.
+	var todo := {}
+	for f: String in files:
+		todo[path(f)] = f
+	for p: String in more:
+		if ResourceLoader.exists(p):
+			todo[p] = ""
+	var all_ := maxi(1, todo.size())
+	for p: String in todo.keys():
+		if ResourceLoader.load_threaded_request(p) != OK:
+			todo.erase(p)                    # il s'ouvrira plus tard, à l'ancienne
+	while not todo.is_empty():
+		await Souffle.wait()
+		for p: String in todo.keys():
+			var st := ResourceLoader.load_threaded_get_status(p)
+			if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				continue
+			if st == ResourceLoader.THREAD_LOAD_LOADED:
+				var r := ResourceLoader.load_threaded_get(p)
+				if todo[p] != "":
+					_keep(todo[p], r)
+				else:
+					_others[p] = r           # gardée jusqu'à ce qu'on la demande
+			todo.erase(p)
+			told.call(1.0 - float(todo.size()) / all_)
+			if Souffle.due():
+				await Souffle.wait()
+
+
+static var _others := {}
+
+
+static func done_fetching() -> void:
+	_others.clear()
 
 
 static func mesh(file: String, n: String) -> Mesh:

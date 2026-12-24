@@ -125,7 +125,7 @@ func load_world() -> void:
 	if wet:
 		_user_flow()
 	if wet or _had_water:
-		world.eaux.rebuild()
+		await world.eaux.rebuild()
 	_had_water = wet
 	var touched := {}
 	for key in Jeu.monde.relief:

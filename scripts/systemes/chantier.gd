@@ -1055,6 +1055,9 @@ func tap(screen: Vector2) -> void:
 		return
 	var hit := find_at(screen)
 	if hit.is_empty():
+		if ui and fence.is_empty() and not main.inside and _shop_under(screen):
+			Son.play("refus", -8.0)
+			ui.say("Les boutiques font partie du village : elles restent le long des rues")
 		return
 	if not fence.is_empty() and (hit[0] != "poses" or int(poses().store[hit[1]].get("pret", 0)) != int(fence.qui)):
 		Son.play("refus", -8.0)
@@ -1069,9 +1072,28 @@ func tap(screen: Vector2) -> void:
 	pick(hit[0], hit[1])
 
 
+static func movable(b: String) -> bool:
+	## Sa maison et celles des villageois se déplacent. Les boutiques et les lieux publics restent où le village les a mis,
+	## sauf sur une île créative, où c'est le joueur qui les a posés.
+	return Jeu.creative() or b == "maison" or Db.batiments[b].get("voisin", false)
+
+
+func _shop_under(screen: Vector2) -> bool:
+	var cam := main.cam.cam
+	for id: String in Jeu.monde.batiments:
+		if movable(Jeu.monde.batiments[id].b) or not main.batiments.nodes.has(id):
+			continue
+		var p: Vector3 = main.batiments.nodes[id].at
+		if p.distance_to(cam.global_position) < 50.0 and not cam.is_position_behind(p):
+			var q := Geometry2D.get_closest_point_to_segment(screen, cam.unproject_position(p + Vector3(0, 0.6, 0)), cam.unproject_position(p + Vector3(0, 2.6, 0)))
+			if q.distance_to(screen) < 110.0:
+				return true
+	return false
+
+
 func find_at(screen: Vector2) -> Array:
 	## Élément dont le dessin passe le plus près du doigt : [liste, numéro]. Seulement ce que l'on a posé soi-même, les
-	## bâtiments et les ponts : la verdure, les rochers et les lampadaires d'origine restent à leur place.
+	## maisons et les ponts : les boutiques, la verdure, les rochers et les réverbères d'origine restent à leur place.
 	var cam := main.cam.cam
 	var best := []
 	var bd := [74.0]                     # un tableau : une fonction locale ne modifie pas une variable simple
@@ -1098,7 +1120,7 @@ func find_at(screen: Vector2) -> Array:
 	if main.inside:
 		return best
 	for id in Jeu.monde.batiments:
-		if not main.batiments.nodes.has(id):
+		if not main.batiments.nodes.has(id) or not movable(Jeu.monde.batiments[id].b):
 			continue
 		var p: Vector3 = main.batiments.nodes[id].at
 		if p.distance_to(cam.global_position) < 50.0:

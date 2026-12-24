@@ -34,6 +34,16 @@ const PIECES := {
 }
 
 
+static func quiet_day() -> void:
+	## Pour la visite : une belle journée sans fête, et plus aucune quête à l'écran.
+	for d in range(1, 29):
+		if Evenements.of(d).is_empty() and Saison.weather(d) == "soleil":
+			Jeu.state.day = d
+			break
+	for s: String in Guide.steps():
+		Guide.store()[s] = 1
+
+
 static func prepare() -> void:
 	## Écrit une île vitrine toute neuve dans l'état courant.
 	Jeu.state = Jeu.new_state()

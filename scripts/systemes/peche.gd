@@ -13,7 +13,15 @@ const LENGTH := [0.55, 0.75, 1.0, 1.3, 1.7, 2.2]
 
 enum Etape { RIEN, LANCE, ATTENTE, TOUCHE, REMONTE, FIN }
 
-var water: Eaux
+var water: Eaux:                     ## l'inventaire des eaux, dressé sur un autre cœur ; on ne l'attend que si on le demande trop tôt
+	get:
+		if _water == null:
+			_water = _brewed()
+		return _water
+var _water: Eaux
+var _box := []
+var _job := -1
+var _of: IslandData                  ## l'île que décrit cet inventaire
 var _dug := false                    ## des eaux ont été creusées sur l'île affichée
 var step := Etape.RIEN
 var spot := Vector2.INF              ## où flotte le bouchon
@@ -44,7 +52,7 @@ var _shader: Shader = preload("res://shaders/ombre_poisson.gdshader")
 
 func _setup() -> void:
 	_rng.randomize()
-	water = Eaux.new(main.data)
+	_brew()
 	_place = Interactable.make("eau_peche", Vector3.ZERO, 1.3, "Pêcher", "canne", {}, -1)
 	_place.enabled = false
 	main.inter.add(_place, true)
@@ -66,16 +74,42 @@ func _setup() -> void:
 
 
 func load_world() -> void:
-	if water.data != main.data or not Jeu.monde.eau.is_empty() or _dug:
-		water = Eaux.new(main.data)
+	if _of != main.data or not Jeu.monde.eau.is_empty() or _dug:
+		_brew()
 	_dug = not Jeu.monde.eau.is_empty()
+
+
+func _brew() -> void:
+	## Regarde chaque point d'eau de l'île. Le calcul travaille sur une copie figée, pendant que le jeu continue.
+	_finish()
+	_water = null
+	_of = main.data
+	var d := main.data.frozen()
+	var b := [null]
+	_box = b
+	_job = WorkerThreadPool.add_task(func() -> void: b[0] = Eaux.new(d), false, "Eaux de l'île")
+
+
+func _finish() -> void:
+	if _job >= 0:
+		WorkerThreadPool.wait_for_task_completion(_job)
+		_job = -1
+
+
+func _brewed() -> Eaux:
+	_finish()
+	return _box[0]
+
+
+func _exit_tree() -> void:
+	_finish()
 
 
 func water_changed() -> void:
 	## Le joueur a creusé ou rebouché : les poissons découvrent les nouvelles eaux.
 	_dug = true
 	clear()
-	water = Eaux.new(main.data)
+	_brew()
 
 
 func clear() -> void:
