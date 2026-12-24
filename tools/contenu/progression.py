@@ -72,7 +72,7 @@ QUETES = [
     ["songes_gagnes", 900, "Gagner {n} piécettes", 1, "songe", "", 40000], ["achats", 4, "Acheter {n} articles en boutique", 1, "boutique", "", 40], ["roule", 600, "Rouler {n} mètres", 2, "velo", "vehicule", 12000],
     ["nage", 160, "Nager {n} mètres", 3, "nager", "combinaison", 3000], ["plongees", 3, "Plonger {n} fois", 3, "goutte", "combinaison", 40], ["plats", 2, "Cuisiner {n} plats", 4, "manger", "cuisine", 30],
     ["transformes", 3, "Transformer {n} récoltes", 4, "table_jardinier", "table", 60], ["parties", 2, "Jouer {n} parties", 6, "jeu", "", 20], ["fleurs_plantees", 5, "Planter {n} fleurs", 2, "fleur", "", 60],
-    ["photos", 2, "Prendre {n} photos", 2, "photo", "", 12], ["voyages", 1, "Partir {n} fois vers une île rêvée", 8, "ancre", "voyage", 5],
+    ["photos", 2, "Prendre {n} photos", 2, "camera", "", 12], ["voyages", 1, "Partir {n} fois vers une île rêvée", 8, "ancre", "voyage", 5],
     ["villes", 1, "Prendre {n} fois le paquebot pour Belle-Étoile", 10, "ancre", "ville", 6], ["etoiles_or", 3, "Trouver {n} étoiles d'or cachées en ville", 10, "etoile", "ville", 24],
     ["annonces", 1, "Répondre à {n} petites annonces de la ville", 10, "lettre", "ville", 12], ["arcade", 3, "Jouer {n} parties au Palais des Jeux", 10, "jeu", "ville", 30],
 ]

@@ -243,7 +243,11 @@ OBJETS["mini_paquebot"] = (mini_paquebot, "Maquette du paquebot", "f", "deco", "
 def main():
     sys.path.insert(0, os.path.join(ROOT, "tools", "contenu")); from progression import tot        # catalogue deja au rythme du jeu
     p = os.path.join(ROOT, "data/meubles.json"); base = json.load(open(p)); out = base["objets"]; ms = {}
+    # la palette du moteur est comptee (224 couleurs) : les derniers venus prennent la couleur existante la plus proche
+    neufs = [k for k in OBJETS if k.startswith(("comete_", "mini_"))]; connues = sorted({c.lower() for k, o in out.items() if k not in neufs for v in o.get("var", []) for c in v}); rvb = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in connues], float)
+    proche = lambda c: connues[int(np.argmin(np.sum((rvb - [int(c[i:i + 2], 16) for i in (1, 3, 5)]) ** 2 * [0.30, 0.59, 0.11], 1)))].upper()
     for iid, (fn, nom, gen, cat, lieu, var, niv, desc, ex) in OBJETS.items():
+        if iid in neufs: var = [[proche(c) for c in v] for v in var]; ex = {k: ([*v[:5], "#ffe0a0"] if k == "lum" else v) for k, v in ex.items()}
         m = finish(fn()); size, h = measure(m); ms[iid] = m; size = [max(s, 0.3) for s in size]
         d = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb="reliques", taille=size, h=h, prix=0, niv=tot(niv) if base.get("rythme") else niv, recette={}, var=var, desc=desc, exclu=True); d.update(ex); out[iid] = d
     print(save_static(os.path.join(ROOT, "assets/models/meubles_reliques.glb"), ms)); json.dump(base, open(p, "w"), ensure_ascii=False, indent=1); print(len(out), "objets")

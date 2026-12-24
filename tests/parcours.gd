@@ -3888,7 +3888,7 @@ func e_ville() -> void:
 			p.choose(id)
 			await pause(0.3)
 			var money := int(Jeu.state.songes)
-			await press(func(x): return x.text.begins_with("Acheter") and x.is_visible_in_tree() and not x.disabled, "Acheter")
+			await press_text("Acheter")
 			await pause(0.4)
 			await check("%s : %s pour %d piécettes (%d articles)" % [b[0], id, money - int(Jeu.state.songes), goods.size()], int(Jeu.state.songes) < money and Guide._stat("achats_" + b[0]) == 1)
 			await press_icon("fermer")

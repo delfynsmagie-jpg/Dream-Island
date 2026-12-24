@@ -327,11 +327,13 @@ static func amount(o: Array, l: int) -> int:
 	n = minf(n, float(o[6]))
 	if n < 10.0:
 		return maxi(1, roundi(n))
+	if n >= float(o[6]):
+		return int(o[6])
 	var step := 5.0
 	for s: Array in [[50.0, 10.0], [200.0, 25.0], [500.0, 50.0], [2000.0, 100.0], [6000.0, 500.0]]:
 		if n >= s[0]:
 			step = s[1]
-	return roundi(n / step) * int(step)
+	return mini(roundi(n / step) * int(step), int(o[6]))
 
 
 static func refresh_trials() -> void:

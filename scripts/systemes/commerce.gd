@@ -179,7 +179,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 		"casserole":
 			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat")
 			for id: String in deck("casserole", menu, 10, day, seed_):
-				out.append({"id": id, "prix": maxi(30, int(Db.items[id].valeur * 1.5)), "n": 6})
+				out.append({"id": id, "prix": maxi(30, int(Db.items[id].valeur * 1.6)), "n": 6})
 		"octave":
 			var toys := Db.items.keys().filter(func(id: String) -> bool:
 				return Db.items[id].type == "meuble" and not Db.items[id].has("exclu") and (Db.items[id].cat == "jeux" or id in MUSIC))

@@ -154,7 +154,7 @@ func _quay_shapes() -> void:
 	var c := QUAY
 	walk.add_floor(c.x, c.y, 7.5, 4.3, 0.0, func(_x: float, _z: float) -> float: return DECK)
 	var foot := c.y - 6.5
-	walk.add_floor(c.x + 3.9, c.y - 5.4, 3.0, 1.12, 0.0, func(x: float, z: float) -> float:
+	walk.add_floor(c.x + 3.9, c.y - 5.4, 3.0, 1.25, 0.0, func(x: float, z: float) -> float:
 		return maxf(world.data.height(c.x + 3.9 + x, c.y - 5.4 + z), lerpf(0.36, DECK, clampf((c.y - 5.4 + z - foot) / 2.15, 0.0, 1.0))))
 	for k: Array in LAMPS:
 		walk.add_circle(c.x + k[0], c.y + k[1], 0.22)

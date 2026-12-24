@@ -1218,9 +1218,9 @@
     ],
     [
      "guitare",
-     -0.95,
-     -3.15,
-     10
+     3.95,
+     1.55,
+     -78
     ],
     [
      "tapis_luxe",
@@ -4946,7 +4946,8 @@
    "rencontre": [
     "Bienvenue à Belle-Étoile. Tu as l'air d'avoir une île derrière toi.|content|wave",
     "Je m'appelle Tamaris. Ici, à la Maison des Voisins, je présente les gens aux endroits, et les endroits aux gens.|content",
-    "En ville, tu croiseras des habitants qui rêvent d'une petite maison au bord d'un ponton. Deviens leur ami, et propose-leur la tienne. D'île, je veux dire.|content|nod",
+    "Certains habitants d'ici rêvent d'une maison au bord de l'eau.|content",
+    "Deviens leur ami, et propose-leur la tienne. D'île, je veux dire.|content|nod",
     "Et si l'un d'eux accepte, il prendra le bateau. Moi, je tamponnerai avec émotion.|rieur"
    ],
    "attente": [],
@@ -5120,7 +5121,39 @@
      "t": [
       "Regarde les fenêtres qui s'allument. C'est la plus grande toile de la ville, et on la refait chaque soir.|reveur"
      ]
-    }
+    },
+    [
+     "Tes voisins me demandent ce que ça représente.|neutre",
+     "Je réponds « jeudi ». Ils hochent la tête. J'adore ces gens.|rieur"
+    ],
+    {
+     "si": {
+      "saison": "automne"
+     },
+     "t": [
+      "L'automne me copie. Les oranges, les coulures… Je devrais lui envoyer une facture.|content"
+     ]
+    },
+    {
+     "si": {
+      "saison": "hiver"
+     },
+     "t": [
+      "Tout est blanc. La nature a passé une première couche. Elle attend la suite.|reveur"
+     ]
+    },
+    {
+     "si": {
+      "meteo": [
+       "vent"
+      ]
+     },
+     "t": [
+      "Le vent peint avec les feuilles. Il ne reste jamais sur le même tableau.|content"
+     ]
+    },
+    "Un crabe a marché dans ma peinture. Sa trajectoire est bien meilleure que la mienne.|surpris",
+    "Si tu te trompes de couleur, dis que c'était l'idée. Au bout de trois fois, c'est ton style.|content"
    ],
    "coeur3": [
     "Je t'ai peint, {nom}. Trois fois. Je n'ai pas réussi.|gene",
@@ -5255,7 +5288,40 @@
      "t": [
       "La nuit, tous les chats sont gris. J'ai fait une fiche pour chacun.|content"
      ]
-    }
+    },
+    [
+     "Mystère du jour : qui a vidé la gamelle à biscuits ?|pensif",
+     "Les empreintes sont petites et palmées. Je préfère ne pas conclure.|gene"
+    ],
+    {
+     "si": {
+      "saison": "hiver"
+     },
+     "t": [
+      "La neige, c'est formidable : elle prend les dépositions de tout le monde.|content"
+     ]
+    },
+    {
+     "si": {
+      "saison": "ete"
+     },
+     "t": [
+      "Il fait trop chaud pour un imperméable. Je transpire avec dignité.|gene"
+     ]
+    },
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "orage"
+      ]
+     },
+     "t": [
+      "Une averse, un imperméable, un trottoir. Je suis dans mon élément.|rieur"
+     ]
+    },
+    "J'ai suivi un suspect toute la matinée. C'était mon reflet dans les vitrines.|surpris",
+    "La règle numéro un d'une enquête : toujours emporter un goûter de secours.|content"
    ],
    "coeur3": [
     "Adjoint {nom}, j'ouvre une affaire délicate.|gene",
@@ -5335,7 +5401,7 @@
    "rencontre": [
     "Tu m'écoutais ? Depuis longtemps ? J'ai chanté faux, à la fin ?|gene",
     "Ondine. Je suis un reflet qui a pris goût à l'air. Le soir, je chante à la Scène des Étoiles.|content|wave",
-    "Quand j'ai le trac, je pense à quelqu'un de gentil au premier rang. Ça te dirait, d'être quelqu'un de gentil au premier rang ?|content"
+    "Quand j'ai le trac, j'imagine quelqu'un de gentil au premier rang. Ça te dirait, d'être ce quelqu'un ?|content"
    ],
    "attente": [
     "Ta mer chante plus grave que celle de la ville. Je fais la voix du dessus.|content",
@@ -5390,7 +5456,39 @@
      "t": [
       "Tu viens, ce soir ? Je t'ai gardé un bout de pavé, juste devant.|content"
      ]
-    }
+    },
+    [
+     "J'ai appris une chanson aux mouettes.|content",
+     "Elles ne retiennent que le refrain. Et elles le crient.|gene"
+    ],
+    {
+     "si": {
+      "saison": "ete"
+     },
+     "t": [
+      "L'été, ma voix monte toute seule. On dirait qu'elle veut bronzer.|rieur"
+     ]
+    },
+    {
+     "si": {
+      "saison": "hiver"
+     },
+     "t": [
+      "Quand il fait froid, je vois mes notes sortir. Elles sont toutes rondes.|surpris"
+     ]
+    },
+    {
+     "si": {
+      "meteo": [
+       "vent"
+      ]
+     },
+     "t": [
+      "Le vent chante faux, mais il y met du cœur.|content"
+     ]
+    },
+    "Dans un verre d'eau, il y a toujours une petite mer qui s'entraîne.|reveur",
+    "Si tu fredonnes sans t'en rendre compte, c'est que ta journée est réussie. J'ai vérifié sur moi.|content"
    ],
    "coeur3": [
     "J'ai écrit une chanson. Il n'y a que deux vers. Je ne trouve pas la suite.|pensif",
@@ -5514,7 +5612,50 @@
      "t": [
       "Ça glisse partout ! C'est un jour de FÊTE !|rieur"
      ]
-    }
+    },
+    [
+     "Course jusqu'au grand arbre ?|content",
+     "J'ai gagné ! Ah, on n'avait pas commencé ? Alors on recommence !|rieur"
+    ],
+    {
+     "si": {
+      "saison": "printemps"
+     },
+     "t": [
+      "Au printemps, même les flaques me donnent de l'élan !|rieur"
+     ]
+    },
+    {
+     "si": {
+      "saison": "hiver"
+     },
+     "t": [
+      "J'ai froid aux moustaches ! Solution : courir plus vite que le froid !|content"
+     ]
+    },
+    {
+     "si": {
+      "meteo": [
+       "soleil"
+      ]
+     },
+     "t": [
+      "Soleil, sol sec, zéro vent : conditions PARFAITES pour tomber avec style !|rieur"
+     ]
+    },
+    {
+     "si": {
+      "heure": [
+       20,
+       5
+      ]
+     },
+     "t": [
+      "La nuit, je m'entraîne sans bruit. Enfin, j'essaie. Pardon pour hier.|gene"
+     ]
+    },
+    "Mon record, c'est quarante-deux mètres sans toucher un mur. Le mur a gagné quand même.|content",
+    "Quand tu n'y arrives pas, dis « pas encore ». C'est de la magie, et c'est gratuit !|content|nod"
    ],
    "coeur3": [
     "Tu peux garder un secret ? La marche treize, je pourrais la sauter.|gene",
@@ -5649,7 +5790,40 @@
      "t": [
       "Tu brilles trop, {nom}. Ce n'est pas un reproche. C'est midi.|gene"
      ]
-    }
+    },
+    [
+     "J'ai accroché mon lit au plafond.|content",
+     "L'oreiller refuse de rester. Nous discutons.|pensif"
+    ],
+    {
+     "si": {
+      "saison": "ete"
+     },
+     "t": [
+      "Les nuits d'été sont trop courtes. On n'a pas le temps de finir une phrase.|triste"
+     ]
+    },
+    {
+     "si": {
+      "saison": "hiver"
+     },
+     "t": [
+      "L'hiver, la nuit arrive en avance. C'est la seule personne ponctuelle que je connaisse.|content"
+     ]
+    },
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "orage"
+      ]
+     },
+     "t": [
+      "Sous la pluie, tout le monde rentre la tête. Moi, je sors les oreilles.|reveur"
+     ]
+    },
+    "Les étoiles ne se couchent pas. Elles baissent la lumière pour ne pas déranger.|reveur",
+    "Un secret, ça se dit tout bas et une seule fois. Après, c'est une chanson.|content"
    ],
    "coeur3": [
     "J'ai toujours vécu quand les autres dorment.|content",
@@ -5784,7 +5958,39 @@
      "t": [
       "Quand il y a un feu d'artifice, je salue. C'est la famille.|rieur"
      ]
-    }
+    },
+    [
+     "J'ai voulu souffler une bougie.|gene",
+     "Maintenant, on a beaucoup plus de lumière.|surpris"
+    ],
+    {
+     "si": {
+      "saison": "hiver"
+     },
+     "t": [
+      "L'hiver, tout le monde veut s'asseoir à côté de moi. C'est ma saison !|rieur"
+     ]
+    },
+    {
+     "si": {
+      "saison": "ete"
+     },
+     "t": [
+      "En été, je reste loin des parasols. On a déjà eu un incident.|gene"
+     ]
+    },
+    {
+     "si": {
+      "meteo": [
+       "vent"
+      ]
+     },
+     "t": [
+      "Il y a du vent, alors je ne ris pas. C'est très dur. Ne dis rien de drôle !|gene"
+     ]
+    },
+    "J'ai adopté un caillou. Il est ininflammable. C'est le début d'une belle amitié.|content",
+    "Tu sais ce qui est courageux ? S'excuser. Moi, j'ai un carnet entier de courage.|content"
    ],
    "coeur3": [
     "D'habitude, quand je ris, les gens reculent.|triste",
@@ -6641,7 +6847,8 @@
    },
    "rappel": "Deux croisements. Plante deux couleurs d'une même espèce côte à côte, arrose-les et sois patient.",
    "fin": [
-    "C'est elle ! Non. C'est elle ! Non plus. Mais qu'elles sont belles ! Le reste, je le chercherai toute ma vie, c'est un bon programme.|rieur|happy"
+    "C'est elle ! Non. C'est elle ! Non plus. Mais qu'elles sont belles !|rieur|happy",
+    "La vraie, je la chercherai toute ma vie. C'est un bon programme.|reveur"
    ],
    "gain": {
     "songes": 700,
@@ -6782,7 +6989,8 @@
    ],
    "gain": {
     "songes": 280,
-    "eclats": 35
+    "eclats": 35,
+    "objet": "tableau_mer"
    }
   },
   "zephyr_2": {
@@ -6851,7 +7059,8 @@
    ],
    "gain": {
     "songes": 280,
-    "eclats": 35
+    "eclats": 35,
+    "objet": "machine_ecrire"
    }
   },
   "pepin_2": {
@@ -6922,7 +7131,8 @@
    ],
    "gain": {
     "songes": 280,
-    "eclats": 35
+    "eclats": 35,
+    "objet": "boite_musique"
    }
   },
   "ondine_2": {
@@ -6994,7 +7204,8 @@
    ],
    "gain": {
     "songes": 280,
-    "eclats": 35
+    "eclats": 35,
+    "objet": "brasero"
    }
   },
   "safran_2": {
@@ -7065,7 +7276,8 @@
    ],
    "gain": {
     "songes": 300,
-    "eclats": 35
+    "eclats": 35,
+    "objet": "lampe_lune"
    }
   },
   "bergamote_2": {
@@ -7137,7 +7349,8 @@
    ],
    "gain": {
     "songes": 290,
-    "eclats": 35
+    "eclats": 35,
+    "objet": "service_the"
    }
   },
   "braise_2": {

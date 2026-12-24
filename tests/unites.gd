@@ -119,12 +119,77 @@ func t_niveaux() -> void:
 	Jeu.gain(Jeu.threshold(4))
 	Jeu.level_up.disconnect(f)
 	check("chaque niveau est annonce", ups == [2, 3, 4] and Jeu.level() == 4)
-	Jeu.gain(999999)
-	check("niveau maximum", Jeu.level() == Jeu.LEVEL_ALL)
-	check("trente niveaux decrits", Db.niveaux.size() == Jeu.LEVEL_ALL)
+	check("chaque niveau demande un peu plus que le precedent", range(1, 300).all(func(l: int) -> bool: return Jeu.cost(l + 1) > Jeu.cost(l) and Jeu.cost(l) == Jeu.threshold(l + 1) - Jeu.threshold(l)))
+	Jeu.gain(Jeu.threshold(137) - int(Jeu.state.eclats))
+	check("pas de niveau maximum (%d)" % Jeu.level(), Jeu.level() == 137)
+	Jeu.state.eclats = 1 << 30
+	check("meme un compte fou trouve son niveau (%d)" % Jeu.level(), Jeu.threshold(Jeu.level()) <= 1 << 30 and Jeu.threshold(Jeu.level() + 1) > 1 << 30)
+	Jeu.state.eclats = 0
+	check("et l'on peut redescendre", Jeu.level() == 1)
+	check("trente niveaux decrits, trente titres ensuite", Db.niveaux.size() == Jeu.LEVEL_ALL and Db.sommets.size() == 30)
+	var titles := {}
+	for l in range(1, 121):
+		titles[Progres.title_of(l)] = true
+		check("niveau %d : titre et nouveautes" % l, Progres.title_of(l) != "" and not Progres.gains_of(l).is_empty() or l == 1)
+	check("cent vingt titres differents (%d)" % titles.size(), titles.size() == 120)
+	for l in range(31, 131):
+		var g := Progres.gift_of(l)
+		check("niveau %d : un cadeau qui existe" % l, g.size() == 3 and Db.items.has(g[0]) and int(g[1]) >= 1 and g[2] != "")
+	# une partie d'avant la 0.10 : même niveau, même part du chemin
+	for l in range(1, 31):
+		var a := Jeu._short(l)
+		check("ancienne partie, niveau %d garde" % l, _level_at(Jeu.lengthen(a)) == l and _level_at(Jeu.lengthen(Jeu._short(l + 1) - 1)) == l)
+	check("ancienne partie tres avancee : niveau 30", _level_at(Jeu.lengthen(50000)) == 30)
+	Jeu.state.eclats = 0
+	Jeu.state.songes = 0
 	check("songes", Jeu.spend(1) == false)
 	Jeu.earn(50)
 	check("depense", Jeu.spend(30) and int(Jeu.state.songes) == 20 and not Jeu.spend(21))
+
+
+func _level_at(e: int) -> int:
+	var l := 1
+	while e >= Jeu.threshold(l + 1):
+		l += 1
+	return l
+
+
+func t_quetes_niveau() -> void:
+	## Trois quêtes par niveau, faisables, jamais deux fois la même, et la moitié des éclats à elles trois.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	Jeu.set_flag("rencontre_aubin")
+	Progres.refresh_trials()
+	check("trois quetes des le premier niveau", Progres.trials().size() == 3)
+	check("aucune ne demande un outil que l'on n'a pas", Progres.trials().all(func(g: Dictionary) -> bool: return not g.k in ["poissons", "insectes", "fossiles", "fouilles", "bois", "roches", "roule", "nage", "plongees", "plats", "villes"]))
+	for o: Array in Db.objectifs.niveau:
+		check("quete %s : image, texte, quantites" % o[0], (Db.items.has(o[4]) or ResourceLoader.exists("res://assets/icons/%s.png" % o[4])) and String(o[2]).contains("{n}") and Progres.amount(o, 60) >= Progres.amount(o, 6) and Progres.amount(o, 500) <= int(o[6]))
+	for t in ["hache", "pelle", "canne", "pioche", "filet"]:
+		Jeu.state.outils.append(t)
+	var seen := {}
+	for l in [5, 12, 25, 40, 80]:
+		Jeu.state.eclats = Jeu.threshold(l)
+		for g: Dictionary in Progres.trials():
+			g["fait"] = true
+		Progres.refresh_trials()
+		var now := Progres.trials()
+		var kinds := {}
+		var sum := 0
+		for g: Dictionary in now:
+			kinds[g.k] = true
+			seen[g.k] = true
+			sum += int(g.prix)
+			check("niveau %d : « %s »" % [l, Progres.text_of(g)], Progres.text_of(g) != "" and not Progres.text_of(g).contains("{n}") and int(g.n) >= 1)
+		check("niveau %d : trois quetes differentes, la moitie des eclats (%d sur %d)" % [l, sum, Jeu.cost(l)], kinds.size() == 3 and absf(float(sum) / Jeu.cost(l) - 0.5) < 0.08)
+	check("elles changent d'un niveau a l'autre (%d sortes)" % seen.size(), seen.size() >= 8)
+	var first: String = Progres.trials()[0].k
+	Progres.trials()[1]["fait"] = true
+	Jeu.state.eclats = Jeu.threshold(81)
+	Progres.refresh_trials()
+	check("une quete pas finie reste, une finie laisse sa place", Progres.trials()[0].k == first and Progres.trials().all(func(g: Dictionary) -> bool: return not g.get("fait", false)))
+	check("elle s'affiche dans la page des quetes", ("defi:" + first) in Quetes.todo() and Quetes.info("defi:" + first).besoins.size() == 1 and Quetes.info("defi:" + first).nom != "")
+	Jeu.state = was
 
 
 func t_donnees() -> void:
@@ -140,7 +205,7 @@ func t_donnees() -> void:
 		if it.type == "meuble":
 			check("fiche de %s" % id, it.taille.size() == 2 and it.h > 0 and it.lieu in ["dehors", "dedans", "partout", "mur"] and int(it.niv) >= 1)
 	for b in Db.batiments:
-		check("points de %s" % b, Db.points.has(b) and Db.points[b]["var"].size() >= 3)
+		check("points de %s" % b, Db.points.has(b) and Db.points[b]["var"].size() >= (1 if Db.batiments[b].get("ville", false) else 3))
 		for m in Db.batiments[b].mat:
 			check("%s : matiere %s" % [b, m], Db.items.has(m))
 	for k in Db.interieurs:
@@ -289,7 +354,7 @@ func t_conversion() -> void:
 	check("conversion : joueur", d.name == "Ana" and d.bag == [["pomme", 4]] and int(d.friends.aubin) == 60 and d.outfits == ["couronne"])
 	check("conversion : ile", int(d.world.graine) == 77 and d.world.pris.fleurs.has("f2") and d.world.pris.rivage == [1] and d.world.pris.fruits.has("a7"))
 	check("conversion : maison", d.inside == "maison:salon" and d.world.batiments.has("maison") and d.world.maison.pieces.salon.poses.size() == Monde.CHAMBRE.size())
-	check("conversion : recompense", int(d.songes) == 180 and int(d.eclats) == 80)
+	check("conversion : recompense", int(d.songes) == 180 and int(d.eclats) == Jeu.lengthen(80))
 
 
 func t_horloge() -> void:
@@ -1011,28 +1076,37 @@ func t_saisons() -> void:
 			check("beau temps pour %s" % e.id, Saison.weather(d, 1) == ("neige" if Saison.of(d) == "hiver" else "soleil"))
 	check("sept fetes par an", fests.size() == Db.evenements.size() and fests.size() == 7)
 	var births := {}
-	for who: String in Db.habitants:
-		Jeu.state.habitants[who] = {"etat": "installe", "jour": 1}
-	for d in range(1, 29):
-		if Fetes.birthday(d) != "":
-			births[Fetes.birthday(d)] = d
-	check("chaque habitant a son anniversaire (%d)" % births.size(), births.size() == Db.habitants.size())
+	for town in [false, true]:
+		# ceux de l'île entre eux, puis ceux de la ville : jamais deux fêtes le même jour
+		births.clear()
+		var those: Array = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.is_one(w) == town and (not town or Residents.is_one(w)))
+		Jeu.state.habitants = {}
+		for who: String in those:
+			Jeu.state.habitants[who] = {"etat": "installe", "jour": 1}
+		for d in range(1, 29):
+			if Fetes.birthday(d) != "":
+				births[Fetes.birthday(d)] = d
+		check("chaque habitant a son anniversaire (%d)" % births.size(), births.size() == those.size() + int(town))      # et celui d'Aubin, toujours là
 
 
 func t_habitants() -> void:
 	## Fiches, portraits, paroles et lettres de chacun.
-	check("onze commercants et neuf villageois (%d)" % Db.habitants.size(), Db.habitants.size() == 20 and Residents.ids().size() == 9)
+	var town: Array = Db.habitants.keys().filter(Citadins.is_one)
+	check("onze commercants, neuf villageois et vingt-deux citadins (%d)" % Db.habitants.size(), Db.habitants.size() == 42 and Residents.ids().size() == 15 and town.size() == 22)
 	check("ordre d'arrivee", Habitants.order()[0] == "grisou" and Habitants.order().size() == 10 and "ventose" in Habitants.order())
 	for who: String in Db.habitants:
 		var h: Dictionary = Db.habitants[who]
-		check("%s : fiche" % who, h.has("personnalite") and h.has("voix") and h.has("lieu") and Db.batiments.has(h.lieu) and h.has("aime") and h.has("vie") or who == "aubin")
+		check("%s : fiche" % who, h.has("personnalite") and h.has("voix") and h.has("lieu") and Db.batiments.has(h.lieu if h.lieu != "" else Citadins.home_of(who)) and h.has("aime") and h.has("vie") or who == "aubin")
 		check("%s : portrait" % who, ResourceLoader.exists("res://assets/icons/portraits/%s.png" % who))
 		check("%s : modele" % who, ResourceLoader.exists(h.modele))
 		for id in h.aime + h.n_aime_pas:
 			check("%s aime %s : objet connu" % [who, id], Db.items.has(id))
-		for g in Courrier.CADEAUX[who]:
+		# les simples passants de la grande ville n'écrivent pas : on les croise, c'est tout
+		var letters: Dictionary = Db.dialogues[who].get("lettres", {})
+		check("%s : trois lettres" % who, letters.size() == (0 if who in town and not Citadins.keeper(who) and not Residents.ids().has(who) else 3))
+		check("%s : un cadeau par lettre" % who, Courrier.CADEAUX.get(who, {}).keys() == letters.keys())
+		for g in Courrier.CADEAUX.get(who, {}):
 			check("%s : cadeau de lettre %s" % [who, Courrier.CADEAUX[who][g][0]], Db.items.has(Courrier.CADEAUX[who][g][0]))
-		check("%s : trois lettres" % who, Db.dialogues[who].get("lettres", {}).size() == 3)
 
 
 func t_villageois() -> void:
@@ -1284,7 +1358,7 @@ func t_missions() -> void:
 func t_causettes() -> void:
 	## Les conversations des villageois : chaque scène se tient, chaque condition et chaque projet existe.
 	var b := Causettes.book()
-	var suites := ["", "chez", "chez1", "cafe", "balade", "peche", "danse", "promenade", "pique_nique", "etoiles"]
+	var suites := ["", "chez", "chez1", "cafe", "balade", "peche", "danse", "promenade", "pique_nique", "etoiles", "fete"]
 	var faces: Array = CharacterRig.EXPRESSIONS.keys()
 	check("assez de scenes", b.scenes.size() >= 50)
 	for k in b.scenes.size():
@@ -1383,7 +1457,7 @@ func t_creatif() -> void:
 	Jeu.state.world = Monde.creative(5)
 	Avancee.unlock(Jeu.state)
 	var w: Dictionary = Jeu.monde
-	check("rien sur l'ile", w.batiments.is_empty() and w.arbres.is_empty() and w.poses.is_empty() and w.rochers.is_empty() and w.fleurs.is_empty())
+	check("rien sur l'ile, sinon le quai du paquebot", w.batiments.keys() == ["grand_port"] and w.arbres.is_empty() and w.poses.is_empty() and w.rochers.is_empty() and w.fleurs.is_empty())
 	check("creative", Jeu.creative() and Jeu.loose() and Jeu.level() == Jeu.LEVEL_ALL)
 	var purse := int(Jeu.state.songes)
 	check("rien ne se paie", Jeu.spend(500000) and int(Jeu.state.songes) == purse and Jeu.use("cristal", 50) and Jeu.has_all({"bois": 999 if Jeu.PLENTY > 999 else 90}))
@@ -1395,7 +1469,7 @@ func t_creatif() -> void:
 	check("pas de quete", Quetes.todo().is_empty() and Avancee.view().is_empty())
 	var copy: Dictionary = JSON.parse_string(JSON.stringify(Jeu.state))
 	Jeu.state = Jeu._migrate(copy)
-	check("toujours creative apres une sauvegarde", Jeu.creative() and Jeu.monde.batiments.is_empty())
+	check("toujours creative apres une sauvegarde", Jeu.creative() and Jeu.monde.batiments.keys() == ["grand_port"] and Jeu.level() == Jeu.LEVEL_ALL)
 	Jeu.state = was
 	check("le solo n'est pas creatif", not Jeu.creative())
 
@@ -1993,7 +2067,7 @@ func t_premiers_pas() -> void:
 	check("musee et couture au niveau 3", int(Db.cles.musee) == 3 and int(Db.cles.couture) == 3)
 	for b in Db.batiments:
 		if b != "maison" and not Db.batiments[b].get("voisin", false):
-			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles[b]))
+			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles["ville" if Db.batiments[b].get("ville", false) else b]))
 	for p: String in Guide.PAS:
 		check("etape %s : pas encore faite" % p, not Guide.ok(p))
 		check("etape %s : icone" % p, Guide.icon_of(p) != null)
@@ -2305,7 +2379,8 @@ func t_village() -> void:
 		var o: Dictionary = w.batiments[b]
 		check("%s : rien dessous" % b, Village.in_the_way(w, b, Vector2(o.x, o.z), o.r).is_empty())
 	for id: String in Db.batiments:
-		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id == "maison" or Db.batiments[id].get("voisin", false)))
+		var bare: bool = Db.batiments[id].get("ville", false) and Db.batiments[id].tenancier == "" and id != "grand_port"      # immeubles, tour, fontaine : personne n'y vend rien
+		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id == "maison" or bare or Db.batiments[id].get("voisin", false)))
 	for a: String in w.batiments:
 		for b: String in w.batiments:
 			if a < b:
@@ -2361,7 +2436,7 @@ func t_rues() -> void:
 	check("une ancienne partie recoit la question", int(Jeu._migrate(s).world.plan) == 1)
 	# boutiques fixes, maisons mobiles
 	for b: String in Db.batiments:
-		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != Village.PLACES.has(b))
+		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != (Village.PLACES.has(b) or Db.batiments[b].get("ville", false)))
 	check("un faux code n'ouvre pas l'ile terminee", not Vitrine.opens("") and not Vitrine.opens("CREATEUR"))
 
 

@@ -14,6 +14,14 @@ const CADEAUX := {
 	"colvert": {"2": ["coquillage_eventail", 2], "4": ["terrarium", 1], "6": ["tableau_mer", 1]}, "eucalypte": {"2": ["compote", 1], "4": ["plante_reve", 1], "6": ["lit_japonais", 1]},
 	"truffe": {"2": ["bouquet", 1], "4": ["miroir_soleil", 1], "6": ["piano", 1]}, "sirius": {"2": ["poussiere_etoile", 1], "4": ["lampe_lune", 1], "6": ["telescope", 1]},
 	"biscotte": {"2": ["pain", 2], "4": ["corbeille_fruits", 1], "6": ["service_the", 1]}, "ventose": {"2": ["minerai", 2], "4": ["tonneau", 1], "6": ["globe", 1]},
+	"zephyr": {"2": ["branche", 6], "4": ["argile", 6], "6": ["neon_etoile", 1]}, "pepin": {"2": ["pain", 2], "4": ["pile_livres", 1], "6": ["coffre_tresor", 1]},
+	"ondine": {"2": ["coquillage_nacre", 2], "4": ["boite_musique", 1], "6": ["harpe", 1]}, "safran": {"2": ["jus_orange", 2], "4": ["ballon_plage", 1], "6": ["trampoline", 1]},
+	"bergamote": {"2": ["cerise", 4], "4": ["lampe_lune", 1], "6": ["boule_facettes", 1]}, "braise": {"2": ["caillou", 8], "4": ["brasero", 1], "6": ["cheminee", 1]},
+	# les commerçants de la grande ville : leurs lettres prennent le bateau
+	"cannelle": {"2": ["bois", 5], "4": ["coucou", 1], "6": ["fauteuil_club", 1]}, "garance": {"2": ["tissu", 2], "4": ["miroir_soleil", 1], "6": ["paravent", 1]},
+	"basile": {"2": ["fibre", 8], "4": ["coquillage_nacre", 2], "6": ["coiffeuse", 1]}, "cumin": {"2": ["pain", 2], "4": ["graine_tomate", 4], "6": ["chaise_luxe", 1]},
+	"octave": {"2": ["coquillage_eventail", 2], "4": ["boite_musique", 1], "6": ["guitare", 1]}, "eglantine": {"2": ["graine_tournesol", 3], "4": ["bouquet", 1], "6": ["pousse_cerisier", 1]},
+	"pistache": {"2": ["pop_corn", 2], "4": ["distributeur_bonbons", 1], "6": ["flipper", 1]}, "tamaris": {"2": ["chocolat_chaud", 1], "4": ["plante_reve", 1], "6": ["horloge_murale", 1]},
 }
 
 var bubble: Bulle
@@ -65,9 +73,14 @@ func _place() -> void:
 				bubble.global_position = i.pos + Vector3(0, 1.05, 0)
 
 
+static func writers() -> Array:
+	## Ceux qui peuvent écrire : les habitants de l'île, puis les amis restés dans la grande ville.
+	return Habitants.present() + Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.is_one(w) and not Citadins.on_island(w) and Jeu.flag("rencontre_" + w))
+
+
 func new_day() -> void:
 	var sent := 0
-	for who: String in Habitants.present():
+	for who: String in writers():
 		var l: Dictionary = Db.dialogues[who].get("lettres", {})
 		for h: String in l:
 			if sent < 2 and Jeu.hearts(who) >= int(h) and not Jeu.flag("lettre_%s_%s" % [who, h]):
