@@ -807,7 +807,7 @@ func e_debut() -> void:
 		await check("fabriquer a l'etabli : %s" % t, await craft(t))
 	await pause(1.0)
 	await shot("debut_outils")
-	await check("le guide avance tout seul (%d etapes)" % Guide.done_count(), Guide.store().has("hache") and Guide.store().has("bois") and Guide.store().has("canne"))
+	await check("le guide avance tout seul (%d etapes)" % Guide.done_count(), Guide.store().has("hache") and Guide.store().has("pelle") and Guide.store().has("canne") and Guide.store().has("filet"))
 	await check("niveau %d apres les premiers outils" % Jeu.level(), Jeu.level() >= 2)
 
 
@@ -1444,9 +1444,11 @@ func e_adaptation() -> void:
 			main._watch_fps(1.0 / fps)
 	slow.call(58.0, 40.0)
 	await check("un telephone a l'aise garde ses reglages", Settings.get_v("quality") == 1 and Settings.get_v("fps") == 60)
+	slow.call(25.0, 4.0)
+	await check("a 25 images par seconde, on allege d'abord, sans toucher aux reglages (%d)" % Settings.allege.level, Settings.allege.level == Allege.MAX and Settings.get_v("quality") == 1)
 	slow.call(25.0, 9.1)
-	await check("a 25 images par seconde, la qualite baisse d'un cran", Settings.get_v("quality") == 0 and Settings.get_v("fps") == 60)
-	slow.call(25.0, 9.1)
+	await check("si cela ne suffit pas, la qualite baisse d'un cran", Settings.get_v("quality") == 0 and Settings.get_v("fps") == 60)
+	slow.call(25.0, 13.0)
 	await check("une seule mauvaise mesure ne suffit pas pour la suite", Settings.get_v("fps") == 60)
 	slow.call(25.0, 9.1)
 	await check("puis 30 images regulieres", Settings.get_v("fps") == 30 and Settings.get_v("shadows"))
@@ -1468,6 +1470,8 @@ func e_adaptation() -> void:
 	await check("le joueur les remet : le jeu n'y touche plus", Settings.get_v("shadows") and not main.spots.on)
 	for k: String in keep:
 		Settings.set_v(k, keep[k])
+	Settings.allege.reset()
+	Settings.apply_relief(get_viewport())
 	await pause(0.3)
 
 
@@ -2265,6 +2269,9 @@ func e_bavards() -> void:
 	main.cam.dist = 5.0
 	main.cam.yaw = atan2((lane[1] as Vector2).orthogonal().x, (lane[1] as Vector2).orthogonal().y) + PI
 	main.cam.snap()
+	main.chats.talks.clear()
+	a.friend = null
+	b.friend = null
 	var bond := Esprit.bond(a.id, b.id)
 	await check("ils commencent a se parler", main.chats.begin(a, b))
 	var heard := []
@@ -2291,8 +2298,16 @@ func e_bavards() -> void:
 	await check("ils vont chez %s" % a.fiche.nom, a._next.get("entre", "") == a.home and b._next.get("entre", "") == a.home)
 	a._timer = 0.0
 	b._timer = 0.0
-	Engine.time_scale = 4.0
-	await check("tous les deux sont entres", await wait(func(): return a.chez == a.home and b.chez == a.home and a.away and b.away, 220.0))
+	# à la vitesse normale : plus vite, l'horloge tourne mais leurs pas restent limités à chaque image
+	var seen := {}
+	var both := func() -> bool:
+		for v: Voisin in [a, b]:
+			var now := "etape=%d vers=%s chez=%s dehors=%s ensuite=%s" % [v.mode, v._spot.get("entre", v._spot.get("genre", "?")), v.chez, not v.away, v._next.get("entre", v._next.get("genre", ""))]
+			if seen.get(v.id, "") != now:
+				seen[v.id] = now
+				log_line("      %.2f h %s %s : %s" % [Clock.hour, v.id, v.pos2().round(), now])
+		return a.chez == a.home and b.chez == a.home and a.away and b.away
+	await check("tous les deux sont entres", await wait(both, 220.0))
 	for v: Voisin in [a, b]:
 		log_line("    %s : chez=%s dehors=%s etape=%s vers=%s pos=%s reste=%.0f heure=%.1f" % [v.id, v.chez, not v.away, v.mode, v._spot.get("entre", v._spot.get("genre", "?")), v.pos2(), v._stay, Clock.hour])
 	Engine.time_scale = 1.0
