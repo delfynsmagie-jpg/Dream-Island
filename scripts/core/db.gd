@@ -28,6 +28,7 @@ var ville := {}                      ## Belle-Étoile : ce qui lui est propre
 var livres := {}                     ## livres de la bibliothèque
 var cultures := {}                   ## légumes : jours de croissance, récolte, saisons préférées
 var niveaux := []
+var sommets := []                    ## titres des niveaux qui suivent le trentième
 var cles := {}                        ## système -> niveau qui l'ouvre
 
 var _wardrobe_by_id := {}
@@ -64,6 +65,7 @@ func reload() -> void:
 	interieurs.merge(ville.interieurs)
 	var nv: Dictionary = read_json("res://data/niveaux.json")
 	niveaux = nv.liste
+	sommets = nv.sommets
 	cles = nv.cles
 	_wardrobe_by_id.clear()
 	for it in wardrobe["items"]:

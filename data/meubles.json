@@ -14254,6 +14254,323 @@
      "#FFE08A"
     ]
    ]
+  },
+  "comete_1": {
+   "nom": "Comète de cuivre",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.42,
+    0.42
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C98652",
+     "#F6CFA8",
+     "#6E4B3A"
+    ],
+    [
+     "#C98652",
+     "#F6CFA8",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Niveau 40. Elle passe tous les soixante-seize ans, sauf ici : elle est restée.",
+   "exclu": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.45,
+    0,
+    0.5,
+    3.0,
+    "#ffe6b8"
+   ]
+  },
+  "comete_2": {
+   "nom": "Comète d'argent",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.42,
+    0.42
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#4B4A6C"
+    ],
+    [
+     "#C9CEDA",
+     "#FFFFFF",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Niveau 50. La lune l'a trouvée un peu voyante.",
+   "exclu": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.45,
+    0,
+    0.62,
+    3.3,
+    "#ffe6b8"
+   ]
+  },
+  "comete_3": {
+   "nom": "Comète d'or",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.42,
+    0.42
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#6E3F4E"
+    ],
+    [
+     "#F2B73A",
+     "#FFE9A8",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Niveau 60. Elle laisse des paillettes sur la commode.",
+   "exclu": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.45,
+    0,
+    0.74,
+    3.6,
+    "#ffe6b8"
+   ]
+  },
+  "comete_4": {
+   "nom": "Comète de cristal",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.42,
+    0.42
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#8FD8EE",
+     "#E9FBFF",
+     "#4A5A8E"
+    ],
+    [
+     "#8FD8EE",
+     "#E9FBFF",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Niveau 80. On voit au travers, et de l'autre côté il y a encore du ciel.",
+   "exclu": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.45,
+    0,
+    0.86,
+    3.9,
+    "#ffe6b8"
+   ]
+  },
+  "comete_5": {
+   "nom": "Comète d'aurore",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.42,
+    0.42
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F58FC2",
+     "#C9F2E4",
+     "#5A3FA0"
+    ],
+    [
+     "#F58FC2",
+     "#C9F2E4",
+     "#8A5A3B"
+    ]
+   ],
+   "desc": "Niveau 100. Personne n'avait prévu que tu irais jusque-là.",
+   "exclu": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.45,
+    0,
+    0.98,
+    4.2,
+    "#ffe6b8"
+   ]
+  },
+  "mini_tour": {
+   "nom": "Grande tour miniature",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.33,
+    0.33
+   ],
+   "h": 0.55,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#3F4C8C",
+     "#F2B73A",
+     "#8A5A3B"
+    ],
+    [
+     "#C9485B",
+     "#FFE08A",
+     "#5A4A6E"
+    ],
+    [
+     "#3E8E86",
+     "#FFE9A8",
+     "#8A6A48"
+    ]
+   ],
+   "desc": "Souvenir de Belle-Étoile. À minuit, si l'on tend l'oreille, elle sonne tout bas.",
+   "exclu": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.35,
+    0,
+    0.8,
+    3.0,
+    "#ffdc9a"
+   ]
+  },
+  "mini_roue": {
+   "nom": "Grande Roue miniature",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.49,
+    0.3
+   ],
+   "h": 0.56,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F08A7A",
+     "#FFF3DE",
+     "#8A5A3B"
+    ],
+    [
+     "#6CC9AD",
+     "#FFFFFF",
+     "#5A4A6E"
+    ],
+    [
+     "#8F7EE6",
+     "#FFE08A",
+     "#6E4B3A"
+    ]
+   ],
+   "desc": "Souvenir de Belle-Étoile. Les fourmis font la queue.",
+   "exclu": true,
+   "lum": [
+    0,
+    0.35,
+    0,
+    0.6,
+    2.8,
+    "#ffe6b8"
+   ]
+  },
+  "mini_paquebot": {
+   "nom": "Maquette du paquebot",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "reliques",
+   "taille": [
+    0.7,
+    0.3
+   ],
+   "h": 0.36,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#3F5E9E",
+     "#D9584F",
+     "#A8744C"
+    ],
+    [
+     "#2F7F7A",
+     "#F2B33D",
+     "#8A5A3B"
+    ],
+    [
+     "#5A4A8E",
+     "#FF9F8E",
+     "#6E4B3A"
+    ]
+   ],
+   "desc": "L'Étoile des Mers, en plus petit. La corne marche, mais il faut avoir de très petites lèvres.",
+   "exclu": true
   }
  },
  "rythme": 2

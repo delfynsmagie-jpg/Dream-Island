@@ -13,7 +13,7 @@ TOT = [0, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 12, 12, 13
 CLES = {
     "etabli": 1, "construire": 1, "chemins": 1, "peche": 1, "insectes": 1, "rochers": 1, "fouilles": 1, "relief": 1, "potager": 2, "boutique": 2, "maison2": 2, "garage": 2,
     "musee": 3, "couture": 3, "ponts": 3, "jardinerie": 4, "port": 4, "cuisine": 4, "atelier": 5, "cafe": 6, "voyages": 7, "mairie": 2, "salle_fetes": 9,
-    "loisirs": 10, "poussiere": 10, "bibliotheque": 12, "gare": 13, "kiosque": 15,
+    "loisirs": 10, "poussiere": 10, "ville": 10, "bibliotheque": 12, "gare": 13, "kiosque": 15,
 }
 OUTILS = {"hache": 1, "pelle": 1, "canne": 1, "filet": 1, "arrosoir": 1, "pioche": 1, "engrais": 2, "grand_sac": 4, "sac_infini": 9, "perle_reve": 7}
 PRIX = {
@@ -34,7 +34,7 @@ NIVEAUX = [
     ("Grand voyageur", [("ancre", "Les îles rêvées : pars du port avec une perle de rêve")]),
     ("Premier citoyen", [("style", "Le style moderne"), ("fontaine", "La fontaine et le sac de voyage")]),
     ("Roi de la fête", [("style", "Le style fantaisie")]),
-    ("Champion du tour de l'île", [("perle", "Plus de poussière d'étoile, la nuit")]),
+    ("Champion du tour de l'île", [("ancre", "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"), ("perle", "Plus de poussière d'étoile, la nuit")]),
     ("Ami de tout le monde", [("coeur", "L'amitié peut atteindre six cœurs")]),
     ("Lecteur du soir", [("style", "Le style de luxe")]),
     ("Passager des nuages", [("cadeau", "Une surprise dans la boîte aux lettres")]),
@@ -56,6 +56,26 @@ NIVEAUX = [
     ("Presque une étoile", [("cadeau", "Une surprise dans la boîte aux lettres")]),
     ("Étoile de l'île", [("etoile", "La statue d'or, et un titre rien qu'à toi")]),
 ]
+# apres le niveau 30, tout est debloque et l'aventure continue : un titre par niveau, et un cadeau par la poste (Progres.gift_of)
+SOMMETS = [
+    "Rêveur au long cours", "Ami des marées", "Gardien du grand quai", "Habitué de Belle-Étoile", "Danseur de minuit", "Facteur des nuages", "Horloger du temps qui passe", "Gourmet des quatre saisons", "Architecte des petits riens", "Comète tranquille",
+    "Souffleur de lanternes", "Collectionneur de silences", "Capitaine en pantoufles", "Tailleur d'arcs-en-ciel", "Veilleur de la grande tour", "Passeur de rivières", "Apprivoiseur d'escargots", "Botaniste des étoiles", "Voisin de la lune", "Constellation",
+    "Compositeur de pluies", "Dresseur de vagues", "Semeur d'aurores", "Confident des hiboux", "Ordonnateur des confettis", "Pilote de nuage", "Cartographe de l'horizon", "Berger de galaxies", "Premier levé, dernier couché", "Voie lactée",
+]
+# quetes de niveau : [compteur, quantite au niveau 5, texte, niveau, image, ce qu'il faut avoir, maximum]
+QUETES = [
+    ["picked", 25, "Ramasser {n} trouvailles", 1, "main", "", 400], ["poissons", 5, "Pêcher {n} poissons", 2, "poisson", "outil:canne", 80], ["insectes", 4, "Attraper {n} insectes", 2, "insecte", "outil:filet", 60],
+    ["fossiles", 2, "Déterrer {n} fossiles", 2, "fossile", "outil:pelle", 24], ["fouilles", 3, "Creuser {n} fois la terre grattée", 2, "pelle", "outil:pelle", 30], ["bois", 10, "Couper {n} bûches", 1, "bois", "outil:hache", 150],
+    ["roches", 7, "Frapper {n} fois les rochers", 1, "caillou", "outil:pioche", 120], ["fabriques", 3, "Fabriquer {n} objets à l'établi", 1, "marteau", "", 40], ["recoltes", 9, "Récolter {n} légumes", 3, "panier", "potager", 200],
+    ["semis", 7, "Semer {n} graines", 3, "graine", "potager", 120], ["arrosages", 10, "Arroser {n} plants", 3, "arrosoir", "potager", 150], ["talks", 8, "Discuter {n} fois avec les habitants", 1, "parler", "", 100],
+    ["gifts", 3, "Offrir {n} cadeaux", 1, "cadeau", "", 40], ["demandes", 2, "Rendre {n} services", 2, "quete", "", 20], ["vendus", 18, "Vendre {n} objets", 1, "vendre", "", 300],
+    ["songes_gagnes", 900, "Gagner {n} piécettes", 1, "songe", "", 40000], ["achats", 4, "Acheter {n} articles en boutique", 1, "boutique", "", 40], ["roule", 600, "Rouler {n} mètres", 2, "velo", "vehicule", 12000],
+    ["nage", 160, "Nager {n} mètres", 3, "nager", "combinaison", 3000], ["plongees", 3, "Plonger {n} fois", 3, "goutte", "combinaison", 40], ["plats", 2, "Cuisiner {n} plats", 4, "manger", "cuisine", 30],
+    ["transformes", 3, "Transformer {n} récoltes", 4, "table_jardinier", "table", 60], ["parties", 2, "Jouer {n} parties", 6, "jeu", "", 20], ["fleurs_plantees", 5, "Planter {n} fleurs", 2, "fleur", "", 60],
+    ["photos", 2, "Prendre {n} photos", 2, "photo", "", 12], ["voyages", 1, "Partir {n} fois vers une île rêvée", 8, "ancre", "voyage", 5],
+    ["villes", 1, "Prendre {n} fois le paquebot pour Belle-Étoile", 10, "ancre", "ville", 6], ["etoiles_or", 3, "Trouver {n} étoiles d'or cachées en ville", 10, "etoile", "ville", 24],
+    ["annonces", 1, "Répondre à {n} petites annonces de la ville", 10, "lettre", "ville", 12], ["arcade", 5, "Gagner {n} étoiles d'or au Palais des Jeux", 10, "jeu", "ville", 60],
+]
 
 
 def tot(n):
@@ -72,7 +92,8 @@ def dump(f, d, **kw):
 
 if __name__ == "__main__":
     assert len(NIVEAUX) == 30
-    dump("niveaux.json", dict(cles=CLES, liste=[dict(titre=t, gains=[dict(i=i, t=x) for i, x in g]) for t, g in NIVEAUX]), indent=1)
+    assert len(SOMMETS) == 30 and len(set(SOMMETS)) == 30 and len({q[0] for q in QUETES}) == len(QUETES)
+    dump("niveaux.json", dict(cles=CLES, liste=[dict(titre=t, gains=[dict(i=i, t=x) for i, x in g]) for t, g in NIVEAUX], sommets=SOMMETS), indent=1)
     b = load("batiments.json")
     for k, v in b.items():
         if k in PRIX:
@@ -97,7 +118,8 @@ if __name__ == "__main__":
         for v in l.values(): v["niv"] = tot(v["niv"])
         dump("livres.json", l, indent=1)
     o = load("objectifs.json")
-    for k in o:
+    o["niveau"] = QUETES
+    for k in ("jour", "semaine"):
         for x in o[k]:
             if x[0] in ("poissons", "insectes", "fossiles", "poses", "fabriques", "arrosages", "recoltes", "vendus", "demandes"): x[4] = {"recoltes": 3, "arrosages": 2, "vendus": 2, "demandes": 2}.get(x[0], 1)
             else: x[4] = min(x[4], tot(x[4]))

@@ -1,14 +1,22 @@
 class_name Progres
 extends Systeme
-## Progression : succès, objectifs facultatifs, collections, réputation du village et surprises de niveau.
+## Progression : quêtes de niveau, succès, objectifs facultatifs, collections, réputation du village et surprises de niveau.
 ## Un objectif manqué n'enlève rien : il est simplement remplacé par un autre.
 
 const SURPRISES := {
 	21: ["bonsai", 1, "Un arbre minuscule, pour une île devenue grande."], 23: ["poussiere_etoile", 6, "Nous l'avons ramassée pour toi, un soir de grand ménage."],
 	26: ["fauteuil_nuage", 1, "Il est vrai. Il est moelleux. Il vient d'en haut."], 27: ["perle_reve", 4, "De quoi visiter tout ce que tu n'as pas encore rêvé."],
 	28: ["cristal", 8, "Ils tintent quand on les range. C'est normal."], 29: ["statue_lune", 1, "La lune a posé pour toi. Elle demande de bien vouloir lui pardonner son mauvais profil."],
-	30: ["statue_or", 1, "Elle te ressemble un peu. Surtout le soir."],
+	30: ["statue_or", 1, "Elle te ressemble un peu. Surtout le soir."], 40: ["comete_1", 1, "Quarante niveaux. Elle a ralenti exprès pour te voir."],
+	50: ["comete_2", 1, "Cinquante. La lune en a parlé à toutes ses amies."], 60: ["comete_3", 1, "Soixante. On nous demande souvent si tu existes vraiment."],
+	80: ["comete_4", 1, "Quatre-vingts. Nous avons dû fabriquer un mot exprès, et il est imprononçable."], 100: ["comete_5", 1, "Cent. Il n'y a pas de dernier niveau, mais celui-ci a droit à des confettis."],
 }
+## au-delà du trentième niveau, un paquet à chaque fois : de quoi construire, voyager et planter
+const PAQUETS := [["poussiere_etoile", 5], ["cristal", 5], ["perle_reve", 3], ["minerai", 15], ["bois", 40], ["argile", 25], ["engrais", 12]]
+const MOTS := ["Rien d'urgent : seulement l'envie de te faire plaisir.", "Nous l'avons emballé deux fois. La première, nous avions emballé la table avec.", "Ouvre-le quand tu veux. Il ne périme pas.", "On nous a dit que tu en ferais quelque chose de beau.", "Le facteur l'a secoué. Il a promis de ne pas recommencer."]
+
+const TRIALS := 3                    ## quêtes de niveau ouvertes en même temps
+const PART := 0.17                   ## part du niveau que rapporte chacune : les trois en font la moitié
 
 var _t := 2.0
 var _slow := 4.0
@@ -17,6 +25,7 @@ var _next := 0                       ## prochain succès à vérifier : quelques
 
 func _setup() -> void:
 	Jeu.level_up.connect(_gift)
+	Jeu.level_up.connect(func(_l: int) -> void: refresh_trials())
 
 
 func load_world() -> void:
@@ -45,9 +54,40 @@ func tick(delta: float) -> void:
 
 func _gift(l: int) -> void:
 	## Niveaux élevés : une vraie surprise arrive par la poste.
-	if SURPRISES.has(l):
-		var g: Array = SURPRISES[l]
+	var g := gift_of(l)
+	if not g.is_empty():
 		Courrier.deliver("songes", "Niveau %d" % l, "Cher rêve éveillé,\n\n%s\n\nLes gens des rêves" % g[2], g[0], int(g[1]))
+
+
+static func gift_of(l: int) -> Array:
+	## [objet, nombre, petit mot]. Après le trentième niveau : un meuble que l'on n'a pas encore tous les cinq niveaux, un paquet sinon.
+	if SURPRISES.has(l):
+		return SURPRISES[l]
+	if l <= Jeu.LEVEL_ALL:
+		return []
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%d|%d|paquet" % [int(Jeu.home.graine), l])
+	var word: String = MOTS[r.randi_range(0, MOTS.size() - 1)]
+	if l % 5 == 0:
+		var pool := Db.items.keys().filter(func(id: String) -> bool:
+			var it: Dictionary = Db.items[id]
+			return it.type == "meuble" and int(it.get("prix", 0)) >= 700 and not it.has("exclu") and it.cat not in ["saison", "potager"] and not Jeu.state.seen_items.has(id))
+		if not pool.is_empty():
+			return [pool[r.randi_range(0, pool.size() - 1)], 1, word]
+	var p: Array = PAQUETS[l % PAQUETS.size()]
+	return [p[0], int(p[1]) + (l - Jeu.LEVEL_ALL) / 10, word]
+
+
+static func title_of(l: int) -> String:
+	## Titre d'un niveau. Après le soixantième, la Voie lactée gagne une étoile à chaque fois.
+	if l <= Db.niveaux.size():
+		return Db.niveaux[l - 1].titre
+	var k := l - Db.niveaux.size() - 1
+	return Db.sommets[k] if k < Db.sommets.size() else "%s à %d étoiles" % [Db.sommets[-1], k - Db.sommets.size() + 2]
+
+
+static func gains_of(l: int) -> Array:
+	return Db.niveaux[l - 1].gains if l <= Db.niveaux.size() else [{"i": "cadeau", "t": "Une surprise dans la boîte aux lettres"}, {"i": "quete", "t": "De nouvelles quêtes de niveau"}]
 
 
 # --- mesures --------------------------------------------------------------------------------------------------
@@ -137,14 +177,24 @@ func check_some(count: int) -> void:
 		if value(s.mesure) >= int(s.n):
 			Jeu.state.succes[id] = Clock.day
 			celebrate(id)
-			Jeu.gain(10)
+			Jeu.gain(Jeu.share(0.02, 10))
 			return                       # un à la fois, pour savourer
+	for g: Dictionary in trials():
+		if not g.get("fait", false) and progress(g) >= int(g.n):
+			g["fait"] = true
+			Jeu.earn(int(g.or))
+			Son.play("quete", -4.0)
+			main.news.push(text_of(g), Style.icon("etoile"), [[Style.icon("etoile"), "%d éclats" % int(g.prix)], [Style.icon("songe"), "%d piécettes" % int(g.or)]], Style.SOLEIL, 3.4)
+			Jeu.stat("quetes_niveau")
+			Jeu.gain(int(g.prix))        # en dernier : si l'on change de niveau, une nouvelle quête prend tout de suite sa place
+			main._refresh_goal()
+			return
 	for g: Dictionary in goals():
 		if not g.get("fait", false) and progress(g) >= int(g.n):
 			g["fait"] = true
 			var week: bool = g.get("semaine", false)
 			Jeu.earn(350 if week else 70)
-			Jeu.gain(35 if week else 9)
+			Jeu.gain(Jeu.share(0.08, 35) if week else Jeu.share(0.02, 9))
 			Jeu.stat("objectifs")
 			Son.play("quete", -6.0)
 			main.news.push(text_of(g), Style.icon("valider"), [[Style.icon("songe"), "%d piécettes" % (350 if week else 70)]], Style.MENTHE, 2.6)
@@ -194,6 +244,8 @@ static func progress(g: Dictionary) -> int:
 
 
 static func text_of(g: Dictionary) -> String:
+	if g.has("niv"):
+		return trial_text(g)
 	for list in [Db.objectifs.jour, Db.objectifs.semaine]:
 		for o: Array in list:
 			if o[0] == g.k:
@@ -204,16 +256,120 @@ static func text_of(g: Dictionary) -> String:
 
 
 static func icon_of(g: Dictionary) -> String:
+	if g.has("niv"):
+		for o: Array in Db.objectifs.niveau:
+			if o[0] == g.k:
+				return o[4]
 	for o: Array in Db.objectifs.jour + Db.objectifs.semaine:
 		if o[0] == g.k:
 			return o[5]
 	return "valider"
 
 
+# --- quêtes de niveau -------------------------------------------------------------------------------------------------
+
+static func trials() -> Array:
+	## Les quêtes du niveau en cours. Elles rapportent à elles trois la moitié de ce qu'il faut pour passer au suivant.
+	return Jeu.state.objectifs.get("niveau", [])
+
+
+static func trial(k: String) -> Dictionary:
+	for g: Dictionary in trials():
+		if g.k == k:
+			return g
+	return {}
+
+
+static func trial_text(g: Dictionary) -> String:
+	for o: Array in Db.objectifs.niveau:
+		if o[0] == g.k:
+			var n := int(g.n)
+			var t := String(o[2]).replace("{n}", _thousands(n))
+			if n == 1:
+				# « Partir 1 fois », « Déterrer 1 fossile » : au singulier, le nom perd son s
+				for w: Array in [["fossiles", "fossile"], ["étoiles d'or", "étoile d'or"], ["petites annonces", "petite annonce"], ["cadeaux", "cadeau"], ["services", "service"], ["plats", "plat"], ["parties", "partie"], ["photos", "photo"], ["cachées", "cachée"]]:
+					t = t.replace(w[0], w[1])
+			return t
+	return ""
+
+
+static func _thousands(n: int) -> String:
+	## 12000 -> « 12 000 »
+	@warning_ignore("integer_division")
+	return str(n) if n < 10000 else "%d %03d" % [n / 1000, n % 1000]
+
+
+static func _can(what: String) -> bool:
+	## A-t-on de quoi faire cette quête ? On ne demande jamais l'impossible.
+	if what.begins_with("outil:"):
+		return Jeu.has_tool(what.trim_prefix("outil:"))
+	match what:
+		"potager":
+			return not Potager.plots().is_empty() if Jeu.visite.is_empty() else int(Jeu.state.stats.get("recoltes", 0)) > 0
+		"vehicule":
+			return not Vehicules.owned().is_empty()
+		"combinaison":
+			return Jeu.state.outfits.has(Plongee.SUIT)
+		"cuisine":
+			return int(Jeu.home.maison.niveau) >= 3
+		"table":
+			return int(Jeu.state.stats.get("transformes", 0)) > 0
+		"voyage":
+			return int(Jeu.state.stats.get("voyages", 0)) > 0
+		"ville":
+			return Ville.reachable()
+	return true
+
+
+static func amount(o: Array, l: int) -> int:
+	## Combien en demander à ce niveau : de plus en plus, mais moins vite que le niveau ne s'allonge. Toujours un compte rond.
+	var n := float(o[1]) * pow(float(Jeu.cost(l)) / float(Jeu.cost(5)), 0.75)
+	n = minf(n, float(o[6]))
+	if n < 10.0:
+		return maxi(1, roundi(n))
+	var step := 5.0
+	for s: Array in [[50.0, 10.0], [200.0, 25.0], [500.0, 50.0], [2000.0, 100.0], [6000.0, 500.0]]:
+		if n >= s[0]:
+			step = s[1]
+	return roundi(n / step) * int(step)
+
+
+static func refresh_trials() -> void:
+	## Toujours trois quêtes : celles qui sont finies laissent leur place quand on change de niveau, les autres restent.
+	if Jeu.guest() or Jeu.loose():
+		return
+	var o: Dictionary = Jeu.state.objectifs
+	var l := Jeu.level()
+	var list: Array = o.get_or_add("niveau", [])
+	var kept := list.filter(func(g: Dictionary) -> bool: return not g.get("fait", false) or int(g.niv) >= l)
+	var old: Array = o.get_or_add("avant", [])
+	for g: Dictionary in list:
+		if g not in kept:
+			old.append(g.k)
+	while old.size() > 6:
+		old.pop_front()
+	o["tirage"] = int(o.get("tirage", 0))
+	while kept.size() < TRIALS:
+		o.tirage += 1
+		var r := RandomNumberGenerator.new()
+		r.seed = hash("%d|%d|niveau" % [int(Jeu.home.graine), int(o.tirage)])
+		var pool: Array = Db.objectifs.niveau.filter(func(x: Array) -> bool:
+			return l >= int(x[3]) and x[0] not in old and not kept.any(func(g: Dictionary) -> bool: return g.k == x[0]) and _can(x[5]))
+		if pool.is_empty():
+			if old.is_empty():
+				break
+			old.clear()
+			continue
+		var x: Array = pool[r.randi_range(0, pool.size() - 1)]
+		kept.append({"k": x[0], "n": amount(x, l), "de": int(Jeu.state.stats.get(x[0], 0)), "niv": l, "prix": Jeu.share(PART, 7), "or": 40 + 12 * l})
+	o["niveau"] = kept
+
+
 static func refresh_goals() -> void:
 	## Trois petites idées pour la journée, deux pour la semaine. Rien n'est obligatoire.
 	if Jeu.guest():
 		return
+	refresh_trials()
 	var o: Dictionary = Jeu.state.objectifs
 	if int(o.get("le", -1)) != Clock.day:
 		o["le"] = Clock.day

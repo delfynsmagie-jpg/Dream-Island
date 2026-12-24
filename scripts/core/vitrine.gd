@@ -57,8 +57,8 @@ static func prepare() -> void:
 	Jeu._whole_numbers(s.world)
 	Jeu._fill(s.world, Monde.vide(1))
 	Monde.parceller(s.world)
-	s.eclats = Jeu.threshold(Jeu.LEVEL_MAX)
-	s.vu_niveau = Jeu.LEVEL_MAX
+	s.eclats = Jeu.threshold(Jeu.LEVEL_ALL)
+	s.vu_niveau = Jeu.LEVEL_ALL
 	s.songes = 60000
 	s.bag_size = 40
 	s.styles = Db.styles.keys()

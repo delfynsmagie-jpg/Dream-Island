@@ -75,7 +75,15 @@ const PAS := {
 	"modeler": ["Modeler l'île", "« Construire », puis « Modeler l'île » : falaises, rivières, collines, chemins. Dessine avec le doigt.", "relief", ""],
 	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque semaine. Chacun a besoin de sa maison.", "tete", "visiteur"],
 	"voyage": ["Partir en voyage", "Nérée t'emmène sur les îles rêvées, contre une perle de rêve. Le port en vend.", "gare", "port"],
+
+	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 10, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "ancre", "grand_port"],
+	"citadins": ["Faire connaissance avec trois citadins", "À Belle-Étoile, tout le monde a quelque chose à raconter. Approche-toi et parle-leur.", "parler", "grand_port"],
+	"achat_ville": ["Faire les boutiques en ville", "Meubles de tous les styles, haute couture, fleurs rares, instruments : achète quelque chose dans une boutique de Belle-Étoile.", "boutique", "grand_port"],
+	"roue": ["Monter dans la Grande Roue", "Au nord-est de la ville. On s'assoit, et l'on regarde.", "etoile", "grand_port"],
+	"fete_ville": ["Danser à la fête", "Chaque soir de 20 h à 1 h, devant la grande tour. Personne ne juge.", "danse", "grand_port"],
+	"invite_ville": ["Inviter un citadin sur ton île", "Six habitants de Belle-Étoile rêvent d'une île. Deviens leur ami, puis choisis « Viens habiter sur mon île ».", "tente", "grand_port"],
 }
+const EN_VILLE := ["mille_tiroirs", "paillette", "casserole", "octave", "verriere"]      ## là où l'on achète, en ville
 ## [identifiant, nom, icône, cadeau de fin, étapes]
 const CHAPITRES := [
 	["outils", "Premiers outils", "marteau", ["lampadaire", 2], ["hache", "bois", "pioche", "roche"]],
@@ -93,9 +101,11 @@ const CHAPITRES := [
 	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
+	["ville", "Belle-Étoile", "ancre", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 ]
 const SONGES := 40
-const ECLATS := 14
+const ECLATS := 22
+const ECLATS_FIN := 30               ## à la fin d'un chapitre : les quinze chapitres mènent, à eux seuls, autour du niveau 10
 const BONUS := 150                   ## piécettes à la fin d'un chapitre, avec le cadeau
 
 var _t := 0.0
@@ -224,7 +234,19 @@ static func ok(id: String) -> bool:
 			return _stat("modelages") > 0
 		"voyage":
 			return _stat("voyages") > 0
+		"paquebot":
+			return _stat("villes") > 0
+		"citadins":
+			return townsfolk_met() >= 3
+		"achat_ville":
+			return EN_VILLE.any(func(b: String) -> bool: return _stat("achats_" + b) > 0)
+		"roue", "fete_ville", "invite_ville":
+			return _stat(id) > 0
 	return false
+
+
+static func townsfolk_met() -> int:
+	return Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.is_one(w) and Jeu.flag("rencontre_" + w)).size()
 
 
 static func crops_known() -> int:
@@ -282,7 +304,7 @@ func tick(delta: float) -> void:
 	if _t < 0.6:
 		return
 	_t = 0.0
-	if Jeu.away() or Jeu.creative() or not Jeu.flag("rencontre_aubin") or Jeu.state.get("vitrine", false):
+	if Jeu.away() and not Jeu.in_town() or Jeu.loose() or not Jeu.flag("rencontre_aubin"):
 		return
 	if not store().has("chapitres"):
 		store()["chapitres"] = Clock.day
@@ -295,13 +317,13 @@ func tick(delta: float) -> void:
 func _done(s: String) -> void:
 	## Une étape de faite : récompense, puis la suite. Le chapitre fini, un cadeau rejoint la réserve.
 	store()[s] = Clock.day
-	Jeu.gain(ECLATS)
 	var k := chapter_of(s)
 	var c: Array = CHAPITRES[k]
 	var end: bool = chapter_done(k) >= c[4].size() and not store().has("fin_" + String(c[0]))
 	if end:
 		store()["fin_" + String(c[0])] = Clock.day
 		Jeu.add_stock(c[3][0], int(c[3][1]))
+	Jeu.gain(Jeu.share(0.04, ECLATS) + (Jeu.share(0.05, ECLATS_FIN) if end else 0))
 	celebrate(s, end)
 
 

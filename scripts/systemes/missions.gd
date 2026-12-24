@@ -336,7 +336,7 @@ func finish(id: String) -> bool:
 	if gain.has("objet"):
 		Jeu.add_item(gain.objet, 1, true)
 		lines.append([Db.icon(gain.objet), Db.item_name(gain.objet)])
-	Jeu.gain(int(gain.get("eclats", 10)))
+	Jeu.gain(Jeu.share(0.03 if id.begins_with("jour_") else 0.06, int(gain.get("eclats", 10))))
 	Jeu.add_friendship(who, 8 if id.begins_with("jour_") else 12)
 	Son.play("quete", -3.0)
 	_told.erase(id)

@@ -25,6 +25,9 @@ static func todo() -> Array:
 		for s: String in Guide.CHAPITRES[Guide.chapter_of(step)][4]:
 			if s != step and not Guide.store().has(s):
 				out.append("pas:" + s)
+	for g: Dictionary in Progres.trials():
+		if not g.get("fait", false):
+			out.append("defi:" + String(g.k))
 	for w: Dictionary in Ouvrages.current():
 		out.append("travaux:" + String(w.id))
 	for id: String in Missions.active():
@@ -37,8 +40,7 @@ static func todo() -> Array:
 	var l := int(Jeu.home.maison.niveau) + 1
 	if l < Plans.TRAVAUX.size() and not Jeu.home.maison.has("travaux") and step != "maison":
 		out.append("maison:%d" % l)
-	if Jeu.level() < Jeu.LEVEL_MAX:
-		out.append("niveau:%d" % (Jeu.level() + 1))
+	out.append("niveau:%d" % (Jeu.level() + 1))
 	return out
 
 
@@ -77,6 +79,9 @@ static func open_(id: String) -> bool:
 			return k in Missions.active()
 		"niveau":
 			return int(k) > Jeu.level()
+		"defi":
+			var g := Progres.trial(k)
+			return not g.is_empty() and not g.get("fait", false)
 	return id in todo()
 
 
@@ -86,7 +91,7 @@ static func main_one() -> String:
 	if f != "":
 		return f
 	for id: String in todo():
-		if id.get_slice(":", 0) in ["rencontre", "pierre", "pas", "bat", "maison", "niveau"]:
+		if id.get_slice(":", 0) in ["rencontre", "pierre", "pas", "defi", "bat", "maison", "niveau"]:
 			return id
 	return ""
 
@@ -126,7 +131,7 @@ static func info(id: String) -> Dictionary:
 			var p: Array = Guide.PAS[k]
 			var at := Guide.chapter_of(k)
 			q.merge({"tex": Guide.icon_of(k), "nom": p[0], "desc": p[1], "sous": "Chapitre %d : %s" % [at + 1, Guide.CHAPITRES[at][1]], "fait": Guide.store().has(k),
-				"gain": [[Style.icon("songe"), Besoins.coins(Guide.SONGES), true, Besoins.OR], [Style.icon("etoile"), "%d éclats" % Guide.ECLATS]]}, true)
+				"gain": [[Style.icon("songe"), Besoins.coins(Guide.SONGES), true, Besoins.OR], [Style.icon("etoile"), "%d éclats" % Jeu.share(0.04, Guide.ECLATS)]]}, true)
 			q.teinte = Style.tint_of(q.tex)
 			q.besoins = step_needs(k)
 		"chapitre":
@@ -136,7 +141,7 @@ static func info(id: String) -> Dictionary:
 			for p: String in c[4]:
 				list.append(String(Guide.PAS[p][0]) + (" : fait" if Guide.store().has(p) else ""))
 			q.merge({"tex": Style.icon(c[2]), "teinte": Style.LAVANDE if n < c[4].size() else Style.MENTHE, "nom": "Chapitre %d : %s" % [int(k) + 1, c[1]], "sous": "%d étape%s sur %d" % [n, "s" if n > 1 else "", c[4].size()], "fait": n == c[4].size(), "desc": "\n".join(list),
-				"gain": [[Style.icon("songe"), Besoins.coins(Guide.BONUS), true, Besoins.OR], [Db.icon(c[3][0]), "Cadeau : " + Db.item_name(c[3][0]).to_lower() + (" ×%d" % int(c[3][1]) if int(c[3][1]) > 1 else "")]]}, true)
+				"gain": [[Style.icon("songe"), Besoins.coins(Guide.BONUS), true, Besoins.OR], [Style.icon("etoile"), "%d éclats" % Jeu.share(0.05, Guide.ECLATS_FIN)], [Db.icon(c[3][0]), "Cadeau : " + Db.item_name(c[3][0]).to_lower() + (" ×%d" % int(c[3][1]) if int(c[3][1]) > 1 else "")]]}, true)
 		"bat":
 			var b: Dictionary = Plans.cost(k)
 			var who: String = Db.batiments[k].tenancier
@@ -171,15 +176,25 @@ static func info(id: String) -> Dictionary:
 				q.gain.append([Style.icon("songe"), Besoins.coins(int(g.songes)), true, Besoins.OR])
 			if g.has("objet"):
 				q.gain.append([Db.icon(g.objet), Db.item_name(g.objet)])
+		"defi":
+			var g := Progres.trial(k)
+			if g.is_empty():
+				return q
+			var ic := Progres.icon_of(g)
+			q.merge({"tex": Db.icon(ic) if Db.items.has(ic) else Style.icon(ic), "nom": Progres.text_of(g), "sous": "Quête du niveau %d" % int(g.niv), "fait": g.get("fait", false), "desc": "Les trois quêtes du niveau rapportent à elles seules la moitié des éclats qu'il faut. Prends ton temps : elles t'attendent.",
+				"besoins": [_count("defi", "etoile", "Avancée", Progres.progress(g), int(g.n))],
+				"gain": [[Style.icon("etoile"), "%d éclats" % int(g.prix)], [Style.icon("songe"), Besoins.coins(int(g.or)), true, Besoins.OR]]}, true)
+			q.teinte = Style.tint_of(q.tex)
+			q.besoins[0].tex = q.tex
 		"parler":
 			q.merge({"tex": CourrierPanel.face(k), "teinte": Color.WHITE, "nom": "%s a quelque chose à te demander" % Db.habitants[k].nom, "sous": "Un habitant t'attend", "desc": "Va lui parler et choisis « Je peux aider ? ». Il y a une récompense à la clé."}, true)
 		"niveau":
 			var l := int(k)
 			var a := Jeu.threshold(l - 1)
 			var gains := PackedStringArray()
-			for g: Dictionary in Db.niveaux[l - 1].gains:
+			for g: Dictionary in Progres.gains_of(l):
 				gains.append(g.t)
-			q.merge({"tex": Style.icon("etoile"), "teinte": Color("#f2b33d"), "nom": "Passer au niveau %d" % l, "sous": Db.niveaux[l - 1].titre, "desc": "Ramasse, pêche, construis, rends service : tout rapporte des éclats.\n\n%s." % ". ".join(gains),
+			q.merge({"tex": Style.icon("etoile"), "teinte": Color("#f2b33d"), "nom": "Passer au niveau %d" % l, "sous": Progres.title_of(l), "desc": "Les quêtes du niveau en donnent la moitié. Le reste vient de tout ce que tu fais : ramasser, pêcher, construire, rendre service.\n\n%s." % ". ".join(gains),
 				"besoins": [{"id": "eclats", "tex": Style.icon("etoile"), "nom": "Éclats", "a": clampi(int(Jeu.state.eclats) - a, 0, Jeu.threshold(l) - a), "n": Jeu.threshold(l) - a, "teinte": Color("#f2b33d")}]}, true)
 	return q
 
@@ -272,6 +287,10 @@ static func step_needs(k: String) -> Array:
 			return out
 		"voyage":
 			return Besoins.rows({"niv": int(Db.cles.voyages), "mat": {"perle_reve": 1}})
+		"citadins":
+			return [_count("citadins", "tete", "Citadins rencontrés", Guide.townsfolk_met(), 3)]
+		"paquebot", "achat_ville", "roue", "fete_ville", "invite_ville":
+			return Besoins.rows({"niv": int(Db.cles.ville)})
 	return []
 
 

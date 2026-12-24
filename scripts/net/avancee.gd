@@ -196,7 +196,8 @@ static func _one(f: Dictionary, genre: String, k: String, n: int) -> bool:
 				return false
 			Jeu.stat(k, mini(n, 5000 if k == "songes_gagnes" else 60))
 		"e":
-			var give := clampi(n, 0, mini(60, 900 - int(f.ex_e)))
+			# une quête rendue rapporte une petite part du niveau : la limite suit
+			var give := clampi(n, 0, mini(Jeu.share(0.08, 60), Jeu.share(0.6, 900) - int(f.ex_e)))
 			f.ex_e = int(f.ex_e) + give
 			if give <= 0:
 				return false
@@ -292,8 +293,8 @@ static func counters() -> Dictionary:
 
 static func unlock(s: Dictionary) -> void:
 	## Île créative : tout est déjà appris, rencontré et gagné.
-	s.eclats = Jeu.threshold(Jeu.LEVEL_MAX)
-	s["vu_niveau"] = Jeu.LEVEL_MAX
+	s.eclats = Jeu.threshold(Jeu.LEVEL_ALL)
+	s["vu_niveau"] = Jeu.LEVEL_ALL
 	s.songes = maxi(int(s.songes), 9999)
 	s.quests["pierre"] = "finie"
 	for f: String in ["rencontre_aubin", "tutoriel", "premieres_graines", "saut_montre", "saut_falaise"]:

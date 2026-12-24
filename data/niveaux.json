@@ -25,6 +25,7 @@
   "salle_fetes": 9,
   "loisirs": 10,
   "poussiere": 10,
+  "ville": 10,
   "bibliotheque": 12,
   "gare": 13,
   "kiosque": 15
@@ -141,6 +142,10 @@
   {
    "titre": "Champion du tour de l'île",
    "gains": [
+    {
+     "i": "ancre",
+     "t": "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"
+    },
     {
      "i": "perle",
      "t": "Plus de poussière d'étoile, la nuit"
@@ -327,5 +332,37 @@
     }
    ]
   }
+ ],
+ "sommets": [
+  "Rêveur au long cours",
+  "Ami des marées",
+  "Gardien du grand quai",
+  "Habitué de Belle-Étoile",
+  "Danseur de minuit",
+  "Facteur des nuages",
+  "Horloger du temps qui passe",
+  "Gourmet des quatre saisons",
+  "Architecte des petits riens",
+  "Comète tranquille",
+  "Souffleur de lanternes",
+  "Collectionneur de silences",
+  "Capitaine en pantoufles",
+  "Tailleur d'arcs-en-ciel",
+  "Veilleur de la grande tour",
+  "Passeur de rivières",
+  "Apprivoiseur d'escargots",
+  "Botaniste des étoiles",
+  "Voisin de la lune",
+  "Constellation",
+  "Compositeur de pluies",
+  "Dresseur de vagues",
+  "Semeur d'aurores",
+  "Confident des hiboux",
+  "Ordonnateur des confettis",
+  "Pilote de nuage",
+  "Cartographe de l'horizon",
+  "Berger de galaxies",
+  "Premier levé, dernier couché",
+  "Voie lactée"
  ]
 }

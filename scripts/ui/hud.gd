@@ -313,7 +313,7 @@ func _draw_level() -> void:
 	var l := Jeu.level()
 	var a := Jeu.threshold(l)
 	var b := Jeu.threshold(l + 1)
-	var k := 1.0 if l >= Jeu.LEVEL_MAX else clampf(float(int(Jeu.state.eclats) - a) / maxf(b - a, 1.0), 0.0, 1.0)
+	var k := clampf(float(int(Jeu.state.eclats) - a) / maxf(b - a, 1.0), 0.0, 1.0)
 	var c := _level.size * 0.5
 	_level.draw_arc(c, 20.0, 0, TAU, 48, Color(Style.NUIT, 0.13), 5.0, true)
 	if k > 0.01:

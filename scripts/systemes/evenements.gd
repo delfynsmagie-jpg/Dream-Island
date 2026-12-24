@@ -502,7 +502,7 @@ func _reward() -> void:
 	if Db.items.has("souvenir_" + e.id):
 		Jeu.add_item("souvenir_" + e.id, 1, true)
 		l.append([Db.icon("souvenir_" + e.id), "Souvenir : %s" % Db.item_name("souvenir_" + e.id)])
-	Jeu.gain(int(g.get("eclats", 20)))
+	Jeu.gain(Jeu.share(0.05, int(g.get("eclats", 20))))
 	Jeu.add_friendship(host(e), 6)
 	if e.has("jour"):
 		var learnt := Jeu.learn_from("fete:" + String(e.id))

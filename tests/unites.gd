@@ -110,7 +110,7 @@ func t_sac() -> void:
 func t_niveaux() -> void:
 	check("niveau 1 au depart", Jeu.level() == 1 and Jeu.threshold(1) == 0)
 	var last := -1
-	for l in range(1, Jeu.LEVEL_MAX + 1):
+	for l in range(1, Jeu.LEVEL_ALL + 1):
 		check("seuil du niveau %d" % l, Jeu.threshold(l) > last)
 		last = Jeu.threshold(l)
 	var ups := []
@@ -120,8 +120,8 @@ func t_niveaux() -> void:
 	Jeu.level_up.disconnect(f)
 	check("chaque niveau est annonce", ups == [2, 3, 4] and Jeu.level() == 4)
 	Jeu.gain(999999)
-	check("niveau maximum", Jeu.level() == Jeu.LEVEL_MAX)
-	check("trente niveaux decrits", Db.niveaux.size() == Jeu.LEVEL_MAX)
+	check("niveau maximum", Jeu.level() == Jeu.LEVEL_ALL)
+	check("trente niveaux decrits", Db.niveaux.size() == Jeu.LEVEL_ALL)
 	check("songes", Jeu.spend(1) == false)
 	Jeu.earn(50)
 	check("depense", Jeu.spend(30) and int(Jeu.state.songes) == 20 and not Jeu.spend(21))
@@ -1384,7 +1384,7 @@ func t_creatif() -> void:
 	Avancee.unlock(Jeu.state)
 	var w: Dictionary = Jeu.monde
 	check("rien sur l'ile", w.batiments.is_empty() and w.arbres.is_empty() and w.poses.is_empty() and w.rochers.is_empty() and w.fleurs.is_empty())
-	check("creative", Jeu.creative() and Jeu.loose() and Jeu.level() == Jeu.LEVEL_MAX)
+	check("creative", Jeu.creative() and Jeu.loose() and Jeu.level() == Jeu.LEVEL_ALL)
 	var purse := int(Jeu.state.songes)
 	check("rien ne se paie", Jeu.spend(500000) and int(Jeu.state.songes) == purse and Jeu.use("cristal", 50) and Jeu.has_all({"bois": 999 if Jeu.PLENTY > 999 else 90}))
 	Jeu.add_stock("banc", -5)
@@ -1921,7 +1921,7 @@ func t_vetements() -> void:
 
 func t_recettes_secretes() -> void:
 	check("trente recettes secretes", Db.secretes.size() == 30)
-	Jeu.state.eclats = Jeu.threshold(Jeu.LEVEL_MAX)
+	Jeu.state.eclats = Jeu.threshold(Jeu.LEVEL_ALL)
 	for id: String in Db.secretes:
 		var s: Dictionary = Db.secretes[id]
 		check("%s fabricable" % id, Db.recettes.has(id) and not Db.recettes[id].mat.is_empty())

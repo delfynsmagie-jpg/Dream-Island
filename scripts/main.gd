@@ -1719,6 +1719,8 @@ func _on_emote(n: String) -> void:
 		player.avatar.play_action(n)
 	if n == "dance":
 		Jeu.stat("danses")
+		if data.town() and Citadins.party() and not inside and player.pos2().distance_to(Plaisirs.FLOOR_) < 11.0:
+			Jeu.stat("fete_ville")
 	await _wait(0.6)
 	var with := folk.react(n)
 	if n == "dance":
@@ -2606,10 +2608,11 @@ func _on_level_up(l: int) -> void:
 	refresh_action()
 	Son.play("niveau", -4.0)
 	var gains := []
-	for g: Dictionary in Db.niveaux[l - 1].gains:
+	for g: Dictionary in Progres.gains_of(l):
 		var tex: Texture2D = CourrierPanel.face(g.i) if Db.habitants.has(g.i) else (Style.icon(g.i) if ResourceLoader.exists("res://assets/icons/%s.png" % g.i) else Style.icon("etoile"))
 		gains.append([tex, g.t])
-	news.push("Niveau %d : %s" % [l, Db.niveaux[l - 1].titre], Style.icon("etoile"), gains, Style.SOLEIL)
+	news.push("Niveau %d : %s" % [l, Progres.title_of(l)], Style.icon("etoile"), gains, Style.SOLEIL)
+	_refresh_goal()
 
 
 func _tutorial_step() -> void:

@@ -13,10 +13,10 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 6
+const VERSION := 7
 const BAG_SIZE := 24
 const STACK := 99
-const LEVEL_MAX := 30
+const LEVEL_ALL := 30                ## à ce niveau, tout est débloqué. Il n'y a pas de dernier niveau : la suite est sans fin
 const TO_RESERVE := ["meuble", "plant", "pousse"]      ## ce qui va directement à la réserve
 
 var state := {}                       ## remplie au démarrage, une fois la base de contenu lue
@@ -311,8 +311,8 @@ func _migrate(d: Dictionary) -> Dictionary:
 	if int(d.get("version", 1)) < 3:
 		# certaines recettes sont devenues secrètes : on ne retire rien à qui les connaissait déjà
 		var lv := 1
-		for l in range(1, LEVEL_MAX + 1):
-			if int(d.eclats) >= threshold(l):
+		for l in range(1, LEVEL_ALL + 1):
+			if int(d.eclats) >= _short(l):
 				lv = l
 		for id: String in Db.secretes:
 			if not Db.items[id].has("saison") and lv >= int(Db.recettes[id].niv) and not d.recettes.has(id):
@@ -328,6 +328,8 @@ func _migrate(d: Dictionary) -> Dictionary:
 		Monde.parceller(d.world)         # 0.8.2 : les carrés bêchés deviennent des parcelles
 	if int(d.get("version", 1)) < 6 and d.get("started", false) and not d.world.has("plan"):
 		d.world["plan"] = Village.PLAN if d.world.has("creatif") else 1      # 0.9.1 : les rues du village (voir Village.ranger)
+	if int(d.get("version", 1)) < 7:
+		d.eclats = lengthen(int(d.eclats))      # 0.10 : les niveaux sont plus longs, chacun garde le sien
 	d.version = VERSION
 	return d
 
@@ -607,21 +609,52 @@ func spend(n: int) -> bool:
 
 
 static func threshold(level: int) -> int:
-	## Éclats nécessaires pour atteindre un niveau.
-	return roundi(30.0 * pow(maxf(level - 1.0, 0.0), 1.6))
+	## Éclats nécessaires pour atteindre un niveau : 40 pour le premier passage, puis toujours un peu plus, sans dernier niveau.
+	var n := maxi(level - 1, 0)
+	@warning_ignore("integer_division")
+	return 40 * n + 16 * n * (n - 1) + n * (n - 1) * (2 * n - 1) / 12
+
+
+static func cost(l: int) -> int:
+	## Ce que demande un niveau, du début à la fin.
+	return threshold(l + 1) - threshold(l)
+
+
+static func _short(l: int) -> int:
+	## Les niveaux d'avant la 0.10, plus courts.
+	return roundi(30.0 * pow(maxf(l - 1.0, 0.0), 1.6))
+
+
+static func lengthen(e: int) -> int:
+	## Une partie d'avant la 0.10 garde son niveau, et ce qui était déjà fait pour le suivant.
+	var l := 1
+	while l < LEVEL_ALL and e >= _short(l + 1):
+		l += 1
+	var part := clampf(float(e - _short(l)) / float(_short(l + 1) - _short(l)), 0.0, 0.99)
+	return threshold(l) + int(part * cost(l))
+
+
+var _lv := [-1, 1]                   ## dernier compte : éclats, niveau
 
 
 func level() -> int:
 	var e := int(state.eclats)
-	var n := 1
-	while n < LEVEL_MAX and e >= threshold(n + 1):
-		n += 1
-	return n
+	if e != _lv[0]:
+		var n: int = _lv[1] if e >= threshold(_lv[1]) else 1
+		while e >= threshold(n + 1):
+			n += 1
+		_lv = [e, n]
+	return _lv[1]
+
+
+func share(k: float, least := 1) -> int:
+	## Une part du niveau en cours. Les quêtes rapportent ainsi toujours autant, à tous les niveaux.
+	return maxi(least, roundi(cost(level()) * k))
 
 
 func gain(n: int) -> void:
 	## Ajoute des éclats ; annonce chaque niveau franchi.
-	if n <= 0:
+	if n <= 0 or loose():
 		return
 	var before := level()
 	state.eclats = int(state.eclats) + n

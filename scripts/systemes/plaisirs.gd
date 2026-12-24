@@ -13,7 +13,7 @@ const TEINTES := [Color("#ff6f91"), Color("#ffd166"), Color("#6cc9ff"), Color("#
 ## lots à échanger contre des étoiles d'or, chez Pistache : [objet, prix]
 const LOTS := [
 	["ballon_plage", 6], ["quilles", 8], ["peluche", 10], ["cible", 10], ["robot", 14], ["cheval_bascule", 16], ["nounours", 18], ["petit_train", 20], ["distributeur_bonbons", 24], ["lampe_bulles", 26],
-	["neon_etoile", 30], ["boule_facettes", 34], ["flipper", 45], ["borne_arcade", 55],
+	["neon_etoile", 30], ["boule_facettes", 34], ["mini_paquebot", 40], ["flipper", 45], ["mini_roue", 50], ["borne_arcade", 55],
 ]
 ## sonnettes des immeubles, quand personne n'est là
 const PERSONNE := [
@@ -443,7 +443,7 @@ func _take_star(i: Interactable) -> void:
 	if n >= STARS:
 		Ville.store()["or"] = gold() + BONUS
 		Jeu.earn(150)
-		Jeu.gain(25)
+		Jeu.gain(Jeu.share(0.05, 25))
 		main.news.push("Toutes les étoiles d'or du jour !", Style.icon("etoile"), [[Style.icon("etoile"), "%d étoiles d'or de plus" % BONUS], [Style.icon("songe"), "150 piécettes"], [Style.icon("cadeau"), "Pistache les échange contre des lots, au Palais des Jeux"]], Style.SOLEIL, 6.0)
 	else:
 		main.hud.toast("Étoile d'or ! %d sur %d aujourd'hui" % [n, STARS], Style.icon("etoile"))
@@ -631,7 +631,7 @@ func _take_lost() -> void:
 func _pay(j: Dictionary) -> void:
 	j.e = 3
 	Jeu.earn(int(j.prix))
-	Jeu.gain(18)
+	Jeu.gain(Jeu.share(0.04, 18))
 	Jeu.stat("annonces")
 	Jeu.add_friendship(j.a, 6)
 	main._refresh_goal()

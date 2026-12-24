@@ -158,6 +158,51 @@ def t_musee():
     return ms + [Sp(0.020, 0.020, 0.020, np.cos(b) * 0.215, 0.105, np.sin(b) * 0.215, 1, None, 7, 5) for b in np.linspace(0, 2 * PI, 11)[:-1]]
 
 
+# ------------------------------------------------------------------------------------------------ niveaux eleves et souvenirs de la ville
+def comete(rang):
+    """Une comete qui s'eleve de son socle, sa traine encore accrochee ; une petite etoile de plus a chaque rang."""
+    ms, y = socle_t(2); t = np.linspace(0, 1, 24)
+    def traine(dx, dz, x0, r0, r1, zone, glow): return Tu([(x0 + (0.075 + dx - x0) * q ** 1.7, y + 0.002 + 0.300 * np.sin(q * PI / 2) ** 0.95, 0.055 * np.sin(q * PI) + dz * (1 - q * 0.6)) for q in t], list(r0 + (r1 - r0) * t ** 1.2), zone, seg=10, glow=glow)
+    ms += [traine(0.0, 0.0, -0.105, 0.006, 0.046, 1, 0.35), traine(-0.030, -0.018, -0.130, 0.004, 0.024, 0, 0.2), traine(0.036, 0.016, -0.070, 0.004, 0.022, 0, 0.2)]
+    ms += [La([(0, 0), (0.060, 0), (0.044, 0.014), (0.020, 0.026), (0, 0.028)], -0.100, y - 0.004, 0, 0, None, seg=14), St(0.118, 0.092, y + 0.338, 0, 0, None, 0.062, Rz(-16), glow=0.7), St(0.066, 0.092, y + 0.338, 0.034, 1, None, 0.016, Rz(-16), glow=0.9)]
+    for j in range(rang): a = 2.55 - j * 0.52; ms.append(St(0.027, 0.02 + np.cos(a) * 0.185, y + 0.175 + np.sin(a) * 0.150, 0.03, 1, None, 0.013, Rz(20 * j), glow=0.9))
+    return ms
+
+
+def mini_tour():
+    """La grande tour de Belle-Etoile, haut-de-forme compris, a poser sur une commode."""
+    ms = [Cy(0.165, 0.160, 0.035, 0, 0, 0, 2, None, 22), Cy(0.140, 0.135, 0.020, 0, 0.035, 0, 0, None, 22)]
+    for y, r, h, z in ((0.055, 0.088, 0.125, 2), (0.185, 0.074, 0.105, 0), (0.295, 0.060, 0.090, 0)):
+        ms += [Cy(r, r * 0.955, h, 0, y, 0, z, H("#FFF3DE") if z == 2 else None, 18), Cy(r * 1.10, r * 1.10, 0.012, 0, y + h - 0.004, 0, 1, None, 18)]
+        ms += [B(0.017, 0.032, 0.012, np.sin(b) * r * 0.985, y + h * f, np.cos(b) * r * 0.985, 0, H("#FFD98A"), r=0.003, glow=1.0, M=Ry(np.degrees(b))) for b in np.linspace(0, 2 * PI, 7)[:-1] for f in ((0.22, 0.60) if h > 0.1 else (0.35,))]
+    for s in range(4): b = s * PI / 2; ms.append(M_.Cy(0.030, 0.030, 0.010, 0, 0, 0, 0, H("#FFF8E6"), 14, 0.6, T(np.sin(b) * 0.060, 0.345, np.cos(b) * 0.060) @ Ry(np.degrees(b)) @ Rx(90)))
+    return ms + [La([(0, 0), (0.098, 0.004), (0.104, 0.014), (0.060, 0.016), (0.052, 0.030), (0.054, 0.085), (0, 0.088)], 0, 0.386, 0, 0, None, seg=22), La([(0.0535, 0), (0.0565, 0.004), (0.0565, 0.018), (0.0535, 0.022)], 0, 0.405, 0, 1, None, seg=22), St(0.036, 0, 0.515, 0, 1, None, 0.016, glow=1.0), Tu([(0, 0.47, 0), (0, 0.50, 0)], 0.005, 1, seg=5, n=2)]
+
+
+def mini_roue():
+    """La Grande Roue en modele reduit ; les nacelles se balancent quand on souffle dessus."""
+    c = np.array([0, 0.335, 0]); R = 0.215; ms = [B(0.36, 0.035, 0.20, 0, 0, 0, 2, r=0.012), B(0.32, 0.018, 0.16, 0, 0.035, 0, 0, r=0.008)]
+    for z in (-0.062, 0.062): ms += [Tu([(s * 0.115, 0.05, z * 1.15), (0, c[1], z)], 0.010, 0, seg=7, n=2) for s in (-1, 1)] + [Tu([(np.cos(t) * R, c[1] + np.sin(t) * R, z * 0.66) for t in np.linspace(0, 2 * PI, 37)], 0.0075, 1, seg=6, caps=False)] + [Tu([(np.cos(t) * 0.02, c[1] + np.sin(t) * 0.02, z * 0.66), (np.cos(t) * R, c[1] + np.sin(t) * R, z * 0.66)], 0.004, 1, seg=5, n=2) for t in np.linspace(0, 2 * PI, 11)[:-1]]
+    cs = ("#FF8D78", "#FFD35C", "#7CC7E8", "#A6D98A", "#C9A2F5")
+    for i, t in enumerate(np.linspace(0, 2 * PI, 11)[:-1]): x, y = np.cos(t) * R, c[1] + np.sin(t) * R; ms += [Tu([(x, y, -0.044), (x, y, 0.044)], 0.004, 0, seg=5, n=2), La([(0, 0), (0.024, 0.004), (0.030, 0.020), (0.026, 0.030), (0, 0.028)], x, y - 0.050, 0, 0, H(cs[i % 5]), seg=10), La([(0.028, 0), (0.020, 0.010), (0, 0.016)], x, y - 0.010, 0, 0, H("#FFFFFF"), seg=10)]
+    return ms + [Tu([(0, c[1], -0.075), (0, c[1], 0.075)], 0.016, 0, seg=9, n=2), St(0.052, 0, c[1], 0.080, 1, None, 0.016, glow=0.9)]
+
+
+def mini_paquebot():
+    """L'Etoile des Mers, sur son berceau de bois."""
+    n = 21; xs = np.linspace(-0.30, 0.32, n); demi = 0.072 * np.clip(1 - np.clip((xs - 0.10) / 0.225, 0, 1) ** 2.2, 0, 1) ** 0.72; ms = [B(0.44, 0.028, 0.14, 0, 0, 0, 2, r=0.010)] + [B(0.030, 0.050, 0.11, x, 0.025, 0, 2, r=0.008) for x in (-0.15, 0.13)]
+    def coque(k0, k1, zone, c=None):
+        for s in (-1, 1):
+            V = [(x + 0.030 * k * (x > 0.25), 0.070 + 0.105 * k + 0.028 * k * np.clip((x - 0.05) / 0.27, 0, 1) ** 2, s * d * (0.70 + 0.30 * k ** 0.6)) for k in np.linspace(k0, k1, 4) for x, d in zip(xs, demi)]; m = M_.Mesh(V, M_.grid_faces(4, n)); m.recompute_normals(); m.smooth_normals_by_position()
+            if np.mean(m.n[:, 2] * s) < 0: m.f = m.f[:, ::-1]; m.n = -m.n
+            m.color(M_.col(_z(zone, c), c)); ms.append(M_.z2(m, _z(zone, c)))
+    coque(0, 0.34, 1); coque(0.34, 0.42, 0, H("#FFFFFF")); coque(0.42, 1.0, 0); ms.append(B(0.012, 0.100, 0.105, -0.298, 0.072, 0, 0, r=0.004))
+    ms += [B(0.50, 0.010, 0.120, -0.035, 0.164, 0, 0, H("#D9B58A"), r=0.004), B(0.33, 0.045, 0.092, -0.045, 0.174, 0, 0, H("#FFFFFF"), r=0.010), B(0.35, 0.006, 0.106, -0.045, 0.218, 0, 0, H("#F1E8EA"), r=0.002), B(0.25, 0.040, 0.076, -0.045, 0.224, 0, 0, H("#FFFFFF"), r=0.010), B(0.06, 0.040, 0.080, 0.055, 0.262, 0, 0, H("#FFFFFF"), r=0.008)]
+    ms += [Sp(0.008, 0.009, 0.004, x, 0.197, s * 0.047, 0, H("#FFD98A"), 7, 5, glow=1.0) for x in np.linspace(-0.18, 0.09, 8) for s in (-1, 1)] + [Sp(0.007, 0.007, 0.004, x, 0.142, s * 0.071, 1, None, 7, 5) for x in np.linspace(-0.24, 0.09, 9) for s in (-1, 1)]
+    for x, k in ((-0.05, 1.0), (-0.12, 0.86)): ms += [Cy(0.024 * k, 0.022 * k, 0.062 * k, x, 0.262, 0, 0, None, 14), Cy(0.036 * k, 0.036 * k, 0.005, x, 0.262, 0, 0, None, 14), Cy(0.0252 * k, 0.0248 * k, 0.012, x, 0.272, 0, 1, None, 14)]
+    return ms + [Tu([(0.20, 0.17, 0), (0.195, 0.36, 0)], 0.0035, 2, seg=5, n=2), Tu([(-0.25, 0.17, 0), (-0.255, 0.30, 0)], 0.003, 2, seg=5, n=2), Tu([(0.33, 0.205, 0), (0.195, 0.355, 0), (-0.05, 0.325, 0), (-0.255, 0.298, 0)], 0.0022, 1, seg=4, n=20), St(0.016, 0.262, 0.150, 0.062, 1, None, 0.006, glow=0.6)]
+
+
 METAUX = [("bronze", "de bronze", ["#C98652", "#F2C9A0", "#6E4B3A"]), ("argent", "d'argent", ["#C9CEDA", "#FFFFFF", "#4B4A6C"]), ("or", "d'or", ["#F2B73A", "#FFE9A8", "#6E3F4E"])]
 TROPHEES = {"poisson": (t_poisson, "Trophée %s du pêcheur", "Le poisson a posé sans bouger. Enfin, presque."), "insecte": (t_insecte, "Trophée %s de l'entomologiste", "Il bat des ailes dès que tu regardes ailleurs."), "fossile": (t_fossile, "Trophée %s du chercheur d'os", "Il a attendu ce moment pendant cent millions d'années.")}
 
@@ -181,6 +226,18 @@ OBJETS = {
 for _k, (_f, _n, _d) in TROPHEES.items():
     for _r, (_m, _de, _v) in enumerate(METAUX): OBJETS["trophee_%s_%d" % (_k, _r + 1)] = ((lambda f=_f, r=_r + 1: f(r)), _n % _de, "m", "deco", "partout", [_v, [_v[0], _v[1], "#8A5A3B"]], 1, _d, dict(rond=True))
 OBJETS["trophee_musee"] = (t_musee, "Grande coupe du musée", "f", "deco", "partout", [["#F2B73A", "#FFE9A8", "#6E5FA8"], ["#F2B73A", "#FFFFFF", "#8A5A3B"]], 1, "Quasar l'a fait graver. Il a pleuré sur le graveur.", dict(rond=True, **L(0.7, 0.8, 3.2, "#ffe0a0")))
+
+
+for _r, (_n, _v, _d) in enumerate([
+        ("Comète de cuivre", ["#C98652", "#F6CFA8", "#6E4B3A"], "Niveau 40. Elle passe tous les soixante-seize ans, sauf ici : elle est restée."),
+        ("Comète d'argent", ["#C9CEDA", "#FFFFFF", "#4B4A6C"], "Niveau 50. La lune l'a trouvée un peu voyante."),
+        ("Comète d'or", ["#F2B73A", "#FFE9A8", "#6E3F4E"], "Niveau 60. Elle laisse des paillettes sur la commode."),
+        ("Comète de cristal", ["#8FD8EE", "#E9FBFF", "#4A5A8E"], "Niveau 80. On voit au travers, et de l'autre côté il y a encore du ciel."),
+        ("Comète d'aurore", ["#F58FC2", "#C9F2E4", "#5A3FA0"], "Niveau 100. Personne n'avait prévu que tu irais jusque-là.")]):
+    OBJETS["comete_%d" % (_r + 1)] = ((lambda r=_r + 1: comete(r)), _n, "f", "deco", "partout", [_v, [_v[0], _v[1], "#8A5A3B"]], 1, _d, dict(rond=True, **L(0.45, 0.5 + 0.12 * _r, 3.0 + 0.3 * _r, "#ffe6b8")))
+OBJETS["mini_tour"] = (mini_tour, "Grande tour miniature", "f", "deco", "partout", [["#3F4C8C", "#F2B73A", "#8A5A3B"], ["#C9485B", "#FFE08A", "#5A4A6E"], ["#3E8E86", "#FFE9A8", "#8A6A48"]], 1, "Souvenir de Belle-Étoile. À minuit, si l'on tend l'oreille, elle sonne tout bas.", dict(rond=True, **L(0.35, 0.8, 3.0, "#ffdc9a")))
+OBJETS["mini_roue"] = (mini_roue, "Grande Roue miniature", "f", "deco", "partout", [["#F08A7A", "#FFF3DE", "#8A5A3B"], ["#6CC9AD", "#FFFFFF", "#5A4A6E"], ["#8F7EE6", "#FFE08A", "#6E4B3A"]], 1, "Souvenir de Belle-Étoile. Les fourmis font la queue.", dict(**L(0.35, 0.6, 2.8, "#ffe6b8")))
+OBJETS["mini_paquebot"] = (mini_paquebot, "Maquette du paquebot", "f", "deco", "partout", [["#3F5E9E", "#D9584F", "#A8744C"], ["#2F7F7A", "#F2B33D", "#8A5A3B"], ["#5A4A8E", "#FF9F8E", "#6E4B3A"]], 1, "L'Étoile des Mers, en plus petit. La corne marche, mais il faut avoir de très petites lèvres.", {})
 
 
 def main():

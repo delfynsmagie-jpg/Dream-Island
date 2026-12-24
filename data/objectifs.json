@@ -178,5 +178,277 @@
    2,
    "quete"
   ]
+ ],
+ "niveau": [
+  [
+   "picked",
+   25,
+   "Ramasser {n} trouvailles",
+   1,
+   "main",
+   "",
+   400
+  ],
+  [
+   "poissons",
+   5,
+   "Pêcher {n} poissons",
+   2,
+   "poisson",
+   "outil:canne",
+   80
+  ],
+  [
+   "insectes",
+   4,
+   "Attraper {n} insectes",
+   2,
+   "insecte",
+   "outil:filet",
+   60
+  ],
+  [
+   "fossiles",
+   2,
+   "Déterrer {n} fossiles",
+   2,
+   "fossile",
+   "outil:pelle",
+   24
+  ],
+  [
+   "fouilles",
+   3,
+   "Creuser {n} fois la terre grattée",
+   2,
+   "pelle",
+   "outil:pelle",
+   30
+  ],
+  [
+   "bois",
+   10,
+   "Couper {n} bûches",
+   1,
+   "bois",
+   "outil:hache",
+   150
+  ],
+  [
+   "roches",
+   7,
+   "Frapper {n} fois les rochers",
+   1,
+   "caillou",
+   "outil:pioche",
+   120
+  ],
+  [
+   "fabriques",
+   3,
+   "Fabriquer {n} objets à l'établi",
+   1,
+   "marteau",
+   "",
+   40
+  ],
+  [
+   "recoltes",
+   9,
+   "Récolter {n} légumes",
+   3,
+   "panier",
+   "potager",
+   200
+  ],
+  [
+   "semis",
+   7,
+   "Semer {n} graines",
+   3,
+   "graine",
+   "potager",
+   120
+  ],
+  [
+   "arrosages",
+   10,
+   "Arroser {n} plants",
+   3,
+   "arrosoir",
+   "potager",
+   150
+  ],
+  [
+   "talks",
+   8,
+   "Discuter {n} fois avec les habitants",
+   1,
+   "parler",
+   "",
+   100
+  ],
+  [
+   "gifts",
+   3,
+   "Offrir {n} cadeaux",
+   1,
+   "cadeau",
+   "",
+   40
+  ],
+  [
+   "demandes",
+   2,
+   "Rendre {n} services",
+   2,
+   "quete",
+   "",
+   20
+  ],
+  [
+   "vendus",
+   18,
+   "Vendre {n} objets",
+   1,
+   "vendre",
+   "",
+   300
+  ],
+  [
+   "songes_gagnes",
+   900,
+   "Gagner {n} piécettes",
+   1,
+   "songe",
+   "",
+   40000
+  ],
+  [
+   "achats",
+   4,
+   "Acheter {n} articles en boutique",
+   1,
+   "boutique",
+   "",
+   40
+  ],
+  [
+   "roule",
+   600,
+   "Rouler {n} mètres",
+   2,
+   "velo",
+   "vehicule",
+   12000
+  ],
+  [
+   "nage",
+   160,
+   "Nager {n} mètres",
+   3,
+   "nager",
+   "combinaison",
+   3000
+  ],
+  [
+   "plongees",
+   3,
+   "Plonger {n} fois",
+   3,
+   "goutte",
+   "combinaison",
+   40
+  ],
+  [
+   "plats",
+   2,
+   "Cuisiner {n} plats",
+   4,
+   "manger",
+   "cuisine",
+   30
+  ],
+  [
+   "transformes",
+   3,
+   "Transformer {n} récoltes",
+   4,
+   "table_jardinier",
+   "table",
+   60
+  ],
+  [
+   "parties",
+   2,
+   "Jouer {n} parties",
+   6,
+   "jeu",
+   "",
+   20
+  ],
+  [
+   "fleurs_plantees",
+   5,
+   "Planter {n} fleurs",
+   2,
+   "fleur",
+   "",
+   60
+  ],
+  [
+   "photos",
+   2,
+   "Prendre {n} photos",
+   2,
+   "photo",
+   "",
+   12
+  ],
+  [
+   "voyages",
+   1,
+   "Partir {n} fois vers une île rêvée",
+   8,
+   "ancre",
+   "voyage",
+   5
+  ],
+  [
+   "villes",
+   1,
+   "Prendre {n} fois le paquebot pour Belle-Étoile",
+   10,
+   "ancre",
+   "ville",
+   6
+  ],
+  [
+   "etoiles_or",
+   3,
+   "Trouver {n} étoiles d'or cachées en ville",
+   10,
+   "etoile",
+   "ville",
+   24
+  ],
+  [
+   "annonces",
+   1,
+   "Répondre à {n} petites annonces de la ville",
+   10,
+   "lettre",
+   "ville",
+   12
+  ],
+  [
+   "arcade",
+   5,
+   "Gagner {n} étoiles d'or au Palais des Jeux",
+   10,
+   "jeu",
+   "ville",
+   60
+  ]
  ]
 }

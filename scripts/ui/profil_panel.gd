@@ -102,7 +102,7 @@ func _draw_frame() -> void:
 
 static func title_of() -> String:
 	var t: String = Jeu.state.profil.get("titre", "")
-	return t if t != "" else String(Db.niveaux[Jeu.level() - 1].titre)
+	return t if t != "" else Progres.title_of(Jeu.level())
 
 
 func _spin(e: InputEvent) -> void:
@@ -122,8 +122,8 @@ static func summary() -> Array:
 	var s: Dictionary = Jeu.state
 	var r := Progres.reputation()
 	return [
-		["etoile", "Niveau", "%d, %s" % [Jeu.level(), Db.niveaux[Jeu.level() - 1].titre]],
-		["eclat", "Éclats", str(int(s.eclats)) + ("" if Jeu.level() >= Jeu.LEVEL_MAX else " / %d" % Jeu.threshold(Jeu.level() + 1))],
+		["etoile", "Niveau", "%d, %s" % [Jeu.level(), Progres.title_of(Jeu.level())]],
+		["eclat", "Éclats", "%d / %d" % [int(s.eclats), Jeu.threshold(Jeu.level() + 1)]],
 		["calendrier", "Île née le", _date(String(s.created))],
 		["chrono", "Jours passés ici", str(int(s.stats.days))],
 		["mairie", "Réputation", "%d étoile%s sur 5" % [int(r.etoiles), "s" if int(r.etoiles) > 1 else ""]],
@@ -238,7 +238,7 @@ func _phrase() -> void:
 
 func _title() -> void:
 	var p := ChoixPanel.new("Ton titre", "Les titres se gagnent avec les niveaux et les succès.")
-	var list := [String(Db.niveaux[Jeu.level() - 1].titre)] + Progres.titles()
+	var list := [Progres.title_of(Jeu.level())] + Progres.titles()
 	for k in list.size():
 		var t: String = list[k]
 		p.options.append([t, "Titre de ton niveau" if k == 0 else "Gagné avec un succès", "etoile" if k == 0 else "medaille", func() -> void:
