@@ -2150,10 +2150,16 @@ func e_fouille() -> void:
 	await pause(0.3)
 	await shot("trou_de_pres")
 	var h: Interactable = main.digs._holes[k][1]
+	for v: Villager in main.folk.all.values():
+		v.inter.enabled = false              # un passant proposerait « Parler » à la place
+	main.refresh_action()
+	print("[parcours] devant le trou : ", main.current.label if main.current else "rien")
 	await check("on peut le reboucher", await wait(func(): return main.current == h, 2.0))
 	await act()
 	await pause(0.6)
 	await wait(playing, 6.0)
+	for v: Villager in main.folk.all.values():
+		v.inter.enabled = true
 	await check("trou rebouche", not main.digs._holes.has(k) and not Jeu.monde.pris.trous.has(str(k)) and not main.walk.blocked(c, 0.1))
 	await pause(0.4)
 	await shot("trou_rebouche")
