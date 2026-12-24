@@ -11,6 +11,7 @@ const FRESH := [["algue", 26], ["argile", 20], ["caillou", 12], ["minerai", 18],
 
 var _spots := {}                     ## rang -> [interaction, position, prochain bouillon, bulles]
 var _ball: SphereMesh
+var _m := 0.0                        ## mètres nagés, pas encore comptés
 var _dry := 0.0
 var _was := Vector2.ZERO
 var _told := false
@@ -171,7 +172,10 @@ func _process(delta: float) -> void:
 	if main.inside:
 		return
 	if pl.swimming:
-		Jeu.state.stats["nage"] = float(Jeu.state.stats.get("nage", 0)) + pl.speed * delta
+		_m += pl.speed * delta
+		if _m >= 2.0:
+			_m -= 2.0
+			Jeu.stat("nage", 2)
 	var now := Time.get_ticks_msec() * 0.001
 	for k in _spots:
 		var s: Array = _spots[k]

@@ -46,6 +46,11 @@ func place_for_hour() -> void:
 		inter.enabled = visible
 
 
+func say(text: String, secs: float) -> void:
+	words = text
+	words_left = secs
+
+
 func react(_what: String) -> void:
 	pass
 
@@ -86,6 +91,7 @@ func leave_room() -> void:
 
 func _process(delta: float) -> void:
 	_now += delta
+	words_left = maxf(0.0, words_left - delta)
 	if in_room:
 		super(delta)
 		return
@@ -111,7 +117,21 @@ func _process(delta: float) -> void:
 	global_position = (a[1] as Vector3).lerp(b[1], k)
 	rotation.y = lerp_angle(a[2], b[2], minf(k, 1.0))
 	var v := Vector2(global_position.x - before.x, global_position.z - before.z).length() / maxf(delta, 0.0001)
-	if not rig.in_action():
+	var wheel := int(_state.get("roule", 0))
+	if wheel > 0 and wheel <= Db.vehicules.size():
+		var kind: String = Db.vehicules.keys()[wheel - 1]
+		if ride == null:
+			ride = Monture.new()
+			ride.avatar = rig
+			add_child(ride)
+		if ride.id != kind:
+			ride.ride(kind, int(_state.get("teinte", 0)))
+		ride.speed = v
+		ride.pushing = v > 0.4
+		ride.roll(delta)
+	elif rolling():
+		step_off()
+	if not rig.in_action() and not rolling():
 		var n := pose()
 		if n in ["walk", "run"]:
 			rig.play_loop(n if v > 0.15 or k < 1.0 else "idle", 0.2, 0.74 if n == "walk" else 0.9)

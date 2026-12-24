@@ -50,6 +50,38 @@ func right() -> int:
 	return int(visite.get("droit", 1)) if guest() else 3
 
 
+signal exploit(genre: String, cle: String, n: int)      ## ce que l'on vient de réussir : chez un ami, son île le retient aussi
+
+## l'île dont on suit l'histoire : la sienne, ou celle de l'ami chez qui l'on joue
+var home: Dictionary:
+	get:
+		return visite if guest() else state.world
+
+
+func creative() -> bool:
+	## Île créative : tout est débloqué, rien ne se paie ni ne s'épuise.
+	return bool(monde.get("creatif", 0)) and not dream()
+
+
+func loose() -> bool:
+	## Construire sans rien payer ni attendre : île créative, ou île d'essai.
+	return creative() or state.get("vitrine", false)
+
+
+const PLENTY := 99
+static var _catalogue := {}
+
+
+static func catalogue() -> Dictionary:
+	## Tout ce qui peut se poser ou se planter, en quantité, pour l'île créative.
+	if _catalogue.is_empty():
+		for id: String in Db.items:
+			var it: Dictionary = Db.items[id]
+			if it.type in ["meuble", "plant", "pousse", "graine"]:
+				_catalogue[id] = PLENTY
+	return _catalogue
+
+
 var malle = null                     ## objets prêtés pendant un concours : le chantier ne connaît plus qu'eux
 
 ## réserve où puise le mode construction : la sienne, ou celle de l'ami chez qui l'on construit
@@ -57,6 +89,8 @@ var stock: Dictionary:
 	get:
 		if malle != null:
 			return malle
+		if creative():
+			return catalogue()
 		return visite.reserve if guest() and visite.has("reserve") else state.reserve
 
 
@@ -178,6 +212,65 @@ func peek(s: String) -> Dictionary:
 	return out
 
 
+var guest_copy := false              ## essais : l'invité part avec une copie de sa partie
+const GUEST := "_invite"             ## partie de l'invité : son sac et ses piécettes chez les autres, à part de son solo
+
+
+func multi() -> bool:
+	## Vrai dans une partie à plusieurs, que l'on soit chez soi ou invité.
+	return slot in ["_commune", "_creatif"] or slot.begins_with(GUEST)
+
+
+func fresh(nom: String, look: Dictionary) -> void:
+	## Une partie neuve pour ce personnage, sans toucher aux autres parties.
+	state = new_state()
+	state.name = nom
+	state.look = look.duplicate(true)
+	state.started = true
+	state.created = Time.get_datetime_string_from_system()
+	state.songes = 100
+
+
+func guest_look(creatif := false) -> Dictionary:
+	## La tenue que porte notre invité : celle de sa dernière visite, ou celle du solo.
+	var was := slot
+	var here := state
+	var has := has_save
+	slot = GUEST + ("_creatif" if creatif else "")
+	var l: Dictionary = state.look if load_game() else here.look
+	slot = was
+	state = here
+	has_save = has
+	return l
+
+
+func be_guest(creatif: bool) -> void:
+	## On accoste chez un ami : on laisse sa partie solo où elle en est, et l'on prend ses affaires d'invité.
+	var nom: String = state.name
+	var look: Dictionary = state.look
+	slot = GUEST + ("_creatif" if creatif else "")
+	var mine: Dictionary = state.duplicate(true) if guest_copy else {}
+	has_save = load_game()
+	if not has_save:
+		fresh(nom, look)
+		if guest_copy:
+			state = mine
+	state.name = nom
+	for f in ["rencontre_aubin", "tutoriel"]:
+		state.flags[f] = true
+	inventory_changed.emit()
+	songes_changed.emit(int(state.songes), 0)
+
+
+func drop_slot(s: String) -> void:
+	## Efface une partie à plusieurs, et elle seule. Jamais le solo.
+	if s == "" or s == slot:
+		return
+	for p in [PATH.replace(".json", s + ".json"), BACKUP.replace(".bak", s + ".bak")]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
 func use_slot(s: String) -> void:
 	## Passe d'une partie à l'autre (la sienne, l'île commune) sans mélanger les fichiers.
 	slot = s
@@ -295,6 +388,8 @@ func in_stock(id: String) -> int:
 
 func add_stock(id: String, n: int) -> void:
 	## Ajoute (ou retire) des objets à la réserve du mode construction.
+	if malle == null and creative():
+		return
 	var left := in_stock(id) + n
 	if left > 0:
 		stock[id] = left
@@ -304,6 +399,8 @@ func add_stock(id: String, n: int) -> void:
 
 func total(id: String) -> int:
 	## Quantité disponible, sac et réserve réunis. « @type » compte tous les objets d'un type.
+	if creative():
+		return maxi(PLENTY, count(id))
 	if id.begins_with("@"):
 		var n := 0
 		for k in _of_type(id):
@@ -345,6 +442,7 @@ func add_item(id: String, n := 1, quiet := false) -> int:
 	if type == "outil":
 		if not state.outils.has(id):
 			state.outils.append(id)
+			exploit.emit("o", id, 1)
 		n = 1
 	elif type == "amelioration":
 		state.bag_size = maxi(int(state.bag_size), int(Db.items[id].sac))
@@ -362,7 +460,12 @@ func add_item(id: String, n := 1, quiet := false) -> int:
 				state.bag.append([id, k])
 				left -= k
 		if left > 0:
-			state.reserve[id] = stored(id) + left
+			if type in TO_RESERVE and guest() and visite.has("reserve") and not creative():
+				# sur une île à plusieurs, ce qui se pose va dans la réserve commune : chacun peut s'en servir
+				visite.reserve[id] = int(visite.reserve.get(id, 0)) + left
+				exploit.emit("i", id, left)
+			else:
+				state.reserve[id] = stored(id) + left
 	if not state.seen_items.has(id):
 		state.seen_items.append(id)
 	inventory_changed.emit()
@@ -395,6 +498,8 @@ func _take_bag(id: String, n: int) -> int:
 
 func use(id: String, n := 1) -> bool:
 	## Consomme des objets, dans le sac puis dans la réserve.
+	if creative():
+		return true
 	if n <= 0 or total(id) < n:
 		return false
 	var ids := _of_type(id) if id.begins_with("@") else [id]
@@ -463,6 +568,7 @@ func discover(id: String, size := 0.0, n := 1) -> bool:
 	var first: bool = not state.collection.has(id)
 	var r: Dictionary = state.collection.get_or_add(id, {"n": 0, "j": Clock.day})
 	r["n"] = int(r.n) + n
+	exploit.emit("k", id, n)
 	if size > float(r.get("max", 0.0)):
 		r["max"] = snappedf(size, 0.1)
 	return first
@@ -482,6 +588,8 @@ func earn(n: int) -> void:
 
 
 func spend(n: int) -> bool:
+	if creative():
+		return true
 	if n < 0 or int(state.songes) < n:
 		return false
 	state.songes = int(state.songes) - n
@@ -509,6 +617,7 @@ func gain(n: int) -> void:
 	var before := level()
 	state.eclats = int(state.eclats) + n
 	eclats_changed.emit(int(state.eclats), n)
+	exploit.emit("e", "", n)
 	for l in range(before + 1, level() + 1):
 		level_up.emit(l)
 
@@ -521,6 +630,7 @@ func open(key: String) -> bool:
 func stat(key: String, n := 1) -> int:
 	state.stats[key] = int(state.stats.get(key, 0)) + n
 	stat_changed.emit(key, state.stats[key])
+	exploit.emit("t", key, n)
 	return state.stats[key]
 
 
@@ -544,6 +654,7 @@ func learn(id: String) -> bool:
 	if not Db.recettes.has(id) or knows(id):
 		return false
 	state.recettes.append(id)
+	exploit.emit("r", id, 1)
 	stat("recettes")
 	return true
 
@@ -576,6 +687,7 @@ func add_friendship(who: String, pts: int) -> void:
 	state.friends[who] = clampi(b + pts, 0, hearts_max() * 20)
 	if state.friends[who] != b:
 		friendship_changed.emit(who, state.friends[who], state.friends[who] - b)
+		exploit.emit("a", who, state.friends[who] - b)
 
 
 func flag(f: String) -> bool:
@@ -584,6 +696,8 @@ func flag(f: String) -> bool:
 
 func set_flag(f: String, v := true) -> void:
 	state.flags[f] = v
+	if v:
+		exploit.emit("f", f, 1)
 	flag_changed.emit(f)
 
 

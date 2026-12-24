@@ -249,6 +249,8 @@ func calm(x: float, z: float) -> bool:
 
 func swimmable(x: float, z: float) -> bool:
 	## Assez d'eau pour nager ; en mer, on ne s'éloigne pas trop de la côte.
+	if data == null:
+		return false                     # dans une maison, il n'y a pas d'eau
 	var lim := data.size * 0.5 - 3.0
 	return absf(x) < lim and absf(z) < lim and depth(x, z) > 0.30 and data.height(x, z) > SEA_FLOOR and calm(x, z)
 
@@ -260,6 +262,8 @@ func _swim_ok(x: float, z: float) -> bool:
 
 func swim(from: Vector2, motion: Vector2, r: float, wet: bool) -> Vector2:
 	## Comme slide(), pour qui sait nager. « wet » : déjà dans l'eau, on passe alors sous les ponts.
+	if data == null:
+		return slide(from, motion, r)
 	for a in [0.0, 0.45, -0.45, 0.9, -0.9, 1.3, -1.3]:
 		var t := from + motion.rotated(a) * cos(a)
 		if not (wet and floor_at(t.x, t.y) > -100.0 and swimmable(t.x, t.y)):
@@ -278,6 +282,8 @@ func swim_height(p: Vector2, wet: bool) -> float:
 
 func swim_clear(a: Vector2, b: Vector2) -> bool:
 	## Peut-on aller tout droit de l'un à l'autre, à pied ou à la nage ?
+	if data == null:
+		return false
 	var n := ceili(a.distance_to(b) / 0.2)
 	var h := swim_height(a, swimmable(a.x, a.y))
 	for k in range(1, n + 1):
@@ -294,7 +300,7 @@ const LEAP_MAX := 6.6                 ## la plus longue rivière que l'on franch
 
 func leap(from: Vector2, dir: Vector2, v: float) -> Dictionary:
 	## Un saut lancé : {p, y, d} de l'atterrissage au-delà d'un obstacle d'eau, ou {} s'il n'y a rien à franchir ou pas assez d'élan.
-	if v < 1.6 or dir == Vector2.ZERO:
+	if data == null or v < 1.6 or dir == Vector2.ZERO:
 		return {}
 	var y0 := height(from.x, from.y)
 	var gap := false                     # a-t-on déjà quitté la terre ferme ?
@@ -324,7 +330,7 @@ func leap(from: Vector2, dir: Vector2, v: float) -> Dictionary:
 
 func plunge(from: Vector2, dir: Vector2, swims: bool) -> Dictionary:
 	## Sauter du haut d'une falaise : {p, y, d, chute} de l'atterrissage en contrebas, ou {} si l'on n'est pas au bord.
-	if dir == Vector2.ZERO:
+	if data == null or dir == Vector2.ZERO:
 		return {}
 	var y0 := height(from.x, from.y)
 	var edge := -1.0                     # distance à laquelle le sol se dérobe

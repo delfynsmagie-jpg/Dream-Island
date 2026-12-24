@@ -37,6 +37,8 @@ var residents: Residents
 var wheels: Vehicules
 var garden: Potager
 var swim: Plongee
+var free_isle: Creatif
+var chats: Causettes
 var fishing: Peche
 var bugs: Insectes
 var digs: Fouilles
@@ -219,6 +221,8 @@ func _build_systems() -> void:
 	wheels = Vehicules.new()
 	garden = Potager.new()
 	swim = Plongee.new()
+	free_isle = Creatif.new()
+	chats = Causettes.new()
 	fishing = Peche.new()
 	bugs = Insectes.new()
 	digs = Fouilles.new()
@@ -239,7 +243,7 @@ func _build_systems() -> void:
 	var wood := Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood, works]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood, works, free_isle, chats]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -263,7 +267,7 @@ func load_island() -> void:
 	batiments.load_world()
 	outside.load_store(Jeu.monde.poses)
 	outside.reserved = reserved_spots()
-	if not Jeu.away():
+	if not Jeu.away() and not Jeu.creative():
 		var added := Village.complete(self)
 		if added > 0:
 			outside.reserved = reserved_spots()
@@ -672,18 +676,28 @@ func host_from_title(which: String) -> void:
 		var nom: String = Jeu.state.name
 		Jeu.use_slot(which)
 		if not Jeu.has_save:
-			Jeu.state = Jeu.new_state()
-			Jeu.state.name = nom
-			Jeu.state.look = look
-			Jeu.state.started = true
-			Jeu.state.created = Time.get_datetime_string_from_system()
-			Jeu.state.world = Monde.nouveau(randi_range(1, 99999))
-			Jeu.state.world["nom"] = "L'île commune"
-			Jeu.state.songes = 100
-			Jeu.set_flag("reveil_a_venir")
+			Clock.day = 1
+			Clock.hour = 8.0
+			Jeu.fresh(nom, look)
+			if which == "_creatif":
+				Jeu.state.world = Monde.creative(randi_range(1, 99999))
+				Avancee.unlock(Jeu.state)
+			else:
+				Jeu.state.world = Monde.nouveau(randi_range(1, 99999))
+				Jeu.state.world["nom"] = "L'île commune"
+				Jeu.set_flag("reveil_a_venir")
 			Jeu.save_game()
 	_host_next = true
 	(panel as Titre)._leave((panel as Titre).resume)
+
+
+func host_from_game(which: String) -> void:
+	## Depuis une partie en cours : elle est enregistrée, puis l'on passe à l'île à plusieurs.
+	save()
+	await _back_to_title()
+	while not voile.is_open():
+		await get_tree().process_frame
+	host_from_title(which)
 
 
 func invited(from: int) -> void:
@@ -1907,6 +1921,9 @@ func open_quests(tab := "faire", which := "") -> void:
 		panel = null                     # le carnet se referme en même temps
 	elif mode != Mode.JEU or _busy:
 		return
+	if Jeu.creative():
+		hud.toast("Pas de quête ici : construis tout ce que tu veux", Style.icon("maison"))
+		return
 	var p := QuetesPanel.new(tab, which)
 	p.main_ = self
 	p.show_place.connect(func(at: Vector2, name_: String) -> void: _open_map([name_, at, "quete"]))
@@ -2151,7 +2168,7 @@ func _menu_choices(who: String) -> Array:
 	## Choix ajoutés au menu d'un habitant : service à rendre, boutique…
 	var out := []
 	for s in systems:
-		if not Jeu.guest() or s in [trade, wheels]:      # chez un ami, les magasins servent aussi les visiteurs
+		if not Jeu.guest() or s in [trade, wheels, quests, museum]:      # chez un ami, les magasins, les services et le musée sont ouverts
 			out.append_array(s.menu(who))
 	return out
 
@@ -2376,7 +2393,9 @@ func _refresh_goal() -> void:
 		return
 	if travel and data.id() != "":
 		hud.set_goal({"t": travel.goal_text()}, false)
-	elif Jeu.guest():
+	elif Jeu.creative():
+		hud.set_goal({"t": "Île créative"}, false)
+	elif Jeu.guest() and Jeu.right() < Protocole.Droit.RAMASSER:
 		hud.set_goal({"t": "Chez %s" % share.host_name}, false)
 	elif events and events.goal_text() != "":
 		hud.set_goal({"t": events.goal_text()})

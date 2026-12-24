@@ -137,7 +137,7 @@ static func _stat(k: String) -> int:
 
 static func ok(id: String) -> bool:
 	## Cette étape est-elle faite ? On regarde la partie, jamais la façon d'y arriver.
-	var w: Dictionary = Jeu.state.world
+	var w: Dictionary = Jeu.home
 	match id:
 		"hache", "pioche", "canne", "filet", "pelle":
 			return Jeu.has_tool(id)
@@ -233,7 +233,7 @@ static func crops_known() -> int:
 
 static func owns_placed(item: String) -> bool:
 	## Cet objet est-il posé quelque part, dehors ou chez soi ?
-	var w: Dictionary = Jeu.state.world
+	var w: Dictionary = Jeu.home
 	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == item):
 		return true
 	return w.maison.pieces.values().any(func(p: Dictionary) -> bool: return p.get("poses", {}).values().any(func(o: Dictionary) -> bool: return o.i == item))
@@ -241,14 +241,14 @@ static func owns_placed(item: String) -> bool:
 
 static func houses() -> int:
 	## Maisons de villageois déjà posées.
-	return Jeu.state.world.batiments.values().filter(func(o: Dictionary) -> bool: return Db.batiments[o.b].get("voisin", false)).size()
+	return Jeu.home.batiments.values().filter(func(o: Dictionary) -> bool: return Db.batiments[o.b].get("voisin", false)).size()
 
 
 static func furnished() -> int:
 	## Meubles posés chez soi par le joueur, en plus de ceux du premier matin.
 	var n := -Monde.CHAMBRE.size()
-	for p: String in Jeu.state.world.maison.pieces:
-		n += Jeu.state.world.maison.pieces[p].poses.size()
+	for p: String in Jeu.home.maison.pieces:
+		n += Jeu.home.maison.pieces[p].poses.size()
 	return maxi(0, n)
 
 
@@ -282,7 +282,7 @@ func tick(delta: float) -> void:
 	if _t < 0.6:
 		return
 	_t = 0.0
-	if Jeu.away() or not Jeu.flag("rencontre_aubin") or Jeu.state.get("vitrine", false):
+	if Jeu.away() or Jeu.creative() or not Jeu.flag("rencontre_aubin") or Jeu.state.get("vitrine", false):
 		return
 	if not store().has("chapitres"):
 		store()["chapitres"] = Clock.day
@@ -295,18 +295,28 @@ func tick(delta: float) -> void:
 func _done(s: String) -> void:
 	## Une étape de faite : récompense, puis la suite. Le chapitre fini, un cadeau rejoint la réserve.
 	store()[s] = Clock.day
-	Jeu.earn(SONGES)
 	Jeu.gain(ECLATS)
 	var k := chapter_of(s)
 	var c: Array = CHAPITRES[k]
+	var end: bool = chapter_done(k) >= c[4].size() and not store().has("fin_" + String(c[0]))
+	if end:
+		store()["fin_" + String(c[0])] = Clock.day
+		Jeu.add_stock(c[3][0], int(c[3][1]))
+	celebrate(s, end)
+
+
+func celebrate(s: String, end: bool) -> void:
+	## Annonce une étape franchie, et donne sa récompense à chacun de ceux qui sont sur l'île.
+	var k := chapter_of(s)
+	if k < 0:
+		return
+	var c: Array = CHAPITRES[k]
+	Jeu.earn(SONGES + (BONUS if end else 0))
 	var after := next()
 	var follow := [[icon_of(after), "Ensuite : %s" % String(PAS[after][0]).to_lower()]] if after != "" else [[Style.icon("etoile"), "L'aventure est complète. L'île est à toi !"]]
-	if chapter_done(k) < c[4].size() or store().has("fin_" + String(c[0])):
+	if not end:
 		main.news.push("C'est fait : %s" % String(PAS[s][0]).to_lower(), icon_of(s), [[Style.icon("songe"), Besoins.coins(SONGES)]] + follow, Style.MENTHE)
 	else:
-		store()["fin_" + String(c[0])] = Clock.day
-		Jeu.earn(BONUS)
-		Jeu.add_stock(c[3][0], int(c[3][1]))
 		Son.play("succes", -4.0)
 		main.news.push("Chapitre %d terminé : %s" % [k + 1, c[1]], Style.icon(c[2]), [[Style.icon("songe"), Besoins.coins(SONGES + BONUS)], [Db.icon(c[3][0]), "Cadeau : %s" % (("%d × " % int(c[3][1]) if int(c[3][1]) > 1 else "") + Db.item_name(c[3][0]).to_lower())]] + follow, Style.SOLEIL, 6.0)
 	main._refresh_goal()

@@ -51,6 +51,13 @@ func sheet(id: String) -> Dictionary:
 				out.append(Db.item_name(it).to_lower())
 		if not out.is_empty():
 			l.append([Style.icon(g[2]), "%s : %s" % [g[1], ", ".join(out)], true, g[3]])
+	if Habitants.state(id) != "" and id != "aubin" and not Jeu.away():
+		var f := Esprit.best_friend(id)
+		if f != "":
+			l.append([Style.icon("joie"), "%s %s" % [Esprit.bond_word(Esprit.bond(id, f)).capitalize().left(1) + Esprit.bond_word(Esprit.bond(id, f)).substr(1), Db.habitants[f].nom]])
+		var ve := Esprit.vehicle(id)
+		if Habitants.state(id) == "installe":
+			l.append([Style.icon(ve[0]), "Se déplace en %s" % String(Db.vehicules[ve[0]].nom).to_lower()])
 	if tastes.is_empty():
 		l.append([Style.icon("cadeau"), "Offre-lui un cadeau pour découvrir ses goûts"])
 	return {"tex": CourrierPanel.face(id), "nom": h.nom, "sous": "%s, %s" % [h.espece, String(h.personnalite).to_lower()], "sous_couleur": Color(h.couleur), "desc": "%s et porte un morceau de ciel : %s." % [String(h.metier).left(1).to_upper() + String(h.metier).substr(1), String(h.ciel).to_lower()], "lignes": l}

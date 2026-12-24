@@ -83,11 +83,15 @@ static func give(id: String) -> bool:
 	## Donne un exemplaire au musée. Les paliers envoient une lettre de Quasar.
 	if not _good(id) or not Jeu.use(id, 1):
 		return false
-	Jeu.state.musee[id] = Clock.day
+	if Jeu.guest():
+		Jeu.visite.get_or_add("musee", {})[id] = Clock.day
+		Jeu.exploit.emit("d", id, 1)
+	else:
+		Jeu.state.musee[id] = Clock.day
 	Jeu.stat("dons")
 	Jeu.gain(6)
 	Jeu.add_friendship("quasar", 1)
-	var n: int = Jeu.state.musee.size()
+	var n: int = shown().size()
 	for s: Array in STEPS:
 		if int(s[0]) == n:
 			Jeu.earn(int(s[1]))
@@ -104,7 +108,7 @@ static func bones() -> int:
 # --- avec Quasar ----------------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
-	if who != "quasar" or Habitants.state(who) != "installe" or not main.batiments.opened("musee") or Jeu.guest():
+	if who != "quasar" or Habitants.state(who) != "installe" or not main.batiments.opened("musee") or Jeu.right() < Protocole.Droit.RAMASSER:
 		return []
 	var n := wanted().size()
 	return [{"t": "Donner mes trouvailles (%d)" % n, "vers": "action:donner"}] if n > 0 else []
@@ -153,7 +157,7 @@ func act(i: Interactable) -> bool:
 
 func tick(delta: float) -> void:
 	_t2 -= delta
-	if _t2 > 0.0 or Jeu.away() or Jeu.state.get("vitrine", false):
+	if _t2 > 0.0 or Jeu.away() or Jeu.creative() or Jeu.state.get("vitrine", false):
 		return
 	_t2 = 0.7
 	for id: String in claim():

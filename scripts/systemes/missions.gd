@@ -28,8 +28,8 @@ func tick(delta: float) -> void:
 	if _t > 0.0:
 		return
 	_t = 1.5
-	if Jeu.guest():
-		return                           # chez un ami, nos histoires attendent à la maison
+	if Jeu.creative():
+		return
 	_bubbles()
 	for id in active():
 		if ready_(id) and not _told.has(id):
@@ -44,6 +44,8 @@ func _bubbles() -> void:
 		return
 	for w: String in main.folk.all:
 		var v: Villager = main.folk.all[w]
+		if v is Voisin and (v as Voisin).words_left > 0.0:
+			continue                     # il est en train de parler
 		if not v.visible or v.pos2().distance_to(main.player.pos2()) > 11.0 or not Jeu.flag("rencontre_" + w):
 			continue
 		var st := status(w)
@@ -103,6 +105,8 @@ static func done() -> Array:
 
 static func offered(who: String) -> String:
 	## Ce que cet habitant a à proposer maintenant : histoire d'abord, puis demande du jour.
+	if Jeu.creative() or Jeu.right() < Protocole.Droit.RAMASSER:
+		return ""
 	var m := store()
 	var camping := Residents.is_one(who) and Habitants.state(who) == "tente"
 	if who != "aubin" and Habitants.state(who) != "installe" and not camping or not Jeu.flag("rencontre_" + who):
@@ -161,20 +165,20 @@ static func progress(id: String) -> Array:
 				out.append([Style.icon("valider"), LABELS.get(g[k][0], g[k][0]), clampi(n, 0, int(g[k][1])), int(g[k][1])])
 			"poser":
 				var n := 0
-				for id_ in Jeu.state.world.poses:
-					var it: Dictionary = Db.items.get(Jeu.state.world.poses[id_].i, {})
+				for id_ in Jeu.home.poses:
+					var it: Dictionary = Db.items.get(Jeu.home.poses[id_].i, {})
 					if g[k][0] == "assise_dehors" and it.has("assise") or g[k][0] == "lumiere_dehors" and it.has("lum"):
 						n += 1
 				out.append([Style.icon("meuble" if g[k][0] == "assise_dehors" else "ampoule"), "Sièges dehors" if g[k][0] == "assise_dehors" else "Lumières dehors", mini(n, int(g[k][1])), int(g[k][1])])
 			"chemin":
 				var n := 0
-				for c in Jeu.state.world.chemins:
-					n += 1 if int(Jeu.state.world.chemins[c]) != Terrain.ERASER else 0
+				for c in Jeu.home.chemins:
+					n += 1 if int(Jeu.home.chemins[c]) != Terrain.ERASER else 0
 				out.append([Style.icon("chemin"), "Chemin tracé", mini(n, int(g[k])), int(g[k])])
 			"decor":
 				var n := 0
-				for p in Jeu.state.world.maison.pieces:
-					n += Jeu.state.world.maison.pieces[p].poses.size()
+				for p in Jeu.home.maison.pieces:
+					n += Jeu.home.maison.pieces[p].poses.size()
 				out.append([Style.icon("meuble"), "Meubles posés", mini(n, int(g[k])), int(g[k])])
 	return out
 
@@ -210,8 +214,8 @@ static func goal_text() -> String:
 func _day_requests() -> void:
 	## Chaque jour, quelques habitants aimeraient un petit quelque chose. Les demandes acceptées restent valables.
 	var d: Dictionary = store().demandes
-	if int(d.jour) == Clock.day:
-		return
+	if int(d.jour) == Clock.day or Jeu.guest() or Jeu.creative():
+		return                           # chez un ami, c'est son île qui tient la liste
 	d.jour = Clock.day
 	for w in d.liste.keys():
 		if d.liste[w].etat != "active":
@@ -306,6 +310,7 @@ func accept(id: String) -> void:
 		if g.has("compte"):
 			since[g.compte[0]] = int(Jeu.state.stats.get(g.compte[0], 0))
 		store().histoires[id] = {"etat": "active", "depuis": since, "jour": Clock.day}
+	Jeu.exploit.emit("m", id, 1)
 	Son.play("message", -6.0)
 	main._refresh_goal()
 
@@ -325,6 +330,7 @@ func finish(id: String) -> bool:
 	else:
 		store().histoires[id].etat = "finie"
 		Jeu.stat("histoires")
+	Jeu.exploit.emit("m", id, 2)
 	var lines := []
 	if int(gain.get("songes", 0)) > 0:
 		Jeu.earn(int(gain.songes))

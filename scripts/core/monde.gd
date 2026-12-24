@@ -65,6 +65,17 @@ static func nouveau(graine: int, nu := false) -> Dictionary:
 	return w
 
 
+static func creative(graine: int) -> Dictionary:
+	## Une île nue : le relief, l'eau, l'herbe, et rien d'autre. Tout reste à construire.
+	var w := vide(graine)
+	w["creatif"] = 1
+	w["nom"] = "L'île créative"
+	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
+	for m in CHAMBRE:
+		poser(w.maison.pieces.salon.poses, w, m[0], m[1], m[2], m[3], m[4], m[5])
+	return w
+
+
 static func _village(w: Dictionary) -> void:
 	## Magasins, lieux publics et chemins qui y mènent ; la verdure leur laisse la place (voir tools/dev/batir_village.gd).
 	var V: Dictionary = Db.village

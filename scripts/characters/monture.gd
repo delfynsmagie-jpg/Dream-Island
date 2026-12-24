@@ -7,7 +7,8 @@ const LEAN_MAX := 0.34
 
 static var _taught := false
 
-var avatar: Avatar
+var avatar: CharacterRig
+var _size := Vector3.ONE               ## taille du pilote : chaque habitant a la sienne
 var id := ""
 var spec := {}
 var speed := 0.0
@@ -24,7 +25,7 @@ var _lean := 0.0
 var _beat := 0.0
 
 
-static func teach(a: Avatar) -> void:
+static func teach(a: CharacterRig) -> void:
 	## Ajoute les postures de conduite aux animations de l'avatar (une seule fois : la bibliothèque est partagée).
 	var lib := a.anim.get_animation_library("")
 	if _taught and lib.has_animation("trott"):
@@ -43,10 +44,12 @@ func ride(k: String, color := 0) -> void:
 	id = k
 	spec = Db.vehicules[k]
 	teach(avatar)
+	_size = avatar.scale
 	var c: Array = spec["var"][posmod(color, spec["var"].size())]
 	var mat := Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur_jour": 0.35})
 	if k == "roller":
-		avatar.show_shoes(false)
+		if avatar is Avatar:
+			(avatar as Avatar).show_shoes(false)
 		for bone: String in ["LeftFoot", "RightFoot"]:
 			var at := BoneAttachment3D.new()
 			avatar.skeleton.add_child(at)
@@ -87,8 +90,9 @@ func get_off() -> void:
 	_boots.clear()
 	_wheels.clear()
 	_crank = null
-	avatar.show_shoes(true)
-	avatar.transform = Transform3D.IDENTITY
+	if avatar is Avatar:
+		(avatar as Avatar).show_shoes(true)
+	avatar.transform = Transform3D(Basis.from_scale(_size), Vector3.ZERO)
 	transform = Transform3D.IDENTITY
 	avatar.play_loop("idle", 0.2)
 
@@ -113,7 +117,7 @@ func _pose(lean: float) -> void:
 		# le nez se lève, puis tout se remet à plat avant de toucher le sol
 		tilt = tilt * Transform3D(Basis(Vector3.RIGHT, -0.42 * sin(minf(air * 1.5, 1.0) * PI) + 0.10 * sin(clampf(air * 1.5 - 0.5, 0.0, 1.0) * PI)), Vector3.ZERO)
 	transform = tilt
-	avatar.transform = tilt * Transform3D(Basis.IDENTITY, Vector3(0, float(spec.h), 0))
+	avatar.transform = tilt * Transform3D(Basis.from_scale(_size), Vector3(0, float(spec.h), 0))
 
 
 func _animate(delta: float, k: float) -> void:

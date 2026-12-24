@@ -15,6 +15,15 @@ var up := 6.5
 var friend: Voisin                   ## celui avec qui il bavarde
 var in_room := false
 
+var mind: Esprit                     ## envies, amitiés, souvenirs
+var chez := ""                       ## bâtiment où il se trouve en visite, « » sinon
+var ride: Monture                    ## son véhicule, quand il roule
+var words := ""                      ## ce qu'il dit, affiché au-dessus de lui
+var words_left := 0.0
+
+var _next := {}                      ## projet décidé avec un ami : ce sera sa prochaine occupation
+var _tour: Array = []                ## étapes d'une balade
+var _stay := 0.0                     ## temps qui reste à passer à l'intérieur
 var _seat := {}
 var _speed := SPEED
 var _chat_t := 0.0
@@ -28,6 +37,7 @@ func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
 	hours = [[8.6 + n * 0.5, 11.4 + n * 0.5], [13.6 + n * 0.5, 16.2 + n * 0.5]]
 	if Residents.is_one(who):            # pas de magasin à tenir : il rentre déjeuner, puis en fin de journée
 		hours = [[12.2 + n * 0.3, 13.6 + n * 0.3], [18.4 + n * 0.4, 19.6 + n * 0.5]]
+	mind = Esprit.new(who)
 	super(who, w, p, e)
 
 
@@ -54,6 +64,10 @@ func door() -> Vector2:
 
 func place_for_hour() -> void:
 	_stop_effects()
+	step_off()
+	chez = ""
+	_next = {}
+	_tour.clear()
 	_slot = _slot_for(Clock.hour)
 	_leave_seat()
 	if chief == null:
@@ -64,7 +78,10 @@ func place_for_hour() -> void:
 	_appear()
 	_spot = chief.activity(self) if duty.is_empty() else duty
 	_warp(Vector2(_spot.p[0], _spot.p[1]))
-	_begin_activity()
+	if _spot.has("entre"):
+		_go_in()
+	else:
+		_begin_activity()
 
 
 func _vanish() -> void:
@@ -93,15 +110,27 @@ func is_sleeping() -> bool:
 
 func _choose() -> void:
 	_leave_seat()
+	step_off()
 	_slot = _slot_for(Clock.hour)
 	if chief == null:
 		return
 	if _slot != Moment.DEHORS:
 		var d := door()
 		_spot = {"p": [d.x, d.y], "face": [0, 1], "anim": "idle", "expr": "content", "duree": [0.6, 1.0], "rentre": true}
+		_next = {}
+		_tour.clear()
+	elif not duty.is_empty():
+		_spot = duty
+	elif not _next.is_empty():
+		_spot = _next
+		_next = {}
+	elif not _tour.is_empty():
+		_spot = _tour.pop_front()
 	else:
-		_spot = chief.activity(self) if duty.is_empty() else duty
+		_spot = chief.activity(self)
 	_speed = 2.3 if _spot.get("court", false) else SPEED
+	if _spot.has("genre"):
+		mind.now = _spot.genre
 	var to := Vector2(_spot.p[0], _spot.p[1])
 	if pos2().distance_to(to) < 0.45:
 		_arrive()
@@ -120,17 +149,25 @@ func _choose() -> void:
 			_begin_activity()
 		return
 	mode = Mode.WALKING
+	_maybe_ride()
 
 
 func _arrive() -> void:
 	if _spot.get("rentre", false):
 		_vanish()
 		return
+	if _spot.has("entre"):
+		_go_in()
+		return
+	if not (rolling() and _spot.get("passe", false)):
+		step_off()
 	super()
 	_chat_t = 0.0
 
 
 func _begin_activity() -> void:
+	if _spot.has("dit"):
+		say(_spot.dit, 3.2)
 	## S'asseoir demande un vrai siège, libre et toujours là. Sinon il reste debout : personne ne s'assied dans le vide.
 	if _spot.has("siege") and _seat.is_empty():
 		var a: Interactable = _spot.siege
@@ -183,6 +220,7 @@ func _is_seated() -> bool:
 
 func begin_talk() -> void:
 	rig.hold_tool("")
+	step_off()
 	super()
 
 
@@ -202,6 +240,7 @@ func enter_room(at: Vector3, yaw: float) -> void:
 	## Le voilà derrière son comptoir : le joueur entre chez lui.
 	_stop_effects()
 	_leave_seat()
+	step_off()
 	in_room = true
 	away = false
 	visible = true
@@ -223,7 +262,10 @@ func leave_room() -> void:
 
 
 func _process(delta: float) -> void:
+	words_left = maxf(0.0, words_left - delta)
+	mind.pass_time(delta / 60.0)
 	if in_room:
+		_stay -= delta
 		inter.pos = global_position
 		inter.label = "Parler"
 		var near := Vector2(global_position.x - player.global_position.x, global_position.z - player.global_position.z).length() < 4.0
@@ -233,6 +275,16 @@ func _process(delta: float) -> void:
 			rig.look_forward()
 		if mode == Mode.TALKING:
 			rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 7.0))
+		return
+	if away and chez != "":
+		# chez quelqu'un, ou dans un magasin : il en ressort quand il a fini
+		_stay -= delta
+		var mate: Voisin = chief.all.get(_spot.get("avec", "")) as Voisin
+		if mate and not mate.away and (mate._spot.get("entre", "") == chez or mate._next.get("entre", "") == chez):
+			_stay = maxf(_stay, 25.0)    # il attend son ami, qui est encore en chemin
+		inter.pos = global_position
+		if _stay <= 0.0 or _slot_for(Clock.hour) != Moment.DEHORS or not duty.is_empty():
+			_come_out()
 		return
 	if away:
 		inter.pos = global_position
@@ -248,39 +300,149 @@ func _process(delta: float) -> void:
 	rig.visible = far < 58.0 and not aside
 	rig.anim.active = far < 34.0
 	super(delta)
+	if rolling():
+		_roll(delta)
 	if mode == Mode.BUSY and is_instance_valid(friend):
 		_chat(delta)
 
 
 func _chat(delta: float) -> void:
-	## Bavardage entre habitants : on se fait face, chacun son tour, avec une bulle.
+	## Bavardage entre habitants : une vraie petite conversation, menée par « Causettes ».
 	dir = dir.lerp((friend.pos2() - pos2()).normalized(), 1.0 - exp(-delta * 4.0)).normalized()
 	_chat_t -= delta
-	if _chat_t > 0.0:
-		return
-	_chat_t = _rng.randf_range(2.4, 4.2)
 	if friend.mode in [Mode.TALKING, Mode.REACTING] or friend.away:
 		friend = null
 		return
-	var speaker: Voisin = self if _rng.randf() < 0.5 else friend
-	var ic: Array = [["note", Style.LAVANDE], ["fleur", Style.CORAIL], ["poisson", Style.CIEL], ["soleil", Color("#f7b531")], ["coeur", Color("#f2788f")], ["manger", Style.PECHE], ["etoile", Color("#f7b531")], ["maison", Style.MENTHE], ["insecte", Color("#6fb36b")], ["pluie", Style.CIEL], ["livre", Style.LAVANDE], ["surprise", Style.CORAIL]]
-	var c: Array = ic[_rng.randi_range(0, ic.size() - 1)]
-	speaker.bubble.show_icon(Style.icon(c[0]), c[1], 2.2)
-	speaker.rig.play_action("nod" if _rng.randf() < 0.6 else "clap")
-	speaker.rig.set_expression(["content", "rieur", "surpris"][_rng.randi_range(0, 2)], 2.0)
-	if pos2().distance_to(player.pos2()) < 9.0:
-		Son.babble(speaker.fiche.voix, 3)
+	if _chat_t > 0.0 or chief.main.chats.busy(self):
+		return
+	_chat_t = 3.0
+	chief.main.chats.begin(self, friend)
+
+
+func say(text: String, secs: float) -> void:
+	## Parle tout haut. De près, on lit ses mots ; de loin, une petite bulle suffit.
+	words = text
+	words_left = secs
+	bubble.hide_icon()
+	if global_position.distance_to(player.global_position) > Causettes.NEAR:
+		bubble.show_icon(Style.icon("parler"), Style.LAVANDE, minf(secs, 2.4))
+	if chief:
+		chief.main.share.tell_words(id, text, secs)
+
+
+func plan(spot: Dictionary) -> void:
+	## Un projet avec un ami passe avant tout le reste.
+	_next = spot
+	_tour.clear()
+	_timer = minf(_timer, _rng.randf_range(0.2, 0.9))
+
+
+func travel(stops: Array, kind: String) -> void:
+	## Une promenade en plusieurs étapes, à pied ou en roulant.
+	_tour.clear()
+	for k in stops.size():
+		var p: Vector2 = stops[k]
+		var last := k == stops.size() - 1
+		_tour.append(chief._spot_at(p, Vector2.from_angle(_rng.randf() * TAU), "lookout" if last else "idle", "content", [8, 14] if last else ([0.1, 0.2] if kind == "balade" else [2.0, 4.0]), {"genre": kind, "roule": kind == "balade", "passe": not last}))
+	_next = _tour.pop_front()
+	_timer = minf(_timer, _rng.randf_range(0.2, 0.9))
+
+
+func stop_to_chat(o: Voisin) -> void:
+	## Il croise quelqu'un et s'arrête : son projet reprendra juste après.
+	if mode == Mode.WALKING:
+		_next = _spot
+	_leave_seat()
+	_spot = {"p": [pos2().x, pos2().y], "face": [o.pos2().x - pos2().x, o.pos2().y - pos2().y], "anim": "idle", "expr": "content", "duree": [3, 4], "genre": "bavarder"}
+	_begin_activity()
+
+
+# --- entrer quelque part, ressortir ----------------------------------------------------------------------------------------
+
+func _go_in() -> void:
+	chez = _spot.entre
+	_stay = _rng.randf_range(_spot.duree[0], _spot.duree[1])
+	step_off()
+	_vanish()
+
+
+func _come_out() -> void:
+	var from := chez
+	chez = ""
+	var id_ := chief.main.batiments.find(from)
+	if id_ != "":
+		_warp(chief.main.batiments.threshold(from))
+	_appear()
+
+
+# --- son véhicule -------------------------------------------------------------------------------------------------------------
+
+func rolling() -> bool:
+	return ride != null and ride.id != ""
+
+
+func step_off() -> void:
+	if rolling():
+		ride.get_off()
+		_speed = SPEED
+
+
+func _maybe_ride() -> void:
+	## Pour un long trajet, ou une balade, il prend son véhicule. Jamais sous la pluie ni pendant une fête.
+	if rolling():
+		_speed = _pace()
+		return
+	var long := 0.0
+	for k in range(1, _path.size()):
+		long += _path[k].distance_to(_path[k - 1])
+	var want: bool = _spot.get("roule", false) or long > 15.0 and _rng.randf() < 0.6
+	if not want or long < 4.0 or Saison.raining() or not duty.is_empty() or home == "" or id == "aubin":
+		return
+	var v := Esprit.vehicle(id)
+	if ride == null:
+		ride = Monture.new()
+		ride.avatar = rig
+		add_child(ride)
+	rig.hold_tool("")
+	rig.stop_action()
+	ride.ride(v[0], v[1])
+	_speed = _pace()
+	fx.burst("poussiere", global_position + Vector3(0, 0.1, 0), 4)
+
+
+func _pace() -> float:
+	return clampf(float(ride.spec.v) * 0.58, 2.4, 3.4)
+
+
+func _roll(delta: float) -> void:
+	var moving := mode == Mode.WALKING and not _halted
+	ride.speed = lerpf(ride.speed, _speed if moving else 0.0, 1.0 - exp(-delta * 6.0))
+	ride.pushing = moving
+	ride.turning = clampf(_was.angle_to(dir) / maxf(delta, 0.001), -4.0, 4.0)
+	_was = dir
+	_halted = false
+	ride.roll(delta)
+
+
+var _halted := false
+var _was := Vector2(0, 1)
+
+
+func _still() -> void:
+	_halted = true
+	if not rolling():
+		super()
 
 
 func _walk(delta: float) -> void:
 	super(delta)
-	if _speed > SPEED and mode == Mode.WALKING and _pi < _path.size():
+	if _speed > SPEED and mode == Mode.WALKING and not _halted and _pi < _path.size():
 		# deuxième pas dans la même image : il court
 		var p := pos2()
 		var d := _path[_pi] - p
 		var np := p + d.normalized() * minf((_speed - SPEED) * delta, d.length())
 		global_position = Vector3(np.x, walk.height(np.x, np.y), np.y)
-		if not rig.in_action():
+		if not rig.in_action() and not rolling():
 			rig.play_loop("run", 0.2, 0.9)
 
 

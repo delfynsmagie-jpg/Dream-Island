@@ -35,6 +35,9 @@ func _ready() -> void:
 	Settings.set_v("quality", 0)
 	Settings.set_v("shadows", false)
 	Settings.set_v("quality_auto", false)
+	Jeu.guest_copy = scene not in ["avancee", "creatif", "commune"]
+	for s: String in ["_commune", "_creatif", "_invite", "_invite_creatif"]:
+		Jeu.drop_slot(s)
 	_t0 = Time.get_ticks_msec()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -199,6 +202,7 @@ func hote_base() -> void:
 	Jeu.state.reserve["chaise_rustique"] = 3
 	Jeu.state.reserve["banc"] = 2
 	Jeu.state.habitants["grisou"] = {"etat": "installe", "jour": 1}
+	Jeu.state["vehicules"] = {"a": {"trottinette": 2}, "choix": "trottinette"}
 	await _start_state()
 	await check("partie de l'hote chargee", playing())
 	# ouvrir l'île depuis le carnet, au doigt
@@ -208,7 +212,8 @@ func hote_base() -> void:
 	await wait(func(): return main.panel is AmisPanel, 5.0)
 	await pause(0.5)
 	await shot("amis_accueil")
-	await tap_tile("Créer une île privée")
+	await check("le solo ne s'ouvre pas aux amis : on choisit une partie a plusieurs", main.panel.find_child("Grande0", true, false) != null and not Jeu.multi())
+	main.panel._open_here()
 	await check("l'ile est ouverte", await wait(func(): return main.share.hosting() and main.panel is AmisPanel and main.panel.view == "hote", 5.0))
 	await pause(0.4)
 	await shot("amis_code")
@@ -342,7 +347,7 @@ func ami_base() -> void:
 	await main._show_title()
 	await pause(1.0)
 	await shot("titre")
-	await press_text("Multijoueur local")
+	await press_text("Multijoueur")
 	await pause(0.6)
 	await shot("accueil")
 	await tap_tile("Rejoindre une île")
@@ -506,7 +511,10 @@ func ami_base() -> void:
 	await check("retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 	await shot("retour_titre")
 	await check("notre partie est intacte : jour %d, %s" % [int(Jeu.state.day), Jeu.state.name], int(Jeu.state.day) == 12 and absf(float(Jeu.state.hour) - 15.0) < 0.2 and not Jeu.away())
-	await check("on garde ce que l'on a recu", Jeu.count("coquillage_nacre") >= 2 and Jeu.count("pomme") >= 3)
+	await check("notre sac du solo n'a pas bouge", Jeu.count("coquillage_nacre") == 0 and Jeu.count("pomme") == 5 and Jeu.count("cristal") == 1)
+	Jeu.use_slot(Jeu.GUEST)
+	await check("notre sac d'invite garde ce que l'on a recu", Jeu.count("coquillage_nacre") >= 2 and Jeu.count("pomme") >= 3)
+	Jeu.use_slot("")
 	flag("rentre")
 	log_line(health())
 
@@ -1013,12 +1021,12 @@ func hote_commune() -> void:
 	Jeu.has_save = true
 	await main._show_title()
 	await pause(0.8)
-	await press_text("Multijoueur local")
+	await press_text("Multijoueur")
 	await pause(0.5)
-	await tap_tile("Créer une île privée")
+	await tap_tile("Créer une partie privée")
 	await pause(0.5)
 	await shot("creer")
-	await tap_tile("Une île commune")
+	await tap_tile("L'aventure à plusieurs")
 	await check("le reve du premier matin", await real_wait(func(): return main.mode == Main.Mode.CINEMATIQUE, 60.0))
 	await wait(func(): return main.box.is_open() or playing(), 60.0)
 	await talk_through()
@@ -1043,12 +1051,12 @@ func hote_commune() -> void:
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 30.0)
 	await check("notre vraie partie nous attend : jour %d, %d piécettes" % [int(Jeu.state.day), int(Jeu.state.songes)], int(Jeu.state.day) == 12 and int(Jeu.state.songes) >= 777)
 	await check("l'ile commune est gardee a part", int(Jeu.peek("_commune").get("day", 0)) == 1)
-	await press_text("Multijoueur local")
+	await press_text("Multijoueur")
 	await pause(0.5)
-	await tap_tile("Créer une île privée")
+	await tap_tile("Créer une partie privée")
 	await pause(0.5)
 	await shot("creer_encore")
-	await tap_tile("Une île commune")
+	await tap_tile("L'aventure à plusieurs")
 	await check("on retrouve l'ile commune", await real_wait(func(): return main.share.hosting(), 60.0))
 	await pause(0.5)
 	await check("c'est bien elle (%s)" % Mairie.island_name(), Jeu.monde.get("nom", "") == "L'île commune")
@@ -1063,7 +1071,7 @@ func ami_commune() -> void:
 	await main._show_title()
 	await pause(0.8)
 	await shot("titre_neuf")
-	await press_text("Multijoueur local")
+	await press_text("Multijoueur")
 	await pause(0.5)
 	await shot("accueil_neuf")
 	await tap_tile("Rejoindre une île")
@@ -1099,7 +1107,7 @@ func ami_commune() -> void:
 	await pause(0.5)
 	await shot("retour")
 	# sa propre aventure commence normalement
-	await press(func(b): return b.text.begins_with("Continuer"), "Continuer")
+	await press(func(b): return b.text.begins_with("Solo"), "Solo")
 	await check("son premier matin commence", await real_wait(func(): return main.mode == Main.Mode.CINEMATIQUE, 60.0))
 	await wait(func(): return main.box.is_open(), 60.0)
 	await check("chez lui, au jour 1", not Jeu.away() and Clock.day == 1 and Jeu.state.name == "Lou")
@@ -1738,6 +1746,222 @@ func ami_nage() -> void:
 	flag("fini")
 
 
+# --- la même histoire pour tous ---
+
+func hote_avancee() -> void:
+	## L'hôte a avancé seul sur l'île à plusieurs : outils, étapes, succès, histoires.
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.state.outils = ["hache", "pelle"]
+	Jeu.state.succes = {"fleurs_plantees_1": 2} if Db.succes.has("fleurs_plantees_1") else {Db.succes.keys()[0]: 2}
+	Jeu.state.stats["bois"] = 12
+	for w in ["grisou", "neree", "quasar"]:
+		Jeu.state.habitants[w] = {"etat": "installe", "jour": 1}
+	Jeu.set_flag("rencontre_grisou")
+	await _start_state()
+	await real_wait(func(): return Guide.done_count() >= 3, 8.0)
+	main.quests._day_requests()
+	Missions.store().demandes.liste["grisou"] = {"objet": "pomme", "n": 2, "etat": "libre", "songes": 80}
+	await check("ile ouverte, tout le monde peut construire", main.share.open_island() and main.share.welcome == 3)
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await pause(1.0)
+	flag("moment", JSON.stringify({"niveau": Jeu.level(), "outils": Jeu.state.outils, "suite": Guide.next(), "faites": Guide.done_count(), "quetes": Quetes.todo(), "succes": Jeu.state.succes.keys(), "songes": int(Jeu.state.songes)}))
+	await until("arrive")
+	# ce que l'ami réussit compte ici
+	var e0 := int(Jeu.state.eclats)
+	flag("a_toi")
+	await until("a_fait")
+	await check("sa canne est celle de l'ile", await real_wait(func(): return Jeu.has_tool("canne"), 8.0))
+	await check("ses ventes comptent (%d)" % int(Jeu.state.stats.get("vendus", 0)), int(Jeu.state.stats.get("vendus", 0)) == 3)
+	await check("l'etape « vendre » est cochee pour l'ile", await real_wait(func(): return Guide.store().has("vendre") and Guide.store().has("canne"), 12.0))
+	await check("il a rencontre Neree : nous aussi", Jeu.flag("rencontre_neree"))
+	await check("son poisson est au musee", Jeu.state.musee.has("p_truite"))
+	await check("son banc est dans la reserve commune", Jeu.stored("banc") >= 1)
+	await check("le service rendu a Grisou est note", Missions.store().demandes.liste.grisou.etat == "faite")
+	await check("les eclats montent pour tous", int(Jeu.state.eclats) > e0)
+	flag("vu")
+	# à nous de réussir quelque chose
+	await until("pret")
+	Jeu.add_item("filet")
+	Jeu.stat("achats_boutique")
+	flag("a_nous")
+	# il raconte n'importe quoi : rien ne passe
+	var before := int(Jeu.state.eclats)
+	await until("triche")
+	await pause(1.0)
+	await check("la triche ne passe pas (%d)" % (int(Jeu.state.eclats) - before), int(Jeu.state.eclats) - before <= 200 and not Jeu.state.outils.has("couronne") and not Jeu.state.stats.has("nimporte"))
+	flag("fin")
+	await until("rentre", 60.0)
+
+
+func ami_avancee() -> void:
+	## Il a sa partie solo, presque vide. Chez l'ami, il arrive au même moment que l'île.
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
+	Jeu.state.eclats = 5
+	Jeu.state.outils = []
+	Jeu.state.songes = 37
+	Jeu.state.bag = [["pomme", 1]]
+	Jeu.save_game()
+	Jeu.has_save = true
+	var c := (await until("code", 200.0)).split("|")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await pause(1.0)
+	var m: Dictionary = JSON.parse_string(await until("moment"))
+	await check("meme niveau (%d)" % Jeu.level(), Jeu.level() == int(m.niveau))
+	await check("memes outils (%s)" % [Jeu.state.outils], Jeu.state.outils == m.outils)
+	await check("meme etape (%s), %d faites" % [Guide.next(), Guide.done_count()], Guide.next() == m.suite and Guide.done_count() == int(m.faites))
+	await check("memes quetes (%d)" % Quetes.todo().size(), Quetes.todo() == m.quetes)
+	await check("memes succes", Jeu.state.succes.keys() == m.succes)
+	await check("la quete s'affiche a l'ecran (%s)" % main.hud.goal.visible, Quetes.goal().t != "" and main.hud.goal.enabled)
+	main.open_quests()
+	await pause(0.6)
+	await check("la page des quetes s'ouvre chez l'ami", main.panel is QuetesPanel)
+	await shot("quetes_chez_l_ami")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	flag("arrive")
+	await until("a_toi")
+	var purse := int(Jeu.state.songes)
+	Jeu.stat("vendus", 3)
+	Jeu.add_item("canne")
+	Jeu.set_flag("rencontre_neree")
+	Jeu.add_item("p_truite", 1, true)
+	await check("don au musee de l'ile", Musee.give("p_truite") and Jeu.visite.musee.has("p_truite"))
+	Jeu.add_item("banc", 1, true)
+	await check("le banc part dans la reserve commune", Jeu.in_stock("banc") >= 1 and Jeu.stored("banc") == 0)
+	Jeu.add_item("pomme", 2, true)
+	await check("Grisou a besoin d'un service", Missions.offered("grisou") == "jour_grisou")
+	main.quests.accept("jour_grisou")
+	await check("service rendu", main.quests.finish("jour_grisou"))
+	await pause(0.8)
+	flag("a_fait")
+	await until("vu")
+	await check("l'etape est cochee ici aussi, avec sa recompense (%d)" % (int(Jeu.state.songes) - purse), await real_wait(func(): return Guide.store().has("vendre") and Guide.store().has("canne"), 10.0) and int(Jeu.state.songes) >= purse + 160)
+	flag("pret")
+	await until("a_nous")
+	await check("le filet de l'hote sert a tous", await real_wait(func(): return Jeu.has_tool("filet"), 8.0))
+	await check("l'etape faite par l'hote est cochee ici", await real_wait(func(): return Guide.store().has("meuble"), 10.0))
+	main.share.link.send(1, Protocole.M.EXPLOIT, {"l": [["e", "", 999999], ["t", "nimporte", 5], ["o", "couronne", 1], ["z", "", 1], "bof", ["t", "bois", -4], ["m", "grisou_9", 2]]})
+	main.share.link.send(1, Protocole.M.EXPLOIT, "rien")
+	await pause(0.5)
+	flag("triche")
+	await until("fin")
+	main.share.go_back()
+	await check("retour au titre", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
+	await check("le solo est reste comme avant (niveau %d, %d piécettes, %s)" % [Jeu.level(), int(Jeu.state.songes), Jeu.state.outils], Jeu.slot == "" and Jeu.level() == 1 and int(Jeu.state.songes) == 37 and Jeu.state.outils.is_empty() and Jeu.count("pomme") == 1 and Guide.done_count() == 0)
+	flag("rentre")
+
+
+# --- île créative ---
+
+func _build(b: String, near_: Vector2) -> bool:
+	## Pose un bâtiment en mode construction, sur la première place libre.
+	await main._frames(1)
+	if not main.chantier.open():
+		return false
+	main.chantier.ui.show_job("bati")
+	await pause(0.3)
+	main.chantier.focus.global_position = main.world.ground_pos(near_.x, near_.y)
+	main.chantier.start_building(b)
+	await pause(0.3)
+	var ok_ := main.chantier.confirm()
+	if not ok_:
+		log_line("    %s : %s" % [b, main.chantier.ghost.get("why", "?")])
+	main.chantier.drop_ghost()
+	main.chantier.close()
+	await wait(playing, 5.0)
+	return ok_
+
+
+func hote_creatif() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.state.songes = 12
+	Clock.day = 9
+	Jeu.save_game()
+	Jeu.has_save = true
+	await main._show_title()
+	await pause(0.8)
+	await press_text("Multijoueur")
+	await pause(0.5)
+	await tap_tile("Créer une partie privée")
+	await pause(0.5)
+	await shot("creer_deux_mondes")
+	await tap_tile("Île créative")
+	await must("l'ile creative est ouverte", await real_wait(func(): return main.share.hosting() and main.panel is AmisPanel, 90.0))
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await pause(0.5)
+	await shot("ile_vide")
+	await check("l'ile est vide : %d batiments, %d arbres, %d objets" % [Jeu.monde.batiments.size(), Jeu.monde.arbres.size(), Jeu.monde.poses.size()], Jeu.creative() and Jeu.monde.batiments.is_empty() and Jeu.monde.arbres.is_empty() and Jeu.monde.poses.is_empty())
+	await check("tout est debloque", Jeu.level() == Jeu.LEVEL_MAX and Jeu.has_tool("hache") and Jeu.in_stock("banc") == Jeu.PLENTY and Vehicules.owned().size() == Db.vehicules.size() and Quetes.todo().is_empty())
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 160.0))
+	await pause(0.8)
+	await check("on pose la Boutique", await _build("boutique", Vector2(-10, 4)))
+	await check("Grisou emmenage aussitot", await real_wait(func(): return main.folk.all.has("grisou") and Habitants.state("grisou") == "installe", 6.0))
+	await shot("boutique_posee")
+	flag("boutique")
+	await until("musee")
+	await check("le musee de l'ami est la", await real_wait(func(): return main.batiments.nodes.has("musee"), 10.0))
+	await check("Quasar aussi", await real_wait(func(): return main.folk.all.has("quasar"), 6.0))
+	await check("et la maison, avec son salon", await _build("maison", Vector2(-16, -3)))
+	await give_digest("creative")
+	# retirer un bâtiment : l'habitant s'en va
+	main.chantier.open()
+	await pause(0.3)
+	main.chantier.pick("batiments", "boutique")
+	main.chantier.store_ghost()
+	main.chantier.close()
+	await wait(playing, 5.0)
+	await check("boutique retiree, Grisou est parti", await real_wait(func(): return not Jeu.monde.batiments.has("boutique") and not main.folk.all.has("grisou"), 6.0))
+	flag("retiree")
+	await until("vu_retiree")
+	main.save()
+	main.share.close()
+	await main._back_to_title()
+	await check("le solo n'a pas bouge", Jeu.slot == "" and int(Jeu.state.songes) == 12 and int(Jeu.state.day) == 9 and not Jeu.creative())
+	await check("l'ile creative est gardee", Jeu.peek("_creatif").size() > 0 and Jeu.peek("_commune").is_empty())
+
+
+func ami_creatif() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
+	Jeu.state.eclats = 5
+	Jeu.state.outils = []
+	Jeu.save_game()
+	Jeu.has_save = true
+	var c := (await until("code", 240.0)).split("|")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await check("chez l'ami aussi tout est debloque", Jeu.creative() and Jeu.level() == Jeu.LEVEL_MAX and Jeu.right() == 3 and Jeu.in_stock("banc") == Jeu.PLENTY)
+	await until("boutique")
+	await check("sa Boutique apparait", await real_wait(func(): return main.batiments.nodes.has("boutique"), 10.0))
+	await check("on pose le musee", await _build("musee", Vector2(6, 14)))
+	main.chantier.open()
+	await pause(0.3)
+	for x: Array in [["banc", Vector2(-6, 6)], ["pousse_sapin", Vector2(-3, 9)], ["fontaine", Vector2(-2, 5)]]:
+		if Db.items.has(x[0]):
+			main.chantier.start(x[0])
+			for k in 60:
+				main.chantier._move_to(x[1] + Vector2.from_angle(k * 0.9) * (k * 0.12))
+				if main.chantier.why() == "":
+					break
+			await check("on pose : %s" % x[0], main.chantier.confirm())
+			main.chantier.drop_ghost()
+	await check("la reserve ne diminue pas", Jeu.in_stock("banc") == Jeu.PLENTY)
+	await shot("chantier_creatif")
+	main.chantier.close()
+	await wait(playing, 5.0)
+	flag("musee")
+	await compare("creative")
+	await until("retiree")
+	await check("la Boutique a disparu ici aussi", await real_wait(func(): return not main.batiments.nodes.has("boutique"), 8.0))
+	flag("vu_retiree")
+	await check("retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 90.0))
+	await check("le solo est intact", Jeu.level() == 1 and Jeu.state.outils.is_empty())
+
+
 # --- un village entier à visiter -----------------------------------------------------------------------------------------------------
 
 func hote_village() -> void:
@@ -1883,7 +2107,9 @@ func ami_village() -> void:
 	await until("fin")
 	main.share.go_back()
 	await check("de retour", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
-	await check("l'achat est dans notre reserve a nous", Jeu.state.reserve.size() > 0 and int(Jeu.state.stats.get("depenses", 0)) > 0)
+	Jeu.use_slot(Jeu.GUEST)
+	await check("l'achat est note dans notre partie d'invite", int(Jeu.state.stats.get("depenses", 0)) > 0)
+	Jeu.use_slot("")
 
 
 # --- jouer ensemble : course, course sur roues, étoiles, concours ------------------------------------------------------------------------
@@ -2135,7 +2361,7 @@ func ami_jeux() -> void:
 	await until("deco_finie")
 	if num == 1:
 		await compare("jeux")
-	await check("notre reserve n'a pas change", Jeu.malle == null and main.chantier.fence.is_empty() and Jeu.state.reserve.is_empty())
+	await check("notre reserve n'a pas change (%s)" % [Jeu.state.reserve], Jeu.malle == null and main.chantier.fence.is_empty() and Jeu.state.reserve.is_empty())
 
 
 

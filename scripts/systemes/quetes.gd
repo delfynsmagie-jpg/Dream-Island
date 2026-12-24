@@ -11,6 +11,8 @@ const ORDRE := ["boutique", "garage", "port", "couture", "musee", "mairie", "jar
 static func todo() -> Array:
 	## Quêtes ouvertes, de la plus utile à la plus lointaine.
 	var out := []
+	if Jeu.creative():
+		return out
 	if Jeu.quest("pierre") in ["coquillages", "pomme", "toucher", "reveillee"]:
 		out.append("pierre")
 	elif not Jeu.flag("rencontre_aubin"):
@@ -32,8 +34,8 @@ static func todo() -> Array:
 			out.append("parler:" + who)
 	for w: String in Residents.homeless():
 		out.append("bat:" + String(Db.habitants[w].lieu))
-	var l := int(Jeu.state.world.maison.niveau) + 1
-	if l < Plans.TRAVAUX.size() and not Jeu.state.world.maison.has("travaux") and step != "maison":
+	var l := int(Jeu.home.maison.niveau) + 1
+	if l < Plans.TRAVAUX.size() and not Jeu.home.maison.has("travaux") and step != "maison":
 		out.append("maison:%d" % l)
 	if Jeu.level() < Jeu.LEVEL_MAX:
 		out.append("niveau:%d" % (Jeu.level() + 1))
@@ -46,7 +48,7 @@ static func shops() -> Array:
 
 
 static func built(b: String) -> bool:
-	return Jeu.state.world.batiments.values().any(func(o: Dictionary) -> bool: return o.b == b)
+	return Jeu.home.batiments.values().any(func(o: Dictionary) -> bool: return o.b == b)
 
 
 # --- suivre une quête à l'écran --------------------------------------------------------------------------------
@@ -70,7 +72,7 @@ static func open_(id: String) -> bool:
 		"pas":
 			return Guide.PAS.has(k) and not Guide.store().has(k)
 		"maison":
-			return int(k) > int(Jeu.state.world.maison.niveau) and not Jeu.state.world.maison.has("travaux")
+			return int(k) > int(Jeu.home.maison.niveau) and not Jeu.home.maison.has("travaux")
 		"mission":
 			return k in Missions.active()
 		"niveau":
@@ -265,7 +267,7 @@ static func step_needs(k: String) -> Array:
 			return Besoins.rows(Terrain.PONTS.pont_bois)
 		"cuisiner":
 			var out := Besoins.rows({"niv": int(Db.cles.cuisine)})
-			if int(Jeu.state.world.maison.niveau) < 3:
+			if int(Jeu.home.maison.niveau) < 3:
 				out.append(_count("cuisine", "manger", "Cuisine", 0, 1))
 			return out
 		"voyage":

@@ -62,7 +62,7 @@ func entries(t: String) -> Array:
 		for id: String in Commerce.wardrobe_for_sale():
 			out.append({"id": id, "tex": Commerce.icon_of(id), "cap": "%d" % Commerce.clothes_price(id)})
 		return out
-	var hot := Commerce.hot(Clock.day, int(Jeu.state.world.graine)) if shop == "boutique" else ""
+	var hot := Commerce.hot(Clock.day, int(Jeu.home.graine)) if shop == "boutique" else ""
 	var ids := []
 	for s: Array in Jeu.state.bag:
 		if not ids.has(s[0]):
@@ -123,7 +123,7 @@ func _sell_sheet(id: String) -> Dictionary:
 	if one > int(Db.items[id].valeur):
 		l.append([Style.icon("plus"), "Mieux payé ici aujourd'hui", true, Style.MENTHE])
 	if shop == "boutique":
-		l.append([Style.icon("recherche"), "Grisou cherche %s" % Commerce.TYPES[Commerce.hot(Clock.day, int(Jeu.state.world.graine))], true, Style.CORAIL])
+		l.append([Style.icon("recherche"), "Grisou cherche %s" % Commerce.TYPES[Commerce.hot(Clock.day, int(Jeu.home.graine))], true, Style.CORAIL])
 	var b := [["Vendre 1 : %d" % one if n > 1 else "Vendre : %d" % one, Style.CORAIL, "vendre", func() -> void: _sell(id, 1), true, true]]
 	if n >= 10:
 		b.append(["Vendre 5 : %d" % (one * 5), Style.PECHE, "vendre", func() -> void: _sell(id, 5), true, true])

@@ -4,10 +4,11 @@ extends Control
 
 ## dehors, deux métiers : poser des objets et modeler l'île. Les maisons se demandent à la mairie, qui ouvre « bati »
 const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"]]
+const LIBRE := ["bati", "Bâtir", "maison"]      ## troisième métier, sur une île créative
 const OUT := {
 	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"]],
 	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["roche", "Rochers", "rocher"], ["pont", "Ponts", "pont"]],
-	"bati": [["batiment", "Maison d'un villageois", "maison"]],
+	"bati": [["batiment", "Bâtiments", "maison"]],
 }
 const SHAPES := {
 	"falaise": [["etage0", "Plaine", "Ramène le sol à la hauteur de la plaine"], ["etage1", "Étage 1", "Dessine une falaise d'un étage"], ["etage2", "Étage 2", "Dessine une falaise de deux étages"], ["etage3", "Étage 3", "Dessine une falaise de trois étages"], ["rampe", "Rampe", "Glisse du bas vers le haut d'une falaise pour y monter à pied"]],
@@ -151,13 +152,13 @@ func tabs() -> Array:
 		return [["malle", String(chantier.fence.nom), "coffre"]]
 	var l: Array = IN if chantier.main.inside else OUT[job]
 	# chez un ami, on arrange et on modèle ; ce qui se paie reste son affaire
-	return l.filter(func(t: Array) -> bool: return t[0] not in ["papier", "sol", "pont"]) if Jeu.guest() else l
+	return l.filter(func(t: Array) -> bool: return t[0] not in (["papier", "sol"] if Jeu.creative() else ["papier", "sol", "pont"])) if Jeu.guest() else l
 
 
 func locked_level(t: String) -> int:
 	## Niveau auquel un onglet s'ouvre, 0 s'il l'est déjà.
 	var k: String = {"chemin": "chemins", "relief": "relief", "falaise": "relief", "eau": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
-	return 0 if k == "" or Jeu.open(k) or Jeu.state.get("vitrine", false) else int(Db.cles[k])
+	return 0 if k == "" or Jeu.open(k) or Jeu.loose() else int(Db.cles[k])
 
 
 func show_job(j: String) -> void:
@@ -175,7 +176,7 @@ func show_tab(t: String) -> void:
 		for c in _modes.get_children():
 			_modes.remove_child(c)
 			c.queue_free()
-		for m: Array in MODES:
+		for m: Array in MODES + ([LIBRE] if Jeu.creative() else []):
 			var on: bool = m[0] == job
 			var b := Bouton.pill(m[1], Style.CORAIL if on else Style.CREME, m[2], 24)
 			if not on:
@@ -230,6 +231,22 @@ func _fill() -> void:
 				var c := _card(Db.icon(k), func() -> void: chantier.start_bridge(k), k)
 				_price_tag(c, Terrain.PONTS[k], k)
 		"batiment":
+			if Jeu.creative():
+				# tout le village est au choix : chaque bâtiment se pose une fois
+				for b: String in ["maison"] + Quetes.ORDRE + Residents.ids().map(func(w: String) -> String: return Db.habitants[w].lieu):
+					if Db.points.has(b) and not Quetes.built(b):
+						var c := _card(Db.icon("bat_" + b), func() -> void:
+							chantier.start_building(b)
+							say(Db.batiments[b].nom, 3.0), b, Vector2(124, 108))
+						c.set_meta("nom", Db.batiments[b].nom)
+				if _cards.get_child_count() == 0:
+					empty = "Tout est bâti ! Touche un bâtiment pour le déplacer ou le retirer."
+				if empty != "":
+					var l := Style.label(empty, 24, Style.NUIT_DOUX)
+					l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+					_cards.add_child(l)
+				_layout()
+				return
 			# une seule maison à la fois : celle que l'on vient de demander à la mairie
 			for w: String in Residents.homeless():
 				var b: String = Db.habitants[w].lieu
@@ -255,7 +272,7 @@ func _fill() -> void:
 				var c := _card(Db.icon(id), func() -> void:
 					chantier.start(id)
 					_hint_item(id), id)
-				c.count = Jeu.in_stock(id)
+				c.count = Jeu.in_stock(id) if not Jeu.creative() else 0
 			if ids.is_empty() and tab == "malle":
 				empty = "Ta malle est vide : tout est posé. Touche un objet pour le déplacer."
 			elif ids.is_empty() and tab == "potager" and not Jeu.guest():
@@ -291,14 +308,14 @@ func _card(tex: Texture2D, f: Callable, key: String, s := Vector2(108, 108)) -> 
 
 
 func _lock(c: Case, level: int) -> void:
-	if Jeu.level() < level and not Jeu.state.get("vitrine", false):
+	if Jeu.level() < level and not Jeu.loose():
 		c.locked = true
 		c.cap = "Niv. %d" % level
 
 
 func _price_tag(c: Case, cost: Dictionary, key: String) -> void:
 	## Vert : on peut bâtir. Sinon la carte reste à toucher, et dit ce qu'il manque.
-	if Jeu.state.get("vitrine", false):
+	if Jeu.loose():
 		return
 	if Jeu.level() < int(cost.niv):
 		c.dim = true
@@ -370,7 +387,7 @@ func _adopt() -> void:
 func _buy_look() -> void:
 	var k: int = _look[0 if tab == "papier" else 1]
 	var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[k]
-	if not Jeu.state.get("vitrine", false) and not Jeu.spend(int(o.prix)):
+	if not Jeu.loose() and not Jeu.spend(int(o.prix)):
 		Son.play("refus", -6.0)
 		say("Il te manque %d piécettes" % (int(o.prix) - int(Jeu.state.songes)))
 		return
@@ -415,7 +432,7 @@ func _refresh() -> void:
 	var trying := not _look.is_empty()
 	_bar.visible = on or trying
 	_no.visible = on
-	_keep.visible = on and g.has("id") and g.genre != "batiment"
+	_keep.visible = on and g.has("id") and (g.genre != "batiment" or Jeu.creative())
 	_color.visible = on and chantier.has_colors()
 	_turn.visible = on and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur")
 	_ok.color = Style.MENTHE if trying or (on and g.ok) else Color("#c9c3d8")
@@ -430,7 +447,7 @@ func _refresh() -> void:
 	var bill := {}
 	if on:
 		_asked = ""
-	if on and not g.has("id") and g.genre in ["batiment", "pont"] and not Jeu.state.get("vitrine", false):
+	if on and not g.has("id") and g.genre in ["batiment", "pont"] and not Jeu.loose():
 		bill = Plans.cost(g.item) if g.genre == "batiment" else Terrain.PONTS[g.item]
 	elif _asked != "":
 		bill = Terrain.PONTS[_asked]
@@ -450,6 +467,8 @@ func _refresh() -> void:
 	elif trying:
 		var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[_look[0 if tab == "papier" else 1]]
 		t = "%s : %d piécettes pour l'adopter" % [o.nom, int(o.prix)]
+	elif on and Jeu.creative() and g.genre in ["batiment", "pont"]:
+		t = "%s : glisse, tourne, puis valide" % (Db.batiments[g.item].nom if g.genre == "batiment" else Terrain.PONTS[g.item].nom)
 	elif on and g.genre == "batiment" and not g.has("id"):
 		t = _offer(Plans.cost(g.item))
 	elif on and g.genre == "pont" and not g.has("id"):

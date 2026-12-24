@@ -359,19 +359,27 @@ func _walk(delta: float) -> void:
 		_waited += delta
 		if _waited < 2.8:
 			dir = dir.lerp(tp / l, 1.0 - exp(-delta * 6.0)).normalized()
-			rig.play_loop("idle", 0.2)
+			_still()
 			return
 		_wait_cool = 8.0                 # finalement non : il reprend sa route
 	_waited = 0.0
 	# laisse passer le joueur s'il est juste devant
 	if l < 0.62 and d.normalized().dot(tp.normalized()) > 0.5:
-		rig.play_loop("idle", 0.2)
+		_still()
 		return
 	dir = dir.lerp(d.normalized(), 1.0 - exp(-delta * 8.0)).normalized()
 	var np := p + d.normalized() * minf(SPEED * delta, d.length())
 	global_position = Vector3(np.x, lerpf(global_position.y, walk.height(np.x, np.y), 1.0 - exp(-delta * 14.0)), np.y)
-	if not rig.in_action():
+	if not rig.in_action() and not rolling():
 		rig.play_loop("walk", 0.2, 0.74)
+
+
+func rolling() -> bool:
+	return false
+
+
+func _still() -> void:
+	rig.play_loop("idle", 0.2)
 
 
 func _activity_effects(delta: float) -> void:

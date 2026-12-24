@@ -26,8 +26,8 @@ func _init() -> void:
 func start(w: String) -> void:
 	who = w
 	over = false
-	if Jeu.guest():
-		start_id("menu")                 # chez un ami : on bavarde, mais son histoire à soi attend à la maison
+	if Jeu.guest() or Jeu.creative():
+		start_id("menu")                 # chez un ami, on bavarde et on rend service ; l'histoire d'Aubin se vit avec l'hôte
 		return
 	var c := _pick(false)
 	if at_desk and int(c.get("priorite", 0)) < 80:

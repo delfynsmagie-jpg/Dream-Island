@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.8.4 (demandes du 24 décembre au matin ; le multijoueur séparé et l'île créative suivent), 24 décembre 2026.
+Version : 0.9.0 (toutes les demandes du 24 décembre), 24 décembre 2026.
 
 ## Avancement
 
@@ -74,7 +74,10 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Multijoueur local (phase 6)**
 - Bouton « Multijoueur local » dans le menu et dans le jeu. Un joueur ouvre son île, les autres la trouvent toute seule et tapent un code à quatre chiffres. Cinq joueurs au plus, hôte compris. Ni compte, ni serveur, ni internet : même Wi-Fi, ou partage de connexion d'un des téléphones.
-- Deux choix pour l'hôte : ouvrir sa propre île, ou commencer une « île commune » gardée à part de sa partie. Un ami sans partie crée d'abord son personnage.
+- Le solo et le multijoueur ont chacun leurs sauvegardes (`partie.json` pour le solo, `partie_commune.json` pour l'aventure à plusieurs, `partie_creatif.json` pour l'île créative, `partie_invite.json` et `partie_invite_creatif.json` pour les affaires de l'invité). Un ami sans partie crée d'abord son personnage.
+- L'avancée (niveau, outils, quêtes, succès, rencontres, collections) appartient à l'île (`scripts/net/avancee.gd`) : l'invité la reçoit en arrivant, l'hôte vérifie et retient ce que chacun réussit.
+- Île créative (`scripts/systemes/creatif.gd`) : vide au départ, tout débloqué, rien à payer ; les invités peuvent aussi y poser les bâtiments.
+- Vie des villageois : envies, amitiés et souvenirs (`scripts/characters/esprit.gd`), conversations (`scripts/systemes/causettes.gd`, textes dans `tools/contenu/causettes.py`), visites, courses, véhicules. Tout se calcule sur le téléphone, sans service extérieur.
 - Tout le monde voit la même île : personnages, tenues, gestes, véhicules, habitants, heure, saison, temps, trouvailles, constructions, potager, meubles, fêtes, musée. Une trouvaille n'est ramassée qu'une fois.
 - L'hôte choisit ce que chacun peut faire : se promener, ramasser, ou construire avec la réserve de l'île. Il peut raccompagner ou bloquer un joueur. Le choix est retenu pour la fois suivante.
 - Phrases toutes faites, messages écrits filtrés (que l'on peut masquer), cadeaux, échanges en deux temps : un objet n'est jamais perdu ni doublé, même si la liaison se coupe.
@@ -256,7 +259,6 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 ## Prochaines étapes
 
-0. Multijoueur à part du solo, quêtes et succès partagés par l'île, île créative vide où tout est débloqué (demandes du 24 décembre, en cours).
 
 1. Par le propriétaire : mises à jour automatiques (`docs/MISES_A_JOUR.md`) ; essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
 2. Selon ces essais : réglages de fluidité, puis langues, iPhone ou nouveautés.

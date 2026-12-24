@@ -188,7 +188,7 @@ static func offer(id: String, shop: String) -> int:
 	var k := 1.0
 	if it.type in SHOPS[shop].aime:
 		k = GOOD
-	if shop == "boutique" and it.type == hot(Clock.day, int(Jeu.state.world.graine)):
+	if shop == "boutique" and it.type == hot(Clock.day, int(Jeu.home.graine)):
 		k = HOT
 	return maxi(1, int(round(int(it.valeur) * k)))
 
@@ -204,7 +204,7 @@ static func bought(shop: String) -> Dictionary:
 
 static func today(shop: String) -> Array:
 	## Vitrine du jour, avec ce qu'il en reste.
-	var out := stock(shop, Clock.day, Jeu.level(), Saison.of(), int(Jeu.state.world.graine))
+	var out := stock(shop, Clock.day, Jeu.level(), Saison.of(), int(Jeu.home.graine))
 	var got := bought(shop)
 	for s: Dictionary in out:
 		s["reste"] = maxi(0, int(s.n) - int(got.get(s.id, 0)))
@@ -239,6 +239,8 @@ static func buy(shop: String, id: String, n := 1) -> String:
 		got[id] = int(got.get(id, 0)) + n
 		if id.begins_with("tenue:"):
 			Jeu.state.outfits.append(id.trim_prefix("tenue:"))
+			if id == "tenue:" + Plongee.SUIT:
+				Jeu.exploit.emit("c", Plongee.SUIT, 1)
 		elif id.begins_with("style:"):
 			Jeu.state.styles.append(id.trim_prefix("style:"))
 		else:

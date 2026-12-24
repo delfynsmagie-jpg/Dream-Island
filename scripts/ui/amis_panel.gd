@@ -17,7 +17,7 @@ var _dots := 0.0
 
 
 func _init(s: Partage = null, page := "") -> void:
-	super("Multijoueur local", Vector2(1240, 680))
+	super("Multijoueur", Vector2(1240, 680))
 	share = s
 	view = page
 
@@ -44,7 +44,7 @@ func go(v: String) -> void:
 	body.add_child(_page)
 	_list = null
 	_status = null
-	heading = {"creer": "Créer une île privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "appel": "On frappe à la porte…", "hote": "Mon île est ouverte", "ami": "Chez %s" % share.host_name, "carnet": "Mes amis", "jeux": "Jouer ensemble"}.get(v, "Multijoueur local")
+	heading = {"creer": "Créer une partie privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "appel": "On frappe à la porte…", "hote": "Mon île est ouverte", "ami": "Chez %s" % share.host_name, "carnet": "Mes amis", "jeux": "Jouer ensemble"}.get(v, "Multijoueur")
 	if v != "rejoindre" and share.role == "":
 		share.search.stop()
 	call("_page_" + v)
@@ -108,13 +108,15 @@ func _ready_to_play() -> bool:
 
 func _page_accueil() -> void:
 	var w := body.size.x if body.size.x > 100.0 else 1160.0
-	_big("Créer une île privée", "Tu ouvres ton île et tu donnes le code à tes amis. Cinq joueurs au plus, toi compris.", "ile", Style.CORAIL, 0, func() -> void:
-		if not _ready_to_play():
-			share.main.create_for("creer")
-		elif share.main.mode == Main.Mode.TITRE:
-			go("creer")
-		else:
-			_open_here())
+	var on_ours: bool = Jeu.multi() and not Jeu.away() and share.main.mode != Main.Mode.TITRE
+	if on_ours:
+		_big("Rouvrir l'île", "%s est refermée. Rouvre-la : tes amis reviennent avec le nouveau code." % Mairie.island_name(), "ile", Style.CORAIL, 0, _open_here)
+	else:
+		_big("Créer une partie privée", "L'aventure à plusieurs, ou une île créative où tout est débloqué. Cinq joueurs au plus, toi compris.", "ile", Style.CORAIL, 0, func() -> void:
+			if not _ready_to_play():
+				share.main.create_for("creer")
+			else:
+				go("creer"))
 	_big("Rejoindre une île", "Ton ami a ouvert son île ? Choisis-la dans la liste et tape son code.", "amis", Style.MENTHE, 1, func() -> void:
 		if not _ready_to_play():
 			share.main.create_for("rejoindre")
@@ -133,13 +135,44 @@ func _open_here() -> void:
 
 # --- créer -------------------------------------------------------------------------------------------------------------------
 
+const PARTIES := {
+	"_commune": ["L'aventure à plusieurs", "L'histoire du début, vécue ensemble : mêmes quêtes, même niveau, mêmes succès. Tout est gardé sur l'île.", "equipe", "Elle vous attend au jour %d. Quêtes, niveau et succès sont gardés sur l'île."],
+	"_creatif": ["Île créative", "Une île vide, tout débloqué, rien à payer. Posez les bâtiments, modelez le terrain, amusez-vous.", "construire", "Votre île créative, telle que vous l'avez laissée. Tout est débloqué, rien à payer."],
+}
+
+
 func _page_creer() -> void:
-	var common := Jeu.peek("_commune")
-	_big("Mon île", "Ta partie, jour %d. Tes amis arrivent chez toi." % int(Jeu.state.day), "maison", Style.CORAIL, 0, func() -> void: share.main.host_from_title(""))
-	_big("Une île commune", "Une île toute neuve à faire grandir ensemble. Ta partie n'est pas touchée." if common.is_empty() else "Celle que vous avez commencée ensemble, jour %d. Ta partie n'est pas touchée." % int(common.day), "equipe", Style.LAVANDE, 1, func() -> void: share.main.host_from_title("_commune"))
+	## Les parties à plusieurs ont leurs propres sauvegardes : le solo reste où il en est.
+	var k := 0
+	for which: String in PARTIES:
+		var d: Array = PARTIES[which]
+		var old := Jeu.peek(which) if Jeu.slot != which else {}
+		var text: String = d[1] if old.is_empty() else (d[3] % int(old.day) if String(d[3]).contains("%d") else d[3])
+		_big(d[0], text, d[2], [Style.LAVANDE, Style.SOLEIL][k], k, func() -> void: _launch(which))
+		if not old.is_empty():
+			var r := _button("Refaire%d" % k, "Recommencer à zéro", Style.CREME, "tourner", func() -> void: _ask_again(which), 21)
+			r.ink = Style.NUIT
+		k += 1
 	_page.add_child(_welcome_row(true))
-	_text(HELP, Vector2(20, 350), body.size.x - 40, 22, Style.NUIT_DOUX, true).name = "Aide"
+	_text("Ta partie solo ne bouge pas : chaque monde a sa sauvegarde. " + HELP, Vector2(20, 350), body.size.x - 40, 21, Style.NUIT_DOUX, true).name = "Aide"
 	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("accueil"), 25).ink = Style.NUIT
+
+
+func _launch(which: String) -> void:
+	if share.main.mode == Main.Mode.TITRE:
+		share.main.host_from_title(which)
+	else:
+		close()
+		share.main.host_from_game.call_deferred(which)
+
+
+func _ask_again(which: String) -> void:
+	var q := Question.new("Recommencer à zéro ?", "« %s » sera effacée et repartira du début. Ta partie solo ne change pas." % PARTIES[which][0], "Recommencer", "Annuler")
+	q.answered.connect(func(ok: bool) -> void:
+		if ok:
+			Jeu.drop_slot(which)
+			go("creer"))
+	add_child(q)
 
 
 func _welcome_row(flat := false) -> Control:
@@ -154,7 +187,7 @@ func _welcome_row(flat := false) -> Control:
 	l.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(l)
 	v.add_child(h)
-	var now: int = Settings.get_v("accueil")
+	var now: int = Settings.get_v("accueil_multi") if share.role == "" else share.welcome
 	for k: int in Partage.RIGHTS:
 		var b := Bouton.pill(Partage.RIGHTS[k][0], Style.LAVANDE if k == now else Style.SABLE, "", 23)
 		b.custom_minimum_size = Vector2(b._fit().x - 28.0, 62)
@@ -317,7 +350,7 @@ func _page_hote() -> void:
 	_text("Donne ce code à tes amis", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
 	var ip := Recherche.addresses()
 	var where := "Adresse de secours : %s" % write_address(ip[0], share.link.port) if not ip.is_empty() else "Pas de Wi-Fi : active le partage de connexion d'un des téléphones"
-	_text(where + "\nChez eux : Multijoueur local, puis Rejoindre une île.", Vector2(4, 170), 430, 21).name = "Ou"
+	_text(where + "\nChez eux : Multijoueur, puis Rejoindre une île.", Vector2(4, 170), 430, 21).name = "Ou"
 	_button("Fermer", "Fermer l'île", Style.CORAIL, "fermer", _ask_close, 25)
 	if share.company():
 		_button("Jeux", "Jouer ensemble", Style.MENTHE, "coupe", func() -> void: go("jeux"), 25)
@@ -424,7 +457,7 @@ func _page_jeux() -> void:
 
 func _page_ami() -> void:
 	_text(Partage.RIGHTS[Jeu.right()][1] + ".", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
-	_text("Ton sac, tes piécettes et tes trouvailles restent à toi, sur ton téléphone. L'île, elle, est gardée chez %s." % share.host_name, Vector2(4, 90), 430, 22).name = "Ou"
+	_text(("Tout est débloqué : construis ce que tu veux avec %s. L'île est gardée sur son téléphone." if Jeu.creative() else "Ici, vous avez les mêmes quêtes. Ce que tu réussis compte pour l'île, gardée chez %s. Ta partie solo ne bouge pas.") % share.host_name, Vector2(4, 90), 430, 22).name = "Ou"
 	_button("Fermer", "Rentrer chez moi", Style.CORAIL, "ancre", func() -> void:
 		close()
 		share.go_back.call_deferred(), 25)
@@ -500,8 +533,13 @@ func _layout() -> void:
 			help.position = Vector2(20, 262)
 			help.size.x = s.x - 40
 		"creer":
-			_page.get_node("Accueil").position = Vector2((s.x - (_page.get_node("Accueil") as Control).get_combined_minimum_size().x) * 0.5, 256)
-			help.position = Vector2(20, 356)
+			for k in 2:
+				var r := _page.get_node_or_null("Refaire%d" % k) as Bouton
+				if r:
+					var card_ := _page.get_node("Grande%d" % k) as Tuile
+					r.position = Vector2(card_.position.x + (card_.size.x - r.size.x) * 0.5, 236)
+			_page.get_node("Accueil").position = Vector2((s.x - (_page.get_node("Accueil") as Control).get_combined_minimum_size().x) * 0.5, 318)
+			help.position = Vector2(20, 398)
 			help.size.x = s.x - 40
 		"rejoindre":
 			_page.get_node("Defilement").position = Vector2(0, 50)

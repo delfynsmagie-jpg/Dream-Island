@@ -32,7 +32,7 @@ func _ready() -> void:
 	_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_box)
 	if Jeu.has_save:
-		var c := Bouton.pill("Continuer  ·  %s, jour %d" % [Jeu.state.name, int(Jeu.state.day)], Style.CORAIL, "ile" if ResourceLoader.exists("res://assets/icons/ile.png") else "soleil", 34)
+		var c := Bouton.pill("Solo  ·  %s, jour %d" % [Jeu.state.name, int(Jeu.state.day)], Style.CORAIL, "ile" if ResourceLoader.exists("res://assets/icons/ile.png") else "soleil", 34)
 		c.name = "Continuer"
 		c.sound = "ui_valider"
 		c.pressed.connect(func() -> void: _leave(resume))
@@ -41,7 +41,7 @@ func _ready() -> void:
 	n.name = "Nouvelle"
 	n.sound = "ui_valider"
 	n.pressed.connect(_ask_new)
-	var l := Bouton.pill("Multijoueur local", Style.MENTHE, "amis", 28)
+	var l := Bouton.pill("Multijoueur", Style.MENTHE, "amis", 28)
 	l.name = "Local"
 	l.sound = "ui_ouvrir"
 	l.pressed.connect(func() -> void: local.emit())
@@ -124,7 +124,7 @@ func _ask_new() -> void:
 	if not Jeu.has_save:
 		_leave(start_new)
 		return
-	var p := Question.new("Commencer un nouveau rêve ?", "La partie de %s sera remplacée quand tu auras créé ton personnage." % Jeu.state.name, "Nouveau rêve", "Annuler")
+	var p := Question.new("Commencer un nouveau rêve ?", "La partie solo de %s sera remplacée quand tu auras créé ton personnage. Tes parties à plusieurs, elles, ne bougent pas." % Jeu.state.name, "Nouveau rêve", "Annuler")
 	p.answered.connect(func(ok: bool) -> void:
 		if ok:
 			_leave(start_new))

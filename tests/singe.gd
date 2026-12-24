@@ -5,7 +5,7 @@ extends "res://tests/parcours.gd"
 ## avec un écran : photos=8 dossier=/tmp/x prend une image toutes les huit secondes, à regarder ensuite
 ## depart=reprise continue la partie déjà enregistrée (celle d'une ancienne version, par exemple) après l'avoir comparée au fichier.
 
-const JAMAIS := ["Effacer", "Toucher encore", "Copier ma partie", "Copier dans", "Reprendre une copie", "Remplacer", "Créer une île", "Rejoindre", "Continuer l'île", "Nouvelle île", "Copier le rapport", "Nouvelle partie", "Nouveau rêve"]
+const JAMAIS := ["Effacer", "Toucher encore", "Copier ma partie", "Copier dans", "Reprendre une copie", "Remplacer", "Recommencer", "Créer une île", "Rejoindre", "Continuer l'île", "Nouvelle île", "Copier le rapport", "Nouvelle partie", "Nouveau rêve"]
 
 var rng := RandomNumberGenerator.new()
 var trail: Array[String] = []
@@ -121,7 +121,7 @@ func _process(delta: float) -> void:
 func e_reprise() -> void:
 	## Une partie d'une ancienne version : rien ne doit manquer après « Continuer ».
 	var old: Dictionary = JSON.parse_string(JSON.parse_string(FileAccess.get_file_as_string("user://partie.json")).data)
-	var b := button(func(x: Bouton) -> bool: return x.text.begins_with("Continuer"))
+	var b := button(func(x: Bouton) -> bool: return x.text.begins_with("Solo"))
 	log_line("ancienne partie : version %s, bouton « %s »" % [old.get("version", "?"), b.text if b else "ABSENT"])
 	if b == null:
 		return
@@ -244,7 +244,7 @@ func one() -> void:
 		await pause(0.2)
 		return
 	if main.mode == Main.Mode.TITRE and r < 0.9:
-		var go := usable().filter(func(b: Bouton) -> bool: return b.text.begins_with("Continuer") or b.text.begins_with("Visiter") or b.text.begins_with("C'est moi") or b.text.begins_with("Annuler"))
+		var go := usable().filter(func(b: Bouton) -> bool: return (b.text.begins_with("Continuer") or b.text.begins_with("Solo")) or b.text.begins_with("Visiter") or b.text.begins_with("C'est moi") or b.text.begins_with("Annuler"))
 		if go.size() > 0:
 			say("titre « %s »" % go[0].text)
 			await press_node(go[0])

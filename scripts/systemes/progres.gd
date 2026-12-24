@@ -70,14 +70,14 @@ static func value(m: String) -> int:
 		"maisons":
 			return Guide.houses()
 		"batiments":
-			return Jeu.state.world.batiments.values().filter(func(o: Dictionary) -> bool: return o.b != "maison").size()
+			return Jeu.home.batiments.values().filter(func(o: Dictionary) -> bool: return o.b != "maison").size()
 		"chemins":
 			# seulement ceux que le joueur a tracés, pas ceux du village déjà bâti
-			var C: Dictionary = Jeu.state.world.chemins
+			var C: Dictionary = Jeu.home.chemins
 			var given: Dictionary = Db.village.chemins
 			return C.keys().filter(func(k: String) -> bool: return int(C[k]) != Terrain.ERASER and int(given.get(k, -1)) != int(C[k])).size()
 		"maison":
-			return int(Jeu.state.world.maison.niveau)
+			return int(Jeu.home.maison.niveau)
 		"meilleur_ami":
 			var best := 0
 			for w: String in Db.habitants:
@@ -106,7 +106,7 @@ static func known(id: String) -> bool:
 		return true
 	var it: Dictionary = Db.items.get(id, {})
 	if it.has("fleur"):
-		return Jeu.state.world.fleurs.values().any(func(f: Dictionary) -> bool: return f.t == it.fleur and int(f.c) == int(it.c))
+		return Jeu.home.fleurs.values().any(func(f: Dictionary) -> bool: return f.t == it.fleur and int(f.c) == int(it.c))
 	return false
 
 
@@ -116,7 +116,20 @@ func check_all() -> void:
 	check_some(Db.succes.size())
 
 
+func celebrate(id: String) -> void:
+	## La récompense d'un succès : chez un ami aussi, puisque l'île l'a gagné pour tous ceux qui y sont.
+	var s: Dictionary = Db.succes[id]
+	Jeu.earn(int(s.songes))
+	Son.play("succes", -5.0)
+	var l := [[Style.icon("songe"), "%d piécettes" % int(s.songes)]]
+	if s.titre != "":
+		l.append([Style.icon("profil"), "Nouveau titre : %s" % s.titre])
+	main.news.push("Succès : %s" % s.nom, Style.icon(s.icone), l, Style.SOLEIL)
+
+
 func check_some(count: int) -> void:
+	if Jeu.guest() or Jeu.creative():
+		return                           # c'est l'île de l'ami qui tient les comptes
 	var ids := Db.succes.keys()
 	for k in count:
 		_next = (_next + 1) % ids.size()
@@ -126,13 +139,8 @@ func check_some(count: int) -> void:
 		var s: Dictionary = Db.succes[id]
 		if value(s.mesure) >= int(s.n):
 			Jeu.state.succes[id] = Clock.day
-			Jeu.earn(int(s.songes))
+			celebrate(id)
 			Jeu.gain(10)
-			Son.play("succes", -5.0)
-			var l := [[Style.icon("songe"), "%d piécettes" % int(s.songes)]]
-			if s.titre != "":
-				l.append([Style.icon("profil"), "Nouveau titre : %s" % s.titre])
-			main.news.push("Succès : %s" % s.nom, Style.icon(s.icone), l, Style.SOLEIL)
 			return                       # un à la fois, pour savourer
 	for g: Dictionary in goals():
 		if not g.get("fait", false) and progress(g) >= int(g.n):
@@ -207,6 +215,8 @@ static func icon_of(g: Dictionary) -> String:
 
 static func refresh_goals() -> void:
 	## Trois petites idées pour la journée, deux pour la semaine. Rien n'est obligatoire.
+	if Jeu.guest():
+		return
 	var o: Dictionary = Jeu.state.objectifs
 	if int(o.get("le", -1)) != Clock.day:
 		o["le"] = Clock.day
@@ -218,7 +228,7 @@ static func refresh_goals() -> void:
 
 static func _draw(list: Array, n: int, tag: String, week: bool) -> Array:
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("%d|%s|objectifs" % [int(Jeu.state.world.graine), tag])
+	r.seed = hash("%d|%s|objectifs" % [int(Jeu.home.graine), tag])
 	var pool := list.filter(func(o: Array) -> bool: return Jeu.level() >= int(o[4]))
 	var out := []
 	for k in n:
@@ -275,7 +285,7 @@ static func claim(id: String) -> bool:
 
 static func reputation() -> Dictionary:
 	## Note du village : {points, etoiles, conseil}. Elle regarde l'île, pas le temps passé dessus.
-	var w: Dictionary = Jeu.state.world
+	var w: Dictionary = Jeu.home
 	var decor := {}
 	for p: Dictionary in w.poses.values():
 		decor[p.i] = int(decor.get(p.i, 0)) + 1

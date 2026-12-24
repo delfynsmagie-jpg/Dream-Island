@@ -134,7 +134,7 @@ static func size(patch: Dictionary) -> int:
 
 # --- vérification de ce qu'envoie un ami ------------------------------------------------------------------------------
 
-static func clean(patch: Variant) -> Dictionary:
+static func clean(patch: Variant, free := false) -> Dictionary:
 	## Ne garde que ce qui a la bonne forme : sections connues, clés courtes, objets et cases qui existent.
 	var out := {}
 	var left := SIZE_MAX
@@ -153,7 +153,7 @@ static func clean(patch: Variant) -> Dictionary:
 				if s != "maison":
 					d[k] = null
 				continue
-			var good = record(s, k, v)
+			var good = record(s, k, v) if not (free and s in ["batiments", "ponts"]) else host_record(s, k, v)
 			if good != null:
 				d[k] = good
 		if not d.is_empty():
@@ -213,6 +213,8 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 				return Protocole.num(v, 1, 9, 1)
 		"divers":
 			return v if v is String or v is bool else null
+		"progres":
+			return Avancee.clean(k, v)
 		"reserve", "musee":
 			return Protocole.num(v, 0, 999999) if Db.items.has(k) else null
 		"habitants":

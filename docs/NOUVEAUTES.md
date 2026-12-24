@@ -2,6 +2,13 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.9
+
+- **Solo et Multijoueur, deux mondes à part** : l'écran titre les sépare, et chacun a sa sauvegarde. La partie en cours devient la partie solo, telle quelle. Jouer à plusieurs ne la modifie jamais.
+- **La même histoire pour tous** : sur une île à plusieurs, celui qui arrive est au même moment que l'île : même niveau, mêmes outils, mêmes quêtes, mêmes succès. Ce que chacun réussit est enregistré sur l'île, et la récompense arrive à tous ceux qui sont là. Ce que l'on achète pour construire va dans la réserve commune.
+- **Île créative** : dans Multijoueur, une île vide où tout est débloqué et gratuit. Le bouton « Bâtir » pose chaque bâtiment où l'on veut, et son habitant emménage aussitôt.
+- **Des villageois bien vivants** : ils ont des envies, un caractère, des amis et des souvenirs. Ils bavardent vraiment entre eux (leurs phrases s'affichent quand on est près), se rendent visite, vont au café ou faire des courses, pêchent, dansent ou pique-niquent à deux, arrosent parfois ton potager, viennent te regarder faire. Pour les longs trajets, ils prennent leur vélo, leur trottinette, leur skateboard ou leurs rollers. Demande-leur : « Raconte-moi ta journée ».
+
 ## 0.8.4
 
 - **Sauter une rivière** en rollers ou en skateboard : prends de l'élan, et passe d'une rive à l'autre. À l'arrêt, un petit saut sur place.

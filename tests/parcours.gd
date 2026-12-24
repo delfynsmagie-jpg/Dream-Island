@@ -6,14 +6,14 @@ extends Node
 const Vitrine := preload("res://tests/vitrine.gd")
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
-	"village": ["vitrine", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour"],
 }
 
@@ -1315,7 +1315,7 @@ func e_reprise() -> void:
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 20.0)
 	await pause(1.2)
 	await shot("titre_continuer")
-	await press_text("Continuer")
+	await press_text("Solo")
 	await wait(playing, 20.0)
 	await check("la partie reprend a l'identique", JSON.stringify(Jeu.state.bag) == bag and main.player.pos2().distance_to(Vector2(2, 6)) < 0.6 and Jeu.state.name == "Mika" and Jeu.quest("pierre") == quest)
 	await shot("reprise")
@@ -2236,6 +2236,131 @@ func e_peche() -> void:
 		await wait(playing, 10.0)
 		await check("%s : poisson attrape" % place[0], Jeu.count(place[3]) == before + 1 and Jeu.state.collection.has(place[3]))
 	main.fishing.lucky = ""
+
+
+func e_bavards() -> void:
+	## Les villageois vivent : ils se parlent, vont l'un chez l'autre, roulent, et s'en souviennent.
+	await wait(playing, 8.0)
+	var quiet := maxi(Clock.day, 2)
+	while not Evenements.of(quiet).is_empty():
+		quiet += 1                       # un jour sans fête : sinon tout le monde est sur la place
+	_sky(quiet, "soleil", 18.25)
+	await wait(func(): return not main.folk.party(), 6.0)
+	main.folk.place_all()
+	await pause(0.5)
+	var l: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and (v as Voisin).home != "")
+	await check("des villageois installes (%d)" % l.size(), l.size() >= 4)
+	var a: Voisin = l[0]
+	var b: Voisin = l[1]
+	var lane := free_lane(6.0)
+	for v: Voisin in [a, b]:
+		v.chez = ""
+		v.away = false
+		v._appear()
+		v._leave_seat()
+		v._slot = v._slot_for(Clock.hour)
+	a.force_near(lane[0], lane[1])
+	b.force_near(lane[0] + lane[1] * 1.2, -lane[1])
+	main.player.teleport(lane[0] + lane[1] * 0.6 + (lane[1] as Vector2).orthogonal() * 3.0, -(lane[1] as Vector2).orthogonal())
+	main.cam.dist = 5.0
+	main.cam.yaw = atan2((lane[1] as Vector2).orthogonal().x, (lane[1] as Vector2).orthogonal().y) + PI
+	main.cam.snap()
+	var bond := Esprit.bond(a.id, b.id)
+	await check("ils commencent a se parler", main.chats.begin(a, b))
+	var heard := []
+	for k in 200:
+		for v: Voisin in [a, b]:
+			if v.words_left > 0.0 and not heard.has(v.words):
+				heard.append(v.words)
+				log_line("    %s : %s" % [v.fiche.nom, v.words])
+				if heard.size() == 2:
+					await pause(0.4)
+					await shot("bavardage")
+		if not main.chats.busy(a):
+			break
+		await pause(0.15)
+	await check("une vraie conversation (%d repliques)" % heard.size(), heard.size() >= 2)
+	await check("ils s'entendent mieux (%d -> %d)" % [bond, Esprit.bond(a.id, b.id)], Esprit.bond(a.id, b.id) > bond)
+	await check("ils s'en souviennent", not Esprit.memories(a.id).is_empty() and not Esprit.memories(b.id).is_empty())
+	# un projet : aller chez l'un d'eux, tous les deux
+	for v: Voisin in [a, b]:
+		v._next = {}
+		v._tour.clear()
+	main.chats.talks.clear()
+	main.chats.together("chez", a, b)
+	await check("ils vont chez %s" % a.fiche.nom, a._next.get("entre", "") == a.home and b._next.get("entre", "") == a.home)
+	a._timer = 0.0
+	b._timer = 0.0
+	Engine.time_scale = 4.0
+	await check("tous les deux sont entres", await wait(func(): return a.chez == a.home and b.chez == a.home and a.away and b.away, 220.0))
+	for v: Voisin in [a, b]:
+		log_line("    %s : chez=%s dehors=%s etape=%s vers=%s pos=%s reste=%.0f heure=%.1f" % [v.id, v.chez, not v.away, v.mode, v._spot.get("entre", v._spot.get("genre", "?")), v.pos2(), v._stay, Clock.hour])
+	Engine.time_scale = 1.0
+	a._stay = 60.0
+	b._stay = 60.0
+	main._enter_room_now(a.home)
+	main._start_controls()
+	await pause(0.8)
+	await check("on les retrouve a l'interieur (%d)" % main.folk.guests.size(), b in main.folk.guests)
+	main.chats._room = 0.0
+	await pause(1.2)
+	await shot("visite_a_deux")
+	main._leave_room_now()
+	main._start_controls()
+	await pause(0.5)
+	# une balade en roulant
+	_sky(quiet, "soleil", 18.3)
+	a._come_out()
+	var stops := main.folk.tour(a, 3)
+	await check("une balade de %d etapes" % stops.size(), stops.size() >= 2)
+	a.travel(stops, "balade")
+	a._timer = 0.0
+	a.mode = Villager.Mode.CHOOSING
+	await check("il prend son vehicule", await wait(func(): return a.rolling(), 12.0))
+	# quatre habitants, quatre véhicules, sur une ligne droite
+	var road := free_lane(16.0)
+	for k in 4:
+		var v: Voisin = l[k * 3]
+		v.chez = ""
+		v._appear()
+		v._leave_seat()
+		v.step_off()
+		v.force_near(road[0], road[1])
+		v._tour.clear()
+		v._next = main.folk._spot_at(road[0] + road[1] * 15.0, road[1], "idle", "content", [5, 6], {"roule": true})
+		v._choose()
+		v.step_off()
+		v.ride = v.ride if v.ride else Monture.new()
+		if v.ride.get_parent() == null:
+			v.ride.avatar = v.rig
+			v.add_child(v.ride)
+		v.ride.ride(Db.vehicules.keys()[k], k)
+		v._speed = v._pace()
+		await pause(1.6)
+		var side: Vector2 = v.dir.orthogonal()
+		main.player.teleport(v.pos2() - v.dir * 2.0 + side * 2.6, v.dir)
+		main.cam.dist = 4.2
+		main.cam.yaw = atan2(side.x, side.y) + 0.3
+		main.cam.snap()
+		await pause(0.05)
+		await shot("villageois_" + v.id)
+		if k == 0:
+			a = v
+	a.step_off()
+	await check("il garde sa taille en descendant", a.rig.scale.is_equal_approx(Vector3.ONE * float(a.fiche.get("echelle", 1.0))))
+	# une journée entière de chacun : tout le monde fait des choses différentes
+	var kinds := {}
+	for v: Voisin in l:
+		for k in 25:
+			Clock.hour = 8.0 + k * 0.5
+			v.mind.pass_time(0.5)
+			var s := main.folk.activity(v)
+			kinds[s.get("genre", "rien")] = int(kinds.get(s.get("genre", "rien"), 0)) + 1
+	log_line("    occupations : %s" % [kinds])
+	await check("%d occupations differentes" % kinds.size(), kinds.size() >= 14)
+	_sky(quiet, "soleil", 10.0)
+	main.folk.place_all()
+	Saison.force_meteo = ""
 
 
 func e_filet() -> void:
@@ -3334,7 +3459,7 @@ func e_titre_retour() -> void:
 	await pause(0.8)
 	await shot("titre_sans_modele")
 	await check("plus d'ile modele", not main.panel.find_children("*", "Bouton", true, false).any(func(b: Bouton) -> bool: return b.text.contains("modèle")))
-	await press_text("Continuer")
+	await press_text("Solo")
 	await check("la partie reprend", await wait(playing, 60.0) and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 321)
 
 
@@ -3461,6 +3586,6 @@ func e_reglages() -> void:
 	await check("la copie a remplace la partie", Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321)
 	await pause(1.0)
 	await shot("partie_reprise")
-	await press_text("Continuer")
+	await press_text("Solo")
 	await wait(playing, 40.0)
 	await check("on rejoue la partie reprise", playing() and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321)

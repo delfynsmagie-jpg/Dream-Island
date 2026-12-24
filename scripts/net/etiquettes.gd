@@ -22,13 +22,23 @@ func say(t: String) -> void:
 
 func _process(delta: float) -> void:
 	mine_left = maxf(0.0, mine_left - delta)
-	visible = share != null and share.role != "" and main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open()
+	visible = share != null and (share.role != "" or _chatter()) and main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open()
 	if visible:
 		queue_redraw()
 
 
+func _chatter() -> bool:
+	return main.folk != null and main.folk.all.values().any(func(v: Villager) -> bool: return v is Voisin and (v as Voisin).words_left > 0.0)
+
+
 func _draw() -> void:
 	var cam := main.cam.cam
+	for v: Villager in main.folk.all.values():
+		# ce que se disent les villageois, quand on est assez près pour l'entendre
+		if v is Voisin and (v as Voisin).words_left > 0.0 and v.is_visible_in_tree() and v != main.talk_with and v.global_position.distance_to(main.player.global_position) < Causettes.NEAR:
+			_bubble(cam, v.global_position + Vector3(0, 0.12, 0), (v as Voisin).words, (v as Voisin).words_left)
+	if share.role == "":
+		return
 	if mine_left > 0.0 and main.mode == Main.Mode.JEU:
 		_bubble(cam, main.player.global_position, mine, mine_left)
 	for id: int in share.friends:
@@ -75,7 +85,7 @@ func _bubble(cam: Camera3D, who: Vector3, t: String, left: float) -> void:
 	var k := clampf(left / 0.25, 0.0, 1.0)
 	var r := Rect2(p + Vector2(-s.x * 0.5 - 18.0, -s.y - 34.0), s + Vector2(36, 22))
 	r.position.x = clampf(r.position.x, 10.0, size.x - r.size.x - 10.0)
-	r.position.y = maxf(r.position.y, 10.0)
+	r.position.y = maxf(r.position.y, 88.0)      # jamais sur l'heure ni sur la bourse
 	draw_style_box(Style.box(Color(Style.CREME, 0.97 * k), 22, 0, 8), r)
 	var c := Vector2(clampf(p.x, r.position.x + 24.0, r.end.x - 24.0), r.end.y)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -2), c + Vector2(10, -2), c + Vector2(0, 12)]), Color(Style.CREME, 0.97 * k))

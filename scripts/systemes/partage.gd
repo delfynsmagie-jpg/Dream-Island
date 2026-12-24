@@ -17,7 +17,7 @@ const QUIET := 20.0                  ## on tente de se retrouver pendant ce temp
 const TRIES := 5                     ## codes faux avant une pause
 const REACH := 7.0                   ## distance maximale entre un ami et ce qu'il ramasse
 const PATIENCE := 4.0                ## secondes d'attente d'une réponse de l'hôte, sans compter les images trop longues
-const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "divers"]
+const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "divers", "progres"]
 
 var role := ""                       ## « », « hote » ou « ami »
 var stage := ""                      ## côté ami : « appel », « ile », « joue », « retour »
@@ -58,6 +58,7 @@ func _setup() -> void:
 	main.pickups.shaken.connect(func(kind: String, id: String) -> void: _spread_effect(kind, id))
 	main.player.avatar.action_started.connect(func(n: String) -> void: _spread_gesture(n))
 	Jeu.look_changed.connect(func() -> void: _spread_look())
+	Jeu.exploit.connect(_on_deed)
 
 
 func load_world() -> void:
@@ -121,7 +122,7 @@ func open_island() -> bool:
 	host_name = Jeu.state.name
 	code = "%04d" % randi_range(1000, 9999)
 	_key = Crypto.new().generate_random_bytes(6).hex_encode()
-	welcome = clampi(int(Settings.get_v("accueil")), 1, 3)
+	welcome = clampi(int(Settings.get_v("accueil_multi" if Jeu.multi() else "accueil")), 1, 3)
 	search.announce(_sign)
 	_patch.forget()
 	_patch.learn(_sections(), _read)
@@ -226,6 +227,10 @@ func _guest_frame(delta: float) -> void:
 		"joue":
 			_silence += delta
 			_state_t -= delta
+			_deed_t -= delta
+			if _deed_t <= 0.0:
+				_deed_t = 0.3
+				_flush_deeds()
 			if _state_t <= 0.0:
 				_state_t = STATE_EVERY
 				link.send(1, Protocole.M.MOI, Protocole.write_state(my_state()), Protocole.Voie.VIVE)
@@ -261,6 +266,8 @@ func _read(section: String) -> Dictionary:
 					if Db.items.has(id) and Db.items[id].type in Jeu.TO_RESERVE:
 						out[id] = int(Jeu.state.reserve[id])
 				return out
+			"progres":
+				return Avancee.view()
 			"habitants":
 				return main.folk.places()
 			"musee":
@@ -272,7 +279,7 @@ func _read(section: String) -> Dictionary:
 			"fete":
 				return main.events.scenery()
 			"divers":
-				return {"saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"], "etoiles": str(Pickups.star_line())}
+				return {"creatif": Jeu.creative(), "saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"], "etoiles": str(Pickups.star_line())}
 	return Rustine.view(Jeu.monde, section)
 
 
@@ -391,6 +398,7 @@ func _folk_state(v: Villager) -> Dictionary:
 	return {
 		"lieu": "", "p": v.global_position if not gone else Vector3.ZERO, "a": fposmod(v.rotation.y, TAU), "pose": pose if pose in Protocole.BOUCLES else "idle",
 		"outil": v.rig.tool_id, "visage": v.rig.expression, "etat": 1 if gone else 0,
+		"roule": Db.vehicules.keys().find((v as Voisin).ride.id) + 1 if v is Voisin and (v as Voisin).rolling() else 0, "teinte": Esprit.vehicle(v.id)[1] if v is Voisin else 0,
 	}
 
 
@@ -542,6 +550,10 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 			_answer(id, Protocole.dict(data))
 		Protocole.M.BATIR:
 			_receive_work(id, data)
+		Protocole.M.EXPLOIT:
+			if f.etat == "joue" and int(f.droit) >= Protocole.Droit.RAMASSER and not Jeu.creative():
+				if Avancee.accept(f, Protocole.list(Protocole.dict(data).get("l"), 400)) > 0:
+					hurry()
 		Protocole.M.GESTE:
 			_relay_gesture(id, Protocole.text(Protocole.dict(data).get("n"), 16))
 		Protocole.M.TENUE:
@@ -602,7 +614,7 @@ func _greet(id: int, d: Dictionary) -> void:
 	if nom in same:
 		nom = nom.left(Protocole.NOM_MAX - 2) + " 2"
 	var known: Dictionary = Settings.get_v("amis").get(who, {})
-	friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": clampi(int(known.get("droit", welcome)), 1, 3), "etat": "charge"}, true)
+	friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": clampi(int(known.get("droit_multi" if Jeu.multi() else "droit", welcome)), 1, 3), "etat": "charge"}, true)
 	_send_island(id)
 
 
@@ -655,7 +667,10 @@ func set_right(id: int, level: int) -> void:
 func _remember(f: Dictionary) -> void:
 	## Le carnet d'amis reste sur ce téléphone, à part des parties : trente personnes au plus.
 	var all: Dictionary = Settings.get_v("amis").duplicate()
-	all[f.moi] = {"nom": f.nom, "droit": int(f.droit), "vu": int(Time.get_unix_time_from_system())}
+	var card: Dictionary = all.get(f.moi, {}).duplicate()
+	card.merge({"nom": f.nom, "droit" if not Jeu.multi() else "droit_multi": int(f.droit), "vu": int(Time.get_unix_time_from_system())}, true)
+	card.get_or_add("droit", int(f.droit))
+	all[f.moi] = card
 	while all.size() > 30:
 		var old: String = all.keys()[0]
 		for k: String in all:
@@ -667,7 +682,7 @@ func _remember(f: Dictionary) -> void:
 
 func set_welcome(level: int) -> void:
 	welcome = clampi(level, 1, 3)
-	Settings.set_v("accueil", welcome)
+	Settings.set_v("accueil" if role == "hote" and not Jeu.multi() else "accueil_multi", welcome)
 	changed.emit()
 
 
@@ -821,7 +836,8 @@ func _grant(id: int, list: String, key: String) -> Array:
 func _receive_work(id: int, data: Variant) -> void:
 	## Un ami a construit, jardiné ou allumé une lampe. On vérifie, on applique, et tout le monde le voit.
 	var f: Dictionary = friends[id]
-	var patch := Rustine.clean(data)
+	var free := Jeu.creative() and int(f.droit) >= Protocole.Droit.CONSTRUIRE
+	var patch := Rustine.clean(data, free)
 	var no := {}
 	for s: String in patch.keys():
 		for k: String in patch[s].keys():
@@ -829,7 +845,7 @@ func _receive_work(id: int, data: Variant) -> void:
 			if lent == 0 or lent < 0 and not _allowed(f, s, k, patch[s][k]):
 				no.get_or_add(s, []).append(k)
 				patch[s].erase(k)
-	var bill := _bill(patch)
+	var bill := _bill(patch) if not Jeu.creative() else {}
 	if bill.values().any(func(n: int) -> bool: return n > 0) and bill.keys().any(func(it: String) -> bool: return bill[it] > Jeu.stored(it)):
 		# il manque des objets dans la réserve : rien n'est posé
 		for s: String in patch:
@@ -866,6 +882,8 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 			# on ne sème que dans une parcelle qui existe, et à un rang qui existe
 			var o: Dictionary = _read("poses").get(Potager.owner(k), {})
 			return v == null or not o.is_empty() and Potager.is_plot(o.i) and Potager.rank(k) < Potager.size_of(o.i)
+		if Jeu.creative() and s in ["batiments", "ponts"]:
+			return true
 		return s in Rustine.CELLS or s.begins_with("piece:") and Jeu.monde.maison.pieces.has(s.trim_prefix("piece:")) or s in ["arbres", "buissons", "rochers", "fleurs", "poses"]
 	if right < Protocole.Droit.RAMASSER or not v is Dictionary:
 		return false
@@ -1119,8 +1137,66 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 			else:
 				Jeu.visite.fete.erase(k)
 			main.events.show_scenery.call_deferred()
+		"progres":
+			_hear_progress(k, v)
 		"divers":
 			_apply_news(k, v)
+
+
+var _deeds := {}                     ## réussites à envoyer à l'hôte : « genre:clé » -> nombre
+var _deed_t := 0.0
+
+
+func _on_deed(genre: String, k: String, n: int) -> void:
+	## Ce que l'on réussit chez un ami compte pour son île : on le lui dit, plusieurs choses à la fois.
+	if role != "ami" or stage != "joue" or not Jeu.guest() or Jeu.creative() or Jeu.right() < Protocole.Droit.RAMASSER:
+		return
+	if genre == "t" and k in Avancee.PRIVE or genre == "f" and not k.begins_with("rencontre_"):
+		return
+	if genre in ["o", "f", "r", "c", "d"]:
+		_deeds[[genre, k]] = 1
+	elif genre in ["m", "v"]:
+		_flush_deeds()
+		_deeds[[genre, k]] = n
+	else:
+		_deeds[[genre, k]] = int(_deeds.get([genre, k], 0)) + n
+
+
+func _flush_deeds() -> void:
+	if _deeds.is_empty():
+		return
+	var l := []
+	for x: Array in _deeds:
+		l.append([x[0], x[1], _deeds[x]])
+	_deeds.clear()
+	link.send(1, Protocole.M.EXPLOIT, {"l": l})
+
+
+func _hear_progress(k: String, v: Variant) -> void:
+	## L'île vient de retenir quelque chose : une étape, un succès, un niveau. On le fête aussi de ce côté.
+	if Jeu.creative():
+		return
+	var id := k.substr(2)
+	var fresh := v != null
+	if k.begins_with("g:"):
+		fresh = fresh and not Guide.store().has(id)
+	elif k.begins_with("s:"):
+		fresh = fresh and not Jeu.state.succes.has(id)
+	var before := Jeu.level()
+	Avancee.put(k, v)
+	for l in range(before + 1, Jeu.level() + 1):
+		Jeu.level_up.emit(l)
+	if not fresh:
+		pass
+	elif k.begins_with("g:") and Guide.PAS.has(id):
+		var c: Array = Guide.CHAPITRES[Guide.chapter_of(id)]
+		main.guide.celebrate(id, Guide.chapter_done(Guide.chapter_of(id)) >= c[4].size())
+	elif k.begins_with("s:") and Db.succes.has(id):
+		main.goals.celebrate(id)
+	elif k.begins_with("v:"):
+		main.wheels.refresh_button()
+	if k[0] in ["g", "m", "d", "q", "o", "e"]:
+		main._refresh_goal()
 
 
 func _apply_news(k: String, v: Variant) -> void:
@@ -1163,7 +1239,7 @@ func _guest_hears(kind: int, data: Variant) -> void:
 	match kind:
 		Protocole.M.QUI:
 			if stage in ["appel", "retour"]:
-				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), Settings.me()), "moi": Settings.me(), "nom": Jeu.state.name, "look": Jeu.state.look})
+				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), Settings.me()), "moi": Settings.me(), "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() else Jeu.state.look})
 		Protocole.M.NON:
 			_go_home(Protocole.num(d.get("r"), 0, 99))
 		Protocole.M.FIN:
@@ -1217,6 +1293,10 @@ func _guest_hears(kind: int, data: Variant) -> void:
 			if friends.has(id) and friends[id].has("noeud"):
 				friends[id].look = Protocole.look(d.get("l"))
 				friends[id].noeud.wear(friends[id].look)
+		Protocole.M.BAVARDE:
+			var v: Villager = main.folk.all.get(Protocole.text(d.get("q"), 16))
+			if v is Figurant:
+				(v as Figurant).say(Protocole.text(d.get("t"), 160), Protocole.real(d.get("s"), 0.0, 8.0, 3.0))
 		Protocole.M.PHRASE:
 			_hear_words(Protocole.num(d.get("id"), 0, 1 << 30), d)
 		Protocole.M.DROITS:
@@ -1325,7 +1405,9 @@ func _arrive(d: Dictionary) -> void:
 	w["meteo"] = more.meteo if Saison.METEOS.has(more.get("meteo")) else "soleil"
 	w["date"] = Protocole.text(more.get("date"), 24)
 	w["etoiles"] = clampf(Protocole.text(more.get("etoiles"), 8).to_float(), 0.8, 1.0)
-	if not w.batiments.has("maison"):
+	if more.get("creatif") == true:
+		w["creatif"] = 1
+	elif not w.batiments.has("maison"):
 		stage = "appel"
 		_go_home(Protocole.Raison.PERDUE)
 		return
@@ -1346,6 +1428,15 @@ func _arrive(d: Dictionary) -> void:
 		_forget_friend(id)
 	friends.clear()
 	Jeu.visite = w
+	if not again:
+		# son solo reste où il en est : ici, il a son sac d'invité, et l'avancée de l'île
+		Jeu.be_guest(w.has("creatif"))
+	if w.has("creatif"):
+		Avancee.unlock(Jeu.state)
+	else:
+		var told: Dictionary = Rustine.clean_host({"progres": plus.get("progres")}).get("progres", {})
+		Avancee.adopt(told)
+	_deeds.clear()
 	Clock.guided = true
 	Clock.running = false
 	Ouvrages.skew = 0.0
@@ -1371,6 +1462,7 @@ func _arrive(d: Dictionary) -> void:
 		return
 	_silence = 0.0
 	link.send(1, Protocole.M.PRET, {})
+	_spread_look()
 	for q: Dictionary in _queue:
 		_hear_patch(q)
 	_queue.clear()
@@ -1450,6 +1542,9 @@ func ask_leave() -> void:
 
 func go_back() -> void:
 	## L'ami choisit de partir.
+	if role == "ami" and stage == "joue":
+		_flush_deeds()                   # ses dernières réussites comptent aussi
+		link.flush()
 	close()
 	leave_visit("")
 
@@ -1573,6 +1668,12 @@ func _spread_look() -> void:
 		link.send(1, Protocole.M.TENUE, {"l": Jeu.state.look})
 	elif role == "hote":
 		link.send_all(Protocole.M.TENUE, {"id": 1, "l": Jeu.state.look}, _playing())
+
+
+func tell_words(who: String, text: String, secs: float) -> void:
+	## Ce que dit un villageois se lit aussi chez les amis.
+	if role == "hote" and company():
+		link.send_all(Protocole.M.BAVARDE, {"q": who, "t": text, "s": secs}, _playing())
 
 
 func _spread_effect(kind: String, id: String) -> void:

@@ -321,19 +321,45 @@ func _bring(v: Voisin, r: Interieur, at: Vector3, yaw: float, reach: float, stan
 
 
 func _take_back(v: Voisin) -> void:
+	var was := v.chez
+	var left := v._stay
 	v.inter.radius = 1.75
 	v.inter.stand = Vector2.INF
 	main.inter.add(v.inter, true)
 	v.reparent(main.world)
 	v.leave_room()
+	if was != "" and left > 3.0 and v._slot_for(Clock.hour) == Voisin.Moment.DEHORS and not (v is Figurant):
+		# il n'avait pas fini sa visite : il y retourne
+		v._leave_seat()
+		v.chez = was
+		v._stay = left
+		v._vanish()
+		v.chez = was
 
 
 func _guests(r: Interieur) -> void:
 	## Des habitants en temps libre passent dans les magasins, au café, à la bibliothèque.
+	var there: Array = all.values().filter(func(v: Villager) -> bool: return v is Voisin and not (v is Figurant) and (v as Voisin).away and (v as Voisin).chez == r.lieu)
+	var places: Array = r.plan.get("clients", []).duplicate()
+	for v: Voisin in there:
+		var c: Array = places.pop_front() if not places.is_empty() else []
+		if c.is_empty():
+			for a in 14:
+				var q := Vector2.from_angle(a * 0.9) * (0.7 + a * 0.12)
+				if not r.walk.blocked(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z) + q, 0.3) and q.distance_to(r.door - Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)) > 1.2:
+					c = [q.x, q.y, 20.0 * (a % 3 - 1)]
+					break
+		if c.is_empty():
+			continue
+		_bring(v, r, Interieur.ORIGIN + Vector3(c[0], 0, c[1]), deg_to_rad(c[2]), 1.6, Vector2.INF)
+		r.walk.add_circle(Interieur.ORIGIN.x + c[0], Interieur.ORIGIN.z + c[1], 0.30)
+		guests.append(v)
+	if not there.is_empty():
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%d|%s|clients" % [Clock.day, int(Clock.hour / 1.5), r.lieu])
 	var free: Array = everyone().filter(func(w: String) -> bool:
-		return all.has(w) and state(w) == "installe" and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
+		return all.has(w) and state(w) == "installe" and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin).chez == "" and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
 	for c: Array in r.plan.get("clients", []):
 		if free.is_empty() or rng.randf() > (0.85 if r.lieu in ["cafe", "salle_fetes", "loisirs"] else 0.45):
 			continue
@@ -448,29 +474,38 @@ func activity(v: Voisin) -> Dictionary:
 			var kinds: Array = [["dance", "rieur"], ["clap", "rieur"], ["idle", "content"], ["talk", "content"]]
 			var k: Array = kinds[v._rng.randi_range(0, 3 if main.events.here.id != "musique" else 1)]
 			return _spot_at(q, (c - q).normalized(), k[0], k[1], [12, 26])
+	var taste := {}
+	for k: String in v.fiche.get("vie", {"flaner": 1}):
+		taste[k] = float(v.fiche.vie[k])
+	for k: String in Esprit.POUR_TOUS:
+		taste[k] = maxf(float(taste.get(k, 0.0)), float(Esprit.POUR_TOUS[k]))
+	if Saison.raining() and v.id not in ["clapotine", "neree", "brume"]:
+		taste = {"abri": 4.0, "flaner": 0.6, "visite": 3.0, "courses": 2.5, "cafe": 3.0}
+	if Clock.is_between(19.5, 5.0):
+		taste["feu"] = 4.0
+		taste["vue"] = float(taste.get("vue", 0.0)) + 2.0
+		for k in ["insectes", "fleurs", "potager", "peindre", "courses", "aider", "balade"]:
+			taste.erase(k)
 	var w := {}
-	w.merge(v.fiche.get("vie", {"flaner": 1}))
-	var rain := Saison.raining()
-	if rain and v.id not in ["clapotine", "neree", "brume"]:
-		w = {"abri": 6, "flaner": 1}
-	var night := Clock.is_between(19.5, 5.0)
-	if night:
-		w["feu"] = 4
-		w["vue"] = int(w.get("vue", 0)) + 2
-		for k in ["insectes", "fleurs", "potager", "peindre"]:
-			w.erase(k)
+	for k: String in taste:
+		w[k] = v.mind.pull(k, taste[k])
 	for tries in 6:
-		var total := 0
+		var total := 0.0
 		for k in w:
-			total += int(w[k])
-		var r := v._rng.randi_range(0, maxi(total - 1, 0))
+			total += w[k]
+		var r := v._rng.randf() * total
 		for k: String in w:
-			r -= int(w[k])
-			if r < 0:
+			r -= w[k]
+			if r <= 0.0:
 				var s := _make(v, k)
 				if not s.is_empty():
+					v.mind.did(k)
+					s["genre"] = k
 					return s
+				w.erase(k)               # impossible maintenant : on pense à autre chose
 				break
+		if w.is_empty():
+			break
 	var here := v.door() if v.away else v.pos2()
 	return _spot_at(here, v.dir, "idle", "content", [4, 8])
 
@@ -587,11 +622,117 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 				"peindre":
 					return _spot_at(p, f, "think", "pensif", [10, 20], {"geste": "show", "rythme": 4.5})
 			return _spot_at(p, f, "idle", "rieur", [9, 18], {"geste": ["stretch", "happy"][rng.randi_range(0, 1)], "rythme": 2.0})
+		"visite":
+			# chez un ami qui est chez lui en ce moment ; on préfère ceux que l'on aime bien
+			var hosts := []
+			var sum := 0.0
+			for o: String in all:
+				var h := all[o] as Voisin
+				if h and h != v and h.away and h.chez == "" and h.home != "" and h._slot_for(Clock.hour) == Voisin.Moment.DEDANS and main.batiments.opened(h.home):
+					var n := 6.0 + Esprit.bond(v.id, o)
+					sum += n
+					hosts.append([h, n])
+			if hosts.is_empty() or not Clock.is_between(8.0, 21.0):
+				return {}
+			var r := rng.randf() * sum
+			var host: Voisin = hosts[-1][0]
+			for x: Array in hosts:
+				r -= x[1]
+				if r <= 0.0:
+					host = x[0]
+					break
+			Esprit.befriend(v.id, host.id, 2)
+			Esprit.remember(v.id, "chez", host.id)
+			return _door_spot(v, host.home, [35, 60])
+		"courses", "cafe":
+			var shops: Array = ["cafe"] if kind == "cafe" else ["boutique", "jardinerie", "couture", "port", "atelier", "bibliotheque", "musee"]
+			shops = shops.filter(func(b: String) -> bool:
+				var h: Array = Db.batiments[b].get("heures", [0, 24])
+				return b != v.home and main.batiments.opened(b) and Clock.is_between(float(h[0]), minf(float(h[1]), 24.0) - 0.5))
+			if shops.is_empty():
+				return {}
+			var b: String = shops[rng.randi_range(0, shops.size() - 1)]
+			if kind == "courses" and Commerce.SHOPS.has(b):
+				var goods := Commerce.stock(b, Clock.day, 10, Saison.of(), int(Jeu.home.graine)).filter(func(g: Dictionary) -> bool: return Db.items.has(g.id))
+				if not goods.is_empty():
+					Esprit.remember(v.id, "courses", "", Db.item_name(goods[rng.randi_range(0, goods.size() - 1)].id).to_lower())
+			return _door_spot(v, b, [25, 45])
+		"balade":
+			var route := tour(v, 3)
+			if route.size() < 2:
+				return {}
+			v.travel(route, "balade")
+			var first := v._next
+			v._next = {}
+			Esprit.remember(v.id, "balade")
+			return first
+		"regarder":
+			var pl := main.player
+			if main.inside or not pl.visible or v.pos2().distance_to(pl.pos2()) > 26.0 or main.mode != Main.Mode.JEU:
+				return {}
+			var what := "nage" if pl.swimming else ("peche" if main.fishing.step != Peche.Etape.RIEN else ("roule" if pl.ride.id != "" else ("potager" if main.garden.covers(pl.pos2().x, pl.pos2().y) else "rien")))
+			var p := free_spot(v, pl.pos2(), 1.9, 3.2)
+			if p == Vector2.INF:
+				return {}
+			var l: Array = Causettes.book().regarde[what]
+			Esprit.remember(v.id, "regarde")
+			return _spot_at(p, (pl.pos2() - p).normalized(), "clap" if rng.randf() < 0.3 else "idle", "content", [8, 14], {"dit": String(l[rng.randi_range(0, l.size() - 1)]).format({"j": Jeu.state.name})})
+		"aider":
+			# un coup de main au potager, si l'on s'entend bien : deux plants arrosés
+			if Jeu.hearts(v.id) < 2 or Jeu.away():
+				return {}
+			var dry: Array = Jeu.monde.champs.keys().filter(func(k: String) -> bool: return Potager.thirsty(k))
+			if dry.is_empty():
+				return {}
+			var c := main.garden.pos_of(dry[0])
+			var p := free_spot(v, c, 0.8, 1.6) if c != Vector2.INF else Vector2.INF
+			if p == Vector2.INF:
+				return {}
+			for k: String in dry.slice(0, 2):
+				Jeu.monde.champs[k]["e"] = Clock.day
+				main.garden.refresh(k)
+			Esprit.remember(v.id, "aide")
+			return _spot_at(p, (c - p).normalized(), "water", "content", [9, 14], {"outil": "arrosoir"})
+		"jouer":
+			var toys := []
+			for id: String in main.outside.store:
+				var o: Dictionary = main.outside.store[id]
+				if Db.items[o.i].get("cat", "") == "jeux" and Vector2(o.x, o.z).distance_to(v.pos2()) < 45.0:
+					toys.append(Vector2(o.x, o.z))
+			if toys.is_empty():
+				return {}
+			var c: Vector2 = toys[rng.randi_range(0, toys.size() - 1)]
+			var p := free_spot(v, c, 0.9, 1.9)
+			return _spot_at(p, (c - p).normalized(), "idle", "rieur", [12, 22], {"geste": ["jump", "happy", "clap"][rng.randi_range(0, 2)], "rythme": 2.0}) if p != Vector2.INF else {}
 		"abri":
 			var d := v.door()
 			var p := free_spot(v, d, 0.2, 1.6)
 			return _spot_at(p, Vector2(0, 1), "idle", "pensif", [12, 26]) if p != Vector2.INF else {}
 	return {}
+
+
+func _door_spot(v: Voisin, b: String, secs: Array) -> Dictionary:
+	## Devant une porte, pour entrer.
+	var d := main.batiments.threshold(b)
+	var p := free_spot(v, d, 0.0, 0.7)
+	return _spot_at(p if p != Vector2.INF else d, Vector2(0, -1), "idle", "content", secs, {"entre": b})
+
+
+func tour(v: Voisin, n: int) -> Array:
+	## Une promenade : quelques lieux de l'île, à la suite.
+	var hubs := _hubs()
+	var out := []
+	for k in 12:
+		if out.size() >= n:
+			break
+		var h: Vector2 = hubs[v._rng.randi_range(0, hubs.size() - 1)]
+		var from: Vector2 = out[-1] if not out.is_empty() else v.pos2()
+		if h == Vector2.INF or h.distance_to(from) < 8.0:
+			continue
+		var p := free_spot(v, h, 1.6, 5.0)
+		if p != Vector2.INF:
+			out.append(p)
+	return out
 
 
 func _pair(a: Voisin, b: Voisin) -> void:

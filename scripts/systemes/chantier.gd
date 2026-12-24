@@ -693,7 +693,7 @@ static func cost_of(b: String) -> Dictionary:
 
 
 func _afford(c: Dictionary) -> bool:
-	return Jeu.state.get("vitrine", false) or int(Jeu.state.songes) >= int(c.prix) and Jeu.has_all(c.mat)
+	return Jeu.loose() or int(Jeu.state.songes) >= int(c.prix) and Jeu.has_all(c.mat)
 
 
 func turn(sens := 1) -> void:
@@ -770,13 +770,13 @@ func confirm() -> bool:
 			rec["b"] = ghost.item
 			rec["v"] = ghost.v
 			if fresh:
-				rec["j"] = Clock.day if not Jeu.state.get("vitrine", false) else 0
+				rec["j"] = Clock.day if not Jeu.loose() else 0
 				if int(rec.j) > 0:
 					Ouvrages.begin(rec, Ouvrages.seconds_for(cost_of(ghost.item)))
 		"pont":
 			rec.merge(ghost.at, true)
 			rec["s"] = ghost.item
-			if fresh and not Jeu.state.get("vitrine", false):
+			if fresh and not Jeu.loose():
 				Ouvrages.begin(rec, Ouvrages.seconds_for(Terrain.PONTS[ghost.item]))
 		"arbre":
 			if fresh:
@@ -795,7 +795,7 @@ func confirm() -> bool:
 	if fresh:
 		if ghost.genre in ["batiment", "pont"]:
 			var c: Dictionary = cost_of(ghost.item) if ghost.genre == "batiment" else Terrain.PONTS[ghost.item]
-			if not Jeu.state.get("vitrine", false):
+			if not Jeu.loose():
 				for m in c.mat:
 					_note_reserve(m)
 				Jeu.spend(int(c.prix))
@@ -905,7 +905,7 @@ func store_ghost() -> void:
 	## Range l'objet sélectionné dans la réserve.
 	if ghost.is_empty():
 		return
-	if not ghost.has("id") or ghost.genre == "batiment":
+	if not ghost.has("id") or ghost.genre == "batiment" and not Jeu.creative():
 		drop_ghost()
 		return
 	_begin()
@@ -930,7 +930,7 @@ func store_ghost() -> void:
 				_note_reserve(m)
 				Jeu.add_stock(m, int(c.mat[m]))
 			Jeu.state.songes = int(Jeu.state.songes) + int(c.prix) / 2
-		else:
+		elif ghost.genre != "batiment":
 			_note_reserve(item)
 			Jeu.add_stock(item, 1)
 	ghost = {}
@@ -955,6 +955,8 @@ func blocked_place() -> String:
 						return "la porte"
 		return ""
 	var from := main.batiments.threshold("maison")
+	if from == Vector2.INF:
+		from = Main.START                # île créative : la maison n'est peut-être pas encore là
 	var L := main.world.data.layout
 	var goals := {"le ponton": Vector2(L.ponton.x, 34.0), "le camp d'Aubin": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "la Pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9)}
 	for id in Jeu.monde.batiments:
@@ -1030,7 +1032,7 @@ func tap(screen: Vector2) -> void:
 		if ui:
 			ui.say("Celui-là n'est pas dans ta malle")
 		return
-	if Jeu.guest() and hit[0] in ["batiments", "ponts"]:
+	if Jeu.guest() and not Jeu.creative() and hit[0] in ["batiments", "ponts"]:
 		Son.play("refus", -8.0)
 		if ui:
 			ui.say("Les bâtiments et les ponts, c'est l'affaire de %s" % main.share.host_name)

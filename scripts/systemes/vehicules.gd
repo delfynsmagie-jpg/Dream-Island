@@ -60,6 +60,7 @@ static func buy(id: String, color: int) -> String:
 	Jeu.spend(price)
 	store().a[id] = color
 	store().choix = id
+	Jeu.exploit.emit("v", id, color)
 	Jeu.gain(20)
 	Jeu.stat("vehicules")
 	return ""

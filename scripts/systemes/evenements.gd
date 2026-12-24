@@ -155,7 +155,7 @@ func tick(delta: float) -> void:
 	if _t > 0.0:
 		return
 	_t = 1.0
-	var e := of() if Jeu.visite.is_empty() else {}
+	var e := of() if Jeu.visite.is_empty() and not Jeu.creative() else {}
 	if not opened(e):
 		e = {}
 	if e.is_empty() and here.get("prive", false) and opened(here):

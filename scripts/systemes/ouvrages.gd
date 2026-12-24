@@ -19,6 +19,8 @@ static func now() -> float:
 
 static func seconds_for(c: Dictionary) -> int:
 	## Durée des travaux : les ponts ont la leur ; un bâtiment prend autant de minutes que son niveau, deux au moins.
+	if Jeu.creative():
+		return 1
 	return int(c.get("temps", 60 * clampi(int(c.get("niv", 2)), 2, 15)))
 
 

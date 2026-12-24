@@ -84,7 +84,7 @@ func tick(delta: float) -> void:
 
 func _check() -> void:
 	## Départ de celui qui a fini sa visite, arrivée du suivant.
-	if Jeu.away() or not Jeu.flag("rencontre_aubin") or Jeu.state.get("vitrine", false):
+	if Jeu.away() or Jeu.creative() or not Jeu.flag("rencontre_aubin") or Jeu.state.get("vitrine", false):
 		return
 	var v := store()
 	for who: String in ids():

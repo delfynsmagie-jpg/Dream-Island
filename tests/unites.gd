@@ -1277,6 +1277,153 @@ func t_missions() -> void:
 	m.free()
 
 
+func t_causettes() -> void:
+	## Les conversations des villageois : chaque scène se tient, chaque condition et chaque projet existe.
+	var b := Causettes.book()
+	var suites := ["", "chez", "chez1", "cafe", "balade", "peche", "danse", "promenade", "pique_nique", "etoiles"]
+	var faces: Array = CharacterRig.EXPRESSIONS.keys()
+	check("assez de scenes", b.scenes.size() >= 50)
+	for k in b.scenes.size():
+		var sc: Dictionary = b.scenes[k]
+		check("scene %d : projet connu" % k, sc.suite in suites and Causettes.POIDS.has(sc.sujet))
+		check("scene %d : deux voix, visages connus" % k, sc.dit.size() >= 2 and sc.dit.all(func(l: Array) -> bool: return l.size() == 3 and l[0] in ["0", "1"] and l[2] in faces) and sc.dit.any(func(l: Array) -> bool: return l[0] == "1"))
+		for l: Array in sc.dit:
+			var t := String(l[1]).format({"a": "A", "b": "B", "j": "J", "x": "X", "o": "O", "l": "L"})
+			check("scene %d : rien d'oublie" % k, not t.contains("{") and t.length() < 130)
+	for w: String in Db.habitants:
+		var v := Esprit.vehicle(w)
+		check("%s a son vehicule" % w, Db.vehicules.has(v[0]) and int(v[1]) < Db.vehicules[v[0]]["var"].size() and v == Esprit.vehicle(w))
+		for k: String in Db.habitants[w].get("vie", {}):
+			check("%s : %s se dit" % [w, k], Esprit.NOMS.has(k))
+
+
+func t_esprit() -> void:
+	## Les envies montent, s'apaisent, et guident le choix.
+	var e := Esprit.new("grisou")
+	for k in e.envie:
+		e.envie[k] = 0.0
+	var calm := e.pull("cafe", 2.0)
+	e.pass_time(8.0)
+	check("la faim monte (%.2f)" % e.envie.faim, e.envie.faim > 0.6)
+	check("et le cafe attire davantage", e.pull("cafe", 2.0) > calm * 2.0)
+	e.did("cafe")
+	check("apres le cafe, moins faim", e.envie.faim < 0.2)
+	check("on ne refait pas tout de suite la meme chose", e.pull("cafe", 2.0) < calm)
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.habitants = {"grisou": {"etat": "installe"}, "neree": {"etat": "installe"}, "brume": {"etat": "installe"}}
+	Esprit.befriend("grisou", "neree", 30)
+	Esprit.befriend("brume", "grisou", 14)
+	check("amitie dans les deux sens", Esprit.bond("neree", "grisou") == 30 and Esprit.best_friend("grisou") == "neree")
+	for k in 20:
+		Esprit.remember("grisou", "peche", "neree")
+	check("la memoire reste courte", Esprit.memories("grisou").size() == Esprit.SOUVENIRS and Esprit.shared_memory("grisou", "neree") == "peche")
+	Esprit.remember("inconnu", "peche")
+	check("pas de souvenir pour un absent", Esprit.memories("inconnu").is_empty())
+	Jeu.state = was
+
+
+func t_avancee() -> void:
+	## L'avancée d'une île se raconte, se retrouve à l'identique chez l'invité, et ne se laisse pas tromper.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.name = "Hôte"
+	Jeu.state.started = true
+	Jeu.state.eclats = Jeu.threshold(7)
+	Jeu.state.outils = ["hache", "canne"]
+	Jeu.state.flags["rencontre_grisou"] = true
+	Jeu.state.flags["vu_secret"] = true
+	Jeu.state.habitants["grisou"] = {"etat": "installe"}
+	Guide.store()["hache"] = 2
+	Jeu.state.stats["bois"] = 9
+	Jeu.state.collection["p_carpe"] = {"n": 3, "j": 1}
+	Missions.store().demandes.liste["grisou"] = {"objet": "pomme", "n": 2, "etat": "libre", "songes": 80}
+	var told: Dictionary = Rustine.clean_host({"progres": bytes_to_var(var_to_bytes(Avancee.view()))}).progres
+	var host: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.songes = 5
+	Jeu.state.bag = [["pomme", 4]]
+	Jeu.state.outils = ["filet"]
+	Jeu.state.eclats = Jeu.threshold(20)
+	Avancee.adopt(told)
+	check("meme niveau, memes outils", Jeu.level() == 7 and Jeu.state.outils == ["hache", "canne"])
+	check("meme etape et memes compteurs", Guide.store() == {"hache": 2} and int(Jeu.state.stats.bois) == 9 and int(Jeu.state.collection.p_carpe.n) == 3)
+	check("meme service a rendre", Missions.store().demandes.liste.grisou.n == 2)
+	check("le sac et la bourse restent a soi", int(Jeu.state.songes) == 5 and Jeu.count("pomme") == 4)
+	check("les secrets de l'hote restent chez lui", not Jeu.state.flags.has("vu_secret") and Jeu.flag("rencontre_grisou"))
+	Avancee.put("t:bois", 4)
+	check("un compteur ne recule jamais", int(Jeu.state.stats.bois) == 9)
+	for bad: Variant in ["", "x", "e", "e:", "m:zz", "d:grisou", "j:", "q:", "a:personne", "k:rien", "v:fusee", "zz:zz"]:
+		for v: Variant in [null, 3, "{", "[]", "{}"]:
+			if String(bad).length() >= 2 and String(bad)[1] == ":":
+				var c: Variant = Avancee.clean(bad, v) if v != null else null
+				if v == null or c != null:
+					Avancee.put(bad, c)
+	check("rien de casse par des valeurs folles", Jeu.level() >= 1 and Jeu.state.objectifs is Dictionary)
+	# l'hôte vérifie ce que raconte un ami
+	Jeu.state = host
+	var f := {"droit": 2}
+	check("la triche est ecartee", Avancee.accept(f, [["o", "couronne", 1], ["t", "nimporte", 3], ["k", "rien", 1], ["i", "banc", 5], ["v", "fusee", 1], ["m", "grisou_1", 2], 4, [], ["e"], [1, 2, 3], ["f", "vu_secret", 1], ["c", "couronne", 1]]) == 0)
+	var e0 := int(Jeu.state.eclats)
+	for k in 40:
+		Avancee.accept(f, [["e", "", 99999]])
+	check("pas de niveaux offerts (%d eclats)" % (int(Jeu.state.eclats) - e0), int(Jeu.state.eclats) - e0 <= 900)
+	check("le vrai travail compte", Avancee.accept({"droit": 3}, [["t", "vendus", 3], ["o", "pelle", 1], ["i", "banc", 2], ["m", "jour_grisou", 1], ["m", "jour_grisou", 2]]) == 5 and Jeu.stored("banc") == 2 and Jeu.has_tool("pelle") and Missions.store().demandes.liste.grisou.etat == "faite")
+	Jeu.state = was
+
+
+func t_creatif() -> void:
+	## L'île créative : vide, tout est débloqué, rien ne s'épuise.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.world = Monde.creative(5)
+	Avancee.unlock(Jeu.state)
+	var w: Dictionary = Jeu.monde
+	check("rien sur l'ile", w.batiments.is_empty() and w.arbres.is_empty() and w.poses.is_empty() and w.rochers.is_empty() and w.fleurs.is_empty())
+	check("creative", Jeu.creative() and Jeu.loose() and Jeu.level() == Jeu.LEVEL_MAX)
+	var purse := int(Jeu.state.songes)
+	check("rien ne se paie", Jeu.spend(500000) and int(Jeu.state.songes) == purse and Jeu.use("cristal", 50) and Jeu.has_all({"bois": 999 if Jeu.PLENTY > 999 else 90}))
+	Jeu.add_stock("banc", -5)
+	check("rien ne s'epuise", Jeu.in_stock("banc") == Jeu.PLENTY)
+	for id: String in Db.recettes:
+		check("recette connue : %s" % id, Jeu.knows(id))
+	check("tous les vetements, tous les vehicules", Vehicules.owned().size() == Db.vehicules.size() and Jeu.owns(Db.wardrobe_item("combinaison")))
+	check("pas de quete", Quetes.todo().is_empty() and Avancee.view().is_empty())
+	var copy: Dictionary = JSON.parse_string(JSON.stringify(Jeu.state))
+	Jeu.state = Jeu._migrate(copy)
+	check("toujours creative apres une sauvegarde", Jeu.creative() and Jeu.monde.batiments.is_empty())
+	Jeu.state = was
+	check("le solo n'est pas creatif", not Jeu.creative())
+
+
+func t_parties() -> void:
+	## Solo, aventure à plusieurs et île créative : trois sauvegardes qui ne se touchent pas.
+	var was: Dictionary = Jeu.state
+	var slot := Jeu.slot
+	var has := Jeu.has_save
+	Jeu.slot = "_essai_solo"
+	Jeu.fresh("Mika", Avatar.default_look())
+	Jeu.state.songes = 321
+	Jeu.save_game()
+	Jeu.slot = "_essai_multi"
+	Jeu.fresh("Mika", Avatar.default_look())
+	Jeu.state.songes = 7
+	Jeu.save_game()
+	Jeu.slot = "_essai_solo"
+	check("le solo est intact", Jeu.load_game() and int(Jeu.state.songes) == 321)
+	check("l'autre aussi", int(Jeu.peek("_essai_multi").get("day", 0)) == 1)
+	Jeu.drop_slot("_essai_solo")
+	check("on n'efface jamais la partie ouverte", FileAccess.file_exists(Jeu.path()))
+	Jeu.drop_slot("_essai_multi")
+	check("effacer l'une ne touche pas l'autre", Jeu.peek("_essai_multi").is_empty() and Jeu.load_game() and int(Jeu.state.songes) == 321)
+	Jeu.slot = ""
+	Jeu.drop_slot("")
+	Jeu.drop_slot("_essai_solo")
+	Jeu.slot = slot
+	Jeu.state = was
+	Jeu.has_save = has
+
+
 func t_allege() -> void:
 	## L'allègement du moment : il baisse vite, remonte doucement, et ne fait pas le yoyo.
 	var a := Allege.new()

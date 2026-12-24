@@ -163,8 +163,8 @@ static func where(id: String) -> String:
 
 
 static func _has(b: String) -> bool:
-	for id: String in Jeu.state.world.batiments:
-		if Jeu.state.world.batiments[id].b == b and not Batiments.building(Jeu.state.world.batiments[id]):
+	for id: String in Jeu.home.batiments:
+		if Jeu.home.batiments[id].b == b and not Batiments.building(Jeu.home.batiments[id]):
 			return true
 	return false
 
