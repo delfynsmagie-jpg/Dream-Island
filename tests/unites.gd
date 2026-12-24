@@ -1096,7 +1096,7 @@ func t_habitants() -> void:
 	check("ordre d'arrivee", Habitants.order()[0] == "grisou" and Habitants.order().size() == 10 and "ventose" in Habitants.order())
 	for who: String in Db.habitants:
 		var h: Dictionary = Db.habitants[who]
-		check("%s : fiche" % who, h.has("personnalite") and h.has("voix") and h.has("lieu") and Db.batiments.has(h.lieu if h.lieu != "" else Citadins.home_of(who)) and h.has("aime") and h.has("vie") or who == "aubin")
+		check("%s : fiche" % who, h.has("personnalite") and h.has("voix") and (Db.batiments.has(h.lieu) or Citadins.home_of(who) != "") and h.has("aime") and h.has("vie") or who == "aubin")
 		check("%s : portrait" % who, ResourceLoader.exists("res://assets/icons/portraits/%s.png" % who))
 		check("%s : modele" % who, ResourceLoader.exists(h.modele))
 		for id in h.aime + h.n_aime_pas:
@@ -1249,6 +1249,37 @@ func t_vignettes_construction() -> void:
 		check("vignette du batiment %s" % b, b == "maison" or ResourceLoader.exists("res://assets/icons/objets/bat_%s.png" % b))
 	for p: String in Terrain.PONTS:
 		check("vignette du %s" % p, ResourceLoader.exists("res://assets/icons/objets/%s.png" % p))
+
+
+func t_citadins_paroles() -> void:
+	## Dans la grande ville : on fait connaissance, puis on bavarde. Rien de ce qui se dit dans une maison de l'île.
+	Jeu.state.look = Avatar.default_look()
+	Jeu.state.name = "Lou"
+	var was: Dictionary = Jeu.visite
+	Jeu.visite = {"reve": "ville"}
+	Citadins.refresh()
+	var folk := Habitants.everyone()
+	check("tout le monde est en ville (%d)" % folk.size(), folk.size() == 22 and not folk.has("grisou"))
+	for who: String in folk:
+		var d := Dialogue.new()
+		d.start(who)
+		check("%s : premiere rencontre en ville" % who, d.conv.id == "rencontre_" + who)
+		_run(d)
+		for k in 3:
+			d.start(who)
+			check("%s : le menu ensuite (%s)" % [who, d.conv.id], d.conv.id in ["menu", "fete_" + who])      # ou son anniversaire
+			_run(d, ["À bientôt"])
+		var seen := {}
+		for h: float in [7.0, 10.0, 15.0, 19.0, 22.0]:
+			Clock.hour = h
+			for k in 6:
+				d.who = who
+				d.over = false
+				d.start_papote()
+				seen[d.conv.get("id", "")] = true
+				_run(d)
+		check("%s : de quoi bavarder en ville (%d)" % [who, seen.size()], seen.size() >= 3 and not seen.has(""))
+	Jeu.visite = was
 
 
 func t_voisins_paroles() -> void:

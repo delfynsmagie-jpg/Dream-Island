@@ -1771,7 +1771,8 @@ func meet_villager(v: Voisin, picks: Array = [], through := true) -> void:
 	await catch_up(v)
 	await act()
 	await wait(func(): return main.box.is_open(), 5.0)
-	await talk_through(picks, 40 if through else 14)
+	var said := await talk_through(picks, 40 if through else 14)
+	log_line("dialogue : %s" % " / ".join(said))
 
 
 func e_vehicules() -> void:

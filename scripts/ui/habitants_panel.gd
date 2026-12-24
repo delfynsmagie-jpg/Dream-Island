@@ -8,7 +8,7 @@ func _init() -> void:
 	side_w = 430.0
 	cell = Vector2(130, 138)
 	if int(Jeu.state.stats.get("villes", 0)) > 0:
-		tabs = [["ile", "Sur l'île", "maison"], ["ville", "À Belle-Étoile  %d / %d" % [Guide.townsfolk_met(), Db.habitants.keys().filter(Citadins.is_one).size()], "ancre"]]
+		tabs = [["ile", "Sur l'île", "maison"], ["ville", "À Belle-Étoile  %d / %d" % [Guide.townsfolk_met(), Db.habitants.keys().filter(Citadins.is_one).size()], "paquebot"]]
 		tab = "ville" if Jeu.in_town() else "ile"
 
 

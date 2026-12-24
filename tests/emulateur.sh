@@ -1,6 +1,6 @@
 #!/bin/bash
 # Lance le jeu sur un émulateur Android de GitHub. Chaque émulateur joue un groupe d'étapes :
-#   histoire   la vraie APK, puis le début du jeu        voisins, village, loisirs   la suite du parcours
+#   histoire   la vraie APK, puis le début du jeu        voisins, village, ville, loisirs   la suite du parcours
 #   hasard     un joueur qui touche à tout pendant sept minutes, différent à chaque fabrication
 #   reseau     le multijoueur local : l'émulateur et une copie du jeu sur l'ordinateur, chacun hôte à son tour
 # Un écran vide, une erreur graphique ou une étape ratée font échouer l'essai.

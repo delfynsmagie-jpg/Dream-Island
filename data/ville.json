@@ -286,7 +286,7 @@
     24
    ],
    "ville": true,
-   "icone": "ancre"
+   "icone": "paquebot"
   },
   "chez_zephyr": {
    "nom": "Maison de Zéphyr",
@@ -1139,9 +1139,9 @@
    "actions": [
     [
      "menu",
-     -2.75,
-     -1.35,
-     1.5,
+     -1.45,
+     -2.15,
+     1.15,
      "Voir la carte du soir",
      "manger"
     ]

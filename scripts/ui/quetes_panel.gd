@@ -74,6 +74,8 @@ static func state_of(id: String, q: Dictionary) -> Array:
 		return [q.sous, Style.NUIT_DOUX, ""]
 	if id.begins_with("niveau:"):
 		return ["%d / %d éclats" % [q.besoins[0].a, q.besoins[0].n], Style.NUIT_DOUX, ""]
+	if id.begins_with("defi:"):
+		return ["%s  ·  %d / %d" % [q.sous, q.besoins[0].a, q.besoins[0].n], Style.LAVANDE.darkened(0.12), ""]
 	if q.besoins.size() == 1 and q.besoins[0].get("compte", false):
 		return ["%s : %d / %d" % [q.besoins[0].nom, q.besoins[0].a, q.besoins[0].n], Style.NUIT_DOUX, ""]
 	if Besoins.ready_(q.besoins):

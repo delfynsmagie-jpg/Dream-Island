@@ -76,7 +76,7 @@ const PAS := {
 	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque semaine. Chacun a besoin de sa maison.", "tete", "visiteur"],
 	"voyage": ["Partir en voyage", "Nérée t'emmène sur les îles rêvées, contre une perle de rêve. Le port en vend.", "gare", "port"],
 
-	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 10, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "ancre", "grand_port"],
+	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 10, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "paquebot", "grand_port"],
 	"citadins": ["Faire connaissance avec trois citadins", "À Belle-Étoile, tout le monde a quelque chose à raconter. Approche-toi et parle-leur.", "parler", "grand_port"],
 	"achat_ville": ["Faire les boutiques en ville", "Meubles de tous les styles, haute couture, fleurs rares, instruments : achète quelque chose dans une boutique de Belle-Étoile.", "boutique", "grand_port"],
 	"roue": ["Monter dans la Grande Roue", "Au nord-est de la ville. On s'assoit, et l'on regarde.", "etoile", "grand_port"],
@@ -101,7 +101,7 @@ const CHAPITRES := [
 	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
-	["ville", "Belle-Étoile", "ancre", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
+	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 ]
 const SONGES := 40
 const ECLATS := 22

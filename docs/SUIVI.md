@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.9.1 (rues du village, mairie, lancement fluide), 24 décembre 2026.
+Version : 0.10 (deuxième port, grande ville, niveaux sans maximum), 25 décembre 2026.
 
 ## Avancement
 
@@ -14,7 +14,7 @@ Version : 0.9.1 (rues du village, mairie, lancement fluide), 24 décembre 2026.
 | 4. Vie et activités | Terminée (0.4) |
 | 5. Progression | Terminée (0.5) |
 | 6. Multijoueur local | Terminée (0.6) |
-| 7. Finalisation | Terminée côté jeu (0.7, complétée par la 0.8). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
+| 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.10). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
 
 Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
 
@@ -46,7 +46,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - « Modeler l'île » : falaises à deux étages, rivières, cascades et mares, rampes, sols et chemins en cinq styles, collines, rochers, ponts. Tout s'ouvre dès le début, sans gros niveau à atteindre.
 - On déplace ce que l'on a posé soi-même, sa maison, celles des villageois et les ponts. Les boutiques, la verdure et le mobilier des rues sont fixes (`Chantier.movable`).
 - Rues (`scripts/systemes/voirie.gd`, plan dessiné par `tools/dev/batir_village.gd`) : on va de la place à la porte de chaque bâtiment sans quitter un chemin ou un pont. L'allée d'une maison se trace, suit la maison et s'efface toute seule. Les parties d'avant la 0.9.1 choisissent : ranger le village, ou seulement relier les portes (`Village.ranger`, `Village.relier`).
-- 24 bâtiments coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules et 9 maisons de villageois.
+- 31 bâtiments sur l'île, tous coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules, le Grand Port et 15 maisons de villageois.
 - Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles. 311 objets à poser, dehors, dans les pièces ou au mur.
 - Établi, cuisine, recettes, matériaux, outils, réserve. Onglets Jeux, Murs et tapis.
 
@@ -68,9 +68,18 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Partout où l'on fabrique, construit ou achète : ce que l'on a, ce qu'il manque et où le trouver (`scripts/systemes/besoins.gd`).
 - Travaux en temps réel, même jeu fermé, avec compte à rebours au-dessus du chantier ; on peut finir contre des piécettes du jeu, jamais contre de l'argent (`scripts/systemes/ouvrages.gd`).
 
+**La grande ville (0.10)**
+- Deux ports : le premier (Nérée, barque) mène aux trois îles à ressources, sa maison est sur pilotis contre le ponton ; le Grand Port, à l'ouest de la plage, a un grand quai et un paquebot de 24 m qui va à Belle-Étoile, dès le niveau 10, autant de fois que l'on veut (`scripts/world/places.gd`, `scripts/systemes/ville.gd`). Les parties commencées avant les reçoivent au premier lancement : ce qui gênait revient dans la réserve, une lettre d'Aubin l'explique (`Village.harbours`).
+- Belle-Étoile : 30 bâtiments à chapeau, rues, place, esplanade, quai. Huit lieux où entrer : Aux Mille Tiroirs (meubles), Maison Paillette (18 vêtements que l'on ne trouve que là), Les Mèches Folles (coiffures), La Casserole d'Étoiles, Chez Octave (musique et jouets), La Verrière (fleurs), Le Palais des Jeux, La Maison des Voisins.
+- 22 citadins, chacun avec un caractère, des horaires, des goûts et des amis (`scripts/systemes/citadins.gd`) : ils choisissent quoi faire selon l'heure, le temps et leurs envies, font des courses, mangent, se rendent visite, se parlent (40 conversations de la ville). Six d'entre eux peuvent venir habiter sur l'île. Les amis de la ville envoient des lettres.
+- Plaisirs (`scripts/systemes/plaisirs.gd`) : fête chaque soir de 20 h à 1 h avec musique, danse et feux d'artifice, grande roue, tour, huit étoiles d'or par jour, quatre petits jeux gratuits au Palais, petites annonces.
+- La ville à plusieurs (`scripts/net/assemblee.gd`) : ceux qui prennent le paquebot sur le même Wi-Fi arrivent dans la même ville, sans code. Celui qui est là le premier la fait vivre ; s'il part, un autre prend la suite. Phrases toutes faites seulement, cadeaux et échanges confirmés, « ne plus voir ce joueur », interrupteur dans Famille. Personne ne peut toucher à l'île d'un autre.
+
 **Progression (phase 5)**
-- Éclats et 30 niveaux, 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 52 étapes en 14 chapitres.
-- Boutique, maison de couture (126 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
+- Niveaux sans maximum : la courbe s'allonge (niveau 10 à 1 614 éclats, 20 à 7 286, 30 à 18 429), tout est débloqué au niveau 30, puis viennent des titres et des trophées (40, 50, 60, 80, 100). Une partie commencée avant garde son niveau et sa progression (`Jeu.lengthen`).
+- Trois quêtes de niveau à la fois, de 30 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
+- 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 16 chapitres de découverte.
+- Boutique, maison de couture (127 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
 - Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
 - 324 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
@@ -123,7 +132,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 ## Pas encore fait
 
-- iPhone, autres langues, jeu à distance par internet, achats : à décider après les premiers essais sur de vrais téléphones.
+- Rencontres par internet dans la grande ville : il faut un serveur, donc un compte et une décision du propriétaire. Aujourd'hui, on se retrouve sur le même Wi-Fi.
+- iPhone, autres langues, achats : à décider après les premiers essais sur de vrais téléphones.
 
 ## Essais
 

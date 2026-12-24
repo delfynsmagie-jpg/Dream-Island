@@ -280,6 +280,18 @@ def island_map():
     pz = d["ponton"]; zz = 22.0; hh = lambda x, z: H[int(round((z + size / 2) / d["pas"])), int(round((x + size / 2) / d["pas"]))]
     while hh(pz["x"], zz) > 0.56 and zz < 44: zz += 0.25
     x, y = to(pz["x"], zz - 0.8); q.rectangle(x - 9, y, 18, 11 * S); q.set_source_rgb(*rgb("#c98f63")); q.fill()
+    # le grand quai et son paquebot, la maison du premier port (mesures de scripts/world/places.gd)
+    def bois(x0_, z0_, w, h):
+        x, y = to(x0_, z0_); q.rectangle(x + 2, y + 4, w * S, h * S); q.set_source_rgba(0.2, 0.25, 0.4, 0.16); q.fill(); q.rectangle(x, y, w * S, h * S); q.set_source_rgb(*rgb("#c98f63")); q.fill()
+        for i in range(1, int(w / 1.05)): q.move_to(x + i * 8.4, y); q.line_to(x + i * 8.4, y + h * S)
+        q.set_source_rgb(*rgb("#a8734d")); q.set_line_width(1.6); q.stroke()
+    bois(-27.0, 26.7, 6.8, 2.6); bois(-35.3, 29.1, 15.6, 9.4); bois(-8.2, 29.4, 5.5, 6.3)
+    x, y = to(-28.5, 42.55)
+    def coque(k, c):
+        q.save(); q.translate(x, y); q.scale(S * k, S * k); q.move_to(-11.6, -2.2); q.curve_to(-6, -2.8, 2, -2.8, 6, -2.5); q.curve_to(9, -2.1, 11.6, -0.9, 12.4, 0); q.curve_to(11.6, 0.9, 9, 2.1, 6, 2.5); q.curve_to(2, 2.8, -6, 2.8, -11.6, 2.2); q.close_path(); q.restore(); q.set_source_rgb(*rgb(c)); q.fill()
+    q.save(); q.translate(3, 5); coque(1.0, "#5fb0d4"); q.restore(); coque(1.0, "#4b5f8f"); coque(0.88, "#fff6e6")
+    def pont(a, b, w, h, c, r=6): px, py = x + a * S, y + b * S; q.new_sub_path(); q.arc(px + w * S - r, py + r, r, -math.pi / 2, 0); q.arc(px + w * S - r, py + h * S - r, r, 0, math.pi / 2); q.arc(px + r, py + h * S - r, r, math.pi / 2, math.pi); q.arc(px + r, py + r, r, math.pi, 1.5 * math.pi); q.close_path(); q.set_source_rgb(*rgb(c)); q.fill()
+    pont(-7.4, -1.5, 11.6, 3.0, "#e8cfa8"); pont(-5.6, -1.1, 8.2, 2.2, "#ffffff"); q.arc(x - 1.6 * S, y, 0.85 * S, 0, 2 * math.pi); q.set_source_rgb(*rgb("#e05a4e")); q.fill(); q.arc(x - 1.6 * S, y, 0.45 * S, 0, 2 * math.pi); q.set_source_rgb(*rgb("#4b3f72")); q.fill()
     q.set_source_rgb(1, 1, 1)
     im = to_pil(s).convert("RGB")
     from PIL import ImageDraw

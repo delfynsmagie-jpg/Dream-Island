@@ -9,7 +9,7 @@ Règles tenues à chaque étape : code testé (unités, parcours, Android virtue
 | Mot | Sens |
 |---|---|
 | songes | nom interne des piécettes, la monnaie du jeu. On vend à `valeur`, on achète à 4 × `valeur` (arrondi) |
-| éclats | expérience de l'île. Niveau n atteint à `30 × (n-1)^1,6` éclats, niveaux 1 à 30 |
+| éclats | expérience de l'île. Niveau n atteint à `40m + 16m(m-1) + m(m-1)(2m-1)/12` éclats, avec m = n-1 (1 614 au niveau 10, 7 286 au 20, 18 429 au 30). Pas de niveau maximum ; tout est débloqué au niveau 30 (`Jeu.LEVEL_ALL`), et les niveaux suivants donnent des titres, des piécettes et des trophées |
 | réserve | objets à poser et matériaux rangés à la maison, sans limite. Le sac reste limité (24 cases, puis 32 et 40) |
 | carnet | menu qui regroupe carte, missions, collections, recettes, profil, calendrier, amis, photo, réglages |
 | bâtiment | toujours coiffé d'un chapeau : on reconnaît chaque lieu à son chapeau |
@@ -116,5 +116,15 @@ Décision du 22 décembre : « C'est un multijoueur local, c'est pas un multijou
 - [x] Sécurité : messages du réseau et fichiers de partie contrôlés, code famille gardé en empreinte
 - [x] Paquet AAB fabriqué et contrôlé, guide et fiche Google Play, images, confidentialité
 - [x] Tests complets sur cinq Android virtuels, documentation
+
+### Version 0.10 — Le deuxième port et la grande ville
+Demande du 24 décembre : un deuxième port avec un grand bateau, une grande ville avec boutiques, habitants autonomes, activités, fête et rencontres entre joueurs, disponible au niveau 10 ; le premier port réservé aux trois îles à ressources, sa maison collée à l'eau ; pas de niveau maximum, une montée longue et liée aux quêtes.
+- [x] Grand quai et paquebot à l'ouest de la plage, maison du premier port sur pilotis ; les parties commencées reçoivent les deux ports sans rien perdre (`Village.harbours`)
+- [x] Belle-Étoile (`data/iles/ville.json`, dessinée par `tools/art/ville.py`) : 30 bâtiments, rues, place, esplanade, quai, tour, grande roue, scène
+- [x] Huit lieux où entrer (`tools/contenu/ville.py`) et leurs articles, dont 18 vêtements et 4 coiffures que l'on ne trouve que là
+- [x] 22 citadins (`tools/contenu/ville_gens.py`, `scripts/systemes/citadins.gd`) ; six peuvent venir habiter sur l'île
+- [x] Plaisirs (`scripts/systemes/plaisirs.gd`) : fête du soir, grande roue, tour, étoiles d'or, quatre jeux au Palais, petites annonces
+- [x] Ville à plusieurs (`scripts/net/assemblee.gd`) : rencontre automatique sur le même Wi-Fi, sans code
+- [x] Niveaux sans maximum, quêtes de niveau (`Progres.trials`), chapitre « Belle-Étoile »
 
 Hors de portée d'ici, à faire par le propriétaire : compte Google Play et publication, compte Apple et Mac, vrais essais sur téléphone, relecture juridique.

@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
 const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -2002,7 +2002,7 @@ func _open_map(mark := []) -> void:
 			var o: Dictionary = Jeu.monde.batiments[id]
 			if not String(o.b).begins_with("imm_"):
 				p.places.append([Db.batiments[o.b].nom, Vector2(o.x, o.z), Db.batiments[o.b].get("icone", "maison")])
-		p.places.append(["Le paquebot", Vector2(0.0, 47.5), "ancre"])
+		p.places.append(["Le paquebot", Vector2(0.0, 47.5), "paquebot"])
 		p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 		p.player_dir = player.dir
 		p.friends = share.on_map() + folk.on_map()
@@ -2016,7 +2016,7 @@ func _open_map(mark := []) -> void:
 		_open_panel(p)
 		return
 	p.changes = terrain.map_image()
-	p.places = [["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"], ["Ponton", Vector2(L.ponton.x, 33.0), "ancre"]]
+	p.places = [["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"]]
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
 		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else ("Ma maison" if not Jeu.guest() else "Maison %s" % Style.de(share.host_name)), Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])

@@ -252,6 +252,7 @@ func step_down() -> void:
 	await main.voile.close(0.45)
 	perch = ""
 	_cabin = -1
+	main.hud.clear_hint()
 	main.player.stand_up(_from)
 	main.player.dir = Vector2(0, 1)
 	main.cam.yaw = 0.0 if was == "roue" else PI

@@ -31,7 +31,7 @@ lieu("grande_tour", "La Tour du Chapeau", "la", "trois hauts-de-forme", "Trois c
 lieu("scene", "La Scène des Étoiles", "la", "conque", "Chaque soir à 20 h, la ville entière vient danser devant.", "", (0, 24), "joie")
 lieu("grande_roue", "La Grande Roue", "la", "ombrelles", "Dix nacelles en forme de chapeau. On monte, on redescend, on recommence.", "", (0, 24), "etoile")
 lieu("fontaine_etoile", "La Fontaine de l'Étoile", "la", "étoile", "On s'y donne rendez-vous. On s'y perd aussi, mais moins longtemps.", "", (0, 24), "fontaine")
-lieu("grand_port", "Le Grand Port", "le", "casquette de capitaine", "Le paquebot pour Belle-Étoile part d'ici, aussi souvent que tu veux.", "", (0, 24), "ancre")
+lieu("grand_port", "Le Grand Port", "le", "casquette de capitaine", "Le paquebot pour Belle-Étoile part d'ici, aussi souvent que tu veux.", "", (0, 24), "paquebot")
 
 
 # ------------------------------------------------------------------------------------------------ interieurs
@@ -49,7 +49,7 @@ _table = lambda x, z, st="mediterraneen", v=1: [["table_" + st, x, z, 0, v], ["c
 I["casserole"] = dict(taille="XL", papier=2, sol=16, rideaux="#e85a4f", teintes=["#e85a4f", "#b98a5e", "#ffe3a0"], fenetres=[[150, 2], [210, 1]], murs=[["ardoise", 128, 1.35]],
                       props=[["bar", -3.35, -2.05, 18], ["fourneau", -3.95, -3.35, 18], ["fourneau", -2.15, -4.05, 6], ["tabouret_bar", -4.05, -1.10, 0], ["tabouret_bar", -3.20, -1.30, 0], ["tabouret_bar", -2.35, -1.55, 0]],
                       meubles=_table(0.75, -2.55) + _table(3.55, -2.15) + _table(1.95, -0.15) + _table(4.75, 0.15) + _table(0.05, 1.75) + _table(3.25, 1.95) + [["cheminee", 0.0, -4.35, 0, 1], ["lampe_reve", -5.35, 0.75, 40], ["monstera", 5.35, -1.65, 0], ["gramophone", -4.85, 1.55, 60], ["tapis_rustique", -2.35, 0.85, 0], ["tonneau", -5.25, -1.35, 0]],
-                      tenancier=[-3.65, -2.80, 18], clients=[[0.03, -2.55, 90], [4.27, -2.15, -90], [2.67, -0.15, -90], [0.77, 1.75, -90], [2.53, 1.95, 90]], actions=[["menu", -2.75, -1.35, 1.5, "Voir la carte du soir", "manger"]], marche=0.3)
+                      tenancier=[-3.65, -2.80, 18], clients=[[0.03, -2.55, 90], [4.27, -2.15, -90], [2.67, -0.15, -90], [0.77, 1.75, -90], [2.53, 1.95, 90]], actions=[["menu", -1.45, -2.15, 1.15, "Voir la carte du soir", "manger"]], marche=0.3)
 I["octave"] = dict(taille="L", papier=12, sol=2, rideaux="#5a4fa8", teintes=["#5a4fa8", "#c79a6b", "#f2c14e"], fenetres=[[180, 1]], props=[["comptoir", -1.85, -1.45, 16], ["podium", 1.55, 0.95, 0], ["podium", 3.10, 0.65, 0], ["podium", -2.95, 0.95, 0], ["presentoir2", -3.75, -0.95, 72]],
                    meubles=[["piano_queue", 1.75, -2.35, -24, 0], ["harpe", 3.55, -1.35, -50], ["batterie", 0.05, -2.85, 8], ["guitare", 3.95, 1.55, -78], ["tapis_luxe", 0.35, 0.55, 0, 1], ["lampe_luxe", -3.05, -2.35, 30], ["petit_train", 0.15, 1.15, 0]], vitrines=[[1.55, 0.95, -10], [3.10, 0.65, -36], [-2.95, 0.95, 36]], tenancier=[-2.15, -2.20, 16], clients=[[0.45, -0.75, 170], [2.25, -0.20, 200]],
                    actions=[["ecouter", 1.45, -1.55, 1.5, "Écouter un air", "note"]], marche=0.3)

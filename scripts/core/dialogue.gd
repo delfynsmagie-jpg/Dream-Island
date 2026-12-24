@@ -125,7 +125,8 @@ func ok(si: Dictionary) -> bool:
 				if not wears(v):
 					return false
 			"etat":
-				if Habitants.state(who) != v:
+				# la tente et la pendaison de crémaillère se vivent sur l'île, pas en ville
+				if Habitants.state(who) != v or Jeu.in_town():
 					return false
 			"installe":
 				if Habitants.state(v) != "installe":

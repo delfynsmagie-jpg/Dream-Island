@@ -130,7 +130,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        groupe: [histoire, voisins, village, loisirs, reseau, hasard]
+        groupe: [histoire, voisins, village, ville, loisirs, reseau, hasard]
     steps:
       - uses: actions/checkout@v7
 
