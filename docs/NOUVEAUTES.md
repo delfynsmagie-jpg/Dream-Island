@@ -2,6 +2,16 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.9.1
+
+- **De vraies rues** : une place, des rues pavées, des réverbères, et les boutiques alignées le long. Un chemin mène à chaque porte. Dans une partie déjà commencée, Aubin demande avant : « Ranger le village » ou « Garder ma disposition ». Ce que tu as posé, planté, peint ou bâti ne bouge pas.
+- **Les boutiques restent à leur place** ; ta maison et celles des villageois se déplacent toujours, et leur chemin les suit tout seul (réglable dans Confort).
+- **Une nouvelle mairie** : verte et or, avec un balcon, deux tourelles et une grande horloge. On la reconnaît de loin.
+- **Le nom des boutiques** est écrit en façade seulement.
+- **Un lancement plus fluide** : l'écran de chargement reste animé et dit où il en est, l'accueil est plus léger, et « Solo » entre tout de suite dans la partie.
+- **Les véhicules se méritent** : skateboard 500 piécettes (niveau 4), rollers 650 (niveau 5), trottinette 900 (niveau 6), vélo 1 400 (niveau 8). Ce que tu as déjà acheté reste à toi.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.9
 
 - **Solo et Multijoueur, deux mondes à part** : l'écran titre les sépare, et chacun a sa sauvegarde. La partie en cours devient la partie solo, telle quelle. Jouer à plusieurs ne la modifie jamais.

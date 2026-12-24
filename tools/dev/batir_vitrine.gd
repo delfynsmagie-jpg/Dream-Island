@@ -225,7 +225,7 @@ func _try_put(item: String, x: float, z: float, r: float, v: int, slack: float) 
 
 func _in_field(c: Vector2) -> bool:
 	for k in Jeu.monde.champs:
-		if Vector2(float(k.get_slice(",", 0)), float(k.get_slice(",", 1))).distance_to(c) < 0.9:
+		if Vector2(float(k.get_slice(",", 0)), float(k.get_slice(",", 1))).distance_to(c) < 1.4:
 			return true
 	return false
 
@@ -274,7 +274,7 @@ func _decor() -> void:
 func _flowerbeds() -> void:
 	## Massifs colorés, couleurs rares comprises.
 	var kinds := Db.fleurs.keys()
-	var beds := [Vector2(-5.6, 5.2), Vector2(-5.8, 12.6), Vector2(-12.2, 5.6), Vector2(-20.4, 3.6), Vector2(13.6, 5.8), Vector2(23.4, 7.6), Vector2(8.6, 9.6), Vector2(-22.0, 11.6), Vector2(23.0, -3.8), Vector2(8.0, -30.4), Vector2(23.6, 19.6), Vector2(-10.2, -28.0)]
+	var beds := [Vector2(-7.9, -5.0), Vector2(-6.6, 12.0), Vector2(-12.2, 5.6), Vector2(-20.4, 3.6), Vector2(13.6, 5.8), Vector2(23.4, 7.6), Vector2(8.6, 9.6), Vector2(-22.0, 11.6), Vector2(23.0, -3.8), Vector2(8.0, -30.4), Vector2(23.6, 19.6), Vector2(-10.2, -28.0)]
 	for b in beds.size():
 		var t: String = kinds[b % kinds.size()]
 		for k in 9:

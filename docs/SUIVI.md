@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.9.0 (toutes les demandes du 24 décembre), 24 décembre 2026.
+Version : 0.9.1 (rues du village, mairie, lancement fluide), 24 décembre 2026.
 
 ## Avancement
 
@@ -27,6 +27,9 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - 29 vêtements et accessoires, plusieurs couleurs chacun ; 6 tenues enregistrables ; tirage au hasard.
 - Marche, course, saut, assise, six gestes, expressions du visage, clignement des yeux.
 
+**Lancement**
+- Les modèles s'ouvrent sur les autres cœurs, puis l'île se construit par petits morceaux (`scripts/core/souffle.gd`) : l'écran de chargement reste animé. L'île de l'accueil est celle de la partie : « Solo » n'a rien à reconstruire. Mesure : `tests/demarrage.tscn`.
+
 **Commandes**
 - Joystick flottant, toucher pour se déplacer ou agir, les deux à la fois ; mode gaucher.
 - Caméra : tourner, incliner, zoomer en pinçant ; vitesse et inversion réglables.
@@ -41,7 +44,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Construction (phase 3)**
 - Mode construction : catalogue, aperçu vert ou rouge avec la raison du refus, rotation, couleurs, déplacer, ranger, annuler 20 fois.
 - « Modeler l'île » : falaises à deux étages, rivières, cascades et mares, rampes, sols et chemins en cinq styles, collines, rochers, ponts. Tout s'ouvre dès le début, sans gros niveau à atteindre.
-- On ne déplace que ce que l'on a posé soi-même, les bâtiments et les ponts : la verdure et le mobilier d'origine sont fixes.
+- On déplace ce que l'on a posé soi-même, sa maison, celles des villageois et les ponts. Les boutiques, la verdure et le mobilier des rues sont fixes (`Chantier.movable`).
+- Rues (`scripts/systemes/voirie.gd`, plan dessiné par `tools/dev/batir_village.gd`) : on va de la place à la porte de chaque bâtiment sans quitter un chemin ou un pont. L'allée d'une maison se trace, suit la maison et s'efface toute seule. Les parties d'avant la 0.9.1 choisissent : ranger le village, ou seulement relier les portes (`Village.ranger`, `Village.relier`).
 - 24 bâtiments coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules et 9 maisons de villageois.
 - Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles. 311 objets à poser, dehors, dans les pièces ou au mur.
 - Établi, cuisine, recettes, matériaux, outils, réserve. Onglets Jeux, Murs et tapis.
@@ -70,7 +74,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
 - 324 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
-- Îles rêvées par le port, île vitrine depuis l'écran titre pour tout voir sans toucher à sa partie.
+- Îles rêvées par le port. L'île terminée, visible du seul créateur du jeu (code personnel), pour tout voir sans toucher à sa partie.
 
 **Multijoueur local (phase 6)**
 - Bouton « Multijoueur local » dans le menu et dans le jeu. Un joueur ouvre son île, les autres la trouvent toute seule et tapent un code à quatre chiffres. Cinq joueurs au plus, hôte compris. Ni compte, ni serveur, ni internet : même Wi-Fi, ou partage de connexion d'un des téléphones.

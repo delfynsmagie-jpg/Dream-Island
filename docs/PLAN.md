@@ -41,7 +41,7 @@ Les villageois s'ajoutent aux commerçants : dix possibles, cinq au plus, un vis
 
 Arrivée : au niveau voulu, le visiteur plante sa tente près du ponton. On lui parle, il demande un lieu ; on pose son bâtiment (songes + matériaux) ; il emménage le lendemain.
 
-« Île vitrine » : partie à part où tout est débloqué et posé, réservée aux essais automatiques (`tests/vitrine.gd`) ; son bouton a été retiré de l'écran titre dans la 0.8.1. Elle n'écrase jamais la partie normale.
+« Île terminée » (`scripts/core/vitrine.gd`, `data/vitrine.json`) : une île où tout est débloqué et posé. Elle sert aux essais automatiques et, depuis la 0.9.1, au créateur du jeu : cinq touchers sur le numéro de version de l'écran titre, puis son code, font apparaître le bouton sur son téléphone. Le dépôt ne contient que l'empreinte du code. La visite n'enregistre rien.
 
 ## 3. État de la partie (version 2)
 
