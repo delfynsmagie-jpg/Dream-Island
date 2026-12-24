@@ -3,18 +3,17 @@ extends Node
 ## vérifie chaque étape et prend des captures. Sert sur PC comme sur l'émulateur Android.
 ## godot --path . res://tests/parcours.tscn -- dossier=/tmp/parcours [etapes=titre,creation,…]
 
-const Vitrine := preload("res://tests/vitrine.gd")
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
-	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "reglages"]
+	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
+	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
-	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour"],
+	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
 var main: Main
@@ -1336,6 +1335,84 @@ func _start_state() -> void:
 	await pause(0.5)
 
 
+func e_rues() -> void:
+	## Une partie de la 0.9 : Aubin propose les rues. On range, et rien de ce que le joueur a fait ne bouge ; puis une boutique
+	## change de place, son allée la suit, et l'on peut annuler.
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	Jeu.state.name = "Mika"
+	Jeu.state.look = Avatar.default_look()
+	Jeu.state.eclats = Jeu.threshold(9) + 5
+	for f in ["rencontre_aubin", "tutoriel"]:
+		Jeu.state.flags[f] = true
+	Jeu.state.day = 3
+	Jeu.state.hour = 9.5
+	var w := Monde.nouveau(5, true)
+	for b: String in Db.village_avant.batiments:
+		var at: Array = Db.village_avant.batiments[b]
+		w.batiments[b] = {"b": b, "x": at[0], "z": at[1], "r": at[2], "v": 1 if b == "cafe" else 0, "j": 0}
+	for k: String in Db.village_avant.chemins:
+		w.chemins[k] = int(Db.village_avant.chemins[k])
+	w["plan"] = 1
+	# ce que le joueur a fait, exprès sur le tracé des rues et à la place prévue pour un magasin
+	var mine := [Monde.poser(w.poses, w, "banc", -14.0, 13.6, 0.0), Monde.poser(w.poses, w, "parcelle_2", -18.5, 13.5, 0.0), Monde.poser(w.poses, w, "piscine", 25.6, 12.2, 0.0), Monde.poser(w.poses, w, "pot_fleurs", 30.0, 5.4, 0.0)]
+	w.champs[mine[1] + ":0"] = {"c": "carotte", "g": 1.0, "j": 2}
+	w.batiments["chez_caramel"] = {"b": "chez_caramel", "x": 36.0, "z": -0.4, "r": 0.0, "v": 0, "j": 0}
+	w.arbres["n900"] = {"t": "cerisier", "x": 18.4, "z": 13.0, "r": 0.0, "s": 1.0}
+	for i in 5:
+		w.chemins["%d,%d" % [150 + i, 187]] = 3
+	Jeu.state.world = w
+	var kept := {}
+	for id: String in mine:
+		kept[id] = w.poses[id].duplicate()
+	var home: Dictionary = w.batiments.maison.duplicate()
+	await _start_state()
+	await check("dans l'ancien plan, des boutiques sans chemin ou en travers (%d)" % Voirie.lonely(main.world.data, Jeu.monde).size(), Village.astray())
+	await check("Aubin propose les rues", await wait(func(): return main.panel is Question, 20.0))
+	await pause(0.5)
+	await shot("rues_question")
+	await press_text("Ranger le village")
+	await check("le village se range", await wait(func(): return playing() and int(Jeu.monde.get("plan", 0)) == Village.PLAN, 40.0))
+	await check("des boutiques ont bouge (%d)" % main.tidied, main.tidied >= 8)
+	await check("chaque porte est reliee %s" % [Voirie.lonely(main.world.data, Jeu.monde)], Voirie.lonely(main.world.data, Jeu.monde).is_empty())
+	await check("tout est encore accessible", main.chantier.blocked_place() == "")
+	await check("tous les magasins sont la, avec leur couleur", Village.missing(Jeu.monde).is_empty() and int(Jeu.monde.batiments.cafe.v) == 1)
+	for id: String in kept:
+		await check("rien n'a bouge : %s" % kept[id].i, ["i", "x", "z", "r"].all(func(f: String) -> bool: return Jeu.monde.poses.has(id) and Jeu.monde.poses[id][f] == kept[id][f]))
+	await check("la carotte pousse toujours", Jeu.monde.champs.has(mine[1] + ":0"))
+	await check("la maison, celle de Caramel et le cerisier plante aussi", Jeu.monde.batiments.maison.x == home.x and Jeu.monde.batiments.chez_caramel.x == 36.0 and Jeu.monde.arbres.has("n900"))
+	await check("le chemin peint par le joueur aussi (%d points a lui)" % Voirie.own(Jeu.monde), int(Jeu.monde.chemins.get("152,187", -1)) == 3)
+	await check("rien sous un magasin", Village.PLACES.keys().all(func(b: String) -> bool: return Village.in_the_way(Jeu.monde, b, Vector2(Jeu.monde.batiments[b].x, Jeu.monde.batiments[b].z), Jeu.monde.batiments[b].r).is_empty()))
+	await pause(3.0)
+	await shot("rues_place")
+	await view(Vector2(-10, 13.6), 0.0, 17.0, 0.7)
+	await shot("rues_marche")
+	await view(Vector2(30, 9.0), 0.0, 24.0, 0.8)
+	await shot("rues_est")
+	# une boutique change de place : son allée la suit
+	var d0 := main.batiments.threshold("atelier")
+	var cells: int = Jeu.monde.chemins.size()
+	var before := JSON.stringify(Jeu.monde.chemins, "", true)
+	await check("le mode construction s'ouvre", main.chantier.open())
+	main.chantier.pick("batiments", "atelier")
+	main.chantier._move_to(main.batiments.suggest("atelier", Vector2(-36.0, 14.0), 0.0))
+	main.chantier.ghost.r = 0.0
+	main.chantier._place()
+	await check("l'atelier demenage (%s)" % main.chantier.why(), main.chantier.confirm())
+	var d1 := main.batiments.threshold("atelier")
+	await check("il est loin (%.0f m) et son chemin l'a suivi (%d points)" % [d0.distance_to(d1), Jeu.monde.chemins.size() - cells], d0.distance_to(d1) > 8.0 and Voirie.lonely(main.world.data, Jeu.monde).is_empty() and Jeu.monde.chemins.size() > cells)
+	await check("ces points ne comptent pas comme peints par le joueur", Voirie.own(Jeu.monde) == Voirie.own({"chemins": JSON.parse_string(before)}))
+	await pause(0.6)
+	await shot("rues_atelier")
+	main.chantier.undo()
+	await check("annuler remet tout, chemin compris", main.batiments.threshold("atelier").distance_to(d0) < 0.05 and JSON.stringify(Jeu.monde.chemins, "", true) == before)
+	main.chantier.close()
+	await wait(playing, 6.0)
+	Jeu.save_game()
+	Jeu.load_game()
+	await check("la question ne revient pas", int(Jeu.state.world.plan) == Village.PLAN)
+
+
 func e_direct() -> void:
 	## Partie normale déjà bien avancée : niveau 9, trois voisins installés, tous les outils.
 	Jeu.state = Jeu.new_state()
@@ -1702,7 +1779,7 @@ func e_vehicules() -> void:
 	main.folk.all.ventose.home = "garage"
 	Jeu.set_flag("rencontre_ventose")
 	Jeu.set_flag("emmenage_ventose")
-	Jeu.state.songes = 2000
+	Jeu.state.songes = 4000
 	main.folk.place_all()
 	main.player.teleport(main.batiments.threshold("garage") + Vector2(0.2, 1.4), Vector2(0, -1))
 	main.cam.snap()
@@ -1723,7 +1800,7 @@ func e_vehicules() -> void:
 	var purse := int(Jeu.state.songes)
 	await press(func(b): return b.text == "Acheter", "Acheter")
 	await pause(0.4)
-	await check("trottinette achetee", Vehicules.owned() == ["trottinette"] and int(Jeu.state.songes) == purse - 320)
+	await check("trottinette achetee", Vehicules.owned() == ["trottinette"] and int(Jeu.state.songes) == purse - int(Db.vehicules.trottinette.prix))
 	main.panel.show_tab("velo")
 	await pause(0.3)
 	await press(func(b): return b.text == "Acheter", "Acheter")
@@ -3476,6 +3553,54 @@ func e_titre_retour() -> void:
 	await check("plus d'ile modele", not main.panel.find_children("*", "Bouton", true, false).any(func(b: Bouton) -> bool: return b.text.contains("modèle")))
 	await press_text("Solo")
 	await check("la partie reprend", await wait(playing, 60.0) and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 321)
+
+
+func e_createur() -> void:
+	## L'île terminée : invisible pour tout le monde, ouverte au créateur, et sans effet sur la partie.
+	main.save()
+	var mine := FileAccess.get_file_as_string(Jeu.path())
+	Settings.set_v("createur", false)
+	await main._back_to_title()
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0)
+	await pause(0.8)
+	var t: Titre = main.panel
+	var seen := func() -> bool: return t.find_child("IleTerminee", true, false) != null
+	await check("un joueur ne voit aucun bouton", not seen.call())
+	for k in 5:
+		await tap(t._ver.get_global_transform() * Vector2(60, 50))
+	await check("cinq touchers sur la version demandent le code", await wait(func(): return not t.find_children("*", "SaisiePanel", true, false).is_empty() or t.get_children().any(func(n: Node) -> bool: return n is SaisiePanel), 4.0))
+	await pause(0.5)
+	await shot("createur_code")
+	var p: SaisiePanel = t.get_children().filter(func(n: Node) -> bool: return n is SaisiePanel)[0]
+	p._field.text = "12345678"
+	p._send()
+	await pause(0.3)
+	await check("un mauvais code n'ouvre rien", not seen.call() and not Settings.get_v("createur"))
+	p.written.emit("")                   # le vrai code n'est écrit nulle part : on passe à la suite comme s'il était bon
+	p.close()
+	await pause(0.6)
+	await check("le bouton apparait, pour toujours sur ce telephone", seen.call() and Settings.get_v("createur"))
+	await shot("createur_titre")
+	await press_text("Île terminée")
+	await check("on visite l'ile terminee", await wait(playing, 90.0) and Vitrine.here() and Jeu.monde.batiments.size() == 20 and Jeu.state.name == "Mika")
+	await check("chaque porte a son chemin %s" % [Voirie.lonely(main.world.data, Jeu.monde)], Voirie.lonely(main.world.data, Jeu.monde).is_empty())
+	await pause(1.0)
+	await shot("createur_ile")
+	await view(Vector2(48, 9), -0.5, 26.0, 0.7)
+	await shot("createur_est")
+	await view(Vector2(-22, 11), 0.4, 24.0, 0.7)
+	await shot("createur_potager")
+	main._open_friends()
+	await check("personne d'autre ne peut y venir", not main.panel is AmisPanel and playing())
+	Jeu.state.songes = 5
+	main.save()
+	await check("rien ne s'enregistre", not FileAccess.file_exists(Jeu.path()))
+	await main._back_to_title()
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0)
+	await check("la partie n'a pas bouge", Jeu.slot == "" and Jeu.state.name == "Mika" and FileAccess.get_file_as_string(Jeu.path()) == mine)
+	await press_text("Solo")
+	await wait(playing, 60.0)
+	Settings.set_v("createur", false)
 
 
 # --- réglages : famille, copies de la partie, aide ------------------------------------------------------------------------

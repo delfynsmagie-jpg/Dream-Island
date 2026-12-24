@@ -13,7 +13,7 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 5
+const VERSION := 6
 const BAG_SIZE := 24
 const STACK := 99
 const LEVEL_MAX := 30
@@ -143,7 +143,7 @@ func load_game() -> bool:
 
 
 func save_game() -> bool:
-	if not state.started:
+	if not state.started or slot == Vitrine.SLOT:      # l'île terminée se visite, elle ne s'enregistre pas
 		return false
 	if not Clock.guided:                 # chez un ami, l'heure affichée est la sienne : on garde celle de chez soi
 		state.hour = Clock.hour
@@ -170,6 +170,8 @@ func export_bytes() -> PackedByteArray:
 
 func import_bytes(b: PackedByteArray) -> String:
 	## Remplace la partie en cours par une copie. « » si c'est fait, sinon la raison. L'ancienne reste en secours.
+	if slot == Vitrine.SLOT:
+		return "Reviens d'abord à l'écran titre"
 	if b.is_empty() or b.size() > 4_000_000:
 		return "Ce fichier est vide ou trop gros"
 	var box = JSON.parse_string(b.get_string_from_utf8())
@@ -319,6 +321,8 @@ func _migrate(d: Dictionary) -> Dictionary:
 		Monde.fixer(d.world)
 	if int(d.get("version", 1)) < 5 and d.get("started", false):
 		Monde.parceller(d.world)         # 0.8.2 : les carrés bêchés deviennent des parcelles
+	if int(d.get("version", 1)) < 6 and d.get("started", false) and not d.world.has("plan"):
+		d.world["plan"] = Village.PLAN if d.world.has("creatif") else 1      # 0.9.1 : les rues du village (voir Village.ranger)
 	d.version = VERSION
 	return d
 

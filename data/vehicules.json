@@ -2,8 +2,8 @@
  "skateboard": {
   "nom": "Skateboard",
   "article": "le",
-  "prix": 220,
-  "niv": 2,
+  "prix": 500,
+  "niv": 4,
   "v": 5.4,
   "acc": 5.0,
   "frein": 2.6,
@@ -57,8 +57,8 @@
  "roller": {
   "nom": "Rollers",
   "article": "les",
-  "prix": 260,
-  "niv": 2,
+  "prix": 650,
+  "niv": 5,
   "v": 5.7,
   "acc": 4.4,
   "frein": 2.4,
@@ -101,8 +101,8 @@
  "trottinette": {
   "nom": "Trottinette",
   "article": "la",
-  "prix": 320,
-  "niv": 2,
+  "prix": 900,
+  "niv": 6,
   "v": 6.2,
   "acc": 4.6,
   "frein": 3.0,
@@ -156,8 +156,8 @@
  "velo": {
   "nom": "Vélo",
   "article": "le",
-  "prix": 520,
-  "niv": 3,
+  "prix": 1400,
+  "niv": 8,
   "v": 7.4,
   "acc": 4.0,
   "frein": 3.2,

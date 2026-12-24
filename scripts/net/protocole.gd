@@ -3,7 +3,7 @@ extends RefCounted
 ## Langue commune des téléphones en multijoueur local : messages, limites et vérification de tout ce qui arrive.
 ## Rien de ce qu'envoie un autre téléphone n'est utilisé sans passer par ici.
 
-const NUMERO := 2                    ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
+const NUMERO := 3                    ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
 const PORT := 47556                  ## jeu
 const PORT_RECHERCHE := 47555        ## l'hôte y répond aux « qui est là ? »
 const PORT_ECOUTE := 47554           ## les amis y entendent les îles qui s'annoncent

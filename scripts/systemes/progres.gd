@@ -72,10 +72,7 @@ static func value(m: String) -> int:
 		"batiments":
 			return Jeu.home.batiments.values().filter(func(o: Dictionary) -> bool: return o.b != "maison").size()
 		"chemins":
-			# seulement ceux que le joueur a tracés, pas ceux du village déjà bâti
-			var C: Dictionary = Jeu.home.chemins
-			var given: Dictionary = Db.village.chemins
-			return C.keys().filter(func(k: String) -> bool: return int(C[k]) != Terrain.ERASER and int(given.get(k, -1)) != int(C[k])).size()
+			return Voirie.own(Jeu.home)      # seulement ceux que le joueur a tracés
 		"maison":
 			return int(Jeu.home.maison.niveau)
 		"meilleur_ami":
@@ -295,7 +292,7 @@ static func reputation() -> Dictionary:
 		"habitants": mini(100, 10 + Residents.count() * 18),
 		"decor": mini(120, w.poses.size()) + mini(60, kinds * 2),
 		"nature": mini(60, w.fleurs.size() / 5) + mini(40, w.arbres.size() / 3),
-		"chemins": mini(50, maxi(0, w.chemins.size() - Db.village.chemins.size()) / 12) + mini(20, w.ponts.size() * 10),
+		"chemins": mini(50, Voirie.own(w) / 12) + mini(20, w.ponts.size() * 10),
 		"amitie": mini(100, Db.habitants.keys().reduce(func(a: int, h: String) -> int: return a + Jeu.hearts(h), 0) * 2),
 		"maison": int(w.maison.niveau) * 5,
 	}

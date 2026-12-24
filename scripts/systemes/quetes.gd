@@ -5,7 +5,7 @@ extends RefCounted
 ## Une quête se nomme « genre:nom » : pierre, pas:hache, bat:musee, travaux:boutique, maison:3, mission:grisou_1, parler:grisou, niveau.
 
 
-const ORDRE := ["boutique", "garage", "port", "couture", "musee", "mairie", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "bibliotheque", "gare", "kiosque"]
+const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "bibliotheque", "gare", "kiosque"]
 
 
 static func todo() -> Array:

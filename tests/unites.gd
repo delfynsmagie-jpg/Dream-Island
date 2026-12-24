@@ -2,7 +2,6 @@ extends Node
 ## Tests sans affichage : données, sauvegarde, sac, dialogues, quête, horloge et accès de l'île.
 ## godot --headless --path . res://tests/unites.tscn
 
-const Vitrine := preload("res://tests/vitrine.gd")
 
 var ok := 0
 var ko := 0
@@ -1151,10 +1150,12 @@ func t_vehicules() -> void:
 		check("%s : modele" % id, Modeles.mesh("vehicules", id) != null and (id == "roller" or Modeles.mesh("vehicules", id + "_roue") != null))
 	Jeu.state.songes = 5000
 	check("trop tot au niveau 1", Vehicules.buy("trottinette", 0) != "" and Vehicules.owned().is_empty())
-	Jeu.state.eclats = Jeu.threshold(2)
-	check("achat au niveau 2", Vehicules.buy("trottinette", 3) == "" and Vehicules.current() == "trottinette" and Vehicules.color_of("trottinette") == 3)
+	for id: String in Db.vehicules:
+		check("%s : ni donne ni tout de suite (%d piecettes, niveau %d)" % [id, Db.vehicules[id].prix, Db.vehicules[id].niv], int(Db.vehicules[id].prix) >= 500 and int(Db.vehicules[id].niv) >= 4)
+	Jeu.state.eclats = Jeu.threshold(int(Db.vehicules.trottinette.niv))
+	check("achat au bon niveau", Vehicules.buy("trottinette", 3) == "" and Vehicules.current() == "trottinette" and Vehicules.color_of("trottinette") == 3)
 	check("prix juste", int(Jeu.state.songes) == 5000 - int(Db.vehicules.trottinette.prix))
-	check("le velo attend le niveau 3", Vehicules.buy("velo", 0) != "")
+	check("le velo attend encore", Vehicules.buy("velo", 0) != "")
 	check("repeindre", Vehicules.buy("trottinette", 1) == "" and Vehicules.color_of("trottinette") == 1)
 	check("meme couleur : rien a payer", Vehicules.buy("trottinette", 1) != "")
 	Jeu.state.songes = 5

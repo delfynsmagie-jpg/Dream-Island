@@ -2,7 +2,6 @@ extends Node
 ## Images de présentation pour le magasin d'applications : vraies vues du jeu, sur l'île modèle, en qualité Ultra.
 ## xvfb-run … godot --path . --resolution 1920x1080 res://tools/dev/boutique.tscn -- dossier=/tmp/boutique [seules=1,3]
 
-const Vitrine := preload("res://tests/vitrine.gd")
 
 var main: Main
 var out := "/tmp/boutique"

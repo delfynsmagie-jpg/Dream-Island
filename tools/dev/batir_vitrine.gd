@@ -1,20 +1,20 @@
 extends Node
-## Dessine le village de « l'île vitrine » en respectant les vraies règles de pose, puis l'enregistre dans data/vitrine.json.
+## Meuble « l'île terminée » : le village et ses rues (data/village.json), cinq maisons de villageois, un grand potager et du
+## décor partout, en respectant les vraies règles de pose. Résultat : data/vitrine.json. À relancer après batir_village.
 ## godot --headless --path . res://tools/dev/batir_vitrine.tscn
 
 const PLAN := [
-	["mairie", -3.6, -5.8, 0.0, 0], ["boutique", -2.4, 8.4, 270.0, 0], ["cafe", -2.4, 16.6, 270.0, 0], ["jardinerie", -16.4, 9.6, 90.0, 0], ["couture", -16.6, 17.4, 90.0, 0],
-	["port", -3.6, 24.6, 270.0, 0], ["atelier", -27.4, 4.6, 67.5, 0], ["bibliotheque", -28.0, 14.4, 67.5, 0], ["salle_fetes", 17.6, -8.6, 337.5, 0], ["loisirs", 30.0, 3.6, 270.0, 0],
-	["musee", 18.0, 14.0, 337.5, 0], ["kiosque", 28.0, 17.0, 0.0, 0], ["gare", 14.0, -28.6, 0.0, 0],
-	["garage", 43.0, -2.6, 0.0, 0], ["chez_caramel", 50.6, -4.0, 337.5, 0], ["chez_praline", 50.0, 9.0, 270.0, 0], ["chez_truffe", 42.0, 12.6, 180.0, 0],
-	["chez_sirius", -47.6, 1.0, 22.5, 0], ["chez_colvert", -50.6, 10.6, 90.0, 0],
+	["chez_caramel", 53.6, -1.2, 0.0, 0], ["chez_truffe", 60.4, -0.8, 0.0, 0], ["chez_praline", -44.0, 0.4, 0.0, 0], ["chez_sirius", -37.4, 2.6, 0.0, 0], ["chez_colvert", -51.6, 4.6, 45.0, 0],
 ]
-const CROSS := Vector2(-9.0, 2.6)
-const CAMP := Vector2(17.4, 3.2)
 
 var W := {}
 var wm: WalkMap
 var D: IslandData
+var world: IslandWorld
+var walk: WalkMap
+var batiments: Batiments
+var terrain: Terrain
+var garden := Prairie.new()
 var po: Poses
 var ba: Batiments
 var na: Nature
@@ -22,13 +22,18 @@ var te: Terrain
 var rng := RandomNumberGenerator.new()
 
 
+class Prairie:
+	func covers(_x: float, _z: float) -> bool:
+		return false
+
+
 func _ready() -> void:
 	rng.seed = 12
 	Jeu.state = Jeu.new_state()
 	Jeu.state.eclats = Jeu.threshold(30)
 	Clock.day = 40
-	Jeu.state.world = Monde.nouveau(2026, true)
-	Jeu.state.world.nom = "Île vitrine"
+	Jeu.state.world = Monde.nouveau(2026)
+	Jeu.state.world.nom = "L'île terminée"
 	_mount()
 	for p in PLAN:
 		_build(p)
@@ -48,7 +53,7 @@ func _ready() -> void:
 		var t := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
 		if not wm.connected(ba.threshold("maison"), t):
 			print("INACCESSIBLE ", b)
-	var f := FileAccess.open("res://tests/vitrine.json", FileAccess.WRITE)
+	var f := FileAccess.open("res://data/vitrine.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(w))
 	f.close()
 	get_tree().quit()
@@ -88,7 +93,7 @@ func _mount() -> void:
 	ba.load_world()
 	po.load_store(Jeu.monde.poses)
 	po.reserved = ba.reserved() + pl.keep_clear()
-	W = {"places": pl}
+	W = {"places": pl, "world": w}
 
 
 func _reserve() -> void:
@@ -152,46 +157,16 @@ func _undo(gone: Array) -> void:
 # --- chemins --------------------------------------------------------------------------------------------
 
 func _roads() -> void:
-	## De chaque porte au chemin le plus proche.
-	for b in Jeu.monde.batiments:
-		if b == "maison":
-			continue
-		var o: Dictionary = Jeu.monde.batiments[b]
-		var s := Batiments.threshold_of(o.b)
-		var at := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
-		var goals := [CROSS, CAMP, Vector2(-9.4, 14.0), Vector2(-9.2, 24.0), Vector2(-17.6, -28.6), Vector2(-27.0, -10.0), Vector2(44.0, 6.0), Vector2(-44.0, 8.0)]
-		var best := PackedVector2Array()
-		var bl := 1e9
-		for g in goals:
-			var path := wm.find_path(at, g)
-			if path.is_empty():
-				continue
-			var l := at.distance_to(path[0])
-			for i in path.size() - 1:
-				l += path[i].distance_to(path[i + 1])
-			if l < bl:
-				bl = l
-				best = path
-		_paint(at, best, 1 if b in ["mairie", "boutique", "cafe", "musee"] else (4 if b == "gare" else 0))
-	# petite place pavée devant la mairie
-	var m := ba.threshold("mairie")
-	for r in [0.0, 0.7, 1.4, 2.0]:
-		for k in 12:
-			te.paint(m + Vector2(0, 1.2) + Vector2.from_angle(k * TAU / 12.0) * r, 1, 0.8)
-
-
-func _paint(from: Vector2, path: PackedVector2Array, style: int) -> void:
-	var cur := from
-	te.paint(cur, style, 1.05)
-	for q in path:
-		var n := maxi(1, ceili(cur.distance_to(q) / 0.35))
-		for k in range(1, n + 1):
-			var p := cur.lerp(q, float(k) / n)
-			if D.zone(p.x, p.y) == IslandData.Zone.CHEMIN and int(te.style_at(p)) < 0:
-				return
-			_sweep(p, 0.95)
-			te.paint(p, style, 0.85)
-		cur = q
+	## Les rues viennent du plan du village ; les maisons des villageois reçoivent leur allée, comme en jeu.
+	world = W.world
+	walk = wm
+	batiments = ba
+	terrain = te
+	var r := Voirie.refresh(self, Jeu.monde)
+	for p: Vector2 in r.trace:
+		_sweep(p, 0.95)
+	for id: String in Voirie.lonely(D, Jeu.monde):
+		print("SANS CHEMIN ", id)
 
 
 func _sweep(p: Vector2, r: float) -> void:
@@ -208,8 +183,8 @@ func _garden() -> void:
 	## Derrière la jardinerie : quatre planches de légumes à tous les stades.
 	var crops := ["tomate", "carotte", "salade", "fraise", "mais", "ble", "courge", "pomme_de_terre"]
 	var n := 0
-	for x in [-24, -23, -21, -20]:
-		for z in range(6, 14):
+	for x in [-26, -25, -23, -22]:
+		for z in range(4, 12):
 			var p := Vector2(x, z)
 			for l in [["arbres", "arbre", 1.0], ["buissons", "buisson", 1.1], ["rochers", "rocher", 1.1]]:
 				for id in Jeu.monde[l[0]].keys():
@@ -219,7 +194,7 @@ func _garden() -> void:
 			if D.zone(p.x, p.y) != IslandData.Zone.HERBE or ba.covers(p.x, p.y, 0.75) or wm.hit(p, Vector2(0.46, 0.46), 0.0) != WalkMap.NONE or D.slope(p.x, p.y) > 0.5:
 				continue
 			_sweep(p, 0.85)
-			var kind: String = crops[(z - 6 + (4 if x < -22 else 0)) % 8]
+			var kind: String = crops[(z - 4 + (4 if x < -24 else 0)) % 8]
 			var g: float = float(Db.cultures[kind].jours) * float([1.0, 1.0, 0.5, 0.0, 1.0][n % 5])
 			Jeu.monde.champs["%d,%d" % [x, z]] = {"c": kind, "g": g, "j": 1, "e": 3}
 			n += 1
@@ -267,7 +242,7 @@ func _around(b: String, items: Array) -> void:
 
 
 func _decor() -> void:
-	_around("mairie", [["fontaine", 0.0, 6.6, 0], ["banc", -2.6, 5.4, 60], ["banc", 2.6, 5.4, -60], ["lampadaire", -3.4, 3.8, 0], ["lampadaire", 3.4, 3.8, 180], ["jardiniere", -1.9, 3.1, 0, 1], ["jardiniere", 1.9, 3.1, 0, 1], ["haie", -4.2, 1.5, 90], ["haie", -4.2, 0.4, 90], ["haie", 4.2, 1.5, 90], ["haie", 4.2, 0.4, 90], ["mat_drapeau", -5.6, 4.8, 0], ["horloge_place", 5.6, 5.6, 0]])
+	_around("mairie", [["jardiniere", -1.9, 3.1, 0, 1], ["jardiniere", 1.9, 3.1, 0, 1], ["haie", -4.2, 1.5, 90], ["haie", -4.2, 0.4, 90], ["haie", 4.2, 1.5, 90], ["haie", 4.2, 0.4, 90], ["mat_drapeau", -5.6, 4.8, 0]])
 	_around("boutique", [["caisse", 2.4, 2.9, 12], ["tonneau", -2.4, 2.9, 0], ["etal", 3.4, 4.4, -20, 1], ["lanterne_sol", -1.2, 3.2, 0], ["pancarte", -3.2, 3.6, 15], ["pot_fleurs", 1.4, 2.9, 0, 2], ["cabine_telephone", 4.8, 2.2, 0]])
 	_around("cafe", [["table_mediterraneen", 2.4, 4.0, 0], ["chaise_mediterraneen", 1.6, 4.0, 90], ["chaise_mediterraneen", 3.2, 4.0, -90], ["table_mediterraneen", -2.6, 4.2, 0, 1], ["chaise_mediterraneen", -3.4, 4.2, 90, 1], ["chaise_mediterraneen", -1.8, 4.2, -90, 1], ["lampions", 0.0, 5.6, 0], ["corbeille_fruits", 3.8, 2.8, 0], ["barbecue", -4.2, 2.6, 30], ["velo_fleuri", 5.4, 3.2, 70], ["chariot_glaces", -5.6, 5.2, 30]])
 	_around("jardinerie", [["brouette", 3.2, 3.4, 40], ["epouvantail", -4.6, 5.0, 0], ["puits", 4.2, 4.6, 0], ["jardiniere", -1.8, 3.0, 0, 2], ["pot_soleil", 1.4, 2.9, 0], ["arche_fleurie", 0.0, 4.6, 0], ["nichoir", -3.6, 3.2, 0], ["serre", -6.6, 3.4, 20], ["ruche", 6.4, 3.0, -20], ["botte_foin", 5.6, 6.4, 30], ["charrette", -6.4, 7.0, 60]])
@@ -291,11 +266,9 @@ func _decor() -> void:
 			["phare", 34.0, 21.0, 0.0, 0], ["cabine_plage", 27.4, 25.6, 20.0, 0], ["cabine_plage", 26.0, 26.4, 20.0, 1], ["chateau_sable", 30.2, 29.4, 0.0, 0], ["ballon_plage", 28.6, 29.8, 0.0, 0], ["planche_surf", 28.2, 26.8, 30.0, 1],
 			["tente_camping", 20.4, 30.2, 60.0, 0], ["voile_ombrage", -36.0, 18.6, 80.0, 0], ["piscine", -33.4, 19.4, 0.0, 1]]:
 		_put(q[0], q[1], q[2], q[3], q[4], 4.0)
-	# le long du chemin de la plage
-	for z in [6.5, 12.5, 19.5]:
-		_put("lampadaire", -11.4, z, 90.0)
-	for z in [9.0, 15.0, 21.0]:
-		_put("banc", -11.6, z, 90.0)
+	# de belles parcelles au bout de la rue du Marché, serre comprise
+	for q in [["parcelle_serre", -29.0, 14.0, 0.0], ["parcelle_noire", -25.4, 14.0, 0.0], ["parcelle_goutte", -25.4, 17.4, 0.0], ["parcelle_bac", -29.0, 17.6, 0.0]]:
+		_put(q[0], q[1], q[2], q[3], 0, 4.0)
 
 
 func _flowerbeds() -> void:

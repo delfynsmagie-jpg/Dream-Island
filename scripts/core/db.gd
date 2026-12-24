@@ -22,7 +22,8 @@ var missions := {}                   ## histoires des habitants, demandes et obj
 var succes := {}
 var objectifs := {}                  ## petites idées du jour et de la semaine
 var collections := {}
-var village := {}                    ## place des magasins sur une île neuve
+var village := {}                    ## place des magasins et tracé des rues sur une île neuve
+var village_avant := {}              ## l'ancien plan (0.8.1 à 0.9), pour reconnaître ce qui en vient dans une partie commencée
 var livres := {}                     ## livres de la bibliothèque
 var cultures := {}                   ## légumes : jours de croissance, récolte, saisons préférées
 var niveaux := []
@@ -47,6 +48,7 @@ func reload() -> void:
 	dialogues = read_json("res://data/dialogues.json")
 	ile = read_json("res://data/ile.json")
 	village = read_json("res://data/village.json")
+	village_avant = read_json("res://data/village_avant.json")
 	fleurs = read_json("res://data/fleurs.json")
 	batiments = read_json("res://data/batiments.json")
 	batiments.merge(more.batiments)

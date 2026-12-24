@@ -6,12 +6,15 @@ signal start_new
 signal resume
 signal settings
 signal local
+signal showcase
 
 var _logo: TextureRect
 var _box: VBoxContainer
 var _gear: Bouton
 var _ver: Label
 var _new: Bouton                     ## une version plus récente existe
+var _done: Bouton                    ## l'île terminée, pour le créateur seulement
+var _taps: Array[int] = []
 var _open := 0.0
 var _want := true
 var _t := 0.0
@@ -63,7 +66,12 @@ func _ready() -> void:
 	_ver = Style.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 20, Color(1, 1, 1, 0.85), Style.F_FORT)
 	_ver.add_theme_color_override("font_outline_color", Color(0.18, 0.14, 0.36, 0.55))
 	_ver.add_theme_constant_override("outline_size", 6)
+	_ver.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_ver.mouse_filter = MOUSE_FILTER_STOP
+	_ver.gui_input.connect(_on_version)
 	add_child(_ver)
+	if Settings.get_v("createur"):
+		_add_showcase()
 	_new = Bouton.pill("Nouvelle version", Style.MENTHE, "telecharger", 25)
 	_new.name = "NouvelleVersion"
 	_new.sound = "ui_ouvrir"
@@ -78,6 +86,33 @@ func _ready() -> void:
 	if m.due():
 		m.answered.connect(func(_ok: bool) -> void: _tell_version())
 		m.ask()
+
+
+func _add_showcase() -> void:
+	_done = Bouton.pill("Île terminée", Color(Style.CREME, 0.92), "eclat", 24)
+	_done.name = "IleTerminee"
+	_done.sound = "ui_valider"
+	_done.pressed.connect(func() -> void: _leave(showcase))
+	add_child(_done)
+
+
+func _on_version(e: InputEvent) -> void:
+	## Cinq touchers sur le numéro de version : le créateur du jeu donne son code, une seule fois par téléphone.
+	if not (e is InputEventMouseButton and e.is_pressed()) or Settings.get_v("createur"):
+		return
+	var now := Time.get_ticks_msec()
+	_taps = _taps.filter(func(t: int) -> bool: return now - t < 4000)
+	_taps.append(now)
+	if _taps.size() < 5:
+		return
+	_taps.clear()
+	var p := SaisiePanel.new("Code du créateur", "", "Ton code", 12)
+	p.check = func(t: String) -> String: return "" if Vitrine.opens(t) else "Ce n'est pas le bon code"
+	p.written.connect(func(_t: String) -> void:
+		Settings.set_v("createur", true)
+		_add_showcase()
+		_layout())
+	add_child(p)
 
 
 func _tell_version() -> void:
@@ -115,7 +150,11 @@ func _layout() -> void:
 	_box.size = Vector2(lw, bh)
 	_box.position = Vector2(cx - lw * 0.5, minf(top + maxf(0.0, (size.y - m.w - 24.0 - top - bh) * 0.5), size.y - m.w - 24.0 - bh))
 	_gear.position = Vector2(size.x - m.z - 88, m.y)
-	_ver.position = Vector2(m.x, size.y - m.w - 22)
+	_ver.size = Vector2(230, 70)         # plus haut que le texte : cinq touchers de suite tombent juste
+	_ver.position = Vector2(m.x, size.y - m.w + 4 - _ver.size.y)
+	if _done:
+		_done.size = _done.custom_minimum_size
+		_done.position = Vector2(size.x - m.z - _done.size.x, size.y - m.w - _done.size.y)
 	_new.size = _new.custom_minimum_size
 	_new.position = Vector2(_gear.position.x - 18.0 - _new.size.x, m.y + (88.0 - _new.size.y) * 0.5)
 

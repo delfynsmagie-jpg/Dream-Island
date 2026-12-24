@@ -249,6 +249,9 @@ func _build_systems() -> void:
 		s.setup(self)
 
 
+var tidied := 0                      ## magasins déplacés par le dernier rangement du village, -1 s'il a fallu y renoncer
+
+
 func load_island() -> void:
 	## (Re)construit tout ce que contient l'île affichée : sol, végétation, bâtiments, objets, ramassage.
 	for s in systems:
@@ -273,6 +276,17 @@ func load_island() -> void:
 			outside.reserved = reserved_spots()
 			if Jeu.state.started and Jeu.flag("rencontre_aubin"):
 				Courrier.deliver("aubin", "Le village est ouvert !", Courrier.fill("{nom},\n\nTous les magasins sont là : tu n'as plus à les construire. Chacun a son enseigne, tu ne peux pas te tromper.\n\nMon bureau est à la mairie, tout près de chez toi. C'est là que l'on demande à agrandir sa maison, ou à en bâtir une pour un villageois. Passe me voir, de 7 h à 22 h.\n\nPour savoir quoi faire, touche la ligne des quêtes, en haut à gauche. Et si un bâtiment te gêne, tu peux le déplacer.\n\nAubin"))
+		match String(Jeu.monde.get("a_faire", "")):
+			"ranger":
+				Jeu.monde.erase("a_faire")
+				tidied = Village.ranger(self)
+				if tidied < 0:               # impossible sans rien enfermer : l'île d'avant, avec ses allées
+					await load_island()
+					return
+				outside.reserved = reserved_spots()
+			"relier":
+				Jeu.monde.erase("a_faire")
+				Village.relier(self)
 	for s in systems:
 		s.load_world()
 	pickups.refresh()
@@ -475,6 +489,7 @@ func _show_title() -> void:
 	t.start_new.connect(_create)
 	t.settings.connect(_open_settings)
 	t.local.connect(_open_friends)
+	t.showcase.connect(_visit_showcase)
 	layer.add_child(t)
 	panel = t
 	if _then != "":
@@ -511,6 +526,27 @@ func _resume() -> void:
 		return
 	await _enter_play(true)
 	await _frames(2)
+	await voile.open()
+	_start_controls()
+
+
+func _visit_showcase() -> void:
+	## L'île terminée, pour le créateur seulement : tout y est construit et ouvert. Rien ne s'y enregistre, aucune partie ne bouge.
+	Son.play("quete", -8.0)
+	await voile.close()
+	mode = Mode.CINEMATIQUE
+	panel = null
+	var me := [Jeu.state.name, Jeu.state.look] if Jeu.has_save else []
+	Jeu.use_slot(Vitrine.SLOT)
+	Vitrine.prepare()
+	if not me.is_empty():
+		Jeu.state.name = me[0]
+		Jeu.state.look = (me[1] as Dictionary).duplicate(true)
+	Clock.day = int(Jeu.state.day)
+	Clock.hour = float(Jeu.state.hour)
+	await _enter_play(false)
+	await _frames(2)
+	await voile.say("Ton île, terminée. Promène-toi : rien ne s'enregistre ici.", 1.8)
 	await voile.open()
 	_start_controls()
 
@@ -1972,6 +2008,9 @@ func _open_settings() -> void:
 
 func _open_friends(page := "") -> void:
 	## Multijoueur local : depuis le titre ou depuis le jeu.
+	if Vitrine.here():
+		hud.toast("Cette île n'est que pour toi", Style.icon("ile"))
+		return
 	if not Settings.get_v("multi"):
 		var no := Question.new("Multijoueur local", "Il est fermé pour l'instant. Il se rouvre dans Réglages, Famille.", "Réglages", "Fermer")
 		no.answered.connect(func(ok: bool) -> void:

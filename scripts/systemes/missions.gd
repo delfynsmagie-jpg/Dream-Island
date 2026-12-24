@@ -171,9 +171,7 @@ static func progress(id: String) -> Array:
 						n += 1
 				out.append([Style.icon("meuble" if g[k][0] == "assise_dehors" else "ampoule"), "Sièges dehors" if g[k][0] == "assise_dehors" else "Lumières dehors", mini(n, int(g[k][1])), int(g[k][1])])
 			"chemin":
-				var n := 0
-				for c in Jeu.home.chemins:
-					n += 1 if int(Jeu.home.chemins[c]) != Terrain.ERASER else 0
+				var n := Voirie.own(Jeu.home)
 				out.append([Style.icon("chemin"), "Chemin tracé", mini(n, int(g[k])), int(g[k])])
 			"decor":
 				var n := 0

@@ -80,12 +80,12 @@ const PAS := {
 const CHAPITRES := [
 	["outils", "Premiers outils", "marteau", ["lampadaire", 2], ["hache", "bois", "pioche", "roche"]],
 	["boutique", "La Boutique de Grisou", "boutique", ["banc", 2], ["voir_boutique", "vendre", "meuble", "poser"]],
-	["garage", "Tout ce qui roule", "velo", ["borne_etoile", 2], ["voir_garage", "vehicule", "rouler"]],
 	["port", "L'appel de la mer", "ancre", ["telescope", 1], ["voir_port", "canne", "poisson", "achat_port"]],
 	["couture", "Du fil et des boutons", "cintre", ["miroir_pied", 1], ["voir_couture", "vetement", "tenue"]],
 	["musee", "Les trésors de Quasar", "musee", ["globe", 1], ["voir_musee", "filet", "insecte", "pelle", "fouille", "don"]],
 	["maison", "Une maison à toi", "maison", ["horloge_pied", 1], ["maison", "meubler"]],
 	["voisin", "Un voisin de plus", "tete", ["table_pique_nique", 1], ["voisin", "maison_voisin"]],
+	["garage", "Tout ce qui roule", "velo", ["borne_etoile", 2], ["voir_garage", "vehicule", "rouler"]],
 	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],

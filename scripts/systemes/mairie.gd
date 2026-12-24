@@ -57,6 +57,8 @@ func menu(who: String) -> Array:
 	if who != "aubin" or not main.batiments.opened("mairie"):
 		return []
 	var out := [{"t": "Les affaires de l'île", "vers": "action:mairie"}]
+	if _may_tidy() and Village.astray():
+		out.append({"t": "Peux-tu ranger le village ?", "vers": "action:ranger"})
 	if main.inside and main.room.lieu == "mairie" and not Jeu.away():
 		out.push_front({"t": "Je voudrais agrandir ma maison", "vers": "action:agrandir"})
 		if not Residents.homeless().is_empty():
@@ -71,6 +73,12 @@ func dialogue(n: String) -> bool:
 	if n.begins_with("batir:"):
 		main.residents._place_house.call_deferred(n.trim_prefix("batir:"))
 		return true
+	if n == "ranger":
+		main.dlg._open({"id": "ranger", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": "J'ai mon plan ! Les magasins reprennent leur place le long des rues. Ce que tu as posé, planté ou bâti ne bouge pas. J'y vais ?", "expr": "content", "anim": "nod", "choix": [{"t": "Oui, range tout", "vers": "action:ranger:oui"}, {"t": "Pas aujourd'hui"}]}}})
+		return true
+	if n == "ranger:oui":
+		_tidy_soon.call_deferred()
+		return true
 	if n == "agrandir":
 		main.dlg._open(_house_talk())
 		return true
@@ -83,6 +91,15 @@ func dialogue(n: String) -> bool:
 		return false
 	main.dialogue_panel(_panel(), "Je range tout ça dans le bon tiroir. Enfin, dans un tiroir.")
 	return true
+
+
+func _tidy_soon() -> void:
+	## Dès que la conversation est refermée.
+	for k in 200:
+		if main.mode == Main.Mode.JEU and not main._busy:
+			break
+		await get_tree().process_frame
+	tidy("ranger")
 
 
 func _homes_talk() -> Dictionary:
@@ -187,6 +204,73 @@ func tick(_delta: float) -> void:
 	if on != _sky.enabled:
 		_sky.enabled = on
 		main.refresh_action()
+	_ask -= _delta
+	if _ask <= 0.0:
+		_ask = 2.0
+		if int(Jeu.state.world.get("plan", Village.PLAN)) < Village.PLAN and Jeu.flag("rencontre_aubin") and _may_tidy() and main.mode == Main.Mode.JEU and not main._busy and not main.inside and not main.player.swimming and not main.news.busy():
+			_offer_streets()
+
+
+# --- les rues du village -------------------------------------------------------------------------------------------------------
+
+var _ask := 5.0
+
+
+func _may_tidy() -> bool:
+	## Chez soi, et sans ami sur l'île : tout le village va bouger d'un coup.
+	return not Jeu.away() and not Jeu.creative() and (main.share.role == "" or main.share.role == "hote" and main.share.friends.is_empty())
+
+
+func _offer_streets() -> void:
+	## Une partie commencée avant les rues : le joueur choisit. Rien de ce qu'il a fait ne bouge, dans les deux cas.
+	var q := Question.new("De vraies rues pour ton village", "Aubin a dessiné un plan : des rues pavées, une place, et les magasins bien alignés le long. Tes meubles, tes plantations, ta maison et celles des villageois restent où ils sont.", "Ranger le village", "Garder ma disposition")
+	q.answered.connect(func(ok: bool) -> void:
+		tidy.call_deferred("ranger" if ok else "relier"))
+	main._open_panel(q)
+
+
+func tidy(what: String) -> void:
+	## Refait l'île derrière un voile : « ranger » déplace les magasins, « relier » ne fait que tracer les allées.
+	if not _may_tidy() or main._busy:
+		return
+	main.mode = Main.Mode.CINEMATIQUE
+	main._busy = true
+	main.player.locked = true
+	main.player.stop_path()
+	if main.player.sitting:
+		main._stand_up()
+	Clock.running = false
+	main.hud.set_visible_hud(false)
+	main.voile.aim(Vector2(0.5, 0.5))
+	await main.voile.close(0.6)
+	if main.inside:
+		main._leave_room_now()
+	Jeu.state.world["a_faire"] = what
+	main.tidied = 0
+	await main.load_island()
+	var at := main.batiments.threshold("maison")
+	if main.walk.blocked(at, 0.2):
+		at = Vector2(main.walk.nearest_free(at))
+	main.player.teleport(at, Vector2(0, 1))
+	main.cam.clear_shot(true)
+	main.cam.yaw = 0.0
+	main.cam.dist = CameraRig.WALK + 3.0
+	main.cam.snap()
+	main.folk.place_all()
+	main.chantier._undo.clear()          # on n'annule pas un geste d'avant le grand rangement
+	main._refresh_goal()
+	Son.play("marteau", -4.0)
+	main.save()
+	await main.voile.open(0.9)
+	main._busy = false
+	main._start_controls()
+	main.refresh_action()
+	if what == "ranger" and main.tidied >= 0:
+		main.news.push("Le village a ses rues", Style.icon("chemin"), [[Style.icon("boutique"), "Chaque porte est reliée à la place"], [Style.icon("sac"), "Ce qui poussait sur les rues est dans ta réserve"]], Style.MENTHE, 6.0)
+	elif what == "ranger":
+		main.hud.toast("Ton île est trop bien remplie pour déplacer les magasins : chacun a reçu son chemin", Style.icon("chemin"))
+	else:
+		main.hud.toast("Chaque porte a son chemin", Style.icon("chemin"))
 
 
 func _process(delta: float) -> void:

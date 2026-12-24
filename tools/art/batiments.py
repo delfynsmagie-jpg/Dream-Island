@@ -235,14 +235,55 @@ def couture():
     return ms, dict(taille=[rx + 0.12, rz + 0.12], lum=[[0.95, 1.36, rz + 0.30]])
 
 
+def fanion(x, y, z, zone=3, c=None, s=1.0):
+    """Hampe doree et petit fanion a deux pointes."""
+    return [Tu([(x, y, z), (x, y + 0.95 * s, z)], 0.020, 0, GOLD, 6, n=2), Sp(0.045, 0.045, 0.045, x, y + 0.97 * s, z, 0, GOLD, 8, 6), Ex([(0, 0), (0.50 * s, 0.03), (0.40 * s, 0.14 * s), (0.50 * s, 0.25 * s), (0, 0.28 * s)], 0.016, x + 0.015, y + 0.62 * s, z, zone, c, bevel=0.004)]
+
+
+def tourelle(x, z, y=2.72):
+    """Tourelle d'angle, coiffee de son propre petit haut-de-forme."""
+    pierre = H("#E9E2D8"); ms = [La([(0.52, 0), (0.54, 0.05), (0.50, 0.42), (0.44, 0.48)], x, 0, z, 0, STONE_D, 18), La([(0.43, 0.40), (0.42, y - 0.30), (0.44, y - 0.22), (0.50, y - 0.10), (0.50, y), (0, y + 0.01)], x, 0, z, 2, seg=18)]
+    for q in (0.95, y - 0.36): ms.append(La([(0.42, 0), (0.465, 0.02), (0.465, 0.07), (0.42, 0.09)], x, q, z, 0, GOLD if q > 1 else pierre, 18))
+    # deux fenetres hautes, allumees la nuit
+    for a in (0, 90 if x > 0 else -90):
+        M = T(x, 0, z) @ Ry(a); ms += [Ex(arch_poly(0.30, 0.66), 0.05, 0, 0, 0, 0, pierre, 0.012, M=M @ T(0, 1.25, 0.415)), Ex(arch_poly(0.20, 0.54), 0.05, 0, 0, 0, 0, H("#9ED8EE"), 0.006, glow=0.9, M=M @ T(0, 1.30, 0.435)), Tu([(0, 1.32, 0.468), (0, 1.80, 0.468)], 0.012, 0, WHITE, 4, n=2, )]
+        ms[-1].transform(M)
+    ms += [La([(0.36, 0.0), (0.70, 0.02), (0.74, 0.06), (0.70, 0.10), (0.40, 0.09)], x, y + 0.02, z, 1, seg=20), La([(0.40, 0), (0.385, 0.34), (0.42, 0.80), (0.40, 0.84), (0, 0.86)], x, y + 0.10, z, 1, seg=20), La([(0.40, 0), (0.425, 0.02), (0.42, 0.20), (0.395, 0.22)], x, y + 0.12, z, 3, seg=20)]
+    return ms + fanion(x, y + 0.94, z, 3)
+
+
 def mairie():
-    rx, rz, h = 3.05, 2.40, 2.55; ms = corps(rx, rz, h, fen=((-34, 12), (34, 13)), seed=19) + fenetre(-62, rx, rz, 1.30, 0.32, False) + fenetre(62, rx, rz, 1.30, 0.32, False)
-    k = 0.70; hat = [bord(rx * k, rz * k, 1.35, 0.0, 0.16, 0.0, 2, -0.10), La([(1.0, 0.0), (0.97, 0.9), (0.99, 1.8), (1.07, 2.55), (1.04, 2.64), (0, 2.68)], 0, 0, 0, 1, seg=36, rx=rx * k, rz=rz * k), La([(1.055, 0), (1.085, 0.035), (1.05, 0.07)], 0, 2.56, 0, 1, seg=36, rx=rx * k, rz=rz * k), ruban(rx * k, rz * k, 0.10, 0.50, 3)]
-    zf = rz * k * 1.0; clk = [La([(0, 0), (0.52, 0), (0.52, 0.06), (0, 0.07)], 0, 0, 0, 0, CREAM, 28, glow=0.55), La([(0.50, 0), (0.60, 0.05), (0.50, 0.12)], 0, 0, 0, 0, GOLD, 28)] + [Sp(0.032, 0.02, 0.032, np.sin(a) * 0.42, 0.075, np.cos(a) * 0.42, 0, H("#5B4A7A"), 6, 4) for a in np.linspace(0, 2 * PI, 13)[:-1]]
-    hat += incline(clk, T(0, 1.42, zf - 0.02) @ Rx(90)); info = dict(horloge=[0, h + 1.42, zf + 0.09])
-    ms += [bord(rx * 0.98, rz * 0.98, 0.42, h - 0.04, 0.16, 0.0, 2, 0.10, zone=1), dome(rx * 0.99, rz * 0.99, 0.55, h - 0.02, e=2.4)] + incline(hat, T(0, h + 0.42, 0)); coiffe(ms[-len(hat) - 2:-len(hat)], rx, rz, T(0, 0, 0), h + 0.1, h + 0.6)
-    ms += [Tu([(-1.55, 0, rz + 0.55), (-1.55, 3.0, rz + 0.55)], 0.035, 0, H("#F3EDE4"), 7, n=2), Sp(0.07, 0.07, 0.07, -1.55, 3.04, rz + 0.55, 0, GOLD, 8, 6), Ex([(0, 0), (0.82, 0.03), (0.70, 0.25), (0.84, 0.48), (0, 0.50)], 0.02, -1.53, 2.42, rz + 0.55, 3, bevel=0.004), St(0.13, -1.18, 2.67, rz + 0.567, 0, GOLD, 0.012)]
-    info.update(taille=[rx + 0.12, rz + 0.12], lum=[[0.95, 1.36, rz + 0.30], [0, h + 1.85, zf + 0.7]]); info["horloge"][1] += 0.42; return ms, info
+    """La maison de tous : perron et tapis rouge, balcon d'honneur sur colonnes, deux tourelles, et le grand haut-de-forme a horloge."""
+    rx, rz, h = 3.02, 2.38, 2.55; pierre = H("#F3EDE4"); zb = rz + 0.42
+    ms = corps(rx, rz, h, fen=((-31, 12), (31, 13)), seed=19, degs=(118, -118, 152, -152, 180))
+    # perron et tapis
+    ms += [B(2.70, 0.10, 1.30, 0, -0.05, rz + 0.52, 0, STONE_D, r=0.045), B(2.36, 0.10, 1.02, 0, 0.01, rz + 0.40, 0, pierre, r=0.04), B(0.86, 0.022, 1.06, 0, 0.108, rz + 0.41, 0, H("#C9485B"), r=0.008), B(0.98, 0.016, 1.06, 0, 0.106, rz + 0.405, 0, GOLD, r=0.006)]
+    # colonnes et balcon d'honneur
+    for x in (-1.06, 1.06): ms += [La([(0.17, 0), (0.17, 0.08), (0.115, 0.14), (0.10, 1.0), (0.11, 1.86), (0.17, 1.96), (0.17, 2.06), (0, 2.06)], x, 0.08, rz + 0.70, 0, pierre, 14), La([(0.112, 0), (0.135, 0.02), (0.112, 0.04)], x, 0.62, rz + 0.70, 0, GOLD, 14)]
+    ms += [B(2.62, 0.15, 0.98, 0, 2.13, zb, 0, pierre, r=0.04), B(2.70, 0.05, 1.04, 0, 2.26, zb, 0, GOLD, r=0.02)]
+    zf = zb + 0.44; rail = [(-1.25, 2.72, rz - 0.02), (-1.25, 2.72, zf), (1.25, 2.72, zf), (1.25, 2.72, rz - 0.02)]
+    ms += [Tu(rail[k:k + 2], 0.042, 0, GOLD, 7, n=2) for k in range(3)] + [Sp(0.075, 0.075, 0.075, x, 2.76, zf, 0, GOLD, 9, 6) for x in (-1.25, 1.25)]
+    bal = [(0.045, 0), (0.030, 0.06), (0.058, 0.17), (0.028, 0.29), (0.040, 0.40)]
+    ms += [La(bal, x, 2.30, zf, 0, pierre, 8) for x in np.linspace(-1.25, 1.25, 12)] + [La(bal, s * 1.25, 2.30, z, 0, pierre, 8) for s in (-1, 1) for z in np.linspace(rz + 0.14, zf - 0.22, 3)]
+    # draperie au bord du balcon : festons aux couleurs de la mairie
+    for k in range(5):
+        x0 = -1.18 + k * 0.472; q = np.linspace(0, PI, 9); ms.append(Ex([(x0, 0), *[(x0 + 0.236 - 0.236 * np.cos(t), -0.17 * np.sin(t)) for t in q], (x0 + 0.472, 0)], 0.022, 0, 2.18, zf + 0.075, 3 if k % 2 == 0 else 1, bevel=0.005))
+    ms += [Sp(0.040, 0.040, 0.030, -1.18 + k * 0.472, 2.18, zf + 0.09, 0, GOLD, 8, 5) for k in range(6)]
+    # les deux tourelles d'angle
+    for s in (-1, 1): ms += tourelle(s * 2.56, rz - 0.40)
+    # le grand chapeau : bord dore, ruban etoile, blason et laurier sous l'horloge
+    k = 0.70; hat = [bord(rx * k, rz * k, 1.30, 0.0, 0.16, 0.0, 2, -0.10), La([(1.0, 0.0), (0.97, 0.9), (0.99, 1.8), (1.07, 2.55), (1.04, 2.64), (0, 2.68)], 0, 0, 0, 1, seg=36, rx=rx * k, rz=rz * k), ruban(rx * k, rz * k, 0.10, 0.54, 3)]
+    hat += [La([(1.055, 0), (1.095, 0.045), (1.05, 0.09)], 0, 2.54, 0, 0, GOLD, 36, rx=rx * k, rz=rz * k)] + [La([(1.0, 0), (1.045, 0.025), (1.0, 0.05)], 0, y, 0, 0, GOLD, 36, rx=rx * k, rz=rz * k) for y in (0.08, 0.64)]
+    for a in np.linspace(0, 2 * PI, 13)[1:-1]: hat.append(St(0.13, 0, 0.37, rz * k * 1.0 + 0.055, 0, CREAM, 0.03, M=np.eye(4))); hat[-1].transform(Ry(np.degrees(a)) @ S(1, 1, 1)); hat[-1].v[:, 0] *= rx / rz
+    zc = rz * k; clk = [La([(0, 0), (0.60, 0), (0.60, 0.06), (0, 0.07)], 0, 0, 0, 0, CREAM, 30, glow=0.55), La([(0.58, 0), (0.71, 0.06), (0.58, 0.14)], 0, 0, 0, 0, GOLD, 30)] + [Sp(0.036, 0.02, 0.036, np.sin(a) * 0.48, 0.075, np.cos(a) * 0.48, 0, H("#5B4A7A"), 6, 4) for a in np.linspace(0, 2 * PI, 13)[:-1]]
+    hat += incline(clk, T(0, 1.62, zc + 0.045) @ Rx(93))      # penche un peu, comme le chapeau qui s'evase
+    for s in (-1, 1):
+        for q in range(8): a = np.radians(-80 + q * 20); r = 0.84; hat.append(leaf(0.30, 0.070, T(s * r * np.cos(a), 1.62 + r * np.sin(a), zc + 0.055 - 0.16 * np.cos(a) ** 2 + 0.03 * np.sin(a)) @ Rz(np.degrees(a) + 68 if s > 0 else 112 - np.degrees(a)) @ Rx(90), GOLD, 0))
+    hat += [Ex([(-0.30, 0.28), (0.30, 0.28), (0.30, -0.06), (0.17, -0.26), (0, -0.36), (-0.17, -0.26), (-0.30, -0.06)], 0.07, 0, 0.42, zc + 0.10, 0, GOLD, bevel=0.02), Ex([(-0.24, 0.22), (0.24, 0.22), (0.24, -0.04), (0.14, -0.21), (0, -0.29), (-0.14, -0.21), (-0.24, -0.04)], 0.05, 0, 0.42, zc + 0.145, 1, bevel=0.01), St(0.15, 0, 0.42, zc + 0.185, 0, CREAM, 0.03)]
+    hat += [La([(0.20, 0), (0.16, 0.06), (0.06, 0.12), (0.05, 0.22), (0, 0.24)], 0, 2.66, 0, 0, GOLD, 14), St(0.24, 0, 3.06, 0, 0, GOLD, 0.07, glow=0.5)]
+    info = dict(horloge=[0, h + 0.42 + 1.62, zc + 0.155]); toit = [bord(rx * 0.98, rz * 0.98, 0.40, h - 0.04, 0.16, 0.0, 2, 0.10, zone=1), dome(rx * 0.99, rz * 0.99, 0.55, h - 0.02, e=2.4)]
+    coiffe(toit, rx, rz, T(0, 0, 0), h + 0.1, h + 0.6); ms += toit + incline(hat, T(0, h + 0.42, 0))
+    info.update(taille=[3.17, 2.52], lum=[[0.95, 1.50, rz + 0.62], [0, h + 2.05, zc + 0.7]], porte=[0, rz + 0.2], seuil=[0, rz + 1.42], colonnes=[[x, rz + 0.70] for x in (-1.06, 1.06)]); return ms, info
 
 
 def salle_fetes():
@@ -358,7 +399,7 @@ COULEURS = dict(
     musee=[["#E8D6B4", "#EDE6F2", "#6E5FA8"], ["#DCC79C", "#E6F0F4", "#B5654A"], ["#F1E6CC", "#F4EADF", "#3E8E86"]],
     cafe=[["#FFFFFF", "#F9D9B8", "#D9705A"], ["#FFFFFF", "#DDEBD2", "#4F9A78"], ["#FFFFFF", "#FBE3E8", "#8F7EE6"]],
     couture=[["#F3A9C0", "#FFF3F0", "#8F7EE6"], ["#BBD7F2", "#FFF6E8", "#F08A7A"], ["#E9DCF7", "#FFF0F2", "#D9709A"]],
-    mairie=[["#3F4C8C", "#FFF3DE", "#E9B44C"], ["#5A4632", "#FBEBD3", "#C8553D"], ["#4B4A5E", "#E9F1F4", "#6CC9AD"]],
+    mairie=[["#1F7A6C", "#FFF6E4", "#C9485B"], ["#5A4632", "#FBEBD3", "#C8553D"], ["#4B4A5E", "#E9F1F4", "#6CC9AD"], ["#3F4C8C", "#FFF3DE", "#E9B44C"]],
     salle_fetes=[["#8F7EE6", "#FFF0E6", "#FF8D78"], ["#FF8DA6", "#FFF6DC", "#6CC9AD"], ["#5FB6D6", "#FFEFF3", "#FFD166"]],
     loisirs=[["#FFFFFF", "#FFF3DE", "#D9584F"], ["#FFFFFF", "#E6F3F7", "#3F6EA8"], ["#FFFFFF", "#F0F5DF", "#E9A23C"]],
     bibliotheque=[["#4A3F6B", "#F6E9D2", "#E9B44C"], ["#3E5A4C", "#F3E6D3", "#D9705A"], ["#6B3F4A", "#F4EADF", "#F0C25A"]],
@@ -373,7 +414,7 @@ def ombre(rx, rz, h, ht, top):
     ms = [wall_shell(rx - 0.04, rz - 0.04, [(0, -0.1), (0, h)], seg=16)]; m = lathe([(1.0, 0), (0.98, ht * 0.4), (top, ht), (0, ht)], 14, rx=rx * 1.02, rz=rz * 1.02); m.translate(0, h, 0); return merge([z2(x) for x in ms + [m]], "objet")
 
 
-OMBRES = dict(boutique=(3.0, 2.4, 2.2, 1.1, 0.5), jardinerie=(2.9, 2.35, 2.2, 1.6, 0.6), port=(2.9, 2.35, 2.2, 1.4, 0.6), atelier=(2.85, 2.3, 2.3, 1.7, 0.4), musee=(3.4, 2.6, 2.6, 2.0, 0.3), cafe=(2.9, 2.5, 2.3, 2.2, 0.5), couture=(2.75, 2.2, 2.3, 1.3, 0.6), mairie=(2.6, 2.1, 2.6, 3.1, 0.85), salle_fetes=(3.2, 2.5, 2.3, 3.9, 0.05), loisirs=(3.1, 2.45, 2.3, 1.9, 0.2), bibliotheque=(2.95, 2.35, 2.5, 1.0, 0.9), gare=(3.5, 2.15, 2.4, 1.45, 0.9), kiosque=(0.1, 0.1, 2.4, 0.1, 0.5))
+OMBRES = dict(boutique=(3.0, 2.4, 2.2, 1.1, 0.5), jardinerie=(2.9, 2.35, 2.2, 1.6, 0.6), port=(2.9, 2.35, 2.2, 1.4, 0.6), atelier=(2.85, 2.3, 2.3, 1.7, 0.4), musee=(3.4, 2.6, 2.6, 2.0, 0.3), cafe=(2.9, 2.5, 2.3, 2.2, 0.5), couture=(2.75, 2.2, 2.3, 1.3, 0.6), mairie=(2.95, 2.3, 2.7, 3.0, 0.80), salle_fetes=(3.2, 2.5, 2.3, 3.9, 0.05), loisirs=(3.1, 2.45, 2.3, 1.9, 0.2), bibliotheque=(2.95, 2.35, 2.5, 1.0, 0.9), gare=(3.5, 2.15, 2.4, 1.45, 0.9), kiosque=(0.1, 0.1, 2.4, 0.1, 0.5))
 
 
 def main(only=None):

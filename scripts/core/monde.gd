@@ -69,6 +69,7 @@ static func creative(graine: int) -> Dictionary:
 	## Une île nue : le relief, l'eau, l'herbe, et rien d'autre. Tout reste à construire.
 	var w := vide(graine)
 	w["creatif"] = 1
+	w["plan"] = Village.PLAN
 	w["nom"] = "L'île créative"
 	# les sentiers d'origine menaient à des maisons : ici, l'herbe les recouvre
 	var n := int(Db.ile.n)
@@ -96,6 +97,9 @@ static func _village(w: Dictionary) -> void:
 		w.batiments[b] = {"b": b, "x": V.batiments[b][0], "z": V.batiments[b][1], "r": V.batiments[b][2], "v": 0, "j": 0}
 	for k: String in V.chemins:
 		w.chemins[k] = int(V.chemins[k])
+	for m: Array in V.mobilier:
+		w.poses[poser(w.poses, w, m[0], m[1], m[2], m[3], int(m[4]))]["fixe"] = 1
+	w["plan"] = Village.PLAN
 
 
 static func agrandir(w: Dictionary) -> void:

@@ -169,7 +169,7 @@ func _slab_node(s: Vector2i) -> Node3D:
 func style_at(p: Vector2) -> int:
 	## Style peint à cet endroit, -1 si rien n'a été peint.
 	var c := node_at(p)
-	return int(Jeu.monde.chemins.get("%d,%d" % [c.x, c.y], -1))
+	return Voirie.style(int(Jeu.monde.chemins.get("%d,%d" % [c.x, c.y], -1)))
 
 
 func paint(p: Vector2, style: int, radius: float) -> Dictionary:
@@ -198,6 +198,12 @@ func paint(p: Vector2, style: int, radius: float) -> Dictionary:
 	if not before.is_empty():
 		_repaint(Rect2i(c - Vector2i(r + 1, r + 1), Vector2i(r * 2 + 3, r * 2 + 3)))
 	return before
+
+
+func can_pave(c: Vector2i) -> bool:
+	## Un chemin peut-il passer par ce point de grille ?
+	var k := c.y * data.n + c.x
+	return _zones[k] in [IslandData.Zone.HERBE, IslandData.Zone.CHEMIN, IslandData.Zone.SABLE] and data.heights[k] >= 0.2 and data.water[k] <= IslandData.SEC
 
 
 func set_cell(key: String, style: int) -> void:
@@ -234,6 +240,7 @@ func _repaint(r: Rect2i) -> void:
 func _mark(c: Vector2i, style: int) -> void:
 	if _zones[c.y * data.n + c.x] in [IslandData.Zone.EAU, IslandData.Zone.ROCHE]:
 		return                           # le chemin attend sous l'eau ou contre la falaise
+	style = Voirie.style(style)         # une allée tracée par le jeu se dessine comme une autre
 	var g := float(style + 1) * 8.0 / 255.0
 	for dx in [-1, 0, 1]:
 		for dy in [-1, 0, 1]:

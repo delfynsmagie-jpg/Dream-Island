@@ -3,7 +3,6 @@ extends Node
 ## aller à pied jusqu'à chaque chose que l'on peut toucher. Sans image : godot --headless --path . res://tests/controle.tscn
 ## Options : graines=1,2,3 jours=3 vitrine=1
 
-const Vitrine := preload("res://tests/vitrine.gd")
 const CROWN := {"palmier": 1.5}
 
 var main: Main

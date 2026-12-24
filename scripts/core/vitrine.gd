@@ -1,6 +1,26 @@
+class_name Vitrine
 extends RefCounted
-## L'île des essais : tout y est débloqué et construit. Elle sert aux tests et aux outils, jamais au jeu publié
-## (l'ancienne « île modèle » de l'écran titre, retirée en 0.8.1).
+## L'île terminée : tout y est débloqué et construit. Elle sert aux tests, aux outils, et au créateur du jeu, qui la visite
+## depuis l'écran titre pour voir ce qui a changé. Personne d'autre ne voit ce bouton : il apparaît seulement sur un téléphone
+## où le code du créateur a été tapé (cinq touchers sur le numéro de version). Le code n'est pas ici, seulement son empreinte.
+## La visite n'enregistre rien et ne touche à aucune partie.
+
+const SLOT := "_vitrine"
+const EMPREINTE := "3834a0aa69d14868921dc628f1743a9b706615c3a934d1f0336f1d6969b12211"
+const TOURS := 4000
+
+
+static func opens(code: String) -> bool:
+	## Est-ce le bon code ? Les espaces, les tirets et les minuscules ne comptent pas.
+	var h := "island-crossing|" + code.to_upper().replace(" ", "").replace("-", "")
+	for i in TOURS:
+		h = h.sha256_text()
+	return h == EMPREINTE
+
+
+static func here() -> bool:
+	return Jeu.slot == SLOT
+
 
 ## pièces meublées : objet, x, z, angle, couleur, hauteur (au mur)
 const PIECES := {
@@ -23,7 +43,7 @@ static func prepare() -> void:
 	s.created = Time.get_datetime_string_from_system()
 	s.name = "Alix"
 	s.look = Avatar.default_look().merged({"skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3, "top": ["robe", 0], "hat": ["couronne", 0], "shoes": ["bottes", 0]}, true)
-	s.world = Db.read_json("res://tests/vitrine.json")
+	s.world = Db.read_json("res://data/vitrine.json")
 	Jeu._whole_numbers(s.world)
 	Jeu._fill(s.world, Monde.vide(1))
 	Monde.parceller(s.world)

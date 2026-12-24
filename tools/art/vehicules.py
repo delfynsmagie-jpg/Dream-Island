@@ -136,10 +136,10 @@ VAR = {
     "skateboard": [["#F2A33D", "#FFF3DE", "#5FB3C9"], ["#8F7EE6", "#FFFFFF", "#F7E08A"], ["#63B98D", "#FFF3DE", "#F2849A"], ["#F2726F", "#FFFFFF", "#FFE8A0"], ["#5E8FD6", "#FFFFFF", "#FFB35C"], ["#3E3A56", "#FFFFFF", "#F2849A"]],
 }
 FICHES = {
-    "skateboard": dict(nom="Skateboard", article="le", prix=220, niv=2, v=5.4, acc=5.0, frein=2.6, tour=3.4, h=0.0856, desc="Une planche, quatre roues, et beaucoup de confiance."),
-    "roller": dict(nom="Rollers", article="les", prix=260, niv=2, v=5.7, acc=4.4, frein=2.4, tour=3.8, h=0.052, desc="Une paire. Le deuxième n'est pas en option."),
-    "trottinette": dict(nom="Trottinette", article="la", prix=320, niv=2, v=6.2, acc=4.6, frein=3.0, tour=3.0, h=0.0885, desc="Elle tient debout toute seule. Toi aussi, normalement."),
-    "velo": dict(nom="Vélo", article="le", prix=520, niv=3, v=7.4, acc=4.0, frein=3.2, tour=2.5, h=0.0, desc="Panier fleuri compris. Les fleurs changent d'avis au printemps."),
+    "skateboard": dict(nom="Skateboard", article="le", prix=500, niv=4, v=5.4, acc=5.0, frein=2.6, tour=3.4, h=0.0856, desc="Une planche, quatre roues, et beaucoup de confiance."),
+    "roller": dict(nom="Rollers", article="les", prix=650, niv=5, v=5.7, acc=4.4, frein=2.4, tour=3.8, h=0.052, desc="Une paire. Le deuxième n'est pas en option."),
+    "trottinette": dict(nom="Trottinette", article="la", prix=900, niv=6, v=6.2, acc=4.6, frein=3.0, tour=3.0, h=0.0885, desc="Elle tient debout toute seule. Toi aussi, normalement."),
+    "velo": dict(nom="Vélo", article="le", prix=1400, niv=8, v=7.4, acc=4.0, frein=3.2, tour=2.5, h=0.0, desc="Panier fleuri compris. Les fleurs changent d'avis au printemps."),
 }
 
 if __name__ == "__main__":

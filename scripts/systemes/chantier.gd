@@ -743,8 +743,10 @@ func confirm() -> bool:
 		id = Monde.numero(Jeu.monde) if ghost.genre != "batiment" else String(ghost.item)
 	_note(list, id)
 	var rec := {}
+	_was = {}
 	if not fresh:
 		rec = src[id].duplicate(true)
+		_was = src[id].duplicate()
 		area = _grow(area, Vector2(rec.x, rec.z))
 	var riders := {}
 	if ghost.genre == "meuble" and not fresh:
@@ -835,6 +837,8 @@ func confirm() -> bool:
 		Son.play("refus", -6.0)
 		state_changed.emit()
 		return false
+	if ghost.genre == "batiment" and fence.is_empty():
+		picked += _alley(Voirie.door_of({"b": ghost.item, "x": _was.x, "z": _was.z, "r": _was.r}) if not fresh else Vector2.INF)
 	_commit()
 	if picked > 0 and ui:
 		ui.say("%d fleur%s dans ta réserve" % [picked, "s rangées" if picked > 1 else " rangée"], 3.0)
@@ -853,6 +857,28 @@ func confirm() -> bool:
 		Jeu.gain({"batiment": 40, "pont": 15}.get(ghost.genre, 1))
 	_after_confirm(fresh)
 	return true
+
+
+var _was := {}                       ## où se trouvait l'élément que l'on déplace
+
+
+func _alley(old_door: Vector2) -> int:
+	## L'allée suit son bâtiment : l'ancienne s'efface, la nouvelle rejoint la rue la plus proche. Rend les fleurs rangées.
+	if not Voirie.wanted():
+		return 0
+	var r := Voirie.refresh(main, Jeu.monde, old_door)
+	if r.cases.is_empty():
+		return 0
+	var area := Rect2()
+	for k: String in r.cases:
+		if not _cur.chemins.has(k):
+			_cur.chemins[k] = r.cases[k]
+		area = _grow(area, main.terrain.pos_of(main.terrain._ij(k)))
+	var n := 0
+	for p: Vector2 in r.trace:
+		n += _store_flowers(p, Vector2(0.45, 0.45), 0.0)
+	_settle(area, 2.0)
+	return n
 
 
 func _store_flowers(c: Vector2, hf: Vector2, yaw: float) -> int:
@@ -933,10 +959,13 @@ func store_ghost() -> void:
 		elif ghost.genre != "batiment":
 			_note_reserve(item)
 			Jeu.add_stock(item, 1)
+	var ghost_was: String = ghost.genre
 	ghost = {}
 	_node.visible = false
 	_plate.visible = false
 	_settle(area)
+	if ghost_was == "batiment":
+		_alley(Voirie.door_of(o))
 	_commit()
 	Son.play("ranger", -3.0)
 	Jeu.inventory_changed.emit()
