@@ -1597,6 +1597,20 @@ func Eaux_points(e: Eaux) -> Array:
 	return out
 
 
+func t_vitrines() -> void:
+	## Chaque matin, tout est nouveau ; et tout le catalogue finit par passer.
+	for shop: String in ["boutique", "couture", "port", "cafe"]:
+		var seen := {}
+		for d in range(1, 60):
+			var kind := func(x: Dictionary) -> bool: return not String(x.id).begins_with("style:") and x.id not in ["perle_reve", "coquillage_nacre", "bois_flotte", "bouteille", "poire", "orange", "peche", "citron", "cerise", "fraise"] and (String(x.id).contains(":") or Db.items[x.id].get("cat", "") != "saison")
+			var a: Array = Commerce.stock(shop, d, 30, "ete", 7).filter(kind).map(func(x: Dictionary) -> String: return x.id)
+			var b: Array = Commerce.stock(shop, d + 1, 30, "ete", 7).filter(kind).map(func(x: Dictionary) -> String: return x.id)
+			check("%s, jour %d : rien de la veille" % [shop, d], a.size() >= 6 and not a.any(func(id: String) -> bool: return id in b))
+			for id: String in a:
+				seen[id] = true
+		print("%s : %d articles differents en deux mois" % [shop, seen.size()])
+
+
 func t_vetements() -> void:
 	var ids := {}
 	for w: Dictionary in Db.wardrobe["items"]:

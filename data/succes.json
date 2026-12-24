@@ -280,7 +280,7 @@
  },
  "cuisine_2": {
   "nom": "Toque étoilée",
-  "desc": "Goûter les 16 plats de l'île.",
+  "desc": "Goûter 16 plats différents.",
   "icone": "manger",
   "mesure": "calc:plats",
   "n": 16,

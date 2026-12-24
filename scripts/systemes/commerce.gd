@@ -37,6 +37,19 @@ static func _pull(r: RandomNumberGenerator, list: Array) -> Variant:
 	return list.pop_at(r.randi_range(0, list.size() - 1))
 
 
+static func deck(tag: String, ids: Array, n: int, day: int, seed_: int) -> Array:
+	## Vitrine qui tourne : tout le catalogue défile avant que rien ne revienne, et jamais deux jours de suite le même article.
+	n = mini(n, maxi(1, ids.size() / 2))
+	if ids.size() <= 1:
+		return ids.duplicate()
+	var key := {}
+	for id: String in ids:
+		key[id] = hash("%d|%s|%s" % [seed_, tag, id])
+	var ring := ids.duplicate()
+	ring.sort_custom(func(a: String, b: String) -> bool: return key[a] < key[b] if key[a] != key[b] else a < b)
+	return range(n).map(func(k: int) -> String: return ring[(day * n + k) % ring.size()])
+
+
 static func stock(shop: String, day: int, level: int, season: String, seed_: int) -> Array:
 	## Articles du jour : [{id, prix, n, promo}, …]. Le même jour donne toujours la même vitrine.
 	var r := _rng("stock " + shop, day, seed_)
@@ -45,15 +58,8 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 		"boutique":
 			var list := Db.items.keys().filter(func(id: String) -> bool:
 				var it: Dictionary = Db.items[id]
-				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat != "saison" and not it.has("exclu"))
-			var cats := {}
-			for tries in 60:
-				if out.size() >= 10 or list.is_empty():
-					break
-				var id: String = _pull(r, list)
-				if int(cats.get(Db.items[id].cat, 0)) >= 2:
-					continue
-				cats[Db.items[id].cat] = int(cats.get(Db.items[id].cat, 0)) + 1
+				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat not in ["saison", "potager"] and not it.has("exclu"))
+			for id: String in deck("boutique", list, 14, day, seed_):
 				out.append(_item(id, 2))
 			if not out.is_empty():
 				# une bonne affaire par jour, au vrai prix barré
@@ -103,9 +109,8 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			for id in ["coquillage_nacre", "bois_flotte", "bouteille"]:
 				out.append(_item(id, 3))
 			var sea := SEA.filter(func(id: String) -> bool: return int(Db.items[id].niv) <= level + 3)
-			for k in 5:
-				if not sea.is_empty():
-					out.append(_item(_pull(r, sea), 1))
+			for id: String in deck("port", sea, 6, day, seed_):
+				out.append(_item(id, 1))
 		"atelier":
 			for m in [["bois", 20], ["caillou", 20], ["argile", 12], ["fibre", 15], ["minerai", 6], ["cristal", 1]]:
 				out.append(_item(m[0], m[1]))
@@ -114,18 +119,15 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 				out.append({"id": t, "prix": 260, "n": 1})
 		"cafe":
 			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat")
-			for k in 5:
-				var id: String = _pull(r, menu)
+			for id: String in deck("cafe", menu, 6, day, seed_):
 				out.append({"id": id, "prix": maxi(30, int(Db.items[id].valeur * 1.6)), "n": 4})
 			var fruits := ["poire", "orange", "peche", "citron", "cerise", "fraise"]
 			for k in 3:
 				out.append(_item(_pull(r, fruits), 5))
 		"couture":
 			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and (not w.has("saison") or w.saison == season))
-			for k in 8:
-				if not list.is_empty():
-					var w: Dictionary = _pull(r, list)
-					out.append({"id": "tenue:" + w.id, "prix": int(w.prix), "n": 1})
+			for id: String in deck("couture", list.map(func(w: Dictionary) -> String: return w.id), 14, day, seed_):
+				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
 		"musee":
 			for id in ["globe", "terrarium", "machine_ecrire", "tableau_ciel"]:
 				out.append(_item(id, 1))
@@ -139,8 +141,8 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			out.append({"id": "poussiere_etoile", "prix": 260, "n": 2})
 			out.append({"id": "cristal", "prix": 180, "n": 3})
 			var deco := NIGHT.duplicate()
-			for k in 4:
-				out.append(_item(_pull(r, deco), 1))
+			for id: String in deck("marche", deco, 6, day, seed_):
+				out.append(_item(id, 1))
 	return out
 
 

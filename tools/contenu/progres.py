@@ -42,7 +42,7 @@ s("chemin_1", "Par ici", "Tracer 150 pas de chemin.", "chemin", "calc:chemins", 
 s("fabrique_1", "Fait maison", "Fabriquer 10 objets.", "marteau", "stat:fabriques", 10, 120)
 s("fabrique_2", "Doigts d'or", "Fabriquer 75 objets.", "marteau", "stat:fabriques", 75, 600, "Doigts d'or")
 s("cuisine_1", "Ça sent bon", "Cuisiner 10 plats.", "manger", "stat:plats", 10, 150)
-s("cuisine_2", "Toque étoilée", "Goûter les 16 plats de l'île.", "manger", "calc:plats", 16, 900, "Toque étoilée")
+s("cuisine_2", "Toque étoilée", "Goûter 16 plats différents.", "manger", "calc:plats", 16, 900, "Toque étoilée")
 s("maison_1", "Chez moi, en mieux", "Agrandir la maison jusqu'au niveau 4.", "cle", "calc:maison", 4, 250)
 s("maison_2", "De la cave au grenier", "Terminer tous les travaux de la maison.", "cle", "calc:maison", 8, 1500, "Propriétaire heureux")
 s("songes_1", "Tirelire", "Gagner 5 000 piécettes en tout.", "songe", "stat:songes_gagnes", 5000, 200)

@@ -59,5 +59,59 @@ add("bob", "hat", "Bob", "Été", "hat_bob", 260, "L'ombre idéale, format de po
 add("lunettes_coeur", "glasses", "Lunettes cœur", "Fantaisie", "acc_lunettes_coeur", 300, "Tout devient un peu plus tendre.", [c("#F2566B", "#FFFFFF", "#FFFFFF"), c("#F2C14E", "#FFFFFF", "#FFFFFF"), c("#8F7EE6", "#FFFFFF", "#FFFFFF")], scale=1.0)
 add("ailes_fee", "bag", "Ailes de libellule", "Fantaisie", "dos_ailes", 1800, "Elles ne volent pas, mais elles y pensent.", [c("#BFE8F2", "#8F7EE6", "#FFFFFF", "etoiles", "#FFFFFF"), c("#FBD3E0", "#F2566B", "#FFFFFF", "etoiles", "#FFFFFF"), c("#FFF1B8", "#F2A03D", "#FFFFFF", "etoiles", "#FFFFFF")])
 
+# --- la grande collection (0.8.2) : quatre palettes par famille, un motif, une coupe
+PAL = {
+    "doux": [("#F7C1D0", "#FFFFFF", "#F2566B"), ("#BFE0F5", "#FFFFFF", "#4F86C6"), ("#CDE8C6", "#FFFFFF", "#4F9258"), ("#E3D3F7", "#FFFFFF", "#8F7EE6")],
+    "vif": [("#F2566B", "#FFF6E8", "#FFD9DE"), ("#2F9FB8", "#FFF6E8", "#CDEFF5"), ("#F2A93B", "#FFF6E8", "#FFEBC2"), ("#4FA06A", "#FFF6E8", "#D3F0D8")],
+    "nuit": [("#2F3460", "#FFD98A", "#FFD98A"), ("#51325E", "#F7C1D0", "#F7C1D0"), ("#25504F", "#BFE8DC", "#BFE8DC"), ("#3A3A46", "#FFFFFF", "#C9C9D8")],
+    "terre": [("#B9724A", "#FFF1D6", "#FFE0B0"), ("#7A5A44", "#F2D9A0", "#F2D9A0"), ("#7F8F54", "#FFF6E0", "#E9EFC0"), ("#D9A95B", "#7A4B2A", "#FFF1CE")],
+    "clair": [("#FFF6E8", "#F2566B", "#F2869A"), ("#FFFFFF", "#33507F", "#7FA6D9"), ("#F6EFE0", "#4FA08F", "#7CC4B4"), ("#FBF3FF", "#8F7EE6", "#B9A5EE")],
+}
+
+
+def lot(mesh, slot, prix, lignes):
+    for id, name, cat, pal, motif, desc in lignes:
+        add(id, slot, name, cat, mesh, prix, desc, [c(a, b, "#FFFFFF", motif, m) if motif else c(a, b, "#FFFFFF") for a, b, m in PAL[pal]])
+
+
+lot("top_tee", "top", 210, [
+    ("tee_coeurs", "T-shirt à cœurs", "Quotidien", "clair", "coeurs", "Il dit tout haut ce que tu penses tout bas."), ("tee_fraises", "T-shirt aux fraises", "Été", "doux", "fraises", "Attention, il donne faim vers seize heures."),
+    ("tee_vagues", "T-shirt des vagues", "Été", "vif", "vagues", "Il monte et il descend, comme la marée."), ("tee_poissons", "T-shirt aux poissons", "Été", "clair", "poissons", "Grisou le regarde beaucoup trop."),
+    ("tee_lune", "T-shirt de lune", "Fantaisie", "nuit", "lunes", "À porter pour regarder le plafond de la nuit."), ("tee_bulles", "T-shirt à bulles", "Sport", "vif", "bulles", "Il pétille quand on court."), ("tee_pois", "T-shirt à pois", "Quotidien", "terre", "pois", "Des pois. Tout simplement des pois.")])
+lot("top_pull", "top", 430, [
+    ("pull_coeurs", "Pull à cœurs", "Hiver", "vif", "coeurs", "Un câlin avec des manches."), ("pull_losanges", "Pull à losanges", "Élégant", "terre", "losanges", "Le préféré des bibliothécaires."),
+    ("pull_zigzag", "Pull des montagnes", "Hiver", "clair", "zigzag", "Trois sommets sur le ventre, zéro effort."), ("pull_feuilles", "Pull d'octobre", "Hiver", "terre", "feuilles", "Il sent un peu le feu de bois."), ("pull_lune", "Pull du veilleur", "Hiver", "nuit", "lunes", "Pour attendre le matin sans avoir froid.")])
+lot("top_sweat", "top", 390, [
+    ("sweat_etoiles", "Sweat étoilé", "Sport", "nuit", "etoiles", "La capuche sert de ciel de secours."), ("sweat_vagues", "Sweat du large", "Sport", "vif", "vagues", "Nérée en a trois. Tous mouillés."), ("sweat_coeurs", "Sweat tendre", "Quotidien", "doux", "coeurs", "Doux dehors, doux dedans."),
+    ("sweat_zigzag", "Sweat éclair", "Sport", "terre", "zigzag", "Samare jure qu'il fait gagner deux secondes."), ("sweat_fraises", "Sweat aux fraises", "Fantaisie", "clair", "fraises", "Les poches sont vides. On a vérifié.")])
+lot("top_chic", "top", 760, [
+    ("costume_losanges", "Costume à losanges", "Élégant", "terre", "losanges", "Il marche déjà comme un monsieur important."), ("costume_fleurs", "Costume de jardin", "Élégant", "doux", "fleurs", "Pour demander quelque chose à une rose."), ("costume_rayures", "Costume rayé", "Élégant", "nuit", "rayures", "Il connaît le directeur. Il est le directeur.")])
+lot("top_salopette", "top", 460, [
+    ("salopette_carreaux", "Salopette à carreaux", "Nature", "terre", "carreaux", "Elle a une poche pour les graines et une pour les idées."), ("salopette_fraises", "Salopette du potager", "Nature", "vif", "fraises", "Les limaces la respectent."), ("salopette_etoiles", "Salopette étoilée", "Fantaisie", "nuit", "etoiles", "Pour jardiner après le coucher du soleil.")])
+lot("top_cire", "top", 620, [
+    ("cire_poissons", "Ciré aux poissons", "Nature", "clair", "poissons", "Eux, la pluie, ça leur va très bien."), ("cire_bulles", "Ciré à bulles", "Nature", "doux", "bulles", "Il attend l'averse avec impatience."), ("manteau_carreaux", "Manteau à carreaux", "Hiver", "terre", "carreaux", "Long, chaud, et un peu détective.")])
+lot("top_robe", "top", 680, [
+    ("robe_coeurs", "Robe à cœurs", "Fantaisie", "vif", "coeurs", "Elle salue avant toi."), ("robe_fraises", "Robe aux fraises", "Été", "clair", "fraises", "À porter loin des abeilles gourmandes."), ("robe_vagues", "Robe de marée", "Été", "doux", "vagues", "L'ourlet revient toutes les six heures."),
+    ("robe_losanges", "Robe d'arlequin", "Fantaisie", "nuit", "losanges", "Elle a déjà un avis sur la fête de ce soir."), ("robe_bulles", "Robe pétillante", "Élégant", "nuit", "bulles", "Faite pour danser près du buffet."), ("robe_tournesol", "Robe des champs", "Nature", "terre", "fleurs", "Le vent la connaît par son prénom.")])
+lot("top_pyjama", "top", 290, [
+    ("pyjama_lunes", "Pyjama de lune", "Fantaisie", "nuit", "lunes", "Il s'endort avant toi."), ("pyjama_nuages", "Pyjama des nuages", "Fantaisie", "doux", "nuages", "Homologué pour les siestes de trois heures."), ("pyjama_poissons", "Pyjama aux poissons", "Fantaisie", "vif", "poissons", "On y compte les sardines au lieu des moutons.")])
+lot("bottom_jogging", "bottom", 220, [("jogging_vagues", "Jogging des vagues", "Sport", "vif", "vagues", "Il court mieux dans le sens du vent."), ("jogging_etoiles", "Jogging étoilé", "Sport", "nuit", "etoiles", "Pour les tours d'île au clair de lune.")])
+lot("bottom_jean", "bottom", 340, [("jean_coeurs", "Jean à cœurs", "Quotidien", "nuit", "coeurs", "Il a été recousu avec affection."), ("pantalon_carreaux", "Pantalon à carreaux", "Élégant", "terre", "carreaux", "Il va avec tout, sauf avec les autres carreaux.")])
+lot("bottom_short", "bottom", 230, [("short_poissons", "Short aux poissons", "Été", "vif", "poissons", "Il sait nager, lui."), ("short_fraises", "Short aux fraises", "Été", "clair", "fraises", "Assis dans l'herbe, il se camoufle."), ("short_zigzag", "Short zigzag", "Sport", "doux", "zigzag", "Il ne marche jamais droit.")])
+lot("bottom_jupe", "bottom", 360, [("jupe_fleurs", "Jupe fleurie", "Été", "doux", "fleurs", "Trois tours, et c'est le printemps."), ("jupe_lunes", "Jupe de minuit", "Élégant", "nuit", "lunes", "Elle brille un tout petit peu. Surtout si on y croit."), ("jupe_losanges", "Jupe à losanges", "Élégant", "vif", "losanges", "Elle a gagné un concours. Elle ne dit pas lequel.")])
+lot("bottom_collant", "bottom", 190, [("collant_coeurs", "Collants à cœurs", "Fantaisie", "vif", "coeurs", "Quarante-deux cœurs par jambe."), ("collant_losanges", "Collants d'arlequin", "Fantaisie", "nuit", "losanges", "Ils dansent même quand tu t'assois."), ("collant_flocons", "Collants tricotés", "Hiver", "clair", "tricot", "Tes genoux t'envoient une carte de remerciement.")])
+lot("shoes_chaussons", "shoes", 170, [("chaussons_coeurs", "Chaussons tendres", "Quotidien", "doux", "coeurs", "Ils connaissent le chemin du canapé.")])
+lot("shoes_baskets", "shoes", 390, [("baskets_vagues", "Baskets des vagues", "Sport", "vif", "vagues", "Elles laissent des traces de sel."), ("baskets_zigzag", "Baskets éclair", "Sport", "nuit", "zigzag", "On les entend arriver après toi.")])
+lot("shoes_bottes", "shoes", 330, [("bottes_poissons", "Bottes aux poissons", "Nature", "vif", "poissons", "Garanties sans fuite, sauf de poissons."), ("bottes_terre", "Bottes de jardin", "Nature", "terre", None, "Elles ont vu plus de boue que de tapis.")])
+lot("shoes_ballerines", "shoes", 360, [("ballerines_fleurs", "Ballerines fleuries", "Élégant", "clair", "fleurs", "Elles marchent sur la pointe des pétales.")])
+lot("hat_bonnet", "hat", 250, [("bonnet_zigzag", "Bonnet des cimes", "Hiver", "vif", "zigzag", "Il garde les idées au chaud."), ("bonnet_coeurs", "Bonnet à cœurs", "Hiver", "doux", "coeurs", "Tricoté pendant une très longue conversation.")])
+lot("hat_casquette", "hat", 240, [("casquette_vagues", "Casquette du large", "Sport", "vif", "vagues", "La visière pointe toujours vers la mer."), ("casquette_etoiles", "Casquette étoilée", "Sport", "nuit", "etoiles", "À l'endroit le jour, à l'envers la nuit.")])
+lot("hat_paille", "hat", 280, [("paille_ruban", "Grand chapeau de paille", "Été", "terre", None, "Son ruban a déjà fait le tour de l'île.")])
+lot("hat_bob", "hat", 260, [("bob_poissons", "Bob aux poissons", "Été", "clair", "poissons", "Le chapeau officiel des bredouilles."), ("bob_fraises", "Bob aux fraises", "Été", "doux", "fraises", "Une guêpe le suit depuis mardi.")])
+lot("hat_beret", "hat", 320, [("beret_pois", "Béret à pois", "Quotidien", "vif", "pois", "Grisou veut le même. Il ne le dira pas.")])
+lot("hat_noeud", "hat", 180, [("noeud_pois", "Nœud à pois", "Fantaisie", "vif", "pois", "Un paquet cadeau, c'est toi.")])
+lot("acc_echarpe", "neck", 260, [("echarpe_zigzag", "Écharpe zigzag", "Hiver", "vif", "zigzag", "Trois tours de cou, zéro courant d'air."), ("echarpe_tricot", "Écharpe de mamie", "Hiver", "terre", "tricot", "Trop longue exprès.")])
+lot("acc_sac_dos", "bag", 420, [("sac_etoiles", "Sac des étoiles", "Quotidien", "nuit", "etoiles", "Il pèse exactement une nuit."), ("sac_coeurs", "Sac à cœurs", "Quotidien", "doux", "coeurs", "Il reste toujours une place pour un goûter.")])
+
 json.dump(W, open(P, "w"), ensure_ascii=False, indent=None, separators=(",", ":"))
 print(len(W["items"]), "vêtements, dont", sum("prix" in i for i in W["items"]), "en boutique")

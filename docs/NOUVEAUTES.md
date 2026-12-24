@@ -2,6 +2,15 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.8.2
+
+- **Un vrai potager** : on achète des parcelles chez Brume (ou on les fabrique) et on les pose où l'on veut. Neuf sortes, du petit carré à la serre où toutes les saisons sont bonnes, jusqu'à la parcelle qui s'arrose seule. « Modeler l'île » ne sert plus qu'au terrain.
+- **21 cultures**, dont 13 nouvelles : radis, petits pois, oignon, haricots, concombre, chou, betterave, poireau, poivron, aubergine, tournesol, pastèque et coton. Les graines s'achètent, ou se trouvent dans les buissons, et de nouvelles arrivent avec les niveaux.
+- **On suit la pousse** : les plants grandissent au fil de la journée ; il faut arroser et parfois arracher les herbes folles. « Mon potager », dans le carnet, dit où en est chaque plant. Rien ne meurt.
+- **La table du jardinier** transforme les récoltes : farine, sucre, coulis, bocaux, tissu, pop-corn. Six nouveaux plats en cuisine.
+- **Les vitrines changent vraiment chaque jour** : plus d'articles, jamais les mêmes deux jours de suite, et 67 nouveaux vêtements chez Boréal.
+- Les anciens carrés de terre deviennent des parcelles que l'on peut déplacer, avec leurs plants.
+
 ## 0.8.1
 
 - **Une page Quêtes** : elle dit quoi faire maintenant, ce qu'il manque (matériaux, piécettes, niveau) et où le trouver. Treize chapitres font découvrir chaque magasin, avec un cadeau à la fin de chacun. Un rappel reste à l'écran, et « Voir sur la carte » montre l'endroit.
