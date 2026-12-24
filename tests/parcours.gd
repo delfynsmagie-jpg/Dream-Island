@@ -1850,74 +1850,167 @@ func e_vie() -> void:
 
 
 func e_potager() -> void:
-	## Bêcher au doigt, semer, arroser, laisser passer les jours, récolter.
+	## Acheter une parcelle, la poser, semer, arroser, désherber, laisser passer les jours, tout récolter, transformer.
 	await wait(playing, 6.0)
+	Clock.hour = 10.0
+	Jeu.state.songes = 2000
+	for g: String in ["graine_salade", "graine_carotte", "graine_ble"]:
+		Jeu.state.reserve[g] = 12
+	main._open_panel(BoutiquePanel.new("jardinerie"))
+	await pause(0.5)
+	await shot("jardinerie_graines")
+	(main.panel as BoutiquePanel).show_tab("parcelles")
+	(main.panel as BoutiquePanel).choose("parcelle_2")
+	await pause(0.4)
+	await shot("jardinerie_parcelles")
+	var had: int = Jeu.stored("parcelle_2")
+	await press_text("Acheter")
+	await check("parcelle achetee", Jeu.stored("parcelle_2") > had)
+	await press_icon("fermer")
+	await wait(playing, 5.0)
 	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, 1))
 	main.cam.yaw = 0.0
 	main.cam.snap()
 	await pause(0.4)
 	await press_icon("construire")
 	await wait(func(): return main.chantier.active, 3.0)
-	await press_text("Modeler l'île")
+	await check("plus de potager dans Modeler l'ile", not ChantierUI.OUT.ile.any(func(d: Array) -> bool: return d[0] in ["champ", "potager"]))
+	await press_icon("champ")
+	await pause(0.4)
+	await press_card("parcelle_2")
 	await pause(0.3)
-	await press_icon("graine")
+	var c0 := Vector2(-21.0, 14.0)
+	for k in 90:
+		if main.chantier.why() == "":
+			break
+		main.chantier._move_to(c0 + Vector2.from_angle(k * 0.7) * (0.6 + k * 0.10))
+	await shot("parcelle_a_poser")
+	await check("elle trouve une place (%s)" % main.chantier.why(), main.chantier.why() == "")
+	await press_node(main.chantier.ui._ok)
 	await pause(0.4)
-	await press_card("champ")
-	await pause(0.2)
-	var s := get_viewport().get_visible_rect().size
-	var n0: int = Jeu.monde.champs.size()
-	touch(s * Vector2(0.38, 0.40), true)
-	for k in 16:
-		move(s * Vector2(0.38 + 0.016 * k, 0.40), Vector2(s.x * 0.016, 0))
-		await pause(0.05)
-	touch(s * Vector2(0.62, 0.40), false)
-	await pause(0.4)
-	await shot("potager_beche")
-	await check("carres beches (%d)" % (Jeu.monde.champs.size() - n0), Jeu.monde.champs.size() >= n0 + 3)
+	main.chantier.drop_ghost()
 	await press_text("Terminer")
 	await wait(playing, 5.0)
-	var k0: String = Jeu.monde.champs.keys()[-1]
-	var i: Interactable = main.garden._acts[k0]
-	await go_near(Vector2(i.pos.x, i.pos.z), 0.6)
-	main.player.stop_path()
-	await wait(func(): return main.current != null and main.current.kind == "champ", 2.0)
-	await act()
+	var id: String = Potager.plots()[-1]
+	var keys := Potager.keys_of(id, "parcelle_2")
+	await check("quatre places a semer", keys.all(func(k: String) -> bool: return main.garden._acts.has(k)))
+	var i: Interactable = main.garden._acts[keys[2]]
+	var by := func() -> void:
+		await go_near(Vector2(i.pos.x, i.pos.z), 0.6)
+		main.player.stop_path()
+		main.player.face_toward(i.pos)
+		refresh_near()
+		await wait(func(): return main.current != null and main.current.kind == "champ", 3.0)
+	await by.call()
+	main.garden._choose_seed(keys[2])
 	await wait(func(): return main.panel is GrainesPanel, 3.0)
+	(main.panel as GrainesPanel).choose("graine_salade")
 	await pause(0.5)
 	await shot("potager_graines")
-	await press(func(b): return b.text.begins_with("Semer") and b.text.contains("carr"), "Semer partout")
+	await press_text("Semer toute la parcelle")
 	await wait(playing, 5.0)
-	var sown: int = Jeu.monde.champs.values().filter(func(r): return r.get("c", "") != "").size()
-	await check("graines semees (%d)" % sown, sown >= 2)
-	refresh_near()
-	await wait(func(): return main.current != null and main.current.label == "Arroser", 3.0)
-	await act()
+	await check("quatre plants semes", keys.all(func(k: String) -> bool: return Potager.rec(k).get("c", "") == "salade"))
+	Jeu.state.outils.append("arrosoir")
+	await by.call()
+	if not Saison.raining():
+		await wait(func(): return main.current != null and main.current.label == "Arroser", 3.0)
+		await act()
+		await pause(0.5)
+		await shot("potager_arrosage")
+		await wait(playing, 5.0)
+		await check("un coup arrose toute la parcelle", keys.all(func(k: String) -> bool: return Potager.wet(Potager.rec(k), Clock.day)))
+	# le plant grandit dans la journée, sans attendre la nuit
+	var g0 := Potager.part(keys[0])
+	Clock.hour = 20.0
+	await check("il grandit au fil de la journee (%d a %d %%)" % [roundi(g0 * 100), roundi(Potager.part(keys[0]) * 100)], Potager.part(keys[0]) > g0)
+	Clock.hour = 10.0
+	# herbes folles
+	for k: String in keys.slice(0, 2):
+		Jeu.monde.champs[k]["h"] = 1
+	main.garden.refresh_all()
+	i = main.garden._acts[keys[0]]
+	await by.call()
+	await shot("potager_herbes")
+	await check("on propose de desherber (%s)" % (main.current.label if main.current else ""), main.current != null and main.current.label == "Désherber")
+	if main.current != null and main.current.label == "Désherber":
+		await act()
+	await wait(playing, 5.0)
+	await check("herbes arrachees", keys.all(func(k: String) -> bool: return not Potager.rec(k).has("h")))
+	# le carnet
+	main.open_garden(id)
 	await pause(0.5)
-	await shot("potager_arrosage")
+	await shot("carnet_potager")
+	await check("le carnet s'ouvre sur la parcelle", main.panel is PotagerPanel and (main.panel as PotagerPanel).sel == id)
+	(main.panel as PotagerPanel).show_tab("cultures")
+	await pause(0.4)
+	await shot("carnet_cultures")
+	(main.panel as PotagerPanel).show_tab("produits")
+	await pause(0.4)
+	await shot("carnet_produits")
+	await press_icon("fermer")
 	await wait(playing, 5.0)
-	var wet: int = Jeu.monde.champs.values().filter(func(r): return r.get("c", "") != "" and Potager.wet(r, Clock.day)).size()
-	await check("terre arrosee (%d)" % wet, wet >= 1)
-	for d in 6:
-		for r in Jeu.monde.champs.values():
-			if r.get("c", "") != "":
-				r["e"] = Clock.day
+	# deplacer la parcelle garde ses plants ; la ranger rend les graines, annuler remet tout
+	main.chantier.open()
+	await pause(0.3)
+	main.chantier.pick("poses", id)
+	await pause(0.3)
+	await shot("parcelle_soulevee")
+	var seeds: int = Jeu.stored("graine_salade")
+	main.chantier.store_ghost()
+	await check("rangee : quatre graines rendues", Jeu.stored("graine_salade") == seeds + 4 and Potager.rec(keys[0]).is_empty() and not main.garden._acts.has(keys[0]))
+	main.chantier.undo()
+	await check("annuler : tout repousse", Jeu.stored("graine_salade") == seeds and Potager.rec(keys[3]).get("c", "") == "salade" and main.garden._acts.has(keys[3]))
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+	for d in 5:
+		for k: String in keys:
+			Jeu.monde.champs[k]["e"] = Clock.day
 		Clock.hour = 23.0
 		Clock.advance(9.0)
 	await pause(0.5)
-	var ready_: Array = Jeu.monde.champs.keys().filter(func(k): return Potager.ripe(Jeu.monde.champs[k]))
-	await check("legumes murs (%d)" % ready_.size(), ready_.size() >= 1)
-	if not ready_.is_empty():
-		i = main.garden._acts[ready_[0]]
-	await view(Vector2(i.pos.x, i.pos.z + 0.75), 0.3, 5.0)
-	main.player.face_toward(i.pos)
+	await check("quatre salades mures", keys.all(func(k: String) -> bool: return Potager.ripe(Potager.rec(k))))
+	i = main.garden._acts[keys[2]]
+	await by.call()
 	await shot("potager_mur")
-	refresh_near()
-	await wait(func(): return main.current != null and main.current.label == "Récolter", 3.0)
-	var had: int = Jeu.total("@legume") + Jeu.total("fraise")
-	await act()
-	await wait(playing, 4.0)
+	var n0: int = Jeu.total("salade")
+	await press_text("Tout récolter")
+	await wait(playing, 6.0)
 	await pause(0.3)
-	await check("recolte dans le sac", Jeu.total("@legume") + Jeu.total("fraise") > had)
+	await check("tout recolte d'un coup (%d)" % (Jeu.total("salade") - n0), Jeu.total("salade") >= n0 + 8 and keys.all(func(k: String) -> bool: return Potager.rec(k).is_empty()))
+	# toutes les parcelles, plantees
+	var kinds := Db.items.keys().filter(Potager.is_plot)
+	var crops := Db.cultures.keys()
+	var at := Vector2(-52.0, 4.0)
+	var made := 0
+	for kind: String in kinds:
+		for t in 200:
+			var q := at + Vector2.from_angle(t * 0.7) * t * 0.09
+			if main.outside.check(kind, q.x, q.y, 0.0) == "":
+				var nid := main.outside.add({"i": kind, "x": snappedf(q.x, 0.01), "z": snappedf(q.y, 0.01), "r": 0.0})
+				for k: String in Potager.keys_of(nid, kind):
+					var c: String = crops[made % crops.size()]
+					Jeu.monde.champs[k] = {"c": c, "g": float(Db.cultures[c].jours) * [1.0, 0.5, 1.0][made % 3], "j": 1, "e": Clock.day}
+					made += 1
+				main.outside.refresh(nid)
+				break
+	await check("les neuf parcelles se posent", Potager.plots().size() >= kinds.size() + 1)
+	await view(at + Vector2(0, 5), 0.0, 12.0, 0.6)
+	await pause(1.0)
+	await shot("parcelles_toutes")
+	await view(at + Vector2(3, 3), 0.8, 7.0, 0.5)
+	await pause(0.8)
+	await shot("parcelles_pres")
+	# la table du jardinier
+	Jeu.add_item("ble", 6, true)
+	main._open_craft("conserve")
+	await pause(0.5)
+	(main.panel as EtabliPanel).choose("farine")
+	await pause(0.3)
+	await shot("table_jardinier")
+	await press_text("Transformer")
+	await check("le ble devient farine", await wait(func(): return Jeu.total("farine") >= 1, 5.0))
+	await press_icon("fermer")
+	await wait(playing, 5.0)
 
 
 func refresh_near() -> void:

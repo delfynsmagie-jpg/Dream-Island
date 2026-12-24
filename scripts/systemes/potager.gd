@@ -383,15 +383,15 @@ func refresh(k: String) -> void:
 	if st == 3:
 		i.label = "Récolter"
 		i.icon = "main"
-		i.priority = 1
+		i.priority = 2
 	elif r.has("h"):
 		i.label = "Désherber"
 		i.icon = "feuille"
-		i.priority = 1
+		i.priority = 2
 	elif not wet_now:
 		i.label = "Arroser"
 		i.icon = "arrosoir"
-		i.priority = 1
+		i.priority = 2
 	else:
 		var d := days_left(r, Saison.of(), p)
 		i.label = "%s : %d %%, encore %d jour%s" % [cu.nom, roundi(g * 100.0), d, "s" if d > 1 else ""]
@@ -412,8 +412,7 @@ static func soil_mesh() -> ArrayMesh:
 	var n := 13
 	var y := func(u: float, v: float) -> float:
 		var e := maxf(absf(u), absf(v)) * 2.0
-		var corner := maxf(0.0, Vector2(maxf(absf(u) - 0.36, 0.0), maxf(absf(v) - 0.36, 0.0)).length() - 0.10)
-		return 0.050 + 0.026 * cos(u * TAU * 3.0) - 0.085 * smoothstep(0.80, 1.0, e) - corner * 1.2
+		return 0.050 + 0.026 * cos(u * TAU * 3.0) - 0.018 * smoothstep(0.80, 1.0, e)      # les carrés se touchent : pas d'herbe entre deux plants
 	for j in n:
 		for i in n:
 			var u := float(i) / (n - 1) - 0.5
@@ -423,7 +422,7 @@ static func soil_mesh() -> ArrayMesh:
 			var nz: float = (y.call(u, v - e) - y.call(u, v + e)) / (2.0 * e)
 			st.set_normal(Vector3(nx, 1.0, nz).normalized())
 			st.set_color(Color(1, 1, 1, 0.5 + 0.5 * cos(u * TAU * 3.0)))
-			st.add_vertex(Vector3(u * 0.99, y.call(u, v), v * 0.99))
+			st.add_vertex(Vector3(u * 1.01, y.call(u, v), v * 1.01))
 	for j in n - 1:
 		for i in n - 1:
 			var a := j * n + i

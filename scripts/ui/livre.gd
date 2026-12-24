@@ -132,7 +132,8 @@ func refresh() -> void:
 			c.empty = true
 		else:
 			var id: String = e.id
-			c.tex = e.get("tex")
+			if e.has("tex"):
+				c.tex = e.tex             # une ligne large a déjà choisi son image
 			c.count = int(e.get("n", 0))
 			c.dim = e.get("verrou", false)
 			c.shadow = e.get("ombre", false)

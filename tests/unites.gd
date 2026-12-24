@@ -1280,7 +1280,7 @@ func t_missions() -> void:
 func t_potager() -> void:
 	for c in Db.cultures:
 		check("culture %s : graine et recolte" % c, Db.items.has("graine_" + c) and Db.items.has(c) and Db.items["graine_" + c].culture == c)
-		check("culture %s : modeles" % c, Modeles.mesh("cultures", c + "_jeune") != null and Modeles.mesh("cultures", c + "_mur") != null)
+		check("culture %s : modeles" % c, Potager.mesh_of(c, 0.5) != null and Potager.mesh_of(c, 1.0) != null)
 		check("culture %s : rentable" % c, int(Db.items[c].valeur) * int(Db.cultures[c].n[0]) > int(Db.items["graine_" + c].valeur))
 	var r := {"c": "tomate", "g": 0.0, "j": 8, "e": 8}
 	check("terre humide le jour meme", Potager.wet(r, 8) and not Potager.wet(r, 9))
@@ -1303,6 +1303,32 @@ func t_potager() -> void:
 	check("recolte entre %d et %d" % [lo, hi], lo == 2 and hi == 5)
 	check("main verte : un de plus", Potager.yield_of(r, "hiver", 3, true) == Potager.yield_of(r, "hiver", 3) + 1)
 	check("terre vide", Potager.stage({}) == 0 and Potager.stage({"e": 3}) == 0)
+	# parcelles : terre noire, serre, bac, goutte-à-goutte
+	for id: String in Db.items:
+		if Potager.is_plot(id):
+			var keys := Potager.keys_of("n1", id)
+			var hf := Poses.half_of(Db.items[id])
+			check("%s : %d plants dans ses bords" % [id, keys.size()], keys.size() == Potager.size_of(id) and range(keys.size()).all(func(n: int) -> bool: return absf(Potager.local_of(id, n).x) < hf.x and absf(Potager.local_of(id, n).z) < hf.y))
+	check("la serre ignore l'hiver", Potager.pace({"c": "tomate"}, "hiver", {"abri": 1}) == 1.0 and Potager.pace({"c": "tomate"}, "hiver") == 0.5)
+	check("le bac garde l'eau un jour de plus", Potager.wet({"c": "tomate", "e": 5}, 6, {"eau": 1}) and not Potager.wet({"c": "tomate", "e": 5}, 6))
+	check("le goutte-a-goutte arrose seul", Potager.wet({"c": "tomate"}, 6, {"arrose": 1}))
+	check("les herbes folles ralentissent", Potager.pace({"c": "tomate", "h": 1}, "ete") == 0.5)
+	check("terre noire : un de plus", Potager.yield_of(r, "ete", 4, false, {"riche": 1}) == Potager.yield_of(r, "ete", 4) + 1)
+	check("jamais d'herbes pres d'un epouvantail", range(300).all(func(d: int) -> bool: return not Potager.weed_tonight("n1:0", d, 1, {}, Vector2.ZERO, [Vector2(3, 0)])))
+	# anciens carrés bêchés
+	var w := Monde.nouveau(3)
+	for x in 4:
+		for z in 3:
+			w.champs["%d,%d" % [x, z]] = {"c": "ble", "g": float(x + z * 4), "j": 1} if x > 0 else {}
+	w.champs["9,9"] = {"c": "salade", "g": 1.0, "j": 1}
+	var n_ := Monde.parceller(w)
+	var good := 0
+	for k: String in w.champs:
+		var o: Dictionary = w.poses[Potager.owner(k)]
+		var l := Poses.local2(Vector2(o.x, o.z), deg_to_rad(o.r), Potager.local_of(o.i, Potager.rank(k)).x, Potager.local_of(o.i, Potager.rank(k)).z)
+		if w.champs[k].c == "ble" and l.distance_to(Vector2(int(w.champs[k].g) % 4, int(w.champs[k].g) / 4)) < 0.01 or w.champs[k].c == "salade" and l.distance_to(Vector2(9, 9)) < 0.01:
+			good += 1
+	check("anciens carres : %d parcelles, chaque plant a sa place (%d)" % [n_, good], good == 10 and w.champs.size() == 10)
 	check("croisement des tulipes", Potager.cross("tulipe", 1, 0) == 4 and Potager.cross("tulipe", 3, 4) == 6 and Potager.cross("tulipe", 1, 3) == -1)
 	for f in Db.fleurs:
 		check("fleur %s : deux saisons au moins" % f, Db.fleurs[f].saisons.size() >= 2)
@@ -2104,7 +2130,7 @@ func t_quetes() -> void:
 			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
 			seen[s] = true
 			var where: String = Guide.PAS[s][3]
-			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison"] or Village.PLACES.has(where))
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager"] or Village.PLACES.has(where))
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
@@ -2189,7 +2215,7 @@ func t_rustines() -> void:
 	a.relief["120,120"] = 200
 	a.chemins["121,120"] = 2
 	a.eau["122,120"] = 50
-	a.champs["3,4"] = {"c": Db.cultures.keys()[0], "g": 0.5, "j": 2, "e": 3}
+	a.champs["n1001:0"] = {"c": Db.cultures.keys()[0], "g": 0.5, "j": 2, "e": 3}
 	a.pris.rivage.append(12)
 	a.pris.bois["a1"] = 2
 	a.maison.niveau = 2
@@ -2338,8 +2364,8 @@ func t_soins() -> void:
 	check("la retirer, non", not Partage.only_care("poses", "p1", lamp, null))
 	check("en ajouter une, non", not Partage.only_care("poses", "p2", null, seen))
 	var bed := {"c": Db.cultures.keys()[0], "g": 1, "j": 3}
-	check("arroser un semis", Partage.only_care("champs", "4,5", bed, {"c": bed.c, "g": 1.0, "j": 3, "e": 4}))
-	check("arracher un semis, non", not Partage.only_care("champs", "4,5", bed, {}))
+	check("arroser un semis", Partage.only_care("champs", "n1001:0", bed, {"c": bed.c, "g": 1.0, "j": 3, "e": 4}))
+	check("arracher un semis, non", not Partage.only_care("champs", "n1001:0", bed, {}))
 	check("couper un arbre, non", not Partage.only_care("arbres", "a1", {"t": "pommier", "x": 1, "z": 1, "r": 0, "s": 1}, {"t": "pommier", "x": 1, "z": 1, "r": 0, "s": 1.2}))
 
 

@@ -1351,10 +1351,10 @@ func hote_droits() -> void:
 	Jeu.state.reserve["lampadaire"] = 2
 	await _start_state()
 	# un potager à arroser, une lampe à éteindre
+	var plot := main.outside.add({"i": "parcelle_rang", "x": -4.5, "z": 6.0, "r": 0.0})
 	for k in 3:
-		var c := Vector2i(-6 + k, 6)
-		Jeu.monde.champs["%d,%d" % [c.x, c.y]] = {"c": Db.cultures.keys()[0], "g": 0.0, "j": 3}
-		main.garden._put("%d,%d" % [c.x, c.y])
+		Jeu.monde.champs["%s:%d" % [plot, k]] = {"c": "salade", "g": 0.0, "j": 3}
+		main.garden.refresh("%s:%d" % [plot, k])
 	await check("ile ouverte", main.share.open_island())
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
 	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))

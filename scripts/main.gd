@@ -1897,6 +1897,8 @@ func open_quests(tab := "faire", which := "") -> void:
 
 func open_garden(which := "") -> void:
 	## Le carnet du potager : depuis un plant qui pousse, ou depuis le carnet.
+	if panel is PotagerPanel:
+		return
 	if mode == Mode.MENU and panel != null:
 		panel = null
 	elif mode != Mode.JEU or _busy:
