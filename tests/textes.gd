@@ -55,7 +55,7 @@ func _ready() -> void:
 		"carnet": func() -> Panneau: return CarnetPanel.new(), "calendrier": func() -> Panneau: return CalendrierPanel.new(),
 		"collections": func() -> Panneau: return CollectionsPanel.new(), "courrier": func() -> Panneau: return CourrierPanel.new(),
 		"habitants": func() -> Panneau: return HabitantsPanel.new(), "histoires": func() -> Panneau: return HistoiresPanel.new(),
-		"quetes": func() -> Panneau: return QuetesPanel.new(), "quetes_lieux": func() -> Panneau: return QuetesPanel.new("lieux"), "quetes_pas": func() -> Panneau: return QuetesPanel.new("pas"), "plans": func() -> Panneau: return MaisonPanel.new(), "livres": func() -> Panneau: return LivresPanel.new(),
+		"quetes": func() -> Panneau: return QuetesPanel.new(), "quetes_lieux": func() -> Panneau: return QuetesPanel.new("lieux"), "quetes_pas": func() -> Panneau: return QuetesPanel.new("pas"), "potager": func() -> Panneau: return PotagerPanel.new(), "cultures": func() -> Panneau: return PotagerPanel.new("", "cultures"), "produits": func() -> Panneau: return PotagerPanel.new("", "produits"), "conserve": func() -> Panneau: return EtabliPanel.new("conserve"), "plans": func() -> Panneau: return MaisonPanel.new(), "livres": func() -> Panneau: return LivresPanel.new(),
 		"mairie": func() -> Panneau: return MairiePanel.new(), "musee": func() -> Panneau: return MuseePanel.new(),
 		"places": func() -> Panneau: return PlacesPanel.new(main.systems.filter(func(s: Systeme) -> bool: return s is Residents)[0]), "profil": func() -> Panneau: return ProfilPanel.new(),
 		"phrases": func() -> Panneau: return PhrasesPanel.new(main.share), "amis": func() -> Panneau: return AmisPanel.new(main.share),

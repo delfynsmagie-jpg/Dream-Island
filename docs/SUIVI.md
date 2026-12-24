@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.8.1 (premières demandes du 24 décembre), 24 décembre 2026.
+Version : 0.8.2 (demandes du 24 décembre, sauf la combinaison de plongée), 24 décembre 2026.
 
 ## Avancement
 
@@ -40,7 +40,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Construction (phase 3)**
 - Mode construction : catalogue, aperçu vert ou rouge avec la raison du refus, rotation, couleurs, déplacer, ranger, annuler 20 fois.
-- « Modeler l'île » : falaises à deux étages, rivières, cascades et mares, rampes, sols et chemins en cinq styles, collines, ponts, potager. Tout s'ouvre dès le début, sans gros niveau à atteindre.
+- « Modeler l'île » : falaises à deux étages, rivières, cascades et mares, rampes, sols et chemins en cinq styles, collines, rochers, ponts. Tout s'ouvre dès le début, sans gros niveau à atteindre.
 - On ne déplace que ce que l'on a posé soi-même, les bâtiments et les ponts : la verdure et le mobilier d'origine sont fixes.
 - 24 bâtiments coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules et 9 maisons de villageois.
 - Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles. 311 objets à poser, dehors, dans les pièces ou au mur.
@@ -65,8 +65,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Travaux en temps réel, même jeu fermé, avec compte à rebours au-dessus du chantier ; on peut finir contre des piécettes du jeu, jamais contre de l'argent (`scripts/systemes/ouvrages.gd`).
 
 **Progression (phase 5)**
-- Éclats et 30 niveaux, 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 46 étapes en 13 chapitres.
-- Boutique, maison de couture (59 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
+- Éclats et 30 niveaux, 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 52 étapes en 14 chapitres.
+- Boutique, maison de couture (126 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
 - Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
 - 324 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
@@ -102,7 +102,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Mises à jour : l'écran titre annonce une nouvelle version ; mise en ligne automatique si le propriétaire le choisit (`docs/MISES_A_JOUR.md`).
 
 **Activités (phase 4)**
-- Potager : bêcher, semer, arroser, récolter ; 8 cultures selon les saisons ; fleurs qui se croisent la nuit. Rien ne meurt.
+- Potager (`scripts/systemes/potager.gd`, modèles dans `tools/art/jardin.py`) : neuf sortes de parcelles à poser, 21 cultures selon les saisons, arrosage, herbes folles, carnet de suivi, table du jardinier et 16 produits ou plats ; fleurs qui se croisent la nuit. Rien ne meurt.
+- Vitrines : tout le catalogue défile, jamais deux jours de suite le même article (`Commerce.deck`).
 - Pêche : mer, rivière, lac ; ombres, touche, combat ; mode simplifié pour qui le souhaite.
 - Insectes au filet, fouilles à la pelle (étoiles dans la terre), minerais à la pioche.
 - Courrier : boîte aux lettres, cadeaux joints, réponse par phrases choisies.
@@ -254,6 +255,8 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 - `data` : contenu ; `tools/contenu` fabrique les textes, `tools/art` les modèles et les sons.
 
 ## Prochaines étapes
+
+0. Combinaison de plongée : nager, traverser les rivières, ramasser au fond de l'eau (demande du 24 décembre, pas commencée).
 
 1. Par le propriétaire : mises à jour automatiques (`docs/MISES_A_JOUR.md`) ; essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
 2. Selon ces essais : réglages de fluidité, puis langues, iPhone ou nouveautés.

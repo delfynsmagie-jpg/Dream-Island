@@ -1165,6 +1165,7 @@ func e_quetes() -> void:
 	Jeu.set_flag("rencontre_aubin")
 	Jeu.set_quest("pierre", "finie")
 	Jeu.state.guide = {"chapitres": 1}
+	Jeu.state.stats.erase("bois")             # une étape d'avant a peut-être déjà coupé du bois
 	Jeu.state.suivi = ""
 	Jeu.state.outils = []
 	var had: Dictionary = Jeu.state.reserve.duplicate()
@@ -1211,6 +1212,7 @@ func e_quetes() -> void:
 	await wait(playing, 5.0)
 	await pause(0.3)
 	await shot("rappel_suivi")
+	await wait(func(): return main.hud.goal.text().contains("Agrandir ta maison"), 6.0)
 	await check("la quete suivie s'affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Agrandir ta maison"))
 	Quetes.follow("")
 	# on fabrique la hache : l'étape se coche, la suivante arrive
@@ -1219,6 +1221,7 @@ func e_quetes() -> void:
 	await check("etape cochee toute seule", await wait(func(): return Guide.store().has("hache"), 4.0))
 	await pause(0.8)
 	await shot("etape_faite")
+	await wait(func(): return main.hud.goal.text().contains("Couper du bois"), 6.0)
 	await check("la suivante s'affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Couper du bois"))
 	# fin de chapitre : un cadeau
 	var lamps := Jeu.stored("lampadaire")
