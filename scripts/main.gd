@@ -431,11 +431,13 @@ func _warm_up() -> void:
 	cam.set_shot(views[0][0], views[0][1], 60.0)
 	cam.shot_now()
 	for i in parts.size():
-		parts[i].visible = true
+		if is_instance_valid(parts[i]):
+			parts[i].visible = true
 		voile.loading(lerpf(0.62, 0.86, float(i + 1) / parts.size()), "On allume les lampes…")
 		await _frames(1)
 	for n in same:
-		n.visible = true
+		if is_instance_valid(n):         # sur un appareil lent, l'herbe a pu se refaire entre-temps
+			n.visible = true
 	await _frames(1)
 	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note", "bulle", "etincelle", "terre", "neige"]:
 		fx.burst(k, player.global_position + Vector3(0, 0.6, 0), 2)

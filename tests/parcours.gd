@@ -2708,7 +2708,9 @@ func _stand_by(i: Interactable) -> bool:
 		if not main.player.walk.blocked(q, 0.2) and q.distance_to(c) < i.radius:
 			main.player.teleport(q, (c - q).normalized())
 			if await wait(func(): return main.current == i, 0.6):
-				return true
+				await pause(0.2)
+				if main.current == i:        # entre deux places voisines, le bouton doit s'être décidé
+					return true
 	return false
 
 
@@ -2723,12 +2725,13 @@ func _try_seats(poses: Poses, p: String, name_: String) -> void:
 		await act()
 		await pause(0.6)
 		var good := main.player.sitting and main.player.pos2().distance_to(i.data.at) < 0.05 and absf(main.player.global_position.y - float(i.data.y)) < 0.05
+		var where := "%s, place voulue %s, obtenue %s" % [main.player.sitting, i.data.at, main.player.pos2()]
 		if k == 0:
 			await shot("assis_" + name_)
 		await act()
 		await pause(0.4)
 		var free := not main.player.sitting and not main.player.walk.blocked(main.player.pos2(), 0.14)
-		await check("%s, place %d : on s'assoit et on se releve" % [name_, k + 1], good and free)
+		await check("%s, place %d : on s'assoit et on se releve%s" % [name_, k + 1, "" if good and free else " (assis %s, debout %s)" % [where, free]], good and free)
 
 
 func e_nouveautes() -> void:
@@ -2738,7 +2741,9 @@ func e_nouveautes() -> void:
 	main.folk.place_all()
 	var here := main.player.pos2()
 	for v: Villager in main.folk.all.values():
-		v.inter.enabled = false              # personne ne vient bavarder pendant l'essai
+		v.inter.enabled = false              # personne ne vient bavarder pendant l'essai, ni pousser le personnage
+		v.set_process(false)
+		v.visible = false
 	var all := _news(["dehors", "partout", "dedans", "mur"])
 	var bare := all.filter(func(id: String) -> bool: return Modeles.item(id) == null or not ResourceLoader.exists("res://assets/icons/objets/%s.png" % id) or String(Db.items[id].desc).length() < 10)
 	await check("%d nouveaux objets, tous avec leur modele, leur image et leur description %s" % [all.size(), bare], all.size() == 106 and bare.is_empty())
@@ -2798,6 +2803,9 @@ func e_nouveautes() -> void:
 	poses.remove(l)
 	for v: Villager in main.folk.all.values():
 		v.inter.enabled = true
+		v.set_process(true)
+		v.visible = true
+	main.folk.place_all()
 
 
 func e_nouveaux_meubles() -> void:
