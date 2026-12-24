@@ -83,14 +83,14 @@ void fragment() {
 		float sur = smoothstep(0.42 - tw, 0.42 + tw, tr);
 		if (tr > 0.25) {
 			int st = int(texelFetch(chemins, ivec2(g), 0).g * 255.0 / 8.0 + 0.5) - 1;
-			vec3 pose = st >= 8 ? herbe : texture(motifs, vec3(wp.xz * 0.5, float(max(st, 0)))).rgb * (0.94 + (big - 0.5) * 0.30);
+			vec3 pose = st == 15 ? herbe : texture(motifs, vec3(wp.xz * 0.5, float(max(st, 0)))).rgb * (0.94 + (big - 0.5) * 0.30);
 			float bord = smoothstep(0.42, 0.52, tr);
-			if (st < 8) {
+			if (st != 15) {
 				col = mix(col, herbe_a.rgb * 0.80, smoothstep(0.30, 0.41, tr) * (1.0 - sur) * 0.65);
 				pose *= mix(0.82, 1.0, bord);
 			}
 			col = mix(col, pose, sur);
-			trace = max(trace, st < 8 ? sur : 0.0);
+			trace = max(trace, st != 15 ? (st >= 8 ? sur * 1.6 : sur) : 0.0);      // en ville, les rues sont deneigees
 		}
 	}
 

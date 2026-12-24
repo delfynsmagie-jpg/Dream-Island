@@ -29,6 +29,12 @@ func show_dream(id: String) -> void:
 	card_size = Vector2(1000, 684)
 
 
+func show_town() -> void:
+	## Carte de la grande ville.
+	dream = "ville"
+	box = Rect2(-70, -70, 140, 140)
+
+
 func _build() -> void:
 	_tex = load("res://assets/textures/carte.png" if dream == "" else "res://assets/textures/carte_%s.png" % dream)
 	if changes:

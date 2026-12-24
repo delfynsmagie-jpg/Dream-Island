@@ -10,11 +10,51 @@ var day := 1
 var running := false
 var shared := false                  ## des amis sont là : le temps ne s'arrête plus quand on ouvre un menu
 var guided := false                  ## chez un ami : c'est son téléphone qui donne l'heure
+## dans la grande ville, l'heure est la même pour tous les joueurs : elle se lit sur l'horloge du téléphone
+var town := false
+var own := 8.0                       ## pendant ce temps-là, l'heure de son île continue de son côté
+var skew := 0.0                      ## écart avec l'horloge de l'hôte, en heures de jeu
+var fixed := -1.0                    ## pour les essais : heure imposée en ville
+
+
+static func world_hours() -> float:
+	## Heures de jeu écoulées depuis toujours : tous les téléphones à l'heure comptent la même chose.
+	return Time.get_unix_time_from_system() / SECONDS_PER_HOUR
+
+
+func town_day() -> int:
+	return int((world_hours() + skew - 5.0) / 24.0)
+
+
+func enter_town() -> void:
+	own = hour
+	town = true
+	skew = 0.0
+	hour = fposmod(world_hours(), 24.0) if fixed < 0.0 else fixed
+
+
+func leave_town() -> void:
+	if town:
+		town = false
+		hour = own
 
 
 func _process(delta: float) -> void:
+	if town:
+		if running or shared:
+			var seen := hour
+			hour = own                   # le temps de l'île passe aussi : son jour peut se lever pendant la visite
+			_pass(delta)
+			own = hour
+			hour = seen
+		hour = fposmod(world_hours() + skew, 24.0) if fixed < 0.0 else fixed
+		return
 	if guided or not running and not shared:
 		return
+	_pass(delta)
+
+
+func _pass(delta: float) -> void:
 	if Settings.get_v("clock_real"):
 		var t := Time.get_datetime_dict_from_system()
 		hour = t.hour + t.minute / 60.0 + t.second / 3600.0
@@ -72,6 +112,6 @@ func moment() -> String:
 func label() -> String:
 	var h := int(hour)
 	var m := int((hour - h) * 60.0)
-	if not Settings.get_v("clock_real"):
+	if not Settings.get_v("clock_real") or town:
 		m -= m % 10
 	return "%d:%02d" % [h, m]

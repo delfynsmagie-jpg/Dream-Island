@@ -1,6 +1,6 @@
 """Sols et ponts poses par le joueur : motifs de chemins, ponts, parcelles de potager, occlusion du relief.
 
-Sorties : assets/textures/chemins.png (8 motifs de 2 m, empiles), assets/models/terrain.glb, data/ile_ao.bin.
+Sorties : assets/textures/chemins.png (motifs de 2 m, empiles : 8 pour le joueur, 4 pour la ville), assets/models/terrain.glb, data/ile_ao.bin.
 """
 import os
 import sys
@@ -108,7 +108,45 @@ def m_gravier():
     return image(f, "#A39AA8")
 
 
-MOTIFS = [m_terre, m_paves, m_briques, m_planches, m_dalles, m_sable, m_mosaique, m_gravier]
+# --- la ville : chaussee, trottoir, ecailles, dalles du quai
+def m_chaussee():
+    """Enrobe clair, un peu lilas, avec de tout petits grains."""
+    a = np.ones((S_, S_, 3)) * H("#A9A0B8"); a *= (1 + 0.035 * bruit(21, 4) + 0.030 * bruit(22, 40, 2))[..., None]; r = np.random.default_rng(23); yy, xx = np.mgrid[0:S_, 0:S_]
+    for _ in range(150): x, y = r.integers(0, S_, 2); q = r.uniform(0.9, 1.9); d = np.hypot((xx - x + S_ / 2) % S_ - S_ / 2, (yy - y + S_ / 2) % S_ - S_ / 2); a = np.where((d < q)[..., None], a * r.uniform(0.90, 1.12), a)
+    return a
+
+
+def m_trottoir():
+    def f(partout, r):
+        n = 3; w = S_ / n
+        for i in range(n):
+            for j in range(n): k = r.uniform(0.965, 1.025); partout(lambda c: (rr(c, i * w + 2.4, j * w + 2.4, w - 4.8, w - 4.8, 7), pierre(c, ("#EFE3DF", "#F3E9E2", "#EADFE2")[int(r.integers(3))], k)))
+    return image(f, "#C3B6C2")
+
+
+def m_ecailles():
+    """Paves en queue de paon : des arcs qui se recouvrent."""
+    def f(partout, r):
+        n = 4; w = S_ / n
+        for j in range(4 * n, -1, -1):
+            for i in range(n):
+                x, y = (i + 0.5 * (j % 2)) * w, j * w / 4
+                def draw(c):
+                    c.new_sub_path(); c.arc(x + w / 2, y, w / 2 - 1.6, 0, PI); c.close_path(); pierre(c, ("#D9CCE2", "#CFC1DB", "#E3D8E8")[(i + j) % 3], 1.0)
+                    for q in (0.66, 0.34): c.new_sub_path(); c.arc(x + w / 2, y, w / 2 * q, 0, PI); c.set_source_rgba(0.42, 0.34, 0.56, 0.22); c.set_line_width(2.2); c.stroke()
+                partout(draw)
+    return image(f, "#A89ABF")
+
+
+def m_quai():
+    def f(partout, r):
+        for j in range(4):
+            x = r.uniform(0, S_); h = S_ / 4
+            for i, w in enumerate((0.36, 0.30, 0.34)): W = w * S_; k = r.uniform(0.95, 1.05); x0 = x; partout(lambda c: (rr(c, x0 + 2.2, j * h + 2.2, W - 4.4, h - 4.4, 7), pierre(c, ("#D3CBD6", "#DCD5DC", "#C9C0CF")[int(r.integers(3))], k))); x += W
+    return image(f, "#9F95AC")
+
+
+MOTIFS = [m_terre, m_paves, m_briques, m_planches, m_dalles, m_sable, m_mosaique, m_gravier, m_chaussee, m_trottoir, m_ecailles, m_quai]
 
 
 # --------------------------------------------------------------------------- ponts : 6 m de long, etires selon la riviere

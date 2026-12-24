@@ -52,6 +52,7 @@ var leisure: Loisirs
 var goals: Progres
 var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
+var city: Ville
 var town: Mairie
 var guide: Guide
 var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
@@ -249,6 +250,7 @@ func _build_systems() -> void:
 	leisure = Loisirs.new()
 	goals = Progres.new()
 	travel = Voyages.new()
+	city = Ville.new()
 	town = Mairie.new()
 	guide = Guide.new()
 	share = Partage.new()
@@ -257,7 +259,7 @@ func _build_systems() -> void:
 	var wood := Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood, works, free_isle, chats]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, town, guide, wheels, wood, works, free_isle, chats]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1957,6 +1959,18 @@ func _open_map(mark := []) -> void:
 		return
 	var p := CartePanel.new()
 	var L := data.layout
+	if data.town():
+		p.show_town()
+		for id: String in Jeu.monde.batiments:
+			var o: Dictionary = Jeu.monde.batiments[id]
+			if not String(o.b).begins_with("imm_"):
+				p.places.append([Db.batiments[o.b].nom, Vector2(o.x, o.z), Db.batiments[o.b].get("icone", "maison")])
+		p.places.append(["Le paquebot", Vector2(0.0, 47.5), "ancre"])
+		p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
+		p.player_dir = player.dir
+		p.friends = share.on_map() + folk.on_map()
+		_open_panel(p)
+		return
 	if data.id() != "":
 		p.show_dream(data.id())
 		p.places = [["Ponton", Vector2(L.ponton.x, float(L.ponton.z) + 4.0), "ancre"], ["Pierre du Rêveur", Vector2(L.stele[0], L.stele[1]), "livre"]]
@@ -2152,6 +2166,7 @@ func _back_to_title(rebuild := false) -> void:
 		_leave_room_now()
 	if Jeu.away():
 		Jeu.visite = {}
+		Clock.leave_town()
 		await travel.show_island("")
 	if Jeu.slot != "":
 		Jeu.use_slot("")
@@ -2514,7 +2529,9 @@ func _refresh_goal() -> void:
 	## Le rappel à l'écran : l'étape en cours, et ce qu'il manque pour la suivante.
 	if hud == null:
 		return
-	if travel and data.id() != "":
+	if city and data.town():
+		hud.set_goal({"t": city.goal_text()}, false)
+	elif travel and data.id() != "":
 		hud.set_goal({"t": travel.goal_text()}, false)
 	elif Jeu.creative():
 		hud.set_goal({"t": "Île créative"}, false)
@@ -2597,6 +2614,8 @@ func save() -> void:
 	Jeu.state.inside = room.lieu if inside and not Jeu.away() else ""
 	if Jeu.away():
 		Jeu.state.pos = [places.pier.x, places.pier.y - 1.6]   # en voyage, on reprendra au ponton de la maison
+		if Jeu.in_town() and Jeu.state.has("quai"):
+			Jeu.state.pos = Jeu.state.quai.duplicate()         # de retour de la ville, devant l'embarcadère
 	elif not inside:
 		var p := _seat_from if player.sitting else player.pos2()
 		Jeu.state.pos = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]

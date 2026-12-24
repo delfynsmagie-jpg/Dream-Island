@@ -1,0 +1,296 @@
+{
+ "batiments": {
+  "mille_tiroirs": {
+   "nom": "Aux Mille Tiroirs",
+   "article": "",
+   "chapeau": "melon de verre",
+   "tenancier": "cannelle",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Un grand magasin rangé dans une commode. Il y a forcément un tiroir pour toi.",
+   "heures": [
+    8,
+    23
+   ],
+   "ville": true,
+   "icone": "meuble"
+  },
+  "paillette": {
+   "nom": "Maison Paillette",
+   "article": "la",
+   "chapeau": "bibi à plume",
+   "tenancier": "garance",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "La haute couture, très haute : il faut parfois monter sur un tabouret.",
+   "heures": [
+    9,
+    23
+   ],
+   "ville": true,
+   "icone": "cintre"
+  },
+  "coiffeur": {
+   "nom": "Les Mèches Folles",
+   "article": "",
+   "chapeau": "perruque",
+   "tenancier": "basile",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "On y entre décoiffé. On en sort décoiffé aussi, mais exprès.",
+   "heures": [
+    9,
+    22
+   ],
+   "ville": true,
+   "icone": "cheveux"
+  },
+  "casserole": {
+   "nom": "La Casserole d'Étoiles",
+   "article": "",
+   "chapeau": "casserole",
+   "tenancier": "cumin",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "La soupe du soir y mijote depuis l'ouverture. Personne ne sait quand c'était.",
+   "heures": [
+    7,
+    25
+   ],
+   "ville": true,
+   "icone": "manger"
+  },
+  "octave": {
+   "nom": "Chez Octave",
+   "article": "",
+   "chapeau": "tambour",
+   "tenancier": "octave",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Instruments, jouets, et tout ce qui fait du bruit gentiment.",
+   "heures": [
+    9,
+    22
+   ],
+   "ville": true,
+   "icone": "note"
+  },
+  "verriere": {
+   "nom": "La Verrière",
+   "article": "",
+   "chapeau": "canotier",
+   "tenancier": "eglantine",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des plantes sous verre et des fleurs que l'on ne croise nulle part ailleurs.",
+   "heures": [
+    8,
+    21
+   ],
+   "ville": true,
+   "icone": "fleur"
+  },
+  "palais_jeux": {
+   "nom": "Le Palais des Jeux",
+   "article": "le",
+   "chapeau": "bonnet de fou",
+   "tenancier": "pistache",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Trois jeux, zéro perdant, et beaucoup de grelots.",
+   "heures": [
+    10,
+    26
+   ],
+   "ville": true,
+   "icone": "jeu"
+  },
+  "voisins": {
+   "nom": "La Maison des Voisins",
+   "article": "la",
+   "chapeau": "bonnet à pompon",
+   "tenancier": "tamaris",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "C'est ici que l'on se trouve une île, un voisin, ou les deux.",
+   "heures": [
+    8,
+    22
+   ],
+   "ville": true,
+   "icone": "tete"
+  },
+  "imm_melon": {
+   "nom": "Immeuble",
+   "article": "l'",
+   "chapeau": "melon",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des fenêtres, des balcons, et des voisins derrière.",
+   "heures": [
+    8,
+    24
+   ],
+   "ville": true,
+   "icone": "maison"
+  },
+  "imm_canotier": {
+   "nom": "Immeuble",
+   "article": "l'",
+   "chapeau": "canotier",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des fenêtres, des balcons, et des voisins derrière.",
+   "heures": [
+    8,
+    24
+   ],
+   "ville": true,
+   "icone": "maison"
+  },
+  "imm_pointu": {
+   "nom": "Immeuble",
+   "article": "l'",
+   "chapeau": "chapeau pointu",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des fenêtres, des balcons, et des voisins derrière.",
+   "heures": [
+    8,
+    24
+   ],
+   "ville": true,
+   "icone": "maison"
+  },
+  "imm_haut": {
+   "nom": "Immeuble",
+   "article": "l'",
+   "chapeau": "haut-de-forme",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des fenêtres, des balcons, et des voisins derrière.",
+   "heures": [
+    8,
+    24
+   ],
+   "ville": true,
+   "icone": "maison"
+  },
+  "imm_beret": {
+   "nom": "Immeuble",
+   "article": "l'",
+   "chapeau": "béret",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des fenêtres, des balcons, et des voisins derrière.",
+   "heures": [
+    8,
+    24
+   ],
+   "ville": true,
+   "icone": "maison"
+  },
+  "grande_tour": {
+   "nom": "La Tour du Chapeau",
+   "article": "la",
+   "chapeau": "trois hauts-de-forme",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Trois chapeaux l'un sur l'autre. De là-haut, on voit presque demain.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "monter"
+  },
+  "scene": {
+   "nom": "La Scène des Étoiles",
+   "article": "la",
+   "chapeau": "conque",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Chaque soir à 20 h, la ville entière vient danser devant.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "joie"
+  },
+  "grande_roue": {
+   "nom": "La Grande Roue",
+   "article": "la",
+   "chapeau": "ombrelles",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Dix nacelles en forme de chapeau. On monte, on redescend, on recommence.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "etoile"
+  },
+  "fontaine_etoile": {
+   "nom": "La Fontaine de l'Étoile",
+   "article": "la",
+   "chapeau": "étoile",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "On s'y donne rendez-vous. On s'y perd aussi, mais moins longtemps.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "fontaine"
+  },
+  "grand_port": {
+   "nom": "L'Embarcadère",
+   "article": "l'",
+   "chapeau": "casquette de capitaine",
+   "tenancier": "",
+   "niv": 10,
+   "prix": 0,
+   "mat": {},
+   "desc": "Le paquebot pour Belle-Étoile part d'ici, aussi souvent que tu veux.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "ancre"
+  }
+ },
+ "interieurs": {},
+ "fiches": {},
+ "paroles": {},
+ "histoires": {}
+}

@@ -4,6 +4,7 @@ extends Node3D
 ## Affichage, obstacles, portes, lumières, chantiers en cours et petites animations.
 
 const DOOR_FREE := 0.95              ## rayon laissé libre devant une porte
+const FAR := 40.0                    ## en ville, une maison plus lointaine que cela se dessine en version simple
 ## obstacles ajoutés par chaque agrandissement de la maison : x, z, rayon
 const WINGS := {2: [[-2.98, -0.25, 1.10]], 3: [[2.98, -0.35, 1.02]], 5: [[2.32, 1.62, 0.36]], 6: [[-1.72, -2.06, 0.90]], 7: [[-2.62, 1.86, 0.58]]}
 
@@ -122,6 +123,13 @@ func put(id: String) -> void:
 		_house(id, o, r, c, yaw)
 	else:
 		var m := _mesh(root, "bat_" + b, b, r.mat)
+		if Modeles.all("bat_" + b).has(b + "_loin"):
+			m.visibility_range_end = FAR
+			m.visibility_range_end_margin = 1.5
+			var far := _mesh(root, "bat_" + b, b + "_loin", r.mat)
+			far.visibility_range_begin = FAR
+			far.visibility_range_begin_margin = 1.5
+			far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if Modeles.all("bat_" + b).has(b + "_ombre"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_mesh(root, "bat_" + b, b + "_ombre", world.objet_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -129,9 +137,9 @@ func put(id: String) -> void:
 	if sign_:
 		root.add_child(sign_)
 		r["enseigne"] = sign_
-	if pts.get("ouvert", false):
+	if b == "kiosque":
 		_kiosk(r, c, yaw, y)
-	else:
+	elif not pts.get("ouvert", false):
 		if b != "maison":
 			r.shapes.append(walk.add_box(c.x, c.y, hf.x, hf.y, yaw))
 		for k in pts.get("colonnes", []):
@@ -144,8 +152,22 @@ func put(id: String) -> void:
 		var pd: Array = pts.get("porte", [0.0, hf.y + 0.12])
 		var d := local2(c, yaw, pd[0], pd[1])
 		var i := Interactable.make("porte", Vector3(d.x, y + 0.6, d.y), 1.5, "Entrer", "porte", {"lieu": b, "id": id}, 2)
+		if not Db.interieurs.has(b) and b != "maison":
+			i.kind = "sonnette"          # un immeuble de la ville : on sonne, on n'entre pas chez les gens
+			i.label = "Sonner"
+			i.icon = "note"
 		i.stand = local2(c, yaw, s.x, s.y)
 		r.acts.append(inter.add(i))
+	for k: Array in pts.get("ronds", []):
+		var q := local2(c, yaw, k[0], k[1])
+		r.shapes.append(walk.add_circle(q.x, q.y, k[2]))
+	for k: Array in pts.get("obstacles", []):
+		var q := local2(c, yaw, k[0], k[1])
+		r.shapes.append(walk.add_box(q.x, q.y, k[2], k[3], yaw))
+	for k: Array in pts.get("planchers", []):
+		var q := local2(c, yaw, k[0], k[1])
+		var fy: float = y + float(k[4])
+		r.floors.append(walk.add_floor(q.x, q.y, k[2], k[3], yaw, func(_x: float, _z: float) -> float: return fy))
 	_extras(id, o, r, pts)
 	for k in pts.get("lum", []).size():
 		var l: Array = pts.lum[k]
@@ -215,23 +237,13 @@ func _extras(id: String, _o: Dictionary, r: Dictionary, pts: Dictionary) -> void
 		var h := _mesh(root, "bat_loisirs", "helice", world.objet_mat)
 		h.position = Vector3(pts.helice[0], pts.helice[1], pts.helice[2])
 		r["helice"] = h
+	r["aiguilles"] = []
 	if pts.has("horloge"):
-		for k in 2:
-			var hand := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.05, 0.24 if k == 0 else 0.36, 0.02)
-			hand.mesh = bm
-			var hm := StandardMaterial3D.new()
-			hm.albedo_color = Color("#5b4a7a")
-			hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			hand.material_override = hm
-			var pivot := Node3D.new()
-			pivot.position = Vector3(pts.horloge[0], pts.horloge[1], pts.horloge[2] + 0.03 + k * 0.02)
-			hand.position.y = 0.10 if k == 0 else 0.15
-			hand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			pivot.add_child(hand)
-			root.add_child(pivot)
-			r["aiguille%d" % k] = pivot
+		_hands(r, Transform3D(Basis.IDENTITY, Vector3(pts.horloge[0], pts.horloge[1], pts.horloge[2])), 1.0)
+	for k: Array in pts.get("cadrans", []):          # la grande tour donne l'heure de quatre côtés
+		_hands(r, Transform3D(Basis(Vector3.UP, deg_to_rad(k[3])), Vector3(k[0], k[1], k[2])), 1.9)
+	if pts.has("fumee") and pts.fumee:
+		root.add_child(_smoke(Vector3(pts.fumee[0], pts.fumee[1], pts.fumee[2])))
 	if pts.has("voie"):
 		var tr := _mesh(root, "bat_gare", "train", world.objet_mat)
 		tr.visible = false
@@ -242,6 +254,31 @@ func _extras(id: String, _o: Dictionary, r: Dictionary, pts: Dictionary) -> void
 		var qc := local2(Vector2(r.at.x, r.at.z), r.yaw, q[0], q[1])
 		var qy: float = r.at.y + 0.20
 		r.floors.append(walk.add_floor(qc.x, qc.y, q[2], q[3], r.yaw, func(_x: float, _z: float) -> float: return qy))
+
+
+func _hands(r: Dictionary, at: Transform3D, k: float) -> void:
+	## Deux aiguilles sur un cadran : la petite, puis la grande.
+	var out := []
+	for i in 2:
+		var hand := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.05, 0.24 if i == 0 else 0.36, 0.02) * k
+		hand.mesh = bm
+		var hm := StandardMaterial3D.new()
+		hm.albedo_color = Color("#5b4a7a")
+		hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		hand.material_override = hm
+		var face := Node3D.new()
+		face.transform = at
+		var pivot := Node3D.new()
+		pivot.position.z = 0.03 + i * 0.02
+		hand.position.y = (0.10 if i == 0 else 0.15) * k
+		hand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(hand)
+		face.add_child(pivot)
+		r.node.add_child(face)
+		out.append(pivot)
+	r.aiguilles.append(out)
 
 
 func _smoke(p: Vector3) -> CPUParticles3D:
@@ -339,7 +376,9 @@ func remove_tent(who: String) -> void:
 # --- questions utiles aux autres systèmes ---------------------------------------------------------------
 
 func find(b: String) -> String:
-	## Numéro du bâtiment de ce type, ou vide.
+	## Numéro du bâtiment de ce type, ou vide. En ville, où les immeubles se ressemblent, on peut donner le numéro lui-même.
+	if Jeu.monde.batiments.has(b):
+		return b
 	for id in Jeu.monde.batiments:
 		if Jeu.monde.batiments[id].b == b:
 			return id
@@ -357,7 +396,7 @@ func threshold(b: String) -> Vector2:
 	if id == "":
 		return Vector2.INF
 	var o: Dictionary = Jeu.monde.batiments[id]
-	var s := threshold_of(b)
+	var s := threshold_of(o.b)
 	return local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
 
 
@@ -473,9 +512,9 @@ func _process(delta: float) -> void:
 		var r: Dictionary = nodes[id]
 		if r.has("helice"):
 			r.helice.rotation.y = _t * 2.2
-		if r.has("aiguille0"):
-			r.aiguille0.rotation.z = -Clock.hour / 12.0 * TAU
-			r.aiguille1.rotation.z = -fposmod(Clock.hour, 1.0) * TAU
+		for h: Array in r.get("aiguilles", []):
+			h[0].rotation.z = -Clock.hour / 12.0 * TAU
+			h[1].rotation.z = -fposmod(Clock.hour, 1.0) * TAU
 		if r.has("train"):
 			_train(r)
 		if cam == null or viewer == null or r.work or not r.has("size"):

@@ -92,6 +92,7 @@ func load_world() -> void:
 	data.water = _water0.duplicate()
 	data.flow = _flow0.duplicate()
 	_img.fill(Color(0, 0, 0))
+	_streets()
 	_mask.fill(Color(0, 0, 0))
 	for k in _tiles:
 		_tiles[k].queue_free()
@@ -214,8 +215,29 @@ func set_cell(key: String, style: int) -> void:
 		Jeu.monde.chemins[key] = style
 
 
+func _streets() -> void:
+	## Les rues d'une ville sont dessinées d'avance : on les copie d'un bloc. Autour, le style déborde d'une case, sans tracé,
+	## pour que le bord reste net.
+	if not data.town():
+		return
+	var b := PackedByteArray()
+	b.resize(data.n * data.n * 2)
+	for k in data.streets.size():
+		var s := data.streets[k]
+		if s == 0:
+			continue
+		b[k * 2] = 255
+		b[k * 2 + 1] = s * 8
+		for d: int in [-1, 1, -data.n, data.n]:
+			var q := k + d
+			if q >= 0 and q < data.streets.size() and data.streets[q] == 0:
+				b[q * 2 + 1] = s * 8
+	_img = Image.create_from_data(data.n, data.n, false, Image.FORMAT_RG8, b)
+
+
 func repaint_all() -> void:
 	_img.fill(Color(0, 0, 0))
+	_streets()
 	data.zones = _zones.duplicate()
 	for key in Jeu.monde.chemins:
 		_mark(_ij(key), int(Jeu.monde.chemins[key]))
@@ -257,7 +279,7 @@ func _mark(c: Vector2i, style: int) -> void:
 
 func _flush() -> void:
 	_tex.update(_img)
-	world.sol_mat.set_shader_parameter("peint", 1.0 if not Jeu.monde.chemins.is_empty() else 0.0)
+	world.sol_mat.set_shader_parameter("peint", 1.0 if not Jeu.monde.chemins.is_empty() or data.town() else 0.0)
 	_paint_dirty = false
 
 

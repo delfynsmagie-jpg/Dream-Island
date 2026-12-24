@@ -164,6 +164,8 @@ func add_shapes() -> void:
 func keep_clear() -> Array:
 	## Zones à garder libres autour des repères : [centre, rayon].
 	var L := world.data.layout
+	if world.data.town():
+		return [[Vector2(L.depart[0], L.depart[1]), 3.0], [Vector2(L.esplanade[0], L.esplanade[1]), float(L.esplanade[2])]]
 	if world.data.id() != "":
 		return [[Vector2(L.depart[0], L.depart[1]), 2.6], [Vector2(L.secret[0], L.secret[1]), 1.4], [Vector2(L.stele[0], L.stele[1]), 1.8]]
 	return [[Vector2(L.camp.x, L.camp.z), 3.2], [Vector2(L.belvedere.x, L.belvedere.z), 3.0], [Vector2(L.pont.x - 4.2, L.pont.z), 1.1], [Vector2(L.pont.x + 4.2, L.pont.z), 1.1], [Vector2(pier.x, pier.y - 1.4), 1.4], [Vector2(24.6, -1.8), 0.9]]

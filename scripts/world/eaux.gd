@@ -17,7 +17,7 @@ func _init(d: IslandData) -> void:
 		if d.id() != "" and d.layout.has(k):
 			var b: Array = d.layout[k]
 			_pools.append([Vector2(b[0], b[1]), float(b[2]) * (1.5 if k != "lagon" else 1.15), "lac" if k != "etang" else "etang"])
-	var lim := 78 if d.id() == "" else 56
+	var lim := 78 if d.id() == "" or d.town() else 56
 	for i in range(-lim, lim + 1):
 		for j in range(-lim, lim + 1):
 			var p := Vector2(i, j)

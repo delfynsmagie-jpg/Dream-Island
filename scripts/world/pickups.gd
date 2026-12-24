@@ -114,6 +114,8 @@ func refresh() -> void:
 			lay(k, Jeu.visite.sol[k])
 		await hang_all()
 		return
+	if Jeu.in_town():
+		return                           # en ville, les trottoirs sont balayés
 	var st: Dictionary = Jeu.monde.pris
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.day * 17 + 5

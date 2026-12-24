@@ -100,6 +100,8 @@ func height(x: float, z: float) -> float:
 func surface(x: float, z: float) -> String:
 	if floor_at(x, z) > data.height(x, z):
 		return "bois"
+	if data.town() and data.street(x, z) >= 0:
+		return "pierre"
 	match data.zone(x, z):
 		IslandData.Zone.SABLE, IslandData.Zone.BERGE:
 			return "sable"
@@ -414,7 +416,7 @@ func build_aside() -> void:
 
 func _blank() -> void:
 	## Carte vide, aux dimensions de l'île : aucune case libre, donc aucun trajet.
-	_half = 75 if data.id() == "" else 50
+	_half = data.reach()
 	_width = _half * 2 + 1
 	_astar = AStar2D.new()
 	_hs = PackedFloat32Array()

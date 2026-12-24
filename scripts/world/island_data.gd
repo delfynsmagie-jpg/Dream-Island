@@ -19,6 +19,7 @@ var zones: PackedByteArray
 var water: PackedFloat32Array  ## niveau de l'eau douce, point par point (SEC = sol sec)
 var flow: PackedByteArray      ## courant : deux octets signés par point (x, z)
 var coast: PackedByteArray     ## distance au rivage en décimètres, vers l'intérieur des terres
+var streets: PackedByteArray   ## rues d'origine d'une ville : numéro de style + 1, 0 ailleurs (vide sur une île sans rue)
 
 
 func frozen() -> IslandData:
@@ -33,6 +34,7 @@ func frozen() -> IslandData:
 	d.water = water.duplicate()
 	d.flow = flow.duplicate()
 	d.coast = coast
+	d.streets = streets
 	return d
 
 
@@ -70,7 +72,24 @@ static func load_dream(id: String) -> IslandData:
 	d.heights = FileAccess.get_file_as_bytes("res://data/iles/%s_relief.bin" % id).to_float32_array()
 	d.zones = FileAccess.get_file_as_bytes("res://data/iles/%s_zones.bin" % id)
 	d._load_water("res://data/iles/%s" % id)
+	if FileAccess.file_exists("res://data/iles/%s_rues.bin" % id):
+		d.streets = FileAccess.get_file_as_bytes("res://data/iles/%s_rues.bin" % id)
 	return d
+
+
+func town() -> bool:
+	## Vrai dans la grande ville : des rues, des trottoirs, et une île plus vaste que les autres.
+	return not streets.is_empty()
+
+
+func street(x: float, z: float) -> int:
+	## Style du sol d'une rue de la ville, -1 ailleurs.
+	return streets[node(x, z)] - 1 if not streets.is_empty() else -1
+
+
+func reach() -> int:
+	## Demi-côté de la carte des déplacements, en mètres.
+	return 75 if id() == "" else (70 if town() else 50)
 
 
 func id() -> String:

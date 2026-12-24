@@ -52,6 +52,23 @@ func _ready() -> void:
 		await main._enter_play(true)
 		main.hud.set_visible_hud(false)
 		main.voile.visible = false
+	if "ville=1" in OS.get_cmdline_user_args():
+		Jeu.state = Jeu.new_state()
+		Jeu.state.started = true
+		Jeu.state.name = "Mika"
+		Jeu.state.look = Avatar.default_look()
+		Clock.fixed = 10.0
+		Jeu.visite = Ville.world_of()
+		Jeu.visite["meteo"] = "soleil"
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("saison="):
+				Jeu.visite["saison"] = a.trim_prefix("saison=")
+		Clock.enter_town()
+		var t0 := Time.get_ticks_msec()
+		await main.city._show(true)
+		print("VILLE construite en %d ms, %d appels" % [Time.get_ticks_msec() - t0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		main.hud.set_visible_hud(false)
+		main.voile.visible = false
 	main.meteo.refresh()
 	for b: Array in more:
 		Jeu.monde.batiments[b[0]] = {"b": b[0], "x": b[1], "z": b[2], "r": b[3], "v": int(b[4]), "j": 0}
@@ -90,6 +107,7 @@ func _ready() -> void:
 		var v: Array = views[i]
 		if v.size() >= 8:
 			Clock.hour = v[6]
+			Clock.fixed = v[6]
 			main.day.apply(v[6])
 			main.player.visible = false
 			main.player.teleport(Vector2(v[3], v[5]))
@@ -102,6 +120,7 @@ func _ready() -> void:
 			main.player.visible = true
 			continue
 		Clock.hour = v[5]
+		Clock.fixed = v[5]
 		main.day.apply(v[5])
 		main.player.teleport(Vector2(v[0], v[1]), Vector2(sin(v[2]), cos(v[2])))
 		main.cam.yaw = v[2]
@@ -112,4 +131,5 @@ func _ready() -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%02d.png" % [out, i])
+		print("VUE %d : %d appels, %d k triangles" % [i, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
 	get_tree().quit()

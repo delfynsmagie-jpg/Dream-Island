@@ -262,7 +262,7 @@ func batiments(opt: Dictionary) -> void:
 				add_child(m)
 			continue
 		for n in Modeles.all("bat_" + ids[i]):
-			if n.ends_with("_ombre"):
+			if n.ends_with("_ombre") or n.ends_with("_loin") != bool(opt.get("loin", false)) and Modeles.all("bat_" + ids[i]).has(ids[i] + "_loin"):
 				continue
 			var m := MeshInstance3D.new()
 			m.mesh = Modeles.mesh("bat_" + ids[i], n)

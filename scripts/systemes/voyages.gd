@@ -279,8 +279,8 @@ func clear() -> void:
 
 func load_world() -> void:
 	var id := main.data.id()
-	if id == "":
-		return
+	if id == "" or main.data.town():
+		return                           # la grande ville a son propre système (Ville)
 	var L: Dictionary = main.data.layout
 	_node = Node3D.new()
 	_node.name = "Escale"

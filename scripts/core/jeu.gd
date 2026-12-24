@@ -40,6 +40,11 @@ func dream() -> bool:
 	return visite.has("reve")
 
 
+func in_town() -> bool:
+	## Vrai dans la grande ville.
+	return visite.get("reve", "") == "ville"
+
+
 func guest() -> bool:
 	## Vrai chez un ami : ses affaires sont à lui.
 	return away() and not dream()
@@ -146,7 +151,7 @@ func save_game() -> bool:
 	if not state.started or slot == Vitrine.SLOT:      # l'île terminée se visite, elle ne s'enregistre pas
 		return false
 	if not Clock.guided:                 # chez un ami, l'heure affichée est la sienne : on garde celle de chez soi
-		state.hour = Clock.hour
+		state.hour = Clock.own if Clock.town else Clock.hour
 		state.day = Clock.day
 	var data := JSON.stringify(state)
 	var txt := JSON.stringify({"data": data, "sum": _sum(data)})
