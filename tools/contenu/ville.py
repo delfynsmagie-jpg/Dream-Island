@@ -4,9 +4,14 @@ python3 tools/contenu/ville.py
 """
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import villageois as V  # noqa: E402
+from ville_gens import F, H, P  # noqa: E402
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data")
-B, I, F, P, H = {}, {}, {}, {}, {}
+B, I = {}, {}
 
 
 def lieu(id_, nom, article, chapeau, desc, tenancier="", heures=(8, 24), icone="maison"):
@@ -29,9 +34,55 @@ lieu("fontaine_etoile", "La Fontaine de l'Étoile", "la", "étoile", "On s'y don
 lieu("grand_port", "L'Embarcadère", "l'", "casquette de capitaine", "Le paquebot pour Belle-Étoile part d'ici, aussi souvent que tu veux.", "", (0, 24), "ancre")
 
 
+# ------------------------------------------------------------------------------------------------ interieurs
+I["mille_tiroirs"] = dict(taille="XL", papier=13, sol=8, rideaux="#a8437a", teintes=["#a8437a", "#c79a6b", "#f6d28a"], fenetres=[[150, 2], [210, 2]],
+                          props=[["comptoir_long", -3.55, -2.35, 24], ["presentoir1", -0.75, -4.15, 0], ["presentoir2", 0.95, -4.15, 0], ["presentoir3", 5.15, -1.75, -62]] + [["podium", x, z, 0] for x, z in ((-1.55, -1.30), (0.55, -1.55), (2.65, -1.30), (-3.95, 0.55), (-1.75, 1.35), (0.55, 1.10), (2.85, 1.35), (4.75, 0.45))],
+                          meubles=[["tapis_luxe", 0.55, 2.55, 0, 1], ["tapis_luxe", -0.50, -0.05, 0, 1], ["lampe_luxe", -5.35, -0.75, 0], ["miroir_pied", 3.55, -3.30, -28], ["monstera", -5.05, 1.75, 0], ["monstera", 5.25, 1.95, 0]],
+                          vitrines=[[-1.55, -1.30, 12], [0.55, -1.55, 0], [2.65, -1.30, -14], [-3.95, 0.55, 40], [-1.75, 1.35, 20], [0.55, 1.10, 0], [2.85, 1.35, -20], [4.75, 0.45, -46]], tenancier=[-3.85, -3.20, 24], clients=[[-0.45, 0.25, 160], [1.70, 0.05, 200], [3.75, -0.35, 230], [-2.85, -0.55, 60]], actions=[], marche=0.3)
+I["paillette"] = dict(taille="L", papier=13, sol=13, rideaux="#7a4fb0", teintes=["#7a4fb0", "#d9b98a", "#f2c14e"], fenetres=[[182, 2]],
+                      props=[["comptoir", -1.85, -1.45, 16], ["rouleaux", 1.35, -2.95, -10], ["machine_coudre", 3.10, -1.95, -40], ["cabine", 3.55, 0.45, -70], ["mannequin", 0.15, -1.15, 16], ["mannequin2", 1.35, -0.95, -8], ["mannequin", 0.75, 0.55, 0], ["mannequin2", -3.45, 0.10, 62], ["mannequin", -3.10, 1.35, 40]],
+                      meubles=[["miroir_pied", -3.75, -1.25, 66], ["tapis_luxe", 0.70, -0.10, 0, 2], ["lampe_luxe", -2.95, -2.45, 30, 2], ["pouf", 2.35, 1.55, 0, 2], ["bouquet", -2.45, -1.35, 0, 0, 0.855], ["canape_luxe", -0.85, 1.75, 180, 2]], tenancier=[-2.15, -2.20, 16], clients=[[2.05, 0.25, 220], [-0.45, 0.15, 30]], actions=[["cabine", 3.45, 0.65, 1.35, "Essayer des tenues", "cintre"]], marche=0.3)
+I["coiffeur"] = dict(taille="L", papier=4, sol=3, rideaux="#e85a7a", teintes=["#e85a7a", "#c79a6b", "#ffb84a"], fenetres=[[180, 2]], props=[["comptoir", -1.85, -1.45, 16]],
+                     meubles=[["coiffeuse", 0.95, -2.75, -6], ["chaise_moderne", 0.90, -1.95, 180, 1], ["coiffeuse", 2.60, -2.25, -34], ["chaise_moderne", 2.15, -1.55, 146, 1], ["coiffeuse", 3.65, -0.45, -78], ["chaise_moderne", 2.80, -0.30, 102, 1], ["miroir_soleil", -0.45, -3.55, 8, 0, 1.55], ["canape_moderne", -3.45, 0.55, 78, 1], ["table_basse", -2.35, 0.95, 78], ["bouquet", -2.35, 0.95, 0, 0, 0.40], ["lampe_moderne", -3.35, -1.95, 40, 1], ["tapis_moderne", 0.95, 0.45, 0, 1], ["plante_reve", 3.55, 1.35, 0]],
+                     tenancier=[-2.15, -2.20, 16], clients=[[2.15, -1.55, 146], [-0.35, 0.45, 200]], actions=[["coiffer", 0.95, -1.55, 1.7, "Changer de coiffure", "cheveux"]], marche=0.3)
+_table = lambda x, z, st="mediterraneen", v=1: [["table_" + st, x, z, 0, v], ["chaise_" + st, x - 0.72, z, 90, v], ["chaise_" + st, x + 0.72, z, -90, v]]
+I["casserole"] = dict(taille="XL", papier=2, sol=16, rideaux="#e85a4f", teintes=["#e85a4f", "#b98a5e", "#ffe3a0"], fenetres=[[150, 2], [210, 1]], murs=[["ardoise", 128, 1.35]],
+                      props=[["bar", -3.35, -2.05, 18], ["fourneau", -3.95, -3.35, 18], ["fourneau", -2.15, -4.05, 6], ["tabouret_bar", -4.05, -1.10, 0], ["tabouret_bar", -3.20, -1.30, 0], ["tabouret_bar", -2.35, -1.55, 0]],
+                      meubles=_table(0.75, -2.55) + _table(3.55, -2.15) + _table(1.95, -0.15) + _table(4.75, 0.15) + _table(0.05, 1.75) + _table(3.25, 1.95) + [["cheminee", 0.0, -4.35, 0, 1], ["lampe_reve", -5.35, 0.75, 40], ["monstera", 5.35, -1.65, 0], ["gramophone", -4.85, 1.55, 60], ["tapis_rustique", -2.35, 0.85, 0], ["tonneau", -5.25, -1.35, 0]],
+                      tenancier=[-3.65, -2.80, 18], clients=[[0.03, -2.55, 90], [4.27, -2.15, -90], [2.67, -0.15, -90], [0.77, 1.75, -90], [2.53, 1.95, 90]], actions=[["menu", -2.75, -1.35, 1.5, "Voir la carte du soir", "manger"]], marche=0.3)
+I["octave"] = dict(taille="L", papier=12, sol=2, rideaux="#5a4fa8", teintes=["#5a4fa8", "#c79a6b", "#f2c14e"], fenetres=[[180, 1]], props=[["comptoir", -1.85, -1.45, 16], ["podium", 1.55, 0.95, 0], ["podium", 3.10, 0.65, 0], ["podium", -2.95, 0.95, 0], ["presentoir2", -3.75, -0.95, 72]],
+                   meubles=[["piano_queue", 1.75, -2.35, -24, 0], ["harpe", 3.55, -1.35, -50], ["batterie", 0.05, -2.85, 8], ["guitare", -0.95, -3.15, 10], ["tapis_luxe", 0.35, 0.55, 0, 1], ["lampe_luxe", -3.05, -2.35, 30], ["petit_train", 0.15, 1.15, 0]], vitrines=[[1.55, 0.95, -10], [3.10, 0.65, -36], [-2.95, 0.95, 36]], tenancier=[-2.15, -2.20, 16], clients=[[0.45, -0.75, 170], [2.25, -0.20, 200]],
+                   actions=[["ecouter", 1.45, -1.55, 1.5, "Écouter un air", "note"]], marche=0.3)
+I["verriere"] = dict(taille="L", papier=8, sol=10, rideaux="#8cc46a", teintes=["#e9806e", "#b98a5e", "#8dcfb0"], fenetres=[[150, 2], [210, 2]], props=[["comptoir", -1.85, -1.35, 18], ["seaux", 1.35, -2.75, -8], ["seaux", 2.95, -1.75, -46], ["podium", 0.35, -0.15, 0], ["podium", 1.85, 0.15, 0], ["podium", 3.20, 1.05, 0], ["podium", -3.15, 0.85, 0]],
+                     meubles=[["monstera", -0.55, -3.05, 0], ["monstera", 3.95, 0.10, 40], ["bonsai", 0.55, -3.25, 0], ["jardiniere", 0.35, 1.65, 0], ["pot_fleurs", -3.25, -1.85, 0], ["pot_soleil", 2.15, 1.85, 0], ["plante_suspendue", -2.1, -3.0, 30, 0, 1.85], ["buis_lapin", -3.85, -0.35, 60], ["bain_oiseaux", -1.25, 1.75, 0]], vitrines=[[0.35, -0.15, 0], [1.85, 0.15, 0], [3.20, 1.05, 0], [-3.15, 0.85, 0]], tenancier=[-2.15, -2.10, 18], clients=[[0.55, -1.55, 180], [1.35, 1.15, 330]], actions=[], marche=0.3)
+I["palais_jeux"] = dict(taille="XL", papier=7, sol=12, rideaux="#7a55c8", teintes=["#7a55c8", "#c79a6b", "#f7d95a"], fenetres=[[180, 1]], murs=[["tableau_quetes", 128, 1.05]],
+                        props=[["comptoir_long", -3.55, -2.35, 24], ["trophees", -5.35, -0.55, 70], ["borne_jeu", 0.20, -4.05, 0], ["borne_jeu", 1.20, -4.05, 0], ["borne_jeu", 2.20, -3.95, -8], ["borne_jeu", 3.20, -3.75, -16], ["tapis_course", 5.15, -1.35, -66]],
+                        meubles=[["borne_arcade", 4.35, -3.05, -34], ["flipper", 5.25, 0.75, -86], ["baby_foot", 1.75, -0.95, 0], ["billard", -1.55, 1.35, 90], ["distributeur_bonbons", -1.05, -4.15, 0], ["tapis_fantaisie", 1.75, 1.45, 0, 2], ["pouf", 1.15, 1.45, 0, 1], ["pouf", 2.35, 1.45, 0, 3], ["boule_facettes", 1.75, -0.95, 0], ["neon_etoile", 2.4, -4.4, -6, 0, 1.75], ["lampe_bulles", -4.55, 1.55, 40]],
+                        tenancier=[-3.85, -3.20, 24], clients=[[0.20, -3.25, 180], [2.20, -3.15, 172], [1.75, -2.00, 0], [-2.55, 0.35, 40]], actions=[["palais", 1.70, -3.20, 2.2, "Choisir un jeu", "jeu"], ["lots", -2.65, -1.55, 1.5, "Échanger ses étoiles d'or", "cadeau"]], marche=0.3)
+I["voisins"] = dict(taille="L", papier=3, sol=1, rideaux="#8a78cf", teintes=["#8a78cf", "#c79a6b", "#ffe38a"], fenetres=[[180, 2]], murs=[["tableau_quetes", 146, 1.05]],
+                    props=[["bureau_mairie", -1.75, -1.55, 14], ["rayonnage1", 1.55, -3.15, -12], ["rayonnage2", 3.45, -1.75, -54], ["banc_long", 2.35, 1.25, 180]], meubles=[["canape_scandinave", 0.95, -1.35, 0, 1], ["table_basse", 0.95, -0.35, 0], ["service_the", 0.95, -0.35, 0, 0, 0.40], ["tapis_scandinave", 0.95, -0.45, 0, 1], ["monstera", 3.75, 0.35, 0], ["machine_ecrire", -2.25, -1.45, 14, 0, 0.78], ["globe", -3.65, -0.35, 60], ["lampe_scandinave", -3.25, -2.15, 30, 1], ["cadres_photos", -0.6, -3.55, 8, 0, 1.5]],
+                    tenancier=[-2.05, -2.40, 14], clients=[[0.95, -1.35, 0], [2.35, 1.25, 180]], actions=[["annonces", -0.35, -2.75, 1.6, "Lire les petites annonces", "lettre"]], marche=0.3)
+
+
+# ------------------------------------------------------------------------------------------------ maisons des futurs voisins, sur l'ile du joueur
+def maisons(meubles):
+    """Les six maisons a emporter : meme atelier que celles des premiers villageois."""
+    V.F, V.BAT, V.INT = {k: f for k, f in F.items() if f.get("voisin")}, {}, {}
+    V.FRENCH = {k: ("d'" if f["nom"][0] in "AEIOUÉÈ" else "de ") + f["nom"] for k, f in V.F.items()}
+    V.TOITS = {"zephyr": "béret de peintre", "pepin": "casquette de détective", "ondine": "coquille et perle", "safran": "casque de planche", "bergamote": "bonnet à grandes oreilles", "braise": "toque de flammes"}
+    V.PLUS = {"zephyr": ("etagere", "tabouret_reve"), "pepin": ("globe", "chaise"), "ondine": ("plante_reve", "pouf"), "safran": ("cactus", "pouf"), "bergamote": ("plante_reve", "fauteuil_nuage"), "braise": ("horloge_pied", "chaise")}
+    V.plans(meubles)
+    for k in V.F: B["chez_" + k] = V.BAT["chez_" + k]; I["chez_" + k] = V.INT["chez_" + k]
+
+
 def ecrire():
+    lire = lambda f: json.load(open(os.path.join(D, f)))
+    m = lire("meubles.json")["objets"]; maisons(m); props = lire("props.json")["objets"]
+    ico = os.path.join(D, "..", "assets", "icons"); manque = [b["icone"] for b in B.values() if b.get("icone") and not os.path.exists(os.path.join(ico, b["icone"] + ".png"))] + [a[5] for i in I.values() for a in i.get("actions", []) if not os.path.exists(os.path.join(ico, a[5] + ".png"))]
+    manque += [x[0] for i in I.values() for x in i.get("meubles", []) if x[0] not in m] + [x[0] for i in I.values() for x in i.get("props", []) + i.get("murs", []) if x[0] not in props]
+    print("manque :", sorted(set(manque)))
     json.dump(dict(batiments=B, interieurs=I, fiches=F, paroles=P, histoires=H), open(os.path.join(D, "ville.json"), "w"), ensure_ascii=False, indent=1)
-    print(len(B), "lieux,", len(I), "interieurs,", len(F), "habitants")
+    print(len(B), "lieux,", len(I), "interieurs,", len(F), "habitants,", len(H), "histoires")
 
 
 if __name__ == "__main__":

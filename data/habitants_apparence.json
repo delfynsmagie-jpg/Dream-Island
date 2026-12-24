@@ -1100,5 +1100,1281 @@
    "hauteur": 0.98,
    "variation": 0.3
   }
+ },
+ "cannelle": {
+  "modele": "res://assets/models/cannelle.glb",
+  "echelle": 1.12,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.048
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.1
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.092,
+    0.034
+   ],
+   "bouche_style": 1,
+   "sourire": 1.2,
+   "joues": 0.5,
+   "paupiere": 0.95,
+   "iris": "#7A4E2A",
+   "cil": "#3a241a",
+   "sourcil": "#8A4E2C",
+   "bouche": "#8a4238",
+   "joue": "#f5a08a",
+   "texture": "res://assets/textures/habitants/cannelle_visage.png",
+   "dos": "#F3C573",
+   "sombre": "#9A5A34"
+  },
+  "ciel_couleurs": [
+   "#FFE9A8",
+   "#FFC069",
+   "#F0825A",
+   "#B0507A"
+  ],
+  "voix": {
+   "hauteur": 1.1,
+   "variation": 0.2
+  }
+ },
+ "garance": {
+  "modele": "res://assets/models/garance.glb",
+  "echelle": 1.02,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.034,
+    0.045
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.02,
+    0.005,
+    0.006,
+    0.18
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.095,
+    0.004
+   ],
+   "bouche_style": 0,
+   "sourire": 0.4,
+   "joues": 0.5,
+   "paupiere": 0.72,
+   "iris": "#3FA58C",
+   "cil": "#16304a",
+   "sourcil": "#1F5F92",
+   "bouche": "#f0be5a",
+   "joue": "#f49ab0",
+   "texture": "res://assets/textures/habitants/garance_visage.png",
+   "dos": "#2F78B0",
+   "sombre": "#D9A441"
+  },
+  "ciel_couleurs": [
+   "#1F8A8A",
+   "#3FBF9B",
+   "#F2C14E",
+   "#7A4FB0"
+  ],
+  "voix": {
+   "hauteur": 1.2,
+   "variation": 0.26
+  }
+ },
+ "basile": {
+  "modele": "res://assets/models/basile.glb",
+  "echelle": 1.06,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.035,
+    0.044
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.024,
+    0.008,
+    0.009,
+    0.12
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.3,
+   "joues": 0.5,
+   "paupiere": 0.9,
+   "iris": "#4F8F6A",
+   "cil": "#3a241c",
+   "sourcil": "#9A5630",
+   "bouche": "#7a3a34",
+   "joue": "#f29a80",
+   "texture": "res://assets/textures/habitants/basile_visage.png",
+   "dos": "#EDB866",
+   "sombre": "#9A5630"
+  },
+  "ciel_couleurs": [
+   "#FFB84A",
+   "#F0743E",
+   "#C23B57",
+   "#6B2D6B"
+  ],
+  "voix": {
+   "hauteur": 0.9,
+   "variation": 0.22
+  }
+ },
+ "cumin": {
+  "modele": "res://assets/models/cumin.glb",
+  "echelle": 0.93,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.034,
+    0.043
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.02,
+    0.006,
+    0.008,
+    0.1
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.116,
+    0.03
+   ],
+   "bouche_style": 1,
+   "sourire": 1.5,
+   "joues": 0.7,
+   "paupiere": 0.95,
+   "iris": "#3E6A9A",
+   "cil": "#38241c",
+   "sourcil": "#9A5E30",
+   "bouche": "#8a3e38",
+   "joue": "#f58a78",
+   "texture": "res://assets/textures/habitants/cumin_visage.png",
+   "dos": "#EBAE68",
+   "sombre": "#BC7A42"
+  },
+  "ciel_couleurs": [
+   "#FFE9C2",
+   "#FFC27A",
+   "#F08A5C",
+   "#D05A78"
+  ],
+  "voix": {
+   "hauteur": 1.26,
+   "variation": 0.26
+  }
+ },
+ "octave": {
+  "modele": "res://assets/models/octave.glb",
+  "echelle": 1.12,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.108,
+    0.25
+   ],
+   "oeil_taille": [
+    0.033,
+    0.042
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.078,
+    0.034
+   ],
+   "bouche_style": 1,
+   "sourire": 1.2,
+   "joues": 0.5,
+   "paupiere": 0.88,
+   "iris": "#7A5CC0",
+   "cil": "#2c3448",
+   "sourcil": "#6a7a9c",
+   "bouche": "#6a4a68",
+   "joue": "#f3a5b8",
+   "texture": "res://assets/textures/habitants/octave_visage.png",
+   "dos": "#A3B4D2",
+   "sombre": "#7486A8"
+  },
+  "ciel_couleurs": [
+   "#DDE8FF",
+   "#A9C1F2",
+   "#7B86D9",
+   "#5A4FA8"
+  ],
+  "voix": {
+   "hauteur": 0.7,
+   "variation": 0.18
+  }
+ },
+ "eglantine": {
+  "modele": "res://assets/models/eglantine.glb",
+  "echelle": 0.99,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.036,
+    0.047
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.018,
+    0.005,
+    0.006,
+    -0.06
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.2,
+   "joues": 0.66,
+   "paupiere": 0.95,
+   "iris": "#7FA84A",
+   "cil": "#4a3630",
+   "sourcil": "#A8846C",
+   "bouche": "#8a4a52",
+   "joue": "#f797a8",
+   "texture": "res://assets/textures/habitants/eglantine_visage.png",
+   "dos": "#FCF6EE",
+   "sombre": "#A8846C"
+  },
+  "ciel_couleurs": [
+   "#FFF3F6",
+   "#FFC2D4",
+   "#F58FB0",
+   "#A3D977"
+  ],
+  "voix": {
+   "hauteur": 1.32,
+   "variation": 0.2
+  }
+ },
+ "pistache": {
+  "modele": "res://assets/models/pistache.glb",
+  "echelle": 0.95,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.126,
+    0.282
+   ],
+   "oeil_taille": [
+    0.037,
+    0.041
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.016,
+    0.004,
+    0.005,
+    0.1
+   ],
+   "sourcils_pos": [
+    0.126,
+    0.352
+   ],
+   "bouche_pos": [
+    0,
+    0.158,
+    0.056
+   ],
+   "bouche_style": 1,
+   "sourire": 1.5,
+   "joues": 0.62,
+   "paupiere": 0.95,
+   "iris": "#E8743C",
+   "cil": "#2c4a2c",
+   "sourcil": "#5A9E52",
+   "bouche": "#8a3f3f",
+   "joue": "#ffa58a",
+   "texture": "res://assets/textures/habitants/pistache_visage.png",
+   "dos": "#97D477",
+   "sombre": "#5A9E52"
+  },
+  "ciel_couleurs": [
+   "#6BD0A0",
+   "#F7D95A",
+   "#F08A5B",
+   "#B56BD6"
+  ],
+  "voix": {
+   "hauteur": 1.4,
+   "variation": 0.34
+  }
+ },
+ "tamaris": {
+  "modele": "res://assets/models/tamaris.glb",
+  "echelle": 1.05,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.033,
+    0.042
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.018,
+    0.005,
+    0.006,
+    -0.1
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.1,
+   "joues": 0.6,
+   "paupiere": 0.86,
+   "iris": "#8A6A4A",
+   "cil": "#26263a",
+   "sourcil": "#8a8aa0",
+   "bouche": "#5a3a48",
+   "joue": "#f7a9b8",
+   "texture": "res://assets/textures/habitants/tamaris_visage.png",
+   "dos": "#FFFFFF",
+   "sombre": "#3C3D50"
+  },
+  "ciel_couleurs": [
+   "#FFFFFF",
+   "#E3E9FF",
+   "#B9A7F2",
+   "#6E5BB8"
+  ],
+  "voix": {
+   "hauteur": 1.02,
+   "variation": 0.1
+  }
+ },
+ "zephyr": {
+  "modele": "res://assets/models/zephyr.glb",
+  "echelle": 1.05,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.035,
+    0.045
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.024,
+    0.007,
+    0.009,
+    0.2
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.092,
+    0.034
+   ],
+   "bouche_style": 1,
+   "sourire": 1.1,
+   "joues": 0.5,
+   "paupiere": 0.84,
+   "iris": "#3FA0C8",
+   "cil": "#23243a",
+   "sourcil": "#33344A",
+   "bouche": "#3a2a3a",
+   "joue": "#f59aa8",
+   "texture": "res://assets/textures/habitants/zephyr_visage.png",
+   "dos": "#FCFAF7",
+   "sombre": "#33344A"
+  },
+  "ciel_couleurs": [
+   "#3BC9DB",
+   "#7A66F2",
+   "#F06595",
+   "#FFD43B"
+  ],
+  "voix": {
+   "hauteur": 0.98,
+   "variation": 0.22
+  }
+ },
+ "pepin": {
+  "modele": "res://assets/models/pepin.glb",
+  "echelle": 0.8,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.034,
+    0.043
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.018,
+    0.006,
+    0.007,
+    0.16
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.095,
+    0.004
+   ],
+   "bouche_style": 0,
+   "sourire": 0.4,
+   "joues": 0.7,
+   "paupiere": 0.95,
+   "iris": "#5A4A3A",
+   "cil": "#4a3420",
+   "sourcil": "#D99A2C",
+   "bouche": "#f59a3c",
+   "joue": "#ff9a7a",
+   "texture": "res://assets/textures/habitants/pepin_visage.png",
+   "dos": "#FFDD55",
+   "sombre": "#F2923E"
+  },
+  "ciel_couleurs": [
+   "#FFF7C2",
+   "#FFE066",
+   "#FFB84A",
+   "#FF8A5C"
+  ],
+  "voix": {
+   "hauteur": 1.62,
+   "variation": 0.22
+  }
+ },
+ "ondine": {
+  "modele": "res://assets/models/ondine.glb",
+  "echelle": 0.94,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.124,
+    0.236
+   ],
+   "oeil_taille": [
+    0.033,
+    0.041
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.016,
+    0.004,
+    0.005,
+    0.0
+   ],
+   "sourcils_pos": [
+    0.12,
+    0.306
+   ],
+   "bouche_pos": [
+    0,
+    0.156,
+    0.058
+   ],
+   "bouche_style": 1,
+   "sourire": 1.4,
+   "joues": 0.72,
+   "paupiere": 0.95,
+   "iris": "#7A4FC0",
+   "cil": "#5a2a48",
+   "sourcil": "#E8799B",
+   "bouche": "#a04468",
+   "joue": "#ff8fa8",
+   "texture": "res://assets/textures/habitants/ondine_visage.png",
+   "dos": "#FFB9CB",
+   "sombre": "#E8799B"
+  },
+  "ciel_couleurs": [
+   "#FF8FB1",
+   "#F0559A",
+   "#A94FD0",
+   "#5A5AE0"
+  ],
+  "voix": {
+   "hauteur": 1.46,
+   "variation": 0.24
+  }
+ },
+ "safran": {
+  "modele": "res://assets/models/safran.glb",
+  "echelle": 1.03,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.036,
+    0.046
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.12,
+   "cils": 2,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.008,
+    0.14
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.3,
+   "joues": 0.5,
+   "paupiere": 0.95,
+   "iris": "#5FA85A",
+   "cil": "#38201f",
+   "sourcil": "#5A3230",
+   "bouche": "#8a3a3e",
+   "joue": "#f58a78",
+   "texture": "res://assets/textures/habitants/safran_visage.png",
+   "dos": "#F5A24E",
+   "sombre": "#5A3230"
+  },
+  "ciel_couleurs": [
+   "#FFB24A",
+   "#F2703E",
+   "#B23A6B",
+   "#4A2C6B"
+  ],
+  "voix": {
+   "hauteur": 1.14,
+   "variation": 0.2
+  }
+ },
+ "bergamote": {
+  "modele": "res://assets/models/bergamote.glb",
+  "echelle": 0.95,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.039,
+    0.05
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.018,
+    0.005,
+    0.006,
+    0.06
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.0,
+   "joues": 0.62,
+   "paupiere": 0.8,
+   "iris": "#E0A33C",
+   "cil": "#2a2348",
+   "sourcil": "#4B3F78",
+   "bouche": "#6b3a5c",
+   "joue": "#f59ac0",
+   "texture": "res://assets/textures/habitants/bergamote_visage.png",
+   "dos": "#8A79BC",
+   "sombre": "#4B3F78"
+  },
+  "ciel_couleurs": [
+   "#4A3A8A",
+   "#7A55C8",
+   "#C27AE0",
+   "#FFD0E8"
+  ],
+  "voix": {
+   "hauteur": 1.36,
+   "variation": 0.12
+  }
+ },
+ "braise": {
+  "modele": "res://assets/models/braise.glb",
+  "echelle": 0.9,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.047
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.007,
+    0.008,
+    0.22
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.09,
+    0.034
+   ],
+   "bouche_style": 1,
+   "sourire": 1.5,
+   "joues": 0.62,
+   "paupiere": 0.95,
+   "iris": "#F2B33C",
+   "cil": "#4a1f30",
+   "sourcil": "#A33A54",
+   "bouche": "#7a2a3c",
+   "joue": "#ffb08a",
+   "texture": "res://assets/textures/habitants/braise_visage.png",
+   "dos": "#F0705A",
+   "sombre": "#A33A54"
+  },
+  "ciel_couleurs": [
+   "#FFE45C",
+   "#FF9A3C",
+   "#F0487A",
+   "#7A4FE0"
+  ],
+  "voix": {
+   "hauteur": 1.44,
+   "variation": 0.32
+  }
+ },
+ "nougat": {
+  "modele": "res://assets/models/caramel.glb",
+  "echelle": 0.98,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.0465
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.116,
+    0.04
+   ],
+   "bouche_style": 1,
+   "sourire": 1.4,
+   "joues": 0.5,
+   "paupiere": 1.05,
+   "iris": "#5A8FBF",
+   "cil": "#38241c",
+   "sourcil": "#C49A72",
+   "bouche": "#7a3a34",
+   "joue": "#f29a80",
+   "texture": "res://assets/textures/habitants/nougat_visage.png",
+   "dos": "#F8F2E8",
+   "sombre": "#C49A72"
+  },
+  "ciel_couleurs": [
+   "#FFF8E8",
+   "#FFDFB0",
+   "#F6B48A",
+   "#C98AB0"
+  ],
+  "voix": {
+   "hauteur": 1.12,
+   "variation": 0.24
+  }
+ },
+ "myrtille": {
+  "modele": "res://assets/models/praline.glb",
+  "echelle": 0.86,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.048
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.018,
+    0.005,
+    0.006,
+    0.06
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.0,
+   "joues": 0.62,
+   "paupiere": 0.95,
+   "iris": "#6A4FB0",
+   "cil": "#4a3650",
+   "sourcil": "#5F6EA0",
+   "bouche": "#8a4058",
+   "joue": "#f59ab2",
+   "texture": "res://assets/textures/habitants/myrtille_visage.png",
+   "dos": "#8FA0CF",
+   "sombre": "#5F6EA0"
+  },
+  "ciel_couleurs": [
+   "#DCE6FF",
+   "#A9B9F2",
+   "#7F86DB",
+   "#5B4FA8"
+  ],
+  "voix": {
+   "hauteur": 1.58,
+   "variation": 0.18
+  }
+ },
+ "reglisse": {
+  "modele": "res://assets/models/brume.glb",
+  "echelle": 0.98,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.0385,
+    0.05
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.018,
+    0.005,
+    0.006,
+    -0.16
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.0,
+   "joues": 0.72,
+   "paupiere": 0.92,
+   "iris": "#9FD06A",
+   "cil": "#22202f",
+   "sourcil": "#2e2b3c",
+   "bouche": "#8a4a5e",
+   "joue": "#f59ab0",
+   "texture": "res://assets/textures/habitants/reglisse_visage.png",
+   "dos": "#57536A",
+   "sombre": "#37344A"
+  },
+  "ciel_couleurs": [
+   "#8A86A8",
+   "#6A7FC0",
+   "#9A6BC8",
+   "#F0A0C8"
+  ],
+  "voix": {
+   "hauteur": 1.22,
+   "variation": 0.1
+  }
+ },
+ "grenadine": {
+  "modele": "res://assets/models/grisou.glb",
+  "echelle": 0.98,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.046
+   ],
+   "oeil_forme": [
+    2.4,
+    0.46
+   ],
+   "oeil_incline": 0.16,
+   "cils": 2,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.0,
+   "joues": 0.5,
+   "paupiere": 0.82,
+   "iris": "#5FA88A",
+   "cil": "#33364d",
+   "sourcil": "#B8623A",
+   "bouche": "#6b3b4c",
+   "joue": "#f0909c",
+   "texture": "res://assets/textures/habitants/grenadine_visage.png",
+   "dos": "#F2A864",
+   "sombre": "#C96F42"
+  },
+  "ciel_couleurs": [
+   "#FFD9A0",
+   "#FF9A7A",
+   "#E85A7A",
+   "#8A3F8A"
+  ],
+  "voix": {
+   "hauteur": 1.3,
+   "variation": 0.2
+  }
+ },
+ "igloo": {
+  "modele": "res://assets/models/honore.glb",
+  "echelle": 1.18,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.25
+   ],
+   "oeil_taille": [
+    0.0325,
+    0.04
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.025,
+    0.009,
+    0.011,
+    0.0
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.118,
+    0.032
+   ],
+   "bouche_style": 1,
+   "sourire": 1.2,
+   "joues": 0.5,
+   "paupiere": 0.95,
+   "iris": "#4F8FC8",
+   "cil": "#2a3448",
+   "sourcil": "#A9B7CF",
+   "bouche": "#6a4a5a",
+   "joue": "#f0907a",
+   "texture": "res://assets/textures/habitants/igloo_visage.png",
+   "dos": "#F5F7FB",
+   "sombre": "#C3CFE2"
+  },
+  "ciel_couleurs": [
+   "#FFFFFF",
+   "#DDEBFF",
+   "#A9CDF2",
+   "#7FA8E0"
+  ],
+  "voix": {
+   "hauteur": 0.66,
+   "variation": 0.12
+  }
+ },
+ "mistral": {
+  "modele": "res://assets/models/sirius.glb",
+  "echelle": 1.06,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.046
+   ],
+   "oeil_forme": [
+    2.4,
+    0.48
+   ],
+   "oeil_incline": 0.12,
+   "cils": 1,
+   "sourcils": [
+    0.024,
+    0.007,
+    0.009,
+    0.14
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.1,
+   "joues": 0.5,
+   "paupiere": 0.76,
+   "iris": "#4FA8B8",
+   "cil": "#23263c",
+   "sourcil": "#8A99B8",
+   "bouche": "#4a3548",
+   "joue": "#c99ab8",
+   "texture": "res://assets/textures/habitants/mistral_visage.png",
+   "dos": "#EDF1F8",
+   "sombre": "#A9B7D0"
+  },
+  "ciel_couleurs": [
+   "#E9F6FF",
+   "#B9DCF5",
+   "#8FB0E8",
+   "#6A6FC8"
+  ],
+  "voix": {
+   "hauteur": 0.86,
+   "variation": 0.16
+  }
+ },
+ "mimosa": {
+  "modele": "res://assets/models/colvert.glb",
+  "echelle": 0.92,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.033,
+    0.043
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.018,
+    0.006,
+    0.007,
+    0.05
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.095,
+    0.004
+   ],
+   "bouche_style": 0,
+   "sourire": 0.4,
+   "joues": 0.5,
+   "paupiere": 0.95,
+   "iris": "#7A5A3A",
+   "cil": "#4a3a2a",
+   "sourcil": "#D9A84A",
+   "bouche": "#f6b73e",
+   "joue": "#f2a08a",
+   "texture": "res://assets/textures/habitants/mimosa_visage.png",
+   "dos": "#FFF3D0",
+   "sombre": "#F2923E"
+  },
+  "ciel_couleurs": [
+   "#FFF6C8",
+   "#FFE07A",
+   "#FFC04A",
+   "#F59A5A"
+  ],
+  "voix": {
+   "hauteur": 1.36,
+   "variation": 0.24
+  }
+ },
+ "galet": {
+  "modele": "res://assets/models/ventose.glb",
+  "echelle": 0.98,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.036,
+    0.045
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.008,
+    0.18
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.132,
+    0.044
+   ],
+   "bouche_style": 1,
+   "sourire": 1.4,
+   "joues": 0.5,
+   "paupiere": 0.7,
+   "iris": "#6A7A4A",
+   "cil": "#2f4a2c",
+   "sourcil": "#A08C68",
+   "bouche": "#6a4a34",
+   "joue": "#f3a586",
+   "texture": "res://assets/textures/habitants/galet_visage.png",
+   "dos": "#D2C09A",
+   "sombre": "#A08C68"
+  },
+  "ciel_couleurs": [
+   "#4A4A7A",
+   "#7A6FB8",
+   "#B9A0DC",
+   "#F0D8E8"
+  ],
+  "voix": {
+   "hauteur": 0.74,
+   "variation": 0.08
+  }
  }
 }

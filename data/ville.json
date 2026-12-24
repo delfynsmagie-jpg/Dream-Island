@@ -287,10 +287,6886 @@
    ],
    "ville": true,
    "icone": "ancre"
+  },
+  "chez_zephyr": {
+   "nom": "Maison de Zéphyr",
+   "article": "la",
+   "chapeau": "béret de peintre",
+   "tenancier": "zephyr",
+   "niv": 1,
+   "prix": 0,
+   "mat": {},
+   "desc": "Zéphyr y range ses affaires, ses idées et un peu de ciel.",
+   "heures": [
+    8,
+    21
+   ],
+   "voisin": true
+  },
+  "chez_pepin": {
+   "nom": "Maison de Pépin",
+   "article": "la",
+   "chapeau": "casquette de détective",
+   "tenancier": "pepin",
+   "niv": 1,
+   "prix": 0,
+   "mat": {},
+   "desc": "Pépin y range ses affaires, ses idées et un peu de ciel.",
+   "heures": [
+    8,
+    21
+   ],
+   "voisin": true
+  },
+  "chez_ondine": {
+   "nom": "Maison d'Ondine",
+   "article": "la",
+   "chapeau": "coquille et perle",
+   "tenancier": "ondine",
+   "niv": 1,
+   "prix": 0,
+   "mat": {},
+   "desc": "Ondine y range ses affaires, ses idées et un peu de ciel.",
+   "heures": [
+    8,
+    21
+   ],
+   "voisin": true
+  },
+  "chez_safran": {
+   "nom": "Maison de Safran",
+   "article": "la",
+   "chapeau": "casque de planche",
+   "tenancier": "safran",
+   "niv": 1,
+   "prix": 0,
+   "mat": {},
+   "desc": "Safran y range ses affaires, ses idées et un peu de ciel.",
+   "heures": [
+    8,
+    21
+   ],
+   "voisin": true
+  },
+  "chez_bergamote": {
+   "nom": "Maison de Bergamote",
+   "article": "la",
+   "chapeau": "bonnet à grandes oreilles",
+   "tenancier": "bergamote",
+   "niv": 1,
+   "prix": 0,
+   "mat": {},
+   "desc": "Bergamote y range ses affaires, ses idées et un peu de ciel.",
+   "heures": [
+    8,
+    21
+   ],
+   "voisin": true
+  },
+  "chez_braise": {
+   "nom": "Maison de Braise",
+   "article": "la",
+   "chapeau": "toque de flammes",
+   "tenancier": "braise",
+   "niv": 1,
+   "prix": 0,
+   "mat": {},
+   "desc": "Braise y range ses affaires, ses idées et un peu de ciel.",
+   "heures": [
+    8,
+    21
+   ],
+   "voisin": true
   }
  },
- "interieurs": {},
- "fiches": {},
- "paroles": {},
- "histoires": {}
+ "interieurs": {
+  "mille_tiroirs": {
+   "taille": "XL",
+   "papier": 13,
+   "sol": 8,
+   "rideaux": "#a8437a",
+   "teintes": [
+    "#a8437a",
+    "#c79a6b",
+    "#f6d28a"
+   ],
+   "fenetres": [
+    [
+     150,
+     2
+    ],
+    [
+     210,
+     2
+    ]
+   ],
+   "props": [
+    [
+     "comptoir_long",
+     -3.55,
+     -2.35,
+     24
+    ],
+    [
+     "presentoir1",
+     -0.75,
+     -4.15,
+     0
+    ],
+    [
+     "presentoir2",
+     0.95,
+     -4.15,
+     0
+    ],
+    [
+     "presentoir3",
+     5.15,
+     -1.75,
+     -62
+    ],
+    [
+     "podium",
+     -1.55,
+     -1.3,
+     0
+    ],
+    [
+     "podium",
+     0.55,
+     -1.55,
+     0
+    ],
+    [
+     "podium",
+     2.65,
+     -1.3,
+     0
+    ],
+    [
+     "podium",
+     -3.95,
+     0.55,
+     0
+    ],
+    [
+     "podium",
+     -1.75,
+     1.35,
+     0
+    ],
+    [
+     "podium",
+     0.55,
+     1.1,
+     0
+    ],
+    [
+     "podium",
+     2.85,
+     1.35,
+     0
+    ],
+    [
+     "podium",
+     4.75,
+     0.45,
+     0
+    ]
+   ],
+   "meubles": [
+    [
+     "tapis_luxe",
+     0.55,
+     2.55,
+     0,
+     1
+    ],
+    [
+     "tapis_luxe",
+     -0.5,
+     -0.05,
+     0,
+     1
+    ],
+    [
+     "lampe_luxe",
+     -5.35,
+     -0.75,
+     0
+    ],
+    [
+     "miroir_pied",
+     3.55,
+     -3.3,
+     -28
+    ],
+    [
+     "monstera",
+     -5.05,
+     1.75,
+     0
+    ],
+    [
+     "monstera",
+     5.25,
+     1.95,
+     0
+    ]
+   ],
+   "vitrines": [
+    [
+     -1.55,
+     -1.3,
+     12
+    ],
+    [
+     0.55,
+     -1.55,
+     0
+    ],
+    [
+     2.65,
+     -1.3,
+     -14
+    ],
+    [
+     -3.95,
+     0.55,
+     40
+    ],
+    [
+     -1.75,
+     1.35,
+     20
+    ],
+    [
+     0.55,
+     1.1,
+     0
+    ],
+    [
+     2.85,
+     1.35,
+     -20
+    ],
+    [
+     4.75,
+     0.45,
+     -46
+    ]
+   ],
+   "tenancier": [
+    -3.85,
+    -3.2,
+    24
+   ],
+   "clients": [
+    [
+     -0.45,
+     0.25,
+     160
+    ],
+    [
+     1.7,
+     0.05,
+     200
+    ],
+    [
+     3.75,
+     -0.35,
+     230
+    ],
+    [
+     -2.85,
+     -0.55,
+     60
+    ]
+   ],
+   "actions": [],
+   "marche": 0.3
+  },
+  "paillette": {
+   "taille": "L",
+   "papier": 13,
+   "sol": 13,
+   "rideaux": "#7a4fb0",
+   "teintes": [
+    "#7a4fb0",
+    "#d9b98a",
+    "#f2c14e"
+   ],
+   "fenetres": [
+    [
+     182,
+     2
+    ]
+   ],
+   "props": [
+    [
+     "comptoir",
+     -1.85,
+     -1.45,
+     16
+    ],
+    [
+     "rouleaux",
+     1.35,
+     -2.95,
+     -10
+    ],
+    [
+     "machine_coudre",
+     3.1,
+     -1.95,
+     -40
+    ],
+    [
+     "cabine",
+     3.55,
+     0.45,
+     -70
+    ],
+    [
+     "mannequin",
+     0.15,
+     -1.15,
+     16
+    ],
+    [
+     "mannequin2",
+     1.35,
+     -0.95,
+     -8
+    ],
+    [
+     "mannequin",
+     0.75,
+     0.55,
+     0
+    ],
+    [
+     "mannequin2",
+     -3.45,
+     0.1,
+     62
+    ],
+    [
+     "mannequin",
+     -3.1,
+     1.35,
+     40
+    ]
+   ],
+   "meubles": [
+    [
+     "miroir_pied",
+     -3.75,
+     -1.25,
+     66
+    ],
+    [
+     "tapis_luxe",
+     0.7,
+     -0.1,
+     0,
+     2
+    ],
+    [
+     "lampe_luxe",
+     -2.95,
+     -2.45,
+     30,
+     2
+    ],
+    [
+     "pouf",
+     2.35,
+     1.55,
+     0,
+     2
+    ],
+    [
+     "bouquet",
+     -2.45,
+     -1.35,
+     0,
+     0,
+     0.855
+    ],
+    [
+     "canape_luxe",
+     -0.85,
+     1.75,
+     180,
+     2
+    ]
+   ],
+   "tenancier": [
+    -2.15,
+    -2.2,
+    16
+   ],
+   "clients": [
+    [
+     2.05,
+     0.25,
+     220
+    ],
+    [
+     -0.45,
+     0.15,
+     30
+    ]
+   ],
+   "actions": [
+    [
+     "cabine",
+     3.45,
+     0.65,
+     1.35,
+     "Essayer des tenues",
+     "cintre"
+    ]
+   ],
+   "marche": 0.3
+  },
+  "coiffeur": {
+   "taille": "L",
+   "papier": 4,
+   "sol": 3,
+   "rideaux": "#e85a7a",
+   "teintes": [
+    "#e85a7a",
+    "#c79a6b",
+    "#ffb84a"
+   ],
+   "fenetres": [
+    [
+     180,
+     2
+    ]
+   ],
+   "props": [
+    [
+     "comptoir",
+     -1.85,
+     -1.45,
+     16
+    ]
+   ],
+   "meubles": [
+    [
+     "coiffeuse",
+     0.95,
+     -2.75,
+     -6
+    ],
+    [
+     "chaise_moderne",
+     0.9,
+     -1.95,
+     180,
+     1
+    ],
+    [
+     "coiffeuse",
+     2.6,
+     -2.25,
+     -34
+    ],
+    [
+     "chaise_moderne",
+     2.15,
+     -1.55,
+     146,
+     1
+    ],
+    [
+     "coiffeuse",
+     3.65,
+     -0.45,
+     -78
+    ],
+    [
+     "chaise_moderne",
+     2.8,
+     -0.3,
+     102,
+     1
+    ],
+    [
+     "miroir_soleil",
+     -0.45,
+     -3.55,
+     8,
+     0,
+     1.55
+    ],
+    [
+     "canape_moderne",
+     -3.45,
+     0.55,
+     78,
+     1
+    ],
+    [
+     "table_basse",
+     -2.35,
+     0.95,
+     78
+    ],
+    [
+     "bouquet",
+     -2.35,
+     0.95,
+     0,
+     0,
+     0.4
+    ],
+    [
+     "lampe_moderne",
+     -3.35,
+     -1.95,
+     40,
+     1
+    ],
+    [
+     "tapis_moderne",
+     0.95,
+     0.45,
+     0,
+     1
+    ],
+    [
+     "plante_reve",
+     3.55,
+     1.35,
+     0
+    ]
+   ],
+   "tenancier": [
+    -2.15,
+    -2.2,
+    16
+   ],
+   "clients": [
+    [
+     2.15,
+     -1.55,
+     146
+    ],
+    [
+     -0.35,
+     0.45,
+     200
+    ]
+   ],
+   "actions": [
+    [
+     "coiffer",
+     0.95,
+     -1.55,
+     1.7,
+     "Changer de coiffure",
+     "cheveux"
+    ]
+   ],
+   "marche": 0.3
+  },
+  "casserole": {
+   "taille": "XL",
+   "papier": 2,
+   "sol": 16,
+   "rideaux": "#e85a4f",
+   "teintes": [
+    "#e85a4f",
+    "#b98a5e",
+    "#ffe3a0"
+   ],
+   "fenetres": [
+    [
+     150,
+     2
+    ],
+    [
+     210,
+     1
+    ]
+   ],
+   "murs": [
+    [
+     "ardoise",
+     128,
+     1.35
+    ]
+   ],
+   "props": [
+    [
+     "bar",
+     -3.35,
+     -2.05,
+     18
+    ],
+    [
+     "fourneau",
+     -3.95,
+     -3.35,
+     18
+    ],
+    [
+     "fourneau",
+     -2.15,
+     -4.05,
+     6
+    ],
+    [
+     "tabouret_bar",
+     -4.05,
+     -1.1,
+     0
+    ],
+    [
+     "tabouret_bar",
+     -3.2,
+     -1.3,
+     0
+    ],
+    [
+     "tabouret_bar",
+     -2.35,
+     -1.55,
+     0
+    ]
+   ],
+   "meubles": [
+    [
+     "table_mediterraneen",
+     0.75,
+     -2.55,
+     0,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     0.030000000000000027,
+     -2.55,
+     90,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     1.47,
+     -2.55,
+     -90,
+     1
+    ],
+    [
+     "table_mediterraneen",
+     3.55,
+     -2.15,
+     0,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     2.83,
+     -2.15,
+     90,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     4.27,
+     -2.15,
+     -90,
+     1
+    ],
+    [
+     "table_mediterraneen",
+     1.95,
+     -0.15,
+     0,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     1.23,
+     -0.15,
+     90,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     2.67,
+     -0.15,
+     -90,
+     1
+    ],
+    [
+     "table_mediterraneen",
+     4.75,
+     0.15,
+     0,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     4.03,
+     0.15,
+     90,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     5.47,
+     0.15,
+     -90,
+     1
+    ],
+    [
+     "table_mediterraneen",
+     0.05,
+     1.75,
+     0,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     -0.6699999999999999,
+     1.75,
+     90,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     0.77,
+     1.75,
+     -90,
+     1
+    ],
+    [
+     "table_mediterraneen",
+     3.25,
+     1.95,
+     0,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     2.5300000000000002,
+     1.95,
+     90,
+     1
+    ],
+    [
+     "chaise_mediterraneen",
+     3.9699999999999998,
+     1.95,
+     -90,
+     1
+    ],
+    [
+     "cheminee",
+     0.0,
+     -4.35,
+     0,
+     1
+    ],
+    [
+     "lampe_reve",
+     -5.35,
+     0.75,
+     40
+    ],
+    [
+     "monstera",
+     5.35,
+     -1.65,
+     0
+    ],
+    [
+     "gramophone",
+     -4.85,
+     1.55,
+     60
+    ],
+    [
+     "tapis_rustique",
+     -2.35,
+     0.85,
+     0
+    ],
+    [
+     "tonneau",
+     -5.25,
+     -1.35,
+     0
+    ]
+   ],
+   "tenancier": [
+    -3.65,
+    -2.8,
+    18
+   ],
+   "clients": [
+    [
+     0.03,
+     -2.55,
+     90
+    ],
+    [
+     4.27,
+     -2.15,
+     -90
+    ],
+    [
+     2.67,
+     -0.15,
+     -90
+    ],
+    [
+     0.77,
+     1.75,
+     -90
+    ],
+    [
+     2.53,
+     1.95,
+     90
+    ]
+   ],
+   "actions": [
+    [
+     "menu",
+     -2.75,
+     -1.35,
+     1.5,
+     "Voir la carte du soir",
+     "manger"
+    ]
+   ],
+   "marche": 0.3
+  },
+  "octave": {
+   "taille": "L",
+   "papier": 12,
+   "sol": 2,
+   "rideaux": "#5a4fa8",
+   "teintes": [
+    "#5a4fa8",
+    "#c79a6b",
+    "#f2c14e"
+   ],
+   "fenetres": [
+    [
+     180,
+     1
+    ]
+   ],
+   "props": [
+    [
+     "comptoir",
+     -1.85,
+     -1.45,
+     16
+    ],
+    [
+     "podium",
+     1.55,
+     0.95,
+     0
+    ],
+    [
+     "podium",
+     3.1,
+     0.65,
+     0
+    ],
+    [
+     "podium",
+     -2.95,
+     0.95,
+     0
+    ],
+    [
+     "presentoir2",
+     -3.75,
+     -0.95,
+     72
+    ]
+   ],
+   "meubles": [
+    [
+     "piano_queue",
+     1.75,
+     -2.35,
+     -24,
+     0
+    ],
+    [
+     "harpe",
+     3.55,
+     -1.35,
+     -50
+    ],
+    [
+     "batterie",
+     0.05,
+     -2.85,
+     8
+    ],
+    [
+     "guitare",
+     -0.95,
+     -3.15,
+     10
+    ],
+    [
+     "tapis_luxe",
+     0.35,
+     0.55,
+     0,
+     1
+    ],
+    [
+     "lampe_luxe",
+     -3.05,
+     -2.35,
+     30
+    ],
+    [
+     "petit_train",
+     0.15,
+     1.15,
+     0
+    ]
+   ],
+   "vitrines": [
+    [
+     1.55,
+     0.95,
+     -10
+    ],
+    [
+     3.1,
+     0.65,
+     -36
+    ],
+    [
+     -2.95,
+     0.95,
+     36
+    ]
+   ],
+   "tenancier": [
+    -2.15,
+    -2.2,
+    16
+   ],
+   "clients": [
+    [
+     0.45,
+     -0.75,
+     170
+    ],
+    [
+     2.25,
+     -0.2,
+     200
+    ]
+   ],
+   "actions": [
+    [
+     "ecouter",
+     1.45,
+     -1.55,
+     1.5,
+     "Écouter un air",
+     "note"
+    ]
+   ],
+   "marche": 0.3
+  },
+  "verriere": {
+   "taille": "L",
+   "papier": 8,
+   "sol": 10,
+   "rideaux": "#8cc46a",
+   "teintes": [
+    "#e9806e",
+    "#b98a5e",
+    "#8dcfb0"
+   ],
+   "fenetres": [
+    [
+     150,
+     2
+    ],
+    [
+     210,
+     2
+    ]
+   ],
+   "props": [
+    [
+     "comptoir",
+     -1.85,
+     -1.35,
+     18
+    ],
+    [
+     "seaux",
+     1.35,
+     -2.75,
+     -8
+    ],
+    [
+     "seaux",
+     2.95,
+     -1.75,
+     -46
+    ],
+    [
+     "podium",
+     0.35,
+     -0.15,
+     0
+    ],
+    [
+     "podium",
+     1.85,
+     0.15,
+     0
+    ],
+    [
+     "podium",
+     3.2,
+     1.05,
+     0
+    ],
+    [
+     "podium",
+     -3.15,
+     0.85,
+     0
+    ]
+   ],
+   "meubles": [
+    [
+     "monstera",
+     -0.55,
+     -3.05,
+     0
+    ],
+    [
+     "monstera",
+     3.95,
+     0.1,
+     40
+    ],
+    [
+     "bonsai",
+     0.55,
+     -3.25,
+     0
+    ],
+    [
+     "jardiniere",
+     0.35,
+     1.65,
+     0
+    ],
+    [
+     "pot_fleurs",
+     -3.25,
+     -1.85,
+     0
+    ],
+    [
+     "pot_soleil",
+     2.15,
+     1.85,
+     0
+    ],
+    [
+     "plante_suspendue",
+     -2.1,
+     -3.0,
+     30,
+     0,
+     1.85
+    ],
+    [
+     "buis_lapin",
+     -3.85,
+     -0.35,
+     60
+    ],
+    [
+     "bain_oiseaux",
+     -1.25,
+     1.75,
+     0
+    ]
+   ],
+   "vitrines": [
+    [
+     0.35,
+     -0.15,
+     0
+    ],
+    [
+     1.85,
+     0.15,
+     0
+    ],
+    [
+     3.2,
+     1.05,
+     0
+    ],
+    [
+     -3.15,
+     0.85,
+     0
+    ]
+   ],
+   "tenancier": [
+    -2.15,
+    -2.1,
+    18
+   ],
+   "clients": [
+    [
+     0.55,
+     -1.55,
+     180
+    ],
+    [
+     1.35,
+     1.15,
+     330
+    ]
+   ],
+   "actions": [],
+   "marche": 0.3
+  },
+  "palais_jeux": {
+   "taille": "XL",
+   "papier": 7,
+   "sol": 12,
+   "rideaux": "#7a55c8",
+   "teintes": [
+    "#7a55c8",
+    "#c79a6b",
+    "#f7d95a"
+   ],
+   "fenetres": [
+    [
+     180,
+     1
+    ]
+   ],
+   "murs": [
+    [
+     "tableau_quetes",
+     128,
+     1.05
+    ]
+   ],
+   "props": [
+    [
+     "comptoir_long",
+     -3.55,
+     -2.35,
+     24
+    ],
+    [
+     "trophees",
+     -5.35,
+     -0.55,
+     70
+    ],
+    [
+     "borne_jeu",
+     0.2,
+     -4.05,
+     0
+    ],
+    [
+     "borne_jeu",
+     1.2,
+     -4.05,
+     0
+    ],
+    [
+     "borne_jeu",
+     2.2,
+     -3.95,
+     -8
+    ],
+    [
+     "borne_jeu",
+     3.2,
+     -3.75,
+     -16
+    ],
+    [
+     "tapis_course",
+     5.15,
+     -1.35,
+     -66
+    ]
+   ],
+   "meubles": [
+    [
+     "borne_arcade",
+     4.35,
+     -3.05,
+     -34
+    ],
+    [
+     "flipper",
+     5.25,
+     0.75,
+     -86
+    ],
+    [
+     "baby_foot",
+     1.75,
+     -0.95,
+     0
+    ],
+    [
+     "billard",
+     -1.55,
+     1.35,
+     90
+    ],
+    [
+     "distributeur_bonbons",
+     -1.05,
+     -4.15,
+     0
+    ],
+    [
+     "tapis_fantaisie",
+     1.75,
+     1.45,
+     0,
+     2
+    ],
+    [
+     "pouf",
+     1.15,
+     1.45,
+     0,
+     1
+    ],
+    [
+     "pouf",
+     2.35,
+     1.45,
+     0,
+     3
+    ],
+    [
+     "boule_facettes",
+     1.75,
+     -0.95,
+     0
+    ],
+    [
+     "neon_etoile",
+     2.4,
+     -4.4,
+     -6,
+     0,
+     1.75
+    ],
+    [
+     "lampe_bulles",
+     -4.55,
+     1.55,
+     40
+    ]
+   ],
+   "tenancier": [
+    -3.85,
+    -3.2,
+    24
+   ],
+   "clients": [
+    [
+     0.2,
+     -3.25,
+     180
+    ],
+    [
+     2.2,
+     -3.15,
+     172
+    ],
+    [
+     1.75,
+     -2.0,
+     0
+    ],
+    [
+     -2.55,
+     0.35,
+     40
+    ]
+   ],
+   "actions": [
+    [
+     "palais",
+     1.7,
+     -3.2,
+     2.2,
+     "Choisir un jeu",
+     "jeu"
+    ],
+    [
+     "lots",
+     -2.65,
+     -1.55,
+     1.5,
+     "Échanger ses étoiles d'or",
+     "cadeau"
+    ]
+   ],
+   "marche": 0.3
+  },
+  "voisins": {
+   "taille": "L",
+   "papier": 3,
+   "sol": 1,
+   "rideaux": "#8a78cf",
+   "teintes": [
+    "#8a78cf",
+    "#c79a6b",
+    "#ffe38a"
+   ],
+   "fenetres": [
+    [
+     180,
+     2
+    ]
+   ],
+   "murs": [
+    [
+     "tableau_quetes",
+     146,
+     1.05
+    ]
+   ],
+   "props": [
+    [
+     "bureau_mairie",
+     -1.75,
+     -1.55,
+     14
+    ],
+    [
+     "rayonnage1",
+     1.55,
+     -3.15,
+     -12
+    ],
+    [
+     "rayonnage2",
+     3.45,
+     -1.75,
+     -54
+    ],
+    [
+     "banc_long",
+     2.35,
+     1.25,
+     180
+    ]
+   ],
+   "meubles": [
+    [
+     "canape_scandinave",
+     0.95,
+     -1.35,
+     0,
+     1
+    ],
+    [
+     "table_basse",
+     0.95,
+     -0.35,
+     0
+    ],
+    [
+     "service_the",
+     0.95,
+     -0.35,
+     0,
+     0,
+     0.4
+    ],
+    [
+     "tapis_scandinave",
+     0.95,
+     -0.45,
+     0,
+     1
+    ],
+    [
+     "monstera",
+     3.75,
+     0.35,
+     0
+    ],
+    [
+     "machine_ecrire",
+     -2.25,
+     -1.45,
+     14,
+     0,
+     0.78
+    ],
+    [
+     "globe",
+     -3.65,
+     -0.35,
+     60
+    ],
+    [
+     "lampe_scandinave",
+     -3.25,
+     -2.15,
+     30,
+     1
+    ],
+    [
+     "cadres_photos",
+     -0.6,
+     -3.55,
+     8,
+     0,
+     1.5
+    ]
+   ],
+   "tenancier": [
+    -2.05,
+    -2.4,
+    14
+   ],
+   "clients": [
+    [
+     0.95,
+     -1.35,
+     0
+    ],
+    [
+     2.35,
+     1.25,
+     180
+    ]
+   ],
+   "actions": [
+    [
+     "annonces",
+     -0.35,
+     -2.75,
+     1.6,
+     "Lire les petites annonces",
+     "lettre"
+    ]
+   ],
+   "marche": 0.3
+  },
+  "chez_zephyr": {
+   "taille": "M",
+   "papier": 17,
+   "sol": 6,
+   "rideaux": "#7a66f2",
+   "teintes": [
+    "#7A66F2",
+    "#c79a6b",
+    "#ffe3a0"
+   ],
+   "fenetres": [
+    [
+     150,
+     1
+    ]
+   ],
+   "props": [],
+   "meubles": [
+    [
+     "lit_moderne",
+     -1.62,
+     -1.38,
+     26
+    ],
+    [
+     "tapis_moderne",
+     0.05,
+     0.25,
+     0
+    ],
+    [
+     "table_moderne",
+     1.62,
+     0.5,
+     -14
+    ],
+    [
+     "tabouret_reve",
+     2.42,
+     0.62,
+     264
+    ],
+    [
+     "chevalet",
+     1.72,
+     -1.72,
+     -30
+    ],
+    [
+     "lampe_moderne",
+     -2.7,
+     -0.36,
+     60
+    ],
+    [
+     "guitare",
+     -2.75,
+     0.75,
+     84
+    ],
+    [
+     "etagere_moderne",
+     0.3,
+     -2.42,
+     0
+    ],
+    [
+     "affiche_cinema",
+     0.0,
+     -2.98,
+     0,
+     0,
+     1.55
+    ]
+   ],
+   "tenancier": [
+    0.35,
+    -0.95,
+    0
+   ],
+   "clients": [
+    [
+     -1.25,
+     0.95,
+     140
+    ]
+   ],
+   "actions": []
+  },
+  "chez_pepin": {
+   "taille": "M",
+   "papier": 8,
+   "sol": 1,
+   "rideaux": "#f2b83e",
+   "teintes": [
+    "#F2B83E",
+    "#c79a6b",
+    "#ffe3a0"
+   ],
+   "fenetres": [
+    [
+     150,
+     1
+    ]
+   ],
+   "props": [],
+   "meubles": [
+    [
+     "lit_rustique",
+     -1.62,
+     -1.38,
+     26
+    ],
+    [
+     "tapis_rustique",
+     0.05,
+     0.25,
+     0
+    ],
+    [
+     "bureau",
+     1.62,
+     0.5,
+     -14
+    ],
+    [
+     "chaise_rustique",
+     2.42,
+     0.62,
+     264
+    ],
+    [
+     "commode_rustique",
+     1.72,
+     -1.72,
+     -30
+    ],
+    [
+     "lampe_rustique",
+     -2.7,
+     -0.36,
+     60
+    ],
+    [
+     "globe",
+     -2.78,
+     0.75,
+     84
+    ],
+    [
+     "machine_ecrire",
+     1.72,
+     -1.72,
+     0,
+     0,
+     0.6
+    ],
+    [
+     "carte_tresor",
+     0.0,
+     -2.98,
+     0,
+     0,
+     1.55
+    ]
+   ],
+   "tenancier": [
+    0.35,
+    -0.95,
+    0
+   ],
+   "clients": [
+    [
+     -1.25,
+     0.95,
+     140
+    ]
+   ],
+   "actions": []
+  },
+  "chez_ondine": {
+   "taille": "M",
+   "papier": 21,
+   "sol": 7,
+   "rideaux": "#f0559a",
+   "teintes": [
+    "#F0559A",
+    "#c79a6b",
+    "#ffe3a0"
+   ],
+   "fenetres": [
+    [
+     150,
+     1
+    ]
+   ],
+   "props": [],
+   "meubles": [
+    [
+     "lit_fantaisie",
+     -1.62,
+     -1.38,
+     26
+    ],
+    [
+     "tapis_fantaisie",
+     0.05,
+     0.25,
+     0
+    ],
+    [
+     "table_fantaisie",
+     1.62,
+     0.5,
+     -14
+    ],
+    [
+     "pouf",
+     2.42,
+     0.62,
+     264
+    ],
+    [
+     "baignoire",
+     1.72,
+     -1.72,
+     -30
+    ],
+    [
+     "lampe_fantaisie",
+     -2.7,
+     -0.36,
+     60
+    ],
+    [
+     "plante_reve",
+     -2.75,
+     0.75,
+     84
+    ],
+    [
+     "gramophone",
+     1.62,
+     0.5,
+     0,
+     0,
+     0.47
+    ],
+    [
+     "miroir_soleil",
+     0.0,
+     -2.98,
+     0,
+     0,
+     1.55
+    ]
+   ],
+   "tenancier": [
+    0.35,
+    -0.95,
+    0
+   ],
+   "clients": [
+    [
+     -1.25,
+     0.95,
+     140
+    ]
+   ],
+   "actions": []
+  },
+  "chez_safran": {
+   "taille": "M",
+   "papier": 14,
+   "sol": 4,
+   "rideaux": "#e8763e",
+   "teintes": [
+    "#E8763E",
+    "#c79a6b",
+    "#ffe3a0"
+   ],
+   "fenetres": [
+    [
+     150,
+     1
+    ]
+   ],
+   "props": [],
+   "meubles": [
+    [
+     "lit_moderne",
+     -1.62,
+     -1.38,
+     26
+    ],
+    [
+     "tapis_yoga",
+     0.05,
+     0.25,
+     0
+    ],
+    [
+     "table_moderne",
+     1.62,
+     0.5,
+     -14
+    ],
+    [
+     "pouf",
+     2.42,
+     0.62,
+     264
+    ],
+    [
+     "trampoline",
+     1.72,
+     -1.72,
+     -30
+    ],
+    [
+     "lampe_moderne",
+     -2.7,
+     -0.36,
+     60
+    ],
+    [
+     "panier_basket",
+     -2.36,
+     0.75,
+     84
+    ],
+    [
+     "cactus",
+     0.3,
+     -2.42,
+     0
+    ],
+    [
+     "horloge_murale",
+     0.0,
+     -2.98,
+     0,
+     0,
+     1.55
+    ]
+   ],
+   "tenancier": [
+    0.35,
+    -0.95,
+    0
+   ],
+   "clients": [
+    [
+     -1.25,
+     0.95,
+     140
+    ]
+   ],
+   "actions": []
+  },
+  "chez_bergamote": {
+   "taille": "M",
+   "papier": 20,
+   "sol": 8,
+   "rideaux": "#8a5ac8",
+   "teintes": [
+    "#8A5AC8",
+    "#c79a6b",
+    "#ffe3a0"
+   ],
+   "fenetres": [
+    [
+     150,
+     1
+    ]
+   ],
+   "props": [],
+   "meubles": [
+    [
+     "lit_fantaisie",
+     -1.62,
+     -1.38,
+     26
+    ],
+    [
+     "tapis_fantaisie",
+     0.05,
+     0.25,
+     0
+    ],
+    [
+     "table_fantaisie",
+     1.62,
+     0.5,
+     -14
+    ],
+    [
+     "fauteuil_nuage",
+     2.42,
+     0.62,
+     264
+    ],
+    [
+     "boule_facettes",
+     1.72,
+     -1.72,
+     -30
+    ],
+    [
+     "lampe_fantaisie",
+     -2.7,
+     -0.36,
+     60
+    ],
+    [
+     "plante_reve",
+     -2.75,
+     0.75,
+     84
+    ],
+    [
+     "lampe_lune",
+     1.62,
+     0.5,
+     0,
+     0,
+     0.47
+    ],
+    [
+     "attrape_reves",
+     0.0,
+     -2.98,
+     0,
+     0,
+     1.55
+    ]
+   ],
+   "tenancier": [
+    0.35,
+    -0.95,
+    0
+   ],
+   "clients": [
+    [
+     -1.25,
+     0.95,
+     140
+    ]
+   ],
+   "actions": []
+  },
+  "chez_braise": {
+   "taille": "M",
+   "papier": 11,
+   "sol": 9,
+   "rideaux": "#f0503e",
+   "teintes": [
+    "#F0503E",
+    "#c79a6b",
+    "#ffe3a0"
+   ],
+   "fenetres": [
+    [
+     180,
+     1
+    ]
+   ],
+   "props": [],
+   "meubles": [
+    [
+     "lit_luxe",
+     -1.62,
+     -1.38,
+     26
+    ],
+    [
+     "tapis_luxe",
+     0.05,
+     0.25,
+     0
+    ],
+    [
+     "table_luxe",
+     1.62,
+     0.5,
+     -14
+    ],
+    [
+     "chaise_luxe",
+     2.42,
+     0.62,
+     264
+    ],
+    [
+     "cheminee",
+     1.72,
+     -1.72,
+     -30
+    ],
+    [
+     "lampe_luxe",
+     -2.7,
+     -0.36,
+     60
+    ],
+    [
+     "coffre_tresor",
+     -2.59,
+     0.75,
+     84
+    ],
+    [
+     "lampions",
+     0.3,
+     -2.42,
+     0
+    ],
+    [
+     "horloge_pied",
+     2.85,
+     -0.62,
+     -72
+    ]
+   ],
+   "tenancier": [
+    0.35,
+    -0.95,
+    0
+   ],
+   "clients": [
+    [
+     -1.25,
+     0.95,
+     140
+    ]
+   ],
+   "actions": []
+  }
+ },
+ "fiches": {
+  "cannelle": {
+   "nom": "Cannelle",
+   "espece": "Girafe",
+   "personnalite": "Théâtrale",
+   "ciel": "Soleil couchant sur la savane",
+   "anniversaire": [
+    9,
+    21
+   ],
+   "anniv_jeu": 16,
+   "metier": "dirige Aux Mille Tiroirs",
+   "lieu": "mille_tiroirs",
+   "couleur": "#D98A3E",
+   "tenue": {
+    "haut": {
+     "a": "#7A3F6E",
+     "b": "#F6D28A",
+     "c": "#FFF1D6"
+    },
+    "bas": {
+     "a": "#F0B45A",
+     "b": "#D98A3E",
+     "c": "#7A3F6E"
+    },
+    "lunettes": {
+     "a": "#7A3F6E",
+     "b": "#F6D28A",
+     "c": "#FFFFFF"
+    },
+    "echarpe_hiver": {
+     "a": "#F6D28A",
+     "b": "#F6D28A",
+     "c": "#7A3F6E"
+    },
+    "collier_ete": {
+     "a": "#F0825A",
+     "b": "#FFE9A8",
+     "c": "#FFFFFF",
+     "d": "#B0507A"
+    }
+   },
+   "aime": [
+    "armoire_reve",
+    "coffre_tresor",
+    "orange",
+    "i_monarque"
+   ],
+   "aime_types": [
+    "meuble",
+    "fruit",
+    "divers"
+   ],
+   "n_aime_pas": [
+    "caillou",
+    "p_pieuvre"
+   ],
+   "vie": {
+    "vitrine": 4,
+    "flaner": 3,
+    "cafe": 2,
+    "bavarder": 3,
+    "danse": 2,
+    "observer": 1
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  },
+  "garance": {
+   "nom": "Garance",
+   "espece": "Paonne",
+   "personnalite": "Perfectionniste",
+   "ciel": "Reflet d'aurore sur la mer",
+   "anniversaire": [
+    5,
+    6
+   ],
+   "anniv_jeu": 11,
+   "metier": "coud à la Maison Paillette",
+   "lieu": "paillette",
+   "couleur": "#2F8FA8",
+   "tenue": {
+    "tutu": {
+     "a": "#7A4FB0",
+     "b": "#F2C14E",
+     "c": "#3FBF9B"
+    },
+    "foulard": {
+     "a": "#F2C14E",
+     "b": "#F2C14E",
+     "c": "#7A4FB0"
+    },
+    "echarpe_hiver": {
+     "a": "#7A4FB0",
+     "b": "#7A4FB0",
+     "c": "#F2C14E"
+    },
+    "collier_ete": {
+     "a": "#F2C14E",
+     "b": "#3FBF9B",
+     "c": "#FFFFFF",
+     "d": "#7A4FB0"
+    }
+   },
+   "aime": [
+    "tissu",
+    "perle_mer",
+    "i_paon",
+    "miroir_pied"
+   ],
+   "aime_types": [
+    "fleur",
+    "produit",
+    "magie"
+   ],
+   "n_aime_pas": [
+    "p_crabe",
+    "branche"
+   ],
+   "vie": {
+    "vitrine": 4,
+    "observer": 2,
+    "flaner": 3,
+    "danse": 3,
+    "banc": 2,
+    "photo": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  },
+  "basile": {
+   "nom": "Basile",
+   "espece": "Lion",
+   "personnalite": "Bavard",
+   "ciel": "Crépuscule d'août",
+   "anniversaire": [
+    8,
+    9
+   ],
+   "anniv_jeu": 9,
+   "metier": "coiffe aux Mèches Folles",
+   "lieu": "coiffeur",
+   "couleur": "#D8703E",
+   "tenue": {
+    "haut": {
+     "a": "#FFF1E0",
+     "b": "#C23B57",
+     "c": "#FFB84A"
+    },
+    "bas": {
+     "a": "#4E4A78",
+     "b": "#37345A",
+     "c": "#FFB84A"
+    },
+    "noeud": {
+     "a": "#C23B57",
+     "b": "#F0743E",
+     "c": "#FFB84A"
+    },
+    "echarpe_hiver": {
+     "a": "#C23B57",
+     "b": "#C23B57",
+     "c": "#FFB84A"
+    },
+    "collier_ete": {
+     "a": "#FFB84A",
+     "b": "#F0743E",
+     "c": "#FFFFFF",
+     "d": "#C23B57"
+    }
+   },
+   "aime": [
+    "pain",
+    "peche",
+    "gramophone",
+    "i_scarabee"
+   ],
+   "aime_types": [
+    "plat",
+    "fruit",
+    "plante"
+   ],
+   "n_aime_pas": [
+    "oignon",
+    "p_meduse"
+   ],
+   "vie": {
+    "bavarder": 6,
+    "blague": 3,
+    "flaner": 2,
+    "cafe": 3,
+    "vitrine": 2,
+    "danse": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  },
+  "cumin": {
+   "nom": "Cumin",
+   "espece": "Hamster",
+   "personnalite": "Généreux",
+   "ciel": "Vapeur d'or du matin",
+   "anniversaire": [
+    11,
+    3
+   ],
+   "anniv_jeu": 21,
+   "metier": "mijote à La Casserole d'Étoiles",
+   "lieu": "casserole",
+   "couleur": "#D96F3E",
+   "tenue": {
+    "haut": {
+     "a": "#FFF8EC",
+     "b": "#E85A4F",
+     "c": "#FFC27A"
+    },
+    "tablier": {
+     "a": "#E85A4F",
+     "b": "#FFFFFF",
+     "c": "#FFC27A"
+    },
+    "chapeau": {
+     "a": "#9FB4C8",
+     "b": "#5A3A2E",
+     "c": "#E85A4F"
+    },
+    "echarpe_hiver": {
+     "a": "#E85A4F",
+     "b": "#E85A4F",
+     "c": "#FFF8EC"
+    },
+    "collier_ete": {
+     "a": "#FFC27A",
+     "b": "#E85A4F",
+     "c": "#FFFFFF",
+     "d": "#8CC46A"
+    }
+   },
+   "aime": [
+    "courge",
+    "champignon",
+    "poivron",
+    "machine_cafe"
+   ],
+   "aime_types": [
+    "legume",
+    "plat",
+    "produit"
+   ],
+   "n_aime_pas": [
+    "i_escargot",
+    "caillou"
+   ],
+   "vie": {
+    "manger": 4,
+    "bavarder": 4,
+    "flaner": 2,
+    "quai": 2,
+    "fontaine": 2,
+    "danse": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  },
+  "octave": {
+   "nom": "Octave",
+   "espece": "Éléphant",
+   "personnalite": "Doux géant",
+   "ciel": "Nuage d'orage qui s'excuse",
+   "anniversaire": [
+    1,
+    27
+   ],
+   "anniv_jeu": 26,
+   "metier": "accorde tout Chez Octave",
+   "lieu": "octave",
+   "couleur": "#7B86D9",
+   "tenue": {
+    "haut": {
+     "a": "#FFF6E0",
+     "b": "#7B86D9",
+     "c": "#F2C14E"
+    },
+    "gilet": {
+     "a": "#5A4FA8",
+     "b": "#F2C14E",
+     "c": "#A9C1F2"
+    },
+    "noeud": {
+     "a": "#F2C14E",
+     "b": "#F2C14E",
+     "c": "#5A4FA8"
+    },
+    "bas": {
+     "a": "#4E5A8C",
+     "b": "#3B446E",
+     "c": "#F2C14E"
+    },
+    "chapeau": {
+     "a": "#F2C14E",
+     "b": "#E8615A",
+     "c": "#7B86D9",
+     "d": "#3B446E"
+    },
+    "echarpe_hiver": {
+     "a": "#F2C14E",
+     "b": "#F2C14E",
+     "c": "#5A4FA8"
+    },
+    "collier_ete": {
+     "a": "#DDE8FF",
+     "b": "#F2C14E",
+     "c": "#FFFFFF",
+     "d": "#7B86D9"
+    }
+   },
+   "aime": [
+    "boite_musique",
+    "piano_queue",
+    "the_fleurs",
+    "i_grillon"
+   ],
+   "aime_types": [
+    "fleur",
+    "divers",
+    "plat"
+   ],
+   "n_aime_pas": [
+    "pop_corn",
+    "p_brochet"
+   ],
+   "vie": {
+    "musique": 5,
+    "fontaine": 3,
+    "banc": 3,
+    "flaner": 2,
+    "bavarder": 2,
+    "observer": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  },
+  "eglantine": {
+   "nom": "Églantine",
+   "espece": "Chèvre",
+   "personnalite": "Gourmande de fleurs",
+   "ciel": "Aurore de printemps",
+   "anniversaire": [
+    4,
+    14
+   ],
+   "anniv_jeu": 6,
+   "metier": "soigne La Verrière",
+   "lieu": "verriere",
+   "couleur": "#E87FA0",
+   "tenue": {
+    "haut": {
+     "a": "#FFD9E4",
+     "b": "#FFFFFF",
+     "c": "#8CC46A",
+     "p": "fleurs",
+     "pc": "#FFFFFF",
+     "scale": 8
+    },
+    "tablier": {
+     "a": "#8CC46A",
+     "b": "#FFFFFF",
+     "c": "#F58FB0"
+    },
+    "chapeau": {
+     "a": "#F58FB0",
+     "b": "#FFE38A",
+     "c": "#FFFFFF"
+    },
+    "echarpe_hiver": {
+     "a": "#8CC46A",
+     "b": "#8CC46A",
+     "c": "#FFD9E4"
+    },
+    "collier_ete": {
+     "a": "#F58FB0",
+     "b": "#A3D977",
+     "c": "#FFFFFF",
+     "d": "#FFE38A"
+    }
+   },
+   "aime": [
+    "marguerite",
+    "salade",
+    "bouquet",
+    "i_abeille"
+   ],
+   "aime_types": [
+    "fleur",
+    "plant",
+    "legume"
+   ],
+   "n_aime_pas": [
+    "minerai",
+    "p_anguille"
+   ],
+   "vie": {
+    "fleurs": 5,
+    "flaner": 3,
+    "fontaine": 2,
+    "bavarder": 3,
+    "banc": 2,
+    "manger": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 0
+  },
+  "pistache": {
+   "nom": "Pistache",
+   "espece": "Caméléon",
+   "personnalite": "Joueur",
+   "ciel": "Arc-en-ciel après minuit",
+   "anniversaire": [
+    2,
+    29
+   ],
+   "anniv_jeu": 28,
+   "metier": "anime le Palais des Jeux",
+   "lieu": "palais_jeux",
+   "couleur": "#6CB85A",
+   "tenue": {
+    "haut": {
+     "a": "#B56BD6",
+     "b": "#F7D95A",
+     "c": "#F08A5B",
+     "p": "losanges",
+     "pc": "#F7D95A",
+     "scale": 6
+    },
+    "noeud": {
+     "a": "#F08A5B",
+     "b": "#F08A5B",
+     "c": "#F7D95A"
+    },
+    "bas": {
+     "a": "#4B3F78",
+     "b": "#F7D95A",
+     "c": "#F08A5B"
+    },
+    "chapeau": {
+     "a": "#B56BD6",
+     "b": "#F08A5B",
+     "c": "#F7D95A"
+    },
+    "echarpe_hiver": {
+     "a": "#F7D95A",
+     "b": "#F7D95A",
+     "c": "#B56BD6"
+    },
+    "collier_ete": {
+     "a": "#F08A5B",
+     "b": "#F7D95A",
+     "c": "#FFFFFF",
+     "d": "#B56BD6"
+    }
+   },
+   "aime": [
+    "borne_arcade",
+    "pop_corn",
+    "ballon_plage",
+    "i_mante"
+   ],
+   "aime_types": [
+    "fruit",
+    "insecte",
+    "divers"
+   ],
+   "n_aime_pas": [
+    "pile_livres",
+    "betterave"
+   ],
+   "vie": {
+    "blague": 5,
+    "courir": 2,
+    "danse": 4,
+    "musique": 2,
+    "roue": 3,
+    "bavarder": 3
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 2
+  },
+  "tamaris": {
+   "nom": "Tamaris",
+   "espece": "Panda",
+   "personnalite": "Attentive",
+   "ciel": "Nuit claire de janvier",
+   "anniversaire": [
+    1,
+    8
+   ],
+   "anniv_jeu": 22,
+   "metier": "accueille à la Maison des Voisins",
+   "lieu": "voisins",
+   "couleur": "#8A78CF",
+   "tenue": {
+    "haut": {
+     "a": "#CFC4F7",
+     "b": "#FFFFFF",
+     "c": "#6E5BB8",
+     "p": "rayures",
+     "pc": "#FFFFFF",
+     "scale": 7
+    },
+    "bas": {
+     "a": "#6E5BB8",
+     "b": "#4E3F8E",
+     "c": "#FFFFFF"
+    },
+    "foulard": {
+     "a": "#FFE38A",
+     "b": "#FFE38A",
+     "c": "#6E5BB8"
+    },
+    "chapeau": {
+     "a": "#FFE38A",
+     "b": "#F2923E",
+     "c": "#FFFFFF"
+    },
+    "echarpe_hiver": {
+     "a": "#FFE38A",
+     "b": "#FFE38A",
+     "c": "#6E5BB8"
+    },
+    "collier_ete": {
+     "a": "#CFC4F7",
+     "b": "#FFE38A",
+     "c": "#FFFFFF",
+     "d": "#6E5BB8"
+    }
+   },
+   "aime": [
+    "bonsai",
+    "crepes",
+    "machine_ecrire",
+    "i_papillon_lune"
+   ],
+   "aime_types": [
+    "plat",
+    "fleur",
+    "plant"
+   ],
+   "n_aime_pas": [
+    "p_crabe",
+    "radis"
+   ],
+   "vie": {
+    "lire": 3,
+    "bavarder": 4,
+    "flaner": 3,
+    "banc": 3,
+    "observer": 2,
+    "manger": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 0
+  },
+  "zephyr": {
+   "nom": "Zéphyr",
+   "espece": "Zèbre",
+   "personnalite": "Artiste des rues",
+   "ciel": "Orage au loin",
+   "anniversaire": [
+    6,
+    2
+   ],
+   "anniv_jeu": 4,
+   "metier": "peint la ville en marchant",
+   "lieu": "chez_zephyr",
+   "couleur": "#7A66F2",
+   "tenue": {
+    "haut": {
+     "a": "#7A66F2",
+     "b": "#FFFFFF",
+     "c": "#FFD43B",
+     "p": "zigzag",
+     "pc": "#3BC9DB",
+     "scale": 6
+    },
+    "bas": {
+     "a": "#3E4560",
+     "b": "#2C3148",
+     "c": "#F06595"
+    },
+    "echarpe_hiver": {
+     "a": "#F06595",
+     "b": "#F06595",
+     "c": "#FFD43B"
+    },
+    "collier_ete": {
+     "a": "#3BC9DB",
+     "b": "#FFD43B",
+     "c": "#FFFFFF",
+     "d": "#F06595"
+    }
+   },
+   "aime": [
+    "chevalet",
+    "limonade",
+    "geode",
+    "i_libellule"
+   ],
+   "aime_types": [
+    "divers",
+    "fruit",
+    "insecte"
+   ],
+   "n_aime_pas": [
+    "p_carpe",
+    "chou"
+   ],
+   "vie": {
+    "peindre": 6,
+    "musique": 3,
+    "flaner": 3,
+    "danse": 2,
+    "observer": 2,
+    "bavarder": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "beret",
+   "meubles": [
+    "lit_moderne",
+    "chevalet",
+    "tapis_moderne",
+    "guitare",
+    "affiche_cinema"
+   ],
+   "papier": 17,
+   "sol": 6,
+   "ville": true,
+   "nuit": 2,
+   "voisin": true
+  },
+  "pepin": {
+   "nom": "Pépin",
+   "espece": "Poussin",
+   "personnalite": "Détective",
+   "ciel": "Premier rayon",
+   "anniversaire": [
+    4,
+    1
+   ],
+   "anniv_jeu": 10,
+   "metier": "enquête sur tout, surtout sur le goûter",
+   "lieu": "chez_pepin",
+   "couleur": "#F2B83E",
+   "tenue": {
+    "foulard": {
+     "a": "#8A5A3A",
+     "b": "#8A5A3A",
+     "c": "#FFE066"
+    },
+    "chapeau": {
+     "a": "#A8764A",
+     "b": "#6A4228",
+     "c": "#FFE066"
+    },
+    "echarpe_hiver": {
+     "a": "#E8615A",
+     "b": "#E8615A",
+     "c": "#FFFFFF"
+    },
+    "collier_ete": {
+     "a": "#FFE066",
+     "b": "#FF8A5C",
+     "c": "#FFFFFF",
+     "d": "#8CC46A"
+    }
+   },
+   "aime": [
+    "f_empreinte",
+    "mais",
+    "telescope",
+    "i_coccinelle"
+   ],
+   "aime_types": [
+    "fossile",
+    "legume",
+    "insecte"
+   ],
+   "n_aime_pas": [
+    "i_phasme",
+    "orange"
+   ],
+   "vie": {
+    "observer": 5,
+    "explorer": 4,
+    "courir": 2,
+    "flaner": 3,
+    "bavarder": 3,
+    "lire": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "explorateur",
+   "meubles": [
+    "lit_rustique",
+    "bureau",
+    "tapis_rustique",
+    "carte_tresor",
+    "machine_ecrire"
+   ],
+   "papier": 8,
+   "sol": 1,
+   "ville": true,
+   "nuit": 0,
+   "voisin": true
+  },
+  "ondine": {
+   "nom": "Ondine",
+   "espece": "Axolotl",
+   "personnalite": "Chanteuse",
+   "ciel": "Reflets du soir sur l'eau",
+   "anniversaire": [
+    7,
+    3
+   ],
+   "anniv_jeu": 13,
+   "metier": "chante à la Scène des Étoiles",
+   "lieu": "chez_ondine",
+   "couleur": "#F0559A",
+   "tenue": {
+    "haut": {
+     "a": "#A94FD0",
+     "b": "#FFD0E8",
+     "c": "#FFE38A",
+     "p": "etoiles",
+     "pc": "#FFD0E8",
+     "scale": 8
+    },
+    "echarpe_hiver": {
+     "a": "#5A5AE0",
+     "b": "#5A5AE0",
+     "c": "#FFD0E8"
+    },
+    "collier_ete": {
+     "a": "#FF8FB1",
+     "b": "#A94FD0",
+     "c": "#FFFFFF",
+     "d": "#5A5AE0"
+    }
+   },
+   "aime": [
+    "perle_mer",
+    "coquillage_nacre",
+    "gramophone",
+    "p_axolotl"
+   ],
+   "aime_types": [
+    "plage",
+    "plat",
+    "magie"
+   ],
+   "n_aime_pas": [
+    "conserve_soleil",
+    "i_cigale"
+   ],
+   "vie": {
+    "musique": 6,
+    "danse": 4,
+    "quai": 3,
+    "fontaine": 3,
+    "bavarder": 2,
+    "flaner": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "coquille",
+   "meubles": [
+    "lit_fantaisie",
+    "baignoire",
+    "tapis_fantaisie",
+    "gramophone",
+    "miroir_soleil"
+   ],
+   "papier": 21,
+   "sol": 7,
+   "ville": true,
+   "nuit": 2,
+   "voisin": true
+  },
+  "safran": {
+   "nom": "Safran",
+   "espece": "Tigresse",
+   "personnalite": "Casse-cou",
+   "ciel": "Braises du couchant",
+   "anniversaire": [
+    8,
+    23
+   ],
+   "anniv_jeu": 17,
+   "metier": "fait des figures sur le quai",
+   "lieu": "chez_safran",
+   "couleur": "#E8763E",
+   "tenue": {
+    "haut": {
+     "a": "#2F3A5C",
+     "b": "#FFB24A",
+     "c": "#FFFFFF"
+    },
+    "bas": {
+     "a": "#E8553E",
+     "b": "#2F3A5C",
+     "c": "#FFFFFF"
+    },
+    "chaussures": {
+     "a": "#FFFFFF",
+     "b": "#E8553E",
+     "c": "#FFB24A"
+    },
+    "echarpe_hiver": {
+     "a": "#FFB24A",
+     "b": "#FFB24A",
+     "c": "#2F3A5C"
+    },
+    "collier_ete": {
+     "a": "#F2703E",
+     "b": "#FFB24A",
+     "c": "#FFFFFF",
+     "d": "#B23A6B"
+    }
+   },
+   "aime": [
+    "brochette",
+    "ballon_plage",
+    "trampoline",
+    "p_thon"
+   ],
+   "aime_types": [
+    "plat",
+    "poisson",
+    "matiere"
+   ],
+   "n_aime_pas": [
+    "the_fleurs",
+    "tulipe"
+   ],
+   "vie": {
+    "sport": 5,
+    "courir": 5,
+    "balade": 4,
+    "danse": 3,
+    "quai": 2,
+    "blague": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "bandeau",
+   "meubles": [
+    "lit_moderne",
+    "trampoline",
+    "tapis_yoga",
+    "panier_basket",
+    "horloge_murale"
+   ],
+   "papier": 14,
+   "sol": 4,
+   "ville": true,
+   "nuit": 1,
+   "voisin": true
+  },
+  "bergamote": {
+   "nom": "Bergamote",
+   "espece": "Chauve-souris",
+   "personnalite": "Noctambule",
+   "ciel": "Minuit parfumé",
+   "anniversaire": [
+    10,
+    13
+   ],
+   "anniv_jeu": 20,
+   "metier": "met la musique quand la ville s'endort",
+   "lieu": "chez_bergamote",
+   "couleur": "#8A5AC8",
+   "tenue": {
+    "haut": {
+     "a": "#5A3FA0",
+     "b": "#FFD0E8",
+     "c": "#E0A33C",
+     "p": "lunes",
+     "pc": "#C27AE0",
+     "scale": 7
+    },
+    "bas": {
+     "a": "#2A2350",
+     "b": "#1E1838",
+     "c": "#C27AE0"
+    },
+    "echarpe_hiver": {
+     "a": "#C27AE0",
+     "b": "#C27AE0",
+     "c": "#2A2350"
+    },
+    "collier_ete": {
+     "a": "#C27AE0",
+     "b": "#FFD0E8",
+     "c": "#FFFFFF",
+     "d": "#E0A33C"
+    }
+   },
+   "aime": [
+    "i_papillon_lune",
+    "peche",
+    "lampe_lune",
+    "boule_facettes"
+   ],
+   "aime_types": [
+    "insecte",
+    "fruit",
+    "magie"
+   ],
+   "n_aime_pas": [
+    "conserve_soleil",
+    "oignon"
+   ],
+   "vie": {
+    "musique": 4,
+    "observer": 5,
+    "danse": 4,
+    "vue": 4,
+    "flaner": 2,
+    "bavarder": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "nuit",
+   "meubles": [
+    "lit_fantaisie",
+    "lampe_lune",
+    "tapis_fantaisie",
+    "boule_facettes",
+    "attrape_reves"
+   ],
+   "papier": 20,
+   "sol": 8,
+   "ville": true,
+   "nuit": 2,
+   "voisin": true
+  },
+  "braise": {
+   "nom": "Braise",
+   "espece": "Dragonne",
+   "personnalite": "Volcanique et timide",
+   "ciel": "Feu d'artifice",
+   "anniversaire": [
+    7,
+    13
+   ],
+   "anniv_jeu": 24,
+   "metier": "crache des étincelles quand elle rit",
+   "lieu": "chez_braise",
+   "couleur": "#F0503E",
+   "tenue": {
+    "foulard": {
+     "a": "#FFE45C",
+     "b": "#FFE45C",
+     "c": "#7A4FE0"
+    },
+    "echarpe_hiver": {
+     "a": "#7A4FE0",
+     "b": "#7A4FE0",
+     "c": "#FFE45C"
+    },
+    "collier_ete": {
+     "a": "#FF9A3C",
+     "b": "#FFE45C",
+     "c": "#FFFFFF",
+     "d": "#F0487A"
+    }
+   },
+   "aime": [
+    "poivron",
+    "pizza",
+    "lanterne_papier",
+    "f_griffe"
+   ],
+   "aime_types": [
+    "matiere",
+    "plat",
+    "fossile"
+   ],
+   "n_aime_pas": [
+    "glace",
+    "p_meduse"
+   ],
+   "vie": {
+    "flaner": 4,
+    "manger": 3,
+    "vue": 3,
+    "courir": 3,
+    "danse": 2,
+    "bavarder": 2,
+    "fontaine": 1
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "flamme",
+   "meubles": [
+    "lit_luxe",
+    "cheminee",
+    "tapis_luxe",
+    "coffre_tresor",
+    "lampions"
+   ],
+   "papier": 11,
+   "sol": 9,
+   "ville": true,
+   "nuit": 1,
+   "voisin": true
+  },
+  "nougat": {
+   "nom": "Nougat",
+   "espece": "Chien",
+   "personnalite": "Facteur",
+   "ciel": "Nuage de sucre",
+   "anniversaire": [
+    1,
+    15
+   ],
+   "anniv_jeu": 1,
+   "metier": "distribue le courrier de la ville",
+   "lieu": "chez_nougat",
+   "couleur": "#C98F5E",
+   "tenue": {
+    "haut": {
+     "a": "#5B86B8",
+     "b": "#FFFFFF",
+     "c": "#FFD35C"
+    },
+    "bas": {
+     "a": "#3F5C86",
+     "b": "#2F4568",
+     "c": "#FFD35C"
+    },
+    "foulard": {
+     "a": "#FFD35C",
+     "b": "#FFD35C",
+     "c": "#5B86B8"
+    },
+    "echarpe_hiver": {
+     "a": "#FFD35C",
+     "b": "#FFD35C",
+     "c": "#FFFFFF"
+    },
+    "collier_ete": {
+     "a": "#FFD35C",
+     "b": "#5B86B8",
+     "c": "#FFFFFF",
+     "d": "#E5684F"
+    }
+   },
+   "aime": [
+    "pain",
+    "branche",
+    "velo_fleuri"
+   ],
+   "aime_types": [
+    "plat",
+    "divers"
+   ],
+   "n_aime_pas": [
+    "citron"
+   ],
+   "vie": {
+    "courir": 4,
+    "balade": 4,
+    "vitrine": 2,
+    "bavarder": 3,
+    "flaner": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 0
+  },
+  "myrtille": {
+   "nom": "Myrtille",
+   "espece": "Souris",
+   "personnalite": "Lectrice",
+   "ciel": "Encre du soir",
+   "anniversaire": [
+    3,
+    11
+   ],
+   "anniv_jeu": 2,
+   "metier": "lit en marchant",
+   "lieu": "chez_myrtille",
+   "couleur": "#7F86DB",
+   "tenue": {
+    "haut": {
+     "a": "#7F86DB",
+     "b": "#FFFFFF",
+     "c": "#F6A9BE",
+     "p": "etoiles",
+     "pc": "#DCE6FF",
+     "scale": 8
+    },
+    "tablier": {
+     "a": "#FFFFFF",
+     "b": "#7F86DB",
+     "c": "#F6A9BE"
+    },
+    "chapeau": {
+     "a": "#5B4FA8",
+     "b": "#DCE6FF",
+     "c": "#FFFFFF"
+    },
+    "echarpe_hiver": {
+     "a": "#5B4FA8",
+     "b": "#5B4FA8",
+     "c": "#DCE6FF"
+    },
+    "collier_ete": {
+     "a": "#A9B9F2",
+     "b": "#FFFFFF",
+     "c": "#F6A9BE",
+     "d": "#5B4FA8"
+    }
+   },
+   "aime": [
+    "pile_livres",
+    "the_fleurs",
+    "fraise"
+   ],
+   "aime_types": [
+    "fleur",
+    "plat"
+   ],
+   "n_aime_pas": [
+    "p_brochet"
+   ],
+   "vie": {
+    "lire": 6,
+    "banc": 4,
+    "fontaine": 3,
+    "flaner": 2,
+    "bavarder": 1
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 0
+  },
+  "reglisse": {
+   "nom": "Réglisse",
+   "espece": "Lapin",
+   "personnalite": "Pince-sans-rire",
+   "ciel": "Nuit sans lune",
+   "anniversaire": [
+    12,
+    5
+   ],
+   "anniv_jeu": 3,
+   "metier": "prend tout au second degré",
+   "lieu": "chez_reglisse",
+   "couleur": "#57536A",
+   "tenue": {
+    "haut": {
+     "a": "#EDE6EE",
+     "b": "#57536A",
+     "c": "#F0A0C8"
+    },
+    "tablier": {
+     "a": "#9A6BC8",
+     "b": "#EDE6EE",
+     "c": "#F0A0C8"
+    },
+    "chapeau": {
+     "a": "#EDE6EE",
+     "b": "#9A6BC8",
+     "c": "#F0A0C8"
+    },
+    "echarpe_hiver": {
+     "a": "#F0A0C8",
+     "b": "#F0A0C8",
+     "c": "#EDE6EE"
+    },
+    "collier_ete": {
+     "a": "#F0A0C8",
+     "b": "#9A6BC8",
+     "c": "#FFFFFF",
+     "d": "#6A7FC0"
+    }
+   },
+   "aime": [
+    "carotte",
+    "miroir_pied",
+    "chocolat_chaud"
+   ],
+   "aime_types": [
+    "legume",
+    "divers"
+   ],
+   "n_aime_pas": [
+    "marguerite"
+   ],
+   "vie": {
+    "flaner": 4,
+    "observer": 3,
+    "blague": 3,
+    "vitrine": 2,
+    "banc": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 2
+  },
+  "grenadine": {
+   "nom": "Grenadine",
+   "espece": "Chatte",
+   "personnalite": "Coquette",
+   "ciel": "Jus de soleil",
+   "anniversaire": [
+    6,
+    19
+   ],
+   "anniv_jeu": 5,
+   "metier": "essaie tous les chapeaux",
+   "lieu": "chez_grenadine",
+   "couleur": "#E85A7A",
+   "tenue": {
+    "haut": {
+     "a": "#FFF1E6",
+     "b": "#E85A7A",
+     "c": "#FFD9A0",
+     "p": "pois",
+     "pc": "#E85A7A",
+     "scale": 9
+    },
+    "gilet": {
+     "a": "#E85A7A",
+     "b": "#FFD9A0",
+     "c": "#FFFFFF"
+    },
+    "noeud": {
+     "a": "#FFD9A0",
+     "b": "#FFD9A0",
+     "c": "#E85A7A"
+    },
+    "chapeau": {
+     "a": "#E85A7A",
+     "b": "#FFD9A0",
+     "c": "#FFFFFF"
+    },
+    "echarpe_hiver": {
+     "a": "#FF9A7A",
+     "b": "#FF9A7A",
+     "c": "#FFFFFF"
+    },
+    "collier_ete": {
+     "a": "#FFD9A0",
+     "b": "#E85A7A",
+     "c": "#FFFFFF",
+     "d": "#8A3F8A"
+    }
+   },
+   "aime": [
+    "miroir_soleil",
+    "p_poisson_rouge",
+    "cerise"
+   ],
+   "aime_types": [
+    "poisson",
+    "fruit"
+   ],
+   "n_aime_pas": [
+    "conserve_soleil"
+   ],
+   "vie": {
+    "vitrine": 6,
+    "danse": 3,
+    "bavarder": 3,
+    "flaner": 3,
+    "fontaine": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  },
+  "igloo": {
+   "nom": "Igloo",
+   "espece": "Ours blanc",
+   "personnalite": "Glacier",
+   "ciel": "Banquise à midi",
+   "anniversaire": [
+    12,
+    18
+   ],
+   "anniv_jeu": 7,
+   "metier": "vend des glaces par tous les temps",
+   "lieu": "chez_igloo",
+   "couleur": "#7FA8E0",
+   "tenue": {
+    "foulard": {
+     "a": "#7FA8E0",
+     "b": "#7FA8E0",
+     "c": "#FFFFFF"
+    },
+    "chapeau": {
+     "a": "#FFFFFF",
+     "b": "#E8615A",
+     "c": "#7FA8E0"
+    },
+    "echarpe_hiver": {
+     "a": "#E8615A",
+     "b": "#E8615A",
+     "c": "#FFFFFF"
+    },
+    "collier_ete": {
+     "a": "#DDEBFF",
+     "b": "#7FA8E0",
+     "c": "#FFFFFF",
+     "d": "#E8615A"
+    }
+   },
+   "aime": [
+    "glace",
+    "p_saumon",
+    "flocon"
+   ],
+   "aime_types": [
+    "poisson",
+    "plat"
+   ],
+   "n_aime_pas": [
+    "poivron"
+   ],
+   "vie": {
+    "quai": 4,
+    "manger": 3,
+    "banc": 2,
+    "flaner": 2,
+    "bavarder": 3,
+    "fontaine": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 0
+  },
+  "mistral": {
+   "nom": "Mistral",
+   "espece": "Loup blanc",
+   "personnalite": "Conteur",
+   "ciel": "Vent du nord",
+   "anniversaire": [
+    2,
+    3
+   ],
+   "anniv_jeu": 8,
+   "metier": "raconte la mer à ceux qui ne partent pas",
+   "lieu": "chez_mistral",
+   "couleur": "#8FB0E8",
+   "tenue": {
+    "haut": {
+     "a": "#4F6A9A",
+     "b": "#E9F6FF",
+     "c": "#FFD35C",
+     "p": "rayures",
+     "pc": "#E9F6FF",
+     "scale": 6
+    },
+    "bas": {
+     "a": "#2F3A5C",
+     "b": "#232C48",
+     "c": "#FFD35C"
+    },
+    "foulard": {
+     "a": "#E8615A",
+     "b": "#E8615A",
+     "c": "#FFFFFF"
+    },
+    "echarpe_hiver": {
+     "a": "#E8615A",
+     "b": "#E8615A",
+     "c": "#FFFFFF"
+    },
+    "collier_ete": {
+     "a": "#B9DCF5",
+     "b": "#FFFFFF",
+     "c": "#E8615A",
+     "d": "#6A6FC8"
+    }
+   },
+   "aime": [
+    "bouteille",
+    "gouvernail",
+    "p_lune"
+   ],
+   "aime_types": [
+    "plage",
+    "poisson"
+   ],
+   "n_aime_pas": [
+    "citrouille"
+   ],
+   "vie": {
+    "quai": 5,
+    "banc": 3,
+    "observer": 3,
+    "bavarder": 4,
+    "flaner": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  },
+  "mimosa": {
+   "nom": "Mimosa",
+   "espece": "Cane",
+   "personnalite": "Bienveillante",
+   "ciel": "Matin de février",
+   "anniversaire": [
+    2,
+    20
+   ],
+   "anniv_jeu": 12,
+   "metier": "nourrit toute la rue",
+   "lieu": "chez_mimosa",
+   "couleur": "#F2B83E",
+   "tenue": {
+    "noeud": {
+     "a": "#F58FA8",
+     "b": "#F6D98A",
+     "c": "#FFFFFF"
+    },
+    "chapeau": {
+     "a": "#FFFFFF",
+     "b": "#F58FA8",
+     "c": "#F6D98A"
+    },
+    "echarpe_hiver": {
+     "a": "#F58FA8",
+     "b": "#F58FA8",
+     "c": "#FFFFFF"
+    },
+    "collier_ete": {
+     "a": "#FFE07A",
+     "b": "#F58FA8",
+     "c": "#FFFFFF",
+     "d": "#8CC46A"
+    }
+   },
+   "aime": [
+    "mais",
+    "crepes",
+    "corbeille_fruits"
+   ],
+   "aime_types": [
+    "fruit",
+    "plat",
+    "fleur"
+   ],
+   "n_aime_pas": [
+    "p_anguille"
+   ],
+   "vie": {
+    "fleurs": 3,
+    "banc": 4,
+    "bavarder": 5,
+    "manger": 3,
+    "flaner": 2,
+    "fontaine": 2
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 0
+  },
+  "galet": {
+   "nom": "Galet",
+   "espece": "Tortue",
+   "personnalite": "Philosophe",
+   "ciel": "Lune au ras de l'eau",
+   "anniversaire": [
+    10,
+    24
+   ],
+   "anniv_jeu": 14,
+   "metier": "traverse la place depuis mardi",
+   "lieu": "chez_galet",
+   "couleur": "#A08C68",
+   "tenue": {
+    "gilet": {
+     "a": "#7A6FB8",
+     "b": "#4A4A7A",
+     "c": "#F0D8E8"
+    },
+    "foulard": {
+     "a": "#F0D8E8",
+     "b": "#F0D8E8",
+     "c": "#7A6FB8"
+    },
+    "chapeau": {
+     "a": "#7A6FB8",
+     "b": "#F0D8E8",
+     "c": "#FFD35C"
+    },
+    "echarpe_hiver": {
+     "a": "#7A6FB8",
+     "b": "#7A6FB8",
+     "c": "#F0D8E8"
+    },
+    "collier_ete": {
+     "a": "#B9A0DC",
+     "b": "#F0D8E8",
+     "c": "#FFFFFF",
+     "d": "#4A4A7A"
+    }
+   },
+   "aime": [
+    "salade",
+    "rocher_moussu",
+    "echiquier"
+   ],
+   "aime_types": [
+    "legume",
+    "fossile"
+   ],
+   "n_aime_pas": [
+    "i_sauterelle"
+   ],
+   "vie": {
+    "banc": 5,
+    "fontaine": 4,
+    "observer": 4,
+    "flaner": 2,
+    "bavarder": 3
+   },
+   "saisons": {
+    "hiver": [
+     "echarpe_hiver"
+    ],
+    "ete": [
+     "collier_ete"
+    ]
+   },
+   "toit": "",
+   "meubles": [],
+   "papier": 0,
+   "sol": 0,
+   "ville": true,
+   "nuit": 1
+  }
+ },
+ "paroles": {
+  "cannelle": {
+   "salut": {
+    "aube": [
+     "Le rideau se lève à peine, {nom}, et te voilà déjà en scène !"
+    ],
+    "matin": [
+     "{nom} ! Entrée remarquable. On applaudit.",
+     "Bonjour, bonjour ! D'ici, je t'ai vu descendre du bateau."
+    ],
+    "apres_midi": [
+     "L'acte deux commence, {nom}. Avec des soldes."
+    ],
+    "soir": [
+     "Bonsoir ! La lumière te va bien. Je parle du lustre."
+    ],
+    "nuit": [
+     "La nuit, mes tiroirs chuchotent. Ils t'ont reconnu."
+    ]
+   },
+   "aurevoir": [
+    "Rideau ! Et à demain pour la suite.",
+    "Va, {nom}. Sors côté jardin, c'est plus joli."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Je m'évanouis. Voilà, c'est fait. Je reviens. Merci !"
+    ],
+    "aime": [
+     "{objet} ! Tiroir du haut. Celui des belles choses."
+    ],
+    "neutre": [
+     "{objet}. Sobre. J'aime le sobre, de temps en temps."
+    ],
+    "naime_pas": [
+     "{objet}… Quelle audace. Quelle grimace, aussi. Pardon."
+    ],
+    "deja": [
+     "Un seul cadeau par représentation, {nom} !"
+    ]
+   },
+   "dort": [
+    "Zzz… rappel… encore un rappel… zzz…",
+    "Zzz… tiroir sept cent douze… zzz…"
+   ],
+   "rencontre": [
+    "Mesdames, messieurs, une nouvelle tête ! Je l'ai vue la première, c'est l'avantage du cou.|rieur|happy",
+    "Cannelle, directrice d'Aux Mille Tiroirs. Il y en a mille deux. On a arrondi.|content|wave",
+    "Ici, on trouve les meubles que l'on cherchait, et ceux que l'on ne cherchait pas. Les seconds partent plus vite.|content"
+   ],
+   "attente": [],
+   "boutique": [
+    "Je t'emballe ça comme un premier rôle.",
+    "Excellent choix. J'allais le dire plus fort, mais les autres meubles écoutent."
+   ],
+   "demande": [
+    "J'ai besoin d'un accessoire pour ma vitrine : {objet}. C'est le clou du spectacle.",
+    "Il me manque {objet}. Sans ça, l'acte trois ne tient pas debout."
+   ],
+   "merci_demande": [
+    "Bravo ! Tu as sauvé la première.",
+    "Voilà l'accessoire ! Je te mets au générique."
+   ],
+   "papotes": [
+    [
+     "Un magasin, c'est un théâtre où l'on peut emporter le décor.|reveur",
+     "Et parfois le décor revient, parce qu'il ne passe pas la porte.|rieur"
+    ],
+    "Je n'ai jamais perdu un client de vue. Je n'ai pas de mérite.|content",
+    [
+     "Autrefois, je jouais les arbres, au théâtre.|pensif",
+     "On me trouvait un peu trop bavarde pour un arbre.|gene"
+    ],
+    "Le tiroir mille deux ne s'ouvre pas. Il est timide.|content",
+    "On m'a demandé un escabeau. J'ai proposé mes services.|rieur",
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "orage"
+      ]
+     },
+     "t": [
+      "Quand il pleut, je le sais dix secondes avant tout le monde.|content"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Approche. Plus près. Non, c'est moi qui me penche.|content",
+    "Quand on est grande, on croit toujours que l'on n'a besoin de personne pour attraper les choses.|pensif",
+    "Toi, tu me demandes comment je vais, d'en bas. C'est très haut, comme attention.|content|nod"
+   ],
+   "coeur5": [
+    "J'ai retrouvé mon tout premier billet de théâtre, dans le tiroir mille deux. Il s'est enfin ouvert.|surpris",
+    "Dessous, j'avais écrit : « un jour, quelqu'un viendra pour moi et pas pour les meubles ».|gene",
+    "Tu es en retard de quinze ans, {nom}. L'entrée était parfaite.|rieur|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Première critique",
+     "{nom},\nTa visite d'hier : sincère, bien rythmée, un peu courte. On en redemande.\nCannelle"
+    ],
+    "4": [
+     "Fond de tiroir",
+     "{nom},\nJ'ai rangé. J'ai trouvé ceci. Il portait ton nom, ou alors c'est moi qui viens de l'écrire.\nCannelle"
+    ],
+    "6": [
+     "Rappel",
+     "{nom},\nLe public te réclame. Le public, c'est moi. Viens vite.\nCannelle"
+    ]
+   },
+   "fete": [
+    "C'est mon anniversaire ! J'ai soufflé les bougies sans me baisser. Le gâteau était au premier étage.|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! Salue. Encore. Voilà, tout le monde est debout !|rieur|happy"
+   ]
+  },
+  "garance": {
+   "salut": {
+    "aube": [
+     "Déjà levé ? Tes plis aussi."
+    ],
+    "matin": [
+     "Bonjour, {nom}. Tourne-toi. Encore. Bien.",
+     "{nom}. Ton col est de travers. Non, laisse, c'est mieux ainsi."
+    ],
+    "apres_midi": [
+     "Bon après-midi. Je couds, donc je me tais. Presque."
+    ],
+    "soir": [
+     "Bonsoir, {nom}. Le soir pardonne tous les ourlets."
+    ],
+    "nuit": [
+     "La nuit est la seule robe qui aille à tout le monde."
+    ]
+   },
+   "aurevoir": [
+    "Va. Et tiens-toi droit, tu portes la journée.",
+    "À bientôt, {nom}. N'écrase pas ta manche."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet}… Ne bouge plus. Je veux me souvenir de ce moment, avec les coutures."
+    ],
+    "aime": [
+     "{objet}. Oui. Très bien. Je suis émue, cela ne se voit pas, c'est la doublure."
+    ],
+    "neutre": [
+     "{objet}. Je lui trouverai un ourlet."
+    ],
+    "naime_pas": [
+     "{objet}. Certaines matières ne se parlent pas. Celle-ci crie."
+    ],
+    "deja": [
+     "Deux présents le même jour ? C'est une faute de goût charmante."
+    ]
+   },
+   "dort": [
+    "Zzz… un point devant… un point derrière… zzz…",
+    "Zzz… pas avec ces chaussures… zzz…"
+   ],
+   "rencontre": [
+    "Stop. Voilà. Je regarde.|neutre",
+    "Garance, de la Maison Paillette. J'habille la ville depuis qu'elle est ville.|content|nod",
+    "Tu portes tes habits. C'est rare. D'habitude, ce sont eux qui portent les gens.|content",
+    "Entre quand tu veux. Essuie tes pieds et tes doutes.|content"
+   ],
+   "attente": [],
+   "boutique": [
+    "Il t'attendait. Les vêtements sont patients.",
+    "Marche un peu avec. Voilà. Maintenant, il existe."
+   ],
+   "demande": [
+    "Pour une retouche délicate, il me faudrait {objet}. Rien d'autre ne tombera juste.",
+    "Je cherche {objet}. En parfait état. Ou en imperfection élégante."
+   ],
+   "merci_demande": [
+    "Exactement la nuance. Tu as l'œil.",
+    "Merci. Je n'aurais pas mieux choisi, et c'est rare que je le dise."
+   ],
+   "papotes": [
+    [
+     "On me dit que mon éventail prend de la place.|neutre",
+     "Le talent aussi.|content"
+    ],
+    "La mode passe. Moi, je la raccompagne à la porte.|content",
+    [
+     "J'ai cousu une robe de brouillard, une fois.|reveur",
+     "Elle s'est levée à dix heures. Je n'ai pas eu le temps de faire l'ourlet.|pensif"
+    ],
+    "Un bouton perdu, c'est une chemise qui a voyagé.|content",
+    "Je n'ai qu'une règle : la beauté, d'accord, mais avec des poches.|content|nod",
+    {
+     "si": {
+      "heure": [
+       20,
+       5
+      ]
+     },
+     "t": [
+      "Sur la place, ce soir, il y a quarante danseurs et trois beaux ourlets.|pensif",
+      "Les quarante sont heureux. Je retire ce que j'ai dit.|content"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Je fais des vêtements parfaits parce que je ne sais pas dire les choses.|gene",
+    "« Prends soin de toi », par exemple, c'est une doublure en laine.|content",
+    "Ta prochaine veste sera très, très chaude, {nom}.|content|nod"
+   ],
+   "coeur5": [
+    "Mon éventail est tombé, un automne. Toutes les plumes. J'ai fermé trois mois.|triste",
+    "Quand j'ai rouvert, les clients étaient là. Ils n'avaient rien remarqué. Ils venaient me voir, moi.|surpris",
+    "J'ai pleuré sur du satin. Le satin a survécu. Depuis, je te regarde dans les yeux avant de regarder ta manche.|content|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Mesures",
+     "{nom},\nTour de sourire : très bon. Longueur de bras : suffisante pour un ami.\nGarance"
+    ],
+    "4": [
+     "Échantillon",
+     "{nom},\nUn petit morceau de beau. Range-le près de ce qui t'est cher, il prendra la couleur.\nGarance"
+    ],
+    "6": [
+     "Sans défaut",
+     "{nom},\nJ'ai cherché ce qui n'allait pas chez toi, par habitude. Je rends mon aiguille.\nGarance"
+    ]
+   },
+   "fete": [
+    "Mon anniversaire, oui. J'ai cousu mon gâteau. Il est immangeable, mais quelle ligne.|content"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom}. Aujourd'hui, tout te va.|content|happy"
+   ]
+  },
+  "basile": {
+   "salut": {
+    "aube": [
+     "{nom} ! Tu n'as pas dormi du bon côté, je lis tout sur tes épis !"
+    ],
+    "matin": [
+     "Aaah, {nom} ! Assieds-toi, raconte, commence par la fin !",
+     "Tu sais ce qu'on dit ? Moi non plus, mais j'ai très envie d'en parler !"
+    ],
+    "apres_midi": [
+     "{nom} ! J'ai une histoire. Elle est longue. Tu as une heure ? Une petite ?"
+    ],
+    "soir": [
+     "Bonsoir, bonsoir ! La ville s'est recoiffée, tu as vu ?"
+    ],
+    "nuit": [
+     "Chut… c'est l'heure où je parle moins fort. C'est-à-dire normalement."
+    ]
+   },
+   "aurevoir": [
+    "Reviens vite, je n'avais fait que l'introduction !",
+    "Salut, {nom} ! Et attention au vent, je viens de finir !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Alors ça ! Je vais en parler à tout le monde ! J'ai déjà commencé !"
+    ],
+    "aime": [
+     "{objet} ! Ça me rappelle une histoire. Attends. Non. Si !"
+    ],
+    "neutre": [
+     "{objet} ! Merci ! On dirait mon oncle, en plus petit."
+    ],
+    "naime_pas": [
+     "{objet}… Même ma crinière ne sait pas quoi en dire. Et elle parle beaucoup."
+    ],
+    "deja": [
+     "Encore ? Garde-le, sinon je n'aurai plus rien à te raconter demain !"
+    ]
+   },
+   "dort": [
+    "Zzz… et là, je lui dis… zzz… et là, il me dit…",
+    "Zzz… un peu plus court derrière… zzz…"
+   ],
+   "rencontre": [
+    "Oh là là ! Oh là là ! Ne me dis rien : tu viens d'une île !|surpris|surprise",
+    "L'air marin, le sel, le petit vent d'ouest… Tout est dans la mèche de gauche.|content|nod",
+    "Basile, des Mèches Folles ! On y vient pour les cheveux, on y reste pour la conversation, on en sort pour respirer !|rieur|happy"
+   ],
+   "attente": [],
+   "boutique": [
+    "Et voilà ! On dirait toi, mais en vacances !",
+    "Superbe ! Je n'ai coupé que ce qui dépassait. Et un peu de ce qui ne dépassait pas."
+   ],
+   "demande": [
+    "Dis, tu n'aurais pas {objet} ? C'est pour un shampoing. Ou un sandwich. Je ne sais plus où j'en étais !",
+    "Il me faudrait {objet} ! Je t'explique pourquoi pendant que tu cherches ? Ah, tu es déjà parti."
+   ],
+   "merci_demande": [
+    "Parfait ! Tiens, ça me fait penser… Non, je garde ça pour ta prochaine visite !",
+    "Tu es rapide ! Moi, j'en étais encore au début de ma phrase !"
+   ],
+   "papotes": [
+    [
+     "Un client m'a dit : « Comme d'habitude, et en silence. »|content",
+     "J'ai tenu quatre secondes. On a fêté ça.|rieur"
+    ],
+    "Ma crinière et moi, on ne prend jamais une décision l'un sans l'autre.|content",
+    [
+     "Le secret d'une bonne coupe ?|content",
+     "Écouter la tête. Et surtout ce qu'il y a dedans.|pensif"
+    ],
+    "Octave m'a demandé une permanente. J'ai cherché longtemps où la mettre.|rieur",
+    [
+     "J'ai peur des tondeuses.|gene",
+     "Ne le dis à personne. Enfin, je l'ai déjà dit à tout le monde.|rieur"
+    ],
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "brouillard"
+      ]
+     },
+     "t": [
+      "L'humidité ! Regarde-moi ce volume ! Je ne passe plus les portes !|surpris"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Tu sais, {nom}, je parle beaucoup parce que le silence, au salon, me rappelle le dimanche.|gene",
+    "Le dimanche, il n'y a personne.|triste",
+    "Et puis tu es passé un dimanche. Je n'ai rien dit pendant une minute entière. C'était de la joie.|content|nod"
+   ],
+   "coeur5": [
+    "J'ai fait le compte : je t'ai raconté deux cent six histoires.|content",
+    "La deux cent septième, c'est celle d'un lion qui avait un ami. Elle n'a pas de fin.|reveur",
+    "C'est la première fois que ça m'arrive et que ça me plaît.|rieur|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Suite et pas fin",
+     "{nom},\nJe disais donc, avant que tu ne partes : (il n'y a plus de place sur la feuille).\nBasile"
+    ],
+    "4": [
+     "Trouvé dans une mèche",
+     "{nom},\nTu n'imagines pas tout ce que l'on trouve dans une crinière. Ceci est pour toi.\nBasile"
+    ],
+    "6": [
+     "Une lettre courte",
+     "{nom},\nTu me manques.\nBasile\n(Tu vois, j'y arrive.)"
+    ]
+   },
+   "fete": [
+    "C'est mon anniversaire ! J'ai rugi à minuit. Trois voisins ont chanté avec moi !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "JOYEUX ANNIVERSAIRE ! Assieds-toi, je t'offre la coupe, le peigne et l'histoire de ma naissance !|rieur|happy"
+   ]
+  },
+  "cumin": {
+   "salut": {
+    "aube": [
+     "Le bouillon vient d'ouvrir un œil. Moi aussi. Bonjour !"
+    ],
+    "matin": [
+     "{nom} ! Tu as faim ? Non ? Attends deux minutes.",
+     "Bonjour ! Goûte ça. Et ça. Et ça, c'est la nappe, pardon."
+    ],
+    "apres_midi": [
+     "{nom} ! Il reste une place, une louche et un dessert."
+    ],
+    "soir": [
+     "Bonsoir ! Ce soir, c'est soupe d'étoiles. On mange avec les yeux, puis avec du pain."
+    ],
+    "nuit": [
+     "On ne dort bien que le ventre rond. Entre."
+    ]
+   },
+   "aurevoir": [
+    "Attends ! Prends un biscuit pour la route. Et un pour le biscuit.",
+    "File, {nom}. Et mange quelque chose de vert !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Oh, ça, je le garde dans la joue gauche. C'est la joue des trésors."
+    ],
+    "aime": [
+     "{objet} ! Je sais déjà avec quoi ça se marie."
+    ],
+    "neutre": [
+     "{objet}. Ça se cuisine ? Tout se cuisine. Je plaisante. Presque."
+    ],
+    "naime_pas": [
+     "{objet}… Je vais le mettre très loin de la marmite."
+    ],
+    "deja": [
+     "Deux cadeaux ! Alors tu reprends du dessert, c'est la règle."
+    ]
+   },
+   "dort": [
+    "Zzz… à feu doux… zzz… tout doux…",
+    "Zzz… encore une cuillère… zzz…"
+   ],
+   "rencontre": [
+    "Assieds-toi, assieds-toi ! On fera connaissance entre l'entrée et le plat.|rieur|happy",
+    "Cumin. Je tiens La Casserole d'Étoiles. Enfin, c'est surtout elle qui me tient.|content",
+    "La soupe du soir mijote depuis l'ouverture. On rajoute, on ne vide jamais. Elle a connu mon grand-père.|reveur",
+    "Tu verras : au fond du bol, il y a toujours une étoile. C'est une carotte. Mais quand même.|content|nod"
+   ],
+   "attente": [],
+   "boutique": [
+    "Et une grande portion pour {nom} ! Il n'y a que des grandes portions !",
+    "Doucement, c'est chaud. Et c'est fait avec le cœur, donc c'est très chaud."
+   ],
+   "demande": [
+    "Il me manque {objet} pour le plat du jour. Sans ça, ce serait le plat d'hier.",
+    "Si tu croises {objet}, ramène-le-moi. En entier, cette fois. Pardon, je pensais tout haut."
+   ],
+   "merci_demande": [
+    "Formidable ! Tu dînes ici. Ce n'était pas une question.",
+    "Voilà le goût qui manquait ! Ouvre la bouche. Non ? Bon, demain."
+   ],
+   "papotes": [
+    [
+     "J'ai des joues très pratiques.|content",
+     "La gauche pour les trésors, la droite pour les courses.|rieur"
+    ],
+    "Une recette, c'est un souvenir que l'on peut réchauffer.|reveur",
+    [
+     "Un jour, quelqu'un a commandé « rien ».|pensif",
+     "Je lui ai servi un grand bol de rien, avec du pain. Il a repris du pain.|content"
+    ],
+    "Honoré, sur ton île, met trop de miel. Ne lui dis pas. Ou dis-lui que j'en veux un pot.|rieur",
+    "Le secret du bouillon ? Ne jamais lui mentir.|pensif",
+    {
+     "si": {
+      "saison": "hiver"
+     },
+     "t": [
+      "En hiver, je double la soupe et je baisse les lumières. Les gens restent plus longtemps.|content"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Quand j'étais petit, j'avais toujours peur de manquer.|gene",
+    "Alors je remplissais mes joues. Très fort. On ne comprenait plus ce que je disais.|pensif",
+    "Maintenant je remplis des assiettes. Il reste toujours une part pour toi, {nom}. Toujours.|content|nod"
+   ],
+   "coeur5": [
+    "La soupe du soir… Ce matin, elle avait un goût nouveau.|surpris",
+    "J'ai cherché. Ce n'était pas le thym. C'est que j'avais mis deux bols sur la table sans y penser.|gene",
+    "Assieds-toi, {nom}. Le deuxième, c'est le tien, et il ne se range plus.|content|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Recette",
+     "{nom},\nPrends une journée. Ajoute quelqu'un. Laisse mijoter. C'est tout.\nCumin"
+    ],
+    "4": [
+     "Pour ta réserve",
+     "{nom},\nOn ne sait jamais. Mets ça dans ta joue. Ou dans ton sac, si tu es fait autrement.\nCumin"
+    ],
+    "6": [
+     "Table pour deux",
+     "{nom},\nJ'ai gravé ton nom sous une chaise. Personne ne s'assied dessus. Enfin, si, mais ils se relèvent.\nCumin"
+    ]
+   },
+   "fete": [
+    "Mon anniversaire ! J'ai fait un gâteau à sept étages. J'habite au rez-de-chaussée du gâteau.|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! Ferme les yeux. Ouvre la bouche. Voilà. C'est moi qui l'ai fait !|rieur|happy"
+   ]
+  },
+  "octave": {
+   "salut": {
+    "aube": [
+     "Bonjour… Les oiseaux répètent encore. Ne les gêne pas."
+    ],
+    "matin": [
+     "Oh, bonjour, {nom}. Tu marches en trois temps, ce matin.",
+     "{nom}… J'ai reconnu ton pas. Il est en sol."
+    ],
+    "apres_midi": [
+     "Bon après-midi. Il y a une fausse note quelque part. Ce n'est pas toi."
+    ],
+    "soir": [
+     "Bonsoir, {nom}. La ville descend d'un ton. C'est mon heure."
+    ],
+    "nuit": [
+     "Écoute… La nuit tient la note."
+    ]
+   },
+   "aurevoir": [
+    "À bientôt, {nom}. En douceur, sur la dernière marche.",
+    "Au revoir. Je laisse la porte ouverte, pour l'écho."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet}… Oh. Je vais avoir du mal à parler. J'ai un orchestre dans la gorge."
+    ],
+    "aime": [
+     "{objet}. Quelle jolie résonance."
+    ],
+    "neutre": [
+     "{objet}. Voyons quel son ça fait. Aucun. C'est reposant."
+    ],
+    "naime_pas": [
+     "{objet}… C'est un peu bruyant, pour mes oreilles. Et j'en ai beaucoup."
+    ],
+    "deja": [
+     "Encore un ? Tu vas me faire barrir de joie, et il y a des vitres."
+    ]
+   },
+   "dort": [
+    "Zzz… piano… pianissimo… zzz…",
+    "Zzz… (il ronfle en do majeur)"
+   ],
+   "rencontre": [
+    "Pardon ! Je t'ai marché dessus ? Non ? Je préfère demander.|gene",
+    "Octave. J'accorde les pianos, les jouets, et parfois les gens entre eux.|content",
+    "J'ai de grandes oreilles et de grands pieds. Avec les premières, j'entends ce que font les seconds.|content",
+    "Ma boutique est là. Tu peux tout essayer. Même les tambours. Surtout les tambours, ils s'ennuient.|content|nod"
+   ],
+   "attente": [],
+   "boutique": [
+    "Il chantera chez toi. Laisse-lui deux jours pour apprendre la maison.",
+    "Joue doucement au début. Après, joue comme tu veux."
+   ],
+   "demande": [
+    "J'aurais besoin de {objet}, pour réparer une musique. Rien de pressé. Un peu pressé.",
+    "Si tu trouvais {objet}… Je n'ose pas demander. Voilà, j'ai osé."
+   ],
+   "merci_demande": [
+    "Merci. Tu entends ? Ça sonne juste, maintenant.",
+    "Tu m'as ôté une fausse note du cœur."
+   ],
+   "papotes": [
+    [
+     "Un éléphant dans un magasin d'instruments, ça fait rire les gens.|content",
+     "Je n'ai jamais rien cassé. Sauf une fois, un silence.|gene"
+    ],
+    "La pluie sur la verrière, c'est du xylophone écrit par personne.|reveur",
+    [
+     "J'oublie tout, tu sais.|gene",
+     "On dit que les éléphants se souviennent. Moi, je note. Et j'oublie où.|rieur"
+    ],
+    "Pistache joue du tambour à trois heures du matin. C'est faux, mais c'est gai.|content",
+    "Quand deux personnes rient ensemble, ça fait un accord. J'en ai une collection.|reveur",
+    {
+     "si": {
+      "heure": [
+       19,
+       5
+      ]
+     },
+     "t": [
+      "Tout à l'heure, à la fête, je serai au fond. C'est là que l'on entend le mieux les gens heureux.|reveur"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Je vais te dire quelque chose tout bas. Approche. Attention à ma trompe.|gene",
+    "J'ai composé un petit air. Trois notes. C'est ton nom.|gene",
+    "Je le joue le matin, quand j'ouvre le volet. La journée commence mieux.|content"
+   ],
+   "coeur5": [
+    "J'ai toujours eu peur de prendre trop de place.|triste",
+    "Alors je me suis fait petit. Un éléphant tout petit, c'est très fatigant.|pensif",
+    "Avec toi, {nom}, je me tiens droit. Et devine quoi ? Il reste de la place pour tout le monde.|content|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Trois notes",
+     "{nom},\nSol, mi, do. Siffle-les en rentrant. C'est de ma part.\nOctave"
+    ],
+    "4": [
+     "Un petit quelque chose",
+     "{nom},\nIl faisait un si joli bruit que j'ai pensé à toi.\nOctave"
+    ],
+    "6": [
+     "Mémoire",
+     "{nom},\nJ'oublie tout, mais pas toi. J'ai vérifié trois fois.\nOctave"
+    ]
+   },
+   "fete": [
+    "C'est mon anniversaire. J'ai soufflé les bougies de très loin. Et la nappe, aussi. Pardon.|gene"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom}. J'ai prévenu l'orchestre. C'est moi, l'orchestre.|content|happy"
+   ]
+  },
+  "eglantine": {
+   "salut": {
+    "aube": [
+     "Bonjour ! Les pâquerettes viennent d'ouvrir. J'en ai goûté deux. Trois."
+    ],
+    "matin": [
+     "{nom} ! Tu tombes bien, j'allais manger une commande.",
+     "Bonjour ! Sens-moi ça. Mais ne croque pas, c'est pour une cliente. Moi, j'ai croqué."
+    ],
+    "apres_midi": [
+     "Bon après-midi ! J'arrose, je taille, je grignote."
+    ],
+    "soir": [
+     "Bonsoir, {nom} ! Les tulipes sont couchées. Chut."
+    ],
+    "nuit": [
+     "Les belles-de-nuit sont réveillées, elles. Et moi aussi, à cause d'elles."
+    ]
+   },
+   "aurevoir": [
+    "À bientôt ! Marche sur le chemin, les pousses sont chatouilleuses.",
+    "Reviens vite, {nom}. Je te garde une fleur. J'essaie."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Oh, que c'est beau ! Je ne le mangerai pas. Pas tout de suite."
+    ],
+    "aime": [
+     "{objet} ! C'est frais, c'est tendre, c'est gentil. Comme toi, en plus croquant."
+    ],
+    "neutre": [
+     "{objet}. Ça se mange ? Non ? Je le regarderai très fort, alors."
+    ],
+    "naime_pas": [
+     "{objet}… C'est dur sous la dent. J'ai essayé."
+    ],
+    "deja": [
+     "Un deuxième ? Je n'ai pas fini de mâcher le ruban du premier !"
+    ]
+   },
+   "dort": [
+    "Zzz… un pétale… zzz… encore un…",
+    "Zzz… pas les roses… bon… une seule… zzz…"
+   ],
+   "rencontre": [
+    "Bonjour ! Pardon, j'ai la bouche pleine. C'était un bouquet. C'était un très beau bouquet.|gene",
+    "Églantine, fleuriste. Je vends des fleurs. Celles qui restent.|content|wave",
+    "Sous ma verrière, il pousse des couleurs que l'on ne trouve pas dehors. J'ai croisé les espèces. Et les doigts.|content"
+   ],
+   "attente": [],
+   "boutique": [
+    "Elle va se plaire chez toi. Parle-lui de moi. Dis-lui que je ne l'ai pas goûtée.",
+    "Très bon choix. Vraiment très bon. Un petit goût de miel… Enfin, j'imagine."
+   ],
+   "demande": [
+    "Il me faudrait {objet}, pour une composition. Je promets de ne pas y toucher. Avec les dents.",
+    "Tu saurais me trouver {objet} ? Ma serre en rêve la nuit."
+   ],
+   "merci_demande": [
+    "Merci, merci ! La serre te fait une révérence. Les tiges, surtout.",
+    "Oh, il est parfait ! Tiens, un merci. Il est bio."
+   ],
+   "papotes": [
+    [
+     "On m'a dit : « Une chèvre fleuriste ? »|content",
+     "J'ai répondu : « Un boulanger mange bien du pain. »|rieur"
+    ],
+    "Les roses ont des épines pour se protéger de moi. Ça ne marche pas très bien.|gene",
+    [
+     "Tu parles à tes plantes ?|content",
+     "Moi, je leur chante. Celles qui n'aiment pas poussent plus vite, pour sortir.|rieur"
+    ],
+    "Un bouquet sec, c'est un bouquet qui a de la mémoire.|reveur",
+    "Quand je suis triste, j'arrose. Quand je suis gaie aussi. Heureusement, il y a des nénuphars.|content",
+    {
+     "si": {
+      "saison": "printemps"
+     },
+     "t": [
+      "Au printemps, je ne dors plus. Tout pousse, tout crie, tout sent bon. C'est épuisant de bonheur.|rieur"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Il y a une fleur, au fond de la serre, que je n'ai jamais goûtée.|gene",
+    "Je l'ai trouvée le jour où je suis arrivée ici, toute seule, avec ma valise.|pensif",
+    "Je t'en ai fait une bouture, {nom}. À toi, je peux la confier. À moi, non.|content"
+   ],
+   "coeur5": [
+    "Ma fleur du fond a donné des graines, cette nuit.|surpris|surprise",
+    "Je croyais qu'elle attendait la bonne terre. Elle attendait qu'on soit deux à la regarder.|reveur",
+    "Je l'ai appelée « {nom} ». C'est la seule que je ne mangerai jamais. Même en salade.|rieur|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Un pétale",
+     "{nom},\nIl y avait une fleur dans cette enveloppe. La lettre a été écrite à midi. Tu comprends.\nÉglantine"
+    ],
+    "4": [
+     "Cette fois, j'ai tenu",
+     "{nom},\nJ'ai mis un ruban, je suis sortie, j'ai couru jusqu'à la boîte. Le voilà intact !\nÉglantine"
+    ],
+    "6": [
+     "Racines",
+     "{nom},\nOn plante quelque chose de tout petit, et un jour on s'appuie dessus. Merci d'avoir poussé par ici.\nÉglantine"
+    ]
+   },
+   "fete": [
+    "C'est mon anniversaire ! On m'a offert un bouquet. C'était délicieux !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! J'ai cueilli tout ce que j'aimais, et j'ai tout gardé pour toi. Regarde : pas une dent !|rieur|happy"
+   ]
+  },
+  "pistache": {
+   "salut": {
+    "aube": [
+     "Hé hé ! Je n'ai pas dormi ! Et toi ? Perdu, tu as dormi !"
+    ],
+    "matin": [
+     "{nom} ! Vite, devine à quel nombre je pense ! Non ! Trop tard ! C'était « banane » !",
+     "Bonjour ! Je suis passé au vert. Ha !"
+    ],
+    "apres_midi": [
+     "{nom} ! Pile ou face ? Moi, je dis tranche !"
+    ],
+    "soir": [
+     "Ouh, le soir ! C'est l'heure où les meilleurs perdants arrivent !"
+    ],
+    "nuit": [
+     "Minuit ! Tout est permis ! Sauf tricher. Et courir. Et manger les jetons."
+    ]
+   },
+   "aurevoir": [
+    "À plus ! Le dernier parti a perdu ! …Oh. C'est moi.",
+    "Reviens ! Ta revanche est au chaud !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! J'ai changé de couleur ! Regarde ! Non, l'autre côté !"
+    ],
+    "aime": [
+     "{objet} ! Cent points ! Mille ! Tu passes en tête du classement !"
+    ],
+    "neutre": [
+     "{objet} ! On y joue comment ? On invente !"
+    ],
+    "naime_pas": [
+     "{objet}… Je deviens gris. Regarde. Tout gris. C'est grave."
+    ],
+    "deja": [
+     "Une partie, un cadeau ! Demain, on relance !"
+    ]
+   },
+   "dort": [
+    "Zzz… case départ… zzz…",
+    "Zzz… il est assorti à son oreiller. On ne le voit presque plus."
+   ],
+   "rencontre": [
+    "Trouvé ! …Quoi, tu ne me cherchais pas ? J'ai gagné quand même !|rieur|happy",
+    "Pistache ! Maître du Palais des Jeux, triple champion de cache-cache ! Personne ne m'a retrouvé les trois fois !|content",
+    "Chez moi, on ne perd jamais d'argent. On perd un peu la tête, c'est compris dans le prix.|rieur|clap"
+   ],
+   "attente": [],
+   "boutique": [
+    "Et hop ! Un lot ! Applaudissements ! Bon, je les fais tout seul !",
+    "Tu l'as gagné à la sueur de ton pouce !"
+   ],
+   "demande": [
+    "Défi ! Trouve {objet} avant que je compte jusqu'à mille ! Un, deux… neuf cents !",
+    "Il me faut {objet} pour un jeu secret ! Tellement secret que je cherche encore les règles !"
+   ],
+   "merci_demande": [
+    "Gagné ! Ex æquo avec le champion du monde ! C'est moi !",
+    "Record battu ! De quoi ? On verra !"
+   ],
+   "papotes": [
+    [
+     "Quand je perds, je deviens rouge.|content",
+     "Quand je gagne aussi. Pratique pour bluffer.|rieur"
+    ],
+    "J'ai joué à cache-cache avec mon reflet. On s'est cachés au même endroit.|surpris",
+    [
+     "Tu veux un conseil pour gagner ?|content",
+     "Moi aussi ! Si tu en trouves un, tu partages !|rieur"
+    ],
+    "Une fois, je me suis assorti au papier peint. J'ai manqué mon propre goûter.|triste",
+    "Les règles, c'est comme les lacets. Ça tient tout ensemble, et on se prend les pieds dedans.|pensif",
+    {
+     "si": {
+      "heure": [
+       20,
+       5
+      ]
+     },
+     "t": [
+      "La nuit, je clignote. Ce n'est pas une maladie, c'est l'ambiance !|rieur"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Tu veux savoir un truc ? Je change de couleur pour que l'on me regarde.|gene",
+    "Et quand on me regarde, je me cache. Ce n'est pas très logique, comme jeu.|pensif",
+    "Toi, tu me trouves tout de suite, et tu ne dis pas « perdu ». Tu dis « bonjour ».|content|nod"
+   ],
+   "coeur5": [
+    "J'ai fait une partie contre moi-même, hier. J'ai gagné. Ce n'était pas drôle.|triste",
+    "Et puis je me suis souvenu de ta tête, le jour où tu as raté la dernière étoile. On avait tellement ri !|rieur",
+    "Voilà. Mon meilleur score, c'est toi. Je l'ai affiché. En vert. Mon vrai vert.|content|happy"
+   ],
+   "lettres": {
+    "2": [
+     "DEVINETTE",
+     "{nom},\nQu'est-ce qui est vert et qui t'attend ?\nIndice : il a signé en bas.\nPistache"
+    ],
+    "4": [
+     "Tu as gagné !",
+     "{nom},\nLe tirage au sort a eu lieu. Il n'y avait que toi. Bravo !\nPistache"
+    ],
+    "6": [
+     "Fin de partie ?",
+     "{nom},\nNon. On remet une pièce ? C'est moi qui offre.\nPistache"
+    ]
+   },
+   "fete": [
+    "Mon anniversaire tombe le 29 février ! J'ai six ans ! Enfin, j'ai le droit de le dire !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "JOYEUX ANNIVERSAIRE ! Aujourd'hui tu gagnes à tout ! Même si tu perds ! Surtout si tu perds !|rieur|happy"
+   ]
+  },
+  "tamaris": {
+   "salut": {
+    "aube": [
+     "Bonjour, {nom}. Je viens d'ouvrir. Tu es mon premier dossier du jour."
+    ],
+    "matin": [
+     "Bonjour, {nom}. J'ai mis de l'eau à chauffer, au cas où tu passerais.",
+     "{nom}, bonjour. Tu as bien dormi ? Je note : « oui »."
+    ],
+    "apres_midi": [
+     "Bon après-midi, {nom}. Prends une chaise, elles sont toutes gentilles."
+    ],
+    "soir": [
+     "Bonsoir, {nom}. Quelqu'un a allumé sa fenêtre au troisième. J'aime bien le savoir."
+    ],
+    "nuit": [
+     "Il est tard, {nom}. As-tu un toit ? C'est une question professionnelle."
+    ]
+   },
+   "aurevoir": [
+    "À bientôt, {nom}. Ton dossier reste ouvert.",
+    "Rentre bien. Et si tu te perds, je suis là, c'est mon métier."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet}… Je vais le classer à « précieux ». Il n'y avait rien, dans ce tiroir."
+    ],
+    "aime": [
+     "{objet}. C'est délicat. Je t'offre un tampon « merci »."
+    ],
+    "neutre": [
+     "{objet}. Je lui ouvre un petit dossier."
+    ],
+    "naime_pas": [
+     "{objet}. Je le note sans commentaire. Voilà. C'est fait."
+    ],
+    "deja": [
+     "Un second cadeau demande un formulaire. Je plaisante. Mais garde-le, vraiment."
+    ]
+   },
+   "dort": [
+    "Zzz… suivant… zzz…",
+    "Zzz… un bail… un beau bail… zzz…"
+   ],
+   "rencontre": [
+    "Bienvenue à Belle-Étoile. Tu as l'air d'avoir une île derrière toi.|content|wave",
+    "Je m'appelle Tamaris. Ici, à la Maison des Voisins, je présente les gens aux endroits, et les endroits aux gens.|content",
+    "En ville, tu croiseras des habitants qui rêvent d'une petite maison au bord d'un ponton. Deviens leur ami, et propose-leur la tienne. D'île, je veux dire.|content|nod",
+    "Et si l'un d'eux accepte, il prendra le bateau. Moi, je tamponnerai avec émotion.|rieur"
+   ],
+   "attente": [],
+   "boutique": [
+    "Voilà ton papier. Il est encore un peu chaud.",
+    "C'est enregistré. J'ai mis un joli tampon."
+   ],
+   "demande": [
+    "Pour un dossier un peu triste, il me faudrait {objet}. Ça aide beaucoup, tu sais.",
+    "Tu pourrais m'apporter {objet} ? Je ne peux pas quitter l'accueil, quelqu'un pourrait arriver."
+   ],
+   "merci_demande": [
+    "Merci, {nom}. Je viens d'écrire « dossier heureux » dessus.",
+    "Tu es quelqu'un sur qui on peut s'appuyer. Même avec tout mon poids."
+   ],
+   "papotes": [
+    [
+     "On croit que je suis en noir et blanc.|content",
+     "Je suis en couleurs très, très calmes.|rieur"
+    ],
+    "Un voisin, c'est quelqu'un dont on reconnaît le pas dans l'escalier.|reveur",
+    [
+     "J'ai présenté un hérisson à un étang, l'an dernier.|content",
+     "Ils s'écrivent encore.|reveur"
+    ],
+    "J'ai un tampon « urgent ». Je ne m'en sers que pour les anniversaires.|content",
+    "Quand il n'y a personne à l'accueil, je m'accueille moi-même. C'est un bon entraînement.|content|nod",
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "neige",
+       "orage"
+      ]
+     },
+     "t": [
+      "Par ce temps, je laisse la porte ouverte. Il y a toujours quelqu'un qui n'ose pas frapper.|content"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Je trouve une maison à tout le monde. C'est mon travail, et je le fais bien.|content",
+    "Le soir, je rentre dans la mienne. Elle est propre. Elle est grande. Elle est silencieuse.|triste",
+    "Hier, j'y ai mis une deuxième tasse. C'est un début, n'est-ce pas ?|gene"
+   ],
+   "coeur5": [
+    "J'ai relu ton dossier, {nom}. Il fait douze pages.|content",
+    "Sur la dernière, dans la case « personne à prévenir en cas de joie », tu avais écrit mon nom.|surpris",
+    "J'ai tamponné. Trois fois. À côté, aussi. Je n'y voyais plus très clair.|rieur|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Accusé de réception",
+     "{nom},\nNous avons bien reçu votre gentillesse du jour. Elle est traitée en priorité.\nTamaris"
+    ],
+    "4": [
+     "Pièce jointe",
+     "{nom},\nCi-joint, un petit rien pour ta maison. À conserver sans limite de durée.\nTamaris"
+    ],
+    "6": [
+     "Dossier clos",
+     "{nom},\nMotif : « a trouvé des amis ». C'est mon motif préféré.\nTamaris"
+    ]
+   },
+   "fete": [
+    "Aujourd'hui, c'est mon anniversaire. Je me suis envoyé un formulaire. Je l'ai accepté.|content|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom}. J'ai sorti le tampon « urgent ». Tends la main. Voilà.|rieur|happy"
+   ]
+  },
+  "zephyr": {
+   "salut": {
+    "aube": [
+     "Le ciel fait ses brouillons. Salut, {nom}."
+    ],
+    "matin": [
+     "Yo, {nom}. T'as de la lumière sur l'épaule gauche. Bouge pas.",
+     "Salut ! J'ai peint un pigeon. Il a demandé des droits d'auteur."
+    ],
+    "apres_midi": [
+     "{nom} ! La ville sèche au soleil. Touche à rien."
+    ],
+    "soir": [
+     "Le soir, tout le monde devient orange. Même toi. Surtout toi."
+    ],
+    "nuit": [
+     "La nuit, je repasse les contours."
+    ]
+   },
+   "aurevoir": [
+    "Ciao, {nom}. Laisse un peu de couleur derrière toi.",
+    "File. Je t'ai déjà dessiné de dos."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Sérieux ? J'en fais une fresque. Un mur entier. Deux !"
+    ],
+    "aime": [
+     "{objet} ! Joli. Ça claque."
+    ],
+    "neutre": [
+     "{objet}. Ça fera une bonne ombre."
+    ],
+    "naime_pas": [
+     "{objet}… Je ne trouve pas la couleur qui irait avec. Il n'y en a pas."
+    ],
+    "deja": [
+     "Garde celui-là, {nom}. Un cadeau par toile."
+    ]
+   },
+   "dort": [
+    "Zzz… encore une couche… zzz…",
+    "Zzz… noir… blanc… noir… zzz…"
+   ],
+   "rencontre": [
+    "Hé. Tu marches pile dans mon tableau. Reste, c'est mieux avec.|content",
+    "Zéphyr. Je suis né d'un orage au loin : beaucoup de rayures, pas beaucoup de pluie.|content|wave",
+    "Je peins ce qui bouge. Le reste, je le peins avant qu'il ne bouge.|reveur"
+   ],
+   "attente": [
+    "Ta plage a un bleu que je n'ai pas dans ma boîte. Ça m'énerve. C'est génial.|surpris",
+    "J'ai dormi dehors pour voir l'heure où l'herbe devient grise. C'est quatre heures douze.|reveur"
+   ],
+   "rester": [
+    "Rester ? Moi ? J'ai jamais signé un tableau, alors un bail…|surpris",
+    "Allez. Mets-moi un mur au soleil. Je m'occupe du reste de l'île. Doucement. Au crayon.|content|nod"
+   ],
+   "emmenage": [
+    "J'ai repeint l'entrée. Puis le plafond. Puis le chat du voisin, mais il a bougé.|rieur",
+    "Entre. Ne t'appuie nulle part.|content"
+   ],
+   "demande": [
+    "Il me faut {objet}. Pour la matière. Tu vois ? Non ? Moi non plus, mais il me le faut.",
+    "Si tu trouves {objet}, garde-le-moi. C'est pour un modèle vivant. Enfin, un modèle."
+   ],
+   "merci_demande": [
+    "Parfait. La toile dit merci.",
+    "C'est exactement le mauvais goût que je cherchais. Merci !"
+   ],
+   "papotes": [
+    [
+     "Je suis blanc à rayures noires, ou noir à rayures blanches ?|pensif",
+     "J'ai fait le test. Je suis de profil.|rieur"
+    ],
+    "Un mur vide, c'est un mur qui attend qu'on lui parle.|reveur",
+    [
+     "On m'a demandé d'effacer un dessin.|neutre",
+     "J'ai dessiné une gomme dessus. Tout le monde était content.|rieur"
+    ],
+    "J'aime les gens qui marchent vite. Ils ont des ombres qui courent derrière en criant « attends ! ».|content",
+    "La couleur que je préfère n'a pas de nom. Je l'appelle « mardi ».|reveur",
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "orage"
+      ]
+     },
+     "t": [
+      "La pluie repeint tout en brillant. Elle ne signe jamais. Quelle classe.|reveur"
+     ]
+    },
+    {
+     "si": {
+      "heure": [
+       19,
+       5
+      ]
+     },
+     "t": [
+      "Regarde les fenêtres qui s'allument. C'est la plus grande toile de la ville, et on la refait chaque soir.|reveur"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Je t'ai peint, {nom}. Trois fois. Je n'ai pas réussi.|gene",
+    "À chaque fois, tu avais bougé. Pas de place. De l'intérieur.|pensif",
+    "Alors j'ai laissé la toile blanche au milieu. C'est ton portrait. C'est le meilleur que j'aie fait.|content"
+   ],
+   "coeur5": [
+    "Avant, je peignais dans la rue parce que la rue ne garde rien.|triste",
+    "La pluie passe, on recommence, et personne ne te demande de rester.|pensif",
+    "J'ai peint quelque chose chez moi, cette semaine. Sur un mur qui ne bouge pas. J'avais envie que ça dure.|content|nod"
+   ],
+   "lettres": {
+    "2": [
+     "(un gribouillis)",
+     "{nom},\nC'est toi. De loin. Par temps de brouillard.\nZéphyr"
+    ],
+    "4": [
+     "Fond de pot",
+     "{nom},\nJ'ai fini une couleur, alors je t'envoie ce qui allait avec.\nZéphyr"
+    ],
+    "6": [
+     "Signature",
+     "{nom},\nJe ne signe jamais rien.\nZéphyr\n(Voilà. C'est fait. C'est ta faute.)"
+    ]
+   },
+   "fete": [
+    "C'est mon anniversaire. J'ai peint les bougies. Elles sont allumées pour toujours.|content|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! J'ai repeint le ciel ce matin. Regarde. De rien.|rieur|happy"
+   ]
+  },
+  "pepin": {
+   "salut": {
+    "aube": [
+     "Six heures. Le suspect « soleil » s'est levé. Comme par hasard."
+    ],
+    "matin": [
+     "Halte ! Ah, c'est toi, {nom}. Où étais-tu entre ton lit et maintenant ?",
+     "Bonjour, {nom}. J'ai relevé tes empreintes. Très jolies empreintes."
+    ],
+    "apres_midi": [
+     "{nom} ! J'avance. L'enquête aussi. Mais pas dans la même direction."
+    ],
+    "soir": [
+     "Bonsoir. Tout est calme. C'est louche."
+    ],
+    "nuit": [
+     "Je planque. Sous le réverbère. Tu m'as vu ? Zut."
+    ]
+   },
+   "aurevoir": [
+    "Reste joignable, {nom}. Tu es mon témoin préféré.",
+    "Va. Je te suis. Non ! Je veux dire : au revoir !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Pièce à conviction numéro un ! Affaire du Plus Beau Jour de ma Vie !"
+    ],
+    "aime": [
+     "{objet} ! Un indice ! Ça prouve que tu es gentil. Je m'en doutais."
+    ],
+    "neutre": [
+     "{objet}. Je le mets sous verre. Tout est peut-être un indice."
+    ],
+    "naime_pas": [
+     "{objet}… Une fausse piste. Très fausse."
+    ],
+    "deja": [
+     "Deux cadeaux ? C'est un pot-de-vin ! …Demain, alors ?"
+    ]
+   },
+   "dort": [
+    "Zzz… rendez-vous… zzz… les mains en l'air…",
+    "Zzz… c'était le majordome… zzz… quel majordome…"
+   ],
+   "rencontre": [
+    "Ne touche à rien ! Il s'est passé quelque chose ici !|surpris|surprise",
+    "Quoi ? Je l'ignore. C'est tout le problème.|pensif",
+    "Inspecteur Pépin. Né du premier rayon du jour, donc premier sur les lieux. Toujours.|content|nod",
+    "Quelqu'un a mangé mon goûter, ce matin. Toi, tu as l'air innocent. Très innocent. Trop. Non, ça va.|content"
+   ],
+   "attente": [
+    "J'ai interrogé ta mouette. Elle nie tout en bloc.|pensif",
+    "Aubin observe les nuages. Moi, j'observe Aubin. Et qui m'observe ? Toi. Tout s'éclaire.|surpris"
+   ],
+   "rester": [
+    "Tu veux m'avoir sous la main ? C'est une assignation à résidence ?|surpris",
+    "J'accepte. Choisis un endroit avec vue sur tout le monde. Pour la sécurité. Et un peu pour l'amitié.|content|nod"
+   ],
+   "emmenage": [
+    "J'ai fouillé ma maison. J'y ai trouvé moi. Affaire classée.|rieur",
+    "Entre ! Mais marche dans mes pas, je n'ai pas fini de relever les tiens.|content"
+   ],
+   "demande": [
+    "Pour l'enquête, il me faut {objet}. N'en parle à personne. Sauf si on te demande.",
+    "Disparition ! On recherche {objet}. Signe particulier : je n'en ai pas."
+   ],
+   "merci_demande": [
+    "Retrouvé ! Excellent travail, adjoint {nom} !",
+    "Voilà qui fait avancer l'affaire. Laquelle ? Toutes !"
+   ],
+   "papotes": [
+    [
+     "J'ai résolu quarante affaires.|content",
+     "Trente-neuf fois, c'était moi le coupable. J'oublie où je pose mes biscuits.|gene"
+    ],
+    "Quand tout le monde a un alibi, c'est qu'il y avait une fête et qu'on ne m'a rien dit.|triste",
+    [
+     "Tu sais reconnaître un menteur ?|pensif",
+     "Il dit « je n'ai pas faim ». Personne n'a jamais « pas faim ».|content"
+    ],
+    "Je suis petit. C'est un avantage : les secrets passent au-dessus, mais ils font de l'ombre.|content",
+    "Ma loupe agrandit tout, sauf moi. J'ai essayé.|triste",
+    {
+     "si": {
+      "meteo": [
+       "brouillard"
+      ]
+     },
+     "t": [
+      "Du brouillard ! Enfin des conditions de travail convenables !|rieur"
+     ]
+    },
+    {
+     "si": {
+      "heure": [
+       20,
+       5
+      ]
+     },
+     "t": [
+      "La nuit, tous les chats sont gris. J'ai fait une fiche pour chacun.|content"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Adjoint {nom}, j'ouvre une affaire délicate.|gene",
+    "Objet : « Pourquoi Pépin sourit quand {nom} arrive ». J'ai trois hypothèses et aucun suspect.|pensif",
+    "Je crois que je vais laisser l'enquête ouverte. C'est la première fois.|content"
+   ],
+   "coeur5": [
+    "Tu sais pourquoi je cherche tout le temps ?|triste",
+    "Quand je suis né, le rayon est reparti tout de suite. Je n'ai pas eu le temps de voir où il allait.|pensif",
+    "Et l'autre matin, il s'est posé sur ton toit, {nom}. J'ai noté l'adresse. Affaire résolue. La seule qui comptait.|content|happy"
+   ],
+   "lettres": {
+    "2": [
+     "CONFIDENTIEL",
+     "{nom},\nMange cette lettre après l'avoir lue. Ou garde-la, elle n'a pas de goût, j'ai vérifié.\nPépin"
+    ],
+    "4": [
+     "Pièce à conviction",
+     "{nom},\nTrouvé sur les lieux de notre dernière promenade. Je crois que ça t'appartient, puisque je te le donne.\nPépin"
+    ],
+    "6": [
+     "Rapport final",
+     "{nom},\nMobile : l'amitié. Preuves : trop nombreuses pour l'enveloppe.\nPépin"
+    ]
+   },
+   "fete": [
+    "On m'a préparé une fête surprise ! Je l'ai découverte il y a trois semaines. J'ai fait semblant.|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! J'ai mené l'enquête : tu es né. C'est prouvé. C'est merveilleux.|rieur|happy"
+   ]
+  },
+  "ondine": {
+   "salut": {
+    "aube": [
+     "Mmmh… ma voix dort encore. Parle pour nous deux, {nom}."
+    ],
+    "matin": [
+     "Bonjouuur ! Pardon, c'est ma gamme. Bonjour, {nom} !",
+     "La la la {nom} ! Ton nom tombe juste, tu le savais ?"
+    ],
+    "apres_midi": [
+     "{nom} ! J'ai répété tout le matin avec la fontaine. Elle est toujours en avance."
+    ],
+    "soir": [
+     "C'est le soir, {nom} ! Mes branchies scintillent, tu vois ?"
+    ],
+    "nuit": [
+     "Chut… Entends-tu ? La ville fredonne ce que j'ai chanté tout à l'heure."
+    ]
+   },
+   "aurevoir": [
+    "À tout à l'heure, à la fête ! Mets-toi devant !",
+    "Au revoiiir ! Oh, cette note était pour toi."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Oh, je vais pleurer. Heureusement, je suis étanche."
+    ],
+    "aime": [
+     "{objet} ! C'est joli comme un refrain."
+    ],
+    "neutre": [
+     "{objet}. Je lui trouverai une rime."
+    ],
+    "naime_pas": [
+     "{objet}… Ça me fait une fausse note, là. Touche. Non, ne touche pas."
+    ],
+    "deja": [
+     "Deux fois le même couplet ? Un cadeau par soir, {nom}."
+    ]
+   },
+   "dort": [
+    "Zzz… (une petite bulle monte, puis éclate)",
+    "Zzz… encore un rappel… plouf… zzz…"
+   ],
+   "rencontre": [
+    "Tu m'écoutais ? Depuis longtemps ? J'ai chanté faux, à la fin ?|gene",
+    "Ondine. Je suis un reflet qui a pris goût à l'air. Le soir, je chante à la Scène des Étoiles.|content|wave",
+    "Quand j'ai le trac, je pense à quelqu'un de gentil au premier rang. Ça te dirait, d'être quelqu'un de gentil au premier rang ?|content"
+   ],
+   "attente": [
+    "Ta mer chante plus grave que celle de la ville. Je fais la voix du dessus.|content",
+    "J'ai mis ma tente près de l'eau. La nuit, on se parle, elle et moi. Elle commence toujours par « chhh ».|reveur"
+   ],
+   "rester": [
+    "Une maison ? Avec une salle de bain ? Avec une GRANDE salle de bain ?|surpris|surprise",
+    "Oh oui, {nom} ! Le soir, je prendrai le bateau pour la scène, et je rentrerai avec les étoiles.|rieur|happy"
+   ],
+   "emmenage": [
+    "L'acoustique de ma baignoire est par-faite !|rieur|happy",
+    "Entre, entre ! Ce n'est pas inondé. C'est décoré.|content"
+   ],
+   "demande": [
+    "Pour mon prochain spectacle, j'aurais besoin de {objet}. C'est pour le refrain !",
+    "Tu n'aurais pas {objet} ? Ma loge est triste, sans."
+   ],
+   "merci_demande": [
+    "Bravo, bravo ! Ce soir, la première chanson est pour toi !",
+    "C'est parfait ! Regarde, mes branchies applaudissent !"
+   ],
+   "papotes": [
+    [
+     "Je peux respirer sous l'eau et chanter dehors.|content",
+     "L'inverse marche aussi, mais ça fait surtout des bulles.|rieur"
+    ],
+    "Le trac, c'est le cœur qui répète avant toi.|pensif",
+    [
+     "Une fois, j'ai oublié toutes les paroles.|gene",
+     "J'ai chanté « la la la » pendant quatre minutes. C'est devenu mon plus grand succès.|rieur"
+    ],
+    "Quand je perds un bout de branchie, ça repousse. Le chagrin aussi, c'est comme ça. Dans l'autre sens.|reveur",
+    "Octave m'accompagne au piano. Il s'excuse entre chaque note.|content",
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "orage"
+      ]
+     },
+     "t": [
+      "Il pleut ! Toute la rue applaudit !|rieur"
+     ]
+    },
+    {
+     "si": {
+      "heure": [
+       19,
+       1
+      ]
+     },
+     "t": [
+      "Tu viens, ce soir ? Je t'ai gardé un bout de pavé, juste devant.|content"
+     ]
+    }
+   ],
+   "coeur3": [
+    "J'ai écrit une chanson. Il n'y a que deux vers. Je ne trouve pas la suite.|pensif",
+    "Je l'ai fredonnée à côté de toi, l'autre jour, et tu as tapé du pied.|content",
+    "C'était ça, la suite. C'était ton pied. Je te mets dans les remerciements !|rieur"
+   ],
+   "coeur5": [
+    "Tu sais, un reflet, ça n'existe que si quelqu'un se penche.|triste",
+    "Longtemps, j'ai eu peur que, sans public, il n'y ait plus d'Ondine.|gene",
+    "Hier, j'ai chanté toute seule dans ma cuisine. Pour rien. Pour moi. J'étais là quand même. Merci de m'avoir appris ça, {nom}.|content|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Premier couplet",
+     "{nom},\n(Il faut chanter cette lettre. Même la virgule.)\nOndine"
+    ],
+    "4": [
+     "Souvenir de tournée",
+     "{nom},\nJe l'ai trouvé au fond de l'eau, et j'ai tout de suite entendu ton nom.\nOndine"
+    ],
+    "6": [
+     "Rappel",
+     "{nom},\nLe concert était fini, et j'avais encore quelque chose à dire. C'était « merci ».\nOndine"
+    ]
+   },
+   "fete": [
+    "C'est mon anniversaire ! Je me suis chanté la chanson toute seule, à quatre voix !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeuuux anniversaiiire ! Celle-là, je la connais par cœur. Surtout quand c'est pour toi !|rieur|happy"
+   ]
+  },
+  "safran": {
+   "salut": {
+    "aube": [
+     "Debout, {nom} ! Le soleil a déjà fait trois tours, et moi six !"
+    ],
+    "matin": [
+     "{nom} ! Tope là ! Plus fort ! Voilà !",
+     "Salut ! J'ai sauté douze marches ! J'en visais treize !"
+    ],
+    "apres_midi": [
+     "Tu viens courir ? Tu viens sauter ? Tu viens tomber ? Je connais un endroit !"
+    ],
+    "soir": [
+     "Bonsoir ! Mes genoux disent stop. Je ne parle pas genou."
+    ],
+    "nuit": [
+     "La nuit, on tombe pareil, mais on voit des étoiles des deux côtés !"
+    ]
+   },
+   "aurevoir": [
+    "À plus ! Regarde ! Sans les mains !",
+    "File, {nom} ! Et si tu tombes, tombe avec style !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! RRRAH ! Pardon, c'est sorti tout seul ! C'est de la joie !"
+    ],
+    "aime": [
+     "{objet} ! Bien joué ! Je te dois un saut périlleux !"
+    ],
+    "neutre": [
+     "{objet}. Ça rebondit ? Voyons. Non."
+    ],
+    "naime_pas": [
+     "{objet}… Je préfère les croûtes aux genoux. Mais merci !"
+    ],
+    "deja": [
+     "Garde-le pour demain ! Aujourd'hui, je n'ai plus de poche, je les ai déchirées !"
+    ]
+   },
+   "dort": [
+    "Zzz… hop… zzz… et réception…",
+    "Zzz… (elle court en dormant, une patte dépasse du lit)"
+   ],
+   "rencontre": [
+    "ATTENTION DEVANT !|surpris|surprise",
+    "…Ouf. Raté. Enfin, réussi. Moi, c'est Safran ! Je fais des figures sur le quai !|rieur|happy",
+    "J'ai un talent : je n'ai peur de rien. Sauf des araignées. Et du noir. Et des piqûres. Bon, je n'ai pas peur de SAUTER.|gene"
+   ],
+   "attente": [
+    "Tes falaises ! TES FALAISES ! On peut sauter de là-haut ?|surpris|surprise",
+    "J'ai dormi trois heures. J'ai peur de rater quelque chose. J'ai raté le petit-déjeuner.|triste"
+   ],
+   "rester": [
+    "Sérieux ? Je peux avoir une rampe ? Une toute petite ? De dix mètres ?|surpris",
+    "Je dis OUI ! Je dis oui en l'air ! Attends, je redescends ! OUI !|rieur|happy"
+   ],
+   "emmenage": [
+    "J'ai déjà cassé une chaise ! C'est chez moi, maintenant !|rieur|happy",
+    "Entre ! Les coussins par terre, ce n'est pas du désordre, c'est la zone de réception.|content"
+   ],
+   "demande": [
+    "Vite, vite ! Il me faudrait {objet} ! C'est pour un tremplin ! Ou pour l'atterrissage !",
+    "Je te parie que tu ne trouves pas {objet} avant ce soir ! …Tu vas le trouver, hein ?"
+   ],
+   "merci_demande": [
+    "T'es une fusée, {nom} !",
+    "Excellent ! Je te dédie ma prochaine chute !"
+   ],
+   "papotes": [
+    [
+     "Je tombe trente fois par jour.|content",
+     "Je me relève trente et une fois. Je crois que je me suis trompée quelque part.|pensif"
+    ],
+    "Une cicatrice, c'est une médaille que l'on ne perd pas.|content",
+    [
+     "On dit que les tigres sont solitaires.|gene",
+     "Je suis nulle, comme tigre.|rieur"
+    ],
+    "La peur, c'est comme les vagues. Tu fais semblant d'être à l'aise, et elle finit par te porter.|content|nod",
+    "Ventôse et moi, on a fait la course, une fois. On attend encore qu'il arrive.|rieur",
+    {
+     "si": {
+      "meteo": [
+       "pluie",
+       "neige"
+      ]
+     },
+     "t": [
+      "Ça glisse partout ! C'est un jour de FÊTE !|rieur"
+     ]
+    }
+   ],
+   "coeur3": [
+    "Tu peux garder un secret ? La marche treize, je pourrais la sauter.|gene",
+    "Mais après, il n'y aurait plus de marche à viser. Ça me fait un peu peur.|triste",
+    "Si tu es en bas pour m'attendre, je crois que je peux. Demain. Ou jeudi.|content"
+   ],
+   "coeur5": [
+    "JE L'AI SAUTÉE ! LA TREIZE ! Tu as vu ? Tu dormais ? Ça ne fait rien !|rieur|happy",
+    "Et tu sais quoi ? En haut, il y en avait une quatorzième. Je ne l'avais jamais remarquée.|surpris",
+    "Il y en aura toujours une de plus. Et toi, tu seras toujours en bas. Marché conclu, {nom} ?|content|nod"
+   ],
+   "lettres": {
+    "2": [
+     "VITE",
+     "{nom},\nJ'écris cette lettre en sautant, d'où l'écriture.\nSafran"
+    ],
+    "4": [
+     "Pour tes genoux",
+     "{nom},\nJe voulais t'offrir un pansement, mais j'ai pris le dernier. Alors voilà autre chose !\nSafran"
+    ],
+    "6": [
+     "Marche quinze",
+     "{nom},\nAvec un ami en bas, on saute plus haut. C'est de la physique.\nSafran"
+    ]
+   },
+   "fete": [
+    "C'est MON JOUR ! J'ai sauté par-dessus le gâteau ! Presque !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "JOYEUX ANNIVERSAIRE ! Monte sur mes épaules ! Mais si ! Allez !|rieur|happy"
+   ]
+  },
+  "bergamote": {
+   "salut": {
+    "aube": [
+     "Oh, le jour… Il insiste. Bonne nuit, {nom}. Je veux dire : bonjour."
+    ],
+    "matin": [
+     "Pas si fort, {nom}… Le soleil crie déjà.",
+     "Bonjour. Je suis debout. Officiellement."
+    ],
+    "apres_midi": [
+     "L'après-midi, c'est la nuit de quelqu'un d'autre. J'y pense, ça aide."
+    ],
+    "soir": [
+     "Ah. Voilà. On respire. Bonsoir, {nom}."
+    ],
+    "nuit": [
+     "{nom}. C'est l'heure où je suis la plus moi."
+    ]
+   },
+   "aurevoir": [
+    "À cette nuit, {nom}. Laisse une fenêtre ouverte.",
+    "Va. Marche du côté de l'ombre, elle est plus douce."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet}… Je vais l'accrocher au plafond. C'est la meilleure place, chez moi."
+    ],
+    "aime": [
+     "{objet}. Ça sent bon. Ça sent minuit et quart."
+    ],
+    "neutre": [
+     "{objet}. Je le regarderai à l'envers. On verra mieux."
+    ],
+    "naime_pas": [
+     "{objet}… Trop de soleil là-dedans. J'ai les yeux qui plissent."
+    ],
+    "deja": [
+     "Un cadeau par nuit, {nom}. Sinon, on ne rêve plus."
+    ]
+   },
+   "dort": [
+    "Zzz… (elle dort la tête en bas, son chapeau par terre)",
+    "Zzz… pas avant minuit… zzz…"
+   ],
+   "rencontre": [
+    "Ne parle pas tout de suite. Écoute. Voilà. C'était un joli silence.|content",
+    "Bergamote. Quand la fête finit, c'est moi qui mets la musique pour ceux qui n'ont pas envie de rentrer.|content|wave",
+    "Je vois avec les oreilles. Toi, par exemple, tu as un rire en forme de poire.|content"
+   ],
+   "attente": [
+    "Il fait vraiment noir, ici. Du vrai noir, épais. On n'en trouve plus en ville.|reveur",
+    "J'ai dormi sous ta plus grosse branche. Un oiseau m'a demandé si j'étais mûre.|gene"
+   ],
+   "rester": [
+    "Une maison… avec un plafond à moi ?|surpris",
+    "D'accord, {nom}. À une condition : le soir, tu éteins la dernière lampe avec moi.|content|nod"
+   ],
+   "emmenage": [
+    "J'ai mis les tableaux à l'envers. Pour moi, ils sont à l'endroit.|content",
+    "Entre. Ne cherche pas l'interrupteur. Il n'y en a jamais eu.|reveur"
+   ],
+   "demande": [
+    "Il me faudrait {objet}. Pour un mélange. La nuit, tout est une question de mélange.",
+    "Si tu trouves {objet}, pose-le devant ma porte. Je dormirai. Ou pas."
+   ],
+   "merci_demande": [
+    "Merci. Ça a exactement le bon parfum.",
+    "Tu l'as trouvé de jour ? Tu as du courage."
+   ],
+   "papotes": [
+    [
+     "On croit que les chauves-souris s'emmêlent dans les cheveux.|content",
+     "C'est faux. J'ai demandé la permission à Basile, il a dit non.|rieur"
+    ],
+    "La nuit n'est pas noire. Elle est bleue, et très patiente.|reveur",
+    [
+     "J'entends les pas des gens qui s'aiment bien.|content",
+     "Ils ralentissent, à la fin.|reveur"
+    ],
+    "J'ai un petit déjeuner préféré : le dîner des autres.|content",
+    "Quand tout est à l'envers, essaie de pencher la tête. Neuf fois sur dix, ça s'arrange.|pensif",
+    {
+     "si": {
+      "heure": [
+       21,
+       5
+      ]
+     },
+     "t": [
+      "Viens. Sous la tour, on entend la ville respirer. Elle ronfle un peu du côté du quai.|reveur"
+     ]
+    },
+    {
+     "si": {
+      "heure": [
+       9,
+       17
+      ]
+     },
+     "t": [
+      "Tu brilles trop, {nom}. Ce n'est pas un reproche. C'est midi.|gene"
+     ]
+    }
+   ],
+   "coeur3": [
+    "J'ai toujours vécu quand les autres dorment.|content",
+    "On rate beaucoup de goûters. Et de « bonjour ».|triste",
+    "L'autre jour, je me suis levée à dix heures pour te dire bonjour. C'était horrible. Je recommencerai.|gene"
+   ],
+   "coeur5": [
+    "J'ai composé une musique pour l'heure où la fête est finie, mais où personne ne veut partir.|reveur",
+    "J'ai cherché longtemps comment la terminer.|pensif",
+    "Et puis tu m'as dit « à demain ». C'est comme ça qu'elle finit, maintenant. Ça ne finit pas, en fait.|content|happy"
+   ],
+   "lettres": {
+    "2": [
+     "Écrit dans le noir",
+     "{nom},\nSi les lignes se croisent, c'est qu'elles s'aimaient bien.\nBergamote"
+    ],
+    "4": [
+     "Parfum de minuit",
+     "{nom},\nÀ ouvrir le soir. Le matin, ça ne marche pas. Rien ne marche, le matin.\nBergamote"
+    ],
+    "6": [
+     "Dernière lampe",
+     "{nom},\nIl y a des gens que l'on reconnaît même sans lumière.\nBergamote"
+    ]
+   },
+   "fete": [
+    "Mon anniversaire commence à minuit et finit à minuit. Entre les deux, je dors un peu.|content"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom}. J'ai compté les étoiles : il y en a une de plus. Elle a ton âge.|content|happy"
+   ]
+  },
+  "braise": {
+   "salut": {
+    "aube": [
+     "Bonjour ! J'ai allumé le four sans le vouloir. Et le rideau. Un petit bout."
+    ],
+    "matin": [
+     "{nom} ! Je suis contente ! Recule un peu ! Voilà !",
+     "Bonjour, {nom}. J'ai mangé un poivron. Ça va aller. Ça va aller !"
+    ],
+    "apres_midi": [
+     "{nom} ! Il fait chaud, non ? Non ? Alors c'est moi."
+    ],
+    "soir": [
+     "Bonsoir ! Le soir, on me confond avec un lampion. J'aime bien."
+    ],
+    "nuit": [
+     "Il fait nuit, mais je t'éclaire. C'est gratuit."
+    ]
+   },
+   "aurevoir": [
+    "À bientôt ! Atch… Non. Fausse alerte.",
+    "Au revoir, {nom} ! Merci de ne pas avoir pris feu !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Oh ! OH ! Attention, je vais faire des étincelles ! …Voilà, pardon, c'était la joie !"
+    ],
+    "aime": [
+     "{objet} ! Ça me tient chaud ici. Enfin, plus chaud."
+    ],
+    "neutre": [
+     "{objet}. Ça craint le feu ? Je le mets sur la très haute étagère."
+    ],
+    "naime_pas": [
+     "{objet}… Brrr. Même moi, j'ai froid."
+    ],
+    "deja": [
+     "Encore ? Je n'ai pas fini d'éteindre le premier merci !"
+    ]
+   },
+   "dort": [
+    "Zzz… (un petit rond de fumée monte, puis un cœur)",
+    "Zzz… pas les pompiers… zzz…"
+   ],
+   "rencontre": [
+    "N'aie pas peur ! Enfin, si tu veux avoir peur, tu peux. Mais ce n'est pas la peine !|gene",
+    "Je suis Braise. Je suis née d'un feu d'artifice, celui du bouquet final. Personne ne s'y attendait, moi non plus.|content|wave",
+    "Les gens me trouvent impressionnante. Je mesure un mètre. Je range les livres par couleur.|gene",
+    "Voilà. Tu es encore là. Merci. Vraiment.|content"
+   ],
+   "attente": [
+    "Ta tente est anti-feu ? Je demande pour une amie. C'est moi, l'amie.|gene",
+    "J'ai fait griller du pain pour ton renard. Et la table. Il a dit que c'était croustillant.|gene"
+   ],
+   "rester": [
+    "Tu… tu voudrais d'un dragon dans ton village ? Pour de vrai ?|surpris|surprise",
+    "OUI ! Pardon ! Oui, en plus petit ! Près de l'eau, s'il te plaît. Par précaution.|rieur|happy"
+   ],
+   "emmenage": [
+    "J'ai une cheminée ! Je suis une cheminée dans une maison qui a une cheminée !|rieur|happy",
+    "Entre, entre ! Tout est en pierre. Même les coussins. Je plaisante. Presque.|content"
+   ],
+   "demande": [
+    "J'aurais besoin de {objet}. Le mien a un peu… fondu.",
+    "Tu saurais où trouver {objet} ? J'y vais tout doucement, avec, promis."
+   ],
+   "merci_demande": [
+    "Merci ! Je le tiens du bout des griffes. Regarde comme je fais attention !",
+    "Oh, merci, {nom} ! J'ai chaud aux joues ! Plus que d'habitude !"
+   ],
+   "papotes": [
+    [
+     "On me demande tout le temps de cuire les saucisses.|content",
+     "Jamais de cuire les gâteaux. C'est vexant. Je suis très douée à cent quatre-vingts degrés.|gene"
+    ],
+    "Quand je suis en colère, je compte jusqu'à dix. À sept, il pleut des cendres.|gene",
+    [
+     "Les vrais dragons gardent un trésor.|content",
+     "Moi, je garde des tickets de bateau, des rubans et une photo floue de toi.|gene"
+    ],
+    "Mes ailes ? Elles sont décoratives. J'ai volé une fois. Un escalier.|rieur",
+    "J'aime bien la pluie : on se bat à armes égales.|content",
+    {
+     "si": {
+      "meteo": [
+       "neige"
+      ]
+     },
+     "t": [
+      "La neige fond autour de moi. Ça me fait une petite flaque de solitude. Reste dedans avec moi ?|gene"
+     ]
+    },
+    {
+     "si": {
+      "heure": [
+       20,
+       24
+      ]
+     },
+     "t": [
+      "Quand il y a un feu d'artifice, je salue. C'est la famille.|rieur"
+     ]
+    }
+   ],
+   "coeur3": [
+    "D'habitude, quand je ris, les gens reculent.|triste",
+    "Toi, l'autre jour, tu as ri aussi. Et tu as tendu les mains, comme devant un poêle.|surpris",
+    "J'ai fait des étincelles toute la nuit. Les voisins ont applaudi.|content"
+   ],
+   "coeur5": [
+    "J'ai un trésor, maintenant. Un vrai. Tu veux le voir ?|gene",
+    "C'est un carnet. Il y a dedans tous les jours où tu es passé. Il n'a même pas brûlé dans les coins.|content",
+    "Un feu d'artifice, ça dure trois secondes, {nom}. Je suis bien contente d'être restée après.|rieur|happy"
+   ],
+   "lettres": {
+    "2": [
+     "(les bords sont roussis)",
+     "{nom},\nPardon pour les coins. C'est la troisième feuille. Je pensais à toi très fort.\nBraise"
+    ],
+    "4": [
+     "Garanti ignifugé",
+     "{nom},\nJ'ai soufflé dessus pour vérifier. Il a tenu. Il est digne de toi.\nBraise"
+    ],
+    "6": [
+     "Le trésor",
+     "{nom},\nLa règle des dragons dit qu'on ne partage jamais son trésor. La règle des amis est arrivée après.\nBraise"
+    ]
+   },
+   "fete": [
+    "C'est mon anniversaire ! J'ai allumé les bougies de loin ! Et le gâteau. Il est devenu très, très bien cuit.|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! Je t'ai fait un petit bouquet final ! Recule ! Encore ! Regarde !|rieur|happy"
+   ]
+  },
+  "nougat": {
+   "salut": {
+    "aube": [
+     "Première tournée ! Pousse-toi, c'est du recommandé !"
+    ],
+    "matin": [
+     "Bonjour, {nom} ! Rien pour toi, mais je le dis avec le sourire !"
+    ],
+    "apres_midi": [
+     "Deuxième tournée ! J'adore la deuxième tournée !"
+    ],
+    "soir": [
+     "J'ai fini ! Il me reste une carte sans adresse. Je la relis pour lui tenir compagnie."
+    ],
+    "nuit": [
+     "Je rêve d'une boîte aux lettres qui dirait bonjour."
+    ]
+   },
+   "aurevoir": [
+    "À la prochaine distribution !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Un colis ! Pour MOI ! D'habitude, je les porte !"
+    ],
+    "aime": [
+     "{objet} ! Livré, signé, adoré !"
+    ],
+    "neutre": [
+     "{objet}. Bien reçu !"
+    ],
+    "naime_pas": [
+     "{objet}… Retour à l'expéditeur ? Non, je le garde quand même."
+    ],
+    "deja": [
+     "Une seule levée par jour, {nom} !"
+    ]
+   },
+   "dort": [
+    "Zzz… quatrième étage… sans ascenseur… zzz…"
+   ],
+   "rencontre": [
+    "Tiens, une tête sans boîte aux lettres !|surpris",
+    "Nougat, facteur ! Si tu écris à quelqu'un d'ici, je cours. Si tu n'écris pas, je cours aussi.|rieur|wave"
+   ],
+   "attente": [],
+   "papotes": [
+    "Un chien facteur, ça étonne. Mais au moins, je ne me fais jamais mordre.|rieur",
+    [
+     "Les cartes postales, je ne les lis pas.|content",
+     "Je les regarde très fort.|gene"
+    ],
+    "La plus belle lettre que j'aie portée pesait quatre grammes. La dame a pleuré une heure.|reveur",
+    "Le numéro 12 n'ouvre jamais. Je lui glisse un « bonjour » sous la porte.|content"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "C'est mon anniversaire ! J'ai reçu une lettre ! Je me la suis livrée moi-même !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! Livraison spéciale : un câlin !|rieur|happy"
+   ]
+  },
+  "myrtille": {
+   "salut": {
+    "aube": [
+     "Oh… bonjour. J'en étais au lever du soleil. Lui aussi."
+    ],
+    "matin": [
+     "Bonjour, {nom}. Un instant. Page suivante. Voilà."
+    ],
+    "apres_midi": [
+     "Bon après-midi. Il vient de se passer quelque chose de terrible au chapitre neuf."
+    ],
+    "soir": [
+     "Bonsoir… Encore un chapitre et je rentre. Ou deux."
+    ],
+    "nuit": [
+     "On lit mieux quand personne ne regarde l'heure."
+    ]
+   },
+   "aurevoir": [
+    "À bientôt, {nom}. Je mets un marque-page."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Oh… On dirait la fin d'un très bon livre."
+    ],
+    "aime": [
+     "{objet}. C'est exactement ce qu'aurait offert le héros."
+    ],
+    "neutre": [
+     "{objet}. Je m'en servirai de marque-page."
+    ],
+    "naime_pas": [
+     "{objet}… Même le méchant du livre n'aurait pas osé."
+    ],
+    "deja": [
+     "Pas deux fois dans le même chapitre !"
+    ]
+   },
+   "dort": [
+    "Zzz… fin… non… zzz… tome deux…"
+   ],
+   "rencontre": [
+    "Pardon, je t'ai pris pour un réverbère. Je lisais.|gene",
+    "Myrtille. Je connais la ville par cœur, mais seulement les trottoirs.|content"
+   ],
+   "attente": [],
+   "papotes": [
+    "Je lis en marchant. Les gens s'écartent. Les fontaines, non.|gene",
+    [
+     "J'ai pleuré pour un personnage secondaire.|triste",
+     "Quelqu'un devait le faire.|content"
+    ],
+    "Chaque fenêtre allumée, c'est un livre ouvert. J'essaie de ne pas lire par-dessus l'épaule.|reveur",
+    "On m'a dit de « tourner la page ». J'ai dit : « Laquelle ? »|content"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "C'est mon anniversaire. On m'a offert un livre. J'ai pleuré dès la dédicace.|content"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom}. Que le prochain chapitre soit long.|content|happy"
+   ]
+  },
+  "reglisse": {
+   "salut": {
+    "aube": [
+     "Un matin. Encore un. Ils les font en série."
+    ],
+    "matin": [
+     "Bonjour, {nom}. Je suis ravi. Ça ne se voit pas, c'est mon visage."
+    ],
+    "apres_midi": [
+     "Quel suspense, cet après-midi."
+    ],
+    "soir": [
+     "Bonsoir. Je saute de joie. Intérieurement."
+    ],
+    "nuit": [
+     "Il fait noir. Je me suis perdu de vue."
+    ]
+   },
+   "aurevoir": [
+    "Au revoir. Je contiens mon émotion."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet}. Je suis bouleversé. Regarde bien. Là. Le sourcil."
+    ],
+    "aime": [
+     "{objet}. Je l'aime. C'est un aveu."
+    ],
+    "neutre": [
+     "{objet}. Ma vie ne sera plus la même. Ou si."
+    ],
+    "naime_pas": [
+     "{objet}. Tu m'en veux pour quelque chose ?"
+    ],
+    "deja": [
+     "Deux cadeaux. L'inflation, sans doute."
+    ]
+   },
+   "dort": [
+    "Zzz… je ne dors pas… zzz… je réfléchis à plat…"
+   ],
+   "rencontre": [
+    "Je sais ce que tu te dis. « Un lapin noir, le soir, quelle élégance. »|neutre",
+    "Réglisse. Je suis très drôle. On me le dit rarement.|neutre|nod"
+   ],
+   "attente": [],
+   "papotes": [
+    "J'ai compté des moutons. Ils m'ont compté aussi. On est à égalité.|neutre",
+    [
+     "On m'a demandé de sourire pour une photo.|neutre",
+     "C'était déjà le cas.|neutre"
+    ],
+    "J'adore les fêtes. Je reste au bord et je juge les pieds.|content",
+    "Mon humour est très sec. Je l'arrose, mais rien.|gene"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "C'est mon anniversaire. Je n'ai prévenu personne. Tout le monde est venu. C'est très contrariant. Je suis ému.|gene"
+   ],
+   "fete_joueur": [
+    "Bon anniversaire, {nom}. Ceci est mon visage le plus joyeux.|content|happy"
+   ]
+  },
+  "grenadine": {
+   "salut": {
+    "aube": [
+     "Ne me regarde pas ! Je n'ai qu'une moustache de faite !"
+    ],
+    "matin": [
+     "{nom} ! Alors, ce chapeau ? Et celui-ci ? Et sans ?"
+    ],
+    "apres_midi": [
+     "Je sors de chez Garance. J'y retourne. Je sors."
+    ],
+    "soir": [
+     "Le soir, je mets le même chapeau, mais avec plus d'intention."
+    ],
+    "nuit": [
+     "La lune est une très bonne coiffeuse. Elle ne parle pas."
+    ]
+   },
+   "aurevoir": [
+    "Bisou, {nom} ! Attention au chapeau !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Je le porte ! Où ? Partout !"
+    ],
+    "aime": [
+     "{objet} ! C'est tout à fait moi !"
+    ],
+    "neutre": [
+     "{objet}. Avec un ruban, ce serait autre chose. Tout est autre chose, avec un ruban."
+    ],
+    "naime_pas": [
+     "{objet}… Non. Mais toi, oui."
+    ],
+    "deja": [
+     "Deux ? Je n'ai qu'une tête, malheureusement !"
+    ]
+   },
+   "dort": [
+    "Zzz… un peu plus à gauche… le miroir… zzz…"
+   ],
+   "rencontre": [
+    "Oh, un visage neuf ! Il te va bien. Tu l'as depuis longtemps ?|content",
+    "Grenadine ! Quatorze chapeaux, neuf vies, aucun regret !|rieur|wave"
+   ],
+   "attente": [],
+   "papotes": [
+    [
+     "J'ai acheté un chapeau pour aller en acheter un autre.|content",
+     "C'était stratégique.|rieur"
+    ],
+    "Réglisse dit que j'exagère. Lui, il arrondit vers le bas.|content",
+    "Je retombe toujours sur mes pattes. Mes chapeaux, jamais.|triste",
+    "Un compliment, ça ne coûte rien et ça tient chaud. Le tien est très joli, par exemple.|content|nod"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "C'est mon anniversaire ! J'ai trente chapeaux et un seul âge, que je ne dirai pas !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! Penche-toi. Voilà. Une couronne invisible. Elle te va à ravir !|rieur|happy"
+   ]
+  },
+  "igloo": {
+   "salut": {
+    "aube": [
+     "Bonjour ! Il fait frais. Parfait. Une glace ?"
+    ],
+    "matin": [
+     "{nom} ! Parfum du jour : « hier, mais en mieux »."
+    ],
+    "apres_midi": [
+     "Il fait chaud ! Je fonds de bonheur. Un peu trop, même."
+    ],
+    "soir": [
+     "Bonsoir ! Dernières boules ! Ce sont les plus émues."
+    ],
+    "nuit": [
+     "La nuit, je range les parfums. Ils chuchotent. Surtout la menthe."
+    ]
+   },
+   "aurevoir": [
+    "Reviens avant que ça fonde !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Oh. Tu viens de dégeler quelque chose, là."
+    ],
+    "aime": [
+     "{objet} ! Frais, simple, excellent !"
+    ],
+    "neutre": [
+     "{objet}. Je pourrais en faire un parfum. Ou pas."
+    ],
+    "naime_pas": [
+     "{objet}… Ouh. Ça chauffe. Je n'aime pas quand ça chauffe."
+    ],
+    "deja": [
+     "Une boule par personne et par jour, {nom} !"
+    ]
+   },
+   "dort": [
+    "Zzz… moins dix-huit… parfait… zzz…"
+   ],
+   "rencontre": [
+    "Bonjour ! Je suis grand, je suis blanc, et je vends du froid. N'aie pas peur, je suis très chaleureux.|content|wave",
+    "Igloo ! Même en décembre, j'ouvre. Surtout en décembre.|rieur"
+   ],
+   "attente": [],
+   "papotes": [
+    "En hiver, mes clients sont des poètes.|content",
+    [
+     "J'ai inventé la glace à la soupe.|content",
+     "Cumin ne me parle plus que le mardi.|gene"
+    ],
+    "Un bonhomme de neige m'a demandé un emploi. J'ai dit « revenez au printemps ». Je m'en veux encore.|triste",
+    "La première cuillère, c'est pour la langue. La dernière, c'est pour le cœur.|reveur"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "Mon anniversaire ! Gâteau glacé ! Bougies tièdes ! C'est une question d'équilibre !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom} ! Trois boules ! Avec des paillettes de givre !|rieur|happy"
+   ]
+  },
+  "mistral": {
+   "salut": {
+    "aube": [
+     "La marée est à l'heure. Bonjour, {nom}."
+    ],
+    "matin": [
+     "{nom} ! Tu as pris le bateau ? Il t'a raconté quelque chose ?"
+    ],
+    "apres_midi": [
+     "Bon vent, {nom}. Il tourne au sud, on aura des nouvelles."
+    ],
+    "soir": [
+     "Bonsoir. C'est l'heure où les vieilles histoires remontent à la surface."
+    ],
+    "nuit": [
+     "Au large, il n'y a pas de nuit. Il y a deux ciels."
+    ]
+   },
+   "aurevoir": [
+    "Bon vent, {nom}. Et garde une main pour toi."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Je connais un marin qui aurait donné sa barbe pour ça."
+    ],
+    "aime": [
+     "{objet}. Ça sent le large."
+    ],
+    "neutre": [
+     "{objet}. Il manque une histoire autour. Je m'en charge."
+    ],
+    "naime_pas": [
+     "{objet}… Au fond, ça aurait fait un bon poids."
+    ],
+    "deja": [
+     "Deux prises le même jour ? La mer va être jalouse."
+    ]
+   },
+   "dort": [
+    "Zzz… terre… zzz… non, un nuage…"
+   ],
+   "rencontre": [
+    "Tu regardes le bateau comme quelqu'un qui en descend.|content",
+    "Mistral. J'ai fait le tour du monde deux fois. La première, je m'étais trompé de sens.|content|wave"
+   ],
+   "attente": [],
+   "papotes": [
+    [
+     "J'ai vu une île qui n'existait que le jeudi.|reveur",
+     "On y servait une excellente soupe.|content"
+    ],
+    "Un phare, c'est quelqu'un qui dit « par ici » toute sa vie, sans jamais savoir à qui.|reveur",
+    "J'ai jeté mille bouteilles à la mer. Si tu en trouves une, l'écriture affreuse, c'est moi.|gene",
+    "Les vagues reviennent toujours. Ce n'est pas qu'elles oublient quelque chose. C'est qu'elles nous aiment bien.|content"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "C'est mon anniversaire. La mer m'a envoyé une vague. Je l'ai reconnue.|content"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom}. Un tour de plus autour du soleil. C'est la plus belle des croisières.|content|happy"
+   ]
+  },
+  "mimosa": {
+   "salut": {
+    "aube": [
+     "Déjà dehors, mon petit ? As-tu mis une laine ?"
+    ],
+    "matin": [
+     "Bonjour, {nom} ! Tu as grandi. Non ? Alors c'est ton sourire."
+    ],
+    "apres_midi": [
+     "Viens t'asseoir, {nom}. Le banc est encore tiède."
+    ],
+    "soir": [
+     "Bonsoir, mon canard. Oui, c'est une expression de famille."
+    ],
+    "nuit": [
+     "Tu devrais dormir. Moi aussi. Racontons-nous d'abord notre journée."
+    ]
+   },
+   "aurevoir": [
+    "Couvre-toi bien, {nom} !"
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet} ! Oh, il ne fallait pas ! Si, il fallait. J'adore."
+    ],
+    "aime": [
+     "{objet} ! Comme c'est mignon. Comme toi."
+    ],
+    "neutre": [
+     "{objet}. Je le mets sur le buffet, entre deux photos."
+    ],
+    "naime_pas": [
+     "{objet}… C'est l'intention, mon petit. Elle est très belle, l'intention."
+    ],
+    "deja": [
+     "Garde tes sous, voyons ! Tu en auras besoin pour manger !"
+    ]
+   },
+   "dort": [
+    "Zzz… un pour toi… un pour toi… zzz…"
+   ],
+   "rencontre": [
+    "Oh, un petit nouveau ! Tu as mangé ? Tu es sûr ?|content",
+    "Mimosa. J'ai douze neveux, et toute la rue en plus.|rieur|wave"
+   ],
+   "attente": [],
+   "papotes": [
+    "J'ai toujours des miettes dans mes poches. Ça m'a évité bien des solitudes.|content",
+    [
+     "Colvert, chez toi, c'est mon cousin.|content",
+     "Il râle, mais il m'écrit tous les dimanches. Quatre pages.|rieur"
+    ],
+    "Quand quelqu'un pleure sur un banc, je m'assieds à côté. Je ne dis rien. J'ouvre un paquet de gâteaux.|content|nod",
+    "La ville va vite. Heureusement, moi, je marche en canard.|rieur"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "C'est mon anniversaire ! Toute la rue est venue ! Il a fallu couper le gâteau en deux cents !|rieur|happy"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, mon petit {nom} ! Viens là. Encore un gros câlin. Voilà.|rieur|happy"
+   ]
+  },
+  "galet": {
+   "salut": {
+    "aube": [
+     "Bonjour. J'avais commencé à te le dire hier."
+    ],
+    "matin": [
+     "Bonjour, {nom}. Prenons le temps. Il est à tout le monde."
+    ],
+    "apres_midi": [
+     "Déjà l'après-midi ? Je n'ai pas fini mon matin."
+    ],
+    "soir": [
+     "Bonsoir. La lune se lève lentement. Nous sommes parentes."
+    ],
+    "nuit": [
+     "Marcher la nuit, c'est arriver demain sans se presser."
+    ]
+   },
+   "aurevoir": [
+    "Au revoir, {nom}. Je commence à partir."
+   ],
+   "cadeau": {
+    "adore": [
+     "{objet}… Je vais y penser pendant un an ou deux. Avec joie."
+    ],
+    "aime": [
+     "{objet}. Bien. Très bien. Oui."
+    ],
+    "neutre": [
+     "{objet}. Le temps dira ce que c'est."
+    ],
+    "naime_pas": [
+     "{objet}. Même lentement, je n'arrive pas à l'aimer. Merci, pourtant."
+    ],
+    "deja": [
+     "Un par jour. C'est déjà un rythme fou."
+    ]
+   },
+   "dort": [
+    "Zzz… … … zzz…"
+   ],
+   "rencontre": [
+    "Bonjour. Je t'ai vu arriver. Tu m'as dépassé trois fois.|content",
+    "Galet. Je traverse la place depuis mardi. On me propose de l'aide. Je propose de la conversation.|content"
+   ],
+   "attente": [],
+   "papotes": [
+    [
+     "Ventôse est mon neveu.|content",
+     "Cet enfant est pressé. Il ira loin. Il en reviendra essoufflé.|rieur"
+    ],
+    "Ma maison est sur mon dos. Je suis donc toujours arrivé.|content",
+    "On ne perd pas son temps. On le pose quelque part et on oublie où.|pensif",
+    "J'ai vu cette ville quand il n'y avait qu'un banc. Il était déjà très bien, ce banc.|reveur"
+   ],
+   "demande": [
+    "Tu n'aurais pas {objet} ? Je cherche partout."
+   ],
+   "merci_demande": [
+    "Oh, merci ! Tu me sauves la journée."
+   ],
+   "fete": [
+    "C'est mon anniversaire. Cent… Cent combien ? Je compte. Reviens demain.|content"
+   ],
+   "fete_joueur": [
+    "Joyeux anniversaire, {nom}. Prends ton temps pour vieillir. C'est délicieux.|content|happy"
+   ]
+  }
+ },
+ "histoires": {
+  "cannelle_0": {
+   "who": "cannelle",
+   "coeurs": 1,
+   "titre": "La vitrine du siècle",
+   "propose": [
+    "Ma vitrine s'ennuie, {nom}. Elle bâille. Les passants bâillent aussi.|pensif",
+    "Il me faut de la matière : six bûches et deux tissus. Je m'occupe du drame.|content|clap"
+   ],
+   "objectif": {
+    "apporter": {
+     "bois": 6,
+     "tissu": 2
+    }
+   },
+   "rappel": "Six bûches et deux tissus. Le tissu se fait avec du coton, au moulin de l'établi.",
+   "fin": [
+    "Splendide ! J'ai fait une forêt et un rideau. Dans la forêt, il y a une chaise. On ne sait pas pourquoi. C'est de l'art.|rieur|happy",
+    "Prends ta part de la recette !|content"
+   ],
+   "gain": {
+    "songes": 420,
+    "eclats": 60
+   }
+  },
+  "cannelle_1": {
+   "who": "cannelle",
+   "coeurs": 3,
+   "titre": "Une maison, vingt personnages",
+   "propose": [
+    "Un intérieur, c'est une troupe. Il faut des premiers rôles et des figurants.|content",
+    "Pose vingt meubles chez toi. J'imaginerai les dialogues.|reveur"
+   ],
+   "objectif": {
+    "decor": 20
+   },
+   "rappel": "Vingt meubles dans ta maison. Même un tabouret peut avoir du talent.",
+   "fin": [
+    "Vingt ! J'ai entendu dire que ta commode a volé la scène.|rieur|happy",
+    "Voici un accessoire de ma réserve personnelle.|content"
+   ],
+   "gain": {
+    "songes": 600,
+    "eclats": 90,
+    "objet": "coffre_tresor"
+   }
+  },
+  "garance_0": {
+   "who": "garance",
+   "coeurs": 1,
+   "titre": "La robe couleur de fleurs",
+   "propose": [
+    "Je teins mes tissus moi-même. Il me manque du rouge, du jaune, et du courage pour aller les cueillir.|pensif",
+    "Cinq fleurs, {nom}. De n'importe quelle espèce. Je leur demanderai pardon.|content"
+   ],
+   "objectif": {
+    "apporter": {
+     "@fleur": 5
+    }
+   },
+   "rappel": "Cinq fleurs. Avec leur accord, si possible.",
+   "fin": [
+    "Quelles nuances… Celle-ci deviendra une manche. Celle-là, un secret.|reveur",
+    "Ton travail mérite salaire. Et compliment.|content|nod"
+   ],
+   "gain": {
+    "songes": 380,
+    "eclats": 60
+   }
+  },
+  "garance_1": {
+   "who": "garance",
+   "coeurs": 3,
+   "titre": "Un costume par humeur",
+   "propose": [
+    "Un être vivant change dix fois par jour. Sa garde-robe devrait suivre.|content",
+    "Complète la tienne : huit nouveaux vêtements. Je veux te voir être plusieurs.|content|clap"
+   ],
+   "objectif": {
+    "compte": [
+     "tenues",
+     8
+    ]
+   },
+   "rappel": "Huit vêtements de plus dans ta garde-robe. Les chapeaux comptent. Les chapeaux comptent beaucoup.",
+   "fin": [
+    "Tu es passé devant ma vitrine huit fois, et j'ai cru voir huit personnes. Toutes charmantes.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 700,
+    "eclats": 90,
+    "objet": "coiffeuse"
+   }
+  },
+  "basile_0": {
+   "who": "basile",
+   "coeurs": 1,
+   "titre": "Le salon qui parle",
+   "propose": [
+    "J'ai une théorie : bavarder, ça fait pousser les cheveux.|content",
+    "Discute dix fois avec les gens, et reviens me voir. On mesurera !|rieur|clap"
+   ],
+   "objectif": {
+    "compte": [
+     "talks",
+     10
+    ]
+   },
+   "rappel": "Dix conversations ! La météo compte. Les potins comptent double.",
+   "fin": [
+    "Alors, alors ? Oh ! Deux millimètres ! Ou alors c'est le vent. Non, c'est la science !|rieur|happy"
+   ],
+   "gain": {
+    "songes": 360,
+    "eclats": 60
+   }
+  },
+  "basile_1": {
+   "who": "basile",
+   "coeurs": 3,
+   "titre": "Le bal des perruques",
+   "propose": [
+    "Ce soir, sur la place, je voudrais voir danser toutes mes coupes en même temps.|reveur",
+    "Danse six fois, {nom}. Une bonne coiffure, ça se vérifie en mouvement !|content"
+   ],
+   "objectif": {
+    "compte": [
+     "danses",
+     6
+    ]
+   },
+   "rappel": "Six danses. La fête commence à 20 h, devant la tour, mais on peut danser partout.",
+   "fin": [
+    "Pas un cheveu n'a bougé ! Enfin si, tous ! Et c'était magnifique !|rieur|happy",
+    "Tiens, il jouait dans mon salon quand j'étais petit.|content"
+   ],
+   "gain": {
+    "songes": 620,
+    "eclats": 90,
+    "objet": "gramophone"
+   }
+  },
+  "cumin_0": {
+   "who": "cumin",
+   "coeurs": 1,
+   "titre": "La soupe du soir",
+   "propose": [
+    "Ce soir, il y aura du monde. La marmite me regarde avec inquiétude.|pensif",
+    "Trois carottes, trois poireaux et deux champignons, et je nourris la ville !|content|clap"
+   ],
+   "objectif": {
+    "apporter": {
+     "carotte": 3,
+     "poireau": 3,
+     "champignon": 2
+    }
+   },
+   "rappel": "Trois carottes, trois poireaux, deux champignons. La marmite compte sur toi.",
+   "fin": [
+    "Sens-moi ça ! Même la tour se penche pour respirer !|rieur|happy",
+    "Tiens, ta part. Et ta part de piécettes.|content"
+   ],
+   "gain": {
+    "songes": 460,
+    "eclats": 65
+   }
+  },
+  "cumin_1": {
+   "who": "cumin",
+   "coeurs": 3,
+   "titre": "La toque se mérite",
+   "propose": [
+    "J'ai l'impression que tu as un don pour les casseroles, {nom}.|content",
+    "Cuisine dix plats. Rate-en un ou deux, c'est important. Et reviens me dire lequel t'a fait sourire.|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "plats",
+     10
+    ]
+   },
+   "rappel": "Dix plats. Avec des légumes du potager, c'est encore meilleur.",
+   "fin": [
+    "Dix ! Tes doigts sentent le thym. Il n'y a pas de plus beau diplôme.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 720,
+    "eclats": 95,
+    "objet": "machine_cafe"
+   }
+  },
+  "octave_0": {
+   "who": "octave",
+   "coeurs": 1,
+   "titre": "Un tambour pour la pluie",
+   "propose": [
+    "Mes tambours ont la peau fatiguée. Ils toussent.|pensif",
+    "Quatre fibres et trois argiles, et je leur rends leur voix. Si ça ne te dérange pas.|gene"
+   ],
+   "objectif": {
+    "apporter": {
+     "fibre": 4,
+     "argile": 3
+    }
+   },
+   "rappel": "Quatre fibres, trois argiles. Prends ton temps. Le rythme attendra.",
+   "fin": [
+    "Écoute… Boum. Voilà. C'est un tambour heureux.|content|happy",
+    "Prends ceci. Et reviens frapper dessus quand tu veux.|content"
+   ],
+   "gain": {
+    "songes": 380,
+    "eclats": 60
+   }
+  },
+  "octave_1": {
+   "who": "octave",
+   "coeurs": 3,
+   "titre": "Les oreilles de la ville",
+   "propose": [
+    "J'aimerais savoir quelle musique fait la ville, vue d'ailleurs que de ma boutique.|reveur",
+    "Promène-toi en roulant. Trois cents mètres. Et raconte-moi ce que tu as entendu.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "roule",
+     300
+    ]
+   },
+   "rappel": "Trois cents mètres sur des roues. Écoute bien dans les virages.",
+   "fin": [
+    "Des clochettes, un moteur, un rire et la mer… C'est une symphonie, {nom}.|reveur|happy",
+    "Je t'offre de quoi la rejouer.|content"
+   ],
+   "gain": {
+    "songes": 640,
+    "eclats": 90,
+    "objet": "boite_musique"
+   }
+  },
+  "eglantine_0": {
+   "who": "eglantine",
+   "coeurs": 1,
+   "titre": "Un jardin pour la ville",
+   "propose": [
+    "La ville a de beaux pavés. Mais les pavés, ça ne sent rien.|pensif",
+    "Plante huit fleurs sur ton île, et le vent en apportera un peu ici. Je l'ai lu dans une abeille.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "fleurs_plantees",
+     8
+    ]
+   },
+   "rappel": "Huit fleurs plantées. Les abeilles s'occupent de la livraison.",
+   "fin": [
+    "Tu sens ? Ça y est, ça arrive ! Un peu de chez toi, juste au-dessus de la fontaine.|reveur|happy"
+   ],
+   "gain": {
+    "songes": 400,
+    "eclats": 60
+   }
+  },
+  "eglantine_1": {
+   "who": "eglantine",
+   "coeurs": 3,
+   "titre": "La couleur impossible",
+   "propose": [
+    "J'ai croisé deux cent trente fleurs. Il me manque une couleur. Je ne sais pas laquelle.|pensif",
+    "Obtiens deux fleurs croisées dans ton jardin. Je la reconnaîtrai en la voyant.|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "croisements",
+     2
+    ]
+   },
+   "rappel": "Deux croisements. Plante deux couleurs d'une même espèce côte à côte, arrose-les et sois patient.",
+   "fin": [
+    "C'est elle ! Non. C'est elle ! Non plus. Mais qu'elles sont belles ! Le reste, je le chercherai toute ma vie, c'est un bon programme.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 700,
+    "eclats": 95,
+    "objet": "serre"
+   }
+  },
+  "pistache_0": {
+   "who": "pistache",
+   "coeurs": 1,
+   "titre": "Le champion inconnu",
+   "propose": [
+    "Il me faut un adversaire ! Un vrai ! Le distributeur à bonbons ne joue plus avec moi.|triste",
+    "Fais trois parties au Palais des Jeux ! Gagne ou perds, mais avec panache !|rieur|clap"
+   ],
+   "objectif": {
+    "compte": [
+     "arcade",
+     3
+    ]
+   },
+   "rappel": "Trois parties au Palais des Jeux, dans la rue du haut. Le panache est obligatoire.",
+   "fin": [
+    "QUEL PANACHE ! J'ai changé quatre fois de couleur rien qu'en te regardant !|rieur|happy"
+   ],
+   "gain": {
+    "songes": 380,
+    "eclats": 60
+   }
+  },
+  "pistache_1": {
+   "who": "pistache",
+   "coeurs": 3,
+   "titre": "Vue d'en haut, cachette d'en bas",
+   "propose": [
+    "J'ai perdu une cachette. Une très bonne. Elle est quelque part en ville.|pensif",
+    "Monte trois fois dans la Grande Roue et cherche-la d'en haut ! Moi, j'ai le vertige des ronds.|gene"
+   ],
+   "objectif": {
+    "compte": [
+     "roue",
+     3
+    ]
+   },
+   "rappel": "Trois tours de Grande Roue. Si tu vois une cachette qui a l'air vide, c'est elle.",
+   "fin": [
+    "Alors, tu l'as vue ? Non ? C'est donc bien une excellente cachette !|rieur|happy",
+    "Ta récompense. Elle brille, elle bipe, elle est à toi !|content"
+   ],
+   "gain": {
+    "songes": 680,
+    "eclats": 90,
+    "objet": "borne_arcade"
+   }
+  },
+  "tamaris_0": {
+   "who": "tamaris",
+   "coeurs": 1,
+   "titre": "Le registre des voisins",
+   "propose": [
+    "Mon registre a des pages blanches. Une ville où l'on ne se connaît pas, c'est seulement des murs.|pensif",
+    "Fais connaissance avec huit habitants d'ici. Un bonjour suffit. Le reste vient tout seul.|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "rencontres",
+     8
+    ]
+   },
+   "rappel": "Huit habitants de la ville à rencontrer. Beaucoup passent par la place, vers midi, et tout le monde vient à la fête du soir.",
+   "fin": [
+    "Huit ! Regarde, la page est pleine. Et il y a déjà des petites flèches entre les noms.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 420,
+    "eclats": 70
+   }
+  },
+  "tamaris_1": {
+   "who": "tamaris",
+   "coeurs": 3,
+   "titre": "Une adresse de plus",
+   "propose": [
+    "Tu sais ce qui me ferait plaisir, {nom} ? Que ton île ait plusieurs lumières, le soir.|reveur",
+    "Quand trois villageois auront leur maison chez toi, viens me le dire. J'ai déjà encré le tampon.|content"
+   ],
+   "objectif": {
+    "villageois": 3
+   },
+   "rappel": "Trois villageois installés sur ton île. Invite ceux que tu aimes bien, ici ou sous la tente.",
+   "fin": [
+    "Trois maisons, trois fenêtres, trois paillassons… Je tamponne. Je tamponne encore. Pardon, c'est l'émotion.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 800,
+    "eclats": 110,
+    "objet": "machine_ecrire"
+   }
+  },
+  "zephyr_0": {
+   "who": "zephyr",
+   "coeurs": 0,
+   "titre": "La couleur de ton île",
+   "propose": [
+    "Une île, je la juge à ses cailloux. Dedans, il y a les vraies couleurs.|pensif",
+    "Deux argiles et deux minerais. J'en ferai de la peinture. Et peut-être un chez-moi.|content"
+   ],
+   "objectif": {
+    "apporter": {
+     "argile": 2,
+     "minerai": 2
+    }
+   },
+   "rappel": "Deux argiles et deux minerais. Tape sur les rochers, ils adorent parler couleurs.",
+   "fin": [
+    "Oh, cette rouille… On dirait un dimanche soir. C'est bon signe.|reveur|happy",
+    "Si un jour tu me proposes un mur, je ne dirai pas non.|content"
+   ],
+   "gain": {
+    "songes": 220,
+    "eclats": 40
+   }
+  },
+  "zephyr_1": {
+   "who": "zephyr",
+   "coeurs": 2,
+   "titre": "La fresque aux insectes",
+   "propose": [
+    "Je prépare une fresque. Il me faut des modèles qui ne râlent pas quand ça dure.|content",
+    "Attrape huit insectes. Je les dessine, et ils repartent avec leur portrait.|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "insectes",
+     8
+    ]
+   },
+   "rappel": "Huit insectes. Des colorés, des bizarres, des timides.",
+   "fin": [
+    "La sauterelle a posé pendant une heure. Une professionnelle.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 280,
+    "eclats": 35
+   }
+  },
+  "zephyr_2": {
+   "who": "zephyr",
+   "coeurs": 4,
+   "titre": "Accrochage",
+   "propose": [
+    "Une exposition, c'est quand on ose accrocher.|gene",
+    "Mets vingt-cinq meubles et tableaux chez toi. Je viendrai voir comment tu poses les silences entre les choses.|content"
+   ],
+   "objectif": {
+    "decor": 25
+   },
+   "rappel": "Vingt-cinq meubles chez toi. Laisse des vides. Les vides, c'est l'essentiel.",
+   "fin": [
+    "J'ai regardé ton mur du fond pendant vingt minutes. Il est juste.|reveur",
+    "Prends ça. Et tape dessus quand tu n'auras plus de mots.|content|happy"
+   ],
+   "gain": {
+    "songes": 420,
+    "eclats": 50,
+    "objet": "batterie"
+   }
+  },
+  "pepin_0": {
+   "who": "pepin",
+   "coeurs": 0,
+   "titre": "L'affaire du goûter",
+   "propose": [
+    "Je reconstitue la scène du crime. Il me manque les victimes.|pensif",
+    "Apporte-moi une tarte aux pommes et un pain. C'est pour l'enquête. Uniquement pour l'enquête.|gene"
+   ],
+   "objectif": {
+    "apporter": {
+     "tarte_pomme": 1,
+     "pain": 1
+    }
+   },
+   "rappel": "Une tarte aux pommes et un pain. Ça se cuisine à l'établi ou au café. L'enquête a faim.",
+   "fin": [
+    "Miam. Je veux dire : « hum ». Très instructif. Il y avait bien quelqu'un d'affamé sur les lieux. Moi.|rieur|happy",
+    "Une île où l'on trouve de telles preuves mérite un inspecteur à demeure.|content"
+   ],
+   "gain": {
+    "songes": 240,
+    "eclats": 40
+   }
+  },
+  "pepin_1": {
+   "who": "pepin",
+   "coeurs": 2,
+   "titre": "Traces anciennes",
+   "propose": [
+    "Certaines affaires ont des millions d'années. Les témoins ne parlent plus beaucoup.|pensif",
+    "Trouve trois fossiles. Je prendrai leur déposition.|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "fossiles",
+     3
+    ]
+   },
+   "rappel": "Trois fossiles. Cherche les fissures étoilées dans le sol, et prends ta pelle.",
+   "fin": [
+    "Celui-ci a tout avoué. Il dormait. C'est un excellent alibi.|rieur|happy"
+   ],
+   "gain": {
+    "songes": 280,
+    "eclats": 35
+   }
+  },
+  "pepin_2": {
+   "who": "pepin",
+   "coeurs": 4,
+   "titre": "Le grand interrogatoire",
+   "propose": [
+    "Pour protéger les gens, il faut les connaître. J'ai une liste de vingt questions, mais je suis timide.|gene",
+    "Parle à tout le monde à ma place, vingt fois. Et dis-moi s'ils vont bien. C'est ça, la vraie question.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "talks",
+     20
+    ]
+   },
+   "rappel": "Vingt conversations. Note surtout ce qu'ils disent entre les mots.",
+   "fin": [
+    "Ils vont bien ? Tous ? Alors je peux enlever ma loupe cinq minutes.|content|happy",
+    "Voici un appareil pour surveiller les étoiles. Elles sont beaucoup trop calmes.|content"
+   ],
+   "gain": {
+    "songes": 420,
+    "eclats": 50,
+    "objet": "telescope"
+   }
+  },
+  "ondine_0": {
+   "who": "ondine",
+   "coeurs": 0,
+   "titre": "Un écrin pour la voix",
+   "propose": [
+    "Avant un concert, je pose des coquillages autour de moi. Ils gardent les bonnes notes.|content",
+    "Trois coquillages nacrés, {nom}. Pour ta plage, et pour voir si elle chante juste.|content|nod"
+   ],
+   "objectif": {
+    "apporter": {
+     "coquillage_nacre": 3
+    }
+   },
+   "rappel": "Trois coquillages nacrés. On en trouve au bord de l'eau, et sur l'île aux Palmes.",
+   "fin": [
+    "Écoute, celui-ci fait un si ! Et celui-là, il fait… la mer. Bon, ils font tous la mer.|rieur|happy",
+    "Ta plage chante juste. Je pourrais m'y habituer.|reveur"
+   ],
+   "gain": {
+    "songes": 230,
+    "eclats": 40
+   }
+  },
+  "ondine_1": {
+   "who": "ondine",
+   "coeurs": 2,
+   "titre": "Premier rang",
+   "propose": [
+    "J'ai un secret pour bien chanter : regarder quelqu'un qui danse.|content",
+    "Danse cinq fois, où tu veux. Je t'entendrai d'ici.|rieur|clap"
+   ],
+   "objectif": {
+    "compte": [
+     "danses",
+     5
+    ]
+   },
+   "rappel": "Cinq danses. À la fête du soir, c'est encore mieux.",
+   "fin": [
+    "Tu as dansé, et j'ai tenu ma note quatorze secondes ! Mon record !|rieur|happy"
+   ],
+   "gain": {
+    "songes": 280,
+    "eclats": 35
+   }
+  },
+  "ondine_2": {
+   "who": "ondine",
+   "coeurs": 4,
+   "titre": "La chanson du fond",
+   "propose": [
+    "Il y a une mélodie que je n'entends que sous l'eau. Je voudrais que tu la connaisses.|reveur",
+    "Plonge six fois et ramasse ce que la mer te donne. Le silence, entre deux vagues, c'est elle.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "plongees",
+     6
+    ]
+   },
+   "rappel": "Six trouvailles sous l'eau, avec ta combinaison.",
+   "fin": [
+    "Tu l'as entendue, hein ? Je le vois à tes yeux. Ils sont en mi bémol.|content|happy",
+    "Tiens. Quand tu l'ouvriras, elle recommencera.|reveur"
+   ],
+   "gain": {
+    "songes": 440,
+    "eclats": 50,
+    "objet": "harpe"
+   }
+  },
+  "safran_0": {
+   "who": "safran",
+   "coeurs": 0,
+   "titre": "Le parcours d'essai",
+   "propose": [
+    "Une île, ça se teste à toute vitesse !|content",
+    "Roule deux cents mètres avec ce que tu veux ! Trottinette, vélo, rollers ! Je regarde, je note, je hurle !|rieur|clap"
+   ],
+   "objectif": {
+    "compte": [
+     "roule",
+     200
+    ]
+   },
+   "rappel": "Deux cents mètres en roulant ! Et on ne freine pas dans les virages ! Si, un peu !",
+   "fin": [
+    "DEUX CENTS ! Et tu n'as même pas touché la barrière ! Enfin, presque pas !|rieur|happy",
+    "Je veux habiter à côté de quelqu'un comme toi. C'est dit, c'est lancé, c'est en l'air !|content"
+   ],
+   "gain": {
+    "songes": 230,
+    "eclats": 40
+   }
+  },
+  "safran_1": {
+   "who": "safran",
+   "coeurs": 2,
+   "titre": "Brochettes d'après l'effort",
+   "propose": [
+    "Après le sport, il faut manger. Avant aussi. Pendant, c'est plus difficile.|pensif",
+    "Attrape cinq poissons, on fera un feu !|content|nod"
+   ],
+   "objectif": {
+    "compte": [
+     "poissons",
+     5
+    ]
+   },
+   "rappel": "Cinq poissons. Même des petits. Surtout des lents.",
+   "fin": [
+    "Le troisième m'a regardée. Je l'ai relâché. Il en reste quatre et de l'amitié !|rieur|happy"
+   ],
+   "gain": {
+    "songes": 280,
+    "eclats": 35
+   }
+  },
+  "safran_2": {
+   "who": "safran",
+   "coeurs": 4,
+   "titre": "Terrain de jeux",
+   "propose": [
+    "Il faut un endroit pour tomber ensemble, sur cette île.|content",
+    "Pose trois jeux dehors ! Trampoline, balançoire, ce que tu veux ! Je les teste tous à tes côtés !|rieur"
+   ],
+   "objectif": {
+    "poser": [
+     "jeux_dehors",
+     3
+    ]
+   },
+   "rappel": "Trois jeux posés dehors : au magasin de Grisou, ou à fabriquer à l'établi.",
+   "fin": [
+    "J'ai tout essayé ! DEUX FOIS ! J'ai une bosse ici, et une là, et je suis tellement heureuse !|rieur|happy"
+   ],
+   "gain": {
+    "songes": 440,
+    "eclats": 50,
+    "objet": "trampoline"
+   }
+  },
+  "bergamote_0": {
+   "who": "bergamote",
+   "coeurs": 0,
+   "titre": "Les lampes vivantes",
+   "propose": [
+    "Pour savoir si une île a de bonnes nuits, je regarde qui y brille.|content",
+    "Attrape deux insectes, {nom}. Puis relâche ta peur du noir avec eux.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "insectes",
+     2
+    ]
+   },
+   "rappel": "Deux insectes. Au crépuscule, ils sont moins pressés.",
+   "fin": [
+    "Ils ont encore la nuit sur les ailes. Une très bonne nuit. La tienne.|reveur|happy",
+    "Il y a de la place pour une ombre de plus, chez toi ?|gene"
+   ],
+   "gain": {
+    "songes": 230,
+    "eclats": 40
+   }
+  },
+  "bergamote_1": {
+   "who": "bergamote",
+   "coeurs": 2,
+   "titre": "Des lunes pour rentrer",
+   "propose": [
+    "Quand je rentre tard, j'aime voir trois petites lunes me montrer le chemin.|reveur",
+    "Mets six lumières dehors, sur ton île. Des douces. Pas des lumières qui posent des questions.|content"
+   ],
+   "objectif": {
+    "poser": [
+     "lumiere_dehors",
+     6
+    ]
+   },
+   "rappel": "Six lumières dehors en tout. Des lanternes, des lampions, une borne étoilée…",
+   "fin": [
+    "J'ai suivi la dernière jusqu'à la mer. Elle m'a dit bonne nuit.|content|happy"
+   ],
+   "gain": {
+    "songes": 300,
+    "eclats": 35
+   }
+  },
+  "bergamote_2": {
+   "who": "bergamote",
+   "coeurs": 4,
+   "titre": "La fête d'après la fête",
+   "propose": [
+    "Reste un soir jusqu'au bout, {nom}. Jusqu'à ce qu'il n'y ait plus que nous et les chaises.|reveur",
+    "Danse huit fois. Après la cinquième, on ne danse plus pour les autres.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "danses",
+     8
+    ]
+   },
+   "rappel": "Huit danses. Les meilleures sont les dernières.",
+   "fin": [
+    "Tu as entendu ? La huitième, c'est la ville qui t'a remercié.|content|happy",
+    "Accroche ça chez toi. Et éteins le reste.|reveur"
+   ],
+   "gain": {
+    "songes": 440,
+    "eclats": 50,
+    "objet": "boule_facettes"
+   }
+  },
+  "braise_0": {
+   "who": "braise",
+   "coeurs": 0,
+   "titre": "De quoi rester calme",
+   "propose": [
+    "Quand je m'installe quelque part, je prévois. C'est important, de prévoir.|content",
+    "Six cailloux et deux argiles. Pour faire un rond autour de mon lit. Au cas où je ris en dormant.|gene"
+   ],
+   "objectif": {
+    "apporter": {
+     "caillou": 6,
+     "argile": 2
+    }
+   },
+   "rappel": "Six cailloux et deux argiles. Pour un dodo sans danger.",
+   "fin": [
+    "Il est parfait, mon rond ! J'ai éternué dedans, et rien ! Rien du tout !|rieur|happy",
+    "Tu crois qu'il tiendrait aussi sur ton île ?|gene"
+   ],
+   "gain": {
+    "songes": 230,
+    "eclats": 40
+   }
+  },
+  "braise_1": {
+   "who": "braise",
+   "coeurs": 2,
+   "titre": "Cuisson parfaite",
+   "propose": [
+    "Je voudrais montrer que je sais cuire autre chose que des rideaux.|gene",
+    "Cuisine quatre plats. Je surveille la chaleur. De loin, puis d'un peu moins loin.|content"
+   ],
+   "objectif": {
+    "compte": [
+     "plats",
+     4
+    ]
+   },
+   "rappel": "Quatre plats. Je m'occupe du feu. C'est moi, le feu.",
+   "fin": [
+    "Doré ! Pas noir ! DORÉ ! C'est le plus beau jour de ma cuisine !|rieur|happy"
+   ],
+   "gain": {
+    "songes": 290,
+    "eclats": 35
+   }
+  },
+  "braise_2": {
+   "who": "braise",
+   "coeurs": 4,
+   "titre": "Le trésor du dragon",
+   "propose": [
+    "Il paraît qu'un dragon sans trésor, c'est seulement un gros lézard.|triste",
+    "Aide-moi : trouve deux perles de mer et un cristal. Je les garderai pour nous deux.|content"
+   ],
+   "objectif": {
+    "apporter": {
+     "perle_mer": 2,
+     "cristal": 1
+    }
+   },
+   "rappel": "Deux perles de mer et un cristal. Les perles sont sous l'eau, les cristaux dans les rochers de l'île de Givre.",
+   "fin": [
+    "Ça brille ! Regarde, ça BRILLE ! Je les ai comptés cent fois. Il y en a trois. C'est énorme !|rieur|happy",
+    "Le coffre est pour toi. Un trésor, ça se garde à deux.|content"
+   ],
+   "gain": {
+    "songes": 520,
+    "eclats": 55,
+    "objet": "coffre_tresor"
+   }
+  }
+ }
 }

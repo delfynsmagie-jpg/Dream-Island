@@ -72,7 +72,7 @@ def ear_mesh(A, s):
         d = sd_tube(q2, pts, prof[1], 9) / fl
         inn = sd_tube(q * P_((1, 1, 1.4)) - P_((0, 0, w * 0.74)), [(0, y * 0.92, 0) for y in prof[0]], [x * 0.64 for x in prof[1]], 9) / 1.4
         return smax(d, -inn, 0.010)
-    m = sdf_mesh(fn, np.minimum(base, tip) - 0.10, np.maximum(base, tip) + 0.10, 0.0068, 850 if E["genre"] != "longue" else 1250, "sky_fur" if E.get("ciel") else "soft", hexc(E.get("dedans", "#F4A7B9")), ao=0.03)
+    m = sdf_mesh(fn, np.minimum(base, tip) - max(0.10, w + 0.025), np.maximum(base, tip) + max(0.10, w + 0.025), 0.0068, 850 if E["genre"] != "longue" else 1250, "sky_fur" if E.get("ciel") else "soft", hexc(E.get("dedans", "#F4A7B9")), ao=0.03)
     q = (m.v - base) @ R
     if E.get("ciel"):
         m.uv = np.stack([np.arctan2(q[:, 0], q[:, 2]) / (2 * np.pi), np.clip(q[:, 1] / L, 0, 1)], 1).astype(F32); return m

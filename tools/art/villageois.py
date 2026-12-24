@@ -73,6 +73,7 @@ VILLAGEOIS = {
 }
 
 _hat = an.hat
+PIECES = []
 
 
 def hat2(kind):
@@ -192,6 +193,8 @@ def build2(name):
     if A.get("laine"): add("laine", wool(A, RIG))
     if A.get("carapace"): add("carapace", shell(A, RIG))
     if A.get("manteau"): add("manteau", mantle(A, RIG))
+    for cle, fait, os_ in PIECES:                                             # pieces propres a la grande ville (citadins.py)
+        if A.get(cle): add(cle, fait(A, RIG), os_)
     global _T
     if "_T" not in globals(): _T = (av.tops(), av.bottoms(), av.shoes())
     for n, ms in outfit2(A["tenue"], RIG, *_T).items(): add(n, [m.copy() for m in (ms if isinstance(ms, list) else [ms])])
