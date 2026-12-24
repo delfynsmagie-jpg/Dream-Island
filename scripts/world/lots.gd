@@ -121,6 +121,8 @@ func clear_view(eye: Vector3, who: Vector3) -> void:
 			continue
 		var on := false
 		var r := l.half.length()
+		# ce que le meuble occupe dans le sens du regard : un mât est haut, pas profond
+		var deep := Vector2(l.half.x, l.half.z).length() * Vector2(dir.x, dir.z).length() + l.half.y * absf(dir.y)
 		if absf(l.mid.x - eye.x) > far + r + cell * 0.5 or absf(l.mid.y - eye.z) > far + r + cell * 0.5:
 			_wear(l, false)
 			continue
@@ -130,7 +132,7 @@ func clear_view(eye: Vector3, who: Vector3) -> void:
 				continue
 			c.y += l.half.y
 			var along := c.dot(dir)
-			if c.length() < r + 2.1 or l.tall and along - r < len - 0.75 and (c - dir * clampf(along, 0.0, len)).length() < r + 1.0:
+			if c.length() < r + 2.1 or l.tall and along - deep < len - 0.75 and (c - dir * clampf(along, 0.0, len)).length() < r + 1.0:
 				on = true
 				break
 		_wear(l, on)

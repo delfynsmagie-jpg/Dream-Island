@@ -1481,7 +1481,7 @@ func e_meubles() -> void:
 			var eye := main.cam.cam.global_position
 			var back := Vector2(eye.x, eye.z) - at           # une maison toute proche a pu repousser la caméra de l'autre côté
 			if lot.half.length() < 1.6 and back.normalized().dot(d) < -0.5 and back.length() > 3.0:      # sous une pergola, on est à la fois devant et derrière
-				await check("%s derriere le joueur : plein" % p.i, lot.node.material_override == lot.base)
+				await check("%s derriere le joueur : plein (camera a %.1f m, cap %.2f, meuble de %.1f m, %d pareils)" % [p.i, back.length(), back.normalized().dot(d), lot.half.length(), lot.list.size()], lot.node.material_override == lot.base)
 			break
 	await check("des grands meubles ont ete essayes (%d)" % seen.size(), seen.size() >= 5)
 
