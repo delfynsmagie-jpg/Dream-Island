@@ -6,6 +6,7 @@ extends RefCounted
 const HASH := 4.0
 const NONE := 1 << 40
 const AVOID_MS := 6000
+const SEA_FLOOR := -2.6                ## fond de mer le plus bas où l'on nage : au-delà, c'est le large
 
 var data: IslandData
 var version := 0                         ## change à chaque obstacle ajouté ou retiré
@@ -223,6 +224,69 @@ func push_out(p: Vector2, r: float) -> Vector2:
 
 func blocked(p: Vector2, r: float) -> bool:
 	return touches(p, r) or not ground_ok(p.x, p.y)
+
+
+func water_y(x: float, z: float) -> float:
+	## Niveau de l'eau à cet endroit : rivière, lac, ou la mer.
+	var w := data.level(x, z)
+	return w if w > IslandData.SEC else IslandData.SEA_LEVEL
+
+
+func depth(x: float, z: float) -> float:
+	return water_y(x, z) - data.height(x, z)
+
+
+func calm(x: float, z: float) -> bool:
+	## Une cascade n'est pas une piscine : au bord du bassin, le sol y est bien plus bas que l'eau.
+	var w := data.level(x, z)
+	if w <= IslandData.SEC:
+		return true
+	for o: Vector2 in [Vector2(0.55, 0), Vector2(-0.55, 0), Vector2(0, 0.55), Vector2(0, -0.55)]:
+		if absf(data.level(x + o.x, z + o.y) - w) > 0.22 and data.height(x + o.x, z + o.y) < w - 0.45:
+			return false
+	return true
+
+
+func swimmable(x: float, z: float) -> bool:
+	## Assez d'eau pour nager ; en mer, on ne s'éloigne pas trop de la côte.
+	var lim := data.size * 0.5 - 3.0
+	return absf(x) < lim and absf(z) < lim and depth(x, z) > 0.30 and data.height(x, z) > SEA_FLOOR and calm(x, z)
+
+
+func _swim_ok(x: float, z: float) -> bool:
+	## Où peut aller un nageur : l'eau, le sol, et la berge en pente qui les sépare.
+	return ground_ok(x, z) or swimmable(x, z) or depth(x, z) > -0.75 and data.zone(x, z) in [IslandData.Zone.EAU, IslandData.Zone.BERGE] and calm(x, z)
+
+
+func swim(from: Vector2, motion: Vector2, r: float, wet: bool) -> Vector2:
+	## Comme slide(), pour qui sait nager. « wet » : déjà dans l'eau, on passe alors sous les ponts.
+	for a in [0.0, 0.45, -0.45, 0.9, -0.9, 1.3, -1.3]:
+		var t := from + motion.rotated(a) * cos(a)
+		if not (wet and floor_at(t.x, t.y) > -100.0 and swimmable(t.x, t.y)):
+			t = push_out(t, r)
+		if _swim_ok(t.x, t.y) and absf(swim_height(t, wet) - swim_height(from, wet)) < 0.42:
+			return t
+	return from
+
+
+func swim_height(p: Vector2, wet: bool) -> float:
+	var g := data.height(p.x, p.y)
+	if swimmable(p.x, p.y) and (wet or floor_at(p.x, p.y) < -100.0):
+		return water_y(p.x, p.y)
+	return maxf(g, floor_at(p.x, p.y)) if not wet or floor_at(p.x, p.y) < water_y(p.x, p.y) + 0.45 else maxf(g, water_y(p.x, p.y) - 0.2)
+
+
+func swim_clear(a: Vector2, b: Vector2) -> bool:
+	## Peut-on aller tout droit de l'un à l'autre, à pied ou à la nage ?
+	var n := ceili(a.distance_to(b) / 0.2)
+	var h := swim_height(a, swimmable(a.x, a.y))
+	for k in range(1, n + 1):
+		var p := a.lerp(b, float(k) / n)
+		var y := swim_height(p, swimmable(p.x, p.y))
+		if not _swim_ok(p.x, p.y) or touches(p, 0.2) or absf(y - h) > 0.5:
+			return false
+		h = y
+	return true
 
 
 func slide(from: Vector2, motion: Vector2, r: float) -> Vector2:

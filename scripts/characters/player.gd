@@ -5,6 +5,7 @@ extends Node3D
 signal arrived
 signal stepped(surface: String, running: bool)
 signal landed
+signal water(entered: bool)
 
 const WALK_SPEED := 1.75
 const RUN_SPEED := 4.3
@@ -25,6 +26,10 @@ var neighbour: Node3D                ## habitant à ne pas traverser
 var _squeeze := 0.0                  ## depuis combien de temps on pousse contre lui
 var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
+
+var can_swim := false                ## il a sa combinaison
+var swimming := false
+var diving := false                  ## sous l'eau : c'est la plongée qui tient la hauteur
 
 var _vel := Vector2.ZERO
 var _phase := 0.0
@@ -61,6 +66,8 @@ func teleport(p: Vector2, face := Vector2.ZERO) -> void:
 	_y = global_position.y
 	_vel = Vector2.ZERO
 	aloft = false
+	diving = false
+	_wet(false)
 	path = PackedVector2Array()
 	if face != Vector2.ZERO:
 		dir = face.normalized()
@@ -78,7 +85,24 @@ func face_toward(p: Vector3) -> void:
 
 
 func go_to(p: Vector2) -> bool:
+	if can_swim and ride.id == "":
+		# d'une rive à l'autre : tout droit si c'est possible ; sinon la rive la plus proche, puis à la nage
+		if (swimming or walk.swimmable(p.x, p.y)) and walk.swim_clear(pos2(), p):
+			follow(PackedVector2Array([p]))
+			return true
+		if walk.swimmable(p.x, p.y):
+			var shore := walk.find_path(pos2(), p)
+			if not shore.is_empty() and shore[-1].distance_to(p) < 14.0 and walk.swim_clear(shore[-1], p):
+				shore.append(p)
+				follow(shore)
+				return true
 	var pts := walk.find_path(pos2(), p)
+	if can_swim and ride.id == "":
+		var long := 0.0
+		for k in pts.size():
+			long += pts[k].distance_to(pts[k - 1] if k > 0 else pos2())
+		if (pts.is_empty() or long > pos2().distance_to(p) * 1.25) and walk.swim_clear(pos2(), p):
+			pts = PackedVector2Array([p])          # couper par la rivière est plus court
 	if pts.is_empty():
 		return false
 	follow(pts)
@@ -97,6 +121,14 @@ func stop_path() -> void:
 	path = PackedVector2Array()
 
 
+func _wet(on: bool) -> void:
+	if swimming == on:
+		return
+	swimming = on
+	jump_t = -1.0
+	water.emit(on)
+
+
 func hop(to: Vector2, y: float, high: float, time: float) -> void:
 	## Un bond d'ici jusqu'à un endroit, à la hauteur voulue ; le corps suit, l'ombre reste au sol.
 	aloft = true
@@ -111,7 +143,7 @@ func hop(to: Vector2, y: float, high: float, time: float) -> void:
 
 
 func jump() -> void:
-	if jump_t < 0.0 and not locked and not sitting:
+	if jump_t < 0.0 and not locked and not sitting and not swimming:
 		jump_t = 0.0
 		if ride.id == "":
 			avatar.play_action("jump", 0.06)
@@ -172,13 +204,13 @@ func _process(delta: float) -> void:
 		if want != Vector2.ZERO:
 			var k := want.length()
 			var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
-			target_v = want.normalized() * v
+			target_v = want.normalized() * (v if not swimming else v * 0.58)
 		_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
 	if _vel.length() < 0.03:
 		_vel = Vector2.ZERO
 	var before := pos2()
 	if _vel != Vector2.ZERO:
-		var p := walk.slide(before, _vel * delta, RADIUS)
+		var p := walk.slide(before, _vel * delta, RADIUS) if not can_swim or rolling else walk.swim(before, _vel * delta, RADIUS, swimming)
 		global_position.x = p.x
 		global_position.z = p.y
 		if path.size() > 0 and p.distance_to(before) < _vel.length() * delta * 0.2:
@@ -193,6 +225,9 @@ func _process(delta: float) -> void:
 			_roll = minf(_roll, p.distance_to(before) / maxf(delta, 0.0001) + 0.5)
 		else:
 			dir = dir.slerp(_vel.normalized(), 1.0 - exp(-delta * 13.0)) if absf(dir.angle_to(_vel)) < 3.0 else dir.rotated(0.5)
+	if not sitting and not rolling and not aloft:
+		var q := pos2()
+		_wet(can_swim and walk.swimmable(q.x, q.y) and (swimming or walk.floor_at(q.x, q.y) < -100.0))
 	_keep_distance(delta)
 	speed = pos2().distance_to(before) / maxf(delta, 0.0001)
 	Jeu.state.stats.steps += speed * delta
@@ -227,7 +262,7 @@ func _drive(delta: float, want: Vector2) -> void:
 
 func _keep_distance(delta: float) -> void:
 	## Ne traverse pas l'habitant : on s'écarte doucement s'il est trop près. S'il barre un passage étroit, on finit par se faufiler.
-	if neighbour == null or locked or sitting or not neighbour.is_visible_in_tree():
+	if neighbour == null or locked or sitting or swimming or not neighbour.is_visible_in_tree():
 		_squeeze = 0.0
 		return
 	var d := pos2() - Vector2(neighbour.global_position.x, neighbour.global_position.z)
@@ -278,7 +313,12 @@ func _follow_path(_delta: float) -> Vector2:
 
 
 func _vertical(delta: float) -> void:
-	if sitting or aloft:
+	if sitting or aloft or diving:
+		return
+	if swimming:
+		var w := walk.water_y(global_position.x, global_position.z)
+		_y = lerpf(_y, w - (0.36 if speed > 0.18 else 0.44), 1.0 - exp(-delta * 9.0))
+		global_position.y = _y + sin(Time.get_ticks_msec() * 0.0022) * 0.018
 		return
 	var g := walk.height(global_position.x, global_position.z)
 	_y = lerpf(_y, g, 1.0 - exp(-delta * 18.0))
@@ -295,6 +335,12 @@ func _vertical(delta: float) -> void:
 
 func _animate(_delta: float) -> void:
 	if sitting:
+		return
+	if swimming:
+		if speed > 0.18 and avatar.in_action():
+			avatar.stop_action()
+		if not avatar.in_action():
+			avatar.play_loop("swim" if speed > 0.18 or diving else "float", 0.25, clampf(speed / 1.6, 0.7, 1.5) if speed > 0.18 else 1.0)
 		return
 	if speed > 0.18 and jump_t < 0.0:
 		emote_loop = ""

@@ -347,6 +347,9 @@ func _wardrobe() -> void:
 			if it.id == "robe":
 				s = 0.52
 				y = 0.40
+			if it.id == "combinaison":
+				s = 0.66
+				y = 0.33
 			if it.slot == "bag":
 				dir = Vector3(0.55, 0.2, -1.0) if it.id == "sac_dos" else Vector3(0.8, 0.2, 1.0)
 			if it.slot == "shoes":

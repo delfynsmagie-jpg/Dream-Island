@@ -710,7 +710,7 @@ func _answer(id: int, d: Dictionary) -> void:
 	var q := Protocole.num(d.get("q"), 0, 1 << 30)
 	var list := Protocole.text(d.get("l"), 16)
 	var key := Protocole.text(d.get("id"), 24)
-	var there = main.pickups.ground.get("%s:%s" % [list, key]) if list != "fouilles" else main.digs.closed(key)
+	var there = main.pickups.ground.get("%s:%s" % [list, key]) if not list in ["fouilles", "plongee"] else main.digs.closed(key) if list == "fouilles" else null
 	var r := _grant(id, list, key)
 	if r[0]:
 		# de quoi remettre la chose en place si sa réponse arrive trop tard
@@ -737,6 +737,9 @@ func _take_back(what: Array) -> void:
 			pris.get_or_add("fouilles", []).erase(int(key))
 			pris.get_or_add("trous", {}).erase(key)
 			main.digs.set_crack(int(key), what[2])
+		"plongee":
+			pris.get_or_add("plongee", []).erase(int(key))
+			main.swim.load_world()
 		"fleurs":
 			pris.fleurs.erase(key)
 			if main.nature._flower.has(key):
@@ -776,6 +779,13 @@ func _grant(id: int, list: String, key: String) -> Array:
 				return [false, 1]
 			main.digs.dig_out(int(key))
 			pris.get_or_add("fouilles", []).append(int(key))
+			return [true, 1]
+		"plongee":
+			var at := main.swim.where(int(key))
+			if at == Vector2.INF or not near.call(at):
+				return [false, 1]
+			pris.get_or_add("plongee", []).append(int(key))
+			main.swim.close(int(key))
 			return [true, 1]
 		"fleurs":
 			var o: Dictionary = Jeu.monde.fleurs.get(key, {})
@@ -963,7 +973,7 @@ func apply(patch: Dictionary) -> void:
 		main.walk.rebuild_area(c, r)
 		main.world.refresh_grass(c, r)
 		main.outside.reserved = main.reserved_spots()
-		if not main.inside and not main.chantier.active and not main.player.sitting and main.walk.blocked(main.player.pos2(), 0.18):
+		if not main.inside and not main.chantier.active and not main.player.swimming and not main.player.sitting and main.walk.blocked(main.player.pos2(), 0.18):
 			var q := main.walk.nearest_free(main.player.pos2())
 			if q.x < 9000:
 				main.player.teleport(Vector2(q))
@@ -1062,6 +1072,11 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 			"fleurs":
 				if main.nature._flower.has(k):
 					main.nature._refresh_flower(k)
+			"plongee":
+				if v == null:
+					main.swim.load_world()
+				else:
+					main.swim.close(int(k))
 		return
 	if role != "ami":
 		return
@@ -1517,7 +1532,7 @@ func refuse(i: Interactable) -> bool:
 	## Chez un ami : ce qui n'est pas permis est expliqué, jamais ignoré en silence.
 	if not Jeu.guest():
 		return false
-	if i.kind in ["objet", "fleur", "arbre", "rocher", "buisson", "fouille", "insecte", "eau_peche", "lampe"] and Jeu.right() < Protocole.Droit.RAMASSER:
+	if i.kind in ["objet", "fleur", "arbre", "rocher", "buisson", "fouille", "insecte", "eau_peche", "lampe", "plonge"] and Jeu.right() < Protocole.Droit.RAMASSER:
 		Son.play("refus", -8.0)
 		main.hud.toast("%s n'a pas ouvert la cueillette" % host_name, Style.icon("bouclier"))
 		return true

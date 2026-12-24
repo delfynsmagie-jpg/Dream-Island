@@ -1676,6 +1676,68 @@ func ami_nature() -> void:
 	flag("fini")
 
 
+# --- nager et plonger à deux ---
+
+func hote_nage() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.state.outfits.append(Plongee.SUIT)
+	Settings.set_v("accueil", 2)
+	await _start_state()
+	await check("ile ouverte", main.share.open_island())
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var a: Ami = main.share.friends.values()[0].noeud
+	var n := int(await until("choisi"))
+	await check("on voit l'ami nager, en combinaison", await real_wait(func(): return a.avatar.base_loop in ["swim", "float"] and String(a.avatar.look.top[0]) == Plongee.SUIT, 10.0))
+	await check("la bulle est encore la", main.swim.where(n) != Vector2.INF)
+	flag("vu")
+	await until("plonge")
+	await check("sa bulle disparait chez nous", main.swim.where(n) == Vector2.INF and Plongee.taken().has(n))
+	await until("a_terre")
+	await check("il a remis ses vetements", await real_wait(func(): return String(a.avatar.look.top[0]) == "tee", 6.0))
+	var m: int = main.swim._spots.keys()[0]
+	main.player.teleport(main.swim.where(m) + Vector2(0.3, 0.3), Vector2(-1, -1))
+	await pause(0.6)
+	main._act(main.swim._spots[m][0])
+	await pause(0.5)
+	await wait(playing, 8.0)
+	await check("on plonge aussi", main.swim.where(m) == Vector2.INF)
+	flag("a_nous", str(m))
+	await until("fini", 60.0)
+
+
+func ami_nage() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
+	Jeu.state.outfits.append(Plongee.SUIT)
+	Jeu.save_game()
+	var c := (await until("code", 200.0)).split("|")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await pause(1.0)
+	await check("seize bulles chez l'ami", main.swim._spots.size() == Plongee.PER_DAY)
+	var n: int = main.swim._spots.keys()[-1]
+	main.player.teleport(main.swim.where(n) + Vector2(0.3, 0.3), Vector2(-1, -1))
+	await pause(0.6)
+	await check("on nage", main.player.swimming)
+	flag("choisi", str(n))
+	await until("vu")
+	var had: int = Jeu.state.bag.size()
+	main._act(main.swim._spots[n][0])
+	await pause(0.5)
+	await wait(playing, 9.0)
+	await check("on a remonte quelque chose", main.swim.where(n) == Vector2.INF and int(Jeu.state.stats.get("plongees", 0)) == 1 and Jeu.state.bag.size() > had)
+	await pause(1.0)
+	flag("plonge")
+	main.player.teleport(Main.START)
+	await pause(2.0)
+	flag("a_terre")
+	var m := int(await until("a_nous"))
+	await check("la bulle de l'hote disparait ici", await real_wait(func(): return main.swim.where(m) == Vector2.INF, 8.0))
+	main.share.close()
+	await pause(1.0)
+	flag("fini")
+
+
 # --- un village entier à visiter -----------------------------------------------------------------------------------------------------
 
 func hote_village() -> void:

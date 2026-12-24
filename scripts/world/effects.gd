@@ -93,7 +93,7 @@ func _ambient(tex: String, n: int, life: float, ext: Vector3, col: Color, size: 
 
 
 func burst(kind: String, at: Vector3, count := 12) -> void:
-	## Gerbe unique : etoile, feuille, petale, coeur, poussiere, eau, etincelle, terre, neige, note.
+	## Gerbe unique : etoile, feuille, petale, coeur, poussiere, eau, bulle, etincelle, terre, neige, note.
 	var cfg: Array = {
 		"etoile": ["p_etoile", Color("#ffe58a"), 0.20, 1.9, Vector3(0, -1.6, 0), 0.75, true],
 		"feuille": ["p_feuille", Color("#8fd06a"), 0.15, 1.2, Vector3(0, -2.2, 0), 1.5, false],
@@ -101,6 +101,7 @@ func burst(kind: String, at: Vector3, count := 12) -> void:
 		"coeur": ["p_coeur", Color("#ff7f97"), 0.22, 0.9, Vector3(0, 0.9, 0), 1.2, false],
 		"poussiere": ["p_doux", Color(0.93, 0.88, 0.78, 0.55), 0.34, 0.5, Vector3(0, 0.4, 0), 0.55, false],
 		"eau": ["p_doux", Color(1, 1, 1, 0.85), 0.13, 1.5, Vector3(0, -5.5, 0), 0.5, false],
+		"bulle": ["p_doux", Color(0.88, 0.97, 1.0, 0.95), 0.15, 0.35, Vector3(0, 0.55, 0), 0.8, false],
 		"etincelle": ["p_etoile", Color("#ffd98a"), 0.11, 2.4, Vector3(0, -5.0, 0), 0.45, true],
 		"terre": ["p_doux", Color(0.55, 0.40, 0.30, 0.9), 0.15, 1.7, Vector3(0, -5.5, 0), 0.55, false],
 		"neige": ["p_doux", Color(1, 1, 1, 0.95), 0.12, 0.9, Vector3(0, -1.2, 0), 0.9, false],

@@ -62,6 +62,10 @@ const PAS := {
 	"table_jardin": ["Poser une table du jardinier", "Brume en vend une, et l'établi sait la fabriquer. Elle se pose dehors ou chez toi.", "table_jardinier", "jardinerie"],
 	"transformer": ["Transformer une récolte", "Touche la table du jardinier : le blé devient farine, les tomates du coulis. Ça se vend mieux, et ça se cuisine.", "farine", ""],
 
+	"combinaison": ["Acheter une combinaison", "Boréal en a toujours une en vitrine, à la maison de couture. Avec elle, l'eau n'arrête plus personne.", "cintre", "couture"],
+	"nager": ["Nager 60 mètres", "Avance simplement dans l'eau : la combinaison s'enfile toute seule. On peut traverser la rivière sans pont.", "nager", ""],
+	"plonger": ["Plonger trois fois", "Des bulles à la surface ? Nage jusque-là et choisis « Plonger ». Il y a des trésors au fond, en mer comme en rivière.", "goutte", ""],
+
 	"voir_salle": ["Rencontrer Clapotine", "La grenouille artiste répète à la salle des fêtes.", "joie", "salle_fetes"],
 	"danser": ["Danser", "Touche le bouton des gestes, puis la danse. Les habitants tout proches te suivent.", "danse", ""],
 	"voir_loisirs": ["Rencontrer Samare", "L'écureuil sportive tient le centre de jeux.", "jeu", "loisirs"],
@@ -86,6 +90,7 @@ const CHAPITRES := [
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
 	["potager", "Un vrai potager", "champ", ["epouvantail", 1], ["deux_parcelles", "cinq_cultures", "table_jardin", "transformer"]],
+	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 ]
@@ -179,6 +184,12 @@ static func ok(id: String) -> bool:
 			return houses() >= 3
 		"graine":
 			return _stat("achats_jardinerie") > 0
+		"combinaison":
+			return Plongee.owned()
+		"nager":
+			return _stat("nage") >= 60
+		"plonger":
+			return _stat("plongees") >= 3
 		"parcelle":
 			return not Potager.plots().is_empty()
 		"semer":

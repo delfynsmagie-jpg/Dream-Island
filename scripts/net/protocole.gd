@@ -58,7 +58,7 @@ const RAISONS := {
 	Raison.TROP: "Trop d'essais. Attends une minute avant de recommencer.",
 }
 
-const BOUCLES := ["idle", "walk", "run", "sit", "sit_ground", "sleep", "dance", "think", "fish", "lookout", "flute", "talk", "water", "clap", "jump", "stretch"]
+const BOUCLES := ["idle", "walk", "run", "sit", "sit_ground", "sleep", "dance", "think", "fish", "lookout", "flute", "talk", "water", "clap", "jump", "stretch", "swim", "float"]
 const OUTILS := ["", "hache", "pelle", "arrosoir", "canne", "pioche", "filet", "marteau"]
 const VISAGES := ["neutre", "content", "rieur", "surpris", "triste", "fache", "reveur", "dort", "pensif", "gene"]
 const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint"]

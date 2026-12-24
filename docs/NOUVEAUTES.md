@@ -2,6 +2,12 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.8.3
+
+- **La combinaison de plongée**, toujours en vitrine chez Boréal (600 piécettes, cinq couleurs). Avec elle, on nage dans les rivières, les lacs et le long de la côte, et l'on traverse sans pont. Elle s'enfile toute seule en eau profonde ; les vêtements reviennent sur la rive.
+- **On plonge là où l'eau fait des bulles** : seize endroits par jour, en mer et en eau douce. On remonte algues, corail, oursins, huîtres à perle, nacre, argile, minerai, cristaux, et parfois une bouteille.
+- Un chapitre de plus dans les Quêtes, « Sous la surface », et une recette : la soupe d'algues.
+
 ## 0.8.2
 
 - **Un vrai potager** : on achète des parcelles chez Brume (ou on les fabrique) et on les pose où l'on veut. Neuf sortes, du petit carré à la serre où toutes les saisons sont bonnes, jusqu'à la parcelle qui s'arrose seule. « Modeler l'île » ne sert plus qu'au terrain.

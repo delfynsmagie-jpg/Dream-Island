@@ -231,7 +231,7 @@ func _offer() -> void:
 
 
 func _water_ahead() -> bool:
-	if main.inside or not Jeu.has_tool("canne") or Jeu.right() < Protocole.Droit.RAMASSER:
+	if main.inside or main.player.swimming or not Jeu.has_tool("canne") or Jeu.right() < Protocole.Droit.RAMASSER:
 		return false
 	var q := water.shore(main.player.pos2(), main.player.dir, 2.2)
 	if q == Vector2.INF:

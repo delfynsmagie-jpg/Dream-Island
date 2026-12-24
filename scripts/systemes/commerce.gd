@@ -126,6 +126,9 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 				out.append(_item(_pull(r, fruits), 5))
 		"couture":
 			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and (not w.has("saison") or w.saison == season))
+			if not list.is_empty():
+				out.append({"id": "tenue:" + Plongee.SUIT, "prix": int(Db.wardrobe_item(Plongee.SUIT).prix), "n": 1})      # toujours là
+				list = list.filter(func(w: Dictionary) -> bool: return w.id != Plongee.SUIT)
 			for id: String in deck("couture", list.map(func(w: Dictionary) -> String: return w.id), 14, day, seed_):
 				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
 		"musee":

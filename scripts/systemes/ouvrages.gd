@@ -189,7 +189,7 @@ func _span(id: String) -> void:
 
 func _free_way() -> void:
 	## Un mur vient d'apparaître là où l'on se tenait : on fait un pas de côté.
-	if not main.inside and main.player.walk.blocked(main.player.pos2(), 0.2):
+	if not main.inside and not main.player.swimming and main.player.walk.blocked(main.player.pos2(), 0.2):
 		main.chantier._free_player()
 
 

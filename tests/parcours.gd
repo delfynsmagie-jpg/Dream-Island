@@ -6,13 +6,13 @@ extends Node
 const Vitrine := preload("res://tests/vitrine.gd")
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "reglages"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
+	"voisins": ["direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour"],
 }
@@ -1852,6 +1852,108 @@ func e_vie() -> void:
 	main.folk.place_all()
 
 
+func crossing() -> Array:
+	## Un endroit de la rivière à traverser : [rive de départ, rive d'arrivée].
+	var w := main.walk
+	for x in range(-60, 61, 2):
+		for z in range(-60, 61, 2):
+			var a := Vector2(x, z)
+			if not w.ground_ok(a.x, a.y) or w.touches(a, 0.6):
+				continue
+			for dir: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+				for l: float in [5.0, 6.0, 7.0]:
+					var b := a + dir * l
+					var m := a + dir * l * 0.5
+					if w.data.level(m.x, m.y) > IslandData.SEC and w.swimmable(m.x, m.y) and w.floor_at(m.x, m.y) < -100.0 and w.ground_ok(b.x, b.y) and not w.touches(b, 0.6) and w.swim_clear(a, b):
+						var pts := w.find_path(a, b)
+						var long := 0.0
+						for k in range(1, pts.size()):
+							long += pts[k].distance_to(pts[k - 1])
+						if pts.is_empty() or long > l * 2.0:
+							return [a, b]
+	return []
+
+
+func e_nage() -> void:
+	## Acheter la combinaison chez Boréal, traverser la rivière sans pont, plonger, revenir sur la rive avec ses vêtements.
+	await wait(playing, 6.0)
+	Clock.hour = 11.0
+	Jeu.state.songes = 3000
+	var ab := crossing()
+	await check("une riviere a traverser", ab.size() == 2)
+	if ab.is_empty():
+		return
+	var a: Vector2 = ab[0]
+	var b: Vector2 = ab[1]
+	main.player.teleport(a, b - a)
+	main.cam.snap()
+	await pause(0.3)
+	main.player.follow(PackedVector2Array([b]))
+	await pause(1.2)
+	main.player.stop_path()
+	await check("sans combinaison, l'eau arrete", not main.player.swimming and not main.walk.swimmable(main.player.pos2().x, main.player.pos2().y))
+	main._open_panel(BoutiquePanel.new("couture"))
+	await pause(0.5)
+	var p := main.panel as BoutiquePanel
+	p.choose("tenue:combinaison")
+	await pause(0.4)
+	await shot("combinaison_boutique")
+	await press_text("Acheter")
+	await check("combinaison achetee", Plongee.owned())
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	var look: Dictionary = Jeu.state.look.duplicate(true)
+	main.player.teleport(a, b - a)
+	main.cam.dist = 6.0
+	main.cam.snap()
+	await pause(0.3)
+	main.player.go_to(b)
+	await check("elle entre dans l'eau", await wait(func(): return main.player.swimming, 8.0))
+	await pause(0.7)
+	await check("en combinaison", String(main.player.avatar.look.top[0]) == "combinaison" and Jeu.state.look == look)
+	await shot("nage_riviere")
+	main.player.stop_path()
+	main.cam.dist = 3.0
+	main.cam.yaw = atan2(main.player.dir.x, main.player.dir.y) + 0.7
+	main.cam.snap()
+	await pause(0.6)
+	await shot("nage_sur_place")
+	main.player.go_to(b)
+	await pause(0.35)
+	await shot("nage_de_pres")
+	main.cam.dist = 6.0
+	await check("elle traverse", await wait(func(): return main.player.pos2().distance_to(b) < 0.8 and not main.player.swimming, 14.0))
+	await pause(1.6)
+	await check("ses vetements reviennent", main.player.avatar.look.top == look.top)
+	await shot("nage_rive")
+	for sea: bool in [true, false]:
+		var n := -1
+		for k in main.swim._spots:
+			if main.swim._spots[k][0].data.mer == sea:
+				n = k
+		await check("des bulles (%s)" % ("mer" if sea else "douce"), n >= 0)
+		if n < 0:
+			continue
+		var at := main.swim.where(n)
+		main.player.teleport(at + Vector2(0.4, 0.4), Vector2(-1, -1))
+		main.cam.dist = 4.0
+		main.cam.snap()
+		await check("on propose de plonger", await wait(func(): return main.current != null and main.current.kind == "plonge", 4.0))
+		await pause(0.5)
+		await shot("nage_mer" if sea else "nage_douce")
+		await act()
+		await pause(0.75)
+		await shot("plongee_mer" if sea else "plongee_douce")
+		await wait(playing, 8.0)
+		await pause(0.3)
+		await check("bulles fouillees", Jeu.monde.pris.plongee.has(n) and main.swim.where(n) == Vector2.INF and main.player.swimming and not main.player.locked)
+		await shot("plongee_butin")
+	await check("deux plongees au compteur", int(Jeu.state.stats.get("plongees", 0)) == 2 and float(Jeu.state.stats.get("nage", 0)) > 1.0)
+	main.player.teleport(b, a - b)
+	await pause(1.8)
+	await check("a terre", not main.player.swimming and main.player.avatar.look.top == look.top)
+
+
 func e_potager() -> void:
 	## Acheter une parcelle, la poser, semer, arroser, désherber, laisser passer les jours, tout récolter, transformer.
 	await wait(playing, 6.0)
@@ -2150,16 +2252,19 @@ func e_fouille() -> void:
 	await pause(0.3)
 	await shot("trou_de_pres")
 	var h: Interactable = main.digs._holes[k][1]
+	var hushed: Array = main.inter._near(main.player.global_position).filter(func(x: Interactable) -> bool: return x != h)
 	for v: Villager in main.folk.all.values():
-		v.inter.enabled = false              # un passant proposerait « Parler » à la place
+		hushed.append(v.inter)
+	for x: Interactable in hushed:
+		x.enabled = false              # un passant ou une fleur à ses pieds passerait avant le trou
 	main.refresh_action()
 	print("[parcours] devant le trou : ", main.current.label if main.current else "rien")
 	await check("on peut le reboucher", await wait(func(): return main.current == h, 2.0))
 	await act()
 	await pause(0.6)
 	await wait(playing, 6.0)
-	for v: Villager in main.folk.all.values():
-		v.inter.enabled = true
+	for x: Interactable in hushed:
+		x.enabled = true
 	await check("trou rebouche", not main.digs._holes.has(k) and not Jeu.monde.pris.trous.has(str(k)) and not main.walk.blocked(c, 0.1))
 	await pause(0.4)
 	await shot("trou_rebouche")

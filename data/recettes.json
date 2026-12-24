@@ -444,5 +444,13 @@
   "niv": 7,
   "n": 1,
   "lieu": "cuisine"
+ },
+ "soupe_algues": {
+  "mat": {
+   "algue": 3
+  },
+  "niv": 4,
+  "n": 1,
+  "lieu": "cuisine"
  }
 }

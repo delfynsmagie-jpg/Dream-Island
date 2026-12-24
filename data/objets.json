@@ -1329,5 +1329,55 @@
    "main_verte",
    240
   ]
+ },
+ "algue": {
+  "nom": "Algue",
+  "type": "plage",
+  "valeur": 16,
+  "mesh": "algue",
+  "glb": "plongee",
+  "desc": "Elle dansait très bien, juste avant.",
+  "genre": "f"
+ },
+ "oursin": {
+  "nom": "Oursin",
+  "type": "plage",
+  "valeur": 45,
+  "mesh": "oursin",
+  "glb": "plongee",
+  "desc": "Il n'aime pas les câlins, mais il apprécie l'intention.",
+  "genre": "m"
+ },
+ "corail": {
+  "nom": "Corail",
+  "type": "plage",
+  "valeur": 75,
+  "mesh": "corail",
+  "glb": "plongee",
+  "desc": "Une branche tombée toute seule, au fond de l'eau.",
+  "genre": "m"
+ },
+ "perle_mer": {
+  "nom": "Huître à perle",
+  "type": "plage",
+  "valeur": 220,
+  "mesh": "perle_mer",
+  "glb": "plongee",
+  "desc": "Elle gardait un secret tout rond.",
+  "genre": "f"
+ },
+ "soupe_algues": {
+  "nom": "Soupe d'algues",
+  "type": "plat",
+  "valeur": 90,
+  "mesh": "soupe_algues",
+  "glb": "plongee",
+  "desc": "Elle a le goût des vacances sous la pluie.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "patience",
+   240
+  ]
  }
 }

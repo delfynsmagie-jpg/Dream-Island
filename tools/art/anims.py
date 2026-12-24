@@ -376,11 +376,30 @@ def eat(t, T):
     p.arm("Right", 58 * k, -26, 0, 14 + (104 + 6 * w) * k, fold=30 * k); p.arm("Left", 58 * k, -26, 0, 14 + (104 + 6 * w) * k, fold=30 * k); p.add("Head", (6 + 5 * w) * k, 0, 4 * np.sin(PI2 * t * 0.8) * k); p.tail(10, 26 * np.sin(PI2 * t * 1.6) * k); return p
 
 
+def swim(t, T):
+    """Crawl : le corps a plat sur l'eau, la tete relevee."""
+    p = Pose(); ph = t / T; c, s = np.cos(PI2 * ph), np.sin(PI2 * ph)
+    p.add("Hips", 74, 0, 7 * s); p.add("Spine", -4); p.add("Chest", -6, 10 * s, 0); p.add("Head", -46, 6 * s, 0)
+    p.arm("Left", 96 + 78 * c, -26 + 34 * np.maximum(0, s), 0, 14 + 26 * np.maximum(0, s)); p.arm("Right", 96 - 78 * c, -26 + 34 * np.maximum(0, -s), 0, 14 + 26 * np.maximum(0, -s))
+    k = np.sin(3 * PI2 * ph); p.leg("Left", 4 + 15 * k, 8 + 8 * k, 34, 2, 3); p.leg("Right", 4 - 15 * k, 8 - 8 * k, 34, 2, 3)
+    p.hips(0, 0.010 * np.sin(2 * PI2 * ph), 0); p.tail(10, 14 * s); p.ears(10)
+    return p
+
+
+def floating(t, T):
+    """Sur place, debout dans l'eau : les bras balaient, les jambes pedalent."""
+    p = Pose(); ph = t / T; c, s = np.cos(PI2 * ph), np.sin(PI2 * ph)
+    p.add("Spine", 6); p.add("Head", -6, 5 * s, 0); p.hips(0, 0.016 * np.sin(2 * PI2 * ph), 0)
+    p.arm("Left", 34 + 10 * c, 22 + 6 * s, 0, 30 + 12 * c); p.arm("Right", 34 + 10 * c, 22 + 6 * s, 0, 30 + 12 * c)
+    p.leg("Left", 22 + 24 * c, 40 + 18 * s, 14, 4, 4); p.leg("Right", 22 - 24 * c, 40 - 18 * s, 14, 4, 4); p.tail(8, 10 * s)
+    return p
+
+
 CLIPS = {
     # nom : (fonction, duree, images/s)
     "idle-loop": (idle, 3.2, 12), "walk-loop": (walk, 0.60, 30), "run-loop": (run, 0.44, 36), "sit-loop": (sit, 3.6, 12), "sit_ground-loop": (sit_ground, 3.6, 12),
     "dance-loop": (dance, 2.0, 24), "talk-loop": (talk, 2.4, 15), "think-loop": (think, 3.0, 12), "sad-loop": (sad, 3.2, 12), "sleep-loop": (sleep, 4.0, 10),
-    "lookout-loop": (lookout, 5.0, 12), "water-loop": (water, 2.2, 12), "flute-loop": (play_flute, 2.4, 18),
+    "lookout-loop": (lookout, 5.0, 12), "water-loop": (water, 2.2, 12), "flute-loop": (play_flute, 2.4, 18), "swim-loop": (swim, 1.5, 24), "float-loop": (floating, 2.4, 15),
     "wave": (wave, 1.7, 30), "pickup": (pickup, 1.0, 30), "shake": (shake, 1.0, 30), "jump": (jump, 0.72, 30), "happy": (happy, 1.6, 30), "surprise": (surprise, 1.1, 30),
     "give": (give, 1.5, 24), "show": (show, 1.9, 24), "nod": (nod, 1.1, 24), "turn_pose": (turn_pose, 2.4, 24),
     "hack": (hack, 0.80, 30), "dig": (dig, 0.95, 30), "net": (net, 0.75, 30), "cast": (cast, 0.90, 30), "fish-loop": (fish, 3.2, 10), "reel-loop": (reel, 1.2, 20),

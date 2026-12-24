@@ -565,6 +565,18 @@ def tops():
     G["pyjama"] = [garment(pyj, 1900, segs={**SEG_TOP, "LeftUpperLeg": (HIP, KN, 0.024), "RightUpperLeg": (mx(HIP), mx(KN), 0.024)}), ring(0.279, 0.114, 0.098, 0.0075, TRIM),
                    cuff(1, 0.188, 0.0445, 0.0075), cuff(-1, 0.188, 0.0445, 0.0075)] + pc + [button(0, y, z, 0.0095, TRIM) for y, z in ((0.51, 0.088), (0.455, 0.0915), (0.40, 0.0955), (0.345, 0.099))]
 
+    # combinaison de plongee : une seule piece, pres du corps, des poignets aux chevilles
+    def combi(p):
+        d = torso(p, 0.0075, 0.345, 0.520)
+        for s in (1, -1):
+            f = (lambda q: q) if s > 0 else mx
+            d = smin(d, sleeve(p, s, 0.0455, 0.0415, 0.0400, 1, 0.196), 0.022)
+            l = sd_capsule(p, f(HIP + np.array([0.0, 0.006, 0])), f(KN), 0.060, 0.0475)
+            d = smin(d, smax(smin(l, sd_capsule(p, f(KN), f(AN), 0.0475, 0.0415), 0.014), F32(0.062) - p[:, 1], 0.006), 0.014)
+        d = smax(d, -np.maximum(sd_box(p, (0, 0.13, 0), (0.0035, 0.135, 0.2), 0.0), -10), 0.010)
+        return neck_hole(p, d, 0.052, 0.606)
+    G["combi"] = [garment(combi, 2300, segs={**SEG_TOP, **SEG_BOT}, legs=True), ring(0.592, 0.053, 0.051, 0.0115, TRIM, 0.003, tilt=-0.010), cuff(1, 0.192, 0.0385, 0.0070), cuff(-1, 0.192, 0.0385, 0.0070)] + [leg_ring(s, 0.066, 0.0435, 0.0070) for s in (1, -1)] + [ring(0.405, 0.0995, 0.0845, 0.0080, LIGHT)] + [button(0, 0.560 - 0.0125 * i, 0.0755 + 0.0085 * min(1, i / 5), 0.0058, TRIM) for i in range(11)]
+
     # robe d'ete
     def robe(p):
         d = torso(p, 0.006, 0.40, 0.518, r0=0.086)

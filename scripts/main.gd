@@ -36,6 +36,7 @@ var folk: Habitants
 var residents: Residents
 var wheels: Vehicules
 var garden: Potager
+var swim: Plongee
 var fishing: Peche
 var bugs: Insectes
 var digs: Fouilles
@@ -217,6 +218,7 @@ func _build_systems() -> void:
 	residents = Residents.new()
 	wheels = Vehicules.new()
 	garden = Potager.new()
+	swim = Plongee.new()
 	fishing = Peche.new()
 	bugs = Insectes.new()
 	digs = Fouilles.new()
@@ -237,7 +239,7 @@ func _build_systems() -> void:
 	var wood := Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood, works]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, town, guide, wheels, wood, works]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)

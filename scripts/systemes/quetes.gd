@@ -240,6 +240,12 @@ static func step_needs(k: String) -> Array:
 			return Besoins.rows(Plans.TRAVAUX[2])
 		"maison_voisin":
 			return Besoins.rows(Plans.MAISONS[0])
+		"combinaison":
+			return Besoins.rows({"prix": int(Db.wardrobe_item(Plongee.SUIT).prix)})
+		"nager":
+			return [_count("nage", "nager", "Mètres à la nage", int(Jeu.state.stats.get("nage", 0)), 60)]
+		"plonger":
+			return [_count("plongees", "goutte", "Plongées", int(Jeu.state.stats.get("plongees", 0)), 3)]
 		"parcelle":
 			var out := Besoins.rows({"niv": int(Db.cles.potager)})
 			if Jeu.open("potager") and Jeu.stock.keys().filter(Potager.is_plot).is_empty():

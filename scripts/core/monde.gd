@@ -3,7 +3,7 @@ extends RefCounted
 ## Contenu d'une île : ce qui pousse, ce qui est posé, ce qui a été construit.
 ## Uniquement des données simples : la même île peut être enregistrée, envoyée à un ami ou vérifiée par un serveur.
 
-const PRIS := {"fleurs": {}, "rivage": [], "trouvailles": [], "champignons": [], "fruits": {}, "bois": {}, "rochers": {}, "buissons": {}, "fouilles": [], "trous": {}}
+const PRIS := {"fleurs": {}, "rivage": [], "trouvailles": [], "champignons": [], "fruits": {}, "bois": {}, "rochers": {}, "buissons": {}, "fouilles": [], "trous": {}, "plongee": []}
 
 ## mobilier présent au premier matin : objet, x, z, angle
 const MOBILIER := [

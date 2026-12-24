@@ -7,7 +7,7 @@ extends RefCounted
 const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs"]
 const CELLS := ["chemins", "relief", "eau"]
 const MARKS := ["fleurs", "fruits", "bois", "rochers", "buissons"]     ## ramassage du jour : élément -> nombre
-const SLOTS := ["rivage", "trouvailles", "champignons", "fouilles"]    ## ramassage du jour : liste d'emplacements
+const SLOTS := ["rivage", "trouvailles", "champignons", "fouilles", "plongee"]    ## ramassage du jour : liste d'emplacements
 const KINDS := {"arbres": ["pommier", "cerisier", "sapin", "palmier", "poirier", "oranger", "pecher", "citronnier"], "buissons": ["buisson", "buisson_baies", "buisson_fleuri"], "rochers": ["rocher1", "rocher2", "rocher3"]}
 const SIZE_MAX := 24000              ## éléments dans une rustine
 

@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.8.2 (demandes du 24 décembre, sauf la combinaison de plongée), 24 décembre 2026.
+Version : 0.8.3 (demandes du 24 décembre au matin ; le multijoueur séparé et l'île créative suivent), 24 décembre 2026.
 
 ## Avancement
 
@@ -256,7 +256,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 ## Prochaines étapes
 
-0. Combinaison de plongée : nager, traverser les rivières, ramasser au fond de l'eau (demande du 24 décembre, pas commencée).
+0. Multijoueur à part du solo, quêtes et succès partagés par l'île, île créative vide où tout est débloqué (demandes du 24 décembre, en cours).
 
 1. Par le propriétaire : mises à jour automatiques (`docs/MISES_A_JOUR.md`) ; essai sur de vrais téléphones, dont le multijoueur à deux sur le même Wi-Fi ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
 2. Selon ces essais : réglages de fluidité, puis langues, iPhone ou nouveautés.

@@ -1277,6 +1277,58 @@ func t_missions() -> void:
 	m.free()
 
 
+func t_nage() -> void:
+	## La carte de nage : les bulles du jour sont toutes joignables, la rivière se traverse, et sans combinaison rien ne change.
+	var d := IslandData.load_default()
+	var w := WalkMap.new()
+	w.setup(d)
+	for s in 12:
+		var l := Plongee.spots(w, 100 + s, 3 + s)
+		var sea := l.filter(func(x: Array) -> bool: return x[2]).size()
+		check("bulles du jour %d : %d dont %d en mer" % [s, l.size(), sea], l.size() == Plongee.PER_DAY and sea >= 6 and l.size() - sea >= 3)
+	# le haut des cascades : pas une bulle à moins d'un mètre et demi du vide
+	var edge := 0
+	for s in 12:
+		for x: Array in Plongee.spots(w, 100 + s, 3 + s):
+			if not x[2]:
+				for a in 24:
+					var q: Vector2 = x[1] + Vector2.from_angle(a * TAU / 24.0) * 1.5
+					if d.height(q.x, q.y) < d.level(x[1].x, x[1].y) - 0.8 and d.level(q.x, q.y) != d.level(x[1].x, x[1].y):
+						edge += 1
+	check("aucune bulle au bord du vide (%d)" % edge, edge == 0)
+	check("deux jours, deux tirages", Plongee.spots(w, 100, 3)[0][1] != Plongee.spots(w, 100, 4)[0][1])
+	check("meme jour, memes bulles", Plongee.spots(w, 100, 3) == Plongee.spots(w, 100, 3))
+	for t: Array in [Plongee.SEA, Plongee.FRESH]:
+		check("trouvailles connues", t.all(func(x: Array) -> bool: return Db.items.has(x[0])))
+	# au hasard dans l'eau, puis tout droit : jamais dans la falaise, jamais au large, jamais coincé plus haut que la berge
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	var bad := 0
+	var out := 0
+	var runs := 0
+	while runs < 300:
+		var p := Vector2(rng.randf_range(-70, 70), rng.randf_range(-70, 70))
+		if not w.swimmable(p.x, p.y) or w.touches(p, 0.2):
+			continue
+		runs += 1
+		var dir := Vector2.from_angle(rng.randf() * TAU)
+		var wet := true
+		for k in 400:
+			var q := w.swim(p, dir * 0.12, 0.2, wet)
+			if q == p:
+				dir = dir.rotated(rng.randf_range(1.0, 5.0))
+			elif absf(w.swim_height(q, wet) - w.swim_height(p, wet)) > 0.42 or not (w.swimmable(q.x, q.y) or w._swim_ok(q.x, q.y)):
+				bad += 1
+			p = q
+			var now := w.swimmable(p.x, p.y) and (wet or w.floor_at(p.x, p.y) < -100.0)
+			if not now and w.ground_ok(p.x, p.y):
+				out += 1
+				break
+			wet = now
+	check("nageurs perdus : %d" % bad, bad == 0)
+	check("on ressort de l'eau (%d sur %d)" % [out, runs], out > 60)
+
+
 func t_potager() -> void:
 	for c in Db.cultures:
 		check("culture %s : graine et recolte" % c, Db.items.has("graine_" + c) and Db.items.has(c) and Db.items["graine_" + c].culture == c)
@@ -1602,12 +1654,14 @@ func t_vitrines() -> void:
 	for shop: String in ["boutique", "couture", "port", "cafe"]:
 		var seen := {}
 		for d in range(1, 60):
-			var kind := func(x: Dictionary) -> bool: return not String(x.id).begins_with("style:") and x.id not in ["perle_reve", "coquillage_nacre", "bois_flotte", "bouteille", "poire", "orange", "peche", "citron", "cerise", "fraise"] and (String(x.id).contains(":") or Db.items[x.id].get("cat", "") != "saison")
+			var kind := func(x: Dictionary) -> bool: return not String(x.id).begins_with("style:") and x.id not in ["perle_reve", "coquillage_nacre", "bois_flotte", "bouteille", "poire", "orange", "peche", "citron", "cerise", "fraise", "tenue:combinaison"] and (String(x.id).contains(":") or Db.items[x.id].get("cat", "") != "saison")
 			var a: Array = Commerce.stock(shop, d, 30, "ete", 7).filter(kind).map(func(x: Dictionary) -> String: return x.id)
 			var b: Array = Commerce.stock(shop, d + 1, 30, "ete", 7).filter(kind).map(func(x: Dictionary) -> String: return x.id)
 			check("%s, jour %d : rien de la veille" % [shop, d], a.size() >= 6 and not a.any(func(id: String) -> bool: return id in b))
 			for id: String in a:
 				seen[id] = true
+			if shop == "couture":
+				check("jour %d : la combinaison est en vitrine" % d, Commerce.stock(shop, d, 1, "ete", 7).any(func(x: Dictionary) -> bool: return x.id == "tenue:combinaison"))
 		print("%s : %d articles differents en deux mois" % [shop, seen.size()])
 
 

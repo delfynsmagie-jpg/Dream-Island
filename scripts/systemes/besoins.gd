@@ -140,6 +140,8 @@ static func where(id: String) -> String:
 		"legume":
 			return "sème et récolte au potager"
 		"plage":
+			if id in ["algue", "oursin", "corail", "perle_mer"]:
+				return "plonge là où l'eau fait des bulles, avec une combinaison"
 			return "sur la plage, au bord de l'eau"
 		"fleur":
 			return "cueille-les dans l'herbe"

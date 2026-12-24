@@ -189,7 +189,7 @@ func _floating(dt: float) -> void:
 			if seat.is_empty():
 				bad = v.global_position.y > floor_ + 0.30 or v.rig.base_loop == "sit"
 			elif seat.has("inter"):
-				bad = (seat.inter as Interactable).data.has("parti") or not (seat.inter as Interactable).enabled
+				bad = Voisin._gone(seat.inter)     # un siège occupé est « fermé » aux autres : c'est normal
 		_up[id] = float(_up.get(id, 0.0)) + dt if bad else 0.0
 		if _up[id] > 4.0:
 			ko += 1

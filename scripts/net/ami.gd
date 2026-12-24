@@ -29,6 +29,7 @@ var aside := false:                  ## il passait devant la caméra pendant un 
 var _buf: Array = []                 ## [instant, place, angle]
 var _t := 0.0
 var _turn := 0.0
+var _suit := false                   ## il nage : on le voit en combinaison
 
 
 func setup(who: int, name_: String, l: Dictionary) -> void:
@@ -143,6 +144,13 @@ func _animate(delta: float) -> void:
 	var pose: String = state.pose
 	if etat & Etat.ASSIS or pose in ["sit", "sit_ground", "sleep"]:
 		avatar.play_loop(pose, 0.2)
+		return
+	var wet: bool = pose in ["swim", "float"]
+	if wet != _suit:
+		_suit = wet
+		avatar.apply_look(Plongee.suit(look) if wet else look)
+	if wet:
+		avatar.play_loop(pose, 0.25)
 		return
 	if speed > 0.22:
 		if avatar.in_action():

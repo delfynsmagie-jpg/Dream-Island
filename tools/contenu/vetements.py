@@ -59,6 +59,10 @@ add("bob", "hat", "Bob", "Été", "hat_bob", 260, "L'ombre idéale, format de po
 add("lunettes_coeur", "glasses", "Lunettes cœur", "Fantaisie", "acc_lunettes_coeur", 300, "Tout devient un peu plus tendre.", [c("#F2566B", "#FFFFFF", "#FFFFFF"), c("#F2C14E", "#FFFFFF", "#FFFFFF"), c("#8F7EE6", "#FFFFFF", "#FFFFFF")], scale=1.0)
 add("ailes_fee", "bag", "Ailes de libellule", "Fantaisie", "dos_ailes", 1800, "Elles ne volent pas, mais elles y pensent.", [c("#BFE8F2", "#8F7EE6", "#FFFFFF", "etoiles", "#FFFFFF"), c("#FBD3E0", "#F2566B", "#FFFFFF", "etoiles", "#FFFFFF"), c("#FFF1B8", "#F2A03D", "#FFFFFF", "etoiles", "#FFFFFF")])
 
+# --- plongée : toujours en vitrine
+add("combinaison", "top", "Combinaison de plongée", "Sport", "top_combi", 600, "Avec elle, on nage, on traverse les rivières et on plonge là où l'eau fait des bulles. Elle s'enfile toute seule dès que l'eau devient profonde.",
+    [c("#2F5E8C", "#FFD166", "#8CC4F4"), c("#C2504A", "#FFF6E8", "#FFD9CE"), c("#2F7F78", "#FFB25F", "#BFE8DC"), c("#51407F", "#F7C1D0", "#D9CEF5"), c("#3B3B4C", "#6CC9AD", "#C9C9D8")], covers_bottom=True, plongee=True)
+
 # --- la grande collection (0.8.2) : quatre palettes par famille, un motif, une coupe
 PAL = {
     "doux": [("#F7C1D0", "#FFFFFF", "#F2566B"), ("#BFE0F5", "#FFFFFF", "#4F86C6"), ("#CDE8C6", "#FFFFFF", "#4F9258"), ("#E3D3F7", "#FFFFFF", "#8F7EE6")],
