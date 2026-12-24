@@ -7,7 +7,7 @@ extends RefCounted
 ## bâtiment -> [x, z, angle] voulus
 const PLACES := {
 	"mairie": [-2.5, -2.75, 0.0], "jardinerie": [-16.4, 8.7, 0.0], "boutique": [-4.4, 8.7, 0.0], "couture": [-16.6, 18.8, 0.0], "cafe": [-4.4, 18.8, 0.0],
-	"port": [-4.6, 27.9, 270.0], "atelier": [-27.4, 0.0, 22.5], "salle_fetes": [28.6, 0.0, 0.0], "loisirs": [36.2, 0.0, 0.0], "garage": [44.0, -2.2, 0.0],
+	"port": [-4.6, 27.9, 270.0], "atelier": [-27.4, 0.0, 22.5], "salle_fetes": [28.6, 0.0, 0.0], "loisirs": [36.9, 0.0, 0.0], "garage": [45.0, -2.2, 0.0],
 	"kiosque": [44.0, 6.0, 0.0], "musee": [25.6, 12.2, 0.0], "bibliotheque": [34.6, 12.9, 0.0], "gare": [14.0, -28.6, 0.0],
 }
 const PLAN := 2                      ## numéro du plan du village ; « 1 » dans une partie commencée avant les rues, « 0 » : à ranger

@@ -22,16 +22,16 @@ var coast: PackedByteArray     ## distance au rivage en décimètres, vers l'int
 
 
 func frozen() -> IslandData:
-	## Copie figée, à lire depuis un autre cœur. Les tableaux ne sont recopiés que si quelqu'un y écrit entre-temps.
+	## Copie figée, à lire depuis un autre cœur. De vraies copies : deux noms pour le même tableau verraient les mêmes changements.
 	var d := IslandData.new()
 	d.layout = layout
 	d.size = size
 	d.step = step
 	d.n = n
-	d.heights = heights
-	d.zones = zones
-	d.water = water
-	d.flow = flow
+	d.heights = heights.duplicate()
+	d.zones = zones.duplicate()
+	d.water = water.duplicate()
+	d.flow = flow.duplicate()
 	d.coast = coast
 	return d
 

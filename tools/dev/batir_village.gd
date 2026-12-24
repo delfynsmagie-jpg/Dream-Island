@@ -247,9 +247,22 @@ func _put(item: String, p: Vector2, r: float, v := 0, slack := 0.8) -> bool:
 				if Vector2(Jeu.monde.fleurs[id].x, Jeu.monde.fleurs[id].z).distance_to(c) < 0.6:
 					na.take_away("fleur", id)
 					Jeu.monde.fleurs.erase(id)
-			po.put(Monde.poser(Jeu.monde.poses, Jeu.monde, item, c.x, c.y, r, v))
+			var id := Monde.poser(Jeu.monde.poses, Jeu.monde, item, c.x, c.y, r, v)
+			po.put(id)
+			if _squeezes(c):                 # trop près d'un mur : le bâtiment lui-même serait à l'étroit
+				po.take_away(id)
+				po.store.erase(id)
+				continue
 			return true
 	print("SANS PLACE %s (%.1f, %.1f)" % [item, p.x, p.y])
+	return false
+
+
+func _squeezes(c: Vector2) -> bool:
+	for b: String in Jeu.monde.batiments:
+		var o: Dictionary = Jeu.monde.batiments[b]
+		if b != "maison" and Vector2(o.x, o.z).distance_to(c) < 6.5 and batiments.check(b, o.x, o.z, o.r, b).contains("gêne"):
+			return true
 	return false
 
 
@@ -266,7 +279,7 @@ func _off_road(item: String, c: Vector2, r: float) -> bool:
 func _furnish() -> void:
 	# la place du village
 	_put("fontaine", Vector2(-5.0, 3.9), 0.0)
-	for q: Array in [["banc", -7.6, 5.3, 180.0], ["banc", -2.4, 5.3, 180.0], ["jardiniere", -12.6, 5.35, 0.0], ["jardiniere", -3.9, 5.45, 0.0], ["horloge_place", -1.0, 2.0, 0.0], ["reverbere", -13.7, 5.2, 0.0], ["reverbere", -0.9, 5.2, 0.0], ["reverbere", -7.4, 0.9, 0.0]]:
+	for q: Array in [["banc", -7.6, 5.3, 180.0], ["banc", -2.4, 5.3, 180.0], ["jardiniere", -12.6, 5.35, 0.0], ["jardiniere", -3.9, 5.45, 0.0], ["horloge_place", -1.0, 2.0, 0.0], ["reverbere", -13.7, 5.2, 0.0], ["reverbere", -0.9, 5.2, 0.0], ["reverbere", -7.2, -0.8, 0.0]]:
 		_put(q[0], Vector2(q[1], q[2]), q[3])
 	# la place du kiosque
 	for k in 6:
@@ -279,7 +292,7 @@ func _furnish() -> void:
 			continue
 		var o: Dictionary = Jeu.monde.batiments[b]
 		for s: float in [-1.0, 1.0]:
-			var q := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s * (Batiments.half_of(b).x - 0.55), Batiments.half_of(b).y + 0.42)
+			var q := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s * (Batiments.half_of(b).x - 0.55), Batiments.half_of(b).y + 0.52)
 			_put("jardiniere", q, float(o.r), 0, 0.2)
 	# des réverbères de part et d'autre, en quinconce
 	for l: Array in lignes:

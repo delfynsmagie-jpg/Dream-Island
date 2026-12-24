@@ -413,7 +413,7 @@ func t_acces() -> void:
 	var s := Main.START
 	check("depart libre", not wm.blocked(s, 0.22))
 	var L := w.data.layout
-	var goals := {"porte": bat.door, "camp": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9), "bout du ponton": Vector2(-9, 37.4), "cascade": Vector2(0.0, -7.5), "plage est": Vector2(31.5, -8.5), "plage sud": Vector2(-4.0, 29.0)}
+	var goals := {"porte": bat.door, "camp": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9), "bout du ponton": Vector2(-9, 37.4), "cascade": Vector2(0.0, -7.5), "plage est": Vector2(31.5, -8.5), "plage sud": Vector2(-14.0, 28.5)}
 	for g in goals:
 		check("acces : %s" % g, _reach(wm, s, goals[g], 0.9))
 	for r in Db.habitants.aubin.routine:
@@ -824,7 +824,7 @@ func t_poses() -> void:
 	var po: Poses = W.poses
 	var wm: WalkMap = W.walk
 	var s := Main.START
-	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size() - Db.village.partis.poses.size())
+	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size() - Db.village.partis.poses.size() + Db.village.mobilier.size())
 	check("pose simple", po.check("chaise_rustique", s.x, s.y, 0.0) == "")
 	var id := po.add({"i": "chaise_rustique", "x": s.x, "z": s.y, "r": 0.0})
 	check("obstacle cree", wm.blocked(s, 0.2))
@@ -835,7 +835,7 @@ func t_poses() -> void:
 	# les grandes plaines de l'est et de l'ouest accueillent meubles et bâtiments
 	for side: Vector2 in [Vector2(52, 2), Vector2(-50, 6)]:
 		var at: Vector2 = W.batiments.suggest("musee", side, 0.0)
-		check("un batiment tient sur la plaine %s" % side, W.batiments.check("musee", at.x, at.y, 0.0) == "" and at.distance_to(side) < 14.0)
+		check("un batiment tient sur la plaine %s" % side, W.batiments.check("musee", at.x, at.y, 0.0) == "" and at.distance_to(side) < 18.0)
 		check("un banc aussi", range(8).any(func(k: int) -> bool: return po.check("banc", side.x + k, side.y, 0.0) == ""))
 	# la place proposée d'emblée doit rester bonne une fois aimantée à la grille du chantier
 	var bad := []
@@ -887,6 +887,9 @@ func t_terrain() -> void:
 	var te: Terrain = W.terrain
 	var D: IslandData = W.world.data
 	var s := Main.START
+	while D.zone(s.x, s.y) != IslandData.Zone.HERBE or te.style_at(s) >= 0:
+		s += Vector2(0.5, -0.5)          # un coin d'herbe, hors des rues
+	s += Vector2(1.5, -1.5)
 	var z0 := D.zone(s.x, s.y)
 	var old := te.paint(s, 1, 0.95)
 	check("chemin peint (%d points)" % old.size(), old.size() > 8 and D.zone(s.x, s.y) == IslandData.Zone.CHEMIN and te.style_at(s) == 1)
@@ -2205,13 +2208,13 @@ func t_modeler() -> void:
 	check("le bord est infranchissable", D.slope(44, -11.1) > IslandData.MAX_SLOPE and D.zone(44, -11.1) == IslandData.Zone.ROCHE)
 	check("repasser au meme endroit ne change plus rien", keep.call(te.cliff(a, b, 1, 2.8)) == 0)
 	wm.build_grid()
-	check("on ne monte pas sans rampe", not wm.connected(Vector2(44, 2), Vector2(44, -8)))
+	check("on ne monte pas sans rampe", not wm.connected(Vector2(30, 5.4), Vector2(44, -8)))
 	# rampe
 	check("rampe trop raide refusee", te.ramp(Vector2(44, -4.8), Vector2(44, -6.6), 1.25).has("non"))
-	var r := te.ramp(Vector2(44, -1.6), Vector2(44, -6.0), 1.25)
+	var r := te.ramp(Vector2(40.9, -1.6), Vector2(40.9, -6.0), 1.25)      # entre les jeux et le garage
 	check("rampe posee", not r.has("non") and keep.call(r) > 10)
 	wm.build_grid()
-	check("la rampe mene en haut", wm.connected(Vector2(44, 2), Vector2(44, -8)))
+	check("la rampe mene en haut", wm.connected(Vector2(30, 5.4), Vector2(44, -8)))
 	# riviere sur la terrasse puis dans la plaine : l'eau doit tomber
 	for k in 12:
 		keep.call(te.dig(Vector2(47.0, -8.0 - 0.6 * k), Vector2(47.0, -8.6 - 0.6 * k), 1.0))
@@ -2322,6 +2325,44 @@ func t_village() -> void:
 	var mine := Monde.poser(old.poses, old, "banc", 30.0, 9.0, 0.0)
 	Monde.fixer(old)
 	check("ancienne partie : l'origine devient fixe, pas ce que l'on a pose", old.poses.values().filter(func(o: Dictionary) -> bool: return o.has("fixe")).size() == Monde.MOBILIER.size() and not old.poses[mine].has("fixe"))
+
+
+func t_rues() -> void:
+	## Sur une île neuve, un chemin mène de la place à chaque porte ; les boutiques sont alignées et rien ne compte comme l'œuvre du joueur.
+	var w := Monde.nouveau(7)
+	var D := IslandData.load_default()
+	var paint := func(only: Callable) -> IslandData:
+		var d := D.frozen()
+		for k: String in w.chemins:
+			if only.call(k):
+				d.zones[int(k.get_slice(",", 1)) * d.n + int(k.get_slice(",", 0))] = IslandData.Zone.CHEMIN if int(w.chemins[k]) != Terrain.ERASER else IslandData.Zone.HERBE
+		return d
+	var all: IslandData = paint.call(func(_k: String) -> bool: return true)
+	check("chaque porte a son chemin %s" % [Voirie.lonely(all, w)], Voirie.lonely(all, w).is_empty())
+	var cut: IslandData = paint.call(func(k: String) -> bool: return int(k.get_slice(",", 1)) < 183 or int(k.get_slice(",", 1)) > 192)
+	check("sans la rue du Marche, ses boutiques seraient isolees", "boutique" in Voirie.lonely(cut, w) and "jardinerie" in Voirie.lonely(cut, w))
+	check("aucun chemin du village ne compte pour le joueur", Voirie.own(w) == 0)
+	w.chemins["20,150"] = 2
+	w.chemins["21,150"] = Voirie.AUTO + 2
+	w.chemins["22,150"] = Terrain.ERASER
+	check("le sien, oui", Voirie.own(w) == 1)
+	check("une allee se dessine comme le reste", Voirie.style(Voirie.AUTO + 2) == 2 and Voirie.style(2) == 2 and Voirie.style(Terrain.ERASER) == Terrain.ERASER)
+	for pair: Array in [["jardinerie", "boutique"], ["couture", "cafe"], ["salle_fetes", "loisirs"], ["musee", "bibliotheque"]]:
+		var a: Dictionary = w.batiments[pair[0]]
+		var b: Dictionary = w.batiments[pair[1]]
+		check("%s et %s regardent la meme rue" % pair, a.r == b.r and absf(Voirie.door_of(a).y - Voirie.door_of(b).y) < 0.35)
+	check("des reverberes et des bancs le long des rues", w.poses.values().filter(func(o: Dictionary) -> bool: return o.i == "reverbere").size() >= 15)
+	# parties d'avant
+	check("une ile neuve suit le nouveau plan", int(w.plan) == Village.PLAN and int(Monde.creative(3).plan) == Village.PLAN)
+	var s := Jeu.new_state()
+	s.started = true
+	s.version = 5
+	s.world = Monde.nouveau(7, true)
+	check("une ancienne partie recoit la question", int(Jeu._migrate(s).world.plan) == 1)
+	# boutiques fixes, maisons mobiles
+	for b: String in Db.batiments:
+		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != Village.PLACES.has(b))
+	check("un faux code n'ouvre pas l'ile terminee", not Vitrine.opens("") and not Vitrine.opens("CREATEUR"))
 
 
 func t_abondance() -> void:

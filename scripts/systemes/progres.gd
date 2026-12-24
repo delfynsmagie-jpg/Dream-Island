@@ -284,13 +284,17 @@ static func reputation() -> Dictionary:
 	## Note du village : {points, etoiles, conseil}. Elle regarde l'île, pas le temps passé dessus.
 	var w: Dictionary = Jeu.home
 	var decor := {}
+	var placed := 0
 	for p: Dictionary in w.poses.values():
+		if p.has("fixe"):
+			continue                     # le mobilier des rues était là avant le joueur
+		placed += 1
 		decor[p.i] = int(decor.get(p.i, 0)) + 1
 	var kinds := decor.size()
 	var parts := {
 		"batiments": mini(130, 10 + Guide.houses() * 24),
 		"habitants": mini(100, 10 + Residents.count() * 18),
-		"decor": mini(120, w.poses.size()) + mini(60, kinds * 2),
+		"decor": mini(120, placed) + mini(60, kinds * 2),
 		"nature": mini(60, w.fleurs.size() / 5) + mini(40, w.arbres.size() / 3),
 		"chemins": mini(50, Voirie.own(w) / 12) + mini(20, w.ponts.size() * 10),
 		"amitie": mini(100, Db.habitants.keys().reduce(func(a: int, h: String) -> int: return a + Jeu.hearts(h), 0) * 2),
