@@ -369,9 +369,48 @@ def hair_styles():
         return d
     H["ras"] = (ras, 900)
 
+    # ------------------------------------------------------------------ quatre coupes folles, au salon de Belle-Etoile seulement
+    def crete(p):
+        d = cap(p, 0.010, 0.955, 0.150, (0.52, 0.854), 0.010)
+        for k, (ph, L) in enumerate(((58, .150), (78, .190), (100, .205), (122, .190), (144, .165), (166, .125))):
+            f_ = np.radians(ph); a = HC + HR * np.array([0, np.sin(f_), np.cos(f_)]); n = np.array([0, np.sin(f_), np.cos(f_) * 0.75]); n /= np.linalg.norm(n); w = 0.012 * (1 if k % 2 else -1)
+            d = smin(d, sd_tube(p * _pp((1.25, 1, 1)), [a - n * 0.02, a + n * L * 0.5 + np.array([w, 0, 0]), a + n * L + np.array([w * 1.6, 0.012, -0.034])], [0.058, 0.052, 0.006], 8) / 1.25, 0.012)
+        return d
+    H["crete"] = (crete, 1900)
+
+    def palmier(p):
+        d = cap(p, 0.016)
+        d = smin(d, fringe(p, [(-44, -56, 0.875, 0.036), (-24, -34, 0.90, 0.040), (0, -8, 0.915, 0.043), (22, 18, 0.905, 0.041), (42, 52, 0.878, 0.037)]), 0.010)
+        d = smin(d, sd_tube(p, [(0, 1.020, -0.030), (0, 1.095, -0.036), (0, 1.140, -0.040)], [0.046, 0.032, 0.040], 7), 0.014)
+        for k in range(7):
+            q = k * 2 * np.pi / 7 + 0.3; u = np.array([np.sin(q), 0, np.cos(q)]); o = np.array([0, 1.140, -0.040])
+            d = smin(d, sd_tube(p, [o, o + u * 0.070 + [0, 0.062, 0], o + u * 0.150 + [0, 0.030, 0], o + u * 0.185 + [0, -0.060, 0]], [0.026, 0.036, 0.030, 0.005], 10), 0.008)
+        return d
+    H["palmier"] = (palmier, 2400)
+
+    def lion(p):
+        d = cap(p, 0.022)
+        d = smin(d, fringe(p, [(-20, -58, 0.90, 0.044), (-8, -34, 0.945, 0.046), (6, 8, 0.965, 0.046), (16, 42, 0.940, 0.046), (26, 62, 0.895, 0.044)]), 0.012)
+        for ph, n, L, r in ((34, 9, .125, .056), (6, 10, .145, .058), (-24, 9, .130, .054)):
+            for k in range(n):
+                t = -150 + 300 * (k + 0.5) / n + 180
+                if abs((t + 180) % 360 - 180) < 52: continue
+                a = on_head(t, ph, -0.006); n_ = a - HC; n_ /= np.linalg.norm(n_); d = smin(d, lock(p, [a, a + n_ * L * 0.55 + np.array([0, 0.010, 0]), a + n_ * L + np.array([0, -0.046, -0.010])], r, (0.95, 1.0, 0.80, 0.46, 0.06)), 0.014)
+        return d
+    H["lion"] = (lion, 2700)
+
+    def couettes(p):
+        d = cap(p, 0.016)
+        d = smin(d, fringe(p, [(-4, -46, 0.880, 0.040), (-2, -26, 0.905, 0.042), (4, 26, 0.905, 0.042), (6, 46, 0.880, 0.040), (-8, -62, 0.840, 0.034), (8, 62, 0.840, 0.034)]), 0.010)
+        for s in (1, -1):
+            d = smin(d, sd_tube(p, [(0.176 * s, 0.985, -0.050), (0.262 * s, 1.030, -0.060), (0.335 * s, 0.930, -0.050), (0.318 * s, 0.780, -0.010), (0.262 * s, 0.665, 0.028)], [0.026, 0.056, 0.066, 0.052, 0.006], 15), 0.010)
+            d = smin(d, sd_tube(p, [(0.182 * s, 0.990, -0.060), (0.268 * s, 1.005, -0.110), (0.310 * s, 0.880, -0.105), (0.272 * s, 0.742, -0.060)], [0.02, 0.042, 0.042, 0.006], 10), 0.008)
+        return d
+    H["couettes"] = (couettes, 2500)
+
     out = {}
     for name, (fn, tris) in H.items():
-        m = sdf_mesh(fn, (-0.36, 0.40, -0.42), (0.36, 1.26, 0.30), 0.0085, tris, "hair", (1, 1, 1), ao=0.05)
+        m = sdf_mesh(fn, (-0.42, 0.40, -0.42), (0.42, 1.30, 0.30), 0.0085, tris, "hair", (1, 1, 1), ao=0.05)
         # degrade : racines plus sombres, pointes plus claires (canal rouge)
         m.c[:, 0] = np.clip(smoothstep(0.55, 1.12, m.v[:, 1]), 0, 1)
         m.uv = np.stack([m.v[:, 0], m.v[:, 1]], 1)
@@ -886,8 +925,9 @@ def join(ms):
     return [merge(v, k) for k, v in by.items()]
 
 
-def main():
+def main(tete_seule=False):
     g = GLB()
+    if tete_seule: return head(g, {})
     sk, base = g.skeleton(RIG)
     stats = {}
 
@@ -907,7 +947,10 @@ def main():
     cover["bottom_jupe"][1] = cover["top_robe"][1] = 0.55                         # une jupe cache le haut des jambes sans les suivre
     json.dump(cover, open(os.path.join(OUT, "..", "..", "data", "couvertures.json"), "w"), indent=1)
 
-    g = GLB()
+    head(GLB(), stats)
+
+
+def head(g, stats):
     off = -np.array([0, 0.625, 0])  # reference de modelisation de la tete
     parts = {"head": head_mesh()}
     parts.update(hair_styles())
@@ -923,4 +966,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main("tete" in sys.argv)

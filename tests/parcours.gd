@@ -368,7 +368,7 @@ func e_creation() -> void:
 	await pause(0.3)
 	cases = c._list.find_children("*", "Case", true, false)
 	await tap(cases[5].get_global_transform() * (cases[5].size * 0.5))
-	await tap(cases[Db.wardrobe.hair.size() + 4].get_global_transform() * (cases[14].size * 0.5))
+	await tap(cases[Db.wardrobe.hair.filter(func(h: Dictionary) -> bool: return not h.has("salon")).size() + 4].get_global_transform() * (cases[14].size * 0.5))
 	await pause(1.2)
 	await shot("creation_cheveux")
 	await check("coiffure et couleur modifiables", c.look.hair == 5 and c.look.hair_color == 4)

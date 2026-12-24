@@ -339,8 +339,21 @@ def wind(dur=16):
     n = int((dur + 1.5) * SR); t = np.arange(n) / SR; g = 0.55 + 0.25 * np.sin(2 * np.pi * t / 7.7) + 0.20 * np.sin(2 * np.pi * t / 3.1 + 1.0); x = bp(rng.normal(size=(n, 2)), 180, 900, 1) * g[:, None] + bp(rng.normal(size=(n, 2)), 700, 2200, 1) * (g ** 2)[:, None] * 0.25; return norm(loopable(x), 0.5)
 
 
+def sfx_ville():
+    """La ville : la corne du paquebot, la note des cloches d'Octave (une seule, jouee plus ou moins haut), le carillon de la tour."""
+    n = int(3.2 * SR); t = np.arange(n) / SR; x = np.zeros(n)
+    for m, a in ((41, 1.0), (46, 0.8), (50, 0.55)):                             # trois tuyaux graves qui s'accordent
+        for d in (-0.05, 0.05): ph = 2 * np.pi * f(m + d) * t * (1 - 0.006 * np.exp(-t * 5)); x += a * sum(np.sin(h * ph) / h ** 1.15 for h in range(1, 10))
+    e = np.clip(t / 0.22, 0, 1) * np.clip((2.3 - t) / 0.55, 0, 1) ** 1.5; x = lp(x * e, 900) + 0.10 * bp(rng.normal(size=n), 300, 1800) * e
+    M = Mix(3.2); M.add(x, 0.0, 0.5, 0.0, 0.75); corne = norm(M.render(1.8, False, 0.7), 0.62)
+    M = Mix(1.7); M.add(musicbox(72, 1.6, 1.0), 0.0, 0.6, 0.0, 0.3); M.add(kalimba(72, 1.4, 0.8), 0.0, 0.4, 0.0, 0.3); car = norm(M.render(0.4, False, 0.5), 0.6)
+    return {"corne": corne, "carillon": car, "cloches": bell_run([(64, 76), (60, 72), (62, 74), (55, 67)], 0.62, 2.4, musicbox, 1.0)}
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville"]
+    if "ville" in what:
+        for k, v in sfx_ville().items(): write(k, v, 3, True)
     if "bruits3" in what:
         for k, v in sfx3().items(): write(k, v, 3, v.ndim == 2 and k not in ("visite",))
     if "bruits2" in what:

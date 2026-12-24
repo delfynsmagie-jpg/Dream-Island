@@ -8,10 +8,13 @@ signal turned(dx: float)
 signal look_edited(look: Dictionary, slot: String)
 
 const TABS := [["visage", "Visage"], ["cheveux", "Cheveux"], ["haut", "Hauts"], ["bas", "Bas"], ["chaussures", "Chaussures"], ["chapeau", "Chapeaux"], ["lunettes", "Accessoires"], ["cintre", "Mes tenues"]]
+const PRIX_COUPE := 150
 const NAMES := ["Lou", "Noa", "Sasha", "Charlie", "Alix", "Camille", "Eden", "Mika", "Robin", "Sacha", "Andréa", "Maé"]
 
 var look := {}
 var creation := true
+var salon := false                   ## chez Basile, en ville : la coiffure seulement, avec ses coupes et ses couleurs à lui
+var _came := {}                      ## l'allure en arrivant
 
 var _tab := 0
 var _panel: Control
@@ -32,6 +35,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _init(l: Dictionary, is_creation := true) -> void:
 	look = l.duplicate(true)
+	_came = l.duplicate(true)
 	creation = is_creation
 
 
@@ -40,7 +44,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	theme = Style.theme()
-	_title = Style.title("Qui es-tu ?" if creation else "Mon dressing", 46, Color.WHITE)
+	_title = Style.title("Qui es-tu ?" if creation else ("Les Mèches Folles" if salon else "Mon dressing"), 46, Color.WHITE)
 	_title.add_theme_color_override("font_outline_color", Style.NUIT)
 	_title.add_theme_constant_override("outline_size", 16)
 	add_child(_title)
@@ -52,7 +56,7 @@ func _ready() -> void:
 	_tabs.add_theme_constant_override("separation", 6)
 	_panel.add_child(_tabs)
 	for i in TABS.size():
-		if creation and TABS[i][0] == "cintre":
+		if creation and TABS[i][0] == "cintre" or salon and TABS[i][0] != "cheveux":
 			continue
 		var b := Bouton.disc(TABS[i][0], 74, Color("#ece3f4"), Style.NUIT)
 		b.pressed.connect(func() -> void: _select(i))
@@ -77,7 +81,7 @@ func _ready() -> void:
 	_dice = Bouton.disc("hasard", 84, Style.LAVANDE, Color.WHITE)
 	_dice.pressed.connect(_random)
 	add_child(_dice)
-	_ok = Bouton.pill("C'est moi !" if creation else "Garder", Style.CORAIL, "valider", 32)
+	_ok = Bouton.pill("C'est moi !" if creation else ("Adopter" if salon else "Garder"), Style.CORAIL, "valider", 32)
 	_ok.sound = "ui_valider"
 	_ok.pressed.connect(_finish)
 	add_child(_ok)
@@ -89,7 +93,7 @@ func _ready() -> void:
 	add_child(_back)
 	resized.connect(_layout)
 	_layout()
-	_select(0 if creation else 2)
+	_select(1 if salon else (0 if creation else 2))
 	_refresh_ok()
 
 
@@ -157,8 +161,11 @@ func _fill() -> void:
 			_images("Bouche", "mouth", w.mouths, "mouth")
 			_images("Joues", "cheeks", w.cheeks, "cheeks")
 		"cheveux":
-			_images("Coiffure", "hair", w.hair, "hair")
-			_swatches("Couleur", w.hair_colors, "hair_color")
+			var fixed := int(w.hair_colors_maison)
+			if salon:
+				_list.add_child(Style.label("Une coupe : %d piécettes. Tu ne paies que si tu l'adoptes." % PRIX_COUPE, 22, Style.NUIT_DOUX))
+			_images("Coiffure", "hair", w.hair, "hair", func(i: int) -> bool: return salon or not w.hair[i].has("salon") or i == int(_came.get("hair", 0)))
+			_swatches("Couleur", w.hair_colors, "hair_color", func(i: int) -> bool: return salon or i < fixed or i == int(_came.get("hair_color", 0)))
 		"haut":
 			_items("Hauts", "top", false)
 		"bas":
@@ -189,11 +196,14 @@ func _flow() -> HFlowContainer:
 	return f
 
 
-func _swatches(t: String, cols: Array, key: String) -> void:
+func _swatches(t: String, cols: Array, key: String, shown := Callable()) -> void:
 	_head(t)
 	var f := _flow()
 	for i in cols.size():
+		if shown.is_valid() and not shown.call(i):
+			continue
 		var c := Case.new(Vector2(72, 72))
+		c.set_meta("i", i)
 		var cc: Array[Color] = [Color(cols[i])]
 		c.swatch = cc
 		c.selected = int(look[key]) == i
@@ -204,11 +214,14 @@ func _swatches(t: String, cols: Array, key: String) -> void:
 		f.add_child(c)
 
 
-func _images(t: String, key: String, arr: Array, prefix: String) -> void:
+func _images(t: String, key: String, arr: Array, prefix: String, shown := Callable()) -> void:
 	_head(t)
 	var f := _flow()
 	for i in arr.size():
+		if shown.is_valid() and not shown.call(i):
+			continue
 		var c := Case.new(Vector2(112, 112))
+		c.set_meta("i", i)
 		c.tex = load("res://assets/icons/tenue/%s_%s.png" % [prefix, arr[i].id])
 		c.selected = int(look[key]) == i
 		c.pressed.connect(func() -> void:
@@ -219,8 +232,8 @@ func _images(t: String, key: String, arr: Array, prefix: String) -> void:
 
 
 func _mark(f: HFlowContainer, i: int) -> void:
-	for k in f.get_child_count():
-		f.get_child(k).selected = k == i
+	for c in f.get_children():
+		c.selected = int(c.get_meta("i", -1)) == i
 
 
 func _items(t: String, slot: String, optional: bool) -> void:
@@ -335,8 +348,14 @@ func _saved() -> void:
 
 func _random() -> void:
 	var w: Dictionary = Db.wardrobe
+	if salon:
+		look.hair = _rng.randi_range(0, w.hair.size() - 1)
+		look.hair_color = _rng.randi_range(0, w.hair_colors.size() - 1)
+		_fill_keep()
+		look_edited.emit(look, "all")
+		return
 	if creation:
-		for k in [["skin", w.skins], ["eyes", w.eyes], ["eye_color", w.eye_colors], ["brows", w.brows], ["mouth", w.mouths], ["cheeks", w.cheeks], ["hair", w.hair], ["hair_color", w.hair_colors]]:
+		for k in [["skin", w.skins], ["eyes", w.eyes], ["eye_color", w.eye_colors], ["brows", w.brows], ["mouth", w.mouths], ["cheeks", w.cheeks], ["hair", w.hair.filter(func(h: Dictionary) -> bool: return not h.has("salon"))], ["hair_color", w.hair_colors.slice(0, int(w.hair_colors_maison))]]:
 			look[k[0]] = _rng.randi_range(0, k[1].size() - 1)
 		if _name.text.strip_edges() == "":
 			_name.text = NAMES[_rng.randi_range(0, NAMES.size() - 1)]

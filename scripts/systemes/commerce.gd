@@ -12,12 +12,19 @@ const SHOPS := {
 	"cafe": {"titre": "La carte d'Honoré", "aime": ["fruit", "plat", "legume", "produit"], "phrase": "Goûte. Non, vraiment, goûte."},
 	"couture": {"titre": "Maison Boréal", "aime": [], "phrase": "On n'achète pas un vêtement, on l'adopte."},
 	"marche": {"titre": "Le marché nocturne", "aime": [], "phrase": "Ce qui se vend sous les lampions ne se vend pas ailleurs."},
+	# la grande ville
+	"mille_tiroirs": {"titre": "Aux Mille Tiroirs", "aime": ["meuble"], "phrase": "Tous les styles, tous les jours. On trouve même ce que l'on ne cherchait pas."},
+	"paillette": {"titre": "Maison Paillette", "aime": [], "phrase": "Une collection que l'on ne voit qu'ici. Tiens-toi droit, elle te regarde."},
+	"casserole": {"titre": "La Casserole d'Étoiles", "aime": ["legume", "poisson", "produit", "plat"], "phrase": "Il n'y a que des grandes portions."},
+	"octave": {"titre": "Chez Octave", "aime": [], "phrase": "Tout ce qui fait du bruit gentiment."},
+	"verriere": {"titre": "La Verrière", "aime": ["fleur", "plant", "graine", "pousse"], "phrase": "Des couleurs que l'on ne trouve pas dehors."},
 }
 const TYPES := {"poisson": "les poissons", "insecte": "les insectes", "fruit": "les fruits", "legume": "les légumes", "plage": "les coquillages", "matiere": "les matériaux", "fleur": "les fleurs", "plat": "les plats cuisinés", "produit": "les bocaux et la farine"}
 const SEA := ["barque_fleurie", "aquarium", "telescope", "tableau_mer", "tonneau", "chaise_longue", "parasol", "hamac", "phare", "cabine_plage", "planche_surf", "casiers", "ancre", "chateau_sable", "piscine", "ballon_plage",
 	"voile_ombrage", "chariot_glaces", "gouvernail", "coffre_tresor", "carte_tresor", "cloture_corde", "bocal_poisson"]      ## objets de bord de mer, au comptoir du port
 const NIGHT := ["lampe_lune", "statue_etoile", "statue_lune", "borne_etoile", "arche_fleurie", "totem", "boite_musique", "bonsai", "gramophone", "pergola", "boule_facettes", "geode", "champignon_geant", "lampe_bulles", "neon_etoile",
 	"fontaine_bambou", "lanterne_pierre", "attrape_reves", "statue_renard"]      ## ce qui brille sous les lampions du marché
+const MUSIC := ["piano", "piano_queue", "gramophone", "guitare", "batterie", "harpe", "boite_musique", "peluche", "nounours", "cheval_bascule", "horloge_pied", "coucou", "berceau", "globe"]      ## chez Octave, avec les jouets
 const GOOD := 1.2                    ## un commerçant paie mieux ce qu'il connaît
 const HOT := 1.5                     ## type recherché du jour, chez Grisou
 
@@ -125,7 +132,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			for k in 3:
 				out.append(_item(_pull(r, fruits), 5))
 		"couture":
-			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and (not w.has("saison") or w.saison == season))
+			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and not w.has("ville") and (not w.has("saison") or w.saison == season))
 			if not list.is_empty():
 				out.append({"id": "tenue:" + Plongee.SUIT, "prix": int(Db.wardrobe_item(Plongee.SUIT).prix), "n": 1})      # toujours là
 				list = list.filter(func(w: Dictionary) -> bool: return w.id != Plongee.SUIT)
@@ -146,6 +153,53 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			var deco := NIGHT.duplicate()
 			for id: String in deck("marche", deco, 6, day, seed_):
 				out.append(_item(id, 1))
+		"mille_tiroirs":
+			# un grand magasin : tous les styles et tous les niveaux, dix-huit meubles par jour, deux bonnes affaires
+			var all := Db.items.keys().filter(func(id: String) -> bool:
+				var it: Dictionary = Db.items[id]
+				return it.type == "meuble" and it.cat not in ["saison", "potager"] and not it.has("exclu"))
+			for id: String in deck("mille_tiroirs", all, 18, day, seed_):
+				out.append(_item(id, 3))
+			for k in 2:
+				var i := (r.randi_range(0, 8) + k * 9) % maxi(1, out.size())
+				out[i]["promo"] = out[i].prix
+				out[i].prix = int(out[i].prix * 0.75)
+			var next := Db.styles.keys().filter(func(s: String) -> bool: return int(Db.styles[s].niv) > level)
+			next.sort_custom(func(a: String, b: String) -> bool: return int(Db.styles[a].niv) < int(Db.styles[b].niv))
+			for s: String in next.slice(0, 2):
+				out.append({"id": "style:" + s, "prix": 400 + 90 * int(Db.styles[s].niv), "n": 1})
+		"paillette":
+			# la collection de la maison d'abord, puis quelques pièces venues d'ailleurs
+			var own: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("ville")).map(func(w: Dictionary) -> String: return w.id)
+			for id: String in deck("paillette", own, 9, day, seed_):
+				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
+			var others: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and not w.has("ville") and not w.has("saison") and w.id != Plongee.SUIT).map(func(w: Dictionary) -> String: return w.id)
+			for id: String in deck("paillette_plus", others, 7, day, seed_):
+				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
+		"casserole":
+			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat")
+			for id: String in deck("casserole", menu, 10, day, seed_):
+				out.append({"id": id, "prix": maxi(30, int(Db.items[id].valeur * 1.5)), "n": 6})
+		"octave":
+			var toys := Db.items.keys().filter(func(id: String) -> bool:
+				return Db.items[id].type == "meuble" and not Db.items[id].has("exclu") and (Db.items[id].cat == "jeux" or id in MUSIC))
+			for id: String in deck("octave", toys, 14, day, seed_):
+				out.append(_item(id, 2))
+		"verriere":
+			# des couleurs rares, toutes saisons confondues, et de grandes plantes
+			var rare := []
+			for t: String in Db.fleurs:
+				for c in [4, 5]:
+					rare.append("fl_%s_%d" % [t, c])
+			for id: String in deck("verriere", rare, 6, day, seed_):
+				out.append({"id": id, "prix": 200, "n": 3})
+			for t: String in Db.fleurs:
+				out.append(_item("fl_%s_%d" % [t, r.randi_range(0, 3)], 8))
+			var green := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "meuble" and Db.items[id].cat == "nature" and not Db.items[id].has("exclu"))
+			for id: String in deck("verriere_vert", green, 6, day, seed_):
+				out.append(_item(id, 2))
+			for id: String in deck("verriere_arbres", Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "pousse"), 4, day, seed_):
+				out.append(_item(id, 3))
 	return out
 
 
@@ -299,7 +353,7 @@ func menu(who: String) -> Array:
 		return []
 	if b == "musee" and not main.inside:
 		return []
-	return [{"t": {"cafe": "Voir la carte", "couture": "Voir la collection", "atelier": "Acheter des matériaux"}.get(b, "Voir ta boutique"), "vers": "action:boutique"}]
+	return [{"t": {"cafe": "Voir la carte", "couture": "Voir la collection", "atelier": "Acheter des matériaux", "casserole": "Voir la carte", "paillette": "Voir la collection", "mille_tiroirs": "Voir les tiroirs"}.get(b, "Voir ta boutique"), "vers": "action:boutique"}]
 
 
 func dialogue(n: String) -> bool:

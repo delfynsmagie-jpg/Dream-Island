@@ -48,6 +48,13 @@ static func threshold_of(b: String) -> Vector2:
 	return Vector2(s[0], s[1])
 
 
+static func open_now(b: String) -> bool:
+	## Ce lieu est-il ouvert à cette heure ? En ville, certains ferment après minuit (« 26 » : 2 h du matin).
+	var h: Array = Db.batiments[b].get("heures", [0, 24])
+	var to := float(h[1])
+	return Clock.is_between(float(h[0]), to if to <= 24.0 else to - 24.0)
+
+
 static func colors(b: String, v: int) -> Array[Color]:
 	var list: Array = Db.points[b]["var"]
 	var c: Array = list[posmod(v, list.size())]
@@ -153,9 +160,11 @@ func put(id: String) -> void:
 		var d := local2(c, yaw, pd[0], pd[1])
 		var i := Interactable.make("porte", Vector3(d.x, y + 0.6, d.y), 1.5, "Entrer", "porte", {"lieu": b, "id": id}, 2)
 		if not Db.interieurs.has(b) and b != "maison":
-			i.kind = "sonnette"          # un immeuble de la ville : on sonne, on n'entre pas chez les gens
-			i.label = "Sonner"
-			i.icon = "note"
+			# un immeuble de la ville : on sonne, on n'entre pas chez les gens. L'embarcadère et la tour ont leur propre porte.
+			var way: Array = {"grand_port": ["paquebot", "Embarquer", "ancre"], "grande_tour": ["tour", "Monter tout en haut", "monter"]}.get(b, ["sonnette", "Sonner", "note"])
+			i.kind = way[0]
+			i.label = way[1]
+			i.icon = way[2]
 		i.stand = local2(c, yaw, s.x, s.y)
 		r.acts.append(inter.add(i))
 	for k: Array in pts.get("ronds", []):

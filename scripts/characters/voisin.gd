@@ -39,6 +39,8 @@ func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
 		hours = [[12.2 + n * 0.3, 13.6 + n * 0.3], [18.4 + n * 0.4, 19.6 + n * 0.5]]
 	mind = Esprit.new(who)
 	super(who, w, p, e)
+	if Jeu.in_town():
+		Citadins.settle(self)
 
 
 func _slot_for(h: float) -> int:
@@ -135,7 +137,7 @@ func _choose() -> void:
 	if pos2().distance_to(to) < 0.45:
 		_arrive()
 		return
-	_path = walk.find_path(pos2(), to)
+	_path = walk.find_path(pos2(), to) if not Jeu.in_town() else Citadins.trip(walk, pos2(), to)
 	_pi = 0
 	if _path.is_empty():
 		# passage fermé par un objet : on le retrouve chez lui plutôt que coincé

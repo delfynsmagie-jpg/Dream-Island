@@ -48,6 +48,9 @@ static func reachable() -> bool:
 
 func goal_text() -> String:
 	## Le rappel à l'écran, en ville.
+	var job := main.fun.job_text()
+	if job != "":
+		return job
 	if Clock.is_between(18.5, 20.0):
 		return "%s  ·  la fête commence à 20 h, devant la tour" % NOM
 	return "%s  ·  %s" % [NOM, "la fête bat son plein devant la tour !" if Clock.is_between(20.0, 1.0) else "promène-toi, entre dans les boutiques"]
@@ -89,6 +92,7 @@ func go() -> void:
 	Jeu.state["quai"] = [snappedf(dock(main).x, 0.01), snappedf(dock(main).y, 0.01)]
 	main.save()
 	var first := int(store().get("n", 0)) == 0
+	Citadins.refresh()
 	Jeu.visite = world_of()
 	Clock.enter_town()
 	await _show(true)

@@ -14,6 +14,7 @@ const APAISE := {
 	"rocher": {"jeu": 0.25}, "cueillir": {"faim": 0.45}, "danse": {"jeu": 0.6}, "musique": {"jeu": 0.5}, "peindre": {"curiosite": 0.3, "jeu": 0.3}, "sport": {"jeu": 0.4}, "abri": {"energie": 0.2},
 	"visite": {"compagnie": 0.75}, "courses": {"curiosite": 0.45, "faim": 0.1}, "cafe": {"faim": 0.8, "compagnie": 0.25}, "balade": {"jeu": 0.5, "curiosite": 0.4}, "regarder": {"compagnie": 0.4, "curiosite": 0.25},
 	"aider": {"compagnie": 0.35}, "jouer": {"jeu": 0.6},
+	"vitrine": {"curiosite": 0.4}, "fontaine": {"energie": 0.25, "compagnie": 0.1}, "quai": {"energie": 0.3, "curiosite": 0.15}, "photo": {"curiosite": 0.3, "jeu": 0.2}, "manger": {"faim": 0.8, "compagnie": 0.1}, "roue": {"jeu": 0.4, "curiosite": 0.2},
 }
 ## occupations ouvertes à tous, en plus de celles que chacun préfère
 const POUR_TOUS := {"visite": 2.0, "courses": 1.6, "cafe": 1.8, "balade": 2.0, "regarder": 1.5, "aider": 1.0, "jouer": 1.6, "bavarder": 1.6}
@@ -22,7 +23,7 @@ const NOMS := {
 	"vue": "admire la vue", "observer": "observe le ciel", "bavarder": "bavarde", "blague": "raconte des blagues", "fleurs": "arrose les fleurs", "insectes": "cherche des insectes", "potager": "s'occupe du potager", "peche": "pêche",
 	"rocher": "casse un caillou", "cueillir": "cherche des fruits", "danse": "danse", "musique": "bat la mesure", "peindre": "peint le paysage", "sport": "s'échauffe", "abri": "s'abrite", "visite": "rend visite à quelqu'un",
 	"courses": "fait des courses", "cafe": "goûte au café", "balade": "se balade en roulant", "regarder": "te regarde faire", "aider": "arrose ton potager", "jouer": "joue", "promenade": "se promène à deux", "pique_nique": "pique-nique", "etoiles": "compte les étoiles",
-}
+	"vitrine": "fait du lèche-vitrines", "fontaine": "prend l'air à la fontaine", "quai": "regarde passer les bateaux", "photo": "prend la pose", "manger": "mange un morceau", "roue": "regarde tourner la Grande Roue"}
 const VEHICULES := {"sport": "roller", "courir": "roller", "explorer": "velo", "danse": "skateboard", "musique": "skateboard", "blague": "skateboard", "fleurs": "velo", "lire": "trottinette", "observer": "trottinette", "peche": "velo", "cueillir": "velo", "vue": "trottinette"}
 const SOUVENIRS := 8
 
@@ -113,16 +114,24 @@ static func bond_word(n: int) -> String:
 
 
 static func remember(w: String, genre: String, other := "", x := "") -> void:
-	if not Jeu.state.habitants.has(w):
+	if Citadins.is_one(w) and Jeu.in_town():
+		if not Jeu.flag("rencontre_" + w):
+			return                       # on ne retient que la vie de ceux que l'on connaît
+	elif not Jeu.state.habitants.has(w):
 		return
-	var l: Array = Jeu.state.habitants[w].get_or_add("journal", [])
+	var l: Array = _card(w).get_or_add("journal", [])
 	l.append([Clock.day, genre, other, x])
 	while l.size() > SOUVENIRS:
 		l.pop_front()
 
 
+static func _card(w: String) -> Dictionary:
+	## Où sont rangés ses souvenirs : avec les gens de l'île, ou avec ceux de la ville.
+	return Ville.store().get_or_add("gens", {}).get_or_add(w, {}) if Citadins.is_one(w) and Jeu.in_town() else Jeu.state.habitants.get(w, {})
+
+
 static func memories(w: String) -> Array:
-	return Jeu.state.habitants.get(w, {}).get("journal", [])
+	return _card(w).get("journal", [])
 
 
 static func shared_memory(a: String, b: String) -> String:

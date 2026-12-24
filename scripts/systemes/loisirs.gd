@@ -15,11 +15,18 @@ static func pay(songes: int) -> Array:
 		r["jeux_jour"] = Clock.day
 		r["jeux_n"] = 0
 	r["jeux_n"] = int(r.jeux_n) + 1
+	var out := []
+	if Jeu.in_town():
+		# au Palais des Jeux, on gagne aussi des étoiles d'or, à échanger contre des lots
+		Jeu.stat("arcade")
+		var n := Plaisirs.win(clampi(1 + songes / 55, 1, 4)) if songes > 0 else 0
+		if n > 0:
+			out.append([Style.icon("etoile"), "%d étoile%s d'or" % [n, "s" if n > 1 else ""]])
 	if int(r.jeux_n) > PAID or songes <= 0:
-		return [[Style.icon("note"), "Pour le plaisir"]]
+		return out + [[Style.icon("note"), "Pour le plaisir"]]
 	Jeu.earn(songes)
 	Jeu.gain(6)
-	return [[Style.icon("songe"), "%d piécettes" % songes]]
+	return out + [[Style.icon("songe"), "%d piécettes" % songes]]
 
 
 func menu(who: String) -> Array:

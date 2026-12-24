@@ -58,6 +58,7 @@ func _ready() -> void:
 		Jeu.state.name = "Mika"
 		Jeu.state.look = Avatar.default_look()
 		Clock.fixed = 10.0
+		Citadins.refresh()
 		Jeu.visite = Ville.world_of()
 		Jeu.visite["meteo"] = "soleil"
 		for a in OS.get_cmdline_user_args():

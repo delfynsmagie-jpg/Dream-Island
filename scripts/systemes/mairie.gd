@@ -191,6 +191,8 @@ func _panel() -> MairiePanel:
 # --- feu d'artifice ------------------------------------------------------------------------------------------------
 
 func _firing() -> bool:
+	if Jeu.in_town():
+		return not main.inside and Clock.is_between(22.0, 23.0) and not Saison.raining()      # chaque soir, au cœur de la fête
 	return not main.inside and not Jeu.guest() and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day and Clock.is_between(21.0, 23.0)
 
 
@@ -281,6 +283,10 @@ func _process(delta: float) -> void:
 		return
 	_next = randf_range(0.45, 1.5) if _gaze != Vector2.ZERO else randf_range(1.4, 3.2)
 	var p := main.player.global_position
+	if Jeu.in_town() and _gaze == Vector2.ZERO:
+		# autour de la tour du Chapeau, au-dessus des toits
+		_rocket(Vector3(randf_range(-26.0, 26.0), 3.0, randf_range(-60.0, -40.0)), randf_range(22.0, 34.0))
+		return
 	var f := _gaze if _gaze != Vector2.ZERO else Vector2(p.x, p.z).normalized()
 	var side := Vector2(-f.y, f.x)
 	var at := Vector2(p.x, p.z) + f * randf_range(24.0, 36.0) + side * randf_range(-15.0, 15.0)

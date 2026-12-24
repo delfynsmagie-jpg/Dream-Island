@@ -37,7 +37,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/tenue"))
 	var a := OS.get_cmdline_user_args()
 	var what: PackedStringArray = (a[0] if a.size() > 0 else "objets,tenue,visages,meubles").split(",")
-	var only: String = a[1] if a.size() > 1 else ""
+	var only: String = a[1] if a.size() > 1 and a[1] != "neuf" else ""
 	if "objets" in what:
 		await _items(only)
 	if "tenue" in what:
@@ -91,6 +91,8 @@ func _studio(m: Material) -> void:
 
 
 func _shoot(path: String, size: float, at: Vector3, dir: Vector3, out := 160) -> void:
+	if "neuf" in OS.get_cmdline_user_args() and FileAccess.file_exists(path):
+		return                           # on ne refait pas les vignettes déjà là
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		_studio(mi.material_override)
 		for k in mi.get_surface_override_material_count():

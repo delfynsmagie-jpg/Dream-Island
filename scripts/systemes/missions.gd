@@ -212,7 +212,7 @@ static func goal_text() -> String:
 func _day_requests() -> void:
 	## Chaque jour, quelques habitants aimeraient un petit quelque chose. Les demandes acceptées restent valables.
 	var d: Dictionary = store().demandes
-	if int(d.jour) == Clock.day or Jeu.guest() or Jeu.creative():
+	if int(d.jour) == Clock.day or Jeu.guest() or Jeu.creative() or Jeu.in_town():
 		return                           # chez un ami, c'est son île qui tient la liste
 	d.jour = Clock.day
 	for w in d.liste.keys():

@@ -18,7 +18,7 @@ func _setup() -> void:
 
 static func order() -> Array:
 	## Commerçants dans l'ordre d'arrivée. Les villageois de passage sont gérés à part (Residents).
-	var l := Db.habitants.keys().filter(func(w: String) -> bool: return w != "aubin" and not Residents.is_one(w))
+	var l := Db.habitants.keys().filter(func(w: String) -> bool: return w != "aubin" and not Residents.is_one(w) and not Citadins.is_one(w))
 	l.sort_custom(func(a: String, b: String) -> bool: return level_of(a) < level_of(b))
 	return l
 
@@ -30,6 +30,8 @@ static func level_of(who: String) -> int:
 
 static func book() -> Dictionary:
 	## Registre des habitants de l'île affichée : la sienne, ou celle de l'ami que l'on visite.
+	if Jeu.in_town():
+		return Citadins.book()
 	return Jeu.visite.get("habitants", {}) if Jeu.guest() else Jeu.state.habitants
 
 
@@ -41,11 +43,11 @@ static func state(who: String) -> String:
 
 
 static func everyone() -> Array:
-	return order() + Residents.ids()
+	return Citadins.book().keys() if Jeu.in_town() else order() + Residents.ids()
 
 
 static func present() -> Array:
-	return ["aubin"] + everyone().filter(func(w: String) -> bool: return state(w) != "")
+	return ([] if Jeu.in_town() else ["aubin"]) + everyone().filter(func(w: String) -> bool: return state(w) != "")
 
 
 static func keeper(building: String) -> String:
@@ -66,8 +68,15 @@ func load_world() -> void:
 
 
 func world_ready() -> void:
+	if follows():
+		for who: String in book():
+			_guest_spawn(who)            # en ville à plusieurs, un seul téléphone fait vivre les habitants
+		main.aubin.visible = false
+		main.aubin.inter.enabled = false
+		dress()
+		return
 	for who: String in everyone():
-		if state(who) != "" and Jeu.visite.is_empty() and not all.has(who):
+		if state(who) != "" and (Jeu.visite.is_empty() or Jeu.in_town()) and not all.has(who):
 			_spawn(who)
 			if Souffle.due():
 				await Souffle.wait()
@@ -91,6 +100,11 @@ func _guest_tent(who: String) -> void:
 	_tents[who] = Vector2(t[0], t[1]) + Vector2(sin(a), cos(a)) * 1.75
 
 
+func follows() -> bool:
+	## Vrai quand un autre téléphone décide de ce que font les habitants de la ville.
+	return Jeu.in_town() and main.share != null and main.share.role == "ami" and main.share.stage == "joue"
+
+
 func _guest_spawn(who: String) -> void:
 	if not Db.habitants.has(who) or all.get(who) is Figurant:
 		return
@@ -98,7 +112,7 @@ func _guest_spawn(who: String) -> void:
 	v.chief = self
 	main.world.add_child(v)
 	all[who] = v
-	v.home = Db.habitants[who].lieu if state(who) == "installe" else ""
+	v.home = Citadins.home_of(who) if Jeu.in_town() else (Db.habitants[who].lieu if state(who) == "installe" else "")
 	v.tent = _tents.get(who, Vector2.INF)
 	v.setup(who, main.walk, main.player, main.fx)
 	v.visible = false
@@ -209,7 +223,7 @@ func _spawn(who: String) -> Voisin:
 			Souffle.on = was
 		v.tent = _tents[who]
 	else:
-		v.home = Db.habitants[who].lieu
+		v.home = Citadins.home_of(who) if Jeu.in_town() else String(Db.habitants[who].lieu)
 	v.setup(who, main.walk, main.player, main.fx)
 	main.inter.add(v.inter, true)
 	v.rig.dress(Saison.of())
@@ -472,6 +486,8 @@ func _crowded(v: Voisin, p: Vector2) -> bool:
 
 func activity(v: Voisin) -> Dictionary:
 	## Choisit l'occupation suivante selon le caractère, la météo, l'heure et la fête du jour.
+	if Jeu.in_town():
+		return Citadins.activity(self, v)
 	if party() and v._rng.randf() < 0.85:
 		var c := main.events.center
 		var q := free_spot(v, c, 1.4, 4.2)
@@ -491,6 +507,11 @@ func activity(v: Voisin) -> Dictionary:
 		taste["vue"] = float(taste.get("vue", 0.0)) + 2.0
 		for k in ["insectes", "fleurs", "potager", "peindre", "courses", "aider", "balade"]:
 			taste.erase(k)
+	return choose_among(v, taste, _make)
+
+
+func choose_among(v: Voisin, taste: Dictionary, maker: Callable) -> Dictionary:
+	## Tire une occupation selon ses goûts et ses envies du moment. Impossible ? Il pense à autre chose.
 	var w := {}
 	for k: String in taste:
 		w[k] = v.mind.pull(k, taste[k])
@@ -502,7 +523,7 @@ func activity(v: Voisin) -> Dictionary:
 		for k: String in w:
 			r -= w[k]
 			if r <= 0.0:
-				var s := _make(v, k)
+				var s: Dictionary = maker.call(v, k)
 				if not s.is_empty():
 					v.mind.did(k)
 					s["genre"] = k
@@ -755,6 +776,8 @@ func _pair(a: Voisin, b: Voisin) -> void:
 
 func _hubs() -> Array:
 	## Lieux de passage : maison, camp, ponton, bâtiments ouverts.
+	if Jeu.in_town():
+		return Citadins.HUBS
 	var L: Dictionary = main.data.layout
 	var h := [main.batiments.threshold("maison"), Vector2(L.camp.x, L.camp.z), Vector2(L.ponton.x, 25.0), Vector2(8.0, 14.0)]
 	for id in Jeu.monde.batiments:
@@ -782,6 +805,9 @@ func _near_thing(v: Voisin, list: String, rmin: float, rmax: float) -> Array:
 
 func _shore(v: Voisin) -> Array:
 	## Bord de l'eau accessible : [position, direction de l'eau].
+	if Jeu.in_town():
+		var q := Citadins.make(v, "quai", self)
+		return [Vector2(q.p[0], q.p[1]), Vector2(0, 1)] if not q.is_empty() else []
 	var L: Dictionary = main.data.layout
 	for k in 12:
 		var c := Vector2(L.ponton.x, 36.0) if k == 0 else Vector2.from_angle(v._rng.randf() * TAU) * v._rng.randf_range(20.0, 36.0)

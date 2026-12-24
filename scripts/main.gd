@@ -53,6 +53,7 @@ var goals: Progres
 var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
 var city: Ville
+var fun: Plaisirs
 var town: Mairie
 var guide: Guide
 var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
@@ -251,6 +252,7 @@ func _build_systems() -> void:
 	goals = Progres.new()
 	travel = Voyages.new()
 	city = Ville.new()
+	fun = Plaisirs.new()
 	town = Mairie.new()
 	guide = Guide.new()
 	share = Partage.new()
@@ -259,7 +261,7 @@ func _build_systems() -> void:
 	var wood := Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, town, guide, wheels, wood, works, free_isle, chats]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1067,11 +1069,14 @@ func _music_for(h: float) -> String:
 	if games.playing():
 		return "musique_fete"
 	if inside:
-		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete"}.get(room.lieu, "")
+		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
+			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
 	elif not events.here.is_empty() and player.pos2().distance_to(events.center) < (21.0 if Son.playing() == "musique_fete" else 16.0):
 		return "musique_fete"
+	if Jeu.in_town():
+		return Plaisirs.music(player.pos2(), h)
 	if Jeu.dream():
 		return "musique_reve"
 	if h >= 20.4 or h < 5.0:
@@ -1664,6 +1669,9 @@ var _seat_from := Vector2.ZERO
 
 
 func _stand_up() -> void:
+	if fun and fun.perch != "":
+		fun.step_down()                  # assis dans la Grande Roue ou tout en haut de la tour : on redescend
+		return
 	var p := player.pos2()
 	if _seat:
 		var f: Vector2 = _seat.data.face
@@ -1719,9 +1727,9 @@ func _knock(lieu: String) -> void:
 			Son.play("refus", -8.0)
 			_narrate(["%s range encore ses cartons. Repasse dans un petit moment." % Db.habitants[who].nom])
 			return
-		if not Clock.is_between(float(h[0]), float(h[1]) if int(h[1]) < 24 else 24.0) and not Jeu.state.get("vitrine", false):
+		if not Batiments.open_now(b) and not Jeu.state.get("vitrine", false):
 			Son.play("refus", -8.0)
-			_narrate(["%s : c'est fermé. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % int(h[1])]])
+			_narrate(["%s : c'est fermé. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])
 			return
 	_go_in(lieu)
 
@@ -1890,7 +1898,7 @@ func _sleep(until: float, i: Interactable) -> void:
 	_start_controls()
 
 
-func _open_dressing(_i: Interactable) -> void:
+func _open_dressing(_i: Interactable, hair := false) -> void:
 	mode = Mode.MENU
 	player.locked = true
 	hud.set_visible_hud(false)
@@ -1898,12 +1906,19 @@ func _open_dressing(_i: Interactable) -> void:
 	var before: Dictionary = Jeu.state.look.duplicate(true)
 	player.teleport(room.open_spot(), Vector2(0.10, 1))
 	_creator = Createur.new(before, false)
+	_creator.salon = hair
 	_creator.ready.connect(func() -> void: _creator_shot.call_deferred(false))
 	_wire_creator()
 	_creator.done.connect(func(l: Dictionary) -> void:
 		l.erase("name")
+		if hair and l != before and not Jeu.spend(Createur.PRIX_COUPE):
+			hud.toast("Il te manque des piécettes pour cette coupe", Style.icon("songe"))
+			Son.play("refus", -6.0)
+			player.avatar.apply_look(before)
+			_close_creator()
+			return
 		if l != before:
-			Jeu.stat("tenues")
+			Jeu.stat("tenues" if not hair else "coupes")
 		Jeu.set_look(l)
 		save()
 		player.avatar.play_action("happy")

@@ -99,7 +99,7 @@ static func prepare() -> void:
 		s.flags[f] = true
 	for who: String in Db.habitants:
 		# tous les commerçants, et les cinq villageois qui ont leur maison ici
-		if Db.habitants[who].get("voisin", false) and not s.world.batiments.has(Db.habitants[who].lieu):
+		if Citadins.is_one(who) or Db.habitants[who].get("voisin", false) and not s.world.batiments.has(Db.habitants[who].lieu):
 			continue
 		s.flags["rencontre_" + who] = true
 		s.flags["emmenage_" + who] = true

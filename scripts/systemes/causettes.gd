@@ -39,6 +39,8 @@ func begin(a: Voisin, b: Voisin) -> bool:
 	var all: Array = book().scenes
 	for k in all.size():
 		var sc: Dictionary = all[k]
+		if sc.get("ou", "") == ("ile" if Jeu.in_town() else "ville"):
+			continue                     # certaines choses ne se disent que sur l'île, d'autres qu'en ville
 		var x: Variant = facts.get(sc.si if sc.sujet != "souvenir" and sc.sujet != "manie" else sc.sujet + ":" + sc.si, null)
 		if x == null or _said.has(k) or not _can(sc.suite, a, b):
 			continue
@@ -144,14 +146,16 @@ func _can(suite: String, a: Voisin, b: Voisin) -> bool:
 			var host := a if suite == "chez" else b
 			return host.home != "" and main.batiments.opened(host.home) and Clock.is_between(7.0, 21.5)
 		"cafe":
-			return main.batiments.opened("cafe") and Clock.is_between(8.0, 19.0)
+			return main.batiments.opened("cafe") and Clock.is_between(8.0, 19.0) or Jeu.in_town() and "casserole" in Citadins.open_shops()
+		"fete":
+			return Citadins.party() or Clock.is_between(19.0, 20.0)
 		"etoiles":
 			return Clock.is_between(19.5, 4.5) and not Saison.raining()
 	return not Saison.raining() and Clock.is_between(6.5, 21.0)
 
 
 func _process(delta: float) -> void:
-	if main == null or main.mode == Main.Mode.CHARGEMENT or Jeu.guest():
+	if main == null or main.mode == Main.Mode.CHARGEMENT or Jeu.guest() or main.folk.follows():
 		return
 	for k in range(talks.size() - 1, -1, -1):
 		var c: Dictionary = talks[k]
@@ -221,13 +225,13 @@ func together(what: String, a: Voisin, b: Voisin) -> void:
 	var secs := [38, 60]
 	match what:
 		"chez", "chez1", "cafe":
-			var lieu: String = "cafe" if what == "cafe" else (a.home if what == "chez" else b.home)
+			var lieu: String = ("casserole" if Jeu.in_town() else "cafe") if what == "cafe" else (a.home if what == "chez" else b.home)
 			var d := main.batiments.threshold(lieu)
 			for v: Voisin in [a, b]:
 				var p := folk.free_spot(v, d, 0.0, 0.8)
 				v.plan(folk._spot_at(p if p != Vector2.INF else d, Vector2(0, -1), "idle", "content", secs, {"entre": lieu, "genre": kind, "avec": b.id if v == a else a.id}))
-		"danse":
-			var c := folk.free_spot(a, a.pos2(), 0.4, 3.0)
+		"danse", "fete":
+			var c := folk.free_spot(a, a.pos2() if what == "danse" else Vector2(0, -11), 0.4, 3.0 if what == "danse" else 5.5)
 			if c == Vector2.INF:
 				return
 			var q := folk.free_spot(b, c, 1.1, 1.6)
@@ -277,7 +281,7 @@ func together(what: String, a: Voisin, b: Voisin) -> void:
 
 
 func tick(delta: float) -> void:
-	if Jeu.guest() or Jeu.dream():
+	if Jeu.guest() or Jeu.dream() and not Jeu.in_town() or main.folk.follows():
 		return
 	_t -= delta
 	if _t <= 0.0:
@@ -330,7 +334,7 @@ func _chat_inside() -> void:
 # --- avec le joueur --------------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
-	if Jeu.away() or who == "aubin" or Esprit.memories(who).is_empty():
+	if Jeu.away() and not Jeu.in_town() or who == "aubin" or Esprit.memories(who).is_empty():
 		return []
 	return [{"t": "Raconte-moi ta journée", "vers": "action:journee"}]
 

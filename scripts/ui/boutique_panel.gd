@@ -12,11 +12,11 @@ func _init(s := "boutique") -> void:
 	super(Commerce.SHOPS[s].titre, Vector2(1280, 680))
 	side_w = 390.0
 	tabs = [["acheter", "Acheter", "boutique"], ["vendre", "Vendre", "vendre"]]
-	if s == "couture":
+	if s in ["couture", "paillette"]:
 		tabs = [["acheter", "Acheter", "cintre"], ["vendre", "Revendre", "vendre"]]
 	elif s == "jardinerie":
 		tabs = [["acheter", "Graines et plants", "graine"], ["parcelles", "Parcelles", "champ"], ["vendre", "Vendre", "vendre"]]
-	elif s == "marche":
+	elif s in ["marche", "octave"]:
 		tabs = [["acheter", "Acheter", "boutique"]]
 
 
@@ -58,7 +58,7 @@ func entries(t: String) -> Array:
 				continue
 			out.append({"id": s.id, "tex": Commerce.icon_of(s.id), "verrou": int(s.reste) <= 0, "cap": "%d" % int(s.prix) if int(s.reste) > 0 else ("à toi" if s.get("deja", false) else "vendu"), "marque": "vendre" if s.has("promo") else ""})
 		return out
-	if shop == "couture":
+	if shop in ["couture", "paillette"]:
 		for id: String in Commerce.wardrobe_for_sale():
 			out.append({"id": id, "tex": Commerce.icon_of(id), "cap": "%d" % Commerce.clothes_price(id)})
 		return out
@@ -82,7 +82,7 @@ func _wanted(id: String) -> bool:
 
 
 func empty_text(t: String) -> String:
-	if shop == "couture" and t == "vendre":
+	if shop in ["couture", "paillette"] and t == "vendre":
 		return "Boréal reprend à moitié prix les vêtements achetés chez lui que tu ne portes pas. Pour l'instant, il n'y en a pas."
 	return "La vitrine est vide aujourd'hui." if t != "vendre" else "Rien à vendre. Va donc secouer quelques arbres."
 
@@ -113,7 +113,7 @@ func sheet(id: String) -> Dictionary:
 
 
 func _sell_sheet(id: String) -> Dictionary:
-	if shop == "couture":
+	if shop in ["couture", "paillette"]:
 		var g := Commerce.clothes_price(id)
 		return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": "Repris à moitié prix", "desc": "Boréal le recoudra, le rangera, et le remettra peut-être en vitrine.",
 			"lignes": [[Style.icon("songe"), "%d piécettes" % g, true, Color("#f7b531")]], "boutons": [["Revendre : %d" % g, Style.CORAIL, "vendre", func() -> void: _sell_clothes(id), true, true]]}
