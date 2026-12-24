@@ -268,7 +268,7 @@ func hote_base() -> void:
 	main.chantier.open()
 	await pause(0.4)
 	main.chantier.start("banc")
-	main.chantier._move_to(Vector2(-4.0, 4.6))
+	main.chantier._move_to(Vector2(-9.6, 5.0))
 	await check("notre banc est pose", main.chantier.confirm())
 	main.chantier.drop_ghost()
 	main.chantier.close()

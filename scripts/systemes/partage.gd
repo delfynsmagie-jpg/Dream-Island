@@ -43,6 +43,7 @@ var _answers := {}
 var _asked := {}                     ## demandes en cours : numéro -> « liste:clé »
 var _late := {}                      ## demandes abandonnées : si l'hôte finit par dire oui, on lui rend la chose
 var _granted := {}                   ## « liste:numéro » accordé : l'effet se joue ici, pas dans la rustine
+var _meanwhile := {}                 ## ce que l'hôte nous a dit de la même chose pendant ce temps-là : à appliquer juste après
 var _queue: Array = []               ## rustines reçues pendant que l'île se construit
 var _silence := 0.0
 var _broken := 0                     ## la liaison est tombée pendant que l'île se construisait : raison à donner
@@ -158,6 +159,7 @@ func close(text := "") -> void:
 	Clock.shared = false
 	_queue.clear()
 	_granted.clear()
+	_meanwhile.clear()
 	_answers.clear()
 	_late.clear()
 	_asked.clear()
@@ -1081,6 +1083,7 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 	if s.begins_with("pris:"):
 		var list := s.trim_prefix("pris:")
 		if _granted.has("%s:%s" % [list, k]):
+			_meanwhile["%s:%s" % [list, k]] = v      # l'hôte a peut-être frappé le même rocher : son compte aura le dernier mot
 			return
 		Rustine.write(Jeu.monde, s, k, v)
 		match list:
@@ -1602,7 +1605,11 @@ func claim(list: String, key: String) -> int:
 		# le geste qui suit comptera lui-même ce coup-ci
 		var tag := "%s:%s" % [list, key]
 		_granted[tag] = true
-		get_tree().create_timer(3.0).timeout.connect(func() -> void: _granted.erase(tag))
+		get_tree().create_timer(3.0).timeout.connect(func() -> void:
+			_granted.erase(tag)
+			if _meanwhile.has(tag) and stage == "joue":
+				_apply_rest("pris:" + list, key, _meanwhile[tag])
+			_meanwhile.erase(tag))
 		if list in ["bois", "rochers"]:
 			if int(r[1]) > 1:
 				pris[list][key] = int(r[1]) - 1
