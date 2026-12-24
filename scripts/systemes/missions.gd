@@ -34,7 +34,7 @@ func tick(delta: float) -> void:
 	for id in active():
 		if ready_(id) and not _told.has(id):
 			_told[id] = true
-			main.hud.toast("%s : retourne voir %s" % [title(id), Db.habitants[who_of(id)].nom], Style.icon("quete"))
+			main.hud.toast("%s : retourne voir %s%s" % [title(id), Db.habitants[who_of(id)].nom, where_is(who_of(id))], Style.icon("quete"))
 	main._refresh_goal()
 
 
@@ -108,7 +108,8 @@ static func offered(who: String) -> String:
 	if Jeu.creative() or Jeu.right() < Protocole.Droit.RAMASSER:
 		return ""
 	var m := store()
-	var camping := Residents.is_one(who) and Habitants.state(who) == "tente"
+	# sous sa tente, ou encore en ville : une première histoire seulement, celle qui mène à l'invitation
+	var camping := Residents.is_one(who) and (Habitants.state(who) == "tente" or Jeu.in_town())
 	if who != "aubin" and Habitants.state(who) != "installe" and not camping or not Jeu.flag("rencontre_" + who):
 		return ""
 	for id: String in Db.missions.histoires:
@@ -167,9 +168,14 @@ static func progress(id: String) -> Array:
 				var n := 0
 				for id_ in Jeu.home.poses:
 					var it: Dictionary = Db.items.get(Jeu.home.poses[id_].i, {})
-					if g[k][0] == "assise_dehors" and it.has("assise") or g[k][0] == "lumiere_dehors" and it.has("lum"):
+					if g[k][0] == "assise_dehors" and it.has("assise") or g[k][0] == "lumiere_dehors" and it.has("lum") or g[k][0] == "jeux_dehors" and it.get("cat", "") == "jeux":
 						n += 1
-				out.append([Style.icon("meuble" if g[k][0] == "assise_dehors" else "ampoule"), "Sièges dehors" if g[k][0] == "assise_dehors" else "Lumières dehors", mini(n, int(g[k][1])), int(g[k][1])])
+				var what: Array = {"assise_dehors": ["meuble", "Sièges dehors"], "lumiere_dehors": ["ampoule", "Lumières dehors"], "jeux_dehors": ["jeu", "Jeux dehors"]}[g[k][0]]
+				out.append([Style.icon(what[0]), what[1], mini(n, int(g[k][1])), int(g[k][1])])
+			"rencontres":
+				out.append([Style.icon("tete"), "Citadins rencontrés", mini(Guide.townsfolk_met(), int(g[k])), int(g[k])])
+			"villageois":
+				out.append([Style.icon("maison"), "Villageois logés", mini(Guide.houses(), int(g[k])), int(g[k])])
 			"chemin":
 				var n := Voirie.own(Jeu.home)
 				out.append([Style.icon("chemin"), "Chemin tracé", mini(n, int(g[k])), int(g[k])])
@@ -182,6 +188,11 @@ static func progress(id: String) -> Array:
 
 
 const LABELS := {"vendus": "Objets vendus", "fleurs_plantees": "Fleurs plantées", "croisements": "Fleur croisée", "poissons": "Poissons pêchés", "insectes": "Insectes attrapés", "fossiles": "Fossiles déterrés", "plats": "Plats cuisinés", "tenues": "Nouvelle tenue", "danses": "Danses", "parties": "Parties jouées", "picked": "Trouvailles ramassées", "roule": "Mètres à roulettes", "fouilles": "Trous fouillés", "talks": "Bavardages", "fabriques": "Objets fabriqués", "recoltes": "Légumes récoltés", "gifts": "Cadeaux offerts", "modelages": "Terrain modelé"}
+
+
+static func where_is(who: String) -> String:
+	## « à Belle-Étoile », quand il est en ville et que l'on est sur son île.
+	return " à Belle-Étoile" if Citadins.is_one(who) and not Jeu.in_town() and not Citadins.on_island(who) else ""
 
 
 static func ready_(id: String) -> bool:
@@ -204,7 +215,7 @@ static func goal_text() -> String:
 	if best == "":
 		return ""
 	if bk >= 1.0:
-		return "Retourner voir %s" % Db.habitants[who_of(best)].nom
+		return "Retourner voir %s%s" % [Db.habitants[who_of(best)].nom, where_is(who_of(best))]
 	var parts := progress(best).filter(func(x: Array) -> bool: return x[2] < x[3]).map(func(x: Array) -> String: return "%s %d/%d" % [x[1], x[2], x[3]])
 	return "%s : %s" % [Db.habitants[who_of(best)].nom, ", ".join(parts)]
 

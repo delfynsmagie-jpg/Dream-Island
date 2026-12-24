@@ -7,6 +7,8 @@ const MAX := 5
 const STAY := 2                      ## jours passés sous la tente
 const WEEK := 7                      ## un nouveau visiteur tous les sept jours
 const TENT := 3                      ## emplacement réservé, à l'entrée de la plaine de l'est
+## Ceux de Belle-Étoile ne viennent jamais tout seuls : il faut les rencontrer en ville, puis les inviter. Celui que l'on
+## attend est noté dans store().attendu.
 
 var _t := 3.0
 
@@ -29,7 +31,17 @@ static func invited(who: String) -> bool:
 
 static func settled() -> Array:
 	## Ceux qui ont leur maison, ou qui attendent qu'on la pose.
-	return ids().filter(func(w: String) -> bool: return Habitants.state(w) == "installe" or invited(w))
+	return ids().filter(func(w: String) -> bool: return at_home(w) == "installe" or invited(w) or awaited() == w)
+
+
+static func at_home(who: String) -> String:
+	## Où il en est sur l'île, même quand on est en ville.
+	return Jeu.state.habitants.get(who, {}).get("etat", "") if Jeu.in_town() else Habitants.state(who)
+
+
+static func awaited() -> String:
+	## Le citadin qui a dit oui et qui débarque au prochain matin, « » sinon.
+	return store().get("attendu", "")
 
 
 static func count() -> int:
@@ -54,7 +66,7 @@ static func ready_to_stay(who: String) -> bool:
 static func next_one(day: int) -> String:
 	## Le prochain à passer : d'abord ceux que l'on n'a jamais vus, puis les plus anciens visiteurs.
 	var v := store()
-	var free := ids().filter(func(w: String) -> bool: return Habitants.state(w) == "")
+	var free := ids().filter(func(w: String) -> bool: return Habitants.state(w) == "" and not Citadins.is_one(w))
 	if free.is_empty():
 		return ""
 	var rng := RandomNumberGenerator.new()
@@ -97,22 +109,33 @@ func _check() -> void:
 			v.qui = ""
 		elif not invited(w) and Clock.day >= int(v.jour) + STAY and not main.talk_with:
 			_go(w)
-	if v.qui == "" and Clock.day >= int(v.prochain) and Clock.is_between(6.0, 21.0) and not main.inside:
+	if v.qui == "" and awaited() != "" and Clock.day > int(v.get("dit", 0)) and Clock.is_between(6.0, 21.0) and not main.inside:
+		var w2 := awaited()
+		v.erase("attendu")
+		if Habitants.state(w2) == "":
+			_arrive(w2, true)
+	elif v.qui == "" and Clock.day >= int(v.prochain) and Clock.is_between(6.0, 21.0) and not main.inside:
 		var who := next_one(Clock.day)
 		if who != "":
 			_arrive(who)
 
 
-func _arrive(who: String) -> void:
+func _arrive(who: String, moving := false) -> void:
 	var v := store()
 	v.qui = who
 	v.jour = Clock.day
 	v.prochain = Clock.day + WEEK
 	v.vus[who] = Clock.day
 	Jeu.state.habitants[who] = {"etat": "tente", "jour": Clock.day, "tente": TENT}
+	if moving:
+		Jeu.state.habitants[who]["invite"] = true
 	var n := main.folk._spawn(who)
 	n.force_near(n.tent, Vector2(0.2, 1.0))
 	Son.play("depart", -8.0)
+	if moving:
+		main.news.push("%s débarque avec ses valises !" % Db.habitants[who].nom, CourrierPanel.face(who), [[null, "Il ne manque que sa maison. Aubin a les plans, à la mairie."], [null, "En attendant, une tente est plantée à l'est du camp d'Aubin."]], Color.WHITE, 5.0)
+		main.save()
+		return
 	main.news.push("Un visiteur sur l'île !", CourrierPanel.face(who), [[null, "%s a planté sa tente à l'est du camp d'Aubin." % ("%s, %s," % [Db.habitants[who].nom, String(Db.habitants[who].espece).to_lower()] if Jeu.flag("rencontre_" + who) else "Quelqu'un")], [null, "Va lui parler : il pourrait rester…"]], Color.WHITE, 5.0)
 	main.save()
 
@@ -157,6 +180,8 @@ func _leave_home(who: String) -> void:
 # --- conversation ------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
+	if is_one(who) and Jeu.in_town():
+		return [{"t": "Viens habiter sur mon île !" if awaited() != who else "Alors, tu viens ?", "vers": "action:inviter"}]
 	if not is_one(who) or Jeu.away():
 		return []
 	if Habitants.state(who) == "tente":
@@ -167,6 +192,19 @@ func menu(who: String) -> Array:
 func dialogue(n: String) -> bool:
 	var who := main.dlg.who
 	match n:
+		"inviter":
+			main.dlg._open(_ask_in_town(who))
+			return true
+		"inviter:oui":
+			store()["attendu"] = who
+			store()["dit"] = Clock.day
+			Jeu.add_friendship(who, 10)
+			Jeu.gain(25)
+			Jeu.stat("invite_ville")
+			Son.play("quete", -4.0)
+			main.save()
+			main.dlg._open(_word("Je fais ma valise cette nuit. Demain matin, je débarque sur ton île !"))
+			return true
 		"rester":
 			main.dlg._open(_ask(who))
 			return true
@@ -197,9 +235,24 @@ static func _word(t: String) -> Dictionary:
 	return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": t, "expr": "content", "anim": "nod"}}}
 
 
+func _ask_in_town(who: String) -> Dictionary:
+	## « Viens habiter sur mon île ! » : une première histoire ensemble, une place libre, et l'affaire est faite.
+	if awaited() == who:
+		return _word("Ma valise est prête. Je l'ai refaite trois fois. Demain matin, sans faute !")
+	if awaited() != "":
+		return _word("Tu attends déjà %s, non ? Chacun son bateau. Reparle-m'en après." % Db.habitants[awaited()].nom)
+	if not ready_to_stay(who):
+		var c := main.quests.conversation(who)
+		if Missions.status(who) != "":
+			return c
+		return _word("On se connaît à peine ! Reviens bavarder un peu, d'abord.")
+	if count() >= MAX:
+		return _word("Cinq villageois, cinq maisons : ton île est au complet. Si une place se libère un jour, pense à moi.")
+	return _chain_yes(who, "Marché conclu !", "inviter:oui")
+
+
 func _ask(who: String) -> Dictionary:
 	## Réponse à « Et si tu restais ? » : un petit service d'abord, puis une place libre.
-	var d: Dictionary = Db.dialogues[who]
 	if invited(who):
 		return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": "Mes cartons sont prêts ! " + _where_to_ask(), "expr": "content", "anim": "nod"}}}
 	if not ready_to_stay(who):
@@ -210,14 +263,19 @@ func _ask(who: String) -> Dictionary:
 		return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {
 			"debut": {"dit": "J'aimerais bien… Mais regarde : cinq maisons, cinq villageois. L'île est au complet.", "expr": "triste", "suite": "b"},
 			"b": {"dit": "Si quelqu'un voulait voyager un peu, je prendrais sa place avec plaisir.", "expr": "pensif", "choix": [{"t": "Voir les villageois", "vers": "action:rester:places"}, {"t": "Une autre fois"}]}}}
-	var l: Array = d.rester
+	return _chain_yes(who, "Je m'occupe de ta maison !", "rester:oui")
+
+
+static func _chain_yes(who: String, yes: String, to: String) -> Dictionary:
+	## Il hésite, il accepte, et le joueur confirme.
+	var l: Array = Db.dialogues[who].rester
 	var nodes := {}
 	for i in l.size():
 		var n := Db._line(l[i])
 		if i < l.size() - 1:
 			n["suite"] = "l%d" % (i + 1)
 		else:
-			n["choix"] = [{"t": "Je m'occupe de ta maison !", "vers": "action:rester:oui"}, {"t": "Finalement, plus tard"}]
+			n["choix"] = [{"t": yes, "vers": "action:" + to}, {"t": "Finalement, plus tard"}]
 		nodes["debut" if i == 0 else "l%d" % i] = n
 	return {"id": "r", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": nodes}
 

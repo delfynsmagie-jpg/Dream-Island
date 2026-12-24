@@ -6706,10 +6706,7 @@
     "Fais connaissance avec huit habitants d'ici. Un bonjour suffit. Le reste vient tout seul.|content|nod"
    ],
    "objectif": {
-    "compte": [
-     "rencontres",
-     8
-    ]
+    "rencontres": 8
    },
    "rappel": "Huit habitants de la ville à rencontrer. Beaucoup passent par la place, vers midi, et tout le monde vient à la fête du soir.",
    "fin": [

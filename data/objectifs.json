@@ -443,12 +443,12 @@
   ],
   [
    "arcade",
-   5,
-   "Gagner {n} étoiles d'or au Palais des Jeux",
+   3,
+   "Jouer {n} parties au Palais des Jeux",
    10,
    "jeu",
    "ville",
-   60
+   30
   ]
  ]
 }

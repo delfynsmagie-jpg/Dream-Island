@@ -170,7 +170,7 @@ static func info(id: String) -> Dictionary:
 			var who := Missions.who_of(k)
 			var ok := Missions.ready_(k)
 			q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": "%s : %s" % [Db.habitants[who].nom, Missions.title(k).to_lower()], "sous": "Service promis", "besoins": mission_needs(k),
-				"desc": "Tout est prêt : retourne voir %s." % Db.habitants[who].nom if ok else "Rien ne presse. %s attendra le temps qu'il faut." % Db.habitants[who].nom}, true)
+				"desc": "Tout est prêt : retourne voir %s%s." % [Db.habitants[who].nom, Missions.where_is(who)] if ok else "Rien ne presse. %s attendra le temps qu'il faut." % Db.habitants[who].nom}, true)
 			var g := Missions.gain_of(k)
 			if int(g.get("songes", 0)) > 0:
 				q.gain.append([Style.icon("songe"), Besoins.coins(int(g.songes)), true, Besoins.OR])
@@ -338,6 +338,8 @@ static func place(id: String, main: Main) -> Vector2:
 			var who := Missions.who_of(k) if id.begins_with("mission:") else k
 			if id.begins_with("mission:") and not Missions.ready_(k):
 				return Vector2.INF
+			if Missions.where_is(who) != "":
+				return main.batiments.threshold("grand_port")
 			var v: Villager = main.folk.all.get(who)
 			return v.pos2() if v != null and v.global_position.x < 300.0 else main.batiments.threshold(Db.habitants[who].lieu)
 		"lieu":

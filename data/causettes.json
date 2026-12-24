@@ -189,7 +189,8 @@
      "Tous les toits d'ici en ont un. Mets-toi dessous.",
      "content"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "temps",
@@ -436,7 +437,8 @@
      "Deux fois.",
      "content"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "joueur",
@@ -502,7 +504,8 @@
      "Et d'un paillasson.",
      "rieur"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "joueur",
@@ -524,7 +527,8 @@
      "J'en veux bien une copie.",
      "content"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "joueur",
@@ -551,7 +555,8 @@
      "…Non.",
      "gene"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "joueur",
@@ -573,7 +578,8 @@
      "Moi aussi. On a bon goût, tous les deux.",
      "rieur"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "joueur",
@@ -600,7 +606,8 @@
      "Le dernier au ponton range tout !",
      "rieur"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "joueur",
@@ -840,7 +847,8 @@
      "Alors cours. Il en restait une part.",
      "surpris"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "inviter",
@@ -894,7 +902,8 @@
      "Doucement dans les virages !",
      "gene"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "inviter",
@@ -1009,7 +1018,8 @@
      "On n'en parle pas.",
      "rieur"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "souvenir",
@@ -1063,7 +1073,8 @@
      "Ce n'était pas un rêve.",
      "gene"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "souvenir",
@@ -1289,7 +1300,8 @@
      "Que tu passerais les voir.",
      "content"
     ]
-   ]
+   ],
+   "ou": "ile"
   },
   {
    "sujet": "manie",
@@ -1378,6 +1390,916 @@
      "rieur"
     ]
    ]
+  },
+  {
+   "sujet": "bonjour",
+   "si": "matin",
+   "suite": "cafe",
+   "dit": [
+    [
+     "0",
+     "Tu as mangé, toi, ce matin ?",
+     "content"
+    ],
+    [
+     "1",
+     "J'ai respiré devant la Casserole d'Étoiles. Ça compte ?",
+     "pensif"
+    ],
+    [
+     "0",
+     "Ça compte pour l'entrée. Viens prendre le reste.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "matin",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "La ville s'étire.",
+     "reveur"
+    ],
+    [
+     "1",
+     "J'ai entendu craquer la grande tour.",
+     "surpris"
+    ],
+    [
+     "0",
+     "Elle dort debout, la pauvre.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "On se croise tous les jours, non ?",
+     "content"
+    ],
+    [
+     "1",
+     "Oui. Je fais un petit détour pour ça.",
+     "gene"
+    ],
+    [
+     "0",
+     "Moi aussi. On doit se rater d'un rien.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "place",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu as fait un vœu dans la fontaine ?",
+     "content"
+    ],
+    [
+     "1",
+     "J'ai demandé une journée comme celle-ci.",
+     "reveur"
+    ],
+    [
+     "0",
+     "Elle est rapide, cette fontaine.",
+     "surpris"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "quai",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Le paquebot a encore changé de chapeau ?",
+     "surpris"
+    ],
+    [
+     "1",
+     "Non, c'est la cheminée. Elle l'incline quand elle est de bonne humeur.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "soir",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Les fenêtres s'allument une par une.",
+     "reveur"
+    ],
+    [
+     "1",
+     "On dirait que la ville se met à penser.",
+     "content"
+    ],
+    [
+     "0",
+     "Chut, elle a une idée.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "bientot",
+   "suite": "fete",
+   "dit": [
+    [
+     "0",
+     "Tu viens, ce soir ?",
+     "content"
+    ],
+    [
+     "1",
+     "J'ai déjà les pieds qui partent devant.",
+     "rieur"
+    ],
+    [
+     "0",
+     "Rattrape-les, j'arrive !",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "bientot",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Je n'ai rien à me mettre pour la fête.",
+     "gene"
+    ],
+    [
+     "1",
+     "Mets ton sourire. Il va avec tout.",
+     "content"
+    ],
+    [
+     "0",
+     "Il est un peu froissé.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "fete",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Je danse mal, je te préviens !",
+     "gene"
+    ],
+    [
+     "1",
+     "Ici, personne ne danse bien. C'est pour ça qu'on s'amuse.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "fete",
+   "suite": "fete",
+   "dit": [
+    [
+     "0",
+     "Encore une chanson, et je rentre.",
+     "content"
+    ],
+    [
+     "1",
+     "Tu as dit ça il y a six chansons.",
+     "rieur"
+    ],
+    [
+     "0",
+     "Elles étaient courtes.",
+     "gene"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "bonjour",
+   "si": "nuit",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu rentres tard.",
+     "content"
+    ],
+    [
+     "1",
+     "Je rentre tôt. Pour demain.",
+     "rieur"
+    ],
+    [
+     "0",
+     "Bien vu. Bonne nuit d'aujourd'hui, alors.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "temps",
+   "si": "pluie",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu as un parapluie ?",
+     "surpris"
+    ],
+    [
+     "1",
+     "J'ai un immeuble. Mets-toi sous son chapeau.",
+     "content"
+    ],
+    [
+     "0",
+     "Il est grand, ton parapluie.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "temps",
+   "si": "neige",
+   "suite": "promenade",
+   "dit": [
+    [
+     "0",
+     "Les trottoirs sont blancs, je n'ose plus marcher.",
+     "gene"
+    ],
+    [
+     "1",
+     "Marche dans mes traces. J'ai déjà tout abîmé.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "temps",
+   "si": "soleil",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Il fait si beau que la tour a retiré son ombre.",
+     "surpris"
+    ],
+    [
+     "1",
+     "Elle l'a posée de l'autre côté. Regarde à quatre heures.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "temps",
+   "si": "vent",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Le vent a emporté mon ticket de caisse.",
+     "surpris"
+    ],
+    [
+     "1",
+     "Il voulait juste savoir le prix.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "joueur",
+   "si": "nouveau",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "C'est {j}, là-bas ? Qui vient de l'île ?",
+     "surpris"
+    ],
+    [
+     "1",
+     "Ça se voit : ses chaussures ont vu la mer.",
+     "content"
+    ],
+    [
+     "0",
+     "Et ça salue tout le monde. On devrait essayer.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "joueur",
+   "si": "ici",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu crois que {j} nous entend ?",
+     "gene"
+    ],
+    [
+     "1",
+     "Bien sûr. Dis quelque chose d'intelligent.",
+     "content"
+    ],
+    [
+     "0",
+     "…Les trottoirs sont plats.",
+     "pensif"
+    ],
+    [
+     "1",
+     "Bravo.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "joueur",
+   "si": "or",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "{j} a trouvé une étoile d'or aujourd'hui !",
+     "surpris"
+    ],
+    [
+     "1",
+     "Moi, j'ai trouvé un bouton. Il brille quand on y croit.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "joueur",
+   "si": "or",
+   "suite": "promenade",
+   "dit": [
+    [
+     "0",
+     "{j} cherche les étoiles d'or derrière les murs.",
+     "content"
+    ],
+    [
+     "1",
+     "Moi, je les cherche derrière les gens.",
+     "reveur"
+    ],
+    [
+     "0",
+     "Et alors ?",
+     "surpris"
+    ],
+    [
+     "1",
+     "J'en trouve plus.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "joueur",
+   "si": "invite",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Il paraît que {x} fait ses valises.",
+     "surpris"
+    ],
+    [
+     "1",
+     "Pour l'île de {j} ? Il y a des palmiers, là-bas ?",
+     "content"
+    ],
+    [
+     "0",
+     "Il y a {j}. C'est mieux.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "joueur",
+   "si": "tenue",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu as vu la tenue de {j} ?",
+     "content"
+    ],
+    [
+     "1",
+     "{x}… La Maison Paillette va vouloir la même en vitrine.",
+     "reveur"
+    ],
+    [
+     "0",
+     "En plus cher.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "joueur",
+   "si": "roule",
+   "suite": "balade",
+   "dit": [
+    [
+     "0",
+     "{j} roule sur l'avenue comme sur un nuage.",
+     "content"
+    ],
+    [
+     "1",
+     "Un nuage qui respecte les passages piétons.",
+     "rieur"
+    ],
+    [
+     "0",
+     "On y va aussi ?",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "inviter",
+   "si": "",
+   "suite": "cafe",
+   "dit": [
+    [
+     "0",
+     "On déjeune à la Casserole d'Étoiles ?",
+     "content"
+    ],
+    [
+     "1",
+     "La dernière fois, on m'a servi trois fois.",
+     "gene"
+    ],
+    [
+     "0",
+     "Parce que tu as dit « c'est bon ». Il ne faut jamais dire « c'est bon ».",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "inviter",
+   "si": "sec",
+   "suite": "promenade",
+   "dit": [
+    [
+     "0",
+     "Tu fais le tour de la place avec moi ?",
+     "content"
+    ],
+    [
+     "1",
+     "Dans quel sens ?",
+     "pensif"
+    ],
+    [
+     "0",
+     "Celui où l'on parle le plus longtemps.",
+     "reveur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "inviter",
+   "si": "sec",
+   "suite": "balade",
+   "dit": [
+    [
+     "0",
+     "L'avenue est vide. Trois tours ?",
+     "rieur"
+    ],
+    [
+     "1",
+     "Deux. Et le troisième en marchant.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "inviter",
+   "si": "bientot",
+   "suite": "fete",
+   "dit": [
+    [
+     "0",
+     "Je te garde une danse ?",
+     "gene"
+    ],
+    [
+     "1",
+     "Garde-m'en deux. J'en casse toujours une.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "inviter",
+   "si": "copains",
+   "suite": "danse",
+   "dit": [
+    [
+     "0",
+     "Écoute, la ville a un rythme.",
+     "reveur"
+    ],
+    [
+     "1",
+     "C'est le feu du restaurant.",
+     "pensif"
+    ],
+    [
+     "0",
+     "Eh bien, il est à trois temps.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "souvenir",
+   "si": "fete",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "La fête de l'autre soir…",
+     "reveur"
+    ],
+    [
+     "1",
+     "Tu as dansé avec un réverbère.",
+     "rieur"
+    ],
+    [
+     "0",
+     "Il avait l'air seul.",
+     "gene"
+    ],
+    [
+     "1",
+     "Il t'attend toujours. Il s'allume quand tu passes.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "souvenir",
+   "si": "cafe",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "J'ai encore le goût du dîner de l'autre jour.",
+     "content"
+    ],
+    [
+     "1",
+     "C'est normal. Tu en as mis dans ta poche.",
+     "rieur"
+    ],
+    [
+     "0",
+     "Pour plus tard !",
+     "gene"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "blague",
+   "si": "",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Pourquoi les immeubles portent-ils des chapeaux ?",
+     "content"
+    ],
+    [
+     "1",
+     "Pour avoir l'air grands ?",
+     "pensif"
+    ],
+    [
+     "0",
+     "Pour saluer. Mais ils sont timides.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "blague",
+   "si": "",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "J'ai demandé mon chemin à un pigeon.",
+     "content"
+    ],
+    [
+     "1",
+     "Et ?",
+     "surpris"
+    ],
+    [
+     "0",
+     "Il m'a dit : « Tout droit, puis en l'air. »",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "blague",
+   "si": "",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu sais ce que dit une porte tambour ?",
+     "content"
+    ],
+    [
+     "1",
+     "Non ?",
+     "surpris"
+    ],
+    [
+     "0",
+     "Rien. Mais elle le répète.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "dispute",
+   "si": "",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Le meilleur banc, c'est celui de la place.",
+     "content"
+    ],
+    [
+     "1",
+     "Celui du quai !",
+     "fache"
+    ],
+    [
+     "0",
+     "De la place !",
+     "fache"
+    ],
+    [
+     "1",
+     "…On teste les deux ?",
+     "gene"
+    ],
+    [
+     "0",
+     "Toute l'après-midi, s'il le faut.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "dispute",
+   "si": "",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu as pris la dernière brioche.",
+     "triste"
+    ],
+    [
+     "1",
+     "Je l'ai sauvée. Elle allait durcir.",
+     "gene"
+    ],
+    [
+     "0",
+     "Et tu l'as mise où ?",
+     "pensif"
+    ],
+    [
+     "1",
+     "En lieu sûr.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "autre",
+   "si": "",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Tu connais {o} ?",
+     "content"
+    ],
+    [
+     "1",
+     "De vue. En ce moment, {o} {x}.",
+     "content"
+    ],
+    [
+     "0",
+     "Tu regardes souvent par la fenêtre, toi.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "autre",
+   "si": "ami_commun",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "{o} t'a cherché partout.",
+     "content"
+    ],
+    [
+     "1",
+     "J'étais juste derrière. C'était très drôle.",
+     "rieur"
+    ],
+    [
+     "0",
+     "Pour toi, oui.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "manie",
+   "si": "vitrine",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "J'ai regardé cette vitrine pendant une heure.",
+     "reveur"
+    ],
+    [
+     "1",
+     "Et tu as acheté quoi ?",
+     "surpris"
+    ],
+    [
+     "0",
+     "Rien. On se connaît bien, maintenant, elle et moi.",
+     "content"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "manie",
+   "si": "flaner",
+   "suite": "promenade",
+   "dit": [
+    [
+     "0",
+     "Je ne vais nulle part, et j'y vais à pied.",
+     "content"
+    ],
+    [
+     "1",
+     "C'est loin ?",
+     "pensif"
+    ],
+    [
+     "0",
+     "Ça dépend de la compagnie.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "manie",
+   "si": "photo",
+   "suite": "",
+   "dit": [
+    [
+     "0",
+     "Ne bouge plus ! …Voilà. Tu as bougé.",
+     "content"
+    ],
+    [
+     "1",
+     "J'ai souri.",
+     "gene"
+    ],
+    [
+     "0",
+     "C'est ça. C'est encore mieux.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
+  },
+  {
+   "sujet": "manie",
+   "si": "danse",
+   "suite": "danse",
+   "dit": [
+    [
+     "0",
+     "J'ai inventé un pas.",
+     "content"
+    ],
+    [
+     "1",
+     "Montre ! …Mais tu viens de tomber.",
+     "surpris"
+    ],
+    [
+     "0",
+     "C'est le pas.",
+     "rieur"
+    ]
+   ],
+   "ou": "ville"
   }
  ],
  "regarde": {
@@ -1423,6 +2345,8 @@
   "courses": "J'ai fait des courses. J'ai rapporté : {x}.",
   "aide": "J'ai arrosé quelques plants de ton potager. Ils avaient soif, et moi du temps.",
   "causette": "J'ai bavardé avec {o}. Il paraît que… non, rien.",
+  "fete": "J'ai dansé à la fête avec {o}, devant la grande tour. J'ai encore des confettis derrière les oreilles.",
+  "fete_seul": "J'ai dansé à la fête. Au milieu de tout le monde, c'est le meilleur endroit.",
   "dispute": "{o} et moi, on n'était pas d'accord. Ça a duré trois minutes. On est amis de nouveau.",
   "regarde": "Je t'ai regardé faire, tout à l'heure. J'apprends beaucoup en ne faisant rien."
  }

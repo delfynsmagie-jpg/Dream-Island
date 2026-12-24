@@ -120,6 +120,8 @@ func _facts(a: Voisin, b: Voisin) -> Dictionary:
 			f["proche"] = ""
 		if a.pos2().distance_to(main.player.pos2()) < 4.5 and not main.inside:
 			f["ici"] = ""
+	if Jeu.in_town():
+		_town_facts(f, a)
 	var others: Array = main.folk.all.keys().filter(func(o: String) -> bool: return o not in [a.id, b.id, "aubin"] and main.folk.all[o] is Voisin and (main.folk.all[o] as Voisin).mind != null and (main.folk.all[o] as Voisin).mind.now != "")
 	if not others.is_empty():
 		var o: String = others[randi() % others.size()]
@@ -131,6 +133,25 @@ func _facts(a: Voisin, b: Voisin) -> Dictionary:
 		f["souvenir:" + m] = ""
 	f["manie:" + Esprit.favorite(a.id)] = ""
 	return f
+
+
+func _town_facts(f: Dictionary, a: Voisin) -> void:
+	## Ce qui n'est vrai qu'à Belle-Étoile.
+	if Citadins.party():
+		f["fete"] = ""
+	elif Clock.is_between(17.5, Citadins.PARTY[0]):
+		f["bientot"] = ""
+	var p := a.pos2()
+	if p.y > 37.0:
+		f["quai"] = ""
+	elif p.distance_to(Vector2(0, 9)) < 15.0:
+		f["place"] = ""
+	if int(Ville.store().get("n", 0)) <= 3:
+		f["nouveau"] = ""
+	if not Plaisirs.hunt().l.is_empty():
+		f["or"] = ""
+	if Residents.awaited() != "" and Residents.awaited() != a.id:
+		f["invite"] = Db.habitants[Residents.awaited()].nom
 
 
 func _can(suite: String, a: Voisin, b: Voisin) -> bool:
