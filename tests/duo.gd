@@ -2060,7 +2060,7 @@ func ami_village() -> void:
 		await pause(0.3)
 		await press_text("Acheter")
 		await pause(0.3)
-		await check("achete avec nos songes (%d)" % (money - int(Jeu.state.songes)), int(Jeu.state.songes) < money and Jeu.total(goods[0].id) >= 1)
+		await check("achete avec nos songes (%d, %s, %d)" % [money - int(Jeu.state.songes), goods[0].id, Jeu.total(goods[0].id)], int(Jeu.state.songes) < money and Jeu.total(goods[0].id) + Jeu.in_stock(goods[0].id) >= 1)
 		await press_icon("fermer")
 	await talk_through()
 	await leave_shop()
@@ -2286,14 +2286,15 @@ func _vote_all() -> void:
 func ami_jeux() -> void:
 	state_of(["Zoé", "Noa"][num - 1], {"skin": 6 if num == 1 else 1, "hair": num + 1, "hair_color": num * 2, "top": [["tee", 1], ["pull", 0]][num - 1], "hat": []})
 	Jeu.state.eclats = 0
-	if num == 1:
-		Jeu.state["vehicules"] = {"a": {"velo": 1}, "choix": "velo"}
 	Clock.day = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	await get_tree().create_timer(num * 0.6).timeout
 	main.share.join(_where(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	if num == 1:                                                    # la partie à plusieurs a ses propres véhicules
+		Jeu.state["vehicules"] = {"a": {"velo": 1}, "choix": "velo"}
+	var mine := JSON.stringify(Jeu.state.reserve)                  # une parcelle offerte au départ
 	await until("tous_la")
 	flag("pret_%d" % num)
 	await check("une invitation arrive", await real_wait(func(): return main.panel is Question, 20.0))
@@ -2363,7 +2364,7 @@ func ami_jeux() -> void:
 	await until("deco_finie")
 	if num == 1:
 		await compare("jeux")
-	await check("notre reserve n'a pas change (%s)" % [Jeu.state.reserve], Jeu.malle == null and main.chantier.fence.is_empty() and Jeu.state.reserve.is_empty())
+	await check("notre reserve n'a pas change (%s)" % [Jeu.state.reserve], Jeu.malle == null and main.chantier.fence.is_empty() and JSON.stringify(Jeu.state.reserve) == mine)
 
 
 
