@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.8 (demandes du 23 décembre), 23 décembre 2026.
+Version : 0.8.1 (premières demandes du 24 décembre), 24 décembre 2026.
 
 ## Avancement
 
@@ -41,25 +41,31 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Construction (phase 3)**
 - Mode construction : catalogue, aperçu vert ou rouge avec la raison du refus, rotation, couleurs, déplacer, ranger, annuler 20 fois.
 - « Modeler l'île » : falaises à deux étages, rivières, cascades et mares, rampes, sols et chemins en cinq styles, collines, ponts, potager. Tout s'ouvre dès le début, sans gros niveau à atteindre.
+- On ne déplace que ce que l'on a posé soi-même, les bâtiments et les ponts : la verdure et le mobilier d'origine sont fixes.
 - 24 bâtiments coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules et 9 maisons de villageois.
 - Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles. 311 objets à poser, dehors, dans les pièces ou au mur.
 - Établi, cuisine, recettes, matériaux, outils, réserve. Onglets Jeux, Murs et tapis.
 
 **Habitants (phase 4)**
-- Dix habitants, dix espèces, dix caractères. Chacun arrive au bon niveau, plante sa tente, demande un lieu, puis tient ce lieu aux heures affichées.
+- Dix habitants, dix espèces, dix caractères. Depuis la 0.8.1, tous les magasins sont bâtis et ouverts dès le premier matin (`scripts/systemes/village.gd`), avec leur nom écrit dessus (`scripts/world/enseigne.gd`), et chacun tient son lieu aux heures affichées.
 - Vie autonome : journée découpée, déplacements, repas, sommeil, activités selon le temps, bavardages entre eux, réactions aux gestes du joueur.
 - Dialogues propres à chacun, selon l'heure, la saison, le temps, l'amitié et les anniversaires. Une activité s'affiche en bulle au-dessus de la tête.
 - 20 histoires à suivre et des services du jour, sans date limite.
 
 **Villageois (phase 5)**
-- Dix villageois possibles, cinq places. Chaque semaine un visiteur plante sa tente pour deux jours : on lui parle, on lui rend un service, puis on décide s'il reste. S'il reste, on choisit où poser sa maison ; il emménage le lendemain.
+- Dix villageois possibles, cinq places. Chaque semaine un visiteur plante sa tente pour deux jours : on lui parle, on lui rend un service, puis on décide s'il reste. S'il reste, on demande sa maison à la mairie et on choisit l'endroit ; il emménage quand les travaux sont finis.
 - Un villageois peut repartir si le joueur le lui demande ; un autre pourra venir à sa place. Chacun a ses heures, ses habitudes, ses paroles et ses histoires.
 
 **Véhicules (phase 5)**
 - Un magasin de véhicules tenu par Ventôse : skateboard, rollers, trottinette, vélo, six couleurs chacun. Ils vont plus vite que la course, s'arrêtent en roue libre et sonnent. On descend tout seul pour cueillir, construire ou entrer.
 
+**Quêtes, besoins et travaux (0.8.1)**
+- Page Quêtes : à faire maintenant, chapitres, magasins ; rappel à l'écran ; « Voir sur la carte » (`scripts/systemes/quetes.gd`, `guide.gd`).
+- Partout où l'on fabrique, construit ou achète : ce que l'on a, ce qu'il manque et où le trouver (`scripts/systemes/besoins.gd`).
+- Travaux en temps réel, même jeu fermé, avec compte à rebours au-dessus du chantier ; on peut finir contre des piécettes du jeu, jamais contre de l'argent (`scripts/systemes/ouvrages.gd`).
+
 **Progression (phase 5)**
-- Éclats et 30 niveaux, 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, guide des premiers pas.
+- Éclats et 30 niveaux, 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 46 étapes en 13 chapitres.
 - Boutique, maison de couture (59 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
 - Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
 - 324 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
@@ -116,11 +122,13 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Essai | Ce qui est vérifié | Dernier résultat |
 |---|---|---|
 | Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 49 000 vérifications, 0 échec |
-| Partie complète (`tests/parcours.gd`) | 58 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
+| Partie complète (`tests/parcours.gd`) | 60 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
 | Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige | 0 échec après corrections |
 | Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur, un sixième touche à tout au hasard | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
-| Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet et les parties abîmées | Plus de 35 000 gestes sur 30 parties, 0 erreur après corrections |
+| Contrôle de l'île (`tests/controle.gd`) | Chaque arbre, rocher, fleur, objet, bâtiment et trouvaille, sur plusieurs îles et plusieurs jours : rien dans l'eau, rien l'un dans l'autre, aucun feuillage dans un toit, aucun chemin bouché, tout accessible à pied | 3 013 choses regardées par île, 0 défaut le 24 décembre |
+| Partie commencée avec la 0.8.0 | Reprise dans la 0.8.1 (une partie neuve, une île pleine), magasins ajoutés, puis jeu au hasard | Réussi le 24 décembre |
+| Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet, les personnages qui flottent et les parties abîmées | Plus de 35 000 gestes sur 30 parties, 0 erreur après corrections |
 | De deux à cinq joueurs au hasard sur la même île (`tests/duo.gd`, scène `hasard`) | Chacun touche à tout de son côté, puis toutes les îles sont comparées élément par élément, quatre fois par partie | Neuf parties, dont une à cinq : 2 100 éléments identiques à chaque fois |
 | Tour de l'île et des pièces en images (`tools/dev/tour.tscn`) | Photos sous des angles tirés au hasard : promenade, construction, 29 pièces, dialogues, trouvailles, longue-vue, regardées une à une | 330 images le 23 décembre, six défauts trouvés et corrigés |
 | Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 4 959 textes, 0 problème |
@@ -140,6 +148,10 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Des habitants flottaient, assis dans le vide, quand leur siège avait disparu ou n'était pas encore affiché (présent dans la 0.8.0) | Corrigé dans la 0.8.1 : un habitant ne s'assoit que sur un siège réservé et présent |
+| À la mairie, le bouton ouvrait les dossiers au lieu de parler à Aubin | Corrigé dans la 0.8.1 |
+| Un bouton de fiche pouvait dépasser du bas de la fenêtre | Corrigé dans la 0.8.1 |
+| Le succès « Par ici » était donné d'avance, grâce aux chemins du village | Corrigé avant toute version publiée |
 | Arrêt brutal, rare, pendant le chargement d'une île : deux cœurs du téléphone lisaient le même plan des chemins (présent de la 0.5 à la 0.7) | Corrigé dans la 0.8 : le calcul se fait sur une copie |
 | Fruits perdus si une tente se montait pendant qu'ils tombaient d'un arbre (présent dans la 0.7) | Corrigé dans la 0.8 |
 | Rejoindre un ami depuis un téléphone lent : un seul appel sans réponse, et le jeu renonçait | Corrigé dans la 0.8 : trois appels |

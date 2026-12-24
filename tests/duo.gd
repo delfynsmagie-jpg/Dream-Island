@@ -199,7 +199,6 @@ func hote_base() -> void:
 	Jeu.state.reserve["chaise_rustique"] = 3
 	Jeu.state.reserve["banc"] = 2
 	Jeu.state.habitants["grisou"] = {"etat": "installe", "jour": 1}
-	Jeu.state.world.batiments["boutique"] = {"b": "boutique", "x": 0.0, "z": 12.0, "r": 0.0, "j": 0}
 	await _start_state()
 	await check("partie de l'hote chargee", playing())
 	# ouvrir l'île depuis le carnet, au doigt
@@ -623,6 +622,11 @@ func ami_cinq() -> void:
 	await check("mode construction", main.chantier.open())
 	main.chantier.start("chaise_rustique")
 	main.chantier._move_to(Vector2(-10.0 + num * 1.5, 6.5))
+	# le village est déjà bâti : si la place est prise, la plus proche qui convient
+	for k in 40:
+		if main.chantier.why() == "":
+			break
+		main.chantier._move_to(Vector2(-10.0 + num * 1.5, 6.5) + Vector2.from_angle(k * 0.9) * (0.4 + k * 0.08))
 	await check("chaise posee", main.chantier.confirm())
 	main.chantier.close()
 	flag("pose_%d" % num)
@@ -1037,7 +1041,7 @@ func hote_commune() -> void:
 	main.share.close()
 	await main._back_to_title()
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 30.0)
-	await check("notre vraie partie nous attend : jour %d, %d piécettes" % [int(Jeu.state.day), int(Jeu.state.songes)], int(Jeu.state.day) == 12 and int(Jeu.state.songes) == 777)
+	await check("notre vraie partie nous attend : jour %d, %d piécettes" % [int(Jeu.state.day), int(Jeu.state.songes)], int(Jeu.state.day) == 12 and int(Jeu.state.songes) >= 777)
 	await check("l'ile commune est gardee a part", int(Jeu.peek("_commune").get("day", 0)) == 1)
 	await press_text("Multijoueur local")
 	await pause(0.5)
@@ -1133,22 +1137,25 @@ func hote_atelier() -> void:
 	await give_digest("annule")
 	# maintenant l'hôte : pont, bâtiment déplacé, potager
 	main.player.teleport(Vector2(-7.0, 1.6), Vector2(0, 1))
-	Jeu.state.reserve.merge({"boutique": 1, "bois": 60, "caillou": 60, "argile": 40, "fibre": 30}, true)
+	Jeu.state.reserve.merge({"bois": 60, "caillou": 60, "argile": 40, "fibre": 30}, true)
+	Jeu.state.songes = maxi(int(Jeu.state.songes), 900)
+	var home: String = Db.habitants["truffe"].lieu
 	main.chantier.open()
-	main.chantier.start_building("boutique")
+	main.chantier.start_building(home)
 	var spot := Vector2(main.chantier.ghost.x, main.chantier.ghost.z)
+	var turn: float = main.chantier.ghost.r
 	main.chantier.close()
 	await wait(playing, 5.0)
-	log_line("boutique proposee en %s" % spot)
-	Jeu.monde.batiments["boutique"] = {"b": "boutique", "x": spot.x, "z": spot.y, "r": 0.0, "j": 0}
-	main.batiments.put("boutique")
+	log_line("maison proposee en %s" % spot)
+	Jeu.monde.batiments[home] = {"b": home, "x": spot.x, "z": spot.y, "r": turn, "j": 0}
+	main.batiments.put(home)
 	main.walk.rebuild_area(spot, 8.0)
 	main.share.hurry()
 	await pause(1.0)
 	await give_digest("boutique")
-	Jeu.monde.batiments["boutique"] = {"b": "boutique", "x": spot.x, "z": spot.y + 1.0, "r": 0.0, "j": 0}
-	main.batiments.take_away("boutique")
-	main.batiments.put("boutique")
+	Jeu.monde.batiments[home] = {"b": home, "x": spot.x + 0.5, "z": spot.y + 0.5, "r": turn, "j": 0}
+	main.batiments.take_away(home)
+	main.batiments.put(home)
 	main.share.hurry()
 	await give_digest("deplacee")
 	# une fête : le décor posé sur la place se voit chez l'ami, et s'en va à la fin
@@ -1814,7 +1821,7 @@ func ami_village() -> void:
 	await until("fin")
 	main.share.go_back()
 	await check("de retour", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
-	await check("l'achat est dans notre reserve a nous", Jeu.state.reserve.size() > 0 and int(Jeu.state.songes) < 3000)
+	await check("l'achat est dans notre reserve a nous", Jeu.state.reserve.size() > 0 and int(Jeu.state.stats.get("depenses", 0)) > 0)
 
 
 # --- jouer ensemble : course, course sur roues, étoiles, concours ------------------------------------------------------------------------

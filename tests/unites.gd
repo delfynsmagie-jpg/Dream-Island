@@ -1977,6 +1977,9 @@ func t_village() -> void:
 				var q: Dictionary = w.batiments[b]
 				check("%s et %s ne se touchent pas" % [a, b], not WalkMap.boxes_touch(Vector2(p.x, p.z), Batiments.half_of(p.b), deg_to_rad(p.r), Vector2(q.x, q.z), Batiments.half_of(q.b), deg_to_rad(q.r)))
 	check("aucun manquant", Village.missing(w).is_empty())
+	Jeu.state.world = Monde.nouveau(7)
+	for id: String in Db.succes:
+		check("succes %s : rien n'est donne d'avance" % id, Progres.value(Db.succes[id].mesure) < int(Db.succes[id].n))
 	check("une ancienne ile : tous manquent", Village.missing(Monde.nouveau(7, true)).size() == Village.PLACES.size())
 	# mobilier d'origine : fixe ; posé par le joueur : libre
 	check("les lampadaires d'origine sont fixes", w.poses.values().all(func(o: Dictionary) -> bool: return o.has("fixe")))

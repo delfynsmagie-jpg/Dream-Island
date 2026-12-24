@@ -2,7 +2,19 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.8.1
+
+- **Une page Quêtes** : elle dit quoi faire maintenant, ce qu'il manque (matériaux, piécettes, niveau) et où le trouver. Treize chapitres font découvrir chaque magasin, avec un cadeau à la fin de chacun. Un rappel reste à l'écran, et « Voir sur la carte » montre l'endroit.
+- **Tous les magasins et la mairie sont déjà là** dès le premier matin, ouverts, avec leur nom écrit dessus. Dans une partie commencée avant, les magasins qui manquaient sont ajoutés aux endroits libres.
+- **La mairie s'occupe des maisons** : on y va pour agrandir la sienne ou bâtir celle d'un villageois. Les travaux prennent du temps, le temps restant s'affiche au-dessus du chantier. On peut finir plus vite contre des piécettes du jeu, mais c'est cher ; attendre est gratuit.
+- **Plus de matériaux** : davantage d'arbres, de rochers et de buissons, des branches et des cailloux partout, et plusieurs coups par rocher.
+- Les songes s'appellent maintenant des **piécettes**.
+- En mode construction, on ne déplace plus que ses propres meubles, les bâtiments et les ponts. La verdure et les lampadaires d'origine restent en place.
+- L'île modèle a été retirée.
+- Corrigé : des habitants flottaient en l'air, assis sur un siège absent ; à la mairie, on ouvrait les dossiers au lieu de parler à Aubin ; un bouton pouvait dépasser du bas d'une fiche.
+
 ## 0.8
+
 
 - **106 nouveaux objets** à poser sur l'île et dans la maison : plage, jeux, jardin, rue, salon, cuisine, bain, musique, murs et tapis. On rebondit sur le trampoline, on joue sur la borne d'arcade et le flipper, on dort dans les lits superposés, on se baigne dans la piscine et le bain nordique.
 - **Des arbres qui montrent ce qu'ils portent** : fruits, pommes de pin, branches, et une étoile certaines nuits. Le bouton « Secouer » annonce exactement ce qui va tomber.

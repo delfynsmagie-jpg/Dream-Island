@@ -13,6 +13,8 @@ var node := {}
 var over := true
 var more := Callable()               ## choix ajoutés au menu par les systèmes de jeu : more(who) -> [{t, vers}, …]
 
+var at_desk := false                 ## vrai quand on parle à Aubin dans sa mairie
+
 var _rng := RandomNumberGenerator.new()
 var _recent: Array[String] = []
 
@@ -27,7 +29,17 @@ func start(w: String) -> void:
 	if Jeu.guest():
 		start_id("menu")                 # chez un ami : on bavarde, mais son histoire à soi attend à la maison
 		return
-	_open(_pick(false))
+	var c := _pick(false)
+	if at_desk and int(c.get("priorite", 0)) < 80:
+		c = _menu_of(w)                  # à son bureau, on vient pour une affaire : ses choix tout de suite, le reste dehors
+	_open(c)
+
+
+func _menu_of(w: String) -> Dictionary:
+	for c in Db.dialogues[w].conversations:
+		if c.id == "menu":
+			return c
+	return {}
 
 
 func start_papote() -> void:

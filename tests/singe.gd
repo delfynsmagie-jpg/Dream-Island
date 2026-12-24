@@ -168,6 +168,33 @@ func _watch(dt: float) -> void:
 		_free_at = Time.get_ticks_msec()
 	else:
 		stuck += dt
+	_floating(dt)
+
+
+var _up := {}                            ## habitant -> secondes passées en l'air ou assis sur rien
+
+
+func _floating(dt: float) -> void:
+	## Aucun habitant ne flotte : ses pieds touchent le sol, ou il est sur un vrai siège encore en place.
+	if main.folk == null or main.inside or main.mode != Main.Mode.JEU:
+		return
+	for id: String in main.folk.all:
+		if not main.folk.all[id] is Voisin:
+			continue                     # Aubin a sa propre routine, sans siège
+		var v: Voisin = main.folk.all[id]
+		var bad := false
+		if v.visible and not v.away and v.global_position.x < 300.0:
+			var floor_ := main.walk.height(v.global_position.x, v.global_position.z)
+			var seat: Dictionary = v._seat
+			if seat.is_empty():
+				bad = v.global_position.y > floor_ + 0.30 or v.rig.base_loop == "sit"
+			elif seat.has("inter"):
+				bad = (seat.inter as Interactable).data.has("parti") or not (seat.inter as Interactable).enabled
+		_up[id] = float(_up.get(id, 0.0)) + dt if bad else 0.0
+		if _up[id] > 4.0:
+			ko += 1
+			_up[id] = -600.0
+			log_line("ECHEC %s flotte ou s'assoit dans le vide en %s (%s)" % [id, v.global_position, v.rig.base_loop])
 
 
 func usable() -> Array:

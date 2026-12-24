@@ -83,8 +83,10 @@ func _still(tag: String) -> void:
 				say("%s : sur une pente raide (%.2f)" % [name_, D.slope(p.x, p.y)])
 			if main.batiments.covers(p.x, p.y, r):
 				say("%s : contre un bâtiment" % name_)
-			if main.walk.surface(p.x, p.y) in ["pave", "bois", "chemin"] and l[1] != "rocher":
-				say("%s : au milieu d'un chemin (%s)" % [name_, main.walk.surface(p.x, p.y)])
+			for q: Vector2 in [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+				if z != IslandData.Zone.ROCHE and h > 0.1 and D.zone(p.x + q.x * 0.8, p.y + q.y * 0.8) == IslandData.Zone.CHEMIN:
+					say("%s : sur un chemin" % name_)
+					break
 			for k: String in w.batiments:
 				# le feuillage dans un mur ou un toit
 				if l[1] == "arbre":
