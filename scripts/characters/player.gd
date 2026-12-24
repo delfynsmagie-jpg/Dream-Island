@@ -6,6 +6,7 @@ signal arrived
 signal stepped(surface: String, running: bool)
 signal landed
 signal water(entered: bool)
+signal fell                          ## retombé du haut d'une falaise
 
 const WALK_SPEED := 1.75
 const RUN_SPEED := 4.3
@@ -27,6 +28,8 @@ var _squeeze := 0.0                  ## depuis combien de temps on pousse contre
 var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
+var over := {}                       ## saut lancé en cours : {a, p, y0, y, d, t, T}
+var outside_ := true                 ## dehors, sur l'île
 var can_swim := false                ## il a sa combinaison
 var swimming := false
 var diving := false                  ## sous l'eau : c'est la plongée qui tient la hauteur
@@ -56,6 +59,7 @@ func mount(id: String, color := 0) -> void:
 
 
 func dismount() -> void:
+	over = {}
 	if ride.id != "":
 		_roll = 0.0
 		ride.get_off()
@@ -66,6 +70,7 @@ func teleport(p: Vector2, face := Vector2.ZERO) -> void:
 	_y = global_position.y
 	_vel = Vector2.ZERO
 	aloft = false
+	over = {}
 	diving = false
 	_wet(false)
 	path = PackedVector2Array()
@@ -143,11 +148,74 @@ func hop(to: Vector2, y: float, high: float, time: float) -> void:
 
 
 func jump() -> void:
-	if jump_t < 0.0 and not locked and not sitting and not swimming:
+	if jump_t < 0.0 and over.is_empty() and not locked and not sitting and not swimming:
+		var l := ahead()
+		if not l.is_empty():
+			# une rivière à franchir ou une falaise à descendre : on s'élance
+			var t: float = maxf(0.42, float(l.d) / maxf(_roll, 4.4)) if not l.has("chute") else (UP + sqrt(UP * UP + 2.0 * FALL * float(l.chute))) / FALL
+			over = l.merged({"a": pos2(), "y0": _y, "t": 0.0, "T": t})
+			stop_path()
+			if ride.id == "":
+				avatar.play_action("jump", 0.06)
+			Son.play("saut", -3.0, 1.12)
+			return
 		jump_t = 0.0
 		if ride.id == "":
 			avatar.play_action("jump", 0.06)
 		Son.play("saut", -6.0)
+
+
+const UP := 3.4                      ## élan vers le haut et pesanteur d'un saut de falaise : plus doux que dans la vraie vie
+const FALL := 11.0
+
+
+func ahead() -> Dictionary:
+	## Le grand saut possible d'ici : par-dessus la rivière en roulant, ou du haut d'une falaise. {} sinon.
+	if not outside_ or sitting or swimming or not over.is_empty():
+		return {}
+	if glides():
+		var l := walk.leap(pos2(), dir, _roll)
+		if not l.is_empty():
+			return l
+	return walk.plunge(pos2(), dir, can_swim)
+
+
+func glides() -> bool:
+	## Rollers et skateboard savent sauter les rivières.
+	return ride.id in ["roller", "skateboard"]
+
+
+func _fly(delta: float) -> void:
+	## Le saut lancé : une belle courbe d'une rive à l'autre, sans pouvoir tomber à l'eau.
+	over.t += delta
+	var k := clampf(float(over.t) / float(over.T), 0.0, 1.0)
+	var q: Vector2 = (over.a as Vector2).lerp(over.p, k)
+	var before := pos2()
+	var h := lerpf(over.y0, over.y, k) + sin(k * PI) * (0.42 + float(over.d) * 0.13)
+	if over.has("chute"):
+		h = maxf(float(over.y), float(over.y0) + UP * float(over.t) - FALL * 0.5 * float(over.t) * float(over.t))
+		if ride.id == "" and not avatar.in_action():
+			avatar.play_loop("float", 0.2, 1.5)      # les bras battent l'air
+	global_position = Vector3(q.x, h, q.y)
+	speed = q.distance_to(before) / maxf(delta, 0.0001)
+	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 16.0))
+	ride.air = k
+	if k >= 1.0:
+		_y = over.y
+		var hard: bool = over.has("chute") and not over.has("eau")
+		var wet: bool = over.has("eau")
+		over = {}
+		ride.air = -1.0
+		_vel = Vector2.ZERO if ride.id == "" else _vel
+		if wet:
+			dismount()
+			_wet(true)
+		else:
+			Son.play("poser", -5.0, 1.2)
+		if hard:
+			Settings.vibrate(35)
+			fell.emit()
+		landed.emit()
 
 
 func sit_at(p: Vector3, face: Vector2, ground := false) -> void:
@@ -188,6 +256,14 @@ func stand_up(p := Vector2.INF) -> void:
 
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
+	if not over.is_empty():
+		_fly(delta)
+		ride.speed = speed
+		ride.turning = 0.0
+		if ride.id != "":
+			ride.roll(delta)
+		RenderingServer.global_shader_parameter_set("player_pos", global_position)
+		return
 	var want := Vector2.ZERO
 	if not locked and not sitting:
 		if stick.length() > 0.12:
@@ -327,6 +403,7 @@ func _vertical(delta: float) -> void:
 		jump_t += delta
 		var k := clampf((jump_t - 0.13) / 0.40, 0.0, 1.0)
 		off = sin(k * PI) * 0.46
+		ride.air = k if k > 0.0 and k < 1.0 else -1.0
 		if k >= 1.0:
 			jump_t = -1.0
 			landed.emit()

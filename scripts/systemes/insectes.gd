@@ -8,6 +8,8 @@ const NEAR := 6.0
 const FAR := 19.0
 const WEIGHT := [60.0, 24.0, 8.0, 2.2]
 const SIZE := 1.35
+## comment chacun s'échappe ; les autres ont des ailes et s'envolent
+const WAYS := {"i_escargot": "coquille", "i_phasme": "grimpe", "i_mante": "file", "i_sauterelle": "bond", "i_grillon": "bond"}
 
 var live: Array = []                 ## [{id, vie, node, at, to, home, inter, peur, t, …}]
 var lucky := ""                      ## insecte imposé (essais)
@@ -172,6 +174,7 @@ func add(id: String, home: Dictionary) -> Dictionary:
 	b["inter"] = main.inter.add(Interactable.make("insecte", b.at, 1.65, "", "filet", {"b": b}, 2), true)
 	if home.has("stand"):
 		b.inter.stand = home.stand
+	_name(b)
 	live.append(b)
 	return b
 
@@ -183,14 +186,19 @@ func _flying(b: Dictionary) -> bool:
 func _move(b: Dictionary, delta: float) -> void:
 	var i: Interactable = b.inter
 	if b.gone > 0.0:
-		# envolé : il monte en spirale et disparaît
-		b.gone += delta
-		b.at += Vector3(sin(_t * 5.0 + b.s) * 1.3, 2.6, cos(_t * 5.0 + b.s) * 1.3) * delta
-		b.node.position = b.at
-		b.node.rotation.y += delta * 6.0
+		_escape(b, delta)
 		b.node.scale = Vector3.ONE * clampf(1.7 - b.gone, 0.0, 1.0)
 		i.enabled = false
 		return
+	if b.has("cache"):
+		# rentré dans sa coquille : il attend que ça passe, puis pointe de nouveau le nez
+		b.cache -= delta
+		var k := clampf(minf(b.cache, 5.0 - b.cache) * 4.0, 0.0, 1.0)
+		b.mesh.scale = Vector3(SIZE, SIZE * (1.0 - 0.10 * k), SIZE * (1.0 - 0.34 * k))
+		if b.cache <= 0.0:
+			b.erase("cache")
+			b.mesh.scale = Vector3.ONE * SIZE
+			b.peur = 0.0
 	var pl := main.player
 	var d: float = b.at2.distance_to(pl.pos2())
 	var calm := 0.55 if Effets.on("patience") or Settings.get_v("easy") else 1.0
@@ -201,8 +209,10 @@ func _move(b: Dictionary, delta: float) -> void:
 	else:
 		b.peur = maxf(0.0, b.peur - delta * 0.35)
 	if b.peur >= 1.0:
-		scare(b)
-		return
+		if not b.has("cache"):
+			scare(b)
+		if b.gone > 0.0:
+			return
 	b.t -= delta
 	var fly := _flying(b)
 	if b.t <= 0.0:
@@ -210,12 +220,14 @@ func _move(b: Dictionary, delta: float) -> void:
 		_wander(b)
 	var to: Vector3 = b.to
 	var g: Vector3 = to - b.at
-	if g.length() > 0.03:
+	if g.length() > 0.03 and not b.has("cache"):
 		var v := (0.75 if fly else (0.05 if b.vie == "pluie" else 0.30)) * delta
 		b.at += g.normalized() * minf(v, g.length())
 		if not b.home.has("mur"):
 			b.yaw = lerp_angle(b.yaw, atan2(g.x, g.z), 1.0 - exp(-delta * 5.0))
 	b.at2 = Vector2(b.at.x, b.at.z)
+	if b.vie in ["sol", "pluie"]:
+		b.at.y = main.world.data.height(b.at.x, b.at.z)      # au ras du sol, même en pente
 	var lift := 0.0
 	if fly:
 		lift = sin(_t * 2.6 + b.s) * 0.07 + sin(_t * 6.1 + b.s * 2.0) * 0.025
@@ -225,6 +237,12 @@ func _move(b: Dictionary, delta: float) -> void:
 	b.node.position = b.at + Vector3(0, lift, 0)
 	b.node.rotation.y = b.yaw
 	i.pos = Vector3(b.at.x, pl.global_position.y if absf(b.at.y - pl.global_position.y) < 2.4 else b.at.y, b.at.z)
+	_name(b)
+
+
+func _name(b: Dictionary) -> void:
+	## Ce que propose le bouton, dès la première image.
+	var i: Interactable = b.inter
 	var known: bool = Jeu.state.collection.has(b.id)
 	i.label = "Attraper" if Jeu.has_tool("filet") else "Observer"
 	i.icon = "filet" if Jeu.has_tool("filet") else "oeil"
@@ -267,7 +285,36 @@ func _wander(b: Dictionary) -> void:
 						Son.play("tic", -20.0, 2.0)
 
 
+func _escape(b: Dictionary, delta: float) -> void:
+	## Il s'en va, à sa façon : les ailes en spirale, les pattes au sol ou le long du tronc.
+	b.gone += delta
+	var way: String = WAYS.get(b.id, "vol")
+	if way == "vol":
+		b.at += Vector3(sin(_t * 5.0 + b.s) * 1.3, 2.6, cos(_t * 5.0 + b.s) * 1.3) * delta
+		b.node.position = b.at
+		b.node.rotation.y += delta * 6.0
+		return
+	if way == "grimpe":
+		b.at.y += 0.55 * delta
+		b.node.position = b.at
+		return
+	if not b.has("fuite"):
+		var a: Vector2 = b.at2 - main.player.pos2()
+		b["fuite"] = a.normalized() if a.length() > 0.05 else Vector2.from_angle(b.s)
+	var q: Vector2 = b.at2 + b.fuite * delta * (2.6 if way == "bond" else 1.5)
+	if main.walk.blocked(q, 0.05) or not main.walk.ground_ok(q.x, q.y):
+		b.fuite = (b.fuite as Vector2).rotated(0.9)
+	else:
+		b.at2 = q
+	b.at = Vector3(b.at2.x, main.world.data.height(b.at2.x, b.at2.y), b.at2.y)
+	b.node.position = b.at + Vector3(0, absf(sin(b.gone * PI * 1.9)) * 0.34 if way == "bond" else 0.0, 0)
+	b.node.rotation.y = atan2(b.fuite.x, b.fuite.y)
+
+
 func scare(b: Dictionary) -> void:
+	if WAYS.get(b.id, "vol") == "coquille":
+		b["cache"] = 5.0                 # un escargot ne s'enfuit pas : il ferme la porte
+		return
 	b.gone = 0.01
 	main.fx.burst("feuille" if b.vie == "tronc" else "poussiere", b.at, 4)
 

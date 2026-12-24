@@ -323,6 +323,14 @@ func _draw_level() -> void:
 	_level.draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 8.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Style.NUIT)
 
 
+func show_leap(on: bool) -> void:
+	## Le bouton de saut change de couleur quand la rivière d'en face est à portée.
+	var c := Style.CORAIL if on else Style.CIEL
+	if _jump.color != c:
+		_jump.color = c
+		_jump.queue_redraw()
+
+
 func _layout() -> void:
 	if not is_inside_tree():
 		return

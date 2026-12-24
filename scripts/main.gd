@@ -359,8 +359,11 @@ func _warm_up() -> void:
 	for n in same:
 		n.visible = true
 	await _frames(1)
-	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note"]:
+	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note", "bulle", "etincelle", "terre", "neige"]:
 		fx.burst(k, player.global_position + Vector3(0, 0.6, 0), 2)
+	# pluie, neige, feuilles et bulles aussi : sinon la première averse fige l'image le temps de les préparer
+	meteo.warm = true
+	var froth := swim._froth(player.global_position + Vector3(0.6, 0.3, 0.4))
 	outside.set_process(false)
 	for v in views:
 		cam.set_shot(v[0], v[1], 60.0)
@@ -370,6 +373,8 @@ func _warm_up() -> void:
 		outside.lots.clear_all(false)
 		await _frames(1)
 	outside.set_process(true)
+	meteo.warm = false
+	froth.queue_free()
 	voile.loading(0.90)
 	day.apply(22.0)
 	await _frames(2)
@@ -989,7 +994,15 @@ func _update_ambience(now: bool) -> void:
 func _watch_fps(delta: float) -> void:
 	## Réglage automatique : baisse la qualité d'un cran si l'appareil ne suit pas.
 	if not Settings.get_v("quality_auto"):
+		if Settings.allege.level > 0:
+			Settings.allege.reset()
+			Settings.apply_relief(get_viewport())
 		return
+	if Settings.allege.frame(delta, float(Settings.get_v("fps"))):
+		Settings.apply_relief(get_viewport())
+		fx.amount = Settings.q().fx * Settings.allege.effects()
+		_fps_acc = 0.0
+		_fps_n = 0
 	_fps_acc += delta
 	_fps_n += 1
 	if _fps_acc < 9.0:
@@ -1001,7 +1014,10 @@ func _watch_fps(delta: float) -> void:
 	if fps >= float(Settings.get_v("fps")) * 0.72:
 		_fps_low = 0
 		return
+	if Settings.allege.level < Allege.MAX:
+		return                           # l'allègement du moment n'a pas encore tout donné
 	if q > 0:
+		Settings.allege.reset()
 		Settings.set_v("quality", q - 1)
 		hud.toast("Graphismes ajustés : %s" % Settings.QUALITY_NAMES[q - 1], Style.icon("reglages"))
 		return

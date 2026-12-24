@@ -1763,6 +1763,58 @@ func e_vehicules() -> void:
 		await wait(func(): return main.player.jump_t < 0.0, 2.0)
 		await drive(Vector2.ZERO, 3.5)
 		await check("%s : s'arrete en roue libre" % k, main.player.speed < 0.2)
+	# en skateboard puis en rollers : lancé, on passe la rivière d'un bond ; à l'arrêt, un petit saut sur place
+	var bank := leap_spot()
+	await check("une riviere a sauter", not bank.is_empty())
+	for k: String in ["skateboard", "roller"]:
+		if bank.is_empty():
+			break
+		main.wheels.step_off()
+		main.wheels.toggle(k)
+		main.player.teleport(bank[0], bank[1])
+		main.cam.dist = 5.0
+		main.cam.yaw = atan2(bank[1].x, bank[1].y) + 2.2
+		main.cam.snap()
+		await pause(0.3)
+		main.player.jump()
+		await pause(0.25)
+		await check("%s : a l'arret, un petit saut sur place" % k, main.player.over.is_empty() and main.player.jump_t >= 0.0)
+		await wait(func(): return main.player.jump_t < 0.0, 2.0)
+		main.player.teleport(bank[0], bank[1])
+		main.player._roll = 5.0
+		main.player.jump()
+		await check("%s : elle s'envole" % k, not main.player.over.is_empty())
+		await pause(0.3)
+		await shot("saut_riviere_" + k)
+		await wait(func(): return main.player.over.is_empty(), 3.0)
+		var land := main.player.pos2()
+		await check("%s : de l'autre cote (%.1f m)" % [k, land.distance_to(bank[0])], land.distance_to(bank[0]) > 2.4 and main.walk.ground_ok(land.x, land.y) and main.player.ride.id == k and main.walk.depth(land.x, land.y) < 0.2)
+		await drive(Vector2.ZERO, 2.0)
+	# du haut d'une falaise, à pied
+	main.wheels.step_off()
+	var cliff := []
+	for x in range(-60, 61):
+		for z in range(-60, 61):
+			var l := main.walk.plunge(Vector2(x, z), Vector2(0, 1), false)
+			if cliff.is_empty() and main.walk.ground_ok(x, z) and not main.walk.blocked(Vector2(x, z), 0.3) and not l.is_empty() and float(l.chute) > 1.8:
+				cliff = [Vector2(x, z), l]
+	await check("une falaise", not cliff.is_empty())
+	if not cliff.is_empty():
+		main.player.teleport(cliff[0], Vector2(0, 1))
+		main.cam.dist = 6.5
+		main.cam.yaw = 0.9
+		main.cam.snap()
+		await pause(0.4)
+		await check("le bouton de saut change de couleur", main.hud._jump.color == Style.CORAIL)
+		await shot("falaise_avant")
+		main.hud.jump_pressed.emit()
+		await pause(0.45)
+		await shot("falaise_en_lair")
+		await wait(func(): return main.player.over.is_empty(), 4.0)
+		await pause(0.3)
+		await check("en bas, debout sur ses pieds", main.player.pos2().distance_to(cliff[1].p) < 0.5 and absf(main.player.global_position.y - float(cliff[1].y)) < 0.15)
+		await shot("falaise_en_bas")
+	main.wheels.toggle("roller")
 	await check("les metres sont comptes (%d)" % int(Jeu.state.stats.get("roule", 0)), int(Jeu.state.stats.get("roule", 0)) >= 30)
 	# une action fait descendre
 	var s := near(func(x: Interactable) -> bool: return x.kind in ["arbre", "buisson"])
@@ -1771,6 +1823,22 @@ func e_vehicules() -> void:
 	await pause(0.5)
 	await check("on descend pour se servir de ses mains", main.player.ride.id == "")
 	await wait(playing, 6.0)
+
+
+func leap_spot() -> Array:
+	## Un bord de rivière d'où l'on peut sauter : [où, vers où].
+	var w := main.walk
+	for x in range(-60, 61, 1):
+		for z in range(-60, 61, 1):
+			var p := Vector2(x, z)
+			if not w.ground_ok(p.x, p.y) or w.blocked(p, 0.3):
+				continue
+			for a in 8:
+				var dir := Vector2.from_angle(a * TAU / 8.0)
+				var l := w.leap(p, dir, 5.0)
+				if not l.is_empty() and float(l.d) > 3.0 and w.data.level(p.x + dir.x * l.d * 0.5, p.y + dir.y * l.d * 0.5) > IslandData.SEC:
+					return [p, dir]
+	return []
 
 
 func free_lane(l: float) -> Array:
@@ -2203,7 +2271,29 @@ func e_filet() -> void:
 			await shot("papillon_attrape")
 		await wait(playing, 6.0)
 	await check("papillon attrape", Jeu.count("i_pieride") > before)
+	# l'escargot : on court près de lui, il rentre dans sa coquille et reste au sol
+	_sky(3, "pluie", 10.0)
+	main.bugs.clear()
+	main.bugs.lucky = "i_escargot"
+	for k in 12:
+		main.bugs._populate()
+		if not main.bugs.live.is_empty():
+			break
 	main.bugs.lucky = ""
+	await check("un escargot sous la pluie", main.bugs.live.size() >= 1 and main.bugs.live[0].id == "i_escargot")
+	if main.bugs.live.size() >= 1:
+		b = main.bugs.live[0]
+		await view(b.at2 + Vector2(0.9, 0.2), 0.2, 3.0, 0.45)
+		main.player.face_toward(b.at)
+		await shot("escargot")
+		b.peur = 1.4
+		await pause(0.5)
+		await shot("escargot_coquille")
+		var high := 0.0
+		for k in 40:
+			high = maxf(high, b.node.position.y - main.data.height(b.at2.x, b.at2.y))
+			await get_tree().process_frame
+		await check("l'escargot reste par terre (%.2f m)" % high, high < 0.05 and b.gone == 0.0 and b.has("cache"))
 	Saison.force_meteo = ""
 
 

@@ -85,6 +85,13 @@ func q() -> Dictionary:
 	return QUALITY[clampi(int(values.quality), 0, 3)]
 
 
+var allege := Allege.new()           ## allègement du moment, quand l'appareil peine
+
+
+func apply_relief(vp: Viewport) -> void:
+	vp.scaling_3d_scale = maxf(0.5, float(q().scale) * allege.scale())
+
+
 func apply_fps() -> void:
 	Engine.max_fps = int(values.fps)
 
@@ -92,7 +99,7 @@ func apply_fps() -> void:
 func apply_viewport(vp: Viewport) -> void:
 	var c := q()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	vp.scaling_3d_scale = c.scale
+	apply_relief(vp)
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c.msaa]
 	vp.mesh_lod_threshold = c.lod
 	RenderingServer.directional_shadow_atlas_set_size(c.shadow, true)

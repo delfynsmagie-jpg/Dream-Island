@@ -289,6 +289,67 @@ func swim_clear(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+const LEAP_MAX := 6.6                 ## la plus longue rivière que l'on franchit d'un bond, à pleine vitesse
+
+
+func leap(from: Vector2, dir: Vector2, v: float) -> Dictionary:
+	## Un saut lancé : {p, y, d} de l'atterrissage au-delà d'un obstacle d'eau, ou {} s'il n'y a rien à franchir ou pas assez d'élan.
+	if v < 1.6 or dir == Vector2.ZERO:
+		return {}
+	var y0 := height(from.x, from.y)
+	var gap := false                     # a-t-on déjà quitté la terre ferme ?
+	var top := y0
+	var d := 0.25
+	while d <= minf(LEAP_MAX, v * 1.25):
+		var q := from + dir * d
+		var firm := ground_ok(q.x, q.y) and depth(q.x, q.y) < 0.12
+		top = maxf(top, data.height(q.x, q.y))
+		if top > y0 + 0.75:
+			return {}                    # une falaise en face
+		if not firm:
+			if touches(q, 0.12) and depth(q.x, q.y) < 0.12:
+				return {}
+			gap = true
+		elif not gap:
+			if d > 1.5 or blocked(q, 0.12):
+				return {}                # encore trop loin du bord, ou un arbre devant
+		elif not blocked(q, 0.24):
+			var y := height(q.x, q.y)
+			if y > y0 + 0.6 or y < y0 - 1.6:
+				return {}
+			return {"p": q, "y": y, "d": d}
+		d += 0.15
+	return {}
+
+
+func plunge(from: Vector2, dir: Vector2, swims: bool) -> Dictionary:
+	## Sauter du haut d'une falaise : {p, y, d, chute} de l'atterrissage en contrebas, ou {} si l'on n'est pas au bord.
+	if dir == Vector2.ZERO:
+		return {}
+	var y0 := height(from.x, from.y)
+	var edge := -1.0                     # distance à laquelle le sol se dérobe
+	var d := 0.2
+	while d <= 5.0:
+		var q := from + dir * d
+		var g := data.height(q.x, q.y)
+		if g > y0 + 0.35:
+			return {}
+		if edge < 0.0:
+			if g < y0 - 0.5:
+				edge = d
+			elif d > 1.5 or touches(q, 0.1):
+				return {}                # pas encore au bord, ou quelque chose devant
+		if edge > 0.0:
+			if ground_ok(q.x, q.y) and depth(q.x, q.y) < 0.12 and not blocked(q, 0.24):
+				var y := height(q.x, q.y)
+				return {"p": q, "y": y, "d": d, "chute": y0 - y} if y0 - y > 0.8 else {}
+			if swims and swimmable(q.x, q.y) and not touches(q, 0.24) and swimmable(q.x + dir.x * 0.3, q.y + dir.y * 0.3):
+				var y := water_y(q.x, q.y)
+				return {"p": q, "y": y - 0.4, "d": d, "chute": y0 - y, "eau": true} if y0 - y > 0.8 else {}
+		d += 0.15
+	return {}
+
+
 func slide(from: Vector2, motion: Vector2, r: float) -> Vector2:
 	## Avance en glissant le long des obstacles, de l'eau et des falaises.
 	var to := push_out(from + motion, r)

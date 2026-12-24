@@ -10,6 +10,7 @@ var _shown: Array[Node3D] = []
 var _spots: Array = []
 var _m := 0.0                        ## mètres roulés, pas encore comptés
 var _bell := 0.0
+var _edge := 0.0
 var _look := 0.0
 var _roll: AudioStreamPlayer
 
@@ -126,6 +127,8 @@ func toggle(id := "") -> void:
 func step_off() -> void:
 	if main.player == null or main.player.ride == null or not riding():
 		return
+	if not main.player.over.is_empty():
+		return                           # pas au milieu de la rivière
 	main.player.dismount()
 	_roll.stop()
 	refresh_button()
@@ -137,6 +140,16 @@ func tick(delta: float) -> void:
 		_look = 0.4
 		if main.hud._ride.visible != (current() != "" and not main.inside):
 			refresh_button()
+	_edge -= delta
+	if _edge <= 0.0:
+		_edge = 0.12
+		main.player.outside_ = not main.inside
+		var l := main.player.ahead() if main.mode == Main.Mode.JEU else {}
+		main.hud.show_leap(not l.is_empty())
+		var hint := "saut_falaise" if l.has("chute") else "saut_montre"
+		if not l.is_empty() and not Jeu.flag(hint):
+			Jeu.set_flag(hint)
+			main.hud.toast("De l'élan, une rivière : saute !" if hint == "saut_montre" else "Au bord de la falaise : saute, tu retomberas en douceur !", Style.icon("saut"))
 	if not riding():
 		return
 	if main.inside:
@@ -167,7 +180,7 @@ func _rolling_sound(v: float, delta: float) -> void:
 		_roll.volume_db = -60.0
 		_roll.play()
 	var hard: bool = main.walk.surface(main.player.global_position.x, main.player.global_position.z) in ["terre", "bois", "pierre"]
-	var want := -60.0 if v < 0.3 or main.player.jump_t >= 0.0 else lerpf(-32.0, -17.0, clampf(v / 6.0, 0.0, 1.0)) + (3.0 if hard else 0.0)
+	var want := -60.0 if v < 0.3 or main.player.jump_t >= 0.0 or not main.player.over.is_empty() else lerpf(-32.0, -17.0, clampf(v / 6.0, 0.0, 1.0)) + (3.0 if hard else 0.0)
 	_roll.volume_db = lerpf(_roll.volume_db, want, 1.0 - exp(-delta * 9.0))
 	_roll.pitch_scale = clampf(0.72 + v * 0.075, 0.7, 1.4)
 	if _roll.volume_db < -52.0 and v < 0.3:

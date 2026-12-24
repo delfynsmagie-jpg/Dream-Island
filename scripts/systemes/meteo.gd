@@ -26,6 +26,7 @@ var _leaves: MultiMeshInstance3D
 var _leaf_mat: ShaderMaterial
 var _bolt := 9.0
 var _first := true
+var warm := false                    ## derrière l'écran de chargement : tout montrer une fois
 
 
 func _setup() -> void:
@@ -153,18 +154,25 @@ func _push() -> void:
 	RenderingServer.global_shader_parameter_set("wind", Vector4(0.8, 0.3, wind, 0.0))
 	var fx: bool = outside and Settings.get_v("effects") and main.mode != Main.Mode.CHARGEMENT
 	var cam := get_viewport().get_camera_3d()
+	if warm and cam:
+		_node.visible = true
+		_leaves.visible = true
+		for m: ShaderMaterial in [_mat, _leaf_mat]:
+			m.set_shader_parameter("centre", cam.global_position - cam.global_basis.z * 5.0)
+			m.set_shader_parameter("force", 1.0)
+		return
 	_node.visible = fx and fall > 0.03 and now in ["pluie", "orage", "neige"] and cam != null
 	if _node.visible:
 		var c := cam.global_position - cam.global_basis.z * 7.0
 		_mat.set_shader_parameter("centre", Vector3(c.x, cam.global_position.y + 0.5, c.z))
-		_mat.set_shader_parameter("force", fall * float(Settings.q().fx) / 1.3)
+		_mat.set_shader_parameter("force", fall * float(Settings.q().fx) * Settings.allege.effects() / 1.3)
 	var loose := {"printemps": 0.12, "ete": 0.0, "automne": 0.45, "hiver": 0.0}[season] as float + (0.5 if now == "vent" and season != "hiver" else 0.0)
 	_leaves.visible = fx and loose > 0.05 and cam != null
 	if _leaves.visible:
 		_leaf_mat.set_shader_parameter("centre", Vector3(cam.global_position.x, cam.global_position.y + 1.0, cam.global_position.z) - cam.global_basis.z * 9.0)
 		_leaf_mat.set_shader_parameter("chute", Vector3(0.9 * wind, -0.55, 0.35 * wind))
 		_leaf_mat.set_shader_parameter("taille", Vector2(0.045, 0.075))
-		_leaf_mat.set_shader_parameter("force", loose * float(Settings.q().fx) / 1.3)
+		_leaf_mat.set_shader_parameter("force", loose * float(Settings.q().fx) * Settings.allege.effects() / 1.3)
 
 
 func sounds(d: Dictionary) -> void:

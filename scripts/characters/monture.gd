@@ -14,6 +14,8 @@ var speed := 0.0
 var turning := 0.0                   ## vitesse de rotation, en radians par seconde
 var pushing := false                 ## le joueur accélère
 
+var air := -1.0                      ## en plein saut : de 0 à 1 ; sinon -1
+
 var _wheels: Array[MeshInstance3D] = []
 var _crank: MeshInstance3D
 var _boots: Array[Node3D] = []
@@ -107,6 +109,9 @@ func roll(delta: float) -> void:
 func _pose(lean: float) -> void:
 	## Le véhicule et son pilote penchent ensemble autour du contact avec le sol.
 	var tilt := Transform3D(Basis(Vector3.BACK, lean), Vector3.ZERO)
+	if air >= 0.0:
+		# le nez se lève, puis tout se remet à plat avant de toucher le sol
+		tilt = tilt * Transform3D(Basis(Vector3.RIGHT, -0.42 * sin(minf(air * 1.5, 1.0) * PI) + 0.10 * sin(clampf(air * 1.5 - 0.5, 0.0, 1.0) * PI)), Vector3.ZERO)
 	transform = tilt
 	avatar.transform = tilt * Transform3D(Basis.IDENTITY, Vector3(0, float(spec.h), 0))
 

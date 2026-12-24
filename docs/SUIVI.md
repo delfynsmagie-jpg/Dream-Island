@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.8.3 (demandes du 24 décembre au matin ; le multijoueur séparé et l'île créative suivent), 24 décembre 2026.
+Version : 0.8.4 (demandes du 24 décembre au matin ; le multijoueur séparé et l'île créative suivent), 24 décembre 2026.
 
 ## Avancement
 

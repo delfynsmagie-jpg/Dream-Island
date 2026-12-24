@@ -1277,6 +1277,97 @@ func t_missions() -> void:
 	m.free()
 
 
+func t_allege() -> void:
+	## L'allègement du moment : il baisse vite, remonte doucement, et ne fait pas le yoyo.
+	var a := Allege.new()
+	for k in 60:
+		a.measure(60.0, 60.0)
+	check("rien a alleger quand tout va bien", a.level == 0 and a.scale() == 1.0)
+	a.measure(48.0, 60.0)
+	check("une seule petite baisse : on attend", a.level == 0)
+	a.measure(48.0, 60.0)
+	check("deux de suite : on allege", a.level == 1 and a.scale() < 1.0 and a.effects() < 1.0)
+	a.measure(20.0, 60.0)
+	check("franchement lent : tout de suite", a.level == 2)
+	for k in 40:
+		a.measure(10.0, 60.0)
+	check("jamais plus bas que prevu", a.level == Allege.MAX and a.scale() > 0.6)
+	for k in 60:
+		a.measure(60.0, 60.0)
+	check("tout revient ensuite", a.level == 0)
+	# un appareil qui ne tient 60 qu'une fois allégé d'un cran : il ne doit pas changer sans arrêt
+	a.reset()
+	var changes := 0
+	for k in 1000:                       # dix minutes
+		if a.measure(60.0 if a.level >= 1 else 47.0, 60.0):
+			changes += 1
+	check("pas de yoyo (%d changements en dix minutes)" % changes, changes < 24)
+
+
+func t_sauts() -> void:
+	## Rollers et skateboard : assez d'élan, et l'on passe la rivière ; l'atterrissage est toujours sur la terre ferme.
+	var d := IslandData.load_default()
+	var w := WalkMap.new()
+	w.setup(d)
+	var done := 0
+	var bad := 0
+	var slow := 0
+	for x in range(-60, 61, 2):
+		for z in range(-60, 61, 2):
+			var p := Vector2(x, z)
+			if not w.ground_ok(p.x, p.y) or w.blocked(p, 0.24):
+				continue
+			for a in 12:
+				var dir := Vector2.from_angle(a * TAU / 12.0)
+				var l := w.leap(p, dir, 5.4)
+				if l.is_empty():
+					continue
+				done += 1
+				if not w.ground_ok(l.p.x, l.p.y) or w.blocked(l.p, 0.2) or l.d > WalkMap.LEAP_MAX or w.depth(l.p.x, l.p.y) > 0.15:
+					bad += 1
+				if not w.leap(p, dir, 1.0).is_empty():
+					slow += 1
+	check("%d sauts possibles sur l'ile" % done, done > 60)
+	check("aucun ne finit dans l'eau (%d)" % bad, bad == 0)
+	check("sans elan, on ne saute pas la riviere", slow == 0)
+
+
+func t_falaises() -> void:
+	## Du haut d'une falaise, on retombe toujours sur un sol libre, plus bas ; ailleurs, le saut reste ordinaire.
+	var d := IslandData.load_default()
+	var w := WalkMap.new()
+	w.setup(d)
+	var n := 0
+	var bad := 0
+	var wet := 0
+	for x in range(-62, 63, 1):
+		for z in range(-62, 63, 1):
+			var p := Vector2(x, z)
+			if not w.ground_ok(p.x, p.y) or w.blocked(p, 0.2):
+				continue
+			for a in 8:
+				var l := w.plunge(p, Vector2.from_angle(a * TAU / 8.0), a % 2 == 0)
+				if l.is_empty():
+					continue
+				n += 1
+				if l.has("eau"):
+					wet += 1
+					if a % 2 == 1 or not w.swimmable(l.p.x, l.p.y):
+						bad += 1
+				elif w.blocked(l.p, 0.2) or not w.ground_ok(l.p.x, l.p.y) or float(l.y) > w.height(p.x, p.y) - 0.8:
+					bad += 1
+	check("%d sauts de falaise, dont %d dans l'eau" % [n, wet], n > 60 and wet > 5)
+	check("aucun mauvais atterrissage (%d)" % bad, bad == 0)
+
+
+func t_fuites() -> void:
+	## Ce qui n'a pas d'ailes ne s'envole pas.
+	for id: String in ["i_escargot", "i_phasme", "i_mante", "i_sauterelle", "i_grillon"]:
+		check("%s ne s'envole pas" % id, Insectes.WAYS.has(id) and Db.items[id].type == "insecte")
+	for id: String in Insectes.WAYS:
+		check("%s existe" % id, Db.items.has(id))
+
+
 func t_nage() -> void:
 	## La carte de nage : les bulles du jour sont toutes joignables, la rivière se traverse, et sans combinaison rien ne change.
 	var d := IslandData.load_default()

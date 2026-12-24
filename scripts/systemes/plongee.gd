@@ -18,6 +18,7 @@ var _told := false
 
 func _setup() -> void:
 	main.player.water.connect(_on_water)
+	main.player.fell.connect(func() -> void: main.fx.burst("poussiere", main.player.global_position + Vector3(0, 0.08, 0), 12))
 	_ball = SphereMesh.new()
 	_ball.radius = 0.5
 	_ball.height = 1.0

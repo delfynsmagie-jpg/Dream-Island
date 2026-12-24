@@ -2,6 +2,13 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.8.4
+
+- **Sauter une rivière** en rollers ou en skateboard : prends de l'élan, et passe d'une rive à l'autre. À l'arrêt, un petit saut sur place.
+- **Sauter du haut d'une falaise**, à pied ou en roulant : on retombe en douceur. Avec la combinaison, on peut aussi sauter dans l'eau. Le bouton de saut change de couleur quand un grand saut est possible.
+- **Plus fluide sous la pluie** : la première averse ne fige plus l'image, et quand l'appareil peine, le jeu s'allège un peu tout de suite, puis revient à la normale.
+- Corrigé : l'escargot s'envolait. Il rentre maintenant dans sa coquille. La sauterelle et le grillon s'enfuient en bondissant, la mante au sol, le phasme le long du tronc.
+
 ## 0.8.3
 
 - **La combinaison de plongée**, toujours en vitrine chez Boréal (600 piécettes, cinq couleurs). Avec elle, on nage dans les rivières, les lacs et le long de la côte, et l'on traverse sans pont. Elle s'enfile toute seule en eau profonde ; les vêtements reviennent sur la rive.
