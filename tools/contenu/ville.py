@@ -31,7 +31,7 @@ lieu("grande_tour", "La Tour du Chapeau", "la", "trois hauts-de-forme", "Trois c
 lieu("scene", "La Scène des Étoiles", "la", "conque", "Chaque soir à 20 h, la ville entière vient danser devant.", "", (0, 24), "joie")
 lieu("grande_roue", "La Grande Roue", "la", "ombrelles", "Dix nacelles en forme de chapeau. On monte, on redescend, on recommence.", "", (0, 24), "etoile")
 lieu("fontaine_etoile", "La Fontaine de l'Étoile", "la", "étoile", "On s'y donne rendez-vous. On s'y perd aussi, mais moins longtemps.", "", (0, 24), "fontaine")
-lieu("grand_port", "L'Embarcadère", "l'", "casquette de capitaine", "Le paquebot pour Belle-Étoile part d'ici, aussi souvent que tu veux.", "", (0, 24), "ancre")
+lieu("grand_port", "Le Grand Port", "le", "casquette de capitaine", "Le paquebot pour Belle-Étoile part d'ici, aussi souvent que tu veux.", "", (0, 24), "ancre")
 
 
 # ------------------------------------------------------------------------------------------------ interieurs

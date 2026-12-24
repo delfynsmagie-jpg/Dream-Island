@@ -562,7 +562,7 @@ func job_text() -> String:
 		return ""
 	var nom: String = Db.habitants[j.a].nom
 	if int(j.e) == 1:
-		return "Retrouver %s de %s" % [thing(j).trim_prefix("un ").trim_prefix("une "), nom] if false else "%s a perdu %s, %s" % [nom, thing(j), _where(j)]
+		return "%s a perdu %s, %s" % [nom, thing(j), _where(j)]
 	return "Porter %s à %s, %s" % [thing(j), nom, _whereabouts(j.a)]
 
 

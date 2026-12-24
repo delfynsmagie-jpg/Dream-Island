@@ -189,7 +189,7 @@ func _sail() -> void:
 	await main.voile.close(0.35)
 	main.player.sit_at(base + Vector3(0, 0.20, -0.25), Vector2(0, 1))
 	main.player.avatar.set_expression("rieur", 6.0)
-	main.cam.set_shot(base + Vector3(3.9, 2.0, 5.6), base + Vector3(0, 0.5, 1.8), 44.0)
+	main.cam.set_shot(base + Vector3(3.9 * float(boat.get_meta("cote", 1.0)), 2.0, 5.6), base + Vector3(0, 0.5, 1.8), 44.0)
 	main.cam.shot_now()
 	await main.voile.open(0.4)
 	var tw := main.create_tween()

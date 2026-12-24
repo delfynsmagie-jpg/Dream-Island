@@ -430,6 +430,84 @@ def passerelle():
     return ms
 
 
+QUAI_Y = 1.05                             # hauteur du plancher, au-dessus de la mer
+
+
+def quai_ile():
+    """Le grand quai de l'ile : 15 m sur 8,6 de planches sur pilotis, large escalier vers la plage, mats, fanions et rose des vents.
+
+    Origine : milieu du plancher, au niveau de la mer ; le large est vers +z, la plage vers -z. L'escalier descend a droite."""
+    r = np.random.default_rng(12); Y = QUAI_Y; L, P = 7.5, 4.3; ms = []; clair, fonce = H("#D9B58A"), H("#B98F66"); teck = lambda: mixc(clair, fonce, np.array([r.uniform(0, 0.75)]))[0]
+    for k in range(30):                                                     # planches, en deux longueurs decalees
+        x = -L + 0.25 + 0.5 * k; c = 0.9 if k % 2 else -1.1
+        for z0, z1 in ((-P, c), (c, P)): ms.append(Bo(0.475, 0.09, z1 - z0 - 0.02, x, Y - 0.09, (z0 + z1) / 2, 0, teck(), dos=True))
+    ms.append(Bo(2 * L - 0.1, 0.05, 2 * P - 0.1, 0, Y - 0.15, 0, 0, H("#5E4634"), dos=True))       # le noir entre les planches
+    ms += [B(2 * L + 0.24, 0.26, 0.20, 0, Y - 0.27, s * P, 0, WOOD, r=0.04) for s in (-1, 1)] + [B(0.20, 0.26, 2 * P, s * L, Y - 0.27, 0, 0, WOOD, r=0.04) for s in (-1, 1)]
+    # pilotis : ils plongent jusqu'au fond, ceux du bord depassent en tetes rondes
+    for x in np.linspace(-L, L, 7):
+        for z in (-P + 0.3, 0.0, P): h = Y + (0.34 if z == P and abs(x - 2.5) > 1.6 else -0.1); ms.append(Cy(0.17, 0.155, h + 3.3, x, -3.3, z + (0.14 if z == P else 0), 0, WOOD_D * r.uniform(0.9, 1.1), 9, b=0.05))
+    for x in np.linspace(-L, L, 7):                                         # croisillons, vus depuis l'eau
+        if x < L - 0.1: ms += [Tu([(x, 0.62, P + 0.02), (x + 2.5, -0.85, P + 0.02)], 0.055, 0, WOOD_D, 5, n=2), Tu([(x, -0.85, P + 0.06), (x + 2.5, 0.62, P + 0.06)], 0.055, 0, WOOD_D, 5, n=2)]
+    # escalier vers la plage, six metres de large
+    x0, x1 = 0.9, 6.9; xm = (x0 + x1) / 2
+    for k in range(5): ms.append(B(x1 - x0, 0.50, 0.47, xm, Y - 0.15 * (k + 1) - 0.50, -P - 0.22 - 0.44 * k, 0, teck(), r=0.03))
+    for x in (x0 - 0.10, x1 + 0.10):
+        ms += [Tu([(x, Y - 0.06, -P + 0.05), (x, Y - 0.84, -P - 2.30)], 0.12, 0, WOOD, 6, n=2)]
+        for z, y in ((-P + 0.10, Y), (-P - 2.20, Y - 0.78)): ms += [Cy(0.085, 0.075, 1.02, x, y - 0.05, z, 0, WOOD_L, 9), La([(0.10, 0), (0.12, 0.03), (0.09, 0.07), (0, 0.10)], x, y + 0.96, z, 0, GOLD, 10)]
+        ms += [Tu([(x, Y + 0.80, -P + 0.10), (x, Y + 0.36, -P - 1.05), (x, Y + 0.02, -P - 2.20)], 0.035, 0, H("#F6E3C8"), 6)]
+        ms += pose(pot_fleuri("#5E73D6", 0.21, 0.28), T(x + (0.42 if x > xm else -0.42), Y - 0.84, -P - 2.35))
+    # garde-corps de corde, sur les cotes et au fond
+    def corde(Q):
+        o = [Cy(0.075, 0.065, 0.92, x, Y - 0.02, z, 0, WOOD_L, 8) for x, z in Q] + [Sp(0.085, 0.07, 0.085, x, Y + 0.93, z, 0, GOLD, 9, 5) for x, z in Q]
+        for (xa, za), (xb, zb) in zip(Q[:-1], Q[1:]): o += [Tu([(xa + (xb - xa) * t, Y + h - 0.16 * np.sin(PI * t), za + (zb - za) * t) for t in np.linspace(0, 1, 7)], 0.026, 0, H("#F0E2C4"), 5) for h in (0.82, 0.46)]
+        return o
+    ms += corde([(L - 0.12, z) for z in (-P + 0.12, -1.4, 1.4, P - 0.25)]) + corde([(-L + 0.12, z) for z in (0.95, P - 0.25)]) + corde([(x0 - 0.10 - 0.02, -P + 0.12), (-0.10, -P + 0.12)])
+    # bittes d'amarrage et cordages loves
+    for x in (-6.4, -2.2, 6.0):
+        ms += [La([(0.20, 0), (0.18, 0.05), (0.13, 0.10), (0.13, 0.32), (0.22, 0.39), (0.22, 0.46), (0.12, 0.52), (0, 0.53)], x, Y, P - 0.42, 0, FER, 14)]
+        ms += [Tu([(x + 0.62 + np.cos(a) * (0.16 + 0.018 * a), Y + 0.035 + 0.05 * (a > 12.6), P - 0.62 + np.sin(a) * (0.16 + 0.018 * a)) for a in np.linspace(0, 25, 44)][::(1 if x > 0 else 2)], 0.034, 0, H("#EAD9B5"), 5)]
+    # rose des vents incrustee devant l'escalier
+    cx, cz = xm, -0.7; plat_ = lambda m, y: m.transform(T(cx, y, cz) @ Rx(-90))
+    ms += [La([(1.72, 0), (1.72, 0.012), (1.86, 0.012), (1.86, 0)], cx, Y, cz, 0, H("#7E9CC8"), 40), La([(1.34, 0), (1.34, 0.010), (1.40, 0.010), (1.40, 0)], cx, Y, cz, 0, H("#7E9CC8"), 36)]
+    for n_, R0, c0, c1, y, rot in ((4, 1.30, "#8FB0DA", "#6F8FC4", Y + 0.004, PI / 4), (4, 1.66, "#F6D58A", "#E3AC4A", Y + 0.010, 0.0)):
+        for k in range(n_):
+            a = rot + k * PI / 2; pt = (np.cos(a) * R0, np.sin(a) * R0)
+            for s, c in ((1, c0), (-1, c1)):
+                q = (np.cos(a + s * PI / 4) * R0 * 0.24, np.sin(a + s * PI / 4) * R0 * 0.24); V = [(cx, y, cz), (cx + pt[0], y, cz + pt[1]), (cx + q[0], y, cz + q[1])]; m = Mesh(V, [[0, 1, 2]]); m.recompute_normals()
+                if m.n[:, 1].mean() < 0: m.f = m.f[:, ::-1]; m.n = -m.n
+                m.color(H(c)); ms.append(z2(m))
+    # deux mats a lanterne et leur guirlande de fanions
+    mats = [(-7.05, P - 1.15), (0.35, -P + 0.45), (7.05, P - 1.15)]
+    for x, z in mats:
+        ms += [La([(0.24, 0), (0.24, 0.06), (0.17, 0.12), (0.13, 0.40), (0.075, 0.52)], x, Y, z, 0, FER, 12), Tu([(x, Y + 0.4, z), (x, Y + 3.7, z)], [0.075, 0.055], 0, H("#F6EFE6"), 8, n=2), Sp(0.10, 0.10, 0.10, x, Y + 3.78, z, 0, GOLD, 10, 7)]
+        ms += [Tu([(x, Y + 2.95, z), (x + 0.16, Y + 3.12, z), (x + 0.42, Y + 3.10, z), (x + 0.50, Y + 2.92, z)], 0.030, 0, FER, 6), La([(0.05, 0.40), (0.17, 0.32), (0.19, 0.28)], x + 0.50, Y + 2.52, z, 0, FER, 12), Sp(0.15, 0.17, 0.15, x + 0.50, Y + 2.70, z, 0, H("#FFE7B0"), 12, 8, glow=1.0)]
+    cs = ("#FF8D78", "#FFD35C", "#7CC7E8", "#A6D98A", "#C9A2F5", "#FFFFFF")
+    for (xa, za), (xb, zb) in zip(mats[:-1], mats[1:]):
+        A, C = np.array([xa, Y + 3.62, za]), np.array([xb, Y + 3.62, zb]); W = np.linalg.norm(C - A); f = lambda t: A + (C - A) * t - np.array([0, 0.10 * W * np.sin(PI * t), 0]); cap = np.degrees(np.arctan2(-(zb - za), xb - xa))
+        ms.append(Tu([f(t) for t in np.linspace(0, 1, 17)], 0.014, 0, WHITE, 4))
+        for i, t in enumerate(np.arange(0.35, W - 0.2, 0.52)): q = Ex([(-0.16, 0), (0.16, 0), (0, -0.32)], 0.012, 0, 0, 0, 0, H(cs[i % 6]), 0.0); q.transform(T(*f(t / W)) @ Ry(cap)); ms.append(q)
+    # de quoi embarquer : caisses, tonneau, malles
+    for x, z, t, a in ((6.55, -3.55, 0.74, 8), (5.72 + 1.0, -2.72, 0.52, -14)): ms += pose([B(t, t, t, 0, 0, 0, 0, H("#C99A66"), r=0.03)] + [B(t + 0.03, 0.09, t + 0.03, 0, q, 0, 0, H("#A87A4C"), r=0.012) for q in (0.02, t - 0.11)] + [B(0.09, t, t + 0.035, s * (t / 2 - 0.05), 0, 0, 0, H("#A87A4C"), r=0.012) for s in (-1, 1)], T(x, Y, z) @ Ry(a))
+    ms += [La([(0.27, 0), (0.33, 0.18), (0.345, 0.38), (0.33, 0.58), (0.27, 0.76), (0.24, 0.76), (0.24, 0.72), (0, 0.72)], -0.35, Y, -3.55, 0, H("#A87448"), 16)] + [La([(0.337, 0), (0.352, 0.03), (0.350, 0.07), (0.340, 0.10)], -0.35, Y + q, -3.55, 0, FER, 16) for q in (0.16, 0.50)]
+    ms += incline(valises(), T(4.35, Y, P - 0.95) @ Ry(-22)) + incline(bouee(), T(7.40, Y + 0.62, 0.0) @ Ry(-90) @ S(0.95))
+    return ms
+
+
+def socle_port():
+    """Sous la maison du port : un plancher sur pilotis, colle au ponton. Origine : milieu de la maison, au niveau du plancher ; le large est vers +x."""
+    r = np.random.default_rng(5); X, Z = 2.80, 2.49; ms = []; clair, fonce = H("#C99A66"), H("#A87A4C"); teck = lambda: mixc(clair, fonce, np.array([r.uniform(0, 0.8)]))[0]
+    for k in range(10): ms.append(Bo(2 * X, 0.09, 0.475, 0, -0.11, -Z + 0.249 + 0.498 * k, 0, teck(), dos=True))
+    ms.append(Bo(2 * X - 0.1, 0.05, 2 * Z - 0.1, 0, -0.17, 0, 0, H("#5E4634"), dos=True))
+    ms += [B(2 * X + 0.10, 0.22, 0.16, 0, -0.30, s * (Z - 0.04), 0, WOOD, r=0.04) for s in (-1, 1)] + [B(0.16, 0.22, 2 * Z, s * X, -0.30, 0, 0, WOOD, r=0.04) for s in (-1, 1)]
+    for x in (-X + 0.15, 0.0, X):
+        for z in (-Z + 0.05, 0.0, Z - 0.15): ms.append(Cy(0.15, 0.135, (3.56 if x < X else 3.86), x, -3.6, z, 0, WOOD_D * r.uniform(0.9, 1.1), 9, b=0.05))
+    for a, b in ((-Z + 0.05, 0.0), (0.0, Z - 0.15)): ms += [Tu([(X + 0.02, -0.34, a), (X + 0.02, -1.55, b)], 0.05, 0, WOOD_D, 5, n=2), Tu([(X + 0.05, -1.55, a), (X + 0.05, -0.34, b)], 0.05, 0, WOOD_D, 5, n=2)]
+    # pneus de corde contre lesquels les barques s'appuient, et une echelle vers l'eau
+    for z in (-1.45, 1.15): ms += pose([La([(0.16, -0.055), (0.24, 0.0), (0.16, 0.055), (0.12, 0.0), (0.16, -0.055)], 0, 0, 0, 0, H("#F0E2C4"), 14, M=Rz(90))], T(X + 0.12, -0.50, z))
+    ms += [Tu([(X + 0.16, 0.10, z), (X + 0.16, -1.6, z)], 0.032, 0, FER, 6) for z in (-0.62, -0.18)] + [Tu([(X + 0.16, y, -0.62), (X + 0.16, y, -0.18)], 0.024, 0, FER, 5, n=2) for y in np.arange(-1.45, 0.0, 0.27)]
+    return ms
+
+
 # --------------------------------------------------------------------------- decors de la ville
 def scene():
     """Scene ouverte : plancher, conque etoilee, enceintes et marches."""
@@ -546,7 +624,8 @@ def main(only=None):
         st = save_static(os.path.join(ROOT, "assets/models/bat_%s.glb" % k), out); tot += st[k]; print(k, st, "haut", p["haut"], flush=True)
     if not only or "paquebot" in only:
         out = {}
-        for nom, ms in (("paquebot", paquebot()[0]), ("passerelle", passerelle())): m = merge(ms, "objet"); vertex_ao([m], 16, 1.2, 0.75, ground=None); m.c[m.uv2[:, 1] > 0.4, 3] = 1; out[nom] = m
+        for nom, ms in (("paquebot", paquebot()[0]), ("passerelle", passerelle()), ("quai_ile", quai_ile()), ("socle_port", socle_port())): m = merge(ms, "objet"); vertex_ao([m], 16, 1.2, 0.75, ground=None); m.c[m.uv2[:, 1] > 0.4, 3] = 1; out[nom] = m
+        out["paquebot_loin"] = ombrer(fusion(de_loin(paquebot)), 12, 1.2, 0.75, None); out["quai_ile_loin"] = ombrer(fusion(de_loin(lambda: (quai_ile(),))), 12, 1.2, 0.75, None)
         print("decor", save_static(os.path.join(ROOT, "assets/models/ville_decor.glb"), out))
     print(tot, "triangles"); json.dump(info, open(chemin, "w"), ensure_ascii=False, indent=1)
 

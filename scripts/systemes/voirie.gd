@@ -121,6 +121,10 @@ static func near(D: IslandData, net: PackedByteArray, p: Vector2, r := DOOR) -> 
 
 
 static func door_of(o: Dictionary) -> Vector2:
+	if o.b == "grand_port":
+		return Places.STEPS              # son quai descend sur la plage par un escalier : le chemin arrive au pied
+	if o.b == "port" and Batiments.at_sea(Vector2(o.x, o.z)):
+		return Vector2(-9.0, 26.6)       # au début du ponton, qui passe devant sa porte
 	var s := Batiments.threshold_of(o.b)
 	return Batiments.local2(Vector2(o.x, o.z), deg_to_rad(float(o.r)), s.x, s.y)
 

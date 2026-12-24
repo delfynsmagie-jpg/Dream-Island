@@ -316,6 +316,9 @@ func load_island() -> void:
 	await outside.load_store(Jeu.monde.poses)
 	step.call(0.6)
 	outside.reserved = reserved_spots()
+	if not Jeu.away() and not Jeu.monde.has("ports"):
+		harbours_news(Village.harbours(self))
+		outside.reserved = reserved_spots()
 	if not Jeu.away() and not Jeu.creative():
 		var added := Village.complete(self)
 		if added > 0:
@@ -359,6 +362,13 @@ func load_island() -> void:
 	get_viewport().disable_3d = false
 	_shown = Jeu.monde
 	_shown_day = Clock.day
+
+
+func harbours_news(moved: int) -> void:
+	## Une partie déjà commencée apprend l'arrivée du paquebot par une lettre.
+	if not Jeu.state.started or not Jeu.flag("rencontre_aubin") or Jeu.creative():
+		return
+	Courrier.deliver("aubin", "Un paquebot sur la plage !", Courrier.fill("{nom},\n\nTu ne vas pas y croire : un grand quai est arrivé sur la plage, à l'ouest, et un paquebot s'y est amarré. Il va jusqu'à Belle-Étoile, la grande ville, à partir du niveau %d.\n\nLe petit port, lui, s'est installé les pieds dans l'eau, contre son ponton. C'est toujours de là que l'on part vers les îles rêvées.%s\n\nAubin" % [Ville.open_level(), "\n\nCe que tu avais posé à cet endroit t'attend dans ta réserve, rien n'est perdu." if moved > 0 else ""]))
 
 
 func reserved_spots(ignore := "") -> Array:

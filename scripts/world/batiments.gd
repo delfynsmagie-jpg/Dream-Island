@@ -55,6 +55,11 @@ static func open_now(b: String) -> bool:
 	return Clock.is_between(float(h[0]), to if to <= 24.0 else to - 24.0)
 
 
+static func at_sea(c: Vector2) -> bool:
+	## La maison du port est-elle à sa place, au bord de l'eau ?
+	return c.distance_to(Places.HUT) < 0.4
+
+
 static func colors(b: String, v: int) -> Array[Color]:
 	var list: Array = Db.points[b]["var"]
 	var c: Array = list[posmod(v, list.size())]
@@ -73,6 +78,10 @@ func level_y(b: String, c: Vector2, yaw: float) -> float:
 	## Hauteur du plancher : celle du sol devant la porte, pour qu'on entre de plain-pied.
 	if b == "maison":
 		return world.data.height(c.x, c.y)
+	if b == "grand_port" and not world.data.town():
+		return Places.DECK               # il est bâti sur le quai
+	if b == "port" and at_sea(c) and not world.data.town():
+		return Places.JETTY              # sur ses pilotis, contre le ponton
 	var s := threshold_of(b)
 	var q := local2(c, yaw, s.x, s.y)
 	return lerpf(world.data.height(c.x, c.y), world.data.height(q.x, q.y), 0.75)
@@ -140,6 +149,8 @@ func put(id: String) -> void:
 		if Modeles.all("bat_" + b).has(b + "_ombre"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_mesh(root, "bat_" + b, b + "_ombre", world.objet_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	if b == "port" and at_sea(c):
+		_mesh(root, "ville_decor", "socle_port", world.objet_mat)
 	var sign_ := Enseigne.make(b)
 	if sign_:
 		root.add_child(sign_)

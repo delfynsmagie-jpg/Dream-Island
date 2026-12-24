@@ -7,9 +7,11 @@ extends RefCounted
 ## bâtiment -> [x, z, angle] voulus
 const PLACES := {
 	"mairie": [-2.5, -2.75, 0.0], "jardinerie": [-16.4, 8.7, 0.0], "boutique": [-4.4, 8.7, 0.0], "couture": [-16.6, 18.8, 0.0], "cafe": [-4.4, 18.8, 0.0],
-	"port": [-4.6, 27.9, 270.0], "atelier": [-27.4, 0.0, 22.5], "salle_fetes": [28.6, 0.0, 0.0], "loisirs": [36.9, 0.0, 0.0], "garage": [45.0, -2.2, 0.0],
+	"port": [Places.HUT.x, Places.HUT.y, 270.0], "atelier": [-27.4, 0.0, 22.5], "salle_fetes": [28.6, 0.0, 0.0], "loisirs": [36.9, 0.0, 0.0], "garage": [45.0, -2.2, 0.0],
 	"kiosque": [44.0, 6.0, 0.0], "musee": [25.6, 12.2, 0.0], "bibliotheque": [34.6, 12.9, 0.0], "gare": [14.0, -28.6, 0.0],
+	"grand_port": [-31.6, 32.1, 0.0],
 }
+const A_L_EAU := ["port", "grand_port"]      ## les deux ports sont bâtis sur l'eau : leur place ne se discute pas
 const PLAN := 2                      ## numéro du plan du village ; « 1 » dans une partie commencée avant les rues, « 0 » : à ranger
 const EN_PLACE := ["kiosque"]        ## celui-là est au milieu de sa place, sur les pavés
 const VERT := {"arbres": 0.8, "buissons": 0.55, "rochers": 0.55, "fleurs": 0.1}      ## verdure et place qu'elle prend
@@ -205,7 +207,95 @@ static func complete(main: Main) -> int:
 	return n
 
 
+static func harbours(main: Main) -> int:
+	## 0.10 : le grand quai et son paquebot arrivent sur la plage, et la maison du port vient se coller à l'eau. Une partie déjà
+	## commencée garde tout : ce qui se trouvait juste là rejoint la réserve. Rend le nombre d'objets rangés.
+	var w: Dictionary = Jeu.state.world
+	if w.has("ports"):
+		return 0
+	w["ports"] = 1
+	var n := _make_room(main, w)
+	var doors := []
+	for b: String in A_L_EAU:
+		var v := 0
+		var was := main.batiments.find(b)
+		if b == "port" and Jeu.creative():
+			continue                         # sur une île créative, le joueur a posé le sien où il voulait
+		if was != "":
+			var o: Dictionary = w.batiments[was]
+			if Vector2(o.x, o.z).distance_to(Vector2(PLACES[b][0], PLACES[b][1])) < 0.1:
+				continue
+			doors.append(Voirie.door_of(o))
+			v = int(o.get("v", 0))
+			main.batiments.take_away(was)
+			w.batiments.erase(was)
+		_place(main, w, b)
+		if v > 0:
+			w.batiments[b]["v"] = v
+			main.batiments.refresh(b)
+	if Voirie.wanted():
+		main.walk.build_grid()
+		for d: Vector2 in doors:
+			Voirie.erase(main.terrain, w, d)
+		# la rue de la plage continue jusqu'à l'escalier du grand quai, là où la place est libre
+		if int(w.get("plan", 0)) >= PLAN:
+			for k: String in Db.village.chemins:
+				var c := main.terrain._ij(k)
+				var p := main.terrain.pos_of(c)
+				var on := int(Db.village.chemins[k])
+				if p.x < -25.8 or p.x > -20.0 or p.y < 21.5 or p.y > 28.0 or on >= Voirie.AUTO or w.chemins.has(k) or not main.terrain.can_pave(c) or main.garden.covers(p.x, p.y) or main.batiments.covers(p.x, p.y, 0.3) or mine(main, p):
+					continue
+				main.terrain.set_cell(k, on)
+		main.terrain.repaint_all()
+		Voirie.refresh(main, w)
+		_clear(main, w)
+	return n
+
+
+static func _make_room(main: Main, w: Dictionary) -> int:
+	## Libère la place des deux ports. Rien n'est perdu : meubles, plantes et rochers vont dans la réserve, une maison se pose
+	## un peu plus loin. Rend le nombre d'objets que le joueur avait mis là.
+	var n := 0
+	var inside := func(x: float, z: float, r: float) -> bool:
+		return Places.ROOM.any(func(q: Rect2) -> bool: return q.grow(r).has_point(Vector2(x, z)))
+	for l: String in VERT:
+		var kind := Chantier._kind_of_list(l)
+		for id: String in w[l].keys():
+			var t: Dictionary = w[l][id]
+			if inside.call(t.x, t.z, 0.3):
+				Jeu.add_stock(Chantier.item_of(kind, t), 1)
+				main.nature.take_away(kind, id)
+				w[l].erase(id)
+				n += int(id.contains("n") or t.has("p"))
+	for id: String in w.poses.keys():
+		var o: Dictionary = w.poses[id]
+		if Potager.is_plot(o.i) or not inside.call(o.x, o.z, Poses.half_of(Db.items[o.i]).length() * 0.8):
+			continue
+		main.outside.take_away(id)
+		w.poses.erase(id)
+		if not o.has("fixe"):
+			Jeu.add_stock(o.i, 1)
+			n += 1
+	for id: String in w.batiments.keys():
+		var o: Dictionary = w.batiments[id]
+		var hf := Batiments.half_of(o.b)
+		if o.b in A_L_EAU or not inside.call(o.x, o.z, maxf(hf.x, hf.y)):
+			continue
+		main.batiments.take_away(id)
+		w.batiments.erase(id)
+		var to := main.batiments.suggest(o.b, Vector2(o.x, o.z - 5.0), o.r)
+		o.x = to.x
+		o.z = to.y
+		w.batiments[id] = o
+		main.batiments.put(id)
+	return n
+
+
 static func _place(main: Main, w: Dictionary, b: String) -> bool:
+	if b in A_L_EAU:
+		w.batiments[b] = {"b": b, "x": PLACES[b][0], "z": PLACES[b][1], "r": PLACES[b][2], "v": 0, "j": 0}
+		main.batiments.put(b)
+		return true
 	var at: Array = Db.village.batiments.get(b, PLACES[b])
 	var ba := main.batiments
 	for ring in 46:

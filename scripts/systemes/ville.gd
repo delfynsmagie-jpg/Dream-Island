@@ -7,7 +7,7 @@ extends Systeme
 const ID := "ville"
 const NOM := "Belle-Étoile"
 const SHIP := Vector3(0.0, -0.05, 50.55)      ## le paquebot à quai, en ville
-const AWAY := Vector3(26.0, 0, 18.0)          ## d'où il arrive, et par où il repart
+const BERTH := Vector3(-28.5, -0.05, 42.55)   ## le même, à quai devant la plage de l'île
 const TINTS := {"teinte_a": Color("#3F5E9E"), "teinte_b": Color("#FFFFFF"), "teinte_c": Color("#D9584F"), "lueur": Color("#ffd58a")}
 
 var ship: Node3D                     ## le paquebot de l'île affichée
@@ -21,6 +21,8 @@ var _node: Node3D
 var _acts: Array[Interactable] = []
 var _busy := false
 var _t := 0.0
+var _hull: ShaderMaterial            ## coque du paquebot : elle s'efface quand elle cache le joueur
+var _veil := 0.0
 
 
 func _setup() -> void:
@@ -272,6 +274,9 @@ func load_world() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_wheel()
 		_fountain()
+	else:
+		# la passerelle monte un peu plus : le quai de l'île est plus bas que celui de la ville
+		_ship(Transform3D(Basis.IDENTITY, BERTH), Transform3D(Basis.from_scale(Vector3(1.0, 1.21, 1.0)), Vector3(-25.0, Places.DECK + 0.05, 37.95)))
 
 
 func _mesh(file: String, n: String, at: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:
@@ -294,12 +299,20 @@ func _ship(base: Transform3D, gangway: Transform3D) -> void:
 	## Le paquebot à quai et sa passerelle.
 	var mat := Modeles.objet(TINTS)
 	mat.shader = preload("res://shaders/objet_traversant.gdshader")
+	_hull = mat
+	_veil = 0.0
 	ship = Node3D.new()
 	ship.name = "Paquebot"
 	ship.transform = base
 	ship.set_meta("base", base)
 	_node.add_child(ship)
-	_mesh("ville_decor", "paquebot", Vector3.ZERO, mat, ship)
+	var near := _mesh("ville_decor", "paquebot", Vector3.ZERO, mat, ship)
+	near.visibility_range_end = 48.0
+	near.visibility_range_end_margin = 1.5
+	var far := _mesh("ville_decor", "paquebot_loin", Vector3.ZERO, mat, ship)
+	far.visibility_range_begin = 48.0
+	far.visibility_range_begin_margin = 1.5
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var g := _mesh("ville_decor", "passerelle", Vector3.ZERO, main.world.objet_mat)
 	g.transform = gangway
 	var foot := gangway * Vector3(0, 0, -0.8)
@@ -393,6 +406,14 @@ func _process(delta: float) -> void:
 	if is_instance_valid(ship):
 		var base: Transform3D = ship.get_meta("base")
 		ship.transform = base.translated(Vector3(0, sin(_t * 0.7) * 0.045, 0)) * Transform3D(Basis.from_euler(Vector3(sin(_t * 0.55) * 0.008, 0, sin(_t * 0.43) * 0.005)), Vector3.ZERO)
+		# à quai, la caméra se retrouve derrière lui, parfois dedans : il s'efface, sauf la ligne d'eau
+		var eye := get_viewport().get_camera_3d()
+		var who := main.player.global_position
+		var hides := main.cam._shot.is_empty() and not main.inside and eye != null and who.distance_squared_to(base.origin) < 900.0
+		var veil := move_toward(_veil, Batiments.hides(base.origin + Vector3(0.4, -0.6, 0), Vector3(14.5, 6.6, 4.3), eye.global_position, who) if hides else 0.0, delta * 3.0)
+		if veil != _veil:
+			_veil = veil
+			_hull.set_shader_parameter("effacement", veil)
 	if wheel and not main.inside:
 		_turn(minf(delta, 0.1))
 	if here() and int(Jeu.visite.get("jour_ville", 0)) != Clock.town_day():

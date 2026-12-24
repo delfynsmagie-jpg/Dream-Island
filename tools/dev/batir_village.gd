@@ -12,7 +12,7 @@ const RUES := [
 	["Grand-Rue, vers le pont", PIERRE, 3.0, ["@0:0:14", [15.4, 2.6], [16.4, 4.9], [18.4, 6.8], [20.8, 6.9], [23.2, 5.9], [25.4, 5.45], "@3:6:16"]],
 	["Avenue du Ponton", PIERRE, 3.0, ["@1:0:13"]],
 	["Rue du Marché", PIERRE, 2.6, [[-20.6, 13.6], [-1.0, 13.6]]],
-	["Rue de la Plage", PIERRE, 2.6, [[-20.6, 23.6], [-1.2, 23.6]]],
+	["Rue de la Plage", PIERRE, 2.6, [[-1.2, 23.6], [-20.6, 23.6], [-22.4, 24.0], [-23.5, 25.2], [-23.6, 26.9]]],
 	["Rue du Musée", PIERRE, 2.6, [[18.4, 6.8], [18.4, 14.6], [18.9, 16.6], [20.6, 17.8], [23.0, 18.0], [37.0, 18.0], [39.6, 17.4], [41.6, 15.6], [43.0, 13.0], [43.6, 10.6]]],
 	["Allée des nuages", ETOILE, 2.0, [[-21.6, -28.6], [-17.6, -29.0], [-13.6, -30.6], [-10.2, -33.0], [-7.0, -35.0], [-3.6, -35.8], [-0.4, -35.0], [2.4, -32.4], [5.0, -28.9], [8.4, -26.2], [11.4, -25.0], [14.0, -24.7]]],
 ]
@@ -52,7 +52,19 @@ func _ready() -> void:
 			po.take_away(id)
 			po.store.erase(id)
 	for b: String in Village.PLACES:
+		if b in Village.A_L_EAU:             # sur l'eau, à une place fixe
+			_clear_for(b, Vector2(Village.PLACES[b][0], Village.PLACES[b][1]), Village.PLACES[b][2])
+			Jeu.monde.batiments[b] = {"b": b, "x": Village.PLACES[b][0], "z": Village.PLACES[b][1], "r": Village.PLACES[b][2], "v": 0, "j": 0}
+			batiments.put(b)
+			po.reserved = batiments.reserved() + W.places.keep_clear()
+			continue
 		_build([b] + Village.PLACES[b])
+	for l: Array in [["arbres", "arbre"], ["buissons", "buisson"], ["rochers", "rocher"], ["fleurs", "fleur"]]:
+		for id: String in Jeu.monde[l[0]].keys():
+			var t: Dictionary = Jeu.monde[l[0]][id]
+			if Places.ROOM.any(func(q: Rect2) -> bool: return q.grow(0.3).has_point(Vector2(t.x, t.z))):
+				na.take_away(l[1], id)
+				Jeu.monde[l[0]].erase(id)
 	walk.build_grid()
 	_clear_paths()
 	walk.build_grid()
@@ -288,7 +300,7 @@ func _furnish() -> void:
 		_put("reverbere" if k % 2 == 0 else "banc", p, rad_to_deg(atan2(44.0 - p.x, 6.0 - p.y)))
 	# deux jardinières encadrent chaque porte, un peu en retrait
 	for b: String in Village.PLACES:
-		if b in ["kiosque", "gare", "port", "musee"] or not Jeu.monde.batiments.has(b):
+		if b in ["kiosque", "gare", "port", "grand_port", "musee"] or not Jeu.monde.batiments.has(b):
 			continue
 		var o: Dictionary = Jeu.monde.batiments[b]
 		for s: float in [-1.0, 1.0]:
