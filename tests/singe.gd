@@ -48,8 +48,7 @@ func _ready() -> void:
 	_t0 = Time.get_ticks_msec()
 	log_line("DEMARRAGE joueur au hasard, graine %d, %.0f s, depart %s" % [seed_, last, from])
 	if from != "reprise":
-		Jeu.slot = "_singe%d" % seed_
-		Jeu.erase()
+		Jeu.erase()                      # la vraie place de la partie : de retour au titre, « Solo » doit la retrouver
 	Settings.values.quality = 0
 	Settings.values.quality_auto = false
 	Settings.values.multi = true
