@@ -852,7 +852,11 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 	if s == "poses" and _read(s).get(k) is Dictionary and _read(s)[k].has("fixe"):
 		return v is Dictionary and only_care(s, k, _read(s)[k], v)      # le mobilier d'origine ne bouge pour personne
 	if right >= Protocole.Droit.CONSTRUIRE:
-		return s in Rustine.CELLS or s == "champs" or s.begins_with("piece:") and Jeu.monde.maison.pieces.has(s.trim_prefix("piece:")) or s in ["arbres", "buissons", "rochers", "fleurs", "poses"]
+		if s == "champs":
+			# on ne sème que dans une parcelle qui existe, et à un rang qui existe
+			var o: Dictionary = _read("poses").get(Potager.owner(k), {})
+			return v == null or not o.is_empty() and Potager.is_plot(o.i) and Potager.rank(k) < Potager.size_of(o.i)
+		return s in Rustine.CELLS or s.begins_with("piece:") and Jeu.monde.maison.pieces.has(s.trim_prefix("piece:")) or s in ["arbres", "buissons", "rochers", "fleurs", "poses"]
 	if right < Protocole.Droit.RAMASSER or not v is Dictionary:
 		return false
 	# sans le droit de construire : arroser et allumer, rien d'autre
@@ -868,6 +872,8 @@ static func only_care(s: String, k: String, old: Variant, new_: Variant) -> bool
 		return false
 	var a: Dictionary = x.duplicate()
 	var b: Dictionary = y.duplicate()
+	if s == "champs" and not b.has("h"):
+		a.erase("h")                     # arracher les herbes folles est aussi un soin ; en ajouter, non
 	for e: String in (["e"] if s in ["champs", "fleurs"] else (["off"] if s == "poses" or s.begins_with("piece:") else [])):
 		a.erase(e)
 		b.erase(e)
@@ -915,15 +921,11 @@ func apply(patch: Dictionary) -> void:
 				"arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts":
 					area = _swap(s, k, v, area)
 				"champs":
-					if w.champs.get(k) == v and v != null:
-						continue
-					if w.champs.has(k):
-						main.garden._drop(k)
+					if v == null:
 						w.champs.erase(k)
-					if v != null:
+					else:
 						w.champs[k] = v
-						main.garden._put(k)
-					area = Chantier._grow(area, Vector2(Potager.cell(k)))
+					main.garden.refresh(k)
 				"chemins":
 					main.terrain.set_cell(k, int(v) if v != null else -1)
 					area = Chantier._grow(area, main.terrain.pos_of(main.terrain._ij(k)))

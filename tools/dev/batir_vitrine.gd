@@ -250,7 +250,7 @@ func _try_put(item: String, x: float, z: float, r: float, v: int, slack: float) 
 
 func _in_field(c: Vector2) -> bool:
 	for k in Jeu.monde.champs:
-		if Vector2(Potager.cell(k)).distance_to(c) < 0.9:
+		if Vector2(float(k.get_slice(",", 0)), float(k.get_slice(",", 1))).distance_to(c) < 0.9:
 			return true
 	return false
 

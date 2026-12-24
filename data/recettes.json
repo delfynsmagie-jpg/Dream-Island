@@ -301,5 +301,148 @@
   "niv": 8,
   "n": 1,
   "lieu": "cuisine"
+ },
+ "farine": {
+  "mat": {
+   "ble": 3
+  },
+  "niv": 2,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "sucre": {
+  "mat": {
+   "betterave": 2
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "huile_tournesol": {
+  "mat": {
+   "tournesol": 2
+  },
+  "niv": 9,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "coulis_tomate": {
+  "mat": {
+   "tomate": 4
+  },
+  "niv": 3,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "cornichons": {
+  "mat": {
+   "concombre": 3
+  },
+  "niv": 5,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "conserve_soleil": {
+  "mat": {
+   "aubergine": 1,
+   "poivron": 2,
+   "tomate": 2
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "tissu": {
+  "mat": {
+   "coton": 3
+  },
+  "niv": 12,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "pop_corn": {
+  "mat": {
+   "mais": 2
+  },
+  "niv": 4,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "chips": {
+  "mat": {
+   "pomme_de_terre": 4
+  },
+  "niv": 4,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "jus_pasteque": {
+  "mat": {
+   "pasteque": 1,
+   "citron": 1
+  },
+  "niv": 10,
+  "n": 1,
+  "lieu": "conserve"
+ },
+ "veloute_poireau": {
+  "mat": {
+   "poireau": 2,
+   "pomme_de_terre": 1
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "ratatouille": {
+  "mat": {
+   "aubergine": 1,
+   "poivron": 1,
+   "tomate": 1,
+   "oignon": 1
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "chou_farci": {
+  "mat": {
+   "chou": 1,
+   "oignon": 1,
+   "carotte": 1
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "pizza": {
+  "mat": {
+   "farine": 1,
+   "coulis_tomate": 1,
+   "poivron": 1
+  },
+  "niv": 7,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "gateau_carotte": {
+  "mat": {
+   "carotte": 3,
+   "farine": 1,
+   "sucre": 1
+  },
+  "niv": 7,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "tarte_fraise": {
+  "mat": {
+   "fraise": 4,
+   "farine": 1,
+   "sucre": 1
+  },
+  "niv": 7,
+  "n": 1,
+  "lieu": "cuisine"
  }
 }

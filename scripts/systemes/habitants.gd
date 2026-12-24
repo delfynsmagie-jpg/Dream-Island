@@ -558,8 +558,10 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 				return _make(v, "fleurs")
 			var ks: Array = Jeu.monde.champs.keys()
 			var k: String = ks[rng.randi_range(0, ks.size() - 1)]
-			var c := Vector2(float(k.get_slice(",", 0)), float(k.get_slice(",", 1)))
-			var p := free_spot(v, c, 0.9, 1.3)
+			var c := main.garden.pos_of(k)
+			if c == Vector2.INF:
+				return {}
+			var p := free_spot(v, c, 0.9, 1.5)
 			return _spot_at(p, (c - p).normalized(), "water", "content", [8, 16], {"outil": "arrosoir"}) if p != Vector2.INF else {}
 		"peche":
 			var w := _shore(v)

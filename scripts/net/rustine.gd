@@ -256,8 +256,9 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 	if not v is Dictionary:
 		return null
 	if s == "champs":
-		var c := k.split(",")
-		if c.size() != 2 or not c[0].is_valid_int() or not c[1].is_valid_int() or absi(int(c[0])) > 80 or absi(int(c[1])) > 80:
+		# « numéro de la parcelle:rang du plant »
+		var c := k.split(":")
+		if c.size() != 2 or c[0] == "" or c[0].length() > 20 or not c[0].is_valid_identifier() or not c[1].is_valid_int() or int(c[1]) < 0 or int(c[1]) > 63:
 			return null
 		var out := {}
 		if v.has("c"):
@@ -268,6 +269,8 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 			out["j"] = Protocole.num(v.get("j"), 0, 999999)
 		if v.has("e"):
 			out["e"] = Protocole.num(v.e, 0, 999999)
+		if v.has("h"):
+			out["h"] = 1
 		return out
 	var o := {"x": snappedf(Protocole.real(v.get("x"), -80.0, 80.0), 0.01), "z": snappedf(Protocole.real(v.get("z"), -80.0, 80.0), 0.01)}
 	match s:

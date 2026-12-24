@@ -1,10 +1,334 @@
 {
- "salade": {"nom": "Salade", "jours": 2, "n": [2, 3], "soif": 1, "saisons": ["printemps", "ete", "automne"], "conseil": "Elle boit tous les jours, à petites gorgées."},
- "carotte": {"nom": "Carotte", "jours": 2, "n": [2, 4], "soif": 2, "saisons": ["printemps", "automne", "hiver"], "conseil": "Un arrosage lui suffit pour deux jours."},
- "tomate": {"nom": "Tomate", "jours": 3, "n": [2, 4], "soif": 1, "repousse": 2, "saisons": ["ete"], "conseil": "Elle repousse après chaque récolte. Elle adore l'été."},
- "pomme_de_terre": {"nom": "Pomme de terre", "jours": 3, "n": [3, 5], "soif": 2, "saisons": ["printemps", "automne", "hiver"], "conseil": "Facile à vivre. Un arrosage pour deux jours."},
- "fraise": {"nom": "Fraise", "jours": 3, "n": [2, 4], "soif": 1, "repousse": 2, "saisons": ["printemps", "ete"], "conseil": "Elle repousse après chaque récolte."},
- "ble": {"nom": "Blé", "jours": 3, "n": [3, 5], "soif": 3, "saisons": ["ete", "automne"], "conseil": "Presque jamais soif : un arrosage pour trois jours."},
- "mais": {"nom": "Maïs", "jours": 4, "n": [2, 4], "soif": 2, "saisons": ["ete", "automne"], "conseil": "Il prend son temps, puis il dépasse tout le monde."},
- "courge": {"nom": "Courge", "jours": 5, "n": [1, 3], "soif": 1, "saisons": ["automne"], "conseil": "La plus lente et la plus précieuse. Elle attend l'automne."}
+ "salade": {
+  "nom": "Salade",
+  "jours": 2,
+  "n": [
+   2,
+   3
+  ],
+  "soif": 1,
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "conseil": "Elle boit tous les jours, à petites gorgées.",
+  "niv": 1
+ },
+ "carotte": {
+  "nom": "Carotte",
+  "jours": 2,
+  "n": [
+   2,
+   4
+  ],
+  "soif": 2,
+  "saisons": [
+   "printemps",
+   "automne",
+   "hiver"
+  ],
+  "conseil": "Un arrosage lui suffit pour deux jours.",
+  "niv": 1
+ },
+ "tomate": {
+  "nom": "Tomate",
+  "jours": 3,
+  "n": [
+   2,
+   4
+  ],
+  "soif": 1,
+  "repousse": 2,
+  "saisons": [
+   "ete"
+  ],
+  "conseil": "Elle repousse après chaque récolte. Elle adore l'été.",
+  "niv": 1
+ },
+ "pomme_de_terre": {
+  "nom": "Pomme de terre",
+  "jours": 3,
+  "n": [
+   3,
+   5
+  ],
+  "soif": 2,
+  "saisons": [
+   "printemps",
+   "automne",
+   "hiver"
+  ],
+  "conseil": "Facile à vivre. Un arrosage pour deux jours.",
+  "niv": 1
+ },
+ "fraise": {
+  "nom": "Fraise",
+  "jours": 3,
+  "n": [
+   2,
+   4
+  ],
+  "soif": 1,
+  "repousse": 2,
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "conseil": "Elle repousse après chaque récolte.",
+  "niv": 2
+ },
+ "ble": {
+  "nom": "Blé",
+  "jours": 3,
+  "n": [
+   3,
+   5
+  ],
+  "soif": 3,
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "conseil": "Presque jamais soif : un arrosage pour trois jours.",
+  "niv": 2
+ },
+ "mais": {
+  "nom": "Maïs",
+  "jours": 4,
+  "n": [
+   2,
+   4
+  ],
+  "soif": 2,
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "conseil": "Il prend son temps, puis il dépasse tout le monde.",
+  "niv": 3
+ },
+ "courge": {
+  "nom": "Courge",
+  "jours": 5,
+  "n": [
+   1,
+   3
+  ],
+  "soif": 1,
+  "saisons": [
+   "automne"
+  ],
+  "conseil": "La plus lente et la plus précieuse. Elle attend l'automne.",
+  "niv": 4
+ },
+ "radis": {
+  "nom": "Radis",
+  "jours": 1,
+  "n": [
+   2,
+   4
+  ],
+  "soif": 1,
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "conseil": "Le plus pressé du potager : semé aujourd'hui, croqué demain.",
+  "niv": 1,
+  "glb": "jardin_plants"
+ },
+ "oignon": {
+  "nom": "Oignon",
+  "jours": 3,
+  "n": [
+   2,
+   4
+  ],
+  "soif": 2,
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "conseil": "Un arrosage pour deux jours. Le reste du temps, il médite.",
+  "niv": 3,
+  "glb": "jardin_plants"
+ },
+ "petit_pois": {
+  "nom": "Petits pois",
+  "jours": 3,
+  "n": [
+   2,
+   4
+  ],
+  "soif": 1,
+  "saisons": [
+   "printemps"
+  ],
+  "conseil": "Ils grimpent, et ils repoussent après chaque récolte.",
+  "niv": 3,
+  "glb": "jardin_plants",
+  "repousse": 2
+ },
+ "haricot": {
+  "nom": "Haricots verts",
+  "jours": 3,
+  "n": [
+   3,
+   5
+  ],
+  "soif": 1,
+  "saisons": [
+   "ete"
+  ],
+  "conseil": "Ils repoussent après chaque récolte. Ils veulent de l'eau tous les jours.",
+  "niv": 4,
+  "glb": "jardin_plants",
+  "repousse": 2
+ },
+ "concombre": {
+  "nom": "Concombre",
+  "jours": 3,
+  "n": [
+   2,
+   3
+  ],
+  "soif": 1,
+  "saisons": [
+   "ete"
+  ],
+  "conseil": "Il repousse après chaque récolte. C'est un grand buveur.",
+  "niv": 5,
+  "glb": "jardin_plants",
+  "repousse": 2
+ },
+ "chou": {
+  "nom": "Chou",
+  "jours": 4,
+  "n": [
+   1,
+   2
+  ],
+  "soif": 2,
+  "saisons": [
+   "automne",
+   "hiver"
+  ],
+  "conseil": "Il aime le froid. Un arrosage pour deux jours.",
+  "niv": 5,
+  "glb": "jardin_plants"
+ },
+ "betterave": {
+  "nom": "Betterave",
+  "jours": 3,
+  "n": [
+   2,
+   3
+  ],
+  "soif": 2,
+  "saisons": [
+   "printemps",
+   "automne",
+   "hiver"
+  ],
+  "conseil": "Un arrosage pour deux jours. On en tire du sucre.",
+  "niv": 6,
+  "glb": "jardin_plants"
+ },
+ "poireau": {
+  "nom": "Poireau",
+  "jours": 4,
+  "n": [
+   2,
+   3
+  ],
+  "soif": 3,
+  "saisons": [
+   "automne",
+   "hiver"
+  ],
+  "conseil": "Presque jamais soif : un arrosage pour trois jours. L'hiver ne lui fait pas peur.",
+  "niv": 6,
+  "glb": "jardin_plants"
+ },
+ "poivron": {
+  "nom": "Poivron",
+  "jours": 4,
+  "n": [
+   2,
+   3
+  ],
+  "soif": 1,
+  "saisons": [
+   "ete"
+  ],
+  "conseil": "Il repousse après chaque récolte. Il lui faut l'été.",
+  "niv": 7,
+  "glb": "jardin_plants",
+  "repousse": 2
+ },
+ "aubergine": {
+  "nom": "Aubergine",
+  "jours": 4,
+  "n": [
+   2,
+   3
+  ],
+  "soif": 1,
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "conseil": "De l'eau tous les jours, et du soleil jusqu'à l'automne.",
+  "niv": 8,
+  "glb": "jardin_plants"
+ },
+ "tournesol": {
+  "nom": "Tournesol",
+  "jours": 4,
+  "n": [
+   1,
+   2
+  ],
+  "soif": 2,
+  "saisons": [
+   "ete"
+  ],
+  "conseil": "Un arrosage pour deux jours. On en presse une huile dorée.",
+  "niv": 9,
+  "glb": "jardin_plants"
+ },
+ "pasteque": {
+  "nom": "Pastèque",
+  "jours": 5,
+  "n": [
+   1,
+   2
+  ],
+  "soif": 1,
+  "saisons": [
+   "ete"
+  ],
+  "conseil": "Lente et assoiffée, mais quelle récompense.",
+  "niv": 10,
+  "glb": "jardin_plants"
+ },
+ "coton": {
+  "nom": "Coton",
+  "jours": 5,
+  "n": [
+   2,
+   3
+  ],
+  "soif": 2,
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "conseil": "Un arrosage pour deux jours. La table du jardinier en fait du tissu.",
+  "niv": 12,
+  "glb": "jardin_plants"
+ }
 }

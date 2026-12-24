@@ -1,69 +1,145 @@
 class_name Potager
 extends Systeme
-## Potager : carrés bêchés, semis, arrosage, récolte. Rien ne meurt : une plante assoiffée attend, c'est tout.
+## Potager : des parcelles que l'on achète et que l'on pose où l'on veut. Chaque plant a sa culture : semis, arrosage,
+## croissance, mauvaises herbes, récolte. Rien ne meurt : une plante assoiffée attend, c'est tout.
 ## Les fleurs voisines d'une même espèce se croisent la nuit et donnent des couleurs rares.
+##
+## La parcelle est un objet posé comme un autre (Jeu.monde.poses) ; ce qui y pousse est rangé à part, dans
+## Jeu.monde.champs : « numéro de la parcelle:rang du plant » -> {c culture, g jours de croissance, j jour du semis, e dernier
+## arrosage, h herbes folles}. Déplacer une parcelle emporte donc ses plants. Un emplacement vide n'est pas écrit.
 
-const CELLS_MAX := 140
+const PLOTS_MAX := 40
+const CELLS_MAX := 240
 const FLOWERS_MAX := 260
 const CROSS_REACH := 1.2
 const FIRST_SEEDS := {"graine_salade": 4, "graine_carotte": 4, "graine_tomate": 3}
+const FIRST_PLOT := "parcelle_2"
+const WEEDS := 0.10                  ## chance qu'une herbe folle pousse la nuit au pied d'un plant
+const SCARECROW := 6.0               ## un épouvantail tient les herbes folles à distance
 
 var _lots: Lots
-var _soil := {}                      ## carré -> exemplaire de terre
-var _plant := {}                     ## carré -> exemplaire de plante
-var _acts := {}                      ## carré -> interaction
-var _cells := {}                     ## Vector2i -> vrai : réponse rapide pour l'herbe
+var _soil := {}                      ## plant -> exemplaire de terre
+var _plant := {}                     ## plant -> exemplaire de plante
+var _weed := {}                      ## plant -> exemplaire d'herbes folles
+var _acts := {}                      ## plant -> interaction
+var _at := {}                        ## plant -> place dans le monde
+var _grown := {}                     ## plant -> avancement affiché
+var _plots := {}                     ## parcelle affichée -> ses plants
+var _cells := {}                     ## demi-mètres couverts : réponse rapide pour l'herbe
 var _mat: ShaderMaterial
+var _t := 0.0
 static var _soil_mesh: ArrayMesh
 
 
 func _setup() -> void:
-	_mat = ShaderMaterial.new()
-	_mat.shader = preload("res://shaders/terre.gdshader")
+	_mat = soil_material()
 	_lots = Lots.new()
 	_lots.cell = 24.0
 	main.world.add_child(_lots)
+	main.outside.plots = self
 	Jeu.level_up.connect(func(_l: int) -> void: _welcome())
+
+
+static func soil_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/terre.gdshader")
+	return m
 
 
 func clear() -> void:
 	for k in _acts:
 		main.inter.remove(_acts[k])
-	_acts.clear()
-	_soil.clear()
-	_plant.clear()
-	_cells.clear()
+	for d: Dictionary in [_acts, _soil, _plant, _weed, _at, _grown, _cells, _plots]:
+		d.clear()
 	_lots.clear()
 
 
 func load_world() -> void:
+	## Les objets posés s'affichent d'abord ; les parcelles déjà en place reçoivent ici leurs plants.
 	clear()
-	for k: String in Jeu.monde.champs:
-		_put(k)
+	for id: String in main.outside.store:
+		if is_plot(main.outside.store[id].i):
+			put_plot(id)
 	_welcome()
 
 
 func _welcome() -> void:
-	## Premières graines offertes à l'ouverture du potager.
-	if Jeu.state.started and Jeu.open("potager") and not Jeu.flag("premieres_graines"):
+	## Première parcelle et premières graines, offertes à l'ouverture du potager.
+	if not Jeu.state.started or not Jeu.open("potager"):
+		return
+	if not Jeu.flag("premieres_graines"):
 		Jeu.set_flag("premieres_graines")
 		for g: String in FIRST_SEEDS:
 			Jeu.state.reserve[g] = Jeu.stored(g) + int(FIRST_SEEDS[g])
 		Jeu.inventory_changed.emit()
+	if not Jeu.flag("premiere_parcelle"):
+		Jeu.set_flag("premiere_parcelle")
+		Jeu.state.reserve[FIRST_PLOT] = Jeu.stored(FIRST_PLOT) + 1
+		Jeu.inventory_changed.emit()
+
+
+func _process(delta: float) -> void:
+	## Les plants grandissent sous les yeux du joueur, tout doucement, tant que la terre est humide.
+	_t += delta
+	if _t < 9.0 or main.inside or main.chantier.active:
+		return
+	_t = 0.0
+	for k: String in _acts:
+		if absf(part(k) - float(_grown.get(k, 0.0))) > 0.03:
+			refresh(k)
 
 
 # --- règles (sans affichage, vérifiées par les tests) ----------------------------------------------------
 
-static func cell(k: String) -> Vector2i:
-	return Vector2i(int(k.get_slice(",", 0)), int(k.get_slice(",", 1)))
+static func is_plot(item: String) -> bool:
+	return Db.items.get(item, {}).has("parcelle")
 
 
-static func wet(rec: Dictionary, day: int) -> bool:
-	## La terre est-elle encore humide ce jour-là ? Certaines cultures gardent l'eau plus longtemps.
+static func plot_info(item: String) -> Dictionary:
+	return Db.items.get(item, {}).get("parcelle", {})
+
+
+static func size_of(item: String) -> int:
+	## Nombre de plants d'une parcelle.
+	var p := plot_info(item)
+	return int(p.nx) * int(p.nz) if not p.is_empty() else 0
+
+
+static func local_of(item: String, n: int) -> Vector3:
+	## Place d'un plant, dans le repère de sa parcelle.
+	var p := plot_info(item)
+	return Vector3((n % int(p.nx)) - (int(p.nx) - 1) * 0.5, float(p.get("haut", 0.0)), (n / int(p.nx)) - (int(p.nz) - 1) * 0.5)
+
+
+static func owner(k: String) -> String:
+	return k.get_slice(":", 0)
+
+
+static func rank(k: String) -> int:
+	return int(k.get_slice(":", 1))
+
+
+static func keys_of(id: String, item: String) -> Array:
+	return range(size_of(item)).map(func(n: int) -> String: return "%s:%d" % [id, n])
+
+
+static func wet(rec: Dictionary, day: int, p := {}) -> bool:
+	## La terre est-elle encore humide ce jour-là ? Certaines cultures et certaines parcelles gardent l'eau plus longtemps.
+	if p.has("arrose"):
+		return true
 	if not rec.has("e"):
 		return false
 	var n := int(Db.cultures[rec.c].soif) if rec.get("c", "") != "" else 1
-	return day - int(rec.e) < n
+	return day - int(rec.e) < n + int(p.get("eau", 0))
+
+
+static func in_season(rec: Dictionary, season: String, p := {}) -> bool:
+	return p.has("abri") or season in Db.cultures[rec.c].saisons
+
+
+static func pace(rec: Dictionary, season: String, p := {}) -> float:
+	## Jours gagnés en une journée : moitié moins hors saison, et moitié moins au milieu des herbes folles.
+	return (1.0 if in_season(rec, season, p) else 0.5) * (0.5 if rec.has("h") else 1.0)
 
 
 static func ripe(rec: Dictionary) -> bool:
@@ -77,24 +153,22 @@ static func stage(rec: Dictionary) -> int:
 	return 3 if ripe(rec) else (2 if float(rec.get("g", 0.0)) >= 1.0 else 1)
 
 
-static func one_day(rec: Dictionary, season: String, was_wet: bool) -> void:
-	## Une nuit passe : la plante grandit si la terre était humide, deux fois plus lentement hors de sa saison.
+static func one_day(rec: Dictionary, season: String, was_wet: bool, p := {}) -> void:
+	## Une nuit passe : la plante grandit si la terre était humide.
 	if rec.get("c", "") == "" or not was_wet:
 		return
-	var cu: Dictionary = Db.cultures[rec.c]
-	rec["g"] = minf(float(rec.get("g", 0.0)) + (1.0 if season in cu.saisons else 0.5), float(cu.jours))
+	rec["g"] = minf(float(rec.get("g", 0.0)) + pace(rec, season, p), float(Db.cultures[rec.c].jours))
 
 
-static func days_left(rec: Dictionary, season: String) -> int:
-	var cu: Dictionary = Db.cultures[rec.c]
-	return ceili((float(cu.jours) - float(rec.get("g", 0.0))) / (1.0 if season in cu.saisons else 0.5))
+static func days_left(rec: Dictionary, season: String, p := {}) -> int:
+	return ceili((float(Db.cultures[rec.c].jours) - float(rec.get("g", 0.0))) / pace(rec, season, p) - 0.001)
 
 
-static func yield_of(rec: Dictionary, season: String, seed_: int, green := false) -> int:
+static func yield_of(rec: Dictionary, season: String, seed_: int, green := false, p := {}) -> int:
 	var cu: Dictionary = Db.cultures[rec.c]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
-	return rng.randi_range(int(cu.n[0]), int(cu.n[1])) + (1 if season in cu.saisons and rng.randf() < 0.5 else 0) + (1 if green else 0)
+	return rng.randi_range(int(cu.n[0]), int(cu.n[1])) + (1 if in_season(rec, season, p) and rng.randf() < 0.5 else 0) + (1 if green else 0) + int(p.get("riche", 0))
 
 
 static func cross(species: String, a: int, b: int) -> int:
@@ -105,141 +179,228 @@ static func cross(species: String, a: int, b: int) -> int:
 	return -1
 
 
-func thirsty(k: String) -> bool:
-	var rec: Dictionary = Jeu.monde.champs[k]
-	return rec.get("c", "") != "" and not ripe(rec) and not wet(rec, Clock.day)
+static func unlocked(c: String) -> bool:
+	return Jeu.level() >= int(Db.cultures[c].get("niv", 1))
 
 
-# --- carrés ------------------------------------------------------------------------------------------------
+static func seeds_open(level: int) -> Array:
+	## Cultures que l'on peut trouver ou acheter à ce niveau.
+	return Db.cultures.keys().filter(func(c: String) -> bool: return int(Db.cultures[c].get("niv", 1)) <= level)
+
+
+# --- lecture de l'île ---------------------------------------------------------------------------------------
+
+static func store() -> Dictionary:
+	return Jeu.monde.champs
+
+
+static func rec(k: String) -> Dictionary:
+	return Jeu.monde.champs.get(k, {})
+
+
+static func plot_of(k: String) -> Dictionary:
+	## Réglages de la parcelle qui porte ce plant (terre noire, serre, goutte-à-goutte…).
+	var o: Dictionary = Jeu.monde.poses.get(owner(k), {})
+	return plot_info(o.i) if not o.is_empty() else {}
+
+
+static func damp(k: String) -> bool:
+	## La terre est-elle humide maintenant ? La pluie arrose tout, sauf sous la serre.
+	var p := plot_of(k)
+	return wet(rec(k), Clock.day, p) or Saison.raining() and not p.has("abri")
+
+
+static func thirsty(k: String) -> bool:
+	return rec(k).get("c", "") != "" and not ripe(rec(k)) and not damp(k)
+
+
+static func part(k: String) -> float:
+	## Avancement de 0 à 1, au fil de la journée : c'est ce que l'on voit et ce que l'on lit.
+	var r := rec(k)
+	if r.get("c", "") == "":
+		return 0.0
+	if ripe(r):
+		return 1.0
+	var g := float(r.get("g", 0.0))
+	if damp(k):
+		g += pace(r, Saison.of(), plot_of(k)) * clampf(fposmod(Clock.hour - 5.0, 24.0) / 24.0, 0.0, 1.0)
+	return clampf(g / float(Db.cultures[r.c].jours), 0.02, 0.97)
+
+
+static func plots() -> Array:
+	## Parcelles posées, de la plus ancienne à la plus récente.
+	return Jeu.monde.poses.keys().filter(func(id: String) -> bool: return is_plot(Jeu.monde.poses[id].i))
+
+
+static func sum_up(id: String) -> Dictionary:
+	## Résumé d'une parcelle : {n plants possibles, seme, mur, soif, herbes, cultures {id: nombre}}.
+	var out := {"n": 0, "seme": 0, "mur": 0, "soif": 0, "herbes": 0, "cultures": {}}
+	for k: String in keys_of(id, Jeu.monde.poses[id].i):
+		out.n += 1
+		var r := rec(k)
+		if r.get("c", "") == "":
+			continue
+		out.seme += 1
+		out.mur += int(ripe(r))
+		out.soif += int(thirsty(k))
+		out.herbes += int(r.has("h"))
+		out.cultures[r.c] = int(out.cultures.get(r.c, 0)) + 1
+	return out
+
+
+func pos_of(k: String) -> Vector2:
+	if not _at.has(k):
+		return Vector2.INF
+	var o: Vector3 = _at[k].origin
+	return Vector2(o.x, o.z)
+
 
 func covers(x: float, z: float) -> bool:
-	return _cells.has(Vector2i(roundi(x), roundi(z)))
+	return _cells.has(Vector2i(roundi(x * 2.0), roundi(z * 2.0)))
 
 
-func can_till(c: Vector2i) -> bool:
-	var D := main.world.data
-	var p := Vector2(c)
-	if _cells.has(c) or _cells.size() >= CELLS_MAX or D.zone(p.x, p.y) != IslandData.Zone.HERBE or D.height(p.x, p.y) < 0.25 or D.slope(p.x, p.y) > 0.5:
-		return false
-	if main.walk.floor_at(p.x, p.y) > -100.0 or main.batiments.covers(p.x, p.y, 0.75) or main.walk.hit(p, Vector2(0.46, 0.46), 0.0) != WalkMap.NONE:
-		return false
-	for z_ in main.reserved_spots():
-		if p.distance_to(z_[0]) < float(z_[1]) + 0.4:
-			return false
-	for f in Jeu.monde.fleurs:
-		if absf(Jeu.monde.fleurs[f].x - p.x) < 0.62 and absf(Jeu.monde.fleurs[f].z - p.y) < 0.62:
-			return false
-	return true
+static func too_many(item: String) -> String:
+	## Limite douce, pour que l'île reste fluide.
+	var n := 0
+	var k := 0
+	for o: Dictionary in Jeu.monde.poses.values():
+		if is_plot(o.i):
+			n += 1
+			k += size_of(o.i)
+	return "Le potager est déjà immense" if n >= PLOTS_MAX or k + size_of(item) > CELLS_MAX else ""
 
 
-func till(p: Vector2) -> Dictionary:
-	## Bêche le carré visé. Renvoie { carré : null } s'il a été créé (pour pouvoir annuler).
-	var c := Vector2i(p.round())
-	if not can_till(c):
-		return {}
-	var k := "%d,%d" % [c.x, c.y]
-	Jeu.monde.champs[k] = {}
-	_put(k)
-	main.fx.burst("terre", main.world.ground_pos(c.x, c.y) + Vector3(0, 0.1, 0), 6)
-	return {k: null}
+# --- affichage : appelé par Poses quand une parcelle arrive, part ou change de place --------------------------
+
+func put_plot(id: String) -> void:
+	var o: Dictionary = main.outside.store[id]
+	drop_plot(id)
+	var tr := main.outside.transform_of(o)
+	var p := plot_info(o.i)
+	var hx := int(p.nx) * 0.5 + 0.05
+	var hz := int(p.nz) * 0.5 + 0.05
+	for i in ceili(hx * 4.0) + 1:
+		for j in ceili(hz * 4.0) + 1:
+			var q := tr * Vector3(lerpf(-hx, hx, float(i) / ceili(hx * 4.0)), 0, lerpf(-hz, hz, float(j) / ceili(hz * 4.0)))
+			var c := Vector2i(roundi(q.x * 2.0), roundi(q.z * 2.0))
+			_cells[c] = id
+	_plots[id] = keys_of(id, o.i)
+	for k: String in _plots[id]:
+		var at := tr * Transform3D(Basis(), local_of(o.i, rank(k)))
+		_at[k] = at
+		_soil[k] = _lots.add(soil_mesh(), _mat, at, Color(0, 1.0 if p.has("riche") else 0.0, 0), 46.0, false)
+		var i := Interactable.make("champ", at.origin + Vector3(0, 0.05, 0), 1.55 if p.has("abri") or p.has("haut") else 1.05, "", "graine", {"k": k}, 0)
+		_acts[k] = main.inter.add(i)
+		refresh(k)
 
 
-func untill(p: Vector2) -> Dictionary:
-	## Rend le carré à l'herbe ; ce qui y poussait redevient une graine dans la réserve.
-	var c := Vector2i(p.round())
-	var k := "%d,%d" % [c.x, c.y]
-	if not Jeu.monde.champs.has(k):
-		return {}
-	var old: Dictionary = Jeu.monde.champs[k].duplicate(true)
-	if old.get("c", "") != "":
-		var g := "graine_" + String(old.c)
-		Jeu.state.reserve[g] = Jeu.stored(g) + 1
-	_drop(k)
-	Jeu.monde.champs.erase(k)
-	return {k: old}
-
-
-func restore(k: String, rec: Variant) -> void:
-	## Annulation : remet le carré dans son état d'avant.
-	if Jeu.monde.champs.has(k):
-		_drop(k)
-		Jeu.monde.champs.erase(k)
-	if rec != null:
-		if rec.get("c", "") != "":
-			var g := "graine_" + String(rec.c)
-			if Jeu.stored(g) > 0:
-				Jeu._take_store(g, 1)
-		Jeu.monde.champs[k] = rec
-		_put(k)
-
-
-func follow_ground(area: Rect2) -> void:
-	for k: String in Jeu.monde.champs:
-		if area.has_point(Vector2(cell(k))):
-			_drop(k)
-			_put(k)
-
-
-func _put(k: String) -> void:
-	var c := cell(k)
-	_cells[c] = true
-	var p := main.world.ground_pos(c.x, c.y)
-	var n := main.world.data.normal(c.x, c.y)
-	var tr := Transform3D(Basis(Quaternion(Vector3.UP, n)), p)
-	_soil[k] = _lots.add(soil_mesh(), _mat, tr, Color(0, 0, 0), 46.0, false)
-	_acts[k] = main.inter.add(Interactable.make("champ", p + Vector3(0, 0.05, 0), 1.05, "", "graine", {"k": k}, 0))
-	refresh(k)
-
-
-func _drop(k: String) -> void:
-	_cells.erase(cell(k))
-	_lots.remove(_soil.get(k))
-	_lots.remove(_plant.get(k))
-	_soil.erase(k)
-	_plant.erase(k)
-	if _acts.has(k):
+func drop_plot(id: String) -> void:
+	if not _plots.has(id):
+		return
+	for k: String in _plots[id]:
+		for d: Dictionary in [_soil, _plant, _weed]:
+			_lots.remove(d.get(k))
+			d.erase(k)
 		main.inter.remove(_acts[k])
 		_acts.erase(k)
+		_at.erase(k)
+		_grown.erase(k)
+	_plots.erase(id)
+	for c: Vector2i in _cells.keys():
+		if _cells[c] == id:
+			_cells.erase(c)
+
+
+func hide_plot(id: String, on: bool) -> void:
+	## Parcelle soulevée en mode construction : la terre et les plants suivent le fantôme.
+	for k: String in _plots.get(id, []):
+		for d: Dictionary in [_soil, _plant, _weed]:
+			_lots.show_one(d.get(k), not on)
+
+
+static func dress(node: Node3D, item: String, id := "") -> void:
+	## Terre et plants d'une parcelle, sous forme de simples images 3D : pour le fantôme et les vignettes.
+	var m := soil_material()
+	for n in size_of(item):
+		var mi := MeshInstance3D.new()
+		mi.mesh = soil_mesh()
+		mi.material_override = m
+		mi.position = local_of(item, n)
+		node.add_child(mi)
+		var r := rec("%s:%d" % [id, n]) if id != "" else {}
+		if r.get("c", "") != "":
+			var pl := MeshInstance3D.new()
+			pl.mesh = mesh_of(r.c, part("%s:%d" % [id, n]))
+			pl.material_override = Modeles.objet({})
+			pl.position = mi.position + Vector3(0, 0.04, 0)
+			node.add_child(pl)
+
+
+static func mesh_of(c: String, k: float) -> Mesh:
+	return Modeles.mesh("cultures", "semis") if k < 0.2 else Modeles.mesh(Db.cultures[c].get("glb", "cultures"), "%s_%s" % [c, "mur" if k >= 1.0 else "jeune"])
+
+
+func forget(id: String) -> Dictionary:
+	## La parcelle est rangée : ses plants redeviennent des graines. Rend ce qui y poussait, pour pouvoir annuler.
+	var out := {}
+	for k: String in store().keys():
+		if owner(k) == id:
+			out[k] = store()[k].duplicate(true)
+			store().erase(k)
+	return out
 
 
 func refresh(k: String) -> void:
 	## Remet à jour la terre, la plante et l'action proposée.
-	var rec: Dictionary = Jeu.monde.champs[k]
-	var damp := wet(rec, Clock.day) or Saison.raining()
-	_lots.set_custom(_soil[k], Color(1.0 if damp else 0.0, 0, 0))
-	_lots.remove(_plant.get(k))
-	_plant.erase(k)
-	var st := stage(rec)
+	if not _acts.has(k):
+		return
+	var r := rec(k)
+	var p := plot_of(k)
+	var wet_now := damp(k)
+	_lots.set_custom(_soil[k], Color(1.0 if wet_now else 0.0, 1.0 if p.has("riche") else 0.0, 0))
+	for d: Dictionary in [_plant, _weed]:
+		_lots.remove(d.get(k))
+		d.erase(k)
+	var st := stage(r)
 	var i: Interactable = _acts[k]
 	i.priority = 0
 	i.icon = "graine"
 	i.label = "Semer"
+	_grown[k] = 0.0
 	if st == 0:
+		var last := String(Jeu.state.records.get("graine", ""))
+		if last != "" and Jeu.total(last) > 0 and Db.items.has(last):
+			i.label = "Semer : %s" % String(Db.cultures[Db.items[last].culture].nom).to_lower()
 		return
-	var cu: Dictionary = Db.cultures[rec.c]
-	var mesh := Modeles.mesh("cultures", "semis" if st == 1 else "%s_%s" % [rec.c, "mur" if st == 3 else "jeune"])
-	var g := clampf(float(rec.get("g", 0.0)) / float(cu.jours), 0.0, 1.0)
-	var s := 1.0 if st == 3 else (lerpf(0.72, 1.05, g) if st == 2 else 1.0)
-	var c := cell(k)
-	_plant[k] = _lots.add(mesh, main.world.objet_mat, Transform3D(Basis(Vector3.UP, float(absi(hash(k)) % 628) * 0.01).scaled(Vector3.ONE * s), main.world.ground_pos(c.x, c.y) + Vector3(0, 0.04, 0)), Color.WHITE, 40.0)
+	var cu: Dictionary = Db.cultures[r.c]
+	var g := part(k)
+	_grown[k] = g
+	var s := 1.22 if st == 3 else (1.0 if g < 0.2 else lerpf(0.60, 1.25, g))
+	var turn := Basis(Vector3.UP, float(absi(hash(k)) % 628) * 0.01)
+	_plant[k] = _lots.add(mesh_of(r.c, g if st < 3 else 1.0), main.world.objet_mat, _at[k] * Transform3D(turn.scaled(Vector3.ONE * s), Vector3(0, 0.04, 0)), Color.WHITE, 40.0)
+	if r.has("h"):
+		_weed[k] = _lots.add(Modeles.mesh("jardin_plants", "herbes"), main.world.objet_mat, _at[k] * Transform3D(turn, Vector3(0, 0.03, 0)), Color.WHITE, 32.0, false)
 	if st == 3:
 		i.label = "Récolter"
 		i.icon = "main"
 		i.priority = 1
-	elif not damp:
+	elif r.has("h"):
+		i.label = "Désherber"
+		i.icon = "feuille"
+		i.priority = 1
+	elif not wet_now:
 		i.label = "Arroser"
 		i.icon = "arrosoir"
 		i.priority = 1
 	else:
-		var d := days_left(rec, Saison.of())
-		i.label = "%s : encore %d jour%s" % [cu.nom, d, "s" if d > 1 else ""]
+		var d := days_left(r, Saison.of(), p)
+		i.label = "%s : %d %%, encore %d jour%s" % [cu.nom, roundi(g * 100.0), d, "s" if d > 1 else ""]
 		i.icon = "oeil"
 
 
 func refresh_all() -> void:
-	for k: String in Jeu.monde.champs:
-		if _acts.has(k):
-			refresh(k)
+	for k: String in _acts.keys():
+		refresh(k)
 
 
 static func soil_mesh() -> ArrayMesh:
@@ -278,11 +439,12 @@ func act(i: Interactable) -> bool:
 	if i.kind != "champ":
 		return false
 	var k: String = i.data.k
-	var rec: Dictionary = Jeu.monde.champs[k]
-	if Jeu.right() < Protocole.Droit.CONSTRUIRE and not (Jeu.right() == Protocole.Droit.RAMASSER and stage(rec) in [1, 2]):
+	var r := rec(k)
+	var care: bool = Jeu.right() == Protocole.Droit.RAMASSER and stage(r) in [1, 2]
+	if Jeu.right() < Protocole.Droit.CONSTRUIRE and not care:
 		main.hud.toast("Ce potager est celui %s" % Style.de(main.share.host_name), Style.icon("graine"))
 		return true
-	match stage(rec):
+	match stage(r):
 		0:
 			var last := String(Jeu.state.records.get("graine", ""))
 			if last != "" and Jeu.total(last) > 0:
@@ -290,12 +452,14 @@ func act(i: Interactable) -> bool:
 			else:
 				_choose_seed(k)
 		3:
-			_harvest(i, k)
+			_harvest(i, [k])
 		_:
-			if thirsty(k) and not Saison.raining():
-				_water(i, Vector2(cell(k)))
+			if r.has("h"):
+				_pull(i, k)
+			elif thirsty(k):
+				_water(i, pos_of(k))
 			else:
-				main.hud.toast(String(Db.cultures[rec.c].conseil), Db.icon("graine_" + String(rec.c)))
+				main.open_garden(owner(k))
 	return true
 
 
@@ -305,13 +469,20 @@ func extras(i: Interactable) -> Array:
 		out.append(["arroser", "Arroser", "arrosoir"])
 	if i.kind != "champ" or Jeu.right() < Protocole.Droit.CONSTRUIRE:
 		return out
-	var rec: Dictionary = Jeu.monde.champs[i.data.k]
-	if stage(rec) == 0:
-		var last := String(Jeu.state.records.get("graine", ""))
-		if last != "" and Jeu.total(last) > 0:
-			out.append(["graines", "Autre graine", "graine"])
-	elif stage(rec) < 3 and Jeu.total("engrais") > 0:
-		out.append(["engrais", "Engrais (%d)" % Jeu.total("engrais"), "eclat"])
+	var k: String = i.data.k
+	var r := rec(k)
+	match stage(r):
+		0:
+			var last := String(Jeu.state.records.get("graine", ""))
+			if last != "" and Jeu.total(last) > 0:
+				out.append(["graines", "Autre graine", "graine"])
+		3:
+			var n := _same(k, func(q: String) -> bool: return ripe(rec(q))).size()
+			if n > 1:
+				out.append(["tout", "Tout récolter (%d)" % n, "main"])
+		_:
+			if Jeu.total("engrais") > 0:
+				out.append(["engrais", "Engrais (%d)" % Jeu.total("engrais"), "eclat"])
 	return out
 
 
@@ -321,11 +492,21 @@ func second(i: Interactable, kind: String) -> bool:
 			_choose_seed(i.data.k)
 		"engrais":
 			_feed(i)
+		"tout":
+			_harvest(i, _same(i.data.k, func(q: String) -> bool: return ripe(rec(q))))
 		"arroser":
 			_water(i, Vector2(i.pos.x, i.pos.z))
 		_:
 			return false
 	return true
+
+
+func _same(k: String, ok: Callable) -> Array:
+	## Plants de la même parcelle, le plus proche d'abord.
+	var out: Array = _plots.get(owner(k), []).filter(ok)
+	var c := pos_of(k)
+	out.sort_custom(func(a: String, b: String) -> bool: return pos_of(a).distance_squared_to(c) < pos_of(b).distance_squared_to(c))
+	return out
 
 
 func _choose_seed(k: String) -> void:
@@ -334,9 +515,8 @@ func _choose_seed(k: String) -> void:
 		main.hud.toast("Il te faut des graines : Brume en vend, et les buissons en cachent", Style.icon("graine"))
 		return
 	Son.play("ui_ouvrir", -6.0)
-	var free: Array = Jeu.monde.champs.keys().filter(func(q: String) -> bool: return stage(Jeu.monde.champs[q]) == 0 and Vector2(cell(q)).distance_to(Vector2(cell(k))) < 7.0)
-	free.sort_custom(func(a: String, b: String) -> bool: return Vector2(cell(a)).distance_squared_to(Vector2(cell(k))) < Vector2(cell(b)).distance_squared_to(Vector2(cell(k))))
-	var p := GrainesPanel.new(free.size())
+	var free := _same(k, func(q: String) -> bool: return stage(rec(q)) == 0)
+	var p := GrainesPanel.new(free.size(), plot_of(k))
 	p.sown.connect(func(seed_: String, all: bool) -> void:
 		Jeu.state.records["graine"] = seed_
 		p.close()
@@ -355,15 +535,15 @@ func _sow(cells: Array, seed_: String) -> void:
 	await main._wait(0.30)
 	var n := 0
 	for k: String in cells:
-		if stage(Jeu.monde.champs.get(k, {"c": "salade", "g": 9})) != 0 or not Jeu.use(seed_, 1):
+		if not _acts.has(k) or stage(rec(k)) != 0 or not Jeu.use(seed_, 1):
 			continue
-		var rec: Dictionary = Jeu.monde.champs[k]
-		rec["c"] = Db.items[seed_].culture
-		rec["g"] = 0.0
-		rec["j"] = Clock.day
-		refresh(k)
+		var r: Dictionary = store().get_or_add(k, {})
+		r["c"] = Db.items[seed_].culture
+		r["g"] = 0.0
+		r["j"] = Clock.day
 		n += 1
 		main.fx.burst("terre", _acts[k].pos, 4)
+	refresh_all()
 	Son.play("semer", -3.0)
 	Jeu.stat("semis", n)
 	Jeu.gain(mini(n, 6))
@@ -373,7 +553,7 @@ func _sow(cells: Array, seed_: String) -> void:
 
 
 func _water(i: Interactable, at: Vector2) -> void:
-	## Un coup d'arrosoir couvre les carrés et les fleurs tout autour.
+	## Un coup d'arrosoir couvre toute la parcelle, et les fleurs tout autour.
 	if not Jeu.has_tool("arrosoir"):
 		Son.play("refus", -8.0)
 		main.hud.toast("Il te faut un arrosoir : l'établi sait en faire", Db.icon("arrosoir"))
@@ -389,11 +569,14 @@ func _water(i: Interactable, at: Vector2) -> void:
 		main.fx.burst("eau", i.pos + Vector3(randf_range(-0.4, 0.4), 0.55, randf_range(-0.4, 0.4)), 7)
 		await main._wait(0.14)
 	var n := 0
-	for k: String in Jeu.monde.champs:
-		if Vector2(cell(k)).distance_to(at) < 1.6 and thirsty(k):
-			Jeu.monde.champs[k]["e"] = Clock.day
+	var id: String = owner(i.data.k) if i.kind == "champ" else ""
+	for k: String in _acts:
+		if (owner(k) == id or pos_of(k).distance_to(at) < 1.6) and thirsty(k):
+			store()[k]["e"] = Clock.day
 			refresh(k)
 			n += 1
+			if owner(k) == id:
+				main.fx.burst("eau", _acts[k].pos + Vector3(0, 0.4, 0), 2)
 	for f: String in Jeu.monde.fleurs:
 		var o: Dictionary = Jeu.monde.fleurs[f]
 		if Vector2(o.x, o.z).distance_to(at) < 1.6 and int(o.get("e", -9)) != Clock.day:
@@ -409,11 +592,35 @@ func _water(i: Interactable, at: Vector2) -> void:
 	main._free()
 
 
+func _pull(i: Interactable, k: String) -> void:
+	## Arrache les herbes folles : le plant respire, et l'on garde un peu de fibre.
+	main._busy = true
+	main.player.locked = true
+	main.player.face_toward(i.pos)
+	main.player.avatar.play_action("pickup")
+	await main._wait(0.30)
+	var n := 0
+	for q: String in _same(k, func(x: String) -> bool: return rec(x).has("h")):
+		store()[q].erase("h")
+		refresh(q)
+		n += 1
+		main.fx.burst("feuille", _acts[q].pos + Vector3(0, 0.15, 0), 5)
+	Son.play("recolter", -5.0, 1.15)
+	if n > 0:
+		Jeu.stat("desherbages", n)
+		Jeu.gain(1)
+		if Jeu.visite.is_empty():
+			Jeu.add_item("fibre", mini(n, 3))
+	main.refresh_action()
+	await main._wait(0.22)
+	main._free()
+
+
 func _feed(i: Interactable) -> void:
-	var rec: Dictionary = Jeu.monde.champs[i.data.k]
-	if not Jeu.use("engrais", 1):
+	var r := rec(i.data.k)
+	if stage(r) in [0, 3] or not Jeu.use("engrais", 1):
 		return
-	rec["g"] = minf(float(rec.get("g", 0.0)) + 1.0, float(Db.cultures[rec.c].jours))
+	r["g"] = minf(float(r.get("g", 0.0)) + 1.0, float(Db.cultures[r.c].jours))
 	Son.play("semer", -3.0, 1.2)
 	main.fx.burst("etoile", i.pos + Vector3(0, 0.3, 0), 10)
 	main.player.avatar.play_action("give")
@@ -421,28 +628,38 @@ func _feed(i: Interactable) -> void:
 	main.refresh_action()
 
 
-func _harvest(i: Interactable, k: String) -> void:
+func _harvest(i: Interactable, keys: Array) -> void:
 	main._busy = true
 	main.player.locked = true
+	main.player.face_toward(i.pos)
 	main.player.avatar.play_action("pickup")
 	await main._wait(0.30)
-	var rec: Dictionary = Jeu.monde.champs[k]
-	if ripe(rec):
-		var cu: Dictionary = Db.cultures[rec.c]
-		var id: String = rec.c
-		var n := yield_of(rec, Saison.of(), hash("%s|%d|%d" % [k, int(rec.get("j", 0)), Clock.day]), Effets.on("main_verte"))
+	var got := {}
+	for k: String in keys:
+		var r := rec(k)
+		if not ripe(r) or not _acts.has(k):
+			continue
+		var cu: Dictionary = Db.cultures[r.c]
+		var id: String = r.c
+		var n := yield_of(r, Saison.of(), hash("%s|%d|%d" % [k, int(r.get("j", 0)), Clock.day]), Effets.on("main_verte"), plot_of(k))
 		if cu.has("repousse"):
-			rec["g"] = float(cu.jours) - float(cu.repousse)
+			r["g"] = float(cu.jours) - float(cu.repousse)
+			r.erase("h")
 		else:
-			for f in ["c", "g", "j"]:
-				rec.erase(f)
+			store().erase(k)
 		refresh(k)
-		Son.play("recolter", -3.0)
-		main.fx.burst("feuille", i.pos + Vector3(0, 0.3, 0), 6)
-		Jeu.discover(id, 0.0, n)
-		Jeu.add_item(id, n)
-		Jeu.stat("recoltes", n)
+		main.fx.burst("feuille", _acts[k].pos + Vector3(0, 0.3, 0), 6)
+		got[id] = int(got.get(id, 0)) + n
 		Jeu.gain(2)
+		if keys.size() > 1:
+			Son.play("recolter", -5.0, randf_range(0.95, 1.12))
+			await main._wait(0.07)
+	if keys.size() == 1:
+		Son.play("recolter", -3.0)
+	for id: String in got:
+		Jeu.discover(id, 0.0, int(got[id]))
+		Jeu.add_item(id, int(got[id]))
+		Jeu.stat("recoltes", int(got[id]))
 	main.refresh_action()
 	await main._wait(0.22)
 	main._free()
@@ -456,9 +673,19 @@ func new_day() -> void:
 	for s in 3:
 		rained = rained or Saison.raining(y, s)
 	var season := Saison.of()
-	for k: String in Jeu.monde.champs:
-		var rec: Dictionary = Jeu.monde.champs[k]
-		one_day(rec, season, rained or wet(rec, y))
+	var guards := []                     # épouvantails
+	for o: Dictionary in Jeu.monde.poses.values():
+		if o.i == "epouvantail":
+			guards.append(Vector2(o.x, o.z))
+	for k: String in store().keys():
+		var p := plot_of(k)
+		if p.is_empty():
+			store().erase(k)             # la parcelle n'existe plus
+			continue
+		var r: Dictionary = store()[k]
+		one_day(r, season, rained and not p.has("abri") or wet(r, y, p), p)
+		if stage(r) in [1, 2] and not r.has("h") and weed_tonight(k, Clock.day, int(Jeu.monde.graine), p, pos_of(k), guards):
+			r["h"] = 1
 	refresh_all()
 	var born := _cross_all(y, rained)
 	if not born.is_empty() and Jeu.visite.is_empty():
@@ -470,6 +697,18 @@ func new_day() -> void:
 			Jeu.gain(8)
 		else:
 			main.hud.toast("Une fleur a poussé cette nuit", Style.icon("fleur"))
+	var ready_ := store().values().filter(ripe).size()
+	if ready_ > 0 and Jeu.visite.is_empty():
+		main.hud.toast("Au potager, %s" % ("%d plants sont mûrs" % ready_ if ready_ > 1 else "un plant est mûr"), Style.icon("graine"))
+
+
+static func weed_tonight(k: String, day: int, seed_: int, p: Dictionary, at: Vector2, guards: Array) -> bool:
+	## Une herbe folle, de temps en temps ; jamais sous la serre ni près d'un épouvantail.
+	if p.has("abri") or at != Vector2.INF and guards.any(func(g: Vector2) -> bool: return g.distance_to(at) < SCARECROW):
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d|%d|%s|herbes" % [seed_, day, k])
+	return rng.randf() < WEEDS
 
 
 func _cross_all(day: int, rained: bool) -> Array:

@@ -13,7 +13,7 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 4
+const VERSION := 5
 const BAG_SIZE := 24
 const STACK := 99
 const LEVEL_MAX := 30
@@ -224,6 +224,8 @@ func _migrate(d: Dictionary) -> Dictionary:
 	if int(d.get("version", 1)) < 4 and d.get("started", false):
 		Monde.enrichir(d.world)
 		Monde.fixer(d.world)
+	if int(d.get("version", 1)) < 5 and d.get("started", false):
+		Monde.parceller(d.world)         # 0.8.2 : les carrés bêchés deviennent des parcelles
 	d.version = VERSION
 	return d
 

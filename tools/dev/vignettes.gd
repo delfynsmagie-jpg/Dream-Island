@@ -52,6 +52,8 @@ func _ready() -> void:
 		await _props(only)
 	if "batiments" in what:
 		await _buildings(only)
+	if "plants" in what:
+		await _plants()
 	if "vehicules" in what:
 		await _vehicles(only)
 	print("VIGNETTES ", n)
@@ -163,6 +165,17 @@ func _furniture(only: String) -> void:
 		m.set_shader_parameter("lueur_jour", 0.55 if it.has("lum") else 0.0)
 		mi.material_override = m
 		root.add_child(mi)
+		if Potager.is_plot(id):
+			# une parcelle se montre plantée
+			Potager.dress(mi, id)
+			var crops := ["salade", "carotte", "tomate", "fraise"]
+			for k in Potager.size_of(id):
+				var pl := MeshInstance3D.new()
+				pl.mesh = Potager.mesh_of(crops[(k + k / int(it.parcelle.nx)) % 4], 1.0)
+				pl.material_override = Modeles.objet({})
+				pl.position = Potager.local_of(id, k) + Vector3(0, 0.04, 0)
+				pl.scale = Vector3.ONE * 1.5
+				mi.add_child(pl)
 		if it.has("tourne"):
 			var w := MeshInstance3D.new()
 			w.mesh = Modeles.mesh(it.glb, it.tourne[0])
@@ -193,6 +206,20 @@ func _furniture(only: String) -> void:
 		var mid := (lo + hi) * 0.5
 		var at := r * mid.x + u * mid.y
 		await _shoot("res://assets/icons/objets/%s.png" % id, maxf(hi.x - lo.x, hi.y - lo.y) * 1.06, at, dir)
+
+
+func _plants() -> void:
+	## Planche de contrôle : chaque culture, jeune puis mûre, dans /tmp/plants.
+	DirAccess.make_dir_recursive_absolute("/tmp/plants")
+	for c: String in Db.cultures:
+		for k: float in [0.5, 1.0]:
+			_clear()
+			for m: Mesh in [Potager.soil_mesh(), Potager.mesh_of(c, k)]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = m
+				mi.material_override = Potager.soil_material() if root.get_child_count() == 0 else Modeles.objet({})
+				root.add_child(mi)
+			await _shoot("/tmp/plants/%s_%d.png" % [c, int(k * 2)], 1.25, Vector3(0, 0.36, 0), Vector3(0.3, 0.62, 1.0), 200)
 
 
 func _vehicles(only: String) -> void:

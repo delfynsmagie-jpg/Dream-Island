@@ -149,9 +149,13 @@ static func where(id: String) -> String:
 			return "attrape-le au filet"
 		"fossile":
 			return "creuse la terre grattée"
-		"plat":
-			return "cuisine-le aux fourneaux"
+		"plat", "produit":
+			return "cuisine-le aux fourneaux" if Db.recettes.get(id, {}).get("lieu", "cuisine") == "cuisine" else "fabrique-le à la table du jardinier"
+		"graine":
+			return "à la Jardinerie, ou dans les buissons" if Jeu.level() >= int(Db.cultures[it.culture].niv) else "Brume en vendra au niveau %d" % int(Db.cultures[it.culture].niv)
 		"meuble":
+			if it.get("cat", "") == "potager":
+				return "à la Jardinerie ou à l'établi"
 			return "à l'établi ou à la Boutique"
 	return ""
 

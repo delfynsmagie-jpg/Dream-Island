@@ -8,7 +8,7 @@ const MAX_OUT := 800
 const MAX_ROOM := 120
 const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
-	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "cuisine": ["Cuisiner", "manger", 2],
+	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
 	"trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1],
 }
 
@@ -28,6 +28,7 @@ var lots: Lots
 var shadows := true
 var decor := false                   ## décor de fête : on le lit, on s'y assoit, mais on n'y change rien
 var viewer: Node3D                   ## le joueur, que les meubles ne doivent pas cacher
+var plots: Potager = null            ## le potager, prévenu quand une parcelle arrive, part ou change de place
 var whole := false                   ## plan choisi exprès (on dort) : aucun meuble ne se perce
 
 var _e := {}
@@ -148,6 +149,9 @@ func transform_of(p: Dictionary) -> Transform3D:
 	elif it.get("plat", false):
 		b = Basis(Quaternion(Vector3.UP, walk.data.normal(c.x, c.y))) * b
 		y += 0.015
+	elif it.has("parcelle"):
+		# la terre suit la pente du sol ; seuls les bords dépassent
+		b = Basis(Quaternion(Vector3.UP, _lean(c, yaw, half_of(it)))) * b
 	elif h == 0.0:
 		var hf := half_of(it) * 0.8
 		var lo := y
@@ -156,6 +160,17 @@ func transform_of(p: Dictionary) -> Transform3D:
 			lo = minf(lo, walk.data.height(q.x, q.y))
 		y = maxf(lerpf(lo, y, 0.35), y - 0.22)
 	return Transform3D(b, Vector3(c.x, y + h + _lift(p, it), c.y))
+
+
+func _lean(c: Vector2, yaw: float, hf: Vector2) -> Vector3:
+	## Pente moyenne du sol sous un objet large.
+	var a := local2(c, yaw, hf.x, 0.0)
+	var d := local2(c, yaw, -hf.x, 0.0)
+	var e := local2(c, yaw, 0.0, hf.y)
+	var f := local2(c, yaw, 0.0, -hf.y)
+	var u := Vector3(a.x - d.x, walk.data.height(a.x, a.y) - walk.data.height(d.x, d.y), a.y - d.y)
+	var v := Vector3(e.x - f.x, walk.data.height(e.x, e.y) - walk.data.height(f.x, f.y), e.y - f.y)
+	return v.cross(u).normalized()
 
 
 func _lift(p: Dictionary, it: Dictionary) -> float:
@@ -201,11 +216,15 @@ func put(id: String) -> void:
 	_actions(id, p, it, tr)
 	_light(id, p, it, tr)
 	_moving(id, p, it, tr)
+	if plots and it.has("parcelle"):
+		plots.put_plot(id)
 
 
 func _obstacles(id: String, p: Dictionary, it: Dictionary) -> void:
 	if it.get("plat", false) or it.lieu == "mur" or float(p.get("h", 0.0)) > 0.05:
 		return
+	if it.has("parcelle") and not it.parcelle.has("haut") and not it.parcelle.has("abri"):
+		return                           # on marche entre les plants
 	var c := Vector2(p.x, p.z) + origin
 	var yaw := deg_to_rad(p.r)
 	var out := []
@@ -325,6 +344,8 @@ func take_away(id: String) -> void:
 		_extra.erase(id)
 	if lights:
 		lights.drop(prefix + id)
+	if plots:
+		plots.drop_plot(id)
 
 
 func refresh(id: String) -> void:
@@ -355,6 +376,8 @@ func hide_one(id: String, on: bool) -> void:
 		i.data["en_main"] = on           # soulevé en mode construction : personne n'y reste assis
 	if _extra.has(id):
 		_extra[id].visible = not on
+	if plots:
+		plots.hide_plot(id, on)
 
 
 func set_lamp(id: String, on: bool) -> void:
@@ -463,6 +486,10 @@ func check(item: String, x: float, z: float, r: float, ignore := "", h := 0.0) -
 		var m := 0.03 if not it.has("rang") or not o.has("rang") else 0.09
 		if a.distance_to(c) < hf.length() + half_of(o).length() and _overlap(it, c, yaw, o, a, deg_to_rad(p.r), m):
 			return "Il y a déjà quelque chose ici"
+	if it.has("parcelle") and room == null:
+		var many := Potager.too_many(item) if ignore == "" else ""
+		if many != "":
+			return many
 	if room == null and not plat and sup.is_empty():
 		if walk.hit(c, _solid_half(it), yaw, _mine) != WalkMap.NONE:       # les nôtres sont déjà vérifiés juste au-dessus
 			return "Un arbre, un rocher ou un bâtiment gêne"
@@ -504,6 +531,13 @@ func _check_ground(it: Dictionary, c: Vector2, yaw: float, hf: Vector2) -> Strin
 		var y := walk.data.height(q.x, q.y)
 		lo = minf(lo, y)
 		hi = maxf(hi, y)
+	if it.has("parcelle") and walk.data.zone(c.x, c.y) == IslandData.Zone.CHEMIN:
+		return "C'est un chemin"
+	if it.has("parcelle"):
+		# la terre doit épouser le sol : pas de bosse au milieu
+		var mid := walk.data.height(c.x, c.y)
+		if absf(mid - (lo + hi) * 0.5) > 0.12 + hf.length() * 0.02 or hi - lo > 0.16 * hf.length() + 0.14:
+			return "Il faut un sol bien plat"
 	if hi - lo > (0.95 if it.has("rang") else 0.42 + hf.length() * 0.10):
 		return "Le sol penche trop"
 	return ""

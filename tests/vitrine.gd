@@ -26,6 +26,7 @@ static func prepare() -> void:
 	s.world = Db.read_json("res://tests/vitrine.json")
 	Jeu._whole_numbers(s.world)
 	Jeu._fill(s.world, Monde.vide(1))
+	Monde.parceller(s.world)
 	s.eclats = Jeu.threshold(Jeu.LEVEL_MAX)
 	s.vu_niveau = Jeu.LEVEL_MAX
 	s.songes = 60000

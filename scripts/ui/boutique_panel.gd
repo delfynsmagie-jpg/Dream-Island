@@ -14,6 +14,8 @@ func _init(s := "boutique") -> void:
 	tabs = [["acheter", "Acheter", "boutique"], ["vendre", "Vendre", "vendre"]]
 	if s == "couture":
 		tabs = [["acheter", "Acheter", "cintre"], ["vendre", "Revendre", "vendre"]]
+	elif s == "jardinerie":
+		tabs = [["acheter", "Graines et plants", "graine"], ["parcelles", "Parcelles", "champ"], ["vendre", "Vendre", "vendre"]]
 	elif s == "marche":
 		tabs = [["acheter", "Acheter", "boutique"]]
 
@@ -47,8 +49,13 @@ func refresh() -> void:
 
 func entries(t: String) -> Array:
 	var out := []
-	if t == "acheter":
+	if t != "vendre":
 		for s: Dictionary in Commerce.today(shop):
+			if shop == "jardinerie" and (Db.items[s.id].get("cat", "") == "potager") != (t == "parcelles"):
+				continue
+			if s.has("niv"):
+				out.append({"id": s.id, "tex": Commerce.icon_of(s.id), "verrou": true, "cap": "Niv. %d" % int(s.niv)})
+				continue
 			out.append({"id": s.id, "tex": Commerce.icon_of(s.id), "verrou": int(s.reste) <= 0, "cap": "%d" % int(s.prix) if int(s.reste) > 0 else ("à toi" if s.get("deja", false) else "vendu"), "marque": "vendre" if s.has("promo") else ""})
 		return out
 	if shop == "couture":
@@ -77,7 +84,7 @@ func _wanted(id: String) -> bool:
 func empty_text(t: String) -> String:
 	if shop == "couture" and t == "vendre":
 		return "Boréal reprend à moitié prix les vêtements achetés chez lui que tu ne portes pas. Pour l'instant, il n'y en a pas."
-	return "La vitrine est vide aujourd'hui." if t == "acheter" else "Rien à vendre. Va donc secouer quelques arbres."
+	return "La vitrine est vide aujourd'hui." if t != "vendre" else "Rien à vendre. Va donc secouer quelques arbres."
 
 
 func sheet(id: String) -> Dictionary:
@@ -90,6 +97,9 @@ func sheet(id: String) -> Dictionary:
 		if not id.contains(":"):
 			l.append([Style.icon("coffre"), "Tu en as %d" % Jeu.total(id)] if Jeu.total(id) > 0 else [Style.icon("etoile"), "Il en reste %d" % int(s.reste)])
 		var b := []
+		if s.has("niv"):
+			l[1] = [Style.icon("verrou"), "Se débloque au niveau %d" % int(s.niv), false]
+			return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": PotagerPanel.special(id) if Potager.is_plot(id) else "Bientôt en vitrine", "desc": Commerce.desc_of(id), "lignes": l}
 		if s.get("deja", false):
 			l.append([Style.icon("valider"), "Il est déjà à toi", true, Style.MENTHE])
 			if id.begins_with("tenue:"):
@@ -98,7 +108,7 @@ func sheet(id: String) -> Dictionary:
 			b.append(["Acheter", Style.MENTHE, "songe", func() -> void: _buy(id, 1), int(s.reste) > 0, true])
 			if int(s.reste) >= 5 and int(Jeu.state.songes) >= int(s.prix) * 5:
 				b.append(["Acheter 5 : %d" % (int(s.prix) * 5), Style.CIEL, "plus", func() -> void: _buy(id, 5), true, true])
-		return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": Commerce.SHOPS[shop].phrase, "desc": Commerce.desc_of(id), "lignes": l, "boutons": b}
+		return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": PotagerPanel.special(id) if Potager.is_plot(id) else Commerce.SHOPS[shop].phrase, "desc": Commerce.desc_of(id), "lignes": l, "boutons": b}
 	return {}
 
 

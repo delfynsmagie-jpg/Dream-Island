@@ -338,7 +338,7 @@
   "valeur": 7,
   "mesh": "graine_tomate",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 28,
   "pluriel": true,
@@ -350,7 +350,7 @@
   "valeur": 4,
   "mesh": "graine_carotte",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 18,
   "pluriel": true,
@@ -362,7 +362,7 @@
   "valeur": 5,
   "mesh": "graine_pomme_de_terre",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 22,
   "pluriel": true,
@@ -374,7 +374,7 @@
   "valeur": 10,
   "mesh": "graine_fraise",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 40,
   "pluriel": true,
@@ -386,7 +386,7 @@
   "valeur": 11,
   "mesh": "graine_courge",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 44,
   "pluriel": true,
@@ -398,7 +398,7 @@
   "valeur": 9,
   "mesh": "graine_mais",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 36,
   "pluriel": true,
@@ -410,7 +410,7 @@
   "valeur": 5,
   "mesh": "graine_ble",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 20,
   "pluriel": true,
@@ -422,7 +422,7 @@
   "valeur": 4,
   "mesh": "graine_salade",
   "glb": "collection",
-  "desc": "À semer dans une terre bien retournée.",
+  "desc": "À semer dans une parcelle de terre.",
   "genre": "f",
   "prix": 16,
   "pluriel": true,
@@ -842,5 +842,492 @@
   "desc": "Quarante poches. Il faudra bien les remplir.",
   "genre": "m",
   "sac": 40
+ },
+ "radis": {
+  "nom": "Radis",
+  "type": "legume",
+  "valeur": 12,
+  "mesh": "radis",
+  "glb": "jardin",
+  "desc": "Petit, rose, et beaucoup de caractère.",
+  "genre": "m",
+  "mangeable": true
+ },
+ "graine_radis": {
+  "nom": "Graines de radis",
+  "type": "graine",
+  "valeur": 3,
+  "mesh": "graine_radis",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 10,
+  "pluriel": true,
+  "culture": "radis"
+ },
+ "oignon": {
+  "nom": "Oignon",
+  "type": "legume",
+  "valeur": 18,
+  "mesh": "oignon",
+  "glb": "jardin",
+  "desc": "Il fait pleurer, puis il se fait pardonner.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "graine_oignon": {
+  "nom": "Graines d'oignon",
+  "type": "graine",
+  "valeur": 4,
+  "mesh": "graine_oignon",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 16,
+  "pluriel": true,
+  "culture": "oignon"
+ },
+ "petit_pois": {
+  "nom": "Petits pois",
+  "type": "legume",
+  "valeur": 16,
+  "mesh": "petit_pois",
+  "glb": "jardin",
+  "desc": "Cinq amis dans la même barque.",
+  "genre": "m",
+  "mangeable": true,
+  "pluriel": true
+ },
+ "graine_petit_pois": {
+  "nom": "Graines de petits pois",
+  "type": "graine",
+  "valeur": 4,
+  "mesh": "graine_petit_pois",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 18,
+  "pluriel": true,
+  "culture": "petit_pois"
+ },
+ "haricot": {
+  "nom": "Haricots verts",
+  "type": "legume",
+  "valeur": 15,
+  "mesh": "haricot",
+  "glb": "jardin",
+  "desc": "Bien alignés. Ils y tiennent.",
+  "genre": "m",
+  "mangeable": true,
+  "pluriel": true
+ },
+ "graine_haricot": {
+  "nom": "Graines de haricots",
+  "type": "graine",
+  "valeur": 5,
+  "mesh": "graine_haricot",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 20,
+  "pluriel": true,
+  "culture": "haricot"
+ },
+ "concombre": {
+  "nom": "Concombre",
+  "type": "legume",
+  "valeur": 22,
+  "mesh": "concombre",
+  "glb": "jardin",
+  "desc": "Frais même en plein mois d'août.",
+  "genre": "m",
+  "mangeable": true
+ },
+ "graine_concombre": {
+  "nom": "Graines de concombre",
+  "type": "graine",
+  "valeur": 5,
+  "mesh": "graine_concombre",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 22,
+  "pluriel": true,
+  "culture": "concombre"
+ },
+ "chou": {
+  "nom": "Chou",
+  "type": "legume",
+  "valeur": 40,
+  "mesh": "chou",
+  "glb": "jardin",
+  "desc": "On y trouve des feuilles, puis encore des feuilles.",
+  "genre": "m",
+  "mangeable": true
+ },
+ "graine_chou": {
+  "nom": "Graines de chou",
+  "type": "graine",
+  "valeur": 6,
+  "mesh": "graine_chou",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 26,
+  "pluriel": true,
+  "culture": "chou"
+ },
+ "betterave": {
+  "nom": "Betterave",
+  "type": "legume",
+  "valeur": 24,
+  "mesh": "betterave",
+  "glb": "jardin",
+  "desc": "Elle colore tout, surtout les doigts.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "graine_betterave": {
+  "nom": "Graines de betterave",
+  "type": "graine",
+  "valeur": 5,
+  "mesh": "graine_betterave",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 20,
+  "pluriel": true,
+  "culture": "betterave"
+ },
+ "poireau": {
+  "nom": "Poireau",
+  "type": "legume",
+  "valeur": 26,
+  "mesh": "poireau",
+  "glb": "jardin",
+  "desc": "Grand, droit, et décoiffé.",
+  "genre": "m",
+  "mangeable": true
+ },
+ "graine_poireau": {
+  "nom": "Graines de poireau",
+  "type": "graine",
+  "valeur": 5,
+  "mesh": "graine_poireau",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 22,
+  "pluriel": true,
+  "culture": "poireau"
+ },
+ "poivron": {
+  "nom": "Poivron",
+  "type": "legume",
+  "valeur": 30,
+  "mesh": "poivron",
+  "glb": "jardin",
+  "desc": "Rouge de plaisir.",
+  "genre": "m",
+  "mangeable": true
+ },
+ "graine_poivron": {
+  "nom": "Graines de poivron",
+  "type": "graine",
+  "valeur": 7,
+  "mesh": "graine_poivron",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 30,
+  "pluriel": true,
+  "culture": "poivron"
+ },
+ "aubergine": {
+  "nom": "Aubergine",
+  "type": "legume",
+  "valeur": 34,
+  "mesh": "aubergine",
+  "glb": "jardin",
+  "desc": "La plus élégante du marché.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "graine_aubergine": {
+  "nom": "Graines d'aubergine",
+  "type": "graine",
+  "valeur": 8,
+  "mesh": "graine_aubergine",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 32,
+  "pluriel": true,
+  "culture": "aubergine"
+ },
+ "tournesol": {
+  "nom": "Tournesol",
+  "type": "legume",
+  "valeur": 45,
+  "mesh": "tournesol",
+  "glb": "jardin",
+  "desc": "Il suit le soleil. Le soleil n'ose rien dire.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "graine_tournesol": {
+  "nom": "Graines de tournesol",
+  "type": "graine",
+  "valeur": 8,
+  "mesh": "graine_tournesol",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 34,
+  "pluriel": true,
+  "culture": "tournesol"
+ },
+ "pasteque": {
+  "nom": "Pastèque",
+  "type": "legume",
+  "valeur": 90,
+  "mesh": "pasteque",
+  "glb": "jardin",
+  "desc": "Un été entier, rangé dans une boule.",
+  "genre": "f",
+  "mangeable": true
+ },
+ "graine_pasteque": {
+  "nom": "Graines de pastèque",
+  "type": "graine",
+  "valeur": 12,
+  "mesh": "graine_pasteque",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 48,
+  "pluriel": true,
+  "culture": "pasteque"
+ },
+ "coton": {
+  "nom": "Coton",
+  "type": "legume",
+  "valeur": 36,
+  "mesh": "coton",
+  "glb": "jardin",
+  "desc": "Un nuage qui a pris racine.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "graine_coton": {
+  "nom": "Graines de coton",
+  "type": "graine",
+  "valeur": 10,
+  "mesh": "graine_coton",
+  "glb": "jardin",
+  "desc": "À semer dans une parcelle de terre.",
+  "genre": "f",
+  "prix": 40,
+  "pluriel": true,
+  "culture": "coton"
+ },
+ "farine": {
+  "nom": "Farine",
+  "type": "produit",
+  "valeur": 58,
+  "mesh": "farine",
+  "glb": "jardin",
+  "desc": "Un nuage en sac.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "sucre": {
+  "nom": "Sucre de betterave",
+  "type": "produit",
+  "valeur": 78,
+  "mesh": "sucre",
+  "glb": "jardin",
+  "desc": "Rose, parce que rien ne l'interdit.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "huile_tournesol": {
+  "nom": "Huile de tournesol",
+  "type": "produit",
+  "valeur": 150,
+  "mesh": "huile_tournesol",
+  "glb": "jardin",
+  "desc": "Du soleil en bouteille.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "coulis_tomate": {
+  "nom": "Coulis de tomate",
+  "type": "produit",
+  "valeur": 105,
+  "mesh": "coulis_tomate",
+  "glb": "jardin",
+  "desc": "L'été, mis de côté pour plus tard.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "cornichons": {
+  "nom": "Cornichons d'Honoré",
+  "type": "produit",
+  "valeur": 110,
+  "mesh": "cornichons",
+  "glb": "jardin",
+  "desc": "Ils croquent plus fort que toi.",
+  "genre": "m",
+  "mangeable": false,
+  "pluriel": true
+ },
+ "conserve_soleil": {
+  "nom": "Légumes au soleil",
+  "type": "produit",
+  "valeur": 215,
+  "mesh": "conserve_soleil",
+  "glb": "jardin",
+  "desc": "Trois légumes en vacances dans un bocal.",
+  "genre": "m",
+  "mangeable": false,
+  "pluriel": true
+ },
+ "tissu": {
+  "nom": "Tissu de coton",
+  "type": "produit",
+  "valeur": 160,
+  "mesh": "tissu",
+  "glb": "jardin",
+  "desc": "Doux comme un lundi annulé.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "pop_corn": {
+  "nom": "Pop-corn",
+  "type": "plat",
+  "valeur": 90,
+  "mesh": "pop_corn",
+  "glb": "jardin",
+  "desc": "Il applaudit pendant qu'il cuit.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   180
+  ]
+ },
+ "chips": {
+  "nom": "Chips maison",
+  "type": "plat",
+  "valeur": 95,
+  "mesh": "chips",
+  "glb": "jardin",
+  "desc": "Impossible d'en manger une seule. Beaucoup ont essayé.",
+  "genre": "f",
+  "mangeable": true,
+  "pluriel": true,
+  "effet": [
+   "pied_leger",
+   180
+  ]
+ },
+ "jus_pasteque": {
+  "nom": "Jus de pastèque",
+  "type": "plat",
+  "valeur": 210,
+  "mesh": "jus_pasteque",
+  "glb": "jardin",
+  "desc": "Attention aux pépins. Aux vrais, hein.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   300
+  ]
+ },
+ "veloute_poireau": {
+  "nom": "Velouté de poireau",
+  "type": "plat",
+  "valeur": 165,
+  "mesh": "veloute_poireau",
+  "glb": "jardin",
+  "desc": "Il tient chaud aux mains, puis à tout le reste.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "patience",
+   240
+  ]
+ },
+ "ratatouille": {
+  "nom": "Ratatouille",
+  "type": "plat",
+  "valeur": 230,
+  "mesh": "ratatouille",
+  "glb": "jardin",
+  "desc": "Tout le potager, assis en rond.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   240
+  ]
+ },
+ "chou_farci": {
+  "nom": "Chou farci",
+  "type": "plat",
+  "valeur": 170,
+  "mesh": "chou_farci",
+  "glb": "jardin",
+  "desc": "Il a l'air sage. C'est à l'intérieur que ça se passe.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "patience",
+   240
+  ]
+ },
+ "pizza": {
+  "nom": "Pizza des voisins",
+  "type": "plat",
+  "valeur": 270,
+  "mesh": "pizza",
+  "glb": "jardin",
+  "desc": "Coupée en huit. Il en manque déjà une.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   240
+  ]
+ },
+ "gateau_carotte": {
+  "nom": "Gâteau aux carottes",
+  "type": "plat",
+  "valeur": 255,
+  "mesh": "gateau_carotte",
+  "glb": "jardin",
+  "desc": "Personne ne devine. Tout le monde en reprend.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   240
+  ]
+ },
+ "tarte_fraise": {
+  "nom": "Tarte aux fraises",
+  "type": "plat",
+  "valeur": 270,
+  "mesh": "tarte_fraise",
+  "glb": "jardin",
+  "desc": "On mange d'abord celle du bord. C'est la règle.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   240
+  ]
  }
 }

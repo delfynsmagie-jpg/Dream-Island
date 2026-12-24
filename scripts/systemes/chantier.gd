@@ -237,8 +237,8 @@ func undo() -> void:
 		Jeu.add_stock(item, -int(u.reserve[item]))
 	Jeu.state.songes = maxi(0, int(Jeu.state.songes) - int(u.songes))
 	for k in u.champs:
-		main.garden.restore(k, u.champs[k])
-		area = _grow(area, Vector2(Potager.cell(k)))
+		Jeu.monde.champs[k] = u.champs[k]
+		main.garden.refresh(k)
 	if not u.chemins.is_empty():
 		for k in u.chemins:
 			main.terrain.set_cell(k, int(u.chemins[k]))
@@ -260,6 +260,17 @@ func undo() -> void:
 	Jeu.inventory_changed.emit()
 	Son.play("ui_fermer", -4.0)
 	state_changed.emit()
+
+
+func _keep_crops(id: String) -> void:
+	## Une parcelle s'en va dans la réserve : ce qui y poussait redevient des graines, et l'on peut annuler.
+	var was := main.garden.forget(id)
+	for k: String in was:
+		_cur.champs[k] = was[k]
+		if was[k].get("c", "") != "":
+			var g := "graine_" + String(was[k].c)
+			_note_reserve(g)
+			Jeu.add_stock(g, 1)
 
 
 func _store(list: String) -> Dictionary:
@@ -466,6 +477,8 @@ func _dress() -> void:
 		"meuble":
 			_node.mesh = Modeles.item(ghost.item)
 			_node.material_override = Modeles.tinted(ghost.item, ghost.v)
+			if Potager.is_plot(ghost.item):
+				Potager.dress(_node, ghost.item, ghost.get("id", ""))
 		"batiment":
 			var b: String = ghost.item
 			_node.mesh = Modeles.mesh("maison", "maison") if b == "maison" else Modeles.mesh("bat_" + b, b)
@@ -666,9 +679,8 @@ func _why_nature(id: String) -> String:
 	for f in Jeu.monde.fleurs:
 		if f != id and Vector2(Jeu.monde.fleurs[f].x, Jeu.monde.fleurs[f].z).distance_to(p) < (0.32 if ghost.genre == "fleur" else r + 0.15):
 			return "Une fleur pousse déjà ici"
-	for k in Jeu.monde.champs:
-		if Vector2(float(k.get_slice(",", 0)), float(k.get_slice(",", 1))).distance_to(p) < 0.75:
-			return "Il y a un potager ici"
+	if main.garden.covers(p.x, p.y):
+		return "Il y a un potager ici"
 	if ghost.genre == "arbre":
 		for k in Jeu.monde.arbres:
 			if k != id and Vector2(Jeu.monde.arbres[k].x, Jeu.monde.arbres[k].z).distance_to(p) < 1.5:
@@ -908,6 +920,8 @@ func store_ghost() -> void:
 	for k in ids:
 		_note(list, k)
 		var item: String = src[k].i if ghost.genre == "meuble" else ghost.item
+		if ghost.genre == "meuble" and not main.inside and Potager.is_plot(item):
+			_keep_crops(k)
 		_hide(list, k)
 		src.erase(k)
 		if ghost.genre == "pont":
@@ -1058,6 +1072,14 @@ func find_at(screen: Vector2) -> Array:
 		var p: Vector3 = main.batiments.nodes[id].at
 		if p.distance_to(cam.global_position) < 50.0:
 			test.call("batiments", id, p + Vector3(0, 0.6, 0), p + Vector3(0, 2.6, 0), 46.0)
+	if ui and ui.tab == "roche":
+		for id: String in Jeu.monde.rochers:
+			if id.begins_with("r"):
+				continue                 # rocher d'origine : il se casse à la pioche, il ne se déplace pas
+			var o: Dictionary = Jeu.monde.rochers[id]
+			var p := main.world.ground_pos(o.x, o.z)
+			if p.distance_to(cam.global_position) < 42.0:
+				test.call("rochers", id, p, p + Vector3(0, 0.6, 0), 34.0)
 	for id in Jeu.monde.ponts:
 		var o: Dictionary = Jeu.monde.ponts[id]
 		var p := Vector3(o.x, float(o.y), o.z)
@@ -1075,8 +1097,6 @@ func set_tool(t: String, st := 0) -> void:
 
 
 func radius() -> float:
-	if tool in ["champ", "friche"]:
-		return 0.5
 	if tool == "rampe":
 		return [0.9, 1.25, 1.8][brush_size]
 	if tool in SHAPES:
@@ -1104,18 +1124,7 @@ func stroke(screen: Vector2, delta: float) -> void:
 	if tool in SHAPES:
 		_shape(p)
 		return
-	if tool in ["champ", "friche"]:
-		var steps := maxi(1, ceili(_stroke_from.distance_to(p) / 0.4))
-		for k in range(1, steps + 1):
-			var q := _stroke_from.lerp(p, float(k) / steps)
-			var old := main.garden.till(q) if tool == "champ" else main.garden.untill(q)
-			for key in old:
-				if not _cur.champs.has(key):
-					_cur.champs[key] = old[key]
-				_stroke_box = _grow(_stroke_box, Vector2(Potager.cell(key)))
-				Son.play("creuser", -8.0, randf_range(0.95, 1.1))
-				Settings.vibrate(15)
-	elif tool in ["chemin", "gomme"]:
+	if tool in ["chemin", "gomme"]:
 		var n := maxi(1, ceili(_stroke_from.distance_to(p) / 0.3))
 		for k in range(1, n + 1):
 			var q := _stroke_from.lerp(p, float(k) / n)
@@ -1204,6 +1213,8 @@ func _tidy(area: Rect2) -> int:
 				var item: String = src[k].i if list == "poses" else item_of(_kind_of_list(list), src[k])
 				_note(list, k)
 				_note_reserve(item)
+				if list == "poses" and Potager.is_plot(item):
+					_keep_crops(k)
 				_hide(list, k)
 				src.erase(k)
 				Jeu.add_stock(item, 1)
@@ -1235,8 +1246,6 @@ func _show_brush(g: Vector3) -> void:
 	_plate.visible = true
 	_plate_mat.no_depth_test = true
 	_plate_mat.albedo_color = Color(1.0, 0.95, 0.72, 0.85)
-	if tool in ["champ", "friche"]:
-		g = Vector3(roundf(g.x), g.y, roundf(g.z))
 	if tool == "rampe" and _ramp_from != Vector2.INF:
 		# aperçu : une bande du point de départ jusqu'au doigt
 		var a := _ramp_from
@@ -1270,7 +1279,7 @@ func _end_stroke() -> void:
 		for key in _cur.relief:
 			_stroke_box = _stroke_box.expand(main.terrain.pos_of(main.terrain._ij(key)))
 		Son.play("terrain", -5.0)
-	if _cur.chemins.is_empty() and _cur.relief.is_empty() and _cur.champs.is_empty() and _cur.eau.is_empty():
+	if _cur.chemins.is_empty() and _cur.relief.is_empty() and _cur.eau.is_empty():
 		_cur = {}
 		return
 	var land: bool = not _cur.relief.is_empty() or not _cur.eau.is_empty()

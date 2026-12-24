@@ -80,6 +80,21 @@ func reload() -> void:
 	_flower_plants()
 	_plants_and_rocks()
 	_recipes()
+	_garden_levels()
+
+
+func _garden_levels() -> void:
+	## Ce que chaque niveau apporte au potager, ajouté à la liste de ses nouveautés.
+	for l in range(2, niveaux.size() + 1):
+		var names := PackedStringArray()
+		for id: String in cultures:
+			if int(cultures[id].niv) == l:
+				names.append(String(cultures[id].nom).to_lower())
+		for id: String in items:
+			if items[id].get("cat", "") == "potager" and int(items[id].niv) == l:
+				names.append(String(items[id].nom).to_lower())
+		if not names.is_empty():
+			niveaux[l - 1].gains.append({"i": "champ", "t": "Au potager : " + ", ".join(names)})
 
 
 func _expand_talks(all: Dictionary) -> void:
@@ -210,7 +225,7 @@ func with_article(id: String) -> String:
 	var small := n.left(1).to_lower() + n.substr(1)
 	if it.get("pluriel", false):
 		return "des " + small
-	if id in ["fibre", "argile", "ble", "bois_flotte", "poussiere_etoile", "minerai", "engrais"]:
+	if id in ["fibre", "argile", "ble", "bois_flotte", "poussiere_etoile", "minerai", "engrais", "farine", "sucre", "huile_tournesol", "coulis_tomate", "coton", "tissu", "pop_corn", "jus_pasteque"]:
 		return ("de l'" if n.left(1).to_lower() in "aàâeéèêiîoôuûh" else ("de la " if it.genre == "f" else "du ")) + small
 	return ("une " if it.get("genre", "m") == "f" else "un ") + small
 

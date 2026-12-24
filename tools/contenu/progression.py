@@ -26,7 +26,7 @@ PRIX = {
 }
 NIVEAUX = [
     ("Rêveur du premier matin", []),
-    ("Bricoleur du dimanche", [("maison", "Ta maison peut s'agrandir : va voir Aubin à la mairie"), ("graine", "Le potager et ses premières graines"), ("trottinette", "Trottinette, rollers et skateboard, chez Ventôse"), ("style", "Le style scandinave")]),
+    ("Bricoleur du dimanche", [("maison", "Ta maison peut s'agrandir : va voir Aubin à la mairie"), ("champ", "Une parcelle de terre et tes premières graines"), ("trottinette", "Trottinette, rollers et skateboard, chez Ventôse"), ("style", "Le style scandinave")]),
     ("Sculpteur de collines", [("pont", "Les ponts : enjambe la rivière où tu veux"), ("velo", "Le vélo, chez Ventôse"), ("style", "Le style tropical")]),
     ("Pêcheur patient", [("manger", "La cuisine et ses recettes"), ("sac_dos", "Un plus grand sac, à l'établi")]),
     ("Gardien des clés", [("recherche", "La chasse au trésor de Kaki"), ("style", "Les styles méditerranéen et minimaliste")]),

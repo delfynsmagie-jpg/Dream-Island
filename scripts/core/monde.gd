@@ -110,8 +110,6 @@ static func enrichir(w: Dictionary) -> int:
 	for l: Array in [["arbres", 1.9], ["buissons", 1.3], ["rochers", 1.3], ["fleurs", 0.8]]:
 		for id: String in w[l[0]]:
 			busy.append([w[l[0]][id].x, w[l[0]][id].z, l[1]])
-	for k: String in w.champs:
-		busy.append([float(k.get_slice(",", 0)), float(k.get_slice(",", 1)), 1.3])
 	for l: String in ["chemins", "relief", "eau"]:
 		for k: String in w[l]:
 			busy.append([float(k.get_slice(",", 0)) * float(L.pas) - float(L.taille) * 0.5, float(k.get_slice(",", 1)) * float(L.pas) - float(L.taille) * 0.5, 0.9])
@@ -123,6 +121,36 @@ static func enrichir(w: Dictionary) -> int:
 			if w[k].has(id) or busy.any(func(b: Array) -> bool: return Vector2(b[0], b[1]).distance_squared_to(Vector2(t.x, t.z)) < b[2] * b[2]):
 				continue
 			w[k][id] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
+			n += 1
+	return n
+
+
+static func parceller(w: Dictionary) -> int:
+	## Les carrés bêchés d'avant la version 0.8.2 (« x,z ») deviennent des parcelles posées, plus grandes d'abord ; ce qui y
+	## poussait continue de pousser. Rend le nombre de parcelles créées.
+	var old := {}
+	for k: String in w.champs.keys():
+		if k.contains(","):
+			old[Vector2i(int(k.get_slice(",", 0)), int(k.get_slice(",", 1)))] = w.champs[k]
+			w.champs.erase(k)
+	var n := 0
+	for shape: Array in [["parcelle_4", 4, 4, 0.0], ["parcelle_3", 3, 3, 0.0], ["parcelle_2", 2, 2, 0.0], ["parcelle_rang", 4, 1, 0.0], ["parcelle_rang", 1, 4, 90.0], ["parcelle_1", 1, 1, 0.0]]:
+		var cells: Array = old.keys()
+		cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or a.y == b.y and a.x < b.x)
+		for c: Vector2i in cells:
+			var all := []
+			for j in int(shape[2]):
+				for i in int(shape[1]):
+					all.append(c + Vector2i(i, j))
+			if not all.all(func(q: Vector2i) -> bool: return old.has(q)):
+				continue
+			var mid := Vector2(c) + Vector2(int(shape[1]) - 1, int(shape[2]) - 1) * 0.5
+			var id := poser(w.poses, w, shape[0], mid.x, mid.y, shape[3])
+			for q: Vector2i in all:
+				var rank := all.find(q) if shape[3] == 0.0 else 3 - all.find(q)      # tournée d'un quart : le rang se lit dans l'autre sens
+				if not (old[q] as Dictionary).get("c", "") == "":
+					w.champs["%s:%d" % [id, rank]] = old[q]
+				old.erase(q)
 			n += 1
 	return n
 

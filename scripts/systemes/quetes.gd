@@ -240,8 +240,21 @@ static func step_needs(k: String) -> Array:
 			return Besoins.rows(Plans.TRAVAUX[2])
 		"maison_voisin":
 			return Besoins.rows(Plans.MAISONS[0])
+		"parcelle":
+			var out := Besoins.rows({"niv": int(Db.cles.potager)})
+			if Jeu.open("potager") and Jeu.stock.keys().filter(Potager.is_plot).is_empty():
+				out.append_array(Besoins.rows({"prix": Db.price("parcelle_1")}))
+			return out
 		"semer":
-			return Besoins.rows({"niv": int(Db.cles.potager), "outil": "pelle"})
+			return Besoins.rows({"niv": int(Db.cles.potager)})
+		"arroser":
+			return Besoins.rows({"outil": "arrosoir"})
+		"deux_parcelles":
+			return [_count("parcelles", "champ", "Parcelles posées", Potager.plots().size(), 2)]
+		"cinq_cultures":
+			return [_count("cultures", "panier", "Légumes récoltés", Guide.crops_known(), 5)]
+		"table_jardin":
+			return Besoins.rows({"prix": Db.price("table_jardinier"), "niv": int(Db.items.table_jardinier.niv)}) if Jeu.in_stock("table_jardinier") == 0 else []
 		"pont":
 			return Besoins.rows(Terrain.PONTS.pont_bois)
 		"cuisiner":
@@ -262,7 +275,7 @@ static func cheapest(shop: String) -> Array:
 	## L'article le moins cher du jour : de quoi savoir si l'on a assez de piécettes.
 	var best := 1 << 30
 	for s: Dictionary in Commerce.today(shop):
-		if int(s.reste) > 0 and not s.get("deja", false):
+		if int(s.reste) > 0 and not s.get("deja", false) and not s.has("niv"):
 			best = mini(best, int(s.prix))
 	return Besoins.rows({"prix": best}) if best < 1 << 30 else []
 
@@ -309,6 +322,9 @@ static func place(id: String, main: Main) -> Vector2:
 					return Vector2.INF
 				"etabli":
 					return bench(main)
+				"potager":
+					var p := Potager.plots()
+					return Vector2(Jeu.monde.poses[p[0]].x, Jeu.monde.poses[p[0]].z) if not p.is_empty() else Vector2.INF
 				"visiteur":
 					var w := Residents.visitor()
 					return main.folk.all[w].pos2() if w != "" and main.folk.all.has(w) else Vector2.INF

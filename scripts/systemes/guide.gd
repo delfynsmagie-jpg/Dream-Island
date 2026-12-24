@@ -43,9 +43,11 @@ const PAS := {
 	"maison_voisin": ["Bâtir sa maison", "Va à la mairie et choisis « Je voudrais bâtir une maison ». Aubin te laisse choisir l'endroit, puis les travaux commencent.", "maison", "mairie"],
 
 	"voir_jardinerie": ["Rencontrer Brume", "La lapine timide tient la jardinerie, sous un chapeau de paille.", "fleur", "jardinerie"],
-	"graine": ["Acheter des graines", "À la jardinerie, onglet « Acheter ».", "graine", "jardinerie"],
-	"semer": ["Semer au potager", "« Construire », puis « Modeler l'île », onglet « Potager » : bêche un carré de terre. Ferme, puis touche la terre pour semer.", "goutte", ""],
-	"recolter": ["Récolter un légume", "Arrose chaque jour. Quand la plante est mûre, touche-la.", "panier", ""],
+	"parcelle": ["Poser une parcelle de terre", "Une parcelle t'attend dans ta réserve. « Construire », puis « Décorer », onglet « Potager » : pose-la où tu veux.", "champ", ""],
+	"graine": ["Acheter des graines", "À la jardinerie, onglet « Graines et plants ». Une petite étoile soleil montre celles qui aiment la saison.", "graine", "jardinerie"],
+	"semer": ["Semer au potager", "Approche-toi de ta parcelle, touche la terre et choisis une graine. Tu peux remplir toute la parcelle d'un coup.", "graine", "potager"],
+	"arroser": ["Arroser tes plants", "L'arrosoir se fabrique à l'établi. Un coup arrose toute la parcelle ; la terre devient sombre.", "arrosoir", "potager"],
+	"recolter": ["Récolter un légume", "Les plants poussent jour après jour, tant que la terre est humide. « Mon potager », dans le carnet, dit où ils en sont.", "panier", "potager"],
 
 	"voir_atelier": ["Rencontrer Kaki", "La panda roux exploratrice vend des matériaux et des outils.", "marteau", "atelier"],
 	"materiau": ["Acheter un matériau", "À l'atelier : bûches, cailloux, argile, fibres, minerai. Pratique quand il en manque un peu.", "minerai", "atelier"],
@@ -54,6 +56,11 @@ const PAS := {
 	"voir_cafe": ["Rencontrer Honoré", "L'ours gourmand cuisine toujours trop. Tant mieux.", "manger", "cafe"],
 	"gouter": ["Acheter un plat", "Au Café, le menu change chaque jour. Un bon plat donne un petit coup de pouce.", "gateau", "cafe"],
 	"cuisiner": ["Cuisiner un plat", "Il faut une cuisine : c'est le deuxième agrandissement de ta maison, à la mairie. Ensuite, touche les fourneaux.", "manger", "maison"],
+
+	"deux_parcelles": ["Agrandir ton potager", "Brume vend d'autres parcelles : longues, grandes, surélevées, et plus tard la serre. Pose-en une deuxième.", "champ", "jardinerie"],
+	"cinq_cultures": ["Récolter cinq légumes différents", "De nouvelles graines arrivent avec les niveaux. Les buissons en cachent aussi.", "panier", "potager"],
+	"table_jardin": ["Poser une table du jardinier", "Brume en vend une, et l'établi sait la fabriquer. Elle se pose dehors ou chez toi.", "table_jardinier", "jardinerie"],
+	"transformer": ["Transformer une récolte", "Touche la table du jardinier : le blé devient farine, les tomates du coulis. Ça se vend mieux, et ça se cuisine.", "farine", ""],
 
 	"voir_salle": ["Rencontrer Clapotine", "La grenouille artiste répète à la salle des fêtes.", "joie", "salle_fetes"],
 	"danser": ["Danser", "Touche le bouton des gestes, puis la danse. Les habitants tout proches te suivent.", "danse", ""],
@@ -75,9 +82,10 @@ const CHAPITRES := [
 	["musee", "Les trésors de Quasar", "musee", ["globe", 1], ["voir_musee", "filet", "insecte", "pelle", "fouille", "don"]],
 	["maison", "Une maison à toi", "maison", ["horloge_pied", 1], ["maison", "meubler"]],
 	["voisin", "Un voisin de plus", "tete", ["table_pique_nique", 1], ["voisin", "maison_voisin"]],
-	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "graine", "semer", "recolter"]],
+	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
+	["potager", "Un vrai potager", "champ", ["epouvantail", 1], ["deux_parcelles", "cinq_cultures", "table_jardin", "transformer"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 ]
@@ -171,8 +179,20 @@ static func ok(id: String) -> bool:
 			return houses() >= 3
 		"graine":
 			return _stat("achats_jardinerie") > 0
+		"parcelle":
+			return not Potager.plots().is_empty()
 		"semer":
 			return _stat("semis") > 0
+		"arroser":
+			return _stat("arrosages") > 0
+		"deux_parcelles":
+			return Potager.plots().size() >= 2
+		"cinq_cultures":
+			return crops_known() >= 5
+		"table_jardin":
+			return owns_placed("table_jardinier")
+		"transformer":
+			return _stat("transformes") > 0
 		"recolter":
 			return _stat("recoltes") > 0
 		"materiau":
@@ -194,6 +214,18 @@ static func ok(id: String) -> bool:
 		"voyage":
 			return _stat("voyages") > 0
 	return false
+
+
+static func crops_known() -> int:
+	return Db.cultures.keys().filter(func(c: String) -> bool: return Progres.known(c)).size()
+
+
+static func owns_placed(item: String) -> bool:
+	## Cet objet est-il posé quelque part, dehors ou chez soi ?
+	var w: Dictionary = Jeu.state.world
+	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == item):
+		return true
+	return w.maison.pieces.values().any(func(p: Dictionary) -> bool: return p.get("poses", {}).values().any(func(o: Dictionary) -> bool: return o.i == item))
 
 
 static func houses() -> int:

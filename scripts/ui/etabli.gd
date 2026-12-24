@@ -1,10 +1,10 @@
 class_name EtabliPanel
 extends LivrePanel
-## Livre de recettes : fabriquer à l'établi, cuisiner aux fourneaux.
+## Livre de recettes : fabriquer à l'établi, cuisiner aux fourneaux, transformer ses récoltes à la table du jardinier.
 
 signal made(id: String, n: int)
 
-const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "cadre"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "cloture"]]
+const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "cadre"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "cloture"], ["potager", "Potager", "champ"]]
 const GROUPS := {"assise": "siege", "lit": "siege", "table": "table", "rangement": "table", "mobilier": "table", "cuisine": "table", "bain": "table", "lumiere": "lumiere", "cloture": "dehors", "nature": "dehors", "jeux": "jeux", "mur": "mur", "tapis": "mur"}
 
 var place := "etabli"
@@ -15,24 +15,28 @@ var _making := ""
 
 
 func _init(where := "etabli") -> void:
-	super({"etabli": "Établi", "cuisine": "Cuisine", "livre": "Livre de recettes"}[where], Vector2(1300, 670))
+	super({"etabli": "Établi", "cuisine": "Cuisine", "conserve": "Table du jardinier", "livre": "Livre de recettes"}[where], Vector2(1300, 670))
 	place = where
 	side_w = 400.0
 	if where == "cuisine":
 		tabs = [["cuisine", "Cuisine", "manger"]]
+	elif where == "conserve":
+		tabs = [["conserve", "À transformer", "graine"]]
 	else:
 		tabs = TABS.duplicate()
 		if where == "livre":
-			tabs.append(["cuisine", "Cuisine", "manger"])
+			tabs.append_array([["cuisine", "Cuisine", "manger"], ["conserve", "Table du jardinier", "main"]])
 
 
 static func group(id: String) -> String:
 	var r: Dictionary = Db.recettes[id]
-	if r.lieu == "cuisine":
-		return "cuisine"
+	if r.lieu in ["cuisine", "conserve"]:
+		return r.lieu
 	var it: Dictionary = Db.items[id]
 	if it.type != "meuble":
 		return "outils"
+	if it.cat == "potager":
+		return "potager"
 	if it.lieu == "dehors" and it.cat not in ["lumiere", "jeux"]:
 		return "dehors"
 	return GROUPS.get(it.cat, "deco")
@@ -104,7 +108,7 @@ func sheet(id: String) -> Dictionary:
 		var ok := Jeu.has_all(need)
 		if it.type not in ["outil", "amelioration"]:
 			b.append(["Quantité : %d" % (times * int(r.get("n", 1))), Style.SABLE.darkened(0.06), "plus", _more])
-		b.append(["Cuisiner" if r.lieu == "cuisine" else "Fabriquer", Style.MENTHE if ok else Color("#c9c3d8"), "manger" if r.lieu == "cuisine" else "marteau", func() -> void: _make(id), true, true])
+		b.append([{"cuisine": "Cuisiner", "conserve": "Transformer"}.get(r.lieu, "Fabriquer"), Style.MENTHE if ok else Color("#c9c3d8"), "manger" if r.lieu == "cuisine" else "marteau", func() -> void: _make(id), true, true])
 	var under := ""
 	if not known:
 		under = "Se débloque au niveau %d" % int(r.niv)
@@ -113,6 +117,8 @@ func sheet(id: String) -> Dictionary:
 		under = "Style %s" % Db.styles[it.style].nom.to_lower() if it.get("style", "") != "" else ("Tu en as %d en réserve" % have if have > 0 else "")
 	elif it.type == "plat":
 		under = "%s, %d min" % [Effets.NOMS[it.effet[0]][0], int(it.effet[1])] if it.has("effet") else "Se vend %d piécettes" % int(it.valeur)
+	elif it.type == "produit":
+		under = "Se vend %d piécettes" % int(it.valeur)
 	var lines := LivrePanel.need_lines(need)
 	if Db.rarity_of(id) > 0:
 		lines.append([Style.icon("etoile"), "Recette %s" % String(Fiche.RARETE[Db.rarity_of(id)]).to_lower(), true, [Style.NUIT_DOUX, Style.CIEL, Style.LAVANDE, Color("#f2b33d")][Db.rarity_of(id)]])

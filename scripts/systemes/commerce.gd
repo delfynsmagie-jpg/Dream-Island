@@ -5,15 +5,15 @@ extends Systeme
 
 const SHOPS := {
 	"boutique": {"titre": "Chez Grisou", "aime": [], "phrase": "Ouvert, sauf quand c'est fermé."},
-	"jardinerie": {"titre": "La jardinerie de Brume", "aime": ["legume", "fleur", "plante", "plant", "graine"], "phrase": "Les graines préfèrent qu'on leur parle doucement."},
+	"jardinerie": {"titre": "La jardinerie de Brume", "aime": ["legume", "produit", "fleur", "plante", "plant", "graine"], "phrase": "Les graines préfèrent qu'on leur parle doucement."},
 	"port": {"titre": "Le comptoir du port", "aime": ["poisson", "plage"], "phrase": "Tout ce qui sent la mer vaut son pesant de piécettes !"},
 	"atelier": {"titre": "L'atelier de Kaki", "aime": ["matiere"], "phrase": "Du solide. Le reste, c'est de la décoration."},
 	"musee": {"titre": "La boutique du musée", "aime": ["insecte", "fossile"], "phrase": "Je n'achète que ce que le musée possède déjà, bien sûr."},
-	"cafe": {"titre": "La carte d'Honoré", "aime": ["fruit", "plat", "legume"], "phrase": "Goûte. Non, vraiment, goûte."},
+	"cafe": {"titre": "La carte d'Honoré", "aime": ["fruit", "plat", "legume", "produit"], "phrase": "Goûte. Non, vraiment, goûte."},
 	"couture": {"titre": "Maison Boréal", "aime": [], "phrase": "On n'achète pas un vêtement, on l'adopte."},
 	"marche": {"titre": "Le marché nocturne", "aime": [], "phrase": "Ce qui se vend sous les lampions ne se vend pas ailleurs."},
 }
-const TYPES := {"poisson": "les poissons", "insecte": "les insectes", "fruit": "les fruits", "legume": "les légumes", "plage": "les coquillages", "matiere": "les matériaux", "fleur": "les fleurs", "plat": "les plats cuisinés"}
+const TYPES := {"poisson": "les poissons", "insecte": "les insectes", "fruit": "les fruits", "legume": "les légumes", "plage": "les coquillages", "matiere": "les matériaux", "fleur": "les fleurs", "plat": "les plats cuisinés", "produit": "les bocaux et la farine"}
 const SEA := ["barque_fleurie", "aquarium", "telescope", "tableau_mer", "tonneau", "chaise_longue", "parasol", "hamac", "phare", "cabine_plage", "planche_surf", "casiers", "ancre", "chateau_sable", "piscine", "ballon_plage",
 	"voile_ombrage", "chariot_glaces", "gouvernail", "coffre_tresor", "carte_tresor", "cloture_corde", "bocal_poisson"]      ## objets de bord de mer, au comptoir du port
 const NIGHT := ["lampe_lune", "statue_etoile", "statue_lune", "borne_etoile", "arche_fleurie", "totem", "boite_musique", "bonsai", "gramophone", "pergola", "boule_facettes", "geode", "champignon_geant", "lampe_bulles", "neon_etoile",
@@ -68,16 +68,28 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			if not next.is_empty() and level >= 4:
 				out.append({"id": "style:" + next[0], "prix": 400 + 90 * int(Db.styles[next[0]].niv), "n": 1})
 		"jardinerie":
+			# toutes les graines de saison que l'on connaît, trois autres au hasard pour la serre, et la prochaine à découvrir
 			var good := []
 			var rest := []
-			for c: String in Db.cultures:
+			for c: String in Potager.seeds_open(level):
 				(good if season in Db.cultures[c].saisons else rest).append("graine_" + c)
 			for id: String in good:
-				out.append(_item(id, 30))
-			for k in 2:
+				out.append(_item(id, 40))
+			for k in 3:
 				if not rest.is_empty():
-					out.append(_item(_pull(r, rest), 10))
+					out.append(_item(_pull(r, rest), 20))
+			var later: Array = Db.cultures.keys().filter(func(c: String) -> bool: return int(Db.cultures[c].niv) > level)
+			later.sort_custom(func(a: String, b: String) -> bool: return int(Db.cultures[a].niv) < int(Db.cultures[b].niv))
+			if not later.is_empty():
+				out.append(_item("graine_" + later[0], 40).merged({"niv": int(Db.cultures[later[0]].niv)}))
 			out.append(_item("engrais", 20))
+			# les parcelles sont toujours là ; celles des niveaux suivants se laissent admirer
+			for id: String in Db.items:
+				if Db.items[id].get("cat", "") == "potager":
+					var s := _item(id, 6)
+					if int(Db.items[id].niv) > level:
+						s["niv"] = int(Db.items[id].niv)
+					out.append(s)
 			var sap := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "pousse")
 			for k in 3:
 				out.append(_item(_pull(r, sap), 2))
@@ -212,6 +224,8 @@ static func buy(shop: String, id: String, n := 1) -> String:
 			continue
 		if s.get("deja", false):
 			return "Tu l'as déjà"
+		if s.has("niv"):
+			return "Ce sera au niveau %d" % int(s.niv)
 		if int(s.reste) < n:
 			return "Il n'y en a plus aujourd'hui"
 		if not Jeu.spend(int(s.prix) * n):
@@ -310,7 +324,7 @@ func room_ready(r: Interieur) -> void:
 	room_left()
 	if r == null or not SHOPS.has(r.lieu) or r.lieu == "musee":
 		return
-	var list := today(r.lieu).filter(func(s: Dictionary) -> bool: return not String(s.id).contains(":") and Db.items[s.id].type not in ["outil"])
+	var list := today(r.lieu).filter(func(s: Dictionary) -> bool: return not String(s.id).contains(":") and not s.has("niv") and Db.items[s.id].type not in ["outil"] and Db.items[s.id].get("cat", "") != "potager")
 	# le plus beau d'abord
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.prix) > int(b.prix))
 	var k := 0

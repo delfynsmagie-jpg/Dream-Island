@@ -1200,8 +1200,8 @@ func _act(i: Interactable) -> void:
 			_touch_stone(i)
 		"lampe":
 			_toggle_lamp(i)
-		"etabli":
-			_open_craft("etabli")
+		"etabli", "conserve":
+			_open_craft(i.kind)
 		"cuisine":
 			if Jeu.open("cuisine"):
 				_open_craft("cuisine")
@@ -1227,6 +1227,10 @@ func _open_craft(where: String) -> void:
 	Son.play("ui_ouvrir", -6.0)
 	p.made.connect(func(id: String, n: int) -> void:
 		hud.toast(Db.item_name(id) + (" ×%d" % n if n > 1 else ""), Db.icon(id))
+		if Db.recettes[id].lieu == "conserve":
+			Jeu.stat("transformes", n)
+		if Db.items[id].type == "produit":
+			Jeu.discover(id, 0.0, n)
 		if Db.items[id].type == "plat":
 			Jeu.stat("plats", n)
 			Jeu.discover(id, 0.0, n)
@@ -1849,6 +1853,8 @@ func open_page(what: String) -> void:
 			return
 		"quetes":
 			open_quests()
+		"potager":
+			open_garden()
 			return
 		"histoires", "objectifs", "succes":
 			p = HistoiresPanel.new(what)
@@ -1886,6 +1892,18 @@ func open_quests(tab := "faire", which := "") -> void:
 	var p := QuetesPanel.new(tab, which)
 	p.main_ = self
 	p.show_place.connect(func(at: Vector2, name_: String) -> void: _open_map([name_, at, "quete"]))
+	_open_panel(p)
+
+
+func open_garden(which := "") -> void:
+	## Le carnet du potager : depuis un plant qui pousse, ou depuis le carnet.
+	if mode == Mode.MENU and panel != null:
+		panel = null
+	elif mode != Mode.JEU or _busy:
+		return
+	var p := PotagerPanel.new(which)
+	p.main_ = self
+	p.show_place.connect(func(at: Vector2, name_: String) -> void: _open_map([name_, at, "graine"]))
 	_open_panel(p)
 
 

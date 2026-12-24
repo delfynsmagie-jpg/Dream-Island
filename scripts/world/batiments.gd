@@ -430,10 +430,9 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 		var l: Vector2 = (z_[0] - c).rotated(yaw)
 		if absf(l.x) < hf.x + 0.6 and absf(l.y) < hf.y + 0.6:
 			return "Laisse le passage libre devant la porte"
-	for f in Jeu.monde.champs:
-		var ij: PackedStringArray = f.split(",")
-		var l := (Vector2(float(ij[0]), float(ij[1])) - c).rotated(yaw)
-		if absf(l.x) < hf.x + 0.5 and absf(l.y) < hf.y + 0.5:
+	for id: String in Potager.plots():
+		var o: Dictionary = Jeu.monde.poses[id]
+		if WalkMap.boxes_touch(c, hf + Vector2(0.2, 0.2), yaw, Vector2(o.x, o.z), Poses.half_of(Db.items[o.i]), deg_to_rad(o.r)):
 			return "Il y a un potager ici"
 	return ""
 

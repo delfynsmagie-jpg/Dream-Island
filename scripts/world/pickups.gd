@@ -521,7 +521,7 @@ func rummage(it: Interactable, player_pos: Vector3) -> String:
 	var bonus := ""
 	if Jeu.open("potager") and rng.randf() < 0.34:
 		# un oiseau étourdi y a laissé des graines
-		var s := Db.cultures.keys()
+		var s := Potager.seeds_open(Jeu.level() + 1)      # parfois une graine que Brume ne vend pas encore
 		bonus = "graine_" + String(s[rng.randi_range(0, s.size() - 1)])
 	for i in FIBRES:
 		let_fall("fibre", it.pos + Vector3(0, 0.6, 0), it.pos, player_pos, i, FIBRES + (1 if bonus != "" else 0))

@@ -13833,6 +13833,427 @@
     2.8,
     "#ffe0b0"
    ]
+  },
+  "parcelle_1": {
+   "nom": "Petit carré de terre",
+   "genre": "m",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 1,
+    "nz": 1
+   },
+   "taille": [
+    1.22,
+    1.22
+   ],
+   "h": 0.08,
+   "prix": 45,
+   "niv": 1,
+   "recette": {
+    "caillou": 5
+   },
+   "desc": "Une seule plante, mais toute ton attention.",
+   "var": []
+  },
+  "parcelle_2": {
+   "nom": "Parcelle de terre",
+   "genre": "f",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 2,
+    "nz": 2
+   },
+   "taille": [
+    2.22,
+    2.22
+   ],
+   "h": 0.42,
+   "prix": 140,
+   "niv": 1,
+   "recette": {
+    "bois": 3,
+    "caillou": 3
+   },
+   "desc": "Quatre plants, bien au chaud entre leurs planches.",
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ]
+  },
+  "parcelle_rang": {
+   "nom": "Rang de culture",
+   "genre": "m",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 4,
+    "nz": 1
+   },
+   "taille": [
+    4.22,
+    1.22
+   ],
+   "h": 0.42,
+   "prix": 150,
+   "niv": 3,
+   "recette": {
+    "bois": 3,
+    "branche": 3
+   },
+   "desc": "Quatre plants à la queue leu leu. Parfait le long d'un chemin.",
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ]
+  },
+  "parcelle_bac": {
+   "nom": "Bac surélevé",
+   "genre": "m",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 2,
+    "nz": 1,
+    "eau": 1,
+    "haut": 0.27
+   },
+   "taille": [
+    2.22,
+    1.22
+   ],
+   "h": 0.42,
+   "prix": 190,
+   "niv": 4,
+   "recette": {
+    "bois": 6,
+    "minerai": 1
+   },
+   "desc": "La terre y reste humide un jour de plus. Le dos remercie.",
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ]
+  },
+  "parcelle_3": {
+   "nom": "Grande parcelle",
+   "genre": "f",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 3,
+    "nz": 3
+   },
+   "taille": [
+    3.22,
+    3.22
+   ],
+   "h": 0.42,
+   "prix": 340,
+   "niv": 5,
+   "recette": {
+    "bois": 8,
+    "caillou": 4
+   },
+   "desc": "Neuf plants : de quoi nourrir l'île un jour de marché.",
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ]
+  },
+  "parcelle_noire": {
+   "nom": "Parcelle de terre noire",
+   "genre": "f",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 2,
+    "nz": 2,
+    "riche": 1
+   },
+   "taille": [
+    2.22,
+    2.22
+   ],
+   "h": 0.42,
+   "prix": 420,
+   "niv": 8,
+   "recette": {
+    "argile": 10,
+    "engrais": 3
+   },
+   "desc": "Une terre si riche que chaque plant donne un légume de plus.",
+   "var": []
+  },
+  "parcelle_4": {
+   "nom": "Champ",
+   "genre": "m",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 4,
+    "nz": 4
+   },
+   "taille": [
+    4.22,
+    4.22
+   ],
+   "h": 0.42,
+   "prix": 640,
+   "niv": 9,
+   "recette": {
+    "bois": 10,
+    "fibre": 8
+   },
+   "desc": "Seize plants, et l'odeur de la terre après la pluie.",
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ]
+  },
+  "parcelle_serre": {
+   "nom": "Serre",
+   "genre": "f",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 3,
+    "nz": 2,
+    "abri": 1
+   },
+   "taille": [
+    3.22,
+    2.22
+   ],
+   "h": 1.61,
+   "prix": 980,
+   "niv": 12,
+   "recette": {
+    "minerai": 8,
+    "cristal": 4,
+    "bois": 6
+   },
+   "desc": "Dedans, c'est toujours la bonne saison.",
+   "var": [
+    [
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
+    ],
+    [
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
+    ],
+    [
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
+    ],
+    [
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
+    ]
+   ]
+  },
+  "parcelle_goutte": {
+   "nom": "Parcelle à goutte-à-goutte",
+   "genre": "f",
+   "cat": "potager",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jardin",
+   "parcelle": {
+    "nx": 3,
+    "nz": 2,
+    "arrose": 1
+   },
+   "taille": [
+    3.22,
+    2.22
+   ],
+   "h": 0.47,
+   "prix": 1250,
+   "niv": 15,
+   "recette": {
+    "minerai": 10,
+    "bois": 6,
+    "cristal": 2
+   },
+   "desc": "Elle s'arrose toute seule, goutte après goutte.",
+   "var": [
+    [
+     "#FF9FB2",
+     "#D9CFC6",
+     "#FFE3A0"
+    ],
+    [
+     "#8CC4F4",
+     "#C6BFCB",
+     "#FFF1C4"
+    ],
+    [
+     "#A9D8A0",
+     "#CFC6BA",
+     "#FFD9A0"
+    ],
+    [
+     "#C9A2F5",
+     "#B9B3C4",
+     "#FFE08A"
+    ]
+   ]
+  },
+  "table_jardinier": {
+   "nom": "Table du jardinier",
+   "genre": "f",
+   "cat": "potager",
+   "lieu": "partout",
+   "style": "",
+   "glb": "jardin",
+   "action": "conserve",
+   "taille": [
+    1.4,
+    0.66
+   ],
+   "h": 1.11,
+   "prix": 220,
+   "niv": 2,
+   "recette": {
+    "bois": 6,
+    "caillou": 4
+   },
+   "desc": "Un moulin, une presse, des bocaux. Le potager devient garde-manger.",
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ]
   }
  },
  "rythme": 2

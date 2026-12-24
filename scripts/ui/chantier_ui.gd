@@ -5,8 +5,8 @@ extends Control
 ## dehors, deux métiers : poser des objets et modeler l'île. Les maisons se demandent à la mairie, qui ouvre « bati »
 const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"]]
 const OUT := {
-	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"]],
-	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["pont", "Ponts", "pont"], ["champ", "Potager", "graine"]],
+	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"]],
+	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["roche", "Rochers", "rocher"], ["pont", "Ponts", "pont"]],
 	"bati": [["batiment", "Maison d'un villageois", "maison"]],
 }
 const SHAPES := {
@@ -17,7 +17,7 @@ const SHAPES := {
 const SHAPE_ICONS := {"etage0": "plaine", "eau": "riviere", "terre": "combler"}
 const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "cadre"], ["tapis", "Tapis", "tapis"], ["cuisine", "Cuisine et bain", "manger"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
 const CATS := {
-	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "saison"], "jeux": ["jeux"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"],
+	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "saison"], "jeux": ["jeux"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"], "potager": ["potager"],
 	"siege": ["assise", "lit"], "table": ["table", "rangement", "mobilier"], "mur": ["mur"], "tapis": ["tapis"], "cuisine": ["cuisine", "bain"],
 }
 const SHEET := 196.0
@@ -156,7 +156,7 @@ func tabs() -> Array:
 
 func locked_level(t: String) -> int:
 	## Niveau auquel un onglet s'ouvre, 0 s'il l'est déjà.
-	var k: String = {"champ": "potager", "chemin": "chemins", "relief": "relief", "falaise": "relief", "eau": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
+	var k: String = {"chemin": "chemins", "relief": "relief", "falaise": "relief", "eau": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
 	return 0 if k == "" or Jeu.open(k) or Jeu.state.get("vitrine", false) else int(Db.cles[k])
 
 
@@ -217,12 +217,6 @@ func _fill() -> void:
 				var c := _card(_swatch(k), func() -> void: chantier.set_tool("chemin", k), "chemin%d" % k)
 				_lock(c, int(st.niv))
 			_card(Style.icon("gomme"), func() -> void: chantier.set_tool("gomme"), "gomme").tint = Style.NUIT_DOUX
-		"champ":
-			for r in [["champ", "Bêcher", "pelle"], ["friche", "Reboucher", "gomme"]]:
-				var c := _card(Style.icon(r[2]), func() -> void: _pick_field(r[0]), r[0])
-				c.tint = Style.NUIT_DOUX
-				c.cap = r[1]
-				_lock(c, locked_level(tab))
 		"relief", "falaise", "eau":
 			for r: Array in SHAPES[tab]:
 				var c := _card(Style.icon(SHAPE_ICONS.get(r[0], r[0])), func() -> void:
@@ -264,6 +258,10 @@ func _fill() -> void:
 				c.count = Jeu.in_stock(id)
 			if ids.is_empty() and tab == "malle":
 				empty = "Ta malle est vide : tout est posé. Touche un objet pour le déplacer."
+			elif ids.is_empty() and tab == "potager" and not Jeu.guest():
+				empty = "Brume vend des parcelles à la jardinerie, et l'établi en fabrique. Touche une parcelle posée pour la déplacer."
+			elif ids.is_empty() and tab == "roche" and not Jeu.guest():
+				empty = "Kaki vend des rochers à l'atelier. Touche un rocher que tu as posé pour le déplacer."
 			elif ids.is_empty():
 				empty = "Rien de ce genre dans ta réserve. Fabrique, achète, ou touche un objet posé." if not Jeu.guest() else "Rien de ce genre dans la réserve de %s. Touche un objet posé pour le déplacer." % chantier.main.share.host_name
 	if empty != "":
@@ -277,7 +275,7 @@ func _fits(it: Dictionary) -> bool:
 	if tab == "malle":
 		return true
 	if it.type in ["plant", "pousse"]:
-		return tab == "nature" and not chantier.main.inside
+		return tab == ("roche" if it.get("nature", "") == "rocher" else "nature") and not chantier.main.inside
 	if it.type != "meuble" or not CATS.get(tab, []).has(it.cat):
 		return false
 	return it.lieu != "dehors" if chantier.main.inside else it.lieu in ["dehors", "partout"]
@@ -314,14 +312,6 @@ func _price_tag(c: Case, cost: Dictionary, key: String) -> void:
 			_refresh())
 	elif Besoins.ready_(Besoins.rows(cost)):
 		c.mark = "valider"
-
-
-func _pick_field(t: String) -> void:
-	if t == "champ" and not Jeu.has_tool("pelle") and not Jeu.state.get("vitrine", false):
-		Son.play("refus", -6.0)
-		say("Fabrique d'abord une pelle à l'établi")
-		return
-	chantier.set_tool(t)
 
 
 static func _swatch(k: int) -> Texture2D:
@@ -431,7 +421,7 @@ func _refresh() -> void:
 	_ok.color = Style.MENTHE if trying or (on and g.ok) else Color("#c9c3d8")
 	_ok.queue_redraw()
 	_undo.enabled = chantier.can_undo()
-	_size.visible = chantier.tool not in ["", "champ", "friche"]
+	_size.visible = chantier.tool != ""
 	for c in _cards.get_children():
 		if c is Case and tab not in ["papier", "sol"]:
 			var k: String = c.get_meta("key", "")
@@ -466,10 +456,6 @@ func _refresh() -> void:
 		t = _offer(Terrain.PONTS[g.item])
 	elif on:
 		t = "Glisse l'objet, tourne-le, puis valide"
-	elif chantier.tool == "champ":
-		t = "Glisse le doigt sur l'herbe : chaque carré accueille une plante"
-	elif chantier.tool == "friche":
-		t = "Passe sur un carré pour le rendre à l'herbe"
 	elif chantier.tool == "gomme":
 		t = "Passe le doigt pour effacer un chemin (deux doigts pour bouger)"
 	elif chantier.tool == "chemin":
@@ -482,8 +468,10 @@ func _refresh() -> void:
 		t = "Garde le doigt posé (deux doigts pour bouger)"
 	elif tab in ["relief", "falaise", "eau"]:
 		t = "Choisis un outil, puis dessine sur l'île avec le doigt"
-	elif tab == "champ":
-		t = "Bêche des carrés de terre, puis sème dedans"
+	elif tab == "potager":
+		t = "Choisis une parcelle, pose-la où tu veux, puis sème dedans"
+	elif tab == "roche":
+		t = "Choisis un rocher en bas, ou touche un rocher que tu as posé"
 	else:
 		t = "Touche un de tes meubles ou un bâtiment pour le déplacer, ou choisis un objet en bas"
 	_status_text.text = t
