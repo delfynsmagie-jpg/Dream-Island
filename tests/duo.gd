@@ -1862,7 +1862,9 @@ func _build(b: String, near_: Vector2) -> bool:
 	if not main.chantier.open():
 		return false
 	main.chantier.ui.show_job("bati")
-	await pause(0.3)
+	await pause(0.5)
+	if b == "boutique":
+		await shot("batir")
 	main.chantier.focus.global_position = main.world.ground_pos(near_.x, near_.y)
 	main.chantier.start_building(b)
 	await pause(0.3)

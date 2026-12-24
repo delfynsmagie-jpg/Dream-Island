@@ -244,8 +244,7 @@ func _buildings(only: String) -> void:
 	var pts: Dictionary = Db.points
 	var list := []
 	for b: String in Db.batiments:
-		if b != "maison":
-			list.append(b)
+		list.append(b)
 	for b: String in list + Terrain.PONTS.keys():
 		if only != "" and not b.contains(only):
 			continue
@@ -258,11 +257,11 @@ func _buildings(only: String) -> void:
 		else:
 			var c: Array = pts[b]["var"][0]
 			mat = Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur_jour": 0.35})
-		for m: String in ([b] if bridge else Modeles.all("bat_" + b)):
+		for m: String in ([b] if bridge else (["maison"] if b == "maison" else Modeles.all("bat_" + b))):
 			if m.ends_with("_ombre"):
 				continue
 			var mi := MeshInstance3D.new()
-			mi.mesh = Modeles.mesh("terrain" if bridge else "bat_" + b, m)
+			mi.mesh = Modeles.mesh("terrain" if bridge else ("maison" if b == "maison" else "bat_" + b), m)
 			mi.material_override = mat
 			if m == "helice":
 				mi.position = Vector3(0, pts.loisirs.helice[1], 0)

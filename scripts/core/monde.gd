@@ -70,6 +70,16 @@ static func creative(graine: int) -> Dictionary:
 	var w := vide(graine)
 	w["creatif"] = 1
 	w["nom"] = "L'île créative"
+	# les sentiers d'origine menaient à des maisons : ici, l'herbe les recouvre
+	var n := int(Db.ile.n)
+	var zones := FileAccess.get_file_as_bytes("res://data/ile_zones.bin")
+	for k in zones.size():
+		if zones[k] != IslandData.Zone.CHEMIN:
+			continue
+		for d in 25:                     # et leurs bords, sinon il en reste une trace
+			var q := k + (d / 5 - 2) * n + d % 5 - 2
+			if q >= 0 and q < zones.size() and zones[q] in [IslandData.Zone.CHEMIN, IslandData.Zone.HERBE]:
+				w.chemins["%d,%d" % [q % n, q / n]] = Terrain.ERASER
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
 	for m in CHAMBRE:
 		poser(w.maison.pieces.salon.poses, w, m[0], m[1], m[2], m[3], m[4], m[5])
