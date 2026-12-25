@@ -12,8 +12,8 @@ TOT = [0, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 12, 12, 13
 
 CLES = {
     "etabli": 1, "construire": 1, "chemins": 1, "peche": 1, "insectes": 1, "rochers": 1, "fouilles": 1, "relief": 1, "potager": 2, "boutique": 2, "maison2": 2, "garage": 2,
-    "musee": 3, "couture": 3, "ponts": 3, "jardinerie": 4, "port": 4, "cuisine": 4, "atelier": 5, "cafe": 6, "voyages": 7, "mairie": 2, "salle_fetes": 9,
-    "loisirs": 10, "poussiere": 10, "ville": 10, "bibliotheque": 12, "gare": 13, "kiosque": 15,
+    "musee": 3, "couture": 3, "ponts": 3, "jardinerie": 4, "port": 4, "cuisine": 4, "atelier": 5, "cafe": 6, "voyages": 10, "mairie": 2, "salle_fetes": 9,
+    "loisirs": 10, "poussiere": 10, "ville": 15, "bibliotheque": 12, "gare": 13, "kiosque": 15,
 }
 OUTILS = {"hache": 1, "pelle": 1, "canne": 1, "filet": 1, "arrosoir": 1, "pioche": 1, "engrais": 2, "grand_sac": 4, "sac_infini": 9, "perle_reve": 7}
 PRIX = {
@@ -31,17 +31,17 @@ NIVEAUX = [
     ("Pêcheur patient", [("manger", "La cuisine et ses recettes"), ("sac_dos", "Un plus grand sac, à l'établi")]),
     ("Gardien des clés", [("recherche", "La chasse au trésor de Kaki"), ("style", "Les styles méditerranéen et minimaliste")]),
     ("Voisin rêvé", [("style", "Le style japonais")]),
-    ("Grand voyageur", [("ancre", "Les îles rêvées : pars du port avec une perle de rêve")]),
+    ("Grand voyageur", [("perle", "Les perles de rêve, à l'établi : gardes-en une pour les îles du petit port, au niveau 10")]),
     ("Premier citoyen", [("style", "Le style moderne"), ("fontaine", "La fontaine et le sac de voyage")]),
     ("Roi de la fête", [("style", "Le style fantaisie")]),
-    ("Champion du tour de l'île", [("ancre", "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"), ("perle", "Plus de poussière d'étoile, la nuit")]),
+    ("Champion du tour de l'île", [("ancre", "Les trois îles à ressources : Nérée t'y emmène depuis le petit port, avec une perle de rêve"), ("perle", "Plus de poussière d'étoile, la nuit")]),
     ("Ami de tout le monde", [("coeur", "L'amitié peut atteindre six cœurs")]),
     ("Lecteur du soir", [("style", "Le style de luxe")]),
     ("Passager des nuages", [("cadeau", "Une surprise dans la boîte aux lettres")]),
     ("Vieux copain des vagues", [("cadeau", "Une surprise dans la boîte aux lettres")]),
-    ("Jardinier du ciel", [("cadeau", "Une surprise dans la boîte aux lettres")]),
+    ("Jardinier du ciel", [("ancre", "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage")]),
     ("Chef d'orchestre des saisons", [("cadeau", "Une surprise dans la boîte aux lettres")]),
-    ("Légende locale", [("ancre", "Une troisième île rêvée")]),
+    ("Légende locale", [("cadeau", "Une surprise dans la boîte aux lettres")]),
     ("Dompteur de comètes", [("cadeau", "Une surprise dans la boîte aux lettres")]),
     ("Oreille des coquillages", [("cadeau", "Une surprise dans la boîte aux lettres")]),
     ("Traceur de chemins", [("cadeau", "Une surprise dans la boîte aux lettres")]),
@@ -72,9 +72,9 @@ QUETES = [
     ["songes_gagnes", 900, "Gagner {n} piécettes", 1, "songe", "", 40000], ["achats", 4, "Acheter {n} articles en boutique", 1, "boutique", "", 40], ["roule", 600, "Rouler {n} mètres", 2, "velo", "vehicule", 12000],
     ["nage", 160, "Nager {n} mètres", 3, "nager", "combinaison", 3000], ["plongees", 3, "Plonger {n} fois", 3, "goutte", "combinaison", 40], ["plats", 2, "Cuisiner {n} plats", 4, "manger", "cuisine", 30],
     ["transformes", 3, "Transformer {n} récoltes", 4, "table_jardinier", "table", 60], ["parties", 2, "Jouer {n} parties", 6, "jeu", "", 20], ["fleurs_plantees", 5, "Planter {n} fleurs", 2, "fleur", "", 60],
-    ["photos", 2, "Prendre {n} photos", 2, "camera", "", 12], ["voyages", 1, "Partir {n} fois vers une île rêvée", 8, "ancre", "voyage", 5],
-    ["villes", 1, "Prendre {n} fois le paquebot pour Belle-Étoile", 10, "ancre", "ville", 6], ["etoiles_or", 3, "Trouver {n} étoiles d'or cachées en ville", 10, "etoile", "ville", 24],
-    ["annonces", 1, "Répondre à {n} petites annonces de la ville", 10, "lettre", "ville", 12], ["arcade", 3, "Jouer {n} parties au Palais des Jeux", 10, "jeu", "ville", 30],
+    ["photos", 2, "Prendre {n} photos", 2, "camera", "", 12], ["voyages", 1, "Partir {n} fois vers une île rêvée", 10, "ancre", "voyage", 5],
+    ["villes", 1, "Prendre {n} fois le paquebot pour Belle-Étoile", 15, "ancre", "ville", 6], ["etoiles_or", 3, "Trouver {n} étoiles d'or cachées en ville", 15, "etoile", "ville", 24],
+    ["annonces", 1, "Répondre à {n} petites annonces de la ville", 15, "lettre", "ville", 12], ["arcade", 3, "Jouer {n} parties au Palais des Jeux", 15, "jeu", "ville", 30],
 ]
 
 

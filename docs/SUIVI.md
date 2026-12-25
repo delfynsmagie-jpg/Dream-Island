@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.11 (rencontres par internet dans la grande ville), en préparation.
+Version : 0.11.1 (îles à ressources au niveau 10, grande ville au niveau 15 ; rencontres par internet depuis la 0.11).
 
 ## Avancement
 
@@ -69,7 +69,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Travaux en temps réel, même jeu fermé, avec compte à rebours au-dessus du chantier ; on peut finir contre des piécettes du jeu, jamais contre de l'argent (`scripts/systemes/ouvrages.gd`).
 
 **La grande ville (0.10)**
-- Deux ports : le premier (Nérée, barque) mène aux trois îles à ressources, sa maison est sur pilotis contre le ponton ; le Grand Port, à l'ouest de la plage, a un grand quai et un paquebot de 24 m qui va à Belle-Étoile, dès le niveau 10, autant de fois que l'on veut (`scripts/world/places.gd`, `scripts/systemes/ville.gd`). Les parties commencées avant les reçoivent au premier lancement : ce qui gênait revient dans la réserve, une lettre d'Aubin l'explique (`Village.harbours`).
+- Deux ports : le premier (Nérée, barque) mène aux trois îles à ressources dès le niveau 10, sa maison est sur pilotis contre le ponton ; le Grand Port, à l'ouest de la plage, a un grand quai et un paquebot de 24 m qui va à Belle-Étoile, dès le niveau 15, autant de fois que l'on veut. Qui y est déjà allé garde le passage (`scripts/world/places.gd`, `scripts/systemes/ville.gd`). Les parties commencées avant les reçoivent au premier lancement : ce qui gênait revient dans la réserve, une lettre d'Aubin l'explique (`Village.harbours`).
 - Belle-Étoile : 30 bâtiments à chapeau, rues, place, esplanade, quai. Huit lieux où entrer : Aux Mille Tiroirs (meubles), Maison Paillette (18 vêtements que l'on ne trouve que là), Les Mèches Folles (coiffures), La Casserole d'Étoiles, Chez Octave (musique et jouets), La Verrière (fleurs), Le Palais des Jeux, La Maison des Voisins.
 - 22 citadins, chacun avec un caractère, des horaires, des goûts et des amis (`scripts/systemes/citadins.gd`) : ils choisissent quoi faire selon l'heure, le temps et leurs envies, font des courses, mangent, se rendent visite, se parlent (40 conversations de la ville). Six d'entre eux peuvent venir habiter sur l'île. Les amis de la ville envoient des lettres.
 - Plaisirs (`scripts/systemes/plaisirs.gd`) : fête chaque soir de 20 h à 1 h avec musique, danse et feux d'artifice, grande roue, tour, huit étoiles d'or par jour, quatre petits jeux gratuits au Palais, petites annonces.

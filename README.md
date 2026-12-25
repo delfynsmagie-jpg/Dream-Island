@@ -21,7 +21,7 @@ Android 7 ou plus récent. Ni compte, ni publicité, ni achat. La partie reste s
 
 L'hôte décide de ce que chacun peut faire : se promener, ramasser ou construire.
 
-Dans la grande ville (niveau 10), pas de code : ceux qui prennent le paquebot sur le même Wi-Fi arrivent au même endroit, chacun avec sa partie.
+Dans la grande ville (niveau 15), pas de code : ceux qui prennent le paquebot sur le même Wi-Fi arrivent au même endroit, chacun avec sa partie.
 
 | Geste | Effet |
 |---|---|

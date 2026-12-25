@@ -2,6 +2,13 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.11.1
+
+- **Les trois îles à ressources s'ouvrent au niveau 10**, toutes les trois en même temps, depuis le petit port.
+- **La grande ville s'ouvre au niveau 15**, depuis le grand port. Entre les deux, les quêtes de niveau montrent le chemin.
+- Qui est déjà allé sur une île ou en ville peut toujours y retourner, même avant ces niveaux.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.11
 
 - **Se retrouver à Belle-Étoile, même de loin** : la grande ville peut s'ouvrir aux joueurs d'internet. Jusqu'à douze dans la même ville, sans code ; quand elle est pleine, une autre s'ouvre. Sans internet, tout continue comme avant sur le Wi-Fi.

@@ -74,9 +74,9 @@ const PAS := {
 
 	"modeler": ["Modeler l'île", "« Construire », puis « Modeler l'île » : falaises, rivières, collines, chemins. Dessine avec le doigt.", "relief", ""],
 	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque semaine. Chacun a besoin de sa maison.", "tete", "visiteur"],
-	"voyage": ["Partir en voyage", "Nérée t'emmène sur les îles rêvées, contre une perle de rêve. Le port en vend.", "gare", "port"],
+	"voyage": ["Partir en voyage", "À partir du niveau 10, Nérée t'emmène sur trois îles pleines de ressources, contre une perle de rêve. Le port en vend.", "gare", "port"],
 
-	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 10, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "paquebot", "grand_port"],
+	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 15, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "paquebot", "grand_port"],
 	"citadins": ["Faire connaissance avec trois citadins", "À Belle-Étoile, tout le monde a quelque chose à raconter. Approche-toi et parle-leur.", "parler", "grand_port"],
 	"achat_ville": ["Faire les boutiques en ville", "Meubles de tous les styles, haute couture, fleurs rares, instruments : achète quelque chose dans une boutique de Belle-Étoile.", "boutique", "grand_port"],
 	"roue": ["Monter dans la Grande Roue", "Au nord-est de la ville. On s'assoit, et l'on regarde.", "etoile", "grand_port"],
@@ -280,6 +280,13 @@ static func next() -> String:
 		if not store().has(s):
 			return s
 	return ""
+
+
+static func waits(s: String) -> bool:
+	## Cette étape n'attend-elle plus qu'un niveau ? En attendant, ce sont les quêtes de niveau qui montrent le chemin.
+	if s == "voyage":
+		return not Voyages.reached()
+	return s in CHAPITRES[-1][4] and not Ville.reachable()
 
 
 static func done_count() -> int:

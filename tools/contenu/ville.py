@@ -15,7 +15,7 @@ B, I = {}, {}
 
 
 def lieu(id_, nom, article, chapeau, desc, tenancier="", heures=(8, 24), icone="maison"):
-    B[id_] = dict(nom=nom, article=article, chapeau=chapeau, tenancier=tenancier, niv=10, prix=0, mat={}, desc=desc, heures=list(heures), ville=True, icone=icone)
+    B[id_] = dict(nom=nom, article=article, chapeau=chapeau, tenancier=tenancier, niv=15, prix=0, mat={}, desc=desc, heures=list(heures), ville=True, icone=icone)
 
 
 lieu("mille_tiroirs", "Aux Mille Tiroirs", "", "melon de verre", "Un grand magasin rangé dans une commode. Il y a forcément un tiroir pour toi.", "cannelle", (8, 23), "meuble")

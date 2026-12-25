@@ -111,7 +111,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 					out.append(_item("fl_%s_%d" % [t, r.randi_range(0, 3)], 6))
 			out.append(_item(["nat_buisson", "nat_buisson_fleuri", "nat_buisson_baies"][r.randi_range(0, 2)], 3))
 		"port":
-			if level >= int(Db.cles.voyages):
+			if level >= int(Db.cles.voyages) or Voyages.reached():
 				out.append({"id": "perle_reve", "prix": 480, "n": 1})
 			for id in ["coquillage_nacre", "bois_flotte", "bouteille"]:
 				out.append(_item(id, 3))

@@ -20,12 +20,12 @@
   "cuisine": 4,
   "atelier": 5,
   "cafe": 6,
-  "voyages": 7,
+  "voyages": 10,
   "mairie": 2,
   "salle_fetes": 9,
   "loisirs": 10,
   "poussiere": 10,
-  "ville": 10,
+  "ville": 15,
   "bibliotheque": 12,
   "gare": 13,
   "kiosque": 15
@@ -112,8 +112,8 @@
    "titre": "Grand voyageur",
    "gains": [
     {
-     "i": "ancre",
-     "t": "Les îles rêvées : pars du port avec une perle de rêve"
+     "i": "perle",
+     "t": "Les perles de rêve, à l'établi : gardes-en une pour les îles du petit port, au niveau 10"
     }
    ]
   },
@@ -144,7 +144,7 @@
    "gains": [
     {
      "i": "ancre",
-     "t": "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"
+     "t": "Les trois îles à ressources : Nérée t'y emmène depuis le petit port, avec une perle de rêve"
     },
     {
      "i": "perle",
@@ -192,8 +192,8 @@
    "titre": "Jardinier du ciel",
    "gains": [
     {
-     "i": "cadeau",
-     "t": "Une surprise dans la boîte aux lettres"
+     "i": "ancre",
+     "t": "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"
     }
    ]
   },
@@ -210,8 +210,8 @@
    "titre": "Légende locale",
    "gains": [
     {
-     "i": "ancre",
-     "t": "Une troisième île rêvée"
+     "i": "cadeau",
+     "t": "Une surprise dans la boîte aux lettres"
     }
    ]
   },

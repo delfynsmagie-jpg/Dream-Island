@@ -1,6 +1,6 @@
 class_name Ville
 extends Systeme
-## Belle-Étoile, la grande ville : on y va en paquebot, depuis l'embarcadère de la plage, à partir du niveau 10.
+## Belle-Étoile, la grande ville : on y va en paquebot, depuis l'embarcadère de la plage, à partir du niveau 15.
 ## Des rues, des boutiques, des habitants qui vivent leur vie, la fête chaque soir. C'est là que les joueurs se retrouvent :
 ## chacun y vient avec son personnage, son sac et ses piécettes, et repart avec.
 
@@ -41,11 +41,12 @@ static func store() -> Dictionary:
 
 
 static func open_level() -> int:
-	return int(Db.cles.get("ville", 10))
+	return int(Db.cles.get("ville", 15))
 
 
 static func reachable() -> bool:
-	return Jeu.level() >= open_level() or Jeu.loose()
+	## Celui qui a déjà vu la ville garde sa place à bord, quel que soit son niveau.
+	return Jeu.level() >= open_level() or Jeu.loose() or int(Jeu.state.get("ville", {}).get("n", 0)) > 0
 
 
 func goal_text() -> String:

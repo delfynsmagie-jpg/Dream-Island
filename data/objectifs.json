@@ -409,7 +409,7 @@
    "voyages",
    1,
    "Partir {n} fois vers une île rêvée",
-   8,
+   10,
    "ancre",
    "voyage",
    5
@@ -418,7 +418,7 @@
    "villes",
    1,
    "Prendre {n} fois le paquebot pour Belle-Étoile",
-   10,
+   15,
    "ancre",
    "ville",
    6
@@ -427,7 +427,7 @@
    "etoiles_or",
    3,
    "Trouver {n} étoiles d'or cachées en ville",
-   10,
+   15,
    "etoile",
    "ville",
    24
@@ -436,7 +436,7 @@
    "annonces",
    1,
    "Répondre à {n} petites annonces de la ville",
-   10,
+   15,
    "lettre",
    "ville",
    12
@@ -445,7 +445,7 @@
    "arcade",
    3,
    "Jouer {n} parties au Palais des Jeux",
-   10,
+   15,
    "jeu",
    "ville",
    30

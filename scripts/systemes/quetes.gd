@@ -20,14 +20,18 @@ static func todo() -> Array:
 		return out
 	# le chapitre en cours : son étape d'abord, puis les autres étapes que l'on peut faire dans l'ordre que l'on veut
 	var step := Guide.next()
+	var later := []                      # celles qui n'attendent qu'un niveau passent après les quêtes de niveau
 	if step != "":
-		out.append("pas:" + step)
+		var chapter := [step]
 		for s: String in Guide.CHAPITRES[Guide.chapter_of(step)][4]:
 			if s != step and not Guide.store().has(s):
-				out.append("pas:" + s)
+				chapter.append(s)
+		for s: String in chapter:
+			(later if Guide.waits(s) else out).append("pas:" + s)
 	for g: Dictionary in Progres.trials():
 		if not g.get("fait", false):
 			out.append("defi:" + String(g.k))
+	out.append_array(later)
 	for w: Dictionary in Ouvrages.current():
 		out.append("travaux:" + String(w.id))
 	for id: String in Missions.active():
@@ -286,11 +290,11 @@ static func step_needs(k: String) -> Array:
 				out.append(_count("cuisine", "manger", "Cuisine", 0, 1))
 			return out
 		"voyage":
-			return Besoins.rows({"niv": int(Db.cles.voyages), "mat": {"perle_reve": 1}})
+			return Besoins.rows({"niv": int(Db.cles.voyages), "mat": {"perle_reve": 1}} if Guide.waits("voyage") else {"mat": {"perle_reve": 1}})
 		"citadins":
 			return [_count("citadins", "tete", "Citadins rencontrés", Guide.townsfolk_met(), 3)]
 		"paquebot", "achat_ville", "roue", "fete_ville", "invite_ville":
-			return Besoins.rows({"niv": int(Db.cles.ville)})
+			return Besoins.rows({"niv": int(Db.cles.ville)}) if Guide.waits(k) else []
 	return []
 
 

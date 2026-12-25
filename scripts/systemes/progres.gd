@@ -18,6 +18,8 @@ const MOTS := ["Rien d'urgent : seulement l'envie de te faire plaisir.", "Nous l
 const TRIALS := 3                    ## quêtes de niveau ouvertes en même temps
 const PART := 0.17                   ## part du niveau que rapporte chacune : les trois en font la moitié
 
+const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade"]      ## quêtes de niveau qui se font à Belle-Étoile
+
 var _t := 2.0
 var _slow := 4.0
 var _next := 0                       ## prochain succès à vérifier : quelques-uns à la fois, pour rester fluide
@@ -343,7 +345,11 @@ static func refresh_trials() -> void:
 	var o: Dictionary = Jeu.state.objectifs
 	var l := Jeu.level()
 	var list: Array = o.get_or_add("niveau", [])
-	var kept := list.filter(func(g: Dictionary) -> bool: return not g.get("fait", false) or int(g.niv) >= l)
+	var town := Ville.reachable()
+	var kept := list.filter(func(g: Dictionary) -> bool:
+		if g.k in EN_VILLE and not town:
+			return false                 # la ville s'ouvre plus tard qu'avant : on ne demande pas l'impossible
+		return not g.get("fait", false) or int(g.niv) >= l)
 	var old: Array = o.get_or_add("avant", [])
 	for g: Dictionary in list:
 		if g not in kept:

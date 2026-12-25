@@ -3793,7 +3793,7 @@ func _stand_at(i: Interactable, back := 1.0) -> bool:
 
 
 func e_ports() -> void:
-	## Deux ports au bord de l'eau : le petit pour les îles rêvées, le grand pour la ville. Le paquebot attend le niveau 10.
+	## Deux ports au bord de l'eau : le petit pour les îles rêvées, le grand pour la ville. Le petit attend le niveau 10, le paquebot le niveau 15.
 	await wait(playing, 8.0)
 	Jeu.set_flag("rencontre_aubin")
 	Clock.hour = 10.0
@@ -3813,25 +3813,40 @@ func e_ports() -> void:
 	await shot("grand_quai_paquebot")
 	var i := _any_kind("paquebot")
 	await check("le paquebot est amarre", i != null and is_instance_valid(main.city.ship))
+	var been := int(Jeu.state.stats.get("voyages", 0))
+	Jeu.state.stats["voyages"] = 0
+	Jeu.state.erase("ville")
 	Jeu.state.eclats = Jeu.threshold(4)
 	main.cam.yaw = 0.0
-	await _stand_at(main.batiments.nodes[main.batiments.find("grand_port")].acts[0])
+	await _stand_at(_any_kind("barque"), 1.0)
 	await act()
-	var said := await talk_through()
-	await check("avant le niveau 10, il faut attendre : %s" % str(said), not said.is_empty() and String(said[-1]).contains("niveau 10") and not Jeu.in_town())
+	var boat := await talk_through()
+	await check("avant le niveau 10, la barque attend : %s" % str(boat), not boat.is_empty() and String(boat[-1]).contains("niveau 10") and not Jeu.dream())
 	await wait(playing, 5.0)
 	Jeu.state.eclats = Jeu.threshold(10) - 1
 	Jeu.gain(5)
 	await pause(1.2)
-	await check("au niveau 10, le jeu annonce le paquebot", Jeu.level() == 10 and Progres.gains_of(10).any(func(g: Dictionary) -> bool: return String(g.t).contains("Belle-Étoile")))
+	await check("au niveau 10, le jeu annonce les iles a ressources", Jeu.level() == 10 and Voyages.reached() and Progres.gains_of(10).any(func(g: Dictionary) -> bool: return String(g.t).contains("ressources")))
 	await shot("niveau_10")
+	await wait(playing, 8.0)
+	Jeu.state.stats["voyages"] = been
+	await _stand_at(main.batiments.nodes[main.batiments.find("grand_port")].acts[0])
+	await act()
+	var said := await talk_through()
+	await check("avant le niveau 15, le paquebot attend : %s" % str(said), not said.is_empty() and String(said[-1]).contains("niveau 15") and not Jeu.in_town())
+	await wait(playing, 5.0)
+	Jeu.state.eclats = Jeu.threshold(15) - 1
+	Jeu.gain(5)
+	await pause(1.2)
+	await check("au niveau 15, le jeu annonce le paquebot", Jeu.level() == 15 and Progres.gains_of(15).any(func(g: Dictionary) -> bool: return String(g.t).contains("Belle-Étoile")))
+	await shot("niveau_15")
 
 
 func e_traversee() -> void:
 	## On embarque au doigt, le paquebot part, on arrive en ville.
 	await wait(playing, 8.0)
 	Jeu.set_flag("rencontre_aubin")
-	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(10))
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(15))
 	Clock.hour = 10.0
 	await _stand_at(main.batiments.nodes[main.batiments.find("grand_port")].acts[0])
 	await act()
@@ -3862,7 +3877,7 @@ func e_traversee() -> void:
 func _to_town(hour := 14.0) -> void:
 	await wait(playing, 8.0)
 	Jeu.set_flag("rencontre_aubin")
-	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(15))
 	Jeu.state.songes = maxi(int(Jeu.state.songes), 30000)
 	Settings.set_v("ville_internet_vu", true)
 	if not Jeu.in_town():

@@ -118,7 +118,7 @@ Décision du 22 décembre : « C'est un multijoueur local, c'est pas un multijou
 - [x] Tests complets sur cinq Android virtuels, documentation
 
 ### Version 0.10 — Le deuxième port et la grande ville
-Demande du 24 décembre : un deuxième port avec un grand bateau, une grande ville avec boutiques, habitants autonomes, activités, fête et rencontres entre joueurs, disponible au niveau 10 ; le premier port réservé aux trois îles à ressources, sa maison collée à l'eau ; pas de niveau maximum, une montée longue et liée aux quêtes.
+Demande du 24 décembre : un deuxième port avec un grand bateau, une grande ville avec boutiques, habitants autonomes, activités, fête et rencontres entre joueurs, disponible au niveau 10 ; le premier port réservé aux trois îles à ressources, sa maison collée à l'eau ; pas de niveau maximum, une montée longue et liée aux quêtes. Le 25 décembre : les îles à ressources au niveau 10, la grande ville au niveau 15.
 - [x] Grand quai et paquebot à l'ouest de la plage, maison du premier port sur pilotis ; les parties commencées reçoivent les deux ports sans rien perdre (`Village.harbours`)
 - [x] Belle-Étoile (`data/iles/ville.json`, dessinée par `tools/art/ville.py`) : 30 bâtiments, rues, place, esplanade, quai, tour, grande roue, scène
 - [x] Huit lieux où entrer (`tools/contenu/ville.py`) et leurs articles, dont 18 vêtements et 4 coiffures que l'on ne trouve que là

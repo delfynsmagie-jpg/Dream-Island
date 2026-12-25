@@ -5,7 +5,7 @@ extends Systeme
 
 const ILES := {
 	"palmes": {
-		"nom": "L'île aux Palmes", "niv": 7, "saison": "ete", "secret": "relique_conque",
+		"nom": "L'île aux Palmes", "saison": "ete", "secret": "relique_conque",
 		"desc": "Un été qui ne finit jamais, un lagon tiède et des coquillages plein les poches.",
 		"arrivee": "Le sable est chaud. Quelque part, une mouette fait la sieste.",
 		"pierre": "Un Rêveur s'est allongé ici, les pieds dans l'eau.\nIl a dormi si longtemps que le lagon a pris sa forme.\nOn dit qu'il a laissé sa conque tout à l'est, là où les palmiers se penchent pour écouter.",
@@ -13,7 +13,7 @@ const ILES := {
 		"butin": {"rivage_n": 26, "rivage": [["coquillage_nacre", 26], ["coquillage_spirale", 20], ["coquillage_eventail", 20], ["etoile_de_mer", 18], ["noix_coco", 10], ["bouteille", 6]], "trouvailles_n": 12, "trouvailles": [["fibre", 40], ["branche", 30], ["argile", 22], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["argile", 34], ["caillou", 26], ["minerai", 24], ["cristal", 16]]},
 	},
 	"givre": {
-		"nom": "L'île de Givre", "niv": 7, "saison": "hiver", "secret": "relique_flocon",
+		"nom": "L'île de Givre", "saison": "hiver", "secret": "relique_flocon",
 		"desc": "Il y neige tout doucement. Les rochers sont pleins de cristaux, le lac ne gèle jamais.",
 		"arrivee": "La neige craque sous tes pas. Le silence a une couleur, ici : le bleu.",
 		"pierre": "Un Rêveur a ri dans l'hiver, et son rire s'est figé.\nDepuis, chaque rocher en garde un éclat.\nLe tout premier flocon attend à l'ouest, au bord de la plage, que quelqu'un le remarque.",
@@ -21,7 +21,7 @@ const ILES := {
 		"butin": {"rivage_n": 12, "rivage": [["bois_flotte", 40], ["coquillage_spirale", 30], ["coquillage_nacre", 20], ["bouteille", 10]], "trouvailles_n": 18, "trouvailles": [["flocon", 56], ["branche", 24], ["caillou", 12], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["cristal", 34], ["minerai", 36], ["caillou", 30]]},
 	},
 	"feuilles": {
-		"nom": "L'île des Mille Feuilles", "niv": 17, "saison": "automne", "secret": "relique_feuille",
+		"nom": "L'île des Mille Feuilles", "saison": "automne", "secret": "relique_feuille",
 		"desc": "Une forêt d'or et de cuivre, des champignons partout et des fossiles sous chaque colline.",
 		"arrivee": "Une feuille se pose sur ton épaule. Elle avait l'air de t'attendre.",
 		"pierre": "Le plus vieux des Rêveurs comptait les feuilles pour s'endormir.\nArrivé à mille, il recommençait.\nLa mille et unième brille encore, tout à l'est, prise dans une goutte de miel.",
@@ -44,7 +44,7 @@ func _setup() -> void:
 # --- d'où l'on part -------------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
-	return [{"t": "Partir en voyage", "vers": "action:voyager"}] if who == "neree" and Habitants.state(who) == "installe" and Jeu.open("voyages") else []
+	return [{"t": "Partir en voyage", "vers": "action:voyager"}] if who == "neree" and Habitants.state(who) == "installe" and reached() else []
 
 
 func dialogue(n: String) -> bool:
@@ -63,8 +63,8 @@ func act(i: Interactable) -> bool:
 				main._narrate(["Tes amis sont encore sur l'île. On ne largue pas les amarres sans eux."])
 			elif Jeu.away():
 				_ask_return()
-			elif not Jeu.open("voyages") or not main.batiments.opened("port"):
-				main._narrate([Db.dialogues.barque] if not Jeu.open("voyages") else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
+			elif not reached() or not main.batiments.opened("port"):
+				main._narrate(["La barque va jusqu'aux trois îles à ressources. Elle attend que tu aies le pied marin : reviens au niveau %d." % int(Db.cles.voyages)] if not reached() else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
 			else:
 				Son.play("ui_ouvrir", -5.0)
 				main._open_panel(_choice(false))
@@ -92,6 +92,11 @@ static func _note(id: String) -> Dictionary:
 	return Jeu.state.calendrier.get_or_add("iles", {}).get_or_add(id, {"n": 0})
 
 
+static func reached() -> bool:
+	## Les îles à ressources s'ouvrent à un niveau donné. Celui qui y est déjà allé garde le passage, quel que soit son niveau.
+	return Jeu.open("voyages") or int(Jeu.state.get("stats", {}).get("voyages", 0)) > 0
+
+
 static func free_train() -> bool:
 	return int(Jeu.state.calendrier.get("train", -1)) != Clock.day
 
@@ -102,10 +107,10 @@ func _choice(train: bool) -> ChoixPanel:
 	p.leaves = true
 	for id: String in ILES:
 		var d: Dictionary = ILES[id]
-		var ok: bool = Jeu.level() >= int(d.niv) and (free_train() if train else pearls > 0)
+		var ok: bool = reached() and (free_train() if train else pearls > 0)
 		var txt: String = d.desc
-		if Jeu.level() < int(d.niv):
-			txt = "Encore perdue dans la brume, jusqu'au niveau %d." % int(d.niv)
+		if not reached():
+			txt = "Encore perdue dans la brume, jusqu'au niveau %d." % int(Db.cles.voyages)
 		elif Jeu.state.calendrier.get("iles", {}).get(id, {}).get("secret", false):
 			txt += " Secret trouvé !"
 		p.options.append([d.nom, txt, load("res://assets/textures/carte_%s.png" % id), func() -> void: leave_for(id, train), ok])

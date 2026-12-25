@@ -2591,6 +2591,25 @@ func t_ouvrages() -> void:
 		Jeu.state.world.batiments[w] = {"b": w, "x": 0.0, "z": 0.0, "r": 0.0, "j": 0}
 
 
+func t_ouverture_des_iles() -> void:
+	## Les îles à ressources au niveau 10, la grande ville au niveau 15 ; qui y est déjà allé garde le passage.
+	check("dix, puis quinze", int(Db.cles.voyages) == 10 and Ville.open_level() == 15)
+	for l in [1, 9, 10, 14, 15, 30]:
+		Jeu.state.eclats = Jeu.threshold(l)
+		check("niveau %d : iles %s, ville %s" % [l, Voyages.reached(), Ville.reachable()], Voyages.reached() == (l >= 10) and Ville.reachable() == (l >= 15))
+	Jeu.state.eclats = Jeu.threshold(8)
+	Jeu.state.stats["voyages"] = 1
+	check("deja alle sur une ile : elle reste ouverte", Voyages.reached() and not Ville.reachable())
+	Jeu.state.eclats = Jeu.threshold(12)
+	Jeu.state["ville"] = {"n": 1}
+	check("deja alle en ville : le paquebot reste ouvert", Ville.reachable() and not Guide.waits("paquebot"))
+	Jeu.state["ville"] = {"n": 0}
+	# une quête de ville tirée avant le changement laisse sa place à une autre
+	Jeu.state.objectifs["niveau"] = [{"k": "arcade", "n": 3, "de": 0, "niv": 12, "prix": 5, "or": 5}]
+	Progres.refresh_trials()
+	check("trois quetes, aucune en ville", Progres.trials().size() == Progres.TRIALS and not Progres.trials().any(func(g: Dictionary) -> bool: return g.k in Progres.EN_VILLE))
+
+
 func t_quetes() -> void:
 	## Il y a toujours une prochaine étape, elle dit ce qu'il manque, et aucune ne bloque la suite.
 	check("d'abord, rencontrer Aubin", Quetes.todo() == ["rencontre"] and Quetes.goal().t != "")
@@ -2608,10 +2627,20 @@ func t_quetes() -> void:
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
+		if Guide.waits(s):
+			# les îles et la ville attendent un niveau : d'ici là, les quêtes de niveau montrent le chemin
+			var at := 10 if s == "voyage" else 15
+			Jeu.state.eclats = Jeu.threshold(at - 1)
+			Progres.refresh_trials()
+			check("%s attend le niveau %d" % [s, at], Guide.waits(s) and Quetes.main_one().begins_with("defi:") and "pas:" + s in Quetes.todo())
+			check("%s : le niveau manquant est dit" % s, Quetes.step_needs(s).any(func(r: Dictionary) -> bool: return r.id == "niv" and int(r.n) == at))
+			Jeu.state.eclats = Jeu.threshold(at)
+			check("%s : ouvert au niveau %d" % [s, at], not Guide.waits(s))
 		check("a l'etape %s, le jeu sait quoi dire" % s, Quetes.main_one() == "pas:" + s and Quetes.info("pas:" + s).nom != "" and Quetes.goal().get("sur", "") != "")
 		for r: Dictionary in Quetes.step_needs(s):
 			check("etape %s : besoin %s lisible" % [s, r.id], r.tex != null and r.nom != "" and int(r.n) > 0)
 		Guide.store()[s] = 1
+	Jeu.state.objectifs.erase("niveau")
 	check("aventure finie : il reste la maison et les niveaux", Quetes.main_one().begins_with("maison:") and Quetes.todo().size() >= 2)
 	for id: String in Quetes.todo():
 		var q := Quetes.info(id)
