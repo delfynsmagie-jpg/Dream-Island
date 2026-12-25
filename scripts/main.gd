@@ -285,7 +285,7 @@ func load_island() -> void:
 	get_viewport().disable_3d = calm     # rien à voir derrière le voile : tout le temps va au chargement
 	var since := Time.get_ticks_msec()
 	var step := func(k: float) -> void:
-		if mode == Mode.CHARGEMENT:
+		if not _booted:
 			voile.loading(lerpf(0.45, 0.62, k))
 		elif calm and Time.get_ticks_msec() - since > 350:
 			voile.loading(k, "On prépare l'île…")      # un passage plus long que prévu : on montre qu'il avance
@@ -549,7 +549,11 @@ func _on_setting(key: String) -> void:
 
 # --- titre et création --------------------------------------------------------------------------
 
+var _booted := false                     ## faux pendant le tout premier chargement
+
+
 func _show_title() -> void:
+	_booted = true
 	for c in layer.get_children():
 		if c is Titre:
 			layer.remove_child(c)
