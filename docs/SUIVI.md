@@ -140,9 +140,10 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Essai | Ce qui est vérifié | Dernier résultat |
 |---|---|---|
 | Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 49 000 vérifications, 0 échec |
-| Partie complète (`tests/parcours.gd`) | 60 étapes jouées avec de vrais événements tactiles, en quatre groupes, photos regardées une à une | 0 échec après corrections |
-| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige | 0 échec après corrections |
-| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Quatre émulateurs jouent chacun un groupe d'étapes, un cinquième joue à deux avec un ordinateur, un sixième touche à tout au hasard | Branche `ci-results` |
+| Partie complète (`tests/parcours.gd`) | 68 étapes jouées avec de vrais événements tactiles, en cinq groupes, photos regardées une à une. Le groupe « ville » : les deux ports, la traversée, les huit lieux, la grande roue, la tour, les jeux, les annonces, la fête, l'invitation d'un citadin, les quêtes de niveau | 0 échec après corrections |
+| Anciennes parties (`tests/reprise.gd`) | Des parties enregistrées par les versions 0.3 à 0.9.1 (solo, île commune, île créative) et des cas difficiles arrangés (maison, arbre et meubles à l'endroit du quai, joueur debout à la place de la maison du port) : niveau, piécettes, objets, bâtiments, chemins à pied, enregistrement | 48 parties reprises sans rien perdre, le 25 décembre |
+| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige ; la grande ville à trois : mêmes citadins au même endroit, même heure, cadeaux, celui qui l'anime s'en va et un autre prend la suite, deux villes ouvertes en même temps qui se rejoignent, joueur que l'on ne veut plus voir | 0 échec après corrections |
+| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Cinq émulateurs jouent chacun un groupe d'étapes, un sixième joue à deux avec un ordinateur, un septième touche à tout au hasard | Branche `ci-results` |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 | Contrôle de l'île (`tests/controle.gd`) | Chaque arbre, rocher, fleur, objet, bâtiment et trouvaille, sur plusieurs îles et plusieurs jours : rien dans l'eau, rien l'un dans l'autre, aucun feuillage dans un toit, aucun chemin bouché, tout accessible à pied | 3 013 choses regardées par île, 0 défaut le 24 décembre |
 | Partie commencée avec la 0.8.0 | Reprise dans la 0.8.1 (une partie neuve, une île pleine), magasins ajoutés, puis jeu au hasard | Réussi le 24 décembre |
@@ -166,6 +167,8 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Un arbre ou une maison pouvait manquer à l'image quand on le découvrait juste à la distance où sa version simple prend le relais (présent depuis la 0.2) | Corrigé dans la 0.10 : les deux versions se recouvrent (essai `t_deux_versions`) |
+| En revenant d'une île à plusieurs au titre, la partie solo pouvait gagner quelques piécettes toute seule | Corrigé dans la 0.10 : rien ne vit pendant que l'île se remonte |
 | Des habitants flottaient, assis dans le vide, quand leur siège avait disparu ou n'était pas encore affiché (présent dans la 0.8.0) | Corrigé dans la 0.8.1 : un habitant ne s'assoit que sur un siège réservé et présent |
 | À la mairie, le bouton ouvrait les dossiers au lieu de parler à Aubin | Corrigé dans la 0.8.1 |
 | Un bouton de fiche pouvait dépasser du bas de la fenêtre | Corrigé dans la 0.8.1 |

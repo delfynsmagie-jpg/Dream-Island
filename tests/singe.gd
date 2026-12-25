@@ -1,7 +1,7 @@
 extends "res://tests/parcours.gd"
 ## Un joueur qui touche à tout, au hasard, pendant des heures de jeu : il ouvre, ferme, ramasse, construit, voyage, change de
 ## jour. On cherche les erreurs de script, les situations sans issue et les sauvegardes abîmées. Chaque hasard se rejoue.
-## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine]
+## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine|en_ville]
 ## avec un écran : photos=8 dossier=/tmp/x prend une image toutes les huit secondes, à regarder ensuite
 ## depart=reprise continue la partie déjà enregistrée (celle d'une ancienne version, par exemple) après l'avoir comparée au fichier.
 
@@ -115,6 +115,15 @@ func _process(delta: float) -> void:
 		var o: Array = _slow.get(k, [0, 0.0])
 		_slow[k] = [o[0] + 1, maxf(o[1], ms)]
 	_tick = now
+
+
+func e_en_ville() -> void:
+	## Au hasard dans la grande ville : boutiques, jeux, grande roue, tour, fête, et le bateau du retour.
+	await e_direct()
+	Jeu.state.eclats = Jeu.threshold(14)
+	await _to_town([9.0, 14.0, 19.5, 22.0][rng.randi_range(0, 3)])
+	if rng.randf() < 0.5:
+		Clock.fixed = -1.0               # l'heure de la ville, qui avance
 
 
 func e_reprise() -> void:

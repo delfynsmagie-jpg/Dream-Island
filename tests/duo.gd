@@ -2624,6 +2624,18 @@ func hote_ville() -> void:
 	flag("geste")
 	await until("c_dit")
 	await check("Leo a parle : %s" % _see("Léo").words, await real_wait(func(): return _see("Léo").words == Partage.PHRASES[17], 6.0))
+	if DisplayServer.get_name() != "headless":
+		# avec un écran : ce que voit un joueur, et ce qu'il peut faire
+		main.cam.pitch = 0.22
+		main.cam.dist = 7.0
+		main.cam.snap()
+		await pause(0.6)
+		await shot("ville_a_trois")
+		main._open_friends()
+		await pause(0.8)
+		await shot("ville_joueurs")
+		await press_icon("fermer")
+		await wait(playing, 5.0)
 	await check("en ville, pas de texte libre", s.say(-1, "Bonjour toi") != "")
 	# un habitant à qui l'on parle s'arrête
 	var who := await until("parle")
