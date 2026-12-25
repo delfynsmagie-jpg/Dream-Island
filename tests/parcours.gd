@@ -3701,12 +3701,17 @@ func e_mission() -> void:
 	Jeu.state.friends["aubin"] = 44
 	Clock.hour = 12.0
 	main.aubin.place_for_hour()
+	_aside()
 	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.5))
 	await pause(0.6)
 	await shot("bulle_mission")
 	await check("Aubin a quelque chose a demander", Missions.status("aubin") == "propose")
-	await meet_aubin(["Je peux aider", "Compte sur moi"])
-	await wait(playing, 6.0)
+	for k in 4:
+		# il a parfois une nouvelle ou un souvenir à raconter avant : on lui reparle, comme un joueur
+		await meet_aubin(["Je peux aider", "Compte sur moi"])
+		await wait(playing, 6.0)
+		if Missions.current("aubin") == "aubin_1":
+			break
 	await check("histoire acceptee", Missions.current("aubin") == "aubin_1")
 	await check("objectif affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Aubin"))
 	for k in 3:
@@ -3714,20 +3719,29 @@ func e_mission() -> void:
 	await pause(0.3)
 	await check("histoire terminee", Missions.ready_("aubin_1"))
 	var had := Jeu.stored("hamac")
+	_aside()
 	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.5))
-	await meet_aubin(["C'est fait"])
-	await wait(playing, 6.0)
+	for k in 4:
+		await meet_aubin(["C'est fait"])
+		await wait(playing, 6.0)
+		if Missions.done().has("aubin_1"):
+			break
 	await pause(0.6)
 	await shot("mission_finie")
 	await check("recompense recue", Jeu.stored("hamac") == had + 1 and Missions.done().has("aubin_1"))
 
 
-func e_courrier() -> void:
-	## Lire une lettre, prendre son cadeau, répondre.
-	await wait(playing, 6.0)
+func _aside() -> void:
+	## Les autres villageois s'écartent : « Parler » s'adresse au plus proche, et l'on veut Aubin.
 	for w in main.folk.all:
 		if w != "aubin":
 			main.folk.all[w].force_near(Vector2(20, 14), Vector2(0, 1))
+
+
+func e_courrier() -> void:
+	## Lire une lettre, prendre son cadeau, répondre.
+	await wait(playing, 6.0)
+	_aside()
 	Courrier.deliver("aubin", "Un petit mot", "Cher Mika,\n\nLe vent sent la brioche.\n\nAubin", "pomme", 2)
 	await use("lettre")
 	await wait(func(): return main.panel is CourrierPanel, 4.0)
