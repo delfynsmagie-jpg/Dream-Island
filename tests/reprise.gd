@@ -1,22 +1,32 @@
 extends "res://tests/parcours.gd"
 ## Reprend la partie d'une ancienne version dans celle d'aujourd'hui : le niveau reste, rien ne se perd, les deux ports trouvent
 ## leur place, et l'on peut aller partout à pied. Une partie par lancement :
-## godot --headless --path . res://tests/reprise.tscn -- fichier=/chemin/partie.json
+## godot --headless --path . res://tests/reprise.tscn -- fichier=/chemin/partie.json [place=_commune|_creatif]
 
 
 func _ready() -> void:
 	var file := ""
+	var place := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("fichier="):
 			file = a.trim_prefix("fichier=")
+		elif a.begins_with("place="):
+			place = a.trim_prefix("place=")
+	if "partie_c" in file:
+		place = "_" + file.get_file().get_slice("_", 1).get_basename()      # le nom du fichier le dit déjà
 	var data: String = JSON.parse_string(FileAccess.get_file_as_string(file)).data
 	var raw := JSON.stringify({"data": data, "sum": Jeu._sum(data)})      # une partie arrangée pour l'essai est signée ici
 	var old: Dictionary = JSON.parse_string(data)
 	Jeu.erase()
-	var f := FileAccess.open(Jeu.PATH, FileAccess.WRITE)
+	Jeu.use_slot(place)
+	var f := FileAccess.open(Jeu.path(), FileAccess.WRITE)
 	f.store_string(raw)
 	f.close()
 	Jeu.has_save = Jeu.load_game()       # comme au lancement du jeu
+	if place != "":
+		Jeu.use_slot("")
+		Jeu.fresh("Mika", Avatar.default_look())
+		Jeu.save_game()
 	Settings.values.quality = 0
 	Settings.values.quality_auto = false
 	main = load("res://scenes/main.tscn").instantiate()
@@ -26,10 +36,19 @@ func _ready() -> void:
 	if b == null:
 		note("bouton « Solo » absent", false)
 	else:
-		await press_node(b)
+		if place == "":
+			await press_node(b)
+		else:
+			main.host_from_title(place)
+			var friends := func() -> bool: return is_instance_valid(main.panel) and main.panel is AmisPanel
+			await wait(friends, 90.0)
+			if friends.call():
+				main.panel.close()
 		note("la partie s'ouvre", await wait(func(): return main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open() and not main._busy, 90.0))
 		await _look(old)
 	print("REPRISE version=%s reussis=%d echecs=%d %s" % [str(old.get("version", "?")), ok, ko, file.left(60)])
+	Jeu.erase()
+	Jeu.use_slot("")
 	Jeu.erase()
 	get_tree().quit(1 if ko > 0 else 0)
 
@@ -46,7 +65,9 @@ func _look(old: Dictionary) -> void:
 	var w: Dictionary = Jeu.state.world
 	var ow: Dictionary = old.get("world", {})
 	# --- niveau
-	if int(old.version) < 7:
+	if Jeu.creative():
+		note("tout reste debloque", Jeu.level() == Jeu.LEVEL_ALL)
+	elif int(old.version) < 7:
 		var l := 1
 		while l < 30 and float(old.get("eclats", 0)) >= Jeu._short(l + 1):
 			l += 1
@@ -55,7 +76,7 @@ func _look(old: Dictionary) -> void:
 		note("eclats inchanges", int(old.eclats) == int(Jeu.state.eclats))
 	note("piecettes : %s puis %s" % [str(old.get("songes", "?")), Jeu.state.songes], int(Jeu.state.songes) >= int(old.get("songes", 0)))
 	# --- les deux ports, et rien dessous
-	note("deux ports", w.batiments.has("port") and w.batiments.has("grand_port") and int(w.get("ports", 0)) == 1)
+	note("deux ports", (w.batiments.has("port") or Jeu.creative()) and w.batiments.has("grand_port") and int(w.get("ports", 0)) == 1)
 	var under := []
 	for l: String in ["arbres", "buissons", "rochers", "fleurs", "poses"]:
 		for id: String in w[l]:
@@ -97,7 +118,7 @@ func _look(old: Dictionary) -> void:
 			note("aller a pied jusqu'a %s" % k, not way.is_empty() and way[-1].distance_to(t) < 0.6)
 	# --- la lettre d'Aubin
 	var told: Array = Jeu.state.courrier.filter(func(x: Dictionary) -> bool: return String(x.titre).contains("paquebot"))
-	note("une lettre annonce le paquebot (%d)" % told.size(), told.size() == (1 if old.get("flags", {}).get("rencontre_aubin", false) and not ow.has("ports") else 0))
+	note("une lettre annonce le paquebot (%d)" % told.size(), told.size() == (1 if old.get("flags", {}).get("rencontre_aubin", false) and not ow.has("ports") and not Jeu.creative() else 0))
 	# --- et l'on enregistre, puis relit
 	main.save()
 	var l1 := Jeu.level()
