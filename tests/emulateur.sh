@@ -2,7 +2,8 @@
 # Lance le jeu sur un émulateur Android de GitHub. Chaque émulateur joue un groupe d'étapes :
 #   histoire   la vraie APK, puis le début du jeu        voisins, village, ville, loisirs   la suite du parcours
 #   hasard     un joueur qui touche à tout pendant sept minutes, différent à chaque fabrication
-#   reseau     le multijoueur local : l'émulateur et une copie du jeu sur l'ordinateur, chacun hôte à son tour
+#   reseau     le multijoueur local : l'émulateur et une copie du jeu sur l'ordinateur, chacun hôte à son tour ;
+#              puis les deux se retrouvent en ville par internet, si le jeu connaît un serveur et qu'il est ouvert
 # Un écran vide, une erreur graphique ou une étape ratée font échouer l'essai.
 GROUPE=${1:-histoire}
 OUT=captures-emulateur
@@ -201,19 +202,19 @@ relais() {
   done
 }
 
-duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène
-  local tel=$1 ordi=$2 scene=$3 dossier=$OUT/$1_android_$3
+duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène, réglages en plus pour les deux
+  local tel=$1 ordi=$2 scene=$3 plus=$4 dossier=$OUT/$1_android_$3
   note "--- $scene : Android $tel, ordinateur $ordi"
   mkdir -p "$dossier"
   adb shell am force-stop $ESSAI
   adb shell "run-as $ESSAI rm -rf files/duo files/captures"
   rm -rf $COMMUN; mkdir -p $COMMUN
   adb logcat -c
-  if [ "$tel" = ami ]; then echo "ami $scene num=1 adresse=10.0.2.2 lent=5" | ecrire groupe.txt; else echo "hote $scene num=1 lent=5" | ecrire groupe.txt; fi
+  if [ "$tel" = ami ]; then echo "ami $scene num=1 adresse=10.0.2.2 lent=5 $plus" | ecrire groupe.txt; else echo "hote $scene num=1 lent=5 $plus" | ecrire groupe.txt; fi
   relais &
   local relai=$!
   XDG_DATA_HOME=/tmp/duo_donnees_$1_$3 timeout 1500 godot --path . --rendering-driver opengl3 --audio-driver Dummy --resolution 640x288 --max-fps 15 res://tests/duo.tscn -- \
-    role=$ordi num=1 commun=$COMMUN scene=$scene dossier=$PWD/$dossier/ordinateur lent=5 $([ "$ordi" = ami ] && echo adresse=127.0.0.1) > "$dossier/ordinateur.txt" 2>&1 &
+    role=$ordi num=1 commun=$COMMUN scene=$scene dossier=$PWD/$dossier/ordinateur lent=5 $plus $([ "$ordi" = ami ] && echo adresse=127.0.0.1) > "$dossier/ordinateur.txt" 2>&1 &
   local pc=$!
   lancer $ESSAI
   local fini=non
@@ -243,6 +244,28 @@ duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène
   grep -E "$FAUTES" "$dossier/ordinateur.txt" | head -5
 }
 
+# Le vrai serveur des rencontres. Fermé, ou arrivé au bout de sa journée gratuite, il n'empêche pas une nouvelle version : le
+# jeu se passe de lui. Ouvert, il doit marcher.
+internet() {
+  local ville accueil essai
+  ville=$(python3 -I -c 'import json; print(json.load(open("data/serveur.json"))["ville"])')
+  if [ -z "$ville" ]; then note "rencontres par internet : pas encore de serveur"; return; fi
+  accueil=$(echo "$ville" | sed 's|^ws|http|; s|/ville$|/|')
+  if ! curl -fsS --retry 3 --max-time 20 "$accueil" | grep -q '"ouvert":true'; then
+    note "rencontres par internet : serveur fermé ou absent, pas d'essai"
+    return
+  fi
+  note "--- le serveur des rencontres : $accueil"
+  for essai in 1 2; do
+    timeout 300 node serveur/essai/essai.mjs "${ville%/ville}" > /tmp/serveur.txt 2>&1
+    tail -8 /tmp/serveur.txt | cut -c1-300 | tee -a $OUT/appareil.txt
+    grep -q "^RELAIS .*echecs=0" /tmp/serveur.txt && break
+  done
+  grep -q "^RELAIS .*echecs=0" /tmp/serveur.txt || rate "le serveur des rencontres ne répond pas comme prévu"
+  # une ville à part : personne ne croise nos deux joueurs d'essai
+  duo ami hote rencontre "relais=$ville salle=$((9000 + ${GITHUB_RUN_NUMBER:-0} % 900))"
+}
+
 case $GROUPE in
   histoire) vraie_appli; parcours ;;
   reseau)
@@ -256,7 +279,8 @@ case $GROUPE in
     # au tour de l'ordinateur d'ouvrir son île : il lui faut sa porte
     adb emu redir del udp:47556 | tr -d '\r' | tail -1
     duo ami hote base
-    duo ami hote atelier ;;
+    duo ami hote atelier
+    internet ;;
   *) parcours ;;
 esac
 note "bilan : $RATES problème(s)"

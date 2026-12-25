@@ -80,6 +80,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Le Wi-Fi passe d'abord : la famille avant les inconnus. Sans réponse du serveur, la ville vit sur le Wi-Fi et l'on réessaie de moins en moins souvent.
 - Fermé au départ, ouvert par un adulte dans Famille (code famille possible). Un inconnu reçoit un signe calculé, jamais le numéro du téléphone, et seul celui qui anime la ville peut raccrocher avec quelqu'un.
 - Cinq états par seconde au plus, un par seconde quand rien ne bouge ; chaque état porte l'heure de son départ (`scripts/net/cadence.gd`) : on voit les autres marcher sans à-coups, même sur un réseau mobile capricieux.
+- À chaque fabrication, GitHub essaie le vrai serveur (`serveur/essai/essai.mjs`), puis un Android virtuel et un ordinateur s'y retrouvent dans une ville à part (scène `rencontre` de `tests/duo.gd`). Un serveur fermé ou absent n'empêche pas une nouvelle version : le jeu se passe de lui.
 
 **Progression (phase 5)**
 - Niveaux sans maximum : la courbe s'allonge (niveau 10 à 1 614 éclats, 20 à 7 286, 30 à 18 429), tout est débloqué au niveau 30, puis viennent des titres et des trophées (40, 50, 60, 80, 100). Une partie commencée avant garde son niveau et sa progression (`Jeu.lengthen`).

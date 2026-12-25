@@ -1,9 +1,13 @@
 // Essaie le relais avec de vraies connexions : npx wrangler dev --port 8787, puis node essai/essai.mjs [adresse]
+// L'adresse commence par ws:// ou wss:// et s'arrête avant « /ville ». Elle peut être celle du vrai serveur.
 import http from "node:http";
+import https from "node:https";
 const BASE = process.argv[2] ?? "ws://127.0.0.1:8787";
+const PAGE = BASE.replace("ws", "http");
+const LENT = BASE.includes("127.0.0.1") ? 1 : 3; //   par internet, on laisse aux messages le temps d'arriver
 let ok = 0, ko = 0;
 const dit = (quoi, vrai) => { vrai ? ok++ : ko++; if (!vrai) console.log("ECHEC", quoi); };
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms * LENT));
 
 class Joueur {
 	constructor(question = "p=5") {
@@ -73,9 +77,9 @@ dit(`une fausse cle ne prend la place de personne (${intrus.id})`, intrus.id > 1
 const revenu = await new Joueur(`p=5&cle=${neuf.cle}`).entre(); await attendre(200);
 dit(`la bonne cle rend la ville tout de suite (${neuf.fin}, ${revenu.id}, ${revenu.ville})`, neuf.fin === 4001 && revenu.id === 1 && revenu.ville === "5-1");
 revenu.part();
-const r = await fetch(BASE.replace("ws", "http") + "/"); const j = await r.json(); dit("la page d'accueil repond", r.status === 200 && j.ouvert === true);
-dit("une page web n'entre pas", (await fetch(BASE.replace("ws", "http") + "/ville?p=5")).status === 426);
-const site = await new Promise((r) => { const q = http.get(BASE.replace("ws", "http") + "/ville?p=5", { headers: { Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==", Origin: "https://exemple.fr" } }, (x) => r(x.statusCode)); q.on("upgrade", () => r(101)); q.on("error", () => r(0)); });
+const r = await fetch(PAGE + "/"); const j = await r.json(); dit("la page d'accueil repond", r.status === 200 && j.ouvert === true);
+dit("une page web n'entre pas", (await fetch(PAGE + "/ville?p=5")).status === 426);
+const site = await new Promise((r) => { const q = (PAGE.startsWith("https") ? https : http).get(PAGE + "/ville?p=5", { headers: { Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==", Origin: "https://exemple.fr" } }, (x) => r(x.statusCode)); q.on("upgrade", () => r(101)); q.on("error", () => r(0)); });
 dit(`ni un site (${site})`, site === 403);
 console.log(`RELAIS reussis=${ok} echecs=${ko}`);
 process.exit(ko ? 1 : 0);

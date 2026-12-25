@@ -23,6 +23,8 @@ const BIG := 46000                   ## le serveur raccroche au-delà de 48 Ko
 
 static var address := "?"            ## « wss://… » ; vide : les rencontres par internet n'existent pas
 
+static var apart := 0                ## des villes à part, pour les essais : ils ne croisent pas de vrais joueurs
+
 var ville := ""                      ## nom de la ville où l'on est, pour pouvoir l'éviter
 var sent := 0                        ## messages envoyés depuis le début : le serveur gratuit en accepte beaucoup, pas une infinité
 
@@ -46,6 +48,8 @@ static func url() -> String:
 
 static func room() -> int:
 	## Chaque version du jeu a ses villes : 0.11.2 donne 112, 1.4.0 donne 1040.
+	if apart > 0:
+		return apart
 	var p := Protocole.version().split(".")
 	return int(p[0]) * 1000 + int(p[1]) * 10 + int(p[2]) if p.size() >= 3 else 1
 
