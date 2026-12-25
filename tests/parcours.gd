@@ -4468,7 +4468,13 @@ func e_reglages() -> void:
 	Settings.set_v("multi", true)
 	var p := await _settings_tab("Famille")
 	await shot("reglages_famille")
-	await check("tout tient sur une page", p._sc.get_v_scroll_bar().max_value <= p._sc.size.y + 1.0)
+	var lock: Control = p._list.get_children().filter(func(n: Node) -> bool: return n is Bouton and "code" in n.text)[0]
+	await check("le code famille se voit sans faire defiler", p._sc.get_global_rect().encloses(lock.get_global_rect()))
+	p._sc.scroll_vertical = 4000
+	await pause(0.3)
+	await shot("reglages_famille_bas")
+	p._sc.scroll_vertical = 0
+	await pause(0.3)
 	await press_text("Protéger")
 	await _write(p, "12a4")
 	await check("un code famille a quatre chiffres", Settings.get_v("code_famille") == "")
