@@ -1,0 +1,87 @@
+name: iPhone virtuel
+
+# Ouvre la version pour navigateur dans le Safari d'un iPhone virtuel et la laisse jouer. Images et journal vont dans la branche
+# « essai-iphone-resultats ».
+on:
+  push:
+    branches: [essai-iphone]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_TEMPLATES: 4.7.2.stable
+
+jobs:
+  site:
+    name: Fabriquer le site
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Godot et le modèle pour navigateur
+        run: |
+          mkdir -p ~/g && cd ~/g
+          BASE=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_export_templates.tpz
+          curl -fsSLO $BASE/SHA512-SUMS.txt
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          D=~/.local/share/godot/export_templates/$GODOT_TEMPLATES; mkdir -p $D
+          unzip -q -j Godot_v${GODOT_VERSION}_export_templates.tpz 'templates/web_nothreads_*.zip' 'templates/version.txt' -d $D
+          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          sudo install -m 755 Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          rm -rf ~/g
+
+      - name: Importer
+        run: |
+          godot --headless --import > /dev/null 2>&1 || true
+          godot --headless --import 2>&1 | tail -2
+
+      - name: Le vrai site, puis celui qui joue tout seul
+        run: |
+          mkdir -p build/site build/essai
+          godot --headless --export-release "Navigateur" build/site/index.html 2>&1 | tail -2
+          python3 outils_web/ranger.py build/site "$(grep -oP 'config/version="\K[^"]+' project.godot)"
+          sed -i 's|run/main_scene=.*|run/main_scene="res://tests/parcours.tscn"|' project.godot
+          sed -i '/name="Navigateur"/,$ s|exclude_filter="tests/\*, |exclude_filter="|; /name="Navigateur"/,$ s|include_filter="data/\*.json, data/\*.bin"|include_filter="data/*.json, data/*.bin, tests/*.json"|' export_presets.cfg
+          godot --headless --export-debug "Navigateur" build/essai/index.html 2>&1 | tail -2
+          python3 outils_web/ranger.py build/essai essai
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sites
+          path: build/
+          include-hidden-files: true
+          retention-days: 5
+
+  iphone:
+    name: Jouer sur l'iPhone virtuel
+    needs: site
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: sites
+          path: build
+
+      - name: Jouer
+        run: bash outils_web/iphone.sh build/site build/essai
+
+      - name: Ranger les résultats
+        if: always()
+        run: |
+          mkdir -p ../r && cp -r captures-iphone ../r/ && cd ../r
+          git init -q -b essai-iphone-resultats && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "iPhone virtuel ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essai-iphone-resultats

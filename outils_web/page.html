@@ -91,6 +91,15 @@ const pomme = /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.platfor
 const enIcone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
 let moteur = null;
 
+if (location.hostname === 'localhost' && new URLSearchParams(location.search).has('essai')) {
+	// pendant un essai sur cette machine, la page raconte tout au petit serveur (outils_web/serveur_essai.py)
+	for (const n of ['log', 'warn', 'error']) {
+		const avant = console[n].bind(console);
+		console[n] = (...a) => { avant(...a); navigator.sendBeacon('journal', a.map(String).join(' ')); };
+	}
+	addEventListener('error', (e) => navigator.sendBeacon('journal', `erreur : ${e.message}`));
+}
+
 for (let k = 0; k < 40; k++) {
 	const e = document.createElement('i');
 	e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 70}%;animation-delay:-${Math.random() * 3}s;scale:${0.4 + Math.random() * 0.8}`;
