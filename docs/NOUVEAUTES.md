@@ -12,6 +12,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Plus de niveau maximum.** Monter prend plus de temps, et les quêtes suivent : trois quêtes de niveau à la fois, qui changent quand tu les réussis et grandissent avec toi. Tu gardes le niveau que tu avais.
 - **Le premier port** mène toujours aux trois îles à ressources, et sa maison est maintenant sur l'eau, contre le ponton.
 - Dans une partie déjà commencée, le quai s'installe au premier lancement. Ce qui était posé à cet endroit revient dans ta réserve.
+- Corrigé : un visiteur sur dix arrivait invisible ; un arbre ou une maison pouvait manquer à l'image à une certaine distance ; « Parler » disparaissait parfois sous le doigt.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.9.1
