@@ -121,7 +121,7 @@ func _layout() -> void:
 	_sc.size = body.size
 	for c: Control in _rows.get_children():
 		if c is Tuile:
-			c.custom_minimum_size = Vector2(body.size.x - 14.0, 104)
+			c.custom_minimum_size = Vector2(body.size.x - 14.0, maxf(104.0, (c as Tuile).needed(body.size.x - 14.0)))
 
 
 func _process(delta: float) -> void:

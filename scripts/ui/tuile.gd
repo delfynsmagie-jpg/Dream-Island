@@ -19,6 +19,13 @@ func _init(s := Vector2(400, 118), t := "", d := "", ic: Texture2D = null, c := 
 	color = c
 
 
+func needed(w: float) -> float:
+	## Hauteur qu'il faut pour tout écrire sur cette largeur : les textes peuvent être agrandis dans les réglages.
+	var room := w - (124.0 if tex else 26.0) - 18.0
+	var lines := Style.F_TEXTE.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, room, Style.ts(20), 3).y if text != "" else 0.0
+	return Style.ts(26) * 1.15 + lines + 20.0
+
+
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size).grow(-4)
 	var ink := Style.NUIT if on else Color(Style.NUIT, 0.45)

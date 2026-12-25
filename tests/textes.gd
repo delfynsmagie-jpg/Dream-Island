@@ -45,7 +45,21 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await pause(1.5)
 	Jeu.state.courrier.append({"de": "aubin", "jour": 1, "lu": false, "n": 1, "objet": "banc", "titre": "Une lettre pour toi", "texte": "Cher Mika,\nVoici un petit mot."})
+	var fun: Plaisirs = main.systems.filter(func(s: Systeme) -> bool: return s is Plaisirs)[0]
+	var crowd := func(yes: bool) -> void:
+		# deux joueurs de passage, au nom le plus long possible
+		main.share.town.on = yes
+		main.share.friends = {2: {"nom": "Maximilienne", "etat": "joue"}, 3: {"nom": "Léo", "etat": "joue"}} if yes else {}
 	var windows := {
+		"paquebot": func() -> Panneau: return main.city.departures(),
+		"mille_tiroirs": func() -> Panneau: return BoutiquePanel.new("mille_tiroirs"), "paillette": func() -> Panneau: return BoutiquePanel.new("paillette"), "casserole": func() -> Panneau: return BoutiquePanel.new("casserole"),
+		"octave": func() -> Panneau: return BoutiquePanel.new("octave"), "verriere": func() -> Panneau: return BoutiquePanel.new("verriere"),
+		"palais": func() -> Panneau: return fun._games(), "lots": func() -> Panneau: return fun._prizes(), "annonces": func() -> Panneau: return fun._board(),
+		"joueurs": func() -> Panneau: return JoueursPanel.new(main.share),
+		"joueurs_la": func() -> Panneau:
+			crowd.call(true)
+			return JoueursPanel.new(main.share),
+		"joueur": func() -> Panneau: return AmiPanel.new(main.share, 2),
 		"sac": func() -> Panneau: return SacPanel.new(), "cadeau": func() -> Panneau: return SacPanel.new(true),
 		"etabli": func() -> Panneau: return EtabliPanel.new("etabli"), "cuisine": func() -> Panneau: return EtabliPanel.new("cuisine"),
 		"boutique": func() -> Panneau: return BoutiquePanel.new("boutique"), "jardinerie": func() -> Panneau: return BoutiquePanel.new("jardinerie"),
@@ -73,6 +87,8 @@ func _ready() -> void:
 			main._open_panel(p)
 			await pause(0.7)
 			await _tabs()
+			if k == "joueur":
+				crowd.call(false)
 			for n in 4:
 				if main.panel == null:
 					break

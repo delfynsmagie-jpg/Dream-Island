@@ -68,5 +68,5 @@ func _layout() -> void:
 	var y := maxf(_note.get_combined_minimum_size().y, 70.0) + 14.0
 	_sc.position = Vector2(0, y)
 	_sc.size = Vector2(body.size.x, body.size.y - y)
-	for c: Control in _rows.get_children():
-		c.custom_minimum_size = Vector2(body.size.x - 14.0, 100)
+	for c: Tuile in _rows.get_children():
+		c.custom_minimum_size = Vector2(body.size.x - 14.0, maxf(100.0, c.needed(body.size.x - 14.0)))

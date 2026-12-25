@@ -62,4 +62,4 @@ func _layout() -> void:
 	var c := _list.columns
 	var w := (body.size.x - 14.0 - 10.0 * (c - 1)) / c
 	for t: Tuile in _list.get_children():
-		t.custom_minimum_size = Vector2(w, 116)
+		t.custom_minimum_size = Vector2(w, maxf(116.0, t.needed(w)))

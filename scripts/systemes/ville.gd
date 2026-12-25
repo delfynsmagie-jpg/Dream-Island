@@ -77,13 +77,18 @@ func act(i: Interactable) -> bool:
 			elif not reachable():
 				main._narrate(["Le paquebot pour Belle-Étoile, la grande ville. Il n'embarque que les habitués de la mer : reviens au niveau %d." % open_level()])
 			else:
-				var p := ChoixPanel.new("L'Étoile des Mers", "Le paquebot est toujours gratuit. Il fait l'aller-retour aussi souvent que tu veux.", Vector2(1000, 520))
-				p.leaves = true
-				p.options.append([NOM, "La grande ville : des boutiques, des habitants à rencontrer, la fête chaque soir. Les joueurs s'y retrouvent.", load("res://assets/textures/carte_ville.png"), go, true])
 				Son.play("ui_ouvrir", -5.0)
-				main._open_panel(p)
+				main._open_panel(departures())
 			return true
 	return false
+
+
+func departures() -> ChoixPanel:
+	## Au guichet du paquebot.
+	var p := ChoixPanel.new("L'Étoile des Mers", "Le paquebot est toujours gratuit. Il fait l'aller-retour aussi souvent que tu veux.", Vector2(1000, 520))
+	p.leaves = true
+	p.options.append([NOM, "La grande ville : des boutiques, des habitants à rencontrer, la fête chaque soir. Les joueurs s'y retrouvent.", load("res://assets/textures/carte_ville.png"), go, true])
+	return p
 
 
 func go() -> void:
