@@ -1,6 +1,22 @@
 {
  "jour": [
   [
+   "champilunes",
+   2,
+   4,
+   "Cueillir {n} champilunes",
+   7,
+   "champilune"
+  ],
+  [
+   "cristaux",
+   3,
+   5,
+   "Extraire {n} cristaux dans la grotte",
+   7,
+   "quartz"
+  ],
+  [
    "caresses",
    1,
    3,
@@ -528,6 +544,60 @@
    "miel",
    "ruche",
    24
+  ],
+  [
+   "cristaux",
+   5,
+   "Extraire {n} cristaux dans la grotte",
+   12,
+   "quartz",
+   "grotte",
+   90
+  ],
+  [
+   "champilunes",
+   4,
+   "Cueillir {n} champilunes",
+   12,
+   "champilune",
+   "grotte",
+   70
+  ],
+  [
+   "dessins",
+   1,
+   "Peindre {n} dessins",
+   7,
+   "palette",
+   "",
+   6
+  ],
+  [
+   "dessins_poses",
+   1,
+   "Mettre {n} dessins sur des objets",
+   8,
+   "pinceau",
+   "dessin",
+   10
+  ],
+  [
+   "chansons",
+   1,
+   "Apprendre {n} chansons de l'écho",
+   13,
+   "note",
+   "echo",
+   5
+  ],
+  [
+   "larmes",
+   1,
+   "Trouver {n} larmes de lune",
+   13,
+   "larme_lune",
+   "lac",
+   5
   ]
  ]
 }

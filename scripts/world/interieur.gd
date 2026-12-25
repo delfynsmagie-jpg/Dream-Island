@@ -169,6 +169,7 @@ func _shell() -> void:
 	# les poteaux de l'ouverture passent devant le joueur quand on tourne la caméra : ils laissent voir à travers
 	var frame := Modeles.objet({"couloir": 0.6})
 	frame.shader = preload("res://shaders/objet_traversant.gdshader")
+	show_drawing(drawing())
 	for i in mi.mesh.get_surface_count():
 		var sm := mi.mesh.surface_get_material(i)
 		var n := sm.resource_name if sm else ""
@@ -182,6 +183,18 @@ func look_of() -> Array:
 		var p: Dictionary = Jeu.monde.maison.pieces[piece()]
 		return [int(p.papier), int(p.sol)]
 	return [int(plan.get("papier", 0)), int(plan.get("sol", 0))]
+
+
+func drawing() -> String:
+	## Dessin du joueur répété sur les murs de cette pièce, « » s'il n'y en a pas.
+	return Motifs.clean(Jeu.monde.maison.pieces[piece()].get("dessin", "")) if editable else ""
+
+
+func show_drawing(code: String) -> void:
+	var on := code != "" and (not Jeu.guest() or Motifs.shown())
+	_wall_mat.set_shader_parameter("dessin_on", 1.0 if on else 0.0)
+	if on:
+		_wall_mat.set_shader_parameter("dessin", Motifs.texture(code))
 
 
 func show_look(wall: int, ground: int) -> void:

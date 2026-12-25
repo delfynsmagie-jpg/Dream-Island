@@ -3162,6 +3162,281 @@ func _herd(field: String) -> String:
 	return " ".join(out)
 
 
+func _cave(n: String) -> void:
+	## Passe dans une salle de la grotte, comme à travers un tunnel.
+	await wait(playing, 8.0)
+	main._go_in("grotte:" + n)
+	await wait(func(): return main.inside and main.room.lieu == "grotte:" + n and playing(), 10.0)
+
+
+func _cave_thing(kind: String, field := "", v: Variant = null) -> Interactable:
+	for c: Array in main.room.inter._cells.values():
+		for i: Interactable in c:
+			if i.kind == kind and i.enabled and (field == "" or i.data.get(field) == v):
+				return i
+	return null
+
+
+func _cave_act(i: Interactable) -> void:
+	## S'approche et agit.
+	if i == null:
+		return
+	var c := Vector2(i.pos.x, i.pos.z)
+	var at := (main.room.walk as GrotteWalk).place_of(c + Vector2(0, 0.55))
+	main.player.teleport(at, (c - at).normalized())
+	await pause(0.35)
+	main._act(i)
+	await pause(0.4)
+	await wait(playing, 9.0)
+
+
+func _cave_state(q: String) -> void:
+	## Le joueur a déjà visité un peu la grotte, avec sa lampe et sa pioche.
+	Jeu.state.eclats = Jeu.threshold(13)
+	for t: String in ["pioche", "lampe"]:
+		if not Jeu.state.outils.has(t):
+			Jeu.state.outils.append(t)
+	Jeu.state.name = q
+
+
+func hote_grotte() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	_cave_state("Mika")
+	Jeu.state.day = 5
+	Jeu.state.hour = 10.0
+	Settings.set_v("accueil", 1)
+	await _start_state()
+	await check("ile ouverte", main.share.open_island())
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var id: int = main.share.friends.keys()[0]
+	await _cave("seuil")
+	flag("la")
+	await until("entre")
+	await check("on le voit dans le vestibule", await real_wait(func(): return friend().visible and friend().lieu == "grotte:seuil", 8.0))
+	await until("regarde")
+	await check("il n'a rien ouvert, rien pris (%s, %s)" % [Cavernes.world(), Jeu.monde.pris.get("grotte", {})], Cavernes.world().is_empty() and Jeu.monde.pris.get("grotte", {}).is_empty())
+	main.share.set_right(id, 2)
+	flag("ramasser")
+	await until("ouvert")
+	await check("il a degage l'eboulis (%s)" % Cavernes.world(), await real_wait(func(): return Cavernes.opened("eboulis"), 6.0))
+	await check("chez nous aussi, le tunnel est ouvert", _cave_thing("tunnel", "vers", "galerie") != null and _cave_thing("obstacle", "porte", "eboulis") == null)
+	await until("mine")
+	await check("il a entame un cristal (%s)" % Jeu.monde.pris.get("grotte", {}), await real_wait(func(): return Cavernes.taken("seuil:c0") == 1, 6.0))
+	var had := Jeu.total("quartz") + Jeu.total("amethyste") + Jeu.total("cristal")
+	await _cave_act(_cave_thing("cristal", "key", "seuil:c0"))
+	await check("on prend le reste (%s)" % Jeu.monde.pris.get("grotte", {}), Cavernes.taken("seuil:c0") == 2 and Jeu.total("quartz") + Jeu.total("amethyste") + Jeu.total("cristal") > had)
+	await check("le cristal a disparu", _cave_thing("cristal", "key", "seuil:c0") == null)
+	flag("fini_cristal")
+	# un jeu trafiqué demande tout, de loin
+	await until("triche")
+	await pause(1.4)
+	await check("les portes trafiquees restent fermees (%s)" % Cavernes.world(), not Cavernes.opened("lune") and not Cavernes.opened("raccourci") and int(Cavernes.world().get("echo", 0)) == 0 and Cavernes.opened("eboulis"))
+	await check("les cristaux d'une autre salle aussi (%s)" % Jeu.monde.pris.get("grotte", {}), Cavernes.taken("cristaux:c0") == 0 and Cavernes.taken("lac:larme") == 0)
+	flag("vu_triche")
+	# la chanson, ensemble
+	await _cave("galerie")
+	flag("galerie")
+	await until("chante")
+	await check("il a ouvert la chambre de l'echo", await real_wait(func(): return Cavernes.opened("echo"), 8.0))
+	await check("les racines se sont ecartees chez nous", await real_wait(func(): return _cave_thing("tunnel", "vers", "secret_echo") != null, 6.0))
+	await check("la reussite compte pour l'ile (%d)" % int(Jeu.state.stats.get("chansons", 0)), await real_wait(func(): return int(Jeu.state.stats.get("chansons", 0)) == 1, 6.0))
+	flag("vu_chante")
+	# la larme : une seule pour toute l'île
+	await _cave("lac")
+	await until("larme")
+	await check("il a pris la larme du jour", await real_wait(func(): return Cavernes.taken("lac:larme") == 1, 6.0))
+	await check("il n'y en a plus ici", await real_wait(func(): return _cave_thing("larme") == null, 4.0))
+	flag("vu_larme")
+	await until("coffre")
+	await check("le coffre est ouvert pour l'ile, et son carillon dans notre reserve", await real_wait(func(): return Cavernes.opened("k_echo") and int(Jeu.stock.get("carillon_lune", 0)) == 1, 6.0))
+	flag("vu_coffre")
+	await give_digest("grotte")
+	await until("parti")
+	await wait(func(): return not main.share.company(), 12.0)
+	main.share.close()
+
+
+func ami_grotte() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1]})
+	_cave_state("Zoé")
+	var c := (await until("code", 200.0)).split("|")
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await until("la")
+	await check("on arrive au meme niveau, avec les outils de l'ile", Jeu.level() == 13 and Jeu.has_tool("lampe") and Jeu.has_tool("pioche"))
+	await _cave("seuil")
+	await check("dans le vestibule", main.room.lieu == "grotte:seuil")
+	flag("entre")
+	# se promener seulement : on regarde, on n'ouvre rien
+	await _cave_act(_cave_thing("cristal", "key", "seuil:c0"))
+	await _cave_act(_cave_thing("obstacle", "porte", "eboulis"))
+	await check("sans permission, rien ne bouge", Jeu.total("quartz") + Jeu.total("amethyste") + Jeu.total("cristal") == 0 and int(Cavernes.world().get("eboulis", 0)) == 0)
+	flag("regarde")
+	await until("ramasser")
+	await check("le droit de ramasser arrive", await real_wait(func(): return Jeu.right() == 2, 8.0))
+	await wait(playing, 5.0)
+	for k in 3:
+		await _cave_act(_cave_thing("obstacle", "porte", "eboulis"))
+	await check("l'eboulis est tombe", Cavernes.opened("eboulis"))
+	flag("ouvert")
+	await _cave_act(_cave_thing("cristal", "key", "seuil:c0"))
+	var got := Jeu.total("quartz") + Jeu.total("amethyste") + Jeu.total("cristal")
+	await check("un cristal dans le sac (%d)" % got, got >= 1 and Cavernes.taken("seuil:c0") == 1)
+	flag("mine")
+	await until("fini_cristal")
+	await check("l'hote a pris le reste : il disparait ici aussi", await real_wait(func(): return Cavernes.taken("seuil:c0") == 2 and _cave_thing("cristal", "key", "seuil:c0") == null, 8.0))
+	var M := Protocole.M
+	main.share.link.send(1, M.BATIR, {"grotte": {"lune": 1, "echo": 1, "raccourci": 1, "eboulis": 0, "p0": 3}})
+	main.share.link.send(1, M.BATIR, {"grotte": {"eboulis": null}})
+	await check("un cristal d'une autre salle est refuse", await main.share.claim("grotte", "cristaux:c0") == 0)
+	await check("la larme aussi", await main.share.claim("grotte", "lac:larme") == 0)
+	flag("triche")
+	await until("vu_triche")
+	await until("galerie")
+	await _cave("galerie")
+	await _cave_act(_cave_thing("conque"))
+	await wait(playing, 14.0)
+	var tune := Cavernes.tune_of()
+	await check("la chanson de cette ile", main.caves._heard and main.caves._tune == tune)
+	for n in tune:
+		await _cave_act(_cave_thing("cloche", "k", n))
+	await check("la chambre s'ouvre", await real_wait(func(): return Cavernes.opened("echo"), 8.0))
+	await wait(playing, 9.0)
+	flag("chante")
+	await until("vu_chante")
+	await _cave("lac")
+	await _cave_act(_cave_thing("larme"))
+	await wait(playing, 12.0)
+	await check("la larme est dans notre sac", Jeu.total("larme_lune") == 1)
+	flag("larme")
+	await until("vu_larme")
+	await _cave("secret_echo")
+	var coins := int(Jeu.state.songes)
+	await _cave_act(_cave_thing("coffre_grotte"))
+	await wait(playing, 14.0)
+	await check("un coffre ouvert, des piecettes pour nous (%d)" % (int(Jeu.state.songes) - coins), Cavernes.opened("k_echo") and int(Jeu.state.songes) - coins >= 600)
+	await check("il ne s'ouvre plus", _cave_thing("coffre_grotte") == null)
+	flag("coffre")
+	await until("vu_coffre")
+	await compare("grotte")
+	main.share.go_back()
+	flag("parti")
+
+
+func _drawn(poses: Poses, id: String) -> bool:
+	## Le dessin de cet objet est-il affiché ?
+	return poses._extra.has(id) and poses._extra[id].get_meta("dessin", "") == poses.store[id].get("m", "")
+
+
+func hote_motifs() -> void:
+	## Des dessins partagés sur une île : sur soi, sur un tapis, sur un mur.
+	var star: String = Db.motifs.modeles[0].d
+	var heart: String = Db.motifs.modeles[1].d
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "top": [Motifs.TEE, 2], "motif": heart, "motif_p": 0})
+	Jeu.state.eclats = Jeu.threshold(10)
+	Jeu.state.outfits.append(Motifs.TEE)
+	Jeu.state["motifs"] = {"liste": [{"n": "Coeur", "d": heart}, {"n": "Etoile", "d": star}], "choix": 0}
+	Jeu.state.day = 5
+	Jeu.state.hour = 10.0
+	Settings.set_v("accueil", 1)
+	Settings.set_v("dessins", true)
+	await _start_state()
+	var rug := main.outside.add({"i": "tapis_motif", "x": -21.0, "z": 9.0, "r": 0.0})
+	await check("le tapis porte notre dessin", Jeu.monde.poses[rug].m == heart and _drawn(main.outside, rug))
+	Jeu.monde.maison.pieces.salon["dessin"] = star
+	await check("ile ouverte", main.share.open_island())
+	flag("code", "%s|%d|%s" % [main.share.code, main.share.link.port, rug])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var id: int = main.share.friends.keys()[0]
+	await check("on voit son dessin sur lui", await real_wait(func(): return friend().look.get("motif", "") == Db.motifs.modeles[3].d and int(friend().look.motif_p) == 1, 12.0))
+	flag("la")
+	await until("copie")
+	await check("il n'a rien change", Jeu.monde.poses[rug].m == heart)
+	main.share.set_right(id, 3)
+	flag("construire")
+	await until("change")
+	await check("il a change le dessin du tapis", await real_wait(func(): return Jeu.monde.poses[rug].get("m", "") == Db.motifs.modeles[3].d, 8.0))
+	await check("et on le voit", await real_wait(func(): return _drawn(main.outside, rug), 4.0))
+	flag("vu_change")
+	await until("abime")
+	await pause(1.2)
+	await check("un faux dessin ne passe pas", Motifs.clean(Jeu.monde.poses[rug].get("m", "")) == "" or Jeu.monde.poses[rug].m == Db.motifs.modeles[3].d)
+	flag("vu_abime")
+	# nos parents ferment les dessins : on ne voit plus le sien
+	Settings.set_v("dessins", false)
+	flag("ferme")
+	await until("rhabille")
+	await check("reglage des parents : son dessin n'arrive plus", await real_wait(func(): return not friend().look.has("motif"), 8.0))
+	flag("fini")
+	await until("parti")
+	await wait(func(): return not main.share.company(), 12.0)
+	main.share.close()
+
+
+func ami_motifs() -> void:
+	var shroom: String = Db.motifs.modeles[3].d
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": [Motifs.TEE, 1], "motif": shroom, "motif_p": 1})
+	Jeu.state.eclats = Jeu.threshold(10)
+	Jeu.state.outfits.append(Motifs.TEE)
+	Jeu.state["motifs"] = {"liste": [{"n": "Champi", "d": shroom}], "choix": 0}
+	Settings.set_v("dessins", true)
+	var c := (await until("code", 200.0)).split("|")
+	var rug := c[2]
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await until("la")
+	var heart: String = Db.motifs.modeles[1].d
+	await check("le coeur de Mika sur son tee-shirt", await real_wait(func(): return friend().look.get("motif", "") == heart, 10.0))
+	await check("son tapis aussi", Jeu.monde.poses.has(rug) and Jeu.monde.poses[rug].get("m", "") == heart and _drawn(main.outside, rug))
+	main._go_in("maison")
+	await wait(func(): return main.inside and playing(), 10.0)
+	await check("et son mur", main.room.drawing() == Db.motifs.modeles[0].d)
+	main._go_out()
+	await wait(func(): return not main.inside and playing(), 10.0)
+	# se promener : on regarde, on garde une copie
+	var i := _pose_act(rug)
+	await reach(i)
+	main._act(i)
+	await wait(func(): return main.panel is DessinVuPanel, 4.0)
+	await check("on ne choisit pas a sa place, on regarde", main.panel is DessinVuPanel)
+	if main.panel is DessinVuPanel:
+		(main.panel as DessinVuPanel)._ok.pressed.emit()
+		await pause(0.3)
+		main._go_back()
+		await wait(playing, 5.0)
+	await check("une copie dans notre carnet", Motifs.all().size() == 2 and Motifs.all()[1].d == heart)
+	flag("copie")
+	await until("construire")
+	await check("le droit de construire arrive", await real_wait(func(): return Jeu.right() == 3, 8.0))
+	await wait(playing, 5.0)
+	i = _pose_act(rug)
+	await reach(i)
+	main._act(i)
+	await wait(func(): return main.panel is DessinsPanel, 4.0)
+	await check("maintenant, on choisit", main.panel is DessinsPanel)
+	if main.panel is DessinsPanel:
+		(main.panel as DessinsPanel).picked.emit(shroom)
+		main._go_back()
+		await wait(playing, 5.0)
+	flag("change")
+	await until("vu_change")
+	main.share.link.send(1, Protocole.M.BATIR, {"poses": {rug: Jeu.monde.poses[rug].merged({"m": "x".repeat(257)}, true)}})
+	flag("abime")
+	await until("vu_abime")
+	await until("ferme")
+	Jeu.set_look(Jeu.state.look.merged({"motif_p": 0}, true))
+	flag("rhabille")
+	await until("fini")
+	main.share.go_back()
+	flag("parti")
+
+
+func _pose_act(id: String) -> Interactable:
+	var l: Array = main.outside._acts.get(id, [])
+	return l[0] if not l.is_empty() else null
+
+
 func hote_betes() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	Jeu.state.eclats = Jeu.threshold(12)

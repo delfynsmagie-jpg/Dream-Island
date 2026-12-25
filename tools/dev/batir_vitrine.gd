@@ -2,7 +2,7 @@ extends Node
 ## Meuble « l'île terminée » : le village et ses rues (data/village.json), cinq maisons de villageois, un grand potager et du
 ## décor partout, en respectant les vraies règles de pose. Résultat : data/vitrine.json. À relancer après batir_village.
 ## godot --headless --path . res://tools/dev/batir_vitrine.tscn
-## Avec « -- ferme », garde l'île telle qu'elle est et n'ajoute que la ferme (déjà là : elle n'est pas posée deux fois).
+## Avec « -- ferme », « -- grotte » ou « -- dessins », garde l'île telle qu'elle est et n'ajoute que cela (déjà là : ce n'est pas posé deux fois).
 
 const PLAN := [
 	["chez_caramel", 53.6, -1.2, 0.0, 0], ["chez_truffe", 60.4, -0.8, 0.0, 0], ["chez_praline", -44.0, 0.4, 0.0, 0], ["chez_sirius", -37.4, 2.6, 0.0, 0], ["chez_colvert", -51.6, 4.6, 45.0, 0],
@@ -43,6 +43,22 @@ func _ready() -> void:
 		_farm()
 		_write()
 		return
+	if "dessins" in OS.get_cmdline_user_args():
+		Jeu.state.world = Db.read_json("res://data/vitrine.json")
+		Jeu._whole_numbers(Jeu.state.world)
+		_mount()
+		wm.build_grid()
+		_flags()
+		_write()
+		return
+	if "grotte" in OS.get_cmdline_user_args():
+		Jeu.state.world = Db.read_json("res://data/vitrine.json")
+		Jeu._whole_numbers(Jeu.state.world)
+		_mount()
+		wm.build_grid()
+		_cave()
+		_write()
+		return
 	_mount()
 	for p in PLAN:
 		_build(p)
@@ -54,6 +70,8 @@ func _ready() -> void:
 	_flowerbeds()
 	_house()
 	_farm()
+	_cave()
+	_flags()
 	var w: Dictionary = Jeu.state.world
 	print("VITRINE batiments=%d poses=%d fleurs=%d arbres=%d chemins=%d champs=%d" % [w.batiments.size(), w.poses.size(), w.fleurs.size(), w.arbres.size(), w.chemins.size(), w.champs.size()])
 	wm.build_grid()
@@ -325,6 +343,33 @@ func _farm() -> void:
 			var name_: String = names[s].pop_front() if not names[s].is_empty() else Ferme.fiche(s).noms[n]
 			w.betes["%s:%d" % [id, n]] = {"e": s, "c": (n * 2 + w.betes.size()) % Ferme.fiche(s).robes.size(), "n": name_, "a": 45, "j": 1, "p": 2 if s == "poule" else 4, "m": 3}
 	print("FERME %d bâtiments, %d bêtes" % [Ferme.homes().size(), w.betes.size()])
+
+
+func _flags() -> void:
+	## Quatre drapeaux à dessin là où l'on arrive, et un chevalet devant la mer.
+	if Jeu.monde.poses.values().any(func(o: Dictionary) -> bool: return o.i == "drapeau_motif"):
+		print("DRAPEAUX déjà là")
+		return
+	Jeu.state.eclats = Jeu.threshold(30)
+	for q in [["drapeau_motif", -21.6, 25.0, 0.0, 0], ["drapeau_motif", -3.6, 24.6, 0.0, 1], ["drapeau_motif", -20.2, -2.2, 0.0, 2], ["drapeau_motif", -9.4, -3.6, 0.0, 3], ["chevalet", -9.2, 27.4, 200.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 6.0)
+
+
+func _cave() -> void:
+	## L'entrée de la grotte au pied de la falaise, un petit salon de champignons devant, et la statue qui regarde la mer.
+	var w: Dictionary = Jeu.monde
+	if w.batiments.has("grotte"):
+		print("GROTTE déjà là")
+		return
+	Jeu.state.eclats = Jeu.threshold(30)
+	var at: Array = Village.PLACES.grotte
+	_build(["grotte", at[0], at[1], at[2], 0])
+	wm.build_grid()
+	_roads()
+	wm.build_grid()
+	_around("grotte", [["lampe_champi", -2.9, 3.1, 0, 0], ["lampe_champi", 2.9, 3.1, 0, 2], ["lanterne_cristal", -1.6, 3.9, 0], ["lanterne_cristal", 1.6, 3.9, 0], ["table_champi", 5.4, 4.6, 0], ["tabouret_champi", 4.5, 4.9, 70], ["tabouret_champi", 6.3, 4.9, -70, 1],
+		["grappe_cristal", -4.6, 2.6, 20], ["geode_geante", -6.0, 4.2, 25], ["carillon_lune", 7.6, 2.8, -20], ["vasque_lune", -7.6, 6.0, 0], ["colonne_grotte", 4.0, 2.4, 0]])
+	_put("statue_dragon", -14.5, 26.6, 0.0, 0, 6.0)
 
 
 func _house() -> void:

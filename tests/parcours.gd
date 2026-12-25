@@ -5,7 +5,7 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "compagnon", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"]
 
@@ -16,6 +16,7 @@ const GROUPS := {
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
+	"grotte": ["direct", "motifs", "grotte"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
@@ -1248,7 +1249,7 @@ func e_enseignes() -> void:
 	for id: String in main.batiments.nodes:
 		var b: String = main.batiments.nodes[id].b
 		var has: bool = main.batiments.nodes[id].has("enseigne")
-		if has == (b == "maison" or Db.batiments[b].get("voisin", false)):
+		if has == (b in ["maison", "grotte"] or Db.batiments[b].get("voisin", false)):
 			none.append(b)
 	await check("une enseigne par magasin, aucune sur les maisons %s" % [none], none.is_empty())
 	for v: Array in [["boutique", 11.0], ["garage", 15.0], ["mairie", 21.5]]:
@@ -1452,7 +1453,7 @@ func e_direct() -> void:
 func e_vitrine() -> void:
 	Vitrine.prepare()
 	await _start_state()
-	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 21 and main.folk.all.size() == 16)
+	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 22 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
 
@@ -3053,10 +3054,481 @@ func e_compagnon() -> void:
 	await check("les etapes du chapitre se cochent", ["adopter", "caliner", "balle", "panier", "flair"].all(func(x: String) -> bool: return Guide.store().has(x)))
 
 
+func _stroke(points: Array) -> void:
+	## Trait du doigt sur la toile, de case en case.
+	var t: Toile = (_top_panel() as DessinPanel).toile
+	var at := func(c: Vector2) -> Vector2: return t.get_global_transform() * ((c + Vector2(0.5, 0.5)) * t.size.x / 16.0)
+	touch(at.call(points[0]), true)
+	await get_tree().process_frame
+	for k in range(1, points.size()):
+		var a: Vector2 = at.call(points[k - 1])
+		var b: Vector2 = at.call(points[k])
+		move(b, b - a)
+		await get_tree().process_frame
+	touch(at.call(points[-1]), false)
+	await get_tree().process_frame
+
+
+func _top_panel() -> Panneau:
+	return main._front_panel(main.panel) if main.panel is Panneau else null
+
+
+func e_motifs() -> void:
+	## Le carnet à dessin : peindre avec le doigt, garder, porter, poser sur un tapis, un tableau, un drapeau et un mur.
+	await wait(playing, 8.0)
+	Jeu.state.erase("motifs")
+	for k: String in ["dessins", "dessins_portes", "dessins_poses", "dessins_murs"]:
+		Jeu.state.stats.erase(k)
+	Jeu.state.eclats = Jeu.threshold(7)
+	Jeu.state.songes = 5000
+	Clock.hour = 11.0
+	main.folk.place_all()
+	await check("le chapitre est ouvert", not Guide.waits("dessiner"))
+	# chez Boréal : le chevalet et le tee-shirt
+	main._enter_room_now("couture")
+	await pause(0.8)
+	var easel := _thing("dessin")
+	await check("un chevalet chez Boreal", easel != null and await _stand_by(easel))
+	await pause(0.4)
+	await shot("motifs_chevalet")
+	await act()
+	await wait(func(): return main.panel is DessinsPanel, 4.0)
+	await pause(0.6)
+	await shot("motifs_carnet_vide")
+	var book := main.panel as DessinsPanel
+	await check("le carnet est vide, quatre pages", Motifs.all().is_empty() and Motifs.places() == 4)
+	# un nouveau dessin, au doigt
+	var fresh: Case = book._list.find_child("Nouveau", true, false)
+	await press_node(fresh)
+	await wait(func(): return _top_panel() is DessinPanel, 4.0)
+	await pause(0.5)
+	var p := _top_panel() as DessinPanel
+	await press_node(p._btn.miroir)
+	await press_node(p._colors.get_child(6))
+	await _stroke([Vector2(7, 2), Vector2(2, 7), Vector2(2, 11), Vector2(5, 13), Vector2(7, 13)])
+	await check("le trait suit le doigt, en miroir", Motifs.cell(p.toile.code(), 7, 2) == 7 and Motifs.cell(p.toile.code(), 8, 2) == 7 and Motifs.cell(p.toile.code(), 2, 9) == 7 and Motifs.cell(p.toile.code(), 13, 9) == 7)
+	await press_node(p._btn.seau)
+	await press_node(p._colors.get_child(3))
+	await _stroke([Vector2(7, 8)])
+	await check("le seau remplit l'interieur seulement", Motifs.cell(p.toile.code(), 8, 8) == 4 and Motifs.cell(p.toile.code(), 0, 0) == 0)
+	await press_node(p._btn.crayon)
+	await press_node(p._colors.get_child(14))
+	await _stroke([Vector2(5, 7), Vector2(5, 8)])
+	await _stroke([Vector2(6, 11), Vector2(7, 11)])
+	await press_node(p._colors.get_child(0))
+	await _stroke([Vector2(4, 10)])
+	await pause(0.3)
+	await shot("motifs_atelier")
+	var before := p.toile.code()
+	await press_node(p._btn.corbeille)
+	await check("tout s'efface", Motifs.is_empty(p.toile.code()))
+	await press_node(p._btn.annuler)
+	await check("et tout revient", p.toile.code() == before)
+	await press_node(p._next)
+	await pause(0.3)
+	await check("une autre palette, le meme dessin", p.toile.palette == 1 and p.toile.code().substr(1) == before.substr(1))
+	await press_node(p._prev)
+	# fermer par erreur ne perd rien
+	main._go_back()
+	await wait(func(): return _top_panel() is Question, 3.0)
+	await check("on demande avant de fermer", _top_panel() is Question)
+	await press_text("Continuer")
+	await wait(func(): return _top_panel() is DessinPanel, 3.0)
+	await pause(0.5)
+	p._name.text = "Mon œuf"
+	await press_node(p._ok)
+	await wait(func(): return _top_panel() is DessinsPanel, 4.0)
+	await pause(0.5)
+	await check("le dessin est dans le carnet", Motifs.all().size() == 1 and Motifs.all()[0].n == "Mon œuf" and Motifs.all()[0].d == before and int(Jeu.state.stats.get("dessins", 0)) == 1)
+	# un modèle, puis le tee-shirt
+	var fox: Case = book._list.find_child("Modele6", true, false)
+	book._sc.ensure_control_visible(fox)
+	await pause(0.3)
+	await press_node(fox)
+	await pause(0.3)
+	await press_text("Partir de ce modèle")
+	await wait(func(): return _top_panel() is DessinPanel, 4.0)
+	await pause(0.3)
+	await press_node((_top_panel() as DessinPanel)._ok)
+	await wait(func(): return _top_panel() is DessinsPanel, 4.0)
+	await pause(0.4)
+	await check("deux dessins", Motifs.all().size() == 2)
+	await press_text("Porter")
+	await pause(0.4)
+	await check("sans tee-shirt a dessin, on dit ou le trouver", book._sub.text.contains("Boréal"))
+	await shot("motifs_carnet")
+	Jeu.state.outfits.append(Motifs.TEE)
+	await press_text("Porter")
+	await wait(func(): return _top_panel() is ChoixPanel, 4.0)
+	await pause(0.4)
+	await press_tile_in(_top_panel(), "Au milieu")
+	await wait(func(): return _top_panel() is DessinsPanel, 4.0)
+	await check("le tee-shirt porte le dessin", Jeu.state.look.top[0] == Motifs.TEE and Jeu.state.look.motif == Motifs.all()[1].d and int(Jeu.state.look.motif_p) == 0)
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	main.player.face_toward(main.cam.cam.global_position)
+	main.cam.dist = 3.2
+	await pause(0.8)
+	await shot("motifs_tee")
+	await leave_shop()
+	await wait(playing, 5.0)
+	# dehors : un drapeau et un tapis
+	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, 1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.5)
+	var flag_ := _place_out("drapeau_motif", main.player.pos2() + Vector2(1.5, -3.0))
+	var rug := _place_out("tapis_motif", main.player.pos2() + Vector2(-2.0, -3.0))
+	await check("un drapeau et un tapis se posent dehors", flag_ != "" and rug != "")
+	await check("le dernier dessin choisi s'y met tout seul", Jeu.monde.poses[flag_].m == Motifs.all()[1].d)
+	var it := _any_kind_of("dessin", rug)
+	await check("on touche le tapis", await _stand_by(it))
+	await act()
+	await wait(func(): return main.panel is DessinsPanel, 4.0)
+	await pause(0.5)
+	await press_node((main.panel as DessinsPanel)._list.find_child("Mien0", true, false))
+	await pause(0.2)
+	await shot("motifs_choix")
+	await press_text("Mettre ici")
+	await wait(playing, 5.0)
+	await check("le tapis montre le premier dessin", Jeu.monde.poses[rug].m == before and int(Jeu.state.stats.get("dessins_poses", 0)) == 1)
+	var f: Dictionary = Jeu.monde.poses[flag_]
+	await view(Vector2(f.x, f.z) + Vector2(-0.6, 1.6), 0.0, 5.0, 0.28)
+	await pause(0.8)
+	await shot("motifs_dehors")
+	# chez soi : le mur et un tableau
+	main._enter_room_now("maison:salon")
+	await pause(0.6)
+	var frame := await _place_in("tableau_motif")
+	await check("le tableau tient au mur", frame != "" and main.room.poses.store[frame].m == before)
+	main.chantier.open()
+	await wait(func(): return main.chantier.active and main.chantier.ui != null, 5.0)
+	await pause(0.5)
+	main.chantier.ui.show_tab("papier")
+	await pause(0.4)
+	await shot("motifs_papiers")
+	await press_node(main.chantier.ui._cards.get_child(0))
+	await pause(0.6)
+	var wall := main.chantier.ui.find_children("*", "DessinsPanel", true, false)
+	await check("la premiere carte ouvre le carnet", wall.size() == 1)
+	if not wall.is_empty():
+		await press_node((wall[0] as DessinsPanel)._list.find_child("Mien0", true, false))
+		await press_text("Mettre au mur")
+		await pause(0.8)
+	await check("le dessin est sur les murs", Jeu.monde.maison.pieces.salon.dessin == before and int(Jeu.state.stats.get("dessins_murs", 0)) == 1)
+	main.chantier.close()
+	await wait(playing, 6.0)
+	await pause(0.6)
+	await shot("motifs_salon")
+	await wait(func(): return Guide.store().has("mur_dessin"), 8.0)
+	await check("le chapitre est fini", Guide.store().has("fin_dessin"))
+	await leave_shop()
+
+
+func press_tile_in(p: Node, title: String) -> void:
+	for t in p.find_children("*", "Tuile", true, false):
+		if t.get_meta("id", "") == title:
+			await tap(t.get_global_transform() * (t.size * 0.5))
+			return
+	await check("trouver la tuile « %s »" % title, false)
+
+
+func _any_kind_of(kind: String, pose: String) -> Interactable:
+	for c: Array in main.inter._cells.values():
+		for i: Interactable in c:
+			if i.kind == kind and i.data.get("pose", "") == pose:
+				return i
+	return null
+
+
+func _thing(kind: String, pick := Callable()) -> Interactable:
+	## Première action de ce genre dans la pièce où l'on est.
+	for c: Array in main.room.inter._cells.values():
+		for i: Interactable in c:
+			if i.kind == kind and i.enabled and (not pick.is_valid() or pick.call(i)):
+				return i
+	return null
+
+
+func _go_to(i: Interactable, r := 0.0) -> bool:
+	## Marche jusqu'à cette chose, puis se tourne vers elle.
+	if i == null:
+		return false
+	var c := Vector2(i.pos.x, i.pos.z)
+	var at: Vector2 = i.stand if i.stand != Vector2.INF else c
+	main.player.go_to(at)
+	await wait(func(): return main.current == i and main.player.pos2().distance_to(c) < i.radius * 0.8 or main.player.path.is_empty(), 25.0)
+	main.player.stop_path()
+	main.player.face_toward(i.pos)
+	await pause(0.25)
+	if main.current != i:
+		return await _stand_by(i)
+	return true
+
+
+func _pass(to: String) -> bool:
+	## Marche jusqu'au passage vers cette salle, et le franchit.
+	var i := _thing("tunnel", func(x: Interactable) -> bool: return x.data.vers == to)
+	if i == null or not await _go_to(i):
+		return false
+	await act()
+	await wait(func(): return main._busy, 2.0)
+	await wait(playing, 8.0)
+	return main.inside and main.room.lieu == "grotte:" + to
+
+
+func _dig_way(door: String) -> bool:
+	## Donne des coups de pioche jusqu'à ce que le passage s'ouvre.
+	for k in 4:
+		var i := _thing("obstacle", func(x: Interactable) -> bool: return x.data.porte == door)
+		if i == null:
+			break
+		if not await _go_to(i):
+			return false
+		await act()
+		await pause(0.3)
+		await wait(playing, 6.0)
+	return Cavernes.opened(door)
+
+
+func e_grotte() -> void:
+	## La grotte, du casque de mineur jusqu'au nid : tout s'ouvre avec les gestes du jeu, et l'œuf éclot.
+	await wait(playing, 8.0)
+	for k: String in ["grotte"]:
+		Jeu.state.erase(k)
+		Jeu.monde.erase(k)
+		Jeu.monde.pris.erase(k)
+	Jeu.state.eclats = Jeu.threshold(11)
+	Jeu.state.outils.erase("lampe")
+	Jeu.state.bag = []
+	Clock.hour = 11.0
+	var door := main.batiments.threshold("grotte")
+	await check("l'entree est sur l'ile, reliee aux rues", door != Vector2.INF and main.walk.connected(main.batiments.threshold("maison"), door) and Voirie.near(main.world.data, Voirie.network(main.world.data, Jeu.monde), door))
+	await view(door + Vector2(0.6, 1.4), 0.0, 8.5, 0.34)
+	await pause(0.6)
+	await shot("grotte_entree")
+	var i := _any_kind("porte")
+	for c: Array in main.inter._cells.values():
+		for x: Interactable in c:
+			if x.data.get("lieu", "") == "grotte" or String(x.label).contains("grotte"):
+				i = x
+	await check("on se tient devant (%s)" % (main.current.label if main.current else "rien"), await _stand_at(i))
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	var said := await talk_through()
+	await check("niveau 11 : les pierres bouchent encore le fond", not main.inside and str(said).contains("niveau 12"))
+	Jeu.state.eclats = Jeu.threshold(12)
+	await check("niveau 12 : le chapitre s'ouvre", not Guide.waits("entrer_grotte") and Quetes.place("pas:entrer_grotte", main) == door)
+	await _stand_at(i)
+	await act()
+	await wait(func(): return main.inside and playing(), 8.0)
+	await check("on entre dans le vestibule", main.inside and main.room.lieu == "grotte:seuil" and main.caves.cave != null)
+	await pause(1.0)
+	await shot("grotte_seuil")
+	await wait(func(): return Guide.store().has("entrer_grotte"), 4.0)
+	await check("premiere etape cochee", Guide.store().has("entrer_grotte"))
+	# la fresque
+	await check("la fresque est la", await _go_to(_thing("fresque")))
+	await pause(0.5)
+	await shot("grotte_fresque")
+	await act()
+	await wait(func(): return main.panel is FresquePanel, 4.0)
+	await pause(0.5)
+	await shot("grotte_fresque_lue")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	# du quartz
+	var had := Jeu.total("quartz") + Jeu.total("amethyste") + Jeu.total("cristal")
+	for k in 6:
+		var c := _thing("cristal")
+		if c == null:
+			break
+		await _go_to(c)
+		await act()
+		await pause(0.3)
+		await wait(playing, 6.0)
+		if k == 0:
+			await shot("grotte_quartz")
+	await check("les cristaux du vestibule suffisent pour une lampe (%d quartz)" % Jeu.total("quartz"), Jeu.total("quartz") >= 2 and Jeu.total("quartz") + Jeu.total("amethyste") + Jeu.total("cristal") > had)
+	await check("ils ne repoussent pas tout de suite", _thing("cristal") == null)
+	# l'éboulis, puis le noir
+	await check("l'eboulis tombe en trois coups", await _dig_way("eboulis"))
+	await pause(0.6)
+	await shot("grotte_eboulis_ouvert")
+	var t := _thing("tunnel", func(x: Interactable) -> bool: return x.data.vers == "galerie")
+	await _go_to(t)
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	said = await talk_through()
+	await check("sans lampe, on ne va pas plus loin", main.room.lieu == "grotte:seuil" and Jeu.knows("lampe") and str(said).contains("lampe"))
+	Jeu.add_item("bois", 3, true)
+	Jeu.add_item("minerai", 2, true)
+	await wait(playing, 5.0)
+	await check("la lampe se fabrique avec ce que l'on a", Besoins.sentence(Besoins.rows({"mat": Db.recettes.lampe.mat})) == "")
+	for m: String in Db.recettes.lampe.mat:
+		Jeu.use(m, int(Db.recettes.lampe.mat[m]))
+	Jeu.state.outils.append("lampe")
+	main.caves._show_lamp()
+	await pause(0.4)
+	await shot("grotte_lampe")
+	# la galerie et l'écho
+	await check("la galerie", await _pass("galerie"))
+	await pause(0.8)
+	await shot("grotte_galerie")
+	await check("la conque", await _go_to(_thing("conque")))
+	await act()
+	await pause(2.4)
+	await shot("grotte_echo")
+	await wait(playing, 12.0)
+	var tune := Cavernes.tune_of()
+	await check("on a entendu la chanson", main.caves._heard and main.caves._tune == tune)
+	# une fausse note d'abord
+	var wrong := (tune[0] + 1) % 5
+	await _go_to(_thing("cloche", func(x: Interactable) -> bool: return int(x.data.k) == wrong))
+	await act()
+	await wait(playing, 5.0)
+	await check("une fausse note : on recommence, sans rien perdre", main.caves._at == 0 and main.caves._heard and not Cavernes.opened("echo"))
+	for n in tune:
+		var bell := _thing("cloche", func(x: Interactable) -> bool: return int(x.data.k) == n)
+		await check("cloche %d a portee" % n, await _go_to(bell))
+		await act()
+		await pause(0.3)
+		await wait(playing, 9.0)
+	await check("la chambre de l'echo est ouverte", Cavernes.opened("echo") and int(Jeu.state.stats.get("chansons", 0)) == 1)
+	await check("la chambre", await _pass("secret_echo"))
+	await pause(0.8)
+	await shot("grotte_chambre")
+	await check("le coffre", await _go_to(_thing("coffre_grotte")))
+	var coins := int(Jeu.state.songes)
+	await act()
+	await pause(1.6)
+	await shot("grotte_coffre")
+	await wait(playing, 14.0)
+	await check("un carillon et des piecettes", int(Jeu.stock.get("carillon_lune", 0)) == 1 and int(Jeu.state.songes) >= coins + 600)
+	await check("il ne s'ouvre qu'une fois", _thing("coffre_grotte") == null)
+	await check("retour a la galerie", await _pass("galerie"))
+	# le lac
+	await check("le lac", await _pass("lac"))
+	await pause(0.8)
+	await shot("grotte_lac")
+	var tear := _thing("larme")
+	await check("la larme de lune, au bout du gue", await _go_to(tear))
+	await pause(0.3)
+	await shot("grotte_larme")
+	await act()
+	await pause(0.5)
+	await wait(playing, 12.0)
+	await check("une larme de lune", Jeu.total("larme_lune") == 1 and _thing("larme") == null)
+	await check("derriere la cascade", await _pass("secret_cascade"))
+	await pause(0.8)
+	await shot("grotte_cascade")
+	await _go_to(_thing("coffre_grotte"))
+	await act()
+	await pause(1.0)
+	await wait(playing, 14.0)
+	await check("deux morceaux de la fresque", Cavernes.secrets_found() == 2)
+	await check("retour au lac", await _pass("lac"))
+	# la salle des cristaux
+	await check("la salle des cristaux", await _pass("cristaux"))
+	await pause(0.8)
+	await shot("grotte_cristaux")
+	for k in 3:
+		var turns := posmod(int(Cavernes.RIGHT[k]) - Cavernes.prisms()[k], 8)
+		var prism := _thing("prisme", func(x: Interactable) -> bool: return int(x.data.k) == k)
+		await check("prisme %d a portee" % (k + 1), await _go_to(prism))
+		for n in turns:
+			await act()
+			await pause(0.2)
+			await wait(playing, 9.0)
+		if k == 1:
+			await shot("grotte_prismes")
+	await wait(playing, 10.0)
+	await check("la porte de lune est ouverte", Cavernes.opened("lune") and int(Jeu.state.stats.get("prismes", 0)) == 1)
+	await pause(0.5)
+	await shot("grotte_porte_lune")
+	var short := _thing("obstacle", func(x: Interactable) -> bool: return x.data.porte == "raccourci")
+	await check("la pierre du raccourci", await _go_to(short))
+	await act()
+	await pause(0.5)
+	await wait(playing, 8.0)
+	await check("elle a roule", Cavernes.opened("raccourci"))
+	# de quoi réchauffer l'œuf
+	await check("le nid", await _pass("nid"))
+	await pause(0.8)
+	await shot("grotte_nid")
+	await check("l'oeuf attend", Cavernes.egg_step() == 1 and await _go_to(_thing("nid")))
+	Jeu.add_item("quartz", 4, true)
+	Jeu.add_item("champilune", 6, true)
+	for k in 3:
+		await _go_to(_thing("nid"))
+		await act()
+		await wait(func(): return main.box.is_open(), 4.0)
+		await talk_through(["Donner"])
+		await pause(0.6)
+		if k < 2:
+			await wait(playing, 6.0)
+			await check("chaleur %d" % (k + 1), Cavernes.egg_step() == k + 2)
+	await pause(2.6)
+	await shot("grotte_oeuf")
+	await wait(func(): return main.panel is CompagnonPanel, 14.0)
+	await pause(0.6)
+	await shot("grotte_dragonnet_nom")
+	var p := main.panel as CompagnonPanel
+	await check("il est ne : a nous de choisir son nom", p != null and p.gift == "dragonnet")
+	if p:
+		p._name.text = "Braise"
+		p.draft.n = "Braise"
+		await press_node(p._ok)
+	await wait(playing, 8.0)
+	await check("Braise fait partie de la famille", Compagnons.current().get("n") == "Braise" and Compagnons.current().get("e") == "dragonnet" and Cavernes.egg_step() == 5)
+	await wait(func(): return main.pets.pet != null and main.pets.pet.pos2().distance_to(main.player.pos2()) < 3.0, 5.0)
+	await pause(0.8)
+	await shot("grotte_dragonnet")
+	await check("il nous suit dans la grotte", main.pets.pet != null and main.pets.pet.bete.espece == "dragonnet" and main.pets.pet.pos2().distance_to(main.player.pos2()) < 3.0)
+	# le raccourci, la cachette, la fresque complète
+	await check("retour aux cristaux", await _pass("cristaux"))
+	await check("le raccourci mene au vestibule", await _pass("seuil"))
+	await check("la paroi fendue cede", await _dig_way("fissure"))
+	await check("la cachette", await _pass("secret_flair"))
+	await pause(0.8)
+	await shot("grotte_cachette")
+	await _go_to(_thing("coffre_grotte"))
+	await act()
+	await pause(1.0)
+	await wait(playing, 14.0)
+	await check("retour au vestibule", await _pass("seuil"))
+	await _go_to(_thing("fresque"))
+	await pause(0.6)
+	await shot("grotte_fresque_entiere")
+	await act()
+	await wait(func(): return main.panel is FresquePanel, 4.0)
+	await pause(0.5)
+	await shot("grotte_fresque_relue")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await check("la fresque est complete, et Aubin a ecrit", Jeu.flag("fresque") and Jeu.state.courrier.any(func(l: Dictionary) -> bool: return l.objet == "statue_dragon"))
+	# le plan
+	main.caves.open_plan()
+	await wait(func(): return main.panel is PlanGrottePanel, 4.0)
+	await pause(0.6)
+	await shot("grotte_plan")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await wait(func(): return Guide.store().has("eclore"), 10.0)
+	await check("le chapitre est fini", Guide.store().has("fin_grotte"))
+	# dehors
+	await check("la sortie", await _go_to(_thing("sortie")))
+	await act()
+	await wait(func(): return not main.inside and playing(), 8.0)
+	await check("dehors, devant l'entree, en plein jour", not main.inside and main.player.pos2().distance_to(door) < 1.0 and main.day.mood.is_empty() and not main.caves._lamp.visible)
+	await pause(1.0)
+	await shot("grotte_dehors")
+
+
 func e_animaux() -> void:
 	## L'île terminée a ses compagnons et sa ferme ; la page du carnet les montre tous, chacun avec ses couleurs.
 	await e_vitrine()
-	await check("trois compagnons, onze betes", Compagnons.all().size() == 3 and Ferme.store().size() == 11)
+	await check("quatre compagnons, onze betes", Compagnons.all().size() == 4 and Ferme.store().size() == 11)
 	await wait(func(): return main.pets.pet != null, 5.0)
 	await check("Biscuit nous suit", main.pets.pet != null and main.pets.pet.bete.espece == "chiot")
 	await view(Vector2(-43.5, 16.5), 0.0, 9.0, 0.4)
@@ -3072,7 +3544,7 @@ func e_animaux() -> void:
 	await pause(0.6)
 	await shot("animaux_compagnons")
 	var p := main.panel as AnimauxPanel
-	await check("trois portraits, et une place a prendre", p.entries("compagnons").size() == 4)
+	await check("quatre portraits, et une place a prendre", p.entries("compagnons").size() == 5)
 	p.choose("c:1")
 	await pause(0.4)
 	await press_text("Viens avec moi")
@@ -3933,7 +4405,7 @@ func e_createur() -> void:
 	await check("le bouton apparait, pour toujours sur ce telephone", seen.call() and Settings.get_v("createur"))
 	await shot("createur_titre")
 	await press_text("Île terminée")
-	await check("on visite l'ile terminee", await wait(playing, 90.0) and Vitrine.here() and Jeu.monde.batiments.size() == 21 and Jeu.state.name == "Mika")
+	await check("on visite l'ile terminee", await wait(playing, 90.0) and Vitrine.here() and Jeu.monde.batiments.size() == 22 and Jeu.state.name == "Mika")
 	await check("chaque porte a son chemin %s" % [Voirie.lonely(main.world.data, Jeu.monde)], Voirie.lonely(main.world.data, Jeu.monde).is_empty())
 	await pause(1.0)
 	await shot("createur_ile")

@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
 const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -38,6 +38,7 @@ var wheels: Vehicules
 var garden: Potager
 var pets: Compagnons
 var farm: Ferme
+var caves: Cavernes
 var swim: Plongee
 var free_isle: Creatif
 var chats: Causettes
@@ -240,6 +241,7 @@ func _build_systems() -> void:
 	garden = Potager.new()
 	pets = Compagnons.new()
 	farm = Ferme.new()
+	caves = Cavernes.new()
 	swim = Plongee.new()
 	free_isle = Creatif.new()
 	chats = Causettes.new()
@@ -265,7 +267,7 @@ func _build_systems() -> void:
 	var wood := Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, pets, farm, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -322,6 +324,8 @@ func load_island() -> void:
 	outside.reserved = reserved_spots()
 	if not Jeu.away() and not Jeu.monde.has("ports"):
 		harbours_news(Village.harbours(self))
+		outside.reserved = reserved_spots()
+	if not Jeu.away() and not Jeu.creative() and Village.cave(self):
 		outside.reserved = reserved_spots()
 	if not Jeu.away() and not Jeu.creative():
 		var added := Village.complete(self)
@@ -1109,6 +1113,8 @@ func _music_for(h: float) -> String:
 			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
+		if room is Grotte:
+			return "musique_grotte"
 	elif not events.here.is_empty() and player.pos2().distance_to(events.center) < (21.0 if Son.playing() == "musique_fete" else 16.0):
 		return "musique_fete"
 	if Jeu.in_town():
@@ -1137,6 +1143,8 @@ func _update_ambience(now: bool) -> void:
 	var crickets := maxf(smoothstep(19.6, 21.2, h), 1.0 - smoothstep(4.4, 5.8, h))
 	if inside:
 		var soft := {"vagues": 0.10, "oiseaux": birds * 0.16, "grillons": crickets * 0.16}
+		if room is Grotte:
+			soft = caves.sounds()
 		meteo.sounds(soft)
 		Son.ambience(soft)
 		return
@@ -1409,6 +1417,8 @@ func _act(i: Interactable) -> void:
 			_jukebox(i)
 		"pancarte":
 			_sign(i)
+		"dessin":
+			_drawing_of(i)
 		"eau":
 			_wish(i)
 		_:
@@ -1543,6 +1553,51 @@ func _sign(i: Interactable) -> void:
 	_open_panel(p)
 
 
+func open_drawings() -> void:
+	## Le carnet à dessin, depuis le carnet ou devant le chevalet de Boréal.
+	if not Motifs.reached():
+		Son.play("refus", -8.0)
+		hud.toast("Le carnet à dessin s'ouvre au niveau %d" % int(Db.cles.motifs), Style.icon("palette"))
+		return
+	Son.play("ui_ouvrir", -6.0)
+	var p := DessinsPanel.new()
+	p.main_ = self
+	_open_panel(p)
+
+
+func _drawing_of(i: Interactable) -> void:
+	## Un objet à dessin : chez soi, on choisit ce que l'on met dessus. Chez un ami qui ne nous laisse pas construire, on
+	## regarde, et l'on peut en garder une copie.
+	var from: Poses = i.data.de
+	var id: String = i.data.pose
+	if from.decor or from.room and not from.room.editable or not Motifs.reached():
+		open_drawings()
+		return
+	var rec: Dictionary = from.store.get(id, {})
+	var now := Motifs.clean(rec.get("m", ""))
+	if Jeu.guest() and Jeu.right() < Protocole.Droit.CONSTRUIRE:
+		if now == "" or not Motifs.shown():
+			hud.toast("Une étoile toute simple", Style.icon("palette"))
+			return
+		Son.play("ui_ouvrir", -6.0)
+		_open_panel(DessinVuPanel.new(now, "Le dessin %s" % Style.de(share.host_name)))
+		return
+	Son.play("ui_ouvrir", -6.0)
+	var it: Dictionary = Db.items[rec.i]
+	var p := DessinsPanel.new("%s : quel dessin ?" % it.nom, "Mettre ici", now)
+	p.main_ = self
+	p.picked.connect(func(code: String) -> void:
+		if not from.store.has(id):
+			return
+		from.store[id]["m"] = code
+		from.refresh(id)
+		Son.play("pinceau", -3.0)
+		Jeu.stat("dessins_poses")
+		share.hurry()
+		save())
+	_open_panel(p)
+
+
 func _wish(i: Interactable) -> void:
 	## Un vœu par jour, contre une piécette : la bonne étoile veille quelques minutes.
 	if int(Jeu.state.records.get("voeu", -1)) == Clock.day:
@@ -1617,9 +1672,9 @@ func celebrate(id: String, detail: String, first: bool, record := false) -> void
 	player.avatar.play_loop("idle", 0.15)
 	player.avatar.play_action("show")
 	player.avatar.set_expression("rieur", 3.0)
-	var mi := Modeles.show(id, world.objet_mat)
+	var mi := Modeles.show(id, null if it.type == "meuble" else world.objet_mat)      # un meuble garde ses couleurs
 	var bb := mi.mesh.get_aabb()
-	var s := clampf(0.56 / maxf(bb.size.length(), 0.01), 0.8, 3.2)
+	var s := clampf(0.56 / maxf(bb.size.length(), 0.01), 0.22 if it.type == "meuble" else 0.8, 3.2)      # un grand meuble se montre en modèle réduit
 	var hold := Node3D.new()
 	hold.add_child(mi)
 	mi.position = -bb.get_center() * s
@@ -1758,6 +1813,10 @@ func _on_emote(n: String) -> void:
 func _knock(lieu: String) -> void:
 	## Porte d'un bâtiment : chaque lieu a ses horaires et son habitant.
 	var b := lieu.get_slice(":", 0)
+	if b == "grotte" and not Cavernes.reached():
+		Son.play("refus", -8.0)
+		_narrate(["De grosses pierres bouchent encore le fond. Derrière, ça goutte, ça brille, et ça répète tout ce que tu dis.", "Les pierres bougeront au niveau %d." % int(Db.cles.grotte)])
+		return
 	if b != "maison":
 		var h: Array = Db.batiments[b].get("heures", [0, 24])
 		var who := Habitants.keeper(b)
@@ -1778,6 +1837,8 @@ func _go_in(lieu: String) -> void:
 		return
 	if lieu == "maison":
 		lieu = "maison:salon"
+	elif lieu == "grotte":
+		lieu = "grotte:" + Cavernes.START
 	var from := room.lieu if inside else ""
 	_busy = true
 	player.locked = true
@@ -1830,9 +1891,10 @@ func _aim_voile() -> void:
 
 func _make_room(lieu: String) -> void:
 	_drop_room()
-	room = Interieur.new()
+	room = Grotte.new() if Grotte.is_cave(lieu) else Interieur.new()
 	add_child(room)
 	room.build(lieu, player)
+	day.mood = (room as Grotte).mood() if room is Grotte else {}
 
 
 func _drop_room() -> void:
@@ -1841,6 +1903,7 @@ func _drop_room() -> void:
 			s.room_left()
 		room.queue_free()
 		room = null
+		day.mood = {}
 
 
 func _enter_room_now(lieu: String, from := "") -> void:
@@ -2010,6 +2073,9 @@ func _open_map(mark := []) -> void:
 	## mark : [nom, position, icône] d'un endroit à montrer.
 	if mode != Mode.JEU or _busy:
 		return
+	if inside and room is Grotte and mark.is_empty():
+		caves.open_plan()                # sous terre, c'est le plan de la grotte qui sert
+		return
 	var p := CartePanel.new()
 	var L := data.layout
 	if data.town():
@@ -2077,6 +2143,9 @@ func open_page(what: String) -> void:
 			return
 		"animaux":
 			open_animals()
+			return
+		"dessins":
+			open_drawings()
 			return
 		"histoires", "objectifs", "succes":
 			p = HistoiresPanel.new(what)
@@ -2744,12 +2813,21 @@ func _exit_tree() -> void:
 	WalkMap.settle()
 
 
+func _front_panel(p: Panneau) -> Panneau:
+	## Une fenêtre peut en ouvrir une autre : le retour ferme d'abord celle de devant.
+	for k in range(p.get_child_count() - 1, -1, -1):
+		var c := p.get_child(k)
+		if c is Panneau and c._want:
+			return _front_panel(c)
+	return p
+
+
 func _go_back() -> void:
 	## Bouton retour d'Android : ferme la fenêtre ouverte, sinon ouvre les réglages ou propose de quitter.
 	for i in range(layer.get_child_count() - 1, -1, -1):
 		var c := layer.get_child(i)
 		if c is Panneau and c._want:
-			c.close()
+			_front_panel(c).close()
 			return
 	if photo.active:
 		photo.close()

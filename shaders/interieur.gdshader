@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 #include "res://shaders/soft_light.gdshaderinc"
+#include "res://shaders/dessin.gdshaderinc"
 // Murs et sols des pieces : papiers peints et revetements calcules, donc nets a toute distance.
 uniform bool plancher = false;
 uniform int genre = 0;
@@ -10,6 +11,9 @@ uniform vec4 couleur_b : source_color = vec4(0.95, 0.86, 0.80, 1.0);
 uniform vec4 motif : source_color = vec4(1.0, 0.86, 0.60, 1.0);
 uniform vec4 bois_a : source_color = vec4(0.84, 0.62, 0.44, 1.0);
 uniform vec4 bois_b : source_color = vec4(0.73, 0.50, 0.34, 1.0);
+
+uniform sampler2D dessin : filter_linear_mipmap, repeat_enable;
+uniform float dessin_on = 0.0;          // 1 : un dessin du joueur se repete sur le mur
 
 varying vec2 uvm;
 
@@ -219,7 +223,12 @@ void fragment() {
 			col = mix(bois_a.rgb, vec3(1.0, 0.95, 0.88), 0.62) * (0.96 + 0.05 * hash(vec2(floor(x), 1.0)));
 			col *= mix(0.80, 1.0, smoothstep(0.002, 0.010 + px, j));
 		} else {
-			col = mur(uvm, px);
+			if (dessin_on > 0.5) {
+				vec4 d = dessin_net(dessin, vec2(uvm.x, -uvm.y) / 0.46, 1.0);
+				col = mix(couleur_a.rgb, d.rgb, d.a);
+			} else {
+				col = mur(uvm, px);
+			}
 		}
 		// assombrit doucement vers le plafond et le sol
 		col *= mix(0.84, 1.0, smoothstep(0.0, 0.22, uvm.y)) * mix(1.0, 0.86, smoothstep(1.9, 2.7, uvm.y));

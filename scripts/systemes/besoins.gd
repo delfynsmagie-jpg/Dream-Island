@@ -10,6 +10,7 @@ const NOMS := {
 	"argile": ["motte d'argile", "mottes d'argile"], "minerai": ["minerai", "minerais"], "cristal": ["cristal de rêve", "cristaux de rêve"],
 	"poussiere_etoile": ["poussière d'étoile", "poussières d'étoile"], "songes": ["piécette", "piécettes"], "engrais": ["engrais", "engrais"],
 	"flocon": ["flocon", "flocons"], "coquillage_nacre": ["coquillage de nacre", "coquillages de nacre"], "champignon": ["champignon", "champignons"],
+	"quartz": ["quartz rose", "quartz roses"], "amethyste": ["améthyste", "améthystes"], "champilune": ["champilune", "champilunes"], "larme_lune": ["larme de lune", "larmes de lune"],
 	"@poisson": ["poisson au choix", "poissons au choix"], "@fruit": ["fruit au choix", "fruits au choix"], "@fleur": ["fleur au choix", "fleurs au choix"], "@legume": ["légume au choix", "légumes au choix"], "@insecte": ["insecte au choix", "insectes au choix"],
 }
 const SORTES := {"@poisson": "poisson", "@fruit": "pomme", "@fleur": "fleur", "@legume": "graine", "@insecte": "insecte"}
@@ -125,6 +126,12 @@ static func where(id: String) -> String:
 			return "au poulailler, chaque matin"
 		"laine":
 			return "tonds un mouton de ta bergerie"
+		"quartz", "amethyste":
+			return "dans la grotte, au pied de la falaise, à la pioche" + ("" if id == "quartz" else ". Surtout dans la salle des cristaux") if Cavernes.reached() else "sous l'île. On en saura plus au niveau %d" % int(Db.cles.grotte)
+		"champilune":
+			return "dans la grotte : ils poussent au pied des parois, et brillent" if Cavernes.reached() else "sous l'île. On en saura plus au niveau %d" % int(Db.cles.grotte)
+		"larme_lune":
+			return "sur l'îlot du lac, dans la grotte : une seule par jour"
 		"miel":
 			return "à la ruche, surtout s'il y a des fleurs autour"
 		"@fruit":

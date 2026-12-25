@@ -219,7 +219,10 @@ func _apply_skinned_slot(slot: String) -> void:
 		return
 	var mi: MeshInstance3D = _skinned[it.mesh]
 	mi.visible = true
-	mi.material_override = cloth_material(it, int(v[1]))
+	var m := cloth_material(it, int(v[1]))
+	if v[0] == Motifs.TEE:
+		Motifs.wear(m, look)
+	mi.material_override = m
 
 
 var _back: MeshInstance3D           ## accessoire rigide porté dans le dos (ailes)

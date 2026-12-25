@@ -6,6 +6,7 @@ signal adopted
 
 var rank := -1                       ## compagnon que l'on modifie, ou -1 pour en adopter un
 var draft := {}                      ## {e, p, v, c, n}
+var gift := ""                       ## espèce d'un petit qui vient de naître : on ne choisit pas qui, seulement son nom et ses couleurs
 
 var _view: SubViewportContainer
 var _vp: SubViewport
@@ -21,16 +22,17 @@ var _t := 0.0
 var _mood := 2.0
 
 
-func _init(which := -1) -> void:
+func _init(which := -1, born := "") -> void:
 	rank = which
-	super("Un compagnon pour toi" if which < 0 else "L'allure %s" % Style.de(String(Compagnons.all()[which].n)), Vector2(1240, 690))
+	gift = born
+	super("Il vient de naître !" if born != "" else "Un compagnon pour toi" if which < 0 else "L'allure %s" % Style.de(String(Compagnons.all()[which].n)), Vector2(1240, 690))
 	if which >= 0:
 		draft = Compagnons.all()[which].duplicate()
 	else:
 		var kinds := Compagnons.open_kinds()
 		var taken := Compagnons.all().map(func(p: Dictionary) -> String: return p.n)
 		var free: Array = Db.betes.noms.filter(func(n: String) -> bool: return n not in taken)
-		draft = {"e": kinds[0] if not kinds.is_empty() else "chiot", "n": free.pick_random() if not free.is_empty() else "Biscuit"}
+		draft = {"e": born if born != "" else kinds[0] if not kinds.is_empty() else "chiot", "n": free.pick_random() if not free.is_empty() else "Biscuit"}
 		_natural()
 
 
@@ -89,8 +91,8 @@ func _build() -> void:
 	_note.mouse_filter = MOUSE_FILTER_IGNORE
 	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	body.add_child(_note)
-	var cost := Compagnons.price() if rank < 0 else 0
-	_ok = Bouton.pill("Garder" if rank >= 0 else ("L'adopter" if cost == 0 else "L'adopter : %s" % Besoins.coins(cost)), Style.CORAIL, "patte" if rank < 0 else "valider", 28)
+	var cost := Compagnons.price() if rank < 0 and gift == "" else 0
+	_ok = Bouton.pill("Garder" if rank >= 0 else ("Bienvenue !" if gift != "" else "L'adopter" if cost == 0 else "L'adopter : %s" % Besoins.coins(cost)), Style.CORAIL, "patte" if rank < 0 else "valider", 28)
 	_ok.name = "Ok"
 	_ok.silent = true
 	_ok.pressed.connect(_finish)
@@ -104,7 +106,7 @@ func _fill() -> void:
 		_list.remove_child(c)
 		c.queue_free()
 	_name_row(Db.betes.noms)
-	if rank < 0:
+	if rank < 0 and gift == "":
 		_head("Qui veux-tu ?")
 		var f := _flow()
 		for k: String in Compagnons.open_kinds():
@@ -118,7 +120,7 @@ func _fill() -> void:
 				_fill()
 				_show_beast())
 			f.add_child(c)
-	_swatches("Son pelage", Db.betes.pelages, "p")
+	_swatches(("Ses écailles" if draft.e == "dragonnet" else "Son pelage"), Db.betes.pelages, "p")
 	_swatches("Son ventre et ses pattes", Db.betes.ventres, "v")
 	_swatches("Son collier", Db.betes.colliers, "c")
 
@@ -239,7 +241,9 @@ func _layout() -> void:
 
 func _finish() -> void:
 	var why := Compagnons.name_error(String(draft.n))
-	if why == "" and rank < 0:
+	if why == "" and gift != "":
+		why = Compagnons.welcome_gift(gift, int(draft.p), int(draft.v), int(draft.c), draft.n)
+	elif why == "" and rank < 0:
 		why = Compagnons.adopt(draft.e, int(draft.p), int(draft.v), int(draft.c), draft.n)
 	if why != "":
 		Son.play("refus", -6.0)

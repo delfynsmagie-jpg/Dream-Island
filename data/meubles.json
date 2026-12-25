@@ -3982,41 +3982,69 @@
    "cat": "deco",
    "lieu": "partout",
    "style": "",
-   "glb": "petit",
+   "glb": "motifs",
    "taille": [
-    0.56,
-    0.59
+    0.85,
+    0.72
    ],
-   "h": 1.14,
-   "prix": 130,
-   "niv": 4,
+   "h": 1.35,
+   "prix": 520,
+   "niv": 7,
    "recette": {
-    "bois": 3,
-    "fibre": 2
+    "bois": 6,
+    "fibre": 3
    },
+   "desc": "La toile est blanche. C'est le moment le plus impressionnant.",
    "var": [
     [
-     "#E58A72",
-     "#C79A6B",
-     "#FFD35C"
+     "#5BA7D9",
+     "#FFF6E4",
+     "#FFE3A0"
     ],
     [
-     "#7FA9C9",
-     "#A87B55",
-     "#FFF1D6"
+     "#E9806E",
+     "#FFF6E4",
+     "#FFE0C8"
     ],
     [
-     "#8DB87A",
-     "#E6C9A0",
-     "#FF8D78"
+     "#6CC9AD",
+     "#FFF6E4",
+     "#FFF0B8"
     ],
     [
-     "#B9A5EE",
-     "#8A6248",
-     "#FFE08A"
+     "#8F7EE6",
+     "#FBF3FF",
+     "#FFD98A"
+    ],
+    [
+     "#F2B24B",
+     "#FFF8EA",
+     "#F9808C"
+    ],
+    [
+     "#5E5A78",
+     "#F6F2FA",
+     "#C9C2E6"
     ]
    ],
-   "desc": "Un coucher de soleil pas tout à fait sec."
+   "action": "dessin",
+   "dessin": {
+    "o": [
+     0,
+     0.8905,
+     0.0665
+    ],
+    "t": [
+     0.64,
+     0.64
+    ],
+    "sens": "face",
+    "inc": -9
+   },
+   "boite": [
+    0.3,
+    0.26
+   ]
   },
   "cheminee": {
    "nom": "Cheminée",
@@ -15040,6 +15068,1057 @@
     2.4,
     "#ffd48a"
    ]
+  },
+  "lampe_champi": {
+   "nom": "Lampadaire champilune",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.05,
+    1.02
+   ],
+   "h": 1.81,
+   "prix": 520,
+   "niv": 12,
+   "recette": {
+    "champilune": 4,
+    "bois": 2
+   },
+   "desc": "On l'arrose un peu, il éclaire beaucoup.",
+   "var": [
+    [
+     "#3FB6C8",
+     "#E6DCF2",
+     "#C8FFF6"
+    ],
+    [
+     "#E07AA8",
+     "#F1E4EE",
+     "#FFE6F2"
+    ],
+    [
+     "#8E7BE6",
+     "#E9E2F6",
+     "#F0E4FF"
+    ],
+    [
+     "#5FBE84",
+     "#EEF0DE",
+     "#E2FFD8"
+    ],
+    [
+     "#F0A04A",
+     "#F4E6D2",
+     "#FFF0C0"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.2,
+   "lum": [
+    0.05,
+    1.2,
+    0.35,
+    1.2,
+    5.0,
+    "#a8f0ff"
+   ],
+   "jour": 1
+  },
+  "tabouret_champi": {
+   "nom": "Tabouret champilune",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    0.56,
+    0.57
+   ],
+   "h": 0.52,
+   "prix": 180,
+   "niv": 12,
+   "recette": {
+    "champilune": 2,
+    "bois": 1
+   },
+   "desc": "Il s'enfonce à peine, et soupire de bonheur.",
+   "var": [
+    [
+     "#3FB6C8",
+     "#E6DCF2",
+     "#C8FFF6"
+    ],
+    [
+     "#E07AA8",
+     "#F1E4EE",
+     "#FFE6F2"
+    ],
+    [
+     "#8E7BE6",
+     "#E9E2F6",
+     "#F0E4FF"
+    ],
+    [
+     "#5FBE84",
+     "#EEF0DE",
+     "#E2FFD8"
+    ],
+    [
+     "#F0A04A",
+     "#F4E6D2",
+     "#FFF0C0"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.26,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.27
+    ]
+   ]
+  },
+  "table_champi": {
+   "nom": "Table champilune",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.14,
+    1.15
+   ],
+   "h": 0.53,
+   "prix": 420,
+   "niv": 13,
+   "recette": {
+    "champilune": 4,
+    "bois": 4
+   },
+   "desc": "Aucun de ses pieds n'est bancal : elle n'en a qu'un.",
+   "var": [
+    [
+     "#3FB6C8",
+     "#E6DCF2",
+     "#C8FFF6"
+    ],
+    [
+     "#E07AA8",
+     "#F1E4EE",
+     "#FFE6F2"
+    ],
+    [
+     "#8E7BE6",
+     "#E9E2F6",
+     "#F0E4FF"
+    ],
+    [
+     "#5FBE84",
+     "#EEF0DE",
+     "#E2FFD8"
+    ],
+    [
+     "#F0A04A",
+     "#F4E6D2",
+     "#FFF0C0"
+    ]
+   ],
+   "rond": true,
+   "surface": 0.528
+  },
+  "grappe_cristal": {
+   "nom": "Bouquet de cristaux",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    0.81,
+    0.78
+   ],
+   "h": 0.71,
+   "prix": 380,
+   "niv": 12,
+   "recette": {
+    "quartz": 4,
+    "caillou": 2
+   },
+   "desc": "Il ne fane jamais. C'est son seul défaut, d'après Brume.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.33,
+   "lum": [
+    0,
+    0.5,
+    0.3,
+    0.6,
+    3.0,
+    "#bfe0ff"
+   ]
+  },
+  "lanterne_cristal": {
+   "nom": "Lanterne de cristal",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    0.26,
+    0.26
+   ],
+   "h": 0.5,
+   "prix": 240,
+   "niv": 12,
+   "recette": {
+    "quartz": 2,
+    "minerai": 1
+   },
+   "desc": "Sa flamme ne brûle pas, ne souffle pas, et ne ronfle pas.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "petit": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.2,
+    0,
+    1.0,
+    4.2,
+    "#d8ecff"
+   ]
+  },
+  "colonne_grotte": {
+   "nom": "Colonne de la grotte",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    0.98,
+    0.84
+   ],
+   "h": 1.98,
+   "prix": 360,
+   "niv": 12,
+   "recette": {
+    "caillou": 8,
+    "argile": 3,
+    "quartz": 1
+   },
+   "desc": "Le haut et le bas ont mis mille ans à se rejoindre.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.36,
+   "lum": [
+    0.2,
+    0.8,
+    0.2,
+    0.5,
+    2.8,
+    "#bfe0ff"
+   ]
+  },
+  "tapis_mousse": {
+   "nom": "Tapis de mousse",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    2.1,
+    1.51
+   ],
+   "h": 0.19,
+   "prix": 260,
+   "niv": 12,
+   "recette": {
+    "champilune": 2,
+    "fibre": 6
+   },
+   "desc": "Doux, frais, et un tout petit peu vivant.",
+   "var": [
+    [
+     "#6FA85E",
+     "#4F8A54",
+     "#8FE8DC"
+    ],
+    [
+     "#8FA85A",
+     "#6E8A46",
+     "#FFC4E0"
+    ],
+    [
+     "#5E9A8A",
+     "#457A70",
+     "#FFE39A"
+    ]
+   ],
+   "plat": true
+  },
+  "guirlande_lune": {
+   "nom": "Guirlande de la grotte",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.57,
+    0.25
+   ],
+   "h": 0.31,
+   "prix": 340,
+   "niv": 13,
+   "recette": {
+    "champilune": 2,
+    "quartz": 2,
+    "fibre": 3
+   },
+   "desc": "Elle s'allume quand on éteint. Par esprit de contradiction.",
+   "var": [
+    [
+     "#3FB6C8",
+     "#E6DCF2",
+     "#C8FFF6"
+    ],
+    [
+     "#E07AA8",
+     "#F1E4EE",
+     "#FFE6F2"
+    ],
+    [
+     "#8E7BE6",
+     "#E9E2F6",
+     "#F0E4FF"
+    ],
+    [
+     "#5FBE84",
+     "#EEF0DE",
+     "#E2FFD8"
+    ],
+    [
+     "#F0A04A",
+     "#F4E6D2",
+     "#FFF0C0"
+    ]
+   ],
+   "lum": [
+    0,
+    0.15,
+    0.2,
+    0.7,
+    3.2,
+    "#c8f4ff"
+   ]
+  },
+  "fauteuil_cristal": {
+   "nom": "Fauteuil de cristal",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    0.91,
+    0.95
+   ],
+   "h": 0.93,
+   "prix": 900,
+   "niv": 14,
+   "recette": {
+    "amethyste": 4,
+    "quartz": 2,
+    "fibre": 4
+   },
+   "desc": "Un trône, si personne ne regarde.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "assise": [
+    [
+     0,
+     0.06,
+     0,
+     0.3
+    ]
+   ],
+   "lum": [
+    0,
+    0.6,
+    0.1,
+    0.4,
+    2.6,
+    "#d8c8ff"
+   ]
+  },
+  "arche_cristal": {
+   "nom": "Arche de cristal",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    2.53,
+    0.76
+   ],
+   "h": 1.87,
+   "prix": 1400,
+   "niv": 14,
+   "recette": {
+    "amethyste": 6,
+    "quartz": 4,
+    "caillou": 6
+   },
+   "desc": "Le matin, elle peint l'herbe de toutes les couleurs.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "arche": 0.6,
+   "lum": [
+    0,
+    1.5,
+    0.2,
+    0.9,
+    4.4,
+    "#d8c8ff"
+   ]
+  },
+  "bassin_lune": {
+   "nom": "Bassin de lune",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    2.07,
+    2.05
+   ],
+   "h": 0.86,
+   "prix": 1600,
+   "niv": 15,
+   "recette": {
+    "champilune": 4,
+    "quartz": 4,
+    "caillou": 14
+   },
+   "desc": "Les étoiles y prennent des bains de pieds.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.92,
+   "son": "riviere",
+   "lum": [
+    0,
+    0.5,
+    0,
+    0.9,
+    4.2,
+    "#a8e4ff"
+   ]
+  },
+  "lit_cristal": {
+   "nom": "Lit de cristal",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.36,
+    1.98
+   ],
+   "h": 1.16,
+   "prix": 1800,
+   "niv": 15,
+   "recette": {
+    "amethyste": 6,
+    "quartz": 4,
+    "fibre": 8
+   },
+   "desc": "On y dort en couleurs.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "action": "lit",
+   "lit": 0.4,
+   "lum": [
+    0,
+    0.9,
+    -0.7,
+    0.5,
+    2.8,
+    "#d8c8ff"
+   ]
+  },
+  "geode_geante": {
+   "nom": "Géode géante",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.25,
+    1.14
+   ],
+   "h": 1.06,
+   "prix": 0,
+   "niv": 12,
+   "recette": {},
+   "desc": "Dehors, un caillou. Dedans, une nuit d'août.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "exclu": true,
+   "lum": [
+    0,
+    0.6,
+    0.4,
+    0.9,
+    3.6,
+    "#d8c8ff"
+   ]
+  },
+  "carillon_lune": {
+   "nom": "Carillon champilune",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.4,
+    0.7
+   ],
+   "h": 1.61,
+   "prix": 0,
+   "niv": 12,
+   "recette": {},
+   "desc": "Il connaît une chanson de quatre notes. Toi aussi, maintenant.",
+   "var": [
+    [
+     "#3FB6C8",
+     "#E6DCF2",
+     "#C8FFF6"
+    ],
+    [
+     "#E07AA8",
+     "#F1E4EE",
+     "#FFE6F2"
+    ],
+    [
+     "#8E7BE6",
+     "#E9E2F6",
+     "#F0E4FF"
+    ],
+    [
+     "#5FBE84",
+     "#EEF0DE",
+     "#E2FFD8"
+    ],
+    [
+     "#F0A04A",
+     "#F4E6D2",
+     "#FFF0C0"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.34,
+   "lum": [
+    0,
+    1.2,
+    0.2,
+    0.6,
+    3.4,
+    "#c8f4ff"
+   ]
+  },
+  "vasque_lune": {
+   "nom": "Vasque au clair de lune",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.07,
+    1.08
+   ],
+   "h": 0.91,
+   "prix": 0,
+   "niv": 12,
+   "recette": {},
+   "desc": "Même en plein midi, elle se souvient d'hier soir.",
+   "var": [
+    [
+     "#6E8FF0",
+     "#8A80A6",
+     "#BFE8FF"
+    ],
+    [
+     "#E98CC0",
+     "#9A86A8",
+     "#FFE0F2"
+    ],
+    [
+     "#8E6BE0",
+     "#6E648E",
+     "#E2CEFF"
+    ],
+    [
+     "#4FC4B8",
+     "#7E93A0",
+     "#C8FFF2"
+    ],
+    [
+     "#F0A85A",
+     "#9A7E78",
+     "#FFEFC0"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.5,
+   "lum": [
+    0,
+    1.0,
+    0,
+    0.9,
+    3.8,
+    "#e0ecff"
+   ]
+  },
+  "statue_dragon": {
+   "nom": "Statue de la bête endormie",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "grotte",
+   "taille": [
+    1.44,
+    1.32
+   ],
+   "h": 0.65,
+   "prix": 0,
+   "niv": 12,
+   "recette": {},
+   "desc": "Si tu poses l'oreille, elle ronronne. Ou c'est le vent.",
+   "var": [
+    [
+     "#8E86B8",
+     "#C6BFCB",
+     "#FFD98A"
+    ],
+    [
+     "#7FB39A",
+     "#CFC6BA",
+     "#FFE3A0"
+    ],
+    [
+     "#C99A8E",
+     "#D9CFC6",
+     "#FFE08A"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.74
+  },
+  "tapis_motif": {
+   "nom": "Tapis à dessin",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "partout",
+   "style": "",
+   "glb": "motifs",
+   "taille": [
+    1.9,
+    1.9
+   ],
+   "h": 0.02,
+   "prix": 480,
+   "niv": 7,
+   "recette": {
+    "fibre": 10
+   },
+   "desc": "On marche dessus. L'artiste a donné son accord.",
+   "var": [
+    [
+     "#5BA7D9",
+     "#FFF6E4",
+     "#FFE3A0"
+    ],
+    [
+     "#E9806E",
+     "#FFF6E4",
+     "#FFE0C8"
+    ],
+    [
+     "#6CC9AD",
+     "#FFF6E4",
+     "#FFF0B8"
+    ],
+    [
+     "#8F7EE6",
+     "#FBF3FF",
+     "#FFD98A"
+    ],
+    [
+     "#F2B24B",
+     "#FFF8EA",
+     "#F9808C"
+    ],
+    [
+     "#5E5A78",
+     "#F6F2FA",
+     "#C9C2E6"
+    ]
+   ],
+   "plat": true,
+   "action": "dessin",
+   "dessin": {
+    "o": [
+     0,
+     0.0232,
+     0
+    ],
+    "t": [
+     1.66,
+     1.66
+    ],
+    "sens": "sol"
+   }
+  },
+  "tableau_motif": {
+   "nom": "Tableau à dessin",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "motifs",
+   "taille": [
+    0.94,
+    0.18
+   ],
+   "h": 0.5,
+   "prix": 360,
+   "niv": 7,
+   "recette": {
+    "bois": 3,
+    "fibre": 2
+   },
+   "desc": "Même un gribouillis a l'air sérieux, dans un cadre.",
+   "var": [
+    [
+     "#B98A5E",
+     "#FFF6E4",
+     "#F2C46A"
+    ],
+    [
+     "#7A5138",
+     "#FFF6E4",
+     "#E9806E"
+    ],
+    [
+     "#F3E9DA",
+     "#FFFDF8",
+     "#8CC4F4"
+    ],
+    [
+     "#5E5A78",
+     "#FBF3FF",
+     "#FFD98A"
+    ],
+    [
+     "#6CA68A",
+     "#FFF8EA",
+     "#FFE3A0"
+    ]
+   ],
+   "action": "dessin",
+   "dessin": {
+    "o": [
+     0,
+     0,
+     0.0265
+    ],
+    "t": [
+     0.755,
+     0.755
+    ],
+    "sens": "face"
+   }
+  },
+  "drapeau_motif": {
+   "nom": "Drapeau à dessin",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "motifs",
+   "taille": [
+    0.36,
+    0.36
+   ],
+   "h": 2.97,
+   "prix": 640,
+   "niv": 8,
+   "recette": {
+    "bois": 5,
+    "fibre": 6,
+    "caillou": 3
+   },
+   "desc": "Il dit à tout le monde : ici, c'est chez toi.",
+   "var": [
+    [
+     "#E9806E",
+     "#B9B0C8",
+     "#FFD166"
+    ],
+    [
+     "#5BA7D9",
+     "#B9B0C8",
+     "#FFF3D6"
+    ],
+    [
+     "#6CC9AD",
+     "#C4BBAE",
+     "#FFD98A"
+    ],
+    [
+     "#8F7EE6",
+     "#B9B0C8",
+     "#FFB9CF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.14,
+   "action": "dessin",
+   "dessin": {
+    "o": [
+     0.575,
+     2.15,
+     0
+    ],
+    "t": [
+     1.0,
+     1.0
+    ],
+    "sens": "drapeau"
+   }
   }
  },
  "rythme": 2

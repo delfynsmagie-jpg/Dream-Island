@@ -5,7 +5,7 @@ const DIR := "res://assets/audio/%s.ogg"
 const TRACKS := [
 	["musique_titre", "Le rêve flottant"], ["musique_matin", "La rosée"], ["musique_jour", "Matin sur l'île"], ["musique_ete", "Sieste au soleil"], ["musique_automne", "Valse des feuilles"], ["musique_hiver", "Premiers flocons"],
 	["musique_soir", "Dernier rayon"], ["musique_nuit", "Lampions du soir"], ["musique_pluie", "Gouttes au carreau"], ["musique_boutique", "Clochette à la porte"], ["musique_musee", "Pas feutrés"], ["musique_cafe", "Le goûter"],
-	["musique_fete", "Ronde sur la place"], ["musique_course", "À toutes jambes"], ["musique_reve", "Harpe de brume"],
+	["musique_fete", "Ronde sur la place"], ["musique_course", "À toutes jambes"], ["musique_reve", "Harpe de brume"], ["musique_grotte", "Gouttes et échos"],
 	["musique_ville", "Le boulevard des chapeaux"], ["musique_ville_nuit", "Fenêtres allumées"], ["musique_ville_fete", "La nuit danse"],
 ]
 ## airs joués sans pause ; les autres laissent respirer l'île entre deux passages

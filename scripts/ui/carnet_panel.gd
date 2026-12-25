@@ -6,7 +6,7 @@ signal go(what: String)
 
 const PAGES := [
 	["quetes", "Quêtes", "drapeau", "#6cc9ad"], ["carte", "Carte", "carte", "#4fb3a5"], ["histoires", "Histoires", "quete", "#ff8d78"], ["objectifs", "Idées du jour", "valider", "#8cc4f4"], ["potager", "Mon potager", "graine", "#6fb36b"], ["succes", "Succès", "medaille", "#f2b33d"],
-	["animaux", "Mes animaux", "patte", "#f0806e"], ["collections", "Collections", "etoile", "#8f7ee6"], ["recettes", "Recettes", "marteau", "#c9763a"], ["calendrier", "Calendrier", "calendrier", "#f79ab5"], ["habitants", "Habitants", "tete", "#e8683c"],
+	["animaux", "Mes animaux", "patte", "#f0806e"], ["dessins", "Mes dessins", "palette", "#5aa9c9"], ["collections", "Collections", "etoile", "#8f7ee6"], ["recettes", "Recettes", "marteau", "#c9763a"], ["calendrier", "Calendrier", "calendrier", "#f79ab5"], ["habitants", "Habitants", "tete", "#e8683c"],
 	["profil", "Profil", "profil", "#5fb98a"], ["amis", "Amis", "amis", "#6b9be6"], ["photo", "Photo", "camera", "#a57ad8"], ["reglages", "Réglages", "reglages", "#8a86a6"],
 ]
 
@@ -26,7 +26,7 @@ func _build() -> void:
 	_grid.add_theme_constant_override("v_separation", 12)
 	body.add_child(_grid)
 	for p: Array in PAGES:
-		if p[0] in closed_pages:
+		if p[0] in closed_pages or p[0] == "dessins" and not Motifs.reached():
 			continue
 		var t := Tuile.new(Vector2(200, 140), p[1], "", Style.icon(p[2]), Color(p[3]))
 		t.wide = false
@@ -43,7 +43,7 @@ func _layout() -> void:
 	if _grid == null:
 		return
 	var n := _grid.get_child_count()
-	var cols := 4 if n <= 12 else 5
+	var cols := 4 if n <= 12 or n == 16 else 5
 	var rows := ceili(n / float(cols))
 	_grid.columns = cols
 	_grid.position = Vector2.ZERO

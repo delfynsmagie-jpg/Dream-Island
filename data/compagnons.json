@@ -248,6 +248,68 @@
      5
     ]
    ]
+  },
+  "dragonnet": {
+   "nom": "Dragonnet",
+   "genre": "m",
+   "cle": "grotte",
+   "cadeau": true,
+   "cri": "ronron",
+   "desc": "Il a dormi cent ans dans son œuf. Ça fait cent ans de câlins à rattraper.",
+   "robe": [
+    13,
+    1,
+    0
+   ],
+   "aime": [
+    "biscuit_os",
+    "champilune",
+    "risotto_lune",
+    "brochette_lune",
+    "tomate"
+   ],
+   "mange": [
+    "plat",
+    "plante",
+    "legume"
+   ],
+   "trouve": [
+    [
+     "quartz",
+     5,
+     0
+    ],
+    [
+     "minerai",
+     4,
+     0
+    ],
+    [
+     "champilune",
+     4,
+     0
+    ],
+    [
+     "amethyste",
+     3,
+     1
+    ],
+    [
+     "poussiere_etoile",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     3
+    ],
+    [
+     "larme_lune",
+     1,
+     5
+    ]
+   ]
   }
  },
  "pelages": [

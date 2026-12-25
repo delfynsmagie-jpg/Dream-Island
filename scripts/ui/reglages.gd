@@ -181,6 +181,8 @@ func _family() -> void:
 	_guarded("Multijoueur local", "multi")
 	_guarded("Messages écrits entre amis", "ecrire")
 	_text("Un filtre de mots veille. Sans eux, il reste les phrases toutes faites.")
+	_guarded("Dessins des amis", "dessins")
+	_text("Sur leurs tee-shirts et leurs objets, sur une île. Jamais en ville.")
 	_guarded("Rencontres dans la grande ville", "ville_multi")
 	_text("Même Wi-Fi, phrases toutes faites. À fermer sur un Wi-Fi public.")
 	if Relais.url() != "" and Settings.get_v("ville_multi"):

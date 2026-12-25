@@ -101,7 +101,7 @@ def cloth_uv(m, arms=True, legs=False):
             an = np.arctan2(*ctr(q))
             while an - a0 > np.pi: an -= 2 * np.pi
             while an - a0 < -np.pi: an += 2 * np.pi
-            vv = (np.dot(q - o, ax) + 0.45) if p in (1, 2) else q[1]
+            vv = (np.dot(q - o, ax) + 2.45) if p in (1, 2) else q[1]          # les manches, loin de la poitrine : un dessin ne s'y pose pas
             key = (vi, p, round(an, 4))
             if key not in cache:
                 cache[key] = len(SRC); SRC.append(vi); U.append((an * r, vv))

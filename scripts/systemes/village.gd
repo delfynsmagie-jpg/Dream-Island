@@ -9,7 +9,7 @@ const PLACES := {
 	"mairie": [-2.5, -2.75, 0.0], "jardinerie": [-16.4, 8.7, 0.0], "boutique": [-4.4, 8.7, 0.0], "couture": [-16.6, 18.8, 0.0], "cafe": [-4.4, 18.8, 0.0],
 	"port": [Places.HUT.x, Places.HUT.y, 270.0], "atelier": [-27.4, 0.0, 22.5], "salle_fetes": [28.6, 0.0, 0.0], "loisirs": [36.9, 0.0, 0.0], "garage": [45.0, -2.2, 0.0],
 	"kiosque": [44.0, 6.0, 0.0], "musee": [25.6, 12.2, 0.0], "bibliotheque": [34.6, 12.9, 0.0], "gare": [14.0, -28.6, 0.0],
-	"grand_port": [-31.6, 32.1, 0.0],
+	"grand_port": [-31.6, 32.1, 0.0], "grotte": [-13.5, -13.1, 0.0],
 }
 const A_L_EAU := ["port", "grand_port"]      ## les deux ports sont bâtis sur l'eau : leur place ne se discute pas
 const PLAN := 2                      ## numéro du plan du village ; « 1 » dans une partie commencée avant les rues, « 0 » : à ranger
@@ -205,6 +205,19 @@ static func complete(main: Main) -> int:
 		if Habitants.state(who) != "installe" and w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == b):
 			Jeu.state.habitants[who] = {"etat": "installe", "jour": Clock.day}
 	return n
+
+
+static func cave(main: Main) -> bool:
+	## 0.13 : l'entrée de la grotte se montre au pied de la falaise, ou au plus près si la place est prise. Une île créative la
+	## garde dans son catalogue : le joueur la pose où il veut.
+	var w: Dictionary = Jeu.state.world
+	if w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == "grotte") or not _place(main, w, "grotte"):
+		return false
+	main.walk.build_grid()
+	if Voirie.wanted():
+		Voirie.refresh(main, w)
+		_clear(main, w)
+	return true
 
 
 static func harbours(main: Main) -> int:

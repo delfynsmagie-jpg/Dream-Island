@@ -36,7 +36,9 @@
   "compagnon5": 24,
   "ferme": 6,
   "moutons": 8,
-  "ruches": 11
+  "ruches": 11,
+  "grotte": 12,
+  "motifs": 7
  },
  "liste": [
   {
@@ -130,6 +132,10 @@
     {
      "i": "perle",
      "t": "Les perles de rêve, à l'établi : gardes-en une pour les îles du petit port, au niveau 10"
+    },
+    {
+     "i": "palette",
+     "t": "Le carnet à dessin : peins tes motifs, puis mets-les sur un tee-shirt, un tapis, un mur ou un drapeau"
     }
    ]
   },
@@ -173,6 +179,10 @@
     {
      "i": "perle",
      "t": "Plus de poussière d'étoile, la nuit"
+    },
+    {
+     "i": "palette",
+     "t": "Deux pages de plus dans le carnet à dessin, et la palette Forêt"
     }
    ]
   },
@@ -193,6 +203,10 @@
    "titre": "Lecteur du soir",
    "gains": [
     {
+     "i": "grotte",
+     "t": "La Grotte des échos, au pied de la falaise : prends ta pioche"
+    },
+    {
      "i": "style",
      "t": "Le style de luxe"
     }
@@ -208,6 +222,10 @@
     {
      "i": "patte",
      "t": "Une place pour un troisième compagnon"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Bord de mer, pour tes dessins"
     }
    ]
   },
@@ -217,6 +235,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "Huit pages dans le carnet à dessin"
     }
    ]
   },
@@ -253,6 +275,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Bonbons, pour tes dessins"
     }
    ]
   },
@@ -275,6 +301,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "Douze pages dans le carnet à dessin, et la palette Automne"
     }
    ]
   },
@@ -284,6 +314,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Nuit étoilée, et le modèle de la lune"
     }
    ]
   },
@@ -293,6 +327,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Volcan, pour tes dessins"
     }
    ]
   },
@@ -302,6 +340,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Glacier, pour tes dessins"
     }
    ]
   },
@@ -315,6 +357,10 @@
     {
      "i": "patte",
      "t": "Une place pour un cinquième compagnon"
+    },
+    {
+     "i": "palette",
+     "t": "Seize pages dans le carnet à dessin"
     }
    ]
   },
@@ -324,6 +370,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Épices, pour tes dessins"
     }
    ]
   },
@@ -333,6 +383,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Jardin, pour tes dessins"
     }
    ]
   },
@@ -342,6 +396,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Crépuscule, pour tes dessins"
     }
    ]
   },
@@ -351,6 +409,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Minéral, pour tes dessins"
     }
    ]
   },
@@ -360,6 +422,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "palette",
+     "t": "La palette Or et ombre, la dernière"
     }
    ]
   },

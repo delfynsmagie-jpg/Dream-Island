@@ -1515,5 +1515,112 @@
    "patience",
    360
   ]
+ },
+ "quartz": {
+  "nom": "Quartz rose",
+  "type": "matiere",
+  "valeur": 48,
+  "mesh": "quartz",
+  "glb": "grotte_sac",
+  "desc": "Il reste tiède longtemps, comme une main qu'on vient de lâcher.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "amethyste": {
+  "nom": "Améthyste",
+  "type": "matiere",
+  "valeur": 75,
+  "mesh": "amethyste",
+  "glb": "grotte_sac",
+  "desc": "Un petit bout de soir qui a durci.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "champilune": {
+  "nom": "Champilune",
+  "type": "plante",
+  "valeur": 34,
+  "mesh": "champilune",
+  "glb": "grotte_sac",
+  "desc": "Il brille pour lui tout seul, et ça lui suffit.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "larme_lune": {
+  "nom": "Larme de lune",
+  "type": "magie",
+  "valeur": 160,
+  "mesh": "larme_lune",
+  "glb": "grotte_sac",
+  "desc": "La lune a tellement ri qu'elle en a pleuré.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "lampe": {
+  "nom": "Lampe d'explorateur",
+  "type": "outil",
+  "valeur": 40,
+  "mesh": "lampe",
+  "glb": "grotte_sac",
+  "desc": "Un cristal dedans, une anse dehors, et le noir devient poli.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "veloute_lune": {
+  "nom": "Velouté de champilune",
+  "type": "plat",
+  "valeur": 190,
+  "mesh": "veloute_lune",
+  "glb": "grotte_sac",
+  "desc": "On le mange à la lumière du bol.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   240
+  ]
+ },
+ "brochette_lune": {
+  "nom": "Brochettes de lune",
+  "type": "plat",
+  "valeur": 205,
+  "mesh": "brochette_lune",
+  "glb": "grotte_sac",
+  "desc": "Un champilune, un légume, un champilune. On ne triche pas.",
+  "genre": "f",
+  "mangeable": true,
+  "pluriel": true,
+  "effet": [
+   "pied_leger",
+   300
+  ]
+ },
+ "risotto_lune": {
+  "nom": "Risotto du mineur",
+  "type": "plat",
+  "valeur": 250,
+  "mesh": "risotto_lune",
+  "glb": "grotte_sac",
+  "desc": "Vingt minutes à tourner la cuillère. L'écho compte pour toi.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   300
+  ]
+ },
+ "sirop_lune": {
+  "nom": "Sirop de lune",
+  "type": "plat",
+  "valeur": 380,
+  "mesh": "sirop_lune",
+  "glb": "grotte_sac",
+  "desc": "Une gorgée, et l'on y voit la nuit comme en plein rêve.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   480
+  ]
  }
 }

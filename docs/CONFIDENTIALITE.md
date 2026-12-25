@@ -13,13 +13,13 @@ Si la sauvegarde d'Android est activée, ton téléphone peut copier ta partie d
 
 ## Multijoueur local
 
-Quand tu joues avec des amis, les téléphones se parlent directement, par le même Wi-Fi ou un partage de connexion. Ils s'échangent le prénom choisi, l'apparence du personnage et de son compagnon, les déplacements, ce qui est construit ou ramassé, et les messages. Rien ne passe par internet et rien n'est conservé ailleurs que sur ces téléphones. Chaque téléphone retient le numéro tiré au hasard et le prénom des amis rencontrés, pour les reconnaître ou les bloquer.
+Quand tu joues avec des amis, les téléphones se parlent directement, par le même Wi-Fi ou un partage de connexion. Ils s'échangent le prénom choisi, l'apparence du personnage et de son compagnon, les déplacements, ce qui est construit ou ramassé, les dessins portés ou posés, et les messages. Rien ne passe par internet et rien n'est conservé ailleurs que sur ces téléphones. Chaque téléphone retient le numéro tiré au hasard et le prénom des amis rencontrés, pour les reconnaître ou les bloquer.
 
-Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits passent par un filtre de mots et peuvent être coupés dans Réglages, Famille. Un parent peut aussi y fermer tout le multijoueur, avec un code.
+Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits passent par un filtre de mots et peuvent être coupés dans Réglages, Famille. Les dessins des amis s'y cachent aussi. Un parent peut y fermer tout le multijoueur, avec un code.
 
 ## La grande ville
 
-À Belle-Étoile, les joueurs reliés au même Wi-Fi se retrouvent sans code. Leurs téléphones s'échangent directement le prénom choisi, l'apparence du personnage et de son compagnon, ses déplacements, des phrases toutes faites et les cadeaux acceptés. On n'y écrit pas de message libre, et personne n'y voit ni ne touche l'île d'un autre. Un joueur peut choisir de ne plus voir quelqu'un, et ces rencontres se coupent dans Réglages, Famille.
+À Belle-Étoile, les joueurs reliés au même Wi-Fi se retrouvent sans code. Leurs téléphones s'échangent directement le prénom choisi, l'apparence du personnage et de son compagnon, ses déplacements, des phrases toutes faites et les cadeaux acceptés. On n'y écrit pas de message libre, un dessin fait par un joueur n'y est jamais envoyé ni montré, et personne n'y voit ni ne touche l'île d'un autre. Un joueur peut choisir de ne plus voir quelqu'un, et ces rencontres se coupent dans Réglages, Famille.
 
 ### Par internet, seulement si un adulte l'a permis
 

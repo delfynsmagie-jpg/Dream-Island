@@ -1,7 +1,7 @@
 extends "res://tests/parcours.gd"
 ## Un joueur qui touche à tout, au hasard, pendant des heures de jeu : il ouvre, ferme, ramasse, construit, voyage, change de
 ## jour. On cherche les erreurs de script, les situations sans issue et les sauvegardes abîmées. Chaque hasard se rejoue.
-## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine|en_ville]
+## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine|en_ville|souterrain]
 ## avec un écran : photos=8 dossier=/tmp/x prend une image toutes les huit secondes, à regarder ensuite
 ## depart=reprise continue la partie déjà enregistrée (celle d'une ancienne version, par exemple) après l'avoir comparée au fichier.
 
@@ -100,6 +100,17 @@ func _ready() -> void:
 	log_line("PARCOURS_FINI")
 	await get_tree().create_timer(0.5).timeout
 	get_tree().quit(1 if ko > 0 else 0)
+
+
+func e_souterrain() -> void:
+	## Le joueur au hasard lâché dans la grotte, avec sa lampe et de quoi réchauffer l'œuf.
+	await e_direct()
+	Jeu.state.eclats = Jeu.threshold(14)
+	Jeu.state.outils.append("lampe")
+	for x: Array in [["quartz", 9], ["champilune", 12], ["larme_lune", 2], ["bois", 20]]:
+		Jeu.add_item(x[0], x[1], true)
+	main._enter_room_now("grotte:seuil")
+	await pause(0.5)
 
 
 var _clock := 0.0
@@ -347,7 +358,11 @@ func go_somewhere() -> void:
 	var p := Vector2(w.nearest_free(at))
 	if p.x > 9000.0:
 		return
-	if main.inside:
+	if main.inside and main.room is Grotte:
+		var here := (w as GrotteWalk).place_of(Vector2(i.pos.x, i.pos.z))
+		main.player.teleport(here, (Vector2(i.pos.x, i.pos.z) - here).normalized() if here.distance_to(Vector2(i.pos.x, i.pos.z)) > 0.05 else Vector2(0, 1))
+		await pause(0.3)
+	elif main.inside:
 		main.player.go_to(at)
 		await pause(1.2)
 	else:

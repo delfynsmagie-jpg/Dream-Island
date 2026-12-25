@@ -9,7 +9,7 @@ const MAX_ROOM := 120
 const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
 	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
-	"trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1],
+	"trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "dessin": ["Choisir le dessin", "palette", 1],
 }
 
 static var _mat: ShaderMaterial
@@ -313,6 +313,15 @@ func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void
 		m.set_meta("roue", (Vector3.UP if t.size() > 4 and t[4] == "y" else Vector3.BACK) * (float(t[5]) if t.size() > 5 else 0.9))
 		add_child(m)
 		_extra[id] = m
+	elif it.has("dessin"):
+		# le dessin choisi, sinon une étoile ; chez un ami, seulement si le réglage des parents le permet
+		var code := Motifs.clean(p.get("m", ""))
+		if code == "" or Jeu.guest() and not Motifs.shown():
+			code = Db.motifs.modeles[0].d
+		var m := Motifs.quad(p.i, int(p.get("v", 0)), code)
+		m.transform = tr * m.transform
+		add_child(m)
+		_extra[id] = m
 	elif it.has("flamme") and not p.get("off", false):
 		var m := flame_node()
 		m.position = tr * Vector3(it.flamme[0], it.flamme[1], it.flamme[2])
@@ -365,6 +374,8 @@ func refresh(id: String) -> void:
 func add(rec: Dictionary) -> String:
 	## Inscrit et affiche un nouvel objet.
 	var id := Monde.numero(Jeu.monde)
+	if Db.items[rec.i].has("dessin") and not rec.has("m") and not Motifs.all().is_empty():
+		rec["m"] = Motifs.code_now()         # le dernier dessin choisi s'y met tout seul
 	store[id] = rec
 	put(id)
 	changed.emit()
@@ -596,7 +607,7 @@ func _process(delta: float) -> void:
 		if m.has_meta("roue"):
 			var turn: Vector3 = m.get_meta("roue")
 			m.rotate_object_local(turn.normalized(), delta * turn.length())
-		else:
+		elif m.has_meta("k"):
 			var k: float = m.get_meta("k")
 			m.scale = Vector3(1.0 + sin(_t * 9.0) * 0.06, 1.0 + sin(_t * 12.7) * 0.10 + sin(_t * 7.3) * 0.06, 1.0 + cos(_t * 8.1) * 0.06) * k
 			m.rotation.y = _t * 1.7

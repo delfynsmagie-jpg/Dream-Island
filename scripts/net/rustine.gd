@@ -4,9 +4,9 @@ extends RefCounted
 ## seules les différences voyagent, quel que soit le système qui a modifié l'île (chantier, potager, nouveau jour…).
 ## Une rustine : { section : { clé : valeur, ou null si l'élément a disparu } }.
 
-const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs", "betes"]
+const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs", "betes", "grotte"]
 const CELLS := ["chemins", "relief", "eau"]
-const MARKS := ["fleurs", "fruits", "bois", "rochers", "buissons"]     ## ramassage du jour : élément -> nombre
+const MARKS := ["fleurs", "fruits", "bois", "rochers", "buissons", "grotte"]     ## ramassage du jour : élément -> nombre
 const SLOTS := ["rivage", "trouvailles", "champignons", "fouilles", "plongee"]    ## ramassage du jour : liste d'emplacements
 const KINDS := {"arbres": ["pommier", "cerisier", "sapin", "palmier", "poirier", "oranger", "pecher", "citronnier"], "buissons": ["buisson", "buisson_baies", "buisson_fleuri"], "rochers": ["rocher1", "rocher2", "rocher3"]}
 const SIZE_MAX := 24000              ## éléments dans une rustine
@@ -36,6 +36,8 @@ static func view(w: Dictionary, section: String) -> Dictionary:
 		for k: String in w.maison.pieces:
 			out["papier:" + k] = int(w.maison.pieces[k].get("papier", 0))
 			out["sol:" + k] = int(w.maison.pieces[k].get("sol", 0))
+			if w.maison.pieces[k].has("dessin"):
+				out["dessin:" + k] = String(w.maison.pieces[k].dessin)
 		return out
 	var tag := section.get_slice(":", 0)
 	var k := section.get_slice(":", 1)
@@ -60,6 +62,9 @@ static func write(w: Dictionary, section: String, key: String, value: Variant) -
 			w.maison.niveau = int(value)
 			return
 		var p: Dictionary = w.maison.pieces.get_or_add(key.get_slice(":", 1), {"papier": 0, "sol": 0, "poses": {}})
+		if tag == "dessin":
+			p["dessin"] = Motifs.clean(value)
+			return
 		p[tag] = int(value) if value != null else 0
 		return
 	var d: Dictionary
@@ -253,8 +258,12 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 		if c.size() != 2 or not c[0].is_valid_int() or not c[1].is_valid_int() or int(c[0]) < 0 or int(c[1]) < 0 or int(c[0]) > 320 or int(c[1]) > 320 or not (v is int or v is float):
 			return null
 		return Protocole.num(v, 0, 63) if s == "chemins" else Protocole.num(v, -900, 1500)
+	if s == "maison" and k.begins_with("dessin:"):
+		return Motifs.clean(v) if Plans.PIECES.has(k.get_slice(":", 1)) else null
 	if s == "maison":
 		return Protocole.num(v, 0, 63) if k.get_slice(":", 0) in ["papier", "sol"] and Plans.PIECES.has(k.get_slice(":", 1)) else null
+	if s == "grotte":
+		return Protocole.num(v, 0, 9) if k in ["p0", "p1", "p2"] or Cavernes.DOORS.has(k) or k in Cavernes.CHESTS.values() else null
 	if not v is Dictionary:
 		return null
 	if s == "champs":
@@ -315,5 +324,7 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 			o["pret"] = Protocole.num(v.pret, 1, 1 << 30, 1)      # objet prêté pendant un concours
 		if v.has("txt"):
 			o["txt"] = Protocole.text(v.txt, 80)
+		if Db.items[v.i].has("dessin") and Motifs.clean(v.get("m")) != "":
+			o["m"] = String(v.m)
 		return o
 	return null

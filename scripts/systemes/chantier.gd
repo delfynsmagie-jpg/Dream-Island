@@ -479,10 +479,20 @@ func _dress() -> void:
 			_node.material_override = Modeles.tinted(ghost.item, ghost.v)
 			if Potager.is_plot(ghost.item):
 				Potager.dress(_node, ghost.item, ghost.get("id", ""))
+			if Db.items[ghost.item].has("dessin"):
+				# celui qui était déjà dessus, sinon le dernier choisi dans le carnet
+				var rec: Dictionary = poses().store.get(ghost.get("id", ""), {})
+				var code := Motifs.clean(rec.get("m", ""))
+				_node.add_child(Motifs.quad(ghost.item, ghost.v, code if code != "" else Motifs.code_now()))
 		"batiment":
 			var b: String = ghost.item
 			_node.mesh = Modeles.mesh("maison", "maison") if b == "maison" else Modeles.mesh("bat_" + b, b)
 			_node.material_override = Batiments.material(b, ghost.v, false)
+			if b == "grotte":
+				var rock := MeshInstance3D.new()
+				rock.mesh = Modeles.mesh("bat_grotte", "grotte_roche")
+				rock.material_override = Batiments._cliff_rock()
+				_node.add_child(rock)
 		"pont":
 			_node.mesh = Modeles.mesh("terrain", ghost.item)
 			_node.material_override = main.world.objet_mat

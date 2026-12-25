@@ -529,5 +529,104 @@
   "n": 15,
   "songes": 600,
   "titre": "Ami des abeilles"
+ },
+ "dessin_1": {
+  "nom": "Premier coup de pinceau",
+  "desc": "Garder un dessin dans son carnet.",
+  "icone": "palette",
+  "mesure": "stat:dessins",
+  "n": 1,
+  "songes": 120,
+  "titre": ""
+ },
+ "dessin_2": {
+  "nom": "Carnet bien rempli",
+  "desc": "Peindre 12 dessins.",
+  "icone": "crayon",
+  "mesure": "stat:dessins",
+  "n": 12,
+  "songes": 700,
+  "titre": "Artiste de l'île"
+ },
+ "dessin_3": {
+  "nom": "Signé de ta main",
+  "desc": "Mettre 10 dessins sur des objets.",
+  "icone": "pinceau",
+  "mesure": "stat:dessins_poses",
+  "n": 10,
+  "songes": 500,
+  "titre": ""
+ },
+ "grotte_1": {
+  "nom": "Casque vissé",
+  "desc": "Entrer dans la Grotte des échos.",
+  "icone": "grotte",
+  "mesure": "stat:salles_grotte",
+  "n": 1,
+  "songes": 150,
+  "titre": ""
+ },
+ "grotte_2": {
+  "nom": "Plus un seul coin sombre",
+  "desc": "Découvrir les huit salles de la grotte, secrets compris.",
+  "icone": "ampoule",
+  "mesure": "stat:salles_grotte",
+  "n": 8,
+  "songes": 900,
+  "titre": "Spéléologue rêveur"
+ },
+ "cristal_1": {
+  "nom": "Petits éclats",
+  "desc": "Extraire 40 cristaux dans la grotte.",
+  "icone": "cristal",
+  "mesure": "stat:cristaux",
+  "n": 40,
+  "songes": 400,
+  "titre": ""
+ },
+ "cristal_2": {
+  "nom": "Fièvre violette",
+  "desc": "Extraire 250 cristaux dans la grotte.",
+  "icone": "cristal",
+  "mesure": "stat:cristaux",
+  "n": 250,
+  "songes": 1200,
+  "titre": "Main de cristal"
+ },
+ "champilune_1": {
+  "nom": "Cueillette de minuit",
+  "desc": "Cueillir 60 champilunes.",
+  "icone": "champignon",
+  "mesure": "stat:champilunes",
+  "n": 60,
+  "songes": 500,
+  "titre": ""
+ },
+ "echo_1": {
+  "nom": "Question, réponse",
+  "desc": "Apprendre 7 chansons de l'écho.",
+  "icone": "note",
+  "mesure": "stat:chansons",
+  "n": 7,
+  "songes": 500,
+  "titre": "Voix de la grotte"
+ },
+ "fresque_1": {
+  "nom": "Une histoire en trois morceaux",
+  "desc": "Compléter la fresque du vestibule.",
+  "icone": "livre",
+  "mesure": "stat:fresques",
+  "n": 1,
+  "songes": 800,
+  "titre": "Gardien de la fresque"
+ },
+ "dragon_1": {
+  "nom": "Cent ans de sieste",
+  "desc": "Faire éclore l'œuf de la grotte.",
+  "icone": "coeur",
+  "mesure": "stat:dragonnets",
+  "n": 1,
+  "songes": 800,
+  "titre": "Ami des dragons"
  }
 }

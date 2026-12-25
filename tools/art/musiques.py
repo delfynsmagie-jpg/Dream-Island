@@ -113,6 +113,15 @@ SCORES = {
                            [(77, 1), (81, .5), (77, .5), (74, 1), (77, 1)], [(79, 1), (83, .5), (79, .5), (74, 1), (71, 1)], [(76, 1), (79, .5), (76, .5), (72, 1), (79, 1)], [(81, 1.5), (79, .5), (76, 2)], [(77, .5), (79, .5), (81, .5), (84, .5), (81, 1), (77, 1)], [(79, .5), (81, .5), (83, .5), (86, .5), (83, 1), (79, 1)], [(84, 1), (79, .5), (76, .5), (79, 1), (84, 1)], [(83, 1), (80, 1), (76, 1), (None, 1)]]),
 }
 
+SCORES["grotte"] = dict(bpm=58, m=4, acc=[(38, (57, 60, 64, 65)), (46, (57, 62, 65, 69)), (45, (57, 60, 65, 67)), (43, (58, 62, 65, 69)), (38, (57, 62, 65, 69)), (45, (55, 60, 64, 67)), (46, (57, 60, 62, 65)), (48, (55, 60, 62, 64)), (41, (57, 60, 64, 67)), (40, (55, 60, 64, 67)), (46, (57, 62, 65, 69)), (45, (57, 62, 64, 67))],
+                        # Sous l'ile : des gouttes, une boite a musique et l'echo qui la repete, re dorien
+                        ch=[[(69, 2), (76, 2)], [(74, 3), (None, 1)], [(72, 1), (77, 1), (81, 2)], [(82, 1.5), (81, .5), (74, 2)], [(77, 2), (74, 2)], [(76, 1), (79, 1), (84, 2)], [(82, 1), (77, 1), (74, 2)], [(76, 3), (None, 1)], [(81, 1.5), (79, .5), (76, 2)], [(79, 1), (76, 1), (72, 2)], [(74, 1), (77, 1), (81, 2)], [(79, 1), (76, 1), (74, 2)]])
+
+
+def goutte(m):
+    """Une goutte d'eau accordee : elle monte un peu, comme une question."""
+    n = int(0.30 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * np.cumsum(f(m) * (1 + 0.55 * (1 - np.exp(-t * 34)) - 0.55)) / SR) * np.exp(-t * 17) * (1 - np.exp(-t * 900))
+
 
 def check(name):
     """Mesures completes, et notes appuyees qui tombent dans l'accord (ou sur une couleur douce : 9e, 6te, 7e majeure)."""
@@ -198,6 +207,10 @@ def perform(name):
             elif name == "reve":
                 M.add(pad(ch, m * B + 2.0, 1.0, 1000), t0, 0.86, 0, 0.7); M.add(bass(bs, 3.6 * B, 0.55), t0, 0.36, 0, 0.12)
                 for q in range(8): M.add(harp(ch[(0, 1, 2, 3, 3, 2, 1, 2)[q]] + (12 if q in (3, 4) else 0), 2.8, 0.8), t0 + q * .5 * B + jit(0.014), 0.17, -0.4 + 0.11 * q, 0.65)
+            elif name == "grotte":
+                M.add(pad(ch, m * B + 2.6, 1.0, 620), t0, 0.80, 0, 0.75); M.add(bass(bs, 3.7 * B, 0.6), t0, 0.40, 0, 0.18)
+                for q, k in ((0, 0), (1.5, 2), (2.5, 1), (3, 3)): M.add(vibes(ch[k], 3.0, 0.7), t0 + q * B + jit(0.02), 0.16, -0.30 + 0.2 * k, 0.7)
+                for _ in range(3): M.add(goutte(ch[int(rng.integers(4))] + 24), t0 + rng.uniform(0, m) * B, rng.uniform(0.05, 0.11), rng.uniform(-0.6, 0.6), 0.95)
             elif name == "ville":
                 pc = {x % 12 for x in ch}; walk = (bs, bs + (4 if (bs + 4) % 12 in pc else 3), bs + 7, bs + (9 if i % 2 else 10 if (bs + 10) % 12 in pc else 9))
                 for q in range(4): M.add(bass(walk[q], 0.86 * B, 1.0), t0 + q * B, 0.50, 0, 0.04)
@@ -240,8 +253,11 @@ def perform(name):
             elif name == "ville": (M.add(clarinet(n, d * B * 0.90, 0.9 * v), at, 0.30, 0.14, 0.32) if r else M.add(accordion(n, d * B * 0.90, 0.95 * v), at, 0.33, 0.12, 0.3)); r and M.add(vibes(n, 1.4, 0.7), at + 0.01, 0.20, -0.2, 0.45)
             elif name == "ville_nuit": M.add(vibes(n, 2.8, v), at + (0.05 * B if t % 1 else 0), 0.36, 0.22, 0.65); r and M.add(clarinet(n - 12, d * B * 0.95, 0.5 * v), at, 0.17, -0.18, 0.5)
             elif name == "ville_fete": M.add(musicbox(n, 0.9, v), at, 0.30, 0.12, 0.3); M.add(accordion(n - (0 if r else 12), d * B * 0.80, 0.9 * v), at, 0.26, -0.08, 0.25); r and M.add(flute(n + 12, d * B * 0.75, 0.5, breath=0.03), at, 0.13, 0.3, 0.35)
+            elif name == "grotte":
+                M.add(musicbox(n, 3.2, v), at + jit(), 0.34, -0.12, 0.7)
+                for k in (1, 2, 3): M.add(musicbox(n, 2.4, v * 0.8), at + k * 0.75 * B, 0.34 * 0.42 ** k, 0.45 if k % 2 else -0.45, 0.95)
             elif name == "reve": M.add(flute(n, d * B * 0.98, 0.75 * v, 4.4, 0.05), at, 0.26, 0.05, 0.8); M.add(musicbox(n, 2.8, 0.6), at + 0.01, 0.16, 0.3, 0.9)
-    return M.render({"musee": 3.0, "reve": 3.0, "hiver": 2.6, "matin": 2.2, "soir": 1.9, "pluie": 1.6, "ville_nuit": 2.0}.get(name, 1.3))
+    return M.render({"musee": 3.0, "reve": 3.0, "grotte": 3.4, "hiver": 2.6, "matin": 2.2, "soir": 1.9, "pluie": 1.6, "ville_nuit": 2.0}.get(name, 1.3))
 
 
 def loudness(x):

@@ -247,5 +247,23 @@
    0,
    24
   ]
+ },
+ "grotte": {
+  "nom": "Grotte des échos",
+  "article": "la",
+  "chapeau": "casque de mineur",
+  "tenancier": "",
+  "niv": 12,
+  "prix": 2600,
+  "mat": {
+   "caillou": 30,
+   "minerai": 10,
+   "bois": 8
+  },
+  "desc": "Sous l'île, le rêve continue. Il résonne un peu.",
+  "heures": [
+   0,
+   24
+  ]
  }
 }

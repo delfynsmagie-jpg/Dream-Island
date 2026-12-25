@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 #include "res://shaders/soft_light.gdshaderinc"
+#include "res://shaders/dessin.gdshaderinc"
 
 uniform vec4 color_a : source_color = vec4(0.55, 0.65, 0.95, 1.0);
 uniform vec4 color_b : source_color = vec4(1.0, 0.95, 0.85, 1.0);
@@ -11,12 +12,20 @@ uniform sampler2D pattern : filter_linear_mipmap, repeat_enable, hint_default_bl
 uniform float pattern_scale = 8.0;
 uniform float pattern_on = 0.0;
 uniform float velvet = 0.30;
+uniform sampler2D dessin : filter_linear_mipmap, repeat_enable;
+uniform float dessin_on = 0.0;                         // 1 : un dessin du joueur sur la poitrine ; 2 : partout
 
 void fragment() {
 	float ao = COLOR.a;
 	vec3 base = color_a.rgb;
 	if (pattern_on > 0.5) {
 		base = mix(base, pattern_color.rgb, texture(pattern, UV * pattern_scale).r);
+	}
+	if (dessin_on > 0.5) {
+		vec2 q = dessin_on < 1.5 ? vec2(UV.x / 0.128 + 0.5, (0.522 - UV.y) / 0.128) : vec2(UV.x, -UV.y) / 0.118;
+		vec4 d = dessin_net(dessin, q, step(1.5, dessin_on));
+		vec2 loin = abs(q - 0.5);
+		base = mix(base, d.rgb, d.a * (dessin_on < 1.5 ? step(max(loin.x, loin.y), 0.5) : 1.0));
 	}
 	// masques peints dans les sommets : lisere, detail clair, detail fonce
 	vec3 col = mix(base, color_b.rgb, step(0.5, COLOR.r));

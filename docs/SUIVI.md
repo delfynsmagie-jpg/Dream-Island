@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.12 (compagnons au niveau 3, ferme aux niveaux 6, 8 et 11). Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.13 (carnet à dessin au niveau 7, Grotte des échos au niveau 12). Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -14,7 +14,7 @@ Version : 0.12 (compagnons au niveau 3, ferme aux niveaux 6, 8 et 11). Les îles
 | 4. Vie et activités | Terminée (0.4) |
 | 5. Progression | Terminée (0.5) |
 | 6. Multijoueur local | Terminée (0.6) |
-| 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.12). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
+| 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.13). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
 
 Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
 
@@ -82,6 +82,18 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - À plusieurs : l'allure du compagnon voyage avec celle du joueur (quatre nombres, jamais son nom) ; les bêtes appartiennent à l'île (`Jeu.monde.betes`). L'hôte vérifie chaque changement (`Ferme.fair`) : nourrir et câliner avec le droit de ramasser, récolter et accueillir avec celui de construire. Un bâtiment habité ne se range pas.
 - Les surprises promises par la poste aux niveaux 13, 14, 16 à 20 et 22 manquaient : elles arrivent, y compris à ceux qui les attendaient (`Progres._catch_up`).
 
+**Grotte des échos (0.13)**
+- Entrée au pied de la falaise du nord (`Village.PLACES.grotte`, `Village.cave` pour les parties déjà commencées), niveau 12. Cinq salles et trois cachettes (`scripts/world/grotte.gd`, `scripts/world/grotte_walk.gd`, `scripts/systemes/cavernes.gd`) : vestibule, galerie des champignons, lac miroir, salle des cristaux, nid. Au-delà du vestibule, il faut la lampe d'explorateur, dont la recette s'apprend au premier essai.
+- Énigmes : éboulis et paroi fendue à la pioche, chanson de quatre notes à rejouer sur cinq cloches (puis une nouvelle chaque jour), trois prismes à tourner pour éclairer la porte de lune, raccourci qui ne s'ouvre que de l'intérieur, trois coffres qui rendent les morceaux de la fresque, œuf à réchauffer dont sort un dragonnet, à nommer soi-même.
+- Récoltes du jour : 23 cristaux (deux coups chacun), 27 champilunes, une seule larme de lune. Elles servent à quatre plats et douze objets ; quatre autres objets ne se trouvent que là.
+- La roche affichée et la carte des obstacles viennent du même calcul (`tools/art/grotte.py`) : on ne traverse pas ce que l'on voit, et tout ce qui se cueille est à portée (essai `t_grotte`).
+- À plusieurs : passages et coffres appartiennent à l'île (`Jeu.monde.grotte`), l'œuf et le plan à chaque joueur. L'hôte vérifie la salle, la distance et le droit de ramasser (`Cavernes.fair`, `Cavernes.beside`).
+
+**Carnet à dessin (0.13)**
+- `scripts/core/motifs.gd`, `scripts/ui/toile.gd`, `dessin_panel.gd`, `dessins_panel.gd` : 16 cases sur 16, quinze palettes de quinze couleurs, douze modèles, de 4 à 16 pages selon le niveau. Un dessin tient en 257 lettres, vérifiées une à une à l'arrivée.
+- Il se porte (au milieu ou partout), se pose sur un tapis, un tableau, un drapeau ou un chevalet (champ « dessin » de `data/meubles.json`), et se répète sur les murs d'une pièce. De près, les cases se fondent en formes nettes (`shaders/dessin.gdshaderinc`) ; de loin, une image ordinaire, pour ne pas scintiller.
+- À plusieurs : visible sur une île, si le réglage Famille « Dessins des amis » le permet. En ville, un dessin ne part pas du téléphone et n'est pas accepté s'il en arrive un.
+
 **Se retrouver par internet (0.11, `scripts/net/relais.gd`, dossier `serveur`)**
 - Un petit serveur sans mémoire met jusqu'à douze joueurs dans la même ville et passe leurs messages. Le premier arrivé anime la ville, comme sur un Wi-Fi ; s'il s'en va, un autre prend la suite. Chaque version du jeu a ses villes.
 - Le Wi-Fi passe d'abord : la famille avant les inconnus. Sans réponse du serveur, la ville vit sur le Wi-Fi et l'on réessaie de moins en moins souvent.
@@ -91,8 +103,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Progression (phase 5)**
 - Niveaux sans maximum : la courbe s'allonge (niveau 10 à 1 614 éclats, 20 à 7 286, 30 à 18 429), tout est débloqué au niveau 30, puis viennent des titres et des trophées (40, 50, 60, 80, 100). Une partie commencée avant garde son niveau et sa progression (`Jeu.lengthen`).
-- Trois quêtes de niveau à la fois, de 37 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
-- 59 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 20 chapitres de découverte (77 étapes). Une étape qui attend un niveau laisse passer les suivantes et annonce ce niveau (`Guide.CLES`).
+- Trois quêtes de niveau à la fois, de 43 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
+- 70 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 22 chapitres de découverte (88 étapes). Une étape qui attend un niveau laisse passer les suivantes et annonce ce niveau (`Guide.CLES`).
 - Boutique, maison de couture (127 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
 - Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
 - 368 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
@@ -153,18 +165,18 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 | Essai | Ce qui est vérifié | Dernier résultat |
 |---|---|---|
-| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 128 000 vérifications, 0 échec |
-| Partie complète (`tests/parcours.gd`) | 70 étapes jouées avec de vrais événements tactiles, en six groupes, photos regardées une à une. Le groupe « animaux » : adopter, câliner, jouer, nourrir, flairer, puis poules, moutons et abeilles. Le groupe « ville » : les deux ports, la traversée, les huit lieux, la grande roue, la tour, les jeux, les annonces, la fête, l'invitation d'un citadin, les quêtes de niveau | 0 échec après corrections |
-| Anciennes parties (`tests/reprise.gd`) | Des parties enregistrées par les versions 0.3 à 0.11.1 (solo, île commune, île créative) et des cas difficiles arrangés (maison, arbre et meubles à l'endroit du quai, joueur debout à la place de la maison du port) : niveau, piécettes, objets, bâtiments, chemins à pied, enregistrement | 48 parties reprises sans rien perdre, le 25 décembre |
+| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 129 000 vérifications, 0 échec |
+| Partie complète (`tests/parcours.gd`) | 80 étapes jouées avec de vrais événements tactiles, en sept groupes, photos regardées une à une. Le groupe « animaux » : adopter, câliner, jouer, nourrir, flairer, puis poules, moutons et abeilles. Le groupe « grotte » : peindre avec le doigt, porter, poser, puis toute la grotte jusqu'à l'œuf. Le groupe « ville » : les deux ports, la traversée, les huit lieux, la grande roue, la tour, les jeux, les annonces, la fête, l'invitation d'un citadin, les quêtes de niveau | 0 échec après corrections |
+| Anciennes parties (`tests/reprise.gd`) | Des parties enregistrées par les versions 0.3 à 0.12 (solo, île commune, île créative) et des cas difficiles arrangés (maison, arbre et meubles à l'endroit du quai, joueur debout à la place de la maison du port) : niveau, piécettes, objets, bâtiments, chemins à pied, enregistrement | 34 parties reprises dans la 0.13 sans rien perdre, le 25 décembre |
 | Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige ; la grande ville à trois : mêmes citadins au même endroit, même heure, cadeaux, celui qui l'anime s'en va et un autre prend la suite, deux villes ouvertes en même temps qui se rejoignent, joueur que l'on ne veut plus voir, jeu trafiqué chez l'un puis chez l'autre ; les mêmes scènes par le petit serveur, sur un réseau mobile simulé, avec une liaison qui casse et un serveur qui ne répond plus | 0 échec après corrections |
-| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Six émulateurs jouent chacun un groupe d'étapes, un septième joue à deux avec un ordinateur, un huitième touche à tout au hasard | Version 0.11.1.45 : 489 vérifications, 0 échec, le 25 décembre (branche `ci-results`) |
+| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Six émulateurs jouent chacun un groupe d'étapes, un septième joue à deux avec un ordinateur, un huitième touche à tout au hasard | Version 0.12.0.46 : 612 vérifications, 0 échec, le 25 décembre (branche `ci-results`) |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 | Contrôle de l'île (`tests/controle.gd`) | Chaque arbre, rocher, fleur, objet, bâtiment et trouvaille, sur plusieurs îles et plusieurs jours : rien dans l'eau, rien l'un dans l'autre, aucun feuillage dans un toit, aucun chemin bouché, tout accessible à pied | Environ 2 000 choses regardées par île et par jour, 0 défaut le 25 décembre sur une île neuve |
 | Partie commencée avec la 0.8.0 | Reprise dans la 0.8.1 (une partie neuve, une île pleine), magasins ajoutés, puis jeu au hasard | Réussi le 24 décembre |
-| Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet, les personnages qui flottent et les parties abîmées | Plus de 45 000 gestes sur 35 parties, dont trois dans la grande ville, 0 erreur après corrections |
+| Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet, les personnages qui flottent et les parties abîmées | Plus de 49 000 gestes sur 39 parties, dont trois dans la grande ville et deux lâchées dans la grotte, 0 erreur après corrections |
 | De deux à cinq joueurs au hasard sur la même île (`tests/duo.gd`, scène `hasard`) | Chacun touche à tout de son côté, puis toutes les îles sont comparées élément par élément, quatre fois par partie | Neuf parties, dont une à cinq : 2 100 éléments identiques à chaque fois |
 | Tour de l'île et des pièces en images (`tools/dev/tour.tscn`) | Photos sous des angles tirés au hasard : promenade, construction, 29 pièces, dialogues, trouvailles, longue-vue, regardées une à une | 330 images le 23 décembre, six défauts trouvés et corrigés |
-| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 8 906 textes, 0 problème |
+| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 9 290 textes, 0 problème |
 | Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | Île neuve et île modèle, 0 échec |
 | Partie commencée avec la 0.6 | « Continuer » dans la 0.7, comparaison avec l'ancien fichier, puis plusieurs minutes de jeu | Réussi le 23 décembre, sur une partie jouée et sur une île pleine |
 | Téléphone resté en 0.6 | Il voit l'île d'un ami en 0.7, avec la phrase « installez la même APK des deux côtés » | Réussi le 23 décembre |

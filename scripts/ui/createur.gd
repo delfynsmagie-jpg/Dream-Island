@@ -261,6 +261,8 @@ func _items(t: String, slot: String, optional: bool) -> void:
 		c.selected = cur.size() == 2 and cur[0] == it.id
 		c.pressed.connect(func() -> void:
 			look[slot] = [it.id, 0]
+			if it.id == Motifs.TEE and Motifs.clean(look.get("motif")) == "":
+				look["motif"] = Motifs.code_now()      # le dessin choisi dans le carnet, en attendant mieux
 			if it.has("pair"):
 				_match_pair(it, 0)
 			_fill_keep()

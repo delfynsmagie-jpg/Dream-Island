@@ -913,14 +913,16 @@ func _take_back(what: Array) -> void:
 			pris.fleurs.erase(key)
 			if main.nature._flower.has(key):
 				main.nature._refresh_flower(key)
-		"fruits", "bois", "rochers", "buissons":
-			var n := int(pris[list].get(key, 0)) - 1
+		"fruits", "bois", "rochers", "buissons", "grotte":
+			var n := int(pris.get_or_add(list, {}).get(key, 0)) - 1
 			if n > 0:
 				pris[list][key] = n
 			else:
 				pris[list].erase(key)
 			if list == "fruits":
 				main.pickups.hang(key)
+			elif list == "grotte":
+				main.caves.refresh(key)
 
 
 func _grant(id: int, list: String, key: String) -> Array:
@@ -973,6 +975,17 @@ func _grant(id: int, list: String, key: String) -> Array:
 			pris[list][key] = n + 1
 			if list == "fruits":
 				main.pickups.unhang(key)
+			return [true, n + 1]
+		"grotte":
+			# un cristal, un champilune ou la larme de lune : il faut être dans la bonne salle, et tout près
+			var most := Cavernes.most(key)
+			var n := Cavernes.taken(key)
+			if most == 0 or a.lieu != "grotte:" + key.get_slice(":", 0) or a.pos2().distance_to(Cavernes.where(key) + Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)) > REACH:
+				return [false, n]
+			if n >= most:
+				return [false, n]
+			pris.get_or_add("grotte", {})[key] = n + 1
+			main.caves.refresh(key)
 			return [true, n + 1]
 		"rochers", "buissons":
 			var o: Dictionary = Jeu.monde[list].get(key, {})
@@ -1029,6 +1042,10 @@ func _receive_work(id: int, data: Variant) -> void:
 
 func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 	var right := int(f.droit)
+	if s == "grotte":
+		# on n'ouvre que ce que l'on a devant soi, et un coup à la fois
+		var who: Ami = f.get("noeud")
+		return who != null and v != null and Cavernes.beside(k, who.lieu) and Cavernes.fair(k, int(Cavernes.world().get(k, 0)), int(v), right)
 	if s == "betes":
 		# une bête ne vit que dans un bâtiment qui a de la place pour elle, et personne ne l'emmène
 		var home: Dictionary = _read("poses").get(Ferme.owner(k), {})
@@ -1115,6 +1132,10 @@ func apply(patch: Dictionary) -> void:
 					else:
 						w.champs[k] = v
 					main.garden.refresh(k)
+				"grotte":
+					var old := int(Cavernes.world().get(k, 0))
+					Rustine.write(w, s, k, v)
+					main.caves.friend_did(k, old)
 				"betes":
 					if v == null:
 						w.betes.erase(k)
@@ -1142,6 +1163,7 @@ func apply(patch: Dictionary) -> void:
 					elif main.inside and main.room.lieu == "maison:" + k.get_slice(":", 1):
 						var l: Dictionary = w.maison.pieces[k.get_slice(":", 1)]
 						main.room.show_look(int(l.papier), int(l.sol))
+						main.room.show_drawing(main.room.drawing())
 				_:
 					_apply_rest(s, k, v)
 	if paint:
@@ -1263,6 +1285,8 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 					main.swim.load_world()
 				else:
 					main.swim.close(int(k))
+			"grotte":
+				main.caves.refresh(k)
 		return
 	if role != "ami":
 		return
@@ -1796,15 +1820,17 @@ func claim(list: String, key: String) -> int:
 			if _meanwhile.has(tag) and stage == "joue":
 				_apply_rest("pris:" + list, key, _meanwhile[tag])
 			_meanwhile.erase(tag))
-		if list in ["bois", "rochers"]:
+		if list in ["bois", "rochers", "grotte"]:
 			if int(r[1]) > 1:
-				pris[list][key] = int(r[1]) - 1
+				pris.get_or_add(list, {})[key] = int(r[1]) - 1
 			else:
-				pris[list].erase(key)
+				pris.get_or_add(list, {}).erase(key)
 		elif list in Rustine.MARKS:
 			pris[list].erase(key)
 	elif list in Rustine.MARKS and int(r[1]) > 0:
-		pris[list][key] = int(r[1])
+		pris.get_or_add(list, {})[key] = int(r[1])
+		if list == "grotte":
+			main.caves.refresh(key)          # quelqu'un est passé avant nous : il n'y a plus rien ici
 	elif list in ["rivage", "trouvailles", "champignons"]:
 		main.pickups.forget("%s:%s" % [list, key])
 		main.hud.toast("Quelqu'un vient de le prendre", Style.icon("main"))

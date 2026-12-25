@@ -5,7 +5,7 @@ extends RefCounted
 ## Une quête se nomme « genre:nom » : pierre, pas:hache, bat:musee, travaux:boutique, maison:3, mission:grisou_1, parler:grisou, niveau.
 
 
-const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "bibliotheque", "gare", "kiosque", "grand_port"]
+const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "grotte", "bibliotheque", "gare", "kiosque", "grand_port"]
 
 
 static func todo() -> Array:
@@ -160,7 +160,7 @@ static func info(id: String) -> Dictionary:
 			var d: Dictionary = Db.batiments[k]
 			var h: Array = d.get("heures", [0, 24])
 			var now := is_open(k)
-			q.merge({"tex": Db.icon("bat_" + k), "teinte": Color.WHITE, "nom": d.nom, "sous": "Ouvert" if now else "Fermé pour l'instant", "ouvert": now, "desc": d.desc, "horaire": "À toute heure" if int(h[0]) == 0 and int(h[1]) == 24 else "De %d h à %s" % [int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % int(h[1])]}, true)
+			q.merge({"tex": Db.icon("bat_" + k), "teinte": Color.WHITE, "nom": d.nom, "sous": "Ouvert" if now else ("Fermé pour l'instant" if k != "grotte" else "À partir du niveau %d" % int(Db.cles.grotte)), "ouvert": now, "desc": d.desc, "horaire": "À toute heure" if int(h[0]) == 0 and int(h[1]) == 24 else "De %d h à %s" % [int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % int(h[1])]}, true)
 			if d.get("tenancier", "") != "":
 				q["qui"] = d.tenancier
 		"travaux":
@@ -208,6 +208,8 @@ static func info(id: String) -> Dictionary:
 
 
 static func is_open(b: String) -> bool:
+	if b == "grotte" and not Cavernes.reached():
+		return false
 	var h: Array = Db.batiments[b].get("heures", [0, 24])
 	return Clock.is_between(float(h[0]), float(h[1]) if int(h[1]) < 24 else 24.0)
 

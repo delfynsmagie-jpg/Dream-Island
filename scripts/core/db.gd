@@ -18,6 +18,8 @@ var papiers := {}                    ## papiers peints et revêtements de sol
 var interieurs := {}                 ## plans des lieux publics
 var vehicules := {}                  ## trottinette, vélo, rollers, skateboard
 var betes := {}                      ## compagnons et bêtes de la ferme : espèces, couleurs, goûts
+var motifs := {}                       ## palettes et dessins tout prêts du carnet à dessin
+var grotte := {}                       ## salles de la grotte : dimensions, couleurs, lumières, récoltes et mécanismes
 var evenements := {}                 ## fêtes de l'année
 var missions := {}                   ## histoires des habitants, demandes et objectifs
 var succes := {}
@@ -82,6 +84,8 @@ func reload() -> void:
 	livres = read_json("res://data/livres.json")
 	vehicules = read_json("res://data/vehicules.json")
 	betes = read_json("res://data/compagnons.json")
+	grotte = read_json("res://data/grotte.json")
+	motifs = read_json("res://data/motifs.json")
 	_expand_talks(read_json("res://data/bavardages.json"))
 	_expand_talks(more.paroles)
 	_expand_talks(ville.paroles)

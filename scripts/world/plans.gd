@@ -45,6 +45,8 @@ static func cost(b: String) -> Dictionary:
 
 
 static func of(lieu: String) -> Dictionary:
+	if Grotte.is_cave(lieu):
+		return {"taille": "S", "retour": ""}
 	if not lieu.begins_with("maison"):
 		return Db.interieurs.get(lieu, {"taille": "S"})
 	var p := lieu.get_slice(":", 1)
@@ -73,4 +75,6 @@ static func open_piece(p: String) -> void:
 static func label(lieu: String) -> String:
 	if lieu.begins_with("maison:"):
 		return String(PIECES[lieu.get_slice(":", 1)].nom)
+	if Grotte.is_cave(lieu):
+		return String(Grotte.info(lieu.get_slice(":", 1)).nom)
 	return Db.batiments[lieu].nom if Db.batiments.has(lieu) else "Sortir"

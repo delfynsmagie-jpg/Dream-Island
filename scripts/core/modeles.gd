@@ -97,6 +97,8 @@ static func show(id: String, mat: Material = null) -> MeshInstance3D:
 	for s in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(s)
 		mi.set_surface_override_material(s, wing_material() if src and src.resource_name == "aile" else m)
+	if Db.items.get(id, {}).has("dessin"):
+		mi.add_child(Motifs.quad(id, 0, Motifs.code_now()))
 	return mi
 
 

@@ -52,7 +52,7 @@ static func fiche(kind: String) -> Dictionary:
 
 static func open_kinds() -> Array:
 	## Espèces que Brume accueille à ce niveau.
-	return Db.betes.especes.keys().filter(func(k: String) -> bool: return Jeu.open(Db.betes.especes[k].cle))
+	return Db.betes.especes.keys().filter(func(k: String) -> bool: return Jeu.open(Db.betes.especes[k].cle) and not Db.betes.especes[k].get("cadeau", false))
 
 
 static func places() -> int:
@@ -60,16 +60,21 @@ static func places() -> int:
 	return Db.betes.places.filter(func(p: Array) -> bool: return Jeu.open(p[0])).size()
 
 
+static func adopted_here() -> int:
+	## Combien viennent du refuge ? Celui qui sort d'un œuf ne prend la place de personne.
+	return all().filter(func(p: Dictionary) -> bool: return not fiche(p.e).get("cadeau", false)).size()
+
+
 static func price() -> int:
 	## Don demandé pour le prochain. Le premier est offert.
 	if Jeu.creative():
 		return 0
-	return int(Db.betes.places[mini(all().size(), Db.betes.places.size() - 1)][1])
+	return int(Db.betes.places[mini(adopted_here(), Db.betes.places.size() - 1)][1])
 
 
 static func why_not() -> String:
 	## Pourquoi ne peut-on pas adopter maintenant ? « » si l'on peut.
-	var n := all().size()
+	var n := adopted_here()
 	if n >= Db.betes.places.size():
 		return "Ta maison est pleine de poils : %d compagnons, c'est le maximum." % n
 	if n >= places():
@@ -100,11 +105,23 @@ static func adopt(kind: String, fur: int, belly: int, collar: int, name_: String
 	var cost := price()
 	if cost > 0:
 		Jeu.spend(cost)
+	_add(kind, fur, belly, collar, name_)
+	return ""
+
+
+static func welcome_gift(kind: String, fur: int, belly: int, collar: int, name_: String) -> String:
+	## Un compagnon offert par l'histoire (l'œuf de la grotte) : pas de don, pas de place à trouver.
+	var why := name_error(name_)
+	if why == "":
+		_add(kind, fur, belly, collar, name_)
+	return why
+
+
+static func _add(kind: String, fur: int, belly: int, collar: int, name_: String) -> void:
 	all().append({"e": kind, "p": clampi(fur, 0, Db.betes.pelages.size() - 1), "v": clampi(belly, 0, Db.betes.ventres.size() - 1), "c": clampi(collar, 0, Db.betes.colliers.size() - 1), "n": name_.strip_edges(), "j": Clock.day, "a": 0})
 	store()["avec"] = all().size() - 1
 	Jeu.stat("compagnons")
 	Jeu.gain(Jeu.share(0.05, 20))
-	return ""
 
 
 static func colors_of(p: Dictionary) -> Array:
@@ -187,6 +204,9 @@ static func _ranks() -> Array:
 static func dressed(l: Dictionary) -> Dictionary:
 	## La tenue, et le compagnon qui suit : [espèce, pelage, ventre, collier]. Son nom reste sur ce téléphone.
 	var out := l.duplicate()
+	if Jeu.in_town() or l.get("top", []).is_empty() or l.top[0] != Motifs.TEE:
+		out.erase("motif")                   # en ville, un dessin reste sur ce téléphone
+		out.erase("motif_p")
 	var p := current()
 	if not p.is_empty():
 		out["compagnon"] = [_ranks().find(p.e), int(p.p), int(p.v), int(p.c)]
@@ -822,6 +842,22 @@ func _open_nest() -> void:
 		return
 	Son.play("ui_ouvrir", -6.0)
 	main._open_panel(_editor())
+
+
+func open_gift(kind: String, done: Callable) -> void:
+	## Un petit vient de naître : on lui choisit un nom et des couleurs. Fermer la fenêtre lui laisse les siennes.
+	var p := CompagnonPanel.new(-1, kind)
+	var had := all().size()
+	p.closed.connect(func() -> void:
+		if all().size() == had:
+			var d := p.draft
+			if Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), String(d.n)) != "":
+				Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), "Braise")
+		done.call()
+		refresh()
+		main.save()
+		_introduce())
+	main._open_panel(p)
 
 
 func _editor() -> CompagnonPanel:

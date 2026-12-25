@@ -256,6 +256,8 @@ func _fill() -> void:
 				empty = "Aucune maison à bâtir pour l'instant. Touche une maison pour la déplacer."
 		"papier", "sol":
 			var list: Array = Db.papiers.papiers if tab == "papier" else Db.papiers.sols
+			if tab == "papier":
+				_drawing_card()
 			for k in list.size():
 				var p: Dictionary = list[k]
 				var c := Case.new(Vector2(96, 104))
@@ -364,6 +366,45 @@ func _owned(k: int) -> bool:
 	return Jeu.flag("%s_%d" % [tab, k]) or int((Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[k].prix) == 0
 
 
+func _drawing_card() -> void:
+	## Première carte des papiers peints : un de ses propres dessins, répété sur tout le mur.
+	var c := Case.new(Vector2(96, 104))
+	var now := chantier.main.room.drawing()
+	c.selected = now != ""
+	c.set_meta("key", "dessin")
+	c.set_meta("nom", "Un de mes dessins")
+	if now != "":
+		var p := Motifs.picture(now, 66.0, 2.0)
+		p.position = Vector2(15, 19)
+		p.size = Vector2(66, 66)
+		c.add_child(p)
+	else:
+		c.tex = Style.icon("palette")
+		c.tint = Style.CORAIL
+	c.pressed.connect(func() -> void:
+		if not Motifs.reached():
+			Son.play("refus", -8.0)
+			say("Le carnet à dessin s'ouvre au niveau %d" % int(Db.cles.motifs))
+			return
+		var w := DessinsPanel.new("Quel dessin sur les murs ?", "Mettre au mur", now)
+		w.main_ = chantier.main
+		w.picked.connect(_put_drawing)
+		add_child(w))
+	_cards.add_child(c)
+	_lock(c, int(Db.cles.motifs))
+
+
+func _put_drawing(code: String) -> void:
+	var r := chantier.main.room
+	Jeu.monde.maison.pieces[r.piece()]["dessin"] = code
+	r.show_drawing(code)
+	chantier._dirty = true
+	Jeu.stat("dessins_murs")
+	Son.play("pinceau", -3.0)
+	say("Ton dessin est au mur. Choisis un papier peint pour l'enlever")
+	show_tab("papier")
+
+
 func _try_look(k: int) -> void:
 	## Essaie un papier ou un sol ; il n'est payé qu'une fois, ensuite il sert partout.
 	var r := chantier.main.room
@@ -381,6 +422,9 @@ func _try_look(k: int) -> void:
 func _adopt() -> void:
 	var p: Dictionary = Jeu.monde.maison.pieces[chantier.main.room.piece()]
 	p[tab] = _look[0 if tab == "papier" else 1]
+	if tab == "papier" and String(p.get("dessin", "")) != "":
+		p["dessin"] = ""                 # vide plutôt qu'effacé : les amis l'apprennent aussi
+		chantier.main.room.show_drawing("")
 	chantier._dirty = true
 	_look = []
 	Son.play("pinceau", -3.0)

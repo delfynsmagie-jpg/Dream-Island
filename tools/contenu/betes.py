@@ -19,6 +19,10 @@ ESPECES = {
     "nuageon": dict(nom="Nuageon", genre="m", cle="compagnon2", cri="nuage", desc="Il est tombé du lit, un matin de grand vent. Le lit était un nuage.", robe=[11, 0, 2],
                     aime=["perle_reve", "glace", "limonade", "cerise"], mange=["fruit", "fleur", "plat"],
                     trouve=[["fibre", 5, 0], ["coton", 4, 0], ["jacinthe", 4, 0], ["marguerite", 4, 0], ["poussiere_etoile", 3, 2], ["flocon", 2, 1], ["perle_reve", 1, 5]]),
+    # celui-la ne s'adopte pas chez Brume : il sort d'un oeuf, tout au fond de la grotte
+    "dragonnet": dict(nom="Dragonnet", genre="m", cle="grotte", cadeau=True, cri="ronron", desc="Il a dormi cent ans dans son œuf. Ça fait cent ans de câlins à rattraper.", robe=[13, 1, 0],
+                      aime=["champilune", "risotto_lune", "brochette_lune", "tomate"], mange=["plat", "plante", "legume"],
+                      trouve=[["quartz", 5, 0], ["minerai", 4, 0], ["champilune", 4, 0], ["amethyste", 3, 1], ["poussiere_etoile", 3, 2], ["cristal", 2, 3], ["larme_lune", 1, 5]]),
 }
 PELAGES = [["Caramel", "#E0A060"], ["Chocolat", "#7A5138"], ["Crème", "#F3E3C8"], ["Neige", "#FBF7F0"], ["Nuit", "#4F4A66"], ["Cendre", "#A9A7B8"], ["Roux", "#E07B45"], ["Miel", "#F2C066"], ["Rose", "#F2A9BC"], ["Menthe", "#8FD6B4"],
            ["Ciel", "#8FC7E8"], ["Lavande", "#B9A5E8"], ["Corail", "#F0806E"], ["Mousse", "#8DAF6A"]]

@@ -26,7 +26,7 @@ const PART := 0.17                   ## part du niveau que rapporte chacune : le
 const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade"]      ## quêtes de niveau qui se font à Belle-Étoile
 
 ## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
-const NEEDS := {"caresses": "compagnon", "oeufs": "poules"}
+const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte"}
 
 var _t := 2.0
 var _slow := 4.0
@@ -319,7 +319,7 @@ static func trial_text(g: Dictionary) -> String:
 			var t := String(o[2]).replace("{n}", _thousands(n))
 			if n == 1:
 				# « Partir 1 fois », « Déterrer 1 fossile » : au singulier, le nom perd son s
-				for w: Array in [["œufs", "œuf"], ["pots de miel", "pot de miel"], ["fossiles", "fossile"], ["étoiles d'or", "étoile d'or"], ["petites annonces", "petite annonce"], ["cadeaux", "cadeau"], ["services", "service"], ["plats", "plat"], ["parties", "partie"], ["photos", "photo"], ["cachées", "cachée"]]:
+				for w: Array in [["œufs", "œuf"], ["pots de miel", "pot de miel"], ["fossiles", "fossile"], ["cristaux", "cristal"], ["champilunes", "champilune"], ["chansons", "chanson"], ["larmes", "larme"], ["dessins sur des objets", "dessin sur un objet"], ["dessins", "dessin"], ["étoiles d'or", "étoile d'or"], ["petites annonces", "petite annonce"], ["cadeaux", "cadeau"], ["services", "service"], ["plats", "plat"], ["parties", "partie"], ["photos", "photo"], ["cachées", "cachée"]]:
 					t = t.replace(w[0], w[1])
 			return t
 	return ""
@@ -358,6 +358,14 @@ static func _can(what: String) -> bool:
 			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e == "poule")
 		"moutons":
 			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e == "mouton")
+		"dessin":
+			return int(Jeu.state.stats.get("dessins", 0)) > 0
+		"grotte":
+			return int(Jeu.state.stats.get("salles_grotte", 0)) > 1 and Jeu.has_tool("lampe")
+		"echo":
+			return int(Jeu.home.get("grotte", {}).get("echo", 0)) > 0
+		"lac":
+			return int(Jeu.state.stats.get("larmes", 0)) > 0
 		"ruche":
 			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e == "abeille")
 	return true

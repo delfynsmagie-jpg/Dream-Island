@@ -147,6 +147,8 @@ func put(id: String) -> void:
 		if Modeles.all("bat_" + b).has(b + "_ombre"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_mesh(root, "bat_" + b, b + "_ombre", world.objet_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	if b == "grotte":
+		_mesh(root, "bat_grotte", "grotte_roche", _cliff_rock()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if b == "port" and at_sea(c):
 		_mesh(root, "ville_decor", "socle_port", world.objet_mat)
 	var sign_ := Enseigne.make(b)
@@ -168,7 +170,10 @@ func put(id: String) -> void:
 		var pd: Array = pts.get("porte", [0.0, hf.y + 0.12])
 		var d := local2(c, yaw, pd[0], pd[1])
 		var i := Interactable.make("porte", Vector3(d.x, y + 0.6, d.y), 1.5, "Entrer", "porte", {"lieu": b, "id": id}, 2)
-		if not Db.interieurs.has(b) and b != "maison":
+		if b == "grotte":
+			i.icon = "grotte"
+			i.label = "Entrer dans la grotte"
+		elif not Db.interieurs.has(b) and b != "maison":
 			# un immeuble de la ville : on sonne, on n'entre pas chez les gens. L'embarcadère et la tour ont leur propre porte.
 			var way: Array = {"grand_port": ["paquebot", "Embarquer", "ancre"], "grande_tour": ["tour", "Monter tout en haut", "monter"]}.get(b, ["sonnette", "Sonner", "note"])
 			i.kind = way[0]
@@ -192,6 +197,18 @@ func put(id: String) -> void:
 		var key := "b%s_%d" % [id, k]
 		lights.put(key, root.global_transform * Vector3(l[0], l[1], l[2]), Color("#ffc873"), 1.2, 4.9)
 		r.lights.append(key)
+
+
+static var _rock: ShaderMaterial
+
+
+static func _cliff_rock() -> ShaderMaterial:
+	## La pierre des falaises, pour le rocher de la grotte.
+	if _rock == null:
+		_rock = ShaderMaterial.new()
+		_rock.shader = preload("res://shaders/roche_dehors.gdshader")
+		_rock.set_shader_parameter("roche", load("res://assets/textures/roche.png"))
+	return _rock
 
 
 func _mesh(root: Node3D, file: String, n: String, mat: Material) -> MeshInstance3D:
@@ -456,8 +473,10 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 	var lo := INF
 	var hi := -INF
 	for i in 5:
-		for j in 5:
+		for j: int in [4, 3, 2, 1, 0]:
 			var q := local2(c, yaw, hf.x * (i - 2) * 0.5, hf.y * (j - 2) * 0.5)
+			if b == "grotte" and j < 2 and world.data.height(q.x, q.y) > lo - 0.35 and world.data.height(q.x, q.y) > 0.3:
+				continue                         # l'entrée s'adosse à la falaise : seul l'avant a besoin d'un sol plat
 			var no := world.data.unfit(q.x, q.y)
 			if no != "" or walk.floor_at(q.x, q.y) > -100.0:
 				return no if no != "" else "Il faut un sol bien sec"

@@ -76,13 +76,13 @@ var _plain := {}
 
 func _studio(m: Material) -> void:
 	## Lumière de studio : la même pour toutes les vignettes depuis le début, sans l'adoucissement du plein soleil en jeu.
-	if not m is ShaderMaterial or not String(m.shader.resource_path).get_file().begins_with("objet"):
+	if not m is ShaderMaterial or not ["objet", "cloth", "dessin"].any(func(n_: String) -> bool: return String(m.shader.resource_path).get_file().begins_with(n_)):
 		return
 	var from: Shader = m.shader
 	if not _plain.has(from):
 		var code := from.code
 		for t in 4:
-			for file: String in ["soft_light", "objet", "objet_lot", "voir_joueur"]:
+			for file: String in ["soft_light", "objet", "objet_lot", "voir_joueur", "dessin"]:
 				code = code.replace("#include \"res://shaders/%s.gdshaderinc\"" % file, FileAccess.get_file_as_string("res://shaders/%s.gdshaderinc" % file))
 		var a := code.find("vec3 epaule(")
 		var b := code.find("\n}\n", a)
@@ -188,6 +188,11 @@ func _furniture(only: String) -> void:
 			w.rotation.z = 0.5
 			root.add_child(w)
 		var bb := mesh.get_aabb()
+		if it.has("dessin"):
+			var art: String = Db.motifs.modeles[{"tapis_motif": 0, "tableau_motif": 6, "drapeau_motif": 1, "chevalet": 4}.get(id, 0)].d
+			var q := Motifs.quad(id, 0, art)
+			root.add_child(q)
+			bb = bb.merge(q.transform * q.mesh.get_aabb())
 		if it.has("tourne"):
 			var half := Modeles.mesh(it.glb, it.tourne[0]).get_aabb().size.length() * 0.5
 			bb = bb.merge(AABB(Vector3(it.tourne[1] - half * 0.9, it.tourne[2] - half * 0.9, it.tourne[3] - 0.1), Vector3(half * 1.8, half * 1.8, 0.2)) if id != "moulin" else AABB(Vector3(-0.72, 0.5, 0.4), Vector3(1.44, 1.44, 0.2)))
@@ -266,7 +271,7 @@ func _buildings(only: String) -> void:
 				continue
 			var mi := MeshInstance3D.new()
 			mi.mesh = Modeles.mesh("terrain" if bridge else ("maison" if b == "maison" else "bat_" + b), m)
-			mi.material_override = mat
+			mi.material_override = mat if m != "grotte_roche" else Batiments._cliff_rock()
 			if m == "helice":
 				mi.position = Vector3(0, pts.loisirs.helice[1], 0)
 			elif m == "train":
@@ -327,7 +332,10 @@ func _wardrobe() -> void:
 	av.anim.play("idle")
 	av.anim.seek(0.0, true)
 	av.anim.pause()
+	var only := OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""
 	for it in Db.wardrobe["items"]:
+		if not String(it.id).contains(only):
+			continue
 		for c in bodies.get_children():
 			if c is MeshInstance3D:
 				c.visible = false
@@ -345,6 +353,8 @@ func _wardrobe() -> void:
 			var mi: MeshInstance3D = bodies.get_node(NodePath(it.mesh))
 			mi.visible = true
 			mi.material_override = Avatar.cloth_material(it, 0)
+			if it.id == Motifs.TEE:
+				Motifs.wear(mi.material_override, {"motif": Db.motifs.modeles[0].d})
 			s = frames[it.slot][0]
 			y = frames[it.slot][1]
 			if it.id == "robe":

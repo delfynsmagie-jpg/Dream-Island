@@ -130,7 +130,7 @@ Demande du 24 décembre : un deuxième port avec un grand bateau, une grande vil
 ### Versions 0.12 à 0.15 — Huit idées de plus
 Demande du 25 décembre : faire les huit idées proposées, chacune liée aux quêtes et à l'avancée du jeu. Chaque nouveauté a son chapitre, ses succès, ses quêtes de niveau, et s'ouvre à un niveau où il y avait peu à gagner.
 - [x] 0.12 : compagnons (niveau 3) et ferme (poules niveau 6, moutons 8, abeilles 11)
-- [ ] 0.13 : dessiner ses motifs (niveau 7) et grotte à explorer (niveau 12)
+- [x] 0.13 : dessiner ses motifs (niveau 7) et grotte à explorer (niveau 12)
 - [ ] 0.14 : son propre bateau, tour de l'île, pêche au large et îlots (niveau 14)
 - [ ] 0.15 : en ville, cache-cache et jeux d'équipe (niveau 15), groupe de musique (16), petits métiers (17)
 

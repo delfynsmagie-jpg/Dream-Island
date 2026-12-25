@@ -77,13 +77,22 @@ func _look(old: Dictionary) -> void:
 	note("piecettes : %s puis %s" % [str(old.get("songes", "?")), Jeu.state.songes], int(Jeu.state.songes) >= int(old.get("songes", 0)))
 	# --- les deux ports, et rien dessous
 	note("deux ports", (w.batiments.has("port") or Jeu.creative()) and w.batiments.has("grand_port") and int(w.get("ports", 0)) == 1)
+	# --- l'entrée de la grotte, au pied de la falaise ou au plus près
+	var cave: Array = w.batiments.values().filter(func(o: Dictionary) -> bool: return o.b == "grotte")
+	note("une entree de grotte (%d)" % cave.size(), cave.size() == 1 or Jeu.creative() and cave.is_empty())
+	if not cave.is_empty():
+		var far := Vector2(cave[0].x, cave[0].z).distance_to(Vector2(Village.PLACES.grotte[0], Village.PLACES.grotte[1]))
+		if far > 0.5:
+			print("  grotte a %.1f m de sa place" % far)
 	var under := []
 	for l: String in ["arbres", "buissons", "rochers", "fleurs", "poses"]:
 		for id: String in w[l]:
 			var p := Vector2(w[l][id].x, w[l][id].z)
 			if Places.ROOM.any(func(q: Rect2) -> bool: return q.has_point(p)):
 				under.append("%s %s %s" % [l, w[l][id].get("i", w[l][id].get("t", "")), p.round()])
-	note("rien sous les quais %s" % str(under.slice(0, 5)), under.is_empty())
+	# une île qui avait déjà ses deux ports a pu être décorée depuis, tout contre la maison du port : la pose l'a permis
+	var had := int(ow.get("ports", 0)) == 1
+	note("rien sous les quais %s" % str(under.slice(0, 5)), under.is_empty() or had)
 	# --- tout ce qui etait la est encore la : a sa place, ailleurs, ou dans la reserve
 	var have := {}
 	if ow.get("poses") is Dictionary:

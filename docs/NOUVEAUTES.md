@@ -2,6 +2,18 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.13
+
+- **La Grotte des échos** (niveau 12), au pied de la falaise, sous un gros rocher coiffé d'un casque de mineur. Cinq salles, un lac, des champignons lumineux, des cristaux à détacher à la pioche, et trois passages secrets. Au-delà de l'entrée, il fait noir : une lampe se fabrique à l'établi avec le quartz du vestibule.
+- **Des énigmes** : chanter avec l'écho, renvoyer la lumière d'un prisme à l'autre, retrouver les trois morceaux d'une vieille fresque. Et tout au fond, un œuf attend qu'on le réchauffe. Ce qui en sort se choisit un nom et te suit partout.
+- **Le carnet à dessin** (niveau 7) : tu peins tes motifs avec le doigt, case par case, ou tu pars d'un modèle. Crayon, gros pinceau, seau, gomme, miroir, retour en arrière. Le carnet grandit et gagne de nouvelles palettes de couleurs presque à chaque niveau, jusqu'au niveau 29.
+- **Mets tes dessins partout** : sur un tee-shirt, un tapis, un tableau, un drapeau qui flotte au vent, un chevalet, ou sur tous les murs d'une pièce.
+- **Vingt objets de plus** à poser, quatre plats, deux chapitres de quêtes, onze succès, six sortes de quêtes de niveau.
+- **À plusieurs**, on explore la grotte ensemble : chacun a sa lampe, un passage ouvert l'est pour toute l'île, un cristal pris ne se prend pas deux fois. Les amis d'une île voient tes dessins ; en ville, personne ne les voit, même par internet. Un adulte peut cacher ceux des amis dans Réglages, Famille.
+- Le bouton retour du téléphone ferme d'abord la fenêtre de devant.
+- Dans une partie déjà commencée, l'entrée de la grotte apparaît toute seule. Ce qui poussait juste là rejoint ta réserve.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.12
 
 - **Adopte un compagnon** (niveau 3), chez Brume, à la jardinerie : un chiot, un chaton, un lapin, et plus tard un nuageon. Tu choisis son nom, son pelage, son ventre et son collier. Le premier est offert. Il te suit partout, rapporte la balle, a ses gourmandises, dort dans son panier, et flaire parfois un objet. D'autres places s'ouvrent aux niveaux 9, 13, 19 et 24.

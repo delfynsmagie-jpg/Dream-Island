@@ -65,6 +65,26 @@ func _ready() -> void:
 	var home := func(s: String) -> String: return Ferme.homes().filter(func(id: String) -> bool: return Ferme.species_of(id) == s)[0]
 	var windows := {
 		"compagnons": herd.bind("compagnons"), "ferme": herd.bind("ferme"),
+		"dessins": func() -> Panneau: return DessinsPanel.new(), "dessins_choix": func() -> Panneau: return DessinsPanel.new("Chevalet : quel dessin ?", "Mettre ici", ""),
+		"dessins_debut": func() -> Panneau:
+			Jeu.state.motifs.liste = []
+			return DessinsPanel.new(),
+		"dessin": func() -> Panneau: return DessinPanel.new(), "dessin_vu": func() -> Panneau: return DessinVuPanel.new(Db.motifs.modeles[1].d, "Le dessin de Maximilienne"),
+		"plan_grotte": func() -> Panneau: return PlanGrottePanel.new("lac"),
+		"plan_grotte_debut": func() -> Panneau:
+			Jeu.state.grotte.salles = ["seuil", "galerie"]
+			Jeu.monde.grotte.erase("lune")
+			return PlanGrottePanel.new("galerie"),
+		"fresque": func() -> Panneau:
+			Jeu.monde.grotte.erase("k_echo")
+			return FresquePanel.new(),
+		"fresque_entiere": func() -> Panneau:
+			for k: String in Cavernes.CHESTS.values():
+				Jeu.monde.grotte[k] = 1
+			Jeu.monde.grotte["lune"] = 1
+			Jeu.state.grotte.salles = Grotte.NAMES.duplicate()
+			return FresquePanel.new(),
+		"dragonnet": func() -> Panneau: return CompagnonPanel.new(-1, "dragonnet"),
 		"compagnon": func() -> Panneau: return CompagnonPanel.new(), "compagnon_allure": func() -> Panneau: return CompagnonPanel.new(0),
 		"poule": func() -> Panneau: return BetePanel.new(home.call("poule")), "mouton": func() -> Panneau: return BetePanel.new(home.call("mouton")),
 		"paquebot": func() -> Panneau: return main.city.departures(),

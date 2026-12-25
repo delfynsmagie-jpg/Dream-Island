@@ -71,9 +71,20 @@ s("oeuf_2", "Omelette géante", "Ramasser 150 œufs.", "poule", "stat:oeufs", 15
 s("oeuf_3", "La poule aux œufs d'or", "Trouver un œuf doré.", "oeuf", "stat:oeufs_dores", 1, 400)
 s("laine_1", "Compter les moutons", "Tondre 15 fois un mouton.", "mouton", "stat:laines", 15, 500, "Berger de nuages")
 s("miel_1", "Le butin des abeilles", "Récolter 15 pots de miel.", "abeille", "stat:miels", 15, 600, "Ami des abeilles")
+s("dessin_1", "Premier coup de pinceau", "Garder un dessin dans son carnet.", "palette", "stat:dessins", 1, 120)
+s("dessin_2", "Carnet bien rempli", "Peindre 12 dessins.", "crayon", "stat:dessins", 12, 700, "Artiste de l'île")
+s("dessin_3", "Signé de ta main", "Mettre 10 dessins sur des objets.", "pinceau", "stat:dessins_poses", 10, 500)
+s("grotte_1", "Casque vissé", "Entrer dans la Grotte des échos.", "grotte", "stat:salles_grotte", 1, 150)
+s("grotte_2", "Plus un seul coin sombre", "Découvrir les huit salles de la grotte, secrets compris.", "ampoule", "stat:salles_grotte", 8, 900, "Spéléologue rêveur")
+s("cristal_1", "Petits éclats", "Extraire 40 cristaux dans la grotte.", "cristal", "stat:cristaux", 40, 400)
+s("cristal_2", "Fièvre violette", "Extraire 250 cristaux dans la grotte.", "cristal", "stat:cristaux", 250, 1200, "Main de cristal")
+s("champilune_1", "Cueillette de minuit", "Cueillir 60 champilunes.", "champignon", "stat:champilunes", 60, 500)
+s("echo_1", "Question, réponse", "Apprendre 7 chansons de l'écho.", "note", "stat:chansons", 7, 500, "Voix de la grotte")
+s("fresque_1", "Une histoire en trois morceaux", "Compléter la fresque du vestibule.", "livre", "stat:fresques", 1, 800, "Gardien de la fresque")
+s("dragon_1", "Cent ans de sieste", "Faire éclore l'œuf de la grotte.", "coeur", "stat:dragonnets", 1, 800, "Ami des dragons")
 
 # objectifs facultatifs : compteur, fourchette, texte, niveau, icone
-JOUR = [["caresses", 1, 3, "Câliner {n} fois ton compagnon", 4, "patte"], ["oeufs", 2, 4, "Ramasser {n} œufs", 7, "oeuf"], ["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
+JOUR = [["champilunes", 2, 4, "Cueillir {n} champilunes", 13, "champilune"], ["cristaux", 3, 5, "Extraire {n} cristaux dans la grotte", 13, "quartz"], ["caresses", 1, 3, "Câliner {n} fois ton compagnon", 4, "patte"], ["oeufs", 2, 4, "Ramasser {n} œufs", 7, "oeuf"], ["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
         ["fabriques", 1, 3, "Fabriquer {n} objet(s)", 2, "marteau"], ["poissons", 2, 4, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 2, 3, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 3, 6, "Récolter {n} légumes", 5, "graine"],
         ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"]]
 SEMAINE = [["picked", 50, 80, "Ramasser {n} trouvailles", 1, "main"], ["poissons", 12, 18, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 8, 12, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 18, 30, "Récolter {n} légumes", 5, "graine"],
@@ -93,4 +104,7 @@ C = dict(
 
 for n, o in (("succes", S), ("objectifs", dict(jour=JOUR, semaine=SEMAINE)), ("collections", C)):
     json.dump(o, open(os.path.join(D, n + ".json"), "w"), ensure_ascii=False, indent=1)
+# les quetes de niveau vivent dans le meme fichier : on les remet aussitot
+import subprocess, sys  # noqa: E402,E401
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "progression.py")], check=True)
 print(len(S), "succès,", len(JOUR), "+", len(SEMAINE), "objectifs,", len(C), "collections")

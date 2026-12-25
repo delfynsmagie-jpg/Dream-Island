@@ -176,7 +176,20 @@ func apply(h: float) -> void:
 		_apply_indoor()
 
 
+var mood := {}                       ## salle de la grotte : ses propres couleurs d'ombre ; vide partout ailleurs
+
+
 func _apply_indoor() -> void:
+	if not mood.is_empty():
+		sun.look_at_from_position(Vector3(-0.30, 0.90, 0.42) * 50.0, Vector3.ZERO)
+		sun.light_color = mood.soleil
+		sun.light_energy = mood.force
+		env.background_color = mood.fond
+		RenderingServer.global_shader_parameter_set("amb_sky", mood.ciel)
+		RenderingServer.global_shader_parameter_set("amb_ground", mood.sol)
+		RenderingServer.global_shader_parameter_set("rim_tint", mood.bord)
+		RenderingServer.global_shader_parameter_set("night", 1.0)
+		return
 	## Lumière stable venant de l'ouverture : claire le jour, chaude et tamisée la nuit.
 	sun.look_at_from_position(Vector3(-0.42, 0.86, 0.62) * 50.0, Vector3.ZERO)
 	sun.light_color = Color("#fff1d8").lerp(Color("#a9b0f2"), night)

@@ -94,9 +94,21 @@ static func prepare() -> void:
 		if w.has("verrou"):
 			s.outfits.append(w.id)
 	s.quests["pierre"] = "finie"
-	s.compagnons = {"liste": [{"e": "chiot", "p": 0, "v": 1, "c": 1, "n": "Biscuit", "j": 1, "a": 120}, {"e": "chaton", "p": 5, "v": 0, "c": 3, "n": "Moka", "j": 1, "a": 70}, {"e": "nuageon", "p": 11, "v": 0, "c": 2, "n": "Bulle", "j": 1, "a": 40}], "avec": 0}
+	s.compagnons = {"liste": [{"e": "chiot", "p": 0, "v": 1, "c": 1, "n": "Biscuit", "j": 1, "a": 120}, {"e": "chaton", "p": 5, "v": 0, "c": 3, "n": "Moka", "j": 1, "a": 70}, {"e": "nuageon", "p": 11, "v": 0, "c": 2, "n": "Bulle", "j": 1, "a": 40}, {"e": "dragonnet", "p": 13, "v": 1, "c": 0, "n": "Braise", "j": 1, "a": 80}], "avec": 0}
+	s.world["grotte"] = {"p0": Cavernes.RIGHT[0], "p1": Cavernes.RIGHT[1], "p2": Cavernes.RIGHT[2]}
+	for k: String in Cavernes.DOORS:
+		s.world.grotte[k] = Cavernes.DOORS[k]
+	for k: String in Cavernes.CHESTS.values():
+		s.world.grotte[k] = 1
+	s["grotte"] = {"salles": Grotte.NAMES.duplicate(), "oeuf": 5}
+	s["motifs"] = {"liste": [0, 7, 1, 4, 6].map(func(k: int) -> Dictionary: return {"n": Db.motifs.modeles[k].nom, "d": Db.motifs.modeles[k].d}), "choix": 0}
+	var turn := 0
+	for id: String in s.world.poses:         # chaque drapeau et chaque chevalet montre un dessin différent
+		if Db.items[s.world.poses[id].i].has("dessin"):
+			s.world.poses[id]["m"] = Db.motifs.modeles[[0, 8, 4, 10, 6, 1][turn % 6]].d
+			turn += 1
 	s.vehicules = {"a": {"trottinette": 0, "velo": 0, "roller": 1, "skateboard": 0}, "choix": "velo"}
-	for f in ["rencontre_aubin", "tutoriel", "premieres_graines", "lettre_bienvenue", "lettre_compagnon"]:
+	for f in ["rencontre_aubin", "tutoriel", "premieres_graines", "lettre_bienvenue", "lettre_compagnon", "dragonnet", "fresque"]:
 		s.flags[f] = true
 	for who: String in Db.habitants:
 		# tous les commerçants, et les cinq villageois qui ont leur maison ici

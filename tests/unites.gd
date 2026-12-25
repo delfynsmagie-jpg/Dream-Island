@@ -2424,14 +2424,14 @@ func t_village() -> void:
 	var w := Monde.nouveau(7)
 	for b: String in Village.PLACES:
 		check("%s : deja construit" % b, w.batiments.has(b) and not Batiments.building(w.batiments[b]))
-		check("%s : son enseigne" % b, Enseigne.word(b) != "")
+		check("%s : son enseigne" % b, (Enseigne.word(b) != "") != (b == "grotte"))      # un casque de mineur suffit : ce n'est pas un magasin
 		if not w.batiments.has(b):
 			continue
 		var o: Dictionary = w.batiments[b]
 		check("%s : rien dessous" % b, Village.in_the_way(w, b, Vector2(o.x, o.z), o.r).is_empty())
 	for id: String in Db.batiments:
 		var bare: bool = Db.batiments[id].get("ville", false) and Db.batiments[id].tenancier == "" and id != "grand_port"      # immeubles, tour, fontaine : personne n'y vend rien
-		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id == "maison" or bare or Db.batiments[id].get("voisin", false)))
+		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id in ["maison", "grotte"] or bare or Db.batiments[id].get("voisin", false)))
 	for a: String in w.batiments:
 		for b: String in w.batiments:
 			if a < b:
@@ -2837,6 +2837,249 @@ func t_ferme() -> void:
 	check("personne n'emmene une bete", not Ferme.fair(hen, null, build, day))
 	check("accueillir : avec le droit de construire", Ferme.fair(null, {"e": "poule", "c": 0, "n": "Neuve", "a": 0, "j": day, "p": 1}, build, day) and not Ferme.fair(null, {"e": "poule", "c": 0, "n": "Neuve", "a": 0, "j": day, "p": 1}, pick_, day))
 	check("une nouvelle n'arrive pas deja amie", not Ferme.fair(null, {"e": "poule", "c": 0, "n": "Neuve", "a": 170, "j": day, "p": 1}, build, day))
+
+
+func t_motifs() -> void:
+	## Le carnet à dessin : des dessins toujours lisibles, un carnet qui grandit, et rien qui sorte d'ici sans permission.
+	var P: Array = Db.motifs.palettes
+	check("quinze palettes de quinze couleurs", P.size() == 15 and P.all(func(p: Dictionary) -> bool: return p.c.size() == 15 and p.c.all(func(c: String) -> bool: return Color.html_is_valid(c))))
+	check("les niveaux des palettes montent", range(1, P.size()).all(func(k: int) -> bool: return int(P[k].niv) >= int(P[k - 1].niv)) and int(P[0].niv) == int(Db.cles.motifs))
+	for m: Dictionary in Db.motifs.modeles:
+		check("modele %s : lisible, et pas vide" % m.nom, Motifs.valid(m.d) and not Motifs.is_empty(m.d) and Motifs.clean(m.d) == m.d)
+		var t := Motifs.texture(m.d)
+		check("modele %s : une image de seize cases" % m.nom, t.get_width() == 16 and t.get_height() == 16)
+	var star: String = Db.motifs.modeles[0].d
+	for bad: Variant in [null, 3, "", "0", star.left(200), star + "0", "g" + star.substr(1), "f" + star.substr(1), star.replace("0", "Z"), star.to_upper(), [star], {"d": star}, "-" + star.substr(1), "0x" + star.substr(2)]:
+		check("dessin abime refuse (%s)" % str(bad).left(12), Motifs.clean(bad) == "")
+	# le carnet
+	Jeu.state.started = true
+	Jeu.state.eclats = Jeu.threshold(6)
+	check("niveau 6 : pas encore", not Motifs.reached() and Motifs.places() == 0 and Motifs.keep(-1, "Trop tot", star) == -1)
+	var had := 0
+	for l: int in [7, 10, 14, 20, 24]:
+		Jeu.state.eclats = Jeu.threshold(l)
+		check("niveau %d : le carnet grandit (%d)" % [l, Motifs.places()], Motifs.places() > had)
+		had = Motifs.places()
+	check("dernier agrandissement", Motifs.next_place().is_empty())
+	Jeu.state.eclats = Jeu.threshold(7)
+	check("trois palettes au depart", range(15).filter(func(k: int) -> bool: return Motifs.palette_open(k)).size() == 3 and not Motifs.palette_open(-1) and not Motifs.palette_open(99))
+	check("sans dessin, une etoile", Motifs.current().is_empty() and Motifs.code_now() == star)
+	for k in 4:
+		check("dessin %d garde" % (k + 1), Motifs.keep(-1, Motifs.free_name(), Db.motifs.modeles[k].d) == k)
+	check("noms tout prets, tous differents", Motifs.all().map(func(m: Dictionary) -> String: return m.n) == ["Dessin 1", "Dessin 2", "Dessin 3", "Dessin 4"])
+	check("carnet plein", Motifs.keep(-1, "Encore", star) == -1 and Motifs.all().size() == 4)
+	check("mais on peut toujours modifier", Motifs.keep(2, "Refait", star) == 2 and Motifs.all()[2].n == "Refait" and Motifs.current().n == "Refait")
+	check("un dessin abime ne s'enregistre pas", Motifs.keep(1, "Casse", "0") == -1 and Motifs.all()[1].n == "Dessin 2")
+	Motifs.forget(2)
+	check("efface", Motifs.all().size() == 3 and Motifs.current().n == "Dessin 4")
+	check("noms : corrects, courts, polis", Motifs.name_error("Ma baleine") == "" and Motifs.name_error("  ") != "" and Motifs.name_error("un nom vraiment beaucoup trop long") != "" and Motifs.name_error("merde") != "")
+	# la toile
+	var t := Toile.new()
+	check("une toile vide est vide", Motifs.is_empty(t.code()) and Motifs.valid(t.code()))
+	t.size = Vector2(320, 320)
+	t.ink = 5
+	t._begin(Vector2(10, 10))
+	t._go(Vector2(310, 310))
+	t._end()
+	check("un trait rapide n'a pas de trou", range(16).all(func(k: int) -> bool: return Motifs.cell(t.code(), k, k) == 5) and t.code().substr(1).count("5") == 16)
+	t.mirror = true
+	t.ink = 9
+	t._begin(Vector2(30, 170))
+	t._end()
+	check("le miroir peint des deux cotes", Motifs.cell(t.code(), 1, 8) == 9 and Motifs.cell(t.code(), 14, 8) == 9)
+	t.mirror = false
+	t.tool = Toile.Outil.SEAU
+	t.ink = 3
+	t._begin(Vector2(310, 10))
+	t._end()
+	check("le seau s'arrete au trait", Motifs.cell(t.code(), 15, 0) == 3 and Motifs.cell(t.code(), 0, 15) == 0 and Motifs.cell(t.code(), 7, 7) == 5)
+	var full := t.code()
+	t.undo()
+	check("annuler", Motifs.cell(t.code(), 15, 0) == 0 and t.can_redo())
+	t.redo()
+	check("refaire", t.code() == full and not t.can_redo())
+	t.tool = Toile.Outil.GOMME
+	t._begin(Vector2(10, 10))
+	t._end()
+	check("la gomme", Motifs.cell(t.code(), 0, 0) == 0)
+	t.empty()
+	check("tout effacer, puis revenir", Motifs.is_empty(t.code()))
+	t.undo()
+	check("rien n'est perdu", not Motifs.is_empty(t.code()))
+	for k in 100:
+		t.remember()
+	check("la memoire des gestes ne gonfle pas", t._undo.size() == Toile.BACK)
+	t._begin(Vector2(-5, 900))
+	t._go(Vector2(99999, -99999))
+	t._end()
+	check("hors de la toile : sans effet", Motifs.valid(t.code()))
+	t.free()
+	# les objets, le tee-shirt
+	var things := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].has("dessin"))
+	check("quatre objets a dessin", things.size() == 4 and things.all(func(id: String) -> bool: return Db.items[id].action == "dessin" and Db.recettes.has(id)))
+	for id: String in things:
+		var q := Motifs.quad(id, 0, star)
+		check("%s : le dessin tient sur l'objet" % id, q.mesh != null and q.scale.x > 0.5)
+		q.free()
+	check("le tee-shirt est toujours chez Boreal", range(12).all(func(d: int) -> bool: return Commerce.stock("couture", d, 7, "printemps", 5).any(func(x: Dictionary) -> bool: return x.id == "tenue:" + Motifs.TEE)))
+	# ce qui voyage
+	Settings.set_v("dessins", true)
+	var look := Avatar.default_look().merged({"top": [Motifs.TEE, 1], "motif": star, "motif_p": 1}, true)
+	check("un ami voit le dessin", Protocole.look(Compagnons.dressed(look)).get("motif") == star and Protocole.look(look).motif_p == 1)
+	Settings.set_v("dessins", false)
+	check("les parents peuvent les cacher", not Protocole.look(look).has("motif"))
+	Settings.set_v("dessins", true)
+	check("un dessin abime ne passe pas", not Protocole.look(look.merged({"motif": star + "0"}, true)).has("motif") and not Protocole.look(look.merged({"top": ["tee", 0]}, true)).has("motif"))
+	Jeu.visite = {"reve": "ville"}
+	check("en ville, il ne part pas", not Compagnons.dressed(look).has("motif") and look.has("motif"))
+	check("en ville, on n'en recoit pas", not Protocole.look(look).has("motif"))
+	Jeu.visite = {}
+	var o: Variant = Rustine.record("poses", "p1", {"i": "tapis_motif", "x": 1.0, "z": 2.0, "r": 0.0, "m": star})
+	check("un tapis garde son dessin en voyage", o is Dictionary and o.m == star)
+	o = Rustine.record("poses", "p1", {"i": "tapis_motif", "x": 1.0, "z": 2.0, "r": 0.0, "m": "bidon"})
+	check("un faux dessin est laisse de cote, pas le tapis", o is Dictionary and not o.has("m"))
+	o = Rustine.record("poses", "p1", {"i": "banc", "x": 1.0, "z": 2.0, "r": 0.0, "m": star})
+	check("un banc ne porte pas de dessin", o is Dictionary and not o.has("m"))
+	check("un mur : dessin, vide, ou refus", Rustine.record("maison", "dessin:salon", star) == star and Rustine.record("maison", "dessin:salon", "x") == "" and Rustine.record("maison", "dessin:garage", star) == null)
+	var w := Monde.nouveau(1)
+	Rustine.write(w, "maison", "dessin:salon", star)
+	check("ecrit puis relu", Rustine.view(w, "maison").get("dessin:salon") == star and int(w.maison.pieces.salon.papier) == 0)
+	Rustine.write(w, "maison", "dessin:salon", "")
+	check("enleve : la nouvelle voyage aussi", Rustine.view(w, "maison").get("dessin:salon") == "")
+
+
+func _cave_walk(n: String) -> GrotteWalk:
+	var w := GrotteWalk.new()
+	w.origin = Vector2(Grotte.ORIGIN.x, Grotte.ORIGIN.z)
+	w.load_room(n, Grotte.info(n), Db.grotte.pas)
+	w.build_grid()
+	return w
+
+
+func t_grotte() -> void:
+	## Les salles sont praticables, les règles tiennent, et un ami n'ouvre que ce qu'il a devant lui.
+	var o := Vector2(Grotte.ORIGIN.x, Grotte.ORIGIN.z)
+	check("huit salles, et les memes partout", Grotte.NAMES.size() == 8 and Db.grotte.salles.size() == 8 and Grotte.NAMES.all(func(k: String) -> bool: return Db.grotte.salles.has(k)))
+	for n: String in Grotte.NAMES:
+		var f := Grotte.info(n)
+		check("%s : cartes completes" % n, FileAccess.get_file_as_bytes("res://data/grotte/%s_murs.bin" % n).size() == int(f.nx) * int(f.nz) and FileAccess.get_file_as_bytes("res://data/grotte/%s_sol.bin" % n).size() == int(f.nx) * int(f.nz) * 2)
+		var w := _cave_walk(n)
+		var first: Array = f.sorties.values()[0]
+		var d0 := Grotte.out_dir(first)
+		var start := w.place_of(o + Vector2(first[0], first[1]) - d0 * 0.55)
+		check("%s : on arrive sur un sol libre" % n, not w.blocked(start, 0.2))
+		for to: String in f.sorties:
+			var e: Array = f.sorties[to]
+			var at := w.place_of(o + Vector2(e[0], e[1]) - Grotte.out_dir(e) * 0.35)
+			check("%s : on rejoint le passage vers « %s »" % [n, to], at.distance_to(o + Vector2(e[0], e[1])) < 1.2 and (at.distance_to(start) < 0.5 or not w.find_path(start, at).is_empty()))
+			if to != "":
+				check("%s <> %s : le passage existe des deux cotes" % [n, to], Grotte.info(to).sorties.has(n))
+		for l: Array in [["c", f.cristaux, 1.15], ["m", f.champis, 1.05]]:
+			for k in l[1].size():
+				var key := "%s:%s%d" % [n, l[0], k]
+				var q := o + Cavernes.where(key)
+				var near := w.place_of(q)
+				var way := w.find_path(start, near)
+				check("%s : a portee (%.2f m)" % [key, near.distance_to(q)], near.distance_to(q) < float(l[2]) and not way.is_empty() and way[-1].distance_to(near) < 0.4)
+				check("%s : existe" % key, Cavernes.most(key) == (Cavernes.HITS if l[0] == "c" else 1))
+		for p: String in f.points:
+			for v: Array in (f.points[p] if f.points[p][0] is Array else [f.points[p]]):
+				if p in ["cascade", "fresque"]:
+					continue
+				var q := o + Vector2(v[0], v[1])
+				var near := w.place_of(q + Vector2(0, 0.6))
+				check("%s : %s a portee (%.2f m)" % [n, p, near.distance_to(q)], near.distance_to(q) < 1.6 and not w.find_path(start, near).is_empty())
+		# le sol ne fait pas de marche plus haute qu'un genou
+		var steep := 0.0
+		for j in int(f.nz):
+			for i in int(f.nx):
+				var q := w.corner + Vector2(i, j) * w.step
+				if not w.blocked(q, 0.24):
+					steep = maxf(steep, maxf(absf(w.height(q.x + 0.2, q.y) - w.height(q.x, q.y)), absf(w.height(q.x, q.y + 0.2) - w.height(q.x, q.y))))
+		check("%s : sol doux (%.2f m)" % [n, steep], steep < 0.24)
+	# ce qui n'existe pas ne donne rien
+	for bad: String in ["", "seuil", "seuil:", "seuil:c99", "seuil:c-1", "seuil:cx", "nulle:c0", "seuil:larme", "lac:m1000", "lac:z0"]:
+		check("rien a « %s »" % bad, Cavernes.most(bad) == 0)
+	check("une larme par jour, au lac", Cavernes.most("lac:larme") == 1)
+	# les cristaux : pareil pour tout le monde, ce jour-là
+	var a := Cavernes.loot("cristaux:c0", 0)
+	check("meme cristal, meme recolte", a == Cavernes.loot("cristaux:c0", 0) and Db.items.has(a[0]))
+	var seen := {}
+	for d in 60:
+		Clock.day = d
+		for k in 7:
+			var l := Cavernes.loot("cristaux:c%d" % k, d % 2)
+			seen[l[0]] = int(seen.get(l[0], 0)) + int(l[1])
+	check("quartz, amethystes, et parfois un cristal de reve (%s)" % seen, seen.has("quartz") and seen.has("amethyste") and seen.has("cristal") and int(seen.cristal) < int(seen.quartz) / 2)
+	# l'écho
+	Clock.day = 12
+	var t0 := Cavernes.tune_of()
+	check("la chanson du passage : quatre notes, toujours la meme", t0.size() == 4 and t0 == Cavernes.tune_of())
+	check("celle du jour : cinq notes, et demain une autre", Cavernes.tune_of(12).size() == 5 and range(20).any(func(k: int) -> bool: return Cavernes.tune_of(12 + k) != Cavernes.tune_of(12)))
+	for k in 40:
+		var t := Cavernes.tune_of(k)
+		check("chanson %d : cloches existantes, jamais deux fois de suite" % k, range(t.size()).all(func(i: int) -> bool: return t[i] >= 0 and t[i] < 5 and (i == 0 or t[i] != t[i - 1])))
+	# les prismes
+	var good: Array[int] = []
+	good.assign(Cavernes.RIGHT)
+	check("la bonne orientation ouvre la porte", Cavernes.solved(good))
+	var start: Array[int] = [0, 0, 0]
+	check("au depart, non", not Cavernes.solved(start))
+	var ways := 0
+	for k in 512:
+		var turns: Array[int] = [k % 8, (k / 8) % 8, k / 64]
+		if Cavernes.solved(turns):
+			ways += 1
+	check("une seule solution, ou presque (%d)" % ways, ways >= 1 and ways <= 8)
+	var b := Cavernes.beams(good)
+	check("trois rayons, le dernier touche la lentille", b.size() == 3 and int(b[-1][2]) == 3)
+	var w := _cave_walk("cristaux")
+	for l: Array in b:
+		var clear := true
+		for i in range(1, 20):
+			var q: Vector2 = (l[0] as Vector2) + (l[1] as Vector2) * float(l[3]) * i / 20.0
+			if w.away(o + q) < -0.55:
+				clear = false
+		check("la lumiere ne traverse pas la roche", clear)
+	# passages
+	check("ferme au depart", not Cavernes.way_open("seuil", "galerie") and Cavernes.way_open("galerie", "lac") and not Cavernes.way_open("cristaux", "nid"))
+	for i in 3:
+		Cavernes.world()["eboulis"] = i + 1
+	check("trois coups, et c'est ouvert", Cavernes.opened("eboulis") and Cavernes.way_open("seuil", "galerie"))
+	# ce qu'un ami peut faire
+	var R := Protocole.Droit.RAMASSER
+	check("un visiteur n'ouvre rien", not Cavernes.fair("eboulis", 0, 1, Protocole.Droit.PROMENER))
+	check("un coup a la fois, jamais en arriere", Cavernes.fair("eboulis", 0, 1, R) and not Cavernes.fair("eboulis", 0, 3, R) and not Cavernes.fair("eboulis", 2, 1, R) and not Cavernes.fair("eboulis", 3, 4, R))
+	check("les prismes : de 0 a 7", Cavernes.fair("p1", 7, 0, R) and not Cavernes.fair("p1", 0, 8, R) and not Cavernes.fair("p9", 0, 1, R) and not Cavernes.fair("tout", 0, 1, R))
+	check("les coffres : une fois, dans leur cachette", Cavernes.fair("k_echo", 0, 1, R) and not Cavernes.fair("k_echo", 1, 2, R) and not Cavernes.fair("k_echo", 0, 1, Protocole.Droit.PROMENER) and Cavernes.beside("k_echo", "grotte:secret_echo") and not Cavernes.beside("k_echo", "grotte:galerie") and Cavernes.CHESTS.keys() == Cavernes.SECRETS)
+	check("il faut etre dans la bonne salle", Cavernes.beside("lune", "grotte:cristaux") and not Cavernes.beside("lune", "grotte:seuil") and not Cavernes.beside("lune", "") and Cavernes.beside("echo", "grotte:galerie") and not Cavernes.beside("rien", "grotte:seuil"))
+	for k: String in Cavernes.DOORS:
+		check("%s : une salle permet de l'ouvrir" % k, Grotte.NAMES.any(func(n: String) -> bool: return Cavernes.beside(k, "grotte:" + n)))
+	# ce qui voyage entre les téléphones
+	for n: String in Grotte.NAMES:
+		check("le lieu %s passe sur le reseau" % n, Protocole.places().has("grotte:" + n))
+	check("element abime : refuse", Rustine.record("grotte", "eboulis", "x") == 0 and Rustine.record("grotte", "nimporte", 1) == null and Rustine.record("grotte", "eboulis", 2) == 2 and int(Rustine.record("grotte", "p0", 99)) <= 9)
+	# l'œuf
+	for g: Array in Cavernes.EGG:
+		check("l'oeuf aime %s" % g[0], Db.items.has(g[0]) and Besoins.where(g[0]) != "")
+	check("dragonnet : ni adoptable, ni compte dans les places", Db.betes.especes.has("dragonnet") and "dragonnet" not in Compagnons.open_kinds())
+	Jeu.state.started = true
+	Jeu.state.eclats = Jeu.threshold(12)
+	var free := Compagnons.price()
+	check("un gros mot n'est toujours pas un nom", Compagnons.welcome_gift("dragonnet", 0, 0, 0, "merde") != "" and Compagnons.all().is_empty())
+	check("il rejoint la famille sans rien couter", Compagnons.welcome_gift("dragonnet", 3, 1, 0, "Braise") == "" and Compagnons.all().size() == 1 and Compagnons.price() == free and Compagnons.why_not() == "")
+	check("niveau 12 : la grotte s'ouvre", Cavernes.reached() and int(Db.cles.grotte) == 12)
+	Jeu.state.eclats = Jeu.threshold(11)
+	check("niveau 11 : pas encore", not Cavernes.reached())
+	Cavernes.mine().salles.append("seuil")
+	check("qui y est deja entre garde le passage", Cavernes.reached())
+	for s: String in Cavernes.GIFTS:
+		check("coffre %s : un objet que l'on ne trouve que la" % s, Db.items[Cavernes.GIFTS[s][0]].has("exclu") and not Db.recettes.has(Cavernes.GIFTS[s][0]))
+	check("la statue ne s'achete pas", Db.items.statue_dragon.has("exclu"))
+	for k in 12:
+		check("il y a toujours une piste, ou plus rien a trouver", Cavernes.hint() != "" or Cavernes.mine().salles.size() == 8)
+		if k < Grotte.NAMES.size() and Grotte.NAMES[k] not in Cavernes.mine().salles:
+			Cavernes.mine().salles.append(Grotte.NAMES[k])
 
 
 func t_surprises() -> void:

@@ -518,5 +518,51 @@
   "niv": 11,
   "n": 1,
   "lieu": "cuisine"
+ },
+ "lampe": {
+  "mat": {
+   "bois": 3,
+   "minerai": 2,
+   "quartz": 2
+  },
+  "niv": 12,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "veloute_lune": {
+  "mat": {
+   "champilune": 2,
+   "pomme_de_terre": 1
+  },
+  "niv": 12,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "brochette_lune": {
+  "mat": {
+   "champilune": 3,
+   "tomate": 1
+  },
+  "niv": 12,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "risotto_lune": {
+  "mat": {
+   "champilune": 3,
+   "ble": 2
+  },
+  "niv": 13,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "sirop_lune": {
+  "mat": {
+   "larme_lune": 1,
+   "sucre": 1
+  },
+  "niv": 13,
+  "n": 1,
+  "lieu": "cuisine"
  }
 }

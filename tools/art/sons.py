@@ -394,8 +394,33 @@ def sfx_betes():
     return o
 
 
+def echo(x, dt=0.19, k=0.42, n=5, fc=2600):
+    """Les parois renvoient le son, de plus en plus sourd."""
+    d = int(dt * SR); y = np.zeros(len(x) + d * n); g = x.copy(); y[:len(x)] += x
+    for i in range(1, n + 1): g = lp(g, fc / (1 + 0.35 * i)) * k; y[d * i:d * i + len(g)] += g
+    return y
+
+
+def sfx_grotte():
+    """La grotte : goutte, cristal, eboulis, pierre qui roule, cloche-champignon, racines, oeuf."""
+    o = {}; T_ = lambda d: np.arange(int(d * SR)) / SR
+    t = T_(0.22); g = np.sin(2 * np.pi * np.cumsum(820 + 900 * (1 - np.exp(-t * 26))) / SR) * np.exp(-t * 26) * (1 - np.exp(-t * 900)); o["goutte"] = norm(fade(echo(g, 0.23, 0.46, 6)), 0.55)
+    t = T_(1.1); c = sum(a * np.sin(2 * np.pi * q * t) * np.exp(-t * d) for q, a, d in ((1976, 1.0, 5.5), (2793, 0.6, 7.0), (4186, 0.42, 9.0), (5588, 0.22, 13.0))); c += 0.8 * bp(rng.normal(size=len(t)), 1500, 6000) * np.exp(-t * 60) + 0.7 * np.sin(2 * np.pi * 180 * t) * np.exp(-t * 40); o["cristal"] = norm(fade(c), 0.62)
+    n = int(1.35 * SR); e = np.zeros(n)
+    for i in range(26): at = 0.02 + 1.0 * rng.random() ** 1.5; m = int(rng.uniform(0.05, 0.16) * SR); q = np.arange(m) / SR; fq = rng.uniform(70, 260); b = (np.sin(2 * np.pi * fq * q * (1 - q)) * 0.9 + lp(rng.normal(size=m), rng.uniform(700, 2400)) * 1.6) * np.exp(-q * rng.uniform(24, 60)) * rng.uniform(0.3, 1.0) * (1.25 - at * 0.8); k = int(at * SR); e[k:k + m] += b[:max(0, min(m, n - k))]
+    o["eboulis"] = norm(fade(e + 0.25 * lp(rng.normal(size=n), 420) * np.exp(-T_(1.35)[:n] * 3.0)), 0.72)
+    t = T_(2.0); a = np.clip(t / 0.3, 0, 1) * np.clip((2.0 - t) / 0.45, 0, 1); r = lp(rng.normal(size=len(t)), 260) * 3.0 * (0.62 + 0.38 * np.sin(2 * np.pi * np.cumsum(5.0 + 2.2 * np.sin(np.pi * t / 2.0)) / SR)) + 0.35 * bp(rng.normal(size=len(t)), 500, 1700) * (0.5 + 0.5 * np.sin(2 * np.pi * 11.0 * t)) ** 3; r[-int(0.10 * SR):] += 1.6 * np.sin(2 * np.pi * 62 * T_(0.10)) * np.exp(-T_(0.10) * 30); o["rouler"] = norm(fade(r * a), 0.70)
+    t = T_(1.9); F0 = 523.25; c = np.sin(2 * np.pi * F0 * t) * np.exp(-t * 2.4) + 0.42 * np.sin(2 * np.pi * F0 * 2.0 * t) * np.exp(-t * 4.0) + 0.20 * np.sin(2 * np.pi * F0 * 2.76 * t + 0.3) * np.exp(-t * 6.5) + 0.10 * np.sin(2 * np.pi * F0 * 5.4 * t) * np.exp(-t * 14); c += 0.10 * bp(rng.normal(size=len(t)), 900, 2600) * np.exp(-t * 45); c *= 1 - np.exp(-t * 420); o["cloche_lune"] = norm(fade(echo(c, 0.21, 0.26, 3), 0.002, 0.2), 0.62)
+    t = T_(1.5); w = bp(rng.normal(size=len(t)), 900, 4200) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 3.1 * t + np.sin(t * 9)))) * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 0.8; q = np.sin(2 * np.pi * np.cumsum(150 + 70 * np.sin(2 * np.pi * 1.1 * t) + 26 * np.sin(2 * np.pi * 21 * t)) / SR); o["racines"] = norm(fade(w * 0.8 + 0.5 * lp(np.sign(q) * np.abs(q) ** 0.4, 900) * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 2), 0.50)
+    n = int(0.32 * SR); e = np.zeros(n)
+    for at, v in ((0.0, 1.0), (0.018, 0.6), (0.055, 0.45), (0.09, 0.7), (0.14, 0.3), (0.19, 0.25)): m = int(0.05 * SR); q = np.arange(m) / SR; k = int(at * SR); e[k:k + m] += v * (hp(rng.normal(size=m), 1800) * np.exp(-q * 190) + 0.5 * np.sin(2 * np.pi * 720 * q) * np.exp(-q * 120))[:min(m, n - k)]
+    o["oeuf_craque"] = norm(fade(e), 0.60); return o
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte"]
+    if "grotte" in what:
+        for k, v in sfx_grotte().items(): write(k, v, 3, True)
     if "betes" in what:
         for k, v in sfx_betes().items(): write(k, v, 3, True)
     if "ville" in what:

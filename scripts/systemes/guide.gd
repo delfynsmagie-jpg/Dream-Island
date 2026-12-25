@@ -69,6 +69,11 @@ const PAS := {
 	"nourrir": ["Nourrir tes poules", "Du blé, du maïs ou n'importe quelles graines. Une poule bien nourrie pond chaque jour ; les autres jours, elle picore de l'herbe.", "epi", "ferme:poule"],
 	"cinq_oeufs": ["Ramasser cinq œufs", "Ils t'attendent chaque matin au pied du poulailler. On en fait des omelettes, des flans et des madeleines.", "oeuf", "ferme:poule"],
 
+	"dessiner": ["Peindre un dessin", "Ouvre le carnet à dessin : il est dans ton carnet, page « Mes dessins », et sur le chevalet de Boréal. Pars d'une toile vide ou d'un modèle, puis touche « Garder ».", "crayon", "couture"],
+	"porter_dessin": ["Porter ton dessin", "Boréal a toujours un tee-shirt à dessin en vitrine. Achète-le, puis choisis « Porter » dans ton carnet à dessin.", "cintre", "couture"],
+	"poser_dessin": ["Mettre un dessin sur un objet", "L'établi sait faire un tapis, un tableau et un drapeau à dessin. Pose-en un, touche-le, et choisis ce qu'il montre.", "tapis_motif", "etabli"],
+	"mur_dessin": ["Peindre un mur", "Chez toi, touche « Construire », puis les papiers peints : la première carte met ton dessin sur tous les murs de la pièce.", "pinceau", "maison"],
+
 	"bergerie": ["Poser une bergerie", "Brume en a le plan, et l'établi aussi. Il lui faut de la place : trois pas de large, sur un sol bien plat.", "bergerie", "jardinerie"],
 	"premier_mouton": ["Accueillir un mouton", "Touche la bergerie, puis choisis sa laine et son nom.", "mouton", "ferme:mouton"],
 	"tondre": ["Tondre un mouton", "Quand sa laine est bien ronde, le bouton « Tondre » apparaît. Elle repousse en deux jours s'il mange bien.", "ciseaux", "ferme:mouton"],
@@ -76,6 +81,14 @@ const PAS := {
 	"ruche": ["Poser une ruche", "Brume vend une ruche de paille et une ruche à étages. Les abeilles arrivent toutes seules, dès qu'elle est posée.", "abeille", "jardinerie"],
 	"fleurs_ruche": ["Fleurir autour de la ruche", "Dix fleurs à moins de sept mètres : les abeilles travaillent bien plus vite. Plante-les tout près, ou déplace la ruche vers un massif.", "fleur", "ferme:abeille"],
 	"miel": ["Récolter un pot de miel", "Quand un pot est prêt, il apparaît au pied de la ruche. Pain d'épices, tisane, bougies : le miel sert à tout.", "miel", "ferme:abeille"],
+
+	"entrer_grotte": ["Entrer dans la grotte", "Au pied de la falaise, au nord du village, un gros rocher porte un casque de mineur. Les pierres qui bouchaient l'entrée ont bougé.", "grotte", "grotte"],
+	"lampe": ["Fabriquer une lampe", "Au-delà du vestibule, on n'y voit rien. Détache du quartz à la pioche, dans l'entrée, puis fabrique la lampe d'explorateur à l'établi.", "lampe", "etabli"],
+	"eboulis": ["Dégager l'éboulis", "Des pierres bouchent un passage, dans le vestibule. Trois bons coups de pioche, et la voie est libre.", "pioche", "grotte"],
+	"melodie": ["Chanter avec l'écho", "Dans la galerie des champignons, écoute la grande conque. Puis fais tinter les cinq cloches dans le même ordre.", "note", "grotte"],
+	"miroirs": ["Ouvrir la porte de lune", "Dans la salle des cristaux, tourne les trois prismes : la lumière doit sauter de l'un à l'autre, jusqu'à la lentille.", "cristal", "grotte"],
+	"chaleur": ["Réchauffer l'œuf", "Derrière la porte de lune, un œuf attend un peu de chaleur. Il aime le quartz, les champilunes, et les larmes de lune de l'îlot du lac.", "oeuf", "grotte"],
+	"eclore": ["Voir éclore l'œuf", "Quand il a tout ce qu'il lui faut, pose la main dessus. Et prépare un joli nom.", "coeur", "grotte"],
 
 	"deux_parcelles": ["Agrandir ton potager", "Brume vend d'autres parcelles : longues, grandes, surélevées, et plus tard la serre. Pose-en une deuxième.", "champ", "jardinerie"],
 	"cinq_cultures": ["Récolter cinq légumes différents", "De nouvelles graines arrivent avec les niveaux. Les buissons en cachent aussi.", "panier", "potager"],
@@ -119,16 +132,18 @@ const CHAPITRES := [
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
 	["poules", "Cot cot !", "poule", ["abreuvoir", 1], ["poulailler", "premiere_poule", "nourrir", "cinq_oeufs"]],
+	["dessin", "Un coup de pinceau", "palette", ["chevalet", 1], ["dessiner", "porter_dessin", "poser_dessin", "mur_dessin"]],
 	["potager", "Un vrai potager", "champ", ["epouvantail", 1], ["deux_parcelles", "cinq_cultures", "table_jardin", "transformer"]],
 	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
 	["moutons", "Compter les moutons", "mouton", ["pouf_mouton", 1], ["bergerie", "premier_mouton", "tondre"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
+	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches"}
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs"}
 const SONGES := 40
 const ECLATS := 22
 const ECLATS_FIN := 30               ## à la fin d'un chapitre : les chapitres mènent, à eux seuls, autour du niveau 10
@@ -175,7 +190,7 @@ static func ok(id: String) -> bool:
 	## Cette étape est-elle faite ? On regarde la partie, jamais la façon d'y arriver.
 	var w: Dictionary = Jeu.home
 	match id:
-		"hache", "pioche", "canne", "filet", "pelle":
+		"hache", "pioche", "canne", "filet", "pelle", "lampe":
 			return Jeu.has_tool(id)
 		"bois":
 			return _stat("bois") > 0
@@ -254,6 +269,26 @@ static func ok(id: String) -> bool:
 			return hive_flowers() >= HIVE_FLOWERS
 		"miel":
 			return _stat("miels") > 0
+		"dessiner":
+			return _stat("dessins") > 0
+		"porter_dessin":
+			return _stat("dessins_portes") > 0
+		"poser_dessin":
+			return _stat("dessins_poses") > 0
+		"mur_dessin":
+			return _stat("dessins_murs") > 0
+		"entrer_grotte":
+			return _stat("salles_grotte") > 0
+		"eboulis":
+			return int(w.get("grotte", {}).get("eboulis", 0)) >= int(Cavernes.DOORS.eboulis)
+		"melodie":
+			return _stat("chansons") > 0
+		"miroirs":
+			return int(w.get("grotte", {}).get("lune", 0)) > 0
+		"chaleur":
+			return _stat("chaleurs") > 0
+		"eclore":
+			return _stat("dragonnets") > 0
 		"parcelle":
 			return not Potager.plots().is_empty()
 		"semer":

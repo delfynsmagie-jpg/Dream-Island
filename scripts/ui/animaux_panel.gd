@@ -35,7 +35,7 @@ func entries(t: String) -> Array:
 		var l := Compagnons.all()
 		for k in l.size():
 			out.append({"id": "c:%d" % k, "tex": Compagnons.picture(l[k]), "cap": l[k].n, "marque": "patte" if int(Compagnons.store().avec) == k else ""})
-		if l.size() < Compagnons.places():
+		if Compagnons.adopted_here() < Compagnons.places():
 			out.append({"id": "c:plus", "tex": Style.icon("plus"), "teinte": Color("#b9b2cc"), "cap": "Adopter"})
 		return out
 	for id: String in Ferme.homes():

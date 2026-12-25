@@ -3,7 +3,7 @@ extends RefCounted
 ## Langue commune des téléphones en multijoueur local : messages, limites et vérification de tout ce qui arrive.
 ## Rien de ce qu'envoie un autre téléphone n'est utilisé sans passer par ici.
 
-const NUMERO := 6                    ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
+const NUMERO := 7                    ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
 const PORT := 47556                  ## jeu
 const PORT_RECHERCHE := 47555        ## l'hôte y répond aux « qui est là ? »
 const PORT_ECOUTE := 47554           ## les amis y entendent les îles qui s'annoncent
@@ -62,7 +62,7 @@ const RAISONS := {
 }
 
 const BOUCLES := ["idle", "walk", "run", "sit", "sit_ground", "sleep", "dance", "think", "fish", "lookout", "flute", "talk", "water", "clap", "jump", "stretch", "swim", "float"]
-const OUTILS := ["", "hache", "pelle", "arrosoir", "canne", "pioche", "filet", "marteau"]
+const OUTILS := ["", "hache", "pelle", "arrosoir", "canne", "pioche", "filet", "marteau", "lampe"]
 const VISAGES := ["neutre", "content", "rieur", "surpris", "triste", "fache", "reveur", "dort", "pensif", "gene"]
 const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint"]
 
@@ -161,6 +161,11 @@ static func look(v: Variant) -> Dictionary:
 			if not it.is_empty() and it.slot == slot:
 				out[slot] = [String(a[0]), num(a[1], 0, it.colors.size() - 1)]
 	out.erase("name")
+	# le dessin d'un tee-shirt : jamais en ville, et seulement si les parents d'ici le veulent bien
+	var code := Motifs.clean(d.get("motif")) if Motifs.shown() and not out.top.is_empty() and out.top[0] == Motifs.TEE else ""
+	if code != "":
+		out["motif"] = code
+		out["motif_p"] = num(d.get("motif_p"), 0, 1)
 	var pet := Compagnons.clean_look(d.get("compagnon"))
 	if not pet.is_empty():
 		out["compagnon"] = pet
@@ -179,6 +184,7 @@ static func places() -> Array:
 		shops.sort()
 		_lieux.append_array(rooms)
 		_lieux.append_array(shops)
+		_lieux.append_array(Grotte.NAMES.map(func(k: String) -> String: return "grotte:" + k))
 	return _lieux
 
 
