@@ -1,17 +1,27 @@
 {
-	// Le petit serveur de Belle-Étoile : il ne fait que transmettre. Voir README.md.
+	// Le petit serveur d'Island Crossing : il met les téléphones en relation, et garde les parties privées. Voir README.md.
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "island-crossing-ville",
 	"main": "src/index.js",
 	"compatibility_date": "2026-12-17",
 	"durable_objects": {
-		"bindings": [{ "name": "VILLE", "class_name": "Ville" }]
+		"bindings": [
+			{ "name": "VILLE", "class_name": "Ville" },
+			{ "name": "ILE", "class_name": "Ile" }
+		]
 	},
 	"exports": {
-		"Ville": { "type": "durable-object", "storage": "sqlite" }
+		"Ville": { "type": "durable-object", "storage": "sqlite" },
+		"Ile": { "type": "durable-object", "storage": "sqlite" }
 	},
-	// « non » ferme les rencontres pour tout le monde, tout de suite, sans mettre le jeu à jour
-	"vars": { "OUVERT": "oui" },
+	// combien de fois par minute une même maison peut frapper à la porte d'une île : assez pour jouer, trop peu pour deviner un code
+	"ratelimits": [{ "name": "PORTE", "namespace_id": "4711", "simple": { "limit": 60, "period": 60 } }],
+	"vars": {
+		// « non » ferme les rencontres pour tout le monde, tout de suite, sans mettre le jeu à jour
+		"OUVERT": "oui",
+		// les pages web du jeu (iPhone) ; aucun autre site ne peut entrer
+		"SITES": "https://delfynsmagie-jpg.github.io"
+	},
 	// aucun journal : ni adresse, ni prénom, ni message
 	"observability": { "enabled": false }
 }

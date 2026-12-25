@@ -1,37 +1,69 @@
-// Belle-Étoile, la grande ville d'Island Crossing : le relais des rencontres par internet.
+// Le petit serveur d'Island Crossing. Il met les téléphones en relation quand ils ne sont pas sur le même Wi-Fi.
 //
-// Il ne connaît rien au jeu et ne retient rien. Il met jusqu'à douze joueurs dans la même ville et fait passer leurs messages.
-// Le premier arrivé porte le numéro 1 : c'est son téléphone qui anime la ville, comme sur un Wi-Fi. S'il s'en va, tout le
-// monde est prié de revenir (code 4001), et le premier revenu prend la suite.
+// 1. Belle-Étoile, la grande ville (/ville) : jusqu'à douze joueurs, sans code. Le serveur ne retient rien.
+// 2. Les parties privées (/ile) : une île, cinq joueurs, et un code que seuls ses amis connaissent. Quand tout le monde est
+//    parti, l'île attend ici, pour que celui qui a le code puisse y revenir, même si celui qui l'a créée a éteint son téléphone.
 //
-// Connexion : wss://…/ville?p=<version du jeu>&evite=<villes à éviter, séparées par des virgules>&cle=<clé de la dernière fois>
+// Dans les deux cas il ne connaît rien au jeu : il fait passer les messages sans les lire. Le premier arrivé porte le numéro 1 :
+// c'est son téléphone qui anime. S'il s'en va, tout le monde est prié de revenir (code 4001), et le premier revenu prend la suite.
+//
+// Connexion : wss://…/ville?p=<version>&evite=<villes à éviter, séparées par des virgules>&cle=<clé de la dernière fois>
+//             wss://…/ile?n=<empreinte du code>&p=<version>&cle=<clé de la dernière fois>
+//             https://…/ile?n=<empreinte du code>&etat=1        combien sont dedans, et l'île est-elle gardée
 // Le serveur parle en petits textes JSON :  {"t":"bienvenue","id":3,"ville":"5-1","cle":"…"}  {"t":"arrive","id":4}  {"t":"part","id":4}
 //                                           {"t":"adieu","c":4001} juste avant de raccrocher : la raison arrive toujours
 // Le jeu parle en octets :  celui qui anime  [combien][numéros, 4 octets chacun][message]   les autres  [message]
 //                           il reçoit        [numéro, 4 octets][message]                    ils reçoivent  [message]
+//
+// Garder l'île (seul celui qui anime le peut) :
+//   il envoie   {"t":"range","n":<morceaux>,"taille":<octets>,"tour":…,"v":…}  puis chaque morceau : [0][rang][octets]
+//   il reçoit   {"t":"gardee","rev":7}
+//   il demande  {"t":"donne"}      et reçoit chaque morceau : [0,0,0,0][rang][combien][octets]
+//   il efface   {"t":"oublie"}     le code vient de changer, ou la partie est supprimée
 
 import { DurableObject } from "cloudflare:workers";
 
-const PLACES = 12; //              joueurs dans une ville (Protocole.EN_VILLE, dans le jeu)
 const VILLES = 60; //              villes ouvertes en même temps, au plus
 const OCTETS = 48 * 1024; //       le plus gros message accepté
 const DEBIT = { hote: [220, 900 * 1024], ami: [70, 120 * 1024] }; // messages et octets par seconde
 const SILENCE = 9000; //           celui qui anime ne donne plus signe de vie depuis ce temps-là (ms) : on le croit parti
+const ILE_MAX = 1200 * 1024; //    une île gardée ne dépasse pas cette taille
+const MORCEAU = 40 * 1024;
+const OUBLI = 200 * 86400e3; //    une île où personne n'est venu depuis 200 jours s'efface d'ici (chaque téléphone garde la sienne)
 
 const ADIEU = { REPRISE: 4001, FERME: 4002, COMPLET: 4003, TROP: 4004, RENVOI: 4100 };
 
 export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
+		const d_ou = request.headers.get("Origin");
+		const site = d_ou !== null && (env.SITES ?? "").split(",").includes(d_ou);
 		if (url.pathname === "/") {
-			return Response.json({ jeu: "Island Crossing", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non" });
+			return Response.json({ jeu: "Island Crossing", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true });
 		}
-		if (url.pathname !== "/ville") return new Response("Rien par ici.", { status: 404 });
-		if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("On vient ici depuis le jeu.", { status: 426 });
-		// une page web dit toujours d'où elle vient, le jeu jamais : personne ne passe par un site pour entrer ici
-		if (request.headers.has("Origin")) return new Response("On vient ici depuis le jeu.", { status: 403 });
+		if (url.pathname !== "/ville" && url.pathname !== "/ile") return new Response("Rien par ici.", { status: 404 });
+		// une page web dit toujours d'où elle vient, l'appli jamais : aucun autre site que celui du jeu n'entre ici
+		if (d_ou !== null && !site) return new Response("On vient ici depuis le jeu.", { status: 403 });
 		const p = Number(url.searchParams.get("p"));
-		if (!Number.isInteger(p) || p < 1 || p > 9999) return new Response("Quelle version ?", { status: 400 });
+		const cle = encodeURIComponent((url.searchParams.get("cle") ?? "").slice(0, 40));
+		if (url.pathname === "/ile") {
+			const nom = url.searchParams.get("n") ?? "";
+			if (!/^[0-9a-f]{40}$/.test(nom)) return new Response("Quelle île ?", { status: 400 });
+			// on ne devine pas un code en essayant les uns après les autres
+			const ip = request.headers.get("CF-Connecting-IP") ?? "ici";
+			const quoi = url.searchParams.get("etat") === "1" ? "etat" : "entree";
+			if (env.PORTE && !(await env.PORTE.limit({ key: `${quoi} ${ip}` })).success) return request.headers.get("Upgrade") ? refus(ADIEU.TROP, "trop") : new Response("Doucement.", { status: 429, headers: partage(d_ou) });
+			if (quoi === "etat") return Response.json(await env.ILE.getByName(nom).etat(), { headers: partage(d_ou) });
+			if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("On vient ici depuis le jeu.", { status: 426 });
+			if (!Number.isInteger(p) || p < 1 || p > 99999) return new Response("Quelle version ?", { status: 400 });
+			if (env.OUVERT === "non") return refus(ADIEU.FERME, "ferme");
+			const vers = new URL(url);
+			vers.search = `?nom=${nom.slice(0, 8)}&cle=${cle}`;
+			const reponse = await env.ILE.getByName(nom).fetch(new Request(vers, request));
+			return reponse.status === 409 ? refus(ADIEU.COMPLET, "complet") : reponse;
+		}
+		if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("On vient ici depuis le jeu.", { status: 426 });
+		if (!Number.isInteger(p) || p < 1 || p > 99999) return new Response("Quelle version ?", { status: 400 });
 		if (env.OUVERT === "non") return refus(ADIEU.FERME, "ferme");
 		const evite = new Set((url.searchParams.get("evite") ?? "").slice(0, 200).split(","));
 		// la première ville où il reste une place : ainsi, tout le monde se retrouve au même endroit
@@ -39,13 +71,17 @@ export default {
 			const nom = `${p}-${n}`;
 			if (evite.has(nom)) continue;
 			const vers = new URL(url);
-			vers.search = `?nom=${nom}&cle=${encodeURIComponent((url.searchParams.get("cle") ?? "").slice(0, 40))}`;
+			vers.search = `?nom=${nom}&cle=${cle}`;
 			const reponse = await env.VILLE.getByName(nom).fetch(new Request(vers, request));
 			if (reponse.status !== 409) return reponse;
 		}
 		return refus(ADIEU.COMPLET, "complet");
 	},
 };
+
+function partage(d_ou) {
+	return d_ou ? { "Access-Control-Allow-Origin": d_ou, Vary: "Origin" } : {};
+}
 
 function refus(code, raison) {
 	// une connexion refusée ne dit rien au jeu : on accepte, puis on raccroche avec la raison
@@ -56,7 +92,9 @@ function refus(code, raison) {
 	return new Response(null, { status: 101, webSocket: client });
 }
 
-export class Ville extends DurableObject {
+class Salle extends DurableObject {
+	places = 12; //                joueurs dans une ville (Protocole.EN_VILLE, dans le jeu)
+
 	constructor(ctx, env) {
 		super(ctx, env);
 		this.vu = 0; //                dernier message de celui qui anime, depuis que la ville est réveillée
@@ -91,7 +129,7 @@ export class Ville extends DurableObject {
 			la = this.lignes();
 			hote = undefined;
 		}
-		if (la.length >= PLACES) return new Response("pleine", { status: 409 });
+		if (la.length >= this.places) return new Response("pleine", { status: 409 });
 		const [client, serveur] = Object.values(new WebSocketPair());
 		let id = 1;
 		if (hote) {
@@ -103,9 +141,13 @@ export class Ville extends DurableObject {
 		this.ctx.acceptWebSocket(serveur);
 		const cle = crypto.randomUUID(); // tirée au hasard à chaque arrivée : elle ne dit rien de personne
 		serveur.serializeAttachment({ id, suivant: 2, depuis: Date.now(), cle });
-		dire(serveur, { t: "bienvenue", id, ville: question.get("nom"), joueurs: la.length + 1, cle });
+		dire(serveur, { t: "bienvenue", id, ville: question.get("nom"), joueurs: la.length + 1, cle, ...(await this.accueil(id)) });
 		if (hote) dire(hote, { t: "arrive", id });
 		return new Response(null, { status: 101, webSocket: client });
+	}
+
+	async accueil(_id) {
+		return {}; //                une ville n'a rien à raconter
 	}
 
 	webSocketMessage(ligne, message) {
@@ -114,11 +156,12 @@ export class Ville extends DurableObject {
 		const taille = typeof message === "string" ? message.length : message.byteLength;
 		if (taille > OCTETS || this.trop(ligne, a.id, taille)) return this.fin(ligne, ADIEU.TROP, "trop");
 		if (a.id === 1) this.vu = Date.now();
-		if (typeof message === "string") return this.ordre(a, message);
+		if (typeof message === "string") return this.ordre(a, message, ligne);
 		if (a.id === 1) {
 			const v = new DataView(message);
 			const n = v.byteLength > 0 ? v.getUint8(0) : 0;
 			if (v.byteLength < 1 + 4 * n) return;
+			if (n === 0) return this.pour_moi(ligne, new Uint8Array(message, 1));
 			const vers = new Set();
 			for (let k = 0; k < n; k++) vers.add(v.getUint32(1 + 4 * k, true));
 			const corps = message.slice(1 + 4 * n);
@@ -133,8 +176,10 @@ export class Ville extends DurableObject {
 		envoyer(hote, b);
 	}
 
-	ordre(a, texte) {
-		// le seul ordre possible : celui qui anime raccroche avec quelqu'un
+	pour_moi(_ligne, _octets) {} //  un message sans destinataire : l'île à garder (voir Ile)
+
+	ordre(a, texte, ligne) {
+		// seul celui qui anime donne des ordres : raccrocher avec quelqu'un, garder l'île
 		if (a.id !== 1) return;
 		let d;
 		try {
@@ -142,10 +187,13 @@ export class Ville extends DurableObject {
 		} catch {
 			return;
 		}
-		if (d?.t !== "renvoie" || !Number.isInteger(d.id) || d.id < 2) return;
+		if (d?.t !== "renvoie") return this.autre_ordre(d, ligne);
+		if (!Number.isInteger(d.id) || d.id < 2) return;
 		const l = this.lignes().find((x) => x.deserializeAttachment().id === d.id);
 		if (l) this.fin(l, ADIEU.RENVOI + (Number.isInteger(d.r) ? Math.min(Math.max(d.r, 0), 99) : 0), "renvoi");
 	}
+
+	autre_ordre(_d, _ligne) {}
 
 	trop(ligne, id, taille) {
 		const t = Date.now();
@@ -194,6 +242,85 @@ export class Ville extends DurableObject {
 	webSocketError(ligne) {
 		this.parti(ligne, 0);
 	}
+}
+
+export class Ville extends Salle {}
+
+export class Ile extends Salle {
+	places = 8; //                 cinq joueurs, et de la place pour celui qui revient avant que son ancienne ligne soit fermée
+	attendu = null; //             l'île en train d'arriver : { n, taille, tour, v, morceaux }
+
+	async fiche() {
+		return (await this.ctx.storage.get("fiche")) ?? null;
+	}
+
+	async etat() {
+		const f = await this.fiche();
+		return { ici: this.lignes().length, gardee: f !== null, maj: f?.maj ?? 0 };
+	}
+
+	async accueil(id) {
+		if (id !== 1) return {};
+		const f = await this.fiche();
+		return { garde: f && { rev: f.rev, taille: f.taille, tour: f.tour, v: f.v, maj: f.maj } };
+	}
+
+	async autre_ordre(d, ligne) {
+		if (d?.t === "range") {
+			const bon = Number.isInteger(d.n) && d.n > 0 && d.n <= ILE_MAX / 1024 && Number.isInteger(d.taille) && d.taille > 0 && d.taille <= ILE_MAX;
+			this.attendu = bon ? { n: d.n, taille: d.taille, tour: entier(d.tour), v: entier(d.v), morceaux: new Map() } : null;
+			if (!bon) dire(ligne, { t: "gardee", rev: -1 });
+		} else if (d?.t === "donne") {
+			const f = await this.fiche();
+			const tout = f && (await this.ctx.storage.get("ile"));
+			if (!tout) return dire(ligne, { t: "vide" });
+			const n = Math.ceil(tout.byteLength / MORCEAU);
+			for (let k = 0; k < n; k++) {
+				const m = tout.subarray(k * MORCEAU, (k + 1) * MORCEAU);
+				const b = new Uint8Array(6 + m.byteLength);
+				b[4] = k;
+				b[5] = n;
+				b.set(m, 6);
+				envoyer(ligne, b);
+			}
+		} else if (d?.t === "oublie") {
+			await this.ctx.storage.deleteAll();
+			dire(ligne, { t: "oubliee" });
+		}
+	}
+
+	async pour_moi(ligne, octets) {
+		const a = this.attendu;
+		if (!a || octets.byteLength < 2 || octets[0] >= a.n) return;
+		a.morceaux.set(octets[0], octets.slice(1));
+		if (a.morceaux.size < a.n) return;
+		this.attendu = null;
+		const tout = new Uint8Array(a.taille);
+		let ou = 0;
+		for (let k = 0; k < a.n; k++) {
+			const m = a.morceaux.get(k);
+			if (ou + m.byteLength > a.taille) return dire(ligne, { t: "gardee", rev: -1 });
+			tout.set(m, ou);
+			ou += m.byteLength;
+		}
+		if (ou !== a.taille) return dire(ligne, { t: "gardee", rev: -1 });
+		const rev = ((await this.fiche())?.rev ?? 0) + 1;
+		await this.ctx.storage.put({ ile: tout, fiche: { rev, taille: a.taille, tour: a.tour, v: a.v, maj: Date.now() } });
+		const reveil = await this.ctx.storage.getAlarm();
+		if (reveil === null || reveil < Date.now() + OUBLI / 2) await this.ctx.storage.setAlarm(Date.now() + OUBLI);
+		dire(ligne, { t: "gardee", rev });
+	}
+
+	async alarm() {
+		// plus personne depuis très longtemps : on fait de la place. Sinon, on repassera plus tard
+		const f = await this.fiche();
+		if (this.lignes().length === 0 && (!f || Date.now() - f.maj > OUBLI - 60e3)) await this.ctx.storage.deleteAll();
+		else await this.ctx.storage.setAlarm(Math.max(Date.now() + 86400e3, (f?.maj ?? 0) + OUBLI));
+	}
+}
+
+function entier(x) {
+	return Number.isInteger(x) && x >= 0 && x < 2 ** 40 ? x : 0;
 }
 
 function dire(ligne, d) {
