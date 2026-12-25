@@ -2208,7 +2208,9 @@ func _back_to_title(rebuild := false) -> void:
 	if Jeu.away():
 		Jeu.visite = {}
 		Clock.leave_town()
+		mode = Mode.CHARGEMENT
 		await travel.show_island("")
+	mode = Mode.CHARGEMENT               # l'île se remonte derrière le voile : rien ne doit vivre, ni se gagner, pendant ce temps
 	if Jeu.slot != "":
 		Jeu.use_slot("")
 		await load_island()
