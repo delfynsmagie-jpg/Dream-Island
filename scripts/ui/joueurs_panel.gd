@@ -37,7 +37,7 @@ func _fill() -> void:
 	var here := share.town.others()
 	if not Settings.get_v("multi") or not Settings.get_v("ville_multi"):
 		_note.text = "Les rencontres en ville sont fermées. Elles se rouvrent dans Réglages, Famille."
-	elif Recherche.addresses().is_empty():
+	elif here.is_empty() and Recherche.addresses().is_empty():
 		_note.text = "Ce téléphone n'est pas sur un Wi-Fi. Avec un Wi-Fi, ou le partage de connexion d'un autre téléphone, les joueurs qui sont en ville se retrouvent ici tout seuls, sans code."
 	elif here.is_empty():
 		_note.text = "Tu es le seul joueur en ville pour l'instant. Dès qu'un autre arrive par le même Wi-Fi, vous vous voyez : rien à faire, pas de code. Douze joueurs au plus."

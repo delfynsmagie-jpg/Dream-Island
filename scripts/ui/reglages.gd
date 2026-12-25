@@ -172,12 +172,12 @@ func _copies() -> void:
 
 func _family() -> void:
 	## Ce que les parents peuvent fermer, protégé ou non par un code.
-	_text("Il n'y a rien à acheter dans le jeu, et rien ne passe par internet : on ne joue à plusieurs qu'avec des téléphones tout proches, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
+	_text("Rien à acheter, rien sur internet : on ne joue à plusieurs que tout près, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
 	_guarded("Multijoueur local", "multi")
 	_guarded("Messages écrits entre amis", "ecrire")
-	_text("Sans les messages écrits, il reste les phrases toutes faites. Les messages passent toujours par un filtre de mots.")
+	_text("Un filtre de mots veille. Sans eux, il reste les phrases toutes faites.")
 	_guarded("Rencontres dans la grande ville", "ville_multi")
-	_text("À Belle-Étoile, les joueurs du même Wi-Fi se voient sans code. Ils ne peuvent s'y dire que des phrases toutes faites. Sur un Wi-Fi public, mieux vaut fermer ces rencontres.")
+	_text("Les joueurs du même Wi-Fi s'y voient sans code, avec des phrases toutes faites. À fermer sur un Wi-Fi public.")
 	var gone: int = Settings.get_v("bloques").filter(func(x: Variant) -> bool: return String(x).begins_with("v:")).size()
 	if gone > 0:
 		var again := Bouton.pill("Revoir les %d joueurs cachés en ville" % gone if gone > 1 else "Revoir le joueur caché en ville", Style.CIEL, "oeil", 26)
