@@ -45,6 +45,7 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	rng.seed = seed_
 	seed(seed_)
+	Relais.apart = 9990                  # il touche à tout, même au bouton d'internet : qu'il n'aille pas chez les vrais joueurs
 	_t0 = Time.get_ticks_msec()
 	log_line("DEMARRAGE joueur au hasard, graine %d, %.0f s, depart %s" % [seed_, last, from])
 	if from != "reprise":

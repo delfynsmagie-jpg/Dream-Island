@@ -5,7 +5,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 ## 0.11
 
 - **Se retrouver à Belle-Étoile, même de loin** : la grande ville peut s'ouvrir aux joueurs d'internet. Jusqu'à douze dans la même ville, sans code ; quand elle est pleine, une autre s'ouvre. Sans internet, tout continue comme avant sur le Wi-Fi.
-- **C'est à un adulte de l'ouvrir** : Réglages, Famille, « Et aussi par internet ». Fermé au départ, et protégé par le code famille s'il y en a un. On s'y parle seulement avec des phrases toutes faites, et l'on cache quelqu'un d'un geste.
+- **C'est à un adulte de l'ouvrir.** Fermé au départ. Le jeu le propose une seule fois, à la première arrivée en ville ; ensuite, c'est dans Réglages, Famille, « Et aussi par internet », protégé par le code famille s'il y en a un. On s'y parle seulement avec des phrases toutes faites, et l'on cache quelqu'un d'un geste.
 - Au dressing et chez le coiffeur, les nouvelles attendent la fin de l'essayage.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 

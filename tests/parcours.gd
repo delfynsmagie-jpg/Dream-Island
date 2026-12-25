@@ -49,6 +49,7 @@ func _ready() -> void:
 		steps = GROUPS.get(want.get_slice(" ", 0), GROUPS.histoire)
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+	Relais.apart = 9991                  # quoi qu'il arrive, un essai ne va pas dans la ville des vrais joueurs
 	Jeu.erase()
 	Settings.set_v("quality", quality)
 	if quality == 0:
@@ -3676,6 +3677,18 @@ func e_reglages() -> void:
 	await check("un code famille a quatre chiffres", Settings.get_v("code_famille") == "")
 	await _write(p, "4821")
 	await check("code famille enregistre", String(Settings.get_v("code_famille")).length() == 64)
+	if Relais.url() != "":
+		Settings.set_v("ville_internet", false)
+		p._sc.ensure_control_visible(_toggle(p, "Et aussi par internet"))
+		await pause(0.3)
+		await press_node(_toggle(p, "Et aussi par internet"))
+		await _write(p, "1111")
+		await check("sans le bon code, la ville ne s'ouvre pas a internet", not Settings.get_v("ville_internet"))
+		await _write(p, "4821")
+		await check("avec le code, un adulte peut l'ouvrir", Settings.get_v("ville_internet"))
+		Settings.set_v("ville_internet", false)
+		p._sc.scroll_vertical = 0
+		await pause(0.3)
 	await press_node(_toggle(p, "Multijoueur local"))
 	await _write(p, "1111")
 	await shot("reglages_code_refuse")
@@ -3827,10 +3840,18 @@ func e_traversee() -> void:
 	await shot("paquebot_choix")
 	var home := JSON.stringify(Jeu.state.world.batiments, "", true)
 	var h := Clock.hour
+	Settings.set_v("ville_internet", false)
+	Settings.set_v("ville_internet_vu", false)
 	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
 	await pause(2.6)
 	await shot("paquebot_depart")
-	await check("arrivee a Belle-Etoile", await wait(func(): return Jeu.in_town() and playing(), 90.0))
+	await check("arrivee a Belle-Etoile", await wait(func(): return Jeu.in_town() and (playing() or main.panel is Question), 90.0))
+	if Relais.url() != "":
+		await check("le jeu demande avant d'ouvrir la ville a internet", await wait(func(): return main.panel is Question, 6.0))
+		await pause(0.7)
+		await shot("ville_question_internet")
+		await press_text("Non merci")
+		await check("sans un oui, rien ne passe par internet", await wait(playing, 6.0) and not Settings.get_v("ville_internet") and not main.share.web.active())
 	await pause(1.2)
 	await shot("ville_arrivee")
 	await check("mon ile n'a pas bouge", JSON.stringify(Jeu.state.world.batiments, "", true) == home and Jeu.home == Jeu.state.world)
@@ -3843,6 +3864,7 @@ func _to_town(hour := 14.0) -> void:
 	Jeu.set_flag("rencontre_aubin")
 	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
 	Jeu.state.songes = maxi(int(Jeu.state.songes), 30000)
+	Settings.set_v("ville_internet_vu", true)
 	if not Jeu.in_town():
 		await main.city.go()
 		await wait(func(): return Jeu.in_town() and playing(), 90.0)

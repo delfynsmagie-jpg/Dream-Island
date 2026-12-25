@@ -73,6 +73,7 @@ func _select(i: int) -> void:
 
 
 func _fill() -> void:
+	_list.add_theme_constant_override("separation", 14)
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
@@ -171,19 +172,20 @@ func _copies() -> void:
 # --- famille ------------------------------------------------------------------------------------------------------------------
 
 func _family() -> void:
-	## Ce que les parents peuvent fermer, protégé ou non par un code.
+	## Ce que les parents peuvent fermer, protégé ou non par un code. Tout se voit d'un coup d'œil, sans faire défiler.
 	if Relais.url() == "":
 		_text("Rien à acheter, rien sur internet : on ne joue à plusieurs que tout près, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
 	else:
-		_text("Rien à acheter. Sur une île, on ne joue à plusieurs que tout près, sur le même Wi-Fi, et il faut son code.")
+		_list.add_theme_constant_override("separation", 8)
+		_text("Rien à acheter. Sur une île, il faut le même Wi-Fi et le code de l'hôte.")
 	_guarded("Multijoueur local", "multi")
 	_guarded("Messages écrits entre amis", "ecrire")
 	_text("Un filtre de mots veille. Sans eux, il reste les phrases toutes faites.")
 	_guarded("Rencontres dans la grande ville", "ville_multi")
-	_text("Les joueurs du même Wi-Fi s'y voient sans code, avec des phrases toutes faites. À fermer sur un Wi-Fi public.")
+	_text("Même Wi-Fi, phrases toutes faites. À fermer sur un Wi-Fi public.")
 	if Relais.url() != "" and Settings.get_v("ville_multi"):
 		_guarded("Et aussi par internet", "ville_internet")
-		_text("Avec des joueurs que l'on ne connaît pas. Ils voient un prénom, une tenue et des gestes, jamais un message écrit. C'est à un adulte de choisir.")
+		_text("Des inconnus voient prénom, tenue et gestes. C'est à un adulte de choisir.")
 	var gone: int = Settings.get_v("bloques").filter(func(x: Variant) -> bool: return String(x).begins_with("v:")).size()
 	if gone > 0:
 		var again := Bouton.pill("Revoir les %d joueurs cachés en ville" % gone if gone > 1 else "Revoir le joueur caché en ville", Style.CIEL, "oeil", 26)

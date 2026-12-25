@@ -139,7 +139,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 ## Pas encore fait
 
-- Rencontres par internet dans la grande ville : tout est prêt et essayé sur ordinateur. Il manque l'adresse du petit serveur dans `data/serveur.json` : vide, la fonction n'apparaît pas. Il s'installe sur le compte Cloudflare du propriétaire (`serveur/README.md`).
+- Rencontres par internet dans la grande ville : le serveur est installé depuis le 25 décembre sur le compte Cloudflare du propriétaire (`island-crossing-ville`), et son adresse est dans `data/serveur.json`. Vide, la fonction n'apparaît pas. Reste à l'essayer entre deux vrais téléphones.
 - iPhone, autres langues, achats : à décider après les premiers essais sur de vrais téléphones.
 
 ## Essais
@@ -291,5 +291,5 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 ## Prochaines étapes
 
 
-1. Par le propriétaire : essai sur de vrais téléphones, dont la grande ville à deux sur le même Wi-Fi ; rencontres par internet ou non ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
+1. Par le propriétaire : essai sur de vrais téléphones, dont la grande ville à deux, sur le même Wi-Fi puis par internet ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
 2. Selon ces essais : réglages de fluidité, puis langues, iPhone ou nouveautés.
