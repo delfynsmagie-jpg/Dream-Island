@@ -2828,10 +2828,10 @@ func t_rappel() -> void:
 		g.show_goal(x)
 		for k in 5:
 			await get_tree().process_frame
-		var lines := 0
+		check("rappel « %s » serre : %d px de haut pour %d" % [x.t, g.size.y, g.get_combined_minimum_size().y], absf(g.size.y - g.get_combined_minimum_size().y) < 1.0)
 		for l: Label in [g._over, g._title, g._note, g._plus]:
-			lines += l.get_line_count() if l.visible else 0
-		check("rappel « %s » : %d lignes, %d px de haut pour %d" % [x.t, lines, g.size.y, g.get_combined_minimum_size().y], absf(g.size.y - g.get_combined_minimum_size().y) < 1.0 and g.size.y < 26.0 + lines * (g._title.get_line_height() + 6.0))
+			if l.visible:
+				check("« %s » : %d px pour %d lignes" % [l.text, l.get_minimum_size().y, l.get_line_count()], l.get_minimum_size().y <= l.get_line_count() * (l.get_line_height() + 6.0))
 	g.queue_free()
 
 
