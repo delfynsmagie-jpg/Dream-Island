@@ -39,6 +39,13 @@ const PAS := {
 	"maison": ["Agrandir ta maison", "Va voir Aubin à la mairie, de 7 h à 22 h, et choisis « Je voudrais agrandir ma maison ».", "maison", "mairie"],
 	"meubler": ["Poser trois meubles chez toi", "À l'intérieur, touche le bouton « Construire » et choisis dans ta réserve.", "lit", "maison"],
 
+	"adopter": ["Adopter un compagnon", "Un chiot, un chaton et un lapin dorment dans le panier de Brume, à la jardinerie. Entre, choisis celui qui te plaît, puis son nom et ses couleurs.", "patte", "jardinerie"],
+	"caliner": ["Câliner ton compagnon", "Arrête-toi près de lui : le bouton « Câliner » apparaît. Trois câlins par jour comptent pour votre amitié.", "coeur", ""],
+	"balle": ["Jouer à la balle", "Dehors, à côté de lui, choisis « Lancer la balle ». Il court, il la rapporte, et il en redemande.", "balle", ""],
+	"panier": ["Lui faire un lit", "Le panier de compagnon se fabrique à l'établi, et Brume en vend. Pose-le dans ton salon : ceux qui restent à la maison y dorment la nuit.", "panier_compagnon", ""],
+	"flair": ["Suivre son flair", "En promenade, il s'arrête parfois devant un coin de terre et t'appelle. Rejoins-le vite : il a trouvé quelque chose.", "recherche", ""],
+	"deux_coeurs": ["Gagner deux cœurs avec lui", "Câlins, balle et bons repas, jour après jour. Rien ne presse : il t'aime déjà, il apprend juste à le montrer.", "coeur", ""],
+
 	"voisin": ["Inviter un villageois", "Chaque semaine, un visiteur plante sa tente à l'est du camp d'Aubin. Rends-lui service, puis propose-lui de rester.", "tente", "visiteur"],
 	"maison_voisin": ["Bâtir sa maison", "Va à la mairie et choisis « Je voudrais bâtir une maison ». Aubin te laisse choisir l'endroit, puis les travaux commencent.", "maison", "mairie"],
 
@@ -56,6 +63,19 @@ const PAS := {
 	"voir_cafe": ["Rencontrer Honoré", "L'ours gourmand cuisine toujours trop. Tant mieux.", "manger", "cafe"],
 	"gouter": ["Acheter un plat", "Au Café, le menu change chaque jour. Un bon plat donne un petit coup de pouce.", "gateau", "cafe"],
 	"cuisiner": ["Cuisiner un plat", "Il faut une cuisine : c'est le deuxième agrandissement de ta maison, à la mairie. Ensuite, touche les fourneaux.", "manger", "maison"],
+
+	"poulailler": ["Poser un poulailler", "Brume vend un petit poulailler à la jardinerie, onglet « Animaux », et l'établi sait en fabriquer. Pose-le dehors, avec un peu d'herbe autour.", "poulailler", "jardinerie"],
+	"premiere_poule": ["Accueillir une poule", "Touche ton poulailler, puis choisis sa robe et son nom. Brume l'amène en brouette.", "poule", "ferme:poule"],
+	"nourrir": ["Nourrir tes poules", "Du blé, du maïs ou n'importe quelles graines. Une poule bien nourrie pond chaque jour ; les autres jours, elle picore de l'herbe.", "epi", "ferme:poule"],
+	"cinq_oeufs": ["Ramasser cinq œufs", "Ils t'attendent chaque matin au pied du poulailler. On en fait des omelettes, des flans et des madeleines.", "oeuf", "ferme:poule"],
+
+	"bergerie": ["Poser une bergerie", "Brume en a le plan, et l'établi aussi. Il lui faut de la place : trois pas de large, sur un sol bien plat.", "bergerie", "jardinerie"],
+	"premier_mouton": ["Accueillir un mouton", "Touche la bergerie, puis choisis sa laine et son nom.", "mouton", "ferme:mouton"],
+	"tondre": ["Tondre un mouton", "Quand sa laine est bien ronde, le bouton « Tondre » apparaît. Elle repousse en deux jours s'il mange bien.", "ciseaux", "ferme:mouton"],
+
+	"ruche": ["Poser une ruche", "Brume vend une ruche de paille et une ruche à étages. Les abeilles arrivent toutes seules, dès qu'elle est posée.", "abeille", "jardinerie"],
+	"fleurs_ruche": ["Fleurir autour de la ruche", "Dix fleurs à moins de sept mètres : les abeilles travaillent bien plus vite. Plante-les tout près, ou déplace la ruche vers un massif.", "fleur", "ferme:abeille"],
+	"miel": ["Récolter un pot de miel", "Quand un pot est prêt, il apparaît au pied de la ruche. Pain d'épices, tisane, bougies : le miel sert à tout.", "miel", "ferme:abeille"],
 
 	"deux_parcelles": ["Agrandir ton potager", "Brume vend d'autres parcelles : longues, grandes, surélevées, et plus tard la serre. Pose-en une deuxième.", "champ", "jardinerie"],
 	"cinq_cultures": ["Récolter cinq légumes différents", "De nouvelles graines arrivent avec les niveaux. Les buissons en cachent aussi.", "panier", "potager"],
@@ -92,20 +112,26 @@ const CHAPITRES := [
 	["couture", "Du fil et des boutons", "cintre", ["miroir_pied", 1], ["voir_couture", "vetement", "tenue"]],
 	["musee", "Les trésors de Quasar", "musee", ["globe", 1], ["voir_musee", "filet", "insecte", "pelle", "fouille", "don"]],
 	["maison", "Une maison à toi", "maison", ["horloge_pied", 1], ["maison", "meubler"]],
+	["compagnon", "Un ami à quatre pattes", "patte", ["niche", 1], ["adopter", "caliner", "balle", "panier", "flair", "deux_coeurs"]],
 	["voisin", "Un voisin de plus", "tete", ["table_pique_nique", 1], ["voisin", "maison_voisin"]],
 	["garage", "Tout ce qui roule", "velo", ["borne_etoile", 2], ["voir_garage", "vehicule", "rouler"]],
 	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
+	["poules", "Cot cot !", "poule", ["abreuvoir", 1], ["poulailler", "premiere_poule", "nourrir", "cinq_oeufs"]],
 	["potager", "Un vrai potager", "champ", ["epouvantail", 1], ["deux_parcelles", "cinq_cultures", "table_jardin", "transformer"]],
 	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
+	["moutons", "Compter les moutons", "mouton", ["pouf_mouton", 1], ["bergerie", "premier_mouton", "tondre"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
+	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 ]
+## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches"}
 const SONGES := 40
 const ECLATS := 22
-const ECLATS_FIN := 30               ## à la fin d'un chapitre : les quinze chapitres mènent, à eux seuls, autour du niveau 10
+const ECLATS_FIN := 30               ## à la fin d'un chapitre : les chapitres mènent, à eux seuls, autour du niveau 10
 const BONUS := 150                   ## piécettes à la fin d'un chapitre, avec le cadeau
 
 var _t := 0.0
@@ -200,6 +226,34 @@ static func ok(id: String) -> bool:
 			return _stat("nage") >= 60
 		"plonger":
 			return _stat("plongees") >= 3
+		"adopter":
+			return _stat("compagnons") > 0
+		"caliner":
+			return _stat("caresses") > 0
+		"balle":
+			return _stat("balles") > 0
+		"flair":
+			return _stat("flair") > 0
+		"panier":
+			return owns_placed("panier_compagnon")
+		"deux_coeurs":
+			return Compagnons.best_hearts() >= 2
+		"poulailler", "bergerie", "ruche":
+			return not farms({"poulailler": "poule", "bergerie": "mouton", "ruche": "abeille"}[id]).is_empty()
+		"premiere_poule":
+			return _stat("accueil_poule") + _stat("poussins") > 0
+		"premier_mouton":
+			return _stat("accueil_mouton") > 0
+		"nourrir":
+			return _stat("repas") > 0
+		"cinq_oeufs":
+			return _stat("oeufs") >= 5
+		"tondre":
+			return _stat("laines") > 0
+		"fleurs_ruche":
+			return hive_flowers() >= HIVE_FLOWERS
+		"miel":
+			return _stat("miels") > 0
 		"parcelle":
 			return not Potager.plots().is_empty()
 		"semer":
@@ -245,6 +299,23 @@ static func ok(id: String) -> bool:
 	return false
 
 
+const HIVE_FLOWERS := 10
+
+
+static func farms(species: String) -> Array:
+	## Bâtiments de ferme posés sur sa propre île.
+	return Jeu.home.poses.values().filter(func(o: Dictionary) -> bool: return Ferme.home_info(o.i).get("espece", "") == species)
+
+
+static func hive_flowers() -> int:
+	## Fleurs autour de la ruche la mieux entourée.
+	var best := 0
+	for h: Dictionary in farms("abeille"):
+		var c := Vector2(h.x, h.z)
+		best = maxi(best, Jeu.home.fleurs.values().filter(func(f: Dictionary) -> bool: return Vector2(f.x, f.z).distance_to(c) < Ferme.BEES).size())
+	return best
+
+
 static func townsfolk_met() -> int:
 	return Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.is_one(w) and Jeu.flag("rencontre_" + w)).size()
 
@@ -275,10 +346,33 @@ static func furnished() -> int:
 
 
 static func next() -> String:
-	## Première étape qui reste à faire, ou « » quand l'aventure est finie.
+	## Première étape qui reste à faire, ou « » quand l'aventure est finie. Celles qui attendent un niveau laissent passer les autres.
+	var later := ""
 	for s: String in steps():
-		if not store().has(s):
+		if store().has(s):
+			continue
+		if not waits(s):
 			return s
+		if later == "":
+			later = s
+	return later
+
+
+static func soon() -> String:
+	## Première étape qui n'attend plus qu'un niveau.
+	for s: String in steps():
+		if not store().has(s) and waits(s):
+			return s
+	return ""
+
+
+static func next_in(chapter: String) -> String:
+	## Première étape qui reste dans ce chapitre.
+	for c: Array in CHAPITRES:
+		if c[0] == chapter:
+			for s: String in c[4]:
+				if not store().has(s):
+					return s
 	return ""
 
 
@@ -286,7 +380,20 @@ static func waits(s: String) -> bool:
 	## Cette étape n'attend-elle plus qu'un niveau ? En attendant, ce sont les quêtes de niveau qui montrent le chemin.
 	if s == "voyage":
 		return not Voyages.reached()
-	return s in CHAPITRES[-1][4] and not Ville.reachable()
+	var k := chapter_of(s)
+	var c: String = CHAPITRES[k][0] if k >= 0 else ""
+	if c == "ville":
+		return not Ville.reachable()
+	return CLES.has(c) and not Jeu.open(CLES[c])
+
+
+static func level_of(s: String) -> int:
+	## Niveau qui ouvre cette étape, 0 si elle ne dépend d'aucun.
+	if s == "voyage":
+		return int(Db.cles.voyages)
+	var k := chapter_of(s)
+	var c: String = CHAPITRES[k][0] if k >= 0 else ""
+	return int(Db.cles.ville) if c == "ville" else (int(Db.cles[CLES[c]]) if CLES.has(c) else 0)
 
 
 static func done_count() -> int:

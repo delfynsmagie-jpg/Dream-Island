@@ -282,7 +282,7 @@ func regroup(told: bool) -> void:
 func player_row(id: int) -> Array:
 	## Un joueur, tel qu'on le présente aux autres : [numéro, prénom, tenue, signe, partie libre].
 	if id == 1:
-		return [1, String(Jeu.state.name), Jeu.state.look, mask(Settings.me()), loose_slot()]
+		return [1, String(Jeu.state.name), Compagnons.dressed(Jeu.state.look), mask(Settings.me()), loose_slot()]
 	var f: Dictionary = share.friends[id]
 	return [id, f.nom, f.look, f.get("signe", ""), bool(f.get("libre", false))]
 

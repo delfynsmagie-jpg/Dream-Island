@@ -773,7 +773,7 @@ func _send_island(id: int) -> void:
 	var monde := {}
 	for s: String in Rustine.names(Jeu.monde):
 		monde[s] = Rustine.view(Jeu.monde, s)
-	var list := [[1, String(Jeu.state.name), Jeu.state.look, 3]]
+	var list := [[1, String(Jeu.state.name), Compagnons.dressed(Jeu.state.look), 3]]
 	for k in _playing():
 		list.append([k, friends[k].nom, friends[k].look, int(friends[k].droit)])
 	link.send(id, Protocole.M.ILE, {"toi": id, "droit": int(f.droit), "graine": int(Jeu.monde.graine), "maire": String(Jeu.monde.get("maire", Jeu.state.name)), "hote": String(Jeu.state.name), "nom": f.nom,
@@ -1029,6 +1029,13 @@ func _receive_work(id: int, data: Variant) -> void:
 
 func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 	var right := int(f.droit)
+	if s == "betes":
+		# une bête ne vit que dans un bâtiment qui a de la place pour elle, et personne ne l'emmène
+		var home: Dictionary = _read("poses").get(Ferme.owner(k), {})
+		var had: Variant = _read(s).get(k)
+		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.day) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
+	if s == "poses" and Ferme.folk_of(k).size() > 0 and not (v is Dictionary and v.get("i") == _read(s).get(k, {}).get("i")):
+		return false                     # un bâtiment habité se déplace, mais ne se range pas
 	if s == "poses" and _read(s).get(k) is Dictionary and _read(s)[k].has("fixe"):
 		return v is Dictionary and only_care(s, k, _read(s)[k], v)      # le mobilier d'origine ne bouge pour personne
 	if right >= Protocole.Droit.CONSTRUIRE:
@@ -1108,6 +1115,12 @@ func apply(patch: Dictionary) -> void:
 					else:
 						w.champs[k] = v
 					main.garden.refresh(k)
+				"betes":
+					if v == null:
+						w.betes.erase(k)
+					else:
+						w.betes[k] = v
+					main.farm.refresh(k)
 				"chemins":
 					main.terrain.set_cell(k, int(v) if v != null else -1)
 					area = Chantier._grow(area, main.terrain.pos_of(main.terrain._ij(k)))
@@ -1845,9 +1858,14 @@ func _relay_gesture(id: int, n: String) -> void:
 
 func _spread_look() -> void:
 	if role == "ami" and stage == "joue":
-		link.send(1, Protocole.M.TENUE, {"l": Jeu.state.look})
+		link.send(1, Protocole.M.TENUE, {"l": Compagnons.dressed(Jeu.state.look)})
 	elif role == "hote":
-		link.send_all(Protocole.M.TENUE, {"id": 1, "l": Jeu.state.look}, _playing())
+		link.send_all(Protocole.M.TENUE, {"id": 1, "l": Compagnons.dressed(Jeu.state.look)}, _playing())
+
+
+func show_look() -> void:
+	## Le compagnon a changé : les amis le voient aussi.
+	_spread_look()
 
 
 func tell_words(who: String, text: String, secs: float) -> void:

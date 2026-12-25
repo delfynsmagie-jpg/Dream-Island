@@ -62,12 +62,22 @@ s("jeu_1", "Bon joueur", "Jouer 10 parties au centre de loisirs.", "chrono", "st
 s("niveau_10", "Dixième étoile", "Atteindre le niveau 10.", "etoile", "calc:niveau", 10, 300)
 s("niveau_30", "Étoile de l'île", "Atteindre le niveau 30.", "etoile", "calc:niveau", 30, 3000, "Étoile de l'île")
 
+s("ami_poilu_1", "Une petite ombre", "Adopter un compagnon.", "patte", "stat:compagnons", 1, 120)
+s("ami_poilu_2", "Inséparables", "Atteindre 5 cœurs avec un compagnon.", "coeur", "calc:compagnon", 5, 600, "Meilleur ami à quatre pattes")
+s("ami_poilu_3", "Quel flair !", "Suivre 25 fois le flair d'un compagnon.", "patte", "stat:flair", 25, 600, "Suivi à la trace")
+s("ami_poilu_4", "La petite famille", "Adopter trois compagnons.", "patte", "stat:compagnons", 3, 900)
+s("oeuf_1", "Cot cot", "Ramasser 10 œufs.", "oeuf", "stat:oeufs", 10, 150)
+s("oeuf_2", "Omelette géante", "Ramasser 150 œufs.", "poule", "stat:oeufs", 150, 700, "Roi du poulailler")
+s("oeuf_3", "La poule aux œufs d'or", "Trouver un œuf doré.", "oeuf", "stat:oeufs_dores", 1, 400)
+s("laine_1", "Compter les moutons", "Tondre 15 fois un mouton.", "mouton", "stat:laines", 15, 500, "Berger de nuages")
+s("miel_1", "Le butin des abeilles", "Récolter 15 pots de miel.", "abeille", "stat:miels", 15, 600, "Ami des abeilles")
+
 # objectifs facultatifs : compteur, fourchette, texte, niveau, icone
-JOUR = [["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
+JOUR = [["caresses", 1, 3, "Câliner {n} fois ton compagnon", 4, "patte"], ["oeufs", 2, 4, "Ramasser {n} œufs", 7, "oeuf"], ["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
         ["fabriques", 1, 3, "Fabriquer {n} objet(s)", 2, "marteau"], ["poissons", 2, 4, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 2, 3, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 3, 6, "Récolter {n} légumes", 5, "graine"],
         ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"]]
 SEMAINE = [["picked", 50, 80, "Ramasser {n} trouvailles", 1, "main"], ["poissons", 12, 18, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 8, 12, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 18, 30, "Récolter {n} légumes", 5, "graine"],
-           ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} piécettes", 3, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
+           ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} piécettes", 2, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
 
 C = dict(
     poissons=dict(nom="Poissons", icone="poisson", type=["poisson"], gain=dict(songes=2000, objet="aquarium")),

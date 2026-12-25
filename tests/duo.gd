@@ -3143,3 +3143,184 @@ func ami_rencontre() -> void:
 	await until("a_revenu", 200.0)
 	await check("Mika est revenu", await real_wait(func(): return s.players() == 2 and _see("Mika") != null, 20.0))
 	flag("fin_rencontre")
+
+
+# --- compagnons et ferme, à deux ----------------------------------------------------------------------------------------------------
+
+func _pet_of(id: int) -> Compagnon:
+	var c: Compagnon = main.pets.pals.get(id)
+	return c if is_instance_valid(c) else null
+
+
+func _herd(field: String) -> String:
+	## Une valeur de chaque bête, dans l'ordre : de quoi comparer les deux îles d'un coup d'œil.
+	var out := PackedStringArray()
+	var l := Ferme.store().keys()
+	l.sort()
+	for k: String in l:
+		out.append("%s=%s" % [k, Ferme.store()[k].get(field, 0)])
+	return " ".join(out)
+
+
+func hote_betes() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.state.eclats = Jeu.threshold(12)
+	Jeu.state.day = 5
+	Jeu.state.hour = 10.0
+	Jeu.state.songes = 5000
+	Settings.set_v("accueil", 1)
+	Jeu.state["compagnons"] = {"liste": [{"e": "lapin", "p": 3, "v": 1, "c": 2, "n": "Flocon", "j": 1, "a": 20}], "avec": 0}
+	await _start_state()
+	await wait(func(): return main.pets.pet != null, 5.0)
+	await check("notre lapin nous suit", main.pets.pet != null and main.pets.pet.bete.espece == "lapin")
+	var hens := main.outside.add({"i": "poulailler", "x": -4.5, "z": 6.0, "r": 0.0})
+	var barn := main.outside.add({"i": "bergerie", "x": -22.0, "z": -1.0, "r": 0.0, "v": 1})
+	if not await check("les deux batiments sont poses", hens != "" and barn != ""):
+		await must("ferme en place", false)
+	for k: Array in [[hens + ":0", {"e": "poule", "c": 0, "n": "Cocotte", "a": 9, "j": 1, "p": 2}], [barn + ":0", {"e": "mouton", "c": 1, "n": "Pelote", "a": 3, "j": 1, "p": Ferme.WOOL}]]:
+		Ferme.store()[k[0]] = k[1]
+	main.farm.refresh_all()
+	await check("ile ouverte", main.share.open_island())
+	flag("code", "%s|%d|%s|%s" % [main.share.code, main.share.link.port, hens, barn])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var id: int = main.share.friends.keys()[0]
+	await check("son compagnon arrive avec lui", await real_wait(func(): return _pet_of(id) != null, 12.0) and _pet_of(id).bete.espece == "nuageon")
+	flag("la")
+	await until("regarde")
+	await check("il n'a rien touche (%s)" % _herd("m"), int(Ferme.store()[hens + ":0"].get("m", 0)) == 0 and int(Ferme.store()[hens + ":0"].a) == 9)
+	main.share.set_right(id, 2)
+	flag("ramasser")
+	await until("soigne")
+	await check("il a nourri notre poule (%s)" % _herd("m"), await real_wait(func(): return int(Ferme.store()[hens + ":0"].get("m", 0)) == Clock.day, 6.0))
+	await check("et caline notre mouton (%s)" % _herd("k"), await real_wait(func(): return int(Ferme.store()[barn + ":0"].get("k", 0)) == Clock.day, 6.0))
+	await check("les oeufs et la laine n'ont pas bouge (%s)" % _herd("p"), int(Ferme.store()[hens + ":0"].p) == 2 and int(Ferme.store()[barn + ":0"].p) == Ferme.WOOL)
+	flag("vu_soigne")
+	await until("triche")
+	await pause(1.2)
+	await check("ses oeufs inventes sont refuses (%s, %s)" % [_herd("p"), _herd("a")], int(Ferme.store()[hens + ":0"].p) == 2 and int(Ferme.store()[hens + ":0"].a) < 20 and Ferme.store().size() == 2)
+	main.share.set_right(id, 3)
+	flag("construire")
+	await until("recolte")
+	await check("il a pris les oeufs et tondu le mouton (%s)" % _herd("p"), await real_wait(func(): return int(Ferme.store()[hens + ":0"].p) == 0 and int(Ferme.store()[barn + ":0"].p) == 0, 6.0))
+	await check("une poule de plus : Zelie (%s)" % _herd("n"), await real_wait(func(): return Ferme.store().get(hens + ":1", {}).get("n", "") == "Zelie", 6.0))
+	await check("elle se promene chez nous aussi", await real_wait(func(): return main.farm._homes.has(hens) and main.farm._homes[hens].betes.size() == 2, 6.0))
+	await until("range")
+	await check("un batiment habite ne part pas dans une poche", Jeu.monde.poses.has(hens) and Ferme.store().size() == 3)
+	# il change les couleurs du sien
+	flag("couleurs")
+	await until("change")
+	await check("on voit ses nouvelles couleurs (%s)" % str(friend().look.get("compagnon")), await real_wait(func(): return friend().look.get("compagnon", []) == [Compagnons._ranks().find("nuageon"), 9, 1, 3], 6.0))
+	# dans la maison
+	main._enter_room_now("maison:salon")
+	await until("dedans")
+	await check("son compagnon nous rejoint au salon", await real_wait(func(): return _pet_of(id) != null and _pet_of(id).visible and _pet_of(id).pos2().distance_to(friend().pos2()) < 4.0, 8.0))
+	await check("le notre aussi est la", main.pets.pet != null and main.pets.pet.visible)
+	flag("vu_dedans")
+	main._leave_room_now()
+	await until("dehors")
+	# la nuit passe : chacun voit les mêmes œufs
+	Clock.hour = 4.95
+	Clock.advance(0.2)
+	await pause(1.0)
+	flag("jour", _herd("p"))
+	await check("nos poules ont pondu (%s)" % _herd("p"), Ferme.store().values().any(func(r: Dictionary) -> bool: return r.e == "poule" and int(r.p) > 0))
+	await give_digest("betes")
+	await until("parti")
+	await check("son compagnon repart avec lui", await real_wait(func(): return main.pets.pals.is_empty(), 10.0))
+	main.share.close()
+
+
+func ami_betes() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1]})
+	Jeu.state.eclats = Jeu.threshold(12)
+	Jeu.state.songes = 5000
+	Jeu.state.bag = [["ble", 6]]
+	Jeu.state["compagnons"] = {"liste": [{"e": "nuageon", "p": 11, "v": 0, "c": 2, "n": "Bulle", "j": 1, "a": 40}], "avec": 0}
+	var c := (await until("code", 200.0)).split("|")
+	var hens := c[2]
+	var barn := c[3]
+	main.share.join(_where(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await until("la")
+	await check("le lapin de Mika est la", await real_wait(func(): return _pet_of(1) != null and _pet_of(1).bete.espece == "lapin", 12.0))
+	await check("son nom reste chez lui", not JSON.stringify(friend().look).contains("Flocon"))
+	await check("sa ferme aussi (%s)" % _herd("n"), Ferme.store().size() == 2 and await real_wait(func(): return main.farm._homes.has(hens) and main.farm._homes[hens].betes.size() == 1, 6.0))
+	await check("notre nuageon nous suit chez lui", main.pets.pet != null and main.pets.pet.bete.espece == "nuageon" and main.pets.pet.visible)
+	# se promener seulement
+	var coop: Interactable = main.farm._homes[hens].acte
+	await reach(coop)
+	main._act(coop)
+	await pause(1.0)
+	if main.panel:
+		main._go_back()
+		await wait(playing, 5.0)
+	await check("rien de donne, rien de pris", Jeu.count("ble") == 6 and Jeu.count("oeuf") == 0)
+	flag("regarde")
+	await until("ramasser")
+	await check("le droit de ramasser arrive", await real_wait(func(): return Jeu.right() == 2, 8.0))
+	await wait(playing, 5.0)
+	await reach(coop)
+	main._act(coop)
+	await check("la poule est nourrie, un ble de moins (%d)" % Jeu.count("ble"), await real_wait(func(): return Jeu.count("ble") == 5, 6.0))
+	await wait(playing, 6.0)
+	await check("toujours aucun oeuf dans la poche", Jeu.count("oeuf") == 0)
+	var sheep: Bestiole = main.farm._homes[barn].betes[barn + ":0"]
+	main.player.teleport(sheep.pos2() + Vector2(0.9, 0.0), Vector2(-1, 0))
+	await pause(0.4)
+	main.farm._approach(barn + ":0")
+	await pause(1.6)
+	await wait(playing, 6.0)
+	await check("un calin, pas de tonte", Jeu.count("laine") == 0 and int(Ferme.store()[barn + ":0"].get("k", 0)) == Clock.day)
+	flag("soigne")
+	await until("vu_soigne")
+	# un jeu trafiqué : des œufs, de l'amitié et un mouton sortis de nulle part
+	var M := Protocole.M
+	main.share.link.send(1, M.BATIR, {"betes": {hens + ":0": Ferme.store()[hens + ":0"].merged({"p": 3, "a": 170}, true), barn + ":1": {"e": "mouton", "c": 0, "n": "Faux", "a": 170, "j": 1, "p": 4}}})
+	main.share.link.send(1, M.BATIR, {"betes": {hens + ":0": null}})
+	main.share.link.send(1, M.BATIR, {"poses": {hens: null}})
+	flag("triche")
+	await until("construire")
+	await check("le droit de construire arrive", await real_wait(func(): return Jeu.right() == 3, 8.0))
+	await wait(playing, 5.0)
+	await check("le poulailler a ete rendu tel quel apres la triche", main.farm._homes.has(hens) and main.farm._homes[hens].betes.size() == 1)
+	coop = main.farm._homes[hens].acte                    # l'hôte vient de nous le renvoyer : c'est un nouveau
+	await reach(coop)
+	main._act(coop)
+	await check("deux oeufs dans le sac (%d)" % Jeu.count("oeuf"), await real_wait(func(): return Jeu.count("oeuf") == 2, 6.0))
+	await wait(playing, 6.0)
+	sheep = main.farm._homes[barn].betes[barn + ":0"]
+	main.player.teleport(sheep.pos2() + Vector2(0.9, 0.0), Vector2(-1, 0))
+	await pause(0.4)
+	main.farm._approach(barn + ":0")
+	await check("la laine du mouton (%d)" % Jeu.count("laine"), await real_wait(func(): return Jeu.count("laine") >= 1, 6.0))
+	await wait(playing, 6.0)
+	var had := int(Jeu.state.songes)
+	await check("on accueille une poule", Ferme.welcome(hens, 2, "Zelie") == "" and int(Jeu.state.songes) == had - Ferme.price("poule"))
+	main.farm.refresh_all()
+	main.share.hurry()
+	flag("recolte")
+	await pause(1.0)
+	# ranger le poulailler habité : refusé, avec une explication
+	await check("ranger un poulailler habite est refuse : %s" % Ferme.why_stay(hens), Ferme.why_stay(hens) != "" and Jeu.monde.poses.has(hens))
+	main.share.link.send(1, M.BATIR, {"poses": {hens: null}})
+	await pause(1.0)
+	flag("range")
+	await until("couleurs")
+	Compagnons.current().merge({"p": 9, "v": 1, "c": 3}, true)
+	main.pets.refresh()
+	await pause(0.5)
+	flag("change")
+	main._enter_room_now("maison:salon")
+	await wait(playing, 8.0)
+	await pause(0.5)
+	await check("nos deux compagnons sont au salon", await real_wait(func(): return main.pets.pet != null and main.pets.pet.visible and _pet_of(1) != null and _pet_of(1).visible, 8.0))
+	flag("dedans")
+	await until("vu_dedans")
+	main._leave_room_now()
+	await wait(playing, 8.0)
+	flag("dehors")
+	var eggs := await until("jour")
+	await check("les memes oeufs des deux cotes (%s / %s)" % [_herd("p"), eggs], await real_wait(func(): return _herd("p") == eggs, 8.0))
+	await compare("betes")
+	main.share.go_back()
+	flag("parti")

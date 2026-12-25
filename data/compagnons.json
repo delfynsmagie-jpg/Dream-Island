@@ -1,0 +1,591 @@
+{
+ "especes": {
+  "chiot": {
+   "nom": "Chiot",
+   "genre": "m",
+   "cle": "compagnon",
+   "cri": "jappe",
+   "desc": "Un petit rêve de chiot. Il est persuadé que tout est une balle.",
+   "robe": [
+    0,
+    1,
+    1
+   ],
+   "aime": [
+    "biscuit_os",
+    "carotte",
+    "poisson_grille",
+    "brochette"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "branche",
+     6,
+     0
+    ],
+    [
+     "caillou",
+     6,
+     0
+    ],
+    [
+     "bois",
+     5,
+     0
+    ],
+    [
+     "argile",
+     5,
+     1
+    ],
+    [
+     "minerai",
+     4,
+     2
+    ],
+    [
+     "pomme_de_pin",
+     3,
+     0
+    ],
+    [
+     "cristal",
+     2,
+     4
+    ],
+    [
+     "poussiere_etoile",
+     1,
+     5
+    ]
+   ]
+  },
+  "chaton": {
+   "nom": "Chaton",
+   "genre": "m",
+   "cle": "compagnon",
+   "cri": "miaou",
+   "desc": "Il t'a choisi. Tu n'as pas vraiment eu ton mot à dire.",
+   "robe": [
+    5,
+    0,
+    3
+   ],
+   "aime": [
+    "biscuit_os",
+    "poisson_grille",
+    "glace"
+   ],
+   "mange": [
+    "poisson",
+    "plat"
+   ],
+   "trouve": [
+    [
+     "fibre",
+     6,
+     0
+    ],
+    [
+     "coquillage_eventail",
+     5,
+     0
+    ],
+    [
+     "etoile_de_mer",
+     4,
+     0
+    ],
+    [
+     "bouteille",
+     2,
+     1
+    ],
+    [
+     "coquillage_nacre",
+     3,
+     2
+    ],
+    [
+     "poussiere_etoile",
+     2,
+     4
+    ],
+    [
+     "cristal",
+     1,
+     5
+    ]
+   ]
+  },
+  "lapin": {
+   "nom": "Lapin",
+   "genre": "m",
+   "cle": "compagnon",
+   "cri": "couine",
+   "desc": "Rien à voir avec Brume : lui, c'est un petit rêve tout rond. Et très pressé.",
+   "robe": [
+    2,
+    0,
+    4
+   ],
+   "aime": [
+    "biscuit_os",
+    "carotte",
+    "salade",
+    "radis"
+   ],
+   "mange": [
+    "legume",
+    "fruit",
+    "fleur"
+   ],
+   "trouve": [
+    [
+     "graine_carotte",
+     5,
+     0
+    ],
+    [
+     "graine_radis",
+     5,
+     0
+    ],
+    [
+     "champignon",
+     5,
+     0
+    ],
+    [
+     "graine_fraise",
+     3,
+     1
+    ],
+    [
+     "fraise",
+     4,
+     1
+    ],
+    [
+     "graine_pasteque",
+     2,
+     3
+    ],
+    [
+     "engrais",
+     3,
+     2
+    ],
+    [
+     "poussiere_etoile",
+     1,
+     5
+    ]
+   ]
+  },
+  "nuageon": {
+   "nom": "Nuageon",
+   "genre": "m",
+   "cle": "compagnon2",
+   "cri": "nuage",
+   "desc": "Il est tombé du lit, un matin de grand vent. Le lit était un nuage.",
+   "robe": [
+    11,
+    0,
+    2
+   ],
+   "aime": [
+    "biscuit_os",
+    "perle_reve",
+    "glace",
+    "limonade",
+    "cerise"
+   ],
+   "mange": [
+    "fruit",
+    "fleur",
+    "plat"
+   ],
+   "trouve": [
+    [
+     "fibre",
+     5,
+     0
+    ],
+    [
+     "coton",
+     4,
+     0
+    ],
+    [
+     "jacinthe",
+     4,
+     0
+    ],
+    [
+     "marguerite",
+     4,
+     0
+    ],
+    [
+     "poussiere_etoile",
+     3,
+     2
+    ],
+    [
+     "flocon",
+     2,
+     1
+    ],
+    [
+     "perle_reve",
+     1,
+     5
+    ]
+   ]
+  }
+ },
+ "pelages": [
+  [
+   "Caramel",
+   "#E0A060"
+  ],
+  [
+   "Chocolat",
+   "#7A5138"
+  ],
+  [
+   "Crème",
+   "#F3E3C8"
+  ],
+  [
+   "Neige",
+   "#FBF7F0"
+  ],
+  [
+   "Nuit",
+   "#4F4A66"
+  ],
+  [
+   "Cendre",
+   "#A9A7B8"
+  ],
+  [
+   "Roux",
+   "#E07B45"
+  ],
+  [
+   "Miel",
+   "#F2C066"
+  ],
+  [
+   "Rose",
+   "#F2A9BC"
+  ],
+  [
+   "Menthe",
+   "#8FD6B4"
+  ],
+  [
+   "Ciel",
+   "#8FC7E8"
+  ],
+  [
+   "Lavande",
+   "#B9A5E8"
+  ],
+  [
+   "Corail",
+   "#F0806E"
+  ],
+  [
+   "Mousse",
+   "#8DAF6A"
+  ]
+ ],
+ "ventres": [
+  [
+   "Blanc",
+   "#FFFFFF"
+  ],
+  [
+   "Vanille",
+   "#FFF3E0"
+  ],
+  [
+   "Sable",
+   "#F0D9B0"
+  ],
+  [
+   "Rose pâle",
+   "#FFDCE4"
+  ],
+  [
+   "Bleu pâle",
+   "#DCEFFB"
+  ],
+  [
+   "Gris perle",
+   "#D5D2DE"
+  ],
+  [
+   "Cacao",
+   "#B98A66"
+  ],
+  [
+   "Nuit",
+   "#5B5470"
+  ]
+ ],
+ "colliers": [
+  [
+   "Sans collier",
+   ""
+  ],
+  [
+   "Rouge",
+   "#E05A4E"
+  ],
+  [
+   "Soleil",
+   "#F7C948"
+  ],
+  [
+   "Turquoise",
+   "#3FA7A0"
+  ],
+  [
+   "Bleu",
+   "#5B7FE0"
+  ],
+  [
+   "Violet",
+   "#8F7EE6"
+  ],
+  [
+   "Rose",
+   "#F58FB0"
+  ],
+  [
+   "Vert",
+   "#6DAF5C"
+  ],
+  [
+   "Blanc",
+   "#FFFFFF"
+  ],
+  [
+   "Nuit",
+   "#3E3A52"
+  ]
+ ],
+ "noms": [
+  "Biscuit",
+  "Pépin",
+  "Moka",
+  "Noisette",
+  "Flocon",
+  "Réglisse",
+  "Praline",
+  "Ziggy",
+  "Nougat",
+  "Plume",
+  "Gribouille",
+  "Pistache",
+  "Mousse",
+  "Tornade",
+  "Bulle",
+  "Cannelle",
+  "Luciole",
+  "Guimauve",
+  "Zéphyr",
+  "Cookie",
+  "Olive",
+  "Pompon",
+  "Filou",
+  "Coquelicot"
+ ],
+ "coeurs": [
+  12,
+  32,
+  64,
+  110,
+  170
+ ],
+ "places": [
+  [
+   "compagnon",
+   0
+  ],
+  [
+   "compagnon2",
+   1200
+  ],
+  [
+   "compagnon3",
+   3000
+  ],
+  [
+   "compagnon4",
+   6000
+  ],
+  [
+   "compagnon5",
+   10000
+  ]
+ ],
+ "ferme": {
+  "poule": {
+   "nom": "Poule",
+   "genre": "f",
+   "cle": "ferme",
+   "prix": 450,
+   "cri": "cot",
+   "donne": "oeuf",
+   "mange": [
+    "ble",
+    "mais",
+    "graine"
+   ],
+   "repas": "du blé, du maïs ou n'importe quelles graines",
+   "robes": [
+    [
+     "Blanche",
+     "#FFFFFF",
+     "#FFF0D8",
+     "#E05A4E"
+    ],
+    [
+     "Rousse",
+     "#B5673F",
+     "#E8B27A",
+     "#E05A4E"
+    ],
+    [
+     "Noire",
+     "#4A4457",
+     "#6E6680",
+     "#E0475A"
+    ],
+    [
+     "Cendrée",
+     "#A9A7B8",
+     "#E9E5F0",
+     "#E86A5C"
+    ],
+    [
+     "Dorée",
+     "#EDB24A",
+     "#FFE3A0",
+     "#E05A4E"
+    ],
+    [
+     "Bleue",
+     "#8FB8E0",
+     "#E3F1FC",
+     "#F58FB0"
+    ]
+   ],
+   "noms": [
+    "Cocotte",
+    "Plumette",
+    "Georgette",
+    "Mirabelle",
+    "Poupoule",
+    "Ginette",
+    "Paillette",
+    "Roussette",
+    "Caquette",
+    "Suzon",
+    "Huguette",
+    "Pâquerette"
+   ]
+  },
+  "mouton": {
+   "nom": "Mouton",
+   "genre": "m",
+   "cle": "moutons",
+   "prix": 1200,
+   "cri": "bele",
+   "donne": "laine",
+   "mange": [
+    "fibre",
+    "salade",
+    "chou"
+   ],
+   "repas": "des fibres, de la salade ou du chou",
+   "robes": [
+    [
+     "Blanc",
+     "#FFF8EC",
+     "#6B5560",
+     ""
+    ],
+    [
+     "Crème",
+     "#FFEFD2",
+     "#EBC9A0",
+     ""
+    ],
+    [
+     "Brun",
+     "#A47C62",
+     "#4F3E40",
+     ""
+    ],
+    [
+     "Rose",
+     "#FBD0DA",
+     "#8A5A6B",
+     ""
+    ],
+    [
+     "Bleu nuit",
+     "#93A6DA",
+     "#3E3A52",
+     ""
+    ]
+   ],
+   "noms": [
+    "Nuage",
+    "Bouclette",
+    "Pelote",
+    "Moustique",
+    "Tricot",
+    "Bélinda",
+    "Chaussette",
+    "Édredon",
+    "Frisette",
+    "Barnabé",
+    "Duvet",
+    "Câlin"
+   ]
+  },
+  "abeille": {
+   "nom": "Abeilles",
+   "genre": "f",
+   "cle": "ruches",
+   "prix": 0,
+   "cri": "bourdonne",
+   "donne": "miel",
+   "mange": [],
+   "repas": "",
+   "robes": [
+    [
+     "Dorées",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "noms": [
+    "Les abeilles"
+   ]
+  }
+ }
+}

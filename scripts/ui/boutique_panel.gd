@@ -15,7 +15,7 @@ func _init(s := "boutique") -> void:
 	if s in ["couture", "paillette"]:
 		tabs = [["acheter", "Acheter", "cintre"], ["vendre", "Revendre", "vendre"]]
 	elif s == "jardinerie":
-		tabs = [["acheter", "Graines et plants", "graine"], ["parcelles", "Parcelles", "champ"], ["vendre", "Vendre", "vendre"]]
+		tabs = [["acheter", "Graines et plants", "graine"], ["parcelles", "Parcelles", "champ"], ["animaux", "Animaux", "patte"], ["vendre", "Vendre", "vendre"]]
 	elif s in ["marche", "octave"]:
 		tabs = [["acheter", "Acheter", "boutique"]]
 
@@ -51,7 +51,7 @@ func entries(t: String) -> Array:
 	var out := []
 	if t != "vendre":
 		for s: Dictionary in Commerce.today(shop):
-			if shop == "jardinerie" and (Db.items[s.id].get("cat", "") == "potager") != (t == "parcelles"):
+			if shop == "jardinerie" and {"potager": "parcelles", "ferme": "animaux"}.get(Db.items[s.id].get("cat", ""), "acheter") != t:
 				continue
 			if s.has("niv"):
 				out.append({"id": s.id, "tex": Commerce.icon_of(s.id), "verrou": true, "cap": "Niv. %d" % int(s.niv)})

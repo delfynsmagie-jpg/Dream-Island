@@ -54,8 +54,8 @@ func goal_text() -> String:
 	var job := main.fun.job_text()
 	if job != "":
 		return job
-	var step := Guide.next()
-	if step in Guide.CHAPITRES[-1][4]:
+	var step := Guide.next_in("ville")
+	if step != "":
 		return "%s  ·  %s" % [NOM, String(Guide.PAS[step][0]).left(1).to_lower() + String(Guide.PAS[step][0]).substr(1)]
 	if Clock.is_between(18.5, 20.0):
 		return "%s  ·  la fête commence à 20 h, devant la tour" % NOM

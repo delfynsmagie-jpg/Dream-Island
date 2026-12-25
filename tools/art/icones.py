@@ -1,6 +1,10 @@
-"""Icones de l'interface : traits ronds et pleins, blancs sur fond transparent (teintes par le jeu)."""
+"""Icones de l'interface : traits ronds et pleins, blancs sur fond transparent (teintes par le jeu).
+
+python3 tools/art/icones.py [noms]    tout refaire, ou seulement les icones nommees
+"""
 import math
 import os
+import sys
 
 import cairocffi as cairo
 
@@ -65,7 +69,8 @@ class C:
 
 def I(name):
     def deco(f):
-        k = C(); f(k); k.save(name); return f
+        if len(sys.argv) < 2 or name in sys.argv[1:]: k = C(); f(k); k.save(name)
+        return f
     return deco
 
 
@@ -684,6 +689,40 @@ def _(k):
     k.rect(54, 9, 13, 24, 3).rect(36, 30, 36, 13, 4).rect(24, 41, 56, 15, 4).poly((8, 57), (94, 57), (80, 80), (20, 80), r=5)
     k.erase(); [k.dot(x, 48.5, 3.2) for x in (33, 45, 57, 69)]; [k.dot(x, 67, 3.6) for x in (30, 44, 58, 72)]; k.line((52, 17), (70, 17), w=4); k.erase(False)
     k.cur((6, 92), (20, 84), (34, 100), (50, 92), w=6); k.cur((50, 92), (64, 84), (80, 100), (94, 92), w=6)
+
+
+
+# --- compagnons et ferme
+@I("patte")
+def _(k): k.cur((50, 48), (66, 48), (80, 66), (74, 78), (68, 90), (56, 82), (50, 82), (44, 82), (32, 90), (26, 78), (20, 66), (34, 48), (50, 48), fill=True, close=True); [k.ell(x, y, 8.5, 11.5, a) for x, y, a in ((20, 48, -0.5), (38, 28, -0.15), (62, 28, 0.15), (80, 48, 0.5))]
+
+
+@I("balle")
+def _(k): k.dot(50, 50, 34); k.erase(); k.star(50, 50, 15, 7.5, lw=3); k.cur((18, 40), (34, 22), (66, 22), (82, 40), w=4.5); k.cur((18, 60), (34, 78), (66, 78), (82, 60), w=4.5); k.erase(False)
+
+
+@I("poule")
+def _(k): k.cur((14, 40), (22, 62), (34, 62), (46, 50), (52, 44), (52, 26), (66, 24), (80, 22), (86, 36), (80, 48), (88, 74), (62, 82), (46, 80), (24, 78), (10, 62), (14, 40), fill=True, close=True); k.poly((82, 36), (94, 42), (82, 46), r=3); [k.dot(x, y, 5) for x, y in ((60, 21), (68, 17), (76, 21))]; k.line((46, 78), (44, 92), w=5); k.line((58, 78), (58, 92), w=5); k.erase(); k.dot(70, 36, 3.6); k.cur((30, 62), (38, 72), (50, 70), (54, 60), w=4); k.erase(False)
+
+
+@I("mouton")
+def _(k): [k.dot(x, y, 14) for x, y in ((28, 46), (42, 36), (58, 38), (66, 52), (54, 62), (38, 62), (26, 58))]; k.dot(46, 50, 18); k.line((36, 70), (36, 88), w=7); k.line((58, 70), (58, 88), w=7); k.erase(); k.ell(76, 46, 17, 20); k.erase(False); k.ell(76, 47, 12, 15); k.ell(62, 40, 7, 4, 0.5); k.erase(); k.dot(79, 43, 3); k.erase(False)
+
+
+@I("abeille")
+def _(k): k.ell(50, 60, 27, 20); k.ell(38, 32, 11, 17, -0.45); k.ell(62, 32, 11, 17, 0.45); k.erase(); k.line((42, 42), (42, 78), w=6); k.line((56, 42), (56, 78), w=6); k.erase(False); k.line((77, 60), (88, 60), w=6); k.line((26, 46), (18, 36), w=4.5)
+
+
+@I("oeuf")
+def _(k): k.cur((50, 14), (68, 14), (80, 46), (80, 60), (80, 78), (67, 88), (50, 88), (33, 88), (20, 78), (20, 60), (20, 46), (32, 14), (50, 14), fill=True, close=True); k.erase(); k.cur((34, 58), (34, 46), (38, 36), (44, 30), w=5.5); k.erase(False)
+
+
+@I("epi")
+def _(k): k.line((50, 92), (50, 30), w=6); [k.ell(50 + s * 13, y, 6.5, 12, s * 0.65) for y in (34, 50, 66) for s in (-1, 1)]; k.ell(50, 18, 6.5, 12)
+
+
+@I("ciseaux")
+def _(k): k.ring(28, 74, 12, 7); k.ring(72, 74, 12, 7); k.line((35, 64), (68, 14), w=9); k.line((65, 64), (32, 14), w=9); k.erase(); k.dot(50, 41, 3); k.erase(False)
 
 
 print(len(os.listdir(OUT)), "icones")

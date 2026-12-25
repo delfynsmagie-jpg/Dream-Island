@@ -127,4 +127,11 @@ Demande du 24 décembre : un deuxième port avec un grand bateau, une grande vil
 - [x] Ville à plusieurs (`scripts/net/assemblee.gd`) : rencontre automatique sur le même Wi-Fi, sans code
 - [x] Niveaux sans maximum, quêtes de niveau (`Progres.trials`), chapitre « Belle-Étoile »
 
+### Versions 0.12 à 0.15 — Huit idées de plus
+Demande du 25 décembre : faire les huit idées proposées, chacune liée aux quêtes et à l'avancée du jeu. Chaque nouveauté a son chapitre, ses succès, ses quêtes de niveau, et s'ouvre à un niveau où il y avait peu à gagner.
+- [x] 0.12 : compagnons (niveau 3) et ferme (poules niveau 6, moutons 8, abeilles 11)
+- [ ] 0.13 : dessiner ses motifs (niveau 7) et grotte à explorer (niveau 12)
+- [ ] 0.14 : son propre bateau, tour de l'île, pêche au large et îlots (niveau 14)
+- [ ] 0.15 : en ville, cache-cache et jeux d'équipe (niveau 15), groupe de musique (16), petits métiers (17)
+
 Hors de portée d'ici, à faire par le propriétaire : compte Google Play et publication, compte Apple et Mac, vrais essais sur téléphone, relecture juridique.

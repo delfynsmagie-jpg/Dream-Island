@@ -452,5 +452,71 @@
   "niv": 4,
   "n": 1,
   "lieu": "cuisine"
+ },
+ "biscuit_os": {
+  "mat": {
+   "farine": 1,
+   "carotte": 1
+  },
+  "niv": 3,
+  "n": 3,
+  "lieu": "conserve"
+ },
+ "omelette": {
+  "mat": {
+   "oeuf": 2,
+   "champignon": 1
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "flan": {
+  "mat": {
+   "oeuf": 2,
+   "sucre": 1
+  },
+  "niv": 6,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "madeleines": {
+  "mat": {
+   "oeuf": 1,
+   "farine": 1,
+   "sucre": 1
+  },
+  "niv": 7,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "quiche": {
+  "mat": {
+   "oeuf": 2,
+   "poireau": 1,
+   "farine": 1
+  },
+  "niv": 8,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "pain_epices": {
+  "mat": {
+   "miel": 1,
+   "farine": 1,
+   "oeuf": 1
+  },
+  "niv": 11,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "tisane_miel": {
+  "mat": {
+   "miel": 1,
+   "marguerite": 1
+  },
+  "niv": 11,
+  "n": 1,
+  "lieu": "cuisine"
  }
 }

@@ -17,6 +17,7 @@ var props := {}                      ## aménagement des lieux publics : dimensi
 var papiers := {}                    ## papiers peints et revêtements de sol
 var interieurs := {}                 ## plans des lieux publics
 var vehicules := {}                  ## trottinette, vélo, rollers, skateboard
+var betes := {}                      ## compagnons et bêtes de la ferme : espèces, couleurs, goûts
 var evenements := {}                 ## fêtes de l'année
 var missions := {}                   ## histoires des habitants, demandes et objectifs
 var succes := {}
@@ -80,6 +81,7 @@ func reload() -> void:
 	collections = read_json("res://data/collections.json")
 	livres = read_json("res://data/livres.json")
 	vehicules = read_json("res://data/vehicules.json")
+	betes = read_json("res://data/compagnons.json")
 	_expand_talks(read_json("res://data/bavardages.json"))
 	_expand_talks(more.paroles)
 	_expand_talks(ville.paroles)

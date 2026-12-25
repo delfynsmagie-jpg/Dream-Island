@@ -6,7 +6,7 @@ extends Control
 const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"]]
 const LIBRE := ["bati", "Bâtir", "maison"]      ## troisième métier, sur une île créative
 const OUT := {
-	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"]],
+	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"], ["ferme", "Animaux", "patte"]],
 	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["roche", "Rochers", "rocher"], ["pont", "Ponts", "pont"]],
 	"bati": [["batiment", "Bâtiments", "maison"]],
 }
@@ -16,9 +16,9 @@ const SHAPES := {
 	"relief": [["lever", "Lever", "Garde le doigt posé pour gonfler une colline"], ["creuser", "Creuser", "Garde le doigt posé pour creuser"], ["aplanir", "Aplanir", "Garde le doigt posé pour adoucir"]],
 }
 const SHAPE_ICONS := {"etage0": "plaine", "eau": "riviere", "terre": "combler"}
-const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "cadre"], ["tapis", "Tapis", "tapis"], ["cuisine", "Cuisine et bain", "manger"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
+const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "cadre"], ["tapis", "Tapis", "tapis"], ["cuisine", "Cuisine et bain", "manger"], ["ferme", "Animaux", "patte"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
 const CATS := {
-	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "saison"], "jeux": ["jeux"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"], "potager": ["potager"],
+	"mobilier": ["mobilier", "assise", "table", "rangement", "cuisine", "lit"], "deco": ["deco", "saison"], "jeux": ["jeux"], "lumiere": ["lumiere"], "cloture": ["cloture"], "nature": ["nature"], "potager": ["potager"], "ferme": ["ferme"],
 	"siege": ["assise", "lit"], "table": ["table", "rangement", "mobilier"], "mur": ["mur"], "tapis": ["tapis"], "cuisine": ["cuisine", "bain"],
 }
 const SHEET := 196.0
@@ -277,6 +277,8 @@ func _fill() -> void:
 				empty = "Ta malle est vide : tout est posé. Touche un objet pour le déplacer."
 			elif ids.is_empty() and tab == "potager" and not Jeu.guest():
 				empty = "Brume vend des parcelles à la jardinerie, et l'établi en fabrique. Touche une parcelle posée pour la déplacer."
+			elif ids.is_empty() and tab == "ferme" and not Jeu.guest():
+				empty = "Brume vend poulailler, bergerie, ruche et paniers à la jardinerie. Touche-en un déjà posé pour le déplacer."
 			elif ids.is_empty() and tab == "roche" and not Jeu.guest():
 				empty = "Kaki vend des rochers à l'atelier. Touche un rocher que tu as posé pour le déplacer."
 			elif ids.is_empty():
@@ -489,6 +491,8 @@ func _refresh() -> void:
 		t = "Choisis un outil, puis dessine sur l'île avec le doigt"
 	elif tab == "potager":
 		t = "Choisis une parcelle, pose-la où tu veux, puis sème dedans"
+	elif tab == "ferme":
+		t = "Choisis un bâtiment ou un panier, puis pose-le où tu veux"
 	elif tab == "roche":
 		t = "Choisis un rocher en bas, ou touche un rocher que tu as posé"
 	else:

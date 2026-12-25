@@ -28,6 +28,10 @@ static func todo() -> Array:
 				chapter.append(s)
 		for s: String in chapter:
 			(later if Guide.waits(s) else out).append("pas:" + s)
+		# et ce que le prochain niveau apportera, pour donner envie
+		var soon := Guide.soon()
+		if soon != "" and "pas:" + soon not in later:
+			later.append("pas:" + soon)
 	for g: Dictionary in Progres.trials():
 		if not g.get("fait", false):
 			out.append("defi:" + String(g.k))
@@ -226,6 +230,8 @@ static func step_needs(k: String) -> Array:
 	## Ce que demande une étape, et ce que l'on a déjà.
 	if Guide.store().has(k):
 		return []
+	if Guide.waits(k) and k != "voyage":
+		return Besoins.rows({"niv": Guide.level_of(k)})
 	match k:
 		"hache", "pioche", "canne", "filet", "pelle":
 			return Besoins.rows({"mat": Db.recettes[k].mat})
@@ -293,8 +299,21 @@ static func step_needs(k: String) -> Array:
 			return Besoins.rows({"niv": int(Db.cles.voyages), "mat": {"perle_reve": 1}} if Guide.waits("voyage") else {"mat": {"perle_reve": 1}})
 		"citadins":
 			return [_count("citadins", "tete", "Citadins rencontrés", Guide.townsfolk_met(), 3)]
-		"paquebot", "achat_ville", "roue", "fete_ville", "invite_ville":
-			return Besoins.rows({"niv": int(Db.cles.ville)}) if Guide.waits(k) else []
+		"deux_coeurs":
+			var p: int = Compagnons.all().reduce(func(m: int, x: Dictionary) -> int: return maxi(m, int(x.a)), 0)
+			return [_count("coeurs", "coeur", "Amitié", p, int(Db.betes.coeurs[1]))]
+		"panier":
+			return [] if Jeu.in_stock("panier_compagnon") > 0 else Besoins.rows({"mat": Db.recettes.panier_compagnon.mat})
+		"poulailler", "bergerie", "ruche":
+			if Jeu.stock.keys().any(func(i: String) -> bool: return Ferme.home_info(i).get("espece", "") == {"poulailler": "poule", "bergerie": "mouton", "ruche": "abeille"}[k]):
+				return []
+			return Besoins.rows({"mat": Db.recettes[k].mat})
+		"premiere_poule", "premier_mouton":
+			return Besoins.rows({"prix": Ferme.price("poule" if k == "premiere_poule" else "mouton")})
+		"cinq_oeufs":
+			return [_count("oeufs", "oeuf", "Œufs ramassés", Guide._stat("oeufs"), 5)]
+		"fleurs_ruche":
+			return [_count("fleurs", "fleur", "Fleurs autour", Guide.hive_flowers(), Guide.HIVE_FLOWERS)]
 	return []
 
 
@@ -367,6 +386,9 @@ static func place(id: String, main: Main) -> Vector2:
 						if best == Vector2.INF or main.player.pos2().distance_to(m[3]) < main.player.pos2().distance_to(best):
 							best = m[3]
 					return best
+			if where.begins_with("ferme:"):
+				var l := Guide.farms(where.trim_prefix("ferme:"))
+				return Vector2(l[0].x, l[0].z) if not l.is_empty() else Vector2.INF
 			if k.begins_with("voir_"):
 				# le commerçant se promène peut-être : on le montre, lui, plutôt que sa porte
 				var v: Villager = main.folk.all.get(Habitants.keeper(where))

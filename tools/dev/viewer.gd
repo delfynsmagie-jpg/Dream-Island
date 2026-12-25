@@ -321,3 +321,32 @@ func piece(opt: Dictionary) -> void:
 	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * float(opt.get("dist", 7.2 * k)), at)
 	for i in 30:
 		await get_tree().process_frame
+
+
+func betes(opt: Dictionary) -> void:
+	## Compagnons et bêtes de la ferme : {"liste": [["chiot", ["#e0a060", "#fff3e0", "#e05a4e"], pose, vitesse, angle], …], "pas": 0.6, "temps": 1.0}
+	var list: Array = opt.liste
+	var gap: float = opt.get("pas", 0.6)
+	var cols := int(opt.get("colonnes", list.size()))
+	for i in list.size():
+		var l: Array = list[i]
+		var b := Bete.make(l[0], l[1])
+		add_child(b)
+		@warning_ignore("integer_division")
+		b.position = Vector3((i % cols - (cols - 1) * 0.5) * gap, 0, -(i / cols) * gap * 1.5)
+		b.rotation_degrees.y = l[4] if l.size() > 4 else 25.0
+		b.pose = int(l[2]) if l.size() > 2 else 0
+		b.speed = float(l[3]) if l.size() > 3 else 0.0
+		b.eating = l.size() > 5 and l[5] == "mange"
+		if l.size() > 5 and l[5] == "tondu":
+			b.wool = 0.0
+		if l.size() > 5 and l[5] == "joie":
+			b.hop(3)
+	var yaw := deg_to_rad(opt.get("cyaw", 0.0))
+	var pitch := deg_to_rad(opt.get("cpitch", 12.0))
+	var at := Vector3(0, opt.get("ty", 0.22), opt.get("cz", 0.0))
+	_aim(at + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * opt.get("dist", 4.0), at)
+	var t := 0.0
+	while t < float(opt.get("temps", 1.2)):
+		await get_tree().process_frame
+		t += get_process_delta_time()

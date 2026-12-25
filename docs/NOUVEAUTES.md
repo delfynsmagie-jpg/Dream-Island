@@ -2,6 +2,17 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.12
+
+- **Adopte un compagnon** (niveau 3), chez Brume, à la jardinerie : un chiot, un chaton, un lapin, et plus tard un nuageon. Tu choisis son nom, son pelage, son ventre et son collier. Le premier est offert. Il te suit partout, rapporte la balle, a ses gourmandises, dort dans son panier, et flaire parfois un objet. D'autres places s'ouvrent aux niveaux 9, 13, 19 et 24.
+- **Ta petite ferme** : les poules au niveau 6, les moutons au niveau 8, les abeilles au niveau 11. Bien nourries, elles donnent plus d'œufs et de laine. Plus il y a de fleurs autour d'une ruche, plus vite le miel arrive. Et si tu les oublies quelques jours, rien de grave ne se passe.
+- **De quoi cuisiner et fabriquer** : omelette, flan, madeleines, quiche, pain d'épices, tisane au miel, biscuits pour ton compagnon, et des meubles en laine et en cire.
+- **Quatre chapitres de quêtes, neuf succès et sept sortes de quêtes de niveau** en plus. Une nouvelle page « Animaux » dans le carnet.
+- **À plusieurs**, on voit le compagnon de ses amis. Un ami qui a le droit de ramasser peut nourrir et câliner tes bêtes ; seul le droit de construire permet de prendre les œufs, la laine et le miel.
+- Corrigé : les surprises promises aux niveaux 13, 14, 16 à 20 et 22 n'arrivaient jamais. Elles arrivent, et celles que tu aurais dû recevoir t'attendent dans ta boîte aux lettres.
+- Dans une partie déjà commencée, ce qui correspond à ton niveau s'ouvre tout de suite.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.11.1
 
 - **Les trois îles à ressources s'ouvrent au niveau 10**, toutes les trois en même temps, depuis le petit port.

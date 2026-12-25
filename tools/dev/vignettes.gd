@@ -56,6 +56,8 @@ func _ready() -> void:
 		await _plants()
 	if "vehicules" in what:
 		await _vehicles(only)
+	if "betes" in what:
+		await _beasts()
 	print("VIGNETTES ", n)
 	get_tree().quit()
 
@@ -439,3 +441,32 @@ func _portraits(only: String) -> void:
 		# cadrage sur la tête : l'os « Head » et ce qui dépasse au-dessus
 		var h: Vector3 = r.head_pivot.global_position
 		await _shoot("res://assets/icons/portraits/%s.png" % who, 0.86 * r.scale.y, h + Vector3(0, 0.235 * r.scale.y, 0), Vector3(0.16, 0.05, 1.0), 192)
+
+
+func _beasts() -> void:
+	## Compagnons (dans leurs couleurs habituelles) et bêtes de la ferme (une vignette par robe).
+	var list := []
+	for k: String in Db.betes.especes:
+		var r: Array = Db.betes.especes[k].robe
+		list.append([k, k, Compagnons.colors_of({"p": r[0], "v": r[1], "c": r[2]})])
+	for k: String in ["poule", "mouton"]:
+		for i in Db.betes.ferme[k].robes.size():
+			list.append(["%s_%d" % [k, i], k, Ferme.colors_of({"e": k, "c": i})])
+	list.append(["poussin", "poussin", Ferme.colors_of({"e": "poussin"})])
+	for l: Array in list:
+		_clear()
+		var b := Bete.make(l[1], l[2])
+		root.add_child(b)
+		b.rotation_degrees.y = 32.0
+		b.set_process(false)
+		b._t = 1.0
+		b._move(0.0)
+		var h: float = b.infos.h
+		await _shoot("res://assets/icons/objets/bete_%s.png" % l[0], maxf(h, float(b.infos.long)) * 1.22, Vector3(0, h * 0.5, 0), Vector3(0, 0.26, 1))
+	_clear()
+	var m := MeshInstance3D.new()
+	m.mesh = Modeles.mesh("compagnie", "abeille")
+	m.material_override = Modeles.objet()
+	m.rotation_degrees.y = 34.0
+	root.add_child(m)
+	await _shoot("res://assets/icons/objets/bete_abeille.png", 0.135, Vector3(0, 0.008, 0.006), Vector3(0, 0.30, 1))

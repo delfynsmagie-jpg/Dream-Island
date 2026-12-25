@@ -36,6 +36,8 @@ var folk: Habitants
 var residents: Residents
 var wheels: Vehicules
 var garden: Potager
+var pets: Compagnons
+var farm: Ferme
 var swim: Plongee
 var free_isle: Creatif
 var chats: Causettes
@@ -236,6 +238,8 @@ func _build_systems() -> void:
 	residents = Residents.new()
 	wheels = Vehicules.new()
 	garden = Potager.new()
+	pets = Compagnons.new()
+	farm = Ferme.new()
 	swim = Plongee.new()
 	free_isle = Creatif.new()
 	chats = Causettes.new()
@@ -261,7 +265,7 @@ func _build_systems() -> void:
 	var wood := Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
+	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, pets, farm, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2071,6 +2075,9 @@ func open_page(what: String) -> void:
 		"potager":
 			open_garden()
 			return
+		"animaux":
+			open_animals()
+			return
 		"histoires", "objectifs", "succes":
 			p = HistoiresPanel.new(what)
 		"collections":
@@ -2124,6 +2131,43 @@ func open_garden(which := "") -> void:
 	var p := PotagerPanel.new(which)
 	p.main_ = self
 	p.show_place.connect(func(at: Vector2, name_: String) -> void: _open_map([name_, at, "graine"]))
+	_open_panel(p)
+
+
+func open_animals(tab := "compagnons", which := "") -> void:
+	## Compagnons et bêtes de la ferme : depuis le carnet, ou depuis un bâtiment.
+	if mode == Mode.MENU and panel != null:
+		panel = null
+	elif mode != Mode.JEU or _busy:
+		return
+	var p := AnimauxPanel.new(tab, which)
+	p.main_ = self
+	p.ask_edit.connect(func(k: int) -> void:
+		panel = null
+		p.close()
+		pets.edit(k))
+	p.ask_newcomer.connect(func(id: String) -> void:
+		panel = null
+		p.close()
+		_start_controls()
+		open_newcomer(id))
+	_open_panel(p)
+
+
+func open_newcomer(id: String) -> void:
+	## Une bête de plus à la ferme : sa robe et son nom.
+	var why := Ferme.why_not(id)
+	if why != "":
+		Son.play("refus", -8.0)
+		hud.toast(why, Style.icon("patte"))
+		return
+	Son.play("ui_ouvrir", -6.0)
+	var p := BetePanel.new(id)
+	p.adopted.connect(func() -> void:
+		farm.refresh_all()
+		share.hurry()
+		save()
+		_refresh_goal())
 	_open_panel(p)
 
 

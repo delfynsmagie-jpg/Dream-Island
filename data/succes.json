@@ -448,5 +448,86 @@
   "n": 30,
   "songes": 3000,
   "titre": "Étoile de l'île"
+ },
+ "ami_poilu_1": {
+  "nom": "Une petite ombre",
+  "desc": "Adopter un compagnon.",
+  "icone": "patte",
+  "mesure": "stat:compagnons",
+  "n": 1,
+  "songes": 120,
+  "titre": ""
+ },
+ "ami_poilu_2": {
+  "nom": "Inséparables",
+  "desc": "Atteindre 5 cœurs avec un compagnon.",
+  "icone": "coeur",
+  "mesure": "calc:compagnon",
+  "n": 5,
+  "songes": 600,
+  "titre": "Meilleur ami à quatre pattes"
+ },
+ "ami_poilu_3": {
+  "nom": "Quel flair !",
+  "desc": "Suivre 25 fois le flair d'un compagnon.",
+  "icone": "patte",
+  "mesure": "stat:flair",
+  "n": 25,
+  "songes": 600,
+  "titre": "Suivi à la trace"
+ },
+ "ami_poilu_4": {
+  "nom": "La petite famille",
+  "desc": "Adopter trois compagnons.",
+  "icone": "patte",
+  "mesure": "stat:compagnons",
+  "n": 3,
+  "songes": 900,
+  "titre": ""
+ },
+ "oeuf_1": {
+  "nom": "Cot cot",
+  "desc": "Ramasser 10 œufs.",
+  "icone": "oeuf",
+  "mesure": "stat:oeufs",
+  "n": 10,
+  "songes": 150,
+  "titre": ""
+ },
+ "oeuf_2": {
+  "nom": "Omelette géante",
+  "desc": "Ramasser 150 œufs.",
+  "icone": "poule",
+  "mesure": "stat:oeufs",
+  "n": 150,
+  "songes": 700,
+  "titre": "Roi du poulailler"
+ },
+ "oeuf_3": {
+  "nom": "La poule aux œufs d'or",
+  "desc": "Trouver un œuf doré.",
+  "icone": "oeuf",
+  "mesure": "stat:oeufs_dores",
+  "n": 1,
+  "songes": 400,
+  "titre": ""
+ },
+ "laine_1": {
+  "nom": "Compter les moutons",
+  "desc": "Tondre 15 fois un mouton.",
+  "icone": "mouton",
+  "mesure": "stat:laines",
+  "n": 15,
+  "songes": 500,
+  "titre": "Berger de nuages"
+ },
+ "miel_1": {
+  "nom": "Le butin des abeilles",
+  "desc": "Récolter 15 pots de miel.",
+  "icone": "abeille",
+  "mesure": "stat:miels",
+  "n": 15,
+  "songes": 600,
+  "titre": "Ami des abeilles"
  }
 }

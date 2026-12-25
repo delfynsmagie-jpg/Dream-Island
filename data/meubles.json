@@ -10117,7 +10117,7 @@
   "ruche": {
    "nom": "Ruche de paille",
    "genre": "f",
-   "cat": "nature",
+   "cat": "ferme",
    "lieu": "dehors",
    "style": "",
    "glb": "nouveau_jardin",
@@ -10154,14 +10154,18 @@
      "#FFE08A"
     ]
    ],
-   "desc": "Elles travaillent dur, et ne prennent jamais le miel au sérieux.",
+   "desc": "Elles travaillent dur, surtout s'il y a des fleurs tout près.",
    "rond": true,
-   "rayon": 0.3
+   "rayon": 0.3,
+   "ferme": {
+    "espece": "abeille",
+    "place": 1
+   }
   },
   "poulailler": {
-   "nom": "Poulailler",
+   "nom": "Petit poulailler",
    "genre": "m",
-   "cat": "deco",
+   "cat": "ferme",
    "lieu": "dehors",
    "style": "",
    "glb": "nouveau_jardin",
@@ -10198,7 +10202,11 @@
      "#FFE08A"
     ]
    ],
-   "desc": "Un œuf par jour, deux les jours de bonne humeur."
+   "desc": "Deux poules y vivent à l'aise. À trois, elles se disputeraient la fenêtre.",
+   "ferme": {
+    "espece": "poule",
+    "place": 2
+   }
   },
   "niche": {
    "nom": "Niche",
@@ -14571,6 +14579,467 @@
    ],
    "desc": "L'Étoile des Mers, en plus petit. La corne marche, mais il faut avoir de très petites lèvres.",
    "exclu": true
+  },
+  "grand_poulailler": {
+   "nom": "Grand poulailler",
+   "genre": "m",
+   "cat": "ferme",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    2.14,
+    2.42
+   ],
+   "h": 1.92,
+   "prix": 1900,
+   "niv": 9,
+   "recette": {
+    "bois": 16,
+    "fibre": 12,
+    "caillou": 4
+   },
+   "desc": "Quatre poules y tiennent à l'aise. Cinq, elles se disputeraient la fenêtre.",
+   "var": [
+    [
+     "#E9806E",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFFFFF"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FFE7C2"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "ferme": {
+    "espece": "poule",
+    "place": 4
+   }
+  },
+  "bergerie": {
+   "nom": "Bergerie",
+   "genre": "f",
+   "cat": "ferme",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    3.12,
+    2.32
+   ],
+   "h": 1.96,
+   "prix": 3600,
+   "niv": 8,
+   "recette": {
+    "bois": 28,
+    "fibre": 16,
+    "caillou": 10
+   },
+   "desc": "Un toit pour trois moutons, avec vue sur l'herbe.",
+   "var": [
+    [
+     "#E9806E",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFFFFF"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FFE7C2"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "ferme": {
+    "espece": "mouton",
+    "place": 3
+   }
+  },
+  "ruche_bois": {
+   "nom": "Ruche à étages",
+   "genre": "f",
+   "cat": "ferme",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    0.79,
+    0.78
+   ],
+   "h": 1.45,
+   "prix": 2600,
+   "niv": 13,
+   "recette": {
+    "bois": 12,
+    "fibre": 6,
+    "argile": 6
+   },
+   "desc": "Mille locataires, et pas une plainte. Elles aiment les fleurs toutes proches.",
+   "var": [
+    [
+     "#FFD979",
+     "#C79A6B",
+     "#FFF8EC"
+    ],
+    [
+     "#8FC7E8",
+     "#A87B55",
+     "#FFFFFF"
+    ],
+    [
+     "#F2A3B0",
+     "#E6C9A0",
+     "#FFF1D6"
+    ],
+    [
+     "#A9D8A0",
+     "#8A6248",
+     "#FFE7A8"
+    ]
+   ],
+   "ferme": {
+    "espece": "abeille",
+    "place": 2
+   }
+  },
+  "abreuvoir": {
+   "nom": "Abreuvoir",
+   "genre": "m",
+   "cat": "ferme",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    1.2,
+    0.89
+   ],
+   "h": 0.97,
+   "prix": 220,
+   "niv": 6,
+   "recette": {
+    "bois": 8,
+    "minerai": 1
+   },
+   "desc": "On y boit, on s'y regarde, on y boit encore.",
+   "var": [
+    [
+     "#E9806E",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFFFFF"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FFE7C2"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ]
+  },
+  "panier_compagnon": {
+   "nom": "Panier de compagnon",
+   "genre": "m",
+   "cat": "ferme",
+   "lieu": "partout",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    0.86,
+    0.7
+   ],
+   "h": 0.23,
+   "prix": 90,
+   "niv": 3,
+   "recette": {
+    "fibre": 6,
+    "branche": 4
+   },
+   "desc": "Trop petit pour toi. Ne vérifie pas.",
+   "var": [
+    [
+     "#F2A3B0",
+     "#D9A96C",
+     "#FFD35C"
+    ],
+    [
+     "#8FC7E8",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#A9D8A0",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#A87B55",
+     "#FFE08A"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.34,
+   "dodo": 1
+  },
+  "gamelles": {
+   "nom": "Gamelles",
+   "genre": "f",
+   "cat": "ferme",
+   "lieu": "partout",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    0.52,
+    0.33
+   ],
+   "h": 0.11,
+   "prix": 60,
+   "niv": 3,
+   "recette": {
+    "argile": 3
+   },
+   "desc": "Une pour manger, une pour éclabousser.",
+   "var": [
+    [
+     "#F2A3B0",
+     "#D9A96C",
+     "#FFD35C"
+    ],
+    [
+     "#8FC7E8",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#A9D8A0",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#A87B55",
+     "#FFE08A"
+    ]
+   ],
+   "petit": true,
+   "pluriel": true
+  },
+  "tunnel_jeu": {
+   "nom": "Tunnel à cachettes",
+   "genre": "m",
+   "cat": "ferme",
+   "lieu": "partout",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    0.57,
+    1.44
+   ],
+   "h": 0.51,
+   "prix": 190,
+   "niv": 4,
+   "recette": {
+    "fibre": 8,
+    "branche": 4
+   },
+   "desc": "On entre d'un côté. La suite est une surprise.",
+   "var": [
+    [
+     "#F2A3B0",
+     "#D9A96C",
+     "#FFD35C"
+    ],
+    [
+     "#8FC7E8",
+     "#C79A6B",
+     "#FFF1D6"
+    ],
+    [
+     "#A9D8A0",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#A87B55",
+     "#FFE08A"
+    ]
+   ]
+  },
+  "pouf_mouton": {
+   "nom": "Pouf mouton",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    0.57,
+    0.75
+   ],
+   "h": 0.39,
+   "prix": 420,
+   "niv": 8,
+   "recette": {
+    "laine": 3,
+    "bois": 2
+   },
+   "desc": "Il ne bêle que si l'on se relève trop vite.",
+   "var": [
+    [
+     "#FFF8EC",
+     "#E6C9A0",
+     "#6B5560"
+    ],
+    [
+     "#D9D3E8",
+     "#C79A6B",
+     "#4A4378"
+    ],
+    [
+     "#FFD9E0",
+     "#E6C9A0",
+     "#A85A6B"
+    ],
+    [
+     "#C9ECDD",
+     "#C79A6B",
+     "#4F7A6B"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.27,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.36
+    ]
+   ]
+  },
+  "tapis_laine": {
+   "nom": "Tapis de grosse laine",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    2.1,
+    1.3
+   ],
+   "h": 0.05,
+   "prix": 480,
+   "niv": 8,
+   "recette": {
+    "laine": 4
+   },
+   "desc": "Tricoté serré, un soir où il neigeait.",
+   "var": [
+    [
+     "#FFF3E0",
+     "#8FC7E8",
+     "#F2A3B0"
+    ],
+    [
+     "#D9D3E8",
+     "#B9A5EE",
+     "#FFD35C"
+    ],
+    [
+     "#E9F3DC",
+     "#8DB87A",
+     "#E9806E"
+    ],
+    [
+     "#6F7FB0",
+     "#FFF1D6",
+     "#FFD35C"
+    ]
+   ],
+   "plat": true
+  },
+  "bougies_miel": {
+   "nom": "Bougies de cire",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "ferme",
+   "taille": [
+    0.41,
+    0.41
+   ],
+   "h": 0.26,
+   "prix": 260,
+   "niv": 11,
+   "recette": {
+    "miel": 1,
+    "fibre": 1,
+    "bois": 1
+   },
+   "desc": "Elles sentent le miel, et un peu les vacances.",
+   "var": [
+    [
+     "#FFD979",
+     "#C79A6B",
+     "#FFF8EC"
+    ],
+    [
+     "#8FC7E8",
+     "#A87B55",
+     "#FFFFFF"
+    ],
+    [
+     "#F2A3B0",
+     "#E6C9A0",
+     "#FFF1D6"
+    ],
+    [
+     "#A9D8A0",
+     "#8A6248",
+     "#FFE7A8"
+    ]
+   ],
+   "petit": true,
+   "rond": true,
+   "pluriel": true,
+   "lum": [
+    0,
+    0.24,
+    0,
+    0.55,
+    2.4,
+    "#ffd48a"
+   ]
   }
  },
  "rythme": 2

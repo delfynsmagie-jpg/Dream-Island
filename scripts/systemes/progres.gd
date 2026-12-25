@@ -4,6 +4,11 @@ extends Systeme
 ## Un objectif manqué n'enlève rien : il est simplement remplacé par un autre.
 
 const SURPRISES := {
+	13: ["perle_reve", 2, "Deux perles : une pour partir, une pour avoir envie de repartir."], 14: ["minerai", 12, "Lourd, mais livré avec le sourire. Le facteur, lui, est allé s'asseoir."],
+	16: ["poussiere_etoile", 4, "Tombée pendant ton sommeil. Tu souriais, nous n'avons pas osé te réveiller."], 17: ["biscuit_os", 10, "Pour qui se reconnaîtra. Indice : il a une queue, et il la remue déjà."],
+	18: ["cristal", 5, "Ils se sont mis d'accord pour tinter la même note. Écoute."], 19: ["laine", 6, "Nous avons compté les moutons. Voici ce qu'ils ont laissé derrière eux."],
+	20: ["harpe", 1, "Vingt niveaux ! Elle joue toute seule quand il y a du vent. Le reste du temps, elle attend que tu essaies."], 22: ["miel", 5, "Cinq pots, un pour chaque raison de se lever tard."],
+	24: ["engrais", 15, "Tes fleurs nous ont écrit. Elles demandaient justement quelque chose comme ça."], 25: ["piano_queue", 1, "Il est passé par la fenêtre. Ne demande pas laquelle."],
 	21: ["bonsai", 1, "Un arbre minuscule, pour une île devenue grande."], 23: ["poussiere_etoile", 6, "Nous l'avons ramassée pour toi, un soir de grand ménage."],
 	26: ["fauteuil_nuage", 1, "Il est vrai. Il est moelleux. Il vient d'en haut."], 27: ["perle_reve", 4, "De quoi visiter tout ce que tu n'as pas encore rêvé."],
 	28: ["cristal", 8, "Ils tintent quand on les range. C'est normal."], 29: ["statue_lune", 1, "La lune a posé pour toi. Elle demande de bien vouloir lui pardonner son mauvais profil."],
@@ -20,6 +25,9 @@ const PART := 0.17                   ## part du niveau que rapporte chacune : le
 
 const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade"]      ## quêtes de niveau qui se font à Belle-Étoile
 
+## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
+const NEEDS := {"caresses": "compagnon", "oeufs": "poules"}
+
 var _t := 2.0
 var _slow := 4.0
 var _next := 0                       ## prochain succès à vérifier : quelques-uns à la fois, pour rester fluide
@@ -31,6 +39,7 @@ func _setup() -> void:
 
 
 func load_world() -> void:
+	_catch_up()
 	refresh_goals()
 
 
@@ -54,10 +63,29 @@ func tick(delta: float) -> void:
 		main.hud.set_new(n)
 
 
+const DEJA := [21, 23, 26, 27, 28, 29, 30]      ## avant la 0.12, seules ces surprises-là arrivaient vraiment
+
+
+func _catch_up() -> void:
+	## Des niveaux déjà passés avaient promis une surprise qui n'est jamais arrivée : le facteur les apporte maintenant.
+	if Jeu.away() or Jeu.loose() or not Jeu.state.started or not Jeu.flag("rencontre_aubin"):
+		return
+	var first: bool = not Jeu.state.records.has("surprises")
+	var got: Array = Jeu.state.records.get_or_add("surprises", [])
+	for l in range(2, Jeu.level() + 1):
+		if gift_of(l).is_empty() or got.any(func(x) -> bool: return int(x) == l):
+			continue
+		if first and (l in DEJA or l > Jeu.LEVEL_ALL):
+			got.append(l)
+		else:
+			_gift(l)
+
+
 func _gift(l: int) -> void:
 	## Niveaux élevés : une vraie surprise arrive par la poste.
 	var g := gift_of(l)
 	if not g.is_empty():
+		(Jeu.state.records.get_or_add("surprises", []) as Array).append(l)
 		Courrier.deliver("songes", "Niveau %d" % l, "Cher rêve éveillé,\n\n%s\n\nLes gens des rêves" % g[2], g[0], int(g[1]))
 
 
@@ -73,7 +101,7 @@ static func gift_of(l: int) -> Array:
 	if l % 5 == 0:
 		var pool := Db.items.keys().filter(func(id: String) -> bool:
 			var it: Dictionary = Db.items[id]
-			return it.type == "meuble" and int(it.get("prix", 0)) >= 700 and not it.has("exclu") and it.cat not in ["saison", "potager"] and not Jeu.state.seen_items.has(id))
+			return it.type == "meuble" and int(it.get("prix", 0)) >= 700 and not it.has("exclu") and it.cat not in ["saison", "potager", "ferme"] and not Jeu.state.seen_items.has(id))
 		if not pool.is_empty():
 			return [pool[r.randi_range(0, pool.size() - 1)], 1, word]
 	var p: Array = PAQUETS[l % PAQUETS.size()]
@@ -132,6 +160,8 @@ static func value(m: String) -> int:
 			return Jeu.state.outfits.filter(func(id: String) -> bool: return Db.wardrobe_item(id).has("prix")).size()
 		"niveau":
 			return Jeu.level()
+		"compagnon":
+			return Compagnons.best_hearts()
 	return 0
 
 
@@ -289,7 +319,7 @@ static func trial_text(g: Dictionary) -> String:
 			var t := String(o[2]).replace("{n}", _thousands(n))
 			if n == 1:
 				# « Partir 1 fois », « Déterrer 1 fossile » : au singulier, le nom perd son s
-				for w: Array in [["fossiles", "fossile"], ["étoiles d'or", "étoile d'or"], ["petites annonces", "petite annonce"], ["cadeaux", "cadeau"], ["services", "service"], ["plats", "plat"], ["parties", "partie"], ["photos", "photo"], ["cachées", "cachée"]]:
+				for w: Array in [["œufs", "œuf"], ["pots de miel", "pot de miel"], ["fossiles", "fossile"], ["étoiles d'or", "étoile d'or"], ["petites annonces", "petite annonce"], ["cadeaux", "cadeau"], ["services", "service"], ["plats", "plat"], ["parties", "partie"], ["photos", "photo"], ["cachées", "cachée"]]:
 					t = t.replace(w[0], w[1])
 			return t
 	return ""
@@ -320,6 +350,16 @@ static func _can(what: String) -> bool:
 			return int(Jeu.state.stats.get("voyages", 0)) > 0
 		"ville":
 			return Ville.reachable()
+		"compagnon":
+			return int(Jeu.state.stats.get("compagnons", 0)) > 0
+		"ferme":
+			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e != "abeille")
+		"poules":
+			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e == "poule")
+		"moutons":
+			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e == "mouton")
+		"ruche":
+			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e == "abeille")
 	return true
 
 
@@ -390,7 +430,7 @@ static func refresh_goals() -> void:
 static func _draw(list: Array, n: int, tag: String, week: bool) -> Array:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash("%d|%s|objectifs" % [int(Jeu.home.graine), tag])
-	var pool := list.filter(func(o: Array) -> bool: return Jeu.level() >= int(o[4]))
+	var pool := list.filter(func(o: Array) -> bool: return Jeu.level() >= int(o[4]) and _can(NEEDS.get(o[0], "")))
 	var out := []
 	for k in n:
 		if pool.is_empty():

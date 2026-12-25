@@ -4,7 +4,7 @@ extends RefCounted
 ## seules les différences voyagent, quel que soit le système qui a modifié l'île (chantier, potager, nouveau jour…).
 ## Une rustine : { section : { clé : valeur, ou null si l'élément a disparu } }.
 
-const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs"]
+const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs", "betes"]
 const CELLS := ["chemins", "relief", "eau"]
 const MARKS := ["fleurs", "fruits", "bois", "rochers", "buissons"]     ## ramassage du jour : élément -> nombre
 const SLOTS := ["rivage", "trouvailles", "champignons", "fouilles", "plongee"]    ## ramassage du jour : liste d'emplacements
@@ -274,6 +274,12 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 		if v.has("h"):
 			out["h"] = 1
 		return out
+	if s == "betes":
+		# « numéro du bâtiment:rang de la bête »
+		var c := k.split(":")
+		if c.size() != 2 or c[0] == "" or c[0].length() > 20 or not c[0].is_valid_identifier() or not c[1].is_valid_int() or int(c[1]) < 0 or int(c[1]) > 9:
+			return null
+		return Ferme.clean(v)
 	var o := {"x": snappedf(Protocole.real(v.get("x"), -80.0, 80.0), 0.01), "z": snappedf(Protocole.real(v.get("z"), -80.0, 80.0), 0.01)}
 	match s:
 		"arbres", "buissons", "rochers":

@@ -1,6 +1,22 @@
 {
  "jour": [
   [
+   "caresses",
+   1,
+   3,
+   "Câliner {n} fois ton compagnon",
+   2,
+   "patte"
+  ],
+  [
+   "oeufs",
+   2,
+   4,
+   "Ramasser {n} œufs",
+   3,
+   "oeuf"
+  ],
+  [
    "picked",
    8,
    15,
@@ -449,6 +465,69 @@
    "jeu",
    "ville",
    30
+  ],
+  [
+   "caresses",
+   3,
+   "Câliner tes compagnons {n} fois",
+   3,
+   "patte",
+   "compagnon",
+   40
+  ],
+  [
+   "balles",
+   2,
+   "Lancer {n} fois la balle",
+   3,
+   "balle",
+   "compagnon",
+   25
+  ],
+  [
+   "flair",
+   1,
+   "Suivre {n} fois le flair de ton compagnon",
+   4,
+   "patte",
+   "compagnon",
+   12
+  ],
+  [
+   "repas",
+   3,
+   "Nourrir {n} fois tes bêtes",
+   6,
+   "epi",
+   "ferme",
+   50
+  ],
+  [
+   "oeufs",
+   4,
+   "Ramasser {n} œufs",
+   6,
+   "oeuf",
+   "poules",
+   80
+  ],
+  [
+   "laines",
+   2,
+   "Tondre {n} fois un mouton",
+   8,
+   "laine",
+   "moutons",
+   24
+  ],
+  [
+   "miels",
+   1,
+   "Récolter {n} pots de miel",
+   11,
+   "miel",
+   "ruche",
+   24
   ]
  ]
 }

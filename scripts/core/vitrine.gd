@@ -94,8 +94,9 @@ static func prepare() -> void:
 		if w.has("verrou"):
 			s.outfits.append(w.id)
 	s.quests["pierre"] = "finie"
+	s.compagnons = {"liste": [{"e": "chiot", "p": 0, "v": 1, "c": 1, "n": "Biscuit", "j": 1, "a": 120}, {"e": "chaton", "p": 5, "v": 0, "c": 3, "n": "Moka", "j": 1, "a": 70}, {"e": "nuageon", "p": 11, "v": 0, "c": 2, "n": "Bulle", "j": 1, "a": 40}], "avec": 0}
 	s.vehicules = {"a": {"trottinette": 0, "velo": 0, "roller": 1, "skateboard": 0}, "choix": "velo"}
-	for f in ["rencontre_aubin", "tutoriel", "premieres_graines", "lettre_bienvenue"]:
+	for f in ["rencontre_aubin", "tutoriel", "premieres_graines", "lettre_bienvenue", "lettre_compagnon"]:
 		s.flags[f] = true
 	for who: String in Db.habitants:
 		# tous les commerçants, et les cinq villageois qui ont leur maison ici

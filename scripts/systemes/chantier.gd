@@ -934,6 +934,12 @@ func store_ghost() -> void:
 	if not ghost.has("id") or ghost.genre == "batiment" and not Jeu.creative():
 		drop_ghost()
 		return
+	if ghost.genre == "meuble" and not main.inside:
+		var why := main.farm.why_stay(ghost.id)
+		if why != "":
+			Son.play("refus", -6.0)
+			main.hud.toast(why, Style.icon("patte"))
+			return
 	_begin()
 	var list := list_of()
 	var id: String = ghost.id
@@ -948,6 +954,8 @@ func store_ghost() -> void:
 		var item: String = src[k].i if ghost.genre == "meuble" else ghost.item
 		if ghost.genre == "meuble" and not main.inside and Potager.is_plot(item):
 			_keep_crops(k)
+		if ghost.genre == "meuble" and not main.inside and Ferme.is_home(item):
+			main.farm.leave(k)
 		_hide(list, k)
 		src.erase(k)
 		if ghost.genre == "pont":

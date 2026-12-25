@@ -65,7 +65,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 		"boutique":
 			var list := Db.items.keys().filter(func(id: String) -> bool:
 				var it: Dictionary = Db.items[id]
-				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat not in ["saison", "potager"] and not it.has("exclu"))
+				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat not in ["saison", "potager", "ferme"] and not it.has("exclu"))
 			for id: String in deck("boutique", list, 14, day, seed_):
 				out.append(_item(id, 2))
 			if not out.is_empty():
@@ -98,7 +98,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			out.append(_item("engrais", 20))
 			# les parcelles sont toujours là ; celles des niveaux suivants se laissent admirer
 			for id: String in Db.items:
-				if Db.items[id].get("cat", "") == "potager":
+				if Db.items[id].get("cat", "") in ["potager", "ferme"]:
 					var s := _item(id, 6)
 					if int(Db.items[id].niv) > level:
 						s["niv"] = int(Db.items[id].niv)
@@ -157,7 +157,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			# un grand magasin : tous les styles et tous les niveaux, dix-huit meubles par jour, deux bonnes affaires
 			var all := Db.items.keys().filter(func(id: String) -> bool:
 				var it: Dictionary = Db.items[id]
-				return it.type == "meuble" and it.cat not in ["saison", "potager"] and not it.has("exclu"))
+				return it.type == "meuble" and it.cat not in ["saison", "potager", "ferme"] and not it.has("exclu"))
 			for id: String in deck("mille_tiroirs", all, 18, day, seed_):
 				out.append(_item(id, 3))
 			for k in 2:

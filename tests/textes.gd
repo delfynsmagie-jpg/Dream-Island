@@ -52,7 +52,21 @@ func _ready() -> void:
 		main.share.friends = {2: {"nom": "Maximilienne", "etat": "joue"}, 3: {"nom": "Léo", "etat": "joue"}} if yes else {}
 	var web := func(yes: bool) -> void:
 		Relais.address = "wss://essai/ville" if yes else ""       # rien n'est appelé : personne n'est en ville
+	var herd := func(page: String) -> Panneau:
+		# une place libre au poulailler et à la bergerie, pour lire aussi cette fiche-là
+		for s: String in ["poule", "mouton"]:
+			for k: String in Ferme.store().keys():
+				if Ferme.store()[k].e == s and Ferme.room_left_in(Ferme.owner(k)) == 0:
+					Ferme.store().erase(k)
+					break
+		var p := AnimauxPanel.new(page)
+		p.main_ = main
+		return p
+	var home := func(s: String) -> String: return Ferme.homes().filter(func(id: String) -> bool: return Ferme.species_of(id) == s)[0]
 	var windows := {
+		"compagnons": herd.bind("compagnons"), "ferme": herd.bind("ferme"),
+		"compagnon": func() -> Panneau: return CompagnonPanel.new(), "compagnon_allure": func() -> Panneau: return CompagnonPanel.new(0),
+		"poule": func() -> Panneau: return BetePanel.new(home.call("poule")), "mouton": func() -> Panneau: return BetePanel.new(home.call("mouton")),
 		"paquebot": func() -> Panneau: return main.city.departures(),
 		"mille_tiroirs": func() -> Panneau: return BoutiquePanel.new("mille_tiroirs"), "paillette": func() -> Panneau: return BoutiquePanel.new("paillette"), "casserole": func() -> Panneau: return BoutiquePanel.new("casserole"),
 		"octave": func() -> Panneau: return BoutiquePanel.new("octave"), "verriere": func() -> Panneau: return BoutiquePanel.new("verriere"),
@@ -165,6 +179,8 @@ func _tabs() -> void:
 		scan()
 		var c := main.layer.find_children("*", "Case", true, false).filter(func(x: Control) -> bool: return x.is_visible_in_tree() and _in_view(x))
 		for j in mini(3, c.size()):
+			if not is_instance_valid(c[j * (c.size() - 1) / 2]):
+				continue                 # la fenêtre vient de se refaire
 			await press_node(c[j * (c.size() - 1) / 2])
 			await pause(0.2)
 			scan()

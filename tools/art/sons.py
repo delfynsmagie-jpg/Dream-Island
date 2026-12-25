@@ -350,8 +350,54 @@ def sfx_ville():
     return {"corne": corne, "carillon": car, "cloches": bell_run([(64, 76), (60, 72), (62, 74), (55, 67)], 0.62, 2.4, musicbox, 1.0)}
 
 
+def voix(dur, notes, formants, dents=1.0, souffle=0.03, trem=(0.0, 0.0), a=0.012, r=0.05):
+    """Petite voix d'animal : une source riche en harmoniques, sculptee par des resonances qui glissent.
+    notes : [(instant de 0 a 1, note)] ; formants : [(instant, frequence 1, frequence 2)]."""
+    n = int(dur * SR); t = np.arange(n) / SR; u = t / dur; m = np.interp(u, [k[0] for k in notes], [k[1] for k in notes]); ph = 2 * np.pi * np.cumsum(f(m)) / SR
+    x = sum(np.sin(h * ph) / h ** dents for h in range(1, 22)) + souffle * 10 * rng.normal(size=n)
+    if trem[1] > 0: x *= 1 - trem[1] * (0.5 + 0.5 * np.sin(2 * np.pi * trem[0] * t))
+    out = np.zeros(n); B = 512; w = np.hanning(2 * B); X = np.r_[x, np.zeros(2 * B)]; O = np.zeros(n + 2 * B)       # resonances recalculees toutes les 12 ms
+    fr = np.fft.rfftfreq(2 * B, 1 / SR)
+    for i in range(0, n, B):
+        k = min(1.0, (i + B) / n); f1 = np.interp(k, [q[0] for q in formants], [q[1] for q in formants]); f2 = np.interp(k, [q[0] for q in formants], [q[2] for q in formants])
+        g = 0.05 + np.exp(-((fr - f1) / (0.20 * f1)) ** 2) + 0.65 * np.exp(-((fr - f2) / (0.16 * f2)) ** 2); O[i:i + 2 * B] += np.fft.irfft(np.fft.rfft(X[i:i + 2 * B] * w) * g)
+    out = O[:n] * np.clip(t / a, 0, 1) * np.clip((dur - t) / r, 0, 1); return out
+
+
+def suite(*morceaux):
+    """Morceaux [(instant, son, force)] mis bout a bout."""
+    n = int(max(t * SR + len(x) for t, x, _ in morceaux)) + 800; out = np.zeros(n)
+    for t, x, v in morceaux: i = int(t * SR); out[i:i + len(x)] += x / (np.abs(x).max() + 1e-9) * v
+    return out
+
+
+def sfx_betes():
+    """Compagnons et ferme : des voix rondes et douces, jamais criardes."""
+    o = {}
+    wouf = lambda k: voix(0.15, [(0, 62 + k), (0.25, 69 + k), (1, 56 + k)], [(0, 620, 1250), (0.4, 900, 1500), (1, 480, 1000)], 0.9, 0.05, a=0.006, r=0.07)
+    o["jappe"] = norm(suite((0.0, wouf(4), 0.85), (0.20, wouf(6), 1.0)), 0.55)
+    o["miaou"] = norm(voix(0.62, [(0, 70), (0.22, 78), (0.55, 76), (1, 68)], [(0, 520, 1900), (0.35, 950, 1700), (0.75, 700, 1050), (1, 420, 850)], 1.25, 0.015, a=0.05, r=0.16), 0.5)
+    pip = lambda k, d=0.09: voix(d, [(0, 84 + k), (0.4, 90 + k), (1, 85 + k)], [(0, 1300, 2600), (1, 1500, 2900)], 1.6, 0.01, a=0.008, r=0.04)
+    o["couine"] = norm(suite((0.0, pip(0), 0.8), (0.13, pip(3), 1.0), (0.27, pip(1, 0.07), 0.6)), 0.42)
+    n = int(0.75 * SR); t = np.arange(n) / SR; g = voix(0.75, [(0, 45), (0.3, 50), (1, 43)], [(0, 380, 900), (0.5, 620, 1250), (1, 340, 800)], 0.75, 0.04, (31, 0.75), a=0.05, r=0.22); o["ronron"] = norm(g + 0.20 * np.abs(g).max() * bp(rng.normal(size=n), 900, 3200) * np.exp(-((t - 0.52) / 0.09) ** 2), 0.52)
+    o["nuage"] = norm(suite((0.0, voix(0.42, [(0, 72), (0.3, 76), (1, 73)], [(0, 700, 1500), (1, 600, 1300)], 1.5, 0.02, (8, 0.4), a=0.03, r=0.15), 0.75), (0.05, kalimba(84, 0.7, 1.0), 0.45), (0.17, kalimba(88, 0.7, 1.0), 0.40)), 0.45)
+    cot = lambda k, d=0.085: voix(d, [(0, 66 + k), (0.3, 72 + k), (1, 60 + k)], [(0, 900, 1900), (1, 700, 1500)], 0.9, 0.05, a=0.005, r=0.04)
+    o["cot"] = norm(suite((0.0, cot(0), 0.7), (0.17, cot(1), 0.75), (0.32, cot(0), 0.7), (0.50, voix(0.30, [(0, 66), (0.35, 77), (1, 70)], [(0, 850, 1800), (0.4, 1150, 2100), (1, 800, 1500)], 0.95, 0.04, a=0.01, r=0.12), 1.0)), 0.46)
+    o["piou"] = norm(suite(*[(0.14 * k, pip(5 + (k % 2) * 3, 0.075), 0.8 + 0.1 * k) for k in range(3)]), 0.34)
+    o["bele"] = norm(voix(0.85, [(0, 60), (0.12, 64), (0.8, 63), (1, 59)], [(0, 600, 1300), (0.2, 780, 1500), (1, 620, 1250)], 0.85, 0.03, (8.5, 0.55), a=0.04, r=0.20), 0.46)
+    n = int(1.6 * SR); t = np.arange(n) / SR; b = np.zeros(n)
+    for m, v, p in ((55, 1.0, 0.0), (55.4, 0.8, 1.3), (57.8, 0.5, 2.1)): ph = 2 * np.pi * np.cumsum(f(m + 0.5 * np.sin(2 * np.pi * 1.7 * t + p) + 0.3 * np.sin(2 * np.pi * 5.1 * t + p))) / SR; b += v * sum(np.sin(h * ph) / h for h in range(1, 12))
+    o["bourdonne"] = norm(lp(b, 1500) * np.sin(np.pi * np.clip(t / 1.6, 0, 1)) ** 0.7, 0.30)
+    def clic(k): m_ = int(0.11 * SR); q = np.arange(m_) / SR; return hp(rng.normal(size=m_), 2600) * (np.exp(-q * 70) + 0.8 * np.exp(-np.clip(q - 0.045, 0, None) * 90) * (q > 0.045)) + 0.25 * np.sin(2 * np.pi * (3300 + 260 * k) * q) * np.exp(-q * 60)
+    o["ciseaux"] = norm(suite(*[(0.17 * k, clic(k), 0.8 + 0.1 * (k % 2)) for k in range(4)]), 0.40)
+    n = int(0.55 * SR); t = np.arange(n) / SR; o["renifle"] = norm(sum(np.roll(bp(rng.normal(size=n), 700, 3000) * np.exp(-((t - 0.05) / 0.028) ** 2), int(k * 0.15 * SR)) for k in range(3)), 0.26)
+    return o
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes"]
+    if "betes" in what:
+        for k, v in sfx_betes().items(): write(k, v, 3, True)
     if "ville" in what:
         for k, v in sfx_ville().items(): write(k, v, 3, True)
     if "bruits3" in what:

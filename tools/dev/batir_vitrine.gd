@@ -2,6 +2,7 @@ extends Node
 ## Meuble « l'île terminée » : le village et ses rues (data/village.json), cinq maisons de villageois, un grand potager et du
 ## décor partout, en respectant les vraies règles de pose. Résultat : data/vitrine.json. À relancer après batir_village.
 ## godot --headless --path . res://tools/dev/batir_vitrine.tscn
+## Avec « -- ferme », garde l'île telle qu'elle est et n'ajoute que la ferme (déjà là : elle n'est pas posée deux fois).
 
 const PLAN := [
 	["chez_caramel", 53.6, -1.2, 0.0, 0], ["chez_truffe", 60.4, -0.8, 0.0, 0], ["chez_praline", -44.0, 0.4, 0.0, 0], ["chez_sirius", -37.4, 2.6, 0.0, 0], ["chez_colvert", -51.6, 4.6, 45.0, 0],
@@ -34,6 +35,14 @@ func _ready() -> void:
 	Clock.day = 40
 	Jeu.state.world = Monde.nouveau(2026)
 	Jeu.state.world.nom = "L'île terminée"
+	if "ferme" in OS.get_cmdline_user_args():
+		Jeu.state.world = Db.read_json("res://data/vitrine.json")
+		Jeu._whole_numbers(Jeu.state.world)
+		_mount()
+		wm.build_grid()
+		_farm()
+		_write()
+		return
 	_mount()
 	for p in PLAN:
 		_build(p)
@@ -44,6 +53,7 @@ func _ready() -> void:
 	_decor()
 	_flowerbeds()
 	_house()
+	_farm()
 	var w: Dictionary = Jeu.state.world
 	print("VITRINE batiments=%d poses=%d fleurs=%d arbres=%d chemins=%d champs=%d" % [w.batiments.size(), w.poses.size(), w.fleurs.size(), w.arbres.size(), w.chemins.size(), w.champs.size()])
 	wm.build_grid()
@@ -53,8 +63,12 @@ func _ready() -> void:
 		var t := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y)
 		if not wm.connected(ba.threshold("maison"), t):
 			print("INACCESSIBLE ", b)
+	_write()
+
+
+func _write() -> void:
 	var f := FileAccess.open("res://data/vitrine.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify(w))
+	f.store_string(JSON.stringify(Jeu.state.world))
 	f.close()
 	get_tree().quit()
 
@@ -289,6 +303,28 @@ func _flowerbeds() -> void:
 				var id := Monde.numero(Jeu.monde)
 				Jeu.monde.fleurs[id] = {"t": t, "c": (k * 2 + b) % 7, "x": snappedf(p.x, 0.01), "z": snappedf(p.y, 0.01), "p": 1}
 				na.put("fleur", id)
+
+
+func _farm() -> void:
+	## Une petite ferme dans la prairie de l'ouest : poules, moutons, et une ruche de plus près des massifs.
+	var w: Dictionary = Jeu.monde
+	if not w.get("betes", {}).is_empty():
+		print("FERME déjà là")
+		return
+	w["betes"] = {}
+	Jeu.state.eclats = Jeu.threshold(30)
+	for q in [["grand_poulailler", -46.5, 12.0, 20.0, 0], ["bergerie", -40.5, 13.5, -15.0, 2], ["ruche_bois", -22.0, 12.4, 0.0, 0], ["abreuvoir", -43.4, 15.4, 0.0, 0], ["botte_foin", -38.0, 15.8, 30.0, 0], ["botte_foin", -48.8, 14.2, 80.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 9.0)
+	var names := {"poule": ["Mirabelle", "Paillette", "Georgette", "Plumette", "Suzon", "Cocotte"], "mouton": ["Pelote", "Bouclette", "Nuage"]}
+	for id: String in Ferme.homes():
+		var s := Ferme.species_of(id)
+		if s == "abeille":
+			w.betes["%s:0" % id] = {"e": "abeille", "c": 0, "n": "Les abeilles", "a": 0, "j": 1, "p": 3, "s": int(Ferme.home_info(w.poses[id].i).place)}
+			continue
+		for n in Ferme.room_left_in(id):
+			var name_: String = names[s].pop_front() if not names[s].is_empty() else Ferme.fiche(s).noms[n]
+			w.betes["%s:%d" % [id, n]] = {"e": s, "c": (n * 2 + w.betes.size()) % Ferme.fiche(s).robes.size(), "n": name_, "a": 45, "j": 1, "p": 2 if s == "poule" else 4, "m": 3}
+	print("FERME %d bâtiments, %d bêtes" % [Ferme.homes().size(), w.betes.size()])
 
 
 func _house() -> void:

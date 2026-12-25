@@ -3,7 +3,7 @@
 // partie decimale 0,5 = allumee meme le jour).
 global uniform float night;
 global uniform float neige;
-uniform vec4 palette[224] : source_color;
+uniform vec4 palette[320] : source_color;     // la même taille que Poses.TINTS
 uniform float enveloppe = 0.26;
 
 varying vec3 v_lueur;
@@ -21,14 +21,14 @@ void vertex() {
 	int k = int(UV2.x + 0.5);
 	float n = k == 1 ? INSTANCE_CUSTOM.x : (k == 2 ? INSTANCE_CUSTOM.y : INSTANCE_CUSTOM.z);
 	if (k > 0) {
-		COLOR.rgb *= palette[clamp(int(n + 0.5), 0, 223)].rgb;
+		COLOR.rgb *= palette[clamp(int(n + 0.5), 0, 319)].rgb;
 	}
 	float w = INSTANCE_CUSTOM.w;
 	v_glow = 0.0;
 	v_lueur = vec3(0.0);
 	if (w > -0.5 && UV2.y > 0.0) {
 		v_glow = UV2.y * max(night, fract(w + 0.01) > 0.3 ? 0.85 : 0.0);
-		v_lueur = palette[clamp(int(floor(w + 0.01)), 0, 223)].rgb;
+		v_lueur = palette[clamp(int(floor(w + 0.01)), 0, 319)].rgb;
 	}
 }
 

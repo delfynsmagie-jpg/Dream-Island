@@ -194,7 +194,7 @@ func t_quetes_niveau() -> void:
 
 func t_donnees() -> void:
 	## Recettes, bâtiments, plans et papiers peints : tout ce qui est cité existe.
-	check("palette assez grande (%d)" % Poses.palette_size(), Poses.palette_size() <= 224)
+	check("palette assez grande (%d)" % Poses.palette_size(), Poses.palette_size() <= Poses.TINTS and FileAccess.get_file_as_string("res://shaders/objet_lot.gdshaderinc").contains("palette[%d]" % Poses.TINTS))
 	for id in Db.recettes:
 		check("recette %s : objet connu" % id, Db.items.has(id))
 		for m in Db.recettes[id].mat:
@@ -2623,16 +2623,17 @@ func t_quetes() -> void:
 			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
 			seen[s] = true
 			var where: String = Guide.PAS[s][3]
-			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager"] or Village.PLACES.has(where))
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager"] or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
 		if Guide.waits(s):
-			# les îles et la ville attendent un niveau : d'ici là, les quêtes de niveau montrent le chemin
-			var at := 10 if s == "voyage" else 15
+			# certaines étapes attendent un niveau : d'ici là, d'autres étapes passent devant, sinon les quêtes de niveau montrent le chemin
+			var at := Guide.level_of(s)
 			Jeu.state.eclats = Jeu.threshold(at - 1)
 			Progres.refresh_trials()
-			check("%s attend le niveau %d" % [s, at], Guide.waits(s) and Quetes.main_one().begins_with("defi:") and "pas:" + s in Quetes.todo())
+			var others := Guide.steps().any(func(x: String) -> bool: return not Guide.store().has(x) and not Guide.waits(x))
+			check("%s attend le niveau %d" % [s, at], at > 1 and Guide.waits(s) and Quetes.main_one().begins_with("pas:" if others else "defi:") and "pas:" + s in Quetes.todo())
 			check("%s : le niveau manquant est dit" % s, Quetes.step_needs(s).any(func(r: Dictionary) -> bool: return r.id == "niv" and int(r.n) == at))
 			Jeu.state.eclats = Jeu.threshold(at)
 			check("%s : ouvert au niveau %d" % [s, at], not Guide.waits(s))
@@ -2654,6 +2655,215 @@ func t_quetes() -> void:
 		var q := Quetes.info("lieu:" + b)
 		check("magasin %s : horaire et description" % b, q.horaire != "" and q.desc != "")
 	check("tous les magasins sont listes", Quetes.shops().size() == Village.PLACES.size())
+
+
+# --- compagnons et ferme ----------------------------------------------------------------------------
+
+func t_compagnons() -> void:
+	## Adopter, choisir, nourrir, câliner : les règles, sans affichage.
+	Jeu.state.started = true
+	Jeu.state.songes = 50000
+	for k: String in Db.betes.especes:
+		var f := Compagnons.fiche(k)
+		check("compagnon %s : modele, voix, vignette, couleurs" % k, ResourceLoader.exists("res://assets/models/bete_%s.glb" % k) and Bete.points().has(k) and ResourceLoader.exists(Son.path_of(f.cri)) and ResourceLoader.exists("res://assets/icons/objets/bete_%s.png" % k) and f.robe.size() == 3 and Db.cles.has(f.cle))
+		check("%s : ce qu'il aime existe" % k, f.aime.size() >= 3 and f.aime.all(func(i: String) -> bool: return Db.items.has(i)))
+		check("%s : il trouve toujours quelque chose" % k, f.trouve.any(func(t: Array) -> bool: return int(t[2]) == 0) and f.trouve.all(func(t: Array) -> bool: return Db.items.has(t[0]) and int(t[1]) > 0 and int(t[2]) <= 5))
+	check("noms proposes : tous corrects", Db.betes.noms.all(func(n: String) -> bool: return Compagnons.name_error(n) == "") and Db.betes.noms.size() >= 20)
+	Jeu.state.eclats = Jeu.threshold(2)
+	check("niveau 2 : trop tot", Compagnons.places() == 0 and Compagnons.why_not() != "" and Compagnons.adopt("chiot", 0, 0, 0, "Moka") != "" and Compagnons.all().is_empty())
+	Jeu.state.eclats = Jeu.threshold(3)
+	check("niveau 3 : un compagnon, offert", Compagnons.places() == 1 and Compagnons.price() == 0 and Compagnons.why_not() == "")
+	check("le nuageon attend", "nuageon" not in Compagnons.open_kinds() and Compagnons.adopt("nuageon", 0, 0, 0, "Bulle") != "")
+	for bad: String in ["", "   ", "un nom beaucoup trop long", "merde", "06 12 34 56 78"]:
+		check("nom refuse : %s" % bad, Compagnons.adopt("chiot", 0, 0, 0, bad) != "")
+	check("adopte", Compagnons.adopt("chiot", 999, -4, 2, "  Moka ") == "" and Compagnons.current().n == "Moka" and int(Compagnons.current().p) == Db.betes.pelages.size() - 1 and int(Compagnons.current().v) == 0)
+	check("il n'a rien coute", int(Jeu.state.songes) == 50000)
+	check("une seule place", Compagnons.adopt("chat", 0, 0, 0, "Filou") != "" and Compagnons.all().size() == 1)
+	var spent := 0
+	for l: int in [9, 13, 19, 24]:
+		Jeu.state.eclats = Jeu.threshold(l)
+		var p := Compagnons.price()
+		var had := int(Jeu.state.songes)
+		check("niveau %d : une place de plus, pour %d piecettes" % [l, p], p > spent and Compagnons.adopt("nuageon", 1, 1, 1, "Ami %d" % l) == "" and had - int(Jeu.state.songes) == p)
+		spent = p
+	check("cinq au plus", Compagnons.all().size() == 5 and Compagnons.why_not() != "")
+	Compagnons.choose(0)
+	var p0 := Compagnons.current()
+	check("on change de compagnon", p0.n == "Moka")
+	# l'amitié : un peu chaque jour, jamais moins
+	var sum := 0
+	for k in 9:
+		sum += Compagnons.care(p0, "k", 1)
+	check("trois calins comptent par jour", sum == 3 and int(p0.a) == 3)
+	Clock.day += 1
+	check("le lendemain, on recommence", Compagnons.care(p0, "k", 1) == 1 and int(p0.a) == 4)
+	check("coeurs", Compagnons.hearts_of(0) == 0 and Compagnons.hearts_of(int(Db.betes.coeurs[0])) == 1 and Compagnons.hearts_of(9999) == 5)
+	Clock.day += 40
+	check("oublie quarante jours, il aime toujours autant", int(Compagnons.today(p0).a) == 4)
+	check("gourmandise, gout, et non merci", Compagnons.eats("lapin", "carotte") == 2 and Compagnons.eats("lapin", "pomme") == 1 and Compagnons.eats("lapin", "hache") == 0 and Compagnons.eats("chaton", "rien") == 0)
+	for k: String in Db.betes.especes:
+		check("les biscuits plaisent a tous (%s)" % k, Compagnons.eats(k, "biscuit_os") == 2)
+	var r := RandomNumberGenerator.new()
+	r.seed = 5
+	var kinds := {}
+	p0["a"] = 0
+	for k in 200:
+		var id := Compagnons.sniff_out(p0, r)
+		kinds[id] = true
+	check("sans amitie, rien de rare (%s)" % str(kinds.keys()), not kinds.has("poussiere_etoile") and not kinds.has("cristal") and kinds.size() >= 3)
+	p0["a"] = 999
+	kinds.clear()
+	for k in 400:
+		kinds[Compagnons.sniff_out(p0, r)] = true
+	check("cinq coeurs : les belles trouvailles aussi", kinds.has("poussiere_etoile") and kinds.has("cristal"))
+	check("il flaire plus souvent quand il nous aime", Compagnons.finds_left(p0) == 3)
+	# ce que les amis reçoivent : des rangs, jamais le nom
+	var l2 := Compagnons.dressed(Avatar.default_look())
+	check("allure envoyee sans le nom", l2.compagnon.size() == 4 and not JSON.stringify(l2.compagnon).contains("Moka"))
+	check("relue par un ami", Protocole.look(l2).compagnon == l2.compagnon)
+	for bad: Variant in [null, 5, "chiot", [], [0], [99, 0, 0, 0], [-1, 0, 0, 0], ["a", 0, 0, 0]]:
+		check("allure abimee ignoree : %s" % str(bad), Compagnons.clean_look(bad).is_empty())
+	check("couleur impossible ramenee", Compagnons.clean_look([0, 999, -5, 3]) == [0, Db.betes.pelages.size() - 1, 0, 3])
+	Compagnons.choose(-1)
+	check("a la maison : plus rien a envoyer", not Compagnons.dressed(Avatar.default_look()).has("compagnon"))
+
+
+func t_ferme() -> void:
+	## Accueillir, nourrir, pondre, tondre, butiner : les règles, et ce qu'un ami a le droit de changer.
+	Jeu.state.started = true
+	Jeu.state.songes = 50000
+	var w: Dictionary = Jeu.monde
+	w.poses = {"a": {"i": "poulailler", "x": 0.0, "z": 0.0, "r": 0.0}, "b": {"i": "bergerie", "x": 9.0, "z": 0.0, "r": 0.0}, "c": {"i": "ruche", "x": 20.0, "z": 0.0, "r": 0.0}, "d": {"i": "banc", "x": 5.0, "z": 5.0, "r": 0.0}}
+	w.fleurs = {}
+	Clock.day = 10
+	for id: String in Db.items:
+		if Ferme.is_home(id):
+			var f := Ferme.home_info(id)
+			check("%s : fiche de ferme" % id, Db.betes.ferme.has(f.espece) and int(f.place) >= 1 and int(f.place) <= int(Ferme.LIMIT[f.espece]))
+	for s: String in Db.betes.ferme:
+		check("%s : produit, voix et noms" % s, Db.items.has(Ferme.fiche(s).donne) and ResourceLoader.exists(Son.path_of(Ferme.fiche(s).cri)) and Ferme.fiche(s).noms.all(func(n: String) -> bool: return n.length() <= Compagnons.NAME_MAX and Filtre.refuse(n) == ""))
+	Jeu.state.eclats = Jeu.threshold(5)
+	check("niveau 5 : pas encore de poules", Ferme.why_not("a") != "" and Ferme.welcome("a", 0, "Cocotte") != "")
+	Jeu.state.eclats = Jeu.threshold(6)
+	check("niveau 6 : les poules, pas les moutons", Ferme.why_not("a") == "" and Ferme.why_not("b") != "")
+	check("une poule arrive", Ferme.welcome("a", 1, "Cocotte") == "" and Ferme.folk_of("a") == ["a:0"] and int(Jeu.state.songes) == 50000 - 450)
+	check("puis une autre", Ferme.welcome("a", 99, "Suzon") == "" and int(Ferme.store()["a:1"].c) == Ferme.fiche("poule").robes.size() - 1)
+	check("complet", Ferme.room_left_in("a") == 0 and Ferme.welcome("a", 0, "Trois") != "" and Ferme.folk_of("a").size() == 2)
+	check("un banc n'est pas une ferme", Ferme.why_not("d") != "" and Ferme.species_of("d") == "")
+	check("un batiment habite ne se range pas, un vide oui", Ferme.why_stay("a") != "" and Ferme.why_stay("b") == "")
+	# nourrir : du blé d'abord, des graines ensuite, et jamais plus d'une fois par jour
+	Jeu.state.bag = []
+	check("rien a donner", Ferme.meal_for("poule") == "" and Ferme.feed("a").n == 0)
+	Jeu.add_item("graine_carotte", 5, true)
+	Jeu.add_item("ble", 1, true)
+	var got := Ferme.feed("a")
+	check("deux repas : le ble, puis une graine", got.n == 2 and got.objets == {"ble": 1, "graine_carotte": 1} and Ferme.hungry("a").is_empty())
+	check("deja nourries", Ferme.feed("a").n == 0 and Jeu.total("graine_carotte") == 4)
+	# pondre
+	var hen: Dictionary = Ferme.store()["a:0"]
+	hen["p"] = 0
+	Ferme.grow(hen, 11, 1)
+	check("bien nourrie, elle pond", int(hen.p) == 1)
+	hen["p"] = 0
+	hen["m"] = 0
+	var n := 0
+	for d in 30:
+		Ferme.grow(hen, 100 + d, 7)
+		n += int(hen.p)
+		hen["p"] = 0
+	check("oubliee, elle pond encore un jour sur trois (%d)" % n, n == 10)
+	for d in 9:
+		hen["m"] = 200 + d
+		Ferme.grow(hen, 201 + d, d)
+	check("jamais plus de trois oeufs dans la paille", int(hen.p) == Ferme.EGGS)
+	# couver
+	Jeu.state.world.poses["e"] = {"i": "grand_poulailler", "x": 30.0, "z": 0.0, "r": 0.0}
+	var r := RandomNumberGenerator.new()
+	r.seed = 3
+	Ferme.welcome("e", 2, "Noiraude")
+	check("pour couver, il faut une poule qui nous aime", Ferme.why_not_hatch("e") != "" and Ferme.hatch("e", r) == "")
+	Ferme.store()["e:0"]["a"] = 25
+	check("et un oeuf", Ferme.why_not_hatch("e") != "")
+	Jeu.add_item("oeuf", 1, true)
+	var k := Ferme.hatch("e", r)
+	check("un poussin est ne", k == "e:1" and Ferme.store()[k].e == "poussin" and Jeu.total("oeuf") == 0 and Ferme.count("poule") == 4)
+	for d in 3:
+		Ferme.grow(Ferme.store()[k], Clock.day + 1 + d, 1)
+	check("trois jours plus tard, c'est une poule", Ferme.store()[k].e == "poule" and not Ferme.store()[k].has("b"))
+	# moutons
+	Jeu.state.eclats = Jeu.threshold(11)
+	check("un mouton arrive, laine prete", Ferme.welcome("b", 0, "Nuage") == "" and Ferme.can_shear(Ferme.store()["b:0"]) and Ferme.fleece(Ferme.store()["b:0"]) == 1)
+	var sheep: Dictionary = Ferme.store()["b:0"]
+	sheep["p"] = 0
+	sheep["m"] = 20
+	Ferme.grow(sheep, 21, 1)
+	sheep["m"] = 21
+	Ferme.grow(sheep, 22, 1)
+	check("nourri : deux jours suffisent", Ferme.can_shear(sheep))
+	sheep["p"] = 0
+	for d in 4:
+		Ferme.grow(sheep, 60 + d, 1)
+	check("oublie : quatre jours", Ferme.can_shear(sheep))
+	# abeilles
+	var bees := {"e": "abeille", "p": 0, "s": 1}
+	var rich := bees.duplicate()
+	for d in 8:
+		Ferme.grow(bees, 10 + d, 1, 0)
+		Ferme.grow(rich, 10 + d, 1, 18)
+	check("les fleurs font le miel (%d pots sans, %d avec)" % [bees.p, rich.p], int(bees.p) == 2 and int(rich.p) == Ferme.POTS)
+	for f in 12:
+		w.fleurs["f%d" % f] = {"t": "tulipe", "c": 0, "x": 20.0 + f * 0.5, "z": 1.0}
+	check("fleurs a portee d'ailes", Ferme.flowers_near(Vector2(20, 0)) == 12 and Guide.hive_flowers() == 12 and Guide.ok("fleurs_ruche"))
+	# le réseau : remise au propre, puis ce qu'un ami peut changer
+	check("une bete voyage", Rustine.record("betes", "a:0", hen) == Rustine.record("betes", "a:0", bytes_to_var(var_to_bytes(Rustine.record("betes", "a:0", hen)))) and Rustine.record("betes", "a:0", hen).n == "Cocotte")
+	for bad: Array in [["a", hen], ["a:x", hen], ["a:99", hen], ["a:0", 5], ["a:0", {"e": "dragon"}], [":0", hen]]:
+		check("bete refusee : %s" % bad[0], Rustine.record("betes", bad[0], bad[1]) == null)
+	check("un gros mot ne passe pas par le nom d'une poule", Rustine.record("betes", "a:0", hen.merged({"n": "merde"}, true)).n == "Sans nom")
+	hen["p"] = 2
+	hen["a"] = 10
+	hen["m"] = 0
+	hen["k"] = 0
+	var day := 50
+	var look_only := Protocole.Droit.PROMENER
+	var pick_ := Protocole.Droit.RAMASSER
+	var build := Protocole.Droit.CONSTRUIRE
+	var cared := hen.merged({"m": day, "a": 11}, true)
+	check("nourrir : avec le droit de ramasser", Ferme.fair(hen, cared, pick_, day) and not Ferme.fair(hen, cared, look_only, day))
+	check("caliner aussi", Ferme.fair(hen, hen.merged({"k": day, "a": 12}, true), pick_, day))
+	check("prendre les oeufs : seulement avec le droit de construire", not Ferme.fair(hen, hen.merged({"p": 0}, true), pick_, day) and Ferme.fair(hen, hen.merged({"p": 0}, true), build, day))
+	check("personne n'invente d'oeufs", not Ferme.fair(hen, hen.merged({"p": 3}, true), build, day))
+	check("ni d'amitie", not Ferme.fair(hen, hen.merged({"a": 200}, true), build, day))
+	check("ni ne change sa robe", not Ferme.fair(hen, hen.merged({"c": 3}, true), build, day))
+	check("personne n'emmene une bete", not Ferme.fair(hen, null, build, day))
+	check("accueillir : avec le droit de construire", Ferme.fair(null, {"e": "poule", "c": 0, "n": "Neuve", "a": 0, "j": day, "p": 1}, build, day) and not Ferme.fair(null, {"e": "poule", "c": 0, "n": "Neuve", "a": 0, "j": day, "p": 1}, pick_, day))
+	check("une nouvelle n'arrive pas deja amie", not Ferme.fair(null, {"e": "poule", "c": 0, "n": "Neuve", "a": 170, "j": day, "p": 1}, build, day))
+
+
+func t_surprises() -> void:
+	## Un niveau qui promet une surprise par la poste en envoie vraiment une, y compris à ceux qui l'attendaient depuis la 0.11.
+	for l in range(2, 31):
+		var told: bool = Progres.gains_of(l).any(func(g: Dictionary) -> bool: return g.i == "cadeau")
+		var g := Progres.gift_of(l)
+		check("niveau %d : promis %s, envoye %s" % [l, told, g[0] if not g.is_empty() else "rien"], told == (not g.is_empty()) or l == 30)
+		if not g.is_empty():
+			check("niveau %d : cadeau connu" % l, Db.items.has(g[0]) and int(g[1]) >= 1 and String(g[2]) != "")
+		check("niveau %d : il apporte quelque chose" % l, not Progres.gains_of(l).is_empty())
+	for l: int in [31, 35, 47, 60, 100, 163]:
+		check("niveau %d : une surprise a chaque fois" % l, not Progres.gift_of(l).is_empty())
+	var p := Progres.new()
+	Jeu.state.started = true
+	Jeu.set_flag("rencontre_aubin")
+	Jeu.state.eclats = Jeu.threshold(22)
+	p._catch_up()
+	var late: int = Jeu.state.courrier.size()
+	check("partie d'avant : les surprises oubliees arrivent (%d)" % late, late == 8)      # 13, 14, 16 à 20 et 22, sans la 21 qui était déjà arrivée
+	p._catch_up()
+	check("une seule fois", Jeu.state.courrier.size() == late)
+	Jeu.state.eclats = Jeu.threshold(23)
+	p._gift(23)
+	p._catch_up()
+	check("la suivante arrive en son temps, et pas deux fois", Jeu.state.courrier.size() == late + 1)
+	p.free()
 
 
 # --- multijoueur local ----------------------------------------------------------------------------

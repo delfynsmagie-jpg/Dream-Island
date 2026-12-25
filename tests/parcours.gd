@@ -5,7 +5,7 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "vitrine", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "compagnon", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"]
 
@@ -15,6 +15,7 @@ const GROUPS := {
 	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
+	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
@@ -2896,6 +2897,330 @@ func e_nouveaux_meubles() -> void:
 		R.put(id)
 	main._leave_room_now()
 	await wait(playing, 6.0)
+
+
+func _want(kind: String, seconds := 6.0) -> bool:
+	## Attend que le bouton propose ce genre d'action.
+	return await wait(func(): return playing() and main.current != null and main.current.kind == kind, seconds)
+
+
+func _swatch(p: CompagnonPanel, row: int, i: int) -> void:
+	## Touche une pastille : « row » est le rang de la rangée de cases dans la fenêtre.
+	var rows := p._list.get_children().filter(func(c: Node) -> bool: return c is HFlowContainer)
+	var c: Control = rows[row].get_child(i)
+	p._sc.ensure_control_visible(c)
+	await pause(0.25)
+	await press_node(c)
+	await pause(0.2)
+
+
+func e_compagnon() -> void:
+	## Adopter chez Brume, se faire suivre, câliner, lancer la balle, nourrir, suivre son flair, lui faire un lit.
+	await wait(playing, 8.0)
+	Jeu.state.erase("compagnons")
+	for k: String in ["compagnons", "caresses", "balles", "flair", "gateries"]:
+		Jeu.state.stats.erase(k)
+	main.pets.bring()
+	await check("chapitre ouvert, premiere etape : adopter", not Guide.waits("adopter") and Quetes.info("pas:adopter").besoins.is_empty())
+	Clock.hour = 11.0
+	main.folk.place_all()
+	main._enter_room_now("jardinerie")
+	await pause(0.8)
+	var i: Interactable = null
+	for c: Array in main.room.inter._cells.values():
+		for x: Interactable in c:
+			if x.kind == "refuge":
+				i = x
+	await check("le coin des compagnons est chez Brume (%d petits)" % main.pets._pups.size(), i != null and main.pets._pups.size() >= 3)
+	await check("on peut s'en approcher", await _stand_by(i))
+	await pause(0.6)
+	await shot("compagnon_refuge")
+	await act()
+	await wait(func(): return main.panel is CompagnonPanel, 4.0)
+	await pause(0.6)
+	await shot("compagnon_choix")
+	var p := main.panel as CompagnonPanel
+	await _swatch(p, 0, 1)
+	await check("le chaton est choisi", p.draft.e == "chaton" and p._beast.espece == "chaton")
+	await _swatch(p, 1, 7)
+	await _swatch(p, 3, 5)
+	p._name.text = "merde"
+	p.draft.n = "merde"
+	await press_node(p._ok)
+	await pause(0.3)
+	await check("un gros mot n'est pas un nom", Compagnons.all().is_empty() and p._note.text != "")
+	p._name.text = "Moka"
+	p.draft.n = "Moka"
+	await pause(0.3)
+	await shot("compagnon_couleurs")
+	await press_node(p._ok)
+	await wait(playing, 6.0)
+	var mine := Compagnons.current()
+	await check("adopte : %s, %s" % [mine.get("n"), mine.get("e")], mine.get("n") == "Moka" and mine.get("e") == "chaton" and int(mine.p) == 7 and int(mine.c) == 5)
+	await check("il est la, a cote de nous", main.pets.pet != null and main.pets.pet.pos2().distance_to(main.player.pos2()) < 2.2)
+	await pause(1.6)
+	await shot("compagnon_adopte")
+	await leave_shop()
+	await wait(playing, 5.0)
+	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	main.pets.bring()
+	await pause(0.5)
+	# il suit
+	var pet := main.pets.pet
+	await go_near(main.player.pos2() + Vector2(1.5, -5), 0.8, 12.0)
+	await pause(1.2)
+	await check("il suit nos pas (%.1f m)" % pet.pos2().distance_to(main.player.pos2()), pet.pos2().distance_to(main.player.pos2()) < 2.2)
+	await check("il a les pattes par terre", absf(pet.global_position.y - main.walk.height(pet.pos2().x, pet.pos2().y)) < 0.06)
+	await shot("compagnon_suit")
+	# câlin
+	await check("arrete, on peut le caliner", await _want("compagnon"))
+	await act()
+	await pause(0.7)
+	await shot("compagnon_calin")
+	await wait(playing, 5.0)
+	await check("un calin compte (%d)" % int(Compagnons.current().a), int(Compagnons.current().a) == 1 and int(Jeu.state.stats.caresses) == 1)
+	# balle
+	await _want("compagnon")
+	await press_icon("balle")
+	await pause(1.4)
+	await shot("compagnon_balle")
+	await wait(func(): return int(Jeu.state.stats.get("balles", 0)) == 1, 14.0)
+	await check("la balle est rapportee", int(Jeu.state.stats.get("balles", 0)) == 1 and not main.pets._game)
+	# repas
+	Jeu.state.bag = []
+	Jeu.add_item("poisson_grille", 1, true)
+	Jeu.add_item("pomme", 2, true)
+	await _want("compagnon")
+	await press_icon("manger")
+	await wait(func(): return main.panel is ChoixPanel, 4.0)
+	await pause(0.4)
+	await shot("compagnon_repas")
+	var a0 := int(Compagnons.current().a)
+	await press_tile("Poisson grillé")
+	await wait(playing, 8.0)
+	await check("il adore le poisson grille (+%d)" % (int(Compagnons.current().a) - a0), int(Compagnons.current().a) == a0 + 5 and Jeu.total("poisson_grille") == 0)
+	# flair
+	main.pets._walked = 9999.0
+	main.player.stop_path()
+	await wait(func(): return not main.pets._find.is_empty(), 6.0)
+	await check("il a senti quelque chose", not main.pets._find.is_empty())
+	if not main.pets._find.is_empty():
+		await wait(func(): return main.pets._find.get("stage", "") == "la", 8.0)
+		await pause(0.5)
+		await shot("compagnon_flair")
+		var f: Interactable = main.pets._find.i
+		await go_near(Vector2(f.pos.x, f.pos.z), 1.0, 10.0)
+		main.player.stop_path()
+		main.player.face_toward(f.pos)
+		await check("on le rejoint", await _want("flair"))
+		await act()
+		await wait(func(): return int(Jeu.state.stats.get("flair", 0)) == 1, 6.0)
+		await wait(playing, 6.0)
+		await check("une trouvaille de plus dans le sac", int(Jeu.state.stats.get("flair", 0)) == 1)
+	# à la maison
+	main._enter_room_now("maison:salon")
+	await pause(0.4)
+	var bed := await _place_in("panier_compagnon")
+	await check("le panier tient dans le salon", bed != "")
+	await check("il est entre avec nous", main.pets.pet != null and main.pets.pet.pos2().distance_to(main.player.pos2()) < 2.5)
+	main.open_animals()
+	await pause(0.6)
+	await shot("compagnon_fiche")
+	await press_text("Reste à la maison")
+	await pause(0.3)
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await check("il reste a la maison", main.pets.pet == null and main.pets.at_home.size() == 1)
+	Clock.hour = 23.0
+	await wait(func(): return main.pets.at_home[0].bete.pose == Bete.Pose.DORT and main.pets.at_home[0].pos2().distance_to(main.pets.at_home[0].bed) < 0.1, 20.0)
+	await check("la nuit, il dort dans son panier", main.pets.at_home[0].pos2().distance_to(main.pets.at_home[0].bed) < 0.1)
+	await pause(1.0)
+	await shot("compagnon_dodo")
+	Clock.hour = 10.0
+	Compagnons.choose(0)
+	main.pets.refresh()
+	await leave_shop()
+	await wait(playing, 5.0)
+	# en véhicule, dans l'eau, et de l'autre côté : il ne se perd jamais
+	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, 1))
+	await pause(0.4)
+	main.player.teleport(Vector2(-7.6, -0.4), Vector2(0, 1))
+	await pause(1.0)
+	await check("apres un grand saut, il nous retrouve", main.pets.pet.pos2().distance_to(main.player.pos2()) < 2.2)
+	await wait(func(): return Guide.store().has("panier") and Guide.store().has("balle"), 12.0)
+	await check("les etapes du chapitre se cochent", ["adopter", "caliner", "balle", "panier", "flair"].all(func(x: String) -> bool: return Guide.store().has(x)))
+
+
+func e_animaux() -> void:
+	## L'île terminée a ses compagnons et sa ferme ; la page du carnet les montre tous, chacun avec ses couleurs.
+	await e_vitrine()
+	await check("trois compagnons, onze betes", Compagnons.all().size() == 3 and Ferme.store().size() == 11)
+	await wait(func(): return main.pets.pet != null, 5.0)
+	await check("Biscuit nous suit", main.pets.pet != null and main.pets.pet.bete.espece == "chiot")
+	await view(Vector2(-43.5, 16.5), 0.0, 9.0, 0.4)
+	await pause(1.0)
+	await check("la ferme est peuplee (%d batiments)" % main.farm._homes.size(), main.farm._homes.values().filter(func(h: Dictionary) -> bool: return not h.betes.is_empty()).size() >= 3)
+	await shot("animaux_ferme")
+	await press_icon("carnet")
+	await wait(func(): return main.panel is CarnetPanel, 5.0)
+	await pause(0.4)
+	await shot("animaux_carnet")
+	await press_tile("animaux")
+	await wait(func(): return main.panel is AnimauxPanel, 5.0)
+	await pause(0.6)
+	await shot("animaux_compagnons")
+	var p := main.panel as AnimauxPanel
+	await check("trois portraits, et une place a prendre", p.entries("compagnons").size() == 4)
+	p.choose("c:1")
+	await pause(0.4)
+	await press_text("Viens avec moi")
+	await pause(0.4)
+	await check("Moka prend la place de Biscuit", main.pets.pet.bete.espece == "chaton" and int(Compagnons.store().avec) == 1)
+	p.show_tab("ferme")
+	await pause(0.5)
+	await shot("animaux_ferme_page")
+	await check("onze betes dans la page (%d)" % p.entries("ferme").size(), p.entries("ferme").size() == 11)
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await check("Moka est la, devant la maison", main.pets.pet.pos2().distance_to(main.player.pos2()) < 3.0)
+
+
+func e_ferme() -> void:
+	## Poulailler, poules, repas, œufs, poussin ; bergerie, tonte ; ruche, fleurs et miel.
+	await wait(playing, 8.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(11) + 5)
+	Jeu.state.songes = 20000
+	Clock.hour = 10.0
+	Saison.force_meteo = "soleil"
+	main._open_panel(BoutiquePanel.new("jardinerie"))
+	await pause(0.5)
+	(main.panel as BoutiquePanel).show_tab("animaux")
+	(main.panel as BoutiquePanel).choose("poulailler")
+	await pause(0.4)
+	await shot("ferme_boutique")
+	await press_text("Acheter")
+	await check("petit poulailler achete", Jeu.stored("poulailler") > 0)
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, 1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.4)
+	var id := await _place_out("poulailler", main.player.pos2() + Vector2(0, -4))
+	await check("le poulailler est pose", id != "" and main.farm._homes.has(id))
+	var home: Interactable = main.farm._homes[id].acte
+	await _stand_by(home)
+	await check("vide, il propose d'accueillir", home.label == "Accueillir une poule")
+	await act()
+	await wait(func(): return main.panel is BetePanel, 4.0)
+	await pause(0.7)
+	var p := main.panel as BetePanel
+	await _swatch(p, 0, 1)
+	await shot("ferme_robe")
+	p.draft.n = "Mirabelle"
+	p._name.text = "Mirabelle"
+	var had := int(Jeu.state.songes)
+	await press_node(p._ok)
+	await wait(playing, 6.0)
+	var hens := Ferme.folk_of(id)
+	await check("Mirabelle est arrivee, pour %d piecettes" % (had - int(Jeu.state.songes)), hens.size() == 1 and Ferme.store()[hens[0]].n == "Mirabelle" and had - int(Jeu.state.songes) == 450)
+	Ferme.welcome(id, 4, "Paillette")
+	main.farm.refresh_all()
+	await pause(1.0)
+	main.cam.dist = 6.0
+	await pause(0.8)
+	await shot("ferme_poules")
+	await check("deux poules se promenent", main.farm._homes[id].betes.size() == 2)
+	await check("complet : on ne peut pas en accueillir une troisieme", Ferme.why_not(id) != "")
+	# les œufs du matin
+	Jeu.state.bag = []
+	await _stand_by(home)
+	await check("deux oeufs attendent (%s)" % home.label, home.label == "Ramasser 2 œufs")
+	await act()
+	await wait(func(): return Jeu.count("oeuf") == 2, 5.0)
+	await wait(playing, 5.0)
+	await check("deux oeufs dans le sac", Jeu.count("oeuf") == 2 and Ferme.ready_in(id) == 0)
+	Jeu.add_item("ble", 5, true)
+	await _stand_by(home)
+	await check("elles ont faim (%s)" % home.label, home.label == "Nourrir les poules")
+	await act()
+	await pause(0.8)
+	await shot("ferme_repas")
+	await wait(playing, 6.0)
+	await check("nourries, deux bles en moins", Ferme.hungry(id).is_empty() and Jeu.total("ble") == 3)
+	# un câlin
+	var hen: Bestiole = main.farm._homes[id].betes[hens[0]]
+	hen.hold = 6.0
+	await _stand_by(hen.inter)
+	await act()
+	await wait(func(): return int(Jeu.state.stats.get("calins", 0)) == 1, 5.0)
+	await wait(playing, 5.0)
+	await check("calin donne", int(Jeu.state.stats.get("calins", 0)) == 1)
+	# une nuit passe
+	Clock.day += 1
+	main.farm.new_day()
+	await check("nourries, elles ont pondu (%d)" % Ferme.ready_in(id), Ferme.ready_in(id) >= 2)
+	await shot("ferme_oeufs")
+	# la nuit, tout le monde rentre
+	Clock.hour = 21.0
+	await wait(func(): return main.farm._homes[id].betes.values().all(func(b: Bestiole) -> bool: return b.inside), 22.0)
+	await check("la nuit, les poules rentrent", main.farm._homes[id].betes.values().all(func(b: Bestiole) -> bool: return b.inside and not b.visible))
+	Clock.hour = 10.0
+	await wait(func(): return main.farm._homes[id].betes.values().all(func(b: Bestiole) -> bool: return b.visible), 5.0)
+	# le poulailler se déplace avec ses poules, mais ne se range pas
+	await check("un poulailler habite ne se range pas", Ferme.why_stay(id) != "")
+	# moutons
+	var fold := await _place_out("bergerie", main.player.pos2() + Vector2(7, -3))
+	await check("la bergerie est posee", fold != "")
+	Ferme.welcome(fold, 0, "Pelote")
+	Ferme.welcome(fold, 3, "Bouclette")
+	main.farm.refresh_all()
+	await pause(0.6)
+	var sheep: Bestiole = main.farm._homes[fold].betes[Ferme.folk_of(fold)[0]]
+	main.player.teleport(sheep.pos2() + Vector2(0, 2.4), Vector2(0, -1))
+	main.cam.snap()
+	await pause(0.8)
+	await shot("ferme_moutons")
+	sheep.hold = 8.0
+	await _stand_by(sheep.inter)
+	await check("sa laine est prete (%s)" % sheep.inter.label, sheep.inter.label == "Tondre Pelote")
+	await act()
+	await wait(func(): return Jeu.count("laine") == 1, 6.0)
+	await pause(0.5)
+	await shot("ferme_tonte")
+	await wait(playing, 6.0)
+	await check("une pelote de laine, et un mouton tout leger", Jeu.count("laine") == 1 and sheep.bete.wool < 0.1)
+	# ruche
+	var hive := await _place_out("ruche_bois", main.player.pos2() + Vector2(-5, 2))
+	await pause(0.4)
+	await check("l'essaim arrive tout seul", hive != "" and Ferme.folk_of(hive).size() == 1 and main.farm._homes[hive].essaim.size() == 5)
+	for n in 6:
+		Clock.day += 1
+		main.farm.new_day()
+	await check("du miel en six jours (%d pots, %d fleurs)" % [Ferme.ready_in(hive), Ferme.flowers_near(Vector2(Jeu.monde.poses[hive].x, Jeu.monde.poses[hive].z))], Ferme.ready_in(hive) >= 2)
+	var h: Interactable = main.farm._homes[hive].acte
+	await _stand_by(h)
+	await pause(0.6)
+	await shot("ferme_ruche")
+	await act()
+	await wait(func(): return Jeu.count("miel") > 0, 5.0)
+	await wait(playing, 5.0)
+	await check("le miel est recolte", Jeu.count("miel") >= 2)
+	main.open_animals("ferme")
+	await pause(0.7)
+	await shot("ferme_carnet")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	main.open_quests("pas")
+	await pause(0.5)
+	await shot("ferme_chapitres")
+	await press_icon("fermer")
+	await wait(playing, 5.0)
+	await wait(func(): return Guide.store().has("miel"), 20.0)
+	await check("les etapes de la ferme se cochent", ["poulailler", "premiere_poule", "nourrir", "bergerie", "premier_mouton", "tondre", "ruche", "miel"].all(func(x: String) -> bool: return Guide.store().has(x)))
+	Saison.force_meteo = ""
 
 
 func e_mission() -> void:

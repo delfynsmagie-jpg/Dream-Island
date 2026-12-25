@@ -28,7 +28,15 @@
   "ville": 15,
   "bibliotheque": 12,
   "gare": 13,
-  "kiosque": 15
+  "kiosque": 15,
+  "compagnon": 3,
+  "compagnon2": 9,
+  "compagnon3": 13,
+  "compagnon4": 19,
+  "compagnon5": 24,
+  "ferme": 6,
+  "moutons": 8,
+  "ruches": 11
  },
  "liste": [
   {
@@ -70,6 +78,10 @@
     {
      "i": "style",
      "t": "Le style tropical"
+    },
+    {
+     "i": "patte",
+     "t": "Un compagnon à adopter, chez Brume"
     }
    ]
   },
@@ -105,6 +117,10 @@
     {
      "i": "style",
      "t": "Le style japonais"
+    },
+    {
+     "i": "poule",
+     "t": "Les poules et leurs œufs : le poulailler est chez Brume"
     }
    ]
   },
@@ -127,6 +143,10 @@
     {
      "i": "fontaine",
      "t": "La fontaine et le sac de voyage"
+    },
+    {
+     "i": "mouton",
+     "t": "Les moutons, la laine et la bergerie"
     }
    ]
   },
@@ -136,6 +156,10 @@
     {
      "i": "style",
      "t": "Le style fantaisie"
+    },
+    {
+     "i": "patte",
+     "t": "Une place pour un deuxième compagnon, et le Nuageon"
     }
    ]
   },
@@ -158,6 +182,10 @@
     {
      "i": "coeur",
      "t": "L'amitié peut atteindre six cœurs"
+    },
+    {
+     "i": "abeille",
+     "t": "Les abeilles et le miel"
     }
    ]
   },
@@ -176,6 +204,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "patte",
+     "t": "Une place pour un troisième compagnon"
     }
    ]
   },
@@ -230,6 +262,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "patte",
+     "t": "Une place pour un quatrième compagnon"
     }
    ]
   },
@@ -275,6 +311,10 @@
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
+    },
+    {
+     "i": "patte",
+     "t": "Une place pour un cinquième compagnon"
     }
    ]
   },

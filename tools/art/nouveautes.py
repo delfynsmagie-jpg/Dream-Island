@@ -3,6 +3,7 @@ propres fichiers : les modeles plus anciens ne changent pas d'un point.
 
 python3 tools/art/nouveautes.py            tout refaire (modeles et fiches)
 python3 tools/art/nouveautes.py fiches     noms, prix, recettes et niveaux seulement
+python3 tools/art/nouveautes.py groupe jardin   les modeles d'un seul groupe, sans les fiches
 Sorties : assets/models/nouveautes.glb (pomme de pin), assets/models/meubles_nouveau_*.glb, fiches dans data/meubles.json.
 """
 import json
@@ -284,10 +285,7 @@ def poulailler():
     for s in (-1, 1): ms.append(B(1.06, 0.045, 0.50, 0, 0, 0, 3, r=0.014, seg=2, M=T(0, 1.10, -0.08) @ Rx(s * 38) @ T(0, -0.02, s * 0.22)))
     ms += [Ex([(-0.30, 0), (0.30, 0), (0, 0.25)], 0.88, 0, 0.87, -0.08, 1, bevel=0.004, M=Ry(90)), Ex(arch_poly(0.24, 0.32), 0.03, -0.18, 0.36, 0.235, 0, H("#4A3036"), 0.005), B(0.30, 0.05, 0.10, 0.23, 0.50, 0.27, 2, r=0.012), Ex(arch_poly(0.22, 0.18), 0.02, 0.23, 0.55, 0.238, 0, H("#4A3036"), 0.004), Sp(0.10, 0.045, 0.05, 0.23, 0.56, 0.275, 0, STRAW, 9, 5)]
     ms += [B(0.24, 0.026, 0.62, 0, 0, 0, 2, r=0.006, M=T(-0.18, 0.34, 0.26) @ Rx(32))] + [B(0.24, 0.018, 0.026, 0, 0, 0, 3, r=0.004, M=T(-0.18, 0.34, 0.26) @ Rx(32) @ T(0, 0.026, 0.07 + i * 0.10)) for i in range(5)] if True else []
-    # la poule
-    x, z = 0.30, 0.52; ms += [Sp(0.105, 0.095, 0.135, x, 0.155, z, 0, WHITE, 12, 8), Sp(0.055, 0.060, 0.055, x, 0.29, z + 0.10, 0, WHITE, 10, 7), Tu([(x, 0.18, z + 0.06), (x, 0.29, z + 0.10)], [0.07, 0.045], 0, WHITE, 9, n=4), Sp(0.045, 0.075, 0.055, x, 0.24, z - 0.12, 0, WHITE, 8, 6), Sp(0.016, 0.013, 0.030, x, 0.285, z + 0.16, 0, H("#FFB03A"), 7, 4), Sp(0.012, 0.022, 0.014, x, 0.25, z + 0.15, 0, RED, 6, 4)]
-    ms += [Sp(0.012, 0.022, 0.018, x, 0.352 - 0.006 * abs(k), z + 0.10 + k * 0.022, 0, RED, 6, 4) for k in (-1, 0, 1)] + [Sp(0.008, 0.010, 0.008, x + s * 0.040, 0.305, z + 0.135, 0, INK, 6, 4) for s in (-1, 1)] + [Tu([(x + s * 0.045, 0.09, z), (x + s * 0.045, 0.0, z + 0.01)], 0.008, 0, H("#FFB03A"), 5, n=2) for s in (-1, 1)]
-    return ms + [Sp(0.05, 0.065, 0.05, -0.38, 0.05, 0.42, 0, CREAM, 10, 7), Sp(0.045, 0.06, 0.045, -0.29, 0.045, 0.48, 0, H("#F6DCC0"), 10, 7)]
+    return ms                            # les poules et leurs oeufs sont vivants : le jeu les ajoute (scripts/systemes/ferme.gd)
 
 
 def niche():
@@ -1085,6 +1083,15 @@ def main(only=()):
     json.dump(base, open(p, "w"), ensure_ascii=False, indent=1); print(len(NOUVEAUX), "nouveaux objets,", len(fiches), "en tout,", tot, "triangles")
 
 
+def refaire(grp):
+    """Refabrique les modeles d'un seul groupe, sans toucher aux fiches (prix et niveaux ont pu bouger depuis)."""
+    ms = {}
+    for iid, t in NOUVEAUX.items():
+        if t[5] == grp: semer(iid); ms[iid] = finish(t[0](), wall=(t[4] == "mur"))
+    for k, fn in PIECES_MOBILES.get(grp, {}).items(): semer(k); ms[k] = finish(fn(), wall=True)
+    print(grp, save_static(os.path.join(OUT, "meubles_nouveau_%s.glb" % grp), ms))
+
+
 def pomme_de_pin():
     """Posee sur sa queue, pointe en haut ; accrochee a l'arbre, le jeu la retourne."""
     ms = [lathe([(0.0, 0.0), (0.020, 0.004), (0.040, 0.030), (0.046, 0.070), (0.034, 0.120), (0.012, 0.158), (0.0, 0.165)], 9, "objet", hexc("#6E4630"))]
@@ -1098,4 +1105,5 @@ def pomme_de_pin():
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if sys.argv[1:2] == ["groupe"]: refaire(sys.argv[2])
+    else: main(sys.argv[1:])

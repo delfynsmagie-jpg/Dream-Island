@@ -4,7 +4,7 @@ extends LivrePanel
 
 signal made(id: String, n: int)
 
-const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "cadre"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "cloture"], ["potager", "Potager", "champ"]]
+const TABS := [["outils", "Outils", "marteau"], ["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["mur", "Murs et tapis", "cadre"], ["lumiere", "Lumières", "ampoule"], ["jeux", "Jeux", "jeu"], ["dehors", "Jardin", "cloture"], ["potager", "Potager", "champ"], ["ferme", "Animaux", "patte"]]
 const GROUPS := {"assise": "siege", "lit": "siege", "table": "table", "rangement": "table", "mobilier": "table", "cuisine": "table", "bain": "table", "lumiere": "lumiere", "cloture": "dehors", "nature": "dehors", "jeux": "jeux", "mur": "mur", "tapis": "mur"}
 
 var place := "etabli"
@@ -35,8 +35,8 @@ static func group(id: String) -> String:
 	var it: Dictionary = Db.items[id]
 	if it.type != "meuble":
 		return "outils"
-	if it.cat == "potager":
-		return "potager"
+	if it.cat in ["potager", "ferme"]:
+		return it.cat
 	if it.lieu == "dehors" and it.cat not in ["lumiere", "jeux"]:
 		return "dehors"
 	return GROUPS.get(it.cat, "deco")

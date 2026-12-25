@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.11.1 (îles à ressources au niveau 10, grande ville au niveau 15 ; rencontres par internet depuis la 0.11).
+Version : 0.12 (compagnons au niveau 3, ferme aux niveaux 6, 8 et 11). Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -14,7 +14,7 @@ Version : 0.11.1 (îles à ressources au niveau 10, grande ville au niveau 15 ; 
 | 4. Vie et activités | Terminée (0.4) |
 | 5. Progression | Terminée (0.5) |
 | 6. Multijoueur local | Terminée (0.6) |
-| 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.10). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
+| 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.12). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
 
 Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
 
@@ -47,7 +47,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - On déplace ce que l'on a posé soi-même, sa maison, celles des villageois et les ponts. Les boutiques, la verdure et le mobilier des rues sont fixes (`Chantier.movable`).
 - Rues (`scripts/systemes/voirie.gd`, plan dessiné par `tools/dev/batir_village.gd`) : on va de la place à la porte de chaque bâtiment sans quitter un chemin ou un pont. L'allée d'une maison se trace, suit la maison et s'efface toute seule. Les parties d'avant la 0.9.1 choisissent : ranger le village, ou seulement relier les portes (`Village.ranger`, `Village.relier`).
 - 31 bâtiments sur l'île, tous coiffés d'un chapeau : la maison du joueur, 13 lieux publics, le magasin de véhicules, le Grand Port et 15 maisons de villageois.
-- Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles. 311 objets à poser, dehors, dans les pièces ou au mur.
+- Maison qui s'agrandit : 7 pièces, papiers peints, sols, meubles libres. Meubles en 9 styles. 339 objets à poser, dehors, dans les pièces ou au mur.
 - Établi, cuisine, recettes, matériaux, outils, réserve. Onglets Jeux, Murs et tapis.
 
 **Habitants (phase 4)**
@@ -75,6 +75,13 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Plaisirs (`scripts/systemes/plaisirs.gd`) : fête chaque soir de 20 h à 1 h avec musique, danse et feux d'artifice, grande roue, tour, huit étoiles d'or par jour, quatre petits jeux gratuits au Palais, petites annonces.
 - La ville à plusieurs (`scripts/net/assemblee.gd`) : ceux qui prennent le paquebot sur le même Wi-Fi arrivent dans la même ville, sans code. Celui qui est là le premier la fait vivre ; s'il part, un autre prend la suite. Phrases toutes faites seulement, cadeaux et échanges confirmés, « ne plus voir ce joueur », interrupteur dans Famille. En ville, un téléphone n'écoute des autres que ce qui montre les gens (`Partage.TOWN_HEARS`) : ni la partie, ni l'île, ni l'heure ne passent par là. Un habitant ne dit que des phrases du jeu (`Causettes.known`), un échange ne sort rien du sac sans avoir été validé, une rafale de cadeaux est ignorée (essai `intrus` : un jeu trafiqué des deux côtés).
 
+**Compagnons et ferme (0.12)**
+- Compagnons (`scripts/systemes/compagnons.gd`, `scripts/characters/compagnon.gd`) : adoptés chez Brume dès le niveau 3, cinq au plus (niveaux 3, 9, 13, 19, 24 ; le premier est offert, les suivants demandent un don de 1 200 à 10 000 piécettes). Nom filtré, 14 pelages, 8 ventres, 10 colliers. Il marche dans nos pas, saute les rivières, s'assoit, s'endort ; câlins, balle, repas et flair (une à trois trouvailles par jour selon l'amitié, qui ne baisse jamais). Les autres vivent au salon et dorment dans leurs paniers.
+- Ferme (`scripts/systemes/ferme.gd`, `scripts/characters/bestiole.gd`) : poules (niveau 6), moutons (8), abeilles (11). Bâtiments à poser : petit et grand poulailler, bergerie, ruche et ruche à étages. Une bête nourrie donne chaque jour ou tous les deux jours ; oubliée, elle donne moins, jamais rien de pire. Les fleurs autour d'une ruche font le miel. Une poule qui nous aime couve un œuf. Limites : 12 poules, 6 moutons, 4 essaims par île.
+- Modèles (`tools/art/compagnons.py`, `ferme.py`) avec un squelette léger animé par le code (`scripts/characters/bete.gd`), contenu dans `tools/contenu/betes.py`, neuf succès, sept sortes de quêtes de niveau, quatre chapitres.
+- À plusieurs : l'allure du compagnon voyage avec celle du joueur (quatre nombres, jamais son nom) ; les bêtes appartiennent à l'île (`Jeu.monde.betes`). L'hôte vérifie chaque changement (`Ferme.fair`) : nourrir et câliner avec le droit de ramasser, récolter et accueillir avec celui de construire. Un bâtiment habité ne se range pas.
+- Les surprises promises par la poste aux niveaux 13, 14, 16 à 20 et 22 manquaient : elles arrivent, y compris à ceux qui les attendaient (`Progres._catch_up`).
+
 **Se retrouver par internet (0.11, `scripts/net/relais.gd`, dossier `serveur`)**
 - Un petit serveur sans mémoire met jusqu'à douze joueurs dans la même ville et passe leurs messages. Le premier arrivé anime la ville, comme sur un Wi-Fi ; s'il s'en va, un autre prend la suite. Chaque version du jeu a ses villes.
 - Le Wi-Fi passe d'abord : la famille avant les inconnus. Sans réponse du serveur, la ville vit sur le Wi-Fi et l'on réessaie de moins en moins souvent.
@@ -84,11 +91,11 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Progression (phase 5)**
 - Niveaux sans maximum : la courbe s'allonge (niveau 10 à 1 614 éclats, 20 à 7 286, 30 à 18 429), tout est débloqué au niveau 30, puis viennent des titres et des trophées (40, 50, 60, 80, 100). Une partie commencée avant garde son niveau et sa progression (`Jeu.lengthen`).
-- Trois quêtes de niveau à la fois, de 30 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
-- 50 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 16 chapitres de découverte.
+- Trois quêtes de niveau à la fois, de 37 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
+- 59 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 20 chapitres de découverte (77 étapes). Une étape qui attend un niveau laisse passer les suivantes et annonce ce niveau (`Guide.CLES`).
 - Boutique, maison de couture (127 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
 - Musée à visiter : 31 poissons, 24 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
-- 324 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
+- 368 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
 - Îles rêvées par le port. L'île terminée, visible du seul créateur du jeu (code personnel), pour tout voir sans toucher à sa partie.
 
@@ -146,11 +153,11 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 | Essai | Ce qui est vérifié | Dernier résultat |
 |---|---|---|
-| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 122 000 vérifications, 0 échec |
-| Partie complète (`tests/parcours.gd`) | 68 étapes jouées avec de vrais événements tactiles, en cinq groupes, photos regardées une à une. Le groupe « ville » : les deux ports, la traversée, les huit lieux, la grande roue, la tour, les jeux, les annonces, la fête, l'invitation d'un citadin, les quêtes de niveau | 0 échec après corrections |
+| Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 128 000 vérifications, 0 échec |
+| Partie complète (`tests/parcours.gd`) | 70 étapes jouées avec de vrais événements tactiles, en six groupes, photos regardées une à une. Le groupe « animaux » : adopter, câliner, jouer, nourrir, flairer, puis poules, moutons et abeilles. Le groupe « ville » : les deux ports, la traversée, les huit lieux, la grande roue, la tour, les jeux, les annonces, la fête, l'invitation d'un citadin, les quêtes de niveau | 0 échec après corrections |
 | Anciennes parties (`tests/reprise.gd`) | Des parties enregistrées par les versions 0.3 à 0.9.1 (solo, île commune, île créative) et des cas difficiles arrangés (maison, arbre et meubles à l'endroit du quai, joueur debout à la place de la maison du port) : niveau, piécettes, objets, bâtiments, chemins à pied, enregistrement | 48 parties reprises sans rien perdre, le 25 décembre |
 | Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige ; la grande ville à trois : mêmes citadins au même endroit, même heure, cadeaux, celui qui l'anime s'en va et un autre prend la suite, deux villes ouvertes en même temps qui se rejoignent, joueur que l'on ne veut plus voir, jeu trafiqué chez l'un puis chez l'autre ; les mêmes scènes par le petit serveur, sur un réseau mobile simulé, avec une liaison qui casse et un serveur qui ne répond plus | 0 échec après corrections |
-| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Cinq émulateurs jouent chacun un groupe d'étapes, un sixième joue à deux avec un ordinateur, un septième touche à tout au hasard | Version 0.11.1.45 : 489 vérifications, 0 échec, le 25 décembre (branche `ci-results`) |
+| Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Six émulateurs jouent chacun un groupe d'étapes, un septième joue à deux avec un ordinateur, un huitième touche à tout au hasard | Version 0.11.1.45 : 489 vérifications, 0 échec, le 25 décembre (branche `ci-results`) |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 | Contrôle de l'île (`tests/controle.gd`) | Chaque arbre, rocher, fleur, objet, bâtiment et trouvaille, sur plusieurs îles et plusieurs jours : rien dans l'eau, rien l'un dans l'autre, aucun feuillage dans un toit, aucun chemin bouché, tout accessible à pied | Environ 2 000 choses regardées par île et par jour, 0 défaut le 25 décembre sur une île neuve |
 | Partie commencée avec la 0.8.0 | Reprise dans la 0.8.1 (une partie neuve, une île pleine), magasins ajoutés, puis jeu au hasard | Réussi le 24 décembre |

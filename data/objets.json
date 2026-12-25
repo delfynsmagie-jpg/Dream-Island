@@ -1379,5 +1379,141 @@
    "patience",
    240
   ]
+ },
+ "oeuf": {
+  "nom": "Œuf",
+  "type": "produit",
+  "valeur": 26,
+  "mesh": "oeuf",
+  "glb": "ferme",
+  "desc": "Pondu ce matin, avec beaucoup de commentaires.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "oeuf_dore": {
+  "nom": "Œuf doré",
+  "type": "produit",
+  "valeur": 320,
+  "mesh": "oeuf_dore",
+  "glb": "ferme",
+  "desc": "La poule jure qu'elle ne sait pas comment elle a fait.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "laine": {
+  "nom": "Laine",
+  "type": "produit",
+  "valeur": 85,
+  "mesh": "laine",
+  "glb": "ferme",
+  "desc": "Un nuage qui aurait fait des études.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "miel": {
+  "nom": "Miel",
+  "type": "produit",
+  "valeur": 120,
+  "mesh": "miel",
+  "glb": "ferme",
+  "desc": "Trois mille fleurs, une seule cuillère.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "biscuit_os": {
+  "nom": "Biscuits de compagnon",
+  "type": "produit",
+  "valeur": 30,
+  "mesh": "biscuit_os",
+  "glb": "ferme",
+  "desc": "Tous les compagnons les adorent. Toi, tu as juste vérifié qu'ils étaient bons.",
+  "genre": "m",
+  "mangeable": false,
+  "pluriel": true
+ },
+ "omelette": {
+  "nom": "Omelette aux champignons",
+  "type": "plat",
+  "valeur": 120,
+  "mesh": "omelette",
+  "glb": "ferme",
+  "desc": "On la retourne, on retient son souffle, on applaudit.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   240
+  ]
+ },
+ "flan": {
+  "nom": "Flan au caramel",
+  "type": "plat",
+  "valeur": 190,
+  "mesh": "flan",
+  "glb": "ferme",
+  "desc": "Il tremble quand on le regarde. C'est un timide.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "patience",
+   240
+  ]
+ },
+ "madeleines": {
+  "nom": "Madeleines",
+  "type": "plat",
+  "valeur": 240,
+  "mesh": "madeleines",
+  "glb": "ferme",
+  "desc": "Une bouchée, et te voilà en plein souvenir.",
+  "genre": "f",
+  "mangeable": true,
+  "pluriel": true,
+  "effet": [
+   "bonne_etoile",
+   240
+  ]
+ },
+ "quiche": {
+  "nom": "Quiche aux poireaux",
+  "type": "plat",
+  "valeur": 235,
+  "mesh": "quiche",
+  "glb": "ferme",
+  "desc": "Elle va bien avec tout, surtout avec une deuxième part.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   240
+  ]
+ },
+ "pain_epices": {
+  "nom": "Pain d'épices",
+  "type": "plat",
+  "valeur": 330,
+  "mesh": "pain_epices",
+  "glb": "ferme",
+  "desc": "Il sent décembre, même en juillet.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   360
+  ]
+ },
+ "tisane_miel": {
+  "nom": "Tisane au miel",
+  "type": "plat",
+  "valeur": 230,
+  "mesh": "tisane_miel",
+  "glb": "ferme",
+  "desc": "À boire en regardant pleuvoir.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "patience",
+   360
+  ]
  }
 }

@@ -29,6 +29,7 @@ var shadows := true
 var decor := false                   ## décor de fête : on le lit, on s'y assoit, mais on n'y change rien
 var viewer: Node3D                   ## le joueur, que les meubles ne doivent pas cacher
 var plots: Potager = null            ## le potager, prévenu quand une parcelle arrive, part ou change de place
+var farm: Ferme = null               ## la ferme, prévenue de la même façon pour ses bâtiments
 var whole := false                   ## plan choisi exprès (on dort) : aucun meuble ne se perce
 
 var _e := {}
@@ -38,6 +39,8 @@ var _acts := {}
 var _extra := {}                     ## pièces animées (ailes de moulin) et flammes
 var _t := 0.0
 var _look := 0.0
+
+const TINTS := 320                   ## couleurs différentes de tous les meubles réunis (taille du tableau du shader)
 
 
 func setup(w: WalkMap, it: Interactions, l: Lumieres, r: Interieur = null) -> void:
@@ -69,7 +72,7 @@ static func material() -> ShaderMaterial:
 					_index(String(c).to_lower(), cols)
 			if it.has("lum"):
 				_index(String(it.lum[5]).to_lower(), cols)
-		cols.resize(224)
+		cols.resize(TINTS)
 		_mat = ShaderMaterial.new()
 		_mat.shader = preload("res://shaders/objet_lot.gdshader")
 		_mat.set_shader_parameter("palette", cols)
@@ -220,6 +223,8 @@ func put(id: String) -> void:
 	_moving(id, p, it, tr)
 	if plots and it.has("parcelle"):
 		plots.put_plot(id)
+	if farm and it.has("ferme"):
+		farm.put_home(id)
 
 
 func _obstacles(id: String, p: Dictionary, it: Dictionary) -> void:
@@ -348,6 +353,8 @@ func take_away(id: String) -> void:
 		lights.drop(prefix + id)
 	if plots:
 		plots.drop_plot(id)
+	if farm:
+		farm.drop_home(id)
 
 
 func refresh(id: String) -> void:
@@ -380,6 +387,8 @@ func hide_one(id: String, on: bool) -> void:
 		_extra[id].visible = not on
 	if plots:
 		plots.hide_plot(id, on)
+	if farm:
+		farm.hide_home(id, on)
 
 
 func set_lamp(id: String, on: bool) -> void:
@@ -490,6 +499,10 @@ func check(item: String, x: float, z: float, r: float, ignore := "", h := 0.0) -
 			return "Il y a déjà quelque chose ici"
 	if it.has("parcelle") and room == null:
 		var many := Potager.too_many(item) if ignore == "" else ""
+		if many != "":
+			return many
+	if it.has("ferme") and room == null and ignore == "":
+		var many := Ferme.too_many(item)
 		if many != "":
 			return many
 	if room == null and not plat and sup.is_empty():

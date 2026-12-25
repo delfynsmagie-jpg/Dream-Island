@@ -281,11 +281,11 @@ static func counters() -> Dictionary:
 		for id: String in Db.succes:
 			if String(Db.succes[id].mesure).begins_with("stat:"):
 				_counters[String(Db.succes[id].mesure).get_slice(":", 1)] = true
-		for o: Array in Db.objectifs.jour + Db.objectifs.semaine:
+		for o: Array in Db.objectifs.jour + Db.objectifs.semaine + Db.objectifs.niveau:
 			_counters[o[0]] = true
 		for k: String in Missions.LABELS:
 			_counters[k] = true
-		for k: String in ["bois", "roches", "vendus", "achats_boutique", "poses", "roule", "poissons", "achats_port", "achats_couture", "tenues", "insectes", "fouilles", "achats_jardinerie", "nage", "plongees", "semis", "arrosages", "transformes", "recoltes",
+		for k: String in ["compagnons", "gateries", "betes", "calins", "poussins", "oeufs_dores", "accueil_poule", "accueil_mouton", "bois", "roches", "vendus", "achats_boutique", "poses", "roule", "poissons", "achats_port", "achats_couture", "tenues", "insectes", "fouilles", "achats_jardinerie", "nage", "plongees", "semis", "arrosages", "transformes", "recoltes",
 				"achats_atelier", "achats_cafe", "plats", "danses", "parties", "livres", "modelages", "voyages", "trous", "fossiles", "dons", "songes_gagnes", "talks", "picked", "gifts", "demandes", "histoires", "vehicules", "recettes", "fabriques", "objectifs"]:
 			_counters[k] = true
 	return _counters

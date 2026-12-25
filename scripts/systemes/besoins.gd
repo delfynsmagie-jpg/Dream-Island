@@ -121,6 +121,12 @@ static func where(id: String) -> String:
 			return "secoue les sapins"
 		"engrais":
 			return "à la Jardinerie, ou fabrique-le à l'établi"
+		"oeuf":
+			return "au poulailler, chaque matin"
+		"laine":
+			return "tonds un mouton de ta bergerie"
+		"miel":
+			return "à la ruche, surtout s'il y a des fleurs autour"
 		"@fruit":
 			return "secoue les arbres"
 		"@poisson":
@@ -156,7 +162,7 @@ static func where(id: String) -> String:
 		"graine":
 			return "à la Jardinerie, ou dans les buissons" if Jeu.level() >= int(Db.cultures[it.culture].niv) else "Brume en vendra au niveau %d" % int(Db.cultures[it.culture].niv)
 		"meuble":
-			if it.get("cat", "") == "potager":
+			if it.get("cat", "") in ["potager", "ferme"]:
 				return "à la Jardinerie ou à l'établi"
 			return "à l'établi ou à la Boutique"
 	return ""
