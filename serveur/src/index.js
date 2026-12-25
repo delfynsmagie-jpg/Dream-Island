@@ -28,6 +28,8 @@ export default {
 		}
 		if (url.pathname !== "/ville") return new Response("Rien par ici.", { status: 404 });
 		if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("On vient ici depuis le jeu.", { status: 426 });
+		// une page web dit toujours d'où elle vient, le jeu jamais : personne ne passe par un site pour entrer ici
+		if (request.headers.has("Origin")) return new Response("On vient ici depuis le jeu.", { status: 403 });
 		const p = Number(url.searchParams.get("p"));
 		if (!Number.isInteger(p) || p < 1 || p > 9999) return new Response("Quelle version ?", { status: 400 });
 		if (env.OUVERT === "non") return refus(ADIEU.FERME, "ferme");

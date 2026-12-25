@@ -1,4 +1,5 @@
 // Essaie le relais avec de vraies connexions : npx wrangler dev --port 8787, puis node essai/essai.mjs [adresse]
+import http from "node:http";
 const BASE = process.argv[2] ?? "ws://127.0.0.1:8787";
 let ok = 0, ko = 0;
 const dit = (quoi, vrai) => { vrai ? ok++ : ko++; if (!vrai) console.log("ECHEC", quoi); };
@@ -74,5 +75,7 @@ dit(`la bonne cle rend la ville tout de suite (${neuf.fin}, ${revenu.id}, ${reve
 revenu.part();
 const r = await fetch(BASE.replace("ws", "http") + "/"); const j = await r.json(); dit("la page d'accueil repond", r.status === 200 && j.ouvert === true);
 dit("une page web n'entre pas", (await fetch(BASE.replace("ws", "http") + "/ville?p=5")).status === 426);
+const site = await new Promise((r) => { const q = http.get(BASE.replace("ws", "http") + "/ville?p=5", { headers: { Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==", Origin: "https://exemple.fr" } }, (x) => r(x.statusCode)); q.on("upgrade", () => r(101)); q.on("error", () => r(0)); });
+dit(`ni un site (${site})`, site === 403);
 console.log(`RELAIS reussis=${ok} echecs=${ko}`);
 process.exit(ko ? 1 : 0);
