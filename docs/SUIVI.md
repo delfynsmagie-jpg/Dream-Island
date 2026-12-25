@@ -170,6 +170,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | En ville, un jeu trafiqué qui animait la rencontre pouvait changer le niveau, les outils ou les quêtes d'un autre joueur, et faire dire n'importe quoi aux habitants | Trouvé avant toute version publiée, corrigé dans la 0.10 (essai `intrus`) |
 | Le rappel de quête prenait parfois deux à quatre fois trop de hauteur après un changement de texte | Corrigé dans la 0.10 (essai `t_rappel`) |
 | Une bulle de texte pouvait passer derrière le rappel de quête ou les boutons du haut | Corrigé dans la 0.10 (essai `t_bulles`) |
+| À la fête, les bulles des habitants se couvraient ; une nouvelle pouvait cacher la fin du rappel de quête | Corrigé dans la 0.10 : trois conversations lisibles à la fois, jamais l'une sur l'autre, et la nouvelle se place à droite du rappel |
 | Quitter le jeu pendant qu'une île se chargeait laissait un calcul en route | Corrigé dans la 0.10 : il se termine d'abord |
 | Un arbre ou une maison pouvait manquer à l'image quand on le découvrait juste à la distance où sa version simple prend le relais (présent depuis la 0.2) | Corrigé dans la 0.10 : les deux versions se recouvrent (essai `t_deux_versions`) |
 | Environ un visiteur sur dix arrivait invisible : il était entré dans une boutique avant d'avoir planté sa tente (présent dans la 0.9) | Corrigé dans la 0.10 : il attend devant sa tente |

@@ -2857,6 +2857,22 @@ func t_bulles() -> void:
 		var r := Etiquettes.beside(x[0], x[1], [goal, talk], 1600.0)
 		check("bulle degagee (%s)" % r, not r.intersects(goal) and not r.intersects(talk) and r.position.x >= 10.0 and r.end.x <= 1590.0)
 	check("une bulle libre ne bouge pas", Etiquettes.beside(Rect2(600, 300, 300, 70), 700.0, [goal, talk], 1600.0) == Rect2(600, 300, 300, 70))
+	# une foule : jamais l'une sur l'autre, et chacune reste au-dessus de celui qui parle
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for turn in 60:
+		var placed: Array[Rect2] = [goal, talk]
+		var shown := 0
+		for k in 8:
+			var want := Rect2(rng.randf_range(10, 1200), rng.randf_range(100, 420), rng.randf_range(160, 380), rng.randf_range(60, 100))
+			var got := Etiquettes.stack(want, placed, 88.0)
+			if got.size == Vector2.ZERO:
+				continue
+			shown += 1
+			if placed.any(func(o: Rect2) -> bool: return o.intersects(got)) or got.position.y < 88.0 or absf(got.position.x - want.position.x) > 0.1 or got.position.y > want.position.y or want.position.y - got.position.y > Etiquettes.LIFT + 0.1:
+				check("bulle mal rangee : %s pour %s" % [got, want], false)
+			placed.append(got)
+		check("foule %d : au moins trois bulles lisibles (%d)" % [turn, shown], shown >= 3)
 
 
 func t_jeux_amis() -> void:

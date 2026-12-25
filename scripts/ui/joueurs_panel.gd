@@ -2,6 +2,8 @@ class_name JoueursPanel
 extends Panneau
 ## Qui est à Belle-Étoile en ce moment, en plus des habitants : les autres joueurs du même Wi-Fi.
 
+const TALLEST := 640.0
+
 var share: Partage
 
 var _sc: ScrollContainer
@@ -11,7 +13,7 @@ var _seen := ""
 
 
 func _init(s: Partage = null) -> void:
-	super("Les joueurs en ville", Vector2(1040, 640))
+	super("Les joueurs en ville", Vector2(1040, TALLEST))
 	share = s
 
 
@@ -65,8 +67,15 @@ func _layout() -> void:
 	_note.position = Vector2.ZERO
 	_note.size = Vector2(body.size.x, 0)
 	_note.custom_minimum_size = Vector2(body.size.x, 0)
-	var y := maxf(_note.get_combined_minimum_size().y, 70.0) + 14.0
-	_sc.position = Vector2(0, y)
-	_sc.size = Vector2(body.size.x, body.size.y - y)
+	var y := Style.F_TEXTE.get_multiline_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, body.size.x, _note.get_theme_font_size("font_size")).y + 14.0
+	var tall := 0.0
 	for c: Tuile in _rows.get_children():
 		c.custom_minimum_size = Vector2(body.size.x - 14.0, maxf(100.0, c.needed(body.size.x - 14.0)))
+		tall += c.custom_minimum_size.y + 10.0
+	# personne d'autre : la fenêtre se contente de ce qu'elle a à dire
+	var fit := minf(TALLEST, body.position.y + 34.0 + y + tall)
+	if absf(fit - card_size.y) > 1.0:
+		card_size.y = fit
+		super()
+	_sc.position = Vector2(0, y)
+	_sc.size = Vector2(body.size.x, body.size.y - y)

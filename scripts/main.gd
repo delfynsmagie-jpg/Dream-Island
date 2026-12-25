@@ -417,6 +417,7 @@ func _build_ui() -> void:
 	news = Annonce.new()
 	layer.add_child(news)
 	hud.banner = news
+	news.hud = hud
 	box.advanced.connect(_on_advanced)
 	box.line_finished.connect(func() -> void:
 		if talk_with:
