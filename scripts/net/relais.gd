@@ -4,8 +4,13 @@ extends Liaison
 ## téléphones ne se connaissent pas : un petit serveur (dossier « serveur ») leur passe les messages sans les lire ni les
 ## garder. C'est lui qui donne les numéros ; le premier arrivé porte le 1 et anime la ville, comme sur un Wi-Fi.
 
-signal opened(id: int)               ## la ville nous ouvre : 1 l'anime, les autres la suivent
+## Le même fil sert aux parties privées : on ne frappe alors qu'à la porte dont on connaît le code, et le serveur garde l'île pour
+## le moment où plus personne n'est dedans.
+
+signal opened(id: int)               ## la porte s'ouvre : 1 anime, les autres suivent
 signal cut(code: int)                ## plus de fil de ce côté-ci (voir les codes ci-dessous)
+signal kept(rev: int)                ## le serveur a bien rangé l'île (-1 : il n'en a pas voulu)
+signal fetched(b: PackedByteArray)   ## l'île que gardait le serveur, vide s'il n'en a pas
 
 const REPRISE := 4001                ## celui qui animait la ville est parti : chacun revient, le premier prend la suite
 const FERME := 4002                  ## les rencontres par internet sont fermées pour tout le monde
@@ -20,11 +25,14 @@ const DEAF := 11.0                   ## plus rien du serveur : la liaison est co
 const MUTE := 7.0                    ## plus rien de celui qui anime : son téléphone s'est éteint
 const FULL := 20000                  ## octets en attente de départ : on saute les états, le prochain les remplacera
 const BIG := 46000                   ## le serveur raccroche au-delà de 48 Ko
+const PART := 40000                  ## une île à garder part par morceaux de cette taille
 
 static var address := "?"            ## « wss://… » ; vide : les rencontres par internet n'existent pas
 
 static var apart := 0                ## des villes à part, pour les essais : ils ne croisent pas de vrais joueurs
 
+var private := false                 ## vrai : une partie privée ; faux : la grande ville
+var garde := {}                      ## ce que le serveur a en réserve pour cette île : {rev, taille, tour, v, maj}, vide s'il n'a rien
 var ville := ""                      ## nom de la ville où l'on est, pour pouvoir l'éviter
 var sent := 0                        ## messages envoyés depuis le début : le serveur gratuit en accepte beaucoup, pas une infinité
 
@@ -38,6 +46,17 @@ var _asked := 0
 var _delay := 0
 var _pass := ""                      ## clé reçue en arrivant : elle rend sa ville à celui dont le réseau a changé
 var _closing: Array = []             ## lignes qui finissent de raccrocher : [prise, depuis]
+var _room := ""                      ## partie privée : la porte où l'on frappe
+var _parts := {}                     ## l'île que le serveur est en train de nous rendre
+var _parts_n := 0
+
+
+func _init(for_island := false) -> void:
+	private = for_island
+
+
+func far(_id: int) -> bool:
+	return true
 
 
 static func url() -> String:
@@ -54,6 +73,11 @@ static func room() -> int:
 	return int(p[0]) * 1000 + int(p[1]) * 10 + int(p[2]) if p.size() >= 3 else 1
 
 
+static func base() -> String:
+	## L'adresse du serveur, sans « /ville » au bout.
+	return url().trim_suffix("/ville")
+
+
 func active() -> bool:
 	return _w != null
 
@@ -67,16 +91,25 @@ func join(_address: String, _p := 0) -> Error:
 
 
 func knock(avoid: Array = []) -> Error:
-	## Frappe à la porte. La réponse arrive par « opened », ou « cut ».
+	## Frappe à la porte de la ville. La réponse arrive par « opened », ou « cut ».
+	return _call("%s?p=%d" % [url(), room()] + ("&evite=" + ",".join(PackedStringArray(avoid.slice(-8))) if not avoid.is_empty() else ""))
+
+
+func knock_at(room_: String) -> Error:
+	## Frappe à la porte d'une partie privée (voir Salon.room).
+	if room_ != _room:
+		_pass = ""
+	_room = room_
+	return _call("%s/ile?n=%s&p=%d" % [base(), room_, Protocole.NUMERO])
+
+
+func _call(to: String) -> Error:
 	close()
 	if url() == "":
 		return ERR_UNCONFIGURED
 	var w := WebSocketPeer.new()
-	w.inbound_buffer_size = 1 << 17
-	w.outbound_buffer_size = 1 << 17
-	var to := "%s?p=%d" % [url(), room()]
-	if not avoid.is_empty():
-		to += "&evite=" + ",".join(PackedStringArray(avoid.slice(-8)))
+	w.inbound_buffer_size = 1 << 18
+	w.outbound_buffer_size = 1 << 18
 	if _pass != "":
 		to += "&cle=" + _pass.uri_encode()
 	var e := w.connect_to_url(to)
@@ -97,6 +130,8 @@ func close(_why := 0) -> void:
 			_w.close(-1)
 	_w = null
 	_me = 0
+	garde = {}
+	_parts.clear()
 	ville = ""
 	hosting = false
 	_ids.clear()
@@ -158,6 +193,51 @@ func flush() -> void:
 	pass                                 # chaque message part dès qu'il est écrit
 
 
+# --- l'île que garde le serveur ---------------------------------------------------------------------------------------------------
+
+func keep(b: PackedByteArray, tour: int) -> bool:
+	## Celui qui anime confie l'île au serveur. La réponse arrive par « kept ».
+	if not hosting or _w == null or _w.get_ready_state() != WebSocketPeer.STATE_OPEN or b.is_empty():
+		return false
+	var n := ceili(b.size() / float(PART))
+	if n > 250:
+		return false
+	_w.send_text(JSON.stringify({"t": "range", "n": n, "taille": b.size(), "tour": tour, "v": Jeu.VERSION}))
+	for k in n:
+		var m := PackedByteArray([0, k])
+		m.append_array(b.slice(k * PART, (k + 1) * PART))
+		_w.send(m, WebSocketPeer.WRITE_MODE_BINARY)
+	return true
+
+
+func fetch() -> void:
+	## Demande l'île gardée. Elle arrive par « fetched ».
+	_parts.clear()
+	_parts_n = 0
+	if hosting and _w:
+		_w.send_text(JSON.stringify({"t": "donne"}))
+
+
+func forget_kept() -> void:
+	## Le code a changé, ou la partie est effacée : derrière cette porte-ci, il n'y a plus rien.
+	if hosting and _w:
+		_w.send_text(JSON.stringify({"t": "oublie"}))
+
+
+func _hear_part(b: PackedByteArray) -> void:
+	if b.size() < 3 or b[1] == 0 or b[0] >= b[1]:
+		return
+	_parts_n = b[1]
+	_parts[int(b[0])] = b.slice(2)
+	if _parts.size() < _parts_n:
+		return
+	var out := PackedByteArray()
+	for k in _parts_n:
+		out.append_array(_parts.get(k, PackedByteArray()))
+	_parts.clear()
+	fetched.emit(out)
+
+
 func poll() -> void:
 	if _w == null:
 		return
@@ -205,6 +285,9 @@ func _order(t: String, now: int) -> void:
 			hosting = _me == 1
 			ville = Protocole.text(d.get("ville"), 16)
 			_pass = Protocole.text(d.get("cle"), 40)
+			var g := Protocole.dict(d.get("garde"))
+			if not g.is_empty():
+				garde = {"rev": Protocole.num(g.get("rev"), 0, 1 << 40), "taille": Protocole.num(g.get("taille"), 0, 1 << 30), "tour": Protocole.num(g.get("tour"), 0, 1 << 30), "v": Protocole.num(g.get("v"), 0, 9999), "maj": Protocole.num(g.get("maj"), 0, 1 << 50)}
 			_lead_heard = now
 			opened.emit(_me)
 		"arrive":
@@ -219,15 +302,24 @@ func _order(t: String, now: int) -> void:
 				left.emit(id, Protocole.num(d.get("r"), 0, 99))
 		"adieu":
 			_end(Protocole.num(d.get("c"), 0, 9999))
+		"gardee":
+			kept.emit(Protocole.num(d.get("rev"), -1, 1 << 40, -1))
+		"vide":
+			fetched.emit(PackedByteArray())
 
 
 func _hear(b: PackedByteArray, now: int) -> void:
 	## Ce que se disent les téléphones : même vérification que sur un Wi-Fi.
 	var from := 1
 	if hosting:
-		if b.size() < 10:
+		if b.size() < 6:
 			return
 		from = b.decode_u32(0)
+		if from == 0 and private:
+			_hear_part(b.slice(4))       # le serveur lui-même : l'île qu'il gardait
+			return
+		if b.size() < 10:
+			return
 		if not _ids.has(from):
 			return
 		if _too_many(from):

@@ -46,8 +46,18 @@ func in_town() -> bool:
 
 
 func guest() -> bool:
-	## Vrai chez un ami : ses affaires sont à lui.
-	return away() and not dream()
+	## Vrai quand un autre téléphone anime l'île que l'on a sous les yeux.
+	return visite.has("droit")
+
+
+func partner() -> bool:
+	## Vrai dans une partie privée animée par un autre téléphone, avec le droit d'y faire tout ce que l'on fait en solo.
+	return guest() and visite.has("chez") and right() >= 3
+
+
+func own() -> bool:
+	## Vrai quand on fait ici ce que l'on veut : chez soi, ou dans une partie privée. Faux en ville, en voyage, ou en simple visite.
+	return not away() or partner() and not dream()
 
 
 func right() -> int:
@@ -153,7 +163,9 @@ func save_game() -> bool:
 	if not Clock.guided:                 # chez un ami, l'heure affichée est la sienne : on garde celle de chez soi
 		state.hour = Clock.own if Clock.town else Clock.hour
 		state.day = Clock.day
-	var data := JSON.stringify(state)
+	if state.has("salon"):
+		state["vu"] = int(Time.get_unix_time_from_system())
+	var data := JSON.stringify(Salon.whole())      # dans une partie privée, chacun garde l'île entière
 	var txt := JSON.stringify({"data": data, "sum": _sum(data)})
 	if FileAccess.file_exists(path()):
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(path()), ProjectSettings.globalize_path(backup()))
@@ -206,13 +218,20 @@ func erase() -> void:
 	Clock.day = 1
 
 
+func slot_exists(s: String) -> bool:
+	return FileAccess.file_exists(PATH.replace(".json", s + ".json")) or FileAccess.file_exists(BACKUP.replace(".bak", s + ".bak"))
+
+
 func peek(s: String) -> Dictionary:
 	## Regarde une autre partie sans l'ouvrir : {} si elle n'existe pas encore.
 	var was := slot
 	var here := state
 	var has := has_save
 	slot = s
-	var out := {"day": int(state.day), "name": state.name} if load_game() else {}
+	var out := {}
+	if load_game():
+		out = {"day": int(state.day), "name": state.name, "salon": state.get("salon", {}), "vu": int(state.get("vu", 0)), "creatif": state.world.has("creatif"),
+			"ile": String(state.world.get("nom", "")) if String(state.world.get("nom", "")) != "" else "L'île " + Style.de(String(state.get("salon", {}).get("par", state.name)))}
 	slot = was
 	state = here
 	has_save = has
@@ -225,7 +244,7 @@ const GUEST := "_invite"             ## partie de l'invité : son sac et ses pi�
 
 func multi() -> bool:
 	## Vrai dans une partie à plusieurs, que l'on soit chez soi ou invité.
-	return slot in ["_commune", "_creatif"] or slot.begins_with(GUEST)
+	return slot in ["_commune", "_creatif"] or slot.begins_with(GUEST) or slot.begins_with(Salon.PREFIXE)
 
 
 func fresh(nom: String, look: Dictionary) -> void:
@@ -263,6 +282,34 @@ func be_guest(creatif: bool) -> void:
 		if guest_copy:
 			state = mine
 	state.name = nom
+	for f in ["rencontre_aubin", "tutoriel"]:
+		state.flags[f] = true
+	inventory_changed.emit()
+	songes_changed.emit(int(state.songes), 0)
+
+
+func join_salon(id: String, creatif: bool) -> void:
+	## On entre dans une partie privée animée par un autre : on y retrouve son sac et ses piécettes de la dernière fois. Le solo reste
+	## où il en est. La toute première partie rejointe reprend les affaires que l'on avait chez les amis avant les parties privées.
+	var nom: String = state.name
+	var look: Dictionary = state.look
+	var to := Salon.slot_of(id)
+	if slot == to and has_save and state.get("salon", {}).get("id", "") == id:
+		return                           # on n'en était pas parti
+	Salon.make_room()
+	slot = to
+	has_save = load_game()
+	if not has_save:
+		var old := GUEST + ("_creatif" if creatif else "")
+		if slot_exists(old):
+			slot = old
+			has_save = load_game()
+			slot = to
+			if has_save and save_game():
+				drop_slot(old)           # rangé sous son nouveau nom : l'ancien fichier ne sert plus
+		if not has_save:
+			fresh(nom, look)
+			state.name = nom
 	for f in ["rencontre_aubin", "tutoriel"]:
 		state.flags[f] = true
 	inventory_changed.emit()
@@ -749,6 +796,7 @@ func quest(q: String) -> String:
 
 func set_quest(q: String, step: String) -> void:
 	state.quests[q] = step
+	exploit.emit("q", q, (Avancee.ETAPES.get(q, []) as Array).find(step))
 	flag_changed.emit("quest:" + q)
 
 

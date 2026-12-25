@@ -22,6 +22,11 @@ func active() -> bool:
 	return _c != null
 
 
+func far(_id: int) -> bool:
+	## Vrai si ce joueur est au bout d'internet : les nouvelles vont et viennent moins vite.
+	return false
+
+
 func host(from := Protocole.PORT, room := Protocole.JOUEURS + 3) -> Error:
 	## Ouvre l'île. Si la porte est prise par un autre jeu, on essaie les suivantes.
 	close()

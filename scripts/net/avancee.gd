@@ -169,9 +169,27 @@ static func _list(l: Array, k: String, v: Variant, good: bool) -> void:
 		l.append(k)
 
 
-static func accept(f: Dictionary, list: Array) -> int:
+static func accept(f: Dictionary, list: Array, away := false) -> int:
 	## Côté hôte : ce qu'un ami vient de réussir ici. On vérifie, puis l'île s'en souvient. Renvoie combien ont compté.
+	## « away » : il raconte tout ce qu'il a fait loin de l'île (la ville, un voyage) : une seule fois par arrivée, et jusqu'à trois niveaux.
 	var ok := 0
+	if away:
+		if f.get("raconte", false):
+			return 0
+		f["raconte"] = true
+		var left := Jeu.cost(Jeu.level()) * 3
+		for x: Variant in list.slice(0, 900):
+			if not x is Array or x.size() != 3 or not x[0] is String or not x[1] is String or not (x[2] is int or x[2] is float):
+				continue
+			if x[0] == "e":
+				var give := clampi(int(x[2]), 0, left)
+				left -= give
+				if give > 0:
+					Jeu.gain(give)
+					ok += 1
+			elif _one(f, x[0], x[1], int(x[2])):
+				ok += 1
+		return ok
 	var now := Time.get_ticks_msec()
 	if now > int(f.get("ex_fin", 0)):
 		f["ex_fin"] = now + 60000
@@ -242,9 +260,23 @@ static func _one(f: Dictionary, genre: String, k: String, n: int) -> bool:
 			Jeu.inventory_changed.emit()
 		"m":
 			return _mission(k, n)
+		"q":
+			# l'histoire de l'île avance, jamais elle ne recule
+			var steps: Array = ETAPES.get(k, [])
+			if n < 0 or n >= steps.size() or n <= steps.find(Jeu.quest(k)):
+				return false
+			Jeu.state.quests[k] = steps[n]
+			Jeu.flag_changed.emit("quest:" + k)
+		"z":
+			if not Db.evenements.has(k):
+				return false
+			s.calendrier.get_or_add("reussies", {})[k] = Clock.day
 		_:
 			return false
 	return true
+
+
+const ETAPES := {"pierre": ["", "coquillages", "pomme", "toucher", "reveillee", "finie"]}      ## les histoires de l'île, dans l'ordre
 
 
 static func _mission(id: String, n: int) -> bool:
