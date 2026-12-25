@@ -103,6 +103,8 @@ func pause(s: float) -> void:
 
 
 func shot(n: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return                               # sans écran, on ne garde que les vérifications : bien plus rapide
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
 	im.convert(Image.FORMAT_RGB8)
@@ -292,6 +294,8 @@ func catch_up(v: Villager) -> void:
 			if await wait(ready, 0.6):
 				return
 		main.player.go_to(v.pos2() + (main.player.pos2() - v.pos2()).normalized() * 0.9)
+		if k % 10 == 9:
+			log_line("poursuite %d : joueur %s (chemin %d), %s %s mode %d, chemin %d, occupation %s, roule %s, action %s" % [k, main.player.pos2().round(), main.player.path.size(), v.id, v.pos2().snapped(Vector2.ONE * 0.1), v.mode, v._path.size(), str(v._spot).left(90), v.get("ride") if "ride" in v else "", main.current.kind if main.current else "rien"])
 		await wait(func(): return main.player.pos2().distance_to(v.pos2()) < 1.45 or main.player.path.is_empty(), 1.2)
 	log_line("%s ne se laisse pas rejoindre (%.1f m)" % [v.id, main.player.pos2().distance_to(v.pos2())])
 
@@ -1446,7 +1450,7 @@ func e_direct() -> void:
 func e_vitrine() -> void:
 	Vitrine.prepare()
 	await _start_state()
-	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 20 and main.folk.all.size() == 16)
+	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 21 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
 
@@ -1770,7 +1774,8 @@ func e_villageois() -> void:
 func meet_villager(v: Voisin, picks: Array = [], through := true) -> void:
 	await catch_up(v)
 	await act()
-	await wait(func(): return main.box.is_open(), 5.0)
+	if not await wait(func(): return main.box.is_open(), 5.0):
+		log_line("%s n'a pas repondu : %s, %.1f m, visible %s, bouton « %s »" % [v.id, v.mode, main.player.pos2().distance_to(v.pos2()), v.visible, main.hud._act_text.text])
 	var said := await talk_through(picks, 40 if through else 14)
 	log_line("dialogue : %s" % " / ".join(said))
 

@@ -86,6 +86,19 @@ func place_for_hour() -> void:
 		_begin_activity()
 
 
+func force_near(p: Vector2, face: Vector2) -> void:
+	## Le voilà, bien visible, à cet endroit : s'il était entré quelque part, il en est ressorti.
+	if away and not in_room:
+		chez = ""
+		_stay = 0.0
+		_appear()
+	_next = {}
+	_tour.clear()
+	_leave_seat()
+	step_off()
+	super(p, face)
+
+
 func _vanish() -> void:
 	away = true
 	visible = false

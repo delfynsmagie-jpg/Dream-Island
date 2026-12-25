@@ -977,6 +977,8 @@ func _find_interaction() -> void:
 		i = _stand_interaction()
 	elif not _busy:
 		i = _spots().best(player.global_position, player.dir)
+		if i == null and current and current.enabled and current.kind == "habitant" and Vector2(current.pos.x, current.pos.z).distance_to(player.pos2()) < current.radius + 0.9:
+			i = current                  # il marche : « Parler » ne s'efface pas sous le doigt au moment où on le touche
 	if i != current or (i and i.kind == "habitant"):
 		current = i
 		if i:
