@@ -48,12 +48,23 @@ lancer() {
 
 photo() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
+degager() {
+  # Sur une machine lente, l'accueil d'Android peut cesser de répondre : sa fenêtre d'alerte recouvre tout, on ferme l'accueil.
+  local qui
+  qui=$(adb shell dumpsys window windows 2>/dev/null | grep -oE "Application Not Responding: [A-Za-z0-9._]+" | head -1 | sed 's/.*: //')
+  [ -n "$qui" ] || return 0
+  case "$qui" in com.delfynsmagie*) note "le jeu lui-même ne répond plus"; return 0 ;; esac
+  note "« $qui » ne répond plus sur cet Android virtuel : fermé"
+  adb shell am force-stop "$qui"
+}
+
 # attend un écran riche : un écran uni ou le chargement donnent une image bien plus légère
 attendre_image() { # nom, poids minimal en octets, durée maximale en secondes
   local debut=$SECONDS
   while [ $((SECONDS - debut)) -lt "$3" ]; do
     photo "$1"
     if [ "$(stat -c%s "$OUT/$1.png")" -gt "$2" ]; then note "$1 : affiché après $((SECONDS - debut)) s"; return 0; fi
+    degager
     sleep 4
   done
   rate "$1 : rien ne s'affiche après $3 s"
@@ -69,6 +80,7 @@ vraie_appli() {
   photo vraie_1_chargement
   attendre_image vraie_2_titre 700000 420
   # de vrais touchers : le multijoueur local, retour, puis « Nouvelle partie »
+  degager
   adb shell input tap 480 550
   sleep 8
   photo vraie_3_multijoueur
@@ -116,16 +128,6 @@ PY
 )
   [ -n "$ou" ] || return 1
   adb shell input tap $ou
-}
-
-degager() {
-  # Sur une machine lente, l'accueil d'Android peut cesser de répondre : sa fenêtre d'alerte recouvre tout, on ferme l'accueil.
-  local qui
-  qui=$(adb shell dumpsys window windows 2>/dev/null | grep -oE "Application Not Responding: [A-Za-z0-9._]+" | head -1 | sed 's/.*: //')
-  [ -n "$qui" ] || return 0
-  case "$qui" in com.delfynsmagie*) note "le jeu lui-même ne répond plus"; return 0 ;; esac
-  note "« $qui » ne répond plus sur cet Android virtuel : fermé"
-  adb shell am force-stop "$qui"
 }
 
 FENETRES=0
