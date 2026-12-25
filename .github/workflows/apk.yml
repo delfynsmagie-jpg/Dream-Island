@@ -84,6 +84,16 @@ jobs:
       - name: Tests unitaires
         run: timeout 900 godot --headless res://tests/unites.tscn
 
+      # une partie de la 0.3, de la 0.4, de la 0.8 et de la 0.9.1 : le niveau reste et rien ne se perd
+      - name: Anciennes parties
+        run: |
+          for v in 3 4 5 6; do
+            XDG_DATA_HOME=/tmp/ancienne_$v timeout 300 godot --headless --fixed-fps 20 res://tests/reprise.tscn -- fichier=$PWD/tests/anciennes/v$v.json > /tmp/ancienne_$v.txt 2>&1 || true
+            grep -E "REPRISE|ECHEC|SCRIPT ERROR" /tmp/ancienne_$v.txt || true
+            grep -q "^REPRISE .*echecs=0" /tmp/ancienne_$v.txt
+            if grep -q "SCRIPT ERROR" /tmp/ancienne_$v.txt; then exit 1; fi
+          done
+
       - name: Fabriquer l'APK
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/outils_android/cle_de_test.keystore

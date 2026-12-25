@@ -113,7 +113,12 @@ func _still(tag: String) -> void:
 	for id: String in w.batiments:
 		seen += 1
 		var why: String = main.batiments.check(w.batiments[id].b, w.batiments[id].x, w.batiments[id].z, w.batiments[id].r, id)
-		if why != "" and id not in ["maison", "kiosque"]:      # le plancher du kiosque compte comme un sol : il se gêne lui-même
+		var b: Dictionary = w.batiments[id]
+		if b.b in Village.A_L_EAU:
+			# les deux ports sont bâtis au-dessus de l'eau : c'est leur plancher qui doit être au sec
+			if main.walk.height(main.batiments.threshold(id).x, main.batiments.threshold(id).y) < 0.5:
+				say("%s bâtiment %s : le seuil est au ras de l'eau" % [tag, id])
+		elif why != "" and id not in ["maison", "kiosque"]:      # le plancher du kiosque compte comme un sol : il se gêne lui-même
 			say("%s bâtiment %s : %s" % [tag, id, why])
 		var t := main.batiments.threshold(id)
 		var way := main.walk.find_path(Main.START, t)
