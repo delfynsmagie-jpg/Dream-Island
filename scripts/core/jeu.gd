@@ -133,10 +133,14 @@ func backup() -> String:
 
 
 func load_game() -> bool:
-	for p in [path(), backup()]:
-		if not FileAccess.file_exists(p):
+	for p in ["", path(), backup()]:
+		var raw := ""
+		if p == "":
+			raw = Navigateur.kept(path())      # dans un navigateur, cette copie-ci est toujours la plus fraîche
+		elif FileAccess.file_exists(p):
+			raw = FileAccess.get_file_as_string(p)
+		if raw == "":
 			continue
-		var raw := FileAccess.get_file_as_string(p)
 		var box = JSON.parse_string(raw)
 		if box is Dictionary and box.has("data") and box.get("sum", "") == _sum(box.data):
 			var d = JSON.parse_string(box.data)
@@ -163,6 +167,7 @@ func save_game() -> bool:
 		return false
 	f.store_string(txt)
 	f.close()
+	Navigateur.keep(path(), txt)
 	has_save = true
 	return true
 
@@ -189,6 +194,7 @@ func import_bytes(b: PackedByteArray) -> String:
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(path()), ProjectSettings.globalize_path(backup()))
 	if not Fichiers.write(path(), b):
 		return "Le téléphone n'a plus de place"
+	Navigateur.keep(path(), b.get_string_from_utf8())
 	has_save = load_game()
 	if has_save:
 		Clock.day = int(state.day)
@@ -197,6 +203,7 @@ func import_bytes(b: PackedByteArray) -> String:
 
 
 func erase() -> void:
+	Navigateur.forget(path())
 	for p in [path(), backup()]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
@@ -273,6 +280,7 @@ func drop_slot(s: String) -> void:
 	## Efface une partie à plusieurs, et elle seule. Jamais le solo.
 	if s == "" or s == slot:
 		return
+	Navigateur.forget(PATH.replace(".json", s + ".json"))
 	for p in [PATH.replace(".json", s + ".json"), BACKUP.replace(".bak", s + ".bak")]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

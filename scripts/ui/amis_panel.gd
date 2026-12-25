@@ -122,6 +122,12 @@ func _page_accueil() -> void:
 			share.main.create_for("rejoindre")
 		else:
 			go("rejoindre"))
+	if Navigateur.on():
+		# un navigateur n'a pas le droit de parler aux téléphones voisins : on se retrouve par internet, à Belle-Étoile
+		for k in 2:
+			(_page.get_node("Grande%d" % k) as Tuile).on = false
+		_text("Dans un navigateur, les téléphones voisins ne se voient pas : les parties privées se jouent pour l'instant avec l'appli Android. Au niveau 15, prends le paquebot : à Belle-Étoile, on se retrouve par internet.", Vector2(20, 250), w - 40, 24, Style.NUIT_DOUX, true).name = "Aide"
+		return
 	_text(_error if _error != "" else ("Pour commencer, tu créeras ton personnage : c'est lui que tes amis verront." if not _ready_to_play() else HELP), Vector2(20, 250), w - 40, 24, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX, true).name = "Aide"
 	_error = ""
 	if not Settings.get_v("amis").is_empty():

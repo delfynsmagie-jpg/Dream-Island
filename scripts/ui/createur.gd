@@ -391,7 +391,7 @@ func _process(delta: float) -> void:
 	if _name:
 		# le clavier d'Android couvre le bas de l'écran : le prénom remonte au-dessus
 		var y := _name_y
-		var kb := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+		var kb := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) and not Navigateur.on() else 0
 		if _name.has_focus() and kb > 0:
 			y = minf(y, size.y - kb * size.y / maxf(1.0, DisplayServer.window_get_size().y) - _name.size.y - 14.0)
 		_name.position.y = lerpf(_name.position.y, maxf(8.0, y), 1.0 - exp(-delta * 14.0))

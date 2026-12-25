@@ -105,6 +105,7 @@ func _ready() -> void:
 	add_child(voile)
 	voile.loading(0.02)
 	await _frames(2)
+	Navigateur.start(self)
 	await _build()
 	if OS.has_feature("editor") or OS.is_debug_build():
 		print("CONSTRUCTION ", build_ms)
