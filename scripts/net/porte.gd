@@ -146,12 +146,17 @@ func enter(p: Dictionary) -> String:
 			card = {"slot": known, "id": Jeu.peek(known).salon.id, "code": card.code}
 	busy = true
 	_stop = false
+	var from := Jeu.slot
+	if String(card.get("slot", "")) != "" and Jeu.slot_exists(card.slot):
+		Jeu.use_slot(card.slot)          # on s'y présente avec le prénom et la tenue que l'on y a
 	var why := await _enter(card)
 	busy = false
 	scout.stop()
 	if why != "":
 		share.tress.close()
 		share.use(share.wifi)
+		if Jeu.slot != from:
+			Jeu.use_slot(from)
 	return why
 
 
@@ -219,7 +224,9 @@ func _open(p: Dictionary, garde: Dictionary) -> String:
 		if Salon.mask(Settings.me()) in Salon.clean_card(got.salon).bannis:
 			return Protocole.RAISONS[Protocole.Raison.BLOQUE]
 		p["slot"] = Salon.slot_of(id)
-	if not Jeu.slot_exists(p.slot):
+	if Jeu.slot == p.slot and Jeu.has_save:
+		pass
+	elif not Jeu.slot_exists(p.slot):
 		Jeu.join_salon(String(Salon.clean_card(got.salon).id), bool(got.etat.world.get("creatif", 0)))
 	else:
 		Jeu.use_slot(p.slot)

@@ -43,7 +43,7 @@ func _ready() -> void:
 	Settings.set_v("shadows", false)
 	Settings.set_v("quality_auto", false)
 	Jeu.guest_copy = scene not in ["avancee", "creatif", "commune"]
-	for s: String in ["_commune", "_creatif", "_invite", "_invite_creatif"]:
+	for s: String in ["_commune", "_creatif", "_invite", "_invite_creatif"] + Salon.slots():
 		Jeu.drop_slot(s)
 	_t0 = Time.get_ticks_msec()
 	main = load("res://scenes/main.tscn").instantiate()
@@ -3603,3 +3603,146 @@ func ami_betes() -> void:
 	await compare("betes")
 	main.share.go_back()
 	flag("parti")
+
+
+# --- une partie privée : tout le monde y fait tout, et elle ne s'éteint jamais ----------------------------------------------------------
+
+func hote_prive() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(16)
+	Jeu.state.day = 6
+	Jeu.state.hour = 17.0
+	Jeu.state.songes = 3000
+	Jeu.state.reserve["bois"] = 40
+	var who: String = Residents.ids().filter(func(w: String) -> bool: return not Citadins.is_one(w))[0]
+	Jeu.state.habitants[who] = {"etat": "tente", "jour": 6, "tente": Residents.TENT}
+	Jeu.state["visiteurs"] = {"qui": who, "jour": 6, "prochain": 13, "vus": {who: 6}}
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	await check("un code de six signes (%s)" % main.share.code, main.share.code.length() == Salon.LONG and Salon.tidy_code(main.share.code) == main.share.code)
+	await check("c'est ma partie", Salon.on() and Salon.boss())
+	flag("code", "%s|%d|%s" % [main.share.code, main.share.link.port, who])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("a_fait")
+	await check("le projet vote par l'ami", Mairie.has("bancs"))
+	await check("la maison s'agrandit : c'est lui qui l'a demande", int(Jeu.monde.maison.niveau) == 2)
+	await check("le visiteur reste, grace a lui", Residents.invited(who))
+	await check("il a baptise l'ile", Jeu.monde.nom == "Les Deux Vagues")
+	await check("l'arbre abattu l'est ici aussi", not Jeu.monde.arbres.has(await until("arbre")))
+	await check("la reserve est commune (%d bois)" % Jeu.stored("bois"), Jeu.stored("bois") == 30)
+	# il se couche, je dis oui
+	flag("dors")
+	await must("on me demande si je dors aussi", await real_wait(func(): return main.panel is Question and main.panel.heading == "On dort aussi ?", 20.0))
+	await shot("on_dort_aussi")
+	await press_text("Oui, bonne nuit")
+	await check("la nuit est passee pour tous", await real_wait(func(): return Clock.day == 7 and playing(), 30.0))
+	await check("il est sept heures (%s)" % Clock.label(), absf(Clock.hour - 7.0) < 0.6)
+	flag("reveil", str(Clock.day))
+	# il recommence, je dis non
+	await until("encore")
+	await must("il redemande", await real_wait(func(): return main.panel is Question and main.panel.heading == "On dort aussi ?", 20.0))
+	await press_text("Pas maintenant")
+	await until("refus_vu")
+	await check("personne n'a dormi", Clock.day == 7)
+	# mon téléphone s'éteint d'un coup
+	main.save()
+	var kept := main.share.code
+	var purse := int(Jeu.state.songes)
+	main.share.set_process(false)
+	main.share.search.stop()             # un téléphone éteint libère ses portes
+	main.share.gate.scout.stop()
+	flag("eteint")
+	await until("a_la_suite", 120.0)
+	# je le rallume : j'y retourne depuis le titre
+	main.share.tress.close()
+	main.share.role = ""
+	main.share.stage = ""
+	main.share.set_process(true)
+	main.share.hang_up()
+	await main._back_to_title()
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 30.0)
+	await press_text("Multijoueur")
+	await pause(0.5)
+	await press_text("Mes parties privées")
+	await pause(0.5)
+	await shot("mes_parties")
+	await tap_tile("_commune")
+	await pause(3.0)
+	log_line("porte : occupee=%s role=%s etape=%s trouvees=%s vue=%s erreur=%s signe=%s cle=%s mode=%s" % [main.share.gate.busy, main.share.role, main.share.stage, main.share.gate.scout.found, main.layer.get_children().filter(func(n): return n is AmisPanel).map(func(n): return n.view), main.share.refused_why, Salon.sign(String(Jeu.peek("_commune").salon.id)), main.share._key, main.mode])
+	await must("je retrouve ma partie, animee par lui", await real_wait(func(): return main.share.stage == "joue" and playing(), 60.0))
+	await check("invite chez moi, avec tous les droits", Jeu.partner() and Salon.boss() and main.share.role == "ami")
+	await check("ce qu'il a fait sans moi est la", Jeu.monde.nom == "Sans Mika")
+	await check("mes piecettes n'ont pas bouge (%d, %d)" % [purse, int(Jeu.state.songes)], int(Jeu.state.songes) == purse)
+	await check("le code est le meme", String(Salon.card().code) == kept)
+	flag("de_retour")
+	# il s'en va poliment : je reprends la suite
+	await until("parti")
+	for k in 1:
+		await pause(1.0)
+		log_line("suite : occupee=%s role=%s etape=%s liaison=%s mode=%s occupe=%s" % [main.share.gate.busy, main.share.role, main.share.stage, main.share.link.active(), main.mode, main._busy])
+	await check("je reprends la suite", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 60.0))
+	await check("l'ile est intacte", Jeu.monde.nom == "Sans Mika" and int(Jeu.monde.maison.niveau) == 2 and Clock.day == 7)
+	main.save()
+	await check("et je peux toujours changer le code", await main.share.orders.ask("code", [Salon.fresh_code()]) and String(Salon.card().code) != kept)
+
+
+func ami_prive() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Jeu.state.songes = 40
+	Jeu.save_game()
+	Jeu.has_save = true
+	var c := (await until("code", 200.0)).split("|")
+	var why := await main.share.gate.enter({"code": c[0]})
+	await must("la porte s'ouvre avec le code seul (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await check("ici, je peux tout faire", Jeu.partner() and Jeu.own() and not Salon.boss())
+	Jeu.state.songes = 9000
+	await check("je vote un projet", await Mairie.launch("bancs", main.share))
+	await check("pas deux fois", not await Mairie.launch("bancs", main.share))
+	await check("je le paie (%d)" % int(Jeu.state.songes), int(Jeu.state.songes) == 9000 - 500)
+	await check("j'agrandis la maison", await main.share.orders.ask("travaux", [2]))
+	await check("les travaux se voient chez moi", await real_wait(func(): return not Ouvrages.current().is_empty(), 6.0))
+	await check("je paie pour finir tout de suite", await Ouvrages.rush("maison", main.share))
+	await check("la maison est prete", await real_wait(func(): return int(Jeu.monde.maison.niveau) == 2, 8.0))
+	await check("j'invite le visiteur", await main.share.orders.ask("reste", [c[2]]))
+	await check("je baptise l'ile", await main.share.orders.ask("nom", ["Les Deux Vagues"]))
+	await check("seul le createur change le code", not await main.share.orders.ask("code", [Salon.fresh_code()]))
+	await check("le bois de la reserve est a tous", Jeu.stored("bois") == 40 and Jeu.use("bois", 10))
+	var tree: String = main.nature.trees.keys()[0]
+	Jeu.state.outils.append("hache") if not Jeu.has_tool("hache") else null
+	var at: Vector3 = main.nature.trees[tree].global_position
+	main.player.teleport(main.walk.nearest_free(Vector2(at.x + 1.2, at.z)))
+	await main.wood.fell(tree)
+	await check("l'arbre est tombe, il reste la souche", not Jeu.monde.arbres.has(tree) and await real_wait(func(): return Jeu.monde.poses.values().any(func(o: Dictionary) -> bool: return o.i == "tabouret_souche"), 5.0))
+	flag("arbre", tree)
+	await pause(1.0)
+	flag("a_fait")
+	await until("dors")
+	await check("je me couche", await main.share.orders.ask("dodo", [7.0]))
+	await check("j'attends les autres", await real_wait(func(): return main.panel is Question and main.panel.heading == "On s'endort…", 6.0))
+	var day := int(await until("reveil", 60.0))
+	await check("je me reveille avec lui, jour %d" % Clock.day, await real_wait(func(): return playing() and Clock.day == day, 20.0))
+	await pause(1.0)
+	flag("encore")
+	await main.share.orders.ask("dodo", [19.0])
+	await check("il n'a pas sommeil : la question se referme", await real_wait(func(): return main.share.night.until < 0.0 and not (main.panel is Question), 30.0))
+	flag("refus_vu")
+	await until("eteint")
+	await must("je prends la suite", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 90.0))
+	await check("l'ile entiere est chez moi", Mairie.has("bancs") and Residents.invited(c[2]) and Jeu.monde.nom == "Les Deux Vagues" and Clock.day == day)
+	await check("mes affaires aussi", int(Jeu.state.songes) < 9000 and Jeu.state.name == "Zoé")
+	await check("le meme code", main.share.code == c[0])
+	await main.share.orders.ask("nom", ["Sans Mika"])
+	flag("a_la_suite")
+	await must("il revient", await real_wait(func(): return main.share.company(), 90.0))
+	await until("de_retour")
+	await pause(1.0)
+	main.save()
+	await main._back_to_title()
+	flag("parti")
+	await check("je suis rentre au titre", main.mode == Main.Mode.TITRE and Jeu.slot == "")
+	await check("ma partie solo n'a pas bouge", int(Jeu.state.songes) == 40)
+	await check("la partie privee est dans ma liste", Salon.mine().size() == 1 and Salon.mine()[0].ile == "Sans Mika")
+	await until("fini_hote1", 90.0)

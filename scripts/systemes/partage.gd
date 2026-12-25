@@ -662,11 +662,11 @@ func _on_left(id: int, why: int) -> void:
 		else:
 			town.refused(why)
 		return
-	if link == tress and (why == 0 or why in [Protocole.Raison.PERDUE, Protocole.Raison.RELAIS]):
+	if link == tress and (why == 0 or why in [Protocole.Raison.PERDUE, Protocole.Raison.RELAIS, Protocole.Raison.FERMEE]):
 		if stage == "ile":
 			_broken = Protocole.Raison.PERDUE
 		elif stage == "joue":
-			gate.lost(why == Protocole.Raison.RELAIS)
+			gate.lost(why in [Protocole.Raison.RELAIS, Protocole.Raison.FERMEE])      # une partie privée ne ferme pas : quelqu'un prend la suite
 		elif by_web():
 			_go_home(Protocole.Raison.PERDUE)
 		else:
