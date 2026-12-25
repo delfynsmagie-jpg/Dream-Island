@@ -2957,6 +2957,41 @@ func ami_intrus() -> void:
 
 # --- par internet : relais=ws://127.0.0.1:8787/ville (le petit serveur du dossier « serveur ») -----------------------------------------
 
+func _stroll(there: Vector2) -> void:
+	## Marcher tout droit, s'arrêter, repartir.
+	for p: Vector2 in [there, there + Vector2(-9.0, 0.0), there]:
+		main.player.go_to(p)
+		await real_wait(func(): return main.player.pos2().distance_to(p) < 0.5, 9.0)
+		await pause(1.4)
+
+
+func _watch_stroll(nom: String, until_: String) -> void:
+	## Vu d'ici, il avance sans bond ni surplace : [plus grand pas en une image, images à l'arrêt au milieu d'une marche].
+	var a := _see(nom)
+	var last := a.pos2()
+	var worst := 0.0
+	var stuck := 0
+	var still := 0
+	var steps := 0
+	var before := Time.get_ticks_usec()
+	while not FileAccess.file_exists("%s/%s.flag" % [common, until_]) and _see(nom) != null:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		var dt := maxf((now - before) / 1000000.0, 0.02)
+		before = now
+		var d := a.pos2().distance_to(last)
+		last = a.pos2()
+		worst = maxf(worst, d / dt)
+		if d > 0.004:
+			steps += 1
+			if still > 0 and still < 12:
+				stuck += still
+			still = 0
+		else:
+			still += 1
+	await check("%s marche sans a-coups : %.1f m/s au plus vite, %d images figees sur %d" % [nom, worst, stuck, steps], steps > 60 and worst < 9.0 and stuck < steps * 0.12)
+
+
 func hote_internet() -> void:
 	## Mika anime la ville. Sa liaison casse sans prévenir ; puis le serveur ne répond plus du tout.
 	await _in_town("Mika", {"skin": 3, "hair": 5})
@@ -2975,6 +3010,15 @@ func hote_internet() -> void:
 	var each := (s.web.sent - n) * 1000.0 / (Time.get_ticks_msec() - t)
 	await check("celui qui anime reste raisonnable : %.1f envois par seconde" % each, each < 7.5)
 	await check("le delai est mesure (%d ms)" % s.link.delay_of(2), s.link.delay_of(2) < 2000)
+	# chacun regarde marcher l'autre
+	flag("a_regarde")
+	await _watch_stroll("Zoé", "b_a_marche")
+	main.player.teleport(Vector2(6.0, 24.0), Vector2(0, -1))
+	await pause(1.0)
+	flag("a_marche")
+	await _stroll(Vector2(6.0, 24.0))
+	flag("a_a_marche")
+	await until("b_a_vu")
 	# le fil casse : le serveur n'en sait rien, Zoé non plus
 	var ghost := s.web._w
 	s.web._w = WebSocketPeer.new()
@@ -3012,7 +3056,15 @@ func ami_internet() -> void:
 	var n := s.web.sent
 	await pause(4.0)
 	await check("immobile, on ne repete pas (%d envois en 4 s)" % (s.web.sent - n), s.web.sent - n <= 8)
+	main.player.teleport(Vector2(6.0, 26.0), Vector2(0, -1))
 	flag("b_pret")
+	await until("a_regarde")
+	await pause(1.0)
+	await _stroll(Vector2(6.0, 26.0))
+	flag("b_a_marche")
+	await until("a_marche")
+	await _watch_stroll("Mika", "a_a_marche")
+	flag("b_a_vu")
 	await until("casse")
 	await check("Zoe s'en apercoit aussi", await real_wait(func(): return s.stage != "joue", 14.0))
 	await check("on se retrouve tout seuls", await real_wait(func(): return s.players() == 2 and s.by_web() and _see("Mika") != null, 30.0))

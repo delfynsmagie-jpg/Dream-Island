@@ -14,7 +14,7 @@ func pose() -> String:
 	return _state.get("pose", "idle")
 
 
-func push(s: Dictionary) -> void:
+func push(s: Dictionary, ago := 0.0) -> void:
 	if s.is_empty():
 		return
 	var p: Vector3 = s.p
@@ -23,7 +23,7 @@ func push(s: Dictionary) -> void:
 		if not in_room:
 			global_position = p
 			rotation.y = s.a
-	_buf.append([_now, p, s.a])
+	_buf.append([maxf(_now - ago, float(_buf[-1][0]) + 0.001 if not _buf.is_empty() else 0.0), p, s.a])
 	if _buf.size() > 10:
 		_buf.pop_front()
 	_state = s

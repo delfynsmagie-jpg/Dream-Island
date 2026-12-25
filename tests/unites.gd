@@ -2799,6 +2799,29 @@ func t_recherche() -> void:
 	f.stop()
 
 
+func t_cadence() -> void:
+	## Des états partis toutes les 200 ms, arrivés n'importe quand : chacun retrouve sa place.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var c := Cadence.new()
+	var worst := 0.0
+	var before := 0.0
+	var base := INF
+	for k in 900:
+		var sent := k * 0.2
+		var got := maxf(before, sent + 0.08 + rng.randf() * 0.25)      # l'ordre est gardé
+		before = got
+		var ago := c.late((60000 + k * 200) & 0xFFFF, got + 1234.5)
+		if k > 40:
+			base = minf(base, got - ago - sent)
+			worst = maxf(worst, absf(got - ago - sent - base))
+	check("les a-coups sont effaces (%.3f s d'ecart au pire)" % worst, worst < 0.06)
+	check("le meme etat ne compte qu'une fois", c.late((60000 + 899 * 200) & 0xFFFF, before + 1235.0) == -1.0)
+	check("un plus vieux non plus", c.late((60000 + 890 * 200) & 0xFFFF, before + 1235.0) == -1.0)
+	var back := c.late((60000 + 899 * 200 + 4000) & 0xFFFF, before + 1234.5 + 300.0)
+	check("apres une longue coupure, on repart de maintenant", back == 0.0 and c.late((60000 + 899 * 200 + 4200) & 0xFFFF, before + 1234.5 + 300.2) < 0.05)
+
+
 func t_relais() -> void:
 	## Le fil par internet, contre un faux serveur qui parle comme le vrai (dossier « serveur »).
 	var was := Relais.address

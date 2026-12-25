@@ -41,6 +41,8 @@ var _soon := false                   ## une différence attend : on regarde tout
 var _state_t := 0.0
 var _beat := 0
 var _told := {}                      ## derniers états envoyés : sorte -> [octets, instant]
+var _same := PackedByteArray()       ## ce que disait le dernier « _everyone », sans les heures
+var _rhythm := Cadence.new()         ## côté ami : à-coups de ce qui vient de l'hôte
 var _nonce := {}
 var _wrong := {}                     ## adresse -> [essais, jusqu'à quand]
 var _call := {}                      ## côté ami : {adresse, port, code, t}
@@ -198,6 +200,8 @@ func use(l: Liaison) -> void:
 	## peu plus lointain, pour que tout le monde continue de marcher sans à-coups.
 	link = l
 	Ami.late = 0.45 if l == web else 0.14
+	Ami.calm = WEB_EVERY if l == web else 0.0
+	_rhythm = Cadence.new()
 	Figurant.late = 0.80 if l == web else 0.30
 	_told.clear()
 
@@ -253,7 +257,7 @@ func _host_frame(delta: float) -> void:
 		_state_t = WEB_EVERY if by_web() else STATE_EVERY
 		_beat += 1
 		var b := _everyone()
-		if _worth(b.slice(6), b[7]):         # sans l'heure, qui change toujours
+		if _worth(_same, b[7]):
 			link.send_all(Protocole.M.ETATS, b, on, Protocole.Voie.VIVE)
 	if town.on:
 		return                           # la ville est la même pour tous : rien de ce qu'on y fait ne la change
@@ -287,7 +291,7 @@ func _guest_frame(delta: float) -> void:
 				_state_t = WEB_EVERY if by_web() else STATE_EVERY
 				var b := Protocole.write_state(my_state())
 				if _worth(b):
-					link.send(1, Protocole.M.MOI, b, Protocole.Voie.VIVE)
+					link.send(1, Protocole.M.MOI, _dated(b), Protocole.Voie.VIVE)
 			if town.on:
 				return
 			if Jeu.right() >= Protocole.Droit.RAMASSER or main.games.step == "deco":
@@ -301,6 +305,14 @@ func _guest_frame(delta: float) -> void:
 					out = _patch.scan([all[_turn]], _read)
 				if not out.is_empty():
 					link.send(1, Protocole.M.BATIR, out)
+
+
+static func _dated(b: PackedByteArray, at := Cadence.stamp()) -> PackedByteArray:
+	## Un état et l'heure de son départ (deux octets), sur une copie : l'original sert encore à comparer.
+	b = b.duplicate()
+	b.resize(b.size() + 2)
+	b.encode_u16(b.size() - 2, at)
+	return b
 
 
 func _worth(b: PackedByteArray, sort := 0) -> bool:
@@ -431,20 +443,27 @@ func my_state() -> Dictionary:
 
 
 func _everyone() -> PackedByteArray:
-	## Heure, jour, joueurs, puis habitants (un envoi sur trois).
+	## Heure, jour, instant de l'envoi, joueurs, puis habitants (un envoi sur trois).
 	var b := PackedByteArray()
-	b.resize(8)
+	b.resize(10)
 	b.encode_float(0, Clock.hour)
 	b.encode_u16(4, clampi(Clock.day, 0, 65535))
+	var now := Cadence.stamp()
+	b.encode_u16(8, now)
 	var n := 1
 	var rows := PackedByteArray([1])
-	rows.append_array(Protocole.write_state(my_state()))
+	var mine := Protocole.write_state(my_state())
+	_same = mine.duplicate()
+	rows.append_array(_dated(mine, now))
 	for id in _playing():
 		var a: Ami = friends[id].get("noeud")
 		if a and not a.state.is_empty():
 			n += 1
 			rows.append(id & 0xFF)
-			rows.append_array(Protocole.write_state(a.state))
+			var s := Protocole.write_state(a.state)
+			_same.append(id & 0xFF)
+			_same.append_array(s)
+			rows.append_array(_dated(s, int(friends[id].get("quand", 0))))
 	b[6] = n
 	b.append_array(rows)
 	var m := 0
@@ -452,8 +471,10 @@ func _everyone() -> PackedByteArray:
 		var names := Db.habitants.keys()
 		for who: String in main.folk.all:
 			m += 1
+			var s := Protocole.write_state(_folk_state(main.folk.all[who]))
 			b.append(names.find(who))
-			b.append_array(Protocole.write_state(_folk_state(main.folk.all[who])))
+			b.append_array(s)
+			_same.append_array(s)
 	b[7] = m
 	return b
 
@@ -469,20 +490,22 @@ func _folk_state(v: Villager) -> Dictionary:
 
 
 func _hear_states(b: PackedByteArray) -> void:
-	if b.size() < 8 or stage != "joue":
+	if b.size() < 10 or stage != "joue":
 		return
 	_silence = 0.0
+	var now := Time.get_ticks_msec() / 1000.0
+	var ago := maxf(_rhythm.late(b.decode_u16(8), now), 0.0) if by_web() else 0.0
 	var h := b.decode_float(0)
 	if is_finite(h) and not town.on:
 		Clock.hour = clampf(h, 0.0, 23.9999)
-	var at := 8
+	var at := 10
 	for k in b[6]:
-		if at + 16 > b.size():
+		if at + 18 > b.size():
 			return
 		var id := int(b[at])
 		if id != (me & 0xFF) and friends.has(id) and friends[id].get("noeud"):
-			friends[id].noeud.push(Protocole.read_state(b, at + 1))
-		at += 16
+			_push(friends[id], Protocole.read_state(b, at + 1), b.decode_u16(at + 16), now, id != 1)
+		at += 18
 	var names := Db.habitants.keys()
 	for k in b[7]:
 		if at + 16 > b.size():
@@ -490,9 +513,24 @@ func _hear_states(b: PackedByteArray) -> void:
 		var who: String = names[mini(b[at], names.size() - 1)]
 		var v: Villager = main.folk.all.get(who)
 		if v is Figurant:
-			(v as Figurant).push(Protocole.read_state(b, at + 1))
+			(v as Figurant).push(Protocole.read_state(b, at + 1), ago)
 		at += 16
 	_place_friends()
+
+
+func _push(f: Dictionary, s: Dictionary, stamp: int, now: float, relayed: bool) -> void:
+	## L'état d'un joueur, rangé à l'heure où il est parti de chez lui. Sur un Wi-Fi, il est là presque aussitôt : rien à corriger.
+	f["quand"] = stamp
+	var a: Ami = f.noeud
+	if not by_web():
+		a.push(s)
+		return
+	if not f.has("rythme"):
+		f["rythme"] = Cadence.new()
+	a.relayed = relayed
+	var ago: float = f.rythme.late(stamp, now)
+	if ago >= 0.0:
+		a.push(s, ago)
 
 
 func _place_friends() -> void:
@@ -624,8 +662,8 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 			if f.etat == "charge":
 				_let_in(id)
 		Protocole.M.MOI:
-			if data is PackedByteArray and f.has("noeud"):
-				f.noeud.push(Protocole.read_state(data))
+			if data is PackedByteArray and data.size() >= 17 and f.has("noeud"):
+				_push(f, Protocole.read_state(data), data.decode_u16(15), Time.get_ticks_msec() / 1000.0, false)
 				_place_friends()
 		Protocole.M.DEMANDE:
 			_answer(id, Protocole.dict(data))

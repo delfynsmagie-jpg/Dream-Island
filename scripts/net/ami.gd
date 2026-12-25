@@ -2,6 +2,7 @@ class_name Ami
 extends Node3D
 ## Un ami sur la même île : son personnage, son véhicule et ses gestes, rejoués d'après ce qu'envoie son téléphone.
 
+static var calm := 0.0               ## par internet, un silence veut dire « il n'a pas bougé » : écart normal entre deux états, sinon 0
 static var late := 0.14              ## on montre le passé tout proche : les à-coups du Wi-Fi disparaissent
 const JUMP := 4.0                    ## au-delà, ce n'est plus un pas mais un changement d'endroit
 
@@ -26,6 +27,7 @@ var aside := false:                  ## il passait devant la caméra pendant un 
 			avatar.visible = not v
 			ride.visible = not v
 
+var relayed := false                 ## ses nouvelles passent par celui qui anime la ville : elles attendent son prochain envoi
 var _buf: Array = []                 ## [instant, place, angle]
 var _t := 0.0
 var _turn := 0.0
@@ -61,8 +63,8 @@ static func world_pos(s: Dictionary) -> Vector3:
 	return s.p + (Interieur.ORIGIN if s.lieu != "" else Vector3.ZERO)
 
 
-func push(s: Dictionary) -> void:
-	## Nouvel état reçu.
+func push(s: Dictionary, ago := 0.0) -> void:
+	## Nouvel état reçu ; « ago » : son retard, quand on le connaît (voir Cadence).
 	if s.is_empty():
 		return
 	var p := world_pos(s)
@@ -70,7 +72,12 @@ func push(s: Dictionary) -> void:
 		_buf.clear()
 		global_position = p
 		rotation.y = s.a
-	_buf.append([_t, p, s.a])
+	var at := _t - ago
+	if not _buf.is_empty():
+		at = maxf(at, float(_buf[-1][0]) + 0.001)
+		if calm > 0.0 and at - float(_buf[-1][0]) > calm * 1.6:
+			_buf.append([at - calm, _buf[-1][1], _buf[-1][2]])      # il vient seulement de repartir : pas de glissade de rattrapage
+	_buf.append([at, p, s.a])
 	if _buf.size() > 14:
 		_buf.pop_front()
 	lieu = s.lieu
@@ -127,7 +134,7 @@ func _process(delta: float) -> void:
 
 func _follow() -> void:
 	## Place et angle entre les deux derniers états connus autour de l'instant montré.
-	var t := _t - late
+	var t := _t - late - (calm if relayed else 0.0)
 	while _buf.size() > 2 and float(_buf[1][0]) <= t:
 		_buf.pop_front()
 	var a: Array = _buf[0]
