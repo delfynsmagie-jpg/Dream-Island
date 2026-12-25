@@ -172,12 +172,28 @@ func _copies() -> void:
 # --- famille ------------------------------------------------------------------------------------------------------------------
 
 func _family() -> void:
-	## Ce que les parents peuvent fermer, protégé ou non par un code. Tout se voit d'un coup d'œil, sans faire défiler.
+	## Ce que les parents peuvent fermer, protégé ou non par un code. Le code reste en haut : on le voit sans faire défiler.
 	if Relais.url() == "":
 		_text("Rien à acheter, rien sur internet : on ne joue à plusieurs que tout près, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
 	else:
 		_list.add_theme_constant_override("separation", 8)
 		_text("Rien à acheter. Sur une île, il faut le même Wi-Fi et le code de l'hôte.")
+	var on: bool = Settings.get_v("code_famille") != ""
+	var b := Bouton.pill("Retirer le code famille" if on else "Protéger ces choix par un code", Style.LAVANDE, "cle", 26)
+	b.pressed.connect(func() -> void:
+		if on:
+			_with_code(func() -> void:
+				Settings.set_v("code_famille", "")
+				_refill())
+		else:
+			var p := SaisiePanel.new("Nouveau code famille", "", "4 chiffres", 4, "Note-le : sans lui, ces choix restent comme ils sont.")
+			p.digits = true
+			p.check = func(t: String) -> String: return "" if RegEx.create_from_string("^[0-9]{4}$").search(t) else "Il faut quatre chiffres"
+			p.written.connect(func(t: String) -> void:
+				Settings.set_v("code_famille", Settings.family_code(t))
+				_refill())
+			add_child(p))
+	_list.add_child(b)
 	_guarded("Multijoueur local", "multi")
 	_guarded("Messages écrits entre amis", "ecrire")
 	_text("Un filtre de mots veille. Sans eux, il reste les phrases toutes faites.")
@@ -196,22 +212,6 @@ func _family() -> void:
 				Settings.set_v("bloques", Settings.get_v("bloques").filter(func(x: Variant) -> bool: return not String(x).begins_with("v:")))
 				_refill()))
 		_list.add_child(again)
-	var on: bool = Settings.get_v("code_famille") != ""
-	var b := Bouton.pill("Retirer le code famille" if on else "Protéger ces choix par un code", Style.LAVANDE, "cle", 26)
-	b.pressed.connect(func() -> void:
-		if on:
-			_with_code(func() -> void:
-				Settings.set_v("code_famille", "")
-				_refill())
-		else:
-			var p := SaisiePanel.new("Nouveau code famille", "", "4 chiffres", 4, "Note-le : sans lui, ces choix restent comme ils sont.")
-			p.digits = true
-			p.check = func(t: String) -> String: return "" if RegEx.create_from_string("^[0-9]{4}$").search(t) else "Il faut quatre chiffres"
-			p.written.connect(func(t: String) -> void:
-				Settings.set_v("code_famille", Settings.family_code(t))
-				_refill())
-			add_child(p))
-	_list.add_child(b)
 
 
 func _guarded(t: String, key: String) -> void:
