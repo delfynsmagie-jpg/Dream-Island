@@ -152,7 +152,7 @@ func tabs() -> Array:
 		return [["malle", String(chantier.fence.nom), "coffre"]]
 	var l: Array = IN if chantier.main.inside else OUT[job]
 	# chez un ami, on arrange et on modèle ; ce qui se paie reste son affaire
-	return l.filter(func(t: Array) -> bool: return t[0] not in (["papier", "sol"] if Jeu.creative() else ["papier", "sol", "pont"])) if Jeu.guest() else l
+	return l.filter(func(t: Array) -> bool: return t[0] not in (["papier", "sol"] if Jeu.creative() else ["papier", "sol", "pont"])) if Jeu.guest() and not Jeu.partner() else l
 
 
 func locked_level(t: String) -> int:
@@ -277,14 +277,14 @@ func _fill() -> void:
 				c.count = Jeu.in_stock(id) if not Jeu.creative() else 0
 			if ids.is_empty() and tab == "malle":
 				empty = "Ta malle est vide : tout est posé. Touche un objet pour le déplacer."
-			elif ids.is_empty() and tab == "potager" and not Jeu.guest():
+			elif ids.is_empty() and tab == "potager" and (not Jeu.guest() or Jeu.partner()):
 				empty = "Brume vend des parcelles à la jardinerie, et l'établi en fabrique. Touche une parcelle posée pour la déplacer."
-			elif ids.is_empty() and tab == "ferme" and not Jeu.guest():
+			elif ids.is_empty() and tab == "ferme" and (not Jeu.guest() or Jeu.partner()):
 				empty = "Brume vend poulailler, bergerie, ruche et paniers à la jardinerie. Touche-en un déjà posé pour le déplacer."
-			elif ids.is_empty() and tab == "roche" and not Jeu.guest():
+			elif ids.is_empty() and tab == "roche" and (not Jeu.guest() or Jeu.partner()):
 				empty = "Kaki vend des rochers à l'atelier. Touche un rocher que tu as posé pour le déplacer."
 			elif ids.is_empty():
-				empty = "Rien de ce genre dans ta réserve. Fabrique, achète, ou touche un objet posé." if not Jeu.guest() else "Rien de ce genre dans la réserve de %s. Touche un objet posé pour le déplacer." % chantier.main.share.host_name
+				empty = "Rien de ce genre dans ta réserve. Fabrique, achète, ou touche un objet posé." if not Jeu.guest() or Jeu.partner() else "Rien de ce genre dans la réserve de %s. Touche un objet posé pour le déplacer." % chantier.main.share.host_name
 	if empty != "":
 		var l := Style.label(empty, 24, Style.NUIT_DOUX)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER

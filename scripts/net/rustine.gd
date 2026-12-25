@@ -218,6 +218,8 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 				return Protocole.num(v, 1, 9, 1)
 		"divers":
 			return v if v is String or v is bool else null
+		"etat":
+			return Salon.tidy(v)
 		"progres":
 			return Avancee.clean(k, v)
 		"reserve", "musee":

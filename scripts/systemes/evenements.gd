@@ -107,7 +107,7 @@ static func _bouquet(types: Array) -> Array:
 	for s: Array in Jeu.state.bag:
 		if Db.items.has(s[0]) and Db.items[s[0]].type in types and not out.has(s[0]):
 			out.append(s[0])
-	for id: String in Jeu.state.reserve:
+	for id: String in Jeu.pantry:
 		if Db.items.has(id) and Db.items[id].type in types and (Db.items[id].type != "plant" or Db.items[id].has("fleur")) and not out.has(id):
 			out.append(id)
 	return out
@@ -155,6 +155,9 @@ func tick(delta: float) -> void:
 	if _t > 0.0:
 		return
 	_t = 1.0
+	if Jeu.guest():
+		_follow()
+		return
 	var e := of() if Jeu.visite.is_empty() and not Jeu.creative() else {}
 	if not opened(e):
 		e = {}
@@ -170,9 +173,44 @@ func tick(delta: float) -> void:
 		_guide()
 
 
+func _follow() -> void:
+	## Dans une partie privée animée par un ami : la même fête, au même endroit, avec ses épreuves pour chacun.
+	if not Jeu.partner():
+		return
+	var p := Protocole.dict(Jeu.visite.get("fete_ici"))
+	var id := Protocole.text(p.get("id"), 24)
+	if id == here.get("id", ""):
+		if not here.is_empty():
+			_guide()
+		return
+	if not here.is_empty():
+		close()
+	if not Db.evenements.has(id):
+		return
+	var e: Dictionary = of()
+	if Protocole.yes(p.get("prive")) or e.get("id", "") != id:
+		e = Db.evenements[id].duplicate(true)
+		e["id"] = id
+		e["prive"] = true
+		e["objectif"] = {"genre": "libre", "n": 1}
+		e["gain"] = {"songes": 0, "eclats": 0}
+		e["lieu"] = "place"
+	here = e
+	center = Vector2(Protocole.real(p.get("x"), -80, 80), Protocole.real(p.get("z"), -80, 80))
+	match String(e.objectif.genre):
+		"lanternes":
+			_hide("lanterne_papier", int(e.objectif.n), "Allumer", "ampoule")
+		"coffres":
+			_hide("coffre", int(e.objectif.n), "Ouvrir", "coffre")
+	if not e.get("prive", false) and not book(e).get("vu", false):
+		book(e)["vu"] = true
+		main.news.push(e.nom, Style.icon(ICONS.get(e.icone, e.icone)), [[null, said(e, e.regle)]], Color(e.couleur), 6.0)
+
+
 func open(e: Dictionary) -> void:
 	here = e
 	center = _find_center(e)
+	Partage.party = {"id": e.id, "x": center.x, "z": center.y, "prive": e.get("prive", false), "h": hours(e)}
 	var store := {}
 	var k := 0
 	for d: Array in DECOR.get(e.id, []):
@@ -209,7 +247,10 @@ func close() -> void:
 	for w in main.folk.all:
 		main.folk.all[w].duty = {}
 	here = {}
+	Partage.party = {}
 	_hint = ""
+	if Jeu.guest():
+		return
 	_deco.load_store({})
 	main.walk.rebuild_area(center, 5.0)
 	for k in _hidden:
@@ -510,6 +551,7 @@ func _reward() -> void:
 			l.append([Style.icon("marteau"), "Recette : %s" % Db.item_name(learnt)])
 		Jeu.stat("fetes")
 		Jeu.state.calendrier.get_or_add("reussies", {})[e.id] = Clock.day
+		Jeu.exploit.emit("z", e.id, 1)
 	else:
 		Jeu.stat("rendez_vous")
 	Son.play("bravo", -2.0)

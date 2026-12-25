@@ -172,7 +172,7 @@ func _hear(b: PackedByteArray, ip: String) -> void:
 	var d: Dictionary = j.data
 	var one := {
 		"nom": Protocole.text(d.get("nom"), 24), "hote": Protocole.text(d.get("hote"), Protocole.NOM_MAX), "joueurs": Protocole.num(d.get("joueurs"), 1, Protocole.EN_VILLE, 1), "ville": Protocole.num(d.get("ville"), 0, 1), "signe": Protocole.text(d.get("m"), 16),
-		"version": Protocole.text(d.get("version"), 16), "cle": Protocole.text(d.get("cle"), 24), "adresse": ip, "port": Protocole.num(d.get("port"), 1024, 65535, Protocole.PORT), "vu": _clock,
+		"version": Protocole.text(d.get("version"), 16), "cle": Protocole.text(d.get("cle"), 24), "salon": Protocole.text(d.get("s"), 16), "tour": Protocole.num(d.get("tour"), 0, 1 << 30), "adresse": ip, "port": Protocole.num(d.get("port"), 1024, 65535, Protocole.PORT), "vu": _clock,
 	}
 	if one.hote == "" or Filtre.refuse(one.hote) != "" or Filtre.refuse(one.nom) != "":
 		return

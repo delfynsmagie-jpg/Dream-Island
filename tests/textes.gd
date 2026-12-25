@@ -8,6 +8,7 @@ var looked := 0
 
 
 func _ready() -> void:
+	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	alone = true
 	var w := 1600
 	for a in OS.get_cmdline_user_args():
@@ -104,7 +105,7 @@ func _ready() -> void:
 			main.share.link = main.share.wifi
 			return JoueursPanel.new(main.share),
 		"reglages_internet": func() -> Panneau: return ReglagesPanel.new(),
-		"question_internet": func() -> Panneau: return Ville.web_question(),
+		"question_internet": func() -> Panneau: return Ville.web_notice(),
 		"sac": func() -> Panneau: return SacPanel.new(), "cadeau": func() -> Panneau: return SacPanel.new(true),
 		"etabli": func() -> Panneau: return EtabliPanel.new("etabli"), "cuisine": func() -> Panneau: return EtabliPanel.new("cuisine"),
 		"boutique": func() -> Panneau: return BoutiquePanel.new("boutique"), "jardinerie": func() -> Panneau: return BoutiquePanel.new("jardinerie"),

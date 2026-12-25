@@ -48,7 +48,7 @@ static func made_from_crops(id: String) -> bool:
 
 
 func empty_text(_t: String) -> String:
-	if Jeu.total(Potager.FIRST_PLOT) > 0 or Jeu.state.reserve.keys().any(Potager.is_plot):
+	if Jeu.total(Potager.FIRST_PLOT) > 0 or Jeu.pantry.keys().any(Potager.is_plot):
 		return "Une parcelle attend dans ta réserve. Touche « Construire », puis « Décorer », puis « Potager », et pose-la où tu veux."
 	return "Pas encore de parcelle. Brume en vend à la jardinerie, et l'établi en fabrique."
 

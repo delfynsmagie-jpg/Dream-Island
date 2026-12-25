@@ -70,7 +70,7 @@ func _refresh() -> void:
 	for s: Array in Jeu.state.bag:
 		if Trocs.can_give(s[0]):
 			stock[s[0]] = Jeu.total(s[0])
-	for id: String in Jeu.state.reserve:
+	for id: String in Jeu.pantry:
 		if Trocs.can_give(id):
 			stock[id] = Jeu.total(id)
 	for id: String in stock:

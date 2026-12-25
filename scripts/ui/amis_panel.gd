@@ -2,7 +2,7 @@ class_name AmisPanel
 extends Panneau
 ## Multijoueur local : créer une île privée, en rejoindre une, voir qui est là et ce que chacun peut faire.
 
-const HELP := "Tous les téléphones sur le même Wi-Fi, ou reliés au partage de connexion de l'un d'eux. Ni compte, ni internet."
+const HELP := "Une partie privée reste toujours ouverte, même quand celui qui l'a créée éteint son téléphone. Il faut toujours son code pour y entrer."
 
 var share: Partage
 var view := ""
@@ -44,7 +44,7 @@ func go(v: String) -> void:
 	body.add_child(_page)
 	_list = null
 	_status = null
-	heading = {"creer": "Créer une partie privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "appel": "On frappe à la porte…", "hote": "Mon île est ouverte", "ami": "Chez %s" % share.host_name, "carnet": "Mes amis", "jeux": "Jouer ensemble"}.get(v, "Multijoueur")
+	heading = {"creer": "Créer une partie privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "mes": "Mes parties privées", "appel": "On frappe à la porte…", "hote": Mairie.island_name() if share.role == "hote" else "Mon île est ouverte", "ami": Mairie.island_name() if Salon.on() else "Chez %s" % share.host_name, "carnet": "Mes amis", "jeux": "Jouer ensemble"}.get(v, "Multijoueur")
 	if v != "rejoindre" and share.role == "":
 		share.search.stop()
 	call("_page_" + v)
@@ -59,6 +59,8 @@ func _on_changed() -> void:
 
 
 func _on_failed(text: String) -> void:
+	if share.gate.busy:
+		return                           # c'est la porte qui dira ce qui ne va pas
 	_error = text
 	Son.play("refus", -6.0)
 	go("code" if view in ["appel", "code"] and not _found.is_empty() else "accueil")
@@ -117,13 +119,15 @@ func _page_accueil() -> void:
 				share.main.create_for("creer")
 			else:
 				go("creer"))
-	_big("Rejoindre une île", "Ton ami a ouvert son île ? Choisis-la dans la liste et tape son code.", "amis", Style.MENTHE, 1, func() -> void:
+	_big("Rejoindre une île", "Tape le code de ton ami. Il marche de partout, avec internet, ou sur le même Wi-Fi.", "amis", Style.MENTHE, 1, func() -> void:
 		if not _ready_to_play():
 			share.main.create_for("rejoindre")
 		else:
 			go("rejoindre"))
 	_text(_error if _error != "" else ("Pour commencer, tu créeras ton personnage : c'est lui que tes amis verront." if not _ready_to_play() else HELP), Vector2(20, 250), w - 40, 24, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX, true).name = "Aide"
 	_error = ""
+	if not Salon.slots().is_empty() and not on_ours:
+		_button("Mes", "Mes parties privées", Style.LAVANDE, "ile", func() -> void: go("mes"), 27)
 	if not Settings.get_v("amis").is_empty():
 		_button("Carnet", "Mes amis", Style.CREME, "profil", func() -> void: go("carnet"), 25).ink = Style.NUIT
 
@@ -159,6 +163,11 @@ func _page_creer() -> void:
 
 
 func _launch(which: String) -> void:
+	var old := Jeu.peek(which)
+	if not old.is_empty() and not old.salon.is_empty():
+		# des amis y jouent peut-être déjà, ou l'ont fait avancer : on passe par la porte
+		enter({"slot": which, "id": old.salon.id, "code": old.salon.code})
+		return
 	if share.main.mode == Main.Mode.TITRE:
 		share.main.host_from_title(which)
 	else:
@@ -170,6 +179,7 @@ func _ask_again(which: String) -> void:
 	var q := Question.new("Recommencer à zéro ?", "« %s » sera effacée et repartira du début. Ta partie solo ne change pas." % PARTIES[which][0], "Recommencer", "Annuler")
 	q.answered.connect(func(ok: bool) -> void:
 		if ok:
+			_forget_there(Jeu.peek(which).get("salon", {}))
 			Jeu.drop_slot(which)
 			go("creer"))
 	add_child(q)
@@ -217,6 +227,10 @@ func _page_rejoindre() -> void:
 	sc.add_child(_list)
 	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("accueil"), 25).ink = Style.NUIT
 	_button("Adresse", "Je ne la vois pas", Style.CREME, "recherche", _by_hand, 25).ink = Style.NUIT
+	_button("Code", "J'ai un code", Style.MENTHE, "cle", func() -> void:
+		_found = {}
+		_digits = ""
+		go("code"), 27)
 	_on_found()
 
 
@@ -275,13 +289,17 @@ func _by_hand() -> void:
 
 func _page_code() -> void:
 	var w := body.size.x
-	_text(_error if _error != "" else ("%s : demande son code à %s" % [_found.nom, _found.hote] if _found.hote != "" else "Tape le code écrit sur l'écran de ton ami"), Vector2(20, 0), w * 0.5 - 30, 25, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
+	var lost: bool = _found.get("hote", "") == ""
+	_text(_error if _error != "" else ("%s : demande son code à %s" % [_found.nom, _found.hote] if not lost else "Tape le code écrit sur l'écran de ton ami"), Vector2(20, 0), w * 0.5 - 30, 25, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
 	_error = ""
 	var boxes := Control.new()
 	boxes.name = "Chiffres"
 	boxes.mouse_filter = MOUSE_FILTER_IGNORE
-	boxes.draw.connect(func() -> void: _draw_code(boxes, _digits, 4))
+	boxes.draw.connect(func() -> void: _draw_code(boxes, _digits, _long()))
 	_page.add_child(boxes)
+	if _long() == Salon.LONG:
+		_letters()
+		return
 	var pad := GridContainer.new()
 	pad.name = "Clavier"
 	pad.columns = 3
@@ -305,17 +323,66 @@ func _page_code() -> void:
 	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("rejoindre"), 25).ink = Style.NUIT
 
 
+func _long() -> int:
+	## Une partie privée a six signes ; une île prêtée pour une visite, quatre chiffres.
+	return 4 if _found.get("hote", "") != "" and _found.get("salon", "") == "" else Salon.LONG
+
+
+func _letters() -> void:
+	## Un clavier avec les seuls signes qui existent dans un code : on ne peut pas se tromper de touche.
+	var pad := GridContainer.new()
+	pad.name = "Clavier"
+	pad.columns = 7
+	pad.add_theme_constant_override("h_separation", 8)
+	pad.add_theme_constant_override("v_separation", 10)
+	for k: String in Salon.LETTRES.split("") + PackedStringArray(["<"]):
+		var b := Bouton.disc("fleche_g", 88, Style.SABLE, Style.NUIT) if k == "<" else Bouton.pill(k, Style.CREME, "", 34)
+		b.ink = Style.NUIT
+		b.name = "Efface" if k == "<" else "T" + k
+		b.custom_minimum_size = Vector2(88, 88)
+		b.round_ = false
+		b.pressed.connect(func() -> void: _key(k))
+		pad.add_child(b)
+	_page.add_child(pad)
+	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("rejoindre"), 25).ink = Style.NUIT
+
+
+func enter(p: Dictionary) -> void:
+	## Frappe à la porte d'une partie privée, et raconte ce qui se passe.
+	if share.main.mode != Main.Mode.TITRE:
+		close()
+		share.main.enter_from_game.call_deferred(p)
+		return
+	var back := view if view in ["mes", "code", "creer"] else "accueil"
+	go("appel")
+	var why := await share.gate.enter(p)
+	if why == "" or not is_inside_tree():
+		return
+	_error = why
+	Son.play("refus", -6.0)
+	go(back)
+
+
+func _forget_there(_card: Dictionary) -> void:
+	pass                                 # la copie du serveur reste : d'autres joueurs peuvent encore y tenir
+
+
 func _key(k: String) -> void:
 	if k == "<":
 		_digits = _digits.left(-1) if _digits != "" else ""
-	elif k != "ok" and _digits.length() < 4:
+	elif k != "ok" and _digits.length() < _long():
 		_digits += k
 	_page.get_node("Chiffres").queue_redraw()
-	if _digits.length() == 4 and k != "<":
+	if _digits.length() == _long() and k != "<":
 		_knock.call_deferred()
 
 
 func _knock() -> void:
+	if _long() == Salon.LONG and _found.get("nom", "") != "L'île à cette adresse":
+		var c := _digits
+		_digits = ""
+		enter({"code": c})
+		return
 	share.join(_found.adresse, int(_found.port), _digits)
 	_digits = ""
 	if share.role == "ami":
@@ -323,22 +390,72 @@ func _knock() -> void:
 
 
 func _draw_code(on: Control, digits: String, n: int) -> void:
-	var s := Vector2(96, 118)
+	var s := Vector2(96, 118) if n < 5 else Vector2(62, 92)
 	for k in n:
-		var r := Rect2(Vector2(k * (s.x + 14.0), 0), s)
+		var r := Rect2(Vector2(k * (s.x + (14.0 if n < 5 else 8.0)) + (10.0 if n > 5 and k > 2 else 0.0), 0), s)
 		on.draw_style_box(Style.box(Color.WHITE, 26, 0, 6, 4, Style.LAVANDE if k < digits.length() else Style.SABLE), r)
 		if k < digits.length():
-			var fs := 64
+			var fs := 64 if n < 5 else 48
 			var w := Style.F_TITRE.get_string_size(digits[k], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			on.draw_string(Style.F_TITRE, Vector2(r.get_center().x - w * 0.5, r.get_center().y + fs * 0.35), digits[k], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
 
 
 func _page_appel() -> void:
-	_status = _text("On frappe à la porte %s" % (Style.de(_found.hote) if _found.get("hote", "") != "" else "de l'île"), Vector2(20, 120), body.size.x - 40, 32, Style.NUIT, true)
+	if share.gate.busy or _found.is_empty():
+		_status = _text("On cherche tes amis", Vector2(20, 120), body.size.x - 40, 32, Style.NUIT, true)
+	else:
+		_status = _text("On frappe à la porte %s" % (Style.de(_found.hote) if _found.get("hote", "") != "" else "de l'île"), Vector2(20, 120), body.size.x - 40, 32, Style.NUIT, true)
 	var b := _button("Retour", "Annuler", Style.CREME, "fermer", func() -> void:
+		share.gate.cancel()
 		share.close()
 		go("accueil"), 25)
 	b.ink = Style.NUIT
+
+
+# --- mes parties privées ----------------------------------------------------------------------------------------------------------------
+
+func _page_mes() -> void:
+	_text(_error if _error != "" else "Elles t'attendent toutes, là où vous en étiez. Touche une partie pour y retourner.", Vector2(4, 0), body.size.x - 8, 23, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
+	_error = ""
+	var sc := Panneau.scroll()
+	sc.name = "Defilement"
+	_page.add_child(sc)
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 10)
+	sc.add_child(_list)
+	for p: Dictionary in Salon.mine():
+		var text := "Jour %d" % p.jour
+		if p.code != "":
+			text += ", code %s" % Salon.show_code(p.code)
+		text += "." if p.chef else ". Créée par %s." % p.par
+		var t := Tuile.new(Vector2(300, 108), p.ile, text, Style.icon("construire" if p.creatif else "ile"), Style.CORAIL if p.chef else Style.MENTHE)
+		t.set_meta("id", p.slot)
+		t.pressed.connect(func() -> void:
+			if p.id == "":
+				_launch(p.slot)          # une partie d'avant les codes durables : elle reçoit le sien en s'ouvrant
+			else:
+				enter({"slot": p.slot, "id": p.id, "code": p.code}))
+		_list.add_child(t)
+		if p.code != "":
+			_ask_presence(t, text, Salon.room(p.code))
+	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("accueil"), 25).ink = Style.NUIT
+
+
+func _ask_presence(t: Tuile, text: String, room: String) -> void:
+	## Combien d'amis y jouent en ce moment ? Sans internet, on ne dit rien de plus.
+	if not Porte.web_allowed():
+		return
+	var r := HTTPRequest.new()
+	r.timeout = 6.0
+	_page.add_child(r)
+	r.request_completed.connect(func(_ok: int, code: int, _h: PackedStringArray, b: PackedByteArray) -> void:
+		var d := Protocole.dict(JSON.parse_string(b.get_string_from_utf8()) if code == 200 and b.size() < 400 else null)
+		var n := Protocole.num(d.get("ici"), 0, 9)
+		if n > 0 and is_instance_valid(t):
+			t.text = text + (" Un joueur y est en ce moment !" if n == 1 else " %d joueurs y sont en ce moment !" % n)
+			t.queue_redraw()
+		r.queue_free())
+	r.request("%s/ile?n=%s&etat=1" % [Relais.base().replace("wss://", "https://").replace("ws://", "http://"), room])
 
 
 # --- mon île est ouverte ----------------------------------------------------------------------------------------------------------------
@@ -347,13 +464,18 @@ func _page_hote() -> void:
 	var boxes := Control.new()
 	boxes.name = "Chiffres"
 	boxes.mouse_filter = MOUSE_FILTER_IGNORE
-	boxes.draw.connect(func() -> void: _draw_code(boxes, share.code, 4))
+	boxes.draw.connect(func() -> void: _draw_code(boxes, share.code, share.code.length()))
 	_page.add_child(boxes)
 	_text("Donne ce code à tes amis", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
 	var ip := Recherche.addresses()
 	var where := "Adresse de secours : %s" % write_address(ip[0], share.link.port) if not ip.is_empty() else "Pas de Wi-Fi : active le partage de connexion d'un des téléphones"
+	if Salon.on():
+		where = "Il marche de partout, tant que tu ne le changes pas. L'île reste ouverte, même quand ton téléphone est éteint." if share.tress.web.active() else ("Internet ne répond pas : pour l'instant, il marche sur le même Wi-Fi." if Porte.web_allowed() else "Il marche sur le même Wi-Fi.")
 	_text(where + "\nChez eux : Multijoueur, puis Rejoindre une île.", Vector2(4, 170), 430, 21).name = "Ou"
-	_button("Fermer", "Fermer l'île", Style.CORAIL, "fermer", _ask_close, 25)
+	if Salon.on():
+		_leave_button()
+	else:
+		_button("Fermer", "Fermer l'île", Style.CORAIL, "fermer", _ask_close, 25)
 	if share.company():
 		_button("Jeux", "Jouer ensemble", Style.MENTHE, "coupe", func() -> void: go("jeux"), 25)
 	var sc := Panneau.scroll()
@@ -362,6 +484,7 @@ func _page_hote() -> void:
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 14)
 	sc.add_child(_list)
+	_change_code()
 	_list.add_child(_player(Jeu.state.name + " (toi)", Style.CORAIL, null))
 	var n := 0
 	for id: int in share.friends:
@@ -374,7 +497,41 @@ func _page_hote() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.mouse_filter = MOUSE_FILTER_IGNORE
 		_list.add_child(l)
-	_list.add_child(_welcome_row())
+	if not Salon.on() or Salon.boss():
+		_list.add_child(_welcome_row())
+
+
+func _leave_button() -> void:
+	## Partir n'arrête rien : la partie continue pour les autres, et elle attend quand il n'y a plus personne.
+	_button("Fermer", "Quitter la partie", Style.CORAIL, "ancre", func() -> void:
+		var q := Question.new("Quitter la partie ?", "Tes amis peuvent continuer sans toi. Tu retrouveras l'île dans « Mes parties privées ».", "Quitter", "Rester")
+		q.answered.connect(func(ok: bool) -> void:
+			if ok:
+				close()
+				share.main.save()
+				share.main._back_to_title.call_deferred())
+		add_child(q), 25)
+
+
+func _change_code() -> void:
+	## Seul celui qui a créé la partie peut changer le code. L'ancien n'ouvre alors plus rien.
+	if not Salon.on() or not Salon.boss():
+		return
+	var b := Bouton.pill("Changer le code", Style.SABLE, "cle", 23)
+	b.ink = Style.NUIT
+	b.name = "NouveauCode"
+	b.pressed.connect(func() -> void:
+		var q := Question.new("Changer le code ?", "L'ancien code n'ouvrira plus l'île. Ceux qui y jouent en ce moment restent, et reçoivent le nouveau.", "Changer", "Garder")
+		q.answered.connect(func(ok: bool) -> void:
+			if ok and await share.orders.ask("code", [Salon.fresh_code()]):
+				go("hote" if share.role == "hote" else "ami"))
+		add_child(q))
+	_list.add_child(b)
+
+
+func _may_rule(id: Variant) -> bool:
+	## Celui qui a créé la partie choisit ce que chacun peut y faire, où qu'elle soit animée.
+	return id != null and (id != 1 and Salon.boss() if Salon.on() else share.hosting())
 
 
 func _player(nom: String, col: Color, id: Variant) -> Control:
@@ -396,13 +553,13 @@ func _player(nom: String, col: Color, id: Variant) -> Control:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.mouse_filter = MOUSE_FILTER_IGNORE
 	h.add_child(l)
-	if id != null and share.hosting():
+	if _may_rule(id):
 		var x := Bouton.disc("bloquer", 60, Style.SABLE, Style.NUIT)
 		x.set_meta("retirer", id)
 		x.pressed.connect(func() -> void: _ask_out(id))
 		h.add_child(x)
 	v.add_child(h)
-	if id != null and share.hosting():
+	if _may_rule(id):
 		v.add_child(AmiPanel.rights(share, id))
 	return v
 
@@ -410,8 +567,8 @@ func _player(nom: String, col: Color, id: Variant) -> Control:
 func _ask_out(id: int) -> void:
 	var c := ChoixPanel.new(share.friends[id].nom, "La visite s'arrête tout de suite. Ce qui a été ramassé reste dans son sac.", Vector2(900, 470))
 	c.options = [
-		["Raccompagner au ponton", "Le code permet toujours de revenir.", "ancre", func() -> void: share.kick(id), true, Style.CIEL],
-		["Bloquer", "Plus d'entrée possible, même avec le code.", "bloquer", func() -> void: share.kick(id, true), true, Color("#c9645a")],
+		["Raccompagner au ponton", "Le code permet toujours de revenir.", "ancre", func() -> void: share.orders.ask("renvoyer", [id]), true, Style.CIEL],
+		["Bloquer", "Plus d'entrée possible, même avec le code.", "bloquer", func() -> void: share.orders.ask("bloquer", [id]), true, Color("#c9645a")],
 	]
 	add_child(c)
 
@@ -458,22 +615,33 @@ func _page_jeux() -> void:
 # --- chez un ami ---------------------------------------------------------------------------------------------------------------------------
 
 func _page_ami() -> void:
-	_text(Partage.RIGHTS[Jeu.right()][1] + ".", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
-	_text(("Tout est débloqué : construis ce que tu veux avec %s. L'île est gardée sur son téléphone." if Jeu.creative() else "Ici, vous avez les mêmes quêtes. Ce que tu réussis compte pour l'île, gardée chez %s. Ta partie solo ne bouge pas.") % share.host_name, Vector2(4, 90), 430, 22).name = "Ou"
-	_button("Fermer", "Rentrer chez moi", Style.CORAIL, "ancre", func() -> void:
-		close()
-		share.go_back.call_deferred(), 25)
+	if Salon.on():
+		var boxes := Control.new()
+		boxes.name = "Chiffres"
+		boxes.mouse_filter = MOUSE_FILTER_IGNORE
+		boxes.draw.connect(func() -> void: _draw_code(boxes, String(Salon.card().code), Salon.LONG))
+		_page.add_child(boxes)
+		_text("Le code de la partie", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
+		_text(("Tout est débloqué : construisez ce que vous voulez." if Jeu.creative() else ("Tu fais tout comme en solo, à plusieurs." if Jeu.right() == 3 else Partage.RIGHTS[Jeu.right()][1] + ".") + " Quêtes, niveau et succès sont ceux de l'île.") + " Ta partie solo ne bouge pas.", Vector2(4, 170), 430, 22).name = "Ou"
+		_leave_button()
+	else:
+		_text(Partage.RIGHTS[Jeu.right()][1] + ".", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
+		_text(("Tout est débloqué : construis ce que tu veux avec %s. L'île est gardée sur son téléphone." if Jeu.creative() else "Ici, vous avez les mêmes quêtes. Ce que tu réussis compte pour l'île, gardée chez %s. Ta partie solo ne bouge pas.") % share.host_name, Vector2(4, 90), 430, 22).name = "Ou"
+		_button("Fermer", "Rentrer chez moi", Style.CORAIL, "ancre", func() -> void:
+			close()
+			share.go_back.call_deferred(), 25)
 	var sc := Panneau.scroll()
 	sc.name = "Defilement"
 	_page.add_child(sc)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 14)
 	sc.add_child(_list)
+	_change_code()
 	_list.add_child(_player(Jeu.state.name + " (toi)", Style.CORAIL, null))
 	var n := 0
 	for id: int in share.friends:
 		n += 1
-		_list.add_child(_player(share.friends[id].nom + (", sur son île" if id == 1 else ""), [Style.MENTHE, Style.LAVANDE, Style.CIEL, Style.PECHE][n % 4], id))
+		_list.add_child(_player(share.friends[id].nom + (", sur son île" if id == 1 and not Salon.on() else ""), [Style.MENTHE, Style.LAVANDE, Style.CIEL, Style.PECHE][n % 4], id))
 	if Settings.get_v("code_famille") == "":
 		var i := Interrupteur.new("Messages écrits", Settings.get_v("ecrire"))
 		i.toggled.connect(func(on: bool) -> void: Settings.set_v("ecrire", on))
@@ -529,6 +697,9 @@ func _layout() -> void:
 	var c := _page.get_node_or_null("Carnet") as Bouton
 	if c:
 		c.position = Vector2((s.x - c.size.x) * 0.5, s.y - c.size.y)
+	var m := _page.get_node_or_null("Mes") as Bouton
+	if m:
+		m.position = Vector2((s.x - m.size.x) * 0.5, 340)
 	var help := _page.get_node_or_null("Aide") as Label
 	match view:
 		"accueil":
@@ -548,17 +719,22 @@ func _layout() -> void:
 			_page.get_node("Defilement").size = Vector2(s.x, s.y - 150)
 			var a := _page.get_node("Adresse") as Bouton
 			a.position = Vector2(s.x - a.size.x, s.y - a.size.y)
+			var j := _page.get_node("Code") as Bouton
+			j.position = Vector2((s.x - j.size.x) * 0.5, s.y - j.size.y)
 			_status.size.x = s.x - 12
 		"code":
 			help.size.x = s.x * 0.5 - 40
 			_page.get_node("Chiffres").position = Vector2(20, 150)
-			_page.get_node("Clavier").position = Vector2(s.x - 3 * 132.0, maxf(0.0, (s.y - 4 * 104.0) * 0.5))
+			if _long() == Salon.LONG:
+				_page.get_node("Clavier").position = Vector2(s.x - 7 * 96.0 + 8.0, maxf(0.0, (s.y - 4 * 98.0) * 0.5))
+			else:
+				_page.get_node("Clavier").position = Vector2(s.x - 3 * 132.0, maxf(0.0, (s.y - 4 * 104.0) * 0.5))
 		"appel":
 			_status.size.x = s.x - 40
 		"hote", "ami":
 			var f := _page.get_node("Fermer") as Bouton
 			f.position = Vector2(0, s.y - f.size.y)
-			if view == "hote":
+			if _page.has_node("Chiffres"):
 				_page.get_node("Chiffres").position = Vector2(2, 42)
 				var j := _page.get_node_or_null("Jeux") as Bouton
 				if j:
@@ -571,7 +747,7 @@ func _layout() -> void:
 			g.position = Vector2(0, 48)
 			for t: Tuile in g.get_children():
 				t.custom_minimum_size = Vector2((s.x - 14.0) * 0.5, 170)
-		"carnet":
+		"carnet", "mes":
 			help.size.x = s.x - 8
 			_page.get_node("Defilement").position = Vector2(0, 78)
 			_page.get_node("Defilement").size = Vector2(s.x, s.y - 170)
@@ -589,6 +765,8 @@ func _process(delta: float) -> void:
 		if view == "rejoindre" and _list and _list.get_child_count() > 0:
 			_status.text = "Quelle île rejoins-tu ?"
 			return
+		if view == "appel" and _found.is_empty():
+			base = "On cherche tes amis"
 		if view == "appel" and share.stage == "ile":
 			base = "On embarque"
-		_status.text = base + ".".repeat(int(_dots)) + (("\nVérifie que ton ami a ouvert son île et que vous êtes sur le même Wi-Fi." if _status.size.x > 0.0 else "") if view == "rejoindre" else "")
+		_status.text = base + ".".repeat(int(_dots)) + (("\nPersonne sur ce Wi-Fi ? Touche « J'ai un code » : il marche aussi par internet." if _status.size.x > 0.0 else "") if view == "rejoindre" else "")

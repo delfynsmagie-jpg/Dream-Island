@@ -7,7 +7,7 @@ static var late := 0.14              ## on montre le passé tout proche : les à
 const JUMP := 4.0                    ## au-delà, ce n'est plus un pas mais un changement d'endroit
 
 ## ce que l'ami est en train de faire (champ « etat »)
-enum Etat { POUSSE = 1, ASSIS = 2, OCCUPE = 4, CHANTIER = 8 }
+enum Etat { POUSSE = 1, ASSIS = 2, OCCUPE = 4, CHANTIER = 8, LOIN = 16 }
 
 var id := 0
 var nom := ""
@@ -27,6 +27,7 @@ var aside := false:                  ## il passait devant la caméra pendant un 
 			avatar.visible = not v
 			ride.visible = not v
 
+var slow := false                    ## il joue au bout d'internet : ses nouvelles arrivent moins souvent, on montre un passé plus lointain
 var relayed := false                 ## ses nouvelles passent par celui qui anime la ville : elles attendent son prochain envoi
 var _buf: Array = []                 ## [instant, place, angle]
 var _t := 0.0
@@ -75,8 +76,9 @@ func push(s: Dictionary, ago := 0.0) -> void:
 	var at := _t - ago
 	if not _buf.is_empty():
 		at = maxf(at, float(_buf[-1][0]) + 0.001)
-		if calm > 0.0 and at - float(_buf[-1][0]) > calm * 1.6:
-			_buf.append([at - calm, _buf[-1][1], _buf[-1][2]])      # il vient seulement de repartir : pas de glissade de rattrapage
+		var still := 0.2 if slow else calm
+		if still > 0.0 and at - float(_buf[-1][0]) > still * 1.6:
+			_buf.append([at - still, _buf[-1][1], _buf[-1][2]])      # il vient seulement de repartir : pas de glissade de rattrapage
 	_buf.append([at, p, s.a])
 	if _buf.size() > 14:
 		_buf.pop_front()
@@ -134,7 +136,7 @@ func _process(delta: float) -> void:
 
 func _follow() -> void:
 	## Place et angle entre les deux derniers états connus autour de l'instant montré.
-	var t := _t - late - (calm if relayed else 0.0)
+	var t := _t - (0.45 if slow else late) - ((0.2 if slow else calm) if relayed else 0.0)
 	while _buf.size() > 2 and float(_buf[1][0]) <= t:
 		_buf.pop_front()
 	var a: Array = _buf[0]

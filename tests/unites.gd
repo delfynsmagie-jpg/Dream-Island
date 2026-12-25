@@ -8,6 +8,7 @@ var ko := 0
 
 
 func _ready() -> void:
+	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	var keep := [Jeu.state.duplicate(true), Jeu.has_save]
 	for m in get_method_list():
 		if String(m.name).begins_with("t_") and (OS.get_cmdline_user_args().is_empty() or m.name in OS.get_cmdline_user_args()):
@@ -1953,9 +1954,9 @@ func t_reputation() -> void:
 			check("projet %s : %s existe" % [p, i], Db.items.has(i))
 	Jeu.state.world.erase("projets")
 	Jeu.state.songes = 100
-	check("projet trop cher refuse", not Mairie.launch("bancs") and int(Jeu.state.songes) == 100)
+	check("projet trop cher refuse", not await Mairie.launch("bancs") and int(Jeu.state.songes) == 100)
 	Jeu.state.songes = 5000
-	check("projet vote une seule fois", Mairie.launch("bancs") and not Mairie.launch("bancs") and int(Jeu.state.songes) == 4500)
+	check("projet vote une seule fois", await Mairie.launch("bancs") and not await Mairie.launch("bancs") and int(Jeu.state.songes) == 4500)
 
 
 func t_livres() -> void:
@@ -2567,10 +2568,10 @@ func t_ouvrages() -> void:
 	o.fin = int(o.fin) - 90
 	check("moins cher quand il reste peu", Ouvrages.rush_price(Ouvrages.current()[0]) < price)
 	Jeu.state.songes = 10
-	check("sans piecettes : refus", not Ouvrages.rush("chez_caramel") and int(Jeu.state.songes) == 10 and Batiments.building(o))
+	check("sans piecettes : refus", not await Ouvrages.rush("chez_caramel") and int(Jeu.state.songes) == 10 and Batiments.building(o))
 	Jeu.state.songes = 5000
 	var due := Ouvrages.rush_price(Ouvrages.current()[0])
-	check("paye : fini tout de suite", Ouvrages.rush("chez_caramel") and int(Jeu.state.songes) == 5000 - due and not Batiments.building(o))
+	check("paye : fini tout de suite", await Ouvrages.rush("chez_caramel") and int(Jeu.state.songes) == 5000 - due and not Batiments.building(o))
 	Ouvrages.begin(o, 300)
 	Jeu.state.world.maison["travaux"] = {"l": 2}
 	Ouvrages.begin(Jeu.state.world.maison.travaux, 120)

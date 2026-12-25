@@ -182,7 +182,7 @@ func _leave_home(who: String) -> void:
 func menu(who: String) -> Array:
 	if is_one(who) and Jeu.in_town():
 		return [{"t": "Viens habiter sur mon île !" if awaited() != who else "Alors, tu viens ?", "vers": "action:inviter"}]
-	if not is_one(who) or Jeu.away():
+	if not is_one(who) or not Jeu.own():
 		return []
 	if Habitants.state(who) == "tente":
 		return [{"t": "Et si tu restais ?" if not invited(who) else "Et ta maison ?", "vers": "action:rester"}]
@@ -196,8 +196,11 @@ func dialogue(n: String) -> bool:
 			main.dlg._open(_ask_in_town(who))
 			return true
 		"inviter:oui":
-			store()["attendu"] = who
-			store()["dit"] = Clock.day
+			if not main.share.orders.obey("attendu", [who], 0):
+				main.dlg._open(_word("Ah, ton île vient de se remplir ? Tant pis. Une prochaine fois !"))
+				return true
+			if Salon.on():
+				(Salon.card().get_or_add("ordres", []) as Array).append(["attendu", [who]])      # les autres l'apprendront au retour
 			Jeu.add_friendship(who, 10)
 			Jeu.gain(25)
 			Jeu.stat("invite_ville")
@@ -209,17 +212,23 @@ func dialogue(n: String) -> bool:
 			main.dlg._open(_ask(who))
 			return true
 		"rester:oui":
-			Jeu.state.habitants[who]["invite"] = true
-			Jeu.add_friendship(who, 10)
-			Jeu.gain(25)
-			main._refresh_goal()
-			main.save()
-			main.dlg._open(_word("%s" % _where_to_ask()))
+			_stay(who)
 			return true
 		"rester:places":
 			main.dialogue_panel(PlacesPanel.new(self), "C'est toi qui vois. Je ne suis pas pressé." if Db.habitants[who].espece in ["Chien", "Cerf", "Canard", "Koala", "Loup"] else "C'est toi qui vois. Je ne suis pas pressée.")
 			return true
 	return false
+
+
+func _stay(who: String) -> void:
+	if not await main.share.orders.ask("reste", [who]):
+		main.dlg._open(_word("Oh. Il n'y a plus de place, je crois. Une autre fois !"))
+		return
+	Jeu.add_friendship(who, 10)
+	Jeu.gain(25)
+	main._refresh_goal()
+	main.save()
+	main.dlg._open(_word("%s" % _where_to_ask()))
 
 
 static func homeless() -> Array:

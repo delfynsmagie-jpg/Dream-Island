@@ -53,15 +53,27 @@ static func rush_price(w: Dictionary) -> int:
 	return maxi(50, ceili(full * clampf(float(w.reste) / maxf(float(w.dur), 1.0), 0.0, 1.0) / 10.0) * 10)
 
 
-static func rush(id: String) -> bool:
+static func rush(id: String, share: Partage = null) -> bool:
 	## Paie pour terminer ce chantier. Faux s'il manque des piécettes, ou s'il est déjà fini.
 	for w: Dictionary in current():
-		if w.id != id or Jeu.away() or not Jeu.spend(rush_price(w)):
+		if w.id != id or not Jeu.own() or not Jeu.spend(rush_price(w)):
 			continue
-		var o: Dictionary = {"batiment": Jeu.monde.batiments, "pont": Jeu.monde.ponts}[w.genre][id] if w.genre != "maison" else Jeu.monde.maison.travaux
-		o["fin"] = floori(now())
+		var paid := rush_price(w)
+		if not (finish_now(id) if share == null else await share.orders.ask("fini", [id])):
+			Jeu.refund(paid)                # quelqu'un l'a déjà terminé : on ne paie pas pour rien
+			return false
 		Jeu.stat("accelere")
 		return true
+	return false
+
+
+static func finish_now(id: String) -> bool:
+	## Ce chantier se termine à l'instant. Faux s'il est déjà fini.
+	for w: Dictionary in current():
+		if w.id == id:
+			var o: Dictionary = {"batiment": Jeu.monde.batiments, "pont": Jeu.monde.ponts}[w.genre][id] if w.genre != "maison" else Jeu.monde.maison.travaux
+			o["fin"] = floori(now())
+			return true
 	return false
 
 

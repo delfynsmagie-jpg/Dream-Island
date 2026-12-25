@@ -32,7 +32,7 @@ func entries(t: String) -> Array:
 				if int(Jeu.state.bag_size) >= int(Db.items[id].sac):
 					out.append({"id": id, "tex": Db.icon(id)})
 		_:
-			var ids: Array = Jeu.state.reserve.keys().filter(func(id: String) -> bool: return Db.items.has(id) and _group(id) == t)
+			var ids: Array = Jeu.pantry.keys().filter(func(id: String) -> bool: return Db.items.has(id) and _group(id) == t)
 			ids.sort_custom(func(a: String, b: String) -> bool: return Db.items[a].nom < Db.items[b].nom)
 			for id: String in ids:
 				out.append({"id": id, "tex": Db.icon(id), "n": Jeu.stored(id)})

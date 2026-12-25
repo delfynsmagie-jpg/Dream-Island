@@ -11,6 +11,7 @@ var seen := 0
 
 
 func _ready() -> void:
+	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	var o := {"graines": "1,7,42", "jours": "3", "vitrine": "0"}
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)

@@ -57,11 +57,11 @@ func dialogue(n: String) -> bool:
 func act(i: Interactable) -> bool:
 	match i.kind:
 		"barque":
-			if Jeu.guest():
+			if Jeu.guest() and not Jeu.partner():
 				main.share.ask_leave()
-			elif main.share.company():
+			elif main.share.company() and not Salon.on():
 				main._narrate(["Tes amis sont encore sur l'île. On ne largue pas les amarres sans eux."])
-			elif Jeu.away():
+			elif not Jeu.own():
 				_ask_return()
 			elif not reached() or not main.batiments.opened("port"):
 				main._narrate(["La barque va jusqu'aux trois îles à ressources. Elle attend que tu aies le pied marin : reviens au niveau %d." % int(Db.cles.voyages)] if not reached() else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
@@ -69,7 +69,7 @@ func act(i: Interactable) -> bool:
 				Son.play("ui_ouvrir", -5.0)
 				main._open_panel(_choice(false))
 		"train":
-			if Jeu.guest() or main.share.company():
+			if not Salon.on() and (Jeu.guest() or main.share.company()):
 				main._narrate(["Le train des nuages ne prend qu'un voyageur à la fois. À plusieurs, on reste ici."])
 				return true
 			Son.play("ui_ouvrir", -5.0)
@@ -161,10 +161,15 @@ func go(id: String, train := false) -> void:
 		_note(from)["jour"] = int(Jeu.visite.jour)
 	if id != "":
 		if from == "":
+			main.share.gate.step_out()
 			main.save()
 		Jeu.visite = world_of(id)
 	else:
 		Jeu.visite = {}
+		if await main.share.gate.come_back():
+			late = false
+			main.mode = Main.Mode.CINEMATIQUE
+			return                       # des amis animent l'île : elle arrive de chez eux
 	await show_island(id)
 	if id != "":
 		var n := _note(id)
@@ -180,6 +185,8 @@ func go(id: String, train := false) -> void:
 	if id == "" and late:
 		late = false
 		main._on_new_day(Clock.day)
+	if id == "" and Salon.on():
+		main.share.open_island()
 	if id != "":
 		if int(_note(id).n) == 1:
 			Jeu.gain(25)
@@ -188,7 +195,7 @@ func go(id: String, train := false) -> void:
 
 func _sail() -> void:
 	## La barque s'éloigne du ponton, puis le voile se ferme.
-	var boat: Node3D = (main.places.get_node("Barque") if not Jeu.away() else _node.get_node("Barque"))
+	var boat: Node3D = (main.places.get_node("Barque") if Jeu.own() else _node.get_node("Barque"))
 	var base: Vector3 = boat.get_meta("base")
 	main.voile.aim(Vector2(0.5, 0.5))
 	await main.voile.close(0.35)

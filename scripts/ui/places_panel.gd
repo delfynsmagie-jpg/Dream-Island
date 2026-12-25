@@ -35,6 +35,7 @@ func _sure(id: String) -> void:
 	var q := Question.new("Dire au revoir à %s ?" % Db.habitants[id].nom, "Son départ sera pour demain matin.", "Oui, au revoir", "Non, reste !")
 	q.answered.connect(func(yes: bool) -> void:
 		if yes:
-			sys.farewell(id)
+			if not await sys.main.share.orders.ask("depart", [id]):
+				Son.play("refus", -6.0)
 			refresh())
 	add_child(q)

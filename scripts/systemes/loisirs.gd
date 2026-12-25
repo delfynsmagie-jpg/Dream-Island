@@ -139,8 +139,11 @@ func _throw(id: String) -> void:
 		Son.play("refus", -6.0)
 		main.hud.toast("Il te manque des piécettes pour les lampions", Style.icon("songe"))
 		return
+	if not await main.share.orders.ask("fete", [id]):
+		Jeu.refund(PARTY[id])
+		main.hud.toast("Il y a déjà une fête en ce moment", Style.icon("note"))
+		return
 	Jeu.stat("fetes_privees")
-	main.events.private_party(id)
 
 
 # --- kiosque : concert du soir ------------------------------------------------------------------------------------

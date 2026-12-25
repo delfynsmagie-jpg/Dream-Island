@@ -26,7 +26,7 @@ func _init() -> void:
 func start(w: String) -> void:
 	who = w
 	over = false
-	if Jeu.guest() or Jeu.creative():
+	if Jeu.guest() and not Jeu.partner() or Jeu.creative():
 		start_id("menu")                 # chez un ami, on bavarde et on rend service ; l'histoire d'Aubin se vit avec l'hôte
 		return
 	var c := _pick(false)

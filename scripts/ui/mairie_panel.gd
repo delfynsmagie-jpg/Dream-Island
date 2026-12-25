@@ -2,6 +2,8 @@ class_name MairiePanel
 extends LivrePanel
 ## Dossiers de l'île : réputation expliquée point par point, projets à voter, nom de l'île.
 
+var share: Partage
+
 signal lit                           ## feu d'artifice commandé
 
 const POINTS := {
@@ -88,10 +90,10 @@ func sheet(id: String) -> Dictionary:
 	if not done:
 		l.append([Style.icon("songe"), "%d piécettes" % int(p.prix), int(Jeu.state.songes) >= int(p.prix), Color("#f7b531")])
 	else:
-		l.append([Style.icon("valider"), "Voté au jour %d" % int(Jeu.state.world.projets[id]), true, Style.MENTHE])
+		l.append([Style.icon("valider"), "Voté au jour %d" % int(Jeu.home.projets[id]), true, Style.MENTHE])
 	return {"tex": Style.icon(_ic(id)), "teinte": Style.MENTHE if done else Style.LAVANDE, "nom": p.nom, "desc": p.desc, "lignes": l,
 		"boutons": [] if done else [["Voter le projet", Style.MENTHE, "valider", func() -> void:
-			if Mairie.launch(id):
+			if await Mairie.launch(id, share):
 				Son.play("quete", -3.0)
 			else:
 				Son.play("refus", -6.0)
@@ -99,10 +101,12 @@ func sheet(id: String) -> Dictionary:
 
 
 func _rename() -> void:
-	var p := SaisiePanel.new("Nom de l'île", String(Jeu.state.world.nom), "Les Trois Vagues", 22, "Laisse vide pour garder « L'île %s »." % Style.de(String(Jeu.state.name)))
+	var p := SaisiePanel.new("Nom de l'île", String(Jeu.home.get("nom", "")), "Les Trois Vagues", 22, "Laisse vide pour garder « L'île %s »." % Style.de(String(Jeu.home.get("maire", Jeu.state.name))))
 	p.check = Filtre.refuse
 	p.written.connect(func(t: String) -> void:
-		Jeu.state.world.nom = t
+		if not await share.orders.ask("nom", [t]):
+			return
+		Jeu.home["nom"] = t
 		heading = Mairie.island_name()
 		card.queue_redraw()
 		refresh())

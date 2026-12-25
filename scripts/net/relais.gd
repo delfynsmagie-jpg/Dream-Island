@@ -25,6 +25,7 @@ const DEAF := 11.0                   ## plus rien du serveur : la liaison est co
 const MUTE := 7.0                    ## plus rien de celui qui anime : son téléphone s'est éteint
 const FULL := 20000                  ## octets en attente de départ : on saute les états, le prochain les remplacera
 const BIG := 46000                   ## le serveur raccroche au-delà de 48 Ko
+const LOT := 255                     ## premier octet d'un message trop gros pour partir d'un coup : une île entière, en morceaux
 const PART := 40000                  ## une île à garder part par morceaux de cette taille
 
 static var address := "?"            ## « wss://… » ; vide : les rencontres par internet n'existent pas
@@ -49,6 +50,8 @@ var _closing: Array = []             ## lignes qui finissent de raccrocher : [pr
 var _room := ""                      ## partie privée : la porte où l'on frappe
 var _parts := {}                     ## l'île que le serveur est en train de nous rendre
 var _parts_n := 0
+var _lots := {}                      ## messages en morceaux qui arrivent : expéditeur -> {n, m}
+var _lot := 0
 
 
 func _init(for_island := false) -> void:
@@ -136,6 +139,7 @@ func close(_why := 0) -> void:
 	hosting = false
 	_ids.clear()
 	_rate.clear()
+	_lots.clear()
 
 
 func sweep() -> void:
@@ -170,6 +174,21 @@ func send_all(kind: int, data: Variant, ids: Array, lane := Protocole.Voie.SURE)
 	if lane == Protocole.Voie.VIVE and _w.get_current_outbound_buffered_amount() > FULL:
 		return
 	var b := Protocole.pack(kind, data)
+	if b.size() > BIG - 4096:
+		var n := ceili(b.size() / float(PART))
+		if n > 24:
+			push_warning("Relais : message trop gros (%d octets), genre %d" % [b.size(), kind])
+			return
+		_lot = _lot % 250 + 1
+		for k in n:
+			var m := PackedByteArray([LOT, _lot, k, n])
+			m.append_array(b.slice(k * PART, (k + 1) * PART))
+			_send_raw(m, ids)
+		return
+	_send_raw(b, ids)
+
+
+func _send_raw(b: PackedByteArray, ids: Array) -> void:
 	if hosting:
 		# un seul envoi pour tout le monde : le serveur le recopie
 		var to := ids.filter(func(id: int) -> bool: return _ids.has(id))
@@ -183,7 +202,7 @@ func send_all(kind: int, data: Variant, ids: Array, lane := Protocole.Voie.SURE)
 		head.append_array(b)
 		b = head
 	if b.size() > BIG:
-		push_warning("Relais : message trop gros (%d octets), genre %d" % [b.size(), kind])
+		push_warning("Relais : message trop gros (%d octets)" % b.size())
 		return
 	_w.send(b, WebSocketPeer.WRITE_MODE_BINARY)
 	sent += 1
@@ -328,9 +347,31 @@ func _hear(b: PackedByteArray, now: int) -> void:
 		b = b.slice(4)
 	else:
 		_lead_heard = now
+	if b.size() > 4 and b[0] == LOT:
+		b = _gather(from, b)
+		if b.is_empty():
+			return
 	var m := Protocole.unpack(b)
 	if not m.is_empty():
 		message.emit(from, m[0], m[1])
+
+
+func _gather(from: int, b: PackedByteArray) -> PackedByteArray:
+	## Recolle un gros message. Un seul à la fois et par expéditeur : un morceau d'un autre envoi repart de zéro.
+	if b[3] == 0 or b[3] > 24 or b[2] >= b[3]:
+		return PackedByteArray()
+	var l: Dictionary = _lots.get(from, {})
+	if l.get("lot") != b[1] or l.get("n") != b[3]:
+		l = {"lot": b[1], "n": b[3], "m": {}}
+		_lots[from] = l
+	l.m[int(b[2])] = b.slice(4)
+	if l.m.size() < int(l.n):
+		return PackedByteArray()
+	var out := PackedByteArray()
+	for k in int(l.n):
+		out.append_array(l.m[k])
+	_lots.erase(from)
+	return out
 
 
 func _end(code: int) -> void:

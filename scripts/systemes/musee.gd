@@ -54,7 +54,7 @@ static func claim() -> Array:
 	out = out.filter(func(id: String) -> bool: return not won.has(id))
 	for id: String in out:
 		won[id] = Clock.day
-		Jeu.state.reserve[id] = Jeu.stored(id) + 1
+		Jeu._put_away(id, 1)
 		Jeu.gain(25)
 	return out
 
@@ -69,7 +69,7 @@ static func wanted() -> Array:
 	for s: Array in Jeu.state.bag:
 		if _good(s[0]) and not out.has(s[0]):
 			out.append(s[0])
-	for id: String in Jeu.state.reserve:
+	for id: String in Jeu.pantry:
 		if _good(id) and not out.has(id):
 			out.append(id)
 	return out

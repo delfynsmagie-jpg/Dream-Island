@@ -68,7 +68,7 @@ const DEJA := [21, 23, 26, 27, 28, 29, 30]      ## avant la 0.12, seules ces sur
 
 func _catch_up() -> void:
 	## Des niveaux déjà passés avaient promis une surprise qui n'est jamais arrivée : le facteur les apporte maintenant.
-	if Jeu.away() or Jeu.loose() or not Jeu.state.started or not Jeu.flag("rencontre_aubin"):
+	if not Jeu.own() or Jeu.loose() or not Jeu.state.started or not Jeu.flag("rencontre_aubin"):
 		return
 	var first: bool = not Jeu.state.records.has("surprises")
 	var got: Array = Jeu.state.records.get_or_add("surprises", [])
@@ -337,7 +337,7 @@ static func _can(what: String) -> bool:
 		return Jeu.has_tool(what.trim_prefix("outil:"))
 	match what:
 		"potager":
-			return not Potager.plots().is_empty() if Jeu.visite.is_empty() else int(Jeu.state.stats.get("recoltes", 0)) > 0
+			return not Potager.plots().is_empty() if Jeu.own() else int(Jeu.state.stats.get("recoltes", 0)) > 0
 		"vehicule":
 			return not Vehicules.owned().is_empty()
 		"combinaison":

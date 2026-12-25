@@ -17,8 +17,6 @@ func _init(s: Partage) -> void:
 func ask(what: String, args: Array = []) -> bool:
 	## Vrai si c'est fait. À attendre : la réponse peut venir d'un autre téléphone.
 	if not Jeu.guest():
-		if Salon.on() and Jeu.away() and what == "attendu":
-			(Salon.card().get_or_add("ordres", []) as Array).append([what, args])      # à répéter à l'île en rentrant
 		return obey(what, args, 0)
 	return await share.demand(what, args)
 
@@ -39,20 +37,19 @@ func obey(what: String, args: Array, from: int) -> bool:
 	var s := String(args[0]) if args.size() > 0 and (args[0] is String or args[0] is StringName) else ""
 	var n := Protocole.num(args[0], 0, 1 << 30) if args.size() > 0 else 0
 	var who: String = share.friends[from].nom if from > 0 and share.friends.has(from) else String(Jeu.state.name)
+	if what in CHEF and from == 0 and Salon.on() and not Salon.boss():
+		return false
 	match what:
+		"abattre":
+			return main.wood.remove(s)
 		"nom":
 			if s.length() > 22 or Filtre.refuse(s) != "":
 				return false
 			Jeu.monde.nom = s
 			return true
 		"projet":
-			if not Mairie.PROJETS.has(s) or Mairie.has(s):
+			if not Mairie.vote(s):
 				return false
-			Jeu.monde.get_or_add("projets", {})[s] = Clock.day
-			for id: String in Mairie.PROJETS[s].get("objets", {}):
-				Jeu.add_stock(id, int(Mairie.PROJETS[s].objets[id]))
-			Jeu.gain(30)
-			Jeu.stat("projets")
 			if from > 0:
 				main.news.push("%s a voté un projet" % who, Style.icon("marteau"), [[null, String(Mairie.PROJETS[s].nom)]], Style.MENTHE, 4.0)
 			return true

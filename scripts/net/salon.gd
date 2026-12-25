@@ -72,7 +72,7 @@ static func open_card() -> Dictionary:
 	if not Jeu.multi():
 		return {}
 	if card().is_empty():
-		Jeu.state["salon"] = {"id": Crypto.new().generate_random_bytes(8).hex_encode(), "code": fresh_code(), "par": String(Jeu.state.name), "chef": mask(Settings.me()), "gens": {}, "bannis": [], "rev": 0, "tour": 0, "dits": {}, "ordres": []}
+		Jeu.state["salon"] = {"id": Crypto.new().generate_random_bytes(8).hex_encode(), "code": fresh_code(), "par": String(Jeu.state.name), "chef": mask(Settings.me()), "gens": {}, "bannis": [], "rev": 0, "tour": 0, "seul": 0, "accueil": int(Settings.get_v("accueil_multi")), "dits": {}, "ordres": []}
 	return card()
 
 
@@ -84,7 +84,7 @@ static func boss(who := "") -> bool:
 static func public() -> Dictionary:
 	## Ce que tous les joueurs de la partie savent d'elle.
 	var c := card()
-	return {"id": c.id, "code": c.code, "par": c.par, "chef": c.chef, "gens": c.gens, "bannis": c.bannis, "tour": int(c.tour), "rev": int(c.rev)}
+	return {"id": c.id, "code": c.code, "par": c.par, "chef": c.chef, "gens": c.gens, "bannis": c.bannis, "tour": int(c.tour), "rev": int(c.rev), "accueil": int(c.get("accueil", 3))}
 
 
 static func hear_card(v: Variant) -> void:
@@ -102,7 +102,7 @@ static func clean_card(v: Variant) -> Dictionary:
 	var code := tidy_code(Protocole.text(d.get("code"), LONG))
 	if id.length() != 16 or not id.is_valid_hex_number() or code.length() != LONG:
 		return {}
-	var out := {"id": id, "code": code, "par": Protocole.text(d.get("par"), Protocole.NOM_MAX), "chef": Protocole.text(d.get("chef"), 16), "gens": {}, "bannis": [], "rev": Protocole.num(d.get("rev"), 0, 1 << 40), "tour": Protocole.num(d.get("tour"), 0, 1 << 30)}
+	var out := {"id": id, "code": code, "par": Protocole.text(d.get("par"), Protocole.NOM_MAX), "chef": Protocole.text(d.get("chef"), 16), "gens": {}, "bannis": [], "rev": Protocole.num(d.get("rev"), 0, 1 << 40), "tour": Protocole.num(d.get("tour"), 0, 1 << 30), "accueil": Protocole.num(d.get("accueil"), 1, 3, 3)}
 	if Filtre.refuse(out.par) != "":
 		out.par = "un ami"
 	for k in Protocole.dict(d.get("gens")):
@@ -119,7 +119,7 @@ static func clean_card(v: Variant) -> Dictionary:
 static func right_of(moi: String) -> int:
 	## Ce que ce joueur peut faire ici : tout, comme en solo, sauf si celui qui a créé la partie en a décidé autrement.
 	var g: Array = card().get("gens", {}).get(mask(moi), [])
-	return int(g[1]) if g.size() == 3 else 3
+	return 3 if String(card().get("chef", "")) == mask(moi) else int(g[1]) if g.size() == 3 else int(card().get("accueil", 3))
 
 
 static func note_guest(moi: String, nom: String, right: int) -> void:
@@ -343,6 +343,8 @@ static func mirror() -> Dictionary:
 	var s: Dictionary = Jeu.state
 	var w: Dictionary = Jeu.monde
 	var out := {"carte": public(), "visiteurs": Residents.store(), "projets": w.get("projets", {}), "travaux": w.maison.get("travaux", {}), "plan": int(w.get("plan", 0)), "ports": int(w.get("ports", 0)), "trophees": s.get("trophees", {}), "liens": s.get("liens", {})}
+	if not Partage.party.is_empty():
+		out["fete"] = Partage.party
 	for k: String in DATES:
 		if s.calendrier.has(k):
 			out["d:" + k] = s.calendrier[k]
@@ -385,6 +387,11 @@ static func hear(k: String, v: Variant) -> void:
 				Jeu.visite.maison["travaux"] = v
 			else:
 				Jeu.visite.maison.erase("travaux")
+		"fete":
+			if v is Dictionary:
+				Jeu.visite["fete_ici"] = v
+			else:
+				Jeu.visite.erase("fete_ici")
 		"plan", "ports":
 			Jeu.visite[k] = Protocole.num(v, 0, 99)
 
@@ -438,6 +445,8 @@ static func told() -> Array:
 		var most: int = {"t": 5000 if k == "songes_gagnes" else 60, "e": 200, "k": 20, "a": 14, "i": 40}.get(genre, 1 << 30)
 		if genre == "m" and n == 2:
 			out.append([genre, k, 1])        # rendu suppose accepté
+		if n < 0 and genre == "i":
+			out.append([genre, k, maxi(n, -99)])
 		while n > 0 and out.size() < 800:
 			out.append([genre, k, mini(n, most)])
 			n -= most

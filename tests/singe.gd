@@ -20,6 +20,7 @@ var _watchful := false                   ## sur l'émulateur, c'est la montre qu
 
 
 func _ready() -> void:
+	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	alone = true
 	var seed_ := 1
 	var last := 600.0

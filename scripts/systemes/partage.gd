@@ -25,14 +25,20 @@ var role := ""                       ## « », « hote » ou « ami »
 var stage := ""                      ## côté ami : « appel », « ile », « joue », « retour »
 var wifi := Liaison.new()            ## d'un téléphone à l'autre
 var web := Relais.new()              ## par internet, seulement pour la grande ville
+var tress := Tresse.new()            ## Wi-Fi et internet à la fois, pour une partie privée
 var link: Liaison = wifi             ## celui qui sert en ce moment
 var search := Recherche.new()
+var gate := Porte.new()              ## entrer dans une partie privée, y revenir, prendre la suite
+var night := Nuit.new(self)          ## dormir à plusieurs
+var orders := Ordres.new(self)       ## ce que l'on décide pour toute l'île
 var town := Assemblee.new()          ## à Belle-Étoile, les joueurs du même Wi-Fi se retrouvent tout seuls
 var code := ""
 var friends := {}                    ## numéro -> {nom, look, moi, droit, etat, noeud, …} (sans soi)
 var me := 1                          ## son propre numéro : l'hôte est toujours 1
 var host_name := ""
 var welcome := Protocole.Droit.RAMASSER                 ## droit donné à qui n'est jamais venu
+
+static var party := {}               ## la fête en cours, telle que la voit celui qui anime : {id, x, z, prive, h}
 
 var _patch := Rustine.new()
 var _key := ""
@@ -41,6 +47,8 @@ var _soon := false                   ## une différence attend : on regarde tout
 var _state_t := 0.0
 var _beat := 0
 var _told := {}                      ## derniers états envoyés : sorte -> [octets, instant]
+var _far_same := PackedByteArray()
+var _far_t := 0
 var _same := PackedByteArray()       ## ce que disait le dernier « _everyone », sans les heures
 var _rhythm := Cadence.new()         ## côté ami : à-coups de ce qui vient de l'hôte
 var _nonce := {}
@@ -56,15 +64,19 @@ var _queue: Array = []               ## rustines reçues pendant que l'île se c
 var _silence := 0.0
 var _broken := 0                     ## la liaison est tombée pendant que l'île se construisait : raison à donner
 var _trades := Trocs.new()
+var refused_why := ""                ## partie privée : pourquoi la porte est restée fermée
+var refused_for := 0
+var _done := {}                      ## réponses à nos ordres : numéro -> fait, ou non
 
 
 func _setup() -> void:
-	for l: Liaison in [wifi, web]:
+	for l: Liaison in [wifi, web, tress]:
 		l.joined.connect(_on_joined)
 		l.left.connect(_on_left)
 		l.message.connect(_on_message)
 	_trades.setup(self)
 	town.setup(self)
+	gate.setup(self)
 	main.tags.share = self
 	main.pickups.shaken.connect(func(kind: String, id: String) -> void: _spread_effect(kind, id))
 	main.player.avatar.action_started.connect(func(n: String) -> void: _spread_gesture(n))
@@ -125,13 +137,17 @@ func open_island() -> bool:
 		return role == "hote"
 	if not Jeu.state.started or Jeu.away():
 		return false
+	var private: bool = Jeu.multi() and not Jeu.state.get("vitrine", false)
+	if private:
+		use(tress)
 	if link.host() != OK:
+		use(wifi)
 		failed.emit("Impossible d'ouvrir l'île : le Wi-Fi est peut-être coupé.")
 		return false
 	role = "hote"
 	me = 1
 	host_name = Jeu.state.name
-	code = "%04d" % randi_range(1000, 9999)
+	code = String(Salon.open_card().code) if private else "%04d" % randi_range(1000, 9999)
 	_key = Crypto.new().generate_random_bytes(6).hex_encode()
 	welcome = clampi(int(Settings.get_v("accueil_multi" if Jeu.multi() else "accueil")), 1, 3)
 	search.announce(_sign)
@@ -139,6 +155,11 @@ func open_island() -> bool:
 	_patch.learn(_sections(), _read)
 	Clock.shared = true
 	DisplayServer.screen_set_keep_on(true)
+	if private:
+		gate.opened()
+		for id: int in gate.early:
+			_on_joined(id)               # il était déjà devant la porte
+		gate.early.clear()
 	_tell()
 	return true
 
@@ -147,7 +168,7 @@ func _sign() -> Dictionary:
 	## Ce que l'île annonce aux téléphones voisins : juste de quoi la reconnaître.
 	if town.on:
 		return {"nom": Ville.NOM, "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port, "ville": 1, "m": Assemblee.mask(Settings.me())}
-	return {"nom": Mairie.island_name(), "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port}
+	return {"nom": Mairie.island_name(), "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port, "s": Salon.sign(String(Salon.card().id)) if link == tress and Salon.on() else "", "tour": int(Salon.card().get("tour", 0))}
 
 
 func close(text := "") -> void:
@@ -156,12 +177,18 @@ func close(text := "") -> void:
 		return
 	var was := role
 	var met := town.on
+	var private := link == tress
 	if role == "hote":
-		link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.FERMEE}, friends.keys())
+		if private:
+			gate.push()                  # l'île attend ses amis sur le serveur ; ceux qui restent la gardent ouverte entre eux
+		link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.RELAIS if private else Protocole.Raison.FERMEE}, friends.keys())
 		link.flush()
 	town.stop()
+	gate.cancel()
 	hang_up()
-	if was == "ami" and not met:
+	if was == "ami" and not met and private:
+		Clock.guided = false             # l'heure de l'île reste la bonne : on a sa copie
+	elif was == "ami" and not met:
 		Clock.guided = false
 		Ouvrages.skew = 0.0
 		Clock.hour = float(Jeu.state.hour)
@@ -171,10 +198,31 @@ func close(text := "") -> void:
 		main.hud.toast(text, Style.icon("wifi"))
 
 
+func drop_all() -> void:
+	## Partie privée : la liaison tombe, mais l'île reste sous nos yeux.
+	_trades.cancel_all()
+	main.games.leave()
+	night.forget()
+	tress.close()
+	search.stop()
+	for id in friends.keys():
+		_forget_friend(id)
+	friends.clear()
+	Clock.shared = false
+	_queue.clear()
+	_granted.clear()
+	_meanwhile.clear()
+	_answers.clear()
+	_late.clear()
+	_asked.clear()
+	_done.clear()
+
+
 func hang_up() -> void:
 	## Raccroche et oublie tout le monde, sans rien changer d'autre.
 	_trades.cancel_all()
 	main.games.leave()
+	night.forget()
 	link.close(Protocole.Raison.FERMEE)
 	use(wifi)
 	search.stop()
@@ -199,15 +247,25 @@ func use(l: Liaison) -> void:
 	## Wi-Fi ou internet. Par internet, les nouvelles arrivent moins souvent et moins régulièrement : on montre un passé un
 	## peu plus lointain, pour que tout le monde continue de marcher sans à-coups.
 	link = l
-	Ami.late = 0.45 if l == web else 0.14
-	Ami.calm = WEB_EVERY if l == web else 0.0
+	_pace()
+
+
+func _pace() -> void:
+	Ami.late = 0.45 if by_web() else 0.14
+	Ami.calm = WEB_EVERY if by_web() else 0.0
 	_rhythm = Cadence.new()
-	Figurant.late = 0.80 if l == web else 0.30
+	Figurant.late = 0.80 if by_web() else 0.30
 	_told.clear()
 
 
 func by_web() -> bool:
-	return link == web
+	## Vrai si nos nouvelles viennent d'internet. Celui qui anime une partie privée, lui, a les deux fils (voir Tresse).
+	return link == web or link == tress and not tress.hosting and tress.far(1)
+
+
+func _slow(id: int, f: Dictionary) -> bool:
+	## Ce joueur est au bout d'internet, pour nous ou pour celui qui anime.
+	return by_web() or (link.far(id) if role == "hote" else int(f.noeud.state.get("etat", 0)) & Ami.Etat.LOIN != 0)
 
 
 func see_off(id: int, quiet := false) -> void:
@@ -232,8 +290,11 @@ func _tell() -> void:
 func _process(delta: float) -> void:
 	search.poll(delta)
 	web.sweep()
+	tress.web.sweep()
 	town.frame(delta)
-	if not link.active() and stage != "retour":
+	gate.frame(delta)
+	night.frame(delta)
+	if not link.active() and stage != "retour" or gate.busy and stage == "retour" and not link.active():
 		return
 	link.poll()
 	if role == "hote":
@@ -248,6 +309,8 @@ func _host_frame(delta: float) -> void:
 		if friends[id].etat == "inconnu":
 			friends[id].t += delta
 			if friends[id].t > 6.0:
+				if gate.busy:
+					continue             # l'île se prépare encore : il attend devant la porte
 				link.drop(id, Protocole.Raison.PERDUE)      # il ne s'est jamais présenté
 				friends.erase(id)
 	if friends.is_empty():
@@ -257,7 +320,15 @@ func _host_frame(delta: float) -> void:
 		_state_t = WEB_EVERY if by_web() else STATE_EVERY
 		_beat += 1
 		var b := _everyone()
-		if _worth(_same, b[7]):
+		if link == tress:
+			# ceux de la maison à chaque fois, ceux d'internet une fois sur trois, et seulement si quelque chose a bougé
+			link.send_all(Protocole.M.ETATS, b, on.filter(func(id: int) -> bool: return not link.far(id)), Protocole.Voie.VIVE)
+			var away := on.filter(func(id: int) -> bool: return link.far(id))
+			if not away.is_empty() and _beat % FOLK_EVERY == 0 and (_same != _far_same or Time.get_ticks_msec() - _far_t > int(WEB_STILL * 1000.0)):
+				_far_same = _same.duplicate()
+				_far_t = Time.get_ticks_msec()
+				link.send_all(Protocole.M.ETATS, b, away, Protocole.Voie.VIVE)
+		elif _worth(_same, b[7]):
 			link.send_all(Protocole.M.ETATS, b, on, Protocole.Voie.VIVE)
 	if town.on:
 		return                           # la ville est la même pour tous : rien de ce qu'on y fait ne la change
@@ -332,16 +403,18 @@ func _playing(except := 0) -> Array:
 # --- ce que l'on voit de l'île, section par section ------------------------------------------------------------------------
 
 func _sections() -> Array:
-	return Rustine.names(Jeu.monde) + EXTRAS
+	return Rustine.names(Jeu.monde) + EXTRAS + (["etat"] if Salon.on() else [])
 
 
 func _read(section: String) -> Dictionary:
-	if role == "hote" and section in EXTRAS:
+	if role == "hote" and (section in EXTRAS or section == "etat"):
 		match section:
+			"etat":
+				return Salon.mirror()
 			"reserve":
 				var out := {}
 				for id: String in Jeu.state.reserve:
-					if Db.items.has(id) and Db.items[id].type in Jeu.TO_RESERVE:
+					if Db.items.has(id) and (Db.items[id].type in Jeu.TO_RESERVE or link == tress):
 						out[id] = int(Jeu.state.reserve[id])
 				return out
 			"progres":
@@ -369,7 +442,7 @@ func _send_patch(out: Dictionary) -> void:
 		if not f.etat in ["charge", "joue"]:
 			continue
 		# la réserve ne regarde que ceux qui ont le droit de construire
-		var hide := out.has("reserve") and int(f.droit) < Protocole.Droit.CONSTRUIRE
+		var hide := out.has("reserve") and int(f.droit) < Protocole.Droit.CONSTRUIRE and link != tress
 		var said: Dictionary = f.get("dit", {})
 		if not hide and said.is_empty():
 			same.append(id)
@@ -461,6 +534,8 @@ func _everyone() -> PackedByteArray:
 			n += 1
 			rows.append(id & 0xFF)
 			var s := Protocole.write_state(a.state)
+			if link.far(id):
+				s[14] = s[14] | Ami.Etat.LOIN
 			_same.append(id & 0xFF)
 			_same.append_array(s)
 			rows.append_array(_dated(s, int(friends[id].get("quand", 0))))
@@ -522,7 +597,8 @@ func _push(f: Dictionary, s: Dictionary, stamp: int, now: float, relayed: bool) 
 	## L'état d'un joueur, rangé à l'heure où il est parti de chez lui. Sur un Wi-Fi, il est là presque aussitôt : rien à corriger.
 	f["quand"] = stamp
 	var a: Ami = f.noeud
-	if not by_web():
+	a.slow = link == tress and (by_web() or int(s.get("etat", 0)) & Ami.Etat.LOIN != 0 or role == "hote" and link.far(a.id))
+	if not by_web() and not a.slow:
 		a.push(s)
 		return
 	if not f.has("rythme"):
@@ -565,6 +641,9 @@ func room_left() -> void:
 # --- arrivées et départs ---------------------------------------------------------------------------------------------------
 
 func _on_joined(id: int) -> void:
+	if role == "" and link == tress:
+		gate.early.append(id)
+		return
 	if role == "hote":
 		_nonce[id] = Crypto.new().generate_random_bytes(8).hex_encode()
 		friends[id] = {"nom": "", "look": {}, "moi": "", "droit": 1, "etat": "inconnu", "t": 0.0}
@@ -582,6 +661,16 @@ func _on_left(id: int, why: int) -> void:
 			town.regroup(why in [Protocole.Raison.FERMEE, Protocole.Raison.DEMENAGE])
 		else:
 			town.refused(why)
+		return
+	if link == tress and (why == 0 or why in [Protocole.Raison.PERDUE, Protocole.Raison.RELAIS]):
+		if stage == "ile":
+			_broken = Protocole.Raison.PERDUE
+		elif stage == "joue":
+			gate.lost(why == Protocole.Raison.RELAIS)
+		elif by_web():
+			_go_home(Protocole.Raison.PERDUE)
+		else:
+			_lost()
 		return
 	if why != 0 and why != Protocole.Raison.PERDUE:
 		_go_home(why)
@@ -646,6 +735,9 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 	var f: Dictionary = friends[id]
 	if f.etat == "inconnu":
 		if kind == Protocole.M.BONJOUR:
+			if gate.busy:
+				gate.held.append([id, Protocole.dict(data)])
+				return
 			_greet(id, Protocole.dict(data))
 		return
 	if town.on:
@@ -653,7 +745,7 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		if kind == Protocole.M.DEMANDE:
 			town.hears(id, Protocole.dict(data))
 			return
-		if kind in [Protocole.M.BATIR, Protocole.M.EXPLOIT, Protocole.M.JEU, Protocole.M.EFFET]:
+		if kind in [Protocole.M.BATIR, Protocole.M.EXPLOIT, Protocole.M.JEU, Protocole.M.EFFET, Protocole.M.ORDRE]:
 			return
 		if kind == Protocole.M.TROC and not _fair(id, Protocole.dict(data)):
 			return
@@ -671,7 +763,8 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 			_receive_work(id, data)
 		Protocole.M.EXPLOIT:
 			if f.etat == "joue" and int(f.droit) >= Protocole.Droit.RAMASSER and not Jeu.creative():
-				if Avancee.accept(f, Protocole.list(Protocole.dict(data).get("l"), 400)) > 0:
+				var far_deeds := link == tress and Protocole.yes(Protocole.dict(data).get("loin"))
+				if Avancee.accept(f, Protocole.list(Protocole.dict(data).get("l"), 900 if far_deeds else 400), far_deeds) > 0:
 					hurry()
 		Protocole.M.GESTE:
 			_relay_gesture(id, Protocole.text(Protocole.dict(data).get("n"), 16))
@@ -687,6 +780,8 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		Protocole.M.EFFET:
 			var d := Protocole.dict(data)
 			_relay_effect(id, Protocole.text(d.get("g"), 12), Protocole.text(d.get("id"), 24))
+		Protocole.M.ORDRE:
+			_obey(id, Protocole.dict(data))
 		Protocole.M.TROC:
 			_trades.host_hears(id, Protocole.dict(data))
 		Protocole.M.JEU:
@@ -727,7 +822,7 @@ func _greet(id: int, d: Dictionary) -> void:
 		why = Protocole.Raison.TROP
 	elif Protocole.num(d.get("p"), 0, 999) != Protocole.NUMERO or not Protocole.same_version(Protocole.text(d.get("v"), 16)):
 		why = Protocole.Raison.VERSION
-	elif who in Settings.get_v("bloques") or town.on and Assemblee.muted(who):
+	elif who in Settings.get_v("bloques") or town.on and Assemblee.muted(who) or link == tress and Salon.mask(who) in Salon.card().get("bannis", []):
 		why = Protocole.Raison.BLOQUE
 	elif Protocole.text(d.get("preuve"), 40) != Protocole.proof(code, _nonce.get(id, ""), who):
 		why = Protocole.Raison.CODE
@@ -761,6 +856,8 @@ func _greet(id: int, d: Dictionary) -> void:
 		return
 	var known: Dictionary = Settings.get_v("amis").get(who, {})
 	friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": clampi(int(known.get("droit_multi" if Jeu.multi() else "droit", welcome)), 1, 3), "etat": "charge"}, true)
+	if link == tress:
+		friends[id].droit = Salon.right_of(who)
 	_send_island(id)
 
 
@@ -768,15 +865,17 @@ func _send_island(id: int) -> void:
 	var f: Dictionary = friends[id]
 	var plus := {}
 	for s: String in EXTRAS:
-		if s != "reserve" or int(f.droit) >= Protocole.Droit.CONSTRUIRE:
+		if s != "reserve" or int(f.droit) >= Protocole.Droit.CONSTRUIRE or link == tress:
 			plus[s] = _read(s)
+	if link == tress:
+		plus["etat"] = _read("etat")
 	var monde := {}
 	for s: String in Rustine.names(Jeu.monde):
 		monde[s] = Rustine.view(Jeu.monde, s)
 	var list := [[1, String(Jeu.state.name), Compagnons.dressed(Jeu.state.look), 3]]
 	for k in _playing():
 		list.append([k, friends[k].nom, friends[k].look, int(friends[k].droit)])
-	link.send(id, Protocole.M.ILE, {"toi": id, "droit": int(f.droit), "graine": int(Jeu.monde.graine), "maire": String(Jeu.monde.get("maire", Jeu.state.name)), "hote": String(Jeu.state.name), "nom": f.nom,
+	link.send(id, Protocole.M.ILE, {"salon": Salon.public() if link == tress else {}, "toi": id, "droit": int(f.droit), "graine": int(Jeu.monde.graine), "maire": String(Jeu.monde.get("maire", Jeu.state.name)), "hote": String(Jeu.state.name), "nom": f.nom,
 		"jour": Clock.day, "heure": Clock.hour, "instant": Ouvrages.now(), "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
 
 
@@ -798,6 +897,8 @@ func _let_in(id: int) -> void:
 		return
 	# rencontré : il reste dans la liste d'amis, avec le droit qu'on lui a donné
 	_remember(f)
+	if link == tress:
+		Salon.note_guest(f.moi, f.nom, int(f.droit))
 	if main.inside:
 		main.world.process_mode = Node.PROCESS_MODE_INHERIT
 	Son.play("visite", -4.0)
@@ -813,8 +914,11 @@ func set_right(id: int, level: int) -> void:
 		return
 	var f: Dictionary = friends[id]
 	f.droit = clampi(level, 1, 3)
+	if link == tress:
+		Salon.note_guest(f.moi, f.nom, f.droit)
+		link.send_all(Protocole.M.DROITS, {"id": id, "d": int(f.droit)}, _playing(id))
 	_remember(f)
-	link.send(id, Protocole.M.DROITS, {"d": int(f.droit), "reserve": _read("reserve") if int(f.droit) == Protocole.Droit.CONSTRUIRE else {}})
+	link.send(id, Protocole.M.DROITS, {"d": int(f.droit), "reserve": _read("reserve") if int(f.droit) == Protocole.Droit.CONSTRUIRE or link == tress else {}})
 	changed.emit()
 
 
@@ -836,6 +940,8 @@ func _remember(f: Dictionary) -> void:
 
 func set_welcome(level: int) -> void:
 	welcome = clampi(level, 1, 3)
+	if Salon.on():
+		Salon.card()["accueil"] = welcome
 	Settings.set_v("accueil" if role == "hote" and not Jeu.multi() else "accueil_multi", welcome)
 	changed.emit()
 
@@ -858,7 +964,11 @@ func kick(id: int, and_block := false) -> void:
 	if not hosting() or not friends.has(id):
 		return
 	var f: Dictionary = friends[id]
-	if and_block and f.moi != "":
+	if and_block and f.moi != "" and link == tress:
+		var out := Salon.mask(f.moi)
+		if not out in Salon.card().bannis:
+			Salon.card().bannis.append(out)
+	elif and_block and f.moi != "":
 		block(f.moi, f.nom, true)
 	link.send(id, Protocole.M.FIN, {"r": Protocole.Raison.RETIRE})
 	link.drop(id, Protocole.Raison.RETIRE)
@@ -1003,7 +1113,7 @@ func _grant(id: int, list: String, key: String) -> Array:
 func _receive_work(id: int, data: Variant) -> void:
 	## Un ami a construit, jardiné ou allumé une lampe. On vérifie, on applique, et tout le monde le voit.
 	var f: Dictionary = friends[id]
-	var free := Jeu.creative() and int(f.droit) >= Protocole.Droit.CONSTRUIRE
+	var free := (Jeu.creative() or link == tress) and int(f.droit) >= Protocole.Droit.CONSTRUIRE
 	var patch := Rustine.clean(data, free)
 	var no := {}
 	for s: String in patch.keys():
@@ -1062,11 +1172,27 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 			return v == null or not o.is_empty() and Potager.is_plot(o.i) and Potager.rank(k) < Potager.size_of(o.i)
 		if Jeu.creative() and s in ["batiments", "ponts"]:
 			return true
+		if link == tress and s in ["batiments", "ponts", "maison"]:
+			return _may_build(s, k, v)
 		return s in Rustine.CELLS or s.begins_with("piece:") and Jeu.monde.maison.pieces.has(s.trim_prefix("piece:")) or s in ["arbres", "buissons", "rochers", "fleurs", "poses"]
 	if right < Protocole.Droit.RAMASSER or not v is Dictionary:
 		return false
 	# sans le droit de construire : arroser et allumer, rien d'autre
 	return only_care(s, k, _read(s).get(k), v)
+
+
+func _may_build(s: String, k: String, v: Variant) -> bool:
+	## Dans une partie privée, chacun bâtit comme chez soi, avec les mêmes limites que celui qui anime.
+	if s == "maison":
+		return k.get_slice(":", 0) in ["papier", "sol", "dessin"] and Jeu.monde.maison.pieces.has(k.get_slice(":", 1))
+	var had: Dictionary = _read(s).get(k, {})
+	if s == "ponts":
+		return true
+	if had.is_empty():
+		return v is Dictionary and v.b != "maison" and Chantier.movable(v.b) and main.batiments.find(v.b) == ""
+	if v == null:
+		return false                     # une maison se déplace, elle ne disparaît pas
+	return v.b == had.b and Chantier.movable(had.b)
 
 
 static func only_care(s: String, k: String, old: Variant, new_: Variant) -> bool:
@@ -1329,6 +1455,10 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 			else:
 				Jeu.visite.fete.erase(k)
 			main.events.show_scenery.call_deferred()
+		"etat":
+			Salon.hear(k, v)
+			if k.begins_with("h:") or k in ["projets", "travaux", "visiteurs"]:
+				main._refresh_goal()
 		"progres":
 			_hear_progress(k, v)
 		"divers":
@@ -1341,13 +1471,15 @@ var _deed_t := 0.0
 
 func _on_deed(genre: String, k: String, n: int) -> void:
 	## Ce que l'on réussit chez un ami compte pour son île : on le lui dit, plusieurs choses à la fois.
+	if gate.alone() and not Jeu.creative():
+		Salon.note(genre, k, n)
 	if role != "ami" or stage != "joue" or not Jeu.guest() or Jeu.creative() or Jeu.right() < Protocole.Droit.RAMASSER:
 		return
 	if genre == "t" and k in Avancee.PRIVE or genre == "f" and not k.begins_with("rencontre_"):
 		return
-	if genre in ["o", "f", "r", "c", "d"]:
+	if genre in ["o", "f", "r", "c", "d", "z"]:
 		_deeds[[genre, k]] = 1
-	elif genre in ["m", "v"]:
+	elif genre in ["m", "v", "q"]:
 		_flush_deeds()
 		_deeds[[genre, k]] = n
 	else:
@@ -1417,6 +1549,8 @@ func _apply_news(k: String, v: Variant) -> void:
 
 func join(address: String, port: int, with_code: String) -> void:
 	close()
+	if with_code.length() == Salon.LONG:
+		use(tress)
 	if link.join(address, port) != OK:
 		failed.emit("Cette adresse ne répond pas.")
 		return
@@ -1440,7 +1574,7 @@ func _guest_hears(kind: int, data: Variant) -> void:
 		Protocole.M.QUI:
 			if stage in ["appel", "retour"]:
 				var who := Assemblee.mask(Settings.me()) if town.on else Settings.me()      # à un inconnu, un signe et rien d'autre
-				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), who), "moi": who, "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() and not town.on else Jeu.state.look, "libre": Assemblee.loose_slot(), "jeton": town.token if town.on else ""})
+				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), who), "moi": who, "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() and not town.on and link != tress else Jeu.state.look, "libre": Assemblee.loose_slot(), "jeton": town.token if town.on else ""})
 		Protocole.M.NON:
 			if town.on:
 				town.refused(Protocole.num(d.get("r"), 0, 99))
@@ -1449,6 +1583,13 @@ func _guest_hears(kind: int, data: Variant) -> void:
 		Protocole.M.FIN:
 			if town.on:
 				town.regroup(true)
+			elif link == tress and Protocole.num(d.get("r"), 0, 99) == Protocole.Raison.RELAIS:
+				if stage == "ile":
+					_broken = Protocole.Raison.RELAIS
+				elif stage == "joue":
+					gate.lost(true)
+				else:
+					_go_home(Protocole.Raison.PERDUE)
 			else:
 				_go_home(Protocole.num(d.get("r"), 0, 99, Protocole.Raison.FERMEE))
 		Protocole.M.ILE:
@@ -1502,7 +1643,18 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				(v as Figurant).say(t, Protocole.real(d.get("s"), 0.0, 8.0, 3.0))
 		Protocole.M.PHRASE:
 			_hear_words(Protocole.num(d.get("id"), 0, 1 << 30), d)
+		Protocole.M.FAIT:
+			_done[Protocole.num(d.get("q"), 0, 1 << 30)] = Protocole.yes(d.get("ok"))
+		Protocole.M.NUIT:
+			if stage == "joue":
+				night.hear(d)
 		Protocole.M.DROITS:
+			if d.has("id"):
+				var other := Protocole.num(d.id, 0, 1 << 30)
+				if friends.has(other):
+					friends[other].droit = Protocole.num(d.get("d"), 1, 3, 3)
+					changed.emit()
+				return
 			_hear_right(Protocole.num(d.get("d"), 1, 3, 1), Protocole.dict(d.get("reserve")))
 		Protocole.M.EFFET:
 			var a: Ami = friends.get(Protocole.num(d.get("id_"), 0, 1 << 30), {}).get("noeud")
@@ -1537,6 +1689,8 @@ func _morning() -> void:
 	main.garden.refresh_all()
 	main.pickups.hang_all()              # ce que portent les arbres change chaque matin
 	main.meteo.refresh()
+	if Jeu.partner():
+		main.mail.new_day()
 	if not main.inside:
 		main.hud.toast("Un nouveau jour se lève sur l'île", Style.icon("aube"))
 
@@ -1563,9 +1717,9 @@ func _hear_right(level: int, reserve: Dictionary) -> void:
 		return
 	Jeu.visite["droit"] = level
 	Jeu.visite.erase("reserve")
-	if level >= Protocole.Droit.CONSTRUIRE:
-		Jeu.visite["reserve"] = _clean_reserve(reserve)
-	elif main.chantier.active and main.chantier.fence.is_empty():
+	if level >= Protocole.Droit.CONSTRUIRE or link == tress:
+		Jeu.visite["reserve"] = _clean_reserve(reserve, link == tress)
+	if level < Protocole.Droit.CONSTRUIRE and main.chantier.active and main.chantier.fence.is_empty():
 		main.chantier.close()
 	_patch.learn(Rustine.names(Jeu.visite, false), _read)
 	main.refresh_action()
@@ -1573,10 +1727,10 @@ func _hear_right(level: int, reserve: Dictionary) -> void:
 	changed.emit()
 
 
-static func _clean_reserve(v: Variant) -> Dictionary:
+static func _clean_reserve(v: Variant, all_ := false) -> Dictionary:
 	var out := {}
 	for id in Protocole.dict(v):
-		if id is String and Db.items.has(id) and Db.items[id].type in Jeu.TO_RESERVE:
+		if id is String and Db.items.has(id) and (Db.items[id].type in Jeu.TO_RESERVE or all_):
 			out[id] = Protocole.num(v[id], 0, 99999)
 	return out
 
@@ -1593,6 +1747,7 @@ func _arrive(d: Dictionary) -> void:
 	host_name = Protocole.text(d.get("hote"), Protocole.NOM_MAX)
 	if Filtre.refuse(host_name) != "":
 		host_name = "ton ami"
+	var private := Salon.clean_card(d.get("salon")) if link == tress else {}
 	var w := Monde.vide(Protocole.num(d.get("graine"), 0, 1 << 30, 1))
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
 	var all := Protocole.dict(d.get("monde"))
@@ -1604,11 +1759,13 @@ func _arrive(d: Dictionary) -> void:
 	w["n"] = 1000
 	w["marque"] = "j%d_%d_" % [me, randi() % 1000]
 	w["droit"] = Protocole.num(d.get("droit"), 1, 3, 1)
+	if not private.is_empty():
+		w["chez"] = 1
 	w["maire"] = Protocole.text(d.get("maire"), Protocole.NOM_MAX)
 	for k: String in ["habitants", "musee", "sol", "fentes", "fete"]:
 		w[k] = Protocole.dict(plus.get(k)).duplicate(true)
-	if w.droit >= Protocole.Droit.CONSTRUIRE:
-		w["reserve"] = _clean_reserve(plus.get("reserve"))
+	if w.droit >= Protocole.Droit.CONSTRUIRE or w.has("chez"):
+		w["reserve"] = _clean_reserve(plus.get("reserve"), w.has("chez"))
 	var more := Protocole.dict(plus.get("divers"))
 	w["nom"] = Protocole.text(more.get("nom"), 24)
 	w["saison"] = more.saison if more.get("saison") in Saison.ORDRE else "printemps"
@@ -1638,7 +1795,17 @@ func _arrive(d: Dictionary) -> void:
 		_forget_friend(id)
 	friends.clear()
 	Jeu.visite = w
-	if not again:
+	if w.has("chez"):
+		Jeu.visite = {}
+		Jeu.join_salon(private.id, w.has("creatif"))
+		Jeu.visite = w
+		Salon.hear_card(private)
+		var state_: Dictionary = Rustine.clean_host({"etat": plus.get("etat")}).get("etat", {})
+		Jeu.state["habitants"] = {}
+		for k: String in state_:
+			Salon.hear(k, state_[k])
+		Jeu.state.merge({"visiteurs": {"qui": "", "jour": 0, "prochain": 2, "vus": {}}})
+	elif not again:
 		# son solo reste où il en est : ici, il a son sac d'invité, et l'avancée de l'île
 		Jeu.be_guest(w.has("creatif"))
 	if w.has("creatif"):
@@ -1668,11 +1835,20 @@ func _arrive(d: Dictionary) -> void:
 	_patch.learn(Rustine.names(w, false), _read)
 	stage = "joue"
 	if _broken != 0:
+		if link == tress and _broken in [Protocole.Raison.PERDUE, Protocole.Raison.RELAIS]:
+			await main.voile.open(0.4)
+			main._busy = false
+			main._start_controls()
+			gate.lost(_broken == Protocole.Raison.RELAIS)
+			return
 		_go_home(_broken)
 		return
 	_silence = 0.0
 	link.send(1, Protocole.M.PRET, {})
+	_pace()
 	_spread_look()
+	if w.has("chez"):
+		_tell_far()
 	for q: Dictionary in _queue:
 		_hear_patch(q)
 	_queue.clear()
@@ -1687,7 +1863,10 @@ func _arrive(d: Dictionary) -> void:
 		main.refresh_action()
 		main._refresh_goal()
 		if not again:
-			main.news.push("Chez %s" % host_name, Style.icon("amis"), [[Style.icon("cle"), RIGHTS[int(w.droit)][1]], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL, 5.0)
+			if w.has("chez"):
+				main.news.push(String(w.nom) if w.nom != "" else "Partie privée", Style.icon("amis"), [[Style.icon("cle"), RIGHTS[int(w.droit)][1] if int(w.droit) < 3 else "Tu peux tout faire, comme dans ta partie à toi"], [Style.icon("ile"), "L'île reste ouverte, même quand quelqu'un s'en va"]], Style.CIEL, 5.0)
+			else:
+				main.news.push("Chez %s" % host_name, Style.icon("amis"), [[Style.icon("cle"), RIGHTS[int(w.droit)][1]], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL, 5.0)
 	_tell()
 
 
@@ -1709,6 +1888,9 @@ func _lost() -> void:
 	## Pas de réponse, ou liaison coupée pour de bon.
 	if town.on:
 		town.refused()
+		return
+	if link == tress and by_web():
+		_go_home(Protocole.Raison.PERDUE)
 		return
 	if stage == "retour" and int(_call.essais) < 4 or stage == "appel" and int(_call.essais) < CALLS - 1:
 		_call.essais = int(_call.essais) + 1
@@ -1739,6 +1921,13 @@ func _go_home(why: int) -> void:
 		_broken = why                    # l'île se construit : on finit, puis on repart
 		return
 	var text: String = Protocole.RAISONS.get(why, Protocole.RAISONS[Protocole.Raison.PERDUE])
+	if link == tress and gate.busy:
+		refused_why = text               # la porte décide de la suite : une autre adresse, internet, ou l'animer soi-même
+		refused_for = why
+		tress.close()
+		role = ""
+		stage = ""
+		return
 	var there := Jeu.guest()
 	close()
 	failed.emit(text)
@@ -1758,6 +1947,8 @@ func go_back() -> void:
 	if role == "ami" and stage == "joue":
 		_flush_deeds()                   # ses dernières réussites comptent aussi
 		link.flush()
+		if link == tress:
+			main.save()                  # avec l'île de tous, telle qu'elle est à cet instant
 	close()
 	leave_visit("")
 
@@ -1837,14 +2028,77 @@ func claim(list: String, key: String) -> int:
 	return 1 if r[0] else 0
 
 
+func demand(what: String, args: Array) -> bool:
+	## Demande à celui qui anime de faire quelque chose pour l'île, et attend sa réponse.
+	if role != "ami" or stage != "joue" or town.on:
+		return false
+	_flush_deeds()
+	_q += 1
+	var q := _q
+	link.send(1, Protocole.M.ORDRE, {"q": q, "f": what, "a": args})
+	var waited := 0.0
+	while not _done.has(q) and waited < PATIENCE * 1.5 and stage == "joue":
+		await get_tree().process_frame
+		waited += minf(get_process_delta_time(), 0.12)
+	var ok: bool = _done.get(q, false)
+	_done.erase(q)
+	return ok
+
+
+func _obey(id: int, d: Dictionary) -> void:
+	## Un ami décide quelque chose pour l'île : on vérifie qu'il en a le droit et que c'est possible, puis on le fait.
+	var what := Protocole.text(d.get("f"), 12)
+	var ok := link == tress and orders.allowed(id, what) and orders.obey(what, Protocole.list(Salon.tidy(d.get("a")), 6), id)
+	if friends.has(id):
+		link.send(id, Protocole.M.FAIT, {"q": Protocole.num(d.get("q"), 0, 1 << 30), "ok": ok})
+	if ok:
+		hurry()
+
+
+func _tell_far() -> void:
+	## Ce que l'on a réussi loin d'ici (en ville, en voyage, sans réseau) compte aussi pour l'île.
+	var l := Salon.told()
+	if not l.is_empty() and not Jeu.creative():
+		link.send(1, Protocole.M.EXPLOIT, {"l": l, "loin": true})
+	Salon.forget_told()
+	for it: String in Jeu.state.get("a_donner", {}):
+		Jeu._put_away(it, int(Jeu.state.a_donner[it]))
+	Jeu.state.erase("a_donner")
+	if not Jeu.state.records.has("surprises"):
+		Jeu.state.records["surprises"] = range(2, Jeu.level() + 1)      # il arrive en cours de route : les surprises commencent avec le prochain niveau
+	var todo: Array = Salon.card().get("ordres", [])
+	Salon.card()["ordres"] = []
+	for o: Variant in todo:
+		if o is Array and o.size() == 2:
+			orders.ask(String(o[0]), o[1])
+
+
+func new_code(fresh: String) -> bool:
+	## Le code change : ceux qui sont là le reçoivent aussitôt, l'ancien n'ouvre plus rien.
+	if fresh.length() != Salon.LONG or not Salon.on():
+		return false
+	if tress.web.active() and tress.web.hosting:
+		tress.web.forget_kept()
+	Salon.card()["code"] = fresh
+	Salon.card()["rev"] = 0
+	code = fresh
+	if role == "hote":
+		tress.close_web()
+		gate.opened()
+		hurry()
+	main.save()
+	changed.emit()
+	return true
+
+
 func talk(who: String, on: bool) -> void:
 	if role == "ami" and stage == "joue":
 		link.send(1, Protocole.M.PARLE, {"qui": who, "on": on})
 
 
 func refuse(i: Interactable) -> bool:
-	## Chez un ami : ce qui n'est pas permis est expliqué, jamais ignoré en silence.
-	if not Jeu.guest():
+	## Chez un ami : ce qui n'est pas permis est expliqué, jamais ignoré en silence. Dans une partie privée, tout est à tous.
+	if not Jeu.guest() or Jeu.partner():
 		return false
 	if i.kind in ["objet", "fleur", "arbre", "rocher", "buisson", "fouille", "insecte", "eau_peche", "lampe", "plonge"] and Jeu.right() < Protocole.Droit.RAMASSER:
 		Son.play("refus", -8.0)

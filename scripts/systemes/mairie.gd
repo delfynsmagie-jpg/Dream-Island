@@ -31,17 +31,28 @@ func _setup() -> void:
 
 
 static func has(p: String) -> bool:
-	return Jeu.state.world.get("projets", {}).has(p)
+	return Jeu.home.get("projets", {}).has(p)
 
 
-static func launch(p: String) -> bool:
-	## Vote et finance un projet. Vrai si c'est fait.
+static func launch(p: String, share: Partage = null) -> bool:
+	## Finance un projet, puis le vote. Vrai si c'est fait.
 	var d: Dictionary = PROJETS[p]
 	if has(p) or not Jeu.spend(int(d.prix)):
 		return false
-	Jeu.state.world.get_or_add("projets", {})[p] = Clock.day
-	for id: String in d.get("objets", {}):
-		Jeu.add_item(id, int(d.objets[id]), true)
+	if not (vote(p) if share == null else await share.orders.ask("projet", [p])):
+		Jeu.refund(int(d.prix))          # un ami vient de le voter
+		return false
+	Jeu.home.get_or_add("projets", {})[p] = Clock.day
+	return true
+
+
+static func vote(p: String) -> bool:
+	## Côté île : le projet est adopté, et ses objets arrivent dans la réserve.
+	if not PROJETS.has(p) or has(p):
+		return false
+	Jeu.home.get_or_add("projets", {})[p] = Clock.day
+	for id: String in PROJETS[p].get("objets", {}):
+		Jeu.add_item(id, int(PROJETS[p].objets[id]), true)
 	Jeu.gain(30)
 	Jeu.stat("projets")
 	return true
@@ -59,7 +70,7 @@ func menu(who: String) -> Array:
 	var out := [{"t": "Les affaires de l'île", "vers": "action:mairie"}]
 	if _may_tidy() and Village.astray():
 		out.append({"t": "Peux-tu ranger le village ?", "vers": "action:ranger"})
-	if main.inside and main.room.lieu == "mairie" and not Jeu.away():
+	if main.inside and main.room.lieu == "mairie" and Jeu.own():
 		out.push_front({"t": "Je voudrais agrandir ma maison", "vers": "action:agrandir"})
 		if not Residents.homeless().is_empty():
 			out.push_front({"t": "Je voudrais bâtir une maison", "vers": "action:batir"})
@@ -84,13 +95,27 @@ func dialogue(n: String) -> bool:
 		return true
 	if n == "agrandir:plans":
 		var p := MaisonPanel.new()
-		p.works.connect(main._house_works)
+		p.works.connect(_order_works)
 		main.dialogue_panel(p, "Tout est noté dans le registre. Reviens quand tu veux, la porte est ouverte.")
 		return true
 	if n != "mairie":
 		return false
 	main.dialogue_panel(_panel(), "Je range tout ça dans le bon tiroir. Enfin, dans un tiroir.")
 	return true
+
+
+func _order_works(level: int) -> void:
+	## La commande est payée. Si un ami a passé la même juste avant, tout est rendu.
+	if await main.share.orders.ask("travaux", [level]):
+		if Jeu.guest():
+			Son.play("marteau", -3.0)
+			main.hud.toast("Les travaux commencent !", Style.icon("marteau"))
+		return
+	var t: Dictionary = Plans.TRAVAUX[level]
+	Jeu.refund(int(t.prix))
+	for m: String in t.mat:
+		Jeu.add_item(m, int(t.mat[m]), true) if not m.begins_with("@") else null
+	main.hud.toast("Des travaux viennent déjà de commencer", Style.icon("marteau"))
 
 
 func _tidy_soon() -> void:
@@ -182,9 +207,12 @@ func act(i: Interactable) -> bool:
 
 func _panel() -> MairiePanel:
 	var p := MairiePanel.new()
+	p.share = main.share
 	p.lit.connect(func() -> void:
-		Jeu.state.calendrier["artifice"] = Clock.day
-		main.hud.toast("Feu d'artifice ce soir, de 21 h à 23 h !", Style.icon("eclat")))
+		if await main.share.orders.ask("artifice"):
+			Jeu.state.calendrier["artifice"] = Clock.day
+		else:
+			Jeu.refund(ARTIFICE))
 	return p
 
 
@@ -193,7 +221,7 @@ func _panel() -> MairiePanel:
 func _firing() -> bool:
 	if Jeu.in_town():
 		return not main.inside and Clock.is_between(22.0, 23.0) and not Saison.raining()      # chaque soir, au cœur de la fête
-	return not main.inside and not Jeu.guest() and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day and Clock.is_between(21.0, 23.0)
+	return not main.inside and (not Jeu.guest() or Jeu.visite.has("chez")) and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day and Clock.is_between(21.0, 23.0)
 
 
 func tick(_delta: float) -> void:

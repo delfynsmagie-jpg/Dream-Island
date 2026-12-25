@@ -256,7 +256,7 @@ func room_ready(r: Interieur) -> void:
 	_drop_pen()
 	if r.lieu == SHOP:
 		_build_pen(r)
-	if r.lieu.begins_with("maison:") and not Jeu.away():
+	if r.lieu.begins_with("maison:") and Jeu.own():
 		_settle_home(r)
 
 
@@ -271,7 +271,7 @@ func room_left() -> void:
 
 func _welcome() -> void:
 	## Au niveau qui ouvre les compagnons, Brume écrit : trois petits dorment dans son panier.
-	if not Jeu.state.started or Jeu.away() or Jeu.loose() or Jeu.flag("lettre_compagnon") or not Jeu.open("compagnon") or not Jeu.flag("rencontre_aubin"):
+	if not Jeu.state.started or not Jeu.own() or Jeu.loose() or Jeu.flag("lettre_compagnon") or not Jeu.open("compagnon") or not Jeu.flag("rencontre_aubin"):
 		return
 	Jeu.set_flag("lettre_compagnon")
 	if all().is_empty():
@@ -307,7 +307,7 @@ func _listen(on: bool) -> void:
 func refresh() -> void:
 	## Nom, collier ou choix du compagnon changés : tout le monde le voit.
 	bring()
-	if main.inside and main.room.lieu.begins_with("maison:") and not Jeu.away():
+	if main.inside and main.room.lieu.begins_with("maison:") and Jeu.own():
 		_settle_home(main.room)
 	main.share.show_look()
 

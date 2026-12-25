@@ -71,9 +71,9 @@ func act(i: Interactable) -> bool:
 				main._ask("On rentre à la maison ?", [{"t": "Oui, larguez les amarres"}, {"t": "Encore un peu"}], func(k: int) -> void:
 					if k == 0:
 						leave())
-			elif Jeu.guest():
+			elif Jeu.guest() and not Jeu.partner():
 				main._narrate(["C'est le bateau %s. Pour aller en ville, il faut partir de sa propre île." % Style.de(main.share.host_name)])
-			elif main.share.company():
+			elif main.share.company() and not Salon.on():
 				main._narrate(["Tes amis sont encore sur l'île. On ne largue pas les amarres sans eux."])
 			elif not reachable():
 				main._narrate(["Le paquebot pour Belle-Étoile, la grande ville. Il n'embarque que les habitués de la mer : reviens au niveau %d." % open_level()])
@@ -100,6 +100,7 @@ func go() -> void:
 	while main.mode == Main.Mode.DIALOGUE or main.panel != null:
 		await main.get_tree().process_frame
 	await _cast_off()
+	main.share.gate.step_out()
 	Jeu.state["quai"] = [snappedf(dock(main).x, 0.01), snappedf(dock(main).y, 0.01)]
 	main.save()
 	var first := int(store().get("n", 0)) == 0
@@ -125,18 +126,18 @@ func go() -> void:
 
 
 func _ask_web() -> void:
-	## Une seule fois : rencontrer aussi des joueurs d'internet ? Avec un code famille, c'est aux parents de le faire, dans les réglages.
-	if Relais.url() == "" or Settings.get_v("ville_internet_vu") or Settings.get_v("ville_internet") or not Settings.get_v("multi") or not Settings.get_v("ville_multi") or Settings.get_v("code_famille") != "":
+	## Une seule fois : on dit que des joueurs venus d'internet se promènent ici aussi, et comment rester entre soi.
+	if Relais.url() == "" or Settings.get_v("ville_internet_vu") or not Settings.get_v("ville_internet") or not Settings.get_v("multi") or not Settings.get_v("ville_multi"):
 		return
 	Settings.set_v("ville_internet_vu", true)
-	main._open_panel(web_question())
+	main._open_panel(web_notice())
 
 
-static func web_question() -> Question:
-	var q := Question.new("Rencontrer d'autres joueurs ?", "La ville peut s'ouvrir à des joueurs venus par internet. Ils verront ton prénom, ta tenue et tes gestes. Demande d'abord à un adulte. Pour changer d'avis : Réglages, Famille.", "Oui", "Non merci")
+static func web_notice() -> Question:
+	var q := Question.new("Tous les joueurs se croisent ici", "En ville, tu rencontres aussi des joueurs venus par internet. Ils voient ton prénom, ta tenue et tes gestes, et l'on se parle avec des phrases toutes faites. Un parent peut changer cela dans Réglages, Famille.", "D'accord", "Même Wi-Fi seulement")
 	q.answered.connect(func(yes: bool) -> void:
-		if yes:
-			Settings.set_v("ville_internet", true))
+		if not yes:
+			ReglagesPanel.with_code(q.get_parent(), func() -> void: Settings.set_v("ville_internet", false)))
 	return q
 
 
@@ -147,21 +148,29 @@ func leave() -> void:
 	_busy = true
 	await _cast_off()
 	main.share.close()                   # ceux qui restent en ville continuent sans nous
-	await come_home()
+	if not await come_home():
+		_busy = false
+		return
 	await main.voile.say("Te revoilà chez toi. L'île t'a gardé ta place.", 1.6)
 	await main.voile.open(0.9)
 	_free()
 	if main.travel.late:
 		main.travel.late = false
 		main._on_new_day(Clock.day)
+	if Salon.on():
+		main.share.open_island()
 	_busy = false
 
 
-func come_home() -> void:
+func come_home() -> bool:
 	## Remet en place l'île du joueur et son heure à elle (derrière le voile).
 	Jeu.visite = {}
 	Clock.leave_town()
+	if await main.share.gate.come_back():
+		main.travel.late = false
+		return false                     # des amis animent l'île : elle arrive de chez eux
 	await _show(false)
+	return true
 
 
 func _free() -> void:
@@ -295,7 +304,7 @@ func clear() -> void:
 
 func load_world() -> void:
 	var town := here()
-	if Jeu.away() and not town:
+	if Jeu.dream() and not town:
 		return
 	_node = Node3D.new()
 	_node.name = "Ville"

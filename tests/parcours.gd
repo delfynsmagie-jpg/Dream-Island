@@ -32,6 +32,7 @@ var _t0 := 0
 
 
 func _ready() -> void:
+	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("dossier="):
 			out = a.trim_prefix("dossier=")

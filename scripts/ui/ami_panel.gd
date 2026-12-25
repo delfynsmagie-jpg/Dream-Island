@@ -36,7 +36,7 @@ func _build() -> void:
 			close()
 			share.main._open_chat.call_deferred())
 		_tile("Ne plus voir %s" % share.friends[id].nom, "Vous disparaissez chacun des yeux de l'autre, aujourd'hui et les prochaines fois. Personne n'est prévenu.", "bloquer", Color("#c9645a"), func() -> void: _vanish())
-	elif share.hosting():
+	elif Salon.boss() if Salon.on() else share.hosting():
 		_rows.add_child(rights(share, id))
 		_tile("Raccompagner au ponton", "Le code permet toujours de revenir.", "ancre", Style.CIEL, func() -> void: _ask(false))
 		_tile("Bloquer", "Plus d'entrée possible, même avec le code. Tu peux changer d'avis dans la page Amis.", "bloquer", Color("#c9645a"), func() -> void: _ask(true))
@@ -65,7 +65,7 @@ static func rights(s: Partage, who: int) -> Control:
 		b.ink = Color.WHITE if on else Style.NUIT
 		b.set_meta("droit", k)
 		b.pressed.connect(func() -> void:
-			s.set_right(who, k)
+			s.orders.ask("droit", [who, k])
 			for c in h.get_children():
 				if c is Bouton:
 					c.color = Style.LAVANDE if int(c.get_meta("droit")) == k else Style.SABLE
@@ -109,7 +109,7 @@ func _ask(block: bool) -> void:
 	var q := Question.new("Bloquer %s ?" % nom if block else "Raccompagner %s ?" % nom, "La visite s'arrête tout de suite. Ce qui a été ramassé reste dans son sac.", "Bloquer" if block else "Raccompagner", "Annuler")
 	q.answered.connect(func(ok: bool) -> void:
 		if ok:
-			share.kick(id, block)
+			share.orders.ask("bloquer" if block else "renvoyer", [id])
 			close())
 	add_child(q)
 

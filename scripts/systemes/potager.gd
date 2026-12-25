@@ -70,11 +70,11 @@ func _welcome() -> void:
 	if not Jeu.flag("premieres_graines"):
 		Jeu.set_flag("premieres_graines")
 		for g: String in FIRST_SEEDS:
-			Jeu.state.reserve[g] = Jeu.stored(g) + int(FIRST_SEEDS[g])
+			Jeu._put_away(g, int(FIRST_SEEDS[g]))
 		Jeu.inventory_changed.emit()
 	if not Jeu.flag("premiere_parcelle"):
 		Jeu.set_flag("premiere_parcelle")
-		Jeu.state.reserve[FIRST_PLOT] = Jeu.stored(FIRST_PLOT) + 1
+		Jeu._put_away(FIRST_PLOT, 1)
 		Jeu.inventory_changed.emit()
 
 
@@ -509,7 +509,7 @@ func _same(k: String, ok: Callable) -> Array:
 
 
 func _choose_seed(k: String) -> void:
-	if not Jeu.state.reserve.keys().any(_is_seed) and not Jeu.state.bag.any(func(s: Array) -> bool: return _is_seed(s[0])):
+	if not Jeu.pantry.keys().any(_is_seed) and not Jeu.state.bag.any(func(s: Array) -> bool: return _is_seed(s[0])):
 		Son.play("refus", -8.0)
 		main.hud.toast("Il te faut des graines : Brume en vend, et les buissons en cachent", Style.icon("graine"))
 		return
@@ -608,7 +608,7 @@ func _pull(i: Interactable, k: String) -> void:
 	if n > 0:
 		Jeu.stat("desherbages", n)
 		Jeu.gain(1)
-		if Jeu.visite.is_empty():
+		if Jeu.own():
 			Jeu.add_item("fibre", mini(n, 3))
 	main.refresh_action()
 	await main._wait(0.22)

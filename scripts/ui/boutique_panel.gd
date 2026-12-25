@@ -67,7 +67,7 @@ func entries(t: String) -> Array:
 	for s: Array in Jeu.state.bag:
 		if not ids.has(s[0]):
 			ids.append(s[0])
-	var more: Array = Jeu.state.reserve.keys().filter(func(id: String) -> bool: return not ids.has(id))
+	var more: Array = Jeu.pantry.keys().filter(func(id: String) -> bool: return not ids.has(id))
 	more.sort_custom(func(a: String, b: String) -> bool: return Db.item_name(a) < Db.item_name(b))
 	for id: String in ids + more:
 		if Commerce.sellable(id) and _wanted(id):

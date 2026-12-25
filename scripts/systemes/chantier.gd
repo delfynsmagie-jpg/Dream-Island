@@ -973,6 +973,8 @@ func store_ghost() -> void:
 			for m in c.mat:
 				_note_reserve(m)
 				Jeu.add_stock(m, int(c.mat[m]))
+				if Jeu.guest():
+					Jeu.exploit.emit("i", m, int(c.mat[m]))
 			Jeu.state.songes = int(Jeu.state.songes) + int(c.prix) / 2
 		elif ghost.genre != "batiment":
 			_note_reserve(item)
@@ -1082,7 +1084,7 @@ func tap(screen: Vector2) -> void:
 		if ui:
 			ui.say("Celui-là n'est pas dans ta malle")
 		return
-	if Jeu.guest() and not Jeu.creative() and hit[0] in ["batiments", "ponts"]:
+	if Jeu.guest() and not Jeu.creative() and not Jeu.partner() and hit[0] in ["batiments", "ponts"]:
 		Son.play("refus", -8.0)
 		if ui:
 			ui.say("Les bâtiments et les ponts, c'est l'affaire de %s" % main.share.host_name)

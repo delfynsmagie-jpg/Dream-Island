@@ -109,6 +109,24 @@ var stock: Dictionary:
 		return visite.reserve if guest() and visite.has("reserve") else state.reserve
 
 
+## la réserve où l'on range et où l'on puise : dans une partie privée, c'est celle de l'île, la même pour tous ; chacun garde son sac
+var pantry: Dictionary:
+	get:
+		return visite.reserve if guest() and visite.has("chez") and visite.has("reserve") else state.reserve
+
+
+func _put_away(id: String, n: int) -> void:
+	## Ajoute ou retire à la réserve ; celui qui anime l'île en tient le compte.
+	var d := pantry
+	var left := int(d.get(id, 0)) + n
+	if left > 0:
+		d[id] = left
+	else:
+		d.erase(id)
+	if not is_same(d, state.reserve):
+		exploit.emit("i", id, n)
+
+
 static func new_state() -> Dictionary:
 	return {
 		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
@@ -305,6 +323,9 @@ func join_salon(id: String, creatif: bool) -> void:
 			slot = old
 			has_save = load_game()
 			slot = to
+			if has_save:
+				state["a_donner"] = state.reserve      # elle rejoindra la réserve de l'île
+				state.reserve = {}
 			if has_save and save_game():
 				drop_slot(old)           # rangé sous son nouveau nom : l'ancien fichier ne sert plus
 		if not has_save:
@@ -437,7 +458,7 @@ func count(id: String) -> int:
 
 
 func stored(id: String) -> int:
-	return int(state.reserve.get(id, 0))
+	return int(pantry.get(id, 0))
 
 
 func in_stock(id: String) -> int:
@@ -474,7 +495,7 @@ func _of_type(id: String) -> Array:
 	for s in state.bag:
 		if Db.items.has(s[0]) and Db.items[s[0]].type == t:
 			out[s[0]] = true
-	for k in state.reserve:
+	for k in pantry:
 		if Db.items.has(k) and Db.items[k].type == t:
 			out[k] = true
 	var l := out.keys()
@@ -518,7 +539,7 @@ func add_item(id: String, n := 1, quiet := false) -> int:
 				state.bag.append([id, k])
 				left -= k
 		if left > 0:
-			if type in TO_RESERVE and guest() and visite.has("reserve") and not creative():
+			if (type in TO_RESERVE or visite.has("chez")) and guest() and visite.has("reserve") and not creative():
 				# sur une île à plusieurs, ce qui se pose va dans la réserve commune : chacun peut s'en servir
 				visite.reserve[id] = int(visite.reserve.get(id, 0)) + left
 				exploit.emit("i", id, left)
@@ -575,11 +596,7 @@ func use(id: String, n := 1) -> bool:
 
 
 func _take_store(id: String, n: int) -> void:
-	var r := stored(id) - n
-	if r > 0:
-		state.reserve[id] = r
-	else:
-		state.reserve.erase(id)
+	_put_away(id, -n)
 
 
 func has_all(mat: Dictionary) -> bool:
@@ -602,7 +619,7 @@ func store(id: String, n := 1) -> bool:
 	if count(id) < n:
 		return false
 	_take_bag(id, n)
-	state.reserve[id] = stored(id) + n
+	_put_away(id, n)
 	inventory_changed.emit()
 	return true
 
@@ -642,6 +659,13 @@ func earn(n: int) -> void:
 	if n > 0:
 		state.songes = int(state.songes) + n
 		stat("songes_gagnes", n)
+		songes_changed.emit(int(state.songes), n)
+
+
+func refund(n: int) -> void:
+	## Rend des piécettes qui n'ont finalement servi à rien : ce n'est pas un gain.
+	if n > 0 and not creative():
+		state.songes = int(state.songes) + n
 		songes_changed.emit(int(state.songes), n)
 
 

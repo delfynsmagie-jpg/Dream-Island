@@ -11,7 +11,7 @@ func _init() -> void:
 	super("Agrandir ma maison", Vector2(1240, 676))
 	side_w = 470.0
 	tabs = [["maison", "Maison", "maison"]]
-	sel = "travaux%d" % mini(int(Jeu.state.world.maison.niveau) + 1, Plans.TRAVAUX.size() - 1)
+	sel = "travaux%d" % mini(int(Jeu.monde.maison.niveau) + 1, Plans.TRAVAUX.size() - 1)
 
 
 func entries(_t: String) -> Array:

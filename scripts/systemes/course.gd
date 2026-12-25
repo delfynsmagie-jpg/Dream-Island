@@ -25,7 +25,7 @@ var wheels := false                  ## course sur roues
 
 func start() -> void:
 	## Amène le joueur au départ puis lance le décompte.
-	if running or not Jeu.visite.is_empty():
+	if running or not Jeu.own():
 		return
 	friends = false
 	wheels = false

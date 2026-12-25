@@ -254,9 +254,9 @@ static func _one(f: Dictionary, genre: String, k: String, n: int) -> bool:
 				return false
 			s.musee[k] = Clock.day
 		"i":
-			if int(f.get("droit", 1)) < Protocole.Droit.CONSTRUIRE or not Db.items.has(k) or not Db.items[k].type in Jeu.TO_RESERVE:
+			if int(f.get("droit", 3 if Salon.on() else 1)) < Protocole.Droit.CONSTRUIRE or not Db.items.has(k) or not Db.items[k].type in Jeu.TO_RESERVE and not Salon.on():
 				return false
-			Jeu.add_stock(k, clampi(n, 1, 40))
+			Jeu.add_stock(k, clampi(n, -99 if Salon.on() else 1, 99 if Salon.on() else 40))
 			Jeu.inventory_changed.emit()
 		"m":
 			return _mission(k, n)

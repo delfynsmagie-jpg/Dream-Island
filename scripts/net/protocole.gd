@@ -3,7 +3,7 @@ extends RefCounted
 ## Langue commune des téléphones en multijoueur local : messages, limites et vérification de tout ce qui arrive.
 ## Rien de ce qu'envoie un autre téléphone n'est utilisé sans passer par ici.
 
-const NUMERO := 7                    ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
+const NUMERO := 8                    ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
 const PORT := 47556                  ## jeu
 const PORT_RECHERCHE := 47555        ## l'hôte y répond aux « qui est là ? »
 const PORT_ECOUTE := 47554           ## les amis y entendent les îles qui s'annoncent
@@ -42,12 +42,15 @@ enum M {
 	JEU,          ## course et concours entre amis
 	BAVARDE,      ## hôte → amis : ce que dit un villageois
 	EXPLOIT,      ## ami → hôte : ce que je viens de réussir, à compter pour l'île
+	ORDRE,        ## ami → hôte : fais ceci pour l'île (voir Ordres)
+	FAIT,         ## hôte → ami : c'est fait, ou non
+	NUIT,         ## hôte → amis : quelqu'un se couche, on dort, c'est le matin (voir Nuit)
 }
 
 enum Droit { PROMENER = 1, RAMASSER, CONSTRUIRE }
 
 ## raisons d'un refus ou d'une séparation
-enum Raison { AUCUNE, CODE, COMPLET, VERSION, BLOQUE, NOM, RETIRE, FERMEE, PERDUE, TROP, DEMENAGE }
+enum Raison { AUCUNE, CODE, COMPLET, VERSION, BLOQUE, NOM, RETIRE, FERMEE, PERDUE, TROP, DEMENAGE, RELAIS }
 
 const RAISONS := {
 	Raison.CODE: "Ce n'est pas le bon code. Demande à ton ami de le relire.",

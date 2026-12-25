@@ -14,7 +14,7 @@ func extras(i: Interactable) -> Array:
 
 static func can(id: String) -> bool:
 	## Seulement chez soi : chez un ami ou sur une île rêvée, les arbres restent debout.
-	return Jeu.has_tool("hache") and Jeu.visite.is_empty() and Jeu.monde.arbres.has(id)
+	return Jeu.has_tool("hache") and Jeu.own() and Jeu.monde.arbres.has(id)
 
 
 func second(i: Interactable, kind: String) -> bool:
@@ -29,9 +29,21 @@ func second(i: Interactable, kind: String) -> bool:
 	return true
 
 
+func remove(id: String) -> bool:
+	## Un ami vient d'abattre cet arbre : il a ramassé les bûches, il reste la souche.
+	if not Jeu.monde.arbres.has(id):
+		return false
+	var left := take(id)
+	main.pickups.unhang(id)
+	main.nature.take_away("arbre", id)
+	main.outside.add(left.souche)
+	main.chantier._settle(Rect2(float(left.souche.x) - 0.5, float(left.souche.z) - 0.5, 1.0, 1.0))
+	return true
+
+
 static func take(id: String) -> Dictionary:
 	## Retire l'arbre de la partie et rend ce qu'il laisse : objets à ramasser et souche. Ne touche pas à l'affichage.
-	var o: Dictionary = Jeu.monde.arbres[id]
+	var o: Dictionary = Jeu.monde.arbres.get(id, {"t": "pommier", "x": 0.0, "z": 0.0, "r": 0.0})
 	Jeu.monde.arbres.erase(id)
 	Jeu.monde.pris.bois.erase(id)
 	Jeu.monde.pris.fruits.erase(id)
@@ -67,12 +79,25 @@ func fell(id: String) -> void:
 	# la partie change tout de suite : même si l'on quitte pendant la chute, rien ne se perd
 	var at := t.global_position
 	var hung := main.pickups.cargo(id)
+	var guest := Jeu.guest()
+	var was: Dictionary = Jeu.monde.arbres[id]
+	if guest:
+		main.nature.trees.erase(id)      # il tombe ici, et disparaît chez les autres : c'est le même arbre
+		if not await main.share.orders.ask("abattre", [id]):
+			t.queue_free()
+			main.nature.take_away("arbre", id)
+			if Jeu.monde.arbres.has(id):
+				main.nature.put("arbre", id)
+			main._free()
+			return
+	Jeu.monde.arbres[id] = was           # la nouvelle est peut-être déjà revenue jusqu'ici
 	var left := take(id)
 	left.objets.append_array(hung)       # ce qui pendait encore aux branches tombe avec lui
 	main.pickups.unhang(id)
 	main.nature.trees.erase(id)          # l'arbre affiché nous appartient : il lui reste à tomber
 	main.nature.take_away("arbre", id)
-	main.outside.add(left.souche)
+	if not guest:
+		main.outside.add(left.souche)
 	main.chantier._settle(Rect2(at.x - 0.5, at.z - 0.5, 1.0, 1.0))
 	Jeu.stat("abattus")
 	Jeu.gain(2)

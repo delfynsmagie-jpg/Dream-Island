@@ -177,7 +177,7 @@ func _family() -> void:
 		_text("Rien à acheter, rien sur internet : on ne joue à plusieurs que tout près, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
 	else:
 		_list.add_theme_constant_override("separation", 8)
-		_text("Rien à acheter. Sur une île, il faut le même Wi-Fi et le code de l'hôte.")
+		_text("Rien à acheter. Pour entrer dans une partie privée, il faut toujours son code.")
 	var on: bool = Settings.get_v("code_famille") != ""
 	var b := Bouton.pill("Retirer le code famille" if on else "Protéger ces choix par un code", Style.LAVANDE, "cle", 26)
 	b.pressed.connect(func() -> void:
@@ -194,7 +194,10 @@ func _family() -> void:
 				_refill())
 			add_child(p))
 	_list.add_child(b)
-	_guarded("Multijoueur local", "multi")
+	_guarded("Multijoueur", "multi")
+	if Relais.url() != "":
+		_guarded("Parties privées par internet", "salon_internet")
+		_text("Avec le code seulement. L'île est gardée sur le serveur du jeu ; sinon, même Wi-Fi.")
 	_guarded("Messages écrits entre amis", "ecrire")
 	_text("Un filtre de mots veille. Sans eux, il reste les phrases toutes faites.")
 	_guarded("Dessins des amis", "dessins")
@@ -203,7 +206,7 @@ func _family() -> void:
 	_text("Même Wi-Fi, phrases toutes faites. À fermer sur un Wi-Fi public.")
 	if Relais.url() != "" and Settings.get_v("ville_multi"):
 		_guarded("Et aussi par internet", "ville_internet")
-		_text("Des inconnus voient prénom, tenue et gestes. C'est à un adulte de choisir.")
+		_text("Des inconnus voient prénom, tenue et gestes. Rien d'autre.")
 	var gone: int = Settings.get_v("bloques").filter(func(x: Variant) -> bool: return String(x).begins_with("v:")).size()
 	if gone > 0:
 		var again := Bouton.pill("Revoir les %d joueurs cachés en ville" % gone if gone > 1 else "Revoir le joueur caché en ville", Style.CIEL, "oeil", 26)

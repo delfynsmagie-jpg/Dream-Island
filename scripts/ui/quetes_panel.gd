@@ -99,7 +99,7 @@ func sheet(id: String) -> Dictionary:
 	if not q.fait:
 		l.append_array(q.gain)
 	var b := []
-	if not Jeu.away() and not q.fait:
+	if Jeu.own() and not q.fait:
 		if kind == "travaux":
 			var price := int(q.prix)
 			b.append(["Finir maintenant : %d piécettes" % price, Style.SOLEIL.darkened(0.08), "songe", func() -> void: _rush(key, price), true, true])
@@ -143,7 +143,7 @@ func _rush(key: String, price: int) -> void:
 	q.answered.connect(func(ok: bool) -> void:
 		if not ok:
 			return
-		if Ouvrages.rush(key):
+		if await Ouvrages.rush(key, main_.share if main_ else null):
 			Son.play("songes", -3.0)
 			close()
 		else:

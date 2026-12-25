@@ -53,6 +53,7 @@ var events: Evenements
 var race: Course
 var leisure: Loisirs
 var goals: Progres
+var wood: Bucheron
 var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
 var city: Ville
@@ -264,7 +265,7 @@ func _build_systems() -> void:
 	share = Partage.new()
 	games = JeuxAmis.new()
 	photo = ModePhoto.new()
-	var wood := Bucheron.new()
+	wood = Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
 	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
@@ -555,6 +556,12 @@ func _on_setting(key: String) -> void:
 				share.go_back()
 			elif not Settings.get_v("multi"):
 				share.close("Ton île est refermée")
+		"salon_internet":
+			if not Settings.get_v("salon_internet") and share.link == share.tress:
+				if share.role == "ami" and share.by_web():
+					share.go_back()
+				elif share.role == "hote":
+					share.tress.close_web()
 		"clock_real":
 			Jeu.state.real_day = 0
 			meteo.refresh()
@@ -810,7 +817,7 @@ func _start_controls() -> void:
 	Clock.running = true
 	hud.set_visible_hud(true)
 	_update_ambience(true)
-	if _host_next:
+	if _host_next and not Jeu.guest():
 		# « Créer une île privée » depuis le titre : la partie est chargée, on ouvre aux amis
 		_host_next = false
 		if share.open_island():
@@ -852,6 +859,17 @@ func host_from_game(which: String) -> void:
 	while not voile.is_open():
 		await get_tree().process_frame
 	host_from_title(which)
+
+
+func enter_from_game(p: Dictionary) -> void:
+	## Vers une partie privée, depuis une autre partie : celle-ci est enregistrée, puis l'on passe par le titre.
+	save()
+	await _back_to_title()
+	while not voile.is_open():
+		await get_tree().process_frame
+	var f := AmisPanel.new(share, "mes")
+	layer.add_child(f)
+	f.enter(p)
 
 
 func invited(from: int) -> void:
@@ -1460,7 +1478,7 @@ func _look_at_works(id: String) -> void:
 	if o.is_empty():
 		return
 	var t := "%s : %s de travaux." % [Db.batiments[o.b].nom, Ouvrages.note(o)] if o.has("fin") else "%s : ce sera fini demain matin." % Db.batiments[o.b].nom
-	if not Jeu.away() and o.has("fin"):
+	if Jeu.own() and o.has("fin"):
 		open_quests("faire", "travaux:" + id)
 		return
 	_narrate([t, "Tu peux aller te promener, ça avance tout seul. " + Ouvrages.DORMIR])
@@ -1954,12 +1972,14 @@ func _bed_menu(i: Interactable) -> void:
 	var opts := [{"t": "Jusqu'au matin", "h": 7.0}, {"t": "Jusqu'au soir", "h": 19.0}, {"t": "Pas maintenant", "h": -1.0}]
 	if h > 16.5 or h < 5.0:
 		opts[1] = {"t": "Jusqu'à midi", "h": 12.0}
-	if share.company():
-		_narrate(["Tes amis sont encore debout. On dormira quand ils seront rentrés chez eux."])
-		return
+	var together := share.company() or share.role == "ami" and Jeu.guest()
 	_ask("Le lit est tout chaud, comme s'il t'attendait. Dormir un peu ?", opts, func(k: int) -> void:
-		if k >= 0 and opts[k].h >= 0.0:
-			_sleep(opts[k].h, i))
+		if k < 0 or opts[k].h < 0.0:
+			return
+		if not together:
+			_sleep(opts[k].h, i)
+		elif not await share.orders.ask("dodo", [opts[k].h]):
+			hud.toast("Pas moyen de dormir pour l'instant", Style.icon("lune")))
 
 
 func _sleep(until: float, i: Interactable) -> void:
@@ -2474,7 +2494,7 @@ func _menu_choices(who: String) -> Array:
 	## Choix ajoutés au menu d'un habitant : service à rendre, boutique…
 	var out := []
 	for s in systems:
-		if not Jeu.guest() or s in [trade, wheels, quests, museum]:      # chez un ami, les magasins, les services et le musée sont ouverts
+		if not Jeu.guest() or Jeu.partner() or s in [trade, wheels, quests, museum]:      # chez un ami, les magasins, les services et le musée sont ouverts
 			out.append_array(s.menu(who))
 	return out
 
@@ -2635,7 +2655,7 @@ func _telescope(i: Interactable) -> void:
 # --- quête de la Pierre d'aube --------------------------------------------------------------------
 
 func _touch_stone(i: Interactable) -> void:
-	if Jeu.guest():
+	if Jeu.guest() and not Jeu.partner():
 		fx.burst("etoile", i.pos + Vector3(0, 1.5, 0), 8)
 		_narrate(["C'est la Pierre d'aube %s. Elle est tiède, comme une joue." % Style.de(share.host_name)])
 		return
@@ -2780,8 +2800,9 @@ func _tutorial_step() -> void:
 func save() -> void:
 	if not Jeu.state.started or mode in [Mode.TITRE, Mode.CREATION, Mode.CHARGEMENT]:
 		return
-	Jeu.state.inside = room.lieu if inside and not Jeu.away() else ""
-	if Jeu.away():
+	var home := not Jeu.away() or Jeu.visite.has("chez")      # dans une partie privée, on reprend là où l'on s'est arrêté
+	Jeu.state.inside = room.lieu if inside and home else ""
+	if not home:
 		Jeu.state.pos = [places.pier.x, places.pier.y - 1.6]   # en voyage, on reprendra au ponton de la maison
 		if Jeu.in_town() and Jeu.state.has("quai"):
 			Jeu.state.pos = Jeu.state.quai.duplicate()         # de retour de la ville, devant l'embarcadère
@@ -2799,6 +2820,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			if mode != Mode.CHARGEMENT:
 				save()
+				share.gate.paused()
 			AudioServer.set_bus_mute(0, true)
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			Son.apply_volumes()
