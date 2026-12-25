@@ -50,6 +50,8 @@ func _ready() -> void:
 		# deux joueurs de passage, au nom le plus long possible
 		main.share.town.on = yes
 		main.share.friends = {2: {"nom": "Maximilienne", "etat": "joue"}, 3: {"nom": "Léo", "etat": "joue"}} if yes else {}
+	var web := func(yes: bool) -> void:
+		Relais.address = "wss://essai/ville" if yes else ""       # rien n'est appelé : personne n'est en ville
 	var windows := {
 		"paquebot": func() -> Panneau: return main.city.departures(),
 		"mille_tiroirs": func() -> Panneau: return BoutiquePanel.new("mille_tiroirs"), "paillette": func() -> Panneau: return BoutiquePanel.new("paillette"), "casserole": func() -> Panneau: return BoutiquePanel.new("casserole"),
@@ -60,6 +62,15 @@ func _ready() -> void:
 			crowd.call(true)
 			return JoueursPanel.new(main.share),
 		"joueur": func() -> Panneau: return AmiPanel.new(main.share, 2),
+		"joueurs_internet": func() -> Panneau:
+			web.call(true)
+			main.share.link = main.share.web
+			return JoueursPanel.new(main.share),
+		"joueurs_fermes": func() -> Panneau:
+			main.share.link = main.share.wifi
+			return JoueursPanel.new(main.share),
+		"reglages_internet": func() -> Panneau: return ReglagesPanel.new(),
+		"question_internet": func() -> Panneau: return Ville.web_question(),
 		"sac": func() -> Panneau: return SacPanel.new(), "cadeau": func() -> Panneau: return SacPanel.new(true),
 		"etabli": func() -> Panneau: return EtabliPanel.new("etabli"), "cuisine": func() -> Panneau: return EtabliPanel.new("cuisine"),
 		"boutique": func() -> Panneau: return BoutiquePanel.new("boutique"), "jardinerie": func() -> Panneau: return BoutiquePanel.new("jardinerie"),
@@ -89,6 +100,8 @@ func _ready() -> void:
 			await _tabs()
 			if k == "joueur":
 				crowd.call(false)
+			elif k == "question_internet":
+				web.call(false)
 			for n in 4:
 				if main.panel == null:
 					break

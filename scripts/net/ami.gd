@@ -2,7 +2,7 @@ class_name Ami
 extends Node3D
 ## Un ami sur la même île : son personnage, son véhicule et ses gestes, rejoués d'après ce qu'envoie son téléphone.
 
-const LATE := 0.14                   ## on montre le passé tout proche : les à-coups du Wi-Fi disparaissent
+static var late := 0.14              ## on montre le passé tout proche : les à-coups du Wi-Fi disparaissent
 const JUMP := 4.0                    ## au-delà, ce n'est plus un pas mais un changement d'endroit
 
 ## ce que l'ami est en train de faire (champ « etat »)
@@ -127,7 +127,7 @@ func _process(delta: float) -> void:
 
 func _follow() -> void:
 	## Place et angle entre les deux derniers états connus autour de l'instant montré.
-	var t := _t - LATE
+	var t := _t - late
 	while _buf.size() > 2 and float(_buf[1][0]) <= t:
 		_buf.pop_front()
 	var a: Array = _buf[0]

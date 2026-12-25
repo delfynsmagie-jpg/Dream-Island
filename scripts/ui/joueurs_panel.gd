@@ -1,6 +1,6 @@
 class_name JoueursPanel
 extends Panneau
-## Qui est à Belle-Étoile en ce moment, en plus des habitants : les autres joueurs du même Wi-Fi.
+## Qui est à Belle-Étoile en ce moment, en plus des habitants : les autres joueurs, du même Wi-Fi ou d'ailleurs.
 
 var share: Partage
 
@@ -37,10 +37,12 @@ func _fill() -> void:
 	var here := share.town.others()
 	if not Settings.get_v("multi") or not Settings.get_v("ville_multi"):
 		_note.text = "Les rencontres en ville sont fermées. Elles se rouvrent dans Réglages, Famille."
+	elif here.is_empty() and share.by_web():
+		_note.text = "Tu es le seul joueur en ville pour l'instant. Dès qu'un autre arrive, par internet ou par le même Wi-Fi, vous vous voyez : rien à faire, pas de code. Douze joueurs au plus."
 	elif here.is_empty() and Recherche.addresses().is_empty():
 		_note.text = "Ce téléphone n'est pas sur un Wi-Fi. Avec un Wi-Fi, ou le partage de connexion d'un autre téléphone, les joueurs qui sont en ville se retrouvent ici tout seuls, sans code."
 	elif here.is_empty():
-		_note.text = "Tu es le seul joueur en ville pour l'instant. Dès qu'un autre arrive par le même Wi-Fi, vous vous voyez : rien à faire, pas de code. Douze joueurs au plus."
+		_note.text = "Tu es le seul joueur en ville pour l'instant. Dès qu'un autre arrive par le même Wi-Fi, vous vous voyez : rien à faire, pas de code. Douze joueurs au plus." + (" Un adulte peut aussi ouvrir la ville aux joueurs d'internet, dans Réglages, Famille." if Relais.url() != "" and not Settings.get_v("ville_internet") else "")
 	else:
 		_note.text = "Vous êtes %d. Touche un prénom pour saluer, offrir ou échanger. Ici, on se parle avec des phrases toutes faites." % (here.size() + 1)
 	for id: int in here:

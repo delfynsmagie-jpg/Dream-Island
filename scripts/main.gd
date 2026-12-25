@@ -532,6 +532,11 @@ func _on_setting(key: String) -> void:
 				folk.recast()
 			elif Settings.get_v("ville_multi"):
 				share.town.enter()
+		"ville_internet":
+			if share.town.on:
+				share.close()            # on cherche de nouveau, avec le nouveau choix
+				folk.recast()
+			share.town.enter()
 		"multi":
 			# fermé par un parent pendant une partie à plusieurs : elle s'arrête tout de suite
 			if share.town.on and not Settings.get_v("multi"):

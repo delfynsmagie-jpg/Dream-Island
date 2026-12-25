@@ -4,12 +4,18 @@ extends RefCounted
 ## arrivé anime la ville (ses habitants, pour tout le monde), les autres le rejoignent. S'il rentre chez lui, un autre prend la
 ## suite aussitôt, sans rien demander à personne. Chacun garde son sac, ses piécettes et sa partie. On n'y parle qu'avec des
 ## phrases toutes faites, et l'on peut ne plus voir quelqu'un d'un seul geste.
+##
+## Si un adulte l'a permis (Réglages, Famille), la ville s'ouvre aussi aux joueurs qui ne sont pas là, par internet (Relais).
+## On regarde d'abord sur le Wi-Fi : la famille avant les inconnus. Sans internet, tout continue comme avant, sur le Wi-Fi.
 
 const CODE := "BELLE-ETOILE"         ## le même pour tous : la ville est ouverte, ce sont ses règles qui protègent
 const SEEK := 1.7                    ## on écoute ce temps-là avant d'animer la ville soi-même
 const AGAIN := 2.8                   ## et celui-ci après une coupure : un autre joueur a peut-être déjà pris la suite
 const ANSWER := 4.0
 const AVOID := 25.0                  ## une ville qui n'a pas voulu de nous, ou ne répond pas : on la laisse tranquille
+const AVOID_LONG := 900.0            ## celle de quelqu'un qui ne veut plus nous voir : bien plus longtemps
+const WEB_AGAIN := [60.0, 180.0, 600.0]                ## internet ne répond pas : on réessaie de moins en moins souvent
+const ALONE := 90.0                  ## seul dans une ville ouverte par internet : on va voir si la première a de la place
 const LOOK := 2.0                    ## celui qui anime regarde de temps en temps si une autre ville s'est ouverte à côté
 
 static var anywhere := false         ## pour les essais : se retrouver même sans Wi-Fi, entre deux jeux du même appareil
@@ -19,20 +25,31 @@ var on := false
 var step := ""                       ## « », « cherche », « appel », « anime », « suit »
 var scout := Recherche.new()         ## guette les autres villes pendant que l'on anime la sienne
 
+var token := ""                      ## prouve à celui qui anime que c'est bien nous qui revenons ; nouveau à chaque voyage
+
 var _t := 0.0
-var _avoid := {}                     ## clé d'une ville -> jusqu'à quand (ms)
+var _avoid := {}                     ## clé d'une ville -> jusqu'à quand (ms) ; « r:… » pour celles d'internet
 var _target := {}
+var _web_after := 0                  ## internet n'a pas répondu : pas avant cet instant (ms)
+var _web_fails := 0
+var _alone := 0.0
 
 
 func setup(s: Partage) -> void:
 	share = s
+	share.web.opened.connect(_web_opened)
+	share.web.cut.connect(_web_cut)
 
 
 # --- questions simples -----------------------------------------------------------------------------------------------------
 
 static func allowed() -> bool:
-	## Ouvert par les parents (Réglages, Famille), et un Wi-Fi sous la main.
-	return Settings.get_v("multi") and Settings.get_v("ville_multi") and Jeu.state.get("started", false) and not Jeu.state.get("vitrine", false) and (anywhere or not Recherche.addresses().is_empty())
+	## Ouvert par les parents (Réglages, Famille), et un Wi-Fi sous la main, ou internet s'ils l'ont permis.
+	return Settings.get_v("multi") and Settings.get_v("ville_multi") and Jeu.state.get("started", false) and not Jeu.state.get("vitrine", false) and (anywhere or web_allowed() or not Recherche.addresses().is_empty())
+
+
+static func web_allowed() -> bool:
+	return Relais.url() != "" and Settings.get_v("ville_internet")
 
 
 static func loose_slot() -> bool:
@@ -46,7 +63,8 @@ static func mask(moi: String) -> String:
 
 
 static func muted(sign_: String) -> bool:
-	return sign_ != "" and ("v:" + sign_) in Settings.get_v("bloques")
+	## Caché en ville, ou bloqué un jour sur une île : dans ce cas on connaît son numéro, et son signe s'en déduit.
+	return sign_ != "" and Settings.get_v("bloques").any(func(x: String) -> bool: return x == "v:" + sign_ or not x.begins_with("v:") and mask(x) == sign_)
 
 
 func others() -> Array:
@@ -65,8 +83,11 @@ func enter() -> void:
 		return
 	share.close()
 	on = true
+	token = Crypto.new().generate_random_bytes(8).hex_encode()
 	_avoid.clear()
-	_seek(SEEK)
+	_web_after = 0
+	_web_fails = 0
+	_seek(SEEK if anywhere or not Recherche.addresses().is_empty() else 0.05)
 
 
 func stop() -> void:
@@ -80,7 +101,7 @@ func stop() -> void:
 
 
 func waiting() -> bool:
-	return on and step in ["cherche", "appel"]
+	return on and step in ["cherche", "internet", "appel"]
 
 
 func _seek(t: float) -> void:
@@ -113,21 +134,35 @@ func frame(delta: float) -> void:
 	match step:
 		"cherche":
 			var f := _best()
-			if f.is_empty():
-				_host()
-			else:
+			if not f.is_empty():
 				_join(f)
+			elif web_allowed() and Time.get_ticks_msec() >= _web_after:
+				_dial()
+			else:
+				_host()
+		"internet":
+			_web_failed()
 		"appel":
 			refused()
 		"anime":
 			_t = LOOK
 			var f := _best()
-			if not f.is_empty() and String(f.cle) < share._key:
+			if share.by_web() or web_allowed():
+				_alone = _alone + LOOK if others().is_empty() else 0.0
+			if share.by_web():
+				# seul par internet : quelqu'un de la maison est peut-être arrivé sur le Wi-Fi, ou la première ville a de la place
+				if others().is_empty() and (not f.is_empty() or _alone > ALONE and not share.web.ville.ends_with("-1")):
+					share.hang_up()
+					_seek(0.05)
+			elif not f.is_empty() and String(f.cle) < share._key:
 				# deux villes s'étaient ouvertes en même temps : la nôtre rejoint l'autre, avec tout son monde
 				share.link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.DEMENAGE}, share.friends.keys())
 				share.link.flush()
 				share.hang_up()
 				_join(f)
+			elif web_allowed() and others().is_empty() and Time.get_ticks_msec() >= _web_after:
+				share.hang_up()              # internet est peut-être revenu
+				_seek(0.05)
 
 
 func _host() -> void:
@@ -135,16 +170,81 @@ func _host() -> void:
 	if share.link.host(Protocole.PORT, Protocole.EN_VILLE + 3) != OK:
 		_t = 15.0
 		return
+	_lead()
+	share.search.announce(share._sign)
+
+
+func _lead() -> void:
 	step = "anime"
 	_t = LOOK
+	_alone = 0.0
 	share.role = "hote"
 	share.me = 1
 	share.host_name = Jeu.state.name
 	share.code = CODE
 	share._key = Crypto.new().generate_random_bytes(6).hex_encode()
-	share.search.announce(share._sign)
 	share.main.folk.recast()
 	share._tell()
+
+
+# --- par internet ----------------------------------------------------------------------------------------------------------------
+
+func _dial() -> void:
+	## Personne de la maison : on demande au serveur s'il y a du monde en ville.
+	step = "internet"
+	_t = Relais.KNOCK + 1.0
+	share.use(share.web)
+	var now := Time.get_ticks_msec()
+	var away := _avoid.keys().filter(func(k: String) -> bool: return k.begins_with("r:") and int(_avoid[k]) > now)
+	if share.web.knock(away.map(func(k: String) -> String: return k.substr(2))) != OK:
+		_web_failed()
+
+
+func _web_opened(id: int) -> void:
+	if not on or step != "internet":
+		share.web.close()
+		return
+	_web_fails = 0
+	if id == 1:
+		_lead()
+		return
+	_target = {"cle": "r:" + share.web.ville}
+	step = "appel"
+	_t = ANSWER * 2.0
+	share.role = "ami"
+	share.stage = "appel"
+	share._call = {"adresse": "", "port": 0, "code": CODE, "t": 60.0, "essais": 0}
+
+
+func _web_cut(code: int) -> void:
+	## Le serveur a raccroché, ou ne répond plus.
+	if not on:
+		return
+	match step:
+		"suit":
+			if code >= Relais.RENVOI:
+				refused(code - Relais.RENVOI)
+				share.main.folk.recast()
+			else:
+				regroup(code == Relais.REPRISE)
+		"anime":
+			share.hang_up()
+			_seek(AGAIN)
+		"appel" when code >= Relais.RENVOI:
+			refused(code - Relais.RENVOI)
+		"appel" when code == Relais.REPRISE:
+			share.hang_up()
+			_seek(0.3)
+		_:
+			_web_failed(code)
+
+
+func _web_failed(code := Relais.PERDU) -> void:
+	## Pas d'internet, serveur fermé ou plein : on n'en parle pas au joueur, et la ville vit sur le Wi-Fi comme d'habitude.
+	_web_after = Time.get_ticks_msec() + int(1000.0 * (WEB_AGAIN[-1] if code == Relais.FERME else WEB_AGAIN[mini(_web_fails, WEB_AGAIN.size() - 1)]))
+	_web_fails += 1
+	share.hang_up()
+	_seek(0.05)
 
 
 func _join(f: Dictionary) -> void:
@@ -158,10 +258,10 @@ func _join(f: Dictionary) -> void:
 		refused()
 
 
-func refused(_why := 0) -> void:
+func refused(why := 0) -> void:
 	## Pas de réponse, ville pleine, autre version… : on ne le montre pas, on cherche ailleurs, ou l'on anime la sienne.
 	if _target.has("cle"):
-		_avoid[_target.cle] = Time.get_ticks_msec() + int(AVOID * 1000.0)
+		_avoid[_target.cle] = Time.get_ticks_msec() + int((AVOID_LONG if why == Protocole.Raison.BLOQUE else AVOID) * 1000.0)
 	share.hang_up()
 	_seek(0.5)
 
@@ -170,8 +270,8 @@ func regroup(told: bool) -> void:
 	## Celui qui animait la ville est parti (ou s'est tu). Le plus ancien des autres prend la suite ; chacun le retrouve.
 	var ids := share.friends.keys().filter(func(id: int) -> bool: return id != 1)
 	var first: bool = ids.is_empty() or share.me < int(ids.min())
-	if told and _target.has("cle"):
-		_avoid[_target.cle] = Time.get_ticks_msec() + int(AVOID * 1000.0)
+	if told and _target.has("cle") and not share.by_web():
+		_avoid[_target.cle] = Time.get_ticks_msec() + int(AVOID * 1000.0)      # son annonce traîne peut-être encore
 	share.hang_up()
 	share.main.folk.recast()
 	_seek(0.1 if told and first else AGAIN)

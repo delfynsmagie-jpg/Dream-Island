@@ -2799,6 +2799,110 @@ func t_recherche() -> void:
 	f.stop()
 
 
+func t_relais() -> void:
+	## Le fil par internet, contre un faux serveur qui parle comme le vrai (dossier « serveur »).
+	var was := Relais.address
+	Relais.address = ""
+	var r := Relais.new()
+	check("sans adresse, pas de rencontre par internet", r.knock() == ERR_UNCONFIGURED and not r.active() and not Assemblee.web_allowed())
+	check("chaque version a ses villes (%d)" % Relais.room(), Relais.room() > 0 and Relais.room() < 10000)
+	var srv := TCPServer.new()
+	var port := 47911
+	while srv.listen(port, "127.0.0.1") != OK and port < 47930:
+		port += 1
+	Relais.address = "ws://127.0.0.1:%d/ville" % port
+	var got := []
+	r.opened.connect(func(id: int) -> void: got.append(["ouvert", id]))
+	r.joined.connect(func(id: int) -> void: got.append(["arrive", id]))
+	r.left.connect(func(id: int, why: int) -> void: got.append(["part", id, why]))
+	r.message.connect(func(id: int, kind: int, data: Variant) -> void: got.append(["dit", id, kind, data]))
+	r.cut.connect(func(code: int) -> void: got.append(["coupe", code]))
+	var box := [null]
+	var heard := []
+	var turn := func(n: int) -> void:
+		for k in n:
+			if srv.is_connection_available():
+				box[0] = WebSocketPeer.new()
+				box[0].accept_stream(srv.take_connection())
+			r.poll()
+			r.sweep()
+			if box[0]:
+				box[0].poll()
+				while box[0].get_ready_state() == WebSocketPeer.STATE_OPEN and box[0].get_available_packet_count() > 0:
+					var b: PackedByteArray = box[0].get_packet()
+					heard.append(b.get_string_from_utf8() if box[0].was_string_packet() else b)
+			await get_tree().process_frame
+			OS.delay_msec(2)
+	# celui qui anime
+	check("on frappe a la porte", r.knock(["110-1", "110-3"]) == OK and r.active())
+	await turn.call(30)
+	var w: WebSocketPeer = box[0]
+	check("le serveur voit la version et les villes a eviter", w != null and w.get_requested_url().contains("p=%d" % Relais.room()) and w.get_requested_url().contains("evite=110-1,110-3"))
+	r.send(2, Protocole.M.QUI, {"n": "x"})
+	await turn.call(5)
+	check("rien ne part avant d'etre entre", heard.filter(func(x: Variant) -> bool: return x is PackedByteArray).is_empty())
+	w.send_text(JSON.stringify({"t": "bienvenue", "id": 1, "ville": "110-2", "cle": "abc"}))
+	w.send_text(JSON.stringify({"t": "arrive", "id": 2}))
+	await turn.call(10)
+	check("le premier anime la ville, le suivant arrive", got == [["ouvert", 1], ["arrive", 2]] and r.hosting and r.ville == "110-2")
+	got.clear()
+	heard.clear()
+	r.send_all(Protocole.M.GESTE, {"n": "wave"}, [2, 9])
+	await turn.call(10)
+	var sent: PackedByteArray = heard.filter(func(x: Variant) -> bool: return x is PackedByteArray)[0]
+	check("un envoi porte la liste de ceux qui sont la", sent[0] == 1 and sent.decode_u32(1) == 2 and Protocole.unpack(sent.slice(5)) == [Protocole.M.GESTE, {"n": "wave"}])
+	for t: String in ["{", "[]", "7", "{\"t\":5}", "{\"t\":\"arrive\"}", "{\"t\":\"arrive\",\"id\":1}", "{\"t\":\"bienvenue\",\"id\":7}", "{\"t\":\"part\",\"id\":55}"]:
+		w.send_text(t)
+	w.send(PackedByteArray([1, 2, 3]))
+	var odd := PackedByteArray([9, 0, 0, 0])
+	odd.append_array(Protocole.pack(Protocole.M.GESTE, {"n": "wave"}))
+	w.send(odd)
+	await turn.call(10)
+	check("les messages absurdes, et ceux d'un inconnu, sont ignores", got.is_empty() and r.active() and r.hosting)
+	var good := PackedByteArray([2, 0, 0, 0])
+	good.append_array(Protocole.pack(Protocole.M.PRET, {}))
+	w.send(good)
+	w.send_text(JSON.stringify({"t": "part", "id": 2, "r": 5}))
+	await turn.call(10)
+	check("un message d'un ami, puis son depart", got == [["dit", 2, Protocole.M.PRET, {}], ["part", 2, 5]])
+	got.clear()
+	w.send_text(JSON.stringify({"t": "adieu", "c": 4001}))
+	await turn.call(10)
+	check("le serveur dit adieu : la raison arrive", got == [["coupe", 4001]] and not r.active())
+	# celui qui suit
+	got.clear()
+	box[0] = null
+	r.knock()
+	await turn.call(30)
+	w = box[0]
+	check("on revient avec sa cle", w != null and w.get_requested_url().contains("cle=abc"))
+	w.send_text(JSON.stringify({"t": "bienvenue", "id": 4, "ville": "110-1", "cle": "def"}))
+	w.send(Protocole.pack(Protocole.M.QUI, {"n": "z"}))
+	await turn.call(10)
+	check("un visiteur entend celui qui anime", got == [["ouvert", 4], ["dit", 1, Protocole.M.QUI, {"n": "z"}]] and not r.hosting)
+	heard.clear()
+	r.send(1, Protocole.M.BONJOUR, {"nom": "Zoé"})
+	await turn.call(10)
+	check("il lui parle sans en-tete", heard.any(func(x: Variant) -> bool: return x is PackedByteArray and Protocole.unpack(x) == [Protocole.M.BONJOUR, {"nom": "Zoé"}]))
+	got.clear()
+	r._lead_heard -= 8000
+	await turn.call(3)
+	check("celui qui anime s'est tu : on s'en apercoit", got == [["coupe", Relais.PERDU]] and not r.active())
+	# personne au bout du fil
+	got.clear()
+	srv.stop()
+	Relais.address = "ws://127.0.0.1:9/ville"
+	r.knock()
+	for k in 200:
+		await turn.call(1)
+		if not got.is_empty():
+			break
+	r._since -= 9000
+	await turn.call(2)
+	check("pas de serveur : on le sait vite", got == [["coupe", Relais.PERDU]] and not r.active())
+	Relais.address = was
+
+
 func t_phrases_connues() -> void:
 	## Ce que dit un habitant arrive d'un autre téléphone : seules les phrases du jeu passent.
 	var names := ["Mika", "Zoé"]

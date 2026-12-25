@@ -2,7 +2,7 @@ class_name Figurant
 extends Voisin
 ## Un habitant vu depuis le téléphone d'un ami : c'est l'île de l'hôte qui décide de ses journées, on ne fait que les montrer.
 
-const LATE := 0.30
+static var late := 0.30
 
 var _buf: Array = []
 var _now := 0.0
@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 		rig.look_toward(player.global_position + Vector3(0, 0.85, 0))
 		return
 	var before := global_position
-	var t := _now - LATE
+	var t := _now - late
 	while _buf.size() > 2 and float(_buf[1][0]) <= t:
 		_buf.pop_front()
 	var a: Array = _buf[0]

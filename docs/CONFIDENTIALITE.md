@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 25 décembre 2026.
 
-**Island Crossing ne collecte aucune donnée.** Pas de compte, pas de publicité, pas de mesure d'audience, aucun serveur.
+**Island Crossing ne collecte aucune donnée.** Pas de compte, pas de publicité, pas de mesure d'audience. Un seul petit serveur existe, pour se retrouver dans la grande ville par internet : il est fermé au départ sur chaque téléphone, il passe les messages et n'en garde aucun.
 
 ## Ce qui reste sur ton téléphone
 
@@ -19,7 +19,11 @@ Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits pas
 
 ## La grande ville
 
-À Belle-Étoile, les joueurs reliés au même Wi-Fi se retrouvent sans code. Leurs téléphones s'échangent directement le prénom choisi, l'apparence du personnage, ses déplacements, des phrases toutes faites et les cadeaux acceptés. On n'y écrit pas de message libre, et personne n'y voit ni ne touche l'île d'un autre. Rien ne passe par internet. Un joueur peut choisir de ne plus voir quelqu'un, et ces rencontres se coupent dans Réglages, Famille.
+À Belle-Étoile, les joueurs reliés au même Wi-Fi se retrouvent sans code. Leurs téléphones s'échangent directement le prénom choisi, l'apparence du personnage, ses déplacements, des phrases toutes faites et les cadeaux acceptés. On n'y écrit pas de message libre, et personne n'y voit ni ne touche l'île d'un autre. Un joueur peut choisir de ne plus voir quelqu'un, et ces rencontres se coupent dans Réglages, Famille.
+
+### Par internet, seulement si un adulte l'a permis
+
+Un réglage à part (Réglages, Famille, « Et aussi par internet »), fermé au départ, ouvre la ville à des joueurs que l'on ne connaît pas. Les téléphones se parlent alors par un petit serveur hébergé chez Cloudflare. Il reçoit et transmet aussitôt : le prénom du personnage, son apparence, ses déplacements, les phrases toutes faites, les cadeaux acceptés, et un signe calculé sur le téléphone qui permet seulement de reconnaître un joueur caché. Il ne garde rien et n'écrit aucun journal. Comme pour toute page visitée, Cloudflare voit l'adresse internet du téléphone ; elle n'est jamais donnée aux autres joueurs. Pour un enfant, mieux vaut choisir un prénom de personnage qui n'est pas le sien.
 
 ## Nouvelles versions
 
@@ -33,7 +37,7 @@ La version que l'on installe soi-même (fichier APK) demande à GitHub, quelques
 
 | Autorisation | Pourquoi |
 |---|---|
-| Réseau et Wi-Fi | Trouver l'île d'un ami et y jouer, savoir s'il existe une nouvelle version |
+| Réseau et Wi-Fi | Trouver l'île d'un ami et y jouer, se retrouver en ville, savoir s'il existe une nouvelle version |
 | Empêcher la mise en veille | Garder la partie à plusieurs ouverte |
 | Vibreur | Retours au toucher, désactivables |
 
@@ -41,7 +45,7 @@ Le jeu ne demande ni contacts, ni position, ni micro, ni appareil photo.
 
 ## Enfants
 
-Le jeu convient à tous les âges. Il ne contient ni achat, ni publicité, ni rencontre avec des inconnus à distance.
+Le jeu convient à tous les âges. Il ne contient ni achat, ni publicité. Les rencontres avec des inconnus, par internet, sont fermées au départ : c'est à un adulte de les ouvrir, et un code peut protéger ce choix. Même ouvertes, on ne peut s'y écrire que des phrases toutes faites.
 
 ## Nous écrire
 

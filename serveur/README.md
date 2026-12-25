@@ -1,0 +1,42 @@
+# Le petit serveur de Belle-Étoile
+
+Il permet à des joueurs qui ne sont pas sur le même Wi-Fi de se retrouver dans la grande ville. Sans lui, le jeu fonctionne exactement comme avant : la ville est alors réservée aux joueurs du même Wi-Fi.
+
+## Ce qu'il fait
+
+- Il met jusqu'à douze joueurs dans la même ville, puis il en ouvre une autre.
+- Il fait passer leurs messages d'un téléphone à l'autre, sans les lire.
+- Il ne retient rien : ni nom, ni adresse, ni message, ni partie. Il n'a pas de base de données et n'écrit aucun journal.
+
+Le jeu, lui, vérifie tout ce qu'il reçoit : un autre joueur ne peut toucher ni à la partie, ni à l'île, ni au sac de personne. En ville, on se parle seulement avec des phrases toutes faites.
+
+## L'installer (une fois)
+
+Il tourne chez Cloudflare, avec l'offre gratuite.
+
+1. Toucher ce bouton, puis suivre les étapes (compte Cloudflare et compte GitHub) :
+
+   [![Installer sur Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/delfynsmagie-jpg/Dream-Island/tree/main/serveur)
+
+2. À la fin, Cloudflare donne une adresse qui ressemble à `https://island-crossing-ville.quelque-chose.workers.dev`.
+3. Cette adresse se note dans le jeu, dans `data/serveur.json`, sous cette forme : `"ville": "wss://island-crossing-ville.quelque-chose.workers.dev/ville"`. Les rencontres par internet apparaissent alors dans la version suivante.
+
+Depuis un ordinateur, `npm install` puis `npx wrangler deploy` dans ce dossier font la même chose.
+
+## Ce que ça coûte
+
+Rien avec l'offre gratuite de Cloudflare. Elle a une limite par jour, remise à zéro à minuit (heure universelle) : environ une journée entière d'une ville animée. Au-delà, les rencontres par internet s'arrêtent jusqu'au lendemain, sans facture, et le jeu continue sur le Wi-Fi.
+
+## Le fermer
+
+Dans Cloudflare, page du Worker, réglages, variables : mettre `OUVERT` à `non`. Les rencontres par internet se ferment aussitôt pour tout le monde. Supprimer le Worker a le même effet.
+
+## L'essayer sur un ordinateur
+
+```
+npm install
+npx wrangler dev --port 8787
+node essai/essai.mjs
+```
+
+Puis, avec le jeu : `godot --headless --path .. res://tests/duo.tscn -- role=hote scene=ville relais=ws://127.0.0.1:8787/ville …`

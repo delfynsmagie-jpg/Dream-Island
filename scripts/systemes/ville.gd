@@ -120,6 +120,23 @@ func go() -> void:
 		Jeu.gain(40)
 	main.news.push(NOM, Style.icon("ile"), [[Style.icon("boutique"), "Des boutiques dans chaque rue"], [Style.icon("joie"), "La fête commence à 20 h, devant la tour"], [Style.icon("ancre"), "Le paquebot te ramène quand tu veux"]], Style.CIEL, 5.0)
 	_busy = false
+	_ask_web()
+
+
+func _ask_web() -> void:
+	## Une seule fois : rencontrer aussi des joueurs d'internet ? Avec un code famille, c'est aux parents de le faire, dans les réglages.
+	if Relais.url() == "" or Settings.get_v("ville_internet_vu") or Settings.get_v("ville_internet") or not Settings.get_v("multi") or not Settings.get_v("ville_multi") or Settings.get_v("code_famille") != "":
+		return
+	Settings.set_v("ville_internet_vu", true)
+	main._open_panel(web_question())
+
+
+static func web_question() -> Question:
+	var q := Question.new("Rencontrer d'autres joueurs ?", "La ville peut s'ouvrir à des joueurs venus par internet. Ils verront ton prénom, ta tenue et tes gestes. Demande d'abord à un adulte. Pour changer d'avis : Réglages, Famille.", "Oui", "Non merci")
+	q.answered.connect(func(yes: bool) -> void:
+		if yes:
+			Settings.set_v("ville_internet", true))
+	return q
 
 
 func leave() -> void:

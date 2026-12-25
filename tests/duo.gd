@@ -9,6 +9,7 @@ var common := "/tmp/duo"
 var scene := "base"
 var address := ""
 var slow := 1.0                      ## l'autre joueur est sur un émulateur : on lui laisse le temps
+var relay := ""                      ## « ws://… » : les rencontres en ville passent par ce serveur, pas par le Wi-Fi
 var guests := 1                      ## combien d'amis jouent, pour les scènes qui en acceptent plusieurs
 
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 			"adresse": address = v
 			"lent": slow = float(v)
 			"amis": guests = int(v)
+			"relais": relay = v
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Jeu.erase()
 	Settings.set_v("quality", 0)
@@ -2564,7 +2566,10 @@ func _in_town(nom: String, look: Dictionary, money := 900) -> void:
 	Jeu.state.songes = money
 	Jeu.add_item("pomme", 4, true)
 	Settings.set_v("bloques", [])
-	Assemblee.anywhere = true
+	Relais.address = relay
+	Settings.set_v("ville_internet", relay != "")
+	Settings.set_v("ville_internet_vu", true)
+	Assemblee.anywhere = relay == ""
 	await _start_state()
 
 
@@ -2948,3 +2953,73 @@ func ami_intrus() -> void:
 	await pause(0.6)
 	flag("b_envoye")
 	await until("fini_intrus")
+
+
+# --- par internet : relais=ws://127.0.0.1:8787/ville (le petit serveur du dossier « serveur ») -----------------------------------------
+
+func hote_internet() -> void:
+	## Mika anime la ville. Sa liaison casse sans prévenir ; puis le serveur ne répond plus du tout.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	await _embark()
+	var s := main.share
+	await must("Mika anime la ville, par internet", await real_wait(func(): return s.role == "hote" and s.town.step == "anime" and s.by_web(), 15.0))
+	var n := s.web.sent
+	await pause(3.0)
+	await check("seul, il n'envoie rien (%d)" % (s.web.sent - n), s.web.sent == n)
+	flag("a_en_ville")
+	await must("Zoe arrive", await real_wait(func(): return s.players() == 2, 120.0))
+	await until("b_pret")
+	n = s.web.sent
+	var t := Time.get_ticks_msec()
+	await pause(6.0)
+	var each := (s.web.sent - n) * 1000.0 / (Time.get_ticks_msec() - t)
+	await check("celui qui anime reste raisonnable : %.1f envois par seconde" % each, each < 7.5)
+	await check("le delai est mesure (%d ms)" % s.link.delay_of(2), s.link.delay_of(2) < 2000)
+	# le fil casse : le serveur n'en sait rien, Zoé non plus
+	var ghost := s.web._w
+	s.web._w = WebSocketPeer.new()
+	await check("il s'en apercoit", await real_wait(func(): return s.town.step != "anime", 14.0))
+	flag("casse")
+	await check("on se retrouve tout seuls", await real_wait(func(): return s.players() == 2 and s.by_web(), 30.0))
+	flag("a_retrouve", s.role)
+	var other := await until("b_retrouve", 60.0)
+	await check("un seul anime (%s / %s)" % [s.role, other], s.role != other)
+	ghost.close(-1)
+	await until("b_part", 60.0)
+	# plus de serveur : la ville continue sur le Wi-Fi, sans rien demander
+	Relais.address = "ws://127.0.0.1:9/ville"
+	s.town._web_after = 0
+	s.hang_up()
+	s.town._seek(0.1)
+	await check("sans serveur, la ville vit sur le Wi-Fi", await real_wait(func(): return s.role == "hote" and s.town.step == "anime" and not s.by_web(), 25.0))
+	await check("et l'on y reste tranquille", s.town._web_after > Time.get_ticks_msec() + 30000 and playing())
+	Relais.address = relay
+	s.town._web_after = 0
+	await check("internet revient : on y retourne", await real_wait(func(): return s.role == "hote" and s.by_web() and s.town.step == "anime", 20.0))
+	Assemblee.anywhere = true
+	Settings.set_v("ville_internet", false)
+	await check("un adulte ferme internet : on repasse au Wi-Fi", await real_wait(func(): return s.role == "hote" and not s.by_web(), 10.0) and not s.web.active())
+	flag("fini_internet")
+
+
+func ami_internet() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	await until("a_en_ville", 200.0)
+	await _embark()
+	var s := main.share
+	await must("on rejoint Mika, par internet", await real_wait(func(): return s.role == "ami" and s.stage == "joue" and s.by_web(), 20.0))
+	await check("on le voit", await real_wait(func(): return _see("Mika") != null and _see("Mika").visible, 8.0))
+	var n := s.web.sent
+	await pause(4.0)
+	await check("immobile, on ne repete pas (%d envois en 4 s)" % (s.web.sent - n), s.web.sent - n <= 8)
+	flag("b_pret")
+	await until("casse")
+	await check("Zoe s'en apercoit aussi", await real_wait(func(): return s.stage != "joue", 14.0))
+	await check("on se retrouve tout seuls", await real_wait(func(): return s.players() == 2 and s.by_web() and _see("Mika") != null, 30.0))
+	var was: String = await until("a_retrouve", 60.0)
+	flag("b_retrouve", s.role)
+	await check("la ville a repris (%s / %s)" % [s.role, was], s.role != was)
+	await main.city.leave()
+	await real_wait(func(): return not Jeu.in_town() and playing(), 60.0)
+	flag("b_part")
+	await until("fini_internet", 120.0)

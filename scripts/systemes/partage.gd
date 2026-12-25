@@ -11,6 +11,8 @@ signal failed(text: String)
 
 const STATE_EVERY := 0.07            ## états des joueurs : quatorze fois par seconde
 const FOLK_EVERY := 3                ## habitants : un envoi sur trois
+const WEB_EVERY := 0.2               ## par internet : cinq fois par seconde, et les habitants une fois sur deux
+const WEB_STILL := 1.0               ## par internet, on ne répète pas ce qui n'a pas bougé, sauf une fois par seconde
 const WAIT := 9.0                    ## secondes d'attente avant de rappeler
 const CALLS := 3                     ## appels avant de renoncer : un téléphone qui peine peut mettre du temps à répondre
 const QUIET := 20.0                  ## on tente de se retrouver pendant ce temps-là après une coupure
@@ -21,7 +23,9 @@ const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "dive
 
 var role := ""                       ## « », « hote » ou « ami »
 var stage := ""                      ## côté ami : « appel », « ile », « joue », « retour »
-var link := Liaison.new()
+var wifi := Liaison.new()            ## d'un téléphone à l'autre
+var web := Relais.new()              ## par internet, seulement pour la grande ville
+var link: Liaison = wifi             ## celui qui sert en ce moment
 var search := Recherche.new()
 var town := Assemblee.new()          ## à Belle-Étoile, les joueurs du même Wi-Fi se retrouvent tout seuls
 var code := ""
@@ -36,6 +40,7 @@ var _turn := 0
 var _soon := false                   ## une différence attend : on regarde tout, tout de suite
 var _state_t := 0.0
 var _beat := 0
+var _told := {}                      ## derniers états envoyés : sorte -> [octets, instant]
 var _nonce := {}
 var _wrong := {}                     ## adresse -> [essais, jusqu'à quand]
 var _call := {}                      ## côté ami : {adresse, port, code, t}
@@ -52,9 +57,10 @@ var _trades := Trocs.new()
 
 
 func _setup() -> void:
-	link.joined.connect(_on_joined)
-	link.left.connect(_on_left)
-	link.message.connect(_on_message)
+	for l: Liaison in [wifi, web]:
+		l.joined.connect(_on_joined)
+		l.left.connect(_on_left)
+		l.message.connect(_on_message)
 	_trades.setup(self)
 	town.setup(self)
 	main.tags.share = self
@@ -168,6 +174,7 @@ func hang_up() -> void:
 	_trades.cancel_all()
 	main.games.leave()
 	link.close(Protocole.Raison.FERMEE)
+	use(wifi)
 	search.stop()
 	for id in friends.keys():
 		_forget_friend(id)
@@ -184,6 +191,19 @@ func hang_up() -> void:
 	_asked.clear()
 	if main.inside:
 		main.world.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func use(l: Liaison) -> void:
+	## Wi-Fi ou internet. Par internet, les nouvelles arrivent moins souvent et moins régulièrement : on montre un passé un
+	## peu plus lointain, pour que tout le monde continue de marcher sans à-coups.
+	link = l
+	Ami.late = 0.45 if l == web else 0.14
+	Figurant.late = 0.80 if l == web else 0.30
+	_told.clear()
+
+
+func by_web() -> bool:
+	return link == web
 
 
 func see_off(id: int, quiet := false) -> void:
@@ -207,6 +227,7 @@ func _tell() -> void:
 
 func _process(delta: float) -> void:
 	search.poll(delta)
+	web.sweep()
 	town.frame(delta)
 	if not link.active() and stage != "retour":
 		return
@@ -229,9 +250,11 @@ func _host_frame(delta: float) -> void:
 		return
 	_state_t -= delta
 	if _state_t <= 0.0 and not on.is_empty():
-		_state_t = STATE_EVERY
+		_state_t = WEB_EVERY if by_web() else STATE_EVERY
 		_beat += 1
-		link.send_all(Protocole.M.ETATS, _everyone(), on, Protocole.Voie.VIVE)
+		var b := _everyone()
+		if _worth(b.slice(6), b[7]):         # sans l'heure, qui change toujours
+			link.send_all(Protocole.M.ETATS, b, on, Protocole.Voie.VIVE)
 	if town.on:
 		return                           # la ville est la même pour tous : rien de ce qu'on y fait ne la change
 	var out := {}
@@ -261,8 +284,10 @@ func _guest_frame(delta: float) -> void:
 				_deed_t = 0.3
 				_flush_deeds()
 			if _state_t <= 0.0:
-				_state_t = STATE_EVERY
-				link.send(1, Protocole.M.MOI, Protocole.write_state(my_state()), Protocole.Voie.VIVE)
+				_state_t = WEB_EVERY if by_web() else STATE_EVERY
+				var b := Protocole.write_state(my_state())
+				if _worth(b):
+					link.send(1, Protocole.M.MOI, b, Protocole.Voie.VIVE)
 			if town.on:
 				return
 			if Jeu.right() >= Protocole.Droit.RAMASSER or main.games.step == "deco":
@@ -276,6 +301,16 @@ func _guest_frame(delta: float) -> void:
 					out = _patch.scan([all[_turn]], _read)
 				if not out.is_empty():
 					link.send(1, Protocole.M.BATIR, out)
+
+
+func _worth(b: PackedByteArray, sort := 0) -> bool:
+	## Par internet, rien ne se perd en route : inutile de répéter ce qui n'a pas bougé.
+	var now := Time.get_ticks_msec()
+	var last: Array = _told.get(sort, [])
+	if by_web() and not last.is_empty() and b == last[0] and now - int(last[1]) < int(WEB_STILL * 1000.0):
+		return false
+	_told[sort] = [b, now]
+	return true
 
 
 func _playing(except := 0) -> Array:
@@ -413,7 +448,7 @@ func _everyone() -> PackedByteArray:
 	b[6] = n
 	b.append_array(rows)
 	var m := 0
-	if _beat % FOLK_EVERY == 0:
+	if _beat % (2 if by_web() else FOLK_EVERY) == 0:
 		var names := Db.habitants.keys()
 		for who: String in main.folk.all:
 			m += 1
@@ -647,13 +682,14 @@ func _greet(id: int, d: Dictionary) -> void:
 	var ip := link.address_of(id)
 	var who := Protocole.text(d.get("moi"), 40)
 	var nom := Protocole.text(d.get("nom"), Protocole.NOM_MAX)
+	var token := Protocole.text(d.get("jeton"), 32)
 	var why := Protocole.Raison.AUCUNE
 	var w: Array = _wrong.get(ip, [0, 0])
 	if Time.get_ticks_msec() < int(w[1]):
 		why = Protocole.Raison.TROP
 	elif Protocole.num(d.get("p"), 0, 999) != Protocole.NUMERO or not Protocole.same_version(Protocole.text(d.get("v"), 16)):
 		why = Protocole.Raison.VERSION
-	elif who in Settings.get_v("bloques") or town.on and Assemblee.muted(Assemblee.mask(who)):
+	elif who in Settings.get_v("bloques") or town.on and Assemblee.muted(who):
 		why = Protocole.Raison.BLOQUE
 	elif Protocole.text(d.get("preuve"), 40) != Protocole.proof(code, _nonce.get(id, ""), who):
 		why = Protocole.Raison.CODE
@@ -664,9 +700,10 @@ func _greet(id: int, d: Dictionary) -> void:
 	elif nom == "" or Filtre.refuse(nom) != "":
 		why = Protocole.Raison.NOM
 	else:
-		# le même téléphone qui revient après une coupure prend la place de l'ancienne liaison
+		# le même téléphone qui revient après une coupure prend la place de l'ancienne liaison. En ville, il le prouve par un
+		# jeton que celui qui anime est seul à connaître : le signe, lui, est montré à tout le monde
 		for k in friends.keys():
-			if k != id and friends[k].moi == who and who != "":
+			if k != id and (friends[k].get("jeton", "") == token and token != "" if town.on else friends[k].moi == who and who != ""):
 				link.drop(k, Protocole.Raison.PERDUE)
 				_say_bye(k)
 		if friends.size() > (Protocole.EN_VILLE if town.on else Protocole.JOUEURS) - 1:
@@ -681,7 +718,7 @@ func _greet(id: int, d: Dictionary) -> void:
 	if nom in same:
 		nom = nom.left(Protocole.NOM_MAX - 2) + " 2"
 	if town.on:
-		friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": 1, "etat": "charge", "signe": Assemblee.mask(who), "libre": Protocole.yes(d.get("libre"))}, true)
+		friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": 1, "etat": "charge", "signe": who, "jeton": token, "libre": Protocole.yes(d.get("libre"))}, true)
 		town.welcome(id)
 		return
 	var known: Dictionary = Settings.get_v("amis").get(who, {})
@@ -1327,7 +1364,8 @@ func _guest_hears(kind: int, data: Variant) -> void:
 	match kind:
 		Protocole.M.QUI:
 			if stage in ["appel", "retour"]:
-				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), Settings.me()), "moi": Settings.me(), "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() and not town.on else Jeu.state.look, "libre": Assemblee.loose_slot()})
+				var who := Assemblee.mask(Settings.me()) if town.on else Settings.me()      # à un inconnu, un signe et rien d'autre
+				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), who), "moi": who, "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() and not town.on else Jeu.state.look, "libre": Assemblee.loose_slot(), "jeton": town.token if town.on else ""})
 		Protocole.M.NON:
 			if town.on:
 				town.refused(Protocole.num(d.get("r"), 0, 99))
