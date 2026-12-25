@@ -3607,7 +3607,7 @@ func e_createur() -> void:
 	await check("le bouton apparait, pour toujours sur ce telephone", seen.call() and Settings.get_v("createur"))
 	await shot("createur_titre")
 	await press_text("Île terminée")
-	await check("on visite l'ile terminee", await wait(playing, 90.0) and Vitrine.here() and Jeu.monde.batiments.size() == 20 and Jeu.state.name == "Mika")
+	await check("on visite l'ile terminee", await wait(playing, 90.0) and Vitrine.here() and Jeu.monde.batiments.size() == 21 and Jeu.state.name == "Mika")
 	await check("chaque porte a son chemin %s" % [Voirie.lonely(main.world.data, Jeu.monde)], Voirie.lonely(main.world.data, Jeu.monde).is_empty())
 	await pause(1.0)
 	await shot("createur_ile")
