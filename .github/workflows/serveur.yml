@@ -1,0 +1,38 @@
+name: Serveur des rencontres
+
+# Installe ou met à jour le petit serveur de Belle-Étoile (dossier « serveur ») sur le compte Cloudflare du propriétaire du
+# dépôt, puis l'essaie. La clé reste dans les secrets du dépôt (Settings, Secrets and variables, Actions), sous le nom
+# CLOUDFLARE. Sans clé, rien ne se passe.
+on:
+  push:
+    branches: [main]
+    paths: ["serveur/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: serveur
+
+jobs:
+  installer:
+    name: Installer et essayer
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      # sans la clé : les paquets téléchargés ne la voient jamais
+      - name: Préparer l'outil de Cloudflare
+        working-directory: serveur
+        run: npm ci --no-audit --no-fund
+
+      - name: Installer le serveur
+        env:
+          CLE: ${{ secrets.CLOUDFLARE }}
+        run: bash serveur/installer.sh
