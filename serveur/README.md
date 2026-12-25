@@ -12,14 +12,23 @@ Le jeu, lui, vérifie tout ce qu'il reçoit : un autre joueur ne peut toucher ni
 
 ## L'installer (une fois)
 
-Il tourne chez Cloudflare, avec l'offre gratuite.
+Il tourne chez Cloudflare, avec l'offre gratuite. Deux façons de faire, au choix.
+
+**Avec une clé, sans relier Cloudflare à GitHub**
+
+1. Chez Cloudflare, créer une clé d'accès (« API token ») avec deux droits seulement : modifier les Workers (`Workers Scripts : Edit`) et lire les réglages du compte (`Account Settings : Read`).
+2. Dans ce dépôt GitHub : Settings, Secrets and variables, Actions, New repository secret. Nom : `CLOUDFLARE`. Contenu : la clé. Elle ne s'écrit nulle part ailleurs.
+3. À chaque changement de ce dossier, GitHub installe le serveur, puis l'essaie (`installer.sh`). L'adresse est écrite à la fin de son travail « Serveur des rencontres ».
+
+**Avec le bouton de Cloudflare**
 
 1. Toucher ce bouton, puis suivre les étapes (compte Cloudflare et compte GitHub) :
 
    [![Installer sur Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/delfynsmagie-jpg/Dream-Island/tree/main/serveur)
 
 2. À la fin, Cloudflare donne une adresse qui ressemble à `https://island-crossing-ville.quelque-chose.workers.dev`.
-3. Cette adresse se note dans le jeu, dans `data/serveur.json`, sous cette forme : `"ville": "wss://island-crossing-ville.quelque-chose.workers.dev/ville"`. Les rencontres par internet apparaissent alors dans la version suivante.
+
+L'adresse se note ensuite dans le jeu, dans `data/serveur.json`, sous cette forme : `"ville": "wss://island-crossing-ville.quelque-chose.workers.dev/ville"`. Les rencontres par internet apparaissent alors dans la version suivante.
 
 Depuis un ordinateur, `npm install` puis `npx wrangler deploy` dans ce dossier font la même chose.
 
