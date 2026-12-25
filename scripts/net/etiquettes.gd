@@ -86,7 +86,22 @@ func _bubble(cam: Camera3D, who: Vector3, t: String, left: float) -> void:
 	var r := Rect2(p + Vector2(-s.x * 0.5 - 18.0, -s.y - 34.0), s + Vector2(36, 22))
 	r.position.x = clampf(r.position.x, 10.0, size.x - r.size.x - 10.0)
 	r.position.y = maxf(r.position.y, 88.0)      # jamais sur l'heure ni sur la bourse
+	r = beside(r, p.x, main.hud.covered() if main.hud.visible else ([] as Array[Rect2]), size.x)
 	draw_style_box(Style.box(Color(Style.CREME, 0.97 * k), 22, 0, 8), r)
 	var c := Vector2(clampf(p.x, r.position.x + 24.0, r.end.x - 24.0), r.end.y)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -2), c + Vector2(10, -2), c + Vector2(0, 12)]), Color(Style.CREME, 0.97 * k))
 	draw_multiline_string(Style.F_TEXTE, r.position + Vector2(18, 10 + Style.F_TEXTE.get_ascent(fs)), t, HORIZONTAL_ALIGNMENT_CENTER, s.x, fs, -1, Color(Style.NUIT, k))
+
+
+static func beside(r: Rect2, tail: float, taken: Array[Rect2], wide: float) -> Rect2:
+	## Écarte une bulle de ce qui est déjà à l'écran : sur le côté si celui qui parle y est encore dessous, sinon plus bas.
+	for o in taken:
+		if not o.intersects(r):
+			continue
+		var left := o.get_center().x < wide * 0.5
+		var x := o.end.x if left else o.position.x - r.size.x
+		if absf(x + r.size.x * 0.5 - tail) < r.size.x * 0.5 - 24.0 and x >= 10.0 and x + r.size.x <= wide - 10.0:
+			r.position.x = x
+		else:
+			r.position.y = o.end.y
+	return r

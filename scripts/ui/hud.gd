@@ -528,6 +528,15 @@ func set_goal(g: Dictionary, can_open := true) -> void:
 	goal.show_goal(g)
 
 
+func covered() -> Array[Rect2]:
+	## Ce qui occupe le haut de l'écran : les bulles de texte passent à côté ou dessous.
+	var out: Array[Rect2] = []
+	for c: Control in [goal, _friends, _chat]:
+		if c.visible:
+			out.append(Rect2(c.position, c.size).grow(6.0))
+	return out
+
+
 func _under_goal() -> float:
 	## Les petits messages se rangent sous le rappel, quelle que soit sa hauteur.
 	return goal.position.y + goal.size.y + 10.0 if goal.visible else Style.safe_margins(self).y + 84.0

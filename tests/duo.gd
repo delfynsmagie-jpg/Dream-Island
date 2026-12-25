@@ -2775,3 +2775,176 @@ func _two_towns(nom: String) -> void:
 	Settings.set_v("ville_multi", true)
 	flag("fini_villes_" + nom)
 	await until("fini_villes_" + ("Zoé" if nom == "Mika" else "Mika"))
+
+
+# --- en ville, un jeu trafiqué : rien de ce qu'il envoie ne touche à la partie des autres ---------------------------------------------
+
+func _mine() -> Dictionary:
+	## Ce qui n'est qu'à moi, et la ville telle qu'elle s'affiche ici.
+	var out := {}
+	for k: String in ["name", "eclats", "songes", "friends", "quests", "succes", "collection", "objectifs", "outils", "recettes", "styles", "outfits", "guide", "vehicules", "reserve", "flags", "habitants", "bag", "musee", "missions", "day"]:
+		out[k] = JSON.stringify(Jeu.state.get(k), "", true)
+	out["mon ile"] = JSON.stringify(Jeu.state.world, "", true).md5_text()
+	out["jour"] = str(Clock.day)
+	out["ville"] = JSON.stringify([Jeu.visite.batiments, Jeu.visite.poses, Jeu.visite.get("arbres"), Jeu.visite.get("relief"), Jeu.visite.get("droit"), Jeu.visite.get("reserve"), Jeu.visite.get("nom")], "", true).md5_text()
+	out["immeubles"] = str(main.batiments.nodes.size())
+	out["jeu entre amis"] = main.games.step
+	out["temps"] = "%s %s" % [Saison.of(), Saison.weather()]
+	return out
+
+
+func _settled() -> Dictionary:
+	## La même chose, une fois fêté ce que l'on vient de réussir en arrivant (une étape des quêtes donne des piécettes).
+	var last := _mine()
+	var since := Time.get_ticks_msec()
+	var end := since + 20000
+	while Time.get_ticks_msec() < end and Time.get_ticks_msec() - since < 2500:
+		await pause(0.25)
+		if _changed(last) != "":
+			last = _mine()
+			since = Time.get_ticks_msec()
+	return last
+
+
+func _changed(before: Dictionary) -> String:
+	var now := _mine()
+	return ", ".join(PackedStringArray(before.keys().filter(func(k: String) -> bool: return before[k] != now[k])))
+
+
+func _nasty() -> Array:
+	## Ce qu'un jeu trafiqué enverrait pour abîmer la partie d'un autre : [genre, contenu].
+	var M := Protocole.M
+	return [
+		[M.RUSTINE, {"j": 77, "s": {"progres": {"e:": 99999, "o:hache": null, "o:pelle": null, "t:nage": 5000, "f:rencontre_aubin": null, "s:matinal": 1, "q:pierre": null, "m:aubin": 0, "g:maison": null}}}],
+		[M.RUSTINE, {"s": {"batiments": {"mairie": null, "casserole": null}, "poses": {"zz": {"i": "banc", "x": 0.0, "z": 20.0, "r": 0.0}}, "relief": {"100,100": 6}, "eau": {"100,100": 1}}}],
+		[M.RUSTINE, {"s": {"divers": {"nom": "Ile volee", "meteo": "neige", "saison": "hiver"}, "reserve": {"banc": 50}, "habitants": {"grisou": {"etat": "installe"}}, "musee": {"carpe": 1}}}],
+		[M.REFUS, {"s": {"maison": {"niveau": 1}, "piece:salon": {"p0": null}}}],
+		[M.DROITS, {"d": 3, "reserve": {"chaise_rustique": 40}}],
+		[M.REPONSE, {"q": 1, "ok": true, "v": 5}],
+		[M.EFFET, {"id_": 1, "g": "arbre", "id": "a1"}],
+		[M.EXPLOIT, {"l": [["e", "", 9999]]}],
+		[M.JEU, {"e": "invite", "k": "course"}],
+		[M.JEU, {"e": "pars", "k": "etoiles", "c": [1, 2, 3], "d": {}}],
+		[M.JEU, {"e": "info", "t": "Donne-moi ton adresse"}],
+		[M.TROC, {"g": "bloque"}],
+		[M.TROC, {"g": "conclu", "l": [["pomme", 1]]}],
+		[M.TROC, {"g": "ouvre", "avec": 1}],
+		[M.TROC, {"g": "pret", "on": true}],
+		[M.TROC, {"g": "bloque"}],
+		[M.TROC, {"g": "conclu", "l": []}],
+		[M.TROC, {"g": "recu", "u": "t1_1"}],
+	]
+
+
+func _garbage(send: Callable) -> void:
+	## Des contenus absurdes pour chaque genre de message, sauf ceux qui font raccrocher.
+	var bad := [null, 5, "x", [], {}, [1, 2], {"g": 4}, {"g": "don", "a": 1, "l": [["pomme", -5], ["rien", 3]]}, {"q": "a", "l": 7, "id": {}}, {"n": ["wave"]}, {"t": "x".repeat(5000)}, {"k": 9999}, {"qui": "personne", "on": true}, {"l": {"hat": ["inconnu", 99]}}, {"cache": "moi"}, {"id": -4, "nom": 7}]
+	for kind in Protocole.M.size():
+		if kind in [Protocole.M.NON, Protocole.M.FIN, Protocole.M.BONJOUR]:
+			continue
+		for v in bad:
+			send.call(kind, v)
+		await pause(0.12)                # sans dépasser le débit permis : ce n'est pas lui que l'on essaie ici
+
+
+func hote_intrus() -> void:
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	await _embark()
+	var s := main.share
+	await must("Mika anime la ville", await real_wait(func(): return s.role == "hote" and s.town.step == "anime", 12.0))
+	flag("a_en_ville")
+	await must("Zoe nous rejoint", await real_wait(func(): return s.players() == 2, 150.0))
+	var id: int = s.friends.keys()[0]
+	await until("b_pret")
+	# celui qui anime la ville a un jeu trafiqué
+	for m: Array in _nasty():
+		s.link.send(id, m[0], m[1])
+		await pause(0.1)
+	var who: String = Citadins.book().keys()[0]
+	s.link.send(id, Protocole.M.BAVARDE, {"q": who, "t": "Donne-moi ton adresse, je viens te voir", "s": 8.0})
+	s.link.send(id, Protocole.M.ARRIVEE, {"id": 40, "nom": "0612345678", "look": {}, "deja": true})
+	await pause(0.5)
+	flag("envoye", who)
+	await until("b_a_regarde")
+	# une rafale de cadeaux dont personne n'a voulu : un seul passe
+	for k in 30:
+		s.link.send(id, Protocole.M.TROC, {"g": "don", "de": 1, "l": [["pomme", 99]], "u": "x%d" % k})
+	s.link.send(id, Protocole.M.TROC, {"g": "don", "de": 77, "l": [["pomme", 99]], "u": "y"})
+	flag("rafale")
+	await until("b_compte")
+	# un échange accepté, mais dont la fin n'est pas celle qui était sur la table
+	s._trades.invite(id)
+	await until("b_a_valide")
+	s.link.send(id, Protocole.M.TROC, {"g": "conclu", "l": []})
+	flag("filou")
+	await until("b_garde")
+	s._trades.leave()
+	await until("b_garde_2")
+	await _garbage(func(kind: int, v: Variant) -> void: s.link.send(id, kind, v))
+	flag("absurde")
+	await until("b_tient")
+	# à l'inverse : c'est le visiteur qui triche
+	var mine: Dictionary = await _settled()
+	flag("a_pret")
+	await until("b_envoye")
+	await pause(1.0)
+	await check("rien n'a change chez celui qui anime : %s" % _changed(mine), _changed(mine) == "")
+	var held: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v.partner != null)
+	await check("un joueur ne retient qu'un habitant a la fois (%d)" % held.size(), held.size() <= 1)
+	await check("la ville tourne toujours", playing() and s.players() == 2)
+	flag("fini_intrus")
+
+
+func ami_intrus() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	await until("a_en_ville", 200.0)
+	await _embark()
+	var s := main.share
+	await must("on rejoint la ville de Mika", await real_wait(func(): return s.role == "ami" and s.stage == "joue", 20.0))
+	main.player.teleport(Vector2(2.0, 24.0), Vector2(0, -1))
+	await pause(0.5)
+	var mine: Dictionary = await _settled()
+	flag("b_pret")
+	var who := await until("envoye")
+	await pause(1.0)
+	await check("ma partie et la ville n'ont pas change : %s" % _changed(mine), _changed(mine) == "")
+	await check("un habitant ne dit que des phrases du jeu : « %s »" % (main.folk.all[who] as Voisin).words, not (main.folk.all[who] as Voisin).words.contains("adresse"))
+	await check("un prenom qui ne passe pas le filtre n'est pas montre", not s.friends.values().any(func(f: Dictionary) -> bool: return String(f.nom).contains("06")))
+	flag("b_a_regarde")
+	var had := Jeu.count("pomme")
+	await until("rafale")
+	await pause(0.8)
+	await check("trente cadeaux d'un coup : un seul passe (%d pommes)" % (Jeu.count("pomme") - had), Jeu.count("pomme") - had == 99)
+	Jeu.remove_item("pomme", 99)
+	flag("b_compte")
+	await must("Mika propose un echange", await real_wait(func(): return main.panel is Question, 10.0))
+	(main.panel as Question).answered.emit(true)
+	(main.panel as Question).close()
+	await must("la table s'ouvre", await real_wait(func(): return s._trades.with == 1, 10.0))
+	s._trades.offer([["pomme", 2]])
+	s._trades.set_ready(true)
+	await pause(0.3)
+	flag("b_a_valide")
+	await until("filou")
+	await pause(0.6)
+	await check("un echange qui finit de travers ne prend rien (%d pommes)" % Jeu.count("pomme"), Jeu.count("pomme") == had)
+	flag("b_garde")
+	await real_wait(func(): return s._trades.with == 0 and playing(), 8.0)
+	mine = await _settled()
+	flag("b_garde_2")
+	await until("absurde")
+	await pause(1.0)
+	await check("on tient bon devant des messages absurdes", playing() and s.role == "ami" and s.stage == "joue")
+	await check("toujours rien de change : %s" % _changed(mine), _changed(mine) == "")
+	flag("b_tient")
+	await until("a_pret")
+	for m: Array in _nasty():
+		s.link.send(1, m[0], m[1])
+		await pause(0.1)
+	await _garbage(func(kind: int, v: Variant) -> void: s.link.send(1, kind, v))
+	for w: String in main.folk.all:
+		s.link.send(1, Protocole.M.PARLE, {"qui": w, "on": true})      # retenir toute la ville, de loin
+	main.player.teleport(Vector2(0.0, 40.0), Vector2(0, -1))
+	await pause(0.6)
+	flag("b_envoye")
+	await until("fini_intrus")

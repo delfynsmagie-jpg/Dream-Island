@@ -3847,6 +3847,7 @@ func _to_town(hour := 14.0) -> void:
 		await main.city.go()
 		await wait(func(): return Jeu.in_town() and playing(), 90.0)
 	Clock.fixed = hour
+	Clock.hour = hour                    # sans attendre l'image suivante : sinon chacun choisit encore ce qu'il faisait à l'heure d'avant
 	Jeu.visite["meteo"] = "soleil"
 	main.meteo.refresh()
 	main.folk.place_all()

@@ -10,6 +10,7 @@ var leaves := false                  ## vrai : choisir met fin à la conversatio
 var _help: Label
 var _sc: ScrollContainer
 var _list: GridContainer
+var _tallest := 0.0                  ## hauteur permise
 
 
 func _init(t := "", help := "", s := Vector2(1060, 640)) -> void:
@@ -51,15 +52,29 @@ func _layout() -> void:
 	super()
 	if _help == null:
 		return
-	_help.position = Vector2(12, -4)
-	_help.size = Vector2(body.size.x - 24, 0)
+	if _tallest == 0.0:
+		_tallest = card_size.y
 	var hh := 0.0
 	if note != "":
 		hh = Style.F_TEXTE.get_multiline_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, body.size.x - 24, Style.ts(22)).y + 14.0
+	var c := _list.columns
+	var w := (body.size.x - 14.0 - 10.0 * (c - 1)) / c
+	var tall := 0.0
+	var row := 0.0
+	for k in _list.get_child_count():
+		var t: Tuile = _list.get_child(k)
+		t.custom_minimum_size = Vector2(w, maxf(116.0, t.needed(w)))
+		row = maxf(row, t.custom_minimum_size.y)
+		if k % c == c - 1 or k == _list.get_child_count() - 1:
+			tall += row + (10.0 if tall > 0.0 else 0.0)
+			row = 0.0
+	# la fenêtre se serre autour de ce qu'elle montre : une seule possibilité ne laisse pas un grand vide dessous
+	var fit := minf(_tallest, body.position.y + 34.0 + hh + tall)
+	if absf(fit - card_size.y) > 1.0:
+		card_size.y = fit
+		super()
+	_help.position = Vector2(12, -4)
+	_help.size = Vector2(body.size.x - 24, 0)
 	_help.visible = note != ""
 	_sc.position = Vector2(0, hh)
 	_sc.size = Vector2(body.size.x, body.size.y - hh)
-	var c := _list.columns
-	var w := (body.size.x - 14.0 - 10.0 * (c - 1)) / c
-	for t: Tuile in _list.get_children():
-		t.custom_minimum_size = Vector2(w, maxf(116.0, t.needed(w)))

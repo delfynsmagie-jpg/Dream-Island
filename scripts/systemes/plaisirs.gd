@@ -569,8 +569,7 @@ func _take_job(j: Dictionary) -> void:
 	j.e = 2 if j.g == "colis" else 1
 	Son.play("quete", -6.0)
 	_drop_lost()
-	main._refresh_goal()
-	main.hud.toast(job_text(), Style.icon("quete"))
+	main._refresh_goal()                 # le rappel, en haut de l'écran, dit où chercher
 	main.save()
 
 

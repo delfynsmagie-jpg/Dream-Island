@@ -381,6 +381,16 @@ func _id(i: int, j: int) -> int:
 	return (i + _half) * _width + j + _half
 
 
+static var _jobs := {}               ## calculs en cours sur l'autre cœur
+
+
+static func settle() -> void:
+	## On quitte le jeu pendant un chargement : le calcul se termine avant que l'île ne disparaisse sous lui.
+	for task: int in _jobs:
+		WorkerThreadPool.wait_for_task_completion(task)
+	_jobs.clear()
+
+
 func build_aside() -> void:
 	## Même calcul que build_grid(), sur un autre cœur, sans figer l'image. Il travaille sur des copies : pendant ce temps,
 	## les habitants, les amis et les objets posés peuvent interroger ou changer la carte sans que deux cœurs se partagent
@@ -397,8 +407,11 @@ func build_aside() -> void:
 	_late.clear()
 	building = true
 	var task := WorkerThreadPool.add_task(twin.build_grid, true, "Chemins de l'île")
-	while not WorkerThreadPool.is_task_completed(task):
+	_jobs[task] = true
+	while _jobs.has(task) and not WorkerThreadPool.is_task_completed(task):
 		await (Engine.get_main_loop() as SceneTree).process_frame
+	if not _jobs.erase(task):
+		return                             # on quitte le jeu
 	WorkerThreadPool.wait_for_task_completion(task)
 	if mine != _turn:
 		return                             # une autre île a été chargée entre-temps

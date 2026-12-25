@@ -55,6 +55,8 @@ func _init() -> void:
 	_chips.mouse_filter = MOUSE_FILTER_IGNORE
 	_box.add_child(_chips)
 	_plus = _label(18, Color(1, 1, 1, 0.82))
+	# un texte qui passe à la ligne n'a sa vraie hauteur qu'une fois sa largeur connue : on se resserre à ce moment-là
+	minimum_size_changed.connect(reset_size, CONNECT_DEFERRED)
 
 
 func _label(px: int, col: Color) -> Label:

@@ -214,6 +214,8 @@ func arrive(d: Dictionary) -> void:
 	share._silence = 0.0
 	share.me = Protocole.num(d.get("toi"), 2, 1 << 30, 2)
 	share.host_name = Protocole.text(d.get("hote"), Protocole.NOM_MAX)
+	if share.host_name == "" or Filtre.refuse(share.host_name) != "":
+		share.host_name = "Quelqu'un"
 	# l'heure de la ville est celle du premier arrivé : quelques secondes d'écart entre deux téléphones, pas plus
 	Clock.skew = clampf(Protocole.real(d.get("instant"), 0.0, 1.0e10, Clock.world_hours()) - Clock.world_hours(), -48.0, 48.0)
 	Citadins.set_book(Protocole.list(d.get("gens"), 64))

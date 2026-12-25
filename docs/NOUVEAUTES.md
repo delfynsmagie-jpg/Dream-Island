@@ -8,11 +8,11 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Belle-Étoile** : des immeubles à chapeau, une place, des rues pleines de monde, cinq boutiques avec des articles que l'on ne trouve pas sur l'île, un salon de coiffure, une grande roue, une tour d'où l'on voit toute la ville, et le Palais des Jeux.
 - **22 nouveaux habitants**, chacun avec son caractère, ses horaires, ses envies et ses amis. Ils font leurs courses, bavardent, regardent les vitrines. Six d'entre eux rêvent d'une île : deviens leur ami, invite-les, et ils arrivent par le bateau du lendemain.
 - **La fête chaque soir**, de 20 h à 1 h du jeu, devant la Scène des Étoiles : musique, danse et feux d'artifice.
-- **Se retrouver en ville** : les joueurs reliés au même Wi-Fi qui prennent le paquebot arrivent dans la même ville, sans code. On se voit, on se parle avec des phrases toutes faites, on s'offre des objets. Personne ne touche à ton île. Réglable dans Famille.
+- **Se retrouver en ville** : les joueurs reliés au même Wi-Fi qui prennent le paquebot arrivent dans la même ville, sans code. On se voit, on se parle avec des phrases toutes faites, on s'offre des objets. Personne ne peut toucher à ton île, à ton sac ni à ta progression, même avec un jeu modifié. Réglable dans Famille.
 - **Plus de niveau maximum.** Monter prend plus de temps, et les quêtes suivent : trois quêtes de niveau à la fois, qui changent quand tu les réussis et grandissent avec toi. Tu gardes le niveau que tu avais.
 - **Le premier port** mène toujours aux trois îles à ressources, et sa maison est maintenant sur l'eau, contre le ponton.
 - Dans une partie déjà commencée, le quai s'installe au premier lancement. Ce qui était posé à cet endroit revient dans ta réserve.
-- Corrigé : un visiteur sur dix arrivait invisible ; un arbre ou une maison pouvait manquer à l'image à une certaine distance ; « Parler » disparaissait parfois sous le doigt.
+- Corrigé : un visiteur sur dix arrivait invisible ; un arbre ou une maison pouvait manquer à l'image à une certaine distance ; « Parler » disparaissait parfois sous le doigt ; le rappel de quête pouvait devenir trop haut, et une bulle se cacher derrière lui.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.9.1

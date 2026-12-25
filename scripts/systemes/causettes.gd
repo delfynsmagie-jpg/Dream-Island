@@ -21,6 +21,73 @@ static func book() -> Dictionary:
 	return _book
 
 
+# --- une phrase reçue d'un autre téléphone ----------------------------------------------------------------------------------
+
+static var _whole := {}              ## phrases sans mot à remplir
+static var _shapes: Array = []       ## phrases à trous : [RegEx, lettres des trous]
+static var _vocabulary := {}         ## tout ce qui peut remplir un trou, en minuscules
+
+
+static func known(text: String, players: Array) -> bool:
+	## Cette phrase sort-elle vraiment du jeu ? Un jeu trafiqué pourrait sinon faire dire n'importe quoi aux habitants.
+	## « players » : les prénoms des joueurs présents, seuls à pouvoir être cités.
+	if _whole.is_empty():
+		_learn()
+	if _whole.has(text):
+		return true
+	for s: Array in _shapes:
+		var m: RegExMatch = (s[0] as RegEx).search(text)
+		if m == null:
+			continue
+		var good := true
+		for k in s[1].size():
+			var w := m.get_string(k + 1)
+			if s[1][k] == "j":
+				good = good and players.any(func(n: String) -> bool: return n != "" and n.to_lower() == w.to_lower())
+			else:
+				good = good and _vocabulary.has(w.to_lower())
+		if good:
+			return true
+	return false
+
+
+static func _learn() -> void:
+	for sc: Dictionary in book().scenes:
+		for l: Array in sc.dit:
+			_shape(String(l[1]))
+	_shape("Salut, {b} !")
+	_shape("Coucou, {b} !")
+	for l: Array in [Db.items.keys().map(func(id: String) -> String: return Db.item_name(id)), Db.batiments.values().map(func(b: Dictionary) -> String: return String(b.get("nom", ""))),
+			Db.habitants.values().map(func(h: Dictionary) -> String: return String(h.nom)), Db.wardrobe.items.map(func(w: Dictionary) -> String: return String(w.name)), Esprit.NOMS.values(), ["se promène", "une belle tenue"]]:
+		for w: String in l:
+			_vocabulary[w.to_lower()] = true
+
+
+static func _shape(t: String) -> void:
+	var holes := []
+	var out := "^"
+	var at := 0
+	while true:
+		var k := t.find("{", at)
+		out += _plain(t.substr(at, (k if k >= 0 else t.length()) - at))
+		if k < 0:
+			break
+		holes.append(t.substr(k + 1, t.find("}", k) - k - 1))
+		out += "(.+?)"
+		at = t.find("}", k) + 1
+	if holes.is_empty():
+		_whole[t.left(1).to_upper() + t.substr(1)] = true
+	else:
+		_shapes.append([RegEx.create_from_string(out + "$"), holes])
+
+
+static func _plain(t: String) -> String:
+	var out := ""
+	for c in t:
+		out += "\\" + c if c in ".^$*+?()[]{}|\\" else c
+	return out
+
+
 func clear() -> void:
 	talks.clear()
 	_met.clear()

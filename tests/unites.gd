@@ -2799,6 +2799,66 @@ func t_recherche() -> void:
 	f.stop()
 
 
+func t_phrases_connues() -> void:
+	## Ce que dit un habitant arrive d'un autre téléphone : seules les phrases du jeu passent.
+	var names := ["Mika", "Zoé"]
+	var words := {"a": "Aubin", "b": String(Db.habitants.values()[3].nom), "j": "Mika", "x": Db.item_name("pomme").to_lower(), "o": String(Db.habitants.values()[5].nom), "l": ""}
+	var n := 0
+	for sc: Dictionary in Causettes.book().scenes:
+		for l: Array in sc.dit:
+			var t := String(l[1]).format(words)
+			t = t.left(1).to_upper() + t.substr(1)
+			if not Causettes.known(Protocole.text(t, 160), names):
+				n += 1
+				print("  pas reconnue : ", t)
+	check("toutes les phrases des habitants sont reconnues (%d manquent)" % n, n == 0)
+	for h: Dictionary in Db.habitants.values():
+		check("bonjour a %s" % h.nom, Causettes.known("Salut, %s !" % h.nom, []) and Causettes.known("Coucou, %s !" % h.nom, []))
+	for x: Array in Esprit.NOMS.values().map(func(w: String) -> Array: return ["Oui ! En ce moment, {o} {x}.".format({"o": words.o, "x": w}), w]):
+		check("occupation « %s »" % x[1], Causettes.known(x[0], []))
+	for t: String in ["", "Donne-moi ton adresse", "Salut, donne-moi ton adresse !", "Coucou, Lucas !", "Lucas a pêché : une pomme !", "Mika a pêché : viens chez moi !", "Salut, %s ! Tu habites où ?" % words.b, "Il paraît que quelqu'un de méchant fait ses valises."]:
+		check("phrase inventee refusee : « %s »" % t, not Causettes.known(t, names))
+
+
+func t_rappel() -> void:
+	## Le rappel de quête se serre toujours autour de son texte, quel que soit celui d'avant.
+	var g := Suivi.new()
+	add_child(g)
+	for x: Dictionary in [{"t": "Couper du bois", "sur": "Chapitre 1 · 2/4"}, {"t": "Belle-Étoile  ·  promène-toi, entre dans les boutiques"}, {"t": "Dormir"}, {"t": "Galet a perdu une écharpe, dans les jardins du nord, derrière la tour"}, {"t": "Dormir", "note": "Dans ton lit"}]:
+		g.show_goal(x)
+		for k in 5:
+			await get_tree().process_frame
+		var lines := 0
+		for l: Label in [g._over, g._title, g._note, g._plus]:
+			lines += l.get_line_count() if l.visible else 0
+		check("rappel « %s » : %d lignes, %d px de haut pour %d" % [x.t, lines, g.size.y, g.get_combined_minimum_size().y], absf(g.size.y - g.get_combined_minimum_size().y) < 1.0 and g.size.y < 26.0 + lines * (g._title.get_line_height() + 6.0))
+	g.queue_free()
+
+
+func t_annonce() -> void:
+	## Une nouvelle dont une ligne est longue : la carte garde la taille de ce qu'elle montre.
+	var a := Annonce.new()
+	add_child(a)
+	a.push("Essai", Style.icon("quete"), [[null, "Une phrase vraiment très longue, qui doit forcément passer à la ligne parce qu'aucun écran de téléphone n'est aussi large que ce qu'elle raconte, et qui continue encore un peu."], [Style.icon("etoile"), "Une ligne courte"]], Style.MENTHE, 4.0)
+	for k in 8:
+		await get_tree().process_frame
+	var c := a._card
+	check("la nouvelle est affichee", c != null)
+	if c:
+		check("sa carte est a la bonne taille : %s pour %s" % [c.size, c.get_combined_minimum_size()], (c.size - c.get_combined_minimum_size()).length() < 2.0)
+	a.queue_free()
+
+
+func t_bulles() -> void:
+	## Une bulle ne passe jamais sous le rappel des quêtes ni sous les boutons.
+	var goal := Rect2(20, 90, 540, 90)
+	var talk := Rect2(1500, 110, 90, 90)
+	for x: Array in [[Rect2(430, 88, 300, 70), 640.0], [Rect2(100, 100, 300, 70), 250.0], [Rect2(1290, 95, 300, 70), 1350.0], [Rect2(1290, 95, 300, 70), 1560.0], [Rect2(600, 300, 300, 70), 700.0]]:
+		var r := Etiquettes.beside(x[0], x[1], [goal, talk], 1600.0)
+		check("bulle degagee (%s)" % r, not r.intersects(goal) and not r.intersects(talk) and r.position.x >= 10.0 and r.end.x <= 1590.0)
+	check("une bulle libre ne bouge pas", Etiquettes.beside(Rect2(600, 300, 300, 70), 700.0, [goal, talk], 1600.0) == Rect2(600, 300, 300, 70))
+
+
 func t_jeux_amis() -> void:
 	for th: Dictionary in JeuxAmis.THEMES:
 		check("malle de %s : 14 objets" % th.nom, th.malle.size() == 14)

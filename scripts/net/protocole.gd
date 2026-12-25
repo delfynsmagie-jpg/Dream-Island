@@ -133,6 +133,11 @@ static func real(v: Variant, lo: float, hi: float, otherwise := 0.0) -> float:
 	return otherwise
 
 
+static func yes(v: Variant) -> bool:
+	## Comparer un texte à « true » est une erreur : on regarde d'abord ce que c'est.
+	return v is bool and v
+
+
 static func dict(v: Variant) -> Dictionary:
 	return v if v is Dictionary else {}
 

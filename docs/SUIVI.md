@@ -73,7 +73,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Belle-Étoile : 30 bâtiments à chapeau, rues, place, esplanade, quai. Huit lieux où entrer : Aux Mille Tiroirs (meubles), Maison Paillette (18 vêtements que l'on ne trouve que là), Les Mèches Folles (coiffures), La Casserole d'Étoiles, Chez Octave (musique et jouets), La Verrière (fleurs), Le Palais des Jeux, La Maison des Voisins.
 - 22 citadins, chacun avec un caractère, des horaires, des goûts et des amis (`scripts/systemes/citadins.gd`) : ils choisissent quoi faire selon l'heure, le temps et leurs envies, font des courses, mangent, se rendent visite, se parlent (40 conversations de la ville). Six d'entre eux peuvent venir habiter sur l'île. Les amis de la ville envoient des lettres.
 - Plaisirs (`scripts/systemes/plaisirs.gd`) : fête chaque soir de 20 h à 1 h avec musique, danse et feux d'artifice, grande roue, tour, huit étoiles d'or par jour, quatre petits jeux gratuits au Palais, petites annonces.
-- La ville à plusieurs (`scripts/net/assemblee.gd`) : ceux qui prennent le paquebot sur le même Wi-Fi arrivent dans la même ville, sans code. Celui qui est là le premier la fait vivre ; s'il part, un autre prend la suite. Phrases toutes faites seulement, cadeaux et échanges confirmés, « ne plus voir ce joueur », interrupteur dans Famille. Personne ne peut toucher à l'île d'un autre.
+- La ville à plusieurs (`scripts/net/assemblee.gd`) : ceux qui prennent le paquebot sur le même Wi-Fi arrivent dans la même ville, sans code. Celui qui est là le premier la fait vivre ; s'il part, un autre prend la suite. Phrases toutes faites seulement, cadeaux et échanges confirmés, « ne plus voir ce joueur », interrupteur dans Famille. En ville, un téléphone n'écoute des autres que ce qui montre les gens (`Partage.TOWN_HEARS`) : ni la partie, ni l'île, ni l'heure ne passent par là. Un habitant ne dit que des phrases du jeu (`Causettes.known`), un échange ne sort rien du sac sans avoir été validé, une rafale de cadeaux est ignorée (essai `intrus` : un jeu trafiqué des deux côtés).
 
 **Progression (phase 5)**
 - Niveaux sans maximum : la courbe s'allonge (niveau 10 à 1 614 éclats, 20 à 7 286, 30 à 18 429), tout est débloqué au niveau 30, puis viennent des titres et des trophées (40, 50, 60, 80, 100). Une partie commencée avant garde son niveau et sa progression (`Jeu.lengthen`).
@@ -167,6 +167,10 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| En ville, un jeu trafiqué qui animait la rencontre pouvait changer le niveau, les outils ou les quêtes d'un autre joueur, et faire dire n'importe quoi aux habitants | Trouvé avant toute version publiée, corrigé dans la 0.10 (essai `intrus`) |
+| Le rappel de quête prenait parfois deux à quatre fois trop de hauteur après un changement de texte | Corrigé dans la 0.10 (essai `t_rappel`) |
+| Une bulle de texte pouvait passer derrière le rappel de quête ou les boutons du haut | Corrigé dans la 0.10 (essai `t_bulles`) |
+| Quitter le jeu pendant qu'une île se chargeait laissait un calcul en route | Corrigé dans la 0.10 : il se termine d'abord |
 | Un arbre ou une maison pouvait manquer à l'image quand on le découvrait juste à la distance où sa version simple prend le relais (présent depuis la 0.2) | Corrigé dans la 0.10 : les deux versions se recouvrent (essai `t_deux_versions`) |
 | Environ un visiteur sur dix arrivait invisible : il était entré dans une boutique avant d'avoir planté sa tente (présent dans la 0.9) | Corrigé dans la 0.10 : il attend devant sa tente |
 | « Parler » pouvait disparaître sous le doigt quand un habitant marchait | Corrigé dans la 0.10 : la touche reste jusqu'à ce qu'il soit vraiment parti |

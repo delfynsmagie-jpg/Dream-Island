@@ -2690,6 +2690,10 @@ func _notification(what: int) -> void:
 			_go_back()
 
 
+func _exit_tree() -> void:
+	WalkMap.settle()
+
+
 func _go_back() -> void:
 	## Bouton retour d'Android : ferme la fenêtre ouverte, sinon ouvre les réglages ou propose de quitter.
 	for i in range(layer.get_child_count() - 1, -1, -1):

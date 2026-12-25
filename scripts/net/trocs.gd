@@ -129,6 +129,7 @@ func invite(to: int) -> void:
 
 
 func answer(yes: bool) -> void:
+	_said_yes = yes
 	_to_host({"g": "oui" if yes else "non"})
 
 
@@ -159,10 +160,16 @@ func _reset() -> void:
 	ready_me = false
 	ready_them = false
 	_lot = ""
+	_agreed = []
+	_said_yes = false
 	moved.emit()
 
 
 var _lot := ""                       ## objets de l'échange, mis de côté le temps de la confirmation
+var _agreed: Array = []              ## ce qu'il y avait en face au moment où l'on a validé : on ne reçoit rien d'autre
+var _from := 0                       ## le dernier à nous avoir invité
+var _said_yes := false               ## et l'on vient d'accepter
+var _gift_at := -9999                ## dernier cadeau reçu en ville (ms)
 
 
 func guest_hears(d: Dictionary) -> void:
@@ -170,8 +177,9 @@ func guest_hears(d: Dictionary) -> void:
 		"don":
 			var l := clean(d.get("l"))
 			var from := Protocole.num(d.get("de"), 0, 1 << 30)
-			if l.is_empty():
-				return
+			if l.is_empty() or share.town.on and (not share.friends.has(from) or Time.get_ticks_msec() - _gift_at < 1000):
+				return                       # sans réponse, il revient à celui qui l'offrait
+			_gift_at = Time.get_ticks_msec()
 			_receive(l)
 			_to_host({"g": "recu", "a": from, "u": Protocole.text(d.get("u"), 40)})
 			Son.play("cadeau", -3.0)
@@ -190,12 +198,17 @@ func guest_hears(d: Dictionary) -> void:
 			if with != 0 or not share.friends.has(from):
 				answer(false)
 				return
+			_from = from
 			Son.play("message", -4.0)
 			share.main.invited(from)
 		"ouvre":
+			var who := Protocole.num(d.get("avec"), 1, 1 << 30)
+			if who != asked and not (_said_yes and who == _from):
+				_to_host({"g": "quitte"})    # on n'a rien demandé, ni rien accepté
+				return
 			_reset()
 			asked = 0
-			with = Protocole.num(d.get("avec"), 1, 1 << 30)
+			with = who
 			share.main.open_trade()
 		"non":
 			if asked != 0:
@@ -207,16 +220,23 @@ func guest_hears(d: Dictionary) -> void:
 			ready_them = false
 			moved.emit()
 		"pret":
-			ready_them = d.get("on") == true
+			ready_them = Protocole.yes(d.get("on"))
 			moved.emit()
 		"bloque":
+			if with == 0 or not ready_me:
+				_to_host({"g": "pris", "ok": false})      # on n'a pas (ou plus) validé : rien ne sort du sac
+				return
+			_agreed = theirs.duplicate(true)
 			_lot = _aside(mine) if not mine.is_empty() else "vide"
 			_to_host({"g": "pris", "ok": _lot != ""})
 		"conclu":
-			if _lot != "vide" and _lot != "":
+			if _lot == "" or clean(d.get("l")) != _agreed:
+				guest_hears({"g": "annule"})      # ce n'est pas ce qui était sur la table
+				return
+			if _lot != "vide":
 				_done(_lot)
 			_lot = ""
-			_receive(clean(d.get("l")))
+			_receive(_agreed)
 			Jeu.stat("echanges")
 			Son.play("echange", -2.0)
 			share.main.news.push("Échange conclu", Style.icon("echange"), [[null, "Tout est dans ton sac."]], Style.MENTHE, 3.0)
@@ -284,8 +304,8 @@ func host_hears(from: int, d: Dictionary) -> void:
 			var deal := _deal_of(from)
 			if deal.is_empty() or deal.etape != "table":
 				return
-			deal["ra" if deal.a == from else "rb"] = d.get("on") == true
-			_to(_other(deal, from), {"g": "pret", "on": d.get("on") == true})
+			deal["ra" if deal.a == from else "rb"] = Protocole.yes(d.get("on"))
+			_to(_other(deal, from), {"g": "pret", "on": Protocole.yes(d.get("on"))})
 			if deal.ra and deal.rb:
 				# premier temps : chacun met ses objets de côté
 				deal.etape = "bloque"
@@ -295,7 +315,7 @@ func host_hears(from: int, d: Dictionary) -> void:
 			var deal := _deal_of(from)
 			if deal.is_empty() or deal.etape != "bloque":
 				return
-			if d.get("ok") != true:
+			if not Protocole.yes(d.get("ok")):
 				_cancel(deal)
 				return
 			deal["oka" if deal.a == from else "okb"] = true

@@ -610,8 +610,7 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		Protocole.M.PHRASE:
 			_relay_words(id, Protocole.dict(data))
 		Protocole.M.PARLE:
-			var d := Protocole.dict(data)
-			main.folk.hold(Protocole.text(d.get("qui"), 16), f.get("noeud") if d.get("on") == true else null)
+			_hold(f, Protocole.text(Protocole.dict(data).get("qui"), 16), Protocole.yes(Protocole.dict(data).get("on")))
 		Protocole.M.EFFET:
 			var d := Protocole.dict(data)
 			_relay_effect(id, Protocole.text(d.get("g"), 12), Protocole.text(d.get("id"), 24))
@@ -619,6 +618,18 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 			_trades.host_hears(id, Protocole.dict(data))
 		Protocole.M.JEU:
 			main.games.host_hears(id, Protocole.dict(data))
+
+
+func _hold(f: Dictionary, who: String, on: bool) -> void:
+	## Un joueur parle à un habitant, un seul à la fois : personne ne peut arrêter toute la ville d'un coup.
+	var a: Ami = f.get("noeud")
+	var before: Villager = main.folk.all.get(f.get("avec", ""))
+	if before and before.partner == a and (on or f.avec == who):
+		main.folk.hold(f.avec, null)
+		f.avec = ""
+	if on and a:
+		main.folk.hold(who, a)
+		f["avec"] = who
 
 
 func _fair(id: int, d: Dictionary) -> bool:
@@ -670,7 +681,7 @@ func _greet(id: int, d: Dictionary) -> void:
 	if nom in same:
 		nom = nom.left(Protocole.NOM_MAX - 2) + " 2"
 	if town.on:
-		friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": 1, "etat": "charge", "signe": Assemblee.mask(who), "libre": d.get("libre") == true}, true)
+		friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": 1, "etat": "charge", "signe": Assemblee.mask(who), "libre": Protocole.yes(d.get("libre"))}, true)
 		town.welcome(id)
 		return
 	var known: Dictionary = Settings.get_v("amis").get(who, {})
@@ -1287,7 +1298,7 @@ func _apply_news(k: String, v: Variant) -> void:
 			Jeu.visite["etoiles"] = clampf(Protocole.text(v, 8).to_float(), 0.8, 1.0)
 			main.pickups.hang_all()
 		"pierre":
-			main.places.set_stone_awake(v == true)
+			main.places.set_stone_awake(Protocole.yes(v))
 
 
 # --- côté ami -----------------------------------------------------------------------------------------------------------------
@@ -1303,7 +1314,15 @@ func join(address: String, port: int, with_code: String) -> void:
 	changed.emit()
 
 
+## En ville, celui qui anime est peut-être un inconnu. On n'écoute de lui que ce qui montre les gens : ni l'avancée, ni les outils,
+## ni les bâtiments, ni le calendrier de personne ne passent par là.
+const TOWN_HEARS := [Protocole.M.QUI, Protocole.M.NON, Protocole.M.FIN, Protocole.M.ILE, Protocole.M.ETATS, Protocole.M.ARRIVEE, Protocole.M.DEPART,
+	Protocole.M.GESTE, Protocole.M.TENUE, Protocole.M.BAVARDE, Protocole.M.PHRASE, Protocole.M.TROC]
+
+
 func _guest_hears(kind: int, data: Variant) -> void:
+	if town.on and (not kind in TOWN_HEARS or stage != "joue" and not kind in TOWN_HEARS.slice(0, 4)):
+		return
 	var d := Protocole.dict(data)
 	match kind:
 		Protocole.M.QUI:
@@ -1341,18 +1360,18 @@ func _guest_hears(kind: int, data: Variant) -> void:
 			var q := Protocole.num(d.get("q"), 0, 1 << 30)
 			if _late.has(q):
 				_late.erase(q)
-				if d.get("ok") == true:
+				if Protocole.yes(d.get("ok")):
 					link.send(1, Protocole.M.DEMANDE, {"rends": q})
 			else:
-				_answers[q] = [d.get("ok") == true, Protocole.num(d.get("v"), 0, 99)]
+				_answers[q] = [Protocole.yes(d.get("ok")), Protocole.num(d.get("v"), 0, 99)]
 				# la nouvelle « ce n'est plus sur l'île » suit de près, parfois dans la même image : elle ne doit pas
 				# effacer l'objet avant que le geste en cours ne l'ait mis dans le sac
-				if d.get("ok") == true and _asked.has(q):
+				if Protocole.yes(d.get("ok")) and _asked.has(q):
 					_granted[_asked[q]] = true
 		Protocole.M.ARRIVEE:
 			_newcomer(d)
 		Protocole.M.DEPART:
-			see_off(Protocole.num(d.get("id"), 0, 1 << 30), d.get("cache") == true)
+			see_off(Protocole.num(d.get("id"), 0, 1 << 30), Protocole.yes(d.get("cache")))
 		Protocole.M.GESTE:
 			var a: Ami = friends.get(Protocole.num(d.get("id"), 0, 1 << 30), {}).get("noeud")
 			var n := Protocole.text(d.get("n"), 16)
@@ -1365,8 +1384,9 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				friends[id].noeud.wear(friends[id].look)
 		Protocole.M.BAVARDE:
 			var v: Villager = main.folk.all.get(Protocole.text(d.get("q"), 16))
-			if v is Figurant:
-				(v as Figurant).say(Protocole.text(d.get("t"), 160), Protocole.real(d.get("s"), 0.0, 8.0, 3.0))
+			var t := Protocole.text(d.get("t"), 160)
+			if v is Figurant and Causettes.known(t, friends.values().map(func(f: Dictionary) -> String: return f.nom) + [host_name, String(Jeu.state.name)]):
+				(v as Figurant).say(t, Protocole.real(d.get("s"), 0.0, 8.0, 3.0))
 		Protocole.M.PHRASE:
 			_hear_words(Protocole.num(d.get("id"), 0, 1 << 30), d)
 		Protocole.M.DROITS:
@@ -1383,6 +1403,8 @@ func _guest_hears(kind: int, data: Variant) -> void:
 
 
 func _hear_patch(d: Dictionary) -> void:
+	if not Jeu.guest():
+		return                           # une nouvelle de l'île d'un ami n'a de sens que chez lui
 	var day := Protocole.num(d.get("j"), 0, 999999, Clock.day)
 	var patch := Rustine.clean_host(d.get("s"))
 	var fresh := day != Clock.day and d.has("j")
@@ -1410,14 +1432,14 @@ func _newcomer(d: Dictionary) -> void:
 	var id := Protocole.num(d.get("id"), 1, 1 << 30)
 	if id == me or friends.has(id) or friends.size() >= Protocole.EN_VILLE:
 		return
-	friends[id] = {"nom": Protocole.text(d.get("nom"), Protocole.NOM_MAX), "look": Protocole.look(d.get("look")), "moi": "", "droit": Protocole.num(d.get("droit"), 1, 3, 1), "etat": "joue", "signe": Protocole.text(d.get("signe"), 16), "libre": d.get("libre") == true}
+	friends[id] = {"nom": Protocole.text(d.get("nom"), Protocole.NOM_MAX), "look": Protocole.look(d.get("look")), "moi": "", "droit": Protocole.num(d.get("droit"), 1, 3, 1), "etat": "joue", "signe": Protocole.text(d.get("signe"), 16), "libre": Protocole.yes(d.get("libre"))}
 	if town.on and (Filtre.refuse(friends[id].nom) != "" or friends[id].nom == ""):
 		friends[id].nom = "Quelqu'un"
 	if town.on and Assemblee.muted(friends[id].signe):
 		town._hide(id)                   # on a choisi de ne plus le voir : il ne nous verra pas non plus
 		return
 	_make_friend(id, friends[id].nom, friends[id].look)
-	if d.get("deja") != true:
+	if not Protocole.yes(d.get("deja")):
 		Son.play("visite", -6.0)
 		main.hud.toast(("%s arrive en ville" if town.on else "%s arrive sur l'île") % friends[id].nom, Style.icon("amis"))
 	_tell()
@@ -1480,7 +1502,7 @@ func _arrive(d: Dictionary) -> void:
 	w["meteo"] = more.meteo if Saison.METEOS.has(more.get("meteo")) else "soleil"
 	w["date"] = Protocole.text(more.get("date"), 24)
 	w["etoiles"] = clampf(Protocole.text(more.get("etoiles"), 8).to_float(), 0.8, 1.0)
-	if more.get("creatif") == true:
+	if Protocole.yes(more.get("creatif")):
 		w["creatif"] = 1
 	elif not w.batiments.has("maison"):
 		stage = "appel"
@@ -1524,7 +1546,7 @@ func _arrive(d: Dictionary) -> void:
 	if again and not main.walk.blocked(from, 0.2):
 		main.player.teleport(from)
 		main.cam.snap()
-	main.places.set_stone_awake(more.get("pierre") == true)
+	main.places.set_stone_awake(Protocole.yes(more.get("pierre")))
 	main.events.show_scenery()
 	for p in Protocole.list(d.get("joueurs"), Protocole.JOUEURS):
 		if p is Array and p.size() == 4:
@@ -1759,6 +1781,8 @@ func tell_words(who: String, text: String, secs: float) -> void:
 
 
 func _spread_effect(kind: String, id: String) -> void:
+	if town.on:
+		return                           # les arbres de la ville sont à chacun
 	if role == "ami" and stage == "joue":
 		link.send(1, Protocole.M.EFFET, {"g": kind, "id": id})
 	elif role == "hote":
