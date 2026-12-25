@@ -30,6 +30,8 @@ Il tourne chez Cloudflare, avec l'offre gratuite. Deux façons de faire, au choi
 
 L'adresse se note ensuite dans le jeu, dans `data/serveur.json`, sous cette forme : `"ville": "wss://island-crossing-ville.quelque-chose.workers.dev/ville"`. Les rencontres par internet apparaissent alors dans la version suivante.
 
+L'adresse n'est pas un secret : chaque téléphone qui a le jeu la connaît. La clé, elle, reste dans les secrets du dépôt ; une fois le serveur installé, on peut la supprimer sans l'arrêter.
+
 Depuis un ordinateur, `npm install` puis `npx wrangler deploy` dans ce dossier font la même chose.
 
 ## Ce que ça coûte
