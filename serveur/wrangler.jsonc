@@ -1,0 +1,17 @@
+{
+	// Le petit serveur de Belle-Étoile : il ne fait que transmettre. Voir README.md.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "island-crossing-ville",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-17",
+	"durable_objects": {
+		"bindings": [{ "name": "VILLE", "class_name": "Ville" }]
+	},
+	"exports": {
+		"Ville": { "type": "durable-object", "storage": "sqlite" }
+	},
+	// « non » ferme les rencontres pour tout le monde, tout de suite, sans mettre le jeu à jour
+	"vars": { "OUVERT": "oui" },
+	// aucun journal : ni adresse, ni prénom, ni message
+	"observability": { "enabled": false }
+}

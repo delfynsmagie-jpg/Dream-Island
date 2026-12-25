@@ -16,3 +16,7 @@ __pycache__/
 
 # modèle de fabrication Android, installé sur la machine de GitHub
 /android/
+
+# petit serveur : bibliothèques installées sur place
+/serveur/node_modules/
+/serveur/.wrangler/

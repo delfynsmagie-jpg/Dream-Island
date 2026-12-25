@@ -1,0 +1,81 @@
+// Essaie le relais avec de vraies connexions : npx wrangler dev --port 8787, puis node essai/essai.mjs [adresse]
+import http from "node:http";
+const BASE = process.argv[2] ?? "ws://127.0.0.1:8787";
+let ok = 0, ko = 0;
+const dit = (quoi, vrai) => { vrai ? ok++ : ko++; if (!vrai) console.log("ECHEC", quoi); };
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class Joueur {
+	constructor(question = "p=5") {
+		this.textes = []; this.octets = []; this.fin = null;
+		this.ws = new WebSocket(`${BASE}/ville?${question}`);
+		this.ws.binaryType = "arraybuffer";
+		this.ws.onmessage = (e) => {
+			if (typeof e.data !== "string") return this.octets.push(new Uint8Array(e.data));
+			if (e.data === "pong") return (this.pong = true);
+			const d = JSON.parse(e.data);
+			if (d.t === "adieu") { this.fin = d.c; this.ws.close(); } else this.textes.push(d);
+		};
+		this.ws.onclose = (e) => (this.fin ??= e.code);
+		this.ws.onerror = () => {};
+	}
+	async entre() { for (let k = 0; k < 100 && !this.textes.length && this.fin === null; k++) await attendre(20); const b = this.textes.shift(); this.id = b?.id; this.ville = b?.ville; this.cle = b?.cle; return this; }
+	anime(ids, corps) { const b = new Uint8Array(1 + 4 * ids.length + corps.length); const v = new DataView(b.buffer); v.setUint8(0, ids.length); ids.forEach((x, k) => v.setUint32(1 + 4 * k, x, true)); b.set(corps, 1 + 4 * ids.length); this.ws.send(b); }
+	part() { this.ws.close(); }
+}
+const egal = (a, b) => a && a.length === b.length && a.every((x, k) => x === b[k]);
+
+const a = await new Joueur().entre();
+dit(`le premier porte le numero 1 (${a.id}, ${a.ville})`, a.id === 1 && a.ville === "5-1");
+const b = await new Joueur().entre(), c = await new Joueur().entre();
+dit(`les suivants : ${b.id}, ${c.id}`, b.id === 2 && c.id === 3 && b.ville === "5-1");
+await attendre(150);
+dit("celui qui anime apprend les arrivees", JSON.stringify(a.textes) === '[{"t":"arrive","id":2},{"t":"arrive","id":3}]');
+a.textes.length = 0;
+b.ws.send(new Uint8Array([7, 8, 9]));
+await attendre(150);
+dit("un message monte vers celui qui anime, signe", a.octets.length === 1 && egal(a.octets[0], [2, 0, 0, 0, 7, 8, 9]) && c.octets.length === 0);
+a.anime([2, 3], [1, 2]); a.anime([3], [4]);
+await attendre(150);
+dit("et redescend a ceux que l'on nomme", b.octets.length === 1 && egal(b.octets[0], [1, 2]) && c.octets.length === 2 && egal(c.octets[1], [4]));
+b.ws.send("ping"); await attendre(150); dit("ping, pong", b.pong === true && a.octets.length === 1);
+b.ws.send(JSON.stringify({ t: "renvoie", id: 3 })); await attendre(150); dit("un simple visiteur ne renvoie personne", c.fin === null);
+b.part(); await attendre(250);
+dit("un depart se sait", JSON.stringify(a.textes) === '[{"t":"part","id":2,"r":0}]'); a.textes.length = 0;
+const d = await new Joueur().entre(); dit(`un numero ne sert qu'une fois (${d.id})`, d.id === 4); await attendre(100); a.textes.length = 0;
+a.ws.send(JSON.stringify({ t: "renvoie", id: 3, r: 5 })); await attendre(250);
+dit(`celui qui anime peut raccrocher avec quelqu'un (${c.fin})`, c.fin === 4105 && JSON.stringify(a.textes) === '[{"t":"part","id":3,"r":5}]');
+const autre = await new Joueur("p=6").entre(); dit(`une autre version du jeu, une autre ville (${autre.ville})`, autre.ville === "6-1" && autre.id === 1); autre.part();
+const ailleurs = await new Joueur("p=5&evite=5-1").entre(); dit(`on peut eviter une ville (${ailleurs.ville})`, ailleurs.ville === "5-2" && ailleurs.id === 1); ailleurs.part();
+a.part(); await attendre(300);
+dit(`celui qui animait s'en va : les autres sont pries de revenir (${d.fin})`, d.fin === 4001);
+const e = await new Joueur().entre(); dit(`le premier revenu prend la suite (${e.id}, ${e.ville})`, e.id === 1 && e.ville === "5-1");
+const foule = [e]; for (let k = 0; k < 11; k++) foule.push(await new Joueur().entre());
+dit(`douze dans la meme ville`, foule.every((x) => x.ville === "5-1") && new Set(foule.map((x) => x.id)).size === 12);
+const treize = await new Joueur().entre(); dit(`le treizieme en ouvre une autre (${treize.ville})`, treize.ville === "5-2" && treize.id === 1); treize.part();
+foule[3].ws.send(new Uint8Array(60000)); await attendre(250); dit(`un message trop gros : raccroche (${foule[3].fin})`, foule[3].fin === 4004);
+for (let k = 0; k < 90; k++) foule[4].ws.send(new Uint8Array([1])); await attendre(400); dit(`trop de messages : raccroche (${foule[4].fin})`, foule[4].fin === 4004 && foule[5].fin === null);
+for (const x of foule) x.part(); await attendre(400);
+// silence : celui qui anime ne parle plus, un nouveau arrive
+const muet = await new Joueur().entre(), ami = await new Joueur().entre(); dit("ville rouverte", muet.id === 1 && ami.id === 2);
+await attendre(9600);
+const neuf = await new Joueur().entre(); await attendre(300);
+dit(`un telephone eteint ne garde pas la ville (${muet.fin}, ${ami.fin}, ${neuf.id})`, muet.fin === 4001 && ami.fin === 4001 && neuf.id === 1);
+// seul en ville : il ne dit rien, sinon « ping ». Personne ne doit le prendre pour un absent
+const cloche = setInterval(() => neuf.ws.send("ping"), 3000);
+await attendre(12500);
+const visite = await new Joueur().entre(); await attendre(200);
+dit(`celui qui est seul garde sa ville tant qu'il donne signe de vie (${neuf.fin}, ${visite.id})`, neuf.fin === null && visite.id === 2);
+clearInterval(cloche); visite.part();
+// son réseau change (Wi-Fi, puis 4G) : il revient avec sa clé et reprend sa ville sans attendre
+const intrus = await new Joueur("p=5&cle=nimporte").entre(); await attendre(150);
+dit(`une fausse cle ne prend la place de personne (${intrus.id})`, intrus.id > 1 && neuf.fin === null); intrus.part(); await attendre(150);
+const revenu = await new Joueur(`p=5&cle=${neuf.cle}`).entre(); await attendre(200);
+dit(`la bonne cle rend la ville tout de suite (${neuf.fin}, ${revenu.id}, ${revenu.ville})`, neuf.fin === 4001 && revenu.id === 1 && revenu.ville === "5-1");
+revenu.part();
+const r = await fetch(BASE.replace("ws", "http") + "/"); const j = await r.json(); dit("la page d'accueil repond", r.status === 200 && j.ouvert === true);
+dit("une page web n'entre pas", (await fetch(BASE.replace("ws", "http") + "/ville?p=5")).status === 426);
+const site = await new Promise((r) => { const q = http.get(BASE.replace("ws", "http") + "/ville?p=5", { headers: { Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==", Origin: "https://exemple.fr" } }, (x) => r(x.statusCode)); q.on("upgrade", () => r(101)); q.on("error", () => r(0)); });
+dit(`ni un site (${site})`, site === 403);
+console.log(`RELAIS reussis=${ok} echecs=${ko}`);
+process.exit(ko ? 1 : 0);

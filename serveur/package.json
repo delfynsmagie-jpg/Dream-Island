@@ -1,0 +1,15 @@
+{
+	"name": "island-crossing-ville",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Relais des rencontres dans la grande ville d'Island Crossing",
+	"scripts": {
+		"dev": "wrangler dev --port 8787",
+		"deploy": "wrangler deploy",
+		"test": "node essai/essai.mjs"
+	},
+	"devDependencies": {
+		"wrangler": "^4.177.0"
+	}
+}
