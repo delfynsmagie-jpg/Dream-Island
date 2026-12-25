@@ -2,7 +2,7 @@
 
 Un jeu mobile de vie sur une île, doux et vivant. *Quand un rêve est assez doux, il se met à flotter et devient une île.*
 
-Jouable sur Android : une île en 3D à aménager et à modeler (falaises, rivières, cascades), un personnage à ton image, une maison-bonnet qui grandit, quatre saisons, dix commerçants qui portent chacun un morceau de ciel, cinq villageois à choisir parmi les visiteurs de la semaine, un potager, la pêche, les papillons, les fouilles, un musée et ses trophées, des magasins, des fêtes, des îles rêvées, quatre façons de rouler, et la même île à cinq en multijoueur local.
+Jouable sur Android : une île en 3D à aménager et à modeler (falaises, rivières, cascades), un personnage à ton image, une maison-bonnet qui grandit, quatre saisons, dix commerçants qui portent chacun un morceau de ciel, cinq villageois à choisir parmi les visiteurs de la semaine, un potager, la pêche, les papillons, les fouilles, un musée et ses trophées, des magasins, des fêtes, des îles rêvées, quatre façons de rouler, la grande ville de Belle-Étoile où l'on va en paquebot (boutiques, grande roue, 22 citadins, une fête chaque soir), et la même île à cinq en multijoueur local.
 
 ## Jouer
 
@@ -20,6 +20,8 @@ Android 7 ou plus récent. Ni compte, ni publicité, ni achat. La partie reste s
 3. Les autres touchent « Multijoueur local », « Rejoindre une île », choisissent l'île et tapent le code. Cinq joueurs au plus.
 
 L'hôte décide de ce que chacun peut faire : se promener, ramasser ou construire.
+
+Dans la grande ville (niveau 10), pas de code : ceux qui prennent le paquebot sur le même Wi-Fi arrivent au même endroit, chacun avec sa partie.
 
 | Geste | Effet |
 |---|---|

@@ -31,9 +31,11 @@ Déjà en règle : Android 16 visé (API 36, obligatoire depuis le 31 août 2026
 >
 > CONSTRUIS. Pose tes meubles, trace des chemins, creuse une rivière, élève une falaise. Agrandis ta maison pièce par pièce.
 >
-> ACCUEILLE. Dix habitants et dix villageois, chacun avec ses horaires, ses manies et son histoire. Un visiteur débarque chaque semaine : restera-t-il ?
+> ACCUEILLE. Onze commerçants et quinze villageois possibles, chacun avec ses horaires, ses manies et son histoire. Un visiteur débarque chaque semaine : restera-t-il ?
 >
 > EXPLORE. Pêche, papillons, fossiles, potager, recettes. Quatre saisons, sept temps, un musée à remplir et des îles rêvées à visiter.
+>
+> PARS EN VILLE. Un paquebot t'emmène à Belle-Étoile : des boutiques, une grande roue, un palais des jeux, 22 citadins à rencontrer et une fête chaque soir.
 >
 > ROULE. Skateboard, rollers, trottinette ou vélo, dans la couleur de ton choix.
 >

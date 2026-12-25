@@ -124,6 +124,16 @@ func _ready() -> void:
 		Clock.fixed = v[5]
 		main.day.apply(v[5])
 		main.player.teleport(Vector2(v[0], v[1]), Vector2(sin(v[2]), cos(v[2])))
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("patience="):
+				# on laisse vivre les habitants tant de secondes avant la photo, sans dessiner (à lancer avec --fixed-fps 20)
+				get_viewport().disable_3d = true
+				main.mode = Main.Mode.JEU
+				var left := float(a.trim_prefix("patience="))
+				while left > 0.0:
+					await get_tree().process_frame
+					left -= get_process_delta_time()
+				get_viewport().disable_3d = false
 		main.cam.yaw = v[2]
 		main.cam.pitch = v[3]
 		main.cam.dist = v[4]

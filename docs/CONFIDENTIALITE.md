@@ -1,6 +1,6 @@
 # Politique de confidentialité d'Island Crossing
 
-Dernière mise à jour : 23 décembre 2026.
+Dernière mise à jour : 25 décembre 2026.
 
 **Island Crossing ne collecte aucune donnée.** Pas de compte, pas de publicité, pas de mesure d'audience, aucun serveur.
 
@@ -16,6 +16,10 @@ Si la sauvegarde d'Android est activée, ton téléphone peut copier ta partie d
 Quand tu joues avec des amis, les téléphones se parlent directement, par le même Wi-Fi ou un partage de connexion. Ils s'échangent le prénom choisi, l'apparence du personnage, les déplacements, ce qui est construit ou ramassé, et les messages. Rien ne passe par internet et rien n'est conservé ailleurs que sur ces téléphones. Chaque téléphone retient le numéro tiré au hasard et le prénom des amis rencontrés, pour les reconnaître ou les bloquer.
 
 Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits passent par un filtre de mots et peuvent être coupés dans Réglages, Famille. Un parent peut aussi y fermer tout le multijoueur, avec un code.
+
+## La grande ville
+
+À Belle-Étoile, les joueurs reliés au même Wi-Fi se retrouvent sans code. Leurs téléphones s'échangent directement le prénom choisi, l'apparence du personnage, ses déplacements, des phrases toutes faites et les cadeaux acceptés. On n'y écrit pas de message libre, et personne n'y voit ni ne touche l'île d'un autre. Rien ne passe par internet. Un joueur peut choisir de ne plus voir quelqu'un, et ces rencontres se coupent dans Réglages, Famille.
 
 ## Nouvelles versions
 
