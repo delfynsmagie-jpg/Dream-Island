@@ -141,10 +141,8 @@ func put(id: String) -> void:
 		var m := _mesh(root, "bat_" + b, b, r.mat)
 		if Modeles.all("bat_" + b).has(b + "_loin"):
 			m.visibility_range_end = FAR
-			m.visibility_range_end_margin = 1.5
 			var far := _mesh(root, "bat_" + b, b + "_loin", r.mat)
-			far.visibility_range_begin = FAR
-			far.visibility_range_begin_margin = 1.5
+			far.visibility_range_begin = FAR - 0.8      # les deux se recouvrent un peu : jamais un instant sans immeuble
 			far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if Modeles.all("bat_" + b).has(b + "_ombre"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

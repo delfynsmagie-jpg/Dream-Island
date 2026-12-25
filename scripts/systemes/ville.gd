@@ -318,10 +318,8 @@ func _ship(base: Transform3D, gangway: Transform3D) -> void:
 	_node.add_child(ship)
 	var near := _mesh("ville_decor", "paquebot", Vector3.ZERO, mat, ship)
 	near.visibility_range_end = 48.0
-	near.visibility_range_end_margin = 1.5
 	var far := _mesh("ville_decor", "paquebot_loin", Vector3.ZERO, mat, ship)
-	far.visibility_range_begin = 48.0
-	far.visibility_range_begin_margin = 1.5
+	far.visibility_range_begin = 47.2    # les deux versions se recouvrent un peu : jamais un instant sans paquebot
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var g := _mesh("ville_decor", "passerelle", Vector3.ZERO, main.world.objet_mat)
 	g.transform = gangway

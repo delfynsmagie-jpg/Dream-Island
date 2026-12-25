@@ -284,8 +284,9 @@ func _process(delta: float) -> void:
 	_next = randf_range(0.45, 1.5) if _gaze != Vector2.ZERO else randf_range(1.4, 3.2)
 	var p := main.player.global_position
 	if Jeu.in_town() and _gaze == Vector2.ZERO:
+		_next *= 0.55                        # c'est la fête : les bouquets se suivent
 		# derrière la tour du Chapeau, assez loin et assez bas pour qu'on les voie sans lever la caméra
-		_rocket(Vector3(randf_range(-36.0, 36.0), 2.0, randf_range(-90.0, -60.0)), randf_range(15.0, 27.0))
+		_rocket(Vector3(randf_range(-36.0, 36.0), 2.0, randf_range(-90.0, -60.0)), randf_range(15.0, 27.0), 1.5)
 		return
 	var f := _gaze if _gaze != Vector2.ZERO else Vector2(p.x, p.z).normalized()
 	var side := Vector2(-f.y, f.x)
@@ -293,8 +294,8 @@ func _process(delta: float) -> void:
 	_rocket(Vector3(at.x, 0.0, at.y), randf_range(12.0, 20.0))
 
 
-func _rocket(from: Vector3, high: float) -> void:
-	## Une fusée monte, puis s'ouvre en fleur d'étoiles.
+func _rocket(from: Vector3, high: float, k := 1.0) -> void:
+	## Une fusée monte, puis s'ouvre en fleur d'étoiles, k fois plus grande quand elle est loin.
 	Son.play("fusee", -14.0, randf_range(0.85, 1.2))
 	var col := Color(TEINTES[randi() % TEINTES.size()])
 	var head := MeshInstance3D.new()
@@ -313,10 +314,10 @@ func _rocket(from: Vector3, high: float) -> void:
 	tw.tween_callback(func() -> void:
 		head.queue_free()
 		Son.play("artifice", -6.0, randf_range(0.85, 1.15))
-		_bloom(from + Vector3(0, high, 0), col))
+		_bloom(from + Vector3(0, high, 0), col, k))
 
 
-func _bloom(at: Vector3, col: Color) -> void:
+func _bloom(at: Vector3, col: Color, k := 1.0) -> void:
 	var b := CPUParticles3D.new()
 	b.one_shot = true
 	b.explosiveness = 0.98
@@ -327,13 +328,13 @@ func _bloom(at: Vector3, col: Color) -> void:
 	b.emission_sphere_radius = 0.3
 	b.direction = Vector3.UP
 	b.spread = 180.0
-	b.initial_velocity_min = 7.4
-	b.initial_velocity_max = 10.4
-	b.damping_min = 2.2
-	b.damping_max = 3.0
+	b.initial_velocity_min = 7.4 * k
+	b.initial_velocity_max = 10.4 * k
+	b.damping_min = 2.2 * k
+	b.damping_max = 3.0 * k
 	b.gravity = Vector3(0, -1.5, 0)
 	var q := QuadMesh.new()
-	q.size = Vector2(1.15, 1.15)
+	q.size = Vector2(1.15, 1.15) * k
 	var m := _glow(Color.WHITE)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.albedo_texture = Style.icon("etoile")

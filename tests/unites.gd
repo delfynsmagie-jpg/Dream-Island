@@ -644,6 +644,26 @@ func _world() -> Dictionary:
 	return {"root": root, "world": w, "walk": wm, "inter": it, "lights": li, "terrain": te, "places": pl, "nature": na, "batiments": ba, "poses": po}
 
 
+func t_deux_versions() -> void:
+	## Ce qui se dessine en deux versions (proche, lointaine) en montre toujours au moins une, quelle que soit la distance.
+	var W := _world()
+	for b: String in Db.batiments:
+		if Db.batiments[b].get("ville", false) and b != "grand_port":
+			Jeu.monde.batiments["v_" + b] = {"b": b, "x": 0.0, "z": 0.0, "r": 0.0, "v": 0, "j": 0}
+			W.batiments.put("v_" + b)
+	var pairs := 0
+	for far: MeshInstance3D in W.root.find_children("*", "MeshInstance3D", true, false):
+		if far.visibility_range_begin <= 0.0:
+			continue
+		pairs += 1
+		var near: Array = far.get_parent().get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and n != far and n.visibility_range_begin <= 0.0 and n.visibility_range_end > 0.0 and n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		var ok_ := far.visibility_range_begin_margin == 0.0 and near.any(func(n: MeshInstance3D) -> bool: return n.visibility_range_end_margin == 0.0 and n.visibility_range_end >= far.visibility_range_begin + 0.5)
+		if not ok_ or pairs == 1:
+			check("jamais un instant sans %s/%s" % [far.get_parent().name, far.name], ok_)
+	check("des choses en deux versions (%d)" % pairs, pairs > 60)
+	W.root.queue_free()
+
+
 func _reach(wm: WalkMap, a: Vector2, b: Vector2, r: float) -> bool:
 	var p := wm.find_path(a, b)
 	return not p.is_empty() and p[-1].distance_to(b) <= r

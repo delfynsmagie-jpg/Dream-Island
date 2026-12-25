@@ -219,7 +219,7 @@ func nearest(kind: String, p: Vector2, reach: float) -> String:
 
 func _apply_detail(node: Node3D, reach: float) -> void:
 	(node.get_node("Pres") as MeshInstance3D).visibility_range_end = reach
-	(node.get_node("Loin") as MeshInstance3D).visibility_range_begin = reach
+	(node.get_node("Loin") as MeshInstance3D).visibility_range_begin = reach - 0.8
 
 
 func set_detail(leaf: float, reach_flowers: float) -> void:

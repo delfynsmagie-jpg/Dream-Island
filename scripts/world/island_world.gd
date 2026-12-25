@@ -176,12 +176,12 @@ func _plant(node: Node3D, kind: String) -> void:
 			mi.visibility_range_end = 60.0
 		else:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# les deux versions se recouvrent un peu, sans marge : avec une marge, un arbre découvert juste à cette distance
+			# n'apparaissait ni de près ni de loin
 			if v == "Loin":
-				mi.visibility_range_begin = 24.0
-				mi.visibility_range_begin_margin = 1.5
+				mi.visibility_range_begin = 23.2
 			else:
 				mi.visibility_range_end = 24.0
-				mi.visibility_range_end_margin = 1.5
 		node.add_child(mi)
 
 

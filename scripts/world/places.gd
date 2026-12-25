@@ -122,12 +122,10 @@ func _quay() -> void:
 		mi.position = at
 		mi.layers = 1 | 2
 		if far:
-			mi.visibility_range_begin = 42.0
-			mi.visibility_range_begin_margin = 1.5
+			mi.visibility_range_begin = 41.2      # les deux versions se recouvrent un peu : jamais un instant sans quai
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		else:
 			mi.visibility_range_end = 42.0
-			mi.visibility_range_end_margin = 1.5
 		add_child(mi)
 	for k: Array in LAMPS:
 		lights.put("quai%d" % int(k[0] * 10.0), at + Vector3(k[0] + 0.5, DECK + 2.7, k[1]), Color("#ffd9a0"), 1.3, 7.0)
