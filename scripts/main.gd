@@ -417,6 +417,7 @@ func _build_ui() -> void:
 	news = Annonce.new()
 	layer.add_child(news)
 	hud.banner = news
+	news.hud = hud
 	box.advanced.connect(_on_advanced)
 	box.line_finished.connect(func() -> void:
 		if talk_with:
@@ -929,7 +930,7 @@ func _process(delta: float) -> void:
 		_title_shot()
 		_ease_title(delta)
 		return
-	var quiet := box.is_open() or chantier.active or photo.active
+	var quiet := box.is_open() or chantier.active or photo.active or _creator != null
 	if news.hold != quiet:
 		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation
 	_amb_t -= delta

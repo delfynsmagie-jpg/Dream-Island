@@ -12,8 +12,10 @@ var hold := false:
 			_leave()
 		if not hold and _card == null and is_inside_tree():
 			_next()
+var hud: Hud                         ## ce qui est déjà affiché en haut de l'écran
 var _queue: Array = []
 var _card: PanelContainer
+var _at := Vector2.ZERO              ## place de la carte une fois arrivée
 var _data := []
 var _since := 0
 var _tw: Tween
@@ -27,6 +29,10 @@ func _ready() -> void:
 
 func busy() -> bool:
 	return _card != null
+
+
+func place() -> Rect2:
+	return Rect2(_at, _card.size) if _card else Rect2()
 
 
 func push(title: String, tex: Texture2D, lines: Array = [], tint := Color.WHITE, seconds := 0.0) -> void:
@@ -91,10 +97,15 @@ func _next() -> void:
 			_leave())
 	add_child(_card)
 	_card.reset_size()
-	var m := Style.safe_margins(self)
-	_card.position = Vector2((size.x - _card.size.x) * 0.5, -_card.size.y - 20.0)
+	_at = Vector2((size.x - _card.size.x) * 0.5, Style.safe_margins(self).y + 92.0)
+	if hud:
+		# le rappel de quête reste lisible : la nouvelle passe à sa droite quand il y a la place
+		var free := hud.beside_goal()
+		if _at.x < free.x and free.x + _card.size.x <= free.y:
+			_at += Vector2(free.x - _at.x, 12.0)
+	_card.position = Vector2(_at.x, -_card.size.y - 20.0)
 	_tw = _card.create_tween()
-	_tw.tween_property(_card, "position:y", m.y + 92.0, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw.tween_property(_card, "position:y", _at.y, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tw.tween_interval(d[4])
 	_tw.tween_callback(_leave)
 

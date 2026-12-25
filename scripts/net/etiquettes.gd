@@ -3,11 +3,16 @@ extends Control
 ## Prénoms et bulles de texte au-dessus des amis, dessinés à plat pour rester lisibles de loin.
 
 const REACH := 30.0
+const MOST := 3                      ## conversations d'habitants lisibles à la fois : au-delà, on ne lit plus rien
+const LIFT := 190.0                  ## de combien une bulle peut monter pour laisser les autres lisibles
 
 var main: Main
 var share: Partage
 var mine := ""                       ## mon dernier message
 var mine_left := 0.0
+var _placed: Array[Rect2] = []       ## ce qui est déjà pris à l'écran, pendant que l'on dessine
+var _todo: Array = []                ## bulles à dessiner : [cadre, tête de celui qui parle, texte, opacité, taille des lettres]
+var _kept := {}                      ## habitants dont on montre les mots : ils les gardent jusqu'à la fin de leur phrase
 
 
 func _ready() -> void:
@@ -33,12 +38,39 @@ func _chatter() -> bool:
 
 func _draw() -> void:
 	var cam := main.cam.cam
-	for v: Villager in main.folk.all.values():
-		# ce que se disent les villageois, quand on est assez près pour l'entendre
-		if v is Voisin and (v as Voisin).words_left > 0.0 and v.is_visible_in_tree() and v != main.talk_with and v.global_position.distance_to(main.player.global_position) < Causettes.NEAR:
-			_bubble(cam, v.global_position + Vector3(0, 0.12, 0), (v as Voisin).words, (v as Voisin).words_left)
-	if share.role == "":
-		return
+	_placed = main.hud.covered() if main.hud.visible else ([] as Array[Rect2])
+	_todo.clear()
+	if share.role != "":
+		_draw_friends(cam)
+	_draw_folk(cam)
+	# les pointes d'abord : celle d'une bulle montée passe derrière les autres et désigne toujours celui qui parle
+	for b: Array in _todo:
+		var r: Rect2 = b[0]
+		var c := Vector2(clampf(b[1].x, r.position.x + 24.0, r.end.x - 24.0), r.end.y)
+		var tip := Vector2(clampf(b[1].x, c.x - 60.0, c.x + 60.0), maxf(b[1].y, c.y + 12.0))
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -2), c + Vector2(10, -2), tip]), Color(Style.CREME, 0.97 * b[3]))
+	for b: Array in _todo:
+		var r: Rect2 = b[0]
+		draw_style_box(Style.box(Color(Style.CREME, 0.97 * b[3]), 22, 0, 8), r)
+		draw_multiline_string(Style.F_TEXTE, r.position + Vector2(18, 10 + Style.F_TEXTE.get_ascent(b[4])), b[2], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 36.0, b[4], -1, Color(Style.NUIT, b[3]))
+
+
+func _draw_folk(cam: Camera3D) -> void:
+	## Ce que se disent les habitants, quand on est assez près pour l'entendre. Dans une foule, les plus proches seulement :
+	## une phrase commencée reste jusqu'au bout, et aucune bulle n'en couvre une autre.
+	var l: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and (v as Voisin).words_left > 0.0 and v.is_visible_in_tree() and v != main.talk_with and v.global_position.distance_to(main.player.global_position) < Causettes.NEAR)
+	var was := _kept
+	_kept = {}
+	var order := func(v: Voisin) -> float: return v.global_position.distance_to(main.player.global_position) - (100.0 if was.get(v.id, "") == v.words else 0.0)
+	l.sort_custom(func(a: Voisin, b: Voisin) -> bool: return order.call(a) < order.call(b))
+	for v: Voisin in l:
+		if _kept.size() >= MOST:
+			break
+		if _bubble(cam, v.global_position + Vector3(0, 0.12, 0), v.words, v.words_left, false):
+			_kept[v.id] = v.words
+
+
+func _draw_friends(cam: Camera3D) -> void:
 	if mine_left > 0.0 and main.mode == Main.Mode.JEU:
 		_bubble(cam, main.player.global_position, mine, mine_left)
 	for id: int in share.friends:
@@ -73,11 +105,14 @@ func _name(p: Vector2, a: Ami, fade: float) -> void:
 		draw_texture_rect(Style.icon(ic), Rect2(Vector2(r.end.x - 34.0, r.get_center().y - 12.0), Vector2(24, 24)), false, Color(1, 1, 1, fade))
 
 
-func _bubble(cam: Camera3D, who: Vector3, t: String, left: float) -> void:
+func _bubble(cam: Camera3D, who: Vector3, t: String, left: float, always := true) -> bool:
+	## Choisit la place d'une bulle. « always » : même s'il n'y en a plus (un ami, ou soi). Renvoie si on la verra.
 	var head := who + Vector3(0, 1.46, 0)
 	if cam.is_position_behind(head):
-		return
+		return false
 	var p := cam.unproject_position(head)
+	if not always and not Rect2(Vector2.ZERO, size).grow(30.0).has_point(p):
+		return false                     # on ne voit pas celui qui parle
 	var fs := Style.ts(24)
 	var room := minf(360.0, size.x * 0.4)
 	var s := Style.F_TEXTE.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, room, fs)
@@ -87,10 +122,29 @@ func _bubble(cam: Camera3D, who: Vector3, t: String, left: float) -> void:
 	r.position.x = clampf(r.position.x, 10.0, size.x - r.size.x - 10.0)
 	r.position.y = maxf(r.position.y, 88.0)      # jamais sur l'heure ni sur la bourse
 	r = beside(r, p.x, main.hud.covered() if main.hud.visible else ([] as Array[Rect2]), size.x)
-	draw_style_box(Style.box(Color(Style.CREME, 0.97 * k), 22, 0, 8), r)
-	var c := Vector2(clampf(p.x, r.position.x + 24.0, r.end.x - 24.0), r.end.y)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -2), c + Vector2(10, -2), c + Vector2(0, 12)]), Color(Style.CREME, 0.97 * k))
-	draw_multiline_string(Style.F_TEXTE, r.position + Vector2(18, 10 + Style.F_TEXTE.get_ascent(fs)), t, HORIZONTAL_ALIGNMENT_CENTER, s.x, fs, -1, Color(Style.NUIT, k))
+	var free := stack(r, _placed, 88.0)
+	if free.size == Vector2.ZERO and not always:
+		return false
+	r = free if free.size != Vector2.ZERO else r
+	_placed.append(r.grow(5.0))
+	_todo.append([r, p, t, k, fs])
+	return true
+
+
+static func stack(r: Rect2, placed: Array[Rect2], top: float) -> Rect2:
+	## Monte une bulle au-dessus de celles qui la gênent. Sans place à portée, un rectangle vide.
+	var out := r
+	for k in placed.size() + 1:
+		var y := INF
+		for o in placed:
+			if o.intersects(out):
+				y = minf(y, o.position.y)
+		if y == INF:
+			return out
+		out.position.y = y - r.size.y - 1.0
+		if out.position.y < top or r.position.y - out.position.y > LIFT:
+			return Rect2()
+	return Rect2()
 
 
 static func beside(r: Rect2, tail: float, taken: Array[Rect2], wide: float) -> Rect2:

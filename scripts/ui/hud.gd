@@ -534,7 +534,14 @@ func covered() -> Array[Rect2]:
 	for c: Control in [goal, _friends, _chat]:
 		if c.visible:
 			out.append(Rect2(c.position, c.size).grow(6.0))
+	if banner and banner.busy():
+		out.append(banner.place().grow(6.0))
 	return out
+
+
+func beside_goal() -> Vector2:
+	## Largeur libre, en haut, entre le rappel et les boutons : [gauche, droite].
+	return Vector2(goal.position.x + goal.size.x + 14.0 if goal.visible else 0.0, minf(_friends.position.x - 12.0, size.x) if _friends.visible else size.x)
 
 
 func _under_goal() -> float:
