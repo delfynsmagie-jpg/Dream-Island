@@ -2,6 +2,13 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.11
+
+- **Se retrouver à Belle-Étoile, même de loin** : la grande ville peut s'ouvrir aux joueurs d'internet. Jusqu'à douze dans la même ville, sans code ; quand elle est pleine, une autre s'ouvre. Sans internet, tout continue comme avant sur le Wi-Fi.
+- **C'est à un adulte de l'ouvrir** : Réglages, Famille, « Et aussi par internet ». Fermé au départ, et protégé par le code famille s'il y en a un. On s'y parle seulement avec des phrases toutes faites, et l'on cache quelqu'un d'un geste.
+- Au dressing et chez le coiffeur, les nouvelles attendent la fin de l'essayage.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.10
 
 - **Un deuxième port et son paquebot** : un grand quai de bois au bord de la plage, à l'ouest. À partir du niveau 10, l'Étoile des Mers t'emmène à Belle-Étoile, la grande ville, aussi souvent que tu veux et gratuitement.

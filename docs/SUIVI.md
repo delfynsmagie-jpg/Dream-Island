@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.10 (deuxième port, grande ville, niveaux sans maximum), 25 décembre 2026.
+Version : 0.11 (rencontres par internet dans la grande ville), en préparation.
 
 ## Avancement
 
@@ -75,6 +75,12 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Plaisirs (`scripts/systemes/plaisirs.gd`) : fête chaque soir de 20 h à 1 h avec musique, danse et feux d'artifice, grande roue, tour, huit étoiles d'or par jour, quatre petits jeux gratuits au Palais, petites annonces.
 - La ville à plusieurs (`scripts/net/assemblee.gd`) : ceux qui prennent le paquebot sur le même Wi-Fi arrivent dans la même ville, sans code. Celui qui est là le premier la fait vivre ; s'il part, un autre prend la suite. Phrases toutes faites seulement, cadeaux et échanges confirmés, « ne plus voir ce joueur », interrupteur dans Famille. En ville, un téléphone n'écoute des autres que ce qui montre les gens (`Partage.TOWN_HEARS`) : ni la partie, ni l'île, ni l'heure ne passent par là. Un habitant ne dit que des phrases du jeu (`Causettes.known`), un échange ne sort rien du sac sans avoir été validé, une rafale de cadeaux est ignorée (essai `intrus` : un jeu trafiqué des deux côtés).
 
+**Se retrouver par internet (0.11, `scripts/net/relais.gd`, dossier `serveur`)**
+- Un petit serveur sans mémoire met jusqu'à douze joueurs dans la même ville et passe leurs messages. Le premier arrivé anime la ville, comme sur un Wi-Fi ; s'il s'en va, un autre prend la suite. Chaque version du jeu a ses villes.
+- Le Wi-Fi passe d'abord : la famille avant les inconnus. Sans réponse du serveur, la ville vit sur le Wi-Fi et l'on réessaie de moins en moins souvent.
+- Fermé au départ, ouvert par un adulte dans Famille (code famille possible). Un inconnu reçoit un signe calculé, jamais le numéro du téléphone, et seul celui qui anime la ville peut raccrocher avec quelqu'un.
+- Cinq états par seconde au plus, un par seconde quand rien ne bouge ; chaque état porte l'heure de son départ (`scripts/net/cadence.gd`) : on voit les autres marcher sans à-coups, même sur un réseau mobile capricieux.
+
 **Progression (phase 5)**
 - Niveaux sans maximum : la courbe s'allonge (niveau 10 à 1 614 éclats, 20 à 7 286, 30 à 18 429), tout est débloqué au niveau 30, puis viennent des titres et des trophées (40, 50, 60, 80, 100). Une partie commencée avant garde son niveau et sa progression (`Jeu.lengthen`).
 - Trois quêtes de niveau à la fois, de 30 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
@@ -132,7 +138,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 ## Pas encore fait
 
-- Rencontres par internet dans la grande ville : tout est prêt et essayé sur ordinateur (petit serveur dans `serveur`, jeu dans la branche `relais`). Il manque la décision du propriétaire et l'installation du serveur sur son compte Cloudflare, gratuite (`serveur/README.md`). Aujourd'hui, on se retrouve sur le même Wi-Fi.
+- Rencontres par internet dans la grande ville : tout est prêt et essayé sur ordinateur. Il manque l'adresse du petit serveur dans `data/serveur.json` : vide, la fonction n'apparaît pas. Il s'installe sur le compte Cloudflare du propriétaire (`serveur/README.md`).
 - iPhone, autres langues, achats : à décider après les premiers essais sur de vrais téléphones.
 
 ## Essais
@@ -142,7 +148,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Règles du jeu (`tests/unites.gd`) | Contenu, sauvegarde, dialogues, missions, villageois, commerce, musée, véhicules, terrain, potager, pêche, saisons, accès à chaque objet | Plus de 122 000 vérifications, 0 échec |
 | Partie complète (`tests/parcours.gd`) | 68 étapes jouées avec de vrais événements tactiles, en cinq groupes, photos regardées une à une. Le groupe « ville » : les deux ports, la traversée, les huit lieux, la grande roue, la tour, les jeux, les annonces, la fête, l'invitation d'un citadin, les quêtes de niveau | 0 échec après corrections |
 | Anciennes parties (`tests/reprise.gd`) | Des parties enregistrées par les versions 0.3 à 0.9.1 (solo, île commune, île créative) et des cas difficiles arrangés (maison, arbre et meubles à l'endroit du quai, joueur debout à la place de la maison du port) : niveau, piécettes, objets, bâtiments, chemins à pied, enregistrement | 48 parties reprises sans rien perdre, le 25 décembre |
-| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige ; la grande ville à trois : mêmes citadins au même endroit, même heure, cadeaux, celui qui l'anime s'en va et un autre prend la suite, deux villes ouvertes en même temps qui se rejoignent, joueur que l'on ne veut plus voir, jeu trafiqué chez l'un puis chez l'autre | 0 échec après corrections |
+| Multijoueur (`tests/duo.gd`) | Plusieurs copies du jeu se parlent par le réseau : tout ce qui se fait à deux, cinq joueurs et un sixième refusé, droits, île commune, village entier, constructions comparées élément par élément, coupures, messages falsifiés, jeux entre amis, arbres, trous et trampoline, Wi-Fi lent simulé, téléphone qui se fige ; la grande ville à trois : mêmes citadins au même endroit, même heure, cadeaux, celui qui l'anime s'en va et un autre prend la suite, deux villes ouvertes en même temps qui se rejoignent, joueur que l'on ne veut plus voir, jeu trafiqué chez l'un puis chez l'autre ; les mêmes scènes par le petit serveur, sur un réseau mobile simulé, avec une liaison qui casse et un serveur qui ne répond plus | 0 échec après corrections |
 | Partie complète sur Android 14 virtuel (`tests/emulateur.sh`) | Cinq émulateurs jouent chacun un groupe d'étapes, un sixième joue à deux avec un ordinateur, un septième touche à tout au hasard | Version 0.10.0.41 : 483 vérifications, 0 échec, le 25 décembre (branche `ci-results`) |
 | L'APK à installer, sur Android 14 virtuel | Lancement, toucher, passage par l'accueil, retour dans le jeu | Branche `ci-results` |
 | Contrôle de l'île (`tests/controle.gd`) | Chaque arbre, rocher, fleur, objet, bâtiment et trouvaille, sur plusieurs îles et plusieurs jours : rien dans l'eau, rien l'un dans l'autre, aucun feuillage dans un toit, aucun chemin bouché, tout accessible à pied | Environ 2 000 choses regardées par île et par jour, 0 défaut le 25 décembre sur une île neuve |

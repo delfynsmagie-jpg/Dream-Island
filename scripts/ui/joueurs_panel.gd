@@ -4,8 +4,6 @@ extends Panneau
 
 const TALLEST := 640.0
 
-const TALLEST := 640.0
-
 var share: Partage
 
 var _sc: ScrollContainer
