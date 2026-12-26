@@ -167,7 +167,7 @@ func open_island() -> bool:
 func _sign() -> Dictionary:
 	## Ce que l'île annonce aux téléphones voisins : juste de quoi la reconnaître.
 	if town.on:
-		return {"nom": Ville.NOM, "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port, "ville": 1, "m": Assemblee.mask(Settings.me())}
+		return {"nom": Ville.NOM, "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port, "sig": Protocole.common(), "ville": 1, "m": Assemblee.mask(Settings.me())}
 	return {"nom": Mairie.island_name(), "hote": host_name, "joueurs": players(), "version": Protocole.version(), "cle": _key, "port": link.port, "s": Salon.sign(String(Salon.card().id)) if link == tress and Salon.on() else "", "tour": int(Salon.card().get("tour", 0))}
 
 
@@ -820,7 +820,7 @@ func _greet(id: int, d: Dictionary) -> void:
 	var w: Array = _wrong.get(ip, [0, 0])
 	if Time.get_ticks_msec() < int(w[1]):
 		why = Protocole.Raison.TROP
-	elif Protocole.num(d.get("p"), 0, 999) != Protocole.NUMERO or not Protocole.same_version(Protocole.text(d.get("v"), 16)):
+	elif Protocole.num(d.get("p"), 0, 999) != Protocole.NUMERO or (Protocole.num(d.get("sig"), 0, 99999) != Protocole.common() if town.on else not Protocole.same_version(Protocole.text(d.get("v"), 16))):
 		why = Protocole.Raison.VERSION
 	elif who in Settings.get_v("bloques") or town.on and Assemblee.muted(who) or link == tress and Salon.mask(who) in Salon.card().get("bannis", []):
 		why = Protocole.Raison.BLOQUE
@@ -1574,7 +1574,7 @@ func _guest_hears(kind: int, data: Variant) -> void:
 		Protocole.M.QUI:
 			if stage in ["appel", "retour"]:
 				var who := Assemblee.mask(Settings.me()) if town.on else Settings.me()      # à un inconnu, un signe et rien d'autre
-				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), who), "moi": who, "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() and not town.on and link != tress else Jeu.state.look, "libre": Assemblee.loose_slot(), "jeton": town.token if town.on else ""})
+				link.send(1, Protocole.M.BONJOUR, {"p": Protocole.NUMERO, "v": Protocole.version(), "sig": Protocole.common(), "preuve": Protocole.proof(_call.code, Protocole.text(d.get("n"), 40), who), "moi": who, "nom": Jeu.state.name, "look": Jeu.guest_look() if not Jeu.multi() and not town.on and link != tress else Jeu.state.look, "libre": Assemblee.loose_slot(), "jeton": town.token if town.on else ""})
 		Protocole.M.NON:
 			if town.on:
 				town.refused(Protocole.num(d.get("r"), 0, 99))

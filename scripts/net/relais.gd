@@ -69,11 +69,10 @@ static func url() -> String:
 
 
 static func room() -> int:
-	## Chaque version du jeu a ses villes : 0.11.2 donne 112, 1.4.0 donne 1040.
+	## Tous ceux dont le jeu se comprend vont dans la même ville (voir Protocole.common).
 	if apart > 0:
 		return apart
-	var p := Protocole.version().split(".")
-	return int(p[0]) * 1000 + int(p[1]) * 10 + int(p[2]) if p.size() >= 3 else 1
+	return Protocole.common()
 
 
 static func base() -> String:

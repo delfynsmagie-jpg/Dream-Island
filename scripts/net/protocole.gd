@@ -76,6 +76,18 @@ static func version() -> String:
 	return String(ProjectSettings.get_setting("application/config/version"))
 
 
+static var _common := 0
+
+
+static func common() -> int:
+	## Deux versions du jeu qui ont les mêmes lieux, véhicules, habitants et vêtements peuvent se retrouver en ville, même si l'une
+	## des deux n'a pas encore fait sa mise à jour. De 1000 à 99999.
+	if _common == 0:
+		var clothes: Array = Db.wardrobe["items"].map(func(w: Dictionary) -> String: return "%s%d" % [w.id, w.colors.size()])
+		_common = 1000 + absi(hash(JSON.stringify([NUMERO, places(), Db.vehicules.keys(), Db.habitants.keys(), clothes, Db.betes.keys() if "betes" in Db else [], BOUCLES, OUTILS, VISAGES, GESTES, M.size()]))) % 99000
+	return _common
+
+
 static func same_version(v: String) -> bool:
 	## Le numéro de fabrication (quatrième nombre) peut différer, pas la version du jeu.
 	return ".".join(v.split(".").slice(0, 3)) == ".".join(version().split(".").slice(0, 3))

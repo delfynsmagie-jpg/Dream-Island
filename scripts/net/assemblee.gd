@@ -6,7 +6,8 @@ extends RefCounted
 ## phrases toutes faites, et l'on peut ne plus voir quelqu'un d'un seul geste.
 ##
 ## Si un adulte l'a permis (Réglages, Famille), la ville s'ouvre aussi aux joueurs qui ne sont pas là, par internet (Relais).
-## On regarde d'abord sur le Wi-Fi : la famille avant les inconnus. Sans internet, tout continue comme avant, sur le Wi-Fi.
+## C'est là que l'on va d'abord : tous les joueurs du jeu sont dans la même ville, et une deuxième n'ouvre que lorsqu'elle est
+## pleine. Sans internet, ou si un adulte l'a fermé, on se retrouve entre joueurs du même Wi-Fi.
 
 const CODE := "BELLE-ETOILE"         ## le même pour tous : la ville est ouverte, ce sont ses règles qui protègent
 const SEEK := 1.7                    ## on écoute ce temps-là avant d'animer la ville soi-même
@@ -87,7 +88,7 @@ func enter() -> void:
 	_avoid.clear()
 	_web_after = 0
 	_web_fails = 0
-	_seek(SEEK if anywhere or not Recherche.addresses().is_empty() else 0.05)
+	_seek(0.05 if web_allowed() else SEEK)      # par internet d'abord : tous les joueurs du jeu sont dans la même ville
 
 
 func stop() -> void:
@@ -115,7 +116,7 @@ func _best() -> Dictionary:
 	var now := Time.get_ticks_msec()
 	var best := {}
 	for f: Dictionary in scout.found.values():
-		if int(f.ville) != 1 or f.cle == "" or f.cle == share._key or not Protocole.same_version(f.version) or int(_avoid.get(f.cle, 0)) > now or muted(f.signe):
+		if int(f.ville) != 1 or f.cle == "" or f.cle == share._key or int(f.sig) != Protocole.common() or int(_avoid.get(f.cle, 0)) > now or muted(f.signe):
 			continue
 		if int(f.joueurs) + (share.players() if step == "anime" else 1) > Protocole.EN_VILLE:
 			continue
@@ -134,10 +135,10 @@ func frame(delta: float) -> void:
 	match step:
 		"cherche":
 			var f := _best()
-			if not f.is_empty():
-				_join(f)
-			elif web_allowed() and Time.get_ticks_msec() >= _web_after:
+			if web_allowed() and Time.get_ticks_msec() >= _web_after:
 				_dial()
+			elif not f.is_empty():
+				_join(f)
 			else:
 				_host()
 		"internet":
@@ -151,7 +152,7 @@ func frame(delta: float) -> void:
 				_alone = _alone + LOOK if others().is_empty() else 0.0
 			if share.by_web():
 				# seul par internet : quelqu'un de la maison est peut-être arrivé sur le Wi-Fi, ou la première ville a de la place
-				if others().is_empty() and (not f.is_empty() or _alone > ALONE and not share.web.ville.ends_with("-1")):
+				if others().is_empty() and _alone > ALONE and not share.web.ville.ends_with("-1"):
 					share.hang_up()
 					_seek(0.05)
 			elif not f.is_empty() and String(f.cle) < share._key:
@@ -160,7 +161,10 @@ func frame(delta: float) -> void:
 				share.link.flush()
 				share.hang_up()
 				_join(f)
-			elif web_allowed() and others().is_empty() and Time.get_ticks_msec() >= _web_after:
+			elif web_allowed() and Time.get_ticks_msec() >= _web_after:
+				if not others().is_empty():
+					share.link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.DEMENAGE}, share.friends.keys())      # tout le monde y va
+					share.link.flush()
 				share.hang_up()              # internet est peut-être revenu
 				_seek(0.05)
 
@@ -244,7 +248,7 @@ func _web_failed(code := Relais.PERDU) -> void:
 	_web_after = Time.get_ticks_msec() + int(1000.0 * (WEB_AGAIN[-1] if code == Relais.FERME else WEB_AGAIN[mini(_web_fails, WEB_AGAIN.size() - 1)]))
 	_web_fails += 1
 	share.hang_up()
-	_seek(0.05)
+	_seek(SEEK)
 
 
 func _join(f: Dictionary) -> void:

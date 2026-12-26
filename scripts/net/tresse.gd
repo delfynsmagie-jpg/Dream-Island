@@ -12,6 +12,7 @@ var web := Relais.new(true)
 var _to := {}                        ## notre numéro -> [fil, le sien là-bas]
 var _back := [{}, {}]                ## pour chaque fil : numéro là-bas -> notre numéro
 var _mine := 2
+var _early: Array = []               ## côté ami : ce que l'animateur a dit avant que l'on ait choisi son fil
 var _by := 0                         ## côté ami : 1 par le Wi-Fi, 2 par internet, 0 aucun
 
 
@@ -52,6 +53,10 @@ func follow_web() -> void:
 	wifi.close()
 	hosting = false
 	_by = 2
+	var l := _early
+	_early = []
+	for m: Array in l:
+		message.emit.call_deferred(m[0], m[1], m[2])
 
 
 func join(address: String, p := Protocole.PORT) -> Error:
@@ -68,6 +73,7 @@ func close(why := 0) -> void:
 	_back = [{}, {}]
 	hosting = false
 	_by = 0
+	_early.clear()
 
 
 func close_web() -> void:
@@ -159,6 +165,8 @@ func _on_message(k: int, id: int, kind: int, data: Variant) -> void:
 	if not hosting:
 		if _by == k + 1:
 			message.emit(id, kind, data)
+		elif _by == 0 and k == 1 and _early.size() < 20:
+			_early.append([id, kind, data])
 	elif _back[k].has(id):
 		message.emit(_back[k][id], kind, data)
 

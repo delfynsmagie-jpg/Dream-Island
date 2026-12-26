@@ -1064,10 +1064,11 @@ func hote_commune() -> void:
 	await pause(0.5)
 	await shot("creer_encore")
 	await tap_tile("L'aventure à plusieurs")
-	await check("on retrouve l'ile commune", await real_wait(func(): return main.share.hosting(), 60.0))
+	await check("l'ami l'a gardee ouverte : on le rejoint", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await pause(0.5)
-	await check("c'est bien elle (%s)" % Mairie.island_name(), Jeu.monde.get("nom", "") == "L'île commune")
-	await until("fini_ami1", 100.0)
+	await check("c'est bien elle (%s)" % Mairie.island_name(), Jeu.monde.get("nom", "") == "L'île commune" and Jeu.partner() and Salon.boss())
+	flag("revenu")
+	await until("fini_ami1", 160.0)
 
 
 func ami_commune() -> void:
@@ -1110,7 +1111,12 @@ func ami_commune() -> void:
 	await shot("ensemble")
 	flag("vu")
 	await compare("neuve")
-	await check("l'hote est parti, on rentre", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 90.0))
+	await check("l'hote est parti : l'ile reste ouverte ici", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 90.0))
+	await until("revenu", 120.0)
+	await pause(0.5)
+	main.save()
+	await main._back_to_title()
+	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 30.0)
 	await pause(0.5)
 	await shot("retour")
 	# sa propre aventure commence normalement
@@ -3746,3 +3752,77 @@ func ami_prive() -> void:
 	await check("ma partie solo n'a pas bouge", int(Jeu.state.songes) == 40)
 	await check("la partie privee est dans ma liste", Salon.mine().size() == 1 and Salon.mine()[0].ile == "Sans Mika")
 	await until("fini_hote1", 90.0)
+
+
+# --- chacun chez soi, par internet, puis plus personne : l'île attend sur le serveur ---------------------------------------------------------
+
+func hote_loin() -> void:
+	Porte.wifi_off = true
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(16)
+	Jeu.state.day = 6
+	Jeu.state.hour = 10.0
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	await must("la porte d'internet s'ouvre", await real_wait(func(): return main.share.tress.web.active() and main.share.tress.web.hosting, 15.0))
+	await check("l'ile est gardee par le serveur", await real_wait(func(): return int(Salon.card().rev) > 0, 20.0))
+	log_line("taille : %d octets" % Salon.to_bytes(Salon.pack()).size())
+	flag("code", main.share.code)
+	await must("un ami arrive par internet", await real_wait(func(): return main.share.company(), 120.0))
+	var a := friend()
+	await check("il est loin", main.share.link.far(a.id))
+	await until("bouge")
+	await check("je le vois marcher", await real_wait(func(): return a.slow and a.pos2().distance_to(Vector2(-4.0, 2.0)) < 2.5, 12.0))
+	await main.share.orders.ask("nom", ["Entre deux villes"])
+	flag("nomme")
+	await until("vu")
+	# je m'en vais : il continue seul
+	main.save()
+	await main._back_to_title()
+	flag("parti")
+	await until("vide", 120.0)
+	await pause(1.0)
+	# plus personne. Je reviens : l'île a avancé sans moi
+	var why := await main.share.gate.enter({"slot": "_commune", "id": Jeu.peek("_commune").salon.id, "code": Jeu.peek("_commune").salon.code})
+	await must("je rentre (%s)" % why, why == "" and await real_wait(func(): return main.share.role == "hote" and main.panel is AmisPanel, 60.0))
+	await press_icon("fermer")
+	log_line("tour %d, rev %d" % [int(Salon.card().tour), int(Salon.card().rev)])
+	await check("il a renomme l'ile, et c'est la bonne copie (%s)" % Jeu.monde.nom, Jeu.monde.nom == "Zoé était là")
+	await check("mes affaires sont a moi", Jeu.state.name == "Mika" and int(Jeu.state.songes) >= 900)
+	flag("reviens")
+	await must("il me retrouve", await real_wait(func(): return main.share.company(), 90.0))
+	await until("fini_ami1", 60.0)
+
+
+func ami_loin() -> void:
+	Porte.wifi_off = true
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Jeu.save_game()
+	Jeu.has_save = true
+	var c := await until("code", 200.0)
+	await check("un faux code n'ouvre rien", await main.share.gate.enter({"code": "BCDFGH"}) != "")
+	var why := await main.share.gate.enter({"code": c})
+	await must("on entre par internet (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 60.0))
+	await check("par internet", main.share.by_web() and Jeu.partner())
+	main.player.teleport(Vector2(-4.0, 2.0))
+	await pause(1.0)
+	flag("bouge")
+	await until("nomme")
+	await check("les nouvelles arrivent", await real_wait(func(): return Jeu.monde.nom == "Entre deux villes", 8.0))
+	flag("vu")
+	await until("parti", 60.0)
+	await must("je prends la suite", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 60.0))
+	await main.share.orders.ask("nom", ["Zoé était là"])
+	await must("le serveur suit", await real_wait(func(): return main.share.tress.web.active() and main.share.tress.web.hosting, 20.0))
+	main.save()
+	await main._back_to_title()
+	await pause(1.5)
+	flag("vide")
+	await until("reviens", 120.0)
+	var p: Dictionary = Salon.mine()[0]
+	why = await main.share.gate.enter({"slot": p.slot, "id": p.id, "code": p.code})
+	await check("je le retrouve (%s)" % why, why == "" and await real_wait(func(): return main.share.stage == "joue" and playing(), 60.0))
+	await check("un telephone neuf n'a que le code", Salon.mine().size() == 1)

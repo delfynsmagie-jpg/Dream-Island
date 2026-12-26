@@ -13,6 +13,7 @@ const KEEP := 60.0                   ## l'île part sur le serveur toutes les mi
 const AGAIN := [6.0, 15.0, 30.0, 60.0, 120.0]          ## internet ne répond pas : on y retourne de moins en moins souvent
 const LOOK := 3.0                    ## l'animateur regarde si un autre n'anime pas la même île juste à côté
 
+static var wifi_off := false         ## les essais : faire comme si chacun était chez soi
 static var web_off := false          ## les essais automatiques ne parlent jamais au vrai serveur
 
 var share: Partage
@@ -89,7 +90,7 @@ func seek(id: String, code: String, patience := PATIENCE) -> Dictionary:
 
 func nearby(id: String) -> Dictionary:
 	## Cette partie, animée par un autre téléphone sur le même Wi-Fi.
-	if id == "":
+	if id == "" or wifi_off:
 		return {}
 	var s := Salon.sign(id)
 	var best := {}
@@ -168,7 +169,7 @@ func _enter(p: Dictionary) -> String:
 		return Protocole.RAISONS.get(int(r.r), "La partie n'a pas répondu.")
 	if p.get("id", "") == "" and r.ou in ["seul", "ici"]:
 		# première venue : on ne connaît pas encore le signe de l'île. On propose notre code à celles du Wi-Fi, une par une
-		for f: Dictionary in scout.found.values():
+		for f: Dictionary in ([] if wifi_off else scout.found.values()):
 			if f.get("salon", "") != "" and Protocole.same_version(f.version) and await _try(f, p.code):
 				return ""
 		if _stop:
@@ -460,8 +461,7 @@ func _take_over() -> void:
 	await _curtain(true)
 	var late := Ouvrages.skew
 	Salon.settle()
-	var card := Salon.open_card()
-	card["tour"] = int(card.tour) + 1
+	var turn := int(Salon.open_card().tour) + 1
 	Clock.guided = false
 	Ouvrages.skew = 0.0
 	for o: Dictionary in Ouvrages._records():
@@ -472,6 +472,7 @@ func _take_over() -> void:
 		var got := await _fetch()
 		if not got.is_empty():
 			_adopt(got)
+	Salon.card()["tour"] = maxi(turn, int(Salon.card().tour))
 	share.open_island()
 	await _show_again()
 	main.save()

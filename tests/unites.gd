@@ -3311,7 +3311,7 @@ func t_relais() -> void:
 	Relais.address = ""
 	var r := Relais.new()
 	check("sans adresse, pas de rencontre par internet", r.knock() == ERR_UNCONFIGURED and not r.active() and not Assemblee.web_allowed())
-	check("chaque version a ses villes (%d)" % Relais.room(), Relais.room() > 0 and Relais.room() < 10000)
+	check("tous les jeux qui se comprennent vont dans la meme ville (%d)" % Relais.room(), Relais.room() == Protocole.common() and Relais.room() >= 1000 and Relais.room() < 100000)
 	var srv := TCPServer.new()
 	var port := 47911
 	while srv.listen(port, "127.0.0.1") != OK and port < 47930:
@@ -3567,3 +3567,72 @@ func t_liaison_lente() -> void:
 	a.close()
 	h.close()
 
+
+
+func t_salon() -> void:
+	## Les parties privées : code, droits, journal, copie entière de l'île.
+	var seen := {}
+	for k in 400:
+		var c := Salon.fresh_code()
+		seen[c] = true
+		if c.length() != Salon.LONG or Salon.tidy_code(c) != c:
+			check("code mal forme : " + c, false)
+	check("des codes tous differents", seen.size() == 400)
+	check("ce que l'on tape est remis au propre", Salon.tidy_code("bc-d f gh") == "BCDFGH" and Salon.tidy_code("trop long pour un code").length() == Salon.LONG)
+	check("la porte ne dit pas le code", Salon.room("BCDFGH").length() == 40 and not Salon.room("BCDFGH").contains("BCD") and Salon.room("BCDFGH") != Salon.room("BCDFGJ"))
+	var was := [Jeu.state, Jeu.slot, Jeu.visite, Clock.day, Clock.hour]
+	Jeu.visite = {}
+	Jeu.slot = "_commune"
+	Jeu.state = Jeu.new_state()
+	Jeu.state.name = "Mika"
+	Jeu.state.started = true
+	Jeu.state.world = Monde.nouveau(77)
+	Jeu.state.reserve = {"bois": 12, "banc": 2}
+	Jeu.state.bag = [["pomme", 3]]
+	Jeu.state.songes = 321
+	Clock.day = 9
+	Clock.hour = 14.5
+	var card := Salon.open_card()
+	check("celui qui cree est le chef", Salon.on() and Salon.boss() and not Salon.boss("quelqu'un"))
+	check("un nouveau venu peut tout faire", Salon.right_of("inconnu") == 3)
+	Salon.note_guest("zoe", "Zoé", 1)
+	check("sauf si le createur en decide autrement", Salon.right_of("zoe") == 1 and Salon.right_of(Settings.me()) == 3)
+	var b := Salon.to_bytes(Salon.pack())
+	check("l'ile tient dans %d octets" % b.size(), b.size() > 200 and b.size() < 400000)
+	var d := Salon.from_bytes(b)
+	check("elle se relit", not d.is_empty() and Salon.readable(d))
+	check("rien de personnel dedans", not d.etat.has("bag") and not d.etat.has("songes") and not d.etat.has("look") and not JSON.stringify(d).contains(Settings.me()))
+	check("abimee, elle est refusee", Salon.from_bytes(b.slice(0, b.size() / 2)).is_empty() and Salon.from_bytes(PackedByteArray([1, 2, 3])).is_empty())
+	# un autre joueur la reprend : l'île change, ses affaires restent
+	Jeu.state = Jeu.new_state()
+	Jeu.state.name = "Zoé"
+	Jeu.state.started = true
+	Jeu.state.bag = [["poire", 1]]
+	Jeu.state.songes = 5
+	Salon.adopt(d)
+	check("la meme ile", int(Jeu.state.world.graine) == 77 and int(Jeu.state.reserve.get("bois", 0)) == 12 and int(Jeu.state.day) == 9)
+	check("ses affaires a elle", Jeu.state.name == "Zoé" and Jeu.state.bag == [["poire", 1]] and int(Jeu.state.songes) == 5)
+	check("elle n'est pas le chef", Salon.on() and String(Salon.card().id) == String(card.id) and Salon.card().chef == card.chef)
+	# le journal
+	Salon.card()["dits"] = {}
+	Salon.note("t", "steps", 5)
+	Salon.note("t", "bois", 70)
+	Salon.note("i", "bois", -3)
+	Salon.note("e", "", 450)
+	var l := Salon.told()
+	check("le journal oublie ce qui est prive et coupe les grands nombres (%s)" % [l], not l.any(func(x: Array) -> bool: return x[1] == "steps") and l.filter(func(x: Array) -> bool: return x[1] == "bois" and x[0] == "t").size() == 2 and ["i", "bois", -3] in l and l.filter(func(x: Array) -> bool: return x[0] == "e").size() == 3)
+	var wood := Jeu.stored("bois")
+	check("il est compte une fois", Avancee.accept({}, l, true) > 0 and Jeu.stored("bois") == wood - 3)
+	var f := {}
+	Avancee.accept(f, l, true)
+	check("pas deux par arrivee", Avancee.accept(f, l, true) == 0)
+	var e := int(Jeu.state.eclats)
+	Avancee.accept({}, [["e", "", 1 << 40]], true)
+	check("et jamais plus de trois niveaux", int(Jeu.state.eclats) - e <= Jeu.cost(Jeu.level()) * 4)
+	check("l'histoire n'avance que dans un sens", Avancee.accept({}, [["q", "pierre", 3]]) == 1 and Jeu.quest("pierre") == "toucher" and Avancee.accept({}, [["q", "pierre", 1]]) == 0 and Avancee.accept({}, [["q", "nimporte", 1]]) == 0)
+	check("une fiche trafiquee est refusee", Salon.clean_card({"id": "../../x", "code": "BCDFGH"}).is_empty() and Salon.clean_card("rien").is_empty() and Salon.clean_card({"id": card.id, "code": "aeiouy"}).is_empty())
+	Jeu.state = was[0]
+	Jeu.slot = was[1]
+	Jeu.visite = was[2]
+	Clock.day = was[3]
+	Clock.hour = was[4]
