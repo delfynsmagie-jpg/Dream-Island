@@ -1,0 +1,19 @@
+package: name='com.delfynsmagie.ile.prototype' versionCode='49' versionName='0.13.0.49' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+application-label:'Island Crossing'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+native-code: 'arm64-v8a' 'armeabi-v7a'
+Verification successful
+1374336 454850 lib/arm64-v8a/libc++_shared.so
+71114944 24023949 lib/arm64-v8a/libgodot_android.so
+963028 400909 lib/armeabi-v7a/libc++_shared.so
+74938344 25511821 lib/armeabi-v7a/libgodot_android.so
+total 181596
+-rw-r--r-- 1 runner runner       874 Dec 25 23:57 fiche.txt
+-rw-r--r-- 1 runner runner 184487631 Dec 25 23:57 island-crossing.apk
+-rw-r--r-- 1 runner runner   1459656 Dec 25 23:57 island-crossing.apk.idsig

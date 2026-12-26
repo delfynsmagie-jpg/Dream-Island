@@ -1,0 +1,39 @@
+[ami1] DEMARRAGE ami 1
+[ami1] OK    arrive
+[ami1] OK    les deux iles sont identiques (depart, 3292 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    le mode construction s'ouvre
+[ami1] photo chantier : 158 nuances, 155 appels, 113883 triangles, 7 i/s, 219 Mo
+[ami1] OK    le banc de la reserve de l'ile suit le doigt
+[ami1] OK    banc pose
+[ami1] OK    il en reste un de moins (3)
+[ami1] photo chantier_eau : 175 nuances, 155 appels, 118578 triangles, 7 i/s, 221 Mo
+[ami1] OK    falaise et eau (165, 68)
+[ami1] OK    les deux iles sont identiques (chantier, 3598 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    meme relief sous les pieds ([3.15, 1.34, 1.8, 1.26, 1.22, 1.09] / [3.15, 1.34, 1.8, 1.26, 1.22, 1.09])
+[ami1] 3 gestes annules
+[ami1] OK    les deux iles sont identiques (annule, 3525 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    aucun refus
+[ami1] OK    les deux iles sont identiques (boutique, 3526 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    les deux iles sont identiques (deplacee, 3526 elements)
+[ami1] OK    tout est affiche (0 manquants)
+[ami1] OK    le decor de la fete (6 objets sur 6)
+[ami1] photo fete : 283 nuances, 344 appels, 206768 triangles, 5 i/s, 223 Mo
+[ami1] OK    le soir tombe ici aussi (19:20, Automne 6)
+[ami1] OK    le decor est range
+[ami1] photo fin : 228 nuances, 348 appels, 206188 triangles, 5 i/s, 224 Mo
+[ami1] OK    de retour
+[ami1] RESULTAT reussis=22 echecs=0 duree=359 s
+[ami1] PARCOURS_FINI
+[hote1] DEMARRAGE hote 1
+[hote1] OK    ile ouverte
+[hote1] OK    un ami arrive
+[hote1] OK    sa falaise et son eau sont chez nous (181, 68)
+[hote1] photo vu_de_l_hote : 302 nuances, 345 appels, 139090 triangles, 10 i/s, 231 Mo
+[hote1] maison proposee en (10.25, 11.5)
+[hote1] OK    la fete commence
+[hote1] RESULTAT reussis=4 echecs=0 duree=362 s
+[hote1] PARCOURS_FINI

@@ -1,0 +1,165 @@
+[parcours] DEMARRAGE 65604 ms, construction { "modeles": 1109, "donnees": 1204, "ile": 2310, "lieux": 2505, "personnage": 2621, "nature et aubin": 2792, "ile du joueur": 8876, "piece et interface": 8880, "prechauffage": 60791 }
+[parcours] --- titre
+[parcours] photo titre : 249 nuances, 161 appels, 125350 triangles, 7 i/s, 208 Mo
+[parcours] OK    ecran titre affiche
+[parcours] --- version
+[parcours] GITHUB repond [true], version vue « 0.12.0.46 », la notre « 0.13.0.49 »
+[parcours] OK    rien de nouveau : aucun bouton
+[parcours] photo version_annoncee : 256 nuances, 165 appels, 125088 triangles, 5 i/s, 208 Mo
+[parcours] photo version_question : 131 nuances, 176 appels, 126874 triangles, 5 i/s, 209 Mo
+[parcours] OK    l'ecran titre est toujours la
+[parcours] OK    avec un code famille, on le demande avant d'ouvrir le navigateur
+[parcours] --- creation
+[parcours] photo creation_visage : 224 nuances, 338 appels, 164465 triangles, 6 i/s, 214 Mo
+[parcours] OK    couleur de peau modifiable
+[parcours] photo creation_cheveux : 210 nuances, 281 appels, 158063 triangles, 6 i/s, 213 Mo
+[parcours] OK    coiffure et couleur modifiables
+[parcours] photo creation_hauts : 219 nuances, 234 appels, 153481 triangles, 7 i/s, 213 Mo
+[parcours] photo creation_hasard : 229 nuances, 243 appels, 156196 triangles, 6 i/s, 213 Mo
+[parcours] OK    le hasard propose un prenom
+[parcours] OK    saisie du prenom
+[parcours] --- rencontre
+[parcours] photo reve : 10 nuances, 157 appels, 164328 triangles, 5 i/s, 214 Mo
+[parcours] photo reveil : 94 nuances, 28 appels, 80084 triangles, 10 i/s, 214 Mo
+[parcours] photo rencontre : 228 nuances, 278 appels, 269641 triangles, 5 i/s, 214 Mo
+[parcours] OK    Aubin vient a ta rencontre
+[parcours] OK    le prenom est repris par Aubin
+[parcours] OK    la quete commence
+[parcours] photo jeu : 273 nuances, 201 appels, 180876 triangles, 6 i/s, 215 Mo
+[parcours] --- marche
+[parcours] photo joystick : 287 nuances, 228 appels, 201307 triangles, 6 i/s, 215 Mo
+[parcours] OK    le joystick fait avancer (5.4 m)
+[parcours] OK    le personnage s'arrete quand on relache
+[parcours] OK    toucher le sol y emmene le personnage
+[parcours] OK    le saut decolle
+[parcours] --- camera
+[parcours] OK    glisser tourne la camera
+[parcours] OK    pincer zoome (6.4 -> 3.4)
+[parcours] --- ramassage
+[parcours] OK    cueillir une fleur
+[parcours] photo cueillette : 236 nuances, 267 appels, 241599 triangles, 6 i/s, 216 Mo
+[parcours] OK    ramasser une branche ou un caillou
+[parcours] OK    toucher le buisson b15 : on y va
+[parcours] OK    et on le fouille
+[parcours] --- debut
+[parcours] OK    le guide propose la hache
+[parcours] OK    trouver de quoi fabriquer : hache
+[parcours] photo debut_etabli : 97 nuances, 257 appels, 189673 triangles, 5 i/s, 218 Mo
+[parcours] OK    fabriquer a l'etabli : hache
+[parcours] OK    trouver de quoi fabriquer : canne
+[parcours] OK    fabriquer a l'etabli : canne
+[parcours] OK    trouver de quoi fabriquer : pelle
+[parcours] OK    fabriquer a l'etabli : pelle
+[parcours] OK    trouver de quoi fabriquer : filet
+[parcours] OK    fabriquer a l'etabli : filet
+[parcours] photo debut_outils : 207 nuances, 200 appels, 172078 triangles, 7 i/s, 218 Mo
+[parcours] OK    le guide avance tout seul (5 etapes)
+[parcours] OK    niveau 3 apres les premiers outils
+[parcours] --- maison
+[parcours] photo devant_maison : 178 nuances, 144 appels, 156484 triangles, 7 i/s, 218 Mo
+[parcours] photo interieur : 165 nuances, 96 appels, 34022 triangles, 9 i/s, 218 Mo
+[parcours] OK    entrer dans la maison
+[parcours] --- dressing
+[parcours] photo dressing : 161 nuances, 118 appels, 38840 triangles, 10 i/s, 219 Mo
+[parcours] photo dressing_couronne : 167 nuances, 115 appels, 41654 triangles, 11 i/s, 219 Mo
+[parcours] OK    porter la couronne
+[parcours] OK    la tenue est enregistree
+[parcours] --- sommeil
+[parcours] photo dodo : 163 nuances, 26 appels, 27215 triangles, 14 i/s, 219 Mo
+[parcours] OK    dormir mene au lendemain matin (jour 2, 7:00)
+[parcours] OK    l'ile se regarnit
+[parcours] OK    ressortir de la maison
+[parcours] photo sortie_matin : 189 nuances, 161 appels, 105429 triangles, 8 i/s, 220 Mo
+[parcours] --- gestes
+[parcours] photo gestes : 223 nuances, 244 appels, 159154 triangles, 6 i/s, 220 Mo
+[parcours] photo danse : 235 nuances, 222 appels, 157256 triangles, 6 i/s, 220 Mo
+[parcours] OK    Aubin repond a la danse
+[parcours] --- quetes
+[parcours] photo rappel_quete : 231 nuances, 224 appels, 157608 triangles, 5 i/s, 221 Mo
+[parcours] OK    le rappel dit l'etape et ce qu'il manque : Fabriquer une hache
+[parcours] OK    le toucher ouvre les quetes
+[parcours] photo quetes_a_faire : 110 nuances, 200 appels, 153228 triangles, 5 i/s, 222 Mo
+[parcours] OK    la fiche dit ce qu'il manque et ou
+[parcours] OK    la carte montre l'endroit
+[parcours] photo quetes_carte : 155 nuances, 317 appels, 157801 triangles, 3 i/s, 222 Mo
+[parcours] OK    on revient aux quetes
+[parcours] photo quetes_chapitres : 97 nuances, 215 appels, 155121 triangles, 4 i/s, 222 Mo
+[parcours] photo quetes_magasins : 105 nuances, 215 appels, 155171 triangles, 4 i/s, 222 Mo
+[parcours] OK    tous les magasins dans la liste
+[parcours] photo rappel_suivi : 230 nuances, 231 appels, 160850 triangles, 5 i/s, 221 Mo
+[parcours] OK    la quete suivie s'affiche : Agrandir ta maison : un salon plus grand
+[parcours] OK    etape cochee toute seule
+[parcours] photo etape_faite : 241 nuances, 234 appels, 166943 triangles, 7 i/s, 221 Mo
+[parcours] OK    la suivante s'affiche : Couper du bois
+[parcours] OK    chapitre fini : le cadeau est dans la reserve
+[parcours] photo chapitre_fini : 234 nuances, 227 appels, 162209 triangles, 6 i/s, 222 Mo
+[parcours] --- etabli
+[parcours] photo etabli : 120 nuances, 260 appels, 168880 triangles, 5 i/s, 223 Mo
+[parcours] OK    la recette de la hache est proposee
+[parcours] OK    la hache est fabriquee
+[parcours] photo hache_fabriquee : 124 nuances, 258 appels, 174826 triangles, 6 i/s, 223 Mo
+[parcours] photo arbre_deux_actions : 172 nuances, 253 appels, 182732 triangles, 7 i/s, 223 Mo
+[parcours] photo coup_de_hache : 181 nuances, 247 appels, 183385 triangles, 6 i/s, 223 Mo
+[parcours] OK    couper du bois
+[parcours] photo abattre_question : 86 nuances, 215 appels, 178420 triangles, 5 i/s, 223 Mo
+[parcours] photo arbre_qui_tombe : 170 nuances, 278 appels, 184694 triangles, 6 i/s, 223 Mo
+[parcours] photo arbre_abattu : 169 nuances, 274 appels, 182906 triangles, 5 i/s, 223 Mo
+[parcours] OK    l'arbre est tombe, la souche reste
+[parcours] --- travaux
+[parcours] Aubin : ["Tu as vu la mairie ? Un vrai plafond ! J\'y ai accroché des nuages.", "Pour agrandir ta maison, ou en bâtir une pour un villageois, viens m\'y voir. De 7 h à 22 h."]
+[parcours] OK    Aubin sort les plans
+[parcours] photo travaux : 52 nuances, 79 appels, 42697 triangles, 8 i/s, 225 Mo
+[parcours] OK    travaux commences : 1 min 59 s
+[parcours] photo travaux_compte_a_rebours : 242 nuances, 248 appels, 191396 triangles, 6 i/s, 224 Mo
+[parcours] OK    le temps restant s'affiche au-dessus de la maison
+[parcours] photo quetes_travaux : 109 nuances, 237 appels, 190056 triangles, 5 i/s, 225 Mo
+[parcours] photo accelerer : 62 nuances, 244 appels, 191442 triangles, 4 i/s, 225 Mo
+[parcours] OK    paye pour finir (170 piécettes)
+[parcours] OK    Aubin sort les plans
+[parcours] OK    travaux commences : 2 min 59 s
+[parcours] OK    le temps passe : les travaux finissent seuls
+[parcours] photo salon_agrandi : 153 nuances, 96 appels, 37321 triangles, 12 i/s, 225 Mo
+[parcours] photo cuisine : 115 nuances, 82 appels, 25128 triangles, 13 i/s, 225 Mo
+[parcours] OK    la cuisine s'ouvre
+[parcours] photo maison_agrandie : 252 nuances, 229 appels, 204914 triangles, 6 i/s, 225 Mo
+[parcours] --- construction
+[parcours] photo chantier : 158 nuances, 148 appels, 119018 triangles, 7 i/s, 225 Mo
+[parcours] OK    le mode construction s'ouvre
+[parcours] OK    le banc suit le doigt
+[parcours] photo chantier_banc : 163 nuances, 162 appels, 121250 triangles, 6 i/s, 225 Mo
+[parcours] OK    banc pose
+[parcours] OK    toucher le banc le selectionne
+[parcours] photo chantier_selection : 163 nuances, 164 appels, 121640 triangles, 7 i/s, 225 Mo
+[parcours] OK    banc range dans la reserve
+[parcours] OK    annuler le remet en place
+[parcours] photo chantier_chemin : 174 nuances, 156 appels, 121506 triangles, 7 i/s, 225 Mo
+[parcours] OK    chemin peint au doigt (60 points)
+[parcours] photo chantier_falaise : 167 nuances, 158 appels, 124520 triangles, 6 i/s, 226 Mo
+[parcours] OK    falaise dessinee (108 points)
+[parcours] photo chantier_rampe : 169 nuances, 162 appels, 126083 triangles, 7 i/s, 226 Mo
+[parcours] rampe : 30 points de plus
+[parcours] photo chantier_eau : 184 nuances, 151 appels, 125933 triangles, 6 i/s, 226 Mo
+[parcours] OK    eau creusee (67 points, 3 cascades)
+[parcours] photo chantier_relief : 185 nuances, 155 appels, 126369 triangles, 5 i/s, 227 Mo
+[parcours] OK    sol leve (183 points)
+[parcours] OK    retour au jeu
+[parcours] photo apres_chantier : 252 nuances, 214 appels, 214940 triangles, 5 i/s, 227 Mo
+[parcours] --- decoration
+[parcours] photo deco_maison : 133 nuances, 93 appels, 30821 triangles, 10 i/s, 228 Mo
+[parcours] photo deco_papier : 148 nuances, 197 appels, 37313 triangles, 9 i/s, 228 Mo
+[parcours] OK    papier peint adopte
+[parcours] --- panneaux
+[parcours] photo sac : 85 nuances, 152 appels, 127644 triangles, 6 i/s, 228 Mo
+[parcours] photo carte : 136 nuances, 247 appels, 123702 triangles, 3 i/s, 229 Mo
+[parcours] photo reglages : 93 nuances, 166 appels, 123236 triangles, 6 i/s, 228 Mo
+[parcours] OK    qualite Économique
+[parcours] OK    qualite Ultra
+[parcours] OK    qualite Moyen
+[parcours] photo reglages_confort : 92 nuances, 176 appels, 140295 triangles, 2 i/s, 229 Mo
+[parcours] OK    le bouton retour ouvre les reglages
+[parcours] --- reprise
+[parcours] photo titre_continuer : 270 nuances, 187 appels, 178680 triangles, 2 i/s, 229 Mo
+[parcours] OK    la partie reprend a l'identique
+[parcours] photo reprise : 235 nuances, 218 appels, 215697 triangles, 2 i/s, 228 Mo
+[parcours] RESULTAT reussis=78 echecs=0 duree=1370 s
+[parcours] PARCOURS_FINI

@@ -1,0 +1,13 @@
+Groupe histoire, x86_64,arm64-v8a, Android 14
+Install command complete in 1181 ms
+lancement réussi (essai 1)
+vraie_2_titre : affiché après 154 s
+vraie_4_creation : affiché après 1 s
+vraie_6_retour_dans_le_jeu : affiché après 1 s
+  Native Heap   373199   373164        0        0   376432   514404   388111   118205
+         Native Heap:   373164                         376432
+            Graphics:        0                              0
+           TOTAL PSS:   835747            TOTAL RSS:  1036208      TOTAL SWAP (KB):   131680
+lancement réussi (essai 1)
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator
+bilan : 0 problème(s)

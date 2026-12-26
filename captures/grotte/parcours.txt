@@ -1,0 +1,118 @@
+[parcours] DEMARRAGE 60042 ms, construction { "modeles": 742, "donnees": 864, "ile": 1640, "lieux": 1769, "personnage": 1852, "nature et aubin": 1963, "ile du joueur": 5143, "piece et interface": 5144, "prechauffage": 54804 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- motifs
+[parcours] OK    le chapitre est ouvert
+[parcours] OK    un chevalet chez Boreal
+[parcours] photo motifs_chevalet : 144 nuances, 97 appels, 36763 triangles, 12 i/s, 214 Mo
+[parcours] photo motifs_carnet_vide : 76 nuances, 80 appels, 35571 triangles, 12 i/s, 216 Mo
+[parcours] OK    le carnet est vide, quatre pages
+[parcours] OK    le trait suit le doigt, en miroir
+[parcours] OK    le seau remplit l'interieur seulement
+[parcours] photo motifs_atelier : 66 nuances, 233 appels, 52449 triangles, 6 i/s, 218 Mo
+[parcours] OK    tout s'efface
+[parcours] OK    et tout revient
+[parcours] OK    une autre palette, le meme dessin
+[parcours] OK    on demande avant de fermer
+[parcours] OK    le dessin est dans le carnet
+[parcours] OK    deux dessins
+[parcours] OK    sans tee-shirt a dessin, on dit ou le trouver
+[parcours] photo motifs_carnet : 85 nuances, 102 appels, 38087 triangles, 11 i/s, 217 Mo
+[parcours] OK    le tee-shirt porte le dessin
+[parcours] photo motifs_tee : 156 nuances, 100 appels, 40426 triangles, 12 i/s, 217 Mo
+[parcours] OK    un drapeau et un tapis se posent dehors
+[parcours] OK    le dernier dessin choisi s'y met tout seul
+[parcours] OK    on touche le tapis
+[parcours] photo motifs_choix : 100 nuances, 196 appels, 195401 triangles, 6 i/s, 219 Mo
+[parcours] OK    le tapis montre le premier dessin
+[parcours] photo motifs_dehors : 226 nuances, 246 appels, 218196 triangles, 8 i/s, 218 Mo
+[parcours] OK    le tableau tient au mur
+[parcours] photo motifs_papiers : 142 nuances, 194 appels, 39587 triangles, 15 i/s, 220 Mo
+[parcours] OK    la premiere carte ouvre le carnet
+[parcours] OK    le dessin est sur les murs
+[parcours] photo motifs_salon : 222 nuances, 92 appels, 33927 triangles, 16 i/s, 219 Mo
+[parcours] OK    le chapitre est fini
+[parcours] --- grotte
+[parcours] OK    l'entree est sur l'ile, reliee aux rues
+[parcours] photo grotte_entree : 182 nuances, 179 appels, 115091 triangles, 9 i/s, 219 Mo
+[parcours] OK    on se tient devant (rien)
+[parcours] OK    niveau 11 : les pierres bouchent encore le fond
+[parcours] OK    niveau 12 : le chapitre s'ouvre
+[parcours] OK    on entre dans le vestibule
+[parcours] photo grotte_seuil : 148 nuances, 93 appels, 42130 triangles, 12 i/s, 221 Mo
+[parcours] OK    premiere etape cochee
+[parcours] OK    la fresque est la
+[parcours] photo grotte_fresque : 135 nuances, 89 appels, 39046 triangles, 13 i/s, 221 Mo
+[parcours] photo grotte_fresque_lue : 66 nuances, 41 appels, 33504 triangles, 9 i/s, 222 Mo
+[parcours] photo grotte_quartz : 132 nuances, 95 appels, 39016 triangles, 12 i/s, 222 Mo
+[parcours] OK    les cristaux du vestibule suffisent pour une lampe (4 quartz)
+[parcours] OK    ils ne repoussent pas tout de suite
+[parcours] OK    l'eboulis tombe en trois coups
+[parcours] photo grotte_eboulis_ouvert : 136 nuances, 87 appels, 34966 triangles, 14 i/s, 222 Mo
+[parcours] OK    sans lampe, on ne va pas plus loin
+[parcours] OK    la lampe se fabrique avec ce que l'on a
+[parcours] photo grotte_lampe : 148 nuances, 89 appels, 34748 triangles, 13 i/s, 222 Mo
+[parcours] OK    la galerie
+[parcours] photo grotte_galerie : 170 nuances, 97 appels, 51234 triangles, 13 i/s, 222 Mo
+[parcours] OK    la conque
+[parcours] photo grotte_echo : 189 nuances, 93 appels, 50206 triangles, 13 i/s, 222 Mo
+[parcours] OK    on a entendu la chanson
+[parcours] OK    une fausse note : on recommence, sans rien perdre
+[parcours] OK    cloche 0 a portee
+[parcours] OK    cloche 1 a portee
+[parcours] OK    cloche 0 a portee
+[parcours] OK    cloche 1 a portee
+[parcours] OK    la chambre de l'echo est ouverte
+[parcours] OK    la chambre
+[parcours] photo grotte_chambre : 193 nuances, 89 appels, 31961 triangles, 13 i/s, 222 Mo
+[parcours] OK    le coffre
+[parcours] photo grotte_coffre : 215 nuances, 85 appels, 34403 triangles, 14 i/s, 222 Mo
+[parcours] OK    un carillon et des piecettes
+[parcours] OK    il ne s'ouvre qu'une fois
+[parcours] OK    retour a la galerie
+[parcours] OK    le lac
+[parcours] photo grotte_lac : 133 nuances, 92 appels, 35148 triangles, 12 i/s, 223 Mo
+[parcours] OK    la larme de lune, au bout du gue
+[parcours] photo grotte_larme : 169 nuances, 93 appels, 35452 triangles, 12 i/s, 223 Mo
+[parcours] OK    une larme de lune
+[parcours] OK    derriere la cascade
+[parcours] photo grotte_cascade : 187 nuances, 85 appels, 29733 triangles, 13 i/s, 222 Mo
+[parcours] OK    deux morceaux de la fresque
+[parcours] OK    retour au lac
+[parcours] OK    la salle des cristaux
+[parcours] photo grotte_cristaux : 176 nuances, 104 appels, 34976 triangles, 13 i/s, 222 Mo
+[parcours] OK    prisme 1 a portee
+[parcours] OK    prisme 2 a portee
+[parcours] photo grotte_prismes : 183 nuances, 92 appels, 33668 triangles, 13 i/s, 222 Mo
+[parcours] OK    prisme 3 a portee
+[parcours] OK    la porte de lune est ouverte
+[parcours] photo grotte_porte_lune : 171 nuances, 97 appels, 34518 triangles, 14 i/s, 222 Mo
+[parcours] OK    la pierre du raccourci
+[parcours] OK    elle a roule
+[parcours] OK    le nid
+[parcours] photo grotte_nid : 124 nuances, 91 appels, 38091 triangles, 12 i/s, 222 Mo
+[parcours] OK    l'oeuf attend
+[parcours] OK    chaleur 1
+[parcours] OK    chaleur 2
+[parcours] photo grotte_oeuf : 206 nuances, 82 appels, 42783 triangles, 13 i/s, 222 Mo
+[parcours] photo grotte_dragonnet_nom : 88 nuances, 252 appels, 61647 triangles, 8 i/s, 224 Mo
+[parcours] OK    il est ne : a nous de choisir son nom
+[parcours] OK    Braise fait partie de la famille
+[parcours] photo grotte_dragonnet : 137 nuances, 99 appels, 41155 triangles, 11 i/s, 223 Mo
+[parcours] OK    il nous suit dans la grotte
+[parcours] OK    retour aux cristaux
+[parcours] OK    le raccourci mene au vestibule
+[parcours] OK    la paroi fendue cede
+[parcours] OK    la cachette
+[parcours] photo grotte_cachette : 154 nuances, 89 appels, 32957 triangles, 14 i/s, 223 Mo
+[parcours] OK    retour au vestibule
+[parcours] photo grotte_fresque_entiere : 172 nuances, 87 appels, 37122 triangles, 13 i/s, 223 Mo
+[parcours] photo grotte_fresque_relue : 88 nuances, 42 appels, 32070 triangles, 11 i/s, 224 Mo
+[parcours] OK    la fresque est complete, et Aubin a ecrit
+[parcours] photo grotte_plan : 55 nuances, 172 appels, 38916 triangles, 8 i/s, 224 Mo
+[parcours] OK    le chapitre est fini
+[parcours] OK    la sortie
+[parcours] OK    dehors, devant l'entree, en plein jour
+[parcours] photo grotte_dehors : 163 nuances, 172 appels, 97544 triangles, 10 i/s, 223 Mo
+[parcours] RESULTAT reussis=77 echecs=0 duree=416 s
+[parcours] PARCOURS_FINI

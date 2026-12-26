@@ -1,0 +1,4 @@
+Groupe loisirs, x86_64,arm64-v8a, Android 14
+lancement réussi (essai 1)
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator
+bilan : 0 problème(s)

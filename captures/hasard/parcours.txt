@@ -1,0 +1,5 @@
+[parcours] DEMARRAGE joueur au hasard, graine 49, 420 s, depart vitrine
+[parcours] OK    ile vitrine chargee : 22 batiments, 16 habitants
+[parcours] SINGE graine 49 : 302 gestes en 423 s de jeu, jour 4, niveau 30, 62070 piécettes, 245 objets poses, partie de 109 Ko
+[parcours] RESULTAT reussis=2 echecs=0 duree=533 s
+[parcours] PARCOURS_FINI

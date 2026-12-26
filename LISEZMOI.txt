@@ -1,0 +1,1 @@
+Version 0.13.0.49, commit 18a7d7f29b76de0298bb10da3e9af7b0187d52a0, émulateur : success

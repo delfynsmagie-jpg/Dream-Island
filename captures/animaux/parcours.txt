@@ -1,0 +1,85 @@
+[parcours] DEMARRAGE 62924 ms, construction { "modeles": 781, "donnees": 906, "ile": 1776, "lieux": 1921, "personnage": 2002, "nature et aubin": 2119, "ile du joueur": 5722, "piece et interface": 5723, "prechauffage": 58376 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- compagnon
+[parcours] OK    chapitre ouvert, premiere etape : adopter
+[parcours] OK    le coin des compagnons est chez Brume (4 petits)
+[parcours] OK    on peut s'en approcher
+[parcours] photo compagnon_refuge : 206 nuances, 109 appels, 96404 triangles, 9 i/s, 214 Mo
+[parcours] photo compagnon_choix : 100 nuances, 223 appels, 110160 triangles, 5 i/s, 217 Mo
+[parcours] OK    le chaton est choisi
+[parcours] OK    un gros mot n'est pas un nom
+[parcours] photo compagnon_couleurs : 117 nuances, 282 appels, 116238 triangles, 8 i/s, 217 Mo
+[parcours] OK    adopte : Moka, chaton
+[parcours] OK    il est la, a cote de nous
+[parcours] photo compagnon_adopte : 198 nuances, 110 appels, 96700 triangles, 13 i/s, 217 Mo
+[parcours] OK    il suit nos pas (1.3 m)
+[parcours] OK    il a les pattes par terre
+[parcours] photo compagnon_suit : 219 nuances, 200 appels, 178854 triangles, 8 i/s, 217 Mo
+[parcours] OK    arrete, on peut le caliner
+[parcours] photo compagnon_calin : 231 nuances, 199 appels, 178932 triangles, 7 i/s, 217 Mo
+[parcours] OK    un calin compte (1)
+[parcours] photo compagnon_balle : 218 nuances, 226 appels, 187708 triangles, 8 i/s, 218 Mo
+[parcours] OK    la balle est rapportee
+[parcours] photo compagnon_repas : 104 nuances, 177 appels, 179234 triangles, 7 i/s, 219 Mo
+[parcours] OK    il adore le poisson grille (+5)
+[parcours] OK    il a senti quelque chose
+[parcours] photo compagnon_flair : 221 nuances, 229 appels, 185124 triangles, 8 i/s, 219 Mo
+[parcours] OK    on le rejoint
+[parcours] OK    une trouvaille de plus dans le sac
+[parcours] OK    le panier tient dans le salon
+[parcours] OK    il est entre avec nous
+[parcours] photo compagnon_fiche : 53 nuances, 79 appels, 39966 triangles, 12 i/s, 220 Mo
+[parcours] OK    il reste a la maison
+[parcours] OK    la nuit, il dort dans son panier
+[parcours] photo compagnon_dodo : 218 nuances, 99 appels, 40018 triangles, 15 i/s, 220 Mo
+[parcours] OK    apres un grand saut, il nous retrouve
+[parcours] OK    les etapes du chapitre se cochent
+[parcours] --- ferme
+[parcours] photo ferme_boutique : 120 nuances, 183 appels, 137520 triangles, 7 i/s, 221 Mo
+[parcours] OK    petit poulailler achete
+[parcours] OK    le poulailler est pose
+[parcours] OK    vide, il propose d'accueillir
+[parcours] photo ferme_robe : 106 nuances, 196 appels, 191775 triangles, 7 i/s, 221 Mo
+[parcours] OK    Mirabelle est arrivee, pour 450 piecettes
+[parcours] photo ferme_poules : 229 nuances, 200 appels, 185480 triangles, 9 i/s, 221 Mo
+[parcours] OK    deux poules se promenent
+[parcours] OK    complet : on ne peut pas en accueillir une troisieme
+[parcours] OK    deux oeufs attendent (Ramasser 2 œufs)
+[parcours] OK    deux oeufs dans le sac
+[parcours] OK    elles ont faim (Nourrir les poules)
+[parcours] photo ferme_repas : 238 nuances, 205 appels, 185908 triangles, 8 i/s, 221 Mo
+[parcours] OK    nourries, deux bles en moins
+[parcours] OK    calin donne
+[parcours] OK    nourries, elles ont pondu (2)
+[parcours] photo ferme_oeufs : 229 nuances, 232 appels, 192818 triangles, 9 i/s, 221 Mo
+[parcours] OK    la nuit, les poules rentrent
+[parcours] OK    un poulailler habite ne se range pas
+[parcours] OK    la bergerie est posee
+[parcours] photo ferme_moutons : 220 nuances, 306 appels, 260456 triangles, 8 i/s, 221 Mo
+[parcours] OK    sa laine est prete (Tondre Pelote)
+[parcours] photo ferme_tonte : 238 nuances, 288 appels, 238792 triangles, 8 i/s, 221 Mo
+[parcours] OK    une pelote de laine, et un mouton tout leger
+[parcours] OK    l'essaim arrive tout seul
+[parcours] OK    du miel en six jours (4 pots, 0 fleurs)
+[parcours] photo ferme_ruche : 188 nuances, 302 appels, 236681 triangles, 8 i/s, 222 Mo
+[parcours] OK    le miel est recolte
+[parcours] photo ferme_carnet : 109 nuances, 279 appels, 231684 triangles, 7 i/s, 222 Mo
+[parcours] photo ferme_chapitres : 93 nuances, 271 appels, 231314 triangles, 7 i/s, 223 Mo
+[parcours] OK    les etapes de la ferme se cochent
+[parcours] --- animaux
+[parcours] OK    ile vitrine chargee : 22 batiments, 16 habitants
+[parcours] photo vitrine : 267 nuances, 242 appels, 267185 triangles, 7 i/s, 232 Mo
+[parcours] OK    quatre compagnons, onze betes
+[parcours] OK    Biscuit nous suit
+[parcours] OK    la ferme est peuplee (5 batiments)
+[parcours] photo animaux_ferme : 220 nuances, 228 appels, 213792 triangles, 7 i/s, 232 Mo
+[parcours] photo animaux_carnet : 86 nuances, 244 appels, 216326 triangles, 6 i/s, 232 Mo
+[parcours] photo animaux_compagnons : 95 nuances, 211 appels, 211416 triangles, 5 i/s, 234 Mo
+[parcours] OK    quatre portraits, et une place a prendre
+[parcours] OK    Moka prend la place de Biscuit
+[parcours] photo animaux_ferme_page : 103 nuances, 211 appels, 212418 triangles, 7 i/s, 234 Mo
+[parcours] OK    onze betes dans la page (11)
+[parcours] OK    Moka est la, devant la maison
+[parcours] RESULTAT reussis=52 echecs=0 duree=222 s
+[parcours] PARCOURS_FINI
