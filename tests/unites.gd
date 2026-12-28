@@ -681,6 +681,13 @@ func t_vue_degagee() -> void:
 	var door := h + Vector3(0, 0, 3.6)
 	check("maison entiere quand on est devant", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(door, 0.0, 0.42, 7.6), door) == 0.0)
 	check("maison entiere quand on la longe", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(h + Vector3(3.4, 0, 0), PI * 0.5, 0.42, 7.6), h + Vector3(3.4, 0, 0)) == 0.0)
+	# le volume du vrai modèle : on n'ouvre un mur ou un toit que s'il cache un morceau du personnage
+	var seen := func(b: String, who: Vector3, yaw: float) -> bool: return Batiments.veiled(b, h, 0.0, eye.call(who, yaw, 0.42, 7.6), who)
+	for b: String in ["jardinerie", "maison", "mairie", "chez_caramel"]:
+		var half := Batiments.half_of(b)
+		check("%s : cachee de derriere" % b, seen.call(b, h + Vector3(0, 0, -half.y - 0.5), 0.0))
+		check("%s : visible devant la porte" % b, not seen.call(b, h + Vector3(0, 0, half.y + 1.0), 0.0))
+		check("%s : visible le long du mur" % b, not seen.call(b, h + Vector3(0.4, 0, -half.y - 0.8), PI * 0.5) and not seen.call(b, h + Vector3(-0.4, 0, half.y + 0.9), PI * 0.5))
 	var far := h + Vector3(14, 0, 6)
 	check("maison entiere vue de loin", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(far, 0.4, 0.42, 7.6), far) == 0.0)
 	var t := Node3D.new()
