@@ -206,12 +206,17 @@ func _hidden_steps(a: Vector2, b: Vector2, y: Callable, l: float, w: float, yaw:
 		mi.material_override = _step_mat
 		mi.position = Vector3(p.x + side.x, y.call((t - 0.5) * l, 0.0) - 0.20, p.y + side.y)
 		mi.rotation.y = i * 1.9
-		mi.scale = Vector3.ONE * (0.92 + 0.12 * sin(i * 3.7))
+		# la première et la dernière sont larges : on y monte sans viser
+		mi.scale = Vector3.ONE * (1.75 if i in [0, n] else 0.92 + 0.12 * sin(i * 3.7))
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		add_child(mi)
 		steps.append(mi)
-	hidden_floor = {"c": c, "hw": l * 0.5 + 0.35, "hd": w - 0.04, "yaw": yaw, "y": y, "on": {}}
+	var way := (b - a).normalized()
+	hidden_floor = {"c": c, "hw": l * 0.5 + 0.35, "on": [], "sols": [[c, l * 0.5 + 0.35, w - 0.04, y]], "yaw": yaw}
+	for x: Array in [[a + way * 0.45, -0.5 * l + 0.45], [b - way * 0.45, 0.5 * l - 0.45]]:
+		var at: float = x[1]
+		hidden_floor.sols.append([x[0], 1.45, 1.42, func(dx: float, dz: float) -> float: return y.call(at + dx, dz)])
 
 
 func open_steps(on: bool) -> void:
@@ -219,13 +224,16 @@ func open_steps(on: bool) -> void:
 	if hidden_floor.is_empty() or on == not hidden_floor.on.is_empty():
 		return
 	if on:
-		hidden_floor.on = main.walk.add_floor(hidden_floor.c.x, hidden_floor.c.y, hidden_floor.hw, hidden_floor.hd, hidden_floor.yaw, hidden_floor.y)
-		_floors.append(hidden_floor.on)
+		for s: Array in hidden_floor.sols:
+			var f := main.walk.add_floor(s[0].x, s[0].y, s[1], s[2], hidden_floor.yaw, s[3])
+			hidden_floor.on.append(f)
+			_floors.append(f)
 	else:
-		main.walk.remove_floor(hidden_floor.on)
-		_floors.erase(hidden_floor.on)
-		hidden_floor.on = {}
-	main.walk.rebuild_area(hidden_floor.c, float(hidden_floor.hw) + 2.0)
+		for f: Dictionary in hidden_floor.on:
+			main.walk.remove_floor(f)
+			_floors.erase(f)
+		hidden_floor.on = []
+	main.walk.rebuild_area(hidden_floor.c, float(hidden_floor.hw) + 3.0)
 
 
 func _lanterns() -> void:
