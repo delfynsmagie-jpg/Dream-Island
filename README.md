@@ -1,4 +1,4 @@
-# Island Crossing
+# World of Living Lands
 
 Un jeu mobile de vie sur une île, doux et vivant. *Quand un rêve est assez doux, il se met à flotter et devient une île.*
 

@@ -1,8 +1,8 @@
-# Politique de confidentialité d'Island Crossing
+# Politique de confidentialité de World of Living Lands
 
 Dernière mise à jour : 28 décembre 2026.
 
-**Island Crossing ne dresse aucun profil et ne vend rien.** Pas de compte, pas de publicité, pas de mesure d'audience. Un seul petit serveur existe. Il fait passer les messages quand on joue par internet, et il garde une copie de chaque île privée pour qu'elle reste ouverte à ceux qui ont son code. Un parent peut couper l'un et l'autre dans Réglages, Famille.
+**World of Living Lands ne dresse aucun profil et ne vend rien.** Pas de compte, pas de publicité, pas de mesure d'audience. Un seul petit serveur existe. Il fait passer les messages quand on joue par internet, et il garde une copie de chaque île privée pour qu'elle reste ouverte à ceux qui ont son code. Un parent peut couper l'un et l'autre dans Réglages, Famille.
 
 ## Ce qui reste sur ton téléphone
 

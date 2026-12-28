@@ -7,7 +7,7 @@ extends Node
 signal answered(ok: bool)            ## la réponse est là (faux : pas de réseau, ou réponse incompréhensible)
 
 const DEPOT := "delfynsmagie-jpg/Dream-Island"
-const FICHIER := "island-crossing.apk"
+const FICHIER := "island-crossing.apk"      ## ancien nom du jeu : les versions déjà installées cherchent ce fichier-là, il ne change pas
 const EVERY := 6 * 3600              ## secondes entre deux questions
 const PATIENCE := 10.0
 
@@ -86,7 +86,7 @@ func ask() -> void:
 		_http.body_size_limit = 65536
 		_http.request_completed.connect(_heard)
 		add_child(_http)
-	if _http.request(source, ["User-Agent: IslandCrossing/%s" % mine()], HTTPClient.METHOD_HEAD) != OK:
+	if _http.request(source, ["User-Agent: WorldOfLivingLands/%s" % mine()], HTTPClient.METHOD_HEAD) != OK:
 		busy = false
 		answered.emit.call_deferred(false)
 

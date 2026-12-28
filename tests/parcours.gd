@@ -66,6 +66,7 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
+	log_line("GROUPE %s, dossier %s" % [GROUPS.find_key(steps) if steps != ALL else "tout", OS.get_user_data_dir()])
 	log_line("DEMARRAGE %d ms, construction %s" % [Time.get_ticks_msec() - _t0, main.build_ms])
 	for s in steps:
 		log_line("--- " + s)
@@ -4770,7 +4771,7 @@ func e_reglages() -> void:
 	await pause(1.0)
 	p = await _settings_tab("Partie")
 	if alone:
-		var f := where.path_join("island-crossing_mika_jour3.ile")
+		var f := where.path_join("living-lands_mika_jour3.ile")
 		var b := FileAccess.get_file_as_bytes(f)
 		DirAccess.remove_absolute(f)
 		await check("le fichier copie est complet", b.size() > 1000)
@@ -4779,7 +4780,7 @@ func e_reglages() -> void:
 	else:
 		await press_text("Reprendre une copie")
 		await pause(0.3)
-		log_line("FENETRE ouvrir island-crossing_mika_jour3.ile")
+		log_line("FENETRE ouvrir living-lands_mika_jour3.ile")
 		await press_text("Remplacer")
 	await wait(func(): return Jeu.state.name == "Mika" and int(Jeu.state.songes) == 4321 and not main.voile.is_open(), 10.0 if alone else 240.0)
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 40.0)

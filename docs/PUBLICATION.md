@@ -2,9 +2,11 @@
 
 Ce que le propriétaire du jeu doit faire lui-même, et ce qui est déjà prêt. Règles vérifiées le 23 décembre 2026.
 
-## Avant tout : le nom
+## Le nom
 
-Un autre jeu mobile s'appelle déjà *Island Crossing*, et « Crossing » rappelle Animal Crossing, marque de Nintendo. Google peut refuser ou retirer un jeu pour cette raison. À décider avant de créer la fiche. Le nom s'écrit à un seul endroit, `config/name` dans `project.godot`, plus le logo ; l'identifiant prévu pour le magasin, `com.delfynsmagie.ile`, ne contient pas « Crossing » et peut rester.
+Le jeu s'appelle *World of Living Lands* depuis la 0.14.1 ; avant, c'était *Island Crossing*, nom déjà pris par un autre jeu mobile et trop proche d'une marque connue. Recherche du 28 décembre 2026 : aucun jeu trouvé sous ce nom exact. « Living Lands » seul sert déjà ailleurs : un petit jeu de rôle sur itch.io, et le nom d'une région dans le jeu *Avowed*. Avant de créer la fiche, on peut vérifier les marques déposées sur https://data.inpi.fr et https://www.tmdn.org/tmview.
+
+Le nom s'écrit à un seul endroit, `config/name` dans `project.godot`, plus le logo (`python tools/art/identite.py`). Ne changent jamais : l'identifiant de l'application, qui garde les parties en cours ; le fichier `island-crossing.apk`, que cherchent les versions déjà installées ; l'adresse du petit serveur.
 
 ## Étapes
 
@@ -21,7 +23,7 @@ Déjà en règle : Android 16 visé (API 36, obligatoire depuis le 31 août 2026
 
 ## Textes de la fiche
 
-**Nom (30 caractères au plus)** : Island Crossing
+**Nom (30 caractères au plus)** : World of Living Lands
 
 **Description courte (80 au plus)** : Bâtis ton île, accueille des habitants, pêche, décore, et joue à 5 en Wi-Fi.
 
