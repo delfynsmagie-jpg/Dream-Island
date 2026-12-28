@@ -145,6 +145,7 @@ func _select(i: int) -> void:
 		b.queue_redraw()
 	_scroll.scroll_vertical = 0
 	_fill()
+	look_edited.emit(look, "page_" + TABS[i][0])      # le personnage se montre comme il faut pour cette page
 
 
 func _fill() -> void:
@@ -164,7 +165,7 @@ func _fill() -> void:
 			var fixed := int(w.hair_colors_maison)
 			if salon:
 				_list.add_child(Style.label("Une coupe : %d piécettes. Tu ne paies que si tu l'adoptes." % PRIX_COUPE, 22, Style.NUIT_DOUX))
-			_images("Coiffure", "hair", w.hair, "hair", func(i: int) -> bool: return salon or not w.hair[i].has("salon") or i == int(_came.get("hair", 0)))
+			_images("Coiffure", "hair", w.hair, "hair", func(i: int) -> bool: return salon or not w.hair[i].has("salon") or i == int(_came.get("hair", 0)), 142.0)
 			_swatches("Couleur", w.hair_colors, "hair_color", func(i: int) -> bool: return salon or i < fixed or i == int(_came.get("hair_color", 0)))
 		"haut":
 			_items("Hauts", "top", false)
@@ -214,13 +215,13 @@ func _swatches(t: String, cols: Array, key: String, shown := Callable()) -> void
 		f.add_child(c)
 
 
-func _images(t: String, key: String, arr: Array, prefix: String, shown := Callable()) -> void:
+func _images(t: String, key: String, arr: Array, prefix: String, shown := Callable(), wide := 112.0) -> void:
 	_head(t)
 	var f := _flow()
 	for i in arr.size():
 		if shown.is_valid() and not shown.call(i):
 			continue
-		var c := Case.new(Vector2(112, 112))
+		var c := Case.new(Vector2(wide, wide))
 		c.set_meta("i", i)
 		c.tex = load("res://assets/icons/tenue/%s_%s.png" % [prefix, arr[i].id])
 		c.selected = int(look[key]) == i

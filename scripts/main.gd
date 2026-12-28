@@ -723,7 +723,7 @@ func _wire_creator() -> void:
 		player.rotation.y = atan2(player.dir.x, player.dir.y))
 	_creator.look_edited.connect(func(l: Dictionary, slot: String) -> void:
 		var shown := l.duplicate(true)
-		if slot in ["hair", "hair_color"]:
+		if slot in ["hair", "hair_color", "page_cheveux"]:
 			shown.hat = []               # le chapeau s'efface le temps de choisir la coiffure
 		player.avatar.apply_look(shown)
 		if slot in ["top", "bottom", "shoes", "hat", "bag", "neck", "all"]:
@@ -731,7 +731,7 @@ func _wire_creator() -> void:
 			player.avatar.set_expression("content", 2.0)
 		elif slot in ["eyes", "brows", "mouth", "cheeks", "skin"]:
 			player.avatar.set_expression("neutre")
-		_creator_shot(slot in ["skin", "eyes", "eye_color", "brows", "mouth", "cheeks", "hair", "hair_color", "hat", "glasses", "jewel"]))
+		_creator_shot(slot in ["skin", "eyes", "eye_color", "brows", "mouth", "cheeks", "hair", "hair_color", "hat", "glasses", "jewel", "page_visage", "page_cheveux", "page_chapeau", "page_lunettes"]))
 
 
 func _creator_shot(close_up: bool) -> void:
@@ -2046,7 +2046,7 @@ func _open_dressing(_i: Interactable, hair := false) -> void:
 	player.teleport(room.open_spot(), Vector2(0.10, 1))
 	_creator = Createur.new(before, false)
 	_creator.salon = hair
-	_creator.ready.connect(func() -> void: _creator_shot.call_deferred(false))
+	_creator.ready.connect(func() -> void: _creator_shot.call_deferred(hair))
 	_wire_creator()
 	_creator.done.connect(func(l: Dictionary) -> void:
 		l.erase("name")

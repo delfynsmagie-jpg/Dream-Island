@@ -412,7 +412,23 @@ func _faces(only := "") -> void:
 			if c is MeshInstance3D:
 				c.visible = false
 		_still(av)
-		await _shoot("res://assets/icons/tenue/hair_%s.png" % Db.wardrobe.hair[i].id, 0.84, Vector3(0, 0.82, 0), Vector3(0.42, 0.14, 1.0))
+		# chaque coiffure remplit sa case : le cadre suit la tête et ses cheveux
+		var dir := Vector3(0.42, 0.14, 1.0).normalized()
+		var side := Vector3.UP.cross(dir).normalized()
+		var up := dir.cross(side)
+		var lo := Vector2(INF, INF)
+		var hi := -lo
+		for m: MeshInstance3D in av.find_children("*", "MeshInstance3D", true, false):
+			if not m.is_visible_in_tree() or m.mesh == null:
+				continue
+			for surf in m.mesh.get_surface_count():
+				for v: Vector3 in m.mesh.surface_get_arrays(surf)[Mesh.ARRAY_VERTEX]:
+					var p := m.global_transform * v
+					var q := Vector2(p.dot(side), p.dot(up))
+					lo = lo.min(q)
+					hi = hi.max(q)
+		var c := (lo + hi) * 0.5
+		await _shoot("res://assets/icons/tenue/hair_%s.png" % Db.wardrobe.hair[i].id, maxf(hi.x - lo.x, hi.y - lo.y) * 1.05, side * c.x + up * c.y, dir, 192)
 	if only == "cheveux":
 		return
 	base.hair = 9

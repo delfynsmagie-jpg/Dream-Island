@@ -205,10 +205,16 @@ func ecrans() -> void:
 	for n: String in l:
 		if not only.is_empty() and not n in only:
 			continue
+		if n in ["tenue", "coiffeur"]:
+			main._enter_room_now("maison:chambre")
 		l[n].call()
-		await live(1.0)
+		await live(1.6 if n in ["tenue", "coiffeur"] else 1.0)
 		await take(n)
 		main.close_windows()
+		if main.inside:
+			main._close_creator()
+			await live(1.0)
+			main._leave_room_now()
 		main._start_controls()
 		await live(0.4)
 
