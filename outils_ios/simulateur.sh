@@ -25,7 +25,13 @@ plantages() { # copie ce que le système a noté de grave depuis le début
 
 if [ "$QUOI" = app ]; then
 	# la bibliothèque du moteur pour iPhone virtuel n'existe qu'en x86_64
-	PROJET=$2; read -r ID NOM <<< "$(appareil 26 18)"; echo "application sur : $NOM ($ID)" | tee -a "$OUT/appareil.txt"
+	# un petit iPhone : sans carte graphique, chaque point de l'écran compte
+	PROJET=$2; NOM="iPhone SE"; ID=
+	for v in 26-2 26-1 26-0 18-6 18-5; do
+		ID=$(xcrun simctl create petit com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation com.apple.CoreSimulator.SimRuntime.iOS-$v 2>/dev/null) && { NOM="iPhone SE iOS-$v"; break; }
+	done
+	[ -z "$ID" ] && read -r ID NOM <<< "$(appareil 26 18)"
+	echo "application sur : $NOM ($ID)" | tee -a "$OUT/appareil.txt"
 	if [ "$(uname -m)" = arm64 ]; then /usr/bin/pgrep -q oahd || softwareupdate --install-rosetta --agree-to-license; xcrun simctl boot "$ID" --arch=x86_64 2>&1 | tee -a "$OUT/appareil.txt"; else xcrun simctl boot "$ID"; fi
 	xcrun simctl bootstatus "$ID" -b | tail -1; sleep 15; photo 00_accueil
 	xcodebuild -project "$PROJET/LivingLands.xcodeproj" -scheme LivingLands -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /tmp/dd ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build > /tmp/xcode.txt 2>&1
@@ -34,12 +40,15 @@ if [ "$QUOI" = app ]; then
 	if [ -n "$APP" ] && grep -q "BUILD SUCCEEDED" "$OUT/xcode.txt"; then
 		xcrun simctl install "$ID" "$APP" 2>&1 | tee -a "$OUT/appareil.txt"
 		(xcrun simctl launch --console-pty "$ID" com.delfynsmagie.ile.prototype > "$OUT/journal_app.txt" 2>&1 &)
-		for k in $(seq 1 ${TOURS_APP:-60}); do
-			sleep 15; photo "$(printf 'app%03d' $((k * 15)))"
-			grep -q PARCOURS_FINI "$OUT/journal_app.txt" 2>/dev/null && break
-			[ $k = 8 ] && [ ! -s "$OUT/journal_app.txt" ] && break
+		LA=$(xcrun simctl get_app_container "$ID" com.delfynsmagie.ile.prototype data)/Documents
+		for k in $(seq 1 ${TOURS_APP:-130}); do
+			sleep 30; photo "$(printf 'app%04d' $((k * 30)))"
+			cp "$LA/journal.txt" "$OUT/parcours_app.txt" 2>/dev/null
+			grep -q PARCOURS_FINI "$OUT/parcours_app.txt" 2>/dev/null && break
+			xcrun simctl spawn "$ID" launchctl list 2>/dev/null | grep -q "com.delfynsmagie.ile.prototype" || { echo "l'application s'est arrêtée"; break; }
 		done
-		grep -E "RESULTAT|ECHEC|rror" "$OUT/journal_app.txt" | head -40
+		cp -r "$LA/captures" "$OUT/captures_app" 2>/dev/null
+		grep -E "RESULTAT|ECHEC" "$OUT/parcours_app.txt" | head -40
 		xcrun simctl spawn "$ID" log show --last 16m --style compact --predicate 'process == "LivingLands"' 2>/dev/null | tail -200 | cut -c1-300 > "$OUT/systeme_app.txt"
 	fi
 	xcrun simctl shutdown "$ID"; plantages; exit 0
