@@ -1,6 +1,6 @@
 extends Node
 ## Photographie des situations du vrai jeu, avec l'interface, pour les regarder avant de publier.
-## xvfb-run … godot --path . --fixed-fps 30 --resolution 1200x540 res://tools/dev/scenes.tscn -- scene=insectes [dossier=/tmp/scenes] [neuf=1] [qualite=2] [jour=…]
+## xvfb-run … godot --path . --fixed-fps 30 --resolution 1200x540 res://tools/dev/scenes.tscn -- scene=insectes|fete|dedans|ecrans|tour [dossier=/tmp/scenes] [neuf=1] [qualite=2] [jour=…]
 
 var main: Main
 var opt := {"scene": "insectes", "dossier": "/tmp/scenes", "qualite": "2"}
@@ -139,3 +139,85 @@ func insectes() -> void:
 			main.player.face_toward(b.at)
 			await live(0.6)
 			await take("insectes_%d_%s" % [n, vie])
+
+
+func plein() -> void:
+	## Tout ce qui se collectionne est au musée.
+	for kind in ["poisson", "insecte", "fossile"]:
+		for id: String in Musee.members(kind):
+			Jeu.state.musee[id] = 1
+
+
+func dedans() -> void:
+	## Chaque lieu, vu de l'entrée puis de chaque côté : lieux=musee,cafe,… (tous sans ce mot)
+	plein()
+	var l: Array = Array(String(opt.get("lieux", "")).split(",", false))
+	if l.is_empty():
+		l = ["musee", "boutique", "jardinerie", "port", "atelier", "cafe", "couture", "mairie", "salle_fetes", "loisirs", "bibliotheque", "gare", "maison:salon", "maison:chambre", "maison:cuisine", "maison:cave"]
+	hour(float(opt.get("heure", "15.0")))
+	for lieu: String in l:
+		main._enter_room_now(lieu)
+		var c := main.player.pos2()
+		var room := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+		var k := 0
+		for v: Array in [[0.0, Vector2(0, 0.55)], [-0.45, Vector2(-0.45, 0.0)], [0.45, Vector2(0.45, 0.0)]]:
+			var p: Vector2 = room + v[1] * Vector2(main.room.rx, main.room.rz)
+			if main.player.walk.blocked(p, 0.25):
+				p = c
+			main.player.teleport(p, Vector2(0, -1))
+			main.cam.yaw = v[0]
+			main.cam.snap()
+			await live(1.0)
+			k += 1
+			await take("%s_%d" % [lieu.replace(":", "_"), k])
+		main._leave_room_now()
+
+
+func ecrans() -> void:
+	## Tous les panneaux du jeu, un par un : lesquels=sac,carnet,…
+	plein()
+	hour(float(opt.get("heure", "15.0")))
+	at(-2.0, 10.0)
+	var l := {
+		"sac": func() -> void: main._open_bag(),
+		"carte": func() -> void: main._open_map(),
+		"carnet": func() -> void: main._open_book(),
+		"quetes": func() -> void: main.open_quests(),
+		"potager": func() -> void: main.open_garden(),
+		"animaux": func() -> void: main.open_animals(),
+		"dessins": func() -> void: main.open_drawings(),
+		"histoires": func() -> void: main.open_page("histoires"),
+		"objectifs": func() -> void: main.open_page("objectifs"),
+		"succes": func() -> void: main.open_page("succes"),
+		"collections": func() -> void: main.open_page("collections"),
+		"recettes": func() -> void: main.open_page("recettes"),
+		"calendrier": func() -> void: main.open_page("calendrier"),
+		"habitants": func() -> void: main.open_page("habitants"),
+		"profil": func() -> void: main.open_page("profil"),
+		"reglages": func() -> void: main._open_settings(),
+		"amis": func() -> void: Jeu.state.erase("vitrine"); main._open_friends(),
+		"tenue": func() -> void: main._open_dressing(null),
+		"coiffeur": func() -> void: main._open_dressing(null, true),
+	}
+	var only := Array(String(opt.get("lesquels", "")).split(",", false))
+	for n: String in l:
+		if not only.is_empty() and not n in only:
+			continue
+		l[n].call()
+		await live(1.0)
+		await take(n)
+		main.close_windows()
+		main._start_controls()
+		await live(0.4)
+
+
+func tour() -> void:
+	## Un tour de l'île, vu comme en jouant : points=x,z,angle[,recul[,plongée]];…
+	hour(float(opt.get("heure", "15.0")))
+	var k := 0
+	for s: String in String(opt.points).split(";", false):
+		var v := Array(s.split(",")).map(func(t: String) -> float: return float(t))
+		at(v[0], v[1], v[2], v[4] if v.size() > 4 else 0.42, v[3] if v.size() > 3 else 7.0)
+		await live(0.8)
+		k += 1
+		await take("tour_%02d" % k)
