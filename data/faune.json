@@ -1386,6 +1386,341 @@
   "desc": "Il arrive.",
   "n": 24
  },
+ "i_capricorne": {
+  "nom": "Capricorne",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_capricorne",
+  "vie": "tronc",
+  "saisons": [
+   "printemps",
+   "ete"
+  ],
+  "heures": [
+   8,
+   20
+  ],
+  "rarete": 1,
+  "valeur": 75,
+  "desc": "Ses antennes arrivent un quart d'heure avant lui.",
+  "n": 25
+ },
+ "i_rosalie": {
+  "nom": "Rosalie",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_rosalie",
+  "vie": "tronc",
+  "saisons": [
+   "ete"
+  ],
+  "heures": [
+   9,
+   18
+  ],
+  "rarete": 3,
+  "valeur": 540,
+  "desc": "Bleu ciel à pois noirs. Elle a un rendez-vous important.",
+  "n": 26
+ },
+ "i_cetoine": {
+  "nom": "Cétoine dorée",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_cetoine",
+  "vie": "tronc",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   7,
+   19
+  ],
+  "rarete": 0,
+  "valeur": 28,
+  "desc": "Un bijou qui a refusé d'être porté.",
+  "n": 27
+ },
+ "i_charancon": {
+  "nom": "Charançon",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_charancon",
+  "vie": "tronc",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "rarete": 0,
+  "valeur": 22,
+  "desc": "Il a le nez dans tout, surtout dans les noisettes.",
+  "n": 28
+ },
+ "i_punaise": {
+  "nom": "Punaise arlequin",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_punaise",
+  "vie": "tronc",
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   8,
+   20
+  ],
+  "rarete": 0,
+  "valeur": 26,
+  "desc": "Habillée pour le carnaval, tous les jours.",
+  "n": 29
+ },
+ "i_sphinx": {
+  "nom": "Sphinx du chêne",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_sphinx",
+  "vie": "tronc",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   19,
+   6
+  ],
+  "rarete": 1,
+  "valeur": 110,
+  "desc": "Il pose une énigme : où suis-je ? Sur l'écorce, juste devant toi.",
+  "n": 30
+ },
+ "i_phalene": {
+  "nom": "Phalène d'hiver",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_phalene",
+  "vie": "tronc",
+  "saisons": [
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "rarete": 0,
+  "valeur": 24,
+  "desc": "Elle sort quand les autres rentrent. Elle aime le calme.",
+  "n": 31,
+  "pluie": 1
+ },
+ "i_coccinelle_neige": {
+  "nom": "Coccinelle des neiges",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_coccinelle_neige",
+  "vie": "tronc",
+  "saisons": [
+   "hiver"
+  ],
+  "heures": [
+   7,
+   20
+  ],
+  "rarete": 1,
+  "valeur": 80,
+  "desc": "Elle compte les flocons sur son dos. Il y en a six.",
+  "n": 32,
+  "pluie": 1
+ },
+ "i_gendarme": {
+  "nom": "Gendarme",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_gendarme",
+  "vie": "sol",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   8,
+   19
+  ],
+  "rarete": 0,
+  "valeur": 18,
+  "desc": "Il fait la circulation au pied des arbres. Personne ne l'écoute.",
+  "n": 33
+ },
+ "i_fourmi": {
+  "nom": "Fourmi",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_fourmi",
+  "vie": "sol",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   7,
+   20
+  ],
+  "rarete": 0,
+  "valeur": 14,
+  "desc": "Pas le temps. Elle est déjà en retard d'une miette.",
+  "n": 34
+ },
+ "i_bousier": {
+  "nom": "Bousier",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_bousier",
+  "vie": "sol",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   8,
+   20
+  ],
+  "rarete": 1,
+  "valeur": 88,
+  "desc": "Il pousse sa boule en regardant les étoiles. C'est un poète.",
+  "n": 35
+ },
+ "i_cloporte": {
+  "nom": "Cloporte",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_cloporte",
+  "vie": "sol",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "rarete": 0,
+  "valeur": 16,
+  "desc": "Quand la journée est trop longue, il se roule en boule.",
+  "n": 36,
+  "pluie": 1
+ },
+ "i_millepattes": {
+  "nom": "Mille-pattes",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_millepattes",
+  "vie": "sol",
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   18,
+   8
+  ],
+  "rarete": 1,
+  "valeur": 72,
+  "desc": "Il n'en a que trente-deux. Il préfère qu'on ne compte pas.",
+  "n": 37,
+  "pluie": 1
+ },
+ "i_carabe": {
+  "nom": "Carabe violet",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_carabe",
+  "vie": "sol",
+  "saisons": [
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   17,
+   9
+  ],
+  "rarete": 2,
+  "valeur": 190,
+  "desc": "Un morceau de nuit qui marche vite.",
+  "n": 38,
+  "pluie": 1
+ },
+ "i_boree": {
+  "nom": "Borée des neiges",
+  "genre": "f",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_boree",
+  "vie": "sol",
+  "saisons": [
+   "hiver"
+  ],
+  "heures": [
+   8,
+   18
+  ],
+  "rarete": 1,
+  "valeur": 84,
+  "desc": "Elle saute sur la neige sans laisser de trace. Elle en est fière.",
+  "n": 39,
+  "pluie": 1
+ },
+ "i_perce_oreille": {
+  "nom": "Perce-oreille",
+  "genre": "m",
+  "type": "insecte",
+  "glb": "faune",
+  "mesh": "i_perce_oreille",
+  "vie": "sol",
+  "saisons": [
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   19,
+   6
+  ],
+  "rarete": 0,
+  "valeur": 22,
+  "desc": "Il n'a jamais percé la moindre oreille. C'est une rumeur.",
+  "n": 40
+ },
  "f_ammonite": {
   "nom": "Ammonite",
   "genre": "f",

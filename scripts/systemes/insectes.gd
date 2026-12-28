@@ -1,15 +1,22 @@
 class_name Insectes
 extends Systeme
 ## Insectes : chacun vit quelque part (fleurs, troncs, herbe, bord de l'eau, nuit, pluie). On s'approche en marchant :
-## courir les fait partir. Un coup de filet, et la fiche rejoint la collection.
+## courir les fait partir. Un coup de filet, et la fiche rejoint la collection. Il y en a toujours autour du joueur, en
+## toute saison, et un petit éclat aide à les repérer sur l'écorce et dans l'herbe.
 
-const MAX := 7
-const NEAR := 6.0
-const FAR := 19.0
+## combien on en veut autour du joueur, dans chaque milieu
+const QUOTA := {"tronc": 6, "sol": 6, "fleur": 4, "eau": 2, "nuit": 3, "pluie": 3}
+const NEAR := 5.0
+const FAR := 20.0
 const WEIGHT := [60.0, 24.0, 8.0, 2.2]
-const SIZE := 1.35
+## un peu plus grands que nature : on les voit de loin
+const SIZES := {"tronc": 2.9, "sol": 2.7, "fleur": 1.6, "eau": 1.6, "nuit": 1.6, "pluie": 1.8}
+const GLINT := 3.4                   ## secondes entre deux éclats
 ## comment chacun s'échappe ; les autres ont des ailes et s'envolent
-const WAYS := {"i_escargot": "coquille", "i_phasme": "grimpe", "i_mante": "file", "i_sauterelle": "bond", "i_grillon": "bond"}
+const WAYS := {"i_escargot": "coquille", "i_cloporte": "coquille", "i_phasme": "grimpe", "i_charancon": "grimpe", "i_punaise": "grimpe", "i_mante": "file", "i_gendarme": "file",
+	"i_fourmi": "file", "i_bousier": "file", "i_millepattes": "file", "i_carabe": "file", "i_perce_oreille": "file", "i_sauterelle": "bond", "i_grillon": "bond", "i_boree": "bond"}
+
+const GLOW := preload("res://assets/textures/p_etoile.png")
 
 var live: Array = []                 ## [{id, vie, node, at, to, home, inter, peur, t, …}]
 var lucky := ""                      ## insecte imposé (essais)
@@ -35,15 +42,15 @@ func _forget(b: Dictionary) -> void:
 
 
 static func pool(vie: String, season: String, hour: float, weather: String) -> Array:
-	## Insectes possibles dans ce milieu : [[identifiant, poids], …]. La pluie ne garde que ses amis.
+	## Insectes possibles dans ce milieu : [[identifiant, poids], …]. La pluie et la neige ne gardent que leurs amis.
 	var wet := weather in ["pluie", "orage", "neige"]
-	if wet != (vie == "pluie") or weather == "vent" and vie in ["fleur", "eau"]:
+	if vie == "pluie" and not wet or weather == "vent" and vie in ["fleur", "eau"]:
 		return []
 	var luck := 1.9 if Effets.on("bonne_etoile") else 1.0
 	var out := []
 	for id: String in Db.items:
 		var it: Dictionary = Db.items[id]
-		if it.type == "insecte" and it.vie == vie and season in it.saisons and Peche.awake(it.heures, hour):
+		if it.type == "insecte" and it.vie == vie and (not wet or vie == "pluie" or it.has("pluie")) and season in it.saisons and Peche.awake(it.heures, hour):
 			out.append([id, WEIGHT[int(it.rarete)] * (luck if int(it.rarete) >= 2 else 1.0)])
 	return out
 
@@ -54,7 +61,7 @@ func tick(delta: float) -> void:
 		return
 	_spawn -= delta
 	if _spawn <= 0.0:
-		_spawn = 0.9
+		_spawn = 0.12 if live.size() < 8 else 0.5
 		_populate()
 
 
@@ -80,20 +87,26 @@ func _populate() -> void:
 		if b.at2.distance_to(p) > FAR + 8.0 or not Peche.awake(it.heures, Clock.hour) and b.at2.distance_to(p) > 9.0:
 			_forget(b)
 			live.remove_at(k)
-	if not Jeu.open("insectes") or live.size() >= MAX or Jeu.right() < Protocole.Droit.RAMASSER:
+	if not Jeu.open("insectes") or Jeu.right() < Protocole.Droit.RAMASSER:
 		return
-	var ways := ["fleur", "fleur", "tronc", "sol", "eau", "nuit", "pluie", "pluie"]
-	var vie: String = ways[_rng.randi_range(0, ways.size() - 1)]
-	var id := Peche.pick(_rng, pool(vie, season, Clock.hour, w))
 	if lucky != "":
-		id = lucky
-		vie = Db.items[id].vie
-	if id == "":
+		if live.size() < 4:
+			var at := _home(Db.items[lucky].vie, p)
+			if not at.is_empty():
+				add(lucky, at)
 		return
-	var home := _home(vie, p)
-	if home.is_empty():
-		return
-	add(id, home)
+	# le milieu qui en manque le plus d'abord
+	var n := {}
+	for b: Dictionary in live:
+		n[b.vie] = int(n.get(b.vie, 0)) + 1
+	var ways: Array = QUOTA.keys().filter(func(v: String) -> bool: return int(n.get(v, 0)) < int(QUOTA[v]))
+	ways.sort_custom(func(a: String, b: String) -> bool: return float(n.get(a, 0)) / QUOTA[a] < float(n.get(b, 0)) / QUOTA[b])
+	for vie: String in ways:
+		var id := Peche.pick(_rng, pool(vie, season, Clock.hour, w))
+		var home := _home(vie, p) if id != "" else {}
+		if not home.is_empty():
+			add(id, home)
+			return
 
 
 func _home(vie: String, p: Vector2) -> Dictionary:
@@ -112,7 +125,7 @@ func _home(vie: String, p: Vector2) -> Dictionary:
 					return {"p": q, "y": D.height(q.x, q.y) + 0.50}
 		"tronc":
 			var ids: Array = Jeu.monde.arbres.keys()
-			for n in 16:
+			for n in 24:
 				var o: Dictionary = Jeu.monde.arbres[ids[_rng.randi_range(0, ids.size() - 1)]] if not ids.is_empty() else {}
 				if o.is_empty() or not _range(Vector2(o.x, o.z), p) or Monde.taille_arbre(o, Clock.day) < 1.0 or o.t == "sapin":
 					continue
@@ -120,13 +133,13 @@ func _home(vie: String, p: Vector2) -> Dictionary:
 				var d := (p - Vector2(o.x, o.z)).normalized().rotated(_rng.randf_range(-0.7, 0.7))
 				var r := (0.17 if o.t != "palmier" else 0.14) * float(o.s)
 				var q := Vector2(o.x, o.z) + d * r
-				if main.walk.blocked(Vector2(o.x, o.z) + d * 0.85, 0.22):
+				if main.walk.blocked(Vector2(o.x, o.z) + d * 0.85, 0.22) or _taken(q, 0.5):
 					continue
-				return {"p": q, "y": D.height(o.x, o.z) + 0.92, "mur": atan2(d.x, d.y), "stand": Vector2(o.x, o.z) + d * 0.85}
+				return {"p": q, "y": D.height(o.x, o.z) + _rng.randf_range(0.72, 1.02), "mur": atan2(d.x, d.y), "stand": Vector2(o.x, o.z) + d * 0.85}
 		"sol", "nuit":
 			for n in 14:
 				var q := p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(NEAR, FAR - 4.0)
-				if D.zone(q.x, q.y) == IslandData.Zone.HERBE and not main.walk.blocked(q, 0.25) and D.height(q.x, q.y) > 0.2 and not main.batiments.covers(q.x, q.y, 0.5):
+				if D.zone(q.x, q.y) in ([IslandData.Zone.HERBE, IslandData.Zone.CHEMIN] if vie == "sol" else [IslandData.Zone.HERBE]) and not _taken(q, 1.6) and not main.walk.blocked(q, 0.25) and D.height(q.x, q.y) > 0.2 and not main.batiments.covers(q.x, q.y, 0.5):
 					return {"p": q, "y": D.height(q.x, q.y) + (0.0 if vie == "sol" else 0.75)}
 		"eau":
 			var W := main.fishing.water
@@ -140,6 +153,11 @@ func _home(vie: String, p: Vector2) -> Dictionary:
 				if D.zone(q.x, q.y) in [IslandData.Zone.HERBE, IslandData.Zone.CHEMIN] and not main.walk.blocked(q, 0.25) and D.height(q.x, q.y) > 0.2:
 					return {"p": q, "y": D.height(q.x, q.y)}
 	return {}
+
+
+func _taken(q: Vector2, r: float) -> bool:
+	## Un autre insecte est déjà là.
+	return live.any(func(b: Dictionary) -> bool: return b.at2.distance_to(q) < r)
 
 
 func _range(q: Vector2, p: Vector2) -> bool:
@@ -160,13 +178,25 @@ func add(id: String, home: Dictionary) -> Dictionary:
 	var it: Dictionary = Db.items[id]
 	var node := Node3D.new()
 	var mi := Modeles.show(id, main.world.objet_mat)
-	mi.scale = Vector3.ONE * SIZE
+	var size: float = SIZES[it.vie]
+	mi.scale = Vector3.ONE * size
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 24.0
+	mi.visibility_range_end = 30.0
 	node.add_child(mi)
+	node.scale = Vector3.ONE * 0.01
 	main.world.add_child(node)
+	var star := Sprite3D.new()
+	star.texture = GLOW
+	star.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	star.shaded = false
+	star.pixel_size = 0.0034
+	star.modulate = Color(1.0, 0.96, 0.72, 0.0)
+	star.position = Vector3(0, 0.16, 0.10) if home.has("mur") else Vector3(0, 0.24, 0)
+	star.visibility_range_end = 16.0
+	star.visible = false
+	node.add_child(star)
 	var b := {"id": id, "vie": it.vie, "node": node, "mesh": mi, "home": home, "at": Vector3(home.p.x, home.y, home.p.y), "at2": home.p, "to": Vector3(home.p.x, home.y, home.p.y),
-		"yaw": _rng.randf() * TAU, "t": _rng.randf_range(1.0, 4.0), "gone": 0.0, "peur": 0.0, "s": _rng.randf() * 20.0, "hop": 0.0}
+		"yaw": _rng.randf() * TAU, "t": _rng.randf_range(1.0, 4.0), "gone": 0.0, "peur": 0.0, "s": _rng.randf() * 20.0, "hop": 0.0, "ne": 0.0, "k": size, "star": star}
 	if home.has("mur"):
 		# collé au tronc, la tête vers le haut
 		mi.rotation = Vector3(-PI * 0.5, 0, 0)
@@ -194,13 +224,17 @@ func _move(b: Dictionary, delta: float) -> void:
 		# rentré dans sa coquille : il attend que ça passe, puis pointe de nouveau le nez
 		b.cache -= delta
 		var k := clampf(minf(b.cache, 5.0 - b.cache) * 4.0, 0.0, 1.0)
-		b.mesh.scale = Vector3(SIZE, SIZE * (1.0 - 0.10 * k), SIZE * (1.0 - 0.34 * k))
+		b.mesh.scale = Vector3.ONE * b.k * (Vector3(1.0, 1.0 - 0.10 * k, 1.0 - 0.34 * k) if b.id == "i_escargot" else Vector3(1.0 - 0.12 * k, 1.0 + 0.55 * k, 1.0 - 0.52 * k))
 		if b.cache <= 0.0:
 			b.erase("cache")
-			b.mesh.scale = Vector3.ONE * SIZE
+			b.mesh.scale = Vector3.ONE * b.k
 			b.peur = 0.0
+	if b.ne < 1.0:
+		b.ne = minf(1.0, b.ne + delta * 2.5)       # il apparaît en douceur
+		b.node.scale = Vector3.ONE * smoothstep(0.0, 1.0, b.ne)
 	var pl := main.player
 	var d: float = b.at2.distance_to(pl.pos2())
+	_shine(b, d)
 	var calm := 0.55 if Effets.on("patience") or Settings.get_v("easy") else 1.0
 	if d < 2.9 and pl.speed > 2.5:
 		b.peur += delta * 3.2 * calm
@@ -238,6 +272,21 @@ func _move(b: Dictionary, delta: float) -> void:
 	b.node.rotation.y = b.yaw
 	i.pos = Vector3(b.at.x, pl.global_position.y if absf(b.at.y - pl.global_position.y) < 2.4 else b.at.y, b.at.z)
 	_name(b)
+
+
+func _shine(b: Dictionary, d: float) -> void:
+	## Un petit éclat de temps en temps, sur ceux que l'écorce ou l'herbe cachent.
+	if b.vie in ["fleur", "eau", "nuit"]:
+		return
+	var u := fmod(_t + b.s, GLINT) / 0.7
+	var on: bool = u < 1.0 and d > 1.6 and d < 15.0
+	var s: Sprite3D = b.star
+	if s.visible != on:
+		s.visible = on
+	if on:
+		var k := sin(u * PI)
+		s.modulate.a = k * 0.95
+		s.scale = Vector3.ONE * (0.55 + 0.75 * k)
 
 
 func _name(b: Dictionary) -> void:
@@ -279,7 +328,7 @@ func _wander(b: Dictionary) -> void:
 			var q: Vector2 = b.home.p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.2, 0.9)
 			if not main.walk.blocked(q, 0.12):
 				b.to = Vector3(q.x, main.world.data.height(q.x, q.y), q.y)
-				if b.vie == "sol":
+				if WAYS.get(b.id, "") == "bond":
 					b.hop = 1.0
 					if b.at2.distance_to(main.player.pos2()) < 7.0 and b.id == "i_grillon":
 						Son.play("tic", -20.0, 2.0)

@@ -10,10 +10,11 @@ const STEPS := [
 	[15, 500, "telescope", "Quinze pièces ! Une famille de mouettes est venue visiter. Elles ont tout regardé de travers."],
 	[30, 800, "terrarium", "Trente pièces ! Je commence à manquer d'étiquettes. Quel délicieux problème."],
 	[50, 1200, "tableau_ciel", "Cinquante pièces ! J'ai dû m'asseoir. Puis me relever, parce que j'étais assis sur un trilobite."],
-	[67, 3000, "aquarium", "Tout. Il ne manque plus rien. J'ai éteint les lumières et je suis resté là, à écouter. Merci."],
+	[83, 3000, "aquarium", "Tout. Il ne manque plus rien. J'ai éteint les lumières et je suis resté là, à écouter. Merci."],
 ]
 ## pièces exposées pour gagner le trophée de bronze, d'argent et d'or de chaque salle
-const TROPHIES := {"poisson": [8, 18, 31], "insecte": [6, 14, 24], "fossile": [4, 8, 12]}
+const TROPHIES := {"poisson": [8, 18, 31], "insecte": [6, 18, 40], "fossile": [4, 8, 12]}
+const PER_CASE := 10
 const METALS := ["bronze", "argent", "or"]
 const WATER := Rect2(-1.38, 0.92, 2.76, 1.16)      ## espace de nage dans le grand aquarium
 
@@ -37,9 +38,13 @@ static func count(kind: String) -> int:
 
 
 static func rank(kind: String) -> int:
-	## Trophée le plus haut déjà mérité : 0 (aucun) à 3 (or).
+	## Trophée le plus haut déjà mérité : 0 (aucun) à 3 (or). Ce qui est gagné le reste, même si la collection s'agrandit.
 	var n := count(kind)
-	return TROPHIES[kind].filter(func(t: int) -> bool: return n >= t).size()
+	var best: int = TROPHIES[kind].filter(func(t: int) -> bool: return n >= t).size()
+	for r in ([] if Jeu.guest() else [3, 2, 1]):
+		if (Jeu.state.get("trophees", {}) as Dictionary).has("trophee_%s_%d" % [kind, r]):
+			return maxi(best, r)
+	return best
 
 
 static func claim() -> Array:
@@ -196,8 +201,8 @@ func show_all(r: Interieur) -> void:
 				stands.append(t)
 	var bugs := members("insecte")
 	for k in bugs.size():
-		if has(bugs[k]) and k / 8 < cases.size():
-			_pin(bugs[k], cases[k / 8], k % 8)
+		if has(bugs[k]) and k / PER_CASE < cases.size():
+			_pin(bugs[k], cases[k / PER_CASE], k % PER_CASE)
 	var old := members("fossile").filter(func(id: String) -> bool: return not id in BONES)
 	for k in old.size():
 		if has(old[k]) and k < stands.size():
@@ -252,10 +257,10 @@ func _tank(t: Transform3D) -> void:
 
 
 func _pin(id: String, t: Transform3D, k: int) -> void:
-	## Huit insectes par vitrine, posés la tête vers le fond.
+	## Dix insectes par vitrine, posés la tête vers le fond.
 	var bb := Modeles.item(id).get_aabb()
-	var s := 0.27 / maxf(maxf(bb.size.x, bb.size.z), 0.05)
-	var at := t * Transform3D(Basis(Vector3.UP, PI), Vector3(-0.54 + (k % 4) * 0.36, 0.725 - bb.position.y * s, -0.15 + (k / 4) * 0.30))
+	var s := 0.25 / maxf(maxf(bb.size.x, bb.size.z), 0.05)
+	var at := t * Transform3D(Basis(Vector3.UP, PI), Vector3(-0.58 + (k % 5) * 0.29, 0.725 - bb.position.y * s, -0.15 + (k / 5) * 0.30))
 	_add(id, at, s)
 
 

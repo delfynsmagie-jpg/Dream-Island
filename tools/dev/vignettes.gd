@@ -76,7 +76,7 @@ var _plain := {}
 
 func _studio(m: Material) -> void:
 	## Lumière de studio : la même pour toutes les vignettes depuis le début, sans l'adoucissement du plein soleil en jeu.
-	if not m is ShaderMaterial or not ["objet", "cloth", "dessin"].any(func(n_: String) -> bool: return String(m.shader.resource_path).get_file().begins_with(n_)):
+	if not m is ShaderMaterial or not ["objet", "cloth", "dessin", "aile"].any(func(n_: String) -> bool: return String(m.shader.resource_path).get_file().begins_with(n_)):
 		return
 	var from: Shader = m.shader
 	if not _plain.has(from):
@@ -148,7 +148,9 @@ func _items(only := "") -> void:
 			node = mi
 		root.add_child(node)
 		var s := bb.size.length() * (0.94 if not it.mesh.begins_with("fleur_") else 0.98)
-		await _shoot("res://assets/icons/objets/%s.png" % id, s, bb.get_center(), Vector3(0.15, 0.55, 1.0))
+		# un objet penché vers l'appareil se cadre sur son vrai milieu, sinon la tête sort de l'image
+		var mid: Vector3 = node.transform * bb.get_center() if it.type == "insecte" else bb.get_center()
+		await _shoot("res://assets/icons/objets/%s.png" % id, s, mid, Vector3(0.15, 0.55, 1.0))
 
 
 func _furniture(only: String) -> void:

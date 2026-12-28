@@ -1641,6 +1641,16 @@ func t_fuites() -> void:
 	## Ce qui n'a pas d'ailes ne s'envole pas.
 	for id: String in ["i_escargot", "i_phasme", "i_mante", "i_sauterelle", "i_grillon"]:
 		check("%s ne s'envole pas" % id, Insectes.WAYS.has(id) and Db.items[id].type == "insecte")
+	# 0.14 : il y a toujours des insectes sur les troncs et par terre, en toute saison et à toute heure, même sous la pluie
+	for season: String in ["printemps", "ete", "automne", "hiver"]:
+		for h in 24:
+			for vie: String in ["tronc", "sol"]:
+				var l := Insectes.pool(vie, season, h + 0.5, "soleil")
+				if l.size() < 2:
+					check("%s, %d h : des insectes (%s)" % [season, h, vie], false)
+		check("%s : troncs et sol toujours habites" % season, range(24).all(func(h: int) -> bool: return Insectes.pool("tronc", season, h + 0.5, "soleil").size() >= 2 and Insectes.pool("sol", season, h + 0.5, "soleil").size() >= 2))
+		check("%s : quelqu'un reste sous la pluie" % season, range(24).all(func(h: int) -> bool: return not Insectes.pool("sol", season, h + 0.5, "pluie").is_empty() and not Insectes.pool("pluie", season, h + 0.5, "pluie").is_empty()))
+	check("par beau temps, pas d'escargot", Insectes.pool("pluie", "ete", 12.0, "soleil").is_empty())
 	for id: String in Insectes.WAYS:
 		check("%s existe" % id, Db.items.has(id))
 
@@ -1867,7 +1877,7 @@ func t_commerce() -> void:
 
 
 func t_musee() -> void:
-	check("67 pieces a exposer", Musee.members("poisson").size() + Musee.members("insecte").size() + Musee.members("fossile").size() == 67 and int(Musee.STEPS[-1][0]) == 67)
+	check("83 pieces a exposer", Musee.members("poisson").size() + Musee.members("insecte").size() + Musee.members("fossile").size() == 83 and int(Musee.STEPS[-1][0]) == 83)
 	for id: String in Musee.BONES:
 		check("os du Reveur : %s" % id, Db.items.has(id))
 	for s: Array in Musee.STEPS:

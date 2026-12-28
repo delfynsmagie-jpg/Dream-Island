@@ -221,6 +221,131 @@ def escargot():
     return ms
 
 
+def spot(x, z, r, c, L=1.0, h=0.030, w=0.040, l=0.056, zc=-0.012, y0=0.032):
+    """Tache posee sur la carapace d'un beetle()."""
+    k = max(0.04, 1 - (x / w) ** 2 - ((z - zc) / l) ** 2); m = Sp(r, r * 0.36, r, x, y0 + h * np.sqrt(k), z, 0, H(c), 9, 4); m.transform(S(L, L, L)); return m
+
+
+def longicorne(c="#33405F", c2="#232B42", dots=(), dot="#EFE3C0", rings=None, L=1.0, legs="#2a2430"):
+    """Corps etroit et antennes bien plus longues que lui."""
+    c, c2 = H(c), H(c2); ms = [Sp(0.028, 0.024, 0.066, 0, 0.030, -0.022, 0, c, 14, 9), Sp(0.021, 0.019, 0.020, 0, 0.030, 0.044, 0, c2, 11, 7), Sp(0.016, 0.015, 0.014, 0, 0.028, 0.068, 0, c2, 10, 6), Tu([(0, 0.0555, 0.030), (0, 0.0560, -0.02), (0, 0.042, -0.080)], 0.0014, 0, c * 0.55, 4, n=8)]
+    for x, z, r in dots:
+        for s in (1, -1): ms.append(spot(s * x, z, r, dot, 1.0, 0.024, 0.028, 0.066, -0.022, 0.030))
+    for s in (1, -1):
+        P = [(s * 0.010, 0.036, 0.078), (s * 0.052, 0.056, 0.120), (s * 0.104, 0.050, 0.086), (s * 0.122, 0.040, 0.004), (s * 0.104, 0.034, -0.070)]; ms.append(Tu(P, [0.0036, 0.0030, 0.0024, 0.0018], 0, c2, 5, n=18))
+        if rings:
+            Q = np.array(P)
+            for t in np.linspace(0.18, 0.9, 6): i = min(int(t * 4), 3); f = t * 4 - i; q = Q[i] * (1 - f) + Q[i + 1] * f; ms.append(Sp(0.0052, 0.0052, 0.0052, q[0], q[1] + 0.001, q[2], 0, H(rings), 6, 4))
+        ms.append(Sp(0.0052, 0.0058, 0.0050, s * 0.012, 0.034, 0.076, 0, H("#15131d"), 6, 5))
+        for k in range(3): z = 0.034 - k * 0.032; ms.append(Tu([(s * 0.018, 0.022, z), (s * 0.048, 0.034, z + 0.010 - k * 0.012), (s * 0.060, 0.001, z + 0.016 - k * 0.018)], [0.0038, 0.0018], 0, H(legs), 5, n=6))
+    for m in ms: m.transform(S(L, L, L))
+    return ms
+
+
+def cetoine():
+    ms = beetle("#4CB36A", "#2F8A5A", 1.02, legs="#235c3c") + [spot(s * x, z, r, "#F4F7E2") for s in (1, -1) for x, z, r in ((0.024, -0.030, 0.0050), (0.015, -0.048, 0.0042), (0.028, -0.008, 0.0040))]
+    ms.append(Sp(0.010, 0.004, 0.022, 0.014, 0.0605, 0.004, 0, H("#B8F0B0"), 8, 4)); return ms
+
+
+def charancon():
+    ms = beetle("#8CC152", "#6BA03F", 0.86, legs="#4c7a33"); ms += [Tu([(0, 0.022, 0.060), (0, 0.022, 0.088), (0, 0.008, 0.104)], [0.0090, 0.0062], 0, H("#6BA03F"), 8, n=8)]
+    for s in (1, -1): ms += [Sp(0.0052, 0.0052, 0.0052, s * 0.012, 0.030, 0.064, 0, H("#17151f"), 6, 5), Tu([(s * 0.005, 0.018, 0.088), (s * 0.026, 0.026, 0.094), (s * 0.034, 0.020, 0.108)], [0.0018, 0.0030], 0, H("#3f3a2a"), 4, n=6)]
+    ms += [spot(s * x, z, 0.0050, "#D9F09A", 0.86) for s in (1, -1) for x, z in ((0.014, 0.012), (0.022, -0.016), (0.012, -0.040))]; return ms
+
+
+def punaise():
+    c, d = H("#E2412F"), H("#251d28"); ms = [Sp(0.046, 0.017, 0.054, 0, 0.024, -0.008, 0, c, 18, 8), Sp(0.030, 0.014, 0.022, 0, 0.026, 0.040, 0, c, 12, 6), Sp(0.012, 0.010, 0.012, 0, 0.024, 0.064, 0, d, 9, 6)]
+    for x in (-0.030, -0.015, 0, 0.015, 0.030): w = 0.052 * np.sqrt(1 - (x / 0.046) ** 2); ms.append(Tu([(x * 0.6, 0.0385 - abs(x) * 0.12, 0.052 - abs(x) * 0.3), (x, 0.0418 - abs(x) * 0.16, 0.0), (x * 0.9, 0.034 - abs(x) * 0.18, -0.008 - w * 0.84)], 0.0030, 0, d, 5, n=9))
+    for s in (1, -1):
+        ms.append(Tu([(s * 0.006, 0.026, 0.072), (s * 0.026, 0.034, 0.092), (s * 0.036, 0.030, 0.108)], [0.0018, 0.0022], 0, d, 4, n=6))
+        for k in range(3): z = 0.034 - k * 0.030; ms.append(Tu([(s * 0.030, 0.018, z), (s * 0.056, 0.026, z + 0.008 - k * 0.010), (s * 0.066, 0.001, z + 0.014 - k * 0.016)], [0.0036, 0.0018], 0, d, 5, n=6))
+    return ms
+
+
+def repos(a, b, line, body, k=1.0, eye_=None):
+    """Papillon de nuit au repos : les ailes en toit, bien a plat contre l'ecorce."""
+    out = [Sp(0.016, 0.015, 0.052, 0, 0.016, -0.018, 0, H(body), 10, 7), Sp(0.020, 0.017, 0.022, 0, 0.020, 0.030, 0, H(body) * 1.08, 11, 7), Sp(0.011, 0.010, 0.010, 0, 0.020, 0.052, 0, H(body), 9, 6)]
+    P = [(0.004, 0.040), (0.032, 0.036), (0.066, -0.010), (0.092, -0.070), (0.080, -0.086), (0.040, -0.078), (0.006, -0.060)]; Q = [(0.020, -0.050), (0.060, -0.066), (0.066, -0.094), (0.040, -0.108), (0.012, -0.092)]
+    for s in (1, -1):
+        for pts, c1, y, sl in ((P, a, 0.026, 0.20), (Q, b, 0.016, 0.16)):
+            m = wing(pts, c1, line, s, 0.0, ()); m.mat = "objet"; m.uv2[:] = 0; m.v[:, 1] += y - np.abs(m.v[:, 0]) * sl; out.append(m)
+        for t0, t1 in (((0.024, 0.012), (0.074, -0.050)), ((0.014, -0.026), (0.062, -0.076))): out.append(Tu([(s * t0[0], 0.0285 - t0[0] * 0.20, t0[1]), (s * (t0[0] + t1[0]) * 0.52, 0.0285 - (t0[0] + t1[0]) * 0.10, (t0[1] + t1[1]) * 0.5 + 0.008), (s * t1[0], 0.0285 - t1[0] * 0.20, t1[1])], 0.0021, 0, H(line), 4, n=8))
+        if eye_: out += [Sp(0.0095, 0.0024, 0.0095, s * 0.047, 0.0190, -0.034, 0, H(eye_), 9, 4), Sp(0.0050, 0.0026, 0.0050, s * 0.047, 0.0200, -0.034, 0, H("#251d28"), 7, 4)]
+        out.append(Tu([(s * 0.005, 0.024, 0.058), (s * 0.026, 0.026, 0.078), (s * 0.046, 0.022, 0.078)], [0.0028, 0.0012], 0, H(line), 4, n=6))
+    for m in out: m.transform(S(k, k, k))
+    return out
+
+
+def gendarme():
+    c, d = H("#E8452E"), H("#1f1a24"); ms = [Sp(0.030, 0.015, 0.050, 0, 0.024, -0.010, 0, c, 14, 7), Sp(0.022, 0.013, 0.016, 0, 0.025, 0.038, 0, c, 11, 6), Sp(0.012, 0.010, 0.012, 0, 0.024, 0.058, 0, d, 9, 6), Sp(0.012, 0.0045, 0.010, 0, 0.0365, 0.040, 0, d, 9, 4), Sp(0.017, 0.006, 0.018, 0, 0.0318, -0.040, 0, d, 10, 5), Sp(0.009, 0.004, 0.010, 0, 0.0380, 0.016, 0, d, 8, 4)]
+    for s in (1, -1):
+        ms += [Sp(0.0072, 0.0034, 0.0076, s * 0.015, 0.0360, -0.008, 0, d, 9, 4), Tu([(s * 0.005, 0.026, 0.066), (s * 0.022, 0.036, 0.086), (s * 0.034, 0.030, 0.104)], [0.0019, 0.0024], 0, d, 4, n=6)]
+        for k in range(3): z = 0.034 - k * 0.028; ms.append(Tu([(s * 0.020, 0.020, z), (s * 0.046, 0.030, z + 0.010 - k * 0.012), (s * 0.058, 0.001, z + 0.016 - k * 0.018)], [0.0034, 0.0016], 0, d, 5, n=6))
+    return ms
+
+
+def fourmi():
+    c = H("#7A3B2A"); d = c * 0.7; ms = [Sp(0.021, 0.020, 0.028, 0, 0.040, -0.046, 0, c, 12, 8), Sp(0.0085, 0.0085, 0.008, 0, 0.034, -0.016, 0, d, 7, 5), Sp(0.012, 0.012, 0.019, 0, 0.036, 0.004, 0, c, 10, 6), Sp(0.017, 0.015, 0.017, 0, 0.042, 0.036, 0, c, 11, 7)]
+    for s in (1, -1):
+        ms += [Sp(0.0040, 0.0046, 0.0040, s * 0.012, 0.048, 0.044, 0, H("#15131d"), 6, 4), Tu([(s * 0.007, 0.050, 0.048), (s * 0.018, 0.068, 0.062), (s * 0.020, 0.056, 0.084)], [0.0019, 0.0016], 0, d, 4, n=8), Tu([(s * 0.007, 0.034, 0.050), (s * 0.010, 0.032, 0.062), (s * 0.002, 0.031, 0.068)], [0.0032, 0.0016], 0, d, 5, n=5)]
+        for k in range(3): z = 0.014 - k * 0.012; ms.append(Tu([(s * 0.008, 0.032, z), (s * 0.034, 0.050, z + 0.016 - k * 0.018), (s * 0.052, 0.001, z + 0.026 - k * 0.030)], [0.0032, 0.0015], 0, d, 5, n=7))
+    q = leaf(0.075, 0.022, T(0.0, 0.066, 0.052) @ Ry(-90) @ Rz(34), H("#8CCB5E")); ms += [q, Tu([(0, 0.044, 0.060), (0, 0.066, 0.052)], 0.0022, 0, H("#5E9A46"), 4, n=3)]; return ms
+
+
+def bousier():
+    ms = beetle("#3B4668", "#28304C", 0.82, legs="#1f2236"); r = np.random.default_rng(4); b = ellipsoid((0.050, 0.050, 0.050), (0, 0.050, 0.108), 16, 11, "objet", H("#8A5E3C")); b.v += r.uniform(-0.0014, 0.0014, b.v.shape); b.c[:, :3] *= r.uniform(0.86, 1.10, len(b.v))[:, None]; b.recompute_normals(); ms.append(z2(b))
+    for k in range(5): a = k * 1.3; ms.append(Tu([(np.cos(a) * 0.047, 0.050 + np.sin(a) * 0.030, 0.108 + np.sin(a * 2) * 0.030), (np.cos(a + 0.5) * 0.050, 0.056 + np.sin(a + 0.5) * 0.034, 0.110 + np.sin(a * 2 + 0.6) * 0.026)], 0.0026, 0, H("#C9A05E"), 4, n=3))
+    return ms
+
+
+def cloporte():
+    c = H("#7D8AA0"); ms = [Sp(0.018, 0.013, 0.012, 0, 0.018, 0.058, 0, c * 0.85, 10, 6)]
+    for i in range(8): z = 0.044 - i * 0.0135; w = 0.036 * np.sqrt(max(0.1, 1 - ((z + 0.004) / 0.070) ** 2)); ms.append(Sp(w, w * 0.74, 0.0105, 0, 0.010, z, 0, c * (1.12 if i % 2 else 0.94), 14, 7))
+    for s in (1, -1):
+        ms += [Tu([(s * 0.007, 0.020, 0.066), (s * 0.022, 0.026, 0.080), (s * 0.026, 0.016, 0.094)], [0.0020, 0.0013], 0, c * 0.6, 4, n=6), Sp(0.0036, 0.0036, 0.0036, s * 0.011, 0.025, 0.062, 0, H("#15131d"), 5, 4)]
+        for k in range(7): z = 0.040 - k * 0.0135; ms.append(Tu([(s * 0.026, 0.010, z), (s * 0.043, 0.008, z), (s * 0.047, 0.001, z + 0.003)], [0.0022, 0.0012], 0, c * 0.66, 4, n=4))
+    return ms
+
+
+def millepattes():
+    a, b = H("#C98A3E"), H("#7A4A2A"); ms = []; n = 17
+    P = np.array([(0.026 * np.sin(i / (n - 1) * 5.0), 0.020, 0.100 - i * 0.0128) for i in range(n)])
+    for i, (x, y, z) in enumerate(P):
+        k = 0.0165 * (1 - 0.45 * max(0, (i - 11) / 6)); ms.append(Sp(k, k * 0.92, 0.0084, x, y, z, 0, a if i % 2 else b, 10, 6))
+        if i:
+            for s in (1, -1): ms.append(Tu([(x + s * k * 0.8, y - 0.004, z), (x + s * (k + 0.012), y - 0.004, z + 0.002), (x + s * (k + 0.017), 0.001, z + 0.004)], [0.0021, 0.0011], 0, H("#E8B45E"), 4, n=4))
+    x, y, z = P[0]
+    for s in (1, -1): ms += [Sp(0.0040, 0.0046, 0.0040, x + s * 0.011, y + 0.007, z + 0.006, 0, H("#15131d"), 6, 4), Tu([(x + s * 0.006, y + 0.006, z + 0.008), (x + s * 0.016, y + 0.012, z + 0.026), (x + s * 0.024, y + 0.004, z + 0.034)], [0.0020, 0.0014], 0, b, 4, n=6)]
+    return ms
+
+
+def carabe():
+    c, d = H("#5B3FA8"), H("#33225F"); ms = [Sp(0.034, 0.024, 0.056, 0, 0.032, -0.022, 0, c, 16, 9), Sp(0.036, 0.013, 0.058, 0, 0.026, -0.022, 0, H("#B07CE8"), 16, 5), Sp(0.022, 0.018, 0.020, 0, 0.030, 0.040, 0, d, 12, 7), Sp(0.015, 0.013, 0.017, 0, 0.028, 0.066, 0, d, 10, 6)]
+    for x in (-0.020, -0.010, 0, 0.010, 0.020): ms.append(Tu([(x, 0.0545 - abs(x) * 0.32, 0.020), (x, 0.0570 - abs(x) * 0.34, -0.022), (x * 0.7, 0.043 - abs(x) * 0.2, -0.066)], 0.0014, 0, d, 4, n=7))
+    for s in (1, -1):
+        ms += [Sp(0.0046, 0.0050, 0.0046, s * 0.012, 0.034, 0.070, 0, H("#120f18"), 6, 4), Tu([(s * 0.008, 0.032, 0.078), (s * 0.030, 0.044, 0.102), (s * 0.050, 0.034, 0.112)], [0.0022, 0.0014], 0, d, 4, n=7), Tu([(s * 0.006, 0.026, 0.080), (s * 0.010, 0.026, 0.094), (s * 0.002, 0.025, 0.100)], [0.0034, 0.0014], 0, d, 5, n=5)]
+        for k in range(3): z = 0.034 - k * 0.034; ms.append(Tu([(s * 0.020, 0.022, z), (s * 0.054, 0.038, z + 0.012 - k * 0.016), (s * 0.072, 0.001, z + 0.020 - k * 0.026)], [0.0040, 0.0018], 0, d, 5, n=7))
+    return ms
+
+
+def boree():
+    c, d = H("#5E5A7A"), H("#3B3752"); ms = [Tu([(0, 0.044, 0.030), (0, 0.040, -0.020), (0, 0.030, -0.066)], [0.016, 0.017, 0.007], 0, c, 10, n=12), Sp(0.014, 0.014, 0.013, 0, 0.050, 0.044, 0, c, 10, 6), Tu([(0, 0.044, 0.052), (0, 0.026, 0.060), (0, 0.010, 0.060)], [0.0060, 0.0022], 0, H("#E0A94E"), 6, n=7)]
+    for i in range(4): ms.append(Sp(0.0165 - 0.0018 * i, 0.0165 - 0.0016 * i, 0.0030, 0, 0.041 - i * 0.0034, -0.006 - i * 0.014, 0, H("#B9C8F0"), 10, 5))
+    for s in (1, -1):
+        ms += [Sp(0.0052, 0.0058, 0.0050, s * 0.010, 0.054, 0.050, 0, H("#15131d"), 6, 5), Tu([(s * 0.005, 0.060, 0.050), (s * 0.024, 0.088, 0.070), (s * 0.040, 0.084, 0.108)], [0.0017, 0.0010], 0, d, 4, n=8)]
+        for k in range(3): z = 0.024 - k * 0.020; ms.append(Tu([(s * 0.010, 0.036, z), (s * (0.036 + 0.006 * k), 0.066 + 0.010 * (k == 2), z + 0.012 - k * 0.022), (s * (0.050 + 0.004 * k), 0.001, z + 0.020 - k * 0.034)], [0.0036, 0.0016], 0, H("#E0A94E"), 5, n=8))
+    return ms
+
+
+def perce_oreille():
+    c, d = H("#A85B32"), H("#6B3520"); ms = [Sp(0.017, 0.013, 0.020, 0, 0.022, 0.030, 0, d, 11, 6), Sp(0.015, 0.012, 0.014, 0, 0.022, 0.056, 0, c, 10, 6), Sp(0.019, 0.013, 0.018, 0, 0.024, 0.008, 0, H("#D9A05E"), 11, 6)]
+    for i in range(6): ms.append(Sp(0.0185 - 0.0010 * abs(i - 2), 0.0130, 0.0085, 0, 0.021, -0.012 - i * 0.0115, 0, c * (1.08 if i % 2 else 0.90), 11, 6))
+    for s in (1, -1):
+        ms += [Tu([(s * 0.008, 0.021, -0.078), (s * 0.022, 0.022, -0.096), (s * 0.018, 0.022, -0.116), (s * 0.002, 0.021, -0.128)], [0.0060, 0.0022], 0, H("#E0A94E"), 6, n=12), Tu([(s * 0.006, 0.026, 0.066), (s * 0.026, 0.036, 0.090), (s * 0.040, 0.030, 0.116)], [0.0019, 0.0011], 0, d, 4, n=8), Sp(0.0040, 0.0044, 0.0040, s * 0.012, 0.027, 0.060, 0, H("#15131d"), 6, 4)]
+        for k in range(3): z = 0.036 - k * 0.018; ms.append(Tu([(s * 0.014, 0.018, z), (s * 0.036, 0.026, z + 0.006 - k * 0.008), (s * 0.044, 0.001, z + 0.010 - k * 0.012)], [0.0030, 0.0015], 0, H("#E0A94E"), 5, n=6))
+    return ms
+
+
 # ---------------------------------------------------------------------------------- fossiles
 STONE_C, BONE = H("#B8A78E"), H("#F2E8D2")
 
@@ -361,6 +486,23 @@ BUG = {
  "mante": (mante, "Mante", "f", "fleur", [A_], [8, 18], 1, 100, "Elle prie. Personne ne sait pour quoi."),
  "phasme": (phasme, "Phasme", "m", "tronc", [E, A_], [0, 24], 2, 170, "Tu l'as déjà vu. Tu as cru que c'était une brindille."),
  "escargot": (escargot, "Escargot", "m", "pluie", TOUT, [0, 24], 0, 26, "Il arrive."),
+ # 0.14 : de quoi peupler les troncs et le sol en toute saison ; « pluie » : la pluie et la neige ne le derangent pas
+ "capricorne": (lambda: longicorne(rings="#E9D9A8"), "Capricorne", "m", "tronc", [P, E], [8, 20], 1, 75, "Ses antennes arrivent un quart d'heure avant lui."),
+ "rosalie": (lambda: longicorne("#8FB9DE", "#5F86B4", ((0.014, 0.014, 0.0072), (0.013, -0.018, 0.0092), (0.010, -0.054, 0.0066)), "#221c2b", "#221c2b", 1.06, "#4d6f9b"), "Rosalie", "f", "tronc", [E], [9, 18], 3, 540, "Bleu ciel à pois noirs. Elle a un rendez-vous important."),
+ "cetoine": (cetoine, "Cétoine dorée", "f", "tronc", [P, E, A_], [7, 19], 0, 28, "Un bijou qui a refusé d'être porté."),
+ "charancon": (charancon, "Charançon", "m", "tronc", TOUT, [0, 24], 0, 22, "Il a le nez dans tout, surtout dans les noisettes."),
+ "punaise": (punaise, "Punaise arlequin", "f", "tronc", [E, A_], [8, 20], 0, 26, "Habillée pour le carnaval, tous les jours."),
+ "sphinx": (lambda: repos("#B98A78", "#F09AB0", "#6E4A4A", "#9A6E60", 1.05, "#F5D9A8"), "Sphinx du chêne", "m", "tronc", [P, E, A_], [19, 6], 1, 110, "Il pose une énigme : où suis-je ? Sur l'écorce, juste devant toi."),
+ "phalene": (lambda: repos("#D9CDBE", "#EFE8DC", "#8C7C74", "#B3A294", 0.92), "Phalène d'hiver", "f", "tronc", [A_, Hv], [0, 24], 0, 24, "Elle sort quand les autres rentrent. Elle aime le calme.", True),
+ "coccinelle_neige": (lambda: beetle("#F2F6FF", "#7FA0D8", 0.92, legs="#5a6f9c") + [spot(s * x, z, 0.0078, "#6F95DB", 0.92) for s in (1, -1) for x, z in ((0.016, 0.018), (0.024, -0.010), (0.013, -0.038))], "Coccinelle des neiges", "f", "tronc", [Hv], [7, 20], 1, 80, "Elle compte les flocons sur son dos. Il y en a six.", True),
+ "gendarme": (gendarme, "Gendarme", "m", "sol", TOUT, [8, 19], 0, 18, "Il fait la circulation au pied des arbres. Personne ne l'écoute."),
+ "fourmi": (fourmi, "Fourmi", "f", "sol", [P, E, A_], [7, 20], 0, 14, "Pas le temps. Elle est déjà en retard d'une miette."),
+ "bousier": (bousier, "Bousier", "m", "sol", [P, E, A_], [8, 20], 1, 88, "Il pousse sa boule en regardant les étoiles. C'est un poète."),
+ "cloporte": (cloporte, "Cloporte", "m", "sol", TOUT, [0, 24], 0, 16, "Quand la journée est trop longue, il se roule en boule.", True),
+ "millepattes": (millepattes, "Mille-pattes", "m", "sol", TOUT, [18, 8], 1, 72, "Il n'en a que trente-deux. Il préfère qu'on ne compte pas.", True),
+ "carabe": (carabe, "Carabe violet", "m", "sol", [A_, Hv], [17, 9], 2, 190, "Un morceau de nuit qui marche vite.", True),
+ "boree": (boree, "Borée des neiges", "f", "sol", [Hv], [8, 18], 1, 84, "Elle saute sur la neige sans laisser de trace. Elle en est fière.", True),
+ "perce_oreille": (perce_oreille, "Perce-oreille", "m", "sol", [E, A_], [19, 6], 0, 22, "Il n'a jamais percé la moindre oreille. C'est une rumeur."),
 }
 BONES = {
  "ammonite": (ammonite, "Ammonite", "f", 0, 90, "Elle s'est enroulée pour se protéger du temps. Ça a marché."),
@@ -381,7 +523,7 @@ BONES = {
 def fiches():
     out = {}
     for i, (k, v) in enumerate(FISH.items()): out["p_" + k] = dict(nom=v[1], genre=v[2], type="poisson", glb="faune", mesh="p_" + k, eaux=v[3], saisons=v[4], heures=v[5], meteo=v[6], taille_cm=v[7], rarete=v[8], valeur=v[9], ombre=v[10], desc=v[11], n=i + 1)
-    for i, (k, v) in enumerate(BUG.items()): out["i_" + k] = dict(nom=v[1], genre=v[2], type="insecte", glb="faune", mesh="i_" + k, vie=v[3], saisons=v[4], heures=v[5], rarete=v[6], valeur=v[7], desc=v[8], n=i + 1)
+    for i, (k, v) in enumerate(BUG.items()): out["i_" + k] = dict(nom=v[1], genre=v[2], type="insecte", glb="faune", mesh="i_" + k, vie=v[3], saisons=v[4], heures=v[5], rarete=v[6], valeur=v[7], desc=v[8], n=i + 1, **({"pluie": 1} if len(v) > 9 else {}))
     for i, (k, v) in enumerate(BONES.items()): out["f_" + k] = dict(nom=v[1], genre=v[2], type="fossile", glb="faune", mesh="f_" + k, rarete=v[3], valeur=v[4], desc=v[5], n=i + 1)
     json.dump(out, open(os.path.join(DATA, "faune.json"), "w"), ensure_ascii=False, indent=1); print("fiches", len(FISH), len(BUG), len(BONES))
 
