@@ -82,7 +82,7 @@ func _studio(m: Material) -> void:
 	if not _plain.has(from):
 		var code := from.code
 		for t in 4:
-			for file: String in ["soft_light", "objet", "objet_lot", "voir_joueur", "dessin", "face"]:
+			for file: String in ["soft_light", "objet", "objet_lot", "efface", "dessin", "face"]:
 				code = code.replace("#include \"res://shaders/%s.gdshaderinc\"" % file, FileAccess.get_file_as_string("res://shaders/%s.gdshaderinc" % file))
 		var a := code.find("vec3 epaule(")
 		var b := code.find("\n}\n", a)
