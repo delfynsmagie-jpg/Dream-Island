@@ -8,6 +8,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **La lumière de minuit.** Chaque nuit du jeu, de minuit à 4 h, une lumière brille quelque part sur l'île. Entre dedans : un vaisseau t'aspire et te dépose dans une grande cage. Pendant trois minutes, des vagues d'ombres arrivent, et tu les fais éclater en étoiles avec ta baguette. À la fin, tu échanges tes points contre des piécettes sur place, puis tu rentres au village.
 - **Le panneau des événements**, près de la mairie : la course, la lumière, les fêtes, les marchands de passage, avec l'heure de chacun et « Voir sur la carte ». Tu le poses où tu veux.
 - **Faim et soif.** Deux petites barres descendent pendant que tu joues. Un fruit, un plat, une gorgée à la rivière ou au puits, et ça repart. Si une barre est vide, tu marches moins vite, rien de plus : tu ne perds jamais rien. On peut les couper dans les Réglages.
+- **Plus de rond transparent.** Quand tu passes derrière une maison, un arbre, un meuble ou une décoration, tu es vraiment derrière : rien ne s'ouvre plus autour de toi. Près des toits, la caméra passe simplement au-dessus.
 - **Trois nouveaux chapitres de quêtes** (un petit creux, la lumière de minuit, la Piste Étincelle), neuf succès, et des quêtes de niveau et du jour qui vont avec.
 - Tout marche aussi dans une partie privée : chacun a ses barres, ses points et sa cage.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.

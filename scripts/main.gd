@@ -184,7 +184,6 @@ func _build() -> void:
 	world.add_child(nature)
 	nature.build(world, walk, inter)
 	batiments = Batiments.new()
-	batiments.viewer = player
 	world.add_child(batiments)
 	batiments.setup(world, walk, inter, lights)
 	outside = Poses.new()
@@ -212,6 +211,7 @@ func _build() -> void:
 	mark.call("nature et aubin")
 	voile.loading(0.44, "On ouvre les boutiques…")
 	cam = CameraRig.new()
+	cam.roofs = batiments.along
 	cam.walk = walk
 	cam.target = player
 	cam.crowd = _crowd
@@ -492,9 +492,9 @@ func _warm_up() -> void:
 	for v in views:
 		cam.set_shot(v[0], v[1], 60.0)
 		cam.shot_now()
-		outside.lots.clear_all(true)       # les meubles percés, puis pleins : les deux matières sont prêtes
+		outside.lots.warm(true)          # la matière qui s'efface, puis la matière pleine : les deux sont prêtes
 		await _frames(1)
-		outside.lots.clear_all(false)
+		outside.lots.warm(false)
 		await _frames(1)
 	outside.set_process(true)
 	meteo.warm = false
@@ -509,7 +509,7 @@ func _warm_up() -> void:
 	cam.shot_now()
 	room.poses.set_process(false)
 	await _frames(2)
-	room.poses.lots.clear_all(true)
+	room.poses.lots.warm(true)
 	await _frames(1)
 	day.indoor = false
 	_drop_room()

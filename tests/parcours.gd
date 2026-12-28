@@ -1491,7 +1491,7 @@ func view(at: Vector2, yaw: float, dist := 13.0, pitch := 0.42) -> void:
 
 
 func e_meubles() -> void:
-	## Un grand meuble entre la caméra et le joueur, ou collé à la caméra : il laisse voir à travers, et redevient plein après.
+	## Un grand meuble entre la caméra et le joueur reste plein : on passe derrière. Collé à l'objectif, il s'efface en entier.
 	var poses: Poses = main.outside
 	var seen := {}
 	for id: String in poses.store.keys():
@@ -1502,20 +1502,31 @@ func e_meubles() -> void:
 		for a in 8:
 			var d := Vector2.from_angle(a * TAU / 8.0)
 			var at := Vector2(p.x, p.z) - d * 1.5
-			if main.walk.blocked(at, 0.3) or main.batiments.nodes.values().any(func(b: Dictionary) -> bool: return b.has("size") and Vector2(b.at.x, b.at.z).distance_to(at) < 7.0):
+			if main.walk.blocked(at, 0.3) or main.batiments.nodes.values().any(func(b: Dictionary) -> bool: return b.has("masse") and Vector2(b.at.x, b.at.z).distance_to(at) < 7.0):
 				continue
 			seen[p.i] = true
 			await view(at, atan2(d.x, d.y), 6.0, 0.16)
 			var lot: Lots.Lot = poses._e[id].lot
-			await check("%s devant le joueur : on voit a travers" % p.i, not lot.tall or lot.node.material_override == lot.clear)
+			await check("%s devant le joueur : plein" % p.i, lot.node.material_override == lot.base)
 			await shot("devant_" + p.i)
-			await view(at, atan2(d.x, d.y) + PI, 6.0, 0.6)
-			var eye := main.cam.cam.global_position
-			var back := Vector2(eye.x, eye.z) - at           # une maison toute proche a pu repousser la caméra de l'autre côté
-			if lot.half.length() < 1.6 and back.normalized().dot(d) < -0.5 and back.length() > 3.0:      # sous une pergola, on est à la fois devant et derrière
-				await check("%s derriere le joueur : plein (camera a %.1f m, cap %.2f, meuble de %.1f m, %d pareils)" % [p.i, back.length(), back.normalized().dot(d), lot.half.length(), lot.list.size()], lot.node.material_override == lot.base)
 			break
 	await check("des grands meubles ont ete essayes (%d)" % seen.size(), seen.size() >= 5)
+	# derrière chaque bâtiment, la caméra passe au-dessus du toit : ni dedans, ni le nez contre lui
+	var n := 0
+	for id: String in main.batiments.nodes:
+		var r: Dictionary = main.batiments.nodes[id]
+		if r.get("masse", {}).is_empty() or n >= 8:
+			continue
+		var back := Batiments.local2(Vector2(r.at.x, r.at.z), r.yaw, 0.0, -Batiments.half_of(r.b).y - 0.8)
+		if main.walk.blocked(back, 0.3) or main.data.height(back.x, back.y) < 0.1:
+			continue
+		n += 1
+		await view(back, r.yaw, CameraRig.WALK)
+		await pause(0.8)
+		var e := main.cam.cam.global_position
+		await check("derriere %s : la camera n'est pas dedans" % r.b, not Batiments.holds(r.masse, e))
+		await shot("derriere_" + String(r.b))
+	await check("des batiments ont ete contournes (%d)" % n, n >= 4)
 
 
 func e_foule() -> void:

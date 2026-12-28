@@ -9,14 +9,16 @@ uniform float enveloppe = 0.26;
 varying vec3 v_lueur;
 varying float v_glow;
 #ifdef TRAVERSANT
-#include "res://shaders/voir_joueur.gdshaderinc"
-uniform float passage = 0.0;        // 1 = grand meuble : il s'ouvre aussi quand il cache le joueur
+#include "res://shaders/efface.gdshaderinc"
+uniform vec4 parti = vec4(0.0);     // le meuble colle a la camera : ou il est, et combien il s'est efface (0 a 1)
 varying vec3 wpos;
+varying float voile;
 #endif
 
 void vertex() {
 #ifdef TRAVERSANT
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	voile = distance(MODEL_MATRIX[3].xyz, parti.xyz) < 0.02 ? parti.w * 1.1 : 0.0;
 #endif
 	int k = int(UV2.x + 0.5);
 	float n = k == 1 ? INSTANCE_CUSTOM.x : (k == 2 ? INSTANCE_CUSTOM.y : INSTANCE_CUSTOM.z);
@@ -34,11 +36,6 @@ void vertex() {
 
 void fragment() {
 #ifdef TRAVERSANT
-	// ce qui colle a la camera s'efface, quel que soit le meuble
-	float voile = smoothstep(2.0, 1.25, distance(wpos, CAMERA_POSITION_WORLD)) * 1.1;
-	if (passage > 0.5) {
-		voile = max(voile, see_through(wpos, CAMERA_POSITION_WORLD, 0.62));
-	}
 	if (!IN_SHADOW_PASS && voile > decoupe(wpos)) {
 		discard;
 	}

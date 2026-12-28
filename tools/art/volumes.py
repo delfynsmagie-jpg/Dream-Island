@@ -1,4 +1,4 @@
-"""Volume de chaque batiment, tranche par tranche : le jeu sait ainsi s'il cache vraiment le personnage.
+"""Volume de chaque batiment, tranche par tranche : la camera sait ainsi ou passer pour ne jamais se retrouver dedans.
 Ecrit data/volumes.json : { batiment : [[rayons], ...] } ; une tranche tous les 30 cm depuis le sol, 16 rayons en centimetres
 (direction k : angle k / 16 de tour, x = cos, z = sin). Usage : python tools/art/volumes.py"""
 import json, os, sys
@@ -34,13 +34,26 @@ def slices(V, F):
     return out
 
 
+def ensemble(*l):
+    """Plusieurs modeles poses au meme endroit."""
+    V, F, n = [], [], 0
+    for v, f in l: V.append(v); F.append(f + n); n += len(v)
+    return np.concatenate(V), np.concatenate(F)
+
+
 def main():
-    pts = json.load(open(os.path.join(ROOT, "data/batiments_points.json"))); out = {}
+    pts = json.load(open(os.path.join(ROOT, "data/batiments_points.json"))); out = {}; glb = lambda n: meshes(os.path.join(ROOT, "assets/models/%s.glb" % n))
     for b in pts:
-        if b in ("tente", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene") or pts[b].get("ouvert"): continue
-        path = os.path.join(ROOT, "assets/models/%s.glb" % ("maison" if b == "maison" else "bat_" + b))
-        V, F = meshes(path)[b]; out[b] = slices(V, F)
-        print("%-16s %2d tranches, rayon %.2f au sol, %.2f au plus large" % (b, len(out[b]), max(out[b][2]) / 100, max(map(max, out[b])) / 100))
+        if b in ("tente", "chantier", "grande_roue", "fontaine_etoile"): continue
+        m = glb("maison" if b == "maison" else "bat_" + b); out[b] = slices(*(ensemble(m["grotte"], m["grotte_roche"]) if b == "grotte" else m[b]))
+        if pts[b].get("ouvert"): out[b] = [[0] * K if y * PAS < 2.1 else l for y, l in enumerate(out[b])]      # ouvert a tous les vents : seul son toit compte
+    # la maison du joueur, a chaque agrandissement ; et le paquebot a quai
+    m, plus = glb("maison")["maison"], glb("maison_plus")
+    for n in range(2, 20):
+        if "plus%d" % n not in plus: break
+        m = ensemble(m, plus["plus%d" % n]); out["maison_%d" % n] = slices(*m)
+    out["paquebot"] = slices(*glb("ville_decor")["paquebot"])
+    for b, l in out.items(): print("%-16s %2d tranches, rayon %.2f au sol, %.2f au plus large" % (b, len(l), max(l[2]) / 100, max(map(max, l)) / 100))
     json.dump(out, open(os.path.join(ROOT, "data/volumes.json"), "w"), separators=(",", ":"))
 
 

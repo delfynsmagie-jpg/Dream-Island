@@ -1,12 +1,16 @@
 class_name CameraRig
 extends Node3D
 ## Caméra qui suit le joueur : rotation, plans de dialogue et d'essayage. Elle garde toujours la même distance ; le zoom ne sert
-## qu'en mode photo et en mode construction.
+## qu'en mode photo et en mode construction. Rien ne s'ouvre devant elle : derrière une maison ou un arbre, le personnage est caché.
+## C'est elle qui se redresse pour passer au-dessus des toits, au lieu de se retrouver dans les murs.
 
 const PITCH_MIN := 0.10
 const PITCH_MAX := 1.12
 const WALK := 7.6                    ## distance du personnage en promenade, toujours la même
 const DIST_MIN := 3.4                ## en mode construction, au plus près
+const ABOVE := 1.13                  ## derrière un bâtiment, elle passe au-dessus du toit, sans regarder tout droit vers le bas
+const AHEAD := 3.3                   ## mètres de vide qu'il lui faut devant elle : un toit ne remplit jamais l'image
+const LEAST := 0.50                  ## contre un immeuble trop haut pour elle, au plus près : part de sa distance normale
 const IN_DIST := 3.9                 ## dans une pièce : distance du personnage, pour une petite pièce et un écran large
 
 var cam: Camera3D
@@ -25,6 +29,7 @@ var pilot := Callable()             ## une course, une grande cage : elles tienn
 var photo := false                  ## mode photo : on peut se baisser, s'approcher et tourner bien plus librement
 
 var crowd := func() -> Array: return []      ## tous les personnages affichés, fournis par le jeu
+var roofs := Callable()              ## (d'où, vers où, largeur) -> bâtiments que le regard frôle, fournis par le jeu (Batiments.along)
 
 var far := 0.0                      ## distance dégagée trouvée par far_side()
 var _stage := {}                    ## scène filmée par un plan imposé : {pos, faces, cast}
@@ -38,6 +43,8 @@ var _k := 0.0
 var _fov := 42.0
 var _lift := 0.0                    ## la caméra se redresse quand une falaise ou une butte cache le joueur
 var _near := 1.0                    ## et s'approche si se redresser ne suffit pas
+var _roof := [0.0, 1.0]             ## la même chose pour les toits : [redressement, part de la distance], recherché quelques fois par seconde
+var _roof_in := 0
 
 
 func _ready() -> void:
@@ -330,12 +337,77 @@ func _see_over(delta: float) -> void:
 			part = _free_part(_pitch + need, _dist)
 		if part < 1.0 and not free:          # en construction, on garde toujours la même distance
 			close = clampf(part - 0.04, 0.24, 1.0)
+	if delta >= 1.0 or _roof_in <= 0:
+		_over_roofs(need)
+		_roof_in = 4
+	_roof_in -= 1
+	need = maxf(need, _roof[0])
+	close = minf(close, _roof[1])
 	if delta >= 1.0:
 		_lift = need
 		_near = close
 		return
-	_lift = lerpf(_lift, need, 1.0 - exp(-delta * (7.0 if need > _lift else 2.2)))
-	_near = lerpf(_near, close, 1.0 - exp(-delta * (7.0 if close < _near else 2.2)))
+	# elle monte vite, sans jamais basculer d'un coup, et redescend lentement : entre deux maisons, elle reste en l'air
+	_lift = move_toward(_lift, lerpf(_lift, need, 1.0 - exp(-delta * (7.0 if need > _lift else 1.5))), delta * 2.6)
+	_near = move_toward(_near, lerpf(_near, close, 1.0 - exp(-delta * (7.0 if close < _near else 1.5))), delta * 1.6)
+
+
+func _over_roofs(least: float) -> void:
+	## Le plus petit redressement qui sort la caméra des bâtiments et laisse un peu de vide devant elle. Le personnage, lui, reste caché
+	## s'il est derrière. Contre un immeuble trop haut, elle reste du côté du joueur, contre le mur, et regarde de plus en plus d'en haut.
+	_roof = [0.0, 1.0]
+	if not roofs.is_valid() or indoor or airy or photo:
+		return
+	var list: Array = roofs.call(_focus, _focus + Vector3(sin(_yaw), 0, cos(_yaw)) * _dist, 1.4)
+	if list.is_empty():
+		return
+	var from := _pitch + least
+	if _clear_of(list, from, 1.0, AHEAD):
+		return
+	var p := from
+	while p < ABOVE:
+		p = minf(p + 0.08, ABOVE)
+		if _clear_of(list, p, 1.0, AHEAD):
+			_roof[0] = _finest(list, p - 0.08, p, 1.0, AHEAD) - _pitch
+			return
+	# tout contre un toit qu'elle survole, il peut rester sous elle ; en construction, on vise de haut et la distance ne change jamais
+	if free or _clear_of(list, p, 1.0, 1.2):
+		_roof[0] = p - _pitch
+		return
+	# trop haut pour elle : tout le regard doit passer devant le mur. Un peu plus d'en haut, un peu plus près, jamais l'un sans l'autre
+	while true:
+		var k := 1.0
+		while k >= LEAST:
+			if _clear_of(list, p, k, _dist * k - 1.1):
+				_roof = [p - _pitch, k]
+				return
+			k -= 0.07
+		if p >= 1.42:
+			break
+		p = minf(p + 0.06, 1.42)
+	_roof = [p - _pitch, LEAST]
+
+
+func _finest(list: Array, low: float, high: float, k: float, ahead: float) -> float:
+	## Entre un angle qui bute et un angle dégagé, la limite au degré près : la caméra glisse au lieu d'avancer par crans.
+	for i in 3:
+		var mid := (low + high) * 0.5
+		if _clear_of(list, mid, k, ahead):
+			high = mid
+		else:
+			low = mid
+	return high
+
+
+func _clear_of(list: Array, p: float, k: float, ahead: float) -> bool:
+	## À cet angle, la caméra est-elle hors des bâtiments, avec « ahead » mètres de vide devant elle ?
+	var dir := Vector3(sin(_yaw) * cos(p), sin(p), cos(_yaw) * cos(p))
+	for i in 8:
+		var q := _focus + dir * (_dist * k - ahead * i / 7.0)
+		for s: Dictionary in list:
+			if Batiments.holds(s, q, 0.8 if i < 3 else 0.35, 0.5):
+				return false
+	return true
 
 
 func _place(delta: float) -> void:

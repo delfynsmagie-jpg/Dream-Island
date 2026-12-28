@@ -12,8 +12,7 @@ var world: IslandWorld
 var walk: WalkMap
 var inter: Interactions
 var lights: Lumieres
-var viewer: Node3D                   ## le joueur : un bâtiment s'efface quand il le cache
-var nodes := {}                      ## numéro -> {node, mat, at, size, fade, …}
+var nodes := {}                      ## numéro -> {node, mat, at, masse, …}
 var mates := Callable()              ## obstacles qui suivent la maison (sa boîte aux lettres)
 var tents := {}                      ## tentes des visiteurs : habitant -> {…}
 var door := Vector2.ZERO             ## seuil de la maison du joueur
@@ -67,12 +66,9 @@ static func colors(b: String, v: int) -> Array[Color]:
 	return [Color(c[0]), Color(c[1]), Color(c[2])]
 
 
-static func material(b: String, v: int, through := true) -> ShaderMaterial:
+static func material(b: String, v: int) -> ShaderMaterial:
 	var c := colors(b, v)
-	var m := Modeles.objet({"teinte_a": c[0], "teinte_b": c[1], "teinte_c": c[2], "lueur": Color("#ffcf7a")})
-	if through:
-		m.shader = preload("res://shaders/objet_traversant.gdshader")
-	return m
+	return Modeles.objet({"teinte_a": c[0], "teinte_b": c[1], "teinte_c": c[2], "lueur": Color("#ffcf7a")})
 
 
 func level_y(b: String, c: Vector2, yaw: float) -> float:
@@ -126,7 +122,7 @@ func put(id: String) -> void:
 	root.rotation.y = yaw
 	add_child(root)
 	var pts: Dictionary = Db.points[b]
-	var r := {"node": root, "b": b, "at": root.position, "yaw": yaw, "size": Vector3(hf.x + 0.6, float(pts.haut) * 0.62, hf.y + 0.7), "fade": 0.0, "shapes": [], "acts": [], "floors": [], "lights": [], "work": work}
+	var r := {"node": root, "b": b, "at": root.position, "yaw": yaw, "shapes": [], "acts": [], "floors": [], "lights": [], "work": work}
 	nodes[id] = r
 	if work:
 		r["mat"] = Modeles.tinted_building("chantier", 0)
@@ -136,6 +132,7 @@ func put(id: String) -> void:
 		r.acts.append(inter.add(i))
 		return
 	r["mat"] = material(b, int(o.get("v", 0)))
+	r["masse"] = solid(b if b != "maison" else house_volume(int(Jeu.monde.maison.niveau)), root.position, yaw)
 	if b == "maison":
 		_house(id, o, r, c, yaw)
 	else:
@@ -389,8 +386,6 @@ func put_tent(who: String, c: Vector2, r_deg: float, v := 0) -> void:
 	root.rotation.y = yaw
 	add_child(root)
 	var mat := Modeles.tinted_building("tente", v)
-	mat.shader = preload("res://shaders/objet_traversant.gdshader")
-	mat.set_shader_parameter("couloir", 0.8)
 	_mesh(root, "bat_tente", "tente", mat)
 	var r := {"node": root, "b": "tente", "at": root.position, "yaw": yaw, "mat": mat, "shapes": [walk.add_box(c.x, c.y, 1.15, 1.0, yaw)], "acts": [], "floors": [], "lights": ["t" + who], "work": false, "place": [snappedf(c.x, 0.01), snappedf(c.y, 0.01), r_deg]}
 	lights.put("t" + who, root.global_transform * Vector3(0, 0.8, 0.7), Color("#ffd9a0"), 1.0, 3.6)
@@ -532,63 +527,78 @@ func suggest(b: String, around: Vector2, r: float) -> Vector2:
 
 # --- animation ----------------------------------------------------------------------------------------
 
-static func hides(center: Vector3, size: Vector3, eye: Vector3, who: Vector3, whole := false) -> float:
-	## 0 à 1 : le bâtiment est-il entre la caméra et le joueur ? (volume arrondi, chapeau compris)
-	var mid := center + Vector3(0, size.y * 0.61, 0)
-	var a := (eye - mid) / size
-	var b := (who + Vector3(0, 0.7, 0) - mid) / size
-	var to := b - a
-	# le dernier mètre avant le joueur ne compte pas : longer un mur ne le fait pas disparaître
-	var stop := maxf(1.0 - 1.0 / maxf(eye.distance_to(who), 1.0), 0.0) if not whole else 1.0
-	var t := clampf(-a.dot(to) / maxf(to.length_squared(), 0.001), 0.0, stop)
-	return smoothstep(1.0, 0.86, (a + to * t).length())
-
-
 static var _volumes := {}
 
 
-static func veiled(b: String, at: Vector3, yaw: float, eye: Vector3, who: Vector3) -> bool:
-	## Ce bâtiment cache-t-il vraiment un morceau du personnage ? Cinq regards partent de lui vers la caméra, à travers le volume du
-	## modèle (data/volumes.json, mesuré par tools/art/volumes.py : une tranche tous les 30 cm, 16 rayons).
+static func volume_of(b: String) -> Array:
+	## La forme d'un bâtiment, mesurée sur son modèle par tools/art/volumes.py : une tranche tous les 30 cm, 16 rayons en centimètres.
 	if _volumes.is_empty():
 		_volumes = Db.read_json("res://data/volumes.json")
-	var vol: Array = _volumes.get(b, [])
+	return _volumes.get(b, [])
+
+
+static func house_volume(level: int) -> String:
+	## La maison du joueur s'agrandit : chaque niveau a son volume.
+	return "maison_%d" % level if level > 1 and not volume_of("maison_%d" % level).is_empty() else "maison"
+
+
+static func solid(b: String, at: Vector3, yaw: float) -> Dictionary:
+	## De quoi demander « ce point est-il dans ce bâtiment ? » (voir holds). Vide s'il n'a pas de volume connu.
+	var vol := volume_of(b)
 	if vol.is_empty():
-		return true
-	var c := cos(yaw)
-	var s := sin(yaw)
-	var out := Vector2(eye.x - who.x, eye.z - who.z).normalized()
-	var side := Vector3(-out.y, 0, out.x) * 0.40
-	for k in 5:
-		var from: Vector3 = who + [Vector3(0, 1.15, 0), Vector3(0, 0.65, 0), Vector3(0, 0.18, 0), Vector3(0, 0.65, 0) + side, Vector3(0, 0.65, 0) - side][k] - at
-		var way := eye - at - from
-		var l := way.length()
-		way /= maxf(l, 0.001)
-		var t := 0.30
-		while t < l - 0.3:
-			var p := from + way * t
-			t += 0.24
-			var row := int(p.y / 0.30)
-			if p.y < 0.0 or row >= vol.size():
-				if way.y > 0.0 and row >= vol.size():
-					break                    # au-dessus du toit, et on monte encore
-				continue
-			var x := p.x * c - p.z * s
-			var z := p.x * s + p.z * c
-			var r2 := x * x + z * z
-			if r2 > 60.0:
-				continue
-			var a := fposmod(atan2(z, x) / TAU * 16.0, 16.0)
-			var i := int(a)
-			var r := lerpf(float(vol[row][i % 16]), float(vol[row][(i + 1) % 16]), a - i) * 0.01
-			if r2 < r * r:
-				return true
-	return false
+		return {}
+	var wide := 0.0
+	for row: Array in vol:
+		for r in row:
+			wide = maxf(wide, float(r) * 0.01)
+	return {"vol": vol, "at": at, "cos": cos(yaw), "sin": sin(yaw), "large": wide}
+
+
+static func holds(s: Dictionary, p: Vector3, wide := 0.0, up := 0.0) -> bool:
+	## Ce point est-il dans le bâtiment, à moins de « wide » de ses murs, ou à moins de « up » au-dessus de son toit ?
+	var o: Vector3 = p - s.at
+	var row := int((o.y - up) / 0.30)
+	var vol: Array = s.vol
+	if row >= vol.size() or o.y < -0.5:
+		return false
+	var x: float = o.x * s.cos - o.z * s.sin
+	var z: float = o.x * s.sin + o.z * s.cos
+	var r2 := x * x + z * z
+	if r2 > pow(float(s.large) + wide, 2.0):
+		return false
+	var a := fposmod(atan2(z, x) / TAU * 16.0, 16.0)
+	var i := int(a)
+	var line: Array = vol[maxi(row, 0)]
+	return r2 < pow(lerpf(float(line[i % 16]), float(line[(i + 1) % 16]), a - i) * 0.01 + wide, 2.0)
+
+
+var others: Array[Dictionary] = []       ## d'autres grandes choses que la caméra doit éviter : le paquebot à quai…
+
+
+func along(from: Vector3, to: Vector3, wide: float) -> Array:
+	## Les bâtiments que le regard frôle entre ces deux points. Aucun ne s'ouvre pour montrer le joueur : c'est la caméra qui passe
+	## par-dessus (CameraRig._over_roofs).
+	var out := []
+	var o := Vector2(from.x, from.z)
+	var d := Vector2(to.x, to.z) - o
+	var l2 := maxf(d.length_squared(), 0.01)
+	for r: Dictionary in nodes.values():
+		var s: Dictionary = r.get("masse", {})
+		if not s.is_empty() and _near_way(s, o, d, l2, wide):
+			out.append(s)
+	for s: Dictionary in others:
+		if _near_way(s, o, d, l2, wide):
+			out.append(s)
+	return out
+
+
+static func _near_way(s: Dictionary, o: Vector2, d: Vector2, l2: float, wide: float) -> bool:
+	var c := Vector2(s.at.x, s.at.z) - o
+	return (c - d * clampf(c.dot(d) / l2, 0.0, 1.0)).length_squared() < pow(float(s.large) + wide, 2.0)
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	var cam := get_viewport().get_camera_3d()
 	for id in nodes:
 		var r: Dictionary = nodes[id]
 		if r.has("helice"):
@@ -598,96 +608,8 @@ func _process(delta: float) -> void:
 			h[1].rotation.z = -fposmod(Clock.hour, 1.0) * TAU
 		if r.has("train"):
 			_train(r)
-		if cam == null or viewer == null or r.work or not r.has("size"):
-			continue
-		var want := hides(r.at, r.size, cam.global_position, viewer.global_position) if viewer.visible and viewer.global_position.distance_squared_to(r.at) < 900.0 else 0.0
-		if want < 1.0 and viewer.visible:
-			# la caméra colle au bâtiment : il remplirait l'écran, il s'efface d'un bloc
-			var e: Vector3 = (cam.global_position - r.at - Vector3(0, r.size.y * 0.61, 0)) / (r.size + Vector3(3.4, 2.9, 3.4))
-			want = maxf(want, smoothstep(1.06, 0.94, e.length()))
-		# entier ou effacé, jamais à moitié : un bâtiment immobile en lambeaux serait bien laid
-		want = 1.0 if want > (0.35 if r.fade > 0.5 else 0.65) else 0.0
-		var v := move_toward(float(r.fade), want, delta * 3.5)
-		# collé derrière un mur, le joueur le voit s'ouvrir autour de lui ; à côté, le mur et le toit restent entiers
-		var beside := hides(r.at, r.size * 1.22, cam.global_position, viewer.global_position, true)
-		if beside > 0.0 and (Engine.get_process_frames() + int(r.get_or_add("tour", absi(hash(id)) % 3))) % 3 == 0 or not r.has("cache"):
-			r["cache"] = beside > 0.0 and veiled(r.b, r.at, r.yaw, cam.global_position, viewer.global_position)
-		var m := move_toward(float(r.get("masque", 0.0)), 1.0 if beside > 0.0 and r.cache else 0.0, delta * 4.0)
-		if m != r.get("masque", -1.0):
-			r["masque"] = m
-			(r.mat as ShaderMaterial).set_shader_parameter("masque", m)
-		# tout près d'un mur, le regard peut aussi l'ouvrir par endroits : le plan est déjà dessous
-		var reach := maxf(r.size.x, r.size.z)
-		_open_up(r, v > 0.04 or viewer.global_position.distance_to(r.at) < reach + 2.0 or cam.global_position.distance_to(r.at) < reach + 4.0)
-		if v != r.fade:
-			r.fade = v
-			(r.mat as ShaderMaterial).set_shader_parameter("effacement", v)
-			if r.has("enseigne"):
-				r.enseigne.visible = v < 0.4
 
 
-static var _plans := {}              ## maison coupée à hauteur de genou : mur bas et plancher, par taille
-
-
-func _open_up(r: Dictionary, on: bool) -> void:
-	## Un bâtiment qui s'efface laisse voir son plan, comme une maison de poupée : un muret, l'ouverture de la porte, un plancher.
-	if on == r.get("ouvert", false) or r.b in ["kiosque", "grotte"] or Db.points[r.b].get("ouvert", false):
-		return
-	r["ouvert"] = on
-	if not r.has("dessous"):
-		if not on:
-			return
-		var hf := half_of(r.b)
-		if not _plans.has(hf):
-			_plans[hf] = _plan_mesh(hf - Vector2(0.25, 0.25))
-		var mi := MeshInstance3D.new()
-		mi.mesh = _plans[hf]
-		mi.material_override = world.objet_mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		(r.node as Node3D).add_child(mi)
-		r["dessous"] = mi
-	(r.dessous as Node3D).visible = on
-
-
-static func _plan_mesh(hf: Vector2) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var face := func(pts: Array, normal: Vector3, col: Color) -> void:
-		for k: int in [0, 1, 2, 0, 2, 3]:
-			st.set_color(col)
-			st.set_uv2(Vector2.ZERO)
-			st.set_normal(normal)
-			st.add_vertex(pts[k])
-	# plancher : des lames, une sur deux un peu plus claire
-	var n := ceili(hf.x * 2.0 / 0.34)
-	for i in n:
-		var x0 := -hf.x + hf.x * 2.0 * i / n
-		var x1 := -hf.x + hf.x * 2.0 * (i + 1) / n
-		var z0 := hf.y * pow(maxf(1.0 - pow(absf(x0) / hf.x, 3.0), 0.0), 1.0 / 3.0)
-		var z1 := hf.y * pow(maxf(1.0 - pow(absf(x1) / hf.x, 3.0), 0.0), 1.0 / 3.0)
-		face.call([Vector3(x0, 0.05, -z0), Vector3(x1, 0.05, -z1), Vector3(x1, 0.05, z1), Vector3(x0, 0.05, z0)], Vector3.UP, [Color("#c9986a"), Color("#d4a577"), Color("#c08d60")][i % 3])
-	# muret, ouvert devant la porte
-	var seg := 56
-	for k in seg:
-		var a := TAU * k / seg
-		var b := TAU * (k + 1) / seg
-		var p := [_oval(a, hf), _oval(b, hf), _oval(b, hf - Vector2(0.17, 0.17)), _oval(a, hf - Vector2(0.17, 0.17))]
-		if absf(p[0].x + p[1].x) < 1.3 and p[0].y > 0.0:
-			continue
-		var at := func(q: Vector2, y: float) -> Vector3: return Vector3(q.x, y, q.y)
-		var out: Vector2 = ((p[0] + p[1]) * 0.5).normalized()
-		face.call([at.call(p[0], 0.44), at.call(p[3], 0.44), at.call(p[2], 0.44), at.call(p[1], 0.44)], Vector3.UP, Color("#fbf1e3"))
-		face.call([at.call(p[0], 0.0), at.call(p[0], 0.44), at.call(p[1], 0.44), at.call(p[1], 0.0)], Vector3(out.x, 0, out.y), Color("#cdbfca"))
-		face.call([at.call(p[2], 0.0), at.call(p[2], 0.44), at.call(p[3], 0.44), at.call(p[3], 0.0)], Vector3(-out.x, 0, -out.y), Color("#dccdc2"))
-	return st.commit()
-
-
-static func _oval(a: float, hf: Vector2) -> Vector2:
-	## Même arrondi que les murs (voir supel, tools/art/meshlib.py).
-	var s := sin(a)
-	var c := cos(a)
-	var r := pow(pow(absf(s), 3.0) + pow(absf(c), 3.0), -1.0 / 3.0)
-	return Vector2(s * r * hf.x, c * r * hf.y)
 
 
 func _train(r: Dictionary) -> void:

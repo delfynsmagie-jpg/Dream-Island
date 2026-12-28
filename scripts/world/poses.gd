@@ -13,7 +13,7 @@ const ACTIONS := {
 }
 
 static var _mat: ShaderMaterial
-static var _mat_clear: Array[ShaderMaterial] = []      ## la même, qui laisse voir à travers : petits meubles, grands meubles
+static var _mat_clear: ShaderMaterial                  ## la même, qui sait effacer un meuble collé à l'objectif
 static var _pal := {}
 
 var store := {}                      ## objets posés : numéro -> {i, x, z, r, v, h, s, off}
@@ -30,7 +30,7 @@ var decor := false                   ## décor de fête : on le lit, on s'y asso
 var viewer: Node3D                   ## le joueur, que les meubles ne doivent pas cacher
 var plots: Potager = null            ## le potager, prévenu quand une parcelle arrive, part ou change de place
 var farm: Ferme = null               ## la ferme, prévenue de la même façon pour ses bâtiments
-var whole := false                   ## plan choisi exprès (on dort) : aucun meuble ne se perce
+var whole := false                   ## plan choisi exprès (on dort) : aucun meuble ne s'efface
 
 var _e := {}
 var _shapes := {}
@@ -76,12 +76,9 @@ static func material() -> ShaderMaterial:
 		_mat = ShaderMaterial.new()
 		_mat.shader = preload("res://shaders/objet_lot.gdshader")
 		_mat.set_shader_parameter("palette", cols)
-		for k in 2:
-			var m := ShaderMaterial.new()
-			m.shader = preload("res://shaders/objet_lot_traversant.gdshader")
-			m.set_shader_parameter("palette", cols)
-			m.set_shader_parameter("passage", float(k))
-			_mat_clear.append(m)
+		_mat_clear = ShaderMaterial.new()
+		_mat_clear.shader = preload("res://shaders/objet_lot_traversant.gdshader")
+		_mat_clear.set_shader_parameter("palette", cols)
 	return _mat
 
 
@@ -218,8 +215,7 @@ func put(id: String) -> void:
 	if e.lot.clear == null and h > 0.25:
 		var hf := half_of(it)
 		e.lot.half = Vector3(hf.x, h * 0.5, hf.y)
-		e.lot.tall = h > 1.25 and maxf(hf.x, hf.y) > 0.24
-		e.lot.clear = _mat_clear[int(e.lot.tall)]
+		e.lot.clear = _mat_clear
 	_obstacles(id, p, it)
 	_actions(id, p, it, tr)
 	_light(id, p, it, tr)
@@ -634,9 +630,9 @@ func _process(delta: float) -> void:
 		var cam := get_viewport().get_camera_3d()
 		var rig := cam.get_parent() as CameraRig if cam else null
 		if whole or rig and (rig.free or rig.photo):
-			lots.clear_all(false)            # on construit ou on photographie : chaque meuble reste entier
-		elif cam:
-			lots.clear_view(cam.global_position, viewer.global_position)
+			lots.clear_none()                # on construit ou on photographie : chaque meuble reste entier
+		elif cam and lots.clear_view(cam.global_position):
+			_look = 0.0                      # l'effacement suit la caméra à chaque image
 	for id in _extra:
 		var m: Node3D = _extra[id]
 		if m.has_meta("roue"):

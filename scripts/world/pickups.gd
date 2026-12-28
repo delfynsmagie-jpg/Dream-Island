@@ -69,8 +69,7 @@ func build(w: IslandWorld, n: Nature, wm: WalkMap, it: Interactions, e: Effects)
 	_star.emission_enabled = true
 	_star.emission = Color("#ffc94a")
 	_star.emission_energy_multiplier = 0.55
-	_pierced = ShaderMaterial.new()
-	_pierced.shader = preload("res://shaders/objet_traversant.gdshader")
+	_pierced = Modeles.objet()
 	_spots = Db.read_json("res://data/arbres_points.json")
 	_fruit = Lots.new()
 	_fruit.cell = 24.0
@@ -582,7 +581,7 @@ func _process(delta: float) -> void:
 
 
 func hide_hung() -> void:
-	## Ce qui pend s'efface avec son arbre, quand il passe devant le joueur ou qu'on le déplace.
+	## Ce qui pend s'efface avec son arbre, quand il colle à la caméra ou qu'on le déplace.
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or viewer == null:
 		return
@@ -590,7 +589,7 @@ func hide_hung() -> void:
 		var t: Node3D = nature.trees.get(id)
 		if t == null:
 			continue
-		var show := t.visible and (t.position.distance_squared_to(cam.global_position) > 220.0 or not IslandWorld.tree_in_the_way(t, cam.global_position, viewer.global_position))
+		var show := t.visible and (t.position.distance_squared_to(cam.global_position) > 90.0 or not IslandWorld.tree_in_the_way(t, cam.global_position, viewer.global_position))
 		for h: Array in _hung[id]:
 			_fruit.show_one(h[0], show)
 

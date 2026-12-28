@@ -16,29 +16,7 @@ uniform float brillance = 0.0;
 #endif
 uniform float enveloppe = 0.26;
 
-#ifdef TRAVERSANT
-#include "res://shaders/voir_joueur.gdshaderinc"
-varying vec3 wpos;
-varying float haut;
-uniform float effacement = 0.0;     // 1 = tout s'efface, sauf le socle de pierre
-uniform float couloir = 1.0;        // largeur du passage degage : 1 pour une maison, moins pour un petit decor
-uniform float masque = 1.0;         // 0 : ce batiment ne cache pas le joueur, il reste entier
-
-void vertex() {
-	haut = VERTEX.y;
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-#endif
-
 void fragment() {
-#ifdef TRAVERSANT
-	float corps = smoothstep(0.34, 0.46, haut);
-	float voile = effacement * corps * 1.1;
-	// une maison effacee garde son socle entier : pas de pierres a moitie mangees
-	if (!IN_SHADOW_PASS && max(voile, see_through_if(wpos, CAMERA_POSITION_WORLD, couloir, masque) * mix(1.0, corps, effacement)) > decoupe(wpos)) {
-		discard;
-	}
-#endif
 	float ao = COLOR.a;
 	vec3 col = COLOR.rgb;
 	int k = int(UV2.x + 0.5);

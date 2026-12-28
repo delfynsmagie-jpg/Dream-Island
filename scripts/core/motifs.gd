@@ -230,7 +230,6 @@ static func quad(item: String, v: int, code: String) -> MeshInstance3D:
 	m.set_shader_parameter("dessin", texture(code))
 	m.set_shader_parameter("toile", Modeles.colors(item, v)[1] if not flag else Color("#fff6e4"))
 	m.set_shader_parameter("vent", 1.0 if flag else 0.0)
-	m.set_shader_parameter("perce", 0.0 if d.sens == "sol" else 1.0)
 	mi.material_override = m
 	mi.position = Vector3(d.o[0], d.o[1], d.o[2])
 	mi.rotation.x = -PI * 0.5 if d.sens == "sol" else deg_to_rad(float(d.get("inc", 0.0)))

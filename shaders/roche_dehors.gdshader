@@ -1,8 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 #include "res://shaders/soft_light.gdshaderinc"
-#include "res://shaders/voir_joueur.gdshaderinc"
-// Rocher de l'entrée de la grotte, en plein air : même pierre que les falaises, neige l'hiver, et il laisse voir le joueur.
+// Rocher de l'entrée de la grotte, en plein air : même pierre que les falaises, neige l'hiver.
 // COLOR.r = mousse, COLOR.g = paroi, COLOR.b = fond du passage, COLOR.a = creux.
 global uniform float neige;
 uniform sampler2D roche : filter_linear_mipmap, repeat_enable;
@@ -20,9 +19,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (!IN_SHADOW_PASS && see_through(wp, CAMERA_POSITION_WORLD, 0.8) > decoupe(wp)) {
-		discard;
-	}
 	float ao = COLOR.a;
 	vec3 w = pow(abs(wn), vec3(4.0));
 	w /= w.x + w.y + w.z;

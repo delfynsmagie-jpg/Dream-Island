@@ -1,6 +1,5 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
-#include "res://shaders/voir_joueur.gdshaderinc"
 // Nappe d'eau qui passe la levre d'une falaise et tombe. UV = largeur et chemin parcouru en metres ;
 // COLOR.r = avancee (0 en haut, 1 en bas), COLOR.g = longueur de la chute / 8, COLOR.a = bords.
 uniform sampler2D vagues : filter_linear_mipmap, repeat_enable;
@@ -41,7 +40,6 @@ void fragment() {
 	float bord = smoothstep(0.10, 0.34, COLOR.a + (b - 0.5) * 0.65 + (a - 0.5) * 0.35);
 	ALBEDO = col * lumiere.rgb;
 	ALPHA = bord * smoothstep(0.0, 0.42, UV.y) * mix(0.86, 1.0, max(fils, bas));
-	// l'eau devient un voile leger devant le joueur, et disparait quand la camera la traverse
-	ALPHA *= 1.0 - clamp(see_through(wp, CAMERA_POSITION_WORLD, 1.0), 0.0, 1.0) * 0.88;
+	// elle disparait quand la camera la traverse
 	ALPHA *= smoothstep(0.7, 2.4, distance(wp, CAMERA_POSITION_WORLD));
 }

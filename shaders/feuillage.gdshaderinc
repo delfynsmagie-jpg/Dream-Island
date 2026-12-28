@@ -1,9 +1,9 @@
 #include "res://shaders/soft_light.gdshaderinc"
-#include "res://shaders/voir_joueur.gdshaderinc"
+global uniform vec3 player_pos;
 // Feuillage : balancement au vent, lumiere qui traverse les feuilles, teinte propre a chaque arbre.
-// LOINTAIN : version legere des arbres eloignes et des ombres. Elle ne perce jamais les feuilles
-// (les processeurs graphiques de telephone dessinent alors bien plus vite) : si l'arbre cache
-// le joueur, il disparait d'un coup.
+// Un arbre ne s'ouvre jamais pour montrer le joueur : derriere lui, on est cache. Seul un arbre colle a la camera s'en va, en entier,
+// feuille par feuille, et des le calcul des sommets : aucun pixel n'est perce, ce qui coute cher aux telephones.
+// LOINTAIN : version des arbres eloignes et des ombres, qui disparait d'un coup.
 global uniform vec4 wind;
 uniform float sway = 1.0;
 uniform float translucency = 0.55;
@@ -17,8 +17,6 @@ global uniform float ete;
 global uniform float neige;
 varying float wood;
 varying float alea;
-varying float gene;
-varying vec3 wpos;
 
 void vertex() {
 	wood = UV2.x;
@@ -31,37 +29,28 @@ void vertex() {
 	VERTEX += push * gust * h * h * 0.0065 * wind.z * sway;
 	float fl = sin(TIME * (2.6 + UV.x * 1.6) + UV.x * 37.0 + VERTEX.x * 2.1 + VERTEX.z * 1.7) * UV.y;
 	VERTEX += NORMAL * fl * 0.022 * wind.z * flutter;
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	// un arbre place entre la camera et le joueur s'efface en entier, sauf si l'on est a son pied
-	// (meme calcul dans IslandWorld.tree_in_the_way, pour ses fruits)
-	gene = 0.0;
+	// un arbre tout pres de la camera remplirait l'ecran : il s'efface en entier, sauf si l'on est a son pied
+	// (meme calcul dans IslandWorld.tree_fade, pour ses fruits et ses decorations)
+	float gene = 0.0;
 	if (couronne > 0.0) {
 		float taille = length(MODEL_MATRIX[1].xyz);
 		vec3 c = origin + vec3(0.0, 2.45 * taille, 0.0);
-		vec3 oeil = CAMERA_POSITION_WORLD;
-		vec3 vers = player_pos + vec3(0.0, 0.7, 0.0) - oeil;
-		float t = clamp(dot(c - oeil, vers) / max(dot(vers, vers), 0.001), 0.0, 1.0);
-		float d = distance(c, oeil + vers * t);
-		// un arbre tout pres de la camera remplirait l'ecran : il s'efface lui aussi d'un bloc, sans points
-		float colle = smoothstep(couronne * taille + 3.15, couronne * taille + 2.80, distance(oeil, c));
-		gene = max(smoothstep(couronne * taille + 0.50, couronne * taille + 0.15, d), colle) * smoothstep(2.5, 3.1, distance(origin.xz, player_pos.xz)) * 1.1;
+		gene = smoothstep(couronne * taille + 2.45, couronne * taille + 2.05, distance(CAMERA_POSITION_WORLD, c)) * smoothstep(2.5, 3.1, distance(origin.xz, player_pos.xz)) * 1.1;
 	} else {
-		// un buisson colle a la camera s'efface d'un bloc, sans se couvrir de points
+		// un buisson colle a la camera s'en va de meme
 		gene = smoothstep(3.4, 2.7, distance(CAMERA_POSITION_WORLD, origin + vec3(0.0, 0.4, 0.0))) * 1.1;
 	}
 #ifdef LOINTAIN
-	if (gene > 0.5 && !IN_SHADOW_PASS) {
+	float seuil = 0.5;
+#else
+	float seuil = wood > 0.5 ? 0.62 : 0.06 + 0.84 * fract(UV.x * 13.7 + alea * 3.1);      // chaque feuille a son moment
+#endif
+	if (gene > seuil && !IN_SHADOW_PASS) {
 		VERTEX = vec3(0.0, -40.0, 0.0);
 	}
-#endif
 }
 
 void fragment() {
-#ifndef LOINTAIN
-	if (!IN_SHADOW_PASS && max(gene, see_through(wpos, CAMERA_POSITION_WORLD, couronne > 0.0 ? 1.0 : 0.45)) > 0.06 + 0.84 * fract(UV.x * 13.7 + alea * 3.1)) {      // les feuilles s'en vont une a une
-		discard;
-	}
-#endif
 	float ao = COLOR.a;
 	vec3 col = COLOR.rgb;
 	if (wood < 0.5 && espece < 1.5) {
