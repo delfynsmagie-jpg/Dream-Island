@@ -74,6 +74,7 @@ func _setup() -> void:
 
 
 func load_world() -> void:
+	_place.enabled = false
 	if _of != main.data or not Jeu.monde.eau.is_empty() or _dug:
 		_brew()
 	_dug = not Jeu.monde.eau.is_empty()
@@ -168,7 +169,7 @@ static func size_of(rng: RandomNumberGenerator, id: String) -> float:
 
 func tick(delta: float) -> void:
 	_t += delta
-	if main.inside:
+	if main.inside or Nuages.here():         # au bord d'un nuage, il n'y a que du vide
 		return
 	_spawn -= delta
 	if _spawn <= 0.0:

@@ -89,6 +89,7 @@ func build(m: Main) -> void:
 	main = m
 	L = main.data.layout
 	name = "MondeDesNuages"
+	set_process(false)                   # le décor arrive en plusieurs images : rien ne bouge avant qu'il soit complet
 	_clouds()
 	if Souffle.due():
 		await Souffle.wait()
@@ -104,14 +105,16 @@ func build(m: Main) -> void:
 	_station()
 	_suns()
 	_heart()
+	_masses()
 	_lake()
 	_horizon()
 	_nest()
 	_motes()
-	process_mode = Node.PROCESS_MODE_INHERIT
+	set_process(true)
 
 
 func take_down() -> void:
+	main.batiments.others.clear()
 	for s in _shapes:
 		main.walk.remove_shape(s)
 	for f in _floors:
@@ -325,6 +328,8 @@ func wake(id: String, at_once := false) -> void:
 		tw.tween_property(s.rit, "scale", Vector3.ONE * 1.15, 0.4)
 		tw.parallel().tween_property(s.rayons, "scale", Vector3.ONE * 1.25, 0.4)
 		tw.tween_method(func(v: float) -> void: s.haut = v, 0.0, top, 4.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if not heart.is_empty():
+		_masses()
 	main.lights.put("ciel_s" + id.right(1), s.base + Vector3(0, top, 0), Color("#ffe2a0"), 1.5, 11.0, 0.55)
 
 
@@ -363,6 +368,31 @@ func wake_heart(at_once := false) -> void:
 		tw.parallel().tween_property(heart.node, "scale", Vector3.ONE * 1.5, 4.0).set_trans(Tween.TRANS_SINE)
 		tw.parallel().tween_method(func(v: float) -> void: heart.haut = v, 0.0, 3.4, 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	main.lights.put("ciel_coeur", heart.base + Vector3(0, 3.4, 0), Color("#fff0c0"), 2.6, 19.0, 0.8)
+	_masses()
+
+
+func _masses() -> void:
+	## La caméra ne traverse ni le Grand Soleil ni les petits : elle les contourne, ou passe au-dessus, comme pour une maison.
+	var out: Array[Dictionary] = []
+	var list := [[heart, "coeur", 3.05, 0.9, 1.5 if heart.eveil else 1.0, 3.4 if heart.eveil else 0.0]]
+	for id: String in suns:
+		if not suns[id].eveil:
+			list.append([suns[id], "soleil_dort", 1.45, 0.5, 1.15, 0.0])
+	for l: Array in list:
+		var g := ground(l[0].base.x, l[0].base.z)
+		var ball := Modeles.mesh(FICHIER, l[1]).get_aabb()
+		var r := maxf(ball.size.x, ball.size.y) * 0.5 * float(l[4])
+		var mid: float = l[0].base.y - g.y + float(l[5]) + ball.get_center().y * float(l[4])
+		var vol := []
+		for k in ceili((mid + r) / 0.30):
+			var y := (k + 0.5) * 0.30
+			var wide: float = l[2] if y < float(l[3]) else (sqrt(r * r - (y - mid) * (y - mid)) if absf(y - mid) < r else 0.0)
+			var row := []
+			row.resize(16)
+			row.fill(wide * 100.0)
+			vol.append(row)
+		out.append({"vol": vol, "at": g, "cos": 1.0, "sin": 0.0, "large": maxf(float(l[2]), r)})
+	main.batiments.others.assign(out)
 
 
 func dawn(v: float) -> void:

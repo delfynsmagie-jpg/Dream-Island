@@ -7,10 +7,10 @@ const RARES := ["aurore", "lyra", "cendre", "azur"]
 const COEURS := 5                    ## il faut être très proches
 ## ce qui plaît à chacun : [texte, ce que l'on compte, combien, icône]
 const CONFIANCE := {
-	"aurore": [["%d fleurs plantées de ta main", "stat:fleurs_plantees", 40, "fleur"], ["Un lit nuage, dehors ou chez toi", "pose:lit_nuage", 1, "lit_nuage"], ["%d cotons de nuage récoltés", "stat:coton_ciel", 60, "coton_nuage"]],
-	"lyra": [["%d fils de lumière attrapés", "stat:fils_ciel", 20, "fil_lumiere"], ["Un mobile de nuit claire, dehors ou chez toi", "pose:mobile_etoiles", 1, "mobile_etoiles"], ["%d espèces d'insectes au musée", "insectes", 12, "insecte"]],
-	"cendre": [["%d feux, braseros ou cheminées, dehors ou chez toi", "feux", 4, "brasero"], ["%d éclats de soleil cassés", "stat:eclats_ciel", 40, "eclat_soleil"], ["%d plats cuisinés", "stat:plats", 25, "manger"]],
-	"azur": [["%d gouttes d'arc-en-ciel recueillies", "stat:gouttes_ciel", 24, "goutte_arc"], ["%d livres lus", "stat:livres", 8, "livre"], ["Le Grand Soleil réveillé", "soleil", 1, "etoile"]],
+	"aurore": [["%d fleurs plantées de ta main", "stat:fleurs_plantees", 40, "fleur"], ["Un lit nuage chez toi", "pose:lit_nuage", 1, "lit_nuage"], ["%d cotons de nuage récoltés", "stat:coton_ciel", 60, "coton_nuage"]],
+	"lyra": [["%d fils de lumière attrapés", "stat:fils_ciel", 20, "fil_lumiere"], ["Un mobile de nuit claire", "pose:mobile_etoiles", 1, "mobile_etoiles"], ["%d insectes au musée", "insectes", 12, "insecte"]],
+	"cendre": [["%d feux, braseros ou cheminées", "feux", 4, "brasero"], ["%d éclats de soleil cassés", "stat:eclats_ciel", 40, "eclat_soleil"], ["%d plats cuisinés", "stat:plats", 25, "manger"]],
+	"azur": [["%d gouttes d'arc-en-ciel", "stat:gouttes_ciel", 24, "goutte_arc"], ["%d livres lus", "stat:livres", 8, "livre"], ["Le Grand Soleil réveillé", "soleil", 1, "etoile"]],
 }
 const FEUX := ["feu", "brasero", "cheminee"]
 
@@ -44,7 +44,7 @@ static func terms(who: String) -> Array:
 	var name_: String = Db.habitants[who].nom
 	var out := [{"t": "%d cœurs d'amitié avec %s" % [COEURS, name_], "a": mini(Jeu.hearts(who), COEURS), "n": COEURS, "tex": Style.icon("coeur")}]
 	var told := range(3).filter(func(k: int) -> bool: return Missions.store().histoires.get("%s_%d" % [who, k], {}).get("etat", "") == "finie").size()
-	out.append({"t": "Ses trois histoires, jusqu'au bout", "a": told, "n": 3, "tex": Style.icon("quete")})
+	out.append({"t": "Ses trois histoires", "a": told, "n": 3, "tex": Style.icon("quete")})
 	for c: Array in CONFIANCE[who]:
 		var ic: String = c[3]
 		out.append({"t": c[0] % c[2] if "%d" in c[0] else c[0], "a": mini(_count(c[1]), c[2]), "n": c[2], "tex": Db.icon(ic) if Db.items.has(ic) else Style.icon(ic)})

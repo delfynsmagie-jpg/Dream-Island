@@ -19,6 +19,7 @@ const GROUPS := {
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
+	"ciel": ["direct", "ciel", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
@@ -5480,3 +5481,347 @@ func e_minuit() -> void:
 	Clock.hour = 9.0
 	await check("au matin, elle s'eteint", await wait(func(): return not m.shining(), 6.0))
 	main.day.apply(9.0)
+
+
+# --- le Monde des Nuages, puis la fin de l'aventure -----------------------------------------------------------------------------------
+
+func _sky_act(kind: String, id := "") -> Interactable:
+	for i: Interactable in main.clouds._acts:
+		if i.kind == kind and i.enabled and (id == "" or i.data.get("id", "") == id):
+			return i
+	return null
+
+
+func _at(i: Interactable, d := 0.0) -> void:
+	## Se place devant, du côté libre, prêt à agir.
+	var c := Vector2(i.pos.x, i.pos.z)
+	var best := Vector2(main.walk.nearest_free(c + Vector2(0, i.radius * 0.72)))
+	for k in 12:
+		var q := c + Vector2.from_angle(PI * 0.5 + k * TAU / 12.0) * (d if d > 0.0 else i.radius * 0.78)
+		if not main.walk.blocked(q, 0.2) and main.walk.ground_ok(q.x, q.y):
+			best = q
+			break
+	main.player.teleport(best, (c - best).normalized())
+	main.refresh_action()
+	await wait(func(): return main.current == i, 2.0)
+
+
+func e_ciel() -> void:
+	## Le train volant monte au Monde des Nuages : on arrive, on regarde, on rencontre, on achète, on récolte.
+	await wait(playing, 8.0)
+	Clock.hour = 10.0
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(18))
+	Jeu.state.songes = maxi(int(Jeu.state.songes), 60000)
+	if not Jeu.has_tool("pioche"):
+		Jeu.state.outils.append("pioche")
+	if main.batiments.find("gare") == "":
+		Jeu.monde.batiments["gare"] = {"b": "gare", "x": 30.0, "z": -22.0, "r": 0.0, "v": 0, "j": 0}
+		main.batiments.put("gare")
+	await keeper("gare", 10.0)
+	var train := main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "train") if main.inside else []
+	if await check("le train est a quai", train.size() == 1):
+		main.player.teleport(Vector2(train[0].pos.x, train[0].pos.z) + Vector2(0, 0.9), Vector2(0, -1))
+		await wait(func(): return main.current == train[0], 2.0)
+		await act()
+	if not await check("la gare propose ses voyages", await wait(func(): return main.panel is ChoixPanel, 5.0)):
+		return
+	await pause(0.6)
+	await shot("ciel_gare")
+	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+	await pause(3.0)
+	await shot("ciel_trajet")
+	if not await check("arrivee au Monde des Nuages", await wait(func(): return Nuages.here() and playing(), 120.0)):
+		return
+	await pause(1.0)
+	await shot("ciel_arrivee")
+	await check("l'aventure le note", await wait(func(): return Guide.ok("train_ciel"), 3.0))
+	Clock.hour = 11.0
+	await view(Vector2(0, 20.5), 0.0, 14.0, 0.30)
+	await shot("ciel_place")
+	await main._open_map()
+	await pause(0.7)
+	await shot("ciel_carte")
+	await check("la carte ne montre pas l'ilot oublie", not main.panel.places.any(func(p: Array) -> bool: return "oubli" in p[0]))
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	# les habitants
+	for w: String in ["celestine"] + Celestes.RARES:
+		await check("%s est la" % w, main.folk.all.has(w))
+	var v: Voisin = main.folk.all.get("azur")
+	if v:
+		v.force_near(Vector2(main.walk.nearest_free(v.pos2())), Vector2(0, 1))
+		v._timer = 60.0
+		main.player.teleport(Vector2(main.walk.nearest_free(v.pos2() + Vector2(0.4, 1.7))), Vector2(-0.2, -1))
+		await meet_villager(v)
+		await wait(playing, 6.0)
+		await check("on a rencontre Azur", Jeu.flag("rencontre_azur") and Celestes.met() == 1)
+		main.player.teleport(Vector2(main.walk.nearest_free(v.pos2() + Vector2(0.4, 1.7))), Vector2(-0.2, -1))
+		v._timer = 60.0
+		await catch_up(v)
+		await act()
+		await wait(func(): return main.box.is_open(), 5.0)
+		await talk_through(["Viens habiter"], 14)
+		if await check("ses cinq conditions s'affichent", await wait(func(): return main.panel is ConfiancePanel, 4.0)):
+			await pause(0.6)
+			await shot("ciel_confiance")
+			await check("cinq lignes", main.panel.find_children("*", "Tuile", true, false).size() == 5)
+			await press_icon("fermer")
+			await talk_through()
+		await wait(playing, 6.0)
+	for w: String in ["celestine"] + Celestes.RARES:
+		Jeu.set_flag("rencontre_" + w)
+	# la boutique
+	if await check("Celestine tient sa boutique", await keeper("etoffes", 14.0)):
+		await shot("ciel_boutique")
+		if await check("elle montre ses etoffes", await ask_keeper("Voir") and main.panel is BoutiquePanel):
+			await pause(0.6)
+			await shot("ciel_vitrine")
+			var goods := Commerce.today("etoffes").filter(func(s): return int(s.reste) > 0 and not s.get("deja", false) and not s.has("niv"))
+			await check("%d articles, tous tres chers" % goods.size(), goods.size() >= 4 and goods.all(func(g: Dictionary) -> bool: return int(g.prix) >= 1500))
+			main.panel.choose(goods[0].id)
+			await pause(0.3)
+			var money := int(Jeu.state.songes)
+			await press_text("Acheter")
+			await pause(0.4)
+			await check("achat : %s, %d piecettes" % [goods[0].id, money - int(Jeu.state.songes)], int(Jeu.state.songes) < money and Guide._stat("achats_etoffes") == 1)
+			await press_icon("fermer")
+			await talk_through()
+	await leave_shop()
+	# les ressources
+	var tree := _sky_act("cotonnier")
+	await _at(tree)
+	var had := Guide._stat("coton_ciel")
+	await act()
+	await pause(1.6)
+	await shot("ciel_cotonnier")
+	await check("le cotonnier donne du coton", Guide._stat("coton_ciel") > had)
+	await wait(playing, 5.0)
+	await act()
+	await pause(0.8)
+	await check("une seule fois par jour", Guide._stat("coton_ciel") <= had + 2 and main.clouds._taken(tree.data.id))
+	var rock := _sky_act("cristal_ciel")
+	await _at(rock)
+	await act()
+	await wait(func(): return main._busy, 2.0)
+	await wait(playing, 8.0)
+	await pause(0.6)
+	await shot("ciel_cristal")
+	await check("le cristal donne des eclats", Guide._stat("eclats_ciel") >= 1)
+	var drop := _sky_act("goutte")
+	if await check("des gouttes au pied de l'arc-en-ciel", drop != null):
+		await _at(drop, 0.6)
+		await act()
+		await pause(0.6)
+		await check("une goutte de plus", Guide._stat("gouttes_ciel") == 1)
+	await _at(_sky_act("coussin_nuage"))
+	await act()
+	await pause(2.6)
+	await shot("ciel_rebond")
+	await wait(playing, 10.0)
+	await check("trois bonds sur le coussin", Guide._stat("bonds_ciel") == 1)
+	await _at(_sky_act("stele_ciel"))
+	await act()
+	await wait(func(): return main.panel is LecturePanel, 4.0)
+	await pause(0.5)
+	await shot("ciel_pierre")
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	await check("la pierre est lue", Guide.ok("pierre_ciel"))
+
+
+func e_soleils() -> void:
+	## Trois petits soleils, chacun son caractère, puis l'offrande et le Grand Soleil.
+	if not Nuages.here():
+		return
+	await wait(playing, 6.0)
+	Jeu.add_item("coton_nuage", 40, true)
+	Jeu.add_item("goutte_arc", 12, true)
+	await _at(_sky_act("soleil", "soleil_1"))
+	await shot("ciel_soleil_dort")
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await talk_through(["Oui"])
+	await pause(2.0)
+	await shot("ciel_soleil_leve")
+	await talk_through()
+	await check("Grasse Matinee est debout", await wait(func(): return Nuages.up("soleil_1") and playing(), 20.0))
+	await _at(_sky_act("soleil", "soleil_2"))
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await talk_through(["Oui"])
+	await talk_through()
+	await check("Petit Gouter est debout", await wait(func(): return Nuages.up("soleil_2") and playing(), 20.0))
+	await _at(_sky_act("soleil", "soleil_3"))
+	for g: String in ["wave", "happy", "clap"]:
+		main.clouds.gesture_done(g)
+		await pause(0.7)
+	await wait(func(): return main.box.is_open(), 14.0)
+	await talk_through()
+	await check("Veilleuse est debout", await wait(func(): return Nuages.up("soleil_3") and playing(), 20.0) and Nuages.awake() == 3)
+	# l'offrande
+	for k: String in Nuages.OFFRANDE:
+		Jeu.add_item(k, int(Nuages.OFFRANDE[k]) + 2, true)
+	await _at(_sky_act("coeur"))
+	await act()
+	if not await check("le Grand Soleil dit ce qu'il lui faut", await wait(func(): return main.panel is OffrandePanel, 5.0)):
+		return
+	await pause(0.5)
+	await shot("ciel_offrande")
+	for t: Tuile in main.panel.find_children("*", "Tuile", true, false):
+		if is_instance_valid(t) and main.panel is OffrandePanel:
+			await press_node(t)
+			await pause(0.25)
+	await check("tout est donne", Nuages.offering_done())
+	await wait(func(): return Nuages.lit(), 6.0)
+	await pause(7.5)
+	await shot("ciel_grand_soleil")
+	await wait(func(): return main.box.is_open(), 30.0)
+	await talk_through()
+	await check("le Grand Soleil est leve, et donne une graine", await wait(playing, 10.0) and Nuages.lit() and Jeu.count("graine_lumiere") == 1)
+	await view(Vector2(0, 21.0), 0.0, 15.0, 0.26)
+	await shot("ciel_eveille")
+	# de l'autre côté du Grand Soleil, la caméra passe au-dessus de lui, jamais à travers
+	var c := main.data.layout.lieux.coeur as Array
+	await view(Vector2(float(c[0]), float(c[1]) - 7.0), 0.0, 9.0, 0.36)
+	await pause(1.6)
+	await shot("ciel_derriere_le_soleil")
+	var eye := main.cam.cam.global_position
+	await check("la camera ne passe pas a travers le Grand Soleil", not main.batiments.others.any(func(m: Dictionary) -> bool: return Batiments.holds(m, eye, 0.1)))
+
+
+func e_baleineau() -> void:
+	## La nuit, des marches de brume mènent à l'îlot oublié : quelqu'un de tout petit y joue à cache-cache.
+	if not Nuages.here():
+		return
+	await wait(playing, 6.0)
+	var nid: Array = main.data.layout.lieux.nid
+	var goal := Vector2(nid[0], nid[1])
+	var from := Vector2(main.walk.nearest_free(Vector2(-38.0, -4.0)))
+	Clock.hour = 12.0
+	main.player.teleport(from, Vector2(0, -1))
+	await pause(1.0)
+	await check("le jour, aucun chemin n'y mene", not main.walk.connected(from, goal))
+	Clock.hour = 22.0
+	await pause(2.5)
+	await check("la nuit, on peut y aller a pied", main.walk.connected(from, goal))
+	await view(Vector2(main.walk.nearest_free(Vector2(-37.6, -8.0))), 0.0, 10.0, 0.28)
+	await shot("ciel_marches")
+	var fil := _sky_act("fil")
+	if await check("des fils de lumiere descendent", fil != null):
+		await _at(fil, 0.6)
+		await act()
+		await pause(0.6)
+		await check("un fil de plus", Guide._stat("fils_ciel") == 1)
+	main.player.teleport(from, Vector2(0, -1))
+	await pause(0.3)
+	await check("on y arrive en marchant", await go_near(goal + Vector2(0.4, 1.4), 2.2, 60.0))
+	await wait(func(): return Guide._stat("ilot_oublie") > 0, 3.0)
+	await check("l'ilot oublie est trouve", Guide._stat("ilot_oublie") == 1)
+	await shot("ciel_nid")
+	for k in 4:
+		if not await wait(func(): return main.clouds._calf != null and main.clouds._calf.enabled, 6.0):
+			break
+		var i := main.clouds._calf
+		await go_near(Vector2(i.pos.x, i.pos.z), 1.2, 10.0)
+		main.player.stop_path()
+		main.player.face_toward(i.pos)
+		await wait(func(): return main.current == i, 2.0)
+		await act()
+		await pause(0.8)
+	await pause(4.0)
+	await shot("ciel_grande_baleine")
+	if await check("il choisit de rester", await wait(func(): return main.panel is CompagnonPanel, 20.0)):
+		await pause(0.5)
+		await shot("ciel_baleineau_nom")
+		await press_icon("fermer")
+	await check("un baleineau de plus dans la famille", await wait(func(): return Compagnons.all().any(func(p: Dictionary) -> bool: return p.e == "baleineau"), 6.0) and Jeu.flag("baleineau"))
+	await wait(playing, 12.0)
+	await pause(2.0)
+	await shot("ciel_baleineau")
+
+
+func e_graine() -> void:
+	## De retour : la graine a germé, on la plante, et elle grandit deux nuits de suite.
+	if Nuages.here():
+		main.clouds.leave()
+	if not await check("retour sur l'ile", await wait(func(): return not Jeu.away() and playing(), 90.0)):
+		return
+	if Jeu.count("graine_lumiere") == 0 and Jeu.in_stock("pousse_lumiere") == 0:
+		Jeu.add_item("graine_lumiere", 1, true)
+		main.clouds.at_home()
+	await check("la graine a germe dans la poche", await wait(func(): return Jeu.in_stock("pousse_lumiere") == 1 and Jeu.count("graine_lumiere") == 0, 6.0))
+	Clock.hour = 11.0
+	var at := main.board._free("arbre_lumiere", main.batiments.threshold("maison"))
+	Jeu.stock.erase("pousse_lumiere")
+	var id: String = main.outside.add({"i": "pousse_lumiere", "x": snappedf(at.x, 0.01), "z": snappedf(at.y, 0.01), "r": 0.0, "v": 0})
+	main.walk.rebuild_area(at, 3.0)
+	await check("la pousse est plantee", await wait(func(): return Guide.store().has("planter_lumiere"), 6.0))
+	await view(at + Vector2(0.6, 2.2), 0.0, 6.0, 0.30)
+	await shot("lumiere_pousse")
+	for age: String in ["jeune_lumiere", "arbre_lumiere"]:
+		Clock.day += 1
+		Clock.new_day.emit(Clock.day)
+		await pause(1.0)
+		await check("une nuit plus tard : %s" % age, Jeu.monde.poses.has(id) and Jeu.monde.poses[id].i == age and await wait(func(): return Guide.store().has(age), 6.0))
+		Clock.hour = 22.0
+		await view(at + Vector2(0.8, 4.4), 0.0, 9.0, 0.24)
+		await shot("lumiere_" + age)
+		Clock.hour = 11.0
+
+
+func e_belle_nuit() -> void:
+	## Les invitations, le buffet, et la dernière fête, générique compris.
+	await wait(playing, 8.0)
+	var id := Nuages.tree_of_light()
+	if not await check("l'arbre de lumiere est la", id != ""):
+		return
+	var o: Dictionary = Jeu.monde.poses[id]
+	var i: Interactable = main.outside._acts[id].filter(func(x: Interactable) -> bool: return x.kind == "grande_nuit")[0]
+	await _at(i, 1.3)
+	await act()
+	await check("l'arbre ouvre sa page", await wait(func(): return main.panel is FinalePanel, 4.0))
+	await pause(0.5)
+	await shot("belle_nuit_page")
+	var row := func(k: int) -> Tuile: return main.panel.find_children("*", "Tuile", true, false)[k]
+	await press_node(row.call(0))
+	await pause(0.4)
+	await check("les invitations sont parties, on repond par lettre", Finale.invited() and Jeu.state.courrier.any(func(c: Dictionary) -> bool: return c.de == "azur"))
+	var plats := Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "plat").slice(0, Finale.PLATS)
+	for p: String in plats:
+		Jeu.add_item(p, 1, true)
+	for k in Finale.PLATS:
+		await press_node(row.call(1))
+		await pause(0.25)
+	await check("cinq plats sur la table", Finale.dishes().size() == Finale.PLATS and Finale.ready_())
+	await shot("belle_nuit_prete")
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	Clock.hour = 21.0
+	await _at(i, 1.3)
+	await act()
+	await wait(func(): return main.panel is FinalePanel, 4.0)
+	await pause(0.4)
+	await press_node(row.call(2))
+	await check("la fete commence", await wait(func(): return main.finale.playing and is_instance_valid(main.finale.ui) and main.voile.is_open(), 40.0))
+	await pause(3.0)
+	await shot("belle_nuit_titre")
+	await pause(9.0)
+	await shot("belle_nuit_aubin")
+	await pause(30.0)
+	await shot("belle_nuit_danse")
+	await pause(14.0)
+	await shot("belle_nuit_generique")
+	await check("%d invites autour de l'arbre" % main.finale._cast.size(), main.finale._cast.size() >= 8)
+	await press_text("Passer")
+	await check("la fete se termine, et l'on rejoue", await wait(func(): return not main.finale.playing and playing(), 30.0))
+	await check("le nuage est a nous", "nuage" in Vehicules.owned() and Vehicules.current() == "nuage")
+	await check("la derniere etape est cochee", await wait(func(): return Guide.store().has("grande_nuit"), 8.0))
+	await check("plus personne d'invisible", main.folk.all.values().all(func(v: Villager) -> bool: return v.is_processing()))
+	Clock.hour = 12.0
+	await pause(1.0)
+	main.wheels.toggle()
+	await pause(0.6)
+	await check("on monte sur le nuage", main.wheels.riding() and main.player.hovers())
+	await shot("nuage_chevauche")
+	main.wheels.step_off()
+	await check("et l'on en descend", not main.wheels.riding())

@@ -313,7 +313,7 @@ func load_island() -> void:
 		if not _booted:
 			voile.loading(lerpf(0.45, 0.62, k))
 		elif calm and Time.get_ticks_msec() - since > 350:
-			voile.loading(k, "On prépare l'île…")      # un passage plus long que prévu : on montre qu'il avance
+			voile.loading(k, "Le train monte encore…" if Nuages.here() else ("On accoste…" if Jeu.in_town() else "On prépare l'île…"))      # un passage plus long que prévu : on montre qu'il avance
 	for s in systems:
 		s.clear()
 	if share.role == "":

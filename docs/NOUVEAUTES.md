@@ -2,6 +2,20 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.16
+
+- **Le Monde des Nuages.** À partir du niveau 18, le train de la gare monte jusqu'à un pays de coton : sept îlots, un grand arc-en-ciel, des arbres roses, une baleine qui chante la nuit. Tu y vas autant de fois que tu veux.
+- **Trois petits soleils à réveiller**, chacun à sa manière, puis **le Grand Soleil à rallumer**. Quand il se lève, tout le pays change de couleur.
+- **Cinq ressources que l'on ne trouve que là-haut** : coton de nuage, éclats de soleil, plumes d'aurore, gouttes d'arc-en-ciel, et des fils de lumière qui descendent la nuit. On en fait quatorze objets et quatre douceurs.
+- **Les Étoffes du Ciel**, la boutique de Célestine : seize vêtements rares, très chers, dont une paire d'ailes en nuage.
+- **Quatre êtres très rares** : Aurore, Lyra, Cendre et Azur. Ils sont toujours là, mais ne viendront vivre chez toi que si tu gagnes toute leur confiance. Leurs cinq conditions sont écrites noir sur blanc.
+- **Un animal de compagnie caché.** La carte ne dit pas où. Cherche bien, et pas en plein jour.
+- **La suite et la fin de l'histoire** : sept nouveaux chapitres. Cinq se jouent dans les nuages, puis on revient sur l'île avec une graine de lumière, jusqu'à la plus belle nuit. Après le générique, la partie continue.
+- **Un nuage à chevaucher**, en cadeau pour ceux qui vont au bout. Il passe même au-dessus de l'eau.
+- Douze succès, un titre pour qui finit l'histoire, et des quêtes de niveau et du jour qui vont avec.
+- Dans une partie privée, tout ce que l'un réussit là-haut compte pour tout le monde. On ne se voit pas encore entre joueurs dans les nuages.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.15
 
 - **La Piste Étincelle : la course de rollers.** Un portail apparaît sur ton île, près du magasin de véhicules. De l'autre côté, parle à Pirouette pour t'inscrire et fais trois tours contre des villageois. Le bouton à l'éclair t'accélère pendant trois secondes. Tes points s'échangent chez Rustine contre des tenues et des coupes que l'on ne trouve que là. Ouvert de 8 h à 22 h, et de 14 h à 18 h les points comptent double.

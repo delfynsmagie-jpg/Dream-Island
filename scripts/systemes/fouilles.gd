@@ -26,7 +26,7 @@ func load_world() -> void:
 		for k: String in Jeu.visite.get("fentes", {}):
 			set_crack(int(k), Jeu.visite.fentes[k])
 		return
-	if not Jeu.open("fouilles") or Jeu.in_town():
+	if not Jeu.open("fouilles") or Jeu.abroad():        # ni pavés de la ville, ni coton : rien à y creuser
 		return                           # on ne creuse pas dans les rues
 	for d: Array in spots(Clock.day):
 		if not Jeu.monde.pris.get("fouilles", []).has(d[0]):

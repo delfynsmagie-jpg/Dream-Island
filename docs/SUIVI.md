@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.15 (faim et soif, panneau des événements, course de rollers, lumière de minuit). Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.16 (Monde des Nuages et fin de l'histoire). Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -14,7 +14,7 @@ Version : 0.15 (faim et soif, panneau des événements, course de rollers, lumi�
 | 4. Vie et activités | Terminée (0.4) |
 | 5. Progression | Terminée (0.5) |
 | 6. Multijoueur local | Terminée (0.6) |
-| 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.14). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
+| 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.16). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
 
 Le propriétaire joue sur son téléphone Android (captures des 22, 26 et 28 décembre). Mes propres essais se font sur ordinateur et sur un Android 14 virtuel : la fluidité n'a jamais été mesurée sur un vrai téléphone.
 
@@ -156,6 +156,21 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Grande ville : une seule ville pour tout le monde, une deuxième au-delà de douze joueurs.
 - Terrain refait (`scripts/world/relief.gd`, `terrain.gd`, `eau_douce.gd`) : tracé lissé des falaises, murs d'un seul tenant, rives régulières, cascades qui suivent la pente ; le dessin se calcule sur un autre cœur pendant que l'on modèle. Les falaises faites avant sont redressées une fois, au premier lancement, puis rabotées (`scripts/world/rabot.gd`, 0.14.1) : chaque sol fait au moins un mètre de large.
 - Nom d'un villageois quand on s'approche ; seize insectes de plus ; commerçants qui restent dans leur magasin ; pastille rouge devant l'icône ; logo du courrier attaché à la boîte.
+
+**Faim, événements, rollers et lumière de minuit (0.15)**
+- Faim et soif (`scripts/systemes/ventre.gd`, `repas.gd`) : une barre vide fait marcher moins vite, rien d'autre ; on peut les couper dans les réglages.
+- Panneau des événements (`affiche.gd`), Piste Étincelle (`rollers.gd`, `scripts/world/piste_etincelle.gd`), lumière de minuit et grande cage (`minuit.gd`, `nuee.gd`).
+- Rien ne devient transparent devant le joueur : `CameraRig` connaît le volume des bâtiments (`data/volumes.json`, `tools/art/volumes.py`) et passe au-dessus des toits.
+
+**Monde des Nuages et fin de l'histoire (0.16)**
+- Le pays : `tools/art/nuages.py` (plan et sol), `nuages_decor.py`, `scripts/world/ciel_decor.gd` ; la carte : `carte_nuages.py`. L'îlot oublié n'y figure qu'une fois trouvé.
+- Règles : `scripts/systemes/nuages.gd`. Ce qui est réussi pour de bon (soleils, offrande) est dans les compteurs de la partie, donc partagé entre amis ; la récolte du jour est à chacun.
+- Personnages : `scripts/systemes/celestes.gd`, `data/ciel.json`. Quatre êtres rares, cinq conditions chacun, sans hasard ni achat.
+- Boutique : `Commerce.SHOPS.etoffes`, seize vêtements marqués `nuee`. Rien de tout cela n'apparaît dans les autres magasins.
+- Chapitres 26 à 32 (`Guide.CHAPITRES`) : cinq là-haut, deux de retour sur l'île. La graine grandit la nuit (`Nuages._grow`).
+- Dernière fête : `scripts/systemes/finale.gd`, `scripts/ui/generique.gd`. Les marchands n'y sortent de leur magasin que le temps de cette scène. On peut la passer, et la revoir.
+- Nuage à chevaucher : cinquième véhicule, marqué `exclu` ; il survole l'eau (`Player.hovers`).
+- Pas encore fait : se voir entre joueurs dans les nuages.
 
 **Autour du jeu**
 - Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1, 0.3 et 0.6 sont reprises.
