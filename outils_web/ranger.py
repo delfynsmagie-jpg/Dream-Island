@@ -53,7 +53,7 @@ shutil.copy(os.path.join(jeu, "assets/identite/icone.png"), os.path.join(d, "ico
 for x in ["Fredoka-SemiBold.ttf", "Nunito-Bold.ttf"]:
 	shutil.copy(os.path.join(jeu, "assets/fonts", x), d)
 json.dump({
-	"name": "Island Crossing", "short_name": "Island Crossing", "lang": "fr", "id": "./", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape",
+	"name": "World of Living Lands", "short_name": "Living Lands", "lang": "fr", "id": "./", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape",
 	"background_color": "#231e41", "theme_color": "#231e41", "categories": ["games"],
 	"icons": [{"src": "icone_192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icone_512.png", "sizes": "512x512", "type": "image/png"}],
 }, open(os.path.join(d, "manifeste.json"), "w"))
