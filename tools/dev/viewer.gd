@@ -374,3 +374,25 @@ func modeles(opt: Dictionary) -> void:
 		mi.rotation_degrees.y = opt.get("yaw", 20.0)
 	var rows := ceili(float(names.size()) / cols)
 	_aim(Vector3(0, 7.5, rows * gap * 1.5 + 11.0), Vector3(0, 0.4, (rows - 1) * gap * 0.75))
+
+
+func ombres(opt: Dictionary) -> void:
+	## Les pièces de la grande cage, avec leur vraie matière : {"noms": ["goutte", …], "gap": 1.2, "ty": 0.5, "dist": 8}
+	RenderingServer.global_shader_parameter_set("amb_sky", Color("#8d86d8"))
+	RenderingServer.global_shader_parameter_set("amb_ground", Color("#4a3f86"))
+	var names: Array = opt.get("noms", ["goutte", "chauve", "piquante", "dodue", "roi"])
+	for k in names.size():
+		var mi := MeshInstance3D.new()
+		mi.mesh = Modeles.mesh("cage", names[k])
+		for i in mi.mesh.get_surface_count():
+			var m := ShaderMaterial.new()
+			m.shader = preload("res://shaders/ombre.gdshader") if mi.mesh.surface_get_material(i).resource_name == "ombre" else preload("res://shaders/neon.gdshader")
+			m.set_shader_parameter("lueur_jour", 1.0)
+			mi.set_surface_override_material(i, m)
+		mi.position = Vector3((k - (names.size() - 1) * 0.5) * float(opt.get("gap", 1.6)), 0.5 if names[k] in ["chauve", "piquante", "aile"] else 0.0, 0)
+		mi.rotation_degrees.y = opt.get("tourne", 0.0)
+		add_child(mi)
+	var at := Vector3(0, opt.get("ty", 0.8), 0)
+	_aim(at + Vector3(sin(deg_to_rad(opt.get("cyaw", 14.0))), 0.22, cos(deg_to_rad(opt.get("cyaw", 14.0)))) * opt.get("dist", 13.0), at)
+	for i in 6:
+		await get_tree().process_frame

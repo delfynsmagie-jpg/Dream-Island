@@ -147,7 +147,7 @@ func _draw_face() -> void:
 		var gap := absf(float(r.s) - float(race.me.s))
 		var up := k < i
 		var yy := m.y + (92.0 if up else 124.0)
-		_text(Style.F_FORT, "%s %s, à %d m" % ["Devant :" if up else "Derrière :", r.nom, roundi(gap)], Vector2(c, yy), 23, Color("#ffe9a8") if up else Color(1, 1, 1, 0.9), true)
+		_text(Style.F_FORT, "%s %s, à %d m" % ["Devant :" if up else "Derrière :", r.nom, maxi(1, roundi(gap))], Vector2(c, yy), 23, Color("#ffe9a8") if up else Color(1, 1, 1, 0.9), true)
 	if _big_t > 0.0 and _big != "":
 		var a := clampf(_big_t * 4.0, 0.0, 1.0)
 		var z := 1.0 + 0.22 * clampf(_big_t - 0.75, 0.0, 1.0)

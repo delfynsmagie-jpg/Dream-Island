@@ -14,6 +14,7 @@ var joy := 0.25                      ## entrain du public
 var lamps: Array[MeshInstance3D] = []     ## les cinq feux du départ
 var pads: Array[ShaderMaterial] = []
 var stars: Array[Node3D] = []
+var cones: Array[Node3D] = []
 var balloons: Array[Node3D] = []
 
 var _t := 0.0
@@ -134,7 +135,7 @@ func _course_things() -> void:
 	for r: Array in d.rampes:
 		show_mesh("piste", "rampe", at(float(r[0]), float(r[1])), heading(float(r[0])))
 	for p: Array in d.plots:
-		show_mesh("piste", "cone", at(float(p[0]), float(p[1])), float(p[1]))
+		cones.append(show_mesh("piste", "cone", at(float(p[0]), float(p[1])), float(p[1])))
 	for s: Array in d.etoiles:
 		var n := show_mesh("piste", "etoile_bonus", at(float(s[0]), float(s[1])) + Vector3(0, 0.62, 0), heading(float(s[0])), {}, false)
 		stars.append(n)
@@ -177,9 +178,9 @@ func _cheer() -> void:
 
 
 func _people() -> void:
-	var a := host("pirouette", ACCUEIL + Vector3(-0.32, 0, -0.72), 0.42)
+	var a := host("pirouette", ACCUEIL + Vector3(-0.32, 0.26, -0.72), 0.42)
 	a.play_loop("idle", 0.0)
-	host("rustine", BOUTIQUE + Vector3(0.18, 0, -0.62), -0.42)
+	host("rustine", BOUTIQUE + Vector3(0.10, 0.30, -0.44), -0.42)
 	var P := Vector2(ORIGIN.x, ORIGIN.z)
 	var i := Interactable.make("hote", ORIGIN + ACCUEIL + Vector3(0.40, 0.6, 0.85), 1.75, "Parler à Pirouette", "parler", {"who": "pirouette"}, 3)
 	i.stand = P + Vector2(ACCUEIL.x + 0.52, ACCUEIL.z + 1.20)

@@ -33,7 +33,7 @@ func ask(id: String, lines: Array, options := [], expr := "content") -> int:
 	main.player.face_toward(at)
 	var out := Vector3(sin(rig.rotation.y), 0, cos(rig.rotation.y))
 	var side := Vector3(out.z, 0, -out.x) * (1.0 if at.x < Interieur.ORIGIN.x else -1.0)
-	main.cam.set_shot(at + out * 3.1 + side * 1.25 + Vector3(0, 1.62, 0), at + out * 0.55 + side * 0.1 + Vector3(0, 0.98, 0), 36.0)
+	main.cam.set_shot(at + out * 2.75 + side * 1.15 + Vector3(0, 1.62, 0), at + out * 0.35 + side * 0.08 + Vector3(0, 0.86, 0), 36.0)
 	main.box.open(f.nom, Color(f.couleur))
 	rig.set_expression(expr)
 	var pick := -1

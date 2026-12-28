@@ -336,7 +336,7 @@ func _wardrobe() -> void:
 	av.anim.pause()
 	var only := OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""
 	for it in Db.wardrobe["items"]:
-		if not String(it.id).contains(only):
+		if only != "" and not Array(only.split(",")).any(func(w: String) -> bool: return String(it.id).contains(w)):
 			continue
 		for c in bodies.get_children():
 			if c is MeshInstance3D:
@@ -349,7 +349,14 @@ func _wardrobe() -> void:
 		if frames.has(it.slot):
 			if String(it.mesh).begins_with("dos_"):
 				av._put_on_back(it, 0)
-				await _shoot("res://assets/icons/tenue/%s.png" % it.id, 0.86, Vector3(0.0, 0.50, 0), Vector3(-0.35, 0.18, -1.0))
+				for l in vp.get_children():
+					if l is DirectionalLight3D:
+						l.rotation_degrees.y = 208.0     # vu de dos : la lumière passe derrière aussi
+				var wide: bool = it.mesh == "dos_ailes"
+				await _shoot("res://assets/icons/tenue/%s.png" % it.id, 0.70 if wide else 0.42, Vector3(0.0, 0.50 if wide else 0.47, 0), Vector3(-0.35, 0.18, -1.0))
+				for l in vp.get_children():
+					if l is DirectionalLight3D:
+						l.rotation_degrees.y = 28.0
 				av._back.visible = false
 				continue
 			var mi: MeshInstance3D = bodies.get_node(NodePath(it.mesh))
@@ -369,6 +376,12 @@ func _wardrobe() -> void:
 				dir = Vector3(0.55, 0.2, -1.0) if it.id == "sac_dos" else Vector3(0.8, 0.2, 1.0)
 			if it.slot == "shoes":
 				dir = Vector3(0.65, 0.45, 1.0)
+		elif String(it.mesh).begins_with("pads_"):
+			av._put_pads(it, 0)
+			await _shoot("res://assets/icons/tenue/%s.png" % it.id, 0.25, Vector3(0.0, 0.165, 0.04), Vector3(0.45, 0.25, 1.0))
+			for p in av._pads:
+				p.visible = false
+			continue
 		else:
 			var mi := av._head_instance("vignette")
 			mi.visible = true

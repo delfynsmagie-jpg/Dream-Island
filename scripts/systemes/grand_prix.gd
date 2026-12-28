@@ -32,6 +32,9 @@ var _cones: Array[Node3D] = []
 var _eye := Vector3.ZERO
 var _look := Vector3.ZERO
 var _fov := 50.0
+var _back := 3.7
+var _side := 0.0
+var _high := 0.0
 var _swing := 0.0                    ## après l'arrivée, la caméra passe devant
 var _rng := RandomNumberGenerator.new()
 
@@ -41,9 +44,7 @@ func setup(p: PisteEtincelle, runners: Array) -> void:
 	piste = p
 	_long = PisteEtincelle.length()
 	_rng.randomize()
-	for c in piste.get_children():
-		if String(c.name).begins_with("cone"):
-			_cones.append(c)
+	_cones = piste.cones
 	for k in runners.size():
 		_add(k, runners[k])
 	_place_all(0.016)
@@ -382,20 +383,24 @@ func eye(delta: float) -> Array:
 	var fast := clampf((float(me.v) - 6.0) / 5.0, 0.0, 1.0)
 	if me.end >= 0.0:
 		_swing = move_toward(_swing, 1.0, delta * 0.8)
-	var back := lerpf(4.7, 5.5, fast)
-	var a := piste.to_global(PisteEtincelle.at(me.s - back, me.u * 0.72, 2.15 + me.lift * 0.35))
-	var b := piste.to_global(PisteEtincelle.at(me.s + 3.2, me.u * 0.82, 0.92 + me.lift * 0.5))
+	_back = lerpf(_back, lerpf(3.7, 4.6, fast), 1.0 - exp(-delta * 2.6))
+	_side = lerpf(_side, me.u, 1.0 - exp(-delta * 6.0))
+	_high = lerpf(_high, me.lift, 1.0 - exp(-delta * 7.0))
+	# le long de la piste, la caméra colle au patineur ; elle n'est souple que de côté et en hauteur
+	var a := piste.to_global(PisteEtincelle.at(me.s - _back, _side * 0.80, 1.95 + _high * 0.35))
+	var b := piste.to_global(PisteEtincelle.at(me.s + 3.4, _side * 0.88, 0.86 + _high * 0.5))
 	if _swing > 0.0:
 		var w := smoothstep(0.0, 1.0, _swing)
 		a = a.lerp(piste.to_global(PisteEtincelle.at(me.s + 4.4, me.u - 1.6, 1.5)), w)
 		b = b.lerp(piste.to_global(PisteEtincelle.at(me.s, me.u, 0.95 + me.lift)), w)
-	_eye = _eye.lerp(a, ease_)
-	_look = _look.lerp(b, 1.0 - exp(-delta * 13.0))
+	_eye = a if _swing <= 0.0 else _eye.lerp(a, ease_)
+	_look = b if _swing <= 0.0 else _look.lerp(b, 1.0 - exp(-delta * 13.0))
 	_fov = lerpf(_fov, lerpf(50.0, 61.0, fast) if not Settings.get_v("reduce_motion") else 52.0, 1.0 - exp(-delta * 4.0))
 	return [_eye, _look, _fov]
 
 
 func snap_camera() -> void:
-	_eye = piste.to_global(PisteEtincelle.at(me.s - 4.7, me.u * 0.72, 2.15))
-	_look = piste.to_global(PisteEtincelle.at(me.s + 3.2, me.u * 0.82, 0.92))
+	_side = me.u
+	_eye = piste.to_global(PisteEtincelle.at(me.s - _back, _side * 0.80, 1.95))
+	_look = piste.to_global(PisteEtincelle.at(me.s + 3.4, _side * 0.88, 0.86))
 	_fov = 50.0

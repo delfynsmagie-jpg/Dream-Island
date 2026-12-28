@@ -423,3 +423,61 @@ func amis() -> void:
 		await take("ile_%s" % page)
 		p.close()
 		await live(0.5)
+
+
+func patins() -> void:
+	## La course de rollers : la grille, le départ, trois moments de course, l'arrivée, le podium, le classement, la boutique.
+	plein()
+	hour(float(opt.get("heure", "15.0")))
+	Jeu.state.rollers.vu = true
+	main._enter_room_now("piste")
+	main._start_controls()
+	await live(0.5)
+	await take("place")
+	main.skates.start()
+	while main.skates.ui == null or not main.voile.is_open():
+		await live(0.1)
+	await take("grille")
+	while main.skates.step != "course":
+		await live(0.1)
+	await live(0.5)
+	await take("partez")
+	var r: GrandPrix = main.skates.race
+	r.help = true
+	for k in 6:
+		await live(2.6)
+		if k == 1:
+			r.me.energy = 1.0
+			main.skates.ui._on_hit("elan")
+		await take("course_%d" % k)
+	r.me.s = r._long * 3.0 - 9.0
+	r.me.lap = 2
+	for o in r.racers:
+		if not o.moi:
+			o.s = r.me.s - 3.0 - 2.5 * o.k
+			o.lap = 2
+	await live(1.6)
+	await take("arrivee")
+	await live(1.6)
+	await take("arrivee2")
+	while main.skates.step != "podium" or not main.voile.is_open():
+		await live(0.1)
+	await live(0.8)
+	await take("podium")
+	while main.panel == null:
+		await live(0.1)
+	await live(0.6)
+	await take("classement")
+	main.panel.close()
+	while main.mode != Main.Mode.JEU:
+		await live(0.1)
+	main.skates._talk()
+	await live(2.0)
+	await take("pirouette")
+	main.box.close()
+	main.box.advanced.emit(3)
+	await live(1.0)
+	main.skates.mine().pts = 640
+	main.skates.open_shop()
+	await live(0.8)
+	await take("boutique")

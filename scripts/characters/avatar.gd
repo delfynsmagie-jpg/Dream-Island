@@ -140,6 +140,11 @@ func _apply_hair(w: Dictionary) -> void:
 			am.set_shader_parameter("color_b", Color("#ffcf5c"))
 			am.set_shader_parameter("color_c", Color("#ffcf5c"))
 			am.set_shader_parameter("color_d", Color("#ffcf5c"))
+			if hat.size() == 2 and Db.wardrobe_item(hat[0]).has("plane"):
+				# sous un chapeau, la barrette se cache comme les cheveux
+				am = mat.duplicate()
+				am.set_shader_parameter("hair_color", Color("#ffcf5c"))
+				am.set_shader_parameter("tip_color", Color("#ffe39a"))
 			mi.set_surface_override_material(i, am)
 		else:
 			mi.set_surface_override_material(i, mat)

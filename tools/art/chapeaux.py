@@ -167,11 +167,22 @@ def casque_bol():
 def casque_comete():
     """Profile pour la vitesse : une queue pointue et une bande centrale."""
     def fn(p):
-        q = p.copy(); d = sd_ellipsoid(q, (0, 0.925, -0.010), (0.253, 0.200, 0.258)); d = smin(d, sd_tube(q, [(0, 0.985, -0.120), (0, 0.985, -0.280), (0, 0.960, -0.430)], [0.150, 0.085, 0.012], 10), 0.10)
+        q = p.copy(); d = sd_ellipsoid(q, (0, 0.925, -0.010), (0.253, 0.200, 0.258)); d = smin(d, sd_tube(q, [(0, 0.985, -0.120), (0, 0.992, -0.250), (0, 0.990, -0.365)], [0.152, 0.102, 0.020], 10), 0.10)
         cut = (F32(0.925) - q[:, 1]) + F32(0.13) * q[:, 2]; return smax(d, cut, 0.012)
-    c = lambda v, n: np.where((np.abs(v[:, 0]) < 0.034)[:, None], np.asarray(LIGHT, float)[None], np.where((np.abs(v[:, 0]) < 0.062)[:, None], np.asarray(TRIM, float)[None], np.asarray(MAIN, float)[None]))
-    m = sdf_mesh(fn, (-0.29, 0.86, -0.46), (0.29, 1.16, 0.28), 0.0105, 1500, "cloth", c, ao=0.03); m.uv = np.c_[m.v[:, 0] * 2.2, m.v[:, 2] * 2.2]
-    v = sweep(np.stack([np.sin(np.linspace(-1.25, 1.25, 19)) * 0.250, np.full(19, 0.948), np.cos(np.linspace(-1.25, 1.25, 19)) * 0.246 - 0.004], 1), 0.010, 6, "cloth", TRIM); return [m, v] + _sangle()
+    m = sdf_mesh(fn, (-0.29, 0.86, -0.46), (0.29, 1.16, 0.28), 0.0105, 1500, "cloth", MAIN, ao=0.03); m.uv = np.c_[m.v[:, 0] * 2.2, m.v[:, 2] * 2.2]
+    # les bandes suivent la surface, du front jusqu'au bout de la queue
+    def bande(x, large, col, dy):
+        P = []
+        for z in np.linspace(0.212, -0.350, 23):
+            lo, hi = 0.925 + 0.13 * z + 0.016, 1.30
+            for _ in range(18):
+                mid = (lo + hi) / 2
+                if fn(np.array([[x * np.clip((z + 0.43) / 0.35, 0.15, 1), mid, z]], F32))[0] < 0: lo = mid
+                else: hi = mid
+            P.append((x * np.clip((z + 0.43) / 0.35, 0.15, 1), lo + dy, z))
+        return sweep(np.array(P), 1.0, 4, "cloth", col, section=[(-large, -0.006), (large, -0.006), (large * 0.8, 0.004), (-large * 0.8, 0.004)])
+    deco = [bande(0.0, 0.030, LIGHT, 0.004), bande(0.062, 0.010, TRIM, 0.002), bande(-0.062, 0.010, TRIM, 0.002)]
+    v = sweep(np.stack([np.sin(np.linspace(-1.25, 1.25, 19)) * 0.250, np.full(19, 0.948), np.cos(np.linspace(-1.25, 1.25, 19)) * 0.246 - 0.004], 1), 0.010, 6, "cloth", TRIM); return [m, v] + deco + _sangle()
 
 
 def casque_oreilles():

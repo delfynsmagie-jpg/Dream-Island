@@ -380,9 +380,8 @@ func _clear() -> void:
 		here.light_up(0, Color.WHITE)
 		for s in here.stars:
 			s.visible = true
-		for c in here.get_children():
-			if String(c.name).begins_with("cone"):
-				c.visible = true
+		for c in here.cones:
+			c.visible = true
 
 
 func _ask_quit() -> void:
