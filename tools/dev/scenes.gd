@@ -1,6 +1,6 @@
 extends Node
 ## Photographie des situations du vrai jeu, avec l'interface, pour les regarder avant de publier.
-## xvfb-run … godot --path . --fixed-fps 30 --resolution 1200x540 res://tools/dev/scenes.tscn -- scene=insectes|fete|dedans|ecrans|tour [dossier=/tmp/scenes] [neuf=1] [qualite=2] [jour=…]
+## xvfb-run … godot --path . --fixed-fps 30 --resolution 1200x540 res://tools/dev/scenes.tscn -- scene=insectes|fete|dedans|ecrans|tour [dossier=/tmp/scenes] [neuf=1] [qualite=2] [date=2027-04-05]
 
 var main: Main
 var opt := {"scene": "insectes", "dossier": "/tmp/scenes", "qualite": "2"}
@@ -30,8 +30,10 @@ func _ready() -> void:
 			Jeu.state.world = Monde.creative(7)
 	else:
 		Vitrine.prepare()
-	if opt.has("jour"):
-		Jeu.state.day = int(opt.jour)
+	if opt.has("date"):                  # date=2027-04-05 : la montre du jeu, ce jour-là
+		var n := Time.get_unix_time_from_datetime_string(String(opt.date) + "T12:00:00") / 86400
+		Clock.shift += (n - Clock.today()) * 86400.0
+		Clock.hour = float(opt.get("heure", "10.0"))
 	Jeu.state.look = Avatar.default_look().merged({"skin": 4, "hair": 5, "hair_color": 3, "eye_color": 4}, true)
 	if main.panel:
 		main.panel.queue_free()
@@ -194,6 +196,7 @@ func ecrans() -> void:
 		"collections": func() -> void: main.open_page("collections"),
 		"recettes": func() -> void: main.open_page("recettes"),
 		"calendrier": func() -> void: main.open_page("calendrier"),
+		"evenements": func() -> void: main.board.open(),
 		"habitants": func() -> void: main.open_page("habitants"),
 		"profil": func() -> void: main.open_page("profil"),
 		"reglages": func() -> void: main._open_settings(),

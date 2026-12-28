@@ -23,6 +23,7 @@ const MOTS := ["Rien d'urgent : seulement l'envie de te faire plaisir.", "Nous l
 const TRIALS := 3                    ## quêtes de niveau ouvertes en même temps
 const PART := 0.17                   ## part du niveau que rapporte chacune : les trois en font la moitié
 
+const LE_SOIR := ["ombres"]          ## jamais demandé pour un niveau : personne ne doit veiller jusqu'à 22 h
 const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade"]      ## quêtes de niveau qui se font à Belle-Étoile
 
 ## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
@@ -407,7 +408,7 @@ static func refresh_trials() -> void:
 	var list: Array = o.get_or_add("niveau", [])
 	var town := Ville.reachable()
 	var kept := list.filter(func(g: Dictionary) -> bool:
-		if g.k in EN_VILLE and not town:
+		if g.k in EN_VILLE and not town or g.k in LE_SOIR and not g.get("fait", false):
 			return false                 # la ville s'ouvre plus tard qu'avant : on ne demande pas l'impossible
 		return not g.get("fait", false) or int(g.niv) >= l)
 	var old: Array = o.get_or_add("avant", [])
@@ -422,7 +423,7 @@ static func refresh_trials() -> void:
 		var r := RandomNumberGenerator.new()
 		r.seed = hash("%d|%d|niveau" % [int(Jeu.home.graine), int(o.tirage)])
 		var pool: Array = Db.objectifs.niveau.filter(func(x: Array) -> bool:
-			return l >= int(x[3]) and x[0] not in old and not kept.any(func(g: Dictionary) -> bool: return g.k == x[0]) and _can(x[5]))
+			return l >= int(x[3]) and x[0] not in old and x[0] not in LE_SOIR and not kept.any(func(g: Dictionary) -> bool: return g.k == x[0]) and _can(x[5]))
 		if pool.is_empty():
 			if old.is_empty():
 				break

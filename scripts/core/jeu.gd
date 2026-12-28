@@ -471,6 +471,8 @@ func _real_dates(d: Dictionary) -> void:
 	for k: String in ["jour", "le", "hebdo", "sem"]:
 		d.get("objectifs", {}).erase(k)      # les idées du jour et de la semaine se tirent à nouveau ; les quêtes de niveau restent
 	d.erase("hour")
+	if d.get("started", false):
+		d.flags["vraie_heure"] = 1           # Aubin l'expliquera (voir Courrier)
 
 
 func _give_bench(d: Dictionary) -> void:

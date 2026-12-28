@@ -621,9 +621,9 @@ func celebrate(s: String, end: bool) -> void:
 	var c: Array = CHAPITRES[k]
 	Jeu.earn(SONGES + (BONUS if end else 0))
 	var after := next()
-	var follow := [[icon_of(after), "Ensuite : %s" % String(PAS[after][0]).to_lower()]] if after != "" else [[Style.icon("etoile"), "L'aventure est complète. L'île est à toi !"]]
+	var follow := [[icon_of(after), "Ensuite : %s" % Style.low(PAS[after][0])]] if after != "" else [[Style.icon("etoile"), "L'aventure est complète. L'île est à toi !"]]
 	if not end:
-		main.news.push("C'est fait : %s" % String(PAS[s][0]).to_lower(), icon_of(s), [[Style.icon("songe"), Besoins.coins(SONGES)]] + follow, Style.MENTHE)
+		main.news.push("C'est fait : %s" % Style.low(PAS[s][0]), icon_of(s), [[Style.icon("songe"), Besoins.coins(SONGES)]] + follow, Style.MENTHE)
 	else:
 		Son.play("succes", -4.0)
 		main.news.push("Chapitre %d terminé : %s" % [k + 1, c[1]], Style.icon(c[2]), [[Style.icon("songe"), Besoins.coins(SONGES + BONUS)], [Db.icon(c[3][0]), "Cadeau : %s" % (("%d × " % int(c[3][1]) if int(c[3][1]) > 1 else "") + Db.item_name(c[3][0]).to_lower())]] + follow, Style.SOLEIL, 6.0)

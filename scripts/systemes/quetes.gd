@@ -181,7 +181,7 @@ static func info(id: String) -> Dictionary:
 				return q
 			var who := Missions.who_of(k)
 			var ok := Missions.ready_(k)
-			q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": "%s : %s" % [Db.habitants[who].nom, Missions.title(k).to_lower()], "sous": "Service promis", "besoins": mission_needs(k),
+			q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": "%s : %s" % [Db.habitants[who].nom, Style.low(Missions.title(k))], "sous": "Service promis", "besoins": mission_needs(k),
 				"desc": "Tout est prêt : retourne voir %s%s." % [Db.habitants[who].nom, Missions.where_is(who)] if ok else "Rien ne presse. %s attendra le temps qu'il faut." % Db.habitants[who].nom}, true)
 			var g := Missions.gain_of(k)
 			if int(g.get("songes", 0)) > 0:

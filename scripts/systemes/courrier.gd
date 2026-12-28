@@ -64,6 +64,10 @@ func load_world() -> void:
 	if not Jeu.flag("lettre_bienvenue") and Jeu.state.started:
 		Jeu.set_flag("lettre_bienvenue")
 		deliver("songes", "Bienvenue", Db.dialogues.lettre)
+	if Jeu.flag("vraie_heure") and not Jeu.flag("lettre_heure") and Jeu.flag("rencontre_aubin"):
+		Jeu.set_flag("lettre_heure")
+		deliver("aubin", "À la vraie heure", fill("{nom},\n\nJ'ai réglé la grande horloge sur ta montre. Quand il fait nuit chez toi, il fait nuit ici. Quand c'est l'hiver chez toi, il neige sur l'île.\n\nLes arbres, les rochers, le potager et les animaux n'attendent pas demain : ils se regarnissent toutes les demi-heures, même quand tu n'es pas là. Une sieste dans ton lit, et c'est tout de suite.\n\nUn magasin est fermé ? Il y a une sonnette. Ils font semblant de râler, mais ils adorent ça.\n\nAubin"))
+		main.news.push("À la vraie heure", Style.icon("chrono"), [[null, "Jour, nuit, date et saison : tout suit ton téléphone"], [Style.icon("feuille"), "L'île se regarnit toutes les demi-heures"], [Style.icon("lettre"), "Aubin t'explique tout dans une lettre"]], Style.CIEL, 7.0)
 	if Jeu.flag("ile_agrandie") and not Jeu.flag("lettre_ile"):
 		Jeu.set_flag("lettre_ile")
 		deliver("aubin", "L'île a grandi !", fill("{nom},\n\nL'île s'est étirée dans son sommeil. Maintenant, il y a deux grandes plaines, une à l'est et une à l'ouest. De la place pour des magasins, des maisons, et même une sieste très longue.\n\nAutre bonne nouvelle : j'ai posé un établi devant ta porte. Tu peux y fabriquer une hache, une pelle, une canne à pêche…\n\nEt dans le mode construction, un nouvel onglet permet de dessiner des falaises et des rivières.\n\nAubin"))

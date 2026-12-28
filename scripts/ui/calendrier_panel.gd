@@ -141,10 +141,15 @@ func _draw_grid() -> void:
 		if gone:
 			continue
 		var ev := events(n)
-		var room := Vector2(r.size.x - 46.0, r.size.y - 12.0)
-		var d := minf(minf(46.0, room.y), (room.x - 4.0 * maxi(0, ev.size() - 1)) / maxi(1, ev.size()))
+		# un ou deux dessins tiennent à côté du chiffre ; au-delà, on les range sur deux lignes
+		var rows := 1 if ev.size() < 3 else 2
+		var low := ev.size() if rows == 1 else ceili(ev.size() / 2.0)
+		var d := minf((r.size.y - 10.0 - 3.0 * rows) / rows, (r.size.x - 46.0 - 4.0) * 0.5)
+		if ev.size() == 1:
+			d = minf(46.0, r.size.y - 14.0)
 		for k in ev.size():
-			var c := Vector2(r.end.x - 8.0 - d * 0.5 - (ev.size() - 1 - k) * (d + 4.0), r.end.y - 7.0 - d * 0.5)
+			var up := k >= low
+			var c := Vector2(r.end.x - 7.0 - d * 0.5 - ((ev.size() - low if up else low) - 1 - (k - low if up else k)) * (d + 4.0), r.end.y - 6.0 - d * 0.5 - (d + 3.0 if up else 0.0))
 			if ev[k][2] == Color.WHITE:
 				_grid.draw_texture_rect(ev[k][0], Rect2(c - Vector2.ONE * d * 0.54, Vector2.ONE * d * 1.08), false)
 			else:

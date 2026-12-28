@@ -28,6 +28,11 @@ static func game_name() -> String:
 	return ProjectSettings.get_setting("application/config/name")
 
 
+static func low(t: String) -> String:
+	## Sans majuscule au début, pour finir une phrase ; les noms propres gardent la leur.
+	return t.left(1).to_lower() + t.substr(1)
+
+
 static func de(nom: String) -> String:
 	## « de Mika », « d'Alix » : l'élision devant une voyelle.
 	return ("d'" if nom.left(1).to_lower() in "aàâeéèêiîïoôuùûyh" else "de ") + nom

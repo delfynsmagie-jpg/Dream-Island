@@ -1334,6 +1334,7 @@ func t_reprise_dates() -> void:
 	check("le visiteur est toujours la", d.visiteurs.qui == "caramel" and int(d.visiteurs.jour) == t)
 	check("les idees du jour se tirent a nouveau, pas les quetes de niveau", not d.objectifs.has("jour") and not d.objectifs.has("hebdo") and d.objectifs.has("niveau"))
 	check("le potager n'a pas bouge", int(d.world.champs["n1:0"].e) == 39)
+	check("Aubin expliquera le changement", d.flags.get("vraie_heure", 0) == 1 and not Jeu.new_state().flags.has("vraie_heure"))
 	var again: Dictionary = Jeu._migrate(JSON.parse_string(JSON.stringify(d)))
 	check("une seconde fois ne change plus rien", int(again.musee.p_carpe) == t - 2 and int(again.habitants.grisou.jour) == t - 37)
 
