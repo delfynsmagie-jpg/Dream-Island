@@ -4439,6 +4439,83 @@ func t_celestes() -> void:
 	check("azur : toute sa confiance", Celestes.trusted("azur") and Celestes.stories() == 3)
 
 
+func t_groupe() -> void:
+	## Le groupe de musique : des partitions jouables, un jugement juste, des instruments qui se reconnaissent de loin, des cadeaux qui existent.
+	var songs := Concert.songs()
+	check("trois morceaux", songs.size() == 3)
+	for s: Dictionary in songs:
+		check("le morceau %s a un nom, une phrase, une durée" % s.id, s.nom != "" and s.dit != "" and float(s.long) > 30.0 and float(s.bpm) > 60.0)
+		for p: String in Musicien.PISTES:
+			check("la piste %s de %s s'entend" % [p, s.id], ResourceLoader.exists("res://assets/audio/groupe_%s_%s.ogg" % [s.id, p]))
+			var before := 0
+			for h in [1, 2, 3]:
+				var l := Concert.chart(s.id, p, h)
+				var fine := true
+				var last: Array[float] = [-9.0, -9.0, -9.0]
+				var prev := -9.0
+				var same := 0
+				for n: Array in l:
+					same = same + 1 if absf(float(n[0]) - prev) < 0.02 else 1
+					if n[1] not in [0, 1, 2] or float(n[0]) < prev - 0.001 or float(n[0]) - last[n[1]] < 0.15 or float(n[0]) < 0.0 or float(n[0]) > float(s.long) or same > 2:
+						fine = false
+					last[n[1]] = n[0]
+					prev = n[0]
+				check("%s, %s, niveau %d : %d notes jouables" % [s.id, p, h, l.size()], fine and l.size() >= 20 and l.size() >= before)
+				before = l.size()
+	var easy: Variant = Settings.values.easy
+	Settings.values.easy = false
+	var c := Concert.new()
+	add_child(c)
+	c.set_process(false)
+	c.alone = true
+	c.setup("petit_nuage", "guitare", 1)
+	c._sung = true
+	c.running = true
+	var n0: Array = c.notes[0]
+	c.t = float(n0[0]) + 0.03
+	check("une note frappée au bon moment est parfaite", c.press(n0[1]) == 2 and c.combo == 1)
+	check("elle ne compte qu'une fois", c.press(n0[1]) == 0 and c.perfect == 1)
+	var n1: Array = c.notes[1]
+	c._lag = 0.0
+	c.t = float(n1[0]) - 0.17
+	check("un peu en avance : bien", c.press(n1[1]) == 1 and c.good == 1)
+	var n2: Array = c.notes[2]
+	c._lag = 0.0
+	c.t = float(n2[0])
+	check("la mauvaise touche ne prend pas la note", c.press((int(n2[1]) + 1) % 3) == 0 or c.notes[2][2] == 0)
+	c.t = float(n2[0]) + 0.6
+	c._process(0.0)
+	check("une note passée est manquée", int(c.notes[2][2]) == -1 and c.gone >= 1 and c.combo == 0)
+	c.perfect = c.notes.size()
+	check("tout juste : trois étoiles", is_equal_approx(c.score(), 1.0) or c.score() <= 1.0 and Concert.stars_for(c.score()) == 3)
+	check("les étoiles", Concert.stars_for(0.0) == 0 and Concert.stars_for(0.4) == 1 and Concert.stars_for(0.7) == 2 and Concert.stars_for(0.95) == 3)
+	Settings.values.easy = true
+	var d := Concert.new()
+	add_child(d)
+	d.set_process(false)
+	d.alone = true
+	d.setup("minuit", "batterie", 2)
+	d._sung = true
+	d.running = true
+	d.t = float(d.notes[0][0]) + 0.28
+	check("jeu simplifié : plus de marge, et n'importe quelle touche", d.press((int(d.notes[0][1]) + 1) % 3) > 0)
+	Settings.values.easy = easy
+	c.queue_free()
+	d.queue_free()
+	for p: String in Musicien.PISTES:
+		var j: Array = Musicien.JEU[p]
+		check("%s : geste et instrument voyagent sur le réseau" % p, j[0] in Protocole.BOUCLES and j[1] in Protocole.OUTILS and Musicien.of(j[0], j[1]) == p)
+		var st := Protocole.read_state(Protocole.write_state({"lieu": "", "p": Vector3.ZERO, "a": 0.0, "pose": j[0], "outil": j[1], "etat": (5 << 5) | Ami.Etat.LOIN}))
+		check("%s : on le reconnaît chez l'autre" % p, Musicien.of(st.pose, st.outil) == p and int(st.etat) >> 5 == 5 and int(st.etat) & Ami.Etat.LOIN != 0)
+		check("%s : une place sur la scène et des habitants pour la tenir" % p, Groupe.PLACES.has(p) and Groupe.TENUS_PAR[p].all(func(w: String) -> bool: return Citadins.townie(w)))
+		check("%s : son dessin" % p, ResourceLoader.exists("res://assets/icons/%s.png" % p))
+	for g: Array in Groupe.CADEAUX:
+		check("cadeau de la scène : %s" % g[1], Db.items.has(g[1]) and Db.items[g[1]].has("exclu") and int(g[0]) <= songs.size() * Musicien.PISTES.size() * 3)
+	check("sept façons de le dire tiennent dans trois bits", Groupe.REJOINT == 7 and songs.size() + 4 <= 7)
+	Jeu.state = Jeu.new_state()
+	check("au départ, aucune étoile", Groupe.total() == 0 and Groupe.stars("minuit", "basse") == 0)
+
+
 func t_lumiere() -> void:
 	## La graine : elle germe dans la poche, on la plante, et elle grandit la nuit, deux nuits de suite.
 	check("rien de plante", Nuages.age_of_light() == 0 and Nuages.tree_of_light() == "")

@@ -40,6 +40,7 @@
   "grotte": 12,
   "motifs": 7,
   "scene": 16,
+  "metiers": 17,
   "nuages": 18
  },
  "liste": [
@@ -269,6 +270,10 @@
   {
    "titre": "Légende locale",
    "gains": [
+    {
+     "i": "manger",
+     "t": "Trois petits métiers à Belle-Étoile : le service, les bouquets et la tournée du courrier"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"

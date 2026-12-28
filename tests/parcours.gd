@@ -7,7 +7,7 @@ extends Node
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
-	"ports", "traversee", "ville", "plaisirs", "groupe", "fete_ville", "invitation", "quetes_niveau",
+	"ports", "traversee", "ville", "plaisirs", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
@@ -15,7 +15,7 @@ const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
-	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "groupe", "fete_ville", "invitation", "quetes_niveau"],
+	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
@@ -5221,6 +5221,130 @@ func e_groupe() -> void:
 	await check("les habitants sont revenus", main.folk.all.values().filter(func(v: Villager) -> bool: return v.visible).size() > 0 and b._band.is_empty())
 	await pause(0.5)
 	await shot("groupe_apres")
+
+
+func e_metiers() -> void:
+	## Trois petits métiers : on sert, on compose des bouquets, on livre à vélo. Un employé modèle joue avec les vraies touches.
+	await _to_town(11.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(17))
+	var j := main.jobs
+	var coins := int(Jeu.state.songes)
+	# la tournée du courrier
+	var i := _any_kind("metier")
+	await check("le chariot du courrier est en ville", i != null)
+	main.player.teleport(Metiers.CHARIOT + Vector2(0.4, 1.7), Vector2(-0.1, -1))
+	await pause(0.4)
+	await check("on peut faire la tournee", main.current != null and main.current.kind == "metier")
+	await shot("metier_chariot")
+	await act()
+	await check("trois rangs, un seul ouvert", await wait(func(): return main.panel is ChoixPanel, 5.0) and main.panel.find_children("*", "Tuile", true, false).filter(func(t: Tuile) -> bool: return t.on).size() == 1)
+	await pause(0.5)
+	await shot("metier_rangs")
+	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+	if await check("le velo est prete", await wait(func(): return j.step == "tournee" and j.game is Tournee and (j.game as Tournee).running, 10.0) and main.player.ride.id == "velo"):
+		var g := j.game as Tournee
+		await check("quatre portes a livrer, assez de temps (%d s)" % int(g.limit), g.doors.size() == 4 and g.limit > 25.0 and g.limit < 200.0)
+		await check("toutes sont accessibles", g.doors.all(func(d: Dictionary) -> bool: return main.walk.connected(main.player.pos2(), d.p)))
+		await pause(0.8)
+		await shot("metier_velo")
+		var first := g.nearest()
+		main.player.go_to(first.p)
+		await check("en suivant la fleche, le colis est livre", await wait(func(): return first.fait, 40.0))
+		await shot("metier_livre")
+		while g.running and not g.nearest().is_empty():
+			var d := g.nearest()
+			main.player.teleport(d.p + Vector2(0.5, 0.4))
+			await pause(0.35)
+		await check("la paie arrive", await wait(func(): return main.panel is ConcertPanel, 6.0) and Metiers.stars("tournee", 0) >= 2)
+		await pause(1.4)
+		await shot("metier_paie")
+		await press_node(button(func(x: Bouton) -> bool: return x.text == "Terminer"))
+		await check("on rend le velo", await wait(playing, 8.0) and main.player.ride.id == "" and j.step == "")
+	# les bouquets
+	await _in_shop("verriere")
+	i = main.room.inter.all().filter(func(x: Interactable) -> bool: return x.kind == "metier").front() if main.inside else null
+	if await check("Eglantine propose de composer des bouquets", i != null):
+		await _at_inside(i)
+		await act()
+		await wait(func(): return main.panel is ChoixPanel, 5.0)
+		await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+		if await check("les bouquets commencent", await wait(func(): return main.panel is BouquetsPanel and (main.panel as BouquetsPanel).running, 9.0)):
+			var b := main.panel as BouquetsPanel
+			await shot("metier_bouquets")
+			var wrong: Array = b.kinds().filter(func(f: String) -> bool: return not b.want.has(f))
+			if not wrong.is_empty():
+				await press_node(b._buckets.get_node(wrong[0]))
+				await check("une fleur en trop est refusee", b.faults == 1 and int(b.mine.get(wrong[0], 0)) == 0)
+			while is_instance_valid(b) and b.running and b.done < b.total():
+				for f: String in b.want.keys():
+					if int(b.mine.get(f, 0)) < int(b.want[f]) and b._yes <= 0.0:
+						if b.done < 2:
+							await press_node(b._buckets.get_node(f))
+						else:
+							b.add(f)
+						break
+				await get_tree().process_frame
+			await check("huit bouquets, et la paie", await wait(func(): return main.panel is ConcertPanel, 8.0) and Metiers.stars("bouquets", 0) == 3 and Metiers.open_rank("bouquets", 1))
+			await press_node(button(func(x: Bouton) -> bool: return x.text == "Terminer"))
+			await wait(playing, 8.0)
+	# le service
+	await leave_shop()
+	await _in_shop("casserole")
+	i = main.room.inter.all().filter(func(x: Interactable) -> bool: return x.kind == "metier").front() if main.inside else null
+	if await check("Cumin prete un tablier", i != null):
+		await _at_inside(i)
+		await act()
+		await wait(func(): return main.panel is ChoixPanel, 5.0)
+		await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+		if await check("le service commence", await wait(func(): return j.step == "service" and j.game is Service and (j.game as Service).running, 14.0)):
+			var g := j.game as Service
+			await check("douze places assises", g.seats().size() >= 10)
+			await check("un client s'installe et commande", await wait(func(): return g.clients.any(func(c: Dictionary) -> bool: return c.pas == Service.Pas.ATTEND), 25.0))
+			await wait(func(): return g.clients.size() >= 2, 14.0)
+			await shot("metier_service")
+			var u := j.ui as ServiceUI
+			var guard := 0
+			while g.running and guard < 6000:
+				guard += 1
+				if g.jobs.is_empty():
+					var hungry: Array = g.clients.filter(func(c: Dictionary) -> bool: return c.pas == Service.Pas.ATTEND)
+					if not hungry.is_empty():
+						var c: Dictionary = hungry[0]
+						if c.plat not in g.tray:
+							if g.tray.size() >= g.room_on_tray():
+								g.drop(0)
+							u.tap(u.plates().filter(func(l: Array) -> bool: return l[0] == c.plat)[0][1].get_center())
+						u.tap(u.bubble(c))
+						if g.done == 2:
+							await pause(0.3)
+							await shot("metier_plateau")
+				await get_tree().process_frame
+			await check("des clients servis (%d sur %d, %d perdus)" % [g.done, g.total(), g.gone], g.done >= g.total() - 2)
+			await check("la paie du service", await wait(func(): return main.panel is ConcertPanel, 8.0) and Metiers.stars("service", 0) >= 2)
+			await pause(1.2)
+			await shot("metier_service_paie")
+			await press_node(button(func(x: Bouton) -> bool: return x.text == "Terminer"))
+			await check("et l'on reprend sa visite", await wait(playing, 8.0) and j.step == "" and main.inside)
+	await check("des piecettes gagnees (+%d)" % (int(Jeu.state.songes) - coins), int(Jeu.state.songes) > coins + 100)
+	await leave_shop()
+
+
+func _in_shop(b: String) -> void:
+	## Entre dans un magasin de la ville, à une heure où il est ouvert.
+	await wait(playing, 8.0)
+	Clock.hour = 14.0
+	main.folk.place_all()
+	main._enter_room_now(b)
+	await wait(func(): return main.inside and playing(), 12.0)
+	await pause(0.5)
+
+
+func _at_inside(i: Interactable) -> void:
+	var p := Vector2(i.pos.x, i.pos.z)
+	main.player.teleport((main.room.walk as RoomWalk).free_spot(p), Vector2(0, -1))
+	main.player.face_toward(i.pos)
+	main.refresh_action()
+	await wait(func(): return main.current == i, 2.0)
 
 
 func _play_along(b: Groupe, seconds: float, picture := "") -> void:

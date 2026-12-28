@@ -63,7 +63,7 @@ func _build() -> void:
 				return
 			part = p
 			_refresh())
-		c.draw.connect(func() -> void: _draw_part(c, p))
+		c.extra = _draw_part.bind(c, p)
 		_parts.add_child(c)
 	_who = Style.label("", 23, Style.NUIT_DOUX, Style.F_FORT)
 	_who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

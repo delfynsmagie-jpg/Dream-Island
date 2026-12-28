@@ -86,6 +86,21 @@ func act(i: Interactable) -> bool:
 	return true
 
 
+func menu(who: String) -> Array:
+	## Ondine chante là tous les soirs, Octave accorde tout : ils invitent volontiers.
+	if who in ["ondine", "octave"] and Jeu.in_town() and not main.inside and (Jeu.open("scene") or Jeu.loose()):
+		return [{"t": "On joue ensemble ?", "vers": "action:concert"}]
+	return []
+
+
+func dialogue(n: String) -> bool:
+	if n != "concert":
+		return false
+	main.dlg._finish()
+	main.fun._after(open)
+	return true
+
+
 func open() -> void:
 	Son.play("ui_ouvrir", -5.0)
 	var p := ScenePanel.new(self)

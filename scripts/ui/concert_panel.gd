@@ -46,11 +46,11 @@ func _build() -> void:
 	_buttons.name = "Choix"
 	_buttons.alignment = BoxContainer.ALIGNMENT_END
 	_buttons.add_theme_constant_override("separation", 16)
-	var off := Bouton.pill("Descendre", Style.SABLE, "", 27)
+	var off := Bouton.pill(g.get("non", "Descendre"), Style.SABLE, "", 27)
 	off.ink = Style.NUIT
 	off.pressed.connect(close)
 	_buttons.add_child(off)
-	var on := Bouton.pill("Rejouer", Style.MENTHE, "note", 27)
+	var on := Bouton.pill("Rejouer" if not g.has("non") else "Encore", Style.MENTHE, "note" if not g.has("non") else "refaire", 27)
 	on.pressed.connect(func() -> void:
 		again.emit()
 		close())
@@ -79,7 +79,7 @@ func _draw_top() -> void:
 	var f := Style.F_TITRE
 	var s := Style.ts(34)
 	var coins := "+%d" % int(g.piecettes)
-	var pct := "%d %% juste" % roundi(float(g.part) * 100.0) + (", ton record" if g.record else "")
+	var pct := "%d %% %s" % [roundi(float(g.part) * 100.0), g.get("mot", "juste")] + (", ton record" if g.record else "")
 	var w := f.get_string_size(pct, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 	var w2 := f.get_string_size(coins, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 	var x := c - (w + w2 + 84.0) * 0.5
