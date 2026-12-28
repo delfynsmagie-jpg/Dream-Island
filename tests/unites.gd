@@ -2382,6 +2382,7 @@ func t_modeler() -> void:
 	for k in 12:
 		keep.call(te.dig(Vector2(47.0, -8.0 - 0.6 * k), Vector2(47.0, -8.6 - 0.6 * k), 1.0))
 	te.settle_water()
+	te.finish()
 	var up := D.level(47, -8.6)
 	var down := D.level(47, -14.6)
 	check("eau en haut (%.2f) et en bas (%.2f)" % [up, down], up > 2.4 and down > 0.4 and down < 1.3)
@@ -2407,6 +2408,7 @@ func t_modeler() -> void:
 	for k in 12:
 		keep.call(te.fill(Vector2(47.0, -8.0 - 0.6 * k), Vector2(47.0, -8.6 - 0.6 * k), 1.7))
 	te.settle_water()
+	te.finish()
 	check("l'eau est rebouchee", D.level(47, -14.0) <= IslandData.SEC and W.world.eaux.falls.size() == natural)
 	# la cote ne bouge pas
 	check("la plage garde sa forme", te.cliff(Vector2(-9, 40), Vector2(-9, 40), 2, 1.7).relief.is_empty())
@@ -2425,6 +2427,79 @@ func t_modeler() -> void:
 		dh = maxf(dh, absf(h0[k] - D.heights[k]))
 		dw = maxf(dw, absf(w0[k] - D.water[k]))
 	check("tout annuler rend l'ile d'origine (%.3f, %.3f)" % [dh, dw], dh < 0.001 and dw < 0.001 and Jeu.state.world.relief.is_empty() and Jeu.state.world.eau.is_empty())
+	te.finish()
+	# les falaises d'avant la 0.14 s'etalaient sur plusieurs points : elles deviennent a pic, une seule fois
+	var top := Terrain.ETAGES[1]
+	Jeu.state.world.erase("net")
+	for c: Vector2i in te._along(a, b, 4.6):
+		var k := c.y * D.n + c.x
+		var d := maxf(pos_to(te.pos_of(c), a, b) - 2.8, 0.0)
+		var h := h0[k]
+		var want := top if d <= 0.0 else clampf(h, top - d * 3.4, top + d * 3.4)
+		if absf(want - h) > 0.005:
+			te.set_height("%d,%d" % [c.x, c.y], roundi((want - te._base[k]) * 100.0))
+	var blurred := 0
+	for key in Jeu.state.world.relief:
+		var k := te._index(key)
+		blurred += 1 if absf(D.heights[k] - top) > 0.02 else 0
+	te.load_world()
+	var left := 0
+	for key in Jeu.state.world.relief:
+		var k := te._index(key)
+		if absf(D.heights[k] - top) > 0.02 and absf(D.heights[k] - te._base[k]) > 0.12:
+			left += 1
+	check("une ancienne falaise redevient a pic (%d points entre deux, puis %d)" % [blurred, left], blurred > 20 and left == 0 and int(Jeu.state.world.net) == 1)
+	var again := D.heights.duplicate()
+	te.load_world()
+	check("la recharger ne change plus rien", again == D.heights)
+	te.finish()
+	W.root.queue_free()
+
+
+func pos_to(p: Vector2, a: Vector2, b: Vector2) -> float:
+	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+
+
+func t_relief() -> void:
+	## Le dessin du sol remodele : pas de trou, des parois bien droites, deux tuiles voisines toujours d'accord.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var D: IslandData = W.world.data
+	te.cliff(Vector2(40, -8), Vector2(48, -4), 1, 2.8)
+	te.cliff(Vector2(42, -8), Vector2(44, -7), 2, 1.7)
+	te.ramp(Vector2(52, 1.0), Vector2(47.5, -4.5), 1.25)
+	for k in 10:
+		te.dig(Vector2(46.0, -8.0 - 0.6 * k), Vector2(46.0, -8.6 - 0.6 * k), 1.0)
+	te.settle_water()
+	te.finish()
+	check("la dalle d'origine s'efface quand ses tuiles sont la", te._slabs.values().all(func(v: bool) -> bool: return v) and te._slabs.size() > 0)
+	var walls := 0
+	var slant := 0.0
+	var bad := 0
+	var edge := {}
+	for t: Vector2i in te._tiles:
+		var arr: Array = te._tiles[t].mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var c: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		for i in range(0, idx.size(), 3):
+			var f := (v[idx[i + 2]] - v[idx[i]]).cross(v[idx[i + 1]] - v[idx[i]])
+			if f.length() < 0.0005:
+				continue
+			if c[idx[i]].r < 0.5:
+				walls += 1
+				slant = maxf(slant, absf(f.normalized().y))
+			elif f.y < -0.001 and absf(f.normalized().y) > 0.2:
+				bad += 1
+		# points de la bordure commune a deux tuiles
+		for q in v.size():
+			if c[q].r > 0.5:
+				var g := (v[q] + Vector3(80, 0, 80)) / 0.5
+				edge[Vector3i(roundi(g.x * 20.0), roundi(v[q].y * 200.0), roundi(g.z * 20.0))] = true
+	check("des parois (%d triangles), presque verticales (%.2f)" % [walls, slant], walls > 60 and slant < 0.62)
+	check("aucun triangle de sol a l'envers (%d)" % bad, bad == 0)
+	var s := Relief.shift(D, D.node(44.0, -11.0))
+	check("les points du bord glissent de moins de 35 cm (%.2f)" % s.length(), s.length() < 0.35)
 	W.root.queue_free()
 
 

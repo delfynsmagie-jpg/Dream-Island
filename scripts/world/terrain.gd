@@ -178,11 +178,15 @@ func _straighten() -> void:
 					above = minf(above, g)
 		if not sheer or under == -INF or above == INF or above - h < 0.02 or h - under < 0.02 or above - under < 0.8:
 			continue
-		var slope := false                # sur une rampe, le sol monte régulièrement
+		var slope := false                # sur une rampe, le sol monte régulièrement d'un côté et reste égal de l'autre
 		for o: int in [1, data.n]:
 			var u := data.heights[k + o] - h
 			var v := h - data.heights[k - o]
-			slope = slope or u * v > 0.0 and absf(u) > 0.03 and absf(v) > 0.03 and absf(u) < 0.45 and absf(v) < 0.45
+			var across := data.n if o == 1 else 1
+			var x := data.heights[k + across]
+			var y := data.heights[k - across]
+			var edge := absf(maxf(x, y) - above) < 0.02 and h - minf(x, y) > 0.1 or absf(minf(x, y) - under) < 0.12 and maxf(x, y) - h > 0.1
+			slope = slope or not edge and u * v > 0.0 and absf(u) > 0.03 and absf(v) > 0.03 and absf(u) < 0.45 and absf(v) < 0.45
 		if not slope:
 			next[key] = above if above - h < h - under else under
 	for key: String in next:
