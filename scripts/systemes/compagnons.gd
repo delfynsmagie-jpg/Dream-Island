@@ -8,7 +8,7 @@ extends Systeme
 ## jour, k caresses, b balles, r repas, t trouvailles (du jour)}], avec: rang de celui qui nous suit, ou -1}
 
 const NAME_MAX := 12
-const PER_DAY := {"k": 3, "b": 2, "r": 2}      ## ce qui compte pour l'amitié, par jour : caresses, balles, repas
+const PER_DAY := {"k": 3, "b": 2, "r": 2}      ## ce qui compte pour l'amitié, à chaque tour : caresses, balles, repas
 const HEARTS := 5
 const SHOP := "jardinerie"
 const NEST := Vector2(-1.62, 0.72)             ## le coin des compagnons, chez Brume
@@ -118,7 +118,7 @@ static func welcome_gift(kind: String, fur: int, belly: int, collar: int, name_:
 
 
 static func _add(kind: String, fur: int, belly: int, collar: int, name_: String) -> void:
-	all().append({"e": kind, "p": clampi(fur, 0, Db.betes.pelages.size() - 1), "v": clampi(belly, 0, Db.betes.ventres.size() - 1), "c": clampi(collar, 0, Db.betes.colliers.size() - 1), "n": name_.strip_edges(), "j": Clock.day, "a": 0})
+	all().append({"e": kind, "p": clampi(fur, 0, Db.betes.pelages.size() - 1), "v": clampi(belly, 0, Db.betes.ventres.size() - 1), "c": clampi(collar, 0, Db.betes.colliers.size() - 1), "n": name_.strip_edges(), "j": Clock.today(), "a": 0})
 	store()["avec"] = all().size() - 1
 	Jeu.stat("compagnons")
 	Jeu.gain(Jeu.share(0.05, 20))
@@ -142,9 +142,9 @@ static func best_hearts() -> int:
 
 
 static func today(p: Dictionary) -> Dictionary:
-	## Les compteurs du jour repartent de zéro chaque matin.
-	if int(p.get("jour", -1)) != Clock.day:
-		p["jour"] = Clock.day
+	## Les compteurs repartent de zéro à chaque tour.
+	if int(p.get("jour", -1)) != Clock.tour:
+		p["jour"] = Clock.tour
 		for k: String in ["k", "b", "r", "t"]:
 			p[k] = 0
 	return p
@@ -502,7 +502,7 @@ func _choose_meal() -> void:
 		Son.play("refus", -8.0)
 		main.hud.toast("Rien dans ton sac pour %s. Il aime %s." % [p.n, _tastes(p.e)], Style.icon("manger"))
 		return
-	var panel := ChoixPanel.new("Le repas de %s" % p.n, "Il aime %s. Deux repas par jour lui suffisent." % _tastes(p.e))
+	var panel := ChoixPanel.new("Le repas de %s" % p.n, "Il aime %s. Deux repas, et il a besoin de digérer une demi-heure." % _tastes(p.e))
 	for x: Array in l.slice(0, 24):
 		panel.options.append([Db.item_name(x[0]), "Il adore !" if x[1] == 2 else "Il veut bien goûter.", Db.icon(x[0]), func() -> void: _feed(x[0]), true, Style.PECHE if x[1] == 2 else Style.MENTHE])
 	main._open_panel(panel)
@@ -755,7 +755,7 @@ func _dig_up() -> void:
 	main._free()
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	_walked = 0.0
 	_next = SNIFF[0] * randf_range(0.7, 1.2)
 

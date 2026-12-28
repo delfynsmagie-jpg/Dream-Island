@@ -77,7 +77,8 @@ func _slot_for(h: float) -> int:
 	for i in fiche.routine.size():
 		var r: Dictionary = fiche.routine[i]
 		if (h >= r.de and h < r.a) if r.de < r.a else (h >= r.de or h < r.a):
-			return i
+			# à l'heure réelle, l'aventure commence parfois en pleine nuit : Aubin veille près du feu tant qu'elle a besoin de lui
+			return i - 1 if r.get("dort", false) and i > 0 and Jeu.quest("pierre") != "finie" else i
 	return 0
 
 
@@ -370,7 +371,7 @@ func _process(delta: float) -> void:
 		Mode.BUSY:
 			_timer -= delta
 			_activity_effects(delta)
-			if _slot_for(Clock.hour) != _slot or _timer <= 0.0:
+			if _slot_for(Clock.hour) != _slot and not _held() or _timer <= 0.0:
 				_stop_effects()
 				mode = Mode.CHOOSING
 		Mode.REACTING:
@@ -408,6 +409,11 @@ func _process(delta: float) -> void:
 	elif mode == Mode.TALKING:
 		rig.look_toward(_other() + Vector3(0, 0.85, 0))
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 7.0))
+
+
+func _held() -> bool:
+	## Quelque chose le retient encore un instant, même s'il est l'heure de partir.
+	return false
 
 
 func _walk(delta: float) -> void:

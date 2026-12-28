@@ -58,7 +58,7 @@ static func claim() -> Array:
 		out.append("trophee_musee")
 	out = out.filter(func(id: String) -> bool: return not won.has(id))
 	for id: String in out:
-		won[id] = Clock.day
+		won[id] = Clock.today()
 		Jeu._put_away(id, 1)
 		Jeu.gain(25)
 	return out
@@ -89,10 +89,10 @@ static func give(id: String) -> bool:
 	if not _good(id) or not Jeu.use(id, 1):
 		return false
 	if Jeu.guest():
-		Jeu.visite.get_or_add("musee", {})[id] = Clock.day
+		Jeu.visite.get_or_add("musee", {})[id] = Clock.today()
 		Jeu.exploit.emit("d", id, 1)
 	else:
-		Jeu.state.musee[id] = Clock.day
+		Jeu.state.musee[id] = Clock.today()
 	Jeu.stat("dons")
 	Jeu.gain(6)
 	Jeu.add_friendship("quasar", 1)

@@ -10,6 +10,7 @@ signal changed                       ## joueurs, droits ou étape de la connexio
 signal failed(text: String)
 
 const STATE_EVERY := 0.07            ## états des joueurs : quatorze fois par seconde
+const TETE := 12                     ## octets avant la liste des joueurs : l'heure (8), l'instant de l'envoi (2), les deux nombres
 const FOLK_EVERY := 3                ## habitants : un envoi sur trois
 const WEB_EVERY := 0.2               ## par internet : cinq fois par seconde, et les habitants une fois sur deux
 const WEB_STILL := 1.0               ## par internet, on ne répète pas ce qui n'a pas bougé, sauf une fois par seconde
@@ -186,13 +187,12 @@ func close(text := "") -> void:
 	town.stop()
 	gate.cancel()
 	hang_up()
-	if was == "ami" and not met and private:
-		Clock.guided = false             # l'heure de l'île reste la bonne : on a sa copie
-	elif was == "ami" and not met:
+	if was == "ami" and not met:
 		Clock.guided = false
-		Ouvrages.skew = 0.0
-		Clock.hour = float(Jeu.state.hour)
-		Clock.day = int(Jeu.state.day)
+		Clock.home()                     # chacun chez soi, à l'heure de son téléphone
+		if not private:                  # d'une partie privée, on repart avec la copie de l'île : ses tours restent les bons
+			Ouvrages.skew = 0.0
+			Jeu.read_clock()
 	_tell()
 	if text != "" and main.mode != Main.Mode.TITRE:
 		main.hud.toast(text, Style.icon("wifi"))
@@ -328,7 +328,7 @@ func _host_frame(delta: float) -> void:
 				_far_same = _same.duplicate()
 				_far_t = Time.get_ticks_msec()
 				link.send_all(Protocole.M.ETATS, b, away, Protocole.Voie.VIVE)
-		elif _worth(_same, b[7]):
+		elif _worth(_same, b[11]):
 			link.send_all(Protocole.M.ETATS, b, on, Protocole.Voie.VIVE)
 	if town.on:
 		return                           # la ville est la même pour tous : rien de ce qu'on y fait ne la change
@@ -468,10 +468,10 @@ func _send_patch(out: Dictionary) -> void:
 			if not d.is_empty():
 				mine[s] = d
 		if not mine.is_empty():
-			link.send(id, Protocole.M.RUSTINE, {"s": mine, "j": Clock.day})
+			link.send(id, Protocole.M.RUSTINE, {"s": mine, "j": Clock.tour})
 			_sent(f, mine, now)
 	if not same.is_empty():
-		link.send_all(Protocole.M.RUSTINE, {"s": out, "j": Clock.day}, same)
+		link.send_all(Protocole.M.RUSTINE, {"s": out, "j": Clock.tour}, same)
 
 
 func _sent(f: Dictionary, patch: Dictionary, now: int) -> void:
@@ -519,11 +519,10 @@ func my_state() -> Dictionary:
 
 
 func _everyone() -> PackedByteArray:
-	## Heure, jour, instant de l'envoi, joueurs, puis habitants (un envoi sur trois).
+	## L'heure de l'île (date comprise), l'instant de l'envoi, les joueurs, puis les habitants (un envoi sur trois).
 	var b := PackedByteArray()
-	b.resize(10)
-	b.encode_float(0, Clock.hour)
-	b.encode_u16(4, clampi(Clock.day, 0, 65535))
+	b.resize(TETE)
+	b.encode_double(0, Clock.now())
 	var now := Cadence.stamp()
 	b.encode_u16(8, now)
 	var n := 1
@@ -542,7 +541,7 @@ func _everyone() -> PackedByteArray:
 			_same.append(id & 0xFF)
 			_same.append_array(s)
 			rows.append_array(_dated(s, int(friends[id].get("quand", 0))))
-	b[6] = n
+	b[10] = n
 	b.append_array(rows)
 	var m := 0
 	if _beat % (2 if by_web() else FOLK_EVERY) == 0:
@@ -553,7 +552,7 @@ func _everyone() -> PackedByteArray:
 			b.append(names.find(who))
 			b.append_array(s)
 			_same.append_array(s)
-	b[7] = m
+	b[11] = m
 	return b
 
 
@@ -568,16 +567,16 @@ func _folk_state(v: Villager) -> Dictionary:
 
 
 func _hear_states(b: PackedByteArray) -> void:
-	if b.size() < 10 or stage != "joue":
+	if b.size() < TETE or stage != "joue":
 		return
 	_silence = 0.0
 	var now := Time.get_ticks_msec() / 1000.0
 	var ago := maxf(_rhythm.late(b.decode_u16(8), now), 0.0) if by_web() else 0.0
-	var h := b.decode_float(0)
-	if is_finite(h) and not town.on:
-		Clock.hour = clampf(h, 0.0, 23.9999)
-	var at := 10
-	for k in b[6]:
+	var h := b.decode_double(0)
+	if is_finite(h):
+		Clock.follow(h)
+	var at := TETE
+	for k in b[10]:
 		if at + 18 > b.size():
 			return
 		var id := int(b[at])
@@ -585,7 +584,7 @@ func _hear_states(b: PackedByteArray) -> void:
 			_push(friends[id], Protocole.read_state(b, at + 1), b.decode_u16(at + 16), now, id != 1)
 		at += 18
 	var names := Db.habitants.keys()
-	for k in b[7]:
+	for k in b[11]:
 		if at + 16 > b.size():
 			return
 		var who: String = names[mini(b[at], names.size() - 1)]
@@ -879,7 +878,7 @@ func _send_island(id: int) -> void:
 	for k in _playing():
 		list.append([k, friends[k].nom, friends[k].look, int(friends[k].droit)])
 	link.send(id, Protocole.M.ILE, {"salon": Salon.public() if link == tress else {}, "toi": id, "droit": int(f.droit), "graine": int(Jeu.monde.graine), "maire": String(Jeu.monde.get("maire", Jeu.state.name)), "hote": String(Jeu.state.name), "nom": f.nom,
-		"jour": Clock.day, "heure": Clock.hour, "instant": Ouvrages.now(), "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
+		"jour": Clock.tour, "heure": Clock.now(), "instant": Ouvrages.now(), "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
 
 
 func _let_in(id: int) -> void:
@@ -1081,7 +1080,7 @@ func _grant(id: int, list: String, key: String) -> Array:
 			var o: Dictionary = Jeu.monde.arbres.get(key, {})
 			var most := 1 if list == "fruits" else Pickups.WOOD_HITS
 			var n := int(pris[list].get(key, 0))
-			if o.is_empty() or not near.call(Vector2(o.x, o.z)) or Monde.taille_arbre(o, Clock.day) < 1.0:
+			if o.is_empty() or not near.call(Vector2(o.x, o.z)) or Monde.taille_arbre(o, Clock.tour) < 1.0:
 				return [false, 0]
 			if n >= most:
 				return [false, n]
@@ -1163,7 +1162,7 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 		# une bête ne vit que dans un bâtiment qui a de la place pour elle, et personne ne l'emmène
 		var home: Dictionary = _read("poses").get(Ferme.owner(k), {})
 		var had: Variant = _read(s).get(k)
-		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.day) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
+		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.tour) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
 	if s == "poses" and Ferme.folk_of(k).size() > 0 and not (v is Dictionary and v.get("i") == _read(s).get(k, {}).get("i")):
 		return false                     # un bâtiment habité se déplace, mais ne se range pas
 	if s == "poses" and v == null and _read(s).get(k, {}).get("i", "") in Chantier.GARDES:
@@ -1674,11 +1673,12 @@ func _guest_hears(kind: int, data: Variant) -> void:
 func _hear_patch(d: Dictionary) -> void:
 	if not Jeu.guest():
 		return                           # une nouvelle de l'île d'un ami n'a de sens que chez lui
-	var day := Protocole.num(d.get("j"), 0, 999999, Clock.day)
+	var day := Protocole.num(d.get("j"), 0, 999999, Clock.tour)
 	var patch := Rustine.clean_host(d.get("s"))
-	var fresh := day != Clock.day and d.has("j")
+	var fresh := day != Clock.tour and d.has("j")
 	if fresh:
-		Clock.day = day
+		Clock.tour = day
+		Clock.count()
 	main.chantier.forget_undo(patch)
 	apply(patch)
 	if fresh:
@@ -1686,17 +1686,15 @@ func _hear_patch(d: Dictionary) -> void:
 
 
 func _morning() -> void:
-	## Un nouveau jour se lève chez l'ami : ce qui dépend du jour se remet à jour, le reste arrive par les rustines.
-	main.nature.new_day()
-	for id in main.batiments.new_day():
+	## L'île de l'ami vient de se renouveler : ce qui en dépend se remet à jour, le reste arrive par les rustines.
+	main.nature.renew()
+	for id in main.batiments.renew():
 		main.walk.rebuild_area(Vector2(main.batiments.nodes[id].at.x, main.batiments.nodes[id].at.z), 6.0)
 	main.garden.refresh_all()
-	main.pickups.hang_all()              # ce que portent les arbres change chaque matin
+	main.pickups.hang_all()              # ce que portent les arbres change à chaque tour
 	main.meteo.refresh()
 	if Jeu.partner():
-		main.mail.new_day()
-	if not main.inside:
-		main.hud.toast("Un nouveau jour se lève sur l'île", Style.icon("aube"))
+		main.mail.renew()
 
 
 func _newcomer(d: Dictionary) -> void:
@@ -1808,7 +1806,7 @@ func _arrive(d: Dictionary) -> void:
 		Jeu.state["habitants"] = {}
 		for k: String in state_:
 			Salon.hear(k, state_[k])
-		Jeu.state.merge({"visiteurs": {"qui": "", "jour": 0, "prochain": 2, "vus": {}}})
+		Jeu.state.merge({"visiteurs": {"qui": "", "jour": 0, "prochain": 0, "vus": {}}})
 	elif not again:
 		# son solo reste où il en est : ici, il a son sac d'invité, et l'avancée de l'île
 		Jeu.be_guest(w.has("creatif"))
@@ -1822,8 +1820,9 @@ func _arrive(d: Dictionary) -> void:
 	Clock.running = false
 	Ouvrages.skew = 0.0
 	Ouvrages.skew = Protocole.real(d.get("instant"), 0.0, 4.0e9, Ouvrages.now()) - Ouvrages.now()      # les chantiers suivent son horloge
-	Clock.day = Protocole.num(d.get("jour"), 1, 999999, 1)
-	Clock.hour = Protocole.real(d.get("heure"), 0.0, 23.99, 9.0)
+	Clock.tour = Protocole.num(d.get("jour"), 1, 999999, 1)
+	Clock.follow(Protocole.real(d.get("heure"), 0.0, 1.0e11, Clock.now()))
+	Clock.count()
 	main.player.visible = true
 	main.player.avatar.apply_look(Jeu.state.look)
 	await main.travel.show_island("")

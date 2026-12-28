@@ -13,7 +13,7 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 8
+const VERSION := 9
 const BAG_SIZE := 24
 const STACK := 99
 const LEVEL_ALL := 30                ## à ce niveau, tout est débloqué. Il n'y a pas de dernier niveau : la suite est sans fin
@@ -135,7 +135,7 @@ func _put_away(id: String, n: int) -> void:
 static func new_state() -> Dictionary:
 	return {
 		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
-		"hour": 8.0, "day": 1, "real_day": 0, "pos": [], "inside": "",
+		"day": 1, "beat": 0, "real_day": 0, "pos": [], "inside": "",      # day : tours vécus par l'île (voir Clock) ; beat, real_day : ce qui est déjà compté
 		"songes": 0, "eclats": 0, "vu_niveau": 1, "suivi": "",
 		"bag": [], "bag_size": BAG_SIZE, "reserve": {}, "chute": [], "outils": [], "recettes": [], "styles": ["rustique"],
 		"seen_items": [], "flags": {}, "quests": {}, "outfits": [], "saved_looks": [null, null, null, null, null, null],
@@ -190,9 +190,9 @@ func load_game() -> bool:
 func save_game() -> bool:
 	if not state.started or slot == Vitrine.SLOT:      # l'île terminée se visite, elle ne s'enregistre pas
 		return false
-	if not Clock.guided:                 # chez un ami, l'heure affichée est la sienne : on garde celle de chez soi
-		state.hour = Clock.own if Clock.town else Clock.hour
-		state.day = Clock.day
+	if not Clock.guided:                 # chez un ami, c'est lui qui compte les tours : on garde les siens
+		state.day = Clock.tour
+		state.beat = Clock.beat
 	if state.has("salon"):
 		state["vu"] = int(Time.get_unix_time_from_system())
 	var data := JSON.stringify(Salon.whole())      # dans une partie privée, chacun garde l'île entière
@@ -235,9 +235,22 @@ func import_bytes(b: PackedByteArray) -> String:
 	Navigateur.keep(path(), b.get_string_from_utf8())
 	has_save = load_game()
 	if has_save:
-		Clock.day = int(state.day)
-		Clock.hour = float(state.hour)
+		read_clock()
 	return "" if has_save else "Cette partie n'a pas pu être lue"
+
+
+func read_clock() -> void:
+	## Reprend le compte des tours là où cette partie en était. L'heure, elle, est toujours celle du téléphone.
+	Clock.tour = int(state.day)
+	Clock.beat = int(state.beat)
+
+
+func days_here() -> int:
+	## Vrais jours écoulés depuis le premier matin de cette partie, aujourd'hui compris.
+	var born := String(state.created).left(19)
+	if born == "":
+		return 1
+	return maxi(1, Clock.today() - floori((Time.get_unix_time_from_datetime_string(born) - Clock.MORNING * 3600.0) / 86400.0) + 1)
 
 
 func erase() -> void:
@@ -247,8 +260,7 @@ func erase() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	state = new_state()
 	has_save = false
-	Clock.hour = 8.0
-	Clock.day = 1
+	read_clock()
 
 
 func slot_exists(s: String) -> bool:
@@ -367,9 +379,7 @@ func use_slot(s: String) -> void:
 	slot = s
 	has_save = load_game()
 	if has_save:
-		# l'horloge suit tout de suite : une sauvegarde faite pendant le changement garderait sinon le jour de l'autre partie
-		Clock.day = int(state.day)
-		Clock.hour = float(state.hour)
+		read_clock()                     # tout de suite : une sauvegarde faite pendant le changement garderait sinon les tours de l'autre partie
 
 
 func _migrate(d: Dictionary) -> Dictionary:
@@ -416,8 +426,61 @@ func _migrate(d: Dictionary) -> Dictionary:
 		d.eclats = lengthen(int(d.eclats))      # 0.10 : les niveaux sont plus longs, chacun garde le sien
 	if int(d.get("version", 1)) < 8 and d.get("started", false):
 		Monde.liberer(d.world)           # 0.14 : le camp et la boîte aux lettres se déplacent
+	if int(d.get("version", 1)) < 9:
+		_real_dates(d)                   # 0.17 : l'île suit la vraie date
 	d.version = VERSION
 	return d
+
+
+func _real_dates(d: Dictionary) -> void:
+	## Ce qui était daté en jours du jeu garde son ancienneté : « il y a trois jours » reste vrai. Un numéro de vrai jour dépasse
+	## vingt mille : une date déjà convertie ne bouge plus.
+	var was := int(d.get("day", 1))
+	var now := Clock.today()
+	var to := func(box: Variant, k: Variant) -> void:
+		if (box[k] is int or box[k] is float) and int(box[k]) < 10000:
+			box[k] = now - maxi(0, was - int(box[k]))
+	var journals := []
+	for h: Variant in d.get("habitants", {}).values() + d.get("ville", {}).get("gens", {}).values():
+		if h is Dictionary:
+			for k: String in ["jour", "emmenage"]:
+				if h.has(k):
+					to.call(h, k)
+			journals.append(h.get("journal", []))
+	for l: Array in journals:
+		for m: Array in l:
+			to.call(m, 0)
+	for k: String in ["musee", "succes", "gifts"]:
+		for id: Variant in d.get(k, {}):
+			to.call(d[k], id)
+	for c: Variant in d.get("collection", {}).values() + d.get("compagnons", {}).get("liste", []) + d.world.get("betes", {}).values():
+		if c is Dictionary and c.has("j"):
+			to.call(c, "j")
+	for l: Variant in d.get("courrier", []) + d.get("missions", {}).get("histoires", {}).values() + [d.get("minuit", {})]:
+		if l is Dictionary and l.has("jour"):
+			to.call(l, "jour")
+	for p: Variant in d.world.get("projets", {}):
+		to.call(d.world.projets, p)
+	var dates: Dictionary = d.get("calendrier", {})
+	for k: String in dates:
+		if k == "artifice" or k.begins_with("fete"):
+			to.call(dates, k)
+	for id: Variant in dates.get("reussies", {}):
+		to.call(dates.reussies, id)
+	if d.get("records", {}).has("voeu"):
+		to.call(d.records, "voeu")
+	var v: Dictionary = d.get("visiteurs", {})
+	if not v.is_empty():
+		for id: Variant in v.get("vus", {}):
+			to.call(v.vus, id)
+		if v.has("jour"):
+			to.call(v, "jour")
+		v["prochain"] = now
+	for k: String in ["jour", "le", "hebdo", "sem"]:
+		d.get("objectifs", {}).erase(k)      # les idées du jour et de la semaine se tirent à nouveau ; les quêtes de niveau restent
+	d.erase("hour")
+	if d.get("started", false):
+		d.flags["vraie_heure"] = 1           # Aubin l'expliquera (voir Courrier)
 
 
 func _give_bench(d: Dictionary) -> void:
@@ -659,7 +722,7 @@ func unstore(id: String, n := 1) -> int:
 func discover(id: String, size := 0.0, n := 1) -> bool:
 	## Inscrit une trouvaille dans les collections. Vrai si c'est la toute première.
 	var first: bool = not state.collection.has(id)
-	var r: Dictionary = state.collection.get_or_add(id, {"n": 0, "j": Clock.day})
+	var r: Dictionary = state.collection.get_or_add(id, {"n": 0, "j": Clock.today()})
 	r["n"] = int(r.n) + n
 	exploit.emit("k", id, n)
 	if size > float(r.get("max", 0.0)):

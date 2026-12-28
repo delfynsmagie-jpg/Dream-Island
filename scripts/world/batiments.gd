@@ -105,7 +105,7 @@ static func building(o: Dictionary) -> bool:
 	## Vrai pendant le chantier. Avant la 0.8.1, un bâtiment ouvrait le lendemain : ces chantiers-là gardent leur règle.
 	if o.has("fin"):
 		return Ouvrages.left(o) > 0.0
-	return int(o.get("j", 0)) >= Clock.day and int(o.get("j", 0)) > 0
+	return int(o.get("j", 0)) >= Clock.tour and int(o.get("j", 0)) > 0
 
 
 func put(id: String) -> void:
@@ -367,7 +367,7 @@ func refresh(id: String) -> void:
 	put(id)
 
 
-func new_day() -> Array:
+func renew() -> Array:
 	## Les chantiers de la veille ouvrent leurs portes. Renvoie les bâtiments terminés.
 	var done := []
 	for id in nodes.keys():

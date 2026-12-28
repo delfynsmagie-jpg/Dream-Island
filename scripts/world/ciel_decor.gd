@@ -424,9 +424,6 @@ func _lake() -> void:
 		place("nenuphar", Vector3(q.x, y, q.y), k * 1.7, 0.86)
 	var mid := from + way * (1.0 + (n - 1) * 0.76)
 	_floors.append(main.walk.add_floor(mid.x, mid.y, n * 0.76 + 0.45, 0.72, -way.angle(), func(_x: float, _z: float) -> float: return y + 0.17))
-	for p: Array in [[49.6, 7.0, 0.7], [-49.4, 12.0, 0.8], [27.4, -38.6, 1.0], [-5.6, 26.6, 0.8]]:
-		var f := place("chute", Vector3(p[0], 0.75, p[1]), p[0], p[2])
-		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _horizon() -> void:

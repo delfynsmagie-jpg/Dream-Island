@@ -30,7 +30,7 @@ const ILES := {
 	},
 }
 
-var late := false                    ## un jour a passé pendant l'absence
+var late := 0                        ## tours passés sur l'île pendant l'absence
 var _home: IslandData
 var _node: Node3D
 var _acts: Array[Interactable] = []
@@ -103,12 +103,12 @@ static func reached() -> bool:
 
 
 static func free_train() -> bool:
-	return int(Jeu.state.calendrier.get("train", -1)) != Clock.day
+	return int(Jeu.state.calendrier.get("train", -1)) != Clock.tour
 
 
 func _choice(train: bool) -> ChoixPanel:
 	var pearls := Jeu.total("perle_reve")
-	var p := ChoixPanel.new("La gare des nuages" if train else "Le port", ("Un aller-retour par jour, offert par les nuages." if free_train() else "Le train est déjà passé aujourd'hui. Il repasse demain matin.") if train else "Il faut une perle de rêve pour retrouver le chemin. Tu en as %d." % pearls, Vector2(1080, 600))
+	var p := ChoixPanel.new("La gare des nuages" if train else "Le port", ("Un aller-retour toutes les demi-heures, offert par les nuages." if free_train() else "Le train vient de passer. Il revient dans %s." % Clock.after()) if train else "Il faut une perle de rêve pour retrouver le chemin. Tu en as %d." % pearls, Vector2(1080, 600))
 	p.leaves = true
 	for id: String in ILES:
 		var d: Dictionary = ILES[id]
@@ -128,7 +128,7 @@ func leave_for(id: String, train := false) -> void:
 		return
 	_busy = true
 	if train:
-		Jeu.state.calendrier["train"] = Clock.day
+		Jeu.state.calendrier["train"] = Clock.tour
 	elif not Jeu.use("perle_reve", 1):
 		_busy = false
 		return
@@ -175,7 +175,7 @@ func go(id: String, train := false) -> void:
 	else:
 		Jeu.visite = {}
 		if await main.share.gate.come_back():
-			late = false
+			late = 0
 			main.mode = Main.Mode.CINEMATIQUE
 			return                       # des amis animent l'île : elle arrive de chez eux
 	await show_island(id)
@@ -194,9 +194,8 @@ func go(id: String, train := false) -> void:
 	main._busy = false
 	main._start_controls()
 	main.refresh_action()
-	if id == "" and late:
-		late = false
-		main._on_new_day(Clock.day)
+	if id == "":
+		main.catch_up()
 	if id == "" and Salon.on():
 		main.share.open_island()
 	if id != "" and id != Nuages.ID:
@@ -248,9 +247,9 @@ func world_of(id: String) -> Dictionary:
 	w["saison"] = sheet(id).saison
 	if id == Nuages.ID:
 		w.batiments["etoffes"] = {"b": "etoffes", "x": L.lieux.boutique[0], "z": L.lieux.boutique[1], "r": 0, "c": 0}
-	w["jour"] = Clock.day
+	w["jour"] = Clock.tour
 	var n := _note(id)
-	if int(n.get("jour", -1)) == Clock.day and n.has("pris"):
+	if int(n.get("jour", -1)) == Clock.tour and n.has("pris"):
 		w.pris = n.pris
 		for k: String in Monde.PRIS:
 			if not w.pris.has(k):

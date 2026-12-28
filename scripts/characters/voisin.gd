@@ -5,11 +5,13 @@ extends Villager
 
 enum Moment { DEHORS, DEDANS, DODO }
 
+const PAUSE := [5.0, 37.0]           ## minutes passées chez lui, sur combien
+
 var chief: Habitants
 var home := ""                       ## bâtiment tenu, « » tant qu'il vit sous la tente
 var tent := Vector2.INF
 var away := false                    ## rentré : on ne le voit plus dehors
-var hours := [[9.0, 12.0], [14.0, 17.0]]
+var hours := []                       ## moments passés chez lui : [de, à]
 var bed := 22.5
 var up := 6.5
 var friend: Voisin                   ## celui avec qui il bavarde
@@ -21,6 +23,7 @@ var ride: Monture                    ## son véhicule, quand il roule
 var words := ""                      ## ce qu'il dit, affiché au-dessus de lui
 var words_left := 0.0
 
+var _rank := 0                       ## son rang parmi cinq : ils ne rentrent pas tous en même temps
 var _next := {}                      ## projet décidé avec un ami : ce sera sa prochaine occupation
 var _tour: Array = []                ## étapes d'une balade
 var _stay := 0.0                     ## temps qui reste à passer à l'intérieur
@@ -30,13 +33,10 @@ var _chat_t := 0.0
 
 
 func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
-	# chacun ses horaires : à toute heure, une partie des habitants se promène
-	var n := absi(hash(who)) % 5
-	bed = 21.6 + n * 0.45
-	up = 5.8 + n * 0.35
-	hours = [[8.6 + n * 0.5, 11.4 + n * 0.5], [13.6 + n * 0.5, 16.2 + n * 0.5]]
-	if Residents.is_one(who):            # pas de magasin à tenir : il rentre déjeuner, puis en fin de journée
-		hours = [[12.2 + n * 0.3, 13.6 + n * 0.3], [18.4 + n * 0.4, 19.6 + n * 0.5]]
+	# chacun ses horaires, à l'heure réelle : le soir, on trouve encore du monde dehors, et le plus couche-tard veille jusqu'à deux heures
+	_rank = absi(hash(who)) % 5
+	bed = [22.5, 23.2, 23.8, 0.6, 2.0][_rank]
+	up = 5.8 + _rank * 0.5
 	mind = Esprit.new(who)
 	super(who, w, p, e)
 	if Jeu.abroad():
@@ -54,6 +54,8 @@ func _slot_for(h: float) -> int:
 			for r in hours:
 				if h >= r[0] and h < r[1]:
 					return Moment.DEDANS
+			if hours.is_empty() and fposmod(h * 60.0 + _rank * PAUSE[1] / 5.0, PAUSE[1]) < PAUSE[0]:
+				return Moment.DEDANS     # une petite pause chez lui, chacun son tour
 		return Moment.DEHORS
 	return Moment.DODO
 
@@ -234,6 +236,10 @@ func _leave_seat() -> void:
 
 func _is_seated() -> bool:
 	return not _seat.is_empty()
+
+
+func _held() -> bool:
+	return chief != null and chief.main.chats.busy(self)      # on finit sa phrase avant de rentrer chez soi
 
 
 func begin_talk() -> void:

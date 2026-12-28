@@ -434,7 +434,7 @@
   "valeur": 30,
   "mesh": "pousse_pommier",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 120,
   "arbre": "pommier"
@@ -445,7 +445,7 @@
   "valeur": 30,
   "mesh": "pousse_cerisier",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 120,
   "arbre": "cerisier"
@@ -456,7 +456,7 @@
   "valeur": 22,
   "mesh": "pousse_sapin",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 90,
   "arbre": "sapin"
@@ -467,7 +467,7 @@
   "valeur": 30,
   "mesh": "pousse_palmier",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 120,
   "arbre": "palmier"
@@ -478,7 +478,7 @@
   "valeur": 50,
   "mesh": "pousse_poirier",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 200,
   "arbre": "poirier"
@@ -489,7 +489,7 @@
   "valeur": 55,
   "mesh": "pousse_oranger",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 220,
   "arbre": "oranger"
@@ -500,7 +500,7 @@
   "valeur": 55,
   "mesh": "pousse_pecher",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 220,
   "arbre": "pecher"
@@ -511,7 +511,7 @@
   "valeur": 55,
   "mesh": "pousse_citronnier",
   "glb": "collection",
-  "desc": "Un arbre au format de poche. Il lui faut trois jours pour grandir.",
+  "desc": "Un arbre au format de poche. Il lui faut une heure et demie pour grandir.",
   "genre": "f",
   "prix": 220,
   "arbre": "citronnier"

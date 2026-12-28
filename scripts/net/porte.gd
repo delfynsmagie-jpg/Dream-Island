@@ -345,7 +345,6 @@ func push() -> void:
 	var mark := hash([d.etat, d.salon.gens, d.salon.code])
 	if mark == _kept:
 		return
-	d["heure"] = Clock.own if Clock.town else Clock.hour
 	if w.keep(Salon.to_bytes(d), int(Salon.card().tour)):
 		_sending = mark
 
@@ -484,6 +483,7 @@ func _take_over() -> void:
 	Salon.settle()
 	var turn := int(Salon.open_card().tour) + 1
 	Clock.guided = false
+	Clock.home()                         # désormais, c'est à la montre de ce téléphone que l'île vit
 	Ouvrages.skew = 0.0
 	for o: Dictionary in Ouvrages._records():
 		o["fin"] = int(o.fin) - roundi(late)
@@ -554,6 +554,7 @@ func step_out() -> void:
 		share.link.flush()
 		Salon.settle()
 		Clock.guided = false
+		Clock.home()
 		Ouvrages.skew = 0.0
 	else:
 		push()

@@ -38,8 +38,8 @@ func _build() -> void:
 			gems += Cavernes.HITS - mini(Cavernes.HITS, Cavernes.taken("%s:c%d" % [k, i]))
 		for i in f.champis.size():
 			glow += 1 - mini(1, Cavernes.taken("%s:m%d" % [k, i]))
-	_line(Style.icon("cristal"), "Aujourd'hui, encore %d coup%s de pioche à donner" % [gems, "s" if gems > 1 else ""] if gems > 0 else "Plus de cristaux aujourd'hui. Ils repoussent la nuit")
-	_line(Db.icon("champilune"), "%d champilune%s à cueillir" % [glow, "s" if glow > 1 else ""] if glow > 0 else "Plus de champilunes aujourd'hui")
+	_line(Style.icon("cristal"), "Encore %d coup%s de pioche à donner" % [gems, "s" if gems > 1 else ""] if gems > 0 else "Plus de cristaux. Ils repoussent dans %s" % Clock.after())
+	_line(Db.icon("champilune"), "%d champilune%s à cueillir" % [glow, "s" if glow > 1 else ""] if glow > 0 else "Plus de champilunes pour l'instant")
 	var next := Cavernes.hint()
 	if next != "":
 		_line(Style.icon("quete"), next)

@@ -40,19 +40,26 @@ func best(p: Vector3, facing: Vector2, keep: Interactable = null) -> Interactabl
 	## ne change pas sous le doigt au moment où on le touche.
 	var res: Interactable = null
 	var bs := 1e9
+	var who: Interactable = null         # la personne que l'on regarde, tout près
+	var ws := 1e9
 	for i in _near(p):
 		var d := Vector2(i.pos.x - p.x, i.pos.z - p.z)
 		var l := d.length()
 		if l > i.radius or absf(i.pos.y - p.y) > 2.2:
 			continue
-		var s := l - i.priority * 0.6
-		if l > 0.35:
-			s += (1.0 - facing.dot(d / l)) * 0.55
+		var f := facing.dot(d / l) if l > 0.35 else 1.0
+		var s := l - i.priority * 0.6 + (1.0 - f) * 0.55
+		if i.kind == "habitant" and l < 1.6 and f > 0.6 and s < ws:
+			ws = s
+			who = i
 		if i == keep:
 			s -= HOLD
 		if s < bs:
 			bs = s
 			res = i
+	# quelqu'un se tient devant un arbre ou un rocher : c'est à lui que l'on s'adresse, même si le bouton disait déjà « Secouer »
+	if who and res != who and res.priority <= 0 and ws < bs + HOLD:
+		return who
 	return res
 
 

@@ -1,100 +1,90 @@
 extends Node
-## Temps du jeu : horloge accélérée (1 heure = 1 minute) ou synchronisée avec l'heure réelle.
+## Temps du jeu : toujours l'heure du téléphone (28 décembre : « je veux que le jeu soit tout le temps en temps réel »). L'heure, la
+## date, la saison, les magasins, les fêtes et la lumière de minuit suivent la vraie vie, sans aucun réglage. Un jour commence à 5 h.
+## À côté, l'île a son propre souffle, le tour : toutes les trente minutes, à l'heure pile et à la demie, que l'on joue ou non, les
+## arbres se regarnissent, le potager pousse, les poules pondent. Dormir offre un tour tout de suite.
 
-signal new_day(day: int)
+signal renewed(tour: int, quiet: bool)       ## l'île vient de se renouveler ; « quiet » : un tour rattrapé au retour, que l'on n'annonce pas
+signal dated(n: int)                 ## un nouveau jour vient de commencer
 
-const SECONDS_PER_HOUR := 60.0
+const TOUR := 30                     ## minutes entre deux renouvellements
+const MORNING := 5                   ## le jour commence à cette heure-là
+const CATCH := 8                     ## au retour, on rattrape au plus autant de tours : quatre heures, de quoi mûrir presque tout
 
-var hour := 8.0
-var day := 1
-var running := false
-var shared := false                  ## des amis sont là : le temps ne s'arrête plus quand on ouvre un menu
-var guided := false                  ## chez un ami : c'est son téléphone qui donne l'heure
-## dans la grande ville, l'heure est la même pour tous les joueurs : elle se lit sur l'horloge du téléphone
-var town := false
-var own := 8.0                       ## pendant ce temps-là, l'heure de son île continue de son côté
-var skew := 0.0                      ## écart avec l'horloge de l'hôte, en heures de jeu
-var fixed := -1.0                    ## pour les essais : heure imposée en ville
+var tour := 1                        ## tours vécus par cette île depuis son premier matin : c'est l'âge de tout ce qui y pousse
+var beat := 0                        ## la dernière demi-heure du monde que cette île a comptée (0 : jamais)
+var running := false                 ## faux pendant une page ou une petite scène : le tour attend qu'elle soit finie
+var shared := false                  ## des amis sont là : rien n'attend
+var guided := false                  ## chez un ami : c'est son téléphone qui compte les tours
+var town := false                    ## dans la grande ville
+var shift := 0.0                     ## écart avec l'horloge du téléphone, en secondes : celui de l'hôte, ou celui d'un essai
+var base := 0.0                      ## pour les essais : une montre que l'on a réglée le reste en rentrant chez soi. Zéro dans le jeu
 
+## l'heure qu'il est, de 0 à 24. Dans le jeu, personne ne la règle : l'écrire ne sert qu'aux essais, qui reculent ou avancent la montre.
+var hour: float:
+	get:
+		return _hour
+	set(v):
+		_wind(v)
 
-static func world_hours() -> float:
-	## Heures de jeu écoulées depuis toujours : tous les téléphones à l'heure comptent la même chose.
-	return Time.get_unix_time_from_system() / SECONDS_PER_HOUR
-
-
-func town_day() -> int:
-	return int((world_hours() + skew - 5.0) / 24.0)
-
-
-func enter_town() -> void:
-	own = hour
-	town = true
-	skew = 0.0
-	hour = fposmod(world_hours(), 24.0) if fixed < 0.0 else fixed
-
-
-func leave_town() -> void:
-	if town:
-		town = false
-		hour = own
+var _hour := 8.0
+var _bias := 0.0
+var _look := 0.0
 
 
-func _process(delta: float) -> void:
-	if town:
-		if running or shared:
-			var seen := hour
-			hour = own                   # le temps de l'île passe aussi : son jour peut se lever pendant la visite
-			_pass(delta)
-			own = hour
-			hour = seen
-		hour = fposmod(world_hours() + skew, 24.0) if fixed < 0.0 else fixed
-		return
-	if guided or not running and not shared:
-		return
-	_pass(delta)
+func _enter_tree() -> void:
+	_read_zone()
+	_hour = fposmod(now() / 3600.0, 24.0)
 
 
-func _pass(delta: float) -> void:
-	if Settings.get_v("clock_real"):
-		var t := Time.get_datetime_dict_from_system()
-		hour = t.hour + t.minute / 60.0 + t.second / 3600.0
-		var d := _real_day()
-		if d != int(Jeu.state.real_day):
-			var first: bool = int(Jeu.state.real_day) == 0
-			Jeu.state.real_day = d
-			if not first:
-				_next_day()
-	else:
-		advance(delta / SECONDS_PER_HOUR)
+func _read_zone() -> void:
+	_bias = Time.get_time_zone_from_system().bias * 60.0
 
 
-func advance(hours: float) -> void:
-	var before := hour
-	hour += hours
-	while hour >= 24.0:
-		hour -= 24.0
-	# la journée du jeu commence à 5 h du matin : c'est là que l'île se renouvelle
-	if (before < 5.0 and before + hours >= 5.0) or (before >= 5.0 and before + hours >= 29.0):
-		_next_day()
+# --- l'heure et la date -----------------------------------------------------------------------------------------------------------
+
+func now() -> float:
+	## Secondes écoulées depuis 1970, à l'heure d'ici.
+	return Time.get_unix_time_from_system() + _bias + shift
 
 
-func sleep_until(target: float) -> void:
-	var d := fposmod(target - hour, 24.0)
-	advance(d)
-	hour = target
+func world() -> float:
+	## La même chose, mais pareille pour tout le monde : le souffle de l'île ne connaît ni les pays, ni l'heure d'été.
+	return Time.get_unix_time_from_system() + shift
 
 
-func _next_day() -> void:
-	day += 1
-	new_day.emit(day)
+func today() -> int:
+	## Numéro du jour, compté depuis 1970. Il change à 5 h : à deux heures du matin, on est encore la veille au soir.
+	return floori((now() - MORNING * 3600.0) / 86400.0)
 
 
-func _real_day() -> int:
-	return int((Time.get_unix_time_from_system() + Time.get_time_zone_from_system().bias * 60 - 5 * 3600) / 86400.0)
+func civil() -> int:
+	## Le jour écrit sur les calendriers : lui change à minuit, comme partout.
+	return floori(now() / 86400.0)
+
+
+func day_of(unix: int) -> int:
+	## Numéro du jour d'un instant donné par l'horloge du téléphone.
+	return floori((unix + _bias - MORNING * 3600.0) / 86400.0)
+
+
+func date(n := -1) -> Dictionary:
+	## {year, month, day, weekday} de ce jour-là ; aujourd'hui, si l'on ne dit rien.
+	return Time.get_datetime_dict_from_unix_time((n if n >= 0 else today()) * 86400 + 43200)
+
+
+func weekday(n := -1) -> int:
+	## 1 pour lundi, 7 pour dimanche.
+	return posmod((n if n >= 0 else today()) + 3, 7) + 1
+
+
+func week(n := -1) -> int:
+	## Numéro de la semaine, qui commence le lundi.
+	return floori(((n if n >= 0 else today()) + 3) / 7.0)
 
 
 func is_between(a: float, b: float) -> bool:
-	return (hour >= a and hour < b) if a <= b else (hour >= a or hour < b)
+	return (_hour >= a and _hour < b) if a <= b else (_hour >= a or _hour < b)
 
 
 func moment() -> String:
@@ -110,8 +100,92 @@ func moment() -> String:
 
 
 func label() -> String:
-	var h := int(hour)
-	var m := int((hour - h) * 60.0)
-	if not Settings.get_v("clock_real") or town:
-		m -= m % 10
-	return "%d:%02d" % [h, m]
+	return "%d:%02d" % [int(_hour), int((_hour - int(_hour)) * 60.0)]
+
+
+# --- le souffle de l'île -------------------------------------------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_look -= delta
+	if _look <= 0.0:
+		_look = 30.0
+		_read_zone()
+	_hour = fposmod(now() / 3600.0, 24.0)
+	if not guided and (running or shared):
+		settle()
+
+
+func settle() -> void:
+	## Compte les demi-heures passées depuis la dernière fois, puis le jour, s'il a changé.
+	var b := floori(world() / (TOUR * 60.0))
+	if b != beat:
+		var n := clampi(b - beat, 0, CATCH) if beat > 0 else 0
+		beat = b
+		for k in n:
+			_renew(k < n - 1)
+	var d := today()
+	if d != int(Jeu.state.real_day):
+		Jeu.state.real_day = d
+		dated.emit(d)
+
+
+func count() -> void:
+	## La demi-heure en cours est déjà comptée : chez un ami, c'est lui qui l'a fait.
+	beat = floori(world() / (TOUR * 60.0))
+
+
+func rest() -> void:
+	## Dormir : l'île en profite pour se renouveler. L'heure, elle, ne bouge pas.
+	_renew(false)
+
+
+func _renew(quiet: bool) -> void:
+	tour += 1
+	renewed.emit(tour, quiet)
+
+
+func next_in(n := 1) -> int:
+	## Minutes avant le n-ième renouvellement à venir.
+	var left := TOUR - fposmod(world() / 60.0, TOUR)
+	return maxi(1, ceili(left)) + (maxi(n, 1) - 1) * TOUR
+
+
+func after(n := 1) -> String:
+	## La même chose, en mots : « 12 minutes », « 1 h 12 ».
+	return lasts(next_in(n))
+
+
+static func lasts(minutes: int) -> String:
+	if minutes < 60:
+		return "%d minute%s" % [minutes, "s" if minutes > 1 else ""]
+	return "%d h" % (minutes / 60) if minutes % 60 == 0 else "%d h %02d" % [minutes / 60, minutes % 60]
+
+
+# --- à plusieurs, et pour les essais ------------------------------------------------------------------------------------------------------
+
+const ECART := 3.5e7                   ## secondes : un peu plus d'un an
+
+func follow(host: float) -> void:
+	## Chez quelqu'un, tout le monde vit à la même heure : la sienne. « host » est son now() à lui.
+	## Une montre peut être très en avance ou en retard sur l'autre : on se cale d'un seul coup, dans la limite d'un an.
+	var d := host - now()
+	if absf(d) > 2.0:
+		shift = clampf(shift + d, -ECART, ECART)
+		_hour = fposmod(now() / 3600.0, 24.0)
+
+
+func home() -> void:
+	## De retour chez soi, à l'heure de son téléphone.
+	shift = base
+	_hour = fposmod(now() / 3600.0, 24.0)
+
+
+func _wind(v: float) -> void:
+	## Remonte la montre à cette heure-là, sans changer de jour : après minuit et avant 5 h, c'est encore la nuit d'aujourd'hui.
+	var h := fposmod(v, 24.0)
+	shift += today() * 86400.0 + (MORNING + fposmod(h - MORNING, 24.0)) * 3600.0 - now()
+	_hour = h
+	if not guided and not town:
+		base = shift
+	if beat > 0:
+		count()                          # déplacer les aiguilles n'est pas laisser passer le temps

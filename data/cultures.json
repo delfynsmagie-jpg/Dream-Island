@@ -12,7 +12,7 @@
    "ete",
    "automne"
   ],
-  "conseil": "Elle boit tous les jours, à petites gorgées.",
+  "conseil": "Elle boit souvent, à petites gorgées.",
   "niv": 1
  },
  "carotte": {
@@ -28,7 +28,7 @@
    "automne",
    "hiver"
   ],
-  "conseil": "Un arrosage lui suffit pour deux jours.",
+  "conseil": "Un arrosage lui suffit pour huit heures.",
   "niv": 1
  },
  "tomate": {
@@ -59,7 +59,7 @@
    "automne",
    "hiver"
   ],
-  "conseil": "Facile à vivre. Un arrosage pour deux jours.",
+  "conseil": "Facile à vivre. Un arrosage lui tient huit heures.",
   "niv": 1
  },
  "fraise": {
@@ -90,7 +90,7 @@
    "ete",
    "automne"
   ],
-  "conseil": "Presque jamais soif : un arrosage pour trois jours.",
+  "conseil": "Presque jamais soif : un arrosage, et c'est tout.",
   "niv": 2
  },
  "mais": {
@@ -135,7 +135,7 @@
    "ete",
    "automne"
   ],
-  "conseil": "Le plus pressé du potager : semé aujourd'hui, croqué demain.",
+  "conseil": "Le plus pressé du potager : semé à midi, croqué avant le goûter.",
   "niv": 1,
   "glb": "jardin_plants"
  },
@@ -152,7 +152,7 @@
    "ete",
    "automne"
   ],
-  "conseil": "Un arrosage pour deux jours. Le reste du temps, il médite.",
+  "conseil": "Un arrosage de temps en temps. Le reste du temps, il médite.",
   "niv": 3,
   "glb": "jardin_plants"
  },
@@ -183,7 +183,7 @@
   "saisons": [
    "ete"
   ],
-  "conseil": "Ils repoussent après chaque récolte. Ils veulent de l'eau tous les jours.",
+  "conseil": "Ils repoussent après chaque récolte. Ils aiment l'eau bien fraîche.",
   "niv": 4,
   "glb": "jardin_plants",
   "repousse": 2
@@ -216,7 +216,7 @@
    "automne",
    "hiver"
   ],
-  "conseil": "Il aime le froid. Un arrosage pour deux jours.",
+  "conseil": "Il aime le froid, et il boit peu.",
   "niv": 5,
   "glb": "jardin_plants"
  },
@@ -233,7 +233,7 @@
    "automne",
    "hiver"
   ],
-  "conseil": "Un arrosage pour deux jours. On en tire du sucre.",
+  "conseil": "Elle boit peu. On en tire du sucre.",
   "niv": 6,
   "glb": "jardin_plants"
  },
@@ -249,7 +249,7 @@
    "automne",
    "hiver"
   ],
-  "conseil": "Presque jamais soif : un arrosage pour trois jours. L'hiver ne lui fait pas peur.",
+  "conseil": "Presque jamais soif. L'hiver ne lui fait pas peur.",
   "niv": 6,
   "glb": "jardin_plants"
  },
@@ -281,7 +281,7 @@
    "ete",
    "automne"
   ],
-  "conseil": "De l'eau tous les jours, et du soleil jusqu'à l'automne.",
+  "conseil": "De l'eau, du soleil, et de la patience jusqu'à l'automne.",
   "niv": 8,
   "glb": "jardin_plants"
  },
@@ -296,7 +296,7 @@
   "saisons": [
    "ete"
   ],
-  "conseil": "Un arrosage pour deux jours. On en presse une huile dorée.",
+  "conseil": "Il boit peu. On en presse une huile dorée.",
   "niv": 9,
   "glb": "jardin_plants"
  },
@@ -327,7 +327,7 @@
    "ete",
    "automne"
   ],
-  "conseil": "Un arrosage pour deux jours. La table du jardinier en fait du tissu.",
+  "conseil": "Il boit peu. La table du jardinier en fait du tissu.",
   "niv": 12,
   "glb": "jardin_plants"
  }

@@ -14,7 +14,7 @@ Règles tenues à chaque étape : code testé (unités, parcours, Android virtue
 | carnet | menu qui regroupe carte, missions, collections, recettes, profil, calendrier, amis, photo, réglages |
 | bâtiment | toujours coiffé d'un chapeau : on reconnaît chaque lieu à son chapeau |
 
-Saisons : 7 jours de jeu chacune, printemps d'abord (28 jours par an). Avec l'heure réelle, c'est la vraie saison. Météo tirée de la graine de l'île et du jour, par tranche (matin, après-midi, soir). Jours 1 et 2 toujours beaux.
+Temps réel (depuis la 0.17) : l'heure, la date et la saison sont celles du téléphone (hiver de décembre à février, puis trois mois chacune). Météo tirée de la graine de l'île et du jour, par tranches de deux heures. Les deux premières heures d'une île, il fait toujours beau. L'île se renouvelle toutes les trente minutes (un « tour »).
 
 Pas de pression : rien ne meurt, aucun outil ne casse, l'amitié ne baisse pas, aucun objectif n'est obligatoire, rien ne se perd quand on ne joue pas.
 
@@ -37,7 +37,7 @@ Chaque habitant porte un morceau de ciel et tient un lieu. Sa maison est à l'é
 
 Sans tenancier : bibliothèque (mortier, niveau 12), gare des nuages (casquette de chef de gare, niveau 13), jardin public (kiosque, niveau 15).
 
-Les villageois s'ajoutent aux commerçants : dix possibles, cinq au plus, un visiteur par semaine (`scripts/systemes/residents.gd`, `data/villageois.json`). Ventôse, la tortue pressée, tient le magasin de véhicules (niveau 2).
+Les villageois s'ajoutent aux commerçants : dix possibles, cinq au plus, un visiteur chaque mercredi et chaque samedi (`scripts/systemes/residents.gd`, `data/villageois.json`). Ventôse, la tortue pressée, tient le magasin de véhicules (niveau 2).
 
 Arrivée : au niveau voulu, le visiteur plante sa tente près du ponton. On lui parle, il demande un lieu ; on pose son bâtiment (songes + matériaux) ; il emménage le lendemain.
 

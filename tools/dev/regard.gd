@@ -45,11 +45,11 @@ func _ready() -> void:
 		if a.begins_with("temps="):
 			Saison.force_meteo = a.trim_prefix("temps=")
 	if "vitrine=1" in OS.get_cmdline_user_args():
-		# l'île modèle, pour les images de présentation ; jour=N choisit la saison
+		# l'île modèle, pour les images de présentation ; saison=hiver choisit la saison
 		Vitrine.prepare()
 		for a in OS.get_cmdline_user_args():
-			if a.begins_with("jour="):
-				Jeu.state.day = int(a.trim_prefix("jour="))
+			if a.begins_with("saison="):
+				Saison.force = a.trim_prefix("saison=")
 		await main._enter_play(true)
 		main.hud.set_visible_hud(false)
 		main.voile.visible = false
@@ -58,14 +58,14 @@ func _ready() -> void:
 		Jeu.state.started = true
 		Jeu.state.name = "Mika"
 		Jeu.state.look = Avatar.default_look()
-		Clock.fixed = 10.0
+		Clock.hour = 10.0
 		Citadins.refresh()
 		Jeu.visite = Ville.world_of()
 		Jeu.visite["meteo"] = "soleil"
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("saison="):
 				Jeu.visite["saison"] = a.trim_prefix("saison=")
-		Clock.enter_town()
+		Clock.town = true
 		var t0 := Time.get_ticks_msec()
 		await main.city._show(true)
 		print("VILLE construite en %d ms, %d appels" % [Time.get_ticks_msec() - t0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
@@ -82,10 +82,10 @@ func _ready() -> void:
 			for k: String in Nuages.SOLEILS:
 				Jeu.state.stats["reveil_" + k] = 1
 			Jeu.state.stats["grand_soleil"] = 1
-		Clock.fixed = 10.0
+		Clock.hour = 10.0
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("h="):
-				Clock.fixed = float(a.trim_prefix("h="))
+				Clock.hour = float(a.trim_prefix("h="))
 		Jeu.visite = main.travel.world_of(Nuages.ID)
 		Citadins.refresh()
 		var t0 := Time.get_ticks_msec()
@@ -145,7 +145,6 @@ func _ready() -> void:
 			continue
 		if v.size() >= 8:
 			Clock.hour = v[6]
-			Clock.fixed = v[6]
 			main.day.apply(v[6])
 			main.player.visible = false
 			main.player.teleport(Vector2(v[3], v[5]))
@@ -158,7 +157,6 @@ func _ready() -> void:
 			main.player.visible = true
 			continue
 		Clock.hour = v[5]
-		Clock.fixed = v[5]
 		main.day.apply(v[5])
 		main.player.teleport(Vector2(v[0], v[1]), Vector2(sin(v[2]), cos(v[2])))
 		for a in OS.get_cmdline_user_args():

@@ -123,7 +123,7 @@ static func where(id: String) -> String:
 		"engrais":
 			return "à la Jardinerie, ou fabrique-le à l'établi"
 		"oeuf":
-			return "au poulailler, chaque matin"
+			return "au poulailler, toutes les demi-heures"
 		"laine":
 			return "tonds un mouton de ta bergerie"
 		"quartz", "amethyste":
@@ -131,13 +131,13 @@ static func where(id: String) -> String:
 		"champilune":
 			return "dans la grotte : ils poussent au pied des parois, et brillent" if Cavernes.reached() else "sous l'île. On en saura plus au niveau %d" % int(Db.cles.grotte)
 		"larme_lune":
-			return "sur l'îlot du lac, dans la grotte : une seule par jour"
+			return "sur l'îlot du lac, dans la grotte : une seule à la fois"
 		"miel":
 			return "à la ruche, surtout s'il y a des fleurs autour"
 		"coton_nuage", "eclat_soleil", "plume_aurore", "goutte_arc", "fil_lumiere":
 			if not Nuages.reached():
 				return "tout là-haut, dans le Monde des Nuages. Le train y monte au niveau %d" % int(Db.cles.nuages)
-			return "au Monde des Nuages : " + String({"coton_nuage": "secoue les cotonniers, les arbres roses", "eclat_soleil": "casse les cristaux dorés à la pioche", "plume_aurore": "elles sont par terre, sur tous les îlots", "goutte_arc": "au pied de l'arc-en-ciel, quatre par jour", "fil_lumiere": "la nuit, de 20 h à 6 h, il en descend sept du ciel"}[id])
+			return "au Monde des Nuages : " + String({"coton_nuage": "secoue les cotonniers, les arbres roses", "eclat_soleil": "casse les cristaux dorés à la pioche", "plume_aurore": "elles sont par terre, sur tous les îlots", "goutte_arc": "au pied de l'arc-en-ciel, quatre à la fois", "fil_lumiere": "la nuit, de 20 h à 6 h, il en descend sept du ciel"}[id])
 		"@fruit":
 			return "secoue les arbres"
 		"@poisson":

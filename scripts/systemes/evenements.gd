@@ -1,8 +1,10 @@
 class_name Evenements
 extends Systeme
 ## Fêtes de l'année et rendez-vous de la semaine : décor, invités, petites épreuves et récompenses.
-## Ce qui a été manqué revient : la semaine suivante, ou l'année d'après.
+## Tout suit la vraie semaine : mardi, mercredi, vendredi et samedi ont leur rendez-vous, le dimanche a sa fête. Ce qui a été
+## manqué revient bientôt.
 
+## jour de la semaine (1 : lundi) -> rendez-vous
 const SEMAINE := {
 	2: {"id": "tresor", "nom": "Chasse au trésor", "heures": [9, 20], "hote": "kaki", "niv": 5, "icone": "recherche", "couleur": "#c9763a", "lieu": "place", "desc": "Kaki a caché cinq coffres sur l'île avant de rouvrir son atelier. Elle a aussi oublié où.", "regle": "Trouve les cinq coffres. En haut de l'écran, l'indice te dit si tu chauffes.", "objectif": {"genre": "coffres", "n": 5}, "gain": {"songes": 350, "eclats": 25, "objet": "cristal"}},
 	3: {"id": "concours", "nom": "Concours du village", "heures": [10, 18], "hote": "aubin", "niv": 2, "icone": "coupe", "couleur": "#f2b33d", "lieu": "place", "desc": "Le jury fait le tour de l'île, un carnet à la patte, et note ce qui fait rêver.", "regle": "Demande sa note à {h} : plus l'île est belle, plus le prix est joli.", "objectif": {"genre": "concours", "n": 1}, "gain": {"songes": 0, "eclats": 20}},
@@ -46,12 +48,12 @@ func _setup() -> void:
 
 # --- calendrier ------------------------------------------------------------------------------------------------
 
-static func of(day := -1) -> Dictionary:
-	## Évènement du jour : fête de l'année d'abord, sinon rendez-vous de la semaine.
-	var f := Fetes.of(day)
+static func of(n := -1) -> Dictionary:
+	## Évènement de ce jour-là : la fête du dimanche, sinon le rendez-vous de la semaine.
+	var f := Fetes.of(n)
 	if not f.is_empty():
 		return f
-	var e: Dictionary = SEMAINE.get(Saison.day_in(day), {})
+	var e: Dictionary = SEMAINE.get(Clock.weekday(n), {})
 	if e.is_empty() or Jeu.level() < int(e.niv) or (e.hote != "aubin" and Habitants.state(e.hote) != "installe"):
 		return {}
 	return e
@@ -78,7 +80,7 @@ static func host(e: Dictionary, day := -1) -> String:
 	if folk.is_empty():
 		return "aubin"
 	folk.sort()
-	return folk[absi(hash("%s|%d" % [e.get("id", ""), Clock.day if day < 0 else day])) % folk.size()]
+	return folk[absi(hash("%s|%d" % [e.get("id", ""), Clock.today() if day < 0 else day])) % folk.size()]
 
 
 static func said(e: Dictionary, t: String, day := -1) -> String:
@@ -89,7 +91,7 @@ static func said(e: Dictionary, t: String, day := -1) -> String:
 static func book(e: Dictionary) -> Dictionary:
 	## Avancement de l'évènement du jour ; remis à zéro à chaque nouvelle date.
 	var c: Dictionary = Jeu.state.calendrier
-	var key := "%s@%d" % [e.id, Clock.day]
+	var key := "%s@%d" % [e.id, Clock.today()]
 	if c.get("jeu", {}).get("cle", "") != key:
 		c["jeu"] = {"cle": key, "n": [], "fait": false, "de": int(Jeu.state.stats.get("poissons", 0))}
 	return c.jeu
@@ -101,7 +103,7 @@ static func progress(e: Dictionary) -> int:
 		"peche":
 			return int(Jeu.state.stats.get("poissons", 0)) - int(b.de)
 		"cadeaux":
-			return Jeu.state.gifts.values().filter(func(d: int) -> bool: return d == Clock.day).size()
+			return Jeu.state.gifts.values().filter(func(d: int) -> bool: return d == Clock.today()).size()
 		"fleurs":
 			return b.n.size() + _bouquet(["fleur", "plant"]).size()
 		"recoltes":
@@ -154,7 +156,7 @@ func world_ready() -> void:
 	_t = 0.2
 
 
-func new_day() -> void:
+func new_date() -> void:
 	_t = 0.2
 
 
@@ -320,7 +322,7 @@ func _hide(item: String, n: int, label: String, icon: String) -> void:
 	## Cache des objets sur l'île, toujours aux mêmes endroits ce jour-là.
 	var found: Array = book(here).n
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("%d|%d|%s" % [int(Jeu.monde.graine), Clock.day, item])
+	r.seed = hash("%d|%d|%s" % [int(Jeu.monde.graine), Clock.today(), item])
 	var spots := []
 	for t in 600:
 		if spots.size() >= n:
@@ -565,7 +567,7 @@ func _reward() -> void:
 		if learnt != "":
 			l.append([Style.icon("marteau"), "Recette : %s" % Db.item_name(learnt)])
 		Jeu.stat("fetes")
-		Jeu.state.calendrier.get_or_add("reussies", {})[e.id] = Clock.day
+		Jeu.state.calendrier.get_or_add("reussies", {})[e.id] = Clock.today()
 		Jeu.exploit.emit("z", e.id, 1)
 	else:
 		Jeu.stat("rendez_vous")

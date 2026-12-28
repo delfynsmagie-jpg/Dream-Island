@@ -5,7 +5,7 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit"]
@@ -13,15 +13,19 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
+	"voisins": ["rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
-	"ciel": ["direct", "ciel", "soleils", "baleineau", "graine", "belle_nuit"],
+	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
+
+## des lundis : aucune fête, aucun rendez-vous. Un essai ne dépend pas de la date où on le lance
+const AVRIL := 20913                 ## lundi 5 avril 2027
+const LUNDIS := {"printemps": AVRIL, "ete": 21004, "automne": 21095, "hiver": 21193}
 
 var main: Main
 var out := "user://captures"
@@ -37,6 +41,7 @@ var _t0 := 0
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	Themes.force = "aucun"               # ni dépendre de la date du jour
+	on_day(AVRIL, 10.0)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("dossier="):
 			out = a.trim_prefix("dossier=")
@@ -100,6 +105,36 @@ func log_line(s: String) -> void:
 			f.seek_end()
 			f.store_line(s)
 			f.close()
+
+
+static func on_day(n: int, h := -1.0) -> void:
+	## Cale la montre sur ce jour-là, à cette heure-là (la même, si l'on ne dit rien).
+	var was := Clock.hour
+	Clock.shift += (n - Clock.today()) * 86400.0
+	Clock.hour = h if h >= 0.0 else was
+
+
+static func free_hour(who: Array, from: float, wanted := 25.0) -> float:
+	## L'heure, à partir de celle-là, où tous ces voisins restent dehors le plus longtemps : chacun rentre faire une petite pause, à son tour.
+	var best := from
+	var most := -1.0
+	for k in 75:
+		var h := from + k / 60.0
+		var t := 0.0
+		while t < wanted and who.all(func(v: Voisin) -> bool: return v._slot_for(h + t / 60.0) == Voisin.Moment.DEHORS):
+			t += 0.5
+		if t > most:
+			most = t
+			best = h
+	return best
+
+
+static func feast_day(id: String) -> int:
+	## Le premier jour où revient cette fête.
+	var n := AVRIL
+	while Fetes.of(n).get("id", "") != id:
+		n += 1
+	return n
 
 
 func check(what: String, cond: bool) -> bool:
@@ -701,17 +736,18 @@ func e_dressing() -> void:
 
 func e_sommeil() -> void:
 	await wait(playing, 6.0)
-	var d := Clock.day
+	var d := Clock.tour
 	Clock.hour = 21.0
 	await use("lit")
 	await wait(func(): return main.box.is_open(), 4.0)
 	await wait(func(): return main.box._wait_choice and not main.box._typing, 6.0)
-	await press_text("Jusqu'au matin")
+	await press_text("Dormir un peu")
 	await pause(1.6)
 	await shot("dodo")
 	await wait(func(): return main.mode == Main.Mode.JEU and playing(), 20.0)
-	await check("dormir mene au lendemain matin (jour %d, %s)" % [Clock.day, Clock.label()], Clock.day == d + 1 and absf(Clock.hour - 7.0) < 0.2)
+	await check("dormir : l'ile se renouvelle, et l'heure reste la vraie (tour %d, %s)" % [Clock.tour, Clock.label()], Clock.tour == d + 1 and absf(Clock.hour - 21.0) < 0.2)
 	await check("l'ile se regarnit", Jeu.state.world.pris.rivage.is_empty() and Jeu.state.world.pris.fleurs.is_empty())
+	Clock.hour = 8.0
 	await go_near(main.room.door, 0.5)
 	await wait(func(): return main.current and main.current.kind == "sortie", 2.0)
 	await act()
@@ -864,6 +900,16 @@ func e_debut() -> void:
 	await check("niveau %d apres les premiers outils" % Jeu.level(), Jeu.level() >= 2)
 
 
+func tidy_ground() -> void:
+	## Ce qui traîne au pied d'un arbre passe avant l'arbre : on le ramasse d'abord, comme tout le monde.
+	for k in 6:
+		await pause(0.3)
+		if main.current == null or main.current.kind != "objet":
+			return
+		await act()
+		await wait(playing, 5.0)
+
+
 func e_etabli() -> void:
 	## Fabriquer un outil à l'établi, puis couper du bois avec.
 	await wait(playing, 6.0)
@@ -898,13 +944,9 @@ func e_etabli() -> void:
 	await go_near(Vector2(tree.pos.x, tree.pos.z), 1.0)
 	main.player.stop_path()
 	main.player.face_toward(tree.pos)
-	for k in 5:
-		if await wait(func(): return main.current == tree and not main.hud._more.is_empty(), 2.0):
-			break
-		if main.current != null and main.current.kind in ["objet", "trouvaille"]:
-			await act()                  # une branche traîne au pied de l'arbre : on la ramasse d'abord, comme tout le monde
-			await wait(playing, 4.0)
-		main.player.face_toward(tree.pos)
+	await tidy_ground()
+	main.player.face_toward(tree.pos)
+	await wait(func(): return main.current == tree and not main.hud._more.is_empty(), 2.0)
 	await shot("arbre_deux_actions")
 	var n := Jeu.total("bois")
 	await press_text("Couper du bois")
@@ -1412,7 +1454,7 @@ func e_rues() -> void:
 	for f in ["rencontre_aubin", "tutoriel"]:
 		Jeu.state.flags[f] = true
 	Jeu.state.day = 3
-	Jeu.state.hour = 9.5
+	Clock.hour = 9.5
 	var w := Monde.nouveau(5, true)
 	for b: String in Db.village_avant.batiments:
 		var at: Array = Db.village_avant.batiments[b]
@@ -1501,7 +1543,7 @@ func e_direct() -> void:
 		Jeu.state.flags[f] = true
 	Jeu.state.friends["aubin"] = 44
 	Jeu.state.day = 3
-	Jeu.state.hour = 9.5
+	Clock.hour = 9.5
 	Jeu.state.pos = [-7.6, -0.4]
 	await _start_state()
 	await check("partie avancee chargee", playing() and Jeu.level() == 9)
@@ -1566,7 +1608,7 @@ func e_meubles() -> void:
 func e_foule() -> void:
 	## Aubin et les cinq villageois en cercle autour du joueur : pendant un dialogue, personne ne passe devant la caméra, puis chacun
 	## réapparaît. Les marchands n'en sont pas : ils restent dans leur magasin.
-	_sky(3, "soleil", 18.0)
+	_sky(AVRIL, "soleil", 18.0)
 	main.folk.place_all()
 	await pause(0.5)
 	var crowd: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v.id == "aubin" or Residents.is_one(v.id))
@@ -1672,12 +1714,11 @@ func e_village() -> void:
 
 
 func _sky(day: int, weather: String, hour := 11.0) -> void:
-	Clock.day = day
-	Clock.hour = hour
+	on_day(day, hour)
 	Saison.force_meteo = weather
 	main.meteo._first = true
 	main.meteo.refresh()
-	main.nature.new_day()
+	main.nature.renew()
 	main.garden.refresh_all()
 	main.folk.dress()
 	main.day.apply(Clock.hour)
@@ -1685,18 +1726,18 @@ func _sky(day: int, weather: String, hour := 11.0) -> void:
 
 func e_saisons() -> void:
 	## Les quatre saisons puis chaque temps, au même endroit.
-	for s in [[3, "soleil", "printemps"], [10, "soleil", "ete"], [17, "soleil", "automne"], [24, "neige", "hiver"]]:
+	for s in [[LUNDIS.printemps, "soleil", "printemps"], [LUNDIS.ete, "soleil", "ete"], [LUNDIS.automne, "soleil", "automne"], [LUNDIS.hiver, "neige", "hiver"]]:
 		_sky(s[0], s[1])
 		await view(Vector2(-6.0, 6.0), 0.55, 12.0)
 		await pause(0.9)
 		await shot("saison_" + s[2])
-	for w in [[5, "pluie", 14.0], [11, "orage", 16.0], [16, "brouillard", 8.0], [18, "vent", 15.0], [6, "nuages", 13.0], [25, "soleil", 21.6], [17, "soleil", 19.0]]:
+	for w in [[LUNDIS.printemps, "pluie", 14.0], [LUNDIS.ete, "orage", 16.0], [LUNDIS.automne, "brouillard", 8.0], [LUNDIS.automne, "vent", 15.0], [LUNDIS.printemps, "nuages", 13.0], [LUNDIS.hiver, "soleil", 21.6], [LUNDIS.automne, "soleil", 19.0]]:
 		_sky(w[0], w[1], w[2])
 		await view(Vector2(-6.0, 6.0), 0.55, 10.0, 0.34)
 		await pause(1.0)
 		await shot("temps_%s_%d" % [w[1], int(w[2])])
 	Saison.force_meteo = ""
-	_sky(3, "")
+	_sky(AVRIL, "")
 	await pause(0.3)
 
 
@@ -1741,24 +1782,63 @@ func e_voisins() -> void:
 	main._go_out()
 	await wait(func(): return not main.inside and playing(), 8.0)
 	await check("il retourne a ses occupations", main.folk.inside_who == null and g.global_position.x < 200.0)
+
+
+func e_sonnette() -> void:
+	## La nuit, les magasins sont fermés. On laisse dormir le marchand, ou l'on sonne : il ouvre, et l'on fait ses courses.
+	await wait(playing, 6.0)
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
 	Clock.hour = 23.5
+	main.folk.place_all()
 	main._knock("boutique")
 	await wait(func(): return main.box.is_open(), 4.0)
-	await check("boutique fermee la nuit", main.box.is_open() and not main.inside)
-	await talk_through()
+	await check("fermee la nuit, mais il y a une sonnette", main.box.is_open() and not main.inside)
+	await talk_through(["Le laisser dormir"])
+	await wait(playing, 6.0)
+	await check("on peut le laisser dormir", not main.inside)
+	main._knock("boutique")
+	await wait(func(): return main.box.is_open(), 4.0)
+	await talk_through(["Sonner"])
+	await check("on sonne, il ouvre", await wait(func(): return main.inside and playing(), 14.0) and main.folk.inside_who != null and main.folk.inside_who.id == "grisou")
+	await pause(0.6)
+	await shot("sonnette_boutique")
+	var v := main.folk.inside_who
+	if v == null:
+		return
+	main.player.teleport(v.inter.stand, (v.pos2() - v.inter.stand).normalized())
+	await pause(0.4)
+	for k in 3:                          # il a peut-être d'abord quelque chose à raconter
+		await wait(playing, 6.0)
+		if await ask_keeper("Voir ta boutique"):
+			break
+	await check("et l'on achete, meme a 23 h 30", main.panel is BoutiquePanel)
+	await shut()
+	await talk_through()                 # il dit au revoir
+	await wait(playing, 8.0)
+	await leave_shop()
+	# à quatre heures du matin, chacun est derrière son comptoir quand on sonne
+	var missing := []
+	for b: String in Village.PLACES:
+		var who := Habitants.keeper(b)
+		if who == "" or not Habitants.stays_in(who):
+			continue
+		if not await keeper(b, 4.0) and not (who == "aubin" and main.aubin.has_meta("bureau")):
+			missing.append(b)
+		await leave_shop()
+	await check("a quatre heures, tous repondent a la sonnette (manque : %s)" % [missing], missing.is_empty())
 	Clock.hour = 10.0
 	main.folk.place_all()
 
 
 func e_villageois() -> void:
-	## Le visiteur de la semaine : on le rencontre, on lui rend service, on choisit l'endroit de sa maison, il s'installe.
+	## Le visiteur : on le rencontre, on lui rend service, on choisit l'endroit de sa maison, il s'installe.
 	await wait(playing, 6.0)
 	if Residents.visitor() != "":
 		main.residents._go(Residents.visitor())
-	Clock.day = maxi(Clock.day, 4)
-	Clock.hour = 23.0
-	Clock.advance(11.0)                      # un jour sans fête : personne n'est attendu sur la place
-	Residents.store().prochain = Clock.day
+	on_day(AVRIL + 3, 10.0)                  # un jeudi, sans fête : personne n'est attendu sur la place
+	Clock.tour = maxi(Clock.tour, 4)
+	Residents.store().prochain = Clock.today()
 	await wait(func(): return Residents.visitor() != "", 8.0)
 	var who := Residents.visitor()
 	if not await check("un visiteur plante sa tente (%s)" % who, who != "" and main.folk.all.has(who)):
@@ -1834,13 +1914,10 @@ func e_villageois() -> void:
 	await check("il est chez lui a l'heure du dejeuner", main.folk.inside_who == v or not v.away)
 	main._go_out()
 	await wait(func(): return not main.inside and playing(), 8.0)
-	# la semaine suivante, quelqu'un d'autre
-	for k in 7:
-		Clock.hour = 23.0
-		Clock.advance(10.0)
-		await pause(0.2)
+	# le jour d'arrivée suivant, quelqu'un d'autre
+	on_day(Residents.next_arrival(Clock.today()), 10.0)
 	await wait(func(): return Residents.visitor() != "", 8.0)
-	await check("un autre visiteur la semaine suivante (%s)" % Residents.visitor(), Residents.visitor() != "" and Residents.visitor() != who)
+	await check("un autre visiteur, un %s (%s)" % [Saison.JOURS[Clock.weekday() - 1], Residents.visitor()], Residents.visitor() != "" and Residents.visitor() != who)
 
 
 func meet_villager(v: Voisin, picks: Array = [], through := true) -> void:
@@ -1855,8 +1932,8 @@ func meet_villager(v: Voisin, picks: Array = [], through := true) -> void:
 func e_vehicules() -> void:
 	## Chez Ventôse : on achète une trottinette et un vélo, puis on roule sur l'île.
 	await wait(playing, 6.0)
-	Clock.day = maxi(Clock.day, 5)
-	Clock.hour = 10.5
+	on_day(AVRIL, 10.5)
+	Clock.tour = maxi(Clock.tour, 5)
 	if main.batiments.find("garage") == "":
 		Jeu.monde.batiments["garage"] = {"b": "garage", "x": 44.0, "z": -2.0, "r": 0.0, "v": 0, "j": 0}
 		main.batiments.put("garage")
@@ -2258,11 +2335,12 @@ func e_potager() -> void:
 		await pause(0.5)
 		await shot("potager_arrosage")
 		await wait(playing, 5.0)
-		await check("un coup arrose toute la parcelle", keys.all(func(k: String) -> bool: return Potager.wet(Potager.rec(k), Clock.day)))
-	# le plant grandit dans la journée, sans attendre la nuit
+		await check("un coup arrose toute la parcelle", keys.all(func(k: String) -> bool: return Potager.wet(Potager.rec(k), Clock.tour)))
+	# le plant grandit de minute en minute
 	var g0 := Potager.part(keys[0])
-	Clock.hour = 20.0
-	await check("il grandit au fil de la journee (%d a %d %%)" % [roundi(g0 * 100), roundi(Potager.part(keys[0]) * 100)], Potager.part(keys[0]) > g0)
+	Clock.shift += 720.0
+	await pause(0.4)
+	await check("il grandit au fil des minutes (%d a %d %%)" % [roundi(g0 * 100), roundi(Potager.part(keys[0]) * 100)], Potager.part(keys[0]) > g0)
 	Clock.hour = 10.0
 	# herbes folles
 	for k: String in keys.slice(0, 2):
@@ -2303,9 +2381,8 @@ func e_potager() -> void:
 	await wait(playing, 5.0)
 	for d in 5:
 		for k: String in keys:
-			Jeu.monde.champs[k]["e"] = Clock.day
-		Clock.hour = 23.0
-		Clock.advance(9.0)
+			Jeu.monde.champs[k]["e"] = Clock.tour
+		Clock.rest()
 	await pause(0.5)
 	await check("quatre salades mures", keys.all(func(k: String) -> bool: return Potager.ripe(Potager.rec(k))))
 	i = main.garden._acts[keys[2]]
@@ -2328,7 +2405,7 @@ func e_potager() -> void:
 				var nid := main.outside.add({"i": kind, "x": snappedf(q.x, 0.01), "z": snappedf(q.y, 0.01), "r": 0.0})
 				for k: String in Potager.keys_of(nid, kind):
 					var c: String = crops[made % crops.size()]
-					Jeu.monde.champs[k] = {"c": c, "g": float(Db.cultures[c].jours) * [1.0, 0.5, 1.0][made % 3], "j": 1, "e": Clock.day}
+					Jeu.monde.champs[k] = {"c": c, "g": float(Db.cultures[c].jours) * [1.0, 0.5, 1.0][made % 3], "j": 1, "e": Clock.tour}
 					made += 1
 				main.outside.refresh(nid)
 				break
@@ -2353,6 +2430,47 @@ func e_potager() -> void:
 
 func refresh_near() -> void:
 	main.refresh_action()
+
+
+func e_quai() -> void:
+	## Sur le grand quai, on ne pêche qu'au bord, face à l'eau : jamais à travers les planches, ni dans la coque du paquebot.
+	await wait(playing, 8.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(3))
+	if not Jeu.has_tool("canne"):
+		Jeu.state.outils.append("canne")
+	var c := Places.QUAY
+	var F := main.fishing
+	var inner := 0
+	var edge := 0
+	var under := 0
+	for z in range(-4, 5):
+		for x in range(-7, 8):
+			var p := c + Vector2(x, z)
+			if main.walk.blocked(p, 0.24):
+				continue
+			main.player.teleport(p, Vector2(0, 1))
+			for a in 8:
+				main.player.dir = Vector2.from_angle(a * PI / 4.0)
+				if F._water_ahead():
+					under += int(F._covered(F._place.data.eau))
+					if minf(7.5 - absf(x), 4.3 - absf(z)) > Peche.AU_BORD:
+						inner += 1
+					else:
+						edge += 1
+	await check("au milieu du grand quai, on ne peche pas (%d)" % inner, inner == 0)
+	await check("au bord, oui, et toujours dans l'eau libre (%d, %d sous les planches)" % [edge, under], edge > 40 and under == 0)
+	main.player.teleport(c + Vector2(3.0, 0.4), Vector2(1, 0))
+	await pause(1.2)
+	await check("au milieu, pas de bouton", not F._place.enabled)
+	main.player.teleport(c + Vector2(7.0, 1.0), Vector2(1, 0))
+	await check("au bord, le bouton revient", await wait(func(): return F._place.enabled and main.current != null and main.current.kind == "eau_peche", 5.0))
+	await act()
+	await wait(func(): return F.step == Peche.Etape.ATTENTE, 6.0)
+	await check("le bouchon flotte a cote du quai", F.step == Peche.Etape.ATTENTE and not F._covered(F.spot) and main.fishing.water.kind(F.spot) == "mer")
+	await pause(0.5)
+	await shot("quai_peche")
+	F.cancel()
+	await wait(playing, 8.0)
 
 
 func e_peche() -> void:
@@ -2406,7 +2524,7 @@ func e_peche() -> void:
 func e_bavards() -> void:
 	## Les villageois vivent : ils se parlent, vont l'un chez l'autre, roulent, et s'en souviennent.
 	await wait(playing, 8.0)
-	var quiet := maxi(Clock.day, 2)
+	var quiet := maxi(Clock.today(), AVRIL)
 	while not Evenements.of(quiet).is_empty():
 		quiet += 1                       # un jour sans fête : sinon tout le monde est sur la place
 	_sky(quiet, "soleil", 18.25)
@@ -2417,6 +2535,7 @@ func e_bavards() -> void:
 	await check("des villageois installes (%d)" % l.size(), l.size() >= 4)
 	var a: Voisin = l[0]
 	var b: Voisin = l[1]
+	_sky(quiet, "soleil", free_hour([a, b], 17.5))
 	var lane := free_lane(6.0)
 	for v: Voisin in [a, b]:
 		v.chez = ""
@@ -2485,7 +2604,7 @@ func e_bavards() -> void:
 	main._start_controls()
 	await pause(0.5)
 	# une balade en roulant
-	_sky(quiet, "soleil", 18.3)
+	_sky(quiet, "soleil", free_hour([a], 18.3))
 	a._come_out()
 	var stops := main.folk.tour(a, 3)
 	await check("une balade de %d etapes" % stops.size(), stops.size() >= 2)
@@ -2497,6 +2616,7 @@ func e_bavards() -> void:
 	var road := free_lane(16.0)
 	for k in 4:
 		var v: Voisin = l[k]
+		on_day(quiet, free_hour([v], 18.3))
 		v.chez = ""
 		v._appear()
 		v._leave_seat()
@@ -2542,7 +2662,7 @@ func e_bavards() -> void:
 func e_filet() -> void:
 	## Attraper un papillon au filet.
 	await wait(playing, 6.0)
-	_sky(3, "soleil", 10.0)
+	_sky(AVRIL, "soleil", 10.0)
 	main.player.teleport(Vector2(-8.6, 1.0), Vector2(0, -1))
 	main.bugs.lucky = "i_pieride"
 	main.bugs.clear()                    # l'herbe en est déjà pleine : on veut celui-là
@@ -2574,7 +2694,7 @@ func e_filet() -> void:
 		await wait(playing, 6.0)
 	await check("papillon attrape", Jeu.count("i_pieride") > before)
 	# l'escargot : on court près de lui, il rentre dans sa coquille et reste au sol
-	_sky(3, "pluie", 10.0)
+	_sky(AVRIL, "pluie", 10.0)
 	main.bugs.clear()
 	main.bugs.lucky = "i_escargot"
 	for k in 12:
@@ -2686,6 +2806,7 @@ func e_arbres() -> void:
 		if o.t != "cerisier" or main.walk.blocked(side, 0.3) or P.cargo(t).is_empty():
 			continue
 		await view(side, 0.35, 7.6, 0.42)
+		await tidy_ground()
 		var d := (side - Vector2(o.x, o.z)).normalized()
 		var land := func() -> void:
 			main.bugs.clear()
@@ -2756,6 +2877,7 @@ func e_arbres() -> void:
 			continue
 		var c: Dictionary = Jeu.monde.arbres[id]
 		await view(Vector2(c.x + 0.95, c.z + 0.3), 0.35, 7.6, 0.42)
+		await tidy_ground()
 		main.player.face_toward(Vector3(c.x, main.player.position.y, c.z))
 		await check("%s : on peut le secouer" % kind, await wait(func(): return main.current != null and main.current.kind == "arbre" and main.current.data.tree == id, 2.0))
 		var load := P.cargo(id)
@@ -2871,7 +2993,7 @@ func _try_seats(poses: Poses, p: String, name_: String) -> void:
 func e_nouveautes() -> void:
 	## Les nouveaux objets : chacun se pose là où le jeu l'annonce, s'affiche, et fait ce que dit son bouton.
 	await wait(playing, 8.0)
-	_sky(3, "soleil", 11.0)
+	_sky(AVRIL, "soleil", 11.0)
 	main.folk.place_all()
 	var here := main.player.pos2()
 	for v: Villager in main.folk.all.values():
@@ -3002,16 +3124,16 @@ func e_nouveaux_meubles() -> void:
 	# lits superposés : on dort en bas
 	var e := _place_in("lits_superposes")
 	Clock.hour = 21.0
-	var day := Clock.day
+	var day := Clock.tour
 	await _stand_by(R._acts[e][0])
 	await act()
 	await wait(func(): return main.box.is_open(), 4.0)
 	await wait(func(): return main.box._wait_choice and not main.box._typing, 6.0)
-	await press_text("Jusqu'au matin")
+	await press_text("Dormir un peu")
 	await pause(1.6)
 	await shot("lits_superposes")
 	await wait(func(): return main.mode == Main.Mode.JEU and playing(), 20.0)
-	await check("lits superposes : on y dort jusqu'au matin", Clock.day == day + 1)
+	await check("lits superposes : on y dort bien", Clock.tour == day + 1)
 	R.remove(e)
 	for id: String in keep:
 		R.store[id] = keep[id]
@@ -3743,9 +3865,9 @@ func e_ferme() -> void:
 	await wait(func(): return int(Jeu.state.stats.get("calins", 0)) == 1, 5.0)
 	await wait(playing, 5.0)
 	await check("calin donne", int(Jeu.state.stats.get("calins", 0)) == 1)
-	# une nuit passe
-	Clock.day += 1
-	main.farm.new_day()
+	# une demi-heure passe
+	Clock.tour += 1
+	main.farm.renew()
 	await check("nourries, elles ont pondu (%d)" % Ferme.ready_in(id), Ferme.ready_in(id) >= 2)
 	await shot("ferme_oeufs")
 	# la nuit, tout le monde rentre
@@ -3782,9 +3904,9 @@ func e_ferme() -> void:
 	await pause(0.4)
 	await check("l'essaim arrive tout seul", hive != "" and Ferme.folk_of(hive).size() == 1 and main.farm._homes[hive].essaim.size() == 5)
 	for n in 6:
-		Clock.day += 1
-		main.farm.new_day()
-	await check("du miel en six jours (%d pots, %d fleurs)" % [Ferme.ready_in(hive), Ferme.flowers_near(Vector2(Jeu.monde.poses[hive].x, Jeu.monde.poses[hive].z))], Ferme.ready_in(hive) >= 2)
+		Clock.tour += 1
+		main.farm.renew()
+	await check("du miel en six tours (%d pots, %d fleurs)" % [Ferme.ready_in(hive), Ferme.flowers_near(Vector2(Jeu.monde.poses[hive].x, Jeu.monde.poses[hive].z))], Ferme.ready_in(hive) >= 2)
 	var h: Interactable = main.farm._homes[hive].acte
 	await _stand_by(h)
 	await pause(0.6)
@@ -3924,13 +4046,12 @@ func e_demandes() -> void:
 	## (la boîte aux lettres avec son logo, les lampes du village), les marchands restent chez eux, les fêtes se décorent seules.
 	await wait(playing, 6.0)
 	Saison.force_meteo = "soleil"
-	while not Evenements.of(Clock.day).is_empty():
-		Clock.day += 1                   # un jour sans fête : chacun vit sa vie
-	Clock.hour = 14.0
+	on_day(AVRIL, 14.0)                  # un jour sans fête : chacun vit sa vie
 	if Residents.count() == 0:
 		if Residents.visitor() != "":
 			main.residents._go(Residents.visitor())      # celui des jours passés reprend la mer, un autre arrive
-		Residents.store().prochain = Clock.day
+		Clock.tour = maxi(Clock.tour, 4)
+		Residents.store().prochain = Clock.today()
 		await wait(func(): return Residents.visitor() != "" and main.folk.all.has(Residents.visitor()) and main.folk.all[Residents.visitor()].visible, 15.0)
 	main.folk.place_all()
 	await pause(0.5)
@@ -4073,7 +4194,7 @@ func e_pieces() -> void:
 
 func e_gros_plans() -> void:
 	## Images rapprochées pour juger les détails.
-	_sky(3, "soleil", 10.0)
+	_sky(AVRIL, "soleil", 10.0)
 	await view(Vector2(-22.0, 9.0), 0.35, 6.2, 0.62)
 	await shot("plan_potager")
 	await view(Vector2(-22.0, 12.6), 0.9, 4.6, 0.40)
@@ -4188,7 +4309,7 @@ func e_musee() -> void:
 	await shot("musee_premiers_dons")
 	for k in Musee.KINDS:
 		for id in Musee.members(k):
-			Jeu.state.musee[id] = Clock.day
+			Jeu.state.musee[id] = Clock.today()
 	main.museum.show_all(main.room)
 	main.player.teleport(Vector2(Interieur.ORIGIN.x - 0.6, Interieur.ORIGIN.z + 0.4), Vector2(-0.4, -1))
 	await pause(1.2)
@@ -4272,7 +4393,7 @@ func e_mairie() -> void:
 	await pause(0.3)
 	await press_text("Allumer le ciel")
 	await shut()
-	await check("feu d'artifice prevu", int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day)
+	await check("feu d'artifice prevu", int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today())
 	Saison.force_meteo = "soleil"
 	Clock.hour = 21.5
 	await view(Vector2(-9.0, 26.0), PI, 9.0, 0.10)
@@ -4406,8 +4527,7 @@ func e_fetes() -> void:
 	Saison.force_meteo = "soleil"
 	for id in Db.evenements:
 		var e: Dictionary = Db.evenements[id]
-		Clock.day = 28 + int(e.jour)
-		Clock.hour = float(e.heures[0]) + 1.0
+		on_day(feast_day(id), float(e.heures[0]) + 1.0)
 		main.meteo.refresh()
 		main.events._t = 0.0
 		await wait(func(): return main.events.here.get("id", "") == id, 5.0)
@@ -4420,8 +4540,7 @@ func e_fetes() -> void:
 		await shot("fete_" + id)
 		await _decor_fete(String(e.nom))
 	# la fête des lanternes se termine vraiment
-	Clock.day = 28 + 20
-	Clock.hour = 19.0
+	on_day(feast_day("lanternes"), 19.0)
 	main.meteo.refresh()
 	main.events._t = 0.0
 	await wait(func(): return main.events.here.get("id", "") == "lanternes", 5.0)
@@ -4451,9 +4570,8 @@ func e_fetes() -> void:
 func e_tresor() -> void:
 	## Rendez-vous de la semaine : chasse au trésor, concours, marché.
 	Saison.force_meteo = "soleil"
-	for d in [[29 + 1, 10.0, "tresor"], [29 + 2, 11.0, "concours"], [29 + 5, 19.0, "marche"]]:
-		Clock.day = d[0]
-		Clock.hour = d[1]
+	for d in [[AVRIL + 1, 10.0, "tresor"], [AVRIL + 2, 11.0, "concours"], [AVRIL + 5, 19.0, "marche"]]:
+		on_day(d[0], d[1])
 		main.events._t = 0.0
 		await wait(func(): return main.events.here.get("id", "") == d[2], 5.0)
 		await check("rendez-vous %s ouvert" % d[2], main.events.here.get("id", "") == d[2])
@@ -4949,7 +5067,7 @@ func e_traversee() -> void:
 	await pause(1.2)
 	await shot("ville_arrivee")
 	await check("mon ile n'a pas bouge", JSON.stringify(Jeu.state.world.batiments, "", true) == home and Jeu.home == Jeu.state.world)
-	await check("l'heure de la ville est la sienne, celle de l'ile attend (%.1f)" % h, Clock.town and absf(Clock.own - h) < 1.5)
+	await check("en ville, il est la meme heure que chez soi (%.1f)" % h, Clock.town and absf(Clock.hour - h) < 0.5)
 	await check("%d habitants connus en ville" % Citadins.book().size(), Citadins.book().size() == 22)
 
 
@@ -4962,7 +5080,6 @@ func _to_town(hour := 14.0) -> void:
 	if not Jeu.in_town():
 		await main.city.go()
 		await wait(func(): return Jeu.in_town() and playing(), 90.0)
-	Clock.fixed = hour
 	Clock.hour = hour                    # sans attendre l'image suivante : sinon chacun choisit encore ce qu'il faisait à l'heure d'avant
 	Jeu.visite["meteo"] = "soleil"
 	main.meteo.refresh()
@@ -5154,17 +5271,16 @@ func e_fete_ville() -> void:
 	await shot("fete_danse")
 	await check("on danse avec eux", Guide._stat("fete_ville") == n + 1 and main.player.emote_loop == "dance")
 	await check("la musique de la fete", Son.playing() == "musique_ville_fete")
-	Clock.fixed = 22.4
+	Clock.hour = 22.4
 	await pause(5.0)
 	main.cam.pitch = 0.12
 	main.cam.snap()
 	await pause(1.5)
 	await shot("fete_feu_d_artifice")
-	Clock.fixed = -1.0
 
 
 func e_invitation() -> void:
-	## Un habitant de la ville accepte de venir vivre sur l'île : il débarque le lendemain avec ses valises.
+	## Un habitant de la ville accepte de venir vivre sur l'île : il débarque au tour suivant avec ses valises.
 	await _to_town(14.0)
 	var who := "zephyr"
 	var v: Voisin = main.folk.all[who]
@@ -5200,9 +5316,9 @@ func e_invitation() -> void:
 	await check("on descend sur le grand quai", main.player.pos2().distance_to(main.batiments.threshold("grand_port")) < 3.0)
 	if Residents.visitor() != "":
 		main.residents._go(Residents.visitor())
-	Clock.hour = 23.0
-	Clock.advance(10.5)
-	await check("le lendemain, il debarque", await wait(func(): return Residents.visitor() == who, 14.0) and Residents.invited(who))
+	Clock.hour = 10.0
+	Clock.rest()
+	await check("une demi-heure plus tard, il debarque", await wait(func(): return Residents.visitor() == who, 14.0) and Residents.invited(who))
 	await check("il n'est plus en ville", not Residents.at_home(who) == "" and Residents.homeless() == [who])
 	await pause(1.0)
 	await shot("invitation_arrivee")
@@ -5409,7 +5525,7 @@ func e_minuit() -> void:
 	main.day.apply(22.1)
 	main.lights.night = main.day.night
 	var m := main.midnight
-	var night := Clock.day
+	var night := Clock.today()
 	await check("la lumiere brille quelque part", await wait(m.shining, 8.0))
 	var spot := m.spot
 	await check("a un endroit ou l'on va a pied", not main.walk.find_path(main.batiments.threshold("mairie"), spot).is_empty())
@@ -5427,7 +5543,7 @@ func e_minuit() -> void:
 	await shot("zouf")
 	await talk_through(["Je suis prêt"], 8)
 	await check("trois, deux, un", await wait(func(): return m.game != null and m.game.running, 20.0))
-	Clock.hour = 23.95                   # minuit sonne pendant le combat
+	Clock.hour = 23.996                  # minuit sonne pendant le combat, quinze secondes plus tard
 	var g := m.game
 	await wait(func(): return g.foes.any(func(f: Dictionary) -> bool: return f.born > 1.0), 10.0)
 	var star: Vector2 = m.ui.pad.get_global_transform() * m.ui.pad.center("tir")
@@ -5471,12 +5587,12 @@ func e_minuit() -> void:
 	await check("la ou brillait la lumiere (%.1f m)" % main.player.pos2().distance_to(spot), main.player.pos2().distance_to(spot) < 6.0)
 	await pause(1.0)
 	await shot("retour_au_village")
-	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte (%s)" % Clock.label(), Clock.hour < 5.0 and Clock.day == night and not m.shining())
+	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte (%s)" % Clock.label(), Clock.hour < 5.0 and Clock.today() == night and Clock.civil() == night + 1 and not m.shining())
 	Clock.hour = 22.6
 	await pause(1.2)
 	await check("une seule visite par nuit", not m.shining() and not m.available())
 	await check("les etapes de la nuit se cochent", await wait(func(): return Guide.store().has("lumiere") and Guide.store().has("echange"), 20.0))
-	Clock.day += 1
+	on_day(night + 1, 22.6)
 	await check("la nuit suivante, elle revient ailleurs", await wait(m.shining, 8.0) and m.spot.distance_to(spot) > 1.0)
 	Clock.hour = 9.0
 	await check("au matin, elle s'eteint", await wait(func(): return not m.shining(), 6.0))
@@ -5618,6 +5734,7 @@ func e_ciel() -> void:
 	await check("le cristal donne des eclats", Guide._stat("eclats_ciel") >= 1)
 	var drop := _sky_act("goutte")
 	if await check("des gouttes au pied de l'arc-en-ciel", drop != null):
+		await check("on peut y aller a pied", main.walk.path_length(main.player.pos2(), Vector2(drop.pos.x, drop.pos.z)) > 0.0)
 		await _at(drop, 0.6)
 		await act()
 		await pause(0.6)
@@ -5635,6 +5752,57 @@ func e_ciel() -> void:
 	await shot("ciel_pierre")
 	await shut()
 	await check("la pierre est lue", Guide.ok("pierre_ciel"))
+
+
+func e_vide() -> void:
+	## Là-haut, personne ne tombe dans le vide et personne ne reste coincé au pied d'une falaise.
+	if not Nuages.here():
+		return
+	await wait(playing, 6.0)
+	var pl := main.player
+	var suit := pl.can_swim
+	Clock.hour = 12.0
+	# avec la combinaison, on descendait jusque sous les nuages, près du magasin et du gros coussin
+	for way: Array in [[Vector2(-6.5, -5.0), Vector2(-1, -1)], [Vector2(16.0, 5.5), Vector2(1, 1)], [Vector2(17.0, 8.0), Vector2(0, -1)]]:
+		for on: bool in [true, false]:
+			var from := Vector2(main.walk.nearest_free(way[0]))
+			pl.can_swim = on
+			pl.teleport(from, (way[1] as Vector2).normalized())
+			await pause(0.3)
+			main.hud.stick = (way[1] as Vector2).normalized().rotated(main.cam.yaw)
+			await pause(2.2)
+			main.hud.stick = Vector2.ZERO
+			await pause(0.4)
+			var p := pl.pos2()
+			await check("on ne tombe pas du bord %s, %s combinaison (%s)" % [from, "avec" if on else "sans", p.snapped(Vector2(0.1, 0.1))], main.walk.ground_ok(p.x, p.y) and main.walk.connected(p, from))
+	await shot("ciel_bord")
+	pl.can_swim = suit
+	# au pied de la colline, il fallait faire tout le tour pour remonter : on n'y saute plus
+	for way: Array in [[Vector2(-13.0, -37.0), Vector2(-1, 0)], [Vector2(15.0, -38.5), Vector2(1, 0.4)]]:
+		pl.teleport(way[0], (way[1] as Vector2).normalized())
+		await pause(0.3)
+		var l := pl.ahead()
+		await check("pas de saut sans retour en %s" % way[0], l.is_empty() or main.walk.way_back(l.p, pl.pos2()) >= 0.0 and main.walk.way_back(l.p, pl.pos2()) < Player.RETOUR)
+	# le pont arc-en-ciel : du haut de la colline jusqu'à l'îlot de Cendre, puis retour
+	var top := Vector2(main.walk.nearest_free(Vector2(10.0, -36.0)))
+	var isle := Vector2(main.walk.nearest_free(Vector2(37.0, -32.0)))
+	pl.teleport(top, Vector2(1, 0))
+	pl.go_to(isle)
+	await wait(func(): return pl.pos2().x > 21.0, 12.0)
+	await shot("ciel_arc")
+	await check("l'arc-en-ciel mene chez Cendre", await wait(func(): return pl.pos2().distance_to(isle) < 1.2, 25.0))
+	pl.go_to(top)
+	await check("et on en revient", await wait(func(): return pl.pos2().distance_to(top) < 1.2, 25.0))
+	# et si quelqu'un tombait malgré tout, un petit nuage le remonterait
+	var sure := pl.pos2()
+	pl.stop_path()
+	pl.global_position = Vector3(-9.0, main.data.height(-9.0, -7.5), -7.5)
+	await wait(func(): return pl.locked, 4.0)
+	await pause(0.9)
+	await shot("ciel_nuage_secours")
+	await check("un petit nuage nous remonte", await wait(func(): return playing() and not pl.locked and pl.pos2().distance_to(sure) < 1.5, 8.0))
+	await pause(0.6)
+	await shot("ciel_remonte")
 
 
 func e_soleils() -> void:
@@ -5772,10 +5940,9 @@ func e_graine() -> void:
 	await view(at + Vector2(0.6, 2.2), 0.0, 6.0, 0.30)
 	await shot("lumiere_pousse")
 	for age: String in ["jeune_lumiere", "arbre_lumiere"]:
-		Clock.day += 1
-		Clock.new_day.emit(Clock.day)
+		Clock.rest()
 		await pause(1.0)
-		await check("une nuit plus tard : %s" % age, Jeu.monde.poses.has(id) and Jeu.monde.poses[id].i == age and await wait(func(): return Guide.store().has(age), 6.0))
+		await check("un tour plus tard : %s" % age, Jeu.monde.poses.has(id) and Jeu.monde.poses[id].i == age and await wait(func(): return Guide.store().has(age), 6.0))
 		Clock.hour = 22.0
 		await view(at + Vector2(0.8, 4.4), 0.0, 9.0, 0.24)
 		await shot("lumiere_" + age)

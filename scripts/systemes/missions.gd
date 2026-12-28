@@ -18,7 +18,7 @@ func load_world() -> void:
 	_day_requests()
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	_day_requests()
 	main._refresh_goal()
 
@@ -238,14 +238,14 @@ static func goal_text() -> String:
 func _day_requests() -> void:
 	## Chaque jour, quelques habitants aimeraient un petit quelque chose. Les demandes acceptées restent valables.
 	var d: Dictionary = store().demandes
-	if int(d.jour) == Clock.day or Jeu.guest() or Jeu.creative() or Jeu.abroad():
+	if int(d.jour) == Clock.tour or Jeu.guest() or Jeu.creative() or Jeu.abroad():
 		return                           # chez un ami, c'est son île qui tient la liste
-	d.jour = Clock.day
+	d.jour = Clock.tour
 	for w in d.liste.keys():
 		if d.liste[w].etat != "active":
 			d.liste.erase(w)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|demandes" % [int(Jeu.monde.graine), Clock.day])
+	rng.seed = hash("%d|%d|demandes" % [int(Jeu.monde.graine), Clock.tour])
 	var who := Db.habitants.keys().filter(func(w: String) -> bool: return Jeu.flag("rencontre_" + w) and (Habitants.state(w) == "installe" or w == "aubin" and Jeu.quest("pierre") == "finie") and not d.liste.has(w))
 	var season := Saison.of()
 	var list: Array = Db.missions.demandes.objets.filter(func(o: Array) -> bool: return int(o[3]) <= Jeu.level() and (o[4].is_empty() or season in o[4]) and _possible(o[0], season))
@@ -333,7 +333,7 @@ func accept(id: String) -> void:
 		var g := goal_of(id)
 		if g.has("compte"):
 			since[g.compte[0]] = int(Jeu.state.stats.get(g.compte[0], 0))
-		store().histoires[id] = {"etat": "active", "depuis": since, "jour": Clock.day}
+		store().histoires[id] = {"etat": "active", "depuis": since, "jour": Clock.today()}
 	Jeu.exploit.emit("m", id, 1)
 	Son.play("message", -6.0)
 	main._refresh_goal()

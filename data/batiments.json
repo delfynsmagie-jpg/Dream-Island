@@ -34,7 +34,7 @@
   "desc": "On y vend, on y achète, et Grisou y dort l'après-midi.",
   "heures": [
    8,
-   20
+   22
   ]
  },
  "jardinerie": {
@@ -51,7 +51,7 @@
   "desc": "Graines, fleurs et chuchotements.",
   "heures": [
    7,
-   18
+   21
   ]
  },
  "port": {
@@ -68,7 +68,7 @@
   "desc": "Cannes, poissons du jour, et le départ vers les îles rêvées.",
   "heures": [
    6,
-   21
+   22
   ],
   "rivage": true
  },
@@ -86,7 +86,7 @@
   "desc": "Kaki y vend des matériaux et invente des choses qui tiennent debout.",
   "heures": [
    8,
-   19
+   21
   ]
  },
  "musee": {
@@ -137,8 +137,8 @@
   },
   "desc": "Boréal mesure tout, même les compliments.",
   "heures": [
-   10,
-   20
+   9,
+   22
   ]
  },
  "mairie": {
@@ -191,7 +191,7 @@
   "desc": "Courses, chasses au trésor et chronomètre très strict.",
   "heures": [
    8,
-   21
+   23
   ]
  },
  "bibliotheque": {
@@ -208,8 +208,8 @@
   },
   "desc": "On y chuchote, même les livres.",
   "heures": [
-   8,
-   22
+   0,
+   24
   ]
  },
  "gare": {
@@ -224,9 +224,9 @@
    "minerai": 12,
    "cristal": 2
   },
-  "desc": "Le train passe toutes les heures. Il est en ouate.",
+  "desc": "Le train passe toutes les demi-heures. Il est en ouate.",
   "heures": [
-   5,
+   0,
    24
   ]
  },

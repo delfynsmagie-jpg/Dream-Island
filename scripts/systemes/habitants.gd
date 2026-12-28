@@ -330,7 +330,11 @@ func dress() -> void:
 		all[w].rig.dress(Themes.look(Saison.of(), main.deco.theme))
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
+	welcome()
+
+
+func new_date() -> void:
 	dress()
 	welcome()
 	_t = 1.0
@@ -347,7 +351,7 @@ func welcome() -> void:
 func _move_in(who: String, b: String) -> void:
 	var h: Dictionary = Jeu.state.habitants.get_or_add(who, {})
 	h["etat"] = "installe"
-	h["emmenage"] = Clock.day
+	h["emmenage"] = Clock.today()
 	Jeu.gain(30)
 	main.news.push("%s emménage !" % Db.habitants[who].nom, Style.icon("maison"), [[Style.icon("cle"), "%s : passe lui rendre visite" % Db.batiments[b].nom]], Style.CORAIL)
 	if who == "aubin":
@@ -392,6 +396,7 @@ func _bring(v: Voisin, r: Interieur, at: Vector3, yaw: float, reach: float, stan
 	v.inter.enabled = true
 	v.inter.radius = reach
 	v.inter.stand = stand
+	v.inter.priority = 2 if v == inside_who else 1      # au comptoir, on parle au marchand, pas au client d'à côté
 	r.inter.add(v.inter, true)
 
 
@@ -400,6 +405,7 @@ func _take_back(v: Voisin) -> void:
 	var left := v._stay
 	v.inter.radius = 1.75
 	v.inter.stand = Vector2.INF
+	v.inter.priority = 1
 	main.inter.add(v.inter, true)
 	v.reparent(main.world)
 	v.leave_room()
@@ -432,7 +438,7 @@ func _guests(r: Interieur) -> void:
 	if not there.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|%s|clients" % [Clock.day, int(Clock.hour / 1.5), r.lieu])
+	rng.seed = hash("%d|%d|%s|clients" % [Clock.tour, int(Clock.now() / 600.0), r.lieu])      # d'autres clients toutes les dix minutes
 	var free: Array = everyone().filter(func(w: String) -> bool:
 		return all.has(w) and state(w) == "installe" and not stays_in(w) and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin).chez == "" and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
 	for c: Array in r.plan.get("clients", []):
@@ -464,6 +470,7 @@ func _desk(r: Interieur, at: Vector3, yaw: float) -> void:
 	v.inter.pos = at
 	v.inter.enabled = true
 	v.inter.radius = 2.35
+	v.inter.priority = 2
 	v.inter.stand = _front(r, at, yaw)
 	r.inter.add(v.inter, true)
 	# son bureau porte aussi les dossiers : devant lui, on lui parle d'abord (toucher les dossiers les ouvre toujours)
@@ -488,6 +495,7 @@ func room_left() -> void:
 		a.remove_meta("bureau")
 		a.set_process(true)
 		a.inter.radius = 1.75
+		a.inter.priority = 1
 		a.inter.stand = Vector2.INF
 		main.inter.add(a.inter, true)
 		a.inter.enabled = true
@@ -742,7 +750,7 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 				return {}
 			var b: String = shops[rng.randi_range(0, shops.size() - 1)]
 			if kind == "courses" and Commerce.SHOPS.has(b):
-				var goods := Commerce.stock(b, Clock.day, 10, Saison.of(), int(Jeu.home.graine)).filter(func(g: Dictionary) -> bool: return Db.items.has(g.id))
+				var goods := Commerce.stock(b, Clock.today(), 10, Saison.of(), int(Jeu.home.graine)).filter(func(g: Dictionary) -> bool: return Db.items.has(g.id))
 				if not goods.is_empty():
 					Esprit.remember(v.id, "courses", "", Db.item_name(goods[rng.randi_range(0, goods.size() - 1)].id).to_lower())
 			return _door_spot(v, b, [25, 45])
@@ -778,7 +786,7 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 			if p == Vector2.INF:
 				return {}
 			for k: String in dry.slice(0, 2):
-				Jeu.monde.champs[k]["e"] = Clock.day
+				Jeu.monde.champs[k]["e"] = Clock.tour
 				main.garden.refresh(k)
 			Esprit.remember(v.id, "aide")
 			return _spot_at(p, (c - p).normalized(), "water", "content", [9, 14], {"outil": "arrosoir"})

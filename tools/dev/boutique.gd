@@ -40,8 +40,14 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+const PRINTEMPS := 20913             ## lundi 5 avril 2027
+const ETE := 21004
+const AUTOMNE := 21095
+const HIVER := 21193
+
+
 func at(day: int, hour: float, meteo := "soleil") -> void:
-	Clock.day = day
+	Clock.shift += (day - Clock.today()) * 86400.0
 	Clock.hour = hour
 	Clock.running = false
 	Saison.force_meteo = meteo
@@ -130,7 +136,7 @@ func me(x: float, z: float, yaw: float, pose := "", when := 0.5) -> void:
 
 func v1() -> void:
 	## Devant la maison, le matin.
-	at(3, 9.6)
+	at(PRINTEMPS, 9.6)
 	hide_ui(true)
 	empty_street(true)
 	me(-11.0, 4.0, 5.0, "wave", 0.55)
@@ -142,7 +148,7 @@ func v1() -> void:
 
 func v2() -> void:
 	## Le village vu de haut.
-	at(3, 10.5)
+	at(PRINTEMPS, 10.5)
 	hide_ui(true)
 	look(Vector3(-4, 13.5, 33), Vector3(-6, 0.4, 2), 46.0)
 	await take("2_village")
@@ -151,7 +157,7 @@ func v2() -> void:
 
 func v3() -> void:
 	## Le mode construction, avec ses boutons.
-	at(10, 11.0)
+	at(ETE, 11.0)
 	me(-9.5, 15.0, 160.0)
 	main.cam.yaw = 0.25
 	main.cam.snap()
@@ -168,8 +174,10 @@ func v3() -> void:
 
 func v4() -> void:
 	## La Nuit des lanternes.
-	Clock.day = 28 + int(Db.evenements.lanternes.jour)
-	at(28 + int(Db.evenements.lanternes.jour), 20.9)
+	var n := AUTOMNE
+	while Fetes.of(n).get("id", "") != "lanternes":
+		n += 1
+	at(n, 20.9)
 	hide_ui(true)
 	main.events._t = 0.0
 	for k in 60:
@@ -183,7 +191,7 @@ func v4() -> void:
 
 func v5() -> void:
 	## Le musée.
-	at(3, 12.8)
+	at(PRINTEMPS, 12.8)
 	hide_ui(true)
 	main._enter_room_now("musee")
 	for k in 40:
@@ -195,7 +203,7 @@ func v5() -> void:
 
 func v6() -> void:
 	## À vélo sur la plage.
-	at(11, 17.6)
+	at(ETE, 17.6)
 	hide_ui(true)
 	me(0.5, 2.4, 105.0)
 	main.player.mount("velo", 1)
@@ -208,7 +216,7 @@ func v6() -> void:
 
 func v7() -> void:
 	## L'hiver.
-	at(24, 11.0, "neige")
+	at(HIVER, 11.0, "neige")
 	hide_ui(true)
 	empty_street(true)
 	main.player.avatar.apply_look(Jeu.state.look.merged({"hat": ["bonnet_nuit", 1], "top": ["cire", 1]}, true))
@@ -222,7 +230,7 @@ func v7() -> void:
 
 func v9() -> void:
 	## Fond de la bannière du magasin : la maison à droite, de la place à gauche pour le logo.
-	at(3, 9.6)
+	at(PRINTEMPS, 9.6)
 	hide_ui(true)
 	main.player.visible = false
 	main._title_t = 0.0
@@ -235,7 +243,7 @@ func v9() -> void:
 
 func v8() -> void:
 	## Entre amis.
-	at(3, 15.5)
+	at(PRINTEMPS, 15.5)
 	hide_ui(true)
 	me(-14.9, 30.6, 6.0, "wave", 0.55)
 	kid({"skin": 7, "hair": 2, "hair_color": 0, "eye_color": 0, "top": ["sweat", 2], "hat": []}, -16.5, 30.2, 16.0, "happy", 0.5)

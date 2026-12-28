@@ -124,7 +124,7 @@ static func put(key: String, v: Variant) -> void:
 				if not s.seen_items.has(k):
 					s.seen_items.append(k)
 				if int(v) > 0:
-					var r: Dictionary = s.collection.get_or_add(k, {"n": 0, "j": Clock.day})
+					var r: Dictionary = s.collection.get_or_add(k, {"n": 0, "j": Clock.today()})
 					r["n"] = maxi(int(r.n), int(v))
 		"v":
 			if Db.vehicules.has(k):
@@ -252,7 +252,7 @@ static func _one(f: Dictionary, genre: String, k: String, n: int) -> bool:
 		"d":
 			if not Db.items.has(k) or not Musee.KINDS.has(Db.items[k].type) or s.musee.has(k):
 				return false
-			s.musee[k] = Clock.day
+			s.musee[k] = Clock.today()
 		"i":
 			if int(f.get("droit", 3 if Salon.on() else 1)) < Protocole.Droit.CONSTRUIRE or not Db.items.has(k) or not Db.items[k].type in Jeu.TO_RESERVE and not Salon.on():
 				return false
@@ -270,7 +270,7 @@ static func _one(f: Dictionary, genre: String, k: String, n: int) -> bool:
 		"z":
 			if not Db.evenements.has(k):
 				return false
-			s.calendrier.get_or_add("reussies", {})[k] = Clock.day
+			s.calendrier.get_or_add("reussies", {})[k] = Clock.today()
 		_:
 			return false
 	return true
@@ -296,7 +296,7 @@ static func _mission(id: String, n: int) -> bool:
 		var g := Missions.goal_of(id)
 		if g.has("compte"):
 			since[g.compte[0]] = int(Jeu.state.stats.get(g.compte[0], 0))
-		m.histoires[id] = {"etat": "active", "depuis": since, "jour": Clock.day}
+		m.histoires[id] = {"etat": "active", "depuis": since, "jour": Clock.today()}
 		return true
 	if n == 2 and m.histoires.get(id, {}).get("etat", "") == "active":
 		m.histoires[id].etat = "finie"

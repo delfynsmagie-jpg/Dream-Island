@@ -23,6 +23,7 @@ const MOTS := ["Rien d'urgent : seulement l'envie de te faire plaisir.", "Nous l
 const TRIALS := 3                    ## quêtes de niveau ouvertes en même temps
 const PART := 0.17                   ## part du niveau que rapporte chacune : les trois en font la moitié
 
+const LE_SOIR := ["ombres"]          ## jamais demandé pour un niveau : personne ne doit veiller jusqu'à 22 h
 const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade"]      ## quêtes de niveau qui se font à Belle-Étoile
 
 ## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
@@ -43,7 +44,7 @@ func load_world() -> void:
 	refresh_goals()
 
 
-func new_day() -> void:
+func new_date() -> void:
 	refresh_goals()
 
 
@@ -211,7 +212,7 @@ func check_some(count: int) -> void:
 			continue
 		var s: Dictionary = Db.succes[id]
 		if value(s.mesure) >= int(s.n):
-			Jeu.state.succes[id] = Clock.day
+			Jeu.state.succes[id] = Clock.today()
 			celebrate(id)
 			Jeu.gain(Jeu.share(0.02, 10))
 			return                       # un à la fois, pour savourer
@@ -407,7 +408,7 @@ static func refresh_trials() -> void:
 	var list: Array = o.get_or_add("niveau", [])
 	var town := Ville.reachable()
 	var kept := list.filter(func(g: Dictionary) -> bool:
-		if g.k in EN_VILLE and not town:
+		if g.k in EN_VILLE and not town or g.k in LE_SOIR and not g.get("fait", false):
 			return false                 # la ville s'ouvre plus tard qu'avant : on ne demande pas l'impossible
 		return not g.get("fait", false) or int(g.niv) >= l)
 	var old: Array = o.get_or_add("avant", [])
@@ -422,7 +423,7 @@ static func refresh_trials() -> void:
 		var r := RandomNumberGenerator.new()
 		r.seed = hash("%d|%d|niveau" % [int(Jeu.home.graine), int(o.tirage)])
 		var pool: Array = Db.objectifs.niveau.filter(func(x: Array) -> bool:
-			return l >= int(x[3]) and x[0] not in old and not kept.any(func(g: Dictionary) -> bool: return g.k == x[0]) and _can(x[5]))
+			return l >= int(x[3]) and x[0] not in old and x[0] not in LE_SOIR and not kept.any(func(g: Dictionary) -> bool: return g.k == x[0]) and _can(x[5]))
 		if pool.is_empty():
 			if old.is_empty():
 				break
@@ -439,12 +440,12 @@ static func refresh_goals() -> void:
 		return
 	refresh_trials()
 	var o: Dictionary = Jeu.state.objectifs
-	if int(o.get("le", -1)) != Clock.day:
-		o["le"] = Clock.day
-		o["jour"] = _draw(Db.objectifs.jour, 3, "jour%d" % Clock.day, false)
-	if int(o.get("sem", -1)) != week_of(Clock.day):
-		o["sem"] = week_of(Clock.day)
-		o["hebdo"] = _draw(Db.objectifs.semaine, 2, "sem%d" % week_of(Clock.day), true)
+	if int(o.get("le", -1)) != Clock.today():
+		o["le"] = Clock.today()
+		o["jour"] = _draw(Db.objectifs.jour, 3, "jour%d" % Clock.today(), false)
+	if int(o.get("sem", -1)) != week_of(Clock.today()):
+		o["sem"] = week_of(Clock.today())
+		o["hebdo"] = _draw(Db.objectifs.semaine, 2, "sem%d" % week_of(Clock.today()), true)
 
 
 static func _draw(list: Array, n: int, tag: String, week: bool) -> Array:
@@ -494,7 +495,7 @@ static func claim(id: String) -> bool:
 	var c := count_of(id)
 	if c.x < c.y or Jeu.state.succes.has("coll_" + id):
 		return false
-	Jeu.state.succes["coll_" + id] = Clock.day
+	Jeu.state.succes["coll_" + id] = Clock.today()
 	var g: Dictionary = Db.collections[id].gain
 	Jeu.earn(int(g.songes))
 	Jeu.add_item(g.objet, 1, true)

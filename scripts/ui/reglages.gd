@@ -101,7 +101,6 @@ func _fill() -> void:
 			_switch("Pêche et filet simplifiés", "easy")
 			_switch("Faim et soif (en solo et à plusieurs)", "faim")
 			_switch("Tracer un chemin devant chaque bâtiment", "allees")
-			_choice("Horloge", "clock_real", ["Temps du jeu", "Heure réelle"], [false, true], "Temps du jeu : une journée dure 24 minutes. Heure réelle : l'île suit ta montre.")
 			_text("Langue : français. D'autres langues viendront plus tard.")
 		4:
 			_family()

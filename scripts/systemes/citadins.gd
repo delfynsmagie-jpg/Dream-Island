@@ -255,7 +255,7 @@ static func make(v: Voisin, kind: String, folk: Habitants) -> Dictionary:
 				return {}
 			var b: String = l[rng.randi_range(0, l.size() - 1)]
 			if Commerce.SHOPS.has(b):
-				var goods := Commerce.stock(b, Clock.day, 12, Saison.of(), int(Jeu.home.graine)).filter(func(g: Dictionary) -> bool: return Db.items.has(g.id))
+				var goods := Commerce.stock(b, Clock.today(), 12, Saison.of(), int(Jeu.home.graine)).filter(func(g: Dictionary) -> bool: return Db.items.has(g.id))
 				if not goods.is_empty():
 					Esprit.remember(v.id, "courses", "", Db.item_name(goods[rng.randi_range(0, goods.size() - 1)].id).to_lower())
 			return folk._door_spot(v, b, [25, 45])

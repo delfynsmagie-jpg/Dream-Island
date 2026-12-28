@@ -513,14 +513,14 @@ func _swap(id: String, price: int) -> void:
 # --- les petites annonces ------------------------------------------------------------------------------------------------------------
 
 static func jobs() -> Array:
-	## Les annonces du jour. Celle que l'on a prise reste valable tant qu'elle n'est pas finie.
+	## Les annonces du moment. Celle que l'on a prise reste valable tant qu'elle n'est pas finie.
 	var b: Dictionary = Ville.store().get_or_add("annonces", {"jour": -1, "l": []})
-	if int(b.jour) == Clock.day:
+	if int(b.jour) == Clock.tour:
 		return b.l
-	b.jour = Clock.day
+	b.jour = Clock.tour
 	b.l = b.l.filter(func(j: Dictionary) -> bool: return int(j.e) in [1, 2])
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("%d|%d|annonces" % [int(Jeu.home.graine), Clock.day])
+	r.seed = hash("%d|%d|annonces" % [int(Jeu.home.graine), Clock.tour])
 	var folk := Citadins.book().keys().filter(func(w: String) -> bool: return not Citadins.keeper(w) and not b.l.any(func(j: Dictionary) -> bool: return j.a == w))
 	var kinds := ["colis", "perdu", "colis", "perdu"]
 	while b.l.size() < JOBS and not folk.is_empty():
@@ -555,7 +555,7 @@ static func thing(j: Dictionary) -> String:
 
 
 func _board() -> ChoixPanel:
-	var p := ChoixPanel.new("Les petites annonces", "Un service à la fois. De nouvelles annonces chaque matin, et aucune n'attend de réponse : c'est toi qui vois.", Vector2(1080, 620))
+	var p := ChoixPanel.new("Les petites annonces", "Un service à la fois. De nouvelles annonces toutes les demi-heures, et aucune n'attend de réponse : c'est toi qui vois.", Vector2(1080, 620))
 	var busy := not current().is_empty()
 	for j: Dictionary in jobs():
 		var f: Dictionary = Db.habitants[j.a]

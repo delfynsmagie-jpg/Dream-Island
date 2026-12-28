@@ -135,7 +135,7 @@ func begin(a: Voisin, b: Voisin) -> bool:
 		words.o = facts.autre[0]
 		words.x = facts.autre[1]
 	talks.append({"a": a, "b": b, "dit": sc.dit, "i": 0, "t": 0.4, "mots": words, "suite": sc.suite, "sujet": sc.sujet})
-	_met[Esprit._pair_key(a.id, b.id)] = Clock.day
+	_met[Esprit._pair_key(a.id, b.id)] = Clock.tour
 	return true
 
 
@@ -162,11 +162,11 @@ func _facts(a: Voisin, b: Voisin) -> Dictionary:
 	if Jeu.state.name != "":
 		for t: Array in [["poisson", "poisson"], ["insecte", "insecte"], ["fossile", "fossile"]]:
 			for id: String in Jeu.state.collection:
-				if int(Jeu.state.collection[id].get("j", 0)) >= Clock.day - 1 and Db.items.has(id) and Db.items[id].type == t[1]:
+				if int(Jeu.state.collection[id].get("j", 0)) >= Clock.today() - 1 and Db.items.has(id) and Db.items[id].type == t[1]:
 					f[t[0]] = Db.item_name(id).to_lower()
 		for id: String in Jeu.monde.batiments:
 			var o: Dictionary = Jeu.monde.batiments[id]
-			if int(o.get("j", 0)) > 0 and int(o.j) >= Clock.day - 2 and not Batiments.building(o) and o.b != "maison":
+			if int(o.get("j", 0)) > 0 and int(o.j) >= Clock.tour - 2 and not Batiments.building(o) and o.b != "maison":
 				f["bati"] = String(Db.batiments[o.b].nom)
 		if int(Jeu.monde.maison.niveau) > 1:
 			f["maison"] = ""
@@ -432,7 +432,7 @@ func dialogue(n: String) -> bool:
 		return false
 	var who := main.dlg.who
 	var l := Esprit.memories(who)
-	var today := l.filter(func(m: Array) -> bool: return int(m[0]) >= Clock.day - 1)
+	var today := l.filter(func(m: Array) -> bool: return int(m[0]) >= Clock.today() - 1)
 	if today.is_empty():
 		today = l
 	var lines := []

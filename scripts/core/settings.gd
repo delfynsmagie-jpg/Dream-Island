@@ -17,7 +17,7 @@ const DEFAULTS := {
 	"quality": 1, "quality_auto": true, "shadows": true, "shadows_auto": true, "effects": true, "fps": 60, "fps_auto": true,
 	"vol_master": 0.9, "vol_music": 0.65, "vol_amb": 0.8, "vol_sfx": 0.9,
 	"control": 1, "cam_speed": 1.0, "cam_invert": false, "vibration": true, "left_handed": false,
-	"clock_real": false, "text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "faim": true, "guide": true, "allees": true, "createur": false,
+	"text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "faim": true, "guide": true, "allees": true, "createur": false,
 	"moi": "", "ecrire": true, "dessins": true, "accueil": 2, "accueil_multi": 3, "amis": {}, "bloques": [],
 	"multi": true, "ville_multi": true, "ville_internet": true, "ville_internet_vu": false, "salon_internet": true, "net14": false, "code_famille": "",
 	"nouveautes": true, "version_vue": "", "version_quand": 0.0,

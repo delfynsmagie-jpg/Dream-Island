@@ -79,6 +79,11 @@ static func load_dream(id: String) -> IslandData:
 	return d
 
 
+func abyss() -> bool:
+	## Vrai au Monde des Nuages : autour des îlots, ce n'est pas la mer mais le vide. On ne s'y baigne pas, on n'y descend pas.
+	return id() == Nuages.ID
+
+
 func town() -> bool:
 	## Vrai dans la grande ville : des rues, des trottoirs, et une île plus vaste que les autres.
 	return not streets.is_empty()

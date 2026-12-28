@@ -27,7 +27,7 @@ static func todo() -> Array:
 			if s != step and not Guide.store().has(s):
 				chapter.append(s)
 		for s: String in chapter:
-			(later if Guide.waits(s) else out).append("pas:" + s)
+			(later if Guide.waits(s) or Guide.asleep(s) else out).append("pas:" + s)
 		# et ce que le prochain niveau apportera, pour donner envie
 		var soon := Guide.soon()
 		if soon != "" and "pas:" + soon not in later:
@@ -119,6 +119,8 @@ static func goal(which := "") -> Dictionary:
 	if id.begins_with("bat:") or id.begins_with("pas:"):
 		if not q.besoins.is_empty() and Besoins.ready_(q.besoins) and not q.besoins.any(func(r: Dictionary) -> bool: return r.get("compte", false)):
 			out["note"] = "Tu as tout ce qu'il faut !"
+		if id.begins_with("pas:") and Guide.asleep(id.trim_prefix("pas:")):
+			out["note"] = "Rendez-vous à %d h" % int(Guide.hours_of(id.trim_prefix("pas:"))[0])
 	return out
 
 
@@ -142,6 +144,8 @@ static func info(id: String) -> Dictionary:
 				"gain": [[Style.icon("songe"), Besoins.coins(Guide.SONGES), true, Besoins.OR], [Style.icon("etoile"), "%d éclats" % Jeu.share(0.04, Guide.ECLATS)]]}, true)
 			q.teinte = Style.tint_of(q.tex)
 			q.besoins = step_needs(k)
+			if Guide.asleep(k) and not q.fait:
+				q.sous += "  ·  à partir de %d h" % int(Guide.hours_of(k)[0])
 		"chapitre":
 			var c: Array = Guide.CHAPITRES[int(k)]
 			var n := Guide.chapter_done(int(k))
@@ -177,7 +181,7 @@ static func info(id: String) -> Dictionary:
 				return q
 			var who := Missions.who_of(k)
 			var ok := Missions.ready_(k)
-			q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": "%s : %s" % [Db.habitants[who].nom, Missions.title(k).to_lower()], "sous": "Service promis", "besoins": mission_needs(k),
+			q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": "%s : %s" % [Db.habitants[who].nom, Style.low(Missions.title(k))], "sous": "Service promis", "besoins": mission_needs(k),
 				"desc": "Tout est prêt : retourne voir %s%s." % [Db.habitants[who].nom, Missions.where_is(who)] if ok else "Rien ne presse. %s attendra le temps qu'il faut." % Db.habitants[who].nom}, true)
 			var g := Missions.gain_of(k)
 			if int(g.get("songes", 0)) > 0:

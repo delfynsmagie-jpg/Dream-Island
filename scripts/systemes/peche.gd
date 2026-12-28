@@ -9,6 +9,7 @@ const WEIGHT := [60.0, 24.0, 8.0, 2.2]      ## chances selon la rareté
 const SHADOWS := 7
 const NEAR := 4.5
 const FAR := 17.0
+const AU_BORD := 1.4                ## sur un quai ou un ponton, on pêche à moins de cette distance du bord
 const LENGTH := [0.55, 0.75, 1.0, 1.3, 1.7, 2.2]
 
 enum Etape { RIEN, LANCE, ATTENTE, TOUCHE, REMONTE, FIN }
@@ -99,7 +100,17 @@ func _finish() -> void:
 
 func _brewed() -> Eaux:
 	_finish()
-	return _box[0]
+	var e: Eaux = _box[0]
+	e.cover = _covered
+	return e
+
+
+func _covered(p: Vector2) -> bool:
+	## Le grand quai, un ponton, un pont ou le paquebot sont au-dessus : on ne pêche pas à travers les planches.
+	var y := water.level(p)
+	if main.walk.floor_at(p.x, p.y) > y + 0.05:
+		return true
+	return main.batiments.others.any(func(s: Dictionary) -> bool: return not s.is_empty() and Batiments.holds(s, Vector3(p.x, y + 0.35, p.y), 0.35))
 
 
 func _exit_tree() -> void:
@@ -206,6 +217,10 @@ func _populate() -> void:
 	if near.is_empty():
 		return
 	var c: Array = near[_rng.randi_range(0, near.size() - 1)]
+	for k in 4:
+		if water.open_sky(c[1]):
+			break                        # une ombre sous le quai ne se verrait pas : on en cherche une ailleurs
+		c = near[_rng.randi_range(0, near.size() - 1)]
 	var id := pick(_rng, pool(c[0], Saison.of(), Clock.hour, Saison.weather()))
 	if id != "":
 		_add(id, c[0], c[1])
@@ -268,10 +283,11 @@ func _offer() -> void:
 func _water_ahead() -> bool:
 	if main.inside or main.player.swimming or not Jeu.has_tool("canne") or Jeu.right() < Protocole.Droit.RAMASSER:
 		return false
-	var q := water.shore(main.player.pos2(), main.player.dir, 2.2)
+	var p := main.player.pos2()
+	var deck := main.walk.floor_at(p.x, p.y) > main.walk.data.height(p.x, p.y) + 0.1
+	var q := water.shore(p, main.player.dir, AU_BORD if deck else 2.2)
 	if q == Vector2.INF:
 		return false
-	var p := main.player.pos2()
 	var at := p + (q - p).limit_length(1.0)
 	_place.pos = Vector3(at.x, main.player.global_position.y, at.y)
 	_place.data["eau"] = q
@@ -302,7 +318,7 @@ func act(i: Interactable) -> bool:
 func world_tap(_screen: Vector2, g: Vector3) -> bool:
 	## Toucher l'eau depuis la rive lance la ligne à cet endroit.
 	var p := Vector2(g.x, g.z)
-	if not Jeu.has_tool("canne") or not _place.enabled or main.player.sitting or water.kind(p) == "":
+	if not Jeu.has_tool("canne") or not _place.enabled or main.player.sitting or water.kind(p) == "" or not water.open_sky(p):
 		return false
 	var d := p - main.player.pos2()
 	if d.length() > 7.5 or water.shore(main.player.pos2(), d.normalized(), 2.4) == Vector2.INF:
@@ -319,10 +335,10 @@ func cast(target: Vector2) -> void:
 	var best := 5.6
 	for s: Dictionary in _shadows:
 		var d: Vector2 = s.p - p
-		if not s.gone and d.length() < best and d.length() > 1.2 and absf(d.angle_to(target - p)) < 0.85:
+		if not s.gone and d.length() < best and d.length() > 1.2 and absf(d.angle_to(target - p)) < 0.85 and water.open_sky(s.p + s.dir * 0.75):
 			best = d.length()
 			target = s.p + s.dir * 0.75
-	if water.kind(target) == "":
+	if water.kind(target) == "" or not water.open_sky(target):
 		target = water.shore(p, (target - p).normalized(), 4.0)
 		if target == Vector2.INF:
 			return
@@ -533,7 +549,7 @@ func _reel(delta: float) -> void:
 		_lure["loin"] = spot
 	var side := (far - p).normalized().orthogonal() * sin(_t * 3.1) * 0.35 * (1.0 if pulling else 0.35)
 	var want := far.lerp(near, progress) + side
-	if water.kind(want) != "":
+	if water.kind(want) != "" and water.open_sky(want):
 		spot = spot.lerp(want, 1.0 - exp(-delta * 7.0))
 	_bob.global_position = Vector3(spot.x, water.level(spot) - 0.05 + sin(_t * 19.0) * 0.02 * (1.0 + _pull), spot.y)
 	if tension >= 1.0:

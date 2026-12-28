@@ -98,12 +98,8 @@ func _airy(p: Vector2, wide: float) -> bool:
 # --- ce qui est affiché ---------------------------------------------------------------------------------------------------------------
 
 static func wait_text(hours: float) -> String:
-	## Une durée d'horloge du jeu, dite en vrai temps : une heure du jeu dure une minute.
-	if Settings.get_v("clock_real"):
-		var m := maxi(1, ceili(hours * 60.0))
-		return "%d min" % m if m < 60 else ("%d h" % (m / 60) if m % 60 == 0 else "%d h %02d" % [m / 60, m % 60])
-	var n := maxi(1, ceili(hours))
-	return "%d minute%s" % [n, "s" if n > 1 else ""]
+	## Une attente, en vraies heures et en vraies minutes : « 25 minutes », « 3 h 10 ».
+	return Clock.lasts(maxi(1, ceili(hours * 60.0)))
 
 
 static func moment(h: Array, now: float) -> Array:
@@ -124,11 +120,11 @@ func list() -> Array:
 	## Tous les rendez-vous, ceux qui sont ouverts d'abord, puis du plus proche au plus lointain :
 	## {id, nom, tex, couleur, heures, etat, ouvert, dans, desc, lignes, lieu, repere}
 	var out := []
-	var now := Clock.own if Clock.town else Clock.hour
+	var now := Clock.hour
 	# la lumière de minuit
 	var s := _say(Minuit.HEURES, now)
-	if s[1] and int(Minuit.mine().jour) == Clock.day:
-		s = ["Déjà vécue cette nuit : à demain", false, fposmod(24.0 - now, 24.0)]
+	if s[1] and int(Minuit.mine().jour) == Clock.today():
+		s = ["Déjà vécue ce soir : à demain", false, fposmod(float(Minuit.HEURES[0]) - now, 24.0)]
 	out.append({"id": "minuit", "nom": "La lumière de minuit", "tex": Style.icon("eclat"), "couleur": Color("#7f9cf0"), "heures": "Chaque nuit, de 22 h à minuit", "s": s,
 		"desc": "Une lumière descend du ciel, chaque nuit à un endroit différent. Entre dedans : un vaisseau t'emmène dans une grande cage, pour trois minutes d'ombres à faire éclater.",
 		"lignes": [[Style.icon("etoile"), "Chaque ombre rapporte des points"], [Style.icon("songe"), "Un point s'échange contre une piécette", true, Besoins.OR], [Style.icon("coupe"), "Ton record : %d points" % int(Minuit.mine().record)]],
@@ -143,72 +139,75 @@ func list() -> Array:
 	out.append({"id": "grandprix", "nom": "Grand Prix de rollers", "tex": Style.icon("coupe"), "couleur": Style.SOLEIL.darkened(0.06), "heures": "Tous les jours, de 14 h à 18 h", "s": s,
 		"desc": "La même piste, les mêmes patins, mais toutes les courses comptent double.", "lignes": [[Style.icon("etoile"), "Points doublés"]], "lieu": gate, "repere": "roller"})
 	if not Jeu.creative():
-		out.append_array(_calendar(now))
-		out.append(_visitor(now))
-		s = _say([5.0, 5.0], now)
-		out.append({"id": "vitrines", "nom": "Nouveautés en magasin", "tex": Style.icon("boutique"), "couleur": Style.PECHE, "heures": "Chaque matin, à 5 h", "s": ["Dans %s" % wait_text(fposmod(5.0 - now, 24.0)), false, fposmod(5.0 - now, 24.0)],
+		out.append_array(_calendar())
+		out.append(_visitor())
+		var dawn := fposmod(Clock.MORNING - now, 24.0)
+		out.append({"id": "vitrines", "nom": "Nouveautés en magasin", "tex": Style.icon("boutique"), "couleur": Style.PECHE, "heures": "Chaque matin, à 5 h", "s": ["Dans %s" % wait_text(dawn), false, dawn],
 			"desc": "Chaque magasin change une partie de sa vitrine : d'autres meubles, d'autres vêtements, d'autres graines.", "lignes": [], "lieu": Vector2.INF, "repere": ""})
-	out.append(_town())
+		out.append({"id": "tour", "nom": "L'île se regarnit", "tex": Style.icon("feuille"), "couleur": Style.MENTHE, "heures": "Toutes les demi-heures", "s": ["Dans %s" % Clock.after(), false, Clock.next_in() / 60.0],
+			"desc": "À l'heure pile et à la demie, même quand tu ne joues pas : les arbres et les rochers se regarnissent, le potager pousse, les poules pondent, et les magasins remplissent leurs rayons.",
+			"lignes": [[Style.icon("lune"), "Une sieste dans ton lit, et c'est tout de suite"]], "lieu": Vector2.INF, "repere": ""})
+	out.append(_town(now))
 	out.append_array(_real_feasts())
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s[2] < b.s[2] if a.s[1] == b.s[1] else a.s[1])
 	return out
 
 
-func _calendar(now: float) -> Array:
-	## Les fêtes de l'île : celle du jour et les deux suivantes.
+func _calendar() -> Array:
+	## Les fêtes de l'île : celle du jour et les deux suivantes. Tout se compte depuis 5 h, l'heure où le jour commence.
 	var out := []
+	var t := fposmod(Clock.hour - Clock.MORNING, 24.0)
 	for d in 14:
-		var e := Evenements.of(Clock.day + d + (1 if now < 5.0 else 0))
+		var e := Evenements.of(Clock.today() + d)
 		if e.is_empty():
 			continue
 		var h := Evenements.hours(e)
-		var m := moment(h, now)
-		var wait := float(d) * 24.0 + float(h[0]) - now
-		var s := []
-		if d == 0 and m[0]:
-			s = _say(h, now)
-		elif d == 0 and now >= float(h[1]):
+		var a := fposmod(float(h[0]) - Clock.MORNING, 24.0)
+		var b := fposmod(float(h[1]) - Clock.MORNING, 24.0)
+		if d == 0 and t >= b:
 			continue                     # finie pour aujourd'hui
-		else:
-			s = ["Aujourd'hui, dans %s" % wait_text(wait) if d == 0 else ("Demain" if d == 1 else "Dans %d jours" % d), false, wait]
+		var wait := d * 24.0 + a - t
+		var s := ["Dans %s" % wait_text(wait) if wait < 12.0 else Saison.cap(Saison.ahead(Clock.today() + d)), false, wait]
+		if d == 0 and t >= a:
+			s = ["En ce moment, encore %s" % wait_text(b - t), true, 0.0]
 		var on: bool = main.events.here.get("id", "") == e.id
 		out.append({"id": "fete:" + String(e.id), "nom": e.nom, "tex": Style.icon(Evenements.ICONS.get(e.icone, e.icone)), "couleur": Color(e.couleur), "heures": Fiche.hours(h), "s": s, "desc": e.desc,
-			"lignes": [[Style.icon("calendrier"), "Les jours comptent en jours du jeu"]] if not Settings.get_v("clock_real") else [], "lieu": main.events.center if on else Vector2.INF, "repere": Evenements.ICONS.get(e.icone, e.icone)})
+			"lignes": [], "lieu": main.events.center if on else Vector2.INF, "repere": Evenements.ICONS.get(e.icone, e.icone)})
 		if out.size() == 3:
 			break
 	return out
 
 
-func _visitor(now: float) -> Dictionary:
+func _visitor() -> Dictionary:
 	var who := Residents.visitor()
-	var v := Residents.store()
-	var days := maxi(0, int(v.prochain) - Clock.day)
-	var s := ["Dans %d jour%s" % [days, "s" if days > 1 else ""] if days > 0 else "Bientôt, dans la journée", false, maxf(0.5, days * 24.0 + 8.0 - now)]
+	var n := int(Residents.store().prochain)
 	var at := Vector2.INF
+	var s := []
 	if who != "":
 		var left := Residents.days_left()
 		s = ["%s est là, encore %d jour%s" % [Db.habitants[who].nom, left, "s" if left > 1 else ""], true, 0.0]
 		if main.folk.all.has(who):
 			at = (main.folk.all[who] as Villager).pos2()
-	return {"id": "visiteur", "nom": "Visite de la semaine", "tex": CourrierPanel.face(who) if who != "" else Style.icon("tente"), "couleur": Color("#f0955a"), "heures": "Une fois par semaine", "s": s,
-		"desc": "Quelqu'un plante sa tente sur l'île pour quelques jours. Fais connaissance, rends-lui service, et demande-lui de rester.", "lignes": [], "lieu": at, "repere": "tente"}
+	else:
+		s = ["Bientôt" if n <= Clock.today() else Saison.cap(Saison.ahead(n)), false, maxf(0.5, (n - Clock.today()) * 24.0 - fposmod(Clock.hour - Clock.MORNING, 24.0))]
+	return {"id": "visiteur", "nom": "Le visiteur", "tex": CourrierPanel.face(who) if who != "" else Style.icon("tente"), "couleur": Color("#f0955a"), "heures": "Chaque mercredi et chaque samedi", "s": s,
+		"desc": "Quelqu'un de nouveau plante sa tente sur l'île pour quelques jours. Fais connaissance, rends-lui service, et demande-lui de rester.", "lignes": [], "lieu": at, "repere": "tente"}
 
 
-func _town() -> Dictionary:
-	## L'heure de la grande ville est la même pour tous : elle ne suit pas celle de l'île.
-	var t := fposmod(Clock.world_hours(), 24.0) if Clock.fixed < 0.0 else Clock.fixed
-	var m := moment(Citadins.PARTY, t)
-	var text := "En ce moment, encore %d minute%s" % [ceili(m[1]), "s" if ceili(m[1]) > 1 else ""] if m[0] else "Dans %d minute%s" % [ceili(m[1]), "s" if ceili(m[1]) > 1 else ""]
+func _town(now: float) -> Dictionary:
 	var ok := Jeu.level() >= 15 or Jeu.creative()
-	return {"id": "ville", "nom": "Fête de Belle-Étoile", "tex": Style.icon("note"), "couleur": Color("#e0679a"), "heures": "Tous les soirs, de 20 h à 1 h, heure de la ville", "s": [text, m[0] and ok, 0.0 if m[0] and ok else (m[1] if ok else 20.0 + m[1])],
-		"desc": "Dans la grande ville, on danse tous les soirs devant la tour. Tous les joueurs y sont à la même heure.", "lignes": [] if ok else [[Style.icon("paquebot"), "Le paquebot t'y emmène au niveau 15", false]],
+	var s := _say(Citadins.PARTY, now)
+	if not ok:
+		s = [s[0], false, 20.0 + s[2]]
+	return {"id": "ville", "nom": "Fête de Belle-Étoile", "tex": Style.icon("note"), "couleur": Color("#e0679a"), "heures": "Tous les soirs, de 20 h à 1 h", "s": s,
+		"desc": "Dans la grande ville, on danse tous les soirs devant la tour.", "lignes": [] if ok else [[Style.icon("paquebot"), "Le paquebot t'y emmène au niveau 15", false]],
 		"lieu": main.batiments.threshold("grand_port") if ok and not Clock.town else Vector2.INF, "repere": "paquebot"}
 
 
 static func _real_feasts() -> Array:
 	## Noël, Halloween et Pâques : le calendrier du téléphone.
 	var out := []
-	var today := Time.get_date_dict_from_system()
+	var today := Clock.date(Clock.civil())
 	var on := Themes.now()
 	for id: String in Themes.TOUS:
 		var f: Dictionary = Themes.TOUS[id]

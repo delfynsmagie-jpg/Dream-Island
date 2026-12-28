@@ -262,23 +262,23 @@ static func offer(id: String, shop: String) -> int:
 	var k := 1.0
 	if it.type in SHOPS[shop].aime:
 		k = GOOD
-	if shop == "boutique" and it.type == hot(Clock.day, int(Jeu.home.graine)):
+	if shop == "boutique" and it.type == hot(Clock.today(), int(Jeu.home.graine)):
 		k = HOT
 	return maxi(1, int(round(int(it.valeur) * k)))
 
 
 static func bought(shop: String) -> Dictionary:
-	## Quantités déjà achetées aujourd'hui dans cette boutique.
+	## Quantités déjà achetées dans cette boutique. La vitrine change chaque vrai jour ; les rayons, eux, se remplissent à chaque tour.
 	var b: Dictionary = Jeu.state.boutique
-	if int(b.get("jour", -1)) != Clock.day:
+	if int(b.get("jour", -1)) != Clock.tour:
 		b.clear()
-		b["jour"] = Clock.day
+		b["jour"] = Clock.tour
 	return b.get_or_add(shop, {})
 
 
 static func today(shop: String) -> Array:
 	## Vitrine du jour, avec ce qu'il en reste.
-	var out := stock(shop, Clock.day, Jeu.level(), Saison.of(), int(Jeu.home.graine))
+	var out := stock(shop, Clock.today(), Jeu.level(), Saison.of(), int(Jeu.home.graine))
 	var got := bought(shop)
 	for s: Dictionary in out:
 		s["reste"] = maxi(0, int(s.n) - int(got.get(s.id, 0)))
@@ -306,7 +306,7 @@ static func buy(shop: String, id: String, n := 1) -> String:
 		if s.has("niv"):
 			return "Ce sera au niveau %d" % int(s.niv)
 		if int(s.reste) < n:
-			return "Il n'y en a plus aujourd'hui"
+			return "Il n'y en a plus. On en remet dans %s" % Clock.after()
 		if not Jeu.spend(int(s.prix) * n):
 			return "Il te manque %d piécettes" % (int(s.prix) * n - int(Jeu.state.songes))
 		var got := bought(shop)

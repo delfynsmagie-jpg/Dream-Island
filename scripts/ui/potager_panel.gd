@@ -123,7 +123,7 @@ func _plot_sheet(id: String) -> Dictionary:
 			note.append("herbes folles : deux fois plus lent")
 		if not Potager.in_season(r, Saison.of(), Potager.plot_of(k)):
 			note.append("hors saison : deux fois plus lent")
-		l.append([Db.icon(r.c), "%s : %d %%, encore %d jour%s" % [nom, roundi(Potager.part(k) * 100.0), d, "s" if d > 1 else ""], true, Color.WHITE, ", ".join(note)])
+		l.append([Db.icon(r.c), "%s : %d %%, encore %s" % [nom, roundi(Potager.part(k) * 100.0), Clock.after(d)], true, Color.WHITE, ", ".join(note)])
 	var free := int(s.n) - int(s.seme)
 	if free > 0:
 		l.append([Style.icon("graine"), "%d place%s libre%s" % [free, "s" if free > 1 else "", "s" if free > 1 else ""], true, Style.MENTHE])
@@ -155,8 +155,8 @@ func _crop_sheet(c: String) -> Dictionary:
 	var cu: Dictionary = Db.cultures[c]
 	var g := "graine_" + c
 	var l := [
-		[Style.icon("chrono"), "%d jour%s en saison" % [int(cu.jours), "s" if int(cu.jours) > 1 else ""] + (", puis tous les %d jours" % int(cu.repousse) if cu.has("repousse") else ""), true, Style.LAVANDE],
-		[Style.icon("goutte"), "Un arrosage par jour" if int(cu.soif) == 1 else "Un arrosage pour %d jours" % int(cu.soif), true, Style.CIEL],
+		[Style.icon("chrono"), "%s en saison" % Clock.lasts(int(cu.jours) * Clock.TOUR) + (", puis toutes les %s" % Clock.lasts(int(cu.repousse) * Clock.TOUR).replace("1 h", "heures") if cu.has("repousse") else ""), true, Style.LAVANDE],
+		[Style.icon("goutte"), "Un arrosage tient %s" % Clock.lasts(int(cu.soif) * Potager.GORGEE * Clock.TOUR), true, Style.CIEL],
 		[Style.icon("soleil"), ", ".join(cu.saisons.map(func(s: String) -> String: return Saison.NOMS[s])), true, Color("#f7b531")],
 		[Style.icon("main"), "%d à %d par plant" % [int(cu.n[0]), int(cu.n[1])], true, Style.MENTHE],
 	]

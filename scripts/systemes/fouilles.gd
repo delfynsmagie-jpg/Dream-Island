@@ -28,7 +28,7 @@ func load_world() -> void:
 		return
 	if not Jeu.open("fouilles") or Jeu.abroad():        # ni pavés de la ville, ni coton : rien à y creuser
 		return                           # on ne creuse pas dans les rues
-	for d: Array in spots(Clock.day):
+	for d: Array in spots(Clock.tour):
 		if not Jeu.monde.pris.get("fouilles", []).has(d[0]):
 			_put(d[0], d[1])
 	for k: String in Jeu.monde.pris.get("trous", {}):
@@ -36,7 +36,7 @@ func load_world() -> void:
 		_open(int(k), Vector2(t[0], t[1]))
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	var before := (_marks.values() + _holes.values()).map(func(m: Array) -> Vector2: return m[3])
 	load_world()
 	for p: Vector2 in before + (_marks.values() + _holes.values()).map(func(m: Array) -> Vector2: return m[3]):
@@ -335,7 +335,7 @@ func _dig(i: Interactable) -> void:
 		Jeu.monde.pris.fouilles.append(n)
 	Jeu.stat("fouilles")
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|%d|tresor" % [int(Jeu.monde.graine), Clock.day, n])
+	rng.seed = hash("%d|%d|%d|tresor" % [int(Jeu.monde.graine), Clock.tour, n])
 	var t := treasure(rng, Jeu.state.collection)
 	Jeu.stat("trous")
 	if t[0] == "songes":

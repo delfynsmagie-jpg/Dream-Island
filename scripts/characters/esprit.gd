@@ -120,7 +120,7 @@ static func remember(w: String, genre: String, other := "", x := "") -> void:
 	elif not Jeu.state.habitants.has(w):
 		return
 	var l: Array = _card(w).get_or_add("journal", [])
-	l.append([Clock.day, genre, other, x])
+	l.append([Clock.today(), genre, other, x])
 	while l.size() > SOUVENIRS:
 		l.pop_front()
 
@@ -136,5 +136,5 @@ static func memories(w: String) -> Array:
 
 static func shared_memory(a: String, b: String) -> String:
 	## Un moment vécu ensemble ces derniers jours.
-	var l := memories(a).filter(func(m: Array) -> bool: return m[2] == b and m[1] in ["chez", "balade", "peche", "cafe", "danse"] and Clock.day - int(m[0]) <= 7)
+	var l := memories(a).filter(func(m: Array) -> bool: return m[2] == b and m[1] in ["chez", "balade", "peche", "cafe", "danse"] and Clock.today() - int(m[0]) <= 7)
 	return "" if l.is_empty() else String(l[randi() % l.size()][1])

@@ -175,14 +175,14 @@ static func by_code(code: String) -> String:
 
 
 static func mine() -> Array:
-	## Ce que montre la liste : [{slot, ile, jour, code, id, chef, par, vu, creatif}], la dernière jouée d'abord.
+	## Ce que montre la liste : [{slot, ile, vue (dernier jour où on l'a ouverte), code, id, chef, par, vu, creatif}], la dernière jouée d'abord.
 	var out := []
 	for s: String in slots():
 		var p := Jeu.peek(s)
 		if p.is_empty():
 			continue
 		var c: Dictionary = p.salon
-		out.append({"slot": s, "ile": p.ile, "jour": int(p.day), "code": String(c.get("code", "")), "id": String(c.get("id", "")), "chef": not s.begins_with(PREFIXE) and (c.is_empty() or c.get("chef", "") == mask(Settings.me())), "par": String(c.get("par", p.name)), "vu": int(p.vu), "creatif": p.creatif})
+		out.append({"slot": s, "ile": p.ile, "vue": Clock.day_of(int(p.vu)), "code": String(c.get("code", "")), "id": String(c.get("id", "")), "chef": not s.begins_with(PREFIXE) and (c.is_empty() or c.get("chef", "") == mask(Settings.me())), "par": String(c.get("par", p.name)), "vu": int(p.vu), "creatif": p.creatif})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.vu > b.vu)
 	return out
 
@@ -224,8 +224,8 @@ static func whole() -> Dictionary:
 	if Jeu.visite.has("reserve"):
 		s["reserve"] = Jeu.visite.reserve
 	s["musee"] = Jeu.visite.get("musee", {})
-	s["hour"] = Clock.hour
-	s["day"] = Clock.day
+	s["day"] = Clock.tour
+	s["beat"] = Clock.beat
 	return s
 
 
@@ -262,7 +262,7 @@ static func pack() -> Dictionary:
 			dates[k] = s.calendrier[k]
 	e["dates"] = dates
 	e["plongee"] = s.outfits.has(Plongee.SUIT)
-	return {"v": Jeu.VERSION, "jeu": Protocole.version(), "jour": Clock.day, "heure": Clock.own if Clock.town else Clock.hour, "etat": e, "salon": public()}
+	return {"v": Jeu.VERSION, "jeu": Protocole.version(), "jour": Clock.tour, "souffle": Clock.beat, "etat": e, "salon": public()}
 
 
 static func to_bytes(d: Dictionary) -> PackedByteArray:
@@ -328,7 +328,7 @@ static func adopt(d: Dictionary) -> void:
 		clothes.append(Plongee.SUIT)
 	s["outfits"] = clothes
 	s["day"] = Protocole.num(d.get("jour"), 1, 999999, 1)
-	s["hour"] = Protocole.real(d.get("heure"), 0.0, 23.999, 8.0)
+	s["beat"] = Protocole.num(d.get("souffle"), 0, 1 << 40, 0)
 	s["version"] = Protocole.num(d.get("v"), 1, Jeu.VERSION, Jeu.VERSION)
 	for f: String in ["rencontre_aubin", "tutoriel"]:
 		s.flags[f] = true
@@ -375,7 +375,7 @@ static func hear(k: String, v: Variant) -> void:
 			hear_card(v)
 		"visiteurs":
 			if v is Dictionary:
-				var d := {"qui": "", "jour": 0, "prochain": 2, "vus": {}}
+				var d := {"qui": "", "jour": 0, "prochain": 0, "vus": {}}
 				d.merge(v, true)
 				s["visiteurs"] = d
 		"trophees", "liens":

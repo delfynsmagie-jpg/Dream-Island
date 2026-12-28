@@ -12,8 +12,8 @@ const FICHE := {
 	"arrivee": "Le train monte encore. Les nuages passent dessous, un par un.",
 	"butin": {"rivage_n": 0, "rivage": [["plume_aurore", 1]], "trouvailles_n": 13, "trouvailles": [["plume_aurore", 62], ["poussiere_etoile", 24], ["coton_nuage", 14]], "champignons_n": 0, "rochers": [["eclat_soleil", 1]]},
 }
-const FILS := 7                      ## fils de lumière, chaque nuit
-const GOUTTES := 4                   ## gouttes d'arc-en-ciel, chaque jour
+const FILS := 7                      ## fils de lumière, la nuit, à chaque tour
+const GOUTTES := 4                   ## gouttes d'arc-en-ciel, à chaque tour
 const SOLEILS := ["soleil_1", "soleil_2", "soleil_3"]
 const NOMS := {"soleil_1": "Grasse Matinée", "soleil_2": "Petit Goûter", "soleil_3": "Veilleuse"}
 const COTON := 6                     ## pour refaire l'oreiller de Grasse Matinée
@@ -29,6 +29,8 @@ var _threads := {}                   ## numéro -> [nœud, interactable]
 var _drops := {}
 var _busy := false
 var _look := 0.0
+var _sure := Vector2.INF             ## dernier endroit sûr sous les pieds du joueur
+var _adrift := 0.0                   ## depuis combien de temps il n'a plus rien de sûr sous les pieds
 var _back := false                   ## on vient d'arriver chez soi : voir si la graine a germé
 var _song := 0.0
 var _seen_gestures := {}
@@ -122,10 +124,10 @@ func on_map() -> Array:
 
 
 func _today() -> Dictionary:
-	## Ce qui a déjà été pris aujourd'hui, là-haut.
+	## Ce qui a déjà été pris là-haut depuis le dernier tour.
 	var s := store()
-	if int(s.jour) != Clock.day:
-		s.jour = Clock.day
+	if int(s.jour) != Clock.tour:
+		s.jour = Clock.tour
 		s.pris = []
 	return s
 
@@ -180,7 +182,7 @@ func _choice() -> ChoixPanel:
 	## La gare : le Monde des Nuages d'abord, puis les îles à ressources.
 	var p := main.travel._choice(true)
 	p.heading = "La gare des nuages"
-	p.note = "Tout en haut, le Monde des Nuages : le train y va autant que tu veux. " + ("Vers les îles à ressources, un aller-retour par jour." if Voyages.free_train() else "Vers les îles à ressources, il repasse demain matin.")
+	p.note = "Tout en haut, le Monde des Nuages : le train y va autant que tu veux. " + ("Vers les îles à ressources, un aller-retour toutes les demi-heures." if Voyages.free_train() else "Vers les îles à ressources, il repasse dans %s." % Clock.after())
 	var txt: String = FICHE.desc
 	if not reached():
 		txt = "Le train n'y monte pas encore. Il attend que tu sois au niveau %d." % int(Db.cles.nuages)
@@ -317,11 +319,14 @@ func load_world() -> void:
 		var h: Vector3 = at.call("nid")
 		_calf = main.inter.add(Interactable.make("nid_ciel", h, 1.9, "Tendre la main", "coeur", {}, 2), true)
 		_acts.append(_calf)
-	_drops_today()
 
 
 func world_ready() -> void:
 	_look = 0.0
+	_adrift = 0.0
+	if main.data.id() == ID:
+		_drops_today()                  # les chemins sont prêts : avant, les gouttes tombaient hors du monde
+	_sure = Vector2(main.data.layout.lieux.quai[0], main.data.layout.lieux.quai[1] + 1.9) if main.data.id() == ID else Vector2.INF
 	_seen_gestures.clear()
 	_back = main.data.id() == "" and not main.data.town()
 
@@ -358,6 +363,7 @@ func tick(delta: float) -> void:
 			for k: String in _threads.keys():
 				_lose(k)
 		_whereabouts()
+		_watch_over()
 	for k: String in _threads:
 		var n: Node3D = _threads[k][0]
 		n.position.y = float(n.get_meta("y")) + sin(Time.get_ticks_msec() * 0.0016 + n.position.x) * 0.10
@@ -367,6 +373,66 @@ func tick(delta: float) -> void:
 	if _song <= 0.0 and CielDecor.night() and decor.whale.position.distance_to(main.player.global_position) < 46.0:
 		_song = randf_range(16.0, 26.0)
 		Son.play("chant_baleine", -7.0, randf_range(0.94, 1.06))
+
+
+func _firm(p: Vector2) -> bool:
+	## Du solide sous les pieds, ou l'eau du lac. En marchant, on revient toujours par où l'on est venu, et les sauts sans retour sont
+	## refusés d'avance (Player._comes_back) : ici, seul le vide compte.
+	return main.walk.swimmable(p.x, p.y) or main.walk.ground_ok(p.x, p.y)
+
+
+func _watch_over() -> void:
+	## Personne ne reste en bas. Les bords et les sauts sont déjà gardés ; si quelqu'un se retrouvait malgré tout dans le vide, un
+	## petit nuage le remonterait là où il marchait l'instant d'avant.
+	var pl := main.player
+	if main.walk.building or _busy or main._busy or pl.locked or pl.aloft or pl.sitting or not pl.over.is_empty() or main.mode != Main.Mode.JEU:
+		_adrift = 0.0
+		return
+	if _firm(pl.pos2()):
+		_sure = pl.pos2()
+		_adrift = 0.0
+	else:
+		_adrift += 0.4
+		if _adrift > 0.7:
+			_adrift = 0.0
+			_lift()
+	for w: String in main.folk.all:
+		var v: Villager = main.folk.all[w]
+		if v.visible and not main.walk.ground_ok(v.global_position.x, v.global_position.z):
+			v.place_for_hour()
+
+
+func _lift() -> void:
+	## Le petit nuage qui remonte les étourdis.
+	var pl := main.player
+	main._busy = true
+	pl.locked = true
+	pl.stop_path()
+	var to := Vector2(main.walk.nearest_free(_sure)) if main.walk.blocked(_sure, 0.2) else _sure
+	var from := pl.global_position
+	var land := main.world.ground_pos(to.x, to.y)
+	land.y = main.walk.height(to.x, to.y)
+	var puff := decor.place("nuage_4", from - Vector3(0, 0.35, 0), 0.0, 0.05)
+	Son.play("rebond", -5.0, 1.2)
+	pl.avatar.set_expression("surpris", 2.5)
+	pl.avatar.play_action("jump")
+	var tw := main.create_tween()
+	tw.tween_property(puff, "scale", Vector3.ONE * 0.62, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float) -> void:
+		var k := smoothstep(0.0, 1.0, t)
+		var p := from.lerp(land, k) + Vector3(0, sin(k * PI) * 1.9, 0)
+		pl.global_position = p
+		puff.position = p - Vector3(0, 0.35, 0), 0.0, 1.0, 1.5)
+	tw.tween_property(puff, "scale", Vector3.ONE * 0.05, 0.3)
+	await tw.finished
+	puff.queue_free()
+	var back := pl.dir
+	pl.teleport(to, back)
+	pl.avatar.set_expression("content", 2.0)
+	main.fx.burst("etoile", land + Vector3(0, 0.4, 0), 10)
+	pl.locked = false
+	main._busy = false
+	main.hud.toast("Un petit nuage t'a remonté", Style.icon("nuage"))
 
 
 func _whereabouts() -> void:
@@ -398,18 +464,29 @@ func _shake(i: Interactable) -> void:
 		tw.tween_property(t, "rotation:z", a, 0.09)
 	main.fx.burst("coton", t.position + Vector3(0, 2.3 * t.scale.y, 0), 12)
 	if _taken(id):
-		main.hud.toast("Il refait son coton. Reviens demain", Style.icon("chrono"))
+		main.hud.toast("Il refait son coton : reviens dans %s" % Clock.after(), Style.icon("chrono"))
 		return
 	_take(id)
-	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.day])) % 5 < 2)
+	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.tour])) % 5 < 2)
 	for k in n:
 		main.pickups.let_fall("coton_nuage", t.position + Vector3(cos(k * 2.4) * 0.8, 2.2 * t.scale.y, sin(k * 2.4) * 0.8), t.position, main.player.global_position, k, n)
 	Jeu.stat("coton_ciel", n)
 	Jeu.gain(1)
 
 
+func regrow() -> void:
+	## Un tour passe pendant que l'on est là-haut : le coton repousse, les cristaux grandissent, l'arc-en-ciel laisse d'autres gouttes.
+	if not is_instance_valid(decor):
+		return
+	for id: String in decor.crystals:
+		_dim(id)
+	_drops_today()
+	if not main.inside and main.mode == Main.Mode.JEU:
+		main.hud.toast("Les nuages se sont regarnis", Style.icon("nuage"))
+
+
 func _dim(id: String) -> void:
-	## Un cristal déjà cassé aujourd'hui est tout petit.
+	## Un cristal déjà cassé est tout petit, jusqu'au prochain tour.
 	var c: Node3D = decor.crystals[id]
 	var full := float(main.data.layout.rochers[int(id.substr(1))].s)
 	c.scale = Vector3.ONE * full * (0.42 if _taken(id) else 1.0)
@@ -419,7 +496,7 @@ func _mine(i: Interactable) -> void:
 	var id: String = i.data.id
 	var c: Node3D = decor.crystals[id]
 	if _taken(id):
-		main.hud.toast("Il repousse déjà. Demain, il sera entier", Style.icon("chrono"))
+		main.hud.toast("Il repousse déjà : encore %s" % Clock.after(), Style.icon("chrono"))
 		return
 	if not Jeu.has_tool("pioche"):
 		main.hud.toast("Il te faut une pioche", Db.icon("pioche"))
@@ -445,7 +522,7 @@ func _mine(i: Interactable) -> void:
 	main.player.avatar.hold_tool("")
 	_take(id)
 	_dim(id)
-	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.day])) % 3 == 0)
+	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.tour])) % 3 == 0)
 	for k in n:
 		main.pickups.let_fall("eclat_soleil", c.position + Vector3(0, 0.7, 0), c.position, main.player.global_position, k, n)
 	Jeu.stat("eclats_ciel", n)
@@ -455,11 +532,11 @@ func _mine(i: Interactable) -> void:
 
 
 func _drops_today() -> void:
-	## Là où l'arc-en-ciel touche terre, il laisse chaque jour quelques gouttes.
+	## Là où l'arc-en-ciel touche terre, il laisse quelques gouttes à chaque tour.
 	var c := Vector2(main.data.layout.lieux.cendre[0], main.data.layout.lieux.cendre[1])
 	for k in GOUTTES:
 		var id := "g%d" % k
-		if _taken(id):
+		if _taken(id) or _drops.has(id):
 			continue
 		var p := c + Vector2.from_angle(2.6 + k * 0.95) * (3.0 + 0.7 * (k % 2))
 		p = Vector2(main.walk.nearest_free(p))
@@ -485,7 +562,7 @@ func _drop(i: Interactable) -> void:
 func _threads_tonight() -> void:
 	## La nuit, les étoiles filantes laissent pendre des fils de lumière un peu partout.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("fils|%d|%d" % [int(Jeu.state.world.graine), Clock.day])
+	rng.seed = hash("fils|%d|%d" % [int(Jeu.state.world.graine), Clock.tour])
 	var spots: Array = [Vector2(6, 17), Vector2(-9, 4), Vector2(-31, 14), Vector2(-41, 9), Vector2(30, 16), Vector2(42, 12), Vector2(5, -31), Vector2(-6, -32), Vector2(9, -25), Vector2(4, 37), Vector2(-34, 20), Vector2(28, 8)]
 	for k in range(spots.size() - 1, 0, -1):
 		var j := rng.randi_range(0, k)
@@ -890,7 +967,7 @@ func _grow() -> void:
 	if id == "":
 		return
 	var o: Dictionary = Jeu.home.poses[id]
-	var want := clampi(Clock.day - since, 0, 2)
+	var want := clampi(Clock.tour - since, 0, 2)
 	if want <= AGES.find(o.i):
 		return
 	o.i = AGES[want]
@@ -899,10 +976,10 @@ func _grow() -> void:
 		main.outside.refresh(id)
 		main.walk.rebuild_area(Vector2(o.x, o.z), 3.0)
 		main.fx.burst("etoile", main.world.ground_pos(o.x, o.z) + Vector3(0, 1.0, 0), 24)
-	main.news.push("L'arbre de lumière a grandi" if want == 2 else "La pousse de lumière a grandi", Db.icon(AGES[want]), [[null, "La nuit, on le voit de toute l'île." if want == 2 else "Encore une nuit, et ce sera un grand arbre."]], Color("#ffd36b"), 5.0)
+	main.news.push("L'arbre de lumière a grandi" if want == 2 else "La pousse de lumière a grandi", Db.icon(AGES[want]), [[null, "La nuit, on le voit de toute l'île." if want == 2 else "Au prochain tour, ce sera un grand arbre : encore %s." % Clock.after()]], Color("#ffd36b"), 5.0)
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	if not Jeu.dream():
 		at_home()
 

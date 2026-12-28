@@ -38,20 +38,20 @@ func sheet(id: String) -> Dictionary:
 	if not Jeu.flag("rencontre_" + id) and Citadins.is_one(id):
 		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Quelqu'un de la ville", "desc": "Il y a du monde à Belle-Étoile. Promène-toi, pousse les portes des boutiques, sonne aux immeubles : vous finirez par vous croiser."}
 	if not Jeu.flag("rencontre_" + id) and Residents.is_one(id):
-		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Visiteur de la semaine", "desc": "Sa tente est à l'est du camp d'Aubin. Va lui parler : il pourrait rester."}
+		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Le visiteur", "desc": "Sa tente est à l'est du camp d'Aubin. Va lui parler : il pourrait rester."}
 	if not Jeu.flag("rencontre_" + id):
 		var at: Dictionary = Db.batiments[h.lieu]
 		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Quelqu'un à rencontrer", "desc": "Ses journées se passent ici : %s, %s. Passe dire bonjour !" % [at.nom, Fiche.hours(at.get("heures", [0, 24])).to_lower()]}
 	var l := []
 	var n := Jeu.hearts(id)
 	l.append([Style.icon("coeur"), "%d cœur%s sur %d" % [n, "s" if n > 1 else "", Jeu.hearts_max()], true, Style.CORAIL])
-	l.append([Style.icon("gateau"), "%d %s" % [int(h.anniversaire[1]), ProfilPanel.MOIS[int(h.anniversaire[0]) - 1]] if Saison.real() else "%s, jour %d" % [Saison.NOMS[Saison.ORDRE[(int(h.anniv_jeu) - 1) / 7]], (int(h.anniv_jeu) - 1) % 7 + 1]])
+	l.append([Style.icon("gateau"), "%d %s" % [int(h.anniversaire[1]), Saison.MOIS[int(h.anniversaire[0]) - 1]]])
 	var b: Dictionary = Db.batiments[h.lieu]
 	if Citadins.is_one(id) and not Citadins.on_island(id):
 		if Citadins.keeper(id):
 			l.append([Style.icon(b.get("icone", "maison")), "%s, %s" % [b.nom, Fiche.hours(b.get("heures", [0, 24])).to_lower()]])
 		elif Residents.awaited() == id:
-			l.append([Style.icon("ancre"), "Débarque demain matin sur ton île"])
+			l.append([Style.icon("ancre"), "Débarque dans %s sur ton île" % Clock.after()])
 		elif Celestes.rare(id):
 			l.append([Style.icon("nuage"), "Vit au Monde des Nuages"])
 			l.append([Style.icon("etoile"), "Confiance : %d condition%s sur 5" % [Celestes.kept(id), "s" if Celestes.kept(id) > 1 else ""]])

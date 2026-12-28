@@ -232,6 +232,8 @@ def sol():
     g, ch = construire(); PONTS = ancrer(g); L = dict(nom="Le Monde des Nuages", saison="printemps", depart=[0.0, 43.0], ponton=dict(x=0.0, z=60.0), secret=[-37.0, -36.0, 0], stele=[2.0, -36.0, 0], bassin=[LAC[0], LAC[1], LAC[2]], niveau_bassin=NIVEAU)
     L.update(disposition(g, ch)); L.update(id="nuages", taille=SIZE, pas=STEP, n=N, portee=62, chemins=[[[round(float(a), 2), round(float(b), 2)] for a, b in p[::3]] for p in ch])
     L["lieux"] = LIEUX; L.update(decor_pose(g, ch))
+    # l'arc-en-ciel part du haut de la colline, la ou mene le chemin : le sol ferme le plus proche du vide est un rebord en contrebas, d'ou l'on ne remonte pas
+    PONTS = [(n, (14.7, -36.0), b, w, 2.6) if n == "arc" else (n, a, b, w, h) for n, a, b, w, h in PONTS]
     L["ponts"] = [dict(id=n, a=list(a), b=list(b), l=w, h=h, ya=round(h_at(g, *a), 3), yb=round(h_at(g, *b), 3)) for n, a, b, w, h in PONTS]
     os.makedirs(os.path.join(ROOT, "data/iles"), exist_ok=True); g["H"].astype("<f4").tofile(os.path.join(ROOT, "data/iles/nuages_relief.bin")); g["zones"].tofile(os.path.join(ROOT, "data/iles/nuages_zones.bin"))
     json.dump(L, open(os.path.join(ROOT, "data/iles/nuages.json"), "w"), ensure_ascii=False, separators=(",", ":"))

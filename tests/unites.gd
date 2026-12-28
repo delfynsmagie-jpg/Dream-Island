@@ -15,13 +15,27 @@ func _ready() -> void:
 		if String(m.name).begins_with("t_") and (OS.get_cmdline_user_args().is_empty() or m.name in OS.get_cmdline_user_args()):
 			Jeu.state = Jeu.new_state()
 			Clock.running = false
-			Clock.hour = 10.0
-			Clock.day = 1
+			Clock.tour = 1
+			Clock.beat = 0
+			on_day(AVRIL)
 			await call(m.name)
 	Jeu.state = keep[0]
 	Jeu.has_save = keep[1]
 	print("UNITES reussis=%d echecs=%d" % [ok, ko])
 	get_tree().quit(1 if ko > 0 else 0)
+
+
+const AVRIL := 20913                 ## lundi 5 avril 2027 : un essai ne dépend pas de la date où on le lance
+
+
+func on_day(n: int, h := 10.0) -> void:
+	## Cale la montre sur ce jour-là, à cette heure-là.
+	Clock.shift += (n - Clock.today()) * 86400.0
+	Clock.hour = h
+
+
+func day_of_year(month: int, day: int, year := 2027) -> int:
+	return CalendrierPanel.first_of(year * 12 + month - 1) + day - 1
 
 
 func check(what: String, cond: bool) -> void:
@@ -231,12 +245,12 @@ func t_sauvegarde() -> void:
 	Jeu.add_item("coquillage_nacre", 2)
 	Jeu.state.world.pris.rivage = [3, 5]
 	Jeu.state.world.arbres.erase("a5")
-	Clock.hour = 13.25
-	Clock.day = 4
+	Clock.tour = 4
+	Clock.beat = 991234
 	check("ecriture", Jeu.save_game())
 	Jeu.state = Jeu.new_state()
 	check("lecture", Jeu.load_game())
-	check("contenu identique", Jeu.state.name == "Zoé d'Été" and Jeu.count("coquillage_nacre") == 2 and int(Jeu.state.day) == 4 and absf(Jeu.state.hour - 13.25) < 0.001 and int(Jeu.state.world.pris.rivage[1]) == 5)
+	check("contenu identique", Jeu.state.name == "Zoé d'Été" and Jeu.count("coquillage_nacre") == 2 and int(Jeu.state.day) == 4 and int(Jeu.state.beat) == 991234 and int(Jeu.state.world.pris.rivage[1]) == 5)
 	check("un arbre retire ne repousse pas au chargement", not Jeu.state.world.arbres.has("a5") and Jeu.state.world.arbres.has("a6"))
 	check("les nombres entiers restent entiers", JSON.stringify(Jeu.state.bag) == '[["coquillage_nacre",2]]' and Jeu.state.world.pris.rivage[0] is int)
 	Jeu.add_item("pomme")
@@ -271,14 +285,14 @@ func t_copies() -> void:
 	Jeu.state.name = "Zoé"
 	Jeu.state.look = Avatar.default_look()
 	Jeu.add_item("pomme", 3)
-	Clock.day = 9
-	Clock.hour = 15.5
+	Clock.tour = 9
+	Clock.beat = 991240
 	var copy := Jeu.export_bytes()
 	check("la copie contient quelque chose", copy.size() > 500)
 	Jeu.state = Jeu.new_state()
 	Jeu.state.started = true
 	Jeu.state.name = "Autre"
-	Clock.day = 2
+	Clock.tour = 2
 	Jeu.save_game()
 	var bad := copy.duplicate()
 	bad[bad.size() / 2] = 65 if bad[bad.size() / 2] != 65 else 66
@@ -298,7 +312,7 @@ func t_copies() -> void:
 	check("fichier bricole : accepte et repare", Jeu.import_bytes(JSON.stringify({"data": txt, "sum": Jeu._sum(txt)}).to_utf8_buffer()) == "" and Jeu.state.name is String and JSON.stringify(Jeu.state.bag) == '[["pomme",2]]' and Jeu.state.reserve == {"banc": 1} and Jeu.state.friends is Dictionary and Jeu.monde.arbres.size() > 50)
 	Jeu.state.name = "Autre"
 	Jeu.save_game()
-	check("copie reprise", Jeu.import_bytes(copy) == "" and Jeu.state.name == "Zoé" and Jeu.count("pomme") == 3 and Clock.day == 9 and absf(Clock.hour - 15.5) < 0.001)
+	check("copie reprise", Jeu.import_bytes(copy) == "" and Jeu.state.name == "Zoé" and Jeu.count("pomme") == 3 and Clock.tour == 9 and Clock.beat == 991240)
 	var f := FileAccess.open(Jeu.path(), FileAccess.WRITE)
 	f.store_string("cassé")
 	f.close()
@@ -360,21 +374,73 @@ func t_conversion() -> void:
 
 
 func t_horloge() -> void:
-	Clock.hour = 23.5
-	Clock.day = 1
-	Clock.advance(1.0)
-	check("minuit passe", absf(Clock.hour - 0.5) < 0.001 and Clock.day == 1)
-	Clock.advance(5.0)
-	check("nouveau jour a 5 h", Clock.day == 2)
-	Clock.hour = 21.0
-	Clock.sleep_until(7.0)
-	check("dormir du soir au matin", Clock.hour == 7.0 and Clock.day == 3)
-	Clock.sleep_until(19.0)
-	check("sieste sans changer de jour", Clock.hour == 19.0 and Clock.day == 3)
-	Clock.hour = 5.5
-	Clock.sleep_until(5.4)
-	check("presque 24 h : un seul jour", Clock.day == 4)
+	## L'heure et la date du téléphone, le jour qui commence à 5 h, et le souffle de l'île, toutes les demi-heures.
+	Clock.base = 0.0                     # la montre des essais, un instant de côté
+	Clock.home()
+	var real := Time.get_datetime_dict_from_system()
+	var mine := Time.get_datetime_dict_from_unix_time(int(Clock.now()))
+	check("la vraie date et la vraie heure", mine.year == real.year and mine.month == real.month and mine.day == real.day and absi(int(mine.hour) * 60 + int(mine.minute) - int(real.hour) * 60 - int(real.minute)) <= 1)
+	check("l'horloge du jeu dit la meme heure (%s)" % Clock.label(), absf(fposmod(Clock.now() / 3600.0, 24.0) - Clock.hour) < 0.05)
+	on_day(AVRIL)
+	check("lundi 5 avril 2027", Clock.today() == AVRIL and Clock.weekday() == 1 and int(Clock.date().day) == 5 and int(Clock.date().month) == 4 and int(Clock.date().year) == 2027)
+	for h: float in [5.0, 12.0, 23.5, 0.5, 4.9]:
+		Clock.hour = h
+		check("a %.1f h, c'est encore ce lundi" % h, Clock.today() == AVRIL and absf(Clock.hour - h) < 0.001)
+	Clock.shift += 0.2 * 3600.0
+	check("a 5 h, un nouveau jour", Clock.today() == AVRIL + 1 and Clock.weekday() == 2)
+	check("la semaine commence le lundi", Clock.week(AVRIL) == Clock.week(AVRIL + 6) and Clock.week(AVRIL + 7) == Clock.week(AVRIL) + 1)
+	Clock.hour = 5.2
 	check("tranche de nuit", Clock.is_between(5.0, 6.0) and not Clock.is_between(20.0, 5.0))
+	# le souffle de l'île
+	on_day(AVRIL, 10.2)
+	var seen := []
+	var dates := []
+	var hear := func(t: int, quiet: bool) -> void: seen.append([t, quiet])
+	var hear2 := func(n: int) -> void: dates.append(n)
+	Clock.renewed.connect(hear)
+	Clock.dated.connect(hear2)
+	Clock.settle()
+	check("une partie qui s'ouvre ne rattrape rien", seen.is_empty() and Clock.tour == 1 and Clock.beat > 0)
+	check("mais elle sait quel jour on est", dates == [AVRIL] and int(Jeu.state.real_day) == AVRIL)
+	Clock.settle()
+	check("rien de plus tant que la demi-heure n'est pas passee", seen.is_empty() and dates.size() == 1)
+	check("encore 18 minutes (%s)" % Clock.after(), Clock.next_in() == 18 and Clock.after() == "18 minutes" and Clock.after(3) == "1 h 18")
+	Clock.shift += 30 * 60.0
+	Clock.settle()
+	check("une demi-heure : un tour", seen == [[2, false]] and Clock.tour == 2)
+	seen.clear()
+	Clock.shift += 90 * 60.0
+	Clock.settle()
+	check("une heure et demie d'absence : trois tours, un seul que l'on annonce", seen == [[3, true], [4, true], [5, false]])
+	seen.clear()
+	Clock.shift += 3 * 86400.0
+	Clock.settle()
+	check("trois jours d'absence : huit tours au plus", seen.size() == Clock.CATCH and Clock.tour == 5 + Clock.CATCH and dates == [AVRIL, AVRIL + 3])
+	seen.clear()
+	Clock.shift -= 5 * 3600.0
+	Clock.settle()
+	check("une montre que l'on recule ne donne rien", seen.is_empty())
+	var b := Clock.beat
+	var h0 := Clock.hour
+	Clock.rest()
+	check("dormir : un tour tout de suite, a la meme heure", seen.size() == 1 and Clock.beat == b and absf(Clock.hour - h0) < 0.01)
+	Clock.renewed.disconnect(hear)
+	Clock.dated.disconnect(hear2)
+	check("les durees se lisent", Clock.lasts(1) == "1 minute" and Clock.lasts(45) == "45 minutes" and Clock.lasts(60) == "1 h" and Clock.lasts(125) == "2 h 05")
+	# chez un ami, on vit à son heure
+	Clock.base = 0.0
+	Clock.home()
+	var was := Clock.now()
+	Clock.follow(was + 3600.0)
+	check("chez un ami, une heure plus tard", absf(Clock.now() - was - 3600.0) < 1.0)
+	Clock.follow(Clock.now() + 1.0)
+	check("une seconde d'ecart ne compte pas", absf(Clock.now() - was - 3600.0) < 1.5)
+	Clock.follow(Clock.now() + 40.0 * 86400.0)
+	check("son telephone n'est pas au meme jour : on le suit d'un coup", absf(Clock.now() - was - 3600.0 - 40.0 * 86400.0) < 2.5)
+	Clock.follow(Clock.now() + 9.0e10)
+	check("une montre folle ne nous emmene pas a plus d'un an", Clock.now() - was <= Clock.ECART + 2.0)
+	Clock.home()
+	check("de retour chez soi, l'heure du telephone", Clock.shift == 0.0)
 
 
 func t_quete() -> void:
@@ -1167,26 +1233,35 @@ func t_lumieres() -> void:
 # --- phase 4 : saisons, habitants, activités ---------------------------------------------------------
 
 func t_saisons() -> void:
-	check("printemps au depart", Saison.of(1) == "printemps" and Saison.day_in(1) == 1 and Saison.label(1) == "Printemps 1")
-	check("sept jours par saison", Saison.of(7) == "printemps" and Saison.of(8) == "ete" and Saison.of(15) == "automne" and Saison.of(22) == "hiver" and Saison.of(29) == "printemps")
-	check("beau temps les deux premiers jours", Saison.weather(1, 0) == "soleil" and Saison.weather(2, 2) == "soleil")
+	## Les saisons sont celles du calendrier, et le temps qu'il fait tient un moment avant de changer.
+	for x: Array in [[3, 1, "printemps"], [5, 31, "printemps"], [6, 1, "ete"], [8, 31, "ete"], [9, 1, "automne"], [11, 30, "automne"], [12, 1, "hiver"], [12, 28, "hiver"], [1, 15, "hiver"], [2, 28, "hiver"]]:
+		check("le %d/%d : %s" % [x[1], x[0], x[2]], Saison.of(day_of_year(x[0], x[1])) == x[2])
+	check("la date s'ecrit en clair", Saison.label(day_of_year(12, 28)) == "28 décembre" and Saison.words(day_of_year(1, 1)) == "1er janvier")
+	check("les jours passes et a venir (%s, %s, %s)" % [Saison.when(AVRIL - 1), Saison.ahead(AVRIL + 1), Saison.ahead(AVRIL + 5)], Saison.when(AVRIL) == "aujourd'hui" and Saison.when(AVRIL - 1) == "hier" and Saison.when(AVRIL - 4) == "le 1er avril"
+		and Saison.ahead(AVRIL + 1) == "demain" and Saison.ahead(AVRIL + 5) == "samedi" and Saison.ahead(AVRIL + 13) == "dimanche 18 avril")
+	check("beau temps les deux premieres heures", Saison.weather() == "soleil")
+	check("le temps change au plus toutes les deux heures", Saison.slot(5.0) == 0 and Saison.slot(6.9) == 0 and Saison.slot(7.0) == 1 and Saison.slot(4.9) == 11)
 	var seen := {}
-	for d in range(3, 400):
-		for s in 3:
+	var turns := 0
+	for d in range(AVRIL, AVRIL + 365):
+		for s in 12:
 			var w := Saison.weather(d, s)
+			turns += int(s > 0 and w != Saison.weather(d, s - 1))
 			check("meteo connue %s" % w, Saison.METEOS.has(w)) if not seen.has(w) else null
 			seen[w] = int(seen.get(w, 0)) + 1
 			if w == "neige" and Saison.of(d) != "hiver" or w == "orage" and Saison.of(d) == "hiver":
 				check("pas de %s en %s" % [w, Saison.of(d)], false)
 	check("toutes les meteos arrivent (%s)" % str(seen), seen.size() == Saison.METEOS.size())
-	check("meme jour, meme temps", Saison.weather(33, 1) == Saison.weather(33, 1))
+	check("deux ou trois changements par jour (%.1f)" % (turns / 365.0), turns > 365 and turns < 365 * 4)
+	check("meme jour, meme temps", Saison.weather(AVRIL + 33, 1) == Saison.weather(AVRIL + 33, 1))
 	var fests := {}
-	for d in range(1, 29):
+	for d in range(AVRIL, AVRIL + 365):
 		var e := Fetes.of(d)
+		check("une fete chaque dimanche, et seulement le dimanche (%d)" % d, e.is_empty() != (Clock.weekday(d) == 7)) if e.is_empty() == (Clock.weekday(d) == 7) else null
 		if not e.is_empty():
-			fests[e.id] = Saison.of(d)
-			check("beau temps pour %s" % e.id, Saison.weather(d, 1) == ("neige" if Saison.of(d) == "hiver" else "soleil"))
-	check("sept fetes par an", fests.size() == Db.evenements.size() and fests.size() == 7)
+			fests[e.id] = int(fests.get(e.id, 0)) + 1
+			check("beau temps pour %s" % e.id, Saison.weather(d, 1) == ("neige" if Saison.of(d) == "hiver" else "soleil")) if fests[e.id] == 1 else null
+	check("les sept fetes reviennent dans l'annee (%s)" % str(fests), fests.size() == Db.evenements.size() and fests.size() == 7 and fests.values().min() >= 6)
 	var births := {}
 	for town in [false, true]:
 		# ceux de l'île entre eux, puis ceux de la ville : jamais deux fêtes le même jour
@@ -1195,7 +1270,7 @@ func t_saisons() -> void:
 		Jeu.state.habitants = {}
 		for who: String in those:
 			Jeu.state.habitants[who] = {"etat": "installe", "jour": 1}
-		for d in range(1, 29):
+		for d in range(AVRIL, AVRIL + 365):
 			for who: String in Fetes.birthdays(d):
 				births[who] = d
 		check("chaque habitant a son anniversaire (%d)" % births.size(), births.size() == those.size() + int(town))      # et celui d'Aubin, toujours là
@@ -1204,6 +1279,92 @@ func t_saisons() -> void:
 			if not Celestes.is_one(who):
 				check("%s : un jour rien que pour lui" % who, not days.has(births[who]))
 				days[births[who]] = who
+
+
+func t_mois() -> void:
+	## Le calendrier montre le vrai mois : ses jours, ses fêtes, ses visiteurs et les anniversaires de ceux que l'on connaît.
+	var m := CalendrierPanel.month_of(AVRIL)
+	check("avril 2027", m == 2027 * 12 + 3 and CalendrierPanel.first_of(m) == AVRIL - 4 and CalendrierPanel.length(m) == 30)
+	check("fevrier 2028 a 29 jours", CalendrierPanel.length(2028 * 12 + 1) == 29)
+	check("Noel y est, avec ses dates", CalendrierPanel.events(day_of_year(12, 25)).any(func(e: Array) -> bool: return e[1] == "Noël"))
+	check("mercredi : un visiteur", CalendrierPanel.events(AVRIL + 2).any(func(e: Array) -> bool: return e[1] == "Un visiteur arrive") and not CalendrierPanel.events(AVRIL).any(func(e: Array) -> bool: return e[1] == "Un visiteur arrive"))
+	var a: Array = Db.habitants.aubin.anniversaire
+	check("l'anniversaire d'Aubin", CalendrierPanel.events(day_of_year(int(a[0]), int(a[1]))).any(func(e: Array) -> bool: return e[1] == "Anniversaire d'Aubin"))
+	var b := CalendrierPanel._birthdays()
+	check("les prochains anniversaires, dans l'ordre", b.size() == CalendrierPanel.known().size() and range(1, b.size()).all(func(k: int) -> bool: return b[k][0] >= b[k - 1][0]) and b[0][0] >= AVRIL)
+	var p := CalendrierPanel.new()
+	p.size = Vector2(1600, 720)
+	add_child(p)
+	check("on ne revient pas en arriere", not p._prev.enabled and p.month == m)
+	p.turn(1)
+	check("le mois suivant", p.month == m + 1 and p._prev.enabled and p.sel == CalendrierPanel.first_of(m + 1))
+	p.turn(40)
+	check("un an d'avance, pas plus", p.month == m + CalendrierPanel.LOIN and not p._next.enabled)
+	p.turn(-40)
+	check("et l'on retrouve aujourd'hui", p.month == m and p.sel == AVRIL)
+	for n in range(CalendrierPanel.first_of(m), CalendrierPanel.first_of(m + 1)):
+		var r := p._cell(n)
+		check("la case du %d tient dans la page" % (n - CalendrierPanel.first_of(m) + 1), r.position.x >= 0.0 and r.end.x <= p._grid.size.x + 0.5 and r.end.y <= p._grid.size.y + 0.5 and r.size.y > 50.0)
+	p.queue_free()
+
+
+func t_reprise_dates() -> void:
+	## Une partie d'avant la 0.17 comptait en jours du jeu : chaque date garde son ancienneté.
+	var d := Jeu.new_state()
+	d.erase("real_day")
+	d.version = 8
+	d.started = true
+	d.day = 40
+	d["hour"] = 21.5
+	d.habitants = {"grisou": {"etat": "installe", "jour": 3, "emmenage": 5, "journal": [[39, "x"], [12, "y"]]}, "caramel": {"etat": "tente", "jour": 40, "tente": 3}}
+	d.musee = {"p_carpe": 38}
+	d.succes = {"bois_1": 10}
+	d.gifts = {"grisou": 40}
+	d.collection = {"p_carpe": {"n": 2, "j": 37}}
+	d.courrier = [{"de": "grisou", "titre": "Coucou", "texte": "x", "jour": 40, "lu": false}]
+	d.missions = {"histoires": {"grisou_1": {"etat": "finie", "jour": 30}}, "demandes": {"jour": 40, "liste": {}}}
+	d.calendrier = {"artifice": 40, "train": 40, "reussies": {"fleurs": 32}}
+	d["visiteurs"] = {"qui": "caramel", "jour": 40, "prochain": 47, "vus": {"caramel": 40}}
+	d.objectifs = {"jour": [1], "le": 40, "hebdo": [2], "sem": 6, "niveau": {"a": 1}}
+	d.world.champs = {"n1:0": {"c": "carotte", "g": 1.0, "e": 39}}
+	d = JSON.parse_string(JSON.stringify(d))
+	d = Jeu._migrate(d)
+	var t := Clock.today()
+	check("la version suit", int(d.version) == Jeu.VERSION and Jeu.VERSION == 9)
+	check("l'ile garde son age", int(d.day) == 40 and not d.has("hour"))
+	check("les habitants", int(d.habitants.grisou.jour) == t - 37 and int(d.habitants.grisou.emmenage) == t - 35 and int(d.habitants.grisou.journal[0][0]) == t - 1)
+	check("musee, succes, cadeaux, collection", int(d.musee.p_carpe) == t - 2 and int(d.succes.bois_1) == t - 30 and int(d.gifts.grisou) == t and int(d.collection.p_carpe.j) == t - 3)
+	check("lettres et histoires", int(d.courrier[0].jour) == t and int(d.missions.histoires.grisou_1.jour) == t - 10)
+	check("les fetes reussies", int(d.calendrier.reussies.fleurs) == t - 8 and int(d.calendrier.artifice) == t and int(d.calendrier.train) == 40)
+	check("le visiteur est toujours la", d.visiteurs.qui == "caramel" and int(d.visiteurs.jour) == t)
+	check("les idees du jour se tirent a nouveau, pas les quetes de niveau", not d.objectifs.has("jour") and not d.objectifs.has("hebdo") and d.objectifs.has("niveau"))
+	check("le potager n'a pas bouge", int(d.world.champs["n1:0"].e) == 39)
+	check("Aubin expliquera le changement", d.flags.get("vraie_heure", 0) == 1 and not Jeu.new_state().flags.has("vraie_heure"))
+	var again: Dictionary = Jeu._migrate(JSON.parse_string(JSON.stringify(d)))
+	check("une seconde fois ne change plus rien", int(again.musee.p_carpe) == t - 2 and int(again.habitants.grisou.jour) == t - 37)
+
+
+func t_heures_quetes() -> void:
+	## Une étape du soir ne bloque jamais la suite : en journée, on propose autre chose.
+	Jeu.set_flag("rencontre_aubin")
+	Jeu.set_quest("pierre", "finie")
+	Jeu.state.eclats = Jeu.threshold(40)
+	Jeu.state.world.batiments["mairie"] = {"b": "mairie", "x": 0.0, "z": 0.0, "r": 0.0, "v": 0, "j": 0}
+	var timed := Guide.steps().filter(func(s: String) -> bool: return not Guide.hours_of(s).is_empty())
+	check("les etapes a heure fixe (%s)" % ", ".join(timed), timed.size() == 10)
+	for s: String in timed:
+		var h := Guide.hours_of(s)
+		for x: String in Guide.steps():
+			if x != s:
+				Guide.store()[x] = 1
+		Guide.store().erase(s)
+		Clock.hour = fposmod(float(h[0]) + 0.5, 24.0)
+		check("%s : a l'heure" % s, not Guide.asleep(s) and Guide.next() == s)
+		Clock.hour = fposmod(float(h[0]) - 0.5, 24.0)
+		check("%s : trop tot, mais elle reste affichee s'il ne reste qu'elle" % s, Guide.asleep(s) and Guide.next() == s and String(Quetes.info("pas:" + s).sous).contains("à partir de %d h" % int(h[0])))
+		Guide.store().erase("hache")
+		check("%s : trop tot, une autre etape passe devant" % s, Guide.next() == "hache")
+		Guide.store()["hache"] = 1
 
 
 func t_habitants() -> void:
@@ -1227,10 +1388,11 @@ func t_habitants() -> void:
 
 
 func t_villageois() -> void:
-	## Un visiteur différent chaque semaine, cinq maisons au plus, un service rendu avant d'emménager.
+	## Un visiteur différent chaque mercredi et chaque samedi, cinq maisons au plus, un service rendu avant d'emménager.
 	Jeu.set_flag("rencontre_aubin")
 	Jeu.set_quest("pierre", "finie")
 	check("personne au debut", Residents.count() == 0 and Residents.visitor() == "")
+	check("mercredi, samedi, mercredi", Residents.next_arrival(AVRIL) == AVRIL + 2 and Residents.next_arrival(AVRIL + 2) == AVRIL + 5 and Residents.next_arrival(AVRIL + 5) == AVRIL + 9)
 	var seen := {}
 	for week in 9:
 		var who := Residents.next_one(2 + week * 7)
@@ -1423,8 +1585,8 @@ func t_voisins_paroles() -> void:
 		check("%s : emmenagement" % who, d.conv.id == "emmenage_" + who)
 		_run(d)
 		var seen := {}
-		for day in [2, 9, 16, 23]:
-			Clock.day = day
+		for season: String in Saison.ORDRE:
+			Saison.force = season
 			for w in Saison.METEOS:
 				Saison.force_meteo = w
 				for h in [6.0, 10.0, 15.0, 19.0, 23.0]:
@@ -1441,7 +1603,8 @@ func t_voisins_paroles() -> void:
 		d.start_papote()
 		check("%s : histoire personnelle a trois coeurs" % who, d.conv.id == who + "_coeur3")
 		_run(d)
-		Clock.day = int(Db.habitants[who].anniv_jeu)
+		Saison.force = ""
+		on_day(day_of_year(int(Db.habitants[who].anniversaire[0]), int(Db.habitants[who].anniversaire[1])))
 		d.start(who)
 		check("%s : anniversaire (%s)" % [who, d.conv.id], d.conv.id == "fete_" + who)
 		_run(d)
@@ -1484,8 +1647,8 @@ func t_missions() -> void:
 	check("un compteur part de l'acceptation", not Missions.ready_("brume_2"))
 	Jeu.stat("croisements")
 	check("puis il avance", Missions.ready_("brume_2"))
-	# demandes du jour
-	Clock.day = 9
+	# les services que l'on demande, à chaque tour
+	Clock.tour = 9
 	Jeu.gain(4000)
 	for w in ["brume", "neree", "kaki"]:
 		Jeu.set_flag("rencontre_" + w)
@@ -1836,10 +1999,10 @@ func t_potager() -> void:
 		check("culture %s : modeles" % c, Potager.mesh_of(c, 0.5) != null and Potager.mesh_of(c, 1.0) != null)
 		check("culture %s : rentable" % c, int(Db.items[c].valeur) * int(Db.cultures[c].n[0]) > int(Db.items["graine_" + c].valeur))
 	var r := {"c": "tomate", "g": 0.0, "j": 8, "e": 8}
-	check("terre humide le jour meme", Potager.wet(r, 8) and not Potager.wet(r, 9))
-	check("le ble garde l'eau trois jours", Potager.wet({"c": "ble", "e": 5}, 7) and not Potager.wet({"c": "ble", "e": 5}, 8))
+	check("un arrosage tient quatre heures", Potager.GORGEE == 8 and Potager.wet(r, 8) and Potager.wet(r, 15) and not Potager.wet(r, 16))
+	check("le ble garde l'eau trois fois plus longtemps", Potager.wet({"c": "ble", "e": 5}, 28) and not Potager.wet({"c": "ble", "e": 5}, 29))
 	Potager.one_day(r, "ete", true)
-	check("un jour en saison", absf(r.g - 1.0) < 0.001 and Potager.stage(r) == 2)
+	check("un tour en saison", absf(r.g - 1.0) < 0.001 and Potager.stage(r) == 2)
 	Potager.one_day(r, "ete", false)
 	check("sans eau : elle attend, elle ne meurt pas", absf(r.g - 1.0) < 0.001)
 	Potager.one_day(r, "hiver", true)
@@ -1863,7 +2026,7 @@ func t_potager() -> void:
 			var hf := Poses.half_of(Db.items[id])
 			check("%s : %d plants dans ses bords" % [id, keys.size()], keys.size() == Potager.size_of(id) and range(keys.size()).all(func(n: int) -> bool: return absf(Potager.local_of(id, n).x) < hf.x and absf(Potager.local_of(id, n).z) < hf.y))
 	check("la serre ignore l'hiver", Potager.pace({"c": "tomate"}, "hiver", {"abri": 1}) == 1.0 and Potager.pace({"c": "tomate"}, "hiver") == 0.5)
-	check("le bac garde l'eau un jour de plus", Potager.wet({"c": "tomate", "e": 5}, 6, {"eau": 1}) and not Potager.wet({"c": "tomate", "e": 5}, 6))
+	check("le bac garde l'eau deux fois plus longtemps", Potager.wet({"c": "tomate", "e": 5}, 20, {"eau": 1}) and not Potager.wet({"c": "tomate", "e": 5}, 20))
 	check("le goutte-a-goutte arrose seul", Potager.wet({"c": "tomate"}, 6, {"arrose": 1}))
 	check("les herbes folles ralentissent", Potager.pace({"c": "tomate", "h": 1}, "ete") == 0.5)
 	check("terre noire : un de plus", Potager.yield_of(r, "ete", 4, false, {"riche": 1}) == Potager.yield_of(r, "ete", 4) + 1)
@@ -1964,10 +2127,10 @@ func t_courrier() -> void:
 func t_commerce() -> void:
 	Jeu.state.eclats = Jeu.threshold(20)
 	for shop: String in Commerce.SHOPS:
-		for day in range(1, 57):
+		for day in range(AVRIL, AVRIL + 364, 6):
 			var a := Commerce.stock(shop, day, 20, Saison.of(day), 77)
 			var b := Commerce.stock(shop, day, 20, Saison.of(day), 77)
-			if day < 4:
+			if day < AVRIL + 20:
 				check("%s jour %d : meme etal sur deux telephones" % [shop, day], JSON.stringify(a) == JSON.stringify(b))
 			var seen := {}
 			for s: Dictionary in a:
@@ -1978,13 +2141,13 @@ func t_commerce() -> void:
 				seen[s.id] = true
 	# personne ne gagne d'argent en achetant pour revendre
 	for shop: String in Commerce.SHOPS:
-		for day in range(1, 29):
-			Clock.day = day
+		for day in range(AVRIL, AVRIL + 364, 13):
+			on_day(day)
 			for s: Dictionary in Commerce.stock(shop, day, 30, Saison.of(day), 3):
 				if Db.items.has(s.id):
 					for other: String in Commerce.SHOPS:
 						check("revente de %s (%s jour %d) sans benefice" % [s.id, shop, day], Commerce.offer(s.id, other) < int(s.prix) / maxi(1, int(s.get("lot", 1))))
-	Clock.day = 1
+	on_day(AVRIL)
 	Jeu.state.songes = 0
 	var first: Dictionary = Commerce.today("boutique")[0]
 	check("sans songes, pas d'achat", Commerce.buy("boutique", first.id) != "" and int(Jeu.state.songes) == 0)
@@ -2031,18 +2194,25 @@ func t_evenements() -> void:
 		var e: Dictionary = Evenements.SEMAINE[w]
 		check("rendez-vous %s complet" % e.id, Db.habitants.has(e.hote) and ResourceLoader.exists("res://assets/icons/%s.png" % e.icone) and Evenements.DECOR.has(e.id))
 		check("rendez-vous %s : cadeau" % e.id, not e.gain.has("objet") or Db.items.has(e.gain.objet))
-	# un jour de fête passe avant le rendez-vous de la semaine ; tout revient d'une année à l'autre
+	# le programme de la semaine : la fête du dimanche, et quatre rendez-vous
 	Jeu.state.eclats = Jeu.threshold(30)
-	for day in range(1, 29):
-		check("jour %d : meme programme l'annee suivante" % day, Evenements.of(day).get("id", "") == Evenements.of(day + 28).get("id", ""))
-	Clock.day = 20
-	Clock.hour = 19.0
+	for w: String in ["grisou", "kaki", "samare"]:
+		Jeu.state.habitants[w] = {"etat": "installe", "jour": AVRIL}
+	var week := range(7).map(func(k: int) -> String: return Evenements.of(AVRIL + k).get("id", ""))
+	check("la semaine type (%s)" % str(week), week.slice(0, 6) == ["", "tresor", "concours", "", "course", "marche"] and week[6] in Fetes.DIMANCHES.printemps)
+	check("la meme la semaine suivante, avec une autre fete", range(6).all(func(k: int) -> bool: return Evenements.of(AVRIL + 7 + k).get("id", "") == week[k]) and Evenements.of(AVRIL + 13).id != week[6] and Evenements.of(AVRIL + 20).id == week[6])
+	var n := day_of_year(9, 1)
+	while Fetes.of(n).get("id", "") != "lanternes":
+		n += 1
+	on_day(n, 19.0)
 	var e := Evenements.of()
-	check("jour 20 : nuit des lanternes", e.id == "lanternes" and Evenements.opened(e))
+	check("un dimanche d'automne : nuit des lanternes", e.id == "lanternes" and Evenements.opened(e))
 	Evenements.book(e).n.append(1)
 	check("avancement garde le jour meme", Evenements.progress(e) == 1)
-	Clock.day = 48
-	check("nouvelle annee, nouvelle fete", Evenements.progress(Evenements.of()) == 0)
+	Clock.hour = 0.5
+	check("apres minuit, c'est encore la meme soiree", Evenements.of().id == "lanternes")
+	on_day(n + 14, 19.0)
+	check("deux semaines plus tard, elle recommence", Evenements.of().id == "lanternes" and Evenements.progress(Evenements.of()) == 0)
 	check("sans l'hote prevu, Aubin prend le relais", Evenements.host(Db.evenements.fleurs) == "aubin")
 
 
@@ -2051,7 +2221,7 @@ func t_objectifs() -> void:
 		Jeu.state = Jeu.new_state()
 		Jeu.state.eclats = Jeu.threshold(l)
 		for day in range(1, 36):
-			Clock.day = day
+			on_day(AVRIL + day * 9)
 			Progres.refresh_goals()
 			var g := Progres.goals()
 			check("niveau %d jour %d : cinq idees" % [l, day], g.size() == 5)
@@ -2059,7 +2229,7 @@ func t_objectifs() -> void:
 				check("idee lisible : %s" % Progres.text_of(o), Progres.text_of(o) != "" and int(o.n) > 0 and not Progres.text_of(o).contains("{") and not Progres.text_of(o).contains("("))
 				check("idee avec image : %s" % Progres.icon_of(o), ResourceLoader.exists("res://assets/icons/%s.png" % Progres.icon_of(o)))
 	Jeu.state = Jeu.new_state()
-	Clock.day = 3
+	on_day(AVRIL + 3)
 	Progres.refresh_goals()
 	var o: Dictionary = Progres.goals()[0]
 	check("compteur a zero au debut", Progres.progress(o) == 0)
@@ -2976,6 +3146,8 @@ func t_quetes() -> void:
 			check("%s : le niveau manquant est dit" % s, Quetes.step_needs(s).any(func(r: Dictionary) -> bool: return r.id == "niv" and int(r.n) == at))
 			Jeu.state.eclats = Jeu.threshold(at)
 			check("%s : ouvert au niveau %d" % [s, at], not Guide.waits(s))
+		if not Guide.hours_of(s).is_empty():
+			Clock.hour = float(Guide.hours_of(s)[0]) + 0.5      # une étape du soir se propose le soir
 		check("a l'etape %s, le jeu sait quoi dire" % s, Quetes.main_one() == "pas:" + s and Quetes.info("pas:" + s).nom != "" and Quetes.goal().get("sur", "") != "")
 		for r: Dictionary in Quetes.step_needs(s):
 			check("etape %s : besoin %s lisible" % [s, r.id], r.tex != null and r.nom != "" and int(r.n) > 0)
@@ -3033,11 +3205,11 @@ func t_compagnons() -> void:
 	var sum := 0
 	for k in 9:
 		sum += Compagnons.care(p0, "k", 1)
-	check("trois calins comptent par jour", sum == 3 and int(p0.a) == 3)
-	Clock.day += 1
-	check("le lendemain, on recommence", Compagnons.care(p0, "k", 1) == 1 and int(p0.a) == 4)
+	check("trois calins comptent", sum == 3 and int(p0.a) == 3)
+	Clock.tour += 1
+	check("une demi-heure plus tard, on recommence", Compagnons.care(p0, "k", 1) == 1 and int(p0.a) == 4)
 	check("coeurs", Compagnons.hearts_of(0) == 0 and Compagnons.hearts_of(int(Db.betes.coeurs[0])) == 1 and Compagnons.hearts_of(9999) == 5)
-	Clock.day += 40
+	Clock.tour += 1920
 	check("oublie quarante jours, il aime toujours autant", int(Compagnons.today(p0).a) == 4)
 	check("gourmandise, gout, et non merci", Compagnons.eats("lapin", "carotte") == 2 and Compagnons.eats("lapin", "pomme") == 1 and Compagnons.eats("lapin", "hache") == 0 and Compagnons.eats("chaton", "rien") == 0)
 	for k: String in Db.betes.especes:
@@ -3074,7 +3246,7 @@ func t_ferme() -> void:
 	var w: Dictionary = Jeu.monde
 	w.poses = {"a": {"i": "poulailler", "x": 0.0, "z": 0.0, "r": 0.0}, "b": {"i": "bergerie", "x": 9.0, "z": 0.0, "r": 0.0}, "c": {"i": "ruche", "x": 20.0, "z": 0.0, "r": 0.0}, "d": {"i": "banc", "x": 5.0, "z": 5.0, "r": 0.0}}
 	w.fleurs = {}
-	Clock.day = 10
+	Clock.tour = 10
 	for id: String in Db.items:
 		if Ferme.is_home(id):
 			var f := Ferme.home_info(id)
@@ -3090,7 +3262,7 @@ func t_ferme() -> void:
 	check("complet", Ferme.room_left_in("a") == 0 and Ferme.welcome("a", 0, "Trois") != "" and Ferme.folk_of("a").size() == 2)
 	check("un banc n'est pas une ferme", Ferme.why_not("d") != "" and Ferme.species_of("d") == "")
 	check("un batiment habite ne se range pas, un vide oui", Ferme.why_stay("a") != "" and Ferme.why_stay("b") == "")
-	# nourrir : du blé d'abord, des graines ensuite, et jamais plus d'une fois par jour
+	# nourrir : du blé d'abord, des graines ensuite, et jamais deux fois de suite
 	Jeu.state.bag = []
 	check("rien a donner", Ferme.meal_for("poule") == "" and Ferme.feed("a").n == 0)
 	Jeu.add_item("graine_carotte", 5, true)
@@ -3098,6 +3270,7 @@ func t_ferme() -> void:
 	var got := Ferme.feed("a")
 	check("deux repas : le ble, puis une graine", got.n == 2 and got.objets == {"ble": 1, "graine_carotte": 1} and Ferme.hungry("a").is_empty())
 	check("deja nourries", Ferme.feed("a").n == 0 and Jeu.total("graine_carotte") == 4)
+	check("un repas tient quatre heures", Ferme.fed({"m": 10}, 17) and not Ferme.fed({"m": 10}, 18))
 	# pondre
 	var hen: Dictionary = Ferme.store()["a:0"]
 	hen["p"] = 0
@@ -3127,8 +3300,8 @@ func t_ferme() -> void:
 	var k := Ferme.hatch("e", r)
 	check("un poussin est ne", k == "e:1" and Ferme.store()[k].e == "poussin" and Jeu.total("oeuf") == 0 and Ferme.count("poule") == 4)
 	for d in 3:
-		Ferme.grow(Ferme.store()[k], Clock.day + 1 + d, 1)
-	check("trois jours plus tard, c'est une poule", Ferme.store()[k].e == "poule" and not Ferme.store()[k].has("b"))
+		Ferme.grow(Ferme.store()[k], Clock.tour + 1 + d, 1)
+	check("une heure et demie plus tard, c'est une poule", Ferme.store()[k].e == "poule" and not Ferme.store()[k].has("b"))
 	# moutons
 	Jeu.state.eclats = Jeu.threshold(11)
 	check("un mouton arrive, laine prete", Ferme.welcome("b", 0, "Nuage") == "" and Ferme.can_shear(Ferme.store()["b:0"]) and Ferme.fleece(Ferme.store()["b:0"]) == 1)
@@ -3345,13 +3518,13 @@ func t_grotte() -> void:
 	check("meme cristal, meme recolte", a == Cavernes.loot("cristaux:c0", 0) and Db.items.has(a[0]))
 	var seen := {}
 	for d in 60:
-		Clock.day = d
+		Clock.tour = d
 		for k in 7:
 			var l := Cavernes.loot("cristaux:c%d" % k, d % 2)
 			seen[l[0]] = int(seen.get(l[0], 0)) + int(l[1])
 	check("quartz, amethystes, et parfois un cristal de reve (%s)" % seen, seen.has("quartz") and seen.has("amethyste") and seen.has("cristal") and int(seen.cristal) < int(seen.quartz) / 2)
 	# l'écho
-	Clock.day = 12
+	Clock.tour = 12
 	var t0 := Cavernes.tune_of()
 	check("la chanson du passage : quatre notes, toujours la meme", t0.size() == 4 and t0 == Cavernes.tune_of())
 	check("celle du jour : cinq notes, et demain une autre", Cavernes.tune_of(12).size() == 5 and range(20).any(func(k: int) -> bool: return Cavernes.tune_of(12 + k) != Cavernes.tune_of(12)))
@@ -3918,7 +4091,7 @@ func t_salon() -> void:
 	check("des codes tous differents", seen.size() == 400)
 	check("ce que l'on tape est remis au propre", Salon.tidy_code("bc-d f gh") == "BCDFGH" and Salon.tidy_code("trop long pour un code").length() == Salon.LONG)
 	check("la porte ne dit pas le code", Salon.room("BCDFGH").length() == 40 and not Salon.room("BCDFGH").contains("BCD") and Salon.room("BCDFGH") != Salon.room("BCDFGJ"))
-	var was := [Jeu.state, Jeu.slot, Jeu.visite, Clock.day, Clock.hour]
+	var was := [Jeu.state, Jeu.slot, Jeu.visite, Clock.tour, Clock.beat]
 	Jeu.visite = {}
 	Jeu.slot = "_commune"
 	Jeu.state = Jeu.new_state()
@@ -3928,8 +4101,8 @@ func t_salon() -> void:
 	Jeu.state.reserve = {"bois": 12, "banc": 2}
 	Jeu.state.bag = [["pomme", 3]]
 	Jeu.state.songes = 321
-	Clock.day = 9
-	Clock.hour = 14.5
+	Clock.tour = 9
+	Clock.beat = 991235
 	var card := Salon.open_card()
 	check("celui qui cree est le chef", Salon.on() and Salon.boss() and not Salon.boss("quelqu'un"))
 	check("un nouveau venu peut tout faire", Salon.right_of("inconnu") == 3)
@@ -3948,7 +4121,7 @@ func t_salon() -> void:
 	Jeu.state.bag = [["poire", 1]]
 	Jeu.state.songes = 5
 	Salon.adopt(d)
-	check("la meme ile", int(Jeu.state.world.graine) == 77 and int(Jeu.state.reserve.get("bois", 0)) == 12 and int(Jeu.state.day) == 9)
+	check("la meme ile", int(Jeu.state.world.graine) == 77 and int(Jeu.state.reserve.get("bois", 0)) == 12 and int(Jeu.state.day) == 9 and int(Jeu.state.beat) == 991235)
 	check("ses affaires a elle", Jeu.state.name == "Zoé" and Jeu.state.bag == [["poire", 1]] and int(Jeu.state.songes) == 5)
 	check("elle n'est pas le chef", Salon.on() and String(Salon.card().id) == String(card.id) and Salon.card().chef == card.chef)
 	# le journal
@@ -3972,8 +4145,8 @@ func t_salon() -> void:
 	Jeu.state = was[0]
 	Jeu.slot = was[1]
 	Jeu.visite = was[2]
-	Clock.day = was[3]
-	Clock.hour = was[4]
+	Clock.tour = was[3]
+	Clock.beat = was[4]
 
 
 func t_bouton_action() -> void:
@@ -4149,14 +4322,10 @@ func t_cage() -> void:
 
 func t_affiche() -> void:
 	## Le panneau des événements compte juste.
-	Settings.set_v("clock_real", false)
 	check("ouvert, encore deux heures", Affiche.moment([0.0, 4.0], 2.0) == [true, 2.0])
 	check("a cheval sur minuit", Affiche.moment([20.0, 1.0], 0.5) == [true, 0.5] and Affiche.moment([20.0, 1.0], 19.0) == [false, 1.0])
 	check("ferme : dans neuf heures", Affiche.moment([8.0, 22.0], 23.0) == [false, 9.0])
-	check("une heure du jeu dure une minute", Affiche.wait_text(1.0) == "1 minute" and Affiche.wait_text(8.4) == "9 minutes")
-	Settings.set_v("clock_real", true)
-	check("a l'heure reelle, des vraies heures (%s)" % Affiche.wait_text(2.5), Affiche.wait_text(2.5) == "2 h 30" and Affiche.wait_text(3.0) == "3 h" and Affiche.wait_text(0.25) == "15 min")
-	Settings.set_v("clock_real", false)
+	check("de vraies heures (%s)" % Affiche.wait_text(2.5), Affiche.wait_text(2.5) == "2 h 30" and Affiche.wait_text(3.0) == "3 h" and Affiche.wait_text(0.25) == "15 minutes")
 	check("Noel est demain", Affiche.days_to("noel", {"year": 2026, "month": 12, "day": 24}) == 1)
 	check("puis dans presque un an", Affiche.days_to("noel", {"year": 2026, "month": 12, "day": 28}) == 362)
 	check("Halloween", Affiche.days_to("halloween", {"year": 2027, "month": 10, "day": 20}) == 5)
