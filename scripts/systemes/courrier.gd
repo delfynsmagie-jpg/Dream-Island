@@ -22,6 +22,10 @@ const CADEAUX := {
 	"basile": {"2": ["fibre", 8], "4": ["coquillage_nacre", 2], "6": ["coiffeuse", 1]}, "cumin": {"2": ["pain", 2], "4": ["graine_tomate", 4], "6": ["chaise_luxe", 1]},
 	"octave": {"2": ["coquillage_eventail", 2], "4": ["boite_musique", 1], "6": ["guitare", 1]}, "eglantine": {"2": ["graine_tournesol", 3], "4": ["bouquet", 1], "6": ["pousse_cerisier", 1]},
 	"pistache": {"2": ["pop_corn", 2], "4": ["distributeur_bonbons", 1], "6": ["flipper", 1]}, "tamaris": {"2": ["chocolat_chaud", 1], "4": ["plante_reve", 1], "6": ["horloge_murale", 1]},
+	# ceux d'en haut : leurs lettres descendent toutes seules
+	"celestine": {"2": ["coton_nuage", 4], "4": ["tissu", 3], "6": ["mobile_etoiles", 1]}, "aurore": {"2": ["plume_aurore", 2], "4": ["eclat_soleil", 3], "6": ["boite_musique", 1]},
+	"lyra": {"2": ["fil_lumiere", 2], "4": ["poussiere_etoile", 1], "6": ["telescope", 1]}, "cendre": {"2": ["eclat_soleil", 2], "4": ["brasero", 1], "6": ["cheminee", 1]},
+	"azur": {"2": ["goutte_arc", 2], "4": ["globe", 1], "6": ["service_the", 1]},
 }
 
 const LIFT := 1.42                   ## hauteur du logo, juste au-dessus de la boîte
