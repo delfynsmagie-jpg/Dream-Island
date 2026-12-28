@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.16 (Monde des Nuages et fin de l'histoire). Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.17 (tout en temps réel, demande du 28 décembre). Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -38,7 +38,9 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Île**
 - Île de 147 m sur 83 m, moitié plus grande que dans la 0.4 (8 340 m² de terre contre 5 500) : deux plaines à l'est et à l'ouest pour les magasins et les maisons. Les parties commencées avant reçoivent les nouvelles plaines sans rien perdre.
 - Relief, plages, rivière qui coule de marche en marche, cascade, bassin, falaises, mare, pont, ponton, belvédère, camp.
-- Cycle de 24 heures (temps du jeu ou heure réelle), quatre saisons de sept jours, sept temps (soleil, nuages, pluie, orage, brouillard, vent, neige) avec leurs sons.
+- Tout suit le téléphone (`scripts/core/clock.gd`) : heure, date, saison. Aucun autre temps, aucun réglage. Le jour commence à 5 h ; la date affichée change à minuit. Sept temps (soleil, nuages, pluie, orage, brouillard, vent, neige) avec leurs sons, qui changent au plus toutes les deux heures.
+- Le tour : toutes les trente minutes, à l'heure pile et à la demie, l'île se renouvelle (arbres, rochers, buissons, potager, ferme, grotte, nuages, rayons des magasins, services demandés, train). Au retour d'une absence, on rattrape au plus huit tours, sans annonces. Dormir offre un tour tout de suite ; l'heure ne bouge pas.
+- Ce qui suit le vrai jour : vitrines, idées du jour et de la semaine, cadeaux (un par personne), fêtes, visiteurs, lumière de minuit, étoiles d'or de la ville.
 - Vue toujours dégagée : un bâtiment qui cache le personnage s'ouvre d'un bloc (murets et plancher à la place des murs), les feuilles d'un arbre s'écartent une à une.
 
 **Construction (phase 3)**
@@ -57,7 +59,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - 20 histoires à suivre et des services du jour, sans date limite.
 
 **Villageois (phase 5)**
-- Dix villageois possibles, cinq places. Chaque semaine un visiteur plante sa tente pour deux jours : on lui parle, on lui rend un service, puis on décide s'il reste. S'il reste, on demande sa maison à la mairie et on choisit l'endroit ; il emménage quand les travaux sont finis.
+- Dix villageois possibles, cinq places. Chaque mercredi et chaque samedi, un visiteur plante sa tente jusqu'au suivant : on lui parle, on lui rend un service, puis on décide s'il reste. S'il reste, on demande sa maison à la mairie et on choisit l'endroit ; il emménage quand les travaux sont finis.
 - Un villageois peut repartir si le joueur le lui demande ; un autre pourra venir à sa place. Chacun a ses heures, ses habitudes, ses paroles et ses histoires.
 
 **Véhicules (phase 5)**
@@ -85,7 +87,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Grotte des échos (0.13)**
 - Entrée au pied de la falaise du nord (`Village.PLACES.grotte`, `Village.cave` pour les parties déjà commencées), niveau 12. Cinq salles et trois cachettes (`scripts/world/grotte.gd`, `scripts/world/grotte_walk.gd`, `scripts/systemes/cavernes.gd`) : vestibule, galerie des champignons, lac miroir, salle des cristaux, nid. Au-delà du vestibule, il faut la lampe d'explorateur, dont la recette s'apprend au premier essai.
 - Énigmes : éboulis et paroi fendue à la pioche, chanson de quatre notes à rejouer sur cinq cloches (puis une nouvelle chaque jour), trois prismes à tourner pour éclairer la porte de lune, raccourci qui ne s'ouvre que de l'intérieur, trois coffres qui rendent les morceaux de la fresque, œuf à réchauffer dont sort un dragonnet, à nommer soi-même.
-- Récoltes du jour : 23 cristaux (deux coups chacun), 27 champilunes, une seule larme de lune. Elles servent à quatre plats et douze objets ; quatre autres objets ne se trouvent que là.
+- Récoltes, à chaque tour : 23 cristaux (deux coups chacun), 27 champilunes, une seule larme de lune. Elles servent à quatre plats et douze objets ; quatre autres objets ne se trouvent que là.
 - La roche affichée et la carte des obstacles viennent du même calcul (`tools/art/grotte.py`) : on ne traverse pas ce que l'on voit, et tout ce qui se cueille est à portée (essai `t_grotte`).
 - À plusieurs : passages et coffres appartiennent à l'île (`Jeu.monde.grotte`), l'œuf et le plan à chaque joueur. L'hôte vérifie la salle, la distance et le droit de ramasser (`Cavernes.fair`, `Cavernes.beside`).
 
@@ -104,8 +106,8 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Progression (phase 5)**
 - Niveaux sans maximum : la courbe s'allonge (niveau 10 à 1 614 éclats, 20 à 7 286, 30 à 18 429), tout est débloqué au niveau 30, puis viennent des titres et des trophées (40, 50, 60, 80, 100). Une partie commencée avant garde son niveau et sa progression (`Jeu.lengthen`).
 - Trois quêtes de niveau à la fois, de 43 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
-- 70 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 22 chapitres de découverte (88 étapes). Une étape qui attend un niveau laisse passer les suivantes et annonce ce niveau (`Guide.CLES`).
-- Boutique, maison de couture (127 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : stock qui change chaque jour, prix fixes et affichés.
+- 70 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 22 chapitres de découverte (88 étapes). Une étape qui attend un niveau laisse passer les suivantes et annonce ce niveau (`Guide.CLES`). Une étape du soir laisse passer les autres tant qu'il est trop tôt (`Guide.hours_of`).
+- Boutique, maison de couture (127 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : vitrine qui change chaque jour, rayons remplis à chaque tour, prix fixes et affichés. La nuit, on sonne et le marchand ouvre (`main._ring`).
 - Musée à visiter : 31 poissons, 40 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
 - 368 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
@@ -126,7 +128,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Finitions (phase 7)**
 - Mode photo : 14 poses et gestes, 10 expressions, 8 filtres, 5 cadres, caméra libre. Album de 80 photos, copie vers le téléphone à l'endroit choisi.
 - 15 musiques originales : une par moment du jour, par saison, sous la pluie, dans les magasins, au musée, au café, pendant les fêtes, les courses et sur les îles rêvées. Gramophone et radio pour choisir l'air.
-- « Abattre l'arbre » : quand un arbre a donné ses trois bûches du jour, on peut le faire tomber. Il laisse des bûches, une pousse à replanter et une souche où s'asseoir.
+- « Abattre l'arbre » : quand un arbre a donné toutes ses bûches, on peut le faire tomber. Il laisse des bûches, une pousse à replanter et une souche où s'asseoir.
 - Réglages, Famille : multijoueur et messages écrits à fermer, avec un code à quatre chiffres.
 - Réglages, Partie : copier sa partie dans un fichier et la reprendre, sur le même téléphone ou un autre.
 - Réglages, Infos : aide, rapport technique à coller dans un message, vie privée, mentions légales et licences.
@@ -215,6 +217,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Sur le grand quai, « Pêcher » s'affichait partout, et au milieu la ligne traversait les planches (signalé le 28 décembre) | Corrigé dans la 0.17 : il faut de l'eau libre à moins de 1,4 m, rien au-dessus (quai, ponton, pont, paquebot) ; étape `quai` du parcours |
 | Falaises modelées en dents de scie, rives crénelées, cascades en lamelles | Refait dans la 0.14 (essais `t_relief`, `t_modeler`) |
 | Pointes de rocher devant la maison et rives pointues près d'un pont (capture du 28 décembre) | Corrigé dans la 0.14.1. Le pinceau ne pouvait pas toucher le sol collé à une maison ou à un pont : il y restait des bouts de falaise d'un ou deux points, que le nouveau dessin étirait en pics. `scripts/world/rabot.gd` les retire une fois par partie, puis à la fin de chaque geste ; le pinceau a maintenant le droit de ramener ces restes au niveau de la maison (essai `t_rabot` : 126 gestes au hasard, aucun pic, tout s'annule) |
 | Sans filet, un insecte posé sur un tronc cachait « Couper du bois » : l'arbre ne donnait rien (trouvé par l'essai « histoire ») | Corrigé dans la 0.14.1 : toutes les actions de l'arbre restent proposées à côté (`Insectes.extras`, étape `arbres` du parcours) |
@@ -308,6 +311,9 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Décision | Raison |
 |---|---|
+| Temps réel partout ; la nature a son propre rythme, le tour de trente minutes | Demande du 28 décembre : « je veux que le jeu soit tout le temps en temps réel ». S'il fallait attendre le lendemain pour chaque arbre, une quête de dix bûches durerait des jours |
+| La nuit, on sonne et le marchand ouvre | Beaucoup de joueurs jouent le soir : aucun magasin ne doit les bloquer |
+| Les essais règlent la montre du jeu sur un jour fixe (lundi 5 avril 2027) | Un essai donne le même résultat quel que soit le jour où on le lance |
 | Godot 4.7.2, rendu Compatibility (OpenGL ES 3) | Le plus large choix de téléphones, fabrication sans licence |
 | Déplacements sans moteur physique (`scripts/world/walk_map.gd`) | Même résultat sur le téléphone et sur un futur serveur |
 | Contenu en JSON (`data/`) | Ajouter un objet, une tenue ou un habitant sans toucher au code |
