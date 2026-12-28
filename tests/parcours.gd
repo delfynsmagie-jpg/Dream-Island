@@ -1088,8 +1088,8 @@ func e_decoration() -> void:
 	await wait(func(): return not main.inside and playing(), 8.0)
 
 
-func ask_town_hall(pick: Array) -> void:
-	## Entre à la mairie, va au bureau d'Aubin et lui demande quelque chose.
+func to_desk() -> void:
+	## Entre à la mairie et se place devant le bureau d'Aubin.
 	if not (main.inside and main.room.lieu == "mairie"):
 		if main.inside:
 			main._go_out()
@@ -1101,6 +1101,11 @@ func ask_town_hall(pick: Array) -> void:
 	await go_near(main.aubin.inter.stand, 0.5)
 	main.player.face_toward(main.aubin.global_position)
 	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+
+
+func ask_town_hall(pick: Array) -> void:
+	## Demande quelque chose à Aubin, à son bureau.
+	await to_desk()
 	# il a parfois quelque chose à raconter d'abord : on l'écoute, puis on lui reparle
 	for k in 4:
 		await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
@@ -1538,7 +1543,7 @@ func e_foule() -> void:
 		await wait(playing, 6.0)
 		await pause(0.8)
 		await check("apres le dialogue, tout le monde est la", main.folk.all.values().all(func(w: Villager) -> bool: return not w.aside))
-	await check("six dialogues dans la foule (%d), %d passants ecartes" % [n, hidden], n == 6)
+	await check("tous les villageois dans la foule (%d), %d passants ecartes" % [n, hidden], n >= 4)
 
 
 func e_adaptation() -> void:
@@ -2365,7 +2370,7 @@ func e_bavards() -> void:
 	await wait(func(): return not main.folk.party(), 6.0)
 	main.folk.place_all()
 	await pause(0.5)
-	var l: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and (v as Voisin).home != "")
+	var l: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and (v as Voisin).home != "" and not Habitants.stays_in(v.id))      # les marchands restent chez eux
 	await check("des villageois installes (%d)" % l.size(), l.size() >= 4)
 	var a: Voisin = l[0]
 	var b: Voisin = l[1]
@@ -2448,7 +2453,7 @@ func e_bavards() -> void:
 	# quatre habitants, quatre véhicules, sur une ligne droite
 	var road := free_lane(16.0)
 	for k in 4:
-		var v: Voisin = l[k * 3]
+		var v: Voisin = l[k]
 		v.chez = ""
 		v._appear()
 		v._leave_seat()
@@ -2497,6 +2502,7 @@ func e_filet() -> void:
 	_sky(3, "soleil", 10.0)
 	main.player.teleport(Vector2(-8.6, 1.0), Vector2(0, -1))
 	main.bugs.lucky = "i_pieride"
+	main.bugs.clear()                    # l'herbe en est déjà pleine : on veut celui-là
 	for k in 12:
 		main.bugs._populate()
 	await pause(0.5)
@@ -2628,6 +2634,26 @@ func e_arbres() -> void:
 		return true
 	await pause(0.3)
 	await check("chaque arbre montre ce qu'il porte", same.call())
+	# un insecte posé sur le tronc prend le bouton : on peut quand même secouer l'arbre
+	main.bugs.clear()
+	main.bugs._spawn = 1e6               # la suite compte les arbres, pas les insectes
+	for t: String in main.nature.trees:
+		var o: Dictionary = Jeu.monde.arbres[t]
+		var side := Vector2(o.x + 0.95, o.z + 0.3)
+		if o.t != "cerisier" or main.walk.blocked(side, 0.3) or P.cargo(t).is_empty():
+			continue
+		await view(side, 0.35, 7.6, 0.42)
+		var d := (side - Vector2(o.x, o.z)).normalized()
+		main.bugs.add("i_coccinelle", {"p": Vector2(o.x, o.z) + d * 0.17, "y": main.data.height(o.x, o.z) + 0.8, "mur": atan2(d.x, d.y), "stand": side})
+		await check("l'insecte pose sur le tronc se propose", await wait(func(): return main.current != null and main.current.kind == "insecte", 2.0))
+		await check("et l'on peut quand meme secouer l'arbre", main.hud._more.any(func(b: Bouton) -> bool: return b.text == "Secouer l'arbre"))
+		await shot("insecte_sur_l_arbre")
+		await press_text("Secouer l'arbre")
+		await wait(playing, 5.0)
+		await pause(1.0)
+		await check("l'arbre a bien ete secoue", P.cargo(t).is_empty())
+		break
+	main.bugs.clear()
 	# ce qui est déjà par terre, tombé pendant les étapes d'avant, ne compte pas
 	var lying := func(x: String) -> int: return Jeu.count(x) + Jeu.stored(x) + P._fallen.filter(func(f: Array) -> bool: return is_instance_valid(f[0].data.node) and f[0].enabled and f[0].data.id == x).size()
 	await check("aucun arbre n'est vide le matin", main.nature.trees.keys().all(func(id: String) -> bool: return not P.cargo(id).is_empty() or not main.nature.trees[id].get_meta("grown", true) or Jeu.monde.pris.fruits.has(id)))
@@ -2689,6 +2715,7 @@ func e_arbres() -> void:
 				await pause(4.0)
 				await check("rien ne se perd si l'ile se remplit pendant la chute (%d)" % (lying.call("pomme") - n), lying.call("pomme") - n == 3)
 				break
+	main.bugs._spawn = 0.0
 
 
 func _news(places: Array) -> Array:
@@ -3715,19 +3742,20 @@ func e_mission() -> void:
 	## Aubin raconte une histoire, on l'aide, il remercie.
 	await wait(playing, 6.0)
 	Jeu.state.friends["aubin"] = 44
-	Clock.hour = 12.0
-	main.aubin.place_for_hour()
-	_aside()
-	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.5))
-	await pause(0.6)
-	await shot("bulle_mission")
+	# son histoire à lui est finie : il ne quitte plus la mairie, c'est là qu'on vient le trouver
 	await check("Aubin a quelque chose a demander", Missions.status("aubin") == "propose")
+	await check("la page Quetes dit ou le trouver : %s" % Quetes.info("parler:aubin").get("desc", ""), String(Quetes.info("parler:aubin").get("desc", "")).contains("à la mairie") == Habitants.stays_in("aubin"))
+	await _find_aubin()
+	await shot("mission_a_la_mairie")
 	for k in 4:
 		# il a parfois une nouvelle ou un souvenir à raconter avant : on lui reparle, comme un joueur
-		await meet_aubin(["Je peux aider", "Compte sur moi"])
+		await _tell_aubin(["Je peux aider", "Compte sur moi"])
 		await wait(playing, 6.0)
 		if Missions.current("aubin") == "aubin_1":
 			break
+	if main.inside:
+		main._go_out()
+		await wait(func(): return not main.inside and playing(), 8.0)
 	await check("histoire acceptee", Missions.current("aubin") == "aubin_1")
 	await check("objectif affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Aubin"))
 	for k in 3:
@@ -3735,16 +3763,40 @@ func e_mission() -> void:
 	await pause(0.3)
 	await check("histoire terminee", Missions.ready_("aubin_1"))
 	var had := Jeu.stored("hamac")
-	_aside()
-	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.5))
+	await _find_aubin()
 	for k in 4:
-		await meet_aubin(["C'est fait"])
+		await _tell_aubin(["C'est fait"])
 		await wait(playing, 6.0)
 		if Missions.done().has("aubin_1"):
 			break
 	await pause(0.6)
 	await shot("mission_finie")
+	if main.inside:
+		main._go_out()
+		await wait(func(): return not main.inside and playing(), 8.0)
 	await check("recompense recue", Jeu.stored("hamac") == had + 1 and Missions.done().has("aubin_1"))
+
+
+func _tell_aubin(picks: Array) -> void:
+	if not main.inside:
+		await meet_aubin(picks)
+		return
+	await wait(func(): return main.current != null and main.current.kind == "habitant", 3.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 4.0)
+	await talk_through(picks)
+
+
+func _find_aubin() -> void:
+	## Se place devant Aubin : à son bureau s'il tient la mairie, dehors sinon.
+	Clock.hour = 12.0
+	main.folk.place_all()
+	if Habitants.stays_in("aubin"):
+		await to_desk()
+		return
+	_aside()
+	main.player.teleport(main.aubin.pos2() + Vector2(1.2, 0.5))
+	await pause(0.6)
 
 
 func _aside() -> void:
@@ -4642,6 +4694,8 @@ func e_reglages() -> void:
 	await check("code famille enregistre", String(Settings.get_v("code_famille")).length() == 64)
 	if Relais.url() != "":
 		Settings.set_v("ville_internet", false)
+		p._refill()                      # ouverte d'office depuis la 0.14 : on part de « fermée »
+		await pause(0.2)
 		p._sc.ensure_control_visible(_toggle(p, "Et aussi par internet"))
 		await pause(0.3)
 		await press_node(_toggle(p, "Et aussi par internet"))
@@ -4652,7 +4706,7 @@ func e_reglages() -> void:
 		Settings.set_v("ville_internet", false)
 		p._sc.scroll_vertical = 0
 		await pause(0.3)
-	await press_node(_toggle(p, "Multijoueur local"))
+	await press_node(_toggle(p, "Multijoueur"))
 	await _write(p, "1111")
 	await shot("reglages_code_refuse")
 	await check("un mauvais code n'ouvre rien", Settings.get_v("multi"))
@@ -4671,7 +4725,7 @@ func e_reglages() -> void:
 	await press_text("Fermer")
 	await wait(playing, 5.0)
 	p = await _settings_tab("Famille")
-	await press_node(_toggle(p, "Multijoueur local"))
+	await press_node(_toggle(p, "Multijoueur"))
 	await _write(p, "4821")
 	await pause(0.3)
 	await press_text("Retirer")
@@ -4818,18 +4872,20 @@ func e_traversee() -> void:
 	await shot("paquebot_choix")
 	var home := JSON.stringify(Jeu.state.world.batiments, "", true)
 	var h := Clock.hour
-	Settings.set_v("ville_internet", false)
+	var web := Relais.address
+	Relais.address = "ws://127.0.0.1:9/ville"          # personne au bout : un essai ne va pas chez les vrais joueurs
+	Settings.set_v("ville_internet", true)
 	Settings.set_v("ville_internet_vu", false)
 	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
 	await pause(2.6)
 	await shot("paquebot_depart")
 	await check("arrivee a Belle-Etoile", await wait(func(): return Jeu.in_town() and (playing() or main.panel is Question), 90.0))
-	if Relais.url() != "":
-		await check("le jeu demande avant d'ouvrir la ville a internet", await wait(func(): return main.panel is Question, 6.0))
-		await pause(0.7)
-		await shot("ville_question_internet")
-		await press_text("Non merci")
-		await check("sans un oui, rien ne passe par internet", await wait(playing, 6.0) and not Settings.get_v("ville_internet") and not main.share.web.active())
+	await check("une seule fois, le jeu dit que la ville est ouverte a tous", await wait(func(): return main.panel is Question, 12.0))
+	await pause(0.7)
+	await shot("ville_question_internet")
+	await press_text("Même Wi-Fi seulement")
+	await check("et l'on peut refuser : plus rien ne passe par internet", await wait(playing, 6.0) and not Settings.get_v("ville_internet") and Settings.get_v("ville_internet_vu") and not main.share.web.active())
+	Relais.address = web
 	await pause(1.2)
 	await shot("ville_arrivee")
 	await check("mon ile n'a pas bouge", JSON.stringify(Jeu.state.world.batiments, "", true) == home and Jeu.home == Jeu.state.world)

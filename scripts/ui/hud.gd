@@ -3,6 +3,7 @@ extends Control
 ## Interface de jeu : joystick flottant, action, menu, heure, messages. Tout s'efface pendant les dialogues.
 
 signal action_pressed
+signal action_touched                ## le doigt se pose sur le grand bouton
 signal ride_pressed(id: String)
 signal second_pressed(kind: String)
 signal open_build
@@ -82,6 +83,7 @@ func _ready() -> void:
 	add_child(_joy)
 	_act = Bouton.disc("main", 136, Style.CORAIL, Color.WHITE)
 	_act.pressed.connect(func() -> void: action_pressed.emit())
+	_act.touched.connect(func() -> void: action_touched.emit())
 	_act.silent = true
 	add_child(_act)
 	_act_label = PanelContainer.new()

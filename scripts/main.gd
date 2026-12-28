@@ -77,6 +77,8 @@ var news: Annonce
 var dlg := Dialogue.new()
 var talk_with: Villager
 var current: Interactable
+var _aimed: Interactable             ## ce que proposait le bouton quand le doigt s'est posé
+var _offered := [null, 0]            ## l'action d'avant, et l'instant où elle a changé (ms)
 var pending: Interactable
 var panel: Control
 var build_ms := {}
@@ -422,6 +424,7 @@ func _build_ui() -> void:
 	layer.add_child(tags)
 	layer.move_child(tags, 0)            # sous les boutons et les fenêtres
 	hud.action_pressed.connect(_on_action)
+	hud.action_touched.connect(_aim)
 	hud.jump_pressed.connect(_on_jump)
 	hud.emote.connect(_on_emote)
 	hud.open_bag.connect(func() -> void: _open_bag())
@@ -1026,9 +1029,11 @@ func _find_interaction() -> void:
 	if player.sitting:
 		i = _stand_interaction()
 	elif not _busy:
-		i = _spots().best(player.global_position, player.dir)
+		i = _spots().best(player.global_position, player.dir, current)
 		if i == null and current and current.enabled and current.kind == "habitant" and Vector2(current.pos.x, current.pos.z).distance_to(player.pos2()) < current.radius + 0.9:
 			i = current                  # il marche : « Parler » ne s'efface pas sous le doigt au moment où on le touche
+	if i != current:
+		_offered = [current, Time.get_ticks_msec()]
 	if i != current or (i and i.kind == "habitant"):
 		current = i
 		if i:
@@ -1040,6 +1045,11 @@ func _find_interaction() -> void:
 			if load.is_empty():
 				hud.say_empty()
 		else:
+			hud.set_action(i)
+	elif i and i.kind == "insecte":
+		var more := _extras(i)           # l'arbre où il s'est posé est arrivé à portée de main, ou n'y est plus
+		if more != i.extra:
+			i.extra = more
 			hud.set_action(i)
 
 
@@ -1396,10 +1406,22 @@ func _on_arrived() -> void:
 		_hide_marker()
 
 
+func _aim() -> void:
+	## Le doigt vise ce que l'œil a vu : si le bouton vient de changer à l'instant (un habitant qui s'éloigne devant une porte),
+	## c'est l'action d'avant que l'on voulait.
+	_aimed = _offered[0] if _offered[0] != null and Time.get_ticks_msec() - int(_offered[1]) < 260 else current
+
+
 func _on_action() -> void:
-	if mode == Mode.JEU and not _busy and current:
+	if mode != Mode.JEU or _busy:
+		return
+	var i := _aimed
+	_aimed = null
+	if i == null or not i.enabled or player.sitting or Vector2(i.pos.x, i.pos.z).distance_to(player.pos2()) > i.radius + 0.9:
+		i = current
+	if i:
 		pending = null
-		_act(current)
+		_act(i)
 
 
 func _act(i: Interactable) -> void:
