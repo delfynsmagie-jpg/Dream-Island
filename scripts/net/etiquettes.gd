@@ -1,8 +1,10 @@
 class_name Etiquettes
 extends Control
-## Prénoms et bulles de texte au-dessus des amis, dessinés à plat pour rester lisibles de loin.
+## Prénoms et bulles de texte au-dessus des amis et des habitants, dessinés à plat pour rester lisibles de loin.
 
 const REACH := 30.0
+const CLOSE := 5.6                   ## à cette distance, le nom d'un habitant s'affiche tout seul
+const NAMES := 5                     ## noms d'habitants lisibles à la fois, les plus proches d'abord
 const MOST := 3                      ## conversations d'habitants lisibles à la fois : au-delà, on ne lit plus rien
 const LIFT := 190.0                  ## de combien une bulle peut monter pour laisser les autres lisibles
 
@@ -12,6 +14,8 @@ var mine := ""                       ## mon dernier message
 var mine_left := 0.0
 var _placed: Array[Rect2] = []       ## ce qui est déjà pris à l'écran, pendant que l'on dessine
 var _todo: Array = []                ## bulles à dessiner : [cadre, tête de celui qui parle, texte, opacité, taille des lettres]
+var named := []                      ## habitants dont le nom est affiché en ce moment (pour les essais)
+var _near := {}                      ## habitant -> 0 à 1 : son nom apparaît et s'efface en douceur
 var _kept := {}                      ## habitants dont on montre les mots : ils les gardent jusqu'à la fin de leur phrase
 
 
@@ -27,9 +31,29 @@ func say(t: String) -> void:
 
 func _process(delta: float) -> void:
 	mine_left = maxf(0.0, mine_left - delta)
-	visible = share != null and (share.role != "" or _chatter()) and main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open()
+	_look_around(delta)
+	visible = share != null and (share.role != "" or _chatter() or not _near.is_empty()) and main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open()
 	if visible:
 		queue_redraw()
+
+
+func _look_around(delta: float) -> void:
+	## Qui est assez près pour que l'on lise son nom ? Pendant un dialogue, la bulle le dit déjà.
+	var l: Array = []
+	if main.folk != null and main.player != null and main.mode == Main.Mode.JEU:
+		var at := main.player.global_position
+		for v: Villager in main.folk.all.values():
+			if v.is_visible_in_tree() and not v.aside and v != main.talk_with and v.global_position.distance_to(at) < CLOSE:
+				l.append([v.global_position.distance_to(at), v.id])
+		l.sort()
+	named = l.slice(0, NAMES).map(func(x: Array) -> String: return x[1])
+	for w: String in named:
+		_near[w] = minf(1.0, float(_near.get(w, 0.0)) + delta * 5.0)
+	for w: String in _near.keys():
+		if not w in named:
+			_near[w] = float(_near[w]) - delta * 4.0
+			if _near[w] <= 0.0:
+				_near.erase(w)
 
 
 func _chatter() -> bool:
@@ -43,6 +67,7 @@ func _draw() -> void:
 	if share.role != "":
 		_draw_friends(cam)
 	_draw_folk(cam)
+	_draw_names(cam)
 	# les pointes d'abord : celle d'une bulle montée passe derrière les autres et désigne toujours celui qui parle
 	for b: Array in _todo:
 		var r: Rect2 = b[0]
@@ -68,6 +93,32 @@ func _draw_folk(cam: Camera3D) -> void:
 			break
 		if _bubble(cam, v.global_position + Vector3(0, 0.12, 0), v.words, v.words_left, false):
 			_kept[v.id] = v.words
+
+
+func _draw_names(cam: Camera3D) -> void:
+	## Le nom de chaque habitant tout proche, au-dessus de sa tête. Celui qui parle a déjà sa bulle.
+	var order := _near.keys().filter(func(w: String) -> bool: return main.folk.all.has(w) and not _kept.has(w))
+	order.sort_custom(func(a: String, b: String) -> bool: return named.find(a) < named.find(b) if a in named and b in named else a in named)
+	for w: String in order:
+		var v: Villager = main.folk.all[w]
+		if not v.is_visible_in_tree():
+			continue
+		var head := v.global_position + Vector3(0, 1.30 * v.rig.scale.y, 0)
+		if cam.is_position_behind(head):
+			continue
+		var p := cam.unproject_position(head)
+		if v.bubble.visible:
+			p.y = minf(p.y, cam.unproject_position(v.bubble.global_position + Vector3(0, 0.16, 0)).y)      # au-dessus de sa petite icône
+		var fs := Style.ts(23)
+		var t: String = Db.habitants[w].nom
+		var wide := Style.F_FORT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
+		var r := stack(Rect2(p + Vector2(-wide * 0.5, -fs * 1.6), Vector2(wide, fs * 1.6)), _placed, 88.0)
+		if r.size == Vector2.ZERO or not Rect2(Vector2.ZERO, size).intersects(r):
+			continue
+		_placed.append(r.grow(3.0))
+		var k: float = _near[w]
+		draw_style_box(Style.box(Color(Style.CREME, 0.94 * k), 15, 0, 5 if k > 0.9 else 0), r)
+		draw_string(Style.F_FORT, Vector2(r.position.x + 14.0, r.end.y - fs * 0.47), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Style.NUIT, k))
 
 
 func _draw_friends(cam: Camera3D) -> void:

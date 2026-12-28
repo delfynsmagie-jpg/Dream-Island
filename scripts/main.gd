@@ -184,6 +184,7 @@ func _build() -> void:
 	world.add_child(outside)
 	outside.setup(walk, inter, lights)
 	outside.viewer = player
+	batiments.mates = func() -> Array: return outside.shapes_of("boite_lettres")
 	spots = Taches.new()
 	add_child(spots)
 	spots.setup(self)
@@ -322,16 +323,16 @@ func load_island() -> void:
 	stage = "objets"
 	await outside.load_store(Jeu.monde.poses)
 	step.call(0.6)
-	outside.reserved = reserved_spots()
+	outside.reserved = batiments.reserved()
 	if not Jeu.away() and not Jeu.monde.has("ports"):
 		harbours_news(Village.harbours(self))
-		outside.reserved = reserved_spots()
+		outside.reserved = batiments.reserved()
 	if not Jeu.away() and not Jeu.creative() and Village.cave(self):
-		outside.reserved = reserved_spots()
+		outside.reserved = batiments.reserved()
 	if not Jeu.away() and not Jeu.creative():
 		var added := Village.complete(self)
 		if added > 0:
-			outside.reserved = reserved_spots()
+			outside.reserved = batiments.reserved()
 			if Jeu.state.started and Jeu.flag("rencontre_aubin"):
 				Courrier.deliver("aubin", "Le village est ouvert !", Courrier.fill("{nom},\n\nTous les magasins sont là : tu n'as plus à les construire. Chacun a son enseigne, tu ne peux pas te tromper.\n\nMon bureau est à la mairie, tout près de chez toi. C'est là que l'on demande à agrandir sa maison, ou à en bâtir une pour un villageois. Passe me voir, de 7 h à 22 h.\n\nPour savoir quoi faire, touche la ligne des quêtes, en haut à gauche. Les maisons se déplacent en mode construction ; les magasins, eux, restent le long des rues.\n\nAubin"))
 		match String(Jeu.monde.get("a_faire", "")):
@@ -341,10 +342,17 @@ func load_island() -> void:
 				if tidied < 0:               # impossible sans rien enfermer : l'île d'avant, avec ses allées
 					await load_island()
 					return
-				outside.reserved = reserved_spots()
+				outside.reserved = batiments.reserved()
 			"relier":
 				Jeu.monde.erase("a_faire")
 				Village.relier(self)
+	if not Jeu.away():
+		if Jeu.monde.has("libre"):
+			for id: String in Jeu.monde.batiments:
+				if Jeu.monde.batiments[id].b == "maison" and not Jeu.monde.poses.values().any(func(o: Dictionary) -> bool: return o.i == "boite_lettres"):
+					outside.put(Monde.boite(Jeu.monde))
+					break
+		Village.count_common(Jeu.monde)
 	for s in systems:
 		stage = "charge " + s.get_script().get_global_name()
 		await s.load_world()
@@ -1168,9 +1176,7 @@ func _update_ambience(now: bool) -> void:
 		return
 	var p := player.pos2()
 	var c := world.eaux.nearest_fall(p)
-	# une île rêvée n'a pas de feu de camp
-	var camp: Dictionary = data.layout.get("camp", {"x": 999.0, "z": 999.0})
-	var fire := Vector2(camp.x, camp.z).distance_to(p)
+	var fire := outside.closest("feu", p).distance_to(p)
 	var river := 0.0
 	for a in 8:
 		for d in [2.5, 6.0]:
@@ -1304,6 +1310,11 @@ func _on_tap(screen: Vector2) -> void:
 			return
 	var tol := 58.0 * get_viewport().get_visible_rect().size.y / 720.0
 	var i := _spots().pick(cam.cam, screen, g, tol)
+	if int(Settings.get_v("control")) == 1:
+		# à la manette, le doigt ne déplace jamais le personnage : il agit seulement sur ce qui est déjà à portée de main
+		if i and i.enabled and not player.sitting and _in_reach(i):
+			_act(i)
+		return
 	if player.sitting:
 		_stand_up()
 	if i:
@@ -1317,6 +1328,11 @@ func _on_tap(screen: Vector2) -> void:
 			_show_marker(g)
 		else:
 			_hide_marker()
+
+
+func _in_reach(i: Interactable) -> bool:
+	var p := Vector2(i.pos.x, i.pos.z)
+	return player.pos2().distance_to(p) < i.radius + 0.35 and absf(i.pos.y - player.global_position.y) < 2.2
 
 
 func _go_pending() -> void:
@@ -2792,7 +2808,10 @@ func _tutorial_step() -> void:
 				_tutorial = 2
 		2:
 			if absf(cam.yaw - _tuto_yaw) > 0.35:
-				hud.hint("Tu peux aussi toucher un endroit ou un objet : %s y va tout seul" % Jeu.state.name, 6.0)
+				if int(Settings.get_v("control")) != 1:
+					hud.hint("Tu peux aussi toucher un endroit ou un objet : %s y va tout seul" % Jeu.state.name, 6.0)
+				else:
+					hud.hint("Tout près de quelque chose ? Le gros bouton de droite dit ce que tu peux faire", 6.0)
 				_tutorial = -1
 				Jeu.set_flag("tutoriel")
 

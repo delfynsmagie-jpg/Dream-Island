@@ -391,11 +391,6 @@ static func place(id: String, main: Main) -> Vector2:
 			if where.begins_with("ferme:"):
 				var l := Guide.farms(where.trim_prefix("ferme:"))
 				return Vector2(l[0].x, l[0].z) if not l.is_empty() else Vector2.INF
-			if k.begins_with("voir_"):
-				# le commerçant se promène peut-être : on le montre, lui, plutôt que sa porte
-				var v: Villager = main.folk.all.get(Habitants.keeper(where))
-				if v is Voisin and v.visible and not (v as Voisin).away and v.global_position.x < 300.0:
-					return v.pos2()
 			return main.batiments.threshold(where)
 	return Vector2.INF
 

@@ -181,7 +181,9 @@ func _furniture() -> void:
 		it["valeur"] = 0 if it.has("exclu") else maxi(1, int(it.prix) / 4)     # une pièce unique ne se vend pas
 		if not it.has("mesh"):
 			it["mesh"] = id
-		if it.glb not in ["decors", "interieur"]:
+		if String(it.glb).begins_with("@"):
+			it["glb"] = String(it.glb).trim_prefix("@")      # modèle rangé ailleurs que chez les meubles
+		elif it.glb not in ["decors", "interieur"]:
 			it["glb"] = "meubles_" + String(it.glb)
 		items[id] = it
 

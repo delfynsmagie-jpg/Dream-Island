@@ -13,7 +13,7 @@ signal stat_changed(key: String, value: int)
 
 const PATH := "user://partie.json"
 const BACKUP := "user://partie.bak"
-const VERSION := 7
+const VERSION := 8
 const BAG_SIZE := 24
 const STACK := 99
 const LEVEL_ALL := 30                ## à ce niveau, tout est débloqué. Il n'y a pas de dernier niveau : la suite est sans fin
@@ -398,6 +398,8 @@ func _migrate(d: Dictionary) -> Dictionary:
 		d.world["plan"] = Village.PLAN if d.world.has("creatif") else 1      # 0.9.1 : les rues du village (voir Village.ranger)
 	if int(d.get("version", 1)) < 7:
 		d.eclats = lengthen(int(d.eclats))      # 0.10 : les niveaux sont plus longs, chacun garde le sien
+	if int(d.get("version", 1)) < 8 and d.get("started", false):
+		Monde.liberer(d.world)           # 0.14 : le camp et la boîte aux lettres se déplacent
 	d.version = VERSION
 	return d
 

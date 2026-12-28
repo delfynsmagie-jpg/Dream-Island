@@ -90,7 +90,7 @@ func _fill() -> void:
 			_slider("Ambiance", "vol_amb")
 			_slider("Bruitages et voix", "vol_sfx")
 		2:
-			_choice("Déplacement", "control", ["Les deux", "Joystick", "Toucher"], [0, 1, 2], "« Toucher » : appuie sur le sol pour y aller.")
+			_choice("Déplacement", "control", ["Manette", "Les deux", "Toucher"], [1, 0, 2], "« Manette » : seul le rond fait marcher. « Toucher » : on appuie sur le sol pour y aller.")
 			_slider("Vitesse de la caméra", "cam_speed", 0.4, 2.0)
 			_switch("Inverser la caméra (haut / bas)", "cam_invert")
 			_switch("Mode gaucher", "left_handed")

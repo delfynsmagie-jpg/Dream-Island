@@ -14,6 +14,7 @@ var inter: Interactions
 var lights: Lumieres
 var viewer: Node3D                   ## le joueur : un bâtiment s'efface quand il le cache
 var nodes := {}                      ## numéro -> {node, mat, at, size, fade, …}
+var mates := Callable()              ## obstacles qui suivent la maison (sa boîte aux lettres)
 var tents := {}                      ## tentes des visiteurs : habitant -> {…}
 var door := Vector2.ZERO             ## seuil de la maison du joueur
 var facing := Vector2(0, 1)          ## vers où regarde sa porte
@@ -239,13 +240,6 @@ func _house(_id: String, _o: Dictionary, r: Dictionary, c: Vector2, yaw: float) 
 	lights.put("maison_etoile", root.global_transform * Vector3(ln[0], ln[1] - 0.1, ln[2]), Color("#ffd27a"), 1.5, 6.5)
 	r.lights.append("maison_etoile")
 	root.add_child(_smoke(Vector3(pts.fumee[0], pts.fumee[1], pts.fumee[2])))
-	# boîte aux lettres
-	var mb := local2(c, yaw, 2.35, 3.55)
-	var box := _mesh(root, "maison", "boite_lettres", Modeles.objet({"teinte_a": Color("#f08a7a")}))
-	box.position = root.global_transform.affine_inverse() * world.ground_pos(mb.x, mb.y)
-	box.rotation.y = -0.35
-	r.shapes.append(walk.add_circle(mb.x, mb.y, 0.20))
-	r.acts.append(inter.add(Interactable.make("lettre", world.ground_pos(mb.x, mb.y), 1.15, "Courrier", "lettre", {}, 1)))
 
 
 func _kiosk(r: Dictionary, c: Vector2, yaw: float, y: float) -> void:
@@ -500,6 +494,9 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 	var ign := {}
 	for k in nodes.get(ignore, {}).get("shapes", []):
 		ign[k] = true
+	if b == "maison" and mates.is_valid():
+		for k in mates.call():
+			ign[k] = true                    # sa boîte aux lettres suivra : elle ne gêne pas sa propre maison
 	if walk.hit(c, hf + Vector2(0.25, 0.25), yaw, ign) != WalkMap.NONE:
 		return "Un arbre, un objet ou un bâtiment gêne"
 	if walk.hit(d, Vector2(0.55, 0.55), yaw, ign) != WalkMap.NONE:

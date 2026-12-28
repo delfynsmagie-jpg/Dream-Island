@@ -238,6 +238,11 @@ static func sellable(id: String) -> bool:
 	return Db.items.has(id) and Db.items[id].type not in ["outil", "amelioration"] and int(Db.items[id].valeur) > 0
 
 
+static func spare(id: String) -> int:
+	## Combien on peut en vendre : les meubles du village rangés dans la réserve appartiennent au village.
+	return maxi(0, Jeu.total(id) - (Village.lent(Jeu.home, id) if Db.items[id].type == "meuble" else 0))
+
+
 static func offer(id: String, shop: String) -> int:
 	## Ce que l'on reçoit pour un exemplaire dans cette boutique.
 	var it: Dictionary = Db.items[id]
@@ -312,7 +317,7 @@ static func sell(shop: String, id: String, n: int) -> int:
 	## Vend depuis le sac puis la réserve. Renvoie les songes gagnés.
 	if not sellable(id) or n <= 0:
 		return 0
-	var k := mini(n, Jeu.total(id))
+	var k := mini(n, spare(id))
 	var gain := offer(id, shop) * k
 	if k <= 0 or not Jeu.use(id, k):
 		return 0

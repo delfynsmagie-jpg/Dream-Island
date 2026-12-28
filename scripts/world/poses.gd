@@ -9,7 +9,7 @@ const MAX_ROOM := 120
 const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
 	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
-	"trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "dessin": ["Choisir le dessin", "palette", 1],
+	"lettre": ["Courrier", "lettre", 1], "trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "dessin": ["Choisir le dessin", "palette", 1],
 }
 
 static var _mat: ShaderMaterial
@@ -141,6 +141,9 @@ func transform_of(p: Dictionary) -> Transform3D:
 		return Transform3D(Basis(Vector3.UP, yaw), Vector3(c.x, transform_of(under).origin.y + float(Db.items[under.i].get("surface", h)), c.y))
 	var y := walk.data.height(c.x, c.y)
 	var b := Basis(Vector3.UP, yaw)
+	var deck := walk.floor_at(c.x, c.y)
+	if deck > y:
+		return Transform3D(b, Vector3(c.x, deck + h + _lift(p, it) + (0.015 if it.get("plat", false) else 0.0), c.y))
 	if it.has("rang"):
 		# les clôtures suivent la pente
 		var a := local2(c, yaw, -0.5 * float(it.rang), 0.0)
@@ -418,6 +421,25 @@ func shape_ids(id: String) -> Dictionary:
 	return d
 
 
+func shapes_of(item: String) -> Array:
+	## Obstacles de tous les exemplaires de cet objet.
+	var out := []
+	for id: String in store:
+		if store[id].i == item:
+			out.append_array(_shapes.get(id, []))
+	return out
+
+
+func closest(item: String, p: Vector2) -> Vector2:
+	## Exemplaire allumé le plus proche de cet objet ; très loin s'il n'y en a pas.
+	var best := Vector2(9999, 9999)
+	for id: String in store:
+		var o: Dictionary = store[id]
+		if o.i == item and not o.get("off", false) and p.distance_squared_to(Vector2(o.x, o.z)) < p.distance_squared_to(best):
+			best = Vector2(o.x, o.z)
+	return best
+
+
 func passengers(id: String) -> Array:
 	## Petits objets posés sur un meuble.
 	return store.keys().filter(func(k): return store[k].get("s", "") == id)
@@ -549,14 +571,22 @@ func _check_ground(it: Dictionary, c: Vector2, yaw: float, hf: Vector2) -> Strin
 	var lo := INF
 	var hi := -INF
 	var e := hf.max(Vector2(0.12, 0.12))
+	var decks := 0
 	for k in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 		var q := local2(c, yaw, e.x * k.x, e.y * k.y)
-		var no := walk.data.unfit(q.x, q.y, 0.10)
-		if no != "" or walk.floor_at(q.x, q.y) > -100.0:
-			return no if no != "" else "Il faut un sol bien sec"
 		var y := walk.data.height(q.x, q.y)
+		var deck := walk.floor_at(q.x, q.y)
+		if deck > y:
+			decks += 1                   # un quai, un pont, un plancher : on peut y poser ses affaires aussi
+			y = deck
+		else:
+			var no := walk.data.unfit(q.x, q.y, 0.10, not it.has("parcelle") and not it.has("ferme"))
+			if no != "":
+				return no
 		lo = minf(lo, y)
 		hi = maxf(hi, y)
+	if decks > 0 and (decks < 5 or it.has("parcelle") or it.has("ferme") or hi - lo > 0.25):
+		return "Il faut que tout l'objet tienne sur le plancher" if not it.has("parcelle") and not it.has("ferme") else "Il faut de la vraie terre"
 	if it.has("parcelle") and walk.data.zone(c.x, c.y) == IslandData.Zone.CHEMIN:
 		return "C'est un chemin"
 	if it.has("parcelle"):
@@ -564,7 +594,7 @@ func _check_ground(it: Dictionary, c: Vector2, yaw: float, hf: Vector2) -> Strin
 		var mid := walk.data.height(c.x, c.y)
 		if absf(mid - (lo + hi) * 0.5) > 0.12 + hf.length() * 0.02 or hi - lo > 0.16 * hf.length() + 0.14:
 			return "Il faut un sol bien plat"
-	if hi - lo > (0.95 if it.has("rang") else 0.42 + hf.length() * 0.10):
+	if hi - lo > (1.05 if it.has("rang") else 0.55 + hf.length() * 0.12):
 		return "Le sol penche trop"
 	return ""
 

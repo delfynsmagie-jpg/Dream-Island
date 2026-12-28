@@ -115,7 +115,7 @@ static func ranger(main: Main) -> int:
 	main.walk.build_grid()
 	Voirie.refresh(main, w)
 	_clear(main, w)
-	main.outside.reserved = main.reserved_spots()
+	main.outside.reserved = main.batiments.reserved()
 	for m: Array in V.mobilier:
 		if main.outside.check(m[0], m[1], m[2], m[3]) == "":
 			var id := Monde.poser(w.poses, w, m[0], m[1], m[2], m[3], int(m[4]))
@@ -130,6 +130,29 @@ static func ranger(main: Main) -> int:
 		Jeu.state.reserve = stock
 		return -1
 	return moved
+
+
+static func common(w: Dictionary) -> Dictionary:
+	## Les meubles du village posés en ce moment : objet -> nombre.
+	var out := {}
+	for o: Dictionary in w.poses.values():
+		if o.has("fixe"):
+			out[o.i] = int(out.get(o.i, 0)) + 1
+	return out
+
+
+static func count_common(w: Dictionary) -> void:
+	## Retient combien le village en possède. Le joueur les déplace et les range comme il veut, mais ils ne sont pas à vendre.
+	var had: Dictionary = w.get_or_add("commun", {})
+	var now := common(w)
+	for item: String in now:
+		had[item] = maxi(int(had.get(item, 0)), int(now[item]))
+
+
+static func lent(w: Dictionary, item: String) -> int:
+	## Ceux qui attendent dans la réserve qu'on leur trouve une place.
+	var n := int((w.get("commun", {}) as Dictionary).get(item, 0))
+	return maxi(0, n - int(common(w).get(item, 0))) if n > 0 else 0
 
 
 static func astray() -> bool:

@@ -1,6 +1,7 @@
 class_name Habitants
 extends Systeme
 ## Les habitants : visiteurs sous la tente, emménagements, journées inventées, présence derrière le comptoir.
+## Ceux qui tiennent un magasin y restent toute la journée ; dehors, on ne croise que les villageois et le visiteur.
 
 ## Les trois premières places sont pour les commerçants, la dernière pour le visiteur de la semaine.
 const TENTS := [[Vector2(-13.6, 25.4), 160.0], [Vector2(-3.2, 26.2), 195.0], [Vector2(-18.4, 21.8), 140.0], [Vector2(4.6, 25.2), 180.0]]
@@ -14,6 +15,16 @@ var _tents := {}                     ## habitant -> endroit devant sa tente
 
 func _setup() -> void:
 	all["aubin"] = main.aubin
+	main.aubin.desk_door = func() -> Vector2: return main.batiments.threshold("mairie")
+
+
+static func stays_in(who: String) -> bool:
+	## Qui tient un magasin n'en sort pas. Aubin, lui, reste dehors tant que l'histoire de la Pierre d'aube n'est pas finie.
+	if not Db.habitants.has(who) or Residents.is_one(who):
+		return false
+	if Citadins.is_one(who):
+		return Citadins.keeper(who)
+	return state(who) == "installe" and (who != "aubin" or Jeu.quest("pierre") == "finie")
 
 
 static func order() -> Array:
@@ -80,8 +91,11 @@ func world_ready() -> void:
 			_spawn(who)
 			if Souffle.due():
 				await Souffle.wait()
+	main.aubin.gone = false
 	main.aubin.visible = Jeu.visite.is_empty()
 	main.aubin.inter.enabled = main.aubin.visible
+	if main.aubin.visible:
+		main.aubin.place_for_hour()
 	if Jeu.guest():
 		for who: String in book():
 			_guest_spawn(who)
@@ -171,7 +185,7 @@ func guest_change(who: String) -> void:
 	if state(who) != "":
 		_guest_tent(who)
 		_guest_spawn(who)
-	main.outside.reserved = main.reserved_spots()
+	main.outside.reserved = main.batiments.reserved()
 
 
 func places() -> Dictionary:
@@ -418,7 +432,7 @@ func _guests(r: Interieur) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%d|%s|clients" % [Clock.day, int(Clock.hour / 1.5), r.lieu])
 	var free: Array = everyone().filter(func(w: String) -> bool:
-		return all.has(w) and state(w) == "installe" and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin).chez == "" and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
+		return all.has(w) and state(w) == "installe" and not stays_in(w) and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin).chez == "" and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
 	for c: Array in r.plan.get("clients", []):
 		if free.is_empty() or rng.randf() > (0.85 if r.lieu in ["cafe", "salle_fetes", "loisirs"] else 0.45):
 			continue
@@ -475,6 +489,7 @@ func room_left() -> void:
 		a.inter.stand = Vector2.INF
 		main.inter.add(a.inter, true)
 		a.inter.enabled = true
+		a.gone = false
 		a.place_for_hour()
 	for v in guests:
 		_take_back(v)
@@ -596,7 +611,9 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 			return _spot_at(p, Vector2.from_angle(rng.randf() * TAU), a[0], a[1], [7, 18])
 		"banc", "lire", "feu", "sieste":
 			if kind == "feu":
-				var f := Vector2(L.camp.x, L.camp.z)
+				var f := main.outside.closest("feu", v.pos2() if not v.away else v.door())
+				if f.x > 900.0:
+					return {}                # plus aucun feu de camp sur l'île
 				var q := free_spot(v, f, 1.5, 2.4)
 				return _spot_at(q, (f - q).normalized(), "clap" if rng.randf() < 0.4 else "idle", "content", [14, 30]) if q != Vector2.INF else {}
 			if kind == "sieste" and not Clock.is_between(12.5, 16.5):

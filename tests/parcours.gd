@@ -449,9 +449,15 @@ func e_marche() -> void:
 		if a.distance_to(main.player.pos2()) > 1.2 and main._spots().pick(main.cam.cam, screen_of(spot), spot, 90.0) == null:
 			g = spot
 			break
+	await check("a la manette par defaut", int(Settings.get_v("control")) == 1)
+	await tap(screen_of(g))
+	await pause(1.2)
+	await check("toucher le sol ne fait plus marcher", main.player.pos2().distance_to(p) < 0.05)
+	Settings.set_v("control", 0)
 	await tap(screen_of(g))
 	var moved := await wait(func(): return main.player.pos2().distance_to(Vector2(g.x, g.z)) < 0.5, 8.0)
-	await check("toucher le sol y emmene le personnage", moved)
+	await check("sauf si on le redemande dans les reglages", moved)
+	Settings.set_v("control", 1)
 	await tap(main.hud._jump.get_global_transform() * (main.hud._jump.size * 0.5))
 	await pause(0.32)
 	await check("le saut decolle", main.player.global_position.y > main.walk.height(main.player.global_position.x, main.player.global_position.z) + 0.1)
@@ -493,9 +499,11 @@ func e_ramassage() -> void:
 		var from := Vector2(main.walk.nearest_free(p + (Vector2.ZERO - p).normalized() * 4.0))
 		await view(from, atan2(from.x - p.x, from.y - p.y), 7.0, 0.5)
 		main.pending = null
+		Settings.set_v("control", 0)
 		await tap(screen_of(b.pos + Vector3(0, 0.15, 0)))
 		await check("toucher le buisson %s : on y va" % id, main.pending == b or Jeu.monde.pris.buissons.has(id))
 		await wait(func(): return Jeu.monde.pris.buissons.has(id), 14.0)
+		Settings.set_v("control", 1)
 		await check("et on le fouille", Jeu.monde.pris.buissons.has(id))
 		await wait(playing, 5.0)
 	main.player.teleport(here, Vector2(0, 1))
@@ -1014,12 +1022,16 @@ func draw_line_(a: Vector2, b: Vector2, n := 16) -> void:
 
 func press_card(key: String) -> void:
 	## Touche une carte du catalogue de construction.
-	for c in main.chantier.ui._cards.get_children():
-		if c is Case and c.get_meta("key", "") == key:
-			main.chantier.ui._scroll.ensure_control_visible(c)
-			await pause(0.1)
-			await tap(c.get_global_transform() * (c.size * 0.5))
-			return
+	for turn in 4:
+		for c in main.chantier.ui._cards.get_children():
+			if c is Case and c.get_meta("key", "") == key:
+				main.chantier.ui._scroll.ensure_control_visible(c)
+				await pause(0.1)
+				if not is_instance_valid(c) or c.is_queued_for_deletion():
+					break                    # le catalogue vient de se redessiner : on la cherche à nouveau
+				await tap(c.get_global_transform() * (c.size * 0.5))
+				return
+		await pause(0.1)
 	ko += 1
 	report.append("ECHEC carte introuvable : " + key)
 	log_line("ECHEC carte introuvable : " + key)

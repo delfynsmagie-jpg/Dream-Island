@@ -1,6 +1,6 @@
 class_name Places
 extends Node3D
-## Lieux nés avec l'île : camp d'Aubin, pont d'origine, ponton, barque, grand quai du paquebot, belvédère et Pierre d'aube.
+## Lieux nés avec l'île : pont d'origine, ponton, barque, grand quai du paquebot, belvédère et Pierre d'aube.
 ## Eux ne se déplacent pas : ce sont les repères de tout le monde.
 
 const QUAY := Vector2(-27.5, 33.7)   ## milieu du grand quai de bois, au bord de la plage de l'ouest
@@ -17,7 +17,6 @@ var inter: Interactions
 var lights: Lumieres
 var stone_mat: ShaderMaterial
 var pier := Vector2.ZERO             ## début du ponton
-var flame: Node3D
 
 var _acts: Array[Interactable] = []
 var _t := 0.0
@@ -28,7 +27,6 @@ func build(w: IslandWorld, wm: WalkMap, it: Interactions, l: Lumieres) -> void:
 	walk = wm
 	inter = it
 	lights = l
-	_camp()
 	_crossings()
 	_quay()
 	_lookout()
@@ -48,13 +46,6 @@ func put(mesh: String, p: Vector3, yaw := 0.0, mat: Material = null, s := 1.0) -
 	return mi
 
 
-func _open(mi: MeshInstance3D, width: float) -> void:
-	## Décor assez grand pour cacher le joueur ou remplir l'écran : il laisse voir à travers.
-	var m := Modeles.objet({"couloir": width})
-	m.shader = preload("res://shaders/objet_traversant.gdshader")
-	mi.material_override = m
-
-
 func local2(origin: Vector2, yaw: float, x: float, z: float) -> Vector2:
 	return origin + Vector2(x * cos(yaw) + z * sin(yaw), -x * sin(yaw) + z * cos(yaw))
 
@@ -65,29 +56,6 @@ func _act(i: Interactable) -> Interactable:
 
 
 # --- décors ---------------------------------------------------------------------------------------
-
-func _camp() -> void:
-	var L: Dictionary = world.data.layout.camp
-	var c := Vector2(L.x, L.z)
-	var tent := c + Vector2(2.9, -2.6)
-	_open(put("tente", world.ground_pos(tent.x, tent.y), deg_to_rad(-48.0)), 0.8)
-	var fire := world.ground_pos(c.x, c.y)
-	put("feu", fire, 0.4)
-	flame = Node3D.new()
-	flame.position = fire + Vector3(0, 0.05, 0)
-	add_child(flame)
-	flame.add_child(Poses.flame_node())
-	lights.put("camp", fire + Vector3(0, 0.75, 0), Color("#ff9d4d"), 1.9, 6.2, 0.25, true)
-	for a in [[-1.75, 0.5, 74.0], [0.6, 1.8, 198.0]]:
-		var p := c + Vector2(a[0], a[1])
-		put("rondin", world.ground_pos(p.x, p.y), deg_to_rad(a[2]))
-		_seat(p, Vector2(c - p).normalized(), 0.105, "S'asseoir")
-	var tl := c + Vector2(3.9, 1.9)
-	_open(put("telescope", world.ground_pos(tl.x, tl.y), deg_to_rad(100.0)), 0.62)
-	_act(Interactable.make("telescope", world.ground_pos(tl.x, tl.y), 1.25, "Observer", "oeil", {}, 1))
-	var cr := tent + Vector2(-1.55, -1.15)
-	put("caisse", world.ground_pos(cr.x, cr.y), 0.5)
-
 
 func _crossings() -> void:
 	var D := world.data
@@ -131,11 +99,6 @@ func _quay() -> void:
 		lights.put("quai%d" % int(k[0] * 10.0), at + Vector3(k[0] + 0.5, DECK + 2.7, k[1]), Color("#ffd9a0"), 1.3, 7.0)
 
 
-func _seat(p: Vector2, face: Vector2, lift: float, label: String) -> void:
-	var g := world.ground_pos(p.x, p.y)
-	_act(Interactable.make("assise", g, 1.15, label, "assis", {"face": face, "y": g.y + lift, "at": p, "sol": false}, 0))
-
-
 func _lookout() -> void:
 	var L: Dictionary = world.data.layout.belvedere
 	stone_mat = Modeles.objet({"lueur": Color("#ffc95a"), "lueur_force": 1.0})
@@ -176,15 +139,6 @@ func add_shapes() -> void:
 		inter.remove(i)
 	if not home:
 		return                           # une île rêvée a son propre ponton (voir Voyages)
-	var L: Dictionary = D.layout.camp
-	var c := Vector2(L.x, L.z)
-	var tent := c + Vector2(2.9, -2.6)
-	walk.add_box(tent.x, tent.y, 1.42, 1.30, deg_to_rad(-48.0))
-	walk.add_circle(c.x, c.y, 0.52)
-	for a in [[-1.75, 0.5, 74.0], [0.6, 1.8, 198.0]]:
-		walk.add_box(c.x + a[0], c.y + a[1], 0.62, 0.17, deg_to_rad(a[2]))
-	walk.add_circle(c.x + 3.9, c.y + 1.9, 0.36)
-	walk.add_box(tent.x - 1.55, tent.y - 1.15, 0.27, 0.27, 0.5)
 	# pont d'origine
 	var B: Dictionary = D.layout.pont
 	var by := 1.24
@@ -221,7 +175,7 @@ func keep_clear() -> Array:
 		return [[Vector2(L.depart[0], L.depart[1]), 3.0], [Vector2(L.esplanade[0], L.esplanade[1]), float(L.esplanade[2])]]
 	if world.data.id() != "":
 		return [[Vector2(L.depart[0], L.depart[1]), 2.6], [Vector2(L.secret[0], L.secret[1]), 1.4], [Vector2(L.stele[0], L.stele[1]), 1.8]]
-	return [[Vector2(L.camp.x, L.camp.z), 3.2], [Vector2(L.belvedere.x, L.belvedere.z), 3.0], [Vector2(L.pont.x - 4.2, L.pont.z), 1.1], [Vector2(L.pont.x + 4.2, L.pont.z), 1.1], [Vector2(pier.x, pier.y - 1.4), 1.4], [Vector2(24.6, -1.8), 0.9], [STEPS + Vector2(-1.6, 0), 1.2], [STEPS + Vector2(1.6, 0), 1.2]]
+	return [[Vector2(L.belvedere.x, L.belvedere.z), 3.0], [Vector2(L.pont.x - 4.2, L.pont.z), 1.1], [Vector2(L.pont.x + 4.2, L.pont.z), 1.1], [Vector2(pier.x, pier.y - 1.4), 1.4], [STEPS + Vector2(-1.6, 0), 1.2], [STEPS + Vector2(1.6, 0), 1.2]]
 
 
 func set_stone_awake(on: bool) -> void:
@@ -232,9 +186,6 @@ func set_stone_awake(on: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if flame:
-		flame.scale = Vector3(1.0 + sin(_t * 9.0) * 0.06, 1.0 + sin(_t * 12.7) * 0.10 + sin(_t * 7.3) * 0.06, 1.0 + cos(_t * 8.1) * 0.06)
-		flame.rotation.y = _t * 1.7
 	var boat := get_node_or_null("Barque")
 	if boat:
 		var b: Vector3 = boat.get_meta("base")

@@ -324,7 +324,7 @@ func _settle(area: Rect2, extra := 5.0) -> void:
 	var r := area.size.length() * 0.5 + extra
 	main.walk.rebuild_area(c, r)
 	main.world.refresh_grass(c, r)
-	main.outside.reserved = main.reserved_spots()
+	main.outside.reserved = main.batiments.reserved()
 
 
 # --- fantôme -------------------------------------------------------------------------------------------------
@@ -772,6 +772,8 @@ func confirm() -> bool:
 			rec["i"] = ghost.item
 			rec["v"] = ghost.v
 			rec["h"] = snappedf(ghost.h, 0.01)
+			if fresh and not main.inside and not Jeu.creative() and Village.lent(Jeu.monde, ghost.item) > 0:
+				rec["fixe"] = 1          # un meuble du village ressort de la réserve
 			if not fence.is_empty():
 				rec["pret"] = int(fence.qui)
 			if ghost.has("s"):
@@ -818,6 +820,8 @@ func confirm() -> bool:
 	else:
 		_hide(list, id)
 	src[id] = rec
+	var post := _post_follows(rec) if ghost.genre == "batiment" and ghost.item == "maison" else ""
+	var shut_was := blocked_place() if main.inside else ""
 	var picked := 0
 	if not main.inside and fence.is_empty() and (ghost.genre == "batiment" or ghost.genre == "meuble" and not Db.items[ghost.item].get("plat", false) and not Db.items[ghost.item].has("rang")):
 		picked = _store_flowers(Vector2(ghost.x, ghost.z), Batiments.half_of(ghost.item) if ghost.genre == "batiment" else Poses.half_of(Db.items[ghost.item]), deg_to_rad(ghost.r))
@@ -825,10 +829,13 @@ func confirm() -> bool:
 	for k in riders:
 		src[k].merge(riders[k], true)
 		poses().refresh(k)
+	if post != "":
+		poses().put(post)
+		area = _grow(area, Vector2(src_poses()[post].x, src_poses()[post].z))
 	_settle(area)
-	# passage : rien ne doit enfermer une porte ou un lieu
-	var shut := blocked_place()
-	if shut != "":
+	# dans la maison, rien ne doit condamner une porte. Dehors, chacun pose ses affaires où il veut.
+	var shut := blocked_place() if main.inside else ""
+	if shut != "" and shut_was == "":
 		var why_ := "Ça bloquerait le passage vers %s" % shut
 		_seal()
 		var keep := ghost.duplicate()
@@ -870,6 +877,47 @@ func confirm() -> bool:
 
 
 var _was := {}                       ## où se trouvait l'élément que l'on déplace
+
+
+func src_poses() -> Dictionary:
+	return main.outside.store
+
+
+func _post_follows(now: Dictionary) -> String:
+	## La boîte aux lettres suit sa maison quand elle est restée devant. Rend son numéro si elle a bougé.
+	if _was.is_empty():
+		if Jeu.monde.poses.values().any(func(o: Dictionary) -> bool: return o.i == "boite_lettres"):
+			return ""
+		var made := Monde.boite(Jeu.monde)       # première maison d'une île créative
+		(_cur.listes.get_or_add("poses", {}) as Dictionary)[made] = null
+		return made
+	for id: String in src_poses():
+		var o: Dictionary = src_poses()[id]
+		if o.i != "boite_lettres":
+			continue
+		var l := (Vector2(o.x, o.z) - Vector2(_was.x, _was.z)).rotated(deg_to_rad(float(_was.r)))
+		if l.length() > 7.0:
+			return ""
+		_note("poses", id)
+		_hide("poses", id)
+		var turn := float(now.r) - float(_was.r)
+		var at := Batiments.local2(Vector2(now.x, now.z), deg_to_rad(float(now.r)), l.x, l.y)
+		var best := at
+		for ring in 10:
+			var found := false
+			for k in (1 if ring == 0 else 12):
+				var q := at + Vector2.from_angle(k * TAU / 12.0) * ring * 0.45
+				if poses().check("boite_lettres", q.x, q.y, float(o.r) + turn, id) == "" and not main.batiments.covers(q.x, q.y, 0.3):
+					best = q
+					found = true
+					break
+			if found:
+				break
+		o["x"] = snappedf(best.x, 0.01)
+		o["z"] = snappedf(best.y, 0.01)
+		o["r"] = snappedf(fposmod(float(o.r) + turn, 360.0), 0.1)
+		return id
+	return ""
 
 
 func _alley(old_door: Vector2) -> int:
@@ -946,9 +994,13 @@ func store_ghost() -> void:
 		return
 	if ghost.genre == "meuble" and not main.inside:
 		var why := main.farm.why_stay(ghost.id)
+		if ghost.item == "boite_lettres" and not Jeu.creative():
+			why = "Garde-la dehors, où tu veux : le facteur la cherche tous les matins"
+		elif ghost.item == "tente" and not Jeu.creative() and Jeu.quest("pierre") != "finie":
+			why = "Aubin dort encore dans cette tente : déplace-la si tu veux"
 		if why != "":
 			Son.play("refus", -6.0)
-			main.hud.toast(why, Style.icon("patte"))
+			main.hud.toast(why, Style.icon({"boite_lettres": "lettre", "tente": "tente"}.get(ghost.item, "patte")))
 			return
 	_begin()
 	var list := list_of()
@@ -1007,7 +1059,7 @@ func blocked_place() -> String:
 	if from == Vector2.INF:
 		from = Main.START                # île créative : la maison n'est peut-être pas encore là
 	var L := main.world.data.layout
-	var goals := {"le ponton": Vector2(L.ponton.x, 34.0), "le camp d'Aubin": Vector2(L.camp.x - 2.5, L.camp.z + 2.0), "la Pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9)}
+	var goals := {"le ponton": Vector2(L.ponton.x, 34.0), "la Pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9)}
 	for id in Jeu.monde.batiments:
 		var b: String = Jeu.monde.batiments[id].b
 		if b != "maison":
@@ -1112,8 +1164,8 @@ func _shop_under(screen: Vector2) -> bool:
 
 
 func find_at(screen: Vector2) -> Array:
-	## Élément dont le dessin passe le plus près du doigt : [liste, numéro]. Seulement ce que l'on a posé soi-même, les
-	## maisons et les ponts : les boutiques, la verdure, les rochers et les réverbères d'origine restent à leur place.
+	## Élément dont le dessin passe le plus près du doigt : [liste, numéro]. Tous les meubles, ceux du village compris, les
+	## maisons et les ponts : les boutiques, la verdure et les rochers d'origine restent à leur place.
 	var cam := main.cam.cam
 	var best := []
 	var bd := [74.0]                     # un tableau : une fonction locale ne modifie pas une variable simple
@@ -1128,8 +1180,6 @@ func find_at(screen: Vector2) -> Array:
 			best.assign([list, id])
 	for id in P.store:
 		var o: Dictionary = P.store[id]
-		if o.get("fixe", false):
-			continue                     # mobilier d'origine : il fait partie de l'île
 		var it: Dictionary = Db.items[o.i]
 		var tr := P.transform_of(o)
 		if tr.origin.distance_to(cam.global_position) > 42.0:
@@ -1364,18 +1414,20 @@ func _end_stroke() -> void:
 		if not _cur.eau.is_empty():
 			main.fishing.water_changed()
 	_settle(_stroke_box, radius() + 2.4)
-	var shut := blocked_place()
 	var shaped: bool = land or not _cur.chemins.is_empty()
 	_commit()
-	if shaped and shut == "":
+	if shaped:
 		Jeu.stat("modelages")
-	if away > 0 and shut == "" and ui:
+	if away > 0 and ui:
 		ui.say("%d objet%s rangé%s dans ta réserve" % [away, "s" if away > 1 else "", "s" if away > 1 else ""])
-	if shut != "":
-		undo()
-		main.hud.toast("Ça couperait le chemin vers %s" % shut, Style.icon("stop"))
-		if ui:
-			ui.say("Ça couperait le chemin vers %s" % shut)
+	# l'île est à lui : on prévient, on ne défait rien
+	var shut := blocked_place() if land else _cut_off
+	if shut != "" and shut != _cut_off and ui:
+		ui.say("À pied, on ne peut plus aller vers %s : pense à un pont ou à une rampe" % shut, 5.0)
+	_cut_off = shut
+
+
+var _cut_off := ""                   ## lieu que l'on ne peut plus rejoindre à pied, déjà signalé
 
 
 func end_stroke() -> void:

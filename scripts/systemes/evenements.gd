@@ -4,9 +4,9 @@ extends Systeme
 ## Ce qui a été manqué revient : la semaine suivante, ou l'année d'après.
 
 const SEMAINE := {
-	2: {"id": "tresor", "nom": "Chasse au trésor", "heures": [9, 20], "hote": "kaki", "niv": 5, "icone": "recherche", "couleur": "#c9763a", "lieu": "place", "desc": "Kaki a caché cinq coffres sur l'île. Elle a aussi oublié où.", "regle": "Trouve les cinq coffres. En haut de l'écran, l'indice te dit si tu chauffes.", "objectif": {"genre": "coffres", "n": 5}, "gain": {"songes": 350, "eclats": 25, "objet": "cristal"}},
-	3: {"id": "concours", "nom": "Concours du village", "heures": [10, 18], "hote": "aubin", "niv": 2, "icone": "coupe", "couleur": "#f2b33d", "lieu": "place", "desc": "Aubin fait le tour de l'île, un carnet à la patte, et note ce qui le fait rêver.", "regle": "Demande-lui sa note : plus l'île est belle, plus le prix est joli.", "objectif": {"genre": "concours", "n": 1}, "gain": {"songes": 0, "eclats": 20}},
-	5: {"id": "course", "nom": "Course aux étoiles", "heures": [9, 19], "hote": "samare", "niv": 10, "icone": "chrono", "couleur": "#e8683c", "lieu": "place", "desc": "Samare a accroché des anneaux du belvédère au ponton. Elle prétend les avoir comptés en courant.", "regle": "Passe dans tous les anneaux en moins de 75 secondes.", "objectif": {"genre": "course", "n": 1}, "gain": {"songes": 300, "eclats": 25, "objet": "jus_orange"}},
+	2: {"id": "tresor", "nom": "Chasse au trésor", "heures": [9, 20], "hote": "kaki", "niv": 5, "icone": "recherche", "couleur": "#c9763a", "lieu": "place", "desc": "Kaki a caché cinq coffres sur l'île avant de rouvrir son atelier. Elle a aussi oublié où.", "regle": "Trouve les cinq coffres. En haut de l'écran, l'indice te dit si tu chauffes.", "objectif": {"genre": "coffres", "n": 5}, "gain": {"songes": 350, "eclats": 25, "objet": "cristal"}},
+	3: {"id": "concours", "nom": "Concours du village", "heures": [10, 18], "hote": "aubin", "niv": 2, "icone": "coupe", "couleur": "#f2b33d", "lieu": "place", "desc": "Le jury fait le tour de l'île, un carnet à la patte, et note ce qui fait rêver.", "regle": "Demande sa note à {h} : plus l'île est belle, plus le prix est joli.", "objectif": {"genre": "concours", "n": 1}, "gain": {"songes": 0, "eclats": 20}},
+	5: {"id": "course", "nom": "Course aux étoiles", "heures": [9, 19], "hote": "samare", "niv": 10, "icone": "chrono", "couleur": "#e8683c", "lieu": "place", "desc": "Samare a accroché des anneaux du belvédère au ponton avant d'ouvrir son magasin. Elle prétend les avoir comptés en courant.", "regle": "Passe dans tous les anneaux en moins de 75 secondes.", "objectif": {"genre": "course", "n": 1}, "gain": {"songes": 300, "eclats": 25, "objet": "jus_orange"}},
 	6: {"id": "marche", "nom": "Marché nocturne", "heures": [18, 24], "hote": "grisou", "niv": 3, "icone": "boutique", "couleur": "#6b56b8", "lieu": "place", "desc": "Les étals sortent en même temps que les étoiles. On y trouve ce qu'on ne cherchait pas.", "regle": "Fais ton marché : les fleurs rares et les cristaux partent vite.", "objectif": {"genre": "marche", "n": 1}, "gain": {"songes": 0, "eclats": 0}},
 }
 ## décor posé autour du centre, le temps de la fête : objet, x, z, angle, couleur
@@ -66,14 +66,24 @@ static func opened(e: Dictionary) -> bool:
 	return not e.is_empty() and Clock.is_between(float(hours(e)[0]), float(hours(e)[1]))
 
 
-static func host(e: Dictionary) -> String:
-	## L'hôte prévu s'il habite ici, sinon Aubin le remplace.
-	return e.hote if e.hote == "aubin" or Habitants.state(e.hote) == "installe" else "aubin"
+static func host(e: Dictionary, day := -1) -> String:
+	## Une fête est tenue par un villageois : les marchands gardent leur magasin. Tant que personne n'habite l'île,
+	## Aubin sort pour l'occasion. Une fois la fête ouverte, c'est le même jusqu'au bout.
+	if e.has("tient"):
+		return e.tient
+	var folk := Residents.ids().filter(func(w: String) -> bool: return Habitants.state(w) != "" and Jeu.flag("rencontre_" + w))
+	var home := folk.filter(func(w: String) -> bool: return Habitants.state(w) == "installe")
+	if not home.is_empty():
+		folk = home
+	if folk.is_empty():
+		return "aubin"
+	folk.sort()
+	return folk[absi(hash("%s|%d" % [e.get("id", ""), Clock.day if day < 0 else day])) % folk.size()]
 
 
-static func said(e: Dictionary, t: String) -> String:
-	## Le texte d'une fête, avec le nom de celui qui la tient vraiment.
-	return t.replace(Db.habitants[e.hote].nom, Db.habitants[host(e)].nom) if e.has("hote") else t
+static func said(e: Dictionary, t: String, day := -1) -> String:
+	## Le texte d'une fête, avec le nom de celui qui la tient.
+	return t.replace("{h}", Db.habitants[host(e, day)].nom) if t.contains("{h}") else t
 
 
 static func book(e: Dictionary) -> Dictionary:
@@ -195,7 +205,10 @@ func _follow() -> void:
 		e["objectif"] = {"genre": "libre", "n": 1}
 		e["gain"] = {"songes": 0, "eclats": 0}
 		e["lieu"] = "place"
-	here = e
+	here = e.duplicate()
+	var who := Protocole.text(p.get("qui"), 16)
+	here["tient"] = who if Db.habitants.has(who) else host(e)
+	e = here
 	center = Vector2(Protocole.real(p.get("x"), -80, 80), Protocole.real(p.get("z"), -80, 80))
 	match String(e.objectif.genre):
 		"lanternes":
@@ -207,10 +220,12 @@ func _follow() -> void:
 		main.news.push(e.nom, Style.icon(ICONS.get(e.icone, e.icone)), [[null, said(e, e.regle)]], Color(e.couleur), 6.0)
 
 
-func open(e: Dictionary) -> void:
+func open(what: Dictionary) -> void:
+	var e := what.duplicate()
+	e["tient"] = host(what)
 	here = e
 	center = _find_center(e)
-	Partage.party = {"id": e.id, "x": center.x, "z": center.y, "prive": e.get("prive", false), "h": hours(e)}
+	Partage.party = {"id": e.id, "x": center.x, "z": center.y, "prive": e.get("prive", false), "h": hours(e), "qui": e.tient}
 	var store := {}
 	var k := 0
 	for d: Array in DECOR.get(e.id, []):

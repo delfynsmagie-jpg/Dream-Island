@@ -28,6 +28,9 @@ var aside := false:                  ## il passait devant la caméra pendant un 
 			rig.visible = not v
 			bubble.position.y = 1.52 * rig.scale.y - (60.0 if v else 0.0)
 
+var gone := false                    ## rentré derrière son bureau : on ne le voit plus dehors
+var desk_door := Callable()          ## où se trouve la porte de son bureau
+
 var _spot := {}
 var _timer := 0.0
 var _path := PackedVector2Array()
@@ -83,6 +86,10 @@ func place_for_hour() -> void:
 	_slot = _slot_for(Clock.hour)
 	var r: Dictionary = fiche.routine[_slot]
 	_stop_effects()
+	if kept_in():
+		_step_inside()
+		return
+	_step_outside()
 	if not duty.is_empty():
 		_spot = duty
 		_warp(Vector2(_spot.p[0], _spot.p[1]))
@@ -99,7 +106,7 @@ func place_for_hour() -> void:
 
 func _open_spots(list: Array) -> Array:
 	## Ses endroits habituels encore libres : le joueur a pu y poser un meuble ou un bâtiment.
-	var l := list.filter(func(s: Dictionary) -> bool: return s.get("assis", false) or s.get("rondin", false) or not walk.blocked(Vector2(s.p[0], s.p[1]), 0.2))
+	var l := list.filter(func(s: Dictionary) -> bool: return _seat_there(s) if s.get("assis", false) or s.get("rondin", false) else not walk.blocked(Vector2(s.p[0], s.p[1]), 0.2))
 	if not l.is_empty():
 		return l
 	var s: Dictionary = list[0].duplicate()
@@ -107,6 +114,56 @@ func _open_spots(list: Array) -> Array:
 	if q.x < 9000:
 		s["p"] = [float(q.x), float(q.y)]
 	return [s]
+
+
+func kept_in() -> bool:
+	## Aubin attend dehors le temps de son histoire, au tout début. Ensuite il tient la mairie, et comme tous ceux qui
+	## ouvrent une porte au public, il n'en sort plus.
+	return duty.is_empty() and Habitants.stays_in(id)
+
+
+func _step_inside() -> void:
+	gone = true
+	visible = false
+	inter.enabled = false
+	mode = Mode.SLEEPING
+	bubble.hide_icon()
+	if desk_door.is_valid():
+		var p: Vector2 = desk_door.call()
+		if p != Vector2.INF:
+			_warp(p)
+
+
+func _step_outside() -> void:
+	if not gone:
+		return
+	gone = false
+	visible = true
+	inter.enabled = true
+	mode = Mode.CHOOSING
+
+
+static func _seat_there(s: Dictionary) -> bool:
+	## Le banc ou le rondin est-il toujours là ? Le joueur a pu le déplacer : on ne s'assied pas dans le vide.
+	return Jeu.monde.poses.values().any(func(o: Dictionary) -> bool: return Db.items.has(o.i) and Db.items[o.i].has("assise") and Vector2(o.x, o.z).distance_to(Vector2(s.p[0], s.p[1])) < 0.6)
+
+
+static func around_tent(p: Array) -> Vector2:
+	## Les places d'Aubin sont mesurées autour de sa tente : si on l'a déplacée, elles la suivent.
+	var at := Vector2(p[0], p[1])
+	var was: Array = Monde.CAMP[0]
+	for o: Dictionary in Jeu.monde.poses.values():
+		if o.i == "tente":
+			return Vector2(o.x, o.z) + (at - Vector2(was[1], was[2])).rotated(-deg_to_rad(float(o.r) - float(was[3])))
+	return at
+
+
+static func tent_turn() -> float:
+	## De combien la tente a tourné depuis sa première place, en degrés.
+	for o: Dictionary in Jeu.monde.poses.values():
+		if o.i == "tente":
+			return float(o.r) - float(Monde.CAMP[0][3])
+	return 0.0
 
 
 func _warp(p: Vector2) -> void:
@@ -138,9 +195,14 @@ func _choose() -> void:
 	var r: Dictionary = fiche.routine[_slot]
 	if not duty.is_empty():
 		_spot = duty
+	elif kept_in():
+		var d: Vector2 = desk_door.call() if desk_door.is_valid() else pos2()
+		if d == Vector2.INF:
+			d = pos2()
+		_spot = {"p": [d.x, d.y], "face": [0, -1], "anim": "idle", "expr": "content", "duree": [1, 1], "bureau": true}
 	elif r.get("dort", false):
-		var e: Array = fiche.tente.entree
-		_spot = {"p": e, "face": [0, 1], "anim": "idle", "expr": "reveur", "duree": [1, 1], "coucher": true}
+		var e := around_tent(fiche.tente.entree)
+		_spot = {"p": [e.x, e.y], "face": [0, 1], "anim": "idle", "expr": "reveur", "duree": [1, 1], "coucher": true}
 	else:
 		var list := _open_spots(r.spots)
 		if list.size() > 1:
@@ -162,6 +224,9 @@ func _choose() -> void:
 func _arrive() -> void:
 	if _spot.get("coucher", false):
 		_lie_down()
+	elif _spot.get("bureau", false):
+		_step_inside()
+		return
 	else:
 		_begin_activity()
 	if _spot.get("signal", false):
@@ -193,9 +258,9 @@ func _lie_down() -> void:
 	mode = Mode.SLEEPING
 	_stop_effects()
 	var t: Dictionary = fiche.tente
-	var p := Vector2(t.lit[0], t.lit[1])
+	var p := around_tent(t.lit)
 	global_position = Vector3(p.x, walk.data.height(p.x, p.y) + 0.125, p.y)
-	var yaw := deg_to_rad(t.face)
+	var yaw := deg_to_rad(float(t.face) + tent_turn())
 	dir = Vector2(sin(yaw), cos(yaw))
 	rotation.y = yaw
 	rig.look_forward()
@@ -316,12 +381,15 @@ func _process(delta: float) -> void:
 				else:
 					_begin_activity()
 		Mode.SLEEPING:
+			if gone:
+				if not kept_in():
+					_step_outside()
+				return
 			_fx_t += delta
 			if _slot_for(Clock.hour) != _slot and _slot >= 0:
 				_slot = _slot_for(Clock.hour)
 				if not fiche.routine[_slot].get("dort", false):
-					var e: Array = fiche.tente.entree
-					_warp(Vector2(e[0], e[1]))
+					_warp(around_tent(fiche.tente.entree))
 					rig.set_expression("neutre")
 					rig.play_loop("idle", 0.2)
 					mode = Mode.CHOOSING

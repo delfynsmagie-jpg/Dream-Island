@@ -10,8 +10,8 @@
   "couleur": "#f29bb0",
   "hote": "brume",
   "lieu": "place",
-  "desc": "Brume compte les couleurs. Chacun montre ses plus jolies fleurs, et l'île entière sent bon.",
-  "regle": "Offre des fleurs à Brume : trois couleurs différentes suffisent.",
+  "desc": "Brume a demandé que l'on compte les couleurs. Chacun montre ses plus jolies fleurs, et l'île entière sent bon.",
+  "regle": "Offre des fleurs à {h} : trois couleurs différentes suffisent.",
   "objectif": {
    "genre": "fleurs",
    "n": 3
@@ -33,7 +33,7 @@
   "couleur": "#5b9be0",
   "hote": "neree",
   "lieu": "ponton",
-  "desc": "Nérée sort son mètre ruban. Le plus petit poisson compte aussi : il a fait de son mieux.",
+  "desc": "Nérée a prêté son mètre ruban. Le plus petit poisson compte aussi : il a fait de son mieux.",
   "regle": "Pêche cinq poissons dans la journée, où tu veux.",
   "objectif": {
    "genre": "peche",
@@ -57,7 +57,7 @@
   "hote": "clapotine",
   "lieu": "place",
   "desc": "On chante, on tape sur des casseroles, et si l'on ne sait pas danser, on danse quand même.",
-  "regle": "Danse avec trois habitants.",
+  "regle": "Danse avec trois habitants, sur la place ou avec les marchands dans leur magasin.",
   "objectif": {
    "genre": "danse",
    "n": 3
@@ -79,7 +79,7 @@
   "couleur": "#e8883a",
   "hote": "honore",
   "lieu": "place",
-  "desc": "Honoré goûte tout. Deux fois. Pour être juste.",
+  "desc": "{h} goûte tout. Deux fois. Pour être juste.",
   "regle": "Apporte trois récoltes ou fruits différents.",
   "objectif": {
    "genre": "recoltes",
@@ -125,7 +125,7 @@
   "couleur": "#7cc4ea",
   "hote": "boreal",
   "lieu": "place",
-  "desc": "Chacun prépare un paquet pour quelqu'un d'autre. Même Boréal met un pull. Il est affreux. Il l'adore.",
+  "desc": "Chacun prépare un paquet pour quelqu'un d'autre. Même Boréal met un pull derrière son comptoir. Il est affreux. Il l'adore.",
   "regle": "Offre un cadeau à trois habitants.",
   "objectif": {
    "genre": "cadeaux",

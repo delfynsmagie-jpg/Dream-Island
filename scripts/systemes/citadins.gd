@@ -106,11 +106,7 @@ static func settle(v: Voisin) -> void:
 		_:
 			v.up = 7.0 + n * 0.3
 			v.bed = 1.1 + n * 0.25
-	if keeper(v.id):
-		var h: Array = Db.batiments[v.fiche.lieu].heures
-		v.hours = [[float(h[0]) + 0.3, 12.2 + n * 0.3], [13.6 + n * 0.3, 18.2 + n * 0.25]]
-	else:
-		v.hours = [[12.4 + n * 0.4, 13.2 + n * 0.4]]
+	v.hours = [[12.4 + n * 0.4, 13.2 + n * 0.4]]      # ceux qui tiennent une boutique n'en sortent pas (voir Habitants.stays_in)
 
 
 static func party() -> bool:

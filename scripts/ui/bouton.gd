@@ -143,8 +143,10 @@ func _draw() -> void:
 			x += icon_size + 8.0
 		draw_string(f, Vector2(x, c.y + f.get_ascent(fs) * 0.5 - f.get_descent(fs) * 0.42), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 	if badge > 0:
-		var p := Vector2(r.size.x - 12, 12) + off
+		# en dernier : la pastille reste devant l'icône et devant le texte
+		var p := Vector2(r.size.x - 13, 13) + off
+		draw_circle(p, 17.5, Color.WHITE, true, -1, true)
 		draw_circle(p, 15, Style.CORAIL, true, -1, true)
-		var bs := str(badge)
+		var bs := str(badge) if badge < 100 else "99"
 		var bw := Style.F_TITRE.get_string_size(bs, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
 		draw_string(Style.F_TITRE, p + Vector2(-bw * 0.5, 7), bs, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)

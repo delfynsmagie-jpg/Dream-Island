@@ -12,6 +12,8 @@ const MOBILIER := [
 	["banc", -1.4, 3.7, 186.0], ["banc", 1.6, -5.4, 156.0], ["banc", -12.9, 25.0, 25.0], ["banc", -16.4, -31.4, 238.0],
 	["etabli", -14.8, 0.0, 22.0], ["panneau", -7.9, 4.9, 20.0], ["cloture", -19.6, 0.4, 100.0], ["cloture", -19.4, -1.0, 96.0], ["cloture", -18.7, 2.4, 40.0],
 ]
+## le camp d'Aubin, à l'est du pont : lui aussi se déplace
+const CAMP := [["tente", 22.4, 0.4, 312.0], ["feu", 19.5, 3.0, 23.0], ["rondin", 17.75, 3.5, 74.0], ["rondin", 20.1, 4.8, 198.0], ["telescope", 23.4, 4.9, 100.0], ["caisse", 20.85, -0.75, 28.6]]
 ## pièce du premier matin : objet, x, z, angle, couleur, hauteur
 const CHAMBRE := [
 	["lit_reve", -1.42, -1.02, 18.0, 0, 0.0], ["armoire_reve", 1.18, -1.72, -26.0, 0, 0.0], ["etagere_reve", 2.13, -0.52, -78.0, 0, 0.0], ["table_reve", 1.12, 0.62, 0.0, 0, 0.0],
@@ -57,6 +59,7 @@ static func nouveau(graine: int, nu := false) -> Dictionary:
 	for m in MOBILIER:
 		w.poses[poser(w.poses, w, m[0], m[1], m[2], m[3])]["fixe"] = 1
 	w.batiments["maison"] = {"b": "maison", "x": L.maison.x, "z": L.maison.z, "r": L.maison.rot, "j": 0}
+	liberer(w)
 	if not nu:
 		_village(w)
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
@@ -69,6 +72,7 @@ static func creative(graine: int) -> Dictionary:
 	## Une île nue : le relief, l'eau, l'herbe, et rien d'autre. Tout reste à construire.
 	var w := vide(graine)
 	w["creatif"] = 1
+	w["libre"] = 1
 	w["plan"] = Village.PLAN
 	w["ports"] = 1
 	w.batiments["grand_port"] = {"b": "grand_port", "x": Village.PLACES.grand_port[0], "z": Village.PLACES.grand_port[1], "r": 0.0, "v": 0, "j": 0}
@@ -183,8 +187,33 @@ static func parceller(w: Dictionary) -> int:
 	return n
 
 
+static func liberer(w: Dictionary) -> void:
+	## 0.14 : ce qui faisait corps avec l'île (le camp d'Aubin, la boîte aux lettres) devient du mobilier, que l'on déplace
+	## comme le reste. Chaque chose apparaît exactement là où elle était.
+	if w.has("libre"):
+		return
+	w["libre"] = 1
+	for m: Array in CAMP:
+		w.poses[poser(w.poses, w, m[0], m[1], m[2], m[3])]["fixe"] = 1
+	boite(w)
+
+
+static func boite(w: Dictionary) -> String:
+	## La boîte aux lettres, devant la maison. Rend son numéro, ou « » s'il n'y a pas encore de maison.
+	for id: String in w.poses:
+		if w.poses[id].i == "boite_lettres":
+			return id
+	for o: Dictionary in w.batiments.values():
+		if o.b == "maison":
+			var at := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), 2.35, 3.55)
+			var id := poser(w.poses, w, "boite_lettres", at.x, at.y, fposmod(float(o.r) - 20.0, 360.0))
+			w.poses[id]["fixe"] = 1
+			return id
+	return ""
+
+
 static func fixer(w: Dictionary) -> void:
-	## Le mobilier d'origine, resté à sa place, fait partie de l'île : on ne le déplace plus par mégarde.
+	## Le mobilier d'origine, resté à sa place, est celui du village : on sait qu'il ne vient pas du joueur.
 	for id: String in w.poses:
 		var o: Dictionary = w.poses[id]
 		if MOBILIER.any(func(m: Array) -> bool: return m[0] == o.i and Vector2(m[1], m[2]).distance_to(Vector2(o.x, o.z)) < 0.05):

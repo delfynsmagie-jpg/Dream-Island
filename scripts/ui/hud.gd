@@ -49,7 +49,6 @@ var _level: Control
 var _shown_songes := -1.0
 var _map: Bouton
 var _book: Bouton                    ## carnet : collections, histoires, calendrier, profil…
-var _book_new := 0                   ## nouveautés à voir dans le carnet
 var _clock: PanelContainer
 var _clock_icon: TextureRect
 var _clock_text: Label
@@ -117,7 +116,6 @@ func _ready() -> void:
 	_book = Bouton.disc("carnet", 88)
 	_book.sound = "ui_ouvrir"
 	_book.pressed.connect(func() -> void: open_book.emit())
-	_book.draw.connect(_draw_new)
 	add_child(_book)
 	_gear = Bouton.disc("reglages", 88)
 	_gear.sound = "ui_ouvrir"
@@ -176,16 +174,10 @@ func set_session(players: int) -> void:
 
 
 func set_new(n: int) -> void:
-	## Petite pastille sur le carnet quand il y a quelque chose à y voir.
-	if n != _book_new:
-		_book_new = n
+	## Pastille rouge sur le carnet, devant l'icône, avec le nombre de choses à y voir.
+	if n != _book.badge:
+		_book.badge = n
 		_book.queue_redraw()
-
-
-func _draw_new() -> void:
-	if _book_new > 0:
-		_book.draw_circle(Vector2(72, 16), 13, Color.WHITE, true, -1, true)
-		_book.draw_circle(Vector2(72, 16), 10, Style.CORAIL, true, -1, true)
 
 
 func _build_emotes() -> void:
@@ -661,7 +653,7 @@ func _touch_move(i: int, p: Vector2, rel: Vector2) -> void:
 func _touch_up(i: int, p: Vector2) -> void:
 	if _tap.has(i):
 		var t: Array = _tap[i]
-		if t[2] < 18.0 and _time - t[1] < 0.32 and int(Settings.get_v("control")) != 1:
+		if t[2] < 18.0 and _time - t[1] < 0.32:
 			tapped.emit(get_global_transform() * p)
 		_tap.erase(i)
 	if i == _joy_finger:

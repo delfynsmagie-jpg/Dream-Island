@@ -44,9 +44,12 @@ func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
 
 
 func _slot_for(h: float) -> int:
+	var awake := (h >= up and h < bed) if up < bed else (h >= up or h < bed)
+	if Habitants.stays_in(id):
+		return Moment.DEDANS if awake else Moment.DODO      # il tient un magasin : dehors, on ne croise que les villageois
 	if not duty.is_empty() or chief and chief.party():
 		return Moment.DEHORS             # une fête sur la place : tout le monde sort
-	if (h >= up and h < bed) if up < bed else (h >= up or h < bed):
+	if awake:
 		if home != "":
 			for r in hours:
 				if h >= r[0] and h < r[1]:

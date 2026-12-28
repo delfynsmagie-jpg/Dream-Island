@@ -1163,8 +1163,8 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.day) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
 	if s == "poses" and Ferme.folk_of(k).size() > 0 and not (v is Dictionary and v.get("i") == _read(s).get(k, {}).get("i")):
 		return false                     # un bâtiment habité se déplace, mais ne se range pas
-	if s == "poses" and _read(s).get(k) is Dictionary and _read(s)[k].has("fixe"):
-		return v is Dictionary and only_care(s, k, _read(s)[k], v)      # le mobilier d'origine ne bouge pour personne
+	if s == "poses" and v == null and _read(s).get(k, {}).get("i", "") == "boite_lettres":
+		return false                     # la boîte aux lettres se déplace, mais ne disparaît pas
 	if right >= Protocole.Droit.CONSTRUIRE:
 		if s == "champs":
 			# on ne sème que dans une parcelle qui existe, et à un rang qui existe
@@ -1305,7 +1305,7 @@ func apply(patch: Dictionary) -> void:
 		var r := area.size.length() * 0.5 + 5.0
 		main.walk.rebuild_area(c, r)
 		main.world.refresh_grass(c, r)
-		main.outside.reserved = main.reserved_spots()
+		main.outside.reserved = main.batiments.reserved()
 		if not main.inside and not main.chantier.active and not main.player.swimming and not main.player.sitting and main.walk.blocked(main.player.pos2(), 0.18):
 			var q := main.walk.nearest_free(main.player.pos2())
 			if q.x < 9000:

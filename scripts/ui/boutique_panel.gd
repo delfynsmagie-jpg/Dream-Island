@@ -70,9 +70,9 @@ func entries(t: String) -> Array:
 	var more: Array = Jeu.pantry.keys().filter(func(id: String) -> bool: return not ids.has(id))
 	more.sort_custom(func(a: String, b: String) -> bool: return Db.item_name(a) < Db.item_name(b))
 	for id: String in ids + more:
-		if Commerce.sellable(id) and _wanted(id):
+		if Commerce.sellable(id) and _wanted(id) and Commerce.spare(id) > 0:
 			var good: bool = Db.items[id].type in Commerce.SHOPS[shop].aime or Db.items[id].type == hot
-			out.append({"id": id, "tex": Db.icon(id), "n": Jeu.total(id), "marque": "plus" if good else ""})
+			out.append({"id": id, "tex": Db.icon(id), "n": Commerce.spare(id), "marque": "plus" if good else ""})
 	return out
 
 
@@ -117,7 +117,7 @@ func _sell_sheet(id: String) -> Dictionary:
 		var g := Commerce.clothes_price(id)
 		return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": "Repris à moitié prix", "desc": "Boréal le recoudra, le rangera, et le remettra peut-être en vitrine.",
 			"lignes": [[Style.icon("songe"), "%d piécettes" % g, true, Color("#f7b531")]], "boutons": [["Revendre : %d" % g, Style.CORAIL, "vendre", func() -> void: _sell_clothes(id), true, true]]}
-	var n := Jeu.total(id)
+	var n := Commerce.spare(id)
 	var one := Commerce.offer(id, shop)
 	var l := [[Style.icon("songe"), "%d piécettes l'unité" % one if n > 1 else "%d piécettes" % one, true, Color("#f7b531")]]
 	if one > int(Db.items[id].valeur):

@@ -24,7 +24,10 @@ const CADEAUX := {
 	"pistache": {"2": ["pop_corn", 2], "4": ["distributeur_bonbons", 1], "6": ["flipper", 1]}, "tamaris": {"2": ["chocolat_chaud", 1], "4": ["plante_reve", 1], "6": ["horloge_murale", 1]},
 }
 
+const LIFT := 1.42                   ## hauteur du logo, juste au-dessus de la boîte
+
 var bubble: Bulle
+var _box := ""                       ## numéro de la boîte aux lettres sur l'île
 
 
 func _setup() -> void:
@@ -60,17 +63,26 @@ func load_world() -> void:
 	if Jeu.flag("ile_agrandie") and not Jeu.flag("lettre_ile"):
 		Jeu.set_flag("lettre_ile")
 		deliver("aubin", "L'île a grandi !", fill("{nom},\n\nCette nuit, l'île s'est étirée dans son sommeil. Ce matin, il y a deux grandes plaines, une à l'est et une à l'ouest. De la place pour des magasins, des maisons, et même une sieste très longue.\n\nAutre bonne nouvelle : j'ai posé un établi devant ta porte. Tu peux y fabriquer une hache, une pelle, une canne à pêche…\n\nEt dans le mode construction, un nouvel onglet permet de dessiner des falaises et des rivières.\n\nAubin"))
-	_place()
-
-
-func _place() -> void:
 	bubble.visible = false
-	if main.places == null:
-		return
-	for list in main.inter._cells.values():
-		for i: Interactable in list:
-			if i.kind == "lettre":
-				bubble.global_position = i.pos + Vector3(0, 1.05, 0)
+
+
+func _follow() -> bool:
+	## Le logo fait partie de la boîte aux lettres : il la suit partout, même pendant qu'on la déplace.
+	var g: Dictionary = main.chantier.ghost
+	if g.get("item", "") == "boite_lettres" and is_instance_valid(main.chantier._node):
+		bubble.global_position = main.chantier._node.global_position + Vector3(0, LIFT, 0)
+		return true
+	var store: Dictionary = main.outside.store
+	if not store.has(_box) or store[_box].i != "boite_lettres":
+		_box = ""
+		for id: String in store:
+			if store[id].i == "boite_lettres":
+				_box = id
+				break
+	if _box == "":
+		return false
+	bubble.global_position = main.outside.transform_of(store[_box]).origin + Vector3(0, LIFT, 0)
+	return true
 
 
 static func writers() -> Array:
@@ -102,7 +114,7 @@ func new_day() -> void:
 	var fest := Fetes.of(Clock.day + 1)
 	if not fest.is_empty() and Jeu.level() >= 3:
 		var host: String = fest.hote if Habitants.state(fest.hote) == "installe" else "aubin"
-		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [Evenements.said(fest, fest.desc), Evenements.said(fest, fest.regle), int(fest.heures[0]), int(fest.heures[1])])
+		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [Evenements.said(fest, fest.desc, Clock.day + 1), Evenements.said(fest, fest.regle, Clock.day + 1), int(fest.heures[0]), int(fest.heures[1])])
 	var b := Fetes.birthday(Clock.day + 1) if not Saison.real() else ""
 	if b != "" and Habitants.state(b) == "installe":
 		deliver("ile", "Demain, c'est la fête de %s" % Db.habitants[b].nom, "Un petit mot, une petite attention : ce jour-là, tout compte double.\n\nLe bureau des fêtes")
@@ -150,6 +162,13 @@ func _reply(who: String, text: String, gift: String) -> void:
 	main.hud.toast("Lettre postée pour %s" % Db.habitants[who].nom, Style.icon("lettre"))
 
 
+func _process(delta: float) -> void:
+	if main and main.mode == Main.Mode.JEU and main.chantier.active:
+		tick(delta)                      # en mode construction, le logo reste au-dessus de sa boîte
+
+
 func tick(_delta: float) -> void:
-	if not main.inside and not Jeu.away() and unread() > 0:
+	if main.inside or Jeu.away():
+		bubble.visible = false
+	elif unread() > 0 and _follow():
 		bubble.show_icon(Style.icon("lettre"), Style.CORAIL, 0.5)

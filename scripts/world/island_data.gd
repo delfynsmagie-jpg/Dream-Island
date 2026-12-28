@@ -133,14 +133,14 @@ func shore(x: float, z: float) -> float:
 	return coast[node(x, z)] * 0.1 if coast.size() == n * n else clampf(38.0 - Vector2(x, z).length(), 0.0, 25.0)
 
 
-func unfit(x: float, z: float, low := 0.25) -> String:
-	## Pourquoi l'on ne peut rien poser ici (hors de la carte, eau, roche), ou « ».
+func unfit(x: float, z: float, low := 0.25, rock := false) -> String:
+	## Pourquoi l'on ne peut rien poser ici (hors de la carte, eau, roche), ou « ». « rock » : la roche convient.
 	if absf(x) > size * 0.5 - 2.0 or absf(z) > size * 0.5 - 2.0:
 		return "C'est trop loin de l'île"
 	var zo := zone(x, z)
 	if height(x, z) < low or zo == Zone.EAU or level(x, z) > height(x, z) + 0.02:
 		return "Il faut un sol bien sec"
-	return "La roche est trop dure ici" if zo == Zone.ROCHE else ""
+	return "La roche est trop dure ici" if zo == Zone.ROCHE and not rock else ""
 
 
 func current(x: float, z: float) -> Vector2:

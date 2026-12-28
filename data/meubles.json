@@ -16119,6 +16119,77 @@
     ],
     "sens": "drapeau"
    }
+  },
+  "tente": {
+   "nom": "Tente d'Aubin",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "decors",
+   "taille": [
+    2.84,
+    2.6
+   ],
+   "h": 2.2,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [],
+   "desc": "Elle sent le feu de bois et les longues histoires.",
+   "boite": [
+    1.42,
+    1.3
+   ],
+   "exclu": true
+  },
+  "boite_lettres": {
+   "nom": "Boîte aux lettres",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "@maison",
+   "taille": [
+    0.42,
+    0.66
+   ],
+   "h": 1.2,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F08A7A",
+     "#FFFFFF",
+     "#FFFFFF"
+    ],
+    [
+     "#7FA9C9",
+     "#FFFFFF",
+     "#FFFFFF"
+    ],
+    [
+     "#8DB87A",
+     "#FFFFFF",
+     "#FFFFFF"
+    ],
+    [
+     "#B9A5EE",
+     "#FFFFFF",
+     "#FFFFFF"
+    ],
+    [
+     "#F6C36A",
+     "#FFFFFF",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "Le facteur la connaît par son petit nom.",
+   "rond": true,
+   "rayon": 0.2,
+   "action": "lettre",
+   "exclu": true
   }
  },
  "rythme": 2

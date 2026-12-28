@@ -1031,6 +1031,8 @@ REPRIS = {
     "tapis_reve": ("Tapis étoilé", "m", "tapis", 90, {"fibre": 8}, 3, "Il amortit même les mauvais jours.", [2.10, 2.10], 0.04, F(glb="interieur", mesh="tapis", lieu="dedans", plat=True, rond=True, var=[["#9db2f0", "#ffffff", "#ffffff"], ["#f7a5b5", "#ffffff", "#ffffff"], ["#8dcfb0", "#ffffff", "#ffffff"], ["#e58a72", "#ffffff", "#ffffff"]])),
     "plante_reve": ("Plante du matin", "f", "nature", 60, {"argile": 2, "fibre": 2}, 2, "Elle se tourne vers toi, pas vers le soleil.", [0.50, 0.50], 0.58, F(glb="interieur", mesh="plante", lieu="partout", rond=True, rayon=0.22)),
     "tableau_reve": ("Tableau de l'île", "m", "mur", 80, {"bois": 2, "fibre": 1}, 3, "Peint par quelqu'un qui te connaît bien.", [0.72, 0.07], 0.52, F(glb="interieur", mesh="tableau", lieu="mur")),
+    "tente": ("Tente d'Aubin", "f", "deco", 0, {}, 1, "Elle sent le feu de bois et les longues histoires.", [2.84, 2.60], 2.2, F(boite=[1.42, 1.30], exclu=True)),
+    "boite_lettres": ("Boîte aux lettres", "f", "deco", 0, {}, 1, "Le facteur la connaît par son petit nom.", [0.42, 0.66], 1.2, F(glb="@maison", rond=True, rayon=0.2, action="lettre", exclu=True, var=[["#F08A7A", "#FFFFFF", "#FFFFFF"], ["#7FA9C9", "#FFFFFF", "#FFFFFF"], ["#8DB87A", "#FFFFFF", "#FFFFFF"], ["#B9A5EE", "#FFFFFF", "#FFFFFF"], ["#F6C36A", "#FFFFFF", "#FFFFFF"]])),
     "panneau": ("Poteau indicateur", "m", "deco", 70, {"bois": 3}, 3, "Il connaît le chemin, mais il aime qu'on demande.", [0.9, 0.9], 1.65, F(rond=True, rayon=0.14)),
 }
 GROUPES = {"cuisine": "piece", "bain": "piece", "table": "piece", "rangement": "piece", "assise": "piece", "deco": None, "nature": "petit", "lumiere": "petit", "mur": "mur"}
