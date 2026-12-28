@@ -31,7 +31,6 @@ var _busy := false
 var _look := 0.0
 var _sure := Vector2.INF             ## dernier endroit sûr sous les pieds du joueur
 var _adrift := 0.0                   ## depuis combien de temps il n'a plus rien de sûr sous les pieds
-var _landed := false                 ## il vient de sauter : on vérifiera qu'il peut revenir
 var _back := false                   ## on vient d'arriver chez soi : voir si la graine a germé
 var _song := 0.0
 var _seen_gestures := {}
@@ -326,7 +325,6 @@ func load_world() -> void:
 func world_ready() -> void:
 	_look = 0.0
 	_adrift = 0.0
-	_landed = true
 	_sure = Vector2(main.data.layout.lieux.quai[0], main.data.layout.lieux.quai[1] + 1.9) if main.data.id() == ID else Vector2.INF
 	_seen_gestures.clear()
 	_back = main.data.id() == "" and not main.data.town()
@@ -377,26 +375,21 @@ func tick(delta: float) -> void:
 
 
 func _firm(p: Vector2) -> bool:
-	## Du solide sous les pieds, ou l'eau du lac. En marchant, on revient toujours par où l'on est venu ; après un saut, il faut un chemin.
-	var w := main.walk
-	if w.swimmable(p.x, p.y):
-		return true
-	return w.ground_ok(p.x, p.y) and (not _landed or w.way_back(p, _sure) >= 0.0)
+	## Du solide sous les pieds, ou l'eau du lac. En marchant, on revient toujours par où l'on est venu, et les sauts sans retour sont
+	## refusés d'avance (Player._comes_back) : ici, seul le vide compte.
+	return main.walk.swimmable(p.x, p.y) or main.walk.ground_ok(p.x, p.y)
 
 
 func _watch_over() -> void:
-	## Personne ne reste en bas. Les bords et les sauts sont déjà gardés ; si quelqu'un se retrouvait malgré tout dans le vide, ou
-	## sur un rebord sans issue, un petit nuage le remonterait là où il marchait l'instant d'avant.
+	## Personne ne reste en bas. Les bords et les sauts sont déjà gardés ; si quelqu'un se retrouvait malgré tout dans le vide, un
+	## petit nuage le remonterait là où il marchait l'instant d'avant.
 	var pl := main.player
-	if not pl.over.is_empty() or pl.pos2().distance_to(_sure) > 4.0:
-		_landed = true
 	if main.walk.building or _busy or main._busy or pl.locked or pl.aloft or pl.sitting or not pl.over.is_empty() or main.mode != Main.Mode.JEU:
 		_adrift = 0.0
 		return
 	if _firm(pl.pos2()):
 		_sure = pl.pos2()
 		_adrift = 0.0
-		_landed = false
 	else:
 		_adrift += 0.4
 		if _adrift > 0.7:
