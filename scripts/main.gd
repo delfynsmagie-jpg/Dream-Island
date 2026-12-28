@@ -433,7 +433,6 @@ func _build_ui() -> void:
 	hud.cam_drag.connect(func(rel: Vector2) -> void:
 		var k: float = 0.0052 * float(Settings.get_v("cam_speed"))
 		cam.rotate_by(rel.x * k, rel.y * k * 0.8 * (-1.0 if Settings.get_v("cam_invert") else 1.0)))
-	hud.cam_zoom.connect(func(f: float) -> void: cam.zoom_by(f))
 	box = DialogueBox.new()
 	layer.add_child(box)
 	news = Annonce.new()
@@ -934,7 +933,7 @@ func _wake_up() -> void:
 	fx.burst("feuille", player.global_position + Vector3(0, 0.3, 0), 6)
 	cam.yaw = 0.95
 	cam.pitch = 0.34
-	cam.dist = 6.4
+	cam.dist = CameraRig.WALK
 	cam.clear_shot()
 	await _wait(1.2)
 	aubin.visible = true
@@ -2828,7 +2827,7 @@ func _tutorial_step() -> void:
 		1:
 			if player.pos2().distance_to(_tuto_from) > 3.0:
 				_tuto_yaw = cam.yaw
-				hud.hint("Glisse à %s pour tourner la caméra, pince pour zoomer" % ("gauche" if l else "droite"), 30.0)
+				hud.hint("Glisse à %s pour tourner la caméra" % ("gauche" if l else "droite"), 30.0)
 				_tutorial = 2
 		2:
 			if absf(cam.yaw - _tuto_yaw) > 0.35:

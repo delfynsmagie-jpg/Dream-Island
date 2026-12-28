@@ -1360,12 +1360,35 @@ func _tidy(area: Rect2) -> int:
 var _firm := {}                      ## réponses de _fixed_ground déjà connues pendant ce geste
 
 
-func _fixed_ground(q: Vector2) -> bool:
+func _fixed_ground(q: Vector2, to := INF) -> bool:
 	## Endroits dont le sol ne bouge pas. Rien ne bouge pendant un geste : chaque point n'est regardé qu'une fois.
-	var k := main.world.data.node(q.x, q.y)
+	## to : la hauteur voulue. Un bout de falaise coincé contre la maison ou le pont a le droit de revenir à leur hauteur.
+	var D := main.world.data
+	var k := D.node(q.x, q.y)
 	if not _firm.has(k):
 		_firm[k] = _is_firm(q)
-	return _firm[k]
+	if not _firm[k]:
+		return false
+	if to == INF or D.water[k] > IslandData.SEC:
+		return true
+	var level := _level_beside(q)
+	return absf(to - level) > maxf(0.32, absf(D.heights[k] - level) - 0.40)
+
+
+func _level_beside(q: Vector2) -> float:
+	## Hauteur du sol sous ce qui protège cet endroit : maison, repère ou pont.
+	var D := main.world.data
+	var house := Batiments.at(q, 1.0)
+	if not house.is_empty():
+		return D.height(house.x, house.z)
+	for z_ in main.places.keep_clear():
+		if q.distance_to(z_[0]) < float(z_[1]) + 0.9:
+			return D.height(z_[0].x, z_[0].y)
+	for id in Jeu.monde.ponts:
+		var o: Dictionary = Jeu.monde.ponts[id]
+		if q.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 1.6:
+			return float(o.y) - 0.06
+	return 9999.0
 
 
 func _is_firm(q: Vector2) -> bool:
@@ -1429,6 +1452,7 @@ func _end_stroke() -> void:
 	var land: bool = not _cur.relief.is_empty() or not _cur.eau.is_empty()
 	var away := 0
 	if land:
+		_merge(main.terrain.plane(_stroke_box.grow(radius() + 1.6)))      # ni pic ni pointe derrière le doigt
 		away = _tidy(_stroke_box.grow(radius() + 2.2))
 		_follow_ground(_stroke_box.grow(radius() + 2.2))
 		main.terrain.settle_water()

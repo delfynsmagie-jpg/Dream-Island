@@ -18,7 +18,6 @@ signal open_friends
 signal open_chat
 signal tapped(pos: Vector2)
 signal cam_drag(rel: Vector2)
-signal cam_zoom(factor: float)
 
 const EMOTES := [["wave", "salut"], ["dance", "danse"], ["happy", "joie"], ["surprise", "surprise"], ["sit_ground", "assis"], ["think", "pensif"]]
 const JOY_R := 92.0
@@ -31,7 +30,6 @@ var _joy_origin := Vector2.ZERO
 var _joy_pos := Vector2.ZERO
 var _cam_touches := {}
 var _tap := {}
-var _pinch := 0.0
 var _joy: Control
 var _act: Bouton
 var _act_label: PanelContainer
@@ -594,10 +592,6 @@ func _gui_input(e: InputEvent) -> void:
 				_touch_up(0, e.position)
 		elif e.button_index == MOUSE_BUTTON_RIGHT:
 			_mouse_look = e.pressed
-		elif e.button_index == MOUSE_BUTTON_WHEEL_UP:
-			cam_zoom.emit(0.92)
-		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			cam_zoom.emit(1.08)
 	elif e is InputEventMouseMotion and e.device != InputEvent.DEVICE_ID_EMULATION:
 		if _mouse_look:
 			cam_drag.emit(e.relative)
@@ -622,9 +616,6 @@ func _touch_down(i: int, p: Vector2) -> void:
 		_joy.queue_redraw()
 	else:
 		_cam_touches[i] = p
-		if _cam_touches.size() == 2:
-			var v := _cam_touches.values()
-			_pinch = v[0].distance_to(v[1])
 
 
 func _touch_move(i: int, p: Vector2, rel: Vector2) -> void:
@@ -642,13 +633,8 @@ func _touch_move(i: int, p: Vector2, rel: Vector2) -> void:
 		_joy.queue_redraw()
 	elif _cam_touches.has(i):
 		_cam_touches[i] = p
-		if _cam_touches.size() >= 2:
-			var v := _cam_touches.values()
-			var d: float = v[0].distance_to(v[1])
-			if _pinch > 10.0 and d > 10.0:
-				cam_zoom.emit(clampf(_pinch / d, 0.85, 1.18))
-			_pinch = d
-		elif _tap.has(i) and _tap[i][2] > 10.0:
+		# un seul doigt tourne la caméra, le premier posé ; écarter deux doigts ne fait rien : la distance ne change jamais
+		if _cam_touches.keys()[0] == i and _tap.has(i) and _tap[i][2] > 10.0:
 			cam_drag.emit(rel)
 
 

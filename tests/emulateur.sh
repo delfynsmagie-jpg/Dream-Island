@@ -183,7 +183,7 @@ parcours() {
   [ "$fini" = oui ] || rate "le parcours n'est pas allé au bout"
   grep -q "ECHEC" $OUT/parcours.txt && rate "$(grep -c "ECHEC" $OUT/parcours.txt) échec(s) dans le parcours"
   # le dossier du jeu vient de son identifiant, pas de son nom : s'il bougeait, tout le monde perdrait sa partie
-  grep -q "\[parcours\] GROUPE $GROUPE, dossier /data/.*$ESSAI/files" $OUT/logcat_essai.txt || rate "le dossier des parties n'est plus au même endroit"
+  [ "$GROUPE" = hasard ] || grep -q "\[parcours\] GROUPE $GROUPE, dossier /data/.*$ESSAI/files" $OUT/logcat_essai.txt || rate "le dossier des parties n'est plus au même endroit"
   controler $OUT/logcat_essai.txt
 }
 

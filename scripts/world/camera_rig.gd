@@ -1,14 +1,13 @@
 class_name CameraRig
 extends Node3D
-## Caméra qui suit le joueur : rotation, zoom, plans de dialogue et d'essayage.
+## Caméra qui suit le joueur : rotation, plans de dialogue et d'essayage. Elle garde toujours la même distance ; le zoom ne sert
+## qu'en mode photo et en mode construction.
 
 const PITCH_MIN := 0.10
 const PITCH_MAX := 1.12
-const WALK := 7.6                    ## en promenade ; le joueur règle ensuite avec deux doigts
-const DIST_MIN := 3.4
-const DIST_MAX := 14.0
+const WALK := 7.6                    ## distance du personnage en promenade, toujours la même
+const DIST_MIN := 3.4                ## en mode construction, au plus près
 const IN_DIST := 3.9                 ## dans une pièce : distance du personnage, pour une petite pièce et un écran large
-const IN_MIN := 2.9
 
 var cam: Camera3D
 var target: Node3D
@@ -50,7 +49,7 @@ func _ready() -> void:
 
 func enter_room(center: Vector3, half := Vector2(2.75, 2.53), already := false) -> void:
 	if not already:
-		_saved = [yaw, pitch, dist]
+		_saved = [yaw, pitch]
 	indoor = true
 	room_center = center
 	_room_half = half
@@ -61,7 +60,12 @@ func enter_room(center: Vector3, half := Vector2(2.75, 2.53), already := false) 
 	pitch = clampf(0.42 + (half.y - 2.53) * 0.045, 0.42, 0.54)       # les grandes salles ont des comptoirs et des vitrines : on regarde de plus haut
 	# écran large : on s'approche ; écran presque carré : un peu de recul, sinon les côtés manquent
 	_room_dist = IN_DIST * pow(half.y / 2.53, 0.30) * lerpf(1.18, 1.0, clampf((_aspect() - 1.4) / 0.6, 0.0, 1.0))
-	dist = clampf(_room_dist * _in_zoom, IN_MIN, 9.0 * _room_k)
+	dist = usual()
+
+
+func usual() -> float:
+	## La distance normale, ici : personne ne la règle, on y revient toujours.
+	return minf(_room_dist, 9.0 * _room_k) if indoor else WALK
 
 
 func _aspect() -> float:
@@ -97,10 +101,10 @@ func step_in() -> void:
 
 func leave_room() -> void:
 	indoor = false
-	if _saved.size() == 3:
+	dist = WALK
+	if _saved.size() == 2:
 		yaw = _saved[0]
 		pitch = _saved[1]
-		dist = _saved[2]
 
 
 var free := false                    ## mode construction : la caméra suit un point que l'on déplace au doigt
@@ -108,7 +112,7 @@ var _free_saved := []
 
 
 func start_free(t: Node3D, in_room: bool) -> void:
-	_free_saved = [target, yaw, pitch, dist]
+	_free_saved = [target, yaw, pitch]
 	free = true
 	target = t
 	pitch = 0.98 if not in_room else 0.80
@@ -122,7 +126,7 @@ func stop_free() -> void:
 	target = _free_saved[0]
 	yaw = _free_saved[1]
 	pitch = _free_saved[2]
-	dist = _free_saved[3]
+	dist = usual()
 
 
 func pan(rel: Vector2, limit: Rect2) -> void:
@@ -168,10 +172,9 @@ func zoom_by(f: float) -> void:
 	if photo:
 		dist = clampf(dist * f, 1.25, 20.0 if not indoor else 9.0 * _room_k)
 		return
-	dist = clampf(dist * f, DIST_MIN if not indoor else (IN_MIN if not free else 4.4), (DIST_MAX if not free else 24.0) if not indoor else 9.0 * _room_k)
-	_glide = 0.0
-	if indoor and not free:
-		_in_zoom = dist / _room_dist     # la distance choisie en pinçant sert aussi dans les pièces suivantes
+	if free:
+		dist = clampf(dist * f, 4.4 if indoor else DIST_MIN, 9.0 * _room_k if indoor else 24.0)
+		_glide = 0.0
 
 
 func sight(from: Vector3, to: Vector3) -> int:
@@ -348,7 +351,6 @@ var _saved := []
 var _room_k := 1.0
 var _room_half := Vector2(2.75, 2.53)
 var _room_dist := 3.9
-var _in_zoom := 1.0
 var _glide := 0.0                    ## la caméra s'approche doucement pendant ce temps-là
 var _hold := 0.62
 var _last := Transform3D()

@@ -483,8 +483,7 @@ func e_camera() -> void:
 	touch(Vector2(790, 300), false, 1)
 	touch(Vector2(1110, 300), false, 2)
 	await get_tree().process_frame
-	await check("pincer zoome (%.1f -> %.1f)" % [d, main.cam.dist], main.cam.dist < d - 0.5)
-	main.cam.dist = 7.6
+	await check("ecarter deux doigts ne change rien (%.1f -> %.1f)" % [d, main.cam.dist], main.cam.dist == d and d == CameraRig.WALK)
 	await drag(Vector2(1220, 330), Vector2(1000, 330))
 
 
@@ -1518,19 +1517,19 @@ func e_meubles() -> void:
 
 
 func e_foule() -> void:
-	## Tout le village est réuni : pendant un dialogue, personne ne passe devant la caméra, puis chacun réapparaît.
+	## Aubin et les cinq villageois en cercle autour du joueur : pendant un dialogue, personne ne passe devant la caméra, puis chacun
+	## réapparaît. Les marchands n'en sont pas : ils restent dans leur magasin.
 	_sky(3, "soleil", 18.0)
 	main.folk.place_all()
 	await pause(0.5)
-	var n := 0
+	var crowd: Array = main.folk.all.values().filter(func(v: Villager) -> bool: return v.id == "aubin" or Residents.is_one(v.id))
+	var c := Vector2(main.walk.nearest_free(main.batiments.threshold("mairie") + Vector2(0, 4.5)))
 	var hidden := 0
-	for who: String in main.folk.all:
-		var v: Villager = main.folk.all[who]
-		var at := Vector2(main.walk.nearest_free(v.pos2() + (Vector2(-6, 6) - v.pos2()).normalized() * 1.2))
-		if n >= 6 or not v.visible or v.is_sleeping() or v.get("away") == true or at.distance_to(v.pos2()) > 2.0 or is_instance_valid(v.partner):
-			continue
-		n += 1
-		main.player.teleport(at, (v.pos2() - at).normalized())
+	for v: Villager in crowd:
+		for k in crowd.size():
+			var d := Vector2.from_angle(TAU * k / crowd.size())
+			(crowd[k] as Villager).force_near(Vector2(main.walk.nearest_free(c + d * 1.5)), -d)
+		main.player.teleport(c, (v.pos2() - c).normalized())
 		main._talk(v)
 		await wait(func(): return main.box.is_open(), 5.0)
 		await pause(0.5)
@@ -1538,13 +1537,14 @@ func e_foule() -> void:
 		var faces := [main.player.global_position, v.global_position]
 		var still := main.folk.all.values().filter(func(w: Villager) -> bool: return w != v and w.visible and w.rig.visible and CameraRig.blocks(w.global_position, eye, faces))
 		hidden += main.folk.all.values().filter(func(w: Villager) -> bool: return w.aside).size()
-		await check("dialogue avec %s : personne devant la camera" % who, still.is_empty())
-		await shot("foule_" + who)
+		await check("dialogue avec %s : personne devant la camera" % v.id, main.talk_with == v and still.is_empty())
+		await shot("foule_" + v.id)
 		await talk_through([], 14)
 		await wait(playing, 6.0)
 		await pause(0.8)
 		await check("apres le dialogue, tout le monde est la", main.folk.all.values().all(func(w: Villager) -> bool: return not w.aside))
-	await check("tous les villageois dans la foule (%d), %d passants ecartes" % [n, hidden], n >= 4)
+	await check("toute la foule (%d), %d fois quelqu'un s'est ecarte" % [crowd.size(), hidden], crowd.size() >= 4 and hidden > 0)
+	main.folk.place_all()
 
 
 func e_adaptation() -> void:
