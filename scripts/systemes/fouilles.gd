@@ -121,6 +121,43 @@ func covers(x: float, z: float) -> bool:
 	return false
 
 
+func follow_ground(area: Rect2) -> void:
+	## Le sol a été remodelé : ce qui dort dessous suit le mouvement, ou se décale là où l'on peut encore creuser.
+	for k: int in _marks.keys():
+		var p: Vector2 = _marks[k][3]
+		if area.has_point(p):
+			_forget(_marks, k)
+			var q := _firm_near(p)
+			if q != Vector2.INF:
+				_put(k, q)
+	for k: int in _holes.keys():
+		var p: Vector2 = _holes[k][3]
+		if not area.has_point(p):
+			continue
+		if _diggable(p):
+			_open(k, p)
+		else:
+			_forget(_holes, k)
+			if not Jeu.guest():
+				Jeu.monde.pris.get("trous", {}).erase(str(k))
+
+
+func _diggable(p: Vector2) -> bool:
+	var D := main.world.data
+	return D.zone(p.x, p.y) in [IslandData.Zone.HERBE, IslandData.Zone.SABLE] and D.height(p.x, p.y) > 0.35 and D.slope(p.x, p.y) < 0.4 and D.level(p.x, p.y) <= IslandData.SEC
+
+
+func _firm_near(p: Vector2) -> Vector2:
+	if _diggable(p):
+		return p
+	for r: float in [1.5, 3.0, 4.5, 6.0, 8.0]:
+		for a in 12:
+			var q := p + Vector2.from_angle(a * TAU / 12.0) * r
+			if _diggable(q) and not main.walk.blocked(q, 0.8) and not main.batiments.covers(q.x, q.y, 1.0):
+				return q
+	return Vector2.INF
+
+
 func _put(k: int, p: Vector2) -> void:
 	## La terre a été grattée ici : un petit trou, des mottes autour. Quelque chose dort dessous.
 	var mi := _lay("motte", k, p)

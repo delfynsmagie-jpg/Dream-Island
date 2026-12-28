@@ -122,7 +122,7 @@ void fragment() {
 		rcol *= 1.0 - rk.g * 0.50;
 		vec3 mousse = mix(herbe_a.rgb, herbe_b.rgb, 0.25 + rk.r * 0.5) * teinte_herbe.rgb;
 		mousse = mix(mousse, vec3(0.86, 0.91, 1.0), neige * 0.85);      // en hiver, le givre prend la place de la mousse
-		rcol = mix(rcol, mousse * (0.72 + rk.r * 0.4), rk.b * smoothstep(0.35, 0.65, big) * 0.80);
+		rcol = mix(rcol, mousse * (0.72 + rk.r * 0.4), rk.b * smoothstep(0.35, 0.65, big) * 0.80 * (1.0 - neige * 0.72));
 		// pied et sommet : l'herbe mord sur la pierre, l'ombre se pose dessous
 		float bord = smoothstep(seuil + 0.13, seuil, rf);
 		rcol *= 1.0 - bord * 0.30;
@@ -135,7 +135,7 @@ void fragment() {
 	if (neige > 0.01) {
 		float tient = neige * mix(1.0, 0.46, trace) * mix(1.0, 0.62, sand) * smoothstep(0.55, 0.92, wn.y) * smoothstep(0.10, 0.45, wp.y);
 		float n = fine * 0.55 + big * 0.35 + d1.a * 0.20;
-		float m = max(smoothstep(1.02 - tient, 1.16 - tient, n + 0.28), lisiere * neige * 0.92);
+		float m = max(smoothstep(1.02 - tient, 1.16 - tient, n + 0.28) * smoothstep(0.02, 0.18, tient), lisiere * neige * 0.92);      // rien sur les parois
 		// de larges nappes bleutees et un grain fin : en plein soleil, la neige garde du relief au lieu d'etre toute blanche
 		float nappe = clamp(0.62 + (big - 0.5) * 1.5 + (d1.r - 0.5) * 0.5 + (fine - 0.5) * 0.35, 0.0, 1.0);
 		col = mix(col, mix(vec3(0.70, 0.78, 0.94), vec3(0.89, 0.93, 1.0), nappe), m);

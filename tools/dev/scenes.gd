@@ -258,7 +258,7 @@ func geste(tool: String, pts: Array, size := 1, tremble := 0.10) -> void:
 func modele() -> void:
 	## Ce que donne un joueur qui modèle : terrasses, escaliers de falaises, rivière sinueuse, bassins, cascades, rampe.
 	seed(int(opt.get("graine", "3")))
-	hour(float(opt.get("heure", "14.0")))
+	hour(float(opt.get("heure", "14.0")), opt.get("temps", "soleil"))
 	var c: Chantier = main.chantier
 	var o := Vector2(float(opt.get("x", "20")), float(opt.get("z", "16")))
 	# une grande terrasse arrondie, puis une plus petite dessus

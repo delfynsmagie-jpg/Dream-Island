@@ -1372,8 +1372,8 @@ func _is_firm(q: Vector2) -> bool:
 		if q.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 1.6:
 			return true
 	for s in main.systems:
-		if s.has_method("covers") and s.covers(q.x, q.y):
-			return true
+		if s.has_method("covers") and not s is Fouilles and s.covers(q.x, q.y):
+			return true                      # un endroit à creuser, lui, suit le sol : pas de trou au milieu d'une terrasse
 	return false
 
 
