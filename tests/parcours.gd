@@ -3745,6 +3745,7 @@ func e_mission() -> void:
 	# son histoire à lui est finie : il ne quitte plus la mairie, c'est là qu'on vient le trouver
 	await check("Aubin a quelque chose a demander", Missions.status("aubin") == "propose")
 	await check("la page Quetes dit ou le trouver : %s" % Quetes.info("parler:aubin").get("desc", ""), String(Quetes.info("parler:aubin").get("desc", "")).contains("à la mairie") == Habitants.stays_in("aubin"))
+	await check("et la carte montre la mairie", Quetes.place("parler:aubin", main).distance_to(main.batiments.threshold("mairie")) < 2.0 or not Habitants.stays_in("aubin"))
 	await _find_aubin()
 	await shot("mission_a_la_mairie")
 	for k in 4:

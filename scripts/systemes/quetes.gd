@@ -363,7 +363,7 @@ static func place(id: String, main: Main) -> Vector2:
 			var who := Missions.who_of(k) if id.begins_with("mission:") else k
 			if id.begins_with("mission:") and not Missions.ready_(k):
 				return Vector2.INF
-			if Missions.where_is(who) != "":
+			if Missions.in_city(who):
 				return main.batiments.threshold("grand_port")
 			var v: Villager = main.folk.all.get(who)
 			return v.pos2() if v != null and v.global_position.x < 300.0 else main.batiments.threshold(Db.habitants[who].lieu)

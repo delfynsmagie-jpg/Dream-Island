@@ -193,10 +193,15 @@ const LABELS := {"vendus": "Objets vendus", "fleurs_plantees": "Fleurs plantées
 const AU := {"la": "à la ", "le": "au ", "l'": "à l'"}
 
 
+static func in_city(who: String) -> bool:
+	## Il est à Belle-Étoile, et l'on est sur son île : il faut prendre le paquebot.
+	return Citadins.is_one(who) and not Jeu.in_town() and not Citadins.on_island(who)
+
+
 static func where_is(who: String) -> String:
 	## « à Belle-Étoile », quand il est en ville et que l'on est sur son île ; « à la boutique », pour qui tient un magasin et n'en sort pas.
 	if Citadins.is_one(who):
-		return " à Belle-Étoile" if not Jeu.in_town() and not Citadins.on_island(who) else ""
+		return " à Belle-Étoile" if in_city(who) else ""
 	var b: Dictionary = Db.batiments.get("mairie" if who == "aubin" else String(Db.habitants.get(who, {}).get("lieu", "")), {})
 	if not Habitants.stays_in(who) or not AU.has(b.get("article", "")):
 		return ""
