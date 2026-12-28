@@ -58,7 +58,7 @@ void vertex() {
 
 void fragment() {
 #ifndef LOINTAIN
-	if (!IN_SHADOW_PASS && max(gene, see_through(wpos, CAMERA_POSITION_WORLD, couronne > 0.0 ? 1.0 : 0.45)) > dither4(FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && max(gene, see_through(wpos, CAMERA_POSITION_WORLD, couronne > 0.0 ? 1.0 : 0.45)) > 0.06 + 0.84 * fract(UV.x * 13.7 + alea * 3.1)) {      // les feuilles s'en vont une a une
 		discard;
 	}
 #endif

@@ -14,7 +14,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (max(max(smoothstep(2.6, 1.4, distance(wpos, CAMERA_POSITION_WORLD)) * 1.1, efface * 1.05), see_through(wpos, CAMERA_POSITION_WORLD, 0.7)) > dither4(FRAGCOORD.xy)) {
+	if (max(max(smoothstep(2.6, 1.4, distance(wpos, CAMERA_POSITION_WORLD)) * 1.1, efface * 1.05), see_through(wpos, CAMERA_POSITION_WORLD, 0.7)) > decoupe(wpos)) {
 		discard;
 	}
 	ALBEDO = teinte.rgb * mix(1.0, 0.45, night);

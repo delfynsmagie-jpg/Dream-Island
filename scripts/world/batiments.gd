@@ -527,14 +527,14 @@ func suggest(b: String, around: Vector2, r: float) -> Vector2:
 
 # --- animation ----------------------------------------------------------------------------------------
 
-static func hides(center: Vector3, size: Vector3, eye: Vector3, who: Vector3) -> float:
+static func hides(center: Vector3, size: Vector3, eye: Vector3, who: Vector3, whole := false) -> float:
 	## 0 à 1 : le bâtiment est-il entre la caméra et le joueur ? (volume arrondi, chapeau compris)
 	var mid := center + Vector3(0, size.y * 0.61, 0)
 	var a := (eye - mid) / size
 	var b := (who + Vector3(0, 0.7, 0) - mid) / size
 	var to := b - a
 	# le dernier mètre avant le joueur ne compte pas : longer un mur ne le fait pas disparaître
-	var stop := maxf(1.0 - 1.0 / maxf(eye.distance_to(who), 1.0), 0.0)
+	var stop := maxf(1.0 - 1.0 / maxf(eye.distance_to(who), 1.0), 0.0) if not whole else 1.0
 	var t := clampf(-a.dot(to) / maxf(to.length_squared(), 0.001), 0.0, stop)
 	return smoothstep(1.0, 0.86, (a + to * t).length())
 
@@ -554,11 +554,24 @@ func _process(delta: float) -> void:
 		if cam == null or viewer == null or r.work or not r.has("size"):
 			continue
 		var want := hides(r.at, r.size, cam.global_position, viewer.global_position) if viewer.visible and viewer.global_position.distance_squared_to(r.at) < 900.0 else 0.0
+		if want < 1.0 and viewer.visible:
+			# la caméra colle au bâtiment : il remplirait l'écran, il s'efface d'un bloc
+			var e: Vector3 = (cam.global_position - r.at - Vector3(0, r.size.y * 0.61, 0)) / (r.size + Vector3(3.4, 2.9, 3.4))
+			want = maxf(want, smoothstep(1.06, 0.94, e.length()))
+		# entier ou effacé, jamais à moitié : un bâtiment immobile en lambeaux serait bien laid
+		want = 1.0 if want > (0.35 if r.fade > 0.5 else 0.65) else 0.0
 		var v := move_toward(float(r.fade), want, delta * 3.5)
+		# collé derrière un mur, le joueur le voit s'ouvrir autour de lui ; à côté, le mur reste entier
+		var m := move_toward(float(r.get("masque", 0.0)), hides(r.at, r.size * 1.22, cam.global_position, viewer.global_position, true), delta * 4.0)
+		if m != r.get("masque", -1.0):
+			r["masque"] = m
+			(r.mat as ShaderMaterial).set_shader_parameter("masque", m)
+		# tout près d'un mur, le regard peut aussi l'ouvrir par endroits : le plan est déjà dessous
+		var reach := maxf(r.size.x, r.size.z)
+		_open_up(r, v > 0.04 or viewer.global_position.distance_to(r.at) < reach + 2.0 or cam.global_position.distance_to(r.at) < reach + 4.0)
 		if v != r.fade:
 			r.fade = v
 			(r.mat as ShaderMaterial).set_shader_parameter("effacement", v)
-			_open_up(r, v > 0.04)
 			if r.has("enseigne"):
 				r.enseigne.visible = v < 0.4
 
@@ -568,8 +581,9 @@ static var _plans := {}              ## maison coupée à hauteur de genou : mur
 
 func _open_up(r: Dictionary, on: bool) -> void:
 	## Un bâtiment qui s'efface laisse voir son plan, comme une maison de poupée : un muret, l'ouverture de la porte, un plancher.
-	if r.b in ["kiosque", "grotte"] or Db.points[r.b].get("ouvert", false):
+	if on == r.get("ouvert", false) or r.b in ["kiosque", "grotte"] or Db.points[r.b].get("ouvert", false):
 		return
+	r["ouvert"] = on
 	if not r.has("dessous"):
 		if not on:
 			return

@@ -39,7 +39,7 @@ void fragment() {
 	if (passage > 0.5) {
 		voile = max(voile, see_through(wpos, CAMERA_POSITION_WORLD, 0.62));
 	}
-	if (!IN_SHADOW_PASS && voile > dither4(FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && voile > decoupe(wpos)) {
 		discard;
 	}
 #endif

@@ -33,7 +33,7 @@ void fragment() {
 	if (passage > 0.5) {
 		efface = max(efface, see_through(wpos, CAMERA_POSITION_WORLD, 0.8));
 	}
-	if (!IN_SHADOW_PASS && efface > dither4(FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && efface > decoupe(wpos)) {
 		discard;
 	}
 	float ao = COLOR.a;

@@ -20,7 +20,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (!IN_SHADOW_PASS && see_through(wp, CAMERA_POSITION_WORLD, 0.8) > dither4(FRAGCOORD.xy)) {
+	if (!IN_SHADOW_PASS && see_through(wp, CAMERA_POSITION_WORLD, 0.8) > decoupe(wp)) {
 		discard;
 	}
 	float ao = COLOR.a;

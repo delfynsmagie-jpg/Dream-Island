@@ -27,7 +27,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (perce > 0.5 && !IN_SHADOW_PASS && see_through(wp, CAMERA_POSITION_WORLD, 0.6) > dither4(FRAGCOORD.xy)) {
+	if (perce > 0.5 && !IN_SHADOW_PASS && see_through(wp, CAMERA_POSITION_WORLD, 0.6) > decoupe(wp)) {
 		discard;
 	}
 	vec4 d = dessin_net(dessin, UV, 0.0);

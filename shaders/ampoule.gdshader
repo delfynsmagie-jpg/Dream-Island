@@ -20,7 +20,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (max(max(smoothstep(2.6, 1.4, distance(wpos, CAMERA_POSITION_WORLD)) * 1.1, efface * 1.05), see_through(wpos, CAMERA_POSITION_WORLD, 0.8)) > dither4(FRAGCOORD.xy)) {
+	if (max(max(smoothstep(2.6, 1.4, distance(wpos, CAMERA_POSITION_WORLD)) * 1.1, efface * 1.05), see_through(wpos, CAMERA_POSITION_WORLD, 0.8)) > decoupe(wpos)) {
 		discard;
 	}
 	float bord = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
