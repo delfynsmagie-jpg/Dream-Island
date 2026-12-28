@@ -64,7 +64,7 @@ func enter() -> void:
 func room_ready(r: Interieur) -> void:
 	if not r is PisteEtincelle:
 		return
-	Son.music("fete", 1.0)
+	Son.music("musique_fete", 1.0)
 	if not mine().vu:
 		mine().vu = true
 		main.news.push("La Piste Étincelle", Style.icon("roller"), [[Style.icon("parler"), "Parle à Pirouette, au comptoir rouge, pour t'inscrire"], [Style.icon("boutique"), "Rustine échange tes points contre des tenues"]], Style.LAVANDE, 6.0)
@@ -173,7 +173,7 @@ func start() -> void:
 	main.layer.move_child(ui, main.hud.get_index() + 1)
 	here.joy = 0.7
 	here.light_up(0, Color.WHITE)
-	Son.music("course", 0.6)
+	Son.music("musique_course", 0.6)
 	await main.voile.open(0.5)
 	for k in 5:
 		if race == null:
@@ -320,7 +320,7 @@ func _podium(n: int) -> void:
 		var a := sin(t * 0.35) * 0.32
 		return [c + Vector3(sin(a) * 5.6, 1.9, cos(a) * 5.6), c + Vector3(0, 0.95, 0), 42.0]
 	var g := _score(n)
-	Son.music("fete", 0.6)
+	Son.music("musique_fete", 0.6)
 	await main.voile.open(0.5)
 	for k in 4:
 		main.fx.burst(["etoile", "petale", "etoile", "coeur"][k], c + Vector3([-1.2, 1.2, 0.0, -0.4][k], 2.1, 0.3), 16)
@@ -359,7 +359,7 @@ func _finish(next: String) -> void:
 	await main.voile.open(0.45)
 	main._start_controls()
 	main.refresh_action()
-	Son.music("fete", 1.0)
+	Son.music("musique_fete", 1.0)
 	if next == "boutique":
 		open_shop()
 

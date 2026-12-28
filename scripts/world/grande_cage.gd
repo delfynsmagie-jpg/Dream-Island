@@ -3,6 +3,7 @@ extends LieuSpecial
 ## La grande cage, sous le vaisseau de minuit : une plateforme dans les étoiles, des barreaux qui brillent, une machine à échanger.
 
 const RAYON := 12.3
+const FORCE := 0.55                  ## éclat du rayon, sur ce fond déjà lumineux
 const MACHINE := Vector3(0, 0, -11.0)
 const ZOUF := Vector3(2.35, 0, -10.2)
 
@@ -58,7 +59,7 @@ func _place() -> void:
 	ship.add_child(glass())
 	beam = MeshInstance3D.new()
 	beam.mesh = Modeles.mesh("cage", "colonne")
-	beam.material_override = light(Color("#8fd8ff"))
+	beam.material_override = light(Color("#8fd8ff"), FORCE)
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beam.scale = Vector3(0.9, 0.62, 0.9)
 	beam.position = Vector3(0, 0.02, 0.4)

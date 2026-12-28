@@ -118,6 +118,18 @@ SCORES["grotte"] = dict(bpm=58, m=4, acc=[(38, (57, 60, 64, 65)), (46, (57, 62, 
                         ch=[[(69, 2), (76, 2)], [(74, 3), (None, 1)], [(72, 1), (77, 1), (81, 2)], [(82, 1.5), (81, .5), (74, 2)], [(77, 2), (74, 2)], [(76, 1), (79, 1), (84, 2)], [(82, 1), (77, 1), (74, 2)], [(76, 3), (None, 1)], [(81, 1.5), (79, .5), (76, 2)], [(79, 1), (76, 1), (72, 2)], [(74, 1), (77, 1), (81, 2)], [(79, 1), (76, 1), (74, 2)]])
 
 
+SCORES["combat"] = dict(bpm=148, m=4, acc=[(40, (55, 59, 64, 67)), (48, (55, 60, 64, 67)), (45, (57, 60, 64, 69)), (47, (57, 59, 63, 66)), (40, (55, 59, 64, 67)), (43, (55, 59, 62, 67)), (38, (57, 62, 66, 69)), (47, (57, 59, 63, 66)),
+                                            (48, (55, 60, 64, 67)), (38, (57, 62, 66, 69)), (40, (55, 59, 64, 67)), (40, (55, 59, 64, 67)), (45, (57, 60, 64, 69)), (48, (55, 60, 64, 67)), (47, (57, 59, 63, 66)), (47, (57, 59, 63, 66))],
+                        # La grande cage : trois minutes d'ombres qui rebondissent, mi mineur, plus espiegle que mechant
+                        ch=[[(76, .5), (71, .5), (76, .5), (79, .5), (78, .5), (76, .5), (71, 1)], [(72, .5), (76, .5), (79, 1), (76, .5), (72, .5), (79, 1)], [(76, .5), (72, .5), (69, .5), (72, .5), (76, 1), (81, 1)], [(78, .5), (75, .5), (71, .5), (75, .5), (78, 2)],
+                            [(79, .5), (76, .5), (71, .5), (76, .5), (79, .5), (83, .5), (79, 1)], [(74, .5), (79, .5), (83, .5), (79, .5), (74, 1), (79, 1)], [(78, .5), (81, .5), (86, .5), (81, .5), (78, 1), (74, 1)], [(75, 1), (78, .5), (81, .5), (83, 2)],
+                            [(84, 1), (79, .5), (76, .5), (79, 1), (84, 1)], [(86, 1), (81, .5), (78, .5), (81, 1), (86, 1)], [(83, .5), (79, .5), (83, .5), (88, .5), (86, .5), (83, .5), (79, 1)], [(76, 1), (79, 1), (83, 2)],
+                            [(81, .5), (76, .5), (72, .5), (76, .5), (81, 1), (84, 1)], [(79, .5), (76, .5), (72, .5), (76, .5), (79, 1), (76, 1)], [(78, 1), (75, 1), (71, 1), (75, 1)], [(81, .5), (78, .5), (75, .5), (78, .5), (83, 2)]])
+
+
+def tom(m, v=1.0): n = int(0.26 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * (f(m) * t + 1.1 * (1 - np.exp(-t * 26)))) * np.exp(-t * 13) * v
+
+
 def goutte(m):
     """Une goutte d'eau accordee : elle monte un peu, comme une question."""
     n = int(0.30 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * np.cumsum(f(m) * (1 + 0.55 * (1 - np.exp(-t * 34)) - 0.55)) / SR) * np.exp(-t * 17) * (1 - np.exp(-t * 900))
@@ -141,7 +153,7 @@ def check(name):
 
 def perform(name):
     S = SCORES[name]; bpm, m = S["bpm"], S["m"]; B = 60 / bpm; acc = S["acc"]; mel = seq(S["ch"]); L = len(acc) * m
-    turns = {"course": 2, "fete": 2, "boutique": 2, "cafe": 2, "ete": 2, "automne": 2, "ville": 2, "ville_nuit": 2, "ville_fete": 2}.get(name, 1); M = Mix(L * B * turns); jit = lambda k=0.010: rng.uniform(0, k)
+    turns = {"course": 2, "fete": 2, "boutique": 2, "cafe": 2, "ete": 2, "automne": 2, "ville": 2, "ville_nuit": 2, "ville_fete": 2, "combat": 2}.get(name, 1); M = Mix(L * B * turns); jit = lambda k=0.010: rng.uniform(0, k)
     for r in range(turns):
         o = r * L * B
         for i, (bs, ch) in enumerate(acc):
@@ -204,6 +216,16 @@ def perform(name):
                 for q in (1, 3): M.add(clapping(), t0 + q * B, 0.10, 0.1, 0.22); M.add(brush(0.12, 38), t0 + q * B, 0.05, 0.1, 0.2)
                 for q in range(8): M.add(pluck(ch[(q * 2 + i) % 4] + 12, 0.6, 0.55), t0 + q * .5 * B, 0.16, -0.32 if q % 2 else 0.32, 0.25); M.add(shaker(100), t0 + q * .5 * B, 0.035, 0.3, 0.1)
                 M.add(pad(ch, m * B + 0.4, 0.9, 1300), t0, 0.36, 0, 0.4)
+            elif name == "combat":
+                for q, up in enumerate((0, 0, 12, 0, 7, 0, 12, 7)): M.add(bass(bs + up, 0.40 * B, 1.0), t0 + q * .5 * B, 0.44, 0, 0.03)
+                for q in (0, 1.5, 2, 3.5): M.add(kick(1.1), t0 + q * B, 0.26, 0, 0.02)
+                for q in (1, 3): M.add(clapping(), t0 + q * B, 0.12, 0.08, 0.25); M.add(brush(0.14, 30), t0 + q * B, 0.05, 0.1, 0.2)
+                for q in range(8): M.add(shaker(74 if q % 2 else 110), t0 + q * .5 * B, 0.042 if q % 2 else 0.022, 0.34, 0.08)
+                for q in range(8): M.add(pluck(ch[(0, 2, 1, 3, 2, 3, 1, 2)[q]] + 12, 0.45, 0.6), t0 + (q * .5 + (.25 if r and q % 2 else 0)) * B, 0.13, 0.36 if q % 2 else -0.36, 0.22)
+                for x in ch: M.add(epiano(x, 0.36 * B, 1.0), t0 + 1.5 * B, 0.10, -0.2, 0.15); M.add(epiano(x, 0.36 * B, 0.9), t0 + 3.5 * B, 0.09, 0.2, 0.15)
+                if i % 4 == 3:
+                    for q, k in ((2, 57), (2.5, 55), (3, 50), (3.5, 45)): M.add(tom(k - 12), t0 + q * B, 0.24, -0.4 + 0.25 * (q - 2) * 2, 0.15)
+                M.add(pad(ch, m * B + 0.3, 0.9, 1250), t0, 0.34, 0, 0.4)
             elif name == "reve":
                 M.add(pad(ch, m * B + 2.0, 1.0, 1000), t0, 0.86, 0, 0.7); M.add(bass(bs, 3.6 * B, 0.55), t0, 0.36, 0, 0.12)
                 for q in range(8): M.add(harp(ch[(0, 1, 2, 3, 3, 2, 1, 2)[q]] + (12 if q in (3, 4) else 0), 2.8, 0.8), t0 + q * .5 * B + jit(0.014), 0.17, -0.4 + 0.11 * q, 0.65)
@@ -250,6 +272,10 @@ def perform(name):
             elif name == "cafe": (M.add(accordion(n, d * B * 0.93, 0.85 * v), at, 0.30, 0.14, 0.35) if r else M.add(epiano(n, d * B + 0.6, 1.1 * v), at, 0.46, 0.14, 0.4))
             elif name == "fete": M.add(accordion(n, d * B * 0.88, 0.95 * v), at, 0.34, 0.05, 0.3); r and M.add(flute(n + 12, d * B * 0.85, 0.5, breath=0.03), at, 0.16, 0.3, 0.4)
             elif name == "course": M.add(musicbox(n, 1.0, 1.0 * v), at, 0.34, 0.1, 0.35); M.add(flute(n - (0 if r else 12), d * B * 0.8, 0.8 * v, breath=0.03), at, 0.26, -0.1, 0.35)
+            elif name == "combat":
+                M.add(kalimba(n, 0.9, v), at, 0.40, 0.12, 0.25)
+                if r: M.add(flute(n, d * B * 0.85, 0.8 * v, breath=0.03), at, 0.24, -0.12, 0.35); M.add(musicbox(n + 12, 0.9, 0.5), at, 0.12, 0.35, 0.4)
+                else: M.add(clarinet(n - 12, d * B * 0.85, 0.95 * v), at, 0.32, -0.1, 0.25)
             elif name == "ville": (M.add(clarinet(n, d * B * 0.90, 0.9 * v), at, 0.30, 0.14, 0.32) if r else M.add(accordion(n, d * B * 0.90, 0.95 * v), at, 0.33, 0.12, 0.3)); r and M.add(vibes(n, 1.4, 0.7), at + 0.01, 0.20, -0.2, 0.45)
             elif name == "ville_nuit": M.add(vibes(n, 2.8, v), at + (0.05 * B if t % 1 else 0), 0.36, 0.22, 0.65); r and M.add(clarinet(n - 12, d * B * 0.95, 0.5 * v), at, 0.17, -0.18, 0.5)
             elif name == "ville_fete": M.add(musicbox(n, 0.9, v), at, 0.30, 0.12, 0.3); M.add(accordion(n - (0 if r else 12), d * B * 0.80, 0.9 * v), at, 0.26, -0.08, 0.25); r and M.add(flute(n + 12, d * B * 0.75, 0.5, breath=0.03), at, 0.13, 0.3, 0.35)

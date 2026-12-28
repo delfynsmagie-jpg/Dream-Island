@@ -157,7 +157,10 @@ func _light() -> void:
 	if _night != Clock.day:
 		_night = Clock.day
 		Son.play("cloche_lune", -4.0)
-		main.news.push("La lumière de minuit", Style.icon("eclat"), [[Style.icon("carte"), "Elle brille quelque part sur l'île : regarde la carte"], [Style.icon("chrono"), "Jusqu'à 4 h du matin. Entre dedans, si tu l'oses"]], Color("#8fb8ff"), 7.0)
+		if int(mine().parties) < 2:
+			main.news.push("La lumière de minuit", Style.icon("eclat"), [[Style.icon("carte"), "Elle brille quelque part sur l'île : regarde la carte"], [Style.icon("chrono"), "Jusqu'à 4 h du matin. Entre dedans, si tu l'oses"]], Color("#8fb8ff"), 7.0)
+		else:
+			main.hud.toast("La lumière de minuit brille sur l'île", Style.icon("eclat"))
 
 
 func _saucer() -> Node3D:
@@ -232,7 +235,7 @@ func lift_off() -> void:
 func _arrive() -> void:
 	var here := place() as GrandeCage
 	var pl := main.player
-	Son.music("combat", 1.0)
+	Son.music("musique_combat", 1.0)
 	here.beam.visible = true
 	pl.locked = true
 	pl.aloft = true
@@ -259,7 +262,7 @@ func _arrive() -> void:
 	step = ""
 	main._busy = false
 	main._start_controls()
-	Son.music("combat", 1.0)
+	Son.music("musique_combat", 1.0)
 	await _welcome()
 
 
@@ -449,7 +452,7 @@ func _home() -> void:
 	pl.stop_path()
 	main.hud.set_visible_hud(false)
 	here.beam.position = pl.global_position - Interieur.ORIGIN + Vector3(0, 0.02, 0)
-	here.beam.material_override.set_shader_parameter("force", 1.0)
+	here.beam.material_override.set_shader_parameter("force", GrandeCage.FORCE)
 	here.beam.visible = true
 	Son.play("rayon", -4.0, 1.15)
 	pl.aloft = true

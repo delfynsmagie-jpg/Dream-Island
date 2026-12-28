@@ -1165,8 +1165,8 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.day) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
 	if s == "poses" and Ferme.folk_of(k).size() > 0 and not (v is Dictionary and v.get("i") == _read(s).get(k, {}).get("i")):
 		return false                     # un bâtiment habité se déplace, mais ne se range pas
-	if s == "poses" and v == null and _read(s).get(k, {}).get("i", "") == "boite_lettres":
-		return false                     # la boîte aux lettres se déplace, mais ne disparaît pas
+	if s == "poses" and v == null and _read(s).get(k, {}).get("i", "") in Chantier.GARDES:
+		return false                     # la boîte aux lettres, le panneau et le portail se déplacent, mais ne disparaissent pas
 	if right >= Protocole.Droit.CONSTRUIRE:
 		if s == "champs":
 			# on ne sème que dans une parcelle qui existe, et à un rang qui existe

@@ -481,3 +481,109 @@ func patins() -> void:
 	main.skates.open_shop()
 	await live(0.8)
 	await take("boutique")
+
+
+func minuit() -> void:
+	## La lumière de minuit : le puits de lumière, l'enlèvement, la cage, les vagues, le Roi, l'échange, le retour.
+	plein()
+	hour(0.4)
+	var m: Minuit = main.midnight
+	Jeu.state.minuit.jour = -1
+	m._look = 0.0
+	for k in 40:
+		if m.shining():
+			break
+		await live(0.2)
+	print("# lumiere en ", m.spot)
+	var only: String = opt.get("vue", "tout")
+	if only in ["tout", "dehors"]:
+		at(m.spot.x + 1.0, m.spot.y + 9.0, 0.0, 0.16, 9.0)
+		await live(1.0)
+		await take("lumiere")
+		var far := m.spot
+		for k in 24:
+			var q := m.spot + Vector2.from_angle(PI * 0.5 + k * TAU / 24.0) * 19.0
+			if not main.walk.blocked(q, 0.4) and main.data.zone(q.x, q.y) in [IslandData.Zone.HERBE, IslandData.Zone.CHEMIN]:
+				far = q
+				break
+		at(far.x, far.y, atan2((far - m.spot).x, (far - m.spot).y), 0.12, 9.0)
+		await live(0.6)
+		await take("lumiere_loin")
+		main._open_map(m.mark())
+		await live(0.8)
+		await take("carte")
+		main.panel.close()
+		await live(0.6)
+		at(m.spot.x, m.spot.y + 1.0, 0.0, 0.3, 6.5)
+		m.lift_off()
+		await live(0.9)
+		await take("aspire_1")
+		await live(0.8)
+		await take("aspire_2")
+	else:
+		main._enter_room_now("cage")
+		m._arrive()
+	while not main.inside or not main.voile.is_open():
+		await live(0.1)
+	await live(0.5)
+	await take("arrivee")
+	while not main.box.is_open():
+		await live(0.1)
+	await live(0.8)
+	await take("zouf")
+	main.box.close()
+	main.box.advanced.emit(0)
+	while m.game == null:
+		await live(0.1)
+		if main.box.is_open():
+			main.box.advanced.emit(0)
+	await live(0.4)
+	await take("trois")
+	var g := m.game
+	while not g.running:
+		await live(0.1)
+	main.drive = func() -> Vector2: return _dodge(g)
+	Settings.values.easy = true
+	for t: float in [1.6, 6.0, 20.0, 36.0, 54.0, 72.0, 110.0, 138.0, 145.0, 170.0]:
+		while g.time < t and g.running:
+			if g.charge >= 1.0 and g._alive() > 4:
+				g.nova()
+				await live(0.12)
+				await take("nova_%d" % int(g.time))
+			await live(0.1)
+		await take("jeu_%03d" % int(t))
+	while g.running:
+		await live(0.1)
+	Settings.values.easy = false
+	print("# points ", g.points, " ombres ", g.kills, " serie ", g.best, " coeurs ", g.hearts)
+	await live(0.7)
+	await take("termine")
+	while main.mode != Main.Mode.JEU:
+		await live(0.1)
+	await live(1.2)
+	await take("apres")
+	m._trade()
+	await live(1.6)
+	await take("echange")
+	while main.box.is_open():
+		main.box.advanced.emit(0)
+		await live(0.2)
+	await live(1.0)
+	await take("rayon")
+	while main.inside or not main.voile.is_open():
+		await live(0.1)
+	await live(0.6)
+	await take("retour")
+
+
+func _dodge(g: Nuee) -> Vector2:
+	## Un joueur moyen : il recule devant ce qui est proche, et tourne autour du centre.
+	var p := g.me()
+	var v := Vector2.ZERO
+	for f in g.foes:
+		if not f.dead:
+			var d: Vector2 = p - f.p
+			if d.length() < 3.0:
+				v += d.normalized() * (3.0 - d.length())
+	v += p.orthogonal().normalized() * 0.35 - p * 0.10
+	return v.limit_length(1.0)

@@ -881,6 +881,14 @@ func confirm() -> bool:
 var _was := {}                       ## où se trouvait l'élément que l'on déplace
 
 
+## ce qui se déplace mais ne se range pas : tout le village s'en sert
+const GARDES := {
+	"boite_lettres": ["Garde-la dehors, où tu veux : le facteur la cherche tous les matins", "lettre"],
+	"panneau_fetes": ["Garde-le dehors, où tu veux : tout le village vient y lire les fêtes", "calendrier"],
+	"portail_rollers": ["Garde-le dehors, où tu veux : c'est l'entrée de la piste", "roller"],
+}
+
+
 func src_poses() -> Dictionary:
 	return main.outside.store
 
@@ -996,13 +1004,13 @@ func store_ghost() -> void:
 		return
 	if ghost.genre == "meuble" and not main.inside:
 		var why := main.farm.why_stay(ghost.id)
-		if ghost.item == "boite_lettres" and not Jeu.creative():
-			why = "Garde-la dehors, où tu veux : le facteur la cherche tous les matins"
+		if ghost.item in GARDES and not Jeu.creative():
+			why = GARDES[ghost.item][0]
 		elif ghost.item == "tente" and not Jeu.creative() and Jeu.quest("pierre") != "finie":
 			why = "Aubin dort encore dans cette tente : déplace-la si tu veux"
 		if why != "":
 			Son.play("refus", -6.0)
-			main.hud.toast(why, Style.icon({"boite_lettres": "lettre", "tente": "tente"}.get(ghost.item, "patte")))
+			main.hud.toast(why, Style.icon(GARDES[ghost.item][1] if ghost.item in GARDES else {"tente": "tente"}.get(ghost.item, "patte")))
 			return
 	_begin()
 	var list := list_of()

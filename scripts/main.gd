@@ -56,6 +56,7 @@ var leisure: Loisirs
 var goals: Progres
 var wood: Bucheron
 var midnight: Minuit                 ## la lumière de minuit et la grande cage
+var board: Affiche                   ## le panneau des événements
 var skates: Rollers                  ## la Piste Étincelle
 var meals: Repas                    ## faim et soif
 var works: Ouvrages                  ## chantiers en cours et temps restant
@@ -276,8 +277,9 @@ func _build_systems() -> void:
 	meals = Repas.new()
 	skates = Rollers.new()
 	midnight = Minuit.new()
+	board = Affiche.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1147,7 +1149,7 @@ func _music_for(h: float) -> String:
 		return "musique_fete"
 	if inside:
 		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
-			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete"}.get(room.lieu, "")
+			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
 		if room is Grotte:
@@ -2171,6 +2173,11 @@ func _open_map(mark := []) -> void:
 	var desk := Quetes.bench(self)
 	if desk != Vector2.INF:
 		p.places.append(["Établi", desk, "marteau"])
+	for x: Array in [["Événements", Affiche.spot_of("panneau_fetes"), "calendrier"], ["Piste de rollers", Affiche.spot_of("portail_rollers"), "roller"]]:
+		if x[1] != Vector2.INF:
+			p.places.append(x)
+	if midnight.shining():
+		p.places.append(midnight.mark())
 	p.mark = mark
 	p.friends = share.on_map() + folk.on_map()
 	_open_panel(p)
@@ -2219,6 +2226,11 @@ func open_page(what: String) -> void:
 			p = EtabliPanel.new("livre")
 		"calendrier":
 			p = CalendrierPanel.new()
+		"evenements":
+			panel = null
+			_start_controls()
+			board.open()
+			return
 		"habitants":
 			p = HabitantsPanel.new()
 		"profil":
