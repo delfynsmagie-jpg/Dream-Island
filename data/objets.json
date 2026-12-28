@@ -1622,5 +1622,121 @@
    "bonne_etoile",
    480
   ]
+ },
+ "coton_nuage": {
+  "nom": "Coton de nuage",
+  "type": "matiere",
+  "valeur": 42,
+  "mesh": "coton_nuage",
+  "glb": "nuages_sac",
+  "desc": "Il ne pèse rien, et pourtant on le sent.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "eclat_soleil": {
+  "nom": "Éclat de soleil",
+  "type": "matiere",
+  "valeur": 85,
+  "mesh": "eclat_soleil",
+  "glb": "nuages_sac",
+  "desc": "Encore tiède. Il était là-haut ce matin.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "plume_aurore": {
+  "nom": "Plume d'aurore",
+  "type": "magie",
+  "valeur": 95,
+  "mesh": "plume_aurore",
+  "glb": "nuages_sac",
+  "desc": "Elle tombe vers le haut, si on la laisse faire.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "goutte_arc": {
+  "nom": "Goutte d'arc-en-ciel",
+  "type": "magie",
+  "valeur": 180,
+  "mesh": "goutte_arc",
+  "glb": "nuages_sac",
+  "desc": "Sept couleurs qui se tiennent la main.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "fil_lumiere": {
+  "nom": "Fil de lumière",
+  "type": "magie",
+  "valeur": 140,
+  "mesh": "fil_lumiere",
+  "glb": "nuages_sac",
+  "desc": "Ce qu'une étoile filante laisse derrière elle quand elle est pressée.",
+  "genre": "m",
+  "mangeable": false
+ },
+ "graine_lumiere": {
+  "nom": "Graine de lumière",
+  "type": "tresor",
+  "valeur": 0,
+  "mesh": "graine_lumiere",
+  "glb": "nuages_sac",
+  "desc": "Elle bat doucement, comme un tout petit cœur. À planter dehors, chez toi.",
+  "genre": "f",
+  "mangeable": false
+ },
+ "barbe_nuage": {
+  "nom": "Barbe à nuage",
+  "type": "plat",
+  "valeur": 210,
+  "mesh": "barbe_nuage",
+  "glb": "nuages_sac",
+  "desc": "Ça disparaît sur la langue, et ça reste dans la mémoire.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   360
+  ]
+ },
+ "sorbet_arc": {
+  "nom": "Sorbet arc-en-ciel",
+  "type": "plat",
+  "valeur": 420,
+  "mesh": "sorbet_arc",
+  "glb": "nuages_sac",
+  "desc": "Une couleur par bouchée. Garde le violet pour la fin.",
+  "genre": "m",
+  "mangeable": true,
+  "effet": [
+   "bonne_etoile",
+   480
+  ]
+ },
+ "brioche_soleil": {
+  "nom": "Brioche du matin",
+  "type": "plat",
+  "valeur": 260,
+  "mesh": "brioche_soleil",
+  "glb": "nuages_sac",
+  "desc": "Dorée d'un côté, dorée de l'autre. Pas de mauvais côté.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "main_verte",
+   420
+  ]
+ },
+ "the_nuages": {
+  "nom": "Infusion d'altitude",
+  "type": "plat",
+  "valeur": 240,
+  "mesh": "the_nuages",
+  "glb": "nuages_sac",
+  "desc": "On souffle dessus, et c'est elle qui soupire.",
+  "genre": "f",
+  "mangeable": true,
+  "effet": [
+   "pied_leger",
+   420
+  ]
  }
 }

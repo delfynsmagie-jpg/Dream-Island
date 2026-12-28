@@ -38,7 +38,8 @@
   "moutons": 8,
   "ruches": 11,
   "grotte": 12,
-  "motifs": 7
+  "motifs": 7,
+  "nuages": 18
  },
  "liste": [
   {
@@ -272,6 +273,10 @@
   {
    "titre": "Dompteur de comètes",
    "gains": [
+    {
+     "i": "nuage",
+     "t": "Le Monde des Nuages : prends le train, à la gare"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"

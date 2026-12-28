@@ -388,7 +388,7 @@ static func hive_flowers() -> int:
 
 
 static func townsfolk_met() -> int:
-	return Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.is_one(w) and Jeu.flag("rencontre_" + w)).size()
+	return Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and Jeu.flag("rencontre_" + w)).size()
 
 
 static func crops_known() -> int:

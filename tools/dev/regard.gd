@@ -70,6 +70,28 @@ func _ready() -> void:
 		print("VILLE construite en %d ms, %d appels" % [Time.get_ticks_msec() - t0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		main.hud.set_visible_hud(false)
 		main.voile.visible = false
+	if "ciel=1" in OS.get_cmdline_user_args():
+		# le Monde des Nuages ; eveil=1 : tous les soleils debout
+		Jeu.state = Jeu.new_state()
+		Jeu.state.started = true
+		Jeu.state.name = "Mika"
+		Jeu.state.look = Avatar.default_look()
+		Jeu.state.nuages.visites = 1
+		if "eveil=1" in OS.get_cmdline_user_args():
+			Jeu.state.nuages.soleils = Nuages.SOLEILS.duplicate()
+			Jeu.state.nuages.eveil = true
+		Clock.fixed = 10.0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("h="):
+				Clock.fixed = float(a.trim_prefix("h="))
+		Jeu.visite = main.travel.world_of(Nuages.ID)
+		Citadins.refresh()
+		var t0 := Time.get_ticks_msec()
+		await main.travel.show_island(Nuages.ID)
+		print("CIEL construit en %d ms" % (Time.get_ticks_msec() - t0))
+		main.hud.set_visible_hud(false)
+		main.voile.visible = false
+		main.mode = Main.Mode.CINEMATIQUE
 	main.meteo.refresh()
 	for b: Array in more:
 		Jeu.monde.batiments[b[0]] = {"b": b[0], "x": b[1], "z": b[2], "r": b[3], "v": int(b[4]), "j": 0}

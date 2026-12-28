@@ -39,7 +39,7 @@ func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
 		hours = [[12.2 + n * 0.3, 13.6 + n * 0.3], [18.4 + n * 0.4, 19.6 + n * 0.5]]
 	mind = Esprit.new(who)
 	super(who, w, p, e)
-	if Jeu.in_town():
+	if Jeu.abroad():
 		Citadins.settle(self)
 
 

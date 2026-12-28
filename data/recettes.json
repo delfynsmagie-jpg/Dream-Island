@@ -564,5 +564,43 @@
   "niv": 13,
   "n": 1,
   "lieu": "cuisine"
+ },
+ "barbe_nuage": {
+  "mat": {
+   "coton_nuage": 2,
+   "sucre": 1
+  },
+  "niv": 18,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "sorbet_arc": {
+  "mat": {
+   "goutte_arc": 1,
+   "fraise": 2,
+   "sucre": 1
+  },
+  "niv": 19,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "brioche_soleil": {
+  "mat": {
+   "farine": 2,
+   "oeuf": 2,
+   "sucre": 1
+  },
+  "niv": 18,
+  "n": 1,
+  "lieu": "cuisine"
+ },
+ "the_nuages": {
+  "mat": {
+   "coton_nuage": 1,
+   "miel": 1
+  },
+  "niv": 18,
+  "n": 1,
+  "lieu": "cuisine"
  }
 }

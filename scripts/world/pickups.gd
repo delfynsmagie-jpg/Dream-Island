@@ -120,7 +120,7 @@ func refresh() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.day * 17 + 5
 	var L := world.data.layout
-	var loot: Dictionary = Voyages.ILES[world.data.id()].butin if world.data.id() != "" else {}
+	var loot: Dictionary = Voyages.sheet(world.data.id()).butin if world.data.id() != "" else {}
 	var more := 14 if not Jeu.away() and Mairie.has("plage") else 0
 	await _spread(rng, L.rivage, int(loot.get("rivage_n", 26 + more)), loot.get("rivage", SHORE), "rivage", st, SURE_SHORE if world.data.id() == "" else [])
 	await _spread(rng, L.trouvailles, int(loot.get("trouvailles_n", LAID)), loot.get("trouvailles", DROPS), "trouvailles", st, SURE if world.data.id() == "" else [], loot.is_empty())
@@ -502,7 +502,7 @@ func mine(it: Interactable, player_pos: Vector3) -> String:
 	Jeu.stat("roches")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%d|%d|%d" % [id, int(Jeu.monde.graine), Clock.day, n])
-	let_fall(draw(rng, ROCK if world.data.id() == "" else Voyages.ILES[world.data.id()].butin.rochers), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
+	let_fall(draw(rng, ROCK if world.data.id() == "" else Voyages.sheet(world.data.id()).butin.rochers), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
 	Jeu.gain(1)
 	return ""
 

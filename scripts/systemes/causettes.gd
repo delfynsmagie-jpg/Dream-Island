@@ -106,7 +106,7 @@ func begin(a: Voisin, b: Voisin) -> bool:
 	var all: Array = book().scenes
 	for k in all.size():
 		var sc: Dictionary = all[k]
-		if sc.get("ou", "") == ("ile" if Jeu.in_town() else "ville"):
+		if sc.get("ou", "") == ("ile" if Jeu.in_town() else "ville") or Nuages.here() and sc.has("ou"):
 			continue                     # certaines choses ne se disent que sur l'île, d'autres qu'en ville
 		var x: Variant = facts.get(sc.si if sc.sujet != "souvenir" and sc.sujet != "manie" else sc.sujet + ":" + sc.si, null)
 		if x == null or _said.has(k) or not _can(sc.suite, a, b):
@@ -369,7 +369,7 @@ func together(what: String, a: Voisin, b: Voisin) -> void:
 
 
 func tick(delta: float) -> void:
-	if Jeu.guest() or Jeu.dream() and not Jeu.in_town() or main.folk.follows():
+	if Jeu.guest() or Jeu.dream() and not Jeu.abroad() or main.folk.follows():
 		return
 	_t -= delta
 	if _t <= 0.0:
@@ -422,7 +422,7 @@ func _chat_inside() -> void:
 # --- avec le joueur --------------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
-	if Jeu.away() and not Jeu.in_town() or who == "aubin" or Esprit.memories(who).is_empty():
+	if Jeu.away() and not Jeu.abroad() or who == "aubin" or Esprit.memories(who).is_empty():
 		return []
 	return [{"t": "Raconte-moi ta journée", "vers": "action:journee"}]
 

@@ -41,7 +41,7 @@ static func level_of(who: String) -> int:
 
 static func book() -> Dictionary:
 	## Registre des habitants de l'île affichée : la sienne, ou celle de l'ami que l'on visite.
-	if Jeu.in_town():
+	if Jeu.abroad():
 		return Citadins.book()
 	return Jeu.visite.get("habitants", {}) if Jeu.guest() else Jeu.state.habitants
 
@@ -54,11 +54,11 @@ static func state(who: String) -> String:
 
 
 static func everyone() -> Array:
-	return Citadins.book().keys() if Jeu.in_town() else order() + Residents.ids()
+	return Citadins.book().keys() if Jeu.abroad() else order() + Residents.ids()
 
 
 static func present() -> Array:
-	return ([] if Jeu.in_town() else ["aubin"]) + everyone().filter(func(w: String) -> bool: return state(w) != "")
+	return ([] if Jeu.abroad() else ["aubin"]) + everyone().filter(func(w: String) -> bool: return state(w) != "")
 
 
 static func keeper(building: String) -> String:
@@ -87,7 +87,7 @@ func world_ready() -> void:
 		dress()
 		return
 	for who: String in everyone():
-		if state(who) != "" and (Jeu.visite.is_empty() or Jeu.in_town()) and not all.has(who):
+		if state(who) != "" and (Jeu.visite.is_empty() or Jeu.abroad()) and not all.has(who):
 			_spawn(who)
 			if Souffle.due():
 				await Souffle.wait()
@@ -277,7 +277,9 @@ func _spawn(who: String) -> Voisin:
 			Souffle.on = was
 		v.tent = _tents[who]
 	else:
-		v.home = Citadins.home_of(who) if Jeu.in_town() else String(Db.habitants[who].lieu)
+		v.home = Citadins.home_of(who) if Jeu.abroad() else String(Db.habitants[who].lieu)
+		if Jeu.abroad() and v.home == "":
+			v.tent = Celestes.nook(who)
 	v.setup(who, main.walk, main.player, main.fx)
 	main.inter.add(v.inter, true)
 	v.rig.dress(Themes.look(Saison.of(), main.deco.theme))
@@ -543,6 +545,8 @@ func _crowded(v: Voisin, p: Vector2) -> bool:
 
 func activity(v: Voisin) -> Dictionary:
 	## Choisit l'occupation suivante selon le caractère, la météo, l'heure et la fête du jour.
+	if Nuages.here():
+		return Celestes.activity(self, v)
 	if Jeu.in_town():
 		return Citadins.activity(self, v)
 	if party() and v._rng.randf() < 0.85:
@@ -835,6 +839,8 @@ func _pair(a: Voisin, b: Voisin) -> void:
 
 func _hubs() -> Array:
 	## Lieux de passage : maison, camp, ponton, bâtiments ouverts.
+	if Nuages.here():
+		return [Celestes.nook("celestine"), Vector2(0, 19)]
 	if Jeu.in_town():
 		return Citadins.HUBS
 	var L: Dictionary = main.data.layout
@@ -864,6 +870,8 @@ func _near_thing(v: Voisin, list: String, rmin: float, rmax: float) -> Array:
 
 func _shore(v: Voisin) -> Array:
 	## Bord de l'eau accessible : [position, direction de l'eau].
+	if Nuages.here():
+		return []
 	if Jeu.in_town():
 		var q := Citadins.make(v, "quai", self)
 		return [Vector2(q.p[0], q.p[1]), Vector2(0, 1)] if not q.is_empty() else []

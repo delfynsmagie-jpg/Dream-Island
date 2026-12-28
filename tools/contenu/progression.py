@@ -14,7 +14,7 @@ CLES = {
     "etabli": 1, "construire": 1, "chemins": 1, "peche": 1, "insectes": 1, "rochers": 1, "fouilles": 1, "relief": 1, "potager": 2, "boutique": 2, "maison2": 2, "garage": 2,
     "musee": 3, "couture": 3, "ponts": 3, "jardinerie": 4, "port": 4, "cuisine": 4, "atelier": 5, "cafe": 6, "voyages": 10, "mairie": 2, "salle_fetes": 9,
     "loisirs": 10, "poussiere": 10, "ville": 15, "bibliotheque": 12, "gare": 13, "kiosque": 15,
-    "compagnon": 3, "compagnon2": 9, "compagnon3": 13, "compagnon4": 19, "compagnon5": 24, "ferme": 6, "moutons": 8, "ruches": 11, "grotte": 12, "motifs": 7,
+    "compagnon": 3, "compagnon2": 9, "compagnon3": 13, "compagnon4": 19, "compagnon5": 24, "ferme": 6, "moutons": 8, "ruches": 11, "grotte": 12, "motifs": 7, "nuages": 18,
 }
 OUTILS = {"hache": 1, "pelle": 1, "canne": 1, "filet": 1, "arrosoir": 1, "pioche": 1, "engrais": 2, "grand_sac": 4, "sac_infini": 9, "perle_reve": 7, "lampe": 12}
 PRIX = {
@@ -43,7 +43,7 @@ NIVEAUX = [
     ("Jardinier du ciel", [("ancre", "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage")]),
     ("Chef d'orchestre des saisons", [("cadeau", "Une surprise dans la boîte aux lettres")]),
     ("Légende locale", [("cadeau", "Une surprise dans la boîte aux lettres")]),
-    ("Dompteur de comètes", [("cadeau", "Une surprise dans la boîte aux lettres"), ("palette", "La palette Bonbons, pour tes dessins")]),
+    ("Dompteur de comètes", [("nuage", "Le Monde des Nuages : prends le train, à la gare"), ("cadeau", "Une surprise dans la boîte aux lettres"), ("palette", "La palette Bonbons, pour tes dessins")]),
     ("Oreille des coquillages", [("cadeau", "Une surprise dans la boîte aux lettres"), ("patte", "Une place pour un quatrième compagnon")]),
     ("Traceur de chemins", [("cadeau", "Une surprise dans la boîte aux lettres"), ("palette", "Douze pages dans le carnet à dessin, et la palette Automne")]),
     ("Chasseur de papillons", [("cadeau", "Une surprise dans la boîte aux lettres"), ("palette", "La palette Nuit étoilée, et le modèle de la lune")]),

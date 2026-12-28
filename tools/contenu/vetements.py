@@ -168,6 +168,30 @@ piste("tenue_etincelle", "top", "Combinaison Étincelle", "Fantaisie", "top_salo
 piste("ailes_piste", "bag", "Ailes d'étincelle", "Fantaisie", "dos_ailes", 420, "Celles du patin de l'enseigne. Il en a repoussé deux autres.", [c("#FFF3C4", "#FF8D78", "#FFFFFF", "etoiles", "#FFD166"), c("#FFD0E8", "#5B4BB5", "#FFFFFF", "etoiles", "#FFFFFF"), c("#C8F4FF", "#4FC3F0", "#FFFFFF", "etoiles", "#FFFFFF")])
 piste("fusee_dorsale", "bag", "Fusée dorsale", "Fantaisie", "dos_fusee", 600, "Elle ne pousse pas. Elle encourage.", [c("#FF8D78", "#FFFFFF", "#FFE08A"), c("#4FC3F0", "#FFFFFF", "#FFC45E"), c("#FFFFFF", "#E8517A", "#FFC45E"), c("#2A2350", "#6FE3F0", "#FF7FA8")])
 
+
+# --- les Étoffes du Ciel, chez Célestine : rare et très cher, on ne les trouve qu'au Monde des Nuages
+def ciel(id, slot, name, cat, mesh, prix, desc, colors, **k):
+    add(id, slot, name, cat, mesh, prix, desc, colors, nuee=True, **k)
+    W["items"][-1]["verrou"] = "Les Étoffes du Ciel, au Monde des Nuages"
+
+
+ciel("echarpe_arc", "neck", "Écharpe arc-en-ciel", "Fantaisie", "acc_echarpe", 2400, "Elle commence au rouge et finit quand on a chaud.", [c("#FF8FA8", "#8FD8F5", "#FFE08A", "rayures", "#FFE08A"), c("#A9B2FF", "#FFB27A", "#FFFFFF", "rayures", "#A8EBB0"), c("#DDA6F5", "#FFE08A", "#FFFFFF", "rayures", "#8FD8F5")])
+ciel("lunettes_levant", "glasses", "Lunettes du levant", "Fantaisie", "acc_lunettes_etoiles", 2600, "On y voit toujours six heures du matin. Prévois une montre.", [c("#FFD36B", "#FFFFFF", "#FF9A7A"), c("#CBB6F5", "#FFFFFF", "#8E7BFF"), c("#FFB7D9", "#FFFFFF", "#FF7FB0")])
+ciel("ballerines_rosee", "shoes", "Ballerines de rosée", "Élégant", "shoes_ballerines", 2600, "Elles ne laissent pas de traces, seulement des soupçons.", [c("#FFFFFF", "#FFC4DA", "#FFD36B"), c("#D9C6FA", "#FFFFFF", "#FFD36B"), c("#BFEFFF", "#FFFFFF", "#FFC4DA")])
+ciel("jupe_brume", "bottom", "Jupe de brume", "Fantaisie", "bottom_jupe", 2900, "Elle se lève tard, comme la brume. Mais quelle entrée.", [c("#F1E6FF", "#C9B6F7", "#FFFFFF", "bulles", "#FFFFFF"), c("#FFE3EE", "#FF9EC0", "#FFFFFF", "bulles", "#FFFFFF"), c("#DDF3FF", "#8FB8F5", "#FFFFFF", "bulles", "#FFFFFF")])
+ciel("pantalon_minuit", "bottom", "Pantalon de minuit", "Élégant", "bottom_jean", 2900, "Il est minuit dans les poches, quelle que soit l'heure.", [c("#2A2C66", "#FFD36B", "#FFFFFF", "etoiles", "#FFE9A8"), c("#4B3F88", "#FFC4DA", "#FFFFFF", "etoiles", "#FFD0E8"), c("#1F4A6E", "#BFEFFF", "#FFFFFF", "etoiles", "#D8F4FF")])
+ciel("pull_coton", "top", "Pull en vrai nuage", "Quotidien", "top_pull", 3200, "Par temps gris, il se sent chez lui.", [c("#FFFFFF", "#D9C6FA", "#FFD36B", "bulles", "#F1E6FF"), c("#FFE3EE", "#FFFFFF", "#FFD36B", "bulles", "#FFFFFF"), c("#DDEEFF", "#FFFFFF", "#FFC4DA", "bulles", "#FFFFFF")])
+ciel("bottes_nuage", "shoes", "Bottes de sept nuages", "Fantaisie", "shoes_bottes", 3400, "Sept nuages. Pas un de plus, on a mesuré.", [c("#FFFFFF", "#C9B6F7", "#FFD36B", "bulles", "#EFE6FF"), c("#FFC4DA", "#FFFFFF", "#FFD36B", "bulles", "#FFE3EE"), c("#A9C8FF", "#FFFFFF", "#FFD36B", "bulles", "#DDEEFF")])
+ciel("chapeau_nuage", "hat", "Chapeau nuage", "Fantaisie", "hat_nuage", 4400, "Il pleut un peu dessous, mais seulement de bonnes idées.", [c("#FFFFFF", "#FFC4DA", "#FFD36B"), c("#E6DAFF", "#FFFFFF", "#FFD36B"), c("#FFE0C8", "#FFFFFF", "#FF9A7A"), c("#8E94C8", "#BFEFFF", "#FFF3C0")])
+ciel("manteau_nuees", "top", "Manteau des nuées", "Élégant", "top_cire", 4900, "Coupé dans un ciel de traîne. La traîne est comprise.", [c("#A9C8FF", "#FFFFFF", "#FFD36B"), c("#F2A8CC", "#FFFFFF", "#FFD36B"), c("#5A4F9E", "#FFD36B", "#FFFFFF")])
+ciel("robe_aurore", "top", "Robe d'aurore", "Élégant", "top_robe", 5600, "Célestine l'a cousue en une minute. La première du jour.", [c("#FFB7D9", "#FFD36B", "#FFFFFF", "etoiles", "#FFE9A8"), c("#B9B2FF", "#FFFFFF", "#FFD36B", "etoiles", "#FFFFFF"), c("#FFCFA0", "#FF8FB1", "#FFFFFF", "etoiles", "#FFFFFF"), c("#A8EBD8", "#FFFFFF", "#FFD36B", "etoiles", "#FFFFFF")])
+ciel("costume_comete", "top", "Costume de comète", "Élégant", "top_chic", 6400, "Il passe une fois tous les soixante-seize ans. Ou tous les jours, si on l'achète.", [c("#2A2C66", "#FFD36B", "#FFFFFF", "etoiles", "#FFE9A8"), c("#FFFFFF", "#FFD36B", "#A9C8FF", "etoiles", "#FFE9A8"), c("#6E2F5E", "#FFC4DA", "#FFFFFF", "etoiles", "#FFD0E8")])
+ciel("corne_doree", "hat", "Corne d'or", "Fantaisie", "hat_corne", 6900, "Aurore a dit : « oh ». C'est son plus grand compliment.", [c("#FFFFFF", "#FFF1BE", "#FFD36B"), c("#FFC4DA", "#FFFFFF", "#FFD36B"), c("#CBB6F5", "#FFFFFF", "#BFEFFF"), c("#3E4478", "#FFE9A8", "#FFD36B")])
+ciel("aureole", "hat", "Auréole", "Fantaisie", "hat_aureole", 7800, "Elle ne prouve rien. Mais elle éclaire bien pour lire.", [c("#FFD36B", "#FFFFFF", "#FFF3C0"), c("#FFB7D9", "#FFFFFF", "#FFE3EE"), c("#9AD8FF", "#FFFFFF", "#DDF3FF"), c("#C9B6F7", "#FFE08A", "#FFFFFF")])
+ciel("couronne_lune", "hat", "Couronne de lune", "Élégant", "hat_couronne_lune", 8600, "La lune en prête une moitié. L'autre, elle la garde pour sortir.", [c("#FFD36B", "#FFFFFF", "#FFF3C0"), c("#D8DCF0", "#9AD8FF", "#FFFFFF"), c("#F2A8CC", "#FFD36B", "#FFF6FA")])
+ciel("cape_nuit", "bag", "Cape de nuit claire", "Élégant", "dos_cape", 9800, "Trois mille étoiles, une agrafe. L'agrafe est la plus dure à trouver.", [c("#2A2C66", "#8E7BFF", "#FFD36B", "etoiles", "#FFE9A8"), c("#FFFFFF", "#FFC4DA", "#FFD36B", "etoiles", "#FFE3B0"), c("#7A2F5E", "#FFB23E", "#FFE08A", "lunes", "#FFD0A0"), c("#2F6F8F", "#BFEFFF", "#FFFFFF", "bulles", "#8FD8F5")])
+ciel("ailes_nuage", "bag", "Grandes ailes d'en haut", "Fantaisie", "dos_ailes_nuage", 14000, "Elles ne font pas voler. Elles font se tenir droit, et c'est presque pareil.", [c("#FFFFFF", "#FFE3EE", "#FFD36B"), c("#FFC9DE", "#FFFFFF", "#FFE08A"), c("#B9D4FF", "#FFFFFF", "#D9C6FA"), c("#3E4478", "#8E7BFF", "#FFE9A8")])
+
 W["items"] += [i for i in GARDE if not any(j["id"] == i["id"] for j in W["items"])]
 json.dump(W, open(P, "w"), ensure_ascii=False, indent=None, separators=(",", ":"))
 print(len(W["items"]), "vêtements, dont", sum("prix" in i for i in W["items"]), "en boutique")

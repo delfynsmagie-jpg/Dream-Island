@@ -8,14 +8,19 @@ func _init() -> void:
 	side_w = 430.0
 	cell = Vector2(130, 138)
 	if int(Jeu.state.stats.get("villes", 0)) > 0:
-		tabs = [["ile", "Sur l'île", "maison"], ["ville", "À Belle-Étoile  %d / %d" % [Guide.townsfolk_met(), Db.habitants.keys().filter(Citadins.is_one).size()], "paquebot"]]
-		tab = "ville" if Jeu.in_town() else "ile"
+		tabs = [["ile", "Sur l'île", "maison"], ["ville", "À Belle-Étoile  %d / %d" % [Guide.townsfolk_met(), Db.habitants.keys().filter(Citadins.townie).size()], "paquebot"]]
+	if int(Jeu.state.nuages.visites) > 0:
+		if tabs.is_empty():
+			tabs = [["ile", "Sur l'île", "maison"]]
+		tabs.append(["ciel", "Là-haut  %d / 5" % Db.habitants.keys().filter(func(w: String) -> bool: return Celestes.is_one(w) and Jeu.flag("rencontre_" + w)).size(), "nuage"])
+	if not tabs.is_empty():
+		tab = "ville" if Jeu.in_town() else ("ciel" if Nuages.here() else "ile")
 
 
 func entries(t: String) -> Array:
 	var out := []
-	if t == "ville":
-		for id: String in Db.habitants.keys().filter(Citadins.is_one):
+	if t in ["ville", "ciel"]:
+		for id: String in Db.habitants.keys().filter(Citadins.townie if t == "ville" else Celestes.is_one):
 			var met := Jeu.flag("rencontre_" + id)
 			out.append({"id": id, "tex": CourrierPanel.face(id), "ombre": not met, "cap": Db.habitants[id].nom if met else "À rencontrer"})
 		return out
@@ -28,6 +33,8 @@ func entries(t: String) -> Array:
 
 func sheet(id: String) -> Dictionary:
 	var h: Dictionary = Db.habitants[id]
+	if not Jeu.flag("rencontre_" + id) and Celestes.is_one(id):
+		return {"tex": Style.icon("nuage"), "teinte": Style.CIEL, "nom": "Quelqu'un d'en haut", "desc": "Au Monde des Nuages, chacun a son îlot. Passe les ponts, regarde bien : ils sont toujours là, mais ils n'appellent pas."}
 	if not Jeu.flag("rencontre_" + id) and Citadins.is_one(id):
 		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Quelqu'un de la ville", "desc": "Il y a du monde à Belle-Étoile. Promène-toi, pousse les portes des boutiques, sonne aux immeubles : vous finirez par vous croiser."}
 	if not Jeu.flag("rencontre_" + id) and Residents.is_one(id):
@@ -45,6 +52,9 @@ func sheet(id: String) -> Dictionary:
 			l.append([Style.icon(b.get("icone", "maison")), "%s, %s" % [b.nom, Fiche.hours(b.get("heures", [0, 24])).to_lower()]])
 		elif Residents.awaited() == id:
 			l.append([Style.icon("ancre"), "Débarque demain matin sur ton île"])
+		elif Celestes.rare(id):
+			l.append([Style.icon("nuage"), "Vit au Monde des Nuages"])
+			l.append([Style.icon("etoile"), "Confiance : %d condition%s sur 5" % [Celestes.kept(id), "s" if Celestes.kept(id) > 1 else ""]])
 		elif Residents.is_one(id):
 			l.append([Style.icon("ancre"), "Rêve d'une île. Tu peux l'inviter à habiter sur la tienne."])
 		else:
@@ -71,7 +81,7 @@ func sheet(id: String) -> Dictionary:
 				out.append(Db.item_name(it).to_lower())
 		if not out.is_empty():
 			l.append([Style.icon(g[2]), "%s : %s" % [g[1], ", ".join(out)], true, g[3]])
-	if Habitants.state(id) != "" and id != "aubin" and (not Jeu.away() or Jeu.in_town()):
+	if Habitants.state(id) != "" and id != "aubin" and (not Jeu.away() or Jeu.abroad()):
 		var f := Esprit.best_friend(id)
 		if f != "":
 			l.append([Style.icon("joie"), "%s %s" % [Esprit.bond_word(Esprit.bond(id, f)).capitalize().left(1) + Esprit.bond_word(Esprit.bond(id, f)).substr(1), Db.habitants[f].nom]])

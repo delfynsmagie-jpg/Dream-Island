@@ -228,10 +228,78 @@ def pads_genou():
     c = ellipsoid((0.046, 0.054, 0.026), (0, 0, 0.044), 12, 8, "cloth", MAIN); d = ellipsoid((0.027, 0.033, 0.016), (0, 0.002, 0.060), 10, 6, "cloth", TRIM); s = star_on(0, 0.002, 0.074, 0.013); b = ring_at(0.050, 0.0, 0.003, 0.016, LIGHT, 17, 0.96, 0.002); return [c, d, s, b]
 
 
+# --------------------------------------------------------------------------- les Etoffes du Ciel
+def aureole():
+    """Un anneau de lumiere qui flotte au-dessus de la tete, et trois etoiles qui le suivent."""
+    a = np.linspace(0, 2 * np.pi, 41); P = np.stack([np.sin(a) * 0.150, 1.262 + 0.012 * np.cos(a), np.cos(a) * 0.140 - 0.020], 1); ms = [sweep(P, 0.0165, 9, "cloth", MAIN, caps=False), sweep(P + [0, 0.016, 0], 0.0070, 6, "cloth", LIGHT, caps=False)]
+    for k, q in enumerate((0.5, 2.6, 4.7)): ms.append(star_on(np.sin(q) * 0.205, 1.262 + (0.030, -0.018, 0.012)[k], np.cos(q) * 0.190 - 0.020, (0.030, 0.022, 0.026)[k], np.degrees(q), TRIM))
+    return ms
+
+
+def corne():
+    """Un bandeau, deux petites oreilles, et une corne torsadee au milieu du front."""
+    ms = bandeau()[:1]; b0, b1 = np.array([0, 1.000, 0.205]), np.array([0, 1.235, 0.290]); u = (b1 - b0) / np.linalg.norm(b1 - b0); e1 = np.array([1.0, 0, 0]); e2 = np.cross(u, e1); L = np.linalg.norm(b1 - b0); ms.append(sweep(np.array([b0 - u * 0.03, b0 + u * L * 0.5, b1]), np.array([0.036, 0.024, 0.004]), 10, "cloth", LIGHT))
+    t = np.linspace(0, 1, 50); q = t * 2 * np.pi * 4; r = 0.035 * (1 - t) + 0.004; ms.append(sweep(np.stack([b0 + u * L * t_ + e1 * np.cos(q_) * r_ + e2 * np.sin(q_) * r_ for t_, q_, r_ in zip(t, q, r)]), np.linspace(0.0115, 0.003, 50), 5, "cloth", TRIM))
+    for s_ in (1, -1):
+        e = lambda p, g=0.0: sd_tube((p - np.array([0, 0, 0.0], F32)) * np.array([1, 1, 1.6], F32), [(0.135 * s_, 1.020, 0.0), (0.168 * s_, 1.090, 0.0), (0.185 * s_, 1.160, 0.0)], [0.050 - g, 0.040 - g, 0.008], 9)
+        ms.append(sdf_mesh(lambda p: e(p), (min(0.05 * s_, 0.25 * s_), 0.95, -0.06), (max(0.05 * s_, 0.25 * s_), 1.19, 0.06), 0.0075, 320, "cloth", MAIN))
+    return ms
+
+
+def couronne_lune():
+    """Un diademe : un grand croissant dresse, des perles et des etoiles sur le tour."""
+    ms = [ring_at(0.214, 0.992, 0.007, 0.012, MAIN)]; q = np.linspace(-2.15, 2.15, 19); P = [(np.cos(t) * 0.105, np.sin(t) * 0.105) for t in q] + [(np.cos(t) * 0.086 + 0.044, np.sin(t) * 0.086) for t in q[::-1]]; m = extrude(P, 0.022, "cloth", LIGHT, 0.005); m.transform(T(0, 1.108, 0.196) @ Rx(-10) @ Rz(90)); ms.append(m); ms.append(star_on(0, 1.140, 0.196, 0.034, 0, TRIM))
+    for k in range(1, 8):
+        a = np.radians(-100 + k * 25) if k != 4 else None
+        if a is None: continue
+        x, z = np.sin(a) * 0.216, np.cos(a) * 0.207 - 0.004; h = 0.050 - 0.010 * abs(k - 4) + 0.020; ms += [sweep(np.array([(x, 0.998, z), (x * 1.02, 0.998 + h, z * 1.02)]), np.array([0.0065, 0.0045]), 6, "cloth", MAIN), ellipsoid((0.0135,) * 3, (x * 1.03, 1.004 + h, z * 1.03), 9, 6, "cloth", TRIM if k % 2 else LIGHT)]
+    return ms
+
+
+def chapeau_nuage():
+    """Un nuage pose de travers sur la tete, une etoile et trois gouttes de lumiere qui pendent."""
+    bo = [(np.sin(a) * 0.165, 1.030 + 0.016 * np.sin(a * 3), np.cos(a) * 0.155 - 0.010, 0.088) for a in np.arange(9) * 2 * np.pi / 9] + [(0.0, 1.105, -0.010, 0.140), (0.085, 1.135, 0.030, 0.088), (-0.080, 1.120, -0.035, 0.092), (0.010, 1.185, -0.010, 0.080)]
+    def d(p):
+        o = None
+        for x, y, z, r in bo: e = sd_ellipsoid(p, (x, y, z), (r, r * 0.84, r)); o = e if o is None else smin(o, e, 0.030)
+        return smax(o, -(sd_ellipsoid(p, (0, 0.860, -0.004), (0.216, 0.190, 0.206))), 0.010)
+    ms = [sdf_mesh(d, (-0.29, 0.92, -0.29), (0.29, 1.30, 0.28), 0.0105, 1500, "cloth", MAIN), star_on(0.120, 1.130, 0.150, 0.042, 26, LIGHT)]
+    for x, z, y in ((-0.180, 0.120, 0.890), (-0.225, 0.040, 0.862), (0.225, 0.045, 0.880)): ms += [sweep(np.array([(x, 1.000, z), (x * 1.05, y + 0.02, z * 1.05)]), 0.0026, 4, "cloth", TRIM), ellipsoid((0.012, 0.017, 0.012), (x * 1.055, y, z * 1.055), 8, 6, "cloth", TRIM)]
+    return ms
+
+
+def ailes_nuage():
+    """De grandes ailes de plumes, ouvertes, dessinees plume par plume."""
+    ms = []
+    for s_ in (1, -1):
+        for rang, (n, L0, L1, w, dz, col) in enumerate(((8, 0.44, 0.24, 0.046, 0.0, MAIN), (6, 0.27, 0.16, 0.042, -0.014, TRIM), (4, 0.15, 0.10, 0.038, -0.026, LIGHT))):
+            for k in range(n):
+                t = k / (n - 1); a = np.radians(66 - 98 * t); L = L0 + (L1 - L0) * t; o = np.array([0.055 + 0.150 * (1 - t) ** 1.2 * (1 if rang == 0 else 0.8), 0.500 + 0.105 * np.sin((1 - t) * 1.9), -0.172 + dz - 0.0015 * k]); P = [(0, -0.010), (L * 0.35, -w * 0.75), (L * 0.75, -w), (L * 0.95, -w * 0.55), (L, 0.0), (L * 0.93, w * 0.45), (L * 0.6, w * 0.65), (0, 0.012)]
+                f = extrude(P, 0.009, "cloth", col, 0.003); f.transform(T(*o) @ Ry(-16) @ Rz(np.degrees(a)))
+                if s_ < 0: f.v = f.v * np.array([-1, 1, 1], f.v.dtype); f.n = f.n * np.array([-1, 1, 1], f.n.dtype); f.f = f.f[:, ::-1]
+                ms.append(f)
+        ms.append(sweep(np.array([(0.030 * s_, 0.480, -0.150), (0.085 * s_, 0.560, -0.180), (0.180 * s_, 0.640, -0.190), (0.260 * s_, 0.640, -0.200)]), np.array([0.026, 0.026, 0.022, 0.010]), 7, "cloth", MAIN))
+    return ms
+
+
+def cape_nuit():
+    """Une cape qui descend jusqu'aux mollets, nouee par une etoile."""
+    n, r = 25, 13; ms = []
+    for face in (1, -1):
+        V = []; U = []
+        for i in range(r):
+            t = i / (r - 1); y = 0.592 - 0.400 * t; R_ = 0.118 + 0.118 * t ** 0.85; w = 1.42 + 0.10 * t
+            for j in range(n): q = (j / (n - 1) * 2 - 1) * w; pli = 1 + 0.055 * t * np.cos(q * 7.0); V.append((np.sin(q) * (R_ + 0.014) * pli, y + 0.010 * t * np.cos(q * 7), -np.cos(q) * (R_ - 0.006) * pli - 0.030 - 0.045 * t - 0.006 * (face < 0))); U.append((j / (n - 1) * 1.6, t * 1.2))
+        m = Mesh(np.array(V), grid_faces(r, n), uv=np.array(U), mat="cloth"); m.recompute_normals()
+        if (m.n[:, 2].mean() < 0) != (face > 0): m.f = m.f[:, ::-1]; m.n = -m.n
+        m.color(MAIN if face > 0 else TRIM); ms.append(m)
+    a = np.linspace(-1.55, 1.55, 23); ms.append(sweep(np.stack([np.sin(a) * 0.128, 0.598 + 0.010 * np.cos(a), -np.cos(a) * 0.112 - 0.028], 1), 0.020, 7, "cloth", TRIM)); ms.append(sweep(bezier([(0.128, 0.598, -0.028), (0.090, 0.588, 0.105), (0.0, 0.560, 0.142)], 9), 0.0075, 6, "cloth", LIGHT)); ms.append(sweep(bezier([(-0.128, 0.598, -0.028), (-0.090, 0.588, 0.105), (0.0, 0.560, 0.142)], 9), 0.0075, 6, "cloth", LIGHT)); ms.append(star_on(0, 0.556, 0.146, 0.030)); return ms
+
+
 def main():
     g = GLB(); stats = {}
     off = -np.array([0, 0.625, 0])
-    for k, v in {"hat_haut_de_forme": haut_de_forme, "hat_beret": beret, "hat_sorcier": sorcier, "hat_couronne_or": couronne_or, "hat_casque": casque, "hat_oreilles_chat": oreilles_chat, "hat_bob": bob, "acc_lunettes_coeur": lunettes_coeur, "dos_ailes": ailes, "hat_casque_bol": casque_bol, "hat_casque_comete": casque_comete, "hat_casque_oreilles": casque_oreilles, "hat_bandeau": bandeau, "acc_lunettes_piste": lunettes_piste, "dos_fusee": fusee, "pads_genou": pads_genou}.items():
+    for k, v in {"hat_haut_de_forme": haut_de_forme, "hat_beret": beret, "hat_sorcier": sorcier, "hat_couronne_or": couronne_or, "hat_casque": casque, "hat_oreilles_chat": oreilles_chat, "hat_bob": bob, "acc_lunettes_coeur": lunettes_coeur, "dos_ailes": ailes, "hat_casque_bol": casque_bol, "hat_casque_comete": casque_comete, "hat_casque_oreilles": casque_oreilles, "hat_bandeau": bandeau, "acc_lunettes_piste": lunettes_piste, "dos_fusee": fusee, "pads_genou": pads_genou, "hat_aureole": aureole, "hat_corne": corne, "hat_couronne_lune": couronne_lune, "hat_nuage": chapeau_nuage, "dos_ailes_nuage": ailes_nuage, "dos_cape": cape_nuit}.items():
         ms = join(v())
         for m in ms:
             if not k.startswith(("dos_", "pads_")):

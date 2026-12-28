@@ -257,6 +257,8 @@ func swimmable(x: float, z: float) -> bool:
 	## Assez d'eau pour nager ; en mer, on ne s'éloigne pas trop de la côte.
 	if data == null:
 		return false                     # dans une maison, il n'y a pas d'eau
+	if data.id() == Nuages.ID and data.level(x, z) <= IslandData.SEC:
+		return false                     # la mer de nuages ne porte personne
 	var lim := data.size * 0.5 - 3.0
 	return absf(x) < lim and absf(z) < lim and depth(x, z) > 0.30 and data.height(x, z) > SEA_FLOOR and calm(x, z)
 

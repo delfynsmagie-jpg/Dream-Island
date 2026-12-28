@@ -41,6 +41,11 @@ func _setup() -> void:
 	_home = main.data
 
 
+static func sheet(id: String) -> Dictionary:
+	## La fiche de ce lieu : une île à ressources, ou le Monde des Nuages.
+	return Nuages.FICHE if id == Nuages.ID else ILES[id]
+
+
 # --- d'où l'on part -------------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
@@ -77,7 +82,7 @@ func act(i: Interactable) -> bool:
 		"stele":
 			Son.play("ui_ouvrir", -6.0)
 			var plan := Jeu.learn_from("ile:" + main.data.id())
-			main._open_panel(LecturePanel.new("La pierre du Rêveur", ILES[main.data.id()].pierre + ("\n\nAu dos, quelqu'un a gravé un plan. Recette apprise : %s." % Db.item_name(plan) if plan != "" else "")))
+			main._open_panel(LecturePanel.new("La pierre du Rêveur", sheet(main.data.id()).pierre + ("\n\nAu dos, quelqu'un a gravé un plan. Recette apprise : %s." % Db.item_name(plan) if plan != "" else "")))
 			_note(main.data.id())["pierre"] = true
 			main._refresh_goal()
 		"secret":
@@ -159,11 +164,14 @@ func go(id: String, train := false) -> void:
 	if from != "":
 		_note(from)["pris"] = Jeu.visite.pris
 		_note(from)["jour"] = int(Jeu.visite.jour)
+	main.clouds.train_music(train and (id == Nuages.ID or from == Nuages.ID))
 	if id != "":
 		if from == "":
 			main.share.gate.step_out()
 			main.save()
 		Jeu.visite = world_of(id)
+		if id == Nuages.ID:
+			Citadins.refresh()
 	else:
 		Jeu.visite = {}
 		if await main.share.gate.come_back():
@@ -174,11 +182,15 @@ func go(id: String, train := false) -> void:
 	if id != "":
 		var n := _note(id)
 		n["n"] = int(n.n) + 1
-		Jeu.stat("voyages")
-		await main.voile.say(ILES[id].arrivee, 2.2)
+		if id != Nuages.ID:
+			Jeu.stat("voyages")
+		await main.voile.say(sheet(id).arrivee, 2.2)
 	else:
 		await main.voile.say("Te revoilà chez toi. L'île t'a gardé ta place.", 1.6)
-	await main.voile.open(0.9)
+	if id == Nuages.ID:
+		await main.clouds.arrive()
+	else:
+		await main.voile.open(0.9)
 	main._busy = false
 	main._start_controls()
 	main.refresh_action()
@@ -187,7 +199,7 @@ func go(id: String, train := false) -> void:
 		main._on_new_day(Clock.day)
 	if id == "" and Salon.on():
 		main.share.open_island()
-	if id != "":
+	if id != "" and id != Nuages.ID:
 		if int(_note(id).n) == 1:
 			Jeu.gain(25)
 		main.news.push(ILES[id].nom, Style.icon("ile"), [[Style.icon("calendrier"), "%s, toute l'année" % Saison.NOMS[ILES[id].saison]], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL)
@@ -227,11 +239,15 @@ func world_of(id: String) -> Dictionary:
 	var w := Monde.vide(hash("%d|%s" % [int(Jeu.state.world.graine), id]) & 0xFFFF)
 	Jeu._whole_numbers(L)
 	for k: Array in [["arbres", "a"], ["buissons", "b"], ["rochers", "r"], ["fleurs", "f"]]:
+		if id == Nuages.ID and k[0] in ["arbres", "rochers", "buissons"]:
+			continue                     # cotonniers, cristaux et touffes de coton : c'est Nuages qui s'en occupe
 		for i in L[k[0]].size():
 			w[k[0]]["%s%d" % [k[1], i]] = L[k[0]][i]
 	w["reve"] = id
-	w["nom"] = ILES[id].nom
-	w["saison"] = ILES[id].saison
+	w["nom"] = sheet(id).nom
+	w["saison"] = sheet(id).saison
+	if id == Nuages.ID:
+		w.batiments["etoffes"] = {"b": "etoffes", "x": L.lieux.boutique[0], "z": L.lieux.boutique[1], "r": 0, "c": 0}
 	w["jour"] = Clock.day
 	var n := _note(id)
 	if int(n.get("jour", -1)) == Clock.day and n.has("pris"):
@@ -291,8 +307,8 @@ func clear() -> void:
 
 func load_world() -> void:
 	var id := main.data.id()
-	if id == "" or main.data.town():
-		return                           # la grande ville a son propre système (Ville)
+	if id == "" or main.data.town() or id == Nuages.ID:
+		return                           # la grande ville et le Monde des Nuages ont leur propre système
 	var L: Dictionary = main.data.layout
 	_node = Node3D.new()
 	_node.name = "Escale"
@@ -369,6 +385,8 @@ func _find(i: Interactable) -> void:
 func goal_text() -> String:
 	## Une fois la pierre lue, l'indice du secret reste sous les yeux.
 	var id := main.data.id()
+	if id == Nuages.ID:
+		return main.clouds.goal_text()
 	if id == "" or _note(id).get("secret", false) or not _note(id).get("pierre", false):
 		return ""
 	return "Un secret t'attend. %s" % ILES[id].indice

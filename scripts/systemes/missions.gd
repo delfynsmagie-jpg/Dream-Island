@@ -109,7 +109,7 @@ static func offered(who: String) -> String:
 		return ""
 	var m := store()
 	# sous sa tente, ou encore en ville : une première histoire seulement, celle qui mène à l'invitation
-	var camping := Residents.is_one(who) and (Habitants.state(who) == "tente" or Jeu.in_town())
+	var camping := Residents.is_one(who) and (Habitants.state(who) == "tente" or Jeu.abroad() and not Celestes.is_one(who))
 	if who != "aubin" and Habitants.state(who) != "installe" and not camping or not Jeu.flag("rencontre_" + who):
 		return ""
 	for id: String in Db.missions.histoires:
@@ -195,13 +195,15 @@ const AU := {"la": "à la ", "le": "au ", "l'": "à l'"}
 
 static func in_city(who: String) -> bool:
 	## Il est à Belle-Étoile, et l'on est sur son île : il faut prendre le paquebot.
+	if Celestes.is_one(who):
+		return not Nuages.here() and not Citadins.on_island(who)
 	return Citadins.is_one(who) and not Jeu.in_town() and not Citadins.on_island(who)
 
 
 static func where_is(who: String) -> String:
 	## « à Belle-Étoile », quand il est en ville et que l'on est sur son île ; « à la boutique », pour qui tient un magasin et n'en sort pas.
 	if Citadins.is_one(who):
-		return " à Belle-Étoile" if in_city(who) else ""
+		return (" au Monde des Nuages" if Celestes.is_one(who) else " à Belle-Étoile") if in_city(who) else ""
 	var b: Dictionary = Db.batiments.get("mairie" if who == "aubin" else String(Db.habitants.get(who, {}).get("lieu", "")), {})
 	if not Habitants.stays_in(who) or not AU.has(b.get("article", "")):
 		return ""
@@ -236,7 +238,7 @@ static func goal_text() -> String:
 func _day_requests() -> void:
 	## Chaque jour, quelques habitants aimeraient un petit quelque chose. Les demandes acceptées restent valables.
 	var d: Dictionary = store().demandes
-	if int(d.jour) == Clock.day or Jeu.guest() or Jeu.creative() or Jeu.in_town():
+	if int(d.jour) == Clock.day or Jeu.guest() or Jeu.creative() or Jeu.abroad():
 		return                           # chez un ami, c'est son île qui tient la liste
 	d.jour = Clock.day
 	for w in d.liste.keys():

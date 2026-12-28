@@ -222,8 +222,8 @@ func build_grass(density: float) -> void:
 	_grass.clear()
 	_grass_todo.clear()
 	_density = density
-	if density <= 0.0:
-		return
+	if density <= 0.0 or data.id() == Nuages.ID:
+		return                           # là-haut, ce sont des fleurs-étoiles qui poussent (CielDecor)
 	if _grass_mat == null:
 		_grass_mat = ShaderMaterial.new()
 		_grass_mat.shader = SH_HERBE

@@ -34,11 +34,17 @@ static var _homes := {}
 # --- qui est là ----------------------------------------------------------------------------------------------------------
 
 static func is_one(who: String) -> bool:
+	## Il vit ailleurs que sur l'île : à Belle-Étoile, ou dans les nuages.
+	return townie(who) or Celestes.is_one(who)
+
+
+static func townie(who: String) -> bool:
 	return Db.habitants.has(who) and Db.habitants[who].get("ville", false)
 
 
 static func keeper(who: String) -> bool:
-	return Db.habitants[who].lieu in SHOPS
+	var l: String = Db.habitants[who].lieu
+	return l in SHOPS or l == "etoffes"
 
 
 static func on_island(who: String) -> bool:
@@ -49,8 +55,9 @@ static func on_island(who: String) -> bool:
 static func refresh() -> void:
 	## Liste de ceux que l'on peut croiser aujourd'hui.
 	_book.clear()
+	var up := Nuages.here()
 	for who: String in Db.habitants:
-		if is_one(who) and not on_island(who):
+		if (Celestes.is_one(who) if up else townie(who)) and not on_island(who):
 			_book[who] = {"etat": "installe"}
 
 
@@ -62,7 +69,7 @@ static func set_book(who: Array) -> void:
 	## En ville à plusieurs, c'est la liste de celui qui la fait vivre.
 	_book.clear()
 	for w: Variant in who:
-		if w is String and is_one(w):
+		if w is String and townie(w):
 			_book[w] = {"etat": "installe"}
 
 
@@ -70,13 +77,15 @@ static func home_of(who: String) -> String:
 	## Sa boutique, ou son appartement (toujours le même).
 	if keeper(who):
 		return Db.habitants[who].lieu
+	if Celestes.is_one(who):
+		return ""
 	if _homes.is_empty():
 		var flats: Array = Db.read_json("res://data/iles/ville.json").batiments.keys()
 		var plan: Dictionary = Db.read_json("res://data/iles/ville.json").batiments
 		flats = flats.filter(func(id: String) -> bool: return String(plan[id].b).begins_with("imm_"))
 		var k := 0
 		for w: String in Db.habitants:
-			if is_one(w) and not keeper(w):
+			if townie(w) and not keeper(w):
 				_homes[w] = flats[(k * 5 + 2) % flats.size()]
 				k += 1
 	return _homes.get(who, "")
@@ -95,6 +104,9 @@ static func tenant(id: String) -> String:
 
 static func settle(v: Voisin) -> void:
 	## Ses horaires : couche-tôt, comme tout le monde ou couche-tard. À toute heure, quelqu'un se promène.
+	if Celestes.rare(v.id):
+		Celestes.settle(v)
+		return
 	var n := absi(hash(v.id)) % 5
 	match int(v.fiche.get("nuit", 1)):
 		0:
@@ -108,7 +120,7 @@ static func settle(v: Voisin) -> void:
 			v.bed = 1.1 + n * 0.25
 	# ils rentrent déjeuner chacun leur tour : ceux qui tiennent une boutique n'en sortent pas (voir Habitants.stays_in),
 	# alors les rues ne doivent pas se vider en plus à la même heure
-	var free := Db.habitants.keys().filter(func(w: String) -> bool: return is_one(w) and not keeper(w))
+	var free := Db.habitants.keys().filter(func(w: String) -> bool: return townie(w) and not keeper(w))
 	var start := 11.6 + maxi(free.find(v.id), 0) * 0.3
 	v.hours = [[start, start + 0.8]]
 

@@ -57,6 +57,7 @@ var goals: Progres
 var wood: Bucheron
 var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var board: Affiche                   ## le panneau des événements
+var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
 var skates: Rollers                  ## la Piste Étincelle
 var meals: Repas                    ## faim et soif
 var works: Ouvrages                  ## chantiers en cours et temps restant
@@ -280,8 +281,9 @@ func _build_systems() -> void:
 	skates = Rollers.new()
 	midnight = Minuit.new()
 	board = Affiche.new()
+	clouds = Nuages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1167,6 +1169,8 @@ func _music_for(h: float) -> String:
 		return "musique_fete"
 	if Jeu.in_town():
 		return Plaisirs.music(player.pos2(), h)
+	if Nuages.here():
+		return "musique_nuages_nuit" if CielDecor.night() else "musique_nuages"
 	if Jeu.dream():
 		return "musique_reve"
 	if h >= 20.4 or h < 5.0:
@@ -1870,6 +1874,7 @@ func _on_emote(n: String) -> void:
 		Jeu.stat("danses")
 		if data.town() and Citadins.party() and not inside and player.pos2().distance_to(Plaisirs.FLOOR_) < 11.0:
 			Jeu.stat("fete_ville")
+	clouds.gesture_done(n)
 	await _wait(0.6)
 	var with := folk.react(n)
 	if n == "dance":

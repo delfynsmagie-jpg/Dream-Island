@@ -26,7 +26,7 @@ func _init() -> void:
 
 func _build() -> void:
 	for who: String in Db.habitants:
-		if who not in ["quasar", "aubin"] and (Citadins.is_one(who) or Jeu.flag("rencontre_" + who)):
+		if who not in ["quasar", "aubin"] and (Citadins.townie(who) or Jeu.flag("rencontre_" + who)):
 			_faces.append(CourrierPanel.face(who))
 	for k in COLS * ROWS:
 		_boxes.append({"tex": null, "k": "", "t": 0.0, "up": 0.0, "hit": false})

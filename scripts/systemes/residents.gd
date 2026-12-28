@@ -36,7 +36,7 @@ static func settled() -> Array:
 
 static func at_home(who: String) -> String:
 	## Où il en est sur l'île, même quand on est en ville.
-	return Jeu.state.habitants.get(who, {}).get("etat", "") if Jeu.in_town() else Habitants.state(who)
+	return Jeu.state.habitants.get(who, {}).get("etat", "") if Jeu.abroad() else Habitants.state(who)
 
 
 static func awaited() -> String:
@@ -180,7 +180,7 @@ func _leave_home(who: String) -> void:
 # --- conversation ------------------------------------------------------------------------------------------
 
 func menu(who: String) -> Array:
-	if is_one(who) and Jeu.in_town():
+	if is_one(who) and Jeu.abroad():
 		return [{"t": "Viens habiter sur mon île !" if awaited() != who else "Alors, tu viens ?", "vers": "action:inviter"}]
 	if not is_one(who) or not Jeu.own():
 		return []
@@ -193,6 +193,9 @@ func dialogue(n: String) -> bool:
 	var who := main.dlg.who
 	match n:
 		"inviter":
+			if Celestes.rare(who) and awaited() != who and not Celestes.trusted(who):
+				main.dialogue_panel(ConfiancePanel.new(who), String({"aurore": "Prends ton temps. Moi, j'ai tous les matins du monde.", "lyra": "Reviens quand ce sera fait. Je saurai.", "cendre": "Je bous d'impatience ! Littéralement !", "azur": "Rien ne presse, petit. J'attends depuis huit cents ans."}.get(who, "")))
+				return true
 			main.dlg._open(_ask_in_town(who))
 			return true
 		"inviter:oui":

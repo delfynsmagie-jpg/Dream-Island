@@ -114,7 +114,7 @@ static func bond_word(n: int) -> String:
 
 
 static func remember(w: String, genre: String, other := "", x := "") -> void:
-	if Citadins.is_one(w) and Jeu.in_town():
+	if Citadins.is_one(w) and Jeu.abroad():
 		if not Jeu.flag("rencontre_" + w):
 			return                       # on ne retient que la vie de ceux que l'on connaît
 	elif not Jeu.state.habitants.has(w):
@@ -127,7 +127,7 @@ static func remember(w: String, genre: String, other := "", x := "") -> void:
 
 static func _card(w: String) -> Dictionary:
 	## Où sont rangés ses souvenirs : avec les gens de l'île, ou avec ceux de la ville.
-	return Ville.store().get_or_add("gens", {}).get_or_add(w, {}) if Citadins.is_one(w) and Jeu.in_town() else Jeu.state.habitants.get(w, {})
+	return Ville.store().get_or_add("gens", {}).get_or_add(w, {}) if Citadins.is_one(w) and Jeu.abroad() else Jeu.state.habitants.get(w, {})
 
 
 static func memories(w: String) -> Array:

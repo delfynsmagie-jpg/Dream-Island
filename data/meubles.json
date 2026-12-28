@@ -16430,6 +16430,1047 @@
    "exclu": true,
    "rond": true,
    "rayon": 0.17
+  },
+  "pouf_nuage": {
+   "nom": "Pouf nuage",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    0.69,
+    0.69
+   ],
+   "h": 0.32,
+   "prix": 620,
+   "niv": 18,
+   "recette": {
+    "coton_nuage": 5
+   },
+   "desc": "On s'y assoit, et il réfléchit à ta place.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.34,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.27
+    ]
+   ]
+  },
+  "lanterne_nuage": {
+   "nom": "Lanterne nuage",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    0.39,
+    0.42
+   ],
+   "h": 0.52,
+   "prix": 560,
+   "niv": 18,
+   "recette": {
+    "coton_nuage": 3,
+    "eclat_soleil": 1
+   },
+   "desc": "Un morceau de ciel qui a peur du noir.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "petit": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.25,
+    0,
+    1.0,
+    4.4,
+    "#fff0d0"
+   ]
+  },
+  "tapis_nuee": {
+   "nom": "Tapis des nuées",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    2.21,
+    1.69
+   ],
+   "h": 0.05,
+   "prix": 780,
+   "niv": 18,
+   "recette": {
+    "coton_nuage": 6,
+    "fil_lumiere": 1
+   },
+   "desc": "Il ne vole pas. Il y pense.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "plat": true
+  },
+  "guirlande_aurore": {
+   "nom": "Guirlande d'aurore",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.57,
+    0.19
+   ],
+   "h": 0.33,
+   "prix": 820,
+   "niv": 18,
+   "recette": {
+    "coton_nuage": 3,
+    "fil_lumiere": 2
+   },
+   "desc": "Sept petits riens au bout d'un fil. C'est déjà beaucoup.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "lum": [
+    0,
+    0.15,
+    0.2,
+    0.7,
+    3.4,
+    "#ffe8c0"
+   ]
+  },
+  "fauteuil_nuee": {
+   "nom": "Fauteuil des nuées",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.06,
+    0.92
+   ],
+   "h": 0.97,
+   "prix": 1250,
+   "niv": 18,
+   "recette": {
+    "coton_nuage": 9,
+    "plume_aurore": 1
+   },
+   "desc": "Prévois un peu de temps pour en sortir.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "assise": [
+    [
+     0,
+     0.06,
+     0,
+     0.4
+    ]
+   ]
+  },
+  "table_arc": {
+   "nom": "Table arc-en-ciel",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.12,
+    1.12
+   ],
+   "h": 0.52,
+   "prix": 1480,
+   "niv": 19,
+   "recette": {
+    "goutte_arc": 2,
+    "bois": 6
+   },
+   "desc": "Trois pieds, sept couleurs, aucune miette.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "surface": 0.52
+  },
+  "lampe_soleil": {
+   "nom": "Lampe petit soleil",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    0.52,
+    0.38
+   ],
+   "h": 1.53,
+   "prix": 1360,
+   "niv": 19,
+   "recette": {
+    "eclat_soleil": 4,
+    "fil_lumiere": 1
+   },
+   "desc": "Elle se couche quand tu te couches. Elle a insisté.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.24,
+   "lum": [
+    0,
+    1.25,
+    0.2,
+    1.5,
+    6.0,
+    "#ffe6a0"
+   ],
+   "jour": 1
+  },
+  "mobile_etoiles": {
+   "nom": "Mobile de nuit claire",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.37,
+    0.63
+   ],
+   "h": 1.76,
+   "prix": 1420,
+   "niv": 19,
+   "recette": {
+    "fil_lumiere": 3,
+    "eclat_soleil": 2
+   },
+   "desc": "Il tourne quand on ne regarde pas.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.3,
+   "lum": [
+    0.3,
+    1.2,
+    0,
+    0.6,
+    3.6,
+    "#fff0c0"
+   ]
+  },
+  "etagere_nuage": {
+   "nom": "Étagère nuage",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.11,
+    0.43
+   ],
+   "h": 1.63,
+   "prix": 1560,
+   "niv": 19,
+   "recette": {
+    "coton_nuage": 6,
+    "bois": 6,
+    "plume_aurore": 1
+   },
+   "desc": "Les livres y font des rêves de livres.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ]
+  },
+  "canape_nuage": {
+   "nom": "Canapé nuage",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.96,
+    0.94
+   ],
+   "h": 0.92,
+   "prix": 2100,
+   "niv": 19,
+   "recette": {
+    "coton_nuage": 14,
+    "plume_aurore": 2
+   },
+   "desc": "Deux places, et une troisième pour ce que tu as sur le cœur.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "assise": [
+    [
+     -0.37,
+     0.06,
+     0,
+     0.4
+    ],
+    [
+     0.37,
+     0.06,
+     0,
+     0.4
+    ]
+   ]
+  },
+  "lit_nuage": {
+   "nom": "Lit nuage",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.49,
+    2.13
+   ],
+   "h": 1.38,
+   "prix": 2800,
+   "niv": 20,
+   "recette": {
+    "coton_nuage": 18,
+    "goutte_arc": 2,
+    "plume_aurore": 2
+   },
+   "desc": "On y dort au-dessus de tout.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "action": "lit",
+   "lit": 0.47
+  },
+  "balancelle_nuage": {
+   "nom": "Balancelle nuage",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.78,
+    0.98
+   ],
+   "h": 1.84,
+   "prix": 2600,
+   "niv": 20,
+   "recette": {
+    "coton_nuage": 12,
+    "fil_lumiere": 4,
+    "bois": 6
+   },
+   "desc": "Elle grince une fois sur deux, par politesse.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "assise": [
+    [
+     -0.28,
+     0.02,
+     0,
+     0.44
+    ],
+    [
+     0.28,
+     0.02,
+     0,
+     0.44
+    ]
+   ]
+  },
+  "arche_arc": {
+   "nom": "Arche arc-en-ciel",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    2.65,
+    0.61
+   ],
+   "h": 1.52,
+   "prix": 3200,
+   "niv": 20,
+   "recette": {
+    "goutte_arc": 7,
+    "coton_nuage": 8
+   },
+   "desc": "On en sort toujours un peu plus léger qu'on n'y est entré.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "arche": 0.6,
+   "lum": [
+    0,
+    1.2,
+    0.2,
+    0.6,
+    4.0,
+    "#ffe8f0"
+   ]
+  },
+  "fontaine_lumiere": {
+   "nom": "Fontaine de lumière",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.99,
+    1.99
+   ],
+   "h": 1.14,
+   "prix": 3800,
+   "niv": 21,
+   "recette": {
+    "eclat_soleil": 10,
+    "goutte_arc": 3,
+    "coton_nuage": 8
+   },
+   "desc": "On n'y remplit pas son arrosoir. On y remplit ses poches de matin.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 1.0,
+   "son": "riviere",
+   "lum": [
+    0,
+    0.7,
+    0,
+    1.6,
+    6.2,
+    "#ffe9a8"
+   ],
+   "jour": 1
+  },
+  "trone_soleil": {
+   "nom": "Trône du Grand Soleil",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.39,
+    0.83
+   ],
+   "h": 1.62,
+   "prix": 0,
+   "niv": 18,
+   "recette": {},
+   "desc": "Il te réchauffe le dos et les idées.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "assise": [
+    [
+     0,
+     0.06,
+     0,
+     0.46
+    ]
+   ],
+   "lum": [
+    0,
+    1.0,
+    0.1,
+    1.0,
+    4.6,
+    "#ffe6a0"
+   ]
+  },
+  "globe_nuages": {
+   "nom": "Globe des nuages",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    0.36,
+    0.36
+   ],
+   "h": 0.45,
+   "prix": 0,
+   "niv": 18,
+   "recette": {},
+   "desc": "Si tu le secoues, quelqu'un, là-haut, met son chapeau.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "petit": true,
+   "rond": true,
+   "lum": [
+    0,
+    0.25,
+    0,
+    0.5,
+    2.6,
+    "#fff0c0"
+   ]
+  },
+  "statue_baleine": {
+   "nom": "Statue de la Grande Dormeuse",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    0.87,
+    1.62
+   ],
+   "h": 1.34,
+   "prix": 0,
+   "niv": 18,
+   "recette": {},
+   "desc": "Elle chante les nuits où personne n'écoute. Alors, tu écoutes.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.46
+  },
+  "pousse_lumiere": {
+   "nom": "Pousse de lumière",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    0.26,
+    0.25
+   ],
+   "h": 0.37,
+   "prix": 0,
+   "niv": 18,
+   "recette": {},
+   "desc": "Elle a tout le temps. Elle vient d'arriver.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFFFFF",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.14,
+   "lum": [
+    0,
+    0.4,
+    0,
+    0.7,
+    2.6,
+    "#ffeeb0"
+   ]
+  },
+  "jeune_lumiere": {
+   "nom": "Jeune arbre de lumière",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    1.59,
+    1.5
+   ],
+   "h": 2.14,
+   "prix": 0,
+   "niv": 18,
+   "recette": {},
+   "desc": "Il a déjà des idées, et une demi-douzaine d'étoiles.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFFFFF",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.2,
+   "lum": [
+    0,
+    1.4,
+    0,
+    1.2,
+    4.6,
+    "#ffe9a8"
+   ]
+  },
+  "arbre_lumiere": {
+   "nom": "Arbre de lumière",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    3.3,
+    3.03
+   ],
+   "h": 4.32,
+   "prix": 0,
+   "niv": 18,
+   "recette": {},
+   "desc": "La nuit s'arrête poliment au bord de ses branches.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFFFFF",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.36,
+   "lum": [
+    0,
+    2.9,
+    0,
+    2.2,
+    9.0,
+    "#ffe9a8"
+   ],
+   "jour": 1
   }
  },
  "rythme": 2

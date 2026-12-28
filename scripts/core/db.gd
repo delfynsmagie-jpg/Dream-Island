@@ -50,6 +50,8 @@ func reload() -> void:
 	habitants.merge(more.fiches)
 	ville = read_json("res://data/ville.json")                         # la grande ville : lieux, habitants, paroles
 	habitants.merge(ville.fiches)
+	var ciel: Dictionary = read_json("res://data/ciel.json")           # le Monde des Nuages : sa boutique et ceux d'en haut
+	habitants.merge(ciel.fiches)
 	var looks: Dictionary = read_json("res://data/habitants_apparence.json")
 	for id in looks:
 		habitants[id].merge(looks[id], true)
@@ -61,12 +63,14 @@ func reload() -> void:
 	batiments = read_json("res://data/batiments.json")
 	batiments.merge(more.batiments)
 	batiments.merge(ville.batiments)
+	batiments.merge(ciel.batiments)
 	points = read_json("res://data/batiments_points.json")
 	props = read_json("res://data/props.json")
 	papiers = read_json("res://data/papiers.json")
 	interieurs = read_json("res://data/interieurs.json")
 	interieurs.merge(more.interieurs)
 	interieurs.merge(ville.interieurs)
+	interieurs.merge(ciel.interieurs)
 	var nv: Dictionary = read_json("res://data/niveaux.json")
 	niveaux = nv.liste
 	sommets = nv.sommets
@@ -78,6 +82,7 @@ func reload() -> void:
 	missions = read_json("res://data/missions.json")
 	missions.histoires.merge(more.histoires)
 	missions.histoires.merge(ville.histoires)
+	missions.histoires.merge(ciel.histoires)
 	cultures = read_json("res://data/cultures.json")
 	succes = read_json("res://data/succes.json")
 	objectifs = read_json("res://data/objectifs.json")
@@ -91,6 +96,7 @@ func reload() -> void:
 	_expand_talks(read_json("res://data/bavardages.json"))
 	_expand_talks(more.paroles)
 	_expand_talks(ville.paroles)
+	_expand_talks(ciel.paroles)
 	items = read_json("res://data/objets.json")
 	items.merge(read_json("res://data/faune.json"))
 	for t in fleurs:
