@@ -4,6 +4,9 @@ extends Control
 
 signal quit
 
+const COEUR := 74.0                  ## largeur d'un cœur de vie, sur un écran de 720 de haut
+const HEART := Color("#ff4d74")
+
 var game: Nuee
 var pad: Manette
 
@@ -16,6 +19,9 @@ var _big_col := Color.WHITE
 var _pops: Array = []                ## [texte, endroit du monde, temps]
 var _shown := 0.0
 var _beat := 0.0
+var _won := false                    ## le dernier changement est un cœur gagné
+var _had := Nuee.COEURS
+var _over := 0.0                     ## les cœurs au-dessus de la tête, encore un instant
 
 
 func _ready() -> void:
@@ -46,7 +52,11 @@ func bind(g: Nuee) -> void:
 		if _pops.size() > 14:
 			_pops.pop_front())
 	g.wave.connect(func(_k: int, text: String) -> void: big(text, Color("#ffe08a"), 1.7))
-	g.hurt.connect(func(_n: int) -> void: _beat = 1.0)
+	g.hurt.connect(func(n: int) -> void:
+		_beat = 1.0
+		_over = 1.5
+		_won = n > _had
+		_had = n)
 
 
 func big(text: String, col := Color.WHITE, seconds := 1.0) -> void:
@@ -68,7 +78,8 @@ func _on_hit(id: String) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_big_t -= delta
-	_beat = move_toward(_beat, 0.0, delta * 2.5)
+	_beat = move_toward(_beat, 0.0, delta * 2.2)
+	_over = maxf(0.0, _over - delta)
 	var m := Style.safe_margins(self)
 	_close.position = Vector2(m.x + 8.0, m.y + 4.0)
 	if game == null:
@@ -93,6 +104,28 @@ func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := false)
 	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 
+func _hearts(at: Vector2, step: float, alpha: float) -> void:
+	## Une rangée de cœurs : pleins, bordés de blanc ; vides, en creux.
+	for i in Nuee.COEURS:
+		var full := i < game.hearts
+		var z := step * 0.94
+		if i == game.hearts or i == game.hearts - 1 and _won:
+			z *= 1.0 + 0.45 * _beat
+		if game.hearts == 1 and i == 0:
+			z *= 1.0 + 0.13 * absf(sin(_t * 5.0))
+		var o := at + Vector2(i * step, 0.0)
+		if full:
+			_heart(o, z * 1.16, Color(1, 1, 1, alpha))
+			_heart(o, z * 0.92, Color(HEART, alpha))
+		else:
+			_heart(o, z * 1.02, Color(1, 1, 1, 0.42 * alpha))
+			_heart(o, z * 0.80, Color(0.13, 0.09, 0.30, 0.95 * alpha))
+
+
+func _heart(o: Vector2, z: float, col: Color) -> void:
+	_face.draw_texture_rect(Style.icon("coeur"), Rect2(o - Vector2(z, z) * 0.5, Vector2(z, z)), false, col)
+
+
 func _draw_face() -> void:
 	if game == null:
 		return
@@ -109,13 +142,15 @@ func _draw_face() -> void:
 	var t := "%d:%02d" % [s / 60, s % 60]
 	var w := Style.F_TITRE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	_face.draw_string(Style.F_TITRE, o + Vector2(-w * 0.5, 11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.CORAIL if hurry else Style.NUIT)
-	# les cœurs
-	for i in Nuee.COEURS:
-		var full := i < game.hearts
-		var z := 40.0 * (1.0 + (0.28 * _beat if i == game.hearts else 0.0))
-		var at := Vector2(m.x + 118.0 + i * 43.0, m.y + 40.0)
-		_face.draw_texture_rect(Style.icon("coeur"), Rect2(at - Vector2(z, z) * 0.5 + Vector2(0, 2), Vector2(z, z)), false, Color(0.10, 0.07, 0.26, 0.55))
-		_face.draw_texture_rect(Style.icon("coeur"), Rect2(at - Vector2(z, z) * 0.5, Vector2(z, z)), false, Color("#ff6f8f") if full else Color(1, 1, 1, 0.25))
+	# les cœurs : gros, sur un fond sombre, et encore plus voyants quand il n'en reste qu'un
+	_face.draw_style_box(Style.box(Color(0.10, 0.07, 0.26, 0.66), 46, 0, 0), Rect2(m.x + 92.0, m.y - 4.0, Nuee.COEURS * COEUR + 28.0, 94.0))
+	_hearts(Vector2(m.x + 106.0 + COEUR * 0.5, m.y + 43.0), COEUR, 1.0)
+	# touché, ou soigné : on les voit aussi un instant au-dessus de sa tête, sans quitter le combat des yeux
+	var cam := get_viewport().get_camera_3d()
+	if _over > 0.0 and cam and game.down <= 0.0:
+		var head := game.main.player.global_position + Vector3(0, 1.75, 0)
+		if not cam.is_position_behind(head):
+			_hearts(cam.unproject_position(head) - Vector2((Nuee.COEURS - 1) * 23.0, 0.0), 46.0, clampf(_over * 3.0, 0.0, 1.0))
 	# les points
 	var r := size.x - m.z - 26.0
 	var pts := str(roundi(_shown))
