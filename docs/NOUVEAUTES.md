@@ -2,6 +2,16 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.15
+
+- **La Piste Étincelle : la course de rollers.** Un portail apparaît sur ton île, près du magasin de véhicules. De l'autre côté, parle à Pirouette pour t'inscrire et fais trois tours contre des villageois. Le bouton à l'éclair t'accélère pendant trois secondes. Tes points s'échangent chez Rustine contre des tenues et des coupes que l'on ne trouve que là. Ouvert de 8 h à 22 h, et de 14 h à 18 h les points comptent double.
+- **La lumière de minuit.** Chaque nuit du jeu, de minuit à 4 h, une lumière brille quelque part sur l'île. Entre dedans : un vaisseau t'aspire et te dépose dans une grande cage. Pendant trois minutes, des vagues d'ombres arrivent, et tu les fais éclater en étoiles avec ta baguette. À la fin, tu échanges tes points contre des piécettes sur place, puis tu rentres au village.
+- **Le panneau des événements**, près de la mairie : la course, la lumière, les fêtes, les marchands de passage, avec l'heure de chacun et « Voir sur la carte ». Tu le poses où tu veux.
+- **Faim et soif.** Deux petites barres descendent pendant que tu joues. Un fruit, un plat, une gorgée à la rivière ou au puits, et ça repart. Si une barre est vide, tu marches moins vite, rien de plus : tu ne perds jamais rien. On peut les couper dans les Réglages.
+- **Trois nouveaux chapitres de quêtes** (un petit creux, la lumière de minuit, la Piste Étincelle), neuf succès, et des quêtes de niveau et du jour qui vont avec.
+- Tout marche aussi dans une partie privée : chacun a ses barres, ses points et sa cage.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.14.1
 
 - **Le jeu change de nom : il s'appelle maintenant World of Living Lands.** Nouveau logo sur l'écran titre, nouveau nom sous l'icône. Rien d'autre ne bouge : ta partie, tes amis et tes codes restent les mêmes.

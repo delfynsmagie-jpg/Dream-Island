@@ -5234,6 +5234,8 @@ func e_panneau() -> void:
 	## Le panneau et le portail se sont posés tout seuls ; le panneau s'ouvre, dit les heures, se déplace, et ne se range pas.
 	await wait(playing, 8.0)
 	Clock.hour = 10.0
+	main.bugs.clear()                      # une cigale posée à côté prendrait le bouton : on l'attraperait d'abord
+	main.bugs._spawn = 1e6
 	var p := Affiche.spot_of("panneau_fetes")
 	await check("le panneau est la, pres de la mairie (%.0f m)" % p.distance_to(main.batiments.threshold("mairie")), p != Vector2.INF and p.distance_to(main.batiments.threshold("mairie")) < 30.0)
 	await check("le portail des rollers aussi", Affiche.spot_of("portail_rollers") != Vector2.INF)
@@ -5264,6 +5266,7 @@ func e_panneau() -> void:
 		await pause(0.5)
 		await check("il ne se range pas : tout le village s'en sert", Jeu.monde.poses.has(id))
 	await _out_of_build()
+	main.bugs._spawn = 0.0
 	await check("une deuxieme visite n'en pose pas un autre", Jeu.monde.poses.values().filter(func(o: Dictionary) -> bool: return o.i == "panneau_fetes").size() == 1)
 
 

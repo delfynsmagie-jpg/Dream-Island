@@ -3914,3 +3914,159 @@ func ami_sortie() -> void:
 	await main.travel.go("")
 	await must("de retour, avec lui", await real_wait(func(): return main.data.id() == "" and playing() and main.share.role == "ami" and main.share.stage == "joue", 90.0))
 	await check("l'ile est la meme", Jeu.partner() and String(Salon.card().code) == c)
+
+
+# --- la piste, la lumière de minuit et la faim, dans une partie privée ----------------------------------------------------------------------
+
+func _to_the_flag() -> void:
+	## Finit la course en tête, sans attendre les trois tours.
+	await wait(func(): return main.skates.step == "course", 30.0)
+	var r := main.skates.race
+	r.help = true
+	r.me.s = r._long * 3.0 - 24.0
+	r.me.lap = 2
+	for o: Dictionary in r.racers:
+		if not o.moi:
+			o.s = r.me.s - 6.0 - 3.0 * o.k
+			o.lap = 2
+	await check("l'arrivee, puis le classement", await wait(func(): return main.panel is ArriveePanel, 60.0))
+
+
+func _one_night() -> int:
+	## Entre dans la lumière, éclate deux ou trois ombres, échange ses points, rentre. Rend les piécettes gagnées.
+	var m := main.midnight
+	var spot := m.spot
+	main.player.teleport(spot + Vector2(0.3, 0.2), Vector2(0, -1))
+	await check("aspire", await wait(func(): return main.inside and main.room is GrandeCage and main.box.is_open(), 60.0))
+	flag("cage_%s" % role)
+	await until("cage_%s" % ("ami" if role == "hote" else "hote"))
+	await pause(0.5)
+	await check("chacun sa cage : on ne s'y voit pas", friend() != null and not friend().visible and friend().lieu == Minuit.LIEU)
+	await talk_through(["Je suis prêt"], 8)
+	await check("ca commence", await wait(func(): return m.game != null and m.game.running, 30.0))
+	var g := m.game
+	await wait(func(): return g.foes.any(func(f: Dictionary) -> bool: return f.born > 1.0), 12.0)
+	for f: Dictionary in g.foes.duplicate().slice(0, 3):
+		g._hit(f, 99)
+	g.time = 177.0
+	await check("fini", await wait(func(): return Minuit.mine().parties == 1 and playing(), 40.0))
+	var pts := int(Minuit.mine().pts)
+	var purse := int(Jeu.state.songes)
+	var o := Vector2(Interieur.ORIGIN.x + GrandeCage.MACHINE.x, Interieur.ORIGIN.z + GrandeCage.MACHINE.z)
+	main.player.teleport(o + Vector2(0, 1.7), Vector2(0, -1))
+	await wait(func(): return main.current != null and main.current.kind == "machine", 4.0)
+	await act()
+	await wait(func(): return main.box.is_open(), 6.0)
+	await talk_through(["Échanger"], 6)
+	await check("retour au village avec %d piecettes" % pts, await wait(func(): return not main.inside and playing(), 60.0) and int(Jeu.state.songes) >= purse + pts and pts > 0)
+	return pts
+
+
+func hote_aventure() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(12)
+	Jeu.state.day = 6
+	Jeu.state.hour = 15.0
+	Jeu.state.reserve["pomme"] = 6
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var a := Affiche.spot_of("panneau_fetes")
+	var b := Affiche.spot_of("portail_rollers")
+	await check("le panneau et le portail sont poses", a != Vector2.INF and b != Vector2.INF)
+	flag("endroits", "%.2f %.2f %.2f %.2f" % [a.x, a.y, b.x, b.y])
+	await until("mange")
+	await check("l'ami a mange, pas moi (%.0f)" % Ventre.faim(), Jeu.stored("pomme") == 4)
+	# la piste, ensemble
+	await until("en_piste")
+	await check("il n'est plus sur l'ile", await real_wait(func(): return friend().lieu == Rollers.LIEU and not friend().visible, 8.0))
+	main.skates.enter()
+	await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 30.0)
+	await check("on se voit au bord de la piste", await real_wait(func(): return friend().visible, 8.0))
+	flag("cote_a_cote")
+	await until("depart")
+	await pause(3.0)
+	await check("il roule en patins sous mes yeux (%s)" % friend().ride.id, await real_wait(func(): return friend().visible and friend().ride.id != "", 10.0))
+	main.skates.start()
+	await _to_the_flag()
+	await check("mes points a moi (%d)" % int(Rollers.mine().pts), int(Rollers.mine().courses) == 1 and int(Rollers.mine().pts) > 0)
+	await press_icon("fermer")
+	await wait(playing, 8.0)
+	flag("arrive", str(int(Rollers.mine().pts)))
+	await until("arrive_ami")
+	main._go_out()
+	await wait(func(): return not main.inside and playing(), 20.0)
+	# minuit
+	Clock.hour = 0.05
+	main.day.apply(0.05)
+	await check("la lumiere brille", await wait(main.midnight.shining, 10.0))
+	flag("lumiere", "%.2f %.2f" % [main.midnight.spot.x, main.midnight.spot.y])
+	await until("vu_lumiere")
+	await _one_night()
+	flag("nuit_hote")
+	await until("nuit_ami")
+	await check("eteinte pour moi jusqu'a demain", not main.midnight.available())
+	await check("on se revoit sur l'ile", await real_wait(func(): return friend().visible and friend().lieu == "", 10.0))
+	await give_digest("aventure")
+	await until("parti")
+	main.save()
+
+
+func ami_aventure() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Jeu.save_game()
+	Jeu.has_save = true
+	var c := (await until("code", 200.0)).split("|")
+	var why := await main.share.gate.enter({"code": c[0]})
+	await must("la porte s'ouvre (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	var w := (await until("endroits")).split_floats(" ")
+	var a := Affiche.spot_of("panneau_fetes")
+	var b := Affiche.spot_of("portail_rollers")
+	await check("le meme panneau, le meme portail", a.distance_to(Vector2(w[0], w[1])) < 0.1 and b.distance_to(Vector2(w[2], w[3])) < 0.1)
+	await check("un seul de chaque", Jeu.monde.poses.values().filter(func(o: Dictionary) -> bool: return o.i in ["panneau_fetes", "portail_rollers"]).size() == 2)
+	main.board.open("rollers")
+	await check("je lis les evenements", await wait(func(): return main.panel is AffichePanel, 6.0))
+	await press_icon("fermer")
+	await wait(playing, 8.0)
+	# j'ai faim : des pommes de la réserve commune
+	Jeu.state.ventre.faim = 40.0
+	await check("deux pommes de la reserve", Jeu.use("pomme", 2))
+	Jeu.add_item("pomme", 2)
+	var before := Ventre.faim()
+	Jeu.use("pomme", 1)
+	main.meals.swallow("pomme")
+	await check("ma barre remonte (%.0f, %.0f)" % [before, Ventre.faim()], Ventre.faim() > before)
+	await pause(1.0)
+	flag("mange")
+	main.skates.enter()
+	await check("la Piste Etincelle", await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 30.0))
+	flag("en_piste")
+	await until("cote_a_cote")
+	await check("mon ami est la aussi", await real_wait(func(): return friend().visible and friend().lieu == Rollers.LIEU, 8.0))
+	main.skates.start()
+	await wait(func(): return main.skates.step == "course", 30.0)
+	flag("depart")
+	await pause(6.0)
+	await _to_the_flag()
+	await check("mes points a moi (%d)" % int(Rollers.mine().pts), int(Rollers.mine().courses) == 1 and int(Rollers.mine().pts) > 0)
+	await press_icon("fermer")
+	await wait(playing, 8.0)
+	await until("arrive")
+	flag("arrive_ami")
+	main._go_out()
+	await wait(func(): return not main.inside and playing(), 20.0)
+	var l := (await until("lumiere")).split_floats(" ")
+	await check("la meme lumiere, au meme endroit", await real_wait(func(): return main.midnight.shining() and main.midnight.spot.distance_to(Vector2(l[0], l[1])) < 0.1, 12.0))
+	flag("vu_lumiere")
+	await _one_night()
+	flag("nuit_ami")
+	await until("nuit_hote")
+	await compare("aventure")
+	main.save()
+	await main._back_to_title()
+	flag("parti")
+	await until("fini_hote1", 90.0)

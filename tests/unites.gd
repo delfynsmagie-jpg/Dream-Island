@@ -2737,7 +2737,7 @@ func t_quetes() -> void:
 			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
 			seen[s] = true
 			var where: String = Guide.PAS[s][3]
-			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager"] or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers"] or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
