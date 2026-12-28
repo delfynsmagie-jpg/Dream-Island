@@ -1,0 +1,418 @@
+class_name Rabot
+extends RefCounted
+## Rabote le terrain remodelé : pas de pic, pas de bout de falaise oublié, pas de langue de terre en pointe.
+## Une règle, partout la même : chaque sol (un étage, ou l'eau) doit être large d'un mètre au moins, et couvrir quelques mètres carrés.
+## Ce qui est trop mince ou trop petit rejoint le sol d'à côté. Rampes, collines, côte et falaises d'origine ne bougent pas.
+## Appelé au premier chargement d'une vieille partie, puis à la fin de chaque geste (voir Terrain.plane).
+
+const SEC := IslandData.SEC
+const RESTE := 7                     ## un bout de pente trop petit pour être une rampe
+const EAU := 9
+const LIBRE := 10                    ## côte, falaise d'origine, grande pente : s'accorde avec tous ses voisins
+const PENTE := 11
+const INCONNU := 255
+const RAMPE := 12                    ## points d'une pente, au moins, pour que c'en soit une
+const LOIN := 9                      ## pas de grille, au plus, jusqu'au sol que l'on rejoint
+const TOURS := 24
+const MARCHE := 0.42                 ## d'un point au suivant, au-delà, ce n'est plus le même sol
+
+static var _spirals := {}
+
+
+static func clean(d: IslandData, water0: PackedFloat32Array, points: Dictionary, coast: int, least: int, lock := Callable()) -> Dictionary:
+	## points : numéros des points à surveiller. least : le plus petit morceau qui a le droit de rester, en points.
+	## lock(k, eau, hauteur) : vrai si ce point doit rester comme il est.
+	## Rend { sol: {point: hauteur}, eau: {point: niveau, ou SEC} } sans toucher à « d ».
+	var n := d.n
+	var hs := d.heights.duplicate()
+	var ws := d.water.duplicate()
+	var base := d.base
+	var shore := d.coast
+	var sol := {}
+	var eau := {}
+	var none := {"sol": sol, "eau": eau}
+	var watched := PackedByteArray()
+	watched.resize(n * n)
+	var zone := PackedInt32Array()
+	for k: int in points:
+		if k > 12 * n and k < n * (n - 12) and k % n > 11 and k % n < n - 12 and watched[k] == 0 and shore[k] >= coast:
+			watched[k] = 1
+			zone.append(k)
+	if zone.is_empty():
+		return none
+	zone.sort()
+	var ring := PackedInt32Array([1, -1, n, -n, n + 1, n - 1, 1 - n, -n - 1])
+	var spiral := _spiral(n)
+	_floors(hs, ws, base, shore, n, zone, coast, sol)
+	var raw := PackedByteArray()         # sorte de sol de chaque point
+	raw.resize(n * n)
+	raw.fill(INCONNU)
+	var known := PackedInt32Array()
+	for k in zone:
+		for j in range(-2, 3):
+			for q in range(k + j * n - 2, k + j * n + 3):
+				if raw[q] == INCONNU:
+					raw[q] = _sort(hs, ws, base, shore, n, q, coast)
+					known.append(q)
+	var kind := _slopes(raw, known, n)
+	var solid := PackedInt32Array()      # carré d'un mètre d'un seul sol : numéro du tour, positif si oui, négatif si non
+	solid.resize(n * n)
+	var thin := PackedByteArray()
+	thin.resize(n * n)
+	var active := zone
+	var rising := false                  # d'abord ce qui dépasse descend, ensuite les creux trop étroits se comblent : jamais l'un puis l'autre
+	for tour in range(1, TOURS + 1):
+		# 1. ce qu'aucun carré d'un mètre ne couvre ; quand il n'y en a plus, ce qui est trop petit
+		var list := PackedInt32Array()
+		for k in active:
+			var mine := kind[k]
+			if mine == LIBRE:
+				continue
+			var held := false
+			if mine != RESTE:
+				for e in range(-1, 8):
+					var c := k if e < 0 else k + ring[e]
+					var its := kind[c]
+					if its == LIBRE:
+						held = e < 4 and absf(hs[c] - hs[k]) <= MARCHE
+					elif its == mine and (absf(ws[c] - ws[k]) <= 0.40 if mine == EAU else absf(hs[c] - hs[k]) <= MARCHE * 1.35):
+						if absi(solid[c]) != tour:
+							solid[c] = tour
+							for o in 8:
+								var q := c + ring[o]
+								var s := kind[q]
+								if s == INCONNU:
+									continue
+								if not (absf(ws[q] - ws[c]) <= 0.40 if its == EAU and s == EAU else (s == its or s == LIBRE) and its != EAU and absf(hs[q] - hs[c]) <= (MARCHE if o < 4 else MARCHE * 1.35)):
+									solid[c] = -tour
+									break
+						held = solid[c] > 0
+					if held:
+						break
+			if held:
+				continue
+			var near := absf(hs[k] - base[k]) > 0.004 or absf(ws[k] - water0[k]) > 0.004
+			for e in 8:
+				if near:
+					break
+				var c := k + ring[e]
+				near = absf(hs[c] - base[c]) > 0.004 or absf(ws[c] - water0[c]) > 0.004
+			if near:
+				list.append(k)
+		if list.is_empty() or tour == 1:
+			list = _small(hs, ws, kind, raw, base, shore, n, coast, zone, least, list)
+		for k in list:
+			thin[k] = 1
+		# 2. chacun rejoint l'autre sol le plus proche ; là où l'eau n'a pas le droit de venir, le sol sec le plus proche
+		var moved := PackedInt32Array()
+		for k in list:
+			var was_wet := ws[k] > SEC
+			if was_wet and absf(ws[k] - water0[k]) < 0.004:
+				continue                 # une rivière d'origine garde ses méandres
+			var s := _other(hs, ws, kind, thin, spiral, k, rising, was_wet and rising)
+			if s >= 0 and ws[s] > SEC and lock.is_valid() and lock.call(k, true, ws[s]):
+				s = _other(hs, ws, kind, thin, spiral, k, rising, true)      # ce qui est posé là reste au sec
+			if s < 0:
+				continue
+			var wet := ws[s] > SEC
+			var to := hs[s]
+			if wet:
+				# un rocher au milieu de l'eau descend d'abord au ras de la rive ; au tour d'après, l'eau passe dessus
+				to = ws[s] + 0.2 if hs[k] - ws[s] > 0.95 else minf(hs[k], ws[s] - 0.25)
+			elif was_wet and absf(to - ws[k]) > 1.05:
+				to = ws[k] + 0.25        # au pied d'une falaise, on rebouche à hauteur de rive
+			elif not was_wet and absf(to - hs[k]) < 0.0065:
+				continue
+			elif not was_wet and rising and to - hs[k] > MARCHE:
+				var beside := 0          # un creux se comble depuis ses bords ; un point ne monte jamais tout seul
+				for e in 4:
+					beside += 1 if ws[k + ring[e]] <= SEC and absf(hs[k + ring[e]] - to) <= MARCHE else 0
+				if beside < 2:
+					continue
+			if lock.is_valid() and lock.call(k, wet and to < ws[s], to):
+				continue
+			if wet and to < ws[s]:
+				eau[k] = ws[s]
+				ws[k] = ws[s]
+			elif was_wet:
+				eau[k] = SEC
+				ws[k] = SEC
+			sol[k] = to
+			hs[k] = to
+			moved.append(k)
+		for k in list:
+			thin[k] = 0
+		if moved.is_empty():
+			if rising:
+				break
+			moved = _perched(hs, ws, water0, n, zone, sol, eau, lock)
+			rising = moved.is_empty()
+			active = zone
+			if rising:
+				continue
+		# 3. au tour suivant, on ne regarde plus que les alentours de ce qui a changé
+		for k in moved:
+			for q: int in [k, k + 1, k - 1, k + n, k - n]:
+				if raw[q] != INCONNU:
+					raw[q] = _sort(hs, ws, base, shore, n, q, coast)
+		kind = _slopes(raw, known, n)
+		if moved.size() > 200:
+			active = zone
+			continue
+		var next := PackedInt32Array()
+		var seen := {}
+		for k in moved:
+			for j in range(-3, 4):
+				for q in range(k + j * n - 3, k + j * n + 4):
+					if watched[q] == 1 and not seen.has(q):
+						seen[q] = true
+						next.append(q)
+		active = next
+	_banks(hs, ws, water0, n, zone, sol, lock)
+	# pour finir, ce qui dépasserait encore tout seul redescend
+	for tour in 6:
+		var last := {}
+		for k in zone:
+			if absf(hs[k] - base[k]) > 0.004 or absf(ws[k] - water0[k]) > 0.004:
+				var to := lonely(hs, ws, n, k)
+				if to < INF and not (lock.is_valid() and lock.call(k, false, to)):
+					last[k] = to
+		for k: int in last:
+			hs[k] = last[k]
+			sol[k] = last[k]
+		if last.is_empty():
+			break
+	return {"sol": sol, "eau": eau}
+
+
+static func _sort(hs: PackedFloat32Array, ws: PackedFloat32Array, base: PackedFloat32Array, shore: PackedByteArray, n: int, k: int, coast: int) -> int:
+	## De quel sol est ce point : l'eau, un étage, une pente, ou rien de net.
+	if ws[k] > SEC:
+		return EAU
+	if shore[k] < coast:
+		return LIBRE
+	var h := hs[k]
+	var firm := h == base[k]
+	for t in 2:
+		var o := 1 if t == 0 else n
+		var a := hs[k + o] - h
+		var b := h - hs[k - o]
+		# une rampe ou le flanc d'une colline : ça monte d'un côté, ça descend de l'autre, sans à-pic
+		if a * b > 0.0025 and absf(a) > 0.05 and absf(b) > 0.05 and absf(a) <= Relief.MUR and absf(b) <= Relief.MUR and ws[k + o] <= SEC and ws[k - o] <= SEC:
+			return LIBRE if firm else PENTE
+		# la paroi d'une falaise d'origine
+		if firm and (absf(a) > 0.30 and hs[k + o] == base[k + o] or absf(b) > 0.30 and hs[k - o] == base[k - o]):
+			return LIBRE
+	return clampi(roundi((h - 1.25) / 1.9), 0, 3)
+
+
+static func _slopes(raw: PackedByteArray, known: PackedInt32Array, n: int) -> PackedByteArray:
+	## Une grande pente est une rampe ou une colline : on n'y touche pas. Une toute petite n'est qu'un reste.
+	var kind := raw.duplicate()
+	for k in known:
+		if kind[k] != PENTE:
+			continue
+		var piece := PackedInt32Array([k])
+		kind[k] = RESTE
+		var open := false                # elle continue hors de ce que l'on regarde
+		var at := 0
+		while at < piece.size():
+			var c := piece[at]
+			at += 1
+			for q: int in [c + 1, c - 1, c + n, c - n]:
+				if kind[q] == PENTE:
+					kind[q] = RESTE
+					piece.append(q)
+				elif kind[q] == INCONNU:
+					open = true
+		if open or piece.size() >= RAMPE:
+			for c in piece:
+				kind[c] = LIBRE
+	return kind
+
+
+static func _small(hs: PackedFloat32Array, ws: PackedFloat32Array, kind: PackedByteArray, raw: PackedByteArray, base: PackedFloat32Array, shore: PackedByteArray, n: int, coast: int, zone: PackedInt32Array, least: int, list: PackedInt32Array) -> PackedInt32Array:
+	## Ajoute à la liste ce qui tient debout, mais ne couvre pas assez de sol.
+	var out := list.duplicate()
+	var seen := {}                       # vrai : grand morceau
+	for k in list:
+		seen[k] = false
+	for k in zone:
+		if kind[k] == LIBRE or kind[k] == RESTE or seen.has(k):
+			continue
+		var mine := kind[k]
+		var piece := PackedInt32Array([k])
+		var inside := {k: true}
+		var big := false
+		var at := 0
+		while at < piece.size() and not big:
+			var c := piece[at]
+			at += 1
+			for q: int in [c + 1, c - 1, c + n, c - n]:
+				if inside.has(q) or seen.has(q) and not seen[q]:
+					continue
+				var s := kind[q] if kind[q] != INCONNU else _sort(hs, ws, base, shore, n, q, coast)
+				var flat := absf(ws[q] - ws[c]) <= 0.40 if mine == EAU and s == EAU else mine != EAU and s != EAU and absf(hs[q] - hs[c]) <= Relief.MUR
+				if not flat:
+					continue
+				if s == LIBRE or s == PENTE or seen.has(q):
+					big = true
+					break
+				if s == mine:
+					inside[q] = true
+					piece.append(q)
+			big = big or piece.size() >= least
+		for c in piece:
+			seen[c] = big
+			if not big and kind[c] != INCONNU:
+				out.append(c)
+	return out
+
+
+static func _perched(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, n: int, zone: PackedInt32Array, sol: Dictionary, eau: Dictionary, lock: Callable) -> PackedInt32Array:
+	## Un bassin en haut d'une falaise a besoin de rives. S'il se vide de presque tous les côtés, il redevient de la terre ferme.
+	var out := PackedInt32Array()
+	var seen := {}
+	for k in zone:
+		if ws[k] <= SEC or seen.has(k):
+			continue
+		var piece := PackedInt32Array([k])
+		seen[k] = true
+		var at := 0
+		var rim := 0
+		var gap := 0
+		while at < piece.size() and piece.size() < 1500:
+			var c := piece[at]
+			at += 1
+			for q: int in [c + 1, c - 1, c + n, c - n]:
+				if ws[q] > SEC and absf(ws[q] - ws[c]) <= 0.40:
+					if not seen.has(q):
+						seen[q] = true
+						piece.append(q)
+					continue
+				rim += 1
+				gap += 1 if maxf(ws[q], hs[q]) < ws[c] - Relief.BERGE else 0
+		if rim == 0 or gap < rim * 0.45:
+			continue
+		for c in piece:
+			var to := ws[c] + Terrain.RETRAIT
+			if absf(ws[c] - water0[c]) < 0.004 or lock.is_valid() and lock.call(c, false, to):
+				continue
+			ws[c] = SEC
+			hs[c] = to
+			eau[c] = SEC
+			sol[c] = to
+			out.append(c)
+	return out
+
+
+static func _other(hs: PackedFloat32Array, ws: PackedFloat32Array, kind: PackedByteArray, thin: PackedByteArray, spiral: PackedInt32Array, k: int, rising: bool, dry: bool) -> int:
+	## Le point solide le plus proche d'un autre sol : plus haut quand on comble, plus bas quand on abaisse. -1 s'il n'y en a pas.
+	var here := ws[k] - 0.10 if ws[k] > SEC else hs[k]
+	for o in spiral:
+		var q := k + o
+		var s := kind[q]
+		if s >= LIBRE or s == RESTE or thin[q] == 1 or dry and s == EAU:
+			continue
+		var there := ws[q] - 0.10 if s == EAU else hs[q]
+		if (there > here + 0.05) if rising else (there < here - 0.05):
+			return q
+	return -1
+
+
+static func _spiral(n: int) -> PackedInt32Array:
+	## Les points autour d'un autre, du plus proche au plus lointain.
+	if not _spirals.has(n):
+		var l: Array[Vector2i] = []
+		for j in range(-LOIN, LOIN + 1):
+			for i in range(-LOIN, LOIN + 1):
+				if i * i + j * j > 0 and i * i + j * j <= LOIN * LOIN:
+					l.append(Vector2i(i, j))
+		l.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.length_squared() < b.length_squared())
+		var out := PackedInt32Array()
+		for o in l:
+			out.append(o.y * n + o.x)
+		_spirals[n] = out
+	return _spirals[n]
+
+
+static func _floors(hs: PackedFloat32Array, ws: PackedFloat32Array, base: PackedFloat32Array, shore: PackedByteArray, n: int, zone: PackedInt32Array, coast: int, sol: Dictionary) -> void:
+	## Près d'un à-pic, un point resté entre deux étages rejoint le plus proche : une falaise n'a pas de demi-marche.
+	var next := {}
+	for k in zone:
+		var h := hs[k]
+		if absf(h - base[k]) < 0.30 or _sort(hs, ws, base, shore, n, k, coast) >= EAU:
+			continue
+		var best := base[k] if base[k] > 0.5 else INF
+		for e in Terrain.ETAGES:
+			if absf(e - h) < absf(best - h):
+				best = e
+		if absf(best - h) < 0.12:
+			continue
+		var sheer := false
+		for j in range(-2, 3):
+			for i in range(-2, 2):
+				var q := k + j * n + i
+				var r := k + i * n + j
+				sheer = sheer or absf(hs[q] - hs[q + 1]) > Relief.MUR or absf(hs[r] - hs[r + n]) > Relief.MUR
+		if sheer:
+			next[k] = best
+	for k: int in next:
+		hs[k] = next[k]
+		sol[k] = next[k]
+
+
+static func _banks(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, n: int, zone: PackedInt32Array, sol: Dictionary, lock: Callable) -> void:
+	## Redonne une rive régulière à toute eau creusée : le fond descend en pente douce, le bord devient une courbe.
+	var next := {}
+	for k in zone:
+		var lv := SEC
+		var dug := false
+		var bd := 99
+		for j in range(-3, 4):
+			for i in range(-3, 4):
+				var q := k + j * n + i
+				if ws[q] > SEC and i * i + j * j < bd:
+					bd = i * i + j * j
+					lv = ws[q]
+				dug = dug or absf(ws[q] - water0[q]) > 0.004
+		if lv <= SEC or not dug:
+			continue
+		var h := hs[k]
+		if absf(h - lv) > 1.05:
+			continue                     # un autre étage : c'est la falaise qui borde l'eau
+		var s := Relief.bank(ws, n, k).z * 0.5
+		var want := h
+		if ws[k] > SEC:
+			want = minf(h, ws[k] - clampf(0.08 + 0.95 * s, 0.16, 0.58))
+		elif s > -0.8:
+			var up := maxf(0.04, -0.06 - 0.95 * s)
+			want = clampf(h, lv + minf(up, 0.18), lv + up)
+		if absf(want - h) > 0.0065 and not (lock.is_valid() and lock.call(k, false, want)):
+			next[k] = want
+	for k: int in next:
+		hs[k] = next[k]
+		sol[k] = next[k]
+
+
+static func lonely(hs: PackedFloat32Array, ws: PackedFloat32Array, n: int, k: int) -> float:
+	## Un point qui dépasse seul, trois voisins sur quatre en contrebas : la hauteur où il devrait être. INF s'il tient debout.
+	if ws[k] > SEC:
+		return INF
+	var low := 0
+	var to := -INF
+	for q: int in [k + 1, k - 1, k + n, k - n]:
+		if hs[k] - hs[q] > Relief.MUR:
+			low += 1
+			to = maxf(to, maxf(hs[q], ws[q] + 0.2))
+	return to if low >= 3 and to < hs[k] - 0.01 else INF
+
+
+static func alone(d: IslandData, water0: PackedFloat32Array) -> Array[int]:
+	## Tous les points remodelés qui dépassent seuls, sur l'île entière (pour les essais).
+	var out: Array[int] = []
+	for j in range(12, d.n - 12):
+		for k in range(j * d.n + 12, j * d.n + d.n - 12):
+			if (absf(d.heights[k] - d.base[k]) > 0.004 or absf(d.water[k] - water0[k]) > 0.004) and lonely(d.heights, d.water, d.n, k) < INF:
+				out.append(k)
+	return out

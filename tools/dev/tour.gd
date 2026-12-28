@@ -100,7 +100,7 @@ func _ready() -> void:
 			main.cam.dist = rng.randf_range(5.0, 24.0)
 		elif o.mode == "large":
 			main.cam.pitch = rng.randf_range(CameraRig.PITCH_MIN, CameraRig.PITCH_MAX)
-			main.cam.dist = rng.randf_range(CameraRig.DIST_MIN, CameraRig.DIST_MAX)
+			main.cam.dist = rng.randf_range(CameraRig.DIST_MIN, 14.0)
 		main.cam.snap()
 		for k in 14:
 			await get_tree().process_frame

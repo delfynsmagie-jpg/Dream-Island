@@ -30,8 +30,8 @@ var _root: Node3D
 var _lots := {}                      ## « modèle|carré » -> [modèle, [[place, couleur], …]]
 var _bulbs := {}                     ## carré -> [[place, teinte, phase], …]
 var _cables: Array = []              ## lignes à tendre : [points, bâtiment]
-var _bearer := 0                     ## bâtiment que l'on habille en ce moment (0 : aucun)
-var _bearers: Array = []             ## leurs identifiants, dans l'ordre des numéros
+var _bearer := 0                     ## bâtiment ou sapin que l'on habille en ce moment (0 : aucun)
+var _bearers: Array = []             ## dans l'ordre des numéros : l'identifiant du bâtiment, ou [place, taille] du sapin
 var _fades := PackedFloat32Array()   ## combien chacun est effacé, pour voir le joueur derrière
 var _glass: Array[ShaderMaterial] = []
 var _shapes: Array = []              ## obstacles souples, et leur place : [numéro, centre]
@@ -96,10 +96,15 @@ func _process(delta: float) -> void:
 
 
 func _see_through() -> void:
-	## Un bâtiment qui s'efface pour montrer le joueur emporte sa guirlande et sa couronne.
+	## Un bâtiment qui s'efface pour montrer le joueur emporte sa guirlande et sa couronne ; un sapin, ses boules et son étoile.
 	var changed := false
+	var eye := main.cam.cam.global_position
 	for i in _bearers.size():
-		var f := float(main.batiments.nodes.get(_bearers[i], {}).get("fade", 0.0))
+		var f := 0.0
+		if _bearers[i] is Array:         # 2 et plus : un sapin, dont les feuilles s'ouvrent aussi autour du regard
+			f = 2.0 + IslandWorld.tree_fade(_bearers[i][0], _bearers[i][1], eye, main.player.global_position)
+		else:
+			f = float(main.batiments.nodes.get(_bearers[i], {}).get("fade", 0.0))
 		if absf(_fades[i + 1] - f) > 0.01:
 			_fades[i + 1] = f
 			changed = true
@@ -282,6 +287,7 @@ func _flush() -> void:
 	_string()
 	_fades.clear()
 	_fades.resize(64)
+	_fades[0] = -1.0                     # accroché à rien qui s'efface : le fil passe devant le joueur, sans se couper dans le vide
 	for m in _glass:
 		m.set_shader_parameter("fond", _fades)
 
@@ -558,9 +564,19 @@ func _fir(g: Vector3, yaw: float) -> void:
 	_root.add_child(holder)
 	main.nature._apply_detail(holder, 60.0)
 	_solid(Vector2(g.x, g.z), 0.95)
+	_borne(g, s)
 	_trim(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), g), 1.0, true)
 	var i := _infos.sapin as Dictionary
 	_add("etoile_sapin", Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.15), g + Vector3(0, float(i.haut) * s - 0.10, 0)))
+	_bearer = 0
+
+
+func _borne(g: Vector3, s: float) -> void:
+	## Ce que l'on accroche maintenant s'effacera avec ce sapin.
+	_bearer = 0
+	if _bearers.size() < 63:
+		_bearers.append([g, s])
+		_bearer = _bearers.size()
 
 
 func _trim(tr: Transform3D, k: float, balls: bool) -> void:
@@ -568,7 +584,7 @@ func _trim(tr: Transform3D, k: float, balls: bool) -> void:
 	var line := PackedVector3Array()
 	for p: Array in i.guirlande:
 		line.append(tr * (Vector3(p[0], p[1], p[2]) * Vector3(1.02, 1, 1.02)))
-	_cables.append([line, 0])
+	_cables.append([line, _bearer])
 	var n := 0
 	for p: Vector3 in _even(line, 0.30 / k):
 		_bulb(p, n, 1.0)
@@ -585,7 +601,10 @@ func _firs() -> void:
 	l.sort_custom(func(a: String, b: String) -> bool: return Vector2(Jeu.monde.arbres[a].x, Jeu.monde.arbres[a].z).distance_squared_to(from) < Vector2(Jeu.monde.arbres[b].x, Jeu.monde.arbres[b].z).distance_squared_to(from))
 	for id: String in l.slice(0, 10 if int(Settings.get_v("quality")) > 0 else 5):
 		var o: Dictionary = Jeu.monde.arbres[id]
-		_trim(Transform3D(Basis(Vector3.UP, deg_to_rad(float(o.get("r", 0.0)))).scaled(Vector3.ONE * float(o.get("s", 1.0))), main.world.ground_pos(o.x, o.z)), 0.72, false)
+		var g := main.world.ground_pos(o.x, o.z)
+		_borne(g, float(o.get("s", 1.0)))
+		_trim(Transform3D(Basis(Vector3.UP, deg_to_rad(float(o.get("r", 0.0)))).scaled(Vector3.ONE * float(o.get("s", 1.0))), g), 0.72, false)
+	_bearer = 0
 
 
 # --- par terre -----------------------------------------------------------------------------------------------------------------------------

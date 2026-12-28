@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.14 (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.14.1 (nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées). Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -16,7 +16,7 @@ Version : 0.14 (décor de Noël, d'Halloween et de Pâques à la vraie date, par
 | 6. Multijoueur local | Terminée (0.6) |
 | 7. Finalisation | Terminée côté jeu (0.7, complétée jusqu'à la 0.14). Restent les essais sur de vrais téléphones et la mise en vente, qui demandent le propriétaire |
 
-Aucune version n'a encore été essayée sur un vrai téléphone. Les essais se font sur ordinateur et sur un Android 14 virtuel.
+Le propriétaire joue sur son téléphone Android (captures des 22, 26 et 28 décembre). Mes propres essais se font sur ordinateur et sur un Android 14 virtuel : la fluidité n'a jamais été mesurée sur un vrai téléphone.
 
 ## Fonctionnalités terminées
 
@@ -32,7 +32,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Commandes**
 - Joystick flottant ; toucher un objet ou un villageois agit, toucher le sol ne fait plus marcher (réglage « Commandes » pour qui préfère) ; mode gaucher.
-- Caméra : tourner, incliner, zoomer en pinçant ; vitesse et inversion réglables.
+- Caméra : tourner, incliner ; vitesse et inversion réglables. La distance est toujours la même en promenade et dans chaque pièce ; le zoom à deux doigts ne sert qu'en construction et en photo (demande du 28 décembre).
 - Bouton d'action qui change selon ce qui est proche, actions secondaires au-dessus ; bouton retour d'Android.
 
 **Île**
@@ -154,7 +154,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Décor de fête à la vraie date (`scripts/systemes/decorations.gd`) : Noël du 25 au 31 décembre, Halloween du 25 au 31 octobre, Pâques toute la semaine, sur l'île, en ville et dans les parties privées. Il s'ajoute par-dessus et s'en va tout seul : aucun objet du joueur ne bouge.
 - Partie privée (`scripts/net/porte.gd`, `salon.gd`, `nuit.gd`, `ordres.gd`) : elle n'appartient à aucun téléphone. On cherche qui l'anime (Wi-Fi, puis internet) ; si personne, on l'anime soi-même avec la copie la plus récente. Quand l'animateur part, un autre prend la suite. Le petit serveur garde la dernière copie, sous un nom calculé à partir du code. L'invité fait tout ce que fait le créateur ; on dort ensemble ; chacun peut partir en ville ou sur une île et revenir.
 - Grande ville : une seule ville pour tout le monde, une deuxième au-delà de douze joueurs.
-- Terrain refait (`scripts/world/relief.gd`, `terrain.gd`, `eau_douce.gd`) : tracé lissé des falaises, murs d'un seul tenant, rives régulières, cascades qui suivent la pente ; le dessin se calcule sur un autre cœur pendant que l'on modèle. Les falaises faites avant sont redressées une fois, au premier lancement.
+- Terrain refait (`scripts/world/relief.gd`, `terrain.gd`, `eau_douce.gd`) : tracé lissé des falaises, murs d'un seul tenant, rives régulières, cascades qui suivent la pente ; le dessin se calcule sur un autre cœur pendant que l'on modèle. Les falaises faites avant sont redressées une fois, au premier lancement, puis rabotées (`scripts/world/rabot.gd`, 0.14.1) : chaque sol fait au moins un mètre de large.
 - Nom d'un villageois quand on s'approche ; seize insectes de plus ; commerçants qui restent dans leur magasin ; pastille rouge devant l'icône ; logo du courrier attaché à la boîte.
 
 **Autour du jeu**
@@ -201,6 +201,9 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Problème | État |
 |---|---|
 | Falaises modelées en dents de scie, rives crénelées, cascades en lamelles | Refait dans la 0.14 (essais `t_relief`, `t_modeler`) |
+| Pointes de rocher devant la maison et rives pointues près d'un pont (capture du 28 décembre) | Corrigé dans la 0.14.1. Le pinceau ne pouvait pas toucher le sol collé à une maison ou à un pont : il y restait des bouts de falaise d'un ou deux points, que le nouveau dessin étirait en pics. `scripts/world/rabot.gd` les retire une fois par partie, puis à la fin de chaque geste ; le pinceau a maintenant le droit de ramener ces restes au niveau de la maison (essai `t_rabot` : 126 gestes au hasard, aucun pic, tout s'annule) |
+| Boules, étoile et guirlande suspendues dans le vide quand le grand sapin s'efface devant la caméra | Corrigé dans la 0.14.1 : elles s'effacent avec lui |
+| Zoom à deux doigts qui laissait la caméra trop près ou trop loin | Retiré en promenade dans la 0.14.1, à la demande du propriétaire |
 | En construction, le doigt pouvait prendre une lampe dont le haut passait derrière la caméra au lieu de l'objet touché | Corrigé dans la 0.14 (étape `demandes`) |
 | Le logo du courrier restait à l'ancienne place quand on déplaçait la boîte | Corrigé dans la 0.14 |
 | Un bâtiment devant la caméra se couvrait de points | Corrigé dans la 0.14 : il s'ouvre d'un bloc |

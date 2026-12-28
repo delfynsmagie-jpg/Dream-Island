@@ -681,6 +681,13 @@ func t_vue_degagee() -> void:
 	var door := h + Vector3(0, 0, 3.6)
 	check("maison entiere quand on est devant", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(door, 0.0, 0.42, 7.6), door) == 0.0)
 	check("maison entiere quand on la longe", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(h + Vector3(3.4, 0, 0), PI * 0.5, 0.42, 7.6), h + Vector3(3.4, 0, 0)) == 0.0)
+	# le volume du vrai modèle : on n'ouvre un mur ou un toit que s'il cache un morceau du personnage
+	var seen := func(b: String, who: Vector3, yaw: float) -> bool: return Batiments.veiled(b, h, 0.0, eye.call(who, yaw, 0.42, 7.6), who)
+	for b: String in ["jardinerie", "maison", "mairie", "chez_caramel"]:
+		var half := Batiments.half_of(b)
+		check("%s : cachee de derriere" % b, seen.call(b, h + Vector3(0, 0, -half.y - 0.5), 0.0))
+		check("%s : visible devant la porte" % b, not seen.call(b, h + Vector3(0, 0, half.y + 1.0), 0.0))
+		check("%s : visible le long du mur" % b, not seen.call(b, h + Vector3(0.4, 0, -half.y - 0.8), PI * 0.5) and not seen.call(b, h + Vector3(-0.4, 0, half.y + 0.9), PI * 0.5))
 	var far := h + Vector3(14, 0, 6)
 	check("maison entiere vue de loin", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(far, 0.4, 0.42, 7.6), far) == 0.0)
 	var t := Node3D.new()
@@ -2449,10 +2456,140 @@ func t_modeler() -> void:
 		var k := te._index(key)
 		if absf(D.heights[k] - top) > 0.02 and absf(D.heights[k] - te._base[k]) > 0.12:
 			left += 1
-	check("une ancienne falaise redevient a pic (%d points entre deux, puis %d)" % [blurred, left], blurred > 20 and left == 0 and int(Jeu.state.world.net) == 1)
+	check("une ancienne falaise redevient a pic (%d points entre deux, puis %d)" % [blurred, left], blurred > 20 and left == 0 and int(Jeu.state.world.net) == 2)
 	var again := D.heights.duplicate()
 	te.load_world()
 	check("la recharger ne change plus rien", again == D.heights)
+	te.finish()
+	W.root.queue_free()
+
+
+func t_rabot() -> void:
+	## Ni pic, ni bout de falaise oublié, ni langue de terre en pointe : au chargement d'une vieille partie, puis à la fin de chaque geste.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var D: IslandData = W.world.data
+	var up := func(c: Vector2, w: int, h: int, lv: int) -> Array:
+		# un bloc de w x h points, à l'étage voulu
+		var o := te.node_at(c)
+		var out := []
+		for i in w:
+			for j in h:
+				var k := (o.y + j) * D.n + o.x + i
+				te.set_height("%d,%d" % [o.x + i, o.y + j], roundi((Terrain.ETAGES[lv] - te._base[k]) * 100.0))
+				out.append(k)
+		return out
+	# ce que montre la capture du 28 décembre : des pics devant la maison
+	var small := []
+	for s: Array in [[Vector2(-9, 5), 1, 1, 1], [Vector2(-6, 6), 2, 2, 1], [Vector2(-3, 8), 2, 3, 2], [Vector2(-11, 9), 1, 6, 1], [Vector2(-7, 11), 3, 3, 1]]:
+		small.append_array(up.call(s[0], s[1], s[2], s[3]))
+	var mesa: Array = up.call(Vector2(42, -8), 9, 8, 1)
+	Jeu.state.world["net"] = 1
+	te.load_world()
+	var rest := small.filter(func(k: int) -> bool: return absf(D.heights[k] - te._base[k]) > 0.4)
+	check("les cinq restes de falaise ont disparu (%d points sur %d, %s)" % [rest.size(), small.size(), rest.map(func(k: int) -> Vector2: return te.pos_of(Vector2i(k % D.n, k / D.n)))], rest.is_empty())
+	check("la vraie terrasse est restee (%d points sur %d)" % [mesa.filter(func(k: int) -> bool: return absf(D.heights[k] - Terrain.ETAGES[1]) < 0.01).size(), mesa.size()], mesa.filter(func(k: int) -> bool: return absf(D.heights[k] - Terrain.ETAGES[1]) < 0.01).size() >= mesa.size() - 4)
+	check("plus aucun point seul", Rabot.alone(D, te._water0).is_empty())
+	var h1 := D.heights.duplicate()
+	te.load_world()
+	check("la partie rechargee ne bouge plus", h1 == D.heights and int(Jeu.state.world.net) == 2)
+	for key in Jeu.state.world.relief.keys():
+		te.set_height(key, 0)
+	te.load_world()
+	# une rampe et une petite rivière restent comme on les a tracées
+	var step := func(old: Dictionary, box: Rect2) -> Dictionary:
+		var more := te.plane(box)
+		for l in ["relief", "eau"]:
+			for k in more[l]:
+				if not old[l].has(k):
+					old[l][k] = more[l][k]
+		return old
+	var area := Rect2(36, -14, 18, 18)
+	step.call(te.cliff(Vector2(41, -8), Vector2(47, -8), 1, 2.8), area)
+	var before := D.heights.duplicate()
+	var ramp := te.ramp(Vector2(44, -0.6), Vector2(44, -6.4), 1.25)
+	check("la rampe se trace %s" % ramp.get("non", ""), not ramp.has("non"))
+	var kept := 0
+	for key: String in ramp.relief:
+		before[te._index(key)] = D.heights[te._index(key)]
+	te.plane(area)
+	for key: String in ramp.relief:
+		kept += 1 if absf(before[te._index(key)] - D.heights[te._index(key)]) < 0.02 else 0
+	check("la rampe reste une rampe (%d points sur %d)" % [kept, ramp.relief.size()], ramp.relief.size() > 30 and kept >= ramp.relief.size() * 0.86)
+	var wet := 0
+	var dug := te.dig(Vector2(-6, 10), Vector2(-1, 13.0), 1.0)
+	var was: Array = dug.eau.keys().filter(func(k: String) -> bool: return D.water[te._index(k)] > IslandData.SEC)
+	te.plane(Rect2(-10, 6, 14, 12))
+	for k: String in was:
+		wet += 1 if D.water[te._index(k)] > IslandData.SEC else 0
+	check("un petit ruisseau garde son lit (%d points sur %d)" % [wet, was.size()], was.size() > 40 and wet >= was.size() * 0.9)
+	var wipe := func() -> void:
+		for l in ["relief", "eau"]:
+			for key in Jeu.state.world[l].keys():
+				if l == "relief":
+					te.set_height(key, 0)
+				else:
+					te.set_water(key, null)
+		te.load_world()
+	wipe.call()
+	# un bassin perché sans rives se vide ; bordé de terre, il reste, et sa cascade avec lui
+	te.cliff(Vector2(42, -8), Vector2(45, -8), 1, 2.8)
+	te.dig(Vector2(43, -8), Vector2(44, -8), 1.7)
+	te.plane(area)
+	check("un bassin en haut d'une falaise garde son eau", D.level(43.5, -8) > 2.0)
+	te.dig(Vector2(43.5, -8), Vector2(43.5, -4.0), 1.0)
+	te.plane(area)
+	check("et sa cascade aussi", D.level(43.5, -8) > 2.0 and D.level(43.5, -6.5) > 2.0 and D.level(43.5, -5.0) > IslandData.SEC and D.level(43.5, -5.0) < 1.5)
+	for s: Array in [[Vector2(39, -12), Vector2(48.5, -12)], [Vector2(39, -4.2), Vector2(48.5, -4.2)], [Vector2(38.6, -12), Vector2(38.6, -4)], [Vector2(48.4, -12), Vector2(48.4, -4)]]:
+		te.cliff(s[0], s[1], 0, 1.7)
+	te.cliff(Vector2(40.4, -10.5), Vector2(46.6, -10.5), 0, 1.0)
+	te.cliff(Vector2(40.4, -5.6), Vector2(46.6, -5.6), 0, 1.0)
+	te.plane(area)
+	check("sans rives, il ne reste pas d'eau suspendue", Rabot.alone(D, te._water0).is_empty() and (D.level(43.5, -8) <= IslandData.SEC or D.height(41.4, -8) > 2.5))
+	wipe.call()
+	# un joueur qui dessine n'importe quoi, gêné par des endroits protégés : jamais de pic, et tout s'annule
+	var h0 := D.heights.duplicate()
+	var w0 := D.water.duplicate()
+	var worst := 0
+	var slow := 0
+	var strokes := 0
+	for s in 14:
+		var r := RandomNumberGenerator.new()
+		r.seed = 9000 + s
+		var c := Vector2(r.randf_range(38, 46), r.randf_range(-6, 6)) if s % 2 == 0 else Vector2(r.randf_range(-9, -3), r.randf_range(7, 12))
+		var hold := c + Vector2(r.randf_range(-3, 3), r.randf_range(-3, 3))
+		var no := func(q: Vector2, _to := INF) -> bool: return q.distance_to(hold) < 2.6 or not Batiments.at(q, 1.0).is_empty()
+		var undo := {"relief": {}, "eau": {}}
+		for k in 9:
+			var a := c + Vector2(r.randf_range(-6, 6), r.randf_range(-5, 5))
+			var b := c + Vector2(r.randf_range(-6, 6), r.randf_range(-5, 5))
+			var rad: float = [1.0, 1.7, 2.8][r.randi_range(0, 2)]
+			var old: Dictionary
+			match r.randi_range(0, 5):
+				0: old = te.dig(a, b, rad, no)
+				1: old = te.fill(a, b, rad, no)
+				2, 3: old = te.cliff(a, b, 0, rad, no)
+				_: old = te.cliff(a, b, r.randi_range(1, 2), rad, no)
+			var t0 := Time.get_ticks_usec()
+			step.call(old, Rect2(a, Vector2.ZERO).expand(b).grow(rad + 1.6))
+			slow = maxi(slow, Time.get_ticks_usec() - t0)
+			strokes += 1
+			for l in ["relief", "eau"]:
+				for key in old[l]:
+					if not undo[l].has(key):
+						undo[l][key] = old[l][key]
+			var alone := Rabot.alone(D, te._water0)
+			worst = maxi(worst, alone.size())
+			if not alone.is_empty():
+				print("    dessin %d, geste %d : %s" % [s, k, alone.slice(0, 4).map(func(q: int) -> Vector2: return te.pos_of(Vector2i(q % D.n, q / D.n)))])
+		for key in undo.relief:
+			te.set_height(key, int(undo.relief[key]))
+		for key in undo.eau:
+			te.set_water(key, undo.eau[key])
+		te.refresh_keys(undo.relief.keys() + undo.eau.keys())
+		if h0 != D.heights or w0 != D.water:
+			check("dessin %d : tout s'annule" % s, false)
+	check("%d gestes au hasard, jamais un pic (au pire %d), %.0f ms au plus long" % [strokes, worst, slow / 1000.0], worst == 0)
 	te.finish()
 	W.root.queue_free()
 

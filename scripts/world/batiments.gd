@@ -448,15 +448,20 @@ func reserved(ignore := "") -> Array:
 
 func covers(x: float, z: float, margin := 0.55) -> bool:
 	## Vrai si un bâtiment occupe cet endroit (l'herbe n'y pousse pas).
+	return not at(Vector2(x, z), margin).is_empty()
+
+
+static func at(p: Vector2, margin := 0.55) -> Dictionary:
+	## La fiche du bâtiment qui occupe cet endroit, vide s'il n'y en a pas.
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
-		if absf(x - float(o.x)) > 9.0 or absf(z - float(o.z)) > 9.0:
+		if absf(p.x - float(o.x)) > 9.0 or absf(p.y - float(o.z)) > 9.0:
 			continue
 		var hf := half_of(o.b) + Vector2(margin, margin)
-		var l := (Vector2(x, z) - Vector2(o.x, o.z)).rotated(deg_to_rad(o.r))
+		var l := (p - Vector2(o.x, o.z)).rotated(deg_to_rad(o.r))
 		if absf(l.x) < hf.x and l.y > -hf.y and l.y < hf.y + 0.55:
-			return true
-	return false
+			return o
+	return {}
 
 
 func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
@@ -539,6 +544,48 @@ static func hides(center: Vector3, size: Vector3, eye: Vector3, who: Vector3, wh
 	return smoothstep(1.0, 0.86, (a + to * t).length())
 
 
+static var _volumes := {}
+
+
+static func veiled(b: String, at: Vector3, yaw: float, eye: Vector3, who: Vector3) -> bool:
+	## Ce bâtiment cache-t-il vraiment un morceau du personnage ? Cinq regards partent de lui vers la caméra, à travers le volume du
+	## modèle (data/volumes.json, mesuré par tools/art/volumes.py : une tranche tous les 30 cm, 16 rayons).
+	if _volumes.is_empty():
+		_volumes = Db.read_json("res://data/volumes.json")
+	var vol: Array = _volumes.get(b, [])
+	if vol.is_empty():
+		return true
+	var c := cos(yaw)
+	var s := sin(yaw)
+	var out := Vector2(eye.x - who.x, eye.z - who.z).normalized()
+	var side := Vector3(-out.y, 0, out.x) * 0.40
+	for k in 5:
+		var from: Vector3 = who + [Vector3(0, 1.15, 0), Vector3(0, 0.65, 0), Vector3(0, 0.18, 0), Vector3(0, 0.65, 0) + side, Vector3(0, 0.65, 0) - side][k] - at
+		var way := eye - at - from
+		var l := way.length()
+		way /= maxf(l, 0.001)
+		var t := 0.30
+		while t < l - 0.3:
+			var p := from + way * t
+			t += 0.24
+			var row := int(p.y / 0.30)
+			if p.y < 0.0 or row >= vol.size():
+				if way.y > 0.0 and row >= vol.size():
+					break                    # au-dessus du toit, et on monte encore
+				continue
+			var x := p.x * c - p.z * s
+			var z := p.x * s + p.z * c
+			var r2 := x * x + z * z
+			if r2 > 60.0:
+				continue
+			var a := fposmod(atan2(z, x) / TAU * 16.0, 16.0)
+			var i := int(a)
+			var r := lerpf(float(vol[row][i % 16]), float(vol[row][(i + 1) % 16]), a - i) * 0.01
+			if r2 < r * r:
+				return true
+	return false
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	var cam := get_viewport().get_camera_3d()
@@ -561,8 +608,11 @@ func _process(delta: float) -> void:
 		# entier ou effacé, jamais à moitié : un bâtiment immobile en lambeaux serait bien laid
 		want = 1.0 if want > (0.35 if r.fade > 0.5 else 0.65) else 0.0
 		var v := move_toward(float(r.fade), want, delta * 3.5)
-		# collé derrière un mur, le joueur le voit s'ouvrir autour de lui ; à côté, le mur reste entier
-		var m := move_toward(float(r.get("masque", 0.0)), hides(r.at, r.size * 1.22, cam.global_position, viewer.global_position, true), delta * 4.0)
+		# collé derrière un mur, le joueur le voit s'ouvrir autour de lui ; à côté, le mur et le toit restent entiers
+		var beside := hides(r.at, r.size * 1.22, cam.global_position, viewer.global_position, true)
+		if beside > 0.0 and (Engine.get_process_frames() + int(r.get_or_add("tour", absi(hash(id)) % 3))) % 3 == 0 or not r.has("cache"):
+			r["cache"] = beside > 0.0 and veiled(r.b, r.at, r.yaw, cam.global_position, viewer.global_position)
+		var m := move_toward(float(r.get("masque", 0.0)), 1.0 if beside > 0.0 and r.cache else 0.0, delta * 4.0)
 		if m != r.get("masque", -1.0):
 			r["masque"] = m
 			(r.mat as ShaderMaterial).set_shader_parameter("masque", m)
