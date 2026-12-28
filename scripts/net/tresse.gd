@@ -44,8 +44,8 @@ func host(from := Protocole.PORT, room := Protocole.JOUEURS + 3) -> Error:
 	return OK
 
 
-func knock(room: String) -> Error:
-	return web.knock_at(room)
+func knock(room: String, visitor := false) -> Error:
+	return web.knock_at(room, visitor)
 
 
 func follow_web() -> void:

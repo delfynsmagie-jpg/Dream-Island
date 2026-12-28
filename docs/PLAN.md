@@ -127,11 +127,17 @@ Demande du 24 décembre : un deuxième port avec un grand bateau, une grande vil
 - [x] Ville à plusieurs (`scripts/net/assemblee.gd`) : rencontre automatique sur le même Wi-Fi, sans code
 - [x] Niveaux sans maximum, quêtes de niveau (`Progres.trials`), chapitre « Belle-Étoile »
 
-### Versions 0.12 à 0.15 — Huit idées de plus
+### Versions 0.14 à 0.17 — Demandes du 25 au 28 décembre
+- [x] 0.14 : décor de Noël, d'Halloween et de Pâques à la vraie date ; partie privée où l'on fait tout à plusieurs et qui reste allumée ; une seule grande ville jusqu'à douze joueurs ; 27 coiffures ; nom des villageois ; seize insectes ; mobilier du village déplaçable ; terrain et cascades refaits ; bugs visuels
+- [ ] 0.15 : faim et soif ; panneau des événements ; course de rollers et sa boutique ; lumière de minuit, vaisseau et vagues de monstres
+- [ ] 0.16 : le monde des nuages par la gare (personnages, ressources, boutique, animal caché) et la suite des quêtes jusqu'à la fin du jeu
+- [ ] 0.17 : petit bateau, cache-cache et jeux d'équipe, groupe de musique, petits métiers ; version iPhone par un lien
+
+### Huit idées de plus
 Demande du 25 décembre : faire les huit idées proposées, chacune liée aux quêtes et à l'avancée du jeu. Chaque nouveauté a son chapitre, ses succès, ses quêtes de niveau, et s'ouvre à un niveau où il y avait peu à gagner.
 - [x] 0.12 : compagnons (niveau 3) et ferme (poules niveau 6, moutons 8, abeilles 11)
 - [x] 0.13 : dessiner ses motifs (niveau 7) et grotte à explorer (niveau 12)
-- [ ] 0.14 : son propre bateau, tour de l'île, pêche au large et îlots (niveau 14)
-- [ ] 0.15 : en ville, cache-cache et jeux d'équipe (niveau 15), groupe de musique (16), petits métiers (17)
+- [ ] 0.17 : son propre bateau, tour de l'île, pêche au large et îlots (niveau 14)
+- [ ] 0.17 : en ville, cache-cache et jeux d'équipe (niveau 15), groupe de musique (16), petits métiers (17)
 
 Hors de portée d'ici, à faire par le propriétaire : compte Google Play et publication, compte Apple et Mac, vrais essais sur téléphone, relecture juridique.

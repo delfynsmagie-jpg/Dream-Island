@@ -1,8 +1,8 @@
 # Politique de confidentialité d'Island Crossing
 
-Dernière mise à jour : 25 décembre 2026.
+Dernière mise à jour : 28 décembre 2026.
 
-**Island Crossing ne collecte aucune donnée.** Pas de compte, pas de publicité, pas de mesure d'audience. Un seul petit serveur existe, pour se retrouver dans la grande ville par internet : il est fermé au départ sur chaque téléphone, il passe les messages et n'en garde aucun.
+**Island Crossing ne dresse aucun profil et ne vend rien.** Pas de compte, pas de publicité, pas de mesure d'audience. Un seul petit serveur existe. Il fait passer les messages quand on joue par internet, et il garde une copie de chaque île privée pour qu'elle reste ouverte à ceux qui ont son code. Un parent peut couper l'un et l'autre dans Réglages, Famille.
 
 ## Ce qui reste sur ton téléphone
 
@@ -11,19 +11,21 @@ Dernière mise à jour : 25 décembre 2026.
 
 Si la sauvegarde d'Android est activée, ton téléphone peut copier ta partie dans l'espace Google qui t'appartient. Nous n'y avons pas accès. Pour tout effacer : Réglages, Partie, « Effacer la partie », ou désinstalle le jeu.
 
-## Multijoueur local
+## Partie privée, avec des amis
 
-Quand tu joues avec des amis, les téléphones se parlent directement, par le même Wi-Fi ou un partage de connexion. Ils s'échangent le prénom choisi, l'apparence du personnage et de son compagnon, les déplacements, ce qui est construit ou ramassé, les dessins portés ou posés, et les messages. Rien ne passe par internet et rien n'est conservé ailleurs que sur ces téléphones. Chaque téléphone retient le numéro tiré au hasard et le prénom des amis rencontrés, pour les reconnaître ou les bloquer.
+Quand tu joues avec des amis sur le même Wi-Fi ou un partage de connexion, les téléphones se parlent directement. Quand vous êtes loin les uns des autres, ils passent par le petit serveur. Ils s'échangent le prénom choisi, l'apparence du personnage et de son compagnon, les déplacements, ce qui est construit ou ramassé, les dessins portés ou posés, et les messages. Le serveur ne lit pas ces messages et n'en garde aucun. Chaque téléphone retient le numéro tiré au hasard et le prénom des amis rencontrés, pour les reconnaître ou les bloquer.
 
-Un code à quatre chiffres est nécessaire pour entrer. Les messages écrits passent par un filtre de mots et peuvent être coupés dans Réglages, Famille. Les dessins des amis s'y cachent aussi. Un parent peut y fermer tout le multijoueur, avec un code.
+**Ce que le serveur garde.** Pour que la partie reste ouverte quand celui qui l'a créée éteint son téléphone, le serveur conserve la dernière copie de cette île : ce qui y est construit et posé, son avancée, et pour chaque joueur qui y est venu le prénom de son personnage, son apparence et ce qu'il a dans son sac sur cette île. Elle est rangée sous un nom calculé à partir du code : sans le code, on ne peut pas la demander. Elle s'efface toute seule quand personne n'est venu pendant 200 jours. Une partie solo n'est jamais envoyée. Pour ne rien envoyer du tout : Réglages, Famille, « Parties privées par internet » à couper ; la partie privée marche alors sur le même Wi-Fi seulement.
+
+Le code de la partie est nécessaire pour entrer. Les messages écrits passent par un filtre de mots et peuvent être coupés dans Réglages, Famille. Les dessins des amis s'y cachent aussi. Un parent peut y fermer tout le multijoueur, avec un code.
 
 ## La grande ville
 
-À Belle-Étoile, les joueurs reliés au même Wi-Fi se retrouvent sans code. Leurs téléphones s'échangent directement le prénom choisi, l'apparence du personnage et de son compagnon, ses déplacements, des phrases toutes faites et les cadeaux acceptés. On n'y écrit pas de message libre, un dessin fait par un joueur n'y est jamais envoyé ni montré, et personne n'y voit ni ne touche l'île d'un autre. Un joueur peut choisir de ne plus voir quelqu'un, et ces rencontres se coupent dans Réglages, Famille.
+À Belle-Étoile, les joueurs se retrouvent sans code, jusqu'à douze dans la même ville. Leurs téléphones s'échangent le prénom choisi, l'apparence du personnage et de son compagnon, ses déplacements, des phrases toutes faites et les cadeaux acceptés. On n'y écrit pas de message libre, un dessin fait par un joueur n'y est jamais envoyé ni montré, et personne n'y voit ni ne touche l'île d'un autre. Un joueur peut choisir de ne plus voir quelqu'un, et ces rencontres se coupent dans Réglages, Famille.
 
-### Par internet, seulement si un adulte l'a permis
+### Par internet
 
-Un réglage à part (Réglages, Famille, « Et aussi par internet »), fermé au départ, ouvre la ville à des joueurs que l'on ne connaît pas. Les téléphones se parlent alors par un petit serveur hébergé chez Cloudflare. Il reçoit et transmet aussitôt : le prénom du personnage, son apparence, celle de son compagnon, ses déplacements, les phrases toutes faites, les cadeaux acceptés, et un signe calculé sur le téléphone qui permet seulement de reconnaître un joueur caché. Il ne garde rien et n'écrit aucun journal. Comme pour toute page visitée, Cloudflare voit l'adresse internet du téléphone ; elle n'est jamais donnée aux autres joueurs. Pour un enfant, mieux vaut choisir un prénom de personnage qui n'est pas le sien.
+La ville s'ouvre aussi à des joueurs que l'on ne connaît pas. Un parent peut la fermer : Réglages, Famille, « Et aussi par internet », et protéger ce choix par un code. Les téléphones se parlent alors par le petit serveur, hébergé chez Cloudflare. Il reçoit et transmet aussitôt : le prénom du personnage, son apparence, celle de son compagnon, ses déplacements, les phrases toutes faites, les cadeaux acceptés, et un signe calculé sur le téléphone qui permet seulement de reconnaître un joueur caché. Il ne garde rien et n'écrit aucun journal. Comme pour toute page visitée, Cloudflare voit l'adresse internet du téléphone ; elle n'est jamais donnée aux autres joueurs. Pour un enfant, mieux vaut choisir un prénom de personnage qui n'est pas le sien.
 
 ## Nouvelles versions
 
@@ -45,7 +47,7 @@ Le jeu ne demande ni contacts, ni position, ni micro, ni appareil photo.
 
 ## Enfants
 
-Le jeu convient à tous les âges. Il ne contient ni achat, ni publicité. Les rencontres avec des inconnus, par internet, sont fermées au départ : c'est à un adulte de les ouvrir, et un code peut protéger ce choix. Même ouvertes, on ne peut s'y écrire que des phrases toutes faites.
+Le jeu convient à tous les âges. Il ne contient ni achat, ni publicité. Dans la grande ville, on peut croiser des inconnus par internet, mais on ne s'y parle qu'avec des phrases toutes faites, on peut cacher quelqu'un d'un geste, et un adulte peut couper ces rencontres et protéger ce choix par un code. Dans une partie privée, seuls entrent ceux à qui l'on a donné le code.
 
 ## Nous écrire
 

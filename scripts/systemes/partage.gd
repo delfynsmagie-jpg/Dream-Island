@@ -348,6 +348,8 @@ func _host_frame(delta: float) -> void:
 func _guest_frame(delta: float) -> void:
 	match stage:
 		"appel", "retour":
+			if _call.is_empty():
+				return
 			_call.t -= delta
 			if _call.t <= 0.0:
 				_lost()

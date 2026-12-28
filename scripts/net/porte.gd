@@ -7,6 +7,7 @@ extends RefCounted
 ##   3. personne : on l'anime soi-même, avec la plus récente des deux copies, celle du serveur ou la sienne.
 
 const PATIENCE := 1.9                ## on écoute ce temps-là sur le Wi-Fi avant de croire que personne n'y est
+const OPENING := 7.0                 ## un code tout neuf : celui qui l'a donné finit peut-être d'ouvrir, on refrappe pendant ce temps-là
 const LONGEST := 9.0                 ## sans réponse d'internet après ce temps-là, on fait sans
 const RANG := 1.6                    ## quand l'animateur disparaît, chacun attend un peu plus que le précédent avant de prendre la suite
 const KEEP := 60.0                   ## l'île part sur le serveur toutes les minutes, si elle a changé
@@ -54,17 +55,18 @@ func code_room() -> String:
 
 # --- chercher ------------------------------------------------------------------------------------------------------------------
 
-func seek(id: String, code: String, patience := PATIENCE) -> Dictionary:
+func seek(id: String, code: String, patience := PATIENCE, visitor := false) -> Dictionary:
 	## Où est cette partie ? {"ou": "wifi", "f": île trouvée} ; {"ou": "web"} ; {"ou": "ici"} : le serveur nous laisse l'animer ;
-	## {"ou": "seul"} : personne, et pas d'internet ; {"ou": "non", "r": raison}. Le fil d'internet reste ouvert pour « web » et « ici ».
+	## {"ou": "seul"} : personne, et pas d'internet ; {"ou": "vide"} : aucune île n'a ce code (visiteur) ; {"ou": "non", "r": raison}. Le fil d'internet reste ouvert pour « web » et « ici ».
 	share.tress.close()
 	share.use(share.tress)
 	scout.listen()
 	_door = ""
 	_why = 0
-	if not web_allowed() or share.tress.knock(Salon.room(code)) != OK:
+	if not web_allowed() or share.tress.knock(Salon.room(code), visitor) != OK:
 		_door = "x"
 	var t := 0.0
+	var again := 0.0
 	var tree := share.get_tree()
 	while not _stop:
 		await tree.process_frame
@@ -75,6 +77,18 @@ func seek(id: String, code: String, patience := PATIENCE) -> Dictionary:
 		if not f.is_empty():
 			return {"ou": "wifi", "f": f}
 		if t < patience and not (_door == "n" and t > 1.0):
+			continue
+		if _door == "x" and _why == Relais.VIDE:
+			again += minf(share.get_process_delta_time(), 0.12)
+			if t > OPENING or scout.found.values().any(func(o: Dictionary) -> bool: return o.get("salon", "") != "" and Protocole.same_version(o.version)):
+				share.tress.close_web()
+				return {"ou": "vide"}
+			if again > 1.7:
+				again = 0.0
+				_door = ""
+				_why = 0
+				if share.tress.knock(Salon.room(code), true) != OK:
+					_door = "x"
 			continue
 		if _door == "n":
 			return {"ou": "web"}
@@ -127,7 +141,7 @@ func _on_cut(code: int) -> void:
 	if share.role == "ami" and share.link == share.tress and share.by_web():
 		if code >= Relais.RENVOI:
 			share._on_left(1, code - Relais.RENVOI)
-		elif share.stage in ["joue", "ile", "appel"]:
+		elif share.stage in ["joue", "ile", "appel", "retour"]:
 			share._on_left(1, 0)
 	elif share.role == "hote":
 		_web_t = AGAIN[mini(_fails, AGAIN.size() - 1)]
@@ -162,12 +176,12 @@ func enter(p: Dictionary) -> String:
 
 
 func _enter(p: Dictionary) -> String:
-	var r := await seek(p.get("id", ""), p.code, PATIENCE)
+	var r := await seek(p.get("id", ""), p.code, PATIENCE, p.get("slot", "") == "")
 	if _stop:
 		return "Annulé."
 	if r.ou == "non":
 		return Protocole.RAISONS.get(int(r.r), "La partie n'a pas répondu.")
-	if p.get("id", "") == "" and r.ou in ["seul", "ici"]:
+	if p.get("id", "") == "" and r.ou in ["seul", "ici", "vide"]:
 		# première venue : on ne connaît pas encore le signe de l'île. On propose notre code à celles du Wi-Fi, une par une
 		for f: Dictionary in ([] if wifi_off else scout.found.values()):
 			if f.get("salon", "") != "" and Protocole.same_version(f.version) and await _try(f, p.code):
@@ -188,6 +202,8 @@ func _enter(p: Dictionary) -> String:
 			if g.is_empty() and p.get("slot", "") == "":
 				return "Aucune partie n'a ce code. Vérifie-le avec ton ami."
 			return await _open(p, g)
+	if r.ou == "vide":
+		return "Aucune partie n'a ce code. Vérifie-le avec ton ami."
 	if p.get("slot", "") == "":
 		return "On ne trouve pas cette partie. Il faut internet, ou le même Wi-Fi que ton ami."
 	return await _open(p, {})
@@ -206,8 +222,12 @@ func _try(f: Dictionary, code: String) -> bool:
 
 func _landed() -> bool:
 	## Vrai dès que l'île arrive ; la suite (l'installer, accoster) se fait toute seule.
+	var quiet := 0.0
 	while share.role == "ami" and share.stage in ["appel", "retour"]:
 		await share.get_tree().process_frame
+		quiet = quiet + minf(share.get_process_delta_time(), 0.12) if not share.link.active() else 0.0
+		if quiet > 1.5 and share.role == "ami" and share.stage in ["appel", "retour"]:
+			share._go_home(Protocole.Raison.PERDUE)      # la ligne s'est fermée sans un mot : on n'attend pas pour toujours
 	return share.role == "ami"
 
 
@@ -415,6 +435,7 @@ func lost(told: bool, place := -1) -> void:
 	share.drop_all()
 	share.role = "ami"
 	share.stage = "retour"
+	share._call = {}                     # on cherche encore où frapper
 	share.main.hud.hint("On garde l'île ouverte…" if told else "La liaison a sauté. On se retrouve…", 25.0)
 	share.changed.emit()
 	if k > 0 or not told:

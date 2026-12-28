@@ -57,6 +57,7 @@ static func prepare() -> void:
 	Jeu._whole_numbers(s.world)
 	Jeu._fill(s.world, Monde.vide(1))
 	Monde.parceller(s.world)
+	Monde.liberer(s.world)               # le camp d'Aubin et la boîte aux lettres
 	s.eclats = Jeu.threshold(Jeu.LEVEL_ALL)
 	s.vu_niveau = Jeu.LEVEL_ALL
 	s.songes = 60000

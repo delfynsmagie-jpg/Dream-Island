@@ -84,10 +84,11 @@ const hasard = [...crypto.getRandomValues(new Uint8Array(20))].map((x) => x.toSt
 const ILE = `n=${hasard}&p=13`;
 const etat = async (n) => (await fetch(`${PAGE}/ile?n=${n}&etat=1`)).json();
 const vide = await etat(hasard); dit(`une île que personne n'a ouverte est vide (${JSON.stringify(vide)})`, vide.ici === 0 && vide.gardee === false);
+const v0 = await new Joueur(ILE + "&visite=1", "ile").entre(); dit(`un visiteur n'anime pas une île que personne n'a ouverte (${v0.fin})`, v0.fin === 4005 && v0.id === undefined);
 const h1 = await new Joueur(ILE, "ile").entre(); dit(`le premier l'anime, rien n'est gardé (${h1.id}, ${h1.garde})`, h1.id === 1 && h1.garde === null);
 const ile1 = Uint8Array.from({ length: 95000 }, (_, k) => (k * 7 + (k >> 8)) & 255);
 h1.garder(ile1, 3); const g1 = await h1.dit("gardee"); dit(`il la confie au serveur (${JSON.stringify(g1)})`, g1?.rev === 1);
-const a1 = await new Joueur(ILE, "ile").entre(); dit(`un ami arrive (${a1.id}, ${a1.garde})`, a1.id === 2 && a1.garde === undefined);
+const a1 = await new Joueur(ILE + "&visite=1", "ile").entre(); dit(`un ami arrive (${a1.id}, ${a1.garde})`, a1.id === 2 && a1.garde === undefined);
 a1.garder(new Uint8Array(10)); await attendre(200); dit("un ami ne peut pas remplacer l'île", (await h1.dit("rien")) === null && a1.textes.length === 0);
 a1.ws.send(new Uint8Array([5])); await attendre(200); dit("leurs messages passent", h1.octets.length >= 1 && egal(h1.octets.at(-1), [2, 0, 0, 0, 5]));
 const la = await etat(hasard); dit(`on sait combien ils sont (${JSON.stringify(la)})`, la.ici === 2 && la.gardee === true && la.maj > 0);
