@@ -166,6 +166,7 @@ func _shell() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Piece"
 	mi.mesh = Modeles.mesh("pieces", "piece_" + String(plan.taille))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # l'ombre des poutres dessinait des traits noirs sur le sol
 	# les poteaux de l'ouverture passent devant le joueur quand on tourne la caméra : ils laissent voir à travers
 	var frame := Modeles.objet({"couloir": 0.6})
 	frame.shader = preload("res://shaders/objet_traversant.gdshader")
