@@ -15,14 +15,14 @@ uniform float voile = 0.0;          // 0 : pleine ; 1 : invisible (les fantomes 
 uniform float fond[64];
 varying vec3 wpos;
 varying float parti;
-varying float arbre;                // 1 : sur un sapin, dont les feuilles s'ouvrent autour du regard
+uniform float perce[64];
+varying float ouvert;               // 1 : sur un mur ou un sapin qui s'ouvre autour du regard
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	int n = int(INSTANCE_CUSTOM.a + 0.5);
 	parti = fond[clamp(n / 16, 0, 63)];
-	arbre = step(1.5, parti);
-	parti = max(parti - 2.0 * arbre, 0.0);
+	ouvert = perce[clamp(n / 16, 0, 63)];
 	int k = int(UV2.x + 0.5);
 	if (k == 1) {
 		COLOR.rgb *= INSTANCE_CUSTOM.rgb;
@@ -33,8 +33,8 @@ void vertex() {
 
 void fragment() {
 	float efface = max(smoothstep(2.0, 1.25, distance(wpos, CAMERA_POSITION_WORLD)) * 1.1, max(voile, parti) * 1.05);
-	if (passage > 0.5 || arbre > 0.5) {
-		efface = max(efface, see_through(wpos, CAMERA_POSITION_WORLD, arbre > 0.5 ? 1.0 : 0.8));
+	if (passage > 0.5 || ouvert > 0.0) {
+		efface = max(efface, see_through_if(wpos, CAMERA_POSITION_WORLD, 1.0, max(passage, ouvert)));
 	}
 	if (!IN_SHADOW_PASS && efface > decoupe(wpos)) {
 		discard;

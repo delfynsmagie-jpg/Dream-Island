@@ -33,6 +33,7 @@ var _cables: Array = []              ## lignes à tendre : [points, bâtiment]
 var _bearer := 0                     ## bâtiment ou sapin que l'on habille en ce moment (0 : aucun)
 var _bearers: Array = []             ## dans l'ordre des numéros : l'identifiant du bâtiment, ou [place, taille] du sapin
 var _fades := PackedFloat32Array()   ## combien chacun est effacé, pour voir le joueur derrière
+var _holes := PackedFloat32Array()   ## s'ouvre-t-il aussi autour du regard ? (un mur que l'on longe, les feuilles d'un sapin)
 var _glass: Array[ShaderMaterial] = []
 var _shapes: Array = []              ## obstacles souples, et leur place : [numéro, centre]
 var _taken: Array = []               ## places prises par ce qui n'arrête pas les pas
@@ -101,16 +102,25 @@ func _see_through() -> void:
 	var eye := main.cam.cam.global_position
 	for i in _bearers.size():
 		var f := 0.0
-		if _bearers[i] is Array:         # 2 et plus : un sapin, dont les feuilles s'ouvrent aussi autour du regard
-			f = 2.0 + IslandWorld.tree_fade(_bearers[i][0], _bearers[i][1], eye, main.player.global_position)
+		var o := 1.0
+		if _bearers[i] is Array:
+			f = IslandWorld.tree_fade(_bearers[i][0], _bearers[i][1], eye, main.player.global_position)
 		else:
-			f = float(main.batiments.nodes.get(_bearers[i], {}).get("fade", 0.0))
-		if absf(_fades[i + 1] - f) > 0.01:
+			var r: Dictionary = main.batiments.nodes.get(_bearers[i], {})
+			f = float(r.get("fade", 0.0))
+			o = float(r.get("masque", 0.0))
+		if absf(_fades[i + 1] - f) > 0.01 or absf(_holes[i + 1] - o) > 0.01:
 			_fades[i + 1] = f
+			_holes[i + 1] = o
 			changed = true
 	if changed:
-		for m in _glass:
-			m.set_shader_parameter("fond", _fades)
+		_tell_glass()
+
+
+func _tell_glass() -> void:
+	for m in _glass:
+		m.set_shader_parameter("fond", _fades)
+		m.set_shader_parameter("perce", _holes)
 
 
 func _change() -> void:
@@ -287,9 +297,9 @@ func _flush() -> void:
 	_string()
 	_fades.clear()
 	_fades.resize(64)
-	_fades[0] = -1.0                     # accroché à rien qui s'efface : le fil passe devant le joueur, sans se couper dans le vide
-	for m in _glass:
-		m.set_shader_parameter("fond", _fades)
+	_holes.clear()
+	_holes.resize(64)                    # accroché à rien qui s'efface, le fil passe devant le joueur sans se couper dans le vide
+	_tell_glass()
 
 
 func _string() -> void:
