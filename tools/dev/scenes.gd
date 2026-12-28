@@ -388,3 +388,38 @@ func chrono() -> void:
 	clock.call("settle", func() -> void: main.chantier._settle(Rect2(o + Vector2(-9, -5), Vector2(11, 8)), 5.0), 3)
 	clock.call("blocked_place", func() -> void: main.chantier.blocked_place(), 3)
 	clock.call("user_flow", func() -> void: te._user_flow(), 3)
+
+
+func amis() -> void:
+	## Les écrans du multijoueur, l'un après l'autre, puis l'île ouverte avec deux amis (inventés pour la photo).
+	hour(15.0)
+	at(-2.0, 10.0)
+	for page: String in (["accueil", "creer", "rejoindre", "code", "appel"] if not opt.has("ile") else []):
+		var p := AmisPanel.new(main.share)
+		main._open_panel(p)
+		await live(0.4)
+		p.go(page)
+		await live(0.6)
+		await take("amis_%s" % page)
+		p.close()
+		await live(0.5)
+	main.host_from_game("_commune")
+	for k in 200:
+		await live(0.5)
+		if main.share.role != "" and main.mode in [Main.Mode.JEU, Main.Mode.MENU]:
+			break
+	await live(2.0)
+	main.close_windows()
+	main._start_controls()
+	print("# mode ", main.mode, " role ", main.share.role, " salon ", Salon.on(), " code ", Salon.card().get("code", "?") != "?")
+	for pair: Array in [[7, "Milo", 3], [9, "Zélie", 2]]:
+		main.share.friends[pair[0]] = {"nom": pair[1], "etat": "joue", "droit": pair[2], "moi": "x%d" % pair[0], "look": Avatar.default_look()}
+	for page: String in ["hote", "mes", "jeux"]:
+		var p := AmisPanel.new(main.share)
+		main._open_panel(p)
+		await live(0.4)
+		p.go(page)
+		await live(0.8)
+		await take("ile_%s" % page)
+		p.close()
+		await live(0.5)

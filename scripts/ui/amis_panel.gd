@@ -102,6 +102,16 @@ func _button(n: String, t: String, col: Color, ic: String, f: Callable, size_ :=
 	return b
 
 
+func _inset(c: Control) -> MarginContainer:
+	## Une petite marge : le bord arrondi des boutons n'est plus coupé par la liste qui défile.
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 14)
+	m.add_theme_constant_override("margin_top", 6)
+	m.mouse_filter = MOUSE_FILTER_IGNORE
+	m.add_child(c)
+	return m
+
+
 func _ready_to_play() -> bool:
 	return Jeu.state.started
 
@@ -483,7 +493,7 @@ func _page_hote() -> void:
 	_page.add_child(sc)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 14)
-	sc.add_child(_list)
+	sc.add_child(_inset(_list))
 	_change_code()
 	_list.add_child(_player(Jeu.state.name + " (toi)", Style.CORAIL, null))
 	var n := 0
@@ -635,7 +645,7 @@ func _page_ami() -> void:
 	_page.add_child(sc)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 14)
-	sc.add_child(_list)
+	sc.add_child(_inset(_list))
 	_change_code()
 	_list.add_child(_player(Jeu.state.name + " (toi)", Style.CORAIL, null))
 	var n := 0
@@ -739,8 +749,8 @@ func _layout() -> void:
 				var j := _page.get_node_or_null("Jeux") as Bouton
 				if j:
 					j.position = Vector2(0, f.position.y - j.size.y - 14.0)
-			_page.get_node("Defilement").position = Vector2(480, 0)
-			_page.get_node("Defilement").size = Vector2(s.x - 480, s.y)
+			_page.get_node("Defilement").position = Vector2(466, 0)
+			_page.get_node("Defilement").size = Vector2(s.x - 466, s.y)
 		"jeux":
 			help.size.x = s.x - 8
 			var g := _page.get_node("Grille") as GridContainer
@@ -752,7 +762,7 @@ func _layout() -> void:
 			_page.get_node("Defilement").position = Vector2(0, 78)
 			_page.get_node("Defilement").size = Vector2(s.x, s.y - 170)
 	if _list:
-		var w := (_page.get_node("Defilement") as Control).size.x - 14.0
+		var w := (_page.get_node("Defilement") as Control).size.x - (28.0 if view in ["hote", "ami"] else 14.0)
 		for t in _list.get_children():
 			t.custom_minimum_size.x = w
 
