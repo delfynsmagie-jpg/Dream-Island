@@ -45,27 +45,26 @@ if [ "$QUOI" = app ]; then
 	xcrun simctl shutdown "$ID"; plantages; exit 0
 fi
 
-# --- le site, dans Safari : d'abord morceau par morceau, puis le jeu au réglage le plus léger, puis tel qu'il s'ouvre
+# --- le site, dans le Safari du Mac : le même moteur que sur iPhone, avec une vraie carte graphique (celle de l'iPhone virtuel ne sait
+# pas afficher un cube en trois dimensions). D'abord morceau par morceau, puis le jeu.
 SITE=$2; ESSAI=$3
 python3 outils_web/serveur_essai.py "$ESSAI" 8125 "$OUT/journal.txt" &
-read -r ID NOM <<< "$(appareil ${IOS:-26 18})"; echo "site sur : $NOM ($ID)" | tee -a "$OUT/appareil.txt"
-xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
-open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 25
-osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to tell process "Simulator" to click menu item "Rotate Left" of menu "Device" of menu bar 1' 2>&1 | tee -a "$OUT/appareil.txt"
+defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString | sed 's/^/Safari /' | tee -a "$OUT/appareil.txt"
+system_profiler SPDisplaysDataType 2>/dev/null | head -20 | tee -a "$OUT/appareil.txt"
+ecran() { screencapture -x -t jpg "$OUT/$1.jpg" 2>/dev/null; }
 memoire() { echo "$1 : $(ps axo rss,args | grep -E "WebKit.(WebContent|GPU)" | grep -v grep | awk '{n=split($2,a,"/"); printf "%s %d Mo  ", a[n], $1/1024}')" >> "$OUT/memoire.txt"; }
 visite() { # nom, demande, tours de quinze secondes au plus, mot de la fin
 	echo "=== $1 : $2" | tee -a "$OUT/journal.txt"
-	xcrun simctl openurl "$ID" "http://localhost:8125/?essai=$2"
+	open -a Safari "http://localhost:8125/?essai=$2"; sleep 5
+	osascript -e 'tell application "Finder" to set b to bounds of window of desktop' -e 'tell application "Safari" to set bounds of front window to b' 2>&1 | tee -a "$OUT/appareil.txt"
 	for k in $(seq 1 $3); do
-		sleep 15; photo "$(printf '%s%03d' $1 $((k * 15)))"; memoire "$1 $((k * 15)) s"
+		sleep 15; ecran "$(printf '%s%03d' $1 $((k * 15)))"; memoire "$1 $((k * 15)) s"
 		tail -n +$(grep -n "=== $1" "$OUT/journal.txt" | tail -1 | cut -d: -f1) "$OUT/journal.txt" | grep -qE "$4|IMAGE PERDUE" && { sleep 5; break; }
 	done
-	xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate '(process CONTAINS "WebKit" OR process == "MobileSafari") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS[c] "context" OR eventMessage CONTAINS[c] "GPU" OR eventMessage CONTAINS[c] "memory" OR eventMessage CONTAINS[c] "terminat")' 2>/dev/null | tail -300 | cut -c1-320 > "$OUT/systeme_$1.txt"
-	xcrun simctl terminate "$ID" com.apple.mobilesafari; sleep 3
+	osascript -e 'tell application "Safari" to quit' 2>/dev/null; sleep 4
 }
-visite palier "palier=1" 16 PALIERS_FINIS
-visite leger "qualite=0%20etapes=titre,version" 14 PARCOURS_FINI
-visite jeu "${ETAPES:-etapes=titre,version,creation,rencontre,marche,camera,ramassage,debut,maison,dressing}" ${TOURS:-40} PARCOURS_FINI
+visite palier "palier=1" 20 PALIERS_FINIS
+visite jeu "${ETAPES:-etapes=titre,version,creation,rencontre,marche,camera,ramassage,debut,maison,dressing}" ${TOURS:-80} PARCOURS_FINI
 grep -E "RESULTAT|ECHEC|rror|IMAGE|===" "$OUT/journal.txt" | head -60
 plantages
-xcrun simctl shutdown "$ID"; kill %1; true
+kill %1; true
