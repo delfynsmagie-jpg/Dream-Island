@@ -2,6 +2,21 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.14
+
+- **Joyeux Noël !** Du 25 au 31 décembre, à la vraie date, l'île se décore toute seule : neige sur le sol et sur les toits, guirlandes de maison en maison et de réverbère en réverbère, couronnes aux portes, grand sapin, traîneau, et un cadeau dans ta boîte aux lettres. Le 1er janvier, tout s'enlève, et rien de ce que tu as posé n'a bougé. **Halloween** (du 25 au 31 octobre) et **Pâques** (toute la semaine) font pareil.
+- **Une partie privée se joue vraiment à plusieurs.** Un ami y fait tout ce que tu fais : construire, vendre, agrandir la maison, aller à la mairie. Quand l'un se couche, les autres voient « On dort aussi ? » et tout le monde se réveille ensemble. Chacun peut aller partout, même sur les îles et dans la grande ville.
+- **Elle reste toujours allumée**, même si celui qui l'a créée éteint son téléphone. Le code est toujours demandé pour entrer, et il marche de partout, même sans être sur le même Wi-Fi.
+- **À la grande ville, tous les joueurs se croisent au même endroit.** Une deuxième ville ne s'ouvre qu'au-delà de douze. On ne s'y parle qu'avec des phrases toutes faites, et un parent peut couper les rencontres par internet dans Réglages, Famille.
+- **Modeler l'île, en bien plus propre** : des falaises à pic au tracé doux, une lèvre d'herbe nette, des rives régulières, et des cascades qui passent le bord, tombent et bouillonnent en bas. Les falaises que tu avais déjà faites sont redressées toutes seules.
+- **27 coiffures**, dessinées mèche par mèche : dégradé, anglaises, nattes, couronne tressée, afro, chignon haut… Celles d'avant sont refaites aussi.
+- **Tout se déplace** : les lampes et les bancs du village, le camp d'Aubin, la boîte aux lettres, et son logo avec elle. Plus aucun message à propos d'un ponton : tu poses tes objets où tu veux.
+- **Seize insectes de plus**, plus gros et bien visibles, sur les troncs et par terre, en toute saison. Le musée a une quatrième vitrine.
+- **Le nom d'un villageois s'affiche quand tu t'approches.** Les marchands, eux, restent dans leur magasin.
+- **Toucher l'écran ne fait plus marcher ton personnage** : seule la manette le fait avancer.
+- Corrigé : un bâtiment devant la caméra s'ouvre proprement au lieu de se couvrir de points, avec son plancher et ses murs bas ; le rond rouge passe devant l'icône ; plus de traits d'ombre sur le sol des magasins ; la neige ne colle plus aux falaises ; en mode construction, le doigt prend bien l'objet touché.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.13
 
 - **La Grotte des échos** (niveau 12), au pied de la falaise, sous un gros rocher coiffé d'un casque de mineur. Cinq salles, un lac, des champignons lumineux, des cristaux à détacher à la pioche, et trois passages secrets. Au-delà de l'entrée, il fait noir : une lampe se fabrique à l'établi avec le quartz du vestibule.

@@ -165,8 +165,8 @@ func _fill() -> void:
 			var fixed := int(w.hair_colors_maison)
 			if salon:
 				_list.add_child(Style.label("Une coupe : %d piécettes. Tu ne paies que si tu l'adoptes." % PRIX_COUPE, 22, Style.NUIT_DOUX))
-			_images("Coiffure", "hair", w.hair, "hair", func(i: int) -> bool: return salon or not w.hair[i].has("salon") or i == int(_came.get("hair", 0)), 142.0)
 			_swatches("Couleur", w.hair_colors, "hair_color", func(i: int) -> bool: return salon or i < fixed or i == int(_came.get("hair_color", 0)))
+			_images("Coiffure", "hair", w.hair, "hair", func(i: int) -> bool: return salon or not w.hair[i].has("salon") or i == int(_came.get("hair", 0)), 142.0)
 		"haut":
 			_items("Hauts", "top", false)
 		"bas":

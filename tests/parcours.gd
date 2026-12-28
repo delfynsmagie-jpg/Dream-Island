@@ -378,8 +378,10 @@ func e_creation() -> void:
 	await press_icon("cheveux")
 	await pause(0.3)
 	cases = c._list.find_children("*", "Case", true, false)
-	await tap(cases[5].get_global_transform() * (cases[5].size * 0.5))
-	await tap(cases[Db.wardrobe.hair.filter(func(h: Dictionary) -> bool: return not h.has("salon")).size() + 4].get_global_transform() * (cases[14].size * 0.5))
+	for pick_: Case in [cases[4], cases[int(Db.wardrobe.hair_colors_maison) + 5]]:      # les couleurs d'abord, puis les coiffures
+		c._scroll.ensure_control_visible(pick_)
+		await pause(0.2)
+		await tap(pick_.get_global_transform() * (pick_.size * 0.5))
 	await pause(1.2)
 	await shot("creation_cheveux")
 	await check("coiffure et couleur modifiables", c.look.hair == 5 and c.look.hair_color == 4)
@@ -4912,9 +4914,10 @@ func e_ville() -> void:
 		var c := main._creator
 		var cut: int = Db.wardrobe.hair.map(func(h: Dictionary) -> String: return h.id).find("lion")
 		var cases := c._list.find_children("*", "Case", true, false)
-		c._scroll.ensure_control_visible(cases[cut])
+		var box: Case = cases[Db.wardrobe.hair_colors.size() + cut]      # les couleurs d'abord, puis les coiffures
+		c._scroll.ensure_control_visible(box)
 		await pause(0.3)
-		await tap(cases[cut].get_global_transform() * (cases[cut].size * 0.5))
+		await tap(box.get_global_transform() * (box.size * 0.5))
 		await pause(1.2)
 		await shot("ville_coiffeur")
 		var money := int(Jeu.state.songes)

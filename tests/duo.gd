@@ -3830,3 +3830,87 @@ func ami_loin() -> void:
 	why = await main.share.gate.enter({"slot": p.slot, "id": p.id, "code": p.code})
 	await check("je le retrouve (%s)" % why, why == "" and await real_wait(func(): return main.share.stage == "joue" and playing(), 60.0))
 	await check("un telephone neuf n'a que le code", Salon.mine().size() == 1)
+
+
+# --- d'une partie privée, on part partout : la grande ville, les îles à ressources ; et l'on se retrouve ----------------------------
+
+func hote_sortie() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(16)
+	Jeu.state.day = 6
+	Jeu.state.hour = 10.0
+	Settings.set_v("ville_internet_vu", true)
+	Assemblee.anywhere = true
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("pret")
+	# elle part seule en ville
+	flag("pars")
+	await check("elle a pris le paquebot : je reste sur l'ile", await real_wait(func(): return not main.share.company(), 60.0) and main.share.role == "hote" and playing() and not Jeu.in_town())
+	await until("en_ville", 120.0)
+	await main.share.orders.ask("nom", ["Pendant la croisiere"])
+	main.save()
+	# je la rejoins : on se voit en arrivant
+	await _embark()
+	await must("on se retrouve en ville", await real_wait(func(): return main.share.players() == 2 and _see("Zoé") != null and _see("Zoé").visible, 40.0))
+	await check("en ville, l'ile n'est a personne d'autre", not Jeu.guest() and Jeu.in_town())
+	flag("vus")
+	await until("vue_aussi")
+	# elle rentre la premiere, puis moi : je la retrouve sur l'ile
+	flag("rentre")
+	await until("rentree", 120.0)
+	await main.city.leave()
+	await must("rentre a la maison", await real_wait(func(): return not Jeu.in_town() and playing(), 90.0))
+	await must("elle anime l'ile, je la rejoins", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue" and _see("Zoé") != null, 60.0))
+	await check("invite chez moi, avec tous les droits", Jeu.partner() and Salon.boss())
+	log_line("nom de l'ile : %s" % Jeu.monde.nom)
+	flag("ensemble")
+	# elle part sur une ile a ressources ; je reprends la suite, l'ile reste allumee
+	await until("en_mer", 120.0)
+	await check("je reprends la suite", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 60.0))
+	flag("suite")
+	await must("elle revient de voyage", await real_wait(func(): return main.share.company(), 150.0))
+	await until("fini_ami1", 60.0)
+
+
+func ami_sortie() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Jeu.save_game()
+	Jeu.has_save = true
+	Settings.set_v("ville_internet_vu", true)
+	Assemblee.anywhere = true
+	var c := await until("code", 200.0)
+	var why := await main.share.gate.enter({"code": c})
+	await must("on entre (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 60.0))
+	flag("pret")
+	await until("pars")
+	await check("la grande ville est ouverte, au niveau de l'ile", main.city.reachable())
+	await _embark()
+	await check("en ville, je suis chez personne", Jeu.in_town() and not Jeu.guest())
+	flag("en_ville")
+	await must("Mika me rejoint", await real_wait(func(): return main.share.players() == 2 and _see("Mika") != null and _see("Mika").visible, 150.0))
+	await until("vus")
+	flag("vue_aussi")
+	await until("rentre")
+	await main.city.leave()
+	await must("rentree", await real_wait(func(): return not Jeu.in_town() and playing(), 90.0))
+	await check("personne d'autre : j'anime l'ile", await real_wait(func(): return main.share.role == "hote" and not Jeu.guest() and Salon.on(), 40.0))
+	flag("rentree")
+	await must("il me retrouve", await real_wait(func(): return main.share.company(), 150.0))
+	await until("ensemble")
+	# une ile a ressources
+	Jeu.add_item("perle_reve", 1, true)
+	var isle: String = Voyages.ILES.keys()[0]
+	await main.travel.leave_for(isle)
+	await must("sur l'ile a ressources", await real_wait(func(): return main.data.id() == isle and playing(), 90.0))
+	await check("chez soi, avec son sac", not Jeu.guest() and Jeu.state.name == "Zoé")
+	flag("en_mer")
+	await until("suite", 120.0)
+	await main.travel.leave_for("")
+	await must("de retour, avec lui", await real_wait(func(): return main.data.id() == "" and playing() and main.share.role == "ami" and main.share.stage == "joue", 90.0))
+	await check("l'ile est la meme", Jeu.partner() and String(Salon.card().code) == c)
