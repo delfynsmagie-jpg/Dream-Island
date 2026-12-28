@@ -234,6 +234,17 @@ func press_icon(ic: String) -> bool:
 	return await press(func(b): return b.icon == tex, ic)
 
 
+func shut() -> bool:
+	## Ferme la page ouverte, et s'assure que l'on rejoue : sur une machine lente, un appui peut tomber pendant qu'elle bouge encore.
+	await press_icon("fermer")
+	for k in 3:
+		if await wait(playing, 6.0):
+			return true
+		if button(func(b): return b.icon == Style.icon("fermer")) != null:
+			await press_icon("fermer")
+	return playing()
+
+
 func press_node(b: Control) -> void:
 	## Touche le centre d'un bouton précis.
 	await tap(b.get_global_transform() * (b.size * 0.5))
@@ -838,8 +849,7 @@ func craft(id: String) -> bool:
 	await press_text("Fabriquer")
 	await wait(func(): return Jeu.has_tool(id), 4.0)
 	await pause(0.4)
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	return Jeu.has_tool(id)
 
 
@@ -882,8 +892,7 @@ func e_etabli() -> void:
 	await check("la hache est fabriquee", Jeu.has_tool("hache"))
 	await pause(0.5)
 	await shot("hache_fabriquee")
-	await press_icon("fermer")
-	await wait(playing, 4.0)
+	await shut()
 	var tree: Interactable = null
 	for k in main.nature._inter:
 		var i: Interactable = main.nature._inter[k]
@@ -1248,8 +1257,7 @@ func e_quetes() -> void:
 	await check("la carte montre l'endroit", await wait(func(): return main.panel is CartePanel and not (main.panel as CartePanel).mark.is_empty(), 5.0))
 	await pause(0.4)
 	await shot("quetes_carte")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await pause(0.8)
 	await press_node(main.hud.goal)
 	if not await check("on revient aux quetes", await wait(func(): return main.panel is QuetesPanel, 5.0)):
@@ -1266,8 +1274,7 @@ func e_quetes() -> void:
 	p.choose(p.entries("faire").filter(func(e: Dictionary) -> bool: return String(e.id).begins_with("maison:"))[0].id)
 	await pause(0.3)
 	await press_text("Suivre à l'écran")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await pause(0.3)
 	await shot("rappel_suivi")
 	await wait(func(): return main.hud.goal.text().contains("Agrandir ta maison"), 6.0)
@@ -1319,13 +1326,11 @@ func e_panneaux() -> void:
 	await press_icon("sac_dos")
 	await pause(0.7)
 	await shot("sac")
-	await press_icon("fermer")
-	await wait(playing, 4.0)
+	await shut()
 	await press_icon("carte")
 	await pause(0.7)
 	await shot("carte")
-	await press_icon("fermer")
-	await wait(playing, 4.0)
+	await shut()
 	await press_icon("reglages")
 	await pause(0.7)
 	await shot("reglages")
@@ -1336,8 +1341,7 @@ func e_panneaux() -> void:
 	await press_text("Confort")
 	await pause(0.4)
 	await shot("reglages_confort")
-	await press_icon("fermer")
-	await wait(playing, 4.0)
+	await shut()
 	main._go_back()
 	await pause(0.5)
 	await check("le bouton retour ouvre les reglages", main.panel is ReglagesPanel)
@@ -1883,8 +1887,7 @@ func e_vehicules() -> void:
 	await press(func(b): return b.text == "Acheter", "Acheter")
 	await pause(0.4)
 	await check("velo achete", Vehicules.store().a.has("velo"))
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	main._go_out()
 	await wait(func(): return not main.inside and playing(), 8.0)
 	await check("le bouton des vehicules apparait dehors", main.hud._ride.visible)
@@ -2126,8 +2129,7 @@ func e_nage() -> void:
 	await shot("combinaison_boutique")
 	await press_text("Acheter")
 	await check("combinaison achetee", Plongee.owned())
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	var look: Dictionary = Jeu.state.look.duplicate(true)
 	main.player.teleport(a, b - a)
 	main.cam.dist = 6.0
@@ -2197,8 +2199,7 @@ func e_potager() -> void:
 	var had: int = Jeu.stored("parcelle_2")
 	await press_text("Acheter")
 	await check("parcelle achetee", Jeu.stored("parcelle_2") > had)
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, 1))
 	main.cam.yaw = 0.0
 	main.cam.snap()
@@ -2279,8 +2280,7 @@ func e_potager() -> void:
 	(main.panel as PotagerPanel).show_tab("produits")
 	await pause(0.4)
 	await shot("carnet_produits")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	# deplacer la parcelle garde ses plants ; la ranger rend les graines, annuler remet tout
 	main.chantier.open()
 	await pause(0.3)
@@ -2340,8 +2340,7 @@ func e_potager() -> void:
 	await shot("table_jardinier")
 	await press_text("Transformer")
 	await check("le ble devient farine", await wait(func(): return Jeu.total("farine") >= 1, 5.0))
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 
 
 func refresh_near() -> void:
@@ -2970,8 +2969,7 @@ func e_nouveaux_meubles() -> void:
 			await shot("borne_arcade")
 			await press_tile("Les paires de l'île")
 			await check("la partie s'ouvre", await wait(func(): return main.panel is PairesPanel, 5.0))
-		await press_icon("fermer")
-		await wait(playing, 6.0)
+		await shut()
 		R.remove(p)
 	# instruments
 	for id: String in ["guitare", "batterie", "harpe", "piano_queue"]:
@@ -2981,8 +2979,7 @@ func e_nouveaux_meubles() -> void:
 		var opened := await wait(func(): return main.panel is ChoixPanel, 4.0)
 		await pause(0.3)
 		await check("%s : on choisit un air" % id, opened)
-		await press_icon("fermer")
-		await wait(playing, 6.0)
+		await shut()
 		R.remove(p)
 	# coiffeuse : l'armoire à habits
 	var d := _place_in("coiffeuse")
@@ -2991,8 +2988,7 @@ func e_nouveaux_meubles() -> void:
 	await check("coiffeuse : on se change", await wait(func(): return main.panel is Createur, 5.0))
 	await pause(0.8)
 	await shot("coiffeuse")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	await pause(0.6)                     # le dressing finit de glisser hors de l'écran
 	R.remove(d)
 	# lits superposés : on dort en bas
@@ -3147,8 +3143,7 @@ func e_compagnon() -> void:
 	await shot("compagnon_fiche")
 	await press_text("Reste à la maison")
 	await pause(0.3)
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await check("il reste a la maison", main.pets.pet == null and main.pets.at_home.size() == 1)
 	Clock.hour = 23.0
 	await wait(func(): return main.pets.at_home[0].bete.pose == Bete.Pose.DORT and main.pets.at_home[0].pos2().distance_to(main.pets.at_home[0].bed) < 0.1, 20.0)
@@ -3280,8 +3275,7 @@ func e_motifs() -> void:
 	await press_tile_in(_top_panel(), "Au milieu")
 	await wait(func(): return _top_panel() is DessinsPanel, 4.0)
 	await check("le tee-shirt porte le dessin", Jeu.state.look.top[0] == Motifs.TEE and Jeu.state.look.motif == Motifs.all()[1].d and int(Jeu.state.look.motif_p) == 0)
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	main.player.face_toward(main.cam.cam.global_position)
 	main.cam.dist = 3.2
 	await pause(0.8)
@@ -3451,8 +3445,7 @@ func e_grotte() -> void:
 	await wait(func(): return main.panel is FresquePanel, 4.0)
 	await pause(0.5)
 	await shot("grotte_fresque_lue")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	# du quartz
 	var had := Jeu.total("quartz") + Jeu.total("amethyste") + Jeu.total("cristal")
 	for k in 6:
@@ -3620,16 +3613,14 @@ func e_grotte() -> void:
 	await wait(func(): return main.panel is FresquePanel, 4.0)
 	await pause(0.5)
 	await shot("grotte_fresque_relue")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await check("la fresque est complete, et Aubin a ecrit", Jeu.flag("fresque") and Jeu.state.courrier.any(func(l: Dictionary) -> bool: return l.objet == "statue_dragon"))
 	# le plan
 	main.caves.open_plan()
 	await wait(func(): return main.panel is PlanGrottePanel, 4.0)
 	await pause(0.6)
 	await shot("grotte_plan")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await wait(func(): return Guide.store().has("eclore"), 10.0)
 	await check("le chapitre est fini", Guide.store().has("fin_grotte"))
 	# dehors
@@ -3670,8 +3661,7 @@ func e_animaux() -> void:
 	await pause(0.5)
 	await shot("animaux_ferme_page")
 	await check("onze betes dans la page (%d)" % p.entries("ferme").size(), p.entries("ferme").size() == 11)
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await check("Moka est la, devant la maison", main.pets.pet.pos2().distance_to(main.player.pos2()) < 3.0)
 
 
@@ -3690,8 +3680,7 @@ func e_ferme() -> void:
 	await shot("ferme_boutique")
 	await press_text("Acheter")
 	await check("petit poulailler achete", Jeu.stored("poulailler") > 0)
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	main.player.teleport(Vector2(-21.0, 14.0), Vector2(0, 1))
 	main.cam.yaw = 0.0
 	main.cam.snap()
@@ -3799,13 +3788,11 @@ func e_ferme() -> void:
 	main.open_animals("ferme")
 	await pause(0.7)
 	await shot("ferme_carnet")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	main.open_quests("pas")
 	await pause(0.5)
 	await shot("ferme_chapitres")
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await wait(func(): return Guide.store().has("miel"), 20.0)
 	await check("les etapes de la ferme se cochent", ["poulailler", "premiere_poule", "nourrir", "bergerie", "premier_mouton", "tondre", "ruche", "miel"].all(func(x: String) -> bool: return Guide.store().has(x)))
 	Saison.force_meteo = ""
@@ -3896,8 +3883,7 @@ func e_courrier() -> void:
 	(main.panel as CourrierPanel).show_tab("ecrire")
 	await pause(0.4)
 	await shot("courrier_ecrire")
-	await press_icon("fermer")
-	await wait(playing, 4.0)
+	await shut()
 
 
 func _grab(item: String, back := 3.0) -> String:
@@ -4254,8 +4240,7 @@ func e_carnet() -> void:
 	await press(func(b): return b.name == "Ok", "valider la date")
 	await pause(0.5)
 	await check("anniversaire enregistre : %s" % str(Jeu.state.get("anniversaire", [])), Jeu.state.get("anniversaire", []).size() == 2)
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 
 
 func e_mairie() -> void:
@@ -4277,8 +4262,7 @@ func e_mairie() -> void:
 	p.choose("artifice")
 	await pause(0.3)
 	await press_text("Allumer le ciel")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	await check("feu d'artifice prevu", int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today())
 	Saison.force_meteo = "soleil"
 	Clock.hour = 21.5
@@ -4363,8 +4347,7 @@ func e_jeux() -> void:
 	await wait(func(): return p.over, 4.0)
 	await pause(0.4)
 	await shot("jeu_pluie_fin")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	main._open_panel(PairesPanel.new())
 	await pause(0.7)
 	var q: PairesPanel = main.panel
@@ -4382,8 +4365,7 @@ func e_jeux() -> void:
 	await pause(1.2)
 	await shot("jeu_paires_fin")
 	await check("toutes les paires trouvees", q.over)
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 
 
 func _decor_fete(fete: String) -> void:
@@ -4593,8 +4575,7 @@ func e_voyage() -> void:
 	await main._open_map()
 	await pause(0.7)
 	await shot("ile_palmes_carte")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 
 
 func e_secret() -> void:
@@ -4608,8 +4589,7 @@ func e_secret() -> void:
 	await wait(func(): return main.panel is LecturePanel, 4.0)
 	await pause(0.5)
 	await shot("pierre_du_reveur")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	await check("indice affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("secret"))
 	main.player.teleport(Vector2(L.secret[0] - 1.0, L.secret[1]), Vector2(1, 0))
 	await pause(0.5)
@@ -4713,8 +4693,7 @@ func e_createur() -> void:
 func _settings_tab(t: String) -> ReglagesPanel:
 	if not main.panel is ReglagesPanel:
 		if main.panel != null and not main.panel is Titre:
-			await press_icon("fermer")
-			await wait(playing, 5.0)
+			await shut()
 		if not main.layer.get_children().any(func(n): return n is ReglagesPanel):
 			await press_icon("reglages")
 	var found := func() -> Array: return main.layer.get_children().filter(func(n): return n is ReglagesPanel and not n.is_queued_for_deletion())
@@ -4782,8 +4761,7 @@ func e_reglages() -> void:
 	await check("un mauvais code n'ouvre rien", Settings.get_v("multi"))
 	await _write(p, "4821")
 	await check("le bon code ferme le multijoueur", not Settings.get_v("multi"))
-	await press_icon("fermer")
-	await wait(playing, 5.0)
+	await shut()
 	await press_icon("carnet")
 	await wait(func(): return main.panel is CarnetPanel, 5.0)
 	var tile: Control = main.panel.find_children("*", "Tuile", true, false).filter(func(t): return t.get_meta("id", "") == "amis")[0]
@@ -4991,8 +4969,7 @@ func e_ville() -> void:
 	await main._open_map()
 	await pause(0.8)
 	await shot("ville_carte")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	# une rencontre
 	var v: Voisin = null
 	for o: Voisin in out:
@@ -5099,13 +5076,11 @@ func e_plaisirs() -> void:
 	if await check("Coucou chapeau commence", await wait(func(): return main.panel is ChapeauxPanel, 10.0)):
 		await pause(5.0)
 		await shot("jeu_chapeaux")
-		await press_icon("fermer")
-		await wait(playing, 8.0)
+		await shut()
 	main._open_panel(MelodiePanel.new())
 	await pause(3.0)
 	await shot("jeu_melodie")
-	await press_icon("fermer")
-	await wait(playing, 8.0)
+	await shut()
 	await leave_shop()
 	# les petites annonces
 	await check("Tamaris est la", await keeper("voisins", 16.0))
@@ -5229,8 +5204,7 @@ func e_quetes_niveau() -> void:
 	await main.open_quests()
 	await pause(0.8)
 	await shot("quetes_de_niveau")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	var g: Dictionary = Progres.trials()[0]
 	var e := int(Jeu.state.eclats)
 	Jeu.stat(g.k, int(g.n))
@@ -5271,8 +5245,7 @@ func e_ventre() -> void:
 	await pause(1.2)
 	await check("la pomme nourrit (%.0f, %.0f)" % [Ventre.faim(), Ventre.soif()], Ventre.faim() > 8.0 and Ventre.soif() > 4.0 and Jeu.total("pomme") == 2)
 	if main.panel:
-		await press_icon("fermer")
-	await wait(playing, 6.0)
+		await shut()
 	# à la fontaine de la place
 	var id := ""
 	for k: String in Jeu.monde.poses:
@@ -5320,8 +5293,7 @@ func e_panneau() -> void:
 	await check("la carte montre la piste", await wait(func(): return main.panel is CartePanel and (main.panel as CartePanel).mark[0] == "Course de rollers", 5.0))
 	await pause(0.6)
 	await shot("panneau_carte")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	# il se déplace, mais ne se range pas
 	var id := await _grab("panneau_fetes", 2.4)
 	await check("on le prend en main", id != "")
@@ -5407,8 +5379,7 @@ func e_patins() -> void:
 	await press_text("Prendre")
 	await pause(0.5)
 	await check("un bandeau contre 40 points", "bandeau_piste" in Jeu.state.outfits and int(m.pts) == had - 40)
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	main._go_out()
 	await check("on ressort devant le portail (%.1f m)" % main.player.pos2().distance_to(p), await wait(func(): return not main.inside and playing(), 20.0) and main.player.pos2().distance_to(p) < 4.0)
 	await check("les etapes de la piste se cochent", await wait(func(): return ["voir_piste", "course_rollers", "tenue_piste"].all(func(x: String) -> bool: return Guide.store().has(x)), 20.0))
@@ -5507,6 +5478,16 @@ func _sky_act(kind: String, id := "") -> Interactable:
 	return null
 
 
+func _beside(p: Vector2) -> Vector2:
+	## Une place libre à côté de quelqu'un, au même niveau que lui : pas au pied de sa falaise.
+	for r: float in [1.5, 1.2, 2.0, 2.6]:
+		for k in 16:
+			var q := p + Vector2.from_angle(PI * 0.5 + k * TAU / 16.0) * r
+			if not main.walk.blocked(q, 0.22) and absf(main.walk.height(q.x, q.y) - main.walk.height(p.x, p.y)) < 0.35 and main.walk.connected(q, p):
+				return q
+	return Vector2(main.walk.nearest_free(p))
+
+
 func _at(i: Interactable, d := 0.0) -> void:
 	## Se place devant, du côté libre, prêt à agir.
 	var c := Vector2(i.pos.x, i.pos.z)
@@ -5557,8 +5538,7 @@ func e_ciel() -> void:
 	await pause(0.7)
 	await shot("ciel_carte")
 	await check("la carte ne montre pas l'ilot oublie", not main.panel.places.any(func(p: Array) -> bool: return "oubli" in p[0]))
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	# les habitants
 	for w: String in ["celestine"] + Celestes.RARES:
 		await check("%s est la" % w, main.folk.all.has(w))
@@ -5566,7 +5546,7 @@ func e_ciel() -> void:
 	if v:
 		v.force_near(Vector2(main.walk.nearest_free(v.pos2())), Vector2(0, 1))
 		v._timer = 60.0
-		main.player.teleport(Vector2(main.walk.nearest_free(v.pos2() + Vector2(0.4, 1.7))), Vector2(-0.2, -1))
+		main.player.teleport(_beside(v.pos2()), Vector2(-0.2, -1))
 		await meet_villager(v)
 		await wait(playing, 6.0)
 		await check("on a rencontre Azur", Jeu.flag("rencontre_azur") and Celestes.met() == 1)
@@ -5639,8 +5619,7 @@ func e_ciel() -> void:
 	await wait(func(): return main.panel is LecturePanel, 4.0)
 	await pause(0.5)
 	await shot("ciel_pierre")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	await check("la pierre est lue", Guide.ok("pierre_ciel"))
 
 
@@ -5814,8 +5793,7 @@ func e_belle_nuit() -> void:
 		await pause(0.25)
 	await check("cinq plats sur la table", Finale.dishes().size() == Finale.PLATS and Finale.ready_())
 	await shot("belle_nuit_prete")
-	await press_icon("fermer")
-	await wait(playing, 6.0)
+	await shut()
 	Clock.hour = 21.0
 	for k in 3:
 		await _at(i, 1.3)

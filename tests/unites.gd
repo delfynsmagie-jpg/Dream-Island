@@ -1993,10 +1993,10 @@ func t_potager() -> void:
 		check("culture %s : modeles" % c, Potager.mesh_of(c, 0.5) != null and Potager.mesh_of(c, 1.0) != null)
 		check("culture %s : rentable" % c, int(Db.items[c].valeur) * int(Db.cultures[c].n[0]) > int(Db.items["graine_" + c].valeur))
 	var r := {"c": "tomate", "g": 0.0, "j": 8, "e": 8}
-	check("terre humide le jour meme", Potager.wet(r, 8) and not Potager.wet(r, 9))
-	check("le ble garde l'eau trois jours", Potager.wet({"c": "ble", "e": 5}, 7) and not Potager.wet({"c": "ble", "e": 5}, 8))
+	check("un arrosage tient quatre heures", Potager.GORGEE == 8 and Potager.wet(r, 8) and Potager.wet(r, 15) and not Potager.wet(r, 16))
+	check("le ble garde l'eau trois fois plus longtemps", Potager.wet({"c": "ble", "e": 5}, 28) and not Potager.wet({"c": "ble", "e": 5}, 29))
 	Potager.one_day(r, "ete", true)
-	check("un jour en saison", absf(r.g - 1.0) < 0.001 and Potager.stage(r) == 2)
+	check("un tour en saison", absf(r.g - 1.0) < 0.001 and Potager.stage(r) == 2)
 	Potager.one_day(r, "ete", false)
 	check("sans eau : elle attend, elle ne meurt pas", absf(r.g - 1.0) < 0.001)
 	Potager.one_day(r, "hiver", true)
@@ -2020,7 +2020,7 @@ func t_potager() -> void:
 			var hf := Poses.half_of(Db.items[id])
 			check("%s : %d plants dans ses bords" % [id, keys.size()], keys.size() == Potager.size_of(id) and range(keys.size()).all(func(n: int) -> bool: return absf(Potager.local_of(id, n).x) < hf.x and absf(Potager.local_of(id, n).z) < hf.y))
 	check("la serre ignore l'hiver", Potager.pace({"c": "tomate"}, "hiver", {"abri": 1}) == 1.0 and Potager.pace({"c": "tomate"}, "hiver") == 0.5)
-	check("le bac garde l'eau un jour de plus", Potager.wet({"c": "tomate", "e": 5}, 6, {"eau": 1}) and not Potager.wet({"c": "tomate", "e": 5}, 6))
+	check("le bac garde l'eau deux fois plus longtemps", Potager.wet({"c": "tomate", "e": 5}, 20, {"eau": 1}) and not Potager.wet({"c": "tomate", "e": 5}, 20))
 	check("le goutte-a-goutte arrose seul", Potager.wet({"c": "tomate"}, 6, {"arrose": 1}))
 	check("les herbes folles ralentissent", Potager.pace({"c": "tomate", "h": 1}, "ete") == 0.5)
 	check("terre noire : un de plus", Potager.yield_of(r, "ete", 4, false, {"riche": 1}) == Potager.yield_of(r, "ete", 4) + 1)
@@ -2990,7 +2990,7 @@ func t_rues() -> void:
 	check("une ancienne partie recoit la question", int(Jeu._migrate(s).world.plan) == 1)
 	# boutiques fixes, maisons mobiles
 	for b: String in Db.batiments:
-		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != (Village.PLACES.has(b) or Db.batiments[b].get("ville", false)))
+		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != (Village.PLACES.has(b) or b == "etoffes" or Db.batiments[b].get("ville", false)))
 	check("un faux code n'ouvre pas l'ile terminee", not Vitrine.opens("") and not Vitrine.opens("CREATEUR"))
 
 
@@ -3140,6 +3140,8 @@ func t_quetes() -> void:
 			check("%s : le niveau manquant est dit" % s, Quetes.step_needs(s).any(func(r: Dictionary) -> bool: return r.id == "niv" and int(r.n) == at))
 			Jeu.state.eclats = Jeu.threshold(at)
 			check("%s : ouvert au niveau %d" % [s, at], not Guide.waits(s))
+		if not Guide.hours_of(s).is_empty():
+			Clock.hour = float(Guide.hours_of(s)[0]) + 0.5      # une étape du soir se propose le soir
 		check("a l'etape %s, le jeu sait quoi dire" % s, Quetes.main_one() == "pas:" + s and Quetes.info("pas:" + s).nom != "" and Quetes.goal().get("sur", "") != "")
 		for r: Dictionary in Quetes.step_needs(s):
 			check("etape %s : besoin %s lisible" % [s, r.id], r.tex != null and r.nom != "" and int(r.n) > 0)
