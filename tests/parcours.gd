@@ -867,6 +867,16 @@ func e_debut() -> void:
 	await check("niveau %d apres les premiers outils" % Jeu.level(), Jeu.level() >= 2)
 
 
+func tidy_ground() -> void:
+	## Ce qui traîne au pied d'un arbre passe avant l'arbre : on le ramasse d'abord, comme tout le monde.
+	for k in 6:
+		await pause(0.3)
+		if main.current == null or main.current.kind != "objet":
+			return
+		await act()
+		await wait(playing, 5.0)
+
+
 func e_etabli() -> void:
 	## Fabriquer un outil à l'établi, puis couper du bois avec.
 	await wait(playing, 6.0)
@@ -901,13 +911,9 @@ func e_etabli() -> void:
 	await go_near(Vector2(tree.pos.x, tree.pos.z), 1.0)
 	main.player.stop_path()
 	main.player.face_toward(tree.pos)
-	for k in 5:
-		if await wait(func(): return main.current == tree and not main.hud._more.is_empty(), 2.0):
-			break
-		if main.current != null and main.current.kind in ["objet", "trouvaille"]:
-			await act()                  # une branche traîne au pied de l'arbre : on la ramasse d'abord, comme tout le monde
-			await wait(playing, 4.0)
-		main.player.face_toward(tree.pos)
+	await tidy_ground()
+	main.player.face_toward(tree.pos)
+	await wait(func(): return main.current == tree and not main.hud._more.is_empty(), 2.0)
 	await shot("arbre_deux_actions")
 	var n := Jeu.total("bois")
 	await press_text("Couper du bois")
@@ -2763,6 +2769,7 @@ func e_arbres() -> void:
 		if o.t != "cerisier" or main.walk.blocked(side, 0.3) or P.cargo(t).is_empty():
 			continue
 		await view(side, 0.35, 7.6, 0.42)
+		await tidy_ground()
 		var d := (side - Vector2(o.x, o.z)).normalized()
 		var land := func() -> void:
 			main.bugs.clear()
@@ -2833,6 +2840,7 @@ func e_arbres() -> void:
 			continue
 		var c: Dictionary = Jeu.monde.arbres[id]
 		await view(Vector2(c.x + 0.95, c.z + 0.3), 0.35, 7.6, 0.42)
+		await tidy_ground()
 		main.player.face_toward(Vector3(c.x, main.player.position.y, c.z))
 		await check("%s : on peut le secouer" % kind, await wait(func(): return main.current != null and main.current.kind == "arbre" and main.current.data.tree == id, 2.0))
 		var load := P.cargo(id)
