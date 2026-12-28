@@ -98,6 +98,8 @@ if (location.hostname === 'localhost' && new URLSearchParams(location.search).ha
 		console[n] = (...a) => { avant(...a); navigator.sendBeacon('journal', a.map(String).join(' ')); };
 	}
 	addEventListener('error', (e) => navigator.sendBeacon('journal', `erreur : ${e.message}`));
+	addEventListener('webglcontextlost', (e) => navigator.sendBeacon('journal', `IMAGE PERDUE à ${(performance.now() / 1000).toFixed(1)} s ${e.statusMessage || ''}`), true);
+	navigator.sendBeacon('journal', `PAGE ${location.search} ${innerWidth}x${innerHeight} x${devicePixelRatio} ${navigator.userAgent}`);
 }
 
 for (let k = 0; k < 40; k++) {

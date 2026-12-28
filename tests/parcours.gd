@@ -44,6 +44,9 @@ func _ready() -> void:
 			quality = int(a.trim_prefix("qualite="))
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
+		elif a == "palier=1":
+			get_tree().change_scene_to_file.call_deferred("res://tests/palier.tscn")
+			return
 	if OS.has_feature("essai"):
 		# version fabriquée pour l'émulateur : réglage léger, une partie des étapes à la fois (choisie dans un petit fichier)
 		var want := FileAccess.get_file_as_string("user://groupe.txt").strip_edges() if FileAccess.file_exists("user://groupe.txt") else "histoire"
@@ -66,7 +69,12 @@ func _ready() -> void:
 	_t0 = Time.get_ticks_msec()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
+	var seen := [""]
+	await wait(func() -> bool:
+		if main.stage != seen[0]:
+			seen[0] = main.stage             # si l'image tombe en panne pendant le chargement, on saura où
+			log_line("%.1f s : %s" % [(Time.get_ticks_msec() - _t0) / 1000.0, main.stage])
+		return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
 	log_line("GROUPE %s, dossier %s" % [GROUPS.find_key(steps) if steps != ALL else "tout", OS.get_user_data_dir()])
 	log_line("DEMARRAGE %d ms, construction %s" % [Time.get_ticks_msec() - _t0, main.build_ms])
 	for s in steps:
