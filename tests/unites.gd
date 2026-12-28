@@ -230,7 +230,10 @@ func t_donnees() -> void:
 		for m in p.meubles:
 			check("plan %s : %s" % [k, m[0]], Db.items.has(m[0]))
 		for m in p.props:
-			check("plan %s : %s" % [k, m[0]], Db.props.objets.has(m[0]) and Modeles.mesh("props", m[0]) != null)
+			var pf: Dictionary = Db.props.objets.get(m[0], {})
+			check("plan %s : %s" % [k, m[0]], not pf.is_empty() and Modeles.mesh(pf.get("glb", "props"), pf.get("piece", m[0])) != null)
+		if p.has("portail"):
+			check("plan %s : le portail mene quelque part" % k, LieuSpecial.is_one(p.portail[3]) and Db.props.objets.has("portail_ciel"))
 	for f in Db.fleurs:
 		for x in Db.fleurs[f].croise:
 			check("croisement %s %s" % [f, x], x.max() < Db.fleurs[f].couleurs.size())
