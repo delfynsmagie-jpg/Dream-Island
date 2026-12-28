@@ -134,6 +134,10 @@ static func where(id: String) -> String:
 			return "sur l'îlot du lac, dans la grotte : une seule par jour"
 		"miel":
 			return "à la ruche, surtout s'il y a des fleurs autour"
+		"coton_nuage", "eclat_soleil", "plume_aurore", "goutte_arc", "fil_lumiere":
+			if not Nuages.reached():
+				return "tout là-haut, dans le Monde des Nuages. Le train y monte au niveau %d" % int(Db.cles.nuages)
+			return "au Monde des Nuages : " + String({"coton_nuage": "secoue les cotonniers, les arbres roses", "eclat_soleil": "casse les cristaux dorés à la pioche", "plume_aurore": "elles sont par terre, sur tous les îlots", "goutte_arc": "au pied de l'arc-en-ciel, quatre par jour", "fil_lumiere": "la nuit, de 20 h à 6 h, il en descend sept du ciel"}[id])
 		"@fruit":
 			return "secoue les arbres"
 		"@poisson":
@@ -171,6 +175,8 @@ static func where(id: String) -> String:
 		"meuble":
 			if it.get("cat", "") in ["potager", "ferme"]:
 				return "à la Jardinerie ou à l'établi"
+			if it.has("nuee"):
+				return "à l'établi, avec ce que l'on récolte au Monde des Nuages"
 			return "à l'établi ou à la Boutique"
 	return ""
 

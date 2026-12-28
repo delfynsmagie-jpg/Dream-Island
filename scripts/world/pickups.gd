@@ -383,6 +383,8 @@ func take(it: Interactable) -> bool:
 	Jeu.add_item(id, 1)
 	Jeu.gain(1)
 	Jeu.stat("picked")
+	if id == "plume_aurore":
+		Jeu.stat("plumes_ciel")
 	picked.emit(id, 1)
 	return true
 

@@ -143,7 +143,7 @@ static func new_state() -> Dictionary:
 		"missions": {}, "objectifs": {}, "collection": {}, "musee": {}, "courrier": [], "succes": {}, "records": {}, "effets": {}, "ventre": {"faim": 100.0, "soif": 100.0},
 		"rollers": {"pts": 0, "courses": 0, "victoires": 0, "record": 0.0, "dernier": 0, "vu": false},
 		"minuit": {"pts": 0, "parties": 0, "record": 0, "ombres": 0, "jour": -1},
-		"nuages": {"visites": 0, "soleils": [], "coeur": {}, "eveil": false, "jour": -1, "pris": [], "nid": false, "graine": "", "graine_jour": -1, "invite": -1, "fin": false},
+		"nuages": {"visites": 0, "jour": -1, "pris": [], "invites": []},
 		"boutique": {}, "calendrier": {}, "profil": {"badge": "", "titre": "", "fond": 0, "phrase": ""},
 		"amis": {}, "bloques": [], "permis": {"entrer": "amis", "toucher": false},
 		"world": Monde.nouveau(1),

@@ -57,6 +57,8 @@ var goals: Progres
 var wood: Bucheron
 var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var board: Affiche                   ## le panneau des événements
+var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
+var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
 var skates: Rollers                  ## la Piste Étincelle
 var meals: Repas                    ## faim et soif
@@ -282,8 +284,9 @@ func _build_systems() -> void:
 	midnight = Minuit.new()
 	board = Affiche.new()
 	clouds = Nuages.new()
+	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -485,7 +488,7 @@ func _warm_up() -> void:
 		if is_instance_valid(n):         # sur un appareil lent, l'herbe a pu se refaire entre-temps
 			n.visible = true
 	await _frames(1)
-	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note", "bulle", "etincelle", "terre", "neige"]:
+	for k in ["etoile", "feuille", "petale", "coeur", "poussiere", "eau", "note", "bulle", "etincelle", "terre", "neige", "coton"]:
 		fx.burst(k, player.global_position + Vector3(0, 0.6, 0), 2)
 	# pluie, neige, feuilles et bulles aussi : sinon la première averse fige l'image le temps de les préparer
 	meteo.warm = true
@@ -969,7 +972,7 @@ func _process(delta: float) -> void:
 	_day_t -= delta
 	if _day_t <= 0.0 and mode != Mode.TITRE and mode != Mode.CREATION:
 		_day_t = 0.25
-		day.apply(Clock.hour)
+		day.apply(Clock.hour if scene_hour < 0.0 else scene_hour)
 		lights.night = day.night
 		if inside:
 			room.apply(day.night, day.sky_color)

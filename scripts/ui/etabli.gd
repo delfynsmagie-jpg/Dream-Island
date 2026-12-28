@@ -175,6 +175,8 @@ func _process(delta: float) -> void:
 	var n: int = times * int(Db.recettes[id].get("n", 1))
 	Jeu.add_item(id, n, true)
 	Jeu.stat("fabriques", n)
+	if Db.items[id].get("nuee", false):
+		Jeu.stat("fabriques_ciel", n)
 	Jeu.gain(mini(12, (2 + int(Db.recettes[id].niv) / 3)) * mini(times, 3))
 	Son.play("quete", -8.0, 1.2)
 	Settings.vibrate(25)

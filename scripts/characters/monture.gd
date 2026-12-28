@@ -23,6 +23,7 @@ var _boots: Array[Node3D] = []
 var _spin := 0.0
 var _lean := 0.0
 var _beat := 0.0
+var _t := 0.0
 
 
 static func teach(a: CharacterRig) -> void:
@@ -113,6 +114,9 @@ func roll(delta: float) -> void:
 func _pose(lean: float) -> void:
 	## Le véhicule et son pilote penchent ensemble autour du contact avec le sol.
 	var tilt := Transform3D(Basis(Vector3.BACK, lean), Vector3.ZERO)
+	if id == "nuage":
+		# il flotte : un lent balancement, et le nez qui se lève quand il file
+		tilt = Transform3D(Basis(Vector3.BACK, lean * 1.2 + sin(_t * 1.1) * 0.025) * Basis(Vector3.RIGHT, sin(_t * 1.7) * 0.02 - clampf(speed / 7.0, 0.0, 1.0) * 0.07), Vector3(0, sin(_t * 1.9) * 0.028, 0))
 	if air >= 0.0:
 		# le nez se lève, puis tout se remet à plat avant de toucher le sol
 		tilt = tilt * Transform3D(Basis(Vector3.RIGHT, -0.42 * sin(minf(air * 1.5, 1.0) * PI) + 0.10 * sin(clampf(air * 1.5 - 0.5, 0.0, 1.0) * PI)), Vector3.ZERO)
@@ -124,12 +128,15 @@ func _animate(delta: float, k: float) -> void:
 	if avatar.in_action():
 		return
 	_beat += delta
+	_t += delta
 	var n := ""
 	var rate := 1.0
 	match id:
 		"velo":
 			n = "velo" if pushing or k > 0.75 else "velo_libre"
 			rate = clampf(0.45 + k * 0.75, 0.5, 1.2)
+		"nuage":
+			n = "skate"                  # debout, comme sur une planche : c'est le nuage qui travaille
 		"roller":
 			n = "patin" if pushing and speed > 0.4 else "patin_repos"
 			rate = clampf(0.65 + k * 0.45, 0.7, 1.1)

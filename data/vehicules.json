@@ -211,5 +211,52 @@
     "#E5705A"
    ]
   ]
+ },
+ "nuage": {
+  "nom": "Nuage",
+  "article": "le",
+  "prix": 0,
+  "niv": 18,
+  "exclu": true,
+  "v": 7.0,
+  "acc": 4.2,
+  "frein": 2.4,
+  "tour": 3.4,
+  "h": 0.297,
+  "desc": "Il connaît le chemin. Il ne te le dira pas, il préfère flâner.",
+  "roues": [],
+  "rayon": 0.03,
+  "var": [
+   [
+    "#FFFFFF",
+    "#FFFFFF",
+    "#FFD36B"
+   ],
+   [
+    "#FFD3E4",
+    "#FFFFFF",
+    "#C3AEF5"
+   ],
+   [
+    "#CFE4FF",
+    "#FFFFFF",
+    "#FFE08A"
+   ],
+   [
+    "#E2D6FF",
+    "#FFFFFF",
+    "#FF9FC2"
+   ],
+   [
+    "#FFE9BF",
+    "#FFFFFF",
+    "#F2A65A"
+   ],
+   [
+    "#5A5F9E",
+    "#FFFFFF",
+    "#FFE9A8"
+   ]
+  ]
  }
 }

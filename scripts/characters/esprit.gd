@@ -82,7 +82,7 @@ static func vehicle(w: String) -> Array:
 	## Son véhicule et sa couleur, toujours les mêmes.
 	var id: String = VEHICULES.get(favorite(w), "")
 	if id == "":
-		id = Db.vehicules.keys()[absi(hash("roues" + w)) % Db.vehicules.size()]
+		id = Vehicules.sold()[absi(hash("roues" + w)) % Vehicules.sold().size()]
 	return [id, absi(hash("teinte" + w)) % Db.vehicules[id]["var"].size()]
 
 

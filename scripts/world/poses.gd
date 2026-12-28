@@ -10,6 +10,7 @@ const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
 	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "boire": ["Boire", "goutte", 1], "evenements": ["Lire les événements", "calendrier", 2], "portail": ["Aller à la Piste Étincelle", "roller", 2], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
 	"lettre": ["Courrier", "lettre", 1], "trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "dessin": ["Choisir le dessin", "palette", 1],
+	"grande_nuit": ["L'arbre de lumière", "etoile", 1], "livre_or": ["Lire", "livre", 1],
 }
 
 static var _mat: ShaderMaterial

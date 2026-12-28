@@ -9,7 +9,7 @@ func _init(first := "") -> void:
 	super("La Tortue pressée", Vector2(1220, 680))
 	side_w = 400.0
 	cell = Vector2(150, 150)
-	for id: String in Db.vehicules:
+	for id: String in Vehicules.sold() + (["nuage"] if Vehicules.store().a.has("nuage") else []):
 		tabs.append([id, Db.vehicules[id].nom, Vehicules.ICONS[id]])
 	tab = first if first != "" else Vehicules.current()
 	if tab == "":

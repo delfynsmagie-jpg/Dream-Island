@@ -261,7 +261,7 @@ static func step_needs(k: String) -> Array:
 			return cheapest({"meuble": "boutique", "vetement": "couture", "graine": "jardinerie", "gouter": "cafe", "materiau": "atelier", "achat_port": "port"}[k])
 		"vehicule":
 			var best := {}
-			for v: String in Db.vehicules:
+			for v: String in Vehicules.sold():
 				if best.is_empty() or int(Db.vehicules[v].prix) < int(best.prix):
 					best = {"prix": int(Db.vehicules[v].prix), "niv": int(Db.vehicules[v].niv)}
 			return Besoins.rows(best)
@@ -316,6 +316,35 @@ static func step_needs(k: String) -> Array:
 			return [_count("oeufs", "oeuf", "Œufs ramassés", Guide._stat("oeufs"), 5)]
 		"fleurs_ruche":
 			return [_count("fleurs", "fleur", "Fleurs autour", Guide.hive_flowers(), Guide.HIVE_FLOWERS)]
+		"rencontre_rares":
+			return [_count("rares", "tete", "Êtres rares rencontrés", Celestes.met(), Celestes.RARES.size())]
+		"soleil_1":
+			return Besoins.rows({"mat": {"coton_nuage": Nuages.COTON}})
+		"soleil_2":
+			return Besoins.rows({"mat": {"goutte_arc": Nuages.COULEURS}})
+		"coton_ciel", "eclat_ciel", "plume_ciel", "goutte_ciel", "fil_ciel":
+			var m: Array = Guide.MOISSON[k]
+			var r := _count(k, "nuage", m[3], Guide._stat(m[0]), int(m[1]))
+			r.tex = Db.icon(m[2])
+			r.teinte = Color.WHITE
+			return [r]
+		"atelier_ciel":
+			return Besoins.rows({"mat": Db.recettes.lanterne_nuage.mat})
+		"coeurs_ciel":
+			return [_count("coeurs", "coeur", "Cœurs", Celestes.best_hearts(), 2)]
+		"confiance_ciel":
+			return [_count("confiance", "etoile", "Conditions remplies", Celestes.best_kept(), 2)]
+		"offrande", "grand_soleil":
+			var out := []
+			for i: String in Nuages.OFFRANDE:
+				if Nuages.given(i) < int(Nuages.OFFRANDE[i]):
+					var r := _count(i, "nuage", Db.item_name(i), Nuages.given(i), int(Nuages.OFFRANDE[i]))
+					r.tex = Db.icon(i)
+					r.teinte = Color.WHITE
+					out.append(r)
+			return out
+		"buffet":
+			return [_count("buffet", "gateau", "Plats sur la table", Finale.dishes().size(), Finale.PLATS)]
 	return []
 
 
@@ -390,6 +419,13 @@ static func place(id: String, main: Main) -> Vector2:
 						if best == Vector2.INF or main.player.pos2().distance_to(m[3]) < main.player.pos2().distance_to(best):
 							best = m[3]
 					return best
+			if where.begins_with("ciel:"):
+				return Nuages.spot_of(where.trim_prefix("ciel:"), main)
+			if Nuages.here():
+				return Vector2.INF           # le reste se passe en bas, sur l'île
+			if where == "arbre_lumiere":
+				var t := Nuages.tree_of_light()
+				return Vector2(Jeu.home.poses[t].x, Jeu.home.poses[t].z) if t != "" else Vector2.INF
 			if where.begins_with("ferme:"):
 				var l := Guide.farms(where.trim_prefix("ferme:"))
 				return Vector2(l[0].x, l[0].z) if not l.is_empty() else Vector2.INF

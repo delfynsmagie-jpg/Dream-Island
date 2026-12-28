@@ -66,6 +66,17 @@ static func best_kept() -> int:
 	return best
 
 
+static func best_hearts() -> int:
+	## Le plus de cœurs gagnés auprès d'un être rare.
+	return RARES.reduce(func(m: int, w: String) -> int: return maxi(m, Jeu.hearts(w)), 0)
+
+
+static func stories() -> int:
+	## Leurs histoires déjà vécues jusqu'au bout.
+	var h: Dictionary = Missions.store().histoires
+	return h.keys().filter(func(k: String) -> bool: return k.get_slice("_", 0) in RARES and h[k].get("etat", "") == "finie").size()
+
+
 static func met() -> int:
 	return RARES.filter(func(w: String) -> bool: return Jeu.flag("rencontre_" + w)).size()
 

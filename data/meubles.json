@@ -17482,6 +17482,7 @@
    "exclu": true,
    "rond": true,
    "rayon": 0.36,
+   "action": "grande_nuit",
    "lum": [
     0,
     2.9,
@@ -17491,6 +17492,53 @@
     "#ffe9a8"
    ],
    "jour": 1
+  },
+  "livre_or": {
+   "nom": "Livre d'or de l'île",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "nuages",
+   "taille": [
+    0.62,
+    0.44
+   ],
+   "h": 1.04,
+   "prix": 0,
+   "niv": 18,
+   "recette": {},
+   "desc": "Tout le monde a signé. Quelqu'un a signé deux fois.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#FFD36B",
+     "#FFC4DA"
+    ],
+    [
+     "#FFDDEA",
+     "#C3AEF5",
+     "#FFE08A"
+    ],
+    [
+     "#D8E9FF",
+     "#8FB4F2",
+     "#FFF0B8"
+    ],
+    [
+     "#E6DAFF",
+     "#9A84E4",
+     "#FFD0E8"
+    ],
+    [
+     "#FFEBCB",
+     "#F2A65A",
+     "#FFFFFF"
+    ]
+   ],
+   "nuee": true,
+   "exclu": true,
+   "action": "livre_or"
   }
  },
  "rythme": 2

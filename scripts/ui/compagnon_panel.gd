@@ -120,7 +120,7 @@ func _fill() -> void:
 				_fill()
 				_show_beast())
 			f.add_child(c)
-	_swatches(("Ses écailles" if draft.e == "dragonnet" else "Son pelage"), Db.betes.pelages, "p")
+	_swatches(String({"dragonnet": "Ses écailles", "baleineau": "Sa peau"}.get(draft.e, "Son pelage")), Db.betes.pelages, "p")
 	_swatches("Son ventre et ses pattes", Db.betes.ventres, "v")
 	_swatches("Son collier", Db.betes.colliers, "c")
 

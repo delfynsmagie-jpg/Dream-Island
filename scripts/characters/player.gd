@@ -181,6 +181,16 @@ func ahead() -> Dictionary:
 	return walk.plunge(pos2(), dir, can_swim)
 
 
+func hovers() -> bool:
+	## Le nuage glisse au-dessus de l'eau comme de l'herbe.
+	return ride.id == "nuage"
+
+
+func over_water() -> bool:
+	## Porté par le nuage là où l'on n'a pas pied, et sans combinaison pour nager : on ne descend pas ici.
+	return hovers() and not can_swim and walk.data != null and walk.swimmable(global_position.x, global_position.z) and walk.floor_at(global_position.x, global_position.z) < -100.0
+
+
 func glides() -> bool:
 	## Rollers et skateboard savent sauter les rivières.
 	return ride.id in ["roller", "skateboard"]
@@ -287,7 +297,7 @@ func _process(delta: float) -> void:
 		_vel = Vector2.ZERO
 	var before := pos2()
 	if _vel != Vector2.ZERO:
-		var p := walk.slide(before, _vel * delta, RADIUS) if not can_swim or rolling else walk.swim(before, _vel * delta, RADIUS, swimming)
+		var p := walk.slide(before, _vel * delta, RADIUS) if (not can_swim or rolling) and not hovers() else walk.swim(before, _vel * delta, RADIUS, swimming and not rolling)
 		global_position.x = p.x
 		global_position.z = p.y
 		if path.size() > 0 and p.distance_to(before) < _vel.length() * delta * 0.2:
@@ -323,7 +333,7 @@ func _drive(delta: float, want: Vector2) -> void:
 	## Conduite : on accélère, on tourne en courbe, on continue sur sa lancée. Le sable et l'eau freinent.
 	var s: Dictionary = ride.spec
 	var ground := walk.surface(global_position.x, global_position.z)
-	var grip: float = {"sable": 0.70, "eau": 0.48, "terre": 1.06, "pierre": 1.06, "bois": 1.0}.get(ground, 0.94)
+	var grip: float = {"sable": 0.70, "eau": 0.48, "terre": 1.06, "pierre": 1.06, "bois": 1.0}.get(ground, 0.94) if not hovers() else 1.0
 	ride.pushing = want != Vector2.ZERO
 	if want != Vector2.ZERO:
 		var a := dir.angle_to(want)
@@ -397,8 +407,8 @@ func _vertical(delta: float) -> void:
 		_y = lerpf(_y, w - (0.36 if speed > 0.18 else 0.44), 1.0 - exp(-delta * 9.0))
 		global_position.y = _y + sin(Time.get_ticks_msec() * 0.0022) * 0.018
 		return
-	var g := walk.height(global_position.x, global_position.z)
-	_y = lerpf(_y, g, 1.0 - exp(-delta * 18.0))
+	var g := walk.height(global_position.x, global_position.z) if not hovers() or walk.data == null else walk.swim_height(pos2(), false)
+	_y = lerpf(_y, g, 1.0 - exp(-delta * (18.0 if not hovers() else 9.0)))
 	var off := 0.0
 	if jump_t >= 0.0:
 		jump_t += delta

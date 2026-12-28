@@ -197,6 +197,19 @@ def jeune_lumiere(): return arbre(0.62, 16)
 def pousse_lumiere(): return [Tu([(0, 0, 0), (0.02, 0.14, 0), (0, 0.27, 0.01)], [0.016, 0.012, 0.008], 0, PERLE, 7, n=9)] + [m.transform(T(0, 0.17, 0) @ Ry(a) @ Rz(38)) for a in (0, 180) for m in [Sp(0.080, 0.012, 0.036, 0.085, 0, 0, 0, H("#BFF2D2"), 12, 5)]] + [Sp(0.050, 0.058, 0.050, 0, 0.315, 0.01, 0, H("#FFE9A0"), 14, 10, glow=1.0), Sp(0.13, 0.030, 0.13, 0, 0.006, 0, 0, H("#C9B6E8"), 14, 5)]
 
 
+def livre_or():
+    """Le livre d'or de l'ile, ouvert sur son pupitre de nuage : une plume, un ruban, et la signature de chacun."""
+    ms = [nue(anneau(6, 0.155, 0.075, 0.105, 0.075) + [(0, 0.10, 0, 0.16, 0.085, 0.15)], 0.024, 320, 1, 0.05, None, 0.0), Tu([(0, 0.10, 0), (0, 0.42, 0.01), (0, 0.66, 0)], [0.040, 0.026, 0.034], 2, None, 9, n=9)]
+    p = lambda m: m.transform(T(0, 0.745, 0.0) @ Rx(28))
+    pl = [B(0.62, 0.028, 0.44, 0, -0.014, 0, 2, r=0.012, seg=1), B(0.62, 0.030, 0.030, 0, 0.012, 0.215, 2, r=0.010, seg=1), B(0.56, 0.016, 0.38, 0, 0.012, -0.004, 3, r=0.006, seg=1)]
+    for s in (1, -1):
+        pl.append(Ex([(s * 0.004, 0.020), (s * 0.05, 0.052), (s * 0.14, 0.058), (s * 0.262, 0.040), (s * 0.262, 0.022)][::s], 0.350, 0, 0, -0.004, 0, H("#FFF8E6"), bevel=0.003))
+        for i in range(6): w = (0.150, 0.110, 0.165, 0.090, 0.140, 0.120)[i]; pl.append(B(w, 0.0022, 0.0085, s * (0.056 + w / 2), 0.0600 - 0.013 * (w > 0.13), -0.130 + 0.047 * i, 0, H(("#8F7EE6", "#F2849A", "#5FB3C9", "#F2A33D", "#63B98D", "#C98AD8")[(i + (s > 0) * 2) % 6]), r=0.001, seg=1))
+    pl += [St(0.036, 0.165, 0.0535, 0.118, 0, OR, 0.006, glow=0.7).transform(T(0.165, 0.0535, 0.118) @ Rx(-90) @ T(-0.165, -0.0535, -0.118)), Tu([(0.0, 0.052, 0.170), (0.004, 0.034, 0.215), (-0.010, -0.070, 0.236)], 0.0075, 3, None, 5, n=8)]
+    pl += [Tu([(0.215, 0.050, 0.030), (0.245, 0.150, -0.030), (0.300, 0.270, -0.070)], [0.004, 0.005, 0.003], 0, H("#FFFFFF"), 5, n=9)] + [Sp(0.020 - 0.0016 * i, 0.030, 0.006, 0.250 + 0.0115 * i, 0.165 + 0.024 * i, -0.036 - 0.009 * i, 1, None, 7, 5) for i in range(5)]
+    return ms + [p(m) for m in pl] + [St(0.045, 0, 0.300, 0.036, 3, None, 0.016, glow=0.7)]
+
+
 VN = [["#FFFFFF", "#FFD36B", "#FFC4DA"], ["#FFDDEA", "#C3AEF5", "#FFE08A"], ["#D8E9FF", "#8FB4F2", "#FFF0B8"], ["#E6DAFF", "#9A84E4", "#FFD0E8"], ["#FFEBCB", "#F2A65A", "#FFFFFF"]]
 #  id: (forme, nom, genre, categorie, lieu, prix, niveau, materiaux, couleurs, description, champs en plus)
 MEUBLES = {
@@ -219,7 +232,8 @@ MEUBLES = {
     "statue_baleine": (statue_baleine, "Statue de la Grande Dormeuse", "f", "deco", "dehors", 0, 18, {}, VN, "Elle chante les nuits où personne n'écoute. Alors, tu écoutes.", dict(exclu=True, rond=True, rayon=0.46)),
     "pousse_lumiere": (pousse_lumiere, "Pousse de lumière", "f", "deco", "dehors", 0, 18, {}, [["#FFFFFF", "#FFFFFF", "#FFFFFF"]], "Elle a tout le temps. Elle vient d'arriver.", dict(exclu=True, rond=True, rayon=0.14, lum=[0, 0.4, 0, 0.7, 2.6, "#ffeeb0"])),
     "jeune_lumiere": (jeune_lumiere, "Jeune arbre de lumière", "m", "deco", "dehors", 0, 18, {}, [["#FFFFFF", "#FFFFFF", "#FFFFFF"]], "Il a déjà des idées, et une demi-douzaine d'étoiles.", dict(exclu=True, rond=True, rayon=0.20, lum=[0, 1.4, 0, 1.2, 4.6, "#ffe9a8"])),
-    "arbre_lumiere": (arbre_lumiere, "Arbre de lumière", "m", "deco", "dehors", 0, 18, {}, [["#FFFFFF", "#FFFFFF", "#FFFFFF"]], "La nuit s'arrête poliment au bord de ses branches.", dict(exclu=True, rond=True, rayon=0.36, lum=[0, 2.9, 0, 2.2, 9.0, "#ffe9a8"], jour=1)),
+    "arbre_lumiere": (arbre_lumiere, "Arbre de lumière", "m", "deco", "dehors", 0, 18, {}, [["#FFFFFF", "#FFFFFF", "#FFFFFF"]], "La nuit s'arrête poliment au bord de ses branches.", dict(exclu=True, rond=True, rayon=0.36, action="grande_nuit", lum=[0, 2.9, 0, 2.2, 9.0, "#ffe9a8"], jour=1)),
+    "livre_or": (livre_or, "Livre d'or de l'île", "m", "deco", "partout", 0, 18, {}, VN, "Tout le monde a signé. Quelqu'un a signé deux fois.", dict(exclu=True, action="livre_or")),
 }
 #  id: (forme, nom, genre, pluriel, type, valeur, description, effet, recette)
 SAC = {

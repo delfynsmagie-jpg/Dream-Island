@@ -129,7 +129,23 @@ def roller():
     ms.append(Sp(0.013, 0.015, 0.013, 0, 0.034, 0.112, 3, None, 9, 6)); return ms
 
 
+NUAGE = 0.185                                                                   # hauteur a laquelle flotte le dessous du nuage
+
+
+def nuage():
+    """Le nuage que l'on chevauche, offert par le Grand Soleil : un creux pour les pieds, une etoile a la proue, un petit sillage."""
+    import nuages_decor as N_
+    y = NUAGE + 0.060; bo = [(0, y, 0.010, 0.200, 0.066, 0.255), (0, y + 0.012, 0.235, 0.118, 0.070, 0.098), (0.070, y + 0.030, -0.235, 0.098, 0.076, 0.100), (-0.078, y + 0.036, -0.225, 0.092, 0.080, 0.096), (0, y + 0.046, -0.290, 0.078, 0.070, 0.078)]
+    for i in range(11): a = i * 2 * PI / 11 + 0.2; bo.append((np.sin(a) * 0.168, y + 0.004 + 0.010 * np.sin(i * 2.4), np.cos(a) * 0.222, 0.078 + 0.012 * np.sin(i * 1.7), 0.062, 0.080))
+    m = N_.coton(bo, 0.0165, 1500, 0.045, None, "objet"); m.uv = np.zeros((len(m.v), 2), F32); t = np.clip((m.v[:, 1] - NUAGE) / 0.15, 0, 1); m.c[:, :3] = 0.74 + 0.26 * t[:, None]; ms = [z2(m, 1)]
+    st = St(0.052, 0, 0, 0, 0, H("#FFD86B"), 0.012); st.transform(T(0, y + 0.050, 0.322) @ Rx(-14)); ms.append(st)
+    for k, (x, yy, z, r_) in enumerate(((0.10, y - 0.020, -0.345, 0.040), (-0.06, y - 0.005, -0.395, 0.030), (0.03, y - 0.010, -0.450, 0.020))): ms.append(Sp(r_, r_ * 0.86, r_, x, yy, z, 1, None, 10, 7))
+    for s in (1, -1): ms.append(Tu([(0.128 * s, y + 0.054, 0.150), (0.150 * s, y + 0.066, 0.020), (0.130 * s, y + 0.066, -0.120)], 0.0085, 3, None, 7))
+    return ms, dict(roues=[], rayon=0.03)
+
+
 VAR = {
+    "nuage": [["#FFFFFF", "#FFFFFF", "#FFD36B"], ["#FFD3E4", "#FFFFFF", "#C3AEF5"], ["#CFE4FF", "#FFFFFF", "#FFE08A"], ["#E2D6FF", "#FFFFFF", "#FF9FC2"], ["#FFE9BF", "#FFFFFF", "#F2A65A"], ["#5A5F9E", "#FFFFFF", "#FFE9A8"]],
     "trottinette": [["#F2726F", "#FFF3DE", "#FFD35C"], ["#4FA8C9", "#FFF3DE", "#FFB35C"], ["#8F7EE6", "#FFFFFF", "#F7A5C4"], ["#63B98D", "#FFF3DE", "#FFE08A"], ["#3E4C78", "#FFFFFF", "#8CC4F4"], ["#F7A5C4", "#FFFFFF", "#B9A5EE"]],
     "velo": [["#7FC4B4", "#FFF3DE", "#C98A5A"], ["#F2849A", "#FFFFFF", "#8A5B45"], ["#F2B33D", "#FFF3DE", "#6B5B8C"], ["#5E8FD6", "#FFFFFF", "#D98C4F"], ["#B9A5EE", "#FFFFFF", "#F58FA8"], ["#4A4560", "#FFF3DE", "#E5705A"]],
     "roller": [["#FFFFFF", "#FFF3DE", "#F2849A"], ["#8F7EE6", "#FFFFFF", "#FFD35C"], ["#6CC9E0", "#FFFFFF", "#F7A5C4"], ["#F2726F", "#FFFFFF", "#FFE08A"], ["#63B98D", "#FFFFFF", "#FFB35C"], ["#3E3A56", "#FFFFFF", "#7FE0C8"]],
@@ -140,11 +156,13 @@ FICHES = {
     "roller": dict(nom="Rollers", article="les", prix=650, niv=5, v=5.7, acc=4.4, frein=2.4, tour=3.8, h=0.052, desc="Une paire. Le deuxième n'est pas en option."),
     "trottinette": dict(nom="Trottinette", article="la", prix=900, niv=6, v=6.2, acc=4.6, frein=3.0, tour=3.0, h=0.0885, desc="Elle tient debout toute seule. Toi aussi, normalement."),
     "velo": dict(nom="Vélo", article="le", prix=1400, niv=8, v=7.4, acc=4.0, frein=3.2, tour=2.5, h=0.0, desc="Panier fleuri compris. Les fleurs changent d'avis au printemps."),
+    # celui-ci ne se vend pas : c'est le cadeau de la toute derniere fete
+    "nuage": dict(nom="Nuage", article="le", prix=0, niv=18, exclu=True, v=7.0, acc=4.2, frein=2.4, tour=3.4, h=round(NUAGE + 0.112, 3), desc="Il connaît le chemin. Il ne te le dira pas, il préfère flâner."),
 }
 
 if __name__ == "__main__":
     R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."); out = {}; F = {k: dict(v) for k, v in FICHES.items()}
-    for k, fn in (("trottinette", trottinette), ("velo", velo), ("skateboard", skateboard)): ms, p = fn(); out[k] = merge(ms, "objet"); F[k].update(p)
+    for k, fn in (("trottinette", trottinette), ("velo", velo), ("skateboard", skateboard), ("nuage", nuage)): ms, p = fn(); out[k] = merge(ms, "objet"); F[k].update(p)
     out["trottinette_roue"] = merge(roue(0.060, 0.016), "objet"); out["velo_roue"] = merge(roue(0.172, 0.0175, 0, 10, flanc=True), "objet"); out["velo_pedalier"] = merge(pedalier(), "objet"); out["skateboard_roue"] = merge(essieu(), "objet"); out["roller"] = merge(roller(), "objet")
     for k, m in out.items(): vertex_ao([m], 20, 0.30, 0.62 if "roue" not in k else 0.35, ground=0.0 if k in ("trottinette", "velo", "skateboard", "roller") else None); m.c[m.uv2[:, 1] > 0.4, 3] = 1.0
     F["velo"]["pedalier"] = [PEDALIER[1], PEDALIER[2]]

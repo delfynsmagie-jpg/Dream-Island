@@ -1,15 +1,16 @@
 class_name Vehicules
 extends Systeme
-## Trottinette, vélo, rollers et skateboard : achat chez Ventôse, couleurs, mise en selle, sonnette.
+## Trottinette, vélo, rollers et skateboard : achat chez Ventôse, couleurs, mise en selle, sonnette. Et le nuage, qui ne se vend pas.
 ## Un véhicule tient dans la poche : on en descend tout seul dès que l'on a besoin de ses mains.
 
 const REPAINT := 30
-const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard"}
+const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard", "nuage": "nuage"}
 
 var _shown: Array[Node3D] = []
 var _spots: Array = []
 var _m := 0.0                        ## mètres roulés, pas encore comptés
 var _bell := 0.0
+var _puff := 0.0
 var _edge := 0.0
 var _look := 0.0
 var _roll: AudioStreamPlayer
@@ -19,6 +20,11 @@ var _roll: AudioStreamPlayer
 
 static func store() -> Dictionary:
 	return Jeu.state.get_or_add("vehicules", {"a": {}, "choix": ""})
+
+
+static func sold() -> Array:
+	## Ce que vend Ventôse, et ce que conduisent les villageois : tout, sauf le nuage.
+	return Db.vehicules.keys().filter(func(id: String) -> bool: return not Db.vehicules[id].get("exclu", false))
 
 
 static func owned() -> Array:
@@ -44,6 +50,8 @@ static func locked(id: String) -> int:
 
 static func buy(id: String, color: int) -> String:
 	## Achète, ou repeint celui que l'on a déjà. « » si c'est fait, sinon la raison.
+	if Db.vehicules[id].get("exclu", false) and not store().a.has(id):
+		return "Il ne se vend pas : il se mérite"
 	if store().a.has(id):
 		if color_of(id) == color:
 			return "C'est déjà sa couleur"
@@ -102,6 +110,9 @@ func why_not() -> String:
 func toggle(id := "") -> void:
 	## Bouton de l'écran : monte sur le véhicule choisi, ou en descend.
 	if riding() and (id == "" or id == main.player.ride.id):
+		if main.player.over_water():
+			Son.play("refus", -8.0)
+			main.hud.toast("Pas au milieu de l'eau : rejoins d'abord la rive", Style.icon("goutte"))
 		step_off()
 		return
 	if main.mode != Main.Mode.JEU or main._busy:
@@ -120,7 +131,7 @@ func toggle(id := "") -> void:
 		main._stand_up()
 	main.player.mount(k, color_of(k))
 	main.fx.burst("poussiere", main.player.global_position + Vector3(0, 0.1, 0), 5)
-	Son.play("sonnette" if k in ["velo", "trottinette"] else "poser", -7.0)
+	Son.play({"velo": "sonnette", "trottinette": "sonnette", "nuage": "rebond"}.get(k, "poser"), -7.0)
 	Settings.vibrate(20)
 	refresh_button()
 
@@ -128,7 +139,7 @@ func toggle(id := "") -> void:
 func step_off() -> void:
 	if main.player == null or main.player.ride == null or not riding():
 		return
-	if not main.player.over.is_empty():
+	if not main.player.over.is_empty() or main.player.over_water():
 		return                           # pas au milieu de la rivière
 	main.player.dismount()
 	_roll.stop()
@@ -162,7 +173,13 @@ func tick(delta: float) -> void:
 	if _m >= 10.0:
 		_m -= 10.0
 		Jeu.stat("roule", 10)
-	_rolling_sound(v, delta)
+	if main.player.ride.id == "nuage":
+		_puff -= delta
+		if v > 1.2 and _puff <= 0.0:
+			_puff = 0.22
+			main.fx.burst("coton", main.player.global_position + Vector3(-main.player.dir.x * 0.4, 0.22, -main.player.dir.y * 0.4), 2)
+	else:
+		_rolling_sound(v, delta)
 	_bell -= delta
 	if v > 2.6 and _bell <= 0.0:
 		var who := main.folk.nearest(main.player.pos2() + main.player.dir * 2.0, 2.4)
@@ -218,7 +235,7 @@ func room_ready(r: Interieur) -> void:
 	if r == null or r.lieu != "garage":
 		return
 	var stands: Array = r.plan.props.filter(func(p: Array) -> bool: return p[0] == "podium")
-	var ids := Db.vehicules.keys()
+	var ids := sold()
 	for k in mini(stands.size(), ids.size()):
 		var p: Array = stands[k]
 		var at := Interieur.ORIGIN + Vector3(p[1], 0.17, p[2])

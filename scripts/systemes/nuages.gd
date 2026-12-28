@@ -32,12 +32,49 @@ var _look := 0.0
 var _song := 0.0
 var _seen_gestures := {}
 var _near := ""
+var _hide := 0                       ## parties de cache-cache gagnées contre le baleineau
+var _calf: Interactable
 
 
 # --- l'état --------------------------------------------------------------------------------------------------------------------
 
+## Ce que chacun a fait pour soi (ses visites, sa récolte du jour) est ici. Ce que l'on a réussi pour de bon (un soleil réveillé, une
+## offrande) est dans les compteurs de la partie : dans une partie privée, tout le monde les partage, sans rien de plus.
+
 static func store() -> Dictionary:
 	return Jeu.state.nuages
+
+
+static func _stat(k: String) -> int:
+	return int(Jeu.state.stats.get(k, 0))
+
+
+static func spot_of(k: String, m: Main) -> Vector2:
+	## L'endroit d'une quête du ciel : la gare quand on est en bas, le bon îlot quand on est là-haut.
+	if not here():
+		return m.batiments.threshold("gare")
+	var l: Dictionary = m.data.layout.lieux
+	var from := m.player.pos2()
+	var near := func(spots: Array) -> Vector2:
+		var best := Vector2.INF
+		for p: Vector2 in spots:
+			if best == Vector2.INF or from.distance_to(p) < from.distance_to(best):
+				best = p
+		return best
+	match k:
+		"celestine":
+			return m.folk.all[k].pos2() if m.folk.all.has(k) and m.folk.all[k].visible else m.batiments.threshold("etoffes")
+		"rares":
+			# d'abord ceux que l'on ne connaît pas encore
+			var left := Celestes.RARES.filter(func(w: String) -> bool: return m.folk.all.has(w) and not Jeu.flag("rencontre_" + w))
+			if left.is_empty():
+				left = Celestes.RARES.filter(func(w: String) -> bool: return m.folk.all.has(w))
+			return near.call(left.map(func(w: String) -> Vector2: return m.folk.all[w].pos2()))
+		"cotonniers", "cristaux", "gouttes", "fils":
+			var kind: String = {"cotonniers": "cotonnier", "cristaux": "cristal_ciel", "gouttes": "goutte", "fils": "fil"}[k]
+			var p: Vector2 = near.call(m.clouds._acts.filter(func(i: Interactable) -> bool: return i.kind == kind and i.enabled and not m.clouds._taken(i.data.id)).map(func(i: Interactable) -> Vector2: return Vector2(i.pos.x, i.pos.z)))
+			return p if p != Vector2.INF or k != "gouttes" else Vector2(l.cendre[0], l.cendre[1])
+	return Vector2(l[k][0], l[k][1]) if l.has(k) else Vector2.INF
 
 
 static func reached() -> bool:
@@ -48,16 +85,21 @@ static func here() -> bool:
 	return Jeu.visite.get("reve", "") == ID
 
 
+static func up(id: String) -> bool:
+	## Ce petit soleil est-il debout ?
+	return _stat("reveil_" + id) > 0
+
+
 static func awake() -> int:
-	return store().soleils.size()
+	return SOLEILS.filter(up).size()
 
 
 static func lit() -> bool:
-	return bool(store().eveil)
+	return _stat("grand_soleil") > 0
 
 
 static func given(id: String) -> int:
-	return int(store().coeur.get(id, 0))
+	return mini(_stat("don_" + id), int(OFFRANDE[id]))
 
 
 static func offering_done() -> bool:
@@ -199,6 +241,7 @@ func clear() -> void:
 	_threads.clear()
 	_drops.clear()
 	_near = ""
+	_calf = null
 	if is_instance_valid(decor):
 		decor.take_down()
 		decor.queue_free()
@@ -211,18 +254,19 @@ func load_world() -> void:
 	decor = CielDecor.new()
 	main.world.add_child(decor)
 	await decor.build(main)
-	for id: String in store().soleils:
-		if decor.suns.has(id):
+	for id: String in SOLEILS:
+		if up(id):
 			decor.wake(id, true)
 	if lit():
 		decor.wake_heart(true)
 	decor.dawn(_warmth())
-	decor.show_baby(bool(store().nid) and not Jeu.flag("baleineau") or not Jeu.flag("baleineau"))
+	_hide = 0
+	decor.show_baby(not Jeu.flag("baleineau"))
 	var L: Dictionary = main.data.layout
 	var at := func(k: String, up := 0.0) -> Vector3: return main.world.ground_pos(L.lieux[k][0], L.lieux[k][1]) + Vector3(0, up, 0)
 	_put(Interactable.make("train_ciel", at.call("quai", 0.16) + Vector3(0, 0, 3.4), 1.7, "Rentrer sur l'île", "gare", {}, 0))
 	for id: String in SOLEILS:
-		if not id in store().soleils:
+		if not up(id):
 			_put(Interactable.make("soleil", at.call(id), 2.5, "S'approcher", "etoile", {"id": id}, 1))
 	if not lit():
 		_put(Interactable.make("coeur", at.call("coeur"), 4.0, "Le Grand Soleil", "etoile", {}, 1))
@@ -254,6 +298,10 @@ func load_world() -> void:
 	tel.layers = 1 | 2
 	decor.add_child(tel)
 	decor._solid(tel.position.x, tel.position.z, 0.40)
+	if not Jeu.flag("baleineau"):
+		var h: Vector3 = at.call("nid")
+		_calf = main.inter.add(Interactable.make("nid_ciel", h, 1.9, "Tendre la main", "coeur", {}, 2), true)
+		_acts.append(_calf)
 	_drops_today()
 
 
@@ -310,8 +358,7 @@ func _whereabouts() -> void:
 		if _near != k[0] and p.distance_to(Vector2(L.lieux[k[0]][0], L.lieux[k[0]][1])) < float(k[1]):
 			_near = k[0]
 			main.hud.toast(k[2], Style.icon("nuage"))
-			if k[0] == "nid" and not store().nid:
-				store().nid = true
+			if k[0] == "nid" and _stat("ilot_oublie") == 0:
 				Jeu.stat("ilot_oublie")
 				Jeu.gain(80)
 				Son.play("decouverte", -3.0)
@@ -493,7 +540,7 @@ func _sun(i: Interactable) -> void:
 
 func gesture_done(k: String) -> void:
 	## Le joueur vient de faire un geste : Veilleuse regarde peut-être.
-	if not is_instance_valid(decor) or "soleil_3" in store().soleils or _busy:
+	if not is_instance_valid(decor) or up("soleil_3") or _busy:
 		return
 	var c: Array = main.data.layout.lieux.soleil_3
 	if main.player.pos2().distance_to(Vector2(c[0], c[1])) > 4.6:
@@ -511,14 +558,14 @@ func gesture_done(k: String) -> void:
 
 func _wake(id: String, lines: Array) -> void:
 	## Le réveil : la caméra regarde, le soleil monte, le pays se réchauffe.
-	if id in store().soleils or not is_instance_valid(decor):
+	if up(id) or not is_instance_valid(decor):
 		return
 	_busy = true
 	while main.mode == Main.Mode.DIALOGUE:
 		await main.get_tree().process_frame
 	main._busy = true
 	main.player.locked = true
-	store().soleils.append(id)
+	Jeu.stat("reveil_" + id)
 	for i in _acts.duplicate():
 		if i.kind == "soleil" and i.data.id == id:
 			_remove(i)
@@ -567,7 +614,7 @@ func give(id: String) -> int:
 	var n := mini(Jeu.total(id), int(OFFRANDE[id]) - given(id))
 	if n <= 0 or not Jeu.use(id, n):
 		return 0
-	store().coeur[id] = given(id) + n
+	Jeu.stat("don_" + id, n)
 	Jeu.gain(4)
 	main.save()
 	return n
@@ -580,7 +627,7 @@ func ceremony() -> void:
 	_busy = true
 	while main.mode == Main.Mode.DIALOGUE or main.panel != null:
 		await main.get_tree().process_frame
-	store().eveil = true
+	Jeu.stat("grand_soleil")
 	main._busy = true
 	main.player.locked = true
 	main.hud.set_visible_hud(false)
@@ -631,7 +678,6 @@ func ceremony() -> void:
 	Jeu.earn(5000)
 	Jeu.add_item("trone_soleil", 1, true)
 	Jeu.add_item("graine_lumiere", 1, true)
-	Jeu.stat("grand_soleil")
 	main.save()
 	main.hud.set_visible_hud(true)
 	main._free()
@@ -677,7 +723,7 @@ func _bounce(i: Interactable) -> void:
 	await down.finished
 	main.player.teleport(p, Vector2(0, 1))
 	Jeu.stat("bonds_ciel")
-	if CielDecor.night() and not store().nid:
+	if CielDecor.night() and _stat("ilot_oublie") == 0:
 		main.hud.hint("De là-haut, tu as cru voir des marches briller, au nord-ouest", 5.0)
 	main._free()
 	main.refresh_action()
@@ -716,10 +762,141 @@ func _look_far() -> void:
 
 
 func _nest() -> void:
-	pass
+	## Le petit de la grande baleine. Il joue à cache-cache : il faut le retrouver trois fois avant qu'il se laisse approcher.
+	if _busy or Jeu.flag("baleineau") or not is_instance_valid(decor.baby):
+		return
+	main.player.face_toward(decor.baby.position)
+	_hide += 1
+	Son.play("petite_baleine", -2.0, 0.94 + 0.06 * _hide)
+	main.fx.burst("etoile", decor.baby.position, 14)
+	if _hide >= 4:
+		await _befriend()
+		return
+	main.player.avatar.play_action("surprise")
+	main.hud.toast(["", "Un tout petit baleineau ! Il a filé se cacher", "Trouvé ! Il en redemande", "Encore ! Cette fois, il n'est pas allé bien loin"][_hide], Style.icon("joie"))
+	# il plonge dans le coton, et ressort ailleurs sur l'îlot
+	var c := Vector2(main.data.layout.lieux.nid[0], main.data.layout.lieux.nid[1])
+	var from: Vector3 = decor.baby.position
+	var best := Vector2.INF
+	for k in 12:
+		var q := c + Vector2.from_angle(_hide * 2.4 + k * 0.52) * (2.5 - 0.1 * k)
+		if not main.walk.blocked(q, 0.25) and q.distance_to(Vector2(from.x, from.z)) > 1.6 and main.walk.connected(main.player.pos2(), q):
+			best = q
+			break
+	if best == Vector2.INF:
+		best = c
+	var to := main.world.ground_pos(best.x, best.y) + Vector3(0, 0.62, 0)
+	_calf.enabled = false
+	main.refresh_action()
+	decor.move_baby(from, to, 1.3)
+	await main._wait(1.35)
+	if _calf != null:
+		_calf.pos = to - Vector3(0, 0.62, 0)
+		_calf.label = "Trouvé !"
+		_calf.enabled = true
 
 
-# --- le petit de la baleine --------------------------------------------------------------------------------------------------------------------
+func _befriend() -> void:
+	## La grande baleine passe, tout bas : elle a compris. Le petit choisit de rester avec celui qui l'a trouvé.
+	_busy = true
+	main._busy = true
+	main.player.locked = true
+	main.hud.set_visible_hud(false)
+	var b: Vector3 = decor.baby.position
+	var side := Vector3(2.2, 0.9, 3.0)
+	main.cam.set_shot(b + side, b + Vector3(0, 0.1, 0), 40.0)
+	await main._wait(1.2)
+	main.player.avatar.set_expression("rieur", 5.0)
+	main.fx.burst("coeur", b + Vector3(0, 0.3, 0), 10)
+	Son.play("petite_baleine", 0.0, 1.1)
+	await main._wait(1.4)
+	main.cam.set_shot(b + Vector3(1.4, 0.5, 4.4), b + Vector3(-1.5, 4.6, -7.0), 52.0)
+	decor.call_whale(b + Vector3(0, 7.5, -9.0), 7.0)
+	Son.play("chant_baleine", 0.0)
+	await main._wait(5.2)
+	_remove(_calf)
+	_calf = null
+	Jeu.set_flag("baleineau")
+	Jeu.stat("baleineaux")
+	Jeu.gain(150)
+	Jeu.add_item("statue_baleine", 1, true)
+	main.save()
+	main.cam.clear_shot()
+	main.hud.set_visible_hud(true)
+	main._free()
+	_busy = false
+	main.pets.open_gift("baleineau", func() -> void:
+		if is_instance_valid(decor):
+			decor.show_baby(false))
+
+
+# --- la graine de lumière, sur l'île ------------------------------------------------------------------------------------------------
+
+const AGES := ["pousse_lumiere", "jeune_lumiere", "arbre_lumiere"]
+
+
+static func tree_of_light() -> String:
+	## Numéro de l'arbre de lumière posé sur son île, quel que soit son âge ; « » s'il n'y en a pas.
+	for id: String in Jeu.home.poses:
+		if Jeu.home.poses[id].i in AGES:
+			return id
+	return ""
+
+
+static func age_of_light() -> int:
+	## 0 : pas encore plantée ; 1 : une pousse ; 2 : un jeune arbre ; 3 : le grand arbre.
+	var best := 0
+	for o: Dictionary in Jeu.home.poses.values():
+		best = maxi(best, AGES.find(o.i) + 1)
+	return best
+
+
+func at_home() -> void:
+	## De retour sur l'île : la graine a germé pendant le voyage, et ce qui est planté a poussé pendant la nuit.
+	if Jeu.away() and not Jeu.partner() or Jeu.creative() or Jeu.dream():
+		return
+	if Jeu.count("graine_lumiere") > 0 and Jeu.use("graine_lumiere", 1):
+		Jeu.add_item("pousse_lumiere", 1, true)
+		main.news.push("La graine a germé dans ta poche", Db.icon("pousse_lumiere"), [[Style.icon("construire"), "Touche « Construire », puis « Décorer »"], [Style.icon("deplacer"), "Pose la pousse dehors, où tu veux : ce sera un grand arbre"]], Color("#ffd36b"), 8.0)
+		main.save()
+	_grow()
+
+
+func _grow() -> void:
+	## Une nuit, et la pousse devient un jeune arbre ; une autre, et c'est le grand arbre. Celui qui anime l'île s'en occupe.
+	var since := int(Guide.store().get("planter_lumiere", -1))
+	if since < 0 or Jeu.guest():
+		return
+	var id := tree_of_light()
+	if id == "":
+		return
+	var o: Dictionary = Jeu.home.poses[id]
+	var want := clampi(Clock.day - since, 0, 2)
+	if want <= AGES.find(o.i):
+		return
+	o.i = AGES[want]
+	o["v"] = 0
+	if Jeu.visite.is_empty():
+		main.outside.refresh(id)
+		main.walk.rebuild_area(Vector2(o.x, o.z), 3.0)
+		main.fx.burst("etoile", main.world.ground_pos(o.x, o.z) + Vector3(0, 1.0, 0), 24)
+	main.news.push("L'arbre de lumière a grandi" if want == 2 else "La pousse de lumière a grandi", Db.icon(AGES[want]), [[null, "La nuit, on le voit de toute l'île." if want == 2 else "Encore une nuit, et ce sera un grand arbre."]], Color("#ffd36b"), 5.0)
+
+
+func new_day() -> void:
+	if not Jeu.dream():
+		at_home()
+
+
+# --- ce qu'il reste à faire là-haut ------------------------------------------------------------------------------------------------
 
 func goal_text() -> String:
+	## Le rappel, en haut de l'écran, quand aucune quête n'occupe déjà la place.
+	if awake() < 3:
+		return "%d petit%s soleil%s dor%s encore" % [3 - awake(), "s" if awake() < 2 else "", "s" if awake() < 2 else "", "ment" if awake() < 2 else "t"]
+	if not lit():
+		var left := OFFRANDE.keys().filter(func(k: String) -> bool: return given(k) < int(OFFRANDE[k]))
+		return "Le Grand Soleil attend encore %s" % ", ".join(left.map(func(k: String) -> String: return "%d %s" % [int(OFFRANDE[k]) - given(k), Db.item_name(k).to_lower()]))
+	if CielDecor.night() and _stat("ilot_oublie") == 0 and _stat("pierre_ciel") > 0:
+		return "La nuit, depuis le bois, le vide a des marches"
 	return ""

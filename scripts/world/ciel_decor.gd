@@ -27,6 +27,9 @@ var _floors: Array[Dictionary] = []
 var _dust: CPUParticles3D
 var _step_mat: ShaderMaterial
 var _shown := -1.0
+var _baby_at := Vector3.ZERO
+var _baby_moves := false
+var _whale_call := []                ## [où, depuis combien de temps, combien de temps]
 
 
 static func night() -> bool:
@@ -453,8 +456,35 @@ func show_baby(on: bool) -> void:
 	var c: Array = L.lieux.nid
 	baby = Node3D.new()
 	baby.position = ground(c[0], c[1]) + Vector3(0, 0.62, 0)
+	_baby_at = baby.position
+	_baby_moves = false
 	add_child(baby)
 	place("baleineau", Vector3.ZERO, 0.0, 1.0, baby)
+
+
+func move_baby(from: Vector3, to: Vector3, time: float) -> void:
+	## Il plonge dans le coton, et ressort un peu plus loin.
+	_baby_moves = true
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void:
+		if baby:
+			baby.position = from + Vector3(0, sin(k * PI) * 0.5 - k * k * 1.6, 0)
+			baby.scale = Vector3.ONE * (1.0 - k * 0.8), 0.0, 1.0, time * 0.45)
+	tw.tween_callback(func() -> void: main.fx.burst("coton", from, 10))
+	tw.tween_interval(time * 0.12)
+	tw.tween_callback(func() -> void: main.fx.burst("coton", to, 10))
+	tw.tween_method(func(k: float) -> void:
+		if baby:
+			baby.position = to + Vector3(0, (1.0 - k) * -0.8 + sin(k * PI) * 0.4, 0)
+			baby.scale = Vector3.ONE * lerpf(0.2, 1.0, k), 0.0, 1.0, time * 0.43)
+	tw.tween_callback(func() -> void:
+		_baby_at = to
+		_baby_moves = false)
+
+
+func call_whale(p: Vector3, time: float) -> void:
+	## La grande baleine quitte sa ronde et passe tout près, le temps d'un regard.
+	_whale_call = [p, 0.0, time]
 
 
 func _motes() -> void:
@@ -536,11 +566,19 @@ func _process(delta: float) -> void:
 	var a := _t * TAU / 210.0 + 2.0
 	var p := whale_at(a)
 	var ahead := whale_at(a + 0.03) - p
+	if not _whale_call.is_empty():
+		_whale_call[1] += delta
+		var u := clampf(float(_whale_call[1]) / float(_whale_call[2]), 0.0, 1.0)
+		var o: Vector3 = _whale_call[0]
+		p = o + Vector3(lerpf(-26.0, 26.0, u), sin(u * PI) * -1.2, 0)
+		ahead = Vector3(1, cos(u * PI) * -0.12, 0.05)
+		if u >= 1.0:
+			_whale_call = []
 	whale.position = p
 	whale.rotation.y = atan2(ahead.x, ahead.z)
 	whale.rotation.x = clampf(-ahead.y * 0.25, -0.35, 0.35)
-	if baby:
-		baby.position.y = ground(L.lieux.nid[0], L.lieux.nid[1]).y + 0.62 + sin(_t * 2.1) * 0.07
+	if baby and not _baby_moves:
+		baby.position = _baby_at + Vector3(0, sin(_t * 2.1) * 0.07, 0)
 		baby.rotation.y = lerp_angle(baby.rotation.y, atan2(who.x - baby.position.x, who.z - baby.position.z), 1.0 - exp(-delta * 3.0))
 	# les marches de brume : la nuit, ou tant que l'on est de l'autre côté
 	var far_side: bool = Vector2(who.x, who.z).distance_to(Vector2(L.lieux.nid[0], L.lieux.nid[1])) < 9.0 or main.walk.floor_at(who.x, who.z) > -100.0 and Vector2(who.x, who.z).distance_to(hidden_floor.c) < float(hidden_floor.hw) + 1.0

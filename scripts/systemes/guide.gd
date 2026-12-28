@@ -128,6 +128,37 @@ const PAS := {
 	"roue": ["Monter dans la Grande Roue", "Au nord-est de la ville. On s'assoit, et l'on regarde.", "etoile", "grand_port"],
 	"fete_ville": ["Danser à la fête", "Chaque soir de 20 h à 1 h, devant la grande tour. Personne ne juge.", "danse", "grand_port"],
 	"invite_ville": ["Inviter un citadin sur ton île", "Six habitants de Belle-Étoile rêvent d'une île. Deviens leur ami, puis choisis « Viens habiter sur mon île ».", "tente", "grand_port"],
+
+	"train_ciel": ["Monter au Monde des Nuages", "À la gare, en haut de la falaise, un train vole. À partir du niveau 18, il monte jusqu'au Monde des Nuages, autant de fois que tu veux.", "gare", "gare"],
+	"voir_celestine": ["Rencontrer Célestine", "Elle coud des habits en nuage aux Étoffes du Ciel, la boutique à l'ouest de la grande place. Suis le pont depuis le quai du train.", "cintre", "ciel:celestine"],
+	"rencontre_rares": ["Rencontrer les quatre êtres rares", "Aurore, Lyra, Cendre et Azur ont chacun leur îlot. Ils y sont toujours, de jour comme de nuit. La carte montre où.", "tete", "ciel:rares"],
+
+	"soleil_1": ["Réveiller Grasse Matinée", "Ce petit soleil dort dans le Bois de Coton, à l'ouest, sur un oreiller tout plat. Secoue les cotonniers, les arbres roses, et rapporte-lui six cotons.", "coton_nuage", "ciel:soleil_1"],
+	"soleil_2": ["Réveiller Petit Goûter", "Il dort sur le Lac de Lumière, à l'est, et il a perdu ses couleurs. Recueille trois gouttes au pied de l'arc-en-ciel, au nord-est, puis donne-les-lui.", "goutte_arc", "ciel:soleil_2"],
+	"soleil_3": ["Réveiller Veilleuse", "Il est tout en haut de la Colline aux Étoiles, au nord, et il fait semblant de dormir. Touche le bouton du sourire et fais trois gestes différents devant lui.", "joie", "ciel:soleil_3"],
+
+	"coton_ciel": ["Récolter vingt cotons de nuage", "Secoue les cotonniers du bois, à l'ouest. Chacun donne un ou deux cotons par jour, et refait le reste pendant la nuit.", "coton_nuage", "ciel:cotonniers"],
+	"eclat_ciel": ["Casser les cristaux dorés", "Il faut douze éclats de soleil. Les cristaux poussent sur tous les îlots : trois coups de pioche, et ils repoussent le lendemain.", "eclat_soleil", "ciel:cristaux"],
+	"plume_ciel": ["Ramasser huit plumes d'aurore", "Elles tombent un peu partout sur les îlots, comme les coquillages sur ta plage.", "plume_aurore", ""],
+	"goutte_ciel": ["Recueillir huit gouttes d'arc-en-ciel", "L'arc-en-ciel touche terre sur l'îlot du nord-est, et y laisse quatre gouttes par jour.", "goutte_arc", "ciel:gouttes"],
+	"fil_ciel": ["Attraper six fils de lumière", "La nuit, de 20 h à 6 h, des fils brillants descendent du ciel sur tous les îlots. Il y en a sept par nuit.", "fil_lumiere", "ciel:fils"],
+	"atelier_ciel": ["Fabriquer un objet des nuages", "À l'établi de ton île : lanterne, pouf, lampe, canapé… Tout se fait avec ce que tu rapportes de là-haut.", "lanterne_nuage", "etabli"],
+
+	"coeurs_ciel": ["Gagner deux cœurs là-haut", "Choisis Aurore, Lyra, Cendre ou Azur. Bavarde avec lui chaque jour, et offre-lui ce qu'il aime.", "coeur", "ciel:rares"],
+	"histoire_ciel": ["Vivre une de leurs histoires", "Quand tu parles à l'un d'eux, choisis « Je peux aider ? ». Il te raconte, et te demande un service.", "quete", "ciel:rares"],
+	"confiance_ciel": ["Gagner leur confiance", "Choisis « Viens habiter sur mon île ! » auprès de l'un d'eux : ses cinq conditions s'affichent. Remplis-en deux. Avec les cinq, il viendra vivre chez toi.", "etoile", "ciel:rares"],
+
+	"pierre_ciel": ["Lire la pierre du ciel", "Une pierre qui brille, sur la grande place. Elle raconte ce que faisait le Grand Soleil, avant de s'endormir.", "livre", "ciel:stele"],
+	"offrande": ["Commencer l'offrande", "Touche le Grand Soleil, au milieu de la place : il te montre les cinq choses qu'il lui faut. Donne-lui en entier l'une des cinq.", "main", "ciel:coeur"],
+	"grand_soleil": ["Rallumer le Grand Soleil", "Il lui faut les cinq offrandes au complet. Ce que tu donnes reste donné : reviens autant de fois que tu veux.", "soleil", "ciel:coeur"],
+
+	"planter_lumiere": ["Planter la graine de lumière", "De retour sur ton île, elle a germé dans ta poche. Touche « Construire », puis « Décorer », et pose la pousse dehors, où tu veux.", "pousse_lumiere", ""],
+	"jeune_lumiere": ["La regarder grandir", "Une nuit, et la pousse devient un jeune arbre. Pour aller plus vite, dors dans ton lit.", "jeune_lumiere", "arbre_lumiere"],
+	"arbre_lumiere": ["Voir le grand arbre de lumière", "Encore une nuit. Le soir, on l'aperçoit de toute l'île.", "arbre_lumiere", "arbre_lumiere"],
+
+	"inviter_tous": ["Inviter tout le monde", "Touche l'arbre de lumière, puis « Envoyer les invitations ». Une lettre part pour chacun, même pour ceux d'en haut.", "lettre", "arbre_lumiere"],
+	"buffet": ["Dresser le buffet", "Cinq plats différents, à poser sous l'arbre de lumière. Ta cuisine en fait, et le Café d'Honoré en vend.", "gateau", "arbre_lumiere"],
+	"grande_nuit": ["Vivre la plus belle nuit", "Tout est prêt. À partir de 20 h, touche l'arbre de lumière et choisis « Que la fête commence ! ».", "etoile", "arbre_lumiere"],
 }
 const EN_VILLE := ["mille_tiroirs", "paillette", "casserole", "octave", "verriere"]      ## là où l'on achète, en ville
 ## [identifiant, nom, icône, cadeau de fin, étapes]
@@ -157,9 +188,22 @@ const CHAPITRES := [
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
+	["train", "Le train des nuages", "nuage", ["lanterne_nuage", 2], ["train_ciel", "voir_celestine", "rencontre_rares"]],
+	["soleils", "Trois soleils endormis", "soleil", ["lampe_soleil", 1], ["soleil_1", "soleil_2", "soleil_3"]],
+	["moisson", "La moisson d'en haut", "panier", ["pouf_nuage", 2], ["coton_ciel", "eclat_ciel", "plume_ciel", "goutte_ciel", "fil_ciel", "atelier_ciel"]],
+	["ciel_amis", "Ceux d'en haut", "coeur", ["balancelle_nuage", 1], ["coeurs_ciel", "histoire_ciel", "confiance_ciel"]],
+	["ciel_coeur", "Le Grand Soleil", "etoile", ["fontaine_lumiere", 1], ["pierre_ciel", "offrande", "grand_soleil"]],
+	["graine", "Une graine de lumière", "graine", ["arche_arc", 1], ["planter_lumiere", "jeune_lumiere", "arbre_lumiere"]],
+	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs"}
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
+## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
+const MOISSON := {
+	"coton_ciel": ["coton_ciel", 20, "coton_nuage", "Cotons récoltés"], "eclat_ciel": ["eclats_ciel", 12, "eclat_soleil", "Éclats récoltés"], "plume_ciel": ["plumes_ciel", 8, "plume_aurore", "Plumes ramassées"],
+	"goutte_ciel": ["gouttes_ciel", 8, "goutte_arc", "Gouttes recueillies"], "fil_ciel": ["fils_ciel", 6, "fil_lumiere", "Fils attrapés"],
+}
 const SONGES := 40
 const ECLATS := 22
 const ECLATS_FIN := 30               ## à la fin d'un chapitre : les chapitres mènent, à eux seuls, autour du niveau 10
@@ -365,8 +409,38 @@ static func ok(id: String) -> bool:
 			return townsfolk_met() >= 3
 		"achat_ville":
 			return EN_VILLE.any(func(b: String) -> bool: return _stat("achats_" + b) > 0)
-		"roue", "fete_ville", "invite_ville":
+		"roue", "fete_ville", "invite_ville", "pierre_ciel", "grand_soleil", "grande_nuit":
 			return _stat(id) > 0
+		"train_ciel":
+			return _stat("nuages") > 0
+		"voir_celestine":
+			return Jeu.flag("rencontre_celestine")
+		"rencontre_rares":
+			return Celestes.met() >= Celestes.RARES.size()
+		"soleil_1", "soleil_2", "soleil_3":
+			return Nuages.up(id)
+		"coton_ciel", "eclat_ciel", "plume_ciel", "goutte_ciel", "fil_ciel":
+			return _stat(MOISSON[id][0]) >= int(MOISSON[id][1])
+		"atelier_ciel":
+			return _stat("fabriques_ciel") > 0
+		"coeurs_ciel":
+			return Celestes.best_hearts() >= 2
+		"histoire_ciel":
+			return Celestes.stories() > 0
+		"confiance_ciel":
+			return Celestes.best_kept() >= 2
+		"offrande":
+			return Nuages.OFFRANDE.keys().any(func(k: String) -> bool: return Nuages.given(k) >= int(Nuages.OFFRANDE[k]))
+		"planter_lumiere":
+			return Nuages.age_of_light() >= 1
+		"jeune_lumiere":
+			return Nuages.age_of_light() >= 2
+		"arbre_lumiere":
+			return Nuages.age_of_light() >= 3
+		"inviter_tous":
+			return Finale.invited()
+		"buffet":
+			return Finale.dishes().size() >= Finale.PLATS
 	return false
 
 
@@ -489,7 +563,7 @@ func tick(delta: float) -> void:
 	if _t < 0.6:
 		return
 	_t = 0.0
-	if Jeu.away() and not Jeu.in_town() or Jeu.loose() or not Jeu.flag("rencontre_aubin"):
+	if Jeu.away() and not Jeu.abroad() or Jeu.loose() or not Jeu.flag("rencontre_aubin"):
 		return
 	if not store().has("chapitres"):
 		store()["chapitres"] = Clock.day
