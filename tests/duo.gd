@@ -494,8 +494,9 @@ func ami_base() -> void:
 	await until("vu_roule")
 	main.hud.stick = Vector2.ZERO
 	main.wheels.step_off()
-	# parler à Aubin
+	# parler à Aubin, une fois arrivé là où l'hôte vient de l'appeler
 	var v: Villager = main.folk.all.aubin
+	await real_wait(func(): return v.pos2().distance_to(Vector2(-4.0, 5.0)) < 2.5, 6.0)
 	await catch_up(v)
 	await act()
 	await check("un habitant nous parle", await real_wait(func(): return main.box.is_open(), 8.0))
