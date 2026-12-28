@@ -45,7 +45,13 @@ func clear() -> void:
 	pass
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
+	## L'île se renouvelle : un tour de plus (voir Clock). « quiet » : un tour rattrapé au retour, qui en précède un autre.
+	pass
+
+
+func new_date() -> void:
+	## Un vrai jour commence, à 5 h.
 	pass
 
 

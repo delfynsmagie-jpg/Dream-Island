@@ -137,8 +137,7 @@ func _build() -> void:
 		t0 = Time.get_ticks_msec()
 	Settings.apply_viewport(get_viewport())
 	if Jeu.has_save:
-		Clock.tour = int(Jeu.state.day)      # l'île se construit tout de suite au bon jour : « Solo » n'aura rien à refaire
-		Clock.hour = float(Jeu.state.hour)
+		Jeu.read_clock()                 # l'île se construit tout de suite telle qu'on l'a laissée : « Solo » n'aura rien à refaire
 	Souffle.start()
 	get_viewport().disable_3d = true
 	await Modeles.fetch(Modeles.needed(Jeu.monde), ["res://assets/models/ile_sol.glb", Son.path_of("musique_titre")], func(k: float) -> void: voile.loading(lerpf(0.03, 0.30, k), "On réveille l'île…"))
@@ -230,7 +229,8 @@ func _build() -> void:
 	mark.call("ile du joueur")
 	apply_quality()
 	Settings.changed.connect(_on_setting)
-	Clock.new_day.connect(_on_new_day)
+	Clock.renewed.connect(_on_renewed)
+	Clock.dated.connect(_on_dated)
 	Jeu.item_added.connect(_on_item_added)
 	Jeu.friendship_changed.connect(_on_friendship)
 	Jeu.flag_changed.connect(func(_f: String) -> void: _refresh_goal())
@@ -587,10 +587,6 @@ func _on_setting(key: String) -> void:
 					share.go_back()
 				elif share.role == "hote":
 					share.tress.close_web()
-		"clock_real":
-			Jeu.state.real_day = 0
-			meteo.refresh()
-			folk.dress()
 
 
 # --- titre et création --------------------------------------------------------------------------
@@ -610,16 +606,17 @@ func _show_title() -> void:
 	_leave_room_now()
 	player.visible = false
 	hud.set_visible_hud(false)
-	Clock.hour = 8.6
-	Clock.tour = int(Jeu.state.day)
-	day.apply(Clock.hour)
+	Clock.home()
+	Jeu.read_clock()
+	day.apply(Clock.hour)                # derrière le titre, il est la même heure que dehors
+	lights.night = day.night
 	aubin.visible = true
 	aubin.force_near(Vector2(-12.9, 0.5), Vector2(0.45, 1.0))
 	_title_t = 0.0
 	_title_shot()
 	cam.shot_now()
 	Son.music("musique_titre", 1.5)
-	Son.ambience({"vagues": 0.35, "oiseaux": 0.5})
+	Son.ambience({"vagues": 0.35, "oiseaux": 0.5 * (1.0 - day.night), "grillons": 0.0 if Saison.of() == "hiver" else 0.35 * day.night})
 	var t := Titre.new()
 	t.resume.connect(_resume)
 	t.start_new.connect(_create)
@@ -668,7 +665,7 @@ func _resume() -> void:
 		# personnage créé pour rendre visite à un ami : son propre premier matin l'attend encore
 		Jeu.state.flags.erase("reveil_a_venir")
 		Clock.tour = 1
-		Clock.hour = 7.0
+		Clock.beat = 0
 		await _enter_play(false)
 		await _wake_up()
 		return
@@ -691,8 +688,7 @@ func _visit_showcase() -> void:
 		Jeu.state.name = me[0]
 		Jeu.state.look = (me[1] as Dictionary).duplicate(true)
 	Vitrine.quiet_day()
-	Clock.tour = int(Jeu.state.day)
-	Clock.hour = float(Jeu.state.hour)
+	Jeu.read_clock()
 	await _enter_play(false)
 	await _frames(2)
 	await voile.say("Ton île, terminée. Promène-toi : rien ne s'enregistre ici.", 1.8)
@@ -707,8 +703,8 @@ func _create() -> void:
 	player.visible = true
 	player.locked = true
 	aubin.visible = false
-	Clock.hour = 9.2
-	day.apply(Clock.hour)
+	day.apply(9.2)                       # une belle lumière pour se choisir un visage, quelle que soit l'heure
+	lights.night = day.night
 	var spot := Vector2(-10.1, 2.9)
 	var look: Dictionary = Avatar.default_look()
 	player.teleport(spot, Vector2(0, 1))
@@ -768,7 +764,6 @@ func _on_created(look: Dictionary) -> void:
 	await voile.close()
 	_creator = null
 	panel = null
-	var saved_settings_day := 0
 	Jeu.erase()
 	var n: String = look.name
 	Jeu.state.name = n
@@ -776,11 +771,9 @@ func _on_created(look: Dictionary) -> void:
 	Jeu.state.look = look.duplicate(true)
 	Jeu.state.started = true
 	Jeu.state.created = Time.get_datetime_string_from_system()
-	Jeu.state.real_day = saved_settings_day
 	Jeu.state.world = Monde.nouveau(randi_range(1, 99999))
 	Jeu.state.songes = 100
-	Clock.tour = 1
-	Clock.hour = 7.0
+	Jeu.read_clock()
 	if _then != "":
 		Jeu.set_flag("reveil_a_venir")
 		Jeu.save_game()
@@ -809,8 +802,7 @@ func _enter_play(resume: bool) -> void:
 	player.visible = true
 	player.avatar.apply_look(Jeu.state.look)
 	if resume:
-		Clock.hour = float(Jeu.state.hour)
-		Clock.tour = int(Jeu.state.day)
+		Jeu.read_clock()
 	if not (is_same(_shown, Jeu.monde) and _shown_day == Clock.tour and share.role == "" and not Jeu.away()):
 		await load_island()              # sinon, c'est l'île de l'écran titre : elle est déjà prête
 	aubin.visible = true
@@ -832,6 +824,7 @@ func _enter_play(resume: bool) -> void:
 		cam.pitch = 0.42
 		cam.dist = CameraRig.WALK
 	day.apply(Clock.hour)
+	Clock.settle()                       # ce qui a poussé pendant l'absence se met en place derrière le voile
 	cam.snap()
 	_refresh_goal()
 
@@ -862,9 +855,8 @@ func host_from_title(which: String) -> void:
 		var nom: String = Jeu.state.name
 		Jeu.use_slot(which)
 		if not Jeu.has_save:
-			Clock.tour = 1
-			Clock.hour = 8.0
 			Jeu.fresh(nom, look)
+			Jeu.read_clock()
 			if which == "_creatif":
 				Jeu.state.world = Monde.creative(randi_range(1, 99999))
 				Avancee.unlock(Jeu.state)
@@ -934,7 +926,7 @@ func _wake_up() -> void:
 	cam.set_shot(at + Vector3(1.6, 2.2, 2.0), at, 34.0)
 	cam.shot_now()
 	voile.aim(Vector2(0.5, 0.5))
-	Son.music("musique_jour", 3.0)
+	Son.music(_music_for(Clock.hour), 3.0)
 	await voile.open(1.4)
 	await _wait(1.3)
 	player.avatar.set_expression("reveur")
@@ -1543,7 +1535,7 @@ func _look_at_works(id: String) -> void:
 	var o: Dictionary = Jeu.monde.batiments.get(id, {})
 	if o.is_empty():
 		return
-	var t := "%s : %s de travaux." % [Db.batiments[o.b].nom, Ouvrages.note(o)] if o.has("fin") else "%s : ce sera fini demain matin." % Db.batiments[o.b].nom
+	var t := "%s : %s de travaux." % [Db.batiments[o.b].nom, Ouvrages.note(o)] if o.has("fin") else "%s : ce sera fini dans %s." % [Db.batiments[o.b].nom, Clock.after()]
 	if Jeu.own() and o.has("fin"):
 		open_quests("faire", "travaux:" + id)
 		return
@@ -1910,10 +1902,23 @@ func _knock(lieu: String) -> void:
 			_narrate(["%s range encore ses cartons. Repasse dans un petit moment." % Db.habitants[who].nom])
 			return
 		if not Batiments.open_now(b) and not Jeu.state.get("vitrine", false):
-			Son.play("refus", -8.0)
-			_narrate(["%s : c'est fermé. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])
+			if who == "" or not Habitants.stays_in(who):
+				Son.play("refus", -8.0)
+				_narrate(["%s : tout est éteint. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])
+			else:
+				_ring(lieu, who, int(h[0]))
 			return
 	_go_in(lieu)
+
+
+func _ring(lieu: String, who: String, opens: int) -> void:
+	## Un magasin fermé n'est jamais vide : son marchand y habite. On sonne, une lumière s'allume, et il ouvre. À l'heure réelle, on ne
+	## fait attendre personne jusqu'au lendemain matin.
+	_ask("C'est fermé jusqu'à %d h. Mais %s habite ici, et il y a une sonnette." % [opens, Db.habitants[who].nom], [{"t": "Sonner"}, {"t": "Le laisser dormir"}], func(k: int) -> void:
+		if k != 0:
+			return
+		Son.play("sonnette", -4.0)
+		_narrate([["Des pas. Une lumière. La porte s'ouvre.", "Une fenêtre s'allume. « J'arrive, j'arrive… »", "On entend quelqu'un chercher ses pantoufles. Puis la porte s'ouvre."][randi() % 3]], func(_k: int) -> void: _go_in(lieu)))
 
 
 func _go_in(lieu: String) -> void:
@@ -2053,24 +2058,18 @@ func _leave_room_now() -> void:
 
 
 func _bed_menu(i: Interactable) -> void:
-	if Settings.get_v("clock_real"):
-		_narrate(["L'île suit l'heure de ta montre. Ce lit sert donc surtout à rêvasser."])
-		return
-	var h := Clock.hour
-	var opts := [{"t": "Jusqu'au matin", "h": 7.0}, {"t": "Jusqu'au soir", "h": 19.0}, {"t": "Pas maintenant", "h": -1.0}]
-	if h > 16.5 or h < 5.0:
-		opts[1] = {"t": "Jusqu'à midi", "h": 12.0}
+	## L'heure est celle de la vraie vie : dormir ne l'avance pas. Mais l'île profite du silence pour se renouveler tout de suite.
 	var together := share.company() or share.role == "ami" and Jeu.guest()
-	_ask("Le lit est tout chaud, comme s'il t'attendait. Dormir un peu ?", opts, func(k: int) -> void:
-		if k < 0 or opts[k].h < 0.0:
+	_ask("Le lit est tout chaud, comme s'il t'attendait. Si tu dors un peu, l'île se renouvelle tout de suite. Sinon, ce sera dans %s." % Clock.after(), [{"t": "Dormir un peu"}, {"t": "Pas maintenant"}], func(k: int) -> void:
+		if k != 0:
 			return
 		if not together:
-			_sleep(opts[k].h, i)
-		elif not await share.orders.ask("dodo", [opts[k].h]):
+			_sleep(i)
+		elif not await share.orders.ask("dodo", []):
 			hud.toast("Pas moyen de dormir pour l'instant", Style.icon("lune")))
 
 
-func _sleep(until: float, i: Interactable) -> void:
+func _sleep(i: Interactable) -> void:
 	_busy = true
 	mode = Mode.CINEMATIQUE
 	player.locked = true
@@ -2087,8 +2086,7 @@ func _sleep(until: float, i: Interactable) -> void:
 	await _wait(2.2)
 	voile.aim(Vector2(0.5, 0.5))
 	await voile.close(0.9)
-	var d := Clock.tour
-	Clock.sleep_until(until)
+	Clock.rest()
 	Ventre.night()
 	if not Jeu.away():
 		Ouvrages.rest()
@@ -2097,7 +2095,8 @@ func _sleep(until: float, i: Interactable) -> void:
 	folk.place_all()
 	meteo.refresh()
 	save()
-	await voile.say("Jour %d, %s" % [Clock.tour, {"aube": "le soleil s'étire.", "matin": "le soleil s'étire.", "apres_midi": "l'île bâille un peu.", "soir": "les lampions s'allument.", "nuit": "les étoiles veillent."}[Clock.moment()]] if Clock.tour != d else "Quelques heures plus tard…", 1.4)
+	await voile.say("Il est %s. %s" % [Clock.label(), {"aube": "Le soleil s'étire, et l'île s'est regarnie.", "matin": "L'île s'est regarnie pendant ta sieste.", "apres_midi": "L'île s'est regarnie pendant ta sieste.",
+		"soir": "Les lampions s'allument, et l'île s'est regarnie.", "nuit": "Les étoiles veillent, et l'île s'est regarnie."}[Clock.moment()]], 1.8)
 	await voile.open(0.9)
 	player.avatar.set_expression("content", 3.0)
 	player.stand_up(i.stand if not room.walk.blocked(i.stand, 0.16) else room.open_spot())
@@ -2455,7 +2454,7 @@ func _back_to_title(rebuild := false) -> void:
 		_leave_room_now()
 	if Jeu.away():
 		Jeu.visite = {}
-		Clock.leave_town()
+		Clock.town = false
 		mode = Mode.CHARGEMENT
 		await travel.show_island("")
 	mode = Mode.CHARGEMENT               # l'île se remonte derrière le voile : rien ne doit vivre, ni se gagner, pendant ce temps
@@ -2854,19 +2853,39 @@ func _on_friendship(who: String, pts: int, gained: int) -> void:
 		_gift_banner("%s et toi : %d cœur%s" % [Db.habitants[who].nom, h, "s" if h > 1 else ""], Style.icon("coeur"))
 
 
-func _on_new_day(_d: int) -> void:
+func _on_renewed(_tour: int, quiet: bool) -> void:
+	## L'île se renouvelle : toutes les demi-heures, et chaque fois que l'on dort (voir Clock).
 	if Jeu.away():
-		travel.late = true               # l'île de la maison attend le retour du joueur pour changer de jour
+		travel.late += 1                 # l'île de la maison attend le retour du joueur
 		return
-	Jeu.state.stats.days += 1
-	pickups.new_day()
-	for id in batiments.new_day():
+	if quiet:
+		garden.renew(true)               # un tour rattrapé : seules les plantes et les bêtes ont besoin de le vivre
+		farm.renew(true)
+		return
+	pickups.renew()
+	for id in batiments.renew():
 		walk.rebuild_area(Vector2(batiments.nodes[id].at.x, batiments.nodes[id].at.z), 6.0)
 		hud.toast("%s : les travaux sont finis !" % Db.batiments[batiments.nodes[id].b].nom, Style.icon("marteau"))
 	for s in systems:
-		s.new_day()
+		s.renew()
 	if mode == Mode.JEU and not inside:
-		hud.toast("Un nouveau jour se lève : l'île s'est regarnie", Style.icon("aube"))
+		hud.toast("L'île s'est regarnie", Style.icon("feuille"))
+
+
+func catch_up() -> void:
+	## De retour chez soi : l'île vit d'un coup les tours passés pendant l'absence.
+	var n: int = travel.late
+	travel.late = 0
+	for k in n:
+		_on_renewed(Clock.tour, k < n - 1)
+
+
+func _on_dated(_n: int) -> void:
+	## Un vrai jour commence, à 5 h : vitrines, idées du jour, fêtes, tenues de saison.
+	for s in systems:
+		s.new_date()
+	if mode == Mode.JEU and not inside and Clock.is_between(5.0, 6.0):
+		hud.toast("Un nouveau jour se lève sur l'île", Style.icon("aube"))
 
 
 func _on_level_up(l: int) -> void:

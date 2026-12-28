@@ -268,7 +268,7 @@ static func offer(id: String, shop: String) -> int:
 
 
 static func bought(shop: String) -> Dictionary:
-	## Quantités déjà achetées aujourd'hui dans cette boutique.
+	## Quantités déjà achetées dans cette boutique. La vitrine change chaque vrai jour ; les rayons, eux, se remplissent à chaque tour.
 	var b: Dictionary = Jeu.state.boutique
 	if int(b.get("jour", -1)) != Clock.tour:
 		b.clear()
@@ -306,7 +306,7 @@ static func buy(shop: String, id: String, n := 1) -> String:
 		if s.has("niv"):
 			return "Ce sera au niveau %d" % int(s.niv)
 		if int(s.reste) < n:
-			return "Il n'y en a plus aujourd'hui"
+			return "Il n'y en a plus. On en remet dans %s" % Clock.after()
 		if not Jeu.spend(int(s.prix) * n):
 			return "Il te manque %d piécettes" % (int(s.prix) * n - int(Jeu.state.songes))
 		var got := bought(shop)

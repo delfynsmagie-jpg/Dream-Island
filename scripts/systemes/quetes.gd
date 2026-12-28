@@ -27,7 +27,7 @@ static func todo() -> Array:
 			if s != step and not Guide.store().has(s):
 				chapter.append(s)
 		for s: String in chapter:
-			(later if Guide.waits(s) else out).append("pas:" + s)
+			(later if Guide.waits(s) or Guide.asleep(s) else out).append("pas:" + s)
 		# et ce que le prochain niveau apportera, pour donner envie
 		var soon := Guide.soon()
 		if soon != "" and "pas:" + soon not in later:
@@ -119,6 +119,8 @@ static func goal(which := "") -> Dictionary:
 	if id.begins_with("bat:") or id.begins_with("pas:"):
 		if not q.besoins.is_empty() and Besoins.ready_(q.besoins) and not q.besoins.any(func(r: Dictionary) -> bool: return r.get("compte", false)):
 			out["note"] = "Tu as tout ce qu'il faut !"
+		if id.begins_with("pas:") and Guide.asleep(id.trim_prefix("pas:")):
+			out["note"] = "Rendez-vous à %d h" % int(Guide.hours_of(id.trim_prefix("pas:"))[0])
 	return out
 
 
@@ -142,6 +144,8 @@ static func info(id: String) -> Dictionary:
 				"gain": [[Style.icon("songe"), Besoins.coins(Guide.SONGES), true, Besoins.OR], [Style.icon("etoile"), "%d éclats" % Jeu.share(0.04, Guide.ECLATS)]]}, true)
 			q.teinte = Style.tint_of(q.tex)
 			q.besoins = step_needs(k)
+			if Guide.asleep(k) and not q.fait:
+				q.sous += "  ·  à partir de %d h" % int(Guide.hours_of(k)[0])
 		"chapitre":
 			var c: Array = Guide.CHAPITRES[int(k)]
 			var n := Guide.chapter_done(int(k))

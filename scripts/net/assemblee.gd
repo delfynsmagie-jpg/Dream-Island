@@ -296,7 +296,7 @@ func welcome(id: int) -> void:
 	var list := [player_row(1)]
 	for k in share._playing():
 		list.append(player_row(k))
-	share.link.send(id, Protocole.M.ILE, {"ville": 1, "toi": id, "hote": String(Jeu.state.name), "nom": share.friends[id].nom, "instant": Clock.world_hours() + Clock.skew, "gens": Citadins.book().keys(), "joueurs": list})
+	share.link.send(id, Protocole.M.ILE, {"ville": 1, "toi": id, "hote": String(Jeu.state.name), "nom": share.friends[id].nom, "instant": Clock.now(), "gens": Citadins.book().keys(), "joueurs": list})
 
 
 func part(a: int, b: int) -> void:
@@ -321,7 +321,7 @@ func arrive(d: Dictionary) -> void:
 	if share.host_name == "" or Filtre.refuse(share.host_name) != "":
 		share.host_name = "Quelqu'un"
 	# l'heure de la ville est celle du premier arrivé : quelques secondes d'écart entre deux téléphones, pas plus
-	Clock.skew = clampf(Protocole.real(d.get("instant"), 0.0, 1.0e10, Clock.world_hours()) - Clock.world_hours(), -48.0, 48.0)
+	Clock.follow(Protocole.real(d.get("instant"), 0.0, 1.0e11, Clock.now()))
 	Citadins.set_book(Protocole.list(d.get("gens"), 64))
 	for p: Variant in Protocole.list(d.get("joueurs"), Protocole.EN_VILLE):
 		if p is Array and p.size() == 5:

@@ -136,7 +136,7 @@ func grow(id: String) -> void:
 	var k := Monde.taille_arbre(o, Clock.tour)
 	trees[id].scale = Vector3.ONE * float(o.s) * k
 	trees[id].set_meta("grown", k >= 1.0)
-	_inter[id].label = "Secouer" if k >= 1.0 else "Encore %d jour%s" % [3 - Monde.age(o, Clock.tour), "s" if 3 - Monde.age(o, Clock.tour) > 1 else ""]
+	_inter[id].label = "Secouer" if k >= 1.0 else "Grandit encore %s" % Clock.after(3 - Monde.age(o, Clock.tour))
 	_inter[id].data["jeune"] = k < 1.0
 
 
@@ -193,7 +193,7 @@ func pick_flower(id: String) -> void:
 	_refresh_flower(id)
 
 
-func new_day() -> void:
+func renew() -> void:
 	## Fleurs repoussées, jeunes arbres un peu plus grands.
 	for id in _flower:
 		_refresh_flower(id)

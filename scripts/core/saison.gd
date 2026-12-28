@@ -49,11 +49,16 @@ static func weather(n := -1, s := -1) -> String:
 		return "neige" if season == "hiver" else "soleil"
 	if n < 0 and Clock.tour <= 4:
 		return "soleil"                  # les deux premières heures d'une île, il fait toujours beau
+	return sky(int(Jeu.monde.graine) if Jeu.monde else 1, d, k)
+
+
+static func sky(seed_: int, n: int, s: int) -> String:
+	## Le temps d'un pays, un jour donné : le même pour tous ceux qui y sont. Il tient souvent plusieurs tranches de suite.
+	var season := of(n)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|temps" % [int(Jeu.monde.graine) if Jeu.monde else 1, d])
+	rng.seed = hash("%d|%d|temps" % [seed_, n])
 	var w := Pickups.draw(rng, POIDS[season])
-	# le même temps tient souvent plusieurs tranches de suite
-	for i in k:
+	for i in s:
 		if rng.randf() < 0.34:
 			w = Pickups.draw(rng, POIDS[season])
 	return w

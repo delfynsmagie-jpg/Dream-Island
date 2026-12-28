@@ -14,6 +14,7 @@ const FLOWERS_MAX := 260
 const CROSS_REACH := 1.2
 const FIRST_SEEDS := {"graine_salade": 4, "graine_carotte": 4, "graine_tomate": 3}
 const FIRST_PLOT := "parcelle_2"
+const GORGEE := 8                    ## un arrosage suffit pour huit tours (quatre heures), et davantage pour les plantes sobres
 const WEEDS := 0.10                  ## chance qu'une herbe folle pousse la nuit au pied d'un plant
 const SCARECROW := 6.0               ## un épouvantail tient les herbes folles à distance
 
@@ -123,14 +124,14 @@ static func keys_of(id: String, item: String) -> Array:
 	return range(size_of(item)).map(func(n: int) -> String: return "%s:%d" % [id, n])
 
 
-static func wet(rec: Dictionary, day: int, p := {}) -> bool:
-	## La terre est-elle encore humide ce jour-là ? Certaines cultures et certaines parcelles gardent l'eau plus longtemps.
+static func wet(rec: Dictionary, tour: int, p := {}) -> bool:
+	## La terre est-elle encore humide à ce tour-là ? Certaines cultures et certaines parcelles gardent l'eau plus longtemps.
 	if p.has("arrose"):
 		return true
 	if not rec.has("e"):
 		return false
 	var n := int(Db.cultures[rec.c].soif) if rec.get("c", "") != "" else 1
-	return day - int(rec.e) < n + int(p.get("eau", 0))
+	return tour - int(rec.e) < (n + int(p.get("eau", 0))) * GORGEE
 
 
 static func in_season(rec: Dictionary, season: String, p := {}) -> bool:
@@ -138,7 +139,7 @@ static func in_season(rec: Dictionary, season: String, p := {}) -> bool:
 
 
 static func pace(rec: Dictionary, season: String, p := {}) -> float:
-	## Jours gagnés en une journée : moitié moins hors saison, et moitié moins au milieu des herbes folles.
+	## Tours gagnés à chaque tour : moitié moins hors saison, et moitié moins au milieu des herbes folles.
 	return (1.0 if in_season(rec, season, p) else 0.5) * (0.5 if rec.has("h") else 1.0)
 
 
@@ -154,7 +155,7 @@ static func stage(rec: Dictionary) -> int:
 
 
 static func one_day(rec: Dictionary, season: String, was_wet: bool, p := {}) -> void:
-	## Une nuit passe : la plante grandit si la terre était humide.
+	## Un tour passe : la plante grandit si la terre était humide.
 	if rec.get("c", "") == "" or not was_wet:
 		return
 	rec["g"] = minf(float(rec.get("g", 0.0)) + pace(rec, season, p), float(Db.cultures[rec.c].jours))
@@ -215,7 +216,7 @@ static func thirsty(k: String) -> bool:
 
 
 static func part(k: String) -> float:
-	## Avancement de 0 à 1, au fil de la journée : c'est ce que l'on voit et ce que l'on lit.
+	## Avancement de 0 à 1, au fil des minutes : c'est ce que l'on voit et ce que l'on lit.
 	var r := rec(k)
 	if r.get("c", "") == "":
 		return 0.0
@@ -223,7 +224,7 @@ static func part(k: String) -> float:
 		return 1.0
 	var g := float(r.get("g", 0.0))
 	if damp(k):
-		g += pace(r, Saison.of(), plot_of(k)) * clampf(fposmod(Clock.hour - 5.0, 24.0) / 24.0, 0.0, 1.0)
+		g += pace(r, Saison.of(), plot_of(k)) * (1.0 - float(Clock.next_in()) / Clock.TOUR)
 	return clampf(g / float(Db.cultures[r.c].jours), 0.02, 0.97)
 
 
@@ -394,7 +395,7 @@ func refresh(k: String) -> void:
 		i.priority = 2
 	else:
 		var d := days_left(r, Saison.of(), p)
-		i.label = "%s : %d %%, encore %d jour%s" % [cu.nom, roundi(g * 100.0), d, "s" if d > 1 else ""]
+		i.label = "%s : %d %%, encore %s" % [cu.nom, roundi(g * 100.0), Clock.after(d)]
 		i.icon = "oeil"
 
 
@@ -664,13 +665,12 @@ func _harvest(i: Interactable, keys: Array) -> void:
 	main._free()
 
 
-# --- la nuit --------------------------------------------------------------------------------------------------
+# --- à chaque tour --------------------------------------------------------------------------------------------------
 
-func new_day() -> void:
+func renew(quiet := false) -> void:
+	## Ce qui a eu de l'eau grandit. Un tour rattrapé au retour (« quiet ») ne fait ni herbes folles, ni annonces.
 	var y := Clock.tour - 1
-	var rained := false
-	for s in 3:
-		rained = rained or Saison.raining(y, s)
+	var rained := Saison.raining()
 	var season := Saison.of()
 	var guards := []                     # épouvantails
 	for o: Dictionary in Jeu.monde.poses.values():
@@ -682,9 +682,13 @@ func new_day() -> void:
 			store().erase(k)             # la parcelle n'existe plus
 			continue
 		var r: Dictionary = store()[k]
+		if rained and not p.has("abri"):
+			r["e"] = Clock.tour          # la pluie arrose, comme l'arrosoir
 		one_day(r, season, rained and not p.has("abri") or wet(r, y, p), p)
-		if stage(r) in [1, 2] and not r.has("h") and weed_tonight(k, Clock.tour, int(Jeu.monde.graine), p, pos_of(k), guards):
+		if not quiet and stage(r) in [1, 2] and not r.has("h") and weed_tonight(k, Clock.tour, int(Jeu.monde.graine), p, pos_of(k), guards):
 			r["h"] = 1
+	if quiet:
+		return
 	refresh_all()
 	var born := _cross_all(y, rained)
 	if not born.is_empty() and Jeu.visite.is_empty():
@@ -692,10 +696,10 @@ func new_day() -> void:
 		var rare := born.filter(func(f: String) -> bool: return int(Jeu.monde.fleurs[f].c) >= 4)
 		if not rare.is_empty():
 			var o: Dictionary = Jeu.monde.fleurs[rare[0]]
-			main.news.push("Une fleur rare a éclos !", Db.icon("fl_%s_%d" % [o.t, int(o.c)]), [[null, "%s %s : tes fleurs se sont croisées cette nuit." % [Db.fleurs[o.t].nom, Db.fleurs[o.t].couleurs[int(o.c)][0]]]])
+			main.news.push("Une fleur rare a éclos !", Db.icon("fl_%s_%d" % [o.t, int(o.c)]), [[null, "%s %s : tes fleurs se sont croisées." % [Db.fleurs[o.t].nom, Db.fleurs[o.t].couleurs[int(o.c)][0]]]])
 			Jeu.gain(8)
 		else:
-			main.hud.toast("Une fleur a poussé cette nuit", Style.icon("fleur"))
+			main.hud.toast("Une nouvelle fleur a poussé", Style.icon("fleur"))
 	var ready_ := store().values().filter(ripe).size()
 	if ready_ > 0 and Jeu.visite.is_empty():
 		main.hud.toast("Au potager, %s" % ("%d plants sont mûrs" % ready_ if ready_ > 1 else "un plant est mûr"), Style.icon("graine"))
@@ -717,7 +721,7 @@ func _cross_all(day: int, rained: bool) -> Array:
 	var ids := F.keys()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%d|fleurs" % [int(Jeu.monde.graine), day])
-	var season := Saison.of(day)
+	var season := Saison.of()
 	for x in ids.size():
 		if out.size() >= 4 or F.size() >= FLOWERS_MAX:
 			break

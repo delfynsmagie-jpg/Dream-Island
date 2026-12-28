@@ -27,6 +27,8 @@ var _leaves: MultiMeshInstance3D
 var _leaf_mat: ShaderMaterial
 var _bolt := 9.0
 var _first := true
+var _slot := -1                      ## tranche de la journée déjà regardée (voir Saison.slot)
+var _look := 0.0
 var warm := false                    ## derrière l'écran de chargement : tout montrer une fois
 
 
@@ -70,13 +72,14 @@ func load_world() -> void:
 	refresh()
 
 
-func new_day() -> void:
+func new_date() -> void:
 	refresh()
 
 
 func refresh() -> void:
 	## Relit saison et météo ; le changement visuel est progressif, sauf au chargement.
 	var theme: String = main.deco.theme
+	_slot = Saison.slot()
 	season = Saison.of()
 	var w := Themes.sky(Saison.weather(), theme)
 	if Themes.look(season, theme) != look or _first:
@@ -135,6 +138,11 @@ func _ease(k: float) -> void:
 func _process(delta: float) -> void:
 	if main == null or main.world == null:
 		return
+	_look -= delta
+	if _look <= 0.0:
+		_look = 5.0
+		if Saison.slot() != _slot:
+			refresh()
 	_ease(1.0 - exp(-delta * 0.5))
 	flash = maxf(0.0, flash - delta * 3.2)
 	if now == "orage" and main.mode == Main.Mode.JEU:

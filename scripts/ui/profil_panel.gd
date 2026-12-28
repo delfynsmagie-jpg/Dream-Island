@@ -125,7 +125,7 @@ static func summary() -> Array:
 		["etoile", "Niveau", "%d, %s" % [Jeu.level(), Progres.title_of(Jeu.level())]],
 		["eclat", "Éclats", "%d / %d" % [int(s.eclats), Jeu.threshold(Jeu.level() + 1)]],
 		["calendrier", "Île née le", _date(String(s.created))],
-		["chrono", "Jours passés ici", str(int(s.stats.days))],
+		["chrono", "Jours passés ici", str(Jeu.days_here())],
 		["mairie", "Réputation", "%d étoile%s sur 5" % [int(r.etoiles), "s" if int(r.etoiles) > 1 else ""]],
 		["tete", "Commerçants", "%d sur %d" % [Habitants.order().filter(func(w: String) -> bool: return Habitants.state(w) != "").size() + 1, Habitants.order().size() + 1]],
 		["maison", "Villageois", "%d sur %d" % [Residents.count(), Residents.MAX]],

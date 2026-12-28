@@ -18,7 +18,7 @@ func load_world() -> void:
 	_day_requests()
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	_day_requests()
 	main._refresh_goal()
 

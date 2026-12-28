@@ -104,7 +104,7 @@ func go() -> void:
 	var first := int(store().get("n", 0)) == 0
 	Citadins.refresh()
 	Jeu.visite = world_of()
-	Clock.enter_town()
+	Clock.town = true
 	await _show(true)
 	store()["n"] = int(store().get("n", 0)) + 1
 	Jeu.stat("villes")
@@ -152,9 +152,7 @@ func leave() -> void:
 	await main.voile.say("Te revoilà chez toi. L'île t'a gardé ta place.", 1.6)
 	await main.voile.open(0.9)
 	_free()
-	if main.travel.late:
-		main.travel.late = false
-		main._on_new_day(Clock.tour)
+	main.catch_up()
 	if Salon.on():
 		main.share.open_island()
 	_busy = false
@@ -163,9 +161,10 @@ func leave() -> void:
 func come_home() -> bool:
 	## Remet en place l'île du joueur et son heure à elle (derrière le voile).
 	Jeu.visite = {}
-	Clock.leave_town()
+	Clock.town = false
+	Clock.home()
 	if await main.share.gate.come_back():
-		main.travel.late = false
+		main.travel.late = 0
 		return false                     # des amis animent l'île : elle arrive de chez eux
 	await _show(false)
 	return true
@@ -277,15 +276,16 @@ static func world_of() -> Dictionary:
 
 
 static func refresh_sky(w: Dictionary) -> void:
-	## Saison et temps de la ville : les mêmes pour tous, d'après son propre calendrier.
-	var d := Clock.town_day()
-	var season: String = Saison.ORDRE[posmod(d - 1, Saison.LONG * 4) / Saison.LONG]
-	var r := RandomNumberGenerator.new()
-	r.seed = hash("%d|ville|temps" % d)
-	w["saison"] = season
-	w["meteo"] = Pickups.draw(r, Saison.POIDS[season])
-	w["date"] = "%s %d" % [Saison.NOMS[season], posmod(d - 1, Saison.LONG) + 1]
-	w["jour_ville"] = d
+	## Saison et temps de la ville : les mêmes pour tous ceux qui s'y promènent.
+	var d := Clock.today()
+	w["saison"] = Saison.of(d)
+	w["meteo"] = Saison.sky(2612, d, Saison.slot())
+	w["date"] = Saison.words(d)
+	w["ciel"] = _sky_now()
+
+
+static func _sky_now() -> int:
+	return Clock.today() * 100 + Saison.slot()
 
 
 func clear() -> void:
@@ -389,7 +389,7 @@ func cabin_at(k: int) -> Vector3:
 
 func _turn(_delta: float) -> void:
 	# elle suit l'heure de la ville : tous les joueurs voient les nacelles à la même place
-	spin = fposmod((Time.get_unix_time_from_system() + Clock.skew * 60.0) * 0.10, TAU)
+	spin = fposmod(Clock.now() * 0.10, TAU)
 	wheel.rotation.z = spin
 	for k in cabins.size():
 		cabins[k].position = cabin_at(k)
@@ -446,7 +446,7 @@ func _process(delta: float) -> void:
 		ship.transform = base.translated(Vector3(0, sin(_t * 0.7) * 0.045, 0)) * Transform3D(Basis.from_euler(Vector3(sin(_t * 0.55) * 0.008, 0, sin(_t * 0.43) * 0.005)), Vector3.ZERO)
 	if wheel and not main.inside:
 		_turn(minf(delta, 0.1))
-	if here() and int(Jeu.visite.get("jour_ville", 0)) != Clock.town_day():
+	if here() and int(Jeu.visite.get("ciel", 0)) != _sky_now():
 		refresh_sky(Jeu.visite)
 		main.meteo.refresh()
 		main.folk.dress()

@@ -105,7 +105,7 @@ func _pet(k: int) -> Dictionary:
 	var with_me := int(Compagnons.store().avec) == k
 	var l := [_hearts(Compagnons.hearts(p)), [Style.icon("manger"), "Il aime %s" % Compagnons._tastes(p.e)]]
 	var left := Compagnons.finds_left(p)
-	l.append([Style.icon("recherche"), "Encore %d trouvaille%s à flairer aujourd'hui" % [left, "s" if left > 1 else ""] if left > 0 else "Il a déjà bien flairé aujourd'hui"])
+	l.append([Style.icon("recherche"), "Encore %d trouvaille%s à flairer" % [left, "s" if left > 1 else ""] if left > 0 else "Son flair se repose encore %s" % Clock.after()])
 	l.append([Style.icon("calendrier"), "Avec toi depuis %s" % ("aujourd'hui" if Clock.today() <= int(p.j) else "%d jour%s" % [Clock.today() - int(p.j), "s" if Clock.today() - int(p.j) > 1 else ""])])
 	var b := []
 	if with_me:
@@ -141,12 +141,12 @@ func _beast(k: String) -> Dictionary:
 		return {"tex": portrait(r), "nom": where, "sous": "Un essaim très occupé", "desc": "Plus il y a de fleurs autour, plus vite le miel arrive. Dix-huit fleurs, et c'est la fête. L'hiver, elles se reposent.", "lignes": l, "boutons": []}
 	l.append(_hearts(Ferme.hearts(r)))
 	if r.e != "poussin":
-		l.append([Style.icon("epi"), "Bien nourri%s aujourd'hui" % ("e" if f.genre == "f" else "") if Ferme.fed(r, Clock.tour) else "N'a pas encore mangé aujourd'hui", Ferme.fed(r, Clock.tour)])
+		l.append([Style.icon("epi"), "Bien nourri%s" % ("e" if f.genre == "f" else "") if Ferme.fed(r, Clock.tour) else "A un petit creux", Ferme.fed(r, Clock.tour)])
 	if r.e == "poule":
 		l.append([Db.icon("oeuf"), "%d œuf%s dans la paille" % [int(r.p), "s" if int(r.p) > 1 else ""]])
 	elif r.e == "poussin":
 		var d := maxi(0, Ferme.CHICK_DAYS - (Clock.tour - int(r.get("b", Clock.tour))))
-		l.append([Style.icon("calendrier"), "Une poule dans %d jour%s" % [d, "s" if d > 1 else ""] if d > 0 else "Bientôt une grande poule"])
+		l.append([Style.icon("calendrier"), "Une poule dans %s" % Clock.after(d) if d > 0 else "Bientôt une grande poule"])
 	else:
 		l.append([Db.icon("laine"), "Laine : %s" % ("prête à tondre" if Ferme.can_shear(r) else "%d %%" % roundi(float(r.p) / Ferme.WOOL * 100.0))])
 	if Jeu.right() >= Protocole.Droit.CONSTRUIRE:

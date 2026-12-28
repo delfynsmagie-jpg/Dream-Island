@@ -657,7 +657,7 @@ func friend_did(key: String, old: int) -> void:
 	refresh(key)
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	if cave == null:
 		return
 	for t: String in _things.keys():
@@ -795,7 +795,7 @@ func _listen() -> void:
 	if not _song_due():
 		Son.play("cloche_lune", -8.0, NOTES[2] * 0.5)
 		main._free()
-		main._narrate(["L'écho a assez chanté pour aujourd'hui. Il aura une nouvelle chanson demain."])
+		main._narrate(["L'écho reprend son souffle. Il aura une nouvelle chanson dans %s." % Clock.after()])
 		return
 	_tune = tune_of(Clock.tour if opened("echo") else -1)
 	_at = 0

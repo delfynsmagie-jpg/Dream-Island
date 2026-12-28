@@ -82,7 +82,7 @@ func obey(what: String, args: Array, from: int) -> bool:
 			if not Residents.is_one(s) or not Citadins.is_one(s) or Residents.awaited() != "" or Residents.count() >= Residents.MAX or Jeu.state.habitants.get(s, {}).get("etat", "") != "":
 				return false
 			Residents.store()["attendu"] = s
-			Residents.store()["dit"] = Clock.today()
+			Residents.store()["dit"] = Clock.tour
 			return true
 		"fete":
 			if not Db.evenements.has(s) or not main.events.here.is_empty():

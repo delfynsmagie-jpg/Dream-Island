@@ -367,7 +367,7 @@ func refresh(id: String) -> void:
 	put(id)
 
 
-func new_day() -> Array:
+func renew() -> Array:
 	## Les chantiers de la veille ouvrent leurs portes. Renvoie les bâtiments terminés.
 	var done := []
 	for id in nodes.keys():

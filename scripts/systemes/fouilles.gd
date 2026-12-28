@@ -36,7 +36,7 @@ func load_world() -> void:
 		_open(int(k), Vector2(t[0], t[1]))
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	var before := (_marks.values() + _holes.values()).map(func(m: Array) -> Vector2: return m[3])
 	load_world()
 	for p: Vector2 in before + (_marks.values() + _holes.values()).map(func(m: Array) -> Vector2: return m[3]):

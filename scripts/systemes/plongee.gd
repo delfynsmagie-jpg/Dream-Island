@@ -85,7 +85,7 @@ func world_ready() -> void:
 		load_world()
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	load_world()
 
 

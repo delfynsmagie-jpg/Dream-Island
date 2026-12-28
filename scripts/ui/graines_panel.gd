@@ -33,7 +33,7 @@ func sheet(id: String) -> Dictionary:
 	var b := [["Semer ici", Style.MENTHE, "graine", func() -> void: sown.emit(id, false)]]
 	if n > 1:
 		b.append([("Semer toute la parcelle (%d)" if n == _free else "Semer %d plants") % n, Style.CIEL, "plus", func() -> void: sown.emit(id, true)])
-	return {"tex": Db.icon(c), "nom": cu.nom, "sous": "Prêt dans %d jour%s" % [d, "s" if d > 1 else ""], "desc": cu.conseil, "lignes": [
+	return {"tex": Db.icon(c), "nom": cu.nom, "sous": "Prêt dans %s" % Clock.after(d), "desc": cu.conseil, "lignes": [
 		[Style.icon("main"), "%d à %d par plant" % [int(cu.n[0]), int(cu.n[1])], true, Style.LAVANDE],
 		[Style.icon("soleil"), "Aime : " + ", ".join(cu.saisons.map(func(s: String) -> String: return Saison.NOMS[s].to_lower())), true, Color("#f7b531")],
 		[Style.icon("feuille"), "En pleine saison !" if good else "Hors saison : deux fois plus lent", true, Style.MENTHE if good else Style.PECHE],

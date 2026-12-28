@@ -11,7 +11,8 @@ const LIMIT := {"poule": 12, "mouton": 6, "abeille": 4}      ## par île, pour q
 const EGGS := 3                      ## une poule garde au plus trois œufs
 const WOOL := 4                      ## crans de laine avant la tonte
 const POTS := 4                      ## pots de miel par essaim
-const CHICK_DAYS := 3
+const CHICK_DAYS := 3                ## tours avant qu'un poussin soit grand
+const REPAS := 8                     ## un bon repas tient huit tours : quatre heures
 const HEARTS := [8, 20, 40, 70, 110]
 const BEES := 7.0                    ## les abeilles butinent les fleurs jusqu'à cette distance
 const REACH := {"poule": 3.1, "poussin": 2.4, "mouton": 4.2}
@@ -143,8 +144,8 @@ static func size_of(r: Dictionary) -> float:
 	return 1.12 if r.e == "poule" else 1.22
 
 
-static func fed(r: Dictionary, day: int) -> bool:
-	return int(r.get("m", -9)) >= day
+static func fed(r: Dictionary, tour: int) -> bool:
+	return tour - int(r.get("m", -99)) < REPAS
 
 
 static func hungry(id: String) -> Array:
@@ -193,7 +194,7 @@ static func fleece(r: Dictionary) -> int:
 
 
 static func grow(r: Dictionary, day: int, seed_: int, flowers := 0, winter := false) -> void:
-	## Une nuit passe. « day » est le jour qui commence.
+	## Un tour passe. « day » est le tour qui commence.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	var ate := fed(r, day - 1)
@@ -826,7 +827,7 @@ func give_back(k: String) -> void:
 	main.save()
 
 
-func new_day() -> void:
+func renew(quiet := false) -> void:
 	var gone := []
 	for k: String in store().keys():
 		var o: Dictionary = Jeu.monde.poses.get(owner(k), {})
@@ -836,10 +837,12 @@ func new_day() -> void:
 		var r: Dictionary = store()[k]
 		var was: String = r.e
 		grow(r, Clock.tour, hash("%d|%d|%s|bete" % [int(Jeu.monde.graine), Clock.tour, k]), flowers_near(Vector2(o.x, o.z)) if was == "abeille" else 0, Saison.of() == "hiver")
-		if was == "poussin" and r.e == "poule" and Jeu.visite.is_empty():
+		if was == "poussin" and r.e == "poule" and Jeu.visite.is_empty() and not quiet:
 			main.hud.toast("%s est devenue une belle poule" % r.n, Style.icon("poule"))
 	for k: String in gone:
 		store().erase(k)
+	if quiet:
+		return
 	refresh_all()
 	var n: int = homes("poule").reduce(func(a: int, id: String) -> int: return a + ready_in(id), 0)
 	if n > 0 and Jeu.visite.is_empty():

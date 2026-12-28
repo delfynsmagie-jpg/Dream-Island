@@ -442,7 +442,7 @@ func _page_mes() -> void:
 	_list.add_theme_constant_override("separation", 10)
 	sc.add_child(_list)
 	for p: Dictionary in Salon.mine():
-		var text := "Jour %d" % p.jour
+		var text := "Ouverte %s" % Saison.when(p.vue)
 		if p.code != "":
 			text += ", code %s" % Salon.show_code(p.code)
 		text += "." if p.chef else ". Créée par %s." % p.par

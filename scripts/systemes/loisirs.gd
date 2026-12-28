@@ -2,14 +2,14 @@ class_name Loisirs
 extends Systeme
 ## Centre de loisirs, salle des fêtes, bibliothèque et kiosque : de quoi s'amuser sans rien devoir.
 
-const PAID := 5                      ## parties récompensées par jour ; ensuite on joue pour le plaisir
+const PAID := 5                      ## parties récompensées à chaque tour ; ensuite on joue pour le plaisir
 const PARTY := {"fleurs": 260, "musique": 260, "lanternes": 320, "recoltes": 300, "neige": 340}
 
 var _concert := false
 
 
 static func pay(songes: int) -> Array:
-	## Récompense d'une partie : les cinq premières de la journée rapportent des piécettes.
+	## Récompense d'une partie : les cinq premières du tour rapportent des piécettes.
 	var r: Dictionary = Jeu.state.records
 	if int(r.get("jeux_jour", -1)) != Clock.tour:
 		r["jeux_jour"] = Clock.tour
@@ -96,7 +96,7 @@ func _bounce(i: Interactable) -> void:
 
 
 func _choices(arcade := false) -> ChoixPanel:
-	var p := ChoixPanel.new("Salle de jeux" if arcade else "Centre de loisirs", "Cinq parties récompensées par jour, puis on joue pour le plaisir.")
+	var p := ChoixPanel.new("Salle de jeux" if arcade else "Centre de loisirs", "Cinq parties récompensées à chaque demi-heure, puis on joue pour le plaisir.")
 	p.leaves = true
 	var r: Dictionary = Jeu.state.records
 	p.options = [

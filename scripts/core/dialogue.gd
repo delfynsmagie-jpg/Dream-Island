@@ -310,12 +310,12 @@ func give(id: String) -> String:
 	Jeu.stat("gifts")
 	var g := taste(id)
 	var lines: Dictionary = Db.dialogues[who].cadeau
-	var same_day: bool = int(Jeu.state.gifts.get(who, -1)) == Clock.tour
+	var same_day: bool = int(Jeu.state.gifts.get(who, -1)) == Clock.today()
 	if same_day:
 		say_once(format(_any(lines.deja)), "gene")
 		return "deja"
-	Jeu.state.gifts[who] = Clock.tour
-	Jeu.add_friendship(who, int({"adore": 12, "aime": 7, "neutre": 4, "naime_pas": 1}[g]) * (2 if who in Fetes.birthdays() else 1))
+	Jeu.state.gifts[who] = Clock.today()
+	Jeu.add_friendship(who, int({"adore": 16, "aime": 10, "neutre": 5, "naime_pas": 1}[g]) * (2 if who in Fetes.birthdays() else 1))
 	var it_ := Db.with_article(id)
 	var t: String = _any(lines[g]).replace("{objet_min}", it_).replace("{objet}", it_.left(1).to_upper() + it_.substr(1))
 	say_once(format(t), {"adore": "rieur", "aime": "content", "neutre": "content", "naime_pas": "gene"}[g], {"adore": "happy", "aime": "nod", "neutre": "nod", "naime_pas": ""}[g])

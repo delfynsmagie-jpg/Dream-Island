@@ -77,7 +77,8 @@ func _slot_for(h: float) -> int:
 	for i in fiche.routine.size():
 		var r: Dictionary = fiche.routine[i]
 		if (h >= r.de and h < r.a) if r.de < r.a else (h >= r.de or h < r.a):
-			return i
+			# à l'heure réelle, l'aventure commence parfois en pleine nuit : Aubin veille près du feu tant qu'elle a besoin de lui
+			return i - 1 if r.get("dort", false) and i > 0 and Jeu.quest("pierre") != "finie" else i
 	return 0
 
 

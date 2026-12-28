@@ -6,7 +6,7 @@ const OU := {
 	"coton_nuage": "Secoue les cotonniers",
 	"eclat_soleil": "Casse les cristaux dorés à la pioche",
 	"plume_aurore": "Par terre, sur tous les îlots",
-	"goutte_arc": "Au pied de l'arc-en-ciel, chaque jour",
+	"goutte_arc": "Au pied de l'arc-en-ciel",
 	"fil_lumiere": "La nuit, de 20 h à 6 h, un peu partout",
 }
 

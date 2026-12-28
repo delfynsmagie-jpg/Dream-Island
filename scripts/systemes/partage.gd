@@ -1808,7 +1808,7 @@ func _arrive(d: Dictionary) -> void:
 		Jeu.state["habitants"] = {}
 		for k: String in state_:
 			Salon.hear(k, state_[k])
-		Jeu.state.merge({"visiteurs": {"qui": "", "jour": 0, "prochain": 2, "vus": {}}})
+		Jeu.state.merge({"visiteurs": {"qui": "", "jour": 0, "prochain": 0, "vus": {}}})
 	elif not again:
 		# son solo reste où il en est : ici, il a son sac d'invité, et l'avancée de l'île
 		Jeu.be_guest(w.has("creatif"))

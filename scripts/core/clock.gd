@@ -52,6 +52,11 @@ func today() -> int:
 	return floori((now() - MORNING * 3600.0) / 86400.0)
 
 
+func day_of(unix: int) -> int:
+	## Numéro du jour d'un instant donné par l'horloge du téléphone.
+	return floori((unix + _bias - MORNING * 3600.0) / 86400.0)
+
+
 func date(n := -1) -> Dictionary:
 	## {year, month, day, weekday} de ce jour-là ; aujourd'hui, si l'on ne dit rien.
 	return Time.get_datetime_dict_from_unix_time((n if n >= 0 else today()) * 86400 + 43200)

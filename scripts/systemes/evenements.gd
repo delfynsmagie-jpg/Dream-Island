@@ -103,8 +103,7 @@ static func progress(e: Dictionary) -> int:
 		"peche":
 			return int(Jeu.state.stats.get("poissons", 0)) - int(b.de)
 		"cadeaux":
-			var o: Dictionary = Jeu.state.calendrier.get("offerts", {})
-			return o.qui.size() if int(o.get("jour", -1)) == Clock.today() else 0
+			return Jeu.state.gifts.values().filter(func(d: int) -> bool: return d == Clock.today()).size()
 		"fleurs":
 			return b.n.size() + _bouquet(["fleur", "plant"]).size()
 		"recoltes":
@@ -157,7 +156,7 @@ func world_ready() -> void:
 	_t = 0.2
 
 
-func new_day() -> void:
+func new_date() -> void:
 	_t = 0.2
 
 

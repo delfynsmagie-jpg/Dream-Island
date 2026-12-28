@@ -53,13 +53,13 @@ const PAS := {
 	"meubler": ["Poser trois meubles chez toi", "À l'intérieur, touche le bouton « Construire » et choisis dans ta réserve.", "lit", "maison"],
 
 	"adopter": ["Adopter un compagnon", "Un chiot, un chaton et un lapin dorment dans le panier de Brume, à la jardinerie. Entre, choisis celui qui te plaît, puis son nom et ses couleurs.", "patte", "jardinerie"],
-	"caliner": ["Câliner ton compagnon", "Arrête-toi près de lui : le bouton « Câliner » apparaît. Trois câlins par jour comptent pour votre amitié.", "coeur", ""],
+	"caliner": ["Câliner ton compagnon", "Arrête-toi près de lui : le bouton « Câliner » apparaît. Trois câlins comptent pour votre amitié, puis trois autres une demi-heure plus tard.", "coeur", ""],
 	"balle": ["Jouer à la balle", "Dehors, à côté de lui, choisis « Lancer la balle ». Il court, il la rapporte, et il en redemande.", "balle", ""],
 	"panier": ["Lui faire un lit", "Le panier de compagnon se fabrique à l'établi, et Brume en vend. Pose-le dans ton salon : ceux qui restent à la maison y dorment la nuit.", "panier_compagnon", ""],
 	"flair": ["Suivre son flair", "En promenade, il s'arrête parfois devant un coin de terre et t'appelle. Rejoins-le vite : il a trouvé quelque chose.", "recherche", ""],
-	"deux_coeurs": ["Gagner deux cœurs avec lui", "Câlins, balle et bons repas, jour après jour. Rien ne presse : il t'aime déjà, il apprend juste à le montrer.", "coeur", ""],
+	"deux_coeurs": ["Gagner deux cœurs avec lui", "Câlins, balle et bons repas, encore et encore. Rien ne presse : il t'aime déjà, il apprend juste à le montrer.", "coeur", ""],
 
-	"voisin": ["Inviter un villageois", "Chaque semaine, un visiteur plante sa tente à l'est du camp d'Aubin. Rends-lui service, puis propose-lui de rester.", "tente", "visiteur"],
+	"voisin": ["Inviter un villageois", "Chaque mercredi et chaque samedi, un nouveau visiteur plante sa tente à l'est du camp d'Aubin. Rends-lui service, puis propose-lui de rester.", "tente", "visiteur"],
 	"maison_voisin": ["Bâtir sa maison", "Va à la mairie et choisis « Je voudrais bâtir une maison ». Aubin te laisse choisir l'endroit, puis les travaux commencent.", "maison", "mairie"],
 
 	"voir_jardinerie": ["Rencontrer Brume", "La lapine timide tient la jardinerie, sous un chapeau de paille.", "fleur", "jardinerie"],
@@ -67,7 +67,7 @@ const PAS := {
 	"graine": ["Acheter des graines", "À la jardinerie, onglet « Graines et plants ». Une petite étoile soleil montre celles qui aiment la saison.", "graine", "jardinerie"],
 	"semer": ["Semer au potager", "Approche-toi de ta parcelle, touche la terre et choisis une graine. Tu peux remplir toute la parcelle d'un coup.", "graine", "potager"],
 	"arroser": ["Arroser tes plants", "L'arrosoir se fabrique à l'établi. Un coup arrose toute la parcelle ; la terre devient sombre.", "arrosoir", "potager"],
-	"recolter": ["Récolter un légume", "Les plants poussent jour après jour, tant que la terre est humide. « Mon potager », dans le carnet, dit où ils en sont.", "panier", "potager"],
+	"recolter": ["Récolter un légume", "Les plants poussent en une heure ou deux, même quand tu ne joues pas, tant que la terre est humide. « Mon potager », dans le carnet, dit où ils en sont.", "panier", "potager"],
 
 	"voir_atelier": ["Rencontrer Kaki", "La panda roux exploratrice vend des matériaux et des outils.", "marteau", "atelier"],
 	"materiau": ["Acheter un matériau", "À l'atelier : bûches, cailloux, argile, fibres, minerai. Pratique quand il en manque un peu.", "minerai", "atelier"],
@@ -79,8 +79,8 @@ const PAS := {
 
 	"poulailler": ["Poser un poulailler", "Brume vend un petit poulailler à la jardinerie, onglet « Animaux », et l'établi sait en fabriquer. Pose-le dehors, avec un peu d'herbe autour.", "poulailler", "jardinerie"],
 	"premiere_poule": ["Accueillir une poule", "Touche ton poulailler, puis choisis sa robe et son nom. Brume l'amène en brouette.", "poule", "ferme:poule"],
-	"nourrir": ["Nourrir tes poules", "Du blé, du maïs ou n'importe quelles graines. Une poule bien nourrie pond chaque jour ; les autres jours, elle picore de l'herbe.", "epi", "ferme:poule"],
-	"cinq_oeufs": ["Ramasser cinq œufs", "Ils t'attendent chaque matin au pied du poulailler. On en fait des omelettes, des flans et des madeleines.", "oeuf", "ferme:poule"],
+	"nourrir": ["Nourrir tes poules", "Du blé, du maïs ou n'importe quelles graines. Une poule bien nourrie pond toutes les demi-heures ; sinon, elle picore de l'herbe et prend son temps.", "epi", "ferme:poule"],
+	"cinq_oeufs": ["Ramasser cinq œufs", "Ils t'attendent au pied du poulailler, toutes les demi-heures. On en fait des omelettes, des flans et des madeleines.", "oeuf", "ferme:poule"],
 
 	"dessiner": ["Peindre un dessin", "Ouvre le carnet à dessin : il est dans ton carnet, page « Mes dessins », et sur le chevalet de Boréal. Pars d'une toile vide ou d'un modèle, puis touche « Garder ».", "crayon", "couture"],
 	"porter_dessin": ["Porter ton dessin", "Boréal a toujours un tee-shirt à dessin en vitrine. Achète-le, puis choisis « Porter » dans ton carnet à dessin.", "cintre", "couture"],
@@ -89,7 +89,7 @@ const PAS := {
 
 	"bergerie": ["Poser une bergerie", "Brume en a le plan, et l'établi aussi. Il lui faut de la place : trois pas de large, sur un sol bien plat.", "bergerie", "jardinerie"],
 	"premier_mouton": ["Accueillir un mouton", "Touche la bergerie, puis choisis sa laine et son nom.", "mouton", "ferme:mouton"],
-	"tondre": ["Tondre un mouton", "Quand sa laine est bien ronde, le bouton « Tondre » apparaît. Elle repousse en deux jours s'il mange bien.", "ciseaux", "ferme:mouton"],
+	"tondre": ["Tondre un mouton", "Quand sa laine est bien ronde, le bouton « Tondre » apparaît. Elle repousse en une heure s'il mange bien.", "ciseaux", "ferme:mouton"],
 
 	"ruche": ["Poser une ruche", "Brume vend une ruche de paille et une ruche à étages. Les abeilles arrivent toutes seules, dès qu'elle est posée.", "abeille", "jardinerie"],
 	"fleurs_ruche": ["Fleurir autour de la ruche", "Dix fleurs à moins de sept mètres : les abeilles travaillent bien plus vite. Plante-les tout près, ou déplace la ruche vers un massif.", "fleur", "ferme:abeille"],
@@ -119,7 +119,7 @@ const PAS := {
 	"lire": ["Lire un livre", "La bibliothèque est ouverte à tous. Touche une étagère.", "livre", "bibliotheque"],
 
 	"modeler": ["Modeler l'île", "« Construire », puis « Modeler l'île » : falaises, rivières, collines, chemins. Dessine avec le doigt.", "relief", ""],
-	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque semaine. Chacun a besoin de sa maison.", "tete", "visiteur"],
+	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque mercredi et chaque samedi. Chacun a besoin de sa maison. Ceux de Belle-Étoile peuvent venir aussi, si tu les invites.", "tete", "visiteur"],
 	"voyage": ["Partir en voyage", "À partir du niveau 10, Nérée t'emmène sur trois îles pleines de ressources, contre une perle de rêve. Le port en vend.", "gare", "port"],
 
 	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 15, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "paquebot", "grand_port"],
@@ -137,11 +137,11 @@ const PAS := {
 	"soleil_2": ["Réveiller Petit Goûter", "Il dort sur le Lac de Lumière, à l'est, et il a perdu ses couleurs. Recueille trois gouttes au pied de l'arc-en-ciel, au nord-est, puis donne-les-lui.", "goutte_arc", "ciel:soleil_2"],
 	"soleil_3": ["Réveiller Veilleuse", "Il est tout en haut de la Colline aux Étoiles, au nord, et il fait semblant de dormir. Touche le bouton du sourire et fais trois gestes différents devant lui.", "joie", "ciel:soleil_3"],
 
-	"coton_ciel": ["Récolter vingt cotons de nuage", "Secoue les cotonniers du bois, à l'ouest. Chacun donne un ou deux cotons par jour, et refait le reste pendant la nuit.", "coton_nuage", "ciel:cotonniers"],
-	"eclat_ciel": ["Casser les cristaux dorés", "Il faut douze éclats de soleil. Les cristaux poussent sur tous les îlots : trois coups de pioche, et ils repoussent le lendemain.", "eclat_soleil", "ciel:cristaux"],
+	"coton_ciel": ["Récolter vingt cotons de nuage", "Secoue les cotonniers du bois, à l'ouest. Chacun donne un ou deux cotons, puis en refait d'autres en une demi-heure.", "coton_nuage", "ciel:cotonniers"],
+	"eclat_ciel": ["Casser les cristaux dorés", "Il faut douze éclats de soleil. Les cristaux poussent sur tous les îlots : trois coups de pioche, et ils repoussent en une demi-heure.", "eclat_soleil", "ciel:cristaux"],
 	"plume_ciel": ["Ramasser huit plumes d'aurore", "Elles tombent un peu partout sur les îlots, comme les coquillages sur ta plage.", "plume_aurore", ""],
-	"goutte_ciel": ["Recueillir huit gouttes d'arc-en-ciel", "L'arc-en-ciel touche terre sur l'îlot du nord-est, et y laisse quatre gouttes par jour.", "goutte_arc", "ciel:gouttes"],
-	"fil_ciel": ["Attraper six fils de lumière", "La nuit, de 20 h à 6 h, des fils brillants descendent du ciel sur tous les îlots. Il y en a sept par nuit.", "fil_lumiere", "ciel:fils"],
+	"goutte_ciel": ["Recueillir huit gouttes d'arc-en-ciel", "L'arc-en-ciel touche terre sur l'îlot du nord-est, et y laisse quatre gouttes à chaque demi-heure.", "goutte_arc", "ciel:gouttes"],
+	"fil_ciel": ["Attraper six fils de lumière", "La nuit, de 20 h à 6 h, des fils brillants descendent du ciel sur tous les îlots. Il y en a sept à la fois.", "fil_lumiere", "ciel:fils"],
 	"atelier_ciel": ["Fabriquer un objet des nuages", "À l'établi de ton île : lanterne, pouf, lampe, canapé… Tout se fait avec ce que tu rapportes de là-haut.", "lanterne_nuage", "etabli"],
 
 	"coeurs_ciel": ["Gagner deux cœurs là-haut", "Choisis Aurore, Lyra, Cendre ou Azur. Bavarde avec lui chaque jour, et offre-lui ce qu'il aime.", "coeur", "ciel:rares"],
@@ -153,8 +153,8 @@ const PAS := {
 	"grand_soleil": ["Rallumer le Grand Soleil", "Il lui faut les cinq offrandes au complet. Ce que tu donnes reste donné : reviens autant de fois que tu veux.", "soleil", "ciel:coeur"],
 
 	"planter_lumiere": ["Planter la graine de lumière", "De retour sur ton île, elle a germé dans ta poche. Touche « Construire », puis « Décorer », et pose la pousse dehors, où tu veux.", "pousse_lumiere", ""],
-	"jeune_lumiere": ["La regarder grandir", "Une nuit, et la pousse devient un jeune arbre. Pour aller plus vite, dors dans ton lit.", "jeune_lumiere", "arbre_lumiere"],
-	"arbre_lumiere": ["Voir le grand arbre de lumière", "Encore une nuit. Le soir, on l'aperçoit de toute l'île.", "arbre_lumiere", "arbre_lumiere"],
+	"jeune_lumiere": ["La regarder grandir", "Une petite demi-heure, et la pousse devient un jeune arbre. Pour aller plus vite, dors dans ton lit.", "jeune_lumiere", "arbre_lumiere"],
+	"arbre_lumiere": ["Voir le grand arbre de lumière", "Encore une demi-heure, ou une bonne sieste. Le soir, on l'aperçoit de toute l'île.", "arbre_lumiere", "arbre_lumiere"],
 
 	"inviter_tous": ["Inviter tout le monde", "Touche l'arbre de lumière, puis « Envoyer les invitations ». Une lettre part pour chacun, même pour ceux d'en haut.", "lettre", "arbre_lumiere"],
 	"buffet": ["Dresser le buffet", "Cinq plats différents, à poser sous l'arbre de lumière. Ta cuisine en fait, et le Café d'Honoré en vend.", "gateau", "arbre_lumiere"],
@@ -491,16 +491,21 @@ static func furnished() -> int:
 
 
 static func next() -> String:
-	## Première étape qui reste à faire, ou « » quand l'aventure est finie. Celles qui attendent un niveau laissent passer les autres.
+	## Première étape qui reste à faire, ou « » quand l'aventure est finie. Celles qui attendent leur heure, ou un niveau, laissent
+	## passer les autres : à l'heure réelle, personne ne doit veiller jusqu'à 22 h pour que l'histoire continue.
+	var tonight := ""
 	var later := ""
 	for s: String in steps():
 		if store().has(s):
 			continue
-		if not waits(s):
+		if waits(s):
+			if later == "":
+				later = s
+		elif not asleep(s):
 			return s
-		if later == "":
-			later = s
-	return later
+		elif tonight == "":
+			tonight = s
+	return tonight if tonight != "" else later
 
 
 static func soon() -> String:
@@ -519,6 +524,28 @@ static func next_in(chapter: String) -> String:
 				if not store().has(s):
 					return s
 	return ""
+
+
+static func hours_of(s: String) -> Array:
+	## Les heures de la vraie journée où cette étape peut se faire ; [] si c'est à toute heure.
+	match s:
+		"lumiere", "ombres", "echange":
+			return Minuit.HEURES
+		"voir_piste", "course_rollers", "elan", "tenue_piste":
+			return Rollers.HEURES
+		"fete_ville":
+			return Citadins.PARTY
+		"fil_ciel":
+			return CielDecor.NUIT
+		"grande_nuit":
+			return Finale.HEURES
+	return []
+
+
+static func asleep(s: String) -> bool:
+	## Cette étape attend-elle son heure ?
+	var h := hours_of(s)
+	return not h.is_empty() and not Clock.is_between(float(h[0]), float(h[1]))
 
 
 static func waits(s: String) -> bool:

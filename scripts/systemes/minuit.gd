@@ -4,7 +4,7 @@ extends Accueil
 ## un vaisseau nous aspire, et trois minutes d'ombres nous attendent dans une grande cage. Les points s'échangent contre des piécettes.
 
 const LIEU := "cage"
-const HEURES := [22.0, 24.0]         ## demandé le 28 décembre : de 22 h à minuit (deux minutes de vrai temps)
+const HEURES := [22.0, 24.0]         ## demandé le 28 décembre : de 22 h à minuit à la vraie heure
 const TAUX := 1                      ## une piécette par point
 const VUE := Vector3(0, 7.2, 7.4)    ## d'où l'on regarde le combat
 

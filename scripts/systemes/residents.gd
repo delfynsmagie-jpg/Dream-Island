@@ -1,11 +1,10 @@
 class_name Residents
 extends Systeme
-## Les villageois : chaque semaine, un visiteur différent plante sa tente. On lui parle, on lui rend un petit service,
+## Les villageois : chaque mercredi et chaque samedi, un visiteur différent plante sa tente. On lui parle, on lui rend un petit service,
 ## et on peut lui proposer de rester. Cinq maisons au plus ; pour accueillir quelqu'un d'autre, il faut une place libre.
 
 const MAX := 5
-const STAY := 2                      ## jours passés sous la tente
-const WEEK := 7                      ## un nouveau visiteur tous les sept jours
+const ARRIVEES := [3, 6]             ## jours où débarque un nouveau visiteur (3 : mercredi, 6 : samedi) ; il reste jusqu'au suivant
 const TENT := 3                      ## emplacement réservé, à l'entrée de la plaine de l'est
 ## Ceux de Belle-Étoile ne viennent jamais tout seuls : il faut les rencontrer en ville, puis les inviter. Celui que l'on
 ## attend est noté dans store().attendu.
@@ -22,7 +21,7 @@ static func is_one(who: String) -> bool:
 
 
 static func store() -> Dictionary:
-	return Jeu.state.get_or_add("visiteurs", {"qui": "", "jour": 0, "prochain": 2, "vus": {}})
+	return Jeu.state.get_or_add("visiteurs", {"qui": "", "jour": 0, "prochain": 0, "vus": {}})
 
 
 static func invited(who: String) -> bool:
@@ -40,7 +39,7 @@ static func at_home(who: String) -> String:
 
 
 static func awaited() -> String:
-	## Le citadin qui a dit oui et qui débarque au prochain matin, « » sinon.
+	## Le citadin qui a dit oui et qui débarque au prochain tour, « » sinon.
 	return store().get("attendu", "")
 
 
@@ -56,7 +55,15 @@ static func visitor() -> String:
 
 static func days_left() -> int:
 	## Jours de visite restants, aujourd'hui compris.
-	return maxi(1, int(store().jour) + STAY - Clock.today())
+	return maxi(1, next_arrival(int(store().jour)) - Clock.today())
+
+
+static func next_arrival(n: int) -> int:
+	## Le premier jour d'arrivée après celui-là.
+	for k in range(1, 8):
+		if Clock.weekday(n + k) in ARRIVEES:
+			return n + k
+	return n + 7
 
 
 static func ready_to_stay(who: String) -> bool:
@@ -82,7 +89,7 @@ func world_ready() -> void:
 	_check()
 
 
-func new_day() -> void:
+func new_date() -> void:
 	_check()
 
 
@@ -101,20 +108,20 @@ func _check() -> void:
 	var v := store()
 	for who: String in ids():
 		var h: Dictionary = Jeu.state.habitants.get(who, {})
-		if h.get("part", 0) and Clock.today() >= int(h.part):
+		if h.get("part", 0) and Clock.tour >= int(h.part):
 			_leave_home(who)
 	var w: String = v.qui
 	if w != "":
 		if Habitants.state(w) != "tente":
 			v.qui = ""
-		elif not invited(w) and Clock.today() >= int(v.jour) + STAY and not main.talk_with:
+		elif not invited(w) and Clock.today() >= next_arrival(int(v.jour)) and not main.talk_with:
 			_go(w)
-	if v.qui == "" and awaited() != "" and Clock.today() > int(v.get("dit", 0)) and Clock.is_between(6.0, 21.0) and not main.inside:
+	if v.qui == "" and awaited() != "" and Clock.tour > int(v.get("dit", 0)) and not main.inside:
 		var w2 := awaited()
 		v.erase("attendu")
 		if Habitants.state(w2) == "":
 			_arrive(w2, true)
-	elif v.qui == "" and Clock.today() >= int(v.prochain) and Clock.is_between(6.0, 21.0) and not main.inside:
+	elif v.qui == "" and Clock.today() >= int(v.prochain) and (Clock.tour >= 3 or not v.vus.is_empty()) and not main.inside:
 		var who := next_one(Clock.today())
 		if who != "":
 			_arrive(who)
@@ -124,7 +131,7 @@ func _arrive(who: String, moving := false) -> void:
 	var v := store()
 	v.qui = who
 	v.jour = Clock.today()
-	v.prochain = Clock.today() + WEEK
+	v.prochain = next_arrival(Clock.today())
 	v.vus[who] = Clock.today()
 	Jeu.state.habitants[who] = {"etat": "tente", "jour": Clock.today(), "tente": TENT}
 	if moving:
@@ -155,9 +162,9 @@ func _go(who: String) -> void:
 
 
 func farewell(who: String) -> void:
-	## Le joueur demande à un villageois de laisser sa place : départ demain matin.
-	Jeu.state.habitants[who]["part"] = Clock.today() + 1
-	main.hud.toast("%s fera ses valises demain matin" % Db.habitants[who].nom, Style.icon("ancre"))
+	## Le joueur demande à un villageois de laisser sa place : départ au prochain tour.
+	Jeu.state.habitants[who]["part"] = Clock.tour + 1
+	main.hud.toast("%s fait ses valises : départ dans %s" % [Db.habitants[who].nom, Clock.after()], Style.icon("ancre"))
 
 
 func _leave_home(who: String) -> void:
@@ -209,7 +216,7 @@ func dialogue(n: String) -> bool:
 			Jeu.stat("invite_ville")
 			Son.play("quete", -4.0)
 			main.save()
-			main.dlg._open(_word("Je fais ma valise cette nuit. Demain matin, je débarque sur ton île !"))
+			main.dlg._open(_word("Je fais ma valise. Laisse-moi une petite demi-heure, et je débarque sur ton île !"))
 			return true
 		"rester":
 			main.dlg._open(_ask(who))
@@ -250,7 +257,7 @@ static func _word(t: String) -> Dictionary:
 func _ask_in_town(who: String) -> Dictionary:
 	## « Viens habiter sur mon île ! » : une première histoire ensemble, une place libre, et l'affaire est faite.
 	if awaited() == who:
-		return _word("Ma valise est prête. Je l'ai refaite trois fois. Demain matin, sans faute !")
+		return _word("Ma valise est prête. Je l'ai refaite trois fois. J'arrive dans %s, sans faute !" % Clock.after())
 	if awaited() != "":
 		return _word("Tu attends déjà %s, non ? Chacun son bateau. Reparle-m'en après." % Db.habitants[awaited()].nom)
 	if not ready_to_stay(who):

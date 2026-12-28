@@ -47,7 +47,7 @@ func _fill() -> void:
 			_beast.paint(Ferme.colors_of(draft))
 			_beast.hop(1))
 		f.add_child(c)
-	var t := Style.label("Elle pond presque chaque jour, surtout si tu la nourris : %s." % Ferme.fiche(species).repas if species == "poule" else "Sa laine pousse en deux jours s'il est nourri (%s), en quatre sinon." % Ferme.fiche(species).repas, 22, Style.NUIT_DOUX)
+	var t := Style.label("Elle pond souvent, surtout si tu la nourris : %s." % Ferme.fiche(species).repas if species == "poule" else "Sa laine pousse en une heure s'il est nourri (%s), en deux sinon." % Ferme.fiche(species).repas, 22, Style.NUIT_DOUX)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_child(t)

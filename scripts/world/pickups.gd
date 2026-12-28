@@ -446,7 +446,7 @@ func shake(it: Interactable, player_pos: Vector3) -> String:
 		return "Il est encore tout petit. %s." % it.label
 	var load := cargo(id)
 	if load.is_empty():
-		return "Il n'a plus rien à donner aujourd'hui. Reviens demain."
+		return "Il n'a plus rien à donner. Il se regarnit dans %s." % Clock.after()
 	Jeu.monde.pris.fruits[id] = 1
 	var from: Array = _hung.get(id, []).map(func(h: Array) -> Transform3D: return h[0].tr)
 	unhang(id)
@@ -477,7 +477,7 @@ func chop(it: Interactable, player_pos: Vector3) -> String:
 	Son.play("hache", -4.0, randf_range(0.94, 1.06))
 	Settings.vibrate(35)
 	if wood_left(id) <= 0:
-		return "Cet arbre a assez donné pour aujourd'hui."
+		return "Cet arbre a assez donné. Il repousse dans %s." % Clock.after()
 	Jeu.monde.pris.bois[id] = int(Jeu.monde.pris.bois.get(id, 0)) + 1
 	let_fall("bois", t.global_position + Vector3(0, 0.9, 0), t.global_position, player_pos, WOOD_HITS - wood_left(id), WOOD_HITS)
 	Jeu.stat("bois")
@@ -497,7 +497,7 @@ func mine(it: Interactable, player_pos: Vector3) -> String:
 	Son.play("pioche", -4.0, randf_range(0.92, 1.08))
 	Settings.vibrate(40)
 	if rock_left(id) <= 0:
-		return "Ce rocher se repose jusqu'à demain."
+		return "Ce rocher se repose encore %s." % Clock.after()
 	var n := int(Jeu.monde.pris.rochers.get(id, 0))
 	Jeu.monde.pris.rochers[id] = n + 1
 	Jeu.stat("roches")
@@ -596,9 +596,9 @@ func hide_hung() -> void:
 			_fruit.show_one(h[0], show)
 
 
-func new_day() -> void:
+func renew() -> void:
 	Jeu.monde.pris = Monde.PRIS.duplicate(true)
-	nature.new_day()
+	nature.renew()
 	refresh()
 
 

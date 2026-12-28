@@ -43,7 +43,7 @@ func load_world() -> void:
 	refresh_goals()
 
 
-func new_day() -> void:
+func new_date() -> void:
 	refresh_goals()
 
 

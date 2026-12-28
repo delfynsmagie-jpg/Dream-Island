@@ -27,12 +27,12 @@ func sheet(id: String) -> Dictionary:
 	if not going:
 		b.append(["Lui dire au revoir", Style.PECHE, "ancre", func() -> void: _sure(id)])
 	return {"tex": CourrierPanel.face(id), "nom": h.nom, "sous": "%s, %s" % [h.espece, String(h.personnalite).to_lower()], "sous_couleur": Color(h.couleur),
-		"desc": "Fait ses valises : départ demain matin." if going else "Demain matin, sa maison sera rangée et la place sera libre. L'amitié reste, et la visite aussi : on se recroisera.",
+		"desc": "Fait ses valises : départ dans %s." % Clock.after() if going else "Au prochain tour, sa maison sera rangée et la place sera libre. L'amitié reste, et la visite aussi : on se recroisera.",
 		"lignes": [[Style.icon("coeur"), "%d cœur%s" % [Jeu.hearts(id), "s" if Jeu.hearts(id) > 1 else ""], true, Style.CORAIL]], "boutons": b}
 
 
 func _sure(id: String) -> void:
-	var q := Question.new("Dire au revoir à %s ?" % Db.habitants[id].nom, "Son départ sera pour demain matin.", "Oui, au revoir", "Non, reste !")
+	var q := Question.new("Dire au revoir à %s ?" % Db.habitants[id].nom, "Son départ sera dans %s." % Clock.after(), "Oui, au revoir", "Non, reste !")
 	q.answered.connect(func(yes: bool) -> void:
 		if yes:
 			if not await sys.main.share.orders.ask("depart", [id]):

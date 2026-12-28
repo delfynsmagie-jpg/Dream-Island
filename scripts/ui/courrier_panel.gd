@@ -36,7 +36,7 @@ func empty_text(t: String) -> String:
 func sheet(id: String) -> Dictionary:
 	if tab == "ecrire":
 		var h: Dictionary = Db.habitants[id]
-		return {"tex": face(id), "nom": h.nom, "sous": "%d cœur%s" % [Jeu.hearts(id), "s" if Jeu.hearts(id) > 1 else ""], "desc": "%s, %s. Une lettre fait toujours plaisir : la réponse arrive le lendemain matin." % [h.personnalite, h.metier],
+		return {"tex": face(id), "nom": h.nom, "sous": "%d cœur%s" % [Jeu.hearts(id), "s" if Jeu.hearts(id) > 1 else ""], "desc": "%s, %s. Une lettre fait toujours plaisir : la réponse arrive dans la demi-heure." % [h.personnalite, h.metier],
 			"boutons": [["Écrire", Style.MENTHE, "message", func() -> void: _write(id)]]}
 	var c: Dictionary = Jeu.state.courrier[int(id)]
 	if not c.lu:
@@ -54,7 +54,7 @@ func sheet(id: String) -> Dictionary:
 			Jeu.state.courrier.remove_at(int(id))
 			sel = ""
 			refresh()])
-	return {"tex": face(c.de), "teinte": Color.WHITE if Db.habitants.has(c.de) else Style.LAVANDE, "nom": c.titre, "sous": "De %s, jour %d" % [Courrier.sender(c.de), int(c.jour)], "desc": c.texte, "boutons": b}
+	return {"tex": face(c.de), "teinte": Color.WHITE if Db.habitants.has(c.de) else Style.LAVANDE, "nom": c.titre, "sous": "De %s, %s" % [Courrier.sender(c.de), Saison.when(int(c.jour))], "desc": c.texte, "boutons": b}
 
 
 func _write(who: String) -> void:

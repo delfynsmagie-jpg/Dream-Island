@@ -180,7 +180,7 @@ func _choice() -> ChoixPanel:
 	## La gare : le Monde des Nuages d'abord, puis les îles à ressources.
 	var p := main.travel._choice(true)
 	p.heading = "La gare des nuages"
-	p.note = "Tout en haut, le Monde des Nuages : le train y va autant que tu veux. " + ("Vers les îles à ressources, un aller-retour par jour." if Voyages.free_train() else "Vers les îles à ressources, il repasse demain matin.")
+	p.note = "Tout en haut, le Monde des Nuages : le train y va autant que tu veux. " + ("Vers les îles à ressources, un aller-retour toutes les demi-heures." if Voyages.free_train() else "Vers les îles à ressources, il repasse dans %s." % Clock.after())
 	var txt: String = FICHE.desc
 	if not reached():
 		txt = "Le train n'y monte pas encore. Il attend que tu sois au niveau %d." % int(Db.cles.nuages)
@@ -398,7 +398,7 @@ func _shake(i: Interactable) -> void:
 		tw.tween_property(t, "rotation:z", a, 0.09)
 	main.fx.burst("coton", t.position + Vector3(0, 2.3 * t.scale.y, 0), 12)
 	if _taken(id):
-		main.hud.toast("Il refait son coton. Reviens demain", Style.icon("chrono"))
+		main.hud.toast("Il refait son coton : reviens dans %s" % Clock.after(), Style.icon("chrono"))
 		return
 	_take(id)
 	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.tour])) % 5 < 2)
@@ -419,7 +419,7 @@ func _mine(i: Interactable) -> void:
 	var id: String = i.data.id
 	var c: Node3D = decor.crystals[id]
 	if _taken(id):
-		main.hud.toast("Il repousse déjà. Demain, il sera entier", Style.icon("chrono"))
+		main.hud.toast("Il repousse déjà : encore %s" % Clock.after(), Style.icon("chrono"))
 		return
 	if not Jeu.has_tool("pioche"):
 		main.hud.toast("Il te faut une pioche", Db.icon("pioche"))
@@ -899,10 +899,10 @@ func _grow() -> void:
 		main.outside.refresh(id)
 		main.walk.rebuild_area(Vector2(o.x, o.z), 3.0)
 		main.fx.burst("etoile", main.world.ground_pos(o.x, o.z) + Vector3(0, 1.0, 0), 24)
-	main.news.push("L'arbre de lumière a grandi" if want == 2 else "La pousse de lumière a grandi", Db.icon(AGES[want]), [[null, "La nuit, on le voit de toute l'île." if want == 2 else "Encore une nuit, et ce sera un grand arbre."]], Color("#ffd36b"), 5.0)
+	main.news.push("L'arbre de lumière a grandi" if want == 2 else "La pousse de lumière a grandi", Db.icon(AGES[want]), [[null, "La nuit, on le voit de toute l'île." if want == 2 else "Au prochain tour, ce sera un grand arbre : encore %s." % Clock.after()]], Color("#ffd36b"), 5.0)
 
 
-func new_day() -> void:
+func renew(_quiet := false) -> void:
 	if not Jeu.dream():
 		at_home()
 
