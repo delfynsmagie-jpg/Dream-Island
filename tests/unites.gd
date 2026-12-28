@@ -375,6 +375,7 @@ func t_conversion() -> void:
 
 func t_horloge() -> void:
 	## L'heure et la date du téléphone, le jour qui commence à 5 h, et le souffle de l'île, toutes les demi-heures.
+	Clock.base = 0.0                     # la montre des essais, un instant de côté
 	Clock.home()
 	var real := Time.get_datetime_dict_from_system()
 	var mine := Time.get_datetime_dict_from_unix_time(int(Clock.now()))
@@ -427,6 +428,8 @@ func t_horloge() -> void:
 	Clock.dated.disconnect(hear2)
 	check("les durees se lisent", Clock.lasts(1) == "1 minute" and Clock.lasts(45) == "45 minutes" and Clock.lasts(60) == "1 h" and Clock.lasts(125) == "2 h 05")
 	# chez un ami, on vit à son heure
+	Clock.base = 0.0
+	Clock.home()
 	var was := Clock.now()
 	Clock.follow(was + 3600.0)
 	check("chez un ami, une heure plus tard", absf(Clock.now() - was - 3600.0) < 1.0)
