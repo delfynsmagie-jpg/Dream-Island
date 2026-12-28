@@ -313,7 +313,7 @@ jobs:
             exit 0
           fi
           {
-            echo "**Installer ou mettre à jour :** touche \`island-crossing.apk\` ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation. Rien à supprimer : la partie en cours reste en place."
+            echo "**Installer ou mettre à jour :** touche « $NOM (Android) » ci-dessous, ouvre le fichier téléchargé, puis autorise l'installation. Rien à supprimer : la partie en cours reste en place."
             echo
             # la première partie de docs/NOUVEAUTES.md
             awk '/^## /{n++} n==1' docs/NOUVEAUTES.md
@@ -322,4 +322,4 @@ jobs:
             echo
             echo "Essai automatique sur un Android virtuel : $([ "$ESSAI" = success ] && echo réussi || echo "à vérifier (résultat : $ESSAI)"). Signature de test : cette version sert à essayer le jeu, pas à le publier sur un magasin."
           } > notes.md
-          gh release create "v$VERSION" recu/apk/island-crossing.apk --title "$NOM $VERSION" --notes-file notes.md --latest
+          gh release create "v$VERSION" "recu/apk/island-crossing.apk#$NOM (Android)" --title "$NOM $VERSION" --notes-file notes.md --latest

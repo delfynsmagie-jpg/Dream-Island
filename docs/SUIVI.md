@@ -1,4 +1,4 @@
-# Island Crossing : suivi du projet
+# World of Living Lands : suivi du projet
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 

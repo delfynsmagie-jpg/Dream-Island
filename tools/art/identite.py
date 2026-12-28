@@ -109,11 +109,11 @@ def logo():
     L = Letters(os.path.join(ROOT, "assets/fonts/Fredoka-SemiBold.ttf"))
     c.set_line_join(cairo.LINE_JOIN_ROUND)
     night, cream = rgb("#3b3167"), rgb("#fff6e4")
-    words = game_name().split(" ", 1); words = words if len(words) == 2 else [words[0], ""]
+    w = game_name().split(" "); k = max(1, len(w) // 2); words = [" ".join(w[:k]), " ".join(w[k:])]      # deux lignes, coupees au milieu
     span = lambda text, size: sum(L.width(ch, size) for ch in text) - size * 0.02 * max(0, len(text) - 1)
-    size_b = min(300, 300 * 1290 / max(1, span(words[1], 300))) if words[1] else 0
+    size_b = min(300, 300 * 1440 / max(1, span(words[1], 300))) if words[1] else 0
     size_a = min(300, 300 * 980 / span(words[0], 300))
-    base_a, base_b = 292, 292 + size_b * 0.93
+    base_a, base_b = 292, 292 + 26 + size_b * 0.86
     glyphs = []
     for row, (text, size, base, shift) in enumerate(((words[0], size_a, base_a, 6), (words[1], size_b, base_b, 0))):
         x = (W - span(text, size)) / 2 + shift; n = len(text)
@@ -128,7 +128,7 @@ def logo():
     for ch, x, y, size, rot, row in glyphs:
         c.new_path(); L.path(c, ch, x, y, size, rot)
         g = cairo.LinearGradient(0, y - size * 0.75, 0, y + size * 0.05)
-        for k, h in enumerate(("#ffd28a", "#ff9d86", "#e97fa6") if row == 0 else ("#8fd6f0", "#7f9df0", "#8a78e0")): g.add_color_stop_rgb(k / 2, *rgb(h))
+        for k, h in enumerate(("#ffd28a", "#ff9d86", "#e97fa6") if row == 0 else ("#d9f59c", "#74d391", "#2f9f9c")): g.add_color_stop_rgb(k / 2, *rgb(h))
         c.set_source(g); c.fill()
         c.save(); c.new_path(); L.path(c, ch, x, y, size, rot); c.clip()                     # reflet
         g = cairo.LinearGradient(0, y - size * 0.72, 0, y - size * 0.36); g.add_color_stop_rgba(0, 1, 1, 1, 0.50); g.add_color_stop_rgba(1, 1, 1, 1, 0.0)

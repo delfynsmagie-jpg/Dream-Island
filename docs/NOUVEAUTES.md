@@ -2,6 +2,11 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.14.1
+
+- **Le jeu change de nom : il s'appelle maintenant World of Living Lands.** Nouveau logo sur l'écran titre, nouveau nom sous l'icône. Rien d'autre ne bouge : ta partie, tes amis et tes codes restent les mêmes.
+- Corrigé : pour les quêtes des marchands, « Voir sur la carte » montre leur magasin.
+
 ## 0.14
 
 - **Joyeux Noël !** Du 25 au 31 décembre, à la vraie date, l'île se décore toute seule : neige sur le sol et sur les toits, guirlandes de maison en maison et de réverbère en réverbère, couronnes aux portes, grand sapin, traîneau, et un cadeau dans ta boîte aux lettres. Le 1er janvier, tout s'enlève, et rien de ce que tu as posé n'a bougé. **Halloween** (du 25 au 31 octobre) et **Pâques** (toute la semaine) font pareil.

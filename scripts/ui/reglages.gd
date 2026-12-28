@@ -7,7 +7,7 @@ signal erase_all
 signal restored                      ## une copie vient de remplacer la partie
 
 const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos"]
-const VIE_PRIVEE := "Island Crossing ne dresse aucun profil : ni compte, ni publicité, ni mesure d'audience. Ta partie solo, tes photos et ta liste d'amis restent sur ce téléphone.\nDans une partie privée, ton prénom, ton personnage et ce que tu fais sur l'île partent vers les téléphones de la partie : directement sur le même Wi-Fi, par un petit serveur quand vous êtes loin. Ce serveur garde la dernière copie de l'île, pour qu'elle reste ouverte ; il l'efface après 200 jours sans visite. Il ne garde aucun message.\nDans la grande ville, on croise d'autres joueurs, avec des phrases toutes faites seulement.\nTout cela se coupe dans Famille.\nAutorisations demandées à Android : réseau et Wi-Fi pour jouer à plusieurs, vibreur pour les retours au toucher."
+const VIE_PRIVEE := "World of Living Lands ne dresse aucun profil : ni compte, ni publicité, ni mesure d'audience. Ta partie solo, tes photos et ta liste d'amis restent sur ce téléphone.\nDans une partie privée, ton prénom, ton personnage et ce que tu fais sur l'île partent vers les téléphones de la partie : directement sur le même Wi-Fi, par un petit serveur quand vous êtes loin. Ce serveur garde la dernière copie de l'île, pour qu'elle reste ouverte ; il l'efface après 200 jours sans visite. Il ne garde aucun message.\nDans la grande ville, on croise d'autres joueurs, avec des phrases toutes faites seulement.\nTout cela se coupe dans Famille.\nAutorisations demandées à Android : réseau et Wi-Fi pour jouer à plusieurs, vibreur pour les retours au toucher."
 const NOUVEAUTES := "\nUne seule question part sur internet : quelques fois par jour au plus, l'écran titre demande à GitHub le numéro de la dernière version du jeu. Rien sur toi n'est envoyé, et cela se coupe juste au-dessus."
 const AIDE := [
 	["Le jeu saccade ou chauffe", "Le jeu s'allège tout seul au bout de quelques secondes. Pour aller plus loin : Réglages, Graphismes, un cran plus bas, 30 images par seconde, puis sans ombres."],
@@ -142,7 +142,7 @@ func _copies() -> void:
 	if Jeu.has_save and not Jeu.away():
 		var c := Bouton.pill("Copier ma partie", Style.MENTHE, "copier", 26)
 		c.pressed.connect(func() -> void:
-			var n := "island-crossing_%s_jour%d.ile" % [String(Jeu.state.name).to_lower().validate_filename().replace(" ", "-"), int(Jeu.state.day)]
+			var n := "living-lands_%s_jour%d.ile" % [String(Jeu.state.name).to_lower().validate_filename().replace(" ", "-"), int(Jeu.state.day)]
 			Fichiers.save_as(n, Jeu.export_bytes(), "*.ile;Partie;application/octet-stream", say.bind(_list.get_node("Reponse"))))
 		_list.add_child(c)
 	if not in_game:
