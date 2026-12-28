@@ -21,7 +21,10 @@ var t := 0.0
 var running := false
 var wait := 3.0
 
+static var _kept := {}
+
 var _who := ""
+var _face: Texture2D
 var _here := 0                       ## fautes sur ce bouquet
 var _look := 0.0                     ## secondes où l'on voit encore le modèle
 var _paper := 0
@@ -36,12 +39,17 @@ var _clock := 0.0
 
 
 func _init(r := 0) -> void:
-	super("Les bouquets de La Verrière", Vector2(1240, 680))
+	super("Les bouquets d'Églantine", Vector2(1240, 680))
 	rank = r
 
 
 static func tex(f: String) -> Texture2D:
-	return load("res://assets/icons/metiers/%s.png" % f) if f in ["tulipe_or", "cosmos_ciel"] else Db.icon(f)
+	## Une image chargée au moment de dessiner disparaît avant d'être peinte si personne ne la garde.
+	if not f in ["tulipe_or", "cosmos_ciel"]:
+		return Db.icon(f)
+	if not _kept.has(f):
+		_kept[f] = load("res://assets/icons/metiers/%s.png" % f)
+	return _kept[f]
 
 
 func total() -> int:
@@ -94,6 +102,7 @@ func _next() -> void:
 	want = {}
 	_here = 0
 	_who = _people[done % _people.size()]
+	_face = CourrierPanel.face(_who)
 	_paper = randi() % PAPIERS.size()
 	var n := randi_range(RANGS[rank][3], RANGS[rank][4])
 	var l := kinds()
@@ -214,8 +223,8 @@ func _bunch(c: Control, set_: Dictionary, foot: Vector2, h: float, paper: Color,
 
 func _draw_order() -> void:
 	var r := Rect2(Vector2.ZERO, _order.size)
-	_order.draw_style_box(Style.box(Color.WHITE, 28, 0, 4), r)
-	_order.draw_texture_rect(CourrierPanel.face(_who), Rect2(16, 14, 66, 66), false)
+	_order.draw_style_box(Style.box(Color("#e6f0fb"), 28, 0, 4), r)
+	_order.draw_texture_rect(_face, Rect2(14, 10, 74, 74), false)
 	var f := Style.F_TITRE
 	_order.draw_string(f, Vector2(94, 44), String(Db.habitants[_who].nom), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104, Style.ts(27), Style.NUIT)
 	_order.draw_string(Style.F_FORT, Vector2(94, 72), "voudrait ce bouquet", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104, Style.ts(20), Style.NUIT_DOUX)
@@ -264,6 +273,7 @@ func _draw_mine() -> void:
 
 func _draw_bucket(c: Case, f: String) -> void:
 	var s := c.size
+	c.draw_circle(Vector2(s.x * 0.5, 58), 50.0, Color("#e6f0fb"), true, -1.0, true)
 	c.draw_texture_rect(tex(f), Rect2(s.x * 0.5 - 52, 6, 104, 104), false)
 	var px := Style.ts(19)
 	var w := Style.F_FORT.get_string_size(NOMS[f], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

@@ -2,6 +2,17 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.19
+
+- **Un groupe de musique sur la Scène des Étoiles**, à Belle-Étoile, dès le niveau 16. Choisis la guitare, la basse, la batterie, le clavier ou la flûte, puis un des trois morceaux. Les notes descendent, tu touches la bonne pastille quand elles arrivent en bas. Les habitants prennent les autres instruments.
+- **À plusieurs, chacun prend le sien** : l'un ouvre la scène et choisit le morceau, les autres montent et se disent prêts, et tout le monde démarre au même moment.
+- **Trois petits métiers en ville**, dès le niveau 17, payés en piécettes. **Le service** à La Casserole d'Étoiles : tu regardes ce que veut chaque client et tu apportes le bon plat. **Les bouquets** chez Églantine : tu composes celui que le client demande. **La tournée du courrier** à vélo : suis la flèche, quatre colis à livrer avant la fin du temps.
+- Chaque métier a trois rangs : apprenti, confirmé, maître. Plus tu es soigneux, plus la paie monte.
+- **Au Monde des Nuages, les plumes, les éclats, le coton et les gouttes sont bien plus gros**, avec un cercle de lumière dessous : on les voit de loin, de jour comme de nuit. Les fils de lumière aussi.
+- Six nouveaux objets à gagner : un micro de scène, une guitare, une basse, un ampli, un disque d'étoiles, une cloche de service.
+- Deux nouveaux chapitres de quêtes, sept succès et des quêtes de niveau qui vont avec.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.18
 
 - **La gare est devenue une vraie gare des nuages.** Dehors, un grand nuage est posé sur son toit, avec un arc-en-ciel et des étoiles. Dedans, tout est en coton : le guichet, les fauteuils, les nuages suspendus.

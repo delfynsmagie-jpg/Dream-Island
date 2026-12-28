@@ -497,9 +497,15 @@ func ami_base() -> void:
 	# parler à Aubin, une fois arrivé là où l'hôte vient de l'appeler
 	var v: Villager = main.folk.all.aubin
 	await real_wait(func(): return v.pos2().distance_to(Vector2(-4.0, 5.0)) < 2.5, 6.0)
-	await catch_up(v)
-	await act()
-	await check("un habitant nous parle", await real_wait(func(): return main.box.is_open(), 8.0))
+	var said := false
+	for k in 3:                          # sur une machine chargée, il peut faire un pas au moment où l'on appuie : on le rattrape, comme un vrai joueur
+		await catch_up(v)
+		print("[ami] devant lui : %s, %s, a %.1f m, il est %s" % [main.current.kind if main.current else "rien", main.current.label if main.current else "", v.pos2().distance_to(main.player.pos2()), Villager.Mode.keys()[v.mode]])
+		await act()
+		said = await real_wait(func(): return main.box.is_open(), 5.0)
+		if said:
+			break
+	await check("un habitant nous parle", said)
 	flag("parle", main.talk_with.id if main.talk_with else "")
 	await until("vu_parle")
 	await shot("aubin_chez_l_ami")
