@@ -8,6 +8,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Un grand portail de nuages, au fond du hall.** Tu marches dedans, et tu arrives sur un quai suspendu dans le ciel. Le ciel suit l'heure : rose le jour, doré le soir, plein d'étoiles la nuit.
 - **On monte vraiment dans le train.** Tu entres par la petite porte, tu t'assieds, et le train s'envole avec toi à bord, vers le Monde des Nuages ou vers les îles à ressources. Au retour, c'est pareil, et tu descends à la gare.
 - **Duvet, le chef de quai**, une horloge à l'heure, et un tableau qui dit quels trains sont prêts à partir.
+- **Dans une partie privée, on se voit maintenant au Monde des Nuages**, et aussi sur les îles à ressources : vous marchez ensemble, vous vous faites coucou et vous vous parlez. Il faut internet. Chacun garde ses récoltes et ses rencontres.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.17

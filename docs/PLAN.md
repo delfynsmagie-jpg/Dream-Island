@@ -132,8 +132,8 @@ Demande du 24 décembre : un deuxième port avec un grand bateau, une grande vil
 - [x] 0.15 : faim et soif ; panneau des événements ; course de rollers et sa boutique ; lumière de minuit, vaisseau et vagues de monstres
 - [x] 0.16 : le monde des nuages par la gare (personnages, ressources, boutique, animal caché) et la suite des quêtes jusqu'à la fin du jeu
 - [x] 0.17 : tout en temps réel, pêche au bord des quais, plus personne ne tombe du Monde des Nuages
-- [x] 0.18 : gare des nuages (hall, portail, quai du ciel, train où l'on monte)
-- [ ] Ensuite : petit bateau, cache-cache et jeux d'équipe, groupe de musique, petits métiers ; se voir entre amis dans le Monde des Nuages
+- [x] 0.18 : gare des nuages (hall, portail, quai du ciel, train où l'on monte) ; se voir entre amis au Monde des Nuages et sur les îles à ressources (`scripts/net/rencontre.gd`)
+- [ ] Ensuite : petit bateau, cache-cache et jeux d'équipe, groupe de musique, petits métiers
 
 ### Huit idées de plus
 Demande du 25 décembre : faire les huit idées proposées, chacune liée aux quêtes et à l'avancée du jeu. Chaque nouveauté a son chapitre, ses succès, ses quêtes de niveau, et s'ouvre à un niveau où il y avait peu à gagner.
