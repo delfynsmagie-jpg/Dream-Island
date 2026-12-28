@@ -136,7 +136,7 @@ jobs:
     name: Android virtuel (${{ matrix.groupe }})
     needs: fabrication
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
