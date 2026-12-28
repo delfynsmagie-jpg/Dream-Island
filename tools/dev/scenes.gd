@@ -531,12 +531,9 @@ func minuit() -> void:
 		await live(0.1)
 	await live(0.8)
 	await take("zouf")
-	main.box.close()
-	main.box.advanced.emit(0)
 	while m.game == null:
+		main.box.advanced.emit(0)
 		await live(0.1)
-		if main.box.is_open():
-			main.box.advanced.emit(0)
 	await live(0.4)
 	await take("trois")
 	var g := m.game
@@ -544,7 +541,9 @@ func minuit() -> void:
 		await live(0.1)
 	main.drive = func() -> Vector2: return _dodge(g)
 	Settings.values.easy = true
-	for t: float in [1.6, 6.0, 20.0, 36.0, 54.0, 72.0, 110.0, 138.0, 145.0, 170.0]:
+	if opt.has("de"):
+		g.time = float(opt.de)
+	for t: float in Array(String(opt.get("a", "1.6,6,20,36,54,72,110,138,145,170")).split_floats(",")):
 		while g.time < t and g.running:
 			if g.charge >= 1.0 and g._alive() > 4:
 				g.nova()

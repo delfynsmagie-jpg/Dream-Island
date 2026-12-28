@@ -13,18 +13,18 @@ NUIT = H("#2B2458"); VIOLET = H("#4A3D8F"); ACIER = H("#8E9AD6"); CLAIR = H("#D9
 
 def sol_cage():
     """Des dalles hexagonales, un cercle de lumiere, une etoile au centre."""
-    ms = [La([(0, -0.55), (R + 0.2, -0.55), (R + 0.75, -0.25), (R + 0.75, 0.0), (R + 0.45, 0.10), (R + 0.30, 0.0), (0, 0.0)], 0, 0, 0, 0, NUIT, 72)]
+    ms = [La([(0, -0.55), (R + 0.2, -0.55), (R + 0.75, -0.25), (R + 0.75, 0.0), (R + 0.45, 0.10), (R + 0.30, 0.0), (0, 0.0)], 0, 0, 0, 0, H("#6A5CBE"), 72)]
     a = 1.02; h = a * np.sqrt(3) / 2
     for i in range(-16, 17):
         for j in range(-18, 19):
             x = i * a * 1.5 * 0.5774 * 1.72; z = (j + 0.5 * (i % 2)) * h * 2 * 0.5774 * 1.72
             if np.hypot(x, z) > R - 0.62: continue
-            r = a * 0.545; t = np.hypot(x, z) / R; c = mixc(H("#5A4BA8"), H("#3C3380"), np.array([t]))[0] * (0.93 + 0.14 * rnd()); V = [(x, 0.028, z)] + [(x + np.cos(k * PI / 3) * r, 0.028, z + np.sin(k * PI / 3) * r) for k in range(6)] + [(x + np.cos(k * PI / 3) * (r + 0.035), 0.004, z + np.sin(k * PI / 3) * (r + 0.035)) for k in range(6)]
+            r = a * 0.655; t = np.hypot(x, z) / R; c = mixc(H("#D6CEFF"), H("#A79AE6"), np.array([t]))[0] * (0.93 + 0.14 * rnd()); V = [(x, 0.028, z)] + [(x + np.cos(k * PI / 3) * r, 0.028, z + np.sin(k * PI / 3) * r) for k in range(6)] + [(x + np.cos(k * PI / 3) * (r + 0.035), 0.004, z + np.sin(k * PI / 3) * (r + 0.035)) for k in range(6)]
             F_ = [(0, 1 + (k + 1) % 6, 1 + k) for k in range(6)] + [t_ for k in range(6) for t_ in ((1 + k, 1 + (k + 1) % 6, 7 + k), (1 + (k + 1) % 6, 7 + (k + 1) % 6, 7 + k))]
             m = Mesh(np.array(V), np.array(F_)); m.recompute_normals()
             if m.n[0, 1] < 0: m.f = m.f[:, ::-1]; m.n = -m.n
             m.n[:7] = (0, 1, 0); m.c[:, :3] = np.clip(c, 0, 1); m.mat = "objet"; ms.append(z2(m))
-    for r_, c in ((R - 0.28, CYAN), (4.4, LILAS)): ms.append(Tu([(np.sin(q) * r_, 0.035, np.cos(q) * r_) for q in np.linspace(0, 2 * PI, 73)], 0.045, 0, c, 5, glow=1.0))
+    for r_, c in ((R - 0.28, CYAN), (4.4, H("#FFF3FF"))): ms.append(Tu([(np.sin(q) * r_, 0.035, np.cos(q) * r_) for q in np.linspace(0, 2 * PI, 73)], 0.045, 0, c, 5, glow=1.0))
     ms.append(z2(Ex([(np.cos(q) * r_, np.sin(q) * r_) for q, r_ in ((PI / 2 + k * PI / 5, 2.1 if k % 2 == 0 else 1.0) for k in range(10))], 0.03, 0, 0, 0, 0, MIEL, 0.006, M=T(0, 0.03, 0) @ Rx(-90)), 0, 0.55)); return ms
 
 

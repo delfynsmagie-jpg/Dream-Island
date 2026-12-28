@@ -10,10 +10,10 @@ signal hurt(left: int)
 
 const DUREE := 180.0
 const SORTES := {
-	"goutte": {"pv": 1, "v": 1.6, "pts": 2, "r": 0.36, "h": 0.42, "mesh": "goutte", "k": 1.0},
-	"cracheur": {"pv": 2, "v": 1.35, "pts": 4, "r": 0.40, "h": 0.46, "mesh": "goutte", "k": 1.12},
-	"chauve": {"pv": 1, "v": 2.6, "pts": 3, "r": 0.34, "h": 1.10, "mesh": "chauve", "k": 1.0},
-	"piquante": {"pv": 3, "v": 1.2, "pts": 4, "r": 0.44, "h": 0.42, "mesh": "piquante", "k": 1.0},
+	"goutte": {"pv": 1, "v": 1.6, "pts": 2, "r": 0.42, "h": 0.46, "mesh": "goutte", "k": 1.18},
+	"cracheur": {"pv": 2, "v": 1.35, "pts": 4, "r": 0.45, "h": 0.52, "mesh": "goutte", "k": 1.30},
+	"chauve": {"pv": 1, "v": 2.6, "pts": 3, "r": 0.40, "h": 1.10, "mesh": "chauve", "k": 1.25},
+	"piquante": {"pv": 3, "v": 1.2, "pts": 4, "r": 0.48, "h": 0.46, "mesh": "piquante", "k": 1.12},
 	"dodue": {"pv": 9, "v": 0.95, "pts": 12, "r": 0.74, "h": 0.95, "mesh": "dodue", "k": 1.0},
 	"roi": {"pv": 55, "v": 0.85, "pts": 60, "r": 1.10, "h": 1.45, "mesh": "roi", "k": 1.0},
 }
@@ -61,6 +61,7 @@ var _shots: Array[Dictionary] = []
 var _balls: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
 var _lifes: Array[Dictionary] = []   ## cœurs à ramasser
+var _asleep := {}                    ## corps d'ombres prêts à resservir : sorte -> liste
 var _star_mat: ShaderMaterial
 var _wand: MeshInstance3D
 var _rng := RandomNumberGenerator.new()
@@ -85,6 +86,10 @@ func setup(m: Main, p: GrandeCage) -> void:
 
 
 func leave() -> void:
+	for l: Array in _asleep.values() + [foes]:
+		for f: Dictionary in l:
+			for w: MeshInstance3D in f.wings:
+				w.material_override = null   # la peau est commune au corps et aux ailes : on la détache avant de tout ranger
 	if is_instance_valid(_wand):
 		_wand.get_parent().queue_free()
 	queue_free()
@@ -242,7 +247,8 @@ func _process(delta: float) -> void:
 	_apart(h)
 	for k in range(foes.size() - 1, -1, -1):
 		if foes[k].dead and foes[k].gone <= 0.0:
-			foes[k].node.queue_free()
+			foes[k].node.visible = false
+			(_asleep[foes[k].kind] as Array).append(foes[k])
 			foes.remove_at(k)
 	_hearts_frame(h)
 
@@ -280,6 +286,27 @@ func _spawn(kind: String, at := Vector2.INF) -> Dictionary:
 			at = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(6.0, GrandeCage.RAYON - 1.2)
 			if at.distance_to(me()) > 4.6 and at.distance_to(Vector2(GrandeCage.MACHINE.x, GrandeCage.MACHINE.z)) > 2.4:
 				break
+	var kept: Array = _asleep.get_or_add(kind, [])
+	var g: Dictionary = kept.pop_back() if not kept.is_empty() else _build(kind, s)
+	g.skin.set_shader_parameter("efface", 1.0)
+	g.skin.set_shader_parameter("touche", 0.0)
+	g.body.rotation = Vector3.ZERO
+	g.node.rotation = Vector3.ZERO
+	var pv := ceili(float(s.pv) * (1.0 + 0.5 * hard)) if kind in ["dodue", "roi", "piquante"] else int(s.pv)
+	var f := {"kind": kind, "s": s, "node": g.node, "body": g.body, "skin": g.skin, "wings": g.wings, "pv": pv, "max": pv, "p": at, "v": Vector2.ZERO, "y": 0.0, "born": 0.0, "dead": false, "gone": 0.35, "kick": Vector2.ZERO, "flash": 0.0,
+		"step": "", "t": _rng.randf_range(0.6, 2.0), "ph": _rng.randf() * TAU, "yaw": 0.0, "to": Vector2.ZERO, "n": 0}
+	foes.append(f)
+	f.node.position = Vector3(at.x, 0, at.y)
+	f.node.scale = Vector3.ONE * 0.2
+	f.node.visible = false
+	_ring(at, float(s.r) + 0.55, 0.55, Color("#c79bff"))
+	if kind == "roi":
+		Son.play("ombre_grogne", 0.0, 0.6)
+	return f
+
+
+func _build(kind: String, s: Dictionary) -> Dictionary:
+	## Le corps d'une ombre. Il resservira : rien n'est fabriqué ni jeté au milieu du combat.
 	var node := Node3D.new()
 	add_child(node)
 	var body := MeshInstance3D.new()
@@ -288,7 +315,6 @@ func _spawn(kind: String, at := Vector2.INF) -> Dictionary:
 	var skin := ShaderMaterial.new()
 	skin.shader = preload("res://shaders/ombre.gdshader")
 	skin.set_shader_parameter("lisere", {"cracheur": Color("#ff8fb8"), "chauve": Color("#8fd8ff"), "piquante": Color("#ff9ed8"), "dodue": Color("#ffb08a"), "roi": Color("#ffd45e")}.get(kind, Color("#b88cff")))
-	skin.set_shader_parameter("efface", 1.0)
 	for i in body.mesh.get_surface_count():
 		body.set_surface_override_material(i, skin if body.mesh.surface_get_material(i).resource_name == "ombre" else _star_mat)
 	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -302,16 +328,7 @@ func _spawn(kind: String, at := Vector2.INF) -> Dictionary:
 			w.rotation.y = 0.0 if side > 0.0 else PI
 			node.add_child(w)
 			wings.append(w)
-	var pv := ceili(float(s.pv) * (1.0 + 0.5 * hard)) if kind in ["dodue", "roi", "piquante"] else int(s.pv)
-	var f := {"kind": kind, "s": s, "node": node, "body": body, "skin": skin, "wings": wings, "pv": pv, "max": pv, "p": at, "v": Vector2.ZERO, "y": 0.0, "born": 0.0, "dead": false, "gone": 0.35, "kick": Vector2.ZERO, "flash": 0.0,
-		"step": "", "t": _rng.randf_range(0.6, 2.0), "ph": _rng.randf() * TAU, "yaw": 0.0, "to": Vector2.ZERO, "n": 0}
-	foes.append(f)
-	node.position = Vector3(at.x, 0, at.y)
-	node.visible = false
-	_ring(at, float(s.r) + 0.55, 0.55, Color("#c79bff"))
-	if kind == "roi":
-		Son.play("ombre_grogne", 0.0, 0.6)
-	return f
+	return {"node": node, "body": body, "skin": skin, "wings": wings}
 
 
 # --- les ombres --------------------------------------------------------------------------------------------------------------------

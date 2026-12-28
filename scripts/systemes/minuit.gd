@@ -6,6 +6,7 @@ extends Accueil
 const LIEU := "cage"
 const HEURES := [0.0, 4.0]
 const TAUX := 1                      ## une piécette par point
+const VUE := Vector3(0, 7.2, 7.4)    ## d'où l'on regarde le combat
 
 var game: Nuee
 var ui: NueeUI
@@ -36,7 +37,7 @@ func shining() -> bool:
 
 func available() -> bool:
 	## Une seule visite par nuit, chez soi ou dans une partie privée ; pas en ville, ni sur une île de voyage, ni sur l'île vide.
-	return hour_now() and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.day and Jeu.right() >= Protocole.Droit.RAMASSER
+	return hour_now() and Jeu.flag("tutoriel") and Jeu.quest("pierre") != "rencontre" and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.day and Jeu.right() >= Protocole.Droit.RAMASSER
 
 
 func clear() -> void:
@@ -344,8 +345,8 @@ func _camera(delta: float) -> Array:
 	p.y = 0.0
 	var o := Interieur.ORIGIN
 	var q := o + (p - o) * 0.86
-	_eye = _eye.lerp(q + Vector3(0, 8.3, 8.6), 1.0 - exp(-delta * 5.0))
-	return [_eye, _eye + Vector3(0, -8.3 + 0.5, -8.6 - 0.9), 47.0]
+	_eye = _eye.lerp(q + VUE, 1.0 - exp(-delta * 5.0))
+	return [_eye, _eye + Vector3(0, 0.5 - VUE.y, -VUE.z - 0.9), 46.0]
 
 
 func _on_ended() -> void:

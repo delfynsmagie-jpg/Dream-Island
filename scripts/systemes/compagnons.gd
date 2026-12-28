@@ -285,8 +285,8 @@ func bring() -> void:
 		pet.queue_free()
 		pet = null
 	var p := current()
-	if p.is_empty() or main.mode in [Main.Mode.TITRE, Main.Mode.CREATION] and not Jeu.state.started:
-		return
+	if p.is_empty() or main.mode in [Main.Mode.TITRE, Main.Mode.CREATION] and not Jeu.state.started or main.inside and main.room is LieuSpecial:
+		return                           # ni sur une piste de rollers, ni au milieu des ombres : il attend dehors
 	pet = Compagnon.make(p.e, colors_of(p), main.player, main.room.walk if main.inside else main.walk, main.fx, true)
 	main.add_child(pet)
 	pet.rejoin(false)
