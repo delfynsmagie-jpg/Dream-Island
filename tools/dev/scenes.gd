@@ -249,7 +249,10 @@ func geste(tool: String, pts: Array, size := 1, tremble := 0.10) -> void:
 		for p in way:
 			c._shape(p)
 	c._stroke_from = way[-1]
+	var t0 := Time.get_ticks_usec()
 	c._end_stroke()
+	if opt.scene == "chrono":
+		print("#   fin du geste : %.0f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 
 
 func modele() -> void:
@@ -268,6 +271,7 @@ func modele() -> void:
 	geste("eau", [o + Vector2(0.4, 3.2), o + Vector2(-1.5, 5.0), o + Vector2(-4.5, 5.6), o + Vector2(-7.0, 7.5)], 1)
 	# un chemin en pente sur le côté
 	geste("rampe", [o + Vector2(8.6, 3.4), o + Vector2(5.2, -0.6)], 1, 0.0)
+	main.terrain.finish()
 	await live(1.0)
 	print("# cascades ", main.world.eaux.falls.map(func(f: Dictionary) -> String: return "%.1f m de haut, %.1f de large" % [f.haut.y - f.pied.y, f.large]))
 	var k := 0
@@ -303,6 +307,7 @@ func formes() -> void:
 	geste("rampe", [o + Vector2(7.0, 1.2), o + Vector2(3.0, -2.2)], 0, 0.0)
 	geste("eau", [o + Vector2(-13, 9), o + Vector2(-6, 7.5), o + Vector2(0, 8.5), o + Vector2(5, 9.5), o + Vector2(12, 8.5)], 0)
 	geste("eau", [o + Vector2(-4, -4), o + Vector2(-4.5, 1.0), o + Vector2(-4.2, 4.0), o + Vector2(-3, 7.5)], 0)
+	main.terrain.finish()
 	await live(1.0)
 	print("# cascades ", main.world.eaux.falls.map(func(f: Dictionary) -> String: return "%.1f m de haut, %.1f de large" % [f.haut.y - f.pied.y, f.large]))
 	var k := 0
@@ -313,3 +318,55 @@ func formes() -> void:
 		k += 1
 		await take("formes_%d" % k)
 
+
+func chrono() -> void:
+	## Temps d'un coup de pinceau et d'une tuile, sur ce processeur.
+	var o := Vector2(-31, 4)
+	for tool: String in ["etage1", "eau", "etage2", "terre"]:
+		var t0 := Time.get_ticks_usec()
+		geste(tool, [o + Vector2(-9, -2), o + Vector2(-5, -5), o + Vector2(0, -4), o + Vector2(2, 0), o + Vector2(-1, 3)], 2)
+		var t2 := Time.get_ticks_usec()
+		main.terrain.finish()
+		print("# geste %s : %.0f ms, puis dessin sur l'autre coeur %.0f ms" % [tool, (t2 - t0) / 1000.0, (Time.get_ticks_usec() - t2) / 1000.0])
+	var t1 := Time.get_ticks_usec()
+	for k in 20:
+		Relief.tile(main.world.data, main.terrain._ao, Vector2i(96, 160), 32)
+	print("# une tuile : %.1f ms" % ((Time.get_ticks_usec() - t1) / 20000.0))
+	t1 = Time.get_ticks_usec()
+	EauDouce.find_falls(main.world.data)
+	print("# cascades : %.1f ms" % ((Time.get_ticks_usec() - t1) / 1000.0))
+
+	var te := main.terrain
+	var clock := func(n: String, f: Callable, times: int) -> void:
+		var t3 := Time.get_ticks_usec()
+		for k in times:
+			f.call()
+		print("#   %s : %.2f ms" % [n, (Time.get_ticks_usec() - t3) / 1000.0 / times])
+	var p := o + Vector2(3, 9)
+	var c := te.node_at(p)
+	clock.call("_along", func() -> void: te._along(p, p + Vector2(0.4, 0), 4.2), 10)
+	clock.call("blocked", func() -> void: main.chantier._fixed_ground(p), 100)
+	clock.call("reground 18x18", func() -> void:
+		for i in 18:
+			for j in 18:
+				te._reground(c + Vector2i(i, j)), 10)
+	clock.call("repaint 21x21", func() -> void: te._repaint(Rect2i(c, Vector2i(21, 21))), 10)
+	clock.call("refresh_ground", func() -> void: te._refresh_ground(c, c + Vector2i(16, 16)), 10)
+	clock.call("bank", func() -> void: Relief.bank(main.world.data.water, 321, c.y * 321 + c.x), 200)
+	clock.call("frozen", func() -> void: main.world.data.frozen(), 10)
+	clock.call("dig", func() -> void:
+		p += Vector2(0.35, 0)
+		te.dig(p, p + Vector2(0.35, 0), 2.8, main.chantier._fixed_ground), 12)
+	clock.call("cliff", func() -> void:
+		p += Vector2(0.35, 0)
+		te.cliff(p, p + Vector2(0.35, 0), 1, 2.8, main.chantier._fixed_ground), 12)
+	clock.call("cliff sans change", func() -> void: te.cliff(p, p + Vector2(0.35, 0), 1, 2.8, main.chantier._fixed_ground), 12)
+	var area := Rect2(o + Vector2(-9, -5), Vector2(11, 8)).grow(5.0)
+	c = te.node_at(p)
+	clock.call("tidy", func() -> void:
+		main.chantier._begin()
+		main.chantier._tidy(area), 3)
+	clock.call("follow", func() -> void: main.chantier._follow_ground(area), 3)
+	clock.call("settle", func() -> void: main.chantier._settle(Rect2(o + Vector2(-9, -5), Vector2(11, 8)), 5.0), 3)
+	clock.call("blocked_place", func() -> void: main.chantier.blocked_place(), 3)
+	clock.call("user_flow", func() -> void: te._user_flow(), 3)

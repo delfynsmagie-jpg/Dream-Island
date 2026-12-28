@@ -161,6 +161,18 @@ static func tile(d: IslandData, ao: PackedByteArray, o: Vector2i, per: int) -> A
 			ks[q] = k
 			wet = wet or water[k] > SEC
 			var h := hs[k]
+			var g0 := hs[k - 1]
+			var g1 := hs[k + 1]
+			var g2 := hs[k - n]
+			var g3 := hs[k + n]
+			var x := i * step - half
+			var z := j * step - half
+			if maxf(maxf(g0, g1), maxf(g2, g3)) - h <= MUR and h - minf(minf(g0, g1), minf(g2, g3)) <= MUR:
+				verts[q] = Vector3(x, h, z)
+				norms[q] = Vector3(g0 - g1, 2.0 * step, g2 - g3).normalized()
+				uvs[q] = Vector2(x / d.size + 0.5, z / d.size + 0.5)
+				cols[q] = Color(1, 1, 1, ao[k] / 255.0)
+				continue
 			var mine := h != base[k]
 			var l := h
 			var u := h
@@ -184,8 +196,6 @@ static func tile(d: IslandData, ao: PackedByteArray, o: Vector2i, per: int) -> A
 					gz -= dh
 			low[q] = l
 			high[q] = u
-			var x := i * step - half
-			var z := j * step - half
 			var shade := ao[k] / 255.0
 			var normal := Vector3(gx, 2.0 * step, gz)
 			if l < h or u > h:
@@ -286,6 +296,79 @@ static func tile(d: IslandData, ao: PackedByteArray, o: Vector2i, per: int) -> A
 	arr[Mesh.ARRAY_COLOR] = cols
 	arr[Mesh.ARRAY_INDEX] = idx
 	return arr
+
+
+static func plain(d: IslandData, ao: PackedByteArray, o: Vector2i, per: int) -> Array:
+	## Tuile encore d'origine, dans une dalle dont une autre partie a changé : un point sur deux suffit.
+	var st := 2
+	var m := per / st + 1 + 4            # deux rangs de marge de chaque côté, le dernier plonge
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	verts.resize(m * m)
+	norms.resize(m * m)
+	uvs.resize(m * m)
+	cols.resize(m * m)
+	var hs := d.heights
+	var n := d.n
+	for a in m:
+		for b in m:
+			var i := clampi(o.x + (clampi(a - 2, -1, m - 4)) * st, 1, n - 2)
+			var j := clampi(o.y + (clampi(b - 2, -1, m - 4)) * st, 1, n - 2)
+			var k := j * n + i
+			var skirt := a == 0 or b == 0 or a == m - 1 or b == m - 1
+			var q := b * m + a
+			var x := i * d.step - d.size * 0.5
+			var z := j * d.step - d.size * 0.5
+			verts[q] = Vector3(x, hs[k] - (0.5 if skirt else 0.0), z)
+			norms[q] = Vector3(hs[k - 1] - hs[k + 1], 2.0 * d.step, hs[k - n] - hs[k + n]).normalized()
+			uvs[q] = Vector2(x / d.size + 0.5, z / d.size + 0.5)
+			cols[q] = Color(1, 1, 1, ao[k] / 255.0)
+	var idx := PackedInt32Array()
+	idx.resize((m - 1) * (m - 1) * 6)
+	var w := 0
+	for a in m - 1:
+		for b in m - 1:
+			var q := b * m + a
+			for v in [q, q + 1, q + m, q + 1, q + m + 1, q + m]:
+				idx[w] = v
+				w += 1
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_INDEX] = idx
+	return arr
+
+
+static func touched(d: IslandData, water0: PackedFloat32Array, o: Vector2i, per: int) -> bool:
+	## Le joueur a-t-il changé quelque chose dans cette tuile, ou juste à côté ?
+	for j in range(maxi(o.y - 3, 0), mini(o.y + per + 4, d.n)):
+		for k in range(j * d.n + maxi(o.x - 3, 0), j * d.n + mini(o.x + per + 4, d.n)):
+			if d.heights[k] != d.base[k] or d.water[k] != water0[k]:
+				return true
+	return false
+
+
+static func work(d: IslandData, ao: PackedByteArray, water0: PackedFloat32Array, per: int, soil: Array, wet: Dictionary, falls: Array, again: bool) -> Dictionary:
+	## Tout le travail de dessin d'un coup de pinceau. Il se fait sur un autre cœur, avec une copie figée de l'île.
+	## soil : tuiles de sol ; wet : tuiles d'eau ; falls : cascades connues ; again : les chercher de nouveau.
+	var out := {"sol": {}, "eau": {}, "chutes": null}
+	for t: Vector2i in soil:
+		out.sol[t] = tile(d, ao, t * per, per) if touched(d, water0, t * per, per) else plain(d, ao, t * per, per)
+	if again:
+		var fresh := EauDouce.find_falls(d)
+		out.chutes = fresh
+		for f: Dictionary in EauDouce.differ(falls, fresh):
+			for t: Vector2i in EauDouce.tiles_near(d, f):
+				wet[t] = true
+		falls = fresh
+	for t: Vector2i in wet:
+		out.eau[t] = EauDouce.surface(d, falls, t)
+	return out
 
 
 static func _wet_around(water: PackedFloat32Array, n: int, k0: int, m: int) -> bool:

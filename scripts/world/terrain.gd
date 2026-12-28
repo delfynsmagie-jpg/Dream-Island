@@ -48,6 +48,11 @@ var _slabs := {}                     ## dalle -> vrai si remplacée par des tuil
 var _paint_dirty := false
 var _mask_dirty := false
 var _had_water := false              ## l'île affichée avait des eaux creusées : à refaire en changeant de partie
+var _todo := {}                      ## tuiles de sol à redessiner
+var _todo_wet := {}                  ## tuiles d'eau à redessiner
+var _todo_falls := false             ## cascades à chercher de nouveau
+var _job := -1                       ## dessin en cours sur un autre cœur
+var _box: Array = [null]
 
 
 func setup(w: IslandWorld, wm: WalkMap, l: Lumieres) -> void:
@@ -68,6 +73,7 @@ func setup(w: IslandWorld, wm: WalkMap, l: Lumieres) -> void:
 
 func change(d: IslandData) -> void:
 	## Une autre île s'affiche : on oublie les retouches et on repart de son relief à elle.
+	_forget_job()
 	for k in _tiles:
 		_tiles[k].queue_free()
 	_tiles.clear()
@@ -87,6 +93,7 @@ func _keep_original() -> void:
 
 func load_world() -> void:
 	## Remet le sol d'origine puis applique les retouches de l'île affichée.
+	_forget_job()
 	data.heights = _base.duplicate()
 	_zones = _zones0.duplicate()
 	data.zones = _zones.duplicate()
@@ -105,6 +112,7 @@ func load_world() -> void:
 		_drop_bridge(id)
 	for key in Jeu.monde.relief:
 		data.heights[_index(key)] = _base[_index(key)] + float(Jeu.monde.relief[key]) * 0.01
+	_straighten()
 	for key in Jeu.monde.eau:
 		data.water[_index(key)] = float(Jeu.monde.eau[key]) * 0.01 if int(Jeu.monde.eau[key]) > 0 else IslandData.SEC
 	var wet: bool = not Jeu.monde.eau.is_empty()
@@ -129,13 +137,62 @@ func load_world() -> void:
 	if wet or _had_water:
 		await world.eaux.rebuild()
 	_had_water = wet
-	var touched := {}
 	for key in Jeu.monde.relief:
-		touched[_slab_of(_ij(key))] = true
-	for s in touched:
-		_replace_slab(s)
+		_want_slab(_slab_of(_ij(key)))
+	await _draw_all()
 	for id in Jeu.monde.ponts:
 		put_bridge(id)
+
+
+func _straighten() -> void:
+	## Avant la 0.14, le bord d'une falaise s'étalait sur plusieurs points, d'où ses dents. Une seule fois par partie,
+	## chaque point resté entre deux étages rejoint le plus proche ; rampes, collines et rives ne bougent pas.
+	var w := Jeu.monde
+	if int(w.get("net", 0)) > 0:
+		return
+	w["net"] = 1
+	var next := {}
+	for key: String in w.relief:
+		var c := _ij(key)
+		if c.x < 3 or c.y < 3 or c.x > data.n - 4 or c.y > data.n - 4 or w.eau.has(key):
+			continue
+		var k := c.y * data.n + c.x
+		var h := data.heights[k]
+		var under := -INF
+		var above := INF
+		var sheer := false
+		for i in range(-2, 3):
+			for j in range(-2, 3):
+				var q := k + j * data.n + i
+				var g := data.heights[q]
+				var firm := g == _base[q]
+				for e in ETAGES:
+					firm = firm or absf(g - e) < 0.012
+				if absi(i) + absi(j) == 1:
+					sheer = sheer or absf(g - h) > 0.45
+				if not firm:
+					continue
+				if g <= h + 0.012:
+					under = maxf(under, g)
+				if g >= h - 0.012:
+					above = minf(above, g)
+		if not sheer or under == -INF or above == INF or above - h < 0.02 or h - under < 0.02 or above - under < 0.8:
+			continue
+		var slope := false                # sur une rampe, le sol monte régulièrement
+		for o: int in [1, data.n]:
+			var u := data.heights[k + o] - h
+			var v := h - data.heights[k - o]
+			slope = slope or u * v > 0.0 and absf(u) > 0.03 and absf(v) > 0.03 and absf(u) < 0.45 and absf(v) < 0.45
+		if not slope:
+			next[key] = above if above - h < h - under else under
+	for key: String in next:
+		var k := _index(key)
+		var cm := roundi((float(next[key]) - _base[k]) * 100.0)
+		data.heights[k] = _base[k] + cm * 0.01
+		if cm == 0:
+			w.relief.erase(key)
+		else:
+			w.relief[key] = cm
 
 
 # --- repères ------------------------------------------------------------------------------------------
@@ -293,6 +350,82 @@ func _process(_delta: float) -> void:
 		_mask_dirty = false
 		_mask_tex.update(_mask)
 		world.sol_mat.set_shader_parameter("retouche", 1.0)
+	if _job >= 0 and WorkerThreadPool.is_task_completed(_job):
+		_deliver()
+	if _job < 0 and not (_todo.is_empty() and _todo_wet.is_empty() and not _todo_falls):
+		_send()
+
+
+# --- dessin sur un autre cœur ---------------------------------------------------------------------------
+# Le doigt change des nombres ; les maillages se font à côté, avec une copie figée de l'île, et arrivent une
+# ou deux images plus tard. Rien ne se fige, même sur un petit téléphone.
+
+func _send() -> void:
+	var d := data.frozen()
+	var ao := _ao
+	var water0 := _water0
+	var soil := _todo.keys()
+	var wet := _todo_wet
+	var falls := world.eaux.falls.duplicate()
+	var again := _todo_falls
+	_todo = {}
+	_todo_wet = {}
+	_todo_falls = false
+	var out: Array = [null]
+	_box = out
+	_job = WorkerThreadPool.add_task(func() -> void: out[0] = Relief.work(d, ao, water0, int(TILE / d.step), soil, wet, falls, again), true, "Relief")
+
+
+func _deliver() -> void:
+	## Le dessin est prêt : on l'accroche.
+	WorkerThreadPool.wait_for_task_completion(_job)
+	_job = -1
+	var r: Dictionary = _box[0]
+	_box = [null]
+	for t: Vector2i in r.sol:
+		_show_tile(t, r.sol[t])
+	for s: Vector2i in _slabs:
+		if not _slabs[s] and _covered(s):
+			_slabs[s] = true
+			_slab_node(s).visible = false        # la dalle d'origine s'efface quand ses quatre tuiles sont là
+	for t: Vector2i in r.eau:
+		world.eaux.show_surface(t, r.eau[t])
+	if r.chutes != null:
+		world.eaux.show_falls(r.chutes)
+
+
+func finish() -> void:
+	## Termine tout de suite le dessin en attente (essais, photos, fin de partie).
+	while _job >= 0 or not (_todo.is_empty() and _todo_wet.is_empty() and not _todo_falls):
+		if _job < 0:
+			_send()
+		_deliver()
+
+
+func _draw_all() -> void:
+	## Au chargement : on attend que tout soit dessiné, en laissant passer les images.
+	while Souffle.on and (_job >= 0 or not (_todo.is_empty() and _todo_wet.is_empty() and not _todo_falls)):
+		if _job < 0:
+			_send()
+		if WorkerThreadPool.is_task_completed(_job):
+			_deliver()
+		else:
+			await Souffle.wait()
+	finish()
+
+
+func _forget_job() -> void:
+	if _job >= 0:
+		WorkerThreadPool.wait_for_task_completion(_job)
+	_job = -1
+	_box = [null]
+	_todo = {}
+	_todo_wet = {}
+	_todo_falls = false
+
+
+func _exit_tree() -> void:
+	_forget_job()
 
 
 # --- relief ---------------------------------------------------------------------------------------------
@@ -382,96 +515,36 @@ func _refresh_ground(lo: Vector2i, hi: Vector2i) -> void:
 	## Refait les tuiles d'un rectangle de points ; le tracé lissé des falaises regarde un peu plus loin.
 	lo -= Vector2i(5, 5)
 	hi += Vector2i(5, 5)
-	var fresh := {}
 	var s0 := _slab_of(lo)
 	var s1 := _slab_of(hi)
 	for i in range(s0.x, s1.x + 1):
 		for j in range(s0.y, s1.y + 1):
-			var s := Vector2i(i, j)
-			if not _slabs.has(s) and _slab_node(s):
-				_replace_slab(s)
-				fresh[s] = true
+			_want_slab(Vector2i(i, j))
 	var a := Vector2i((Vector2(lo) * data.step / TILE).floor())
 	var b := Vector2i((Vector2(hi) * data.step / TILE).floor())
 	for i in range(a.x, b.x + 1):
 		for j in range(a.y, b.y + 1):
-			var t := Vector2i(i, j)
-			if _tiles.has(t) and not fresh.has(Vector2i((Vector2(t) * TILE / SLAB).floor())):
-				_build_tile(t)
+			if _slabs.has(Vector2i((Vector2(i, j) * TILE / SLAB).floor())):
+				_todo[Vector2i(i, j)] = true
 	var mid := (lo + hi) / 2
 	reshaped.emit(pos_of(mid), maxi(hi.x - lo.x, hi.y - lo.y) * 0.5 * data.step)
 
 
-func _replace_slab(s: Vector2i) -> void:
-	## La dalle d'origine, simplifiée, laisse la place à quatre tuiles régulières.
-	var n := _slab_node(s)
-	if n == null:
+func _want_slab(s: Vector2i) -> void:
+	## La dalle d'origine, simplifiée, laissera la place à quatre tuiles régulières.
+	if _slabs.has(s) or _slab_node(s) == null:
 		return
-	n.visible = false
-	_slabs[s] = true
-	for i in 2:
-		for j in 2:
-			_build_tile(Vector2i(s.x * 2 + i, s.y * 2 + j))
+	_slabs[s] = false
+	for t in _tiles_of(s):
+		_todo[t] = true
 
 
-func _build_tile(t: Vector2i) -> void:
-	var per := int(TILE / data.step)
-	var o := t * per
-	# précision fine et falaises lissées seulement là où le relief a changé, avec de la marge pour les berges
-	if _touched(o, per):
-		_show_tile(t, Relief.tile(data, _ao, o, per))
-		return
-	var st := 2
-	var m := per / st + 1 + 4            # deux rangs de marge de chaque côté, le dernier plonge
-	var verts := PackedVector3Array()
-	var norms := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	verts.resize(m * m)
-	norms.resize(m * m)
-	uvs.resize(m * m)
-	cols.resize(m * m)
-	var hs := data.heights
-	var n := data.n
-	for a in m:
-		for b in m:
-			var i := clampi(o.x + (clampi(a - 2, -1, m - 4)) * st, 1, n - 2)
-			var j := clampi(o.y + (clampi(b - 2, -1, m - 4)) * st, 1, n - 2)
-			var k := j * n + i
-			var h := hs[k]
-			var skirt := a == 0 or b == 0 or a == m - 1 or b == m - 1
-			var q := b * m + a
-			var x := i * data.step - data.size * 0.5
-			var z := j * data.step - data.size * 0.5
-			verts[q] = Vector3(x, h - (0.5 if skirt else 0.0), z)
-			norms[q] = Vector3(hs[k - 1] - hs[k + 1], 2.0 * data.step, hs[k - n] - hs[k + n]).normalized()
-			uvs[q] = Vector2(x / data.size + 0.5, z / data.size + 0.5)
-			cols[q] = Color(1, 1, 1, _ao[k] / 255.0)
-	var idx := PackedInt32Array()
-	idx.resize((m - 1) * (m - 1) * 6)
-	var w := 0
-	for a in m - 1:
-		for b in m - 1:
-			var q := b * m + a
-			for v in [q, q + 1, q + m, q + 1, q + m + 1, q + m]:
-				idx[w] = v
-				w += 1
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = verts
-	arr[Mesh.ARRAY_NORMAL] = norms
-	arr[Mesh.ARRAY_TEX_UV] = uvs
-	arr[Mesh.ARRAY_COLOR] = cols
-	arr[Mesh.ARRAY_INDEX] = idx
-	_show_tile(t, arr)
+func _tiles_of(s: Vector2i) -> Array[Vector2i]:
+	return [s * 2, s * 2 + Vector2i(1, 0), s * 2 + Vector2i(0, 1), s * 2 + Vector2i(1, 1)]
 
 
-func _touched(o: Vector2i, per: int) -> bool:
-	for j in range(maxi(o.y - 3, 0), mini(o.y + per + 4, data.n)):
-		for k in range(j * data.n + maxi(o.x - 3, 0), j * data.n + mini(o.x + per + 4, data.n)):
-			if data.heights[k] != _base[k] or data.water[k] != _water0[k]:
-				return true
-	return false
+func _covered(s: Vector2i) -> bool:
+	return _tiles_of(s).all(func(t: Vector2i) -> bool: return _tiles.has(t))
 
 
 func _show_tile(t: Vector2i, arr: Array) -> void:
@@ -569,6 +642,7 @@ func _apply(next: Dictionary, wet: Dictionary) -> Dictionary:
 	var out := {"relief": {}, "eau": {}}
 	var lo := Vector2i(9999, 9999)
 	var hi := Vector2i(-1, -1)
+	var moved := {}
 	for c: Vector2i in next:
 		var k: int = c.y * data.n + c.x
 		if absf(float(next[c]) - data.heights[k]) < 0.0065:
@@ -576,6 +650,7 @@ func _apply(next: Dictionary, wet: Dictionary) -> Dictionary:
 		var key := "%d,%d" % [c.x, c.y]
 		out.relief[key] = int(Jeu.monde.relief.get(key, 0))
 		set_height(key, roundi((float(next[c]) - _base[k]) * 100.0))
+		moved[c] = true
 		lo = lo.min(c)
 		hi = hi.max(c)
 	for c: Vector2i in wet:
@@ -586,23 +661,34 @@ func _apply(next: Dictionary, wet: Dictionary) -> Dictionary:
 		var key := "%d,%d" % [c.x, c.y]
 		out.eau[key] = Jeu.monde.eau.get(key)
 		set_water(key, null if absf(w - _water0[k]) < 0.006 else (roundi(w * 100.0) if w > IslandData.SEC else 0))
+		moved[c] = true
 		lo = lo.min(c)
 		hi = hi.max(c)
 	if hi.x >= 0:
-		_after_shape(lo, hi, not out.eau.is_empty())
+		_after_shape(lo, hi, not out.eau.is_empty(), moved)
 	return out
 
 
-func _after_shape(lo: Vector2i, hi: Vector2i, water: bool) -> void:
-	## Remet d'accord sols, dessins, maillages et eau dans un rectangle de points.
-	for i in range(lo.x - 1, hi.x + 2):
-		for j in range(lo.y - 1, hi.y + 2):
-			_reground(Vector2i(i, j))
+func _after_shape(lo: Vector2i, hi: Vector2i, water: bool, moved := {}) -> void:
+	## Remet d'accord sols, dessins, maillages et eau dans un rectangle de points ; moved : les seuls qui ont changé, s'ils sont connus.
+	if moved.is_empty():
+		for i in range(lo.x - 2, hi.x + 3):
+			for j in range(lo.y - 2, hi.y + 3):
+				_reground(Vector2i(i, j))
+	else:
+		var around := {}
+		for c: Vector2i in moved:
+			for i in range(-2, 3):
+				for j in range(-2, 3):
+					around[c + Vector2i(i, j)] = true
+		for c: Vector2i in around:
+			_reground(c)
 	_mask_dirty = true
 	_repaint(Rect2i(lo - Vector2i(2, 2), hi - lo + Vector2i(5, 5)))
 	_refresh_ground(lo, hi)
 	if water or not _wet_near(lo, hi).is_empty():
-		world.eaux.refresh(lo, hi, false)
+		for t: Vector2i in EauDouce.tiles_in(lo, hi):
+			_todo_wet[t] = true
 		_had_water = true
 
 
@@ -617,7 +703,7 @@ func _wet_near(lo: Vector2i, hi: Vector2i) -> Array:
 func settle_water() -> void:
 	## À la fin d'un geste : courant, cascades et poissons.
 	_user_flow()
-	world.eaux.rebuild()
+	_todo_falls = true
 
 
 func _along(a: Vector2, b: Vector2, r: float) -> Dictionary:
@@ -644,26 +730,45 @@ func cliff(a: Vector2, b: Vector2, level: int, radius: float, blocked := Callabl
 	var near := _along(a, b, radius + 0.9)
 	for c: Vector2i in near.keys():
 		var k := c.y * data.n + c.x
+		var d := maxf(near[c] - radius, 0.0)
+		var h := data.heights[k]
+		if absf(h - target) < 0.0065 and data.water[k] <= IslandData.SEC:
+			continue
 		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
 			near.erase(c)
 			continue
-		var d := maxf(near[c] - radius, 0.0)
-		var h := data.heights[k]
 		if d <= 0.0:
 			next[c] = target
 			if data.water[k] > IslandData.SEC:
 				wet[c] = IslandData.SEC
 		elif absf(h - target) < 0.62 and data.water[k] <= IslandData.SEC:
-			next[c] = clampf(h, target - d * DOUX, target + d * DOUX)
-	for c: Vector2i in near:
+			var soft := clampf(h, target - d * DOUX, target + d * DOUX)
+			if absf(soft - h) > 0.0065:
+				next[c] = soft
+	if next.is_empty():
+		return _apply(next, wet)
+	var around := _around(next, near)
+	for c: Vector2i in around:
 		if next.has(c) or data.water[c.y * data.n + c.x] > IslandData.SEC:
 			continue
 		for o: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
 			if absf(_planned(next, c + o) - target) < 0.02 and absf(_planned(next, c - o) - target) < 0.02:
 				next[c] = target
 				break
-	_trim(next, near)
+	_trim(next, around)
 	return _apply(next, wet)
+
+
+func _around(some: Dictionary, near: Dictionary) -> Dictionary:
+	## Points à moins de deux pas de ceux qui changent, parmi ceux que le geste a le droit de toucher.
+	var out := {}
+	for c: Vector2i in some:
+		for i in range(-2, 3):
+			for j in range(-2, 3):
+				var q := c + Vector2i(i, j)
+				if near.has(q):
+					out[q] = true
+	return out
 
 
 func _trim(next: Dictionary, near: Dictionary) -> void:
@@ -726,7 +831,7 @@ func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictio
 		if near[c] <= radius and old <= IslandData.SEC:
 			wet[c] = lv
 			after[k] = lv
-	for c: Vector2i in near:
+	for c: Vector2i in _around(wet, near):      # seules les rives proches de l'eau nouvelle bougent
 		var k := c.y * data.n + c.x
 		var s := Relief.bank(after, data.n, k).z * data.step
 		if after[k] > IslandData.SEC:

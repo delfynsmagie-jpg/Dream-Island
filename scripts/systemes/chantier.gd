@@ -165,6 +165,7 @@ func _free_player() -> void:
 # --- annulation -------------------------------------------------------------------------------------------
 
 func _begin() -> void:
+	_firm.clear()
 	_cur = {"listes": {}, "reserve": {}, "songes": int(Jeu.state.songes), "chemins": {}, "relief": {}, "eau": {}, "champs": {}}
 
 
@@ -1348,8 +1349,19 @@ func _tidy(area: Rect2) -> int:
 	return n
 
 
+var _firm := {}                      ## réponses de _fixed_ground déjà connues pendant ce geste
+
+
 func _fixed_ground(q: Vector2) -> bool:
-	## Endroits dont le sol ne bouge pas : bâtiments, repères et abords des ponts.
+	## Endroits dont le sol ne bouge pas. Rien ne bouge pendant un geste : chaque point n'est regardé qu'une fois.
+	var k := main.world.data.node(q.x, q.y)
+	if not _firm.has(k):
+		_firm[k] = _is_firm(q)
+	return _firm[k]
+
+
+func _is_firm(q: Vector2) -> bool:
+	## Bâtiments, repères et abords des ponts.
 	if main.batiments.covers(q.x, q.y, 1.0):
 		return true
 	for z_ in main.places.keep_clear():
