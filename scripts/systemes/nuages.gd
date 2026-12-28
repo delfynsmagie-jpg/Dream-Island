@@ -192,9 +192,25 @@ func _choice() -> ChoixPanel:
 	return p
 
 
+func at_platform() -> TrainNuages:
+	## Le train qui attend, là où l'on est : au quai de la gare, ou à celui du Monde des Nuages.
+	if main.inside:
+		return (main.room as QuaiCiel).train if main.room is QuaiCiel else null
+	return decor.train if is_instance_valid(decor) else null
+
+
+func _through_gate() -> void:
+	## Les portails de nuages se passent en marchant, tout simplement.
+	if main._busy or main.mode != Main.Mode.JEU or main.room == null or main.room.gates.is_empty():
+		return
+	var to := main.room.gate_at(main.player.global_position)
+	if to != "":
+		main._go_in(to)
+
+
 func train_music(on: bool) -> void:
 	if on:
-		Son.play("train_ciel", -3.0)
+		Son.play("train_ciel", -9.0)
 
 
 func rise() -> void:
@@ -351,6 +367,8 @@ func tick(delta: float) -> void:
 	if _back and not main.inside:
 		_back = false                    # de retour chez soi : la graine a germé pendant le voyage
 		at_home()
+	if main.inside:
+		_through_gate()
 	if not is_instance_valid(decor) or main.inside:
 		return
 	_look -= delta

@@ -36,6 +36,18 @@ func build(side := -1.0) -> void:
 	_pose()
 
 
+static func piece(n: String, to: Node3D) -> MeshInstance3D:
+	## Une voiture seule, pour le décor.
+	var mi := MeshInstance3D.new()
+	mi.mesh = Modeles.mesh(FICHIER, n)
+	mi.layers = 1 | 2
+	for i in mi.mesh.get_surface_count():
+		var sm := mi.mesh.surface_get_material(i)
+		mi.set_surface_override_material(i, Interieur.cotton() if sm and sm.resource_name == "nuage" else Modeles.objet({"lueur_jour": 0.70, "lueur_force": 0.95}))
+	to.add_child(mi)
+	return mi
+
+
 func matter(n: String) -> Material:
 	if not _mats.has(n):
 		if n == "nuage":

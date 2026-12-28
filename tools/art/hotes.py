@@ -21,6 +21,8 @@ HOTES = {
                       tenue=dict(haut=T("#4FC3F0", "#FFFFFF", "#FFE08A", p="rayures", pc="#FFFFFF", scale=6), bas=T("#5B4BB5", "#FFE08A", "#FF8FB1"), chaussures=T("#FF8FB1", "#FFFFFF", "#FFE08A"))),
     "rustine": dict(base="zephyr", nom="Rustine", metier="répare, ajuste et vend de quoi rouler", couleur="#2FA58C", dos="#EAF8F0", sombre="#2F8F7A", teintes={"#33344A": "#2F8F7A", "#FCFAF7": "#EAF8F0"}, ciel=["#C8F7C5", "#5FD3B0", "#3E9BD0", "#7A66F2"], visage=dict(iris="#F0A03C", sourcil="#2F8F7A", cil="#1f4a42"), echelle=1.04, voix=(0.92, 0.20),
                     tenue=dict(haut=T("#FF9E5E", "#FFFFFF", "#5B4BB5", p="etoiles", pc="#FFE08A", scale=7), bas=T("#3E4560", "#2C3148", "#FF9E5E"))),
+    "duvet": dict(base="pepin", nom="Duvet", metier="chef de quai, à la gare des nuages", couleur="#6FA8E8", dos="#F4FAFF", sombre="#8FB4E6", teintes={"#FFC83D": "#CFE3FF"}, ciel=["#FFF3C4", "#BFE3FF", "#8FB4F5", "#B7A6F2"], visage=dict(iris="#5B6FD0", sourcil="#8FB4E6", cil="#3a4a7a"), echelle=1.04, voix=(1.32, 0.24),
+                  tenue=dict(foulard=T("#5E7FD8", "#5E7FD8", "#FFE08A"), chapeau=T("#4F6BC9", "#33458F", "#FFE08A"))),
     "zouf": dict(base="ondine", nom="Capitaine Zouf", metier="pilote le vaisseau de minuit", couleur="#3FC08A", dos="#B4F2BC", sombre="#3FA878", teintes={"#FFB9CB": "#B4F2BC", "#FFE9EF": "#F2FFDC", "#E8799B": "#3FA878", "#F598B2": "#7FDDA0"}, ciel=["#D6FF8A", "#5FE0C0", "#5A7BF0", "#B05CF0"], visage=dict(iris="#7A3FD0", sourcil="#3FA878", cil="#1f4a3a", joue="#ffd08a", bouche="#2f6a58"), echelle=0.98, voix=(0.84, 0.42),
                  tenue=dict(haut=T("#3A3570", "#8FE8FF", "#FFE08A", p="etoiles", pc="#FFE08A", scale=8))),
 }

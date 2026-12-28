@@ -34,6 +34,7 @@ var late := 0                        ## tours passés sur l'île pendant l'absen
 var _home: IslandData
 var _node: Node3D
 var _acts: Array[Interactable] = []
+var _by_train := false               ## ce trajet se fait en train : au retour, on descend à la gare
 var _busy := false
 
 
@@ -151,8 +152,17 @@ func go(id: String, train := false) -> void:
 	main.hud.set_visible_hud(false)
 	if main.player.sitting:
 		main._stand_up()
-	Son.play("depart", -4.0)
-	if not train and not main.inside:
+	_by_train = train
+	var wagon := main.clouds.at_platform() if train else null
+	if wagon == null:
+		Son.play("depart", -4.0)
+	if wagon:
+		# on monte vraiment à bord ; le voile ne se ferme qu'une fois dans le ciel
+		await wagon.ride(main, not Nuages.reached() or int(Nuages.store().visites) == 0)
+		main.voile.aim(Vector2(0.5, 0.5))
+		await main.voile.close(0.9)
+		wagon.done(main)
+	elif not train and not main.inside:
 		await _sail()
 	else:
 		main.voile.aim(Vector2(0.5, 0.5))
@@ -269,10 +279,15 @@ func show_island(id: String) -> void:
 	main.apply_quality()
 	var L: Dictionary = d.layout
 	var at := Vector2(main.places.pier.x, main.places.pier.y - 1.6) if id == "" else Vector2(L.depart[0], L.depart[1])
+	var face := Vector2(0, -1)
+	var gare: Vector2 = main.batiments.threshold("gare") if id == "" and _by_train else Vector2.INF
+	if gare != Vector2.INF:
+		at = gare                            # parti par le train, on revient à la gare
+		face = main.batiments.facing_of("gare")
 	if main.walk.blocked(at, 0.2):
 		at = Vector2(main.walk.nearest_free(at))
 	main.player.visible = true
-	main.player.teleport(at, Vector2(0, -1))
+	main.player.teleport(at, face)
 	main.cam.clear_shot(true)
 	main.cam.yaw = 0.0
 	main.cam.pitch = 0.40

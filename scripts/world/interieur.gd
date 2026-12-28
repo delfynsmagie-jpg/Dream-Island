@@ -267,11 +267,60 @@ func _tints() -> Dictionary:
 func _put(prop: String, tr: Transform3D, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = prop
-	mi.mesh = Modeles.mesh("props", prop)
-	mi.material_override = mat
+	var fiche: Dictionary = Db.props.objets.get(prop, {})
+	if fiche.has("glb"):
+		# une pièce de la gare des nuages : du coton qui respire, et le reste qui brille un peu
+		mi.mesh = Modeles.mesh(fiche.glb, fiche.piece)
+		for k in mi.mesh.get_surface_count():
+			var sm := mi.mesh.surface_get_material(k)
+			mi.set_surface_override_material(k, cotton() if sm and sm.resource_name == "nuage" else Modeles.objet({"lueur_jour": 0.62, "lueur_force": 0.95}))
+	else:
+		mi.mesh = Modeles.mesh("props", prop)
+		mi.material_override = mat
 	mi.transform = tr
 	add_child(mi)
 	return mi
+
+
+static func cotton() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/nuage.gdshader")
+	m.set_shader_parameter("souffle", 0.012)
+	return m
+
+
+var gates: Array = []                ## portails où l'on entre simplement en marchant : [repère du portail, où il mène]
+
+func _gate() -> void:
+	## Le portail de nuages : une arche de coton, une nappe de lumière, et l'on passe à travers.
+	var g: Array = plan.get("portail", [])
+	if g.is_empty():
+		return
+	var tr := Transform3D(Basis(Vector3.UP, deg_to_rad(g[2])), Vector3(g[0], 0, g[1]))
+	open_gate(tr, g[3], g[4])
+
+
+func open_gate(tr: Transform3D, to: String, text: String) -> void:
+	var mi := _put("portail_ciel", tr, null)
+	mi.add_child(QuaiCiel.veil_of_clouds())
+	for s: float in [-1.0, 1.0]:
+		var c := tr * Vector3(1.62 * s, 0, 0)
+		walk.add_circle(ORIGIN.x + c.x, ORIGIN.z + c.z, 0.44)
+	var out := tr * Vector3(0, 0, 1.35)
+	var it := Interactable.make("passage", ORIGIN + tr * Vector3(0, 0.9, 0.3), 1.55, text, "etoile", {"vers": to}, 1)
+	it.stand = _w(Vector2(out.x, out.z))
+	inter.add(it)
+	lights.put("portail", ORIGIN + tr * Vector3(0, 1.5, 0.5), Color("#ffe3f0"), 1.25, 5.5, 0.25)
+	gates.append([tr, to])
+
+
+func gate_at(p: Vector3) -> String:
+	## Quelqu'un est-il en train de traverser une nappe de lumière ? Rend l'endroit où elle mène.
+	for g: Array in gates:
+		var q: Vector3 = (g[0] as Transform3D).affine_inverse() * (p - ORIGIN)
+		if absf(q.x) < 1.02 and q.z < 0.32 and q.z > -0.55:
+			return g[1]
+	return ""
 
 
 func _openings() -> void:
@@ -306,9 +355,13 @@ func _openings() -> void:
 
 
 func _props() -> void:
+	_gate()
 	for p in plan.get("props", []):
 		var o: Dictionary = Db.props.objets[p[0]]
 		var yaw := deg_to_rad(p[3])
+		if o.get("suspendu", false):         # accroché très haut, à sa place exacte : personne ne s'y cogne
+			_put(p[0], Transform3D(Basis(Vector3.UP, yaw), Vector3(p[1], 0, p[2])), null)
+			continue
 		var y := haut - 2.35 if o.get("plafond", false) else 0.0
 		_put(p[0], Transform3D(Basis(Vector3.UP, yaw), Vector3(p[1], y, p[2])), Modeles.objet(_tints()))
 		if o.get("plafond", false):

@@ -370,6 +370,34 @@
    ],
    "h": 0.95,
    "mur": true
+  },
+  "guichet_ciel": {
+   "taille": [
+    2.06,
+    0.72
+   ],
+   "h": 2.9,
+   "glb": "gare_ciel",
+   "piece": "guichet"
+  },
+  "portail_ciel": {
+   "taille": [
+    4.6,
+    1.0
+   ],
+   "h": 3.4,
+   "glb": "gare_ciel",
+   "piece": "portail"
+  },
+  "suspendus": {
+   "taille": [
+    8.0,
+    4.0
+   ],
+   "h": 3.9,
+   "glb": "gare_ciel",
+   "piece": "suspendus",
+   "suspendu": true
   }
  },
  "pieces": {

@@ -1933,7 +1933,7 @@ func _go_in(lieu: String) -> void:
 	_busy = true
 	player.locked = true
 	hud.set_visible_hud(false)
-	Son.play("porte", -4.0)
+	Son.play("magie" if "quai_ciel" in [lieu, from] else "porte", -4.0)
 	_aim_voile()
 	await voile.close(0.45)
 	_enter_room_now(lieu, from)

@@ -210,7 +210,7 @@ func _apply_indoor() -> void:
 		RenderingServer.global_shader_parameter_set("amb_sky", mood.ciel)
 		RenderingServer.global_shader_parameter_set("amb_ground", mood.sol)
 		RenderingServer.global_shader_parameter_set("rim_tint", mood.bord)
-		RenderingServer.global_shader_parameter_set("night", 1.0)
+		RenderingServer.global_shader_parameter_set("night", float(mood.get("nuit", 1.0)))
 		if mood.has("brume"):
 			# un lieu à ciel ouvert : le lointain se fond dans l'horizon
 			env.fog_depth_begin = mood.brume[0]

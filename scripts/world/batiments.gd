@@ -271,7 +271,11 @@ func _extras(id: String, _o: Dictionary, r: Dictionary, pts: Dictionary) -> void
 	if pts.has("fumee") and pts.fumee:
 		root.add_child(_smoke(Vector3(pts.fumee[0], pts.fumee[1], pts.fumee[2])))
 	if pts.has("voie"):
-		var tr := _mesh(root, "bat_gare", "train", world.objet_mat)
+		var tr := Node3D.new()               # le même que celui du quai, en plus petit
+		root.add_child(tr)
+		for c: Array in TrainNuages.VOITURES:
+			TrainNuages.piece(c[0], tr).position = Vector3(float(c[1]), 0, 0) * 1.0
+		tr.scale = Vector3.ONE * 0.72
 		tr.visible = false
 		r["train"] = tr
 		r["voie"] = float(pts.voie)
@@ -630,4 +634,4 @@ func _train(r: Dictionary) -> void:
 	var drop := exp(-d * d / 700.0)
 	tr.position = Vector3(x, 0.05 + 13.0 * (1.0 - drop) + sin(_t * 1.6) * 0.05, r.voie)
 	tr.rotation.z = atan(13.0 * 2.0 * (x - 1.0) / 700.0 * drop)
-	tr.scale = Vector3.ONE * clampf((71.0 - d) / 9.0, 0.01, 1.0)
+	tr.scale = Vector3.ONE * 0.72 * clampf((71.0 - d) / 9.0, 0.01, 1.0)
