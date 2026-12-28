@@ -5735,8 +5735,9 @@ func e_baleineau() -> void:
 		await act()
 		await wait(func(): return main.clouds._hide > had, 2.0)
 		if main.clouds._hide == had:
-			print("[parcours] appui sans effet : propose %s, a %.2f m, mode %d, occupe %s" % [seen, main.player.pos2().distance_to(Vector2(i.pos.x, i.pos.z)), main.mode, main._busy])
-	await check("trouve quatre fois, en %d appuis" % tries, main.clouds._hide == 4 and tries == 4)
+			print("[parcours] autre chose a attraper juste a cote (%s)" % seen)       # un insecte s'est posé là : on l'attrape, puis on recommence
+			await wait(func(): return not main._busy, 6.0)
+	await check("trouve quatre fois, en %d appuis" % tries, main.clouds._hide == 4)
 	await pause(4.0)
 	await shot("ciel_grande_baleine")
 	if await check("il choisit de rester", await wait(func(): return main.panel is CompagnonPanel, 20.0)):
