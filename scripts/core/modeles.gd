@@ -67,7 +67,8 @@ static func fetch(files: Array, more: Array, told: Callable) -> void:
 				else:
 					_others[p] = r           # gardée jusqu'à ce qu'on la demande
 			todo.erase(p)
-			told.call(1.0 - float(todo.size()) / all_)
+			if told.is_valid():
+				told.call(1.0 - float(todo.size()) / all_)
 			if Souffle.due():
 				await Souffle.wait()
 

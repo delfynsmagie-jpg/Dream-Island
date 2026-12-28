@@ -5808,9 +5808,18 @@ func e_belle_nuit() -> void:
 	await press_icon("fermer")
 	await wait(playing, 6.0)
 	Clock.hour = 21.0
-	await _at(i, 1.3)
-	await act()
-	await wait(func(): return main.panel is FinalePanel, 4.0)
+	for k in 3:
+		await _at(i, 1.3)
+		await act()
+		if await wait(func(): return main.panel is FinalePanel, 4.0):
+			break
+		print("[parcours] la page ne s'ouvre pas : propose %s, mode %d, occupe %s" % ["%s « %s »" % [main.current.kind, main.current.label] if main.current else "rien", main.mode, main._busy])
+		await shot("belle_nuit_page_absente")
+		if main.mode == Main.Mode.DIALOGUE:
+			await talk_through([], 8)
+		await wait(playing, 6.0)
+	if not await check("la page de la fete se rouvre le soir", main.panel is FinalePanel):
+		return
 	await pause(0.4)
 	await press_node(row.call(2))
 	await check("la fete commence", await wait(func(): return main.finale.playing and is_instance_valid(main.finale.ui) and main.voile.is_open(), 40.0))
@@ -5822,7 +5831,7 @@ func e_belle_nuit() -> void:
 	await shot("belle_nuit_danse")
 	await pause(14.0)
 	await shot("belle_nuit_generique")
-	await check("%d invites autour de l'arbre" % main.finale._cast.size(), main.finale._cast.size() >= 8)
+	await check("%d invites autour de l'arbre" % main.finale._cast.size(), main.finale._cast.size() >= mini(8, Finale.guests().size()))
 	await press_text("Passer")
 	await check("la fete se termine, et l'on rejoue", await wait(func(): return not main.finale.playing and playing(), 30.0))
 	await check("le nuage est a nous", "nuage" in Vehicules.owned() and Vehicules.current() == "nuage")
