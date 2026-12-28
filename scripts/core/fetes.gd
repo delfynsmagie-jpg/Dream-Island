@@ -14,20 +14,20 @@ static func of(day := -1) -> Dictionary:
 	return {}
 
 
-static func birthday(day := -1) -> String:
-	## Habitant dont c'est l'anniversaire, ou « ».
+static func birthdays(day := -1) -> Array:
+	## Habitants dont c'est l'anniversaire : avec trente personnes sur l'île, deux d'entre elles peuvent partager leur jour.
+	var here := Habitants.present()
 	if Saison.real() and day < 0:
 		var d := Saison.date()
-		for id: String in Habitants.present():
-			var a: Array = Db.habitants[id].anniversaire
-			if int(a[0]) == int(d.month) and int(a[1]) == int(d.day):
-				return id
-		return ""
+		return here.filter(func(id: String) -> bool: return int(Db.habitants[id].anniversaire[0]) == int(d.month) and int(Db.habitants[id].anniversaire[1]) == int(d.day))
 	var y := Saison.year_day(day)
-	for id: String in Habitants.present():
-		if int(Db.habitants[id].get("anniv_jeu", 0)) == y:
-			return id
-	return ""
+	return here.filter(func(id: String) -> bool: return int(Db.habitants[id].get("anniv_jeu", 0)) == y)
+
+
+static func birthday(day := -1) -> String:
+	## Celui dont c'est l'anniversaire (le premier, s'ils sont deux), ou « ».
+	var l := birthdays(day)
+	return l[0] if not l.is_empty() else ""
 
 
 static func my_birthday() -> bool:

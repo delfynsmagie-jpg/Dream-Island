@@ -138,7 +138,7 @@ func ok(si: Dictionary) -> bool:
 				if not v.has(Saison.weather()):
 					return false
 			"anniversaire":
-				if Fetes.birthday() != who:
+				if who not in Fetes.birthdays():
 					return false
 			"mon_anniversaire":
 				if not Fetes.my_birthday():
@@ -315,7 +315,7 @@ func give(id: String) -> String:
 		say_once(format(_any(lines.deja)), "gene")
 		return "deja"
 	Jeu.state.gifts[who] = Clock.day
-	Jeu.add_friendship(who, int({"adore": 12, "aime": 7, "neutre": 4, "naime_pas": 1}[g]) * (2 if Fetes.birthday() == who else 1))
+	Jeu.add_friendship(who, int({"adore": 12, "aime": 7, "neutre": 4, "naime_pas": 1}[g]) * (2 if who in Fetes.birthdays() else 1))
 	var it_ := Db.with_article(id)
 	var t: String = _any(lines[g]).replace("{objet_min}", it_).replace("{objet}", it_.left(1).to_upper() + it_.substr(1))
 	say_once(format(t), {"adore": "rieur", "aime": "content", "neutre": "content", "naime_pas": "gene"}[g], {"adore": "happy", "aime": "nod", "neutre": "nod", "naime_pas": ""}[g])

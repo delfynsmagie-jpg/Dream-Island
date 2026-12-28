@@ -43,6 +43,7 @@ func _build() -> void:
 
 
 func _process(delta: float) -> void:
+	super(delta)
 	# à plusieurs, un ami peut poser un plat pendant que l'on regarde la page
 	_t += delta
 	if _t > 0.5:

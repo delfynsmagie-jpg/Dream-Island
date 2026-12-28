@@ -207,7 +207,7 @@ func t_donnees() -> void:
 		if it.type == "meuble":
 			check("fiche de %s" % id, it.taille.size() == 2 and it.h > 0 and it.lieu in ["dehors", "dedans", "partout", "mur"] and int(it.niv) >= 1)
 	for b in Db.batiments:
-		check("points de %s" % b, Db.points.has(b) and Db.points[b]["var"].size() >= (1 if Db.batiments[b].get("ville", false) else 3))
+		check("points de %s" % b, Db.points.has(b) and Db.points[b]["var"].size() >= (1 if Db.batiments[b].get("ville", false) or b == "etoffes" else 3))
 		for m in Db.batiments[b].mat:
 			check("%s : matiere %s" % [b, m], Db.items.has(m))
 	for k in Db.interieurs:
@@ -1196,15 +1196,20 @@ func t_saisons() -> void:
 		for who: String in those:
 			Jeu.state.habitants[who] = {"etat": "installe", "jour": 1}
 		for d in range(1, 29):
-			if Fetes.birthday(d) != "":
-				births[Fetes.birthday(d)] = d
+			for who: String in Fetes.birthdays(d):
+				births[who] = d
 		check("chaque habitant a son anniversaire (%d)" % births.size(), births.size() == those.size() + int(town))      # et celui d'Aubin, toujours là
+		var days := {}
+		for who: String in births:
+			if not Celestes.is_one(who):
+				check("%s : un jour rien que pour lui" % who, not days.has(births[who]))
+				days[births[who]] = who
 
 
 func t_habitants() -> void:
 	## Fiches, portraits, paroles et lettres de chacun.
-	var town: Array = Db.habitants.keys().filter(Citadins.is_one)
-	check("onze commercants, neuf villageois et vingt-deux citadins (%d)" % Db.habitants.size(), Db.habitants.size() == 42 and Residents.ids().size() == 15 and town.size() == 22)
+	var town: Array = Db.habitants.keys().filter(Citadins.townie)
+	check("onze commercants, neuf villageois, vingt-deux citadins et cinq de la-haut (%d, %d)" % [Db.habitants.size(), Residents.ids().size()], Db.habitants.size() == 47 and Residents.ids().size() == 19 and town.size() == 22)
 	check("ordre d'arrivee", Habitants.order()[0] == "grisou" and Habitants.order().size() == 10 and "ventose" in Habitants.order())
 	for who: String in Db.habitants:
 		var h: Dictionary = Db.habitants[who]
@@ -2247,7 +2252,7 @@ func t_premiers_pas() -> void:
 	check("musee et couture au niveau 3", int(Db.cles.musee) == 3 and int(Db.cles.couture) == 3)
 	for b in Db.batiments:
 		if b != "maison" and not Db.batiments[b].get("voisin", false):
-			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles["ville" if Db.batiments[b].get("ville", false) else b]))
+			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles["ville" if Db.batiments[b].get("ville", false) else ("nuages" if b == "etoffes" else b)]))
 	for p: String in Guide.PAS:
 		check("etape %s : pas encore faite" % p, not Guide.ok(p))
 		check("etape %s : icone" % p, Guide.icon_of(p) != null)

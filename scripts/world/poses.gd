@@ -41,7 +41,7 @@ var _extra := {}                     ## pièces animées (ailes de moulin) et fl
 var _t := 0.0
 var _look := 0.0
 
-const TINTS := 320                   ## couleurs différentes de tous les meubles réunis (taille du tableau du shader)
+const TINTS := 352                   ## couleurs différentes de tous les meubles réunis (taille du tableau du shader)
 
 
 func setup(w: WalkMap, it: Interactions, l: Lumieres, r: Interieur = null) -> void:

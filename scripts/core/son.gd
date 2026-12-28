@@ -7,6 +7,7 @@ const TRACKS := [
 	["musique_soir", "Dernier rayon"], ["musique_nuit", "Lampions du soir"], ["musique_pluie", "Gouttes au carreau"], ["musique_boutique", "Clochette à la porte"], ["musique_musee", "Pas feutrés"], ["musique_cafe", "Le goûter"],
 	["musique_fete", "Ronde sur la place"], ["musique_course", "À toutes jambes"], ["musique_reve", "Harpe de brume"], ["musique_grotte", "Gouttes et échos"],
 	["musique_ville", "Le boulevard des chapeaux"], ["musique_ville_nuit", "Fenêtres allumées"], ["musique_ville_fete", "La nuit danse"],
+	["musique_nuages", "Marcher sur du coton"], ["musique_nuages_nuit", "Veilleuse"], ["musique_combat", "La grande cage"], ["musique_finale", "La plus belle nuit"],
 ]
 ## airs joués sans pause ; les autres laissent respirer l'île entre deux passages
 const SANS_PAUSE := ["ocarina", "musique_titre", "musique_boutique", "musique_musee", "musique_cafe", "musique_fete", "musique_course", "musique_ville", "musique_ville_nuit", "musique_ville_fete"]

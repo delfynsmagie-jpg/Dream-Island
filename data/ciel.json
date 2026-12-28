@@ -195,8 +195,8 @@
     ],
     [
      "mobile_etoiles",
-     3.35,
-     -2.95,
+     2.45,
+     -2.55,
      200,
      0
     ]
@@ -760,7 +760,7 @@
     8,
     12
    ],
-   "anniv_jeu": 24,
+   "anniv_jeu": 25,
    "metier": "tient le compte des étoiles",
    "lieu": "chez_lyra",
    "couleur": "#7A6BE0",
@@ -909,7 +909,7 @@
     6,
     24
    ],
-   "anniv_jeu": 13,
+   "anniv_jeu": 15,
    "metier": "fait du thé et des nuages",
    "lieu": "chez_azur",
    "couleur": "#5FA8E8",
@@ -1219,7 +1219,12 @@
      ]
     },
     "Je n'aime pas mentir. Alors, parfois, je me tais très fort.|pensif",
-    "Quarante fleurs, ce serait un beau bruit. Le bruit que font les fleurs, je veux dire.|reveur"
+    "Quarante fleurs, ce serait un beau bruit. Le bruit que font les fleurs, je veux dire.|reveur",
+    "Le brouillard, c'est la nuit qui a oublié son manteau.|reveur",
+    [
+     "On me demande ce que je fais de mes journées.|neutre",
+     "Je garde les débuts. La suite, je vous la laisse.|content"
+    ]
    ],
    "coeur3": [
     "Je vais te montrer quelque chose. Ferme les yeux.|content",
@@ -1229,7 +1234,8 @@
    "coeur5": [
     "Il y a longtemps, on me cherchait. Avec des filets, avec des lanternes.|triste",
     "Alors, je suis montée si haut que plus personne n'a levé la tête. J'ai cru que c'était ça, être tranquille.|pensif",
-    "Et puis tu es arrivé par le train, avec tes chaussures pleines de terre, et tu m'as juste dit bonjour. Je ne me cache plus, {nom}. Regarde. Je ne me cache plus du tout.|content|happy"
+    "Et puis il y a eu toi, un jour, sur le quai, avec tes chaussures pleines de terre. Tu m'as juste dit bonjour.|content",
+    "Je ne me cache plus, {nom}. Regarde. Je ne me cache plus du tout.|content|happy"
    ],
    "lettres": {
     "2": [
@@ -1362,7 +1368,13 @@
      ]
     },
     "Je parle peu. Ce n'est pas que je n'ai rien à dire. C'est que je choisis.|content",
-    "Tu as un ciel, sur ton île ? Je veux dire : est-ce que tu le regardes ?|pensif"
+    "Tu as un ciel, sur ton île ? Je veux dire : est-ce que tu le regardes ?|pensif",
+    "J'ai une étoile préférée. Je ne dirai pas laquelle. Les autres écoutent.|pensif",
+    [
+     "Quelqu'un m'a offert une montre.|neutre",
+     "Je l'ai posée dehors, la nuit. Elle a eu honte, la pauvre.|rieur"
+    ],
+    "Le silence aussi a des constellations. Il faut juste lever l'oreille.|reveur"
    ],
    "coeur3": [
     "Tu veux savoir laquelle est la mienne ?|content",
@@ -1372,7 +1384,8 @@
    "coeur5": [
     "Je t'ai menti. Le premier jour. Je t'ai dit que je n'avais pas décidé si l'étoile de plus, c'était toi.|gene",
     "J'avais décidé.|content",
-    "Je compte pour ne pas penser que je suis seule à les regarder. Depuis que tu viens, {nom}, je perds le compte tout le temps. C'est… très reposant.|content|happy"
+    "Je compte pour ne pas penser que je suis seule à les regarder.|pensif",
+    "Depuis que tu viens, {nom}, je perds le compte tout le temps. C'est… très reposant.|content|happy"
    ],
    "lettres": {
     "2": [
@@ -1504,7 +1517,13 @@
      ]
     },
     "Mon plat préféré ? Celui d'après.|rieur",
-    "Je ne regrette rien. Enfin, le pigeon.|gene"
+    "Je ne regrette rien. Enfin, le pigeon.|gene",
+    [
+     "J'ai essayé le yoga avec Azur.|content",
+     "La posture de l'arbre, c'était une mauvaise idée. Pauvre tapis.|gene"
+    ],
+    "On ne m'invite plus aux anniversaires. Les bougies, je les allume toutes en disant bonjour.|rieur",
+    "Un feu, ça ne se garde pas. Ça se donne, et il en reste autant.|content"
    ],
    "coeur3": [
     "Tu veux que je te dise ? J'ai peur. À chaque fois.|gene",
@@ -1514,7 +1533,9 @@
    "coeur5": [
     "Je t'ai dit que je m'appelais Cendre parce que ça sonnait bien.|content",
     "C'est faux. C'est parce que, tout au début, on ne voyait que ça de moi. Ce qui restait.|triste",
-    "Toi, tu as regardé dessous. Il y avait une braise. Toute petite. Tu as soufflé dessus, l'air de rien, en me disant bonjour tous les jours. Regarde ce que tu as fait, {nom} ! REGARDE-MOI !|rieur|happy"
+    "Toi, tu as regardé dessous. Il y avait une braise. Toute petite.|content",
+    "Tu as soufflé dessus, l'air de rien, en me disant bonjour tous les jours.|content",
+    "Regarde ce que tu as fait, {nom} ! REGARDE-MOI !|rieur|happy"
    ],
    "lettres": {
     "2": [
@@ -1650,7 +1671,12 @@
      ]
     },
     "Le secret d'une longue vie ? S'asseoir avant d'être fatigué.|content",
-    "Quand les quatre soleils brillaient, on lisait dehors jusqu'à minuit.|reveur"
+    "Quand les quatre soleils brillaient, on lisait dehors jusqu'à minuit.|reveur",
+    [
+     "J'ai avalé un cerf-volant, en bâillant. Il y a longtemps.|gene",
+     "Certains soirs de vent, je le sens encore tirer.|rieur"
+    ],
+    "Les petites îles m'émeuvent. Elles tiennent debout, comme ça, au milieu de toute cette eau.|reveur"
    ],
    "coeur3": [
     "Tu sais pourquoi je mets toujours deux tasses ?|content",
@@ -1659,7 +1685,8 @@
    ],
    "coeur5": [
     "J'ai connu le premier Rêveur, petit. Il s'asseyait là, exactement où tu es.|pensif",
-    "Il m'a dit : « un jour, quelqu'un montera sans rien chercher. Celui-là, garde-lui une place ». J'ai cru qu'il parlait par énigmes. Il parlait simplement.|reveur",
+    "Il m'a dit : « un jour, quelqu'un montera sans rien chercher. Garde-lui une place. »|reveur",
+    "J'ai cru qu'il parlait par énigmes. Il parlait simplement.|pensif",
     "Huit cents ans que je garde ta place, {nom}. Tu en as mis, du temps. Le thé est prêt.|content|happy"
    ],
    "lettres": {

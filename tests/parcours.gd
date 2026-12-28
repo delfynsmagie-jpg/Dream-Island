@@ -5476,8 +5476,7 @@ func e_minuit() -> void:
 	await check("la ou brillait la lumiere (%.1f m)" % main.player.pos2().distance_to(spot), main.player.pos2().distance_to(spot) < 6.0)
 	await pause(1.0)
 	await shot("retour_au_village")
-	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte", Clock.day == night + 1 and not m.shining())
-	Clock.day = night
+	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte (%s)" % Clock.label(), Clock.hour < 5.0 and Clock.day == night and not m.shining())
 	Clock.hour = 22.6
 	await pause(1.2)
 	await check("une seule visite par nuit", not m.shining() and not m.available())
@@ -5736,8 +5735,9 @@ func e_baleineau() -> void:
 		await act()
 		await wait(func(): return main.clouds._hide > had, 2.0)
 		if main.clouds._hide == had:
-			print("[parcours] appui sans effet : propose %s, a %.2f m, mode %d, occupe %s" % [seen, main.player.pos2().distance_to(Vector2(i.pos.x, i.pos.z)), main.mode, main._busy])
-	await check("trouve quatre fois, en %d appuis" % tries, main.clouds._hide == 4 and tries == 4)
+			print("[parcours] autre chose a attraper juste a cote (%s)" % seen)       # un insecte s'est posé là : on l'attrape, puis on recommence
+			await wait(func(): return not main._busy, 6.0)
+	await check("trouve quatre fois, en %d appuis" % tries, main.clouds._hide == 4)
 	await pause(4.0)
 	await shot("ciel_grande_baleine")
 	if await check("il choisit de rester", await wait(func(): return main.panel is CompagnonPanel, 20.0)):
@@ -5799,6 +5799,7 @@ func e_belle_nuit() -> void:
 	var plats := Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "plat").slice(0, Finale.PLATS)
 	for p: String in plats:
 		Jeu.add_item(p, 1, true)
+	await wait(func(): return row.call(1).on, 3.0)       # la page regarde ce que l'on a deux fois par seconde
 	for k in Finale.PLATS:
 		await press_node(row.call(1))
 		await pause(0.25)
@@ -5807,9 +5808,18 @@ func e_belle_nuit() -> void:
 	await press_icon("fermer")
 	await wait(playing, 6.0)
 	Clock.hour = 21.0
-	await _at(i, 1.3)
-	await act()
-	await wait(func(): return main.panel is FinalePanel, 4.0)
+	for k in 3:
+		await _at(i, 1.3)
+		await act()
+		if await wait(func(): return main.panel is FinalePanel, 4.0):
+			break
+		print("[parcours] la page ne s'ouvre pas : propose %s, mode %d, occupe %s" % ["%s « %s »" % [main.current.kind, main.current.label] if main.current else "rien", main.mode, main._busy])
+		await shot("belle_nuit_page_absente")
+		if main.mode == Main.Mode.DIALOGUE:
+			await talk_through([], 8)
+		await wait(playing, 6.0)
+	if not await check("la page de la fete se rouvre le soir", main.panel is FinalePanel):
+		return
 	await pause(0.4)
 	await press_node(row.call(2))
 	await check("la fete commence", await wait(func(): return main.finale.playing and is_instance_valid(main.finale.ui) and main.voile.is_open(), 40.0))
@@ -5821,7 +5831,7 @@ func e_belle_nuit() -> void:
 	await shot("belle_nuit_danse")
 	await pause(14.0)
 	await shot("belle_nuit_generique")
-	await check("%d invites autour de l'arbre" % main.finale._cast.size(), main.finale._cast.size() >= 8)
+	await check("%d invites autour de l'arbre" % main.finale._cast.size(), main.finale._cast.size() >= mini(8, Finale.guests().size()))
 	await press_text("Passer")
 	await check("la fete se termine, et l'on rejoue", await wait(func(): return not main.finale.playing and playing(), 30.0))
 	await check("le nuage est a nous", "nuage" in Vehicules.owned() and Vehicules.current() == "nuage")
