@@ -67,7 +67,7 @@ func _place() -> void:
 	open_gate(Transform3D(Basis(Vector3.UP, deg_to_rad(66)), RETOUR), "gare", "Retourner à la gare")
 	_clock()
 	_board()
-	for q: Array in [[-6.3, -2.35, 200.0], [6.35, -2.5, 20.0], [-5.6, 2.55, 160.0], [5.6, 2.55, 20.0]]:
+	for q: Array in [[-6.75, -2.25, 200.0], [5.35, -2.6, 20.0], [6.9, 2.35, 20.0]]:
 		var l := _sky_piece("lampion", Vector3(q[0], 0.0, q[1]), deg_to_rad(q[2]))
 		walk.add_circle(P.x + q[0], P.y + q[1], 0.2)
 		lights.put("quai_l%d" % int(q[0] * 10.0), ORIGIN + Vector3(q[0], 0, q[1]) + l.basis * Vector3(0.62, 1.72, 0), Color("#ffd9a0"), 1.0, 5.0, 0.0)

@@ -158,7 +158,7 @@ func go(id: String, train := false) -> void:
 		Son.play("depart", -4.0)
 	if wagon:
 		# on monte vraiment à bord ; le voile ne se ferme qu'une fois dans le ciel
-		await wagon.ride(main, not Nuages.reached() or int(Nuages.store().visites) == 0)
+		await wagon.ride(main, int(Nuages.store().visites) == 0, main.room.hosts.get("duvet") if main.room is QuaiCiel else null)
 		main.voile.aim(Vector2(0.5, 0.5))
 		await main.voile.close(0.9)
 		wagon.done(main)

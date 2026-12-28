@@ -2,6 +2,14 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.18
+
+- **La gare est devenue une vraie gare des nuages.** Dehors, un grand nuage est posé sur son toit, avec un arc-en-ciel et des étoiles. Dedans, tout est en coton : le guichet, les fauteuils, les nuages suspendus.
+- **Un grand portail de nuages, au fond du hall.** Tu marches dedans, et tu arrives sur un quai suspendu dans le ciel. Le ciel suit l'heure : rose le jour, doré le soir, plein d'étoiles la nuit.
+- **On monte vraiment dans le train.** Tu entres par la petite porte, tu t'assieds, et le train s'envole avec toi à bord, vers le Monde des Nuages ou vers les îles à ressources. Au retour, c'est pareil, et tu descends à la gare.
+- **Duvet, le chef de quai**, une horloge à l'heure, et un tableau qui dit quels trains sont prêts à partir.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.17
 
 - **Tout le jeu est en temps réel.** L'heure, la date et la saison sont celles de ton téléphone. Quand il fait nuit chez toi, il fait nuit sur l'île. En ce moment, c'est l'hiver. Il n'y a plus de réglage « Horloge » : c'est toujours la vraie heure.

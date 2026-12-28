@@ -7,7 +7,7 @@ const FICHIER := "gare_ciel"
 const VOITURES := [["loco", 3.62], ["wagon", 0.0], ["wagon", -3.55]]
 const RAIL := -0.55                  ## la voie passe sous le bord du quai : le plancher des nacelles est à sa hauteur
 const PLANCHER := 0.57
-const SIEGE := Vector3(-1.02, 0.99, 0.0)
+const SIEGE := Vector3(-0.98, 0.585, 0.0)          ## les pieds posés sur le plancher, assis sur la banquette
 
 var large := -1.0                    ## de quel côté la voie s'éloigne : -1 vers le fond, 1 vers l'avant
 var cars: Array[Node3D] = []
@@ -194,7 +194,7 @@ func step() -> Vector3:
 	return global_transform * (path(0.0) + Vector3(0, -RAIL, 1.55))
 
 
-func ride(main: Main, first := false) -> void:
+func ride(main: Main, first := false, bye: HabitantRig = null) -> void:
 	## Tout le départ : on s'avance, on saute dans la nacelle, la porte se referme, coup de sifflet, et le train monte dans le ciel.
 	## La main reste au jeu d'un bout à l'autre ; celui qui appelle ferme ensuite le voile et change de carte.
 	var pl := main.player
@@ -215,7 +215,7 @@ func ride(main: Main, first := false) -> void:
 	pl.locked = true
 	var right := global_transform.basis.x
 	var out := global_transform.basis.z * -signf(large)
-	var eye := seat().origin
+	var eye := seat().origin + Vector3(0, 0.4, 0)
 	main.cam.set_shot(eye + right * 3.1 + out * 5.0 + Vector3(0, 1.75, 0), eye + right * 0.55 + Vector3(0, 0.05, 0), 42.0)
 	# un petit bond par-dessus le marchepied, et l'on s'assied dans le sens de la marche
 	var mid := cars[1].global_transform * Vector3(0.0, PLANCHER, 0.1)
@@ -242,8 +242,11 @@ func ride(main: Main, first := false) -> void:
 		pl._y = q.origin.y
 		pl.dir = Vector2(q.basis.x.x, q.basis.x.z).normalized()
 		pl.rotation.y = atan2(pl.dir.x, pl.dir.y), 0.0, 1.0, long).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await main._wait(1.35)
-	pl.avatar.play_action("wave")
+	await main._wait(0.5)
+	if is_instance_valid(bye):
+		bye.set_expression("rieur")
+		bye.play_action("wave")
+	await main._wait(0.85)
 	var clock := {"t": 0.0}
 	var here := main.cam.cam.global_position
 	var there := main.cam.cam.global_transform * Vector3(0, 0, -6.0)
@@ -252,8 +255,8 @@ func ride(main: Main, first := false) -> void:
 		clock.t += delta
 		var k := smoothstep(0.0, 1.0, clampf(clock.t / 1.5, 0.0, 1.0))
 		var q := seat()
-		var goal := q.origin + q.basis.x * 3.6 + out * 4.2 + Vector3(0, 1.7, 0)
-		return [here.lerp(goal, k), there.lerp(q.origin + q.basis.x * 0.7 + Vector3(0, 0.25, 0), k), lerpf(fov, 47.0, k)]
+		var goal := q.origin + q.basis.x * 3.6 + out * 4.2 + Vector3(0, 2.0, 0)
+		return [here.lerp(goal, k), there.lerp(q.origin + q.basis.x * 0.7 + Vector3(0, 0.62, 0), k), lerpf(fov, 47.0, k)]
 	await main._wait(long - 1.35 - 1.0)
 
 
