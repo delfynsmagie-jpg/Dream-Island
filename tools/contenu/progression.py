@@ -82,6 +82,8 @@ QUETES = [
     ["cristaux", 5, "Extraire {n} cristaux dans la grotte", 12, "quartz", "grotte", 90], ["champilunes", 4, "Cueillir {n} champilunes", 12, "champilune", "grotte", 70],
     ["dessins", 1, "Peindre {n} dessins", 7, "palette", "", 6], ["dessins_poses", 1, "Mettre {n} dessins sur des objets", 8, "pinceau", "dessin", 10],
     ["chansons", 1, "Apprendre {n} chansons de l'écho", 13, "note", "echo", 5], ["larmes", 1, "Trouver {n} larmes de lune", 13, "larme_lune", "lac", 5],
+    ["bouchees", 5, "Manger {n} fois", 2, "manger", "faim", 40], ["courses", 2, "Finir {n} courses de rollers", 2, "roller", "piste", 16], ["etoiles_piste", 12, "Ramasser {n} étoiles sur la piste de rollers", 2, "etoile", "piste", 160],
+    ["ombres", 45, "Faire éclater {n} ombres dans la grande cage", 2, "eclat", "minuit", 900],
 ]
 
 

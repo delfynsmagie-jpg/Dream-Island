@@ -91,6 +91,7 @@ func boost() -> bool:
 		return false
 	me.boost = ELAN
 	me.energy = 0.0
+	Jeu.stat("elans")
 	return true
 
 

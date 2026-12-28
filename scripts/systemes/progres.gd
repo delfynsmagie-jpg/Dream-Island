@@ -26,7 +26,7 @@ const PART := 0.17                   ## part du niveau que rapporte chacune : le
 const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade"]      ## quêtes de niveau qui se font à Belle-Étoile
 
 ## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
-const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte"}
+const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte", "bouchees": "faim", "courses": "piste", "ombres": "minuit"}
 
 var _t := 2.0
 var _slow := 4.0
@@ -368,6 +368,12 @@ static func _can(what: String) -> bool:
 			return int(Jeu.state.stats.get("larmes", 0)) > 0
 		"ruche":
 			return Jeu.home.get("betes", {}).values().any(func(r: Dictionary) -> bool: return r.e == "abeille")
+		"faim":
+			return Ventre.on()
+		"minuit":
+			return int(Jeu.state.stats.get("nuits", 0)) > 0
+		"piste":
+			return int(Jeu.state.stats.get("courses", 0)) > 0
 	return true
 
 

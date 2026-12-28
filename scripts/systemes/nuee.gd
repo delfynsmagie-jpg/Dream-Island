@@ -523,6 +523,8 @@ func _hit(f: Dictionary, n: int) -> void:
 		Son.play("tic", -12.0, 1.5)
 		return
 	f.dead = true
+	if f.kind == "roi":
+		Jeu.stat("rois")
 	kills += 1
 	combo += 1
 	best = maxi(best, combo)

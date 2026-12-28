@@ -135,6 +135,30 @@
    "Danser {n} fois",
    1,
    "danse"
+  ],
+  [
+   "bouchees",
+   2,
+   3,
+   "Manger {n} fois",
+   1,
+   "manger"
+  ],
+  [
+   "courses",
+   1,
+   2,
+   "Finir {n} course(s) de rollers",
+   1,
+   "roller"
+  ],
+  [
+   "ombres",
+   30,
+   60,
+   "Faire éclater {n} ombres",
+   1,
+   "eclat"
   ]
  ],
  "semaine": [
@@ -598,6 +622,42 @@
    "larme_lune",
    "lac",
    5
+  ],
+  [
+   "bouchees",
+   5,
+   "Manger {n} fois",
+   2,
+   "manger",
+   "faim",
+   40
+  ],
+  [
+   "courses",
+   2,
+   "Finir {n} courses de rollers",
+   2,
+   "roller",
+   "piste",
+   16
+  ],
+  [
+   "etoiles_piste",
+   12,
+   "Ramasser {n} étoiles sur la piste de rollers",
+   2,
+   "etoile",
+   "piste",
+   160
+  ],
+  [
+   "ombres",
+   45,
+   "Faire éclater {n} ombres dans la grande cage",
+   2,
+   "eclat",
+   "minuit",
+   900
   ]
  ]
 }

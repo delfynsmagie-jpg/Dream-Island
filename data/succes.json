@@ -557,6 +557,87 @@
   "songes": 500,
   "titre": ""
  },
+ "gourmand_1": {
+  "nom": "Petit creux, grand sourire",
+  "desc": "Manger 10 fois.",
+  "icone": "manger",
+  "mesure": "stat:bouchees",
+  "n": 10,
+  "songes": 100,
+  "titre": ""
+ },
+ "gourmand_2": {
+  "nom": "Fine bouche",
+  "desc": "Manger 150 fois.",
+  "icone": "gateau",
+  "mesure": "stat:bouchees",
+  "n": 150,
+  "songes": 700,
+  "titre": "Fine bouche"
+ },
+ "source_1": {
+  "nom": "À la source",
+  "desc": "Boire 25 gorgées d'eau fraîche.",
+  "icone": "goutte",
+  "mesure": "stat:gorgees",
+  "n": 25,
+  "songes": 150,
+  "titre": ""
+ },
+ "roller_1": {
+  "nom": "En piste !",
+  "desc": "Finir 3 courses de rollers.",
+  "icone": "roller",
+  "mesure": "stat:courses",
+  "n": 3,
+  "songes": 150,
+  "titre": ""
+ },
+ "roller_2": {
+  "nom": "Plus vite que le vent",
+  "desc": "Gagner 5 courses de rollers.",
+  "icone": "coupe",
+  "mesure": "stat:victoires",
+  "n": 5,
+  "songes": 500,
+  "titre": "Roues ailées"
+ },
+ "roller_3": {
+  "nom": "Légende de la piste",
+  "desc": "Gagner 40 courses de rollers.",
+  "icone": "coupe",
+  "mesure": "stat:victoires",
+  "n": 40,
+  "songes": 2000,
+  "titre": "Comète à roulettes"
+ },
+ "ombre_1": {
+  "nom": "Ça brille dans le noir",
+  "desc": "Faire éclater 100 ombres.",
+  "icone": "eclat",
+  "mesure": "stat:ombres",
+  "n": 100,
+  "songes": 200,
+  "titre": ""
+ },
+ "ombre_2": {
+  "nom": "Veilleur de minuit",
+  "desc": "Faire éclater 1 500 ombres.",
+  "icone": "eclat",
+  "mesure": "stat:ombres",
+  "n": 1500,
+  "songes": 1000,
+  "titre": "Veilleur de minuit"
+ },
+ "ombre_3": {
+  "nom": "La couronne de travers",
+  "desc": "Faire éclater le Roi des Ombres.",
+  "icone": "eclat",
+  "mesure": "stat:rois",
+  "n": 1,
+  "songes": 600,
+  "titre": "Ami du Capitaine Zouf"
+ },
  "grotte_1": {
   "nom": "Casque vissé",
   "desc": "Entrer dans la Grotte des échos.",

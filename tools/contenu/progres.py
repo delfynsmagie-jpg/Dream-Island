@@ -74,6 +74,15 @@ s("miel_1", "Le butin des abeilles", "Récolter 15 pots de miel.", "abeille", "s
 s("dessin_1", "Premier coup de pinceau", "Garder un dessin dans son carnet.", "palette", "stat:dessins", 1, 120)
 s("dessin_2", "Carnet bien rempli", "Peindre 12 dessins.", "crayon", "stat:dessins", 12, 700, "Artiste de l'île")
 s("dessin_3", "Signé de ta main", "Mettre 10 dessins sur des objets.", "pinceau", "stat:dessins_poses", 10, 500)
+s("gourmand_1", "Petit creux, grand sourire", "Manger 10 fois.", "manger", "stat:bouchees", 10, 100)
+s("gourmand_2", "Fine bouche", "Manger 150 fois.", "gateau", "stat:bouchees", 150, 700, "Fine bouche")
+s("source_1", "À la source", "Boire 25 gorgées d'eau fraîche.", "goutte", "stat:gorgees", 25, 150)
+s("roller_1", "En piste !", "Finir 3 courses de rollers.", "roller", "stat:courses", 3, 150)
+s("roller_2", "Plus vite que le vent", "Gagner 5 courses de rollers.", "coupe", "stat:victoires", 5, 500, "Roues ailées")
+s("roller_3", "Légende de la piste", "Gagner 40 courses de rollers.", "coupe", "stat:victoires", 40, 2000, "Comète à roulettes")
+s("ombre_1", "Ça brille dans le noir", "Faire éclater 100 ombres.", "eclat", "stat:ombres", 100, 200)
+s("ombre_2", "Veilleur de minuit", "Faire éclater 1 500 ombres.", "eclat", "stat:ombres", 1500, 1000, "Veilleur de minuit")
+s("ombre_3", "La couronne de travers", "Faire éclater le Roi des Ombres.", "eclat", "stat:rois", 1, 600, "Ami du Capitaine Zouf")
 s("grotte_1", "Casque vissé", "Entrer dans la Grotte des échos.", "grotte", "stat:salles_grotte", 1, 150)
 s("grotte_2", "Plus un seul coin sombre", "Découvrir les huit salles de la grotte, secrets compris.", "ampoule", "stat:salles_grotte", 8, 900, "Spéléologue rêveur")
 s("cristal_1", "Petits éclats", "Extraire 40 cristaux dans la grotte.", "cristal", "stat:cristaux", 40, 400)
@@ -86,7 +95,8 @@ s("dragon_1", "Cent ans de sieste", "Faire éclore l'œuf de la grotte.", "coeur
 # objectifs facultatifs : compteur, fourchette, texte, niveau, icone
 JOUR = [["champilunes", 2, 4, "Cueillir {n} champilunes", 13, "champilune"], ["cristaux", 3, 5, "Extraire {n} cristaux dans la grotte", 13, "quartz"], ["caresses", 1, 3, "Câliner {n} fois ton compagnon", 4, "patte"], ["oeufs", 2, 4, "Ramasser {n} œufs", 7, "oeuf"], ["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
         ["fabriques", 1, 3, "Fabriquer {n} objet(s)", 2, "marteau"], ["poissons", 2, 4, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 2, 3, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 3, 6, "Récolter {n} légumes", 5, "graine"],
-        ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"]]
+        ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"],
+        ["bouchees", 2, 3, "Manger {n} fois", 2, "manger"], ["courses", 1, 2, "Finir {n} course(s) de rollers", 2, "roller"], ["ombres", 30, 60, "Faire éclater {n} ombres", 2, "eclat"]]
 SEMAINE = [["picked", 50, 80, "Ramasser {n} trouvailles", 1, "main"], ["poissons", 12, 18, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 8, 12, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 18, 30, "Récolter {n} légumes", 5, "graine"],
            ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} piécettes", 2, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
 

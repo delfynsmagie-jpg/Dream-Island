@@ -16,9 +16,22 @@ const PAS := {
 	"meuble": ["Acheter un meuble", "À la Boutique, onglet « Acheter ». Les articles changent chaque jour.", "meuble", "boutique"],
 	"poser": ["Poser un objet", "Le bouton « Construire », en haut de l'écran, ouvre ta réserve. Choisis un objet, glisse-le, puis valide.", "construire", ""],
 
+	"manger": ["Manger quelque chose", "Les deux barres, en haut de l'écran, disent si tu as faim ou soif. Touche-les : tout ce qui se mange dans ton sac apparaît. Un fruit suffit.", "pomme", ""],
+	"boire": ["Boire de l'eau fraîche", "Au bord de la rivière, à la fontaine ou au puits, choisis « Boire ». C'est toujours gratuit. L'eau de mer, elle, est trop salée.", "goutte", ""],
+
+	"panneau": ["Lire le panneau des événements", "Il est tout près de la mairie, avec une horloge sur le toit. Tout ce qui se fête y est écrit, avec l'heure et l'endroit.", "calendrier", "panneau_fetes"],
+	"lumiere": ["Entrer dans la lumière de minuit", "Chaque nuit, de minuit à 4 h, une lumière descend quelque part sur l'île. La carte montre où. Marche dedans, et laisse-toi porter.", "eclat", ""],
+	"ombres": ["Faire éclater 60 ombres", "Dans la grande cage, garde le doigt sur l'étoile : la baguette vise toute seule. Toi, tu bouges. Tu n'as pas fini ? La lumière revient chaque nuit.", "etoile", ""],
+	"echange": ["Échanger tes points", "Après les trois minutes, va voir la machine ou le Capitaine Zouf : chaque point devient une piécette, et tu rentres chez toi.", "echange", ""],
+
 	"voir_garage": ["Rencontrer Ventôse", "La tortue la plus rapide de l'île vend tout ce qui roule.", "ventose", "garage"],
 	"vehicule": ["Acheter un véhicule", "Trottinette, vélo, rollers ou skateboard : entre dans le magasin et touche celui qui te plaît.", "velo", "garage"],
 	"rouler": ["Rouler 200 mètres", "Dehors, touche le bouton du véhicule pour monter dessus, puis en avant !", "trottinette", ""],
+
+	"voir_piste": ["Passer le portail des rollers", "Une grande arche arc-en-ciel, surmontée d'un patin à roulettes. Traverse-la entre 8 h et 22 h : de l'autre côté, c'est la Piste Étincelle.", "roller", "portail_rollers"],
+	"course_rollers": ["Finir une course", "Au comptoir rouge, inscris-toi auprès de Pirouette. Trois tours, cinq habitants, et toi. Les patins sont prêtés.", "drapeau", "portail_rollers"],
+	"elan": ["Prendre trois élans", "Pendant la course, le bouton « Élan » te fait filer trois secondes. Il se recharge tout seul, et chaque étoile ramassée le remplit un peu.", "chrono", "portail_rollers"],
+	"tenue_piste": ["Choisir un cadeau chez Rustine", "Chaque course rapporte des points, même la dernière place. Rustine les échange contre des casques, des tenues et des coupes. Le Grand Prix, de 14 h à 18 h, double tout.", "cintre", "portail_rollers"],
 
 	"voir_port": ["Rencontrer Nérée", "La loutre du port parle fort, mais elle sait tout de la mer.", "ancre", "port"],
 	"canne": ["Fabriquer une canne à pêche", "À l'établi. Les fibres se trouvent en fouillant les buissons.", "canne", "etabli"],
@@ -121,13 +134,16 @@ const EN_VILLE := ["mille_tiroirs", "paillette", "casserole", "octave", "verrier
 const CHAPITRES := [
 	["outils", "Premiers outils", "marteau", ["lampadaire", 2], ["hache", "bois", "pioche", "roche"]],
 	["boutique", "La Boutique de Grisou", "boutique", ["banc", 2], ["voir_boutique", "vendre", "meuble", "poser"]],
+	["creux", "Un petit creux", "manger", ["nappe", 1], ["manger", "boire"]],
 	["port", "L'appel de la mer", "ancre", ["telescope", 1], ["voir_port", "canne", "poisson", "achat_port"]],
+	["minuit", "La lumière de minuit", "eclat", ["lampe_lune", 1], ["panneau", "lumiere", "ombres", "echange"]],
 	["couture", "Du fil et des boutons", "cintre", ["miroir_pied", 1], ["voir_couture", "vetement", "tenue"]],
 	["musee", "Les trésors de Quasar", "musee", ["globe", 1], ["voir_musee", "filet", "insecte", "pelle", "fouille", "don"]],
 	["maison", "Une maison à toi", "maison", ["horloge_pied", 1], ["maison", "meubler"]],
 	["compagnon", "Un ami à quatre pattes", "patte", ["niche", 1], ["adopter", "caliner", "balle", "panier", "flair", "deux_coeurs"]],
 	["voisin", "Un voisin de plus", "tete", ["table_pique_nique", 1], ["voisin", "maison_voisin"]],
 	["garage", "Tout ce qui roule", "velo", ["borne_etoile", 2], ["voir_garage", "vehicule", "rouler"]],
+	["piste", "La Piste Étincelle", "roller", ["cerf_volant", 1], ["voir_piste", "course_rollers", "elan", "tenue_piste"]],
 	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
@@ -323,6 +339,26 @@ static func ok(id: String) -> bool:
 			return _stat("modelages") > 0
 		"voyage":
 			return _stat("voyages") > 0
+		"manger":
+			return _stat("bouchees") > 0 or not Settings.get_v("faim")
+		"boire":
+			return _stat("gorgees") > 0 or not Settings.get_v("faim")
+		"panneau":
+			return _stat("panneau") > 0
+		"lumiere":
+			return _stat("nuits") > 0
+		"ombres":
+			return _stat("ombres") >= 60
+		"echange":
+			return _stat("piecettes_minuit") > 0
+		"voir_piste":
+			return _stat("piste") > 0
+		"course_rollers":
+			return _stat("courses") > 0
+		"elan":
+			return _stat("elans") >= 3
+		"tenue_piste":
+			return _stat("achats_piste") > 0
 		"paquebot":
 			return _stat("villes") > 0
 		"citadins":

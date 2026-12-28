@@ -48,7 +48,7 @@ func swallow(id: String) -> void:
 		if g[k] > 0.5:
 			main.hud.gauges.pulse(k)
 	var e := Effets.start(id)
-	Jeu.stat("repas")
+	Jeu.stat("bouchees")             # « repas » compte déjà ceux des bêtes de la ferme
 	main.hud.toast(e if e != "" else ("Que c'est bon ! %s" if not drink else "Quelle fraîcheur ! %s") % Db.item_name(id), Db.icon(id))
 	_check(true)
 

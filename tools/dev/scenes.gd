@@ -586,3 +586,67 @@ func _dodge(g: Nuee) -> Vector2:
 				v += d.normalized() * (3.0 - d.length())
 	v += p.orthogonal().normalized() * 0.35 - p * 0.10
 	return v.limit_length(1.0)
+
+
+func affiche() -> void:
+	## Le panneau des événements et le portail, posés d'office ; la page du panneau ; la carte et le carnet.
+	plein()
+	hour(float(opt.get("heure", "10.0")))
+	for item: String in ["panneau_fetes", "portail_rollers"]:
+		var p := Affiche.spot_of(item)
+		print("# ", item, " ", p, " mairie ", main.batiments.threshold("mairie"), " loisirs ", main.batiments.threshold("loisirs"))
+		if p == Vector2.INF:
+			continue
+		at(p.x + 0.6, p.y + 2.2, 0.0, 0.26, 7.0)
+		await live(1.2)
+		await take(item)
+		at(p.x + 0.6, p.y + 6.0, 0.0, 0.42, 13.0)
+		await live(0.6)
+		await take(item + "_loin")
+	var p := Affiche.spot_of("panneau_fetes")
+	at(p.x + 0.4, p.y + 1.6, 0.0, 0.3, 6.0)
+	await live(0.6)
+	main.board.open()
+	await live(0.9)
+	await take("page")
+	for id: String in ["minuit", "rollers", "visiteur", "ville", "vraie:noel"]:
+		(main.panel as AffichePanel).choose(id)
+		await live(0.5)
+		await take("page_" + id.replace(":", "_"))
+	main.panel.close()
+	await live(0.6)
+	main._open_map(["Piste de rollers", Affiche.spot_of("portail_rollers"), "roller"])
+	await live(0.8)
+	await take("carte")
+	main.panel.close()
+	await live(0.6)
+	main._open_book()
+	await live(0.8)
+	await take("carnet")
+	main.panel.close()
+	await live(0.5)
+	hour(0.2)
+	Jeu.state.minuit.jour = -1
+	main.midnight._look = 0.0
+	await live(1.2)
+	main.board.open()
+	await live(0.9)
+	await take("page_nuit")
+
+
+func ventre() -> void:
+	## Les deux barres, pleines puis basses, et la page « À table ! ».
+	hour(11.0)
+	at(-3.0, 4.0, 0.2, 0.36, 6.5)
+	await live(1.0)
+	await take("barres")
+	Jeu.state.ventre.faim = 18.0
+	Jeu.state.ventre.soif = 8.0
+	for x: Array in [["pomme", 3], ["pain", 1], ["soupe", 1], ["jus_orange", 2]]:
+		if Db.items.has(x[0]):
+			Jeu.add_item(x[0], x[1], true)
+	await live(2.5)
+	await take("barres_basses")
+	main.hud.gauges.pressed.emit()
+	await live(1.0)
+	await take("a_table")
