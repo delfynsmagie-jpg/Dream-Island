@@ -10,15 +10,12 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Faim et soif.** Deux petites barres descendent pendant que tu joues. Un fruit, un plat, une gorgée à la rivière ou au puits, et ça repart. Si une barre est vide, tu marches moins vite, rien de plus : tu ne perds jamais rien. On peut les couper dans les Réglages.
 - **Plus de rond transparent.** Quand tu passes derrière une maison, un arbre, un meuble ou une décoration, tu es vraiment derrière : rien ne s'ouvre plus autour de toi. Près des toits, la caméra passe simplement au-dessus.
 - **Trois nouveaux chapitres de quêtes** (un petit creux, la lumière de minuit, la Piste Étincelle), neuf succès, et des quêtes de niveau et du jour qui vont avec.
-- Tout marche aussi dans une partie privée : chacun a ses barres, ses points et sa cage.
-- Pour jouer à plusieurs, tout le monde doit avoir la même version.
-
-## 0.14.1
-
 - **Le jeu change de nom : il s'appelle maintenant World of Living Lands.** Nouveau logo sur l'écran titre, nouveau nom sous l'icône. Rien d'autre ne bouge : ta partie, tes amis et tes codes restent les mêmes.
 - **Plus de zoom qui se dérègle** : la caméra garde toujours la bonne distance, dehors comme dans les maisons. Le zoom à deux doigts ne sert plus que pour construire et pour prendre une photo.
 - **Falaises et rivières réparées.** Les pointes de rochers devant les maisons, les bouts de falaise oubliés et les rives en dents de scie s'en vont tout seuls, une fois pour toutes, à la première ouverture. Tes vraies falaises, tes rampes et tes rivières restent où tu les as faites. Et quand tu modèles l'île, plus aucune pointe ne se forme : même un petit reste collé à une maison ou à un pont peut maintenant s'enlever.
-- Corrigé : un insecte posé sur un tronc n'empêche plus de couper du bois ; pour les quêtes des marchands, « Voir sur la carte » montre leur magasin ; les boules et les guirlandes de Noël ne flottent plus quand le sapin s'efface devant toi.
+- Corrigé : un bouton ne disparaît plus au moment où tu le touches ; un insecte posé sur un tronc n'empêche plus de couper du bois ; pour les quêtes des marchands, « Voir sur la carte » montre leur magasin ; les boules et les guirlandes de Noël ne flottent plus dans le vide.
+- Tout marche aussi dans une partie privée : chacun a ses barres, ses points et sa cage.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.14
 

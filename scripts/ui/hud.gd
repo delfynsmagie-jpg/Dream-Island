@@ -42,6 +42,8 @@ var _bag: Bouton
 var _gear: Bouton
 var _build: Bouton
 var _more: Array[Bouton] = []        ## actions secondaires, au-dessus de l'action principale
+var more_of: Interactable            ## ce à quoi ces actions-là se rapportent
+var _late := []                      ## [liste, pour quoi] qui attend que le doigt se relève
 var _purse: PanelContainer
 var gauges: Jauges                   ## faim et soif
 var _songes: Label
@@ -383,20 +385,39 @@ func _place_purse() -> void:
 	gauges.position = Vector2(_purse.position.x + _purse.size.x + 12.0, _clock.position.y)
 
 
-func _set_more(list: Array) -> void:
+func _touching() -> bool:
+	return _more.any(func(b: Bouton) -> bool: return b._down)
+
+
+func _set_more(list: Array, of: Interactable = null) -> void:
+	## Un bouton que l'on est en train de toucher ne disparaît pas sous le doigt : la nouvelle liste attend qu'il se relève.
+	## Et un bouton toujours proposé reste le même, au lieu d'être refait à chaque fois que l'on bouge.
+	if _touching():
+		_late = [list, of]
+		return
+	_late = []
+	more_of = of
+	var old := {}
 	for b in _more:
-		remove_child(b)
-		b.queue_free()
+		old[b.get_meta("quoi")] = b
 	_more.clear()
 	for d: Array in list.slice(0, 3):
-		var b := Bouton.pill(d[1], Style.CIEL, d[2], 23)
-		b.icon_size = 34.0
-		b.custom_minimum_size = Vector2(b._fit().x - 14.0, 64)
-		b.silent = true
-		b.pressed.connect(func() -> void: second_pressed.emit(d[0]))
-		add_child(b)
-		move_child(b, _act.get_index())
+		var b: Bouton = old.get(d)
+		if b != null:
+			old.erase(d)
+		else:
+			b = Bouton.pill(d[1], Style.CIEL, d[2], 23)
+			b.icon_size = 34.0
+			b.custom_minimum_size = Vector2(b._fit().x - 14.0, 64)
+			b.silent = true
+			b.set_meta("quoi", d)
+			b.pressed.connect(func() -> void: second_pressed.emit(d[0]))
+			add_child(b)
+			move_child(b, _act.get_index())
 		_more.append(b)
+	for b: Bouton in old.values():
+		remove_child(b)
+		b.queue_free()
 
 
 func say_empty() -> void:
@@ -413,7 +434,7 @@ func set_action(i: Interactable, gives: Array[String] = []) -> void:
 	_act.enabled = on
 	_act.queue_redraw()
 	_act_label.visible = on
-	_set_more(i.extra if on else [])
+	_set_more(i.extra if on else [], i)
 	while _act_row.get_child_count() > 1:
 		var old := _act_row.get_child(1)
 		_act_row.remove_child(old)
@@ -547,6 +568,9 @@ func _under_goal() -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if not _late.is_empty() and not _touching():
+		_set_more(_late[0], _late[1])
+		_place_label()
 	_show = move_toward(_show, 1.0 if active else 0.0, delta * 5.0)
 	modulate.a = _show
 	visible = _show > 0.01
