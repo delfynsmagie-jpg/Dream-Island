@@ -225,7 +225,7 @@ static func whole() -> Dictionary:
 		s["reserve"] = Jeu.visite.reserve
 	s["musee"] = Jeu.visite.get("musee", {})
 	s["hour"] = Clock.hour
-	s["day"] = Clock.day
+	s["day"] = Clock.tour
 	return s
 
 
@@ -262,7 +262,7 @@ static func pack() -> Dictionary:
 			dates[k] = s.calendrier[k]
 	e["dates"] = dates
 	e["plongee"] = s.outfits.has(Plongee.SUIT)
-	return {"v": Jeu.VERSION, "jeu": Protocole.version(), "jour": Clock.day, "heure": Clock.own if Clock.town else Clock.hour, "etat": e, "salon": public()}
+	return {"v": Jeu.VERSION, "jeu": Protocole.version(), "jour": Clock.tour, "heure": Clock.own if Clock.town else Clock.hour, "etat": e, "salon": public()}
 
 
 static func to_bytes(d: Dictionary) -> PackedByteArray:

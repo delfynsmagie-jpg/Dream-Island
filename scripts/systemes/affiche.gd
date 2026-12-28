@@ -127,7 +127,7 @@ func list() -> Array:
 	var now := Clock.own if Clock.town else Clock.hour
 	# la lumière de minuit
 	var s := _say(Minuit.HEURES, now)
-	if s[1] and int(Minuit.mine().jour) == Clock.day:
+	if s[1] and int(Minuit.mine().jour) == Clock.today():
 		s = ["Déjà vécue cette nuit : à demain", false, fposmod(24.0 - now, 24.0)]
 	out.append({"id": "minuit", "nom": "La lumière de minuit", "tex": Style.icon("eclat"), "couleur": Color("#7f9cf0"), "heures": "Chaque nuit, de 22 h à minuit", "s": s,
 		"desc": "Une lumière descend du ciel, chaque nuit à un endroit différent. Entre dedans : un vaisseau t'emmène dans une grande cage, pour trois minutes d'ombres à faire éclater.",
@@ -158,7 +158,7 @@ func _calendar(now: float) -> Array:
 	## Les fêtes de l'île : celle du jour et les deux suivantes.
 	var out := []
 	for d in 14:
-		var e := Evenements.of(Clock.day + d + (1 if now < 5.0 else 0))
+		var e := Evenements.of(Clock.today() + d + (1 if now < 5.0 else 0))
 		if e.is_empty():
 			continue
 		var h := Evenements.hours(e)
@@ -182,7 +182,7 @@ func _calendar(now: float) -> Array:
 func _visitor(now: float) -> Dictionary:
 	var who := Residents.visitor()
 	var v := Residents.store()
-	var days := maxi(0, int(v.prochain) - Clock.day)
+	var days := maxi(0, int(v.prochain) - Clock.today())
 	var s := ["Dans %d jour%s" % [days, "s" if days > 1 else ""] if days > 0 else "Bientôt, dans la journée", false, maxf(0.5, days * 24.0 + 8.0 - now)]
 	var at := Vector2.INF
 	if who != "":

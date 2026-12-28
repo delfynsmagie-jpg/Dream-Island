@@ -61,7 +61,7 @@ func load_world() -> void:
 	var got: Array = taken()
 	var w := Jeu.monde
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|plongee" % [int(w.graine), Clock.day])
+	rng.seed = hash("%d|%d|plongee" % [int(w.graine), Clock.tour])
 	var places := []
 	for t in 9000:
 		if places.size() >= PER_DAY:
@@ -245,7 +245,7 @@ func _dive(i: Interactable) -> void:
 		await main._wait(0.22)
 		main.fx.burst("bulle", i.pos + Vector3(randf_range(-0.2, 0.2), 0.0, randf_range(-0.2, 0.2)), 6)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|%d|plonge" % [int(Jeu.monde.graine), Clock.day, int(i.data.n)])
+	rng.seed = hash("%d|%d|%d|plonge" % [int(Jeu.monde.graine), Clock.tour, int(i.data.n)])
 	var id := Pickups.draw(rng, SEA if i.data.mer else FRESH)
 	var up := create_tween()
 	up.tween_property(pl.avatar, "position:y", 0.0, 0.4).set_ease(Tween.EASE_OUT)

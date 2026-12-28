@@ -188,7 +188,7 @@ func save_game() -> bool:
 		return false
 	if not Clock.guided:                 # chez un ami, l'heure affichée est la sienne : on garde celle de chez soi
 		state.hour = Clock.own if Clock.town else Clock.hour
-		state.day = Clock.day
+		state.day = Clock.tour
 	if state.has("salon"):
 		state["vu"] = int(Time.get_unix_time_from_system())
 	var data := JSON.stringify(Salon.whole())      # dans une partie privée, chacun garde l'île entière
@@ -229,7 +229,7 @@ func import_bytes(b: PackedByteArray) -> String:
 		return "Le téléphone n'a plus de place"
 	has_save = load_game()
 	if has_save:
-		Clock.day = int(state.day)
+		Clock.tour = int(state.day)
 		Clock.hour = float(state.hour)
 	return "" if has_save else "Cette partie n'a pas pu être lue"
 
@@ -241,7 +241,7 @@ func erase() -> void:
 	state = new_state()
 	has_save = false
 	Clock.hour = 8.0
-	Clock.day = 1
+	Clock.tour = 1
 
 
 func slot_exists(s: String) -> bool:
@@ -360,7 +360,7 @@ func use_slot(s: String) -> void:
 	has_save = load_game()
 	if has_save:
 		# l'horloge suit tout de suite : une sauvegarde faite pendant le changement garderait sinon le jour de l'autre partie
-		Clock.day = int(state.day)
+		Clock.tour = int(state.day)
 		Clock.hour = float(state.hour)
 
 
@@ -651,7 +651,7 @@ func unstore(id: String, n := 1) -> int:
 func discover(id: String, size := 0.0, n := 1) -> bool:
 	## Inscrit une trouvaille dans les collections. Vrai si c'est la toute première.
 	var first: bool = not state.collection.has(id)
-	var r: Dictionary = state.collection.get_or_add(id, {"n": 0, "j": Clock.day})
+	var r: Dictionary = state.collection.get_or_add(id, {"n": 0, "j": Clock.today()})
 	r["n"] = int(r.n) + n
 	exploit.emit("k", id, n)
 	if size > float(r.get("max", 0.0)):

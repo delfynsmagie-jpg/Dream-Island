@@ -105,7 +105,7 @@ static func building(o: Dictionary) -> bool:
 	## Vrai pendant le chantier. Avant la 0.8.1, un bâtiment ouvrait le lendemain : ces chantiers-là gardent leur règle.
 	if o.has("fin"):
 		return Ouvrages.left(o) > 0.0
-	return int(o.get("j", 0)) >= Clock.day and int(o.get("j", 0)) > 0
+	return int(o.get("j", 0)) >= Clock.tour and int(o.get("j", 0)) > 0
 
 
 func put(id: String) -> void:

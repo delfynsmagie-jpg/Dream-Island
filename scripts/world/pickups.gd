@@ -117,7 +117,7 @@ func refresh() -> void:
 		return                           # en ville, les trottoirs sont balayés
 	var st: Dictionary = Jeu.monde.pris
 	var rng := RandomNumberGenerator.new()
-	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.day * 17 + 5
+	rng.seed = int(Jeu.monde.graine) * 1000 + Clock.tour * 17 + 5
 	var L := world.data.layout
 	var loot: Dictionary = Voyages.sheet(world.data.id()).butin if world.data.id() != "" else {}
 	var more := 14 if not Jeu.away() and Mairie.has("plage") else 0
@@ -264,7 +264,7 @@ func cargo(id: String) -> Array[String]:
 func _luck(id: String) -> float:
 	## Tirage du jour d'un arbre : le même pour tous ceux qui sont sur l'île.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s|%d|%d" % [id, int(Jeu.monde.graine), Clock.day])
+	rng.seed = hash("%s|%d|%d" % [id, int(Jeu.monde.graine), Clock.tour])
 	return rng.randf()
 
 
@@ -326,7 +326,7 @@ func hang(id: String) -> void:
 
 func hang_all() -> void:
 	_dark = Clock.is_between(NIGHT[0], NIGHT[1])
-	_hung_day = Clock.day
+	_hung_day = Clock.tour
 	for id: String in nature.trees.keys():
 		hang(id)
 		if Souffle.due():
@@ -346,7 +346,7 @@ func unhang(id: String) -> void:
 
 func _nightfall() -> void:
 	## À la nuit tombée, des étoiles viennent tourner autour de quelques arbres ; elles repartent avec le jour.
-	if Clock.day != _hung_day:
+	if Clock.tour != _hung_day:
 		hang_all()                       # le tirage change chaque jour : ce que l'on voit suit toujours
 		return
 	var dark := Clock.is_between(NIGHT[0], NIGHT[1])
@@ -502,7 +502,7 @@ func mine(it: Interactable, player_pos: Vector3) -> String:
 	Jeu.monde.pris.rochers[id] = n + 1
 	Jeu.stat("roches")
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s|%d|%d|%d" % [id, int(Jeu.monde.graine), Clock.day, n])
+	rng.seed = hash("%s|%d|%d|%d" % [id, int(Jeu.monde.graine), Clock.tour, n])
 	let_fall(draw(rng, ROCK if world.data.id() == "" else Voyages.sheet(world.data.id()).butin.rochers), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
 	Jeu.gain(1)
 	return ""
@@ -524,7 +524,7 @@ func rummage(it: Interactable, player_pos: Vector3) -> String:
 		return "Il n'y a plus que des feuilles, et un oiseau vexé."
 	Jeu.monde.pris.buissons[id] = 1
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s|%d|%d|buisson" % [id, int(Jeu.monde.graine), Clock.day])
+	rng.seed = hash("%s|%d|%d|buisson" % [id, int(Jeu.monde.graine), Clock.tour])
 	var bonus := ""
 	if Jeu.open("potager") and rng.randf() < 0.34:
 		# un oiseau étourdi y a laissé des graines

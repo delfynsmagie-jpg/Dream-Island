@@ -226,7 +226,7 @@ static func complete(main: Main) -> int:
 	for who: String in ["aubin"] + Habitants.order():
 		var b: String = Db.habitants[who].lieu
 		if Habitants.state(who) != "installe" and w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == b):
-			Jeu.state.habitants[who] = {"etat": "installe", "jour": Clock.day}
+			Jeu.state.habitants[who] = {"etat": "installe", "jour": Clock.today()}
 	return n
 
 

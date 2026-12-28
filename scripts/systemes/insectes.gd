@@ -127,7 +127,7 @@ func _home(vie: String, p: Vector2) -> Dictionary:
 			var ids: Array = Jeu.monde.arbres.keys()
 			for n in 24:
 				var o: Dictionary = Jeu.monde.arbres[ids[_rng.randi_range(0, ids.size() - 1)]] if not ids.is_empty() else {}
-				if o.is_empty() or not _range(Vector2(o.x, o.z), p) or Monde.taille_arbre(o, Clock.day) < 1.0 or o.t == "sapin":
+				if o.is_empty() or not _range(Vector2(o.x, o.z), p) or Monde.taille_arbre(o, Clock.tour) < 1.0 or o.t == "sapin":
 					continue
 				# du côté du joueur, pour qu'on ait une chance de le voir
 				var d := (p - Vector2(o.x, o.z)).normalized().rotated(_rng.randf_range(-0.7, 0.7))

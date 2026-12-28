@@ -133,10 +133,10 @@ func _put_tree(id: String, o: Dictionary, p: Vector3) -> void:
 func grow(id: String) -> void:
 	## Taille et action d'un arbre selon son âge.
 	var o := rec("arbre", id)
-	var k := Monde.taille_arbre(o, Clock.day)
+	var k := Monde.taille_arbre(o, Clock.tour)
 	trees[id].scale = Vector3.ONE * float(o.s) * k
 	trees[id].set_meta("grown", k >= 1.0)
-	_inter[id].label = "Secouer" if k >= 1.0 else "Encore %d jour%s" % [3 - Monde.age(o, Clock.day), "s" if 3 - Monde.age(o, Clock.day) > 1 else ""]
+	_inter[id].label = "Secouer" if k >= 1.0 else "Encore %d jour%s" % [3 - Monde.age(o, Clock.tour), "s" if 3 - Monde.age(o, Clock.tour) > 1 else ""]
 	_inter[id].data["jeune"] = k < 1.0
 
 

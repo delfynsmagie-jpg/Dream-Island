@@ -56,7 +56,7 @@ static func visitor() -> String:
 
 static func days_left() -> int:
 	## Jours de visite restants, aujourd'hui compris.
-	return maxi(1, int(store().jour) + STAY - Clock.day)
+	return maxi(1, int(store().jour) + STAY - Clock.today())
 
 
 static func ready_to_stay(who: String) -> bool:
@@ -101,21 +101,21 @@ func _check() -> void:
 	var v := store()
 	for who: String in ids():
 		var h: Dictionary = Jeu.state.habitants.get(who, {})
-		if h.get("part", 0) and Clock.day >= int(h.part):
+		if h.get("part", 0) and Clock.today() >= int(h.part):
 			_leave_home(who)
 	var w: String = v.qui
 	if w != "":
 		if Habitants.state(w) != "tente":
 			v.qui = ""
-		elif not invited(w) and Clock.day >= int(v.jour) + STAY and not main.talk_with:
+		elif not invited(w) and Clock.today() >= int(v.jour) + STAY and not main.talk_with:
 			_go(w)
-	if v.qui == "" and awaited() != "" and Clock.day > int(v.get("dit", 0)) and Clock.is_between(6.0, 21.0) and not main.inside:
+	if v.qui == "" and awaited() != "" and Clock.today() > int(v.get("dit", 0)) and Clock.is_between(6.0, 21.0) and not main.inside:
 		var w2 := awaited()
 		v.erase("attendu")
 		if Habitants.state(w2) == "":
 			_arrive(w2, true)
-	elif v.qui == "" and Clock.day >= int(v.prochain) and Clock.is_between(6.0, 21.0) and not main.inside:
-		var who := next_one(Clock.day)
+	elif v.qui == "" and Clock.today() >= int(v.prochain) and Clock.is_between(6.0, 21.0) and not main.inside:
+		var who := next_one(Clock.today())
 		if who != "":
 			_arrive(who)
 
@@ -123,10 +123,10 @@ func _check() -> void:
 func _arrive(who: String, moving := false) -> void:
 	var v := store()
 	v.qui = who
-	v.jour = Clock.day
-	v.prochain = Clock.day + WEEK
-	v.vus[who] = Clock.day
-	Jeu.state.habitants[who] = {"etat": "tente", "jour": Clock.day, "tente": TENT}
+	v.jour = Clock.today()
+	v.prochain = Clock.today() + WEEK
+	v.vus[who] = Clock.today()
+	Jeu.state.habitants[who] = {"etat": "tente", "jour": Clock.today(), "tente": TENT}
 	if moving:
 		Jeu.state.habitants[who]["invite"] = true
 	var n := main.folk._spawn(who)
@@ -156,7 +156,7 @@ func _go(who: String) -> void:
 
 func farewell(who: String) -> void:
 	## Le joueur demande à un villageois de laisser sa place : départ demain matin.
-	Jeu.state.habitants[who]["part"] = Clock.day + 1
+	Jeu.state.habitants[who]["part"] = Clock.today() + 1
 	main.hud.toast("%s fera ses valises demain matin" % Db.habitants[who].nom, Style.icon("ancre"))
 
 

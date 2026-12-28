@@ -42,7 +42,7 @@ static func launch(p: String, share: Partage = null) -> bool:
 	if not (vote(p) if share == null else await share.orders.ask("projet", [p])):
 		Jeu.refund(int(d.prix))          # un ami vient de le voter
 		return false
-	Jeu.home.get_or_add("projets", {})[p] = Clock.day
+	Jeu.home.get_or_add("projets", {})[p] = Clock.today()
 	return true
 
 
@@ -50,7 +50,7 @@ static func vote(p: String) -> bool:
 	## Côté île : le projet est adopté, et ses objets arrivent dans la réserve.
 	if not PROJETS.has(p) or has(p):
 		return false
-	Jeu.home.get_or_add("projets", {})[p] = Clock.day
+	Jeu.home.get_or_add("projets", {})[p] = Clock.today()
 	for id: String in PROJETS[p].get("objets", {}):
 		Jeu.add_item(id, int(PROJETS[p].objets[id]), true)
 	Jeu.gain(30)
@@ -210,7 +210,7 @@ func _panel() -> MairiePanel:
 	p.share = main.share
 	p.lit.connect(func() -> void:
 		if await main.share.orders.ask("artifice"):
-			Jeu.state.calendrier["artifice"] = Clock.day
+			Jeu.state.calendrier["artifice"] = Clock.today()
 		else:
 			Jeu.refund(ARTIFICE))
 	return p
@@ -221,15 +221,15 @@ func _panel() -> MairiePanel:
 func _firing() -> bool:
 	if Jeu.in_town():
 		return not main.inside and Clock.is_between(22.0, 23.0) and not Saison.raining()      # chaque soir, au cœur de la fête
-	return not main.inside and (not Jeu.guest() or Jeu.visite.has("chez")) and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day and Clock.is_between(21.0, 23.0)
+	return not main.inside and (not Jeu.guest() or Jeu.visite.has("chez")) and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today() and Clock.is_between(21.0, 23.0)
 
 
 func tick(_delta: float) -> void:
 	var on := _firing()
 	if on:
 		_sky.pos = main.player.global_position + Vector3(main.player.dir.x, 0, main.player.dir.y) * 0.7
-		if _told != Clock.day:
-			_told = Clock.day
+		if _told != Clock.today():
+			_told = Clock.today()
 			main.hud.toast("Le feu d'artifice commence : lève les yeux !", Style.icon("eclat"))
 	if on != _sky.enabled:
 		_sky.enabled = on

@@ -119,7 +119,7 @@ func _pass() -> void:
 	_send({"g": "dors"}, 0)
 	_dark = true
 	await _close_eyes()
-	var d := Clock.day
+	var d := Clock.tour
 	Clock.sleep_until(h)
 	Ouvrages.rest()
 	share.main.works.check()
@@ -128,7 +128,7 @@ func _pass() -> void:
 	share.main.save()
 	share.hurry()
 	await share.main._wait(0.5)
-	var morning := {"g": "jour", "j": Clock.day, "h": Clock.hour, "neuf": Clock.day != d}
+	var morning := {"g": "jour", "j": Clock.tour, "h": Clock.hour, "neuf": Clock.tour != d}
 	_send(morning, 0)
 	share.gate.push()
 	await _open_eyes(morning)
@@ -237,7 +237,7 @@ func _open_eyes(d: Dictionary) -> void:
 		main.room.apply(main.day.night, main.day.sky_color)
 	if main.player.sitting:
 		main.player.stand_up()
-	await main.voile.say("Jour %d. Vous vous réveillez ensemble." % int(d.get("j", Clock.day)) if d.get("neuf", false) else "Quelques heures plus tard…", 1.4)
+	await main.voile.say("Jour %d. Vous vous réveillez ensemble." % int(d.get("j", Clock.tour)) if d.get("neuf", false) else "Quelques heures plus tard…", 1.4)
 	await main.voile.open(0.9)
 	main.player.avatar.set_expression("content", 3.0)
 	_dark = false

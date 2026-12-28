@@ -515,12 +515,12 @@ func _swap(id: String, price: int) -> void:
 static func jobs() -> Array:
 	## Les annonces du jour. Celle que l'on a prise reste valable tant qu'elle n'est pas finie.
 	var b: Dictionary = Ville.store().get_or_add("annonces", {"jour": -1, "l": []})
-	if int(b.jour) == Clock.day:
+	if int(b.jour) == Clock.tour:
 		return b.l
-	b.jour = Clock.day
+	b.jour = Clock.tour
 	b.l = b.l.filter(func(j: Dictionary) -> bool: return int(j.e) in [1, 2])
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("%d|%d|annonces" % [int(Jeu.home.graine), Clock.day])
+	r.seed = hash("%d|%d|annonces" % [int(Jeu.home.graine), Clock.tour])
 	var folk := Citadins.book().keys().filter(func(w: String) -> bool: return not Citadins.keeper(w) and not b.l.any(func(j: Dictionary) -> bool: return j.a == w))
 	var kinds := ["colis", "perdu", "colis", "perdu"]
 	while b.l.size() < JOBS and not folk.is_empty():

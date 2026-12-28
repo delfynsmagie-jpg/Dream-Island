@@ -118,7 +118,7 @@ static func welcome_gift(kind: String, fur: int, belly: int, collar: int, name_:
 
 
 static func _add(kind: String, fur: int, belly: int, collar: int, name_: String) -> void:
-	all().append({"e": kind, "p": clampi(fur, 0, Db.betes.pelages.size() - 1), "v": clampi(belly, 0, Db.betes.ventres.size() - 1), "c": clampi(collar, 0, Db.betes.colliers.size() - 1), "n": name_.strip_edges(), "j": Clock.day, "a": 0})
+	all().append({"e": kind, "p": clampi(fur, 0, Db.betes.pelages.size() - 1), "v": clampi(belly, 0, Db.betes.ventres.size() - 1), "c": clampi(collar, 0, Db.betes.colliers.size() - 1), "n": name_.strip_edges(), "j": Clock.today(), "a": 0})
 	store()["avec"] = all().size() - 1
 	Jeu.stat("compagnons")
 	Jeu.gain(Jeu.share(0.05, 20))
@@ -143,8 +143,8 @@ static func best_hearts() -> int:
 
 static func today(p: Dictionary) -> Dictionary:
 	## Les compteurs du jour repartent de zéro chaque matin.
-	if int(p.get("jour", -1)) != Clock.day:
-		p["jour"] = Clock.day
+	if int(p.get("jour", -1)) != Clock.tour:
+		p["jour"] = Clock.tour
 		for k: String in ["k", "b", "r", "t"]:
 			p[k] = 0
 	return p

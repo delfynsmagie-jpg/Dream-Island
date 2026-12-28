@@ -145,7 +145,7 @@ func ok(si: Dictionary) -> bool:
 					return false
 			"sans_jour":
 				# une seule fois dans la journée
-				if int(Jeu.state.calendrier.get(v, -1)) == Clock.day:
+				if int(Jeu.state.calendrier.get(v, -1)) == Clock.today():
 					return false
 			"niveau":
 				if Jeu.level() < int(v):
@@ -252,7 +252,7 @@ func _apply(e: Dictionary) -> void:
 				for id in v:
 					_take_like(id, int(v[id]))
 			"jour":
-				Jeu.state.calendrier[v] = Clock.day
+				Jeu.state.calendrier[v] = Clock.today()
 			"songes":
 				Jeu.earn(int(v))
 			"action":
@@ -310,11 +310,11 @@ func give(id: String) -> String:
 	Jeu.stat("gifts")
 	var g := taste(id)
 	var lines: Dictionary = Db.dialogues[who].cadeau
-	var same_day: bool = int(Jeu.state.gifts.get(who, -1)) == Clock.day
+	var same_day: bool = int(Jeu.state.gifts.get(who, -1)) == Clock.tour
 	if same_day:
 		say_once(format(_any(lines.deja)), "gene")
 		return "deja"
-	Jeu.state.gifts[who] = Clock.day
+	Jeu.state.gifts[who] = Clock.tour
 	Jeu.add_friendship(who, int({"adore": 12, "aime": 7, "neutre": 4, "naime_pas": 1}[g]) * (2 if who in Fetes.birthdays() else 1))
 	var it_ := Db.with_article(id)
 	var t: String = _any(lines[g]).replace("{objet_min}", it_).replace("{objet}", it_.left(1).to_upper() + it_.substr(1))

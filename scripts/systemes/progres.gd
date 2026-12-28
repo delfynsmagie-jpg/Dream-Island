@@ -211,7 +211,7 @@ func check_some(count: int) -> void:
 			continue
 		var s: Dictionary = Db.succes[id]
 		if value(s.mesure) >= int(s.n):
-			Jeu.state.succes[id] = Clock.day
+			Jeu.state.succes[id] = Clock.today()
 			celebrate(id)
 			Jeu.gain(Jeu.share(0.02, 10))
 			return                       # un à la fois, pour savourer
@@ -439,12 +439,12 @@ static func refresh_goals() -> void:
 		return
 	refresh_trials()
 	var o: Dictionary = Jeu.state.objectifs
-	if int(o.get("le", -1)) != Clock.day:
-		o["le"] = Clock.day
-		o["jour"] = _draw(Db.objectifs.jour, 3, "jour%d" % Clock.day, false)
-	if int(o.get("sem", -1)) != week_of(Clock.day):
-		o["sem"] = week_of(Clock.day)
-		o["hebdo"] = _draw(Db.objectifs.semaine, 2, "sem%d" % week_of(Clock.day), true)
+	if int(o.get("le", -1)) != Clock.today():
+		o["le"] = Clock.today()
+		o["jour"] = _draw(Db.objectifs.jour, 3, "jour%d" % Clock.today(), false)
+	if int(o.get("sem", -1)) != week_of(Clock.today()):
+		o["sem"] = week_of(Clock.today())
+		o["hebdo"] = _draw(Db.objectifs.semaine, 2, "sem%d" % week_of(Clock.today()), true)
 
 
 static func _draw(list: Array, n: int, tag: String, week: bool) -> Array:
@@ -494,7 +494,7 @@ static func claim(id: String) -> bool:
 	var c := count_of(id)
 	if c.x < c.y or Jeu.state.succes.has("coll_" + id):
 		return false
-	Jeu.state.succes["coll_" + id] = Clock.day
+	Jeu.state.succes["coll_" + id] = Clock.today()
 	var g: Dictionary = Db.collections[id].gain
 	Jeu.earn(int(g.songes))
 	Jeu.add_item(g.objet, 1, true)

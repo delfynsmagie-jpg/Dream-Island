@@ -106,7 +106,7 @@ static func where(key: String) -> Vector2:
 static func loot(key: String, hit: int) -> Array:
 	## Ce que donne un cristal : le même résultat sur tous les téléphones, ce jour-là.
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("%d|%d|%s|%d" % [int(Jeu.monde.graine), Clock.day, key, hit])
+	r.seed = hash("%d|%d|%s|%d" % [int(Jeu.monde.graine), Clock.tour, key, hit])
 	var s := key.get_slice(":", 0)
 	var k := r.randf()
 	if k < (0.10 if s in ["cristaux", "nid"] else 0.04):
@@ -784,7 +784,7 @@ func _ring(k: int) -> void:
 
 func _song_due() -> bool:
 	## Y a-t-il encore une chanson à apprendre aujourd'hui ?
-	return not opened("echo") or int(mine().get("chant", 0)) != Clock.day
+	return not opened("echo") or int(mine().get("chant", 0)) != Clock.tour
 
 
 func _listen() -> void:
@@ -797,7 +797,7 @@ func _listen() -> void:
 		main._free()
 		main._narrate(["L'écho a assez chanté pour aujourd'hui. Il aura une nouvelle chanson demain."])
 		return
-	_tune = tune_of(Clock.day if opened("echo") else -1)
+	_tune = tune_of(Clock.tour if opened("echo") else -1)
 	_at = 0
 	var mid := Grotte.ORIGIN + cave.spot(-0.6, -2.4, 0.4)
 	main.cam.set_shot(mid + Vector3(0.6, 3.4, 5.4), mid, 46.0)
@@ -859,7 +859,7 @@ func _sung() -> void:
 		tw.tween_property(node, "position:y", node.position.y + 1.7, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		tw.tween_property(node, "scale:x", 0.55, 1.2).set_trans(Tween.TRANS_QUAD)
 		await main._wait(1.35)
-		mine()["chant"] = Clock.day
+		mine()["chant"] = Clock.tour
 		refresh("echo")
 		main.fx.burst("etoile", at + Vector3(0, 1.0, 0), 24)
 		Son.play("bravo", -3.0)
@@ -871,7 +871,7 @@ func _sung() -> void:
 		main.cam.clear_shot()
 		main.hud.toast("L'écho t'ouvre sa chambre", Style.icon("grotte"))
 	else:
-		mine()["chant"] = Clock.day
+		mine()["chant"] = Clock.tour
 		Son.play("bravo", -4.0)
 		main.fx.burst("etoile", main.player.global_position + Vector3(0, 1.2, 0), 18)
 		Jeu.stat("chansons")

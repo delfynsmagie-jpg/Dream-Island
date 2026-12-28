@@ -103,7 +103,7 @@ static func reached() -> bool:
 
 
 static func free_train() -> bool:
-	return int(Jeu.state.calendrier.get("train", -1)) != Clock.day
+	return int(Jeu.state.calendrier.get("train", -1)) != Clock.tour
 
 
 func _choice(train: bool) -> ChoixPanel:
@@ -128,7 +128,7 @@ func leave_for(id: String, train := false) -> void:
 		return
 	_busy = true
 	if train:
-		Jeu.state.calendrier["train"] = Clock.day
+		Jeu.state.calendrier["train"] = Clock.tour
 	elif not Jeu.use("perle_reve", 1):
 		_busy = false
 		return
@@ -196,7 +196,7 @@ func go(id: String, train := false) -> void:
 	main.refresh_action()
 	if id == "" and late:
 		late = false
-		main._on_new_day(Clock.day)
+		main._on_new_day(Clock.tour)
 	if id == "" and Salon.on():
 		main.share.open_island()
 	if id != "" and id != Nuages.ID:
@@ -248,9 +248,9 @@ func world_of(id: String) -> Dictionary:
 	w["saison"] = sheet(id).saison
 	if id == Nuages.ID:
 		w.batiments["etoffes"] = {"b": "etoffes", "x": L.lieux.boutique[0], "z": L.lieux.boutique[1], "r": 0, "c": 0}
-	w["jour"] = Clock.day
+	w["jour"] = Clock.tour
 	var n := _note(id)
-	if int(n.get("jour", -1)) == Clock.day and n.has("pris"):
+	if int(n.get("jour", -1)) == Clock.tour and n.has("pris"):
 		w.pris = n.pris
 		for k: String in Monde.PRIS:
 			if not w.pris.has(k):

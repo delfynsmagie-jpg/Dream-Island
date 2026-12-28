@@ -37,7 +37,7 @@ func shining() -> bool:
 
 func available() -> bool:
 	## Une seule visite par nuit, chez soi ou dans une partie privée ; pas en ville, ni sur une île de voyage, ni sur l'île vide.
-	return hour_now() and Jeu.flag("tutoriel") and Jeu.quest("pierre") != "rencontre" and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.day and Jeu.own()
+	return hour_now() and Jeu.flag("tutoriel") and Jeu.quest("pierre") != "rencontre" and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.today() and Jeu.own()
 
 
 func clear() -> void:
@@ -71,7 +71,7 @@ func tick(delta: float) -> void:
 func find_spot() -> Vector2:
 	## Un endroit dégagé, à pied, tiré au sort avec le numéro du jour : le même pour tous les joueurs de l'île.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("minuit|%d|%d" % [int(Jeu.home.get("graine", 1)), Clock.day])
+	rng.seed = hash("minuit|%d|%d" % [int(Jeu.home.get("graine", 1)), Clock.today()])
 	var from := main.batiments.threshold("mairie")
 	if from == Vector2.INF:
 		from = Main.START
@@ -155,8 +155,8 @@ func _light() -> void:
 	_ship = _saucer()
 	_ship.position.y = 25.0
 	_node.add_child(_ship)
-	if _night != Clock.day:
-		_night = Clock.day
+	if _night != Clock.today():
+		_night = Clock.today()
 		Son.play("cloche_lune", -4.0)
 		if int(mine().parties) < 2:
 			main.news.push("La lumière de minuit", Style.icon("eclat"), [[Style.icon("carte"), "Elle brille quelque part sur l'île : regarde la carte"], [Style.icon("chrono"), "Jusqu'à minuit. Entre dedans, si tu l'oses"]], Color("#8fb8ff"), 7.0)
@@ -194,7 +194,7 @@ func lift_off() -> void:
 	if step != "":
 		return
 	step = "monte"
-	var night := Clock.day               # minuit peut sonner pendant que l'on monte : c'est bien cette nuit-ci qui compte
+	var night := Clock.today()               # minuit peut sonner pendant que l'on monte : c'est bien cette nuit-ci qui compte
 	var pl := main.player
 	main.mode = Main.Mode.CINEMATIQUE
 	main._busy = true

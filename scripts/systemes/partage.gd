@@ -192,7 +192,7 @@ func close(text := "") -> void:
 		Clock.guided = false
 		Ouvrages.skew = 0.0
 		Clock.hour = float(Jeu.state.hour)
-		Clock.day = int(Jeu.state.day)
+		Clock.tour = int(Jeu.state.day)
 	_tell()
 	if text != "" and main.mode != Main.Mode.TITRE:
 		main.hud.toast(text, Style.icon("wifi"))
@@ -468,10 +468,10 @@ func _send_patch(out: Dictionary) -> void:
 			if not d.is_empty():
 				mine[s] = d
 		if not mine.is_empty():
-			link.send(id, Protocole.M.RUSTINE, {"s": mine, "j": Clock.day})
+			link.send(id, Protocole.M.RUSTINE, {"s": mine, "j": Clock.tour})
 			_sent(f, mine, now)
 	if not same.is_empty():
-		link.send_all(Protocole.M.RUSTINE, {"s": out, "j": Clock.day}, same)
+		link.send_all(Protocole.M.RUSTINE, {"s": out, "j": Clock.tour}, same)
 
 
 func _sent(f: Dictionary, patch: Dictionary, now: int) -> void:
@@ -523,7 +523,7 @@ func _everyone() -> PackedByteArray:
 	var b := PackedByteArray()
 	b.resize(10)
 	b.encode_float(0, Clock.hour)
-	b.encode_u16(4, clampi(Clock.day, 0, 65535))
+	b.encode_u16(4, clampi(Clock.tour, 0, 65535))
 	var now := Cadence.stamp()
 	b.encode_u16(8, now)
 	var n := 1
@@ -879,7 +879,7 @@ func _send_island(id: int) -> void:
 	for k in _playing():
 		list.append([k, friends[k].nom, friends[k].look, int(friends[k].droit)])
 	link.send(id, Protocole.M.ILE, {"salon": Salon.public() if link == tress else {}, "toi": id, "droit": int(f.droit), "graine": int(Jeu.monde.graine), "maire": String(Jeu.monde.get("maire", Jeu.state.name)), "hote": String(Jeu.state.name), "nom": f.nom,
-		"jour": Clock.day, "heure": Clock.hour, "instant": Ouvrages.now(), "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
+		"jour": Clock.tour, "heure": Clock.hour, "instant": Ouvrages.now(), "monde": monde, "plus": plus, "joueurs": list}, Protocole.Voie.ILE)
 
 
 func _let_in(id: int) -> void:
@@ -1081,7 +1081,7 @@ func _grant(id: int, list: String, key: String) -> Array:
 			var o: Dictionary = Jeu.monde.arbres.get(key, {})
 			var most := 1 if list == "fruits" else Pickups.WOOD_HITS
 			var n := int(pris[list].get(key, 0))
-			if o.is_empty() or not near.call(Vector2(o.x, o.z)) or Monde.taille_arbre(o, Clock.day) < 1.0:
+			if o.is_empty() or not near.call(Vector2(o.x, o.z)) or Monde.taille_arbre(o, Clock.tour) < 1.0:
 				return [false, 0]
 			if n >= most:
 				return [false, n]
@@ -1163,7 +1163,7 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 		# une bête ne vit que dans un bâtiment qui a de la place pour elle, et personne ne l'emmène
 		var home: Dictionary = _read("poses").get(Ferme.owner(k), {})
 		var had: Variant = _read(s).get(k)
-		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.day) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
+		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.tour) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
 	if s == "poses" and Ferme.folk_of(k).size() > 0 and not (v is Dictionary and v.get("i") == _read(s).get(k, {}).get("i")):
 		return false                     # un bâtiment habité se déplace, mais ne se range pas
 	if s == "poses" and v == null and _read(s).get(k, {}).get("i", "") in Chantier.GARDES:
@@ -1674,11 +1674,11 @@ func _guest_hears(kind: int, data: Variant) -> void:
 func _hear_patch(d: Dictionary) -> void:
 	if not Jeu.guest():
 		return                           # une nouvelle de l'île d'un ami n'a de sens que chez lui
-	var day := Protocole.num(d.get("j"), 0, 999999, Clock.day)
+	var day := Protocole.num(d.get("j"), 0, 999999, Clock.tour)
 	var patch := Rustine.clean_host(d.get("s"))
-	var fresh := day != Clock.day and d.has("j")
+	var fresh := day != Clock.tour and d.has("j")
 	if fresh:
-		Clock.day = day
+		Clock.tour = day
 	main.chantier.forget_undo(patch)
 	apply(patch)
 	if fresh:
@@ -1822,7 +1822,7 @@ func _arrive(d: Dictionary) -> void:
 	Clock.running = false
 	Ouvrages.skew = 0.0
 	Ouvrages.skew = Protocole.real(d.get("instant"), 0.0, 4.0e9, Ouvrages.now()) - Ouvrages.now()      # les chantiers suivent son horloge
-	Clock.day = Protocole.num(d.get("jour"), 1, 999999, 1)
+	Clock.tour = Protocole.num(d.get("jour"), 1, 999999, 1)
 	Clock.hour = Protocole.real(d.get("heure"), 0.0, 23.99, 9.0)
 	main.player.visible = true
 	main.player.avatar.apply_look(Jeu.state.look)

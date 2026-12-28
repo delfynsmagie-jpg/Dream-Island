@@ -154,7 +154,7 @@ func leave() -> void:
 	_free()
 	if main.travel.late:
 		main.travel.late = false
-		main._on_new_day(Clock.day)
+		main._on_new_day(Clock.tour)
 	if Salon.on():
 		main.share.open_island()
 	_busy = false
@@ -271,7 +271,7 @@ static func world_of() -> Dictionary:
 		w.poses[Monde.poser(w.poses, w, m[0], float(m[1]), float(m[2]), float(m[3]), int(m[4]))]["fixe"] = 1
 	w["reve"] = ID
 	w["nom"] = NOM
-	w["jour"] = Clock.day
+	w["jour"] = Clock.tour
 	refresh_sky(w)
 	return w
 

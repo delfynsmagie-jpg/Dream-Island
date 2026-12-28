@@ -582,7 +582,7 @@ func _trim(tr: Transform3D, k: float, balls: bool) -> void:
 func _firs() -> void:
 	## Les sapins les plus proches de la maison ont droit à leur guirlande.
 	var from := _center if _center != Vector2.INF else Main.START
-	var l: Array = Jeu.monde.arbres.keys().filter(func(id: String) -> bool: return Jeu.monde.arbres[id].t == "sapin" and Monde.taille_arbre(Jeu.monde.arbres[id], Clock.day) >= 1.0)
+	var l: Array = Jeu.monde.arbres.keys().filter(func(id: String) -> bool: return Jeu.monde.arbres[id].t == "sapin" and Monde.taille_arbre(Jeu.monde.arbres[id], Clock.tour) >= 1.0)
 	l.sort_custom(func(a: String, b: String) -> bool: return Vector2(Jeu.monde.arbres[a].x, Jeu.monde.arbres[a].z).distance_squared_to(from) < Vector2(Jeu.monde.arbres[b].x, Jeu.monde.arbres[b].z).distance_squared_to(from))
 	for id: String in l.slice(0, 10 if int(Settings.get_v("quality")) > 0 else 5):
 		var o: Dictionary = Jeu.monde.arbres[id]

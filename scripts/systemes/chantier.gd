@@ -614,7 +614,7 @@ func _place() -> void:
 			var s := 1.0
 			if ghost.has("id"):
 				var rec: Dictionary = Jeu.monde[list_of()][ghost.id]
-				s = float(rec.get("s", 1.0)) * (Monde.taille_arbre(rec, Clock.day) if ghost.genre == "arbre" else 1.0)
+				s = float(rec.get("s", 1.0)) * (Monde.taille_arbre(rec, Clock.tour) if ghost.genre == "arbre" else 1.0)
 			elif ghost.genre == "arbre":
 				s = 0.30
 			_node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3.ONE * s), Vector3(ghost.x, y, ghost.z))
@@ -786,7 +786,7 @@ func confirm() -> bool:
 			rec["b"] = ghost.item
 			rec["v"] = ghost.v
 			if fresh:
-				rec["j"] = Clock.day if not Jeu.loose() else 0
+				rec["j"] = Clock.tour if not Jeu.loose() else 0
 				if int(rec.j) > 0:
 					Ouvrages.begin(rec, Ouvrages.seconds_for(cost_of(ghost.item)))
 		"pont":
@@ -796,7 +796,7 @@ func confirm() -> bool:
 				Ouvrages.begin(rec, Ouvrages.seconds_for(Terrain.PONTS[ghost.item]))
 		"arbre":
 			if fresh:
-				rec = {"t": Db.items[ghost.item].arbre, "s": snappedf(randf_range(0.90, 1.08), 0.01), "j": Clock.day}
+				rec = {"t": Db.items[ghost.item].arbre, "s": snappedf(randf_range(0.90, 1.08), 0.01), "j": Clock.tour}
 		"fleur":
 			if fresh:
 				rec = {"t": Db.items[ghost.item].fleur, "c": int(Db.items[ghost.item].c)}

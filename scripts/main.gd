@@ -137,7 +137,7 @@ func _build() -> void:
 		t0 = Time.get_ticks_msec()
 	Settings.apply_viewport(get_viewport())
 	if Jeu.has_save:
-		Clock.day = int(Jeu.state.day)      # l'île se construit tout de suite au bon jour : « Solo » n'aura rien à refaire
+		Clock.tour = int(Jeu.state.day)      # l'île se construit tout de suite au bon jour : « Solo » n'aura rien à refaire
 		Clock.hour = float(Jeu.state.hour)
 	Souffle.start()
 	get_viewport().disable_3d = true
@@ -395,7 +395,7 @@ func load_island() -> void:
 	Souffle.stop()
 	get_viewport().disable_3d = false
 	_shown = Jeu.monde
-	_shown_day = Clock.day
+	_shown_day = Clock.tour
 
 
 func harbours_news(moved: int) -> void:
@@ -611,7 +611,7 @@ func _show_title() -> void:
 	player.visible = false
 	hud.set_visible_hud(false)
 	Clock.hour = 8.6
-	Clock.day = int(Jeu.state.day)
+	Clock.tour = int(Jeu.state.day)
 	day.apply(Clock.hour)
 	aubin.visible = true
 	aubin.force_near(Vector2(-12.9, 0.5), Vector2(0.45, 1.0))
@@ -667,7 +667,7 @@ func _resume() -> void:
 	if Jeu.flag("reveil_a_venir"):
 		# personnage créé pour rendre visite à un ami : son propre premier matin l'attend encore
 		Jeu.state.flags.erase("reveil_a_venir")
-		Clock.day = 1
+		Clock.tour = 1
 		Clock.hour = 7.0
 		await _enter_play(false)
 		await _wake_up()
@@ -691,7 +691,7 @@ func _visit_showcase() -> void:
 		Jeu.state.name = me[0]
 		Jeu.state.look = (me[1] as Dictionary).duplicate(true)
 	Vitrine.quiet_day()
-	Clock.day = int(Jeu.state.day)
+	Clock.tour = int(Jeu.state.day)
 	Clock.hour = float(Jeu.state.hour)
 	await _enter_play(false)
 	await _frames(2)
@@ -779,7 +779,7 @@ func _on_created(look: Dictionary) -> void:
 	Jeu.state.real_day = saved_settings_day
 	Jeu.state.world = Monde.nouveau(randi_range(1, 99999))
 	Jeu.state.songes = 100
-	Clock.day = 1
+	Clock.tour = 1
 	Clock.hour = 7.0
 	if _then != "":
 		Jeu.set_flag("reveil_a_venir")
@@ -810,8 +810,8 @@ func _enter_play(resume: bool) -> void:
 	player.avatar.apply_look(Jeu.state.look)
 	if resume:
 		Clock.hour = float(Jeu.state.hour)
-		Clock.day = int(Jeu.state.day)
-	if not (is_same(_shown, Jeu.monde) and _shown_day == Clock.day and share.role == "" and not Jeu.away()):
+		Clock.tour = int(Jeu.state.day)
+	if not (is_same(_shown, Jeu.monde) and _shown_day == Clock.tour and share.role == "" and not Jeu.away()):
 		await load_island()              # sinon, c'est l'île de l'écran titre : elle est déjà prête
 	aubin.visible = true
 	folk.place_all()
@@ -862,7 +862,7 @@ func host_from_title(which: String) -> void:
 		var nom: String = Jeu.state.name
 		Jeu.use_slot(which)
 		if not Jeu.has_save:
-			Clock.day = 1
+			Clock.tour = 1
 			Clock.hour = 8.0
 			Jeu.fresh(nom, look)
 			if which == "_creatif":
@@ -1195,7 +1195,7 @@ func _music_for(h: float) -> String:
 		return "musique_pluie"
 	# en journée, l'air de la saison et celui de l'île se relaient
 	var own: String = {"ete": "musique_ete", "automne": "musique_automne", "hiver": "musique_hiver"}.get(Saison.of(), "musique_jour")
-	return own if int(h / 1.8) % 2 == 0 else ("musique_jour" if own != "musique_jour" else "musique_ete" if Clock.day % 2 == 0 else "musique_jour")
+	return own if int(h / 1.8) % 2 == 0 else ("musique_jour" if own != "musique_jour" else "musique_ete" if Clock.today() % 2 == 0 else "musique_jour")
 
 
 func _update_ambience(now: bool) -> void:
@@ -1684,7 +1684,7 @@ func _drawing_of(i: Interactable) -> void:
 
 func _wish(i: Interactable) -> void:
 	## Un vœu par jour, contre une piécette : la bonne étoile veille quelques minutes.
-	if int(Jeu.state.records.get("voeu", -1)) == Clock.day:
+	if int(Jeu.state.records.get("voeu", -1)) == Clock.today():
 		_narrate(["Ton vœu de la journée est déjà en route. Ces choses-là prennent un peu de temps."])
 		return
 	_ask("L'eau brille au fond. Offrir une piécette et faire un vœu ?", [{"t": "Faire un vœu"}, {"t": "Pas maintenant"}], func(k: int) -> void:
@@ -1693,7 +1693,7 @@ func _wish(i: Interactable) -> void:
 		if not Jeu.spend(1):
 			_narrate(["Il te faut au moins une piécette. L'eau veut bien attendre."])
 			return
-		Jeu.state.records["voeu"] = Clock.day
+		Jeu.state.records["voeu"] = Clock.today()
 		Jeu.state.effets["bonne_etoile"] = Time.get_unix_time_from_system() + 600.0
 		Son.play("bouchon", -4.0)
 		fx.burst("etoile", i.pos + Vector3(0, 0.4, 0), 12)
@@ -2087,7 +2087,7 @@ func _sleep(until: float, i: Interactable) -> void:
 	await _wait(2.2)
 	voile.aim(Vector2(0.5, 0.5))
 	await voile.close(0.9)
-	var d := Clock.day
+	var d := Clock.tour
 	Clock.sleep_until(until)
 	Ventre.night()
 	if not Jeu.away():
@@ -2097,7 +2097,7 @@ func _sleep(until: float, i: Interactable) -> void:
 	folk.place_all()
 	meteo.refresh()
 	save()
-	await voile.say("Jour %d, %s" % [Clock.day, {"aube": "le soleil s'étire.", "matin": "le soleil s'étire.", "apres_midi": "l'île bâille un peu.", "soir": "les lampions s'allument.", "nuit": "les étoiles veillent."}[Clock.moment()]] if Clock.day != d else "Quelques heures plus tard…", 1.4)
+	await voile.say("Jour %d, %s" % [Clock.tour, {"aube": "le soleil s'étire.", "matin": "le soleil s'étire.", "apres_midi": "l'île bâille un peu.", "soir": "les lampions s'allument.", "nuit": "les étoiles veillent."}[Clock.moment()]] if Clock.tour != d else "Quelques heures plus tard…", 1.4)
 	await voile.open(0.9)
 	player.avatar.set_expression("content", 3.0)
 	player.stand_up(i.stand if not room.walk.blocked(i.stand, 0.16) else room.open_spot())

@@ -11,8 +11,8 @@ var _concert := false
 static func pay(songes: int) -> Array:
 	## Récompense d'une partie : les cinq premières de la journée rapportent des piécettes.
 	var r: Dictionary = Jeu.state.records
-	if int(r.get("jeux_jour", -1)) != Clock.day:
-		r["jeux_jour"] = Clock.day
+	if int(r.get("jeux_jour", -1)) != Clock.tour:
+		r["jeux_jour"] = Clock.tour
 		r["jeux_n"] = 0
 	r["jeux_n"] = int(r.jeux_n) + 1
 	var out := []

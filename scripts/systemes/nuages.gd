@@ -124,8 +124,8 @@ func on_map() -> Array:
 func _today() -> Dictionary:
 	## Ce qui a déjà été pris aujourd'hui, là-haut.
 	var s := store()
-	if int(s.jour) != Clock.day:
-		s.jour = Clock.day
+	if int(s.jour) != Clock.tour:
+		s.jour = Clock.tour
 		s.pris = []
 	return s
 
@@ -401,7 +401,7 @@ func _shake(i: Interactable) -> void:
 		main.hud.toast("Il refait son coton. Reviens demain", Style.icon("chrono"))
 		return
 	_take(id)
-	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.day])) % 5 < 2)
+	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.tour])) % 5 < 2)
 	for k in n:
 		main.pickups.let_fall("coton_nuage", t.position + Vector3(cos(k * 2.4) * 0.8, 2.2 * t.scale.y, sin(k * 2.4) * 0.8), t.position, main.player.global_position, k, n)
 	Jeu.stat("coton_ciel", n)
@@ -445,7 +445,7 @@ func _mine(i: Interactable) -> void:
 	main.player.avatar.hold_tool("")
 	_take(id)
 	_dim(id)
-	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.day])) % 3 == 0)
+	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.tour])) % 3 == 0)
 	for k in n:
 		main.pickups.let_fall("eclat_soleil", c.position + Vector3(0, 0.7, 0), c.position, main.player.global_position, k, n)
 	Jeu.stat("eclats_ciel", n)
@@ -485,7 +485,7 @@ func _drop(i: Interactable) -> void:
 func _threads_tonight() -> void:
 	## La nuit, les étoiles filantes laissent pendre des fils de lumière un peu partout.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("fils|%d|%d" % [int(Jeu.state.world.graine), Clock.day])
+	rng.seed = hash("fils|%d|%d" % [int(Jeu.state.world.graine), Clock.tour])
 	var spots: Array = [Vector2(6, 17), Vector2(-9, 4), Vector2(-31, 14), Vector2(-41, 9), Vector2(30, 16), Vector2(42, 12), Vector2(5, -31), Vector2(-6, -32), Vector2(9, -25), Vector2(4, 37), Vector2(-34, 20), Vector2(28, 8)]
 	for k in range(spots.size() - 1, 0, -1):
 		var j := rng.randi_range(0, k)
@@ -890,7 +890,7 @@ func _grow() -> void:
 	if id == "":
 		return
 	var o: Dictionary = Jeu.home.poses[id]
-	var want := clampi(Clock.day - since, 0, 2)
+	var want := clampi(Clock.tour - since, 0, 2)
 	if want <= AGES.find(o.i):
 		return
 	o.i = AGES[want]

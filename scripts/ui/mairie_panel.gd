@@ -75,7 +75,7 @@ func sheet(id: String) -> Dictionary:
 		var d: Array = POINTS[id]
 		return {"tex": Style.icon(d[1]), "teinte": Style.LAVANDE, "nom": d[0], "sous": "%d points sur %d" % [int(r.parts[id]), int(d[2])], "desc": d[3], "lignes": [[Style.icon("message"), "Conseil d'Aubin : %s" % r.conseil]]}
 	if id == "artifice":
-		var on: bool = int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day
+		var on: bool = int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today()
 		return {"tex": Style.icon("eclat"), "teinte": Style.CORAIL, "nom": "Feu d'artifice ce soir", "desc": "De 21 h à 23 h, au-dessus de la mer. Apporte une couverture.", "lignes": [[Style.icon("songe"), "%d piécettes" % Mairie.ARTIFICE, int(Jeu.state.songes) >= Mairie.ARTIFICE, Color("#f7b531")]],
 			"boutons": [["C'est prévu !" if on else "Allumer le ciel", Style.CORAIL, "eclat", func() -> void:
 				if Jeu.spend(Mairie.ARTIFICE):

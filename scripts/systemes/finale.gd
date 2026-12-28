@@ -597,7 +597,7 @@ static func credits() -> Array:
 		out.append_array([["vide", ""], ["petit", "À quatre pattes, ou à peu près"]])
 		for k in range(0, pets.size(), 3):
 			out.append(["texte", "     ".join(PackedStringArray(pets.slice(k, k + 3)))])
-	out.append_array([["vide", ""], ["petit", "En %d jours, tu as" % maxi(1, Clock.day)]])
+	out.append_array([["vide", ""], ["petit", "En %d jours, tu as" % maxi(1, Clock.tour)]])
 	for r: Array in [["steps", "marché %s", 1000.0], ["poissons", "pêché %d poissons", 1.0], ["insectes", "attrapé %d insectes", 1.0], ["recoltes", "récolté %d légumes", 1.0], ["fabriques", "fabriqué %d objets", 1.0], ["gifts", "offert %d cadeaux", 1.0], ["talks", "bavardé %d fois", 1.0], ["danses", "dansé %d fois", 1.0]]:
 		var v: int = n.call(r[0])
 		if r[0] == "steps":

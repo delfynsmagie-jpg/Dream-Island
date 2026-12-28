@@ -549,13 +549,13 @@ func load_world() -> void:
 	## Partie commencée avant les chapitres : ce qui est déjà fait se coche sans cérémonie, une seule fois.
 	if Jeu.away() or store().has("chapitres") or not Jeu.flag("rencontre_aubin"):
 		return
-	store()["chapitres"] = Clock.day
+	store()["chapitres"] = Clock.tour
 	for s: String in steps():
 		if ok(s) and not store().has(s):
-			store()[s] = Clock.day
+			store()[s] = Clock.tour
 	for k in CHAPITRES.size():
 		if chapter_done(k) == CHAPITRES[k][4].size():
-			store()["fin_" + String(CHAPITRES[k][0])] = Clock.day
+			store()["fin_" + String(CHAPITRES[k][0])] = Clock.tour
 
 
 func tick(delta: float) -> void:
@@ -566,7 +566,7 @@ func tick(delta: float) -> void:
 	if Jeu.away() and not Jeu.abroad() or Jeu.loose() or not Jeu.flag("rencontre_aubin"):
 		return
 	if not store().has("chapitres"):
-		store()["chapitres"] = Clock.day
+		store()["chapitres"] = Clock.tour
 	for s: String in steps():
 		if not store().has(s) and ok(s):
 			_done(s)
@@ -575,12 +575,12 @@ func tick(delta: float) -> void:
 
 func _done(s: String) -> void:
 	## Une étape de faite : récompense, puis la suite. Le chapitre fini, un cadeau rejoint la réserve.
-	store()[s] = Clock.day
+	store()[s] = Clock.tour
 	var k := chapter_of(s)
 	var c: Array = CHAPITRES[k]
 	var end: bool = chapter_done(k) >= c[4].size() and not store().has("fin_" + String(c[0]))
 	if end:
-		store()["fin_" + String(c[0])] = Clock.day
+		store()["fin_" + String(c[0])] = Clock.tour
 		Jeu.add_stock(c[3][0], int(c[3][1]))
 	Jeu.gain(Jeu.share(0.04, ECLATS) + (Jeu.share(0.05, ECLATS_FIN) if end else 0))
 	celebrate(s, end)

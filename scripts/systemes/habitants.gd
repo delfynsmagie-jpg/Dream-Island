@@ -347,7 +347,7 @@ func welcome() -> void:
 func _move_in(who: String, b: String) -> void:
 	var h: Dictionary = Jeu.state.habitants.get_or_add(who, {})
 	h["etat"] = "installe"
-	h["emmenage"] = Clock.day
+	h["emmenage"] = Clock.today()
 	Jeu.gain(30)
 	main.news.push("%s emménage !" % Db.habitants[who].nom, Style.icon("maison"), [[Style.icon("cle"), "%s : passe lui rendre visite" % Db.batiments[b].nom]], Style.CORAIL)
 	if who == "aubin":
@@ -432,7 +432,7 @@ func _guests(r: Interieur) -> void:
 	if not there.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|%s|clients" % [Clock.day, int(Clock.hour / 1.5), r.lieu])
+	rng.seed = hash("%d|%d|%s|clients" % [Clock.tour, int(Clock.hour / 1.5), r.lieu])
 	var free: Array = everyone().filter(func(w: String) -> bool:
 		return all.has(w) and state(w) == "installe" and not stays_in(w) and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin).chez == "" and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
 	for c: Array in r.plan.get("clients", []):
@@ -742,7 +742,7 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 				return {}
 			var b: String = shops[rng.randi_range(0, shops.size() - 1)]
 			if kind == "courses" and Commerce.SHOPS.has(b):
-				var goods := Commerce.stock(b, Clock.day, 10, Saison.of(), int(Jeu.home.graine)).filter(func(g: Dictionary) -> bool: return Db.items.has(g.id))
+				var goods := Commerce.stock(b, Clock.today(), 10, Saison.of(), int(Jeu.home.graine)).filter(func(g: Dictionary) -> bool: return Db.items.has(g.id))
 				if not goods.is_empty():
 					Esprit.remember(v.id, "courses", "", Db.item_name(goods[rng.randi_range(0, goods.size() - 1)].id).to_lower())
 			return _door_spot(v, b, [25, 45])
@@ -778,7 +778,7 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 			if p == Vector2.INF:
 				return {}
 			for k: String in dry.slice(0, 2):
-				Jeu.monde.champs[k]["e"] = Clock.day
+				Jeu.monde.champs[k]["e"] = Clock.tour
 				main.garden.refresh(k)
 			Esprit.remember(v.id, "aide")
 			return _spot_at(p, (c - p).normalized(), "water", "content", [9, 14], {"outil": "arrosoir"})

@@ -24,7 +24,7 @@ func sync() -> void:
 		var there := Quetes.built(b)
 		var st := Habitants.state(who) if Jeu.state.habitants.has(who) else ""
 		if there and st != "installe":
-			Jeu.state.habitants[who] = {"etat": "installe", "jour": Clock.day, "emmenage": Clock.day}
+			Jeu.state.habitants[who] = {"etat": "installe", "jour": Clock.today(), "emmenage": Clock.today()}
 			if who == "aubin":
 				continue
 			var v := main.folk._spawn(who)

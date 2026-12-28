@@ -40,7 +40,7 @@ func _setup() -> void:
 
 
 static func deliver(from: String, title: String, text: String, item := "", n := 1) -> void:
-	Jeu.state.courrier.push_front({"de": from, "jour": Clock.day, "titre": title, "texte": text, "objet": item, "n": n, "lu": false})
+	Jeu.state.courrier.push_front({"de": from, "jour": Clock.today(), "titre": title, "texte": text, "objet": item, "n": n, "lu": false})
 	# les plus vieilles lettres lues, sans cadeau en attente, laissent la place
 	var l: Array = Jeu.state.courrier
 	var k := l.size() - 1
@@ -115,11 +115,11 @@ func new_day() -> void:
 	for a: Dictionary in Jeu.state.get("reponses", []):
 		deliver(a.de, "Réponse", fill(a.texte))
 	Jeu.state["reponses"] = []
-	var fest := Fetes.of(Clock.day + 1)
+	var fest := Fetes.of(Clock.today() + 1)
 	if not fest.is_empty() and Jeu.level() >= 3:
 		var host: String = fest.hote if Habitants.state(fest.hote) == "installe" else "aubin"
-		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [Evenements.said(fest, fest.desc, Clock.day + 1), Evenements.said(fest, fest.regle, Clock.day + 1), int(fest.heures[0]), int(fest.heures[1])])
-	var b := Fetes.birthday(Clock.day + 1) if not Saison.real() else ""
+		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [Evenements.said(fest, fest.desc, Clock.today() + 1), Evenements.said(fest, fest.regle, Clock.today() + 1), int(fest.heures[0]), int(fest.heures[1])])
+	var b := Fetes.birthday(Clock.today() + 1) if not Saison.real() else ""
 	if b != "" and Habitants.state(b) == "installe":
 		deliver("ile", "Demain, c'est la fête de %s" % Db.habitants[b].nom, "Un petit mot, une petite attention : ce jour-là, tout compte double.\n\nLe bureau des fêtes")
 	if Fetes.my_birthday() and int(Jeu.state.records.get("mon_anniv", 0)) != int(Saison.date().year):

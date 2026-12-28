@@ -54,9 +54,9 @@ func obey(what: String, args: Array, from: int) -> bool:
 				main.news.push("%s a voté un projet" % who, Style.icon("marteau"), [[null, String(Mairie.PROJETS[s].nom)]], Style.MENTHE, 4.0)
 			return true
 		"artifice":
-			if int(Jeu.state.calendrier.get("artifice", -1)) == Clock.day:
+			if int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today():
 				return false
-			Jeu.state.calendrier["artifice"] = Clock.day
+			Jeu.state.calendrier["artifice"] = Clock.today()
 			main.hud.toast("Feu d'artifice ce soir, de 21 h à 23 h !", Style.icon("eclat"))
 			return true
 		"travaux":
@@ -82,7 +82,7 @@ func obey(what: String, args: Array, from: int) -> bool:
 			if not Residents.is_one(s) or not Citadins.is_one(s) or Residents.awaited() != "" or Residents.count() >= Residents.MAX or Jeu.state.habitants.get(s, {}).get("etat", "") != "":
 				return false
 			Residents.store()["attendu"] = s
-			Residents.store()["dit"] = Clock.day
+			Residents.store()["dit"] = Clock.today()
 			return true
 		"fete":
 			if not Db.evenements.has(s) or not main.events.here.is_empty():

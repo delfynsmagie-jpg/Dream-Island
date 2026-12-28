@@ -131,7 +131,7 @@ static func prepare() -> void:
 			var id := Monde.poser(room.poses, s.world, m[0], m[1], m[2], m[3], int(m[4]) if m.size() > 4 else 0, float(m[5]) if m.size() > 5 else (0.0 if top.is_empty() else float(top[1])))
 			if not top.is_empty():
 				room.poses[id]["s"] = top[0]
-	Clock.day = 3
+	Clock.tour = 3
 	Clock.hour = 10.0
 	s.day = 3
 	s.hour = 10.0

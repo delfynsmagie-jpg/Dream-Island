@@ -207,7 +207,7 @@ static func plot_of(k: String) -> Dictionary:
 static func damp(k: String) -> bool:
 	## La terre est-elle humide maintenant ? La pluie arrose tout, sauf sous la serre.
 	var p := plot_of(k)
-	return wet(rec(k), Clock.day, p) or Saison.raining() and not p.has("abri")
+	return wet(rec(k), Clock.tour, p) or Saison.raining() and not p.has("abri")
 
 
 static func thirsty(k: String) -> bool:
@@ -464,7 +464,7 @@ func act(i: Interactable) -> bool:
 
 func extras(i: Interactable) -> Array:
 	var out := []
-	if i.kind == "fleur" and Jeu.has_tool("arrosoir") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.RAMASSER and int(Jeu.monde.fleurs.get(i.data.slot, {}).get("e", -9)) != Clock.day and not Saison.raining():
+	if i.kind == "fleur" and Jeu.has_tool("arrosoir") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.RAMASSER and int(Jeu.monde.fleurs.get(i.data.slot, {}).get("e", -9)) != Clock.tour and not Saison.raining():
 		out.append(["arroser", "Arroser", "arrosoir"])
 	if i.kind != "champ" or Jeu.right() < Protocole.Droit.CONSTRUIRE:
 		return out
@@ -539,7 +539,7 @@ func _sow(cells: Array, seed_: String) -> void:
 		var r: Dictionary = store().get_or_add(k, {})
 		r["c"] = Db.items[seed_].culture
 		r["g"] = 0.0
-		r["j"] = Clock.day
+		r["j"] = Clock.tour
 		n += 1
 		main.fx.burst("terre", _acts[k].pos, 4)
 	refresh_all()
@@ -571,15 +571,15 @@ func _water(i: Interactable, at: Vector2) -> void:
 	var id: String = owner(i.data.k) if i.kind == "champ" else ""
 	for k: String in _acts:
 		if (owner(k) == id or pos_of(k).distance_to(at) < 1.6) and thirsty(k):
-			store()[k]["e"] = Clock.day
+			store()[k]["e"] = Clock.tour
 			refresh(k)
 			n += 1
 			if owner(k) == id:
 				main.fx.burst("eau", _acts[k].pos + Vector3(0, 0.4, 0), 2)
 	for f: String in Jeu.monde.fleurs:
 		var o: Dictionary = Jeu.monde.fleurs[f]
-		if Vector2(o.x, o.z).distance_to(at) < 1.6 and int(o.get("e", -9)) != Clock.day:
-			o["e"] = Clock.day
+		if Vector2(o.x, o.z).distance_to(at) < 1.6 and int(o.get("e", -9)) != Clock.tour:
+			o["e"] = Clock.tour
 			n += 1
 			main.fx.burst("eau", main.world.ground_pos(o.x, o.z) + Vector3(0, 0.35, 0), 2)
 	if n > 0:
@@ -640,7 +640,7 @@ func _harvest(i: Interactable, keys: Array) -> void:
 			continue
 		var cu: Dictionary = Db.cultures[r.c]
 		var id: String = r.c
-		var n := yield_of(r, Saison.of(), hash("%s|%d|%d" % [k, int(r.get("j", 0)), Clock.day]), Effets.on("main_verte"), plot_of(k))
+		var n := yield_of(r, Saison.of(), hash("%s|%d|%d" % [k, int(r.get("j", 0)), Clock.tour]), Effets.on("main_verte"), plot_of(k))
 		if cu.has("repousse"):
 			r["g"] = float(cu.jours) - float(cu.repousse)
 			r.erase("h")
@@ -667,7 +667,7 @@ func _harvest(i: Interactable, keys: Array) -> void:
 # --- la nuit --------------------------------------------------------------------------------------------------
 
 func new_day() -> void:
-	var y := Clock.day - 1
+	var y := Clock.tour - 1
 	var rained := false
 	for s in 3:
 		rained = rained or Saison.raining(y, s)
@@ -683,7 +683,7 @@ func new_day() -> void:
 			continue
 		var r: Dictionary = store()[k]
 		one_day(r, season, rained and not p.has("abri") or wet(r, y, p), p)
-		if stage(r) in [1, 2] and not r.has("h") and weed_tonight(k, Clock.day, int(Jeu.monde.graine), p, pos_of(k), guards):
+		if stage(r) in [1, 2] and not r.has("h") and weed_tonight(k, Clock.tour, int(Jeu.monde.graine), p, pos_of(k), guards):
 			r["h"] = 1
 	refresh_all()
 	var born := _cross_all(y, rained)

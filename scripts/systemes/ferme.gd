@@ -119,7 +119,7 @@ static func welcome(id: String, coat: int, name_: String) -> String:
 		return why
 	if price(s) > 0:
 		Jeu.spend(price(s))
-	store()["%s:%d" % [id, free_rank(id)]] = {"e": s, "c": clampi(coat, 0, fiche(s).robes.size() - 1), "n": name_.strip_edges(), "a": 0, "j": Clock.day, "p": WOOL if s == "mouton" else 1}
+	store()["%s:%d" % [id, free_rank(id)]] = {"e": s, "c": clampi(coat, 0, fiche(s).robes.size() - 1), "n": name_.strip_edges(), "a": 0, "j": Clock.tour, "p": WOOL if s == "mouton" else 1}
 	Jeu.stat("betes")
 	Jeu.stat("accueil_" + s)
 	Jeu.gain(Jeu.share(0.03, 12))
@@ -139,7 +139,7 @@ static func colors_of(r: Dictionary) -> Array:
 
 static func size_of(r: Dictionary) -> float:
 	if r.e == "poussin":
-		return 1.0 + 0.16 * clampi(Clock.day - int(r.get("b", Clock.day)), 0, CHICK_DAYS)
+		return 1.0 + 0.16 * clampi(Clock.tour - int(r.get("b", Clock.tour)), 0, CHICK_DAYS)
 	return 1.12 if r.e == "poule" else 1.22
 
 
@@ -148,7 +148,7 @@ static func fed(r: Dictionary, day: int) -> bool:
 
 
 static func hungry(id: String) -> Array:
-	return folk_of(id).filter(func(k: String) -> bool: return store()[k].e != "abeille" and not fed(store()[k], Clock.day))
+	return folk_of(id).filter(func(k: String) -> bool: return store()[k].e != "abeille" and not fed(store()[k], Clock.tour))
 
 
 static func meal_for(species: String) -> String:
@@ -173,7 +173,7 @@ static func feed(id: String) -> Dictionary:
 			if m == "" or not Jeu.use(m, 1):
 				break
 			out.objets[m] = int(out.objets.get(m, 0)) + 1
-		r["m"] = Clock.day
+		r["m"] = Clock.tour
 		r["a"] = int(r.get("a", 0)) + 1
 		out.n += 1
 	return out
@@ -246,7 +246,7 @@ static func hatch(id: String, r: RandomNumberGenerator) -> String:
 	var names: Array = fiche("poule").noms.filter(func(n: String) -> bool: return n not in taken)
 	var k := "%s:%d" % [id, free_rank(id)]
 	var coat := int(store()[hens[r.randi_range(0, hens.size() - 1)]].c) if r.randf() < 0.75 else r.randi_range(0, fiche("poule").robes.size() - 1)
-	store()[k] = {"e": "poussin", "c": coat, "n": names[r.randi_range(0, names.size() - 1)] if not names.is_empty() else "Piou", "a": 4, "j": Clock.day, "b": Clock.day, "p": 0}
+	store()[k] = {"e": "poussin", "c": coat, "n": names[r.randi_range(0, names.size() - 1)] if not names.is_empty() else "Piou", "a": 4, "j": Clock.tour, "b": Clock.tour, "p": 0}
 	Jeu.stat("poussins")
 	return k
 
@@ -319,7 +319,7 @@ func _swarm_in() -> void:
 		return
 	for id in homes("abeille"):
 		if folk_of(id).is_empty():
-			store()["%s:0" % id] = {"e": "abeille", "c": 0, "n": "Les abeilles", "a": 0, "j": Clock.day, "p": 0, "s": int(home_info(Jeu.monde.poses[id].i).place)}
+			store()["%s:0" % id] = {"e": "abeille", "c": 0, "n": "Les abeilles", "a": 0, "j": Clock.tour, "p": 0, "s": int(home_info(Jeu.monde.poses[id].i).place)}
 			refresh("%s:0" % id)
 
 
@@ -661,7 +661,7 @@ func _collect(id: String) -> void:
 	var gold := 0
 	var full := false
 	var r := RandomNumberGenerator.new()
-	r.seed = hash("%d|%d|%s|dore" % [int(Jeu.monde.graine), Clock.day, id])
+	r.seed = hash("%d|%d|%s|dore" % [int(Jeu.monde.graine), Clock.tour, id])
 	for k: String in folk_of(id):
 		var x: Dictionary = store()[k]
 		if x.e not in ["poule", "abeille"]:
@@ -759,9 +759,9 @@ func _approach(k: String) -> void:
 		main.player.avatar.play_action("pickup")
 		main.player.avatar.set_expression("content", 2.0)
 		await main._wait(0.42)
-		var fresh := int(r.get("k", -9)) != Clock.day
+		var fresh := int(r.get("k", -9)) != Clock.tour
 		var before := hearts(r)
-		r["k"] = Clock.day
+		r["k"] = Clock.tour
 		if fresh:
 			r["a"] = int(r.get("a", 0)) + 2
 		Jeu.stat("calins")
@@ -835,7 +835,7 @@ func new_day() -> void:
 			continue
 		var r: Dictionary = store()[k]
 		var was: String = r.e
-		grow(r, Clock.day, hash("%d|%d|%s|bete" % [int(Jeu.monde.graine), Clock.day, k]), flowers_near(Vector2(o.x, o.z)) if was == "abeille" else 0, Saison.of() == "hiver")
+		grow(r, Clock.tour, hash("%d|%d|%s|bete" % [int(Jeu.monde.graine), Clock.tour, k]), flowers_near(Vector2(o.x, o.z)) if was == "abeille" else 0, Saison.of() == "hiver")
 		if was == "poussin" and r.e == "poule" and Jeu.visite.is_empty():
 			main.hud.toast("%s est devenue une belle poule" % r.n, Style.icon("poule"))
 	for k: String in gone:
