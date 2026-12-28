@@ -388,6 +388,7 @@ func t_horloge() -> void:
 	Clock.shift += 0.2 * 3600.0
 	check("a 5 h, un nouveau jour", Clock.today() == AVRIL + 1 and Clock.weekday() == 2)
 	check("la semaine commence le lundi", Clock.week(AVRIL) == Clock.week(AVRIL + 6) and Clock.week(AVRIL + 7) == Clock.week(AVRIL) + 1)
+	Clock.hour = 5.2
 	check("tranche de nuit", Clock.is_between(5.0, 6.0) and not Clock.is_between(20.0, 5.0))
 	# le souffle de l'île
 	on_day(AVRIL, 10.2)

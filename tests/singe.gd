@@ -89,7 +89,7 @@ func _ready() -> void:
 			if was.length() > 3_000_000:
 				ko += 1
 				log_line("ECHEC PARTIE ENORME %d" % was.length())
-	log_line("SINGE graine %d : %d gestes en %.0f s de jeu, jour %d, niveau %d, %d piécettes, %d objets poses, partie de %d Ko" % [seed_, acts, t, Clock.day, Jeu.level(), int(Jeu.state.songes), Jeu.monde.poses.size(), JSON.stringify(Jeu.state).length() / 1024])
+	log_line("SINGE graine %d : %d gestes en %.0f s de jeu, tour %d, niveau %d, %d piécettes, %d objets poses, partie de %d Ko" % [seed_, acts, t, Clock.tour, Jeu.level(), int(Jeu.state.songes), Jeu.monde.poses.size(), JSON.stringify(Jeu.state).length() / 1024])
 	for k: String in _pressed:
 		if _pressed[k][0] == 0:
 			print("[bouton muet] %d fois : %s" % [_pressed[k][1], k])
@@ -136,8 +136,6 @@ func e_en_ville() -> void:
 	await e_direct()
 	Jeu.state.eclats = Jeu.threshold(14)
 	await _to_town([9.0, 14.0, 19.5, 22.0][rng.randi_range(0, 3)])
-	if rng.randf() < 0.5:
-		Clock.fixed = -1.0               # l'heure de la ville, qui avance
 
 
 func e_reprise() -> void:
@@ -317,13 +315,7 @@ func one() -> void:
 		if playing() and Clock.running and main.share.role != "ami":      # chez un ami, l'heure est la sienne
 			var h := rng.randf_range(0.5, 5.0)
 			say("le temps passe : %.1f h" % h)
-			var x := Clock.hour + h
-			while x >= 24.0:
-				x -= 24.0
-			if Clock.hour < 5.0 and x >= 5.0 or Clock.hour + h >= 29.0:
-				Clock.day += 1
-				Clock.new_day.emit()
-			Clock.hour = x
+			Clock.shift += h * 3600.0
 			await pause(0.3)
 	elif playing() and Jeu.visite.is_empty():
 		say("cadeau : songes, objets")

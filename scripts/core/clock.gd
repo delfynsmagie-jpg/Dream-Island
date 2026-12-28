@@ -18,6 +18,7 @@ var shared := false                  ## des amis sont là : rien n'attend
 var guided := false                  ## chez un ami : c'est son téléphone qui compte les tours
 var town := false                    ## dans la grande ville
 var shift := 0.0                     ## écart avec l'horloge du téléphone, en secondes : celui de l'hôte, ou celui d'un essai
+var base := 0.0                      ## pour les essais : une montre que l'on a réglée le reste en rentrant chez soi. Zéro dans le jeu
 
 ## l'heure qu'il est, de 0 à 24. Dans le jeu, personne ne la règle : l'écrire ne sert qu'aux essais, qui reculent ou avancent la montre.
 var hour: float:
@@ -50,6 +51,11 @@ func now() -> float:
 func today() -> int:
 	## Numéro du jour, compté depuis 1970. Il change à 5 h : à deux heures du matin, on est encore la veille au soir.
 	return floori((now() - MORNING * 3600.0) / 86400.0)
+
+
+func civil() -> int:
+	## Le jour écrit sur les calendriers : lui change à minuit, comme partout.
+	return floori(now() / 86400.0)
 
 
 func day_of(unix: int) -> int:
@@ -162,7 +168,7 @@ func follow(host: float) -> void:
 
 func home() -> void:
 	## De retour chez soi, à l'heure de son téléphone.
-	shift = 0.0
+	shift = base
 	_hour = fposmod(now() / 3600.0, 24.0)
 
 
@@ -171,3 +177,5 @@ func _wind(v: float) -> void:
 	var h := fposmod(v, 24.0)
 	shift += today() * 86400.0 + (MORNING + fposmod(h - MORNING, 24.0)) * 3600.0 - now()
 	_hour = h
+	if not guided and not town:
+		base = shift

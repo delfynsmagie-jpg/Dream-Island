@@ -86,12 +86,12 @@ static func color(w := "") -> Color:
 
 
 static func label(n := -1) -> String:
-	## La date, en petit : « 28 décembre ».
+	## La date, en petit : « 28 décembre ». Celle du jour change à minuit, comme sur tous les téléphones.
 	if n < 0 and Jeu.visite.has("date"):
 		return Jeu.visite.date
 	if n < 0 and Jeu.visite.has("saison"):
 		return NOMS[Jeu.visite.saison]
-	return words(n)
+	return words(n if n >= 0 else Clock.civil())
 
 
 static func words(n := -1) -> String:
@@ -107,7 +107,7 @@ static func when(n: int) -> String:
 
 static func ahead(n: int) -> String:
 	## Un jour à venir : « aujourd'hui », « demain », « samedi », puis « dimanche 10 janvier ».
-	var d := n - floori(Clock.now() / 86400.0)          # la date change à minuit, comme sur tous les calendriers
+	var d := n - Clock.civil()
 	if d <= 0:
 		return "aujourd'hui"
 	var day: String = JOURS[Clock.weekday(n) - 1]

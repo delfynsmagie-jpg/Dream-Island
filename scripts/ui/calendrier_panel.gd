@@ -6,7 +6,7 @@ const HAUT := 64.0                   ## le nom du mois et ses deux flèches
 const RANG := 30.0                   ## les initiales des jours
 const LOIN := 12                     ## mois que l'on peut feuilleter
 
-var sel := 0                         ## jour choisi : un numéro de Clock.today()
+var sel := 0                         ## jour choisi : un numéro de jour, comme ceux de Clock
 var month := 0                       ## mois affiché : année × 12 + rang du mois
 
 var _grid: Control
@@ -18,7 +18,7 @@ var _next: Bouton
 
 func _init() -> void:
 	super("Calendrier", Vector2(1280, 684))
-	sel = Clock.today()
+	sel = Clock.civil()
 	month = month_of(sel)
 
 
@@ -61,10 +61,10 @@ func _build() -> void:
 
 func turn(d: int) -> void:
 	## Change de mois. On ne revient pas en arrière : ce qui est passé reviendra.
-	var now := month_of(Clock.today())
+	var now := month_of(Clock.civil())
 	month = clampi(month + d, now, now + LOIN)
 	if d != 0:
-		sel = Clock.today() if month == now else first_of(month)
+		sel = Clock.civil() if month == now else first_of(month)
 	_prev.enabled = month > now
 	_next.enabled = month < now + LOIN
 	_grid.queue_redraw()
@@ -129,7 +129,7 @@ func _draw_grid() -> void:
 	_grid.draw_string(Style.F_TITRE, Vector2(0, 44), title, HORIZONTAL_ALIGNMENT_CENTER, w, 34, Style.NUIT)
 	for k in 7:
 		_grid.draw_string(Style.F_FORT, Vector2(k * w / 7.0, HAUT + 22.0), Saison.cap(String(Saison.JOURS[k]).left(3)), HORIZONTAL_ALIGNMENT_CENTER, w / 7.0, 19, Style.NUIT_DOUX)
-	var now := Clock.today()
+	var now := Clock.civil()
 	var a := first_of(month)
 	for n in range(a, a + length(month)):
 		var r := _cell(n)
@@ -172,7 +172,7 @@ func _fill() -> void:
 		_side.remove_child(c)
 		c.queue_free()
 	_line("%s %s" % [Saison.cap(Saison.JOURS[Clock.weekday(sel) - 1]), Saison.words(sel)], 30, Style.NUIT, Style.F_TITRE)
-	var d := sel - Clock.today()
+	var d := sel - Clock.civil()
 	_line("Aujourd'hui" if d == 0 else ("Demain" if d == 1 else ("Dans %d jours" % d if d > 0 else "C'est passé")), 21, Style.CORAIL, Style.F_FORT)
 	var l := events(sel)
 	for e: Array in l:
@@ -198,7 +198,7 @@ static func _birthdays() -> Array:
 		var a: Array = Db.habitants[id].anniversaire
 		for k in 2:
 			var n := first_of((y + k) * 12 + int(a[0]) - 1) + int(a[1]) - 1
-			if n >= Clock.today():
+			if n >= Clock.civil():
 				out.append([n, id])
 				break
 	out.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])

@@ -207,7 +207,7 @@ func _town(now: float) -> Dictionary:
 static func _real_feasts() -> Array:
 	## Noël, Halloween et Pâques : le calendrier du téléphone.
 	var out := []
-	var today := Clock.date()
+	var today := Clock.date(Clock.civil())
 	var on := Themes.now()
 	for id: String in Themes.TOUS:
 		var f: Dictionary = Themes.TOUS[id]

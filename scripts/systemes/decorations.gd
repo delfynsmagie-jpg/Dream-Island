@@ -130,7 +130,7 @@ func _greet() -> void:
 	## Une lettre et un petit cadeau, une seule fois par fête et par an.
 	if theme == "" or not Jeu.own() or Jeu.creative() or not Jeu.flag("rencontre_aubin") or Jeu.in_town():
 		return
-	var y := int(Time.get_date_dict_from_system().year)
+	var y := int(Clock.date(Clock.civil()).year)
 	var key := "fete_" + theme
 	if int(Jeu.state.records.get(key, 0)) == y:
 		return

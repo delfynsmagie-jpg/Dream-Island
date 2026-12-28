@@ -19,7 +19,7 @@ static func now() -> String:
 	## Fête en cours aujourd'hui, ou « ».
 	if force != "":
 		return "" if force == "aucun" else force
-	return on(Time.get_date_dict_from_system())
+	return on(Clock.date(Clock.civil()))
 
 
 static func on(d: Dictionary) -> String:
