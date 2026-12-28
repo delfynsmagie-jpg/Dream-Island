@@ -96,6 +96,21 @@ static func on_day(n: int, h := -1.0) -> void:
 	Clock.hour = h if h >= 0.0 else was
 
 
+static func free_hour(who: Array, from: float, wanted := 25.0) -> float:
+	## L'heure, à partir de celle-là, où tous ces voisins restent dehors le plus longtemps : chacun rentre faire une petite pause, à son tour.
+	var best := from
+	var most := -1.0
+	for k in 75:
+		var h := from + k / 60.0
+		var t := 0.0
+		while t < wanted and who.all(func(v: Voisin) -> bool: return v._slot_for(h + t / 60.0) == Voisin.Moment.DEHORS):
+			t += 0.5
+		if t > most:
+			most = t
+			best = h
+	return best
+
+
 static func feast_day(id: String) -> int:
 	## Le premier jour où revient cette fête.
 	var n := AVRIL
@@ -1781,6 +1796,8 @@ func e_sonnette() -> void:
 			break
 	await check("et l'on achete, meme a 23 h 30", main.panel is BoutiquePanel)
 	await shut()
+	await talk_through()                 # il dit au revoir
+	await wait(playing, 8.0)
 	await leave_shop()
 	# à quatre heures du matin, chacun est derrière son comptoir quand on sonne
 	var missing := []
@@ -2500,6 +2517,7 @@ func e_bavards() -> void:
 	await check("des villageois installes (%d)" % l.size(), l.size() >= 4)
 	var a: Voisin = l[0]
 	var b: Voisin = l[1]
+	_sky(quiet, "soleil", free_hour([a, b], 17.5))
 	var lane := free_lane(6.0)
 	for v: Voisin in [a, b]:
 		v.chez = ""
@@ -2568,7 +2586,7 @@ func e_bavards() -> void:
 	main._start_controls()
 	await pause(0.5)
 	# une balade en roulant
-	_sky(quiet, "soleil", 18.3)
+	_sky(quiet, "soleil", free_hour([a], 18.3))
 	a._come_out()
 	var stops := main.folk.tour(a, 3)
 	await check("une balade de %d etapes" % stops.size(), stops.size() >= 2)
@@ -2580,6 +2598,7 @@ func e_bavards() -> void:
 	var road := free_lane(16.0)
 	for k in 4:
 		var v: Voisin = l[k]
+		on_day(quiet, free_hour([v], 18.3))
 		v.chez = ""
 		v._appear()
 		v._leave_seat()

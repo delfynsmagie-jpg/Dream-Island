@@ -371,7 +371,7 @@ func _process(delta: float) -> void:
 		Mode.BUSY:
 			_timer -= delta
 			_activity_effects(delta)
-			if _slot_for(Clock.hour) != _slot or _timer <= 0.0:
+			if _slot_for(Clock.hour) != _slot and not _held() or _timer <= 0.0:
 				_stop_effects()
 				mode = Mode.CHOOSING
 		Mode.REACTING:
@@ -409,6 +409,11 @@ func _process(delta: float) -> void:
 	elif mode == Mode.TALKING:
 		rig.look_toward(_other() + Vector3(0, 0.85, 0))
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 7.0))
+
+
+func _held() -> bool:
+	## Quelque chose le retient encore un instant, même s'il est l'heure de partir.
+	return false
 
 
 func _walk(delta: float) -> void:

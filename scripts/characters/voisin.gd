@@ -238,6 +238,10 @@ func _is_seated() -> bool:
 	return not _seat.is_empty()
 
 
+func _held() -> bool:
+	return chief != null and chief.main.chats.busy(self)      # on finit sa phrase avant de rentrer chez soi
+
+
 func begin_talk() -> void:
 	rig.hold_tool("")
 	step_off()
