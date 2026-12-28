@@ -49,6 +49,9 @@ func _ready() -> void:
 			quality = int(a.trim_prefix("qualite="))
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
+		elif a == "palier=1":
+			get_tree().change_scene_to_file.call_deferred("res://tests/palier.tscn")
+			return
 	if OS.has_feature("essai"):
 		# version fabriquée pour l'émulateur : réglage léger, une partie des étapes à la fois (choisie dans un petit fichier)
 		var want := FileAccess.get_file_as_string("user://groupe.txt").strip_edges() if FileAccess.file_exists("user://groupe.txt") else "histoire"
@@ -59,6 +62,8 @@ func _ready() -> void:
 			get_tree().change_scene_to_file.call_deferred("res://tests/singe.tscn")
 			return
 		steps = GROUPS.get(want.get_slice(" ", 0), GROUPS.histoire)
+		if OS.has_feature("ios"):
+			steps = ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut"]      # l'iPhone virtuel dessine sans carte graphique
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Relais.apart = 9991                  # quoi qu'il arrive, un essai ne va pas dans la ville des vrais joueurs
@@ -71,7 +76,14 @@ func _ready() -> void:
 	_t0 = Time.get_ticks_msec()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
+	var seen := [""]
+	await wait(func() -> bool:
+		if main.stage != seen[0]:
+			seen[0] = main.stage             # si l'image tombe en panne pendant le chargement, on saura où
+			log_line("%.1f s : %s" % [(Time.get_ticks_msec() - _t0) / 1000.0, main.stage])
+		if OS.has_feature("ios"):
+			get_viewport().scaling_3d_scale = 0.25
+		return main.mode == Main.Mode.TITRE and main.voile.is_open(), 600.0)
 	log_line("GROUPE %s, dossier %s" % [GROUPS.find_key(steps) if steps != ALL else "tout", OS.get_user_data_dir()])
 	log_line("DEMARRAGE %d ms, construction %s" % [Time.get_ticks_msec() - _t0, main.build_ms])
 	for s in steps:
@@ -87,6 +99,12 @@ func _ready() -> void:
 
 func log_line(s: String) -> void:
 	print("[parcours] ", s)
+	if OS.has_feature("ios"):            # le Mac d'essai lit ce fichier : les mots du jeu n'arrivent pas jusqu'à lui autrement
+		var f := FileAccess.open("user://journal.txt", FileAccess.READ_WRITE if FileAccess.file_exists("user://journal.txt") else FileAccess.WRITE)
+		if f:
+			f.seek_end()
+			f.store_line(s)
+			f.close()
 
 
 static func on_day(n: int, h := -1.0) -> void:

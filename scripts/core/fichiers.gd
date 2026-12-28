@@ -18,6 +18,10 @@ static func save_as(name_: String, data: PackedByteArray, filter: String, done: 
 	if data.is_empty():
 		done.call("Impossible de lire ce fichier")
 		return
+	if Navigateur.on():
+		Navigateur.save_file(name_, data, filter.get_slice(";", 2))
+		done.call("")
+		return
 	if not ready_():
 		for d: String in [OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS), ProjectSettings.globalize_path("user://")]:
 			if d != "" and write(d.path_join(name_), data):
@@ -56,6 +60,9 @@ static func write(p: String, data: PackedByteArray) -> bool:
 
 static func open_one(filter: String, done: Callable) -> void:
 	## « done » reçoit le contenu du fichier choisi, vide si le joueur a renoncé.
+	if Navigateur.on():
+		Navigateur.open_file("Reprendre une copie", done)
+		return
 	if not ready_():
 		done.call(PackedByteArray())
 		return

@@ -1,0 +1,233 @@
+name: iPhone
+
+# Quand une version Android est sortie, fabrique la même pour iPhone, de deux façons :
+#  - le site : le jeu s'ouvre dans Safari, sans rien installer (GitHub Pages, à activer une fois par le propriétaire) ;
+#  - l'IPA : l'application, à installer avec un ordinateur (Sideloadly) ou, plus tard, par TestFlight.
+# Rien d'ici ne retarde ni ne bloque la version Android. Sur la branche « essai-iphone », un iPhone virtuel joue aux deux.
+on:
+  workflow_run:
+    workflows: ["APK Android"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [essai-iphone, essai-ipa]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: iphone-${{ github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_TEMPLATES: 4.7.2.stable
+
+jobs:
+  fabrique:
+    name: Site et projet iPhone
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Godot en cache
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/godot-iphone
+          key: godot-iphone-${{ env.GODOT_VERSION }}-1
+
+      - name: Télécharger Godot et ses modèles pour iPhone et navigateur
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-iphone/garde && cd ~/godot-iphone
+          BASE=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          curl -fsSLO $BASE/Godot_v${GODOT_VERSION}_export_templates.tpz
+          curl -fsSLO $BASE/SHA512-SUMS.txt
+          sha512sum -c --ignore-missing SHA512-SUMS.txt
+          unzip -q -j Godot_v${GODOT_VERSION}_export_templates.tpz 'templates/web_nothreads_*.zip' 'templates/ios.zip' 'templates/version.txt' -d garde
+          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          rm -f *.zip *.tpz
+
+      - name: Installer Godot
+        run: |
+          sudo install -m 755 ~/godot-iphone/Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/$GODOT_TEMPLATES
+          cp ~/godot-iphone/garde/* ~/.local/share/godot/export_templates/$GODOT_TEMPLATES/
+
+      - name: Numéro de version
+        id: version
+        run: |
+          V=$(grep -oP 'config/version="\K[^"]+' project.godot)
+          N=${{ github.event.workflow_run.run_number || github.run_number }}
+          echo "version=$V.$N" >> $GITHUB_OUTPUT
+          sed -i "s|^config/version=.*|config/version=\"$V.$N\"|" project.godot
+          # un iPhone veut trois nombres pour la version, et un seul pour la fabrication
+          sed -i "s|^application/short_version=\"\"|application/short_version=\"$V\"|; s|^application/version=\"\"|application/version=\"$N\"|" export_presets.cfg
+
+      - name: Importer
+        run: |
+          godot --headless --import > /dev/null 2>&1 || true
+          godot --headless --import 2>&1 | tail -2
+
+      - name: Le site
+        run: |
+          mkdir -p build/site
+          godot --headless --export-release "Navigateur" build/site/index.html 2>&1 | tail -2
+          python3 outils_web/ranger.py build/site "${{ steps.version.outputs.version }}"
+
+      - name: Le projet de l'application
+        run: |
+          mkdir -p build/ios
+          godot --headless --export-release "iPhone" build/ios/LivingLands.ipa 2>&1 | tail -4
+          test -s build/ios/LivingLands.pck && test -s build/ios/LivingLands.xcodeproj/project.pbxproj
+          tar -C build -cf build/ios.tar ios
+
+      - name: Les deux mêmes, qui jouent tout seuls
+        if: github.ref_name == 'essai-iphone'
+        run: |
+          mkdir -p build/essai build/ios_essai
+          sed -i 's|run/main_scene=.*|run/main_scene="res://tests/parcours.tscn"|' project.godot
+          sed -i '/name="Navigateur"/,$ s|exclude_filter="tests/\*, |exclude_filter="|; /name="Navigateur"/,$ s|include_filter="data/\*.json, data/\*.bin"|include_filter="data/*.json, data/*.bin, tests/*.json"|; /name="iPhone"/,$ s|custom_features=""|custom_features="essai"|' export_presets.cfg
+          godot --headless --export-debug "Navigateur" build/essai/index.html 2>&1 | tail -2
+          python3 outils_web/ranger.py build/essai essai
+          godot --headless --export-debug "iPhone" build/ios_essai/LivingLands.ipa 2>&1 | tail -2
+          tar -C build -cf build/ios_essai.tar ios_essai
+          tar -C build -cf build/sites.tar site essai
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: projet-iphone
+          path: build/ios.tar
+          retention-days: 5
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref_name == 'essai-iphone'
+        with:
+          name: essais-iphone
+          path: |
+            build/sites.tar
+            build/ios_essai.tar
+          retention-days: 3
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref_name == 'main'
+        with:
+          path: build/site
+
+  # Le site n'est mis en ligne que si le propriétaire a choisi « GitHub Actions » dans Settings, Pages, Source.
+  site:
+    name: Mettre le site en ligne
+    needs: fabrique
+    if: ${{ github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
+
+  # GitHub prête peu de Mac, et abandonne au bout d'un quart d'heure d'attente. On demande donc trois sortes de machines, l'une après l'autre.
+  mac:
+    name: Fabriquer l'IPA
+    needs: fabrique
+    outputs:
+      fait: ${{ steps.ipa.outputs.fait }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: ipa
+        uses: ./.github/actions/ipa
+        with:
+          version: ${{ needs.fabrique.outputs.version }}
+          jeton: ${{ github.token }}
+
+  mac_bis:
+    name: Fabriquer l'IPA (deuxième machine)
+    needs: [fabrique, mac]
+    if: ${{ always() && needs.fabrique.result == 'success' && needs.mac.outputs.fait != 'oui' }}
+    outputs:
+      fait: ${{ steps.ipa.outputs.fait }}
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: ipa
+        uses: ./.github/actions/ipa
+        with:
+          version: ${{ needs.fabrique.outputs.version }}
+          jeton: ${{ github.token }}
+
+  mac_ter:
+    name: Fabriquer l'IPA (troisième machine)
+    needs: [fabrique, mac, mac_bis]
+    if: ${{ always() && needs.fabrique.result == 'success' && needs.mac.outputs.fait != 'oui' && needs.mac_bis.outputs.fait != 'oui' }}
+    outputs:
+      fait: ${{ steps.ipa.outputs.fait }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: ipa
+        uses: ./.github/actions/ipa
+        with:
+          version: ${{ needs.fabrique.outputs.version }}
+          jeton: ${{ github.token }}
+
+  # Sur la branche d'essai : un iPhone virtuel joue à l'application, et le Safari d'un Mac joue au site. (Sur l'iPhone virtuel de GitHub,
+  # Safari ne sait rien afficher en trois dimensions, pas même un cube : c'est la carte graphique imitée qui tombe en panne.)
+  joue:
+    name: iPhone virtuel, ${{ matrix.quoi }}
+    needs: fabrique
+    if: ${{ github.ref_name == 'essai-iphone' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { quoi: app, mac: macos-15-intel }
+          - { quoi: site, mac: macos-26 }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: essais-iphone
+          path: recu
+
+      - name: Jouer
+        run: |
+          mkdir -p build && tar -C build -xf recu/sites.tar && tar -C build -xf recu/ios_essai.tar
+          if [ ${{ matrix.quoi }} = app ]; then bash outils_ios/simulateur.sh app build/ios_essai; else bash outils_ios/simulateur.sh site build/site build/essai; fi
+
+      - name: Ranger les résultats
+        if: always()
+        run: |
+          mkdir -p captures-iphone ../r && cp -r captures-iphone ../r/ && cd ../r
+          git init -q -b essai-iphone-resultats-${{ matrix.quoi }} && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "iPhone virtuel, ${{ matrix.quoi }}, ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essai-iphone-resultats-${{ matrix.quoi }}
