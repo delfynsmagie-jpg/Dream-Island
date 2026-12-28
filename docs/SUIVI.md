@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.14.1 (nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées). Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.15 (faim et soif, panneau des événements, course de rollers, lumière de minuit). Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -203,6 +203,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Falaises modelées en dents de scie, rives crénelées, cascades en lamelles | Refait dans la 0.14 (essais `t_relief`, `t_modeler`) |
 | Pointes de rocher devant la maison et rives pointues près d'un pont (capture du 28 décembre) | Corrigé dans la 0.14.1. Le pinceau ne pouvait pas toucher le sol collé à une maison ou à un pont : il y restait des bouts de falaise d'un ou deux points, que le nouveau dessin étirait en pics. `scripts/world/rabot.gd` les retire une fois par partie, puis à la fin de chaque geste ; le pinceau a maintenant le droit de ramener ces restes au niveau de la maison (essai `t_rabot` : 126 gestes au hasard, aucun pic, tout s'annule) |
 | Boules, étoile et guirlande suspendues dans le vide quand le grand sapin s'efface devant la caméra | Corrigé dans la 0.14.1 : elles s'effacent avec lui |
+| Murs, toits et guirlandes troués alors qu'ils ne cachaient pas le personnage | Corrigé dans la 0.15. Le jeu ouvrait tout ce qui passait près de la caméra ; il regarde maintenant le vrai volume du bâtiment (`Batiments.veiled()`, `data/volumes.json` fabriqué par `tools/art/volumes.py`) et n'ouvre que ce qui cache vraiment. Une guirlande ne s'ouvre qu'avec le mur ou le sapin qui la porte (essai `t_vue_degagee`) |
 | Zoom à deux doigts qui laissait la caméra trop près ou trop loin | Retiré en promenade dans la 0.14.1, à la demande du propriétaire |
 | En construction, le doigt pouvait prendre une lampe dont le haut passait derrière la caméra au lieu de l'objet touché | Corrigé dans la 0.14 (étape `demandes`) |
 | Le logo du courrier restait à l'ancienne place quand on déplaçait la boîte | Corrigé dans la 0.14 |
