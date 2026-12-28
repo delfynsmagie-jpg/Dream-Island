@@ -5476,8 +5476,7 @@ func e_minuit() -> void:
 	await check("la ou brillait la lumiere (%.1f m)" % main.player.pos2().distance_to(spot), main.player.pos2().distance_to(spot) < 6.0)
 	await pause(1.0)
 	await shot("retour_au_village")
-	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte", Clock.day == night + 1 and not m.shining())
-	Clock.day = night
+	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte (%s)" % Clock.label(), Clock.hour < 5.0 and Clock.day == night and not m.shining())
 	Clock.hour = 22.6
 	await pause(1.2)
 	await check("une seule visite par nuit", not m.shining() and not m.available())
