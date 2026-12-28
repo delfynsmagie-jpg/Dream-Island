@@ -2,6 +2,7 @@ extends Node
 ## Place le joueur et la caméra dans la vraie partie, puis photographie (contrôle visuel rapide).
 ## godot --path . res://tools/dev/regard.tscn -- dossier=/tmp/regard vues='[[x,z,yaw,pitch,dist,heure],…]' qualite=1
 ## Une vue de huit nombres place la caméra librement : [x, y, z, vers x, y, z, heure, angle].
+## Une vue qui commence par un nom se prend dedans : ["boutique", x, z, yaw, pitch].
 ## plus='[["chez_caramel", x, z, angle, couleur], …]' ajoute des bâtiments, persos='[["caramel", x, z, angle], …]' des habitants.
 
 
@@ -128,6 +129,19 @@ func _ready() -> void:
 			main._leave_room_now()
 			continue
 		var v: Array = views[i]
+		if v[0] is String:
+			Clock.hour = 12.8
+			main._enter_room_now(v[0])
+			main.player.teleport(Vector2(Interieur.ORIGIN.x + float(v[1]), Interieur.ORIGIN.z + float(v[2])), Vector2(0, 1))
+			main.cam.yaw = v[3]
+			main.cam.pitch = v[4]
+			main.cam.snap()
+			for k in 40:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/%02d.png" % [out, i])
+			main._leave_room_now()
+			continue
 		if v.size() >= 8:
 			Clock.hour = v[6]
 			Clock.fixed = v[6]

@@ -29,11 +29,10 @@ var theme := ""                      ## fête affichée en ce moment, « » le r
 var _root: Node3D
 var _lots := {}                      ## « modèle|carré » -> [modèle, [[place, couleur], …]]
 var _bulbs := {}                     ## carré -> [[place, teinte, phase], …]
-var _cables: Array = []              ## lignes à tendre : [points, bâtiment]
-var _bearer := 0                     ## bâtiment ou sapin que l'on habille en ce moment (0 : aucun)
-var _bearers: Array = []             ## dans l'ordre des numéros : l'identifiant du bâtiment, ou [place, taille] du sapin
-var _fades := PackedFloat32Array()   ## combien chacun est effacé, pour voir le joueur derrière
-var _holes := PackedFloat32Array()   ## s'ouvre-t-il aussi autour du regard ? (un mur que l'on longe, les feuilles d'un sapin)
+var _cables: Array = []              ## lignes à tendre : [points, sapin]
+var _bearer := 0                     ## sapin que l'on habille en ce moment (0 : aucun)
+var _bearers: Array = []             ## dans l'ordre des numéros : [place, taille] du sapin
+var _fades := PackedFloat32Array()   ## combien chacun s'est effacé, collé à la caméra
 var _glass: Array[ShaderMaterial] = []
 var _shapes: Array = []              ## obstacles souples, et leur place : [numéro, centre]
 var _taken: Array = []               ## places prises par ce qui n'arrête pas les pas
@@ -91,27 +90,19 @@ func _process(delta: float) -> void:
 		if main.mode == Main.Mode.JEU and not main.inside and not main.chantier.active and here() != theme:
 			_change()
 	if theme != "" and not main.inside and _root:
-		_see_through()
+		_follow_firs()
 		if theme == "halloween":
 			_haunt(delta)
 
 
-func _see_through() -> void:
-	## Un bâtiment qui s'efface pour montrer le joueur emporte sa guirlande et sa couronne ; un sapin, ses boules et son étoile.
+func _follow_firs() -> void:
+	## Un sapin collé à la caméra s'efface en entier : ses boules, sa guirlande et son étoile s'en vont avec lui.
 	var changed := false
 	var eye := main.cam.cam.global_position
 	for i in _bearers.size():
-		var f := 0.0
-		var o := 1.0
-		if _bearers[i] is Array:
-			f = IslandWorld.tree_fade(_bearers[i][0], _bearers[i][1], eye, main.player.global_position)
-		else:
-			var r: Dictionary = main.batiments.nodes.get(_bearers[i], {})
-			f = float(r.get("fade", 0.0))
-			o = float(r.get("masque", 0.0))
-		if absf(_fades[i + 1] - f) > 0.01 or absf(_holes[i + 1] - o) > 0.01:
+		var f := IslandWorld.tree_fade(_bearers[i][0], _bearers[i][1], eye, main.player.global_position)
+		if absf(_fades[i + 1] - f) > 0.01:
 			_fades[i + 1] = f
-			_holes[i + 1] = o
 			changed = true
 	if changed:
 		_tell_glass()
@@ -120,7 +111,6 @@ func _see_through() -> void:
 func _tell_glass() -> void:
 	for m in _glass:
 		m.set_shader_parameter("fond", _fades)
-		m.set_shader_parameter("perce", _holes)
 
 
 func _change() -> void:
@@ -208,9 +198,8 @@ static func model(n: String) -> Mesh:
 	return Modeles.mesh("fetes", n)
 
 
-func _material(open: bool) -> ShaderMaterial:
-	var key := "%s%s" % [theme, open]
-	if not _mats.has(key):
+func _material() -> ShaderMaterial:
+	if not _mats.has(theme):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/fete.gdshader")
 		var l := PackedColorArray()
@@ -220,9 +209,8 @@ func _material(open: bool) -> ShaderMaterial:
 		while l.size() < 12:
 			l.append(Color.WHITE)
 		m.set_shader_parameter("duo", l)
-		m.set_shader_parameter("passage", 1.0 if open else 0.0)
-		_mats[key] = m
-	return _mats[key]
+		_mats[theme] = m
+	return _mats[theme]
 
 
 func _cell(p: Vector3) -> Vector2i:
@@ -261,7 +249,7 @@ func _flush() -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		var h := mesh.get_aabb().size.y
-		mi.material_override = _material(h > 1.0)
+		mi.material_override = _material()
 		mi.layers = 1 | 2
 		mi.visibility_range_end = 34.0 + CELL * 0.5 if h < 0.5 else (60.0 if h < 1.3 else 90.0)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if h > 0.3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -293,12 +281,10 @@ func _flush() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = 62.0 if halo else 74.0
 			_root.add_child(mi)
-	_glass = [_material(false), _material(true), lit, glow]
+	_glass = [_material(), lit, glow]
 	_string()
 	_fades.clear()
 	_fades.resize(64)
-	_holes.clear()
-	_holes.resize(64)                    # accroché à rien qui s'efface, le fil passe devant le joueur sans se couper dans le vide
 	_tell_glass()
 
 
@@ -349,16 +335,7 @@ func _roofs() -> void:
 		for p: Array in ring:
 			line.append(tr * Vector3(p[0], p[1], p[2]))
 		line.append(line[0])
-		_bear(id)
 		_hang(line, 0.11, absi(hash(id)))
-	_bearer = 0
-
-
-func _bear(id: String) -> void:
-	## Ce qui suit est accroché à ce bâtiment, et s'effacera avec lui.
-	if not _bearers.has(id) and _bearers.size() < 63:
-		_bearers.append(id)
-	_bearer = _bearers.find(id) + 1
 
 
 func _hang(line: PackedVector3Array, sag: float, k0: int) -> void:
@@ -408,11 +385,9 @@ func _doors() -> void:
 		var tr := Transform3D(Basis(Vector3.UP, r.yaw), r.at)
 		var turn := atan2(float(d[3]), float(d[4]))
 		var out := Vector3(sin(turn), 0, cos(turn))
-		_bear(id)
 		_add("couronne_" + theme, tr * Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * 0.94), Vector3(d[0], 1.30, d[2]) + out * 0.03))
 		if theme == "halloween":
 			_add("toile", tr * Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * 0.8), Vector3(float(d[0]) - 0.66, 2.02, d[2]) + out * 0.05))
-		_bearer = 0
 		var s := Batiments.threshold_of(r.b)
 		for side: float in [-1.0, 1.0]:
 			var p := Batiments.local2(Vector2(r.at.x, r.at.z), r.yaw, s.x + side * 1.12, s.y - 0.30)
@@ -582,7 +557,7 @@ func _fir(g: Vector3, yaw: float) -> void:
 
 
 func _borne(g: Vector3, s: float) -> void:
-	## Ce que l'on accroche maintenant s'effacera avec ce sapin.
+	## Ce que l'on accroche maintenant s'effacera avec ce sapin, s'il colle à la caméra.
 	_bearer = 0
 	if _bearers.size() < 63:
 		_bearers.append([g, s])
@@ -692,7 +667,7 @@ func _creatures() -> void:
 			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = model("fantome")
-		var m := _material(false).duplicate() as ShaderMaterial
+		var m := _material().duplicate() as ShaderMaterial
 		m.set_shader_parameter("lueur", Color("#dfe8ff"))
 		m.set_shader_parameter("voile", 1.0)
 		mi.material_override = m
@@ -705,7 +680,7 @@ func _creatures() -> void:
 		mi.mesh = model("chauve_souris")
 		for s in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(s)
-			mi.set_surface_override_material(s, Modeles.wing_material() if src and src.resource_name == "aile" else _material(false))
+			mi.set_surface_override_material(s, Modeles.wing_material() if src and src.resource_name == "aile" else _material())
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.scale = Vector3.ONE * _rng.randf_range(0.9, 1.3)
 		mi.visibility_range_end = 60.0

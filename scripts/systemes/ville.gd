@@ -21,8 +21,6 @@ var _node: Node3D
 var _acts: Array[Interactable] = []
 var _busy := false
 var _t := 0.0
-var _hull: ShaderMaterial            ## coque du paquebot : elle s'efface quand elle cache le joueur
-var _veil := 0.0
 
 
 func _setup() -> void:
@@ -295,6 +293,7 @@ func clear() -> void:
 		main.inter.remove(i)
 	_acts.clear()
 	ship = null
+	main.batiments.others.clear()
 	wheel = null
 	cabins.clear()
 	if _node:
@@ -340,9 +339,7 @@ func _act(i: Interactable) -> Interactable:
 func _ship(base: Transform3D, gangway: Transform3D) -> void:
 	## Le paquebot à quai et sa passerelle.
 	var mat := Modeles.objet(TINTS)
-	mat.shader = preload("res://shaders/objet_traversant.gdshader")
-	_hull = mat
-	_veil = 0.0
+	main.batiments.others.assign([Batiments.solid("paquebot", base.origin, base.basis.get_euler().y)])      # la caméra reste du côté du quai
 	ship = Node3D.new()
 	ship.name = "Paquebot"
 	ship.transform = base
@@ -370,7 +367,7 @@ func _wheel() -> void:
 		return
 	var pts: Dictionary = Db.points.grande_roue
 	var root: Node3D = main.batiments.nodes[id].node
-	var mat: Material = Batiments.material("grande_roue", 0, false)
+	var mat: Material = Batiments.material("grande_roue", 0)
 	wheel = Node3D.new()
 	wheel.position = Vector3(pts.moyeu[0], pts.moyeu[1], pts.moyeu[2])
 	root.add_child(wheel)
@@ -378,7 +375,7 @@ func _wheel() -> void:
 	for k in 10:
 		var c := Node3D.new()
 		root.add_child(c)
-		_mesh("bat_grande_roue", "nacelle", Vector3.ZERO, Batiments.material("grande_roue", 0, false), c)
+		_mesh("bat_grande_roue", "nacelle", Vector3.ZERO, Batiments.material("grande_roue", 0), c)
 		cabins.append(c)
 	_turn(0.0)
 
@@ -447,14 +444,6 @@ func _process(delta: float) -> void:
 	if is_instance_valid(ship):
 		var base: Transform3D = ship.get_meta("base")
 		ship.transform = base.translated(Vector3(0, sin(_t * 0.7) * 0.045, 0)) * Transform3D(Basis.from_euler(Vector3(sin(_t * 0.55) * 0.008, 0, sin(_t * 0.43) * 0.005)), Vector3.ZERO)
-		# à quai, la caméra se retrouve derrière lui, parfois dedans : il s'efface, sauf la ligne d'eau
-		var eye := get_viewport().get_camera_3d()
-		var who := main.player.global_position
-		var hides := main.cam._shot.is_empty() and not main.inside and eye != null and who.distance_squared_to(base.origin) < 900.0
-		var veil := move_toward(_veil, Batiments.hides(base.origin + Vector3(0.4, -0.6, 0), Vector3(14.5, 6.6, 4.3), eye.global_position, who) if hides else 0.0, delta * 3.0)
-		if veil != _veil:
-			_veil = veil
-			_hull.set_shader_parameter("effacement", veil)
 	if wheel and not main.inside:
 		_turn(minf(delta, 0.1))
 	if here() and int(Jeu.visite.get("jour_ville", 0)) != Clock.town_day():

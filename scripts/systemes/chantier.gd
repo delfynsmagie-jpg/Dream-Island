@@ -489,7 +489,7 @@ func _dress() -> void:
 		"batiment":
 			var b: String = ghost.item
 			_node.mesh = Modeles.mesh("maison", "maison") if b == "maison" else Modeles.mesh("bat_" + b, b)
-			_node.material_override = Batiments.material(b, ghost.v, false)
+			_node.material_override = Batiments.material(b, ghost.v)
 			if b == "grotte":
 				var rock := MeshInstance3D.new()
 				rock.mesh = Modeles.mesh("bat_grotte", "grotte_roche")

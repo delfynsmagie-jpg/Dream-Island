@@ -609,15 +609,15 @@ func t_acces() -> void:
 	root.queue_free()
 
 
-func _world() -> Dictionary:
-	## Monte l'île complète, sans affichage ni interface.
+func _world(where := "") -> Dictionary:
+	## Monte l'île complète (ou la grande ville), sans affichage ni interface.
 	var root := Node3D.new()
 	add_child(root)
 	var day := DayCycle.new()
 	root.add_child(day)
 	var w := IslandWorld.new()
 	root.add_child(w)
-	w.build(IslandData.load_default(), day)
+	w.build(IslandData.load_default() if where == "" else IslandData.load_dream(where), day)
 	var wm := WalkMap.new()
 	wm.setup(w.data)
 	var it := Interactions.new()
@@ -628,7 +628,8 @@ func _world() -> Dictionary:
 	te.setup(w, wm, li)
 	var pl := Places.new()
 	w.add_child(pl)
-	pl.build(w, wm, it, li)
+	if where == "":
+		pl.build(w, wm, it, li)
 	var na := Nature.new()
 	w.add_child(na)
 	na.build(w, wm, it)
@@ -642,7 +643,7 @@ func _world() -> Dictionary:
 	na.load_world()
 	ba.load_world()
 	po.load_store(Jeu.monde.poses)
-	po.reserved = ba.reserved() + pl.keep_clear()
+	po.reserved = ba.reserved() + (pl.keep_clear() if where == "" else [])
 	return {"root": root, "world": w, "walk": wm, "inter": it, "lights": li, "terrain": te, "places": pl, "nature": na, "batiments": ba, "poses": po}
 
 
@@ -672,33 +673,115 @@ func _reach(wm: WalkMap, a: Vector2, b: Vector2, r: float) -> bool:
 
 
 func t_vue_degagee() -> void:
-	## Ce qui cache le joueur s'efface ; ce qui ne le cache pas reste entier.
-	var h := Vector3(-13.6, 0.6, -3.2)
+	## Rien ne s'ouvre pour montrer le joueur : derrière une maison, on est caché. La caméra, elle, passe au-dessus des toits.
 	var eye := func(who: Vector3, yaw: float, pitch: float, dist: float) -> Vector3:
 		return who + Vector3(0, 0.78, 0) + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist
-	var behind := h + Vector3(0, 0, -3.6)
-	check("maison effacee quand on passe derriere", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(behind, 0.0, 0.42, 7.6), behind) > 0.95)
-	var door := h + Vector3(0, 0, 3.6)
-	check("maison entiere quand on est devant", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(door, 0.0, 0.42, 7.6), door) == 0.0)
-	check("maison entiere quand on la longe", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(h + Vector3(3.4, 0, 0), PI * 0.5, 0.42, 7.6), h + Vector3(3.4, 0, 0)) == 0.0)
-	# le volume du vrai modèle : on n'ouvre un mur ou un toit que s'il cache un morceau du personnage
-	var seen := func(b: String, who: Vector3, yaw: float) -> bool: return Batiments.veiled(b, h, 0.0, eye.call(who, yaw, 0.42, 7.6), who)
-	for b: String in ["jardinerie", "maison", "mairie", "chez_caramel"]:
-		var half := Batiments.half_of(b)
-		check("%s : cachee de derriere" % b, seen.call(b, h + Vector3(0, 0, -half.y - 0.5), 0.0))
-		check("%s : visible devant la porte" % b, not seen.call(b, h + Vector3(0, 0, half.y + 1.0), 0.0))
-		check("%s : visible le long du mur" % b, not seen.call(b, h + Vector3(0.4, 0, -half.y - 0.8), PI * 0.5) and not seen.call(b, h + Vector3(-0.4, 0, half.y + 0.9), PI * 0.5))
-	var far := h + Vector3(14, 0, 6)
-	check("maison entiere vue de loin", Batiments.hides(h, Vector3(3.0, 3.6, 2.8), eye.call(far, 0.4, 0.42, 7.6), far) == 0.0)
+	for f: String in ["objet", "objet_lot", "dessin", "roche_dehors", "feuillage", "feuillage_loin"]:
+		var code := FileAccess.get_file_as_string("res://shaders/%s.gdshader" % f) + (FileAccess.get_file_as_string("res://shaders/%s.gdshaderinc" % f.trim_suffix("_loin")) if f != "dessin" and f != "roche_dehors" else "")
+		check("%s : aucun rond ne s'ouvre autour du joueur" % f, not code.contains("see_through") and (not code.contains("discard") or f == "objet_lot" and code.contains("#ifdef TRAVERSANT")))
+	# les volumes mesurés
+	var h := Vector3(-13.6, 0.6, -3.2)
+	for b: String in ["jardinerie", "maison", "mairie", "chez_caramel", "grotte", "imm_haut"]:
+		var s := Batiments.solid(b, h, 0.0)
+		check("%s : on sait ou il est" % b, not s.is_empty() and Batiments.holds(s, h + Vector3(0, 1.0, 0)) and not Batiments.holds(s, h + Vector3(0, 40, 0)) and not Batiments.holds(s, h + Vector3(9, 1, 0)))
+	check("la maison agrandie prend plus de place", float(Batiments.solid(Batiments.house_volume(2), h, 0.0).large) > float(Batiments.solid("maison", h, 0.0).large) + 0.5)
+	var roof := Batiments.solid("kiosque", h, 0.0)
+	check("sous le kiosque, on est dehors", not Batiments.holds(roof, h + Vector3(0, 1.2, 0)) and Batiments.holds(roof, h + Vector3(0, 3.0, 0)))
+	# un arbre reste entier devant le joueur ; collé à la caméra, il s'en va d'un bloc
 	var t := Node3D.new()
 	t.position = Vector3(5, 0, 5)
-	var hidden := Vector3(5, 0, 1.4)
-	check("arbre efface quand il cache le joueur", IslandWorld.tree_in_the_way(t, eye.call(hidden, 0.0, 0.42, 7.6), hidden))
+	var hidden := Vector3(5, 0, 3.0)
+	check("arbre entier quand on passe derriere", not IslandWorld.tree_in_the_way(t, eye.call(hidden, 0.0, 0.42, 7.6), hidden))
+	var far_ := Vector3(5, 0, -0.6)
+	check("arbre efface quand il colle a la camera", IslandWorld.tree_in_the_way(t, eye.call(far_, 0.0, 0.42, 7.6), far_))
 	var foot := Vector3(5, 0, 4.0)
 	check("arbre entier quand on est a son pied", not IslandWorld.tree_in_the_way(t, eye.call(foot, 0.0, 0.42, 7.6), foot))
-	var beside := Vector3(-1, 0, 5)
-	check("arbre entier quand il est a cote", not IslandWorld.tree_in_the_way(t, eye.call(beside, 0.0, 0.42, 7.6), beside))
 	t.free()
+
+
+func t_camera_toits() -> void:
+	## Au village comme en ville, à tous les angles : la caméra n'est jamais dans un bâtiment, et il y a du vide devant elle.
+	for place: String in ["village", "ville"]:
+		Jeu.visite = {}
+		if place == "ville":
+			Jeu.visite = Ville.world_of()
+		var W := _world("ville" if place == "ville" else "")
+		var bat: Batiments = W.batiments
+		var walk: WalkMap = W.walk
+		var rig := CameraRig.new()
+		add_child(rig)
+		var who := Node3D.new()
+		add_child(who)
+		rig.walk = walk
+		rig.target = who
+		rig.roofs = bat.along
+		rig.set_process(false)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4
+		var solids: Array = bat.nodes.values().filter(func(r: Dictionary) -> bool: return not r.get("masse", {}).is_empty())
+		check("%s : des batiments a survoler (%d)" % [place, solids.size()], solids.size() >= 8)
+		var tries := 0
+		var inside := 0
+		var wall := 0
+		var steep := 0.0
+		var spent := 0
+		while tries < 600 and not solids.is_empty():
+			var r: Dictionary = solids[rng.randi_range(0, solids.size() - 1)]
+			var p := Vector2(r.at.x, r.at.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.4, 11.0)
+			if walk.data.height(p.x, p.y) < 0.1 or walk.blocked(p, 0.2):
+				continue
+			tries += 1
+			who.position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+			rig.yaw = rng.randf() * TAU
+			rig.pitch = rng.randf_range(0.20, 0.80)
+			rig.dist = CameraRig.WALK
+			var t0 := Time.get_ticks_usec()
+			rig.snap()
+			spent += Time.get_ticks_usec() - t0
+			var e := rig.cam.global_position
+			var dir := (who.position + Vector3(0, 0.78, 0) - e).normalized()
+			steep += rig._lift
+			if solids.any(func(x: Dictionary) -> bool: return Batiments.holds(x.masse, e, 0.0, 0.1)):
+				inside += 1
+				var bad: Array = solids.filter(func(x: Dictionary) -> bool: return Batiments.holds(x.masse, e, 0.0, 0.1)).map(func(x: Dictionary) -> String: return "%s à %s, tour %.0f" % [x.b, (x.at as Vector3).snapped(Vector3.ONE * 0.1), rad_to_deg(x.yaw)])
+				print("  dedans : %s ; joueur %s, cap %.2f, angle %.2f, caméra %s, redressement %.2f, distance %.2f, sol sous elle %.1f" % [bad, who.position.snapped(Vector3.ONE * 0.1), rig.yaw, rig.pitch, e.snapped(Vector3.ONE * 0.1), rig._lift, rig._near, walk.height(e.x, e.z)])
+			elif solids.any(func(x: Dictionary) -> bool: return range(1, 7).any(func(k: int) -> bool: return Batiments.holds(x.masse, e + dir * k * 0.35))):
+				wall += 1
+		print("camera au-dessus des toits (%s) : dedans %d, le nez dessus %d sur %d ; redressement moyen %.2f ; %.2f ms par recherche" % [place, inside, wall, tries, steep / maxf(tries, 1), spent / maxf(tries, 1) / 1000.0])
+		check("%s : jamais dans un batiment (%d sur %d)" % [place, inside, tries], inside <= tries / 50)      # collé à la façade d'un grand immeuble, elle frôle un balcon
+		check("%s : jamais le nez dessus (%d sur %d)" % [place, wall, tries], wall <= tries / 25)
+		# une promenade derrière une rangée de maisons : la caméra monte et redescend sans à-coup, et ne tremble jamais
+		rig.yaw = 0.0
+		rig.pitch = 0.42
+		var line: Array = [Vector2(-12, 4.6), Vector2(4, 4.6)] if place == "village" else [Vector2(-29, 30.2), Vector2(-9, 30.2)]
+		who.position = Vector3(line[0].x, walk.height(line[0].x, line[0].y), line[0].y)
+		rig.snap()
+		var turns := 0
+		var way := 0.0
+		var last := rig._lift
+		var peak := rig._lift
+		var fast := 0.0
+		var x: float = line[0].x
+		while x < line[1].x:
+			x += 3.4 / 60.0
+			who.position = Vector3(x, walk.height(x, line[0].y), line[0].y)
+			rig._process(1.0 / 60.0)
+			var d := rig._lift - last
+			fast = maxf(fast, absf(d) * 60.0)
+			last = rig._lift
+			if signf(rig._lift - peak) != way and absf(rig._lift - peak) > 0.05:      # un vrai changement de sens
+				way = signf(rig._lift - peak)
+				turns += 1
+				peak = rig._lift
+			elif way != 0.0 and signf(rig._lift - peak) == way:
+				peak = rig._lift
+		print("  promenade (%s) : %d changements de sens sur %d m, au plus %.1f rad/s" % [place, turns, line[1].x - line[0].x, fast])
+		check("%s : la camera ne tremble pas (%d)" % [place, turns], turns <= 8 and fast < 2.7)
+		rig.queue_free()
+		who.queue_free()
+		W.root.queue_free()
+		Jeu.visite = {}
+		await get_tree().process_frame
 
 
 func t_camera_falaise() -> void:
@@ -750,8 +833,8 @@ func t_camera_falaise() -> void:
 	who.queue_free()
 
 
-func t_meubles_transparents() -> void:
-	## Un meuble qui bouche la vue laisse voir à travers ; tous les autres gardent la matière légère.
+func t_meubles_pleins() -> void:
+	## Un meuble reste plein, même devant le joueur. Seul celui qui touche l'objectif s'efface, et en entier.
 	var W := _world()
 	var poses: Poses = W.poses
 	var wm: WalkMap = W.walk
@@ -762,18 +845,17 @@ func t_meubles_transparents() -> void:
 	var who := Vector3(-6.0, wm.height(-6.0, 10.0), 10.0)
 	var eye := who + Vector3(0, 1.7, 7.4)
 	var statue: Lots.Lot = put.call("statue_etoile", Vector2(-6.0, 12.0))
-	var behind: Lots.Lot = put.call("puits", Vector2(-6.0, 7.4))
-	var beside: Lots.Lot = put.call("pergola", Vector2(-1.0, 11.0))
 	var low: Lots.Lot = put.call("banc", Vector2(-6.4, 13.4))
-	poses.lots.clear_view(eye, who)
-	check("grand meuble devant le joueur : on voit a travers", statue.tall and statue.node.material_override == statue.clear)
-	check("meuble derriere le joueur : plein", behind.tall and behind.node.material_override == behind.base)
-	check("meuble a cote : plein", beside.tall and beside.node.material_override == beside.base)
-	check("banc devant le joueur : plein", not low.tall and low.node.material_override == low.base)
-	poses.lots.clear_view(Vector3(-6.4, wm.height(-6.4, 13.4) + 0.9, 14.4), who)
-	check("banc colle a la camera : on voit a travers", low.node.material_override == low.clear)
-	poses.lots.clear_view(who + Vector3(0, 1.7, -9.0), who)
-	check("la camera a tourne : plein de nouveau", low.node.material_override == low.base and statue.node.material_override == statue.base)
+	var full := func(l: Lots.Lot) -> bool: return l.node.material_override == l.base
+	check("rien contre l'objectif", not poses.lots.clear_view(eye))
+	check("grand meuble devant le joueur : plein", full.call(statue))
+	check("banc devant le joueur : plein", full.call(low))
+	var at: Vector3 = low.list[-1].tr.origin
+	check("un banc contre l'objectif", poses.lots.clear_view(at + Vector3(0, 0.5, 0.7)))
+	check("il s'efface", low.node.material_override == low.own and low.own.get_shader_parameter("parti").w > 0.5)
+	check("lui seul, et pas ses voisins", (low.own.get_shader_parameter("parti") as Vector4).distance_to(Vector4(at.x, at.y, at.z, low.own.get_shader_parameter("parti").w)) < 0.001 and full.call(statue))
+	poses.lots.clear_view(eye)
+	check("la camera s'eloigne : plein de nouveau", full.call(low))
 	# une île très meublée : le calcul reste léger
 	for k in 700:
 		var id := "foule%d" % k
@@ -781,10 +863,10 @@ func t_meubles_transparents() -> void:
 		poses.put(id)
 	var t := Time.get_ticks_usec()
 	for k in 50:
-		poses.lots.clear_view(eye, who)
+		poses.lots.clear_view(eye)
 	var each := (Time.get_ticks_usec() - t) / 50000.0
-	print("vue degagee : %.2f ms avec 700 objets" % each)
-	check("vue degagee en moins de 2 ms avec 700 objets (%.2f)" % each, each < 2.0)
+	print("meubles contre l'objectif : %.2f ms avec 700 objets" % each)
+	check("recherche en moins de 2 ms avec 700 objets (%.2f)" % each, each < 2.0)
 	W.root.queue_free()
 	await get_tree().process_frame
 

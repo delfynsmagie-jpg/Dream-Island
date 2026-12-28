@@ -1,28 +1,24 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 #include "res://shaders/soft_light.gdshaderinc"
-#include "res://shaders/voir_joueur.gdshaderinc"
+#include "res://shaders/efface.gdshaderinc"
 // Decorations de fete, dessinees par lots. INSTANCE_CUSTOM.rgb = couleur de la zone 1, .a = numero du duo (zones 2 et 3)
-// + 16 x numero du batiment ou du sapin qui la porte (0 : aucun) : elle s'efface avec lui.
+// + 16 x numero du sapin qui la porte (0 : aucun) : elle s'efface avec lui.
 // UV2.x = zone, UV2.y = lumiere (toujours un peu allumee, beaucoup la nuit).
 global uniform float night;
 global uniform float neige;
 uniform vec4 duo[12] : source_color;
 uniform vec4 lueur : source_color = vec4(1.0, 0.80, 0.42, 1.0);
 uniform float lueur_jour = 0.45;
-uniform float passage = 0.0;        // 1 : une grande decoration s'ouvre quand elle cache le joueur
 uniform float voile = 0.0;          // 0 : pleine ; 1 : invisible (les fantomes vont et viennent)
 uniform float fond[64];
 varying vec3 wpos;
 varying float parti;
-uniform float perce[64];
-varying float ouvert;               // 1 : sur un mur ou un sapin qui s'ouvre autour du regard
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	int n = int(INSTANCE_CUSTOM.a + 0.5);
 	parti = fond[clamp(n / 16, 0, 63)];
-	ouvert = perce[clamp(n / 16, 0, 63)];
 	int k = int(UV2.x + 0.5);
 	if (k == 1) {
 		COLOR.rgb *= INSTANCE_CUSTOM.rgb;
@@ -32,11 +28,7 @@ void vertex() {
 }
 
 void fragment() {
-	float efface = max(smoothstep(2.0, 1.25, distance(wpos, CAMERA_POSITION_WORLD)) * 1.1, max(voile, parti) * 1.05);
-	if (passage > 0.5 || ouvert > 0.0) {
-		efface = max(efface, see_through_if(wpos, CAMERA_POSITION_WORLD, 1.0, max(passage, ouvert)));
-	}
-	if (!IN_SHADOW_PASS && efface > decoupe(wpos)) {
+	if (!IN_SHADOW_PASS && max(voile, parti) * 1.05 > decoupe(wpos)) {
 		discard;
 	}
 	float ao = COLOR.a;

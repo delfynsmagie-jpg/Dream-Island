@@ -8,9 +8,9 @@ class Lot:
 	var mm: MultiMesh
 	var list: Array[Exemplaire] = []
 	var base: Material                    ## matière habituelle
-	var clear: Material                   ## matière qui laisse voir à travers, si ce lot en a une
+	var clear: ShaderMaterial             ## la même matière, qui sait effacer un exemplaire ; un lot n'a la sienne que s'il en a besoin
+	var own: ShaderMaterial
 	var half := Vector3.ZERO              ## demi-taille du modèle
-	var tall := false                     ## assez grand pour cacher le joueur
 	var mid := Vector2.ZERO               ## centre de la dalle
 
 class Exemplaire:
@@ -21,6 +21,7 @@ class Exemplaire:
 	var hidden := false
 
 const HIDDEN := Vector3(0.0001, 0.0001, 0.0001)
+const LENS := 0.95                   ## plus près que cela de l'objectif, un objet s'efface, en entier
 
 var cell := 20.0
 var range_scale := 1.0
@@ -110,41 +111,52 @@ func show_one(e: Exemplaire, on: bool) -> void:
 		_write(e)
 
 
-func clear_view(eye: Vector3, who: Vector3) -> void:
-	## Un meuble collé à la caméra, ou un grand meuble entre elle et le joueur : son lot laisse voir à travers.
-	var to := who + Vector3(0, 0.62, 0) - eye
-	var len := maxf(to.length(), 0.03)
-	var dir := to / len
-	var far := len + 2.0
+func clear_view(eye: Vector3) -> bool:
+	## Un objet contre l'objectif remplirait l'image : il s'efface en entier. Tous les autres restent entiers, même devant le joueur.
+	## Renvoie vrai tant qu'il y en a un.
+	var any_ := false
 	for l: Lot in _lots.values():
 		if l.clear == null:
 			continue
-		var on := false
-		var r := l.half.length()
-		# ce que le meuble occupe dans le sens du regard : un mât est haut, pas profond
-		var deep := Vector2(l.half.x, l.half.z).length() * Vector2(dir.x, dir.z).length() + l.half.y * absf(dir.y)
-		if absf(l.mid.x - eye.x) > far + r + cell * 0.5 or absf(l.mid.y - eye.z) > far + r + cell * 0.5:
-			_wear(l, false)
-			continue
-		for e: Exemplaire in l.list:
-			var c := e.tr.origin - eye
-			if absf(c.x) > far + r or absf(c.z) > far + r:
-				continue
-			c.y += l.half.y
-			var along := c.dot(dir)
-			if c.length() < r + 2.1 or l.tall and along - deep < len - 0.75 and (c - dir * clampf(along, 0.0, len)).length() < r + 1.0:
-				on = true
-				break
-		_wear(l, on)
+		var near: Exemplaire = null
+		var part := 0.0
+		var r := l.half.length() + LENS
+		if absf(l.mid.x - eye.x) < r + cell * 0.5 and absf(l.mid.y - eye.z) < r + cell * 0.5:
+			for e: Exemplaire in l.list:
+				var c := eye - e.tr.origin
+				if e.hidden or absf(c.x) > r or absf(c.z) > r or c.y > l.half.y * 2.0 + LENS or c.y < -LENS:
+					continue
+				# de l'objectif à la boîte de l'objet, tournée comme lui
+				var q := (e.tr.basis.orthonormalized().inverse() * c - Vector3(0, l.half.y, 0)).abs() - l.half
+				var k := smoothstep(LENS, LENS * 0.35, q.max(Vector3.ZERO).length())
+				if k > part:
+					part = k
+					near = e
+		_wear(l, near, part)
+		any_ = any_ or near != null
+	return any_
 
 
-func clear_all(on: bool) -> void:
+func warm(on: bool) -> void:
+	## Au chargement : tout est dessiné une fois avec la matière qui s'efface, pour qu'elle soit prête le jour venu.
 	for l: Lot in _lots.values():
-		_wear(l, on and l.clear != null)
+		if l.clear != null:
+			l.node.material_override = l.clear if on else l.base
 
 
-func _wear(l: Lot, on: bool) -> void:
-	var m := l.clear if on else l.base
+func clear_none() -> void:
+	for l: Lot in _lots.values():
+		_wear(l, null, 0.0)
+
+
+func _wear(l: Lot, e: Exemplaire, part: float) -> void:
+	var m := l.base
+	if e != null:
+		if l.own == null:
+			l.own = l.clear.duplicate()
+		var o := e.tr.origin
+		l.own.set_shader_parameter("parti", Vector4(o.x, o.y, o.z, part))
+		m = l.own
 	if l.node.material_override != m:
 		l.node.material_override = m
 
