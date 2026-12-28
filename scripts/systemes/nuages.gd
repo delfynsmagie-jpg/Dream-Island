@@ -12,8 +12,8 @@ const FICHE := {
 	"arrivee": "Le train monte encore. Les nuages passent dessous, un par un.",
 	"butin": {"rivage_n": 0, "rivage": [["plume_aurore", 1]], "trouvailles_n": 13, "trouvailles": [["plume_aurore", 62], ["poussiere_etoile", 24], ["coton_nuage", 14]], "champignons_n": 0, "rochers": [["eclat_soleil", 1]]},
 }
-const FILS := 7                      ## fils de lumière, chaque nuit
-const GOUTTES := 4                   ## gouttes d'arc-en-ciel, chaque jour
+const FILS := 7                      ## fils de lumière, la nuit, à chaque tour
+const GOUTTES := 4                   ## gouttes d'arc-en-ciel, à chaque tour
 const SOLEILS := ["soleil_1", "soleil_2", "soleil_3"]
 const NOMS := {"soleil_1": "Grasse Matinée", "soleil_2": "Petit Goûter", "soleil_3": "Veilleuse"}
 const COTON := 6                     ## pour refaire l'oreiller de Grasse Matinée
@@ -122,7 +122,7 @@ func on_map() -> Array:
 
 
 func _today() -> Dictionary:
-	## Ce qui a déjà été pris aujourd'hui, là-haut.
+	## Ce qui a déjà été pris là-haut depuis le dernier tour.
 	var s := store()
 	if int(s.jour) != Clock.tour:
 		s.jour = Clock.tour
@@ -408,8 +408,19 @@ func _shake(i: Interactable) -> void:
 	Jeu.gain(1)
 
 
+func regrow() -> void:
+	## Un tour passe pendant que l'on est là-haut : le coton repousse, les cristaux grandissent, l'arc-en-ciel laisse d'autres gouttes.
+	if not is_instance_valid(decor):
+		return
+	for id: String in decor.crystals:
+		_dim(id)
+	_drops_today()
+	if not main.inside and main.mode == Main.Mode.JEU:
+		main.hud.toast("Les nuages se sont regarnis", Style.icon("nuage"))
+
+
 func _dim(id: String) -> void:
-	## Un cristal déjà cassé aujourd'hui est tout petit.
+	## Un cristal déjà cassé est tout petit, jusqu'au prochain tour.
 	var c: Node3D = decor.crystals[id]
 	var full := float(main.data.layout.rochers[int(id.substr(1))].s)
 	c.scale = Vector3.ONE * full * (0.42 if _taken(id) else 1.0)
@@ -455,11 +466,11 @@ func _mine(i: Interactable) -> void:
 
 
 func _drops_today() -> void:
-	## Là où l'arc-en-ciel touche terre, il laisse chaque jour quelques gouttes.
+	## Là où l'arc-en-ciel touche terre, il laisse quelques gouttes à chaque tour.
 	var c := Vector2(main.data.layout.lieux.cendre[0], main.data.layout.lieux.cendre[1])
 	for k in GOUTTES:
 		var id := "g%d" % k
-		if _taken(id):
+		if _taken(id) or _drops.has(id):
 			continue
 		var p := c + Vector2.from_angle(2.6 + k * 0.95) * (3.0 + 0.7 * (k % 2))
 		p = Vector2(main.walk.nearest_free(p))

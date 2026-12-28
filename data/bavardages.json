@@ -59,7 +59,7 @@
    "Regarde ma queue : c'est l'orage. Elle gronde quand on me chatouille.|content",
    "Ton île est chouette, et la Boutique au béret rouge, c'est la mienne. Par chance, je suis marchand !|surpris|surprise",
    "J'y vends des meubles, j'y achète tes trouvailles, et je raconte des blagues. Les blagues sont gratuites.|content|nod",
-   "Passe quand tu veux, de 8 h à 20 h. Prends ton temps. Mais pas trop.|content"
+   "Passe quand tu veux, de 8 h à 22 h. Prends ton temps. Mais pas trop.|content"
   ],
   "attente": [
    "Ma tente est très bien. Les courants d'air la trouvent formidable aussi.|content",
@@ -753,7 +753,7 @@
   ],
   "papotes": [
    [
-    "Un rocher, ça se frappe quatre fois par jour. Après, il boude.|content",
+    "Un rocher, ça se frappe quatre fois. Après, il boude une demi-heure.|content",
     "Avec de la chance, il y a du minerai dedans. Avec beaucoup de chance, un cristal.|content|nod"
    ],
    "On ne se perd jamais vraiment. On prend de l'avance sur la découverte.|content",

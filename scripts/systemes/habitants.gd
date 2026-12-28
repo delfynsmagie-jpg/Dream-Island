@@ -330,6 +330,10 @@ func dress() -> void:
 		all[w].rig.dress(Themes.look(Saison.of(), main.deco.theme))
 
 
+func renew(_quiet := false) -> void:
+	welcome()
+
+
 func new_date() -> void:
 	dress()
 	welcome()

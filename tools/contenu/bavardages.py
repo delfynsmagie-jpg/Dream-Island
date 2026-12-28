@@ -20,7 +20,7 @@ B["grisou"] = dict(
                 naime_pas=["{objet}… C'est une blague ? Elle est bonne, note.", "Ah. {objet}. Mes moustaches viennent de tomber."],
                 deja=["Deux cadeaux le même jour ? Tu prépares un mauvais coup, toi."]),
     dort=["Zzz… cinquante pour cent… de sardines…", "Zzz… c'est pas moi… c'est le hérisson…", "Zzz… rrrron…"],
-    rencontre=["Psst ! Par ici. Oui, toi, avec les cheveux.|content|wave", "Je m'appelle Grisou. Je suis tombé d'un nuage d'orage. J'ai rebondi deux fois.|rieur|clap", "Regarde ma queue : c'est l'orage. Elle gronde quand on me chatouille.|content", "Ton île est chouette, et la Boutique au béret rouge, c'est la mienne. Par chance, je suis marchand !|surpris|surprise", "J'y vends des meubles, j'y achète tes trouvailles, et je raconte des blagues. Les blagues sont gratuites.|content|nod", "Passe quand tu veux, de 8 h à 20 h. Prends ton temps. Mais pas trop.|content"],
+    rencontre=["Psst ! Par ici. Oui, toi, avec les cheveux.|content|wave", "Je m'appelle Grisou. Je suis tombé d'un nuage d'orage. J'ai rebondi deux fois.|rieur|clap", "Regarde ma queue : c'est l'orage. Elle gronde quand on me chatouille.|content", "Ton île est chouette, et la Boutique au béret rouge, c'est la mienne. Par chance, je suis marchand !|surpris|surprise", "J'y vends des meubles, j'y achète tes trouvailles, et je raconte des blagues. Les blagues sont gratuites.|content|nod", "Passe quand tu veux, de 8 h à 22 h. Prends ton temps. Mais pas trop.|content"],
     attente=["Ma tente est très bien. Les courants d'air la trouvent formidable aussi.|content", "Alors, cette boutique ? J'ai déjà le béret, il ne manque que les murs.|content|nod", "J'ai vendu trois cailloux à une mouette. Imagine avec un vrai comptoir !|rieur"],
     emmenage=["Ta-da ! Bienvenue dans MA boutique. Enfin, chez toi. Enfin, chez nous.|rieur|happy", "Je change de marchandises chaque matin. Et j'achète tout ce que tu trouves, même les histoires.|content|nod"],
     boutique=["Entre, entre ! Tout est à vendre, sauf moi. Moi, je suis en promotion.", "Regarde avec les yeux, achète avec les piécettes.", "Aujourd'hui, prix d'ami. Comme hier. Comme demain."],
@@ -130,7 +130,7 @@ B["kaki"] = dict(
     demande=["J'ai un chantier en tête. Tu peux me rapporter {objet} ?", "Il me manque {objet}. Je pourrais y aller, mais j'ai peur de partir trois semaines."],
     merci_demande=["Impeccable. Tu ferais une bonne cheffe de cordée, {nom}.", "Bon travail. Ça tient, c'est droit, c'est toi."],
     papotes=[
-        ["Un rocher, ça se frappe quatre fois par jour. Après, il boude.|content", "Avec de la chance, il y a du minerai dedans. Avec beaucoup de chance, un cristal.|content|nod"],
+        ["Un rocher, ça se frappe quatre fois. Après, il boude une demi-heure.|content", "Avec de la chance, il y a du minerai dedans. Avec beaucoup de chance, un cristal.|content|nod"],
         "On ne se perd jamais vraiment. On prend de l'avance sur la découverte.|content",
         ["J'ai une règle : ne jamais refuser un détour.|content", "C'est comme ça que je suis arrivée ici.|rieur"],
         "Si la terre est grattée quelque part, creuse. Il y a une histoire dessous.|content",

@@ -870,7 +870,7 @@
     "Oh ! Quelqu'un ! Bonjour ! BONJOUR !|rieur|happy",
     "Moi c'est Caramel ! Je suis né d'un lever de soleil. Il était pressé, moi aussi !|rieur|wave",
     "Je fais le tour des îles pour trouver la mienne. Celle-ci sent très, très bon.|content",
-    "Je campe ici deux jours. Viens me voir ! Souvent ! Tout le temps !|rieur|clap"
+    "Je campe ici quelques jours. Viens me voir ! Souvent ! Tout le temps !|rieur|clap"
    ],
    "attente": [
     "Ma tente est géniale ! J'ai une porte ! Elle s'ouvre des deux côtés !|rieur",
@@ -1028,7 +1028,7 @@
     "Bonjour. Praline. Avec un P, comme « précisément ».|content|nod",
     "Je suis née de la rosée. Goutte numéro quarante-deux.|content",
     "Je visite les îles selon une liste. La tienne était soulignée deux fois.|pensif",
-    "Je reste deux jours, montre en main. Le temps de vérifier si tout est à sa place.|content"
+    "Je reste trois jours, quatre au plus, montre en main. Le temps de vérifier si tout est à sa place.|content"
    ],
    "attente": [
     "J'ai orienté ma tente à dix heures dix. C'est l'angle le plus poli.|content",
@@ -1188,7 +1188,7 @@
     "Oh. Bonjour. Excuse-moi, je flottais.|reveur",
     "Je suis Nimbus. Avant, j'étais un petit nuage d'après-midi. Le vent m'a posée là.|content",
     "Je cherche une île où l'on peut faire la sieste sans que personne ne regarde sa montre.|reveur",
-    "Je reste deux jours. Un pour dormir, un pour me reposer.|content"
+    "Je reste trois jours. Un pour dormir, un pour me reposer, un pour bâiller.|content"
    ],
    "attente": [
     "La toile de ma tente ronfle quand il y a du vent. On s'entend bien.|content",
@@ -1354,7 +1354,7 @@
     "Ne bouge plus. Voilà. Avec la lumière derrière toi, c'était un vers.|reveur",
     "Sorbier. Je suis descendu d'une brume d'octobre, avec un encrier et peu de sens pratique.|content",
     "Je cherche l'endroit où finit mon poème. Il lui manque une île.|pensif",
-    "Je reste deux jours. C'est à peu près le temps qu'il faut pour un bon adjectif.|content|nod"
+    "Je reste quelques jours. C'est à peu près le temps qu'il faut pour un bon adjectif.|content|nod"
    ],
    "attente": [
     "Ma tente laisse entrer les étoiles. Je n'ai pas osé leur demander de payer.|reveur",
@@ -1519,7 +1519,7 @@
     "Qu'est-ce que tu regardes ? Un canard. Voilà. Tu as vu un canard.|neutre",
     "Colvert. Je suis tombé d'une éclaircie. Personne ne m'a demandé mon avis.|neutre",
     "On m'a dit que ton île était calme. Il y a des oiseaux qui chantent. Tu appelles ça calme ?|pensif",
-    "Je reste deux jours. Pas un de plus. Sauf si… Non. Deux.|neutre|nod"
+    "Je reste trois jours. Pas un de plus. Sauf si… Bon. Quatre.|neutre|nod"
    ],
    "attente": [
     "Ma tente grince. Je grince aussi. On se tient compagnie.|neutre",
@@ -1677,7 +1677,7 @@
     "Bonjour. Prends ton temps pour arriver. Voilà.|content",
     "Eucalypte. J'étais la fin d'une nuit d'été, ce moment où personne ne parle encore.|reveur",
     "Je voyage lentement. J'ai mis trois ans à venir de l'île d'à côté. La vue était bonne.|content",
-    "Je reste deux jours. Ne fais rien de spécial. C'est ça que je viens voir.|content|nod"
+    "Je reste quelques jours. Ne fais rien de spécial. C'est ça que je viens voir.|content|nod"
    ],
    "attente": [
     "Ma tente n'est pas fermée. Le vent est un invité poli.|content",
@@ -1837,7 +1837,7 @@
     "Halte. Laisse-moi te regarder. Hum. Du potentiel.|pensif",
     "Truffe. Je suis née d'un soir couleur bonbon. On en parle encore à l'horizon.|content|nod",
     "Mon nez me guide vers les beaux endroits. Il m'a amenée ici. Il a parfois de l'humour.|rieur",
-    "Je fais escale deux jours. Impressionne-moi. Sans te décoiffer.|content"
+    "Je fais escale quelques jours. Impressionne-moi. Sans te décoiffer.|content"
    ],
    "attente": [
     "Une tente. Moi, dans une tente. C'est presque de l'art.|pensif",
@@ -2152,7 +2152,7 @@
     "Oh, mais tu es tout maigre ! Bonjour, mon poussin !|surpris|wave",
     "Moi, c'est Biscotte. Je suis née un midi d'avril, à l'heure du repas. Ça ne s'invente pas.|rieur",
     "Je cherche une île où il y a du monde à nourrir. Tu connais du monde ?|content",
-    "Je reste deux jours. J'ai apporté de quoi tenir deux mois.|rieur|clap"
+    "Je reste quelques jours. J'ai apporté de quoi tenir deux mois.|rieur|clap"
    ],
    "attente": [
     "J'ai fait un potager devant ma tente. Un tout petit. Trois tomates et une voisine.|content",

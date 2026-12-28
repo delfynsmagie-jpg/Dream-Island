@@ -2857,6 +2857,8 @@ func _on_renewed(_tour: int, quiet: bool) -> void:
 	## L'île se renouvelle : toutes les demi-heures, et chaque fois que l'on dort (voir Clock).
 	if Jeu.away():
 		travel.late += 1                 # l'île de la maison attend le retour du joueur
+		if not quiet:
+			clouds.regrow()
 		return
 	if quiet:
 		garden.renew(true)               # un tour rattrapé : seules les plantes et les bêtes ont besoin de le vivre
