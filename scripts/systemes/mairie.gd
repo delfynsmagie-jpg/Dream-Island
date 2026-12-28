@@ -284,7 +284,7 @@ func tidy(what: String) -> void:
 	main.player.teleport(at, Vector2(0, 1))
 	main.cam.clear_shot(true)
 	main.cam.yaw = 0.0
-	main.cam.dist = CameraRig.WALK + 3.0
+	main.cam.dist = CameraRig.WALK
 	main.cam.snap()
 	main.folk.place_all()
 	main.chantier._undo.clear()          # on n'annule pas un geste d'avant le grand rangement

@@ -115,6 +115,7 @@ func load_world() -> void:
 	_straighten()
 	for key in Jeu.monde.eau:
 		data.water[_index(key)] = float(Jeu.monde.eau[key]) * 0.01 if int(Jeu.monde.eau[key]) > 0 else IslandData.SEC
+	_plane_all()
 	var wet: bool = not Jeu.monde.eau.is_empty()
 	var changed := {}
 	for list: Dictionary in [Jeu.monde.relief, Jeu.monde.eau]:
@@ -197,6 +198,92 @@ func _straighten() -> void:
 			w.relief.erase(key)
 		else:
 			w.relief[key] = cm
+
+
+func _plane_all() -> void:
+	## Une seule fois par partie : les pics et les bouts de falaise laissés par les anciennes versions s'en vont (voir Rabot).
+	var w := Jeu.monde
+	if int(w.get("net", 0)) >= 2 or data.id() != "":
+		return
+	w["net"] = 2
+	var near := {}
+	for list: Dictionary in [w.relief, w.eau]:
+		for key: String in list:
+			var k := _index(key)
+			for i in range(-3, 4):
+				for j in range(-3, 4):
+					near[k + j * data.n + i] = true
+	if near.is_empty():
+		return
+	var r := Rabot.clean(data, _water0, near, COTE, 26, _planted)
+	for k: int in r.sol:
+		set_height("%d,%d" % [k % data.n, k / data.n], roundi((float(r.sol[k]) - _base[k]) * 100.0))
+	for k: int in r.eau:
+		set_water("%d,%d" % [k % data.n, k / data.n], _water_note(k, r.eau[k]))
+
+
+func _water_note(k: int, lv: float) -> Variant:
+	## Ce que l'on écrit dans la partie pour ce niveau d'eau.
+	return null if absf(lv - _water0[k]) < 0.006 else (roundi(lv * 100.0) if lv > IslandData.SEC else 0)
+
+
+func _planted(k: int, wet: bool, to: float) -> bool:
+	## Ce point porte-t-il quelque chose ? On n'inonde pas ce que le joueur a installé, et le sol d'une maison ou d'un bout de pont
+	## ne bouge que pour revenir à la hauteur de la maison ou du pont.
+	var p := pos_of(Vector2i(k % data.n, k / data.n))
+	if wet and _busy_spot(p):
+		return true
+	var house := Batiments.at(p, 0.35)
+	if not house.is_empty():
+		return _leaves(k, to, data.height(house.x, house.z))
+	for id in Jeu.monde.ponts:
+		var o: Dictionary = Jeu.monde.ponts[id]
+		if p.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 0.9:
+			return _leaves(k, to, float(o.y) - 0.06)
+	return false
+
+
+func _leaves(k: int, to: float, level: float) -> bool:
+	## Passer à cette hauteur éloignerait-il ce point du niveau de la maison ou du pont d'à côté ?
+	return absf(to - level) > maxf(0.32, absf(data.heights[k] - level) - 0.40)
+
+
+func _busy_spot(p: Vector2) -> bool:
+	## Quelque chose est-il posé là ?
+	for list: String in ["poses", "arbres", "buissons", "rochers", "fleurs", "batiments", "ponts"]:
+		var reach := 1.0
+		if list == "batiments":
+			reach = 4.6
+		for id in Jeu.monde.get(list, {}):
+			var o: Dictionary = Jeu.monde[list][id]
+			if o.has("x") and absf(float(o.x) - p.x) < 9.0 and p.distance_to(Vector2(o.x, o.z)) < (reach if list != "ponts" else float(o.l) * 0.5 + 1.0):
+				return true
+	return false
+
+
+func plane(box: Rect2) -> Dictionary:
+	## À la fin d'un geste : rabote les alentours ; rend les anciennes valeurs, pour l'annulation.
+	var near := {}
+	var lo := node_at(box.position)
+	var hi := node_at(box.end)
+	for i in range(maxi(lo.x, 5), mini(hi.x, data.n - 6) + 1):
+		for j in range(maxi(lo.y, 5), mini(hi.y, data.n - 6) + 1):
+			var k := j * data.n + i
+			if absf(data.heights[k] - _base[k]) < 0.004 and absf(data.water[k] - _water0[k]) < 0.004:
+				continue
+			for a in range(-3, 4):
+				for b in range(-3, 4):
+					near[k + b * data.n + a] = true
+	if near.is_empty():
+		return {"relief": {}, "eau": {}}
+	var r := Rabot.clean(data, _water0, near, COTE, 12, _planted)
+	var next := {}
+	var wet := {}
+	for k: int in r.sol:
+		next[Vector2i(k % data.n, k / data.n)] = r.sol[k]
+	for k: int in r.eau:
+		wet[Vector2i(k % data.n, k / data.n)] = r.eau[k]
+	return _apply(next, wet)
 
 
 # --- repères ------------------------------------------------------------------------------------------
@@ -605,7 +692,7 @@ func _reground(c: Vector2i) -> void:
 	var close := mod
 	for o in SIDES:
 		var q := k + o.y * n + o.x
-		if data.water[q] > IslandData.SEC:
+		if data.water[q] > IslandData.SEC and absf(data.heights[k] - data.water[q]) < Relief.BERGE:      # pas de sable en haut d'une falaise
 			near = maxf(near, 0.92 if o.x == 0 or o.y == 0 else 0.78)
 		close = close or absf(data.heights[q] - _base[q]) > 0.004 or data.water[q] != _water0[q]
 	var wet := data.water[k] > IslandData.SEC
@@ -625,7 +712,8 @@ func _reground(c: Vector2i) -> void:
 	if close and not wet and near == 0.0 and c.x > 2 and c.y > 2 and c.x < n - 3 and c.y < n - 3:
 		# deuxième rang : le sable s'efface en douceur au lieu de suivre les carreaux de la grille
 		for o: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
-			if data.water[k + o.y * n + o.x] > IslandData.SEC:
+			var q := k + o.y * n + o.x
+			if data.water[q] > IslandData.SEC and absf(data.heights[k] - data.water[q]) < Relief.BERGE:
 				near = 0.40
 	_mask.set_pixelv(c, Color(1.0 if close else 0.0, 1.0 if wet else near, 1.0 if close and (wet or steep > 1.0 or moved or near > 0.0) else 0.0))
 
@@ -738,7 +826,7 @@ func cliff(a: Vector2, b: Vector2, level: int, radius: float, blocked := Callabl
 		var h := data.heights[k]
 		if absf(h - target) < 0.0065 and data.water[k] <= IslandData.SEC:
 			continue
-		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
+		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c), target if d <= 0.0 else INF)):
 			near.erase(c)
 			continue
 		if d <= 0.0:

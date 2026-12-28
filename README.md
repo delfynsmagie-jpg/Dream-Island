@@ -27,7 +27,7 @@ Dans la grande ville (niveau 15), pas de code : ceux qui prennent le paquebot ar
 |---|---|
 | Glisser à gauche | Marcher, puis courir |
 | Glisser à droite | Tourner la caméra |
-| Pincer | Zoomer |
+| Pincer, en construction ou en photo | Zoomer |
 | Toucher un objet ou un villageois | Y aller et agir |
 | Gros bouton rond | Cueillir, ramasser, parler, secouer, s'asseoir, entrer |
 

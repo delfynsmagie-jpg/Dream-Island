@@ -186,12 +186,18 @@ func _plant(node: Node3D, kind: String) -> void:
 
 
 static func tree_in_the_way(t: Node3D, eye: Vector3, who: Vector3) -> bool:
-	## Vrai quand cet arbre cache le joueur ou colle à la caméra (même calcul que dans le shader du feuillage).
-	var k := t.scale.y
-	var c := t.position + Vector3(0, 2.45 * k, 0)
+	## Vrai quand cet arbre cache le joueur ou colle à la caméra.
+	return tree_fade(t.position, t.scale.y, eye, who) > 0.5
+
+
+static func tree_fade(at: Vector3, k: float, eye: Vector3, who: Vector3) -> float:
+	## Combien cet arbre s'efface, de 0 à 1 : le même calcul que dans le shader du feuillage.
+	var c := at + Vector3(0, 2.45 * k, 0)
 	var to := who + Vector3(0, 0.7, 0) - eye
 	var d := c.distance_to(eye + to * clampf((c - eye).dot(to) / maxf(to.length_squared(), 0.001), 0.0, 1.0))
-	return (d < CROWN * k + 0.3 or c.distance_to(eye) < CROWN * k + 2.95) and Vector2(t.position.x - who.x, t.position.z - who.z).length() > 2.8
+	var hides := smoothstep(CROWN * k + 0.50, CROWN * k + 0.15, d)
+	var stuck := smoothstep(CROWN * k + 3.15, CROWN * k + 2.80, c.distance_to(eye))
+	return maxf(hides, stuck) * smoothstep(2.5, 3.1, Vector2(at.x - who.x, at.z - who.z).length())
 
 
 func build_grass(density: float) -> void:
