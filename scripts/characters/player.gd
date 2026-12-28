@@ -176,9 +176,24 @@ func ahead() -> Dictionary:
 		return {}
 	if glides():
 		var l := walk.leap(pos2(), dir, _roll)
-		if not l.is_empty():
+		if not l.is_empty() and _comes_back(l):
 			return l
-	return walk.plunge(pos2(), dir, can_swim)
+	var down := walk.plunge(pos2(), dir, can_swim)
+	return down if _comes_back(down) else {}
+
+
+const RETOUR := 26.0                 ## mètres à pied : au-delà, il faudrait « faire tout le tour »
+
+func _comes_back(l: Dictionary) -> bool:
+	## On ne saute pas là d'où l'on ne reviendrait pas. Au Monde des Nuages, le retour doit même être court : au pied des
+	## falaises, les rebords se perdent dans les nuages et l'on n'y retrouve plus son chemin.
+	if l.is_empty() or walk.data == null or walk.building:
+		return true
+	if walk.data.abyss():
+		var back := walk.way_back(l.p, pos2())
+		return l.has("eau") or back >= 0.0 and back < RETOUR
+	# ailleurs, seul le pied d'une falaise sans issue est interdit, et seulement à qui ne sait ni nager ni franchir l'eau
+	return not l.has("chute") or can_swim or glides() or l.has("eau") or walk.way_back(l.p, pos2()) >= 0.0
 
 
 func hovers() -> bool:

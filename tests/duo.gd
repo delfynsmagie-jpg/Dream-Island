@@ -307,6 +307,8 @@ func hote_base() -> void:
 	await until("roule_ami")
 	await check("on le voit sur sa trottinette (%s, %.1f m/s)" % [a.ride.id, a.speed], a.ride.id == "trottinette")
 	await shot("ami_trottinette")
+	# Aubin vient au milieu de la place : devant sa mairie, c'est la porte que l'on ouvrirait
+	main.folk.all.aubin.force_near(Vector2(main.walk.nearest_free(Vector2(-4.0, 5.0))), Vector2(0, 1))
 	flag("vu_roule")
 	# les habitants : il parle à Aubin
 	var who := await until("parle")
@@ -3695,6 +3697,7 @@ func hote_prive() -> void:
 
 func ami_prive() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Clock.hour = 17.0                    # deux téléphones ont la même heure : celle de Mika
 	Jeu.state.songes = 40
 	Jeu.save_game()
 	Jeu.has_save = true

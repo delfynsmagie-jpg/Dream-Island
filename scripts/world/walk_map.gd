@@ -24,6 +24,7 @@ var _avoided := {}                      ## cases écartées pour un moment : cas
 var _soft := PackedByteArray()          ## 1 si le sol est banal ici (herbe, sable, chemin), qu'il y ait ou non un objet dessus
 var building := false                   ## les chemins de l'île se calculent sur un autre cœur : aucun trajet en attendant
 var _turn := 0                          ## numéro du dernier calcul demandé : un calcul dépassé est jeté
+var _ways := {}                         ## retours déjà mesurés : case d'arrivée d'un saut -> [version, longueur, d'où l'on sautait]
 var _late: Array = []                   ## endroits retouchés pendant le calcul : [centre, rayon]
 
 
@@ -65,6 +66,7 @@ func clear_shapes() -> void:
 	_boxes.clear()
 	_hash.clear()
 	floors.clear()
+	_ways.clear()
 
 
 func _register(x: float, z: float, r: float, id: int) -> void:
@@ -257,15 +259,19 @@ func swimmable(x: float, z: float) -> bool:
 	## Assez d'eau pour nager ; en mer, on ne s'éloigne pas trop de la côte.
 	if data == null:
 		return false                     # dans une maison, il n'y a pas d'eau
-	if data.id() == Nuages.ID and data.level(x, z) <= IslandData.SEC:
+	if data.abyss() and data.level(x, z) <= IslandData.SEC:
 		return false                     # la mer de nuages ne porte personne
 	var lim := data.size * 0.5 - 3.0
 	return absf(x) < lim and absf(z) < lim and depth(x, z) > 0.30 and data.height(x, z) > SEA_FLOOR and calm(x, z)
 
 
 func _swim_ok(x: float, z: float) -> bool:
-	## Où peut aller un nageur : l'eau, le sol, et la berge en pente qui les sépare.
-	return ground_ok(x, z) or swimmable(x, z) or depth(x, z) > -0.75 and data.zone(x, z) in [IslandData.Zone.EAU, IslandData.Zone.BERGE] and calm(x, z)
+	## Où peut aller un nageur : l'eau, le sol, et la berge en pente qui les sépare. Dans les nuages, seul le lac a des berges : le reste est le vide.
+	if ground_ok(x, z) or swimmable(x, z):
+		return true
+	if data.abyss() and data.level(x, z) <= IslandData.SEC:
+		return false
+	return depth(x, z) > -0.75 and data.zone(x, z) in [IslandData.Zone.EAU, IslandData.Zone.BERGE] and calm(x, z)
 
 
 func swim(from: Vector2, motion: Vector2, r: float, wet: bool) -> Vector2:
@@ -533,6 +539,32 @@ func connected(a: Vector2, b: Vector2) -> bool:
 	if s.x > 9000 or e.x > 9000:
 		return false
 	return not _astar.get_id_path(_id(s.x, s.y), _id(e.x, e.y)).is_empty()
+
+
+func path_length(a: Vector2, b: Vector2) -> float:
+	## Longueur du chemin à pied, en mètres ; -1 s'il n'y en a pas.
+	var s := nearest_free(a)
+	var e := nearest_free(b)
+	if s.x > 9000 or e.x > 9000:
+		return -1.0
+	var pts := _astar.get_point_path(_id(s.x, s.y), _id(e.x, e.y))
+	if pts.is_empty():
+		return -1.0
+	var l := 0.0
+	for i in range(1, pts.size()):
+		l += pts[i - 1].distance_to(pts[i])
+	return l
+
+
+func way_back(from: Vector2, to: Vector2) -> float:
+	## Combien de mètres à pied pour revenir de l'endroit où l'on s'apprête à sauter ; -1 si l'on n'en revient pas.
+	## Mesuré une fois par endroit : on le demande à chaque instant, au bord d'une falaise.
+	var k := Vector2i(from.round())
+	var w: Array = _ways.get(k, [-1, 0.0, Vector2.INF])
+	if w[0] != version or to.distance_to(w[2]) > 3.0:
+		w = [version, path_length(from, to), to]
+		_ways[k] = w
+	return w[1]
 
 
 func _way_ok(a: Vector2, b: Vector2) -> bool:

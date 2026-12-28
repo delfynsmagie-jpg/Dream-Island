@@ -19,7 +19,7 @@ const GROUPS := {
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
-	"ciel": ["direct", "ciel", "soleils", "baleineau", "graine", "belle_nuit"],
+	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
@@ -5733,6 +5733,57 @@ func e_ciel() -> void:
 	await shot("ciel_pierre")
 	await shut()
 	await check("la pierre est lue", Guide.ok("pierre_ciel"))
+
+
+func e_vide() -> void:
+	## Là-haut, personne ne tombe dans le vide et personne ne reste coincé au pied d'une falaise.
+	if not Nuages.here():
+		return
+	await wait(playing, 6.0)
+	var pl := main.player
+	var suit := pl.can_swim
+	Clock.hour = 12.0
+	# avec la combinaison, on descendait jusque sous les nuages, près du magasin et du gros coussin
+	for way: Array in [[Vector2(-6.5, -5.0), Vector2(-1, -1)], [Vector2(16.0, 5.5), Vector2(1, 1)], [Vector2(17.0, 8.0), Vector2(0, -1)]]:
+		for on: bool in [true, false]:
+			var from := Vector2(main.walk.nearest_free(way[0]))
+			pl.can_swim = on
+			pl.teleport(from, (way[1] as Vector2).normalized())
+			await pause(0.3)
+			main.hud.stick = (way[1] as Vector2).normalized().rotated(main.cam.yaw)
+			await pause(2.2)
+			main.hud.stick = Vector2.ZERO
+			await pause(0.4)
+			var p := pl.pos2()
+			await check("on ne tombe pas du bord %s, %s combinaison (%s)" % [from, "avec" if on else "sans", p.snapped(Vector2(0.1, 0.1))], main.walk.ground_ok(p.x, p.y) and main.walk.connected(p, from))
+	await shot("ciel_bord")
+	pl.can_swim = suit
+	# au pied de la colline, il fallait faire tout le tour pour remonter : on n'y saute plus
+	for way: Array in [[Vector2(-13.0, -37.0), Vector2(-1, 0)], [Vector2(15.0, -38.5), Vector2(1, 0.4)]]:
+		pl.teleport(way[0], (way[1] as Vector2).normalized())
+		await pause(0.3)
+		var l := pl.ahead()
+		await check("pas de saut sans retour en %s" % way[0], l.is_empty() or main.walk.way_back(l.p, pl.pos2()) >= 0.0 and main.walk.way_back(l.p, pl.pos2()) < Player.RETOUR)
+	# le pont arc-en-ciel : du haut de la colline jusqu'à l'îlot de Cendre, puis retour
+	var top := Vector2(main.walk.nearest_free(Vector2(10.0, -36.0)))
+	var isle := Vector2(main.walk.nearest_free(Vector2(37.0, -32.0)))
+	pl.teleport(top, Vector2(1, 0))
+	pl.go_to(isle)
+	await wait(func(): return pl.pos2().x > 21.0, 12.0)
+	await shot("ciel_arc")
+	await check("l'arc-en-ciel mene chez Cendre", await wait(func(): return pl.pos2().distance_to(isle) < 1.2, 25.0))
+	pl.go_to(top)
+	await check("et on en revient", await wait(func(): return pl.pos2().distance_to(top) < 1.2, 25.0))
+	# et si quelqu'un tombait malgré tout, un petit nuage le remonterait
+	var sure := pl.pos2()
+	pl.stop_path()
+	pl.global_position = Vector3(-9.0, main.data.height(-9.0, -7.5), -7.5)
+	await wait(func(): return pl.locked, 4.0)
+	await pause(0.9)
+	await shot("ciel_nuage_secours")
+	await check("un petit nuage nous remonte", await wait(func(): return playing() and not pl.locked and pl.pos2().distance_to(sure) < 1.5, 8.0))
+	await pause(0.6)
+	await shot("ciel_remonte")
 
 
 func e_soleils() -> void:

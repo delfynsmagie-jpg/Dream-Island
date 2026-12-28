@@ -29,6 +29,9 @@ var _threads := {}                   ## numéro -> [nœud, interactable]
 var _drops := {}
 var _busy := false
 var _look := 0.0
+var _sure := Vector2.INF             ## dernier endroit sûr sous les pieds du joueur
+var _adrift := 0.0                   ## depuis combien de temps il n'a plus rien de sûr sous les pieds
+var _landed := false                 ## il vient de sauter : on vérifiera qu'il peut revenir
 var _back := false                   ## on vient d'arriver chez soi : voir si la graine a germé
 var _song := 0.0
 var _seen_gestures := {}
@@ -322,6 +325,9 @@ func load_world() -> void:
 
 func world_ready() -> void:
 	_look = 0.0
+	_adrift = 0.0
+	_landed = true
+	_sure = Vector2(main.data.layout.lieux.quai[0], main.data.layout.lieux.quai[1] + 1.9) if main.data.id() == ID else Vector2.INF
 	_seen_gestures.clear()
 	_back = main.data.id() == "" and not main.data.town()
 
@@ -358,6 +364,7 @@ func tick(delta: float) -> void:
 			for k: String in _threads.keys():
 				_lose(k)
 		_whereabouts()
+		_watch_over()
 	for k: String in _threads:
 		var n: Node3D = _threads[k][0]
 		n.position.y = float(n.get_meta("y")) + sin(Time.get_ticks_msec() * 0.0016 + n.position.x) * 0.10
@@ -367,6 +374,71 @@ func tick(delta: float) -> void:
 	if _song <= 0.0 and CielDecor.night() and decor.whale.position.distance_to(main.player.global_position) < 46.0:
 		_song = randf_range(16.0, 26.0)
 		Son.play("chant_baleine", -7.0, randf_range(0.94, 1.06))
+
+
+func _firm(p: Vector2) -> bool:
+	## Du solide sous les pieds, ou l'eau du lac. En marchant, on revient toujours par où l'on est venu ; après un saut, il faut un chemin.
+	var w := main.walk
+	if w.swimmable(p.x, p.y):
+		return true
+	return w.ground_ok(p.x, p.y) and (not _landed or w.way_back(p, _sure) >= 0.0)
+
+
+func _watch_over() -> void:
+	## Personne ne reste en bas. Les bords et les sauts sont déjà gardés ; si quelqu'un se retrouvait malgré tout dans le vide, ou
+	## sur un rebord sans issue, un petit nuage le remonterait là où il marchait l'instant d'avant.
+	var pl := main.player
+	if not pl.over.is_empty() or pl.pos2().distance_to(_sure) > 4.0:
+		_landed = true
+	if main.walk.building or _busy or main._busy or pl.locked or pl.aloft or pl.sitting or not pl.over.is_empty() or main.mode != Main.Mode.JEU:
+		_adrift = 0.0
+		return
+	if _firm(pl.pos2()):
+		_sure = pl.pos2()
+		_adrift = 0.0
+		_landed = false
+	else:
+		_adrift += 0.4
+		if _adrift > 0.7:
+			_adrift = 0.0
+			_lift()
+	for w: String in main.folk.all:
+		var v: Villager = main.folk.all[w]
+		if v.visible and not main.walk.ground_ok(v.global_position.x, v.global_position.z):
+			v.place_for_hour()
+
+
+func _lift() -> void:
+	## Le petit nuage qui remonte les étourdis.
+	var pl := main.player
+	main._busy = true
+	pl.locked = true
+	pl.stop_path()
+	var to := Vector2(main.walk.nearest_free(_sure)) if main.walk.blocked(_sure, 0.2) else _sure
+	var from := pl.global_position
+	var land := main.world.ground_pos(to.x, to.y)
+	land.y = main.walk.height(to.x, to.y)
+	var puff := decor.place("nuage_4", from - Vector3(0, 0.35, 0), 0.0, 0.05)
+	Son.play("rebond", -5.0, 1.2)
+	pl.avatar.set_expression("surpris", 2.5)
+	pl.avatar.play_action("jump")
+	var tw := main.create_tween()
+	tw.tween_property(puff, "scale", Vector3.ONE * 0.62, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float) -> void:
+		var k := smoothstep(0.0, 1.0, t)
+		var p := from.lerp(land, k) + Vector3(0, sin(k * PI) * 1.9, 0)
+		pl.global_position = p
+		puff.position = p - Vector3(0, 0.35, 0), 0.0, 1.0, 1.5)
+	tw.tween_property(puff, "scale", Vector3.ONE * 0.05, 0.3)
+	await tw.finished
+	puff.queue_free()
+	var back := pl.dir
+	pl.teleport(to, back)
+	pl.avatar.set_expression("content", 2.0)
+	main.fx.burst("etoile", land + Vector3(0, 0.4, 0), 10)
+	pl.locked = false
+	main._busy = false
+	main.hud.toast("Un petit nuage t'a remonté", Style.icon("nuage"))
 
 
 func _whereabouts() -> void:

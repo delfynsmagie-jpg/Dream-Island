@@ -11,6 +11,9 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Un vrai calendrier** : le mois en cours, une fête chaque dimanche, un rendez-vous le mardi, le mercredi, le vendredi et le samedi, un nouveau visiteur chaque mercredi et chaque samedi, et les anniversaires de tes voisins.
 - **Les quêtes du soir restent pour le soir.** En journée, le jeu te montre la suivante : rien ne te bloque.
 - **On pêche au bord du quai, face à l'eau.** Au milieu, le bouton ne s'affiche plus, et la ligne ne traverse plus les planches. Pareil sur les pontons et sur les ponts.
+- **Au Monde des Nuages, on ne tombe plus dans le vide et on ne reste plus coincé.** Tous les bords sont gardés, même avec la combinaison de plongée. On ne saute plus d'une falaise s'il faut faire tout le tour pour remonter. Et si jamais quelqu'un tombait quand même, un petit nuage le remonterait.
+- **Le pont arc-en-ciel part enfin du haut de la colline** : on va chez Cendre à pied, et on en revient.
+- Corrigé : devant un arbre, on parle au villageois au lieu de secouer l'arbre ; au comptoir, on parle au marchand et non au client d'à côté ; plus de panneaux blancs dans le ciel.
 - Ta partie est gardée, avec toutes ses dates. Aubin t'explique le changement dans une lettre.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
