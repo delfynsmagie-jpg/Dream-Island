@@ -57,7 +57,8 @@ func _next() -> void:
 	if d[1]:
 		var t := TextureRect.new()
 		t.texture = d[1]
-		t.modulate = d[3] if d[3] != Color.WHITE else Style.tint_of(d[1])
+		var own := Style.tint_of(d[1])     # un vrai objet garde ses couleurs ; seuls les pictogrammes se teintent
+		t.modulate = d[3] if d[3] != Color.WHITE and own != Color.WHITE else own
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(84, 84)

@@ -7,7 +7,8 @@ extends Node
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
-	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"]
+	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau",
+	"ventre", "panneau", "patins", "minuit"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -17,6 +18,7 @@ const GROUPS := {
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
+	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
@@ -5178,3 +5180,246 @@ func e_quetes_niveau() -> void:
 	await pause(1.0)
 	await shot("niveau_47")
 	await check("apres le niveau 30, l'aventure continue : %s" % Progres.title_of(47), Jeu.level() == 47)
+
+
+# --- la 0.15 : faim et soif, panneau, piste de rollers, lumière de minuit --------------------------------------------------------------
+
+func e_ventre() -> void:
+	## Les deux barres descendent, on mange, on boit à la fontaine ; le ventre vide, on marche moins vite.
+	await wait(playing, 8.0)
+	Settings.set_v("faim", true)
+	Clock.hour = 11.0
+	await check("les deux barres sont a l'ecran", main.hud.gauges.visible and main.hud.gauges.is_visible_in_tree())
+	Jeu.state.ventre = {"faim": 0.0, "soif": 0.0}
+	await pause(0.8)
+	await check("ventre vide : on marche moins vite (%.2f)" % main.player.pace, main.player.pace < 0.8)
+	await shot("ventre_vide")
+	for x: Array in [["pomme", 3], ["pain", 1], ["jus_orange", 1]]:
+		Jeu.add_item(x[0], x[1], true)
+	await press_node(main.hud.gauges)
+	await check("toucher les barres montre ce que l'on peut manger", await wait(func(): return main.panel is RepasPanel, 4.0))
+	await pause(0.6)
+	(main.panel as RepasPanel).choose("pomme")
+	await pause(0.4)
+	await shot("a_table")
+	await press_text("Manger")
+	await pause(1.2)
+	await check("la pomme nourrit (%.0f, %.0f)" % [Ventre.faim(), Ventre.soif()], Ventre.faim() > 8.0 and Ventre.soif() > 4.0 and Jeu.total("pomme") == 2)
+	if main.panel:
+		await press_icon("fermer")
+	await wait(playing, 6.0)
+	# à la fontaine de la place
+	var id := ""
+	for k: String in Jeu.monde.poses:
+		if Db.items[Jeu.monde.poses[k].i].get("action", "") == "boire":
+			id = k
+	await check("il y a une fontaine", id != "")
+	var o: Dictionary = Jeu.monde.poses[id]
+	main.player.teleport(main.walk.nearest_free(Vector2(o.x, o.z + 1.7)), Vector2(0, -1))
+	await check("a la fontaine, on peut boire", await wait(func(): return main.current != null and main.current.kind == "boire", 3.0))
+	var before := Ventre.soif()
+	await act()
+	await wait(func(): return Ventre.soif() > before + 20.0, 4.0)
+	await shot("a_la_fontaine")
+	await check("l'eau fraiche desaltere (%.0f -> %.0f)" % [before, Ventre.soif()], Ventre.soif() > before + 20.0)
+	await wait(playing, 5.0)
+	await pause(0.6)
+	await check("on marche de nouveau normalement", main.player.pace >= 0.99)
+	await check("les etapes du chapitre se cochent", await wait(func(): return Guide.store().has("manger") and Guide.store().has("boire"), 12.0))
+	Jeu.state.ventre = {"faim": 100.0, "soif": 100.0}
+
+
+func e_panneau() -> void:
+	## Le panneau et le portail se sont posés tout seuls ; le panneau s'ouvre, dit les heures, se déplace, et ne se range pas.
+	await wait(playing, 8.0)
+	Clock.hour = 10.0
+	var p := Affiche.spot_of("panneau_fetes")
+	await check("le panneau est la, pres de la mairie (%.0f m)" % p.distance_to(main.batiments.threshold("mairie")), p != Vector2.INF and p.distance_to(main.batiments.threshold("mairie")) < 30.0)
+	await check("le portail des rollers aussi", Affiche.spot_of("portail_rollers") != Vector2.INF)
+	await view(p + Vector2(0.2, 1.15), 0.0, 6.0, 0.3)
+	main.player.face_toward(Vector3(p.x, main.player.global_position.y, p.y))
+	await check("on peut le lire", await wait(func(): return main.current != null and main.current.kind == "evenements", 3.0))
+	await shot("panneau")
+	await act()
+	await check("il s'ouvre", await wait(func(): return main.panel is AffichePanel, 4.0))
+	await pause(0.7)
+	await shot("panneau_page")
+	var a: AffichePanel = main.panel
+	await check("dix rendez-vous au moins (%d)" % a._all.size(), a._all.size() >= 10 and a._all.has("minuit") and a._all.has("rollers") and a._all.has("vraie:noel"))
+	await check("la course est ouverte a 10 h", a._all.rollers.s[1])
+	a.choose("rollers")
+	await pause(0.4)
+	await press_text("Voir sur la carte")
+	await check("la carte montre la piste", await wait(func(): return main.panel is CartePanel and (main.panel as CartePanel).mark[0] == "Course de rollers", 5.0))
+	await pause(0.6)
+	await shot("panneau_carte")
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	# il se déplace, mais ne se range pas
+	var id := await _grab("panneau_fetes", 2.4)
+	await check("on le prend en main", id != "")
+	if id != "":
+		main.chantier.store_ghost()
+		await pause(0.5)
+		await check("il ne se range pas : tout le village s'en sert", Jeu.monde.poses.has(id))
+	await _out_of_build()
+	await check("une deuxieme visite n'en pose pas un autre", Jeu.monde.poses.values().filter(func(o: Dictionary) -> bool: return o.i == "panneau_fetes").size() == 1)
+
+
+func _out_of_build() -> void:
+	for k in 4:
+		if not main.chantier.active:
+			break
+		if not main.chantier.ghost.is_empty():
+			main.chantier.drop_ghost()
+			await pause(0.3)
+		await press_icon("valider")
+		await pause(0.8)
+	await wait(playing, 6.0)
+
+
+func e_patins() -> void:
+	## On passe le portail, on s'inscrit, on court, on monte sur le podium, on s'offre quelque chose, on ressort.
+	await wait(playing, 8.0)
+	Clock.hour = 15.0
+	Jeu.state.rollers.vu = true
+	var p := Affiche.spot_of("portail_rollers")
+	await view(p + Vector2(0.0, 1.5), 0.0, 7.0, 0.3)
+	await check("le portail propose d'entrer", await wait(func(): return main.current != null and main.current.kind == "portail", 3.0))
+	await shot("portail")
+	await act()
+	await check("de l'autre cote : la Piste Etincelle", await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 20.0))
+	await pause(0.8)
+	await shot("piste")
+	var host_: HabitantRig = (main.room as LieuSpecial).hosts.pirouette
+	var at := Vector2(host_.global_position.x, host_.global_position.z)
+	await go_near(at + Vector2(0, 1.7), 0.5, 30.0)
+	main.player.face_toward(host_.global_position)
+	await check("Pirouette est a son comptoir", await wait(func(): return main.current != null and main.current.kind == "hote", 3.0))
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await pause(0.6)
+	await shot("pirouette")
+	await talk_through(["M'inscrire"], 8)
+	await check("on est sur la grille", await wait(func(): return main.skates.race != null and main.skates.ui != null and main.voile.is_open(), 25.0))
+	await pause(0.5)
+	await shot("grille")
+	await check("partez !", await wait(func(): return main.skates.step == "course", 20.0))
+	var r := main.skates.race
+	r.help = true
+	await pause(3.0)
+	r.me.energy = 1.0
+	var pad: Manette = main.skates.ui.pad
+	await pause(0.2)                     # le bouton s'allume à l'image suivante
+	await tap(pad.get_global_transform() * pad.center("elan"))
+	await check("l'elan est parti (%.1f s)" % r.me.boost, r.me.boost > 1.5)
+	await pause(1.0)
+	await shot("course")
+	await check("on avance (%.0f m)" % r.me.s, r.me.s > 12.0)
+	# la suite de la course, sans attendre les trois tours
+	r.me.s = r._long * 3.0 - 26.0
+	r.me.lap = 2
+	for o: Dictionary in r.racers:
+		if not o.moi:
+			o.s = r.me.s - 5.0 - 3.0 * o.k
+			o.lap = 2
+	await check("la ligne d'arrivee", await wait(func(): return main.skates.step == "podium", 40.0))
+	await check("le classement s'affiche", await wait(func(): return main.panel is ArriveePanel, 20.0))
+	await pause(0.6)
+	await shot("classement")
+	var m := Rollers.mine()
+	await check("premier : %d points, une victoire" % int(m.pts), int(m.dernier) == 1 and int(m.victoires) == 1 and int(m.courses) == 1 and int(m.pts) >= 100)
+	await press_text("La boutique")
+	await check("la boutique de Rustine", await wait(func(): return main.panel is PointsPanel, 20.0))
+	await pause(0.6)
+	(main.panel as PointsPanel).choose("tenue:bandeau_piste")
+	await pause(0.4)
+	await shot("rustine")
+	var had := int(m.pts)
+	await press_text("Prendre")
+	await pause(0.5)
+	await check("un bandeau contre 40 points", "bandeau_piste" in Jeu.state.outfits and int(m.pts) == had - 40)
+	await press_icon("fermer")
+	await wait(playing, 6.0)
+	main._go_out()
+	await check("on ressort devant le portail (%.1f m)" % main.player.pos2().distance_to(p), await wait(func(): return not main.inside and playing(), 20.0) and main.player.pos2().distance_to(p) < 4.0)
+	await check("les etapes de la piste se cochent", await wait(func(): return ["voir_piste", "course_rollers", "tenue_piste"].all(func(x: String) -> bool: return Guide.store().has(x)), 20.0))
+
+
+func e_minuit() -> void:
+	## Minuit : la lumière, l'enlèvement, trois minutes d'ombres, l'échange, le retour au village.
+	await wait(playing, 8.0)
+	if main.inside:
+		main._go_out()
+		await wait(func(): return not main.inside and playing(), 15.0)
+	Clock.hour = 0.1
+	main.day.apply(0.1)
+	main.lights.night = main.day.night
+	var m := main.midnight
+	await check("la lumiere brille quelque part", await wait(m.shining, 8.0))
+	var spot := m.spot
+	await check("a un endroit ou l'on va a pied", not main.walk.find_path(main.batiments.threshold("mairie"), spot).is_empty())
+	await view(spot + Vector2(0.6, 7.0), 0.0, 8.0, 0.14)
+	await pause(0.8)
+	await shot("lumiere")
+	await check("le panneau et la carte la montrent", main.board.list().any(func(x: Dictionary) -> bool: return x.id == "minuit" and x.s[1] and x.lieu == spot) and m.mark()[1] == spot)
+	main.player.teleport(spot + Vector2(0, 2.4), Vector2(0, -1))
+	await go_near(spot, 0.5, 12.0)
+	await check("on se fait aspirer", await wait(func(): return m.step == "monte" or main.inside, 6.0))
+	await pause(0.7)
+	await shot("aspire")
+	await check("dans la grande cage", await wait(func(): return main.inside and main.room is GrandeCage and main.box.is_open(), 40.0))
+	await pause(0.8)
+	await shot("zouf")
+	await talk_through(["Je suis prêt"], 8)
+	await check("trois, deux, un", await wait(func(): return m.game != null and m.game.running, 20.0))
+	var g := m.game
+	await wait(func(): return g.foes.any(func(f: Dictionary) -> bool: return f.born > 1.0), 10.0)
+	var star: Vector2 = m.ui.pad.get_global_transform() * m.ui.pad.center("tir")
+	touch(star, true)
+	await check("le doigt sur l'etoile : les ombres eclatent", await wait(func(): return g.kills >= 3, 25.0))
+	await shot("combat")
+	g.charge = 1.0
+	touch(star, false)
+	await pause(0.2)
+	await tap(m.ui.pad.get_global_transform() * m.ui.pad.center("nova"))
+	await check("l'etoile geante part", g.charge < 0.9)
+	await pause(0.3)
+	await shot("etoile_geante")
+	# sans cœurs, on s'assoit un instant et l'on repart : on ne perd jamais
+	g._safe = 0.0
+	g.hearts = 1
+	g._wound(g.me() + Vector2(1, 0), true)
+	await check("un petit etourdissement", g.down > 0.0 and g.hearts == 0)
+	await check("et l'on repart avec trois coeurs", await wait(func(): return g.hearts >= 3 and g.down <= 0.0, 12.0))
+	Settings.set_v("easy", true)
+	g.time = 133.0
+	g._next = 8
+	await check("le Roi des Ombres arrive", await wait(func(): return g.foes.any(func(f: Dictionary) -> bool: return f.kind == "roi"), 8.0))
+	await pause(3.0)
+	await shot("roi")
+	g.time = 176.0
+	await check("trois minutes, et c'est fini", await wait(func(): return Minuit.mine().parties == 1 and playing(), 30.0))
+	touch(star, false)
+	Settings.set_v("easy", false)
+	var pts := int(Minuit.mine().pts)
+	await check("%d points a echanger, on est toujours dans la cage" % pts, pts > 0 and main.room is GrandeCage)
+	var purse := int(Jeu.state.songes)
+	var o := Vector2(Interieur.ORIGIN.x + GrandeCage.MACHINE.x, Interieur.ORIGIN.z + GrandeCage.MACHINE.z)
+	main.player.teleport(o + Vector2(0, 1.7), Vector2(0, -1))
+	await check("la machine", await wait(func(): return main.current != null and main.current.kind == "machine", 3.0))
+	await shot("machine")
+	await act()
+	await wait(func(): return main.box.is_open(), 5.0)
+	await talk_through(["Échanger"], 6)
+	await check("%d piecettes, et retour au village" % pts, await wait(func(): return not main.inside and playing(), 40.0) and int(Jeu.state.songes) >= purse + pts)
+	await check("la ou brillait la lumiere (%.1f m)" % main.player.pos2().distance_to(spot), main.player.pos2().distance_to(spot) < 6.0)
+	await pause(1.0)
+	await shot("retour_au_village")
+	await check("une seule visite par nuit", not m.shining() and not m.available())
+	await check("les etapes de la nuit se cochent", await wait(func(): return Guide.store().has("lumiere") and Guide.store().has("echange"), 20.0))
+	Clock.day += 1
+	await check("la nuit suivante, elle revient ailleurs", await wait(m.shining, 8.0) and m.spot.distance_to(spot) > 1.0)
+	Clock.hour = 9.0
+	await check("au matin, elle s'eteint", await wait(func(): return not m.shining(), 6.0))
+	main.day.apply(9.0)
