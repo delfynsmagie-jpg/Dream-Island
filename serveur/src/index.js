@@ -31,7 +31,7 @@ const ILE_MAX = 1200 * 1024; //    une île gardée ne dépasse pas cette taille
 const MORCEAU = 40 * 1024;
 const OUBLI = 200 * 86400e3; //    une île où personne n'est venu depuis 200 jours s'efface d'ici (chaque téléphone garde la sienne)
 
-const ADIEU = { REPRISE: 4001, FERME: 4002, COMPLET: 4003, TROP: 4004, RENVOI: 4100 };
+const ADIEU = { REPRISE: 4001, FERME: 4002, COMPLET: 4003, TROP: 4004, VIDE: 4005, RENVOI: 4100 };
 
 export default {
 	async fetch(request, env) {
@@ -58,8 +58,9 @@ export default {
 			if (!Number.isInteger(p) || p < 1 || p > 99999) return new Response("Quelle version ?", { status: 400 });
 			if (env.OUVERT === "non") return refus(ADIEU.FERME, "ferme");
 			const vers = new URL(url);
-			vers.search = `?nom=${nom.slice(0, 8)}&cle=${cle}`;
+			vers.search = `?nom=${nom.slice(0, 8)}&cle=${cle}&visite=${url.searchParams.get("visite") === "1" ? 1 : 0}`;
 			const reponse = await env.ILE.getByName(nom).fetch(new Request(vers, request));
+			if (reponse.status === 404) return refus(ADIEU.VIDE, "vide");
 			return reponse.status === 409 ? refus(ADIEU.COMPLET, "complet") : reponse;
 		}
 		if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("On vient ici depuis le jeu.", { status: 426 });
@@ -130,6 +131,8 @@ class Salle extends DurableObject {
 			hote = undefined;
 		}
 		if (la.length >= this.places) return new Response("pleine", { status: 409 });
+		// un visiteur n'a que le code : s'il n'y a personne et rien à montrer, il ne prend pas la place de celui qui va ouvrir
+		if (!hote && question.get("visite") === "1" && (await this.rien())) return new Response("vide", { status: 404 });
 		const [client, serveur] = Object.values(new WebSocketPair());
 		let id = 1;
 		if (hote) {
@@ -148,6 +151,10 @@ class Salle extends DurableObject {
 
 	async accueil(_id) {
 		return {}; //                une ville n'a rien à raconter
+	}
+
+	async rien() {
+		return false;
 	}
 
 	webSocketMessage(ligne, message) {
@@ -252,6 +259,10 @@ export class Ile extends Salle {
 
 	async fiche() {
 		return (await this.ctx.storage.get("fiche")) ?? null;
+	}
+
+	async rien() {
+		return (await this.fiche()) === null;
 	}
 
 	async etat() {

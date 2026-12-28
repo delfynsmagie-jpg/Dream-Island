@@ -16,6 +16,7 @@ const REPRISE := 4001                ## celui qui animait la ville est parti : c
 const FERME := 4002                  ## les rencontres par internet sont fermées pour tout le monde
 const COMPLET := 4003                ## toutes les villes sont pleines
 const TROP := 4004                   ## ce téléphone parle trop
+const VIDE := 4005                   ## personne n'a (encore) ouvert d'île avec ce code
 const RENVOI := 4100                 ## renvoyé par celui qui anime : 4100 + Protocole.Raison
 const PERDU := 0                     ## coupé, ou jamais joint
 
@@ -97,12 +98,13 @@ func knock(avoid: Array = []) -> Error:
 	return _call("%s?p=%d" % [url(), room()] + ("&evite=" + ",".join(PackedStringArray(avoid.slice(-8))) if not avoid.is_empty() else ""))
 
 
-func knock_at(room_: String) -> Error:
-	## Frappe à la porte d'une partie privée (voir Salon.room).
+func knock_at(room_: String, visitor := false) -> Error:
+	## Frappe à la porte d'une partie privée (voir Salon.room). Un visiteur n'en a que le code : il ne l'anime pas à la place de
+	## celui qui est en train de l'ouvrir.
 	if room_ != _room:
 		_pass = ""
 	_room = room_
-	return _call("%s/ile?n=%s&p=%d" % [base(), room_, Protocole.NUMERO])
+	return _call("%s/ile?n=%s&p=%d%s" % [base(), room_, Protocole.NUMERO, "&visite=1" if visitor else ""])
 
 
 func _call(to: String) -> Error:
