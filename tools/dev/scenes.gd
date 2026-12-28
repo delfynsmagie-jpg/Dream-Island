@@ -84,17 +84,25 @@ func take(n: String) -> void:
 	var im := get_viewport().get_texture().get_image()
 	im.convert(Image.FORMAT_RGB8)
 	im.save_png("%s/%s.png" % [opt.dossier, n])
-	print("image ", n)
+	print("image ", n, "  ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " appels, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " k triangles")
 
 
 func fete() -> void:
 	## Le décor de la fête du jour, de jour et de nuit : fete=noel|halloween|paques
 	var door := main.batiments.threshold("maison")
-	var c := main.deco._center
+	var c := main.deco._center if main.deco._center != Vector2.INF else door + Vector2(-3.2, 3.9)
 	print("# fete %s, grande decoration en %s, porte en %s, %d obstacles, %d enfants" % [main.deco.theme, c, door, main.deco._shapes.size(), main.deco._root.get_child_count() if main.deco._root else -1])
-	var to := (c - door).normalized() if c != Vector2.INF else Vector2(0, 1)
-	var views := [["place", door + to * 1.0, atan2(-to.x, -to.y), 0.34, 9.0], ["maison", door + Vector2(0, 5.5), 0.0, 0.30, 8.0], ["rue", Vector2(-6.0, 6.0), 0.6, 0.36, 10.0], ["rue2", Vector2(8.0, 13.0), 2.4, 0.36, 10.0], ["loin", Vector2(2.0, 2.0), 1.4, 0.24, 12.0]]
-	for h: float in [11.0, 21.5]:
+	var views := []
+	for k in 8:
+		var d := Vector2.from_angle(k * TAU / 8.0)
+		var q := c + d * 3.2
+		var eye := c + d * 9.0
+		if not main.walk.blocked(q, 0.3) and not main.batiments.covers(eye.x, eye.y, 0.6) and views.size() < 2:
+			views.append(["centre%d" % views.size(), q, atan2(d.x, d.y), 0.26, 6.4])
+	views.append(["maison", door + Vector2(0, 2.2), 0.0, 0.20, 5.5])
+	views.append(["mairie", main.batiments.threshold("mairie") + main.batiments.facing_of("mairie") * 2.0, atan2(main.batiments.facing_of("mairie").x, main.batiments.facing_of("mairie").y), 0.24, 7.0])
+	views.append(["cafe", main.batiments.threshold("cafe") + main.batiments.facing_of("cafe") * 3.0, atan2(main.batiments.facing_of("cafe").x, main.batiments.facing_of("cafe").y), 0.26, 8.0])
+	for h: float in ([11.0, 21.5] if not opt.has("heure") else [float(opt.heure)]):
 		hour(h)
 		for v: Array in views:
 			at(v[1].x, v[1].y, v[2], v[3], v[4])

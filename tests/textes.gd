@@ -9,6 +9,7 @@ var looked := 0
 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
+	Themes.force = "aucun"               # ni dépendre de la date du jour
 	alone = true
 	var w := 1600
 	for a in OS.get_cmdline_user_args():

@@ -9,6 +9,7 @@ var ko := 0
 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
+	Themes.force = "aucun"               # ni dépendre de la date du jour
 	var keep := [Jeu.state.duplicate(true), Jeu.has_save]
 	for m in get_method_list():
 		if String(m.name).begins_with("t_") and (OS.get_cmdline_user_args().is_empty() or m.name in OS.get_cmdline_user_args()):
@@ -1635,6 +1636,32 @@ func t_falaises() -> void:
 					bad += 1
 	check("%d sauts de falaise, dont %d dans l'eau" % [n, wet], n > 60 and wet > 5)
 	check("aucun mauvais atterrissage (%d)" % bad, bad == 0)
+
+
+func t_themes() -> void:
+	## Les fêtes de la vraie vie : les bons jours, chaque année, sans rien régler.
+	var d := func(y: int, m: int, j: int) -> Dictionary: return {"year": y, "month": m, "day": j}
+	for y in [2026, 2027, 2030]:
+		check("%d : Noel du 25 au 31 decembre" % y, range(25, 32).all(func(j: int) -> bool: return Themes.on(d.call(y, 12, j)) == "noel") and Themes.on(d.call(y, 12, 24)) == "" and Themes.on(d.call(y + 1, 1, 1)) == "")
+		check("%d : Halloween du 25 au 31 octobre" % y, range(25, 32).all(func(j: int) -> bool: return Themes.on(d.call(y, 10, j)) == "halloween") and Themes.on(d.call(y, 10, 24)) == "" and Themes.on(d.call(y, 11, 1)) == "")
+	for e: Array in [[2026, 4, 5], [2027, 3, 28], [2028, 4, 16], [2029, 4, 1], [2038, 4, 25]]:
+		check("Paques %d : %s" % [e[0], Themes.easter(e[0])], Themes.easter(e[0]) == [e[1], e[2]])
+	check("Paques 2027 : du 21 au 29 mars", range(21, 30).all(func(j: int) -> bool: return Themes.on(d.call(2027, 3, j)) == "paques") and Themes.on(d.call(2027, 3, 20)) == "" and Themes.on(d.call(2027, 3, 30)) == "")
+	var days := 0
+	for k in 365:
+		var t := Time.get_date_dict_from_unix_time(1798761600 + k * 86400 + 43200)
+		days += 1 if Themes.on(t) != "" else 0
+	check("23 jours de fete en 2027 (%d)" % days, days == 23)
+	for k: String in Themes.TOUS:
+		var f: Dictionary = Themes.TOUS[k]
+		check("%s : cadeau et image connus" % k, Db.items.has(f.cadeau) and ResourceLoader.exists("res://assets/icons/%s.png" % f.icone))
+		check("%s : couleurs et modeles" % k, Decorations.TEINTES.has(k) and Decorations.PAPIERS.has(k) and Decorations.DUOS[k].size() <= 6 and Decorations.model("couronne_" + k) != null)
+		check("%s : chaque duo existe" % k, Decorations.PAPIERS[k].all(func(c: Array) -> bool: return int(c[1]) < Decorations.DUOS[k].size()))
+	var toits: Dictionary = Db.read_json("res://data/avant_toits.json")
+	for b: String in Db.points:
+		if b not in ["tente", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene"]:
+			check("le toit de %s est releve" % b, toits.has(b) and toits[b].toit.size() == 72)
+	check("la pluie devient neige a Noel, pas ailleurs", Themes.sky("pluie", "noel") == "neige" and Themes.sky("pluie", "") == "pluie" and Themes.look("ete", "noel") == "hiver" and Themes.look("ete", "") == "ete")
 
 
 func t_fuites() -> void:

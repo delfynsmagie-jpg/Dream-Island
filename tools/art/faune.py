@@ -492,7 +492,7 @@ BUG = {
  "cetoine": (cetoine, "Cétoine dorée", "f", "tronc", [P, E, A_], [7, 19], 0, 28, "Un bijou qui a refusé d'être porté."),
  "charancon": (charancon, "Charançon", "m", "tronc", TOUT, [0, 24], 0, 22, "Il a le nez dans tout, surtout dans les noisettes."),
  "punaise": (punaise, "Punaise arlequin", "f", "tronc", [E, A_], [8, 20], 0, 26, "Habillée pour le carnaval, tous les jours."),
- "sphinx": (lambda: repos("#B98A78", "#F09AB0", "#6E4A4A", "#9A6E60", 1.05, "#F5D9A8"), "Sphinx du chêne", "m", "tronc", [P, E, A_], [19, 6], 1, 110, "Il pose une énigme : où suis-je ? Sur l'écorce, juste devant toi."),
+ "sphinx": (lambda: repos("#B98A78", "#F09AB0", "#6E4A4A", "#9A6E60", 1.05, "#F5D9A8"), "Sphinx du chêne", "m", "tronc", [P, E, A_], [19, 7], 1, 110, "Il pose une énigme : où suis-je ? Sur l'écorce, juste devant toi."),
  "phalene": (lambda: repos("#D9CDBE", "#EFE8DC", "#8C7C74", "#B3A294", 0.92), "Phalène d'hiver", "f", "tronc", [A_, Hv], [0, 24], 0, 24, "Elle sort quand les autres rentrent. Elle aime le calme.", True),
  "coccinelle_neige": (lambda: beetle("#F2F6FF", "#7FA0D8", 0.92, legs="#5a6f9c") + [spot(s * x, z, 0.0078, "#6F95DB", 0.92) for s in (1, -1) for x, z in ((0.016, 0.018), (0.024, -0.010), (0.013, -0.038))], "Coccinelle des neiges", "f", "tronc", [Hv], [7, 20], 1, 80, "Elle compte les flocons sur son dos. Il y en a six.", True),
  "gendarme": (gendarme, "Gendarme", "m", "sol", TOUT, [8, 19], 0, 18, "Il fait la circulation au pied des arbres. Personne ne l'écoute."),

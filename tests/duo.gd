@@ -15,6 +15,7 @@ var guests := 1                      ## combien d'amis jouent, pour les scènes 
 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
+	Themes.force = "aucun"               # ni dépendre de la date du jour
 	var args := Array(OS.get_cmdline_user_args())
 	if OS.has_feature("essai"):
 		# sur l'émulateur Android, les réglages viennent d'un fichier : « ami base adresse=10.0.2.2 lent=4 »
