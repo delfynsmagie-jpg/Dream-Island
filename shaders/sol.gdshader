@@ -32,12 +32,6 @@ void vertex() {
 	wn = NORMAL;
 }
 
-float le_long(vec2 p, float cran) {
-	// abscisse le long d'une paroi : 0 face vers z, 1 de biais, 2 face vers x, 3 l'autre biais
-	float c = mod(cran, 4.0);
-	return c < 0.5 ? p.x : c < 1.5 ? (p.x - p.y) * 0.7071 + 4.1 : c < 2.5 ? p.y + 2.3 : (p.x + p.y) * 0.7071 + 6.7;
-}
-
 void fragment() {
 	vec4 z = texture(zones, UV);
 	float raide = 0.28;                 // part de la pente dans l'apparition de la roche
@@ -113,13 +107,14 @@ void fragment() {
 	float rock = 0.0;
 	float lisiere = 0.0;                // bande d'herbe au bord des falaises : trop en pente pour la neige, le givre la couvre
 	if (rf > 0.30) {
-		// quatre directions de projection (tous les 45 degres) : la pierre n'est ni etiree ni vue en double dans les courbes
-		float tour = atan(wn.x, wn.z) * 1.2732395 + 8.0;             // en huitiemes de tour, 0 : face vers z
-		float cran = floor(tour);
-		float kx = smoothstep(0.44, 0.56, tour - cran);
-		float u0 = le_long(wp.xz, cran), u1 = le_long(wp.xz, cran + 1.0);
-		vec4 rk = mix(texture(roche, vec2(u0, -wp.y) * 0.205), texture(roche, vec2(u1, -wp.y) * 0.205), kx);
-		float frange = mix(texture(detail, vec2(u0 * 0.34, wp.y * 0.03)).a, texture(detail, vec2(u1 * 0.34, wp.y * 0.03)).a, kx);
+		// quatre directions de projection (tous les 45 degres) : la pierre n'est ni etiree ni vue en double dans les courbes.
+		// Un dessin pour les faces droites, un pour les biais : chacun ne change d'axe que la ou il est invisible, sans couture.
+		float tour = mod(atan(wn.x, wn.z) * 1.2732395 + 8.0, 4.0);   // en huitiemes de tour, 0 : face vers z, 2 : face vers x
+		vec2 droit = tour < 1.0 || tour >= 3.0 ? vec2(wp.x, -wp.y) : vec2(wp.z + 2.3, -wp.y);
+		vec2 biais = tour < 2.0 ? vec2((wp.x - wp.z) * 0.7071 + 4.1, -wp.y) : vec2((wp.x + wp.z) * 0.7071 + 6.7, -wp.y);
+		float kx = smoothstep(0.44, 0.56, 1.0 - abs(mod(tour, 2.0) - 1.0));
+		vec4 rk = mix(texture(roche, droit * 0.205), texture(roche, biais * 0.205), kx);
+		float frange = mix(texture(detail, droit * vec2(0.34, -0.03)).a, texture(detail, biais * vec2(0.34, -0.03)).a, kx);
 		float seuil = 0.5 + (frange - 0.5) * mix(0.20, 0.26, mur) + (rk.a - 0.55) * 0.10;
 		float rw = max(fwidth(rf), 0.012);
 		rock = smoothstep(seuil - rw, seuil + rw, rf);
