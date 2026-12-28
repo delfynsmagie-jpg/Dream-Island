@@ -26,8 +26,10 @@ void vertex() {
 
 void fragment() {
 #ifdef TRAVERSANT
-	float voile = effacement * smoothstep(0.34, 0.46, haut) * 1.1;
-	if (!IN_SHADOW_PASS && max(voile, see_through(wpos, CAMERA_POSITION_WORLD, couloir)) > dither4(FRAGCOORD.xy)) {
+	float corps = smoothstep(0.34, 0.46, haut);
+	float voile = effacement * corps * 1.1;
+	// une maison effacee garde son socle entier : pas de pierres a moitie mangees
+	if (!IN_SHADOW_PASS && max(voile, see_through(wpos, CAMERA_POSITION_WORLD, couloir) * mix(1.0, corps, effacement)) > dither4(FRAGCOORD.xy)) {
 		discard;
 	}
 #endif

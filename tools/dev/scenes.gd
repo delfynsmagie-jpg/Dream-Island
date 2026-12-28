@@ -221,7 +221,19 @@ func ecrans() -> void:
 
 func tour() -> void:
 	## Un tour de l'île, vu comme en jouant : points=x,z,angle[,recul[,plongée]];…
-	hour(float(opt.get("heure", "15.0")))
+	hour(float(opt.get("heure", "15.0")), opt.get("temps", "soleil"))
+	if not opt.has("points"):
+		# sans points : devant chaque bâtiment, puis de côté
+		for id: String in Jeu.monde.batiments:
+			var b: String = Jeu.monde.batiments[id].b
+			if opt.has("bats") and not b in String(opt.bats).split(","):
+				continue
+			var f := main.batiments.facing_of(id)
+			var p := main.batiments.threshold(id) + f * 2.6
+			at(p.x, p.y, atan2(f.x, f.y) + float(opt.get("biais", "0.0")), 0.36, 9.0)
+			await live(0.8)
+			await take("bat_%s_%s" % [b, id])
+		return
 	var k := 0
 	for s: String in String(opt.points).split(";", false):
 		var v := Array(s.split(",")).map(func(t: String) -> float: return float(t))

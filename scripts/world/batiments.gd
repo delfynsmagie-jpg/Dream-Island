@@ -558,8 +558,72 @@ func _process(delta: float) -> void:
 		if v != r.fade:
 			r.fade = v
 			(r.mat as ShaderMaterial).set_shader_parameter("effacement", v)
+			_open_up(r, v > 0.04)
 			if r.has("enseigne"):
 				r.enseigne.visible = v < 0.4
+
+
+static var _plans := {}              ## maison coupée à hauteur de genou : mur bas et plancher, par taille
+
+
+func _open_up(r: Dictionary, on: bool) -> void:
+	## Un bâtiment qui s'efface laisse voir son plan, comme une maison de poupée : un muret, l'ouverture de la porte, un plancher.
+	if r.b in ["kiosque", "grotte"] or Db.points[r.b].get("ouvert", false):
+		return
+	if not r.has("dessous"):
+		if not on:
+			return
+		var hf := half_of(r.b)
+		if not _plans.has(hf):
+			_plans[hf] = _plan_mesh(hf - Vector2(0.25, 0.25))
+		var mi := MeshInstance3D.new()
+		mi.mesh = _plans[hf]
+		mi.material_override = world.objet_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(r.node as Node3D).add_child(mi)
+		r["dessous"] = mi
+	(r.dessous as Node3D).visible = on
+
+
+static func _plan_mesh(hf: Vector2) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var face := func(pts: Array, normal: Vector3, col: Color) -> void:
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			st.set_color(col)
+			st.set_uv2(Vector2.ZERO)
+			st.set_normal(normal)
+			st.add_vertex(pts[k])
+	# plancher : des lames, une sur deux un peu plus claire
+	var n := ceili(hf.x * 2.0 / 0.34)
+	for i in n:
+		var x0 := -hf.x + hf.x * 2.0 * i / n
+		var x1 := -hf.x + hf.x * 2.0 * (i + 1) / n
+		var z0 := hf.y * pow(maxf(1.0 - pow(absf(x0) / hf.x, 3.0), 0.0), 1.0 / 3.0)
+		var z1 := hf.y * pow(maxf(1.0 - pow(absf(x1) / hf.x, 3.0), 0.0), 1.0 / 3.0)
+		face.call([Vector3(x0, 0.05, -z0), Vector3(x1, 0.05, -z1), Vector3(x1, 0.05, z1), Vector3(x0, 0.05, z0)], Vector3.UP, [Color("#c9986a"), Color("#d4a577"), Color("#c08d60")][i % 3])
+	# muret, ouvert devant la porte
+	var seg := 56
+	for k in seg:
+		var a := TAU * k / seg
+		var b := TAU * (k + 1) / seg
+		var p := [_oval(a, hf), _oval(b, hf), _oval(b, hf - Vector2(0.17, 0.17)), _oval(a, hf - Vector2(0.17, 0.17))]
+		if absf(p[0].x + p[1].x) < 1.3 and p[0].y > 0.0:
+			continue
+		var at := func(q: Vector2, y: float) -> Vector3: return Vector3(q.x, y, q.y)
+		var out: Vector2 = ((p[0] + p[1]) * 0.5).normalized()
+		face.call([at.call(p[0], 0.44), at.call(p[3], 0.44), at.call(p[2], 0.44), at.call(p[1], 0.44)], Vector3.UP, Color("#fbf1e3"))
+		face.call([at.call(p[0], 0.0), at.call(p[0], 0.44), at.call(p[1], 0.44), at.call(p[1], 0.0)], Vector3(out.x, 0, out.y), Color("#cdbfca"))
+		face.call([at.call(p[2], 0.0), at.call(p[2], 0.44), at.call(p[3], 0.44), at.call(p[3], 0.0)], Vector3(-out.x, 0, -out.y), Color("#dccdc2"))
+	return st.commit()
+
+
+static func _oval(a: float, hf: Vector2) -> Vector2:
+	## Même arrondi que les murs (voir supel, tools/art/meshlib.py).
+	var s := sin(a)
+	var c := cos(a)
+	var r := pow(pow(absf(s), 3.0) + pow(absf(c), 3.0), -1.0 / 3.0)
+	return Vector2(s * r * hf.x, c * r * hf.y)
 
 
 func _train(r: Dictionary) -> void:
