@@ -23,6 +23,10 @@ ESPECES = {
     "dragonnet": dict(nom="Dragonnet", genre="m", cle="grotte", cadeau=True, cri="ronron", desc="Il a dormi cent ans dans son œuf. Ça fait cent ans de câlins à rattraper.", robe=[13, 1, 0],
                       aime=["champilune", "risotto_lune", "brochette_lune", "tomate"], mange=["plat", "plante", "legume"],
                       trouve=[["quartz", 5, 0], ["minerai", 4, 0], ["champilune", 4, 0], ["amethyste", 3, 1], ["poussiere_etoile", 3, 2], ["cristal", 2, 3], ["larme_lune", 1, 5]]),
+    # ni celui-la : il joue a cache-cache, la nuit, sur l'ilot oublie du Monde des Nuages
+    "baleineau": dict(nom="Baleineau", genre="m", cle="nuages", cadeau=True, cri="petite_baleine", desc="Il jouait à cache-cache avec sa mère. Il a gagné : personne ne l'avait trouvé avant toi.", robe=[10, 0, 2],
+                      aime=["barbe_nuage", "sorbet_arc", "perle_reve", "coton_nuage"], mange=["plat", "poisson", "fruit"],
+                      trouve=[["coton_nuage", 5, 0], ["etoile_de_mer", 4, 0], ["coquillage_nacre", 4, 0], ["eclat_soleil", 3, 1], ["plume_aurore", 3, 2], ["poussiere_etoile", 2, 3], ["fil_lumiere", 1, 4], ["goutte_arc", 1, 5]]),
 }
 PELAGES = [["Caramel", "#E0A060"], ["Chocolat", "#7A5138"], ["Crème", "#F3E3C8"], ["Neige", "#FBF7F0"], ["Nuit", "#4F4A66"], ["Cendre", "#A9A7B8"], ["Roux", "#E07B45"], ["Miel", "#F2C066"], ["Rose", "#F2A9BC"], ["Menthe", "#8FD6B4"],
            ["Ciel", "#8FC7E8"], ["Lavande", "#B9A5E8"], ["Corail", "#F0806E"], ["Mousse", "#8DAF6A"]]

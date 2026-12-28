@@ -19,6 +19,7 @@ const TOUT := {
 	"mille_tiroirs": ["Mille Tiroirs", "meuble", 2.72, 3.33], "paillette": ["Haute couture", "cintre", 2.72, 3.08], "coiffeur": ["Coiffeur", "cheveux", 2.72, 2.98],
 	"casserole": ["Restaurant", "manger", 2.72, 3.13], "octave": ["Musique et jouets", "note", 2.72, 3.03], "verriere": ["Fleuriste", "fleur", 2.72, 3.13],
 	"palais_jeux": ["Palais des Jeux", "jeu", 2.72, 3.23], "voisins": ["Maison des Voisins", "tete", 2.72, 3.03], "grand_port": ["Grand Port", "ancre", 2.90, 3.01],
+	"etoffes": ["Étoffes du Ciel", "cintre", 2.46, 3.16],
 }
 
 static var _wood: StandardMaterial3D

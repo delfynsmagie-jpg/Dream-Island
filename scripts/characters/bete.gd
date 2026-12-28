@@ -169,6 +169,8 @@ func _move(delta: float) -> void:
 	_eyes(delta)
 	if infos.has("deux"):
 		_two_legs(delta)
+	elif infos.has("nage"):
+		_swim(delta)
 	else:
 		_four_legs(delta)
 
@@ -258,6 +260,29 @@ func _four_legs(delta: float) -> void:
 		_rot("AileD", 0.0, -folded * 0.8, -beat + folded * 0.7)
 	if _b.has("Laine"):
 		skeleton.set_bone_pose_scale(_b.Laine, Vector3.ONE * lerpf(0.70, 1.0, wool))
+
+
+func _swim(delta: float) -> void:
+	## Le baleineau nage dans l'air : il ondule de la tête à la queue, et se pose sur le ventre pour dormir.
+	var hb: float = infos.hb
+	_phase = fposmod(_phase + delta * (lerpf(1.9, 8.2, clampf(speed / 3.2, 0.0, 1.0)) + joy * 4.0), TAU)
+	var down := maxf(_sit * 0.34, _lie)
+	var up := 1.0 - down
+	var leap := sin(_hop * PI) * 0.30 if _hop >= 0.0 else 0.0
+	var breath := sin(_t * lerpf(2.2, 1.3, _sleep)) * 0.012
+	var y := lerpf(hb, float(infos.ry) + 0.012, down) + sin(_t * 1.35) * 0.034 * up - _eat * 0.17 * up + leap
+	_pos("Racine", Vector3(sin(_t * 0.7) * 0.02 * up, y - hb, 0))
+	# le saut de joie est un tonneau
+	var roll := _hop * TAU if _hop >= 0.0 else sin(_t * 0.8) * 0.06 * up - _turn * 0.10
+	_rot("Racine", sin(_phase + 0.4) * lerpf(0.03, 0.10, _go) * up + _eat * 0.42 * up - (cos(_hop * PI) * 0.40 if _hop >= 0.0 else 0.0), 0.0, roll)
+	skeleton.set_bone_pose_scale(_b.Racine, Vector3(1.0 + breath, 1.0 + breath * 1.4, 1.0))
+	_rot("Tete", -_nod * 0.45 + sin(_phase + 1.1) * 0.05 * up + sin(_t * 9.0) * 0.06 * _eat, _turn * 0.34, 0.0)
+	var wave := lerpf(0.13, 0.36, maxf(_go, joy * 0.6)) * (1.0 - _sleep * 0.75)
+	_rot("Queue1", sin(_phase - 0.8) * wave, sin(_t * 0.9) * 0.10 + sin(_t * 11.0) * 0.12 * joy, 0.0)
+	_rot("Queue2", sin(_phase - 1.8) * wave * 1.5, 0.0, 0.0)
+	var beat := sin(_phase * (2.0 if joy > 0.3 else 1.0)) * lerpf(0.16, 0.42, maxf(_go, joy))
+	_rot("AileG", 0.0, 0.30 * _go, beat + 0.10 - 0.34 * down)
+	_rot("AileD", 0.0, -0.30 * _go, -beat - 0.10 + 0.34 * down)
 
 
 func _two_legs(delta: float) -> void:

@@ -18,7 +18,10 @@ const SHOPS := {
 	"casserole": {"titre": "La Casserole d'Étoiles", "aime": ["legume", "poisson", "produit", "plat"], "phrase": "Il n'y a que des grandes portions."},
 	"octave": {"titre": "Chez Octave", "aime": [], "phrase": "Tout ce qui fait du bruit gentiment."},
 	"verriere": {"titre": "La Verrière", "aime": ["fleur", "plant", "graine", "pousse"], "phrase": "Des couleurs que l'on ne trouve pas dehors."},
+	# le Monde des Nuages
+	"etoffes": {"titre": "Les Étoffes du Ciel", "aime": [], "phrase": "Tissé là-haut, cousu à la main, et cher : il n'y en a pas deux dans le ciel."},
 }
+const DRAPERS := ["couture", "paillette", "etoffes"]      ## là où l'on n'achète et ne revend que des vêtements
 const TYPES := {"poisson": "les poissons", "insecte": "les insectes", "fruit": "les fruits", "legume": "les légumes", "plage": "les coquillages", "matiere": "les matériaux", "fleur": "les fleurs", "plat": "les plats cuisinés", "produit": "les bocaux et la farine"}
 const SEA := ["barque_fleurie", "aquarium", "telescope", "tableau_mer", "tonneau", "chaise_longue", "parasol", "hamac", "phare", "cabine_plage", "planche_surf", "casiers", "ancre", "chateau_sable", "piscine", "ballon_plage",
 	"voile_ombrage", "chariot_glaces", "gouvernail", "coffre_tresor", "carte_tresor", "cloture_corde", "bocal_poisson"]      ## objets de bord de mer, au comptoir du port
@@ -65,7 +68,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 		"boutique":
 			var list := Db.items.keys().filter(func(id: String) -> bool:
 				var it: Dictionary = Db.items[id]
-				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat not in ["saison", "potager", "ferme"] and not it.has("exclu"))
+				return it.type == "meuble" and int(it.niv) <= level + 2 and it.cat not in ["saison", "potager", "ferme"] and common(it))
 			for id: String in deck("boutique", list, 14, day, seed_):
 				out.append(_item(id, 2))
 			if not out.is_empty():
@@ -125,14 +128,14 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			for t in ["hache", "pelle", "arrosoir", "canne", "pioche", "filet"]:
 				out.append({"id": t, "prix": 260, "n": 1})
 		"cafe":
-			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat")
+			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat" and common(Db.items[id]))
 			for id: String in deck("cafe", menu, 6, day, seed_):
 				out.append({"id": id, "prix": maxi(30, int(Db.items[id].valeur * 1.6)), "n": 4})
 			var fruits := ["poire", "orange", "peche", "citron", "cerise", "fraise"]
 			for k in 3:
 				out.append(_item(_pull(r, fruits), 5))
 		"couture":
-			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and int(w.prix) > 0 and not w.has("ville") and (not w.has("saison") or w.saison == season))
+			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and int(w.prix) > 0 and not w.has("ville") and not w.has("nuee") and (not w.has("saison") or w.saison == season))
 			if not list.is_empty():
 				out.append({"id": "tenue:" + Plongee.SUIT, "prix": int(Db.wardrobe_item(Plongee.SUIT).prix), "n": 1})      # toujours là
 				if Jeu.open("motifs"):
@@ -159,7 +162,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			# un grand magasin : tous les styles et tous les niveaux, dix-huit meubles par jour, deux bonnes affaires
 			var all := Db.items.keys().filter(func(id: String) -> bool:
 				var it: Dictionary = Db.items[id]
-				return it.type == "meuble" and it.cat not in ["saison", "potager", "ferme"] and not it.has("exclu"))
+				return it.type == "meuble" and it.cat not in ["saison", "potager", "ferme"] and common(it))
 			for id: String in deck("mille_tiroirs", all, 18, day, seed_):
 				out.append(_item(id, 3))
 			for k in 2:
@@ -175,16 +178,21 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			var own: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("ville")).map(func(w: Dictionary) -> String: return w.id)
 			for id: String in deck("paillette", own, 9, day, seed_):
 				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
-			var others: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and int(w.prix) > 0 and not w.has("ville") and not w.has("saison") and w.id not in [Plongee.SUIT, Motifs.TEE]).map(func(w: Dictionary) -> String: return w.id)
+			var others: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and int(w.prix) > 0 and not w.has("ville") and not w.has("nuee") and not w.has("saison") and w.id not in [Plongee.SUIT, Motifs.TEE]).map(func(w: Dictionary) -> String: return w.id)
 			for id: String in deck("paillette_plus", others, 7, day, seed_):
 				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
+		"etoffes":
+			# huit pièces par jour, toutes célestes : en deux jours, on a vu la collection entière
+			var sky: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("nuee")).map(func(w: Dictionary) -> String: return w.id)
+			for id: String in deck("etoffes", sky, 8, day, seed_):
+				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
 		"casserole":
-			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat")
+			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat" and common(Db.items[id]))
 			for id: String in deck("casserole", menu, 10, day, seed_):
 				out.append({"id": id, "prix": maxi(30, int(Db.items[id].valeur * 1.6)), "n": 6})
 		"octave":
 			var toys := Db.items.keys().filter(func(id: String) -> bool:
-				return Db.items[id].type == "meuble" and not Db.items[id].has("exclu") and (Db.items[id].cat == "jeux" or id in MUSIC))
+				return Db.items[id].type == "meuble" and common(Db.items[id]) and (Db.items[id].cat == "jeux" or id in MUSIC))
 			for id: String in deck("octave", toys, 14, day, seed_):
 				out.append(_item(id, 2))
 		"verriere":
@@ -197,12 +205,17 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 				out.append({"id": id, "prix": 200, "n": 3})
 			for t: String in Db.fleurs:
 				out.append(_item("fl_%s_%d" % [t, r.randi_range(0, 3)], 8))
-			var green := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "meuble" and Db.items[id].cat == "nature" and not Db.items[id].has("exclu"))
+			var green := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "meuble" and Db.items[id].cat == "nature" and common(Db.items[id]))
 			for id: String in deck("verriere_vert", green, 6, day, seed_):
 				out.append(_item(id, 2))
 			for id: String in deck("verriere_arbres", Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "pousse"), 4, day, seed_):
 				out.append(_item(id, 3))
 	return out
+
+
+static func common(it: Dictionary) -> bool:
+	## Ce qui peut passer dans une vitrine ordinaire : ni pièce unique, ni meuble du Monde des Nuages, qui se fabrique et ne se vend pas.
+	return not it.has("exclu") and not it.has("nuee")
 
 
 static func _item(id: String, n: int) -> Dictionary:
@@ -360,7 +373,7 @@ func menu(who: String) -> Array:
 		return []
 	if b == "musee" and not main.inside:
 		return []
-	return [{"t": {"cafe": "Voir la carte", "couture": "Voir la collection", "atelier": "Acheter des matériaux", "casserole": "Voir la carte", "paillette": "Voir la collection", "mille_tiroirs": "Voir les tiroirs"}.get(b, "Voir ta boutique"), "vers": "action:boutique"}]
+	return [{"t": {"cafe": "Voir la carte", "couture": "Voir la collection", "atelier": "Acheter des matériaux", "casserole": "Voir la carte", "paillette": "Voir la collection", "etoffes": "Voir la collection", "mille_tiroirs": "Voir les tiroirs"}.get(b, "Voir ta boutique"), "vers": "action:boutique"}]
 
 
 func dialogue(n: String) -> bool:

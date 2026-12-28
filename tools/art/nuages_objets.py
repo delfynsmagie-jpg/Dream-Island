@@ -241,7 +241,7 @@ def main(only=()):
     objets, recettes, meubles = L_("objets.json"), L_("recettes.json"), L_("meubles.json"); sac, pose = {}, {}; F = meubles["objets"]
     for k, (fn, nom, gen, plur, typ, val, desc, eff, rec) in SAC.items():
         for i in (rec[0] if rec else {}): assert i in objets or i in SAC, i
-        o = {"nom": nom, "type": typ, "valeur": val, "mesh": k, "glb": "nuages_sac", "desc": desc, "genre": gen, "mangeable": typ == "plat"}
+        o = {"nom": nom, "type": typ, "valeur": val, "mesh": k, "glb": "nuages_sac", "desc": desc, "genre": gen, "mangeable": typ == "plat", "nuee": True}
         if plur: o["pluriel"] = True
         if eff: o["effet"] = eff
         objets[k] = o
@@ -252,7 +252,7 @@ def main(only=()):
         d = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb="nuages")
         if modeles: semer_(k); m = mfinish(fn(), wall=lieu == "mur") if lieu == "mur" else mfinish(fn()); pose[k] = m; d["taille"], d["h"] = measure(m)
         else: d["taille"], d["h"] = F[k]["taille"], F[k]["h"]
-        d.update(prix=prix, niv=niv, recette=mat, desc=desc, var=var); d.update(ex); F[k] = d
+        d.update(prix=prix, niv=niv, recette=mat, desc=desc, var=var, nuee=True); d.update(ex); F[k] = d
     if modeles:
         for f, ms in (("nuages_sac", sac), ("meubles_nuages", pose)): st = save_static(os.path.join(ROOT, "assets/models/%s.glb" % f), ms); print(f, len(st), "modeles :", st)
     J_.ecrire(os.path.join(D, "objets.json"), objets); J_.ecrire(os.path.join(D, "recettes.json"), recettes); J_.ecrire(os.path.join(D, "meubles.json"), meubles); print(len(SAC), "objets de sac,", len(MEUBLES), "objets a poser")

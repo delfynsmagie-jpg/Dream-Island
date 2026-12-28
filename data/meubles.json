@@ -16476,6 +16476,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "rond": true,
    "rayon": 0.34,
    "assise": [
@@ -16533,6 +16534,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "petit": true,
    "rond": true,
    "lum": [
@@ -16590,6 +16592,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "plat": true
   },
   "guirlande_aurore": {
@@ -16638,6 +16641,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "lum": [
     0,
     0.15,
@@ -16693,6 +16697,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "assise": [
     [
      0,
@@ -16748,6 +16753,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "rond": true,
    "surface": 0.52
   },
@@ -16797,6 +16803,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "rond": true,
    "rayon": 0.24,
    "lum": [
@@ -16855,6 +16862,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "rond": true,
    "rayon": 0.3,
    "lum": [
@@ -16912,7 +16920,8 @@
      "#F2A65A",
      "#FFFFFF"
     ]
-   ]
+   ],
+   "nuee": true
   },
   "canape_nuage": {
    "nom": "Canapé nuage",
@@ -16960,6 +16969,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "assise": [
     [
      -0.37,
@@ -17022,6 +17032,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "action": "lit",
    "lit": 0.47
   },
@@ -17072,6 +17083,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "assise": [
     [
      -0.28,
@@ -17133,6 +17145,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "arche": 0.6,
    "lum": [
     0,
@@ -17190,6 +17203,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "rond": true,
    "rayon": 1.0,
    "son": "riviere",
@@ -17246,6 +17260,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "exclu": true,
    "assise": [
     [
@@ -17307,6 +17322,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "exclu": true,
    "petit": true,
    "rond": true,
@@ -17362,6 +17378,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "exclu": true,
    "rond": true,
    "rayon": 0.46
@@ -17389,6 +17406,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "exclu": true,
    "rond": true,
    "rayon": 0.14,
@@ -17424,6 +17442,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "exclu": true,
    "rond": true,
    "rayon": 0.2,
@@ -17459,6 +17478,7 @@
      "#FFFFFF"
     ]
    ],
+   "nuee": true,
    "exclu": true,
    "rond": true,
    "rayon": 0.36,

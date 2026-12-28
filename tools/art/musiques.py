@@ -10,7 +10,7 @@ import numpy as np
 from scipy import signal
 
 sys.path.insert(0, os.path.dirname(__file__))
-from sons import SR, Mix, OUT, bass, bp, env, epiano, f, fade, flute, hp, kalimba, lp, musicbox, pad, pluck, rng, seq, write  # noqa: E402
+from sons import SR, THEME, Mix, OUT, bass, bp, env, epiano, f, fade, flute, hp, kalimba, lp, musicbox, pad, pluck, rng, seq, write  # noqa: E402
 
 
 # --------------------------------------------------------------------------- instruments en plus
@@ -135,6 +135,30 @@ def goutte(m):
     n = int(0.30 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * np.cumsum(f(m) * (1 + 0.55 * (1 - np.exp(-t * 34)) - 0.55)) / SR) * np.exp(-t * 17) * (1 - np.exp(-t * 900))
 
 
+SCORES["nuages"] = dict(bpm=94, m=3, acc=[(41, (57, 60, 64, 69)), (41, (55, 59, 62, 67)), (40, (55, 59, 62, 67)), (45, (55, 60, 64, 67)), (38, (57, 60, 64, 65)), (43, (55, 60, 62, 65)), (48, (55, 59, 64, 67)), (46, (57, 62, 65, 69)),
+                                          (41, (57, 60, 64, 69)), (43, (55, 59, 62, 67)), (40, (56, 59, 62, 64)), (45, (57, 60, 64, 69)), (38, (57, 60, 65, 69)), (46, (57, 62, 65, 69)), (48, (55, 58, 62, 65)), (48, (55, 60, 64, 67))],
+                        # Tout la-haut : une valse qui ne touche pas terre, fa lydien
+                        ch=[[(81, 2), (79, 1)], [(83, 2), (79, 1)], [(79, 1), (83, 1), (86, 1)], [(84, 2), (None, 1)], [(81, 1), (77, 1), (81, 1)], [(79, 1.5), (77, .5), (74, 1)], [(76, 2), (79, 1)], [(74, 2), (None, 1)],
+                            [(84, 1.5), (81, .5), (76, 1)], [(86, 1.5), (83, .5), (79, 1)], [(88, 1), (86, 1), (80, 1)], [(81, 2), (84, 1)], [(81, 1), (77, 1), (74, 1)], [(82, 1), (81, 1), (77, 1)], [(79, 2), (77, 1)], [(76, 2), (None, 1)]])
+SCORES["nuages_nuit"] = dict(bpm=62, m=4, acc=[(37, (56, 60, 63, 65)), (46, (56, 61, 65, 68)), (42, (58, 61, 65, 70)), (44, (56, 60, 63, 65)), (41, (56, 60, 63, 68)), (46, (56, 61, 65, 68)), (39, (58, 61, 66, 70)), (44, (56, 61, 63, 66)), (42, (58, 61, 65, 70)), (42, (57, 61, 63, 66)), (41, (56, 61, 65, 68)), (44, (56, 60, 63, 68))],
+                             # La nuit, la-haut : une berceuse, et la grande baleine qui repond de loin, re bemol majeur
+                             ch=[[(80, 2), (77, 1), (75, 1)], [(77, 3), (None, 1)], [(82, 1.5), (80, .5), (77, 2)], [(75, 3), (None, 1)], [(80, 1), (84, 1), (87, 2)], [(85, 2), (80, 2)], [(78, 1), (82, 1), (85, 2)], [(80, 3), (None, 1)], [(89, 1.5), (85, .5), (82, 2)], [(87, 1), (85, 1), (81, 2)], [(80, 2), (77, 2)], [(75, 2), (None, 2)]])
+# La toute derniere fete : le theme du titre, joue trois fois, par de plus en plus de monde
+SCORES["finale"] = dict(bpm=104, m=3, acc=[(43, (59, 62, 67)), (47, (57, 62, 66)), (48, (60, 64, 67)), (50, (57, 62, 66)), (40, (59, 64, 67)), (47, (57, 62, 66)), (45, (60, 64, 69)), (50, (57, 60, 66)), (43, (59, 62, 67)), (47, (57, 59, 63)), (40, (59, 64, 67)), (48, (57, 60, 63)), (50, (59, 62, 67)), (40, (59, 64, 67)), (45, (57, 60, 66)), (43, (59, 62, 67))], ch=THEME)
+
+
+def choeur(m, dur, v=1.0):
+    """Un choeur bouche fermee, tres doux."""
+    n = int(dur * SR); t = np.arange(n) / SR; x = np.zeros(n)
+    for d, p in ((-0.09, 0.0), (0.0, 1.1), (0.08, 2.3)): ph = 2 * np.pi * np.cumsum(f(m + d) * (1 + 0.004 * np.sin(2 * np.pi * (4.6 + d) * t + p))) / SR; x += sum(np.sin(h * ph + p * h) / h ** 1.9 for h in range(1, 6))
+    e = np.minimum(t / 0.35, 1) * np.minimum((dur - t) / 0.45, 1).clip(0); return lp(x, 1500) * 0.10 * e * v
+
+
+def baleine(m, dur, v=1.0):
+    """Le chant de la grande baleine, au loin : il glisse d'une note a l'autre."""
+    n = int(dur * SR); t = np.arange(n) / SR; u = t / dur; h_ = m + 7 * np.sin(np.pi * u) ** 1.5 - 3 * u; ph = 2 * np.pi * np.cumsum(f(h_) * (1 + 0.006 * np.sin(2 * np.pi * 3.1 * t))) / SR; return lp(np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph), 900) * np.sin(np.pi * u) ** 0.8 * 0.32 * v
+
+
 def check(name):
     """Mesures completes, et notes appuyees qui tombent dans l'accord (ou sur une couleur douce : 9e, 6te, 7e majeure)."""
     S = SCORES[name]; bad = []
@@ -153,7 +177,7 @@ def check(name):
 
 def perform(name):
     S = SCORES[name]; bpm, m = S["bpm"], S["m"]; B = 60 / bpm; acc = S["acc"]; mel = seq(S["ch"]); L = len(acc) * m
-    turns = {"course": 2, "fete": 2, "boutique": 2, "cafe": 2, "ete": 2, "automne": 2, "ville": 2, "ville_nuit": 2, "ville_fete": 2, "combat": 2}.get(name, 1); M = Mix(L * B * turns); jit = lambda k=0.010: rng.uniform(0, k)
+    turns = {"course": 2, "fete": 2, "boutique": 2, "cafe": 2, "ete": 2, "automne": 2, "ville": 2, "ville_nuit": 2, "ville_fete": 2, "combat": 2, "nuages": 2, "finale": 3}.get(name, 1); M = Mix(L * B * turns); jit = lambda k=0.010: rng.uniform(0, k)
     for r in range(turns):
         o = r * L * B
         for i, (bs, ch) in enumerate(acc):
@@ -233,6 +257,30 @@ def perform(name):
                 M.add(pad(ch, m * B + 2.6, 1.0, 620), t0, 0.80, 0, 0.75); M.add(bass(bs, 3.7 * B, 0.6), t0, 0.40, 0, 0.18)
                 for q, k in ((0, 0), (1.5, 2), (2.5, 1), (3, 3)): M.add(vibes(ch[k], 3.0, 0.7), t0 + q * B + jit(0.02), 0.16, -0.30 + 0.2 * k, 0.7)
                 for _ in range(3): M.add(goutte(ch[int(rng.integers(4))] + 24), t0 + rng.uniform(0, m) * B, rng.uniform(0.05, 0.11), rng.uniform(-0.6, 0.6), 0.95)
+            elif name == "nuages":
+                M.add(pad(ch, m * B + 1.8, 1.0, 1150), t0, 0.74, 0, 0.7); M.add(bass(bs, 2.4 * B, 0.7), t0, 0.40, 0, 0.1)
+                for q in range(6): M.add(harp(ch[(0, 1, 2, 3, 2, 1)[q]] + 12, 2.4, 0.75), t0 + q * .5 * B + jit(0.012), 0.20 if q % 2 == 0 else 0.15, -0.42 + 0.14 * q, 0.6)
+                for q in (1, 2): M.add(brush(0.16, 26), t0 + q * B, 0.022, 0.2, 0.4)
+                if r: M.add(choeur(ch[1], m * B + 0.7), t0, 0.62, -0.25, 0.7); M.add(choeur(ch[2], m * B + 0.7), t0, 0.62, 0.25, 0.7)
+                if i % 4 == 3:
+                    for q in range(7): M.add(musicbox(ch[q % 4] + 24 + 12 * (q // 4) * 0, 1.4, 0.4), t0 + (1.0 + q * .25) * B, 0.055, -0.5 + 0.16 * q, 0.9)
+            elif name == "nuages_nuit":
+                M.add(pad(ch, m * B + 2.6, 1.0, 760), t0, 0.92, 0, 0.75); M.add(bass(bs, 3.6 * B, 0.6), t0, 0.40, 0, 0.14)
+                for q, k in ((0, 0), (1, 2), (2, 1), (3, 3)): M.add(epiano(ch[k] + 12, 2.8, 0.6), t0 + q * B + jit(0.02), 0.16, -0.28 + 0.18 * k, 0.6)
+                if i % 4 == 2: M.add(baleine(ch[0] - 12, 1.9 * m * B * 0.52), t0 + 1.0 * B, 0.34, -0.45 if i % 8 == 2 else 0.45, 0.95)
+            elif name == "finale":
+                M.add(pad(list(ch) + ([ch[0] + 12] if r == 2 else []), m * B + 1.0, 1.0, 900 + 350 * r), t0, 0.70, 0, 0.55); M.add(bass(bs, 2.4 * B, 0.85), t0, 0.44, 0, 0.08)
+                if r == 0:
+                    for q in range(3): M.add(epiano(ch[q], 2.0, 0.7), t0 + q * B + jit(), 0.28, -0.2, 0.45)
+                else:
+                    for q in (1, 2):
+                        for j, x in enumerate(ch): M.add(pluck(x, 1.2, 0.5), t0 + q * B + j * 0.008 + jit(0.004), 0.19, -0.3, 0.3)
+                    M.add(kick(), t0, 0.20 + 0.06 * r, 0, 0.03)
+                    for q in (1, 2): M.add(brush(0.14, 32), t0 + q * B, 0.05, 0.15, 0.25)
+                if r == 2:
+                    for q in (1, 2): M.add(clapping(), t0 + q * B, 0.07, 0.1, 0.3)
+                    for q in range(6): M.add(harp(ch[(q + i) % 3] + 12, 1.6, 0.7), t0 + q * .5 * B, 0.15, 0.42 - 0.14 * q, 0.5)
+                    M.add(choeur(ch[1], m * B + 0.5), t0, 0.70, 0.2, 0.6); M.add(choeur(ch[2], m * B + 0.5), t0, 0.70, -0.2, 0.6)
             elif name == "ville":
                 pc = {x % 12 for x in ch}; walk = (bs, bs + (4 if (bs + 4) % 12 in pc else 3), bs + 7, bs + (9 if i % 2 else 10 if (bs + 10) % 12 in pc else 9))
                 for q in range(4): M.add(bass(walk[q], 0.86 * B, 1.0), t0 + q * B, 0.50, 0, 0.04)
@@ -282,8 +330,14 @@ def perform(name):
             elif name == "grotte":
                 M.add(musicbox(n, 3.2, v), at + jit(), 0.34, -0.12, 0.7)
                 for k in (1, 2, 3): M.add(musicbox(n, 2.4, v * 0.8), at + k * 0.75 * B, 0.34 * 0.42 ** k, 0.45 if k % 2 else -0.45, 0.95)
+            elif name == "nuages": M.add(musicbox(n, 2.6, v), at + jit(0.006), 0.36, 0.14, 0.7); (M.add(flute(n - 12 * (1 - r), d * B * 0.97, 0.7 * v, 4.6, 0.04), at, 0.26, -0.12, 0.7) if r else M.add(clarinet(n - 12, d * B * 0.97, 0.55 * v), at, 0.20, -0.12, 0.6))
+            elif name == "nuages_nuit": M.add(musicbox(n, 3.2, 0.9 * v), at + jit(0.016), 0.34, 0.16, 0.8); M.add(choeur(n - 12, d * B + 0.4, 0.9), at, 0.42, -0.1, 0.8)
+            elif name == "finale":
+                if r == 0: M.add(musicbox(n, 2.6, v), at + jit(), 0.40, 0.12, 0.6)
+                elif r == 1: M.add(clarinet(n - 12, d * B * 0.96, 0.95 * v), at, 0.34, 0.1, 0.45); M.add(kalimba(n, 1.8, 0.8 * v), at, 0.26, 0.25, 0.4)
+                else: M.add(accordion(n - 12, d * B * 0.95, 0.8 * v), at, 0.24, -0.12, 0.35); M.add(flute(n, d * B * 0.97, 0.95 * v, breath=0.03), at, 0.34, 0.08, 0.5); M.add(musicbox(n + 12, 1.8, 0.6), at, 0.15, 0.35, 0.7)
             elif name == "reve": M.add(flute(n, d * B * 0.98, 0.75 * v, 4.4, 0.05), at, 0.26, 0.05, 0.8); M.add(musicbox(n, 2.8, 0.6), at + 0.01, 0.16, 0.3, 0.9)
-    return M.render({"musee": 3.0, "reve": 3.0, "grotte": 3.4, "hiver": 2.6, "matin": 2.2, "soir": 1.9, "pluie": 1.6, "ville_nuit": 2.0}.get(name, 1.3))
+    return M.render({"musee": 3.0, "reve": 3.0, "grotte": 3.4, "hiver": 2.6, "matin": 2.2, "soir": 1.9, "pluie": 1.6, "ville_nuit": 2.0, "nuages": 3.0, "nuages_nuit": 3.6, "finale": 2.0}.get(name, 1.3))
 
 
 def loudness(x):

@@ -443,8 +443,41 @@ def sfx_aventures():
     return S
 
 
+def sfx_nuages():
+    """Le Monde des Nuages : le train du ciel, les soleils qui se levent, la baleine et son petit, le coussin, le rire."""
+    S = {}; t = lambda d: np.arange(int(d * SR)) / SR
+    def glisse(points, d, harm=(1.0, 0.35, 0.12), vib=(3.1, 0.006), fc=1200):
+        x = t(d); m = np.interp(x / d, [p[0] for p in points], [p[1] for p in points]); m = lp(np.r_[np.full(4000, m[0]), m], 9)[4000:]; ph = 2 * np.pi * np.cumsum(f(m) * (1 + vib[1] * np.sin(2 * np.pi * vib[0] * x))) / SR; return lp(sum(a * np.sin((k + 1) * ph) for k, a in enumerate(harm)), fc) * np.sin(np.pi * x / d) ** 0.7
+    S["chant_baleine"] = fade(norm(echo(np.r_[glisse([(0, 45), (0.35, 52), (0.7, 50), (1, 43)], 2.5), np.zeros(int(0.25 * SR)), glisse([(0, 50), (0.4, 57), (1, 48)], 1.7) * 0.8], 0.42, 0.40, 4, 1400), 0.55), 0.05, 0.5)
+    S["petite_baleine"] = fade(norm(echo(np.r_[glisse([(0, 69), (0.35, 77), (1, 72)], 0.40, vib=(7, 0.012), fc=3200), np.zeros(int(0.06 * SR)), glisse([(0, 72), (0.5, 81), (1, 79)], 0.34, vib=(8, 0.012), fc=3600)], 0.16, 0.30, 3, 3000), 0.45), 0.01, 0.2)
+    def leve(notes, gap, d, tenue, puissance):
+        n = int(d * SR); x = t(d); y = np.zeros((n, 2)); nappe = pad(tenue, d, 1.0, 1400 + 900 * puissance)[:n]; y[:len(nappe)] += nappe * (np.clip(x[:len(nappe)] / (d * 0.55), 0, 1) ** 1.6)[:, None] * 6.0
+        for k, m in enumerate(notes):
+            s = musicbox(m, 2.4, 0.8 + 0.2 * k / len(notes)) + 0.5 * np.r_[kalimba(m, 1.5), np.zeros(int(2.4 * SR) - int(1.5 * SR))][:int(2.4 * SR)]; i = int((0.05 + k * gap) * SR); j = min(len(s), n - i); p = -0.6 + 1.2 * ((k * 0.37) % 1)
+            if j > 0: y[i:i + j] += np.stack([s[:j] * (1 - p) * 0.5, s[:j] * (1 + p) * 0.5], 1)
+        w = hp(rng.normal(size=n), 5000) * np.exp(-((x - d * 0.45) / (d * 0.20)) ** 2) * 0.05 * puissance; return fade(norm(y + w[:, None], 0.72), 0.01, d * 0.3)
+    S["soleil_leve"] = leve([65, 69, 72, 76, 77, 81, 84, 88, 89], 0.14, 3.4, (53, 57, 60, 64), 0.7)
+    S["grand_soleil"] = leve([60, 64, 67, 71, 72, 76, 79, 83, 84, 88, 91, 95, 96], 0.17, 6.0, (48, 55, 60, 64, 67, 71), 1.4)
+    x = t(0.62); b = np.sin(2 * np.pi * np.cumsum(150 + 260 * np.exp(-x * 9) * (1 + 0.55 * np.sin(2 * np.pi * 15 * x) * np.exp(-x * 4))) / SR) * np.exp(-x * 7); S["rebond"] = fade(norm(b + 0.3 * lp(rng.normal(size=len(x)), 900) * np.exp(-x * 40), 0.62), 0.003, 0.1)
+    hi = lambda k, d=0.10: voix(d, [(0, 76 + k), (0.35, 81 + k), (1, 75 + k)], [(0, 700, 2300), (1, 560, 2000)], 1.3, 0.06, a=0.010, r=0.05)
+    S["rire"] = norm(suite(*[(0.125 * k, hi(j), v) for k, (j, v) in enumerate(((0, 0.8), (2, 1.0), (1, 0.9), (-1, 0.75), (-3, 0.55)))]), 0.42)
+    n = int(3.0 * SR); y = np.zeros((n, 2))
+    for k, m in enumerate((60, 64, 67, 71, 74, 76, 79, 83, 86, 88)):
+        s = pluck(m, 2.2, 0.8, 0.9985) * (0.55 + 0.05 * k); i = int(0.055 * k * SR); j = min(len(s), n - i); p = -0.7 + 0.15 * k; y[i:i + j] += np.stack([s[:j] * (1 - p) * 0.5, s[:j] * (1 + p) * 0.5], 1)
+    for m, a in ((84, 0.62), (91, 0.72), (95, 0.82)): s = musicbox(m, 2.1, 0.8); i = int(a * SR); j = min(len(s), n - i); y[i:i + j] += s[:j, None] * 0.6
+    S["decouverte"] = fade(norm(y, 0.62), 0.004, 0.8)
+    # le train du ciel : un sifflet a trois notes, puis des bouffees de vapeur en coton
+    d = 3.6; x = t(d); y = np.zeros(len(x))
+    for a, l, v in ((0.0, 0.42, 0.8), (0.52, 0.95, 1.0)):
+        q = t(l); s = sum(np.sin(2 * np.pi * f(m) * (1 + 0.004 * np.sin(2 * np.pi * 5 * q)) * q) * g for m, g in ((72, 1.0), (76, 0.8), (79, 0.7), (84, 0.25))) * np.minimum(q / 0.05, 1) * np.minimum((l - q) / 0.16, 1).clip(0); i = int(a * SR); y[i:i + len(s)] += s * 0.20 * v
+    for k in range(9): a = 1.45 + 0.52 * k * 0.93 ** k; q = t(0.24); s = bp(rng.normal(size=len(q)), 260, 1900) * np.exp(-q * 15) * np.minimum(q / 0.02, 1); i = int(a * SR); j = min(len(s), len(y) - i); (j > 0) and y.__setitem__(slice(i, i + j), y[i:i + j] + s[:j] * 0.55)
+    S["train_ciel"] = fade(norm(echo(y, 0.21, 0.30, 3, 3400), 0.55), 0.005, 0.6); return S
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages"]
+    if "nuages" in what:
+        for k, v in sfx_nuages().items(): write(k, v, 3, v.ndim == 1)
     if "aventures" in what:
         for k, v in sfx_aventures().items(): write(k, v, 3, True)
     if "grotte" in what:

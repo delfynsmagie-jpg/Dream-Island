@@ -310,6 +310,73 @@
      5
     ]
    ]
+  },
+  "baleineau": {
+   "nom": "Baleineau",
+   "genre": "m",
+   "cle": "nuages",
+   "cadeau": true,
+   "cri": "petite_baleine",
+   "desc": "Il jouait à cache-cache avec sa mère. Il a gagné : personne ne l'avait trouvé avant toi.",
+   "robe": [
+    10,
+    0,
+    2
+   ],
+   "aime": [
+    "biscuit_os",
+    "barbe_nuage",
+    "sorbet_arc",
+    "perle_reve",
+    "coton_nuage"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "coton_nuage",
+     5,
+     0
+    ],
+    [
+     "etoile_de_mer",
+     4,
+     0
+    ],
+    [
+     "coquillage_nacre",
+     4,
+     0
+    ],
+    [
+     "eclat_soleil",
+     3,
+     1
+    ],
+    [
+     "plume_aurore",
+     3,
+     2
+    ],
+    [
+     "poussiere_etoile",
+     2,
+     3
+    ],
+    [
+     "fil_lumiere",
+     1,
+     4
+    ],
+    [
+     "goutte_arc",
+     1,
+     5
+    ]
+   ]
   }
  },
  "pelages": [

@@ -37,6 +37,14 @@
   "h": 0.385,
   "long": 0.397
  },
+ "baleineau": {
+  "genre": "m",
+  "nage": 1,
+  "hb": 0.4,
+  "ry": 0.104,
+  "h": 0.515,
+  "long": 0.535
+ },
  "poule": {
   "genre": "f",
   "deux": 1,

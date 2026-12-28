@@ -29,7 +29,7 @@ def etoile(R, x, y, z, ry=0, c=OR, e=0.05, glow=0.8): return St(R, 0, 0, 0, 0, c
 def toit_ciel(kind):
     rx, rz = RX, RZ
     if kind == "hennin":                                                       # un hennin de conte, son ruban et son voile
-        prof = [(1.06, -0.12), (1.12, 0.04), (0.99, 0.34), (0.74, 0.92), (0.50, 1.56), (0.27, 2.22), (0.08, 2.78), (0.0, 2.90)]; hat = [La(prof, 0, 0, 0, 1, seg=38, rx=rx, rz=rz * 1.02), La([(0.98, -0.18), (1.13, -0.14), (1.18, 0.02), (1.13, 0.18), (1.02, 0.20)], 0, 0, 0, 3, seg=40, rx=rx, rz=rz * 1.02)]
+        prof = [(1.06, -0.12), (1.12, 0.04), (0.99, 0.34), (0.74, 0.92), (0.50, 1.56), (0.27, 2.22), (0.08, 2.78), (0.0, 2.90)]; fin = [(float(np.interp(y, [p[1] for p in prof], [p[0] for p in prof])), float(y)) for y in np.concatenate([[-0.12, 0.04], np.linspace(0.22, 2.78, 21), [2.90]])]; hat = [La(fin, 0, 0, 0, 1, seg=36, rx=rx, rz=rz * 1.02), La([(0.98, -0.18), (1.13, -0.14), (1.18, 0.02), (1.13, 0.18), (1.02, 0.20)], 0, 0, 0, 3, seg=40, rx=rx, rz=rz * 1.02)]
         t = np.linspace(0.05, 0.97, 60); r = np.interp(0.10 + t * 2.62, [p[1] for p in prof], [p[0] for p in prof]) + 0.018; a = t * 2 * PI * 3.1; hat.append(Tu(np.stack([np.sin(a) * r * rx, 0.10 + t * 2.62, np.cos(a) * r * rz * 1.02], 1), np.linspace(0.085, 0.035, 60), 0, OR, 7, n=110))
         P = np.array(bezier([(0, 2.80, 0), (-0.75, 2.50, -0.30), (-1.75, 1.60, -0.75), (-2.05, 0.35, -1.05)], 14))
         for s in (1, -1):

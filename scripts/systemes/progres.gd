@@ -101,7 +101,7 @@ static func gift_of(l: int) -> Array:
 	if l % 5 == 0:
 		var pool := Db.items.keys().filter(func(id: String) -> bool:
 			var it: Dictionary = Db.items[id]
-			return it.type == "meuble" and int(it.get("prix", 0)) >= 700 and not it.has("exclu") and it.cat not in ["saison", "potager", "ferme"] and not Jeu.state.seen_items.has(id))
+			return it.type == "meuble" and int(it.get("prix", 0)) >= 700 and Commerce.common(it) and it.cat not in ["saison", "potager", "ferme"] and not Jeu.state.seen_items.has(id))
 		if not pool.is_empty():
 			return [pool[r.randi_range(0, pool.size() - 1)], 1, word]
 	var p: Array = PAQUETS[l % PAQUETS.size()]

@@ -1631,7 +1631,8 @@
   "glb": "nuages_sac",
   "desc": "Il ne pèse rien, et pourtant on le sent.",
   "genre": "m",
-  "mangeable": false
+  "mangeable": false,
+  "nuee": true
  },
  "eclat_soleil": {
   "nom": "Éclat de soleil",
@@ -1641,7 +1642,8 @@
   "glb": "nuages_sac",
   "desc": "Encore tiède. Il était là-haut ce matin.",
   "genre": "m",
-  "mangeable": false
+  "mangeable": false,
+  "nuee": true
  },
  "plume_aurore": {
   "nom": "Plume d'aurore",
@@ -1651,7 +1653,8 @@
   "glb": "nuages_sac",
   "desc": "Elle tombe vers le haut, si on la laisse faire.",
   "genre": "f",
-  "mangeable": false
+  "mangeable": false,
+  "nuee": true
  },
  "goutte_arc": {
   "nom": "Goutte d'arc-en-ciel",
@@ -1661,7 +1664,8 @@
   "glb": "nuages_sac",
   "desc": "Sept couleurs qui se tiennent la main.",
   "genre": "f",
-  "mangeable": false
+  "mangeable": false,
+  "nuee": true
  },
  "fil_lumiere": {
   "nom": "Fil de lumière",
@@ -1671,7 +1675,8 @@
   "glb": "nuages_sac",
   "desc": "Ce qu'une étoile filante laisse derrière elle quand elle est pressée.",
   "genre": "m",
-  "mangeable": false
+  "mangeable": false,
+  "nuee": true
  },
  "graine_lumiere": {
   "nom": "Graine de lumière",
@@ -1681,7 +1686,8 @@
   "glb": "nuages_sac",
   "desc": "Elle bat doucement, comme un tout petit cœur. À planter dehors, chez toi.",
   "genre": "f",
-  "mangeable": false
+  "mangeable": false,
+  "nuee": true
  },
  "barbe_nuage": {
   "nom": "Barbe à nuage",
@@ -1692,6 +1698,7 @@
   "desc": "Ça disparaît sur la langue, et ça reste dans la mémoire.",
   "genre": "f",
   "mangeable": true,
+  "nuee": true,
   "effet": [
    "pied_leger",
    360
@@ -1706,6 +1713,7 @@
   "desc": "Une couleur par bouchée. Garde le violet pour la fin.",
   "genre": "m",
   "mangeable": true,
+  "nuee": true,
   "effet": [
    "bonne_etoile",
    480
@@ -1720,6 +1728,7 @@
   "desc": "Dorée d'un côté, dorée de l'autre. Pas de mauvais côté.",
   "genre": "f",
   "mangeable": true,
+  "nuee": true,
   "effet": [
    "main_verte",
    420
@@ -1734,6 +1743,7 @@
   "desc": "On souffle dessus, et c'est elle qui soupire.",
   "genre": "f",
   "mangeable": true,
+  "nuee": true,
   "effet": [
    "pied_leger",
    420

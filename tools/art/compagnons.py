@@ -242,6 +242,32 @@ def nuageon():
     b.dur("Queue1", forme(lambda p: smin(sd_ellipsoid(p, (0, 0.182, -0.142), (0.034, 0.032, 0.032)), sd_ellipsoid(p, (0, 0.202, -0.158), (0.022, 0.022, 0.022)), 0.012), (-0.05, 0.13, -0.20), (0.05, 0.24, -0.09), 200, 2)); return b.dur("Collier", collier((0, 0.206, 0.088), 0.060, 0.056, -0.22))
 
 
+def baleineau():
+    """Le petit de la baleine du ciel. Il nage dans l'air, a hauteur d'epaule : des nageoires, une queue, et des etoiles sur le dos."""
+    y0 = 0.400; o = [("Racine", None, (0, y0, 0)), ("Tete", "Racine", (0, y0, 0.050)), ("Yeux", "Tete", (0, y0 + 0.004, 0.150)), ("AileG", "Racine", (0.080, y0 - 0.036, 0.052)), ("AileD", "Racine", (-0.080, y0 - 0.036, 0.052)), ("Queue1", "Racine", (0, y0 + 0.006, -0.120)), ("Queue2", "Queue1", (0, y0 + 0.036, -0.232)), ("Collier", "Racine", (0, y0, 0.012))]
+    b = Bete("baleineau", o, dict(genre="m", nage=1, hb=y0, ry=0.104))
+    def corps(p):
+        q = p.copy(); q[:, 0] = np.abs(q[:, 0]); d = sd_ellipsoid(p, (0, y0, 0.010), (0.112, 0.103, 0.170)); d = smin(d, sd_ellipsoid(p, (0, y0 + 0.004, 0.090), (0.112, 0.101, 0.110)), 0.045)
+        d = smin(d, sd_tube(p, [(0, y0, -0.100), (0, y0 + 0.018, -0.195), (0, y0 + 0.044, -0.278)], [0.064, 0.033, 0.0165], 8), 0.045); return smin(d, sd_ellipsoid(q, (0.050, y0 + 0.052, -0.300), (0.066, 0.0125, 0.032)), 0.016)
+    ventre = lambda v, n: et((y0 - 0.026 + 0.004 * np.sin(v[:, 2] * 46) + 0.10 * np.maximum(0, v[:, 2] - 0.06)) - v[:, 1], v[:, 2] + 0.215)
+    b.souple(forme(corps, (-0.15, 0.26, -0.36), (0.15, 0.53, 0.23), 1500, ventre), {"Racine": ((0, y0, -0.060), (0, y0, 0.060), 0.100), "Tete": ((0, y0, 0.125), (0, y0, 0.190), 0.085), "Queue1": ((0, y0 + 0.010, -0.140), (0, y0 + 0.030, -0.215), 0.040), "Queue2": ((0, y0 + 0.042, -0.262), (0, y0 + 0.052, -0.320), 0.045)}, 4.0)
+    for s, n in ((1, "AileG"), (-1, "AileD")):
+        def aile(p, s=s): return sd_tube(p * P(1, 1.9, 1), [(0.078 * s, (y0 - 0.034) * 1.9, 0.056), (0.150 * s, (y0 - 0.058) * 1.9, 0.026), (0.202 * s, (y0 - 0.060) * 1.9, -0.024)], [0.034, 0.031, 0.013], 8) / 1.9
+        b.dur(n, forme(aile, (min(0.05 * s, 0.24 * s), 0.28, -0.07), (max(0.05 * s, 0.24 * s), 0.43, 0.12), 230, 1, 0.0050, 0.03))
+    ms = []
+    for s in (1, -1):
+        ms += [bille((0.0060, 0.0100, 0.0160), (0.101 * s, y0 - 0.031, 0.122), H("#FFB3C4"), seg=9, rings=6)]
+    def levre(q):                                                                          # la bouche suit la vraie peau
+        c0 = np.array([0, y0 + 0.004, 0.090]); u = np.array([np.sin(q) * 0.95, -0.40 + 0.17 * abs(np.sin(q)) ** 3, np.cos(q)]); u /= np.linalg.norm(u); r_ = np.linspace(0.06, 0.16, 400); return tuple(c0 + u * (np.interp(0.0, corps((c0 + u * r_[:, None]).astype(F32)), r_) + 0.0012))
+    w = sweep([levre(q) for q in np.radians(np.linspace(-64, 64, 17))], 0.0026, 5, "objet", H("#5A62B8"), n=30); w.c[:, 3] = 1; ms.append(zone(w, 0))
+    b.dur("Tete", *ms); b.dur("Yeux", *[oeil(0.099 * s, y0 + 0.008, 0.136, 0.0205, (0.92, 0.04, 0.60), 1.18) for s in (1, -1)])
+    a = np.linspace(0, 2 * np.pi, 11)[:-1] + np.pi / 2                                    # les etoiles du dos, comme sa mere
+    for x, z, e in ((0.0, 0.110, 0.0190), (0.050, 0.062, 0.0140), (-0.046, 0.040, 0.0165), (0.018, 0.000, 0.0150), (-0.034, -0.052, 0.0125), (0.036, -0.070, 0.0135), (0.0, -0.112, 0.0115)):
+        k = np.where(np.arange(10) % 2 == 0, e, e * 0.5); q = extrude([(np.cos(t) * w, np.sin(t) * w) for t, w in zip(a, k)], 0.005, "objet", H("#FFF0A8"), 0.0012); r = np.array([x / 0.112, 0, (z - 0.02) / 0.180]); h = np.sqrt(max(0.05, 1 - r[0] ** 2 - r[2] ** 2)); n = np.array([r[0] / 0.112, h / 0.103, r[2] / 0.180]); n /= np.linalg.norm(n)
+        hy = 0.103 * h if z > -0.09 else 0.058; q.transform(T(x, y0 + hy + 0.0035, z) @ frame_from(n) @ Rx(-90)); q.c[:, 3] = 1; b.dur("Tete" if z > 0.09 else "Racine", zone(q, 0, 0.8))
+    return b.dur("Collier", collier((0, y0 - 0.001, 0.010), 0.1145, 0.0, -0.93))
+
+
 # ------------------------------------------------------------------------------------------------ ferme
 def mouton():
     """La toison est un os a part : elle pousse, puis tombe d'un coup de ciseaux."""
@@ -296,7 +322,7 @@ def poussin():
 
 
 FERME = ("poule", "poussin", "mouton")
-BETES = {"chiot": chiot, "chaton": chaton, "lapin": lapin, "dragonnet": dragonnet, "nuageon": nuageon, "poule": poule, "poussin": poussin, "mouton": mouton}
+BETES = {"chiot": chiot, "chaton": chaton, "lapin": lapin, "dragonnet": dragonnet, "nuageon": nuageon, "baleineau": baleineau, "poule": poule, "poussin": poussin, "mouton": mouton}
 
 
 def main(only=()):

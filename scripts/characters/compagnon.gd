@@ -67,9 +67,20 @@ func _master_dir() -> Vector2:
 	return Vector2(sin(master.rotation.y), cos(master.rotation.y))
 
 
+func floats() -> bool:
+	## Le baleineau nage dans l'air : ni l'eau ni le vide ne l'arrêtent.
+	return bete.infos.has("nage")
+
+
+func _floor(p: Vector2) -> float:
+	## Hauteur du sol sous ses pattes ; pour qui nage dans l'air, celle de l'eau quand il y en a.
+	var y := walk.height(p.x, p.y)
+	return maxf(y, walk.water_y(p.x, p.y)) if floats() and walk.data != null else y
+
+
 func place(p: Vector2, face := Vector2.ZERO) -> void:
 	## Pose l'animal ici, tout de suite.
-	global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+	global_position = Vector3(p.x, _floor(p), p.y)
 	if face != Vector2.ZERO:
 		dir = face.normalized()
 	rotation.y = atan2(dir.x, dir.y)
@@ -170,8 +181,8 @@ func _step(to: Vector2, v: float, delta: float) -> bool:
 	speed = lerpf(speed, v, 1.0 - exp(-delta * 7.0))
 	dir = dir.lerp(d / l, 1.0 - exp(-delta * 11.0)).normalized()
 	var n := p + d / l * minf(speed * delta, l)
-	var y := walk.height(n.x, n.y)
-	global_position = Vector3(n.x, lerpf(global_position.y, y, 1.0 - exp(-delta * 16.0)), n.y)
+	var y := _floor(n)
+	global_position = Vector3(n.x, lerpf(global_position.y, y, 1.0 - exp(-delta * (5.0 if floats() else 16.0))), n.y)
 	return l < 0.16
 
 
@@ -185,7 +196,7 @@ func _follow(delta: float) -> void:
 		_last = o
 		return
 	_last = o
-	if ms.nage or ms.air:
+	if (ms.nage or ms.air) and not floats():
 		# il ne sait pas nager : il attend au bord et ne quitte pas son maître des yeux
 		_trail.clear()
 		_rest(delta, Bete.Pose.ASSIS)
@@ -233,6 +244,8 @@ func _follow(delta: float) -> void:
 
 func _gap(a: Vector2, b: Vector2) -> bool:
 	## Y a-t-il de l'eau ou un vide entre ces deux points ?
+	if floats():
+		return false
 	var n := maxi(2, ceili(a.distance_to(b) / 0.2))
 	for k in range(1, n):
 		var q := a.lerp(b, float(k) / n)

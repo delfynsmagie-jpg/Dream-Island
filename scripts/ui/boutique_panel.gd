@@ -12,7 +12,7 @@ func _init(s := "boutique") -> void:
 	super(Commerce.SHOPS[s].titre, Vector2(1280, 680))
 	side_w = 390.0
 	tabs = [["acheter", "Acheter", "boutique"], ["vendre", "Vendre", "vendre"]]
-	if s in ["couture", "paillette"]:
+	if s in Commerce.DRAPERS:
 		tabs = [["acheter", "Acheter", "cintre"], ["vendre", "Revendre", "vendre"]]
 	elif s == "jardinerie":
 		tabs = [["acheter", "Graines et plants", "graine"], ["parcelles", "Parcelles", "champ"], ["animaux", "Animaux", "patte"], ["vendre", "Vendre", "vendre"]]
@@ -58,7 +58,7 @@ func entries(t: String) -> Array:
 				continue
 			out.append({"id": s.id, "tex": Commerce.icon_of(s.id), "verrou": int(s.reste) <= 0, "cap": "%d" % int(s.prix) if int(s.reste) > 0 else ("à toi" if s.get("deja", false) else "vendu"), "marque": "vendre" if s.has("promo") else ""})
 		return out
-	if shop in ["couture", "paillette"]:
+	if shop in Commerce.DRAPERS:
 		for id: String in Commerce.wardrobe_for_sale():
 			out.append({"id": id, "tex": Commerce.icon_of(id), "cap": "%d" % Commerce.clothes_price(id)})
 		return out
@@ -76,14 +76,18 @@ func entries(t: String) -> Array:
 	return out
 
 
+func _keeper() -> String:
+	return Db.habitants[Habitants.keeper(shop)].nom
+
+
 func _wanted(id: String) -> bool:
 	## Le musée ne rachète que ce qu'il expose déjà.
 	return shop != "musee" or (Db.items[id].type in ["insecte", "fossile", "poisson"] and Jeu.state.musee.has(id))
 
 
 func empty_text(t: String) -> String:
-	if shop in ["couture", "paillette"] and t == "vendre":
-		return "Boréal reprend à moitié prix les vêtements achetés chez lui que tu ne portes pas. Pour l'instant, il n'y en a pas."
+	if shop in Commerce.DRAPERS and t == "vendre":
+		return "%s reprend à moitié prix les vêtements que tu ne portes pas. Pour l'instant, il n'y en a pas." % _keeper()
 	return "La vitrine est vide aujourd'hui." if t != "vendre" else "Rien à vendre. Va donc secouer quelques arbres."
 
 
@@ -113,9 +117,9 @@ func sheet(id: String) -> Dictionary:
 
 
 func _sell_sheet(id: String) -> Dictionary:
-	if shop in ["couture", "paillette"]:
+	if shop in Commerce.DRAPERS:
 		var g := Commerce.clothes_price(id)
-		return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": "Repris à moitié prix", "desc": "Boréal le recoudra, le rangera, et le remettra peut-être en vitrine.",
+		return {"tex": Commerce.icon_of(id), "nom": Commerce.name_of(id), "sous": "Repris à moitié prix", "desc": "%s le recoudra, le rangera, et le remettra peut-être en vitrine." % _keeper(),
 			"lignes": [[Style.icon("songe"), "%d piécettes" % g, true, Color("#f7b531")]], "boutons": [["Revendre : %d" % g, Style.CORAIL, "vendre", func() -> void: _sell_clothes(id), true, true]]}
 	var n := Commerce.spare(id)
 	var one := Commerce.offer(id, shop)
