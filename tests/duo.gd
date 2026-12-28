@@ -1843,7 +1843,7 @@ func ami_avancee() -> void:
 	Jeu.add_item("p_truite", 1, true)
 	await check("don au musee de l'ile", Musee.give("p_truite") and Jeu.visite.musee.has("p_truite"))
 	Jeu.add_item("banc", 1, true)
-	await check("le banc part dans la reserve commune", Jeu.in_stock("banc") >= 1 and Jeu.stored("banc") == 0)
+	await check("le banc part dans la reserve commune", Jeu.in_stock("banc") >= 1 and int(Jeu.state.reserve.get("banc", 0)) == 0)
 	Jeu.add_item("pomme", 2, true)
 	await check("Grisou a besoin d'un service", Missions.offered("grisou") == "jour_grisou")
 	main.quests.accept("jour_grisou")
@@ -1973,8 +1973,11 @@ func ami_creatif() -> void:
 	await until("retiree")
 	await check("la Boutique a disparu ici aussi", await real_wait(func(): return not main.batiments.nodes.has("boutique"), 8.0))
 	flag("vu_retiree")
-	await check("retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 90.0))
-	await check("le solo est intact", Jeu.level() == 1 and Jeu.state.outils.is_empty())
+	# Mika s'en va : l'île créative reste allumée chez Zoé, puis elle rentre à son tour
+	await check("l'ile creative reste ouverte sans son createur", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 90.0))
+	await check("elle est toujours creative, avec ce que l'on a pose", Jeu.creative() and main.batiments.nodes.has("musee") and main.batiments.nodes.has("maison"))
+	await main._back_to_title()
+	await check("le solo est intact", main.mode == Main.Mode.TITRE and Jeu.slot == "" and Jeu.level() == 1 and Jeu.state.outils.is_empty())
 
 
 # --- un village entier à visiter -----------------------------------------------------------------------------------------------------
