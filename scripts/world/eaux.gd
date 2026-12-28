@@ -6,6 +6,7 @@ const NOMS := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etan
 
 var data: IslandData
 var points := {"mer": [], "riviere": [], "lac": [], "etang": []}      ## endroits assez profonds pour un poisson
+var cover := Callable()              ## y a-t-il un plancher, un pont ou un bateau au-dessus de ce point d'eau ?
 
 var _spring := Vector2(-3.8, -32.2)
 var _pools: Array = []               ## îles rêvées : [centre, rayon, sorte]
@@ -69,14 +70,19 @@ func depth(p: Vector2) -> float:
 	return level(p) - data.height(p.x, p.y)
 
 
+func open_sky(p: Vector2) -> bool:
+	## Rien au-dessus de cette eau : une ligne peut y tomber.
+	return not cover.is_valid() or not cover.call(p)
+
+
 func shore(p: Vector2, dir: Vector2, reach := 3.4) -> Vector2:
-	## Premier point d'eau devant soi, assez loin du bord pour y poser un bouchon ; INF s'il n'y en a pas.
+	## Premier point d'eau à l'air libre devant soi, assez loin du bord pour y poser un bouchon ; INF s'il n'y en a pas.
 	for a: float in [0.0, 0.35, -0.35, 0.75, -0.75, 1.2, -1.2]:
 		var d := dir.rotated(a)
 		var s := 0.5
 		while s <= reach:
 			var q := p + d * s
-			if kind(q) != "" and depth(q) > 0.18:
-				return q + d * 0.35 if kind(q + d * 0.35) != "" else q
+			if kind(q) != "" and depth(q) > 0.18 and open_sky(q):
+				return q + d * 0.35 if kind(q + d * 0.35) != "" and open_sky(q + d * 0.35) else q
 			s += 0.25
 	return Vector2.INF

@@ -40,7 +40,7 @@ class Prairie:
 func _ready() -> void:
 	Jeu.state = Jeu.new_state()
 	Jeu.state.eclats = Jeu.threshold(30)
-	Clock.day = 40
+	Clock.tour = 40
 	Jeu.state.world = Monde.nouveau(1, true)
 	var before := {}
 	for l: String in ["arbres", "buissons", "rochers", "fleurs", "poses"]:

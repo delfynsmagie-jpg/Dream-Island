@@ -15,7 +15,6 @@ func _ready() -> void:
 	Jeu.state.name = "Mika"
 	Jeu.state.look = Avatar.default_look()
 	Jeu.state.nuages.visites = 1
-	Clock.fixed = 22.0
 	Clock.hour = 22.0
 	Jeu.visite = main.travel.world_of(Nuages.ID)
 	Citadins.refresh()

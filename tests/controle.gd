@@ -35,13 +35,13 @@ func _ready() -> void:
 		Jeu.state.look = Avatar.default_look()
 		Jeu.state.outils = ["hache", "pioche", "pelle", "arrosoir", "canne", "filet"]
 		Jeu.state.day = 2
-		Jeu.state.hour = 10.0
+		Clock.hour = 10.0
 		main.mode = Main.Mode.CINEMATIQUE
 		await main._enter_play(true)
 		await main._frames(4)
 		_still(g)
 		for d in int(o.jours):
-			Clock.advance(24.0)
+			Clock.shift += 86400.0
 			await main._frames(4)
 			_day("%s jour %d" % [g, d + 1])
 	print("[controle] TERMINE vus=%d defauts=%d" % [seen, bad])

@@ -22,7 +22,7 @@ func _ready() -> void:
 	Jeu.state.look = Avatar.default_look()
 	for f in ["rencontre_aubin", "tutoriel"]:
 		Jeu.state.flags[f] = true
-	Clock.fixed = 10.5
+	Clock.hour = 10.5
 	main.layer.visible = false
 	main.mode = Main.Mode.CINEMATIQUE
 	main.player.visible = true

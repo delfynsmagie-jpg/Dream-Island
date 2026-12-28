@@ -16,6 +16,7 @@ var guests := 1                      ## combien d'amis jouent, pour les scènes 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	Themes.force = "aucun"               # ni dépendre de la date du jour
+	on_day(AVRIL, 10.0)
 	var args := Array(OS.get_cmdline_user_args())
 	if OS.has_feature("essai"):
 		# sur l'émulateur Android, les réglages viennent d'un fichier : « ami base adresse=10.0.2.2 lent=4 »
@@ -206,7 +207,7 @@ func state_of(nom: String, look: Dictionary) -> void:
 func hote_base() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
 	Jeu.state.day = 3
-	Jeu.state.hour = 9.5
+	Clock.hour = 9.5
 	Jeu.state.reserve["chaise_rustique"] = 3
 	Jeu.state.reserve["banc"] = 2
 	Jeu.state.habitants["grisou"] = {"etat": "installe", "jour": 1}
@@ -320,11 +321,10 @@ func hote_base() -> void:
 	await check("l'ile vit encore dehors", main.world.process_mode != Node.PROCESS_MODE_DISABLED)
 	flag("vu_salon")
 	main._leave_room_now()
-	# un nouveau jour
+	# un nouveau tour
 	await until("dehors")
-	Clock.hour = 4.95
-	Clock.advance(0.2)
-	flag("nouveau_jour", "%d|%d" % [Clock.day, main.pickups.ground.size()])
+	Clock.rest()
+	flag("nouveau_jour", "%d|%d" % [Clock.tour, main.pickups.ground.size()])
 	await until("vu_jour")
 	# on ferme
 	flag("ferme")
@@ -344,7 +344,7 @@ func hote_base() -> void:
 
 func ami_base() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "eye_color": 1, "top": ["tee", 1]})
-	Clock.day = 12
+	Clock.tour = 12
 	Clock.hour = 15.0
 	Jeu.state.bag = [["pomme", 5], ["cristal", 1]]
 	Jeu.state["vehicules"] = {"a": {"trottinette": 2}, "choix": "trottinette"}
@@ -391,7 +391,7 @@ func ami_base() -> void:
 	await pause(0.6)
 	await shot("arrivee")
 	await until("vu_arrive")
-	await check("chez Mika, au jour 3 (%d, %s)" % [Clock.day, Clock.label()], Jeu.guest() and main.share.host_name == "Mika" and Clock.day == 3)
+	await check("chez Mika, au tour 3 (%d, %s)" % [Clock.tour, Clock.label()], Jeu.guest() and main.share.host_name == "Mika" and Clock.tour == 3)
 	await check("son ile, pas la notre", Jeu.monde.batiments.has("boutique") and main.batiments.nodes.has("boutique"))
 	await check("ses habitants sont la (%d)" % main.folk.all.size(), main.folk.all.has("grisou") and main.folk.all.aubin is Figurant)
 	flag("ami_pret")
@@ -512,13 +512,13 @@ func ami_base() -> void:
 	main.cam.snap()
 	flag("dehors")
 	var j := (await until("nouveau_jour")).split("|")
-	await check("le nouveau jour arrive ici aussi (%d)" % Clock.day, await real_wait(func(): return Clock.day == int(j[0]), 8.0))
+	await check("le nouveau tour arrive ici aussi (%d)" % Clock.tour, await real_wait(func(): return Clock.tour == int(j[0]), 8.0))
 	await check("memes trouvailles au sol (%d sur %s)" % [main.pickups.ground.size(), j[1]], await real_wait(func(): return main.pickups.ground.size() == int(j[1]), 8.0))
 	flag("vu_jour")
 	await until("ferme")
 	await check("retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 	await shot("retour_titre")
-	await check("notre partie est intacte : jour %d, %s" % [int(Jeu.state.day), Jeu.state.name], int(Jeu.state.day) == 12 and absf(float(Jeu.state.hour) - 15.0) < 0.2 and not Jeu.away())
+	await check("notre partie est intacte : tour %d, %s" % [int(Jeu.state.day), Jeu.state.name], int(Jeu.state.day) == 12 and Clock.tour == 12 and not Jeu.away())
 	await check("notre sac du solo n'a pas bouge", Jeu.count("coquillage_nacre") == 0 and Jeu.count("pomme") == 5 and Jeu.count("cristal") == 1)
 	Jeu.use_slot(Jeu.GUEST)
 	await check("notre sac d'invite garde ce que l'on a recu", Jeu.count("coquillage_nacre") >= 2 and Jeu.count("pomme") >= 3)
@@ -550,7 +550,7 @@ func tap_case(id: String) -> void:
 func hote_cinq() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	Settings.set_v("accueil", 3)
 	await _start_state()
 	await check("ile ouverte", main.share.open_island())
@@ -612,7 +612,7 @@ func hote_cinq() -> void:
 
 func ami_cinq() -> void:
 	state_of(["Zoé", "Noa", "Lina", "Tom", "Max"][num - 1], {"skin": num, "hair": num + 1, "hair_color": num * 2, "top": [["tee", 1], ["pull", 0], ["sweat", 1], ["cire", 0], ["tee", 0]][num - 1], "hat": []})
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	if num == 5:
@@ -717,7 +717,7 @@ func ami_cinq() -> void:
 func hote_coupure() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	await _start_state()
 	await check("ile ouverte", main.share.open_island())
 	flag("pid", str(OS.get_process_id()))
@@ -731,7 +731,7 @@ func hote_coupure() -> void:
 
 func ami_coupure() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2})
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	var pid := await until("pid")
@@ -767,7 +767,7 @@ func ami_coupure() -> void:
 func hote_retard() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	await _start_state()
 	main.share.open_island()
 	flag("pid", str(OS.get_process_id()))
@@ -787,7 +787,7 @@ func hote_retard() -> void:
 
 func ami_retard() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2})
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	var pid := await until("pid")
@@ -822,7 +822,7 @@ func ami_retard() -> void:
 func hote_fige() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	await _start_state()
 	main.share.open_island()
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
@@ -869,7 +869,7 @@ func ami_fige() -> void:
 func hote_triche() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	Jeu.state.reserve["chaise_rustique"] = 1
 	Settings.set_v("accueil", 2)
 	await _start_state()
@@ -1022,7 +1022,7 @@ func heights(points: Array) -> Array:
 
 func hote_commune() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
-	Clock.day = 12
+	Clock.tour = 12
 	Clock.hour = 15.0
 	Jeu.state.songes = 777
 	Jeu.save_game()
@@ -1041,7 +1041,7 @@ func hote_commune() -> void:
 	await must("l'ile commune est ouverte", await real_wait(func(): return main.share.hosting() and main.panel is AmisPanel, 60.0))
 	await pause(0.5)
 	await shot("code_commune")
-	await check("une ile neuve, jour %d, %d piécettes" % [Clock.day, Jeu.state.songes], Clock.day == 1 and int(Jeu.state.songes) < 777 and Jeu.state.name == "Mika")
+	await check("une ile neuve, tour %d, %d piécettes" % [Clock.tour, Jeu.state.songes], Clock.tour == 1 and int(Jeu.state.songes) < 777 and Jeu.state.name == "Mika")
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
 	await press_icon("fermer")
 	await wait(playing, 5.0)
@@ -1124,7 +1124,7 @@ func ami_commune() -> void:
 	await press(func(b): return b.text.begins_with("Solo"), "Solo")
 	await check("son premier matin commence", await real_wait(func(): return main.mode == Main.Mode.CINEMATIQUE, 60.0))
 	await wait(func(): return main.box.is_open(), 60.0)
-	await check("chez lui, au jour 1", not Jeu.away() and Clock.day == 1 and Jeu.state.name == "Lou")
+	await check("chez lui, au tour 1", not Jeu.away() and Clock.tour == 1 and Jeu.state.name == "Lou")
 	await shot("premier_matin")
 
 
@@ -1136,7 +1136,7 @@ const SPOTS := [Vector2(-13.5, 5.0), Vector2(-12.0, 4.0), Vector2(-15.0, 4.0), V
 func hote_atelier() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	Jeu.state.eclats = Jeu.threshold(14)
 	for id in ["banc", "lampadaire", "pousse_cerisier", "fl_tulipe_4"]:
 		Jeu.state.reserve[id] = 4
@@ -1181,8 +1181,7 @@ func hote_atelier() -> void:
 	main.share.hurry()
 	await give_digest("deplacee")
 	# une fête : le décor posé sur la place se voit chez l'ami, et s'en va à la fin
-	Clock.day = 28 + 20
-	Clock.hour = 19.0
+	on_day(feast_day("lanternes"), 19.0)
 	main.events._t = 0.0
 	main.meteo.refresh()
 	await check("la fete commence", await real_wait(func(): return main.events.here.get("id", "") == "lanternes", 8.0))
@@ -1190,8 +1189,7 @@ func hote_atelier() -> void:
 	await pause(0.5)
 	flag("fete", JSON.stringify([main.events._deco.store.size(), main.events.center.x, main.events.center.y]))
 	await until("fete_vue")
-	Clock.hour = 23.9
-	Clock.advance(6.0)
+	on_day(Clock.today() + 1, 10.0)
 	main.events._t = 0.0
 	await real_wait(func(): return main.events.here.is_empty(), 8.0)
 	main.share.hurry()
@@ -1205,7 +1203,7 @@ func ami_atelier() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "eye_color": 1, "top": ["tee", 1]})
 	Jeu.state.reserve = {}
 	Jeu.state.eclats = 0
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	main.share.join(_where(), int(c[1]), c[0])
@@ -1308,7 +1306,7 @@ func ami_atelier() -> void:
 func hote_tenue() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	await _start_state()
 	main.share.open_island()
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
@@ -1339,7 +1337,7 @@ func hote_tenue() -> void:
 
 func ami_tenue() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "eye_color": 1, "top": ["tee", 1], "hat": []})
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	log_line("envoye : %s" % str(Jeu.state.look))
@@ -1368,7 +1366,7 @@ func ami_tenue() -> void:
 func hote_droits() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	Jeu.state.day = 3
-	Jeu.state.hour = 21.0
+	Clock.hour = 21.0
 	Settings.set_v("accueil", 1)
 	Jeu.state.reserve["lampadaire"] = 2
 	await _start_state()
@@ -1390,7 +1388,7 @@ func hote_droits() -> void:
 	flag("ramasser")
 	await until("arrose")
 	await pause(0.6)
-	await check("le potager est arrose chez nous", Jeu.monde.champs.values().filter(func(c): return Potager.wet(c, Clock.day)).size() >= 1)
+	await check("le potager est arrose chez nous", Jeu.monde.champs.values().filter(func(c): return Potager.wet(c, Clock.tour)).size() >= 1)
 	await until("lampe")
 	await pause(0.6)
 	var off: int = Jeu.monde.poses.values().filter(func(p): return p.get("off", false)).size()
@@ -1434,7 +1432,7 @@ func hote_droits() -> void:
 
 func ami_droits() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	main.share.join(_where(), int(c[1]), c[0])
@@ -1454,7 +1452,7 @@ func ami_droits() -> void:
 	if main.current == ch:
 		await act()
 		await pause(1.0)
-	await check("rien d'arrose", Jeu.monde.champs.values().filter(func(r): return Potager.wet(r, Clock.day)).is_empty())
+	await check("rien d'arrose", Jeu.monde.champs.values().filter(func(r): return Potager.wet(r, Clock.tour)).is_empty())
 	flag("promene")
 	await until("ramasser")
 	await check("le droit de ramasser arrive", await real_wait(func(): return Jeu.right() == 2, 8.0))
@@ -1463,7 +1461,7 @@ func ami_droits() -> void:
 	await check("on peut arroser (%s)" % (main.current.label if main.current else "rien"), main.current == ch and ch.label == "Arroser")
 	await act()
 	await wait(playing, 6.0)
-	await real_wait(func(): return Jeu.monde.champs.values().any(func(r): return Potager.wet(r, Clock.day)), 6.0)
+	await real_wait(func(): return Jeu.monde.champs.values().any(func(r): return Potager.wet(r, Clock.tour)), 6.0)
 	flag("arrose")
 	# une lampe
 	var lamp: Interactable = null
@@ -1552,7 +1550,7 @@ func _holes_list() -> String:
 func hote_nature() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	Jeu.state.day = 3
-	Jeu.state.hour = 22.0
+	Clock.hour = 22.0
 	Jeu.state.eclats = Jeu.threshold(12)
 	for t in ["pelle", "hache"]:
 		if not Jeu.state.outils.has(t):
@@ -1618,8 +1616,8 @@ func hote_nature() -> void:
 	await wait(playing, 6.0)
 	flag("hote_fini", "%d|%s" % [m, id])
 	await until("ami_a_vu")
-	# un nouveau jour : tout se referme, tout repousse, pareil partout
-	Clock.sleep_until(7.0)
+	# un nouveau tour : tout se referme, tout repousse, pareil partout
+	Clock.rest()
 	await pause(2.0)
 	flag("matin", _cargo_list() + "#" + _holes_list())
 	await until("fini", 60.0)
@@ -1894,7 +1892,7 @@ func _build(b: String, near_: Vector2) -> bool:
 func hote_creatif() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	Jeu.state.songes = 12
-	Clock.day = 9
+	Clock.tour = 9
 	Jeu.save_game()
 	Jeu.has_save = true
 	await main._show_title()
@@ -2025,14 +2023,12 @@ func hote_village() -> void:
 	# le potager pousse pendant la nuit
 	var k0: String = Jeu.monde.champs.keys()[0] if not Jeu.monde.champs.is_empty() else ""
 	log_line("%d carres au potager" % Jeu.monde.champs.size())
-	Clock.hour = 4.9
-	Clock.advance(0.3)
+	Clock.rest()
 	main.share.hurry()
 	await pause(1.0)
 	await give_digest("matin")
 	# la fête des lanternes : le décor se voit chez l'ami
-	Clock.day = 28 + 20
-	Clock.hour = 19.0
+	on_day(feast_day("lanternes"), 19.0)
 	main.events._t = 0.0
 	main.meteo.refresh()
 	await check("la fete commence", await real_wait(func(): return main.events.here.get("id", "") == "lanternes", 8.0))
@@ -2045,7 +2041,7 @@ func hote_village() -> void:
 
 func ami_village() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1], "hat": []})
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.state.songes = 3000
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
@@ -2160,7 +2156,7 @@ func _podium(n: String) -> Array:
 func hote_jeux() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	await _start_state()
 	main.share.open_island()
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
@@ -2303,7 +2299,7 @@ func _vote_all() -> void:
 func ami_jeux() -> void:
 	state_of(["Zoé", "Noa"][num - 1], {"skin": 6 if num == 1 else 1, "hair": num + 1, "hair_color": num * 2, "top": [["tee", 1], ["pull", 0]][num - 1], "hat": []})
 	Jeu.state.eclats = 0
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	await get_tree().create_timer(num * 0.6).timeout
@@ -2390,7 +2386,7 @@ func ami_jeux() -> void:
 func hote_arret() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5})
 	Jeu.state.day = 3
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	await _start_state()
 	main.share.open_island()
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
@@ -2439,7 +2435,7 @@ func hote_arret() -> void:
 
 func ami_arret() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "top": ["tee", 1], "hat": []})
-	Clock.day = 5
+	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	for turn in [1, 2, 3]:
@@ -2668,7 +2664,7 @@ func hote_ville() -> void:
 	await main.city.leave()
 	await real_wait(func(): return not Jeu.in_town() and playing(), 60.0)
 	await check("de retour chez soi, la liaison est fermee", s.role == "" and not s.town.on and not Jeu.in_town())
-	await check("mon horloge n'a pas saute (%.1f h, jour %d)" % [Clock.hour, Clock.day], Clock.hour < 14.0 and Clock.day <= 2)
+	await check("mon horloge n'a pas saute (%.1f h, tour %d)" % [Clock.hour, Clock.tour], Clock.hour < 14.0 and Clock.tour <= 3)
 	await until("releve")
 	# et il revient
 	await _embark()
@@ -2805,7 +2801,7 @@ func _mine() -> Dictionary:
 	for k: String in ["name", "eclats", "songes", "friends", "quests", "succes", "collection", "objectifs", "outils", "recettes", "styles", "outfits", "guide", "vehicules", "reserve", "flags", "habitants", "bag", "musee", "missions", "day"]:
 		out[k] = JSON.stringify(Jeu.state.get(k), "", true)
 	out["mon ile"] = JSON.stringify(Jeu.state.world, "", true).md5_text()
-	out["jour"] = str(Clock.day)
+	out["jour"] = str(Clock.tour)
 	out["ville"] = JSON.stringify([Jeu.visite.batiments, Jeu.visite.poses, Jeu.visite.get("arbres"), Jeu.visite.get("relief"), Jeu.visite.get("droit"), Jeu.visite.get("reserve"), Jeu.visite.get("nom")], "", true).md5_text()
 	out["immeubles"] = str(main.batiments.nodes.size())
 	out["jeu entre amis"] = main.games.step
@@ -3217,7 +3213,7 @@ func hote_grotte() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	_cave_state("Mika")
 	Jeu.state.day = 5
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	Settings.set_v("accueil", 1)
 	await _start_state()
 	await check("ile ouverte", main.share.open_island())
@@ -3352,7 +3348,7 @@ func hote_motifs() -> void:
 	Jeu.state.outfits.append(Motifs.TEE)
 	Jeu.state["motifs"] = {"liste": [{"n": "Coeur", "d": heart}, {"n": "Etoile", "d": star}], "choix": 0}
 	Jeu.state.day = 5
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	Settings.set_v("accueil", 1)
 	Settings.set_v("dessins", true)
 	await _start_state()
@@ -3455,7 +3451,7 @@ func hote_betes() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	Jeu.state.eclats = Jeu.threshold(12)
 	Jeu.state.day = 5
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	Jeu.state.songes = 5000
 	Settings.set_v("accueil", 1)
 	Jeu.state["compagnons"] = {"liste": [{"e": "lapin", "p": 3, "v": 1, "c": 2, "n": "Flocon", "j": 1, "a": 20}], "avec": 0}
@@ -3480,8 +3476,8 @@ func hote_betes() -> void:
 	main.share.set_right(id, 2)
 	flag("ramasser")
 	await until("soigne")
-	await check("il a nourri notre poule (%s)" % _herd("m"), await real_wait(func(): return int(Ferme.store()[hens + ":0"].get("m", 0)) == Clock.day, 6.0))
-	await check("et caline notre mouton (%s)" % _herd("k"), await real_wait(func(): return int(Ferme.store()[barn + ":0"].get("k", 0)) == Clock.day, 6.0))
+	await check("il a nourri notre poule (%s)" % _herd("m"), await real_wait(func(): return int(Ferme.store()[hens + ":0"].get("m", 0)) == Clock.tour, 6.0))
+	await check("et caline notre mouton (%s)" % _herd("k"), await real_wait(func(): return int(Ferme.store()[barn + ":0"].get("k", 0)) == Clock.tour, 6.0))
 	await check("les oeufs et la laine n'ont pas bouge (%s)" % _herd("p"), int(Ferme.store()[hens + ":0"].p) == 2 and int(Ferme.store()[barn + ":0"].p) == Ferme.WOOL)
 	flag("vu_soigne")
 	await until("triche")
@@ -3508,8 +3504,7 @@ func hote_betes() -> void:
 	main._leave_room_now()
 	await until("dehors")
 	# la nuit passe : chacun voit les mêmes œufs
-	Clock.hour = 4.95
-	Clock.advance(0.2)
+	Clock.rest()
 	await pause(1.0)
 	flag("jour", _herd("p"))
 	await check("nos poules ont pondu (%s)" % _herd("p"), Ferme.store().values().any(func(r: Dictionary) -> bool: return r.e == "poule" and int(r.p) > 0))
@@ -3559,7 +3554,7 @@ func ami_betes() -> void:
 	main.farm._approach(barn + ":0")
 	await pause(1.6)
 	await wait(playing, 6.0)
-	await check("un calin, pas de tonte", Jeu.count("laine") == 0 and int(Ferme.store()[barn + ":0"].get("k", 0)) == Clock.day)
+	await check("un calin, pas de tonte", Jeu.count("laine") == 0 and int(Ferme.store()[barn + ":0"].get("k", 0)) == Clock.tour)
 	flag("soigne")
 	await until("vu_soigne")
 	# un jeu trafiqué : des œufs, de l'amitié et un mouton sortis de nulle part
@@ -3623,12 +3618,12 @@ func hote_prive() -> void:
 	Jeu.has_save = true
 	Jeu.state.eclats = Jeu.threshold(16)
 	Jeu.state.day = 6
-	Jeu.state.hour = 17.0
+	Clock.hour = 17.0
 	Jeu.state.songes = 3000
 	Jeu.state.reserve["bois"] = 40
 	var who: String = Residents.ids().filter(func(w: String) -> bool: return not Citadins.is_one(w))[0]
-	Jeu.state.habitants[who] = {"etat": "tente", "jour": 6, "tente": Residents.TENT}
-	Jeu.state["visiteurs"] = {"qui": who, "jour": 6, "prochain": 13, "vus": {who: 6}}
+	Jeu.state.habitants[who] = {"etat": "tente", "jour": Clock.today(), "tente": Residents.TENT}
+	Jeu.state["visiteurs"] = {"qui": who, "jour": Clock.today(), "prochain": Clock.today() + 2, "vus": {who: Clock.today()}}
 	await _start_state()
 	await must("ile ouverte", main.share.open_island())
 	await check("un code de six signes (%s)" % main.share.code, main.share.code.length() == Salon.LONG and Salon.tidy_code(main.share.code) == main.share.code)
@@ -3646,16 +3641,16 @@ func hote_prive() -> void:
 	flag("dors")
 	await must("on me demande si je dors aussi", await real_wait(func(): return main.panel is Question and main.panel.heading == "On dort aussi ?", 20.0))
 	await shot("on_dort_aussi")
-	await press_text("Oui, bonne nuit")
-	await check("la nuit est passee pour tous", await real_wait(func(): return Clock.day == 7 and playing(), 30.0))
-	await check("il est sept heures (%s)" % Clock.label(), absf(Clock.hour - 7.0) < 0.6)
-	flag("reveil", str(Clock.day))
+	await press_text("Oui, une petite sieste")
+	await check("tout le monde a dormi, l'ile s'est renouvelee", await real_wait(func(): return Clock.tour == 7 and playing(), 30.0))
+	await check("et il est toujours la vraie heure (%s)" % Clock.label(), absf(Clock.hour - 17.0) < 0.6)
+	flag("reveil", str(Clock.tour))
 	# il recommence, je dis non
 	await until("encore")
 	await must("il redemande", await real_wait(func(): return main.panel is Question and main.panel.heading == "On dort aussi ?", 20.0))
 	await press_text("Pas maintenant")
 	await until("refus_vu")
-	await check("personne n'a dormi", Clock.day == 7)
+	await check("personne n'a dormi", Clock.tour == 7)
 	# mon téléphone s'éteint d'un coup
 	main.save()
 	var kept := main.share.code
@@ -3693,7 +3688,7 @@ func hote_prive() -> void:
 		await pause(1.0)
 		log_line("suite : occupee=%s role=%s etape=%s liaison=%s mode=%s occupe=%s" % [main.share.gate.busy, main.share.role, main.share.stage, main.share.link.active(), main.mode, main._busy])
 	await check("je reprends la suite", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 60.0))
-	await check("l'ile est intacte", Jeu.monde.nom == "Sans Mika" and int(Jeu.monde.maison.niveau) == 2 and Clock.day == 7)
+	await check("l'ile est intacte", Jeu.monde.nom == "Sans Mika" and int(Jeu.monde.maison.niveau) == 2 and Clock.tour == 7)
 	main.save()
 	await check("et je peux toujours changer le code", await main.share.orders.ask("code", [Salon.fresh_code()]) and String(Salon.card().code) != kept)
 
@@ -3730,18 +3725,18 @@ func ami_prive() -> void:
 	await pause(1.0)
 	flag("a_fait")
 	await until("dors")
-	await check("je me couche", await main.share.orders.ask("dodo", [7.0]))
+	await check("je me couche", await main.share.orders.ask("dodo", []))
 	await check("j'attends les autres", await real_wait(func(): return main.panel is Question and main.panel.heading == "On s'endort…", 6.0))
 	var day := int(await until("reveil", 60.0))
-	await check("je me reveille avec lui, jour %d" % Clock.day, await real_wait(func(): return playing() and Clock.day == day, 20.0))
+	await check("je me reveille avec lui, tour %d" % Clock.tour, await real_wait(func(): return playing() and Clock.tour == day, 20.0))
 	await pause(1.0)
 	flag("encore")
-	await main.share.orders.ask("dodo", [19.0])
-	await check("il n'a pas sommeil : la question se referme", await real_wait(func(): return main.share.night.until < 0.0 and not (main.panel is Question), 30.0))
+	await main.share.orders.ask("dodo", [])
+	await check("il n'a pas sommeil : la question se referme", await real_wait(func(): return not main.share.night.asked and not (main.panel is Question), 30.0))
 	flag("refus_vu")
 	await until("eteint")
 	await must("je prends la suite", await real_wait(func(): return main.share.role == "hote" and playing() and not Jeu.guest(), 90.0))
-	await check("l'ile entiere est chez moi", Mairie.has("bancs") and Residents.invited(c[2]) and Jeu.monde.nom == "Les Deux Vagues" and Clock.day == day)
+	await check("l'ile entiere est chez moi", Mairie.has("bancs") and Residents.invited(c[2]) and Jeu.monde.nom == "Les Deux Vagues" and Clock.tour == day)
 	await check("mes affaires aussi", int(Jeu.state.songes) < 9000 and Jeu.state.name == "Zoé")
 	await check("le meme code", main.share.code == c[0])
 	await main.share.orders.ask("nom", ["Sans Mika"])
@@ -3767,7 +3762,7 @@ func hote_loin() -> void:
 	Jeu.has_save = true
 	Jeu.state.eclats = Jeu.threshold(16)
 	Jeu.state.day = 6
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	await _start_state()
 	await must("ile ouverte", main.share.open_island())
 	await must("la porte d'internet s'ouvre", await real_wait(func(): return main.share.tress.web.active() and main.share.tress.web.hosting, 15.0))
@@ -3840,7 +3835,7 @@ func hote_sortie() -> void:
 	Jeu.has_save = true
 	Jeu.state.eclats = Jeu.threshold(16)
 	Jeu.state.day = 6
-	Jeu.state.hour = 10.0
+	Clock.hour = 10.0
 	Settings.set_v("ville_internet_vu", true)
 	Assemblee.anywhere = true
 	await _start_state()
@@ -3968,7 +3963,7 @@ func hote_aventure() -> void:
 	Jeu.has_save = true
 	Jeu.state.eclats = Jeu.threshold(12)
 	Jeu.state.day = 6
-	Jeu.state.hour = 15.0
+	Clock.hour = 15.0
 	Jeu.state.reserve["pomme"] = 6
 	await _start_state()
 	await must("ile ouverte", main.share.open_island())

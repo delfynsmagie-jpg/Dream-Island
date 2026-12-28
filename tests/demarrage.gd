@@ -73,5 +73,5 @@ func _report() -> void:
 		print("  %-28s %4d images %7.0f ms  la pire %5.0f ms  trop longues %d" % [k, by[k][0], by[k][1], by[k][2], by[k][3]])
 	if _in > 0:
 		var p := main.player.pos2()
-		print("  en jeu apres %.1f s : jour %d, %.1f h, %d habitants, %d batiments, trajet jusqu'a la mairie %s, sans chemin %s" % [(_in - _played) / 1000.0, Clock.day, Clock.hour, main.folk.all.size(), main.batiments.nodes.size(), main.walk.connected(p, main.batiments.threshold("mairie")), Voirie.lonely(main.world.data, Jeu.monde)])
+		print("  en jeu apres %.1f s : tour %d, %.1f h, %d habitants, %d batiments, trajet jusqu'a la mairie %s, sans chemin %s" % [(_in - _played) / 1000.0, Clock.tour, Clock.hour, main.folk.all.size(), main.batiments.nodes.size(), main.walk.connected(p, main.batiments.threshold("mairie")), Voirie.lonely(main.world.data, Jeu.monde)])
 	get_tree().quit()

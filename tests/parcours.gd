@@ -5,7 +5,7 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit"]
@@ -13,7 +13,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
+	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
@@ -1409,7 +1409,7 @@ func e_rues() -> void:
 	for f in ["rencontre_aubin", "tutoriel"]:
 		Jeu.state.flags[f] = true
 	Jeu.state.day = 3
-	Jeu.state.hour = 9.5
+	Clock.hour = 9.5
 	var w := Monde.nouveau(5, true)
 	for b: String in Db.village_avant.batiments:
 		var at: Array = Db.village_avant.batiments[b]
@@ -1498,7 +1498,7 @@ func e_direct() -> void:
 		Jeu.state.flags[f] = true
 	Jeu.state.friends["aubin"] = 44
 	Jeu.state.day = 3
-	Jeu.state.hour = 9.5
+	Clock.hour = 9.5
 	Jeu.state.pos = [-7.6, -0.4]
 	await _start_state()
 	await check("partie avancee chargee", playing() and Jeu.level() == 9)
@@ -2345,6 +2345,47 @@ func e_potager() -> void:
 
 func refresh_near() -> void:
 	main.refresh_action()
+
+
+func e_quai() -> void:
+	## Sur le grand quai, on ne pêche qu'au bord, face à l'eau : jamais à travers les planches, ni dans la coque du paquebot.
+	await wait(playing, 8.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(3))
+	if not Jeu.has_tool("canne"):
+		Jeu.state.outils.append("canne")
+	var c := Places.QUAY
+	var F := main.fishing
+	var inner := 0
+	var edge := 0
+	var under := 0
+	for z in range(-4, 5):
+		for x in range(-7, 8):
+			var p := c + Vector2(x, z)
+			if main.walk.blocked(p, 0.24):
+				continue
+			main.player.teleport(p, Vector2(0, 1))
+			for a in 8:
+				main.player.dir = Vector2.from_angle(a * PI / 4.0)
+				if F._water_ahead():
+					under += int(F._covered(F._place.data.eau))
+					if minf(7.5 - absf(x), 4.3 - absf(z)) > Peche.AU_BORD:
+						inner += 1
+					else:
+						edge += 1
+	await check("au milieu du grand quai, on ne peche pas (%d)" % inner, inner == 0)
+	await check("au bord, oui, et toujours dans l'eau libre (%d, %d sous les planches)" % [edge, under], edge > 40 and under == 0)
+	main.player.teleport(c + Vector2(3.0, 0.4), Vector2(1, 0))
+	await pause(1.2)
+	await check("au milieu, pas de bouton", not F._place.enabled)
+	main.player.teleport(c + Vector2(7.0, 1.0), Vector2(1, 0))
+	await check("au bord, le bouton revient", await wait(func(): return F._place.enabled and main.current != null and main.current.kind == "eau_peche", 5.0))
+	await act()
+	await wait(func(): return F.step == Peche.Etape.ATTENTE, 6.0)
+	await check("le bouchon flotte a cote du quai", F.step == Peche.Etape.ATTENTE and not F._covered(F.spot) and main.fishing.water.kind(F.spot) == "mer")
+	await pause(0.5)
+	await shot("quai_peche")
+	F.cancel()
+	await wait(playing, 8.0)
 
 
 func e_peche() -> void:

@@ -32,7 +32,7 @@ func _ready() -> void:
 	rng.seed = 12
 	Jeu.state = Jeu.new_state()
 	Jeu.state.eclats = Jeu.threshold(30)
-	Clock.day = 40
+	Clock.tour = 40
 	Jeu.state.world = Monde.nouveau(2026)
 	Jeu.state.world.nom = "L'île terminée"
 	if "ferme" in OS.get_cmdline_user_args():

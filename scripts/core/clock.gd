@@ -179,3 +179,5 @@ func _wind(v: float) -> void:
 	_hour = h
 	if not guided and not town:
 		base = shift
+	if beat > 0:
+		count()                          # déplacer les aiguilles n'est pas laisser passer le temps

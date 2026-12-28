@@ -30,11 +30,11 @@ func open_town(opt: Dictionary) -> void:
 	Jeu.state.started = true
 	Jeu.state.name = "Mika"
 	Jeu.state.look = Avatar.default_look()
-	Clock.fixed = opt.de
+	Clock.hour = opt.de
 	Citadins.refresh()
 	Jeu.visite = Ville.world_of()
 	Jeu.visite["meteo"] = "soleil"
-	Clock.enter_town()
+	Clock.town = true
 	await main.city._show(true)
 	main.voile.visible = false
 	main.mode = Main.Mode.JEU
@@ -60,7 +60,7 @@ func watch(opt: Dictionary) -> void:
 		var d := get_process_delta_time() / 60.0
 		t += d
 		frames += 1
-		Clock.fixed = fposmod(opt.de + t, 24.0)
+		Clock.hour = fposmod(opt.de + t, 24.0)
 		if t >= next:
 			next += 1.0
 			var out := 0
