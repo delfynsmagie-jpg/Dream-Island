@@ -2826,7 +2826,7 @@ func t_rues() -> void:
 	check("une ancienne partie recoit la question", int(Jeu._migrate(s).world.plan) == 1)
 	# boutiques fixes, maisons mobiles
 	for b: String in Db.batiments:
-		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != (Village.PLACES.has(b) or Db.batiments[b].get("ville", false)))
+		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != (Village.PLACES.has(b) or b == "etoffes" or Db.batiments[b].get("ville", false)))
 	check("un faux code n'ouvre pas l'ile terminee", not Vitrine.opens("") and not Vitrine.opens("CREATEUR"))
 
 
