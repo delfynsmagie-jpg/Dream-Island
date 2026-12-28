@@ -158,7 +158,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Nom d'un villageois quand on s'approche ; seize insectes de plus ; commerçants qui restent dans leur magasin ; pastille rouge devant l'icône ; logo du courrier attaché à la boîte.
 
 **Faim, événements, rollers et lumière de minuit (0.15)**
-- Faim et soif (`scripts/systemes/ventre.gd`, `repas.gd`) : une barre vide fait marcher moins vite, rien d'autre ; on peut les couper dans les réglages.
+- Faim et soif (`scripts/core/ventre.gd`, `repas.gd`) : une barre vide fait marcher moins vite, rien d'autre ; on peut les couper dans les réglages.
 - Panneau des événements (`affiche.gd`), Piste Étincelle (`rollers.gd`, `scripts/world/piste_etincelle.gd`), lumière de minuit et grande cage (`minuit.gd`, `nuee.gd`).
 - Rien ne devient transparent devant le joueur : `CameraRig` connaît le volume des bâtiments (`data/volumes.json`, `tools/art/volumes.py`) et passe au-dessus des toits.
 
