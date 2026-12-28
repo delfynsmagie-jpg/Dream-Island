@@ -10,7 +10,7 @@ on:
     types: [completed]
     branches: [main]
   push:
-    branches: [essai-iphone]
+    branches: [essai-iphone, essai-ipa]
   workflow_dispatch:
 
 permissions:
