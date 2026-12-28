@@ -143,13 +143,87 @@ def ailes():
     return ms
 
 
+# --- la Piste Etincelle : casques, bandeau, visiere, genouilleres, fusee dorsale
+def _bol(haut=1.120, bas=0.912, avant=0.030, col=MAIN):
+    """Casque rond : plus haut devant, pour degager les yeux."""
+    w = lambda an, r: avant * np.cos(an) * np.clip((r - 0.10) / 0.14, 0, 1)
+    k = (haut - bas) / 0.21; y = lambda q: haut - (1.120 - q) * k
+    return lathe([(0.001, y(1.120)), (0.085, y(1.116)), (0.160, y(1.096)), (0.213, y(1.054)), (0.243, y(0.992)), (0.251, y(0.940)), (0.249, bas), (0.238, bas - 0.003), (0.232, bas + 0.020)], 40, w, col=col)
+
+
+def _arete(x, col, r=0.013, y0=0.0):
+    """Nervure qui passe du front a la nuque."""
+    t = np.linspace(-1.12, 1.22, 19); R = 0.252 * np.sqrt(max(0.05, 1 - (x / 0.27) ** 2)); return sweep(np.stack([np.full(19, x) * (0.75 + 0.25 * np.cos(t)), 0.905 + y0 + np.cos(t) * 0.218 * np.sqrt(max(0.05, 1 - (x / 0.30) ** 2)), -np.sin(t) * R - 0.004], 1), 1.0, 6, "cloth", col, section=np.stack([np.cos(np.linspace(0, 2 * np.pi, 6, endpoint=False)) * r * 1.5, np.sin(np.linspace(0, 2 * np.pi, 6, endpoint=False)) * r * 0.7], 1))
+
+
+def _sangle():
+    return [sweep(bezier([(0.246 * s, 0.925, 0.020), (0.243 * s, 0.840, 0.030), (0.196 * s, 0.742, 0.062), (0.0, 0.690, 0.110)], 12), 0.0075, 5, "cloth", LIGHT) for s in (1, -1)]
+
+
+def casque_bol():
+    return [_bol(), ring_at(0.2505, 0.940, 0.006, 0.014, TRIM), star_on(0, 1.000, 0.242, 0.034)] + [_arete(x, TRIM) for x in (-0.085, 0.0, 0.085)] + _sangle()
+
+
+def casque_comete():
+    """Profile pour la vitesse : une queue pointue et une bande centrale."""
+    def fn(p):
+        q = p.copy(); d = sd_ellipsoid(q, (0, 0.925, -0.010), (0.253, 0.200, 0.258)); d = smin(d, sd_tube(q, [(0, 0.985, -0.120), (0, 0.985, -0.280), (0, 0.960, -0.430)], [0.150, 0.085, 0.012], 10), 0.10)
+        cut = (F32(0.925) - q[:, 1]) + F32(0.13) * q[:, 2]; return smax(d, cut, 0.012)
+    c = lambda v, n: np.where((np.abs(v[:, 0]) < 0.034)[:, None], np.asarray(LIGHT, float)[None], np.where((np.abs(v[:, 0]) < 0.062)[:, None], np.asarray(TRIM, float)[None], np.asarray(MAIN, float)[None]))
+    m = sdf_mesh(fn, (-0.29, 0.86, -0.46), (0.29, 1.16, 0.28), 0.0105, 1500, "cloth", c, ao=0.03); m.uv = np.c_[m.v[:, 0] * 2.2, m.v[:, 2] * 2.2]
+    v = sweep(np.stack([np.sin(np.linspace(-1.25, 1.25, 19)) * 0.250, np.full(19, 0.948), np.cos(np.linspace(-1.25, 1.25, 19)) * 0.246 - 0.004], 1), 0.010, 6, "cloth", TRIM); return [m, v] + _sangle()
+
+
+def casque_oreilles():
+    ms = [_bol(), ring_at(0.2505, 0.940, 0.006, 0.014, TRIM)]
+    for s in (1, -1):
+        def ear(p, g=0.0):
+            q = p.copy(); q[:, 2] = (q[:, 2] - F32(0.0)) * F32(1.7); return sd_tube(q, [(0.120 * s, 1.050, 0.0), (0.150 * s, 1.125, 0.0), (0.176 * s, 1.205, 0.0)], [0.068 - g, 0.050 - g, 0.012 - g * 0.3], 10)
+        ms.append(sdf_mesh(lambda p: ear(p), (min(0.03 * s, 0.26 * s), 1.00, -0.07), (max(0.03 * s, 0.26 * s), 1.24, 0.07), 0.0075, 380, "cloth", MAIN)); ms.append(sdf_mesh(lambda p: smax(ear(p - np.array([0, 0, 0.018], F32), 0.020), -(p[:, 2] - F32(0.020)), 0.004), (min(0.03 * s, 0.26 * s), 1.00, -0.02), (max(0.03 * s, 0.26 * s), 1.24, 0.09), 0.0065, 220, "cloth", TRIM))
+    return ms + [star_on(0, 1.000, 0.242, 0.030)] + _sangle()
+
+
+def bandeau():
+    a = np.linspace(0, 2 * np.pi, 41); y = 0.968 + 0.020 * np.cos(a); m = sweep(np.stack([np.sin(a) * 0.240, y, np.cos(a) * 0.232 - 0.004], 1), 1.0, 8, "cloth", MAIN, caps=False, section=np.stack([np.cos(np.linspace(0, 2 * np.pi, 8, endpoint=False)) * 0.013, np.sin(np.linspace(0, 2 * np.pi, 8, endpoint=False)) * 0.030], 1)); ms = [m, star_on(0, 0.990, 0.244, 0.032)]
+    for s in (1, -1): ms.append(sweep(bezier([(0.012 * s, 0.948, -0.238), (0.050 * s, 0.900, -0.275), (0.075 * s, 0.820, -0.290)], 9), 1.0, 4, "cloth", TRIM, section=[(-0.004, -0.020), (0.004, -0.020), (0.004, 0.020), (-0.004, 0.020)]))
+    ms.append(ellipsoid((0.030, 0.024, 0.022), (0, 0.948, -0.242), 9, 6, "cloth", TRIM)); return ms
+
+
+def lunettes_piste():
+    """Une visiere d'un seul tenant et sa sangle."""
+    n = 21; t = np.linspace(-0.92, 0.92, n); V, F_ = [], []
+    for k, (y, o) in enumerate(((0.806, 0.004), (0.816, 0.014), (0.862, 0.018), (0.908, 0.012), (0.916, 0.002))):
+        for a in t: w = 1 - 0.35 * np.abs(a / 0.92) ** 4; yy = 0.862 + (y - 0.862) * w; V.append((np.sin(a) * (0.232 + o), yy, np.cos(a) * (0.226 + o) - 0.004))
+    m = Mesh(np.array(V), grid_faces(5, n), mat="cloth"); m.recompute_normals()
+    if (m.n[:, 2]).mean() < 0: m.f = m.f[:, ::-1]; m.n = -m.n
+    m.color(MAIN); ms = [m]
+    for y, s in ((0.916, 1), (0.806, -1)): w = lambda a: 1 - 0.35 * np.abs(a / 0.92) ** 4; ms.append(sweep(np.array([(np.sin(a) * 0.240, 0.862 + (y - 0.862) * w(a), np.cos(a) * 0.234 - 0.004) for a in t]), 0.0085, 6, "cloth", TRIM))
+    b = np.linspace(0.90, 2 * np.pi - 0.90, 29); ms.append(sweep(np.stack([np.sin(b) * 0.244, np.full(29, 0.862), np.cos(b) * 0.236 - 0.004], 1), 1.0, 4, "cloth", LIGHT, section=[(-0.004, -0.017), (0.004, -0.017), (0.004, 0.017), (-0.004, 0.017)]))
+    ms.append(star_on(0.0, 0.0, 0.0, 0.016)); ms[-1].transform(T(0.150, 0.875, 0.196) @ Ry(40)); return ms
+
+
+def fusee():
+    """Deux petits reacteurs dans le dos, avec leurs flammes."""
+    ms = []
+    for s in (1, -1):
+        p = lathe([(0.030, 0.0), (0.046, 0.012), (0.050, 0.060), (0.050, 0.150), (0.040, 0.190), (0.018, 0.222), (0.001, 0.232)], 14, scale_z=1.0, cz=0.0, col=MAIN); e = lathe([(0.024, -0.024), (0.038, -0.020), (0.030, 0.006)], 12, scale_z=1.0, cz=0.0, col=TRIM); fl = lathe([(0.001, -0.115), (0.016, -0.075), (0.024, -0.030), (0.001, -0.018)], 9, scale_z=1.0, cz=0.0, col=LIGHT); r = ring_at(0.051, 0.110, 0.004, 0.014, TRIM, 15, 1.0, 0.0)
+        for m in (p, e, fl, r): m.translate(0.060 * s, 0.385, -0.170); ms.append(m)
+        a = extrude([(0, 0), (0.060, -0.040), (0.060, 0.015), (0, 0.075)], 0.010, "cloth", TRIM, 0.002); a.transform(T(0.104 * s, 0.400, -0.170) @ (Ry(180) if s < 0 else np.eye(4))); ms.append(a)
+    ms.append(rbox(0.110, 0.120, 0.040, 0.014, 2, "cloth", TRIM, (0, 0.490, -0.132))); ms.append(star_on(0, 0.490, -0.156, 0.030, 180)); return ms
+
+
+def pads_genou():
+    """Une coque et sa sangle, autour d'une articulation (l'os est a l'origine)."""
+    c = ellipsoid((0.046, 0.054, 0.026), (0, 0, 0.044), 12, 8, "cloth", MAIN); d = ellipsoid((0.027, 0.033, 0.016), (0, 0.002, 0.060), 10, 6, "cloth", TRIM); s = star_on(0, 0.002, 0.074, 0.013); b = ring_at(0.050, 0.0, 0.003, 0.016, LIGHT, 17, 0.96, 0.002); return [c, d, s, b]
+
+
 def main():
     g = GLB(); stats = {}
     off = -np.array([0, 0.625, 0])
-    for k, v in {"hat_haut_de_forme": haut_de_forme, "hat_beret": beret, "hat_sorcier": sorcier, "hat_couronne_or": couronne_or, "hat_casque": casque, "hat_oreilles_chat": oreilles_chat, "hat_bob": bob, "acc_lunettes_coeur": lunettes_coeur, "dos_ailes": ailes}.items():
+    for k, v in {"hat_haut_de_forme": haut_de_forme, "hat_beret": beret, "hat_sorcier": sorcier, "hat_couronne_or": couronne_or, "hat_casque": casque, "hat_oreilles_chat": oreilles_chat, "hat_bob": bob, "acc_lunettes_coeur": lunettes_coeur, "dos_ailes": ailes, "hat_casque_bol": casque_bol, "hat_casque_comete": casque_comete, "hat_casque_oreilles": casque_oreilles, "hat_bandeau": bandeau, "acc_lunettes_piste": lunettes_piste, "dos_fusee": fusee, "pads_genou": pads_genou}.items():
         ms = join(v())
         for m in ms:
-            if not k.startswith("dos_"):
+            if not k.startswith(("dos_", "pads_")):
                 m.translate(*off)
         stats[k] = sum(m.tris() for m in ms); g.node(k, g.mesh(k, ms))
     g.save(os.path.join(OUT, "avatar_plus.glb")); print(stats)

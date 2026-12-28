@@ -162,7 +162,7 @@ func dedans() -> void:
 		var c := main.player.pos2()
 		var room := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
 		var k := 0
-		for v: Array in [[0.0, Vector2(0, 0.55)], [-0.45, Vector2(-0.45, 0.0)], [0.45, Vector2(0.45, 0.0)]]:
+		for v: Array in [[0.0, Vector2(0, 0.55)], [-0.45, Vector2(-0.45, 0.0)], [0.45, Vector2(0.45, 0.0)]] + ([[PI, Vector2(0, 0.2)], [1.6, Vector2(0, 0)]] if LieuSpecial.is_one(lieu) else []):
 			var p: Vector2 = room + v[1] * Vector2(main.room.rx, main.room.rz)
 			if main.player.walk.blocked(p, 0.25):
 				p = c

@@ -132,7 +132,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			for k in 3:
 				out.append(_item(_pull(r, fruits), 5))
 		"couture":
-			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and not w.has("ville") and (not w.has("saison") or w.saison == season))
+			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and int(w.prix) > 0 and not w.has("ville") and (not w.has("saison") or w.saison == season))
 			if not list.is_empty():
 				out.append({"id": "tenue:" + Plongee.SUIT, "prix": int(Db.wardrobe_item(Plongee.SUIT).prix), "n": 1})      # toujours là
 				if Jeu.open("motifs"):
@@ -175,7 +175,7 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			var own: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("ville")).map(func(w: Dictionary) -> String: return w.id)
 			for id: String in deck("paillette", own, 9, day, seed_):
 				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
-			var others: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and not w.has("ville") and not w.has("saison") and w.id not in [Plongee.SUIT, Motifs.TEE]).map(func(w: Dictionary) -> String: return w.id)
+			var others: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and int(w.prix) > 0 and not w.has("ville") and not w.has("saison") and w.id not in [Plongee.SUIT, Motifs.TEE]).map(func(w: Dictionary) -> String: return w.id)
 			for id: String in deck("paillette_plus", others, 7, day, seed_):
 				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
 		"casserole":

@@ -9,6 +9,11 @@ uniform vec4 lueur : source_color = vec4(1.0, 0.80, 0.42, 1.0);
 uniform float lueur_jour = 0.0;
 uniform float lueur_force = 1.0;
 uniform float brillance = 0.0;
+#ifdef NEON
+#define LUEUR(c) (mix(c, vec3(1.0), 0.22) * 1.05)      // un neon brille de sa propre couleur
+#else
+#define LUEUR(c) lueur.rgb
+#endif
 uniform float enveloppe = 0.26;
 
 #ifdef TRAVERSANT
@@ -50,7 +55,7 @@ void fragment() {
 	col = mix(col, vec3(0.92, 0.95, 1.0) * mix(0.75, 1.0, ao), neige * smoothstep(0.42, 0.78, wn.y) * smoothstep(0.30, 0.85, ao) * 0.94);
 	ALBEDO = col * (1.0 - glow * 0.7);
 	float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION = col * hemi(wn) * mix(0.60, 1.0, ao) * 0.60 * (1.0 - glow) + rim_tint.rgb * col * f * 0.20 + lueur.rgb * glow * lueur_force;
+	EMISSION = col * hemi(wn) * mix(0.60, 1.0, ao) * 0.60 * (1.0 - glow) + rim_tint.rgb * col * f * 0.20 + LUEUR(col) * glow * lueur_force;
 }
 
 void light() {

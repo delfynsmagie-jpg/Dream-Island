@@ -8,7 +8,7 @@ const MAX_OUT := 800
 const MAX_ROOM := 120
 const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
-	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
+	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "boire": ["Boire", "goutte", 1], "evenements": ["Lire les événements", "calendrier", 2], "portail": ["Aller à la Piste Étincelle", "roller", 2], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
 	"lettre": ["Courrier", "lettre", 1], "trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "dessin": ["Choisir le dessin", "palette", 1],
 }
 
@@ -325,6 +325,11 @@ func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void
 		m.transform = tr * m.transform
 		add_child(m)
 		_extra[id] = m
+	elif it.has("voile"):
+		var v := PisteEtincelle.veil()
+		v.transform = tr
+		add_child(v)
+		_extra[id] = v
 	elif it.has("flamme") and not p.get("off", false):
 		var m := flame_node()
 		m.position = tr * Vector3(it.flamme[0], it.flamme[1], it.flamme[2])

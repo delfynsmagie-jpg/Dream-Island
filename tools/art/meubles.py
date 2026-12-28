@@ -971,7 +971,7 @@ UNIQUES = {
     "brasero": (brasero, "Brasero", "m", "lumiere", "dehors", 150, {"minerai": 3, "bois": 2}, [["#8E8AA0", "#5B5870", "#FFD35C"], ["#C9744F", "#8A5A46", "#FFD35C"]], 7, "Un petit soleil qui sent le bois.", F(rond=True, lum=[0, 0.6, 0, 1.6, 5.2, "#ff9d4d"], flamme=[0, 0.36, 0, 0.75], jour=0.35)),
     "borne_etoile": (borne_etoile, "Borne-étoile", "f", "lumiere", "dehors", 140, {"caillou": 4, "poussiere_etoile": 1}, V3, 10, "Une étoile filante qui a trouvé un travail.", F(rond=True, lum=[0, 0.72, 0, 1.3, 4.8, "#ffe6a0"])),
     # --- exterieur : decors
-    "fontaine": (fontaine, "Fontaine", "f", "deco", "dehors", 900, {"caillou": 20, "argile": 8, "cristal": 2}, V3, 15, "Fais un vœu. Elle est très discrète.", F(rond=True, son="riviere", lum=[0, 1.2, 0, 0.8, 4.0, "#cfeaff"])),
+    "fontaine": (fontaine, "Fontaine", "f", "deco", "dehors", 900, {"caillou": 20, "argile": 8, "cristal": 2}, V3, 15, "Fais un vœu. Elle est très discrète.", F(rond=True, son="riviere", action="boire", lum=[0, 1.2, 0, 0.8, 4.0, "#cfeaff"])),
     "puits": (puits, "Puits", "m", "deco", "dehors", 420, {"caillou": 14, "bois": 4}, V3, 9, "On remplit l'arrosoir, et parfois on entend l'écho.", F(rond=True, action="eau")),
     "statue_etoile": (lambda: statue("etoile"), "Statue de l'étoile", "f", "deco", "dehors", 380, {"caillou": 10, "poussiere_etoile": 2}, V3, 13, "Elle a posé trois jours sans bouger. Bravo.", F(rond=True, lum=[0, 0.95, 0.2, 0.6, 3.4, "#ffe6a0"])),
     "statue_lune": (lambda: statue("lune"), "Statue de la lune", "f", "deco", "dehors", 380, {"caillou": 10, "poussiere_etoile": 2}, V3, 13, "Toujours en croissant. Elle surveille sa ligne.", F(rond=True, lum=[0, 0.95, 0.2, 0.6, 3.4, "#fff0d0"])),

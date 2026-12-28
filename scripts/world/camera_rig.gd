@@ -20,6 +20,8 @@ var height_off := 0.78
 var indoor := false                 ## pièce : angle limité, la caméra vise entre la pièce et le joueur
 var room_center := Vector3.ZERO
 var reduce := false                 ## réduit les mouvements (réglage de confort)
+var airy := false                   ## lieu à part, en plein air
+var pilot := Callable()             ## une course, une grande cage : elles tiennent la caméra elles-mêmes, (delta) -> [d'où, vers où, angle]
 var photo := false                  ## mode photo : on peut se baisser, s'approcher et tourner bien plus librement
 
 var crowd := func() -> Array: return []      ## tous les personnages affichés, fournis par le jeu
@@ -95,8 +97,19 @@ func step_in() -> void:
 		_place(1.0)
 
 
+func open_air(d := WALK, p := 0.40) -> void:
+	## Un lieu à part, en plein air : on tourne et on zoome comme sur l'île, mais son relief n'est pas celui de l'île.
+	indoor = false
+	airy = true
+	yaw = 0.0
+	pitch = p
+	dist = d
+
+
 func leave_room() -> void:
 	indoor = false
+	airy = false
+	pilot = Callable()
 	if _saved.size() == 3:
 		yaw = _saved[0]
 		pitch = _saved[1]
@@ -268,6 +281,11 @@ func shot_now() -> void:
 func _process(delta: float) -> void:
 	if target == null:
 		return
+	if pilot.is_valid():
+		var s: Array = pilot.call(delta)
+		cam.global_transform = Transform3D(Basis.IDENTITY, s[0]).looking_at(s[1])
+		cam.fov = s[2]
+		return
 	var k := 1.0 - exp(-delta * 9.0)
 	_focus = _focus.lerp(_goal(), 1.0 - exp(-delta * 11.0))
 	_yaw = lerp_angle(_yaw, yaw, k)
@@ -300,7 +318,7 @@ func _see_over(delta: float) -> void:
 	## Cherche le plus petit redressement qui laisse voir le joueur par-dessus le relief, puis y va en douceur.
 	var need := 0.0
 	var close := 1.0
-	if walk and not indoor and not photo:
+	if walk and not indoor and not airy and not photo:
 		var part := _free_part(_pitch, _dist)
 		while part < 1.0 and _pitch + need < 1.34:
 			need += 0.07
@@ -321,7 +339,7 @@ func _place(delta: float) -> void:
 	var dir := Vector3(sin(_yaw) * cos(p), sin(p), cos(_yaw) * cos(p))
 	var d := _dist * _near
 	var pos := _focus + dir * d
-	if walk and not indoor:
+	if walk and not indoor and not airy:
 		# reste au-dessus du sol : on se rapproche si une falaise gêne
 		var low := 0.45 if not photo else 0.14
 		for i in 8:

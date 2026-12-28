@@ -417,8 +417,36 @@ def sfx_grotte():
     o["oeuf_craque"] = norm(fade(e), 0.60); return o
 
 
+def sfx_aventures():
+    """Boire, ventre qui gargouille, elan des patins, rayon du vaisseau, etoiles lancees, ombres qui eclatent."""
+    S = {}; t = lambda d: np.arange(int(d * SR)) / SR; nz = lambda x: rng.normal(size=len(x)); ch = lambda f0, f1, d: np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f1, int(d * SR))) / SR)
+    # deux gorgees : un petit claquement humide, puis une bulle qui descend
+    x = t(0.95); e = np.zeros(len(x))
+    for a, f0 in ((0.02, 520), (0.36, 470), (0.66, 430)):
+        i = int(a * SR); q = t(0.20); g = np.sin(2 * np.pi * np.cumsum(f0 * (0.55 + 0.9 * np.exp(-q * 22))) / SR) * np.exp(-q * 17) + bp(nz(q), 900, 3200) * np.exp(-q * 70) * 0.35; e[i:i + len(q)] += g
+    S["boire"] = fade(norm(lp(e, 3800), 0.6), 0.003, 0.05)
+    x = t(1.1); m = 52 + 22 * np.sin(2 * np.pi * 1.7 * x) + 12 * np.sin(2 * np.pi * 5.1 * x); g = signal.sawtooth(2 * np.pi * np.cumsum(m) / SR); am = np.clip(np.sin(2 * np.pi * 8.5 * x) * 0.5 + 0.6, 0, 1) * np.sin(np.pi * np.clip(x / 1.1, 0, 1)) ** 0.7
+    S["ventre"] = fade(norm(bp(g * am + 0.2 * nz(x) * am, 70, 620), 0.55), 0.02, 0.1)
+    x = t(0.95); S["elan"] = fade(norm(bp(nz(x), 500, 5200) * np.exp(-((x - 0.20) * 5.2) ** 2) * 0.55 + ch(260, 980, 0.95) * np.exp(-x * 3.4) * 0.45 + ch(390, 1470, 0.95) * np.exp(-x * 4.2) * 0.25 + 0.12 * bp(nz(x), 2600, 7800) * np.exp(-x * 2.6), 0.65), 0.006, 0.12)
+    x = t(0.24); S["tir"] = fade(norm(ch(1500, 620, 0.24) * np.exp(-x * 20) + 0.45 * np.sin(2 * np.pi * 2349 * x) * np.exp(-x * 30) + 0.2 * hp(nz(x), 4000) * np.exp(-x * 60), 0.42), 0.002, 0.03)
+    # une ombre eclate en etoiles : un « pop » mou, puis une pluie de clochettes
+    x = t(0.9); e = np.sin(2 * np.pi * np.cumsum(150 + 420 * np.exp(-x * 34)) / SR) * np.exp(-x * 20) * 0.9
+    for k, n in enumerate((84, 88, 91, 96)): i = int((0.05 + 0.055 * k) * SR); q = t(0.5); w = np.sin(2 * np.pi * f(n) * q) * np.exp(-q * 11) + 0.35 * np.sin(2 * np.pi * f(n) * 2.76 * q) * np.exp(-q * 22); j = min(len(w), len(e) - i); e[i:i + j] += w[:j] * 0.26
+    S["ombre_eclate"] = fade(norm(e, 0.62), 0.002, 0.08)
+    x = t(0.55); S["ombre_grogne"] = fade(norm(bp(signal.sawtooth(2 * np.pi * np.cumsum(92 + 46 * np.sin(np.pi * x / 0.55) + 6 * np.sin(2 * np.pi * 23 * x)) / SR), 120, 1300) * np.sin(np.pi * x / 0.55) ** 0.8, 0.42), 0.02, 0.08)
+    x = t(0.42); S["aie"] = fade(norm(ch(700, 260, 0.42) * np.exp(-x * 7) * 0.7 + bp(nz(x), 300, 1800) * np.exp(-x * 26) * 0.6, 0.6), 0.002, 0.06)
+    x = t(2.6); v = 0.5 + 0.5 * np.sin(2 * np.pi * (3.0 * x + 2.2 * x * x)); w = np.sin(2 * np.pi * np.cumsum(180 + 520 * (x / 2.6) ** 1.6) / SR); S["rayon"] = fade(norm((w * 0.6 + 0.35 * np.sin(2 * np.pi * np.cumsum(271 + 780 * (x / 2.6) ** 1.6) / SR)) * (0.45 + 0.55 * v) * np.clip(x / 0.5, 0, 1) + 0.10 * bp(nz(x), 1500, 6000) * (x / 2.6) ** 2, 0.55), 0.05, 0.30)
+    x = t(1.5); e = np.zeros(len(x))
+    for k, (n, a) in enumerate(((57, 0.0), (64, 0.16), (69, 0.32), (76, 0.50))): i = int(a * SR); q = t(1.0); w = (np.sin(2 * np.pi * f(n) * q) + 0.4 * np.sin(4 * np.pi * f(n) * q) + 0.2 * np.sin(6 * np.pi * f(n) * q)) * np.exp(-q * 3.2); j = min(len(w), len(e) - i); e[i:i + j] += w[:j] * 0.4
+    S["vague_ombres"] = fade(norm(lp(e, 3600), 0.55), 0.004, 0.25)
+    x = t(0.8); S["etoile_geante"] = fade(norm(ch(180, 1400, 0.8) * np.exp(-x * 2.8) * 0.4 + bp(nz(x), 700, 7000) * np.exp(-((x - 0.12) * 6) ** 2) * 0.5 + np.sin(2 * np.pi * 78 * x) * np.exp(-x * 9) * 0.8, 0.75), 0.003, 0.15)
+    return S
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures"]
+    if "aventures" in what:
+        for k, v in sfx_aventures().items(): write(k, v, 3, True)
     if "grotte" in what:
         for k, v in sfx_grotte().items(): write(k, v, 3, True)
     if "betes" in what:

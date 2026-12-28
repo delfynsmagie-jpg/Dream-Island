@@ -1,0 +1,266 @@
+{
+ "pirouette": {
+  "nom": "Pirouette",
+  "metier": "tient le registre des courses",
+  "couleur": "#F0559A",
+  "modele": "res://assets/models/safran.glb",
+  "echelle": 1.02,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.036,
+    0.046
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.12,
+   "cils": 2,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.008,
+    0.14
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.3,
+   "joues": 0.5,
+   "paupiere": 0.95,
+   "iris": "#4FA8E0",
+   "cil": "#4a1f40",
+   "sourcil": "#8E3F78",
+   "bouche": "#8a3a3e",
+   "joue": "#f58a78",
+   "texture": "res://assets/textures/habitants/pirouette_visage.png",
+   "dos": "#FBC4DC",
+   "sombre": "#8E3F78"
+  },
+  "ciel_couleurs": [
+   "#FFE08A",
+   "#FF8FB1",
+   "#B66CF0",
+   "#4FC3F0"
+  ],
+  "voix": {
+   "hauteur": 1.26,
+   "variation": 0.24
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#FF8FB1",
+    "b": "#FF8FB1",
+    "c": "#FFE08A"
+   },
+   "collier_ete": {
+    "a": "#FFE08A",
+    "b": "#FF8FB1",
+    "c": "#FFFFFF",
+    "d": "#B66CF0"
+   },
+   "haut": {
+    "a": "#4FC3F0",
+    "b": "#FFFFFF",
+    "c": "#FFE08A",
+    "p": "rayures",
+    "pc": "#FFFFFF",
+    "scale": 6
+   },
+   "bas": {
+    "a": "#5B4BB5",
+    "b": "#FFE08A",
+    "c": "#FF8FB1"
+   },
+   "chaussures": {
+    "a": "#FF8FB1",
+    "b": "#FFFFFF",
+    "c": "#FFE08A"
+   }
+  },
+  "saisons": {}
+ },
+ "rustine": {
+  "nom": "Rustine",
+  "metier": "répare, ajuste et vend de quoi rouler",
+  "couleur": "#2FA58C",
+  "modele": "res://assets/models/zephyr.glb",
+  "echelle": 1.04,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.035,
+    0.045
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.024,
+    0.007,
+    0.009,
+    0.2
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.092,
+    0.034
+   ],
+   "bouche_style": 1,
+   "sourire": 1.1,
+   "joues": 0.5,
+   "paupiere": 0.84,
+   "iris": "#F0A03C",
+   "cil": "#1f4a42",
+   "sourcil": "#2F8F7A",
+   "bouche": "#3a2a3a",
+   "joue": "#f59aa8",
+   "texture": "res://assets/textures/habitants/rustine_visage.png",
+   "dos": "#EAF8F0",
+   "sombre": "#2F8F7A"
+  },
+  "ciel_couleurs": [
+   "#C8F7C5",
+   "#5FD3B0",
+   "#3E9BD0",
+   "#7A66F2"
+  ],
+  "voix": {
+   "hauteur": 0.92,
+   "variation": 0.2
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#5FD3B0",
+    "b": "#5FD3B0",
+    "c": "#C8F7C5"
+   },
+   "collier_ete": {
+    "a": "#C8F7C5",
+    "b": "#5FD3B0",
+    "c": "#FFFFFF",
+    "d": "#3E9BD0"
+   },
+   "haut": {
+    "a": "#FF9E5E",
+    "b": "#FFFFFF",
+    "c": "#5B4BB5",
+    "p": "etoiles",
+    "pc": "#FFE08A",
+    "scale": 7
+   },
+   "bas": {
+    "a": "#3E4560",
+    "b": "#2C3148",
+    "c": "#FF9E5E"
+   }
+  },
+  "saisons": {}
+ },
+ "zouf": {
+  "nom": "Capitaine Zouf",
+  "metier": "pilote le vaisseau de minuit",
+  "couleur": "#3FC08A",
+  "modele": "res://assets/models/ondine.glb",
+  "echelle": 0.98,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.124,
+    0.236
+   ],
+   "oeil_taille": [
+    0.033,
+    0.041
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.016,
+    0.004,
+    0.005,
+    0.0
+   ],
+   "sourcils_pos": [
+    0.12,
+    0.306
+   ],
+   "bouche_pos": [
+    0,
+    0.156,
+    0.058
+   ],
+   "bouche_style": 1,
+   "sourire": 1.4,
+   "joues": 0.72,
+   "paupiere": 0.95,
+   "iris": "#7A3FD0",
+   "cil": "#1f4a3a",
+   "sourcil": "#3FA878",
+   "bouche": "#2f6a58",
+   "joue": "#ffd08a",
+   "texture": "res://assets/textures/habitants/zouf_visage.png",
+   "dos": "#B4F2BC",
+   "sombre": "#3FA878"
+  },
+  "ciel_couleurs": [
+   "#D6FF8A",
+   "#5FE0C0",
+   "#5A7BF0",
+   "#B05CF0"
+  ],
+  "voix": {
+   "hauteur": 0.84,
+   "variation": 0.42
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#5FE0C0",
+    "b": "#5FE0C0",
+    "c": "#D6FF8A"
+   },
+   "collier_ete": {
+    "a": "#D6FF8A",
+    "b": "#5FE0C0",
+    "c": "#FFFFFF",
+    "d": "#5A7BF0"
+   },
+   "haut": {
+    "a": "#3A3570",
+    "b": "#8FE8FF",
+    "c": "#FFE08A",
+    "p": "etoiles",
+    "pc": "#FFE08A",
+    "scale": 8
+   }
+  },
+  "saisons": {}
+ }
+}

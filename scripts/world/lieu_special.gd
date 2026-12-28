@@ -1,0 +1,124 @@
+class_name LieuSpecial
+extends Interieur
+## Un lieu à part, derrière un portail ou au bout d'un rayon : il a son ciel, sa lumière et ses règles. Ni maison, ni grotte.
+
+const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage"}
+
+var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
+var hosts := {}                      ## ceux qui nous accueillent : nom -> HabitantRig
+
+
+static func is_one(where: String) -> bool:
+	return NOMS.has(where.get_slice(":", 0))
+
+
+static func create(where: String) -> LieuSpecial:
+	return GrandeCage.new() if where == "cage" else PisteEtincelle.new()
+
+
+func build(where: String, who: Node3D) -> void:
+	lieu = where
+	viewer = who
+	position = ORIGIN
+	plan = {"retour": "", "meubles": furniture()}
+	editable = false
+	lights = Lumieres.new()
+	lights.count = 6
+	lights.viewer = who
+	lights.night = 1.0
+	add_child(lights)
+	_place()
+	poses = Poses.new()
+	add_child(poses)
+	poses.position = -ORIGIN
+	poses.setup(walk, inter, lights, self)
+	poses.viewer = who
+	poses.load_store(_store())
+	_people()
+	walk.build_grid()
+
+
+func furniture() -> Array:
+	return []
+
+
+func _place() -> void:
+	## Le sol, le décor et les obstacles.
+	pass
+
+
+func _people() -> void:
+	pass
+
+
+func mood() -> Dictionary:
+	return {}
+
+
+func apply(_night: float, _sky: Color) -> void:
+	pass                                 # ici, l'heure de l'île ne change rien
+
+
+func open_spot() -> Vector2:
+	return door
+
+
+func arrival(_from: String) -> Array:
+	return [door, Vector2(0, -1)]
+
+
+func host(id: String, at: Vector3, yaw: float) -> HabitantRig:
+	## Un personnage qui tient sa place : il nous suit des yeux.
+	var rig := HabitantRig.new()
+	add_child(rig)
+	rig.build(Db.hotes[id])
+	rig.position = at
+	rig.rotation.y = yaw
+	rig.play_loop("idle", 0.0)
+	hosts[id] = rig
+	walk.add_circle(ORIGIN.x + at.x, ORIGIN.z + at.z, 0.34)
+	return rig
+
+
+func show_mesh(file: String, n: String, at := Vector3.ZERO, yaw := 0.0, tints := {}, shade := true) -> MeshInstance3D:
+	## Pose une pièce du décor ; ce qui brille garde sa couleur.
+	var mi := MeshInstance3D.new()
+	mi.name = n
+	mi.mesh = Modeles.mesh(file, n)
+	mi.position = at
+	mi.rotation.y = yaw
+	mi.material_override = neon(tints)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	return mi
+
+
+static func neon(tints := {}) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/neon.gdshader")
+	m.set_shader_parameter("lueur_jour", 1.0)
+	for k in tints:
+		m.set_shader_parameter(k, tints[k])
+	return m
+
+
+func dome(params: Dictionary) -> MeshInstance3D:
+	## Le ciel du lieu, avec ses propres couleurs.
+	var d := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 235.0
+	sm.height = 470.0
+	sm.radial_segments = 24
+	sm.rings = 14
+	d.mesh = sm
+	d.layers = 1 << 9
+	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	d.extra_cull_margin = 1000.0
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/ciel.gdshader")
+	m.set_shader_parameter("nuages", preload("res://assets/textures/ciel.png"))
+	for k in params:
+		m.set_shader_parameter(k, params[k])
+	d.material_override = m
+	add_child(d)
+	return d

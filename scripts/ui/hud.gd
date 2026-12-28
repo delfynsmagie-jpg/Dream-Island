@@ -44,6 +44,7 @@ var _gear: Bouton
 var _build: Bouton
 var _more: Array[Bouton] = []        ## actions secondaires, au-dessus de l'action principale
 var _purse: PanelContainer
+var gauges: Jauges                   ## faim et soif
 var _songes: Label
 var _level: Control
 var _shown_songes := -1.0
@@ -138,6 +139,8 @@ func _ready() -> void:
 	_build_emotes()
 	_build_clock()
 	_build_purse()
+	gauges = Jauges.new()
+	add_child(gauges)
 	_toasts = VBoxContainer.new()
 	_toasts.mouse_filter = MOUSE_FILTER_IGNORE
 	_toasts.add_theme_constant_override("separation", 8)
@@ -377,6 +380,7 @@ func _place_label() -> void:
 func _place_purse() -> void:
 	_purse.reset_size()
 	_purse.position = Vector2(_clock.position.x + _clock.size.x + 12.0, _clock.position.y)
+	gauges.position = Vector2(_purse.position.x + _purse.size.x + 12.0, _clock.position.y)
 
 
 func _set_more(list: Array) -> void:
@@ -563,7 +567,7 @@ func _process(delta: float) -> void:
 		_songes.text = str(roundi(_shown_songes))
 		_level.queue_redraw()
 	_build.visible = Jeu.open("construire") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.CONSTRUIRE or Jeu.malle != null
-	if absf(_purse.position.x - (_clock.position.x + _clock.size.x + 12.0)) > 1.0:
+	if absf(_purse.position.x - (_clock.position.x + _clock.size.x + 12.0)) > 1.0 or absf(gauges.position.x - (_purse.position.x + _purse.size.x + 12.0)) > 1.0:
 		_place_purse()
 	if _fps.visible:
 		_fps.text = "%d images par seconde, qualité %s" % [Engine.get_frames_per_second(), Settings.QUALITY_NAMES[int(Settings.get_v("quality"))]]

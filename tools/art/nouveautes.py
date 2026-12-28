@@ -984,7 +984,7 @@ NOUVEAUX = {
     "reserve_buches": (reserve_buches, "Abri à bûches", "m", "deco", "dehors", "jardin", 160, {"bois": 9, "pomme_de_pin": 4}, V1, 3, "L'hiver peut venir : le feu a de quoi discuter.", F()),
     "botte_foin": (botte_foin, "Botte de foin", "f", "mobilier", "dehors", "jardin", 45, {"fibre": 8}, [], 1, "Ça pique un peu, mais ça sent l'été.", F(assise=[[-0.22, 0, 0, 0.12], [0.22, 0, 0, 0.12]])),
     "charrette": (charrette, "Charrette du potager", "f", "deco", "dehors", "jardin", 230, {"bois": 8, "courge": 2}, V1, 6, "Elle revient du marché. Enfin, elle y pensait.", F()),
-    "fontaine_bambou": (fontaine_bambou, "Fontaine de bambou", "f", "nature", "dehors", "jardin", 280, {"branche": 8, "caillou": 8}, [], 7, "Toc. Voilà, une minute de calme.", F(son="riviere")),
+    "fontaine_bambou": (fontaine_bambou, "Fontaine de bambou", "f", "nature", "dehors", "jardin", 280, {"branche": 8, "caillou": 8}, [], 7, "Toc. Voilà, une minute de calme.", F(son="riviere", action="boire")),
     "champignon_geant": (champignon_geant, "Champignon géant", "m", "lumiere", "dehors", "jardin", 300, {"champignon": 4, "poussiere_etoile": 1}, V3, 8, "La nuit, il veille sur ceux qui rentrent tard.", F(rond=True, rayon=0.26, lum=[0, 0.72, 0, 1.4, 5.0, "#ffe3b0"])),
     "geode": (geode, "Géode", "f", "nature", "partout", "jardin", 340, {"caillou": 8, "cristal": 4}, V3, 9, "Elle cachait bien son jeu.", F(rond=True, lum=[0, 0.45, 0.2, 0.8, 3.2, "#d9c8ff"])),
     # --- la rue et la place

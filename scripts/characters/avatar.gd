@@ -167,8 +167,15 @@ func _apply_head_slot(slot: String) -> void:
 	var v: Array = look.get(slot, [])
 	var mi := _head_instance(slot)
 	mi.visible = v.size() == 2
+	if slot == "jewel":
+		for p in _pads:
+			p.visible = false
 	if mi.visible:
 		var it := Db.wardrobe_item(v[0])
+		if String(it.get("mesh", "")).begins_with("pads_"):
+			mi.visible = false                 # genouillères et coudières : sur les jambes et les bras
+			_put_pads(it, int(v[1]))
+			return
 		mi.mesh = _head_meshes[it.mesh]
 		mi.material_override = cloth_material(it, int(v[1]))
 
@@ -243,6 +250,30 @@ func _put_on_back(it: Dictionary, color: int) -> void:
 	_back.mesh = _head_meshes[it.mesh]
 	_back.material_override = cloth_material(it, color)
 	_back.visible = true
+
+
+var _pads: Array[MeshInstance3D] = []       ## genouillères et coudières
+
+
+func _put_pads(it: Dictionary, color: int) -> void:
+	if _pads.is_empty():
+		for b: Array in [["LeftLowerLeg", 1.0, 0.0], ["RightLowerLeg", 1.0, 0.0], ["LeftLowerArm", 0.72, PI], ["RightLowerArm", 0.72, PI]]:
+			if skeleton.find_bone(b[0]) < 0:
+				continue
+			var at := BoneAttachment3D.new()
+			at.name = "Coque" + String(b[0])
+			skeleton.add_child(at)
+			at.bone_name = b[0]
+			var mi := MeshInstance3D.new()
+			mi.layers = 1 | 4
+			mi.scale = Vector3.ONE * float(b[1])
+			mi.rotation.y = b[2]             # le coude est derrière, le genou devant
+			at.add_child(mi)
+			_pads.append(mi)
+	for p in _pads:
+		p.mesh = _head_meshes[it.mesh]
+		p.material_override = cloth_material(it, color)
+		p.visible = true
 
 
 func _slot_of(mesh_name: String) -> String:

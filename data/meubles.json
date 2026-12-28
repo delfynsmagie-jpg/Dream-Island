@@ -6180,7 +6180,8 @@
     0.8,
     4.0,
     "#cfeaff"
-   ]
+   ],
+   "action": "boire"
   },
   "puits": {
    "nom": "Puits",
@@ -10765,7 +10766,8 @@
    },
    "var": [],
    "desc": "Toc. Voilà, une minute de calme.",
-   "son": "riviere"
+   "son": "riviere",
+   "action": "boire"
   },
   "champignon_geant": {
    "nom": "Champignon géant",
@@ -16190,6 +16192,244 @@
    "rayon": 0.2,
    "action": "lettre",
    "exclu": true
+  },
+  "panneau_fetes": {
+   "nom": "Panneau des événements",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "aventures",
+   "taille": [
+    2.06,
+    0.72
+   ],
+   "h": 2.54,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Tout ce qui se fête, avec l'heure. On ne rate plus rien.",
+   "exclu": true,
+   "boite": [
+    0.95,
+    0.2
+   ],
+   "action": "evenements",
+   "lum": [
+    0,
+    1.75,
+    0.35,
+    0.7,
+    3.2,
+    "#ffe6b0"
+   ]
+  },
+  "portail_rollers": {
+   "nom": "Portail des rollers",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "aventures",
+   "taille": [
+    4.5,
+    1.87
+   ],
+   "h": 3.63,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "De l'autre côté, ça roule. Et ça roule vite.",
+   "exclu": true,
+   "boite": [
+    1.72,
+    0.34
+   ],
+   "action": "portail",
+   "voile": [
+    "portail_voile",
+    0,
+    0,
+    0
+   ],
+   "lum": [
+    0,
+    1.4,
+    0.4,
+    1.0,
+    5.0,
+    "#d9b8ff"
+   ]
+  },
+  "coupe_rollers_1": {
+   "nom": "Coupe de bronze des rollers",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "aventures",
+   "taille": [
+    0.49,
+    0.34
+   ],
+   "h": 0.77,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Troisième marche, premier sourire.",
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.17
+  },
+  "coupe_rollers_2": {
+   "nom": "Coupe d'argent des rollers",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "aventures",
+   "taille": [
+    0.49,
+    0.34
+   ],
+   "h": 0.82,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Elle sent encore le caoutchouc chaud.",
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.17
+  },
+  "coupe_rollers_3": {
+   "nom": "Coupe d'or des rollers",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "aventures",
+   "taille": [
+    0.49,
+    0.35
+   ],
+   "h": 0.87,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Pirouette l'astique en cachette, la nuit.",
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.17
   }
  },
  "rythme": 2

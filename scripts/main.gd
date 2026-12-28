@@ -55,6 +55,8 @@ var race: Course
 var leisure: Loisirs
 var goals: Progres
 var wood: Bucheron
+var skates: Rollers                  ## la Piste Étincelle
+var meals: Repas                    ## faim et soif
 var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
 var city: Ville
@@ -270,8 +272,10 @@ func _build_systems() -> void:
 	photo = ModePhoto.new()
 	wood = Bucheron.new()
 	works = Ouvrages.new()
+	meals = Repas.new()
+	skates = Rollers.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1902,15 +1906,29 @@ func _go_out(back := "") -> void:
 	_aim_voile()
 	await voile.close(0.45)
 	var b := room.lieu.get_slice(":", 0)
+	var apart := room is LieuSpecial
 	_leave_room_now()
-	var at := batiments.threshold(b)
-	var face := batiments.facing_of(b)
+	var at := batiments.threshold(b) if not apart else way_back()
+	var face := batiments.facing_of(b) if not apart else (_gate[1] as Vector2)
 	player.teleport(at if at != Vector2.INF else START, face)
 	cam.yaw = atan2(face.x, face.y) + 0.25
 	cam.snap()
 	await _frames(2)
 	await voile.open(0.55)
 	_after_door()
+
+
+var _gate: Array = []                ## [endroit, direction] d'où l'on est parti vers un lieu à part
+
+
+func way_back() -> Vector2:
+	## Devant le portail que l'on a pris ; s'il a disparu entre-temps, à l'endroit libre le plus proche.
+	if _gate.is_empty():
+		_gate = [START, Vector2(0, 1)]
+	var p: Vector2 = _gate[0]
+	if walk.blocked(p, 0.2):
+		p = Vector2(walk.nearest_free(p))
+	return p if p.x < 9000.0 else START
 
 
 func _after_door() -> void:
@@ -1927,10 +1945,13 @@ func _aim_voile() -> void:
 
 func _make_room(lieu: String) -> void:
 	_drop_room()
-	room = Grotte.new() if Grotte.is_cave(lieu) else Interieur.new()
+	if LieuSpecial.is_one(lieu):
+		room = LieuSpecial.create(lieu)
+	else:
+		room = Grotte.new() if Grotte.is_cave(lieu) else Interieur.new()
 	add_child(room)
 	room.build(lieu, player)
-	day.mood = (room as Grotte).mood() if room is Grotte else {}
+	day.mood = (room as Grotte).mood() if room is Grotte else ((room as LieuSpecial).mood() if room is LieuSpecial else {})
 
 
 func _drop_room() -> void:
@@ -1947,6 +1968,8 @@ func _enter_room_now(lieu: String, from := "") -> void:
 		lieu = "maison:salon"
 	var was := inside
 	wheels.step_off()
+	if LieuSpecial.is_one(lieu) and not was:
+		_gate = [player.pos2(), -player.dir]       # d'un lieu à part, on revient exactement d'où l'on est parti
 	inside = true
 	world.visible = false
 	if not share.company():
@@ -1957,6 +1980,8 @@ func _enter_room_now(lieu: String, from := "") -> void:
 	var a := room.arrival(from)
 	player.teleport(a[0], a[1])
 	cam.enter_room(Interieur.ORIGIN, Vector2(room.rx, room.rz), was)
+	if room is LieuSpecial:
+		cam.open_air((room as LieuSpecial).view[0], (room as LieuSpecial).view[1])
 	cam.snap()
 	cam.step_in()
 	room.apply(day.night, day.sky_color)
@@ -2019,6 +2044,7 @@ func _sleep(until: float, i: Interactable) -> void:
 	await voile.close(0.9)
 	var d := Clock.day
 	Clock.sleep_until(until)
+	Ventre.night()
 	if not Jeu.away():
 		Ouvrages.rest()
 	day.apply(Clock.hour)
@@ -2098,12 +2124,7 @@ func _open_bag(tab := "sac") -> void:
 		return
 	var p := SacPanel.new(false)
 	p.tab = tab
-	p.eaten.connect(func(id: String) -> void:
-		Son.play("manger", -3.0)
-		player.avatar.set_expression("rieur", 2.0)
-		fx.burst("etoile", player.global_position + Vector3(0, 0.9, 0), 6)
-		var e := Effets.start(id)
-		hud.toast("Miam ! %s" % (Db.item_name(id) if e == "" else e), Db.icon(id)))
+	p.eaten.connect(meals.swallow)
 	_open_panel(p)
 
 
@@ -2831,7 +2852,7 @@ func save() -> void:
 		var p := _seat_from if player.sitting else player.pos2()
 		Jeu.state.pos = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
 	else:
-		var d := batiments.threshold(room.lieu.get_slice(":", 0))
+		var d := batiments.threshold(room.lieu.get_slice(":", 0)) if not room is LieuSpecial else way_back()
 		Jeu.state.pos = [snappedf(d.x, 0.01), snappedf(d.y, 0.01)]
 	Jeu.save_game()
 

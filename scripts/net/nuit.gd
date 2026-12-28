@@ -231,6 +231,7 @@ func _open_eyes(d: Dictionary) -> void:
 		_dark = false                    # la partie s'est arrêtée pendant la nuit : quelqu'un d'autre s'occupe du voile
 		main._busy = false
 		return
+	Ventre.night()
 	main.day.apply(Clock.hour)
 	if main.inside:
 		main.room.apply(main.day.night, main.day.sky_color)

@@ -4,6 +4,7 @@ extends Node
 
 var wardrobe := {}
 var habitants := {}
+var hotes := {}                      ## ceux qui nous accueillent dans les lieux à part (piste, vaisseau, nuages)
 var items := {}                      ## tout ce qui se range : objets, meubles, plants de fleurs, trouvailles
 var dialogues := {}
 var ile := {}                        ## disposition d'origine de l'île principale
@@ -84,6 +85,7 @@ func reload() -> void:
 	livres = read_json("res://data/livres.json")
 	vehicules = read_json("res://data/vehicules.json")
 	betes = read_json("res://data/compagnons.json")
+	hotes = read_json("res://data/hotes.json")
 	grotte = read_json("res://data/grotte.json")
 	motifs = read_json("res://data/motifs.json")
 	_expand_talks(read_json("res://data/bavardages.json"))

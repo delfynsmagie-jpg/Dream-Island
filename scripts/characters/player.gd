@@ -28,6 +28,7 @@ var _squeeze := 0.0                  ## depuis combien de temps on pousse contre
 var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
+var pace := 1.0                      ## allure : un plat léger la relève, le ventre vide la baisse
 var over := {}                       ## saut lancé en cours : {a, p, y0, y, d, t, T}
 var outside_ := true                 ## dehors, sur l'île
 var can_swim := false                ## il a sa combinaison
@@ -280,7 +281,7 @@ func _process(delta: float) -> void:
 		if want != Vector2.ZERO:
 			var k := want.length()
 			var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
-			target_v = want.normalized() * (v if not swimming else v * 0.58)
+			target_v = want.normalized() * (v if not swimming else v * 0.58) * pace
 		_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
 	if _vel.length() < 0.03:
 		_vel = Vector2.ZERO
@@ -329,7 +330,7 @@ func _drive(delta: float, want: Vector2) -> void:
 		# à l'arrêt, on pivote presque sur place ; lancé, on décrit une courbe
 		var rate := float(s.tour) * lerpf(2.6, 1.0, clampf(_roll / float(s.v), 0.0, 1.0))
 		dir = dir.rotated(clampf(a, -rate * delta, rate * delta))
-		var goal := float(s.v) * grip * lerpf(0.32, 1.0, clampf((want.length() - 0.15) / 0.80, 0.0, 1.0)) * clampf(1.12 - absf(a) * 0.45, 0.20, 1.0)
+		var goal := float(s.v) * grip * lerpf(0.32, 1.0, clampf((want.length() - 0.15) / 0.80, 0.0, 1.0)) * clampf(1.12 - absf(a) * 0.45, 0.20, 1.0) * minf(pace, 1.0)
 		_roll = move_toward(_roll, goal, delta * (float(s.acc) if goal > _roll else float(s.frein) * 2.4))
 	else:
 		_roll = move_toward(_roll, 0.0, delta * float(s.frein))

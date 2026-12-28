@@ -4,6 +4,7 @@ import os
 
 P = os.path.join(os.path.dirname(__file__), "..", "..", "data", "wardrobe.json")
 W = json.load(open(P))
+GARDE = [i for i in W["items"] if i["id"] == "tee_motif"]        # le tee-shirt à dessiner vient de motifs.py
 W["items"] = [i for i in W["items"] if "prix" not in i]
 
 
@@ -142,5 +143,31 @@ ville("couronne_fete", "hat", "Couronne de la nuit", "Fantaisie", "hat_couronne"
 ville("echarpe_soie", "neck", "Écharpe de soie", "Élégant", "acc_echarpe", 460, "Si légère qu'elle demande où tu vas.", [c("#D9486E", "#F2C14E", "#FFFFFF", "lunes", "#FFD9A0"), c("#2F6FB0", "#FFFFFF", "#FFFFFF", "lunes", "#CFE6FF"), c("#F2D9A0", "#7A4FB0", "#FFFFFF", "lunes", "#B99AE0")])
 ville("besace_facteur", "bag", "Besace du facteur", "Quotidien", "acc_besace", 540, "Nougat y a oublié un biscuit. Il est à toi, maintenant.", [c("#8A5A3A", "#F2C14E", "#FFFFFF"), c("#33507F", "#FFD166", "#FFFFFF"), c("#A83F3F", "#F6E3C4", "#FFFFFF")])
 
+
+# --- la boutique de Rustine, à la Piste Étincelle : tout s'y paie en points de course, jamais en piécettes
+def piste(id, slot, name, cat, mesh, points, desc, colors, **k):
+    add(id, slot, name, cat, mesh, 0, desc, colors, points=points, **k)
+    W["items"][-1]["verrou"] = "Chez Rustine, à la Piste Étincelle"
+
+
+PLAN = [0, 1, 0, 0.335]
+piste("bandeau_piste", "hat", "Bandeau de course", "Sport", "hat_bandeau", 40, "Il retient la sueur, les mèches et les excuses.", [c("#FF7FA8", "#FFFFFF", "#FFE08A"), c("#4FC3F0", "#FFFFFF", "#FFE08A"), c("#FFC45E", "#5B4BB5", "#FFFFFF"), c("#3B3560", "#6FE3F0", "#FFFFFF")])
+piste("tee_piste", "top", "Maillot de la Piste", "Sport", "top_tee", 60, "Le numéro est dans le dos. Il change selon l'humeur.", [c("#FF7FA8", "#FFFFFF", "#FFFFFF", "zigzag", "#FFD0E0"), c("#4FC3F0", "#FFFFFF", "#FFFFFF", "zigzag", "#C8F0FF"), c("#5B4BB5", "#FFE08A", "#FFFFFF", "zigzag", "#8F7EE6")])
+piste("short_piste", "bottom", "Short à bandes", "Sport", "bottom_short", 60, "Coupé court, pour ne rien laisser traîner derrière soi.", [c("#5B4BB5", "#FFE08A", "#FFFFFF", "rayures", "#7A6AD0"), c("#FF7FA8", "#FFFFFF", "#FFFFFF", "rayures", "#FFC2D6"), c("#2FA58C", "#FFFFFF", "#FFFFFF", "rayures", "#8FE0C8")])
+piste("casque_bol", "hat", "Casque bol", "Sport", "hat_casque_bol", 80, "Rond, solide, et un peu fier de sa bosse.", [c("#FF8D78", "#FFFFFF", "#FFE08A"), c("#6CC9AD", "#FFFFFF", "#FFE08A"), c("#8F7EE6", "#FFD166", "#FFFFFF"), c("#3B3560", "#FF7FA8", "#FFFFFF")], plane=PLAN)
+piste("genouilleres", "jewel", "Genouillères et coudières", "Sport", "pads_genou", 90, "Elles ont tout vu. Surtout le sol.", [c("#4FC3F0", "#FFFFFF", "#FFE08A"), c("#FF7FA8", "#FFFFFF", "#FFE08A"), c("#3B3560", "#FFC45E", "#FFFFFF"), c("#6CC9AD", "#FFFFFF", "#FF8D78")])
+piste("collant_eclair", "bottom", "Collant éclair", "Sport", "bottom_collant", 100, "Le tonnerre arrive juste après toi.", [c("#3B3560", "#FFE08A", "#FFFFFF", "zigzag", "#FFE08A"), c("#4FC3F0", "#FFFFFF", "#FFFFFF", "zigzag", "#FFFFFF"), c("#E8517A", "#FFE08A", "#FFFFFF", "zigzag", "#FFE08A")])
+piste("lunettes_piste", "glasses", "Visière de vitesse", "Sport", "acc_lunettes_piste", 120, "Tout est rose, même les bordures.", [c("#FF7FA8", "#FFFFFF", "#3B3560"), c("#6FE3F0", "#3B3560", "#FFFFFF"), c("#FFC45E", "#5B4BB5", "#FFFFFF"), c("#8F7EE6", "#FFE08A", "#FFFFFF")])
+piste("baskets_eclair", "shoes", "Baskets de paddock", "Sport", "shoes_baskets", 120, "Pour marcher entre deux courses, l'air de rien.", [c("#FFE08A", "#5B4BB5", "#FFFFFF", "zigzag", "#FF8D78"), c("#FF7FA8", "#FFFFFF", "#FFFFFF", "zigzag", "#FFFFFF"), c("#4FC3F0", "#FFFFFF", "#FFFFFF", "zigzag", "#FFFFFF")])
+piste("casque_oreilles", "hat", "Casque à oreilles", "Fantaisie", "hat_casque_oreilles", 160, "Les oreilles entendent venir ceux de derrière.", [c("#FF9EC0", "#FFFFFF", "#FFE08A"), c("#3B3560", "#FF7FA8", "#FFE08A"), c("#FFFFFF", "#8CC4F4", "#FFE08A"), c("#FFC45E", "#FFFFFF", "#FF8D78")], plane=PLAN)
+piste("blouson_equipe", "top", "Blouson de l'équipe", "Sport", "top_sweat", 200, "Pirouette a brodé l'étoile elle-même. En roulant.", [c("#5B4BB5", "#FFE08A", "#FFFFFF", "etoiles", "#FFE08A"), c("#E8517A", "#FFFFFF", "#FFFFFF", "etoiles", "#FFD0E0"), c("#2FA58C", "#FFE08A", "#FFFFFF", "etoiles", "#C8F7E0"), c("#2A2350", "#6FE3F0", "#FFFFFF", "etoiles", "#6FE3F0")])
+piste("robe_patineuse", "top", "Robe de patineuse", "Fantaisie", "top_robe", 220, "Elle tourne encore quand on s'est arrêté.", [c("#FF9EC0", "#FFFFFF", "#FFFFFF", "etoiles", "#FFFFFF"), c("#6FC7F0", "#FFFFFF", "#FFFFFF", "etoiles", "#FFFFFF"), c("#8F7EE6", "#FFE08A", "#FFFFFF", "etoiles", "#FFE08A")])
+piste("jogging_piste", "bottom", "Bas de l'équipe", "Sport", "bottom_jogging", 150, "Deux bandes de chaque côté : une pour aller, une pour revenir.", [c("#5B4BB5", "#FFE08A", "#FFFFFF", "rayures", "#7A6AD0"), c("#E8517A", "#FFFFFF", "#FFFFFF", "rayures", "#F58AAA"), c("#2A2350", "#6FE3F0", "#FFFFFF", "rayures", "#4A3F86")])
+piste("casque_comete", "hat", "Casque comète", "Sport", "hat_casque_comete", 300, "Le vent s'y prend les pieds, et s'excuse.", [c("#5B4BB5", "#FFE08A", "#FFFFFF"), c("#FF5F8F", "#FFFFFF", "#FFE08A"), c("#FFFFFF", "#FF8D78", "#4FC3F0"), c("#2A2350", "#6FE3F0", "#FF7FA8")], plane=[0, 1, 0, 0.300])
+piste("tenue_etincelle", "top", "Combinaison Étincelle", "Fantaisie", "top_salopette", 340, "Cousue dans un bout de coucher de soleil.", [c("#FF8D78", "#FFE08A", "#FFFFFF", "etoiles", "#FFE08A"), c("#8F7EE6", "#FF9EC0", "#FFFFFF", "etoiles", "#FFD0E8"), c("#3BA8C8", "#FFE08A", "#FFFFFF", "etoiles", "#C8F4FF")])
+piste("ailes_piste", "bag", "Ailes d'étincelle", "Fantaisie", "dos_ailes", 420, "Celles du patin de l'enseigne. Il en a repoussé deux autres.", [c("#FFF3C4", "#FF8D78", "#FFFFFF", "etoiles", "#FFD166"), c("#FFD0E8", "#5B4BB5", "#FFFFFF", "etoiles", "#FFFFFF"), c("#C8F4FF", "#4FC3F0", "#FFFFFF", "etoiles", "#FFFFFF")])
+piste("fusee_dorsale", "bag", "Fusée dorsale", "Fantaisie", "dos_fusee", 600, "Elle ne pousse pas. Elle encourage.", [c("#FF8D78", "#FFFFFF", "#FFE08A"), c("#4FC3F0", "#FFFFFF", "#FFC45E"), c("#FFFFFF", "#E8517A", "#FFC45E"), c("#2A2350", "#6FE3F0", "#FF7FA8")])
+
+W["items"] += [i for i in GARDE if not any(j["id"] == i["id"] for j in W["items"])]
 json.dump(W, open(P, "w"), ensure_ascii=False, indent=None, separators=(",", ":"))
 print(len(W["items"]), "vêtements, dont", sum("prix" in i for i in W["items"]), "en boutique")
