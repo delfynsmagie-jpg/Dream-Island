@@ -3807,3 +3807,163 @@ func t_ou_les_trouver() -> void:
 			n += int(h >= a and h < a + 0.8)
 		most = maxi(most, n)
 	check("%d citadins sans boutique, au plus %d a table en meme temps" % [free.size(), most], free.size() >= 10 and most <= 3)
+
+
+func t_ventre() -> void:
+	## Faim et soif : elles descendent doucement, se remplissent en mangeant, et vides elles ralentissent sans jamais punir.
+	Settings.set_v("faim", true)
+	check("on commence rassasie", Ventre.on() and Ventre.faim() == 100.0 and Ventre.soif() == 100.0 and not Ventre.empty())
+	Ventre.pass_time(60.0)
+	check("une minute ne se voit presque pas (%.1f, %.1f)" % [Ventre.faim(), Ventre.soif()], Ventre.faim() > 97.0 and Ventre.soif() > 96.0)
+	Ventre.pass_time(44.0 * 60.0)
+	check("trois quarts d'heure sans rien avaler", Ventre.faim() <= 0.5 and Ventre.soif() == 0.0 and Ventre.empty())
+	var g := Ventre.take("pomme")
+	check("une pomme nourrit et desaltere un peu (%s)" % [g], g[0] > 5.0 and g[1] > 2.0)
+	Ventre.drink()
+	check("une gorgee", Ventre.soif() >= 40.0 and not Ventre.empty())
+	for k in 5:
+		Ventre.drink()
+	check("jamais plus que plein", Ventre.soif() == 100.0)
+	Jeu.state.ventre.faim = 60.0
+	Ventre.night()
+	check("la nuit creuse un peu", Ventre.faim() < 60.0 and Ventre.faim() > 30.0)
+	Jeu.state.ventre.faim = 4.0
+	Ventre.night()
+	check("mais jamais jusqu'au ventre vide", Ventre.faim() >= 4.0)
+	for id: String in Ventre.APPORTS:
+		check("%s se mange vraiment" % id, Db.items.has(id) and Ventre.is_food(id))
+	for id: String in Db.items:
+		if Ventre.is_food(id):
+			var a := Ventre.gives(id)
+			check("%s apporte quelque chose" % id, float(a[0]) + float(a[1]) >= 8.0)
+	Settings.set_v("faim", false)
+	check("coupees dans les reglages : tout reste plein", not Ventre.on() and Ventre.faim() == 100.0 and Guide.ok("manger") and Guide.ok("boire"))
+	Settings.set_v("faim", true)
+	check("les betes de la ferme ont leur propre compteur", not Guide.ok("manger"))
+	Jeu.stat("bouchees")
+	check("manger coche l'etape, sans nourrir les poules", Guide.ok("manger") and not Guide.ok("nourrir"))
+	Jeu.state.world = Monde.creative(3)
+	check("pas de faim sur une ile creative", not Ventre.on())
+
+
+func t_piste() -> void:
+	## Le circuit se referme, tout y est à portée, et une course entière se finit.
+	var d := PisteEtincelle.data()
+	var l := PisteEtincelle.length()
+	check("la boucle est fermee", PisteEtincelle.at(0.0, 0.0).distance_to(PisteEtincelle.at(l, 0.0)) < 0.2 and l > 120.0)
+	var worst := 0.0
+	for k in 350:
+		var a := PisteEtincelle.at(k * l / 350.0, 0.0)
+		worst = maxf(worst, absf(a.distance_to(PisteEtincelle.at((k + 1) * l / 350.0, 0.0)) - l / 350.0))
+	check("un metre de piste fait un metre (%.3f)" % worst, worst < 0.06)
+	for list: String in ["elans", "rampes", "plots", "etoiles"]:
+		check("%s : sur la piste" % list, (d[list] as Array).all(func(x: Array) -> bool: return x[0] >= 0.0 and x[0] < l and absf(x[1]) < float(d.large)))
+	check("les points : premier, dernier", Rollers.POINTS.size() == 6 and Rollers.POINTS[0] == 50 and Rollers.POINTS[5] >= 5)
+	var goods := Rollers.goods()
+	check("la boutique de Rustine (%d articles)" % goods.size(), goods.size() >= 16)
+	for g: Array in goods:
+		var id := String(g[0]).trim_prefix("tenue:")
+		check("%s : un prix en points, une vignette" % id, int(g[1]) >= 20 and (Db.items.has(id) or not Db.wardrobe_item(id).is_empty() and int(Db.wardrobe_item(id).get("prix", 0)) == 0))
+	# une course jouée d'un bout à l'autre, sans image
+	var p := PisteEtincelle.new()
+	add_child(p)
+	p._place()
+	var r := GrandPrix.new()
+	p.add_child(r)
+	var runners := [{"nom": "Mika", "look": Avatar.default_look()}]
+	for w: String in ["grisou", "brume", "neree", "kaki", "quasar"]:
+		runners.append({"nom": w, "fiche": Db.habitants[w]})
+	r.setup(p, runners)
+	r.set_process(false)
+	r.help = true
+	var done := [0]
+	r.crossed.connect(func(place: int) -> void: done[0] = place)
+	r.go()
+	var t := 0.0
+	var used := 0
+	while t < 150.0 and r.racers.any(func(x: Dictionary) -> bool: return x.end < 0.0):
+		r._step(1.0 / 45.0)
+		t += 1.0 / 45.0
+		if r.me.energy >= 1.0 and r.me.end < 0.0 and r.boost():
+			used += 1
+			check("l'elan dure trois secondes", absf(r.me.boost - 3.0) < 0.05 and not r.boost())
+	check("les six arrivent (%.0f s, %d elans, place %d)" % [t, used, done[0]], t < 110.0 and t > 45.0 and used >= 3 and done[0] >= 1 and done[0] <= 6)
+	var places := r.racers.map(func(x: Dictionary) -> int: return int(x.place))
+	places.sort()
+	check("chacun sa place (%s)" % [places], places == [1, 2, 3, 4, 5, 6])
+	p.queue_free()
+
+
+func t_cage() -> void:
+	## Les vagues tiennent dans les trois minutes, chaque ombre a son modèle, et la nuit n'offre qu'une visite.
+	check("trois minutes", Nuee.DUREE == 180.0)
+	var last := -1.0
+	var worth := 0
+	for w: Array in Nuee.VAGUES:
+		check("la vague « %s » arrive a son tour" % w[1], w[0] > last and w[0] < Nuee.DUREE - 8.0)
+		last = w[0]
+		for k: String in w[2]:
+			check("ombre connue : %s" % k, Nuee.SORTES.has(k))
+			worth += int(w[2][k]) * int(Nuee.SORTES[k].pts)
+	check("de quoi gagner entre 200 et 600 piecettes (%d au plus sans les series)" % worth, worth > 200 and worth < 600)
+	for k: String in Nuee.SORTES:
+		check("modele de l'ombre %s" % k, Modeles.mesh("cage", Nuee.SORTES[k].mesh) != null)
+	for m: String in ["sol", "barreau", "anneaux", "vaisseau", "bulle", "machine", "baguette", "aile", "boule_ombre", "colonne"]:
+		check("piece de la cage : %s" % m, Modeles.mesh("cage", m) != null)
+	Clock.hour = 0.1
+	check("minuit : la lumiere brille", Minuit.hour_now())
+	Clock.hour = 4.1
+	check("quatre heures : elle s'eteint", not Minuit.hour_now())
+	Clock.hour = 23.9
+	check("pas avant minuit", not Minuit.hour_now())
+	check("la musique et les bruits de la cage", ["musique_combat", "tir", "ombre_eclate", "ombre_grogne", "aie", "rayon", "vague_ombres", "etoile_geante"].all(func(s: String) -> bool: return ResourceLoader.exists("res://assets/audio/%s.ogg" % s)))
+
+
+func t_affiche() -> void:
+	## Le panneau des événements compte juste.
+	Settings.set_v("clock_real", false)
+	check("ouvert, encore deux heures", Affiche.moment([0.0, 4.0], 2.0) == [true, 2.0])
+	check("a cheval sur minuit", Affiche.moment([20.0, 1.0], 0.5) == [true, 0.5] and Affiche.moment([20.0, 1.0], 19.0) == [false, 1.0])
+	check("ferme : dans neuf heures", Affiche.moment([8.0, 22.0], 23.0) == [false, 9.0])
+	check("une heure du jeu dure une minute", Affiche.wait_text(1.0) == "1 minute" and Affiche.wait_text(8.4) == "9 minutes")
+	Settings.set_v("clock_real", true)
+	check("a l'heure reelle, des vraies heures (%s)" % Affiche.wait_text(2.5), Affiche.wait_text(2.5) == "2 h 30" and Affiche.wait_text(3.0) == "3 h" and Affiche.wait_text(0.25) == "15 min")
+	Settings.set_v("clock_real", false)
+	check("Noel est demain", Affiche.days_to("noel", {"year": 2026, "month": 12, "day": 24}) == 1)
+	check("puis dans presque un an", Affiche.days_to("noel", {"year": 2026, "month": 12, "day": 28}) == 362)
+	check("Halloween", Affiche.days_to("halloween", {"year": 2027, "month": 10, "day": 20}) == 5)
+	var e := Themes.easter(2027)
+	var n := Affiche.days_to("paques", {"year": 2026, "month": 12, "day": 28})
+	check("Paques 2027 : le %d/%d, decor dans %d jours" % [e[1], e[0], n], e == [3, 28] and n == 83)
+	check("la veille du decor de Paques, rien ; le jour meme, oui", Themes.on({"year": 2027, "month": 3, "day": 20}) == "" and Themes.on({"year": 2027, "month": 3, "day": 21}) == "paques")
+	for id: String in Chantier.GARDES:
+		check("%s : un objet qui se deplace mais ne se range pas" % id, Db.items.has(id) and Db.items[id].lieu == "dehors" and String(Chantier.GARDES[id][0]).length() > 20)
+	for id: String in ["panneau_fetes", "portail_rollers"]:
+		check("%s ne se vend pas, et s'ouvre" % id, Db.items[id].has("exclu") and Poses.ACTIONS.has(Db.items[id].action))
+	check("la piste et la cage voyagent sur le reseau", Protocole.places().has("piste") and Protocole.places().has("cage") and Protocole.places().size() < 250)
+	var s := Protocole.read_state(Protocole.write_state({"lieu": "piste", "p": Vector3(1, 0, -21), "a": 1.0, "v": 8.4, "roule": Db.vehicules.keys().find("roller") + 1}))
+	check("un ami voit que l'on patine", s.lieu == "piste" and absf(s.v - 8.4) < 0.1 and Db.vehicules.keys()[int(s.roule) - 1] == "roller")
+
+
+func t_chapitres() -> void:
+	## Chaque étape appartient à un chapitre et un seul, chaque cadeau existe, chaque endroit aussi.
+	var seen := {}
+	for c: Array in Guide.CHAPITRES:
+		check("cadeau du chapitre %s" % c[0], Db.items.has(c[3][0]) and int(c[3][1]) >= 1)
+		check("image du chapitre %s" % c[0], Guide.icon_of(c[4][0]) != null and (Db.items.has(c[2]) or ResourceLoader.exists("res://assets/icons/%s.png" % c[2])))
+		for s: String in c[4]:
+			check("etape %s : connue, une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
+			seen[s] = true
+	check("aucune etape oubliee (%d)" % seen.size(), seen.size() == Guide.PAS.size())
+	for s: String in Guide.PAS:
+		var where: String = Guide.PAS[s][3]
+		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers"] or where.begins_with("ferme:") or Db.batiments.has(where))
+		check("%s : pas encore faite dans une partie neuve" % s, not Guide.ok(s))
+	var gifts := Guide.CHAPITRES.map(func(c: Array) -> String: return c[3][0])
+	for g: String in gifts:
+		check("%s n'est offert qu'une fois" % g, gifts.count(g) == 1)
+	for x: Array in [["panneau", "panneau", 1], ["lumiere", "nuits", 1], ["ombres", "ombres", 60], ["echange", "piecettes_minuit", 1], ["voir_piste", "piste", 1], ["course_rollers", "courses", 1], ["elan", "elans", 3], ["tenue_piste", "achats_piste", 1]]:
+		Jeu.stat(x[1], int(x[2]) - 1) if int(x[2]) > 1 else null
+		var before := Guide.ok(x[0])
+		Jeu.stat(x[1])
+		check("etape %s cochee" % x[0], not before and Guide.ok(x[0]))

@@ -510,10 +510,11 @@ func my_state() -> Dictionary:
 		etat |= Ami.Etat.CHANTIER
 	elif main.mode in [Main.Mode.MENU, Main.Mode.DIALOGUE]:
 		etat |= Ami.Etat.OCCUPE
+	var wheels := pl.ride.id if main.skates.step != "course" else "roller"
 	return {
 		"lieu": here(), "p": pl.global_position - (Interieur.ORIGIN if main.inside else Vector3.ZERO), "a": fposmod(pl.rotation.y, TAU), "v": pl.speed,
 		"pose": pl.avatar.base_loop if pl.avatar.base_loop in Protocole.BOUCLES else "idle", "outil": pl.avatar.tool_id, "visage": pl.avatar.expression,
-		"roule": Db.vehicules.keys().find(pl.ride.id) + 1, "teinte": Vehicules.color_of(pl.ride.id) if pl.ride.id != "" else 0, "etat": etat,
+		"roule": Db.vehicules.keys().find(wheels) + 1, "teinte": Vehicules.color_of(wheels) if wheels != "" else 0, "etat": etat,
 	}
 
 
@@ -618,7 +619,7 @@ func _place_friends() -> void:
 		var a: Ami = f.get("noeud")
 		if a == null:
 			continue
-		var show: bool = a.lieu == h and not a.state.is_empty() and main.mode != Main.Mode.TITRE
+		var show: bool = a.lieu == h and h != Minuit.LIEU and not a.state.is_empty() and main.mode != Main.Mode.TITRE      # chacun sa cage, chacun ses ombres
 		var where := main.room.get_instance_id() if main.inside else 0
 		if show != a.visible or show and int(a.get_meta("salle", -1)) != where:
 			a.visible = show

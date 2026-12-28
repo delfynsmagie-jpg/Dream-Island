@@ -379,6 +379,8 @@ static func place(id: String, main: Main) -> Vector2:
 				"potager":
 					var p := Potager.plots()
 					return Vector2(Jeu.monde.poses[p[0]].x, Jeu.monde.poses[p[0]].z) if not p.is_empty() else Vector2.INF
+				"panneau_fetes", "portail_rollers":
+					return Affiche.spot_of(where)
 				"visiteur":
 					var w := Residents.visitor()
 					return main.folk.all[w].pos2() if w != "" and main.folk.all.has(w) else Vector2.INF

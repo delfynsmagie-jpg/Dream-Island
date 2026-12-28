@@ -200,6 +200,7 @@ static func places() -> Array:
 		_lieux.append_array(rooms)
 		_lieux.append_array(shops)
 		_lieux.append_array(Grotte.NAMES.map(func(k: String) -> String: return "grotte:" + k))
+		_lieux.append_array(LieuSpecial.NOMS.keys())
 	return _lieux
 
 

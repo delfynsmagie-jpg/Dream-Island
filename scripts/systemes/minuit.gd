@@ -37,7 +37,7 @@ func shining() -> bool:
 
 func available() -> bool:
 	## Une seule visite par nuit, chez soi ou dans une partie privée ; pas en ville, ni sur une île de voyage, ni sur l'île vide.
-	return hour_now() and Jeu.flag("tutoriel") and Jeu.quest("pierre") != "rencontre" and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.day and Jeu.right() >= Protocole.Droit.RAMASSER
+	return hour_now() and Jeu.flag("tutoriel") and Jeu.quest("pierre") != "rencontre" and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.day and Jeu.own()
 
 
 func clear() -> void:
