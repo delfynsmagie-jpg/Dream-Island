@@ -1,5 +1,5 @@
 class_name Nuages
-extends Systeme
+extends Accueil
 ## Le Monde des Nuages. Le train volant y mène autant qu'on veut, à partir du niveau 18 : sept îlots de coton, trois petits soleils qui
 ## dorment, un Grand Soleil à rallumer, des ressources que l'on ne trouve nulle part ailleurs, et un secret que l'on ne voit que la nuit.
 ## Le plan vient de tools/art/nuages.py, le décor est dans CielDecor, les habitants dans Celestes.
@@ -142,8 +142,36 @@ func _take(id: String) -> void:
 
 # --- partir, revenir ------------------------------------------------------------------------------------------------------------------
 
+func _duvet() -> void:
+	## Le chef de quai : il dit ce qu'il faut savoir, puis propose de monter.
+	var first := not Jeu.flag("duvet")
+	var lines := []
+	if first:
+		lines = ["Bienvenue sur le quai du ciel ! Moi, c'est Duvet. Le train est en coton, les rails sont en lumière, et moi, je suis à l'heure.", "Tu entres par la petite porte, tu t'assieds, et le train t'emmène."]
+	elif not reached():
+		lines = ["Le Monde des Nuages, c'est tout là-haut. Le train t'y conduira à partir du niveau %d." % int(Db.cles.nuages)]
+	elif lit():
+		lines = [["Depuis que le Grand Soleil est debout, la locomotive ronronne. Écoute…", "Là-haut, il fait doré toute la journée. Je n'ai jamais vendu autant de billets. Ils sont gratuits, remarque."].pick_random()]
+	elif QuaiCiel.moment() == "nuit":
+		lines = ["La nuit, les lampions-étoiles montrent le chemin. Personne ne s'est jamais perdu. Enfin, pas longtemps."]
+	else:
+		lines = [["Attention à la fermeture de la petite porte ! Elle est timide, elle ne claque pas.", "Le train ne fait pas « tchou-tchou ». Il fait « fff… ». C'est du coton.", "Si tu vois un nuage en forme de train, c'est un train."].pick_random()]
+	if not first:
+		lines.append("On embarque ?")
+	var k := await ask("duvet", lines, ["Oui, en voiture !", "Pas tout de suite"], "content")
+	if first and k >= 0:
+		Jeu.set_flag("duvet")
+	if k == 0 and place() is QuaiCiel:
+		await main.get_tree().process_frame
+		for i: Interactable in main.room.inter.all():
+			if i.kind == "train" and not act(i):
+				main.travel.act(i)           # à plusieurs, c'est lui qui explique
+
+
 func act(i: Interactable) -> bool:
 	match i.kind:
+		"chef_quai":
+			_duvet()
 		"train":
 			if not Salon.on() and (Jeu.guest() or main.share.company()):
 				return false             # Voyages explique pourquoi on ne part pas

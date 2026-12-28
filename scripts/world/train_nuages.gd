@@ -201,6 +201,11 @@ func ride(main: Main, first := false) -> void:
 	main.wheels.step_off()
 	main.hud.set_visible_hud(false)
 	var from := step()
+	if pl.pos2().distance_to(Vector2(from.x, from.z)) > 7.0:
+		await main.voile.close(0.35)
+		pl.teleport(Vector2(from.x, from.z) + Vector2(global_transform.basis.z.x, global_transform.basis.z.z) * 0.8, -Vector2(global_transform.basis.z.x, global_transform.basis.z.z))
+		main.cam.snap()
+		await main.voile.open(0.35)
 	pl.locked = false
 	pl.follow(PackedVector2Array([Vector2(from.x, from.z)]))
 	var t0 := Time.get_ticks_msec()

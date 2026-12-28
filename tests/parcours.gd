@@ -5626,20 +5626,60 @@ func e_ciel() -> void:
 		Jeu.monde.batiments["gare"] = {"b": "gare", "x": 30.0, "z": -22.0, "r": 0.0, "v": 0, "j": 0}
 		main.batiments.put("gare")
 	await keeper("gare", 10.0)
+	await shot("gare_hall")
+	# le portail se passe en marchant : on pousse le joystick vers lui
+	if await check("le hall a son portail", main.inside and main.room.gates.size() == 1):
+		main.player.teleport(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z) + Vector2(0.0, -0.4), Vector2(0, -1))
+		main.cam.snap()
+		await pause(0.4)
+		main.hud.stick = Vector2(0, -0.9).rotated(main.cam.yaw)
+		await wait(func(): return main._busy, 6.0)
+		main.hud.stick = Vector2.ZERO
+	if not await check("on arrive sur le quai du ciel", await wait(func(): return main.room is QuaiCiel and playing(), 10.0)):
+		return
+	await pause(0.8)
+	await shot("gare_quai")
+	# le chef de quai
+	var chief := main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "chef_quai")
+	if await check("Duvet est sur le quai", chief.size() == 1):
+		main.player.teleport(chief[0].stand, Vector2(0, -1))
+		await wait(func(): return main.current == chief[0], 2.0)
+		await act()
+		await wait(func(): return main.box.is_open(), 4.0)
+		await pause(0.5)
+		await shot("gare_duvet")
+		await talk_through(["Pas tout de suite"])
+		await check("Duvet nous a parle", await wait(func(): return playing() and Jeu.flag("duvet"), 8.0))
+	# le portail marche dans l'autre sens
+	main.player.teleport(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z) + Vector2(QuaiCiel.RETOUR.x, QuaiCiel.RETOUR.z) + Vector2.from_angle(deg_to_rad(24)) * 1.4, Vector2(-1, 0))
+	await pause(0.3)
+	main.refresh_action()
+	await act()
+	await check("le portail ramene au hall", await wait(func(): return main.inside and main.room.lieu == "gare" and playing(), 10.0))
+	await pause(0.6)
+	main._go_in("quai_ciel")
+	await wait(func(): return main.room is QuaiCiel and playing(), 10.0)
 	var train := main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "train") if main.inside else []
 	if await check("le train est a quai", train.size() == 1):
-		main.player.teleport(Vector2(train[0].pos.x, train[0].pos.z) + Vector2(0, 0.9), Vector2(0, -1))
-		await wait(func(): return main.current == train[0], 2.0)
+		main.player.teleport(train[0].stand + Vector2(-1.2, 1.0), Vector2(0, -1))
+		await pause(0.3)
+		await reach(train[0])
 		await act()
 	if not await check("la gare propose ses voyages", await wait(func(): return main.panel is ChoixPanel, 5.0)):
 		return
 	await pause(0.6)
 	await shot("ciel_gare")
 	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
-	await pause(3.0)
+	await check("on est assis dans la nacelle", await wait(func(): return main.player.sitting, 8.0))
+	await pause(0.7)
+	await shot("train_assis")
+	await check("le train nous emporte", await wait(func(): return main.player.global_position.x > Interieur.ORIGIN.x + 4.0, 8.0))
 	await shot("ciel_trajet")
+	await wait(func(): return main.player.global_position.x > Interieur.ORIGIN.x + 16.0, 8.0)
+	await shot("train_envol")
 	if not await check("arrivee au Monde des Nuages", await wait(func(): return Nuages.here() and playing(), 120.0)):
 		return
+	await check("on est descendu du train", not main.player.sitting and main.walk.ground_ok(main.player.pos2().x, main.player.pos2().y))
 	await pause(1.0)
 	await shot("ciel_arrivee")
 	await check("l'aventure le note", await wait(func(): return Guide.ok("train_ciel"), 3.0))
@@ -5906,9 +5946,14 @@ func e_baleineau() -> void:
 func e_graine() -> void:
 	## De retour : la graine a germé, on la plante, et elle grandit deux nuits de suite.
 	if Nuages.here():
+		# par le même train : on s'assied, il s'en va par le ciel, et l'on descend à la gare
 		main.clouds.leave()
+		await check("au retour aussi, on monte dans le train", await wait(func(): return main.player.sitting, 12.0))
+		await pause(1.6)
+		await shot("train_retour")
 	if not await check("retour sur l'ile", await wait(func(): return not Jeu.away() and playing(), 90.0)):
 		return
+	await check("on descend a la gare", main.player.pos2().distance_to(main.batiments.threshold("gare")) < 2.5)
 	if Jeu.count("graine_lumiere") == 0 and Jeu.in_stock("pousse_lumiere") == 0:
 		Jeu.add_item("graine_lumiere", 1, true)
 		main.clouds.at_home()

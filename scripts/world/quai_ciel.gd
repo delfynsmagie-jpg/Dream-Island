@@ -220,7 +220,7 @@ func _tell() -> void:
 func _people() -> void:
 	host("duvet", CHEF, -0.25)
 	var P := Vector2(ORIGIN.x, ORIGIN.z)
-	var i := Interactable.make("hote", ORIGIN + CHEF + Vector3(0, 0.6, 0.2), 1.5, "Parler à Duvet", "parler", {"who": "duvet"}, 1)
+	var i := Interactable.make("chef_quai", ORIGIN + CHEF + Vector3(0, 0.6, 0.2), 1.5, "Parler à Duvet", "parler", {"who": "duvet"}, 1)
 	i.stand = P + Vector2(CHEF.x + 0.1, CHEF.z + 1.25)
 	inter.add(i)
 

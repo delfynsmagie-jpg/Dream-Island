@@ -129,7 +129,7 @@ const PAS := {
 	"fete_ville": ["Danser à la fête", "Chaque soir de 20 h à 1 h, devant la grande tour. Personne ne juge.", "danse", "grand_port"],
 	"invite_ville": ["Inviter un citadin sur ton île", "Six habitants de Belle-Étoile rêvent d'une île. Deviens leur ami, puis choisis « Viens habiter sur mon île ».", "tente", "grand_port"],
 
-	"train_ciel": ["Monter au Monde des Nuages", "À la gare, en haut de la falaise, un train vole. À partir du niveau 18, il monte jusqu'au Monde des Nuages, autant de fois que tu veux.", "gare", "gare"],
+	"train_ciel": ["Monter au Monde des Nuages", "Entre dans la gare des nuages, en haut de la falaise, et passe le grand portail au fond. Sur le quai, monte dans le train : à partir du niveau 18, il t'emmène au Monde des Nuages, autant de fois que tu veux.", "gare", "gare"],
 	"voir_celestine": ["Rencontrer Célestine", "Elle coud des habits en nuage aux Étoffes du Ciel, la boutique à l'ouest de la grande place. Suis le pont depuis le quai du train.", "cintre", "ciel:celestine"],
 	"rencontre_rares": ["Rencontrer les quatre êtres rares", "Aurore, Lyra, Cendre et Azur ont chacun leur îlot. Ils y sont toujours, de jour comme de nuit. La carte montre où.", "tete", "ciel:rares"],
 
