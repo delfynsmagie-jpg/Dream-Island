@@ -3754,7 +3754,8 @@ func e_mission() -> void:
 		if Missions.current("aubin") == "aubin_1":
 			break
 	if main.inside:
-		await leave_shop()
+		main._go_out()
+		await wait(func(): return not main.inside and playing(), 8.0)
 	await check("histoire acceptee", Missions.current("aubin") == "aubin_1")
 	await check("objectif affiche : %s" % main.hud.goal.text(), main.hud.goal.text().contains("Aubin"))
 	for k in 3:
@@ -3771,7 +3772,8 @@ func e_mission() -> void:
 	await pause(0.6)
 	await shot("mission_finie")
 	if main.inside:
-		await leave_shop()
+		main._go_out()
+		await wait(func(): return not main.inside and playing(), 8.0)
 	await check("recompense recue", Jeu.stored("hamac") == had + 1 and Missions.done().has("aubin_1"))
 
 
