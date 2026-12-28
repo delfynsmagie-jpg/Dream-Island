@@ -746,6 +746,33 @@
   "songes": 5000,
   "titre": "Légende de la scène"
  },
+ "metier_1": {
+  "nom": "Premier salaire",
+  "desc": "Finir un service, une série de bouquets ou une tournée.",
+  "icone": "songe",
+  "mesure": "stat:metiers",
+  "n": 1,
+  "songes": 300,
+  "titre": ""
+ },
+ "metier_2": {
+  "nom": "Trois tabliers",
+  "desc": "Atteindre le rang de maître dans les trois métiers.",
+  "icone": "medaille",
+  "mesure": "stat:maitrises",
+  "n": 3,
+  "songes": 4000,
+  "titre": "Pilier de Belle-Étoile"
+ },
+ "metier_3": {
+  "nom": "Toujours à l'heure",
+  "desc": "Faire 60 services, bouquets ou tournées.",
+  "icone": "chrono",
+  "mesure": "stat:metiers",
+  "n": 60,
+  "songes": 3000,
+  "titre": "Travail d'orfèvre"
+ },
  "ciel_1": {
   "nom": "La tête dans les nuages",
   "desc": "Monter au Monde des Nuages.",

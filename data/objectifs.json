@@ -729,6 +729,15 @@
    "note",
    "scene",
    8
+  ],
+  [
+   "metiers",
+   1,
+   "Faire {n} services dans les petits métiers",
+   17,
+   "sac_dos",
+   "metiers",
+   10
   ]
  ]
 }

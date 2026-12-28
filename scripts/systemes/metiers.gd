@@ -79,7 +79,7 @@ func load_world() -> void:
 	m.visibility_range_end = 60.0
 	_cart.add_child(m)
 	main.walk.add_circle(CHARIOT.x, CHARIOT.y, 0.62)
-	_stand = main.inter.add(Interactable.make("metier", _cart.position + Vector3(0, 0.6, 0), 1.9, LISTE.tournee.bouton, "lettre", {"m": "tournee"}, 0))
+	_stand = main.inter.add(Interactable.make("metier", _cart.position + Vector3(0, 0.6, 0), 1.9, LISTE.tournee.bouton, "lettre", {"m": "tournee"}, 1))
 
 
 func room_ready(r: Interieur) -> void:
@@ -132,8 +132,8 @@ func _propose(job: String) -> void:
 			[Style.MENTHE, Style.PECHE, Style.LAVANDE][r]])
 	main._open_panel(p)
 	await p.closed
+	await get_tree().process_frame       # le choix arrive juste après la fermeture
 	if int(pick.r) >= 0:
-		await get_tree().process_frame
 		await begin(job, pick.r)
 
 
@@ -315,6 +315,7 @@ func _score(job: String, rank: int, s: float, l: Array, tips: int) -> Dictionary
 	if n > had:
 		Jeu.stat("etoiles_metiers", n - had)
 	if had < 2 and n >= 2 and rank < 2:
+		Jeu.stat("rangs_metiers")
 		l.append(["cle", "Nouveau rang : %s" % String(RANGS[rank + 1]).to_lower()])
 	if n >= 2 and rank == 2 and had < 2:
 		Jeu.stat("maitrises")

@@ -17727,6 +17727,38 @@
     2.4,
     "#ffe0a0"
    ]
+  },
+  "cloche_service": {
+   "nom": "Cloche d'argent",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.47,
+    0.47
+   ],
+   "h": 0.25,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Offerte par Cumin. Dessous, il y a toujours une surprise.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#F4E3C8",
+     "#DDE3F2"
+    ],
+    [
+     "#FFF0D6",
+     "#FFD9E0",
+     "#F3C766"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "petit": true
   }
  },
  "rythme": 2

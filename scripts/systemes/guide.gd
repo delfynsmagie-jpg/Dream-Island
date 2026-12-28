@@ -130,6 +130,10 @@ const PAS := {
 	"concert": ["Jouer un morceau en entier", "La Scène des Étoiles est devant la grande tour. Monte dessus, choisis un morceau et un instrument, puis frappe les grosses touches quand les notes arrivent dessus.", "note", "grand_port"],
 	"deux_etoiles": ["Gagner deux étoiles", "Deux étoiles sur un même morceau. Commence par « Facile » : plus tu frappes au bon moment, plus les étoiles se remplissent.", "etoile", "grand_port"],
 	"trois_instruments": ["Essayer trois instruments", "Batterie, basse, guitare, clavier ou flûte : chacun joue ses notes à lui. Avec des amis, chacun prend le sien.", "guitare", "grand_port"],
+	"service": ["Servir au restaurant", "À Belle-Étoile, entre à La Casserole d'Étoiles et mets le tablier, près du bar. Touche un plat, puis le client qui l'a commandé.", "manger", "grand_port"],
+	"bouquets": ["Composer des bouquets", "À La Verrière, Églantine a trop de commandes. Regarde le bouquet demandé, et fais le même, fleur par fleur.", "fleur", "grand_port"],
+	"tournee": ["Faire la tournée du courrier", "Un chariot plein de colis attend près du quai, à côté de la Maison des Voisins. On te prête un vélo : suis la flèche, passe sur chaque étoile.", "lettre", "grand_port"],
+	"rang_confirme": ["Passer au rang suivant", "Deux étoiles dans un métier, et le rang « Confirmé » s'ouvre : plus de monde, et une meilleure paie.", "medaille", "grand_port"],
 	"invite_ville": ["Inviter un citadin sur ton île", "Six habitants de Belle-Étoile rêvent d'une île. Deviens leur ami, puis choisis « Viens habiter sur mon île ».", "tente", "grand_port"],
 
 	"train_ciel": ["Monter au Monde des Nuages", "Entre dans la gare des nuages, en haut de la falaise, et passe le grand portail au fond. Sur le quai, monte dans le train : à partir du niveau 18, il t'emmène au Monde des Nuages, autant de fois que tu veux.", "gare", "gare"],
@@ -192,6 +196,7 @@ const CHAPITRES := [
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 	["scene", "La Scène des Étoiles", "note", ["micro_scene", 1], ["concert", "deux_etoiles", "trois_instruments"]],
+	["metiers", "Un métier pour de vrai", "sac_dos", ["cloche_service", 1], ["service", "bouquets", "tournee", "rang_confirme"]],
 	["train", "Le train des nuages", "nuage", ["lanterne_nuage", 2], ["train_ciel", "voir_celestine", "rencontre_rares"]],
 	["soleils", "Trois soleils endormis", "soleil", ["lampe_soleil", 1], ["soleil_1", "soleil_2", "soleil_3"]],
 	["moisson", "La moisson d'en haut", "panier", ["pouf_nuage", 2], ["coton_ciel", "eclat_ciel", "plume_ciel", "goutte_ciel", "fil_ciel", "atelier_ciel"]],
@@ -201,7 +206,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "scene": "scene", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -421,6 +426,10 @@ static func ok(id: String) -> bool:
 			return _stat("beaux_concerts") > 0
 		"trois_instruments":
 			return _stat("instruments_scene") >= 3
+		"service", "bouquets", "tournee":
+			return _stat("metier_" + id) > 0
+		"rang_confirme":
+			return _stat("rangs_metiers") > 0
 		"train_ciel":
 			return _stat("nuages") > 0
 		"voir_celestine":

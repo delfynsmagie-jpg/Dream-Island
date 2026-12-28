@@ -586,7 +586,7 @@ func _drops_today() -> void:
 			continue
 		var p := c + Vector2.from_angle(2.6 + k * 0.95) * (3.0 + 0.7 * (k % 2))
 		p = Vector2(main.walk.nearest_free(p))
-		var n := _float("goutte_arc", p, 0.55, 2.6)
+		var n := _float("goutte_arc", p, 0.42, 4.4)
 		_drops[id] = [n, _put(Interactable.make("goutte", main.world.ground_pos(p.x, p.y), 1.2, "Recueillir", "goutte", {"id": id}, 1))]
 
 
@@ -598,6 +598,9 @@ func _float(item: String, p: Vector2, up: float, s: float) -> Node3D:
 	mi.scale = Vector3.ONE * s
 	n.add_child(mi)
 	decor.add_child(n)
+	var ring := Pickups.ring(main.world.ground_pos(p.x, p.y), main.world.data.normal(p.x, p.y))
+	decor.add_child(ring)
+	n.tree_exited.connect(ring.queue_free)
 	return n
 
 
@@ -621,7 +624,7 @@ func _threads_tonight() -> void:
 		if _taken(id):
 			continue
 		var p := Vector2(main.walk.nearest_free(spots[k] + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))))
-		_threads[id] = [_float("fil_lumiere", p, 1.0, 2.6), _put(Interactable.make("fil", main.world.ground_pos(p.x, p.y), 1.25, "Attraper", "etoile", {"id": id}, 3))]
+		_threads[id] = [_float("fil_lumiere", p, 0.34, 6.6), _put(Interactable.make("fil", main.world.ground_pos(p.x, p.y), 1.25, "Attraper", "etoile", {"id": id}, 3))]
 	if not _threads.is_empty():
 		main.hud.toast("Des fils de lumière descendent du ciel", Db.icon("fil_lumiere"))
 

@@ -4516,6 +4516,54 @@ func t_groupe() -> void:
 	check("au départ, aucune étoile", Groupe.total() == 0 and Groupe.stars("minuit", "basse") == 0)
 
 
+func t_metiers() -> void:
+	## Les petits métiers : trois rangs chacun, des commandes toujours possibles, une paie qui monte, un cadeau qui existe.
+	Jeu.state = Jeu.new_state()
+	check("trois métiers, trois rangs", Metiers.LISTE.size() == 3 and Metiers.RANGS.size() == 3 and Metiers.PAIE.size() == 3 and Metiers.PAIE[0] < Metiers.PAIE[1] and Metiers.PAIE[1] < Metiers.PAIE[2])
+	for k: String in Metiers.LISTE:
+		var f: Dictionary = Metiers.LISTE[k]
+		check("%s : un chef de la ville, un lieu, un dessin" % k, Citadins.townie(f.chef) and (f.lieu == "" or Db.batiments.has(f.lieu)) and ResourceLoader.exists("res://assets/icons/%s.png" % f.icone))
+		check("%s : seul le premier rang est ouvert" % k, Metiers.open_rank(k, 0) and not Metiers.open_rank(k, 1) and not Metiers.open_rank(k, 2))
+		check("%s : une étape de quête" % k, Guide.PAS.has(k) and not Guide.ok(k))
+	Metiers.mine().etoiles["service:0"] = 2
+	check("deux étoiles ouvrent le rang suivant", Metiers.open_rank("service", 1) and not Metiers.open_rank("service", 2) and Metiers.total() == 2)
+	check("les étoiles de métier", Metiers.stars_for(0.0) == 0 and Metiers.stars_for(0.5) == 1 and Metiers.stars_for(0.7) == 2 and Metiers.stars_for(1.0) == 3)
+	for r in 3:
+		check("service, rang %d : des plats à la carte" % r, Service.RANGS[r][3] <= Service.PLATS.size() and Service.RANGS[r][4] >= 2 and Service.RANGS[r][0] * 5 < Service.RANGS[r][1])
+		var p := BouquetsPanel.new(r)
+		add_child(p)
+		p.running = true
+		var fine := true
+		for n in 40:
+			p._next()
+			var sum := 0
+			for f: String in p.want:
+				sum += int(p.want[f])
+				fine = fine and f in p.kinds()
+			fine = fine and sum >= BouquetsPanel.RANGS[r][3] and sum <= BouquetsPanel.RANGS[r][4]
+		check("bouquets, rang %d : toujours faisables" % r, fine)
+		p._next()
+		var no: Array = p.kinds().filter(func(f: String) -> bool: return not p.want.has(f))
+		if not no.is_empty():
+			p.add(no[0])
+			check("une fleur de trop ne compte pas", p.faults == 1 and p.mine.is_empty())
+		for f: String in p.want:
+			for k in int(p.want[f]):
+				p.add(f)
+		check("le bon bouquet est accepté", p.done == 1 and p.points > 0.3)
+		p.queue_free()
+	for id: String in Service.PLATS:
+		check("plat servi : %s" % id, Db.items.has(id) and Db.icon(id) != null)
+	for f: String in BouquetsPanel.FLEURS:
+		check("fleur : %s" % f, BouquetsPanel.NOMS.has(f) and BouquetsPanel.tex(f) != null)
+	for r: Array in Tournee.RANGS:
+		check("tournée : %d colis, une marge juste" % r[0], int(r[0]) >= 4 and float(r[1]) > 1.1)
+	for what: String in ["chariot", "colis", "balise"]:
+		check("modèle : %s" % what, Modeles.mesh("metiers", what) != null)
+	check("la cloche d'argent se gagne", Db.items.has("cloche_service") and Db.items.cloche_service.has("exclu"))
+	Jeu.state = Jeu.new_state()
+
+
 func t_lumiere() -> void:
 	## La graine : elle germe dans la poche, on la plante, et elle grandit la nuit, deux nuits de suite.
 	check("rien de plante", Nuages.age_of_light() == 0 and Nuages.tree_of_light() == "")

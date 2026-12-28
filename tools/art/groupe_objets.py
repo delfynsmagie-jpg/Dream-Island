@@ -56,9 +56,18 @@ def disque_etoiles():
     return ms + [St(0.024, s * 0.225, 0.075, 0.042, 0, GOLD, 0.008, glow=0.5) for s in (1, -1)] + [St(0.030, 0, 0.068, 0.042, 0, GOLD, 0.008, glow=0.5)]
 
 
+def cloche_service():
+    """La cloche d'argent du grand service : dessous, il y a toujours une surprise."""
+    a = np.linspace(0, PI / 2, 9); prof = [(0.178 * cos(t), 0.036 + 0.150 * sin(t)) for t in a]
+    ms = [Cy(0.235, 0.215, 0.014, 0, 0.000, 0, 0, None, 44, b=0.005), Cy(0.190, 0.190, 0.010, 0, 0.012, 0, 1, None, 40), Cy(0.186, 0.182, 0.016, 0, 0.022, 0, 2, None, 44, b=0.005), Sp(0.178, 0.150, 0.178, 0, 0.036, 0, 2, None, 40, 20)]
+    ms += [Cy(0.014, 0.018, 0.020, 0, 0.184, 0, 2, None, 16), Sp(0.026, 0.024, 0.026, 0, 0.222, 0, 0, GOLD, 18, 12), St(0.040, 0, 0.115, 0.166, 0, GOLD, 0.010, glow=0.5).transform(T(0, 0.115, 0.166) @ Rx(-26) @ T(0, -0.115, -0.166))]
+    return ms
+
+
 V3 = [["#F08A9B", "#FFF1DE", "#6A5AA8"], ["#6FA8F0", "#FFF6E0", "#47407E"], ["#8F7BE0", "#FFE3EC", "#3E3A78"], ["#5CBF9A", "#FFF6E0", "#4A5A78"]]
 #  id: (forme, nom, genre, categorie, lieu, couleurs, description, champs en plus)
 MEUBLES = {
+    "cloche_service": (cloche_service, "Cloche d'argent", "f", "deco", "partout", [["#FFFFFF", "#F4E3C8", "#DDE3F2"], ["#FFF0D6", "#FFD9E0", "#F3C766"]], "Offerte par Cumin. Dessous, il y a toujours une surprise.", dict(rond=True, petit=True)),
     "micro_scene": (micro_scene, "Micro de scène", "m", "deco", "partout", V3, "Il a tout entendu : les fausses notes, les vraies, et surtout les fous rires.", dict(rond=True, rayon=0.18, action="musique")),
     "guitare_etoile": (guitare_etoile, "Guitare étoile", "f", "deco", "partout", V3[:1], "Offerte par le groupe. Elle brille un peu plus fort quand on la regarde.", dict(rond=True, rayon=0.24, action="musique")),
     "ampli_etoile": (ampli_etoile, "Ampli étoilé", "m", "deco", "partout", V3, "Il monte jusqu'à onze. Personne n'a encore osé.", dict(action="musique")),
