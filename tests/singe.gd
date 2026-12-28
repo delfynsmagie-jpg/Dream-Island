@@ -218,7 +218,15 @@ func _floating(dt: float) -> void:
 
 
 func usable() -> Array:
-	return buttons().filter(func(b: Bouton) -> bool: return not (_pictures > 0.0 and b.text in ["Ultra", "Élevé", "Moyen"]) and not forbidden.any(func(n: String) -> bool: return b.text.begins_with(n)) and _in_view(b))
+	return buttons().filter(func(b: Bouton) -> bool: return not (_pictures > 0.0 and b.text in ["Ultra", "Élevé", "Moyen"]) and not forbidden.any(func(n: String) -> bool: return b.text.begins_with(n)) and not _leaves(b) and _in_view(b))
+
+
+func _leaves(b: Bouton) -> bool:
+	## « Quitter World of Living Lands ? » ferme vraiment le jeu : l'essai attendrait alors une fin qui ne viendra plus.
+	var n: Node = b
+	while n and not n is Question:
+		n = n.get_parent()
+	return n is Question and b.text == "Quitter" and (n as Question).heading.contains(Style.game_name())
 
 
 func _in_view(b: Control) -> bool:
