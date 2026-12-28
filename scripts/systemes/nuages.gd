@@ -615,12 +615,13 @@ func _threads_tonight() -> void:
 		var tmp: Vector2 = spots[k]
 		spots[k] = spots[j]
 		spots[j] = tmp
+	# il passe avant l'insecte, le caillou ou la porte qui se trouverait juste dessous : au matin, il n'est plus là
 	for k in FILS:
 		var id := "f%d" % k
 		if _taken(id):
 			continue
 		var p := Vector2(main.walk.nearest_free(spots[k] + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))))
-		_threads[id] = [_float("fil_lumiere", p, 1.0, 2.6), _put(Interactable.make("fil", main.world.ground_pos(p.x, p.y), 1.25, "Attraper", "etoile", {"id": id}, 1))]
+		_threads[id] = [_float("fil_lumiere", p, 1.0, 2.6), _put(Interactable.make("fil", main.world.ground_pos(p.x, p.y), 1.25, "Attraper", "etoile", {"id": id}, 3))]
 	if not _threads.is_empty():
 		main.hud.toast("Des fils de lumière descendent du ciel", Db.icon("fil_lumiere"))
 
