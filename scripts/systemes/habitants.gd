@@ -432,7 +432,7 @@ func _guests(r: Interieur) -> void:
 	if not there.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|%s|clients" % [Clock.tour, int(Clock.hour / 1.5), r.lieu])
+	rng.seed = hash("%d|%d|%s|clients" % [Clock.tour, int(Clock.now() / 600.0), r.lieu])      # d'autres clients toutes les dix minutes
 	var free: Array = everyone().filter(func(w: String) -> bool:
 		return all.has(w) and state(w) == "installe" and not stays_in(w) and w != keeper(r.lieu) and all[w].duty.is_empty() and (all[w] as Voisin).chez == "" and (all[w] as Voisin)._slot_for(Clock.hour) == Voisin.Moment.DEHORS)
 	for c: Array in r.plan.get("clients", []):

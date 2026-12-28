@@ -90,7 +90,7 @@ func obey(what: String, args: Array, from: int) -> bool:
 			main.events.private_party(s)
 			return true
 		"dodo":
-			return share.night.wish(from, Protocole.real(args[0], 0.0, 23.99, 7.0) if args.size() > 0 else 7.0)
+			return share.night.wish(from)
 		"debout":
 			return share.night.wake(from)
 		"renvoyer", "bloquer":

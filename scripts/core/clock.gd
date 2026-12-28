@@ -118,6 +118,11 @@ func settle() -> void:
 		dated.emit(d)
 
 
+func count() -> void:
+	## La demi-heure en cours est déjà comptée : chez un ami, c'est lui qui l'a fait.
+	beat = floori(now() / (TOUR * 60.0))
+
+
 func rest() -> void:
 	## Dormir : l'île en profite pour se renouveler. L'heure, elle, ne bouge pas.
 	_renew(false)

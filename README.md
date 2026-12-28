@@ -33,7 +33,7 @@ Dans la grande ville (niveau 15), pas de code : ceux qui prennent le paquebot ar
 
 Une photo ? Carnet, puis « Photo » : pose, expression, filtre, cadre, et l'album garde tout.
 
-Les réglages permettent de changer la qualité graphique (4 niveaux), les commandes (joystick, toucher, gaucher), le son, la taille du texte et l'horloge (temps du jeu ou heure réelle), de fermer le multijoueur par un code, et de copier sa partie dans un fichier pour changer de téléphone.
+Les réglages permettent de changer la qualité graphique (4 niveaux), les commandes (joystick, toucher, gaucher), le son et la taille du texte, de fermer le multijoueur par un code, et de copier sa partie dans un fichier pour changer de téléphone.
 
 ## Dossiers
 
