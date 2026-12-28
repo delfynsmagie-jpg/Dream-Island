@@ -1074,12 +1074,21 @@ func refresh_action() -> void:
 
 
 func _on_second(kind: String) -> void:
-	if mode != Mode.JEU or _busy or current == null:
+	if mode != Mode.JEU or _busy:
 		return
-	var i := current
-	pending = null
+	# ce que montrait le bouton quand le doigt s'est posé ; si l'insecte s'est envolé entre-temps, l'arbre, lui, est toujours là
+	var i := hud.more_of
+	if i == null or not i.enabled or Vector2(i.pos.x, i.pos.z).distance_to(player.pos2()) > i.radius + 0.9:
+		i = current if current != null else _spots().best(player.global_position, player.dir)
+	if i != null:
+		pending = null
+		second_on(i, kind)
+
+
+func second_on(i: Interactable, kind: String) -> void:
+	## Une action secondaire, sur ce que l'on a devant soi.
 	player.face_toward(i.pos)
-	if kind == "bois":
+	if kind == "bois" and i.kind == "arbre":
 		if not share.refuse(i):
 			if _lacks("hache", "couper du bois"):
 				return

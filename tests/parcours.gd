@@ -190,16 +190,18 @@ func button(match_: Callable) -> Bouton:
 
 
 func press(match_: Callable, what := "bouton", timeout := 8.0) -> bool:
-	var found := await wait(func(): return button(match_) != null, timeout)
-	if not found:
-		await check("trouver le bouton « %s »" % what, false)
-		return false
-	await pause(0.25)
-	var b := button(match_)
-	if b == null:
-		return false
-	await tap(b.get_global_transform() * (b.size * 0.5))
-	return true
+	for k in 4:
+		var found := await wait(func(): return button(match_) != null, timeout)
+		if not found:
+			break
+		await pause(0.25)
+		var b := button(match_)
+		if b == null:
+			continue                     # quelqu'un passe devant, un fruit vient de tomber : il revient tout de suite
+		await tap(b.get_global_transform() * (b.size * 0.5))
+		return true
+	await check("trouver le bouton « %s »" % what, false)
+	return false
 
 
 func press_text(t: String) -> bool:
@@ -875,6 +877,9 @@ func e_etabli() -> void:
 	await pause(0.30)
 	await shot("coup_de_hache")
 	await wait(func(): return Jeu.total("bois") > n, 6.0)
+	if Jeu.total("bois") <= n:
+		var down := main.pickups._fallen.filter(func(f: Array) -> bool: return is_instance_valid(f[0].data.node)).map(func(f: Array) -> String: return "%s a %.1f m" % [f[0].data.id, Vector2(f[0].pos.x - main.player.global_position.x, f[0].pos.z - main.player.global_position.z).length()])
+		print("[parcours] coupe ratee : devant %s, boutons %s, coups %d, par terre %s, occupe %s" % [main.current.kind if main.current else "rien", main.hud._more.map(func(b: Bouton) -> String: return b.text), int(Jeu.monde.pris.bois.get(tree.data.tree, 0)), down, main._busy])
 	await check("couper du bois", Jeu.total("bois") > n)
 	# deux coups de plus, puis l'arbre a tout donné : on peut l'abattre
 	await wait(playing, 5.0)
@@ -2658,10 +2663,47 @@ func e_arbres() -> void:
 			continue
 		await view(side, 0.35, 7.6, 0.42)
 		var d := (side - Vector2(o.x, o.z)).normalized()
-		main.bugs.add("i_coccinelle", {"p": Vector2(o.x, o.z) + d * 0.17, "y": main.data.height(o.x, o.z) + 0.8, "mur": atan2(d.x, d.y), "stand": side})
+		var land := func() -> void:
+			main.bugs.clear()
+			main.bugs.add("i_coccinelle", {"p": Vector2(o.x, o.z) + d * 0.17, "y": main.data.height(o.x, o.z) + 0.8, "mur": atan2(d.x, d.y), "stand": side})
+		land.call()
 		await check("l'insecte pose sur le tronc se propose", await wait(func(): return main.current != null and main.current.kind == "insecte", 2.0))
 		await check("et l'on peut quand meme secouer l'arbre", main.hud._more.any(func(b: Bouton) -> bool: return b.text == "Secouer l'arbre"))
 		await shot("insecte_sur_l_arbre")
+		# ou y couper du bois : sans filet, l'insecte resterait là, et l'arbre ne donnerait jamais rien
+		var axe := Jeu.has_tool("hache")
+		if not axe:
+			Jeu.state.outils.append("hache")
+		main.refresh_action()
+		var had := int(Jeu.state.stats.get("bois", 0))
+		await wait(func(): return main.current != null and main.current.kind == "insecte", 2.0)
+		await press_text("Couper du bois")
+		await check("et y couper du bois", await wait(func(): return int(Jeu.state.stats.get("bois", 0)) > had, 6.0))
+		await wait(playing, 6.0)
+		# l'insecte s'envole pendant que le doigt est posé sur le bouton : le coup de hache part quand même
+		had = int(Jeu.state.stats.get("bois", 0))
+		await view(side, 0.35, 7.6, 0.42)
+		land.call()
+		main.refresh_action()
+		await wait(func(): return main.current != null and main.current.kind == "insecte" and button(func(b): return b.text == "Couper du bois") != null, 3.0)
+		await pause(0.3)
+		var axe_b := button(func(b): return b.text == "Couper du bois")
+		var under: Vector2 = axe_b.get_global_transform() * (axe_b.size * 0.5) if axe_b else Vector2.ZERO
+		touch(under, true)
+		await main._frames(3)
+		main.bugs.clear()
+		await wait(func(): return main.current == null or main.current.kind != "insecte", 2.0)
+		await main._frames(3)
+		touch(under, false)
+		await check("l'insecte s'envole sous le doigt : on coupe quand meme", await wait(func(): return int(Jeu.state.stats.get("bois", 0)) > had, 6.0))
+		await wait(playing, 6.0)
+		await wait(func(): return P._fallen.is_empty(), 4.0)      # les bûches rejoignent le sac
+		if not axe:
+			Jeu.state.outils.erase("hache")
+		await view(side, 0.35, 7.6, 0.42)
+		land.call()
+		main.refresh_action()
+		await wait(func(): return main.current != null and main.current.kind == "insecte", 3.0)
 		await press_text("Secouer l'arbre")
 		await wait(playing, 5.0)
 		await pause(1.0)
