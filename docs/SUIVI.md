@@ -202,6 +202,7 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 |---|---|
 | Falaises modelées en dents de scie, rives crénelées, cascades en lamelles | Refait dans la 0.14 (essais `t_relief`, `t_modeler`) |
 | Pointes de rocher devant la maison et rives pointues près d'un pont (capture du 28 décembre) | Corrigé dans la 0.14.1. Le pinceau ne pouvait pas toucher le sol collé à une maison ou à un pont : il y restait des bouts de falaise d'un ou deux points, que le nouveau dessin étirait en pics. `scripts/world/rabot.gd` les retire une fois par partie, puis à la fin de chaque geste ; le pinceau a maintenant le droit de ramener ces restes au niveau de la maison (essai `t_rabot` : 126 gestes au hasard, aucun pic, tout s'annule) |
+| Sans filet, un insecte posé sur un tronc cachait « Couper du bois » : l'arbre ne donnait rien (trouvé par l'essai « histoire ») | Corrigé dans la 0.14.1 : toutes les actions de l'arbre restent proposées à côté (`Insectes.extras`, étape `arbres` du parcours) |
 | Boules, étoile et guirlande suspendues dans le vide quand le grand sapin s'efface devant la caméra | Corrigé dans la 0.14.1 : elles s'effacent avec lui |
 | Zoom à deux doigts qui laissait la caméra trop près ou trop loin | Retiré en promenade dans la 0.14.1, à la demande du propriétaire |
 | En construction, le doigt pouvait prendre une lampe dont le haut passait derrière la caméra au lieu de l'objet touché | Corrigé dans la 0.14 (étape `demandes`) |

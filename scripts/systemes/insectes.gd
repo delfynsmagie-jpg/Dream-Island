@@ -375,15 +375,19 @@ func _tree() -> Interactable:
 
 
 func extras(i: Interactable) -> Array:
-	return [["secouer", "Secouer l'arbre", "arbre"]] if i.kind == "insecte" and _tree() != null else []
+	## L'insecte posé sur un tronc a pris le bouton : tout ce que l'on fait d'ordinaire à cet arbre reste proposé à côté.
+	var a := _tree() if i.kind == "insecte" else null
+	return [["secouer", "Secouer l'arbre", "arbre"]] + main._extras(a) if a != null else []
 
 
-func second(_i: Interactable, kind: String) -> bool:
-	if kind != "secouer":
+func second(i: Interactable, kind: String) -> bool:
+	if i.kind != "insecte" or kind not in ["secouer", "bois", "abattre"]:
 		return false
 	var a := _tree()
-	if a != null:
+	if a != null and kind == "secouer":
 		main._act(a)
+	elif a != null:
+		main.second_on(a, kind)
 	return true
 
 
