@@ -140,12 +140,13 @@ jobs:
       - id: pages
         uses: actions/deploy-pages@v5
 
-  ipa:
+  # Un seul Mac à la fois : GitHub en prête peu. Le travail attend son tour, puis fait tout d'affilée.
+  mac:
     name: Fabriquer l'IPA
     needs: fabrique
     runs-on: macos-15
-    timeout-minutes: 60
-    continue-on-error: true
+    timeout-minutes: 110
+    continue-on-error: ${{ github.ref_name == 'main' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -177,29 +178,22 @@ jobs:
             echo "Pas de version $VERSION en ligne : l'IPA reste dans cette fabrication."
           fi
 
-  virtuel:
-    name: Jouer sur un iPhone virtuel
-    needs: fabrique
-    if: ${{ github.ref_name == 'essai-iphone' }}
-    runs-on: macos-15
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v7
-
       - uses: actions/download-artifact@v8
+        if: ${{ always() && github.ref_name == 'essai-iphone' }}
         with:
           name: essais-iphone
           path: recu
 
-      - name: Jouer
+      - name: Jouer sur un iPhone virtuel
+        if: ${{ always() && github.ref_name == 'essai-iphone' }}
         run: |
           mkdir -p build && tar -C build -xf recu/sites.tar && tar -C build -xf recu/ios_essai.tar
           bash outils_ios/simulateur.sh build/site build/essai build/ios_essai
 
       - name: Ranger les résultats
-        if: always()
+        if: ${{ always() && github.ref_name == 'essai-iphone' }}
         run: |
-          mkdir -p ../r && cp -r captures-iphone ../r/ && cd ../r
+          mkdir -p captures-iphone ../r && cp -r captures-iphone ../r/ && cd ../r
           git init -q -b essai-iphone-resultats && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "iPhone virtuel ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essai-iphone-resultats
