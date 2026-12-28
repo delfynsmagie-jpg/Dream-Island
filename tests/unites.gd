@@ -435,8 +435,10 @@ func t_horloge() -> void:
 	check("chez un ami, une heure plus tard", absf(Clock.now() - was - 3600.0) < 1.0)
 	Clock.follow(Clock.now() + 1.0)
 	check("une seconde d'ecart ne compte pas", absf(Clock.now() - was - 3600.0) < 1.5)
-	Clock.follow(Clock.now() + 9.0e8)
-	check("une montre folle ne nous emmene pas loin", Clock.now() - was < 2.2 * 86400.0)
+	Clock.follow(Clock.now() + 40.0 * 86400.0)
+	check("son telephone n'est pas au meme jour : on le suit d'un coup", absf(Clock.now() - was - 3600.0 - 40.0 * 86400.0) < 2.5)
+	Clock.follow(Clock.now() + 9.0e10)
+	check("une montre folle ne nous emmene pas a plus d'un an", Clock.now() - was <= Clock.ECART + 2.0)
 	Clock.home()
 	check("de retour chez soi, l'heure du telephone", Clock.shift == 0.0)
 

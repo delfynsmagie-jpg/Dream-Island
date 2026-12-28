@@ -5716,6 +5716,7 @@ func e_ciel() -> void:
 	await check("le cristal donne des eclats", Guide._stat("eclats_ciel") >= 1)
 	var drop := _sky_act("goutte")
 	if await check("des gouttes au pied de l'arc-en-ciel", drop != null):
+		await check("on peut y aller a pied", main.walk.path_length(main.player.pos2(), Vector2(drop.pos.x, drop.pos.z)) > 0.0)
 		await _at(drop, 0.6)
 		await act()
 		await pause(0.6)

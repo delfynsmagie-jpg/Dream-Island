@@ -319,12 +319,13 @@ func load_world() -> void:
 		var h: Vector3 = at.call("nid")
 		_calf = main.inter.add(Interactable.make("nid_ciel", h, 1.9, "Tendre la main", "coeur", {}, 2), true)
 		_acts.append(_calf)
-	_drops_today()
 
 
 func world_ready() -> void:
 	_look = 0.0
 	_adrift = 0.0
+	if main.data.id() == ID:
+		_drops_today()                  # les chemins sont prêts : avant, les gouttes tombaient hors du monde
 	_sure = Vector2(main.data.layout.lieux.quai[0], main.data.layout.lieux.quai[1] + 1.9) if main.data.id() == ID else Vector2.INF
 	_seen_gestures.clear()
 	_back = main.data.id() == "" and not main.data.town()
