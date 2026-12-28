@@ -89,6 +89,13 @@ func go() -> void:
 	_beat = -DECOMPTE - 1
 
 
+func hold(on: bool) -> void:
+	## Une question s'affiche : tout attend la réponse.
+	running = not on
+	for a: AudioStreamPlayer in _players.values():
+		a.stream_paused = on
+
+
 func stop() -> void:
 	running = false
 	for a: AudioStreamPlayer in _players.values():
@@ -197,7 +204,7 @@ func press(lane: int) -> int:
 
 func score() -> float:
 	## De 0 à 1. Une note parfaite compte entière, une bonne note pour deux tiers.
-	return (perfect + good * 0.66) / maxf(1.0, notes.size())
+	return (perfect + good * 0.66) / maxf(1.0, maxi(notes.size(), perfect + good + gone))
 
 
 func so_far() -> float:

@@ -83,7 +83,7 @@ func _wide() -> float:
 
 func spot(lane: float, z: float) -> Vector2:
 	## z : 0 sur les touches, 1 tout au bout de la piste.
-	var far := size.y * 0.25
+	var far := size.y * 0.30
 	return Vector2(size.x * 0.5 + (lane - 1.0) * _wide() * _f(z), far + (_base() - far) * _f(z))
 
 
@@ -193,19 +193,21 @@ func _draw_face() -> void:
 		return
 	_draw_road()
 	# le morceau et où l'on en est
-	var x := m.x + 98.0
-	_text(Style.F_TITRE, concert.song.nom, Vector2(x, m.y + 40.0), 30, Color.WHITE, false)
-	var bar := Rect2(x, m.y + 56.0, 300, 14)
+	_face.draw_style_box(Style.box(Color(0.17, 0.14, 0.36, 0.60), 34, 0, 0), Rect2(m.x + 88.0, m.y + 2.0, 326.0, 80.0))
+	_face.draw_style_box(Style.box(Color(0.17, 0.14, 0.36, 0.60), 34, 0, 0), Rect2(size.x - m.z - 226.0, m.y + 4.0, 220.0, 76.0))
+	var x := m.x + 108.0
+	_text(Style.F_TITRE, concert.song.nom, Vector2(x, m.y + 42.0), 28, Color.WHITE, false)
+	var bar := Rect2(x, m.y + 56.0, 286, 13)
 	_face.draw_style_box(Style.box(Color(Style.NUIT, 0.55), 7, 0, 0), bar)
 	var k := clampf(concert.t / float(concert.song.long), 0.0, 1.0)
 	if k > 0.03:
-		_face.draw_style_box(Style.box(Style.PECHE, 7, 0, 0), Rect2(bar.position, Vector2(300 * k, 14)))
+		_face.draw_style_box(Style.box(Style.PECHE, 7, 0, 0), Rect2(bar.position, Vector2(286 * k, 13)))
 	# les étoiles que l'on aura en continuant comme cela
 	var s := concert.score()
 	for i in 3:
-		var at := Vector2(size.x - m.z - 210.0 + i * 66.0, m.y + 14.0)
+		var at := Vector2(size.x - m.z - 214.0 + i * 70.0, m.y + 14.0)
 		var part: float = clampf(s / Concert.VISEES[i], 0.0, 1.0)
-		_face.draw_texture_rect(Style.icon("etoile"), Rect2(at, Vector2(56, 56)), false, Color(0.16, 0.13, 0.32, 0.55))
+		_face.draw_texture_rect(Style.icon("etoile"), Rect2(at, Vector2(56, 56)), false, Color(0.08, 0.06, 0.20, 0.75))
 		if part >= 1.0:
 			_face.draw_texture_rect(Style.icon("etoile"), Rect2(at + Vector2(4, 4), Vector2(48, 48)), false, Color("#ffd45e"))
 		elif part > 0.02:

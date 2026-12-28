@@ -342,6 +342,12 @@ func _process(delta: float) -> void:
 			_beams[k].get_parent().rotation = Vector3(0.30 + 0.24 * sin(_t * 0.7 + k * 1.3), 0, 0.36 * sin(_t * 0.55 + k * 2.0))
 
 
+func shine(on: bool) -> void:
+	## Les lumières de la scène, allumées aussi pour un concert en plein jour.
+	if _show:
+		_show.visible = on or Citadins.party()
+
+
 func tick(delta: float) -> void:
 	if not Jeu.in_town():
 		return

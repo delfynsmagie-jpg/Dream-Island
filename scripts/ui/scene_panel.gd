@@ -5,6 +5,7 @@ extends Panneau
 signal ready_to_play(song: String, part: String, hard: int, wait: bool)
 
 const DUR := ["Facile", "Normal", "Difficile"]
+const COULEURS := {"batterie": Color("#ff9b7d"), "basse": Color("#6fa8f0"), "guitare": Color("#ff8fb1"), "clavier": Color("#8f7be0"), "flute": Color("#5cbf9a")}
 
 var band: Groupe
 var song := "petit_nuage"
@@ -55,7 +56,6 @@ func _build() -> void:
 	for p: String in Musicien.PISTES:
 		var c := Case.new(Vector2(112, 128))
 		c.name = p
-		c.tex = Style.icon(p)
 		c.set_meta("id", p)
 		c.pressed.connect(func() -> void:
 			if p in band.taken():
@@ -101,6 +101,10 @@ func _play(wait: bool) -> void:
 func _draw_part(c: Case, p: String) -> void:
 	## Le nom dessous, et les étoiles déjà gagnées avec cet instrument sur ce morceau.
 	var gone := p in band.taken()
+	var z := c.size.x - 30.0
+	var o := (c.size - Vector2(z, z)) * 0.5
+	c.draw_style_box(Style.box(COULEURS[p], 20, 0, 0), Rect2(o, Vector2(z, z)))
+	c.draw_texture_rect(Style.icon(p), Rect2(o + Vector2(z, z) * 0.12, Vector2(z, z) * 0.76), false, Color.WHITE)
 	var fs := Style.ts(21)
 	var w := Style.F_TITRE.get_string_size(Musicien.NOMS[p], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	c.draw_string(Style.F_TITRE, Vector2((c.size.x - w) * 0.5, c.size.y + 24), Musicien.NOMS[p], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Style.NUIT, 0.4 if gone else 1.0))

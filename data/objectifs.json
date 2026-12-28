@@ -720,6 +720,15 @@
    "lanterne_nuage",
    "nuages",
    8
+  ],
+  [
+   "concerts",
+   1,
+   "Jouer {n} concerts sur la Scène des Étoiles",
+   16,
+   "note",
+   "scene",
+   8
   ]
  ]
 }

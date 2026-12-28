@@ -66,6 +66,7 @@ var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
 var city: Ville
 var fun: Plaisirs
+var band: Groupe                     ## le groupe de musique, sur la Scène des Étoiles
 var town: Mairie
 var guide: Guide
 var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
@@ -273,6 +274,7 @@ func _build_systems() -> void:
 	travel = Voyages.new()
 	city = Ville.new()
 	fun = Plaisirs.new()
+	band = Groupe.new()
 	town = Mairie.new()
 	guide = Guide.new()
 	share = Partage.new()
@@ -287,7 +289,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)

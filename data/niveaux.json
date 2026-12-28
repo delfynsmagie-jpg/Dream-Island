@@ -39,6 +39,7 @@
   "ruches": 11,
   "grotte": 12,
   "motifs": 7,
+  "scene": 16,
   "nuages": 18
  },
  "liste": [
@@ -255,6 +256,10 @@
   {
    "titre": "Chef d'orchestre des saisons",
    "gains": [
+    {
+     "i": "note",
+     "t": "La Scène des Étoiles, à Belle-Étoile : prends un instrument et joue avec le groupe"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"

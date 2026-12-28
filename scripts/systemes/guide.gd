@@ -127,6 +127,9 @@ const PAS := {
 	"achat_ville": ["Faire les boutiques en ville", "Meubles de tous les styles, haute couture, fleurs rares, instruments : achète quelque chose dans une boutique de Belle-Étoile.", "boutique", "grand_port"],
 	"roue": ["Monter dans la Grande Roue", "Au nord-est de la ville. On s'assoit, et l'on regarde.", "etoile", "grand_port"],
 	"fete_ville": ["Danser à la fête", "Chaque soir de 20 h à 1 h, devant la grande tour. Personne ne juge.", "danse", "grand_port"],
+	"concert": ["Jouer un morceau en entier", "La Scène des Étoiles est devant la grande tour. Monte dessus, choisis un morceau et un instrument, puis frappe les grosses touches quand les notes arrivent dessus.", "note", "grand_port"],
+	"deux_etoiles": ["Gagner deux étoiles", "Deux étoiles sur un même morceau. Commence par « Facile » : plus tu frappes au bon moment, plus les étoiles se remplissent.", "etoile", "grand_port"],
+	"trois_instruments": ["Essayer trois instruments", "Batterie, basse, guitare, clavier ou flûte : chacun joue ses notes à lui. Avec des amis, chacun prend le sien.", "guitare", "grand_port"],
 	"invite_ville": ["Inviter un citadin sur ton île", "Six habitants de Belle-Étoile rêvent d'une île. Deviens leur ami, puis choisis « Viens habiter sur mon île ».", "tente", "grand_port"],
 
 	"train_ciel": ["Monter au Monde des Nuages", "Entre dans la gare des nuages, en haut de la falaise, et passe le grand portail au fond. Sur le quai, monte dans le train : à partir du niveau 18, il t'emmène au Monde des Nuages, autant de fois que tu veux.", "gare", "gare"],
@@ -188,6 +191,7 @@ const CHAPITRES := [
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
+	["scene", "La Scène des Étoiles", "note", ["micro_scene", 1], ["concert", "deux_etoiles", "trois_instruments"]],
 	["train", "Le train des nuages", "nuage", ["lanterne_nuage", 2], ["train_ciel", "voir_celestine", "rencontre_rares"]],
 	["soleils", "Trois soleils endormis", "soleil", ["lampe_soleil", 1], ["soleil_1", "soleil_2", "soleil_3"]],
 	["moisson", "La moisson d'en haut", "panier", ["pouf_nuage", 2], ["coton_ciel", "eclat_ciel", "plume_ciel", "goutte_ciel", "fil_ciel", "atelier_ciel"]],
@@ -197,7 +201,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "scene": "scene", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -411,6 +415,12 @@ static func ok(id: String) -> bool:
 			return EN_VILLE.any(func(b: String) -> bool: return _stat("achats_" + b) > 0)
 		"roue", "fete_ville", "invite_ville", "pierre_ciel", "grand_soleil", "grande_nuit":
 			return _stat(id) > 0
+		"concert":
+			return _stat("concerts") > 0
+		"deux_etoiles":
+			return _stat("beaux_concerts") > 0
+		"trois_instruments":
+			return _stat("instruments_scene") >= 3
 		"train_ciel":
 			return _stat("nuages") > 0
 		"voir_celestine":

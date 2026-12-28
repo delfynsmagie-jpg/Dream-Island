@@ -17539,6 +17539,194 @@
    "nuee": true,
    "exclu": true,
    "action": "livre_or"
+  },
+  "micro_scene": {
+   "nom": "Micro de scène",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.34,
+    0.34
+   ],
+   "h": 1.13,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Il a tout entendu : les fausses notes, les vraies, et surtout les fous rires.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ],
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ],
+    [
+     "#8F7BE0",
+     "#FFE3EC",
+     "#3E3A78"
+    ],
+    [
+     "#5CBF9A",
+     "#FFF6E0",
+     "#4A5A78"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.18,
+   "action": "musique"
+  },
+  "guitare_etoile": {
+   "nom": "Guitare étoile",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.44,
+    0.45
+   ],
+   "h": 1.0,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Offerte par le groupe. Elle brille un peu plus fort quand on la regarde.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.24,
+   "action": "musique"
+  },
+  "ampli_etoile": {
+   "nom": "Ampli étoilé",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.56,
+    0.34
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Il monte jusqu'à onze. Personne n'a encore osé.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ],
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ],
+    [
+     "#8F7BE0",
+     "#FFE3EC",
+     "#3E3A78"
+    ],
+    [
+     "#5CBF9A",
+     "#FFF6E0",
+     "#4A5A78"
+    ]
+   ],
+   "exclu": true,
+   "action": "musique"
+  },
+  "basse_lune": {
+   "nom": "Basse lune",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.45,
+    0.45
+   ],
+   "h": 1.19,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Ses notes sont si graves que les cailloux dansent.",
+   "var": [
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.24,
+   "action": "musique"
+  },
+  "disque_etoiles": {
+   "nom": "Disque d'étoiles",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.6,
+    0.12
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Trois morceaux, cinq instruments, quarante-cinq étoiles. Personne ne fait mieux.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ],
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ],
+    [
+     "#8F7BE0",
+     "#FFE3EC",
+     "#3E3A78"
+    ],
+    [
+     "#5CBF9A",
+     "#FFF6E0",
+     "#4A5A78"
+    ]
+   ],
+   "exclu": true,
+   "lum": [
+    0,
+    0.3,
+    0.25,
+    0.5,
+    2.4,
+    "#ffe0a0"
+   ]
   }
  },
  "rythme": 2

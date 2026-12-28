@@ -2762,6 +2762,87 @@ func ami_ville() -> void:
 	flag("fin")
 
 
+# --- le groupe de musique, à deux ---------------------------------------------------------------------------------------------------
+
+func hote_groupe() -> void:
+	## Mika choisit un morceau et attend ; Zoé le rejoint ; ils partent ensemble. Puis Mika s'en va, et Zoé peut donner le départ.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var b := main.band
+	b.begin("danse_lampions", "guitare", 1, true)
+	await check("Mika attend sur scene, avec quatre habitants", await real_wait(func(): return b.step == "attente" and b.lead and b._band.size() == 4, 12.0))
+	flag("a_attend")
+	await check("Zoe est montee, a la batterie", await real_wait(func(): return b.mates().any(func(m: Dictionary) -> bool: return m.nom == "Zoé" and m.code == Groupe.REJOINT and m.instrument == "batterie"), 40.0))
+	await check("un habitant lui a laisse la place", await real_wait(func(): return not b._band.has("batterie") and b._band.size() == 3, 5.0))
+	await check("son nom s'affiche : %s" % b.ui.crew, await real_wait(func(): return b.ui.crew.contains("Zoé"), 3.0))
+	b.ui.start.emit()
+	await check("le morceau part, avec elle", b.step == "jeu" and b._with.size() == 1 and b._with[0].nom == "Zoé")
+	flag("a_part", "%.3f" % Time.get_unix_time_from_system())
+	await real_wait(func(): return b.concert.t > 2.5, 12.0)
+	var au: AudioStreamPlayer = b.concert._players[b.concert.part]
+	await check("le temps du jeu suit la musique (%.3f s d'ecart)" % (au.get_playback_position() - b.concert.t), absf(au.get_playback_position() - b.concert.t) < 0.12)
+	await check("on la voit jouer", _see("Zoé") != null and _see("Zoé").avatar.base_loop == "batterie" and _see("Zoé").avatar.tool_id == "baguettes")
+	b.concert.alone = true
+	b.concert.skip_to(float(b.concert.song.long) - 4.0)
+	await _tap_along(b)
+	await check("a deux, le concert compte pour deux", await real_wait(func(): return main.panel is ConcertPanel, 15.0) and int(Jeu.state.stats.get("concerts_amis", 0)) == 1)
+	flag("a_fini")
+	await until("b_fini")
+	# il redescend : Zoé, restée sur scène, peut donner le départ
+	main.panel.close()
+	await check("Mika est redescendu", await real_wait(func(): return playing() and b.step == "", 12.0))
+	flag("a_descendu")
+	await until("fin_groupe", 90.0)
+
+
+func ami_groupe() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	await until("a_attend", 90.0)
+	var b := main.band
+	main.player.teleport(Vector2(0.6, -16.4), Vector2(0, -1))
+	await check("Zoe voit que Mika attend", await real_wait(func(): return not b.leader().is_empty() and b.leader().nom == "Mika" and b.leader().song == "danse_lampions", 10.0))
+	b.open()
+	await check("la fenetre propose de le rejoindre", await real_wait(func(): return main.panel is ScenePanel and (main.panel as ScenePanel)._wait != null, 5.0) and (main.panel as ScenePanel)._wait.text == "Rejoindre Mika" and not (main.panel as ScenePanel)._go.visible)
+	await check("la guitare est prise", "guitare" in b.taken() and (main.panel as ScenePanel).part != "guitare")
+	(main.panel as ScenePanel).part = "batterie"
+	(main.panel as ScenePanel)._play(true)
+	await check("Zoe attend le depart", await real_wait(func(): return b.step == "attente" and not b.lead and b.song == "danse_lampions", 12.0))
+	await check("le morceau part tout seul", await real_wait(func(): return b.step == "jeu", 40.0))
+	var gone := float(await until("a_part")) if b.step == "jeu" else 0.0
+	await check("en meme temps que Mika (%.2f s)" % (Time.get_unix_time_from_system() - gone), Time.get_unix_time_from_system() - gone < 1.6)
+	await real_wait(func(): return b.concert.t > 1.5, 12.0)
+	await check("on voit Mika a la guitare", _see("Mika") != null and _see("Mika").avatar.base_loop == "guitare" and _see("Mika").avatar.tool_id == "guitare")
+	b.concert.alone = true
+	b.concert.skip_to(float(b.concert.song.long) - 4.0)
+	await _tap_along(b)
+	await check("le concert de Zoe est fini aussi", await real_wait(func(): return main.panel is ConcertPanel, 15.0) and int(Jeu.state.stats.get("concerts_amis", 0)) == 1)
+	flag("b_fini")
+	(main.panel as ConcertPanel).again.emit()
+	main.panel.close()
+	await real_wait(func(): return b.step in ["attente", "jeu"], 10.0)
+	await until("a_descendu", 60.0)
+	await check("seule sur scene, c'est elle qui donne le depart", await real_wait(func(): return b.step == "jeu" or b.step == "attente" and b.lead, 12.0))
+	b._leave()
+	await check("Zoe redescend", await real_wait(func(): return playing() and b.step == "", 12.0) and main.player.avatar.tool_id == "")
+	flag("fin_groupe")
+
+
+func _tap_along(b: Groupe) -> void:
+	while b.step == "jeu" and is_instance_valid(b.concert) and b.concert.running:
+		for n: Array in b.concert.notes:
+			if int(n[2]) == 0 and float(n[0]) <= b.concert.t + 0.03:
+				b.ui.strike(int(n[1]))
+		await get_tree().process_frame
+
+
 func hote_villes() -> void:
 	## Deux joueurs arrivent au même instant et ouvrent chacun leur ville : elles se rejoignent toutes seules.
 	await _two_towns("Mika")

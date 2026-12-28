@@ -25,7 +25,11 @@ var jump_t := -1.0
 var aloft := false                   ## en plein rebond : c'est le trampoline qui tient la hauteur
 var neighbour: Node3D                ## habitant à ne pas traverser
 var _squeeze := 0.0                  ## depuis combien de temps on pousse contre lui
-var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
+var emote_loop := "":                ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
+	set(v):
+		emote_loop = v
+		emote_pace = 1.0
+var emote_pace := 1.0                ## son allure : sur scène, elle suit la musique
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
 var pace := 1.0                      ## allure : un plat léger la relève, le ventre vide la baisse
@@ -460,5 +464,5 @@ func _animate(_delta: float) -> void:
 				stepped.emit(walk.surface(global_position.x, global_position.z), running)
 			_phase = ph
 	elif not avatar.in_action():
-		avatar.play_loop(emote_loop if emote_loop != "" else "idle", 0.2)
+		avatar.play_loop(emote_loop if emote_loop != "" else "idle", 0.2, emote_pace)
 

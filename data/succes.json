@@ -710,6 +710,42 @@
   "songes": 800,
   "titre": "Ami des dragons"
  },
+ "scene_1": {
+  "nom": "Premier rappel",
+  "desc": "Jouer un morceau en entier sur la Scène des Étoiles.",
+  "icone": "note",
+  "mesure": "stat:concerts",
+  "n": 1,
+  "songes": 300,
+  "titre": ""
+ },
+ "scene_2": {
+  "nom": "Tous les instruments",
+  "desc": "Jouer de la batterie, de la basse, de la guitare, du clavier et de la flûte.",
+  "icone": "guitare",
+  "mesure": "stat:instruments_scene",
+  "n": 5,
+  "songes": 1000,
+  "titre": "Orchestre à moi seul"
+ },
+ "scene_3": {
+  "nom": "En tournée",
+  "desc": "Jouer 40 concerts.",
+  "icone": "note",
+  "mesure": "stat:concerts",
+  "n": 40,
+  "songes": 2500,
+  "titre": "Idole de Belle-Étoile"
+ },
+ "scene_4": {
+  "nom": "Le disque d'étoiles",
+  "desc": "Gagner les 45 étoiles de la scène.",
+  "icone": "etoile",
+  "mesure": "stat:etoiles_scene",
+  "n": 45,
+  "songes": 5000,
+  "titre": "Légende de la scène"
+ },
  "ciel_1": {
   "nom": "La tête dans les nuages",
   "desc": "Monter au Monde des Nuages.",

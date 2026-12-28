@@ -7,7 +7,7 @@ extends Node
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
-	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau",
+	"ports", "traversee", "ville", "plaisirs", "groupe", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
@@ -15,7 +15,7 @@ const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
-	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
+	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "groupe", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
@@ -5157,6 +5157,84 @@ func e_ville() -> void:
 		await wait(playing, 8.0)
 		await check("nouvelle coupe, payee %d piécettes" % (money - int(Jeu.state.songes)), int(Jeu.state.look.hair) == cut and cut != before and money > int(Jeu.state.songes))
 	await leave_shop()
+
+
+func e_groupe() -> void:
+	## Le groupe de musique : on choisit, on monte sur scène, on joue vraiment, on gagne ; puis on s'en va au milieu d'un morceau.
+	await _to_town(15.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(16))
+	var i := _any_kind("groupe")
+	if not await check("la scene attend des musiciens", i != null):
+		return
+	main.player.teleport(Vector2(1.2, -16.4), Vector2(-0.3, -1))
+	await pause(0.4)
+	await check("le bouton propose de monter", main.current != null and main.current.kind == "groupe")
+	await shot("groupe_scene")
+	await act()
+	if not await check("la fenetre du concert s'ouvre", await wait(func(): return main.panel is ScenePanel, 5.0)):
+		return
+	var p: ScenePanel = main.panel
+	await pause(0.6)
+	await press_node(p._parts.get_node("guitare"))
+	await press_node(p._hards.get_node("Normal"))
+	await pause(0.3)
+	await shot("groupe_choix")
+	var coins := int(Jeu.state.songes)
+	await press_node(p._go)
+	if not await check("on est sur scene", await wait(func(): return main.band.step == "jeu", 14.0)):
+		return
+	var b := main.band
+	b.concert.alone = not OS.has_feature("essai")
+	await check("quatre habitants completent le groupe", b._band.size() == 4 and b._band.values().all(func(x: Array) -> bool: return Musicien.of((x[0] as HabitantRig).base_loop, (x[0] as HabitantRig).tool_id) != ""))
+	await check("la guitare est dans mes mains", main.player.avatar.tool_id == "guitare" and main.player.avatar.base_loop == "guitare")
+	await wait(func(): return b.concert.t > -0.6, 8.0)
+	await shot("groupe_depart")
+	await _play_along(b, 9.0, "groupe_joue")
+	await check("les notes touchees comptent (%d parfaites, %d bien, %d manquees)" % [b.concert.perfect, b.concert.good, b.concert.gone], b.concert.perfect + b.concert.good >= 5 and b.concert.gone <= 2)
+	# une vraie touche, du bout du doigt
+	var hit := {"n": 0}
+	b.concert.touched.connect(func(_l: int, _h: int) -> void: hit.n += 1)
+	for k in 200:
+		var due: Array = b.concert.notes.filter(func(n: Array) -> bool: return int(n[2]) == 0 and absf(float(n[0]) - b.concert.t) < 0.05)
+		if due.size() > 0:
+			touch(b.ui.get_global_transform() * b.ui.spot(due[0][1], 0.0), true)
+			await get_tree().process_frame
+			touch(b.ui.get_global_transform() * b.ui.spot(due[0][1], 0.0), false)
+			break
+		await get_tree().process_frame
+	await check("le doigt sur la touche joue la note", hit.n >= 1)
+	b.concert.skip_to(float(b.concert.song.long) - 9.0)
+	await _play_along(b, 12.0)
+	if not await check("le morceau se termine", await wait(func(): return main.panel is ConcertPanel, 14.0)):
+		return
+	await pause(1.8)
+	await shot("groupe_resultat")
+	await check("des etoiles et des piecettes (%d etoiles, +%d)" % [Groupe.total(), int(Jeu.state.songes) - coins], Groupe.total() >= 2 and int(Jeu.state.songes) > coins)
+	await press_node(button(func(x: Bouton) -> bool: return x.text == "Rejouer"))
+	await check("on rejoue sans quitter la scene", await wait(func(): return b.step == "jeu" and b.concert.running, 8.0))
+	b.concert.alone = not OS.has_feature("essai")
+	await pause(3.0)
+	await press_node(b.ui._close)
+	await check("quitter : le jeu demande", await wait(func(): return main.panel is Question, 4.0) and not b.concert.running)
+	await press_node(button(func(x: Bouton) -> bool: return x.text == "Descendre"))
+	await check("et l'on se retrouve devant la scene", await wait(func(): return playing() and b.step == "", 10.0) and main.player.pos2().distance_to(Groupe.FRONT) < 1.0 and main.player.avatar.tool_id == "")
+	await check("les habitants sont revenus", main.folk.all.values().filter(func(v: Villager) -> bool: return v.visible).size() > 0 and b._band.is_empty())
+	await pause(0.5)
+	await shot("groupe_apres")
+
+
+func _play_along(b: Groupe, seconds: float, picture := "") -> void:
+	## Un musicien régulier : il frappe chaque note au bon moment.
+	var from := b.concert.t
+	var seen := false
+	while b.step == "jeu" and is_instance_valid(b.concert) and b.concert.running and b.concert.t - from < seconds:
+		for n: Array in b.concert.notes:
+			if int(n[2]) == 0 and float(n[0]) <= b.concert.t + 0.03:
+				b.ui.strike(int(n[1]))
+		if picture != "" and not seen and b.concert.t - from > seconds * 0.7:
+			seen = true
+			await shot(picture)
+		await get_tree().process_frame
 
 
 func e_plaisirs() -> void:
