@@ -106,7 +106,11 @@ static func settle(v: Voisin) -> void:
 		_:
 			v.up = 7.0 + n * 0.3
 			v.bed = 1.1 + n * 0.25
-	v.hours = [[12.4 + n * 0.4, 13.2 + n * 0.4]]      # ceux qui tiennent une boutique n'en sortent pas (voir Habitants.stays_in)
+	# ils rentrent déjeuner chacun leur tour : ceux qui tiennent une boutique n'en sortent pas (voir Habitants.stays_in),
+	# alors les rues ne doivent pas se vider en plus à la même heure
+	var free := Db.habitants.keys().filter(func(w: String) -> bool: return is_one(w) and not keeper(w))
+	var start := 11.6 + maxi(free.find(v.id), 0) * 0.3
+	v.hours = [[start, start + 0.8]]
 
 
 static func party() -> bool:

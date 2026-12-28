@@ -3749,3 +3749,61 @@ func t_salon() -> void:
 	Jeu.visite = was[2]
 	Clock.day = was[3]
 	Clock.hour = was[4]
+
+
+func t_bouton_action() -> void:
+	## Le grand bouton ne change pas sous le doigt : l'action affichée garde un petit avantage sur sa voisine.
+	var l := Interactions.new()
+	var who := l.add(Interactable.make("habitant", Vector3(0.5, 0, 0), 1.75, "Parler", "parler", {"who": "aubin"}, 1), true)
+	var other := l.add(Interactable.make("habitant", Vector3(0, 0, 0.45), 1.75, "Parler", "parler", {"who": "brume"}, 1), true)
+	var face := Vector2(1, 0)
+	check("celui que l'on regarde d'abord", l.best(Vector3.ZERO, face) == who)
+	who.pos.x = 1.2
+	check("il s'eloigne un peu : c'est encore a lui que l'on parle", l.best(Vector3.ZERO, face) == other and l.best(Vector3.ZERO, face, who) == who)
+	who.pos.x = 1.6
+	check("il est parti plus loin : a l'autre", l.best(Vector3.ZERO, face, who) == other)
+	other.enabled = false
+	who.pos.x = 1.9
+	check("hors de portee, plus rien", l.best(Vector3.ZERO, face, who) == null)
+	check("le plus proche d'un genre", l.closest(Vector3(1.0, 0, 0), "habitant") == who and l.closest(Vector3.ZERO, "arbre") == null)
+
+
+func t_adresse_tapee() -> void:
+	## Une adresse tapée ne dit pas quel genre d'île s'y trouve : quatre chiffres d'office, six signes si on le demande.
+	var p := AmisPanel.new(null)
+	p._found = {"nom": "x", "hote": "", "adresse": "10.0.0.4", "port": 47557, "court": true}
+	check("une visite : quatre chiffres", p._long() == 4)
+	p._found.court = false
+	check("une partie privee : six signes", p._long() == Salon.LONG)
+	p._found = {}
+	check("« J'ai un code » : six signes", p._long() == Salon.LONG)
+	p._found = {"nom": "x", "hote": "Mika", "salon": ""}
+	check("une ile vue sur le Wi-Fi : quatre chiffres", p._long() == 4)
+	p.free()
+
+
+func t_ou_les_trouver() -> void:
+	## Les marchands ne sortent plus : la page des quêtes dit dans quel magasin aller.
+	var was := Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.set_quest("pierre", "rencontre")
+	check("Aubin est encore dehors", Missions.where_is("aubin") == "")
+	Jeu.set_quest("pierre", "finie")
+	check("puis il tient la mairie (%s)" % Missions.where_is("aubin"), not Habitants.stays_in("aubin") or Missions.where_is("aubin") == " à la mairie")
+	for who: String in Db.habitants:
+		if Citadins.is_one(who) or Residents.is_one(who) or who == "aubin":
+			continue
+		Jeu.state.habitants[who] = {"etat": "installe"}
+		check("%s :%s" % [who, Missions.where_is(who)], Missions.where_is(who).length() > 4)
+	Jeu.state = was
+	# en ville, les pauses se relaient : jamais toute la rue au même moment
+	var free := Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.is_one(w) and not Citadins.keeper(w))
+	var most := 0
+	for k in 48:
+		var h := k * 0.5
+		var n := 0
+		for i in free.size():
+			var a := 11.6 + i * 0.3
+			n += int(h >= a and h < a + 0.8)
+		most = maxi(most, n)
+	check("%d citadins sans boutique, au plus %d a table en meme temps" % [free.size(), most], free.size() >= 10 and most <= 3)

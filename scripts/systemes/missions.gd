@@ -190,9 +190,17 @@ static func progress(id: String) -> Array:
 const LABELS := {"vendus": "Objets vendus", "fleurs_plantees": "Fleurs plantées", "croisements": "Fleur croisée", "poissons": "Poissons pêchés", "insectes": "Insectes attrapés", "fossiles": "Fossiles déterrés", "plats": "Plats cuisinés", "tenues": "Nouvelle tenue", "danses": "Danses", "parties": "Parties jouées", "picked": "Trouvailles ramassées", "roule": "Mètres à roulettes", "fouilles": "Trous fouillés", "talks": "Bavardages", "fabriques": "Objets fabriqués", "recoltes": "Légumes récoltés", "gifts": "Cadeaux offerts", "modelages": "Terrain modelé"}
 
 
+const AU := {"la": "à la ", "le": "au ", "l'": "à l'"}
+
+
 static func where_is(who: String) -> String:
-	## « à Belle-Étoile », quand il est en ville et que l'on est sur son île.
-	return " à Belle-Étoile" if Citadins.is_one(who) and not Jeu.in_town() and not Citadins.on_island(who) else ""
+	## « à Belle-Étoile », quand il est en ville et que l'on est sur son île ; « à la boutique », pour qui tient un magasin et n'en sort pas.
+	if Citadins.is_one(who):
+		return " à Belle-Étoile" if not Jeu.in_town() and not Citadins.on_island(who) else ""
+	var b: Dictionary = Db.batiments.get("mairie" if who == "aubin" else String(Db.habitants.get(who, {}).get("lieu", "")), {})
+	if not Habitants.stays_in(who) or not AU.has(b.get("article", "")):
+		return ""
+	return " " + String(AU[b.article]) + String(b.nom).left(1).to_lower() + String(b.nom).substr(1)
 
 
 static func ready_(id: String) -> bool:

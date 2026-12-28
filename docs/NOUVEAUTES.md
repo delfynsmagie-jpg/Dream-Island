@@ -14,6 +14,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Seize insectes de plus**, plus gros et bien visibles, sur les troncs et par terre, en toute saison. Le musée a une quatrième vitrine.
 - **Le nom d'un villageois s'affiche quand tu t'approches.** Les marchands, eux, restent dans leur magasin.
 - **Toucher l'écran ne fait plus marcher ton personnage** : seule la manette le fait avancer.
+- Un insecte posé sur un arbre n'empêche plus de le secouer, et le grand bouton ne change plus sous le doigt quand un habitant s'éloigne. La page des quêtes dit dans quel magasin trouver chaque marchand.
 - Corrigé : un bâtiment devant la caméra s'ouvre proprement au lieu de se couvrir de points, avec son plancher et ses murs bas ; le rond rouge passe devant l'icône ; plus de traits d'ombre sur le sol des magasins ; la neige ne colle plus aux falaises ; en mode construction, le doigt prend bien l'objet touché.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 

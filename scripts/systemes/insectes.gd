@@ -368,6 +368,25 @@ func scare(b: Dictionary) -> void:
 	main.fx.burst("feuille" if b.vie == "tronc" else "poussiere", b.at, 4)
 
 
+func _tree() -> Interactable:
+	## L'arbre à portée de main, quand un insecte lui a pris le bouton.
+	var i := main.inter.closest(main.player.global_position, "arbre")
+	return i if i != null and not i.data.get("jeune", false) else null
+
+
+func extras(i: Interactable) -> Array:
+	return [["secouer", "Secouer l'arbre", "arbre"]] if i.kind == "insecte" and _tree() != null else []
+
+
+func second(_i: Interactable, kind: String) -> bool:
+	if kind != "secouer":
+		return false
+	var a := _tree()
+	if a != null:
+		main._act(a)
+	return true
+
+
 func act(i: Interactable) -> bool:
 	if i.kind != "insecte":
 		return false

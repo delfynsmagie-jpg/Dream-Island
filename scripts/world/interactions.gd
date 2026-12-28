@@ -3,6 +3,7 @@ extends RefCounted
 ## Index spatial des interactions : trouve la plus pertinente devant le joueur.
 
 const CELL := 4.0
+const HOLD := 0.4                    ## avance de l'action déjà affichée, en mètres
 
 var _cells := {}
 var _moving: Array[Interactable] = []
@@ -34,7 +35,9 @@ func _key(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 
 
-func best(p: Vector3, facing: Vector2) -> Interactable:
+func best(p: Vector3, facing: Vector2, keep: Interactable = null) -> Interactable:
+	## L'action à proposer. Celle qui est déjà affichée garde un petit avantage : devant une porte, près d'un habitant, le bouton
+	## ne change pas sous le doigt au moment où on le touche.
 	var res: Interactable = null
 	var bs := 1e9
 	for i in _near(p):
@@ -45,8 +48,22 @@ func best(p: Vector3, facing: Vector2) -> Interactable:
 		var s := l - i.priority * 0.6
 		if l > 0.35:
 			s += (1.0 - facing.dot(d / l)) * 0.55
+		if i == keep:
+			s -= HOLD
 		if s < bs:
 			bs = s
+			res = i
+	return res
+
+
+func closest(p: Vector3, kind: String) -> Interactable:
+	## La plus proche de ce genre, parmi celles que l'on atteint d'ici.
+	var res: Interactable = null
+	var bd := 1e9
+	for i in _near(p):
+		var l := Vector2(i.pos.x - p.x, i.pos.z - p.z).length()
+		if i.kind == kind and l <= i.radius and l < bd:
+			bd = l
 			res = i
 	return res
 

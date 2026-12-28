@@ -3,6 +3,7 @@ extends Control
 ## Bouton maison : pastille ou rond avec épaisseur, rebond au toucher, icône et texte.
 
 signal pressed
+signal touched                       ## le doigt vient de se poser
 
 var text := ""
 var icon: Texture2D
@@ -86,6 +87,7 @@ func _gui_input(e: InputEvent) -> void:
 func _press() -> void:
 	_down = true
 	queue_redraw()
+	touched.emit()
 
 
 func _release(inside: bool) -> void:

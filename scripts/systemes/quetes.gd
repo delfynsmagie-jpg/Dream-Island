@@ -195,7 +195,7 @@ static func info(id: String) -> Dictionary:
 			q.teinte = Style.tint_of(q.tex)
 			q.besoins[0].tex = q.tex
 		"parler":
-			q.merge({"tex": CourrierPanel.face(k), "teinte": Color.WHITE, "nom": "%s a quelque chose à te demander" % Db.habitants[k].nom, "sous": "Un habitant t'attend", "desc": "Va lui parler et choisis « Je peux aider ? ». Il y a une récompense à la clé."}, true)
+			q.merge({"tex": CourrierPanel.face(k), "teinte": Color.WHITE, "nom": "%s a quelque chose à te demander" % Db.habitants[k].nom, "sous": "Un habitant t'attend", "desc": "Va lui parler%s et choisis « Je peux aider ? ». Il y a une récompense à la clé." % Missions.where_is(k)}, true)
 		"niveau":
 			var l := int(k)
 			var a := Jeu.threshold(l - 1)

@@ -289,7 +289,7 @@ func _by_hand() -> void:
 	p.check = func(t: String) -> String: return "" if not read_address(t).is_empty() else "Une adresse ressemble à 192.168.1.20"
 	p.written.connect(func(t: String) -> void:
 		var a := read_address(t)
-		_found = {"nom": "L'île à cette adresse", "hote": "", "adresse": a[0], "port": a[1]}
+		_found = {"nom": "L'île à cette adresse", "hote": "", "adresse": a[0], "port": a[1], "court": true}
 		_digits = ""
 		go("code"))
 	add_child(p)
@@ -307,6 +307,12 @@ func _page_code() -> void:
 	boxes.mouse_filter = MOUSE_FILTER_IGNORE
 	boxes.draw.connect(func() -> void: _draw_code(boxes, _digits, _long()))
 	_page.add_child(boxes)
+	if _found.has("court"):
+		# une adresse tapée ne dit pas quel genre d'île s'y trouve : c'est le joueur qui voit son code
+		_button("Autre", "Mon code a 6 signes" if _found.court else "Mon code a 4 chiffres", Style.CREME, "cle", func() -> void:
+			_found.court = not _found.court
+			_digits = ""
+			go("code"), 25).ink = Style.NUIT
 	if _long() == Salon.LONG:
 		_letters()
 		return
@@ -335,6 +341,8 @@ func _page_code() -> void:
 
 func _long() -> int:
 	## Une partie privée a six signes ; une île prêtée pour une visite, quatre chiffres.
+	if _found.has("court"):
+		return 4 if _found.court else Salon.LONG
 	return 4 if _found.get("hote", "") != "" and _found.get("salon", "") == "" else Salon.LONG
 
 
@@ -388,7 +396,7 @@ func _key(k: String) -> void:
 
 
 func _knock() -> void:
-	if _long() == Salon.LONG and _found.get("nom", "") != "L'île à cette adresse":
+	if _long() == Salon.LONG and not _found.has("court"):
 		var c := _digits
 		_digits = ""
 		enter({"code": c})
@@ -735,6 +743,9 @@ func _layout() -> void:
 		"code":
 			help.size.x = s.x * 0.5 - 40
 			_page.get_node("Chiffres").position = Vector2(20, 150)
+			var o := _page.get_node_or_null("Autre") as Bouton
+			if o:
+				o.position = Vector2(back.position.x + back.size.x + 16.0, back.position.y)
 			if _long() == Salon.LONG:
 				_page.get_node("Clavier").position = Vector2(s.x - 7 * 96.0 + 8.0, maxf(0.0, (s.y - 4 * 98.0) * 0.5))
 			else:
