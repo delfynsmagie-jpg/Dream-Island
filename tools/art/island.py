@@ -209,7 +209,8 @@ def save_textures(g, sols="ile_sols", eau="ile_eau"):
     Image.fromarray((np.clip(w, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(os.path.join(ROOT, "assets/textures/%s.png" % eau))
 
 
-def ground_mesh(g, name="ile_sol", target=36000):
+def dalles(g, target=36000, big=5):
+    """Le sol, decoupe en dalles de 32 m : {nom: maillage}."""
     import fast_simplification
     H, d = g["H"], g["d"]
     keep = d > -15
@@ -226,14 +227,18 @@ def ground_mesh(g, name="ile_sol", target=36000):
     gy, gx = np.gradient(ndi.gaussian_filter(H, 0.8), STEP)
     n = np.stack([-sample(gx, v[:, 0], v[:, 2]), np.ones(len(v)), -sample(gy, v[:, 0], v[:, 2])], 1); n /= np.linalg.norm(n, axis=1, keepdims=True)
     # occlusion large : creux plus sombres
-    big = ndi.gaussian_filter(H, 5); occ = np.clip(1 - np.clip(sample(big, v[:, 0], v[:, 2]) - v[:, 1], 0, 1.2) * 0.42, 0.45, 1)
+    big = ndi.gaussian_filter(H, big); occ = np.clip(1 - np.clip(sample(big, v[:, 0], v[:, 2]) - v[:, 1], 0, 1.2) * 0.42, 0.45, 1)
     uv = np.stack([v[:, 0] / SIZE + 0.5, v[:, 2] / SIZE + 0.5], 1)
     fc = v[f].mean(1); cell = np.floor((fc[:, [0, 2]] + SIZE / 2) / 32).astype(int); out = {}
     for key in np.unique(cell, axis=0):
         m = (cell == key).all(1); ff = f[m]; u, inv = np.unique(ff, return_inverse=True)
         col = np.ones((len(u), 4), F32); col[:, 3] = occ[u]
         out["dalle_%d_%d" % tuple(key)] = Mesh(v[u], inv.reshape(-1, 3), n[u], uv[u], col, "sol")
-    st = save_static(os.path.join(ROOT, "assets/models/%s.glb" % name), out)
+    return out
+
+
+def ground_mesh(g, name="ile_sol", target=36000):
+    out = dalles(g, target); st = save_static(os.path.join(ROOT, "assets/models/%s.glb" % name), out)
     print("sol :", sum(st.values()), "triangles,", len(st), "dalles")
 
 
@@ -428,6 +433,7 @@ def main():
     for l, c in ((HOUSE, "#c0392b"), (CAMP, "#e67e22"), (DOCK, "#8e5b2f"), (LOOKOUT, "#8e44ad"), (BRIDGE, "#8e5b2f")):
         x, y = q(l["x"], l["z"]); dr.rectangle([x - 9, y - 9, x + 9, y + 9], outline=c, width=4)
     im.save("/tmp/ile.png")
+    import mer; mer.relief()                                                      # les ilots du large (0.18)
 
 
 if __name__ == "__main__":
