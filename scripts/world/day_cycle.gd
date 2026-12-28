@@ -17,6 +17,18 @@ const KEYS := [
 	[21.2, "#262f70", "#6a62ab", "#a96aa0", 0.50, "#a0abf3", 0.46, "#7e87cf", "#605ea0", "#7f7cc0", "#454a8a", 0.70, 0.90],
 	[24.0, "#141a45", "#2b3a78", "#3f4a92", 0.15, "#9db1ff", 0.52, "#7885d2", "#555a9f", "#5e6db3", "#333f7e", 1.0, 1.0],
 ]
+## au-dessus des nuages, l'aurore ne finit jamais : rose et or le jour, lilas la nuit, et toujours quelques étoiles
+const KEYS_NUAGES := [
+	[0.0, "#2a2470", "#8d72d6", "#ff9edb", 0.42, "#c3baff", 0.60, "#a29aee", "#8d76cc", "#b7a2ec", "#6a5cb8", 1.0, 0.86],
+	[4.6, "#3a3488", "#b18ae0", "#ffb0d0", 0.55, "#cfc2ff", 0.60, "#aaa0ee", "#9c80cc", "#ceb0ee", "#7c6ac4", 0.9, 0.78],
+	[6.4, "#6f86e6", "#ffc4c0", "#ffb48c", 0.95, "#ffd0b4", 0.80, "#c4b8f2", "#c69cc4", "#ffe2dc", "#c3a4dc", 0.35, 0.30],
+	[8.5, "#7aa2fb", "#ffdbe2", "#ffe2ac", 0.90, "#ffeccc", 0.92, "#cfc8fa", "#dcbede", "#fffaf6", "#dccaf2", 0.16, 0.0],
+	[13.0, "#78a8ff", "#ffe2e8", "#ffeebc", 0.80, "#fff2da", 0.92, "#d2ccfb", "#e0c4e0", "#ffffff", "#dfd0f5", 0.12, 0.0],
+	[17.0, "#7a94f2", "#ffd0cc", "#ffd48e", 0.95, "#ffe0b8", 0.92, "#ccbff4", "#d8b0d0", "#fff0e6", "#d4b8ea", 0.18, 0.0],
+	[19.4, "#6a63cf", "#ffa9b4", "#ff9a80", 0.98, "#ffc0a6", 0.80, "#b8a6ea", "#b88ac4", "#ffc9cc", "#a486d4", 0.45, 0.30],
+	[21.4, "#3a3088", "#9a78d8", "#ff9ed4", 0.55, "#c9beff", 0.60, "#a69cee", "#927aca", "#c2a8ec", "#7264c0", 0.95, 0.80],
+	[24.0, "#2a2470", "#8d72d6", "#ff9edb", 0.42, "#c3baff", 0.60, "#a29aee", "#8d76cc", "#b7a2ec", "#6a5cb8", 1.0, 0.86],
+]
 const SUNRISE := 5.9
 const SUNSET := 20.4
 
@@ -40,14 +52,23 @@ var haze := 0.0                      ## brouillard
 var flash := 0.0                     ## lueur d'un éclair
 
 var _parsed := []
+var _skies := {}                     ## les deux ciels, prêts à l'emploi : celui de l'île, et celui d'au-dessus des nuages
+var above := false:                  ## on se promène au-dessus des nuages
+	set(v):
+		above = v
+		_parsed = _skies[v]
+		apply(hour)
 
 
 func _ready() -> void:
-	for k in KEYS:
-		var row := []
-		for v in k:
-			row.append(Color(v) if v is String else float(v))
-		_parsed.append(row)
+	for up: bool in [true, false]:
+		_skies[up] = []
+		for k in KEYS_NUAGES if up else KEYS:
+			var row := []
+			for v in k:
+				row.append(Color(v) if v is String else float(v))
+			_skies[up].append(row)
+	_parsed = _skies[false]
 	sun = DirectionalLight3D.new()
 	sun.name = "Soleil"
 	sun.shadow_enabled = true

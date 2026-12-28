@@ -91,7 +91,7 @@ func street(x: float, z: float) -> int:
 
 func reach() -> int:
 	## Demi-côté de la carte des déplacements, en mètres.
-	return 75 if id() == "" else (70 if town() else 50)
+	return 75 if id() == "" else (70 if town() else int(layout.get("portee", 50)))
 
 
 func id() -> String:

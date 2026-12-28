@@ -9,6 +9,8 @@ const SH_HERBE := preload("res://shaders/herbe.gdshader")
 const SH_FLEUR := preload("res://shaders/fleur.gdshader")
 const SH_OBJET := preload("res://shaders/objet.gdshader")
 const SH_MER := preload("res://shaders/mer.gdshader")
+const SH_NUAGE_SOL := preload("res://shaders/nuage_sol.gdshader")
+const SH_NUAGE_MER := preload("res://shaders/mer_nuages.gdshader")
 const TEX_ZONES := preload("res://assets/textures/ile_sols.png")
 const TEX_DETAIL := preload("res://assets/textures/sol_details.png")
 const TEX_ROCHE := preload("res://assets/textures/roche.png")
@@ -27,6 +29,7 @@ var meshes := {}
 var grass_ok: Callable                  ## faux là où un bâtiment, un chemin ou un champ remplace l'herbe
 var sea_mat: ShaderMaterial
 var sol_mat: ShaderMaterial
+var nuage_mat: ShaderMaterial           ## sol du Monde des Nuages, créé à la première visite
 var objet_mat: ShaderMaterial
 var leaf_mat: ShaderMaterial
 var _leaf_kinds := {}
@@ -84,7 +87,11 @@ func change(d: IslandData) -> void:
 	_water.clear()
 	_build_ground()
 	_fresh_water()
+	sea_mat.shader = SH_NUAGE_MER if data.id() == Nuages.ID else SH_MER
+	if data.id() == Nuages.ID:
+		sea_mat.set_shader_parameter("matiere", load("res://assets/textures/nuages_sol.png"))
 	sea_mat.set_shader_parameter("carte", _map_of("eau"))
+	day.above = data.id() == Nuages.ID
 	if _grass_mat:
 		_grass_mat.set_shader_parameter("zones", _map_of("sols"))
 
@@ -105,6 +112,13 @@ func _build_ground() -> void:
 		sol_mat.set_shader_parameter("detail", TEX_DETAIL)
 		sol_mat.set_shader_parameter("roche", TEX_ROCHE)
 	var mat := sol_mat
+	if data.id() == Nuages.ID:
+		if nuage_mat == null:
+			nuage_mat = ShaderMaterial.new()
+			nuage_mat.shader = SH_NUAGE_SOL
+			nuage_mat.set_shader_parameter("detail", TEX_DETAIL)
+			nuage_mat.set_shader_parameter("matiere", load("res://assets/textures/nuages_sol.png"))
+		mat = nuage_mat
 	mat.set_shader_parameter("zones", _map_of("sols"))
 	for m: MeshInstance3D in sol.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = mat
