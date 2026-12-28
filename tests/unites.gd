@@ -2252,7 +2252,7 @@ func t_premiers_pas() -> void:
 	check("musee et couture au niveau 3", int(Db.cles.musee) == 3 and int(Db.cles.couture) == 3)
 	for b in Db.batiments:
 		if b != "maison" and not Db.batiments[b].get("voisin", false):
-			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles["ville" if Db.batiments[b].get("ville", false) else b]))
+			check("%s : meme niveau partout" % b, int(Db.batiments[b].niv) == int(Db.cles["ville" if Db.batiments[b].get("ville", false) else ("nuages" if b == "etoffes" else b)]))
 	for p: String in Guide.PAS:
 		check("etape %s : pas encore faite" % p, not Guide.ok(p))
 		check("etape %s : icone" % p, Guide.icon_of(p) != null)
