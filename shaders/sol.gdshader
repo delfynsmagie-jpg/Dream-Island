@@ -25,18 +25,28 @@ global uniform float neige;
 
 varying vec3 wp;
 varying vec3 wn;
+// sol remodele (scripts/world/relief.gd) : COLOR.r = 0 sur une paroi ; UV2 = eau toute proche au sol, metres sous la levre et au-dessus du pied sur une paroi
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = NORMAL;
 }
 
+float le_long(vec2 p, float cran) {
+	// abscisse le long d'une paroi : 0 face vers z, 1 de biais, 2 face vers x, 3 l'autre biais
+	float c = mod(cran, 4.0);
+	return c < 0.5 ? p.x : c < 1.5 ? (p.x - p.y) * 0.7071 + 4.1 : c < 2.5 ? p.y + 2.3 : (p.x + p.y) * 0.7071 + 6.7;
+}
+
 void fragment() {
 	vec4 z = texture(zones, UV);
 	float raide = 0.28;                 // part de la pente dans l'apparition de la roche
+	float mur = 0.0;                    // 1 sur une falaise du joueur
 	if (retouche > 0.5) {
+		mur = step(COLOR.r, 0.5);
 		vec3 m = texture(retouches, ((wp.xz + 80.0) * 2.0 + 0.5) / 321.0).rgb;
-		z.r = mix(z.r, m.g * 0.72, m.r);
+		m = mix(m, vec3(1.0, 0.0, 1.0), mur);
+		z.r = mix(z.r, UV2.x * 2.4 * (1.0 - mur), m.r);
 		z.g = mix(z.g, 0.0, m.b);
 		z.b = mix(z.b, 0.26, m.r);
 		raide = mix(raide, 1.25, m.r);
@@ -75,7 +85,7 @@ void fragment() {
 	col = mix(col, scol, sand * (1.0 - path * smoothstep(0.50, 0.95, wp.y + (d1.a - 0.5) * 0.5)));
 
 	// chemins peints par le joueur
-	if (peint > 0.5) {
+	if (peint > 0.5 && mur < 0.5) {
 		vec2 g = (wp.xz + 80.0) * 2.0 + 0.5;
 		vec2 e = vec2(0.5, -0.5);
 		float tr = (texture(chemins, (g + e.xx) / 321.0).r + texture(chemins, (g + e.xy) / 321.0).r + texture(chemins, (g + e.yx) / 321.0).r + texture(chemins, (g + e.yy) / 321.0).r) * 0.25 + edge * 0.45;
@@ -97,15 +107,20 @@ void fragment() {
 	// roche des falaises : pierres empilees, projetees de face, avec une frange d'herbe qui deborde en haut
 	float steep = 1.0 - clamp(wn.y, 0.0, 1.0);
 	float rf = z.b + (steep - 0.30) * raide;
+	if (mur > 0.5) {
+		rf = 0.38 + min(UV2.x * 0.85, UV2.y * 1.5);      // l'herbe deborde de la levre et remonte un peu au pied
+	}
 	float rock = 0.0;
 	float lisiere = 0.0;                // bande d'herbe au bord des falaises : trop en pente pour la neige, le givre la couvre
 	if (rf > 0.30) {
-		vec2 cote = abs(normalize(wn.xz + 1e-4));
-		float kx = smoothstep(0.38, 0.62, cote.x * cote.x);          // face tournee vers x ou vers z
-		vec4 ra = texture(roche, vec2(wp.x, -wp.y) * 0.205), rb = texture(roche, vec2(wp.z + 2.3, -wp.y) * 0.205);
-		vec4 rk = mix(ra, rb, kx);
-		float frange = texture(detail, vec2(mix(wp.x, wp.z, kx) * 0.42, wp.y * 0.05)).a;
-		float seuil = 0.5 + (frange - 0.5) * 0.20 + (rk.a - 0.55) * 0.10;
+		// quatre directions de projection (tous les 45 degres) : la pierre n'est ni etiree ni vue en double dans les courbes
+		float tour = atan(wn.x, wn.z) * 1.2732395 + 8.0;             // en huitiemes de tour, 0 : face vers z
+		float cran = floor(tour);
+		float kx = smoothstep(0.44, 0.56, tour - cran);
+		float u0 = le_long(wp.xz, cran), u1 = le_long(wp.xz, cran + 1.0);
+		vec4 rk = mix(texture(roche, vec2(u0, -wp.y) * 0.205), texture(roche, vec2(u1, -wp.y) * 0.205), kx);
+		float frange = mix(texture(detail, vec2(u0 * 0.34, wp.y * 0.03)).a, texture(detail, vec2(u1 * 0.34, wp.y * 0.03)).a, kx);
+		float seuil = 0.5 + (frange - 0.5) * mix(0.20, 0.26, mur) + (rk.a - 0.55) * 0.10;
 		float rw = max(fwidth(rf), 0.012);
 		rock = smoothstep(seuil - rw, seuil + rw, rf);
 		vec3 rcol = mix(roche_a.rgb, roche_b.rgb, clamp(rk.r + (big - 0.5) * 0.22, 0.0, 1.0));

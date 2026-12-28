@@ -26,6 +26,8 @@ func _ready() -> void:
 		Jeu.state.name = "Mika"
 		for f in ["rencontre_aubin", "tutoriel"]:
 			Jeu.set_flag(f)
+		if opt.neuf == "vide":
+			Jeu.state.world = Monde.creative(7)
 	else:
 		Vitrine.prepare()
 	if opt.has("jour"):
@@ -221,3 +223,93 @@ func tour() -> void:
 		await live(0.8)
 		k += 1
 		await take("tour_%02d" % k)
+
+
+func geste(tool: String, pts: Array, size := 1, tremble := 0.10) -> void:
+	## Un geste du doigt sur l'île, avec le petit tremblement d'une vraie main.
+	var c: Chantier = main.chantier
+	c.tool = tool
+	c.brush_size = size
+	c._begin()
+	c._stroke_box = Rect2()
+	c._shaped = false
+	var way := PackedVector2Array()
+	for k in range(1, pts.size()):
+		var a: Vector2 = pts[k - 1]
+		var b: Vector2 = pts[k]
+		var n := maxi(1, ceili(a.distance_to(b) / 0.35))
+		for j in n:
+			way.append(a.lerp(b, float(j) / n) + Vector2(randf_range(-tremble, tremble), randf_range(-tremble, tremble)))
+	way.append(pts[-1])
+	if tool == "rampe":
+		c._ramp_from = pts[0]
+		c._ramp_to = pts[-1]
+	c._stroke_from = way[0]
+	if tool in Chantier.SHAPES:
+		for p in way:
+			c._shape(p)
+	c._stroke_from = way[-1]
+	c._end_stroke()
+
+
+func modele() -> void:
+	## Ce que donne un joueur qui modèle : terrasses, escaliers de falaises, rivière sinueuse, bassins, cascades, rampe.
+	seed(int(opt.get("graine", "3")))
+	hour(float(opt.get("heure", "14.0")))
+	var c: Chantier = main.chantier
+	var o := Vector2(float(opt.get("x", "20")), float(opt.get("z", "16")))
+	# une grande terrasse arrondie, puis une plus petite dessus
+	geste("etage1", [o + Vector2(-6, -4), o + Vector2(5, -5), o + Vector2(6, -1), o + Vector2(-5, 0), o + Vector2(-6, -4)], 2)
+	geste("etage1", [o + Vector2(-3, -3), o + Vector2(3, -2)], 2)
+	geste("etage2", [o + Vector2(-4, -5), o + Vector2(2, -5.5), o + Vector2(3, -4.5)], 2)
+	# un ruisseau qui traverse les deux étages et tombe deux fois
+	geste("eau", [o + Vector2(0, -5.8), o + Vector2(0.6, -3.2)], 0)
+	geste("eau", [o + Vector2(0.8, -2.6), o + Vector2(-0.6, -0.4), o + Vector2(0.2, 1.4)], 0)
+	geste("eau", [o + Vector2(0.4, 3.2), o + Vector2(-1.5, 5.0), o + Vector2(-4.5, 5.6), o + Vector2(-7.0, 7.5)], 1)
+	# un chemin en pente sur le côté
+	geste("rampe", [o + Vector2(8.6, 3.4), o + Vector2(5.2, -0.6)], 1, 0.0)
+	await live(1.0)
+	print("# cascades ", main.world.eaux.falls.map(func(f: Dictionary) -> String: return "%.1f m de haut, %.1f de large" % [f.haut.y - f.pied.y, f.large]))
+	var k := 0
+	if opt.has("nu"):
+		main.nature.visible = false
+		main.outside.visible = false
+		main.hud.visible = false
+	for v: Array in ([[0.0, 7.5, 0.0, 0.42, 8.5], [3.0, 5.5, 0.5, 0.40, 7.0], [-6.0, 4.0, -0.7, 0.40, 7.5], [0.2, 3.9, 0.1, 0.30, 5.0], [9.0, 3.0, 1.0, 0.42, 7.0], [-9.5, -3.0, -1.5, 0.42, 7.0]] if not opt.has("chute") else [[-1.8, 4.6, -0.35, 0.25, 4.6], [-3.4, 3.6, -0.9, 0.30, 5.5], [1.5, -2.0, 0.25, 0.30, 5.0], [0.4, 6.5, 0.1, 0.5, 9.0]]):
+		at(o.x + v[0], o.y + v[1], v[2], v[3], v[4])
+		await live(0.8)
+		k += 1
+		await take("modele_%d" % k)
+
+
+func formes() -> void:
+	## Toutes les formes que l'on peut modeler, côte à côte, vues d'en haut puis de près.
+	seed(int(opt.get("graine", "3")))
+	hour(float(opt.get("heure", "14.0")))
+	main.nature.visible = false
+	main.layer.visible = false
+	var o := Vector2(float(opt.get("x", "-31")), float(opt.get("z", "4")))
+	# un plateau en haricot, avec un étang et une île au milieu
+	geste("etage1", [o + Vector2(-9, -2), o + Vector2(-5, -5), o + Vector2(0, -4), o + Vector2(2, 0), o + Vector2(-1, 3)], 2)
+	geste("eau", [o + Vector2(-5, -4), o + Vector2(-3, -4.2)], 1)
+	# un anneau étroit, une corniche fine, un pic
+	geste("etage1", [o + Vector2(7, -4), o + Vector2(10, -6), o + Vector2(13, -4), o + Vector2(12, -1), o + Vector2(8.5, -0.6), o + Vector2(7, -4)], 0)
+	geste("etage2", [o + Vector2(-8, -3), o + Vector2(-6, -5.2)], 0)
+	geste("etage1", [o + Vector2(6, 6), o + Vector2(12, 4)], 0)
+	geste("etage2", [o + Vector2(-0.5, 0), o + Vector2(0, 2)], 1)
+	geste("etage3", [o + Vector2(-0.3, 0.6), o + Vector2(-0.2, 1.2)], 0)
+	# une rampe droite, une rampe de biais, puis une rivière qui longe le tout
+	geste("rampe", [o + Vector2(-9.5, 5.0), o + Vector2(-9.0, -0.6)], 1, 0.0)
+	geste("rampe", [o + Vector2(7.0, 1.2), o + Vector2(3.0, -2.2)], 0, 0.0)
+	geste("eau", [o + Vector2(-13, 9), o + Vector2(-6, 7.5), o + Vector2(0, 8.5), o + Vector2(5, 9.5), o + Vector2(12, 8.5)], 0)
+	geste("eau", [o + Vector2(-4, -4), o + Vector2(-4.5, 1.0), o + Vector2(-4.2, 4.0), o + Vector2(-3, 7.5)], 0)
+	await live(1.0)
+	print("# cascades ", main.world.eaux.falls.map(func(f: Dictionary) -> String: return "%.1f m de haut, %.1f de large" % [f.haut.y - f.pied.y, f.large]))
+	var k := 0
+	for v: Array in [[0.0, 6.0, 0.0, 0.95, 22.0], [-4.5, 10.0, 0.0, 0.40, 9.0], [-9.0, 9.0, 0.0, 0.42, 8.0], [8.0, 6.0, 0.4, 0.5, 11.0], [4.5, 2.5, 0.5, 0.42, 7.5], [-6.0, -8.0, 3.14, 0.45, 9.0]]:
+		main.player.visible = v[4] < 20.0
+		at(o.x + v[0], o.y + v[1], v[2], v[3], v[4])
+		await live(0.8)
+		k += 1
+		await take("formes_%d" % k)
+

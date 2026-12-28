@@ -107,6 +107,7 @@ func _build_tile(t: Vector2i) -> void:
 		if Vector2(f.pied.x, f.pied.z).distance_to(c) < TILE * data.step * 0.75 + 5.0:
 			near.append(f)
 	var idx := PackedInt32Array()
+	var carved := data.base.size() == data.heights.size()
 	var map := PackedInt32Array()
 	map.resize(n * n)
 	map.fill(-1)
@@ -128,8 +129,9 @@ func _build_tile(t: Vector2i) -> void:
 					map[k] = verts.size()
 					var i := clampi(o.x + k % n, 0, data.n - 1)
 					var j := clampi(o.y + k / n, 0, data.n - 1)
-					var p := Vector3(i * data.step - data.size * 0.5, lv[k], j * data.step - data.size * 0.5)
 					var g := j * data.n + i
+					var to := Relief.shift(data, g) if carved and data.heights[g] != data.base[g] else Vector2.ZERO      # jusqu'au bord de la falaise
+					var p := Vector3(i * data.step - data.size * 0.5 + to.x, lv[k], j * data.step - data.size * 0.5 + to.y)
 					verts.append(p)
 					var foam := 0.0
 					var ring := 99.0
@@ -200,8 +202,9 @@ func _find_falls() -> void:
 			var s := Vector2(-o.y, o.x) * 0.5
 			var a := Vector2i(((c - s) * 2.0).round())
 			var b := Vector2i(((c + s) * 2.0).round())
-			links.get_or_add(a, []).append([b, Vector2(o), w])
-			links.get_or_add(b, []).append([a, Vector2(o), w])
+			var cut := Relief.wall(data, k, q)
+			links.get_or_add(a, []).append([b, Vector2(o), w, data.heights[q] if cut else INF, data.heights[k]])
+			links.get_or_add(b, []).append([a, Vector2(o), w, data.heights[q] if cut else INF, data.heights[k]])
 	var done := {}
 	for start: Vector2i in links:
 		if done.has(start):
@@ -224,6 +227,8 @@ func _find_falls() -> void:
 		var line := PackedVector2Array()
 		var dir := Vector2.ZERO
 		var lv := 0.0
+		var foot := -INF                 # pied et bord de la falaise, si c'est une paroi du joueur
+		var brink := INF
 		var cur := end
 		prev = Vector2i(99999, 0)
 		guard = 0
@@ -237,15 +242,18 @@ func _find_falls() -> void:
 					go = l[0]
 				dir += l[1]
 				lv = maxf(lv, l[2])
+				foot = maxf(foot, l[3])
+				brink = minf(brink, l[4])
 			if go.x == 99999:
 				break
 			prev = cur
 			cur = go
 		if line.size() >= 2 and dir.length() > 0.1:
-			_build_fall(line, dir.normalized(), lv)
+			_build_fall(line, dir.normalized(), lv, foot, brink)
 
 
-func _build_fall(line: PackedVector2Array, dir: Vector2, level: float) -> void:
+func _build_fall(line: PackedVector2Array, dir: Vector2, level: float, ground := INF, brink := INF) -> void:
+	## ground, brink : pied et bord d'une paroi du joueur ; l'eau s'en détache et tombe en arc. INF : elle épouse la pente naturelle.
 	# les marches de la grille sont adoucies, puis le bord est découpé en colonnes régulières
 	for pass_ in 3:
 		var l2 := line.duplicate()
@@ -259,8 +267,9 @@ func _build_fall(line: PackedVector2Array, dir: Vector2, level: float) -> void:
 	var total := 0.0
 	for i in range(1, line.size()):
 		total += line[i].distance_to(line[i - 1])
-	var cols_n := clampi(ceili(total / 0.28), 5, 60)
-	var rows := 16
+	var cols_n := clampi(ceili(total / 0.24), 5, 70)
+	var rows := 18
+	var sheer := ground < level - DROP and ground > -90.0
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -285,10 +294,16 @@ func _build_fall(line: PackedVector2Array, dir: Vector2, level: float) -> void:
 		# une petite chute tombe droit ; un long rideau suit la courbe de la falaise
 		out = dir if total < 5.0 else (out + dir * 0.6).normalized()
 		var side := 2.0 * c / cols_n - 1.0
-		# on descend le long du sol jusqu'à l'eau d'en bas
 		var path := PackedVector3Array()
+		if sheer:
+			var e := Relief.trace(data, p, ground, brink)
+			if e.z != INF:
+				p += Vector2(e.x, e.y) * clampf(Relief.RECUL - e.z, -0.45, 0.45)
+				out = (Vector2(-e.x, -e.y) + dir * 0.35).normalized()
+			_arc(path, p, out, level)
+		# sinon, on descend le long du sol jusqu'à l'eau d'en bas
 		var y := level
-		var t := -0.55
+		var t := -0.55 if not sheer else 99.0
 		while t < 7.0:
 			var q := p + out * t
 			var g := data.height(q.x, q.y)
@@ -344,6 +359,24 @@ func _build_fall(line: PackedVector2Array, dir: Vector2, level: float) -> void:
 	_fall_nodes.append(mi)
 	falls.append({"pied": foot, "haut": head, "large": total, "dir": dir})
 	_mist(foot, dir, total)
+
+
+func _arc(path: PackedVector3Array, p: Vector2, out: Vector2, level: float) -> void:
+	## L'eau glisse jusqu'à la lèvre, bascule, puis tombe en s'écartant un peu de la paroi.
+	var far := p + out * 1.05
+	var w := data.level(far.x, far.y)
+	var low := w if w > SEC and w < level - DROP else data.height(far.x, far.y) + 0.02
+	if low > level - 0.3:
+		low = level - 0.3
+	var tall := level - low
+	var reach := clampf(0.26 + tall * 0.10, 0.34, 0.75)
+	for t: float in [-0.50, -0.34, -0.20, -0.08]:
+		path.append(Vector3(p.x + out.x * t, level + 0.012 - 0.02 * smoothstep(-0.3, 0.0, t), p.y + out.y * t))
+	for i in 15:
+		var u := i / 14.0
+		var x := reach * u
+		path.append(Vector3(p.x + out.x * x, level - 0.008 - tall * u * u * (0.80 + 0.20 * u), p.y + out.y * x))
+	path.append(Vector3(p.x + out.x * (reach + 0.10), low - 0.12, p.y + out.y * (reach + 0.10)))
 
 
 func _mist(at: Vector3, dir: Vector2, wide: float) -> void:

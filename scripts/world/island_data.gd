@@ -15,6 +15,7 @@ var size := 160.0
 var step := 0.5
 var n := 321
 var heights: PackedFloat32Array
+var base: PackedFloat32Array   ## relief d'origine, avant les retouches du joueur (vide : île qui ne se remodèle pas)
 var zones: PackedByteArray
 var water: PackedFloat32Array  ## niveau de l'eau douce, point par point (SEC = sol sec)
 var flow: PackedByteArray      ## courant : deux octets signés par point (x, z)
@@ -30,6 +31,7 @@ func frozen() -> IslandData:
 	d.step = step
 	d.n = n
 	d.heights = heights.duplicate()
+	d.base = base
 	d.zones = zones.duplicate()
 	d.water = water.duplicate()
 	d.flow = flow.duplicate()

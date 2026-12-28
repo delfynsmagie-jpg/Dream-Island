@@ -46,9 +46,16 @@ void fragment() {
 	float fil = smoothstep(0.68, 0.84, porte(wp.xz * vec2(1.0, 1.0), c * 1.25, 0.23, ph + 0.13).a) * smoothstep(0.25, 0.8, speed) * 0.42;
 	float rim = smoothstep(0.17 + v2.a * 0.16, 0.05 + v2.a * 0.10, edge) * 0.55;
 	float bouillon = 0.0;
-	if (COLOR.a > 0.01) {
-		float rings = sin(UV2.y * 5.0 - TIME * 4.4 + v1.a * 4.0) * 0.5 + 0.5;
-		bouillon = COLOR.a * smoothstep(0.40, 0.80, rings * 0.7 + v2.a * 0.5) + smoothstep(0.55, 0.95, COLOR.a + v2.a * 0.25 - 0.08);
+	if (UV2.y < 2.4) {
+		// au pied d'une chute : un bouillon blanc aux bords decoupes, des anneaux qui s'ouvrent et des bulles qui derivent
+		float d = UV2.y;
+		vec2 fuite = wp.xz * 0.62 + vec2(TIME * 0.10, -TIME * 0.13);
+		float g1 = texture(vagues, fuite).a, g2 = texture(vagues, wp.zx * 0.95 - vec2(TIME * 0.16, TIME * 0.09)).a;
+		float coeur = smoothstep(0.50, 0.38, d + (g1 - 0.5) * 0.85 + (g2 - 0.5) * 0.55);
+		float onde = sin(d * 7.0 - TIME * 4.6 + (g1 - 0.5) * 7.0);
+		float anneau = smoothstep(0.62, 0.80, onde) * smoothstep(1.9, 0.5, d + (g2 - 0.5) * 0.9);
+		float bulles = smoothstep(0.62, 0.70, g1 * 0.5 + g2 * 0.62) * smoothstep(2.2, 0.7, d);
+		bouillon = max(coeur, max(anneau * 0.72, bulles * 0.85));
 	}
 	float foam = clamp(max(max(fil, rim), bouillon), 0.0, 1.0);
 	vec3 h = normalize(soleil_dir + vdir);

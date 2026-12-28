@@ -22,7 +22,7 @@ const STYLES := [
 ]
 ## hauteurs des étages : la plaine, puis trois terrasses
 const ETAGES: Array[float] = [1.25, 3.15, 5.05, 6.95]
-const STEEP := 3.4                   ## mètres de chute par mètre d'avancée : une falaise bien franche
+const DOUX := 0.75                   ## pente du raccord quand le sol n'est qu'un peu plus haut ou plus bas
 const COTE := 70                     ## on ne remodèle ni la plage ni les falaises de bord de mer (décimètres)
 const RETRAIT := 0.30                ## l'eau creusée affleure un peu sous l'herbe
 const PONTS := {"pont_bois": {"nom": "Pont de bois", "prix": 200, "mat": {"bois": 8}, "niv": 3, "temps": 60}, "pont_pierre": {"nom": "Pont de pierre", "prix": 400, "mat": {"caillou": 18}, "niv": 4, "temps": 90}, "pont_lune": {"nom": "Pont de lune", "prix": 1200, "mat": {"bois": 10, "cristal": 1}, "niv": 8, "temps": 150}}
@@ -82,6 +82,7 @@ func _keep_original() -> void:
 	_zones = data.zones.duplicate()
 	_water0 = data.water.duplicate()
 	_flow0 = data.flow.duplicate()
+	data.base = _base
 
 
 func load_world() -> void:
@@ -263,6 +264,8 @@ func _mark(c: Vector2i, style: int) -> void:
 	if _zones[c.y * data.n + c.x] in [IslandData.Zone.EAU, IslandData.Zone.ROCHE]:
 		return                           # le chemin attend sous l'eau ou contre la falaise
 	style = Voirie.style(style)         # une allée tracée par le jeu se dessine comme une autre
+	if style == ERASER and _zones[c.y * data.n + c.x] == IslandData.Zone.BERGE:
+		return                           # l'herbe repeinte ne recouvre pas le sable d'une nouvelle rive
 	var g := float(style + 1) * 8.0 / 255.0
 	for dx in [-1, 0, 1]:
 		for dy in [-1, 0, 1]:
@@ -375,22 +378,28 @@ func refresh_keys(keys: Array) -> void:
 	_after_shape(lo, hi, true)
 
 
-func _refresh_ground(c: Vector2i, r: int) -> void:
+func _refresh_ground(lo: Vector2i, hi: Vector2i) -> void:
+	## Refait les tuiles d'un rectangle de points ; le tracé lissé des falaises regarde un peu plus loin.
+	lo -= Vector2i(5, 5)
+	hi += Vector2i(5, 5)
 	var fresh := {}
-	for i in [c.x - r - 1, c.x, c.x + r + 1]:
-		for j in [c.y - r - 1, c.y, c.y + r + 1]:
-			var s := _slab_of(Vector2i(i, j))
+	var s0 := _slab_of(lo)
+	var s1 := _slab_of(hi)
+	for i in range(s0.x, s1.x + 1):
+		for j in range(s0.y, s1.y + 1):
+			var s := Vector2i(i, j)
 			if not _slabs.has(s) and _slab_node(s):
 				_replace_slab(s)
 				fresh[s] = true
-	var a := Vector2i((Vector2(c - Vector2i(r + 2, r + 2)) * data.step / TILE).floor())
-	var b := Vector2i((Vector2(c + Vector2i(r + 2, r + 2)) * data.step / TILE).floor())
+	var a := Vector2i((Vector2(lo) * data.step / TILE).floor())
+	var b := Vector2i((Vector2(hi) * data.step / TILE).floor())
 	for i in range(a.x, b.x + 1):
 		for j in range(a.y, b.y + 1):
 			var t := Vector2i(i, j)
 			if _tiles.has(t) and not fresh.has(Vector2i((Vector2(t) * TILE / SLAB).floor())):
 				_build_tile(t)
-	reshaped.emit(pos_of(c), r * data.step)
+	var mid := (lo + hi) / 2
+	reshaped.emit(pos_of(mid), maxi(hi.x - lo.x, hi.y - lo.y) * 0.5 * data.step)
 
 
 func _replace_slab(s: Vector2i) -> void:
@@ -408,17 +417,11 @@ func _replace_slab(s: Vector2i) -> void:
 func _build_tile(t: Vector2i) -> void:
 	var per := int(TILE / data.step)
 	var o := t * per
-	# précision fine seulement là où le relief a changé
-	var fine := false
-	for i in range(o.x - 1, o.x + per + 2):
-		for j in range(o.y - 1, o.y + per + 2):
-			var k := clampi(j, 0, data.n - 1) * data.n + clampi(i, 0, data.n - 1)
-			if data.heights[k] != _base[k]:
-				fine = true
-				break
-		if fine:
-			break
-	var st := 1 if fine else 2
+	# précision fine et falaises lissées seulement là où le relief a changé, avec de la marge pour les berges
+	if _touched(o, per):
+		_show_tile(t, Relief.tile(data, _ao, o, per))
+		return
+	var st := 2
 	var m := per / st + 1 + 4            # deux rangs de marge de chaque côté, le dernier plonge
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -460,6 +463,18 @@ func _build_tile(t: Vector2i) -> void:
 	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_COLOR] = cols
 	arr[Mesh.ARRAY_INDEX] = idx
+	_show_tile(t, arr)
+
+
+func _touched(o: Vector2i, per: int) -> bool:
+	for j in range(maxi(o.y - 3, 0), mini(o.y + per + 4, data.n)):
+		for k in range(j * data.n + maxi(o.x - 3, 0), j * data.n + mini(o.x + per + 4, data.n)):
+			if data.heights[k] != _base[k] or data.water[k] != _water0[k]:
+				return true
+	return false
+
+
+func _show_tile(t: Vector2i, arr: Array) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mi: MeshInstance3D = _tiles.get(t)
@@ -535,7 +550,7 @@ func _reground(c: Vector2i) -> void:
 		for o: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
 			if data.water[k + o.y * n + o.x] > IslandData.SEC:
 				near = 0.40
-	_mask.set_pixelv(c, Color(1.0 if close else 0.0, 1.0 if wet else near, 1.0 if close and (wet or steep > 1.0 or moved) else 0.0))
+	_mask.set_pixelv(c, Color(1.0 if close else 0.0, 1.0 if wet else near, 1.0 if close and (wet or steep > 1.0 or moved or near > 0.0) else 0.0))
 
 
 func set_water(key: String, v: Variant) -> void:
@@ -585,7 +600,7 @@ func _after_shape(lo: Vector2i, hi: Vector2i, water: bool) -> void:
 			_reground(Vector2i(i, j))
 	_mask_dirty = true
 	_repaint(Rect2i(lo - Vector2i(2, 2), hi - lo + Vector2i(5, 5)))
-	_refresh_ground((lo + hi) / 2, maxi(hi.x - lo.x, hi.y - lo.y) / 2 + 2)
+	_refresh_ground(lo, hi)
 	if water or not _wet_near(lo, hi).is_empty():
 		world.eaux.refresh(lo, hi, false)
 		_had_water = true
@@ -621,25 +636,54 @@ func _along(a: Vector2, b: Vector2, r: float) -> Dictionary:
 
 
 func cliff(a: Vector2, b: Vector2, level: int, radius: float, blocked := Callable()) -> Dictionary:
-	## Met une bande de terrain à la hauteur d'un étage ; ses bords tombent à pic.
+	## Met une bande de terrain à la hauteur d'un étage ; ses bords tombent à pic. Un sol à peine plus haut
+	## ou plus bas se raccorde en pente douce, et les fentes d'un seul point entre deux gestes se referment.
 	var target: float = ETAGES[level]
 	var next := {}
 	var wet := {}
-	var near := _along(a, b, radius + 1.8)
-	for c: Vector2i in near:
+	var near := _along(a, b, radius + 0.9)
+	for c: Vector2i in near.keys():
 		var k := c.y * data.n + c.x
 		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
+			near.erase(c)
 			continue
 		var d := maxf(near[c] - radius, 0.0)
 		var h := data.heights[k]
-		var want := target if d <= 0.0 else clampf(h, target - d * STEEP, target + d * STEEP)
-		if want == h:
+		if d <= 0.0:
+			next[c] = target
+			if data.water[k] > IslandData.SEC:
+				wet[c] = IslandData.SEC
+		elif absf(h - target) < 0.62 and data.water[k] <= IslandData.SEC:
+			next[c] = clampf(h, target - d * DOUX, target + d * DOUX)
+	for c: Vector2i in near:
+		if next.has(c) or data.water[c.y * data.n + c.x] > IslandData.SEC:
 			continue
-		next[c] = want
-		var w := data.water[k]
-		if w > IslandData.SEC and (d <= 0.0 or want > w - 0.05 or w > want + 1.2):
-			wet[c] = IslandData.SEC
+		for o: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+			if absf(_planned(next, c + o) - target) < 0.02 and absf(_planned(next, c - o) - target) < 0.02:
+				next[c] = target
+				break
+	_trim(next, near)
 	return _apply(next, wet)
+
+
+func _trim(next: Dictionary, near: Dictionary) -> void:
+	## Une arête large d'un seul point ne tient pas debout : elle descend au niveau de ses voisins.
+	var cut := {}
+	for c: Vector2i in near:
+		var h := _planned(next, c)
+		if h == _base[c.y * data.n + c.x]:
+			continue
+		for o: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+			var a := _planned(next, c + o)
+			var b := _planned(next, c - o)
+			if h - a > Relief.MUR and h - b > Relief.MUR:
+				cut[c] = maxf(a, b)
+				break
+	next.merge(cut, true)
+
+
+func _planned(next: Dictionary, c: Vector2i) -> float:
+	return next[c] if next.has(c) else data.heights[c.y * data.n + c.x]
 
 
 func water_level(p: Vector2, reach: float) -> float:
@@ -649,67 +693,85 @@ func water_level(p: Vector2, reach: float) -> float:
 		return data.water[k]
 	var g := data.heights[k]
 	var best := g - RETRAIT
+	var found := -1.0
 	var bd := 1e9
 	var near := _along(p, p, reach)
 	for c: Vector2i in near:
-		var w := data.water[c.y * data.n + c.x]
+		var q := c.y * data.n + c.x
+		var w := data.water[q]
 		if w > IslandData.SEC and absf(w + RETRAIT - g) < 0.80 and near[c] < bd:
 			bd = near[c]
-			best = w
-	return best
+			found = w
+		elif w <= IslandData.SEC and absf(data.heights[q] - g) < 0.40:
+			best = minf(best, data.heights[q] - RETRAIT * 0.7)
+	return best if found < 0.0 else found
 
 
 func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
-	## Creuse une rivière ou un bassin le long du trait.
+	## Creuse une rivière ou un bassin le long du trait. Le fond descend en pente régulière depuis la rive :
+	## le bord de l'eau reste une belle courbe, sans marches.
 	var lv := water_level(b, radius + 1.0)
 	var next := {}
 	var wet := {}
-	var near := _along(a, b, radius + 1.1)
-	for c: Vector2i in near:
+	var near := _along(a, b, radius + 1.4)
+	var after := data.water.duplicate()
+	for c: Vector2i in near.keys():
 		var k := c.y * data.n + c.x
-		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
-			continue
 		var h := data.heights[k]
 		var old := data.water[k]
 		# un autre étage : la falaise reste, c'est elle qui fera la cascade
-		if absf((old if old > IslandData.SEC else h) - lv) > (0.80 if old > IslandData.SEC else 1.05):
+		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))) or absf((old if old > IslandData.SEC else h) - lv) > (0.80 if old > IslandData.SEC else 1.05):
+			near.erase(c)
 			continue
-		var d: float = near[c] - radius
-		if d <= 0.0:
-			var bed := lv - 0.16 - 0.42 * smoothstep(0.0, 0.9, -d)
-			next[c] = minf(h, bed)
-			if old <= IslandData.SEC:
-				wet[c] = lv
-		elif old <= IslandData.SEC:
-			next[c] = minf(h, lv + 0.05 + 1.35 * d)
+		if near[c] <= radius and old <= IslandData.SEC:
+			wet[c] = lv
+			after[k] = lv
+	for c: Vector2i in near:
+		var k := c.y * data.n + c.x
+		var s := Relief.bank(after, data.n, k).z * data.step
+		if after[k] > IslandData.SEC:
+			next[c] = minf(data.heights[k], after[k] - _depth(s))
+		elif s > -0.8:
+			# la rive : jamais plus haute que la pente voulue, ni si basse que l'eau déborderait
+			var up := maxf(0.04, -0.06 - 0.95 * s)
+			next[c] = clampf(data.heights[k], lv + minf(up, RETRAIT * 0.6), lv + up)
 	return _apply(next, wet)
 
 
+static func _depth(s: float) -> float:
+	## Profondeur de l'eau à s mètres de la rive.
+	return clampf(0.08 + 0.95 * s, 0.16, 0.58)
+
+
 func fill(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
-	## Rebouche l'eau le long du trait et remet le sol à hauteur de berge.
+	## Rebouche l'eau le long du trait, remet le sol à hauteur de berge et redonne une belle rive à ce qui reste.
 	var next := {}
 	var wet := {}
-	var near := _along(a, b, radius + 0.6)
+	var near := _along(a, b, radius + 1.4)
 	var lv := IslandData.SEC
 	for c: Vector2i in near:
-		lv = maxf(lv, data.water[c.y * data.n + c.x])
+		if near[c] <= radius + 0.6:
+			lv = maxf(lv, data.water[c.y * data.n + c.x])
 	if lv <= IslandData.SEC:
 		return {"relief": {}, "eau": {}}
+	var after := data.water.duplicate()
+	for c: Vector2i in near.keys():
+		var k := c.y * data.n + c.x
+		var w := data.water[k]
+		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))) or (w > IslandData.SEC and absf(w - lv) > 0.8) or Relief.bank(data.water, data.n, k).z < -1.6:
+			near.erase(c)
+			continue
+		if w > IslandData.SEC and near[c] <= radius:
+			wet[c] = IslandData.SEC
+			after[k] = IslandData.SEC
 	for c: Vector2i in near:
 		var k := c.y * data.n + c.x
-		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))):
-			continue
 		var h := data.heights[k]
-		var w := data.water[k]
-		var top := (w if w > IslandData.SEC else lv) + RETRAIT
-		if w <= IslandData.SEC and absf(h + RETRAIT - top) > 0.8:
-			continue
-		var d := maxf(near[c] - radius, 0.0)
-		var want := maxf(h, top - 1.5 * d)
-		if want > h:
-			next[c] = want
-		if w > IslandData.SEC and want > w - 0.03:
-			wet[c] = IslandData.SEC
+		var s := Relief.bank(after, data.n, k).z * data.step
+		if after[k] > IslandData.SEC:
+			next[c] = maxf(h, after[k] - _depth(s))
+		elif wet.has(c) or h > lv - 0.45 and h < lv + RETRAIT:
+			next[c] = maxf(h, lv + minf(RETRAIT, maxf(0.04, -0.06 - 0.95 * s)))
 	return _apply(next, wet)
 
 
@@ -726,7 +788,7 @@ func ramp(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dicti
 		return {"non": "Trop raide : commence plus loin de la falaise"}
 	var next := {}
 	var wet := {}
-	var near := _along(a, b, radius + 1.8)
+	var near := _along(a, b, radius + 0.9)
 	var ab := (b - a) / (l * l)
 	for c: Vector2i in near:
 		var k := c.y * data.n + c.x
@@ -739,11 +801,12 @@ func ramp(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dicti
 		var hr := lerpf(ha, hb, t)
 		var d := maxf(near[c] - radius, 0.0)
 		var h := data.heights[k]
-		var want := hr if d <= 0.0 else clampf(h, hr - d * STEEP, hr + d * STEEP)
+		var want := hr if d <= 0.0 else (clampf(h, hr - d * DOUX, hr + d * DOUX) if absf(h - hr) < 0.62 else h)
 		if want != h:
 			next[c] = want
 			if data.water[k] > IslandData.SEC:
 				wet[c] = IslandData.SEC
+	_trim(next, near)
 	return _apply(next, wet)
 
 
