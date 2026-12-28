@@ -84,6 +84,8 @@ func has_anim(n: String) -> bool:
 
 func play_loop(n: String, blend := 0.2, speed := 1.0) -> void:
 	base_loop = n
+	if n in Musicien.GESTES:
+		Musicien.teach(self)
 	if _action == "" and has_anim(n):
 		if anim.current_animation != n:
 			anim.play(n, blend)
@@ -140,7 +142,16 @@ const HOLD := {
 
 
 func hold_tool(id: String) -> void:
-	## Fait apparaître un outil dans la main droite ; « » le range.
+	## Fait apparaître un outil dans la main droite ; « » le range. Un instrument de musique se tient à sa façon.
+	if id in Musicien.TENUS or tool_id in Musicien.TENUS:
+		if id == tool_id:
+			return
+		Musicien.equip(self, id)
+		if id in Musicien.TENUS:
+			if _tool:
+				_tool.visible = false
+			tool_id = id
+			return
 	tool_id = id
 	if id == "":
 		if _tool:
