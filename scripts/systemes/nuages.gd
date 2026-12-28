@@ -29,6 +29,7 @@ var _threads := {}                   ## numéro -> [nœud, interactable]
 var _drops := {}
 var _busy := false
 var _look := 0.0
+var _back := false                   ## on vient d'arriver chez soi : voir si la graine a germé
 var _song := 0.0
 var _seen_gestures := {}
 var _near := ""
@@ -322,6 +323,7 @@ func load_world() -> void:
 func world_ready() -> void:
 	_look = 0.0
 	_seen_gestures.clear()
+	_back = main.data.id() == "" and not main.data.town()
 
 
 func _put(i: Interactable) -> Interactable:
@@ -341,6 +343,9 @@ func _warmth() -> float:
 # --- à chaque instant --------------------------------------------------------------------------------------------------------------------
 
 func tick(delta: float) -> void:
+	if _back and not main.inside:
+		_back = false                    # de retour chez soi : la graine a germé pendant le voyage
+		at_home()
 	if not is_instance_valid(decor) or main.inside:
 		return
 	_look -= delta
@@ -903,6 +908,22 @@ func new_day() -> void:
 
 
 # --- ce qu'il reste à faire là-haut ------------------------------------------------------------------------------------------------
+
+static func played_here(id: String) -> bool:
+	## Cette quête se joue-t-elle dans le ciel ?
+	var k := id.trim_prefix("pas:")
+	return id.begins_with("pas:") and Guide.PAS.has(k) and (String(Guide.PAS[k][3]).begins_with("ciel:") or k == "plume_ciel")
+
+
+static func quest_here() -> String:
+	## Là-haut, le rappel suit la quête que l'on a choisie si elle s'y joue, sinon la première qui s'y joue.
+	if not Settings.get_v("guide") and Quetes.followed() == "":
+		return ""
+	for id: String in [Quetes.main_one()] + Quetes.todo():
+		if played_here(id):
+			return id
+	return ""
+
 
 func goal_text() -> String:
 	## Le rappel, en haut de l'écran, quand aucune quête n'occupe déjà la place.

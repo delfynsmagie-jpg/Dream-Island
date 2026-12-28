@@ -38,7 +38,17 @@ void fragment() {
 	vec2 uv = wp.xz / 160.0 + 0.5;
 	float pres = texture(carte, uv).g * step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
 	col = mix(col, clair, smoothstep(0.5, 0.0, pres) * 0.45);
-	col *= lumiere.rgb;
+	// la nuit : un bleu profond, des crêtes nacrées, et quelques étoiles qui s'y sont prises
+	vec3 nuit = mix(vec3(0.165, 0.145, 0.420), vec3(0.355, 0.300, 0.690), smoothstep(0.26, 0.68, t));
+	nuit = mix(nuit, vec3(0.690, 0.670, 0.990), smoothstep(0.60, 0.98, t));
+	nuit = mix(nuit, vec3(0.700, 0.680, 1.000), smoothstep(0.5, 0.0, pres) * 0.45);
+	vec2 q = wp.xz * 0.62 + vec2(TIME * 0.010, 0.0);
+	vec2 c = floor(q);
+	float hasard = fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453);
+	vec2 o = vec2(fract(hasard * 17.3), fract(hasard * 53.9)) * 0.6 + 0.2;
+	float eclat = smoothstep(0.075, 0.0, length(fract(q) - o)) * step(0.80, hasard) * (0.55 + 0.45 * sin(TIME * (1.0 + hasard * 2.0) + hasard * 40.0));
+	nuit += vec3(1.0, 0.95, 0.80) * eclat * 0.75;
+	col = mix(col * lumiere.rgb, nuit, night);
 	float d = length(wp.xz - CAMERA_POSITION_WORLD.xz);
 	col = mix(col, ciel_h.rgb, smoothstep(45.0, 190.0, d) * 0.92);
 	ALBEDO = col;

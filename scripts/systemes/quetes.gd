@@ -104,9 +104,9 @@ static func main_one() -> String:
 	return ""
 
 
-static func goal() -> Dictionary:
+static func goal(which := "") -> Dictionary:
 	## Rappel à l'écran : {t, besoins, note, plus}. « plus » est le service promis le plus avancé.
-	var id := main_one()
+	var id := main_one() if which == "" else which
 	if id == "" or not Settings.get_v("guide") and followed() == "" and id not in ["pierre", "rencontre"]:
 		return {"t": "", "besoins": [], "plus": Missions.goal_text()}
 	var q := info(id)

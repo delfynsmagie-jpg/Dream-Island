@@ -4000,8 +4000,8 @@ func hote_aventure() -> void:
 	main._go_out()
 	await wait(func(): return not main.inside and playing(), 20.0)
 	# minuit
-	Clock.hour = 0.05
-	main.day.apply(0.05)
+	Clock.hour = 22.05
+	main.day.apply(22.05)
 	await check("la lumiere brille", await wait(main.midnight.shining, 10.0))
 	flag("lumiere", "%.2f %.2f" % [main.midnight.spot.x, main.midnight.spot.y])
 	await until("vu_lumiere")

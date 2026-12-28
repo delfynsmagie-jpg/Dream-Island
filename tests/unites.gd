@@ -4130,12 +4130,15 @@ func t_cage() -> void:
 		check("modele de l'ombre %s" % k, Modeles.mesh("cage", Nuee.SORTES[k].mesh) != null)
 	for m: String in ["sol", "barreau", "anneaux", "vaisseau", "bulle", "machine", "baguette", "aile", "boule_ombre", "colonne"]:
 		check("piece de la cage : %s" % m, Modeles.mesh("cage", m) != null)
-	Clock.hour = 0.1
-	check("minuit : la lumiere brille", Minuit.hour_now())
-	Clock.hour = 4.1
-	check("quatre heures : elle s'eteint", not Minuit.hour_now())
+	Clock.hour = 21.9
+	check("pas avant 22 h", not Minuit.hour_now())
+	Clock.hour = 22.0
+	check("22 h : la lumiere brille", Minuit.hour_now())
 	Clock.hour = 23.9
-	check("pas avant minuit", not Minuit.hour_now())
+	check("jusqu'a minuit", Minuit.hour_now())
+	Clock.hour = 0.0
+	check("minuit : elle s'eteint", not Minuit.hour_now())
+	check("le panneau dit les memes heures", Affiche.moment(Minuit.HEURES, 21.0) == [false, 1.0] and Affiche.moment(Minuit.HEURES, 22.5) == [true, 1.5] and Affiche.moment(Minuit.HEURES, 0.0) == [false, 22.0])
 	check("la musique et les bruits de la cage", ["musique_combat", "tir", "ombre_eclate", "ombre_grogne", "aie", "rayon", "vague_ombres", "etoile_geante"].all(func(s: String) -> bool: return ResourceLoader.exists("res://assets/audio/%s.ogg" % s)))
 
 

@@ -3,6 +3,7 @@ extends ChoixPanel
 ## Sous l'arbre de lumière : les invitations, le buffet, et la fête.
 
 var night: Finale
+var _t := 0.0
 
 
 func _init(f: Finale) -> void:
@@ -41,10 +42,22 @@ func _build() -> void:
 	_mark()
 
 
+func _process(delta: float) -> void:
+	# à plusieurs, un ami peut poser un plat pendant que l'on regarde la page
+	_t += delta
+	if _t > 0.5:
+		_t = 0.0
+		_mark()
+
+
 func _mark() -> void:
+	if _list == null or _list.get_child_count() < 3:
+		return
 	for k in 3:
 		var t: Tuile = _list.get_child(k)
 		var r := _row(k)
+		if t.title == r[0] and t.text == r[1] and t.on == r[2]:
+			continue
 		t.title = r[0]
 		t.text = r[1]
 		t.on = r[2]
