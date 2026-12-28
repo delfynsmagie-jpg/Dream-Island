@@ -5557,6 +5557,12 @@ func e_minuit() -> void:
 	await check("l'etoile geante part", g.charge < 0.9)
 	await pause(0.3)
 	await shot("etoile_geante")
+	g._safe = 0.0
+	g.hearts = 4
+	g._wound(g.me() + Vector2(1, 0), true)
+	await check("touche : un coeur de moins", g.hearts == 3)
+	await pause(0.25)
+	await shot("coeurs")
 	# sans cœurs, on s'assoit un instant et l'on repart : on ne perd jamais
 	g._safe = 0.0
 	g.hearts = 1
