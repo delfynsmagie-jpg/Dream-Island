@@ -901,7 +901,13 @@ func e_etabli() -> void:
 	await go_near(Vector2(tree.pos.x, tree.pos.z), 1.0)
 	main.player.stop_path()
 	main.player.face_toward(tree.pos)
-	await wait(func(): return main.current == tree and not main.hud._more.is_empty(), 2.0)
+	for k in 5:
+		if await wait(func(): return main.current == tree and not main.hud._more.is_empty(), 2.0):
+			break
+		if main.current != null and main.current.kind in ["objet", "trouvaille"]:
+			await act()                  # une branche traîne au pied de l'arbre : on la ramasse d'abord, comme tout le monde
+			await wait(playing, 4.0)
+		main.player.face_toward(tree.pos)
 	await shot("arbre_deux_actions")
 	var n := Jeu.total("bois")
 	await press_text("Couper du bois")
