@@ -66,7 +66,7 @@ func load_world() -> void:
 		deliver("songes", "Bienvenue", Db.dialogues.lettre)
 	if Jeu.flag("ile_agrandie") and not Jeu.flag("lettre_ile"):
 		Jeu.set_flag("lettre_ile")
-		deliver("aubin", "L'île a grandi !", fill("{nom},\n\nCette nuit, l'île s'est étirée dans son sommeil. Ce matin, il y a deux grandes plaines, une à l'est et une à l'ouest. De la place pour des magasins, des maisons, et même une sieste très longue.\n\nAutre bonne nouvelle : j'ai posé un établi devant ta porte. Tu peux y fabriquer une hache, une pelle, une canne à pêche…\n\nEt dans le mode construction, un nouvel onglet permet de dessiner des falaises et des rivières.\n\nAubin"))
+		deliver("aubin", "L'île a grandi !", fill("{nom},\n\nL'île s'est étirée dans son sommeil. Maintenant, il y a deux grandes plaines, une à l'est et une à l'ouest. De la place pour des magasins, des maisons, et même une sieste très longue.\n\nAutre bonne nouvelle : j'ai posé un établi devant ta porte. Tu peux y fabriquer une hache, une pelle, une canne à pêche…\n\nEt dans le mode construction, un nouvel onglet permet de dessiner des falaises et des rivières.\n\nAubin"))
 	bubble.visible = false
 
 
@@ -94,7 +94,14 @@ static func writers() -> Array:
 	return Habitants.present() + Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.is_one(w) and not Citadins.on_island(w) and Jeu.flag("rencontre_" + w))
 
 
-func new_day() -> void:
+func renew(quiet := false) -> void:
+	## À chaque tour : les réponses aux lettres du joueur, puis deux lettres au plus. Les tours rattrapés n'en apportent pas :
+	## personne n'a envie de rentrer chez soi devant une pile de courrier.
+	for a: Dictionary in Jeu.state.get("reponses", []):
+		deliver(a.de, "Réponse", fill(a.texte))
+	Jeu.state["reponses"] = []
+	if quiet:
+		return
 	var sent := 0
 	for who: String in writers():
 		var l: Dictionary = Db.dialogues[who].get("lettres", {})
@@ -111,20 +118,33 @@ func new_day() -> void:
 			if plan != "":
 				deliver(who, "Un plan rien que pour toi", fill("{nom},\n\n%s\n\nRecette apprise : %s.\n\n%s" % [Db.secretes[plan].mot, Db.item_name(plan), Db.habitants[who].nom]))
 				sent += 1
-	# réponses aux lettres du joueur
-	for a: Dictionary in Jeu.state.get("reponses", []):
-		deliver(a.de, "Réponse", fill(a.texte))
-	Jeu.state["reponses"] = []
-	var fest := Fetes.of(Clock.today() + 1)
+	_cake()
+	_ring()
+
+
+func new_date() -> void:
+	## Un vrai jour commence : ce qui se prépare pour demain.
+	var n := Clock.today() + 1
+	var fest := Fetes.of(n)
 	if not fest.is_empty() and Jeu.level() >= 3:
 		var host: String = fest.hote if Habitants.state(fest.hote) == "installe" else "aubin"
-		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [Evenements.said(fest, fest.desc, Clock.today() + 1), Evenements.said(fest, fest.regle, Clock.today() + 1), int(fest.heures[0]), int(fest.heures[1])])
-	var b := Fetes.birthday(Clock.today() + 1) if not Saison.real() else ""
+		deliver(host, "Demain : %s" % fest.nom, "%s\n\n%s\n\nDe %d h à %d h." % [Evenements.said(fest, fest.desc, n), Evenements.said(fest, fest.regle, n), int(fest.heures[0]), int(fest.heures[1])])
+	var b := Fetes.birthday(n)
 	if b != "" and Habitants.state(b) == "installe":
 		deliver("ile", "Demain, c'est la fête de %s" % Db.habitants[b].nom, "Un petit mot, une petite attention : ce jour-là, tout compte double.\n\nLe bureau des fêtes")
-	if Fetes.my_birthday() and int(Jeu.state.records.get("mon_anniv", 0)) != int(Saison.date().year):
-		Jeu.state.records["mon_anniv"] = int(Saison.date().year)
+	_cake()
+	_ring()
+
+
+func _cake() -> void:
+	## L'anniversaire du joueur, une fois par an.
+	var year := int(Clock.date().year)
+	if Fetes.my_birthday() and int(Jeu.state.records.get("mon_anniv", 0)) != year:
+		Jeu.state.records["mon_anniv"] = year
 		deliver("ile", "Joyeux anniversaire !", fill("Cher {nom},\n\nToute l'île s'est levée en chuchotant. Voici un gâteau. Il a failli ne pas arriver : Honoré était de corvée de livraison.\n\nTous les habitants"), "gateau", 1)
+
+
+func _ring() -> void:
 	if unread() > 0:
 		main.hud.toast("Tu as du courrier", Style.icon("lettre"))
 
@@ -145,7 +165,7 @@ func act(i: Interactable) -> bool:
 
 
 func _reply(who: String, text: String, gift: String) -> void:
-	## Une lettre envoyée fait toujours plaisir ; la réponse arrive le lendemain.
+	## Une lettre envoyée fait toujours plaisir ; la réponse arrive au tour suivant.
 	var l: Array = Jeu.state.get("reponses", [])
 	if l.any(func(a: Dictionary) -> bool: return a.de == who):
 		main.hud.toast("%s a déjà une lettre de toi à lire" % Db.habitants[who].nom, Style.icon("lettre"))

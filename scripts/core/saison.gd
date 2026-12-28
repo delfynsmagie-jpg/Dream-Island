@@ -103,3 +103,17 @@ static func when(n: int) -> String:
 	## Un jour passé, comme on le dit : « aujourd'hui », « hier », « le 21 décembre ».
 	var ago := Clock.today() - n
 	return "aujourd'hui" if ago <= 0 else ("hier" if ago == 1 else "le " + words(n))
+
+
+static func ahead(n: int) -> String:
+	## Un jour à venir : « aujourd'hui », « demain », « samedi », puis « dimanche 10 janvier ».
+	var d := n - floori(Clock.now() / 86400.0)          # la date change à minuit, comme sur tous les calendriers
+	if d <= 0:
+		return "aujourd'hui"
+	var day: String = JOURS[Clock.weekday(n) - 1]
+	return "demain" if d == 1 else (day if d < 7 else "%s %s" % [day, words(n)])
+
+
+static func cap(t: String) -> String:
+	## Avec une majuscule : « demain » devient « Demain ».
+	return t.left(1).to_upper() + t.substr(1)
