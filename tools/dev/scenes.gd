@@ -14,6 +14,7 @@ func _ready() -> void:
 	Settings.values.quality = int(opt.qualite)
 	Settings.values.quality_auto = false
 	Porte.web_off = true
+	Themes.force = opt.get("fete", "aucun")
 	Jeu.erase()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -84,6 +85,21 @@ func take(n: String) -> void:
 	im.convert(Image.FORMAT_RGB8)
 	im.save_png("%s/%s.png" % [opt.dossier, n])
 	print("image ", n)
+
+
+func fete() -> void:
+	## Le décor de la fête du jour, de jour et de nuit : fete=noel|halloween|paques
+	var door := main.batiments.threshold("maison")
+	var c := main.deco._center
+	print("# fete %s, grande decoration en %s, porte en %s, %d obstacles, %d enfants" % [main.deco.theme, c, door, main.deco._shapes.size(), main.deco._root.get_child_count() if main.deco._root else -1])
+	var to := (c - door).normalized() if c != Vector2.INF else Vector2(0, 1)
+	var views := [["place", door + to * 1.0, atan2(-to.x, -to.y), 0.34, 9.0], ["maison", door + Vector2(0, 5.5), 0.0, 0.30, 8.0], ["rue", Vector2(-6.0, 6.0), 0.6, 0.36, 10.0], ["rue2", Vector2(8.0, 13.0), 2.4, 0.36, 10.0], ["loin", Vector2(2.0, 2.0), 1.4, 0.24, 12.0]]
+	for h: float in [11.0, 21.5]:
+		hour(h)
+		for v: Array in views:
+			at(v[1].x, v[1].y, v[2], v[3], v[4])
+			await live(1.2)
+			await take("%s_%s" % ["jour" if h < 18.0 else "nuit", v[0]])
 
 
 func insectes() -> void:

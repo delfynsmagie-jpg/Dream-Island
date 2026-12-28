@@ -31,6 +31,7 @@ var room: Interieur                  ## pièce où se trouve le joueur, ou rien
 var inside := false
 var systems: Array[Systeme] = []
 var chantier: Chantier
+var deco: Decorations                ## décor des fêtes de la vraie vie
 var meteo: Meteo
 var folk: Habitants
 var residents: Residents
@@ -236,6 +237,7 @@ func _build() -> void:
 
 func _build_systems() -> void:
 	chantier = Chantier.new()
+	deco = Decorations.new()
 	meteo = Meteo.new()
 	folk = Habitants.new()
 	residents = Residents.new()
@@ -269,7 +271,7 @@ func _build_systems() -> void:
 	wood = Bucheron.new()
 	works = Ouvrages.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)

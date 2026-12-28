@@ -31,6 +31,9 @@ func setup(d: IslandData) -> void:
 	data = d
 
 
+var soft := {}                       ## obstacles souples (décor des fêtes) : ils arrêtent les pas, pas la construction
+
+
 func add_circle(x: float, z: float, r: float) -> int:
 	version += 1
 	_circles.append(Vector3(x, z, r))
@@ -57,6 +60,7 @@ func remove_shape(id: int) -> void:
 func clear_shapes() -> void:
 	## Oublie tous les obstacles et planchers (changement d'île ou de partie).
 	version += 1
+	soft.clear()
 	_circles.clear()
 	_boxes.clear()
 	_hash.clear()
@@ -133,7 +137,7 @@ func hit(c: Vector2, half: Vector2, rot: float, ignore := {}) -> int:
 	for i in range(floori((c.x - r) / HASH), floori((c.x + r) / HASH) + 1):
 		for j in range(floori((c.y - r) / HASH), floori((c.y + r) / HASH) + 1):
 			for id in _hash.get(Vector2i(i, j), []):
-				if seen.has(id) or ignore.has(id):
+				if seen.has(id) or ignore.has(id) or soft.has(id):
 					continue
 				seen[id] = true
 				if id >= 0:

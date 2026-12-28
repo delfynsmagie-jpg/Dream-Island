@@ -13,6 +13,7 @@ const DROPS := 620
 
 var now := "soleil"
 var season := "printemps"
+var look := ""                       ## la saison que l'on voit : une fête peut en changer
 var gray := 0.0
 var haze := 0.0
 var wind := 1.0
@@ -75,10 +76,11 @@ func new_day() -> void:
 
 func refresh() -> void:
 	## Relit saison et météo ; le changement visuel est progressif, sauf au chargement.
-	var s := Saison.of()
-	var w := Saison.weather()
-	if s != season or _first:
-		season = s
+	var theme: String = main.deco.theme
+	season = Saison.of()
+	var w := Themes.sky(Saison.weather(), theme)
+	if Themes.look(season, theme) != look or _first:
+		look = Themes.look(season, theme)
 		_season_look()
 	if w != now or _first:
 		now = w
@@ -91,16 +93,21 @@ func refresh() -> void:
 
 
 func _season_look() -> void:
-	RenderingServer.global_shader_parameter_set("automne", 1.0 if season == "automne" else 0.0)
-	RenderingServer.global_shader_parameter_set("ete", 1.0 if season == "ete" else 0.0)
-	RenderingServer.global_shader_parameter_set("teinte_herbe", {"printemps": Color(1.0, 1.0, 1.0), "ete": Color(1.05, 1.0, 0.86), "automne": Color(1.28, 0.93, 0.62), "hiver": Color(0.94, 0.98, 1.02)}[season])
-	var c: Array = {"printemps": ["#ffc6d9", "#fff0f5"], "ete": ["#cfe88a", "#a9d86a"], "automne": ["#f29a3c", "#d9563a"], "hiver": ["#ffffff", "#ffffff"]}[season]
+	RenderingServer.global_shader_parameter_set("automne", 1.0 if look == "automne" else 0.0)
+	RenderingServer.global_shader_parameter_set("ete", 1.0 if look == "ete" else 0.0)
+	RenderingServer.global_shader_parameter_set("teinte_herbe", {"printemps": Color(1.0, 1.0, 1.0), "ete": Color(1.05, 1.0, 0.86), "automne": Color(1.28, 0.93, 0.62), "hiver": Color(0.94, 0.98, 1.02)}[look])
+	var c: Array = {"printemps": ["#ffc6d9", "#fff0f5"], "ete": ["#cfe88a", "#a9d86a"], "automne": ["#f29a3c", "#d9563a"], "hiver": ["#ffffff", "#ffffff"]}[look]
 	_leaf_mat.set_shader_parameter("teinte", Color(c[0]))
 	_leaf_mat.set_shader_parameter("teinte_b", Color(c[1]))
 
 
+func gentle() -> bool:
+	## À Noël, quelques flocons tombent toujours, même par beau temps.
+	return main.deco.theme == "noel" and now not in ["pluie", "orage", "neige"]
+
+
 func _precipitation() -> void:
-	if now == "neige":
+	if now == "neige" or gentle():
 		_mat.set_shader_parameter("genre", 1.0)
 		_mat.set_shader_parameter("chute", Vector3(0.5, -1.35, 0.25))
 		_mat.set_shader_parameter("taille", Vector2(0.034, 0.034))
@@ -118,10 +125,11 @@ func _precipitation() -> void:
 func _ease(k: float) -> void:
 	var a: Array = AIR[now]
 	gray = lerpf(gray, a[0], k)
-	haze = lerpf(haze, a[1], k)
+	# à Halloween, une brume légère se lève avec la nuit
+	haze = lerpf(haze, maxf(a[1], 0.34 * main.day.night if main.deco.theme == "halloween" else 0.0), k)
 	wind = lerpf(wind, a[2], k)
-	fall = lerpf(fall, a[3], k)
-	snow = lerpf(snow, (0.94 if now == "neige" else 0.78) if season == "hiver" else 0.0, k)
+	fall = lerpf(fall, 0.34 if gentle() else a[3], k)
+	snow = lerpf(snow, (0.94 if now == "neige" else (0.88 if main.deco.theme == "noel" else 0.78)) if look == "hiver" else 0.0, k)
 
 
 func _process(delta: float) -> void:
@@ -161,12 +169,12 @@ func _push() -> void:
 			m.set_shader_parameter("centre", cam.global_position - cam.global_basis.z * 5.0)
 			m.set_shader_parameter("force", 1.0)
 		return
-	_node.visible = fx and fall > 0.03 and now in ["pluie", "orage", "neige"] and cam != null
+	_node.visible = fx and fall > 0.03 and (now in ["pluie", "orage", "neige"] or gentle()) and cam != null
 	if _node.visible:
 		var c := cam.global_position - cam.global_basis.z * 7.0
 		_mat.set_shader_parameter("centre", Vector3(c.x, cam.global_position.y + 0.5, c.z))
 		_mat.set_shader_parameter("force", fall * float(Settings.q().fx) * Settings.allege.effects() / 1.3)
-	var loose := {"printemps": 0.12, "ete": 0.0, "automne": 0.45, "hiver": 0.0}[season] as float + (0.5 if now == "vent" and season != "hiver" else 0.0)
+	var loose := {"printemps": 0.12, "ete": 0.0, "automne": 0.45, "hiver": 0.0}.get(look, 0.0) as float + (0.5 if now == "vent" and look != "hiver" else 0.0)
 	_leaves.visible = fx and loose > 0.05 and cam != null
 	if _leaves.visible:
 		_leaf_mat.set_shader_parameter("centre", Vector3(cam.global_position.x, cam.global_position.y + 1.0, cam.global_position.z) - cam.global_basis.z * 9.0)

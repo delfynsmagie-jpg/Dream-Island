@@ -350,3 +350,27 @@ func betes(opt: Dictionary) -> void:
 	while t < float(opt.get("temps", 1.2)):
 		await get_tree().process_frame
 		t += get_process_delta_time()
+
+
+func modeles(opt: Dictionary) -> void:
+	## Tous les modèles d'un fichier, en rangées : {"fichier": "fetes", "cols": 8, "gap": 1.6}
+	var all := Modeles.all(opt.get("fichier", "fetes"))
+	var names: Array = opt.get("noms", all.keys())
+	var cols: int = opt.get("cols", 8)
+	var gap: float = opt.get("gap", 1.6)
+	var tints := [["#5E8FE0", "#FFFDF6", "#F6C64B"], ["#E0453F", "#F6C64B", "#FFFDF6"], ["#3FA66A", "#FFFDF6", "#E0453F"], ["#F7A8C0", "#FBE08A", "#8CCBF0"], ["#A8DDA0", "#FFFDF6", "#C9B2F2"], ["#8CCBF0", "#F7A8C0", "#FFFDF6"]]
+	for k in names.size():
+		var mi := MeshInstance3D.new()
+		mi.mesh = all[names[k]]
+		var t: Array = tints[k % tints.size()]
+		for s_ in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(s_)
+			mi.set_surface_override_material(s_, Modeles.wing_material() if src and src.resource_name == "aile" else Modeles.objet({"teinte_a": Color(t[0]), "teinte_b": Color(t[1]), "teinte_c": Color(t[2]), "lueur_jour": 0.7}))
+		var bb := mi.mesh.get_aabb()
+		var s := minf(1.0, 1.25 / maxf(maxf(bb.size.x, bb.size.y), 0.01)) * (2.6 if bb.size.length() < 0.7 else 1.0)
+		mi.scale = Vector3.ONE * s
+		add_child(mi)
+		mi.position = Vector3((k % cols - (cols - 1) * 0.5) * gap, -bb.position.y * s + 0.02, (k / cols) * gap * 1.5)
+		mi.rotation_degrees.y = opt.get("yaw", 20.0)
+	var rows := ceili(float(names.size()) / cols)
+	_aim(Vector3(0, 7.5, rows * gap * 1.5 + 11.0), Vector3(0, 0.4, (rows - 1) * gap * 0.75))

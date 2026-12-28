@@ -1306,6 +1306,7 @@ func apply(patch: Dictionary) -> void:
 		main.walk.rebuild_area(c, r)
 		main.world.refresh_grass(c, r)
 		main.outside.reserved = main.batiments.reserved()
+		main.deco.touch()
 		if not main.inside and not main.chantier.active and not main.player.swimming and not main.player.sitting and main.walk.blocked(main.player.pos2(), 0.18):
 			var q := main.walk.nearest_free(main.player.pos2())
 			if q.x < 9000:

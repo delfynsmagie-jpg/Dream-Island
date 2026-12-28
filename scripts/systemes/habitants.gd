@@ -172,7 +172,7 @@ func _guest_spawn(who: String) -> void:
 	v.visible = false
 	v.inter.enabled = false
 	main.inter.add(v.inter, true)
-	v.rig.dress(Saison.of())
+	v.rig.dress(Themes.look(Saison.of(), main.deco.theme))
 
 
 func guest_change(who: String) -> void:
@@ -280,7 +280,7 @@ func _spawn(who: String) -> Voisin:
 		v.home = Citadins.home_of(who) if Jeu.in_town() else String(Db.habitants[who].lieu)
 	v.setup(who, main.walk, main.player, main.fx)
 	main.inter.add(v.inter, true)
-	v.rig.dress(Saison.of())
+	v.rig.dress(Themes.look(Saison.of(), main.deco.theme))
 	return v
 
 
@@ -325,7 +325,7 @@ func hold(who: String, by: Node3D) -> void:
 
 func dress() -> void:
 	for w in all:
-		all[w].rig.dress(Saison.of())
+		all[w].rig.dress(Themes.look(Saison.of(), main.deco.theme))
 
 
 func new_day() -> void:
