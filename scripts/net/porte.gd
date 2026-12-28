@@ -141,7 +141,7 @@ func _on_cut(code: int) -> void:
 	if share.role == "ami" and share.link == share.tress and share.by_web():
 		if code >= Relais.RENVOI:
 			share._on_left(1, code - Relais.RENVOI)
-		elif share.stage in ["joue", "ile", "appel"]:
+		elif share.stage in ["joue", "ile", "appel", "retour"]:
 			share._on_left(1, 0)
 	elif share.role == "hote":
 		_web_t = AGAIN[mini(_fails, AGAIN.size() - 1)]
@@ -222,8 +222,12 @@ func _try(f: Dictionary, code: String) -> bool:
 
 func _landed() -> bool:
 	## Vrai dès que l'île arrive ; la suite (l'installer, accoster) se fait toute seule.
+	var quiet := 0.0
 	while share.role == "ami" and share.stage in ["appel", "retour"]:
 		await share.get_tree().process_frame
+		quiet = quiet + minf(share.get_process_delta_time(), 0.12) if not share.link.active() else 0.0
+		if quiet > 1.5 and share.role == "ami" and share.stage in ["appel", "retour"]:
+			share._go_home(Protocole.Raison.PERDUE)      # la ligne s'est fermée sans un mot : on n'attend pas pour toujours
 	return share.role == "ami"
 
 
