@@ -1069,12 +1069,15 @@ func refresh_action() -> void:
 
 
 func _on_second(kind: String) -> void:
-	if mode != Mode.JEU or _busy or current == null:
-		return
-	var i := current
-	pending = null
+	if mode == Mode.JEU and not _busy and current != null:
+		pending = null
+		second_on(current, kind)
+
+
+func second_on(i: Interactable, kind: String) -> void:
+	## Une action secondaire, sur ce que l'on a devant soi.
 	player.face_toward(i.pos)
-	if kind == "bois":
+	if kind == "bois" and i.kind == "arbre":
 		if not share.refuse(i):
 			if _lacks("hache", "couper du bois"):
 				return

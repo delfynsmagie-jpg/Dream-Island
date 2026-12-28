@@ -2658,10 +2658,29 @@ func e_arbres() -> void:
 			continue
 		await view(side, 0.35, 7.6, 0.42)
 		var d := (side - Vector2(o.x, o.z)).normalized()
-		main.bugs.add("i_coccinelle", {"p": Vector2(o.x, o.z) + d * 0.17, "y": main.data.height(o.x, o.z) + 0.8, "mur": atan2(d.x, d.y), "stand": side})
+		var land := func() -> void:
+			main.bugs.clear()
+			main.bugs.add("i_coccinelle", {"p": Vector2(o.x, o.z) + d * 0.17, "y": main.data.height(o.x, o.z) + 0.8, "mur": atan2(d.x, d.y), "stand": side})
+		land.call()
 		await check("l'insecte pose sur le tronc se propose", await wait(func(): return main.current != null and main.current.kind == "insecte", 2.0))
 		await check("et l'on peut quand meme secouer l'arbre", main.hud._more.any(func(b: Bouton) -> bool: return b.text == "Secouer l'arbre"))
 		await shot("insecte_sur_l_arbre")
+		# ou y couper du bois : sans filet, l'insecte resterait là, et l'arbre ne donnerait jamais rien
+		var axe := Jeu.has_tool("hache")
+		if not axe:
+			Jeu.state.outils.append("hache")
+		main.refresh_action()
+		var had := int(Jeu.state.stats.get("bois", 0))
+		await wait(func(): return main.current != null and main.current.kind == "insecte", 2.0)
+		await press_text("Couper du bois")
+		await check("et y couper du bois", await wait(func(): return int(Jeu.state.stats.get("bois", 0)) > had, 6.0))
+		await wait(playing, 6.0)
+		if not axe:
+			Jeu.state.outils.erase("hache")
+		await view(side, 0.35, 7.6, 0.42)
+		land.call()
+		main.refresh_action()
+		await wait(func(): return main.current != null and main.current.kind == "insecte", 3.0)
 		await press_text("Secouer l'arbre")
 		await wait(playing, 5.0)
 		await pause(1.0)
