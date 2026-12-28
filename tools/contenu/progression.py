@@ -84,6 +84,8 @@ QUETES = [
     ["chansons", 1, "Apprendre {n} chansons de l'écho", 13, "note", "echo", 5], ["larmes", 1, "Trouver {n} larmes de lune", 13, "larme_lune", "lac", 5],
     ["bouchees", 5, "Manger {n} fois", 2, "manger", "faim", 40], ["courses", 2, "Finir {n} courses de rollers", 2, "roller", "piste", 16], ["etoiles_piste", 12, "Ramasser {n} étoiles sur la piste de rollers", 2, "etoile", "piste", 160],
     ["ombres", 45, "Faire éclater {n} ombres dans la grande cage", 2, "eclat", "minuit", 900],
+    ["nuages", 1, "Monter {n} fois au Monde des Nuages", 18, "gare", "nuages", 6], ["coton_ciel", 4, "Récolter {n} cotons de nuage", 18, "coton_nuage", "nuages", 60], ["eclats_ciel", 3, "Récolter {n} éclats de soleil", 18, "eclat_soleil", "nuages", 40],
+    ["plumes_ciel", 2, "Ramasser {n} plumes d'aurore", 18, "plume_aurore", "nuages", 30], ["fils_ciel", 1, "Attraper {n} fils de lumière", 18, "fil_lumiere", "nuages", 16], ["fabriques_ciel", 1, "Fabriquer {n} objets des nuages", 18, "lanterne_nuage", "nuages", 8],
 ]
 
 

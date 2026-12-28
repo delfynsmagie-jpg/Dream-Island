@@ -7,12 +7,12 @@ const RARES := ["aurore", "lyra", "cendre", "azur"]
 const COEURS := 5                    ## il faut être très proches
 ## ce qui plaît à chacun : [texte, ce que l'on compte, combien, icône]
 const CONFIANCE := {
-	"aurore": [["%d fleurs plantées sur ton île", "fleurs", 40, "fleur"], ["Un lit nuage, dehors ou chez toi", "pose:lit_nuage", 1, "lit_nuage"], ["%d cotons de nuage récoltés", "stat:coton_ciel", 60, "coton_nuage"]],
-	"lyra": [["%d fils de lumière attrapés", "stat:fils_ciel", 20, "fil_lumiere"], ["Une longue-vue posée sur ton île", "pose:telescope", 1, "telescope"], ["%d espèces d'insectes au musée", "insectes", 12, "insecte"]],
-	"cendre": [["%d feux ou braseros sur ton île", "feux", 3, "feu_camp"], ["%d éclats de soleil cassés", "stat:eclats_ciel", 40, "eclat_soleil"], ["%d plats cuisinés", "stat:plats", 25, "manger"]],
+	"aurore": [["%d fleurs plantées de ta main", "stat:fleurs_plantees", 40, "fleur"], ["Un lit nuage, dehors ou chez toi", "pose:lit_nuage", 1, "lit_nuage"], ["%d cotons de nuage récoltés", "stat:coton_ciel", 60, "coton_nuage"]],
+	"lyra": [["%d fils de lumière attrapés", "stat:fils_ciel", 20, "fil_lumiere"], ["Un mobile de nuit claire, dehors ou chez toi", "pose:mobile_etoiles", 1, "mobile_etoiles"], ["%d espèces d'insectes au musée", "insectes", 12, "insecte"]],
+	"cendre": [["%d feux, braseros ou cheminées, dehors ou chez toi", "feux", 4, "brasero"], ["%d éclats de soleil cassés", "stat:eclats_ciel", 40, "eclat_soleil"], ["%d plats cuisinés", "stat:plats", 25, "manger"]],
 	"azur": [["%d gouttes d'arc-en-ciel recueillies", "stat:gouttes_ciel", 24, "goutte_arc"], ["%d livres lus", "stat:livres", 8, "livre"], ["Le Grand Soleil réveillé", "soleil", 1, "etoile"]],
 }
-const FEUX := ["feu_camp", "brasero", "cheminee", "four_pain", "lanterne_pierre"]
+const FEUX := ["feu", "brasero", "cheminee"]
 
 
 static func is_one(who: String) -> bool:
@@ -87,10 +87,11 @@ static func _count(what: String) -> int:
 			return int(Jeu.state.stats.get(what.get_slice(":", 1), 0))
 		"pose":
 			return 1 if Guide.owns_placed(what.get_slice(":", 1)) else 0
-		"fleurs":
-			return Jeu.home.fleurs.size()
 		"feux":
-			return Jeu.home.poses.values().filter(func(o: Dictionary) -> bool: return o.i in FEUX).size()
+			var all: Array = Jeu.home.poses.values()
+			for p: Dictionary in Jeu.home.maison.pieces.values():
+				all = all + p.get("poses", {}).values()
+			return all.filter(func(o: Dictionary) -> bool: return o.i in FEUX).size()
 		"insectes":
 			return Jeu.state.musee.keys().filter(func(id: String) -> bool: return Db.items.has(id) and Db.items[id].type == "insecte").size()
 		"soleil":

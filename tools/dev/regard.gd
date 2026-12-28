@@ -79,8 +79,9 @@ func _ready() -> void:
 		Jeu.state.look = Avatar.default_look()
 		Jeu.state.nuages.visites = 1
 		if "eveil=1" in OS.get_cmdline_user_args():
-			Jeu.state.nuages.soleils = Nuages.SOLEILS.duplicate()
-			Jeu.state.nuages.eveil = true
+			for k: String in Nuages.SOLEILS:
+				Jeu.state.stats["reveil_" + k] = 1
+			Jeu.state.stats["grand_soleil"] = 1
 		Clock.fixed = 10.0
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("h="):

@@ -91,12 +91,24 @@ s("champilune_1", "Cueillette de minuit", "Cueillir 60 champilunes.", "champigno
 s("echo_1", "Question, réponse", "Apprendre 7 chansons de l'écho.", "note", "stat:chansons", 7, 500, "Voix de la grotte")
 s("fresque_1", "Une histoire en trois morceaux", "Compléter la fresque du vestibule.", "livre", "stat:fresques", 1, 800, "Gardien de la fresque")
 s("dragon_1", "Cent ans de sieste", "Faire éclore l'œuf de la grotte.", "coeur", "stat:dragonnets", 1, 800, "Ami des dragons")
+s("ciel_1", "La tête dans les nuages", "Monter au Monde des Nuages.", "nuage", "stat:nuages", 1, 200)
+s("ciel_2", "Habitué de la ligne", "Prendre 20 fois le train des nuages.", "gare", "stat:nuages", 20, 700, "Chef de gare céleste")
+s("ciel_soleils", "Debout, les petits !", "Réveiller les trois petits soleils.", "soleil", "stat:soleils_ciel", 3, 600)
+s("ciel_grand", "Quelqu'un a rallumé", "Rallumer le Grand Soleil.", "soleil", "stat:grand_soleil", 1, 1500, "Allumeur de soleils")
+s("ciel_secret", "Là où personne ne va", "Trouver un endroit que la carte du ciel ne montre pas.", "recherche", "stat:ilot_oublie", 1, 1000)
+s("ciel_petit", "Un trésor qui fait des bulles", "Gagner l'amitié d'une toute petite créature, très loin là-haut.", "coeur", "stat:baleineaux", 1, 1500, "Ami de la Grande Dormeuse")
+s("ciel_coton", "Filer du coton", "Récolter 100 cotons de nuage.", "nuage", "stat:coton_ciel", 100, 500)
+s("ciel_etabli", "Fait là-haut, posé ici", "Fabriquer 10 objets des nuages.", "marteau", "stat:fabriques_ciel", 10, 800, "Menuisier du ciel")
+s("ciel_habits", "Très haute couture", "Acheter 5 vêtements aux Étoffes du Ciel.", "cintre", "stat:achats_etoffes", 5, 1200, "Élégance céleste")
+s("ciel_voisin", "Un voisin tombé du ciel", "Voir un être rare s'installer sur ton île.", "maison", "calc:rares", 1, 2500, "Voisin des étoiles")
+s("ciel_confiance", "Les quatre", "Gagner toute la confiance d'Aurore, de Lyra, de Cendre et d'Azur.", "etoile", "calc:confiances", 4, 5000, "Gardien du ciel")
+s("belle_nuit", "La plus belle nuit", "Réunir toute l'île sous l'arbre de lumière.", "scene", "stat:grande_nuit", 1, 3000, "Légende des terres vivantes")
 
 # objectifs facultatifs : compteur, fourchette, texte, niveau, icone
 JOUR = [["champilunes", 2, 4, "Cueillir {n} champilunes", 13, "champilune"], ["cristaux", 3, 5, "Extraire {n} cristaux dans la grotte", 13, "quartz"], ["caresses", 1, 3, "Câliner {n} fois ton compagnon", 4, "patte"], ["oeufs", 2, 4, "Ramasser {n} œufs", 7, "oeuf"], ["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
         ["fabriques", 1, 3, "Fabriquer {n} objet(s)", 2, "marteau"], ["poissons", 2, 4, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 2, 3, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 3, 6, "Récolter {n} légumes", 5, "graine"],
         ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"],
-        ["bouchees", 2, 3, "Manger {n} fois", 2, "manger"], ["courses", 1, 2, "Finir {n} course(s) de rollers", 2, "roller"], ["ombres", 30, 60, "Faire éclater {n} ombres", 2, "eclat"]]
+        ["bouchees", 2, 3, "Manger {n} fois", 2, "manger"], ["courses", 1, 2, "Finir {n} course(s) de rollers", 2, "roller"], ["ombres", 30, 60, "Faire éclater {n} ombres", 2, "eclat"], ["coton_ciel", 4, 8, "Récolter {n} cotons de nuage", 18, "coton_nuage"]]
 SEMAINE = [["picked", 50, 80, "Ramasser {n} trouvailles", 1, "main"], ["poissons", 12, 18, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 8, 12, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 18, 30, "Récolter {n} légumes", 5, "graine"],
            ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} piécettes", 2, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
 

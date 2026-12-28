@@ -1329,17 +1329,18 @@ func t_abattre() -> void:
 
 func t_vehicules() -> void:
 	## Achat, couleur, niveau, et vitesse utile de chaque véhicule.
-	check("quatre vehicules", Db.vehicules.size() == 4 and Vehicules.owned().is_empty() and Vehicules.current() == "")
+	check("quatre vehicules a vendre, et un nuage qui se merite", Vehicules.sold().size() == 4 and Db.vehicules.size() == 5 and Vehicules.owned().is_empty() and Vehicules.current() == "")
 	for id: String in Db.vehicules:
 		var v: Dictionary = Db.vehicules[id]
 		check("%s : plus rapide que la course" % id, float(v.v) > Player.RUN_SPEED + 0.8)
 		check("%s : icone et couleurs" % id, ResourceLoader.exists("res://assets/icons/%s.png" % id) and v["var"].size() == 6)
 		for c in 6:
 			check("%s : vignette %d" % [id, c], ResourceLoader.exists("res://assets/icons/objets/veh_%s_%d.png" % [id, c]))
-		check("%s : modele" % id, Modeles.mesh("vehicules", id) != null and (id == "roller" or Modeles.mesh("vehicules", id + "_roue") != null))
+		check("%s : modele" % id, Modeles.mesh("vehicules", id) != null and (id in ["roller", "nuage"] or Modeles.mesh("vehicules", id + "_roue") != null))
 	Jeu.state.songes = 5000
 	check("trop tot au niveau 1", Vehicules.buy("trottinette", 0) != "" and Vehicules.owned().is_empty())
-	for id: String in Db.vehicules:
+	check("le nuage ne se vend pas", Vehicules.buy("nuage", 0) != "" and Vehicules.owned().is_empty() and int(Jeu.state.songes) == 5000)
+	for id: String in Vehicules.sold():
 		check("%s : ni donne ni tout de suite (%d piecettes, niveau %d)" % [id, Db.vehicules[id].prix, Db.vehicules[id].niv], int(Db.vehicules[id].prix) >= 500 and int(Db.vehicules[id].niv) >= 4)
 	Jeu.state.eclats = Jeu.threshold(int(Db.vehicules.trottinette.niv))
 	check("achat au bon niveau", Vehicules.buy("trottinette", 3) == "" and Vehicules.current() == "trottinette" and Vehicules.color_of("trottinette") == 3)
@@ -2956,7 +2957,7 @@ func t_quetes() -> void:
 			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
 			seen[s] = true
 			var where: String = Guide.PAS[s][3]
-			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers"] or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers", "arbre_lumiere"] or where.begins_with("ciel:") or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
@@ -4176,7 +4177,7 @@ func t_chapitres() -> void:
 	check("aucune etape oubliee (%d)" % seen.size(), seen.size() == Guide.PAS.size())
 	for s: String in Guide.PAS:
 		var where: String = Guide.PAS[s][3]
-		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers"] or where.begins_with("ferme:") or Db.batiments.has(where))
+		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers", "arbre_lumiere"] or where.begins_with("ciel:") or where.begins_with("ferme:") or Db.batiments.has(where))
 		check("%s : pas encore faite dans une partie neuve" % s, not Guide.ok(s))
 	var gifts := Guide.CHAPITRES.map(func(c: Array) -> String: return c[3][0])
 	for g: String in gifts:
@@ -4186,3 +4187,148 @@ func t_chapitres() -> void:
 		var before := Guide.ok(x[0])
 		Jeu.stat(x[1])
 		check("etape %s cochee" % x[0], not before and Guide.ok(x[0]))
+
+
+# --- le Monde des Nuages et la fin de l'aventure -------------------------------------------------------------------------------------
+
+func t_nuages() -> void:
+	## Les ressources, les soleils, l'offrande, et ce que partagent les amis.
+	check("le train attend le niveau %d" % int(Db.cles.nuages), int(Db.cles.nuages) == 18 and not Nuages.reached())
+	Jeu.state.eclats = Jeu.threshold(18)
+	check("au niveau 18, il monte", Nuages.reached())
+	for id: String in ["coton_nuage", "eclat_soleil", "plume_aurore", "goutte_arc", "fil_lumiere"]:
+		check("%s : rare, avec son image" % id, Db.items.has(id) and Db.items[id].get("nuee", false) and int(Db.items[id].valeur) >= 40 and ResourceLoader.exists("res://assets/icons/objets/%s.png" % id))
+		check("%s : on dit ou en trouver" % id, "Nuages" in Besoins.where(id))
+		var used := Db.recettes.keys().filter(func(r: String) -> bool: return Db.recettes[r].mat.has(id))
+		check("%s sert a fabriquer (%d recettes)" % [id, used.size()], used.size() >= 3)
+	check("rien de tout cela dans les magasins ordinaires", Commerce.SHOPS.keys().all(func(b: String) -> bool:
+		return b == "etoffes" or Commerce.today(b).all(func(x: Dictionary) -> bool: return not Db.items.get(String(x.get("id", "")), {}).get("nuee", false))))
+	check("trois soleils endormis", Nuages.awake() == 0 and not Nuages.lit())
+	for id: String in Nuages.SOLEILS:
+		Jeu.stat("reveil_" + id)
+	check("trois soleils debout", Nuages.awake() == 3)
+	for id: String in Nuages.OFFRANDE:
+		check("%s : rien de donne" % id, Nuages.given(id) == 0)
+		Jeu.stat("don_" + id, int(Nuages.OFFRANDE[id]) + 3)
+		check("%s : jamais plus que demande" % id, Nuages.given(id) == int(Nuages.OFFRANDE[id]))
+	check("l'offrande est complete", Nuages.offering_done())
+	# dans une partie privée, tout ce qui se réussit là-haut est commun
+	var c := Avancee.counters()
+	for k: String in ["reveil_soleil_1", "reveil_soleil_3", "don_fil_lumiere", "grand_soleil", "ilot_oublie", "soleils_ciel", "coton_ciel", "plumes_ciel", "gouttes_ciel", "fabriques_ciel", "invitations", "grande_nuit", "achats_etoffes", "table_tarte_pomme" if Db.items.has("tarte_pomme") else "invitations"]:
+		check("%s se partage entre amis" % k, c.has(k))
+	for s: String in Guide.PAS:
+		if String(Guide.PAS[s][3]).begins_with("ciel:"):
+			check("%s se joue la-haut, et attend le train" % s, Guide.level_of(s) == 18)
+	check("le plan a tous les endroits des quetes", ["quai", "coeur", "boutique", "stele", "soleil_1", "soleil_2", "soleil_3", "aurore", "lyra", "cendre", "azur", "nid"].all(func(k: String) -> bool: return Db.read_json("res://data/iles/nuages.json").lieux.has(k)))
+
+
+func t_ciel_marche() -> void:
+	## Là-haut, on va partout à pied, sauf sur l'îlot oublié : lui, il faut attendre la nuit.
+	Clock.hour = 12.0
+	var m := _world("nuages")
+	var wm: WalkMap = m.walk
+	var L: Dictionary = m.world.data.layout
+	check("le monde des nuages se construit", m.world.data.id() == Nuages.ID and L.arbres.size() >= 40 and L.rochers.size() >= 12)
+	var sur := func(k: String) -> Vector2: return Vector2(L.lieux[k][0], L.lieux[k][1])
+	for k: String in ["coeur", "boutique", "stele", "soleil_1", "soleil_2", "soleil_3", "aurore", "lyra", "cendre", "azur", "telescope"]:
+		check("%s : sur la terre ferme" % k, m.world.data.height(sur.call(k).x, sur.call(k).y) > 0.2)
+	check("on ne nage pas dans les nuages", not wm.swimmable(0, 58) and not wm.swimmable(-20, -20))
+	m.root.queue_free()
+
+
+func t_celestes() -> void:
+	## Quatre êtres rares : toujours là, et cinq conditions écrites noir sur blanc pour qu'ils descendent.
+	check("quatre, et Celestine", Celestes.RARES.size() == 4 and Celestes.is_one("celestine") and not Celestes.rare("celestine"))
+	for w: String in Celestes.RARES + ["celestine"]:
+		var f: Dictionary = Db.habitants[w]
+		check("%s : fiche, modele et visage" % w, f.nom != "" and ResourceLoader.exists(f.modele) and ResourceLoader.exists(f.visage.texture) and CourrierPanel.face(w) != null)
+	Jeu.state.eclats = Jeu.threshold(18)
+	for w: String in Celestes.RARES:
+		var t := Celestes.terms(w)
+		check("%s : cinq conditions, aucune remplie au depart" % w, t.size() == 5 and Celestes.kept(w) == 0 and not Celestes.trusted(w))
+		for x: Dictionary in t:
+			check("%s : « %s »" % [w, x.t], String(x.t).length() > 6 and int(x.n) >= 1 and x.tex != null)
+		check("%s a trois histoires" % w, range(3).all(func(k: int) -> bool: return Db.missions.histoires.has("%s_%d" % [w, k])))
+	Jeu.add_friendship("azur", 100)
+	Jeu.stat("livres", 8)
+	Jeu.stat("grand_soleil")
+	Jeu.stat("gouttes_ciel", 24)
+	check("azur : quatre sur cinq", Celestes.kept("azur") == 4 and not Celestes.trusted("azur") and Celestes.best_kept() == 4 and Celestes.best_hearts() == 5)
+	for k in 3:
+		Missions.store().histoires["azur_%d" % k] = {"etat": "finie", "depuis": {}, "jour": 1}
+	check("azur : toute sa confiance", Celestes.trusted("azur") and Celestes.stories() == 3)
+
+
+func t_lumiere() -> void:
+	## La graine : elle germe dans la poche, on la plante, et elle grandit la nuit, deux nuits de suite.
+	check("rien de plante", Nuages.age_of_light() == 0 and Nuages.tree_of_light() == "")
+	for k: String in Nuages.AGES:
+		check("%s : se pose dehors, ne se vend nulle part" % k, Db.items.has(k) and Db.items[k].lieu == "dehors" and Db.items[k].get("exclu", false))
+	Jeu.monde.poses["t1"] = {"i": "pousse_lumiere", "x": 3.0, "z": 21.0, "r": 0.0, "v": 0}
+	check("une pousse", Nuages.age_of_light() == 1 and Nuages.tree_of_light() == "t1" and Guide.ok("planter_lumiere") and not Guide.ok("jeune_lumiere"))
+	Jeu.monde.poses["t1"].i = "jeune_lumiere"
+	check("un jeune arbre", Guide.ok("jeune_lumiere") and not Guide.ok("arbre_lumiere"))
+	Jeu.monde.poses["t1"].i = "arbre_lumiere"
+	check("le grand arbre, et sa fete", Guide.ok("arbre_lumiere") and Poses.ACTIONS.has(Db.items.arbre_lumiere.action))
+
+
+func t_finale() -> void:
+	## La dernière fête : les invitations, cinq plats différents, puis la nuit. Et le jeu continue.
+	check("rien n'est pret", not Finale.invited() and Finale.dishes().is_empty() and not Finale.ready_() and not Finale.lived())
+	var plats := Db.items.keys().filter(func(i: String) -> bool: return Db.items[i].type == "plat")
+	check("assez de plats dans le jeu (%d)" % plats.size(), plats.size() >= 16)
+	Jeu.add_item(plats[0], 9, true)
+	check("neuf fois le meme plat n'en font qu'un", Finale.spare() == [plats[0]])
+	Jeu.stat("table_" + String(plats[0]))
+	check("il est sur la table, on n'en demande plus", Finale.dishes().size() == 1 and Finale.spare().is_empty())
+	for k in range(1, Finale.PLATS):
+		Jeu.stat("table_" + String(plats[k]))
+	check("le buffet est complet", Finale.dishes().size() == Finale.PLATS and Guide.ok("buffet") and not Finale.ready_())
+	Jeu.stat("invitations")
+	check("tout est pret", Finale.ready_() and Guide.ok("inviter_tous"))
+	Jeu.set_flag("rencontre_aubin")
+	for w: String in Db.habitants:
+		Jeu.set_flag("rencontre_" + w)
+	var g := Finale.guests()
+	check("%d invites : les marchands et ceux d'en haut" % g.size(), g[0] == "aubin" and g.has("grisou") and g.has("ventose") and Celestes.RARES.all(func(w: String) -> bool: return w in g) and g.size() <= Finale.INVITES)
+	for w: String in g:
+		check("%s signe le livre d'or" % w, Finale.SIGNATURES.has(w) and Finale.SIGNATURES[w].length() > 10)
+	check("chacun son mot", Finale.SIGNATURES.values().all(func(t: String) -> bool: return Finale.SIGNATURES.values().count(t) == 1))
+	Jeu.state.name = "Mika"
+	var lines := Finale.credits()
+	check("le generique (%d lignes) nomme le joueur" % lines.size(), lines.size() > 18 and lines.any(func(l: Array) -> bool: return l[1] == "Mika") and lines.all(func(l: Array) -> bool: return "%" not in l[1]))
+	Jeu.stat("grande_nuit")
+	check("la plus belle nuit a eu lieu", Finale.lived() and Guide.ok("grande_nuit") and Progres.value(Db.succes.belle_nuit.mesure) == 1 and String(Db.succes.belle_nuit.titre) != "")
+
+
+func t_nuage_chevauche() -> void:
+	## Le nuage passe au-dessus de la rivière, et n'en laisse pas descendre au milieu de l'eau.
+	var m := _world()
+	var wm: WalkMap = m.walk
+	# une rive, une rivière, une rive : on cherche un endroit où elle se traverse en ligne droite
+	var found := []
+	for x in range(-30, 31, 2):
+		for z in range(-26, 27, 2):
+			for d: Vector2 in [Vector2(1, 0), Vector2(0, 1)]:
+				var a := Vector2(x, z)
+				if found.is_empty() and wm.ground_ok(a.x, a.y) and not wm.blocked(a, 0.5):
+					for far in range(4, 12):
+						var b := a + d * far
+						var mid := a + d * far * 0.5
+						if wm.swimmable(mid.x, mid.y) and wm.floor_at(mid.x, mid.y) < -100.0 and wm.ground_ok(b.x, b.y) and not wm.blocked(b, 0.5) and wm.swim_clear(a, b):
+							found = [a, b, d]
+							break
+	check("une riviere a traverser", not found.is_empty())
+	if not found.is_empty():
+		var p: Vector2 = found[0]
+		var walked: Vector2 = found[0]
+		var wet := false
+		for k in 400:
+			p = wm.swim(p, (found[2] as Vector2) * 0.12, Player.RADIUS, false)
+			walked = wm.slide(walked, (found[2] as Vector2) * 0.12, Player.RADIUS)
+			wet = wet or wm.swimmable(p.x, p.y) and wm.floor_at(p.x, p.y) < -100.0
+			if p.distance_to(found[1]) < 0.3:
+				break
+		check("a pied, on reste sur sa rive", walked.distance_to(found[1]) > 1.0)
+		check("sur le nuage, on passe (%.1f m de l'autre rive)" % p.distance_to(found[1]), wet and p.distance_to(found[1]) < 0.6)
+	m.root.queue_free()

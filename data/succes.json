@@ -709,5 +709,113 @@
   "n": 1,
   "songes": 800,
   "titre": "Ami des dragons"
+ },
+ "ciel_1": {
+  "nom": "La tête dans les nuages",
+  "desc": "Monter au Monde des Nuages.",
+  "icone": "nuage",
+  "mesure": "stat:nuages",
+  "n": 1,
+  "songes": 200,
+  "titre": ""
+ },
+ "ciel_2": {
+  "nom": "Habitué de la ligne",
+  "desc": "Prendre 20 fois le train des nuages.",
+  "icone": "gare",
+  "mesure": "stat:nuages",
+  "n": 20,
+  "songes": 700,
+  "titre": "Chef de gare céleste"
+ },
+ "ciel_soleils": {
+  "nom": "Debout, les petits !",
+  "desc": "Réveiller les trois petits soleils.",
+  "icone": "soleil",
+  "mesure": "stat:soleils_ciel",
+  "n": 3,
+  "songes": 600,
+  "titre": ""
+ },
+ "ciel_grand": {
+  "nom": "Quelqu'un a rallumé",
+  "desc": "Rallumer le Grand Soleil.",
+  "icone": "soleil",
+  "mesure": "stat:grand_soleil",
+  "n": 1,
+  "songes": 1500,
+  "titre": "Allumeur de soleils"
+ },
+ "ciel_secret": {
+  "nom": "Là où personne ne va",
+  "desc": "Trouver un endroit que la carte du ciel ne montre pas.",
+  "icone": "recherche",
+  "mesure": "stat:ilot_oublie",
+  "n": 1,
+  "songes": 1000,
+  "titre": ""
+ },
+ "ciel_petit": {
+  "nom": "Un trésor qui fait des bulles",
+  "desc": "Gagner l'amitié d'une toute petite créature, très loin là-haut.",
+  "icone": "coeur",
+  "mesure": "stat:baleineaux",
+  "n": 1,
+  "songes": 1500,
+  "titre": "Ami de la Grande Dormeuse"
+ },
+ "ciel_coton": {
+  "nom": "Filer du coton",
+  "desc": "Récolter 100 cotons de nuage.",
+  "icone": "nuage",
+  "mesure": "stat:coton_ciel",
+  "n": 100,
+  "songes": 500,
+  "titre": ""
+ },
+ "ciel_etabli": {
+  "nom": "Fait là-haut, posé ici",
+  "desc": "Fabriquer 10 objets des nuages.",
+  "icone": "marteau",
+  "mesure": "stat:fabriques_ciel",
+  "n": 10,
+  "songes": 800,
+  "titre": "Menuisier du ciel"
+ },
+ "ciel_habits": {
+  "nom": "Très haute couture",
+  "desc": "Acheter 5 vêtements aux Étoffes du Ciel.",
+  "icone": "cintre",
+  "mesure": "stat:achats_etoffes",
+  "n": 5,
+  "songes": 1200,
+  "titre": "Élégance céleste"
+ },
+ "ciel_voisin": {
+  "nom": "Un voisin tombé du ciel",
+  "desc": "Voir un être rare s'installer sur ton île.",
+  "icone": "maison",
+  "mesure": "calc:rares",
+  "n": 1,
+  "songes": 2500,
+  "titre": "Voisin des étoiles"
+ },
+ "ciel_confiance": {
+  "nom": "Les quatre",
+  "desc": "Gagner toute la confiance d'Aurore, de Lyra, de Cendre et d'Azur.",
+  "icone": "etoile",
+  "mesure": "calc:confiances",
+  "n": 4,
+  "songes": 5000,
+  "titre": "Gardien du ciel"
+ },
+ "belle_nuit": {
+  "nom": "La plus belle nuit",
+  "desc": "Réunir toute l'île sous l'arbre de lumière.",
+  "icone": "scene",
+  "mesure": "stat:grande_nuit",
+  "n": 1,
+  "songes": 3000,
+  "titre": "Légende des terres vivantes"
  }
 }

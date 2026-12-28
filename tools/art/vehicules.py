@@ -135,12 +135,12 @@ NUAGE = 0.185                                                                   
 def nuage():
     """Le nuage que l'on chevauche, offert par le Grand Soleil : un creux pour les pieds, une etoile a la proue, un petit sillage."""
     import nuages_decor as N_
-    y = NUAGE + 0.060; bo = [(0, y, 0.010, 0.200, 0.066, 0.255), (0, y + 0.012, 0.235, 0.118, 0.070, 0.098), (0.070, y + 0.030, -0.235, 0.098, 0.076, 0.100), (-0.078, y + 0.036, -0.225, 0.092, 0.080, 0.096), (0, y + 0.046, -0.290, 0.078, 0.070, 0.078)]
-    for i in range(11): a = i * 2 * PI / 11 + 0.2; bo.append((np.sin(a) * 0.168, y + 0.004 + 0.010 * np.sin(i * 2.4), np.cos(a) * 0.222, 0.078 + 0.012 * np.sin(i * 1.7), 0.062, 0.080))
-    m = N_.coton(bo, 0.0165, 1500, 0.045, None, "objet"); m.uv = np.zeros((len(m.v), 2), F32); t = np.clip((m.v[:, 1] - NUAGE) / 0.15, 0, 1); m.c[:, :3] = 0.74 + 0.26 * t[:, None]; ms = [z2(m, 1)]
-    st = St(0.052, 0, 0, 0, 0, H("#FFD86B"), 0.012); st.transform(T(0, y + 0.050, 0.322) @ Rx(-14)); ms.append(st)
+    y = NUAGE + 0.070; bo = [(0, y - 0.012, 0.010, 0.190, 0.070, 0.250), (0, y + 0.014, 0.262, 0.112, 0.082, 0.098), (0.088, y + 0.050, -0.236, 0.104, 0.098, 0.104), (-0.094, y + 0.058, -0.222, 0.100, 0.104, 0.102), (0.0, y + 0.092, -0.292, 0.096, 0.100, 0.092)]
+    for i in range(10): a = i * 2 * PI / 10 + 0.25; bo.append((np.sin(a) * 0.182, y + 0.010 + 0.016 * np.sin(i * 2.4), np.cos(a) * 0.226, 0.082 + 0.018 * np.sin(i * 1.7), 0.078 + 0.012 * np.cos(i * 2.1), 0.086))
+    m = N_.coton(bo, 0.0150, 1900, 0.020, None, "objet"); m.uv = np.zeros((len(m.v), 2), F32); t = np.clip((m.v[:, 1] - NUAGE) / 0.17, 0, 1); m.c[:, :3] = 0.70 + 0.30 * t[:, None]; ms = [z2(m, 1)]
+    st = St(0.070, 0, 0, 0, 0, H("#FFD86B"), 0.016); st.transform(T(0, y + 0.062, 0.352) @ Rx(-10)); ms.append(st)
     for k, (x, yy, z, r_) in enumerate(((0.10, y - 0.020, -0.345, 0.040), (-0.06, y - 0.005, -0.395, 0.030), (0.03, y - 0.010, -0.450, 0.020))): ms.append(Sp(r_, r_ * 0.86, r_, x, yy, z, 1, None, 10, 7))
-    for s in (1, -1): ms.append(Tu([(0.128 * s, y + 0.054, 0.150), (0.150 * s, y + 0.066, 0.020), (0.130 * s, y + 0.066, -0.120)], 0.0085, 3, None, 7))
+    for s in (1, -1): ms.append(St(0.030, 0.262 * s, y + 0.010, 0.060, 3, None, 0.010, M=Ry(90 * s)))
     return ms, dict(roues=[], rayon=0.03)
 
 
@@ -157,7 +157,7 @@ FICHES = {
     "trottinette": dict(nom="Trottinette", article="la", prix=900, niv=6, v=6.2, acc=4.6, frein=3.0, tour=3.0, h=0.0885, desc="Elle tient debout toute seule. Toi aussi, normalement."),
     "velo": dict(nom="Vélo", article="le", prix=1400, niv=8, v=7.4, acc=4.0, frein=3.2, tour=2.5, h=0.0, desc="Panier fleuri compris. Les fleurs changent d'avis au printemps."),
     # celui-ci ne se vend pas : c'est le cadeau de la toute derniere fete
-    "nuage": dict(nom="Nuage", article="le", prix=0, niv=18, exclu=True, v=7.0, acc=4.2, frein=2.4, tour=3.4, h=round(NUAGE + 0.112, 3), desc="Il connaît le chemin. Il ne te le dira pas, il préfère flâner."),
+    "nuage": dict(nom="Nuage", article="le", prix=0, niv=18, exclu=True, v=7.0, acc=4.2, frein=2.4, tour=3.4, h=round(NUAGE + 0.124, 3), desc="Il connaît le chemin. Il ne te le dira pas, il préfère flâner."),
 }
 
 if __name__ == "__main__":

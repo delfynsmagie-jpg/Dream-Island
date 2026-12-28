@@ -35,6 +35,12 @@ func show_town() -> void:
 	box = Rect2(-70, -70, 140, 140)
 
 
+func show_sky() -> void:
+	## Carte du Monde des Nuages.
+	dream = "nuages"
+	box = Rect2(-60, -57, 120, 120)
+
+
 func _build() -> void:
 	_tex = load("res://assets/textures/carte.png" if dream == "" else "res://assets/textures/carte_%s.png" % dream)
 	if changes:

@@ -981,7 +981,7 @@ func _process(delta: float) -> void:
 		_title_shot()
 		_ease_title(delta)
 		return
-	var quiet := box.is_open() or chantier.active or photo.active or _creator != null
+	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing
 	if news.hold != quiet:
 		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation
 	_amb_t -= delta
@@ -2192,6 +2192,15 @@ func _open_map(mark := []) -> void:
 		p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 		p.player_dir = player.dir
 		p.friends = share.on_map() + folk.on_map()
+		_open_panel(p)
+		return
+	if Nuages.here():
+		p.show_sky()
+		p.places = clouds.on_map()
+		p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
+		p.player_dir = player.dir
+		p.friends = folk.on_map() + share.on_map()
+		p.mark = mark
 		_open_panel(p)
 		return
 	if data.id() != "":

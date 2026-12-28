@@ -182,7 +182,7 @@ def arbre(k, etoiles):
     """L'arbre de lumiere : la meme silhouette que les cotonniers, couvert de petites lumieres."""
     t_, c_ = N_.cotonnier(9, True); ms = []
     for m in t_: q = m.copy(); q.mat = "objet"; ms.append(q)
-    f = c_.copy(); f.mat = "objet"; f.uv = np.zeros((len(f.v), 2), F32); f.uv2 = np.zeros((len(f.v), 2), F32); f.uv2[:, 1] = 0.22; y = f.v[:, 1]; t = np.clip((y - y.min()) / (y.max() - y.min()), 0, 1); f.c[:, :3] = mixc(H("#FFC9A8"), H("#FFF6D0"), t); ms.append(f); r = np.random.default_rng(12)
+    f = c_.copy(); f.mat = "objet"; f.uv = np.zeros((len(f.v), 2), F32); f.uv2 = np.zeros((len(f.v), 2), F32); f.uv2[:, 1] = 0.30 + 0.28 * k; y = f.v[:, 1]; t = np.clip((y - y.min()) / (y.max() - y.min()), 0, 1); f.c[:, :3] = mixc(H("#FFC9A8"), H("#FFF6D0"), t); ms.append(f); r = np.random.default_rng(12)
     for i in range(etoiles):
         j = r.integers(len(f.v)); p = f.v[j] + f.n[j] * 0.05; ms.append(St(0.085, *p, 0, OR if i % 3 else H("#FFFFFF"), 0.03, M=Ry(r.uniform(0, 360)), glow=1.0)) if i % 2 else ms.append(Sp(0.050, 0.058, 0.050, *p, 0, [H("#FFE08A"), AURORE, AZUR][i % 3], 9, 7, glow=1.0))
     for m in ms:

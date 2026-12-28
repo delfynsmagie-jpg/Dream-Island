@@ -5,7 +5,7 @@
    2,
    4,
    "Cueillir {n} champilunes",
-   3,
+   7,
    "champilune"
   ],
   [
@@ -13,7 +13,7 @@
    3,
    5,
    "Extraire {n} cristaux dans la grotte",
-   3,
+   7,
    "quartz"
   ],
   [
@@ -21,7 +21,7 @@
    1,
    3,
    "Câliner {n} fois ton compagnon",
-   1,
+   2,
    "patte"
   ],
   [
@@ -29,7 +29,7 @@
    2,
    4,
    "Ramasser {n} œufs",
-   2,
+   3,
    "oeuf"
   ],
   [
@@ -159,6 +159,14 @@
    "Faire éclater {n} ombres",
    1,
    "eclat"
+  ],
+  [
+   "coton_ciel",
+   4,
+   8,
+   "Récolter {n} cotons de nuage",
+   10,
+   "coton_nuage"
   ]
  ],
  "semaine": [
@@ -658,6 +666,60 @@
    "eclat",
    "minuit",
    900
+  ],
+  [
+   "nuages",
+   1,
+   "Monter {n} fois au Monde des Nuages",
+   18,
+   "gare",
+   "nuages",
+   6
+  ],
+  [
+   "coton_ciel",
+   4,
+   "Récolter {n} cotons de nuage",
+   18,
+   "coton_nuage",
+   "nuages",
+   60
+  ],
+  [
+   "eclats_ciel",
+   3,
+   "Récolter {n} éclats de soleil",
+   18,
+   "eclat_soleil",
+   "nuages",
+   40
+  ],
+  [
+   "plumes_ciel",
+   2,
+   "Ramasser {n} plumes d'aurore",
+   18,
+   "plume_aurore",
+   "nuages",
+   30
+  ],
+  [
+   "fils_ciel",
+   1,
+   "Attraper {n} fils de lumière",
+   18,
+   "fil_lumiere",
+   "nuages",
+   16
+  ],
+  [
+   "fabriques_ciel",
+   1,
+   "Fabriquer {n} objets des nuages",
+   18,
+   "lanterne_nuage",
+   "nuages",
+   8
   ]
  ]
 }

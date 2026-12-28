@@ -8,6 +8,7 @@ var skipped := false
 var length := 0.0                    ## durée du générique, en secondes
 
 var _bars := 0.0
+var _dim := 0.0                      ## l'image s'assombrit un peu derrière le générique
 var _name: Label
 var _line: Label
 var _title: Label
@@ -53,10 +54,10 @@ func _text(px: int, col: Color, font: Font) -> Label:
 func _layout() -> void:
 	var s := size
 	var m := Style.safe_margins(self)
-	_name.position = Vector2(0, s.y - 142.0)
+	_name.position = Vector2(0, s.y - 134.0)
 	_name.size = Vector2(s.x, 36)
-	_line.position = Vector2(s.x * 0.14, s.y - 106.0)
-	_line.size = Vector2(s.x * 0.72, 92)
+	_line.position = Vector2(s.x * 0.14, s.y - 98.0)
+	_line.size = Vector2(s.x * 0.72, 88)
 	_title.position = Vector2(0, s.y * 0.34)
 	_title.size = Vector2(s.x, 110)
 	_sub.position = Vector2(0, s.y * 0.34 + 116.0)
@@ -67,16 +68,19 @@ func _layout() -> void:
 
 
 func _draw() -> void:
-	var h := size.y * 0.115 * _bars
-	draw_rect(Rect2(0, 0, size.x, h), Color(0.06, 0.05, 0.14, 0.92))
-	draw_rect(Rect2(0, size.y - h * 1.35, size.x, h * 1.35 + 1.0), Color(0.06, 0.05, 0.14, 0.92))
+	if _dim > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.07, 0.05, 0.18, 0.40 * _dim))
+	draw_rect(Rect2(0, 0, size.x, size.y * 0.10 * _bars), Color(0.06, 0.05, 0.14, 0.92))
+	draw_rect(Rect2(0, size.y - 142.0 * _bars, size.x, 143.0), Color(0.06, 0.05, 0.14, 0.92))
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var b := move_toward(_bars, 1.0 if _roll == null else 0.0, delta * 1.6)
-	if b != _bars:
+	var d := move_toward(_dim, 0.0 if _roll == null else 1.0, delta * 0.6)
+	if b != _bars or d != _dim:
 		_bars = b
+		_dim = d
 		queue_redraw()
 	_skip.modulate.a = move_toward(_skip.modulate.a, 0.9 if _t > 2.0 and not skipped else 0.0, delta * 2.0)
 	if _roll != null:

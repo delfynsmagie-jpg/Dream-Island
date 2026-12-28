@@ -197,7 +197,7 @@ func _gifts() -> void:
 func _prepare() -> void:
 	## Pendant que le voile est fermé : la place se vide, le décor arrive, chacun prend la sienne.
 	_t = 0.0
-	Saison_was = Saison.force_meteo
+	_sky_was = Saison.force_meteo
 	Saison.force_meteo = "soleil"
 	main.scene_hour = 22.6
 	await Modeles.fetch([], ["res://assets/models/nuages.glb", Son.path_of("musique_finale")], Callable())
@@ -226,23 +226,53 @@ func _prepare() -> void:
 	await main._frames(4)
 
 
-var Saison_was := ""
+var _sky_was := ""
 
 
 func _look_for_room() -> void:
-	## Le côté d'où l'arbre se voit le mieux, et assez près pour qu'aucune maison ne passe devant.
+	## Le côté d'où l'arbre se voit le mieux : on essaie les points de vue de la scène tout autour, et l'on garde celui où le moins de
+	## murs et de feuillages passent devant. Au besoin, tout se joue d'un peu plus près.
 	var least := 1e9
 	for near: float in [1.0, 0.8, 0.62]:
 		for n in 16:
-			var f := Vector3(0, 0, 1).rotated(Vector3.UP, wrapf(n * TAU / 16.0, -PI, PI))
-			var cost := absf(wrapf(n * TAU / 16.0, -PI, PI)) * 0.8 + (1.0 - near) * 9.0
-			for d: Array in [[12.0, 5.0], [7.0, 2.4], [4.4, 1.5]]:
-				cost += main.cam.sight(_c + f * d[0] * near + Vector3(0, d[1], 0), _c + Vector3(0, 1.0, 0)) * 3.0
+			var turn := wrapf(n * TAU / 16.0, -PI, PI)
+			var f := Vector3(0, 0, 1).rotated(Vector3.UP, turn)
+			var s := Vector3(f.z, 0, -f.x)
+			var cost := absf(turn) * 0.8 + (1.0 - near) * 9.0
+			for d: Array in [[-3.0, 6.4, 15.5], [1.2, 3.4, 9.6], [-4.4, 1.5, 4.6], [4.6, 1.7, 4.2], [1.6, 1.0, 8.4], [2.6, 2.6, 8.6]]:
+				var eye := _c + (s * float(d[0]) + f * float(d[2])) * near + Vector3(0, d[1], 0)
+				for x: float in [0.0, -3.4, 3.4]:
+					cost += _walls(eye, _c + s * x + Vector3(0, 1.4, 0)) * (3.0 if x == 0.0 else 1.6)
+				if d[1] < 3.0:
+					cost += main.cam.sight(eye, _c + f * 1.2 + Vector3(0, 1.0, 0)) * 1.2
+			for spot: Vector3 in [_c + f * 2.4, _c + f * 2.4 + s * 2.6, _c - f * 2.6, _c + s * 3.0, _c - s * 3.0]:
+				cost += 0.0 if _free_at(spot) else 2.0
 			if cost < least:
 				least = cost
 				_f = f
 				_k = near
 	_s = Vector3(_f.z, 0, -_f.x)
+
+
+func _walls(eye: Vector3, at: Vector3, wide := 0.35) -> int:
+	## Combien de pas du regard passent à travers un bâtiment, sur douze.
+	var all := main.batiments.along(eye, at, 0.5)
+	var n := 0
+	if not all.is_empty():
+		for k in 12:
+			var q := eye.lerp(at, k / 13.0)
+			if all.any(func(s: Dictionary) -> bool: return Batiments.holds(s, q, wide, 0.2)):
+				n += 1
+	return n
+
+
+func _clear(eye: Vector3, at: Vector3) -> Vector3:
+	## Ce point de vue, rapproché tant qu'un mur le bouche.
+	for t: float in [1.0, 0.88, 0.76, 0.64, 0.52, 0.42]:
+		var q := at.lerp(eye, t)
+		if _walls(q, at, 0.25) == 0:
+			return q
+	return eye
 
 
 func _seat_everyone() -> void:
@@ -352,7 +382,7 @@ func _strike() -> void:
 	main.cam.pilot = Callable()
 	main.cam.clear_shot(true)
 	main.scene_hour = -1.0
-	Saison.force_meteo = Saison_was
+	Saison.force_meteo = _sky_was
 	_next = 1e9
 	_shot = []
 	if is_instance_valid(ui):
@@ -402,7 +432,16 @@ func _at(side: float, up: float, front: float) -> Vector3:
 
 
 func _glide(a: Array, b: Array, secs: float) -> void:
+	for v: Array in [a, b]:
+		v[0] = _clear(v[0], v[1])
 	_shot = [a, b, 0.0, secs]
+
+
+func _part(eye: Vector3, who: Node3D) -> void:
+	## Personne ne se tient entre la caméra et celui qui parle.
+	var face := who.global_position
+	for r: Node3D in _cast.values() + [main.player]:
+		r.visible = r == who or not CameraRig.blocks(r.global_position, eye, [face]) and r.global_position.distance_to(eye) > 1.25
 
 
 func _hold(secs: float) -> void:
@@ -422,12 +461,16 @@ func _says(who: String, text: String, secs: float, expr := "content") -> void:
 	var side := Vector3(out.z, 0, -out.x) * (1.0 if (p - _c).dot(_s) < 0.0 else -1.0)
 	var high := 0.92 * float(Db.habitants[who].get("echelle", 1.0))
 	_glide([p + out * 2.7 + side * 0.9 + Vector3(0, high + 0.35, 0), p + side * 0.10 + Vector3(0, high - 0.05, 0), 36.0], [p + out * 2.4 + side * 0.5 + Vector3(0, high + 0.28, 0), p + side * 0.06 + Vector3(0, high - 0.03, 0), 35.0], secs)
+	_part((_shot[0][0] as Vector3).lerp(_shot[1][0], 0.5), rig)
 	rig.set_expression(expr)
 	rig.play_loop("talk", 0.25)
 	rig.set_talking(true)
 	Son.babble(Db.habitants[who].voix, clampi(int(text.length() / 3.4), 3, 26))
 	ui.say(Db.habitants[who].nom, text, Color(Db.habitants[who].couleur))
 	await _hold(secs)
+	for r: Node3D in _cast.values() + [main.player]:
+		if is_instance_valid(r):
+			r.visible = true
 	if is_instance_valid(rig):
 		rig.set_talking(false)
 		rig.play_loop("idle", 0.3)

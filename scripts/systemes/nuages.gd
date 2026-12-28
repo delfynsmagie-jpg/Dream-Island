@@ -106,6 +106,20 @@ static func offering_done() -> bool:
 	return OFFRANDE.keys().all(func(k: String) -> bool: return given(k) >= int(OFFRANDE[k]))
 
 
+func on_map() -> Array:
+	## Les repères de la carte : [[nom, endroit, icône], …]. L'îlot oublié n'y figure qu'une fois trouvé.
+	var l: Dictionary = main.data.layout.lieux
+	var out := [["Le train", Vector2(l.quai[0], float(l.quai[1]) + 2.0), "gare"], ["Aux Étoffes du Ciel", main.batiments.threshold("etoffes"), "cintre"], ["Le Grand Soleil", Vector2(l.coeur[0], l.coeur[1]), "soleil"]]
+	for id: String in SOLEILS:
+		out.append([NOMS[id] if up(id) else "Un petit soleil qui dort", Vector2(l[id][0], l[id][1]), "etoile" if up(id) else "lune"])
+	for w: String in Celestes.RARES:
+		if main.folk.all.has(w) and not Jeu.flag("rencontre_" + w):
+			out.append(["Quelqu'un", main.folk.all[w].pos2(), "tete"])
+	if _stat("ilot_oublie") > 0:
+		out.append(["L'îlot oublié", Vector2(l.nid[0], l.nid[1]), "coeur"])
+	return out
+
+
 func _today() -> Dictionary:
 	## Ce qui a déjà été pris aujourd'hui, là-haut.
 	var s := store()

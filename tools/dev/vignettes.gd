@@ -353,7 +353,14 @@ func _wardrobe() -> void:
 					if l is DirectionalLight3D:
 						l.rotation_degrees.y = 208.0     # vu de dos : la lumière passe derrière aussi
 				var wide: bool = it.mesh == "dos_ailes"
-				await _shoot("res://assets/icons/tenue/%s.png" % it.id, 0.70 if wide else 0.42, Vector3(0.0, 0.50 if wide else 0.47, 0), Vector3(-0.35, 0.18, -1.0))
+				var bb := AABB()
+				for g: Node in [av._back] + av._back.find_children("*", "MeshInstance3D", true, false):
+					if g is MeshInstance3D and g.mesh:
+						var b2: AABB = g.global_transform * g.mesh.get_aabb()
+						bb = b2 if bb.size == Vector3.ZERO else bb.merge(b2)
+				# les ailes et les capes neuves débordent du cadre d'origine : on se règle sur leur vraie taille
+				var big: bool = it.get("nuee", false) and bb.size != Vector3.ZERO
+				await _shoot("res://assets/icons/tenue/%s.png" % it.id, (0.70 if wide else 0.42) if not big else maxf(bb.size.x, bb.size.y) * 1.12, Vector3(0.0, 0.50 if wide else 0.47, 0) if not big else Vector3(bb.get_center().x, bb.get_center().y, 0), Vector3(-0.35, 0.18, -1.0))
 				for l in vp.get_children():
 					if l is DirectionalLight3D:
 						l.rotation_degrees.y = 28.0
