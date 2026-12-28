@@ -5799,6 +5799,7 @@ func e_belle_nuit() -> void:
 	var plats := Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "plat").slice(0, Finale.PLATS)
 	for p: String in plats:
 		Jeu.add_item(p, 1, true)
+	await wait(func(): return row.call(1).on, 3.0)       # la page regarde ce que l'on a deux fois par seconde
 	for k in Finale.PLATS:
 		await press_node(row.call(1))
 		await pause(0.25)
