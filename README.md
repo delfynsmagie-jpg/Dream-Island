@@ -15,20 +15,20 @@ Android 7 ou plus récent. Ni compte, ni publicité, ni achat. La partie reste s
 
 ### À plusieurs
 
-1. Mettez la même APK sur chaque téléphone, et tous les téléphones sur le même Wi-Fi (ou sur le partage de connexion de l'un d'eux).
-2. L'un touche « Multijoueur local », puis « Créer une île privée ». Un code à quatre chiffres s'affiche.
-3. Les autres touchent « Multijoueur local », « Rejoindre une île », choisissent l'île et tapent le code. Cinq joueurs au plus.
+1. Mettez la même version du jeu sur chaque téléphone.
+2. L'un touche « Multijoueur », puis « Créer une partie privée ». Un code s'affiche.
+3. Les autres touchent « Multijoueur », « Rejoindre une île », et tapent le code. Cinq joueurs au plus, sur le même Wi-Fi ou chacun chez soi par internet.
 
-L'hôte décide de ce que chacun peut faire : se promener, ramasser ou construire.
+Tout le monde y fait la même chose qu'en solo. Le créateur peut limiter quelqu'un. Quand il s'en va, la partie continue ; elle ne s'ouvre jamais sans le code.
 
-Dans la grande ville (niveau 15), pas de code : ceux qui prennent le paquebot sur le même Wi-Fi arrivent au même endroit, chacun avec sa partie.
+Dans la grande ville (niveau 15), pas de code : ceux qui prennent le paquebot arrivent au même endroit, chacun avec sa partie, jusqu'à douze.
 
 | Geste | Effet |
 |---|---|
 | Glisser à gauche | Marcher, puis courir |
 | Glisser à droite | Tourner la caméra |
 | Pincer | Zoomer |
-| Toucher un endroit ou un objet | Y aller et agir |
+| Toucher un objet ou un villageois | Y aller et agir |
 | Gros bouton rond | Cueillir, ramasser, parler, secouer, s'asseoir, entrer |
 
 Une photo ? Carnet, puis « Photo » : pose, expression, filtre, cadre, et l'album garde tout.

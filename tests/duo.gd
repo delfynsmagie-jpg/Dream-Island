@@ -3911,6 +3911,6 @@ func ami_sortie() -> void:
 	await check("chez soi, avec son sac", not Jeu.guest() and Jeu.state.name == "Zoé")
 	flag("en_mer")
 	await until("suite", 120.0)
-	await main.travel.leave_for("")
+	await main.travel.go("")
 	await must("de retour, avec lui", await real_wait(func(): return main.data.id() == "" and playing() and main.share.role == "ami" and main.share.stage == "joue", 90.0))
 	await check("l'ile est la meme", Jeu.partner() and String(Salon.card().code) == c)

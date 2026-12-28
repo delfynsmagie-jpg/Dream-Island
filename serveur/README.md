@@ -1,12 +1,13 @@
-# Le petit serveur de Belle-Étoile
+# Le petit serveur d'Island Crossing
 
-Il permet à des joueurs qui ne sont pas sur le même Wi-Fi de se retrouver dans la grande ville. Sans lui, le jeu fonctionne exactement comme avant : la ville est alors réservée aux joueurs du même Wi-Fi.
+Il permet à des joueurs qui ne sont pas sur le même Wi-Fi de se retrouver, dans la grande ville ou dans une partie privée, et il garde les parties privées ouvertes. Sans lui, tout cela marche encore, sur le même Wi-Fi seulement.
 
 ## Ce qu'il fait
 
 - Il met jusqu'à douze joueurs dans la même ville, puis il en ouvre une autre.
 - Il fait passer leurs messages d'un téléphone à l'autre, sans les lire.
-- Il ne retient rien : ni nom, ni adresse, ni message, ni partie. Il n'a pas de base de données et n'écrit aucun journal.
+- Pour une partie privée, il garde la dernière copie de l'île (1,2 Mo au plus), rangée sous un nom calculé à partir de son code, et la rend à celui qui a ce code. Personne n'y est venu depuis 200 jours : elle s'efface.
+- Il ne garde rien d'autre : ni adresse, ni message, ni partie solo, et n'écrit aucun journal.
 
 Le jeu, lui, vérifie tout ce qu'il reçoit : un autre joueur ne peut toucher ni à la partie, ni à l'île, ni au sac de personne. En ville, on se parle seulement avec des phrases toutes faites.
 
