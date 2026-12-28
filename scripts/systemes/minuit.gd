@@ -1,10 +1,10 @@
 class_name Minuit
 extends Accueil
-## La lumière de minuit : chaque nuit du jeu, de minuit à quatre heures, un puits de lumière s'ouvre quelque part sur l'île. On y entre,
+## La lumière de minuit : chaque nuit du jeu, de vingt-deux heures à minuit, un puits de lumière s'ouvre quelque part sur l'île. On y entre,
 ## un vaisseau nous aspire, et trois minutes d'ombres nous attendent dans une grande cage. Les points s'échangent contre des piécettes.
 
 const LIEU := "cage"
-const HEURES := [0.0, 4.0]
+const HEURES := [22.0, 24.0]         ## demandé le 28 décembre : de 22 h à minuit (deux minutes de vrai temps)
 const TAUX := 1                      ## une piécette par point
 const VUE := Vector3(0, 7.2, 7.4)    ## d'où l'on regarde le combat
 
@@ -159,9 +159,9 @@ func _light() -> void:
 		_night = Clock.day
 		Son.play("cloche_lune", -4.0)
 		if int(mine().parties) < 2:
-			main.news.push("La lumière de minuit", Style.icon("eclat"), [[Style.icon("carte"), "Elle brille quelque part sur l'île : regarde la carte"], [Style.icon("chrono"), "Jusqu'à 4 h du matin. Entre dedans, si tu l'oses"]], Color("#8fb8ff"), 7.0)
+			main.news.push("La lumière de minuit", Style.icon("eclat"), [[Style.icon("carte"), "Elle brille quelque part sur l'île : regarde la carte"], [Style.icon("chrono"), "Jusqu'à minuit. Entre dedans, si tu l'oses"]], Color("#8fb8ff"), 7.0)
 		else:
-			main.hud.toast("La lumière de minuit brille sur l'île", Style.icon("eclat"))
+			main.hud.toast("La lumière de minuit brille sur l'île, jusqu'à minuit", Style.icon("eclat"))
 
 
 func _saucer() -> Node3D:
@@ -194,6 +194,7 @@ func lift_off() -> void:
 	if step != "":
 		return
 	step = "monte"
+	var night := Clock.day               # minuit peut sonner pendant que l'on monte : c'est bien cette nuit-ci qui compte
 	var pl := main.player
 	main.mode = Main.Mode.CINEMATIQUE
 	main._busy = true
@@ -222,7 +223,7 @@ func lift_off() -> void:
 	await main.voile.close(0.85)
 	if tw.is_valid():
 		tw.kill()
-	mine().jour = Clock.day
+	mine().jour = night
 	Jeu.stat("nuits")
 	main._gate = [spot, Vector2(0, 1)]
 	pl.aloft = false

@@ -20,7 +20,7 @@ const PAS := {
 	"boire": ["Boire de l'eau fraîche", "Au bord de la rivière, à la fontaine ou au puits, choisis « Boire ». C'est toujours gratuit. L'eau de mer, elle, est trop salée.", "goutte", ""],
 
 	"panneau": ["Lire le panneau des événements", "Il est tout près de la mairie, avec une horloge sur le toit. Tout ce qui se fête y est écrit, avec l'heure et l'endroit.", "calendrier", "panneau_fetes"],
-	"lumiere": ["Entrer dans la lumière de minuit", "Chaque nuit, de minuit à 4 h, une lumière descend quelque part sur l'île. La carte montre où. Marche dedans, et laisse-toi porter.", "eclat", ""],
+	"lumiere": ["Entrer dans la lumière de minuit", "Chaque nuit, de 22 h à minuit, une lumière descend quelque part sur l'île. La carte montre où. Marche dedans, et laisse-toi porter.", "eclat", ""],
 	"ombres": ["Faire éclater 60 ombres", "Dans la grande cage, garde le doigt sur l'étoile : la baguette vise toute seule. Toi, tu bouges. Tu n'as pas fini ? La lumière revient chaque nuit.", "etoile", ""],
 	"echange": ["Échanger tes points", "Après les trois minutes, va voir la machine ou le Capitaine Zouf : chaque point devient une piécette, et tu rentres chez toi.", "echange", ""],
 

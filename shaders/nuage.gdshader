@@ -27,10 +27,11 @@ void fragment() {
 	col *= mix(vec3(0.80, 0.70, 0.93), vec3(1.0), ao);
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float bord = pow(1.0 - ndv, 2.6) * (0.35 + 0.65 * h);
+	col *= mix(vec3(1.0), vec3(0.90, 0.86, 1.0), night);          // la nuit, le coton prend un peu du bleu du ciel
 	ALBEDO = col;
 	EMISSION = col * hemi(wn) * mix(0.80, 1.0, ao) * 0.70 * force + lisere.rgb * bord * mix(0.30, 0.16, night);
 }
 
 void light() {
-	DIFFUSE_LIGHT += epaule(ALBEDO, soft_diffuse(NORMAL, LIGHT, mix(1.0, ATTENUATION, 0.55), LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, 0.55), LIGHT_IS_DIRECTIONAL);
+	DIFFUSE_LIGHT += epaule(ALBEDO, soft_diffuse(NORMAL, LIGHT, LIGHT_IS_DIRECTIONAL ? mix(1.0, ATTENUATION, 0.55) : ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT_COLOR, 0.55), LIGHT_IS_DIRECTIONAL);
 }

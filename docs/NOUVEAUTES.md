@@ -12,6 +12,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Un animal de compagnie caché.** La carte ne dit pas où. Cherche bien, et pas en plein jour.
 - **La suite et la fin de l'histoire** : sept nouveaux chapitres. Cinq se jouent dans les nuages, puis on revient sur l'île avec une graine de lumière, jusqu'à la plus belle nuit. Après le générique, la partie continue.
 - **Un nuage à chevaucher**, en cadeau pour ceux qui vont au bout. Il passe même au-dessus de l'eau.
+- **La lumière de minuit** brille maintenant de 22 h à minuit, chaque nuit du jeu.
 - Douze succès, un titre pour qui finit l'histoire, et des quêtes de niveau et du jour qui vont avec.
 - Dans une partie privée, tout ce que l'un réussit là-haut compte pour tout le monde. On ne se voit pas encore entre joueurs dans les nuages.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.

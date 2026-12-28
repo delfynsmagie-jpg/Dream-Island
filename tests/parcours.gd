@@ -5410,10 +5410,11 @@ func e_minuit() -> void:
 	if main.inside:
 		main._go_out()
 		await wait(func(): return not main.inside and playing(), 15.0)
-	Clock.hour = 0.1
-	main.day.apply(0.1)
+	Clock.hour = 22.1
+	main.day.apply(22.1)
 	main.lights.night = main.day.night
 	var m := main.midnight
+	var night := Clock.day
 	await check("la lumiere brille quelque part", await wait(m.shining, 8.0))
 	var spot := m.spot
 	await check("a un endroit ou l'on va a pied", not main.walk.find_path(main.batiments.threshold("mairie"), spot).is_empty())
@@ -5431,6 +5432,7 @@ func e_minuit() -> void:
 	await shot("zouf")
 	await talk_through(["Je suis prêt"], 8)
 	await check("trois, deux, un", await wait(func(): return m.game != null and m.game.running, 20.0))
+	Clock.hour = 23.95                   # minuit sonne pendant le combat
 	var g := m.game
 	await wait(func(): return g.foes.any(func(f: Dictionary) -> bool: return f.born > 1.0), 10.0)
 	var star: Vector2 = m.ui.pad.get_global_transform() * m.ui.pad.center("tir")
@@ -5474,6 +5476,10 @@ func e_minuit() -> void:
 	await check("la ou brillait la lumiere (%.1f m)" % main.player.pos2().distance_to(spot), main.player.pos2().distance_to(spot) < 6.0)
 	await pause(1.0)
 	await shot("retour_au_village")
+	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte", Clock.day == night + 1 and not m.shining())
+	Clock.day = night
+	Clock.hour = 22.6
+	await pause(1.2)
 	await check("une seule visite par nuit", not m.shining() and not m.available())
 	await check("les etapes de la nuit se cochent", await wait(func(): return Guide.store().has("lumiere") and Guide.store().has("echange"), 20.0))
 	Clock.day += 1
@@ -5718,16 +5724,20 @@ func e_baleineau() -> void:
 	await wait(func(): return Guide._stat("ilot_oublie") > 0, 3.0)
 	await check("l'ilot oublie est trouve", Guide._stat("ilot_oublie") == 1)
 	await shot("ciel_nid")
-	for k in 4:
-		if not await wait(func(): return main.clouds._calf != null and main.clouds._calf.enabled, 6.0):
-			break
+	var tries := 0
+	while tries < 8 and main.clouds._hide < 4 and await wait(func(): return main.clouds._calf != null and main.clouds._calf.enabled, 6.0):
+		tries += 1
 		var i := main.clouds._calf
+		var had := main.clouds._hide
 		await go_near(Vector2(i.pos.x, i.pos.z), 1.2, 10.0)
 		main.player.stop_path()
 		main.player.face_toward(i.pos)
-		await wait(func(): return main.current == i, 2.0)
+		var seen := await wait(func(): return main.current == i, 2.0)
 		await act()
-		await pause(0.8)
+		await wait(func(): return main.clouds._hide > had, 2.0)
+		if main.clouds._hide == had:
+			print("[parcours] appui sans effet : propose %s, a %.2f m, mode %d, occupe %s" % [seen, main.player.pos2().distance_to(Vector2(i.pos.x, i.pos.z)), main.mode, main._busy])
+	await check("trouve quatre fois, en %d appuis" % tries, main.clouds._hide == 4 and tries == 4)
 	await pause(4.0)
 	await shot("ciel_grande_baleine")
 	if await check("il choisit de rester", await wait(func(): return main.panel is CompagnonPanel, 20.0)):

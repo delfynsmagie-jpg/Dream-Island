@@ -2823,6 +2823,8 @@ func _refresh_goal() -> void:
 		return
 	if city and data.town():
 		hud.set_goal({"t": city.goal_text()}, false)
+	elif travel and data.id() == Nuages.ID and Nuages.quest_here() != "":
+		hud.set_goal(Quetes.goal(Nuages.quest_here()))
 	elif travel and data.id() != "":
 		hud.set_goal({"t": travel.goal_text()}, false)
 	elif Jeu.creative():

@@ -129,7 +129,7 @@ func list() -> Array:
 	var s := _say(Minuit.HEURES, now)
 	if s[1] and int(Minuit.mine().jour) == Clock.day:
 		s = ["Déjà vécue cette nuit : à demain", false, fposmod(24.0 - now, 24.0)]
-	out.append({"id": "minuit", "nom": "La lumière de minuit", "tex": Style.icon("eclat"), "couleur": Color("#7f9cf0"), "heures": "Chaque nuit, de minuit à 4 h", "s": s,
+	out.append({"id": "minuit", "nom": "La lumière de minuit", "tex": Style.icon("eclat"), "couleur": Color("#7f9cf0"), "heures": "Chaque nuit, de 22 h à minuit", "s": s,
 		"desc": "Une lumière descend du ciel, chaque nuit à un endroit différent. Entre dedans : un vaisseau t'emmène dans une grande cage, pour trois minutes d'ombres à faire éclater.",
 		"lignes": [[Style.icon("etoile"), "Chaque ombre rapporte des points"], [Style.icon("songe"), "Un point s'échange contre une piécette", true, Besoins.OR], [Style.icon("coupe"), "Ton record : %d points" % int(Minuit.mine().record)]],
 		"lieu": main.midnight.spot if main.midnight.shining() else Vector2.INF, "repere": "eclat"})
