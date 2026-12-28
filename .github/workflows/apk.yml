@@ -2,7 +2,8 @@ name: APK Android
 
 on:
   push:
-    branches: [main]
+    # main : essais, puis mise en téléchargement. verif-… : les mêmes essais sur la version suivante, sans rien publier.
+    branches: [main, "verif-**"]
     paths-ignore: ["docs/**", "**.md", "serveur/**"]
   workflow_dispatch:
 
@@ -10,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: apk
+  group: apk-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -271,6 +272,7 @@ jobs:
       - name: Ranger les résultats dans la branche ci-results
         env:
           VERSION: ${{ needs.fabrication.outputs.version }}
+          BRANCHE: ${{ github.ref == 'refs/heads/main' && 'ci-results' || 'ci-results-verif' }}
         run: |
           APK="$PWD/recu/apk/island-crossing.apk"
           mkdir -p ../resultats/captures
@@ -280,9 +282,9 @@ jobs:
           cd ../resultats
           split -b 45M -d "$APK" apk.part-
           echo "Version $VERSION, commit ${{ github.sha }}, émulateur : ${{ needs.emulateur.result }}" > LISEZMOI.txt
-          git init -q -b ci-results && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git init -q -b "$BRANCHE" && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Résultats $VERSION"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$BRANCHE"
 
   # La mise en téléchargement publique est une décision du propriétaire du dépôt :
   # elle n'a lieu que s'il lance lui-même le processus (onglet Actions, « Run workflow »).
@@ -290,7 +292,7 @@ jobs:
     name: Mise en téléchargement
     needs: [fabrication, emulateur]
     # À la main (« Run workflow »), ou toute seule quand tout est vert, seulement si le propriétaire a créé la variable PUBLIER avec la valeur oui.
-    if: ${{ !cancelled() && needs.fabrication.result == 'success' && (github.event_name == 'workflow_dispatch' || (vars.PUBLIER == 'oui' && needs.emulateur.result == 'success')) }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.fabrication.result == 'success' && (github.event_name == 'workflow_dispatch' || (vars.PUBLIER == 'oui' && needs.emulateur.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

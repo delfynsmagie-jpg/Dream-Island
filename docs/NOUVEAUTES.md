@@ -17,6 +17,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **L'île se regarnit toutes les demi-heures**, à l'heure pile et à la demie, même quand tu ne joues pas : arbres, rochers, potager, poules, moutons, rayons des magasins. Une sieste dans ton lit, et c'est tout de suite.
 - **Les magasins ferment plus tard, et la nuit, il y a une sonnette** : le marchand se lève et t'ouvre. Personne n'attend le lendemain.
 - **La lumière de minuit** brille de 22 h à minuit, à la vraie heure.
+- **Les cœurs de vie de la grande cage** sont deux fois plus gros. Quand une ombre te touche, on les voit aussi au-dessus de ta tête.
 - **Un vrai calendrier** : le mois en cours, une fête chaque dimanche, un rendez-vous le mardi, le mercredi, le vendredi et le samedi, un nouveau visiteur chaque mercredi et chaque samedi, et les anniversaires de tes voisins.
 - **Les quêtes du soir restent pour le soir.** En journée, le jeu te montre la suivante : rien ne te bloque.
 - **On pêche au bord du quai, face à l'eau.** Au milieu, le bouton ne s'affiche plus, et la ligne ne traverse plus les planches. Pareil sur les pontons et sur les ponts.
