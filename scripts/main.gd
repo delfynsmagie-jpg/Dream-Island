@@ -55,6 +55,7 @@ var race: Course
 var leisure: Loisirs
 var goals: Progres
 var wood: Bucheron
+var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var skates: Rollers                  ## la Piste Étincelle
 var meals: Repas                    ## faim et soif
 var works: Ouvrages                  ## chantiers en cours et temps restant
@@ -274,8 +275,9 @@ func _build_systems() -> void:
 	works = Ouvrages.new()
 	meals = Repas.new()
 	skates = Rollers.new()
+	midnight = Minuit.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -978,7 +980,7 @@ func _process(delta: float) -> void:
 		_amb_t = 0.4
 		_update_ambience(false)
 	if mode != Mode.JEU:
-		player.stick = Vector2.ZERO
+		player.stick = drive.call() if drive.is_valid() else Vector2.ZERO
 		return
 	Jeu.state.stats.play_seconds += delta
 	if chantier.active:
@@ -1099,8 +1101,11 @@ func _look_around() -> void:
 		player.avatar.look_forward()
 
 
+var drive := Callable()              ## dans la grande cage, c'est elle qui donne la direction voulue
+
+
 func _exit_by_walking(delta: float) -> void:
-	if not inside or _busy:
+	if not inside or _busy or room is LieuSpecial:
 		return
 	var l := player.global_position - Interieur.ORIGIN
 	if l.z > room.front - 0.34 and absf(l.x) < 0.80 and player.stick.y > 0.35:
