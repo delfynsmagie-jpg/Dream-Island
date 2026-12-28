@@ -5,6 +5,7 @@ extends CharacterRig
 const BODY_SCENE := preload("res://assets/models/avatar_body.glb")
 const HEAD_SCENE := preload("res://assets/models/avatar_head.glb")
 const PLUS_SCENE := preload("res://assets/models/avatar_plus.glb")      ## chapeaux et ailes de la maison Boréal
+const HAIR_SCENE := preload("res://assets/models/coiffures.glb")     ## toutes les coupes, mèche par mèche
 const SH_SKIN := preload("res://shaders/skin.gdshader")
 const SH_FACE := preload("res://shaders/face_human.gdshader")
 const SH_HAIR := preload("res://shaders/hair.gdshader")
@@ -60,7 +61,7 @@ func _ready() -> void:
 static func _load_head_meshes() -> void:
 	if not _head_meshes.is_empty():
 		return
-	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE]:
+	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE]:
 		var inst := scene.instantiate()
 		for m in inst.find_children("*", "MeshInstance3D", true, false):
 			_head_meshes[String(m.name)] = m.mesh

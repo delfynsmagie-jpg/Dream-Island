@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled, cull_back;
 #include "res://shaders/soft_light.gdshaderinc"
+// Cheveux en meches (tools/art/coiffures.py). UV.x : d'un bord a l'autre de la meche ; UV.y : de la racine a la pointe.
+// COLOR.r : 1 a la racine, 0 a la pointe ; COLOR.g : nuance de la meche ; COLOR.b : 1 sur une meche, 0 sur le crane.
 
 uniform vec4 hair_color : source_color = vec4(0.36, 0.22, 0.18, 1.0);
 uniform vec4 tip_color : source_color = vec4(0.62, 0.40, 0.30, 1.0);
@@ -15,7 +17,7 @@ void vertex() {
 		// juste sous le bord du chapeau, les cheveux se tassent : ils ne traversent plus le tissu
 		float s = dot(VERTEX, hat_plane.xyz) - hat_plane.w;
 		float y = (VERTEX.y - 0.220) / 0.206;
-		float k = sqrt(max(1.0 - y * y, 0.02));                  // tour de tête à cette hauteur
+		float k = sqrt(max(1.0 - y * y, 0.02));                  // tour de tete a cette hauteur
 		vec2 q = VERTEX.xz - vec2(0.0, 0.004);
 		float r = length(q / (vec2(0.224, 0.206) * k + 0.0125));
 		float t = smoothstep(-0.075, -0.016, s);
@@ -31,12 +33,25 @@ void fragment() {
 		discard;
 	}
 	float ao = COLOR.a;
-	vec3 col = mix(hair_color.rgb, tip_color.rgb, smoothstep(0.55, 0.0, COLOR.r) * 0.85);
-	col *= mix(vec3(0.46, 0.42, 0.56), vec3(1.0), smoothstep(0.25, 0.98, ao));
+	float brin = COLOR.b;
+	// des stries fines, plus serrees au milieu de la meche, qui s'effacent de loin
+	float x = UV.x * 2.0 - 1.0;
+	float net = clamp(1.0 - fwidth(UV.x) * 9.0, 0.0, 1.0) * brin;
+	float stries = sin(x * 15.0 + COLOR.g * 20.0) * 0.5 + sin(x * 31.0 + COLOR.g * 47.0 + UV.y * 2.0) * 0.5;
+	float bord = smoothstep(0.62, 1.0, abs(x)) * brin;
+	vec3 col = mix(hair_color.rgb, tip_color.rgb, smoothstep(0.62, 0.0, COLOR.r) * 0.80);
+	col *= 1.0 + (COLOR.g - 0.5) * 0.20 * brin;                  // chaque meche a sa nuance
+	col *= 1.0 + stries * 0.085 * net;
+	col *= 1.0 - bord * 0.20;                                    // le creux entre deux meches
+	col *= mix(vec3(0.34, 0.31, 0.42), vec3(1.0), smoothstep(0.10, 0.95, ao));
+	// un anneau de lumiere sur l'arrondi de la tete
+	float anneau = exp(-pow((hp.y - 0.345 - stries * 0.006 * net - (COLOR.g - 0.5) * 0.020) / 0.030, 2.0)) * smoothstep(0.35, 0.9, ao) * brin;
 	ALBEDO = col;
 	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float f = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	EMISSION = col * hemi(wn) * mix(0.5, 1.0, ao) * 0.66 + (col + rim_tint.rgb * 0.18) * pow(f, 3.0) * 0.30;
+	vec3 ciel = hemi(wn);
+	EMISSION = col * ciel * mix(0.42, 1.0, ao) * 0.66 + (col + rim_tint.rgb * 0.18) * pow(f, 3.0) * 0.26 * smoothstep(0.2, 0.8, ao)
+		+ mix(col, vec3(1.0, 0.97, 0.90), 0.45) * anneau * ciel * 0.26;
 }
 
 void light() {

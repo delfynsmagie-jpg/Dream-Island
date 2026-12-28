@@ -43,7 +43,7 @@ func _ready() -> void:
 	if "tenue" in what:
 		await _wardrobe()
 	if "visages" in what:
-		await _faces()
+		await _faces(only)
 	if "portraits" in what:
 		await _portraits(only)
 	if "meubles" in what:
@@ -76,13 +76,13 @@ var _plain := {}
 
 func _studio(m: Material) -> void:
 	## Lumière de studio : la même pour toutes les vignettes depuis le début, sans l'adoucissement du plein soleil en jeu.
-	if not m is ShaderMaterial or not ["objet", "cloth", "dessin", "aile"].any(func(n_: String) -> bool: return String(m.shader.resource_path).get_file().begins_with(n_)):
+	if not m is ShaderMaterial or not ["objet", "cloth", "dessin", "aile", "hair", "skin", "face"].any(func(n_: String) -> bool: return String(m.shader.resource_path).get_file().begins_with(n_)):
 		return
 	var from: Shader = m.shader
 	if not _plain.has(from):
 		var code := from.code
 		for t in 4:
-			for file: String in ["soft_light", "objet", "objet_lot", "voir_joueur", "dessin"]:
+			for file: String in ["soft_light", "objet", "objet_lot", "voir_joueur", "dessin", "face"]:
 				code = code.replace("#include \"res://shaders/%s.gdshaderinc\"" % file, FileAccess.get_file_as_string("res://shaders/%s.gdshaderinc" % file))
 		var a := code.find("vec3 epaule(")
 		var b := code.find("\n}\n", a)
@@ -391,7 +391,8 @@ func _wardrobe() -> void:
 	_clear()
 
 
-func _faces() -> void:
+func _faces(only := "") -> void:
+	## « cheveux » : seulement les coiffures.
 	var base := Avatar.default_look()
 	base.merge({"hat": [], "top": ["tee", 0], "hair_color": 2, "skin": 2, "eye_color": 5}, true)
 	var av := Avatar.new()
@@ -411,7 +412,9 @@ func _faces() -> void:
 			if c is MeshInstance3D:
 				c.visible = false
 		_still(av)
-		await _shoot("res://assets/icons/tenue/hair_%s.png" % Db.wardrobe.hair[i].id, 0.74, Vector3(0, 0.80, 0), Vector3(0.30, 0.08, 1.0))
+		await _shoot("res://assets/icons/tenue/hair_%s.png" % Db.wardrobe.hair[i].id, 0.84, Vector3(0, 0.82, 0), Vector3(0.42, 0.14, 1.0))
+	if only == "cheveux":
+		return
 	base.hair = 9
 	for part in [["eyes", 0.30, 0.80], ["brows", 0.30, 0.85], ["mouths", 0.24, 0.72], ["cheeks", 0.40, 0.75]]:
 		var key: String = {"eyes": "eyes", "brows": "brows", "mouths": "mouth", "cheeks": "cheeks"}[part[0]]
