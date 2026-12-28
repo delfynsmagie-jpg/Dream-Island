@@ -1175,6 +1175,14 @@ func find_at(screen: Vector2) -> Array:
 	var test := func(list: String, id: String, a: Vector3, b: Vector3, bonus: float) -> void:
 		if cam.is_position_behind(a):
 			return
+		# un grand réverbère au pied de la caméra : son sommet passe derrière elle, et sa projection n'a plus de sens
+		var deep := func(p: Vector3) -> float: return (p - cam.global_position).dot(-cam.global_basis.z)
+		var da: float = deep.call(a)
+		var db: float = deep.call(b)
+		if db < 0.6:
+			if da < 0.8:
+				return
+			b = a.lerp(b, (da - 0.6) / (da - db))
 		var q := Geometry2D.get_closest_point_to_segment(screen, cam.unproject_position(a), cam.unproject_position(b))
 		var d := q.distance_to(screen) - bonus
 		if d < bd[0]:

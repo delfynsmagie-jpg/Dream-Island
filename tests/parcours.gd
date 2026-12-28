@@ -5,14 +5,14 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "reglages"],
+	"voisins": ["rues", "direct", "voisins", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
@@ -3770,6 +3770,136 @@ func e_courrier() -> void:
 	await shot("courrier_ecrire")
 	await press_icon("fermer")
 	await wait(playing, 4.0)
+
+
+func _grab(item: String, back := 3.0) -> String:
+	## Ouvre le mode construction devant un meuble de l'île et le touche ; rend son identifiant s'il suit alors le doigt.
+	var id := ""
+	for k: String in main.outside.store:
+		if main.outside.store[k].i == item and (id == "" or main.walk.nearest_free(Vector2(main.outside.store[k].x, main.outside.store[k].z)).length() < main.walk.nearest_free(Vector2(main.outside.store[id].x, main.outside.store[id].z)).length()):
+			id = k
+	if id == "":
+		return ""
+	var o: Dictionary = main.outside.store[id]
+	main.player.teleport(main.walk.nearest_free(Vector2(o.x, float(o.z) + back)), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.4)
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	await pause(1.6)                     # la vue s'éloigne en douceur
+	var spot_ := main.cam.cam.unproject_position(main.outside.transform_of(main.outside.store[id]).origin + Vector3(0, float(Db.items[item].h) * 0.45, 0))
+	await tap(spot_)
+	await pause(0.4)
+	if main.chantier.ghost.get("id", "") != id:
+		log_line("attendu : %s ; en main : %s" % [id, main.chantier.ghost.get("item", "rien")])
+		return ""
+	return id
+
+
+func e_demandes() -> void:
+	## Ce que les joueurs ont demandé : toucher le sol ne fait pas marcher, les noms s'affichent de près, tout se déplace
+	## (la boîte aux lettres avec son logo, les lampes du village), les marchands restent chez eux, les fêtes se décorent seules.
+	await wait(playing, 6.0)
+	Saison.force_meteo = "soleil"
+	while not Evenements.of(Clock.day).is_empty():
+		Clock.day += 1                   # un jour sans fête : chacun vit sa vie
+	Clock.hour = 14.0
+	if Residents.count() == 0:
+		if Residents.visitor() != "":
+			main.residents._go(Residents.visitor())      # celui des jours passés reprend la mer, un autre arrive
+		Residents.store().prochain = Clock.day
+		await wait(func(): return Residents.visitor() != "" and main.folk.all.has(Residents.visitor()) and main.folk.all[Residents.visitor()].visible, 15.0)
+	main.folk.place_all()
+	await pause(0.5)
+	# toucher l'herbe
+	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(-7.0, 4.0))), Vector2(0, 1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.5)
+	var from := main.player.pos2()
+	for q: Vector2 in [from + Vector2(2.2, 1.0), from + Vector2(-2.0, 2.2)]:
+		await tap(screen_of(main.world.ground_pos(q.x, q.y)))
+		await pause(0.6)
+	await check("toucher l'ecran ne fait pas marcher (%.2f m)" % main.player.pos2().distance_to(from), main.player.pos2().distance_to(from) < 0.05)
+	# les noms, de près seulement (un visiteur peut repartir pendant l'essai : on ne garde que son nom, jamais son personnage)
+	var who := ""
+	for w: String in main.folk.all:
+		var f: Villager = main.folk.all[w]
+		if f.visible and not f.aside and f is Voisin and (who == "" or f.pos2().distance_to(from) < main.folk.all[who].pos2().distance_to(from)):
+			who = w
+	if await check("un villageois se promene", who != ""):
+		main.player.teleport(main.walk.nearest_free(main.folk.all[who].pos2() + Vector2(0.0, 2.2)), Vector2(0, -1))
+		main.cam.snap()
+		await check("de pres, on lit le nom de %s" % Db.habitants[who].nom, await wait(func(): return who in main.tags.named, 3.0))
+		await shot("nom_villageois")
+		if main.folk.all.has(who):
+			main.player.teleport(main.walk.nearest_free(main.folk.all[who].pos2() + Vector2(0.0, 11.0)), Vector2(0, -1))
+			await pause(0.8)
+			await check("de loin, le nom s'efface", not who in main.tags.named)
+	# la boite aux lettres, et son logo
+	Courrier.deliver("aubin", "Encore un mot", "Cher Mika,\n\nBonne balade.\n\nAubin", "", 0)
+	await pause(0.6)
+	var ch := main.chantier
+	for item: String in ["boite_lettres", "reverbere"]:
+		var id := await _grab(item)
+		if not await check("%s : le toucher le prend en main" % item, id != ""):
+			if ch.active:
+				await press_text("Terminer")
+				await wait(playing, 5.0)
+			continue
+		var was := Vector2(main.outside.store[id].x, main.outside.store[id].z)
+		await tap(_free_screen())
+		await pause(0.5)
+		if item == "boite_lettres":
+			var over: Vector3 = main.mail.bubble.global_position - ch._node.global_position
+			await check("le logo suit la boite que l'on deplace (%.2f m a cote)" % Vector2(over.x, over.z).length(), main.mail.bubble.visible and Vector2(over.x, over.z).length() < 0.05)
+			await shot("boite_en_main")
+		if not ch.ghost.ok:
+			log_line("refus : " + ch.ghost.why)
+		await press_node(ch.ui._ok)
+		await pause(0.4)
+		var o: Dictionary = main.outside.store.get(id, {})
+		await check("%s deplace de %.1f m" % [item, was.distance_to(Vector2(o.x, o.z)) if not o.is_empty() else -1.0], not o.is_empty() and was.distance_to(Vector2(o.x, o.z)) > 0.4)
+		await press_text("Terminer")
+		await wait(playing, 5.0)
+	# un objet sur le ponton
+	var P := main.places.pier
+	await check("on peut poser un objet sur le ponton (%s)" % main.outside.check("lampadaire", P.x + 0.5, P.y + 1.0, 0.0), main.outside.check("lampadaire", P.x + 0.5, P.y + 1.0, 0.0) == "")
+	# les marchands, à toute heure
+	var out := []
+	var kept := 0
+	for h in range(6, 24, 2):
+		Clock.hour = float(h)
+		main.folk.place_all()
+		await pause(0.15)
+		for w: String in main.folk.all:
+			if Habitants.stays_in(w):
+				kept += 1
+				var p: Vector2 = main.folk.all[w].pos2()
+				if main.folk.all[w].is_visible_in_tree() and not main.batiments.covers(p.x, p.y, 0.3):
+					out.append("%s a %d h" % [w, h])
+	await check("les marchands restent dans leur magasin (%d regards, dehors : %s)" % [kept, out], kept > 8 and out.is_empty())
+	Clock.hour = 14.0
+	main.folk.place_all()
+	# les fêtes de la vraie vie
+	var before := JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief)
+	for fete: String in ["noel", "halloween", "paques"]:
+		Themes.force = fete
+		main.meteo.refresh()
+		main.deco._look = 0.0
+		await check("decor de %s en place" % fete, await wait(func(): return main.deco.theme == fete and main.deco._root != null and main.deco._root.get_child_count() > 20, 10.0))
+		var door := main.batiments.threshold("maison")
+		await view(door + Vector2(0.6, 3.4), 0.25, 8.0, 0.34)
+		await pause(0.8)
+		main.news.clear()
+		await shot("decor_" + fete)
+	Themes.force = "aucun"
+	main.meteo.refresh()
+	main.deco._look = 0.0
+	await check("la fete finie, tout s'enleve", await wait(func(): return main.deco.theme == "" and (main.deco._root == null or main.deco._root.get_child_count() == 0), 10.0))
+	await check("et rien n'a bouge sur l'ile", before == JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief))
+	Saison.force_meteo = ""
 
 
 func e_interieurs() -> void:

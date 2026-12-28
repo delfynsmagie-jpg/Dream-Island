@@ -911,7 +911,7 @@ func t_poses() -> void:
 	var po: Poses = W.poses
 	var wm: WalkMap = W.walk
 	var s := Main.START
-	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size() - Db.village.partis.poses.size() + Db.village.mobilier.size())
+	check("mobilier de depart en place", po.store.size() == Monde.MOBILIER.size() - Db.village.partis.poses.size() + Db.village.mobilier.size() + Monde.CAMP.size() + 1)      # le camp et la boite aux lettres
 	check("pose simple", po.check("chaise_rustique", s.x, s.y, 0.0) == "")
 	var id := po.add({"i": "chaise_rustique", "x": s.x, "z": s.y, "r": 0.0})
 	check("obstacle cree", wm.blocked(s, 0.2))
@@ -1005,6 +1005,7 @@ func t_terrain() -> void:
 			if now > before[Vector2i(i, j)] + 0.02:
 				steep = maxf(steep, now)
 	check("pente praticable (%.2f)" % steep, steep < IslandData.MAX_SLOPE)
+	te.finish()
 	check("tuiles creees", te.tile_count() >= 4)
 	for q in all:
 		te.set_height(q, 0)

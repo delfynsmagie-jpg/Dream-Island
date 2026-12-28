@@ -163,7 +163,7 @@ func _reply(who: String, text: String, gift: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if main and main.mode == Main.Mode.JEU and main.chantier.active:
+	if main and main.chantier.active:
 		tick(delta)                      # en mode construction, le logo reste au-dessus de sa boîte
 
 
