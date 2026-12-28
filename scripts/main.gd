@@ -1449,7 +1449,10 @@ func _act(i: Interactable) -> void:
 		"habitant":
 			_talk(folk.all[i.data.who])
 		"ami":
-			share.meet(i.data.ami)
+			if i.data.has("voyage"):
+				share.trip.meet(i.data.ami)
+			else:
+				share.meet(i.data.ami)
 		"rocher":
 			if _lacks("pioche", "casser ce rocher"):
 				return
@@ -2407,6 +2410,9 @@ func _open_friends(page := "") -> void:
 		if mode == Mode.JEU and not _busy:
 			_open_panel(JoueursPanel.new(share))
 		return
+	if share.role == "" and not share.trip.here().is_empty():
+		_open_chat()                     # en voyage, on se parle ; la partie, elle, se règle depuis l'île
+		return
 	if mode == Mode.TITRE:
 		var t := AmisPanel.new(share, page)
 		layer.add_child(t)
@@ -2416,7 +2422,7 @@ func _open_friends(page := "") -> void:
 
 
 func _open_chat() -> void:
-	if mode == Mode.JEU and not _busy and share.role != "":
+	if mode == Mode.JEU and not _busy and (share.role != "" or not share.trip.here().is_empty()):
 		_open_panel(PhrasesPanel.new(share))
 
 

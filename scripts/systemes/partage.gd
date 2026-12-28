@@ -65,6 +65,7 @@ var _queue: Array = []               ## rustines reçues pendant que l'île se c
 var _silence := 0.0
 var _broken := 0                     ## la liaison est tombée pendant que l'île se construisait : raison à donner
 var _trades := Trocs.new()
+var trip := Rencontre.new()          ## les amis de la partie que l'on croise pendant un voyage
 var refused_why := ""                ## partie privée : pourquoi la porte est restée fermée
 var refused_for := 0
 var _done := {}                      ## réponses à nos ordres : numéro -> fait, ou non
@@ -78,6 +79,7 @@ func _setup() -> void:
 	_trades.setup(self)
 	town.setup(self)
 	gate.setup(self)
+	trip.setup(self)
 	main.tags.share = self
 	main.pickups.shaken.connect(func(kind: String, id: String) -> void: _spread_effect(kind, id))
 	main.player.avatar.action_started.connect(func(n: String) -> void: _spread_gesture(n))
@@ -115,7 +117,7 @@ func on_map() -> Array:
 		var a: Ami = f.get("noeud")
 		if a and a.lieu == "":
 			out.append([f.nom, a.pos2(), Style.icon("profil")])
-	return out
+	return out + trip.on_map()
 
 
 func seated_at(at: Vector2) -> bool:
@@ -293,6 +295,7 @@ func _process(delta: float) -> void:
 	tress.web.sweep()
 	town.frame(delta)
 	gate.frame(delta)
+	trip.frame(delta)
 	night.frame(delta)
 	if not link.active() and stage != "retour" or gate.busy and stage == "retour" and not link.active():
 		return
@@ -2123,6 +2126,8 @@ func refuse(i: Interactable) -> bool:
 # --- gestes, tenues, effets, paroles ------------------------------------------------------------------------------------------------
 
 func _spread_gesture(n: String) -> void:
+	if role == "" and n in Protocole.GESTES:
+		trip.gesture(n)
 	if role == "" or not n in Protocole.GESTES:
 		return
 	if role == "ami":
@@ -2140,7 +2145,9 @@ func _relay_gesture(id: int, n: String) -> void:
 
 
 func _spread_look() -> void:
-	if role == "ami" and stage == "joue":
+	if role == "":
+		trip.show_look()
+	elif role == "ami" and stage == "joue":
 		link.send(1, Protocole.M.TENUE, {"l": Compagnons.dressed(Jeu.state.look)})
 	elif role == "hote":
 		link.send_all(Protocole.M.TENUE, {"id": 1, "l": Compagnons.dressed(Jeu.state.look)}, _playing())
@@ -2189,7 +2196,9 @@ func say(k: int, text := "") -> String:
 			return why
 	var d := {"t": text.left(Protocole.PHRASE_MAX)} if text != "" else {"k": k}
 	main.tags.say(text if text != "" else PHRASES[k])
-	if role == "ami" and stage == "joue":
+	if role == "":
+		trip.say(d)
+	elif role == "ami" and stage == "joue":
 		link.send(1, Protocole.M.PHRASE, d)
 	elif role == "hote":
 		d["id"] = 1

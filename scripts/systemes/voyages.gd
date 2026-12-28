@@ -168,6 +168,7 @@ func go(id: String, train := false) -> void:
 		main.voile.aim(Vector2(0.5, 0.5))
 		await main.voile.close(0.8)
 	Son.music("", 1.0)
+	main.share.trip.leave()              # on quitte ceux que l'on avait croisés là
 	if main.inside:
 		main._leave_room_now()
 	var from := main.data.id()
@@ -204,6 +205,7 @@ func go(id: String, train := false) -> void:
 	main._busy = false
 	main._start_controls()
 	main.refresh_action()
+	main.share.trip.enter(id)
 	if id == "":
 		main.catch_up()
 	if id == "" and Salon.on():

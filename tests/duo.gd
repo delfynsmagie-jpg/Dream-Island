@@ -3614,6 +3614,89 @@ func ami_betes() -> void:
 
 # --- une partie privée : tout le monde y fait tout, et elle ne s'éteint jamais ----------------------------------------------------------
 
+func hote_voyage() -> void:
+	## Deux amis de la même partie se retrouvent au Monde des Nuages. Chacun y fait son voyage, mais ils se voient et se parlent.
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(18)
+	Clock.hour = 14.0
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("ami_pret")
+	var trip := main.share.trip
+	await check("sur l'ile, personne en voyage", not trip.on and trip.here().is_empty())
+	await main.travel.go("nuages", true)
+	await must("me voila au Monde des Nuages", await real_wait(func(): return Nuages.here() and playing(), 60.0))
+	flag("la_haut")
+	await must("l'ami apparait la-haut", await real_wait(func(): return trip.here().size() == 1 and trip.here()[0].noeud.visible, 150.0))
+	var a: Ami = trip.here()[0].noeud
+	await check("c'est Zoé, avec sa tete a elle", a.nom == "Zoé" and int(a.look.skin) == 6)
+	await check("je porte le numero 1", trip._me == 1)
+	await check("les boutons pour se parler sont la", main.hud._chat.visible and main.hud._friends.badge == 2)
+	flag("je_te_vois")
+	await until("place")
+	await check("je le vois marcher (%s)" % a.pos2(), await real_wait(func(): return a.pos2().distance_to(Vector2(4.0, 41.0)) < 0.8, 12.0))
+	await until("coucou")
+	await check("je lis ce qu'il dit : %s" % a.words, await real_wait(func(): return a.words == Partage.PHRASES[0], 8.0))
+	await check("il est sur la carte", main.share.on_map().any(func(p: Array) -> bool: return p[0] == "Zoé"))
+	main.player.teleport(Vector2(main.walk.nearest_free(a.pos2() + Vector2(0, 1.0))), Vector2(0, -1))
+	main.player.face_toward(a.global_position)
+	await check("on peut lui faire coucou (%s, %s, a %.1f m)" % [main.current.kind if main.current else "rien", a.inter.enabled, a.pos2().distance_to(main.player.pos2())], await real_wait(func(): return main.current != null and main.current.kind == "ami", 4.0))
+	main.share.trip.meet(int(a.id))
+	main.share.say(5)
+	await shot("ensemble_la_haut")
+	flag("reponse", "%.2f|%.2f" % [main.player.pos2().x, main.player.pos2().y])
+	await until("lu")
+	# je rentre le premier : il reste, et c'est lui qui tient le fil
+	await main.travel.go("", true)
+	await check("me voila rentre", await real_wait(func(): return not Jeu.away() and playing(), 90.0))
+	await check("je ne traine plus le voyage", not trip.on and trip.here().is_empty())
+	flag("rentre")
+	await until("seul")
+	await check("il me retrouve sur l'ile", await real_wait(func(): return main.share.company() or main.share.role == "ami" and main.share.stage == "joue", 90.0))
+
+
+func ami_voyage() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Clock.hour = 14.0
+	Jeu.save_game()
+	Jeu.has_save = true
+	var c := await until("code", 200.0)
+	var why := await main.share.gate.enter({"code": c})
+	await must("la porte s'ouvre (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	flag("ami_pret")
+	await until("la_haut", 120.0)
+	await real_wait(func(): return main.share.role != "ami" or playing(), 5.0)
+	await real_wait(func(): return playing(), 60.0)
+	var trip := main.share.trip
+	await main.travel.go("nuages", true)
+	await must("moi aussi, au Monde des Nuages", await real_wait(func(): return Nuages.here() and playing(), 90.0))
+	await must("je vois Mika", await real_wait(func(): return trip.here().size() == 1 and trip.here()[0].noeud.visible, 40.0))
+	var a: Ami = trip.here()[0].noeud
+	await check("c'est bien lui", a.nom == "Mika" and int(a.look.skin) == 3 and trip._me == 2)
+	await until("je_te_vois")
+	main.player.go_to(Vector2(4.0, 41.0))
+	await wait(func(): return main.player.pos2().distance_to(Vector2(4.0, 41.0)) < 0.6, 15.0)
+	flag("place")
+	main.share.say(0)
+	flag("coucou")
+	var at := (await until("reponse")).split("|")
+	await check("il vient a cote de moi", await real_wait(func(): return a.pos2().distance_to(Vector2(float(at[0]), float(at[1]))) < 0.8, 10.0))
+	await check("et il me repond : %s" % a.words, await real_wait(func(): return a.words == Partage.PHRASES[5], 8.0))
+	flag("lu")
+	await until("rentre", 120.0)
+	await check("il est reparti", await real_wait(func(): return trip.here().is_empty(), 20.0))
+	await check("je tiens le fil a mon tour", await real_wait(func(): return trip._me == 1, 25.0))
+	await main.travel.go("", true)
+	await check("me voila rentree", await real_wait(func(): return not Nuages.here() and playing(), 90.0))
+	flag("seul")
+	await check("on se retrouve sur l'ile", await real_wait(func(): return main.share.company() or main.share.role == "ami" and main.share.stage == "joue", 90.0))
+
+
 func hote_prive() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
 	Jeu.slot = "_commune"
