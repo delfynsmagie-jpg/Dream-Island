@@ -42,6 +42,7 @@ var _t0 := 0
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	NeufPanel.muted = true               # ni lire « Quoi de neuf ? » à chaque passage par le titre
+	Visiteurs.film = false
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	on_day(AVRIL, 10.0)
 	for a in OS.get_cmdline_user_args():
@@ -216,6 +217,8 @@ func move(p: Vector2, rel: Vector2, i := 0) -> void:
 
 
 func tap(p: Vector2, i := 0) -> void:
+	# une fenêtre qui s'ouvre n'écoute pas encore les doigts
+	await wait(func(): return not main.layer.get_children().any(func(c: Node) -> bool: return c is Panneau and (c as Panneau)._glass != null and (c as Panneau)._want), 1.0)
 	touch(p, true, i)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -281,10 +284,7 @@ func shut() -> bool:
 
 
 func press_node(b: Control) -> void:
-	## Touche le centre d'un bouton précis, une fois sa fenêtre bien ouverte : avant, elle n'écoute pas les doigts.
-	await wait(func(): return not main.layer.get_children().any(func(c: Node) -> bool: return c is Panneau and (c as Panneau)._glass != null and (c as Panneau)._want), 1.0)
-	if not is_instance_valid(b):
-		return
+	## Touche le centre d'un bouton précis.
 	await tap(b.get_global_transform() * (b.size * 0.5))
 
 
@@ -1856,6 +1856,7 @@ func e_villageois() -> void:
 	on_day(AVRIL + 3, 10.0)                  # un jeudi, sans fête : personne n'est attendu sur la place
 	Clock.tour = maxi(Clock.tour, 4)
 	Residents.store().prochain = Clock.today()
+	Visiteurs.film = true
 	await wait(func(): return Residents.visitor() != "", 8.0)
 	var who := Residents.visitor()
 	if not await check("un visiteur debarque (%s)" % who, who != "" and main.folk.all.has(who)):

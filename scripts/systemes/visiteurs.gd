@@ -12,6 +12,8 @@ const ROUTE := [Vector2(-16.0, 82.0), Vector2(2.0, 60.0), Vector2(-4.0, 37.6)]  
 const TRAJET := 15.0                                ## secondes entre le large et le sable
 const BANC := Vector3(0, -0.10, -0.62)              ## la place assise, dans la barque
 
+static var film := true                             ## les essais s'en passent : une petite scène leur prendrait la main
+
 var boat: Node3D
 var _door := Vector2.INF
 var _act: Interactable
@@ -280,7 +282,7 @@ func _process(delta: float) -> void:
 
 func _film() -> void:
 	## La caméra va voir la barque accoster, si le joueur a les mains libres et ne bouge pas. Près de la plage, il la voit de ses yeux.
-	if main.player.pos2().distance_to(PLAGE) < 24.0 or main.player.speed > 0.1:
+	if not film or main.player.pos2().distance_to(PLAGE) < 24.0 or main.player.speed > 0.1:
 		return
 	if main.mode != Main.Mode.JEU or main._busy or main.panel != null or main.player.locked or main.player.path.size() > 0 or main.hud.stick != Vector2.ZERO or main.sea.aboard() or main.inter.only.size() > 0:
 		return

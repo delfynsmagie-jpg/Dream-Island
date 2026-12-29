@@ -12,6 +12,7 @@ var _web: Callable                      ## vrai : une adresse de serveur, qui n'
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
 	NeufPanel.muted = true               # ni lire « Quoi de neuf ? » à chaque passage par le titre
+	Visiteurs.film = false
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	alone = true
 	var w := 1600

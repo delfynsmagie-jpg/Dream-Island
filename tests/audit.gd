@@ -15,6 +15,7 @@ var _fresh := true                       ## l'île vient d'être rechargée : ri
 func _ready() -> void:
 	Porte.web_off = true
 	NeufPanel.muted = true
+	Visiteurs.film = false
 	Themes.force = "aucun"
 	Fichiers.muted = true
 	alone = true
