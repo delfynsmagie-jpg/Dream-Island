@@ -1494,8 +1494,7 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 		"musee":
 			if v != null:
 				Jeu.visite.musee[k] = v
-				if main.inside and main.room.lieu == "musee":
-					main.museum.show_all(main.room)
+				main.museum.show_again()
 		"fete":
 			if v is Dictionary:
 				Jeu.visite.fete[k] = v

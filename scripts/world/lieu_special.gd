@@ -3,7 +3,8 @@ extends Interieur
 ## Un lieu à part, derrière un portail ou au bout d'un rayon : il a son ciel, sa lumière et ses règles. Ni maison, ni grotte.
 
 const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
-	"arene": "L'Arène Boum", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours"}
+	"arene": "L'Arène Boum", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours",
+	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes"}
 
 var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
 var hosts := {}                      ## ceux qui nous accueillent : nom -> HabitantRig
@@ -25,6 +26,8 @@ static func create(where: String) -> LieuSpecial:
 			return LieuManoir.new()
 		"parcours":
 			return LieuParcours.new()
+		"musee_mer", "musee_serre":
+			return SalleMusee.new()
 	return PisteEtincelle.new()
 
 

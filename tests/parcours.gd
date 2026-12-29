@@ -4355,25 +4355,65 @@ func e_musee() -> void:
 	await act()
 	await wait(func(): return main.box.is_open(), 5.0)
 	await talk_through(["Donner mes trouvailles"])
+	for k in 3:
+		if not Jeu.state.musee.is_empty():            # les premières fois, Quasar se présente et raconte le musée
+			break
+		await wait(playing, 6.0)
+		await act()
+		await wait(func(): return main.box.is_open(), 5.0)
+		await talk_through(["Donner mes trouvailles"])
 	await check("%d dons enregistres" % Jeu.state.musee.size(), n >= 4 and Jeu.state.musee.size() == n)
 	await pause(0.8)
 	await shot("musee_premiers_dons")
 	for k in Musee.KINDS:
 		for id in Musee.members(k):
 			Jeu.state.musee[id] = Clock.today()
-	main.museum.show_all(main.room)
-	main.player.teleport(Vector2(Interieur.ORIGIN.x - 0.6, Interieur.ORIGIN.z + 0.4), Vector2(-0.4, -1))
+	Jeu.state.musee.erase("i_cigale")
+	main.museum.show_again()
+	main.player.teleport(Vector2(Interieur.ORIGIN.x - 1.9, Interieur.ORIGIN.z - 0.6), Vector2(-0.6, -1))
 	await pause(1.2)
-	await shot("musee_complet")
-	main.cam.set_shot(Interieur.ORIGIN + Vector3(-1.6, 1.7, 0.4), Interieur.ORIGIN + Vector3(-1.95, 1.35, -3.75), 46.0)
-	main.cam.shot_now()
-	await pause(0.6)
-	await shot("musee_aquarium")
-	main.cam.set_shot(Interieur.ORIGIN + Vector3(2.6, 2.3, 0.2), Interieur.ORIGIN + Vector3(2.0, 0.7, -2.6), 50.0)
-	main.cam.shot_now()
-	await pause(0.4)
-	await shot("musee_insectes")
-	main.cam.clear_shot(true)
+	await shot("musee_hall")
+	# les deux galeries : tout ce que l'on a donné y est, et chaque chose a sa place
+	var o := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+	for g: Array in [["musee_mer", "poisson", "poissons"], ["musee_serre", "insecte", "insectes"]]:
+		var gate: Array = main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "passage" and i.data.vers == g[0])
+		await check("une porte mene a la galerie des %s" % g[2], gate.size() == 1)
+		if gate.is_empty():
+			continue
+		main.player.teleport(gate[0].stand, Vector2(0, -1))
+		await pause(0.5)
+		await act()
+		await check("on entre dans la galerie des %s" % g[2], await wait(func(): return main.inside and main.room.lieu == g[0] and playing(), 10.0))
+		var hall: SalleMusee = main.room
+		var seen := {}
+		for f: Dictionary in hall.fish + hall.bugs:
+			seen[f.id] = true
+		await check("les %s donnes sont tous la (%d)" % [g[2], seen.size()], seen.size() == Musee.count(g[1]) and Musee.members(g[1]).all(func(id: String) -> bool: return seen.has(id) == Musee.has(id)))
+		await pause(1.0)
+		main.news.clear()
+		await shot("musee_" + g[2])
+		if g[1] == "insecte":
+			var spots: Array = hall.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "insecte_musee")
+			await check("chaque insecte a son pot, et l'on peut s'en approcher", spots.size() == Musee.members("insecte").size() and spots.all(func(i: Interactable) -> bool: return hall.walk.ground_ok(i.stand.x, i.stand.y) and hall.walk.push_out(i.stand, 0.30).distance_to(i.stand) < 0.05))
+			main.player.teleport(spots[11].stand, Vector2(0, -1))
+			await pause(1.0)
+			await shot("musee_pots")
+			await act()
+			await check("toucher un insecte ouvre sa fiche", await wait(func(): return main.panel is MuseePanel, 4.0) and (main.panel as MuseePanel).sel == spots[11].data.id)
+			await pause(0.5)
+			await shot("musee_fiche")
+			await press_icon("fermer")
+			await wait(playing, 4.0)
+		else:
+			main.player.teleport(o + Vector2(-5.2, -1.6), Vector2(0, -1))
+			await pause(1.4)
+			await check("le nom des poissons proches s'affiche", hall._names.any(func(l: Label3D) -> bool: return l.visible and l.text != ""))
+			await shot("musee_vasque")
+		var back: Interactable = hall.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "passage")[0]
+		main.player.teleport(back.stand, Vector2(0, 1))
+		await pause(0.5)
+		await act()
+		await check("on revient dans le hall", await wait(func(): return main.inside and main.room.lieu == "musee" and playing(), 10.0) and main.player.pos2().distance_to(gate[0].stand) < 1.6)
 	main._open_panel(MuseePanel.new("poisson"))
 	await pause(0.6)
 	await shot("musee_visite")

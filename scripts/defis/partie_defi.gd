@@ -84,3 +84,8 @@ func _draw() -> void:
 	_paint()
 	if _word_t > 0.0:
 		_text(Style.F_TITRE, _word, Vector2(size.x * 0.5, Style.safe_margins(self).y + word_y), 44, Color(_word_col, clampf(_word_t * 3.0, 0.0, 1.0)))
+
+
+func tune() -> String:
+	## L'air qui accompagne la partie en ce moment.
+	return ""

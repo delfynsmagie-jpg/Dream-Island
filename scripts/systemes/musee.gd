@@ -1,7 +1,7 @@
 class_name Musee
 extends Systeme
-## Musée : on y donne un exemplaire de chaque trouvaille. Les poissons nagent, les insectes brillent,
-## et le grand Rêveur retrouve ses os un à un.
+## Musée : on y donne un exemplaire de chaque trouvaille. Le hall garde les fossiles, et le grand Rêveur y retrouve ses os un à un.
+## Les poissons et les insectes ont chacun leur galerie (SalleMusee).
 
 const KINDS := {"poisson": ["Poissons", "poisson"], "insecte": ["Insectes", "insecte"], "fossile": ["Fossiles", "fossile"]}
 const BONES := ["f_crane_reveur", "f_vertebre", "f_griffe", "f_os_long"]
@@ -14,13 +14,9 @@ const STEPS := [
 ]
 ## pièces exposées pour gagner le trophée de bronze, d'argent et d'or de chaque salle
 const TROPHIES := {"poisson": [8, 18, 42], "insecte": [6, 18, 40], "fossile": [4, 8, 12]}
-const PER_CASE := 10
 const METALS := ["bronze", "argent", "or"]
-const WATER := Rect2(-1.38, 0.92, 2.76, 1.16)      ## espace de nage dans le grand aquarium
 
 var _nodes: Array = []
-var _fish: Array = []                ## [{n, a, w, c, y, z, sol}]
-var _t := 0.0
 var _t2 := 0.0
 
 
@@ -135,8 +131,7 @@ func dialogue(n: String) -> bool:
 	if given.size() > 3:
 		l.append([Style.icon("plus"), "et %d autre%s" % [given.size() - 3, "s" if given.size() > 4 else ""]])
 	main.news.push("%d don%s au musée" % [given.size(), "s" if given.size() > 1 else ""], Style.icon("musee"), l, Color("#6b56b8"))
-	if main.inside and main.room.lieu == "musee":
-		show_all(main.room)
+	show_again()
 	var best: String = given[0]
 	for id: String in given:
 		if int(Db.items[id].get("rarete", 0)) > int(Db.items[best].get("rarete", 0)):
@@ -147,13 +142,13 @@ func dialogue(n: String) -> bool:
 
 
 func act(i: Interactable) -> bool:
-	if i.kind != "musee":
+	if i.kind not in ["musee", "insecte_musee"]:
 		return false
 	Son.play("ui_ouvrir", -5.0)
-	var p := MuseePanel.new(i.data.quoi)
-	p.closed.connect(func() -> void:
-		if main.inside and main.room and main.room.lieu == "musee":
-			show_all(main.room))
+	var p := MuseePanel.new(i.data.get("quoi", "insecte"))
+	if i.data.has("id"):
+		p.first = i.data.id
+	p.closed.connect(show_again)
 	main._open_panel(p)
 	return true
 
@@ -182,27 +177,26 @@ func room_left() -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	_nodes.clear()
-	_fish.clear()
+
+
+func show_again() -> void:
+	## Quelque chose vient d'être donné : la salle où l'on est le montre tout de suite.
+	if not main.inside or main.room == null:
+		return
+	if main.room is SalleMusee:
+		(main.room as SalleMusee).refresh()
+	elif main.room.lieu == "musee":
+		show_all(main.room)
 
 
 func show_all(r: Interieur) -> void:
 	## (Ré)installe tout ce que le musée possède.
 	room_left()
-	var cases := []
 	var stands := []
 	for p: Array in r.plan.props:
 		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(p[3])), Interieur.ORIGIN + Vector3(p[1], 0, p[2]))
-		match p[0]:
-			"grand_aquarium":
-				_tank(t)
-			"vitrine_papillons":
-				cases.append(t)
-			"socle":
-				stands.append(t)
-	var bugs := members("insecte")
-	for k in bugs.size():
-		if has(bugs[k]) and k / PER_CASE < cases.size():
-			_pin(bugs[k], cases[k / PER_CASE], k % PER_CASE)
+		if p[0] == "socle":
+			stands.append(t)
 	var old := members("fossile").filter(func(id: String) -> bool: return not id in BONES)
 	for k in old.size():
 		if has(old[k]) and k < stands.size():
@@ -232,38 +226,6 @@ func _add(id: String, at: Transform3D, s: float) -> MeshInstance3D:
 	return mi
 
 
-func _tank(t: Transform3D) -> void:
-	var rng := RandomNumberGenerator.new()
-	var k := 0
-	for id: String in members("poisson"):
-		if not has(id):
-			continue
-		k += 1
-		rng.seed = hash(id)
-		var it: Dictionary = Db.items[id]
-		var bb := Modeles.item(id).get_aabb()
-		var long := maxf(bb.size.x, bb.size.y)
-		var s := (0.17 + 0.045 * int(it.get("ombre", 2))) / maxf(long, 0.05)
-		var floor_ := id in ["p_crabe", "p_homard", "p_ecrevisse", "p_sole", "p_pieuvre", "p_raie", "p_axolotl"]
-		var holder := Node3D.new()
-		main.add_child(holder)
-		_nodes.append(holder)
-		var mi := Modeles.show(id)
-		mi.scale = Vector3.ONE * s
-		mi.position = -bb.get_center() * s if not floor_ else Vector3(-bb.get_center().x * s, -bb.position.y * s, -bb.get_center().z * s)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		holder.add_child(mi)
-		_fish.append({"n": holder, "t": t, "a": rng.randf() * TAU, "w": rng.randf_range(0.10, 0.24) * (0.35 if floor_ else 1.0), "y": 0.54 if floor_ else rng.randf_range(WATER.position.y, WATER.end.y), "z": rng.randf_range(0.02, 0.33), "sol": floor_, "k": 1.0, "r": rng.randf_range(0.55, 1.0)})
-
-
-func _pin(id: String, t: Transform3D, k: int) -> void:
-	## Dix insectes par vitrine, posés la tête vers le fond.
-	var bb := Modeles.item(id).get_aabb()
-	var s := 0.25 / maxf(maxf(bb.size.x, bb.size.z), 0.05)
-	var at := t * Transform3D(Basis(Vector3.UP, PI), Vector3(-0.58 + (k % 5) * 0.29, 0.725 - bb.position.y * s, -0.15 + (k / 5) * 0.30))
-	_add(id, at, s)
-
-
 func _stand(id: String, t: Transform3D) -> void:
 	var bb := Modeles.item(id).get_aabb()
 	var s := 0.62 / maxf(bb.size.length(), 0.05)
@@ -287,16 +249,6 @@ func _dreamer(r: Interieur) -> void:
 	mi.material_override = m
 
 
-func _process(delta: float) -> void:
-	if _fish.is_empty():
-		return
-	_t += delta
-	for f in _fish:
-		var u: float = f.a + _t * f.w * TAU * 0.5
-		var x: float = cos(u) * WATER.size.x * 0.5 * f.r
-		var way: float = -1.0 if sin(u) > 0.0 else 1.0
-		f.k = lerpf(f.k, way, 1.0 - exp(-delta * 3.0))
-		var y: float = f.y + (0.0 if f.sol else sin(_t * 0.8 + f.a) * 0.05)
-		var n: Node3D = f.n
-		var yaw: float = (1.0 - f.k) * 0.5 * PI
-		n.transform = f.t * Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.UP, sin(_t * 6.0 + f.a) * (0.0 if f.sol else 0.10)), Vector3(x, y, f.z))
+func _process(_delta: float) -> void:
+	if main and main.inside and main.room is SalleMusee:
+		(main.room as SalleMusee).tell_names(main.player.pos2() - Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z))

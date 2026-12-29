@@ -570,63 +570,39 @@
     62
    ],
    [
-    "grand_aquarium",
-    -1.95,
-    -3.75,
-    8
-   ],
-   [
-    "vitrine_papillons",
-    2.05,
-    -2.95,
-    -10
-   ],
-   [
-    "vitrine_papillons",
-    3.85,
+    "socle",
+    -1.75,
     -2.05,
-    -30
+    0
    ],
    [
-    "vitrine_papillons",
+    "socle",
+    -0.6,
+    -2.6,
+    0
+   ],
+   [
+    "socle",
+    0.6,
+    -2.6,
+    0
+   ],
+   [
+    "socle",
+    1.75,
+    -2.05,
+    0
+   ],
+   [
+    "socle",
+    -2.75,
     0.35,
-    -1.35,
-    0
-   ],
-   [
-    "vitrine_papillons",
-    5.35,
-    0.55,
-    -84
-   ],
-   [
-    "socle",
-    -3.65,
-    -1.35,
-    0
-   ],
-   [
-    "socle",
-    -2.15,
-    -1.05,
-    0
-   ],
-   [
-    "socle",
-    -2.85,
-    0.25,
     0
    ],
    [
     "socle",
     2.55,
-    -0.35,
-    0
-   ],
-   [
-    "socle",
-    3.8,
-    0.2,
+    -0.05,
     0
    ],
    [
@@ -637,26 +613,14 @@
    ],
    [
     "socle",
-    -0.75,
-    0.85,
+    -1.35,
+    1.25,
     0
-   ],
-   [
-    "socle",
-    1.05,
-    0.95,
-    0
-   ],
-   [
-    "cordon",
-    -1.9,
-    -2.65,
-    8
    ],
    [
     "baleine",
     0.4,
-    0.1,
+    -0.1,
     14
    ]
   ],
@@ -706,66 +670,33 @@
   ],
   "clients": [
    [
-    -1.2,
-    -2.2,
+    -1.5,
+    0.4,
     190
    ],
    [
-    1.2,
-    -0.2,
+    1.3,
+    0.9,
     200
    ]
   ],
   "actions": [
    [
     "musee",
-    -1.95,
-    -2.55,
+    0.0,
+    -1.75,
     1.5,
-    "Les poissons",
-    "poisson",
+    "Les fossiles",
+    "fossile",
     {
-     "quoi": "poisson"
+     "quoi": "fossile"
     }
    ],
    [
     "musee",
-    2.05,
-    -2.1,
-    1.35,
-    "Les insectes",
-    "insecte",
-    {
-     "quoi": "insecte"
-    }
-   ],
-   [
-    "musee",
-    0.35,
-    -0.5,
+    3.1,
+    0.75,
     1.2,
-    "Les insectes",
-    "insecte",
-    {
-     "quoi": "insecte"
-    }
-   ],
-   [
-    "musee",
-    4.75,
-    0.6,
-    1.0,
-    "Les insectes",
-    "insecte",
-    {
-     "quoi": "insecte"
-    }
-   ],
-   [
-    "musee",
-    -2.85,
-    -0.45,
-    1.35,
     "Les fossiles",
     "fossile",
     {
@@ -779,6 +710,28 @@
    0.6,
    3.0,
    -22
+  ],
+  "galeries": [
+   [
+    -3.75,
+    -2.85,
+    40,
+    "musee_mer",
+    "La galerie des poissons",
+    "poisson",
+    "#4a78d8",
+    "#7fd0ff"
+   ],
+   [
+    3.95,
+    -2.75,
+    -40,
+    "musee_serre",
+    "La serre aux insectes",
+    "insecte",
+    "#4fae7c",
+    "#d6f5c0"
+   ]
   ]
  },
  "cafe": {

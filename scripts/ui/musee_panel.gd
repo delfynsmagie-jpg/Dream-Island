@@ -2,6 +2,8 @@ class_name MuseePanel
 extends LivrePanel
 ## Visite du musée, salle par salle : pièces exposées, places encore vides, dons.
 
+var first := ""                      ## la fiche à montrer en ouvrant
+
 var _count: Label
 
 
@@ -19,6 +21,8 @@ func _build() -> void:
 	_count.mouse_filter = MOUSE_FILTER_IGNORE
 	card.add_child(_count)
 	super()
+	if first != "":
+		choose(first)
 
 
 func refresh() -> void:

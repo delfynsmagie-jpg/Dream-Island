@@ -440,3 +440,7 @@ func _paint() -> void:
 
 func _heart(o: Vector2, z: float, col: Color) -> void:
 	draw_texture_rect(Style.icon("coeur"), Rect2(o - Vector2(z, z) * 0.5, Vector2(z, z)), false, col)
+
+
+func tune() -> String:
+	return "finale" if room == DERNIERE and phase != "fin" else "combat" if phase == "combat" else "grotte"

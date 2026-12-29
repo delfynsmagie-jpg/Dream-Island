@@ -328,3 +328,7 @@ func _paint() -> void:
 	var c := _plate(470.0)
 	_count(Vector2(c.x - 205.0, c.y), "chrono", clock_text(t), Style.LAVANDE)
 	_count(Vector2(c.x + 62.0, c.y), "drapeau", "%d / %d" % [last, (lieu.trace.etapes as Array).size()], Style.CORAIL)
+
+
+func tune() -> String:
+	return "course"

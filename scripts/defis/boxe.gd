@@ -681,3 +681,7 @@ func _short(n: String) -> String:
 
 func quit_text() -> String:
 	return "Le combat s'arrête, et il ne rapporte rien. Tu pourras revenir quand tu veux."
+
+
+func tune() -> String:
+	return "combat" if phase == "combat" else "fete"

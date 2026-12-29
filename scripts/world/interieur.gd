@@ -300,6 +300,31 @@ func _gate() -> void:
 	open_gate(tr, g[3], g[4])
 
 
+func _galleries() -> void:
+	## Les grandes portes du musée : [x, z, angle, où elle mène, ce qu'elle annonce, image, couleur, lueur].
+	for g: Array in plan.get("galeries", []):
+		var tr := Transform3D(Basis(Vector3.UP, deg_to_rad(g[2])), Vector3(g[0], 0, g[1]))
+		var mi := MeshInstance3D.new()
+		mi.mesh = Modeles.mesh("musee", "porte_galerie")
+		mi.material_override = LieuSpecial.neon({"teinte_a": Color(g[6]), "teinte_c": Color(g[7])})
+		mi.transform = tr
+		add_child(mi)
+		var s := Sprite3D.new()
+		s.texture = Style.icon(g[5])
+		s.pixel_size = 0.0036
+		s.modulate = Color("#fff4dd")
+		s.shaded = false
+		s.position = Vector3(0, 3.06, 0.22)
+		mi.add_child(s)
+		for k: float in [-1.0, 0.0, 1.0]:
+			var c := tr * Vector3(1.0 * k, 0, -0.1)
+			walk.add_circle(ORIGIN.x + c.x, ORIGIN.z + c.z, 0.42)
+		var out := tr * Vector3(0, 0, 1.25)
+		var it := Interactable.make("passage", ORIGIN + tr * Vector3(0, 0.9, 0.35), 1.6, g[4], g[5], {"vers": g[3]}, 2)
+		it.stand = _w(Vector2(out.x, out.z))
+		inter.add(it)
+
+
 func open_gate(tr: Transform3D, to: String, text: String) -> void:
 	var mi := _put("portail_ciel", tr, null)
 	mi.add_child(QuaiCiel.veil_of_clouds())
@@ -356,6 +381,7 @@ func _openings() -> void:
 
 func _props() -> void:
 	_gate()
+	_galleries()
 	for p in plan.get("props", []):
 		var o: Dictionary = Db.props.objets[p[0]]
 		var yaw := deg_to_rad(p[3])

@@ -1217,13 +1217,15 @@ func _on_jump() -> void:
 
 func _music_for(h: float) -> String:
 	## L'air du moment : le jeu en cours, le lieu, la fête, puis l'heure, le temps et la saison.
+	if defis.playing() and defis.game and defis.game.tune() != "":
+		return "musique_" + defis.game.tune()
 	if race.running or games.playing() and games.kind == "etoiles":
 		return "musique_course"
 	if games.playing():
 		return "musique_fete"
 	if inside:
 		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
-			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat"}.get(room.lieu, "")
+			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
 		if room is Grotte:
