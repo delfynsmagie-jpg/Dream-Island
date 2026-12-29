@@ -175,7 +175,7 @@
   "genre": "f"
  },
  "minerai": {
-  "nom": "Minerai doré",
+  "nom": "Minerai de cuivre",
   "type": "matiere",
   "valeur": 30,
   "mesh": "minerai",
@@ -1766,5 +1766,74 @@
   "glb": "mer_sac",
   "desc": "Légère, imperméable, et donnée de bon cœur contre un poisson.",
   "genre": "f"
+ },
+ "or": {
+  "nom": "Pépite d'or",
+  "type": "matiere",
+  "valeur": 160,
+  "mesh": "or",
+  "glb": "or",
+  "desc": "Rare, lourde, et contente qu'on l'ait trouvée.",
+  "genre": "f"
+ },
+ "hache_or": {
+  "nom": "Hache dorée",
+  "type": "outil",
+  "valeur": 400,
+  "mesh": "hache_or",
+  "glb": "or",
+  "desc": "Elle ne s'use jamais. L'arbre, lui, se sent flatté.",
+  "genre": "f",
+  "dore": "hache"
+ },
+ "pioche_or": {
+  "nom": "Pioche dorée",
+  "type": "outil",
+  "valeur": 400,
+  "mesh": "pioche_or",
+  "glb": "or",
+  "desc": "Elle ne s'use jamais. Les cailloux s'écartent sur son passage.",
+  "genre": "f",
+  "dore": "pioche"
+ },
+ "pelle_or": {
+  "nom": "Pelle dorée",
+  "type": "outil",
+  "valeur": 400,
+  "mesh": "pelle_or",
+  "glb": "or",
+  "desc": "Elle ne s'use jamais. Les vers de terre font la queue pour la voir.",
+  "genre": "f",
+  "dore": "pelle"
+ },
+ "canne_or": {
+  "nom": "Canne à pêche dorée",
+  "type": "outil",
+  "valeur": 400,
+  "mesh": "canne_or",
+  "glb": "or",
+  "desc": "Elle ne s'use jamais. Le poisson se dit que ça doit être important.",
+  "genre": "f",
+  "dore": "canne"
+ },
+ "filet_or": {
+  "nom": "Filet doré",
+  "type": "outil",
+  "valeur": 400,
+  "mesh": "filet_or",
+  "glb": "or",
+  "desc": "Il ne s'use jamais. Les papillons y entrent par curiosité.",
+  "genre": "m",
+  "dore": "filet"
+ },
+ "arrosoir_or": {
+  "nom": "Arrosoir doré",
+  "type": "outil",
+  "valeur": 400,
+  "mesh": "arrosoir_or",
+  "glb": "or",
+  "desc": "Il ne s'use jamais. Il pleut chic.",
+  "genre": "m",
+  "dore": "arrosoir"
  }
 }

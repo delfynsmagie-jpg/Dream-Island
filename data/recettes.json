@@ -602,5 +602,61 @@
   "niv": 18,
   "n": 1,
   "lieu": "cuisine"
+ },
+ "hache_or": {
+  "mat": {
+   "or": 8,
+   "bois": 4
+  },
+  "niv": 3,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pioche_or": {
+  "mat": {
+   "or": 10,
+   "bois": 4
+  },
+  "niv": 3,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "pelle_or": {
+  "mat": {
+   "or": 8,
+   "bois": 4
+  },
+  "niv": 3,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "canne_or": {
+  "mat": {
+   "or": 8,
+   "branche": 4,
+   "fibre": 4
+  },
+  "niv": 3,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "filet_or": {
+  "mat": {
+   "or": 8,
+   "branche": 4,
+   "fibre": 6
+  },
+  "niv": 3,
+  "n": 1,
+  "lieu": "etabli"
+ },
+ "arrosoir_or": {
+  "mat": {
+   "or": 6,
+   "argile": 4
+  },
+  "niv": 3,
+  "n": 1,
+  "lieu": "etabli"
  }
 }

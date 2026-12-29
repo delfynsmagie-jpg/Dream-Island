@@ -20,7 +20,7 @@ const SURE_SHORE := ["coquillage_spirale", "coquillage_eventail", "coquillage_sp
 ## grandeur de ce qui pend aux arbres : on le reconnaît de loin, il reprend sa taille en tombant
 const BIG := {"noix_coco": 1.7, "cerise": 2.8, "branche": 2.0, "pomme_de_pin": 2.2, "poussiere_etoile": 2.6}
 const NIGHT := [20.5, 5.0]           ## heures où une poussière d'étoile peut tourner autour d'un arbre
-const ROCK := [["caillou", 46], ["argile", 22], ["minerai", 26], ["cristal", 6]]
+const ROCK := [["caillou", 44], ["argile", 20], ["minerai", 24], ["cristal", 6], ["or", 6]]       ## l'or : une fois sur seize
 const ROCK_HITS := 5                 ## coups utiles par rocher et par jour
 const WOOD_HITS := 4                 ## bûches par arbre et par jour
 const FIBRES := 3                    ## fibres par buisson et par jour
@@ -565,7 +565,12 @@ func mine(it: Interactable, player_pos: Vector3) -> String:
 	Jeu.stat("roches")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%d|%d|%d" % [id, int(Jeu.monde.graine), Clock.tour, n])
-	let_fall(draw(rng, _loot().get("rochers", ROCK)), it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
+	var got := draw(rng, _loot().get("rochers", ROCK))
+	let_fall(got, it.pos + Vector3(0, 0.5, 0), it.pos, player_pos, n, ROCK_HITS)
+	if got == "or":
+		Son.play("songes", -3.0, 1.25)
+		fx.burst("etoile", it.pos + Vector3(0, 0.6, 0), 14)
+		Jeu.stat("pepites")
 	Jeu.gain(1)
 	return ""
 

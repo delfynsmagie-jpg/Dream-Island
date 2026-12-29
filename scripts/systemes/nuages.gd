@@ -565,6 +565,7 @@ func _mine(i: Interactable) -> void:
 		tw.tween_property(c, "rotation:x", 0.0, 0.12)
 		await main._wait(0.30)
 	main.player.avatar.hold_tool("")
+	Jeu.wear("pioche")
 	_take(id)
 	_dim(id)
 	var n := 1 + int(absi(hash("%s|%d" % [id, Clock.tour])) % 3 == 0)

@@ -39,7 +39,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		_w = 0.0
 		return
 	var now := String(rig.anim.assigned_animation)          # même figé pour une photo
-	var keys: Array = GESTES.get(now, {}).get(rig.tool_id, [])
+	var keys: Array = GESTES.get(now, {}).get(rig.tool_id.trim_suffix("_or"), [])
 	if not keys.is_empty():
 		_angle = at(keys, rig.anim.current_animation_position / maxf(rig.anim.current_animation_length, 0.01))
 	elif _w <= 0.0:

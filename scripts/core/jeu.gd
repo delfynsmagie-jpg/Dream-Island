@@ -71,6 +71,7 @@ func right() -> int:
 
 
 signal exploit(genre: String, cle: String, n: int)      ## ce que l'on vient de réussir : chez un ami, son île le retient aussi
+signal tool_worn(tool: String, left: int)         ## un outil classique vient de servir
 
 ## l'île dont on suit l'histoire : la sienne, ou celle de l'ami chez qui l'on joue
 var home: Dictionary:
@@ -137,7 +138,7 @@ static func new_state() -> Dictionary:
 		"version": VERSION, "created": "", "name": "", "look": {}, "started": false,
 		"day": 1, "beat": 0, "real_day": 0, "pos": [], "inside": "",      # day : tours vécus par l'île (voir Clock) ; beat, real_day : ce qui est déjà compté
 		"songes": 0, "eclats": 0, "vu_niveau": 1, "suivi": "",
-		"bag": [], "bag_size": BAG_SIZE, "reserve": {}, "chute": [], "outils": [], "recettes": [], "styles": ["rustique"],
+		"bag": [], "bag_size": BAG_SIZE, "reserve": {}, "chute": [], "outils": [], "usure": {}, "recettes": [], "styles": ["rustique"],
 		"seen_items": [], "flags": {}, "quests": {}, "outfits": [], "saved_looks": [null, null, null, null, null, null],
 		"friends": {}, "talked": {}, "gifts": {}, "habitants": {},
 		"missions": {}, "objectifs": {}, "collection": {}, "musee": {}, "courrier": [], "succes": {}, "records": {}, "effets": {}, "ventre": {"faim": 100.0, "soif": 100.0},
@@ -608,6 +609,9 @@ func add_item(id: String, n := 1, quiet := false) -> int:
 		if not state.outils.has(id):
 			state.outils.append(id)
 			exploit.emit("o", id, 1)
+			if Db.items[id].has("dore"):
+				stat("outils_or")
+		state.usure.erase(Db.items[id].get("dore", id))
 		n = 1
 	elif type == "amelioration":
 		state.bag_size = maxi(int(state.bag_size), int(Db.items[id].sac))
@@ -735,8 +739,36 @@ func discover(id: String, size := 0.0, n := 1) -> bool:
 	return first
 
 
+## ce que dure un outil classique, en gestes réussis. Les outils dorés ne s'usent jamais
+const DUREE := {"hache": 160, "pioche": 200, "pelle": 80, "canne": 70, "filet": 80, "arrosoir": 120}
+
+
+func golden(t: String) -> bool:
+	return state.outils.has(t + "_or")
+
+
+func made(t: String) -> bool:
+	## A-t-on déjà fabriqué cet outil, cassé ou non ? C'est ce que regardent les quêtes.
+	return state.outils.has(t) or golden(t)
+
+
+func tool_left(t: String) -> int:
+	## Les gestes qu'il lui reste ; -1 si rien ne l'use.
+	if not DUREE.has(t) or golden(t) or loose():
+		return -1
+	return maxi(0, int(DUREE[t]) - int(state.usure.get(t, 0)))
+
+
 func has_tool(t: String) -> bool:
-	return state.outils.has(t)
+	return made(t) and tool_left(t) != 0
+
+
+func wear(t: String) -> void:
+	## Un geste de plus. Prévient quand l'outil fatigue, puis quand il casse.
+	if not made(t) or tool_left(t) <= 0:
+		return
+	state.usure[t] = int(state.usure.get(t, 0)) + 1
+	tool_worn.emit(t, tool_left(t))
 
 
 # --- songes, éclats, niveaux --------------------------------------------------------------------

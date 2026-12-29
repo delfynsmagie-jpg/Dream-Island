@@ -110,6 +110,8 @@ static func where(id: String) -> String:
 			return "au pied des rochers, ou sous la terre grattée, à la pelle"
 		"minerai":
 			return "casse des rochers à la pioche" if Jeu.has_tool("pioche") else "fabrique une pioche à l'établi, puis casse des rochers"
+		"or":
+			return "dans les rochers, à la pioche. C'est rare : environ une fois sur seize" if Jeu.has_tool("pioche") else "fabrique une pioche à l'établi, puis casse des rochers. L'or est rare"
 		"cristal":
 			return "il se cache dans les rochers et sous la terre grattée. Il est rare" + (" ; Kaki en vend à l'Atelier" if _has("atelier") else "")
 		"poussiere_etoile":

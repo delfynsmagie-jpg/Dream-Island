@@ -27,7 +27,10 @@ func entries(t: String) -> Array:
 				out.append({})
 		"outils":
 			for id: String in Jeu.state.outils:
-				out.append({"id": id, "tex": Db.icon(id)})
+				if Jeu.golden(id):
+					continue                 # l'outil doré a pris sa place
+				var left := Jeu.tool_left(id)
+				out.append({"id": id, "tex": Db.icon(id), "cap": "Cassé" + ("e" if Db.items[id].genre == "f" else "") if left == 0 else ("%d %%" % ceili(left * 100.0 / float(Jeu.DUREE[id])) if left > 0 else ""), "ombre": left == 0})
 			for id in ["grand_sac", "sac_infini"]:
 				if int(Jeu.state.bag_size) >= int(Db.items[id].sac):
 					out.append({"id": id, "tex": Db.icon(id)})
@@ -84,7 +87,10 @@ func sheet(id: String) -> Dictionary:
 
 func _under(id: String, it: Dictionary) -> String:
 	if it.type == "outil":
-		return "Ne s'use jamais"
+		var left := Jeu.tool_left(id)
+		if left == 0:
+			return "Cassé%s. L'établi sait en refaire %s" % (["e", "une"] if it.genre == "f" else ["", "un"])
+		return "Ne s'use jamais" if left < 0 else "Encore %d fois avant de casser" % left
 	if it.type == "amelioration":
 		return "%d places" % int(it.sac)
 	var t := "Se vend %d piécettes" % int(it.valeur)

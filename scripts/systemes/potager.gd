@@ -584,6 +584,7 @@ func _water(i: Interactable, at: Vector2) -> void:
 			n += 1
 			main.fx.burst("eau", main.world.ground_pos(o.x, o.z) + Vector3(0, 0.35, 0), 2)
 	if n > 0:
+		Jeu.wear("arrosoir")
 		Jeu.stat("arrosages", n)
 		Jeu.gain(1)
 	await main._wait(0.25)

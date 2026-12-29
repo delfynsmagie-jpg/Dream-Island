@@ -76,6 +76,7 @@ func fell(id: String) -> void:
 		Settings.vibrate(35)
 		await main._wait(0.36)
 	av.hold_tool("")
+	Jeu.wear("hache")
 	# la partie change tout de suite : même si l'on quitte pendant la chute, rien ne se perd
 	var at := t.global_position
 	var hung := main.pickups.cargo(id)

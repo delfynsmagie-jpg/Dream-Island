@@ -803,6 +803,7 @@ func _catch() -> void:
 	var old := float(Jeu.state.collection.get(id, {}).get("max", 0.0))
 	var first := Jeu.discover(id, cm)
 	Jeu.stat("poissons")
+	Jeu.wear("canne")
 	if fish.get("kind", "") == "large":
 		Jeu.stat("peche_large")
 	if fish.has("geant"):

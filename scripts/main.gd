@@ -241,6 +241,8 @@ func _build() -> void:
 	apply_quality()
 	Settings.changed.connect(_on_setting)
 	Clock.renewed.connect(_on_renewed)
+	Jeu.tool_worn.connect(_tool_worn)
+	player.avatar.gilded = Jeu.golden
 	Clock.dated.connect(_on_dated)
 	Jeu.item_added.connect(_on_item_added)
 	Jeu.friendship_changed.connect(_on_friendship)
@@ -1813,7 +1815,22 @@ func _use_tool(tool: String, hit: Callable, what := []) -> void:
 	player.avatar.hold_tool("")
 	if msg != "":
 		hud.toast(msg, Style.icon(tool))
+	else:
+		Jeu.wear(tool)
 	_free()
+
+
+func _tool_worn(tool: String, left: int) -> void:
+	## Un outil classique fatigue, puis casse. On le dit à temps : jamais de surprise.
+	var n: String = Db.items[tool].nom.to_lower()
+	var her: bool = Db.items[tool].genre == "f"
+	if left == 0:
+		Son.play("eboulis", -6.0, 1.5)
+		Settings.vibrate(60)
+		player.avatar.set_expression("surpris", 1.8)
+		news.push("%s %s est %s" % ["Ta" if her else "Ton", n, "cassée" if her else "cassé"], Db.icon(tool), [[Style.icon("marteau"), "L'établi sait en refaire %s" % ("une" if her else "un")], [Db.icon("or"), "En or, %s ne s'userait jamais" % ("elle" if her else "il")]], Style.CORAIL)
+	elif left in [10, 3]:
+		hud.toast("%s %s s'use : encore %d fois" % ["Ta" if her else "Ton", n, left], Db.icon(tool))
 
 
 func _rummage(i: Interactable) -> void:

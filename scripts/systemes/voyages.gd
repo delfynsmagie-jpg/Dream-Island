@@ -11,7 +11,7 @@ const ILES := {
 		"arrivee": "Le sable est tout doux. Quelque part, une mouette fait la sieste.",
 		"pierre": "Un Rêveur s'est allongé ici, les pieds dans l'eau.\nIl a dormi si longtemps que le lagon a pris sa forme.\nOn dit qu'il a laissé sa conque tout à l'est, là où les palmiers se penchent pour écouter.",
 		"indice": "Tout à l'est, là où les palmiers se penchent",
-		"butin": {"rivage_n": 26, "rivage": [["coquillage_nacre", 26], ["coquillage_spirale", 20], ["coquillage_eventail", 20], ["etoile_de_mer", 18], ["noix_coco", 10], ["bouteille", 6]], "trouvailles_n": 12, "trouvailles": [["fibre", 40], ["branche", 30], ["argile", 22], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["argile", 34], ["caillou", 26], ["minerai", 24], ["cristal", 16]]},
+		"butin": {"rivage_n": 26, "rivage": [["coquillage_nacre", 26], ["coquillage_spirale", 20], ["coquillage_eventail", 20], ["etoile_de_mer", 18], ["noix_coco", 10], ["bouteille", 6]], "trouvailles_n": 12, "trouvailles": [["fibre", 40], ["branche", 30], ["argile", 22], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["argile", 34], ["caillou", 26], ["minerai", 24], ["cristal", 16], ["or", 9]]},
 	},
 	"givre": {
 		"nom": "L'île de Givre", "saison": "hiver", "secret": "relique_flocon",
@@ -19,7 +19,7 @@ const ILES := {
 		"arrivee": "Les cristaux tintent tout doucement. Le silence a une couleur, ici : le bleu.",
 		"pierre": "Un Rêveur a ri dans l'hiver, et son rire s'est figé.\nDepuis, chaque rocher en garde un éclat.\nLe tout premier flocon attend à l'ouest, au bord de la plage, que quelqu'un le remarque.",
 		"indice": "À l'ouest, au bord de la plage",
-		"butin": {"rivage_n": 12, "rivage": [["bois_flotte", 40], ["coquillage_spirale", 30], ["coquillage_nacre", 20], ["bouteille", 10]], "trouvailles_n": 18, "trouvailles": [["flocon", 56], ["branche", 24], ["caillou", 12], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["cristal", 34], ["minerai", 36], ["caillou", 30]]},
+		"butin": {"rivage_n": 12, "rivage": [["bois_flotte", 40], ["coquillage_spirale", 30], ["coquillage_nacre", 20], ["bouteille", 10]], "trouvailles_n": 18, "trouvailles": [["flocon", 56], ["branche", 24], ["caillou", 12], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["cristal", 34], ["minerai", 36], ["caillou", 30], ["or", 9]]},
 	},
 	"feuilles": {
 		"nom": "L'île des Mille Feuilles", "saison": "automne", "secret": "relique_feuille",
@@ -27,7 +27,7 @@ const ILES := {
 		"arrivee": "Une feuille se pose sur ton épaule. Elle avait l'air de t'attendre.",
 		"pierre": "Le plus vieux des Rêveurs comptait les feuilles pour s'endormir.\nArrivé à mille, il recommençait.\nLa mille et unième brille encore, tout à l'est, prise dans une goutte de miel.",
 		"indice": "Tout à l'est, passé les collines",
-		"butin": {"rivage_n": 10, "rivage": [["bois_flotte", 50], ["coquillage_eventail", 30], ["bouteille", 20]], "trouvailles_n": 18, "trouvailles": [["branche", 34], ["fibre", 26], ["argile", 24], ["poussiere_etoile", 16]], "champignons_n": 16, "rochers": [["minerai", 40], ["caillou", 30], ["argile", 14], ["cristal", 16]]},
+		"butin": {"rivage_n": 10, "rivage": [["bois_flotte", 50], ["coquillage_eventail", 30], ["bouteille", 20]], "trouvailles_n": 18, "trouvailles": [["branche", 34], ["fibre", 26], ["argile", 24], ["poussiere_etoile", 16]], "champignons_n": 16, "rochers": [["minerai", 40], ["caillou", 30], ["argile", 14], ["cristal", 16], ["or", 9]]},
 	},
 }
 

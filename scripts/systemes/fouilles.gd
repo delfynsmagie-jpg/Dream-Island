@@ -330,6 +330,7 @@ func _dig(i: Interactable) -> void:
 			dig_out(int(i.data.n))
 		await main._wait(0.48)
 	pl.avatar.hold_tool("")
+	Jeu.wear("pelle")
 	var n := int(i.data.n)
 	if not Jeu.monde.pris.get_or_add("fouilles", []).has(n):
 		Jeu.monde.pris.fouilles.append(n)

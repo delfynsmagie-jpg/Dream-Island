@@ -35,6 +35,7 @@ var base_brow := Vector4(0.026, 0.0046, 0.0085, 0.0)
 var base_brow_y := 0.262
 
 var tool_id := ""                    ## outil tenu en main
+var gilded := Callable()             ## dit si le joueur possède la version dorée d'un outil
 
 var _tool: MeshInstance3D
 var _action := ""
@@ -147,12 +148,12 @@ const LAME := {"hache": -90.0, "pioche": -90.0, "marteau": -90.0}
 
 static func grip(id: String) -> Basis:
 	## La tenue ordinaire, bras le long du corps. Pendant un geste, c'est « Poignet » qui l'oriente.
-	var h: Array = HOLD.get(id, [70.0, 0.0])
+	var h: Array = HOLD.get(id.trim_suffix("_or"), [70.0, 0.0])
 	return Basis.from_euler(Vector3(deg_to_rad(h[0]), 0.0, deg_to_rad(h[1]))) * edge(id)
 
 
 static func edge(id: String) -> Basis:
-	return Basis(Vector3.UP, deg_to_rad(float(LAME.get(id, 0.0))))
+	return Basis(Vector3.UP, deg_to_rad(float(LAME.get(id.trim_suffix("_or"), 0.0))))
 
 
 func hold_tool(id: String) -> void:
@@ -166,6 +167,8 @@ func hold_tool(id: String) -> void:
 				_tool.visible = false
 			tool_id = id
 			return
+	if gilded.is_valid() and gilded.call(id):
+		id += "_or"
 	tool_id = id
 	if id == "":
 		if _tool:
@@ -183,7 +186,7 @@ func hold_tool(id: String) -> void:
 		var wrist := Poignet.new()
 		wrist.rig = self
 		skeleton.add_child(wrist)
-	_tool.mesh = Modeles.mesh("outils", id)
+	_tool.mesh = Modeles.mesh("or" if id.ends_with("_or") else "outils", id)
 	_tool.basis = grip(id)
 	_tool.position = Vector3(-0.012, -0.045, 0.018)
 	_tool.visible = true

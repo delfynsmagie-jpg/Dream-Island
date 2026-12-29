@@ -273,7 +273,7 @@ static func ok(id: String) -> bool:
 	var w: Dictionary = Jeu.home
 	match id:
 		"hache", "pioche", "canne", "filet", "pelle", "lampe":
-			return Jeu.has_tool(id)
+			return Jeu.made(id)
 		"bois":
 			return _stat("bois") > 0
 		"roche":

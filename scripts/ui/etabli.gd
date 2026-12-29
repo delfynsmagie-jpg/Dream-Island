@@ -49,7 +49,7 @@ func entries(t: String) -> Array:
 		if group(id) != t:
 			continue
 		var it: Dictionary = Db.items[id]
-		if it.type == "outil" and Jeu.has_tool(id) or it.type == "amelioration" and int(Jeu.state.bag_size) >= int(it.sac):
+		if it.type == "outil" and Jeu.has_tool(id) and (Jeu.tool_left(id) < 0 or Jeu.tool_left(id) * 2 > int(Jeu.DUREE[id])) or it.type == "amelioration" and int(Jeu.state.bag_size) >= int(it.sac):
 			continue
 		var known := Jeu.knows(id)
 		var secret: bool = Db.secretes.has(id) and not known
@@ -115,6 +115,12 @@ func sheet(id: String) -> Dictionary:
 	elif it.type == "meuble":
 		var have := Jeu.stored(id)
 		under = "Style %s" % Db.styles[it.style].nom.to_lower() if it.get("style", "") != "" else ("Tu en as %d en réserve" % have if have > 0 else "")
+	elif it.type == "outil" and Jeu.made(id):
+		under = "La tienne est cassée" if Jeu.tool_left(id) == 0 else "La tienne s'use : encore %d fois" % Jeu.tool_left(id)
+		if it.genre != "f":
+			under = under.replace("La tienne", "Le tien").replace("cassée", "cassé")
+	elif it.type == "outil" and it.has("dore"):
+		under = "Ne s'use jamais"
 	elif it.type == "plat":
 		under = "%s, %d min" % [Effets.NOMS[it.effet[0]][0], int(it.effet[1])] if it.has("effet") else "Se vend %d piécettes" % int(it.valeur)
 	elif it.type == "produit":

@@ -2750,6 +2750,50 @@ func t_modeler() -> void:
 	W.root.queue_free()
 
 
+func t_dorures() -> void:
+	## L'or est rare, les outils classiques finissent par casser, les dorés jamais.
+	Jeu.state = Jeu.new_state()
+	Jeu.state.world = Monde.nouveau(7)
+	Jeu.add_item("hache", 1, true)
+	var seen := []
+	var hear := func(t: String, left: int) -> void: seen.append([t, left])
+	Jeu.tool_worn.connect(hear)
+	check("neuve", Jeu.has_tool("hache") and Jeu.tool_left("hache") == Jeu.DUREE.hache)
+	for k in int(Jeu.DUREE.hache) - 1:
+		Jeu.wear("hache")
+	check("encore un coup", Jeu.has_tool("hache") and Jeu.tool_left("hache") == 1)
+	Jeu.wear("hache")
+	Jeu.wear("hache")
+	check("cassee, une seule fois", not Jeu.has_tool("hache") and Jeu.made("hache") and seen.filter(func(e: Array) -> bool: return e[1] == 0).size() == 1)
+	Jeu.add_item("hache", 1, true)
+	check("refaite", Jeu.tool_left("hache") == Jeu.DUREE.hache)
+	Jeu.add_item("hache_or", 1, true)
+	for k in 400:
+		Jeu.wear("hache")
+	check("doree : inusable", Jeu.golden("hache") and Jeu.has_tool("hache") and Jeu.tool_left("hache") == -1 and int(Jeu.state.stats.outils_or) == 1)
+	check("sans outil, rien ne s'use", not Jeu.has_tool("pelle") and Jeu.state.usure.is_empty())
+	Jeu.wear("pelle")
+	check("ni ne casse", Jeu.state.usure.is_empty())
+	Jeu.tool_worn.disconnect(hear)
+	for t: String in Jeu.DUREE:
+		var id := t + "_or"
+		check("%s : fiche, recette, image, modele" % id, Db.items.has(id) and Db.items[id].dore == t and int(Db.recettes[id].mat["or"]) >= 6 and Db.icon(id) != null and Modeles.mesh("or", id) != null and Protocole.OUTILS.has(id))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var n := 0
+	for k in 4000:
+		n += 1 if Pickups.draw(rng, Pickups.ROCK) == "or" else 0
+	check("l'or sort rarement (%.1f %%)" % (n / 40.0), n > 160 and n < 340)
+	for id: String in Voyages.ILES:
+		check("de l'or sur %s" % id, Voyages.ILES[id].butin.rochers.any(func(r: Array) -> bool: return r[0] == "or"))
+	# une vieille partie, sans la page « usure », se charge comme avant
+	var old := Jeu.new_state()
+	old.erase("usure")
+	old.outils = ["pioche"]
+	Jeu.state = old
+	check("une vieille partie se complete", true)
+
+
 func t_formes() -> void:
 	## Les formes toutes prêtes : toujours nettes, dans tous les sens et toutes les tailles, et elles s'annulent.
 	var W := _world()

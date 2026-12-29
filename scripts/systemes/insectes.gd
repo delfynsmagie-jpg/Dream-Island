@@ -436,6 +436,7 @@ func _swing(b: Dictionary) -> void:
 		main.fx.burst("etoile", b.at, 9)
 		var first := Jeu.discover(id)
 		Jeu.stat("insectes")
+		Jeu.wear("filet")
 		Jeu.gain(3 + int(Db.items[id].rarete) * 4 + (10 if first else 0))
 		await main._wait(0.35)
 		main.mode = Main.Mode.CINEMATIQUE

@@ -988,5 +988,32 @@
   "n": 1,
   "songes": 3000,
   "titre": "Légende des terres vivantes"
+ },
+ "or_1": {
+  "nom": "Ça brille !",
+  "desc": "Trouver une première pépite d'or.",
+  "icone": "pioche",
+  "mesure": "stat:pepites",
+  "n": 1,
+  "songes": 100,
+  "titre": ""
+ },
+ "or_2": {
+  "nom": "La main dorée",
+  "desc": "Fabriquer un outil doré.",
+  "icone": "marteau",
+  "mesure": "stat:outils_or",
+  "n": 1,
+  "songes": 400,
+  "titre": ""
+ },
+ "or_3": {
+  "nom": "Tout ce qui brille",
+  "desc": "Fabriquer les six outils dorés.",
+  "icone": "marteau",
+  "mesure": "stat:outils_or",
+  "n": 6,
+  "songes": 2500,
+  "titre": "Main d'or"
  }
 }

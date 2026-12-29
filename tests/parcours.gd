@@ -5,7 +5,7 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "parcours", "arene", "manoir"]
@@ -933,6 +933,72 @@ func tidy_ground() -> void:
 			return
 		await act()
 		await wait(playing, 5.0)
+
+
+func e_dorures() -> void:
+	## Une pioche classique s'use, prévient, puis casse. L'établi en refait une ; en or, elle ne s'use plus jamais.
+	await wait(playing, 6.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(5))
+	Clock.hour = 11.0
+	Jeu.state.outils = ["pioche", "hache"]
+	Jeu.state.usure = {"pioche": int(Jeu.DUREE.pioche) - 2}
+	var rocks: Array = main.nature._inter.values().filter(func(r: Interactable) -> bool: return r.kind == "rocher" and not main.walk.find_path(main.player.pos2(), Vector2(r.pos.x, r.pos.z)).is_empty())
+	rocks.sort_custom(func(x: Interactable, y: Interactable) -> bool: return x.pos.distance_to(main.player.global_position) < y.pos.distance_to(main.player.global_position))
+	var rock: Interactable = rocks[0]
+	Jeu.monde.pris.rochers.erase(rock.data.id)
+	await go_near(Vector2(rock.pos.x, rock.pos.z), 1.1)
+	main.player.stop_path()
+	main.player.face_toward(rock.pos)
+	await wait(func(): return main.current == rock, 3.0)
+	for k in 2:
+		main._act(rock)
+		await wait(func(): return main._busy, 2.0)
+		await wait(playing, 5.0)
+	await check("apres deux coups, la pioche est cassee", Jeu.tool_left("pioche") == 0 and not Jeu.has_tool("pioche") and Jeu.made("pioche"))
+	await pause(0.6)
+	await shot("outil_casse")
+	main._act(rock)
+	await pause(0.5)
+	await check("sans pioche, on ne casse plus rien", not main._busy and int(Jeu.monde.pris.rochers.get(rock.data.id, 0)) == 2)
+	Jeu.state.bag = []
+	for m: Array in [["bois", 12], ["caillou", 8], ["or", 10]]:
+		Jeu.add_item(m[0], m[1], true)
+	main._open_craft("etabli")
+	await pause(0.7)
+	var find := func(id: String) -> Case:
+		var l: Array = main.panel.find_children("*", "Case", true, false).filter(func(x: Case) -> bool: return x.get_meta("id", "") == id)
+		return l[0] if not l.is_empty() else null
+	await check("l'etabli propose de refaire la pioche, et la doree", find.call("pioche") != null and find.call("pioche_or") != null)
+	await press_node(find.call("pioche"))
+	await pause(0.3)
+	await shot("etabli_pioche")
+	await press_text("Fabriquer")
+	await check("elle est comme neuve", await wait(func(): return Jeu.tool_left("pioche") == int(Jeu.DUREE.pioche), 4.0))
+	await pause(0.6)
+	await press_node(find.call("pioche_or"))
+	await pause(0.3)
+	await shot("etabli_pioche_or")
+	await press_text("Fabriquer")
+	await check("la pioche doree est a nous", await wait(func(): return Jeu.golden("pioche"), 4.0) and Jeu.tool_left("pioche") == -1 and Jeu.total("or") == 0)
+	await pause(0.6)
+	await check("l'etabli ne propose plus la simple", find.call("pioche") == null)
+	await shut()
+	await wait(playing, 6.0)
+	main.player.face_toward(rock.pos)
+	await wait(func(): return main.current == rock, 3.0)
+	main._act(rock)
+	await pause(0.30)
+	await shot("coup_dore")
+	await check("on la tient en main", main.player.avatar.tool_id == "pioche_or")
+	await wait(playing, 5.0)
+	await check("et elle ne s'use pas", int(Jeu.state.usure.get("pioche", 0)) == 0)
+	main._open_panel(SacPanel.new())
+	await pause(0.5)
+	(main.panel as LivrePanel).show_tab("outils")
+	await pause(0.5)
+	await shot("sac_outils")
+	main.panel.close()
+	await wait(playing, 5.0)
 
 
 func e_etabli() -> void:
