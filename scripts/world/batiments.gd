@@ -171,7 +171,7 @@ func put(id: String) -> void:
 		if b == "grotte":
 			i.icon = "grotte"
 			i.label = "Entrer dans la grotte"
-		elif not Db.interieurs.has(b) and b != "maison":
+		elif not Db.interieurs.has(b) and b != "maison" and not LieuSpecial.is_one(b):
 			# un immeuble de la ville : on sonne, on n'entre pas chez les gens. L'embarcadère et la tour ont leur propre porte.
 			var way: Array = {"grand_port": ["paquebot", "Embarquer", "ancre"], "grande_tour": ["tour", "Monter tout en haut", "monter"]}.get(b, ["sonnette", "Sonner", "note"])
 			i.kind = way[0]

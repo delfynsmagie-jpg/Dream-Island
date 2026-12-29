@@ -84,7 +84,7 @@ func _draw_top() -> void:
 	var w2 := f.get_string_size(coins, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 	var x := c - (w + w2 + 84.0) * 0.5
 	_top.draw_string(f, Vector2(x, 172), pct, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Style.NUIT)
-	_top.draw_texture_rect(Style.icon("songe"), Rect2(x + w + 34, 139, 42, 42), false, Besoins.OR)
+	_top.draw_texture_rect(Style.icon("etoile" if g.get("points", false) else "songe"), Rect2(x + w + 34, 139, 42, 42), false, Style.LAVANDE if g.get("points", false) else Besoins.OR)
 	_top.draw_string(f, Vector2(x + w + 84, 172), coins, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Style.CORAIL)
 
 

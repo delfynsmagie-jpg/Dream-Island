@@ -2,7 +2,8 @@ class_name LieuSpecial
 extends Interieur
 ## Un lieu à part, derrière un portail ou au bout d'un rayon : il a son ciel, sa lumière et ses règles. Ni maison, ni grotte.
 
-const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage", "quai_ciel": "Le quai du ciel"}
+const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
+	"arene": "L'Arène Boum", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours"}
 
 var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
 var hosts := {}                      ## ceux qui nous accueillent : nom -> HabitantRig
@@ -18,6 +19,12 @@ static func create(where: String) -> LieuSpecial:
 			return GrandeCage.new()
 		"quai_ciel":
 			return QuaiCiel.new()
+		"arene":
+			return LieuArene.new()
+		"manoir":
+			return LieuManoir.new()
+		"parcours":
+			return LieuParcours.new()
 	return PisteEtincelle.new()
 
 

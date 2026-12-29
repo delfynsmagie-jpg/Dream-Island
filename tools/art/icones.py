@@ -782,4 +782,17 @@ def _(k):
 def _(k): k.line((16, 72), (82, 34), w=13); k.erase(); [k.dot(x, y, 3.6) for x, y in ((40, 58.2), (50, 52.4), (60, 46.7), (70, 40.9))]; k.erase(False); k.dot(24, 34, 7).line((30, 34), (30, 14), w=4.5).line((30, 14), (42, 18), w=5)
 
 
+@I("gant")
+def _(k): k.ell(56, 40, 28, 26).rect(36, 40, 47, 26, 9).ell(29, 49, 12, 16, -0.25).rect(39, 73, 42, 17, 6); k.erase(); k.line((39, 40), (39, 57), w=4.5).line((52, 55), (72, 55), w=4); k.erase(False)
+
+
+@I("fantome")
+def _(k):
+    k.dot(50, 40, 29); k.rect(21, 40, 58, 36, 2); [k.dot(x, 77, 9.7) for x in (30.7, 50, 69.3)]; k.erase(); [k.ell(x, 41, 5.5, 8) for x in (39, 61)]; k.ell(50, 60, 6, 7.5); k.erase(False)
+
+
+@I("sauter")
+def _(k): k.rect(8, 66, 30, 22, 7).rect(62, 66, 30, 22, 7); k.ring(50, 56, 27, 8, PI * 1.03, PI * 1.86); k.poly((66, 45), (87, 40), (80, 59), r=4)
+
+
 print(len(os.listdir(OUT)), "icones")

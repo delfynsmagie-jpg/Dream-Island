@@ -19,6 +19,7 @@ const TOUT := {
 	"mille_tiroirs": ["Mille Tiroirs", "meuble", 2.72, 3.33], "paillette": ["Haute couture", "cintre", 2.72, 3.08], "coiffeur": ["Coiffeur", "cheveux", 2.72, 2.98],
 	"casserole": ["Restaurant", "manger", 2.72, 3.13], "octave": ["Musique et jouets", "note", 2.72, 3.03], "verriere": ["Fleuriste", "fleur", 2.72, 3.13],
 	"palais_jeux": ["Palais des Jeux", "jeu", 2.72, 3.23], "voisins": ["Maison des Voisins", "tete", 2.72, 3.03], "grand_port": ["Grand Port", "ancre", 2.90, 3.01],
+	"arene": ["L'Arène", "gant", 2.72, 3.13], "manoir": ["Manoir", "fantome", 2.72, 3.06], "parcours": ["Le Parcours", "sauter", 2.72, 3.13],
 	"etoffes": ["Étoffes du Ciel", "cintre", 2.46, 3.16],
 	"recre": ["Cache-cache", "jeu", 2.16, 1.96],          # le kiosque de la récré, sur la place de Belle-Étoile (voir Recre)
 }

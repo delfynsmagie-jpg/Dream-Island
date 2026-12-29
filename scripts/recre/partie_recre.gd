@@ -10,7 +10,7 @@ const LUNE := Color("#7b6cf0")
 const EQUIPES := ["Les Soleils", "Les Lunes"]
 
 var main: Main
-var recess: Recre
+var recess: Parties
 var kind := ""
 var rank := 0
 var t := 0.0
@@ -31,7 +31,7 @@ var _word_col := Color.WHITE
 var _clock := 0.0
 
 
-func setup(r: Recre, d: Dictionary) -> void:
+func setup(r: Parties, d: Dictionary) -> void:
 	recess = r
 	main = r.main
 	kind = d.k

@@ -5,6 +5,7 @@ extends Node3D
 const LARGE := 0.24                  ## place qu'il prend au sol
 
 var main: Main
+var sol: WalkMap
 var who := ""
 var nom := ""
 var rig: HabitantRig
@@ -26,13 +27,15 @@ var _high := 0.5
 var _stuck := 0.0
 
 
-static func make(m: Main, w: String, p: Vector2, f := Vector2(0, 1)) -> Copain:
+static func make(m: Main, w: String, p: Vector2, f := Vector2(0, 1), home: Node3D = null, ground: WalkMap = null) -> Copain:
+	## home et ground : dans une salle à part, le nœud où le poser et le sol où il marche.
 	var c := Copain.new()
 	c.main = m
+	c.sol = ground if ground else m.walk
 	c.who = w
 	c.nom = Db.habitants[w].nom
 	c.name = "Copain_" + w
-	m.world.add_child(c)
+	(home if home else m.world).add_child(c)
 	c.rig = HabitantRig.new()
 	c.add_child(c.rig)
 	c.rig.build(Db.habitants[w])
@@ -49,7 +52,7 @@ func put(p: Vector2, f := Vector2.ZERO) -> void:
 	rotation.y = atan2(face.x, face.y)
 	speed = 0.0
 	stop()
-	global_position = Vector3(p.x, main.walk.height(p.x, p.y), p.y)
+	global_position = Vector3(p.x, sol.height(p.x, p.y), p.y)
 
 
 func go(p: Vector2) -> bool:
@@ -57,7 +60,7 @@ func go(p: Vector2) -> bool:
 	if goal.distance_to(p) < 0.35 and not arrived():
 		return true
 	goal = p
-	path = main.walk.find_path(at, p)
+	path = sol.find_path(at, p)
 	_k = 0
 	_stuck = 0.0
 	return path.size() > 0
@@ -111,7 +114,7 @@ func steer(dir: Vector2, k: float, delta: float) -> void:
 	stop()
 	var before := at
 	if frozen <= 0.0 and dir.length() > 0.05:
-		at = main.walk.slide(at, dir.normalized() * pace * k * delta, LARGE)
+		at = sol.slide(at, dir.normalized() * pace * k * delta, LARGE)
 		face = dir.normalized()
 	_settle(before, delta)
 
@@ -131,7 +134,7 @@ func _settle(before: Vector2, delta: float) -> void:
 	words_left = maxf(0.0, words_left - delta)
 	var v := at.distance_to(before) / maxf(delta, 0.001)
 	speed = lerpf(speed, minf(v, 6.0), 1.0 - exp(-delta * 14.0))
-	var y := main.walk.height(at.x, at.y)
+	var y := sol.height(at.x, at.y)
 	if _hop >= 0.0:
 		_hop += delta / 0.46
 		if _hop >= 1.0:

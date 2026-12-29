@@ -70,6 +70,7 @@ var fun: Plaisirs
 var band: Groupe                     ## le groupe de musique, sur la Scène des Étoiles
 var jobs: Metiers                    ## les petits métiers de la grande ville
 var recess: Recre                    ## la récré : cache-cache et jeux d'équipe
+var defis: Defis                     ## les trois maisons de défis : arène, manoir, parcours
 var sea: Navigation                 ## le petit bateau, le large et ses îlots
 var welcome: Visiteurs               ## la cabane des visiteurs et leur barque
 var town: Mairie
@@ -287,6 +288,7 @@ func _build_systems() -> void:
 	band = Groupe.new()
 	jobs = Metiers.new()
 	recess = Recre.new()
+	defis = Defis.new()
 	town = Mairie.new()
 	guide = Guide.new()
 	share = Partage.new()
@@ -301,7 +303,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1004,7 +1006,7 @@ func _process(delta: float) -> void:
 		_title_shot()
 		_ease_title(delta)
 		return
-	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing or jobs.step != "" or band.step != "" or recess.step not in ["", "attente"]
+	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing or jobs.step != "" or band.step != "" or recess.step not in ["", "attente"] or defis.step not in ["", "attente"]
 	if news.hold != quiet:
 		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation, du service ou de la partie
 	if not inside:

@@ -208,6 +208,54 @@
    "ville": true,
    "icone": "maison"
   },
+  "arene": {
+   "nom": "L'Arène Boum",
+   "article": "",
+   "chapeau": "casque de mousse",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des gants gros comme des oreillers, un rond de cordes, et zéro bobo. On y boxe en riant.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "gant"
+  },
+  "manoir": {
+   "nom": "Le Manoir des Ombres",
+   "article": "le",
+   "chapeau": "chapeau de sorcier",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Cinq salles, beaucoup d'ombres, et quelqu'un qui n'aime pas qu'on sonne chez lui.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "fantome"
+  },
+  "parcours": {
+   "nom": "Le Grand Parcours",
+   "article": "le",
+   "chapeau": "casquette à hélice",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Des blocs de mousse, des gouffres de mousse, et une cloche tout au bout. Pas en mousse.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "sauter"
+  },
   "grande_tour": {
    "nom": "La Tour du Chapeau",
    "article": "la",

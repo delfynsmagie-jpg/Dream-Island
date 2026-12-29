@@ -325,6 +325,59 @@ def imm_beret():
     ms += coiffe(hat, rx, rz, T(0.10, h + 0.04, 0) @ Rz(-5)); return ms, dict(taille=[rx + 0.12, rz + 0.12], lum=[[-0.95, 1.36, rz + 0.30]], ombre=(rx * 1.1, rz * 1.1, h, 1.3, 0.5))
 
 
+# --------------------------------------------------------------------------- les maisons de defis (voir tools/art/defis.py pour l'interieur)
+def arene():
+    """L'arene Boum : un enorme casque de mousse, et une paire de gants dans chaque vitrine."""
+    rx, rz, h = 2.85, 2.35, 4.7; ms = corps_ville(rx, rz, h, (2.45, 4.6), 41)
+    gant = lambda s: [Sp(0.20, 0.23, 0.10, s * 0.24, 0.66, 0.10, 1, None, 14, 9), Sp(0.085, 0.13, 0.07, s * 0.07, 0.62, 0.13, 1, None, 10, 7), Bo(0.26, 0.15, 0.13, s * 0.25, 0.33, 0.10, 0, WHITE)]
+    for x in (-1.78, 1.78): ms += pose(vitrine(1.05, 1.40, objets=(gant(-1), gant(1))), au_mur(rx, rz, 0.72, x))
+    ms += etages(rx, rz, (2.85,), (-1.60, 1.60), 1.0, seed=91) + store(1.75, 2.32, rz + 0.02, 0.70, 5, 1, 3) + lanterne(-1.05, 1.36, rz + 0.30) + lanterne(1.05, 1.36, rz + 0.30)
+    hat = [dome(rx * 1.00, rz * 1.00, 1.75, 0.16, e=2.5)] + [Tu([(np.sin(a) * rx * 1.02, 0.12, np.cos(a) * rz * 1.02) for a in np.linspace(0, 2 * PI, 41)], 0.30, 3, None, 9)]
+    for s in (-1, 0, 1):                                                    # les boudins, d'avant en arriere
+        hat.append(Tu([(s * rx * 0.46 * (0.55 + 0.45 * np.cos(t)), 0.16 + 1.86 * np.sin(max(t, 0.02) if t < PI else PI) ** 0.86 * (0.92 if s else 1.0), rz * 0.99 * np.cos(t)) for t in np.linspace(0.10, PI - 0.10, 22)], 0.17, 3, None, 8))
+    for s in (-1, 1): hat += [Sp(0.34, 0.62, 0.66, s * rx * 1.03, -0.02, 0.05, 1, None, 18, 11), Sp(0.13, 0.30, 0.34, s * (rx * 1.03 + 0.27), -0.02, 0.05, 3, None, 14, 9)]
+    hat += [St(0.52, 0, 0.78, rz * 1.02 + 0.10, 0, GOLD, 0.10, glow=0.35)]
+    ms += coiffe(hat, rx, rz, T(0, h + 0.05, 0) @ Rz(-2), 0.4, 1.2)
+    return ms, dict(taille=[rx + 0.14, rz + 0.16], lum=[[-1.05, 1.36, rz + 0.30], [1.05, 1.36, rz + 0.30]], ombre=(rx, rz, h, 1.9, 0.6))
+
+
+def manoir():
+    """Le manoir des Ombres : une haute maison grise sous un chapeau de sorcier tout tordu, et des yeux derriere les vitres."""
+    rx, rz, h = 2.70, 2.30, 6.3; ms = corps_ville(rx, rz, h, (2.45, 4.45, 6.2), 43); VIOLET_ = H("#6B4FC0"); ORANGE = H("#FFC46B")
+    for x in (-1.55, 1.55): ms += pose(fen(0.72, 1.20, True, seed=3), au_mur(rx, rz, 0.86, x))
+    ms += etages(rx, rz, (2.80, 4.76), (-1.48, 0, 1.48), 1.08, balcons=((1, 1),), seed=95) + lierre_mur(rx, rz, 5.6, 8, 70) + lierre_mur(rx, rz, 3.6, 5, -66)
+    for y, x in ((3.28, -1.48), (5.22, 1.48), (5.26, 0.0)):                 # quelqu'un regarde
+        M = au_mur(rx, rz, y, x); ms += pose([Sp(0.062, 0.085, 0.030, s * 0.105, 0, 0.075, 0, ORANGE, 10, 7, glow=1.0) for s in (-1, 1)] + [Sp(0.022, 0.050, 0.020, s * 0.105, 0, 0.105, 0, NOIR, 7, 5) for s in (-1, 1)], M)
+    for s in (-1, 1): ms += lanterne(s * 0.98, 1.36, rz + 0.30)
+    HT = 4.0; P = bezier([(0, 0.05, 0), (0.05, 1.5, 0), (0.10, 2.7, 0.0), (0.95, HT + 0.2, 0.1), (1.85, HT - 0.75, 0.25)], 20); R_ = np.interp(np.linspace(0, 1, 20), [0, 0.12, 0.45, 0.72, 0.9, 1.0], [2.30, 1.78, 0.98, 0.46, 0.20, 0.05])
+    cone = z2(sweep(P, R_, 26, color=col(1, None), caps=True), 1); cone.v[:, 2] *= rz / rx
+    hat = [bord(rx * 1.02, rz * 1.02, 0.78, 0.0, 0.15, 0.10, 3, -0.14), cone, ruban(rx * 0.865, rz * 0.865, 0.10, 0.42, 3), Ex(round_poly(0.62, 0.50, 0.06) if False else [(-0.31, -0.25), (0.31, -0.25), (0.31, 0.25), (-0.31, 0.25)], 0.08, 0, 0.32, rz * 0.90, 0, GOLD, 0.02), Ex([(-0.19, -0.14), (0.19, -0.14), (0.19, 0.14), (-0.19, 0.14)], 0.05, 0, 0.32, rz * 0.90 + 0.05, 0, NOIR, 0.01)]
+    hat += [Ex([(-0.28, -0.24), (0.26, -0.20), (0.30, 0.22), (-0.22, 0.27)], 0.03, 0, 0, 0, 3, None, 0.01, M=T(-0.62, 1.52, rz * 0.62) @ Rx(-24) @ Rz(12))] + [Bo(0.03, 0.10, 0.03, x, y, 0, 0, WHITE).transform(T(-0.62, 1.50, rz * 0.62 + 0.03) @ Rx(-24) @ Rz(12)) for x, y in ((-0.25, 0.20), (0.0, 0.22), (0.24, 0.16), (-0.24, -0.28), (0.0, -0.27), (0.24, -0.24))]
+    tip = P[-1]; hat += [Tu([tuple(tip), (tip[0] + 0.04, tip[1] - 0.22, tip[2])], 0.014, 0, GOLD, 5), St(0.24, tip[0] + 0.05, tip[1] - 0.44, tip[2] + 0.02, 0, GOLD, 0.06, glow=0.7)]
+    ms += coiffe(hat, rx, rz, T(0, h + 0.03, 0) @ Rz(2), 0.4, 1.5)
+    return ms, dict(taille=[rx + 0.12, rz + 0.14], lum=[[-0.98, 1.36, rz + 0.30], [0.98, 1.36, rz + 0.30]], ombre=(rx, rz, h, 3.6, 0.06))
+
+
+def parcours():
+    """Le Grand Parcours : une casquette de toutes les couleurs, avec son helice, et des modules de mousse en vitrine."""
+    rx, rz, h = 2.85, 2.35, 4.5; ms = corps_ville(rx, rz, h, (2.45, 4.4), 47)
+    mousse = lambda s: [Bo(0.34, 0.30, 0.16, -0.26, 0.02, 0.09, 1 if s > 0 else 3), Bo(0.34, 0.30, 0.16, 0.10, 0.02, 0.09, 0, H("#FFD166")), Bo(0.34, 0.30, 0.16, -0.08, 0.33, 0.09, 3 if s > 0 else 1), Sp(0.13, 0.13, 0.09, 0.38, 0.16, 0.12, 0, H("#7FD9B4"), 12, 8)]
+    for x in (-1.78, 1.78): ms += pose(vitrine(1.05, 1.40, objets=(mousse(np.sign(x)),)), au_mur(rx, rz, 0.72, x))
+    ms += etages(rx, rz, (2.78,), (-1.60, 0.0, 1.60), 1.0, bacs=((0, 1),), seed=97) + store(1.75, 2.32, rz + 0.02, 0.70, 7, 1, 3) + lanterne(-1.05, 1.36, rz + 0.30)
+    hat = []; n = 8; HD = 1.70
+    for k in range(n):                                                      # huit quartiers, trois couleurs
+        a0, a1 = k * 2 * PI / n, (k + 1) * 2 * PI / n; A = np.linspace(a0, a1, 6); Tt = np.linspace(0, PI / 2, 8); V = [(np.sin(a) * rx * 1.0 * np.cos(t) ** 0.8, 0.10 + HD * np.sin(t) ** 0.86, np.cos(a) * rz * 1.0 * np.cos(t) ** 0.8) for a in A for t in Tt]
+        m = Mesh(np.array(V), grid_faces(6, 8)); m.recompute_normals()
+        if np.mean(np.sum(m.n * m.v, 1)) < 0: m.f = m.f[:, ::-1]; m.n = -m.n
+        zc, cc = [(1, None), (0, H("#FFD166")), (3, None), (0, H("#7FD9B4"))][k % 4]; m.c[:, :3] = col(zc, cc)[:3]; m.mat = "objet"; hat.append(z2(m, zc)); hat.append(Tu([(np.sin(a0) * rx * 1.005 * np.cos(t) ** 0.8, 0.11 + HD * np.sin(t) ** 0.86, np.cos(a0) * rz * 1.005 * np.cos(t) ** 0.8) for t in np.linspace(0, PI / 2 - 0.02, 12)], 0.035, 0, WHITE, 5))
+    hat += [Tu([(np.sin(a) * rx * 1.02, 0.08, np.cos(a) * rz * 1.02) for a in np.linspace(0, 2 * PI, 41)], 0.14, 0, WHITE, 7)]
+    vis = Ex([(np.sin(a) * rx * 0.92, np.cos(a) * 1.35) for a in np.linspace(-PI / 2, PI / 2, 17)], 0.10, 0, 0, 0, 1, None, 0.03, M=T(0, 0.02, rz * 0.80) @ Rx(98)); hat.append(vis)
+    hat += [Cy(0.07, 0.06, 0.52, 0, HD + 0.02, 0, 0, METAL, 9), Sp(0.13, 0.11, 0.13, 0, HD + 0.60, 0, 0, GOLD, 12, 8)]
+    for s, zc in ((1, 1), (-1, 3)): hat.append(Ex([(0.05, -0.06), (0.75, -0.26), (1.30, -0.20), (1.42, 0.0), (1.30, 0.20), (0.75, 0.24), (0.05, 0.06)], 0.05, 0, 0, 0, zc, None, 0.015, M=T(0, HD + 0.60, 0) @ Ry(24 + (0 if s > 0 else 180)) @ Rx(-72)))
+    ms += coiffe(hat, rx, rz, T(0, h + 0.05, 0) @ Rz(3), 0.4, 1.2)
+    return ms, dict(taille=[rx + 0.14, rz + 0.16], lum=[[-1.05, 1.36, rz + 0.30]], ombre=(rx, rz, h, 1.8, 0.4))
+
+
 # --------------------------------------------------------------------------- grande tour
 def grande_tour():
     """Trois hauts-de-forme empiles, quatre cadrans et une etoile au sommet."""
@@ -571,11 +624,11 @@ def fontaine_etoile():
     return ms, dict(taille=[2.95, 2.95], lum=[[0, 1.2, 2.2], [0, 3.6, 0.3]], ouvert=True, ronds=[[0, 0, 2.95]], jets=[[0, 3.05, 0]])
 
 
-LISTE = dict(mille_tiroirs=mille_tiroirs, paillette=paillette, coiffeur=coiffeur, casserole=casserole, octave=octave, verriere=verriere, palais_jeux=palais_jeux, voisins=voisins, imm_melon=imm_melon, imm_canotier=imm_canotier, imm_pointu=imm_pointu, imm_haut=imm_haut, imm_beret=imm_beret, grande_tour=grande_tour, grand_port=grand_port, scene=scene, grande_roue=grande_roue, fontaine_etoile=fontaine_etoile)
+LISTE = dict(mille_tiroirs=mille_tiroirs, paillette=paillette, coiffeur=coiffeur, casserole=casserole, octave=octave, verriere=verriere, palais_jeux=palais_jeux, voisins=voisins, arene=arene, manoir=manoir, parcours=parcours, imm_melon=imm_melon, imm_canotier=imm_canotier, imm_pointu=imm_pointu, imm_haut=imm_haut, imm_beret=imm_beret, grande_tour=grande_tour, grand_port=grand_port, scene=scene, grande_roue=grande_roue, fontaine_etoile=fontaine_etoile)
 IMM = [["#5E73D6", "#FFE9D2", "#F08A7A"], ["#D9584F", "#FFF3DC", "#4FA38B"], ["#4FA38B", "#FBE3E8", "#8F7EE6"], ["#8F7EE6", "#E3F0E2", "#E9A23C"], ["#E9A23C", "#E4EEF8", "#D9709A"], ["#D9709A", "#FFF6E0", "#5FA9C8"], ["#3E8E86", "#F6E4F2", "#E9806E"], ["#B5654A", "#E9F1F4", "#6E5FA8"]]
 COULEURS_VILLE = dict(
     mille_tiroirs=[["#5A4A8E", "#FFF0DC", "#E9806E"]], paillette=[["#E9709F", "#FFF0F4", "#8F7EE6"]], coiffeur=[["#F28CB4", "#E6F3F7", "#5FB6D6"]], casserole=[["#D9584F", "#FFF1D6", "#3E8E86"]], octave=[["#D9584F", "#F3EDF8", "#5E73D6"]],
-    verriere=[["#EBCB86", "#EAF4E2", "#6CB98A"]], palais_jeux=[["#6E5FC8", "#FFF3DE", "#FF8D78"]], voisins=[["#4FA3B8", "#FFF3E0", "#F08A7A"]], imm_melon=IMM, imm_canotier=IMM, imm_pointu=IMM, imm_haut=IMM, imm_beret=IMM,
+    verriere=[["#EBCB86", "#EAF4E2", "#6CB98A"]], palais_jeux=[["#6E5FC8", "#FFF3DE", "#FF8D78"]], voisins=[["#4FA3B8", "#FFF3E0", "#F08A7A"]], arene=[["#D9584F", "#FFF1DC", "#F2B84B"]], manoir=[["#4B3B8C", "#CFC6E6", "#E58A3C"]], parcours=[["#4FA8E0", "#FFF6E0", "#F0705E"]], imm_melon=IMM, imm_canotier=IMM, imm_pointu=IMM, imm_haut=IMM, imm_beret=IMM,
     grande_tour=[["#3F4C8C", "#FFF3DE", "#E9A23C"]], grand_port=[["#FBFBFF", "#E4F0F8", "#3F5E9E"], ["#FBFBFF", "#FFF0DA", "#C9485B"]], scene=[["#6E5FA8", "#FFE9C4", "#F08A7A"]], grande_roue=[["#F08A7A", "#FFF3DE", "#6CC9AD"]], fontaine_etoile=[["#FFFFFF", "#FFFFFF", "#FFFFFF"]])
 
 

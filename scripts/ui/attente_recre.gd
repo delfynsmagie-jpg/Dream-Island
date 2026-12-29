@@ -47,10 +47,10 @@ func _ready() -> void:
 func show_room(room: Dictionary, mine: bool, names: Array) -> void:
 	if not is_node_ready():
 		await ready
-	_name.text = "%s, %s" % [Recre.JEUX[room.g].nom, String(Recre.DUR[room.r]).to_lower()]
+	_name.text = String(room.titre) if room.has("titre") else "%s, %s" % [Recre.JEUX[room.g].nom, String(Recre.DUR[room.r]).to_lower()]
 	_go.visible = mine
 	if mine:
-		_who.text = "On attend les autres au kiosque. Tu peux partir quand tu veux : des habitants complètent l'équipe." if names.size() < 2 else "Avec toi : %s" % ", ".join(names.slice(1))
+		_who.text = String(room.get("attend", "On attend les autres au kiosque. Tu peux partir quand tu veux : des habitants complètent l'équipe.")) if names.size() < 2 else "Avec toi : %s" % ", ".join(names.slice(1))
 	else:
 		_who.text = "Tu es inscrit ! %s donne le départ." % (names[0] if names.size() > 0 else "")
 

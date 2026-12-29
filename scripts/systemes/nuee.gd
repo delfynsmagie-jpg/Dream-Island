@@ -30,13 +30,14 @@ const VAGUES := [
 	[152.0, "Dernière vague", {"goutte": 7, "chauve": 4, "piquante": 2}],
 	[166.0, "Tout ce qui reste !", {"goutte": 9, "chauve": 3}],
 ]
+const LOURDS := ["dodue", "roi", "baron"]
 const FOULE := 20                    ## jamais plus d'ombres à la fois : l'image reste fluide
 const COEURS := 5
 const PORTEE := 9.5
 const CADENCE := 0.26
 
 var main: Main
-var place: GrandeCage
+var place: LieuSpecial
 var running := false
 var time := 0.0
 var points := 0
@@ -67,7 +68,7 @@ var _wand: MeshInstance3D
 var _rng := RandomNumberGenerator.new()
 
 
-func setup(m: Main, p: GrandeCage) -> void:
+func setup(m: Main, p: LieuSpecial) -> void:
 	main = m
 	place = p
 	_rng.randomize()
@@ -106,6 +107,47 @@ func left() -> float:
 
 func me() -> Vector2:
 	return main.player.pos2() - Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+
+
+# --- ce qu'un autre lieu change (voir OmbresManoir) -----------------------------------------------------------------------------
+
+func hold_in(p: Vector2, r: float) -> Vector2:
+	## Ramène un point dans le terrain.
+	return p.limit_length(GrandeCage.RAYON - r)
+
+
+func outside(p: Vector2, more: float) -> bool:
+	return p.length() > GrandeCage.RAYON + more
+
+
+func spot() -> Vector2:
+	## Où une ombre peut sortir du sol : loin de nous.
+	var at := Vector2.ZERO
+	for k in 12:
+		at = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(6.0, GrandeCage.RAYON - 1.2)
+		if at.distance_to(me()) > 4.6 and at.distance_to(Vector2(GrandeCage.MACHINE.x, GrandeCage.MACHINE.z)) > 2.4:
+			break
+	return at
+
+
+func prey(_p: Vector2) -> Vector2:
+	## Celui que cette ombre poursuit.
+	return me()
+
+
+func shock(p: Vector2, reach: float) -> void:
+	## Le sol tremble autour de ce point.
+	if me().distance_to(p) < reach:
+		_wound(p)
+
+
+func other(_f: Dictionary, _way: Vector2, _d: float, _v: float) -> void:
+	## Une ombre d'un genre nouveau : elle dit où elle va dans f.to.
+	pass
+
+
+func kinds() -> Dictionary:
+	return SORTES
 
 
 func aloft() -> bool:
@@ -259,7 +301,7 @@ func _spawns(h: float) -> void:
 		var at := time
 		for kind: String in w[2]:
 			var n := int(w[2][kind])
-			if kind not in ["dodue", "roi"]:
+			if kind not in LOURDS:
 				n = roundi(n * (1.0 + 0.35 * hard))
 			for k in n:
 				_queue.append([at, kind])
@@ -280,12 +322,9 @@ func _alive() -> int:
 
 
 func _spawn(kind: String, at := Vector2.INF) -> Dictionary:
-	var s: Dictionary = SORTES[kind]
+	var s: Dictionary = kinds()[kind]
 	if at == Vector2.INF:
-		for k in 12:
-			at = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(6.0, GrandeCage.RAYON - 1.2)
-			if at.distance_to(me()) > 4.6 and at.distance_to(Vector2(GrandeCage.MACHINE.x, GrandeCage.MACHINE.z)) > 2.4:
-				break
+		at = spot()
 	var kept: Array = _asleep.get_or_add(kind, [])
 	var g: Dictionary = kept.pop_back() if not kept.is_empty() else _build(kind, s)
 	g.skin.set_shader_parameter("efface", 1.0)
@@ -310,7 +349,7 @@ func _build(kind: String, s: Dictionary) -> Dictionary:
 	var node := Node3D.new()
 	add_child(node)
 	var body := MeshInstance3D.new()
-	body.mesh = Modeles.mesh("cage", s.mesh)
+	body.mesh = Modeles.mesh(s.get("file", "cage"), s.mesh)
 	node.add_child(body)
 	var skin := ShaderMaterial.new()
 	skin.shader = preload("res://shaders/ombre.gdshader")
@@ -350,7 +389,7 @@ func _live(f: Dictionary, h: float) -> void:
 	f.skin.set_shader_parameter("touche", f.flash)
 	f.ph += h
 	f.t -= h
-	var to := me() - (f.p as Vector2)
+	var to := prey(f.p) - (f.p as Vector2)
 	var d := to.length()
 	var way := to / maxf(d, 0.01)
 	var v := float(f.s.v) * (1.0 + 0.22 * hard)
@@ -422,12 +461,16 @@ func _live(f: Dictionary, h: float) -> void:
 				if f.step == "leve":
 					y = 0.35 * sin(clampf(1.0 - f.t / 0.85, 0.0, 1.0) * PI * 0.62)
 					sq = Vector3(0.94, 1.08, 0.94)
+			_:
+				other(f, way, d, v)
+				want = f.to
+				y = 0.10 + 0.07 * sin(f.ph * 2.3)
 	f.v = f.v.lerp(want, 1.0 - exp(-h * (4.0 if f.step != "fonce" else 14.0)))
 	f.kick = f.kick.lerp(Vector2.ZERO, 1.0 - exp(-h * 6.0))
-	f.p += (f.v + f.kick / (1.0 if f.kind not in ["dodue", "roi"] else 5.0)) * h
-	var lim := GrandeCage.RAYON - float(f.s.r) * 0.8
-	if f.p.length() > lim:
-		f.p = f.p.normalized() * lim
+	f.p += (f.v + f.kick / (1.0 if f.kind not in LOURDS else 5.0)) * h
+	var kept := hold_in(f.p, float(f.s.r) * 0.8)
+	if not kept.is_equal_approx(f.p):
+		f.p = kept
 		if f.step == "fonce":
 			f.t = minf(f.t, 0.05)
 	f.y = lerpf(f.y, y, 1.0 - exp(-h * 14.0))
@@ -444,7 +487,7 @@ func _live(f: Dictionary, h: float) -> void:
 	for k in f.wings.size():
 		f.wings[k].rotation.z = sin(f.ph * 15.0) * 0.65 * (1.0 if k == 0 else 1.0)
 	# le contact
-	if grow >= 1.0 and running and d < float(f.s.r) + 0.24 and (f.kind != "chauve" or f.y < 0.75):
+	if grow >= 1.0 and running and me().distance_to(f.p) < float(f.s.r) + 0.24 and (f.kind != "chauve" or f.y < 0.75):
 		_wound(f.p, f.kind == "chauve")
 
 
@@ -458,8 +501,7 @@ func _heavy(f: Dictionary, way: Vector2, d: float, v: float) -> void:
 				Son.play("eboulis" if ResourceLoader.exists("res://assets/audio/eboulis.ogg") else "chute", -4.0, 0.8)
 				Settings.vibrate(25)
 				main.fx.burst("poussiere", Interieur.ORIGIN + Vector3(f.p.x, 0.2, f.p.y), 16)
-				if d < reach + 0.1:
-					_wound(f.p)
+				shock(f.p, reach + 0.1)
 				f.step = "repos"
 				f.t = 1.2
 		"repos":
@@ -486,7 +528,7 @@ func _heavy(f: Dictionary, way: Vector2, d: float, v: float) -> void:
 					if f.n % 3 == 0 and _alive() < 14:
 						Son.play("ombre_grogne", -3.0, 0.75)
 						for k in 3:
-							_spawn("goutte", (f.p as Vector2 + Vector2.from_angle(f.ph + k * TAU / 3.0) * 2.0).limit_length(GrandeCage.RAYON - 1.0))
+							_spawn("goutte", hold_in(f.p as Vector2 + Vector2.from_angle(f.ph + k * TAU / 3.0) * 2.0, 1.0))
 						f.t = 2.4
 					else:
 						f.step = "vise"
@@ -510,8 +552,8 @@ func _apart(h: float) -> void:
 			var l := d.length()
 			if l < need and l > 0.001:
 				var push := d / l * (need - l) * minf(1.0, h * 9.0)
-				var ka := 0.5 if a.kind not in ["dodue", "roi"] else 0.08
-				var kb := 0.5 if b.kind not in ["dodue", "roi"] else 0.08
+				var ka := 0.5 if a.kind not in LOURDS else 0.08
+				var kb := 0.5 if b.kind not in LOURDS else 0.08
 				a.p -= push * ka
 				b.p += push * kb
 
@@ -534,11 +576,11 @@ func _hit(f: Dictionary, n: int) -> void:
 	if charge < 1.0:
 		charge = minf(1.0, charge + (1.0 / 16.0 if f.kind != "roi" else 1.0))
 	var at := Interieur.ORIGIN + Vector3(f.p.x, float(f.y) + float(f.s.h), f.p.y)
-	main.fx.burst("etoile", at, 9 if f.kind not in ["dodue", "roi"] else 26)
-	Son.play("ombre_eclate", -5.0, _rng.randf_range(0.92, 1.12) if f.kind not in ["dodue", "roi"] else 0.7)
+	main.fx.burst("etoile", at, 9 if f.kind not in LOURDS else 26)
+	Son.play("ombre_eclate", -5.0, _rng.randf_range(0.92, 1.12) if f.kind not in LOURDS else 0.7)
 	scored.emit(pts, at)
 	Settings.vibrate(8)
-	if hearts < COEURS and (_rng.randf() < 0.07 or f.kind in ["dodue", "roi"]):
+	if hearts < COEURS and (_rng.randf() < 0.07 or f.kind in LOURDS):
 		_drop_heart(f.p)
 
 
@@ -589,7 +631,7 @@ func _fly(h: float) -> void:
 		s.left -= 15.0 * h
 		s.node.position = s.p
 		s.node.rotation += Vector3(0, 11.0, 5.0) * h
-		var gone: bool = s.left <= 0.0 or Vector2(s.p.x, s.p.z).length() > GrandeCage.RAYON + 0.6 or s.p.y < 0.05
+		var gone: bool = s.left <= 0.0 or outside(Vector2(s.p.x, s.p.z), 0.6) or s.p.y < 0.05
 		for f in foes:
 			if gone or f.dead or f.born < 0.55:
 				continue
@@ -613,7 +655,7 @@ func _fly(h: float) -> void:
 		if p.distance_to(me()) < 0.42 and not aloft():
 			_wound(p - Vector2(b.d.x, b.d.z), true)
 			b.left = 0.0
-		if b.left <= 0.0 or p.length() > GrandeCage.RAYON + 0.4:
+		if b.left <= 0.0 or outside(p, 0.4):
 			b.on = false
 			b.node.visible = false
 

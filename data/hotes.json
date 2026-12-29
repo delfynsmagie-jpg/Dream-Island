@@ -347,5 +347,274 @@
    }
   },
   "saisons": {}
+ },
+ "edredon": {
+  "nom": "Édredon",
+  "metier": "arbitre de l'arène Boum",
+  "couleur": "#4F8FE0",
+  "modele": "res://assets/models/honore.glb",
+  "echelle": 1.08,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.25
+   ],
+   "oeil_taille": [
+    0.0325,
+    0.04
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.025,
+    0.009,
+    0.011,
+    0.0
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.118,
+    0.032
+   ],
+   "bouche_style": 1,
+   "sourire": 1.2,
+   "joues": 0.5,
+   "paupiere": 0.95,
+   "iris": "#E0574E",
+   "cil": "#22304f",
+   "sourcil": "#4F72B0",
+   "bouche": "#4a3a5e",
+   "joue": "#f0907a",
+   "texture": "res://assets/textures/habitants/edredon_visage.png",
+   "dos": "#A9C6EE",
+   "sombre": "#6A8FCB"
+  },
+  "ciel_couleurs": [
+   "#FFE08A",
+   "#FF9E7A",
+   "#E0574E",
+   "#4F8FE0"
+  ],
+  "voix": {
+   "hauteur": 0.72,
+   "variation": 0.18
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#FF9E7A",
+    "b": "#FF9E7A",
+    "c": "#FFE08A"
+   },
+   "collier_ete": {
+    "a": "#FFE08A",
+    "b": "#FF9E7A",
+    "c": "#FFFFFF",
+    "d": "#E0574E"
+   },
+   "haut": {
+    "a": "#FFFFFF",
+    "b": "#3B3A52",
+    "c": "#E0574E",
+    "p": "rayures",
+    "pc": "#3B3A52",
+    "scale": 5
+   },
+   "bas": {
+    "a": "#3B3A52",
+    "b": "#E0574E",
+    "c": "#FFFFFF"
+   }
+  },
+  "saisons": {}
+ },
+ "chandelle": {
+  "nom": "Dame Chandelle",
+  "metier": "gouvernante du manoir des Ombres",
+  "couleur": "#8F6BD8",
+  "modele": "res://assets/models/grisou.glb",
+  "echelle": 1.02,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.046
+   ],
+   "oeil_forme": [
+    2.4,
+    0.46
+   ],
+   "oeil_incline": 0.16,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 1.0,
+   "joues": 0.5,
+   "paupiere": 0.82,
+   "iris": "#F2A03C",
+   "cil": "#241b45",
+   "sourcil": "#3F326E",
+   "bouche": "#6b3b4c",
+   "joue": "#f0a0c0",
+   "texture": "res://assets/textures/habitants/chandelle_visage.png",
+   "dos": "#8E7CC4",
+   "sombre": "#54448C"
+  },
+  "ciel_couleurs": [
+   "#FFC46B",
+   "#E58A3C",
+   "#8F6BD8",
+   "#3A2F6E"
+  ],
+  "voix": {
+   "hauteur": 1.08,
+   "variation": 0.3
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#E58A3C",
+    "b": "#E58A3C",
+    "c": "#FFC46B"
+   },
+   "collier_ete": {
+    "a": "#FFC46B",
+    "b": "#E58A3C",
+    "c": "#FFFFFF",
+    "d": "#8F6BD8"
+   },
+   "haut": {
+    "a": "#3A2F5E",
+    "b": "#FFFFFF",
+    "c": "#E58A3C",
+    "p": "rayures",
+    "pc": "#54448C",
+    "scale": 9
+   },
+   "bas": {
+    "a": "#3A2F5E",
+    "b": "#E58A3C",
+    "c": "#FFFFFF"
+   }
+  },
+  "saisons": {}
+ },
+ "ressort": {
+  "nom": "Ressort",
+  "metier": "entraîne tout ce qui saute",
+  "couleur": "#F08A3C",
+  "modele": "res://assets/models/clapotine.glb",
+  "echelle": 1.04,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.112,
+    0.372
+   ],
+   "oeil_taille": [
+    0.04,
+    0.044
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.016,
+    0.004,
+    0.005,
+    0.0
+   ],
+   "sourcils_pos": [
+    0.112,
+    0.442
+   ],
+   "bouche_pos": [
+    0,
+    0.176,
+    0.062
+   ],
+   "bouche_style": 1,
+   "sourire": 1.4,
+   "joues": 0.62,
+   "paupiere": 0.95,
+   "iris": "#4FA8E0",
+   "cil": "#5a3418",
+   "sourcil": "#D9762E",
+   "bouche": "#8a4a2f",
+   "joue": "#ff9a86",
+   "texture": "res://assets/textures/habitants/ressort_visage.png",
+   "dos": "#FFC25C",
+   "sombre": "#E58A3C"
+  },
+  "ciel_couleurs": [
+   "#FFF3C4",
+   "#FFD166",
+   "#F08A3C",
+   "#4FA8E0"
+  ],
+  "voix": {
+   "hauteur": 1.42,
+   "variation": 0.36
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#FFD166",
+    "b": "#FFD166",
+    "c": "#FFF3C4"
+   },
+   "collier_ete": {
+    "a": "#FFF3C4",
+    "b": "#FFD166",
+    "c": "#FFFFFF",
+    "d": "#F08A3C"
+   },
+   "haut": {
+    "a": "#4FA8E0",
+    "b": "#FFFFFF",
+    "c": "#F0705E",
+    "p": "rayures",
+    "pc": "#FFFFFF",
+    "scale": 6
+   },
+   "bas": {
+    "a": "#F0705E",
+    "b": "#FFFFFF",
+    "c": "#4FA8E0"
+   },
+   "chaussures": {
+    "a": "#FFFFFF",
+    "b": "#F0705E",
+    "c": "#4FA8E0"
+   }
+  },
+  "saisons": {}
  }
 }

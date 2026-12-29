@@ -1,5 +1,5 @@
 class_name Recre
-extends Systeme
+extends Parties
 ## La récré de Belle-Étoile : un kiosque coiffé d'une casquette, sur la place, où l'on choisit un jeu.
 ## Cache-cache dans le parc (chercher ou se cacher), bataille des couleurs et fanions sur la place. Des habitants complètent toujours les équipes.
 ## À plusieurs, l'un ouvre la partie, les autres le rejoignent au kiosque. Celui qui l'ouvre la mène ; la ville passe ses messages.
@@ -57,10 +57,6 @@ static func total() -> int:
 
 static func open_to_me() -> bool:
 	return Jeu.open("recre") or Jeu.loose()
-
-
-func me() -> int:
-	return main.share.me if main.share.role != "" else 1
 
 
 func playing() -> bool:
@@ -183,13 +179,6 @@ func open() -> void:
 			_open_room(pick.g, pick.r, pick.c)
 		"rejoindre":
 			_join()
-
-
-func players(n: int) -> Array:
-	## Des habitants pour compléter la partie. Ceux qui tiennent un magasin y restent.
-	var l: Array = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
-	l.shuffle()
-	return l.slice(0, n)
 
 
 # --- attendre ses amis -----------------------------------------------------------------------------------------------------------------------
@@ -569,6 +558,9 @@ func tell(d: Dictionary) -> void:
 
 func hears(from: int, d: Dictionary) -> void:
 	## Un mot d'un autre joueur de la ville. Rien n'est cru sur parole : chaque nombre est borné, chaque nom vérifié.
+	if d.has("m"):
+		main.defis.hears(from, d)        # cela concerne les maisons de défis
+		return
 	if not main.share.friends.has(from) or not Jeu.in_town():
 		return
 	match Protocole.text(d.get("e"), 12):
@@ -660,10 +652,12 @@ func _gone(id: int) -> void:
 func drop(id: int) -> void:
 	## Ce joueur a quitté la ville.
 	_gone(id)
+	main.defis.drop(id)
 
 
 func leave() -> void:
 	## Plus de liaison.
+	main.defis.leave()
 	_offer = {}
 	_said_offer = {}
 	_drop_invite()

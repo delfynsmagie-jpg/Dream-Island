@@ -6947,3 +6947,93 @@ func e_mer() -> void:
 func _nuts() -> int:
 	## Noix de coco par terre, autour du joueur.
 	return main.inter._cells.values().reduce(func(n: int, c: Array) -> int: return n + c.filter(func(i: Interactable) -> bool: return i.enabled and i.kind == "objet" and String(i.data.get("id", "")) == "noix_coco" and Vector2(i.pos.x, i.pos.z).distance_to(main.player.pos2()) < 12.0).size(), 0)
+
+
+func _defi_robot(g: CourseMousse) -> Callable:
+	## Un coureur prudent : il vise le bloc suivant, attend son tour et saute au bord.
+	return func() -> Array:
+		var sol: SolMousse = g.lieu.sol
+		var p := g.rel()
+		if g.ground < 0:
+			var n := _next_bloc(g, p)
+			var c := Vector2(sol.blocs[n].p.x + sol.blocs[n].d.x, sol.blocs[n].p.z)
+			return [Vector2(clampf((c.x - p.x) * 1.6, -1, 1), -1.0).limit_length(1.0), false]
+		var b: Dictionary = sol.blocs[g.ground]
+		var edge: float = b.p.z - b.h.z
+		var n := mini(g.ground + 1, sol.blocs.size() - 1)
+		var t: Dictionary = sol.blocs[n]
+		var tx: float = t.p.x + t.d.x
+		var gap: float = edge - (t.p.z + t.h.z)
+		var dir := Vector2(clampf((tx - p.x) * 1.4, -1, 1) * clampf(1.0 - (p.y - edge) / 4.0, 0.25, 1.0), -1.0)
+		if b.get("rond", false) or b.g == "poutre" or b.g == "tapis":
+			dir.x = clampf(-p.x * 2.0, -1, 1) if b.g == "poutre" else dir.x
+		for o: Dictionary in g.lieu.trace.objets:
+			if o.k == "pendule" and o.p.z < p.y and p.y - o.p.z < 1.9 and p.y - o.p.z > 0.9 and (absf(LieuParcours.swing(o, g.lieu.t + 0.35)) < 0.42 or absf(LieuParcours.swing(o, g.lieu.t + 0.6)) < 0.42):
+				return [Vector2(clampf(-p.x * 2.0, -1, 1), 0.0), false]
+			if o.k == "boule":
+				var c := LieuParcours.ball(o, g.lieu.t)
+				if c.z < p.y and p.y - c.z < 2.0 and absf(c.x - p.x) < 0.95:
+					return [Vector2(0, -0.5), true]
+				if absf(p.y - o.p.z) < float(o.l) and p.y > o.p.z:
+					dir.x = clampf((0.0 - p.x) * 1.5, -1, 1)
+			if o.k == "bras":
+				var q := p - Vector2(o.p.x, o.p.z)
+				if q.length() < 3.7:
+					# il contourne le moyeu et saute quand le bras arrive
+					var way := Vector2(signf(q.x) if absf(q.x) > 0.1 else 1.0, 0)
+					dir = Vector2(way.x * clampf(1.6 - absf(q.x), -1, 1), -1.0)
+					for k in int(o.n):
+						for ahead: float in [0.12, 0.22]:
+							var a := (g.lieu.t + ahead) * float(o.v) + float(o.ph) + k * PI / int(o.n)
+							if absf(q.dot(Vector2(-sin(a), -cos(a)))) < 0.55 + 0.25 * absf(float(o.v)):
+								return [dir.limit_length(1.0), true]
+		if t.has("va") and absf(tx - p.x) > 0.8 and p.y - edge < 0.75:
+			return [Vector2(clampf((clampf(tx, b.p.x + b.d.x - b.h.x + 0.3, b.p.x + b.d.x + b.h.x - 0.3) - p.x) * 2.0, -1, 1), 0.0), false]
+		var leap: bool = p.y - edge < 0.24 and (gap > 0.05 or float(t.p.y) > g.y + 0.3)
+		return [dir.limit_length(1.0), leap]
+
+
+func _next_bloc(g: CourseMousse, p: Vector2) -> int:
+	var sol: SolMousse = g.lieu.sol
+	for k in sol.blocs.size():
+		if sol.blocs[k].p.z - sol.blocs[k].h.z < p.y - 0.15 and sol.blocs[k].p.z - sol.blocs[k].h.z * 0.2 < p.y:
+			return k
+	return sol.blocs.size() - 1
+
+
+func e_parcours() -> void:
+	## Les trois tracés du Grand Parcours : un robot y arrive, on tombe sans rien perdre, et la cloche paie.
+	await wait(playing, 8.0)
+	if not Jeu.in_town():
+		await _to_town()
+	main._go_in("parcours")
+	await wait(func(): return main.inside and main.room is LieuParcours and playing(), 10.0)
+	await pause(0.8)
+	await shot("parcours_accueil")
+	var had := Jeu.coins()
+	for k in 3:
+		main.defis.begin("parcours", k)
+		await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+		var g := main.defis.game as CourseMousse
+		if not await check("le parcours %d demarre" % k, g != null):
+			return
+		if k == 0:
+			await pause(0.5)
+			await shot("parcours_depart")
+		g.robot = _defi_robot(g)
+		var last := -1
+		while is_instance_valid(g) and g.running and g.t < 240.0:
+			await pause(0.5)
+			if is_instance_valid(g) and g.ground >= 0 and g.ground != last and g.ground % 4 == 1:
+				last = g.ground
+				await shot("parcours_%d_%02d" % [k, last])
+		await check("le robot arrive au bout du parcours %d (%.0f s, %d chutes)" % [k, g.t if is_instance_valid(g) else -1.0, g.falls if is_instance_valid(g) else -1], not is_instance_valid(g) or g.finished)
+		await wait(func(): return main.panel is ConcertPanel, 8.0)
+		await pause(1.6)
+		await shot("parcours_resultat_%d" % k)
+		await check("un temps est garde", CourseMousse.best(k) > 0.0)
+		await press_text("Terminer")
+		await wait(playing, 8.0)
+		await pause(0.3)
+	await check("la cloche a paye (%d piecettes)" % (Jeu.coins() - had), Jeu.coins() - had > 250)
+	await check("on est revenu a l'accueil", main.inside and main.room is LieuParcours and main.player.pos2().distance_to(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)) < 8.0)

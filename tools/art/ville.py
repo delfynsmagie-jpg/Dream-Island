@@ -263,8 +263,8 @@ def batiments():
     A, Bz, C = 34.4, 9.7, -16.2; l = [
         ("voisins", -11.0, A, 0), ("imm_melon", -18.3, A, 4), ("imm_canotier", -25.2, A, 0), ("casserole", -38.6, A, 0), ("imm_beret", -46.0, A, 5),
         ("mille_tiroirs", 11.7, A, 0), ("imm_pointu", 19.2, A, 2), ("imm_haut", 25.5, A, 3), ("imm_canotier", 38.4, A, 6), ("imm_beret", 45.7, A, 1),
-        ("paillette", -18.0, Bz, 0), ("imm_haut", -25.0, Bz, 5), ("verriere", -38.6, Bz, 0), ("imm_pointu", -45.9, Bz, 7), ("coiffeur", 18.0, Bz, 0), ("imm_canotier", 25.0, Bz, 3), ("octave", 38.4, Bz, 0), ("imm_melon", 45.7, Bz, 6),
-        ("imm_canotier", -18.0, C, 2), ("imm_pointu", -25.0, C, 6), ("imm_beret", -38.5, C, 0), ("imm_melon", -45.9, C, 1), ("imm_beret", 18.0, C, 4), ("imm_haut", 25.0, C, 1), ("palais_jeux", 38.6, C, 0), ("imm_pointu", 46.2, C, 5),
+        ("paillette", -18.0, Bz, 0), ("parcours", -25.0, Bz, 0), ("verriere", -38.6, Bz, 0), ("imm_pointu", -45.9, Bz, 7), ("coiffeur", 18.0, Bz, 0), ("arene", 25.0, Bz, 0), ("octave", 38.4, Bz, 0), ("imm_melon", 45.7, Bz, 6),
+        ("imm_canotier", -18.0, C, 2), ("manoir", -25.0, C, 0), ("imm_beret", -38.5, C, 0), ("imm_melon", -45.9, C, 1), ("imm_beret", 18.0, C, 4), ("imm_haut", 25.0, C, 1), ("palais_jeux", 38.6, C, 0), ("imm_pointu", 46.2, C, 5),
         ("grande_tour", 0.0, -32.0, 0), ("scene", 0.0, -20.4, 0), ("grande_roue", ROUE[0], ROUE[1], 0), ("fontaine_etoile", PLACE[0], PLACE[1], 0)]
     return {"v%d" % k: dict(b=b, x=x, z=z, r=0.0, v=v, j=0) for k, (b, x, z, v) in enumerate(l)}
 
