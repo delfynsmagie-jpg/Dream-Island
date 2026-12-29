@@ -17,6 +17,7 @@ var cap := ""
 var dim := false                     ## image estompée, mais l'élément reste consultable
 var mark := ""                       ## petite icône en coin (nouveau, favori, offert)
 var tint := Color.WHITE
+var extra := Callable()              ## dessin en plus, par-dessus la case
 var shadow := false                  ## silhouette : on devine la forme, pas plus
 
 var _from := Vector2.INF
@@ -54,6 +55,12 @@ func _gui_input(e: InputEvent) -> void:
 
 
 func _draw() -> void:
+	_draw_case()
+	if extra.is_valid():
+		extra.call()
+
+
+func _draw_case() -> void:
 	var r := Rect2(Vector2.ZERO, size).grow(-4)
 	var small := size.x < 84
 	if swatch.size() > 0 and tex == null:

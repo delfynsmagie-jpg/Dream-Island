@@ -14,7 +14,7 @@ const TOUT := {
 	"musee": ["Musée", "musee", 3.42, 3.24], "cafe": ["Café", "manger", 2.78, 2.86],
 	"couture": ["Vêtements", "cintre", 2.74, 3.22], "mairie": ["Mairie", "mairie", 2.56, 3.44],
 	"salle_fetes": ["Salle des fêtes", "joie", 2.62, 2.96], "loisirs": ["Jeux", "jeu", 2.72, 2.74],
-	"bibliotheque": ["Bibliothèque", "livre", 2.66, 2.62], "gare": ["Gare", "gare", 2.92, 2.74],
+	"bibliotheque": ["Bibliothèque", "livre", 2.66, 2.62], "gare": ["Gare des nuages", "gare", 2.92, 2.74],
 	"kiosque": ["Kiosque", "note", 2.56, 3.16], "garage": ["Vélos et rollers", "velo", 2.70, 2.80],
 	"mille_tiroirs": ["Mille Tiroirs", "meuble", 2.72, 3.33], "paillette": ["Haute couture", "cintre", 2.72, 3.08], "coiffeur": ["Coiffeur", "cheveux", 2.72, 2.98],
 	"casserole": ["Restaurant", "manger", 2.72, 3.13], "octave": ["Musique et jouets", "note", 2.72, 3.03], "verriere": ["Fleuriste", "fleur", 2.72, 3.13],

@@ -331,6 +331,28 @@ def bibliotheque():
     ms += enseigne(-rx * 0.87, 1.85, rz * 0.70, lambda: [Ex([(0, -0.09), (0.15, -0.06), (0.15, 0.10), (0, 0.07)], 0.02, 0, 0, 0, 3, bevel=0.004), Ex([(0, -0.09), (-0.15, -0.06), (-0.15, 0.10), (0, 0.07)], 0.02, 0, 0, 0, 3, bevel=0.004)]); return ms, dict(taille=[rx + 0.12, rz + 0.12], lum=[[0.95, 1.36, rz + 0.30]])
 
 
+def gare_du_ciel(rx, rz, h):
+    """Ce qui fait de la gare une gare des nuages : un grand nuage pose sur son kepi, un arc-en-ciel, des etoiles, du coton au pied des murs."""
+    from nuages_decor import coton, ARC
+    P_ = H("#FFF7FB"); OR_ = H("#FFD36B"); r = np.random.default_rng(6); nu = lambda b, k, t, f: z2(coton(b, k, t, f, None, "objet", P_), 0, 0.0); y = h + 1.30
+    b = [(0, y + 0.10, -0.05, 2.75, 0.50, 1.55), (-1.45, y + 0.52, 0.0, 1.05, 0.62, 0.95), (1.35, y + 0.55, -0.05, 1.10, 0.66, 0.95), (0.0, y + 0.72, -0.1, 1.05, 0.72, 0.90)]
+    for k in range(18): a = 2 * PI * k / 18; q = r.uniform(0.88, 1.16); b.append((np.sin(a) * rx * 0.90, y - 0.05 + 0.05 * (k % 2), np.cos(a) * rz * 0.88, 0.70 * q, 0.40 * q, 0.56 * q))
+    ms = [nu(b, 0.14, 2600, 0.26)]; b = []
+    for k in range(26):
+        a = 2 * PI * (k + 0.5) / 26
+        if np.cos(a) > 0 and abs(np.sin(a) * rx) < 1.55: continue                       # la porte et le perron restent libres
+        q = r.uniform(0.82, 1.2); b.append((np.sin(a) * (rx + 0.10), 0.10, np.cos(a) * (rz + 0.10), 0.52 * q, 0.30 * q, 0.42 * q))
+    ms.append(nu(b, 0.10, 1700, 0.16))
+    # l'arc-en-ciel, pose d'un nuage a l'autre
+    for k, c in enumerate(ARC): R_ = 1.62 - 0.085 * k; ms.append(Tu([(np.cos(a) * R_, y + 0.62 + np.sin(a) * R_ * 0.98, -0.20) for a in np.linspace(0.02, PI - 0.02, 33)], 0.050, 0, c, seg=6, glow=0.25))
+    for s_ in (-1, 1): ms.append(nu([(s_ * 1.38, y + 0.80, -0.16, 0.42, 0.28, 0.40), (s_ * 1.66, y + 0.72, -0.05, 0.30, 0.22, 0.30), (s_ * 1.08, y + 0.74, -0.02, 0.30, 0.20, 0.28)], 0.06, 360, 0.10))
+    # des etoiles au bout de fines tiges, et une lune
+    for x, yy, zz, R_ in ((-2.75, 0.95, 0.30, 0.20), (2.72, 1.05, 0.15, 0.22), (-2.15, 1.55, -0.50, 0.15), (2.15, 1.62, -0.45, 0.16)): ms += [Tu([(x, y - 0.1, zz), (x * 1.01, y + yy, zz)], 0.018, 0, OR_, 5, n=2), St(R_, x * 1.01, y + yy + R_ * 0.8, zz, 0, OR_, 0.06, glow=0.9)]
+    # deux lampions-etoiles, de chaque cote de la porte
+    for s_ in (-1, 1): ms += [Tu([(s_ * 1.18, 1.98, rz * 0.90), (s_ * 1.18, 2.12, rz * 0.90 + 0.22), (s_ * 1.18, 2.06, rz * 0.90 + 0.40), (s_ * 1.18, 1.94, rz * 0.90 + 0.42)], 0.024, 0, OR_, 6), St(0.15, s_ * 1.18, 1.76, rz * 0.90 + 0.42, 0, H("#FFF1B8"), 0.10, glow=1.0)]
+    return ms
+
+
 def gare():
     rx, rz, h = 3.45, 2.10, 2.40; ms = corps(rx, rz, h, fen=((-46, 20), (46, 21)), seed=37, sur=0.2); ms += fenetre(-24, rx, rz, 1.30, 0.30, False) if False else []
     hat = [La([(1.0, -0.06), (1.03, 0.0), (0.97, 1.25), (0.90, 1.40), (0, 1.46)], 0, 0, 0, 1, seg=36, rx=rx, rz=rz), ruban(rx * 1.02, rz * 1.02, 0.02, 0.32, 3), La([(1.0, 0), (1.02, 0.03), (1.0, 0.06)], 0, 1.20, 0, 0, GOLD, 36, rx=rx * 0.965, rz=rz * 0.965)]; V = []; a = np.linspace(-0.9, 0.9, 15)
@@ -339,6 +361,7 @@ def gare():
     vis = Mesh(V, grid_faces(6, 15)); vis.recompute_normals(); vis.smooth_normals_by_position()
     if vis.n[15:30, 1].mean() < 0: vis.f = vis.f[:, ::-1]; vis.n = -vis.n
     vis.color(H("#3B3A5E")); hat += [z2(vis), St(0.36, 0, 0.80, rz * 0.99, 0, GOLD, 0.05, glow=0.6)] + incline([leaf(0.50, 0.11, T(0, 0, 0) @ Rz(90 + s * (62 + 0)), GOLD, 0) for s in (-1, 1)], T(0, 0.52, rz * 1.0)); ms += coiffe(hat, rx, rz, T(0, h, 0) @ Rx(-4))
+    ms += gare_du_ciel(rx, rz, h)
     ms += [B(9.4, 0.22, 1.7, 0, -0.02, -rz - 1.10, 0, STONE, r=0.05), B(9.5, 0.06, 0.25, 0, 0.19, -rz - 1.85, 0, H("#FFD166"), r=0.02)] + [Sp(0.42 + 0.10 * (i % 3), 0.20, 0.45, -5.4 + i * 0.72, 0.02, -rz - 2.75 + 0.10 * (i % 2), 0, H("#F7F4FF"), 9, 6) for i in range(16)]
     return ms, dict(taille=[rx + 0.12, rz + 0.12], lum=[[0.95, 1.36, rz + 0.30], [0, 1.8, -rz - 1.2]], quai=[0, -rz - 1.1, 4.6, 0.80], voie=-rz - 2.75)
 
@@ -403,7 +426,7 @@ COULEURS = dict(
     salle_fetes=[["#8F7EE6", "#FFF0E6", "#FF8D78"], ["#FF8DA6", "#FFF6DC", "#6CC9AD"], ["#5FB6D6", "#FFEFF3", "#FFD166"]],
     loisirs=[["#FFFFFF", "#FFF3DE", "#D9584F"], ["#FFFFFF", "#E6F3F7", "#3F6EA8"], ["#FFFFFF", "#F0F5DF", "#E9A23C"]],
     bibliotheque=[["#4A3F6B", "#F6E9D2", "#E9B44C"], ["#3E5A4C", "#F3E6D3", "#D9705A"], ["#6B3F4A", "#F4EADF", "#F0C25A"]],
-    gare=[["#3F5E9E", "#FFEFD8", "#D9584F"], ["#5A4A7E", "#F3EDF8", "#F0C25A"], ["#3E7E72", "#FBEBD3", "#E9806E"]],
+    gare=[["#8FAEF0", "#FFF3FA", "#F59AC0"], ["#B9A2F2", "#FFF6EC", "#FFC46B"], ["#7FD0C8", "#F6F3FF", "#FF9E8A"]],
     kiosque=[["#F7A5B8", "#FFFFFF", "#FFF6E8"], ["#8CC4F4", "#FFFFFF", "#FFF6E8"], ["#6CC9AD", "#FFFFFF", "#FFF1C4"]],
     tente=[["#F6C36A", "#FFFFFF", "#D9584F"], ["#8CC4F4", "#FFFFFF", "#FFF1C4"], ["#F7A5B8", "#FFFFFF", "#8F7EE6"], ["#8DCFB0", "#FFFFFF", "#E9806E"]], chantier=[["#FFFFFF", "#FFFFFF", "#FFD166"]],
     maison=[["#5f74d6", "#fff0da", "#4a9c95"], ["#d9584f", "#fff3e2", "#5E73D6"], ["#4fa38b", "#fbebd3", "#d9705a"], ["#8f7ee6", "#fff0f2", "#e9a23c"], ["#e9a23c", "#eaf3e2", "#8f5a7a"], ["#5b4a7a", "#f3edf8", "#f7a5b8"]])

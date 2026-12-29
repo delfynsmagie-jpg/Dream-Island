@@ -7,7 +7,7 @@ extends Node
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
-	"ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau",
+	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
@@ -15,11 +15,11 @@ const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
-	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "fete_ville", "invitation", "quetes_niveau"],
+	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
-	"ciel": ["direct", "ciel", "soleils", "baleineau", "graine", "belle_nuit"],
+	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
@@ -49,6 +49,9 @@ func _ready() -> void:
 			quality = int(a.trim_prefix("qualite="))
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
+		elif a == "palier=1":
+			get_tree().change_scene_to_file.call_deferred("res://tests/palier.tscn")
+			return
 	if OS.has_feature("essai"):
 		# version fabriquée pour l'émulateur : réglage léger, une partie des étapes à la fois (choisie dans un petit fichier)
 		var want := FileAccess.get_file_as_string("user://groupe.txt").strip_edges() if FileAccess.file_exists("user://groupe.txt") else "histoire"
@@ -59,6 +62,8 @@ func _ready() -> void:
 			get_tree().change_scene_to_file.call_deferred("res://tests/singe.tscn")
 			return
 		steps = GROUPS.get(want.get_slice(" ", 0), GROUPS.histoire)
+		if OS.has_feature("ios"):
+			steps = ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut"]      # l'iPhone virtuel dessine sans carte graphique
 		quality = 0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	Relais.apart = 9991                  # quoi qu'il arrive, un essai ne va pas dans la ville des vrais joueurs
@@ -71,7 +76,14 @@ func _ready() -> void:
 	_t0 = Time.get_ticks_msec()
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
-	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 120.0)
+	var seen := [""]
+	await wait(func() -> bool:
+		if main.stage != seen[0]:
+			seen[0] = main.stage             # si l'image tombe en panne pendant le chargement, on saura où
+			log_line("%.1f s : %s" % [(Time.get_ticks_msec() - _t0) / 1000.0, main.stage])
+		if OS.has_feature("ios"):
+			get_viewport().scaling_3d_scale = 0.25
+		return main.mode == Main.Mode.TITRE and main.voile.is_open(), 600.0)
 	log_line("GROUPE %s, dossier %s" % [GROUPS.find_key(steps) if steps != ALL else "tout", OS.get_user_data_dir()])
 	log_line("DEMARRAGE %d ms, construction %s" % [Time.get_ticks_msec() - _t0, main.build_ms])
 	for s in steps:
@@ -87,6 +99,12 @@ func _ready() -> void:
 
 func log_line(s: String) -> void:
 	print("[parcours] ", s)
+	if OS.has_feature("ios"):            # le Mac d'essai lit ce fichier : les mots du jeu n'arrivent pas jusqu'à lui autrement
+		var f := FileAccess.open("user://journal.txt", FileAccess.READ_WRITE if FileAccess.file_exists("user://journal.txt") else FileAccess.WRITE)
+		if f:
+			f.seek_end()
+			f.store_line(s)
+			f.close()
 
 
 static func on_day(n: int, h := -1.0) -> void:
@@ -132,13 +150,13 @@ func check(what: String, cond: bool) -> bool:
 
 
 func wait(cond: Callable, timeout := 20.0) -> bool:
-	## Délai compté en temps de jeu : le résultat est le même sur une machine lente.
+	## Délai compté en temps de jeu : le résultat est le même sur une machine lente (une image très longue y compte pour 0,1 s, comme dans les jeux).
 	var t := 0.0
 	while t < timeout:
 		if cond.call():
 			return true
 		await get_tree().process_frame
-		t += get_process_delta_time()
+		t += minf(get_process_delta_time(), 0.1)
 	return cond.call()
 
 
@@ -5141,6 +5159,411 @@ func e_ville() -> void:
 	await leave_shop()
 
 
+func _kiosk(g: String, hard := "Facile") -> PartieRecre:
+	## Au kiosque : on ouvre la fenêtre, on choisit le jeu et la difficulté avec de vraies touches, et l'on attend le départ.
+	await wait(playing, 8.0)
+	main.bugs.clear()                      # un insecte posé là passerait devant : « Jouer » irait sur le petit bouton d'à côté
+	main.bugs._spawn = 1e6
+	main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
+	await pause(0.4)
+	await act()
+	if not await wait(func(): return main.panel is RecrePanel, 5.0):
+		return null
+	var p: RecrePanel = main.panel
+	await pause(0.4)
+	await press_node(p._games.get_children().filter(func(t: Tuile) -> bool: return t.get_meta("id") == g)[0])
+	await press_node(p._hards.get_node(hard))
+	await shot("recre_" + g + "_choix")
+	await press_node(p._go)
+	await wait(func(): return main.recess.step == "jeu", 14.0)
+	return main.recess.game if main.recess.step == "jeu" else null
+
+
+func _recess_end(again := false) -> void:
+	await press_node(button(func(x: Bouton) -> bool: return x.text == ("Encore" if again else "Terminer")))
+
+
+func e_recre() -> void:
+	## La récré : on cherche, on se cache, on peint la place, on rapporte un fanion. Le joueur modèle se sert des vraies touches.
+	await _to_town(15.0)
+	var i := _any_kind("recre")
+	if not await check("le kiosque est au bord de la place", i != null):
+		return
+	main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
+	await pause(0.4)
+	await check("on peut s'approcher du comptoir", main.current != null and main.current.kind == "recre")
+	await shot("recre_kiosque")
+	# --- je cherche
+	var c := await _kiosk("cherche") as CacheCache
+	if await check("le cache-cache commence, les yeux fermes", c != null and c.seeking and c.count > 0.0):
+		await check("douze cachettes dans le parc, toutes accessibles", c.spots.size() == 12 and c.spots.all(func(s: Dictionary) -> bool: return CacheCache.PARC.has_point(s.p) and main.walk.find_path(main.player.pos2(), s.p + Vector2(0, 1.2)).size() > 0))
+		await check("cinq habitants jouent, et aucun marchand", c.hiders().size() == 5 and c.hiders().all(func(o: Copain) -> bool: return not Citadins.keeper(o.who)))
+		await pause(1.2)
+		await shot("recre_yeux_fermes")
+		await check("on rouvre les yeux", await wait(func(): return c.count <= 0.0 and not main.player.locked, 12.0))
+		await pause(0.8)
+		await check("tout le monde est cache", c.hiders().all(func(o: Copain) -> bool: return not o.visible))
+		await shot("recre_cherche")
+		# une cachette vide, puis toutes les bonnes
+		var used := c.hiders().map(func(o: Copain) -> int: return int(o.job.n))
+		var empty: int = range(c.spots.size()).filter(func(n: int) -> bool: return n not in used)[0]
+		await _look_in(c, empty)
+		await check("une cachette vide ne donne rien", c.found == 0 and c._checked == 1)
+		await wait(func(): return c._busy <= 0.0, 2.0)
+		for o: Copain in c.hiders():
+			await _look_in(c, o.job.n)
+			await wait(func(): return c._busy <= 0.0 and o.job.trouve, 3.0)
+			if c.found == 1:
+				await shot("recre_trouve")
+		await check("les cinq sont trouves", c.found == 5)
+		await check("la partie est gagnee", await wait(func(): return main.panel is ConcertPanel, 10.0) and Recre.stars("cherche", 0) == 3)
+		await pause(1.6)
+		await shot("recre_resultat")
+		await _recess_end()
+		await check("on revient au kiosque, le parc est range", await wait(playing, 10.0) and main.player.pos2().distance_to(Recre.door()) < 1.8 and main.inter.only.is_empty() and not main.inter.all().any(func(x: Interactable) -> bool: return x.kind == "cachette"))
+		await check("on peut marcher ou etaient les cachettes", main.recess.game == null and main.player.sway == 1.0)
+	# --- je me cache
+	c = await _kiosk("cache") as CacheCache
+	if await check("un habitant compte, on peut bouger", c != null and not c.seeking and c.seeker != null and not main.player.locked):
+		await check("le chercheur n'est pas un marchand", not Citadins.keeper(c.seeker.who))
+		var free: Array = range(c.spots.size()).filter(func(n: int) -> bool: return not c.hiders().any(func(o: Copain) -> bool: return int(o.job.n) == n))
+		free.sort_custom(func(a: int, b: int) -> bool: return c.spots[a].p.distance_to(c.seeker.at) > c.spots[b].p.distance_to(c.seeker.at))
+		await _look_in(c, free[0])
+		await check("on entre dans la cachette", await wait(func(): return c.hidden_in == free[0], 3.0) and not main.player.avatar.visible and main.player.locked)
+		await pause(0.5)
+		await shot("recre_cache")
+		await act()
+		await check("on en ressort", await wait(func(): return c.hidden_in < 0, 3.0) and main.player.avatar.visible and not main.player.locked)
+		await wait(func(): return c._busy <= 0.0, 2.0)
+		await act()
+		await check("on y retourne", await wait(func(): return c.hidden_in == free[0], 3.0))
+		await check("il a fini de compter", await wait(func(): return c.count <= 0.0, 18.0))
+		await pause(2.0)
+		await shot("recre_chercheur")
+		await check("il se met a chercher", await wait(func(): return c._state in ["va", "regarde"] and c.seeker.at.distance_to(CacheCache.CAMP) > 1.0, 6.0))
+		# une étoile d'or à découvert
+		await wait(func(): return c._golds.size() > 0, 9.0)
+		c.spots[free[0]].vu = c.t + 400.0        # le temps de l'essai, il croit avoir déjà regardé ici
+		if c._golds.size() > 0:
+			await act()
+			await wait(func(): return c.hidden_in < 0, 3.0)
+			main.player.teleport(c._golds[0].p + Vector2(0.3, 0.2))
+			await check("on ramasse une etoile d'or", await wait(func(): return c.stars == 1, 3.0))
+		# il nous voit : il faut courir
+		var seen := false
+		for q in 14:                     # il tourne la tête en marchant : on reste sous son nez
+			main.player.teleport(Vector2(main.walk.nearest_free(c.seeker.at + c.seeker.face * 2.6)))
+			seen = await wait(func(): return c._state == "court" or c.caught, 0.7)
+			if seen:
+				break
+		await check("a decouvert devant lui, il nous voit", seen)
+		await shot("recre_vu")
+		await check("et il nous attrape", await wait(func(): return c.caught, 12.0))
+		await check("le resultat s'affiche", await wait(func(): return main.panel is ConcertPanel, 12.0))
+		await _recess_end(true)
+		c = null
+		await wait(func(): return main.recess.step == "jeu" and main.recess.game is CacheCache, 14.0)
+		var d := main.recess.game as CacheCache
+		if await check("« Encore » relance une partie", d != null and not d.caught):
+			d.limit = 9.0
+			free = range(d.spots.size()).filter(func(n: int) -> bool: return not d.hiders().any(func(o: Copain) -> bool: return int(o.job.n) == n))
+			free.sort_custom(func(a: int, b: int) -> bool: return d.spots[a].p.distance_to(d.seeker.at) > d.spots[b].p.distance_to(d.seeker.at))
+			for n: int in free:
+				d.spots[n].vu = 0.0
+			await _look_in(d, free[0])
+			await check("bien cache jusqu'au bout : gagne", await wait(func(): return main.panel is ConcertPanel, 40.0) and Recre.stars("cache", 0) >= 2)
+			await _recess_end()
+	# --- la bataille des couleurs
+	var k := await _kiosk("couleurs") as Couleurs
+	if await check("la bataille des couleurs commence, quatre contre quatre", k != null and k.pals.size() == 7 and k.pals.filter(func(o: Copain) -> bool: return o.team == 0).size() == 3):
+		k.limit = 26.0
+		while k.running and k.t < 7.0:
+			if main.player.path.is_empty():
+				main.player.go_to(k.random_spot())
+			await get_tree().process_frame
+		await check("la place se peint (%.0f %% et %.0f %%)" % [k.part(0) * 100.0, k.part(1) * 100.0], k.part(0) > 0.06 and k.part(1) > 0.06)
+		await shot("recre_couleurs")
+		main.player.stop_path()
+		main.player.teleport(k.random_spot(1.0))
+		await pause(0.3)
+		var had: int = k.counts[0]
+		main._on_jump()
+		await check("sauter eclabousse", await wait(func(): return float(k._rest.get(str(main.recess.me()), 0.0)) > 0.0, 3.0) and k.counts[0] >= had)
+		await check("un seau apparait", await wait(func(): return k._bucket_at != Vector2.INF, 14.0))
+		if k._bucket_at != Vector2.INF:
+			await shot("recre_seau")
+			main.player.teleport(k._bucket_at)
+			await check("on le renverse", await wait(func(): return k._bucket_at == Vector2.INF, 3.0))
+		while k.running:
+			if main.player.path.is_empty():
+				main.player.go_to(k.random_spot())
+			await get_tree().process_frame
+		await pause(1.9)
+		await shot("recre_couleurs_fin")
+		await check("les scores sont justes (%d + %d sur %d)" % [k.counts[0], k.counts[1], k.free_cells], k.counts[0] == Array(k.cells).count(1) and k.counts[1] == Array(k.cells).count(2) and k.counts[0] + k.counts[1] <= k.free_cells)
+		await check("le resultat de la bataille", await wait(func(): return main.panel is ConcertPanel, 8.0))
+		await pause(1.2)
+		await shot("recre_couleurs_resultat")
+		await _recess_end()
+	# --- les fanions
+	var f := await _kiosk("fanions") as Fanions
+	if await check("les fanions, trois contre trois", f != null and f.pals.size() == 5 and f.flags.size() == 2):
+		await pause(1.0)
+		await shot("recre_fanions")
+		f._safe[str(main.recess.me())] = 60.0      # l'essai montre la règle, pas l'adresse du joueur
+		main.player.teleport(f.flags[1].home + Vector2(-0.6, 0.3))
+		await check("on prend leur fanion", await wait(func(): return f.flags[1].by == str(main.recess.me()), 3.0))
+		await pause(0.6)
+		await shot("recre_fanion_pris")
+		main.player.teleport(Vector2(main.walk.nearest_free(JeuEquipe.CAMPS[0] + Vector2(0.8, 0.4))))
+		await check("rapporte au camp, il donne un point", await wait(func(): return f.points[0] >= 1, 3.0) and f.carried == 1 and f.flags[1].by == "")
+		# leur cercle est un abri tant que l'on n'a pas pris le fanion
+		f._safe[str(main.recess.me())] = 0.0
+		var foe: Copain = f.pals.filter(func(o: Copain) -> bool: return o.team == 1)[0]
+		var nook: Vector2 = JeuEquipe.CAMPS[1] + Vector2(-1.25, 0.5)
+		main.player.teleport(nook)
+		for q in 12:
+			foe.at = nook + Vector2(-0.75, 0.1)
+			await pause(0.08)
+		await check("dans leur cercle, on est a l'abri", main.player.pos2().distance_to(nook) < 0.4 and f.flags[1].by == "")
+		await shot("recre_abri")
+		# se faire toucher chez eux
+		await wait(func(): return Fanions.ground(foe.at) == 1 and foe.frozen <= 0.0 and not Fanions.sheltered(foe.at, 1), 10.0)
+		main.player.teleport(foe.at + (foe.at - (JeuEquipe.CAMPS[1] as Vector2)).normalized() * 0.35)
+		await check("touche chez eux : on repart du camp", await wait(func(): return main.player.pos2().distance_to(f.my_start()[0]) < 1.2, 3.0))
+		await check("et l'on peut vite rejouer", await wait(func(): return not main.player.locked, 3.0))
+		f.limit = f.t + 12.0
+		await check("la partie se termine", await wait(func(): return main.panel is ConcertPanel, 30.0))
+		await pause(1.2)
+		await shot("recre_fanions_resultat")
+		await _recess_end()
+	await check("tout est remis en place", await wait(playing, 10.0) and main.recess.step == "" and main.inter.only.is_empty() and main.player.avatar.visible and not main.player.locked)
+	await check("les habitants sont revenus sur la place", main.folk.all.values().filter(func(v: Villager) -> bool: return v.visible).size() > 0)
+	# le chapitre avance avec les victoires ; et l'on peut s'arrêter en pleine partie
+	await check("le chapitre avance", Guide.store().has("jeu_cherche") and Guide.store().has("jeu_cache"))
+	var z := await _kiosk("fanions")
+	if z:
+		await pause(0.6)
+		await press_node(z._close)
+		await check("la croix demande avant d'arreter", await wait(func(): return main.panel is Question, 4.0))
+		await press_node(button(func(x: Bouton) -> bool: return x.text == "Arrêter"))
+		await check("on se retrouve au kiosque", await wait(func(): return playing() and main.recess.step == "", 10.0) and main.recess.game == null)
+	await pause(0.4)
+
+
+func _look_in(c: CacheCache, n: int) -> void:
+	## Se met à côté d'une cachette et appuie sur le bouton.
+	var at: Vector2 = c._beside(n, main.player.pos2())
+	main.player.stop_path()
+	main.player.teleport(at, ((c.spots[n].p as Vector2) - at).normalized())
+	await wait(func(): return main.current != null and main.current.kind == "cachette" and int(main.current.data.n) == n, 3.0)
+	await act()
+
+
+func e_groupe() -> void:
+	## Le groupe de musique : on choisit, on monte sur scène, on joue vraiment, on gagne ; puis on s'en va au milieu d'un morceau.
+	await _to_town(15.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(16))
+	var i := _any_kind("groupe")
+	if not await check("la scene attend des musiciens", i != null):
+		return
+	main.player.teleport(Vector2(1.2, -16.4), Vector2(-0.3, -1))
+	await pause(0.4)
+	await check("le bouton propose de monter", main.current != null and main.current.kind == "groupe")
+	await shot("groupe_scene")
+	await act()
+	if not await check("la fenetre du concert s'ouvre", await wait(func(): return main.panel is ScenePanel, 5.0)):
+		return
+	var p: ScenePanel = main.panel
+	await pause(0.6)
+	await press_node(p._parts.get_node("guitare"))
+	await press_node(p._hards.get_node("Normal"))
+	await pause(0.3)
+	await shot("groupe_choix")
+	var coins := int(Jeu.state.songes)
+	await press_node(p._go)
+	if not await check("on est sur scene", await wait(func(): return main.band.step == "jeu", 14.0)):
+		return
+	var b := main.band
+	b.concert.alone = not OS.has_feature("essai")
+	await check("quatre habitants completent le groupe", b._band.size() == 4 and b._band.values().all(func(x: Array) -> bool: return Musicien.of((x[0] as HabitantRig).base_loop, (x[0] as HabitantRig).tool_id) != ""))
+	await check("la guitare est dans mes mains", main.player.avatar.tool_id == "guitare" and main.player.avatar.base_loop == "guitare")
+	await wait(func(): return b.concert.t > -0.6, 8.0)
+	await shot("groupe_depart")
+	await _play_along(b, 9.0, "groupe_joue")
+	await check("les notes touchees comptent (%d parfaites, %d bien, %d manquees)" % [b.concert.perfect, b.concert.good, b.concert.gone], b.concert.perfect + b.concert.good >= 5 and b.concert.gone <= (9 if OS.has_feature("essai") else 2))      # la photo arrête le téléphone virtuel un bon moment
+	# une vraie touche, du bout du doigt
+	var near := 0.17 if OS.has_feature("essai") else 0.05
+	var hit := {"n": 0}
+	b.concert.touched.connect(func(_l: int, _h: int) -> void: hit.n += 1)
+	for k in 400:
+		if hit.n > 0:
+			break
+		var due: Array = b.concert.notes.filter(func(n: Array) -> bool: return int(n[2]) == 0 and absf(float(n[0]) - b.concert.t) < near)
+		if due.size() > 0:
+			touch(b.ui.get_global_transform() * b.ui.spot(due[0][1], 0.0), true)
+			await get_tree().process_frame
+			touch(b.ui.get_global_transform() * b.ui.spot(due[0][1], 0.0), false)
+		await get_tree().process_frame
+	await check("le doigt sur la touche joue la note", hit.n >= 1)
+	b.concert.skip_to(float(b.concert.song.long) - 9.0)
+	await _play_along(b, 12.0)
+	if not await check("le morceau se termine", await wait(func(): return main.panel is ConcertPanel, 14.0)):
+		return
+	await pause(1.8)
+	await shot("groupe_resultat")
+	await check("des etoiles et des piecettes (%d etoiles, +%d)" % [Groupe.total(), int(Jeu.state.songes) - coins], Groupe.total() >= 2 and int(Jeu.state.songes) > coins)
+	await press_node(button(func(x: Bouton) -> bool: return x.text == "Rejouer"))
+	await check("on rejoue sans quitter la scene", await wait(func(): return b.step == "jeu" and b.concert.running, 8.0))
+	b.concert.alone = not OS.has_feature("essai")
+	await pause(3.0)
+	await press_node(b.ui._close)
+	await check("quitter : le jeu demande", await wait(func(): return main.panel is Question, 4.0) and not b.concert.running)
+	await press_node(button(func(x: Bouton) -> bool: return x.text == "Descendre"))
+	await check("et l'on se retrouve devant la scene", await wait(func(): return playing() and b.step == "", 10.0) and main.player.pos2().distance_to(Groupe.FRONT) < 1.0 and main.player.avatar.tool_id == "")
+	await check("les habitants sont revenus", main.folk.all.values().filter(func(v: Villager) -> bool: return v.visible).size() > 0 and b._band.is_empty())
+	await pause(0.5)
+	await shot("groupe_apres")
+
+
+func e_metiers() -> void:
+	## Trois petits métiers : on sert, on compose des bouquets, on livre à vélo. Un employé modèle joue avec les vraies touches.
+	await _to_town(11.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(17))
+	var j := main.jobs
+	var coins := int(Jeu.state.songes)
+	# la tournée du courrier
+	var i := _any_kind("metier")
+	await check("le chariot du courrier est en ville", i != null)
+	main.player.teleport(Metiers.CHARIOT + Vector2(0.4, 1.7), Vector2(-0.1, -1))
+	await pause(0.4)
+	await check("on peut faire la tournee", main.current != null and main.current.kind == "metier")
+	await shot("metier_chariot")
+	await act()
+	await check("trois rangs, un seul ouvert", await wait(func(): return main.panel is ChoixPanel, 5.0) and main.panel.find_children("*", "Tuile", true, false).filter(func(t: Tuile) -> bool: return t.on).size() == 1)
+	await pause(0.5)
+	await shot("metier_rangs")
+	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+	if await check("le velo est prete", await wait(func(): return j.step == "tournee" and j.game is Tournee and (j.game as Tournee).running, 10.0) and main.player.ride.id == "velo"):
+		var g := j.game as Tournee
+		await check("quatre portes a livrer, assez de temps (%d s)" % int(g.limit), g.doors.size() == 4 and g.limit > 25.0 and g.limit < 200.0)
+		await check("toutes sont accessibles", g.doors.all(func(d: Dictionary) -> bool: return main.walk.connected(main.player.pos2(), d.p)))
+		await pause(0.8)
+		await shot("metier_velo")
+		var first := g.nearest()
+		main.player.go_to(first.p)
+		await check("en suivant la fleche, le colis est livre", await wait(func(): return first.fait, 40.0))
+		await shot("metier_livre")
+		while g.running and not g.nearest().is_empty():
+			var d := g.nearest()
+			main.player.teleport(d.p + Vector2(0.5, 0.4))
+			await pause(0.35)
+		await check("la paie arrive", await wait(func(): return main.panel is ConcertPanel, 6.0) and Metiers.stars("tournee", 0) >= 2)
+		await pause(1.4)
+		await shot("metier_paie")
+		await press_node(button(func(x: Bouton) -> bool: return x.text == "Terminer"))
+		await check("on rend le velo", await wait(playing, 8.0) and main.player.ride.id == "" and j.step == "")
+	# les bouquets
+	await _in_shop("verriere")
+	i = main.room.inter.all().filter(func(x: Interactable) -> bool: return x.kind == "metier").front() if main.inside else null
+	if await check("Eglantine propose de composer des bouquets", i != null):
+		await _at_inside(i)
+		await act()
+		await wait(func(): return main.panel is ChoixPanel, 5.0)
+		await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+		if await check("les bouquets commencent", await wait(func(): return main.panel is BouquetsPanel and (main.panel as BouquetsPanel).running, 9.0)):
+			var b := main.panel as BouquetsPanel
+			await shot("metier_bouquets")
+			var wrong: Array = b.kinds().filter(func(f: String) -> bool: return not b.want.has(f))
+			if not wrong.is_empty():
+				await press_node(b._buckets.get_node(wrong[0]))
+				await check("une fleur en trop est refusee", b.faults == 1 and int(b.mine.get(wrong[0], 0)) == 0)
+			while is_instance_valid(b) and b.running and b.done < b.total():
+				for f: String in b.want.keys():
+					if int(b.mine.get(f, 0)) < int(b.want[f]) and b._yes <= 0.0:
+						if b.done < 2:
+							await press_node(b._buckets.get_node(f))
+						else:
+							b.add(f)
+						break
+				await get_tree().process_frame
+			await check("huit bouquets, et la paie", await wait(func(): return main.panel is ConcertPanel, 8.0) and Metiers.stars("bouquets", 0) == 3 and Metiers.open_rank("bouquets", 1))
+			await press_node(button(func(x: Bouton) -> bool: return x.text == "Terminer"))
+			await wait(playing, 8.0)
+	# le service
+	await leave_shop()
+	await _in_shop("casserole")
+	i = main.room.inter.all().filter(func(x: Interactable) -> bool: return x.kind == "metier").front() if main.inside else null
+	if await check("Cumin prete un tablier", i != null):
+		await _at_inside(i)
+		await act()
+		await wait(func(): return main.panel is ChoixPanel, 5.0)
+		await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+		if await check("le service commence", await wait(func(): return j.step == "service" and j.game is Service and (j.game as Service).running, 14.0)):
+			var g := j.game as Service
+			await check("douze places assises", g.seats().size() >= 10)
+			await check("un client s'installe et commande", await wait(func(): return g.clients.any(func(c: Dictionary) -> bool: return c.pas == Service.Pas.ATTEND), 25.0))
+			await wait(func(): return g.clients.size() >= 2, 14.0)
+			await shot("metier_service")
+			var u := j.ui as ServiceUI
+			var guard := 0
+			while g.running and guard < 6000:
+				guard += 1
+				if g.jobs.is_empty():
+					var hungry: Array = g.clients.filter(func(c: Dictionary) -> bool: return c.pas == Service.Pas.ATTEND)
+					if not hungry.is_empty():
+						var c: Dictionary = hungry[0]
+						if c.plat not in g.tray:
+							if g.tray.size() >= g.room_on_tray():
+								g.drop(0)
+							u.tap(u.plates().filter(func(l: Array) -> bool: return l[0] == c.plat)[0][1].get_center())
+						u.tap(u.bubble(c))
+						if g.done == 2:
+							await pause(0.3)
+							await shot("metier_plateau")
+				await get_tree().process_frame
+			await check("des clients servis (%d sur %d, %d perdus)" % [g.done, g.total(), g.gone], g.done >= g.total() - 2)
+			await check("la paie du service", await wait(func(): return main.panel is ConcertPanel, 8.0) and Metiers.stars("service", 0) >= 2)
+			await pause(1.2)
+			await shot("metier_service_paie")
+			await press_node(button(func(x: Bouton) -> bool: return x.text == "Terminer"))
+			await check("et l'on reprend sa visite", await wait(playing, 8.0) and j.step == "" and main.inside)
+	await check("des piecettes gagnees (+%d)" % (int(Jeu.state.songes) - coins), int(Jeu.state.songes) > coins + 100)
+	await leave_shop()
+
+
+func _in_shop(b: String) -> void:
+	## Entre dans un magasin de la ville, à une heure où il est ouvert.
+	await wait(playing, 8.0)
+	Clock.hour = 14.0
+	main.folk.place_all()
+	main._enter_room_now(b)
+	await wait(func(): return main.inside and playing(), 12.0)
+	await pause(0.5)
+
+
+func _at_inside(i: Interactable) -> void:
+	var p := Vector2(i.pos.x, i.pos.z)
+	main.player.teleport((main.room.walk as RoomWalk).free_spot(p), Vector2(0, -1))
+	main.player.face_toward(i.pos)
+	main.refresh_action()
+	await wait(func(): return main.current == i, 2.0)
+
+
+func _play_along(b: Groupe, seconds: float, picture := "") -> void:
+	## Un musicien régulier : il frappe chaque note au bon moment.
+	var from := b.concert.t
+	var seen := false
+	while b.step == "jeu" and is_instance_valid(b.concert) and b.concert.running and b.concert.t - from < seconds:
+		for n: Array in b.concert.notes:
+			if int(n[2]) == 0 and float(n[0]) <= b.concert.t + 0.03:
+				b.ui.strike(int(n[1]))
+		if picture != "" and not seen and b.concert.t - from > seconds * 0.7:
+			seen = true
+			await shot(picture)
+		await get_tree().process_frame
+
+
 func e_plaisirs() -> void:
 	## La Grande Roue, la tour, les étoiles d'or, les jeux, les petites annonces, les sonnettes.
 	await _to_town(16.0)
@@ -5366,10 +5789,23 @@ func e_ventre() -> void:
 	await check("il y a une fontaine", id != "")
 	var o: Dictionary = Jeu.monde.poses[id]
 	main.player.teleport(main.walk.nearest_free(Vector2(o.x, o.z + 1.7)), Vector2(0, -1))
+	# un insecte se pose juste devant : « Boire » reste proposé à côté, et il marche
+	var at := main.player.pos2()
+	main.bugs.clear()
+	main.bugs._spawn = 1e6
+	main.bugs.add("i_bousier", {"p": at + Vector2(0.0, -0.45), "y": main.data.height(at.x, at.y - 0.45) + 0.02})
+	await check("un insecte se pose devant la fontaine", await wait(func(): return main.current != null and main.current.kind == "insecte", 3.0))
+	await check("et l'on peut quand meme boire", button(func(b: Bouton) -> bool: return b.text == "Boire") != null)
+	await shot("insecte_a_la_fontaine")
+	main.bugs.clear()
 	await check("a la fontaine, on peut boire", await wait(func(): return main.current != null and main.current.kind == "boire", 3.0))
+	main.bugs.add("i_bousier", {"p": at + Vector2(0.0, -0.45), "y": main.data.height(at.x, at.y - 0.45) + 0.02})
+	await wait(func(): return main.current != null and main.current.kind == "insecte", 3.0)
 	var before := Ventre.soif()
-	await act()
+	await press_text("Boire")
 	await wait(func(): return Ventre.soif() > before + 20.0, 4.0)
+	main.bugs.clear()
+	main.bugs._spawn = 2.0
 	await shot("a_la_fontaine")
 	await check("l'eau fraiche desaltere (%.0f -> %.0f)" % [before, Ventre.soif()], Ventre.soif() > before + 20.0)
 	await wait(playing, 5.0)
@@ -5539,6 +5975,12 @@ func e_minuit() -> void:
 	await check("l'etoile geante part", g.charge < 0.9)
 	await pause(0.3)
 	await shot("etoile_geante")
+	g._safe = 0.0
+	g.hearts = 4
+	g._wound(g.me() + Vector2(1, 0), true)
+	await check("touche : un coeur de moins", g.hearts == 3)
+	await pause(0.25)
+	await shot("coeurs")
 	# sans cœurs, on s'assoit un instant et l'on repart : on ne perd jamais
 	g._safe = 0.0
 	g.hearts = 1
@@ -5626,20 +6068,60 @@ func e_ciel() -> void:
 		Jeu.monde.batiments["gare"] = {"b": "gare", "x": 30.0, "z": -22.0, "r": 0.0, "v": 0, "j": 0}
 		main.batiments.put("gare")
 	await keeper("gare", 10.0)
+	await shot("gare_hall")
+	# le portail se passe en marchant : on pousse le joystick vers lui
+	if await check("le hall a son portail", main.inside and main.room.gates.size() == 1):
+		main.player.teleport(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z) + Vector2(0.0, -0.4), Vector2(0, -1))
+		main.cam.snap()
+		await pause(0.4)
+		main.hud.stick = Vector2(0, -0.9).rotated(main.cam.yaw)
+		await wait(func(): return main._busy, 6.0)
+		main.hud.stick = Vector2.ZERO
+	if not await check("on arrive sur le quai du ciel", await wait(func(): return main.room is QuaiCiel and playing(), 10.0)):
+		return
+	await pause(0.8)
+	await shot("gare_quai")
+	# le chef de quai
+	var chief := main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "chef_quai")
+	if await check("Duvet est sur le quai", chief.size() == 1):
+		main.player.teleport(chief[0].stand, Vector2(0, -1))
+		await wait(func(): return main.current == chief[0], 2.0)
+		await act()
+		await wait(func(): return main.box.is_open(), 4.0)
+		await pause(0.5)
+		await shot("gare_duvet")
+		await talk_through(["Pas tout de suite"])
+		await check("Duvet nous a parle", await wait(func(): return playing() and Jeu.flag("duvet"), 8.0))
+	# le portail marche dans l'autre sens
+	main.player.teleport(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z) + Vector2(QuaiCiel.RETOUR.x, QuaiCiel.RETOUR.z) + Vector2.from_angle(deg_to_rad(24)) * 1.4, Vector2(-1, 0))
+	await pause(0.3)
+	main.refresh_action()
+	await act()
+	await check("le portail ramene au hall", await wait(func(): return main.inside and main.room.lieu == "gare" and playing(), 10.0))
+	await pause(0.6)
+	main._go_in("quai_ciel")
+	await wait(func(): return main.room is QuaiCiel and playing(), 10.0)
 	var train := main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "train") if main.inside else []
 	if await check("le train est a quai", train.size() == 1):
-		main.player.teleport(Vector2(train[0].pos.x, train[0].pos.z) + Vector2(0, 0.9), Vector2(0, -1))
-		await wait(func(): return main.current == train[0], 2.0)
+		main.player.teleport(train[0].stand + Vector2(-1.2, 1.0), Vector2(0, -1))
+		await pause(0.3)
+		await reach(train[0])
 		await act()
 	if not await check("la gare propose ses voyages", await wait(func(): return main.panel is ChoixPanel, 5.0)):
 		return
 	await pause(0.6)
 	await shot("ciel_gare")
 	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
-	await pause(3.0)
+	await check("on est assis dans la nacelle", await wait(func(): return main.player.sitting, 8.0))
+	await pause(0.7)
+	await shot("train_assis")
+	await check("le train nous emporte", await wait(func(): return main.player.global_position.x > Interieur.ORIGIN.x + 4.0, 8.0))
 	await shot("ciel_trajet")
+	await wait(func(): return main.player.global_position.x > Interieur.ORIGIN.x + 16.0, 8.0)
+	await shot("train_envol")
 	if not await check("arrivee au Monde des Nuages", await wait(func(): return Nuages.here() and playing(), 120.0)):
 		return
+	await check("on est descendu du train", not main.player.sitting and main.walk.ground_ok(main.player.pos2().x, main.player.pos2().y))
 	await pause(1.0)
 	await shot("ciel_arrivee")
 	await check("l'aventure le note", await wait(func(): return Guide.ok("train_ciel"), 3.0))
@@ -5716,6 +6198,7 @@ func e_ciel() -> void:
 	await check("le cristal donne des eclats", Guide._stat("eclats_ciel") >= 1)
 	var drop := _sky_act("goutte")
 	if await check("des gouttes au pied de l'arc-en-ciel", drop != null):
+		await check("on peut y aller a pied", main.walk.path_length(main.player.pos2(), Vector2(drop.pos.x, drop.pos.z)) > 0.0)
 		await _at(drop, 0.6)
 		await act()
 		await pause(0.6)
@@ -5733,6 +6216,57 @@ func e_ciel() -> void:
 	await shot("ciel_pierre")
 	await shut()
 	await check("la pierre est lue", Guide.ok("pierre_ciel"))
+
+
+func e_vide() -> void:
+	## Là-haut, personne ne tombe dans le vide et personne ne reste coincé au pied d'une falaise.
+	if not Nuages.here():
+		return
+	await wait(playing, 6.0)
+	var pl := main.player
+	var suit := pl.can_swim
+	Clock.hour = 12.0
+	# avec la combinaison, on descendait jusque sous les nuages, près du magasin et du gros coussin
+	for way: Array in [[Vector2(-6.5, -5.0), Vector2(-1, -1)], [Vector2(16.0, 5.5), Vector2(1, 1)], [Vector2(17.0, 8.0), Vector2(0, -1)]]:
+		for on: bool in [true, false]:
+			var from := Vector2(main.walk.nearest_free(way[0]))
+			pl.can_swim = on
+			pl.teleport(from, (way[1] as Vector2).normalized())
+			await pause(0.3)
+			main.hud.stick = (way[1] as Vector2).normalized().rotated(main.cam.yaw)
+			await pause(2.2)
+			main.hud.stick = Vector2.ZERO
+			await pause(0.4)
+			var p := pl.pos2()
+			await check("on ne tombe pas du bord %s, %s combinaison (%s)" % [from, "avec" if on else "sans", p.snapped(Vector2(0.1, 0.1))], main.walk.ground_ok(p.x, p.y) and main.walk.connected(p, from))
+	await shot("ciel_bord")
+	pl.can_swim = suit
+	# au pied de la colline, il fallait faire tout le tour pour remonter : on n'y saute plus
+	for way: Array in [[Vector2(-13.0, -37.0), Vector2(-1, 0)], [Vector2(15.0, -38.5), Vector2(1, 0.4)]]:
+		pl.teleport(way[0], (way[1] as Vector2).normalized())
+		await pause(0.3)
+		var l := pl.ahead()
+		await check("pas de saut sans retour en %s" % way[0], l.is_empty() or main.walk.way_back(l.p, pl.pos2()) >= 0.0 and main.walk.way_back(l.p, pl.pos2()) < Player.RETOUR)
+	# le pont arc-en-ciel : du haut de la colline jusqu'à l'îlot de Cendre, puis retour
+	var top := Vector2(main.walk.nearest_free(Vector2(10.0, -36.0)))
+	var isle := Vector2(main.walk.nearest_free(Vector2(37.0, -32.0)))
+	pl.teleport(top, Vector2(1, 0))
+	pl.go_to(isle)
+	await wait(func(): return pl.pos2().x > 21.0, 12.0)
+	await shot("ciel_arc")
+	await check("l'arc-en-ciel mene chez Cendre", await wait(func(): return pl.pos2().distance_to(isle) < 1.2, 25.0))
+	pl.go_to(top)
+	await check("et on en revient", await wait(func(): return pl.pos2().distance_to(top) < 1.2, 25.0))
+	# et si quelqu'un tombait malgré tout, un petit nuage le remonterait
+	var sure := pl.pos2()
+	pl.stop_path()
+	pl.global_position = Vector3(-9.0, main.data.height(-9.0, -7.5), -7.5)
+	await wait(func(): return pl.locked, 4.0)
+	await pause(0.9)
+	await shot("ciel_nuage_secours")
+	await check("un petit nuage nous remonte", await wait(func(): return playing() and not pl.locked and pl.pos2().distance_to(sure) < 1.5, 8.0))
+	await pause(0.6)
+	await shot("ciel_remonte")
 
 
 func e_soleils() -> void:
@@ -5854,9 +6388,14 @@ func e_baleineau() -> void:
 func e_graine() -> void:
 	## De retour : la graine a germé, on la plante, et elle grandit deux nuits de suite.
 	if Nuages.here():
+		# par le même train : on s'assied, il s'en va par le ciel, et l'on descend à la gare
 		main.clouds.leave()
+		await check("au retour aussi, on monte dans le train", await wait(func(): return main.player.sitting, 12.0))
+		await pause(1.6)
+		await shot("train_retour")
 	if not await check("retour sur l'ile", await wait(func(): return not Jeu.away() and playing(), 90.0)):
 		return
+	await check("on descend a la gare", main.player.pos2().distance_to(main.batiments.threshold("gare")) < 2.5)
 	if Jeu.count("graine_lumiere") == 0 and Jeu.in_stock("pousse_lumiere") == 0:
 		Jeu.add_item("graine_lumiere", 1, true)
 		main.clouds.at_home()

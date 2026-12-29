@@ -2,7 +2,7 @@ class_name LieuSpecial
 extends Interieur
 ## Un lieu à part, derrière un portail ou au bout d'un rayon : il a son ciel, sa lumière et ses règles. Ni maison, ni grotte.
 
-const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage"}
+const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage", "quai_ciel": "Le quai du ciel"}
 
 var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
 var hosts := {}                      ## ceux qui nous accueillent : nom -> HabitantRig
@@ -13,7 +13,12 @@ static func is_one(where: String) -> bool:
 
 
 static func create(where: String) -> LieuSpecial:
-	return GrandeCage.new() if where == "cage" else PisteEtincelle.new()
+	match where:
+		"cage":
+			return GrandeCage.new()
+		"quai_ciel":
+			return QuaiCiel.new()
+	return PisteEtincelle.new()
 
 
 func build(where: String, who: Node3D) -> void:

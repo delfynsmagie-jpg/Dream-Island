@@ -284,7 +284,7 @@ def faire():
     ms.update(nuages()); c, e = coussin(); ms["coussin"] = c + [fin(e)]; ms["marche"] = marche()
     for k, l in soleils().items(): ms[k] = finish(l, wall=True)
     for k, l in grand_soleil().items(): ms[k] = l if k == "mousse" else finish(l, wall=k != "vasque")
-    ms["quai"] = fin(quai()); ms["rail"] = fin(rail()); a, t = abri(); ms["abri"] = double(a, t); ms["lampion"] = fin(lampion()); ms["portique"] = fin(portique())
+    ms["quai"] = finish(quai(), wall=True); ms["rail"] = fin(rail()); a, t = abri(); ms["abri"] = double(a, t); ms["lampion"] = fin(lampion()); ms["portique"] = fin(portique())
     for p in L["ponts"]:
         if p["id"] == "cache": continue
         m = passerelle(p, p["id"] == "arc"); ms["pont_" + p["id"]] = m if p["id"] == "arc" else finish(m, wall=True)

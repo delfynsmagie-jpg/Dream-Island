@@ -720,6 +720,33 @@
    "lanterne_nuage",
    "nuages",
    8
+  ],
+  [
+   "recres_gagnees",
+   1,
+   "Gagner {n} parties à la récré",
+   15,
+   "jeu",
+   "recre",
+   9
+  ],
+  [
+   "concerts",
+   1,
+   "Jouer {n} concerts sur la Scène des Étoiles",
+   16,
+   "note",
+   "scene",
+   8
+  ],
+  [
+   "metiers",
+   1,
+   "Faire {n} services dans les petits métiers",
+   17,
+   "sac_dos",
+   "metiers",
+   10
   ]
  ]
 }

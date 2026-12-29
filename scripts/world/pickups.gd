@@ -218,6 +218,9 @@ func set_detail(with_shadows: bool) -> void:
 
 
 static func _ground_size(id: String) -> float:
+	## Au Monde des Nuages, tout est blanc et lumineux : ce que l'on y ramasse est bien plus gros, pour se voir de loin.
+	if Nuages.here():
+		return {"plume_aurore": 4.6, "coton_nuage": 4.4, "eclat_soleil": 4.2}.get(id, 3.0)
 	return 1.25 if Db.items[id].glb == "objets" else 0.95
 
 
@@ -233,7 +236,66 @@ func _ground_item(id: String, p: Vector3, yaw: float, d := {}) -> Node3D:
 	data.merge(d)
 	var it := inter.add(Interactable.make("objet", p, 1.0, "Ramasser", "main", data, 1))
 	mi.set_meta("inter", it)
+	if Nuages.here():
+		_shine(mi, p, n, yaw)
 	return mi
+
+
+var _sky: Array = []                 ## Monde des Nuages : [objet, cercle, hauteur]
+static var _ring_mat: StandardMaterial3D
+
+
+static func ring(at: Vector3, up := Vector3.UP) -> MeshInstance3D:
+	## Un cercle de lumière posé au sol : là-haut, tout est blanc, et ce qui se ramasse doit se voir de loin.
+	if _ring_mat == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.50, 0.66, 0.80, 0.90, 1.0])
+		g.colors = PackedColorArray([Color("#ffd45e", 0.40), Color("#ffd45e", 0.16), Color("#ffc53d", 0.95), Color("#8f6fe8", 0.85), Color("#8f6fe8", 0.22), Color("#8f6fe8", 0.0)])
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.width = 128
+		t.height = 128
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		_ring_mat = StandardMaterial3D.new()
+		_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_ring_mat.albedo_texture = t
+		_ring_mat.disable_receive_shadows = true
+	var h := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(1.35, 1.35)
+	h.mesh = pm
+	h.material_override = _ring_mat
+	h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	h.visibility_range_end = 34.0
+	h.transform = Transform3D(Basis(Quaternion(Vector3.UP, up)), at + up * 0.035)
+	return h
+
+
+func _shine(mi: MeshInstance3D, p: Vector3, up: Vector3, yaw: float) -> void:
+	## Au Monde des Nuages, ce qui se ramasse brille et tourne doucement, au-dessus de son cercle.
+	for s in mi.mesh.get_surface_count():
+		if mi.get_surface_override_material(s) == world.objet_mat:
+			mi.set_surface_override_material(s, Modeles.objet({"lueur_jour": 0.22, "lueur_force": 0.8}))
+	mi.basis = Basis(Vector3.UP, yaw).scaled(Vector3.ONE * _ground_size(mi.get_meta("inter").data.id))
+	var h := ring(p, up)
+	_holder.add_child(h)
+	_sky.append([mi, h, p.y + 0.16])
+
+
+func _float_sky(delta: float) -> void:
+	for k in range(_sky.size() - 1, -1, -1):
+		var mi: Variant = _sky[k][0]
+		if not is_instance_valid(mi) or not (mi as Node).is_inside_tree() or not (mi as Node).get_meta("inter").enabled:
+			if is_instance_valid(_sky[k][1]):
+				_sky[k][1].queue_free()
+			_sky.remove_at(k)
+			continue
+		var n := mi as MeshInstance3D
+		n.rotate_y(delta * 0.9)
+		n.position.y = float(_sky[k][2]) + 0.06 * sin(_t * 2.1 + n.position.x)
 
 
 # --- ce que portent les arbres --------------------------------------------------------------
@@ -573,6 +635,8 @@ func _drop(mi: MeshInstance3D, id: String, trunk: Vector3, player_pos: Vector3, 
 
 func _process(delta: float) -> void:
 	_t += delta
+	if not _sky.is_empty():
+		_float_sky(delta)
 	for id: String in _stars:
 		_fruit.set_transform_of(_stars[id], _place_of(nature.trees[id], "poussiere_etoile", 0))
 	if _t > _next_check:

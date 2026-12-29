@@ -230,7 +230,10 @@ func t_donnees() -> void:
 		for m in p.meubles:
 			check("plan %s : %s" % [k, m[0]], Db.items.has(m[0]))
 		for m in p.props:
-			check("plan %s : %s" % [k, m[0]], Db.props.objets.has(m[0]) and Modeles.mesh("props", m[0]) != null)
+			var pf: Dictionary = Db.props.objets.get(m[0], {})
+			check("plan %s : %s" % [k, m[0]], not pf.is_empty() and Modeles.mesh(pf.get("glb", "props"), pf.get("piece", m[0])) != null)
+		if p.has("portail"):
+			check("plan %s : le portail mene quelque part" % k, LieuSpecial.is_one(p.portail[3]) and Db.props.objets.has("portail_ciel"))
 	for f in Db.fleurs:
 		for x in Db.fleurs[f].croise:
 			check("croisement %s %s" % [f, x], x.max() < Db.fleurs[f].couleurs.size())
@@ -435,8 +438,10 @@ func t_horloge() -> void:
 	check("chez un ami, une heure plus tard", absf(Clock.now() - was - 3600.0) < 1.0)
 	Clock.follow(Clock.now() + 1.0)
 	check("une seconde d'ecart ne compte pas", absf(Clock.now() - was - 3600.0) < 1.5)
-	Clock.follow(Clock.now() + 9.0e8)
-	check("une montre folle ne nous emmene pas loin", Clock.now() - was < 2.2 * 86400.0)
+	Clock.follow(Clock.now() + 40.0 * 86400.0)
+	check("son telephone n'est pas au meme jour : on le suit d'un coup", absf(Clock.now() - was - 3600.0 - 40.0 * 86400.0) < 2.5)
+	Clock.follow(Clock.now() + 9.0e10)
+	check("une montre folle ne nous emmene pas a plus d'un an", Clock.now() - was <= Clock.ECART + 2.0)
 	Clock.home()
 	check("de retour chez soi, l'heure du telephone", Clock.shift == 0.0)
 
@@ -4432,6 +4437,188 @@ func t_celestes() -> void:
 	for k in 3:
 		Missions.store().histoires["azur_%d" % k] = {"etat": "finie", "depuis": {}, "jour": 1}
 	check("azur : toute sa confiance", Celestes.trusted("azur") and Celestes.stories() == 3)
+
+
+func t_groupe() -> void:
+	## Le groupe de musique : des partitions jouables, un jugement juste, des instruments qui se reconnaissent de loin, des cadeaux qui existent.
+	var songs := Concert.songs()
+	check("trois morceaux", songs.size() == 3)
+	for s: Dictionary in songs:
+		check("le morceau %s a un nom, une phrase, une durée" % s.id, s.nom != "" and s.dit != "" and float(s.long) > 30.0 and float(s.bpm) > 60.0)
+		for p: String in Musicien.PISTES:
+			check("la piste %s de %s s'entend" % [p, s.id], ResourceLoader.exists("res://assets/audio/groupe_%s_%s.ogg" % [s.id, p]))
+			var before := 0
+			for h in [1, 2, 3]:
+				var l := Concert.chart(s.id, p, h)
+				var fine := true
+				var last: Array[float] = [-9.0, -9.0, -9.0]
+				var prev := -9.0
+				var same := 0
+				for n: Array in l:
+					same = same + 1 if absf(float(n[0]) - prev) < 0.02 else 1
+					if n[1] not in [0, 1, 2] or float(n[0]) < prev - 0.001 or float(n[0]) - last[n[1]] < 0.15 or float(n[0]) < 0.0 or float(n[0]) > float(s.long) or same > 2:
+						fine = false
+					last[n[1]] = n[0]
+					prev = n[0]
+				check("%s, %s, niveau %d : %d notes jouables" % [s.id, p, h, l.size()], fine and l.size() >= 20 and l.size() >= before)
+				before = l.size()
+	var easy: Variant = Settings.values.easy
+	Settings.values.easy = false
+	var c := Concert.new()
+	add_child(c)
+	c.set_process(false)
+	c.alone = true
+	c.setup("petit_nuage", "guitare", 1)
+	c._sung = true
+	c.running = true
+	var n0: Array = c.notes[0]
+	c.t = float(n0[0]) + 0.03
+	check("une note frappée au bon moment est parfaite", c.press(n0[1]) == 2 and c.combo == 1)
+	check("elle ne compte qu'une fois", c.press(n0[1]) == 0 and c.perfect == 1)
+	var n1: Array = c.notes[1]
+	c._lag = 0.0
+	c.t = float(n1[0]) - 0.17
+	check("un peu en avance : bien", c.press(n1[1]) == 1 and c.good == 1)
+	var n2: Array = c.notes[2]
+	c._lag = 0.0
+	c.t = float(n2[0])
+	check("la mauvaise touche ne prend pas la note", c.press((int(n2[1]) + 1) % 3) == 0 or c.notes[2][2] == 0)
+	c.t = float(n2[0]) + 0.6
+	c._process(0.0)
+	check("une note passée est manquée", int(c.notes[2][2]) == -1 and c.gone >= 1 and c.combo == 0)
+	c.perfect = c.notes.size()
+	check("tout juste : trois étoiles", is_equal_approx(c.score(), 1.0) or c.score() <= 1.0 and Concert.stars_for(c.score()) == 3)
+	check("les étoiles", Concert.stars_for(0.0) == 0 and Concert.stars_for(0.4) == 1 and Concert.stars_for(0.7) == 2 and Concert.stars_for(0.95) == 3)
+	Settings.values.easy = true
+	var d := Concert.new()
+	add_child(d)
+	d.set_process(false)
+	d.alone = true
+	d.setup("minuit", "batterie", 2)
+	d._sung = true
+	d.running = true
+	d.t = float(d.notes[0][0]) + 0.28
+	check("jeu simplifié : plus de marge, et n'importe quelle touche", d.press((int(d.notes[0][1]) + 1) % 3) > 0)
+	Settings.values.easy = easy
+	c.queue_free()
+	d.queue_free()
+	for p: String in Musicien.PISTES:
+		var j: Array = Musicien.JEU[p]
+		check("%s : geste et instrument voyagent sur le réseau" % p, j[0] in Protocole.BOUCLES and j[1] in Protocole.OUTILS and Musicien.of(j[0], j[1]) == p)
+		var st := Protocole.read_state(Protocole.write_state({"lieu": "", "p": Vector3.ZERO, "a": 0.0, "pose": j[0], "outil": j[1], "etat": (5 << 5) | Ami.Etat.LOIN}))
+		check("%s : on le reconnaît chez l'autre" % p, Musicien.of(st.pose, st.outil) == p and int(st.etat) >> 5 == 5 and int(st.etat) & Ami.Etat.LOIN != 0)
+		check("%s : une place sur la scène et des habitants pour la tenir" % p, Groupe.PLACES.has(p) and Groupe.TENUS_PAR[p].all(func(w: String) -> bool: return Citadins.townie(w)))
+		check("%s : son dessin" % p, ResourceLoader.exists("res://assets/icons/%s.png" % p))
+	for g: Array in Groupe.CADEAUX:
+		check("cadeau de la scène : %s" % g[1], Db.items.has(g[1]) and Db.items[g[1]].has("exclu") and int(g[0]) <= songs.size() * Musicien.PISTES.size() * 3)
+	check("sept façons de le dire tiennent dans trois bits", Groupe.REJOINT == 7 and songs.size() + 4 <= 7)
+	Jeu.state = Jeu.new_state()
+	check("au départ, aucune étoile", Groupe.total() == 0 and Groupe.stars("minuit", "basse") == 0)
+
+
+func t_recre() -> void:
+	## La récré : quatre jeux, trois difficultés, des cadeaux qui existent, assez d'habitants sans magasin, et des annonces toujours vérifiées.
+	Jeu.state = Jeu.new_state()
+	check("quatre jeux, trois difficultés", Recre.JEUX.size() == 4 and Recre.DUR.size() == 3 and Recre.PAIE.size() == 4 and Recre.FOIS.size() == 3)
+	for g: String in Recre.JEUX:
+		var f: Dictionary = Recre.JEUX[g]
+		check("%s : un dessin, une phrase, une aide" % g, ResourceLoader.exists("res://assets/icons/%s.png" % f.icone) and f.dit != "" and f.aide != "" and Recre.EQUIPIERS.has(g))
+		check("%s : une étape de quête" % g, Guide.PAS.has("jeu_" + g) and not Guide.ok("jeu_" + g))
+		Jeu.stat("gagne_" + g)
+		check("%s : gagner coche l'étape" % g, Guide.ok("jeu_" + g))
+	var last := 0
+	for c: Array in Recre.CADEAUX:
+		check("cadeau %s : il existe, on ne peut pas l'acheter" % c[1], Db.items.has(c[1]) and Db.items[c[1]].get("exclu", false) and int(c[0]) > last and int(c[0]) <= 36)
+		last = c[0]
+	check("le tapis du chapitre existe", Db.items.has("tapis_couleurs"))
+	var free := Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
+	check("assez d'habitants sans magasin (%d)" % free.size(), free.size() >= 9)
+	for r in 3:
+		var f: Dictionary = CacheCache.RANGS[r]
+		check("cache-cache %d : des cachettes libres pour tout le monde" % r, int(f.places) >= int(f.copains) + 6 and int(f.copains) + 1 <= free.size())
+		check("cache-cache %d : on peut semer le chercheur" % r, float(f.v) * 1.32 < Player.RUN_SPEED + 0.1 and float(f.vue) < 9.0)
+		check("couleurs et fanions %d : les autres ne courent pas plus vite que nous" % r, float(Couleurs.RANGS[r].eux) < Player.RUN_SPEED and float(Fanions.RANGS[r].eux) < Player.RUN_SPEED)
+	check("on compte dans le parc", CacheCache.PARC.has_point(CacheCache.CAMP))
+	check("les camps sont sur la place, hors de la fontaine", JeuEquipe.CAMPS.all(func(p: Vector2) -> bool: return p.distance_to(JeuEquipe.C) < JeuEquipe.R - 1.0 and p.distance_to(JeuEquipe.C) > JeuEquipe.TROU + 1.0))
+	check("chacun chez soi", Fanions.ground(JeuEquipe.CAMPS[0]) == 0 and Fanions.ground(JeuEquipe.CAMPS[1]) == 1)
+	# une annonce venue d'un autre téléphone : bornée, vérifiée, ou refusée
+	var spots := []
+	for k in 12:
+		spots.append([-45.0 + 3.0 * k, -30.0, k % 5, 0.2])
+	var good := {"k": "cherche", "r": 1, "eq": [4, 7], "places": spots, "ou": range(12), "qui": free.slice(0, 7), "nb": 4}
+	var o := Recre.checked(4, 7, good)
+	check("une annonce juste passe", not o.is_empty() and o.places.size() == 12 and o.nb == 4 and o.r == 1)
+	check("celui qui annonce doit mener", Recre.checked(5, 7, good).is_empty())
+	check("et l'on doit en être", Recre.checked(4, 9, good).is_empty())
+	for bad: Dictionary in [{"k": "guerre"}, {"k": 12}, {"eq": "tous"}, {"eq": [4]}, {"eq": [4, "7"]}, {"places": 3}, {"places": [[1, 2], "x", null]}, {"ou": [0, 1]}, {"ou": [900, -3]}, {"qui": ["dragon", 5]}]:
+		var d := good.duplicate(true)
+		d.merge(bad, true)
+		check("annonce refusée : %s" % str(bad), Recre.checked(4, 7, d).is_empty())
+	var far := good.duplicate(true)
+	far.places[0] = [900.0, 900.0, 2, 0.0]
+	check("une cachette hors du parc ne passe pas", Recre.checked(4, 7, far).is_empty() or Recre.checked(4, 7, far).places.size() == 11)
+	far = good.duplicate(true)
+	far.r = 99
+	far.nb = -5
+	check("les nombres fous sont bornés", Recre.checked(4, 7, far).r == 2 and Recre.checked(4, 7, far).nb == 1)
+	var teams := {"k": "fanions", "r": 0, "eq": [4, 7], "camps": {4: 0, 7: 55}, "qui": free.slice(0, 8)}
+	check("les équipes aussi", Recre.checked(4, 7, teams).camps == {4: 0, 7: 1})
+	teams.camps = "rouge"
+	check("sans équipe donnée, tous chez les Soleils", Recre.checked(4, 7, teams).camps == {4: 0, 7: 0})
+	# la fenêtre du kiosque et celle du résultat s'ouvrent
+	for k in 3:
+		check("les étoiles de chaque difficulté", Recre.stars("cache", k) == 0)
+	Recre.mine().etoiles["cache:1"] = 3
+	check("elles s'additionnent", Recre.total() == 3 and Recre.stars("cache", 1) == 3)
+	Jeu.state = Jeu.new_state()
+
+
+func t_metiers() -> void:
+	## Les petits métiers : trois rangs chacun, des commandes toujours possibles, une paie qui monte, un cadeau qui existe.
+	Jeu.state = Jeu.new_state()
+	check("trois métiers, trois rangs", Metiers.LISTE.size() == 3 and Metiers.RANGS.size() == 3 and Metiers.PAIE.size() == 3 and Metiers.PAIE[0] < Metiers.PAIE[1] and Metiers.PAIE[1] < Metiers.PAIE[2])
+	for k: String in Metiers.LISTE:
+		var f: Dictionary = Metiers.LISTE[k]
+		check("%s : un chef de la ville, un lieu, un dessin" % k, Citadins.townie(f.chef) and (f.lieu == "" or Db.batiments.has(f.lieu)) and ResourceLoader.exists("res://assets/icons/%s.png" % f.icone))
+		check("%s : seul le premier rang est ouvert" % k, Metiers.open_rank(k, 0) and not Metiers.open_rank(k, 1) and not Metiers.open_rank(k, 2))
+		check("%s : une étape de quête" % k, Guide.PAS.has(k) and not Guide.ok(k))
+	Metiers.mine().etoiles["service:0"] = 2
+	check("deux étoiles ouvrent le rang suivant", Metiers.open_rank("service", 1) and not Metiers.open_rank("service", 2) and Metiers.total() == 2)
+	check("les étoiles de métier", Metiers.stars_for(0.0) == 0 and Metiers.stars_for(0.5) == 1 and Metiers.stars_for(0.7) == 2 and Metiers.stars_for(1.0) == 3)
+	for r in 3:
+		check("service, rang %d : des plats à la carte" % r, Service.RANGS[r][3] <= Service.PLATS.size() and Service.RANGS[r][4] >= 2 and Service.RANGS[r][0] * 5 < Service.RANGS[r][1])
+		var p := BouquetsPanel.new(r)
+		add_child(p)
+		p.running = true
+		var fine := true
+		for n in 40:
+			p._next()
+			var sum := 0
+			for f: String in p.want:
+				sum += int(p.want[f])
+				fine = fine and f in p.kinds()
+			fine = fine and sum >= BouquetsPanel.RANGS[r][3] and sum <= BouquetsPanel.RANGS[r][4]
+		check("bouquets, rang %d : toujours faisables" % r, fine)
+		p._next()
+		var no: Array = p.kinds().filter(func(f: String) -> bool: return not p.want.has(f))
+		if not no.is_empty():
+			p.add(no[0])
+			check("une fleur de trop ne compte pas", p.faults == 1 and p.mine.is_empty())
+		for f: String in p.want:
+			for k in int(p.want[f]):
+				p.add(f)
+		check("le bon bouquet est accepté", p.done == 1 and p.points > 0.3)
+		p.queue_free()
+	for id: String in Service.PLATS:
+		check("plat servi : %s" % id, Db.items.has(id) and Db.icon(id) != null)
+	for f: String in BouquetsPanel.FLEURS:
+		check("fleur : %s" % f, BouquetsPanel.NOMS.has(f) and BouquetsPanel.tex(f) != null)
+	for r: Array in Tournee.RANGS:
+		check("tournée : %d colis, une marge juste" % r[0], int(r[0]) >= 4 and float(r[1]) > 1.1)
+	for what: String in ["chariot", "colis", "balise"]:
+		check("modèle : %s" % what, Modeles.mesh("metiers", what) != null)
+	check("la cloche d'argent se gagne", Db.items.has("cloche_service") and Db.items.cloche_service.has("exclu"))
+	Jeu.state = Jeu.new_state()
 
 
 func t_lumiere() -> void:

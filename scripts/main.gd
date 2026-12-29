@@ -66,6 +66,9 @@ var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
 var city: Ville
 var fun: Plaisirs
+var band: Groupe                     ## le groupe de musique, sur la Scène des Étoiles
+var jobs: Metiers                    ## les petits métiers de la grande ville
+var recess: Recre                    ## la récré : cache-cache et jeux d'équipe
 var town: Mairie
 var guide: Guide
 var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
@@ -116,6 +119,7 @@ func _ready() -> void:
 	add_child(voile)
 	voile.loading(0.02)
 	await _frames(2)
+	Navigateur.start(self)
 	await _build()
 	if OS.has_feature("editor") or OS.is_debug_build():
 		print("CONSTRUCTION ", build_ms)
@@ -272,6 +276,9 @@ func _build_systems() -> void:
 	travel = Voyages.new()
 	city = Ville.new()
 	fun = Plaisirs.new()
+	band = Groupe.new()
+	jobs = Metiers.new()
+	recess = Recre.new()
 	town = Mairie.new()
 	guide = Guide.new()
 	share = Partage.new()
@@ -286,7 +293,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -973,9 +980,9 @@ func _process(delta: float) -> void:
 		_title_shot()
 		_ease_title(delta)
 		return
-	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing
+	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing or jobs.step != "" or band.step != "" or recess.step not in ["", "attente"]
 	if news.hold != quiet:
-		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation
+		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation, du service ou de la partie
 	_amb_t -= delta
 	if _amb_t <= 0.0:
 		_amb_t = 0.4
@@ -1449,7 +1456,10 @@ func _act(i: Interactable) -> void:
 		"habitant":
 			_talk(folk.all[i.data.who])
 		"ami":
-			share.meet(i.data.ami)
+			if i.data.has("voyage"):
+				share.trip.meet(i.data.ami)
+			else:
+				share.meet(i.data.ami)
 		"rocher":
 			if _lacks("pioche", "casser ce rocher"):
 				return
@@ -1933,7 +1943,7 @@ func _go_in(lieu: String) -> void:
 	_busy = true
 	player.locked = true
 	hud.set_visible_hud(false)
-	Son.play("porte", -4.0)
+	Son.play("magie" if "quai_ciel" in [lieu, from] else "porte", -4.0)
 	_aim_voile()
 	await voile.close(0.45)
 	_enter_room_now(lieu, from)
@@ -2407,6 +2417,9 @@ func _open_friends(page := "") -> void:
 		if mode == Mode.JEU and not _busy:
 			_open_panel(JoueursPanel.new(share))
 		return
+	if share.role == "" and not share.trip.here().is_empty():
+		_open_chat()                     # en voyage, on se parle ; la partie, elle, se règle depuis l'île
+		return
 	if mode == Mode.TITRE:
 		var t := AmisPanel.new(share, page)
 		layer.add_child(t)
@@ -2416,7 +2429,7 @@ func _open_friends(page := "") -> void:
 
 
 func _open_chat() -> void:
-	if mode == Mode.JEU and not _busy and share.role != "":
+	if mode == Mode.JEU and not _busy and (share.role != "" or not share.trip.here().is_empty()):
 		_open_panel(PhrasesPanel.new(share))
 
 

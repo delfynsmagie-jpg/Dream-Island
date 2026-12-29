@@ -180,6 +180,91 @@
   },
   "saisons": {}
  },
+ "duvet": {
+  "nom": "Duvet",
+  "metier": "chef de quai, à la gare des nuages",
+  "couleur": "#6FA8E8",
+  "modele": "res://assets/models/pepin.glb",
+  "echelle": 1.04,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.034,
+    0.043
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.018,
+    0.006,
+    0.007,
+    0.16
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.095,
+    0.004
+   ],
+   "bouche_style": 0,
+   "sourire": 0.4,
+   "joues": 0.7,
+   "paupiere": 0.95,
+   "iris": "#5B6FD0",
+   "cil": "#3a4a7a",
+   "sourcil": "#8FB4E6",
+   "bouche": "#f59a3c",
+   "joue": "#ff9a7a",
+   "texture": "res://assets/textures/habitants/duvet_visage.png",
+   "dos": "#F4FAFF",
+   "sombre": "#8FB4E6"
+  },
+  "ciel_couleurs": [
+   "#FFF3C4",
+   "#BFE3FF",
+   "#8FB4F5",
+   "#B7A6F2"
+  ],
+  "voix": {
+   "hauteur": 1.32,
+   "variation": 0.24
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#BFE3FF",
+    "b": "#BFE3FF",
+    "c": "#FFF3C4"
+   },
+   "collier_ete": {
+    "a": "#FFF3C4",
+    "b": "#BFE3FF",
+    "c": "#FFFFFF",
+    "d": "#8FB4F5"
+   },
+   "foulard": {
+    "a": "#5E7FD8",
+    "b": "#5E7FD8",
+    "c": "#FFE08A"
+   },
+   "chapeau": {
+    "a": "#4F6BC9",
+    "b": "#33458F",
+    "c": "#FFE08A"
+   }
+  },
+  "saisons": {}
+ },
  "zouf": {
   "nom": "Capitaine Zouf",
   "metier": "pilote le vaisseau de minuit",

@@ -67,6 +67,7 @@ var goal: Suivi                      ## l'étape en cours et ce qu'il manque ; o
 var _fps: Label
 var _friends: Bouton                 ## joueurs présents, pendant une partie à plusieurs
 var _chat: Bouton
+var bare := false                    ## pendant un jeu : voir « set_bare »
 var _show := 1.0
 var _time := 0.0
 var _mouse_look := false
@@ -469,6 +470,15 @@ func set_visible_hud(on: bool) -> void:
 		_toggle_emotes(false)
 
 
+func set_bare(on: bool) -> void:
+	## Pendant un jeu, on garde de quoi bouger, les gestes, les amis et les réglages. L'heure, la bourse, le sac et la carte reviennent après.
+	if bare == on:
+		return
+	bare = on
+	for n: Control in [_clock, _purse, gauges, goal, _bag, _map, _book, _ride]:
+		n.scale = Vector2.ZERO if on else Vector2.ONE
+
+
 func release_all() -> void:
 	_joy_finger = -1
 	stick = Vector2.ZERO
@@ -590,7 +600,7 @@ func _process(delta: float) -> void:
 		_shown_songes = want if _shown_songes < 0.0 or absf(want - _shown_songes) < 1.0 else lerpf(_shown_songes, want, 1.0 - exp(-delta * 9.0))
 		_songes.text = str(roundi(_shown_songes))
 		_level.queue_redraw()
-	_build.visible = Jeu.open("construire") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.CONSTRUIRE or Jeu.malle != null
+	_build.visible = (Jeu.open("construire") and not Jeu.dream() and Jeu.right() >= Protocole.Droit.CONSTRUIRE or Jeu.malle != null) and not bare
 	if absf(_purse.position.x - (_clock.position.x + _clock.size.x + 12.0)) > 1.0 or absf(gauges.position.x - (_purse.position.x + _purse.size.x + 12.0)) > 1.0:
 		_place_purse()
 	if _fps.visible:

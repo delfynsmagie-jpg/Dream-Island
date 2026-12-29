@@ -761,4 +761,25 @@ def _(k): k.poly((22, 32), (78, 32), (72, 90), (28, 90), r=6); k.line((14, 24), 
 def _(k): k.ring(28, 74, 12, 7); k.ring(72, 74, 12, 7); k.line((35, 64), (68, 14), w=9); k.line((65, 64), (32, 14), w=9); k.erase(); k.dot(50, 41, 3); k.erase(False)
 
 
+@I("batterie")
+def _(k): k.ell(50, 60, 27, 10).rect(23, 58, 54, 22, 9); k.erase(); k.ell(50, 59, 20, 5.4); k.erase(False); k.line((16, 22), (42, 54), w=6).line((84, 22), (58, 54), w=6).dot(16, 22, 6).dot(84, 22, 6)
+
+
+@I("guitare")
+def _(k): k.dot(35, 66, 21).dot(48, 53, 15); k.line((44, 57), (76, 24), w=9).line((71, 17), (84, 30), w=9); k.erase(); k.dot(39, 62, 7.5); k.erase(False)
+
+
+@I("basse")
+def _(k): k.dot(32, 66, 22); k.erase(); k.dot(44, 80, 14); k.erase(False); k.line((36, 63), (80, 20), w=8).line((72, 12), (88, 28), w=10).star(27, 60, 8, 4, lw=1)
+
+
+@I("clavier")
+def _(k):
+    k.rect(12, 32, 76, 40, 7); k.erase(); [k.line((x, 38), (x, 67), w=3) for x in (27, 42.5, 57.5, 73)]; [k.rect(x - 4, 33, 8, 20, 2) for x in (27, 42.5, 57.5, 73)]; k.erase(False)
+
+
+@I("flute")
+def _(k): k.line((16, 72), (82, 34), w=13); k.erase(); [k.dot(x, y, 3.6) for x, y in ((40, 58.2), (50, 52.4), (60, 46.7), (70, 40.9))]; k.erase(False); k.dot(24, 34, 7).line((30, 34), (30, 14), w=4.5).line((30, 14), (42, 18), w=5)
+
+
 print(len(os.listdir(OUT)), "icones")

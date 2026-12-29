@@ -1577,107 +1577,114 @@
  },
  "gare": {
   "taille": "L",
-  "papier": 6,
-  "sol": 8,
-  "rideaux": "#3f5e9e",
+  "papier": 19,
+  "sol": 12,
+  "rideaux": "#ffffff",
   "teintes": [
-   "#d9584f",
-   "#a9764f",
-   "#f0c25a"
+   "#a9c8ff",
+   "#fff3e4",
+   "#ffd36b"
   ],
   "fenetres": [
    [
-    205,
+    232,
     1
-   ]
-  ],
-  "murs": [
+   ],
    [
-    "panneau_trains",
-    172,
-    1.45
+    128,
+    1
    ]
   ],
   "props": [
    [
-    "guichet",
-    -2.35,
-    -1.75,
-    24
+    "guichet_ciel",
+    -2.85,
+    -0.95,
+    48
    ],
    [
-    "banc_long",
-    2.75,
-    -1.75,
-    -34
-   ],
-   [
-    "banc_long",
-    3.45,
-    0.35,
-    -78
-   ],
-   [
-    "horloge_gare",
-    0.35,
-    -2.35,
+    "suspendus",
+    0,
+    0,
     0
    ],
    [
     "valises",
+    3.75,
     1.35,
-    -2.45,
-    -20
-   ],
-   [
-    "valises",
-    -3.35,
-    1.05,
-    60
+    -100
    ]
+  ],
+  "portail": [
+   0.0,
+   -2.72,
+   0,
+   "quai_ciel",
+   "Passer le portail"
   ],
   "meubles": [
    [
-    "monstera",
-    3.95,
-    -1.05,
-    0
-   ],
-   [
-    "tapis_luxe",
+    "tapis_nuee",
     0,
-    0.75,
+    0.55,
     0
    ],
    [
-    "lampe_luxe",
-    -3.55,
-    -0.55,
+    "canape_nuage",
+    3.2,
+    -0.95,
+    -58
+   ],
+   [
+    "table_arc",
+    2.15,
+    0.15,
+    0
+   ],
+   [
+    "pouf_nuage",
+    1.75,
+    1.35,
+    20
+   ],
+   [
+    "lampe_soleil",
+    2.55,
+    -2.2,
+    0
+   ],
+   [
+    "lampe_soleil",
+    -2.35,
+    -2.35,
+    0
+   ],
+   [
+    "fauteuil_nuee",
+    -3.45,
+    1.15,
+    100
+   ],
+   [
+    "globe_nuages",
+    -2.55,
+    1.9,
     0
    ]
   ],
   "tenancier": [
-   -2.65,
-   -2.35,
-   24
+   -3.45,
+   -1.5,
+   48
   ],
   "clients": [
    [
-    2.75,
-    -1.75,
-    -34
+    1.75,
+    -0.55,
+    -30
    ]
   ],
-  "actions": [
-   [
-    "train",
-    0.0,
-    -1.35,
-    1.5,
-    "Prendre le train",
-    "gare"
-   ]
-  ],
+  "actions": [],
   "marche": 0.3
  }
 }

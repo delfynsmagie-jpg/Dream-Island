@@ -2,15 +2,49 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
-## 0.17
+## 0.20
 
+- **La récré, à Belle-Étoile**, dès le niveau 15. Au bord de la place, un kiosque porte une grande casquette : c'est là que l'on choisit son jeu, seul ou à plusieurs, en facile, normal ou difficile.
+- **Cache-cache : tu cherches.** Tu fermes les yeux, ils filent se cacher dans le parc. Regarde dans les buissons, les tonneaux, les cartons, les tas de feuilles et les tentes. Froid, tiède, chaud, brûlant : le jeu te guide, et ils ont du mal à ne pas rire.
+- **Cache-cache : tu te caches.** Un habitant compte, puis te cherche. La lumière au sol montre ce qu'il regarde. S'il approche, sors et cours ailleurs.
+- **La bataille des couleurs.** Les Soleils contre les Lunes : la place se peint sous vos pieds, un saut éclabousse, un seau renversé colore tout un coin. La couleur qui couvre le plus gagne.
+- **Les fanions.** Va prendre celui d'en face et rapporte-le dans ton camp, sans te faire toucher. Leur cercle est un abri tant que tu n'as pas pris le fanion.
+- **À plusieurs, tout de suite** : l'un choisit « Jouer à plusieurs », les autres le rejoignent au kiosque. Avec tes amis ou contre eux. Des habitants complètent toujours les équipes.
+- Cinq cadeaux à gagner : le fanion des Soleils, celui des Lunes, une cabane en carton, un sifflet d'or et un tapis renversé.
+- Un nouveau chapitre de quêtes, quatre succès et une quête de niveau.
+- Pendant un concert, un petit métier ou une partie, les bonnes nouvelles attendent la fin pour s'afficher.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
+## 0.19
+
+- **Un groupe de musique sur la Scène des Étoiles**, à Belle-Étoile, dès le niveau 16. Choisis la guitare, la basse, la batterie, le clavier ou la flûte, puis un des trois morceaux. Les notes descendent, tu touches la bonne pastille quand elles arrivent en bas. Les habitants prennent les autres instruments.
+- **À plusieurs, chacun prend le sien** : l'un ouvre la scène et choisit le morceau, les autres montent et se disent prêts, et tout le monde démarre au même moment.
+- **Trois petits métiers en ville**, dès le niveau 17, payés en piécettes. **Le service** à La Casserole d'Étoiles : tu regardes ce que veut chaque client et tu apportes le bon plat. **Les bouquets** chez Églantine : tu composes celui que le client demande. **La tournée du courrier** à vélo : suis la flèche, quatre colis à livrer avant la fin du temps.
+- Chaque métier a trois rangs : apprenti, confirmé, maître. Plus tu es soigneux, plus la paie monte.
+- **Au Monde des Nuages, les plumes, les éclats, le coton et les gouttes sont bien plus gros**, avec un cercle de lumière dessous : on les voit de loin, de jour comme de nuit. Les fils de lumière aussi.
+- Six nouveaux objets à gagner : un micro de scène, une guitare, une basse, un ampli, un disque d'étoiles, une cloche de service.
+- Deux nouveaux chapitres de quêtes, sept succès et des quêtes de niveau qui vont avec.
+- Corrigé : un insecte posé devant une fontaine, un banc ou une porte ne prend plus toute la place. L'autre action reste proposée à côté.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
+## 0.18
+
+- **La gare est devenue une vraie gare des nuages.** Dehors, un grand nuage est posé sur son toit, avec un arc-en-ciel et des étoiles. Dedans, tout est en coton : le guichet, les fauteuils, les nuages suspendus.
+- **Un grand portail de nuages, au fond du hall.** Tu marches dedans, et tu arrives sur un quai suspendu dans le ciel. Le ciel suit l'heure : rose le jour, doré le soir, plein d'étoiles la nuit.
+- **On monte vraiment dans le train.** Tu entres par la petite porte, tu t'assieds, et le train s'envole avec toi à bord, vers le Monde des Nuages ou vers les îles à ressources. Au retour, c'est pareil, et tu descends à la gare.
+- **Duvet, le chef de quai**, une horloge à l'heure, et un tableau qui dit quels trains sont prêts à partir.
+- **Dans une partie privée, on se voit maintenant au Monde des Nuages**, et aussi sur les îles à ressources : vous marchez ensemble, vous vous faites coucou et vous vous parlez. Il faut internet. Chacun garde ses récoltes et ses rencontres.
 - **Tout le jeu est en temps réel.** L'heure, la date et la saison sont celles de ton téléphone. Quand il fait nuit chez toi, il fait nuit sur l'île. En ce moment, c'est l'hiver. Il n'y a plus de réglage « Horloge » : c'est toujours la vraie heure.
 - **L'île se regarnit toutes les demi-heures**, à l'heure pile et à la demie, même quand tu ne joues pas : arbres, rochers, potager, poules, moutons, rayons des magasins. Une sieste dans ton lit, et c'est tout de suite.
 - **Les magasins ferment plus tard, et la nuit, il y a une sonnette** : le marchand se lève et t'ouvre. Personne n'attend le lendemain.
 - **La lumière de minuit** brille de 22 h à minuit, à la vraie heure.
+- **Les cœurs de vie de la grande cage** sont deux fois plus gros. Quand une ombre te touche, on les voit aussi au-dessus de ta tête.
 - **Un vrai calendrier** : le mois en cours, une fête chaque dimanche, un rendez-vous le mardi, le mercredi, le vendredi et le samedi, un nouveau visiteur chaque mercredi et chaque samedi, et les anniversaires de tes voisins.
 - **Les quêtes du soir restent pour le soir.** En journée, le jeu te montre la suivante : rien ne te bloque.
 - **On pêche au bord du quai, face à l'eau.** Au milieu, le bouton ne s'affiche plus, et la ligne ne traverse plus les planches. Pareil sur les pontons et sur les ponts.
+- **Au Monde des Nuages, on ne tombe plus dans le vide et on ne reste plus coincé.** Tous les bords sont gardés, même avec la combinaison de plongée. On ne saute plus d'une falaise s'il faut faire tout le tour pour remonter. Et si jamais quelqu'un tombait quand même, un petit nuage le remonterait.
+- **Le pont arc-en-ciel part enfin du haut de la colline** : on va chez Cendre à pied, et on en revient.
+- Corrigé : devant un arbre, on parle au villageois au lieu de secouer l'arbre ; au comptoir, on parle au marchand et non au client d'à côté ; les gouttes d'arc-en-ciel sont bien là dès ton arrivée ; plus de panneaux blancs dans le ciel.
 - Ta partie est gardée, avec toutes ses dates. Aubin t'explique le changement dans une lettre.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 

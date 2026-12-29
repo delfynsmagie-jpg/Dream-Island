@@ -1,0 +1,44 @@
+name: IPA
+description: Compile l'application iPhone sans signature, la range, et la joint à la version si elle est en ligne.
+inputs:
+  version:
+    description: Version, par exemple 0.16.0.57
+    required: true
+  jeton:
+    description: Jeton de GitHub, pour joindre le fichier à la version
+    required: true
+outputs:
+  fait:
+    description: « oui » quand l'application est fabriquée
+    value: ${{ steps.compile.outputs.fait }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: projet-iphone
+        path: recu
+
+    - id: compile
+      shell: bash
+      run: |
+        bash outils_ios/ipa.sh recu/ios.tar "world-of-living-lands.ipa"
+        echo "fait=oui" >> $GITHUB_OUTPUT
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: ipa
+        path: world-of-living-lands.ipa
+        retention-days: 14
+
+    - shell: bash
+      if: ${{ github.ref_name == 'main' }}
+      env:
+        GH_TOKEN: ${{ inputs.jeton }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        if gh release view "v$VERSION" > /dev/null 2>&1; then
+          gh release upload "v$VERSION" "world-of-living-lands.ipa#World of Living Lands (iPhone, avec un ordinateur)" --clobber
+        else
+          echo "Pas de version $VERSION en ligne : l'IPA reste dans cette fabrication."
+        fi

@@ -65,7 +65,23 @@ func _ready() -> void:
 		p.main_ = main
 		return p
 	var home := func(s: String) -> String: return Ferme.homes().filter(func(id: String) -> bool: return Ferme.species_of(id) == s)[0]
+	var kiosk := func(g: String, busy: bool) -> Panneau:
+		crowd.call(busy)
+		Recre.mine()["jeu"] = g
+		return RecrePanel.new(main.recess)
+	var result := func(g: Dictionary) -> Panneau: return ConcertPanel.new(g)
+	var long := [["equipe", "Les Soleils gagnent"], ["pinceau", "44 % de la place pour vous, 38 % pour eux"], ["amis", "Entre amis : un quart de plus"], ["chrono", "Déjà 5 parties aujourd'hui : on joue pour le plaisir"], ["etoile", "36 étoiles de récré sur 36"], ["cadeau", "Cadeau du kiosque : Fanion des Soleils"]]
 	var windows := {
+		"recre_cherche": kiosk.bind("cherche", false), "recre_cache": kiosk.bind("cache", false), "recre_couleurs": kiosk.bind("couleurs", true), "recre_fanions": kiosk.bind("fanions", true),
+		"recre_resultat": result.bind({"nom": "Cache-cache : je me cache, difficile", "etoiles": 3, "record": true, "part": 1.0, "piecettes": 206, "lignes": long, "non": "Terminer", "mot": "du temps bien caché"}),
+		"fanions_resultat": result.bind({"nom": "Les fanions, difficile", "etoiles": 2, "record": true, "part": 0.6, "gros": "3 à 2", "piecettes": 141, "lignes": long.slice(0, 4), "non": "Terminer", "mot": ""}),
+		"scene": func() -> Panneau:
+			crowd.call(false)
+			return ScenePanel.new(main.band),
+		"concert": result.bind({"nom": "La Danse des Lampions", "etoiles": 3, "record": true, "part": 0.97, "piecettes": 225, "lignes": [["note", "112 parfaits, 14 bien, 12 manquées"], ["eclat", "48 notes à la suite"], ["amis", "À 5 sur scène : moitié plus"], ["chrono", "Déjà 4 concerts aujourd'hui : on joue pour le plaisir"], ["etoile", "45 étoiles de scène sur 45"], ["etoile", "3 étoiles d'or pour le Palais des Jeux"], ["cadeau", "Cadeau du groupe : Disque d'étoiles"]]}),
+		"metier_service": func() -> Panneau: return main.jobs.ranks("service", {}), "metier_bouquets": func() -> Panneau: return main.jobs.ranks("bouquets", {}), "metier_tournee": func() -> Panneau: return main.jobs.ranks("tournee", {}),
+		"bouquets": func() -> Panneau: return BouquetsPanel.new(2),
+		"affiche": func() -> Panneau: return AffichePanel.new(main, ""),
 		"compagnons": herd.bind("compagnons"), "ferme": herd.bind("ferme"),
 		"dessins": func() -> Panneau: return DessinsPanel.new(), "dessins_choix": func() -> Panneau: return DessinsPanel.new("Chevalet : quel dessin ?", "Mettre ici", ""),
 		"dessins_debut": func() -> Panneau:
@@ -143,6 +159,14 @@ func _ready() -> void:
 					break
 				main._go_back()
 				await pause(0.4)
+		for mine: bool in [true, false]:
+			where = "attente x%.2f" % e
+			var w_ := AttenteRecre.new()
+			main.layer.add_child(w_)
+			w_.show_room({"g": "cache", "r": 2}, mine, ["Maximilienne", "Bartholomée", "Mirabelle", "Clémentine"] if mine else ["Maximilienne"])
+			await pause(0.3)
+			scan()
+			w_.queue_free()
 		where = "carte x%.2f" % e
 		main.box.open("Clapotine", Style.LAVANDE, 3)
 		main.box.say("Pour la réveiller, il faut lui raconter la mer. Tu m'apportes trois coquillages ? La plage en est pleine.", [{"t": "Bien sûr, j'y cours tout de suite !"}, {"t": "Parle-moi de la fête"}, {"t": "Offrir un cadeau"}, {"t": "Rester discuter un moment"}, {"t": "À bientôt"}])

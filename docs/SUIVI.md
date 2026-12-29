@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.17 (tout en temps réel, demande du 28 décembre). Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.20 (récré : cache-cache et jeux d'équipe). Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -174,6 +174,19 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Nuage à chevaucher : cinquième véhicule, marqué `exclu` ; il survole l'eau (`Player.hovers`).
 - Pas encore fait : se voir entre joueurs dans les nuages.
 
+**Groupe de musique et petits métiers à Belle-Étoile (0.19)**
+- Groupe de musique (`scripts/systemes/groupe.gd`, `concert.gd`, `scripts/characters/musicien.gd`, `scripts/ui/groupe_ui.gd`, `scene_panel.gd`, `concert_panel.gd`), niveau 16 : cinq instruments, trois morceaux écrits pour le jeu (`tools/art/groupe_musique.py`, une piste par instrument), trois difficultés, de zéro à trois étoiles. Les habitants tiennent les instruments libres. Quatre cadeaux selon les étoiles gagnées en tout, un cinquième au bout du chapitre.
+- À plusieurs, sans message de plus : trois bits de l'état de chaque joueur disent qui attend, qui est prêt et quel morceau se joue (`Groupe.code`). Chaque téléphone joue sa propre musique ; écart de départ mesuré entre deux copies du jeu : 0,36 s.
+- Petits métiers (`scripts/systemes/metiers.gd`), niveau 17 : service (`service.gd`, `scripts/ui/service_ui.gd`), bouquets (`scripts/ui/bouquets_panel.gd`), tournée à vélo (`tournee.gd`). Trois rangs chacun ; le suivant s'ouvre avec deux étoiles. Payés en entier un nombre de fois limité par jour, jamais d'argent réel.
+- Monde des Nuages : ce qui se ramasse est agrandi (`Pickups._ground_size`), posé dans un cercle de lumière (`Pickups.ring`) et tourne doucement.
+
+**La récré : cache-cache et jeux d'équipe (0.20)**
+- Kiosque (`scripts/systemes/recre.gd`, `scripts/ui/recre_panel.gd`, `attente_recre.gd`), niveau 15 : quatre jeux, trois difficultés, 36 étoiles, quatre cadeaux et un cinquième au bout du chapitre. Payé en entier cinq fois par jour. Seuls des habitants sans magasin y jouent.
+- Un socle commun (`scripts/recre/partie_recre.gd`, `copain.gd`) : temps, personnages menés par la partie, affichage. Cache-cache (`cache_cache.gd`) dans le parc, au nord des maisons ; bataille des couleurs (`couleurs.gd`, `shaders/peinture.gdshader`) et fanions (`fanions.gd`) sur la place, autour de la fontaine (`jeu_equipe.gd`).
+- À plusieurs : celui qui ouvre la partie la mène (habitants, points, temps) ; celui qui anime la ville passe les messages en les signant du vrai numéro de leur auteur, avec une taille et un débit bornés (`Partage._recess_pass`). Une annonce est remise au propre avant d'être jouée (`Recre.checked`, essai `t_recre`).
+- Pendant une partie, seules les actions du jeu répondent (`Interactions.only`), et l'écran ne garde que l'utile (`Hud.set_bare`).
+- Équilibre mesuré avec un joueur modèle moyen, quatre parties par difficulté : facile se gagne presque toujours, normal une fois sur deux, difficile rarement.
+
 **Autour du jeu**
 - Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1, 0.3 et 0.6 sont reprises.
 - Carte de l'île avec les habitants, sac et réserve, pancartes à écrire (filtre de mots), longue-vue.
@@ -217,7 +230,17 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Un insecte posé près de la fontaine cachait « Boire » (trouvé par l'essai « aventures ») | Corrigé dans la 0.19 : quand un insecte prend le bouton, ce que l'on ferait sans lui reste proposé à côté (`Insectes._under`, étape `ventre` du parcours) |
+| Deux marchands de Belle-Étoile montaient sur scène avec le groupe | Corrigé dans la 0.19 : les musiciens, les clients et les commandes sont des habitants sans magasin (`Citadins.keeper`) |
+| Au Monde des Nuages, les plumes et les autres objets étaient trop petits (signalé le 28 décembre) | Corrigé dans la 0.19 : trois à quatre fois plus gros, cercle de lumière dessous, visibles de jour comme de nuit |
+| Les cœurs de vie de la grande cage se voyaient mal (signalé le 28 décembre) | Corrigé dans la 0.18 : deux fois plus gros, et au-dessus de la tête quand on est touché |
 | Sur le grand quai, « Pêcher » s'affichait partout, et au milieu la ligne traversait les planches (signalé le 28 décembre) | Corrigé dans la 0.17 : il faut de l'eau libre à moins de 1,4 m, rien au-dessus (quai, ponton, pont, paquebot) ; étape `quai` du parcours |
+| Au Monde des Nuages, on tombait dans le vide et on restait coincé (signalé le 28 décembre) | Corrigé dans la 0.17. Avec la combinaison, le vide passait pour une berge : on descendait sous les nuages près du magasin et du gros coussin (`WalkMap._swim_ok`, `IslandData.abyss`). Du haut de la colline, 24 sauts menaient à plus de 50 m de détour et 31 à un rebord sans issue : `Player._comes_back` les refuse. En dernier recours, `Nuages._lift` remonte le joueur. Contrôle de tous les bords, de tous les sauts, de tous les lieux et de tous les ponts : `tests/bords.tscn` ; en jeu : étape `vide` |
+| Le pont arc-en-ciel partait d'un rebord au pied de la colline : l'îlot de Cendre était coupé du reste | Corrigé dans la 0.17 : il part du haut, au bout du chemin (`tools/art/nuages.py`) |
+| Devant un arbre, le bouton restait sur « Secouer » alors qu'on regardait un habitant ; au comptoir, il visait parfois le client d'à côté | Corrigé dans la 0.17 : `Interactions.best`, priorité du marchand dans `habitants.gd` |
+| Quatre petits panneaux blancs flottaient au bord des îlots | Corrigé dans la 0.17 : des chutes de lumière mal placées, enlevées |
+| Les gouttes d'arc-en-ciel étaient posées hors du monde à l'arrivée, et n'apparaissaient qu'à la demi-heure suivante | Corrigé dans la 0.17 : elles sont posées une fois les chemins calculés (`Nuages.world_ready`) ; l'essai vérifie qu'on peut y aller à pied |
+| À plusieurs, quand les deux téléphones n'étaient pas au même jour, l'heure de l'ami rejoignait celle de l'hôte trop lentement | Corrigé dans la 0.17 : `Clock.follow` se cale d'un seul coup ; les demi-heures se comptent en temps universel (`Clock.world`) |
 | Falaises modelées en dents de scie, rives crénelées, cascades en lamelles | Refait dans la 0.14 (essais `t_relief`, `t_modeler`) |
 | Pointes de rocher devant la maison et rives pointues près d'un pont (capture du 28 décembre) | Corrigé dans la 0.14.1. Le pinceau ne pouvait pas toucher le sol collé à une maison ou à un pont : il y restait des bouts de falaise d'un ou deux points, que le nouveau dessin étirait en pics. `scripts/world/rabot.gd` les retire une fois par partie, puis à la fin de chaque geste ; le pinceau a maintenant le droit de ramener ces restes au niveau de la maison (essai `t_rabot` : 126 gestes au hasard, aucun pic, tout s'annule) |
 | Sans filet, un insecte posé sur un tronc cachait « Couper du bois » : l'arbre ne donnait rien (trouvé par l'essai « histoire ») | Corrigé dans la 0.14.1 : toutes les actions de l'arbre restent proposées à côté (`Insectes.extras`, étape `arbres` du parcours) |

@@ -148,6 +148,9 @@ func list() -> Array:
 			"desc": "À l'heure pile et à la demie, même quand tu ne joues pas : les arbres et les rochers se regarnissent, le potager pousse, les poules pondent, et les magasins remplissent leurs rayons.",
 			"lignes": [[Style.icon("lune"), "Une sieste dans ton lit, et c'est tout de suite"]], "lieu": Vector2.INF, "repere": ""})
 	out.append(_town(now))
+	out.append(_recess())
+	out.append(_stage())
+	out.append(_jobs())
 	out.append_array(_real_feasts())
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s[2] < b.s[2] if a.s[1] == b.s[1] else a.s[1])
 	return out
@@ -202,6 +205,30 @@ func _town(now: float) -> Dictionary:
 	return {"id": "ville", "nom": "Fête de Belle-Étoile", "tex": Style.icon("note"), "couleur": Color("#e0679a"), "heures": "Tous les soirs, de 20 h à 1 h", "s": s,
 		"desc": "Dans la grande ville, on danse tous les soirs devant la tour.", "lignes": [] if ok else [[Style.icon("paquebot"), "Le paquebot t'y emmène au niveau 15", false]],
 		"lieu": main.batiments.threshold("grand_port") if ok and not Clock.town else Vector2.INF, "repere": "paquebot"}
+
+
+func _recess() -> Dictionary:
+	var ok := Recre.open_to_me()
+	return {"id": "recre", "nom": "La récré", "tex": Style.icon("jeu"), "couleur": Color("#ff8d78"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.recre), ok, 29.0],
+		"desc": "Au kiosque à la grande casquette, au bord de la place : cache-cache dans le parc, bataille des couleurs et fanions. Des habitants complètent les équipes, et tes amis aussi s'ils sont là.",
+		"lignes": [[Style.icon("etoile"), "%d étoile%s de récré sur 36" % [Recre.total(), "s" if Recre.total() > 1 else ""]], [Style.icon("cadeau"), "Des cadeaux à 5, 12, 21 et 32 étoiles"]],
+		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _stage() -> Dictionary:
+	var ok := Jeu.open("scene") or Jeu.loose()
+	return {"id": "scene", "nom": "Le groupe de musique", "tex": Style.icon("guitare"), "couleur": Color("#8f7be0"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.scene), ok, 30.0],
+		"desc": "Sur la Scène des Étoiles, prends la batterie, la basse, la guitare, le clavier ou la flûte. Des habitants jouent avec toi, et tes amis aussi s'ils sont là.",
+		"lignes": [[Style.icon("etoile"), "%d étoile%s de scène sur 45" % [Groupe.total(), "s" if Groupe.total() > 1 else ""]], [Style.icon("cadeau"), "Des cadeaux à 6, 14, 26 et 45 étoiles"]],
+		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _jobs() -> Dictionary:
+	var ok := Metiers.open_to_me()
+	return {"id": "metiers", "nom": "Petits métiers", "tex": Style.icon("sac_dos"), "couleur": Color("#5cbf9a"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.metiers), ok, 31.0],
+		"desc": "Sers à La Casserole d'Étoiles, compose des bouquets à La Verrière, ou fais la tournée du courrier à vélo. Trois rangs dans chaque métier.",
+		"lignes": [[Style.icon("songe"), "Jusqu'à %d piécettes par service, plus les pourboires" % Metiers.PAIE[2], true, Besoins.OR], [Style.icon("etoile"), "%d étoile%s de métier sur 27" % [Metiers.total(), "s" if Metiers.total() > 1 else ""]]],
+		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
 
 
 static func _real_feasts() -> Array:

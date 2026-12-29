@@ -2,7 +2,8 @@ name: APK Android
 
 on:
   push:
-    branches: [main]
+    # main : essais, puis mise en téléchargement. verif-… : les mêmes essais sur la version suivante, sans rien publier.
+    branches: [main, "verif-**"]
     paths-ignore: ["docs/**", "**.md", "serveur/**"]
   workflow_dispatch:
 
@@ -10,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: apk
+  group: apk-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -18,6 +19,38 @@ env:
   GODOT_TEMPLATES: 4.7.2.stable
 
 jobs:
+  # Une version déjà passée sur tous les Android virtuels, sur une branche verif-…, n'y repasse pas quand elle arrive sur main :
+  # on compare le jeu et ses essais, fichier par fichier. La moindre différence, et tout est rejoué.
+  deja:
+    name: Déjà vérifiée ?
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      vu: ${{ steps.vu.outputs.vu }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: vu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          vu=non
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            for sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/apk.yml/runs?status=success&event=push&per_page=30" --jq '.workflow_runs[] | select(.head_branch | startswith("verif-")) | .head_sha'); do
+              git fetch -q --depth 1 origin "$sha" || continue
+              if git diff --quiet "$sha" HEAD -- . ':!.github' ':!docs' ':!serveur' ':!*.md'; then
+                vu=oui
+                echo "Le jeu est identique à $sha, dont tous les essais sont passés."
+                break
+              fi
+            done
+          fi
+          echo "Déjà vérifiée : $vu"
+          echo "vu=$vu" >> "$GITHUB_OUTPUT"
+
   fabrication:
     name: Tests et fabrication
     runs-on: ubuntu-latest
@@ -134,9 +167,10 @@ jobs:
   # Plusieurs émulateurs jouent en même temps, chacun une partie du jeu ; le dernier essaie le multijoueur local.
   emulateur:
     name: Android virtuel (${{ matrix.groupe }})
-    needs: fabrication
+    needs: [fabrication, deja]
+    if: ${{ !cancelled() && needs.fabrication.result == 'success' && needs.deja.outputs.vu != 'oui' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -257,8 +291,8 @@ jobs:
 
   resultats:
     name: Résultats
-    needs: [fabrication, emulateur, magasin]
-    if: ${{ !cancelled() && needs.fabrication.result == 'success' }}
+    needs: [fabrication, emulateur, magasin, deja]
+    if: ${{ !cancelled() && needs.fabrication.result == 'success' && needs.deja.outputs.vu != 'oui' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -271,6 +305,7 @@ jobs:
       - name: Ranger les résultats dans la branche ci-results
         env:
           VERSION: ${{ needs.fabrication.outputs.version }}
+          BRANCHE: ${{ github.ref == 'refs/heads/main' && 'ci-results' || 'ci-results-verif' }}
         run: |
           APK="$PWD/recu/apk/island-crossing.apk"
           mkdir -p ../resultats/captures
@@ -280,17 +315,17 @@ jobs:
           cd ../resultats
           split -b 45M -d "$APK" apk.part-
           echo "Version $VERSION, commit ${{ github.sha }}, émulateur : ${{ needs.emulateur.result }}" > LISEZMOI.txt
-          git init -q -b ci-results && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git init -q -b "$BRANCHE" && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Résultats $VERSION"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-results
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$BRANCHE"
 
   # La mise en téléchargement publique est une décision du propriétaire du dépôt :
   # elle n'a lieu que s'il lance lui-même le processus (onglet Actions, « Run workflow »).
   publication:
     name: Mise en téléchargement
-    needs: [fabrication, emulateur]
+    needs: [fabrication, emulateur, deja]
     # À la main (« Run workflow »), ou toute seule quand tout est vert, seulement si le propriétaire a créé la variable PUBLIER avec la valeur oui.
-    if: ${{ !cancelled() && needs.fabrication.result == 'success' && (github.event_name == 'workflow_dispatch' || (vars.PUBLIER == 'oui' && needs.emulateur.result == 'success')) }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.fabrication.result == 'success' && (github.event_name == 'workflow_dispatch' || (vars.PUBLIER == 'oui' && (needs.emulateur.result == 'success' || needs.deja.outputs.vu == 'oui'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -305,7 +340,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.fabrication.outputs.version }}
-          ESSAI: ${{ needs.emulateur.result }}
+          ESSAI: ${{ needs.deja.outputs.vu == 'oui' && 'success' || needs.emulateur.result }}
         run: |
           NOM=$(grep -oP 'config/name="\K[^"]+' project.godot)
           if gh release view "v$VERSION" > /dev/null 2>&1; then

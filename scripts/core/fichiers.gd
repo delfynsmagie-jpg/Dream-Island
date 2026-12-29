@@ -5,6 +5,7 @@ extends RefCounted
 ## ou, à défaut, dans le dossier du jeu.
 
 
+static var muted := false                ## essais : la fenêtre du téléphone ne s'ouvre pas, comme si l'on avait renoncé
 static var _data := PackedByteArray()
 static var _done := Callable()
 
@@ -15,8 +16,15 @@ static func ready_() -> bool:
 
 static func save_as(name_: String, data: PackedByteArray, filter: String, done: Callable) -> void:
 	## « done » reçoit un texte : « » si le joueur a renoncé, sinon ce qui s'est passé.
+	if muted:
+		done.call("")
+		return
 	if data.is_empty():
 		done.call("Impossible de lire ce fichier")
+		return
+	if Navigateur.on():
+		Navigateur.save_file(name_, data, filter.get_slice(";", 2))
+		done.call("")
 		return
 	if not ready_():
 		for d: String in [OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS), ProjectSettings.globalize_path("user://")]:
@@ -56,7 +64,10 @@ static func write(p: String, data: PackedByteArray) -> bool:
 
 static func open_one(filter: String, done: Callable) -> void:
 	## « done » reçoit le contenu du fichier choisi, vide si le joueur a renoncé.
-	if not ready_():
+	if Navigateur.on() and not muted:
+		Navigateur.open_file("Reprendre une copie", done)
+		return
+	if muted or not ready_():
 		done.call(PackedByteArray())
 		return
 	_done = done

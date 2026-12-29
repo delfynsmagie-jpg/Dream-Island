@@ -65,6 +65,12 @@ func nearest_free(p: Vector2) -> Vector2i:
 	return best
 
 
+func free_spot(p: Vector2) -> Vector2:
+	## L'endroit libre le plus proche, dans le monde.
+	var c := nearest_free(p)
+	return p if c.x > 9000 else origin + Vector2(c) * STEP
+
+
 func find_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var s := nearest_free(a)
 	var e := nearest_free(b)

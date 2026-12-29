@@ -163,11 +163,14 @@ static func lasts(minutes: int) -> String:
 
 # --- à plusieurs, et pour les essais ------------------------------------------------------------------------------------------------------
 
+const ECART := 3.5e7                   ## secondes : un peu plus d'un an
+
 func follow(host: float) -> void:
 	## Chez quelqu'un, tout le monde vit à la même heure : la sienne. « host » est son now() à lui.
-	var d := clampf(host - now(), -93600.0, 93600.0)
+	## Une montre peut être très en avance ou en retard sur l'autre : on se cale d'un seul coup, dans la limite d'un an.
+	var d := host - now()
 	if absf(d) > 2.0:
-		shift += d
+		shift = clampf(shift + d, -ECART, ECART)
 		_hour = fposmod(now() / 3600.0, 24.0)
 
 

@@ -5,6 +5,8 @@ extends RefCounted
 const CELL := 4.0
 const HOLD := 0.4                    ## avance de l'action déjà affichée, en mètres
 
+var only: Array = []                 ## pendant un jeu, seuls ces genres comptent ; vide : tous
+
 var _cells := {}
 var _moving: Array[Interactable] = []
 
@@ -35,24 +37,31 @@ func _key(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 
 
-func best(p: Vector3, facing: Vector2, keep: Interactable = null) -> Interactable:
+func best(p: Vector3, facing: Vector2, keep: Interactable = null, but := "") -> Interactable:
 	## L'action à proposer. Celle qui est déjà affichée garde un petit avantage : devant une porte, près d'un habitant, le bouton
-	## ne change pas sous le doigt au moment où on le touche.
+	## ne change pas sous le doigt au moment où on le touche. « but » : un genre à ignorer.
 	var res: Interactable = null
 	var bs := 1e9
+	var who: Interactable = null         # la personne que l'on regarde, tout près
+	var ws := 1e9
 	for i in _near(p):
 		var d := Vector2(i.pos.x - p.x, i.pos.z - p.z)
 		var l := d.length()
-		if l > i.radius or absf(i.pos.y - p.y) > 2.2:
+		if l > i.radius or absf(i.pos.y - p.y) > 2.2 or but != "" and i.kind == but:
 			continue
-		var s := l - i.priority * 0.6
-		if l > 0.35:
-			s += (1.0 - facing.dot(d / l)) * 0.55
+		var f := facing.dot(d / l) if l > 0.35 else 1.0
+		var s := l - i.priority * 0.6 + (1.0 - f) * 0.55
+		if i.kind == "habitant" and l < 1.6 and f > 0.6 and s < ws:
+			ws = s
+			who = i
 		if i == keep:
 			s -= HOLD
 		if s < bs:
 			bs = s
 			res = i
+	# quelqu'un se tient devant un arbre ou un rocher : c'est à lui que l'on s'adresse, même si le bouton disait déjà « Secouer »
+	if who and res != who and res.priority <= 0 and ws < bs + HOLD:
+		return who
 	return res
 
 
@@ -106,9 +115,9 @@ func _near(p: Vector3) -> Array[Interactable]:
 	for x in range(-1, 2):
 		for z in range(-1, 2):
 			for i in _cells.get(k + Vector2i(x, z), []):
-				if i.enabled:
+				if i.enabled and (only.is_empty() or i.kind in only):
 					out.append(i)
 	for i in _moving:
-		if i.enabled:
+		if i.enabled and (only.is_empty() or i.kind in only):
 			out.append(i)
 	return out

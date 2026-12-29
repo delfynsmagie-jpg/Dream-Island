@@ -48,6 +48,15 @@ lancer() {
 
 photo() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
+# Android garde en mémoire une application que l'on a quittée : elle a encore un numéro, mais plus rien ne joue
+ABSENT=0
+partie() {
+  if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; return 0; fi
+  if adb shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | grep -q "$ESSAI"; then ABSENT=0; else ABSENT=$((ABSENT + 1)); fi
+  if [ $ABSENT -ge 6 ]; then note "l'application d'essai n'est plus à l'écran"; return 0; fi
+  return 1
+}
+
 degager() {
   # Sur une machine lente, l'accueil d'Android peut cesser de répondre : sa fenêtre d'alerte recouvre tout, on ferme l'accueil.
   local qui
@@ -169,12 +178,21 @@ parcours() {
   adb logcat -c
   echo "$GROUPE graine=${GITHUB_RUN_NUMBER:-1} duree=420 depart=vitrine" | ecrire groupe.txt      # les réglages ne servent qu'au joueur au hasard
   lancer $ESSAI
-  local fini=non
+  local fini=non lignes=0 avant=0 muet=0
   for i in $(seq 1 270); do
     sleep 10
     fenetres
     if adb logcat -d | grep -q "PARCOURS_FINI"; then fini=oui; break; fi
-    if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; break; fi
+    if partie; then break; fi
+    # plus un mot depuis cinq minutes : le jeu est figé, inutile d'attendre ; ses dernières lignes disent où
+    lignes=$(adb logcat -d | grep -cE "\[(parcours|singe)\]")
+    if [ "$lignes" = "$avant" ]; then muet=$((muet + 1)); else muet=0; avant=$lignes; fi
+    if [ $muet -ge 30 ]; then
+      note "le jeu ne dit plus rien depuis cinq minutes"
+      adb logcat -d | grep -E "\[(parcours|singe)\]|godot" | tail -40 | cut -c1-220
+      adb shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | head -3
+      break
+    fi
   done
   photo dernier_ecran
   adb logcat -d > $OUT/logcat_essai.txt
@@ -225,7 +243,7 @@ duo() { # rôle de l'émulateur, rôle de l'ordinateur, scène, réglages en plu
   for i in $(seq 1 150); do
     sleep 8
     if adb logcat -d | grep -q "PARCOURS_FINI"; then fini=oui; break; fi
-    if [ -z "$(adb shell pidof $ESSAI)" ]; then note "l'application d'essai s'est fermée"; break; fi
+    if partie; then break; fi
   done
   if [ "$fini" != oui ]; then
     # de quoi comprendre sans télécharger les captures : la mémoire, la fin des deux journaux, la première erreur en entier

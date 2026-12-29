@@ -1,5 +1,5 @@
 class_name Nuages
-extends Systeme
+extends Accueil
 ## Le Monde des Nuages. Le train volant y mène autant qu'on veut, à partir du niveau 18 : sept îlots de coton, trois petits soleils qui
 ## dorment, un Grand Soleil à rallumer, des ressources que l'on ne trouve nulle part ailleurs, et un secret que l'on ne voit que la nuit.
 ## Le plan vient de tools/art/nuages.py, le décor est dans CielDecor, les habitants dans Celestes.
@@ -29,6 +29,8 @@ var _threads := {}                   ## numéro -> [nœud, interactable]
 var _drops := {}
 var _busy := false
 var _look := 0.0
+var _sure := Vector2.INF             ## dernier endroit sûr sous les pieds du joueur
+var _adrift := 0.0                   ## depuis combien de temps il n'a plus rien de sûr sous les pieds
 var _back := false                   ## on vient d'arriver chez soi : voir si la graine a germé
 var _song := 0.0
 var _seen_gestures := {}
@@ -140,8 +142,36 @@ func _take(id: String) -> void:
 
 # --- partir, revenir ------------------------------------------------------------------------------------------------------------------
 
+func _duvet() -> void:
+	## Le chef de quai : il dit ce qu'il faut savoir, puis propose de monter.
+	var first := not Jeu.flag("duvet")
+	var lines := []
+	if first:
+		lines = ["Bienvenue sur le quai du ciel ! Moi, c'est Duvet. Le train est en coton, les rails sont en lumière, et moi, je suis à l'heure.", "Tu entres par la petite porte, tu t'assieds, et le train t'emmène."]
+	elif not reached():
+		lines = ["Le Monde des Nuages, c'est tout là-haut. Le train t'y conduira à partir du niveau %d." % int(Db.cles.nuages)]
+	elif lit():
+		lines = [["Depuis que le Grand Soleil est debout, la locomotive ronronne. Écoute…", "Là-haut, il fait doré toute la journée. Je n'ai jamais vendu autant de billets. Ils sont gratuits, remarque."].pick_random()]
+	elif QuaiCiel.moment() == "nuit":
+		lines = ["La nuit, les lampions-étoiles montrent le chemin. Personne ne s'est jamais perdu. Enfin, pas longtemps."]
+	else:
+		lines = [["Attention à la fermeture de la petite porte ! Elle est timide, elle ne claque pas.", "Le train ne fait pas « tchou-tchou ». Il fait « fff… ». C'est du coton.", "Si tu vois un nuage en forme de train, c'est un train."].pick_random()]
+	if not first:
+		lines.append("On embarque ?")
+	var k := await ask("duvet", lines, ["Oui, en voiture !", "Pas tout de suite"], "content")
+	if first and k >= 0:
+		Jeu.set_flag("duvet")
+	if k == 0 and place() is QuaiCiel:
+		await main.get_tree().process_frame
+		for i: Interactable in main.room.inter.all():
+			if i.kind == "train" and not act(i):
+				main.travel.act(i)           # à plusieurs, c'est lui qui explique
+
+
 func act(i: Interactable) -> bool:
 	match i.kind:
+		"chef_quai":
+			_duvet()
 		"train":
 			if not Salon.on() and (Jeu.guest() or main.share.company()):
 				return false             # Voyages explique pourquoi on ne part pas
@@ -190,9 +220,25 @@ func _choice() -> ChoixPanel:
 	return p
 
 
+func at_platform() -> TrainNuages:
+	## Le train qui attend, là où l'on est : au quai de la gare, ou à celui du Monde des Nuages.
+	if main.inside:
+		return (main.room as QuaiCiel).train if main.room is QuaiCiel else null
+	return decor.train if is_instance_valid(decor) else null
+
+
+func _through_gate() -> void:
+	## Les portails de nuages se passent en marchant, tout simplement.
+	if main._busy or main.mode != Main.Mode.JEU or main.room == null or main.room.gates.is_empty():
+		return
+	var to := main.room.gate_at(main.player.global_position)
+	if to != "":
+		main._go_in(to)
+
+
 func train_music(on: bool) -> void:
 	if on:
-		Son.play("train_ciel", -3.0)
+		Son.play("train_ciel", -9.0)
 
 
 func rise() -> void:
@@ -317,11 +363,14 @@ func load_world() -> void:
 		var h: Vector3 = at.call("nid")
 		_calf = main.inter.add(Interactable.make("nid_ciel", h, 1.9, "Tendre la main", "coeur", {}, 2), true)
 		_acts.append(_calf)
-	_drops_today()
 
 
 func world_ready() -> void:
 	_look = 0.0
+	_adrift = 0.0
+	if main.data.id() == ID:
+		_drops_today()                  # les chemins sont prêts : avant, les gouttes tombaient hors du monde
+	_sure = Vector2(main.data.layout.lieux.quai[0], main.data.layout.lieux.quai[1] + 1.9) if main.data.id() == ID else Vector2.INF
 	_seen_gestures.clear()
 	_back = main.data.id() == "" and not main.data.town()
 
@@ -346,6 +395,8 @@ func tick(delta: float) -> void:
 	if _back and not main.inside:
 		_back = false                    # de retour chez soi : la graine a germé pendant le voyage
 		at_home()
+	if main.inside:
+		_through_gate()
 	if not is_instance_valid(decor) or main.inside:
 		return
 	_look -= delta
@@ -358,6 +409,7 @@ func tick(delta: float) -> void:
 			for k: String in _threads.keys():
 				_lose(k)
 		_whereabouts()
+		_watch_over()
 	for k: String in _threads:
 		var n: Node3D = _threads[k][0]
 		n.position.y = float(n.get_meta("y")) + sin(Time.get_ticks_msec() * 0.0016 + n.position.x) * 0.10
@@ -367,6 +419,66 @@ func tick(delta: float) -> void:
 	if _song <= 0.0 and CielDecor.night() and decor.whale.position.distance_to(main.player.global_position) < 46.0:
 		_song = randf_range(16.0, 26.0)
 		Son.play("chant_baleine", -7.0, randf_range(0.94, 1.06))
+
+
+func _firm(p: Vector2) -> bool:
+	## Du solide sous les pieds, ou l'eau du lac. En marchant, on revient toujours par où l'on est venu, et les sauts sans retour sont
+	## refusés d'avance (Player._comes_back) : ici, seul le vide compte.
+	return main.walk.swimmable(p.x, p.y) or main.walk.ground_ok(p.x, p.y)
+
+
+func _watch_over() -> void:
+	## Personne ne reste en bas. Les bords et les sauts sont déjà gardés ; si quelqu'un se retrouvait malgré tout dans le vide, un
+	## petit nuage le remonterait là où il marchait l'instant d'avant.
+	var pl := main.player
+	if main.walk.building or _busy or main._busy or pl.locked or pl.aloft or pl.sitting or not pl.over.is_empty() or main.mode != Main.Mode.JEU:
+		_adrift = 0.0
+		return
+	if _firm(pl.pos2()):
+		_sure = pl.pos2()
+		_adrift = 0.0
+	else:
+		_adrift += 0.4
+		if _adrift > 0.7:
+			_adrift = 0.0
+			_lift()
+	for w: String in main.folk.all:
+		var v: Villager = main.folk.all[w]
+		if v.visible and not main.walk.ground_ok(v.global_position.x, v.global_position.z):
+			v.place_for_hour()
+
+
+func _lift() -> void:
+	## Le petit nuage qui remonte les étourdis.
+	var pl := main.player
+	main._busy = true
+	pl.locked = true
+	pl.stop_path()
+	var to := Vector2(main.walk.nearest_free(_sure)) if main.walk.blocked(_sure, 0.2) else _sure
+	var from := pl.global_position
+	var land := main.world.ground_pos(to.x, to.y)
+	land.y = main.walk.height(to.x, to.y)
+	var puff := decor.place("nuage_4", from - Vector3(0, 0.35, 0), 0.0, 0.05)
+	Son.play("rebond", -5.0, 1.2)
+	pl.avatar.set_expression("surpris", 2.5)
+	pl.avatar.play_action("jump")
+	var tw := main.create_tween()
+	tw.tween_property(puff, "scale", Vector3.ONE * 0.62, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float) -> void:
+		var k := smoothstep(0.0, 1.0, t)
+		var p := from.lerp(land, k) + Vector3(0, sin(k * PI) * 1.9, 0)
+		pl.global_position = p
+		puff.position = p - Vector3(0, 0.35, 0), 0.0, 1.0, 1.5)
+	tw.tween_property(puff, "scale", Vector3.ONE * 0.05, 0.3)
+	await tw.finished
+	puff.queue_free()
+	var back := pl.dir
+	pl.teleport(to, back)
+	pl.avatar.set_expression("content", 2.0)
+	main.fx.burst("etoile", land + Vector3(0, 0.4, 0), 10)
+	pl.locked = false
+	main._busy = false
+	main.hud.toast("Un petit nuage t'a remonté", Style.icon("nuage"))
 
 
 func _whereabouts() -> void:
@@ -474,7 +586,7 @@ func _drops_today() -> void:
 			continue
 		var p := c + Vector2.from_angle(2.6 + k * 0.95) * (3.0 + 0.7 * (k % 2))
 		p = Vector2(main.walk.nearest_free(p))
-		var n := _float("goutte_arc", p, 0.55, 2.6)
+		var n := _float("goutte_arc", p, 0.42, 4.4)
 		_drops[id] = [n, _put(Interactable.make("goutte", main.world.ground_pos(p.x, p.y), 1.2, "Recueillir", "goutte", {"id": id}, 1))]
 
 
@@ -486,6 +598,9 @@ func _float(item: String, p: Vector2, up: float, s: float) -> Node3D:
 	mi.scale = Vector3.ONE * s
 	n.add_child(mi)
 	decor.add_child(n)
+	var ring := Pickups.ring(main.world.ground_pos(p.x, p.y), main.world.data.normal(p.x, p.y))
+	decor.add_child(ring)
+	n.tree_exited.connect(ring.queue_free)
 	return n
 
 
@@ -503,12 +618,13 @@ func _threads_tonight() -> void:
 		var tmp: Vector2 = spots[k]
 		spots[k] = spots[j]
 		spots[j] = tmp
+	# il passe avant l'insecte, le caillou ou la porte qui se trouverait juste dessous : au matin, il n'est plus là
 	for k in FILS:
 		var id := "f%d" % k
 		if _taken(id):
 			continue
 		var p := Vector2(main.walk.nearest_free(spots[k] + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))))
-		_threads[id] = [_float("fil_lumiere", p, 1.0, 2.6), _put(Interactable.make("fil", main.world.ground_pos(p.x, p.y), 1.25, "Attraper", "etoile", {"id": id}, 1))]
+		_threads[id] = [_float("fil_lumiere", p, 0.34, 6.6), _put(Interactable.make("fil", main.world.ground_pos(p.x, p.y), 1.25, "Attraper", "etoile", {"id": id}, 3))]
 	if not _threads.is_empty():
 		main.hud.toast("Des fils de lumière descendent du ciel", Db.icon("fil_lumiere"))
 

@@ -25,10 +25,15 @@ var jump_t := -1.0
 var aloft := false                   ## en plein rebond : c'est le trampoline qui tient la hauteur
 var neighbour: Node3D                ## habitant à ne pas traverser
 var _squeeze := 0.0                  ## depuis combien de temps on pousse contre lui
-var emote_loop := ""                 ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
+var emote_loop := "":                ## geste en boucle (danse, réflexion) tant que le joueur ne bouge pas
+	set(v):
+		emote_loop = v
+		emote_pace = 1.0
+var emote_pace := 1.0                ## son allure : sur scène, elle suit la musique
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
 var pace := 1.0                      ## allure : un plat léger la relève, le ventre vide la baisse
+var sway := 1.0                      ## ce qu'un jeu y change : la peinture des autres, un fanion à l'épaule
 var over := {}                       ## saut lancé en cours : {a, p, y0, y, d, t, T}
 var outside_ := true                 ## dehors, sur l'île
 var can_swim := false                ## il a sa combinaison
@@ -177,9 +182,24 @@ func ahead() -> Dictionary:
 		return {}
 	if glides():
 		var l := walk.leap(pos2(), dir, _roll)
-		if not l.is_empty():
+		if not l.is_empty() and _comes_back(l):
 			return l
-	return walk.plunge(pos2(), dir, can_swim)
+	var down := walk.plunge(pos2(), dir, can_swim)
+	return down if _comes_back(down) else {}
+
+
+const RETOUR := 26.0                 ## mètres à pied : au-delà, il faudrait « faire tout le tour »
+
+func _comes_back(l: Dictionary) -> bool:
+	## On ne saute pas là d'où l'on ne reviendrait pas. Au Monde des Nuages, le retour doit même être court : au pied des
+	## falaises, les rebords se perdent dans les nuages et l'on n'y retrouve plus son chemin.
+	if l.is_empty() or walk.data == null or walk.building:
+		return true
+	if walk.data.abyss():
+		var back := walk.way_back(l.p, pos2())
+		return l.has("eau") or back >= 0.0 and back < RETOUR
+	# ailleurs, seul le pied d'une falaise sans issue est interdit, et seulement à qui ne sait ni nager ni franchir l'eau
+	return not l.has("chute") or can_swim or glides() or l.has("eau") or walk.way_back(l.p, pos2()) >= 0.0
 
 
 func hovers() -> bool:
@@ -297,7 +317,7 @@ func _process(delta: float) -> void:
 		if want != Vector2.ZERO:
 			var k := want.length()
 			var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
-			target_v = want.normalized() * (v if not swimming else v * 0.58) * pace
+			target_v = want.normalized() * (v if not swimming else v * 0.58) * pace * sway
 		_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
 	if _vel.length() < 0.03:
 		_vel = Vector2.ZERO
@@ -460,5 +480,5 @@ func _animate(_delta: float) -> void:
 				stepped.emit(walk.surface(global_position.x, global_position.z), running)
 			_phase = ph
 	elif not avatar.in_action():
-		avatar.play_loop(emote_loop if emote_loop != "" else "idle", 0.2)
+		avatar.play_loop(emote_loop if emote_loop != "" else "idle", 0.2, emote_pace)
 

@@ -35,8 +35,9 @@ func far(id: int) -> bool:
 
 
 func host(from := Protocole.PORT, room := Protocole.JOUEURS + 3) -> Error:
-	## On anime : la porte du Wi-Fi s'ouvre. Celle d'internet s'ouvre à part (knock), quand il y en a.
-	if wifi.host(from, room) != OK and not web.hosting:
+	## On anime : la porte du Wi-Fi s'ouvre. Celle d'internet s'ouvre à part (knock), quand il y en a. Dans un navigateur, il n'y a
+	## que celle d'internet : une page web n'a pas le droit de parler aux téléphones voisins.
+	if not Navigateur.on() and wifi.host(from, room) != OK and not web.hosting:
 		return ERR_CANT_CREATE
 	port = wifi.port
 	hosting = true

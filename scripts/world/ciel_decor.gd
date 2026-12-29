@@ -19,6 +19,7 @@ var baby: Node3D
 var steps: Array[MeshInstance3D] = []
 var hidden_floor := {}
 var cushion: Node3D
+var train: TrainNuages
 var _far: Node3D
 var _t := 0.0
 var _mats := {}
@@ -286,8 +287,12 @@ func _station() -> void:
 	var y := 1.38
 	place("quai", Vector3(q[0], y, float(q[1]) + 2.5))
 	_floors.append(main.walk.add_floor(q[0], float(q[1]) + 2.5, 7.0, 1.78, 0.0, func(_x: float, _z: float) -> float: return y + 0.16))
-	for k in 9:
-		place("rail", Vector3(float(q[0]) - 16.0 + k * 4.0, y - 0.24, float(q[1]) + 5.4))
+	# le train attend le long du quai, porte ouverte ; sa voie s'en va par le ciel
+	train = TrainNuages.new()
+	add_child(train)
+	train.position = Vector3(q[0], y + 0.16, float(q[1]) + 5.22)
+	train.rotation.y = PI
+	train.build(-1.0)
 	_shapes.append(main.walk.add_box(q[0], float(q[1]) + 4.45, 7.4, 0.12))
 	for s: float in [-1.0, 1.0]:
 		_shapes.append(main.walk.add_box(float(q[0]) + 7.15 * s, float(q[1]) + 2.6, 0.12, 1.9))
@@ -424,9 +429,6 @@ func _lake() -> void:
 		place("nenuphar", Vector3(q.x, y, q.y), k * 1.7, 0.86)
 	var mid := from + way * (1.0 + (n - 1) * 0.76)
 	_floors.append(main.walk.add_floor(mid.x, mid.y, n * 0.76 + 0.45, 0.72, -way.angle(), func(_x: float, _z: float) -> float: return y + 0.17))
-	for p: Array in [[49.6, 7.0, 0.7], [-49.4, 12.0, 0.8], [27.4, -38.6, 1.0], [-5.6, 26.6, 0.8]]:
-		var f := place("chute", Vector3(p[0], 0.75, p[1]), p[0], p[2])
-		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _horizon() -> void:

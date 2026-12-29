@@ -17539,6 +17539,403 @@
    "nuee": true,
    "exclu": true,
    "action": "livre_or"
+  },
+  "micro_scene": {
+   "nom": "Micro de scène",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.34,
+    0.34
+   ],
+   "h": 1.13,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Il a tout entendu : les fausses notes, les vraies, et surtout les fous rires.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ],
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ],
+    [
+     "#8F7BE0",
+     "#FFE3EC",
+     "#3E3A78"
+    ],
+    [
+     "#5CBF9A",
+     "#FFF6E0",
+     "#4A5A78"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.18,
+   "action": "musique"
+  },
+  "guitare_etoile": {
+   "nom": "Guitare étoile",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.44,
+    0.45
+   ],
+   "h": 1.0,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Offerte par le groupe. Elle brille un peu plus fort quand on la regarde.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.24,
+   "action": "musique"
+  },
+  "ampli_etoile": {
+   "nom": "Ampli étoilé",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.56,
+    0.34
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Il monte jusqu'à onze. Personne n'a encore osé.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ],
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ],
+    [
+     "#8F7BE0",
+     "#FFE3EC",
+     "#3E3A78"
+    ],
+    [
+     "#5CBF9A",
+     "#FFF6E0",
+     "#4A5A78"
+    ]
+   ],
+   "exclu": true,
+   "action": "musique"
+  },
+  "basse_lune": {
+   "nom": "Basse lune",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.45,
+    0.45
+   ],
+   "h": 1.19,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Ses notes sont si graves que les cailloux dansent.",
+   "var": [
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.24,
+   "action": "musique"
+  },
+  "disque_etoiles": {
+   "nom": "Disque d'étoiles",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.6,
+    0.12
+   ],
+   "h": 0.6,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Trois morceaux, cinq instruments, quarante-cinq étoiles. Personne ne fait mieux.",
+   "var": [
+    [
+     "#F08A9B",
+     "#FFF1DE",
+     "#6A5AA8"
+    ],
+    [
+     "#6FA8F0",
+     "#FFF6E0",
+     "#47407E"
+    ],
+    [
+     "#8F7BE0",
+     "#FFE3EC",
+     "#3E3A78"
+    ],
+    [
+     "#5CBF9A",
+     "#FFF6E0",
+     "#4A5A78"
+    ]
+   ],
+   "exclu": true,
+   "lum": [
+    0,
+    0.3,
+    0.25,
+    0.5,
+    2.4,
+    "#ffe0a0"
+   ]
+  },
+  "cloche_service": {
+   "nom": "Cloche d'argent",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "groupe",
+   "taille": [
+    0.47,
+    0.47
+   ],
+   "h": 0.25,
+   "prix": 0,
+   "niv": 16,
+   "recette": {},
+   "desc": "Offerte par Cumin. Dessous, il y a toujours une surprise.",
+   "var": [
+    [
+     "#FFFFFF",
+     "#F4E3C8",
+     "#DDE3F2"
+    ],
+    [
+     "#FFF0D6",
+     "#FFD9E0",
+     "#F3C766"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "petit": true
+  },
+  "fanion_soleils": {
+   "nom": "Fanion des Soleils",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    1.63,
+    0.42
+   ],
+   "h": 1.52,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Rapporté du camp d'en face, ou presque. Il claque au vent, même quand il n'y en a pas.",
+   "var": [
+    [
+     "#FFB52E",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#FFB52E",
+     "#FFF6E2",
+     "#F4E3C8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.21
+  },
+  "fanion_lunes": {
+   "nom": "Fanion des Lunes",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    1.63,
+    0.42
+   ],
+   "h": 1.52,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "La nuit, on jurerait que son croissant éclaire un peu.",
+   "var": [
+    [
+     "#7B6CF0",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#7B6CF0",
+     "#FFF6E2",
+     "#F4E3C8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.21
+  },
+  "cabane_carton": {
+   "nom": "Cabane en carton",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    1.56,
+    1.86
+   ],
+   "h": 1.97,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Trois cartons, du ruban adhésif et beaucoup d'imagination. Défense d'entrer aux grandes personnes.",
+   "var": [
+    [
+     "#FF8D78",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#7DB8F2",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#C98F5C"
+    ]
+   ],
+   "exclu": true
+  },
+  "sifflet_or": {
+   "nom": "Sifflet d'or",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    0.42,
+    0.34
+   ],
+   "h": 0.25,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "On ne l'obtient qu'en gagnant partout. Un seul coup, et toute la ville se met en équipe.",
+   "var": [
+    [
+     "#D9506A",
+     "#5B4A78",
+     "#F6C64B"
+    ],
+    [
+     "#6F7BE0",
+     "#47407E",
+     "#F6C64B"
+    ],
+    [
+     "#4FAF93",
+     "#5C4634",
+     "#F6C64B"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "tapis_couleurs": {
+   "nom": "Tapis renversé",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    2.1,
+    2.1
+   ],
+   "h": 0.03,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Quelqu'un a sauté dans tous les pots. Le tapis, lui, trouve que cela lui va bien.",
+   "var": [
+    [
+     "#FFB52E",
+     "#FFF6E2",
+     "#7B6CF0"
+    ],
+    [
+     "#FF8D78",
+     "#FFF6E2",
+     "#6FA8F0"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#FFD45E",
+     "#47407E",
+     "#5CBF9A"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "plat": true
   }
  },
  "rythme": 2

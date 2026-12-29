@@ -32,7 +32,7 @@ func say(t: String) -> void:
 func _process(delta: float) -> void:
 	mine_left = maxf(0.0, mine_left - delta)
 	_look_around(delta)
-	visible = share != null and (share.role != "" or _chatter() or not _near.is_empty()) and main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open()
+	visible = share != null and (share.role != "" or not share.trip.here().is_empty() or _chatter() or not _near.is_empty()) and main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and main.voile.is_open()
 	if visible:
 		queue_redraw()
 
@@ -64,7 +64,7 @@ func _draw() -> void:
 	var cam := main.cam.cam
 	_placed = main.hud.covered() if main.hud.visible else ([] as Array[Rect2])
 	_todo.clear()
-	if share.role != "":
+	if share.role != "" or not share.trip.here().is_empty():
 		_draw_friends(cam)
 	_draw_folk(cam)
 	_draw_names(cam)
@@ -124,10 +124,10 @@ func _draw_names(cam: Camera3D) -> void:
 func _draw_friends(cam: Camera3D) -> void:
 	if mine_left > 0.0 and main.mode == Main.Mode.JEU:
 		_bubble(cam, main.player.global_position, mine, mine_left)
-	for id: int in share.friends:
-		var a: Ami = share.friends[id].get("noeud")
-		if a == null or not a.visible:
-			continue
+	for f: Dictionary in share.friends.values() + share.trip.here():
+		var a: Ami = f.get("noeud")
+		if a == null or not a.visible or a.aside:
+			continue                     # caché pendant une partie de cache-cache, son nom le trahirait
 		var head := a.global_position + Vector3(0, 1.42 if a.ride.id == "" else 1.60, 0)
 		var d := head.distance_to(cam.global_position)
 		if d > REACH or cam.is_position_behind(head):
