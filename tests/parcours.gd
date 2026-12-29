@@ -356,8 +356,17 @@ func pick(prefix: String) -> bool:
 	var before := Jeu.count(i.data.id)
 	await go_near(Vector2(i.pos.x, i.pos.z), 0.5)
 	await wait(func(): return main.current == i, 1.0)
+	for k in 8:
+		if main.current == i:
+			break
+		var q := Vector2(i.pos.x, i.pos.z) + Vector2.from_angle(TAU * k / 8.0) * 0.45      # autre chose est plus près du doigt : on passe de l'autre côté
+		if not main.walk.blocked(q, 0.2) and main.walk.ground_ok(q.x, q.y):
+			main.player.teleport(q, (Vector2(i.pos.x, i.pos.z) - q).normalized())
+			main.refresh_action()
+			await wait(func(): return main.current == i, 0.6)
 	if main.current != i:
 		log_line("cible differente : %s (%s)" % [main.current.kind if main.current else "rien", i.data.id])
+		return false
 	await act()
 	await wait(func(): return playing() and not i.enabled, 3.0)
 	return Jeu.count(i.data.id) == before + 1
@@ -5190,6 +5199,11 @@ func _recess_end(again := false) -> void:
 func e_recre() -> void:
 	## La récré : on cherche, on se cache, on peint la place, on rapporte un fanion. Le joueur modèle se sert des vraies touches.
 	await _to_town(15.0)
+	# les rochers de la ville se cassent comme chez soi (il y avait une erreur, et rien ne tombait)
+	var rocks: Array = main.nature._inter.values().filter(func(r: Interactable) -> bool: return r.kind == "rocher")
+	if await check("la ville a des rochers", not rocks.is_empty()):
+		var laid: int = main.pickups._holder.get_child_count()
+		await check("un coup de pioche, et ça tombe", main.pickups.mine(rocks[0], main.player.global_position) == "" and int(Jeu.monde.pris.rochers.get(rocks[0].data.id, 0)) == 1 and main.pickups._holder.get_child_count() > laid)
 	# au bout du quai, un panneau dit à quoi l'on joue, et montre où
 	main.player.teleport(Vector2(main.walk.nearest_free(Affiche.EN_VILLE + Vector2(0, 1.4))), Vector2(0, -1))
 	await pause(0.5)
@@ -5248,6 +5262,8 @@ func e_recre() -> void:
 		await check("on peut marcher ou etaient les cachettes", main.recess.game == null and main.player.sway == 1.0)
 	# --- je me cache
 	c = await _kiosk("cache") as CacheCache
+	if c == null:
+		log_line("DBG mode %d, fenetre %s, occupe %s, dialogue %s, action %s, vise %s, joueur %s, verrou %s" % [main.mode, main.panel, main._busy, main.box.is_open(), main.current.kind if main.current else "rien", main._offered, main.player.pos2(), main.player.locked])
 	if await check("un habitant compte, on peut bouger", c != null and not c.seeking and c.seeker != null and not main.player.locked):
 		await check("le chercheur n'est pas un marchand", not Citadins.keeper(c.seeker.who))
 		var free: Array = range(c.spots.size()).filter(func(n: int) -> bool: return not c.hiders().any(func(o: Copain) -> bool: return int(o.job.n) == n))
