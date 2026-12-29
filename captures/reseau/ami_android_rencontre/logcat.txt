@@ -1,0 +1,1164 @@
+--------- beginning of main
+12-29 13:23:54.007 10716 10716 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 13:23:54.010 10716 10716 I AndroidRuntime: Using default boot image
+12-29 13:23:54.010 10716 10716 I AndroidRuntime: Leaving lock profiling enabled
+12-29 13:23:54.012 10716 10716 I app_process: Core platform API reporting enabled, enforcing=false
+12-29 13:23:54.012 10716 10716 I app_process: Using CollectorTypeCC GC.
+12-29 13:23:54.066 10716 10716 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 13:23:54.075 10716 10716 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-29 13:23:54.075 10716 10716 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-29 13:23:54.080 10716 10716 W app_process: Unexpected CPU variant for x86: x86_64.
+12-29 13:23:54.080 10716 10716 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-29 13:23:54.098 10716 10716 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-29 13:23:54.098 10716 10716 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-29 13:23:54.098 10716 10716 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-29 13:23:54.095 10716 10716 W main    : type=1400 audit(0.0:70): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-29 13:23:54.100 10716 10716 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-29 13:23:54.104 10716 10716 W Monkey  : args: [-p, com.delfynsmagie.ile.essai, -c, android.intent.category.LAUNCHER, 1]
+12-29 13:23:54.105 10716 10716 W Monkey  :  arg: "-p"
+12-29 13:23:54.105 10716 10716 W Monkey  :  arg: "com.delfynsmagie.ile.essai"
+12-29 13:23:54.105 10716 10716 W Monkey  :  arg: "-c"
+12-29 13:23:54.105 10716 10716 W Monkey  :  arg: "android.intent.category.LAUNCHER"
+12-29 13:23:54.105 10716 10716 W Monkey  :  arg: "1"
+12-29 13:23:54.095 10716 10716 W main    : type=1400 audit(0.0:71): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-29 13:23:54.105 10716 10716 W Monkey  : data="com.delfynsmagie.ile.essai"
+12-29 13:23:54.106 10716 10716 W Monkey  : data="android.intent.category.LAUNCHER"
+12-29 13:23:54.095 10716 10716 W main    : type=1400 audit(0.0:72): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+--------- beginning of system
+12-29 13:23:54.122   544  2164 W ActivityManager: registerReceiverWithFeature: no app for null
+12-29 13:23:54.124 10716 10716 W System  : No Compatibility callbacks set! Querying change 263076149
+12-29 13:23:54.124 10716 10716 W System  : No Compatibility callbacks set! Querying change 263076149
+12-29 13:23:54.124 10716 10716 W System  : No Compatibility callbacks set! Querying change 263076149
+12-29 13:23:54.127   544  2164 W ActivityTaskManager: callingPackage for (uid=2000, pid=10716) has no WPC
+12-29 13:23:54.128   544  2164 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-29 13:23:54.128   544  2164 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-29 13:23:54.128   544  2164 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-29 13:23:54.128   544  2164 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-29 13:23:54.128   544  2164 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-29 13:23:54.128   544  2164 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-29 13:23:54.129   544  2164 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-29 13:23:54.131   544  2164 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-29 13:23:54.135   544  2164 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10192; state: ENABLED
+12-29 13:23:54.139   909   949 V WindowManagerShell: Transition requested: android.os.BinderProxy@1b63bba TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} topActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} origActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} numActivities=1 lastActiveTime=1044583 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ca64a6b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 51 - 0, 0) topActivityInfo=ActivityInfo{73c79c8 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-29 13:23:54.140   909   971 W ShellStartingWindow: Get attribute fail, return default: File res/mipmap-hdpi-v4/icon_background.webp from drawable resource ID #0x7f0a0001: .xml extension required
+12-29 13:23:54.141   909   971 D SplashScreenView: Build android.window.SplashScreenView{d7c5986 V.E...... ......ID 0,0-0,0}
+12-29 13:23:54.141   909   971 D SplashScreenView: Icon: view: android.widget.ImageView{4dd2247 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@c836a74 size: 204
+12-29 13:23:54.141   909   971 D SplashScreenView: Branding: view: android.view.View{81bdb9d V.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: android.graphics.drawable.BitmapDrawable@9348812 size w: 213 h: 85
+12-29 13:23:54.144   544  2164 D CompatibilityChangeReporter: Compat change id reported: 194833441; UID 10192; state: ENABLED
+12-29 13:23:54.144   544  2164 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-29 13:23:54.145   544   566 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-29 13:23:54.146 10716 10716 I Monkey  : Events injected: 1
+12-29 13:23:54.146   544   576 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10192; state: ENABLED
+12-29 13:23:54.146 10716 10716 I Monkey  : ## Network stats: elapsed time=19ms (0ms mobile, 0ms wifi, 19ms not connected)
+12-29 13:23:54.148 10716 10716 I app_process: System.exit called, status: 0
+12-29 13:23:54.148 10716 10716 I AndroidRuntime: VM exiting with result code 0.
+12-29 13:23:54.156   357   357 D Zygote  : Forked child process 10735
+12-29 13:23:54.156   544   576 I ActivityManager: Start proc 10735:com.delfynsmagie.ile.essai/u0a192 for next-top-activity {com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher}
+12-29 13:23:54.157   544   628 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10192; state: ENABLED
+12-29 13:23:54.189   909   949 D WindowManagerShell: onFixedRotationStarted: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-29 13:23:54.189   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:23:54.204   544  1319 D CoreBackPreview: Window{d58bab u0 Splash Screen com.delfynsmagie.ile.essai}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4edc523, mPriority=0, mIsAnimationCallback=false}
+12-29 13:23:54.206 10735 10735 I magie.ile.essai: Late-enabling -Xcheck:jni
+12-29 13:23:54.235 10735 10735 I magie.ile.essai: Using CollectorTypeCC GC.
+12-29 13:23:54.236 10735 10735 W magie.ile.essai: Unexpected CPU variant for x86: x86_64.
+12-29 13:23:54.236 10735 10735 W magie.ile.essai: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-29 13:23:54.238   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:54.244  1181  1943 D EGL_emulation: app_time_stats: avg=31649.71ms min=93.67ms max=94664.29ms count=3
+12-29 13:23:54.273   544  1862 W ActivityTaskManager: takeTaskSnapshot: taskId=11 not found or not visible
+12-29 13:23:54.290   443   452 I adbd    : jdwp connection from 10735
+12-29 13:23:54.307   909   949 V WindowManagerShell: onTransitionReady android.os.BinderProxy@1b63bba: {id=22 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8763dd1} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x4f5076a sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1d43036} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa92a45b sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0}]}
+12-29 13:23:54.307   909   949 V WindowManagerShell: Playing animation for (#22)android.os.BinderProxy@1b63bba@0
+12-29 13:23:54.307   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@608ca4c
+12-29 13:23:54.307   909   949 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2297a95
+12-29 13:23:54.307   909   949 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@340c7aa
+12-29 13:23:54.307   909   949 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6e6ff9b
+12-29 13:23:54.307   909   949 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-29 13:23:54.307   909   949 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f1e3f38
+12-29 13:23:54.307   909   949 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@4742b11
+12-29 13:23:54.307   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@abbb476
+12-29 13:23:54.308   544   563 V WindowManager: Sent Transition #22 createdAt=12-29 13:23:54.131 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} topActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} origActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} numActivities=1 lastActiveTime=1044583 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f7b95aa Task{b1bcee #11 type=standard A=10192:com.delfynsmagie.ile.essai}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 51 - 0, 0) topActivityInfo=ActivityInfo{ab4b59b com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-29 13:23:54.308   544   563 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-29 13:23:54.310   544   563 V WindowManager:     info={id=22 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f7b95aa Task{b1bcee #11 type=standard A=10192:com.delfynsmagie.ile.essai}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x1fd3d9e sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0 endFixedRotation=1},{WCT{RemoteToken{1405da8 Task{b73e222 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa319d79 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0}]}
+12-29 13:23:54.315   909   949 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=22 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8763dd1} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x4f5076a sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1d43036} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa92a45b sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0}]}
+12-29 13:23:54.315   909   949 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d053bfe, appThread = android.app.IApplicationThread$Stub$Proxy@7f61f5f, debugName = LauncherToDream }}
+12-29 13:23:54.315   909   949 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@3d47dac, appThread = android.app.IApplicationThread$Stub$Proxy@ecc1a75, debugName = QuickstepLaunchHome }}
+12-29 13:23:54.315   909   949 V WindowManagerShell:  Delegate animation for #22 to null
+12-29 13:23:54.315   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:23:54.315   909   949 V WindowManagerShell: start default transition animation, info = {id=22 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@8763dd1} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x4f5076a sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0 endFixedRotation=1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1d43036} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa92a45b sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 432, 960) d=0}]}
+12-29 13:23:54.315   909   949 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@71058a4 animAttr=0x13 type=OPEN isEntrance=false
+12-29 13:23:54.316   909   949 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@64c5b10 animAttr=0x12 type=OPEN isEntrance=true
+12-29 13:23:54.316   909   949 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:23:54.326   909   949 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#22)android.os.BinderProxy@1b63bba@0
+12-29 13:23:54.335   544   563 V WindowManager: Finish Transition #22: created at 12-29 13:23:54.131 collect-started=0.029ms request-sent=7.262ms started=18.378ms ready=166.809ms sent=174.651ms finished=202.417ms
+12-29 13:23:54.336   544  1317 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.761 fontWeightAdjustment=0}
+12-29 13:23:54.339   544  1317 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.761 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 13:23:54.340   544  1317 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.761 fontWeightAdjustment=0} for displayId=0
+12-29 13:23:54.340   544  1317 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.792 fontWeightAdjustment=0}
+12-29 13:23:54.341  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.346  1181  1181 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.761 fontWeightAdjustment=0}
+12-29 13:23:54.350  1658  1658 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.761 fontWeightAdjustment=0}
+12-29 13:23:54.351  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000480
+12-29 13:23:54.351  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.351  1658  1658 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-29 13:23:54.351  1658  1658 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-29 13:23:54.351  1658  1658 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-29 13:23:54.358  1658  1658 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-29 13:23:54.358  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.359  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.359  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.359  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.359  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-29 13:23:54.360   544   566 I InputManager-JNI: Viewport [0] to add: local:4619827259835644672, isActive: true
+12-29 13:23:54.363   544   648 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.363   544   648 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:23:54.367   909   949 V WindowManagerShell: Track 0 became idle
+12-29 13:23:54.367   909   949 V WindowManagerShell: All active transition animations finished
+12-29 13:23:54.367   909   949 W Looper  : Slow dispatch took 41ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@fef5379 m=0
+12-29 13:23:54.367   909   949 W Looper  : Slow delivery took 41ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda5@ceb98be m=0
+12-29 13:23:54.367   909   949 V WindowManagerShell: Transition requested: android.os.BinderProxy@9ce1d1f TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-29 13:23:54.367   909   949 D WindowManagerShell: PipTaskOrganizer: Skip onMovementBoundsChanged on rotation change InSwipePipToHomeTransition=false mWaitForFixedRotation=true getTransitionState=0
+12-29 13:23:54.370   909   949 D WindowManagerShell: onFixedRotationFinished: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-29 13:23:54.371   544   564 V GameManagerService: Game power mode ON (process state was changed to foreground)
+12-29 13:23:54.372   909   968 W View    : requestLayout() improperly called by android.view.View{81bdb9d V.ED..... ......ID 373,283-586,368 #10204ef android:id/splashscreen_branding_view} during layout: running second layout pass
+12-29 13:23:54.374 10735 10735 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-29 13:23:54.376   909   949 V WindowManagerShell: Display changed: 0
+12-29 13:23:54.376   909   949 W Looper  : Drained
+12-29 13:23:54.377  1181  1181 D b/254119092: DisplayInfoChangeListener#CHANGE_ROTATION
+12-29 13:23:54.377  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:23:54.378  1181  1181 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.761 fontWeightAdjustment=0}
+12-29 13:23:54.378  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:23:54.378  1181  1181 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ORIENTATION, CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-29 13:23:54.378  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:23:54.378  1181  1181 D b/254119092: destroyExistingTaskbar: null
+12-29 13:23:54.378  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:23:54.378  1181  1181 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-29 13:23:54.378  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:23:54.379 10735 10735 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-29 13:23:54.380  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.380  1658  1658 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-29 13:23:54.383   544  2164 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-29 13:23:54.383   544   628 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10118; state: DISABLED
+12-29 13:23:54.383   544   628 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10118; state: DISABLED
+12-29 13:23:54.383  1658  1658 I InputMethodEntryManager: InputMethodEntryManager.startLoadingInputMethodEntrySettings():739 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}]
+12-29 13:23:54.383   544   628 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10118; state: DISABLED
+12-29 13:23:54.383   544   628 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10118; state: ENABLED
+12-29 13:23:54.383  1658  1658 I InputMethodEntryManager: InputMethodEntryManager.updateInputMethodEntrySettingsLoadingTask():826 update loading task with resetImplicitlyEnabledEntries is false
+12-29 13:23:54.384   544   576 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10118; state: ENABLED
+12-29 13:23:54.384  1658  1658 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-29 13:23:54.389 10735 10735 W ziparchive: Unable to open '/data/app/~~FZ3bzFuQo1u37M-L6jS5fw==/com.delfynsmagie.ile.essai-mYHxU4pRROeC5EtRTvZj4A==/base.dm': No such file or directory
+12-29 13:23:54.390 10735 10735 W ziparchive: Unable to open '/data/app/~~FZ3bzFuQo1u37M-L6jS5fw==/com.delfynsmagie.ile.essai-mYHxU4pRROeC5EtRTvZj4A==/base.dm': No such file or directory
+12-29 13:23:54.392   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: No service published for: ethernet
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-29 13:23:54.396  1083  1106 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-29 13:23:54.397  1658  1658 W StyleResolver: StyleResolver.resolveValue():233 Invalid variable: color_silk_surface_background
+12-29 13:23:54.399  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, true)
+12-29 13:23:54.399  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 13:23:54.391   357   357 D Zygote  : Forked child process 10753
+12-29 13:23:54.407   544   576 I ActivityManager: Start proc 10753:com.google.android.settings.intelligence/u0a118 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.SampleCurrentRingerModeJobService}
+12-29 13:23:54.418   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:54.419  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 13:23:54.419  1658  1658 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-29 13:23:54.420  1658  1658 I InputMethodEntryManager: InputMethodEntryManager$5.onSuccess():845 Success load entries: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}], resetImplicitlyEnabledEntries=false
+12-29 13:23:54.429  1658  1957 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: 2022081613
+12-29 13:23:54.431  1658  1957 I SP      : Syncing emoticon_content_description (2022081613) with slices: [7a635888cb828dfa2fc744b7b9b50f04], metadata: false
+12-29 13:23:54.434  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.436  1658  1658 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-29 13:23:54.436  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.436   909   999 D EGL_emulation: app_time_stats: avg=26660.70ms min=26660.70ms max=26660.70ms count=1
+12-29 13:23:54.438  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.438  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.438  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:23:54.467  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-29 13:23:54.470  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 432
+12-29 13:23:54.470  1922  1922 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=51, right=0, bottom=26}
+12-29 13:23:54.470  1922  1922 I A       : onApplyWindowInsets: Adjusting for display cutouts. Safe insets: left=0, top=51, right=0, bottom=0
+12-29 13:23:54.470  1922  1922 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=51, right=0, bottom=26}
+12-29 13:23:54.472  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-29 13:23:54.477   909   909 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.790 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.758 fontWeightAdjustment=0}
+12-29 13:23:54.505 10735 10735 D nativeloader: Configuring clns-6 for other apk /data/app/~~FZ3bzFuQo1u37M-L6jS5fw==/com.delfynsmagie.ile.essai-mYHxU4pRROeC5EtRTvZj4A==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~FZ3bzFuQo1u37M-L6jS5fw==/com.delfynsmagie.ile.essai-mYHxU4pRROeC5EtRTvZj4A==/lib/x86_64:/data/app/~~FZ3bzFuQo1u37M-L6jS5fw==/com.delfynsmagie.ile.essai-mYHxU4pRROeC5EtRTvZj4A==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.delfynsmagie.ile.essai
+12-29 13:23:54.522   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:54.523   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:54.526   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:54.537 10753 10753 I gs.intelligence: Using CollectorTypeCC GC.
+12-29 13:23:54.539 10753 10753 W gs.intelligence: Unexpected CPU variant for x86: x86_64.
+12-29 13:23:54.539 10753 10753 W gs.intelligence: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-29 13:23:54.540  1658  1658 I DictionarySuperpacksManager: DictionarySuperpacksManager$1.onEnabledInputMethodEntriesChanged():61 onEnabledInputMethodEntriesChanged
+12-29 13:23:54.541   424   437 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: KeyboardDefManager$LoadKeyboardDefTask$1.onFailure():188 Task to load keyboard def was canceled.
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: java.util.concurrent.CancellationException: Task was cancelled.
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at mrp.s(PG:3)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at mrp.get(PG:4)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at mgr.Q(PG:1)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at mfu.V(PG:2)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at mtg.run(PG:4)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at android.os.Looper.loop(Looper.java:294)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-29 13:23:54.546  1658  1658 I KeyboardDefManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-29 13:23:54.549 10753 10753 E gs.intelligence: Not starting debugger since process cannot load the jdwp agent.
+12-29 13:23:54.558   544  1319 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10118; state: DISABLED
+12-29 13:23:54.559   544  1319 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10118; state: DISABLED
+12-29 13:23:54.562  1922  1922 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-29 13:23:54.563  1658  1957 I SP      : Registering content_cache.2022112214, url: https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022112214, current: 2022112214
+12-29 13:23:54.566   544   628 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10118; state: ENABLED
+12-29 13:23:54.570 10735 10735 V GraphicsEnvironment: Currently set values for:
+12-29 13:23:54.570 10735 10735 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-29 13:23:54.570 10735 10735 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-29 13:23:54.570 10735 10735 V GraphicsEnvironment: ANGLE GameManagerService for com.delfynsmagie.ile.essai: false
+12-29 13:23:54.570 10735 10735 V GraphicsEnvironment: com.delfynsmagie.ile.essai is not listed in per-application setting
+12-29 13:23:54.570 10735 10735 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-29 13:23:54.576  1922 10772 I NetworkRecognitionRnr: Using pair HTTP connection
+12-29 13:23:54.577  1922  3378 W LocationOracle: getBestLocation(): no location is available
+12-29 13:23:54.582 10753 10753 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10118; state: ENABLED
+12-29 13:23:54.583 10753 10753 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10118; state: ENABLED
+12-29 13:23:54.584   544  2417 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 10735
+12-29 13:23:54.592  1108  1411 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 13:23:54.592  1108  1411 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 13:23:54.592   544  2417 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10118; state: ENABLED
+12-29 13:23:54.593  1658  1957 I SP      : Sync for emoticon_content_description succeeded in 163 ms: no changes
+12-29 13:23:54.594  1658  1957 I SP      : GC for 'emoticon_content_description' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-29 13:23:54.595  1658  1957 I SP      : Syncing content_cache (2022112214) with slices: [e9a5a2de48a4f8b9a658b411bcfb375d, 8722425f4121ffdea802b1066df73991, fa1da98da1212aad6fb9a8efaff48148], metadata: true
+12-29 13:23:54.611 10753 10753 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/product/priv-app/SettingsIntelligenceGooglePrebuilt/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.settings.intelligence
+12-29 13:23:54.636  1922 10774 I A       : [Upload] Connected
+12-29 13:23:54.637 10735 10778 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-29 13:23:54.642  1922  2453 W CronetNetworkRqstWrppr: Upload request without a content type.
+12-29 13:23:54.648 10753 10753 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-29 13:23:54.648 10753 10753 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-29 13:23:54.650 10735 10778 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-29 13:23:54.655 10735 10778 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-29 13:23:54.667  1922  2386 W LocationOracle: No location returned by GMS core getLastLocation()
+12-29 13:23:54.670  1922 10774 I NetworkRecognitionRnr: Using pair HTTP connection
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: Exception in upload method
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 13:23:54.675  1922  2468 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-29 13:23:54.680  1922  1922 E A       : onError
+12-29 13:23:54.680  1922  1922 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-29 13:23:54.680  1922  1922 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-29 13:23:54.680  1922  1922 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-29 13:23:54.680  1922  1922 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 13:23:54.680  1922  1922 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 13:23:54.680  1922  1922 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-29 13:23:54.680  1922  1922 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-29 13:23:54.680  1922  1922 E A       : 	... 15 more
+12-29 13:23:54.680  1922  1922 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-29 13:23:54.680  1922  1922 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-29 13:23:54.680  1922  1922 E A       : 	... 12 more
+12-29 13:23:54.682  1658  1957 I SP      : Sync for content_cache succeeded in 88 ms: no changes
+12-29 13:23:54.683  1658  1957 I SP      : GC for 'content_cache' (10) with ttl of 0 ms took 1 ms (0/1/0)
+12-29 13:23:54.689   909   909 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.790 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=false navBarCount=1
+12-29 13:23:54.689  1922  3378 I A       : [Upload] Connected
+12-29 13:23:54.689   544  2164 I WindowManager: finishDrawing of orientation change: Window{3e00dc0 u0 ScreenDecorOverlay} 333ms
+12-29 13:23:54.690   544  2164 I WindowManager: finishDrawing of orientation change: Window{e7c3bda u0 NavigationBar0} 334ms
+12-29 13:23:54.693   909   909 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.790 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.790 fontWeightAdjustment=0}
+12-29 13:23:54.693   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:54.693   909   909 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-29 13:23:54.697  1922  1922 W A       : Failed to sync device settings.
+12-29 13:23:54.697  1922  1922 I A       : Retrying to sync device settings.
+12-29 13:23:54.698   544   563 V WindowManager: Sent Transition #23 createdAt=12-29 13:23:54.334 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 0, endRotation = 1, physicalDisplayChanged = false } }
+12-29 13:23:54.698   544   563 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-29 13:23:54.698   544   563 V WindowManager:     info={id=23 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f7b95aa Task{b1bcee #11 type=standard A=10192:com.delfynsmagie.ile.essai}}} m=CHANGE f=NONE p=WCT{RemoteToken{ce140c1 DefaultTaskDisplayArea@141785403}} leash=Surface(name=Task=11)/@0x1fd3d9e sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:-1},{WCT{RemoteToken{ce140c1 DefaultTaskDisplayArea@141785403}} m=CHANGE f=NONE p=WCT{RemoteToken{f3dd1cb Display{#0 state=ON size=960x432 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x809da40 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:-1},{WCT{RemoteToken{f3dd1cb Display{#0 state=ON size=960x432 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x710a45e sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:3}]}
+12-29 13:23:54.705   909   949 V WindowManagerShell: onTransitionReady android.os.BinderProxy@9ce1d1f: {id=23 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@20f3e30} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@e904aa9} leash=Surface(name=Task=11)/@0x3a80418 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1e5782e} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ae65fcf} leash=Surface(name=DefaultTaskDisplayArea)/@0x2593e71 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@e620d5c} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xd6c3456 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:3}]}
+12-29 13:23:54.705   909   949 V WindowManagerShell: Playing animation for (#23)android.os.BinderProxy@9ce1d1f@0
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@608ca4c
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2297a95
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@340c7aa
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6e6ff9b
+12-29 13:23:54.705   909   949 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f1e3f38
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@4742b11
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@abbb476
+12-29 13:23:54.705   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:23:54.705   909   949 V WindowManagerShell: start default transition animation, info = {id=23 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@20f3e30} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@e904aa9} leash=Surface(name=Task=11)/@0x3a80418 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@1e5782e} m=CHANGE f=NONE p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ae65fcf} leash=Surface(name=DefaultTaskDisplayArea)/@0x2593e71 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@e620d5c} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xd6c3456 sb=Rect(0, 0 - 432, 960) eb=Rect(0, 0 - 960, 432) d=0 r=0->1:3}]}
+12-29 13:23:54.705   909   949 V WindowManagerShell: Display is changing, resolve the animation hint.
+12-29 13:23:54.705   909   949 V WindowManagerShell:   display requests explicit seamless
+12-29 13:23:54.706   909   949 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#23)android.os.BinderProxy@9ce1d1f@0
+12-29 13:23:54.717   544  2164 I WindowManager: finishDrawing of orientation change: Window{3382408 u0 ScreenDecorOverlayBottom} 361ms
+12-29 13:23:54.722   544  2417 W JobScheduler: Job didn't exist in JobStore: 5871c3c #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-29 13:23:54.723 10735 10735 D GodotActivity: Project command line parameters: [--fixed-fps, 20, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-29 13:23:54.725 10735 10735 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher } with parameters []
+12-29 13:23:54.728 10753 10753 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-29 13:23:54.728 10753 10753 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/SettingsIntelligenceGooglePrebuilt/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.settings.intelligence:/product/lib64:/system/product/lib64
+12-29 13:23:54.733   909   949 V WindowManagerShell: Track 0 became idle
+12-29 13:23:54.733   909   949 V WindowManagerShell: All active transition animations finished
+12-29 13:23:54.733   909   949 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:23:54.733   909   949 V WindowManagerShell: Track 0 became idle
+12-29 13:23:54.733   909   949 V WindowManagerShell: All active transition animations finished
+12-29 13:23:54.734   544   563 V WindowManager: Finish Transition #23: created at 12-29 13:23:54.334 collect-started=0.021ms request-sent=0.056ms started=35.306ms ready=35.288ms sent=361.652ms finished=394.871ms
+12-29 13:23:54.736   909   949 W Looper  : Slow delivery took 32ms wmshell.main h=android.os.Handler c=com.android.wm.shell.sysui.ShellController$ShellInterfaceImpl$$ExternalSyntheticLambda0@8f879c7 m=0
+12-29 13:23:54.737 10753 10753 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-29 13:23:54.798 10735 10735 V GodotActivity: Creating new Godot fragment instance.
+12-29 13:23:54.800 10753 10753 V GraphicsEnvironment: Currently set values for:
+12-29 13:23:54.800 10753 10753 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-29 13:23:54.800 10753 10753 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-29 13:23:54.800 10753 10753 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.settings.intelligence: false
+12-29 13:23:54.800 10753 10753 V GraphicsEnvironment: com.google.android.settings.intelligence is not listed in per-application setting
+12-29 13:23:54.800 10753 10753 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-29 13:23:54.805   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:54.806 10753 10753 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10118; state: ENABLED
+12-29 13:23:54.818 10753 10753 W gs.intelligence: Accessing hidden field Ljava/util/Collections$SynchronizedCollection;->mutex:Ljava/lang/Object; (max-target-o, reflection, denied)
+12-29 13:23:54.818 10753 10753 W gs.intelligence: Accessing hidden method Ljava/util/Collections$SynchronizedSet;-><init>(Ljava/util/Set;Ljava/lang/Object;)V (max-target-o, reflection, denied)
+12-29 13:23:54.818 10753 10753 W gs.intelligence: Accessing hidden method Ljava/util/Collections$SynchronizedCollection;-><init>(Ljava/util/Collection;Ljava/lang/Object;)V (max-target-o, reflection, denied)
+12-29 13:23:54.825 10753 10753 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10118; state: ENABLED
+12-29 13:23:54.831 10753 10753 W BatterySettingsContentProvider: create content provider from null
+12-29 13:23:54.846   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:23:54.855   544  1319 I WindowManager: finishDrawing of orientation change: Window{5830499 u0 StatusBar} 499ms
+12-29 13:23:54.865   544   557 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10118; state: ENABLED
+12-29 13:23:54.907 10753 10753 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10118; state: ENABLED
+12-29 13:23:54.907 10753 10753 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10118; state: ENABLED
+12-29 13:23:54.907   544  1862 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10118; state: ENABLED
+12-29 13:23:54.908   544  1862 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10118; state: ENABLED
+12-29 13:23:54.908 10753 10784 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10118; state: ENABLED
+12-29 13:23:54.910 10735 10735 V Godot   : Initializing Godot plugin registry
+12-29 13:23:54.915   544  1862 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10118; state: ENABLED
+12-29 13:23:54.928 10735 10735 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-29 13:23:54.928 10735 10735 V Godot   : InitEngine with params: [--fixed-fps, 20, --xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-29 13:23:54.941 10735 10735 V Godot   : Godot native layer initialization completed: true
+12-29 13:23:54.941 10735 10735 V Godot   : Setting up native layer with params: [--fixed-fps, 20, --xr-mode, off, --fullscreen]
+12-29 13:23:54.961   544  1862 D ActivityManager: sync unfroze 1978 com.google.process.gservices for 7
+12-29 13:23:54.967   544  1862 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 10753
+12-29 13:23:54.991 10735 10735 V Godot   : Godot native layer setup completed
+12-29 13:23:54.992 10735 10735 V Godot   : OnInitRenderView: GodotFragment{8e3179b} (3c6c3270-e8b2-48a7-b2f2-0b56609d4584 id=0x7f07002c)
+12-29 13:23:54.998 10735 10735 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10192; state: ENABLED
+12-29 13:23:55.023 10735 10735 D Godot   : Render view should be transparent: false
+12-29 13:23:55.024 10735 10735 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-29 13:23:55.024 10735 10735 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-29 13:23:55.055   544   557 I ActivityManager: Killing 2980:com.google.android.tts/u0a148 (adj 955): empty #17
+12-29 13:23:55.061   544   577 I libprocessgroup: Successfully killed process cgroup uid 10148 pid 2980 in 5ms
+12-29 13:23:55.062 10735 10735 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-29 13:23:55.062 10735 10735 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-29 13:23:55.072 10735 10735 V Godot   : OnStart: GodotFragment{8e3179b} (3c6c3270-e8b2-48a7-b2f2-0b56609d4584 id=0x7f07002c)
+12-29 13:23:55.100 10735 10735 V Godot   : OnResume: GodotFragment{8e3179b} (3c6c3270-e8b2-48a7-b2f2-0b56609d4584 id=0x7f07002c)
+12-29 13:23:55.104   357   357 I Zygote  : Process 2980 exited due to signal 9 (Killed)
+12-29 13:23:55.110   544   564 D DisplayManagerService: Drop pending events for gone uid 10148
+12-29 13:23:55.114 10735 10735 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-29 13:23:55.115 10735 10735 W OpenGLRenderer: Unknown dataspace 0
+12-29 13:23:55.117   544  2164 W WindowManager: Failed looking up window session=Session{e0beb4b 10735:u0a10192} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.updateRequestedVisibleTypes:690 android.view.IWindowSession$Stub.onTransact:1034 
+12-29 13:23:55.140   544  1034 D CoreBackPreview: Window{9db97e6 u0 com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e21757d, mPriority=0, mIsAnimationCallback=false}
+12-29 13:23:55.153   424   438 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:23:55.154   909   949 W Looper  : Drained
+12-29 13:23:55.218 10735 10799 W RegularContextFactory: creating OpenGL ES 3.0 context :
+12-29 13:23:55.219 10735 10776 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-29 13:23:55.255 10735 10776 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 13:23:55.304   156   156 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-29 13:23:55.305 10735 10799 I Gralloc4: mapper 4.x is not supported
+--------- beginning of kernel
+12-29 13:23:55.473     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-29 13:23:55.416 10735 10799 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-29 13:23:55.463 10735 10776 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:23:55.540   544   563 W ziparchive: Unable to open '/data/app/~~FZ3bzFuQo1u37M-L6jS5fw==/com.delfynsmagie.ile.essai-mYHxU4pRROeC5EtRTvZj4A==/base.dm': No such file or directory
+12-29 13:23:55.544   544   563 I ActivityTaskManager: Displayed com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher for user 0: +1s410ms
+12-29 13:23:55.547  1108  1411 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 13:23:55.548  1108  1411 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 13:23:55.553  1181  2297 D OneSearchSuggestProvider: Shut down the binder channel
+12-29 13:23:55.553  1181  1224 I ImeTracker: com.google.android.apps.nexuslauncher:d8f00d75: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-29 13:23:55.554  1181  1504 I IPCThreadState: oneway function results for code 2 on binder at 0x77f0efcce050 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-29 13:23:55.555   544   558 I ImeTracker: com.google.android.apps.nexuslauncher:d8f00d75: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 13:23:55.568   544  2164 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10192; state: ENABLED
+12-29 13:23:55.568   544  2164 I ImeTracker: com.delfynsmagie.ile.essai:6cc2a8ad: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 13:23:55.568   544  2164 I ImeTracker: com.delfynsmagie.ile.essai:6cc2a8ad: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 13:23:55.576  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-29 13:23:55.581  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-29 13:23:55.582  1922  2553 I A       : Using proto config with mendel
+12-29 13:23:55.582  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.delfynsmagie.ile.essai fieldId=0 fieldName=null extras=null}, false)
+12-29 13:23:55.582  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 13:23:55.582  1922  2553 I A       : Using proto config with mendel
+12-29 13:23:55.582  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 13:23:55.583  1922  2553 W SearchServiceCore: Abort, client detached.
+12-29 13:23:55.583  1922  2553 I MicroDetectionState: Should stop hotword detection immediately - true
+12-29 13:23:55.583  1922  2553 I A       : Using proto config with mendel
+12-29 13:23:55.583  1922  2553 I A       : Using proto config with mendel
+12-29 13:23:55.590  1922 10774 I PBSessionCacheImpl: Deleted sessionId[8454843943964262] from persistence.
+12-29 13:23:55.593   909   968 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@ddf9499
+12-29 13:23:55.594   544  2164 W InputManager-JNI: Input channel object 'd58bab Splash Screen com.delfynsmagie.ile.essai (client)' was disposed without first being removed with the input manager!
+12-29 13:23:55.599   544  1034 D CoreBackPreview: Window{d58bab u0 Splash Screen com.delfynsmagie.ile.essai EXITING}: Setting back callback null
+12-29 13:23:55.701 10735 10799 E godot   : WARNING: Failed to load cached shader, recompiling.
+12-29 13:23:55.701 10735 10799 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:615)
+12-29 13:23:56.295 10735 10806 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-29 13:23:56.295 10735 10806 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-29 13:23:56.296 10735 10806 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher]#0) as ready
+12-29 13:23:56.364 10735 10799 I godot   : OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator (llvmpipe (LLVM 22.1.2, 256 bits))
+12-29 13:23:56.367 10735 10799 D magie.ile.essai: PlayerBase::PlayerBase()
+12-29 13:23:56.367 10735 10799 D magie.ile.essai: TrackPlayerBase::TrackPlayerBase()
+12-29 13:23:56.367 10735 10799 I libOpenSLES: Emulating old channel mask behavior (ignoring positional mask 0x3, using default mask 0x3 based on channel count of 2)
+12-29 13:23:56.370   418   436 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000104) and output flags (00000002)
+12-29 13:23:56.370   418   436 D AudioFlinger: Client defaulted notificationFrames to 882 for frameCount 4012
+12-29 13:23:56.371   418   436 D AF::TrackHandle: OpPlayAudio: track:58 usage:1 not muted
+12-29 13:23:56.375   418   436 D audioserver: FGS Logger Transaction failed
+12-29 13:23:56.375   418   436 D audioserver: -129
+12-29 13:23:56.376 10735 10799 I godot   : 
+12-29 13:23:56.519   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(39)
+12-29 13:23:56.544 10735 10776 D EGL_emulation: app_time_stats: avg=347.81ms min=29.94ms max=943.62ms count=3
+12-29 13:23:56.586   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(37)
+12-29 13:23:57.770   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:23:58.147   544  3345 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-29 13:23:58.230  1922 10773 W A       : [Download] response code: 400
+12-29 13:23:58.645 10735 10799 I scudo   : Stats: SizeClassAllocator64: 395M mapped (0M rss) in 2830593 allocations; remains 1252080
+12-29 13:23:58.645 10735 10799 I scudo   :   00 (    64): mapped:    256K popped:   70428 pushed:   70259 inuse:    169 total:   2080 rss:      0K releases:      0 last released:      0K region: 0x77f1bfc59000 (0x77f1bfc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   01 (    32): mapped:    256K popped:    4290 pushed:    2015 inuse:   2275 total:   2288 rss:      0K releases:      0 last released:      0K region: 0x77f28fc50000 (0x77f28fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   02 (    48): mapped:   1280K popped:   40775 pushed:   14255 inuse:  26520 total:  26520 rss:      0K releases:      0 last released:      0K region: 0x77f0efc5a000 (0x77f0efc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   03 (    64): mapped:   8448K popped:  442521 pushed:  310123 inuse: 132398 total: 132424 rss:      0K releases:      0 last released:      0K region: 0x77f1cfc5d000 (0x77f1cfc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   04 (    80): mapped:  11008K popped:  699692 pushed:  559669 inuse: 140023 total: 140842 rss:      0K releases:      0 last released:      0K region: 0x77f29fc5e000 (0x77f29fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   05 (    96): mapped:   4864K popped:  176560 pushed:  126849 inuse:  49711 total:  49724 rss:      0K releases:      0 last released:      0K region: 0x77f0dfc55000 (0x77f0dfc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   06 (   112): mapped:   4608K popped:   77633 pushed:   35773 inuse:  41860 total:  41912 rss:      0K releases:      0 last released:      0K region: 0x77f16fc54000 (0x77f16fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   07 (   144): mapped:  10752K popped:   82898 pushed:    7602 inuse:  75296 total:  75309 rss:      0K releases:      0 last released:      0K region: 0x77f1ffc5e000 (0x77f1ffc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   08 (   176): mapped:   6912K popped:  394568 pushed:  355050 inuse:  39518 total:  39557 rss:      0K releases:      0 last released:      0K region: 0x77f19fc5f000 (0x77f19fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   09 (   192): mapped:    768K popped:    5740 pushed:    1814 inuse:   3926 total:   3926 rss:      0K releases:      0 last released:      0K region: 0x77f15fc54000 (0x77f15fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   10 (   224): mapped:   8192K popped:   42468 pushed:    5124 inuse:  37344 total:  37370 rss:      0K releases:      0 last released:      0K region: 0x77f26fc58000 (0x77f26fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   11 (   288): mapped:   1536K popped:    7626 pushed:    2607 inuse:   5019 total:   5019 rss:      0K releases:      6 last released:     16K region: 0x77f1dfc5b000 (0x77f1dfc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   12 (   352): mapped:  18176K popped:   60656 pushed:    8357 inuse:  52299 total:  52338 rss:      0K releases:     43 last released:    104K region: 0x77f21fc57000 (0x77f21fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   : F 13 (   448): mapped: 261888K popped:  672421 pushed:   73820 inuse: 598601 total: 598601 rss:      0K releases:      7 last released:   2652K region: 0x77f25fc58000 (0x77f25fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   14 (   592): mapped:  19712K popped:   37795 pushed:    4090 inuse:  33705 total:  33705 rss:      0K releases:     19 last released:    120K region: 0x77f20fc5f000 (0x77f20fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   15 (   800): mapped:   2560K popped:    3231 pushed:     200 inuse:   3031 total:   3061 rss:      0K releases:      3 last released:     16K region: 0x77f18fc51000 (0x77f18fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   16 (  1104): mapped:   3072K popped:    2657 pushed:      39 inuse:   2618 total:   2639 rss:      0K releases:     14 last released:     12K region: 0x77f2dfc58000 (0x77f2dfc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   17 (  1648): mapped:   6912K popped:    4298 pushed:      16 inuse:   4282 total:   4294 rss:      0K releases:      7 last released:     28K region: 0x77f12fc5e000 (0x77f12fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   18 (  2096): mapped:   1280K popped:     630 pushed:       5 inuse:    625 total:    625 rss:      0K releases:      0 last released:      0K region: 0x77f17fc51000 (0x77f17fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   19 (  2576): mapped:    512K popped:     153 pushed:       4 inuse:    149 total:    149 rss:      0K releases:      7 last released:      8K region: 0x77f22fc50000 (0x77f22fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   20 (  3120): mapped:   2560K popped:     862 pushed:      44 inuse:    818 total:    820 rss:      0K releases:     12 last released:     12K region: 0x77f23fc52000 (0x77f23fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   21 (  4112): mapped:   1280K popped:     388 pushed:     118 inuse:    270 total:    271 rss:      0K releases:     11 last released:      8K region: 0x77f10fc56000 (0x77f10fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   22 (  4624): mapped:   1280K popped:     293 pushed:      35 inuse:    258 total:    258 rss:      0K releases:     10 last released:      8K region: 0x77f1efc52000 (0x77f1efc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   23 (  7120): mapped:   3072K popped:     668 pushed:     229 inuse:    439 total:    440 rss:      0K releases:     47 last released:     16K region: 0x77f1afc50000 (0x77f1afc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   24 (  8720): mapped:   1024K popped:     162 pushed:      48 inuse:    114 total:    118 rss:      0K releases:     10 last released:     12K region: 0x77f13fc59000 (0x77f13fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   25 ( 11664): mapped:   2304K popped:     368 pushed:     172 inuse:    196 total:    199 rss:      0K releases:      9 last released:     16K region: 0x77f2cfc52000 (0x77f2cfc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   26 ( 14224): mapped:   2048K popped:     179 pushed:      41 inuse:    138 total:    141 rss:      0K releases:     10 last released:     36K region: 0x77f2afc5f000 (0x77f2afc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   27 ( 16400): mapped:   1536K popped:     117 pushed:      28 inuse:     89 total:     91 rss:      0K releases:      9 last released:     32K region: 0x77f11fc55000 (0x77f11fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   28 ( 18448): mapped:   1024K popped:      58 pushed:      13 inuse:     45 total:     46 rss:      0K releases:      8 last released:     72K region: 0x77f27fc57000 (0x77f27fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   29 ( 23056): mapped:   1792K popped:     111 pushed:      35 inuse:     76 total:     76 rss:      0K releases:     16 last released:     40K region: 0x77f2bfc59000 (0x77f2bfc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   30 ( 29456): mapped:   2048K popped:     106 pushed:      37 inuse:     69 total:     70 rss:      0K releases:      9 last released:     56K region: 0x77f24fc53000 (0x77f24fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   31 ( 33296): mapped:   1536K popped:      74 pushed:      32 inuse:     42 total:     47 rss:      0K releases:     12 last released:    128K region: 0x77f14fc5c000 (0x77f14fc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   :   32 ( 65552): mapped:  10240K popped:     167 pushed:      10 inuse:    157 total:    159 rss:      0K releases:     10 last released:    252K region: 0x77f0ffc56000 (0x77f0ffc4f000)
+12-29 13:23:58.645 10735 10799 I scudo   : Scudo OOM: The process has exhausted 256M for size class 448.
+12-29 13:23:59.669   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:00.014  1737  2166 I AiAiEcho: Predicting[0]: 
+12-29 13:24:00.014  1737  2166 I AiAiEcho: EchoTargets: 
+12-29 13:24:00.014  1737  2166 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 13:24:00.014  1737  2166 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-29 13:24:00.016  1737  2166 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 13:24:00.042   909   909 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 13:24:00.046   909   999 D EGL_emulation: app_time_stats: avg=1295.21ms min=6.04ms max=4380.09ms count=4
+12-29 13:24:00.664 10735 10799 V Godot   : OnGodotSetupCompleted
+12-29 13:24:00.765 10735 10799 V Godot   : OnGodotMainLoopStarted
+12-29 13:24:01.492 10735 10799 D EGL_emulation: app_time_stats: avg=2498.81ms min=5.13ms max=4992.50ms count=2
+12-29 13:24:02.811 10735 10799 D EGL_emulation: app_time_stats: avg=659.50ms min=105.17ms max=1213.83ms count=2
+12-29 13:24:03.574  5372  5444 V NativeCrypto: Read error: ssl=0x77f15fc5b998: I/O error during system call, Connection reset by peer
+12-29 13:24:03.699   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:03.942 10735 10799 D EGL_emulation: app_time_stats: avg=141.31ms min=82.82ms max=220.09ms count=8
+12-29 13:24:04.722   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:04.972 10735 10799 D EGL_emulation: app_time_stats: avg=147.03ms min=84.36ms max=211.06ms count=7
+12-29 13:24:05.767   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(5)
+12-29 13:24:06.084 10735 10799 D EGL_emulation: app_time_stats: avg=111.06ms min=66.02ms max=140.41ms count=10
+12-29 13:24:07.157 10735 10799 D EGL_emulation: app_time_stats: avg=153.22ms min=109.13ms max=273.22ms count=7
+12-29 13:24:07.770   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:08.045   544   636 D ActivityManager: freezing 10753 com.google.android.settings.intelligence
+12-29 13:24:08.046   544   636 D ActivityManager: freezing 1978 com.google.process.gservices
+12-29 13:24:08.176 10735 10799 D EGL_emulation: app_time_stats: avg=113.18ms min=93.28ms max=145.71ms count=9
+12-29 13:24:08.736   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(8)
+12-29 13:24:09.194 10735 10799 D EGL_emulation: app_time_stats: avg=145.42ms min=121.72ms max=236.62ms count=7
+12-29 13:24:10.248 10735 10799 D EGL_emulation: app_time_stats: avg=117.10ms min=94.39ms max=184.53ms count=9
+12-29 13:24:11.345 10735 10799 D EGL_emulation: app_time_stats: avg=136.91ms min=92.40ms max=195.11ms count=8
+12-29 13:24:12.388 10735 10799 D EGL_emulation: app_time_stats: avg=173.76ms min=152.12ms max=202.57ms count=6
+12-29 13:24:14.434     0     0 I logd    : logdr: UID=2000 GID=2000 PID=10888 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:24:14.303   544   558 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-29 13:24:14.303   544   558 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-29 13:24:14.305   544   558 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-29 13:24:14.306   544   558 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-29 13:24:17.777   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:18.992 10735 10799 D EGL_emulation: app_time_stats: avg=2201.15ms min=169.39ms max=6239.16ms count=3
+12-29 13:24:20.016 10735 10799 D EGL_emulation: app_time_stats: avg=341.36ms min=101.58ms max=801.23ms count=3
+12-29 13:24:21.661 10735 10799 D EGL_emulation: app_time_stats: avg=548.16ms min=108.95ms max=1402.06ms count=3
+12-29 13:24:22.549     0     0 I logd    : logdr: UID=2000 GID=2000 PID=10926 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:24:27.071 10735 10799 D EGL_emulation: app_time_stats: avg=1802.54ms min=157.54ms max=4600.40ms count=3
+12-29 13:24:27.772   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:29.701 10735 10799 D EGL_emulation: app_time_stats: avg=2629.29ms min=2629.29ms max=2629.29ms count=1
+12-29 13:24:29.732  4820  4854 W TimedProcessReaper: Memory state is: 125
+12-29 13:24:30.652     0     0 I logd    : logdr: UID=2000 GID=2000 PID=10967 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:24:37.013 10735 10799 D EGL_emulation: app_time_stats: avg=7312.26ms min=7312.26ms max=7312.26ms count=1
+12-29 13:24:37.774   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:38.185 10735 10799 D EGL_emulation: app_time_stats: avg=1170.85ms min=1170.85ms max=1170.85ms count=1
+12-29 13:24:38.750     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11005 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:24:39.506     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-29 13:24:41.894 10735 10799 D EGL_emulation: app_time_stats: avg=1853.94ms min=318.07ms max=3389.82ms count=2
+12-29 13:24:42.957 10735 10799 D EGL_emulation: app_time_stats: avg=212.37ms min=193.91ms max=242.67ms count=5
+12-29 13:24:43.960 10735 10799 D EGL_emulation: app_time_stats: avg=200.61ms min=184.63ms max=208.84ms count=5
+12-29 13:24:45.153 10735 10799 D EGL_emulation: app_time_stats: avg=198.80ms min=187.86ms max=214.61ms count=6
+12-29 13:24:46.866     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11043 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:24:47.772   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:48.266 10735 10799 D EGL_emulation: app_time_stats: avg=778.04ms min=156.48ms max=2571.40ms count=4
+12-29 13:24:52.099 10735 10799 D EGL_emulation: app_time_stats: avg=1916.57ms min=193.76ms max=3639.37ms count=2
+12-29 13:24:54.742 10735 10799 D EGL_emulation: app_time_stats: avg=1321.59ms min=186.12ms max=2457.06ms count=2
+12-29 13:24:54.973     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11079 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:24:57.505 10735 10799 D EGL_emulation: app_time_stats: avg=690.24ms min=135.12ms max=2295.87ms count=4
+12-29 13:24:57.770   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:24:58.734 10735 10799 D EGL_emulation: app_time_stats: avg=409.82ms min=90.71ms max=881.66ms count=3
+12-29 13:24:59.037 10735 10799 I godot   : CONSTRUCTION { "modeles": 1339, "donnees": 1451, "ile": 1792, "lieux": 2012, "personnage": 2153, "nature et aubin": 2345, "ile du joueur": 11156, "piece et interface": 11159, "prechauffage": 57137 }
+12-29 13:24:59.762 10735 10799 D EGL_emulation: app_time_stats: avg=256.87ms min=142.63ms max=540.52ms count=4
+12-29 13:25:00.021  1737  2166 I AiAiEcho: Predicting[0]: 
+12-29 13:25:00.021  1737  2166 I AiAiEcho: EchoTargets: 
+12-29 13:25:00.021  1737  2166 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 13:25:00.023  1737  2166 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-29 13:25:00.023  1737  2166 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 13:25:00.043   909   909 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 13:25:00.049   909   999 D EGL_emulation: app_time_stats: avg=60002.14ms min=60002.14ms max=60002.14ms count=1
+12-29 13:25:00.762 10735 10799 D EGL_emulation: app_time_stats: avg=199.98ms min=168.40ms max=246.71ms count=5
+12-29 13:25:01.344   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(25)
+12-29 13:25:01.849 10735 10799 D EGL_emulation: app_time_stats: avg=108.49ms min=93.63ms max=138.65ms count=10
+12-29 13:25:01.896   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(33)
+12-29 13:25:01.934   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(19)
+12-29 13:25:02.251   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(12)
+12-29 13:25:02.433   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(49)
+12-29 13:25:02.636   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(10)
+12-29 13:25:02.687 10735 10799 I godot   : [ami1] DEMARRAGE ami 1
+12-29 13:25:03.060     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11117 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:25:03.246 10735 10799 D EGL_emulation: app_time_stats: avg=155.22ms min=92.58ms max=560.60ms count=9
+12-29 13:25:04.407 10735 10799 D EGL_emulation: app_time_stats: avg=232.12ms min=94.19ms max=718.18ms count=5
+12-29 13:25:04.472   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(6)
+12-29 13:25:06.240 10735 10799 D EGL_emulation: app_time_stats: avg=611.04ms min=92.78ms max=1637.72ms count=3
+12-29 13:25:07.546 10735 10799 D EGL_emulation: app_time_stats: avg=435.17ms min=101.40ms max=1098.74ms count=3
+12-29 13:25:07.793   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:07.842   909   999 D EGL_emulation: app_time_stats: avg=7792.55ms min=7792.55ms max=7792.55ms count=1
+12-29 13:25:07.920   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(11)
+12-29 13:25:08.267  1922  2553 I WorkerManager: dispose()
+12-29 13:25:08.267  1922  2553 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 13:25:08.602 10735 10799 D EGL_emulation: app_time_stats: avg=105.59ms min=79.77ms max=118.63ms count=10
+12-29 13:25:08.758   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(3)
+12-29 13:25:08.895   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(16)
+12-29 13:25:09.533   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(2)
+12-29 13:25:09.672 10735 10799 D EGL_emulation: app_time_stats: avg=106.91ms min=91.98ms max=135.29ms count=10
+12-29 13:25:10.715 10735 10799 D EGL_emulation: app_time_stats: avg=115.87ms min=99.03ms max=141.99ms count=9
+12-29 13:25:11.166     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11154 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:25:11.091   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(14)
+12-29 13:25:12.441 10735 10799 D EGL_emulation: app_time_stats: avg=287.64ms min=86.06ms max=1193.14ms count=6
+12-29 13:25:13.514 10735 10799 D EGL_emulation: app_time_stats: avg=107.29ms min=92.39ms max=121.62ms count=10
+12-29 13:25:13.811   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(61)
+12-29 13:25:14.571 10735 10799 D EGL_emulation: app_time_stats: avg=105.29ms min=90.78ms max=125.26ms count=10
+12-29 13:25:15.352   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(24)
+12-29 13:25:15.598 10735 10799 D EGL_emulation: app_time_stats: avg=93.34ms min=84.75ms max=100.80ms count=11
+12-29 13:25:16.621 10735 10799 D EGL_emulation: app_time_stats: avg=92.73ms min=79.85ms max=106.62ms count=11
+12-29 13:25:17.657 10735 10799 D EGL_emulation: app_time_stats: avg=94.14ms min=79.90ms max=105.84ms count=11
+12-29 13:25:17.771   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:18.671 10735 10799 D EGL_emulation: app_time_stats: avg=101.32ms min=79.50ms max=137.20ms count=10
+12-29 13:25:19.337     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11192 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:25:19.731 10735 10799 D EGL_emulation: app_time_stats: avg=105.91ms min=89.80ms max=128.52ms count=10
+12-29 13:25:20.813 10735 10799 D EGL_emulation: app_time_stats: avg=98.33ms min=89.78ms max=113.35ms count=11
+12-29 13:25:20.815   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(2)
+12-29 13:25:21.383   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(46)
+12-29 13:25:21.835 10735 10799 D EGL_emulation: app_time_stats: avg=102.17ms min=88.95ms max=124.05ms count=10
+12-29 13:25:22.877 10735 10799 D EGL_emulation: app_time_stats: avg=104.07ms min=87.37ms max=116.97ms count=10
+12-29 13:25:23.996 10735 10799 D EGL_emulation: app_time_stats: avg=124.27ms min=82.08ms max=275.49ms count=9
+12-29 13:25:25.007 10735 10799 D EGL_emulation: app_time_stats: avg=65.44ms min=25.53ms max=132.30ms count=15
+12-29 13:25:25.462   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(5)
+12-29 13:25:26.072 10735 10799 D EGL_emulation: app_time_stats: avg=133.06ms min=94.63ms max=170.14ms count=8
+12-29 13:25:27.099 10735 10799 D EGL_emulation: app_time_stats: avg=128.34ms min=108.44ms max=147.57ms count=8
+12-29 13:25:27.491     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11228 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:25:27.787   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:28.109 10735 10799 D EGL_emulation: app_time_stats: avg=126.12ms min=94.56ms max=187.13ms count=8
+12-29 13:25:28.748   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(10)
+12-29 13:25:29.217 10735 10799 D EGL_emulation: app_time_stats: avg=138.48ms min=90.69ms max=211.37ms count=8
+12-29 13:25:29.768   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(4)
+12-29 13:25:30.375 10735 10799 D EGL_emulation: app_time_stats: avg=144.78ms min=95.61ms max=201.47ms count=8
+12-29 13:25:31.479 10735 10799 D EGL_emulation: app_time_stats: avg=183.90ms min=151.85ms max=211.15ms count=6
+12-29 13:25:32.655 10735 10799 D EGL_emulation: app_time_stats: avg=195.76ms min=157.46ms max=246.92ms count=6
+12-29 13:25:33.746 10735 10799 D EGL_emulation: app_time_stats: avg=155.88ms min=120.22ms max=194.67ms count=7
+12-29 13:25:34.020   544  1865 I WifiService: acquireMulticastLock uid=10192
+12-29 13:25:34.036   544  1865 I WifiService: acquireMulticastLock uid=10192
+12-29 13:25:34.049   356 11260 I resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-29 13:25:34.049   356 11261 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 13:25:34.049   356 11262 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 13:25:34.050   356 11261 I resolv  : res_nsend: used send_dg 120 terrno: 0
+12-29 13:25:34.052   356 11261 I resolv  : doQuery: rcode=0, ancount=2, return value=120
+12-29 13:25:34.053   356 11262 I resolv  : res_nsend: used send_dg 96 terrno: 0
+12-29 13:25:34.053   356 11262 I resolv  : doQuery: rcode=0, ancount=2, return value=96
+12-29 13:25:34.054   356 11263 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-29 13:25:34.054   356 11263 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fe3ac1818f0
+12-29 13:25:34.054   356 11263 I resolv  : doQuery: rcode=0, ancount=2, return value=120
+12-29 13:25:34.055   356 11264 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-29 13:25:34.055   356 11264 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7fe3ac182310
+12-29 13:25:34.055   356 11264 I resolv  : doQuery: rcode=0, ancount=2, return value=96
+12-29 13:25:34.261   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:34.824 10735 10799 D EGL_emulation: app_time_stats: avg=359.26ms min=114.25ms max=820.81ms count=3
+12-29 13:25:35.592     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11271 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:25:35.899 10735 10799 D EGL_emulation: app_time_stats: avg=107.11ms min=84.13ms max=128.99ms count=10
+12-29 13:25:36.157   544  1865 I WifiService: acquireWifiLock uid=10192 lockMode=4
+12-29 13:25:37.031 10735 10799 D EGL_emulation: app_time_stats: avg=161.59ms min=99.65ms max=420.29ms count=7
+12-29 13:25:37.781   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:37.812   909   999 D EGL_emulation: app_time_stats: avg=29969.75ms min=29969.75ms max=29969.75ms count=1
+12-29 13:25:38.082 10735 10799 D EGL_emulation: app_time_stats: avg=116.74ms min=92.68ms max=131.48ms count=9
+12-29 13:25:38.948   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(2)
+12-29 13:25:39.167 10735 10799 D EGL_emulation: app_time_stats: avg=120.35ms min=104.43ms max=158.84ms count=9
+12-29 13:25:39.515     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-29 13:25:40.257 10735 10799 D EGL_emulation: app_time_stats: avg=77.84ms min=60.16ms max=92.32ms count=14
+12-29 13:25:40.474 10735 10799 I godot   : [ami1] OK    arrive en ville
+12-29 13:25:40.474 10735 10799 I godot   : [ami1] OK    la ville de Mika est trouvee, par internet
+12-29 13:25:40.474 10735 10799 I godot   : [ami1] OK    on voit Mika
+12-29 13:25:42.222 10735 10799 D EGL_emulation: app_time_stats: avg=245.50ms min=74.69ms max=1255.16ms count=8
+12-29 13:25:42.223 10735 10799 I godot   : [ami1] OK    les memes habitants, aux memes endroits (9, 1.7 m)
+12-29 13:25:42.367 10735 10799 I godot   : [ami1] photo rencontre : 125 nuances, 130 appels, 80183 triangles, 11 i/s, 290 Mo
+12-29 13:25:43.103   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(1)
+12-29 13:25:43.235 10735 10799 D EGL_emulation: app_time_stats: avg=112.49ms min=95.74ms max=156.15ms count=9
+12-29 13:25:43.705     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11316 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:25:43.623 10735 10799 I godot   : [ami1] OK    Mika a parle
+12-29 13:25:44.338 10735 10799 D EGL_emulation: app_time_stats: avg=137.88ms min=100.60ms max=164.70ms count=8
+12-29 13:25:44.481 10735 10799 I godot   : [ami1] OK    mon sac a trois pommes de moins
+12-29 13:25:44.482 10735 10799 I godot   : [ami1] liaison : 142 ms aller et retour, 13 envois
+12-29 13:25:45.478 10735 10799 D EGL_emulation: app_time_stats: avg=142.47ms min=117.67ms max=165.56ms count=8
+12-29 13:25:46.493 10735 10799 D EGL_emulation: app_time_stats: avg=126.81ms min=111.94ms max=146.92ms count=8
+12-29 13:25:47.532 10735 10799 D EGL_emulation: app_time_stats: avg=129.86ms min=115.32ms max=148.77ms count=8
+12-29 13:25:47.781   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:48.568 10735 10799 D EGL_emulation: app_time_stats: avg=129.46ms min=117.60ms max=144.44ms count=8
+12-29 13:25:48.740   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(1)
+12-29 13:25:49.492   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(6)
+12-29 13:25:49.693 10735 10799 D EGL_emulation: app_time_stats: avg=140.56ms min=126.51ms max=157.49ms count=8
+12-29 13:25:50.732 10735 10799 D EGL_emulation: app_time_stats: avg=129.83ms min=110.40ms max=149.47ms count=8
+12-29 13:25:51.032   544  1034 I WifiService: releaseMulticastLock uid=10192
+12-29 13:25:51.033   544  1034 I WifiService: releaseMulticastLock uid=10192
+12-29 13:25:51.033   544  1034 I WifiService: acquireMulticastLock uid=10192
+12-29 13:25:51.035   544  1034 I WifiService: acquireMulticastLock uid=10192
+12-29 13:25:51.854     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11364 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:25:51.768 10735 10799 D EGL_emulation: app_time_stats: avg=207.19ms min=125.40ms max=305.86ms count=5
+12-29 13:25:52.889   544  1034 I WifiService: releaseWifiLock uid=10192
+12-29 13:25:53.055 10735 10799 D EGL_emulation: app_time_stats: avg=428.90ms min=350.61ms max=575.61ms count=3
+12-29 13:25:54.074 10735 10799 D EGL_emulation: app_time_stats: avg=509.45ms min=503.54ms max=515.37ms count=2
+12-29 13:25:54.137   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(4)
+12-29 13:25:54.405   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:55.197 10735 10799 D EGL_emulation: app_time_stats: avg=139.92ms min=122.57ms max=160.37ms count=8
+12-29 13:25:55.758 10735 10799 I godot   : [ami1] OK    Zoe prend la suite
+12-29 13:25:55.758 10735 10799 I godot   : [ami1] OK    les habitants vivent maintenant ici
+12-29 13:25:56.333 10735 10799 D EGL_emulation: app_time_stats: avg=142.03ms min=115.20ms max=167.09ms count=8
+12-29 13:25:56.438   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:56.880   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(5)
+12-29 13:25:56.991   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(3)
+12-29 13:25:57.409 10735 10799 D EGL_emulation: app_time_stats: avg=119.47ms min=100.62ms max=129.85ms count=9
+12-29 13:25:57.436   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:57.469   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(7)
+12-29 13:25:57.787   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:57.852   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(6)
+12-29 13:25:58.473 10735 10799 D EGL_emulation: app_time_stats: avg=133.02ms min=119.08ms max=144.69ms count=8
+12-29 13:25:58.896   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(11)
+12-29 13:25:59.475   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:25:59.542 10735 10799 D EGL_emulation: app_time_stats: avg=133.54ms min=114.48ms max=174.81ms count=8
+12-29 13:25:59.990     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11405 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:26:00.058  1737  2166 I AiAiEcho: Predicting[0]: 
+12-29 13:26:00.058  1737  2166 I AiAiEcho: EchoTargets: 
+12-29 13:26:00.058  1737  2166 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 13:26:00.058  1737  2166 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-29 13:26:00.060  1737  2166 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-29 13:26:00.061   909   909 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-29 13:26:00.063   909   999 D EGL_emulation: app_time_stats: avg=22250.79ms min=22250.79ms max=22250.79ms count=1
+12-29 13:26:00.481   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:26:00.531   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(1)
+12-29 13:26:00.561 10735 10799 D EGL_emulation: app_time_stats: avg=127.12ms min=115.06ms max=139.46ms count=8
+12-29 13:26:00.618   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(3)
+12-29 13:26:01.502   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:26:01.613 10735 10799 D EGL_emulation: app_time_stats: avg=131.19ms min=109.41ms max=164.91ms count=8
+12-29 13:26:02.495   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:26:02.617 10735 10799 D EGL_emulation: app_time_stats: avg=125.50ms min=107.04ms max=141.22ms count=8
+12-29 13:26:02.682   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(1)
+12-29 13:26:03.088   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(1)
+12-29 13:26:03.505   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:26:03.648 10735 10799 D EGL_emulation: app_time_stats: avg=128.77ms min=108.18ms max=153.98ms count=8
+12-29 13:26:03.931   544  1034 I WifiService: acquireWifiLock uid=10192 lockMode=4
+12-29 13:26:04.493   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:26:04.697 10735 10799 D EGL_emulation: app_time_stats: avg=116.50ms min=96.79ms max=165.66ms count=9
+12-29 13:26:04.905   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(6)
+12-29 13:26:05.106   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(7)
+12-29 13:26:05.714 10735 10799 D EGL_emulation: app_time_stats: avg=112.97ms min=96.31ms max=142.56ms count=9
+12-29 13:26:06.734 10735 10799 D EGL_emulation: app_time_stats: avg=113.30ms min=101.02ms max=150.89ms count=9
+12-29 13:26:07.779   909   909 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-29 13:26:07.835 10735 10799 D EGL_emulation: app_time_stats: avg=122.27ms min=107.96ms max=150.89ms count=9
+12-29 13:26:07.896   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(2)
+12-29 13:26:08.133     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11439 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:26:07.966   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(2)
+12-29 13:26:08.922 10735 10799 D EGL_emulation: app_time_stats: avg=120.76ms min=102.13ms max=176.58ms count=9
+12-29 13:26:09.942 10735 10799 D EGL_emulation: app_time_stats: avg=113.31ms min=101.64ms max=131.81ms count=9
+12-29 13:26:10.959 10735 10799 D EGL_emulation: app_time_stats: avg=112.94ms min=99.60ms max=127.47ms count=9
+12-29 13:26:11.022   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(3)
+12-29 13:26:12.001 10735 10799 D EGL_emulation: app_time_stats: avg=115.66ms min=105.64ms max=142.42ms count=9
+12-29 13:26:13.072 10735 10799 D EGL_emulation: app_time_stats: avg=119.02ms min=99.89ms max=144.32ms count=9
+12-29 13:26:13.572 10735 10799 I godot   : [ami1] OK    Mika est revenu
+12-29 13:26:13.584 10735 10799 I godot   : [ami1] RESULTAT reussis=9 echecs=0 duree=132 s
+12-29 13:26:13.585 10735 10799 I godot   : [ami1] PARCOURS_FINI
+12-29 13:26:14.083 10735 10799 D EGL_emulation: app_time_stats: avg=126.28ms min=104.85ms max=152.22ms count=8
+12-29 13:26:14.290   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(2)
+12-29 13:26:14.434   418   513 D AudioFlinger: mixer(0x7dd0df566930) throttle end: throttle time(7)
+12-29 13:26:14.838   544  1034 I WifiService: releaseWifiLock uid=10192
+12-29 13:26:14.952   544  1865 I WifiService: releaseMulticastLock uid=10192
+12-29 13:26:15.210 10735 10799 D magie.ile.essai: PlayerBase::stop() from IPlayer
+12-29 13:26:15.210 10735 10799 D AudioTrack: stop(18): called with 6128561 frames delivered
+12-29 13:26:15.212 10735 10799 E eglCodecCommon: removeVertexArrayObject: ERROR: 7 not found in VAO state!
+12-29 13:26:15.242 10735 10799 V Godot   : OnGodotTerminating
+12-29 13:26:15.243 10735 10735 V GodotActivity: Force quitting Godot instance
+12-29 13:26:15.243 10735 10735 I Process : Sending signal. PID: 10735 SIG: 9
+12-29 13:26:15.288   544  2164 I ActivityManager: Process com.delfynsmagie.ile.essai (pid 10735) has died: fg  TOP 
+12-29 13:26:15.288   544  2417 I ImeTracker: com.delfynsmagie.ile.essai:a169e6ae: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-29 13:26:15.289   357   357 I Zygote  : Process 10735 exited due to signal 9 (Killed)
+12-29 13:26:15.289   544  2417 I ImeTracker: com.delfynsmagie.ile.essai:a169e6ae: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 13:26:15.290   544   577 I libprocessgroup: Successfully killed process cgroup uid 10192 pid 10735 in 0ms
+12-29 13:26:15.290   544   564 D DisplayManagerService: Drop pending events for gone uid 10192
+12-29 13:26:15.290   544  2164 W ActivityTaskManager: Force removing ActivityRecord{703aa69 u0 com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher t11}: app died, no saved state
+12-29 13:26:15.290   544   564 V GameManagerService: Game power mode OFF (process remomved or state changed to background)
+12-29 13:26:15.290   544  2164 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10192; state: ENABLED
+12-29 13:26:15.291   544   828 E WifiMulticastLockManager: Multicaster binderDied
+12-29 13:26:15.293   909   949 V WindowManagerShell: Transition requested: android.os.BinderProxy@c219c22 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} topActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} origActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} numActivities=1 lastActiveTime=1044801 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c2e06b3} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7159470 com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-29 13:26:15.300   544  2164 W ProcessStats: Tracking association SourceState{f63fe9 com.google.android.googlequicksearchbox:search/10132 BTop #13686} whose proc state 2 is better than process ProcessState{83f7cf0 com.google.android.googlequicksearchbox:interactor/10132 pkg=com.google.android.googlequicksearchbox} proc state 4 (33 skipped)
+12-29 13:26:15.302   544  1778 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-29 13:26:15.303   544   976 I WindowManager: WIN DEATH: Window{9db97e6 u0 com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher}
+12-29 13:26:15.303  1181  2297 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=33, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@9ffc0b9
+12-29 13:26:15.303   544   976 W InputManager-JNI: Input channel object '9db97e6 com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher (client)' was disposed without first being removed with the input manager!
+12-29 13:26:15.304   909   949 D WindowManagerShell: onFixedRotationStarted: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-29 13:26:15.307   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:26:15.315   544   566 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-29 13:26:15.315  1737  2166 I AiAiEcho: Predicting[0]: 
+12-29 13:26:15.315  1737  2166 I AiAiEcho: EchoTargets: 
+12-29 13:26:15.315  1737  2166 I AiAiEcho: Filtered by AiAi flag check: 
+12-29 13:26:15.315  1737  2166 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-29 13:26:15.316  1737  2166 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-29 13:26:15.316   544   976 W WindowManager: Failed to deliver inset control state change to w=Window{9db97e6 u0 com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher EXITING}
+12-29 13:26:15.316   544   976 W WindowManager: android.os.DeadObjectException
+12-29 13:26:15.316   544   976 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-29 13:26:15.316   544   976 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-29 13:26:15.316   544   976 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.WindowManagerService.relayoutWindow(WindowManagerService.java:2410)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.Session.relayout(Session.java:249)
+12-29 13:26:15.316   544   976 W WindowManager: 	at android.view.IWindowSession$Stub.onTransact(IWindowSession.java:701)
+12-29 13:26:15.316   544   976 W WindowManager: 	at com.android.server.wm.Session.onTransact(Session.java:178)
+12-29 13:26:15.316   544   976 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-29 13:26:15.316   544   976 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-29 13:26:15.343   418   513 D audioserver: FGS Logger Transaction failed
+12-29 13:26:15.344   418   513 D audioserver: -129
+12-29 13:26:15.364   418   513 D audioserver: FGS Logger Transaction failed
+12-29 13:26:15.364   418   513 D audioserver: -129
+12-29 13:26:15.444  1922  2758 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:26:15.446  1181  1943 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:26:15.493  1922  2453 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 13:26:15.514  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.logger.f.a.a.l.h(PG:2)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.apps.gsa.shared.logger.f.a.a.h.a(Unknown Source:4)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-29 13:26:15.517  1922  2453 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 13:26:15.524  1108  1411 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 13:26:15.524  1108  1411 D BtGatt.ScanManager: uid 10128 isForeground true scanMode -1
+12-29 13:26:15.526  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.534  1181  1181 D SearchTargetUtil:  query= size=15
+12-29 13:26:15.536  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=gta6 patch,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=gta6 patch searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 81608256-a232-4167-80b3-7c68deead31d
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=jarman impey boating accident,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=jarman impey boating accident searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 92fceb87-b20f-4393-968b-e46a071f4979
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIADQANAMBIgACEQEDEQH/xAAbAAACAgMBAAAAAAAAAAAAAAAABgQFAQIDB//EADMQAAEDAwMCBAQDCQAAAAAAAAECAxEABAUSITFBYQYTIoEyQlGRFHGhFSNSYqKxwdHw/8QAGAEAAwEBAAAAAAAAAAAAAAAAAQIDAAT/xAAgEQACAgEEAwEAAAAAAAAAAAAAAQIRIQMSMVETQWEi/9oADAMBAAIRAxEAPwBKReXLhhBIJEc7V1ZRd3DymoBCPiUOB71KZxxElaNh3rtl3/2dhLl1sBJSjSmP4jsP70JaseIoZJ+xZyORSHw3aLU6RyQRHtRZ3bqlhKktOAkSYjTxx9abPB3h3Hr0qftkuqAHqXvXolvg8M+2NeNYn6+WBvSPVrA3ibyeRNPsO7Nr7ERvNaKRrKpJHSas/GeIbxGfH4VOlpZOlIPAMH9DNRdBXqMaQeO1OqatE2qdEItPEnTKhPIoq+QmBDaUhI2FFL5PgdiLQM6W0piaqvEbLbmPFs7ICnWyrbprE/pV1a3GlIDg46iuGQ8t62fUBqV5agn6zFSUadse7K3Dl7GuMOsrWhbrkEecpcz1IO304FPl1i7h++acSpstmdZcWuD9IAIA6V5iMgq8u7D8FCVN6VBfJUeYj25716JZZa/ZurMZFtBD6tltzHwzB27fnTSstFRoheLvDd/krvGBhbbjgUULJBB0j1SSSZgA0s3LJQpaVCCEkbU8ZrNhN40WkmQhXlkHhZ2B9hqNKF6iFmTPoowbumQ1EuUa/uRtJMUV2PlI2UvciTCZooGow7cNFuW1ISrsa1aeKiABqJ6VByObxePUtp1YduE8tNImD3PApfuvGT2kIsLNppXVxzc+wH+zXRqTt/nJOKxk1vLVzDZlUhSrVR1AI+UH5THEU3Wl7e37SGMJbPFAX8SkwlPfUff70oYa7ZccKstclJfV5gdVtJG0fYCn628XYKwZQj8Sp9wJ9KGUFRV24j7moTbXq2VVdnfLsJwuPslXrqHbq5uEpJBgNpCVSUzyAVCT3FV1+rU4T/JS9mczc5e9Vd3xCdtLbQPpaT0A+vc9fsBVtZu6t3SkEvNH0pbUeOmx/wCFPHTae58iOV4HUrYEa3DMdKzVSx4ix3liWHQr5oTqE/nWanT6KbkIbaR5K1fMTE+5rktA/qIrNFXImrSiErbmUhOoA9DUi1SFKRJPrMEg9KKKyMTrlaglwhR2G29RWgDchJ+EI49if8ViiizE1TykBERukHkiPtRRRRMf/9k=,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=steven sharif ashes of creation,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=steven sharif ashes of creation searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 20dd47f0-79ed-47f6-b3b5-4f7f966721ea
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=california sikh temple shooting,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=california sikh temple shooting searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f49f41ac-2f6d-40f6-89c5-8a23238621c9
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=atom chain event horizon simulation,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=atom chain event horizon simulation searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: f7643262-f3b6-489c-b960-04ed2f968ad7
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=motorola razr flex,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=motorola razr flex searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 19bc6f6e-9ac7-41ce-acdb-6e095172fcc7
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tamara joseph car fire,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=tamara joseph car fire searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: e6875366-4a66-47bd-8076-8615c2c916ca
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tgl broadcast error charlie woods,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=tgl broadcast error charlie woods searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 5e5baf56-acf6-4b83-a88b-c3c6777f7334
+12-29 13:26:15.539  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=cuban donald trump,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=cuban donald trump searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 9a79d8ec-36c1-4b45-a84b-491e71b85c3e
+12-29 13:26:15.540  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=tesla self driving computer patents,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=tesla self driving computer patents searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d5cfcdb4-27d6-4835-8b84-6c6c1613d8cd
+12-29 13:26:15.540  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=nor easter weather forecast,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=nor easter weather forecast searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 31538f9f-e646-4940-9065-8e8c1545657e
+12-29 13:26:15.540  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=seagate cyberpunk 2077 ssd replacement,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=seagate cyberpunk 2077 ssd replacement searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 18fa3b22-cccc-49e7-9d3c-106cae6468fb
+12-29 13:26:15.540  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=julián quiñones wife ana gabriela amato,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=julián quiñones wife ana gabriela amato searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 28bd8384-78b1-4bda-b217-d559bd9c2eef
+12-29 13:26:15.540  1181  1181 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=rolex,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=rolex searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 75069be9-6a13-40f9-83f0-ec922a32b256
+12-29 13:26:15.540  1181  1181 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIADQANAMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAAFAAECAwQGB//EADMQAAIBAwIEAwcBCQAAAAAAAAECAwAEEQUhEjFBUQYUIgcTMmFxgfGxFSNSYpGhwdHw/8QAGAEAAwEBAAAAAAAAAAAAAAAAAgQFAwH/xAAgEQACAgICAgMAAAAAAAAAAAAAAQIRAyEEEjFxMjPB/9oADAMBAAIRAxEAPwDiWtbqyfyt9C8NxHs6OMEfnnVq7JUG802pXy3lz5ySKUK9ypLK5wQMHqMLt8h2q0/DTd6BrZnXPFVqc9q1WGmveAkFgv8ALVN/ps1k3EksmOzeoUpLl41PqMx4eVw7DOBw1lkQmtFrIJ0PEvC6nDCpSJtTSkmrQs1T2CJF9Z2p6ulU8dKiANWmxXcGkzXMNwn7LkvBE0RfLFwp4WxjbZueBnb5VfgkbUNgs7aax09tOmmn1h5mD2oj2RRyIPX4e42xtRyLjsNQRbiMK8T8Mik8uh/Ws26To1Stq/AY0eQWwhhmhJV9iQGHB9dsVm1mdJveNboPdhigLcWSRz6YH3ovb3aTRwpHGPe45E88c6FmcWy3EE6ZlG64GMZqGvN0XnqNWBUjWKTIGCRuKlIRwmpF+KM8slt+9VPgKd96r8a3j2RuQksmjBK/rNKnkTLZpqYtC9G24tm8K+I4pIgxijcSRk82Q7EfqKP+MrdRqEV3FvHdRBgR1I2z/TFT8d+TbQobqaaNJUcGEZ3kB5gd+h+1cbd+Kbq50qz09IVU2oZVnY5Yg8hjkMbd+VKY21Nsqcp454IVqS1R0+j34gys8zQgD0SjofxWTVLoyXAgsme4llcbgZLt0xRP2bacNU0C5l8zm8jv34Vk3DoY4857YP8A3bvIdJ0LwzolzrbLHLJDEzyTADmNuFexJ2+9KuCeVpHFlawq2eQavING1hNPuJQzC3Qz4xiKU5OM/QrUJJAwBUgqeRB50Avp5b27uby5PFPO7SOfmTnA+XQVTDcy25/dN6f4TuDT8JdVQhNdnYcaQg09DxqMLDL8SN1GM0qK0BTKdQu57t4FuHLC3iEUY7Lz/wA/2FZyMLtSpVjH4jXI+6XtnrPsyhQeBLyZBwSm5dS67Eg+76/67CtPtluZLPR9M0y2xHaTSM0iKPi4McI+mTn6gUqVDj+Uvf4gJeEePSE79qhjalSrQAgRvSpUq4cP/9k=,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=hakeem jeffries,group_id=web316250,response_id=627572d7-e112-407c-bd27-703f4df8990b,support_query_builder=false,} searchAction=Hakeem Jeffries searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 8ce3665a-87d1-4a3d-b545-d326cc7bde0e
+12-29 13:26:15.561   544   976 D ActivityManager: sync unfroze 5470 com.google.android.gms for 6
+12-29 13:26:15.568  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.569  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.570  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.570  1922  2553 I A       : Merging legacy hotword config map with new proto.
+12-29 13:26:15.570  1922  2553 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-29 13:26:15.570  1922  2553 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-29 13:26:15.570  1922  2553 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-29 13:26:15.570  1922  2553 I A       : Skipping. Expected model: 2 Found: 1
+12-29 13:26:15.571  1922  2553 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-29 13:26:15.572  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.572  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.572  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.582  1922  2468 I A       : Creating in-process transport to InProcessServerAddress[com.google.android.googlequicksearchbox/OnDeviceServer[Hash:227943425]]
+12-29 13:26:15.586  1922  2553 I MicroDetectionState: Should stop hotword detection immediately - true
+12-29 13:26:15.587  1922  2553 I MicroDetectionState: Should stop hotword detection immediately - true
+12-29 13:26:15.587  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.588  1922  2553 I A       : Using proto config with mendel
+12-29 13:26:15.594  1922  2453 I A       : group apa_head_suggest present without account in *
+12-29 13:26:15.594  1922  2453 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.01S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT19M15.998S] (TEN_MINUTES_OR_LONGER), timeSinceDataDownloadInit = PT19M1.412S (TEN_MINUTES_OR_LONGER))
+12-29 13:26:15.626   909   949 V WindowManagerShell: onTransitionReady android.os.BinderProxy@c219c22: {id=24 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bce8d7a} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x5e1586e sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@c69992b} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcf85b0f sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0 endFixedRotation=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=Surface(name=WallpaperWindowToken{5685370 token=android.os.Binder@f2861b3})/@0xb26e6c9 - rotation-leash)/@0xe17879c sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:-1}]}
+12-29 13:26:15.626   909   949 V WindowManagerShell: Playing animation for (#24)android.os.BinderProxy@c219c22@0
+12-29 13:26:15.626   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@608ca4c
+12-29 13:26:15.626   909   949 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2297a95
+12-29 13:26:15.626   909   949 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@340c7aa
+12-29 13:26:15.626   909   949 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6e6ff9b
+12-29 13:26:15.626   909   949 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-29 13:26:15.626   909   949 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f1e3f38
+12-29 13:26:15.626   909   949 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@4742b11
+12-29 13:26:15.626   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@abbb476
+12-29 13:26:15.626   909   949 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=24 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bce8d7a} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x5e1586e sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@c69992b} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcf85b0f sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0 endFixedRotation=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=Surface(name=WallpaperWindowToken{5685370 token=android.os.Binder@f2861b3})/@0xb26e6c9 - rotation-leash)/@0xe17879c sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:-1}]}
+12-29 13:26:15.626   909   949 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d053bfe, appThread = android.app.IApplicationThread$Stub$Proxy@7f61f5f, debugName = LauncherToDream }}
+12-29 13:26:15.626   909   949 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@3d47dac, appThread = android.app.IApplicationThread$Stub$Proxy@ecc1a75, debugName = QuickstepLaunchHome }}
+12-29 13:26:15.627   909   949 V WindowManagerShell:  Delegate animation for #24 to null
+12-29 13:26:15.627   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:26:15.627   909   949 V WindowManagerShell: start default transition animation, info = {id=24 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@bce8d7a} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x5e1586e sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@c69992b} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xcf85b0f sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0 endFixedRotation=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=Surface(name=WallpaperWindowToken{5685370 token=android.os.Binder@f2861b3})/@0xb26e6c9 - rotation-leash)/@0xe17879c sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:-1}]}
+12-29 13:26:15.627   909   949 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@485c721 animAttr=0x10 type=CLOSE isEntrance=true
+12-29 13:26:15.627   909   949 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@2f32e34 animAttr=0x11 type=CLOSE isEntrance=false
+12-29 13:26:15.631   544   563 V WindowManager: Sent Transition #24 createdAt=12-29 13:26:15.290 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} topActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} origActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{com.delfynsmagie.ile.essai/com.godot.game.GodotApp} numActivities=1 lastActiveTime=1044801 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f7b95aa Task{b1bcee #11 type=standard A=10192:com.delfynsmagie.ile.essai}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ab4b59b com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-29 13:26:15.631   544   563 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-29 13:26:15.632   909   949 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:26:15.633  5470  5533 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-29 13:26:15.637   544   563 V WindowManager:     info={id=24 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f7b95aa Task{b1bcee #11 type=standard A=10192:com.delfynsmagie.ile.essai}}} m=CLOSE f=NONE leash=Surface(name=Task=11)/@0x1fd3d9e sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0},{WCT{RemoteToken{1405da8 Task{b73e222 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xa319d79 sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 960, 432) d=0 endFixedRotation=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=Surface(name=WallpaperWindowToken{5685370 token=android.os.Binder@f2861b3})/@0xb26e6c9 - rotation-leash)/@0x6fdab6 sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:-1}]}
+12-29 13:26:15.640   909   949 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#24)android.os.BinderProxy@c219c22@0
+12-29 13:26:15.640   544   563 V WindowManager: Finish Transition #24: created at 12-29 13:26:15.290 collect-started=0.026ms request-sent=0.291ms started=8.379ms ready=8.368ms sent=332.984ms finished=350.092ms
+12-29 13:26:15.641   544  1868 W WindowManager: Exception thrown during dispatchAppVisibility Window{9db97e6 u0 com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher EXITING}
+12-29 13:26:15.641   544  1868 W WindowManager: android.os.DeadObjectException
+12-29 13:26:15.641   544  1868 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-29 13:26:15.641   544  1868 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-29 13:26:15.643   544  1868 I Process : Sending signal. PID: 10735 SIG: 9
+12-29 13:26:15.648   544  1868 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.795 fontWeightAdjustment=0}
+12-29 13:26:15.652   544  1868 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.795 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-29 13:26:15.653   544  1868 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.795 fontWeightAdjustment=0} for displayId=0
+12-29 13:26:15.654   544  1868 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.826 fontWeightAdjustment=0}
+12-29 13:26:15.656  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.667  1658  1658 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.795 fontWeightAdjustment=0}
+12-29 13:26:15.667  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000480
+12-29 13:26:15.667  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.668  1658  1658 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-29 13:26:15.668  1658  1658 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-29 13:26:15.668  1658  1658 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-29 13:26:15.671  1658  1658 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-29 13:26:15.671  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.671  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.671  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.671  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.671  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.671  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_port
+12-29 13:26:15.680  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.681  1658  1658 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-29 13:26:15.682  1658  1658 I InputMethodEntryManager: InputMethodEntryManager.startLoadingInputMethodEntrySettings():739 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}]
+12-29 13:26:15.683  1658  1658 I InputMethodEntryManager: InputMethodEntryManager.updateInputMethodEntrySettingsLoadingTask():826 update loading task with resetImplicitlyEnabledEntries is false
+12-29 13:26:15.685  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.685  1658  1658 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-29 13:26:15.685  5470  5470 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 13:26:15.685  5470  5470 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 13:26:15.688  5470  5533 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 13:26:15.689  1658  1658 W StyleResolver: StyleResolver.resolveValue():233 Invalid variable: color_silk_surface_background
+12-29 13:26:15.690  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.delfynsmagie.ile.essai fieldId=0 fieldName=null extras=null}, true)
+12-29 13:26:15.691  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 13:26:15.691   544   566 I InputManager-JNI: Viewport [0] to add: local:4619827259835644672, isActive: true
+12-29 13:26:15.693   909   949 V WindowManagerShell: Track 0 became idle
+12-29 13:26:15.693   544   648 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO
+12-29 13:26:15.694   909   949 V WindowManagerShell: All active transition animations finished
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   909   949 W Looper  : Slow dispatch took 54ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@73e5cb8 m=0
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   909   949 V WindowManagerShell: Transition requested: android.os.BinderProxy@41dba91 TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 1, endRotation = 0, physicalDisplayChanged = false } }
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   544   648 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-29 13:26:15.694   909   949 D WindowManagerShell: PipTaskOrganizer: Skip onMovementBoundsChanged on rotation change InSwipePipToHomeTransition=false mWaitForFixedRotation=true getTransitionState=0
+12-29 13:26:15.701   544  2416 I ImeTracker: com.google.android.apps.nexuslauncher:e647b36: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 13:26:15.704   544  2416 I ImeTracker: com.google.android.apps.nexuslauncher:e647b36: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 13:26:15.705  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 13:26:15.705  1658  1658 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-29 13:26:15.705   909   949 W Looper  : Slow delivery took 46ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@ca6cdf6 m=0
+12-29 13:26:15.706  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 960
+12-29 13:26:15.706  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-29 13:26:15.712   909   949 D WindowManagerShell: onFixedRotationFinished: null, state=PipTransitionState(mState=undefined, mInSwipePipToHomeTransition=false)
+12-29 13:26:15.713   909   949 V WindowManagerShell: Display changed: 0
+12-29 13:26:15.722  1181  1181 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.795 fontWeightAdjustment=0}
+12-29 13:26:15.722  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:26:15.722  1181  1181 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ORIENTATION, CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-29 13:26:15.722  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:26:15.724  1658  1658 I InputMethodEntryManager: InputMethodEntryManager$5.onSuccess():845 Success load entries: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}], resetImplicitlyEnabledEntries=false
+12-29 13:26:15.725  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.726  1658  1957 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: 2022081613
+12-29 13:26:15.726  1658  1658 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-29 13:26:15.726  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.726  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.726  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.726  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.726  1658  1658 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:407
+12-29 13:26:15.726  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_port
+12-29 13:26:15.727  1658  1957 I SP      : Syncing emoticon_content_description (2022081613) with slices: [7a635888cb828dfa2fc744b7b9b50f04], metadata: false
+12-29 13:26:15.728  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-29 13:26:15.730   544 11493 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-29 13:26:15.730   544 11493 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-29 13:26:15.736  1922  1922 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=51, right=0, bottom=26}
+12-29 13:26:15.736  1922  1922 I A       : onApplyWindowInsets: Adjusting for display cutouts. Safe insets: left=0, top=51, right=0, bottom=0
+12-29 13:26:15.736  1922  1922 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=51, right=0, bottom=26}
+12-29 13:26:15.737   544  1862 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-29 13:26:15.738  1181  1181 D b/254119092: destroyExistingTaskbar: null
+12-29 13:26:15.738  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:26:15.738  1181  1181 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-29 13:26:15.738  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:26:15.738  1181  1181 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.795 fontWeightAdjustment=0}
+12-29 13:26:15.742   424   424 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:26:15.742  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-29 13:26:15.747  5470  5994 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-29 13:26:15.747  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-29 13:26:15.747  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 13:26:15.750  1658  1658 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 13:26:15.752  1658  1658 I DictionarySuperpacksManager: DictionarySuperpacksManager$1.onEnabledInputMethodEntriesChanged():61 onEnabledInputMethodEntriesChanged
+12-29 13:26:15.752   544  1503 W WindowManager: Failed to deliver inset control state change to w=Window{9db97e6 u0 com.delfynsmagie.ile.essai/com.godot.game.GodotAppLauncher EXITING}
+12-29 13:26:15.752   544  1503 W WindowManager: android.os.DeadObjectException
+12-29 13:26:15.752   544  1503 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at android.view.IWindow$Stub$Proxy.insetsControlChanged(IWindow.java:479)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.WindowManagerService.setInsetsWindow(WindowManagerService.java:2111)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.Session.setInsets(Session.java:277)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at android.view.IWindowSession$Stub.onTransact(IWindowSession.java:757)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at com.android.server.wm.Session.onTransact(Session.java:178)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-29 13:26:15.752   544  1503 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-29 13:26:15.756   909   949 W Looper  : Drained
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: No service published for: ethernet
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$139.createService(SystemServiceRegistry.java:1872)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1971)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1645)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2212)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:934)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1582)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2550)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2524)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:546)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Tethering.java:0)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1184)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:294)
+12-29 13:26:15.756  1083  1106 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-29 13:26:15.772  1181  1181 D b/254119092: DisplayInfoChangeListener#CHANGE_ROTATION
+12-29 13:26:15.772  1181  1181 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-29 13:26:15.786  1658  1957 I SP      : Registering content_cache.2022112214, url: https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022112214, current: 2022112214
+12-29 13:26:15.794  5470  5994 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-29 13:26:15.803   909   909 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.824 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=false navBarCount=1
+12-29 13:26:15.807   909   909 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.824 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w856dp h358dp 170dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 960, 432) mAppBounds=Rect(51, 0 - 960, 406) mMaxBounds=Rect(0, 0 - 960, 432) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.790 fontWeightAdjustment=0}
+12-29 13:26:15.808   909   909 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-29 13:26:15.820   424   645 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:26:15.821   909   909 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.824 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw407dp w407dp h831dp 170dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 432, 960) mAppBounds=Rect(0, 51 - 432, 934) mMaxBounds=Rect(0, 0 - 432, 960) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.824 fontWeightAdjustment=0}
+12-29 13:26:15.826   909   999 D EGL_emulation: app_time_stats: avg=35278.89ms min=62.40ms max=140866.64ms count=4
+12-29 13:26:15.835   424   645 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-29 13:26:15.868   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:26:15.869  1658  1957 I SP      : Sync for emoticon_content_description succeeded in 143 ms: no changes
+12-29 13:26:15.869  1658  1957 I SP      : GC for 'emoticon_content_description' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-29 13:26:15.871  1658  1957 I SP      : Syncing content_cache (2022112214) with slices: [e9a5a2de48a4f8b9a658b411bcfb375d, 8722425f4121ffdea802b1066df73991, fa1da98da1212aad6fb9a8efaff48148], metadata: true
+12-29 13:26:15.876   909   949 V WindowManagerShell: onTransitionReady android.os.BinderProxy@41dba91: {id=25 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@45660b6} m=CHANGE f=SHOW_WALLPAPER p=WCT{android.window.IWindowContainerToken$Stub$Proxy@d02d1b7} leash=Surface(name=Task=1)/@0x9dd2fea sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a33d24} m=CHANGE f=SHOW_WALLPAPER p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ffa308d} leash=Surface(name=DefaultTaskDisplayArea)/@0xc2e2db sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@25fd242} m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x47b8178 sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:3}]}
+12-29 13:26:15.876   909   949 V WindowManagerShell: Playing animation for (#25)android.os.BinderProxy@41dba91@0
+12-29 13:26:15.877   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@608ca4c
+12-29 13:26:15.877   909   949 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@2297a95
+12-29 13:26:15.879   909   949 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@340c7aa
+12-29 13:26:15.879   909   949 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@6e6ff9b
+12-29 13:26:15.879   909   949 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-29 13:26:15.879   909   949 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@f1e3f38
+12-29 13:26:15.879   909   949 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@4742b11
+12-29 13:26:15.879   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@abbb476
+12-29 13:26:15.879   909   949 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:26:15.879   909   949 V WindowManagerShell: start default transition animation, info = {id=25 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@45660b6} m=CHANGE f=SHOW_WALLPAPER p=WCT{android.window.IWindowContainerToken$Stub$Proxy@d02d1b7} leash=Surface(name=Task=1)/@0x9dd2fea sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@a33d24} m=CHANGE f=SHOW_WALLPAPER p=WCT{android.window.IWindowContainerToken$Stub$Proxy@ffa308d} leash=Surface(name=DefaultTaskDisplayArea)/@0xc2e2db sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@25fd242} m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x47b8178 sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:3}]}
+12-29 13:26:15.879   909   949 V WindowManagerShell: Display is changing, resolve the animation hint.
+12-29 13:26:15.879   909   949 V WindowManagerShell:   display requests explicit seamless
+12-29 13:26:15.880   909   949 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#25)android.os.BinderProxy@41dba91@0
+12-29 13:26:15.884   544   563 V WindowManager: Sent Transition #25 createdAt=12-29 13:26:15.647 via request=TransitionRequestInfo { type = CHANGE, triggerTask = null, remoteTransition = null, displayChange = DisplayChange { displayId = 0, startAbsBounds = null, endAbsBounds = null, startRotation = 1, endRotation = 0, physicalDisplayChanged = false } }
+12-29 13:26:15.884   544   563 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-29 13:26:15.885   544   563 V WindowManager:     info={id=25 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{1405da8 Task{b73e222 #1 type=home}}} m=CHANGE f=SHOW_WALLPAPER p=WCT{RemoteToken{ce140c1 DefaultTaskDisplayArea@141785403}} leash=Surface(name=Task=1)/@0xa319d79 sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:0},{WCT{RemoteToken{ce140c1 DefaultTaskDisplayArea@141785403}} m=CHANGE f=SHOW_WALLPAPER p=WCT{RemoteToken{f3dd1cb Display{#0 state=ON size=432x960 ROTATION_0}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x809da40 sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:-1},{WCT{RemoteToken{f3dd1cb Display{#0 state=ON size=432x960 ROTATION_0}}} m=CHANGE f=SHOW_WALLPAPER|IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x710a45e sb=Rect(0, 0 - 960, 432) eb=Rect(0, 0 - 432, 960) d=0 r=1->0:3}]}
+12-29 13:26:15.903   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:26:15.903   544   563 V WindowManager: Finish Transition #25: created at 12-29 13:26:15.647 collect-started=0.022ms request-sent=0.192ms started=56.796ms ready=57.19ms sent=226.184ms finished=255.489ms
+12-29 13:26:15.910   544   566 W ActivityManager: setHasOverlayUi called on unknown pid: 10735
+12-29 13:26:15.912   909   949 V WindowManagerShell: Track 0 became idle
+12-29 13:26:15.912   909   949 V WindowManagerShell: All active transition animations finished
+12-29 13:26:15.912   909   949 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@75bc713
+12-29 13:26:15.912   909   949 V WindowManagerShell: Track 0 became idle
+12-29 13:26:15.912   909   949 V WindowManagerShell: All active transition animations finished
+12-29 13:26:15.912   909   949 W Looper  : Slow dispatch took 37ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@19cd08e m=0
+12-29 13:26:15.932   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:26:15.933   544   976 I WindowManager: finishDrawing of orientation change: Window{e7c3bda u0 NavigationBar0} 244ms
+12-29 13:26:15.963   424   424 E BpTransactionCompletedListener: Failed to transact (-32)
+12-29 13:26:15.963   424   424 E BpTransactionCompletedListener: Failed to transact (-32)
+12-29 13:26:15.973   544  1503 I WindowManager: finishDrawing of orientation change: Window{3382408 u0 ScreenDecorOverlayBottom} 284ms
+12-29 13:26:16.011   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:26:16.032  1658  1957 I SP      : Sync for content_cache succeeded in 163 ms: no changes
+12-29 13:26:16.035  1658  1957 I SP      : GC for 'content_cache' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-29 13:26:16.069   909   999 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-29 13:26:16.078   544   976 I WindowManager: finishDrawing of orientation change: Window{3e00dc0 u0 ScreenDecorOverlay} 388ms
+12-29 13:26:16.292     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11494 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-29 13:26:16.124   544   976 I WindowManager: finishDrawing of orientation change: Window{5830499 u0 StatusBar} 434ms
+12-29 13:26:16.520     0     0 I logd    : logdr: UID=2000 GID=2000 PID=11497 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+CONSTRUCTION { "modeles": 172, "donnees": 187, "ile": 270, "lieux": 314, "personnage": 330, "nature et aubin": 363, "ile du joueur": 1169, "piece et interface": 1170, "prechauffage": 5570 }
+[hote1] DEMARRAGE hote 1
+[hote1] OK    partie de l'hote chargee
+[hote1] OK    carte « amis »
+[hote1] photo amis_accueil : 102 nuances, 142 appels, 136107 triangles, 20 i/s, 292 Mo
+[hote1] OK    le solo ne s'ouvre pas aux amis : on choisit une partie a plusieurs
+[hote1] OK    l'ile est ouverte
+[hote1] photo amis_code : 114 nuances, 160 appels, 138571 triangles, 18 i/s, 295 Mo
+[hote1] OK    un ami arrive
+[hote1] OK    il a le bon prenom et la bonne tenue (Zoé)
+[hote1] OK    on le voit au bon endroit ((-5.6, 1.6))
+[hote1] photo deux_sur_l_ile : 249 nuances, 182 appels, 116855 triangles, 19 i/s, 296 Mo
+[hote1] OK    il a marche jusqu'ici ((-8.38, 3.08))
+[hote1] OK    il a parle : « Regarde ça ! »
+[hote1] photo bulles : 246 nuances, 180 appels, 117196 triangles, 20 i/s, 296 Mo
+[hote1] OK    sa trouvaille a disparu de l'ile (trouvailles:87)
+[hote1] OK    il n'a pas encore le droit de construire
+[hote1] OK    sa chaise est posee chez nous (j3_490_n1001)
+[hote1] OK    elle vient de notre reserve (2)
+[hote1] OK    le chemin qu'il a peint est la (2832 cases)
+[hote1] photo construit_par_l_ami : 244 nuances, 180 appels, 116947 triangles, 21 i/s, 296 Mo
+[hote1] OK    notre banc est pose
+[hote1] OK    un cadeau arrive
+[hote1] OK    la table d'echange s'ouvre
+[hote1] OK    objet « coquillage_nacre » dans le sac
+[hote1] OK    objet « coquillage_nacre » dans le sac
+[hote1] photo echange : 106 nuances, 145 appels, 118206 triangles, 18 i/s, 296 Mo
+[hote1] OK    on voit son offre ([["cristal", 1]])
+[hote1] OK    l'echange est conclu
+[hote1] OK    on le voit sur sa trottinette (trottinette, 0.1 m/s)
+[hote1] photo ami_trottinette : 259 nuances, 191 appels, 119096 triangles, 19 i/s, 296 Mo
+[hote1] OK    aubin l'ecoute
+[hote1] OK    on se retrouve dans le salon
+[hote1] photo dans_le_salon : 196 nuances, 115 appels, 44082 triangles, 54 i/s, 296 Mo
+[hote1] OK    l'ile vit encore dehors
+[hote1] photo amis_joueurs : 54 nuances, 75 appels, 15451 triangles, 44 i/s, 297 Mo
+[hote1] OK    l'ile est refermee
+[hote1] liaison : 506 etats recus, plus long silence 2143 ms, dernier il y a 180 ms, image la plus longue 516 ms
+[hote1] OK    la chaise de l'ami est restee
+[hote1] RESULTAT reussis=27 echecs=0 duree=290 s
+[hote1] PARCOURS_FINI
+WARNING: 25 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

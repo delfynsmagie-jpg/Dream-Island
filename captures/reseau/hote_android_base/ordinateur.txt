@@ -1,0 +1,60 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+CONSTRUCTION { "modeles": 198, "donnees": 219, "ile": 347, "lieux": 407, "personnage": 421, "nature et aubin": 470, "ile du joueur": 1347, "piece et interface": 1348, "prechauffage": 21710 }
+[ami1] DEMARRAGE ami 1
+[ami1] photo titre : 323 nuances, 160 appels, 103804 triangles, 21 i/s, 285 Mo
+[ami1] photo accueil : 82 nuances, 180 appels, 106334 triangles, 18 i/s, 287 Mo
+[ami1] OK    carte « Rejoindre une île »
+[ami1] photo adresse : 54 nuances, 198 appels, 108392 triangles, 2 i/s, 289 Mo
+WARNING: Virtual keyboard not supported by this display server.
+     at: virtual_keyboard_hide (servers/display/display_server.cpp:1129)
+     GDScript backtrace (most recent call first):
+         [0] _send (res://scripts/ui/saisie.gd:58)
+         [1] _release (res://scripts/ui/bouton.gd:110)
+         [2] _gui_input (res://scripts/ui/bouton.gd:80)
+[ami1] OK    un mauvais code est refuse
+[ami1] photo mauvais_code : 94 nuances, 231 appels, 93686 triangles, 17 i/s, 291 Mo
+[ami1] OK    on arrive sur l'ile
+[ami1] photo arrivee : 230 nuances, 286 appels, 176642 triangles, 14 i/s, 297 Mo
+[ami1] OK    chez Mika, au tour 3 (3, 9:30)
+[ami1] OK    son ile, pas la notre
+[ami1] OK    ses habitants sont la (12)
+[ami1] OK    on voit l'hote ((-7.02497, 0.997919))
+[ami1] photo deux_sur_l_ile : 259 nuances, 171 appels, 114059 triangles, 29 i/s, 297 Mo
+[ami1] OK    l'hote a dit bonjour
+[ami1] photo phrases : 138 nuances, 151 appels, 139355 triangles, 19 i/s, 298 Mo
+[ami1] OK    ramasse chez l'ami : argile
+[ami1] OK    pas de bouton construire
+[ami1] OK    construire est refuse
+[ami1] OK    le droit arrive
+[ami1] OK    le mode construction s'ouvre
+[ami1] photo chantier_chez_l_ami : 196 nuances, 143 appels, 121393 triangles, 23 i/s, 299 Mo
+[ami1] OK    chaise posee
+[ami1] OK    on voit le banc de l'hote (n1090)
+[ami1] OK    le cadeau est parti
+[ami1] OK    invitation recue
+[ami1] OK    la table s'ouvre
+[ami1] OK    objet « cristal » dans le sac
+[ami1] photo echange : 88 nuances, 106 appels, 123928 triangles, 22 i/s, 299 Mo
+[ami1] OK    echange recu
+[ami] devant lui : habitant, Parler, a 1.4 m, il est CHOOSING
+[ami1] OK    un habitant nous parle
+[ami1] photo aubin_chez_l_ami : 273 nuances, 191 appels, 178691 triangles, 15 i/s, 300 Mo
+[ami1] photo dans_le_salon : 189 nuances, 106 appels, 27051 triangles, 1 i/s, 300 Mo
+[ami1] OK    le nouveau tour arrive ici aussi (3)
+[ami1] OK    memes trouvailles au sol (93 sur 95)
+[ami1] OK    retour chez soi
+[ami1] photo retour_titre : 314 nuances, 167 appels, 104362 triangles, 18 i/s, 299 Mo
+[ami1] OK    notre partie est intacte : tour 12, Zoé
+[ami1] OK    notre sac du solo n'a pas bouge
+[ami1] OK    notre sac d'invite garde ce que l'on a recu
+[ami1] liaison : 381 etats recus, plus long silence 4328 ms, dernier il y a -1 ms, image la plus longue 3284 ms
+[ami1] RESULTAT reussis=27 echecs=0 duree=244 s
+[ami1] PARCOURS_FINI
+WARNING: 32 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,5 @@
+[parcours] DEMARRAGE joueur au hasard, graine 74, 420 s, depart vitrine
+[parcours] OK    ile vitrine chargee : 22 batiments, 16 habitants
+[parcours] SINGE graine 74 : 479 gestes en 420 s de jeu, tour 29, niveau 30, 60449 piécettes, 254 objets poses, partie de 118 Ko
+[parcours] RESULTAT reussis=4 echecs=0 duree=489 s
+[parcours] PARCOURS_FINI

@@ -1,0 +1,19 @@
+package: name='com.delfynsmagie.ile.prototype' versionCode='74' versionName='0.22.0.74' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'36'
+application-label:'World of Living Lands'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+native-code: 'arm64-v8a' 'armeabi-v7a'
+Verification successful
+1374336 454850 lib/arm64-v8a/libc++_shared.so
+71114944 24023949 lib/arm64-v8a/libgodot_android.so
+963028 400909 lib/armeabi-v7a/libc++_shared.so
+74938344 25511821 lib/armeabi-v7a/libgodot_android.so
+total 231608
+-rw-r--r-- 1 runner runner       880 Dec 29 13:03 fiche.txt
+-rw-r--r-- 1 runner runner 235297907 Dec 29 13:03 island-crossing.apk
+-rw-r--r-- 1 runner runner   1861064 Dec 29 13:03 island-crossing.apk.idsig

@@ -1,0 +1,31 @@
+Groupe reseau, x86_64,arm64-v8a, Android 14
+porte du jeu : OK
+--- base : Android hote, ordinateur ami
+lancement réussi (essai 1)
+[hote1] RESULTAT reussis=27 echecs=0 duree=240 s
+[ami1] RESULTAT reussis=27 echecs=0 duree=244 s
+[hote1] liaison : 721 etats recus, plus long silence 4133 ms, dernier il y a 151 ms, image la plus longue 10046 ms
+[ami1] liaison : 381 etats recus, plus long silence 4328 ms, dernier il y a -1 ms, image la plus longue 3284 ms
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator
+--- base : Android ami, ordinateur hote
+lancement réussi (essai 1)
+[ami1] RESULTAT reussis=27 echecs=0 duree=287 s
+[hote1] RESULTAT reussis=27 echecs=0 duree=290 s
+[ami1] liaison : 995 etats recus, plus long silence 2017 ms, dernier il y a -1 ms, image la plus longue 8384 ms
+[hote1] liaison : 506 etats recus, plus long silence 2143 ms, dernier il y a 180 ms, image la plus longue 516 ms
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator
+--- atelier : Android ami, ordinateur hote
+lancement réussi (essai 1)
+[ami1] RESULTAT reussis=22 echecs=0 duree=280 s
+[hote1] RESULTAT reussis=4 echecs=0 duree=283 s
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator
+--- le serveur des rencontres : https://island-crossing-ville.delfynsmagie.workers.dev/
+RELAIS reussis=44 echecs=0
+--- rencontre : Android ami, ordinateur hote
+lancement réussi (essai 1)
+[ami1] RESULTAT reussis=9 echecs=0 duree=132 s
+[hote1] RESULTAT reussis=10 echecs=0 duree=136 s
+[ami1] liaison : 142 ms aller et retour, 13 envois
+[hote1] liaison : 39 ms aller et retour, 29 envois
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator
+bilan : 0 problème(s)

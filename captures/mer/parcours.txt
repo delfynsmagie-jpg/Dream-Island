@@ -1,0 +1,125 @@
+[parcours] 0.2 s : lancement
+[parcours] 5.5 s : apres modeles
+[parcours] 5.8 s : apres donnees
+[parcours] 6.6 s : apres ile
+[parcours] 6.7 s : apres lieux
+[parcours] 7.0 s : apres personnage
+[parcours] 7.2 s : interface
+[parcours] 7.5 s : systemes
+[parcours] 7.7 s : sol
+[parcours] 7.8 s : nature
+[parcours] 8.9 s : batiments
+[parcours] 10.2 s : objets
+[parcours] 10.9 s : charge Visiteurs
+[parcours] 11.0 s : charge Plongee
+[parcours] 11.8 s : charge Navigation
+[parcours] 11.9 s : charge Fouilles
+[parcours] 12.0 s : trouvailles
+[parcours] 13.9 s : trajets
+[parcours] 14.8 s : pret Partage
+[parcours] 15.2 s : pret Habitants
+[parcours] 17.5 s : pret Affiche
+[parcours] 17.6 s : apres piece et interface
+[parcours] 76.3 s : apres prechauffage
+[parcours] GROUPE mer, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 80684 ms, construction { "modeles": 4253, "donnees": 4536, "ile": 5202, "lieux": 5472, "personnage": 5631, "nature et aubin": 5926, "ile du joueur": 16396, "piece et interface": 16398, "prechauffage": 75081 }
+[parcours] --- direct
+[parcours] OK    partie avancee chargee
+[parcours] --- mer
+[parcours] OK    il attend au bout du ponton, avec sa pancarte
+[parcours] OK    on peut le regarder de pres
+[parcours] photo mer_ponton : 215 nuances, 244 appels, 249564 triangles, 7 i/s, 269 Mo
+[parcours] OK    trop tot : Neree le garde
+[parcours] OK    au niveau 14, on peut l'acheter
+[parcours] photo mer_prix : 125 nuances, 224 appels, 268136 triangles, 6 i/s, 272 Mo
+[parcours] OK    sans de quoi payer, on dit ce qu'il manque
+[parcours] OK    il est a nous, et tout est paye
+[parcours] photo mer_achete : 117 nuances, 211 appels, 246968 triangles, 6 i/s, 272 Mo
+[parcours] photo mer_carnet_vide : 103 nuances, 228 appels, 250968 triangles, 5 i/s, 272 Mo
+[parcours] OK    le carnet montre cinq ilots, huit poissons et trois geants a trouver
+[parcours] OK    « Prendre la mer »
+[parcours] OK    a bord
+[parcours] OK    les poissons d'a cote sont restes (3)
+[parcours] photo mer_a_bord : 212 nuances, 258 appels, 264586 triangles, 5 i/s, 272 Mo
+[parcours] OK    le bouton du velo laisse la place
+[parcours] OK    on file jusqu'a la premiere bouee, et elle sonne
+[parcours] photo mer_bouee : 173 nuances, 243 appels, 233701 triangles, 6 i/s, 272 Mo
+[parcours] OK    le chemin en mer est compte (10 m)
+[parcours] OK    la plage arrete le bateau, sans l'echouer (42.9)
+[parcours] OK    au-dela, c'est l'ocean : on ne s'y perd pas (104)
+[parcours] OK    arrete au large : « Pecher »
+[parcours] OK    d'autres ombres nagent ici
+[parcours] OK    p_requin_baleine monte du fond
+[parcours] OK    p_requin_baleine est tout pres, et bien visible
+[parcours] photo mer_geant_requin_baleine : 144 nuances, 258 appels, 188325 triangles, 6 i/s, 272 Mo
+[parcours] OK    la ligne tombe pres de lui, il s'approche
+[parcours] OK    il mord
+[parcours] photo mer_geant_mord : 103 nuances, 39 appels, 42047 triangles, 9 i/s, 274 Mo
+[parcours] photo mer_geant_combat : 117 nuances, 37 appels, 41945 triangles, 9 i/s, 274 Mo
+[parcours] OK    on le remonte
+[parcours] photo mer_geant_prise : 129 nuances, 57 appels, 63207 triangles, 10 i/s, 274 Mo
+[parcours] OK    il est dans le sac et au carnet
+[parcours] OK    p_lune_geante monte du fond
+[parcours] OK    p_lune_geante est tout pres, et bien visible
+[parcours] photo mer_geant_lune_geante : 144 nuances, 258 appels, 183927 triangles, 7 i/s, 274 Mo
+[parcours] OK    p_lune_geante replonge
+[parcours] OK    p_regalec_geant monte du fond
+[parcours] OK    p_regalec_geant est tout pres, et bien visible
+[parcours] photo mer_geant_regalec_geant : 157 nuances, 262 appels, 185525 triangles, 7 i/s, 274 Mo
+[parcours] OK    p_regalec_geant replonge
+[parcours] OK    la ligne est a l'eau
+[parcours] photo mer_peche : 99 nuances, 53 appels, 37201 triangles, 9 i/s, 274 Mo
+[parcours] OK    ca mord
+[parcours] photo mer_prise : 166 nuances, 345 appels, 304898 triangles, 6 i/s, 275 Mo
+[parcours] OK    une raie manta, comptee comme poisson du large
+[parcours] OK    et l'on s'est rassis
+[parcours] OK    huit cloches : le tour est fait
+[parcours] photo mer_tour : 78 nuances, 104 appels, 33657 triangles, 9 i/s, 275 Mo
+[parcours] OK    trois bouteilles flottent
+[parcours] photo mer_bouteille : 80 nuances, 95 appels, 29489 triangles, 10 i/s, 275 Mo
+[parcours] OK    repechee, et son message lu
+[parcours] OK    des dauphins
+[parcours] photo mer_dauphins : 84 nuances, 96 appels, 31027 triangles, 10 i/s, 275 Mo
+[parcours] OK    enregistre en mer : on reprendra au ponton
+[parcours] OK    on accoste chez les palmiers
+[parcours] photo mer_palmiers : 173 nuances, 155 appels, 58802 triangles, 8 i/s, 275 Mo
+[parcours] OK    l'ilot est ecrit dans le carnet
+[parcours] OK    un palmier secoue : deux noix tombent
+[parcours] OK    un tresor de greve dans le sac (coquillage_eventail)
+[parcours] OK    on remonte a bord
+[parcours] OK    on accoste au phare
+[parcours] OK    il manque du verre poli
+[parcours] OK    la lampe se rallume
+[parcours] photo mer_phare : 85 nuances, 82 appels, 57668 triangles, 7 i/s, 276 Mo
+[parcours] OK    la veilleuse rejoint la reserve
+[parcours] OK    tout en haut
+[parcours] photo mer_la_haut : 121 nuances, 323 appels, 251121 triangles, 6 i/s, 276 Mo
+[parcours] OK    redescendu
+[parcours] OK    on remonte a bord, au phare
+[parcours] OK    on accoste sur un ilot qui respire
+[parcours] photo mer_mamie : 149 nuances, 98 appels, 67032 triangles, 8 i/s, 276 Mo
+[parcours] OK    elle nous a parle, et offert un tabouret
+[parcours] OK    on remonte a bord, pres de Mamie
+[parcours] OK    on accoste a l'epave
+[parcours] photo mer_epave : 160 nuances, 106 appels, 51085 triangles, 9 i/s, 276 Mo
+[parcours] OK    le coffre s'ouvre une fois par jour
+[parcours] OK    vide jusqu'a demain
+[parcours] OK    on remonte a bord, a l'epave
+[parcours] OK    on accoste chez les macareux
+[parcours] photo mer_macareux : 193 nuances, 129 appels, 48464 triangles, 9 i/s, 276 Mo
+[parcours] OK    un poisson contre trois plumes
+[parcours] OK    cinq ilots sur cinq
+[parcours] OK    la carte marine s'ouvre toute seule en mer
+[parcours] photo mer_carte : 100 nuances, 131 appels, 45224 triangles, 5 i/s, 277 Mo
+[parcours] OK    et l'on revient a l'ile
+[parcours] photo mer_carte_ile : 124 nuances, 225 appels, 51319 triangles, 4 i/s, 278 Mo
+[parcours] photo mer_carnet : 79 nuances, 130 appels, 50370 triangles, 7 i/s, 277 Mo
+[parcours] OK    on repart
+[parcours] OK    « Amarrer au ponton »
+[parcours] OK    de retour sur les planches
+[parcours] OK    le bateau est a sa place
+[parcours] photo mer_retour : 239 nuances, 245 appels, 263164 triangles, 7 i/s, 277 Mo
+[parcours] OK    le chapitre avance
+[parcours] OK    toutes les autres actions repondent de nouveau
+[parcours] RESULTAT reussis=69 echecs=0 duree=678 s
+[parcours] PARCOURS_FINI

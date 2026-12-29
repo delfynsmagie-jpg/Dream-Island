@@ -1,0 +1,1 @@
+Version 0.22.0.74, commit 1102c029d33f08c6c5b70b3734157e916a5bf826, émulateur : failure

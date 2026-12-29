@@ -1,0 +1,190 @@
+[parcours] 0.2 s : lancement
+[parcours] 5.3 s : apres modeles
+[parcours] 5.7 s : apres donnees
+[parcours] 6.7 s : apres ile
+[parcours] 6.8 s : apres lieux
+[parcours] 7.1 s : apres personnage
+[parcours] 7.2 s : interface
+[parcours] 7.4 s : systemes
+[parcours] 7.6 s : sol
+[parcours] 7.7 s : nature
+[parcours] 8.7 s : batiments
+[parcours] 10.3 s : objets
+[parcours] 11.0 s : charge Visiteurs
+[parcours] 11.1 s : charge Plongee
+[parcours] 11.8 s : charge Navigation
+[parcours] 11.9 s : charge Fouilles
+[parcours] 12.1 s : trouvailles
+[parcours] 13.4 s : trajets
+[parcours] 14.6 s : pret Partage
+[parcours] 14.9 s : pret Habitants
+[parcours] 16.7 s : pret Affiche
+[parcours] 16.9 s : apres piece et interface
+[parcours] 77.1 s : apres prechauffage
+[parcours] GROUPE loisirs, dossier /data/data/com.delfynsmagie.ile.essai/files
+[parcours] DEMARRAGE 81632 ms, construction { "modeles": 3695, "donnees": 4022, "ile": 4865, "lieux": 5198, "personnage": 5384, "nature et aubin": 5568, "ile du joueur": 15264, "piece et interface": 15266, "prechauffage": 75467 }
+[parcours] --- vitrine
+[parcours] OK    ile vitrine chargee : 22 batiments, 16 habitants
+[parcours] photo vitrine : 262 nuances, 231 appels, 265360 triangles, 5 i/s, 278 Mo
+[parcours] --- nouveautes
+[parcours] OK    106 nouveaux objets, tous avec leur modele, leur image et leur description []
+[parcours] OK    dehors, 70 objets se posent sur l'ile []
+[parcours] OK    un objet de maison est refuse dehors
+[parcours] photo assis_bain_nordique : 252 nuances, 207 appels, 273962 triangles, 6 i/s, 279 Mo
+[parcours] OK    bain_nordique, place 1 : on s'assoit et on se releve
+[parcours] OK    bain_nordique, place 2 : on s'assoit et on se releve
+[parcours] photo assis_piscine : 251 nuances, 180 appels, 248038 triangles, 6 i/s, 279 Mo
+[parcours] OK    piscine, place 1 : on s'assoit et on se releve
+[parcours] OK    piscine, place 2 : on s'assoit et on se releve
+[parcours] photo assis_tourniquet : 233 nuances, 172 appels, 236493 triangles, 7 i/s, 279 Mo
+[parcours] OK    tourniquet, place 1 : on s'assoit et on se releve
+[parcours] OK    tourniquet, place 2 : on s'assoit et on se releve
+[parcours] photo assis_bascule : 244 nuances, 227 appels, 292770 triangles, 5 i/s, 279 Mo
+[parcours] OK    bascule, place 1 : on s'assoit et on se releve
+[parcours] OK    bascule, place 2 : on s'assoit et on se releve
+[parcours] photo assis_chaise_jardin : 258 nuances, 228 appels, 292512 triangles, 6 i/s, 279 Mo
+[parcours] OK    chaise_jardin, place 1 : on s'assoit et on se releve
+[parcours] photo assis_botte_foin : 250 nuances, 227 appels, 293314 triangles, 6 i/s, 279 Mo
+[parcours] OK    botte_foin, place 1 : on s'assoit et on se releve
+[parcours] OK    botte_foin, place 2 : on s'assoit et on se releve
+[parcours] photo assis_coussins : 261 nuances, 226 appels, 294000 triangles, 6 i/s, 279 Mo
+[parcours] OK    coussins, place 1 : on s'assoit et on se releve
+[parcours] photo assis_fauteuil_club : 255 nuances, 212 appels, 287540 triangles, 7 i/s, 279 Mo
+[parcours] OK    fauteuil_club, place 1 : on s'assoit et on se releve
+[parcours] OK    trampoline : le bouton propose de rebondir
+[parcours] photo trampoline : 283 nuances, 242 appels, 295868 triangles, 6 i/s, 279 Mo
+[parcours] OK    trampoline : 2.36 m de haut, puis retour au point de depart
+[parcours] OK    la lentille du phare tourne
+[parcours] OK    le phare s'eteint
+[parcours] OK    le phare se rallume
+[parcours] --- nouveaux_meubles
+[parcours] OK    dans la maison, 64 objets se posent (salon de 7.0 m) []
+[parcours] OK    un objet d'exterieur est refuse dedans
+[parcours] photo assis_canape_angle : 150 nuances, 84 appels, 77915 triangles, 13 i/s, 281 Mo
+[parcours] OK    canape_angle, place 1 : on s'assoit et on se releve
+[parcours] OK    canape_angle, place 2 : on s'assoit et on se releve
+[parcours] OK    canape_angle, place 3 : on s'assoit et on se releve
+[parcours] photo assis_chaise_bureau : 147 nuances, 84 appels, 79427 triangles, 12 i/s, 281 Mo
+[parcours] OK    chaise_bureau, place 1 : on s'assoit et on se releve
+[parcours] photo assis_tabouret_bar : 149 nuances, 84 appels, 78007 triangles, 12 i/s, 281 Mo
+[parcours] OK    tabouret_bar, place 1 : on s'assoit et on se releve
+[parcours] photo assis_fauteuil_club : 157 nuances, 84 appels, 80473 triangles, 13 i/s, 281 Mo
+[parcours] OK    fauteuil_club, place 1 : on s'assoit et on se releve
+[parcours] photo assis_coussins : 170 nuances, 84 appels, 80999 triangles, 13 i/s, 281 Mo
+[parcours] OK    coussins, place 1 : on s'assoit et on se releve
+[parcours] OK    borne_arcade : deux jeux proposes
+[parcours] photo borne_arcade : 73 nuances, 41 appels, 83367 triangles, 10 i/s, 282 Mo
+[parcours] OK    la partie s'ouvre
+[parcours] OK    flipper : deux jeux proposes
+[parcours] OK    guitare : on choisit un air
+[parcours] OK    batterie : on choisit un air
+[parcours] OK    harpe : on choisit un air
+[parcours] OK    piano_queue : on choisit un air
+[parcours] OK    coiffeuse : on se change
+[parcours] photo coiffeuse : 193 nuances, 134 appels, 120427 triangles, 8 i/s, 285 Mo
+[parcours] photo lits_superposes : 131 nuances, 21 appels, 117207 triangles, 14 i/s, 284 Mo
+[parcours] OK    lits superposes : on y dort bien
+[parcours] --- jeux
+[parcours] photo jeu_pluie : 31 nuances, 65 appels, 13703 triangles, 7 i/s, 285 Mo
+[parcours] OK    etoiles attrapees : 9
+[parcours] photo jeu_pluie_fin : 29 nuances, 71 appels, 14307 triangles, 6 i/s, 286 Mo
+[parcours] photo jeu_paires : 24 nuances, 67 appels, 20589 triangles, 10 i/s, 286 Mo
+[parcours] OK    une carte se retourne
+[parcours] photo jeu_paires_fin : 26 nuances, 74 appels, 21243 triangles, 10 i/s, 286 Mo
+[parcours] OK    toutes les paires trouvees
+[parcours] --- fetes
+[parcours] OK    Fête des fleurs ouverte, 7 objets de decor
+[parcours] photo fete_fleurs : 310 nuances, 318 appels, 331322 triangles, 6 i/s, 287 Mo
+[parcours] OK    Fête des fleurs : on n'eteint pas ses lampes
+[parcours] OK    Concours de pêche ouverte, 4 objets de decor
+[parcours] photo fete_peche : 298 nuances, 415 appels, 415516 triangles, 6 i/s, 287 Mo
+[parcours] OK    Concours de pêche : on n'eteint pas ses lampes
+[parcours] OK    Concours de pêche : la pancarte se lit
+[parcours] OK    Concours de pêche : elle donne la regle (["Pêche cinq poissons dans la journée, où tu veux."])
+[parcours] OK    Fête de la musique ouverte, 7 objets de decor
+[parcours] photo fete_musique : 282 nuances, 343 appels, 340510 triangles, 6 i/s, 287 Mo
+[parcours] OK    Fête de la musique : on n'eteint pas ses lampes
+[parcours] OK    Marché des récoltes ouverte, 5 objets de decor
+[parcours] photo fete_recoltes : 315 nuances, 340 appels, 327696 triangles, 5 i/s, 287 Mo
+[parcours] OK    Marché des récoltes : on n'eteint pas ses lampes
+[parcours] OK    Nuit des lanternes ouverte, 6 objets de decor
+[parcours] photo fete_lanternes : 292 nuances, 349 appels, 329915 triangles, 5 i/s, 287 Mo
+[parcours] OK    Nuit des lanternes : on n'eteint pas ses lampes
+[parcours] OK    Fête des flocons ouverte, 5 objets de decor
+[parcours] photo fete_neige : 260 nuances, 352 appels, 328254 triangles, 6 i/s, 287 Mo
+[parcours] OK    Fête des flocons : on n'eteint pas ses lampes
+[parcours] OK    Nuit des vœux ouverte, 3 objets de decor
+[parcours] photo fete_voeux : 132 nuances, 154 appels, 70042 triangles, 8 i/s, 287 Mo
+[parcours] OK    Nuit des vœux : on n'eteint pas ses lampes
+[parcours] OK    lanternes cachees : 6
+[parcours] OK    six lanternes allumees
+[parcours] OK    souvenir de la fete recu
+[parcours] photo fete_recompense : 244 nuances, 302 appels, 245176 triangles, 5 i/s, 289 Mo
+[parcours] --- course
+[parcours] photo course_depart : 234 nuances, 328 appels, 273374 triangles, 6 i/s, 292 Mo
+[parcours] photo course_place : 211 nuances, 129 appels, 132905 triangles, 7 i/s, 292 Mo
+[parcours] OK    course terminee, record 35.4 s
+[parcours] photo course_arrivee : 148 nuances, 112 appels, 92467 triangles, 8 i/s, 292 Mo
+[parcours] --- photo
+[parcours] OK    la page Photo est dans le carnet
+[parcours] OK    le mode photo s'ouvre
+[parcours] photo photo_ouvert : 251 nuances, 237 appels, 203736 triangles, 5 i/s, 292 Mo
+[parcours] photo photo_pose : 255 nuances, 278 appels, 209650 triangles, 5 i/s, 292 Mo
+[parcours] OK    la camera tourne au doigt
+[parcours] photo photo_cadre : 289 nuances, 268 appels, 220365 triangles, 5 i/s, 293 Mo
+[parcours] OK    la photo est dans l'album
+[parcours] OK    elle montre bien quelque chose, sans les boutons (1600 x 720, 307 nuances)
+[parcours] photo photo_filtre_3 : 254 nuances, 255 appels, 213746 triangles, 5 i/s, 296 Mo
+[parcours] photo photo_filtre_4 : 83 nuances, 256 appels, 213748 triangles, 6 i/s, 296 Mo
+[parcours] photo photo_filtre_6 : 234 nuances, 255 appels, 213746 triangles, 5 i/s, 296 Mo
+[parcours] photo album : 118 nuances, 273 appels, 224386 triangles, 5 i/s, 296 Mo
+[parcours] OK    on la regarde en grand
+[parcours] photo album_photo_grande : 236 nuances, 288 appels, 227002 triangles, 5 i/s, 296 Mo
+[parcours] OK    supprimer demande confirmation puis efface
+[parcours] OK    retour au jeu
+[parcours] OK    le personnage reprend vie
+[parcours] --- voyage
+[parcours] OK    Neree est au port
+[parcours] photo voyage_choix : 78 nuances, 48 appels, 46308 triangles, 11 i/s, 293 Mo
+[parcours] OK    arrivee sur l'ile aux Palmes
+[parcours] OK    une perle depensee, maison intacte
+[parcours] photo ile_palmes : 173 nuances, 177 appels, 77039 triangles, 8 i/s, 267 Mo
+[parcours] OK    saison de l'ile : ete
+[parcours] OK    ramassage sur l'ile revee
+[parcours] photo ile_palmes_lagon : 220 nuances, 203 appels, 89218 triangles, 8 i/s, 268 Mo
+[parcours] photo ile_palmes_carte : 127 nuances, 163 appels, 84077 triangles, 6 i/s, 268 Mo
+[parcours] --- secret
+[parcours] photo pierre_du_reveur : 77 nuances, 64 appels, 45505 triangles, 7 i/s, 268 Mo
+[parcours] OK    indice affiche : Un secret t'attend. Tout à l'est, là où les palmiers se penchent
+[parcours] photo secret_trouve : 192 nuances, 153 appels, 66986 triangles, 9 i/s, 268 Mo
+[parcours] OK    relique trouvee
+[parcours] photo ile_givre : 112 nuances, 178 appels, 72162 triangles, 7 i/s, 267 Mo
+[parcours] OK    saison de l'ile givre : hiver
+[parcours] photo ile_givre_lac : 125 nuances, 179 appels, 65461 triangles, 8 i/s, 267 Mo
+[parcours] photo ile_feuilles : 180 nuances, 220 appels, 96357 triangles, 8 i/s, 268 Mo
+[parcours] OK    saison de l'ile feuilles : automne
+[parcours] photo ile_feuilles_lac : 221 nuances, 198 appels, 90878 triangles, 7 i/s, 268 Mo
+[parcours] OK    retour a la maison
+[parcours] photo retour_au_ponton : 263 nuances, 355 appels, 393946 triangles, 6 i/s, 293 Mo
+[parcours] OK    la maison et les batiments sont la
+[parcours] --- titre_retour
+[parcours] photo titre_sans_modele : 301 nuances, 163 appels, 136470 triangles, 7 i/s, 286 Mo
+[parcours] OK    plus d'ile modele
+[parcours] OK    la partie reprend
+[parcours] --- createur
+[parcours] OK    un joueur ne voit aucun bouton
+[parcours] OK    cinq touchers sur la version demandent le code
+[parcours] photo createur_code : 140 nuances, 179 appels, 138890 triangles, 7 i/s, 287 Mo
+[parcours] OK    un mauvais code n'ouvre rien
+[parcours] OK    le bouton apparait, pour toujours sur ce telephone
+[parcours] photo createur_titre : 311 nuances, 168 appels, 136854 triangles, 7 i/s, 287 Mo
+[parcours] OK    on visite l'ile terminee
+[parcours] OK    chaque porte a son chemin []
+[parcours] photo createur_ile : 270 nuances, 245 appels, 264618 triangles, 6 i/s, 294 Mo
+[parcours] photo createur_est : 307 nuances, 228 appels, 169737 triangles, 6 i/s, 294 Mo
+[parcours] photo createur_potager : 309 nuances, 336 appels, 367042 triangles, 4 i/s, 294 Mo
+[parcours] OK    personne d'autre ne peut y venir
+[parcours] OK    rien ne s'enregistre
+[parcours] OK    la partie n'a pas bouge
+[parcours] RESULTAT reussis=94 echecs=0 duree=843 s
+[parcours] PARCOURS_FINI

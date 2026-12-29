@@ -1,0 +1,8 @@
+Groupe voisins, x86_64,arm64-v8a, Android 14
+lancement réussi (essai 1)
+fenêtre d'Android demandée : enregistrer
+fenêtre d'Android demandée : ouvrir living-lands_mika_jour3.ile
+RATÉ : 4 échec(s) dans le parcours
+OpenGL API OpenGL ES 3.1 (4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1) - Compatibility - Using Device: Google (Mesa) - Android Emulator OpenGL ES Translator
+RATÉ : 1 erreur(s) du moteur dans logcat_essai.txt
+bilan : 2 problème(s)
