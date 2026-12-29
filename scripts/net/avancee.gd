@@ -331,7 +331,7 @@ static func counters() -> Dictionary:
 			if Db.items[k].type == "plat":
 				_counters["table_" + k] = true
 		# les chapitres : une étape franchie par l'un l'est pour toute l'île (voir Guide.ok, l'essai t_compteurs vérifie qu'il n'en manque pas)
-		for k: String in ["panneau", "nuits", "piecettes_minuit", "piste", "elans", "achats_piste", "beaux_concerts", "rangs_metiers", "recres_amis", "coffres_mer", "macareux", "dauphins"]:
+		for k: String in ["panneau", "nuits", "piecettes_minuit", "piste", "elans", "achats_piste", "beaux_concerts", "rangs_metiers", "recres_amis", "roue", "fete_ville", "invite_ville", "coffres_mer", "macareux", "dauphins"]:
 			_counters[k] = true
 		for k: String in ["service", "bouquets", "tournee"]:
 			_counters["metier_" + k] = true

@@ -2058,7 +2058,7 @@ func t_potager() -> void:
 func t_faune() -> void:
 	## Chaque eau et chaque saison ont leurs espèces ; aucune n'est impossible à attraper.
 	var fish := {}
-	for k in ["mer", "riviere", "lac", "etang"]:
+	for k in ["mer", "riviere", "lac", "etang", "large"]:
 		for s in Saison.ORDRE:
 			for h in [6.0, 12.0, 17.0, 23.0]:
 				var base := Peche.pool(k, s, h, "soleil")
@@ -2107,6 +2107,11 @@ func t_eaux() -> void:
 	check("le lac au pied de la cascade", E.kind(Vector2(4.4, -11.6)) == "lac" and absf(E.level(Vector2(4.4, -11.6)) - 0.78) < 0.02)
 	check("l'etang du plateau", E.kind(E._spring) == "etang" and E.level(E._spring) > 4.0)
 	check("la mer au large", E.kind(Vector2(-9, 46)) == "mer" and E.level(Vector2(-9, 46)) == 0.0)
+	check("du bord, toute la mer est la mer", E.kind(Vector2(72, 40)) == "mer")
+	E.afloat = true
+	check("depuis un bateau, le large commence là où l'on n'a plus pied", E.kind(Vector2(72, 40)) == "large" and E.kind(Vector2(95, 0)) == "large" and E.kind(Vector2(4.4, -11.6)) == "lac")
+	check("tout près de la plage, c'est encore le bord de mer", E.kind(Vector2(0.0, 41.0)) == "mer")
+	E.afloat = false
 	check("la riviere", E.kind(Vector2(8.6, 4.0)) == "riviere" and E.level(Vector2(8.6, 4.0)) > 0.3)
 	check("la terre ferme", E.kind(Vector2(-13, 5)) == "")
 	for k in E.points:
@@ -4694,3 +4699,145 @@ func t_nuage_chevauche() -> void:
 		check("a pied, on reste sur sa rive", walked.distance_to(found[1]) > 1.0)
 		check("sur le nuage, on passe (%.1f m de l'autre rive)" % p.distance_to(found[1]), wet and p.distance_to(found[1]) < 0.6)
 	m.root.queue_free()
+
+
+func t_mer() -> void:
+	## Le petit bateau : la mer fait le tour de l'île, chaque îlot s'accoste, rien n'est hors d'atteinte, et l'on ne paie qu'une fois.
+	Jeu.state = Jeu.new_state()
+	var W := await _world()
+	var w: WalkMap = W.walk
+	var P := Large.plan()
+	check("cinq îlots, huit bouées", P.ilots.size() == 5 and P.bouees.size() == 8 and Navigation.NOTES.size() == 8)
+	for k in P.bouees.size():
+		var b := Vector2(P.bouees[k][0], P.bouees[k][1])
+		check("bouée %d : au large, le bateau passe tout près" % (k + 1), Navigation.deep(w, b, 2.2))
+	# le tour se fait d'une bouée à l'autre, et l'on va du ponton à chaque îlot
+	var reach := _sea_from(w, Vector2(P.bouees[0][0], P.bouees[0][1]))
+	for k in P.bouees.size():
+		check("on rejoint la bouée %d par la mer" % (k + 1), reach.has(Vector2i(roundi(P.bouees[k][0]), roundi(P.bouees[k][1]))))
+	var berth := Vector2(-10.9, 38.0)
+	check("le bateau flotte à sa place, au bout du ponton", Navigation.deep(w, berth, 0.5))
+	check("et il en sort", _sea_from(w, Vector2(-12, 40)).size() > 2000)
+	for id: String in P.ilots:
+		var c := Large.center(id)
+		check("%s : un nom, un mot" % id, P.ilots[id].nom != "" and P.ilots[id].mot != "" and Large.islet_at(c) == id)
+		var spots := Navigation.shore_spots(w, id)
+		check("%s : %d trouvailles, à portée de pas" % [id, spots.size()], spots.size() == Navigation.PAR_ILOT and spots.all(func(p: Vector2) -> bool: return not w.blocked(p, 0.3) and Large.islet_at(p) == id))
+		check("%s : ce que la mer y dépose existe" % id, Navigation.EPAVES[id].keys().all(func(x: String) -> bool: return Db.items.has(x)) and Navigation.finds_of(id, 7, 3) == Navigation.finds_of(id, 7, 3))
+		var side := 0
+		for k in 24:
+			var d := Vector2.from_angle(k * TAU / 24.0)
+			var r := 4.0
+			while r < 18.0 and not Navigation.deep(w, c + d * r):
+				r += 0.25
+			for q: float in [1.5, 2.0, 2.5, 3.0, 3.5]:
+				var at := c + d * (r - q)
+				if not w.blocked(at, 0.24) and w.height(at.x, at.y) > 0.05 and w.height(at.x, at.y) < 1.25:
+					side += 1
+					break
+		check("%s : on y débarque de presque partout (%d côtés sur 24)" % [id, side], side >= 8)
+		check("%s : on y va par la mer" % id, reach.keys().any(func(v: Vector2i) -> bool: return Vector2(v).distance_to(c) < 13.0))
+		check("%s : la direction se dit" % id, Navigation.toward(id).length() > 6)
+	check("le phare est au sud-est, comme le dit la quête", Navigation.toward("phare") == "au sud-est")
+	check("la tortue au nord-est", Navigation.toward("tortue") == "au nord-est")
+	for t in 40:
+		var l := Navigation.bottles_of(w, 1234, t)
+		check("tour %d : trois bouteilles, au large" % t, l.size() == Navigation.BOUTEILLES and l.values().all(func(p: Vector2) -> bool: return Navigation.deep(w, p, 2.5) and Large.islet_at(p) == ""))
+	# le large et ses poissons
+	for id: String in Navigation.ESPECES:
+		check("%s ne se pêche qu'au large" % id, Db.items[id].eaux == ["large"])
+	check("aucun autre", Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].get("eaux", []) == ["large"]).size() == Navigation.ESPECES.size())
+	# l'achat
+	check("trop tôt", not Navigation.open() and Navigation.why_not().contains("niveau 14") and Navigation.buy(0) != "" and not Navigation.owned())
+	Jeu.state.eclats = Jeu.threshold(14)
+	check("il faut des matériaux", Navigation.open() and Navigation.why_not().begins_with("Il manque"))
+	for id: String in Navigation.fiche().mat:
+		Jeu.state.reserve[id] = int(Navigation.fiche().mat[id])
+	check("et des piécettes", Navigation.why_not().contains("piécettes"))
+	Jeu.state.songes = int(Navigation.fiche().prix) + 40
+	check("acheté : tout est payé, une seule fois", Navigation.buy(2) == "" and Navigation.owned() and int(Jeu.state.songes) == 40 and Jeu.total("bois") == 0)
+	check("repeint contre quelques piécettes", Navigation.buy(3) == "" and Vehicules.color_of("bateau") == 3 and int(Jeu.state.songes) == 40 - Vehicules.REPAINT and Navigation.buy(3) != "")
+	check("il ne se mélange pas aux véhicules de la poche", not "bateau" in Vehicules.owned() and not "bateau" in Vehicules.sold() and Vehicules.current() == "")
+	# les récompenses existent
+	for id: String in ["veilleuse_phare", "maquette_bateau", "tabouret_tortue", "cloche_bord"]:
+		check("%s : ça se gagne, ça ne s'achète pas" % id, Db.items.has(id) and Db.items[id].get("exclu", false))
+	for id: String in ["lampe_verre", "carillon_verre", "hublot", "filet_mural", "pouf_macareux", "girouette_macareux", "tapis_vagues", "rose_vents"]:
+		check("%s se fabrique" % id, Db.recettes.has(id))
+	for m: String in Navigation.MESSAGES:
+		check("un mot dans la bouteille", m.begins_with("«") and m.ends_with("»"))
+	W.root.free()
+
+
+func _sea_from(w: WalkMap, from: Vector2) -> Dictionary:
+	## Tous les endroits (au mètre près) que le petit bateau atteint depuis ce point.
+	var seen := {Vector2i(roundi(from.x), roundi(from.y)): true}
+	var todo: Array[Vector2i] = [Vector2i(roundi(from.x), roundi(from.y))]
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n := c + d
+			if not seen.has(n) and absi(n.x) <= 100 and absi(n.y) <= 90 and Navigation.deep(w, Vector2(n)):
+				seen[n] = true
+				todo.append(n)
+	return seen
+
+
+func t_sieges() -> void:
+	## Assis, on touche le siège : ni à travers, ni en l'air. Le bas du dos est à 27 cm au-dessus du point où l'on pose le personnage.
+	const HIP := 0.262
+	for id: String in Db.items:
+		var it: Dictionary = Db.items[id]
+		if it.get("assise", []).is_empty() or id in ["bain_nordique", "piscine"]:
+			continue                     # dans l'eau, on s'enfonce
+		var mesh := Modeles.item(id)
+		var tri := mesh.generate_triangle_mesh()
+		for s: Array in it.assise:
+			var y := float(s[3]) + HIP
+			var hit := tri.intersect_ray(Vector3(s[0], y + 0.14, s[1]), Vector3.DOWN)
+			var gap: float = y - (hit.position as Vector3).y if not hit.is_empty() else 9.0
+			check("%s : on est bien assis (%.2f)" % [id, gap], absf(gap) < 0.10)
+
+
+func t_sons() -> void:
+	## Chaque son cité par le jeu existe : un nom mal écrit serait un silence que personne ne remarque.
+	var re := RegEx.create_from_string("Son\\.(?:play|stream)\\(\"([a-z_0-9]+)\"")
+	var n := 0
+	for p in _scripts("res://scripts"):
+		for m in re.search_all(FileAccess.get_file_as_string(p)):
+			n += 1
+			if not ResourceLoader.exists("res://assets/audio/%s.ogg" % m.get_string(1)):
+				check("%s : le son « %s » existe" % [p.get_file(), m.get_string(1)], false)
+	check("%d sons cités, tous présents" % n, n > 300)
+
+
+func _scripts(dir: String) -> Array:
+	var out := []
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			out.append(dir + "/" + f)
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_scripts(dir + "/" + d))
+	return out
+
+
+func t_compteurs() -> void:
+	## Dans une partie privée, une étape franchie par un invité compte pour l'île : tout ce que regardent les chapitres doit voyager.
+	var known := Avancee.counters()
+	var src := FileAccess.get_file_as_string("res://scripts/systemes/guide.gd")
+	var n := 0
+	for m in RegEx.create_from_string("_stat\\(\"([a-z_0-9]+)\"\\)").search_all(src):
+		n += 1
+		check("le compteur « %s » voyage" % m.get_string(1), known.has(m.get_string(1)))
+	check("%d compteurs relus" % n, n > 30)
+	for b: String in Guide.EN_VILLE:
+		check("les achats en ville (%s) voyagent" % b, known.has("achats_" + b))
+	for g: String in Recre.JEUX:
+		check("la récré (%s) voyage" % g, known.has("gagne_" + g))
+	for j: String in Metiers.LISTE:
+		check("le métier %s voyage" % j, known.has("metier_" + j))
+	for i: String in Large.plan().ilots:
+		check("l'îlot %s voyage" % i, known.has("ilot_" + i))
+	for id: String in ["roue", "fete_ville", "invite_ville", "pierre_ciel", "grand_soleil", "grande_nuit"]:
+		check("l'étape %s voyage" % id, known.has(id))
+	for id: String in Guide.MOISSON:
+		check("la moisson %s voyage" % id, known.has(Guide.MOISSON[id][0]))
