@@ -6548,6 +6548,7 @@ func _back_aboard() -> bool:
 			if at == Vector2.INF and not main.walk.blocked(q, 0.22) and main.walk.height(q.x, q.y) > 0.05:
 				at = q
 	main.player.teleport(at, (b - at).normalized())
+	await pause(0.5)                     # le bouton montrait encore ce que l'on avait sous la main avant
 	if not await wait(func(): return main.current == S._boat_i or main.current != null and main.current.extra.any(func(x: Array) -> bool: return x[0] == "bateau"), 4.0):
 		return false
 	await steady()
@@ -6714,6 +6715,7 @@ func e_mer() -> void:
 	main._act(door)
 	await check("il manque du verre poli", await wait(func(): return main.box.is_open(), 5.0))
 	await talk_through([], 5)
+	var glass := Jeu.count("verre_poli")               # la bouteille en contenait peut-être un
 	Jeu.add_item("verre_poli", Navigation.VERRES, true)
 	Clock.hour = 21.4
 	main.day.apply(21.4)
@@ -6724,7 +6726,7 @@ func e_mer() -> void:
 	await pause(1.6)
 	await shot("mer_phare")
 	await wait(playing, 15.0)
-	await check("la veilleuse rejoint la reserve", Jeu.in_stock("veilleuse_phare") == 1 and Jeu.count("verre_poli") == 0)
+	await check("la veilleuse rejoint la reserve", Jeu.in_stock("veilleuse_phare") == 1 and Jeu.count("verre_poli") == glass)
 	await wait(func(): return not main.news.busy(), 12.0)
 	main._act(door)
 	await talk_through(["Monter"], 3)
