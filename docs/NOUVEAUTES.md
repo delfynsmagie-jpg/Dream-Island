@@ -2,6 +2,16 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.22
+
+- **Trois géants dans les eaux sombres** : le requin-baleine, le poisson-lune géant et le régalec géant. Loin de l'île, et seulement depuis ton bateau, on les voit nager juste sous l'eau. Ils ne passent que très rarement. Tu peux tenter de les pêcher : tu as trois essais.
+- **Les poissons restent autour de toi** quand tu montes sur ton bateau et quand tu en descends.
+- **Une cabane pour les visiteurs, au bord de l'eau** : quatre murs de planches et une vieille barque retournée en guise de toit. Chaque mercredi et chaque samedi, le visiteur arrive du large en bateau, débarque, puis repart de la même façon.
+- **Pêcher depuis ton bateau** : lâche la manette, et « Pêcher » apparaît. Le jeu te le dit maintenant.
+- Dans une pièce, une lampe que l'autre bouton cachait a maintenant le sien.
+- Corrigé : en touchant deux fois très vite « L'adopter », on adoptait deux compagnons et on payait deux fois. Un objet posé juste à côté d'un panneau ne pouvait pas se ramasser. Le bouton retour d'Android ne faisait rien devant la garde-robe et chez le coiffeur. Le jeu gardait en mémoire les meubles des endroits que l'on avait quittés.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.21
 
 - **Nouveau logo** : sur l'icône du téléphone, au démarrage et sur l'accueil.

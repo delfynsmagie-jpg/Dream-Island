@@ -1871,6 +1871,7 @@ func e_villageois() -> void:
 		await shot("visiteur_debarque")
 		await check("puis il marche jusqu'a la cabane", await wait(func(): return v.pos2().distance_to(main.welcome.door()) < 1.2, 30.0))
 	await wait(playing, 12.0)
+	await wait(func(): return v._path.is_empty(), 8.0)
 	v.force_near(v.tent, Vector2(0.2, 1.0))
 	v._timer = 90.0
 	await go_near(v.tent + Vector2(0.4, 1.4), 1.0, 90.0)

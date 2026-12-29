@@ -1,11 +1,35 @@
 {
-	"version": "0.21",
-	"lignes": [
-		["oeil", "Cache-cache, bataille des couleurs et fanions", "Dans la grande ville, au kiosque de la place, dès le niveau 15. Tout seul, ou avec tes amis.", "#6cc9a8"],
-		["ancre", "Ton petit bateau", "Au bout du ponton de Nérée, dès le niveau 14. Fais le tour de l'île et trouve les cinq îlots.", "#6cb6e8"],
-		["poisson", "La pêche au large", "Huit poissons que l'on ne trouve qu'en mer, jusqu'à la raie manta.", "#7f9cf0"],
-		["guitare", "Le groupe de musique", "Dans la grande ville, sur la Scène des Étoiles, dès le niveau 16. Choisis ton instrument.", "#8f7be0"],
-		["manger", "Les petits métiers", "Dans la grande ville, dès le niveau 17 : servir au restaurant, composer des bouquets, livrer le courrier.", "#f0955a"],
-		["nuage", "La gare des nuages", "Un vrai train t'emmène au Monde des Nuages, dès le niveau 18. Dans une partie privée, vous vous y voyez.", "#e58aa8"]
-	]
+ "version": "0.22",
+ "lignes": [
+  [
+   "poisson",
+   "Trois géants dans les eaux sombres",
+   "Loin de l'île, en bateau, un géant passe parfois juste sous l'eau. C'est très rare.",
+   "#7FB4D6"
+  ],
+  [
+   "tente",
+   "La cabane des visiteurs",
+   "Au bord de l'eau. Le mercredi et le samedi, un visiteur arrive en bateau.",
+   "#F0955A"
+  ],
+  [
+   "canne",
+   "Pêcher depuis ton bateau",
+   "Lâche la manette, puis touche « Pêcher ». Les poissons restent autour de toi.",
+   "#6CC29A"
+  ],
+  [
+   "oeil",
+   "Cache-cache, bataille des couleurs et fanions",
+   "Dans la grande ville, au kiosque de la place, dès le niveau 15. Tout seul, ou avec tes amis.",
+   "#6cc9a8"
+  ],
+  [
+   "ancre",
+   "Ton petit bateau",
+   "Au bout du ponton de Nérée, dès le niveau 14. Fais le tour de l'île et trouve les cinq îlots.",
+   "#6cb6e8"
+  ]
+ ]
 }

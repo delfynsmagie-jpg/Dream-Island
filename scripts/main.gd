@@ -1069,7 +1069,21 @@ func _extras(i: Interactable) -> Array:
 		out.append(["bois", "Couper du bois", "hache"])
 	for s in systems:
 		out.append_array(s.extras(i))
+	var o := _beside(i) if inside and out.size() < 3 and i.kind != "debout" else null
+	if o:
+		out.append([o.kind, o.label, o.icon])
 	return out
+
+
+const AUSSI := ["lampe", "mairie"]   ## ce que le gros bouton cache souvent, dans une pièce : un petit bouton pour lui aussi
+
+
+func _beside(i: Interactable) -> Interactable:
+	## La lampe ou le registre à portée de main, quand l'action proposée est une autre.
+	for o in _spots()._near(player.global_position):
+		if o != i and o.enabled and o.kind in AUSSI and Vector2(o.pos.x, o.pos.z).distance_to(player.pos2()) <= o.radius:
+			return o
+	return null
 
 
 func refresh_action() -> void:
@@ -1092,6 +1106,12 @@ func _on_second(kind: String) -> void:
 
 func second_on(i: Interactable, kind: String) -> void:
 	## Une action secondaire, sur ce que l'on a devant soi.
+	if kind in AUSSI and i.kind != kind:
+		var o := _beside(i)
+		if o:
+			_act(o)
+		refresh_action()
+		return
 	player.face_toward(i.pos)
 	if kind == "bois" and i.kind == "arbre":
 		if not share.refuse(i):
@@ -1771,7 +1791,7 @@ func celebrate(id: String, detail: String, first: bool, record := false) -> void
 	player.avatar.set_expression("rieur", 3.0)
 	var mi := Modeles.show(id, null if it.type == "meuble" else world.objet_mat)      # un meuble garde ses couleurs
 	var bb := mi.mesh.get_aabb()
-	var s := clampf(0.80 / maxf(bb.size.length(), 0.01), 0.22 if it.type == "meuble" else 0.8, 4.2)      # un grand meuble se montre en modèle réduit
+	var s := clampf((0.80 if not it.has("geant") else 1.55) / maxf(bb.size.length(), 0.01), 0.22 if it.type == "meuble" else 0.8, 4.2)      # un grand meuble se montre en modèle réduit
 	var hold := Node3D.new()
 	hold.add_child(mi)
 	mi.position = -bb.get_center() * s

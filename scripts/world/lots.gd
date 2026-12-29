@@ -29,7 +29,22 @@ var range_scale := 1.0
 var _lots := {}
 
 
+func _untie() -> void:
+	## Chaque exemplaire connaît son lot, et chaque lot ses exemplaires : si l'on ne les détache pas, ils restent en mémoire pour toujours.
+	for l: Lot in _lots.values():
+		for e: Exemplaire in l.list:
+			e.lot = null
+			e.at = -1
+		l.list.clear()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_untie()
+
+
 func clear() -> void:
+	_untie()
 	for k in _lots:
 		_lots[k].node.queue_free()
 	_lots.clear()

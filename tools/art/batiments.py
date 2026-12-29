@@ -470,7 +470,8 @@ def cabane():
     ms += [Sp(0.072, 0.072, 0.072, *(pts[i] + np.array([0.02, -0.06, 0])), 0, H(c), 10, 7) for i, c in ((2, "#FF6F5E"), (4, "#FFFFFF"), (6, "#F6C453"), (8, "#5FA3C7"))]
     # un petit fanion sur l'etrave
     ms += [Cy(0.018, 0.014, 0.62, 0, sol + h + 0.98, -1.62, 0, WOOD_L, 7), Sp(0.030, 0.030, 0.030, 0, sol + h + 1.62, -1.62, 0, GOLD, 8, 6), Ex([(0, 0), (0.42, 0.13), (0, 0.26)], 0.014, 0.01, sol + h + 1.32, -1.62, 3, bevel=0)]
-    return ms, dict(taille=[1.58, 1.52], lum=[[0.86, sol + 1.12, rz + 0.36]], apres=incline(joints, M))
+    joints = incline(joints, M); [m.transform(S(0.88)) for m in ms + joints]
+    return ms, dict(taille=[1.40, 1.34], lum=[[0.76, 1.18, 1.46]], apres=joints)
 
 
 def chantier():

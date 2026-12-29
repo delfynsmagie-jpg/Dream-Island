@@ -324,8 +324,9 @@ func _look_for_giant(delta: float) -> void:
 	if _deep < (4.0 if Jeu.state.get("vitrine", false) else 14.0):
 		return
 	for n in 30:
-		var d := pl.dir.rotated(_rng.randf_range(-1.0, 1.0))
-		var q := pl.pos2() + d * _rng.randf_range(12.0, 17.0)
+		var see := -main.cam.cam.global_transform.basis.z
+		var d := Vector2(see.x, see.z).normalized().rotated(_rng.randf_range(-0.8, 0.8))
+		var q := pl.pos2() + d * _rng.randf_range(11.0, 15.0)
 		if _dark(q, 5.0):
 			_met = Clock.tour
 			st["sans"] = 0
@@ -381,9 +382,12 @@ func _cruise(s: Dictionary, delta: float) -> void:
 		if s.t <= 0.0 and s != _lure and s != fish:
 			s.gone = true
 		if s != _lure and (s.p.distance_to(s.to) < 3.0 or not _dark(s.p + s.dir * 4.0)):
+			# il reste devant la caméra, de l'autre côté du bateau : c'est là qu'on le voit le mieux
 			var c := main.player.pos2()
+			var see := -main.cam.cam.global_transform.basis.z
+			var fw := Vector2(see.x, see.z).normalized()
 			for n in 14:
-				var q: Vector2 = c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(6.0, 13.0)
+				var q: Vector2 = c + fw * _rng.randf_range(2.5, 9.0) + fw.orthogonal() * _rng.randf_range(4.0, 9.0) * (1.0 if s.dir.dot(fw.orthogonal()) > 0.0 else -1.0) * (1.0 if n < 7 else -1.0)
 				if _dark(q, 3.0) and q.distance_to(s.p) > 6.0 and (n > 9 or absf(s.dir.angle_to(q - s.p)) < 1.5):
 					s.to = q
 					break
@@ -806,7 +810,7 @@ func _catch() -> void:
 		if not id in sighted():
 			sighted().append(id)
 	Jeu.gain(3 + int(Db.items[id].rarete) * 4 + (10 if first else 0) + (40 if fish.has("geant") else 0))
-	await main.celebrate(id, "%s cm" % _cm(cm), first, not first and cm > old)
+	await main.celebrate(id, "%s cm" % _cm(cm) if not fish.has("geant") else ("%.2f mètres" % (cm / 100.0)).replace(".", ","), first, not first and cm > old)
 	Jeu.add_item(id, 1, true)
 	_end(id)
 

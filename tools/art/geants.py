@@ -114,7 +114,7 @@ def lune_geante():
     nn = lambda x_, z_: np.array([-(y(x_ + 0.02, z_) - y(x_ - 0.02, z_)) / 0.04, 1.0, -(y(x_, z_ + 0.02) - y(x_, z_ - 0.02)) / 0.04])
     pose = lambda x_, z_: np.array([x_, y(x_, z_), z_])
     # l'oeil, la joue, la petite bouche etonnee, l'ouie
-    ms += oeil(pose(1.36, 0.20), nn(1.36, 0.20), 0.165) + [pastille(pose(1.06, -0.12), nn(1.06, -0.12), 0.20, "#F2A9B4", 0.0, 0.016)]
+    for q in (np.array([1, 1, 1]), np.array([1, -1, 1])): ms += oeil(pose(1.36, 0.20) * q, nn(1.36, 0.20) * q, 0.165) + [pastille(pose(1.06, -0.12) * q, nn(1.06, -0.12) * q, 0.20, "#F2A9B4", 0.0, 0.016)]
     ms += [La([(0.085, -0.05), (0.135, 0.0), (0.085, 0.05), (0.06, 0.0)], 0, 0, 0, 0, H("#6F7FA8"), 16).transform(T(2.20, 0.02, 0.0) @ Rz(-90)), Tu([pose(0.86, 0.42) + [0, 0.01, 0], pose(0.74, 0.18) + [0, 0.01, 0], pose(0.78, -0.10) + [0, 0.01, 0]], 0.022, 0, H("#7486B0"), 6, n=9)]
     ms += nageoire([pose(0.52, 0.10) + [0, 0.02, 0], pose(0.30, 0.42) + [0, 0.16, 0], pose(0.02, 0.44) + [0, 0.20, 0]], [pose(0.46, -0.16) + [0, 0.02, 0], pose(0.12, -0.10) + [0, 0.12, 0], pose(-0.04, 0.30) + [0, 0.19, 0]], (0, 1, 0), 0.035, "#9FB0D3", "#6E7FAE", 8, 6)
     for s in (1, -1): ms += nageoire([(-0.55, 0.0, s * 1.38), (-0.82, 0.03, s * 2.10), (-1.05, 0.06, s * 2.80), (-1.22, 0.08, s * 3.10)], [(-1.42, 0.0, s * 1.02), (-1.42, 0.03, s * 1.80), (-1.38, 0.06, s * 2.60), (-1.26, 0.08, s * 3.09)], (0, 1, 0), 0.100, "#8495BE", "#5F6FA0", 13, 7)
@@ -149,7 +149,7 @@ def regalec_geant():
         for q in np.linspace(0.2, 1, 6): P.append(P[0] + np.array([-np.sin(a) * L * q * 0.75 - 0.35 * q * q, 0.10 * np.sin(q * 3), np.cos(a) * L * q * 0.95]))
         ms += [Tu(P, [0.030, 0.012], 0, H("#D9455B"), 6, n=12), Sp(0.10, 0.03, 0.055, *P[-1], 0, H("#FF8A8F"), 10, 7, glow=0.8)]
     for s, L in ((1, 2.3), (-1, 2.0)): P = [np.array([5.55, -0.05, -0.38]) + np.array([-L * q, -0.05 * q, -0.55 * np.sin(q * 2.2) - 0.18 * s * q]) for q in np.linspace(0, 1, 7)]; ms += [Tu(P, [0.026, 0.014], 0, H("#D9455B"), 6, n=14), Sp(0.13, 0.03, 0.075, *P[-1], 0, H("#FF8A8F"), 10, 7, glow=0.8)]
-    ms += oeil((6.02, 0.165, 0.06), (0, 1, 0), 0.105)
+    ms += oeil((6.02, 0.165, 0.06), (0, 1, 0), 0.105) + oeil((6.02, -0.165, 0.06), (0, -1, 0), 0.105)
     rng = np.random.default_rng(3)
     for i in range(9, n - 8, 3): ms.append(pastille(np.array([x[i], e[i] * 0.99, cz[i] + w[i] * rng.uniform(-0.45, 0.30)]), np.array([0, 1.0, 0]), rng.uniform(0.028, 0.055), "#DDF6FF", 1.0, 0.012))
     return ms
@@ -160,7 +160,7 @@ GEANTS = {"requin_baleine": requin_baleine, "lune_geante": lune_geante, "regalec
 
 def fiche(nom):
     """Le meme, en petit, debout sur le flanc comme les autres poissons (tete vers +X, dos vers +Y)."""
-    ms = GEANTS[nom](); k, a = {"requin_baleine": (0.066, 0), "lune_geante": (0.082, -90), "regalec_geant": (0.050, -90)}[nom]; [m.transform(S(k) @ Rx(a)) for m in ms]
+    ms = GEANTS[nom](); k, a = {"requin_baleine": (0.066, 0), "lune_geante": (0.082, 90), "regalec_geant": (0.050, -90)}[nom]; [m.transform(S(k) @ Rx(a)) for m in ms]
     for m in ms: m.mat = "objet"
     return ms
 

@@ -4,8 +4,8 @@ extends Systeme
 ## La cabane reste là toute l'année ; sa lanterne brille quand quelqu'un y loge.
 
 const PLACE := [Vector2(9.4, 36.3), 270.0]          ## au bord de la crique, la porte vers la mer
-const DEMI := Vector2(1.62, 1.95)                   ## ce qu'elle occupe au sol, perron compris
-const PERRON := 0.45                                ## le perron déborde devant : le milieu de l'emprise n'est pas celui des murs
+const DEMI := Vector2(1.44, 1.72)                   ## ce qu'elle occupe au sol, perron compris
+const PERRON := 0.40                                ## le perron déborde devant : le milieu de l'emprise n'est pas celui des murs
 const PLAGE := Vector2(3.6, 37.4)                   ## là où la barque touche le sable
 const CAP := 92.0                                   ## son cap, une fois échouée : l'avant vers la plage
 const ROUTE := [Vector2(-16.0, 82.0), Vector2(2.0, 60.0), Vector2(-4.0, 37.6)]      ## d'où elle vient, et comment elle tourne
@@ -61,7 +61,7 @@ func build() -> void:
 	var p := Vector2(at[0], at[1])
 	var who := lodger()
 	main.batiments.put_cabin(p, at[2], maxi(Habitants.everyone().find(who), 0), DEMI, PERRON, who != "")
-	_door = p + _front(at[2]) * 3.35
+	_door = p + _front(at[2]) * 2.95
 	_act = main.inter.add(Interactable.make("cabane", Vector3(_door.x, main.data.height(_door.x, _door.y) + 0.8, _door.y) - Vector3(_front(at[2]).x, 0, _front(at[2]).y) * 0.8, 1.35, "La cabane des visiteurs", "tente", {}, -1))
 
 
@@ -77,7 +77,7 @@ func door() -> Vector2:
 
 func _fits(c: Vector2, r: float) -> bool:
 	var f := _front(r)
-	var step := c + f * 3.35
+	var step := c + f * 2.95
 	for q: Vector2 in [c - f * 1.3, c, c + f * 1.6, step, c + f.orthogonal() * 1.4, c - f.orthogonal() * 1.4]:
 		if not main.data.zone(q.x, q.y) in [IslandData.Zone.HERBE, IslandData.Zone.SABLE] or main.data.height(q.x, q.y) < 0.10 or main.data.slope(q.x, q.y) > 0.55:
 			return false
@@ -286,7 +286,11 @@ func _film() -> void:
 	main.hud.set_visible_hud(false)
 	main.cam.set_shot(Vector3(0.6, 2.9, 46.6), Vector3(4.9, 0.9, 36.9), 40.0)
 	Son.play("cloche", -10.0, 1.2)
-	await main._wait(TRAJET * 0.5 + 1.6)
-	main.cam.clear_shot()
+	var t0 := Time.get_ticks_msec()
+	while not _trip.is_empty() and Time.get_ticks_msec() - t0 < 25000:      # sur un téléphone lent, la barque met plus longtemps
+		await main.get_tree().process_frame
+	await main._wait(1.6)
 	main._busy = false
-	main._start_controls()
+	if main.mode == Main.Mode.CINEMATIQUE:
+		main.cam.clear_shot()
+		main._start_controls()

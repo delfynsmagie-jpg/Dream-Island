@@ -421,7 +421,7 @@ func put_cabin(c: Vector2, r_deg := 0.0, v := 0, half := Vector2.ONE, ahead := 0
 func light_cabin(on: bool) -> void:
 	if not cabin.is_empty():
 		cabin.lit = on
-		lights.put("cabane", cabin.node.global_transform * Vector3(0.86, 1.40, 1.70), Color("#ffd9a0"), 1.0 if on else 0.0, 4.2)
+		lights.put("cabane", cabin.node.global_transform * Vector3(0.76, 1.24, 1.50), Color("#ffd9a0"), 1.0 if on else 0.0, 4.2)
 
 
 func cabin_at() -> Vector2:

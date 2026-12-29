@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.22 (trois géants, cabane des visiteurs et leur bateau, audit de tout le jeu). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -198,6 +198,19 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Logo (0.21)**
 - Image donnée par le propriétaire le 29 décembre, gardée dans `tools/art/source/logo_proprietaire.png`. `tools/art/logo.py` enlève le noir autour, redresse le cadre, efface une tache, puis fabrique tout : icône Android (rond, carré arrondi ou autre forme selon le téléphone, et version d'une seule couleur), iPhone, page web, magasin, accueil, chargement, générique.
+
+**Cahier des charges du 29 décembre, étape 1 : l'audit (0.22)**
+
+- `tests/audit.gd` : `quoi=boutons` touche deux fois chaque bouton de chaque fenêtre (320), `quoi=actions` essaie chaque chose de chaque lieu (407 sur l'île, dans ses pièces et en ville), `quoi=duree` répète voyages, pièces et fenêtres en surveillant la mémoire.
+- Trouvé et corrigé : double achat du compagnon (vitre pendant l'ouverture et la fermeture des fenêtres, `Panneau._glaze`, et toucher en écho, `Bouton._echo`) ; objets impossibles à ramasser près d'un panneau (`Interactions.POSES`) ; retour d'Android devant la garde-robe ; animation du train sur un train déjà parti ; habitants d'une ancienne partie ; meubles gardés en mémoire (`Lots._untie`, 424 objets par tour des pièces, puis 6) ; lampe et registre cachés par un autre bouton (`Main._beside`).
+
+**Cabane des visiteurs (0.22)**
+
+- `visiteurs.gd` : la cabane (`bat_cabane.glb`), posée une fois pour toutes au plus près de `PLACE` et gardée dans `Jeu.monde.cabane` ; la barque suit une courbe du large à la plage en 15 secondes, le visiteur assis dedans, puis il marche jusqu'à la cabane. Une petite scène la montre si le joueur a les mains libres.
+
+**Les trois géants (0.22)**
+
+- Modèles : `tools/art/geants.py` (vraie taille, vus de dessus) ; matière `geant.gdshader`, dessinée après la mer. Règles dans `peche.gd` : `giant_now()` (une demi-heure sur sept, jamais plus de quatre en mer sans en voir, d'abord ceux que l'on n'a jamais vus, toujours un sur l'île terminée), trois essais, combat deux fois plus long.
 
 **Annonces des jeux (0.21)**
 
