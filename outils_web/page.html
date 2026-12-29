@@ -91,6 +91,15 @@ const pomme = /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.platfor
 const enIcone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
 let moteur = null;
 
+// --- le son ---------------------------------------------------------------------------------------------------------------------
+// Sur iPhone, une page se tait quand le téléphone est en mode Silencieux, sauf si elle annonce qu'elle est là pour jouer du son.
+// Et iOS coupe le son pendant un appel ou derrière une autre appli : il ne le rend qu'au prochain vrai toucher.
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { console.warn(e); }
+const sons = [];
+if (window.AudioContext) window.AudioContext = new Proxy(window.AudioContext, { construct(C, a) { const s = new C(...a); sons.push(s); return s; } });
+const rallume = () => { for (const s of sons) if (s.state !== 'running' && s.state !== 'closed') s.resume().catch(() => {}); };
+for (const n of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(n, rallume, { capture: true, passive: true });
+
 if (location.hostname === 'localhost' && new URLSearchParams(location.search).has('essai')) {
 	// pendant un essai sur cette machine, la page raconte tout au petit serveur (outils_web/serveur_essai.py)
 	for (const n of ['log', 'warn', 'error']) {
@@ -183,7 +192,7 @@ async function eveille() {
 	} catch { veille = null; }
 }
 const cachee = () => { try { window.ile.cachee?.(); } catch (e) { console.error(e); } };
-document.addEventListener('visibilitychange', () => { if (document.hidden) cachee(); else eveille(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) cachee(); else { eveille(); rallume(); } });
 window.addEventListener('pagehide', cachee);
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('contextmenu', (e) => e.preventDefault());

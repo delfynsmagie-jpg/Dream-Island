@@ -89,7 +89,7 @@ func _gui_input(e: InputEvent) -> void:
 
 func _echo(p: Vector2) -> bool:
 	## Le doigt a tremblé : il vient de toucher un autre bouton, juste ici, et celui-ci a pris sa place. Ce deuxième toucher n'est pas pour lui.
-	return _last[2] != get_instance_id() and Time.get_ticks_msec() - int(_last[0]) < 280 and Engine.get_process_frames() - int(_last[3]) < 40 and (get_global_transform() * p).distance_to(_last[1]) < 36.0
+	return _last[2] != get_instance_id() and Time.get_ticks_msec() - int(_last[0]) < 280 and Engine.get_process_frames() - int(_last[3]) < 18 and (get_global_transform() * p).distance_to(_last[1]) < 36.0
 
 
 func _press() -> void:

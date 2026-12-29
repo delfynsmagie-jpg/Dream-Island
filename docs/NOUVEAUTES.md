@@ -10,6 +10,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Pêcher depuis ton bateau** : lâche la manette, et « Pêcher » apparaît. Le jeu te le dit maintenant.
 - Dans une pièce, une lampe que l'autre bouton cachait a maintenant le sien.
 - Corrigé : en touchant deux fois très vite « L'adopter », on adoptait deux compagnons et on payait deux fois. Un objet posé juste à côté d'un panneau ne pouvait pas se ramasser. Le bouton retour d'Android ne faisait rien devant la garde-robe et chez le coiffeur. Le jeu gardait en mémoire les meubles des endroits que l'on avait quittés.
+- **iPhone : la musique et les sons marchent enfin.** La version iPhone restait muette pour tout le monde. On l'entend maintenant, même quand le téléphone est en mode Silencieux.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.21
