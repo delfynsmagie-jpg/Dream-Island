@@ -12,6 +12,16 @@ const FAR := 17.0
 const AU_BORD := 1.4                ## sur un quai ou un ponton, on pêche à moins de cette distance du bord
 const LENGTH := [0.55, 0.75, 1.0, 1.3, 1.7, 2.2]
 
+## Les géants des eaux sombres : modèle, longueur, balancement, ondes le long du corps, salut des nageoires, profondeur de nage.
+const GEANTS := {
+	"p_requin_baleine": ["requin_baleine", 9.4, 0.42, 4.2, 0.0, -0.66],
+	"p_lune_geante": ["lune_geante", 4.3, 0.05, 1.0, 0.62, -0.42],
+	"p_regalec_geant": ["regalec_geant", 12.8, 0.90, 9.5, 0.0, -0.30],
+}
+const RARE := 7                      ## il en passe un une demi-heure sur sept…
+const PATIENCE := 4                  ## … et jamais plus de quatre demi-heures en mer sans en voir un
+const VISITE := 170.0                ## secondes qu'il reste près du bateau
+
 enum Etape { RIEN, LANCE, ATTENTE, TOUCHE, REMONTE, FIN }
 
 var water: Eaux:                     ## l'inventaire des eaux, dressé sur un autre cœur ; on ne l'attend que si on le demande trop tôt
@@ -49,6 +59,9 @@ var _over := 0.0
 var _rng := RandomNumberGenerator.new()
 var _shake := 0.0
 var _shader: Shader = preload("res://shaders/ombre_poisson.gdshader")
+var _deep := 0.0                     ## secondes passées dans les eaux sombres, ce tour-ci
+var _deep_turn := -1
+var _met := -1                       ## tour où un géant est déjà venu
 
 
 func _setup() -> void:
@@ -182,13 +195,12 @@ func tick(delta: float) -> void:
 	_t += delta
 	if main.inside or Nuages.here():         # au bord d'un nuage, il n'y a que du vide
 		return
-	if water.afloat != main.player.floats():
-		water.afloat = main.player.floats()
-		clear()                              # d'autres poissons, là-bas
+	water.afloat = main.player.floats()      # on monte à bord, on en descend : les poissons d'à côté restent là, ceux du large viennent plus loin
 	_spawn -= delta
 	if _spawn <= 0.0:
 		_spawn = 0.8
 		_populate()
+		_look_for_giant(0.8)
 		_offer()
 
 
@@ -206,7 +218,7 @@ func _populate() -> void:
 	var p := main.player.pos2()
 	for k in range(_shadows.size() - 1, -1, -1):
 		var s: Dictionary = _shadows[k]
-		if s != fish and s != _lure and (s.p.distance_to(p) > FAR + 7.0 or s.k <= 0.0 and s.gone):
+		if s != fish and s != _lure and (s.p.distance_to(p) > (FAR + 7.0 if not s.has("geant") else 48.0) or s.k <= 0.0 and s.gone):
 			s.node.queue_free()
 			_shadows.remove_at(k)
 	if _shadows.size() >= SHADOWS or not Jeu.open("peche"):
@@ -254,8 +266,145 @@ func _add(id: String, kind: String, p: Vector2) -> Dictionary:
 	return s
 
 
+# --- les géants des eaux sombres ---
+
+static func sighted() -> Array:
+	## Ceux que l'on a déjà vus passer.
+	return Navigation.store().get_or_add("geants", [])
+
+
+static func giant_now() -> String:
+	## Celui qui passe pendant cette demi-heure, « » s'il n'y en a pas. D'abord ceux que l'on n'a jamais vus.
+	var l: Array = GEANTS.keys()
+	if Jeu.state.get("vitrine", false):
+		return l[posmod(Clock.tour, l.size())]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d|%d|geant" % [int(Jeu.monde.graine), Clock.tour])
+	if rng.randi_range(1, RARE) > 1 and int(Navigation.store().get("sans", 0)) < PATIENCE:
+		return ""
+	var new := l.filter(func(id: String) -> bool: return not id in sighted())
+	var from := new if not new.is_empty() else l
+	return from[rng.randi_range(0, from.size() - 1)]
+
+
+func giant() -> Dictionary:
+	## Le géant qui nage ici en ce moment.
+	for s: Dictionary in _shadows:
+		if s.has("geant") and not s.gone:
+			return s
+	return {}
+
+
+func _dark(p: Vector2, r := 0.0) -> bool:
+	## Assez de fond pour un géant, ici et tout autour.
+	for k in (1 if r <= 0.0 else 7):
+		var q := p if k == 0 else p + Vector2.from_angle(k * TAU / 6.0) * r
+		if not water.high_sea(q) or water.depth(q) < 2.4 or Large.islet_at(q, 5.0) != "":
+			return false
+	return true
+
+
+func _look_for_giant(delta: float) -> void:
+	var pl := main.player
+	if not main.player.floats() or main.data.id() != "" or step != Etape.RIEN or not Jeu.open("peche") or not _dark(pl.pos2()):
+		return
+	if _deep_turn != Clock.tour:
+		_deep_turn = Clock.tour
+		_deep = 0.0
+	_deep += delta
+	if _met == Clock.tour or not giant().is_empty():
+		return
+	var who := giant_now()
+	var st := Navigation.store()
+	if who == "":
+		if _deep > 60.0 and int(st.get("compte", -1)) != Clock.tour:
+			st["compte"] = Clock.tour            # une demi-heure en mer sans en voir : la suivante a plus de chances
+			st["sans"] = int(st.get("sans", 0)) + 1
+		return
+	if _deep < (4.0 if Jeu.state.get("vitrine", false) else 14.0):
+		return
+	for n in 30:
+		var d := pl.dir.rotated(_rng.randf_range(-1.0, 1.0))
+		var q := pl.pos2() + d * _rng.randf_range(12.0, 17.0)
+		if _dark(q, 5.0):
+			_met = Clock.tour
+			st["sans"] = 0
+			_add_giant(who, q)
+			return
+
+
+func _add_giant(id: String, p: Vector2) -> Dictionary:
+	## Il monte du fond, un peu plus loin, et vient tourner lentement autour du bateau.
+	var g: Array = GEANTS[id]
+	var node := MeshInstance3D.new()
+	node.name = "Geant"
+	node.mesh = Modeles.mesh("geants", g[0])
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/geant.gdshader")
+	m.render_priority = 3
+	for k: Array in [["force", 0.0], ["longueur", g[1]], ["ondule", g[2]], ["ondes", g[3]], ["battement", g[4]], ["graine", _rng.randf() * 9.0]]:
+		m.set_shader_parameter(k[0], k[1])
+	node.material_override = m
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.extra_cull_margin = 2.0
+	node.lod_bias = 3.0
+	main.world.add_child(node)
+	var d := (main.player.pos2() - p).normalized().rotated(0.55 if _rng.randf() < 0.5 else -0.55)
+	var s := {"node": node, "mat": m, "id": id, "kind": "large", "geant": float(g[1]), "y": float(g[5]), "p": p, "dir": d, "to": p + d * 9.0, "k": 0.0, "t": VISITE, "gone": false, "vite": 0.0, "essais": 3}
+	_shadows.append(s)
+	_welcome_giant.call_deferred(id)
+	return s
+
+
+func _welcome_giant(id: String) -> void:
+	var first := not id in sighted()
+	Son.play("tortue", -4.0, 0.62)
+	Settings.vibrate(60)
+	if first:
+		sighted().append(id)
+		Jeu.stat("geants")
+		var it: Dictionary = Db.items[id]
+		main.news.push("Un géant sous ton bateau !", Db.icon(id), [[null, "%s %s passe juste sous l'eau. Il n'en vient presque jamais." % ["Une" if it.genre == "f" else "Un", String(it.nom).to_lower()]], [Style.icon("canne"), "Tu peux tenter ta chance : arrête-toi et lance ta ligne près de lui"]], Color.WHITE, 6.5)
+	else:
+		main.hud.toast("Une ombre immense passe sous l'eau…", Db.icon(id))
+
+
+func _cruise(s: Dictionary, delta: float) -> void:
+	## Un géant ne se presse pas : il tourne large, sans jamais quitter les eaux sombres.
+	var half: float = s.geant * 0.5
+	if s == fish and step == Etape.REMONTE:
+		var back := (main.player.pos2() - spot).normalized().rotated(sin(_t * 2.6) * 0.45 * (0.35 + _pull))
+		s.dir = s.dir.slerp(back, 1.0 - exp(-delta * 5.0)) if absf(s.dir.angle_to(back)) < 3.0 else s.dir.rotated(0.3)
+		s.p = spot - s.dir * half * 0.92
+	else:
+		s.t -= delta
+		if s.t <= 0.0 and s != _lure and s != fish:
+			s.gone = true
+		if s != _lure and (s.p.distance_to(s.to) < 3.0 or not _dark(s.p + s.dir * 4.0)):
+			var c := main.player.pos2()
+			for n in 14:
+				var q: Vector2 = c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(6.0, 13.0)
+				if _dark(q, 3.0) and q.distance_to(s.p) > 6.0 and (n > 9 or absf(s.dir.angle_to(q - s.p)) < 1.5):
+					s.to = q
+					break
+		var d: Vector2 = s.to - s.p
+		if d.length() > 0.2:
+			s.dir = s.dir.rotated(clampf(s.dir.angle_to(d), -1.0, 1.0) * delta * (0.62 if s != _lure else 1.7))
+		var want := (2.6 if s.gone else 1.15) if s != _lure else clampf(d.length() * 0.9, 0.0, 2.6)
+		s.vite = move_toward(float(s.vite), want, delta * 1.6)
+		s.p += s.dir * float(s.vite) * delta
+	var node: MeshInstance3D = s.node
+	var up := smoothstep(0.0, 1.0, float(s.k))
+	node.position = Vector3(s.p.x, lerpf(-3.4, float(s.y), up) + sin(_t * 0.55) * 0.06, s.p.y)
+	node.rotation = Vector3(sin(_t * 0.4) * 0.05, atan2(-s.dir.y, s.dir.x), (1.0 - up) * 0.35 * (-1.0 if s.gone else 1.0))
+	s.mat.set_shader_parameter("force", up)
+
+
 func _swim(s: Dictionary, delta: float) -> void:
-	s.k = move_toward(float(s.k), 0.0 if s.gone else 1.0, delta * (1.4 if s.gone else 0.7))
+	s.k = move_toward(float(s.k), 0.0 if s.gone else 1.0, delta * ((1.4 if s.gone else 0.7) if not s.has("geant") else 0.36))
+	if s.has("geant"):
+		_cruise(s, delta)
+		return
 	var d: Vector2 = s.to - s.p
 	if s == fish and step == Etape.REMONTE:
 		s.p = spot
@@ -268,7 +417,7 @@ func _swim(s: Dictionary, delta: float) -> void:
 			s.vite = _rng.randf_range(0.28, 0.65)
 			for n in 6:
 				var q: Vector2 = s.p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.8, 3.0)
-				if water.kind(q) == s.kind and water.depth(q) > 0.24 and water.kind(s.p.lerp(q, 0.5)) == s.kind:
+				if _same_water(q, s.kind) and water.depth(q) > 0.24 and _same_water(s.p.lerp(q, 0.5), s.kind):
 					s.to = q
 					break
 	else:
@@ -278,6 +427,12 @@ func _swim(s: Dictionary, delta: float) -> void:
 	node.position = Vector3(s.p.x, water.level(s.p) + (0.075 if s.kind in ["mer", "large"] else 0.03), s.p.y)
 	node.rotation.y = atan2(-s.dir.y, s.dir.x)
 	s.mat.set_shader_parameter("force", s.k)
+
+
+func _same_water(p: Vector2, kind: String) -> bool:
+	## La mer et le large, c'est la même eau : seuls les poissons changent.
+	var k := water.kind(p)
+	return k == kind or k in ["mer", "large"] and kind in ["mer", "large"]
 
 
 func _offer() -> void:
@@ -437,9 +592,12 @@ func _attract() -> void:
 	## Une ombre remarque le bouchon ; s'il n'y en a pas, il en vient une.
 	var best := 5.0
 	for s: Dictionary in _shadows:
-		if not s.gone and s.p.distance_to(spot) < best and s.kind == water.kind(spot):
+		if not s.gone and s.p.distance_to(spot) < best and _same_water(spot, s.kind):
 			best = s.p.distance_to(spot)
 			_lure = s
+	var big := giant()
+	if not big.is_empty() and lucky == "" and big.p.distance_to(spot) < 11.0:
+		_lure = big                      # il a vu le bouchon. Tout le monde s'écarte
 	if lucky != "" or _lure.is_empty():
 		var kind := water.kind(spot)
 		var id := lucky if lucky != "" else pick(_rng, pool(kind, Saison.of(), Clock.hour, Saison.weather()))
@@ -454,12 +612,15 @@ func _attract() -> void:
 		_lure = _add(id, kind, from)
 	_nibbles = _rng.randi_range(0, 3)
 	_wait = _rng.randf_range(0.6, 1.8)
-	_lure.vite = 0.62
+	if not _lure.has("geant"):
+		_lure.vite = 0.62
 	_approach(0.42)
 
 
 func _approach(gap: float) -> void:
 	var d: Vector2 = (_lure.p - spot)
+	if _lure.has("geant"):
+		gap += float(_lure.geant) * 0.46       # c'est sa bouche qui vient au bouchon, pas son milieu
 	_lure.to = spot + (d.normalized() if d.length() > 0.05 else Vector2.RIGHT) * gap
 
 
@@ -470,7 +631,7 @@ func press(on: bool) -> void:
 		return
 	match step:
 		Etape.ATTENTE:
-			if _bob.visible and not _lure.is_empty() and _lure.p.distance_to(spot) < 1.2:
+			if _bob.visible and not _lure.is_empty() and _lure.p.distance_to(spot) < 1.2 + float(_lure.get("geant", 0.0)) * 0.5:
 				_flee("Trop tôt ! Attends que le bouchon plonge.")
 		Etape.TOUCHE:
 			_hook()
@@ -490,13 +651,14 @@ func _step(delta: float) -> void:
 					_attract()
 				return
 			_wait -= delta
-			if _wait <= 0.0 and _lure.p.distance_to(spot) < 0.75:
+			if _wait <= 0.0 and _lure.p.distance_to(spot) < 0.75 + float(_lure.get("geant", 0.0)) * 0.5:
 				if _nibbles > 0:
 					# le poisson goûte : petite secousse, ce n'est pas encore la bonne
 					_nibbles -= 1
 					_wait = _rng.randf_range(0.7, 1.6)
 					_shake = 1.0
-					_lure.p += (spot - _lure.p) * 0.35
+					if not _lure.has("geant"):
+						_lure.p += (spot - _lure.p) * 0.35
 					_approach(0.42)
 					Son.play("tic", -8.0, 0.8)
 					main.fx.burst("eau", _bob.global_position, 2)
@@ -505,8 +667,11 @@ func _step(delta: float) -> void:
 					fish = _lure
 					var r := int(Db.items[fish.id].rarete)
 					_bite = [1.35, 1.15, 0.95, 0.85][r] + (0.5 if Effets.on("patience") else 0.0) + (1.6 if Settings.get_v("easy") else 0.0)
-					fish.p = spot
-					fish.to = spot
+					if fish.has("geant"):
+						_bite += 0.7                # si rare : on lui laisse le temps
+					else:
+						fish.p = spot
+						fish.to = spot
 					Son.play("plouf", -2.0)
 					Settings.vibrate(70)
 					main.fx.burst("eau", _bob.global_position, 14)
@@ -557,8 +722,9 @@ func _reel(delta: float) -> void:
 			main.fx.burst("eau", _bob.global_position, 6)
 			Settings.vibrate(25)
 	var pulling := _pull > 0.0 and not easy
+	var slow := 0.52 if fish.has("geant") else 1.0      # un géant, ça se mérite
 	if held or easy:
-		progress += delta * (0.40 - 0.13 * big - 0.03 * r) * (0.40 if pulling else 1.0)
+		progress += delta * (0.40 - 0.13 * big - 0.03 * r) * (0.40 if pulling else 1.0) * slow
 		tension += delta * ((0.34 + 0.06 * r + 0.06 * big) * (2.1 if pulling else 1.0) if not easy else 0.0)
 		_reel_snd -= delta
 		if _reel_snd <= 0.0:
@@ -602,7 +768,12 @@ func _reel(delta: float) -> void:
 func _flee(text: String) -> void:
 	step = Etape.FIN
 	var s := fish if not fish.is_empty() else _lure
-	if not s.is_empty():
+	if s.has("geant") and int(s.essais) > 1:
+		s.essais = int(s.essais) - 1      # si rare que l'on a droit à trois essais
+		s.to = s.p + s.dir.rotated(PI * 0.6) * 8.0
+		s.t = maxf(float(s.t), 60.0)
+		text = "Trop fort ! Mais il tourne encore autour de toi."
+	elif not s.is_empty():
 		s.gone = true
 		s.to = s.p + (s.p - main.player.pos2()).normalized() * 3.0
 	Son.play("rate", -6.0)
@@ -630,7 +801,11 @@ func _catch() -> void:
 	Jeu.stat("poissons")
 	if fish.get("kind", "") == "large":
 		Jeu.stat("peche_large")
-	Jeu.gain(3 + int(Db.items[id].rarete) * 4 + (10 if first else 0))
+	if fish.has("geant"):
+		Jeu.stat("geants_peches")
+		if not id in sighted():
+			sighted().append(id)
+	Jeu.gain(3 + int(Db.items[id].rarete) * 4 + (10 if first else 0) + (40 if fish.has("geant") else 0))
 	await main.celebrate(id, "%s cm" % _cm(cm), first, not first and cm > old)
 	Jeu.add_item(id, 1, true)
 	_end(id)

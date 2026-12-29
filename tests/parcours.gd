@@ -1854,9 +1854,23 @@ func e_villageois() -> void:
 	Residents.store().prochain = Clock.today()
 	await wait(func(): return Residents.visitor() != "", 8.0)
 	var who := Residents.visitor()
-	if not await check("un visiteur plante sa tente (%s)" % who, who != "" and main.folk.all.has(who)):
+	if not await check("un visiteur debarque (%s)" % who, who != "" and main.folk.all.has(who)):
 		return
 	var v: Voisin = main.folk.all[who]
+	var hut := main.batiments.cabin_at()
+	var wet := range(24).any(func(k: int) -> bool:
+		var q := hut + Vector2.from_angle(TAU * k / 24.0) * 7.0
+		return main.data.height(q.x, q.y) < -0.1)
+	await check("la cabane des visiteurs est au bord de l'eau %s" % hut, hut != Vector2.INF and wet)
+	await check("on y va a pied", main.walk.path_length(main.player.pos2(), main.welcome.door()) > 0.0)
+	if await check("il arrive en barque, assis dedans", not main.welcome._trip.is_empty() and main.welcome._trip.aller and v.global_position.distance_to(main.welcome.boat.global_position) < 1.5):
+		await wait(func(): return main.welcome._trip.is_empty() or main.welcome._trip.t > 0.72, 20.0)
+		await shot("visiteur_barque")
+		await check("la barque touche le sable, il descend", await wait(func(): return main.welcome._trip.is_empty(), 20.0) and v.is_processing() and main.walk.ground_ok(v.pos2().x, v.pos2().y) and main.welcome.boat.global_position.distance_to(Vector3(Visiteurs.PLAGE.x, 0, Visiteurs.PLAGE.y)) < 0.3)
+		await pause(0.8)
+		await shot("visiteur_debarque")
+		await check("puis il marche jusqu'a la cabane", await wait(func(): return v.pos2().distance_to(main.welcome.door()) < 1.2, 30.0))
+	await wait(playing, 12.0)
 	v.force_near(v.tent, Vector2(0.2, 1.0))
 	v._timer = 90.0
 	await go_near(v.tent + Vector2(0.4, 1.4), 1.0, 90.0)
@@ -6554,6 +6568,42 @@ func steady() -> void:
 		await get_tree().process_frame
 
 
+func _giants_pass() -> void:
+	## Les trois géants : on les fait venir l'un après l'autre, on les regarde, et l'on en pêche un.
+	var f := main.fishing
+	Settings.set_v("easy", true)
+	for id: String in Peche.GEANTS:
+		var s := f._add_giant(id, main.player.pos2() + main.player.dir * 11.0)
+		await check("%s monte du fond" % id, await wait(func(): return float(s.k) >= 1.0, 6.0) and f.giant() == s and s.node.position.y > -0.9)
+		await check("%s est tout pres, et bien visible" % id, await wait(func(): return s.p.distance_to(main.player.pos2()) < 9.0, 20.0) and float(s.mat.get_shader_parameter("force")) > 0.95 and id in Peche.sighted())
+		await wait(func(): return main.news.get_child_count() == 0 or true, 0.1)
+		await pause(1.5)
+		await shot("mer_geant_" + id.trim_prefix("p_"))
+		if id == "p_requin_baleine":
+			await wait(func(): return main.current != null and main.current.kind == "eau_peche", 5.0)
+			await steady()
+			await act()
+			await check("la ligne tombe pres de lui, il s'approche", await wait(func(): return f.step == Peche.Etape.ATTENTE and f._lure == s, 8.0))
+			await check("il mord", await wait(func(): return f.step in [Peche.Etape.TOUCHE, Peche.Etape.REMONTE], 30.0))
+			await shot("mer_geant_mord")
+			var mid := get_viewport().get_visible_rect().size * 0.5
+			touch(mid, true)
+			await pause(0.2)
+			touch(mid, false)
+			await wait(func(): return f.step == Peche.Etape.REMONTE, 2.0)
+			await pause(3.0)
+			await shot("mer_geant_combat")
+			await check("on le remonte", await wait(func(): return Jeu.count(id) == 1 or main.mode == Main.Mode.CINEMATIQUE and f.step == Peche.Etape.FIN, 60.0))
+			await pause(1.2)
+			await shot("mer_geant_prise")
+			await wait(playing, 20.0)
+			await check("il est dans le sac et au carnet", Jeu.count(id) == 1 and int(Jeu.state.stats.get("geants_peches", 0)) == 1)
+		else:
+			s.gone = true
+			await check("%s replonge" % id, await wait(func(): return not is_instance_valid(s.node), 12.0))
+	Settings.set_v("easy", false)
+
+
 func _float_at(p: Vector2, face: Vector2) -> void:
 	## Porte le bateau ailleurs en mer, sans faire tout le trajet.
 	main.player.global_position = Vector3(p.x, 0.0, p.y)
@@ -6646,15 +6696,19 @@ func e_mer() -> void:
 	main.panel.show_tab("carnet")
 	await pause(0.4)
 	await shot("mer_carnet_vide")
-	await check("le carnet montre cinq ilots et huit poissons a trouver", main.panel.entries("carnet").size() == 13)
+	await check("le carnet montre cinq ilots, huit poissons et trois geants a trouver", main.panel.entries("carnet").size() == 16)
 	main.panel.close()
 	await wait(playing, 5.0)
 	# prendre la mer
 	main.player.teleport(pier + Vector2(-0.2, 9.2), Vector2(-1, 0.3))
 	await check("« Prendre la mer »", await wait(func(): return main.current == S._boat_i and S._boat_i.label == "Prendre la mer", 5.0))
+	await wait(func(): return main.fishing._shadows.filter(func(q: Dictionary) -> bool: return not q.gone).size() >= 4, 12.0)
+	var around: Array = main.fishing._shadows.filter(func(q: Dictionary) -> bool: return not q.gone and q.p.distance_to(main.player.pos2()) < 14.0).map(func(q: Dictionary) -> int: return q.node.get_instance_id())
 	await steady()
 	await act()
 	await check("a bord", await wait(func(): return main.player.floats() and playing(), 8.0))
+	await pause(0.5)
+	await check("les poissons d'a cote sont restes (%d)" % around.size(), around.size() > 0 and around.all(func(n: int) -> bool: return is_instance_id_valid(n)))
 	await pause(1.2)
 	await shot("mer_a_bord")
 	await check("le bouton du velo laisse la place", not main.hud._ride.visible)
@@ -6679,6 +6733,7 @@ func e_mer() -> void:
 	await check("arrete au large : « Pecher »", await wait(func(): return main.current != null and main.current.kind == "eau_peche", 5.0) and Navigation.offshore(main.walk, main.player.pos2()))
 	await wait(func(): return main.fishing._shadows.any(func(s: Dictionary) -> bool: return s.kind == "large"), 6.0)
 	await check("d'autres ombres nagent ici", main.fishing._shadows.any(func(s: Dictionary) -> bool: return s.kind == "large" and "large" in Db.items[s.id].eaux))
+	await _giants_pass()
 	main.fishing.lucky = "p_manta"
 	await steady()
 	await act()

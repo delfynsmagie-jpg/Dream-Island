@@ -1,6 +1,7 @@
 class_name Residents
 extends Systeme
-## Les villageois : chaque mercredi et chaque samedi, un visiteur différent plante sa tente. On lui parle, on lui rend un petit service,
+## Les villageois : chaque mercredi et chaque samedi, un visiteur différent arrive en bateau et loge à la cabane, au bord de l'eau
+## (voir Visiteurs). On lui parle, on lui rend un petit service,
 ## et on peut lui proposer de rester. Cinq maisons au plus ; pour accueillir quelqu'un d'autre, il faut une place libre.
 
 const MAX := 5
@@ -137,25 +138,25 @@ func _arrive(who: String, moving := false) -> void:
 	if moving:
 		Jeu.state.habitants[who]["invite"] = true
 	var n := main.folk._spawn(who)
-	n.force_near(n.tent, Vector2(0.2, 1.0))
+	main.welcome.arrive(who, n)
 	Son.play("depart", -8.0)
 	if moving:
-		main.news.push("%s débarque avec ses valises !" % Db.habitants[who].nom, CourrierPanel.face(who), [[null, "Il ne manque que sa maison. Aubin a les plans, à la mairie."], [null, "En attendant, une tente est plantée à l'est du camp d'Aubin."]], Color.WHITE, 5.0)
+		main.news.push("%s débarque avec ses valises !" % Db.habitants[who].nom, CourrierPanel.face(who), [[null, "Il ne manque que sa maison. Aubin a les plans, à la mairie."], [null, "En attendant, la cabane des visiteurs, au bord de l'eau, lui va très bien."]], Color.WHITE, 5.0)
 		main.save()
 		return
-	main.news.push("Un visiteur sur l'île !", CourrierPanel.face(who), [[null, "%s a planté sa tente à l'est du camp d'Aubin." % ("%s, %s," % [Db.habitants[who].nom, String(Db.habitants[who].espece).to_lower()] if Jeu.flag("rencontre_" + who) else "Quelqu'un")], [null, "Va lui parler : il pourrait rester…"]], Color.WHITE, 5.0)
+	main.news.push("Un visiteur sur l'île !", CourrierPanel.face(who), [[null, "%s arrive en bateau. Il y a de la lumière à la cabane, au bord de l'eau." % ("%s, %s," % [Db.habitants[who].nom, String(Db.habitants[who].espece).to_lower()] if Jeu.flag("rencontre_" + who) else "Quelqu'un")], [null, "Va lui parler : il pourrait rester…"]], Color.WHITE, 5.0)
 	main.save()
 
 
 func _go(who: String) -> void:
-	## La visite est finie : la tente se replie, une lettre reste.
+	## La visite est finie : la barque repart, une lettre reste.
 	var name_: String = Db.habitants[who].nom
 	var met := Jeu.flag("rencontre_" + who)
-	main.folk._remove(who)
-	main.folk._tents.erase(who)
+	var v := main.folk.let_go(who)
 	Jeu.state.habitants.erase(who)
 	Missions.forget(who)
 	store().qui = ""
+	main.welcome.leave(v)
 	if met:
 		Courrier.deliver(who, "Merci pour la visite", Courrier.fill("{nom},\n\nMa route continue, mais ton île m'a plu. Si une place se libère un jour, je repasserai par là.\n\n%s" % name_))
 	main.hud.toast("%s a repris la mer" % (name_ if met else "Le visiteur"), Style.icon("ancre"))

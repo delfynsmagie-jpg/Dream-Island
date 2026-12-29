@@ -106,6 +106,9 @@ func world_ready() -> void:
 
 func _guest_tent(who: String) -> void:
 	## La tente est exactement là où l'hôte la voit.
+	if Residents.is_one(who) and state(who) == "tente":
+		_tents[who] = main.welcome.door()
+		return
 	var t: Array = book()[who].get("place", [])
 	if state(who) != "tente" or t.size() != 3 or who == "aubin":
 		return
@@ -262,6 +265,17 @@ func _remove(who: String) -> void:
 	main.batiments.remove_tent(who)
 
 
+func let_go(who: String) -> Voisin:
+	## Il s'en va, mais on le voit encore partir : rend son personnage, que plus personne ne dirige.
+	var v: Voisin = all[who]
+	v._leave_seat()
+	v.step_off()
+	main.inter.remove(v.inter)
+	all.erase(who)
+	_tents.erase(who)
+	return v
+
+
 func _spawn(who: String) -> Voisin:
 	var v := Voisin.new()
 	v.chief = self
@@ -287,6 +301,9 @@ func _spawn(who: String) -> Voisin:
 
 
 func _tent(who: String, k: int) -> void:
+	if Residents.is_one(who):
+		_tents[who] = main.welcome.door()    # le visiteur loge à la cabane, au bord de l'eau
+		return
 	var t: Array = TENTS[k]
 	var c := _free_tent(t[0], t[1])
 	main.batiments.put_tent(who, c, t[1], everyone().find(who))
@@ -501,14 +518,14 @@ func room_left() -> void:
 		a.inter.enabled = true
 		a.gone = false
 		a.place_for_hour()
-	for v in guests:
-		_take_back(v)
+	for k in guests.size():
+		if is_instance_valid(guests[k]):      # une autre partie s'ouvre : ceux de l'ancienne sont déjà partis
+			_take_back(guests[k])
 	guests.clear()
 	if _stale:
 		recast.call_deferred()
-	if inside_who == null:
-		return
-	_take_back(inside_who)
+	if is_instance_valid(inside_who):
+		_take_back(inside_who)
 	inside_who = null
 
 

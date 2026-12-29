@@ -10,10 +10,10 @@ const STEPS := [
 	[15, 500, "telescope", "Quinze pièces ! Une famille de mouettes est venue visiter. Elles ont tout regardé de travers."],
 	[30, 800, "terrarium", "Trente pièces ! Je commence à manquer d'étiquettes. Quel délicieux problème."],
 	[50, 1200, "tableau_ciel", "Cinquante pièces ! J'ai dû m'asseoir. Puis me relever, parce que j'étais assis sur un trilobite."],
-	[91, 3000, "aquarium", "Tout. Il ne manque plus rien. J'ai éteint les lumières et je suis resté là, à écouter. Merci."],
+	[94, 3000, "aquarium", "Tout. Il ne manque plus rien. J'ai éteint les lumières et je suis resté là, à écouter. Merci."],
 ]
 ## pièces exposées pour gagner le trophée de bronze, d'argent et d'or de chaque salle
-const TROPHIES := {"poisson": [8, 18, 39], "insecte": [6, 18, 40], "fossile": [4, 8, 12]}
+const TROPHIES := {"poisson": [8, 18, 42], "insecte": [6, 18, 40], "fossile": [4, 8, 12]}
 const PER_CASE := 10
 const METALS := ["bronze", "argent", "or"]
 const WATER := Rect2(-1.38, 0.92, 2.76, 1.16)      ## espace de nage dans le grand aquarium

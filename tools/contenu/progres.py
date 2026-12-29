@@ -23,7 +23,7 @@ s("lettre_1", "Une jolie plume", "Envoyer 10 lettres.", "lettre", "stat:lettres"
 s("poisson_1", "Ça mord !", "Pêcher 10 poissons.", "poisson", "stat:poissons", 10, 120)
 s("poisson_2", "Vieux loup de mer", "Pêcher 100 poissons.", "poisson", "stat:poissons", 100, 600, "Vieux loup de mer")
 s("espece_p1", "Carnet d'écailles", "Découvrir 15 espèces de poissons.", "poisson", "calc:poissons", 15, 300)
-s("espece_p2", "Amitié aquatique", "Découvrir toutes les espèces de poissons.", "poisson", "calc:poissons", 39, 1500, "Maître des eaux")
+s("espece_p2", "Amitié aquatique", "Découvrir toutes les espèces de poissons.", "poisson", "calc:poissons", 42, 1500, "Maître des eaux")
 s("insecte_1", "Pas de velours", "Attraper 10 insectes.", "filet", "stat:insectes", 10, 120)
 s("insecte_2", "Ailes dans le vent", "Attraper 100 insectes.", "filet", "stat:insectes", 100, 600, "Ami des papillons")
 s("espece_i1", "Six pattes, douze amis", "Découvrir 12 espèces d'insectes.", "insecte", "calc:insectes", 12, 300)

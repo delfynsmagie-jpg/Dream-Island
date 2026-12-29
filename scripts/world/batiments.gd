@@ -396,6 +396,38 @@ func put_tent(who: String, c: Vector2, r_deg: float, v := 0) -> void:
 	tents[who] = r
 
 
+var cabin := {}                      ## la cabane des visiteurs, au bord de l'eau (voir Visiteurs)
+
+
+func put_cabin(c: Vector2, r_deg := 0.0, v := 0, half := Vector2.ONE, ahead := 0.0, lit := false) -> void:
+	## Pose la cabane des visiteurs ; Vector2.INF la retire.
+	_drop(cabin)
+	cabin = {}
+	if c == Vector2.INF:
+		return
+	var yaw := deg_to_rad(r_deg)
+	var root := Node3D.new()
+	root.name = "CabaneVisiteurs"
+	root.position = world.ground_pos(c.x, c.y)
+	root.rotation.y = yaw
+	add_child(root)
+	var mat := Modeles.tinted_building("cabane", v)
+	_mesh(root, "bat_cabane", "cabane", mat)
+	var m := c + Vector2(sin(yaw), cos(yaw)) * ahead
+	cabin = {"node": root, "b": "cabane", "at": root.position, "yaw": yaw, "mat": mat, "shapes": [walk.add_box(m.x, m.y, half.x, half.y, yaw)], "acts": [], "floors": [], "lights": ["cabane"], "work": 0.0, "place": [c.x, c.y, r_deg]}
+	light_cabin(lit)
+
+
+func light_cabin(on: bool) -> void:
+	if not cabin.is_empty():
+		cabin.lit = on
+		lights.put("cabane", cabin.node.global_transform * Vector3(0.86, 1.40, 1.70), Color("#ffd9a0"), 1.0 if on else 0.0, 4.2)
+
+
+func cabin_at() -> Vector2:
+	return Vector2(cabin.at.x, cabin.at.z) if not cabin.is_empty() else Vector2.INF
+
+
 func remove_tent(who: String) -> void:
 	_drop(tents.get(who, {}))
 	tents.erase(who)

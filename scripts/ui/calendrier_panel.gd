@@ -106,7 +106,7 @@ static func events(n: int) -> Array:
 		var told := "\n\nDéjà réussie une fois !" if Jeu.state.calendrier.get("reussies", {}).has(e.id) and Fetes.of(n).get("id", "") == e.id else ""
 		out.append([Style.icon(Evenements.ICONS.get(e.icone, e.icone)), e.nom, Color(e.couleur), Fiche.hours(Evenements.hours(e)), String(e.desc) + told])
 	if Clock.weekday(n) in Residents.ARRIVEES and not Jeu.creative():
-		out.append([Style.icon("tente"), "Un visiteur arrive", Color("#f0955a"), "Dans la journée", "Quelqu'un de nouveau plante sa tente, à l'est du camp d'Aubin."])
+		out.append([Style.icon("tente"), "Un visiteur arrive", Color("#f0955a"), "Dans la journée", "Quelqu'un de nouveau débarque à la cabane des visiteurs, au bord de l'eau."])
 	for id: String in known().filter(func(w: String) -> bool: return is_birthday(w, n)):
 		out.append([CourrierPanel.face(id), "Anniversaire %s" % Style.de(Db.habitants[id].nom), Color.WHITE, "", "Un cadeau compte double ce jour-là."])
 	return out

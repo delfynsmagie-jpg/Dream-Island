@@ -12,6 +12,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from meubles import *  # noqa: E402,F403
 from meubles import B, Cy, Sp, Tu, Ex, St, La, leaf, finish as _finish, R_  # noqa: E402
+import geants  # noqa: E402
 
 H = hexc
 PI = np.pi
@@ -562,6 +563,9 @@ FISH = {
  "marteau": (marteau, "Requin-marteau", "m", ["large"], TOUT, [16, 9], [], [170, 380], 3, 880, 6, "Il cherche un clou depuis toujours."),
  "manta": (manta, "Raie manta", "f", ["large"], [P, E, A_], [6, 21], [], [240, 480], 3, 990, 6, "Elle vole lentement, pour qu'on ait le temps de la voir passer."),
  "ruban": (ruban, "Régalec", "m", ["large"], TOUT, [0, 24], ["pluie", "orage", "brouillard", "neige"], [300, 820], 3, 1450, 6, "On l'a longtemps pris pour un serpent de mer. Il n'a jamais démenti."),
+ "requin_baleine": (lambda: geants.fiche("requin_baleine"), "Requin-baleine", "m", ["geant"], TOUT, [0, 24], [], [820, 1240], 3, 3600, 6, "Il est plus long que ta maison, et il n'a jamais fait de mal à une crevette. Enfin, si."),
+ "lune_geante": (lambda: geants.fiche("lune_geante"), "Poisson-lune géant", "m", ["geant"], TOUT, [0, 24], [], [360, 480], 3, 2900, 6, "Il fait la sieste à plat, au soleil. Si tu lui fais signe, il agite une nageoire."),
+ "regalec_geant": (lambda: geants.fiche("regalec_geant"), "Régalec géant", "m", ["geant"], TOUT, [0, 24], [], [1100, 1600], 3, 4200, 6, "Le roi des harengs. Les autres régalecs disent « Votre Longueur »."),
 }
 # nom, genre, mode de vie, saisons, heures, meteo exclue, rarete, valeur, description
 BUG = {
@@ -625,7 +629,7 @@ BONES = {
 
 def fiches():
     out = {}
-    for i, (k, v) in enumerate(FISH.items()): out["p_" + k] = dict(nom=v[1], genre=v[2], type="poisson", glb="faune", mesh="p_" + k, eaux=v[3], saisons=v[4], heures=v[5], meteo=v[6], taille_cm=v[7], rarete=v[8], valeur=v[9], ombre=v[10], desc=v[11], n=i + 1)
+    for i, (k, v) in enumerate(FISH.items()): out["p_" + k] = dict(nom=v[1], genre=v[2], type="poisson", glb="faune", mesh="p_" + k, eaux=v[3], saisons=v[4], heures=v[5], meteo=v[6], taille_cm=v[7], rarete=v[8], valeur=v[9], ombre=v[10], desc=v[11], n=i + 1, **({"geant": 1} if v[3] == ["geant"] else {}))
     for i, (k, v) in enumerate(BUG.items()): out["i_" + k] = dict(nom=v[1], genre=v[2], type="insecte", glb="faune", mesh="i_" + k, vie=v[3], saisons=v[4], heures=v[5], rarete=v[6], valeur=v[7], desc=v[8], n=i + 1, **({"pluie": 1} if len(v) > 9 else {}))
     for i, (k, v) in enumerate(BONES.items()): out["f_" + k] = dict(nom=v[1], genre=v[2], type="fossile", glb="faune", mesh="f_" + k, rarete=v[3], valeur=v[4], desc=v[5], n=i + 1)
     json.dump(out, open(os.path.join(DATA, "faune.json"), "w"), ensure_ascii=False, indent=1); print("fiches", len(FISH), len(BUG), len(BONES))

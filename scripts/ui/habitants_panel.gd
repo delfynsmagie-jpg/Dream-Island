@@ -38,7 +38,7 @@ func sheet(id: String) -> Dictionary:
 	if not Jeu.flag("rencontre_" + id) and Citadins.is_one(id):
 		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Quelqu'un de la ville", "desc": "Il y a du monde à Belle-Étoile. Promène-toi, pousse les portes des boutiques, sonne aux immeubles : vous finirez par vous croiser."}
 	if not Jeu.flag("rencontre_" + id) and Residents.is_one(id):
-		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Le visiteur", "desc": "Sa tente est à l'est du camp d'Aubin. Va lui parler : il pourrait rester."}
+		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Le visiteur", "desc": "Il loge à la cabane, au bord de l'eau, à l'est du ponton. Va lui parler : il pourrait rester."}
 	if not Jeu.flag("rencontre_" + id):
 		var at: Dictionary = Db.batiments[h.lieu]
 		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Quelqu'un à rencontrer", "desc": "Ses journées se passent ici : %s, %s. Passe dire bonjour !" % [at.nom, Fiche.hours(at.get("heures", [0, 24])).to_lower()]}
@@ -66,7 +66,7 @@ func sheet(id: String) -> Dictionary:
 		elif st == "tente" and Residents.invited(id):
 			l.append([Style.icon("maison"), "Attend que tu choisisses l'endroit de sa maison"])
 		elif st == "tente":
-			l.append([Style.icon("tente"), "Sous la tente encore %s" % ("aujourd'hui" if Residents.days_left() <= 1 else "%d jours" % Residents.days_left())])
+			l.append([Style.icon("tente"), "À la cabane encore %s" % ("aujourd'hui" if Residents.days_left() <= 1 else "%d jours" % Residents.days_left())])
 		else:
 			l.append([Style.icon("maison"), "%s, villageois %d sur %d" % [b.nom, Residents.settled().find(id) + 1, Residents.MAX]])
 	elif Residents.at_home(id) == "installe":

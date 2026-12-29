@@ -9,6 +9,7 @@ var only: Array = []                 ## pendant un jeu, seuls ces genres compten
 
 var _cells := {}
 var _moving: Array[Interactable] = []
+const POSES := ["objet", "fleur", "greve"]      ## ce qui est posé par terre et disparaît une fois pris
 
 
 func add(i: Interactable, moving := false) -> Interactable:
@@ -51,6 +52,8 @@ func best(p: Vector3, facing: Vector2, keep: Interactable = null, but := "") -> 
 			continue
 		var f := facing.dot(d / l) if l > 0.35 else 1.0
 		var s := l - i.priority * 0.6 + (1.0 - f) * 0.55
+		if l < 0.75 and f > 0.5 and i.kind in POSES:
+			s -= 1.5                     # on est dessus et on le regarde : il se ramasse, puis il laisse la place à ce qui est derrière
 		if i.kind == "habitant" and l < 1.6 and f > 0.6 and s < ws:
 			ws = s
 			who = i

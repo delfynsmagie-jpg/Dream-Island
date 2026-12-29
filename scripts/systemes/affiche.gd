@@ -296,7 +296,7 @@ func _visitor() -> Dictionary:
 	else:
 		s = ["Bientôt" if n <= Clock.today() else Saison.cap(Saison.ahead(n)), false, maxf(0.5, (n - Clock.today()) * 24.0 - fposmod(Clock.hour - Clock.MORNING, 24.0))]
 	return {"id": "visiteur", "nom": "Le visiteur", "tex": CourrierPanel.face(who) if who != "" else Style.icon("tente"), "couleur": Color("#f0955a"), "heures": "Chaque mercredi et chaque samedi", "s": s,
-		"desc": "Quelqu'un de nouveau plante sa tente sur l'île pour quelques jours. Fais connaissance, rends-lui service, et demande-lui de rester.", "lignes": [], "lieu": at, "repere": "tente"}
+		"desc": "Quelqu'un de nouveau arrive en bateau et loge à la cabane, au bord de l'eau, pour quelques jours. Fais connaissance, rends-lui service, et demande-lui de rester.", "lignes": [], "lieu": at, "repere": "tente"}
 
 
 func _town(now: float) -> Dictionary:

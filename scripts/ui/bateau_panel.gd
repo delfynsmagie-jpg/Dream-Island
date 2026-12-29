@@ -46,6 +46,8 @@ func entries(t: String) -> Array:
 		out.append({"id": "ilot:" + id, "tex": Style.icon("ile" if known else "recherche"), "teinte": Style.MENTHE if known else Style.NUIT_DOUX, "marque": "valider" if known else ""})
 	for id: String in Navigation.ESPECES:
 		out.append({"id": id, "tex": Db.icon(id), "ombre": not Jeu.state.collection.has(id)})
+	for id: String in Peche.GEANTS:
+		out.append({"id": id, "tex": Db.icon(id), "teinte": Color("#7FB4D6"), "ombre": not Jeu.state.collection.has(id) and not id in Peche.sighted(), "marque": "etoile" if Jeu.state.collection.has(id) else ""})
 	return out
 
 

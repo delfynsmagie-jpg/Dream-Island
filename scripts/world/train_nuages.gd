@@ -234,7 +234,7 @@ func ride(main: Main, first := false, bye: HabitantRig = null) -> void:
 	await main._wait(0.55)
 	# le train s'ébranle : la caméra le regarde partir, puis s'envole à côté de lui
 	var long := 6.4 if first else 5.2
-	var go := main.create_tween()
+	var go := create_tween()             # au train, pas au jeu : à l'arrivée le monde change, et l'animation s'arrête avec lui
 	go.tween_method(func(k: float) -> void:
 		advance(58.0 * k)
 		var q := seat()

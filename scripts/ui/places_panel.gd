@@ -17,7 +17,7 @@ func entries(_t: String) -> Array:
 
 
 func empty_text(_t: String) -> String:
-	return "Aucun villageois pour l'instant. Un visiteur plante sa tente chaque semaine."
+	return "Aucun villageois pour l'instant. Un visiteur arrive en bateau chaque mercredi et chaque samedi."
 
 
 func sheet(id: String) -> Dictionary:

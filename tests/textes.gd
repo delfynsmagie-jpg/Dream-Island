@@ -5,6 +5,8 @@ extends "res://tests/singe.gd"
 var seen := {}
 var where := ""
 var looked := 0
+var _crowd: Callable                    ## vrai : deux joueurs de passage au nom très long
+var _web: Callable                      ## vrai : une adresse de serveur, qui n'est jamais appelée
 
 
 func _ready() -> void:
@@ -47,6 +49,76 @@ func _ready() -> void:
 	while not playing() and Time.get_ticks_msec() - t < 60000:
 		await get_tree().process_frame
 	await pause(1.5)
+	var windows := _windows()
+	for e: float in [1.0, 1.15, 1.3]:
+		_size(e)
+		for k: String in windows:
+			where = "%s x%.2f" % [k, e]
+			var p: Panneau = windows[k].call()
+			if p == null:
+				continue
+			main._open_panel(p)
+			await pause(0.7)
+			await _tabs()
+			if k == "joueur":
+				_crowd.call(false)
+			elif k == "question_internet":
+				_web.call(false)
+			for n in 4:
+				if main.panel == null:
+					break
+				main._go_back()
+				await pause(0.4)
+		for mine: bool in [true, false]:
+			where = "attente x%.2f" % e
+			var w_ := AttenteRecre.new()
+			main.layer.add_child(w_)
+			w_.show_room({"g": "cache", "r": 2}, mine, ["Maximilienne", "Bartholomée", "Mirabelle", "Clémentine"] if mine else ["Maximilienne"])
+			await pause(0.3)
+			scan()
+			w_.queue_free()
+		where = "carte x%.2f" % e
+		main.box.open("Clapotine", Style.LAVANDE, 3)
+		main.box.say("Pour la réveiller, il faut lui raconter la mer. Tu m'apportes trois coquillages ? La plage en est pleine.", [{"t": "Bien sûr, j'y cours tout de suite !"}, {"t": "Parle-moi de la fête"}, {"t": "Offrir un cadeau"}, {"t": "Rester discuter un moment"}, {"t": "À bientôt"}])
+		await pause(0.4)
+		main.box.tap()
+		await pause(0.8)
+		where = "dialogue x%.2f" % e
+		scan()
+		var ch := main.box._choices.get_global_rect()
+		var pa := main.box._panel.get_global_rect()
+		var all := get_viewport().get_visible_rect()
+		if main.box._choices.get_child_count() != 5 or ch.end.y > pa.position.y or ch.position.y < 0.0 or ch.position.x < 0.0 or ch.end.x > all.end.x:
+			_note("reponses mal placees %s, bulle %s" % [ch, pa], "cinq reponses")
+		if main.box._text.get_line_count() * main.box._text.get_line_height() + 42.0 > pa.size.y:
+			_note("replique plus haute que la bulle", main.box._text.text)
+		if main.box._text.get_theme_font_size("font_size") != roundi(32.0 * e):
+			_note("la taille du texte ne change pas aussitot", "dialogue")
+		main.box.close()
+		await pause(0.4)
+		where = "carte x%.2f" % e
+		await press_icon("carte")
+		await pause(0.7)
+		scan()
+		main._go_back()
+		await pause(0.5)
+		where = "construire x%.2f" % e
+		await press_icon("construire")
+		await pause(0.8)
+		await _tabs()
+		for n in 3:
+			if main.chantier.active:
+				main._go_back()
+				await pause(0.5)
+	await check("%d textes regardes, %d qui debordent" % [looked, seen.size()], seen.is_empty())
+	Jeu.erase()
+	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
+	log_line("PARCOURS_FINI")
+	get_tree().quit(1 if ko > 0 else 0)
+
+
+func _windows() -> Dictionary:
+	## Toutes les fenêtres du jeu, prêtes à être ouvertes l'une après l'autre.
 	Jeu.state.courrier.append({"de": "aubin", "jour": 1, "lu": false, "n": 1, "objet": "banc", "titre": "Une lettre pour toi", "texte": "Cher Mika,\nVoici un petit mot."})
 	var fun: Plaisirs = main.systems.filter(func(s: Systeme) -> bool: return s is Plaisirs)[0]
 	var crowd := func(yes: bool) -> void:
@@ -172,71 +244,9 @@ func _ready() -> void:
 		"date": func() -> Panneau: return DatePanel.new(), "album": func() -> Panneau: return AlbumPanel.new(),
 		"question": func() -> Panneau: return Question.new("Revenir au menu ?", "Ta partie est enregistrée. Tu retrouveras ton île telle que tu la laisses.", "Revenir au menu", "Rester sur l'île"),
 	}
-	for e: float in [1.0, 1.15, 1.3]:
-		_size(e)
-		for k: String in windows:
-			where = "%s x%.2f" % [k, e]
-			var p: Panneau = windows[k].call()
-			if p == null:
-				continue
-			main._open_panel(p)
-			await pause(0.7)
-			await _tabs()
-			if k == "joueur":
-				crowd.call(false)
-			elif k == "question_internet":
-				web.call(false)
-			for n in 4:
-				if main.panel == null:
-					break
-				main._go_back()
-				await pause(0.4)
-		for mine: bool in [true, false]:
-			where = "attente x%.2f" % e
-			var w_ := AttenteRecre.new()
-			main.layer.add_child(w_)
-			w_.show_room({"g": "cache", "r": 2}, mine, ["Maximilienne", "Bartholomée", "Mirabelle", "Clémentine"] if mine else ["Maximilienne"])
-			await pause(0.3)
-			scan()
-			w_.queue_free()
-		where = "carte x%.2f" % e
-		main.box.open("Clapotine", Style.LAVANDE, 3)
-		main.box.say("Pour la réveiller, il faut lui raconter la mer. Tu m'apportes trois coquillages ? La plage en est pleine.", [{"t": "Bien sûr, j'y cours tout de suite !"}, {"t": "Parle-moi de la fête"}, {"t": "Offrir un cadeau"}, {"t": "Rester discuter un moment"}, {"t": "À bientôt"}])
-		await pause(0.4)
-		main.box.tap()
-		await pause(0.8)
-		where = "dialogue x%.2f" % e
-		scan()
-		var ch := main.box._choices.get_global_rect()
-		var pa := main.box._panel.get_global_rect()
-		var all := get_viewport().get_visible_rect()
-		if main.box._choices.get_child_count() != 5 or ch.end.y > pa.position.y or ch.position.y < 0.0 or ch.position.x < 0.0 or ch.end.x > all.end.x:
-			_note("reponses mal placees %s, bulle %s" % [ch, pa], "cinq reponses")
-		if main.box._text.get_line_count() * main.box._text.get_line_height() + 42.0 > pa.size.y:
-			_note("replique plus haute que la bulle", main.box._text.text)
-		if main.box._text.get_theme_font_size("font_size") != roundi(32.0 * e):
-			_note("la taille du texte ne change pas aussitot", "dialogue")
-		main.box.close()
-		await pause(0.4)
-		where = "carte x%.2f" % e
-		await press_icon("carte")
-		await pause(0.7)
-		scan()
-		main._go_back()
-		await pause(0.5)
-		where = "construire x%.2f" % e
-		await press_icon("construire")
-		await pause(0.8)
-		await _tabs()
-		for n in 3:
-			if main.chantier.active:
-				main._go_back()
-				await pause(0.5)
-	await check("%d textes regardes, %d qui debordent" % [looked, seen.size()], seen.is_empty())
-	Jeu.erase()
-	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
-	log_line("PARCOURS_FINI")
-	get_tree().quit(1 if ko > 0 else 0)
+	_crowd = crowd
+	_web = web
+	return windows
 
 
 func _tabs() -> void:

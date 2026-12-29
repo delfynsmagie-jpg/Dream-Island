@@ -59,7 +59,7 @@ const PAS := {
 	"flair": ["Suivre son flair", "En promenade, il s'arrête parfois devant un coin de terre et t'appelle. Rejoins-le vite : il a trouvé quelque chose.", "recherche", ""],
 	"deux_coeurs": ["Gagner deux cœurs avec lui", "Câlins, balle et bons repas, encore et encore. Rien ne presse : il t'aime déjà, il apprend juste à le montrer.", "coeur", ""],
 
-	"voisin": ["Inviter un villageois", "Chaque mercredi et chaque samedi, un nouveau visiteur plante sa tente à l'est du camp d'Aubin. Rends-lui service, puis propose-lui de rester.", "tente", "visiteur"],
+	"voisin": ["Inviter un villageois", "Chaque mercredi et chaque samedi, un nouveau visiteur arrive en bateau. Il loge à la cabane, au bord de l'eau, à l'est du ponton. Rends-lui service, puis propose-lui de rester.", "tente", "visiteur"],
 	"maison_voisin": ["Bâtir sa maison", "Va à la mairie et choisis « Je voudrais bâtir une maison ». Aubin te laisse choisir l'endroit, puis les travaux commencent.", "maison", "mairie"],
 
 	"voir_jardinerie": ["Rencontrer Brume", "La lapine timide tient la jardinerie, sous un chapeau de paille.", "fleur", "jardinerie"],

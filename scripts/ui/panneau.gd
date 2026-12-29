@@ -12,6 +12,7 @@ var card_size := Vector2(1080, 620)
 var _open := 0.0
 var _want := true
 var _x: Bouton
+var _glass: Control                  ## vitre posée devant pendant que la fenêtre s'ouvre ou se ferme : un doigt qui tremble ne touche qu'une fois
 
 
 func _init(title_text := "", s := Vector2(1080, 620)) -> void:
@@ -37,6 +38,17 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_build()
 	_layout()
+	_glaze()
+
+
+func _glaze() -> void:
+	if _glass != null:
+		return
+	_glass = Control.new()
+	_glass.name = "Vitre"
+	_glass.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_glass.mouse_filter = MOUSE_FILTER_STOP
+	add_child(_glass)
 
 
 func _build() -> void:
@@ -58,6 +70,7 @@ func _layout() -> void:
 func close() -> void:
 	if _want:
 		_want = false
+		_glaze()
 		closed.emit()
 
 
@@ -67,6 +80,9 @@ func _process(delta: float) -> void:
 	var e := 1.0 - pow(1.0 - _open, 3.0)
 	card.scale = Vector2.ONE * lerpf(0.92, 1.0, e)
 	queue_redraw()
+	if _glass != null and _want and _open >= 1.0:
+		_glass.queue_free()
+		_glass = null
 	if not _want and _open <= 0.0:
 		queue_free()
 

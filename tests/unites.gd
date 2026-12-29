@@ -4746,6 +4746,26 @@ func t_mer() -> void:
 	# le large et ses poissons
 	for id: String in Navigation.ESPECES:
 		check("%s ne se pêche qu'au large" % id, Db.items[id].eaux == ["large"])
+	for id: String in Peche.GEANTS:
+		var it: Dictionary = Db.items[id]
+		check("%s : seulement dans les eaux sombres, jamais dans un tirage" % id, it.eaux == ["geant"] and ["mer", "riviere", "lac", "etang", "large"].all(func(k: String) -> bool: return not Peche.pool(k, "ete", 12.0, "soleil").any(func(x: Array) -> bool: return x[0] == id)))
+		check("%s : son modèle et sa vignette" % id, Modeles.mesh("geants", Peche.GEANTS[id][0]) != null and ResourceLoader.exists("res://assets/icons/objets/%s.png" % id))
+	var passed := 0
+	var tour_ := Clock.tour
+	Navigation.store()["sans"] = 0
+	for k in 700:
+		Clock.tour = 5000 + k
+		passed += 1 if Peche.giant_now() != "" else 0
+	check("un géant une demi-heure sur sept environ (%d sur 700)" % passed, passed > 65 and passed < 140)
+	Navigation.store()["sans"] = Peche.PATIENCE
+	check("mais on n'attend pas éternellement", range(20).all(func(k: int) -> bool:
+		Clock.tour = 9000 + k
+		return Peche.giant_now() != ""))
+	Navigation.store()["geants"] = ["p_requin_baleine", "p_lune_geante"]
+	check("d'abord celui que l'on n'a jamais vu", Peche.giant_now() == "p_regalec_geant")
+	Navigation.store().erase("geants")
+	Navigation.store()["sans"] = 0
+	Clock.tour = tour_
 	check("aucun autre", Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].get("eaux", []) == ["large"]).size() == Navigation.ESPECES.size())
 	# l'achat
 	check("trop tôt", not Navigation.open() and Navigation.why_not().contains("niveau 14") and Navigation.buy(0) != "" and not Navigation.owned())

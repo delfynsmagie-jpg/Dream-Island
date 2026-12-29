@@ -1154,6 +1154,99 @@
   "desc": "On l'a longtemps pris pour un serpent de mer. Il n'a jamais démenti.",
   "n": 39
  },
+ "p_requin_baleine": {
+  "nom": "Requin-baleine",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_requin_baleine",
+  "eaux": [
+   "geant"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   820,
+   1240
+  ],
+  "rarete": 3,
+  "valeur": 3600,
+  "ombre": 6,
+  "desc": "Il est plus long que ta maison, et il n'a jamais fait de mal à une crevette. Enfin, si.",
+  "n": 40,
+  "geant": 1
+ },
+ "p_lune_geante": {
+  "nom": "Poisson-lune géant",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_lune_geante",
+  "eaux": [
+   "geant"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   360,
+   480
+  ],
+  "rarete": 3,
+  "valeur": 2900,
+  "ombre": 6,
+  "desc": "Il fait la sieste à plat, au soleil. Si tu lui fais signe, il agite une nageoire.",
+  "n": 41,
+  "geant": 1
+ },
+ "p_regalec_geant": {
+  "nom": "Régalec géant",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_regalec_geant",
+  "eaux": [
+   "geant"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   1100,
+   1600
+  ],
+  "rarete": 3,
+  "valeur": 4200,
+  "ombre": 6,
+  "desc": "Le roi des harengs. Les autres régalecs disent « Votre Longueur ».",
+  "n": 42,
+  "geant": 1
+ },
  "i_pieride": {
   "nom": "Piéride",
   "genre": "f",

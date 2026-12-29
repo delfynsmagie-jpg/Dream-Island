@@ -574,6 +574,9 @@ func board() -> void:
 	if not Jeu.flag("en_mer"):
 		Jeu.set_flag("en_mer")
 		main.hud.hint("Dirige-toi comme quand tu marches. Pour descendre, approche-toi d'un rivage", 7.0)
+	elif not Jeu.flag("peche_a_bord") and Jeu.has_tool("canne"):
+		Jeu.set_flag("peche_a_bord")
+		main.hud.hint("Pour pêcher depuis ton bateau : lâche la manette, et touche « Pêcher »", 8.0)
 
 
 func land(q: Vector2) -> void:

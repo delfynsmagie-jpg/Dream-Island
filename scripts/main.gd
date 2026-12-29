@@ -70,6 +70,7 @@ var band: Groupe                     ## le groupe de musique, sur la Scène des 
 var jobs: Metiers                    ## les petits métiers de la grande ville
 var recess: Recre                    ## la récré : cache-cache et jeux d'équipe
 var sea: Navigation                 ## le petit bateau, le large et ses îlots
+var welcome: Visiteurs               ## la cabane des visiteurs et leur barque
 var town: Mairie
 var guide: Guide
 var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
@@ -264,6 +265,7 @@ func _build_systems() -> void:
 	free_isle = Creatif.new()
 	chats = Causettes.new()
 	sea = Navigation.new()
+	welcome = Visiteurs.new()
 	fishing = Peche.new()
 	bugs = Insectes.new()
 	digs = Fouilles.new()
@@ -295,7 +297,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -415,7 +417,7 @@ func harbours_news(moved: int) -> void:
 
 
 func reserved_spots(ignore := "") -> Array:
-	return batiments.reserved(ignore) + places.keep_clear()
+	return batiments.reserved(ignore) + places.keep_clear() + welcome.keep_clear()
 
 
 func _grass_ok(x: float, z: float) -> bool:
@@ -2244,6 +2246,7 @@ func _open_map(mark := []) -> void:
 	for x: Array in [["Événements", Affiche.spot_of("panneau_fetes"), "calendrier"], ["Piste de rollers", Affiche.spot_of("portail_rollers"), "roller"]]:
 		if x[1] != Vector2.INF:
 			p.places.append(x)
+	p.places.append_array(welcome.on_map())
 	if midnight.shining():
 		p.places.append(midnight.mark())
 	p.mark = mark
@@ -3011,7 +3014,9 @@ func _go_back() -> void:
 		if c is Panneau and c._want:
 			_front_panel(c).close()
 			return
-	if photo.active:
+	if _creator != null:
+		_creator._back.pressed.emit()        # chez le coiffeur, devant la garde-robe : on ressort comme on est entré
+	elif photo.active:
 		photo.close()
 	elif chantier.active:
 		chantier.close()

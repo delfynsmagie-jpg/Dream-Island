@@ -406,6 +406,73 @@ def tente():
     return ms, dict(taille=[1.2, 1.05], lum=[[0, 0.9, 0.6]])
 
 
+def barque_toit(L, W, HH):
+    """Une vieille barque retournee, l'avant (z+) releve : c'est elle qui sert de toit. Origine : au milieu, au ras des murs."""
+    n, k = 21, 17; ms = []; seuil = lambda t, p, q: np.sqrt(max(1 - abs((t + 0.05) / 1.05) ** (p if t > 0 else q), 0.0))
+    larg = lambda t: W * seuil(t, 2.3, 4.6) + 0.012; quille = lambda t: HH * (1 - 0.16 * abs(t) ** 2.2) + 0.05 * max(t, 0) ** 3; bord = lambda t: 0.34 * max(t, 0) ** 2.2 + 0.03 * max(-t, 0) ** 3
+    def rang(t, e=0.0):
+        w, q, b = max(larg(t) - e, 0.006), quille(t) - e, bord(t); out = []
+        for j in range(k): a = j / (k - 1) * 2 - 1; s, u = np.sign(a), abs(a); out.append((s * w * min(1.0, 1.06 * u ** 0.66) * (0.84 + 0.16 * u), q + (b - q) * u ** 2.1, t * L))
+        return out
+    T_ = np.linspace(-1, 1, n)
+    for e, dedans in ((0.0, False), (0.05, True)):
+        V = [p for t in T_ for p in rang(t, e)]; m = Mesh(np.array(V), grid_faces(n, k)); m.recompute_normals()
+        if (m.n[k // 2 + k * (n // 2)][1] < 0) != dedans: m.f = m.f[:, ::-1]; m.n = -m.n
+        if dedans: m.c[:, :3] = WOOD_D * 1.05; ms.append(z2(m)); continue
+        u = np.abs((m.f % k) / (k - 1) * 2 - 1).mean(1)                                     # de la quille (0) au bord (1), planche par planche
+        for lo, hi, zone, c in ((-1, 0.74, 1, 1.0), (0.74, 0.87, 0, None), (0.87, 9, 1, 0.90)):
+            sel = (u >= lo) & (u < hi)
+            if sel.any(): q, inv = np.unique(m.f[sel], return_inverse=True); p = Mesh(m.v[q], inv.reshape(-1, 3), m.n[q]); p.c[:, :3] = c if zone else WHITE; ms.append(z2(p, zone))
+    # le tableau arriere, les joints des planches, la quille et l'etrave
+    R0 = rang(-1.0); V = [(0, 0.10, -L)] + R0 + [(x, y, -L + 0.06) for x, y, _ in R0] + [(0, 0.10, -L + 0.06)]; f = []
+    for j in range(k - 1): f += [(0, j + 1, j + 2), (2 * k + 1, k + j + 2, k + j + 1)]
+    m = Mesh(np.array(V), np.array(f)); m.recompute_normals(); m.c[:, :3] = 0.92; b = m.copy(); b.f = b.f[:, ::-1]; b.n = -b.n; ms += [z2(m, 1), z2(b, 1)]
+    joints = []
+    for j in (2, 4, 6):
+        for s in (j, k - 1 - j): joints.append(Tu([np.array(rang(t)[s]) + np.array([0, 0.004, 0]) for t in np.linspace(-0.99, 0.70, 9)], 0.013, 0, H("#6B4A3A"), 4))
+    ms += [Tu([(0, quille(t) + 0.02, t * L) for t in np.linspace(-1, 0.98, 10)], 0.052, 0, WOOD, 6), Tu([(0, quille(0.98) + 0.02, 0.98 * L), (0, (quille(1) + bord(1)) * 0.5 + 0.03, L + 0.05), (0, bord(1) - 0.04, L + 0.02)], 0.048, 0, WOOD, 7)]
+    seq = [(s * (larg(t) - 0.01), bord(t) - 0.005, t * L) for s, q in ((1, np.linspace(-1, 0.998, 15)), (-1, np.linspace(0.998, -1, 15)[1:])) for t in q]
+    return ms + [Tu(seq + [seq[0]], 0.040, 0, WOOD, 6)], joints
+
+
+def cabane():
+    """La cabane des visiteurs : quatre murs de planches, et une vieille barque retournee en guise de toit. Le perron regarde la mer."""
+    rx, rz, h = 1.42, 1.30, 1.52; sol = 0.22; R_.seed(31) if hasattr(R_, "seed") else None; ms = []
+    # les pilotis et le plancher, qui deborde devant la porte
+    for x in (-1.28, 0, 1.28):
+        for z in (-1.15, 0.10, 2.02): ms.append(Cy(0.075, 0.085, sol + 0.10, x, -0.10, z, 0, WOOD_D, 8))
+    for i in range(15): z = -1.36 + 0.258 * i; ms.append(B(3.02 if z > 1.25 else 3.10, 0.055, 0.242, 0.015 * (-1) ** i, sol - 0.055, z, 0, (WOOD_L if i % 2 else WOOD) * (0.94 + 0.03 * (i % 4)), r=0.0))
+    ms += [B(1.10, 0.05, 0.26, 0, 0.055, 2.44, 0, WOOD_L, r=0.012), B(0.07, 0.10, 0.26, -0.42, -0.03, 2.44, 0, WOOD_D, r=0.01), B(0.07, 0.10, 0.26, 0.42, -0.03, 2.44, 0, WOOD_D, r=0.01)]
+    # les murs : des planches debout, une ceinture en haut et en bas
+    corps_ = []
+    for x0, z0, x1, z1 in ((-rx, rz, rx, rz), (rx, rz, rx, -rz), (rx, -rz, -rx, -rz), (-rx, -rz, -rx, rz)):
+        d = np.hypot(x1 - x0, z1 - z0); nb = int(round(d / 0.205)); an = np.degrees(np.arctan2(-(z1 - z0), x1 - x0))
+        for i in range(nb): t = (i + 0.5) / nb; corps_.append(B(d / nb - 0.012, h, 0.075, 0, 0, 0, 2, np.ones(3) * (0.95 + 0.035 * ((i * 7) % 3)), r=0.0, M=T(x0 + (x1 - x0) * t, sol, z0 + (z1 - z0) * t) @ Ry(an)))
+        for y in (0.02, h - 0.10): corps_.append(B(d + 0.10, 0.09, 0.105, 0, 0, 0, 0, WOOD, r=0.016, M=T((x0 + x1) / 2, sol + y, (z0 + z1) / 2) @ Ry(an)))
+    for x in (-rx, rx):
+        for z in (-rz, rz): corps_.append(B(0.15, h + 0.02, 0.15, x, sol, z, 0, WOOD, r=0.03))
+    ms += corps_
+    # la porte ronde, son hublot, sa poignee
+    arc = [(-0.40, 0), (0.40, 0), (0.40, 0.84)] + [(0.40 * np.cos(a), 0.84 + 0.36 * np.sin(a)) for a in np.linspace(0, PI, 13)[1:-1]] + [(-0.40, 0.84)]; cad = [(x * 1.20, y * 1.075) for x, y in arc]
+    ms += [Ex(cad, 0.05, 0, sol, rz + 0.045, 0, WOOD, bevel=0.012), Ex(arc, 0.05, 0, sol + 0.01, rz + 0.075, 3, bevel=0.012)]
+    ms += incline([La([(0.115, -0.01), (0.155, 0.0), (0.150, 0.035), (0.110, 0.030)], 0, 0, 0, 0, GOLD, 18), La([(0, 0.006), (0.115, 0.006), (0, 0.010)], 0, 0, 0, 0, H("#FFE6A8"), 18)], T(0, sol + 0.86, rz + 0.125) @ Rx(90)); ms[-1].uv2[:, 1] = 0.5 if hasattr(ms[-1], "uv2") and ms[-1].uv2 is not None else 0
+    ms += [Sp(0.036, 0.036, 0.036, 0.27, sol + 0.52, rz + 0.145, 0, GOLD, 10, 7)]
+    # une fenetre de chaque cote
+    for a in (-90, 90): ms += fenetre(a, rx + 0.02, rz + 0.02, sol + 0.92, 0.27, False, 3)
+    # le toit : la barque retournee
+    toit, joints = barque_toit(2.16, 1.74, 1.02); M = T(0, sol + h - 0.02, 0.26); ms += incline(toit, M)
+    # ce que laissent les marins : une bouee, deux rames, un tonneau, un casier, un filet et ses flotteurs
+    ms += incline(bouee(), T(-0.92, sol + 0.98, rz + 0.13) @ S(0.86)) + lanterne(0.86, sol + 1.12, rz + 0.34, 0.95)
+    for dx, an in ((0.0, 9), (0.17, 14)): ms += incline([Cy(0.026, 0.026, 1.35, 0, 0.42, 0, 0, WOOD_L, 8), B(0.155, 0.46, 0.035, 0, 0.0, 0, 0, WHITE, r=0.016), B(0.157, 0.09, 0.037, 0, 0.10, 0, 0, CORAIL if "CORAIL" in globals() else H("#FF7D6B"), r=0.012)], T(-1.46 + dx, sol, 1.76) @ Rz(-an * 0.6) @ Rx(-an))
+    ms += incline([La([(0, 0), (0.20, 0), (0.245, 0.16), (0.250, 0.27), (0.245, 0.38), (0.20, 0.54), (0, 0.54)], 0, 0, 0, 0, WOOD, 16)] + [La([(0.232 + e, y - 0.022), (0.258 + e, y), (0.232 + e, y + 0.022)], 0, 0, 0, 0, H("#7D7A92"), 16) for y, e in ((0.11, 0.0), (0.43, 0.0))], T(1.16, sol, 1.80))
+    ms += incline([B(0.44, 0.24, 0.34, 0, 0, 0, 0, WOOD_L, r=0.02), B(0.46, 0.05, 0.36, 0, 0.19, 0, 0, WOOD, r=0.014)] + [Sp(0.075, 0.05, 0.075, x, 0.25, z, 0, H(c), 10, 7) for x, z, c in ((-0.11, 0.05, "#FFD9C9"), (0.05, -0.05, "#F7F3EA"), (0.13, 0.07, "#F2B8A0"))], T(0.60, sol, 1.98) @ Ry(-16))
+    fil = [np.array([rx + 0.10, sol + 1.32, 1.10]), np.array([rx + 0.12, sol + 1.28, -1.05])]; pts = [fil[0] * (1 - q) + fil[1] * q + np.array([0.03, -0.30 * np.sin(q * PI), 0]) for q in np.linspace(0, 1, 11)]; ms.append(Tu(pts, 0.014, 0, H("#E6D3AC"), 5))
+    ms += [Sp(0.072, 0.072, 0.072, *(pts[i] + np.array([0.02, -0.06, 0])), 0, H(c), 10, 7) for i, c in ((2, "#FF6F5E"), (4, "#FFFFFF"), (6, "#F6C453"), (8, "#5FA3C7"))]
+    # un petit fanion sur l'etrave
+    ms += [Cy(0.018, 0.014, 0.62, 0, sol + h + 0.98, -1.62, 0, WOOD_L, 7), Sp(0.030, 0.030, 0.030, 0, sol + h + 1.62, -1.62, 0, GOLD, 8, 6), Ex([(0, 0), (0.42, 0.13), (0, 0.26)], 0.014, 0.01, sol + h + 1.32, -1.62, 3, bevel=0)]
+    return ms, dict(taille=[1.58, 1.52], lum=[[0.86, sol + 1.12, rz + 0.36]], apres=incline(joints, M))
+
+
 def chantier():
     """Chantier en cours : echafaudage, planches, pancarte."""
     ms = [Tu([(x, 0, z), (x, 2.2, z)], 0.055, 0, WOOD_L, 7, n=2) for x in (-1.6, 0, 1.6) for z in (-1.2, 1.2)] + [Tu([(-1.8, y, z), (1.8, y, z)], 0.045, 0, WOOD_L, 6, n=2) for y in (1.05, 2.05) for z in (-1.2, 1.2)] + [Tu([(x, y, -1.35), (x, y, 1.35)], 0.045, 0, WOOD_L, 6, n=2) for y in (1.05, 2.05) for x in (-1.6, 1.6)] + [Tu([(-1.6, 0.1, 1.24), (0, 1.0, 1.24)], 0.035, 0, WOOD, 6, n=2), Tu([(1.6, 0.1, 1.24), (0, 1.0, 1.24)], 0.035, 0, WOOD, 6, n=2)]
@@ -413,8 +480,9 @@ def chantier():
     ms += [B(0.07, 0.95, 0.07, 0, 0, 2.0, 0, WOOD, r=0.014), B(0.86, 0.46, 0.05, 0, 0.66, 2.05, 3, r=0.03, seg=2)] + incline([Tu([(0, -0.13, 0), (0, 0.10, 0)], 0.024, 0, WOOD, 6, n=2), B(0.19, 0.085, 0.05, 0, 0.07, 0, 0, H("#8E8AA0"), r=0.015)], T(0, 0.90, 2.10) @ Rz(-28)); return ms, dict(taille=[1.8, 1.4], lum=[])
 
 
-LISTE = dict(boutique=boutique, jardinerie=jardinerie, port=port, atelier=atelier, musee=musee, cafe=cafe, couture=couture, mairie=mairie, salle_fetes=salle_fetes, loisirs=loisirs, bibliotheque=bibliotheque, gare=gare, kiosque=kiosque, tente=tente, chantier=chantier)
+LISTE = dict(boutique=boutique, jardinerie=jardinerie, port=port, atelier=atelier, musee=musee, cafe=cafe, couture=couture, mairie=mairie, salle_fetes=salle_fetes, loisirs=loisirs, bibliotheque=bibliotheque, gare=gare, kiosque=kiosque, tente=tente, cabane=cabane, chantier=chantier)
 COULEURS = dict(
+    cabane=[["#3F87B5", "#FFF3E0", "#FF8D6B"], ["#D9584F", "#FFF6E8", "#4FA3A0"], ["#4FA38B", "#FFF1DA", "#F6B84A"], ["#8F7EE6", "#FFF3EE", "#F58FA8"]],
     boutique=[["#D9584F", "#FFF0DA", "#F6C453"], ["#5E73D6", "#FFF3E2", "#FF9E7A"], ["#4FA38B", "#FBEBD3", "#FFD166"]],
     jardinerie=[["#EBCB86", "#E3F0D2", "#E9806E"], ["#DDB56A", "#FFF0DA", "#7FBF8A"], ["#F2DCA6", "#FCE3E6", "#8F7EE6"]],
     port=[["#FBFBFF", "#DDF0F6", "#3F6EA8"], ["#FBFBFF", "#FFF0DA", "#D9584F"], ["#FFF6E2", "#E4F3E6", "#3E8E86"]],
@@ -444,7 +512,7 @@ def main(only=None):
     info = json.load(open(os.path.join(ROOT, "data/batiments_points.json"))) if only else {}; tot = 0
     for k, fn in LISTE.items():
         if only and k not in only: continue
-        ms, p = fn(); m = merge(ms, "objet"); vertex_ao([m], 24, 1.1, 0.85, ground=0.0); g = m.uv2[:, 1] > 0.4; m.c[g, 3] = 1.0; out = {k: m}; p["haut"] = round(float(m.v[:, 1].max()), 2); p["var"] = COULEURS[k]; info[k] = p
+        ms, p = fn(); m = merge(ms, "objet"); vertex_ao([m], 24, 1.1, 0.85, ground=0.0); fins = p.pop("apres", None); m = merge([m, merge(fins, "objet")], "objet") if fins else m; g = m.uv2[:, 1] > 0.4; m.c[g, 3] = 1.0; out = {k: m}; p["haut"] = round(float(m.v[:, 1].max()), 2); p["var"] = COULEURS[k]; info[k] = p
         if k in OMBRES: out[k + "_ombre"] = ombre(*OMBRES[k])
         if k == "loisirs": h_ = merge(helice(), "objet"); h_.c[:, 3] = 1; out["helice"] = h_
         if k == "gare": t_ = merge(train(), "objet"); vertex_ao([t_], 16, 0.8, 0.6, ground=None); t_.c[t_.uv2[:, 1] > 0.4, 3] = 1; out["train"] = t_

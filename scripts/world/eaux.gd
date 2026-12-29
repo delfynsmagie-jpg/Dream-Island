@@ -2,7 +2,7 @@ class_name Eaux
 extends RefCounted
 ## Eaux de l'île : mer, rivière, lac (bassin de la cascade) et étang (source du plateau). Sorte et niveau en tout point.
 
-const NOMS := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang", "large": "le large"}
+const NOMS := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang", "large": "le large", "geant": "les eaux sombres"}
 
 const LARGE := -2.3                  ## profondeur à partir de laquelle ce n'est plus le bord de mer
 
