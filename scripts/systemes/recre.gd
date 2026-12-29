@@ -1,0 +1,631 @@
+class_name Recre
+extends Systeme
+## La récré de Belle-Étoile : un kiosque coiffé d'une casquette, sur la place, où l'on choisit un jeu.
+## Cache-cache dans le parc (chercher ou se cacher), bataille des couleurs et fanions sur la place. Des habitants complètent toujours les équipes.
+## À plusieurs, l'un ouvre la partie, les autres le rejoignent au kiosque. Celui qui l'ouvre la mène ; la ville passe ses messages.
+
+const KIOSQUE := Vector2(-11.0, 14.9)
+const JEUX := {
+	"cherche": {"nom": "Cache-cache : je cherche", "icone": "oeil", "dit": "Ils se cachent dans le parc. À toi de tous les trouver.",
+		"aide": "Tu fermes les yeux, ils filent se cacher. Regarde dans les buissons, les tonneaux, les cartons, les tas de feuilles et les tentes. Tends l'oreille : ils ont du mal à ne pas rire."},
+	"cache": {"nom": "Cache-cache : je me cache", "icone": "tente", "dit": "Un habitant te cherche. Tiens jusqu'au bout sans te faire voir.",
+		"aide": "Choisis une cachette avant la fin du compte. La lumière au sol montre ce qu'il regarde. S'il approche, sors et cours ailleurs. Ose ramasser les étoiles d'or quand il a le dos tourné."},
+	"couleurs": {"nom": "La bataille des couleurs", "icone": "pinceau", "dit": "Deux équipes, une place à peindre. La couleur qui couvre le plus gagne.",
+		"aide": "La place se peint sous tes pieds. Saute pour éclabousser. Renverse le seau quand il apparaît. Dans la peinture des autres, on avance moins vite."},
+	"fanions": {"nom": "Les fanions", "icone": "drapeau", "dit": "Prends le fanion d'en face et rapporte-le dans ton camp.",
+		"aide": "Dans ta moitié, touche ceux d'en face : ils repartent de leur camp. Dans la leur, évite-les. Trois fanions rapportés, et c'est gagné."},
+}
+const DUR := ["Facile", "Normal", "Difficile"]
+const PAIE := [15, 40, 75, 110]      ## piécettes, selon les étoiles
+const FOIS := [1.0, 1.25, 1.5]
+const PLEINS := 5                    ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
+## étoiles en tout -> cadeau
+const CADEAUX := [[5, "fanion_soleils"], [12, "fanion_lunes"], [21, "cabane_carton"], [32, "sifflet_or"]]
+const EQUIPIERS := {"cherche": 6, "cache": 6, "couleurs": 8, "fanions": 6}      ## vrais joueurs au plus dans une partie
+const DIT := 1.4                     ## secondes entre deux annonces d'une partie ouverte
+
+var step := ""                       ## « », attente, entree, jeu, fin
+var game: PartieRecre
+var room := {}                       ## partie ouverte où j'attends : {g, r, chef, eq, contre}
+
+var _stand: Interactable
+var _node: Node3D
+var _offer := {}                     ## partie ouverte par un autre : {id, g, r, eq, t}
+var _wait_ui: AttenteRecre
+var _tell := 0.0
+var _silent := 0.0
+var _hidden: Array[Villager] = []
+var _hush := 0.0
+var _used: Array = []
+var _said_offer := {}
+
+
+# --- ce que l'on a déjà fait ---------------------------------------------------------------------------------------------------------------
+
+static func mine() -> Dictionary:
+	return Ville.store().get_or_add("recre", {"etoiles": {}, "jour": "", "n": 0, "faits": 0, "cadeaux": 0})
+
+
+static func stars(g: String, r: int) -> int:
+	return int(mine().etoiles.get("%s:%d" % [g, r], 0))
+
+
+static func total() -> int:
+	return mine().etoiles.values().reduce(func(a: int, b: Variant) -> int: return a + int(b), 0)
+
+
+static func open_to_me() -> bool:
+	return Jeu.open("recre") or Jeu.loose()
+
+
+func me() -> int:
+	return main.share.me if main.share.role != "" else 1
+
+
+func playing() -> bool:
+	return step == "jeu"
+
+
+# --- le kiosque -----------------------------------------------------------------------------------------------------------------------------
+
+func clear() -> void:
+	if step != "":
+		_clear()
+	if _stand:
+		main.inter.remove(_stand)
+	_stand = null
+	_node = null
+	_offer = {}
+
+
+func load_world() -> void:
+	if not Jeu.in_town():
+		return
+	_node = Node3D.new()
+	_node.name = "Kiosque"
+	main.world.add_child(_node)
+	_node.position = Vector3(KIOSQUE.x, main.data.height(KIOSQUE.x, KIOSQUE.y), KIOSQUE.y)
+	_node.rotation.y = deg_to_rad(22.0)
+	var m := MeshInstance3D.new()
+	m.mesh = Modeles.mesh("recre", "kiosque")
+	m.material_override = Modeles.objet({"lueur_jour": 0.4})
+	m.layers = 1 | 4
+	m.visibility_range_end = 75.0
+	_node.add_child(m)
+	main.walk.add_circle(KIOSQUE.x, KIOSQUE.y, 1.32)
+	var side := _node.transform * Vector3(-1.62, 0, 0.62)
+	main.walk.add_circle(side.x, side.z, 0.40)
+	side = _node.transform * Vector3(1.42, 0, 0.42)
+	main.walk.add_circle(side.x, side.z, 0.36)
+	_stand = main.inter.add(Interactable.make("recre", _node.position + Vector3(0, 0.8, 0), 2.6, "Jouer à la récré", "jeu", {}, 1))
+
+
+static func door() -> Vector2:
+	## Devant le comptoir.
+	return KIOSQUE + Vector2(sin(deg_to_rad(22.0)), cos(deg_to_rad(22.0))) * 2.15
+
+
+func act(i: Interactable) -> bool:
+	if i.kind == "cachette":
+		if game is CacheCache:
+			(game as CacheCache).use(i)
+		return true
+	if i.kind != "recre":
+		return false
+	if not open_to_me():
+		Son.play("refus", -8.0)
+		main.hud.toast("Au niveau %d, tu pourras jouer à la récré" % int(Db.cles.recre), Style.icon("jeu"))
+		return true
+	open()
+	return true
+
+
+func offer() -> Dictionary:
+	## La partie qu'un autre joueur a ouverte, si l'on peut encore la rejoindre.
+	return _offer if not _offer.is_empty() and (_offer.eq as Array).size() < int(EQUIPIERS[_offer.g]) else {}
+
+
+func open() -> void:
+	if step != "" or main._busy:
+		return
+	Son.play("ui_ouvrir", -5.0)
+	var p := RecrePanel.new(self)
+	var pick := {}
+	p.chosen.connect(func(g: String, r: int, how: String, against: bool) -> void: pick.merge({"g": g, "r": r, "h": how, "c": against}))
+	main._open_panel(p)
+	await p.closed
+	if pick.is_empty():
+		return
+	await get_tree().process_frame
+	match pick.h:
+		"seul":
+			await begin(pick.g, pick.r)
+		"ouvrir":
+			_open_room(pick.g, pick.r, pick.c)
+		"rejoindre":
+			_join()
+
+
+func players(n: int) -> Array:
+	## Des habitants pour compléter la partie. Ceux qui tiennent un magasin y restent.
+	var l: Array = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
+	l.shuffle()
+	return l.slice(0, n)
+
+
+# --- attendre ses amis -----------------------------------------------------------------------------------------------------------------------
+
+func _open_room(g: String, r: int, against: bool) -> void:
+	step = "attente"
+	room = {"g": g, "r": r, "chef": me(), "eq": [me()], "contre": against}
+	_show_wait()
+
+
+func _join() -> void:
+	var o := offer()
+	if o.is_empty():
+		main.hud.toast("Cette partie vient de commencer sans toi", Style.icon("amis"))
+		return
+	step = "attente"
+	room = {"g": o.g, "r": o.r, "chef": o.id, "eq": o.eq, "contre": false}
+	_silent = 0.0
+	_show_wait()
+
+
+func _show_wait() -> void:
+	_tell = 0.0
+	if _wait_ui == null:
+		_wait_ui = AttenteRecre.new()
+		_wait_ui.leave.connect(_leave_room)
+		_wait_ui.start.connect(_start_room)
+		main.layer.add_child(_wait_ui)
+		main.layer.move_child(_wait_ui, main.hud.get_index() + 1)
+	_wait_ui.show_room(room, room.chef == me(), room.eq.map(_name))
+
+
+func _name(id: int) -> String:
+	return Jeu.state.name if id == me() else String(main.share.friends.get(id, {}).get("nom", "?"))
+
+
+func _leave_room() -> void:
+	if step != "attente":
+		return
+	tell({"e": "part"})
+	_end_wait()
+
+
+func _end_wait() -> void:
+	step = ""
+	room = {}
+	if _wait_ui:
+		_wait_ui.queue_free()
+	_wait_ui = null
+
+
+func _start_room() -> void:
+	if step != "attente" or room.chef != me() or main._busy or main.mode != Main.Mode.JEU:
+		return
+	await begin(room.g, room.r, room.eq, room.contre)
+
+
+func _wait_turn(delta: float) -> void:
+	_tell -= delta
+	if main.inside or not Jeu.in_town() or main.share.role == "":
+		_end_wait()
+		return
+	if room.chef == me():
+		if _tell <= 0.0:
+			_tell = DIT
+			tell({"e": "ouvert", "g": room.g, "r": room.r, "eq": room.eq})
+	else:
+		_silent += delta
+		if _tell <= 0.0:
+			_tell = DIT
+			tell({"e": "viens", "a": room.chef})
+		if _silent > 6.0:
+			main.hud.toast("La partie n'est plus ouverte", Style.icon("amis"))
+			_end_wait()
+
+
+# --- jouer -------------------------------------------------------------------------------------------------------------------------------------
+
+func begin(g: String, r: int, eq: Array = [], against := false) -> void:
+	## Prépare la partie, la dit à ceux qui sont là, et l'on y va.
+	if step not in ["", "attente"] or main._busy or not Jeu.in_town() or main.inside or not JEUX.has(g):
+		return
+	if eq.is_empty():
+		eq = [me()]
+	eq = eq.duplicate()
+	var d := {"k": g, "r": r, "eq": eq}
+	match g:
+		"cherche", "cache":
+			var f: Dictionary = CacheCache.RANGS[r]
+			d["places"] = CacheCache.draw_places(main, int(f.places))
+			var order := range(d.places.size())
+			order.shuffle()
+			d["ou"] = order
+			d["qui"] = players(int(f.copains) + 1)
+			d["nb"] = maxi(2, int(f.copains) - (eq.size() - 1))
+		_:
+			var camps := {}
+			for k in eq.size():
+				camps[eq[k]] = (k % 2) if against else 0
+			d["camps"] = camps
+			d["qui"] = players(8)
+	if eq.size() > 1:
+		tell({"e": "pars", "d": d})
+	await _run(d)
+
+
+func _run(d: Dictionary) -> void:
+	if _wait_ui:
+		_wait_ui.queue_free()
+		_wait_ui = null
+	room = {}
+	step = "entree"
+	main.close_windows()
+	main.news.clear()
+	main.mode = Main.Mode.CINEMATIQUE
+	main._busy = true
+	main.player.stop_path()
+	main.hud.stick = Vector2.ZERO
+	main.voile.aim(Vector2(0.5, 0.5))
+	await main.voile.close(0.35)
+	if step != "entree":
+		return
+	if main.inside or not Jeu.in_town():
+		_clear()
+		return
+	if main.player.sitting:
+		main._stand_up()
+	if main.wheels.riding():
+		main.wheels.step_off()
+	d["mene"] = d.eq[0] == me()
+	var n: PartieRecre = CacheCache.new() if d.k in ["cherche", "cache"] else Couleurs.new() if d.k == "couleurs" else Fanions.new()
+	game = n
+	main.layer.add_child(n)
+	main.layer.move_child(n, main.hud.get_index() + 1)
+	n.setup(self, d)
+	_used = n.pals.map(func(c: Copain) -> String: return c.who)
+	_quiet()
+	var at: Array = _place(n, d)
+	main.player.teleport(at[0], at[1])
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	main.inter.only = ["cachette"] if n is CacheCache else ["rien"]
+	main.refresh_action()
+	main.hud.set_visible_hud(true)
+	await main.voile.open(0.4)
+	for k in [3, 2, 1]:
+		if step != "entree":
+			return
+		n.say(str(k), 0.62, PartieRecre.SOLEIL)
+		Son.play("tic", -3.0)
+		await main._wait(0.62)
+	if step != "entree":
+		return
+	Son.play("depart", -4.0)
+	step = "jeu"
+	main._busy = false
+	main._start_controls()
+	main.refresh_action()
+	Son.music("musique_course", 0.6)
+	n.go()
+	await n.ended
+	if step == "jeu":
+		await _over(n)
+
+
+func _place(n: PartieRecre, d: Dictionary) -> Array:
+	if n is JeuEquipe:
+		return (n as JeuEquipe).my_start()
+	var k: int = (d.eq as Array).find(me())
+	var p := CacheCache.CAMP + Vector2(0.0, 1.3) + Vector2([0.0, -1.1, 1.1, -2.1, 2.1, 0.0][k % 6], 0.9 if k == 5 else 0.0)
+	return [Vector2(main.walk.nearest_free(p)), Vector2(0, -1) if d.k == "cherche" and k == 0 else Vector2(0, 1)]
+
+
+func _quiet() -> void:
+	## Ceux qui jouent ne sont plus en promenade ; ceux qui passaient par là s'écartent le temps du jeu.
+	for w: String in main.folk.all:
+		var v: Villager = main.folk.all[w]
+		if v.visible and v not in _hidden and (w in _used or _in_the_way(v.pos2())):
+			_hidden.append(v)
+	for v in _hidden:
+		if is_instance_valid(v):
+			v.visible = false
+
+
+func _in_the_way(p: Vector2) -> bool:
+	if game is JeuEquipe:
+		return p.distance_to(JeuEquipe.C) < JeuEquipe.R + 1.0
+	return game is CacheCache and CacheCache.PARC.grow(1.0).has_point(p)
+
+
+func _process(delta: float) -> void:
+	if main == null:
+		return
+	if not _offer.is_empty():
+		_offer.t = float(_offer.t) - delta
+		if float(_offer.t) <= 0.0:
+			_offer = {}
+	if step == "attente":
+		_wait_turn(delta)
+	elif step in ["entree", "jeu", "fin"]:
+		_hush -= delta
+		if _hush <= 0.0:
+			_hush = 0.4
+			_quiet()
+		if step == "jeu" and (main.inside or not Jeu.in_town()):
+			_clear()
+
+
+func ask_quit() -> void:
+	## Le bouton « retour », ou la croix : on peut toujours s'arrêter.
+	if step != "jeu" or main.panel != null or game == null or not game.running:
+		return
+	var q := Question.new("Arrêter la partie ?", "Elle ne comptera pas. Tu pourras en refaire une quand tu veux.", "Arrêter", "Continuer")
+	var said := {"ok": false}
+	q.answered.connect(func(ok: bool) -> void: said.ok = ok)
+	main._open_panel(q)
+	await q.closed
+	if said.ok and step == "jeu":
+		if game and not game.alone():
+			tell({"e": "part"})
+		await _home()
+
+
+# --- la fin -------------------------------------------------------------------------------------------------------------------------------------
+
+func _over(n: PartieRecre) -> void:
+	step = "fin"
+	main.mode = Main.Mode.CINEMATIQUE
+	main._busy = true
+	main.player.stop_path()
+	main.hud.stick = Vector2.ZERO
+	main.close_windows()
+	var res := n.result()
+	Son.play("bravo" if res.gagne else "gong", -3.0)
+	main.player.avatar.play_action("happy")
+	main.player.avatar.set_expression("rieur" if res.gagne else "content", 5.0)
+	for c in n.pals:
+		if is_instance_valid(c) and c.visible and (n is CacheCache or (c.team == (n as JeuEquipe).side) == bool(res.gagne)):
+			c.stop()
+			c.hop(0.5)
+			c.mood("rieur", 5.0)
+	await main._wait(3.0 if n is Couleurs else 1.7)
+	if step != "fin":
+		return
+	var card := _score(n, res)
+	var g := n.kind
+	var r := n.rank
+	var eq := n.crew.duplicate()
+	n.visible = false
+	var p := ConcertPanel.new(card)
+	var next := {"encore": false}
+	p.again.connect(func() -> void: next.encore = true)
+	main.layer.add_child(p)
+	main.panel = p
+	await p.closed
+	main.panel = null
+	main.save()
+	if step != "fin":
+		return
+	if next.encore and eq.size() < 2:
+		_clear(false)
+		main._busy = false
+		main.mode = Main.Mode.JEU
+		await begin(g, r)
+		return
+	await _home()
+	if next.encore and step == "" and Jeu.in_town():
+		# à plusieurs, on se retrouve au kiosque : le même ouvre, les autres le rejoignent dès qu'il est prêt
+		if eq[0] == me():
+			_open_room(g, r, false)
+		else:
+			_said_offer.erase(eq[0])
+			await main._wait(1.5)
+			if step == "" and not offer().is_empty():
+				_join()
+
+
+func _score(n: PartieRecre, res: Dictionary) -> Dictionary:
+	var m := mine()
+	var k := int(res.etoiles)
+	var key := "%s:%d" % [n.kind, n.rank]
+	var had := int(m.etoiles.get(key, 0))
+	m.etoiles[key] = maxi(had, k)
+	m.faits = int(m.faits) + 1
+	if m.jour != Plaisirs.today():
+		m.jour = Plaisirs.today()
+		m.n = 0
+	m.n = int(m.n) + 1
+	var pay := float(PAIE[k]) * float(FOIS[n.rank])
+	var l: Array = res.lignes
+	if not n.alone():
+		pay *= 1.25
+		l.append(["amis", "Entre amis : un quart de plus"])
+		Jeu.stat("recres_amis")
+	if int(m.n) > PLEINS:
+		pay *= 0.35
+		l.append(["chrono", "Déjà %d parties aujourd'hui : on joue pour le plaisir" % PLEINS])
+	var coins := roundi(pay)
+	Jeu.earn(coins)
+	Jeu.stat("recres")
+	Jeu.stat("recre_" + n.kind)
+	if res.gagne:
+		Jeu.stat("recres_gagnees")
+		Jeu.stat("gagne_" + n.kind)
+	if k > had:
+		Jeu.stat("etoiles_recre", k - had)
+		l.append(["etoile", "%d étoile%s de récré sur %d" % [total(), "s" if total() > 1 else "", JEUX.size() * DUR.size() * 3]])
+	while int(m.cadeaux) < CADEAUX.size() and total() >= int(CADEAUX[int(m.cadeaux)][0]):
+		var id: String = CADEAUX[int(m.cadeaux)][1]
+		m.cadeaux = int(m.cadeaux) + 1
+		Jeu.add_item(id, 1, true)
+		l.append(["cadeau", "Cadeau du kiosque : %s" % Db.items[id].nom])
+	Jeu.gain(Jeu.share(0.003 + 0.003 * k, 2))
+	var out := {"nom": "%s, %s" % [JEUX[n.kind].nom, String(DUR[n.rank]).to_lower()], "etoiles": k, "record": k > had and had > 0, "part": res.part, "piecettes": coins, "lignes": l, "non": "Terminer", "mot": res.mot}
+	if res.has("gros"):
+		out["gros"] = res.gros
+	return out
+
+
+func _home() -> void:
+	## Retour devant le kiosque.
+	step = "sortie"
+	main.mode = Main.Mode.CINEMATIQUE
+	main._busy = true
+	main.voile.aim(Vector2(0.5, 0.5))
+	await main.voile.close(0.35)
+	if step != "sortie":
+		return
+	_clear()
+	main._busy = true
+	main.player.teleport(Vector2(main.walk.nearest_free(door())), Vector2(-0.2, -1))
+	main.cam.snap()
+	await main.voile.open(0.4)
+	main._busy = false
+	main._start_controls()
+	main.refresh_action()
+
+
+func _clear(all := true) -> void:
+	step = ""
+	room = {}
+	if is_instance_valid(_wait_ui):
+		_wait_ui.queue_free()
+	_wait_ui = null
+	if is_instance_valid(game):
+		game.queue_free()
+		game.get_parent().remove_child(game)      # il range ses objets tout de suite, pas à l'image suivante
+	game = null
+	main.inter.only = []
+	main.cam.pilot = Callable()
+	main.player.locked = false
+	main.player.sway = 1.0
+	main.player.avatar.visible = true
+	for v in _hidden:
+		if is_instance_valid(v):
+			v.visible = true
+	_hidden.clear()
+	_used = []
+	if all:
+		main.hud.set_visible_hud(true)
+		main._busy = false
+
+
+# --- à plusieurs ----------------------------------------------------------------------------------------------------------------------------------
+
+func tell(d: Dictionary) -> void:
+	main.share.recess_say(d)
+
+
+func hears(from: int, d: Dictionary) -> void:
+	## Un mot d'un autre joueur de la ville. Rien n'est cru sur parole : chaque nombre est borné, chaque nom vérifié.
+	if not main.share.friends.has(from) or not Jeu.in_town():
+		return
+	match Protocole.text(d.get("e"), 12):
+		"ouvert":
+			var g := Protocole.text(d.get("g"), 12)
+			var eq := Protocole.list(d.get("eq"), 8).filter(func(x: Variant) -> bool: return x is int)
+			if not JEUX.has(g) or from not in eq:
+				return
+			_offer = {"id": from, "g": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "t": DIT * 3.0}
+			if step == "attente" and room.chef == from:
+				_silent = 0.0
+				room.g = g
+				room.r = _offer.r
+				room.eq = eq
+				_show_wait()
+			elif step == "" and open_to_me() and Time.get_ticks_msec() > int(_said_offer.get(from, 0)):
+				_said_offer[from] = Time.get_ticks_msec() + 90000
+				main.hud.toast("%s ouvre une partie au kiosque : %s" % [_name(from), JEUX[g].nom], Style.icon("jeu"))
+		"viens":
+			if step == "attente" and room.chef == me() and Protocole.num(d.get("a"), 0, 1 << 30) == me() and from not in room.eq and room.eq.size() < int(EQUIPIERS[room.g]):
+				room.eq.append(from)
+				_tell = 0.0
+				Son.play("message", -6.0)
+				_show_wait()
+		"part":
+			_gone(from)
+		"pars":
+			var o := _checked(from, Protocole.dict(d.get("d")))
+			if _offer.get("id", 0) == from:
+				_offer = {}
+			if not o.is_empty() and step == "attente" and room.chef == from and not main._busy:
+				_run(o)
+			elif step == "attente" and room.chef == from:
+				_end_wait()
+		_:
+			if game and step in ["entree", "jeu", "fin"] and from in game.crew:
+				game.hears(from, d)
+
+
+func _checked(from: int, d: Dictionary) -> Dictionary:
+	## La partie qu'annonce celui qui mène, remise au propre. Vide si quelque chose ne va pas.
+	var g := Protocole.text(d.get("k"), 12)
+	var eq := Protocole.list(d.get("eq"), 8).filter(func(x: Variant) -> bool: return x is int)
+	if not JEUX.has(g) or eq.size() < 2 or eq[0] != from or me() not in eq:
+		return {}
+	var who := Protocole.list(d.get("qui"), 12).filter(func(w: Variant) -> bool: return w is String and Citadins.townie(w))
+	var o := {"k": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "qui": who}
+	if g in ["cherche", "cache"]:
+		var l := []
+		for s: Variant in Protocole.list(d.get("places"), 20):
+			if s is Array and s.size() == 4:
+				var p := Vector2(Protocole.real(s[0], -80, 80), Protocole.real(s[1], -80, 80))
+				if CacheCache.PARC.has_point(p):
+					l.append([p.x, p.y, Protocole.num(s[2], 0, CacheCache.SORTES.size() - 1), Protocole.real(s[3], -PI, PI)])
+		var order := Protocole.list(d.get("ou"), 20).filter(func(x: Variant) -> bool: return x is int and x >= 0 and x < l.size())
+		if l.size() < 6 or order.size() != l.size() or who.size() < 3:
+			return {}
+		o.merge({"places": l, "ou": order, "nb": Protocole.num(d.get("nb"), 1, 8, 2)})
+	else:
+		var camps := {}
+		var given := Protocole.dict(d.get("camps"))
+		for id: int in eq:
+			camps[id] = Protocole.num(given.get(id), 0, 1)
+		if who.size() < 8:
+			return {}
+		o["camps"] = camps
+	return o
+
+
+func _gone(id: int) -> void:
+	_said_offer.erase(id)
+	if _offer.get("id", 0) == id:
+		_offer = {}
+	if step == "attente":
+		if room.chef == id:
+			main.hud.toast("La partie n'est plus ouverte", Style.icon("amis"))
+			_end_wait()
+		elif id in room.eq:
+			room.eq.erase(id)
+			_show_wait()
+	elif game and step in ["entree", "jeu"] and id in game.crew:
+		var chief: bool = game.crew[0] == id
+		var n := _name(id)
+		game.left_by(id)
+		if chief and not game.boss:
+			main.hud.toast("%s est parti : la partie s'arrête" % n, Style.icon("amis"))
+			_home()
+
+
+func drop(id: int) -> void:
+	## Ce joueur a quitté la ville.
+	_gone(id)
+
+
+func leave() -> void:
+	## Plus de liaison.
+	_offer = {}
+	_said_offer = {}
+	if step == "attente":
+		_end_wait()
+	elif game and not game.alone() and step in ["entree", "jeu"]:
+		if game.boss:
+			for id: int in game.crew.duplicate():
+				if id != game.crew[0]:
+					game.left_by(id)
+		else:
+			_home()

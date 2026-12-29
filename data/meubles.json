@@ -17759,6 +17759,183 @@
    "exclu": true,
    "rond": true,
    "petit": true
+  },
+  "fanion_soleils": {
+   "nom": "Fanion des Soleils",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    1.63,
+    0.42
+   ],
+   "h": 1.52,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Rapporté du camp d'en face, ou presque. Il claque au vent, même quand il n'y en a pas.",
+   "var": [
+    [
+     "#FFB52E",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#FFB52E",
+     "#FFF6E2",
+     "#F4E3C8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.21
+  },
+  "fanion_lunes": {
+   "nom": "Fanion des Lunes",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    1.63,
+    0.42
+   ],
+   "h": 1.52,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "La nuit, on jurerait que son croissant éclaire un peu.",
+   "var": [
+    [
+     "#7B6CF0",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#7B6CF0",
+     "#FFF6E2",
+     "#F4E3C8"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.21
+  },
+  "cabane_carton": {
+   "nom": "Cabane en carton",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    1.56,
+    1.86
+   ],
+   "h": 1.97,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Trois cartons, du ruban adhésif et beaucoup d'imagination. Défense d'entrer aux grandes personnes.",
+   "var": [
+    [
+     "#FF8D78",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#7DB8F2",
+     "#FFF6E2",
+     "#C98F5C"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#C98F5C"
+    ]
+   ],
+   "exclu": true
+  },
+  "sifflet_or": {
+   "nom": "Sifflet d'or",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    0.42,
+    0.34
+   ],
+   "h": 0.25,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "On ne l'obtient qu'en gagnant partout. Un seul coup, et toute la ville se met en équipe.",
+   "var": [
+    [
+     "#D9506A",
+     "#5B4A78",
+     "#F6C64B"
+    ],
+    [
+     "#6F7BE0",
+     "#47407E",
+     "#F6C64B"
+    ],
+    [
+     "#4FAF93",
+     "#5C4634",
+     "#F6C64B"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "tapis_couleurs": {
+   "nom": "Tapis renversé",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "recre",
+   "taille": [
+    2.1,
+    2.1
+   ],
+   "h": 0.03,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Quelqu'un a sauté dans tous les pots. Le tapis, lui, trouve que cela lui va bien.",
+   "var": [
+    [
+     "#FFB52E",
+     "#FFF6E2",
+     "#7B6CF0"
+    ],
+    [
+     "#FF8D78",
+     "#FFF6E2",
+     "#6FA8F0"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#FFD45E",
+     "#47407E",
+     "#5CBF9A"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "plat": true
   }
  },
  "rythme": 2

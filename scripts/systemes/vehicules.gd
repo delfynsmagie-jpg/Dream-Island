@@ -104,6 +104,8 @@ func why_not() -> String:
 		return "On roule dehors"
 	if main.race and main.race.running and not main.race.wheels:
 		return "La course se fait à pied"
+	if main.recess and main.recess.step != "" and main.recess.step != "attente":
+		return "À la récré, on joue à pied"
 	return ""
 
 

@@ -5,6 +5,8 @@ extends RefCounted
 const CELL := 4.0
 const HOLD := 0.4                    ## avance de l'action déjà affichée, en mètres
 
+var only: Array = []                 ## pendant un jeu, seuls ces genres comptent ; vide : tous
+
 var _cells := {}
 var _moving: Array[Interactable] = []
 
@@ -113,9 +115,9 @@ func _near(p: Vector3) -> Array[Interactable]:
 	for x in range(-1, 2):
 		for z in range(-1, 2):
 			for i in _cells.get(k + Vector2i(x, z), []):
-				if i.enabled:
+				if i.enabled and (only.is_empty() or i.kind in only):
 					out.append(i)
 	for i in _moving:
-		if i.enabled:
+		if i.enabled and (only.is_empty() or i.kind in only):
 			out.append(i)
 	return out

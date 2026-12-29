@@ -24,10 +24,10 @@ const TRIALS := 3                    ## quêtes de niveau ouvertes en même temp
 const PART := 0.17                   ## part du niveau que rapporte chacune : les trois en font la moitié
 
 const LE_SOIR := ["ombres"]          ## jamais demandé pour un niveau : personne ne doit veiller jusqu'à 22 h
-const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade", "concerts", "metiers"]      ## quêtes de niveau qui se font à Belle-Étoile
+const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade", "concerts", "metiers", "recres_gagnees"]      ## quêtes de niveau qui se font à Belle-Étoile
 
 ## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
-const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte", "bouchees": "faim", "courses": "piste", "ombres": "minuit", "coton_ciel": "nuages", "concerts": "scene", "metiers": "metiers"}
+const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte", "bouchees": "faim", "courses": "piste", "ombres": "minuit", "coton_ciel": "nuages", "concerts": "scene", "metiers": "metiers", "recres_gagnees": "recre"}
 
 var _t := 2.0
 var _slow := 4.0
@@ -381,6 +381,8 @@ static func _can(what: String) -> bool:
 			return int(Jeu.state.stats.get("courses", 0)) > 0
 		"scene":
 			return int(Jeu.state.stats.get("concerts", 0)) > 0
+		"recre":
+			return int(Jeu.state.stats.get("recres", 0)) > 0
 		"metiers":
 			return int(Jeu.state.stats.get("metiers", 0)) > 0
 		"nuages":

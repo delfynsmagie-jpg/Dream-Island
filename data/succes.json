@@ -710,6 +710,42 @@
   "songes": 800,
   "titre": "Ami des dragons"
  },
+ "recre_1": {
+  "nom": "Un, deux, trois… partez !",
+  "desc": "Finir une partie au kiosque de la récré.",
+  "icone": "jeu",
+  "mesure": "stat:recres",
+  "n": 1,
+  "songes": 300,
+  "titre": ""
+ },
+ "recre_2": {
+  "nom": "Introuvable",
+  "desc": "Rester caché jusqu'au bout, cinq fois.",
+  "icone": "oeil",
+  "mesure": "stat:gagne_cache",
+  "n": 5,
+  "songes": 1500,
+  "titre": "As de la cachette"
+ },
+ "recre_3": {
+  "nom": "Esprit d'équipe",
+  "desc": "Gagner vingt parties à la récré.",
+  "icone": "equipe",
+  "mesure": "stat:recres_gagnees",
+  "n": 20,
+  "songes": 3000,
+  "titre": "Capitaine de Belle-Étoile"
+ },
+ "recre_4": {
+  "nom": "Champion de la récré",
+  "desc": "Gagner les 36 étoiles du kiosque.",
+  "icone": "etoile",
+  "mesure": "stat:etoiles_recre",
+  "n": 36,
+  "songes": 5000,
+  "titre": "Champion de la récré"
+ },
  "scene_1": {
   "nom": "Premier rappel",
   "desc": "Jouer un morceau en entier sur la Scène des Étoiles.",

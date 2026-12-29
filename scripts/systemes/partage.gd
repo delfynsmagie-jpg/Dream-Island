@@ -204,6 +204,7 @@ func drop_all() -> void:
 	## Partie privée : la liaison tombe, mais l'île reste sous nos yeux.
 	_trades.cancel_all()
 	main.games.leave()
+	main.recess.leave()
 	night.forget()
 	tress.close()
 	search.stop()
@@ -224,6 +225,7 @@ func hang_up() -> void:
 	## Raccroche et oublie tout le monde, sans rien changer d'autre.
 	_trades.cancel_all()
 	main.games.leave()
+	main.recess.leave()
 	night.forget()
 	link.close(Protocole.Raison.FERMEE)
 	use(wifi)
@@ -278,6 +280,7 @@ func see_off(id: int, quiet := false) -> void:
 		main.hud.toast(("%s a repris le paquebot" if town.on else "%s a repris la mer") % friends[id].nom, Style.icon("ancre"))
 	_trades.drop(id)
 	main.games.drop(id)
+	main.recess.drop(id)
 	_forget_friend(id)
 	friends.erase(id)
 	_tell()
@@ -500,6 +503,39 @@ func _knows(f: Dictionary, patch: Dictionary) -> void:
 			said.get_or_add(s, {})[k] = hash(patch[s][k])
 
 
+# --- la récré, en ville -------------------------------------------------------------------------------------------------------
+
+const RECRE_MAX := 2600              ## octets : une partie de cache-cache annoncée tient largement dedans
+const RECRE_DEBIT := 30              ## messages par seconde et par joueur
+
+func recess_say(d: Dictionary) -> void:
+	## Un mot de la récré à tous ceux de la ville : celui qui l'anime le passe aux autres.
+	if not town.on or link == null:
+		return
+	if hosting():
+		link.send_all(Protocole.M.JEU, d.merged({"de": me}), _playing())
+	elif role == "ami" and stage == "joue":
+		link.send(1, Protocole.M.JEU, d)
+
+
+func _recess_pass(id: int, d: Dictionary) -> void:
+	## On signe le message du vrai numéro de son auteur, et l'on ne passe ni les pavés, ni les rafales.
+	var f: Dictionary = friends.get(id, {})
+	if f.get("etat", "") != "joue" or d.is_empty() or var_to_bytes(d).size() > RECRE_MAX:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(f.get("recre_t", 0)) > 1000:
+		f["recre_t"] = now
+		f["recre_n"] = 0
+	f["recre_n"] = int(f.get("recre_n", 0)) + 1
+	if int(f.recre_n) > RECRE_DEBIT:
+		return
+	d = d.duplicate()
+	d["de"] = id
+	link.send_all(Protocole.M.JEU, d, _playing(id))
+	main.recess.hears(id, d)
+
+
 # --- états ---------------------------------------------------------------------------------------------------------------
 
 func my_state() -> Dictionary:
@@ -695,6 +731,7 @@ func _say_bye(id: int) -> void:
 	var was: bool = f.etat == "joue"
 	_trades.drop(id)
 	main.games.drop(id)
+	main.recess.drop(id)
 	_forget_friend(id)
 	friends.erase(id)
 	_nonce.erase(id)
@@ -751,7 +788,10 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		if kind == Protocole.M.DEMANDE:
 			town.hears(id, Protocole.dict(data))
 			return
-		if kind in [Protocole.M.BATIR, Protocole.M.EXPLOIT, Protocole.M.JEU, Protocole.M.EFFET, Protocole.M.ORDRE]:
+		if kind == Protocole.M.JEU:
+			_recess_pass(id, Protocole.dict(data))
+			return
+		if kind in [Protocole.M.BATIR, Protocole.M.EXPLOIT, Protocole.M.EFFET, Protocole.M.ORDRE]:
 			return
 		if kind == Protocole.M.TROC and not _fair(id, Protocole.dict(data)):
 			return
@@ -1570,7 +1610,7 @@ func join(address: String, port: int, with_code: String) -> void:
 ## En ville, celui qui anime est peut-être un inconnu. On n'écoute de lui que ce qui montre les gens : ni l'avancée, ni les outils,
 ## ni les bâtiments, ni le calendrier de personne ne passent par là.
 const TOWN_HEARS := [Protocole.M.QUI, Protocole.M.NON, Protocole.M.FIN, Protocole.M.ILE, Protocole.M.ETATS, Protocole.M.ARRIVEE, Protocole.M.DEPART,
-	Protocole.M.GESTE, Protocole.M.TENUE, Protocole.M.BAVARDE, Protocole.M.PHRASE, Protocole.M.TROC]
+	Protocole.M.GESTE, Protocole.M.TENUE, Protocole.M.BAVARDE, Protocole.M.PHRASE, Protocole.M.TROC, Protocole.M.JEU]
 
 
 func _guest_hears(kind: int, data: Variant) -> void:
@@ -1670,7 +1710,9 @@ func _guest_hears(kind: int, data: Variant) -> void:
 		Protocole.M.TROC:
 			_trades.guest_hears(d)
 		Protocole.M.JEU:
-			if stage == "joue":
+			if town.on:
+				main.recess.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
+			elif stage == "joue":
 				main.games.hears(1, d)
 
 
@@ -1911,6 +1953,7 @@ func _reach_again() -> void:
 	## Coupure en pleine partie (tunnel, écran éteint…) : on frappe à nouveau à la porte, sans rien dire au joueur trop vite.
 	stage = "retour"
 	main.games.leave()
+	main.recess.leave()
 	_call.t = QUIET / 5.0
 	_call.essais = 0
 	main.hud.hint("La liaison a sauté. On retente…", QUIET)

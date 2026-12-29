@@ -33,6 +33,7 @@ var emote_pace := 1.0                ## son allure : sur scène, elle suit la mu
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
 var pace := 1.0                      ## allure : un plat léger la relève, le ventre vide la baisse
+var sway := 1.0                      ## ce qu'un jeu y change : la peinture des autres, un fanion à l'épaule
 var over := {}                       ## saut lancé en cours : {a, p, y0, y, d, t, T}
 var outside_ := true                 ## dehors, sur l'île
 var can_swim := false                ## il a sa combinaison
@@ -310,7 +311,7 @@ func _process(delta: float) -> void:
 		if want != Vector2.ZERO:
 			var k := want.length()
 			var v := lerpf(WALK_SPEED * 0.55, WALK_SPEED, k / 0.62) if k < 0.62 else lerpf(WALK_SPEED, RUN_SPEED, (k - 0.62) / 0.38)
-			target_v = want.normalized() * (v if not swimming else v * 0.58) * pace
+			target_v = want.normalized() * (v if not swimming else v * 0.58) * pace * sway
 		_vel = _vel.lerp(target_v, 1.0 - exp(-delta * (12.0 if want != Vector2.ZERO else 16.0)))
 	if _vel.length() < 0.03:
 		_vel = Vector2.ZERO

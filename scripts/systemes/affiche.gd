@@ -148,6 +148,7 @@ func list() -> Array:
 			"desc": "À l'heure pile et à la demie, même quand tu ne joues pas : les arbres et les rochers se regarnissent, le potager pousse, les poules pondent, et les magasins remplissent leurs rayons.",
 			"lignes": [[Style.icon("lune"), "Une sieste dans ton lit, et c'est tout de suite"]], "lieu": Vector2.INF, "repere": ""})
 	out.append(_town(now))
+	out.append(_recess())
 	out.append(_stage())
 	out.append(_jobs())
 	out.append_array(_real_feasts())
@@ -204,6 +205,14 @@ func _town(now: float) -> Dictionary:
 	return {"id": "ville", "nom": "Fête de Belle-Étoile", "tex": Style.icon("note"), "couleur": Color("#e0679a"), "heures": "Tous les soirs, de 20 h à 1 h", "s": s,
 		"desc": "Dans la grande ville, on danse tous les soirs devant la tour.", "lignes": [] if ok else [[Style.icon("paquebot"), "Le paquebot t'y emmène au niveau 15", false]],
 		"lieu": main.batiments.threshold("grand_port") if ok and not Clock.town else Vector2.INF, "repere": "paquebot"}
+
+
+func _recess() -> Dictionary:
+	var ok := Recre.open_to_me()
+	return {"id": "recre", "nom": "La récré", "tex": Style.icon("jeu"), "couleur": Color("#ff8d78"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.recre), ok, 29.0],
+		"desc": "Au kiosque à la grande casquette, au bord de la place : cache-cache dans le parc, bataille des couleurs et fanions. Des habitants complètent les équipes, et tes amis aussi s'ils sont là.",
+		"lignes": [[Style.icon("etoile"), "%d étoile%s de récré sur 36" % [Recre.total(), "s" if Recre.total() > 1 else ""]], [Style.icon("cadeau"), "Des cadeaux à 5, 12, 21 et 32 étoiles"]],
+		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
 
 
 func _stage() -> Dictionary:

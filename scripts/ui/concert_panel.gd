@@ -79,7 +79,7 @@ func _draw_top() -> void:
 	var f := Style.F_TITRE
 	var s := Style.ts(34)
 	var coins := "+%d" % int(g.piecettes)
-	var pct := "%d %% %s" % [roundi(float(g.part) * 100.0), g.get("mot", "juste")] + (", ton record" if g.record else "")
+	var pct := (String(g.gros) if g.has("gros") else "%d %% %s" % [roundi(float(g.part) * 100.0), g.get("mot", "juste")]) + (", ton record" if g.record else "")
 	var w := f.get_string_size(pct, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 	var w2 := f.get_string_size(coins, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 	var x := c - (w + w2 + 84.0) * 0.5

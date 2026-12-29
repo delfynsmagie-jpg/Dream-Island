@@ -127,6 +127,10 @@ const PAS := {
 	"achat_ville": ["Faire les boutiques en ville", "Meubles de tous les styles, haute couture, fleurs rares, instruments : achète quelque chose dans une boutique de Belle-Étoile.", "boutique", "grand_port"],
 	"roue": ["Monter dans la Grande Roue", "Au nord-est de la ville. On s'assoit, et l'on regarde.", "etoile", "grand_port"],
 	"fete_ville": ["Danser à la fête", "Chaque soir de 20 h à 1 h, devant la grande tour. Personne ne juge.", "danse", "grand_port"],
+	"jeu_cherche": ["Trouver tout le monde", "À Belle-Étoile, au bord de la place, un kiosque porte une grande casquette. Choisis « Je cherche », puis regarde dans les buissons, les tonneaux et les cartons du parc.", "oeil", "grand_port"],
+	"jeu_cache": ["Rester introuvable", "Au kiosque de la récré, choisis « Je me cache ». La lumière au sol montre ce que le chercheur regarde : tiens jusqu'au bout.", "tente", "grand_port"],
+	"jeu_couleurs": ["Gagner la bataille des couleurs", "Au kiosque de la récré. La place se peint sous tes pieds : cours, saute, renverse le seau. L'équipe qui couvre le plus gagne.", "pinceau", "grand_port"],
+	"jeu_fanions": ["Gagner aux fanions", "Au kiosque de la récré. Prends le fanion d'en face et rapporte-le dans ton camp, sans te faire toucher.", "drapeau", "grand_port"],
 	"concert": ["Jouer un morceau en entier", "La Scène des Étoiles est devant la grande tour. Monte dessus, choisis un morceau et un instrument, puis frappe les grosses touches quand les notes arrivent dessus.", "note", "grand_port"],
 	"deux_etoiles": ["Gagner deux étoiles", "Deux étoiles sur un même morceau. Commence par « Facile » : plus tu frappes au bon moment, plus les étoiles se remplissent.", "etoile", "grand_port"],
 	"trois_instruments": ["Essayer trois instruments", "Batterie, basse, guitare, clavier ou flûte : chacun joue ses notes à lui. Avec des amis, chacun prend le sien.", "guitare", "grand_port"],
@@ -195,6 +199,7 @@ const CHAPITRES := [
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
+	["recre", "À la récré", "jeu", ["tapis_couleurs", 1], ["jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions"]],
 	["scene", "La Scène des Étoiles", "note", ["micro_scene", 1], ["concert", "deux_etoiles", "trois_instruments"]],
 	["metiers", "Un métier pour de vrai", "sac_dos", ["cloche_service", 1], ["service", "bouquets", "tournee", "rang_confirme"]],
 	["train", "Le train des nuages", "nuage", ["lanterne_nuage", 2], ["train_ciel", "voir_celestine", "rencontre_rares"]],
@@ -206,7 +211,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -420,6 +425,8 @@ static func ok(id: String) -> bool:
 			return EN_VILLE.any(func(b: String) -> bool: return _stat("achats_" + b) > 0)
 		"roue", "fete_ville", "invite_ville", "pierre_ciel", "grand_soleil", "grande_nuit":
 			return _stat(id) > 0
+		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions":
+			return _stat("gagne_" + id.trim_prefix("jeu_")) > 0
 		"concert":
 			return _stat("concerts") > 0
 		"deux_etoiles":

@@ -722,6 +722,15 @@
    8
   ],
   [
+   "recres_gagnees",
+   1,
+   "Gagner {n} parties à la récré",
+   15,
+   "jeu",
+   "recre",
+   9
+  ],
+  [
    "concerts",
    1,
    "Jouer {n} concerts sur la Scène des Étoiles",
