@@ -120,7 +120,7 @@ const PAS := {
 
 	"modeler": ["Modeler l'île", "« Construire », puis « Modeler l'île » : falaises, rivières, collines, chemins. Dessine avec le doigt.", "relief", ""],
 	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque mercredi et chaque samedi. Chacun a besoin de sa maison. Ceux de Belle-Étoile peuvent venir aussi, si tu les invites.", "tete", "visiteur"],
-	"voyage": ["Partir en voyage", "À partir du niveau 10, Nérée t'emmène sur trois îles pleines de ressources, contre une perle de rêve. Le port en vend.", "gare", "port"],
+	"voyage": ["Partir en voyage", "À partir du niveau 10, la barque du port t'emmène sur trois îles pleines de ressources. Un aller-retour est offert toutes les demi-heures. Entre deux, c'est une perle de rêve, et le port en vend.", "gare", "port"],
 
 	"bateau": ["Avoir ton propre bateau", "Au bout du ponton, un petit bateau attend un vrai marin. Touche-le, ou demande « Le petit bateau » à Nérée. Il faut du bois, de la fibre, du minerai et des piécettes.", "ancre", "ponton"],
 	"en_mer": ["Naviguer 200 mètres", "Au bout du ponton, touche ton bateau, puis « Prendre la mer ». Il se dirige comme quand tu marches. Pour descendre, approche-toi d'un rivage et touche « Débarquer ».", "vent", "ponton"],
