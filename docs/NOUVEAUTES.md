@@ -2,6 +2,22 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.21
+
+- **Ton petit bateau**, dès le niveau 14. Il t'attend au bout du ponton de Nérée, avec sa pancarte, en six couleurs : 6 000 piécettes, 40 bûches, 20 fibres et 8 minerais dorés.
+- **Prends la mer.** Tu le diriges comme quand tu marches. Près d'une plage, touche « Débarquer ». Ton animal s'installe à l'avant.
+- **Le tour de l'île** : huit bouées à longer, chacune sonne sa note. Ton meilleur temps est gardé.
+- **Cinq îlots à découvrir** : trois palmiers et du sable, un vieux phare éteint, un îlot qui respire, une épave et son coffre, un rocher habité par des macareux.
+- **Le phare à rallumer** : trouve six verres polis, répare sa lampe, et il éclairera la mer toutes les nuits. On peut aussi monter tout en haut.
+- **La pêche au large** : huit poissons que l'on ne trouve qu'en mer, du poisson volant à la raie manta. Ils entrent aussi au musée.
+- Des dauphins, des bouteilles à la mer, une carte de la mer et un carnet de bord qui note tout ce que tu as trouvé.
+- Douze nouveaux objets : lampe de verre poli, hublot, rose des vents, pouf macareux, tabouret-tortue, cloche de bord…
+- Un nouveau chapitre de quêtes, huit succès et quatre sortes de quêtes de niveau.
+- **Les outils partent enfin du bon côté** : la canne à pêche pointait derrière la tête, la hache, la pioche et le filet frappaient à côté.
+- **Quand tu montres un poisson ou un insecte, on le voit** : le panneau qui le nomme passait devant.
+- Corrigé : sur huit sièges, on flottait un peu au-dessus. Les plus gros poissons demandaient beaucoup trop de temps. Dans une partie privée, certaines étapes de quêtes faites par un ami ne comptaient pas pour l'île.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.20
 
 - **La récré, à Belle-Étoile**, dès le niveau 15. Au bord de la place, un kiosque porte une grande casquette : c'est là que l'on choisit son jeu, seul ou à plusieurs, en facile, normal ou difficile.

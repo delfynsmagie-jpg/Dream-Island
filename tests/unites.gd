@@ -961,8 +961,8 @@ func t_plans_degages() -> void:
 		var at := Vector3(p.x, walk.height(p.x, p.y), p.y)
 		var f := Vector3(0, 0, 1).rotated(Vector3.UP, rng.randf() * TAU)
 		var to := at + Vector3(0, 0.8, 0)
-		bad[0] += 1 if rig.sight(at + f * 3.2 + Vector3(0, 1.45, 0), to) > 0 else 0
-		bad[1] += 1 if rig.sight(at + rig.open_side(at, f, 3.2, 1.45) * 3.2 + Vector3(0, 1.45, 0), to) > 0 else 0
+		bad[0] += 1 if rig.sight(at + f * Main.MONTRE.x + Vector3(0, Main.MONTRE.y, 0), to) > 0 else 0
+		bad[1] += 1 if rig.sight(at + rig.open_side(at, f, Main.MONTRE.x, Main.MONTRE.y) * Main.MONTRE.x + Vector3(0, Main.MONTRE.y, 0), to) > 0 else 0
 		var eye := at + Vector3(0, 1.65, 0)
 		for w in 2:
 			var g: Vector3 = [Vector3(1.0, 0.0, 0.10).normalized(), rig.far_side(eye, Vector3(1.0, 0.0, 0.10).normalized())][w]

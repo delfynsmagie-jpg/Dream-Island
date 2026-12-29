@@ -1748,12 +1748,17 @@ func _rummage(i: Interactable) -> void:
 	_free()
 
 
+const MONTRE := Vector2(3.4, 1.54)   ## recul et hauteur de la caméra quand on montre une trouvaille
+
+
 func celebrate(id: String, detail: String, first: bool, record := false) -> void:
 	## Le joueur montre sa trouvaille à la caméra : nom, fiche, première fois ou record.
 	var it: Dictionary = Db.items[id]
 	var to := cam.cam.global_position - player.global_position
-	var f := cam.open_side(player.global_position, Vector3(to.x, 0, to.z).normalized(), 3.2, 1.45)
-	cam.set_shot(player.global_position + f * 3.2 + Vector3(0, 1.45, 0), player.global_position + Vector3(0, 1.08, 0), 38.0)
+	var f := cam.open_side(player.global_position, Vector3(to.x, 0, to.z).normalized(), MONTRE.x, MONTRE.y)
+	# la trouvaille au milieu de l'image, sous le bandeau qui la nomme : avant, il la cachait
+	var up := player.avatar.position.y                     # debout dans son bateau, il est un peu plus haut
+	cam.set_shot(player.global_position + f * MONTRE.x + Vector3(0, MONTRE.y + up, 0), player.global_position + Vector3(0, 1.47 + up, 0), 38.0)
 	cam.stage([player.global_position], [player])
 	player.face_toward(player.global_position + f)
 	player.avatar.hold_tool("")
@@ -1768,7 +1773,7 @@ func celebrate(id: String, detail: String, first: bool, record := false) -> void
 	mi.position = -bb.get_center() * s
 	mi.scale = Vector3.ONE * s
 	player.add_child(hold)
-	hold.position = Vector3(0.0, 1.40, 0.10)
+	hold.position = Vector3(0.0, 1.42 + up, 0.10)
 	hold.scale = Vector3.ONE * 0.1
 	create_tween().tween_property(hold, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	create_tween().tween_property(hold, "rotation:y", TAU * 0.92, 2.4).from(-0.5)

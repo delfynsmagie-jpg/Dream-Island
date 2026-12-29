@@ -864,7 +864,7 @@ func _repair() -> void:
 	Son.play("cristal", -5.0)
 	await main._wait(1.3)
 	var p := decor._beam.position
-	main.cam.set_shot(p + Vector3(-9.0, -1.2, 11.0), p + Vector3(0, -1.0, 0), 44.0)
+	main.cam.set_shot(p + Vector3(-9.0, -1.2, 11.0), p + Vector3(0, 0.5, 0), 44.0)      # la lampe au milieu : une bonne nouvelle qui arrive ne la cache pas
 	await main._wait(1.1)
 	decor.shine(true)
 	Son.play("phare", -3.0)
