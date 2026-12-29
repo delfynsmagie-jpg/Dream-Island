@@ -23,12 +23,12 @@ static func store() -> Dictionary:
 
 
 static func sold() -> Array:
-	## Ce que vend Ventôse, et ce que conduisent les villageois : tout, sauf le nuage.
+	## Ce que vend Ventôse, et ce que conduisent les villageois : tout, sauf le nuage et le petit bateau (voir Navigation).
 	return Db.vehicules.keys().filter(func(id: String) -> bool: return not Db.vehicules[id].get("exclu", false))
 
 
 static func owned() -> Array:
-	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id))
+	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id) and not Db.vehicules[id].get("mer", false))
 
 
 static func color_of(id: String) -> int:
@@ -88,6 +88,8 @@ func world_ready() -> void:
 
 
 func clear() -> void:
+	if main.player.ride != null and main.player.floats():
+		main.player.dismount()           # l'île change : le bateau l'attendra au ponton
 	step_off()
 
 
@@ -96,7 +98,7 @@ func riding() -> bool:
 
 
 func refresh_button() -> void:
-	main.hud.set_ride("" if main.inside else current(), riding())
+	main.hud.set_ride("" if main.inside or main.player.floats() else current(), riding())
 
 
 func why_not() -> String:
@@ -139,8 +141,8 @@ func toggle(id := "") -> void:
 func step_off() -> void:
 	if main.player == null or main.player.ride == null or not riding():
 		return
-	if not main.player.over.is_empty() or main.player.over_water():
-		return                           # pas au milieu de la rivière
+	if not main.player.over.is_empty() or main.player.over_water() or main.player.floats():
+		return                           # pas au milieu de la rivière, et du bateau on débarque (voir Navigation)
 	main.player.dismount()
 	_roll.stop()
 	refresh_button()
@@ -150,7 +152,7 @@ func tick(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:
 		_look = 0.4
-		if main.hud._ride.visible != (current() != "" and not main.inside):
+		if main.hud._ride.visible != (current() != "" and not main.inside and not main.player.floats()):
 			refresh_button()
 	_edge -= delta
 	if _edge <= 0.0:
@@ -167,6 +169,8 @@ func tick(delta: float) -> void:
 	if main.inside:
 		step_off()
 		return
+	if main.player.floats():
+		return                           # en mer, c'est Navigation qui compte, et le moteur qui chante
 	var v: float = main.player.speed
 	# distance parcourue, comptée tous les dix mètres
 	_m += v * delta
@@ -275,7 +279,7 @@ static func model(id: String, color: int) -> Node3D:
 	var mat := Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur_jour": 0.35})
 	var add := func(n: String, p: Vector3, turn := 0.0) -> void:
 		var mi := MeshInstance3D.new()
-		mi.mesh = Modeles.mesh("vehicules", n)
+		mi.mesh = Modeles.mesh(String(spec.get("fichier", "vehicules")), n)
 		mi.material_override = mat
 		mi.position = p
 		mi.rotation.y = turn

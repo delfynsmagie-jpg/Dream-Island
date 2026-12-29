@@ -29,7 +29,7 @@ static func _keep(file: String, scene: PackedScene) -> void:
 static func needed(w: Dictionary) -> Array:
 	## Fichiers que cette île va demander tout de suite : on les ouvre d'avance, pendant que l'écran de chargement s'anime.
 	var out := {}
-	for f: String in ["arbres", "plantes", "fleurs", "decors", "creuse", "collection", "cultures", "vehicules", "conduite", "pieces", "props", "interieur", "maison", "maison_plus"]:
+	for f: String in ["arbres", "plantes", "fleurs", "decors", "creuse", "collection", "cultures", "vehicules", "mer", "conduite", "pieces", "props", "interieur", "maison", "maison_plus"]:
 		out[f] = true
 	for o: Dictionary in w.get("batiments", {}).values():
 		out["bat_" + String(o.b)] = true

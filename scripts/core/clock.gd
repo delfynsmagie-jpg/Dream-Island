@@ -48,6 +48,11 @@ func now() -> float:
 	return Time.get_unix_time_from_system() + _bias + shift
 
 
+func world() -> float:
+	## La même chose, mais pareille pour tout le monde : le souffle de l'île ne connaît ni les pays, ni l'heure d'été.
+	return Time.get_unix_time_from_system() + shift
+
+
 func today() -> int:
 	## Numéro du jour, compté depuis 1970. Il change à 5 h : à deux heures du matin, on est encore la veille au soir.
 	return floori((now() - MORNING * 3600.0) / 86400.0)
@@ -112,7 +117,7 @@ func _process(delta: float) -> void:
 
 func settle() -> void:
 	## Compte les demi-heures passées depuis la dernière fois, puis le jour, s'il a changé.
-	var b := floori(now() / (TOUR * 60.0))
+	var b := floori(world() / (TOUR * 60.0))
 	if b != beat:
 		var n := clampi(b - beat, 0, CATCH) if beat > 0 else 0
 		beat = b
@@ -126,7 +131,7 @@ func settle() -> void:
 
 func count() -> void:
 	## La demi-heure en cours est déjà comptée : chez un ami, c'est lui qui l'a fait.
-	beat = floori(now() / (TOUR * 60.0))
+	beat = floori(world() / (TOUR * 60.0))
 
 
 func rest() -> void:
@@ -141,7 +146,7 @@ func _renew(quiet: bool) -> void:
 
 func next_in(n := 1) -> int:
 	## Minutes avant le n-ième renouvellement à venir.
-	var left := TOUR - fposmod(now() / 60.0, TOUR)
+	var left := TOUR - fposmod(world() / 60.0, TOUR)
 	return maxi(1, ceili(left)) + (maxi(n, 1) - 1) * TOUR
 
 

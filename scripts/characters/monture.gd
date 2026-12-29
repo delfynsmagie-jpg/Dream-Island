@@ -16,6 +16,7 @@ var turning := 0.0                   ## vitesse de rotation, en radians par seco
 var pushing := false                 ## le joueur accélère
 
 var air := -1.0                      ## en plein saut : de 0 à 1 ; sinon -1
+var busy := false                    ## à bord, il s'est levé pour pêcher : le bateau tangue, mais ne lui dicte plus sa posture
 
 var _wheels: Array[MeshInstance3D] = []
 var _crank: MeshInstance3D
@@ -24,6 +25,8 @@ var _spin := 0.0
 var _lean := 0.0
 var _beat := 0.0
 var _t := 0.0
+var _wake: MeshInstance3D            ## le sillage du bateau
+var _foam := 0.0
 
 
 static func teach(a: CharacterRig) -> void:
@@ -68,12 +71,31 @@ func ride(k: String, color := 0) -> void:
 			_crank = _piece(k + "_pedalier", mat, Vector3(0, spec.pedalier[0], spec.pedalier[1]))
 			add_child(_crank)
 	_lean = 0.0
+	busy = false
+	if k == "bateau":
+		_trail()
 	_pose(0.0)
+
+
+func _trail() -> void:
+	## L'écume derrière le bateau. Elle reste à plat sur l'eau, même quand la coque se balance ; la nuit, le plancton l'allume.
+	_wake = MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(4.4, 7.6)
+	_wake.mesh = pm
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/sillage.gdshader")
+	m.set_shader_parameter("vagues", preload("res://assets/textures/eau_vagues.png"))
+	m.set_shader_parameter("force", 0.0)
+	_wake.material_override = m
+	_wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_wake.top_level = true
+	add_child(_wake)
 
 
 func _piece(n: String, mat: Material, p := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = Modeles.mesh("vehicules", n)
+	mi.mesh = Modeles.mesh(String(spec.get("fichier", "vehicules")), n)
 	mi.material_override = mat
 	mi.position = p
 	mi.layers = 1 | 4
@@ -91,6 +113,7 @@ func get_off() -> void:
 	_boots.clear()
 	_wheels.clear()
 	_crank = null
+	_wake = null
 	if avatar is Avatar:
 		(avatar as Avatar).show_shoes(true)
 	avatar.transform = Transform3D(Basis.from_scale(_size), Vector3.ZERO)
@@ -109,6 +132,11 @@ func roll(delta: float) -> void:
 	_lean = lerpf(_lean, clampf(-turning * k * 0.17, -LEAN_MAX, LEAN_MAX), 1.0 - exp(-delta * 7.0))
 	_animate(delta, k)
 	_pose(_lean)
+	if _wake:
+		var g := (get_parent() as Node3D).global_transform
+		_wake.global_transform = Transform3D(g.basis.orthonormalized(), Vector3(g.origin.x, 0.055, g.origin.z)).translated_local(Vector3(0, 0, -4.1))
+		_foam = lerpf(_foam, k, 1.0 - exp(-delta * 2.4))
+		(_wake.material_override as ShaderMaterial).set_shader_parameter("force", _foam)
 
 
 func _pose(lean: float) -> void:
@@ -117,24 +145,31 @@ func _pose(lean: float) -> void:
 	if id == "nuage":
 		# il flotte : un lent balancement, et le nez qui se lève quand il file
 		tilt = Transform3D(Basis(Vector3.BACK, lean * 1.2 + sin(_t * 1.1) * 0.025) * Basis(Vector3.RIGHT, sin(_t * 1.7) * 0.02 - clampf(speed / 7.0, 0.0, 1.0) * 0.07), Vector3(0, sin(_t * 1.9) * 0.028, 0))
+	var seat := Vector3(0, float(spec.h), 0)
+	if id == "bateau":
+		# la houle : il roule, il tangue, et il lève le nez quand il file
+		tilt = Transform3D(Basis(Vector3.BACK, lean * 1.5 + sin(_t * 1.25) * 0.034) * Basis(Vector3.RIGHT, sin(_t * 1.65 + 0.7) * 0.026 - clampf(speed / 6.5, 0.0, 1.0) * 0.055), Vector3(0, sin(_t * 1.45) * 0.022 + clampf(speed / 6.5, 0.0, 1.0) * 0.03, 0))
+		seat = Vector3(0, float(spec.h), float(spec.siege)) if not busy else Vector3(0, float(spec.h), 0.06)
 	if air >= 0.0:
 		# le nez se lève, puis tout se remet à plat avant de toucher le sol
 		tilt = tilt * Transform3D(Basis(Vector3.RIGHT, -0.42 * sin(minf(air * 1.5, 1.0) * PI) + 0.10 * sin(clampf(air * 1.5 - 0.5, 0.0, 1.0) * PI)), Vector3.ZERO)
 	transform = tilt
-	avatar.transform = tilt * Transform3D(Basis.from_scale(_size), Vector3(0, float(spec.h), 0))
+	avatar.transform = tilt * Transform3D(Basis.from_scale(_size), seat)
 
 
 func _animate(delta: float, k: float) -> void:
-	if avatar.in_action():
+	_t += delta
+	if avatar.in_action() or busy:
 		return
 	_beat += delta
-	_t += delta
 	var n := ""
 	var rate := 1.0
 	match id:
 		"velo":
 			n = "velo" if pushing or k > 0.75 else "velo_libre"
 			rate = clampf(0.45 + k * 0.75, 0.5, 1.2)
+		"bateau":
+			n = "sit"
 		"nuage":
 			n = "skate"                  # debout, comme sur une planche : c'est le nuage qui travaille
 		"roller":

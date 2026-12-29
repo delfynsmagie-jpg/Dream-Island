@@ -258,5 +258,60 @@
     "#FFE9A8"
    ]
   ]
+ },
+ "bateau": {
+  "nom": "Petit bateau",
+  "article": "le",
+  "prix": 6000,
+  "mat": {
+   "bois": 40,
+   "fibre": 20,
+   "minerai": 8
+  },
+  "niv": 14,
+  "exclu": true,
+  "mer": true,
+  "fichier": "mer",
+  "v": 6.6,
+  "acc": 2.5,
+  "frein": 1.5,
+  "tour": 1.55,
+  "h": -0.1,
+  "siege": -0.62,
+  "roues": [],
+  "rayon": 0.03,
+  "desc": "Il tient bien la mer, à condition que la mer soit d'accord.",
+  "var": [
+   [
+    "#F27C6B",
+    "#FFF6E6",
+    "#FFD35C"
+   ],
+   [
+    "#4FA3CE",
+    "#FFF6E6",
+    "#FF9F7A"
+   ],
+   [
+    "#6CC29A",
+    "#FFF6E6",
+    "#F7A5C4"
+   ],
+   [
+    "#9484EA",
+    "#FFFFFF",
+    "#FFE08A"
+   ],
+   [
+    "#F2B33D",
+    "#FFFFFF",
+    "#5E8FD6"
+   ],
+   [
+    "#3E4C78",
+    "#FFF3DE",
+    "#F2849A"
+   ]
+  ]
  }
 }

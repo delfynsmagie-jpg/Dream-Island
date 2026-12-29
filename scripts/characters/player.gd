@@ -34,6 +34,7 @@ var outside_ := true                 ## dehors, sur l'île
 var can_swim := false                ## il a sa combinaison
 var swimming := false
 var diving := false                  ## sous l'eau : c'est la plongée qui tient la hauteur
+var sail := Callable()               ## à bord du petit bateau : (d'où, mouvement) -> où l'on arrive (voir Navigation)
 
 var _vel := Vector2.ZERO
 var _phase := 0.0
@@ -149,7 +150,7 @@ func hop(to: Vector2, y: float, high: float, time: float) -> void:
 
 
 func jump() -> void:
-	if jump_t < 0.0 and over.is_empty() and not locked and not sitting and not swimming:
+	if jump_t < 0.0 and over.is_empty() and not locked and not sitting and not swimming and not floats():
 		var l := ahead()
 		if not l.is_empty():
 			# une rivière à franchir ou une falaise à descendre : on s'élance
@@ -172,7 +173,7 @@ const FALL := 11.0
 
 func ahead() -> Dictionary:
 	## Le grand saut possible d'ici : par-dessus la rivière en roulant, ou du haut d'une falaise. {} sinon.
-	if not outside_ or sitting or swimming or not over.is_empty():
+	if not outside_ or sitting or swimming or floats() or not over.is_empty():
 		return {}
 	if glides():
 		var l := walk.leap(pos2(), dir, _roll)
@@ -184,6 +185,11 @@ func ahead() -> Dictionary:
 func hovers() -> bool:
 	## Le nuage glisse au-dessus de l'eau comme de l'herbe.
 	return ride.id == "nuage"
+
+
+func floats() -> bool:
+	## À bord du petit bateau : c'est la mer qui le porte.
+	return ride.id == "bateau"
 
 
 func over_water() -> bool:
@@ -297,7 +303,11 @@ func _process(delta: float) -> void:
 		_vel = Vector2.ZERO
 	var before := pos2()
 	if _vel != Vector2.ZERO:
-		var p := walk.slide(before, _vel * delta, RADIUS) if (not can_swim or rolling) and not hovers() else walk.swim(before, _vel * delta, RADIUS, swimming and not rolling)
+		var p: Vector2
+		if floats():
+			p = sail.call(before, _vel * delta) if sail.is_valid() else before
+		else:
+			p = walk.slide(before, _vel * delta, RADIUS) if (not can_swim or rolling) and not hovers() else walk.swim(before, _vel * delta, RADIUS, swimming and not rolling)
 		global_position.x = p.x
 		global_position.z = p.y
 		if path.size() > 0 and p.distance_to(before) < _vel.length() * delta * 0.2:
@@ -317,7 +327,8 @@ func _process(delta: float) -> void:
 		_wet(can_swim and walk.swimmable(q.x, q.y) and (swimming or walk.floor_at(q.x, q.y) < -100.0))
 	_keep_distance(delta)
 	speed = pos2().distance_to(before) / maxf(delta, 0.0001)
-	Jeu.state.stats.steps += speed * delta
+	if not floats():
+		Jeu.state.stats.steps += speed * delta
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 16.0))
 	_vertical(delta)
 	if rolling:
@@ -333,12 +344,12 @@ func _drive(delta: float, want: Vector2) -> void:
 	## Conduite : on accélère, on tourne en courbe, on continue sur sa lancée. Le sable et l'eau freinent.
 	var s: Dictionary = ride.spec
 	var ground := walk.surface(global_position.x, global_position.z)
-	var grip: float = {"sable": 0.70, "eau": 0.48, "terre": 1.06, "pierre": 1.06, "bois": 1.0}.get(ground, 0.94) if not hovers() else 1.0
+	var grip: float = {"sable": 0.70, "eau": 0.48, "terre": 1.06, "pierre": 1.06, "bois": 1.0}.get(ground, 0.94) if not hovers() and not floats() else 1.0
 	ride.pushing = want != Vector2.ZERO
 	if want != Vector2.ZERO:
 		var a := dir.angle_to(want)
 		# à l'arrêt, on pivote presque sur place ; lancé, on décrit une courbe
-		var rate := float(s.tour) * lerpf(2.6, 1.0, clampf(_roll / float(s.v), 0.0, 1.0))
+		var rate := float(s.tour) * lerpf(2.6 if not floats() else 1.0, 1.0, clampf(_roll / float(s.v), 0.0, 1.0))
 		dir = dir.rotated(clampf(a, -rate * delta, rate * delta))
 		var goal := float(s.v) * grip * lerpf(0.32, 1.0, clampf((want.length() - 0.15) / 0.80, 0.0, 1.0)) * clampf(1.12 - absf(a) * 0.45, 0.20, 1.0) * minf(pace, 1.0)
 		_roll = move_toward(_roll, goal, delta * (float(s.acc) if goal > _roll else float(s.frein) * 2.4))
@@ -401,6 +412,10 @@ func _follow_path(_delta: float) -> Vector2:
 
 func _vertical(delta: float) -> void:
 	if sitting or aloft or diving:
+		return
+	if floats():
+		_y = lerpf(_y, IslandData.SEA_LEVEL, 1.0 - exp(-delta * 9.0))      # le roulis, lui, vient de la monture
+		global_position.y = _y
 		return
 	if swimming:
 		var w := walk.water_y(global_position.x, global_position.z)

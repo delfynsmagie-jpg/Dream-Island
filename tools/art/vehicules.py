@@ -145,6 +145,7 @@ def nuage():
 
 
 VAR = {
+    "bateau": [["#F27C6B", "#FFF6E6", "#FFD35C"], ["#4FA3CE", "#FFF6E6", "#FF9F7A"], ["#6CC29A", "#FFF6E6", "#F7A5C4"], ["#9484EA", "#FFFFFF", "#FFE08A"], ["#F2B33D", "#FFFFFF", "#5E8FD6"], ["#3E4C78", "#FFF3DE", "#F2849A"]],
     "nuage": [["#FFFFFF", "#FFFFFF", "#FFD36B"], ["#FFD3E4", "#FFFFFF", "#C3AEF5"], ["#CFE4FF", "#FFFFFF", "#FFE08A"], ["#E2D6FF", "#FFFFFF", "#FF9FC2"], ["#FFE9BF", "#FFFFFF", "#F2A65A"], ["#5A5F9E", "#FFFFFF", "#FFE9A8"]],
     "trottinette": [["#F2726F", "#FFF3DE", "#FFD35C"], ["#4FA8C9", "#FFF3DE", "#FFB35C"], ["#8F7EE6", "#FFFFFF", "#F7A5C4"], ["#63B98D", "#FFF3DE", "#FFE08A"], ["#3E4C78", "#FFFFFF", "#8CC4F4"], ["#F7A5C4", "#FFFFFF", "#B9A5EE"]],
     "velo": [["#7FC4B4", "#FFF3DE", "#C98A5A"], ["#F2849A", "#FFFFFF", "#8A5B45"], ["#F2B33D", "#FFF3DE", "#6B5B8C"], ["#5E8FD6", "#FFFFFF", "#D98C4F"], ["#B9A5EE", "#FFFFFF", "#F58FA8"], ["#4A4560", "#FFF3DE", "#E5705A"]],
@@ -156,6 +157,9 @@ FICHES = {
     "roller": dict(nom="Rollers", article="les", prix=650, niv=5, v=5.7, acc=4.4, frein=2.4, tour=3.8, h=0.052, desc="Une paire. Le deuxième n'est pas en option."),
     "trottinette": dict(nom="Trottinette", article="la", prix=900, niv=6, v=6.2, acc=4.6, frein=3.0, tour=3.0, h=0.0885, desc="Elle tient debout toute seule. Toi aussi, normalement."),
     "velo": dict(nom="Vélo", article="le", prix=1400, niv=8, v=7.4, acc=4.0, frein=3.2, tour=2.5, h=0.0, desc="Panier fleuri compris. Les fleurs changent d'avis au printemps."),
+    # celui-ci ne va que sur l'eau : c'est Neree qui le vend, au port (modele : tools/art/mer.py)
+    "bateau": dict(nom="Petit bateau", article="le", prix=6000, mat=dict(bois=40, fibre=20, minerai=8), niv=14, exclu=True, mer=True, fichier="mer", v=6.6, acc=2.5, frein=1.5, tour=1.55, h=-0.10, siege=-0.62, roues=[], rayon=0.03,
+                   desc="Il tient bien la mer, à condition que la mer soit d'accord."),
     # celui-ci ne se vend pas : c'est le cadeau de la toute derniere fete
     "nuage": dict(nom="Nuage", article="le", prix=0, niv=18, exclu=True, v=7.0, acc=4.2, frein=2.4, tour=3.4, h=round(NUAGE + 0.124, 3), desc="Il connaît le chemin. Il ne te le dira pas, il préfère flâner."),
 }

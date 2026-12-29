@@ -2707,8 +2707,8 @@ func _on_dialogue_ended() -> void:
 	_start_controls()
 
 
-func _narrate(lines: Array, done := Callable()) -> void:
-	## Texte sans interlocuteur (pancarte animée, longue-vue, pensées).
+func _narrate(lines: Array, done := Callable(), who := "", col := Style.LAVANDE) -> void:
+	## Texte sans interlocuteur (pancarte animée, longue-vue, pensées), ou dit par quelqu'un que l'on nomme.
 	mode = Mode.DIALOGUE
 	player.locked = true
 	player.stop_path()
@@ -2716,7 +2716,7 @@ func _narrate(lines: Array, done := Callable()) -> void:
 	hud.set_visible_hud(false)
 	_narration = lines.duplicate()
 	_narration_done = done if done.is_valid() else func(_k: int) -> void: pass
-	box.open("")
+	box.open(who, col)
 	box.say(_narration.pop_front())
 
 

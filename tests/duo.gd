@@ -3695,6 +3695,7 @@ func hote_prive() -> void:
 
 func ami_prive() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Clock.hour = 17.0                    # deux téléphones ont la même heure : celle de Mika
 	Jeu.state.songes = 40
 	Jeu.save_game()
 	Jeu.has_save = true
