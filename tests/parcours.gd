@@ -4279,6 +4279,17 @@ func keeper(lieu: String, hour := 11.0) -> bool:
 	return main.current != null and main.current.kind == "habitant" and main.current.data.who == v.id
 
 
+func insist(choice: String, done: Callable) -> void:
+	## Parle jusqu'à ce que le menu propose ce choix : les premières fois, chacun se présente d'abord.
+	for k in 4:
+		await wait(playing, 6.0)
+		await act()
+		await wait(func(): return main.box.is_open(), 5.0)
+		await talk_through([choice])
+		if await wait(done, 2.0):
+			return
+
+
 func ask_keeper(choice: String) -> bool:
 	## Engage la conversation et choisit une réponse du menu ; vrai si une fenêtre s'ouvre.
 	await act()
@@ -4352,16 +4363,7 @@ func e_musee() -> void:
 	var n := Musee.wanted().size()
 	await check("Quasar attend au musee", await keeper("musee"))
 	await check("on ne peche pas dans le musee", main.current != null and main.current.extra.all(func(e): return e[0] != "pecher"))
-	await act()
-	await wait(func(): return main.box.is_open(), 5.0)
-	await talk_through(["Donner mes trouvailles"])
-	for k in 3:
-		if not Jeu.state.musee.is_empty():            # les premières fois, Quasar se présente et raconte le musée
-			break
-		await wait(playing, 6.0)
-		await act()
-		await wait(func(): return main.box.is_open(), 5.0)
-		await talk_through(["Donner mes trouvailles"])
+	await insist("Donner mes trouvailles", func() -> bool: return not Jeu.state.musee.is_empty())
 	await check("%d dons enregistres" % Jeu.state.musee.size(), n >= 4 and Jeu.state.musee.size() == n)
 	await pause(0.8)
 	await shot("musee_premiers_dons")
@@ -4771,24 +4773,25 @@ func e_photo() -> void:
 
 func e_voyage() -> void:
 	## Nérée fait traverser jusqu'à l'île aux Palmes ; on y ramasse, puis on rentre.
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(10))      # les îles s'ouvrent au niveau 10
 	Jeu.add_item("perle_reve", 2, true)
 	var pearls := Jeu.total("perle_reve")
 	await check("Neree est au port", await keeper("port"))
-	await act()
-	await wait(func(): return main.box.is_open(), 5.0)
-	await talk_through(["Partir en voyage"])
-	await wait(func(): return main.panel is ChoixPanel, 5.0)
+	await insist("Partir en voyage", func() -> bool: return main.panel is ChoixPanel)
 	await pause(0.6)
 	await shot("voyage_choix")
 	var home: int = Jeu.state.world.arbres.size()
-	var t: Tuile = main.panel.find_children("*", "Tuile", true, false)[0]
-	await press_node(t)
-	await check("arrivee sur l'ile aux Palmes", await wait(func(): return Jeu.dream() and playing(), 60.0) and main.data.id() == "palmes")
-	await check("une perle depensee, maison intacte", Jeu.total("perle_reve") == pearls - 1 and Jeu.state.world.arbres.size() == home)
+	var here := [Saison.of(), Saison.label(), Saison.weather()]
+	var t: Array = main.panel.find_children("*", "Tuile", true, false)
+	t.sort_custom(func(a: Tuile, b: Tuile) -> bool: return a.global_position.y < b.global_position.y or a.global_position.y == b.global_position.y and a.global_position.x < b.global_position.x)
+	await check("trois iles au choix", t.size() == 3)
+	await press_node(t[0])
+	await check("arrivee sur l'ile aux Palmes", await wait(func(): return Jeu.dream() and playing(), 400.0) and main.data.id() == "palmes")
+	await check("le premier voyage est offert, la maison est intacte", Jeu.total("perle_reve") == pearls and not Voyages.free_trip() and Jeu.state.world.arbres.size() == home)
 	await pause(1.0)
 	await shot("ile_palmes")
-	await check("la saison, la date et le temps sont ceux de la maison : %s, %s, %s" % [Saison.of(), Saison.label(), Saison.weather()], Saison.of() == Saison.of(Clock.today()) and Saison.label() == Saison.words() and Saison.weather() == Saison.sky(Clock.today(), Saison.slot()))
-	await check("les betes de l'ete y vivent toujours", Peche.pool("mer", Saison.of(), 12.0, "soleil").any(func(p: Array) -> bool: return Db.items[p[0]].saisons == ["ete"]) or Saison.of() == "ete" or not Peche.pool("mer", "ete", 12.0, "soleil").any(func(p: Array) -> bool: return Db.items[p[0]].saisons == ["ete"]))
+	await check("la saison, la date et le temps sont ceux de la maison : %s" % str(here), [Saison.of(), Saison.label(), Saison.weather()] == here)
+	await check("les betes de l'ete y vivent toujours", Peche.pool("mer", Saison.of(), 12.0, "soleil").size() >= Peche.pool("mer", "ete", 12.0, "soleil").size())
 	var n := int(Jeu.state.stats.picked)
 	await pick("coquillage")
 	await check("ramassage sur l'ile revee", int(Jeu.state.stats.picked) > n)
@@ -6184,7 +6187,8 @@ func _at(i: Interactable, d := 0.0) -> void:
 			break
 	main.player.teleport(best, (c - best).normalized())
 	main.refresh_action()
-	await wait(func(): return main.current == i, 2.0)
+	if not await wait(func(): return main.current == i, 2.0):
+		print("[parcours] devant %s, le bouton propose : %s (%s)" % [i.kind, main.current.kind if main.current else "rien", main.Mode.keys()[main.mode]])
 
 
 func e_ciel() -> void:

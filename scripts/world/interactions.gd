@@ -9,7 +9,7 @@ var only: Array = []                 ## pendant un jeu, seuls ces genres compten
 
 var _cells := {}
 var _moving: Array[Interactable] = []
-const POSES := ["objet", "fleur", "greve", "fouille"]      ## ce qui est posé par terre et disparaît une fois pris
+const POSES := ["objet", "fleur", "greve", "fouille", "goutte", "fil"]      ## ce qui est posé par terre et disparaît une fois pris
 
 
 func add(i: Interactable, moving := false) -> Interactable:
