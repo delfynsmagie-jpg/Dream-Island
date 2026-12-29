@@ -2885,7 +2885,7 @@ func ami_recre() -> void:
 	# --- cache-cache : Zoé est loin du kiosque, elle l'apprend et rejoint d'un seul toucher
 	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(20.0, 30.0))))
 	await until("a_ouvre", 90.0)
-	if await check("l'invitation de Mika s'affiche", await real_wait(func(): return is_instance_valid(r._invite) and r._invite.modulate.a > 0.9, 20.0)):
+	if await check("l'invitation de Mika s'affiche", await real_wait(func(): return is_instance_valid(r._invite) and r._invite.modulate.a > 0.9, 30.0)):
 		await shot("recre_invitation")
 		await press_node(r._invite.find_child("Rejoindre", true, false))
 	await check("un toucher, et Zoe est inscrite", await real_wait(func(): return r.step == "attente" and r.room.chef == 1 and not is_instance_valid(r._invite), 6.0))

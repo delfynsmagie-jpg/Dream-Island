@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -198,6 +198,15 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Logo (0.21)**
 - Image donnée par le propriétaire le 29 décembre, gardée dans `tools/art/source/logo_proprietaire.png`. `tools/art/logo.py` enlève le noir autour, redresse le cadre, efface une tache, puis fabrique tout : icône Android (rond, carré arrondi ou autre forme selon le téléphone, et version d'une seule couleur), iPhone, page web, magasin, accueil, chargement, générique.
+
+**Annonces des jeux (0.21)**
+
+- Enseigne « Cache-cache » sur le kiosque (`enseigne.gd`), repères du kiosque et du chariot du courrier sur la carte de la ville, « Voir sur la carte » depuis une quête.
+- Panneau des jeux au bout du quai (`Affiche.EN_VILLE`) : la même fenêtre que sur l'île, avec les jeux de la ville, « Rejoindre » si quelqu'un attend.
+- Lettres (`Affiche.LETTRES`, `announce()`) : une par demi-heure au plus, jamais à qui y joue déjà.
+- Invitation (`invite_recre.gd`) : une carte de 18 secondes chez tous les vrais joueurs de la ville quand une partie s'ouvre.
+- « Quoi de neuf ? » (`neuf_panel.gd`, `data/neuf.json`) : une fois par version, sur l'accueil. À mettre à jour à chaque version.
+- Vérifié : petits essais `t_annonces`, parcours `recre` 50/0, à deux `recre` 25/0 et 27/0 (la seconde joueuse entre dans la partie par la carte d'invitation).
 
 **Outils en main (0.21)**
 - `scripts/characters/poignet.gd` : l'angle de chaque outil au fil du geste. Avant, la canne pointait derrière la tête et la hache, la pioche, le marteau et le filet ne frappaient pas devant (essai `t_poignet`).

@@ -15,6 +15,7 @@ func _init(who: String, what: String, icon: String) -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme = Style.theme()
+	modulate.a = 0.0                  # rien à l'écran tant qu'elle n'est pas à sa place
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.97), 34, 20, 8))
 	add_child(_card)

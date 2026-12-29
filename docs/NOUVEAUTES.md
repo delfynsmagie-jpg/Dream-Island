@@ -14,9 +14,12 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - Des dauphins, des bouteilles à la mer, une carte de la mer et un carnet de bord qui note tout ce que tu as trouvé.
 - Douze nouveaux objets : lampe de verre poli, hublot, rose des vents, pouf macareux, tabouret-tortue, cloche de bord…
 - Un nouveau chapitre de quêtes, huit succès et quatre sortes de quêtes de niveau.
+- **Les jeux de la grande ville, on sait enfin où ils sont** : une grande enseigne « Cache-cache » sur le kiosque, un repère sur la carte, et un panneau des jeux à l'arrivée du bateau. Une lettre te prévient quand ils s'ouvrent, et les habitants en parlent.
+- **« Rejoindre »** : quand un joueur lance une partie, tous les vrais joueurs présents en ville sont prévenus et peuvent venir d'un seul toucher.
+- **« Quoi de neuf ? »** : après chaque mise à jour, une petite fenêtre te dit ce qui a changé.
 - **Les outils partent enfin du bon côté** : la canne à pêche pointait derrière la tête, la hache, la pioche et le filet frappaient à côté.
 - **Quand tu montres un poisson ou un insecte, on le voit** : le panneau qui le nomme passait devant.
-- Corrigé : sur huit sièges, on flottait un peu au-dessus. Les plus gros poissons demandaient beaucoup trop de temps. Dans une partie privée, certaines étapes de quêtes faites par un ami ne comptaient pas pour l'île.
+- Corrigé : sur huit sièges, on flottait un peu au-dessus. Les plus gros poissons demandaient beaucoup trop de temps. Dans une partie privée, certaines étapes de quêtes faites par un ami ne comptaient pas pour l'île. Le courrier, le musée et la mairie écrivaient « Jour 20913 » au lieu de la vraie date.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.20

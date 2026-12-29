@@ -332,6 +332,7 @@ func go_near(p: Vector2, r := 0.6, timeout := 40.0) -> bool:
 func act() -> void:
 	await pause(0.15)
 	await wait(func(): return main.hud._act.is_visible_in_tree() and main.hud.modulate.a > 0.95, 3.0)      # une fenêtre finit de se fermer : les boutons reviennent
+	await steady()                       # sur un téléphone lent, le doigt partait avant que le bouton ait changé d'action
 	await tap(main.hud._act.get_global_transform() * (main.hud._act.size * 0.5))
 
 
@@ -6525,7 +6526,8 @@ func sail_to(p: Vector2, r := 2.5, timeout := 70.0) -> bool:
 
 func steady() -> void:
 	## Le bouton garde un instant l'action d'avant, pour le doigt déjà parti (Main._aim) : ici, on attend qu'il soit bien posé.
-	while Time.get_ticks_msec() - int(main._offered[1]) < 320:
+	var end := Time.get_ticks_msec() + 1500
+	while Time.get_ticks_msec() - int(main._offered[1]) < 320 and Time.get_ticks_msec() < end:
 		await get_tree().process_frame
 
 
