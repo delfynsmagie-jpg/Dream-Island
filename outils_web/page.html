@@ -26,7 +26,7 @@ html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: n
 #accueil { background: linear-gradient(#231e41 35%, #5b478f); flex-direction: column; gap: 14px; text-align: center; transition: opacity .6s; }
 #accueil i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; opacity: .7; animation: brille 3s infinite alternate; }
 @keyframes brille { to { opacity: .15; } }
-#logo { width: min(300px, 44vw); height: auto; }
+#logo { width: min(270px, 52vh, 60vw); height: auto; }
 #barre { width: min(320px, 70vw); height: 14px; border-radius: 9px; background: #ffffff26; overflow: hidden; }
 #barre b { display: block; width: 0; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #ffd35c, #ff9f7a); }
 #etat { min-height: 1.5em; color: #e6defa; }
@@ -53,7 +53,7 @@ $GODOT_HEAD_INCLUDE
 <canvas id="canvas"></canvas>
 
 <div id="accueil" class="voile">
-	<img id="logo" src="logo.png" alt="$GODOT_PROJECT_NAME" width="700" height="371">
+	<img id="logo" src="logo.png" alt="$GODOT_PROJECT_NAME" width="560" height="560">
 	<div id="barre"><b></b></div>
 	<div id="etat">On prépare le voyage…</div>
 </div>

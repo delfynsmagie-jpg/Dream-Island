@@ -1767,13 +1767,13 @@ func celebrate(id: String, detail: String, first: bool, record := false) -> void
 	player.avatar.set_expression("rieur", 3.0)
 	var mi := Modeles.show(id, null if it.type == "meuble" else world.objet_mat)      # un meuble garde ses couleurs
 	var bb := mi.mesh.get_aabb()
-	var s := clampf(0.56 / maxf(bb.size.length(), 0.01), 0.22 if it.type == "meuble" else 0.8, 3.2)      # un grand meuble se montre en modèle réduit
+	var s := clampf(0.80 / maxf(bb.size.length(), 0.01), 0.22 if it.type == "meuble" else 0.8, 4.2)      # un grand meuble se montre en modèle réduit
 	var hold := Node3D.new()
 	hold.add_child(mi)
 	mi.position = -bb.get_center() * s
 	mi.scale = Vector3.ONE * s
 	player.add_child(hold)
-	hold.position = Vector3(0.0, 1.42 + up, 0.10)
+	hold.position = Vector3(0.0, 1.46 + up, 0.10)
 	hold.scale = Vector3.ONE * 0.1
 	create_tween().tween_property(hold, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	create_tween().tween_property(hold, "rotation:y", TAU * 0.92, 2.4).from(-0.5)

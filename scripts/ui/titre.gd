@@ -139,16 +139,17 @@ func _add(b: Bouton) -> void:
 
 func _layout() -> void:
 	var m := Style.safe_margins(self)
-	var ratio := _logo.texture.get_width() / float(_logo.texture.get_height())
-	var lw := minf(size.x * 0.47, size.y * 0.56 * ratio)
-	var cx := m.x + 24.0 + lw * 0.5
-	_logo.size = Vector2(lw, lw / ratio)
-	_logo.position = Vector2(cx - lw * 0.5, size.y * 0.07)
+	# le logo est rond : il se place au milieu de la colonne des boutons, qui est plus large que lui
+	var bh := _box.get_combined_minimum_size().y
+	var col := maxf(_box.get_combined_minimum_size().x, size.x * 0.40)
+	var cx := m.x + 24.0 + col * 0.5
+	var d := minf(minf(size.y * 0.62, col), size.y - m.y * 0.5 - m.w - bh - 44.0)
+	_logo.size = Vector2(d, d)
+	_logo.position = Vector2(cx - d * 0.5, maxf(size.y * 0.028, m.y * 0.5))
 	_logo.pivot_offset = _logo.size * 0.5
 	var top := _logo.position.y + _logo.size.y
-	var bh := _box.get_combined_minimum_size().y
-	_box.size = Vector2(lw, bh)
-	_box.position = Vector2(cx - lw * 0.5, minf(top + maxf(0.0, (size.y - m.w - 24.0 - top - bh) * 0.5), size.y - m.w - 24.0 - bh))
+	_box.size = Vector2(col, bh)
+	_box.position = Vector2(cx - col * 0.5, minf(top + maxf(0.0, (size.y - m.w - 24.0 - top - bh) * 0.5), size.y - m.w - 24.0 - bh))
 	_gear.position = Vector2(size.x - m.z - 88, m.y)
 	_ver.size = Vector2(230, 70)         # plus haut que le texte : cinq touchers de suite tombent juste
 	_ver.position = Vector2(m.x, size.y - m.w + 4 - _ver.size.y)

@@ -76,9 +76,9 @@ func _ready() -> void:
 func _layout() -> void:
 	var s := _root.size
 	_mat.set_shader_parameter("aspect", s.x / maxf(1.0, s.y))
-	var h := s.y * 0.42
-	_logo.size = Vector2(h * 2.13, h)
-	_logo.position = Vector2((s.x - _logo.size.x) * 0.5, s.y * 0.20)
+	var h := minf(s.y * 0.58, s.x * 0.8)
+	_logo.size = Vector2(h, h)
+	_logo.position = Vector2((s.x - h) * 0.5, s.y * 0.68 - h)
 	_bar.size = Vector2(340, 50)
 	_bar.position = Vector2((s.x - 340) * 0.5, s.y * 0.72)
 	_word.size = Vector2(700, 40)

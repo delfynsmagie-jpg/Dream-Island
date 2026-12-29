@@ -133,10 +133,10 @@ func roll(lines: Array) -> void:
 				r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				r.mouse_filter = MOUSE_FILTER_IGNORE
-				r.size = Vector2(620, 290)
-				r.position = Vector2((size.x - 620.0) * 0.5, y)
+				r.size = Vector2(380, 380)
+				r.position = Vector2((size.x - 380.0) * 0.5, y)
 				_roll.add_child(r)
-				y += 300.0
+				y += 400.0
 				continue
 		var px: int = {"titre": 58, "texte": 33, "petit": 26}[l[0]]
 		var t := _text(px, {"titre": Color("#ffe9b0"), "texte": Color("#fffaf0"), "petit": Color("#ffc8dc")}[l[0]], Style.F_TITRE if l[0] == "titre" else Style.F_SOUS)

@@ -6,7 +6,7 @@ Ce que le propriétaire du jeu doit faire lui-même, et ce qui est déjà prêt.
 
 Le jeu s'appelle *World of Living Lands* depuis la 0.14.1 ; avant, c'était *Island Crossing*, nom déjà pris par un autre jeu mobile et trop proche d'une marque connue. Recherche du 28 décembre 2026 : aucun jeu trouvé sous ce nom exact. « Living Lands » seul sert déjà ailleurs : un petit jeu de rôle sur itch.io, et le nom d'une région dans le jeu *Avowed*. Avant de créer la fiche, on peut vérifier les marques déposées sur https://data.inpi.fr et https://www.tmdn.org/tmview.
 
-Le nom s'écrit à un seul endroit, `config/name` dans `project.godot`, plus le logo (`python tools/art/identite.py`). Ne changent jamais : l'identifiant de l'application, qui garde les parties en cours ; le fichier `island-crossing.apk`, que cherchent les versions déjà installées ; l'adresse du petit serveur.
+Le nom s'écrit à un seul endroit, `config/name` dans `project.godot`. Le logo est celui donné par le propriétaire le 29 décembre (`tools/art/source/logo_proprietaire.png`) : `python tools/art/logo.py` le remet au propre et fabrique toutes les icônes. Si le nom change, il faut une nouvelle image. Ne changent jamais : l'identifiant de l'application, qui garde les parties en cours ; le fichier `island-crossing.apk`, que cherchent les versions déjà installées ; l'adresse du petit serveur.
 
 ## Étapes
 

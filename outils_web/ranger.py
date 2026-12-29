@@ -50,12 +50,14 @@ for x in ["icone_180.png", "logo.png"]:
 	shutil.copy(os.path.join(ici, x), d)
 shutil.copy(os.path.join(jeu, "assets/identite/icone_192.png"), d)
 shutil.copy(os.path.join(jeu, "assets/identite/icone.png"), os.path.join(d, "icone_512.png"))
+shutil.copy(os.path.join(jeu, "assets/identite/icone_magasin.png"), os.path.join(d, "icone_pleine.png"))
 for x in ["Fredoka-SemiBold.ttf", "Nunito-Bold.ttf"]:
 	shutil.copy(os.path.join(jeu, "assets/fonts", x), d)
 json.dump({
 	"name": "World of Living Lands", "short_name": "Living Lands", "lang": "fr", "id": "./", "start_url": "./", "scope": "./", "display": "fullscreen", "orientation": "landscape",
 	"background_color": "#231e41", "theme_color": "#231e41", "categories": ["games"],
-	"icons": [{"src": "icone_192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icone_512.png", "sizes": "512x512", "type": "image/png"}],
+	"icons": [{"src": "icone_192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icone_512.png", "sizes": "512x512", "type": "image/png"},
+		{"src": "icone_pleine.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
 }, open(os.path.join(d, "manifeste.json"), "w"))
 open(os.path.join(d, ".nojekyll"), "w").close()
 print(nom, len(morceaux), "morceaux,", moteur, sum(os.path.getsize(os.path.join(d, x)) for x in os.listdir(d)) // 1000000, "Mo en tout")
