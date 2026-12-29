@@ -141,6 +141,20 @@ const HOLD := {
 }
 
 
+## Ces têtes d'outil sont dessinées de côté : on tourne le manche pour que la lame regarde devant.
+const LAME := {"hache": -90.0, "pioche": -90.0, "marteau": -90.0}
+
+
+static func grip(id: String) -> Basis:
+	## La tenue ordinaire, bras le long du corps. Pendant un geste, c'est « Poignet » qui l'oriente.
+	var h: Array = HOLD.get(id, [70.0, 0.0])
+	return Basis.from_euler(Vector3(deg_to_rad(h[0]), 0.0, deg_to_rad(h[1]))) * edge(id)
+
+
+static func edge(id: String) -> Basis:
+	return Basis(Vector3.UP, deg_to_rad(float(LAME.get(id, 0.0))))
+
+
 func hold_tool(id: String) -> void:
 	## Fait apparaître un outil dans la main droite ; « » le range. Un instrument de musique se tient à sa façon.
 	if id in Musicien.TENUS or tool_id in Musicien.TENUS:
@@ -166,9 +180,11 @@ func hold_tool(id: String) -> void:
 		_tool.material_override = Modeles.objet()
 		_tool.layers = 1 | 4
 		hand.add_child(_tool)
+		var wrist := Poignet.new()
+		wrist.rig = self
+		skeleton.add_child(wrist)
 	_tool.mesh = Modeles.mesh("outils", id)
-	var h: Array = HOLD.get(id, [70.0, 0.0])
-	_tool.rotation_degrees = Vector3(h[0], 0, h[1])
+	_tool.basis = grip(id)
 	_tool.position = Vector3(-0.012, -0.045, 0.018)
 	_tool.visible = true
 

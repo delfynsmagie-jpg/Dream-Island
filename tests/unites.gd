@@ -4798,6 +4798,34 @@ func t_sieges() -> void:
 			check("%s : on est bien assis (%.2f)" % [id, gap], absf(gap) < 0.10)
 
 
+func t_poignet() -> void:
+	## L'outil part du bon côté : la canne vers l'eau, la hache, la pioche, le marteau et le filet devant soi au moment du coup, et jamais à travers la tête.
+	for geste: String in Poignet.GESTES:
+		for outil: String in Poignet.GESTES[geste]:
+			var keys: Array = Poignet.GESTES[geste][outil]
+			check("%s, %s : les repères se suivent" % [geste, outil], keys[0][0] == 0.0 and keys[-1][0] == 1.0 and range(1, keys.size()).all(func(i: int) -> bool: return keys[i][0] > keys[i - 1][0]))
+	var av := Avatar.new()
+	add_child(av)
+	for g: Array in [["canne", "cast", 0.55], ["canne", "fish", 0.0], ["canne", "fish", 0.5], ["canne", "reel", 0.2], ["filet", "net", 0.45], ["hache", "hack", 0.45], ["pioche", "hack", 0.45], ["marteau", "hack", 0.45]]:
+		av.hold_tool(g[0])
+		av.hold_pose(g[1], g[2])
+		for i in 14:
+			await get_tree().process_frame
+			if (av.skeleton.find_children("*", "Poignet", false, false)[0] as Poignet)._w >= 1.0:
+				break
+		await get_tree().process_frame
+		var b := av.global_basis.orthonormalized().inverse() * av._tool.global_basis.orthonormalized()
+		check("%s, %s à %.2f : l'outil est tendu devant (%s)" % [g[0], g[1], g[2], b.y.snapped(Vector3.ONE * 0.01)], b.y.z > 0.3)
+		if g[1] == "hack":
+			check("%s : la lame regarde vers le bas" % g[0], b.x.y * signf(CharacterRig.LAME[g[0]]) > 0.6)
+	av.stop_action()
+	av.play_loop("idle")
+	for i in 40:
+		await get_tree().process_frame
+	av.hold_tool("")
+	av.queue_free()
+
+
 func t_sons() -> void:
 	## Chaque son cité par le jeu existe : un nom mal écrit serait un silence que personne ne remarque.
 	var re := RegEx.create_from_string("Son\\.(?:play|stream)\\(\"([a-z_0-9]+)\"")
