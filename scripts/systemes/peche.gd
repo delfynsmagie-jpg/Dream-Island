@@ -155,7 +155,7 @@ static func pool(kind: String, season: String, hour: float, weather: String) -> 
 	var luck := 1.9 if Effets.on("bonne_etoile") else 1.0
 	for id: String in Db.items:
 		var it: Dictionary = Db.items[id]
-		if it.type != "poisson" or not kind in it.eaux or not season in it.saisons or not awake(it.heures, hour):
+		if it.type != "poisson" or not kind in it.eaux or not Saison.suits(it.saisons, season) or not awake(it.heures, hour):
 			continue
 		if not it.meteo.is_empty() and not weather in it.meteo:
 			continue

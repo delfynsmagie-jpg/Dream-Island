@@ -182,7 +182,7 @@ func _refresh_flower(id: String) -> void:
 	## Cueillie : elle repousse demain. Hors de sa saison : elle attend en bouton, toute verte.
 	var taken: bool = Jeu.monde.pris.fleurs.has(id)
 	var o := rec("fleur", id)
-	var bloom: bool = Saison.of() in Db.fleurs[o.t].saisons
+	var bloom := Saison.suits(Db.fleurs[o.t].saisons)
 	flowers.show_one(_flower[id], not taken)
 	flowers.set_custom(_flower[id], Color(Db.fleurs[o.t].couleurs[int(o.c)][1]) if bloom else BUD)
 	_inter[id].enabled = not taken and bloom

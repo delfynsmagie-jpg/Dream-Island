@@ -50,7 +50,7 @@ static func pool(vie: String, season: String, hour: float, weather: String) -> A
 	var out := []
 	for id: String in Db.items:
 		var it: Dictionary = Db.items[id]
-		if it.type == "insecte" and it.vie == vie and (not wet or vie == "pluie" or it.has("pluie")) and season in it.saisons and Peche.awake(it.heures, hour):
+		if it.type == "insecte" and it.vie == vie and (not wet or vie == "pluie" or it.has("pluie")) and Saison.suits(it.saisons, season) and Peche.awake(it.heures, hour):
 			out.append([id, WEIGHT[int(it.rarete)] * (luck if int(it.rarete) >= 2 else 1.0)])
 	return out
 
@@ -121,7 +121,7 @@ func _home(vie: String, p: Vector2) -> Dictionary:
 				var f: String = ids[_rng.randi_range(0, ids.size() - 1)]
 				var o: Dictionary = Jeu.monde.fleurs[f]
 				var q := Vector2(o.x, o.z)
-				if _range(q, p) and not Jeu.monde.pris.fleurs.has(f) and Saison.of() in Db.fleurs[o.t].saisons:
+				if _range(q, p) and not Jeu.monde.pris.fleurs.has(f) and Saison.suits(Db.fleurs[o.t].saisons):
 					return {"p": q, "y": D.height(q.x, q.y) + 0.50}
 		"tronc":
 			var ids: Array = Jeu.monde.arbres.keys()
@@ -309,7 +309,7 @@ func _wander(b: Dictionary) -> void:
 					break
 				var o: Dictionary = Jeu.monde.fleurs[ids[_rng.randi_range(0, ids.size() - 1)]]
 				var q := Vector2(o.x, o.z)
-				if q.distance_to(b.home.p) < 4.5 and Saison.of() in Db.fleurs[o.t].saisons:
+				if q.distance_to(b.home.p) < 4.5 and Saison.suits(Db.fleurs[o.t].saisons):
 					b.to = Vector3(q.x, main.world.data.height(q.x, q.y) + 0.50, q.y)
 					return
 			var a := Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.2)

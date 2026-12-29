@@ -4787,7 +4787,8 @@ func e_voyage() -> void:
 	await check("une perle depensee, maison intacte", Jeu.total("perle_reve") == pearls - 1 and Jeu.state.world.arbres.size() == home)
 	await pause(1.0)
 	await shot("ile_palmes")
-	await check("saison de l'ile : %s" % Saison.of(), Saison.of() == "ete")
+	await check("la saison, la date et le temps sont ceux de la maison : %s, %s, %s" % [Saison.of(), Saison.label(), Saison.weather()], Saison.of() == Saison.of(Clock.today()) and Saison.label() == Saison.words() and Saison.weather() == Saison.sky(Clock.today(), Saison.slot()))
+	await check("les betes de l'ete y vivent toujours", Peche.pool("mer", Saison.of(), 12.0, "soleil").any(func(p: Array) -> bool: return Db.items[p[0]].saisons == ["ete"]) or Saison.of() == "ete" or not Peche.pool("mer", "ete", 12.0, "soleil").any(func(p: Array) -> bool: return Db.items[p[0]].saisons == ["ete"]))
 	var n := int(Jeu.state.stats.picked)
 	await pick("coquillage")
 	await check("ramassage sur l'ile revee", int(Jeu.state.stats.picked) > n)
@@ -4825,7 +4826,7 @@ func e_secret() -> void:
 		await wait(playing, 60.0)
 		await pause(1.0)
 		await shot("ile_" + id)
-		await check("saison de l'ile %s : %s" % [id, Saison.of()], Saison.of() == Voyages.ILES[id].saison)
+		await check("%s : la vraie saison (%s), et ses propres fleurs" % [id, Saison.of()], Saison.of() == Saison.of(Clock.today()) and Saison.suits([Voyages.ILES[id].saison]))
 		await view(Vector2(main.data.layout.bassin[0], main.data.layout.bassin[1] + 8.0), 0.0, 13.0, 0.5)
 		await shot("ile_%s_lac" % id)
 	# retour en barque

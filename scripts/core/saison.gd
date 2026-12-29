@@ -1,7 +1,7 @@
 class_name Saison
 extends RefCounted
-## La vraie saison et le temps qu'il fait. La saison vient de la date du téléphone ; la météo se déduit du jour, de l'heure et de la
-## graine de l'île, si bien que deux amis sur la même île voient le même temps.
+## La vraie saison et le temps qu'il fait. La saison vient de la date du téléphone ; la météo se déduit du jour et de l'heure. Il n'y a
+## qu'un seul ciel : chez soi, en ville, sur les trois îles, dans les nuages et chez un ami, c'est la même saison et le même temps.
 
 const NOMS := {"printemps": "Printemps", "ete": "Été", "automne": "Automne", "hiver": "Hiver"}
 const ORDRE := ["printemps", "ete", "automne", "hiver"]
@@ -17,6 +17,7 @@ const POIDS := {
 
 const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 const JOURS := ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+const CIEL := 2612                   ## le même pour tout le monde
 const TRANCHE := 2.0                 ## heures : le temps peut changer douze fois dans la journée
 
 static var force_meteo := ""         ## pour les essais et le mode photo
@@ -26,10 +27,21 @@ static var force := ""               ## pour les essais : une autre saison que c
 static func of(n := -1) -> String:
 	## La saison de ce jour-là (numéro de Clock.today) ; celle d'aujourd'hui, si l'on ne dit rien.
 	if n < 0 and Jeu.visite.has("saison"):
-		return Jeu.visite.saison         # une île rêvée vit toujours la même saison
+		return Jeu.visite.saison         # chez un ami, celle de son téléphone
 	if force != "":
 		return force
 	return ORDRE[((int(Clock.date(n).month) - 3 + 12) % 12) / 3]
+
+
+static func climate() -> String:
+	## Les trois îles et les nuages gardent, en plus de la vraie saison, leurs poissons, leurs insectes et leurs fleurs à eux : c'est la
+	## saison qu'ils aiment. Ailleurs, « ».
+	return Voyages.sheet(Jeu.visite.reve).get("saison", "") if Jeu.dream() and not Jeu.in_town() else ""
+
+
+static func suits(seasons: Array, now := "") -> bool:
+	## Ce qui aime ces saisons-là se trouve-t-il ici en ce moment ?
+	return (now if now != "" else of()) in seasons or climate() in seasons
 
 
 static func slot(hour := -1.0) -> int:
@@ -44,19 +56,18 @@ static func weather(n := -1, s := -1) -> String:
 		return Jeu.visite.meteo          # chez un ami, il fait le temps de chez lui
 	var d := n if n >= 0 else Clock.today()
 	var k := s if s >= 0 else slot()
-	var season := of(n)
-	if not Fetes.of(d).is_empty():
-		return "neige" if season == "hiver" else "soleil"
-	if n < 0 and Clock.tour <= 4:
+	if n < 0 and Clock.tour <= 4 and Fetes.of(d).is_empty():
 		return "soleil"                  # les deux premières heures d'une île, il fait toujours beau
-	return sky(int(Jeu.monde.graine) if Jeu.monde else 1, d, k)
+	return sky(d, k)
 
 
-static func sky(seed_: int, n: int, s: int) -> String:
-	## Le temps d'un pays, un jour donné : le même pour tous ceux qui y sont. Il tient souvent plusieurs tranches de suite.
+static func sky(n: int, s: int) -> String:
+	## Le temps d'un jour donné, le même partout et pour tous. Il tient souvent plusieurs tranches de suite.
 	var season := of(n)
+	if not Fetes.of(n).is_empty():
+		return "neige" if season == "hiver" else "soleil"
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d|%d|temps" % [seed_, n])
+	rng.seed = hash("%d|%d|temps" % [CIEL, n])
 	var w := Pickups.draw(rng, POIDS[season])
 	for i in s:
 		if rng.randf() < 0.34:
@@ -89,8 +100,6 @@ static func label(n := -1) -> String:
 	## La date, en petit : « 28 décembre ». Celle du jour change à minuit, comme sur tous les téléphones.
 	if n < 0 and Jeu.visite.has("date"):
 		return Jeu.visite.date
-	if n < 0 and Jeu.visite.has("saison"):
-		return NOMS[Jeu.visite.saison]
 	return words(n if n >= 0 else Clock.civil())
 
 

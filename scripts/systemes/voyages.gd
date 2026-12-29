@@ -1,34 +1,37 @@
 class_name Voyages
 extends Systeme
 ## Îles rêvées : on y part du port, une perle de rêve à la main, ou de la gare des nuages une fois par jour.
-## Chacune vit une saison sans fin, avec ses poissons, ses cristaux, une vieille pierre à lire et un secret.
+## La saison, l'heure et le temps y sont ceux de chez soi ; chacune garde toute l'année ses poissons, ses cristaux, une vieille pierre à
+## lire et un secret. « saison » : celle qu'elle aime, dont les bêtes et les fleurs s'y trouvent toujours (Saison.climate).
 
 const ILES := {
 	"palmes": {
 		"nom": "L'île aux Palmes", "saison": "ete", "secret": "relique_conque",
-		"desc": "Un été qui ne finit jamais, un lagon tiède et des coquillages plein les poches.",
-		"arrivee": "Le sable est chaud. Quelque part, une mouette fait la sieste.",
+		"desc": "Des palmiers penchés, un lagon clair et des coquillages plein les poches.",
+		"arrivee": "Le sable est tout doux. Quelque part, une mouette fait la sieste.",
 		"pierre": "Un Rêveur s'est allongé ici, les pieds dans l'eau.\nIl a dormi si longtemps que le lagon a pris sa forme.\nOn dit qu'il a laissé sa conque tout à l'est, là où les palmiers se penchent pour écouter.",
 		"indice": "Tout à l'est, là où les palmiers se penchent",
 		"butin": {"rivage_n": 26, "rivage": [["coquillage_nacre", 26], ["coquillage_spirale", 20], ["coquillage_eventail", 20], ["etoile_de_mer", 18], ["noix_coco", 10], ["bouteille", 6]], "trouvailles_n": 12, "trouvailles": [["fibre", 40], ["branche", 30], ["argile", 22], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["argile", 34], ["caillou", 26], ["minerai", 24], ["cristal", 16]]},
 	},
 	"givre": {
 		"nom": "L'île de Givre", "saison": "hiver", "secret": "relique_flocon",
-		"desc": "Il y neige tout doucement. Les rochers sont pleins de cristaux, le lac ne gèle jamais.",
-		"arrivee": "La neige craque sous tes pas. Le silence a une couleur, ici : le bleu.",
+		"desc": "De grands sapins, un lac tranquille et des rochers pleins de cristaux bleus.",
+		"arrivee": "Les cristaux tintent tout doucement. Le silence a une couleur, ici : le bleu.",
 		"pierre": "Un Rêveur a ri dans l'hiver, et son rire s'est figé.\nDepuis, chaque rocher en garde un éclat.\nLe tout premier flocon attend à l'ouest, au bord de la plage, que quelqu'un le remarque.",
 		"indice": "À l'ouest, au bord de la plage",
 		"butin": {"rivage_n": 12, "rivage": [["bois_flotte", 40], ["coquillage_spirale", 30], ["coquillage_nacre", 20], ["bouteille", 10]], "trouvailles_n": 18, "trouvailles": [["flocon", 56], ["branche", 24], ["caillou", 12], ["poussiere_etoile", 8]], "champignons_n": 2, "rochers": [["cristal", 34], ["minerai", 36], ["caillou", 30]]},
 	},
 	"feuilles": {
 		"nom": "L'île des Mille Feuilles", "saison": "automne", "secret": "relique_feuille",
-		"desc": "Une forêt d'or et de cuivre, des champignons partout et des fossiles sous chaque colline.",
+		"desc": "Une forêt de mille arbres, des champignons partout et des fossiles sous chaque colline.",
 		"arrivee": "Une feuille se pose sur ton épaule. Elle avait l'air de t'attendre.",
 		"pierre": "Le plus vieux des Rêveurs comptait les feuilles pour s'endormir.\nArrivé à mille, il recommençait.\nLa mille et unième brille encore, tout à l'est, prise dans une goutte de miel.",
 		"indice": "Tout à l'est, passé les collines",
 		"butin": {"rivage_n": 10, "rivage": [["bois_flotte", 50], ["coquillage_eventail", 30], ["bouteille", 20]], "trouvailles_n": 18, "trouvailles": [["branche", 34], ["fibre", 26], ["argile", 24], ["poussiere_etoile", 16]], "champignons_n": 16, "rochers": [["minerai", 40], ["caillou", 30], ["argile", 14], ["cristal", 16]]},
 	},
 }
+
+const EAUX := {"palmes": ["mer", "lac"], "givre": ["mer", "lac"], "feuilles": ["mer", "lac", "etang"]}      ## les eaux de chaque île
 
 var late := 0                        ## tours passés sur l'île pendant l'absence
 var _home: IslandData
@@ -215,7 +218,7 @@ func go(id: String, train := false) -> void:
 	if id != "" and id != Nuages.ID:
 		if int(_note(id).n) == 1:
 			Jeu.gain(25)
-		main.news.push(ILES[id].nom, Style.icon("ile"), [[Style.icon("calendrier"), "%s, toute l'année" % Saison.NOMS[ILES[id].saison]], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL)
+		main.news.push(ILES[id].nom, Style.icon("ile"), [[Style.icon("calendrier"), "Même saison et même temps que chez toi"], [Style.icon("poisson"), "Ses bêtes et ses fleurs y sont toute l'année"], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL)
 
 
 func _sail() -> void:
@@ -258,7 +261,6 @@ func world_of(id: String) -> Dictionary:
 			w[k[0]]["%s%d" % [k[1], i]] = L[k[0]][i]
 	w["reve"] = id
 	w["nom"] = sheet(id).nom
-	w["saison"] = sheet(id).saison
 	if id == Nuages.ID:
 		w.batiments["etoffes"] = {"b": "etoffes", "x": L.lieux.boutique[0], "z": L.lieux.boutique[1], "r": 0, "c": 0}
 	w["jour"] = Clock.tour

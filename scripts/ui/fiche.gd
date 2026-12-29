@@ -49,6 +49,10 @@ static func lines(id: String) -> Array:
 	if it.type in ["poisson", "insecte"]:
 		out.append([Style.icon("calendrier"), seasons(it.saisons)])
 		out.append([Style.icon("chrono"), hours(it.heures)])
+		if it.saisons.size() < 4:
+			for k: String in Voyages.ILES:
+				if Voyages.ILES[k].saison in it.saisons and (it.type != "poisson" or it.eaux.any(func(e: String) -> bool: return e in Voyages.EAUX[k])):
+					out.append([Style.icon("ile"), "Toute l'année sur " + String(Voyages.ILES[k].nom).left(1).to_lower() + String(Voyages.ILES[k].nom).substr(1)])
 	if it.type == "fossile":
 		out.append([Style.icon("pelle"), "Là où la terre a été grattée"])
 	if it.has("rarete"):

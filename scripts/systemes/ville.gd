@@ -279,7 +279,7 @@ static func refresh_sky(w: Dictionary) -> void:
 	## Saison et temps de la ville : les mêmes pour tous ceux qui s'y promènent.
 	var d := Clock.today()
 	w["saison"] = Saison.of(d)
-	w["meteo"] = Saison.sky(2612, d, Saison.slot())
+	w["meteo"] = Saison.sky(d, Saison.slot())
 	w["date"] = Saison.words(d)
 	w["ciel"] = _sky_now()
 

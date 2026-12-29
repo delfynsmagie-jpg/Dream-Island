@@ -17,6 +17,9 @@ uniform vec4 nacre : source_color = vec4(1.0, 0.935, 0.86, 1.0);
 uniform vec4 joint : source_color = vec4(0.93, 0.735, 0.62, 1.0);
 uniform vec4 or_ : source_color = vec4(1.0, 0.80, 0.36, 1.0);
 global uniform float night;
+global uniform float neige;
+global uniform float automne;
+global uniform float ete;
 
 varying vec3 wp;
 varying vec3 wn;
@@ -50,6 +53,11 @@ void fragment() {
 	float sw = max(fwidth(sf), 0.004);
 	float pre = smoothstep(0.5 + sw, 0.5 - sw, sf) * smoothstep(0.62, 0.40, raide);
 	vec3 herbe = mix(pre_a.rgb, pre_b.rgb, smoothstep(0.15, 0.85, z.a * 0.62 + big * 0.50));
+	// la vraie saison passe aussi au-dessus des nuages : pre plus vert l'ete, dore l'automne, poudre de blanc l'hiver
+	float ton = smoothstep(0.15, 0.85, z.a * 0.62 + big * 0.50);
+	herbe = mix(herbe, mix(vec3(0.60, 0.88, 0.60), vec3(0.86, 0.97, 0.66), ton), ete * 0.75);
+	herbe = mix(herbe, mix(vec3(1.0, 0.74, 0.50), vec3(1.0, 0.88, 0.58), ton), automne * 0.85);
+	herbe = mix(herbe, mix(vec3(0.84, 0.90, 1.0), vec3(0.97, 0.985, 1.0), ton), clamp(neige * 1.15, 0.0, 1.0) * smoothstep(0.10, 0.42, big * 0.6 + m.a * 0.4) * 0.92);
 	herbe *= 0.94 + (m.a - 0.5) * 0.30 + m.r * 0.06;
 	herbe = mix(herbe, vec3(1.0, 0.93, 0.80), 0.10 * eveil);
 	col = mix(col, lilas.rgb * 0.90, smoothstep(0.565, 0.505, sf) * (1.0 - pre) * 0.60);

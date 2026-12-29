@@ -46,6 +46,7 @@ func matter(n: String) -> Material:
 	match n:
 		"nuage", "coton":
 			m.shader = preload("res://shaders/nuage.gdshader")
+			m.set_shader_parameter("saison", 1.0)
 			if n == "coton":
 				m.set_shader_parameter("cote", Color("#ffcfe2"))
 				m.set_shader_parameter("bas", Color("#cdb0f5"))

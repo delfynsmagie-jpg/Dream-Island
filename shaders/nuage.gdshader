@@ -9,7 +9,11 @@ uniform vec4 bas : source_color = vec4(0.745, 0.690, 0.965, 1.0);
 uniform vec4 lisere : source_color = vec4(1.0, 0.90, 0.72, 1.0);
 uniform float souffle = 0.035;
 uniform float force = 1.0;
+uniform float saison = 0.0;            // 1 : ce coton suit la saison (les cotonniers)
 global uniform float night;
+global uniform float neige;
+global uniform float automne;
+global uniform float ete;
 varying vec3 wn;
 
 void vertex() {
@@ -23,6 +27,12 @@ void fragment() {
 	float h = wn.y * 0.5 + 0.5;
 	vec3 col = mix(bas.rgb, cote.rgb, smoothstep(0.08, 0.52, h));
 	col = mix(col, haut.rgb, smoothstep(0.46, 0.86, h)) * COLOR.rgb;
+	if (saison > 0.5) {
+		float vif = clamp((max(COLOR.r, COLOR.b) - COLOR.g) * 4.0, 0.0, 1.0);          // seulement ce qui est rose
+		col = mix(col, vec3(1.0, 0.76, 0.46) * (0.62 + 0.42 * h), automne * 0.72 * vif);
+		col = mix(col, vec3(1.0, 0.66, 0.74) * (0.66 + 0.40 * h), ete * 0.35 * vif);
+		col = mix(col, vec3(0.95, 0.975, 1.0), neige * smoothstep(0.50, 0.80, h) * 0.85);
+	}
 	float ao = COLOR.a;
 	col *= mix(vec3(0.80, 0.70, 0.93), vec3(1.0), ao);
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);

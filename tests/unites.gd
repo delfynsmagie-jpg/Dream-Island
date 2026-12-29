@@ -1257,6 +1257,26 @@ func t_saisons() -> void:
 	check("toutes les meteos arrivent (%s)" % str(seen), seen.size() == Saison.METEOS.size())
 	check("deux ou trois changements par jour (%.1f)" % (turns / 365.0), turns > 365 and turns < 365 * 4)
 	check("meme jour, meme temps", Saison.weather(AVRIL + 33, 1) == Saison.weather(AVRIL + 33, 1))
+	# un seul ciel : la même saison et le même temps sur toutes les cartes, et chaque île garde ses bêtes à elle
+	var home_sky := []
+	for d in range(AVRIL, AVRIL + 40):
+		home_sky.append([Saison.of(d), Saison.weather(d, 3)])
+	for id: String in Voyages.ILES.keys() + [Nuages.ID, Ville.ID]:
+		Jeu.visite = {"reve": id}
+		if id == Ville.ID:
+			Ville.refresh_sky(Jeu.visite)
+		var there := []
+		for d in range(AVRIL, AVRIL + 40):
+			there.append([Saison.of(d), Saison.weather(d, 3)])
+		check("%s : saison, date et temps en direct" % id, there == home_sky and Saison.of() == Saison.of(Clock.today()) and Saison.label() == Saison.words())
+		if id in Voyages.ILES:
+			var own: String = Voyages.ILES[id].saison
+			check("%s garde ses betes toute l'annee" % id, Saison.climate() == own and Saison.ORDRE.all(func(q: String) -> bool:
+				return Saison.suits([own], q) and Peche.pool("mer", own, 12.0, "soleil").all(func(p: Array) -> bool: return Peche.pool("mer", q, 12.0, "soleil").any(func(o: Array) -> bool: return o[0] == p[0]))))
+		else:
+			check("%s : le climat" % id, Saison.climate() == ("" if id == Ville.ID else Nuages.FICHE.saison))
+		Jeu.visite = {}
+	check("chez soi, seulement la saison du moment", Saison.climate() == "" and not Saison.suits(["ete"], "hiver"))
 	var fests := {}
 	for d in range(AVRIL, AVRIL + 365):
 		var e := Fetes.of(d)
