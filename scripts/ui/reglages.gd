@@ -209,6 +209,8 @@ func _family() -> void:
 	if Relais.url() != "" and Settings.get_v("ville_multi"):
 		_guarded("Et aussi par internet", "ville_internet")
 		_text("Des inconnus voient prénom, tenue et gestes. Rien d'autre.")
+	_guarded("Bouton Discord", "discord")
+	_text("Un lieu à part, hors du jeu, à partir de 13 ans. On y parle avec des inconnus.")
 	var gone: int = Settings.get_v("bloques").filter(func(x: Variant) -> bool: return String(x).begins_with("v:")).size()
 	if gone > 0:
 		var again := Bouton.pill("Revoir les %d joueurs cachés en ville" % gone if gone > 1 else "Revoir le joueur caché en ville", Style.CIEL, "oeil", 26)
@@ -308,6 +310,10 @@ func _infos() -> void:
 		DisplayServer.clipboard_set(report())
 		b.set_text("Copié : colle-le dans ton message"))
 	_list.add_child(b)
+	if Communaute.shown():
+		_head("Les autres joueurs")
+		_text("Le serveur Discord du jeu : idées, captures, rendez-vous dans la grande ville. À partir de 13 ans.")
+		_list.add_child(Communaute.button(self))
 	if MiseAJour.possible():
 		_updates()
 	_head("Notifications")

@@ -13,6 +13,7 @@ var _box: VBoxContainer
 var _gear: Bouton
 var _ver: Label
 var _new: Bouton                     ## une version plus récente existe
+var _talk: Bouton                    ## le Discord du jeu
 var _done: Bouton                    ## l'île terminée, pour le créateur seulement
 var _taps: Array[int] = []
 var _open := 0.0
@@ -78,6 +79,9 @@ func _ready() -> void:
 	_new.visible = false
 	_new.pressed.connect(_offer)
 	add_child(_new)
+	if Communaute.shown():
+		_talk = Communaute.button(self, 24)
+		add_child(_talk)
 	resized.connect(_layout)
 	_layout()
 	_tell_version()
@@ -180,6 +184,9 @@ func _layout() -> void:
 	if _done:
 		_done.size = _done.custom_minimum_size
 		_done.position = Vector2(size.x - m.z - _done.size.x, size.y - m.w - _done.size.y)
+	if _talk:
+		_talk.size = _talk.custom_minimum_size
+		_talk.position = Vector2(size.x - m.z - _talk.size.x, size.y - m.w - _talk.size.y - (_done.size.y + 12.0 if _done else 0.0))
 	_new.size = _new.custom_minimum_size
 	_new.position = Vector2(_gear.position.x - 18.0 - _new.size.x, m.y + (88.0 - _new.size.y) * 0.5)
 
