@@ -4715,7 +4715,7 @@ func t_mer() -> void:
 	var reach := _sea_from(w, Vector2(P.bouees[0][0], P.bouees[0][1]))
 	for k in P.bouees.size():
 		check("on rejoint la bouée %d par la mer" % (k + 1), reach.has(Vector2i(roundi(P.bouees[k][0]), roundi(P.bouees[k][1]))))
-	var berth := Vector2(-10.9, 38.0)
+	var berth := Vector2(-10.9, 38.8)
 	check("le bateau flotte à sa place, au bout du ponton", Navigation.deep(w, berth, 0.5))
 	check("et il en sort", _sea_from(w, Vector2(-12, 40)).size() > 2000)
 	for id: String in P.ilots:

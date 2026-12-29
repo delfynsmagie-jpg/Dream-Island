@@ -73,6 +73,7 @@ func ride(k: String, color := 0) -> void:
 	_lean = 0.0
 	busy = false
 	if k == "bateau":
+		add_child(_piece("cale", Modeles.masque_eau()))
 		_trail()
 	_pose(0.0)
 

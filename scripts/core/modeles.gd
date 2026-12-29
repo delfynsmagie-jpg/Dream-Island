@@ -117,6 +117,17 @@ static func loaded(file: String) -> bool:
 	return _files.has(file)
 
 
+static var _lid: ShaderMaterial
+
+static func masque_eau() -> ShaderMaterial:
+	## Ce couvercle ne se voit pas : il interdit seulement à l'eau de se dessiner derrière lui (le fond d'une coque reste sec).
+	if _lid == null:
+		_lid = ShaderMaterial.new()
+		_lid.shader = preload("res://shaders/masque_eau.gdshader")
+		_lid.render_priority = -8
+	return _lid
+
+
 static func objet(params := {}) -> ShaderMaterial:
 	## Matière simple d'un objet, avec ses teintes.
 	var m := ShaderMaterial.new()

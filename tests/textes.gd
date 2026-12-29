@@ -82,6 +82,33 @@ func _ready() -> void:
 		"metier_service": func() -> Panneau: return main.jobs.ranks("service", {}), "metier_bouquets": func() -> Panneau: return main.jobs.ranks("bouquets", {}), "metier_tournee": func() -> Panneau: return main.jobs.ranks("tournee", {}),
 		"bouquets": func() -> Panneau: return BouquetsPanel.new(2),
 		"affiche": func() -> Panneau: return AffichePanel.new(main, ""),
+		"bateau_prix": func() -> Panneau:
+			Vehicules.store().a.erase("bateau")
+			return BateauPanel.new(),
+		"bateau_a_moi": func() -> Panneau:
+			Vehicules.store().a["bateau"] = 0
+			var p := BateauPanel.new()
+			p.sel = "3"
+			return p,
+		"carnet_bord": func() -> Panneau:
+			for id: String in Large.plan().ilots:
+				Jeu.state.stats["ilot_" + id] = 1
+			Jeu.state.stats["tours_mer"] = 12
+			Jeu.state.stats["bouteilles"] = 108
+			Navigation.store().record = 3754.2
+			var p := BateauPanel.new("carnet")
+			p.sel = "ilot:phare"
+			return p,
+		"carnet_poisson": func() -> Panneau:
+			Jeu.discover("p_ruban", 812.5)
+			var p := BateauPanel.new("carnet")
+			p.sel = "p_ruban"
+			return p,
+		"carte_mer": func() -> Panneau:
+			var p := CartePanel.new()
+			p.sea = main.sea.on_map()
+			p.show_sea(true)
+			return p,
 		"compagnons": herd.bind("compagnons"), "ferme": herd.bind("ferme"),
 		"dessins": func() -> Panneau: return DessinsPanel.new(), "dessins_choix": func() -> Panneau: return DessinsPanel.new("Chevalet : quel dessin ?", "Mettre ici", ""),
 		"dessins_debut": func() -> Panneau:

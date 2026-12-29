@@ -247,7 +247,18 @@ func _vehicles(only: String) -> void:
 			for m: MeshInstance3D in n.get_children():
 				var one: AABB = n.transform * m.transform * m.mesh.get_aabb()
 				bb = one if bb.size == Vector3.ZERO else bb.merge(one)
-			await _shoot("res://assets/icons/objets/veh_%s_%d.png" % [id, c], maxf(bb.size.x, bb.size.y) * 1.22, bb.get_center(), Vector3(0.0, 0.42, 1.0), 176)
+			var wide := maxf(bb.size.x, bb.size.y) * 1.22
+			if Db.vehicules[id].get("mer", false):
+				# la boîte d'un long objet tourné est bien plus grande que lui : on mesure ses points
+				var pts := (n.get_child(0) as MeshInstance3D).mesh.get_faces()
+				var lo := 1e9
+				var hi := -1e9
+				for v in pts:
+					var x := (n.transform * v).x
+					lo = minf(lo, x)
+					hi = maxf(hi, x)
+				wide = (hi - lo) * 1.10
+			await _shoot("res://assets/icons/objets/veh_%s_%d.png" % [id, c], wide, bb.get_center(), Vector3(0.0, 0.42, 1.0), 176)
 
 
 func _buildings(only: String) -> void:

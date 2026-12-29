@@ -303,7 +303,7 @@ func where() -> Array:
 	var o: Array = store().ou
 	if o.size() == 3:
 		return [Vector2(o[0], o[1]), float(o[2])]
-	return [Vector2(main.places.pier.x - 1.90, main.places.pier.y + 10.0), 0.0]
+	return [Vector2(main.places.pier.x - 1.90, main.places.pier.y + 10.8), 0.0]
 
 
 func _state() -> Array:

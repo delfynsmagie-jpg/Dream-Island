@@ -99,6 +99,7 @@ func riding() -> bool:
 
 func refresh_button() -> void:
 	main.hud.set_ride("" if main.inside or main.player.floats() else current(), riding())
+	main.hud.show_jump(not main.player.floats())
 
 
 func why_not() -> String:
@@ -291,6 +292,9 @@ static func model(id: String, color: int) -> Node3D:
 		add.call("roller", Vector3(-0.075, 0, 0.04), -0.20)
 		return root
 	add.call(id, Vector3.ZERO)
+	if spec.get("mer", false):
+		add.call("cale", Vector3.ZERO)
+		(root.get_child(-1) as MeshInstance3D).material_override = Modeles.masque_eau()
 	for w: Array in spec.roues:
 		add.call(id + "_roue", Vector3(0, w[0], w[1]))
 	if spec.has("pedalier"):

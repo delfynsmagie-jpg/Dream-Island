@@ -117,6 +117,14 @@ def coque():
     return ms, larg, haut
 
 
+def cale():
+    """Le couvercle invisible de la coque, juste sous le plat-bord : il empeche la mer de se dessiner a l'interieur (shaders/masque_eau)."""
+    _, larg, haut = coque(); V, F_ = [], []; T_ = np.linspace(-0.995, 0.985, 27)
+    for t in T_: w = max(larg(t) - 0.030, 0.006); V += [(-w, haut(t) - 0.012, t * LONG), (w, haut(t) - 0.012, t * LONG)]
+    for i in range(len(T_) - 1): F_ += [(2 * i, 2 * i + 2, 2 * i + 1), (2 * i + 1, 2 * i + 2, 2 * i + 3)]
+    m = Mesh(np.array(V), np.array(F_)); m.recompute_normals(); m.c[:, :3] = 1.0; return [z2(m)]
+
+
 def bateau():
     ms, larg, haut = coque(); semer(5)
     # le plancher et les deux bancs
@@ -330,6 +338,7 @@ def decor():
          "macareux": macareux(), "nid": nid(), "pancarte": pancarte(), "rochers": rochers_bas()}; out = {}
     libre = ("bateau", "bouee", "bouteille", "dauphin", "tortue", "tete_dort", "tete_veille", "lampe")
     for k, ms in G.items(): m = merge(ms, "objet"); vertex_ao([m], 18, 0.6 if k in ("phare", "epave", "tortue") else 0.3, 0.70, ground=None if k in libre else 0.0); g_ = m.uv2[:, 1] > 0.4; m.c[g_, 3] = 1; out[k] = m
+    out["cale"] = merge(cale(), "objet")
     f = merge(faisceau(), "faisceau"); out["faisceau"] = f; st = save_static(os.path.join(ROOT, "assets/models/mer.glb"), out); print("mer.glb :", st)
     L = {k: dict(nom=c["nom"], mot=c["mot"], x=c["x"], z=c["z"], r=c["r"]) for k, c in ILOTS.items()}
     # poses : [modele, dx, dz, angle, taille] ; murs : [dx, dz, rayon] ou [dx, dz, demi-largeur, demi-profondeur, angle]

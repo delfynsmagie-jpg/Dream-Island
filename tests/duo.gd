@@ -4410,3 +4410,77 @@ func ami_aventure() -> void:
 	await main._back_to_title()
 	flag("parti")
 	await until("fini_hote1", 90.0)
+
+
+# --- le petit bateau, dans une partie privée ----------------------------------------------------------------------------------------
+
+func hote_mer() -> void:
+	## Zoé achète le bateau de l'île avec la réserve commune ; chacun a le sien au ponton, on se croise en mer, et elle rallume le phare pour tous.
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(16)
+	Jeu.state.day = 6
+	Clock.hour = 11.0
+	Jeu.state.songes = 100
+	for m: Array in [["bois", 60], ["fibre", 30], ["minerai", 12]]:
+		Jeu.state.reserve[m[0]] = m[1]
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("achete")
+	await check("elle a achete le bateau de l'ile : il est aussi a moi", await real_wait(Navigation.owned, 8.0) and Vehicules.color_of("bateau") == 2)
+	await check("la reserve commune a paye le bois (%d)" % Jeu.stored("bois"), await real_wait(func(): return Jeu.stored("bois") == 20 and Jeu.stored("minerai") == 4, 6.0))
+	await check("ma bourse n'a pas bouge", int(Jeu.state.songes) == 100)
+	await check("il m'attend au ponton, sans pancarte", await real_wait(func(): return is_instance_valid(main.sea._boat) and not is_instance_valid(main.sea._sign), 6.0))
+	main.player.teleport(main.sea.shore_pos(), Vector2(0, 1))
+	await pause(0.3)
+	await main.sea.board()
+	await check("je suis a bord", main.player.floats())
+	flag("mika_en_mer")
+	await until("zoe_en_mer")
+	await check("je la vois dans son bateau", await real_wait(func(): return friend() != null and friend().ride.id == "bateau", 8.0))
+	await check("il flotte (%.2f)" % friend().global_position.y, absf(friend().global_position.y) < 0.25)
+	await until("phare")
+	await check("le phare brille chez moi aussi", await real_wait(Navigation.lit, 8.0) and await real_wait(func(): return main.sea.decor.lit, 4.0))
+	await check("son ilot compte pour l'ile", await real_wait(func(): return Navigation.found() >= 1 and int(Jeu.state.stats.get("ilot_phare", 0)) >= 1, 8.0))
+	await check("on ne le repare pas deux fois", not main.sea.light_up())
+	main.save()
+	await check("en mer, ma partie s'enregistre au ponton", Vector2(Jeu.state.pos[0], Jeu.state.pos[1]).distance_to(main.sea.shore_pos()) < 0.1)
+	flag("vu")
+	await until("fin")
+
+
+func ami_mer() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Clock.hour = 11.0
+	Jeu.save_game()
+	Jeu.has_save = true
+	var why := await main.share.gate.enter({"code": await until("code", 200.0)})
+	await must("la porte s'ouvre (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	Jeu.state.songes = 9000
+	await check("personne ne l'a encore", not Navigation.owned())
+	await check("j'achete le bateau", Navigation.buy(2) == "" and Navigation.owned())
+	await check("je le paie", int(Jeu.state.songes) == 9000 - int(Navigation.fiche().prix))
+	await pause(0.6)
+	flag("achete")
+	await until("mika_en_mer")
+	await check("je vois Mika a bord", await real_wait(func(): return friend() != null and friend().ride.id == "bateau", 8.0))
+	main.player.teleport(main.sea.shore_pos(), Vector2(0, 1))
+	await must("mon bateau est la aussi", await real_wait(func(): return is_instance_valid(main.sea._boat), 6.0))
+	await main.sea.board()
+	await check("a bord, moi aussi", main.player.floats())
+	flag("zoe_en_mer")
+	await pause(1.0)
+	await check("je debarque au phare", await _go_ashore("phare"))
+	Jeu.add_item("verre_poli", Navigation.VERRES, true)
+	await wait(playing, 8.0)
+	await main.sea._repair()
+	await check("je rallume le phare pour toute l'ile", await real_wait(Navigation.lit, 8.0))
+	await check("les six verres sont utilises", Jeu.count("verre_poli") == 0)
+	await pause(0.6)
+	flag("phare")
+	await until("vu")
+	flag("fin")
