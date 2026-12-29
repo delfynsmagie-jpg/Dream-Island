@@ -911,6 +911,249 @@
   "desc": "Chaque écaille se souvient d'une nuit d'hiver.",
   "n": 31
  },
+ "p_volant": {
+  "nom": "Poisson volant",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_volant",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   5,
+   21
+  ],
+  "meteo": [],
+  "taille_cm": [
+   18,
+   45
+  ],
+  "rarete": 0,
+  "valeur": 64,
+  "ombre": 2,
+  "desc": "Il ne vole pas vraiment. Il refuse juste d'atterrir.",
+  "n": 32
+ },
+ "p_bonite": {
+  "nom": "Bonite",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_bonite",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [],
+  "taille_cm": [
+   38,
+   88
+  ],
+  "rarete": 0,
+  "valeur": 96,
+  "ombre": 4,
+  "desc": "Cousine du thon. On ne lui parle jamais que de lui.",
+  "n": 33
+ },
+ "p_calmar": {
+  "nom": "Calmar",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_calmar",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   17,
+   7
+  ],
+  "meteo": [],
+  "taille_cm": [
+   30,
+   120
+  ],
+  "rarete": 1,
+  "valeur": 175,
+  "ombre": 4,
+  "desc": "Il écrit des romans à l'encre. La fin est toujours floue.",
+  "n": 34
+ },
+ "p_coryphene": {
+  "nom": "Coryphène",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_coryphene",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   6,
+   20
+  ],
+  "meteo": [],
+  "taille_cm": [
+   60,
+   160
+  ],
+  "rarete": 1,
+  "valeur": 250,
+  "ombre": 5,
+  "desc": "Elle change de couleur quand on la regarde. C'est de la timidité.",
+  "n": 35
+ },
+ "p_espadon": {
+  "nom": "Espadon",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_espadon",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   5,
+   21
+  ],
+  "meteo": [],
+  "taille_cm": [
+   140,
+   320
+  ],
+  "rarete": 2,
+  "valeur": 520,
+  "ombre": 6,
+  "desc": "Il gagne toutes ses courses d'une épée.",
+  "n": 36
+ },
+ "p_marteau": {
+  "nom": "Requin-marteau",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_marteau",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   16,
+   9
+  ],
+  "meteo": [],
+  "taille_cm": [
+   170,
+   380
+  ],
+  "rarete": 3,
+  "valeur": 880,
+  "ombre": 6,
+  "desc": "Il cherche un clou depuis toujours.",
+  "n": 37
+ },
+ "p_manta": {
+  "nom": "Raie manta",
+  "genre": "f",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_manta",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne"
+  ],
+  "heures": [
+   6,
+   21
+  ],
+  "meteo": [],
+  "taille_cm": [
+   240,
+   480
+  ],
+  "rarete": 3,
+  "valeur": 990,
+  "ombre": 6,
+  "desc": "Elle vole lentement, pour qu'on ait le temps de la voir passer.",
+  "n": 38
+ },
+ "p_ruban": {
+  "nom": "Régalec",
+  "genre": "m",
+  "type": "poisson",
+  "glb": "faune",
+  "mesh": "p_ruban",
+  "eaux": [
+   "large"
+  ],
+  "saisons": [
+   "printemps",
+   "ete",
+   "automne",
+   "hiver"
+  ],
+  "heures": [
+   0,
+   24
+  ],
+  "meteo": [
+   "pluie",
+   "orage",
+   "brouillard",
+   "neige"
+  ],
+  "taille_cm": [
+   300,
+   820
+  ],
+  "rarete": 3,
+  "valeur": 1450,
+  "ombre": 6,
+  "desc": "On l'a longtemps pris pour un serpent de mer. Il n'a jamais démenti.",
+  "n": 39
+ },
  "i_pieride": {
   "nom": "Piéride",
   "genre": "f",

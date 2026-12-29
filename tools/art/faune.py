@@ -133,6 +133,101 @@ def axolotl():
     q = shell([(0.02, 0), (-0.24, 0.0), (-0.20, 0.045), (-0.06, 0.038)], H("#F9CBD6"), "#E99BB2"); q.translate(-0.02, 0.055, 0); return ms + [q]
 
 
+# ---- ceux du large : on ne les prend que depuis le petit bateau
+
+def volant():
+    """Poisson volant : deux grandes ailes en eventail, tendues sur leurs rayons."""
+    ms = fish(0.34, 0.082, 0.062, "#3E6FB6", "#EDF6FC", "#7DB4E8", "fourche", [(0, 0.22), (0.08, 0.58), (0.22, 0.95), (0.45, 1.0), (0.7, 0.72), (0.88, 0.36), (1, 0.2)], "ligne", "#9FD0F2", dorsal=(-0.10, -0.15, 0.035), eye_r=0.017)
+    for s in (1, -1):
+        q = shell([(0.055, 0), (0.030, 0.105), (-0.030, 0.185), (-0.085, 0.205), (-0.120, 0.170), (-0.125, 0.100), (-0.080, 0.020), (-0.030, 0)][::-1 if s > 0 else 1], H("#5E9BDE"), "#DDF1FF", 0.004)
+        q.transform(T(0.055, 0.006, s * 0.028) @ Rx(s * 68)); ms.append(q)
+        for k in range(4):                                                  # les rayons
+            a = np.array([0.055 - 0.010 * k, 0.0]); b = np.array([[0.022, 0.108], [-0.030, 0.178], [-0.080, 0.196], [-0.113, 0.160]][k]); L_ = Rx(s * 68)[:3, :3]
+            P_ = [tuple(L_ @ np.array([*(a + (b - a) * t), 0.003]) + np.array([0.055, 0.006, s * 0.028])) for t in (0.05, 0.5, 0.97)]; ms.append(Tu(P_, [0.0030, 0.0016], 0, H("#3E6FB6"), 5, n=4))
+    return ms
+
+
+def calmar():
+    """Calmar : un manteau en fuseau, deux nageoires, huit bras et deux longs tentacules."""
+    c = H("#E98C86"); t = np.linspace(0, 1, 13); P = np.stack([-0.02 - 0.26 * t, 0.075 + 0.012 * np.sin(t * 3), 0 * t], 1)
+    ms = [z2(sweep(P, np.interp(t, [0, 0.12, 0.45, 0.8, 1], [0.052, 0.062, 0.060, 0.034, 0.004]), 16, "objet", c)), Sp(0.046, 0.044, 0.050, 0.022, 0.075, 0, 0, c * 1.03, 14, 9)]
+    for s in (1, -1):
+        q = shell([(0.05, 0), (-0.02, 0.085), (-0.075, 0.060), (-0.110, 0.0)][::-1 if s > 0 else 1], c * 0.95, "#FBD6CF", 0.007); q.transform(T(-0.175, 0.088, s * 0.018) @ Rx(s * 80)); ms.append(q)
+        ms += [Sp(0.017, 0.019, 0.010, 0.026, 0.086, s * 0.047, 0, H("#ffffff"), 9, 7), Sp(0.010, 0.013, 0.007, 0.030, 0.086, s * 0.053, 0, H("#1d1b28"), 8, 6)]
+    for i in range(8):
+        a = i * PI / 4 + 0.39; y, z = np.cos(a) * 0.024, np.sin(a) * 0.028; w = 0.6 + 0.4 * (i % 2)
+        ms.append(Tu([(0.045, 0.070 + y, z), (0.110, 0.062 + y * 2.0, z * 2.2), (0.165, 0.046 + y * 2.4 * w, z * 2.6), (0.200, 0.058 + y * 2.0 * w, z * 2.0)], [0.013, 0.003], 0, c * (1.0 if i % 2 else 0.94), 7, n=10))
+    for s in (1, -1):
+        ms += [Tu([(0.045, 0.062, s * 0.020), (0.150, 0.030, s * 0.075), (0.255, 0.045, s * 0.060), (0.320, 0.075, s * 0.085)], [0.007, 0.005], 0, c * 0.97, 6, n=12), Sp(0.026, 0.013, 0.011, 0.330, 0.082, s * 0.088, 0, H("#FBD6CF"), 9, 6)]
+    for k in range(7): a = k * 2.4; ms.append(Sp(0.007, 0.004, 0.007, -0.06 - 0.022 * k, 0.075 + 0.052 * abs(np.cos(a)) * (1 - k * 0.06), np.sin(a) * 0.036, 0, H("#C9605F"), 7, 4))
+    return ms
+
+
+def coryphene():
+    """Coryphene : un front haut, une crete d'un bout a l'autre, un ventre d'or."""
+    ms = fish(0.50, 0.155, 0.075, "#2FA08E", "#FFD85A", "#3C7FC4", "fourche", [(0, 0.62), (0.05, 0.88), (0.16, 1.0), (0.32, 0.92), (0.55, 0.68), (0.78, 0.38), (1, 0.14)], "taches", "#2B6FB8", dorsal=None, eye_r=0.016, mouth=-0.010)
+    q = shell([(-0.17, 0.0), (0.185, 0.0), (0.165, 0.060), (0.09, 0.075), (0.0, 0.062), (-0.09, 0.046), (-0.16, 0.030)], H("#3C7FC4"), "#6FC3E8", 0.006)
+    P_ = q.v.copy(); P_[:, 1] += np.interp(-P_[:, 0], [-0.2, -0.1, 0.0, 0.1, 0.17], [0.058, 0.066, 0.050, 0.032, 0.020]); q.v = P_; ms.append(q)
+    return ms
+
+
+def espadon():
+    """Espadon : une torpille bleue, une voile, et une epee."""
+    ms = fish(0.52, 0.145, 0.100, "#2F4F7F", "#E8EEF5", "#27426C", "fourche", [(0, 0.16), (0.08, 0.50), (0.22, 0.94), (0.38, 1), (0.62, 0.72), (0.84, 0.26), (1, 0.14)], None, dorsal=(0.150, 0.045, 0.105), eye_r=0.017)
+    ms.append(Tu([(0.235, 0.004, 0), (0.33, 0.006, 0), (0.465, 0.012, 0)], [0.016, 0.0035], 0, H("#4E6C98"), 8, n=9))
+    for s in (1, -1): q = shell([(0, 0), (-0.030, 0.0), (-0.050, -0.030)][::-1], H("#27426C"), None, 0.008); q.transform(T(-0.205, 0, s * 0.010) @ Rx(s * 90)); ms.append(q)
+    return ms
+
+
+def marteau():
+    """Requin-marteau : la tete en travers, un oeil a chaque bout."""
+    c = "#8495AB"; ms = fish(0.54, 0.125, 0.098, c, "#F1F4F7", "#75869C", "droite", [(0, 0.34), (0.06, 0.62), (0.2, 0.92), (0.36, 1.0), (0.6, 0.72), (0.84, 0.32), (1, 0.16)], None, dorsal=(0.095, 0.010, 0.105), eye_r=0.0001, big_fins=1.9)
+    w = np.linspace(-1, 1, 15); P = np.stack([0.262 - 0.030 * np.abs(w) ** 1.6, 0.012 * np.abs(w), 0.125 * w], 1)
+    h = sweep(P, np.interp(np.abs(w), [0, 0.6, 0.9, 1], [0.040, 0.034, 0.030, 0.014]), 12, "objet", H(c)); k = np.clip((0.004 - h.v[:, 1]) * 60, 0, 1)[:, None]; h.v[:, 1] *= 0.62; h.c[:, :3] = h.c[:, :3] * (1 - k) + H("#F1F4F7") * k; ms.append(z2(h))
+    for s in (1, -1): ms += [Sp(0.015, 0.015, 0.011, 0.240, 0.010, s * 0.122, 0, H("#ffffff"), 9, 7), Sp(0.009, 0.010, 0.007, 0.244, 0.011, s * 0.130, 0, H("#1d1b28"), 8, 6)]
+    for s in (1, -1):
+        for i in range(3): q = Sp(0.0035, 0.022, 0.003, 0.120 - 0.018 * i, 0.004, s * 0.0455, 0, H("#5D6D82"), 6, 5); ms.append(q)
+    ms.append(Tu([(0.250, -0.022, -0.030), (0.262, -0.027, 0), (0.250, -0.022, 0.030)], 0.0040, 0, H("#4E5C70"), 5, n=8))
+    return ms
+
+
+def manta():
+    """Raie manta : deux ailes, deux cornes, un fouet. Le dos sombre, deux epaulettes claires."""
+    n = 27; m_ = 9; V, C, U = [], [], []; dark, lite = H("#33405E"), H("#DCE6F2")
+    for side in (1, -1):
+        for i in range(n):
+            u = i / (n - 1) * 2 - 1; au = abs(u)
+            front = 0.115 - 0.125 * au ** 1.7; back = -0.105 + 0.075 * au ** 0.9 - 0.040 * au ** 3; y0 = 0.055 + 0.060 * au ** 2.2
+            for j in range(m_):
+                v = j / (m_ - 1); x = front + (back - front) * v; bulge = (1 - au ** 1.6) * np.sin(v * PI) ** 0.8
+                V.append((x, y0 + side * (0.004 * (1 - au) + 0.030 * bulge), u * 0.265)); k = np.exp(-((au - 0.30) ** 2) / 0.012 - ((v - 0.30) ** 2) / 0.030); C.append(dark * (1 - 0.8 * k) + lite * 0.8 * k if side > 0 else lite); U.append((0, 0))
+    F = np.asarray(grid_faces(n, m_)); m = Mesh(V, np.vstack([F, F[:, ::-1] + n * m_]), mat="objet"); m.smooth_normals_by_position()
+    up = m.n[: n * m_, 1].mean()
+    if up < 0: m.f = m.f[:, ::-1]; m.n = -m.n
+    m.c[:, :3] = np.array(C); ms = [z2(m)]
+    for s in (1, -1): ms += [Tu([(0.095, 0.058, s * 0.052), (0.145, 0.052, s * 0.058), (0.172, 0.040, s * 0.040)], [0.016, 0.007], 0, dark, 7, n=7), Sp(0.014, 0.014, 0.010, 0.088, 0.066, s * 0.066, 0, H("#ffffff"), 8, 6), Sp(0.008, 0.009, 0.006, 0.092, 0.067, s * 0.074, 0, H("#1d1b28"), 7, 5)]
+    ms.append(Tu([(-0.095, 0.055, 0), (-0.20, 0.050, 0.008), (-0.33, 0.062, -0.006)], [0.010, 0.0018], 0, dark, 6, n=10))
+    return ms
+
+
+def ruban():
+    """Regalec : un long ruban d'argent, une crete rouge, un air de ne pas y toucher."""
+    t = np.linspace(0, 1, 44); x = 0.30 - 0.62 * t; y = 0.085 + 0.045 * np.sin(t * 8.2 + 0.4) * np.interp(t, [0, 0.2, 1], [0.2, 1, 0.8]); z = 0.045 * np.sin(t * 7.0) * np.interp(t, [0, 0.2, 1], [0.1, 1, 1])
+    r = np.interp(t, [0, 0.05, 0.14, 0.6, 1], [0.020, 0.034, 0.040, 0.032, 0.006]); V, C, U = [], [], []; a = np.linspace(0, 2 * PI, 13); hi, lo = H("#C9D6E6"), H("#8FA3BE")
+    for i in range(44):
+        for q in a: V.append((x[i], y[i] + np.sin(q) * r[i], z[i] + np.cos(q) * r[i] * 0.34)); C.append(lo if np.sin(i * 1.05) > 0.72 and abs(np.sin(q)) < 0.8 else hi); U.append((0, 0))
+    m = Mesh(V, grid_faces(44, 13), mat="objet"); m.smooth_normals_by_position(); c0 = np.stack([np.repeat(x, 13), np.repeat(y, 13), np.repeat(z, 13)], 1)
+    if np.mean(np.sum(m.n * (m.v - c0), 1)) < 0: m.f = m.f[:, ::-1]; m.n = -m.n
+    m.c[:, :3] = np.array(C); ms = [z2(m)]
+    V, C = [], []                                                            # la nageoire, tout le long du dos
+    for i in range(1, 43): h = 0.022 * (1 + 0.25 * np.sin(i * 1.9)); V += [(x[i], y[i] + r[i] * 0.86, z[i]), (x[i] - 0.004, y[i] + r[i] + h, z[i])]; C += [H("#D9455B"), H("#FF8A8F")]
+    F = [f for i in range(41) for f in ((2 * i, 2 * i + 1, 2 * i + 2), (2 * i + 1, 2 * i + 3, 2 * i + 2))]; F += [f[::-1] for f in F]
+    V2 = V + V; F2 = F[: len(F) // 2] + [tuple(k + len(V) for k in f) for f in F[len(F) // 2:]]; m = Mesh(V2, F2, mat="objet"); m.smooth_normals_by_position(); m.c[:, :3] = np.array(C + C); ms.append(z2(m))
+    for k in range(4): ms.append(Tu([(0.262 - 0.012 * k, 0.118, 0.012), (0.258 - 0.030 * k, 0.175 + 0.012 * (k % 2), 0.010 - 0.006 * k), (0.225 - 0.040 * k, 0.212 - 0.006 * k, -0.004 * k)], [0.0045, 0.0022], 0, H("#D9455B"), 5, n=8))
+    for s in (1, -1): ms += eye(0.283, y[1] + 0.004, z[1] + 0.0085 * (1 if s > 0 else -1) if s > 0 else -(z[1] - 0.0085), 0.0125, s)
+    return ms
+
+
 # ---------------------------------------------------------------------------------- insectes
 def wing(pts, base, edge, s, z=0.0, spots=(), y=0.0, tilt=0.0):
     """Aile plate : s = +1 a gauche, -1 a droite ; bord sombre, taches claires. UV2.x porte le cote."""
@@ -459,6 +554,14 @@ FISH = {
  "coelacanthe": (lambda: fish(0.56, 0.18, 0.12, "#4A5F8A", "#8FA3C4", "#3A4C72", "ronde", motif="taches", m2="#D9E2F0", dorsal=(0.10, 0.02, 0.065), big_fins=1.7), "Cœlacanthe", "m", ["mer"], TOUT, [0, 24], ["pluie", "orage", "neige"], [120, 190], 3, 1200, 6, "On le croyait disparu. Il était juste en retard."),
  "nuage": (lambda: fish(0.32, 0.16, 0.12, "#DDE6FA", "#FFFFFF", "#F7D6E6", "voile", fin2="#C9D8F7", big_fins=1.4), "Poisson-nuage", "m", ["mer", "riviere", "lac", "etang"], TOUT, [4, 9], ["brouillard"], [20, 45], 3, 900, 3, "Il est tombé d'un matin. On ne le voit que dans la brume."),
  "aurore": (lambda: fish(0.40, 0.15, 0.09, "#2E9A8E", "#8E6BD6", "#5FD6A0", "voile", motif="ligne", m2="#B6F7D8", fin2="#B98CF2", big_fins=1.4), "Carpe d'aurore", "f", ["lac", "etang"], [Hv], [20, 5], [], [40, 80], 3, 1000, 4, "Chaque écaille se souvient d'une nuit d'hiver."),
+ "volant": (volant, "Poisson volant", "m", ["large"], TOUT, [5, 21], [], [18, 45], 0, 64, 2, "Il ne vole pas vraiment. Il refuse juste d'atterrir."),
+ "bonite": (lambda: fish(0.46, 0.155, 0.110, "#3A5C8E", "#EEF3F8", "#33507C", "fourche", [(0, 0.14), (0.10, 0.55), (0.28, 0.95), (0.42, 1), (0.66, 0.70), (0.86, 0.24), (1, 0.12)], "rayures", "#26406A", dorsal=(0.08, 0.0, 0.055)), "Bonite", "f", ["large"], TOUT, [0, 24], [], [38, 88], 0, 96, 4, "Cousine du thon. On ne lui parle jamais que de lui."),
+ "calmar": (calmar, "Calmar", "m", ["large"], TOUT, [17, 7], [], [30, 120], 1, 175, 4, "Il écrit des romans à l'encre. La fin est toujours floue."),
+ "coryphene": (coryphene, "Coryphène", "f", ["large"], [P, E, A_], [6, 20], [], [60, 160], 1, 250, 5, "Elle change de couleur quand on la regarde. C'est de la timidité."),
+ "espadon": (espadon, "Espadon", "m", ["large"], TOUT, [5, 21], [], [140, 320], 2, 520, 6, "Il gagne toutes ses courses d'une épée."),
+ "marteau": (marteau, "Requin-marteau", "m", ["large"], TOUT, [16, 9], [], [170, 380], 3, 880, 6, "Il cherche un clou depuis toujours."),
+ "manta": (manta, "Raie manta", "f", ["large"], [P, E, A_], [6, 21], [], [240, 480], 3, 990, 6, "Elle vole lentement, pour qu'on ait le temps de la voir passer."),
+ "ruban": (ruban, "Régalec", "m", ["large"], TOUT, [0, 24], ["pluie", "orage", "brouillard", "neige"], [300, 820], 3, 1450, 6, "On l'a longtemps pris pour un serpent de mer. Il n'a jamais démenti."),
 }
 # nom, genre, mode de vie, saisons, heures, meteo exclue, rarete, valeur, description
 BUG = {
