@@ -10,9 +10,9 @@ const SORTES := ["buisson", "tonneau", "carton", "feuilles", "tente"]
 ## facile, normal, difficile : cachettes, copains cachés, durée quand on cherche, durée quand on se cache ; puis le chercheur : son allure, sa vue, son angle,
 ## le temps qu'il réfléchit entre deux cachettes, et combien il en ouvre avant de tomber sur un vrai joueur (être trouvé d'entrée, ce n'est pas du jeu)
 const RANGS := [
-	{"places": 12, "copains": 5, "cherche": 125.0, "cache": 70.0, "v": 2.35, "vue": 5.4, "angle": 30.0, "pense": 1.5, "loin": 3},
-	{"places": 14, "copains": 6, "cherche": 120.0, "cache": 85.0, "v": 2.8, "vue": 6.6, "angle": 35.0, "pense": 0.8, "loin": 2},
-	{"places": 16, "copains": 7, "cherche": 115.0, "cache": 100.0, "v": 3.2, "vue": 7.8, "angle": 40.0, "pense": 0.3, "loin": 1},
+	{"places": 12, "copains": 5, "cherche": 125.0, "cache": 60.0, "v": 2.25, "vue": 5.0, "angle": 28.0, "pense": 2.0, "loin": 6},
+	{"places": 14, "copains": 6, "cherche": 120.0, "cache": 75.0, "v": 2.7, "vue": 6.4, "angle": 34.0, "pense": 1.2, "loin": 4},
+	{"places": 16, "copains": 7, "cherche": 115.0, "cache": 90.0, "v": 3.15, "vue": 7.8, "angle": 40.0, "pense": 0.5, "loin": 2},
 ]
 const COMPTE := [6.0, 14.0]          ## le chercheur compte : seul, il ferme les yeux six secondes ; pour se cacher, on en a quatorze
 const PRES := 1.75                   ## on ouvre une cachette de cette distance

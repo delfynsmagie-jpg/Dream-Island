@@ -126,8 +126,8 @@ func _draw_friends(cam: Camera3D) -> void:
 		_bubble(cam, main.player.global_position, mine, mine_left)
 	for f: Dictionary in share.friends.values() + share.trip.here():
 		var a: Ami = f.get("noeud")
-		if a == null or not a.visible:
-			continue
+		if a == null or not a.visible or a.aside:
+			continue                     # caché pendant une partie de cache-cache, son nom le trahirait
 		var head := a.global_position + Vector3(0, 1.42 if a.ride.id == "" else 1.60, 0)
 		var d := head.distance_to(cam.global_position)
 		if d > REACH or cam.is_position_behind(head):

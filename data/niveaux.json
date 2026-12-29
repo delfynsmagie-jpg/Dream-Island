@@ -29,6 +29,9 @@
   "bibliotheque": 12,
   "gare": 13,
   "kiosque": 15,
+  "recre": 15,
+  "scene": 16,
+  "metiers": 17,
   "compagnon": 3,
   "compagnon2": 9,
   "compagnon3": 13,
@@ -39,9 +42,6 @@
   "ruches": 11,
   "grotte": 12,
   "motifs": 7,
-  "recre": 15,
-  "scene": 16,
-  "metiers": 17,
   "nuages": 18
  },
  "liste": [
@@ -252,6 +252,10 @@
     {
      "i": "ancre",
      "t": "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"
+    },
+    {
+     "i": "jeu",
+     "t": "La récré, au bord de la grande place : cache-cache, bataille des couleurs et fanions"
     }
    ]
   },
