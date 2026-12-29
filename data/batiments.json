@@ -265,5 +265,19 @@
    0,
    24
   ]
+ },
+ "pension": {
+  "nom": "Pension des Chapeaux",
+  "article": "la",
+  "chapeau": "trois chapeaux empilés",
+  "tenancier": "",
+  "niv": 1,
+  "prix": 0,
+  "mat": {},
+  "desc": "Les marchands y rentrent le soir. Chacun a sa chambre, sa boîte aux lettres, et son crochet pour le chapeau.",
+  "heures": [
+   0,
+   24
+  ]
  }
 }

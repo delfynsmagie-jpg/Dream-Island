@@ -9,6 +9,7 @@ const PAUSE := [5.0, 37.0]           ## minutes passées chez lui, sur combien
 
 var chief: Habitants
 var home := ""                       ## bâtiment tenu, « » tant qu'il vit sous la tente
+var lodge := ""                      ## bâtiment où il est rentré, quand ce n'est pas le sien (voir Marchands)
 var tent := Vector2.INF
 var away := false                    ## rentré : on ne le voit plus dehors
 var hours := []                       ## moments passés chez lui : [de, à]
@@ -45,7 +46,7 @@ func setup(who: String, w: WalkMap, p: Player, e: Effects) -> void:
 
 func _slot_for(h: float) -> int:
 	var awake := (h >= up and h < bed) if up < bed else (h >= up or h < bed)
-	if Habitants.stays_in(id):
+	if Habitants.stays_in(id) and not duty.has("marchand"):
 		return Moment.DEDANS if awake else Moment.DODO      # il tient un magasin : dehors, on ne croise que les villageois
 	if not duty.is_empty() or chief and chief.party():
 		return Moment.DEHORS             # une fête sur la place : tout le monde sort
@@ -62,10 +63,11 @@ func _slot_for(h: float) -> int:
 
 func door() -> Vector2:
 	## Devant chez lui.
-	if home != "" and chief:
-		var id := chief.main.batiments.find(home)
+	var at := lodge if lodge != "" else home
+	if at != "" and chief:
+		var id := chief.main.batiments.find(at)
 		if id != "":
-			return chief.main.batiments.threshold(home)
+			return chief.main.batiments.threshold(at)
 	return tent
 
 

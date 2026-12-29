@@ -9,7 +9,7 @@ const PLACES := {
 	"mairie": [-2.5, -2.75, 0.0], "jardinerie": [-16.4, 8.7, 0.0], "boutique": [-4.4, 8.7, 0.0], "couture": [-16.6, 18.8, 0.0], "cafe": [-4.4, 18.8, 0.0],
 	"port": [Places.HUT.x, Places.HUT.y, 270.0], "atelier": [-27.4, 0.0, 22.5], "salle_fetes": [28.6, 0.0, 0.0], "loisirs": [36.9, 0.0, 0.0], "garage": [45.0, -2.2, 0.0],
 	"kiosque": [44.0, 6.0, 0.0], "musee": [25.6, 12.2, 0.0], "bibliotheque": [34.6, 12.9, 0.0], "gare": [14.0, -28.6, 0.0],
-	"grand_port": [-31.6, 32.1, 0.0], "grotte": [-13.5, -13.1, 0.0],
+	"grand_port": [-31.6, 32.1, 0.0], "grotte": [-13.5, -13.1, 0.0], "pension": [-28.2, 12.4, 0.0],
 }
 const A_L_EAU := ["port", "grand_port"]      ## les deux ports sont bâtis sur l'eau : leur place ne se discute pas
 const PLAN := 2                      ## numéro du plan du village ; « 1 » dans une partie commencée avant les rues, « 0 » : à ranger
@@ -203,10 +203,19 @@ static func _clear(main: Main, w: Dictionary) -> void:
 			var r := maxf(0.12, Nature.radius_of(kind, t)) * 0.8
 			if D.height(t.x, t.z) <= 0.1:
 				continue
-			if [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)].any(func(q: Vector2) -> bool: return D.zone(t.x + q.x, t.z + q.y) == IslandData.Zone.CHEMIN):
+			if _in_front(w, Vector2(t.x, t.z)) or [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)].any(func(q: Vector2) -> bool: return D.zone(t.x + q.x, t.z + q.y) == IslandData.Zone.CHEMIN):
 				Jeu.add_stock(Chantier.item_of(kind, t), 1)
 				main.nature.take_away(kind, id)
 				w[l].erase(id)
+
+
+static func _in_front(w: Dictionary, p: Vector2) -> bool:
+	## La pension garde sa façade dégagée : pas d'arbre sauvage devant la porte.
+	for o: Dictionary in w.batiments.values():
+		if o.b == "pension":
+			var l := (p - Vector2(o.x, o.z)).rotated(deg_to_rad(float(o.r)))
+			return absf(l.x) < 4.4 and l.y > 0.0 and l.y < Batiments.half_of("pension").y + 5.2
+	return false
 
 
 static func complete(main: Main) -> int:
@@ -235,6 +244,18 @@ static func cave(main: Main) -> bool:
 	## garde dans son catalogue : le joueur la pose où il veut.
 	var w: Dictionary = Jeu.state.world
 	if w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == "grotte") or not _place(main, w, "grotte"):
+		return false
+	main.walk.build_grid()
+	if Voirie.wanted():
+		Voirie.refresh(main, w)
+		_clear(main, w)
+	return true
+
+
+static func lodge(main: Main) -> bool:
+	## 0.22 : les marchands ont une pension où rentrer le soir. Elle se pose à sa place, ou au plus près si elle est prise.
+	var w: Dictionary = Jeu.state.world
+	if w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == "pension") or missing(w).size() > 3 or not _place(main, w, "pension"):
 		return false
 	main.walk.build_grid()
 	if Voirie.wanted():

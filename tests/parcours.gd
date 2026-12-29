@@ -5,7 +5,7 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "parcours", "arene", "manoir"]
@@ -18,7 +18,7 @@ const GROUPS := {
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
-	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
+	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer", "sifflet"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
@@ -1928,51 +1928,122 @@ func e_voisins() -> void:
 	await check("il retourne a ses occupations", main.folk.inside_who == null and g.global_position.x < 200.0)
 
 
-func e_sonnette() -> void:
-	## La nuit, les magasins sont fermés. On laisse dormir le marchand, ou l'on sonne : il ouvre, et l'on fait ses courses.
+func e_marchands() -> void:
+	## Le soir, chaque marchand ferme et rentre à la pension. Le matin il revient ouvrir ; les jours de marché, il vend dehors.
 	await wait(playing, 6.0)
 	for w: String in Habitants.order():
 		Jeu.set_flag("rencontre_" + w)
-	Clock.hour = 23.5
-	main.folk.place_all()
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
+	var st := main.stalls
+	var g: Voisin = main.folk.all.grisou
+	await check("la pension est construite", st.lodged() and Village.PLACES.has("pension"))
+	# --- un mardi soir
+	on_day(AVRIL + 1, 21.9)
+	st.clear()
+	st.world_ready()
+	await check("avant 22 h, Grisou tient sa boutique", st.place_of("grisou") == "boutique" and g.away)
+	var d := main.batiments.threshold("boutique")
+	main.player.teleport(d + Vector2(2.6, 3.0), Vector2(-0.6, -0.8))
+	Clock.hour = 22.0
+	await check("a 22 h, il sort et ferme", await wait(func(): return st.home("grisou") and not g.away and g.pos2().distance_to(d) < 6.0, 8.0))
+	await pause(0.8)
+	await shot("marchand_ferme")
+	await check("il rentre a la pension a pied", await wait(func(): return g.away and st.place_of("grisou") == "pension", 200.0) and g.door().distance_to(main.batiments.threshold("pension")) < 0.1)
 	main._knock("boutique")
 	await wait(func(): return main.box.is_open(), 4.0)
-	await check("fermee la nuit, mais il y a une sonnette", main.box.is_open() and not main.inside)
-	await talk_through(["Le laisser dormir"])
+	await check("porte close : la boutique est vide", main.box.is_open() and not main.inside)
+	await shot("boutique_fermee")
+	await talk_through()
 	await wait(playing, 6.0)
-	await check("on peut le laisser dormir", not main.inside)
-	main._knock("boutique")
-	await wait(func(): return main.box.is_open(), 4.0)
-	await talk_through(["Sonner"])
-	await check("on sonne, il ouvre", await wait(func(): return main.inside and playing(), 14.0) and main.folk.inside_who != null and main.folk.inside_who.id == "grisou")
-	await pause(0.6)
-	await shot("sonnette_boutique")
-	var v := main.folk.inside_who
-	if v == null:
-		return
-	main.player.teleport(v.inter.stand, (v.pos2() - v.inter.stand).normalized())
-	await pause(0.4)
-	for k in 3:                          # il a peut-être d'abord quelque chose à raconter
-		await wait(playing, 6.0)
-		if await ask_keeper("Voir ta boutique"):
-			break
-	await check("et l'on achete, meme a 23 h 30", main.panel is BoutiquePanel)
-	await shut()
-	await talk_through()                 # il dit au revoir
-	await wait(playing, 8.0)
+	# --- la salle commune, et la cloche
+	main._knock("pension")
+	await check("la pension reste ouverte", await wait(func(): return main.inside and playing(), 20.0))
+	await pause(0.8)
+	await shot("pension_soir")
+	await check("les marchands s'y retrouvent (%d)" % main.folk.guests.size(), main.folk.guests.size() >= 4)
+	var bell: Interactable = null
+	for i: Interactable in main.room.inter.all():
+		if i.kind == "cloche_nuit":
+			bell = i
+	if await check("une cloche a l'accueil", bell != null):
+		main.player.teleport(bell.stand, (Vector2(bell.pos.x, bell.pos.z) - bell.stand).normalized())
+		await wait(func(): return main.current == bell, 3.0)
+		await check("a portee de main", main.current == bell)
+		await act()
+		await check("la liste des marchands", await wait(func(): return main.panel is ReveilPanel, 4.0))
+		await pause(0.5)
+		await shot("pension_cloche")
+		await press_text("Sonner")
+		await wait(func(): return main.box.is_open(), 5.0)
+		await talk_through()
+		await check("reveille, il vend quand meme", await wait(func(): return main.panel is BoutiquePanel, 6.0))
+		await shut()
 	await leave_shop()
-	# à quatre heures du matin, chacun est derrière son comptoir quand on sonne
-	var missing := []
+	# --- mercredi, huit heures : le marché
+	on_day(AVRIL + 2, 7.9)
+	st.clear()
+	st.world_ready()
+	await check("avant 8 h, pas encore d'etal", st.stalls.is_empty() and st.home("grisou"))
+	var p := main.batiments.threshold("pension")
+	main.player.teleport(p + Vector2(2.4, 2.4), Vector2(-0.6, -0.8))
+	Clock.hour = 8.0
+	await check("a 8 h, huit etals", await wait(func(): return st.stalls.size() == Marchands.BOUTIQUES.size(), 6.0))
+	await wait(func(): return not g.away, 6.0)
+	await shot("marchands_partent")
+	await check("Grisou va derriere son etal", await wait(func(): return st.place_of("grisou") == "etal" and g.pos2().distance_to(st.stalls.boutique.dos) < 0.8, 200.0) and not g.away)
+	var stuck := []
+	for b: String in Village.PLACES:
+		var t := main.batiments.threshold(b)
+		if t != Vector2.INF and main.walk.find_path(p, t).is_empty() and main.walk.blocked(t, 0.25):
+			stuck.append(b)
+	await check("aucune porte n'est bouchee (%s)" % [stuck], stuck.is_empty())
+	var s: Dictionary = st.stalls.boutique
+	var f := Vector2(sin(s.yaw), cos(s.yaw))
+	main.player.teleport(s.c + f * 1.25, -f)
+	await wait(func(): return main.current == s.i, 4.0)
+	await check("on peut acheter dehors", main.current == s.i)
+	await pause(0.6)
+	await shot("etal_boutique")
+	await act()
+	await check("les articles du jour", await wait(func(): return main.panel is BoutiquePanel, 4.0))
+	await shot("etal_achat")
+	await shut()
+	await wait(playing, 5.0)
+	main._knock("boutique")
+	await wait(func(): return main.inside and playing(), 20.0)
+	await check("dedans, personne : il est dehors", main.inside and main.folk.inside_who == null)
+	await leave_shop()
+	Clock.hour = 12.0
+	await check("a midi, tout est range", await wait(func(): return st.stalls.is_empty(), 5.0) and main.walk.hit(s.c, Marchands.TAILLE, s.yaw) == WalkMap.NONE)
+	await check("et Grisou est dans sa boutique", await wait(func(): return st.place_of("grisou") == "boutique" and g.away, 60.0))
+	on_day(AVRIL + 3, 9.0)
+	await pause(1.0)
+	await check("le jeudi, pas de marche", st.stalls.is_empty())
+
+
+func e_sonnette() -> void:
+	## La mairie a gardé sa sonnette : Aubin dort sur place. Les marchands, eux, sont à la pension.
+	await wait(playing, 6.0)
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
+	Clock.hour = 4.0
+	main.folk.place_all()
+	main.stalls.world_ready()
+	var wrong := []
 	for b: String in Village.PLACES:
 		var who := Habitants.keeper(b)
-		if who == "" or not Habitants.stays_in(who):
+		if who == "" or who == "aubin" or not Habitants.stays_in(who):
 			continue
-		if not await keeper(b, 4.0) and not (who == "aubin" and main.aubin.has_meta("bureau")):
-			missing.append(b)
-		await leave_shop()
-	await check("a quatre heures, tous repondent a la sonnette (manque : %s)" % [missing], missing.is_empty())
+		main._knock(b)
+		await wait(func(): return main.box.is_open(), 4.0)
+		if main.inside or not main.box.is_open():
+			wrong.append(b)
+		await talk_through()
+		await wait(playing, 6.0)
+	await check("a quatre heures, tout est ferme (sauf : %s)" % [wrong], wrong.is_empty())
 	Clock.hour = 10.0
 	main.folk.place_all()
+	main.stalls.world_ready()
 
 
 func e_villageois() -> void:

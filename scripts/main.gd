@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
 const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -58,6 +58,7 @@ var goals: Progres
 var wood: Bucheron
 var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var board: Affiche                   ## le panneau des événements
+var stalls: Marchands                ## la journée des marchands, et le marché
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
@@ -302,10 +303,11 @@ func _build_systems() -> void:
 	skates = Rollers.new()
 	midnight = Minuit.new()
 	board = Affiche.new()
+	stalls = Marchands.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -365,6 +367,10 @@ func load_island() -> void:
 		outside.reserved = batiments.reserved()
 	if not Jeu.away() and not Jeu.creative() and Village.cave(self):
 		outside.reserved = batiments.reserved()
+	if not Jeu.away() and not Jeu.creative() and Village.lodge(self):
+		outside.reserved = batiments.reserved()
+		if Jeu.state.started and Jeu.flag("rencontre_aubin"):
+			Courrier.deliver("aubin", "Une pension pour les marchands", Courrier.fill("{nom},\n\nDepuis le temps qu'ils dormaient derrière leur comptoir ! Les marchands ont enfin une vraie maison : la Pension des Chapeaux, à l'ouest du village.\n\nLe soir, chacun ferme sa boutique et rentre. Le matin, il revient ouvrir. Et le mercredi, le samedi et le dimanche, de 8 heures à midi, c'est le marché : ils vendent dehors, devant leur porte.\n\nPasse les voir un soir, dans la salle commune. Il y a un piano.\n\nAubin"), "", 0)
 	if not Jeu.away() and not Jeu.creative():
 		var added := Village.complete(self)
 		if added > 0:
@@ -2019,7 +2025,15 @@ func _knock(lieu: String) -> void:
 			_narrate(["%s range encore ses cartons. Repasse dans un petit moment." % Db.habitants[who].nom])
 			return
 		if not Batiments.open_now(b) and not Jeu.state.get("vitrine", false):
-			if who == "" or not Habitants.stays_in(who):
+			if stalls.at_stall(who):
+				Son.play("refus", -8.0)
+				_narrate(["C'est encore fermé. Mais %s est là, dehors, à son étal : c'est jour de marché !" % Db.habitants[who].nom])
+			elif stalls.closed(b):
+				Son.play("refus", -8.0)
+				var again: float = minf(float(h[0]), Marchands.DE) if Marchands.market_day(Clock.civil() + (1 if Clock.hour >= float(h[0]) else 0)) and b in Marchands.BOUTIQUES else float(h[0])
+				var shut := "fermée" if Db.batiments[b].get("article", "le") == "la" else "fermé"
+				_narrate(["%s : c'est %s. %s est rentré%s à la Pension des Chapeaux." % [Db.batiments[b].nom, shut, Db.habitants[who].nom, "e" if Db.habitants[who].get("genre", "m") == "f" else ""], "On rouvre à %d h." % int(again)])
+			elif who == "" or not Habitants.stays_in(who):
 				Son.play("refus", -8.0)
 				_narrate(["%s : tout est éteint. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])
 			else:

@@ -398,6 +398,10 @@ func room_ready(r: Interieur) -> void:
 		_desk(r, at, deg_to_rad(t[2]))
 		return
 	inside_who = all[who]
+	if main.stalls.at_stall(who):
+		inside_who = null
+		main.hud.toast("%s tient son étal, dehors, jusqu'à midi" % Db.habitants[who].nom, CourrierPanel.face(who))
+		return
 	if Residents.is_one(who) and not inside_who.away:
 		inside_who = null                # il se promène : on peut entrer, mais il n'y a personne
 		main.hud.toast("%s est en balade" % Db.habitants[who].nom, CourrierPanel.face(who))

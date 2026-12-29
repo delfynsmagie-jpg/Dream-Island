@@ -62,7 +62,7 @@ func _ready() -> void:
 	for l: Array in [["arbres", "arbre"], ["buissons", "buisson"], ["rochers", "rocher"], ["fleurs", "fleur"]]:
 		for id: String in Jeu.monde[l[0]].keys():
 			var t: Dictionary = Jeu.monde[l[0]][id]
-			if Places.ROOM.any(func(q: Rect2) -> bool: return q.grow(0.3).has_point(Vector2(t.x, t.z))):
+			if Places.ROOM.any(func(q: Rect2) -> bool: return q.grow(0.3).has_point(Vector2(t.x, t.z))) or l[0] != "fleurs" and Village._in_front(Jeu.monde, Vector2(t.x, t.z)):
 				na.take_away(l[1], id)
 				Jeu.monde[l[0]].erase(id)
 	walk.build_grid()

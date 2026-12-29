@@ -371,7 +371,7 @@ func menu(who: String) -> Array:
 	var b: String = Db.habitants[who].lieu
 	if not SHOPS.has(b) or Habitants.state(who) != "installe":
 		return []
-	if b == "musee" and not main.inside:
+	if b == "musee" and not main.inside and not main.stalls.at_stall(who):
 		return []
 	return [{"t": {"cafe": "Voir la carte", "couture": "Voir la collection", "atelier": "Acheter des matériaux", "casserole": "Voir la carte", "paillette": "Voir la collection", "etoffes": "Voir la collection", "mille_tiroirs": "Voir les tiroirs"}.get(b, "Voir ta boutique"), "vers": "action:boutique"}]
 

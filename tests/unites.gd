@@ -2750,6 +2750,23 @@ func t_modeler() -> void:
 	W.root.queue_free()
 
 
+func t_marchands() -> void:
+	## Où est chaque marchand, à chaque heure de la semaine ?
+	var monday := 20913
+	check("un lundi", Clock.weekday(monday) == 1 and not Marchands.market_day(monday))
+	var days := range(7).filter(func(k: int) -> bool: return Marchands.market_day(monday + k)).map(func(k: int) -> int: return k + 1)
+	check("mercredi, samedi, dimanche : %s" % [days], days == [3, 6, 7])
+	check("de huit heures a midi", not Marchands.market(7.99, monday + 2) and Marchands.market(8.0, monday + 2) and Marchands.market(11.99, monday + 5) and not Marchands.market(12.0, monday + 6) and not Marchands.market(9.0, monday + 3))
+	for b: String in Marchands.BOUTIQUES + ["salle_fetes", "loisirs"]:
+		var h := Marchands.hours(b)
+		check("%s ouvre et ferme (%d a %d)" % [b, h[0], h[1]], Marchands.phase(b, h[0], false) == "boutique" and Marchands.phase(b, h[1] - 0.01, false) == "boutique" and Marchands.phase(b, h[0] - 0.01, false) == "pension"
+			and (h[1] >= 24.0 or Marchands.phase(b, h[1], false) == "pension") and Marchands.phase(b, 3.0, false) == "pension")
+		check("%s au marche" % b, Marchands.phase(b, 9.5, true) == ("etal" if b in Marchands.BOUTIQUES else Marchands.phase(b, 9.5, false)))
+		check("%s : modele de l'etal" % b, not b in Marchands.BOUTIQUES or Modeles.mesh("etals", "etal_" + b) != null)
+	check("prochain marche", Marchands.next_market(monday) == monday + 2 and Marchands.next_market(monday + 3) == monday + 5 and Marchands.next_market(monday + 5) == monday + 5)
+	check("la pension a son plan", Db.interieurs.has("pension") and Db.interieurs.pension.clients.size() >= 9 and Db.interieurs.pension.has("accueil"))
+
+
 func t_dorures() -> void:
 	## L'or est rare, les outils classiques finissent par casser, les dorés jamais.
 	Jeu.state = Jeu.new_state()
