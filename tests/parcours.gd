@@ -1501,8 +1501,12 @@ func e_reprise() -> void:
 	await pause(1.2)
 	await shot("titre_continuer")
 	await press_text("Solo")
+	await check("on ouvre les yeux chez soi", await wait(func(): return main.inside and main.room.lieu.begins_with("maison"), 200.0))
+	await wait(func(): return main.voile.is_open(), 6.0)
+	await shot("reveil_chez_soi")
 	await wait(playing, 20.0)
-	await check("la partie reprend a l'identique", JSON.stringify(Jeu.state.bag) == bag and main.player.pos2().distance_to(Vector2(2, 6)) < 0.6 and Jeu.state.name == "Mika" and Jeu.quest("pierre") == quest)
+	await check("puis on sort devant sa maison", not main.inside and main.player.pos2().distance_to(main.batiments.threshold("maison")) < 1.6)
+	await check("la partie reprend a l'identique", JSON.stringify(Jeu.state.bag) == bag and Jeu.quest("pierre") == quest)
 	await shot("reprise")
 
 
@@ -4893,8 +4897,10 @@ func e_titre_retour() -> void:
 	Jeu.state.name = "Mika"
 	Jeu.state.look = Avatar.default_look()
 	Jeu.state.flags["rencontre_aubin"] = true
+	Jeu.state.flags["tutoriel"] = true
 	Jeu.state.songes = 321
 	await _start_state()
+	main.player.teleport(Vector2(30.0, 5.4))
 	main.save()
 	await main._back_to_title()
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 40.0)
@@ -4903,6 +4909,7 @@ func e_titre_retour() -> void:
 	await check("plus d'ile modele", not main.panel.find_children("*", "Bouton", true, false).any(func(b: Bouton) -> bool: return b.text.contains("modèle")))
 	await press_text("Solo")
 	await check("la partie reprend", await wait(playing, 60.0) and Jeu.state.name == "Mika" and int(Jeu.state.songes) == 321)
+	await check("devant chez soi, meme si l'on etait parti loin", not main.inside and main.player.pos2().distance_to(main.batiments.threshold("maison")) < 1.6)
 
 
 func e_createur() -> void:

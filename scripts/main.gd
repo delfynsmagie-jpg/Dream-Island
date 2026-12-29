@@ -702,10 +702,40 @@ func _resume() -> void:
 		await _enter_play(false)
 		await _wake_up()
 		return
+	# en solo, la partie reprend toujours chez soi, d'où qu'on l'ait quittée
+	var home := Jeu.slot == "" and not _host_next and Jeu.flag("tutoriel")
+	if home:
+		Jeu.state.inside = "maison:salon"
 	await _enter_play(true)
 	await _frames(2)
-	await voile.open()
+	if home and inside and batiments.threshold("maison") != Vector2.INF:
+		await _first_steps()
+	else:
+		await voile.open()
 	_start_controls()
+
+
+func _first_steps() -> void:
+	## On ouvre les yeux dans son salon, on s'étire, on passe la porte : la journée commence devant chez soi.
+	var door := player.pos2()
+	player.teleport(room.open_spot(), Vector2(0, 1))
+	player.avatar.set_expression("dort", 0.9)
+	cam.snap()
+	await voile.open()
+	Son.play("soleil_leve", -9.0)
+	await _wait(0.7)
+	player.avatar.play_action("happy")
+	player.avatar.set_expression("content", 2.5)
+	await _wait(1.0)
+	player.locked = false
+	player.go_to(door)
+	var t := 0.0
+	while t < 2.2 and player.pos2().distance_to(door) > 0.35:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	_busy = false
+	await _go_out()
+	player.avatar.play_action("wave")
 
 
 func _visit_showcase() -> void:
