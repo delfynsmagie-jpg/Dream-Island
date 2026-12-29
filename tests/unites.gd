@@ -4818,6 +4818,28 @@ func t_sieges() -> void:
 			check("%s : on est bien assis (%.2f)" % [id, gap], absf(gap) < 0.10)
 
 
+func t_qualites() -> void:
+	## Trois qualités, qui montent toutes dans le même sens, et un conseil tiré du téléphone.
+	check("trois qualités, trois noms, trois textes", Settings.QUALITY.size() == 3 and Settings.QUALITY_NAMES == ["Économique", "Normal", "Ultra"] and Settings.QUALITY_TEXTS.size() == 3)
+	check("« Normal » au départ", int(Settings.DEFAULTS.quality) == 1)
+	for k: String in Settings.QUALITY[0]:
+		var l: Array = Settings.QUALITY.map(func(q: Dictionary) -> float: return float(q[k]))
+		var up: bool = l[0] <= l[1] and l[1] <= l[2]
+		var down: bool = l[0] >= l[1] and l[1] >= l[2]
+		check("%s va toujours dans le même sens %s" % [k, l], up if k not in ["lod", "biais"] else down)
+	check("l'Ultra est vraiment différent", Settings.QUALITY.back().grass > 2.0 * Settings.QUALITY[1].grass and Settings.QUALITY.back().glow and not Settings.QUALITY[1].glow)
+	for x: Array in [["Adreno (TM) 740", 7400, 8, 2592000, 2], ["Adreno (TM) 830", 11000, 8, 2592000, 2], ["Mali-G715-Immortalis MC11", 11000, 8, 2592000, 2], ["Samsung Xclipse 940", 11000, 10, 2592000, 2],
+			["Adreno (TM) 619", 5600, 8, 2592000, 1], ["Adreno (TM) 642L", 5600, 8, 2592000, 1], ["Mali-G78 MP14", 7400, 8, 2592000, 1], ["Mali-G57 MC2", 5600, 8, 1152000, 1], ["Mali-G68 MC4", 5600, 8, 2592000, 1], ["Apple GPU", 0, 4, 2963088, 1],
+			["Adreno (TM) 610", 3600, 8, 1152000, 0], ["Mali-G52 MC2", 3700, 8, 1152000, 0], ["PowerVR Rogue GE8320", 2800, 8, 1152000, 0], ["Mali-T830", 2800, 8, 1152000, 0], ["Une puce inconnue", 5600, 8, 2592000, 1], ["", 0, 0, 0, 1]]:
+		check("%s, %d Mo : %s" % [x[0], x[1], Settings.QUALITY_NAMES[x[4]]], Appareil.advise(Appareil.score(x[0], x[1], x[2], x[3])) == x[4])
+	check("on sait dire ce que vaut cet appareil", Appareil.best() in [0, 1, 2] and Appareil.text().length() > 8)
+	# ceux qui avaient l'une des quatre anciennes qualités
+	for x: Array in [[0, 0], [1, 1], [2, 1], [3, 2]]:
+		check("ancienne qualité %d : %s" % [x[0], Settings.QUALITY_NAMES[x[1]]], [0, 1, 1, 2][x[0]] == x[1])
+	for h: Array in [[8.0, true], [12.8, false], [17.5, true], [23.0, false], [3.0, false]]:
+		check("rayons de soleil à %.0f h : %s" % h, (RayonsSoleil.strength(h[0]) > 0.4) == h[1])
+
+
 func t_annonces() -> void:
 	## On apprend les jeux : une lettre à la fois quand ils s'ouvrent, des phrases d'habitants que le réseau reconnaît, et « Quoi de neuf ? » une seule fois.
 	var was: Dictionary = Jeu.state

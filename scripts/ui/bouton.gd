@@ -49,7 +49,7 @@ static func disc(ic: String, d := 92.0, col := Style.CREME, ink_ := Style.NUIT) 
 	return b
 
 
-static var _last := [0, Vector2.INF, 0]      ## dernier bouton lâché : instant, endroit, lequel
+static var _last := [0, Vector2.INF, 0, 0]      ## dernier bouton lâché : instant, endroit, lequel, à quelle image
 
 func _fit() -> Vector2:
 	var w := Style.F_TITRE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(font_size)).x
@@ -76,7 +76,7 @@ func _gui_input(e: InputEvent) -> void:
 			_press()
 		elif not e.pressed and e.index == _finger:
 			_finger = -1
-			_last = [Time.get_ticks_msec(), get_global_transform() * e.position, get_instance_id()]
+			_last = [Time.get_ticks_msec(), get_global_transform() * e.position, get_instance_id(), Engine.get_process_frames()]
 			_release(Rect2(Vector2.ZERO, size).grow(24).has_point(e.position))
 		accept_event()
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.device != InputEvent.DEVICE_ID_EMULATION:
@@ -89,7 +89,7 @@ func _gui_input(e: InputEvent) -> void:
 
 func _echo(p: Vector2) -> bool:
 	## Le doigt a tremblé : il vient de toucher un autre bouton, juste ici, et celui-ci a pris sa place. Ce deuxième toucher n'est pas pour lui.
-	return _last[2] != get_instance_id() and Time.get_ticks_msec() - int(_last[0]) < 280 and (get_global_transform() * p).distance_to(_last[1]) < 36.0
+	return _last[2] != get_instance_id() and Time.get_ticks_msec() - int(_last[0]) < 280 and Engine.get_process_frames() - int(_last[3]) < 40 and (get_global_transform() * p).distance_to(_last[1]) < 36.0
 
 
 func _press() -> void:

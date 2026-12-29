@@ -22,6 +22,7 @@ var batiments: Batiments
 var terrain: Terrain
 var outside: Poses                   ## objets posés sur l'île
 var spots: Taches                    ## ombres douces, quand les vraies sont coupées
+var beams: RayonsSoleil              ## rayons de soleil entre les arbres, en qualité Ultra
 var pickups: Pickups
 var fx: Effects
 var player: Player
@@ -191,6 +192,9 @@ func _build() -> void:
 	nature = Nature.new()
 	world.add_child(nature)
 	nature.build(world, walk, inter)
+	beams = RayonsSoleil.new()
+	beams.nature = nature
+	world.add_child(beams)
 	batiments = Batiments.new()
 	world.add_child(batiments)
 	batiments.setup(world, walk, inter, lights)
@@ -545,6 +549,11 @@ func apply_quality() -> void:
 	if spots.on == Settings.get_v("shadows"):
 		spots.turn(not Settings.get_v("shadows"))
 	day.sun.directional_shadow_max_distance = q.shadow_dist
+	day.rim = q.rim
+	day.env.adjustment_enabled = q.eclat > 1.0
+	day.env.adjustment_saturation = q.eclat
+	day.env.adjustment_contrast = 1.0 + (q.eclat - 1.0) * 0.4
+	beams.turn(q.finesse > 1.5)
 	day.env.glow_enabled = q.glow
 	if q.glow:
 		day.env.glow_intensity = 0.55
@@ -559,10 +568,16 @@ func apply_quality() -> void:
 	lights.count = q.lights
 
 
+func day_hour() -> float:
+	return Clock.hour if scene_hour < 0.0 else scene_hour
+
+
 func _on_setting(key: String) -> void:
 	match key:
 		"quality", "shadows":
 			apply_quality()
+			if key == "quality" and Settings.get_v("fps_auto"):
+				Settings.set_v("fps", 30 if int(Settings.get_v("quality")) == 0 else 60)      # l'économique ménage la batterie
 		"effects":
 			fx.visible = Settings.get_v("effects")
 			fx.process_mode = Node.PROCESS_MODE_INHERIT if fx.visible else Node.PROCESS_MODE_DISABLED
@@ -603,6 +618,7 @@ func _on_setting(key: String) -> void:
 # --- titre et création --------------------------------------------------------------------------
 
 var _booted := false                     ## faux pendant le tout premier chargement
+var _hot_said := false                   ## on a déjà dit une fois que ce téléphone peinait
 
 
 func _show_title() -> void:
@@ -638,6 +654,8 @@ func _show_title() -> void:
 	panel = t
 	if _then == "" and NeufPanel.due():
 		t.tell_news()
+	elif _then == "" and not Settings.get_v("conseil_vu") and not NeufPanel.muted:
+		t.advise()
 	if _then != "":
 		# le personnage vient d'être créé pour rejoindre un ami : on reprend là où l'on en était
 		var page := _then
@@ -989,6 +1007,8 @@ func _process(delta: float) -> void:
 	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing or jobs.step != "" or band.step != "" or recess.step not in ["", "attente"]
 	if news.hold != quiet:
 		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation, du service ou de la partie
+	if not inside:
+		beams.update(delta, player.global_position, cam.cam.global_position, -day.sun.global_transform.basis.z, day_hour(), clampf(1.0 - meteo.gray * 1.6 - meteo.haze, 0.0, 1.0))
 	_amb_t -= delta
 	if _amb_t <= 0.0:
 		_amb_t = 0.4
@@ -1269,11 +1289,6 @@ func _ease_title(delta: float) -> void:
 
 func _watch_fps(delta: float) -> void:
 	## Réglage automatique : baisse la qualité d'un cran si l'appareil ne suit pas.
-	if not Settings.get_v("quality_auto"):
-		if Settings.allege.level > 0:
-			Settings.allege.reset()
-			Settings.apply_relief(get_viewport())
-		return
 	if Settings.allege.frame(delta, float(Settings.get_v("fps"))):
 		Settings.apply_relief(get_viewport())
 		fx.amount = Settings.q().fx * Settings.allege.effects()
@@ -1292,6 +1307,12 @@ func _watch_fps(delta: float) -> void:
 		return
 	if Settings.allege.level < Allege.MAX:
 		return                           # l'allègement du moment n'a pas encore tout donné
+	if not Settings.get_v("quality_auto"):
+		# c'est le joueur qui a choisi : on ne change rien à sa place, on le lui dit une fois
+		if q > 0 and not _hot_said:
+			_hot_said = true
+			hud.toast("Ton téléphone peine un peu. Réglages, Image : « %s » serait plus fluide" % Settings.QUALITY_NAMES[q - 1], Style.icon("reglages"))
+		return
 	if q > 0:
 		Settings.allege.reset()
 		Settings.set_v("quality", q - 1)

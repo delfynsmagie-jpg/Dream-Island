@@ -79,7 +79,9 @@ func _fill() -> void:
 		c.queue_free()
 	match _tab:
 		0:
-			_choice("Qualité", "quality", Settings.QUALITY_NAMES, [0, 1, 2, 3], "Si le jeu saccade ou chauffe, descends d'un cran.")
+			_quality()
+			_switch("Réglage automatique", "quality_auto")
+			_text("Si l'image saccade, le jeu l'allège tout seul un moment, puis tout revient.")
 			_choice("Images par seconde", "fps", ["30", "60"], [30, 60])
 			_switch("Ombres", "shadows")
 			_switch("Effets (pétales, lucioles…)", "effects")
@@ -248,6 +250,44 @@ static func with_code(host: Node, then: Callable) -> void:
 
 
 # --- infos ----------------------------------------------------------------------------------------------------------------------
+
+func _quality() -> void:
+	## Qualité graphique et performances : trois grandes cartes, et celle qui va le mieux à ce téléphone.
+	_head("Qualité graphique et performances")
+	var best := Appareil.best()
+	var now := int(Settings.get_v("quality"))
+	var w: float = maxf(_sc.size.x - 24.0, 520.0)
+	for k in Settings.QUALITY_NAMES.size():
+		var t := Tuile.new(Vector2(w, 118), Settings.QUALITY_NAMES[k], Settings.QUALITY_TEXTS[k], Style.icon(["feuille", "soleil", "etoile"][k]), [Style.MENTHE, Style.CIEL, Style.LAVANDE][k])
+		t.name = "Qualite%d" % k
+		t.selected = k == now
+		t.mark = "valider" if k == now else ""
+		t.custom_minimum_size.y = maxf(118.0, t.needed(w))
+		t.pressed.connect(_pick_quality.bind(k))
+		_list.add_child(t)
+	_text("Conseillé pour ton téléphone : %s. (%s)" % [Settings.QUALITY_NAMES[best], Appareil.text()])
+
+
+func _pick_quality(k: int) -> void:
+	if k == int(Settings.get_v("quality")):
+		return
+	if k == 2 and Appareil.best() < 2:
+		var q := Question.new("Passer en Ultra ?", "C'est le plus beau, mais ton téléphone risque de chauffer et de ralentir. Tu pourras revenir en Normal quand tu veux.", "Passer en Ultra", "Rester comme ça")
+		q.answered.connect(func(yes: bool) -> void:
+			if yes:
+				_set_quality(k))
+		get_parent().add_child(q)
+		return
+	_set_quality(k)
+
+
+func _set_quality(k: int) -> void:
+	## Tout de suite, sans recharger : l'herbe repousse autour du joueur, le reste change à l'image suivante.
+	Settings.allege.reset()
+	Settings.set_v("quality", k)
+	Son.play("ui_valider", -6.0)
+	_refill()
+
 
 func _head(t: String) -> void:
 	_list.add_child(Style.label(t, 27, Style.NUIT, Style.F_SOUS))

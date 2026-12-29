@@ -130,6 +130,23 @@ func tell_news() -> void:
 		add_child(NeufPanel.new())
 
 
+func advise() -> void:
+	## Une seule fois : si ce téléphone mérite mieux, ou peine, que la qualité « Normal », on le propose. Rien n'est changé sans un oui.
+	Settings.set_v("conseil_vu", true)
+	var best := Appareil.best()
+	if best == int(Settings.get_v("quality")):
+		return
+	await get_tree().create_timer(1.6).timeout
+	if not _want or not is_inside_tree():
+		return
+	var name_: String = Settings.QUALITY_NAMES[best]
+	var q := Question.new("Ton téléphone est costaud !" if best == 2 else "Pour un jeu bien fluide", "La qualité « %s » lui irait bien. %s Tu peux changer quand tu veux dans les réglages." % [name_, "L'image est plus belle." if best == 2 else "Le jeu sera plus fluide et ménagera ta batterie."], "Passer en %s" % name_, "Rester en %s" % Settings.QUALITY_NAMES[int(Settings.get_v("quality"))])
+	q.answered.connect(func(yes: bool) -> void:
+		if yes:
+			Settings.set_v("quality", best))
+	add_child(q)
+
+
 func _offer() -> void:
 	## Rien ne se supprime : la nouvelle version prend la place de l'ancienne, la partie reste.
 	var p := Question.new("Une nouvelle version est prête", "Elle s'installe par-dessus celle-ci, sans rien supprimer : ta partie reste en place. Le fichier arrive par ton navigateur ; touche-le ensuite pour l'installer.", "Télécharger", "Plus tard")

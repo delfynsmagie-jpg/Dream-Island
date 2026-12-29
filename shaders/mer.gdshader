@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, depth_draw_opaque, cull_back;
 // Mer : degrade selon la profondeur, ecume qui vient lecher le sable, reflet du ciel.
 global uniform float night;
+global uniform float finesse;            // 0 : économique, 1 : normal, 2 : ultra
 uniform sampler2D carte : filter_linear, repeat_disable, hint_default_white;
 uniform sampler2D vagues : filter_linear_mipmap, repeat_enable;
 uniform float taille_ile = 160.0;
@@ -32,12 +33,19 @@ void fragment() {
 	vec4 v1 = texture(vagues, wp.xz * 0.055 + vec2(TIME * 0.012, TIME * 0.008));
 	vec4 v2 = texture(vagues, wp.zx * 0.115 + vec2(-TIME * 0.016, TIME * 0.011));
 	vec2 slope = (v1.rg + v2.rg - 1.0);
+	if (finesse > 1.5) {
+		// de petites rides courent sur les grandes vagues
+		vec4 v3 = texture(vagues, wp.xz * 0.34 + vec2(TIME * 0.031, -TIME * 0.022));
+		slope += (v3.rg - 0.5) * 0.42;
+	}
 
 	vec3 water = mix(clair.rgb, moyen.rgb, smoothstep(0.05, 1.25, depth + slope.x * 0.25));
 	water = mix(water, profond.rgb, smoothstep(0.20, 0.95, far + slope.y * 0.10));
 	// caustiques pres du bord
-	float ca = texture(vagues, wp.xz * 0.21 + slope * 0.10 + TIME * 0.010).b * texture(vagues, wp.zx * 0.17 - slope * 0.08 - TIME * 0.008).b;
-	water += vec3(0.75, 0.95, 0.85) * ca * smoothstep(1.9, 0.10, depth) * 0.55 * (1.0 - night * 0.8);
+	if (finesse > 0.5) {
+		float ca = texture(vagues, wp.xz * 0.21 + slope * 0.10 + TIME * 0.010).b * texture(vagues, wp.zx * 0.17 - slope * 0.08 - TIME * 0.008).b;
+		water += vec3(0.75, 0.95, 0.85) * ca * smoothstep(finesse > 1.5 ? 2.8 : 1.9, 0.10, depth) * (finesse > 1.5 ? 0.80 : 0.55) * (1.0 - night * 0.8);
+	}
 
 	// ecume : une ligne fixe au bord et deux vagues qui avancent
 	float n = v2.a * 0.7 + v1.a * 0.5;
@@ -61,7 +69,13 @@ void fragment() {
 	vec3 h = normalize(soleil_dir + vdir);
 	float sp = pow(clamp(dot(nrm, h), 0.0, 1.0), 260.0);
 	float gl = smoothstep(0.62, 0.86, v1.a * v2.a * 1.9) * pow(clamp(dot(normalize(vec3(slope.x * 0.9, 1.0, slope.y * 0.9)), h), 0.0, 1.0), 42.0);
-	col += soleil.rgb * (sp * 0.75 + gl * 0.55);
+	col += soleil.rgb * (sp * 0.75 + gl * (finesse > 1.5 ? 1.05 : 0.55));
+	if (finesse > 1.5) {
+		// la crête des vagues laisse passer un peu de lumière, et le ciel s'y reflète par nappes
+		float crete = smoothstep(0.55, 0.95, v1.a * 0.6 + v2.a * 0.6);
+		col += mix(clair.rgb, soleil.rgb, 0.35) * crete * (1.0 - night) * 0.10;
+		col = mix(col, sky, smoothstep(0.30, 0.0, abs(slope.x + slope.y)) * fres * 0.35);
+	}
 	col = mix(col, lumiere.rgb * vec3(1.0, 1.0, 0.99), foam * 0.92);
 	ALBEDO = col;
 	float a = mix(0.42, 1.0, smoothstep(0.02, 0.75, depth));

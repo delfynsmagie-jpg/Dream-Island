@@ -263,6 +263,13 @@ func press(match_: Callable, what := "bouton", timeout := 8.0) -> bool:
 	return false
 
 
+func press_card_named(n: String) -> void:
+	## Touche une carte de la fenêtre ouverte, d'après son nom.
+	var c: Control = main.panel.find_child(n, true, false) if main.panel else null
+	if await check("la carte %s est la" % n, c != null):
+		await tap(c.get_global_transform() * (c.size * 0.5))
+
+
 func press_text(t: String) -> bool:
 	return await press(func(b): return b.text.begins_with(t), t)
 
@@ -1396,10 +1403,23 @@ func e_panneaux() -> void:
 	await press_icon("reglages")
 	await pause(0.7)
 	await shot("reglages")
-	for q in [["Économique", 0], ["Ultra", 3], ["Moyen", 1]]:
-		await press_text(q[0])
+	var fps_was: int = Settings.get_v("fps")
+	var fps_auto_was: bool = Settings.get_v("fps_auto")
+	Settings.values.fps_auto = true
+	for q in [0, 2, 1]:
+		await press_card_named("Qualite%d" % q)
 		await pause(0.5)
-		await check("qualite %s" % q[0], int(Settings.get_v("quality")) == q[1])
+		if q == 2 and Appareil.best() < 2:
+			await press_text("Passer en Ultra")
+			await pause(0.5)
+		await check("qualite %s" % Settings.QUALITY_NAMES[q], int(Settings.get_v("quality")) == q)
+		await check("tout est bien applique : %s" % [Settings.mismatch(get_viewport(), main.day.env, main.day.sun)], Settings.mismatch(get_viewport(), main.day.env, main.day.sun).is_empty())
+		await check("les rayons de soleil sont pour l'Ultra", main.beams._beams.is_empty() == (q != 2))
+		await check("l'economique vise 30 images, les autres 60", int(Settings.get_v("fps")) == (30 if q == 0 else 60))
+		var cfg := ConfigFile.new()
+		await check("le choix est deja enregistre", cfg.load(Settings.PATH) == OK and int(cfg.get_value("reglages", "quality")) == q)
+	Settings.set_v("fps", fps_was)
+	Settings.values.fps_auto = fps_auto_was
 	await press_text("Confort")
 	await pause(0.4)
 	await shot("reglages_confort")
@@ -1670,11 +1690,7 @@ func e_adaptation() -> void:
 	slow.call(25.0, 4.0)
 	await check("a 25 images par seconde, on allege d'abord, sans toucher aux reglages (%d)" % Settings.allege.level, Settings.allege.level == Allege.MAX and Settings.get_v("quality") == 1)
 	slow.call(25.0, 9.1)
-	await check("si cela ne suffit pas, la qualite baisse d'un cran", Settings.get_v("quality") == 0 and Settings.get_v("fps") == 60)
-	slow.call(25.0, 13.0)
-	await check("une seule mauvaise mesure ne suffit pas pour la suite", Settings.get_v("fps") == 60)
-	slow.call(25.0, 9.1)
-	await check("puis 30 images regulieres", Settings.get_v("fps") == 30 and Settings.get_v("shadows"))
+	await check("si cela ne suffit pas, on passe en Economique, a 30 images regulieres", Settings.get_v("quality") == 0 and Settings.get_v("fps") == 30 and Settings.get_v("shadows"))
 	slow.call(25.0, 30.0)
 	await check("25 sur 30 : c'est assez, les ombres restent", Settings.get_v("shadows"))
 	slow.call(18.0, 19.0)

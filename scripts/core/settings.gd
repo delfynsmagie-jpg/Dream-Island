@@ -4,17 +4,22 @@ extends Node
 signal changed(key: String)
 
 const PATH := "user://reglages.cfg"
-const QUALITY_NAMES := ["Économique", "Moyen", "Élevé", "Ultra"]
-## échelle 3D, anticrénelage, ombres (taille, portée, filtre), herbe, particules, halo, distance des arbres détaillés et des fleurs
+const QUALITY_NAMES := ["Économique", "Normal", "Ultra"]
+const QUALITY_TEXTS := [
+	"Le plus fluide, et il ménage la batterie. Moins d'herbe, d'ombres et d'effets.",
+	"Le bon équilibre entre beauté et fluidité. Pour presque tous les téléphones.",
+	"Le plus beau : ombres fines, herbe épaisse, rayons de soleil, mer détaillée. Pour un téléphone puissant.",
+]
+## échelle 3D, anticrénelage, ombres (taille, portée, filtre), herbe, particules, halo, distance des arbres détaillés et des fleurs,
+## lumières, netteté des textures (négatif : plus fines), liseré de lumière, finesse de l'eau, couleurs
 const QUALITY := [
-	{"scale": 0.62, "msaa": 0, "shadow": 1024, "shadow_dist": 24.0, "filter": 0, "grass": 0.0, "fx": 0.4, "glow": false, "lod": 2.5, "leaf": 10.0, "flowers": 30.0, "lights": 4},
-	{"scale": 0.80, "msaa": 1, "shadow": 2048, "shadow_dist": 30.0, "filter": 2, "grass": 0.45, "fx": 0.7, "glow": false, "lod": 1.6, "leaf": 15.0, "flowers": 38.0, "lights": 6},
-	{"scale": 1.0, "msaa": 1, "shadow": 2048, "shadow_dist": 38.0, "filter": 3, "grass": 0.85, "fx": 1.0, "glow": true, "lod": 1.0, "leaf": 22.0, "flowers": 52.0, "lights": 8},
-	{"scale": 1.0, "msaa": 2, "shadow": 4096, "shadow_dist": 46.0, "filter": 4, "grass": 1.25, "fx": 1.3, "glow": true, "lod": 0.6, "leaf": 30.0, "flowers": 64.0, "lights": 12},
+	{"scale": 0.62, "msaa": 0, "shadow": 1024, "shadow_dist": 22.0, "filter": 0, "grass": 0.0, "fx": 0.4, "glow": false, "lod": 2.6, "leaf": 10.0, "flowers": 28.0, "lights": 4, "biais": 0.6, "rim": 0.8, "finesse": 0.0, "eclat": 1.0},
+	{"scale": 0.86, "msaa": 1, "shadow": 2048, "shadow_dist": 32.0, "filter": 2, "grass": 0.55, "fx": 0.8, "glow": false, "lod": 1.4, "leaf": 17.0, "flowers": 42.0, "lights": 6, "biais": 0.0, "rim": 1.0, "finesse": 1.0, "eclat": 1.0},
+	{"scale": 1.0, "msaa": 2, "shadow": 4096, "shadow_dist": 54.0, "filter": 4, "grass": 1.45, "fx": 1.6, "glow": true, "lod": 0.45, "leaf": 36.0, "flowers": 80.0, "lights": 14, "biais": -0.6, "rim": 1.9, "finesse": 2.0, "eclat": 1.10},
 ]
 
 const DEFAULTS := {
-	"quality": 1, "quality_auto": true, "shadows": true, "shadows_auto": true, "effects": true, "fps": 60, "fps_auto": true,
+	"quality": 1, "quality_auto": true, "qualite3": false, "conseil_vu": false, "shadows": true, "shadows_auto": true, "effects": true, "fps": 60, "fps_auto": true,
 	"vol_master": 0.9, "vol_music": 0.65, "vol_amb": 0.8, "vol_sfx": 0.9,
 	"control": 1, "cam_speed": 1.0, "cam_invert": false, "vibration": true, "left_handed": false,
 	"text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "faim": true, "guide": true, "allees": true, "createur": false,
@@ -41,6 +46,12 @@ func _enter_tree() -> void:
 		if int(values.control) == 0:
 			values.control = 1
 		values.net14 = true
+
+
+	if not values.qualite3:
+		# 0.23 : trois qualités au lieu de quatre. « Élevé » devient « Normal », « Ultra » reste « Ultra »
+		values.quality = [0, 1, 1, 2][clampi(int(values.quality), 0, 3)]
+		values.qualite3 = true
 
 
 func _ready() -> void:
@@ -90,7 +101,7 @@ func save() -> void:
 
 
 func q() -> Dictionary:
-	return QUALITY[clampi(int(values.quality), 0, 3)]
+	return QUALITY[clampi(int(values.quality), 0, 2)]
 
 
 var allege := Allege.new()           ## allègement du moment, quand l'appareil peine
@@ -110,8 +121,21 @@ func apply_viewport(vp: Viewport) -> void:
 	apply_relief(vp)
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c.msaa]
 	vp.mesh_lod_threshold = c.lod
+	vp.texture_mipmap_bias = c.biais
+	RenderingServer.global_shader_parameter_set("finesse", c.finesse)
 	RenderingServer.directional_shadow_atlas_set_size(c.shadow, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(c.filter)
+
+
+func mismatch(vp: Viewport, env: Environment, sun: DirectionalLight3D) -> Array:
+	## Ce qui ne correspond pas à la qualité choisie. Vide : tout est bien appliqué.
+	var c := q()
+	var out := []
+	for x: Array in [["msaa", vp.msaa_3d, [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c.msaa]], ["détail", vp.mesh_lod_threshold, c.lod], ["textures", vp.texture_mipmap_bias, c.biais],
+			["halo", env.glow_enabled, c.glow], ["portée des ombres", sun.directional_shadow_max_distance, c.shadow_dist], ["ombres", sun.shadow_enabled, values.shadows]]:
+		if (absf(float(x[1]) - float(x[2])) > 0.01):
+			out.append("%s : %s au lieu de %s" % x)
+	return out
 
 
 func vibrate(ms: int) -> void:

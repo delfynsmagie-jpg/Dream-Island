@@ -35,6 +35,7 @@ const SUNSET := 20.4
 var hour := 10.0
 var night := 0.0
 var sun: DirectionalLight3D
+var rim := 1.0                       ## force du liseré de lumière autour des formes, selon la qualité
 var env: Environment
 var sky_dome: MeshInstance3D
 var sky_mat: ShaderMaterial
@@ -166,7 +167,7 @@ func apply(h: float) -> void:
 	env.fog_density = lerpf(0.85, 0.96, haze)
 	RenderingServer.global_shader_parameter_set("amb_sky", c.call(7))
 	RenderingServer.global_shader_parameter_set("amb_ground", c.call(8))
-	RenderingServer.global_shader_parameter_set("rim_tint", (c.call(5) as Color).lerp(horizon, 0.5))
+	RenderingServer.global_shader_parameter_set("rim_tint", (c.call(5) as Color).lerp(horizon, 0.5) * rim)
 	RenderingServer.global_shader_parameter_set("night", night)
 	Enseigne.dim(night)
 	sky_color = (c.call(1) as Color).lerp(horizon, 0.45)
@@ -209,7 +210,7 @@ func _apply_indoor() -> void:
 		env.background_color = mood.fond
 		RenderingServer.global_shader_parameter_set("amb_sky", mood.ciel)
 		RenderingServer.global_shader_parameter_set("amb_ground", mood.sol)
-		RenderingServer.global_shader_parameter_set("rim_tint", mood.bord)
+		RenderingServer.global_shader_parameter_set("rim_tint", (mood.bord as Color) * rim)
 		RenderingServer.global_shader_parameter_set("night", float(mood.get("nuit", 1.0)))
 		if mood.has("brume"):
 			# un lieu à ciel ouvert : le lointain se fond dans l'horizon
@@ -226,7 +227,7 @@ func _apply_indoor() -> void:
 	env.background_color = Color("#8f86c9").lerp(Color("#2a2350"), night)
 	RenderingServer.global_shader_parameter_set("amb_sky", Color("#d9d3ee").lerp(Color("#8d83b8"), night))
 	RenderingServer.global_shader_parameter_set("amb_ground", Color("#d2b6a0").lerp(Color("#86687c"), night))
-	RenderingServer.global_shader_parameter_set("rim_tint", Color("#ffe9c8").lerp(Color("#c9a9d8"), night))
+	RenderingServer.global_shader_parameter_set("rim_tint", Color("#ffe9c8").lerp(Color("#c9a9d8"), night) * rim)
 
 
 func _arc(k: float, height: float) -> Vector3:

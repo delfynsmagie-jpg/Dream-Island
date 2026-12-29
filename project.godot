@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="World of Living Lands"
-config/version="0.22.0"
+config/version="0.23.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.137, 0.118, 0.255, 1)
@@ -70,6 +70,10 @@ night={
 neige={
 "type": "float",
 "value": 0.0
+}
+finesse={
+"type": "float",
+"value": 1.0
 }
 automne={
 "type": "float",

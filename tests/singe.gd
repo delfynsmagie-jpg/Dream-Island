@@ -221,7 +221,7 @@ func _floating(dt: float) -> void:
 
 
 func usable() -> Array:
-	return buttons().filter(func(b: Bouton) -> bool: return not (_pictures > 0.0 and b.text in ["Ultra", "Élevé", "Moyen"]) and not forbidden.any(func(n: String) -> bool: return b.text.begins_with(n)) and not _leaves(b) and _in_view(b))
+	return buttons().filter(func(b: Bouton) -> bool: return not (_pictures > 0.0 and b.text in ["Passer en Ultra"]) and not forbidden.any(func(n: String) -> bool: return b.text.begins_with(n)) and not _leaves(b) and _in_view(b))
 
 
 func _leaves(b: Bouton) -> bool:
