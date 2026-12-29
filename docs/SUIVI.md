@@ -185,7 +185,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Un socle commun (`scripts/recre/partie_recre.gd`, `copain.gd`) : temps, personnages menés par la partie, affichage. Cache-cache (`cache_cache.gd`) dans le parc, au nord des maisons ; bataille des couleurs (`couleurs.gd`, `shaders/peinture.gdshader`) et fanions (`fanions.gd`) sur la place, autour de la fontaine (`jeu_equipe.gd`).
 - À plusieurs : celui qui ouvre la partie la mène (habitants, points, temps) ; celui qui anime la ville passe les messages en les signant du vrai numéro de leur auteur, avec une taille et un débit bornés (`Partage._recess_pass`). Une annonce est remise au propre avant d'être jouée (`Recre.checked`, essai `t_recre`).
 - Pendant une partie, seules les actions du jeu répondent (`Interactions.only`), et l'écran ne garde que l'utile (`Hud.set_bare`).
-- Équilibre mesuré avec un joueur modèle moyen, quatre parties par difficulté : facile se gagne presque toujours, normal une fois sur deux, difficile rarement.
+- Équilibre mesuré avec un joueur modèle moyen, quatre parties par difficulté : couleurs et fanions se gagnent presque toujours en facile, une fois sur deux en normal, rarement en difficile. Se cacher, en facile : trois parties tenues jusqu'au bout sur six, les autres perdues entre 18 et 57 s. Le chercheur a été adouci ensuite en normal et en difficile : à remesurer.
 
 **Autour du jeu**
 - Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1, 0.3 et 0.6 sont reprises.
