@@ -20,6 +20,7 @@ func _ready() -> void:
 	Settings.values.shadows = true
 	Settings.values.effects = true
 	Jeu.erase()
+	Clock.shift += (PRINTEMPS - Clock.today()) * 86400.0      # avant de construire l'île : les images ne portent pas le décor de la fête du jour
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	while main.mode != Main.Mode.TITRE or not main.voile.is_open():
@@ -137,6 +138,9 @@ func me(x: float, z: float, yaw: float, pose := "", when := 0.5) -> void:
 func v1() -> void:
 	## Devant la maison, le matin.
 	at(PRINTEMPS, 9.6)
+	main.deco.theme = ""
+	main.deco.rebuild()
+	main.meteo.refresh()
 	hide_ui(true)
 	empty_street(true)
 	me(-11.0, 4.0, 5.0, "wave", 0.55)
@@ -231,6 +235,9 @@ func v7() -> void:
 func v9() -> void:
 	## Fond de la bannière du magasin : la maison à droite, de la place à gauche pour le logo.
 	at(PRINTEMPS, 9.6)
+	main.deco.theme = ""
+	main.deco.rebuild()
+	main.meteo.refresh()
 	hide_ui(true)
 	main.player.visible = false
 	main._title_t = 0.0

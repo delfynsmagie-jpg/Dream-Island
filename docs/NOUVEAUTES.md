@@ -4,6 +4,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 
 ## 0.21
 
+- **Nouveau logo** : sur l'icône du téléphone, au démarrage et sur l'accueil.
 - **Ton petit bateau**, dès le niveau 14. Il t'attend au bout du ponton de Nérée, avec sa pancarte, en six couleurs : 6 000 piécettes, 40 bûches, 20 fibres et 8 minerais dorés.
 - **Prends la mer.** Tu le diriges comme quand tu marches. Près d'une plage, touche « Débarquer ». Ton animal s'installe à l'avant.
 - **Le tour de l'île** : huit bouées à longer, chacune sonne sa note. Ton meilleur temps est gardé.

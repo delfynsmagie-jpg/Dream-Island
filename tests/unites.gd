@@ -1499,14 +1499,14 @@ func t_abattre() -> void:
 
 func t_vehicules() -> void:
 	## Achat, couleur, niveau, et vitesse utile de chaque véhicule.
-	check("quatre vehicules a vendre, et un nuage qui se merite", Vehicules.sold().size() == 4 and Db.vehicules.size() == 5 and Vehicules.owned().is_empty() and Vehicules.current() == "")
+	check("quatre vehicules a vendre, un nuage qui se merite, et un bateau pour la mer", Vehicules.sold().size() == 4 and Db.vehicules.size() == 6 and Vehicules.owned().is_empty() and Vehicules.current() == "")
 	for id: String in Db.vehicules:
 		var v: Dictionary = Db.vehicules[id]
 		check("%s : plus rapide que la course" % id, float(v.v) > Player.RUN_SPEED + 0.8)
-		check("%s : icone et couleurs" % id, ResourceLoader.exists("res://assets/icons/%s.png" % id) and v["var"].size() == 6)
+		check("%s : icone et couleurs" % id, ResourceLoader.exists("res://assets/icons/%s.png" % (id if not v.get("mer", false) else "ancre")) and v["var"].size() == 6)
 		for c in 6:
 			check("%s : vignette %d" % [id, c], ResourceLoader.exists("res://assets/icons/objets/veh_%s_%d.png" % [id, c]))
-		check("%s : modele" % id, Modeles.mesh("vehicules", id) != null and (id in ["roller", "nuage"] or Modeles.mesh("vehicules", id + "_roue") != null))
+		check("%s : modele" % id, Modeles.mesh(String(v.get("fichier", "vehicules")), id) != null and (id in ["roller", "nuage", "bateau"] or Modeles.mesh("vehicules", id + "_roue") != null))
 	Jeu.state.songes = 5000
 	check("trop tot au niveau 1", Vehicules.buy("trottinette", 0) != "" and Vehicules.owned().is_empty())
 	check("le nuage ne se vend pas", Vehicules.buy("nuage", 0) != "" and Vehicules.owned().is_empty() and int(Jeu.state.songes) == 5000)
@@ -1780,7 +1780,7 @@ func t_creatif() -> void:
 	check("rien ne s'epuise", Jeu.in_stock("banc") == Jeu.PLENTY)
 	for id: String in Db.recettes:
 		check("recette connue : %s" % id, Jeu.knows(id))
-	check("tous les vetements, tous les vehicules", Vehicules.owned().size() == Db.vehicules.size() and Jeu.owns(Db.wardrobe_item("combinaison")))
+	check("tous les vetements, tous les vehicules", Vehicules.owned().size() == Db.vehicules.size() - 1 and Navigation.owned() and Jeu.owns(Db.wardrobe_item("combinaison")))
 	check("pas de quete", Quetes.todo().is_empty() and Avancee.view().is_empty())
 	var copy: Dictionary = JSON.parse_string(JSON.stringify(Jeu.state))
 	Jeu.state = Jeu._migrate(copy)
@@ -3140,7 +3140,7 @@ func t_quetes() -> void:
 			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
 			seen[s] = true
 			var where: String = Guide.PAS[s][3]
-			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers", "arbre_lumiere"] or where.begins_with("ciel:") or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot"] or where.begins_with("ciel:") or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
@@ -4362,7 +4362,7 @@ func t_chapitres() -> void:
 	check("aucune etape oubliee (%d)" % seen.size(), seen.size() == Guide.PAS.size())
 	for s: String in Guide.PAS:
 		var where: String = Guide.PAS[s][3]
-		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers", "arbre_lumiere"] or where.begins_with("ciel:") or where.begins_with("ferme:") or Db.batiments.has(where))
+		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot"] or where.begins_with("ciel:") or where.begins_with("ferme:") or Db.batiments.has(where))
 		check("%s : pas encore faite dans une partie neuve" % s, not Guide.ok(s))
 	var gifts := Guide.CHAPITRES.map(func(c: Array) -> String: return c[3][0])
 	for g: String in gifts:

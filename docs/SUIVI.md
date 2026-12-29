@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.20 (récré : cache-cache et jeux d'équipe). Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -41,7 +41,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Tout suit le téléphone (`scripts/core/clock.gd`) : heure, date, saison. Aucun autre temps, aucun réglage. Le jour commence à 5 h ; la date affichée change à minuit. Sept temps (soleil, nuages, pluie, orage, brouillard, vent, neige) avec leurs sons, qui changent au plus toutes les deux heures.
 - Le tour : toutes les trente minutes, à l'heure pile et à la demie, l'île se renouvelle (arbres, rochers, buissons, potager, ferme, grotte, nuages, rayons des magasins, services demandés, train). Au retour d'une absence, on rattrape au plus huit tours, sans annonces. Dormir offre un tour tout de suite ; l'heure ne bouge pas.
 - Ce qui suit le vrai jour : vitrines, idées du jour et de la semaine, cadeaux (un par personne), fêtes, visiteurs, lumière de minuit, étoiles d'or de la ville.
-- Vue toujours dégagée : un bâtiment qui cache le personnage s'ouvre d'un bloc (murets et plancher à la place des murs), les feuilles d'un arbre s'écartent une à une.
+- Rien ne devient transparent : quand on passe derrière une maison ou un arbre, on est derrière (demande du 28 décembre). La caméra se redresse pour passer au-dessus des toits.
 
 **Construction (phase 3)**
 - Mode construction : catalogue, aperçu vert ou rouge avec la raison du refus, rotation, couleurs, déplacer, ranger, annuler 20 fois.
@@ -108,7 +108,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Trois quêtes de niveau à la fois, de 43 sortes, qui grandissent avec le joueur : chacune vaut 17 % du niveau en cours (`Progres.trials`). Une quête finie laisse sa place à une autre, sans date limite. Missions, succès, idées du jour et fêtes comptent aussi en part du niveau.
 - 70 succès, petites idées du jour et de la semaine toujours facultatives, profil avec titres et badges, 22 chapitres de découverte (88 étapes). Une étape qui attend un niveau laisse passer les suivantes et annonce ce niveau (`Guide.CLES`). Une étape du soir laisse passer les autres tant qu'il est trop tôt (`Guide.hours_of`).
 - Boutique, maison de couture (127 vêtements et accessoires, achat et revente), jardinerie, café, atelier, magasin de véhicules : vitrine qui change chaque jour, rayons remplis à chaque tour, prix fixes et affichés. La nuit, on sonne et le marchand ouvre (`main._ring`).
-- Musée à visiter : 31 poissons, 40 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
+- Musée à visiter : 39 poissons, 40 insectes, 12 fossiles. Neuf trophées (bronze, argent, or) et un grand trophée à poser chez soi.
 - 368 recettes, dont 30 secrètes de raretés différentes, trouvées dans les livres, les bouteilles, les fouilles ou chez les habitants.
 - Sept fêtes dans l'année, course, chasse au trésor, jeux du centre de loisirs, bibliothèque, mairie.
 - Îles rêvées par le port. L'île terminée, visible du seul créateur du jeu (code personnel), pour tout voir sans toucher à sa partie.
@@ -172,7 +172,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Chapitres 26 à 32 (`Guide.CHAPITRES`) : cinq là-haut, deux de retour sur l'île. La graine grandit la nuit (`Nuages._grow`).
 - Dernière fête : `scripts/systemes/finale.gd`, `scripts/ui/generique.gd`. Les marchands n'y sortent de leur magasin que le temps de cette scène. On peut la passer, et la revoir.
 - Nuage à chevaucher : cinquième véhicule, marqué `exclu` ; il survole l'eau (`Player.hovers`).
-- Pas encore fait : se voir entre joueurs dans les nuages.
+- Entre amis, on s'y voit depuis la 0.18 (`scripts/net/rencontre.gd`).
 
 **Groupe de musique et petits métiers à Belle-Étoile (0.19)**
 - Groupe de musique (`scripts/systemes/groupe.gd`, `concert.gd`, `scripts/characters/musicien.gd`, `scripts/ui/groupe_ui.gd`, `scene_panel.gd`, `concert_panel.gd`), niveau 16 : cinq instruments, trois morceaux écrits pour le jeu (`tools/art/groupe_musique.py`, une piste par instrument), trois difficultés, de zéro à trois étoiles. Les habitants tiennent les instruments libres. Quatre cadeaux selon les étoiles gagnées en tout, un cinquième au bout du chapitre.
@@ -186,6 +186,21 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - À plusieurs : celui qui ouvre la partie la mène (habitants, points, temps) ; celui qui anime la ville passe les messages en les signant du vrai numéro de leur auteur, avec une taille et un débit bornés (`Partage._recess_pass`). Une annonce est remise au propre avant d'être jouée (`Recre.checked`, essai `t_recre`).
 - Pendant une partie, seules les actions du jeu répondent (`Interactions.only`), et l'écran ne garde que l'utile (`Hud.set_bare`).
 - Équilibre mesuré avec un joueur modèle moyen, quatre parties par difficulté : couleurs et fanions se gagnent presque toujours en facile, une fois sur deux en normal, rarement en difficile. Se cacher, en facile : trois parties tenues jusqu'au bout sur six, les autres perdues entre 18 et 57 s. Le chercheur a été adouci ensuite en normal et en difficile : à remesurer.
+
+**Le petit bateau (0.21)**
+- `scripts/systemes/navigation.gd`, `scripts/world/large.gd`, modèles et carte dans `tools/art/mer.py`, contenu dans `data/mer.json`. Niveau 14, chez Nérée : 6 000 piécettes, 40 bûches, 20 fibres, 8 minerais, six couleurs. Il attend au bout du ponton, ou là où on l'a laissé ; Nérée le ramène si l'on s'en éloigne.
+- On barre avec le joystick. La mer va jusqu'à 104 m à l'est et à l'ouest, 94 m au nord et au sud ; au-delà, une phrase et l'on glisse le long du bord. Ni naufrage, ni panne. À bord, seules « Débarquer », « Pêcher » et les amis répondent (`Interactions.only`). Une partie enregistrée en mer reprend au ponton.
+- Cinq îlots, à l'écart de l'île : palmiers, phare à rallumer avec six verres polis (on monte en haut), Mamie Écaille, épave et son coffre du jour, macareux qui échangent des plumes contre un poisson. Rien d'autre que ces trouvailles ne s'y pose : ni fouille, ni lumière de minuit, ni plongée.
+- Huit bouées pour le tour de l'île, chacune une note ; trois bouteilles à chaque demi-heure ; dauphins. Carnet de bord (`scripts/ui/bateau_panel.gd`) et carte de la mer (`CartePanel.show_sea`).
+- Pêche au large : huit poissons (`tools/art/faune.py`), debout dans le bateau. Le combat avec les gros poissons a été raccourci pour tous : environ 20 s pour un joueur moyen, au lieu de plus de 90 s parfois.
+- Chapitre « Prendre le large », huit succès, quatre sortes de quêtes de niveau, douze objets.
+- À plusieurs : le bateau acheté est à toute l'île, chacun a le sien au ponton ; le phare rallumé et les îlots trouvés comptent pour tous (scène `mer` de `tests/duo.gd`).
+
+**Logo (0.21)**
+- Image donnée par le propriétaire le 29 décembre, gardée dans `tools/art/source/logo_proprietaire.png`. `tools/art/logo.py` enlève le noir autour, redresse le cadre, efface une tache, puis fabrique tout : icône Android (rond, carré arrondi ou autre forme selon le téléphone, et version d'une seule couleur), iPhone, page web, magasin, accueil, chargement, générique.
+
+**Outils en main (0.21)**
+- `scripts/characters/poignet.gd` : l'angle de chaque outil au fil du geste. Avant, la canne pointait derrière la tête et la hache, la pioche, le marteau et le filet ne frappaient pas devant (essai `t_poignet`).
 
 **Autour du jeu**
 - Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1, 0.3 et 0.6 sont reprises.
@@ -213,7 +228,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet, les personnages qui flottent et les parties abîmées | Plus de 49 000 gestes sur 39 parties, dont trois dans la grande ville et deux lâchées dans la grotte, 0 erreur après corrections |
 | De deux à cinq joueurs au hasard sur la même île (`tests/duo.gd`, scène `hasard`) | Chacun touche à tout de son côté, puis toutes les îles sont comparées élément par élément, quatre fois par partie | Neuf parties, dont une à cinq : 2 100 éléments identiques à chaque fois |
 | Tour de l'île et des pièces en images (`tools/dev/tour.tscn`) | Photos sous des angles tirés au hasard : promenade, construction, 29 pièces, dialogues, trouvailles, longue-vue, regardées une à une | 330 images le 23 décembre, six défauts trouvés et corrigés |
-| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 9 291 textes, 0 problème |
+| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 9 934 textes, 0 problème le 29 décembre |
 | Tout est à portée de doigt (`t_portee`) | D'où que l'on vienne, toucher une chose y mène assez près pour s'en servir ; 150 trajets ne traversent rien | Île neuve et île modèle, 0 échec |
 | Partie commencée avec la 0.6 | « Continuer » dans la 0.7, comparaison avec l'ancien fichier, puis plusieurs minutes de jeu | Réussi le 23 décembre, sur une partie jouée et sur une île pleine |
 | Téléphone resté en 0.6 | Il voit l'île d'un ami en 0.7, avec la phrase « installez la même APK des deux côtés » | Réussi le 23 décembre |
@@ -230,6 +245,12 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| La canne à pêche pointait derrière la tête, la hache et la pioche frappaient en l'air (présent depuis le début, vu sur les photos du bateau) | Corrigé dans la 0.21 : `scripts/characters/poignet.gd`, essai `t_poignet` |
+| Quand on montrait une prise, le panneau qui la nomme passait devant | Corrigé dans la 0.21 : la prise est plus grande et au milieu de l'image, sous le panneau (`Main.celebrate`) |
+| Sur huit sièges, le personnage flottait de 16 à 27 cm | Corrigé dans la 0.21 (essai `t_sieges`) |
+| Les plus gros poissons demandaient parfois plus d'une minute et demie | Corrigé dans la 0.21 : nouveau réglage du combat (`Peche`) |
+| Dans une partie privée, des étapes de quêtes réussies par un ami ne comptaient pas pour l'île | Corrigé dans la 0.21 : tous les compteurs utiles voyagent (`Avancee.counters`, essai `t_compteurs`) |
+| Sur une grève, « Pêcher » et « Prendre la mer » se disputaient le bouton | Trouvé et corrigé avant la sortie de la 0.21 : la coque compte, pas son centre (`Navigation._reach`) |
 | Un insecte posé près de la fontaine cachait « Boire » (trouvé par l'essai « aventures ») | Corrigé dans la 0.19 : quand un insecte prend le bouton, ce que l'on ferait sans lui reste proposé à côté (`Insectes._under`, étape `ventre` du parcours) |
 | Deux marchands de Belle-Étoile montaient sur scène avec le groupe | Corrigé dans la 0.19 : les musiciens, les clients et les commandes sont des habitants sans magasin (`Citadins.keeper`) |
 | Au Monde des Nuages, les plumes et les autres objets étaient trop petits (signalé le 28 décembre) | Corrigé dans la 0.19 : trois à quatre fois plus gros, cercle de lumière dessous, visibles de jour comme de nuit |

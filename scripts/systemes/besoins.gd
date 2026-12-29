@@ -138,6 +138,11 @@ static func where(id: String) -> String:
 			if not Nuages.reached():
 				return "tout là-haut, dans le Monde des Nuages. Le train y monte au niveau %d" % int(Db.cles.nuages)
 			return "au Monde des Nuages : " + String({"coton_nuage": "secoue les cotonniers, les arbres roses", "eclat_soleil": "casse les cristaux dorés à la pioche", "plume_aurore": "elles sont par terre, sur tous les îlots", "goutte_arc": "au pied de l'arc-en-ciel, quatre à la fois", "fil_lumiere": "la nuit, de 20 h à 6 h, il en descend sept du ciel"}[id])
+		"verre_poli", "bois_flotte", "plume_macareux":
+			if not Navigation.owned():
+				return "en mer. Il te faut un petit bateau : Nérée en vend un" + ("" if Navigation.open() else ", au niveau %d" % Navigation.level())
+			return {"verre_poli": "au Rocher du Phare, sur la grève, et parfois dans les bouteilles à la mer", "bois_flotte": "sur la grève des îlots, surtout près de l'épave",
+				"plume_macareux": "au Rocher aux Macareux. Contre un poisson, ils t'en laissent trois"}[id]
 		"@fruit":
 			return "secoue les arbres"
 		"@poisson":

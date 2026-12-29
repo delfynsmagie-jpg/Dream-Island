@@ -129,6 +129,13 @@ def silhouette(S=432):
     o = Image.new("RGBA", (S, S), (255, 255, 255, 0)); o.putalpha(a_); return o
 
 
+def banniere(photo):
+    """Banniere du magasin, 1024 x 500 : le logo a gauche, sur une photo prise par tools/dev/boutique.tscn (seules=9)."""
+    f = Image.open(photo).convert("RGB"); w, h = f.size; k = max(1024 / w, 500 / h); f = f.resize((round(w * k), round(h * k)), Image.LANCZOS); f = f.crop(((f.size[0] - 1024) // 2, (f.size[1] - 500) // 2, (f.size[0] + 1024) // 2, (f.size[1] + 500) // 2)).convert("RGBA")
+    d = 436; l = petit(propre(), d); m = Image.new("L", f.size, 0); m.paste(l.split()[3], (36, 40)); m = m.filter(ImageFilter.GaussianBlur(11)).point(lambda v: round(v * 0.45))
+    f.alpha_composite(Image.merge("RGBA", (*(Image.new("L", f.size, k_) for k_ in (38, 28, 74)), m))); f.alpha_composite(l, (36, 30)); f.convert("RGB").save(os.path.join(ROOT, "docs", "boutique", "banniere_1024x500.png"), optimize=True)
+
+
 def tout():
     im = propre(); g = lambda i, *p, **k: i.save(os.path.join(ROOT, *p), optimize=True, **k)
     # dans le jeu, il se detache du paysage par une ombre douce
@@ -144,4 +151,6 @@ def tout():
 
 
 if __name__ == "__main__":
-    tout()
+    import sys
+    if len(sys.argv) > 1: banniere(sys.argv[1])
+    else: tout()
