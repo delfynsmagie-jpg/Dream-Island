@@ -65,7 +65,7 @@ func kinds() -> Array:
 
 
 func _build() -> void:
-	_people = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and w != "eglantine")
+	_people = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
 	_people.shuffle()
 	_order = Control.new()
 	_order.name = "Commande"

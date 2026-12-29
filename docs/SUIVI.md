@@ -223,6 +223,8 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Un insecte posé près de la fontaine cachait « Boire » (trouvé par l'essai « aventures ») | Corrigé dans la 0.19 : quand un insecte prend le bouton, ce que l'on ferait sans lui reste proposé à côté (`Insectes._under`, étape `ventre` du parcours) |
+| Deux marchands de Belle-Étoile montaient sur scène avec le groupe | Corrigé dans la 0.19 : les musiciens, les clients et les commandes sont des habitants sans magasin (`Citadins.keeper`) |
 | Au Monde des Nuages, les plumes et les autres objets étaient trop petits (signalé le 28 décembre) | Corrigé dans la 0.19 : trois à quatre fois plus gros, cercle de lumière dessous, visibles de jour comme de nuit |
 | Les cœurs de vie de la grande cage se voyaient mal (signalé le 28 décembre) | Corrigé dans la 0.18 : deux fois plus gros, et au-dessus de la tête quand on est touché |
 | Sur le grand quai, « Pêcher » s'affichait partout, et au milieu la ligne traversait les planches (signalé le 28 décembre) | Corrigé dans la 0.17 : il faut de l'eau libre à moins de 1,4 m, rien au-dessus (quai, ponton, pont, paquebot) ; étape `quai` du parcours |

@@ -374,15 +374,31 @@ func _tree() -> Interactable:
 	return i if i != null and not i.data.get("jeune", false) else null
 
 
+func _under() -> Interactable:
+	## Ce que l'on ferait ici si l'insecte n'y était pas : boire, s'asseoir, ouvrir, parler…
+	return main.inter.best(main.player.global_position, main.player.dir, null, "insecte")
+
+
 func extras(i: Interactable) -> Array:
-	## L'insecte posé sur un tronc a pris le bouton : tout ce que l'on fait d'ordinaire à cet arbre reste proposé à côté.
-	var a := _tree() if i.kind == "insecte" else null
-	return main._extras(a) + [["secouer", "Secouer l'arbre", "arbre"]] if a != null else []
+	## Un insecte a pris le bouton : tout ce que l'on fait d'ordinaire à cet endroit reste proposé à côté.
+	if i.kind != "insecte" or main.inside:
+		return []
+	var a := _tree()
+	var out := main._extras(a) + [["secouer", "Secouer l'arbre", "arbre"]] if a != null else []
+	var o := _under()
+	if o != null and o.kind != "arbre":
+		out.append(["dessous", o.label, o.icon])
+	return out
 
 
 func second(i: Interactable, kind: String) -> bool:
-	if i.kind != "insecte" or kind not in ["secouer", "bois", "abattre"]:
+	if i.kind != "insecte" or kind not in ["secouer", "bois", "abattre", "dessous"]:
 		return false
+	if kind == "dessous":
+		var o := _under()
+		if o != null:
+			main._act(o)
+		return true
 	var a := _tree()
 	if a != null and kind == "secouer":
 		main._act(a)

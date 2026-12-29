@@ -14,8 +14,8 @@ const PLACES := {
 	"batterie": [Vector2(-1.6, -21.86), Vector2(0.05, 1.0)],
 	"clavier": [Vector2(1.8, -21.72), Vector2(-0.05, 1.0)],
 }
-## qui prend un instrument resté libre, par ordre de préférence
-const TENUS_PAR := {"batterie": ["pistache", "braise"], "basse": ["bergamote", "reglisse"], "guitare": ["octave", "safran"], "clavier": ["zephyr", "grenadine"], "flute": ["ondine", "myrtille"]}
+## qui prend un instrument resté libre, par ordre de préférence. Les marchands, eux, restent dans leur magasin
+const TENUS_PAR := {"batterie": ["braise", "nougat"], "basse": ["bergamote", "reglisse"], "guitare": ["safran", "pepin"], "clavier": ["zephyr", "grenadine"], "flute": ["ondine", "myrtille"]}
 const PAIE := [20, 45, 80, 120]      ## piécettes, selon les étoiles
 const DUR := [1.0, 1.25, 1.5]
 const PLEINS := 4                    ## concerts payés en entier chaque jour ; ensuite, on joue surtout pour le plaisir
@@ -87,8 +87,8 @@ func act(i: Interactable) -> bool:
 
 
 func menu(who: String) -> Array:
-	## Ondine chante là tous les soirs, Octave accorde tout : ils invitent volontiers.
-	if who in ["ondine", "octave"] and Jeu.in_town() and not main.inside and (Jeu.open("scene") or Jeu.loose()):
+	## Ondine chante là tous les soirs, Safran gratte sa guitare : ils invitent volontiers.
+	if who in ["ondine", "safran"] and Jeu.in_town() and not main.inside and (Jeu.open("scene") or Jeu.loose()):
 		return [{"t": "On joue ensemble ?", "vers": "action:concert"}]
 	return []
 
@@ -165,7 +165,7 @@ func with_friends() -> bool:
 
 
 func _who(p: String, used: Array) -> String:
-	var here: Array = main.folk.all.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and w not in used)
+	var here: Array = main.folk.all.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w) and w not in used)
 	for w: String in TENUS_PAR[p]:
 		if w in here:
 			return w
@@ -179,7 +179,7 @@ func _who(p: String, used: Array) -> String:
 	for w: String in TENUS_PAR[p]:
 		if w not in used:
 			return w
-	return "octave"
+	return "mimosa"
 
 
 func lineup(me: String) -> String:

@@ -11,6 +11,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Au Monde des Nuages, les plumes, les éclats, le coton et les gouttes sont bien plus gros**, avec un cercle de lumière dessous : on les voit de loin, de jour comme de nuit. Les fils de lumière aussi.
 - Six nouveaux objets à gagner : un micro de scène, une guitare, une basse, un ampli, un disque d'étoiles, une cloche de service.
 - Deux nouveaux chapitres de quêtes, sept succès et des quêtes de niveau qui vont avec.
+- Corrigé : un insecte posé devant une fontaine, un banc ou une porte ne prend plus toute la place. L'autre action reste proposée à côté.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.18

@@ -45,7 +45,7 @@ func setup(m: Main, r: int) -> void:
 	_rng.randomize()
 	var o := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
 	bar = room.walk.free_spot(o + Vector2(-1.55, -1.35))
-	_who = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and w != "cumin")
+	_who = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
 	_who.shuffle()
 	# les vrais clients laissent leur place le temps du service
 	for v in main.folk.guests:

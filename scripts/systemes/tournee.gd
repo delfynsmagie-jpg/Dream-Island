@@ -31,7 +31,7 @@ func setup(m: Main, r: int, from: Vector2) -> void:
 	theme = Style.theme()
 	var spots := addresses().filter(func(a: Dictionary) -> bool: return a.p.distance_to(from) > 16.0 and main.walk.connected(from, a.p))
 	spots.shuffle()
-	var people: Array = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w))
+	var people: Array = Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
 	people.shuffle()
 	for a: Dictionary in spots:
 		if doors.size() >= int(RANGS[rank][0]):

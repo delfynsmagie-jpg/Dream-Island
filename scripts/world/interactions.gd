@@ -35,9 +35,9 @@ func _key(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 
 
-func best(p: Vector3, facing: Vector2, keep: Interactable = null) -> Interactable:
+func best(p: Vector3, facing: Vector2, keep: Interactable = null, but := "") -> Interactable:
 	## L'action à proposer. Celle qui est déjà affichée garde un petit avantage : devant une porte, près d'un habitant, le bouton
-	## ne change pas sous le doigt au moment où on le touche.
+	## ne change pas sous le doigt au moment où on le touche. « but » : un genre à ignorer.
 	var res: Interactable = null
 	var bs := 1e9
 	var who: Interactable = null         # la personne que l'on regarde, tout près
@@ -45,7 +45,7 @@ func best(p: Vector3, facing: Vector2, keep: Interactable = null) -> Interactabl
 	for i in _near(p):
 		var d := Vector2(i.pos.x - p.x, i.pos.z - p.z)
 		var l := d.length()
-		if l > i.radius or absf(i.pos.y - p.y) > 2.2:
+		if l > i.radius or absf(i.pos.y - p.y) > 2.2 or but != "" and i.kind == but:
 			continue
 		var f := facing.dot(d / l) if l > 0.35 else 1.0
 		var s := l - i.priority * 0.6 + (1.0 - f) * 0.55

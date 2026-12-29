@@ -5190,17 +5190,19 @@ func e_groupe() -> void:
 	await wait(func(): return b.concert.t > -0.6, 8.0)
 	await shot("groupe_depart")
 	await _play_along(b, 9.0, "groupe_joue")
-	await check("les notes touchees comptent (%d parfaites, %d bien, %d manquees)" % [b.concert.perfect, b.concert.good, b.concert.gone], b.concert.perfect + b.concert.good >= 5 and b.concert.gone <= 2)
+	await check("les notes touchees comptent (%d parfaites, %d bien, %d manquees)" % [b.concert.perfect, b.concert.good, b.concert.gone], b.concert.perfect + b.concert.good >= 5 and b.concert.gone <= (9 if OS.has_feature("essai") else 2))      # la photo arrête le téléphone virtuel un bon moment
 	# une vraie touche, du bout du doigt
+	var near := 0.17 if OS.has_feature("essai") else 0.05
 	var hit := {"n": 0}
 	b.concert.touched.connect(func(_l: int, _h: int) -> void: hit.n += 1)
-	for k in 200:
-		var due: Array = b.concert.notes.filter(func(n: Array) -> bool: return int(n[2]) == 0 and absf(float(n[0]) - b.concert.t) < 0.05)
+	for k in 400:
+		if hit.n > 0:
+			break
+		var due: Array = b.concert.notes.filter(func(n: Array) -> bool: return int(n[2]) == 0 and absf(float(n[0]) - b.concert.t) < near)
 		if due.size() > 0:
 			touch(b.ui.get_global_transform() * b.ui.spot(due[0][1], 0.0), true)
 			await get_tree().process_frame
 			touch(b.ui.get_global_transform() * b.ui.spot(due[0][1], 0.0), false)
-			break
 		await get_tree().process_frame
 	await check("le doigt sur la touche joue la note", hit.n >= 1)
 	b.concert.skip_to(float(b.concert.song.long) - 9.0)
@@ -5586,10 +5588,23 @@ func e_ventre() -> void:
 	await check("il y a une fontaine", id != "")
 	var o: Dictionary = Jeu.monde.poses[id]
 	main.player.teleport(main.walk.nearest_free(Vector2(o.x, o.z + 1.7)), Vector2(0, -1))
+	# un insecte se pose juste devant : « Boire » reste proposé à côté, et il marche
+	var at := main.player.pos2()
+	main.bugs.clear()
+	main.bugs._spawn = 1e6
+	main.bugs.add("i_bousier", {"p": at + Vector2(0.0, -0.45), "y": main.data.height(at.x, at.y - 0.45) + 0.02})
+	await check("un insecte se pose devant la fontaine", await wait(func(): return main.current != null and main.current.kind == "insecte", 3.0))
+	await check("et l'on peut quand meme boire", button(func(b: Bouton) -> bool: return b.text == "Boire") != null)
+	await shot("insecte_a_la_fontaine")
+	main.bugs.clear()
 	await check("a la fontaine, on peut boire", await wait(func(): return main.current != null and main.current.kind == "boire", 3.0))
+	main.bugs.add("i_bousier", {"p": at + Vector2(0.0, -0.45), "y": main.data.height(at.x, at.y - 0.45) + 0.02})
+	await wait(func(): return main.current != null and main.current.kind == "insecte", 3.0)
 	var before := Ventre.soif()
-	await act()
+	await press_text("Boire")
 	await wait(func(): return Ventre.soif() > before + 20.0, 4.0)
+	main.bugs.clear()
+	main.bugs._spawn = 2.0
 	await shot("a_la_fontaine")
 	await check("l'eau fraiche desaltere (%.0f -> %.0f)" % [before, Ventre.soif()], Ventre.soif() > before + 20.0)
 	await wait(playing, 5.0)
