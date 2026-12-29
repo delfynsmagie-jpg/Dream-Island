@@ -1748,5 +1748,23 @@
    "pied_leger",
    420
   ]
+ },
+ "verre_poli": {
+  "nom": "Verre poli",
+  "type": "plage",
+  "valeur": 45,
+  "mesh": "verre_poli",
+  "glb": "mer_sac",
+  "desc": "Une bouteille a fait naufrage. La mer a mis vingt ans à la pardonner.",
+  "genre": "m"
+ },
+ "plume_macareux": {
+  "nom": "Plume de macareux",
+  "type": "matiere",
+  "valeur": 38,
+  "mesh": "plume_macareux",
+  "glb": "mer_sac",
+  "desc": "Légère, imperméable, et donnée de bon cœur contre un poisson.",
+  "genre": "f"
  }
 }

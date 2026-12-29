@@ -27,7 +27,7 @@ const LE_SOIR := ["ombres"]          ## jamais demandé pour un niveau : personn
 const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade", "concerts", "metiers", "recres_gagnees"]      ## quêtes de niveau qui se font à Belle-Étoile
 
 ## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
-const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte", "bouchees": "faim", "courses": "piste", "ombres": "minuit", "coton_ciel": "nuages", "concerts": "scene", "metiers": "metiers", "recres_gagnees": "recre"}
+const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte", "bouchees": "faim", "courses": "piste", "ombres": "minuit", "coton_ciel": "nuages", "concerts": "scene", "metiers": "metiers", "recres_gagnees": "recre", "mer": "bateau", "peche_large": "bateau"}
 
 var _t := 2.0
 var _slow := 4.0
@@ -167,6 +167,10 @@ static func value(m: String) -> int:
 			return Celestes.RARES.filter(func(w: String) -> bool: return Residents.at_home(w) == "installe").size()
 		"confiances":
 			return Celestes.RARES.filter(Celestes.trusted).size()
+		"ilots":
+			return Navigation.found()
+		"large":
+			return Navigation.species()
 	return 0
 
 
@@ -383,6 +387,8 @@ static func _can(what: String) -> bool:
 			return int(Jeu.state.stats.get("concerts", 0)) > 0
 		"recre":
 			return int(Jeu.state.stats.get("recres", 0)) > 0
+		"bateau":
+			return Navigation.owned()
 		"metiers":
 			return int(Jeu.state.stats.get("metiers", 0)) > 0
 		"nuages":

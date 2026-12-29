@@ -25,6 +25,7 @@
   "salle_fetes": 9,
   "loisirs": 10,
   "poussiere": 10,
+  "bateau": 14,
   "ville": 15,
   "bibliotheque": 12,
   "gare": 13,
@@ -236,6 +237,10 @@
   {
    "titre": "Vieux copain des vagues",
    "gains": [
+    {
+     "i": "ancre",
+     "t": "Ton petit bateau, au bout du ponton : le tour de l'île, la pêche au large et cinq îlots à découvrir"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"

@@ -4,7 +4,7 @@ extends RefCounted
 
 const RARETE := ["Commun", "Peu commun", "Rare", "Très rare"]
 const VIE := {"fleur": "sur les fleurs", "tronc": "sur les troncs", "sol": "dans l'herbe", "eau": "près de l'eau douce", "nuit": "dans l'air du soir", "pluie": "sous la pluie"}
-const LIEUX := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang du plateau"}
+const LIEUX := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang du plateau", "large": "les eaux du large"}
 
 
 static func hours(h: Array) -> String:
@@ -29,6 +29,8 @@ static func habitat(it: Dictionary) -> String:
 		for x: String in it.eaux:
 			out.append(LIEUX[x])
 		var t := "Dans " + " ou ".join(out) if out.size() < 4 else "Dans toutes les eaux"
+		if it.eaux == ["large"]:
+			t = "Au large, depuis un bateau"
 		return t + (" (%s)" % ", ".join(PackedStringArray(it.meteo.map(func(m: String) -> String: return String(Saison.METEOS[m]).to_lower()))) if not it.meteo.is_empty() else "")
 	if it.has("vie"):
 		return String(VIE[it.vie]).left(1).to_upper() + String(VIE[it.vie]).substr(1)

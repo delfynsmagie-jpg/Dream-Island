@@ -29,7 +29,7 @@ func _build() -> void:
 			Son.play("refus", -8.0)
 			_say.text = "Ton carnet est plein. Efface un dessin pour lui faire une place."
 		else:
-			Son.play("valider", -4.0)
+			Son.play("ui_valider", -4.0)
 			_say.text = "Il est dans ton carnet à dessin."
 			_ok.visible = false)
 	body.add_child(_ok)

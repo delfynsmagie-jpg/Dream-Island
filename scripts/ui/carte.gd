@@ -11,8 +11,12 @@ var friends := []           ## habitants dehors : [[nom, position, portrait], �
 var places := []            ## [[nom, position, icône], …]
 
 var mark := []                       ## endroit à montrer pour une quête : [nom, position, icône]
+var sea := []                        ## ce que montre la carte marine : [[nom, position, icône], …] ; vide tant que l'on n'a pas de bateau en vue
+var marine := false                  ## c'est elle que l'on regarde
 
 var _map: Control
+var _list: VBoxContainer
+var _flip: Bouton
 var _tex: Texture2D
 var _over: Texture2D
 var _t := 0.0
@@ -41,8 +45,18 @@ func show_sky() -> void:
 	box = Rect2(-60, -57, 120, 120)
 
 
+func show_sea(on: bool) -> void:
+	## La même île, vue de plus haut : le large, ses îlots et ses bouées.
+	marine = on
+	box = Rect2(-106, -94, 212, 188) if on else Rect2(-78, -47, 156, 100)
+
+
+func _picture() -> Texture2D:
+	return load("res://assets/textures/carte%s.png" % ("_mer" if marine else ("" if dream == "" else "_" + dream)))
+
+
 func _build() -> void:
-	_tex = load("res://assets/textures/carte.png" if dream == "" else "res://assets/textures/carte_%s.png" % dream)
+	_tex = _picture()
 	if changes:
 		_over = ImageTexture.create_from_image(changes)
 	_map = Control.new()
@@ -59,21 +73,46 @@ func _build() -> void:
 	var sky := Style.label("%s, %s" % [Saison.label(), String(Saison.METEOS[Saison.weather()]).to_lower()], 22, Style.CORAIL, Style.F_FORT)
 	sky.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(sky)
+	if not sea.is_empty():
+		_flip = Bouton.pill("La mer", Style.CIEL, "ancre", 24)
+		_flip.name = "Bascule"
+		_flip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_flip.pressed.connect(func() -> void:
+			show_sea(not marine)
+			_tex = _picture()
+			_fill()
+			_layout())
+		side.add_child(_flip)
 	var sc := Panneau.scroll()
 	sc.name = "Defilement"
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 10)
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not mark.is_empty():
-		list.add_child(_row(Style.icon(mark[2]), mark[0], Style.LAVANDE))
-	for p in places:
-		list.add_child(_row(Style.icon(p[2]), p[0], Style.CORAIL))
-	for f in friends:
-		list.add_child(_row(f[2], f[0], Color.WHITE))
-	sc.add_child(list)
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 10)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_list)
 	side.add_child(sc)
 	body.add_child(side)
+	_fill()
+
+
+func pins() -> Array:
+	return sea if marine else places
+
+
+func _fill() -> void:
+	## La légende de la carte que l'on regarde.
+	for c in _list.get_children():
+		_list.remove_child(c)
+		c.queue_free()
+	if _flip:
+		_flip.icon = Style.icon("ile" if marine else "ancre")
+		_flip.set_text("L'île" if marine else "La mer")
+	if not mark.is_empty():
+		_list.add_child(_row(Style.icon(mark[2]), mark[0], Style.LAVANDE))
+	for p in pins():
+		_list.add_child(_row(Style.icon(p[2]), p[0], Style.CORAIL))
+	for f in friends:
+		_list.add_child(_row(f[2], f[0], Color.WHITE))
 
 
 static func _row(tex: Texture2D, text: String, tint: Color) -> Control:
@@ -126,10 +165,12 @@ func _draw_map() -> void:
 	var r := Rect2(Vector2.ZERO, _map.size)
 	_map.draw_style_box(Style.box(Color("#7cc6e2"), 34, 0, 0), r.grow(6))
 	_map.draw_texture_rect(_tex, r, false)
-	if _over:
+	if _over and marine:
+		_map.draw_texture_rect(_over, Rect2(_at(Vector2(-80, -80)), Vector2(160, 160) / box.size * _map.size), false)
+	elif _over:
 		_map.draw_texture_rect_region(_over, r, Rect2((box.position + Vector2(80, 80)) * 2.0, box.size * 2.0))
 	_map.draw_style_box(_frame(), r.grow(7))
-	for p in places:
+	for p in pins():
 		_pin(_at(p[1]), p[2], Style.CORAIL)
 	for f in friends:
 		_face(_at(f[1]), f[2])

@@ -438,7 +438,7 @@ func _read(section: String) -> Dictionary:
 			"fete":
 				return main.events.scenery()
 			"divers":
-				return {"creatif": Jeu.creative(), "saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"], "etoiles": str(Pickups.star_line())}
+				return {"creatif": Jeu.creative(), "saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"], "etoiles": str(Pickups.star_line()), "phare": int(Jeu.monde.get("phare", 0)) > 0}
 	return Rustine.view(Jeu.monde, section)
 
 
@@ -1588,6 +1588,8 @@ func _apply_news(k: String, v: Variant) -> void:
 		"etoiles":
 			Jeu.visite["etoiles"] = clampf(Protocole.text(v, 8).to_float(), 0.8, 1.0)
 			main.pickups.hang_all()
+		"phare":
+			Jeu.visite["phare"] = 1 if Protocole.yes(v) else 0
 		"pierre":
 			main.places.set_stone_awake(Protocole.yes(v))
 
@@ -1820,6 +1822,7 @@ func _arrive(d: Dictionary) -> void:
 	w["meteo"] = more.meteo if Saison.METEOS.has(more.get("meteo")) else "soleil"
 	w["date"] = Protocole.text(more.get("date"), 24)
 	w["etoiles"] = clampf(Protocole.text(more.get("etoiles"), 8).to_float(), 0.8, 1.0)
+	w["phare"] = 1 if Protocole.yes(more.get("phare")) else 0
 	if Protocole.yes(more.get("creatif")):
 		w["creatif"] = 1
 	elif not w.batiments.has("maison"):

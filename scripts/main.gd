@@ -69,6 +69,7 @@ var fun: Plaisirs
 var band: Groupe                     ## le groupe de musique, sur la Scène des Étoiles
 var jobs: Metiers                    ## les petits métiers de la grande ville
 var recess: Recre                    ## la récré : cache-cache et jeux d'équipe
+var sea: Navigation                 ## le petit bateau, le large et ses îlots
 var town: Mairie
 var guide: Guide
 var games: JeuxAmis                  ## course, chasse aux étoiles et concours entre amis
@@ -262,6 +263,7 @@ func _build_systems() -> void:
 	swim = Plongee.new()
 	free_isle = Creatif.new()
 	chats = Causettes.new()
+	sea = Navigation.new()
 	fishing = Peche.new()
 	bugs = Insectes.new()
 	digs = Fouilles.new()
@@ -293,7 +295,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2236,6 +2238,12 @@ func _open_map(mark := []) -> void:
 		p.places.append(midnight.mark())
 	p.mark = mark
 	p.friends = share.on_map() + folk.on_map()
+	if sea.known():
+		p.sea = sea.on_map()
+		for x: Array in p.places:
+			if x[2] == "maison":
+				p.sea.push_front(x)          # de là-haut, on ne repère plus que sa maison
+		p.show_sea(sea.aboard() or sea.islet() != "" or not mark.is_empty() and not p.box.has_point(mark[1]))
 	_open_panel(p)
 
 
@@ -2949,7 +2957,7 @@ func save() -> void:
 		if Jeu.in_town() and Jeu.state.has("quai"):
 			Jeu.state.pos = Jeu.state.quai.duplicate()         # de retour de la ville, devant l'embarcadère
 	elif not inside:
-		var p := _seat_from if player.sitting else player.pos2()
+		var p := _seat_from if player.sitting else (sea.shore_pos() if player.floats() else player.pos2())
 		Jeu.state.pos = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
 	else:
 		var d := batiments.threshold(room.lieu.get_slice(":", 0)) if not room is LieuSpecial else way_back()

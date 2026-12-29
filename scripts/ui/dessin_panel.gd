@@ -184,7 +184,7 @@ func _keep() -> void:
 		if r < 0:
 			why = "Ton carnet est plein. Efface un dessin, ou reviens au prochain niveau."
 		else:
-			Son.play("valider", -4.0)
+			Son.play("ui_valider", -4.0)
 			if fresh:
 				Jeu.stat("dessins")
 				Jeu.gain(Jeu.share(0.02, 10))

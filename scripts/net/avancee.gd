@@ -330,6 +330,17 @@ static func counters() -> Dictionary:
 		for k: String in Db.items:
 			if Db.items[k].type == "plat":
 				_counters["table_" + k] = true
+		# les chapitres : une étape franchie par l'un l'est pour toute l'île (voir Guide.ok, l'essai t_compteurs vérifie qu'il n'en manque pas)
+		for k: String in ["panneau", "nuits", "piecettes_minuit", "piste", "elans", "achats_piste", "beaux_concerts", "rangs_metiers", "recres_amis", "coffres_mer", "macareux", "dauphins"]:
+			_counters[k] = true
+		for k: String in ["service", "bouquets", "tournee"]:
+			_counters["metier_" + k] = true
+		for k: String in ["cherche", "cache", "couleurs", "fanions"]:
+			_counters["gagne_" + k] = true
+		for k: String in Guide.EN_VILLE:
+			_counters["achats_" + k] = true
+		for k: String in Large.plan().ilots:
+			_counters["ilot_" + k] = true
 	return _counters
 
 

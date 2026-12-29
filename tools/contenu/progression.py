@@ -13,7 +13,7 @@ TOT = [0, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 12, 12, 13
 CLES = {
     "etabli": 1, "construire": 1, "chemins": 1, "peche": 1, "insectes": 1, "rochers": 1, "fouilles": 1, "relief": 1, "potager": 2, "boutique": 2, "maison2": 2, "garage": 2,
     "musee": 3, "couture": 3, "ponts": 3, "jardinerie": 4, "port": 4, "cuisine": 4, "atelier": 5, "cafe": 6, "voyages": 10, "mairie": 2, "salle_fetes": 9,
-    "loisirs": 10, "poussiere": 10, "ville": 15, "bibliotheque": 12, "gare": 13, "kiosque": 15,
+    "loisirs": 10, "poussiere": 10, "bateau": 14, "ville": 15, "bibliotheque": 12, "gare": 13, "kiosque": 15,
     "recre": 15, "scene": 16, "metiers": 17,
     "compagnon": 3, "compagnon2": 9, "compagnon3": 13, "compagnon4": 19, "compagnon5": 24, "ferme": 6, "moutons": 8, "ruches": 11, "grotte": 12, "motifs": 7, "nuages": 18,
 }
@@ -40,7 +40,7 @@ NIVEAUX = [
     ("Ami de tout le monde", [("coeur", "L'amitié peut atteindre six cœurs"), ("abeille", "Les abeilles et le miel")]),
     ("Lecteur du soir", [("grotte", "La Grotte des échos, au pied de la falaise : prends ta pioche"), ("style", "Le style de luxe")]),
     ("Passager des nuages", [("cadeau", "Une surprise dans la boîte aux lettres"), ("patte", "Une place pour un troisième compagnon"), ("palette", "La palette Bord de mer, pour tes dessins")]),
-    ("Vieux copain des vagues", [("cadeau", "Une surprise dans la boîte aux lettres"), ("palette", "Huit pages dans le carnet à dessin")]),
+    ("Vieux copain des vagues", [("ancre", "Ton petit bateau, au bout du ponton : le tour de l'île, la pêche au large et cinq îlots à découvrir"), ("cadeau", "Une surprise dans la boîte aux lettres"), ("palette", "Huit pages dans le carnet à dessin")]),
     ("Jardinier du ciel", [("ancre", "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"), ("jeu", "La récré, au bord de la grande place : cache-cache, bataille des couleurs et fanions")]),
     ("Chef d'orchestre des saisons", [("note", "La Scène des Étoiles, à Belle-Étoile : prends un instrument et joue avec le groupe"), ("cadeau", "Une surprise dans la boîte aux lettres")]),
     ("Légende locale", [("manger", "Trois petits métiers à Belle-Étoile : le service, les bouquets et la tournée du courrier"), ("cadeau", "Une surprise dans la boîte aux lettres")]),
@@ -87,6 +87,8 @@ QUETES = [
     ["ombres", 45, "Faire éclater {n} ombres dans la grande cage", 2, "eclat", "minuit", 900],
     ["nuages", 1, "Monter {n} fois au Monde des Nuages", 18, "gare", "nuages", 6], ["coton_ciel", 4, "Récolter {n} cotons de nuage", 18, "coton_nuage", "nuages", 60], ["eclats_ciel", 3, "Récolter {n} éclats de soleil", 18, "eclat_soleil", "nuages", 40],
     ["plumes_ciel", 2, "Ramasser {n} plumes d'aurore", 18, "plume_aurore", "nuages", 30], ["fils_ciel", 1, "Attraper {n} fils de lumière", 18, "fil_lumiere", "nuages", 16], ["fabriques_ciel", 1, "Fabriquer {n} objets des nuages", 18, "lanterne_nuage", "nuages", 8],
+    ["mer", 500, "Naviguer {n} mètres", 14, "ancre", "bateau", 9000], ["peche_large", 2, "Pêcher {n} poissons au large", 14, "canne", "bateau", 30],
+    ["accostages", 1, "Accoster {n} fois sur un îlot", 14, "ile", "bateau", 14], ["bouteilles", 1, "Repêcher {n} bouteilles à la mer", 14, "lettre", "bateau", 10],
     ["recres_gagnees", 1, "Gagner {n} parties à la récré", 15, "jeu", "recre", 9],
     ["concerts", 1, "Jouer {n} concerts sur la Scène des Étoiles", 16, "note", "scene", 8],
     ["metiers", 1, "Faire {n} services dans les petits métiers", 17, "sac_dos", "metiers", 10],

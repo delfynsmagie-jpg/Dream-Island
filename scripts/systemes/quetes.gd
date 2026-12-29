@@ -427,6 +427,8 @@ static func place(id: String, main: Main) -> Vector2:
 				return Nuages.spot_of(where.trim_prefix("ciel:"), main)
 			if Nuages.here():
 				return Vector2.INF           # le reste se passe en bas, sur l'île
+			if where in ["ponton", "phare", "ilot"]:
+				return main.sea.spot_of(where)
 			if where == "arbre_lumiere":
 				var t := Nuages.tree_of_light()
 				return Vector2(Jeu.home.poses[t].x, Jeu.home.poses[t].z) if t != "" else Vector2.INF

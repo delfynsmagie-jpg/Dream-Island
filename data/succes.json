@@ -710,6 +710,78 @@
   "songes": 800,
   "titre": "Ami des dragons"
  },
+ "mer_1": {
+  "nom": "Larguez les amarres !",
+  "desc": "Prendre la mer dans ton propre bateau.",
+  "icone": "ancre",
+  "mesure": "stat:mer",
+  "n": 10,
+  "songes": 400,
+  "titre": ""
+ },
+ "mer_2": {
+  "nom": "Au long cours",
+  "desc": "Naviguer dix kilomètres.",
+  "icone": "vent",
+  "mesure": "stat:mer",
+  "n": 10000,
+  "songes": 3000,
+  "titre": "Capitaine au long cours"
+ },
+ "mer_ilots": {
+  "nom": "Cinq points sur la carte",
+  "desc": "Poser le pied sur les cinq îlots.",
+  "icone": "ile",
+  "mesure": "calc:ilots",
+  "n": 5,
+  "songes": 2500,
+  "titre": "Explorateur d'îlots"
+ },
+ "mer_phare": {
+  "nom": "Quelqu'un veille",
+  "desc": "Rallumer le vieux phare.",
+  "icone": "ampoule",
+  "mesure": "stat:phare",
+  "n": 1,
+  "songes": 1500,
+  "titre": "Gardien du phare"
+ },
+ "mer_large": {
+  "nom": "Ceux du large",
+  "desc": "Remonter les huit poissons du large.",
+  "icone": "poisson",
+  "mesure": "calc:large",
+  "n": 8,
+  "songes": 3500,
+  "titre": "Loup de mer"
+ },
+ "mer_tours": {
+  "nom": "La gamme complète",
+  "desc": "Faire dix fois le tour de l'île en bateau.",
+  "icone": "chrono",
+  "mesure": "stat:tours_mer",
+  "n": 10,
+  "songes": 2000,
+  "titre": "Ami des bouées"
+ },
+ "mer_bouteilles": {
+  "nom": "Courrier salé",
+  "desc": "Repêcher quinze bouteilles à la mer.",
+  "icone": "lettre",
+  "mesure": "stat:bouteilles",
+  "n": 15,
+  "songes": 1500,
+  "titre": "Facteur des vagues"
+ },
+ "mer_mamie": {
+  "nom": "Deux cents ans de sieste",
+  "desc": "Écouter cinq confidences de Mamie Écaille.",
+  "icone": "coeur",
+  "mesure": "stat:mamie",
+  "n": 5,
+  "songes": 1200,
+  "titre": "Petit de Mamie Écaille"
+ },
  "recre_1": {
   "nom": "Un, deux, trois… partez !",
   "desc": "Finir une partie au kiosque de la récré.",

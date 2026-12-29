@@ -64,6 +64,8 @@ func obey(what: String, args: Array, from: int) -> bool:
 				return false
 			main._house_works(n)
 			return true
+		"phare":
+			return main.sea.light_up()
 		"fini":
 			return Ouvrages.finish_now(s)
 		"reste":

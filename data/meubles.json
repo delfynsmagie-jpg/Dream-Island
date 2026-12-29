@@ -14971,7 +14971,7 @@
      0,
      0,
      0,
-     0.36
+     0.125
     ]
    ]
   },
@@ -15182,7 +15182,7 @@
      0,
      0,
      0,
-     0.27
+     0.25
     ]
    ]
   },
@@ -15553,7 +15553,7 @@
      0,
      0.06,
      0,
-     0.3
+     0.145
     ]
    ],
    "lum": [
@@ -16484,7 +16484,7 @@
      0,
      0,
      0,
-     0.27
+     0.045
     ]
    ]
   },
@@ -16703,7 +16703,7 @@
      0,
      0.06,
      0,
-     0.4
+     0.185
     ]
    ]
   },
@@ -16975,13 +16975,13 @@
      -0.37,
      0.06,
      0,
-     0.4
+     0.185
     ],
     [
      0.37,
      0.06,
      0,
-     0.4
+     0.185
     ]
    ]
   },
@@ -17089,13 +17089,13 @@
      -0.28,
      0.02,
      0,
-     0.44
+     0.23
     ],
     [
      0.28,
      0.02,
      0,
-     0.44
+     0.23
     ]
    ]
   },
@@ -17267,7 +17267,7 @@
      0,
      0.06,
      0,
-     0.46
+     0.25
     ]
    ],
    "lum": [
@@ -17936,6 +17936,513 @@
    "exclu": true,
    "rond": true,
    "plat": true
+  },
+  "lampe_verre": {
+   "nom": "Lampe de verre poli",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.4,
+    0.4
+   ],
+   "h": 0.52,
+   "prix": 420,
+   "niv": 14,
+   "recette": {
+    "verre_poli": 5,
+    "bois_flotte": 2
+   },
+   "desc": "Allumée, elle met un peu de lagon sur les murs.",
+   "var": [
+    [
+     "#74B9E8",
+     "#7FD0B8",
+     "#F7F3E6"
+    ],
+    [
+     "#7FD0B8",
+     "#F6C9A8",
+     "#74B9E8"
+    ],
+    [
+     "#F6A9B8",
+     "#C9B5F2",
+     "#FFF3DE"
+    ],
+    [
+     "#FFD98A",
+     "#8FD0E8",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.18,
+   "petit": true,
+   "lum": [
+    0,
+    0.34,
+    0,
+    1.0,
+    4.0,
+    "#d8f6ff"
+   ]
+  },
+  "carillon_verre": {
+   "nom": "Carillon de verre",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.95,
+    0.37
+   ],
+   "h": 1.32,
+   "prix": 460,
+   "niv": 14,
+   "recette": {
+    "verre_poli": 4,
+    "bois_flotte": 3,
+    "fibre": 2
+   },
+   "desc": "Le vent en joue sans avoir pris de leçons.",
+   "var": [
+    [
+     "#74B9E8",
+     "#7FD0B8",
+     "#F7F3E6"
+    ],
+    [
+     "#7FD0B8",
+     "#F6C9A8",
+     "#74B9E8"
+    ],
+    [
+     "#F6A9B8",
+     "#C9B5F2",
+     "#FFF3DE"
+    ],
+    [
+     "#FFD98A",
+     "#8FD0E8",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.24
+  },
+  "hublot": {
+   "nom": "Hublot du capitaine",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.72,
+    0.27
+   ],
+   "h": 0.28,
+   "prix": 380,
+   "niv": 14,
+   "recette": {
+    "verre_poli": 3,
+    "minerai": 3
+   },
+   "desc": "Chez toi aussi, il y a une mer derrière le mur.",
+   "var": [
+    [
+     "#4F9FD0",
+     "#E2B050",
+     "#FF9A5A"
+    ],
+    [
+     "#3FA58F",
+     "#C9CEDA",
+     "#FFD45E"
+    ],
+    [
+     "#5E74C9",
+     "#D98A5E",
+     "#FF9DBB"
+    ]
+   ]
+  },
+  "filet_mural": {
+   "nom": "Filet aux étoiles",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    1.12,
+    0.17
+   ],
+   "h": 0.03,
+   "prix": 300,
+   "niv": 14,
+   "recette": {
+    "fibre": 6,
+    "coquillage_eventail": 2,
+    "verre_poli": 1
+   },
+   "desc": "Il n'attrape plus que la poussière et les compliments.",
+   "var": [
+    [
+     "#FF8D78",
+     "#E9D3A6",
+     "#7FD0B8"
+    ],
+    [
+     "#4F9FD0",
+     "#F3E6CC",
+     "#74B9E8"
+    ],
+    [
+     "#FFD45E",
+     "#C9B48A",
+     "#F6A9B8"
+    ]
+   ]
+  },
+  "pouf_macareux": {
+   "nom": "Pouf macareux",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.61,
+    0.73
+   ],
+   "h": 0.36,
+   "prix": 480,
+   "niv": 14,
+   "recette": {
+    "plume_macareux": 6,
+    "fibre": 4
+   },
+   "desc": "Il a l'air sérieux. C'est parce qu'il est très confortable.",
+   "var": [
+    [
+     "#FF8D78",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#74B9E8",
+     "#FFF6E2",
+     "#FFFFFF"
+    ],
+    [
+     "#7FD0B8",
+     "#FFF6E2",
+     "#FFF3DE"
+    ],
+    [
+     "#C9B5F2",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.28,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.095
+    ]
+   ]
+  },
+  "girouette_macareux": {
+   "nom": "Girouette du macareux",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.99,
+    0.75
+   ],
+   "h": 1.84,
+   "prix": 440,
+   "niv": 14,
+   "recette": {
+    "plume_macareux": 3,
+    "bois": 4,
+    "minerai": 2
+   },
+   "desc": "Elle indique le vent, et parfois l'heure du goûter.",
+   "var": [
+    [
+     "#FF9A4A",
+     "#5C6684",
+     "#FFFFFF"
+    ],
+    [
+     "#D9506A",
+     "#F7F3E6",
+     "#FFFFFF"
+    ],
+    [
+     "#FFD45E",
+     "#6B4A3A",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.2
+  },
+  "tapis_vagues": {
+   "nom": "Tapis des vagues",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    1.9,
+    1.34
+   ],
+   "h": 0.03,
+   "prix": 300,
+   "niv": 14,
+   "recette": {
+    "fibre": 8,
+    "algue": 3,
+    "coquillage_eventail": 2
+   },
+   "desc": "Marcher dessus ne mouille pas les pieds. On a vérifié.",
+   "var": [
+    [
+     "#5FB0DC",
+     "#2F78B4",
+     "#F3DDB4"
+    ],
+    [
+     "#5FC4B4",
+     "#2F8F8C",
+     "#F7E7C6"
+    ],
+    [
+     "#8E9BE6",
+     "#5560B8",
+     "#F6D9E0"
+    ]
+   ],
+   "plat": true
+  },
+  "rose_vents": {
+   "nom": "Rose des vents",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    2.0,
+    2.0
+   ],
+   "h": 0.06,
+   "prix": 520,
+   "niv": 14,
+   "recette": {
+    "verre_poli": 6,
+    "caillou": 6,
+    "argile": 2
+   },
+   "desc": "On sait enfin où est le nord. Reste à savoir où l'on va.",
+   "var": [
+    [
+     "#4F9FD0",
+     "#5C6684",
+     "#7FD0B8"
+    ],
+    [
+     "#D9506A",
+     "#5C4634",
+     "#FFD98A"
+    ],
+    [
+     "#3FA58F",
+     "#47407E",
+     "#F6A9B8"
+    ]
+   ],
+   "rond": true,
+   "rayon": 1.0,
+   "plat": true
+  },
+  "veilleuse_phare": {
+   "nom": "Veilleuse du phare",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.28,
+    0.29
+   ],
+   "h": 0.5,
+   "prix": 0,
+   "niv": 14,
+   "recette": {},
+   "desc": "Même endormi, on sait où est la maison.",
+   "var": [
+    [
+     "#E8604F",
+     "#5B4A78",
+     "#E8604F"
+    ],
+    [
+     "#4F9FD0",
+     "#47407E",
+     "#4F9FD0"
+    ],
+    [
+     "#3FA58F",
+     "#5C4634",
+     "#3FA58F"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.14,
+   "petit": true,
+   "exclu": true,
+   "lum": [
+    0,
+    0.4,
+    0,
+    0.9,
+    3.4,
+    "#ffe9b0"
+   ]
+  },
+  "maquette_bateau": {
+   "nom": "La Belle-Aurore",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.57,
+    0.16
+   ],
+   "h": 0.45,
+   "prix": 0,
+   "niv": 14,
+   "recette": {},
+   "desc": "Tout y est, jusqu'au petit retard de son capitaine.",
+   "var": [
+    [
+     "#D9506A",
+     "#8A5A44",
+     "#FFFFFF"
+    ],
+    [
+     "#4F9FD0",
+     "#5C4634",
+     "#FFFFFF"
+    ],
+    [
+     "#F2B33D",
+     "#C98F5C",
+     "#FFFFFF"
+    ]
+   ],
+   "petit": true,
+   "exclu": true
+  },
+  "tabouret_tortue": {
+   "nom": "Tabouret-tortue",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.57,
+    0.9
+   ],
+   "h": 0.33,
+   "prix": 0,
+   "niv": 14,
+   "recette": {},
+   "desc": "Pour s'asseoir, il faut demander. Elle répond toujours oui, mais lentement.",
+   "var": [
+    [
+     "#6FA872",
+     "#E6D3A0",
+     "#FFB7A0"
+    ],
+    [
+     "#5FA8A0",
+     "#F0DDB4",
+     "#FFD98A"
+    ],
+    [
+     "#A58F6B",
+     "#F3E3C0",
+     "#F6A9B8"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.29,
+   "exclu": true,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.05
+    ]
+   ]
+  },
+  "cloche_bord": {
+   "nom": "Cloche de bord",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "mer",
+   "taille": [
+    0.5,
+    0.24
+   ],
+   "h": 0.68,
+   "prix": 0,
+   "niv": 14,
+   "recette": {},
+   "desc": "Deux coups pour dire « on part », trois pour dire « on est rentrés ».",
+   "var": [
+    [
+     "#D9506A",
+     "#B5794B",
+     "#E2B050"
+    ],
+    [
+     "#4F9FD0",
+     "#7A5644",
+     "#E2B050"
+    ],
+    [
+     "#3FA58F",
+     "#E6C9A0",
+     "#E2B050"
+    ]
+   ],
+   "exclu": true
   }
  },
  "rythme": 2

@@ -224,7 +224,7 @@ func _dress(all_over: int) -> void:
 	if main_:
 		main_.player.avatar.apply_look(l)
 		main_.save()
-	Son.play("valider", -4.0)
+	Son.play("ui_valider", -4.0)
 	_sub.text = "Il te va très bien."
 
 

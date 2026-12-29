@@ -474,8 +474,38 @@ def sfx_nuages():
     S["train_ciel"] = fade(norm(echo(y, 0.21, 0.30, 3, 3400), 0.55), 0.005, 0.6); return S
 
 
+def sfx_mer():
+    """En mer : les bouees-cloches (une seule note, jouee plus ou moins haut), le petit moteur, le phare qui s'eveille, et ceux que l'on y croise."""
+    S = {}; t = lambda d: np.arange(int(d * SR)) / SR
+    # une cloche ronde, posee sur l'eau : partiels de bronze, un leger battement
+    x = t(2.2); w = 2 * np.pi * f(72); b = sum(a * np.sin(w * r * x + p) * np.exp(-x * k) for r, a, k, p in ((0.5, 0.35, 1.3, 0.0), (1.0, 1.0, 1.7, 0.3), (1.003, 0.5, 1.6, 0.0), (2.0, 0.42, 3.0, 0.5), (2.41, 0.22, 4.2, 0.0), (3.01, 0.20, 5.5, 0.2), (4.52, 0.10, 9.0, 0.0)))
+    c = bp(rng.normal(size=len(x)), 1800, 5200) * np.exp(-x * 90) * 0.35; S["cloche_bouee"] = fade(norm(echo((b + c) * (1 + 0.10 * np.sin(2 * np.pi * 3.1 * x)), 0.23, 0.18, 2, 2600), 0.55), 0.002, 0.5)
+    # le moteur : vingt-six petits coups en deux secondes, la boucle se referme juste
+    d = 2.0; n = int(d * SR); y = np.zeros(2 * n); g = np.random.default_rng(5)
+    for k in range(52): q = t(0.11); i = int(k * d / 26 * SR); v = (1.0, 0.78, 0.9, 0.72)[k % 26 % 4]; p = (np.sin(2 * np.pi * (74 + 40 * np.exp(-q * 60)) * q) * np.exp(-q * 34) + 0.35 * bp(np.random.default_rng(k % 26).normal(size=len(q)), 240, 1500) * np.exp(-q * 48)) * v; j = min(len(p), 2 * n - i); y[i:i + j] += p[:j]
+    x = t(d); hum = 0.10 * np.sin(2 * np.pi * 52 * x) + 0.05 * np.sin(2 * np.pi * 104 * x); S["moteur"] = norm(lp(np.r_[y[n:], y[n:]] + np.r_[hum, hum], 1700)[n:], 0.50)
+    # le macareux grogne comme une porte de grenier, en plus tendre
+    gr = lambda d, a, b, v: (voix(d, [(0, a), (0.45, b), (1, a - 2)], [(0, 520, 1350), (0.5, 640, 1500), (1, 430, 1150)], 1.15, 0.05, (17.0, 0.55), 0.03, 0.09), v)
+    S["macareux"] = norm(suite(*[(o, *gr(d, a, b, v)) for o, d, a, b, v in ((0.0, 0.34, 55, 60, 0.9), (0.40, 0.52, 53, 59, 1.0))]), 0.42)
+    # Mamie Ecaille : un tres long « mmmh » qui revient de loin
+    m = voix(1.7, [(0, 36), (0.35, 41), (0.7, 39), (1, 34)], [(0, 230, 620), (0.5, 330, 780), (1, 220, 560)], 1.5, 0.02, (4.2, 0.22), 0.18, 0.45); S["tortue"] = fade(norm(echo(lp(m, 1500), 0.17, 0.25, 2, 900), 0.50), 0.02, 0.3)
+    # le dauphin : trois cliquetis, puis un sifflement qui rit
+    y = np.zeros(int(1.0 * SR))
+    for k in range(11): q = t(0.012); i = int((0.02 + 0.026 * k * (1 - 0.018 * k)) * SR); y[i:i + len(q)] += hp(np.random.default_rng(k).normal(size=len(q)), 3200) * np.exp(-q * 480) * 0.5
+    q = t(0.52); no = np.interp(q / 0.52, [0, 0.18, 0.36, 0.55, 0.75, 1], [86, 95, 89, 98, 91, 96]); ph = 2 * np.pi * np.cumsum(f(no) * (1 + 0.012 * np.sin(2 * np.pi * 22 * q))) / SR; y[int(0.33 * SR):int(0.33 * SR) + len(q)] += (np.sin(ph) + 0.15 * np.sin(2 * ph)) * np.sin(np.pi * q / 0.52) ** 0.6 * 0.45
+    S["dauphin"] = fade(norm(echo(y, 0.12, 0.22, 2, 5000), 0.40), 0.003, 0.15)
+    # le phare s'eveille : la lampe ronronne, puis la corne de brume salue, et trois eclats
+    d = 4.2; x = t(d); y = np.zeros(len(x)); y += (np.sin(2 * np.pi * np.cumsum(np.interp(x, [0, 1.1], [38, 98])) / SR) + 0.4 * np.sin(2 * np.pi * np.cumsum(np.interp(x, [0, 1.1], [76, 196])) / SR)) * np.interp(x, [0, 0.9, 1.4, 2.0], [0, 0.35, 0.18, 0])
+    for a, l, ms in ((1.0, 1.9, (41, 48, 53)),):
+        q = t(l); s_ = sum(np.sin(2 * np.pi * f(m) * q + 0.6 * np.sin(2 * np.pi * f(m) * q)) * g_ for m, g_ in zip(ms, (1.0, 0.6, 0.5))) * np.minimum(q / 0.16, 1) * np.minimum((l - q) / 0.5, 1).clip(0); i = int(a * SR); y[i:i + len(s_)] += lp(s_, 900) * 0.42
+    for m, a in ((77, 1.05), (81, 1.22), (84, 1.40), (89, 1.62)): s_ = musicbox(m, 2.0, 0.7); i = int(a * SR); j = min(len(s_), len(y) - i); y[i:i + j] += s_[:j] * 0.55
+    S["phare"] = fade(norm(echo(y, 0.27, 0.22, 3, 2200), 0.60), 0.01, 0.8); return S
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer"]
+    if "mer" in what:
+        for k, v in sfx_mer().items(): write(k, v, 3, True)
     if "nuages" in what:
         for k, v in sfx_nuages().items(): write(k, v, 3, v.ndim == 1)
     if "aventures" in what:

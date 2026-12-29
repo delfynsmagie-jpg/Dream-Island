@@ -262,7 +262,7 @@ MEUBLES = {
     "panier_compagnon": (panier_compagnon, "Panier de compagnon", "m", "ferme", "partout", 90, 3, {"fibre": 6, "branche": 4}, VC, "Trop petit pour toi. Ne vérifie pas.", dict(rond=True, rayon=0.34, dodo=1)),
     "gamelles": (gamelles, "Gamelles", "f", "ferme", "partout", 60, 3, {"argile": 3}, VC, "Une pour manger, une pour éclabousser.", dict(petit=True, pluriel=True)),
     "tunnel_jeu": (tunnel_jeu, "Tunnel à cachettes", "m", "ferme", "partout", 190, 4, {"fibre": 8, "branche": 4}, VC, "On entre d'un côté. La suite est une surprise.", {}),
-    "pouf_mouton": (pouf_mouton, "Pouf mouton", "m", "assise", "partout", 420, 8, {"laine": 3, "bois": 2}, VM, "Il ne bêle que si l'on se relève trop vite.", dict(rond=True, rayon=0.27, assise=[[0, 0, 0, 0.36]])),
+    "pouf_mouton": (pouf_mouton, "Pouf mouton", "m", "assise", "partout", 420, 8, {"laine": 3, "bois": 2}, VM, "Il ne bêle que si l'on se relève trop vite.", dict(rond=True, rayon=0.27, assise=[[0, 0, 0, 0.125]])),
     "tapis_laine": (tapis_laine, "Tapis de grosse laine", "m", "tapis", "dedans", 480, 8, {"laine": 4}, VL_, "Tricoté serré, un soir où il neigeait.", dict(plat=True)),
     "bougies_miel": (bougies_miel, "Bougies de cire", "f", "lumiere", "partout", 260, 11, {"miel": 1, "fibre": 1, "bois": 1}, VR, "Elles sentent le miel, et un peu les vacances.", dict(petit=True, rond=True, pluriel=True, lum=[0, 0.24, 0, 0.55, 2.4, "#ffd48a"])),
 }

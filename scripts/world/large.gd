@@ -257,7 +257,7 @@ func _leap(s: Dictionary, delta: float) -> bool:
 	s.p += (s.d as Vector2) * float(s.v) * delta
 	var n: Node3D = s.n
 	var u := fposmod(float(s.t), AIR + UNDER) / AIR
-	var up := s.t > 0.0 and u < 1.0 and Navigation.deep(main.walk, s.p, 0.6)
+	var up: bool = float(s.t) > 0.0 and u < 1.0 and Navigation.deep(main.walk, s.p, 0.6)
 	if up != s.up:
 		s.up = up
 		main.fx.burst("eau", Vector3(s.p.x, 0.08, s.p.y), 10)

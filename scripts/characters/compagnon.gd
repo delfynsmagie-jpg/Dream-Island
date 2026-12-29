@@ -8,6 +8,7 @@ enum Etat { SUIT, FLANE, VA, OCCUPE }
 const SIZE := 1.2                    ## un peu plus grand que nature : on le voit bien sur un petit écran
 const NEAR := 1.15                   ## distance à laquelle il s'arrête
 const LOST := 9.5                    ## plus loin, il rejoint son maître d'un bond magique
+const PROUE := Vector3(0, 0.13, 0.44)        ## sa place à bord du petit bateau
 const CRUMB := 0.32                  ## un repère tous les trente centimètres : il passe où l'on est passé
 
 signal arrived                       ## arrivé au point demandé par go_to()
@@ -35,6 +36,7 @@ var _whim := 3.0
 var _far := 0.0
 var _jump := {}
 var _speed_max := 2.0
+var _crew := false                   ## à bord du petit bateau, assis à la proue
 var _last := Vector2.INF
 var _rng := RandomNumberGenerator.new()
 
@@ -157,6 +159,14 @@ func _process(delta: float) -> void:
 		return
 	delta = minf(delta, 0.05)
 	hold = maxf(0.0, hold - delta)
+	if _home == Vector2.INF and state in [Etat.SUIT, Etat.VA]:
+		var boat: Monture = master.ride
+		if boat != null and boat.id == "bateau":
+			_embark(boat, delta)
+			return
+		if _crew:
+			_crew = false
+			rejoin(false)                # on débarque ensemble
 	if not _jump.is_empty():
 		_fly(delta)
 	elif state == Etat.VA:
@@ -169,6 +179,28 @@ func _process(delta: float) -> void:
 		_follow(delta)
 	bete.speed = speed
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-delta * 9.0))
+
+
+func _embark(boat: Monture, delta: float) -> void:
+	## Son maître a pris la mer : il saute à bord et s'installe à l'avant, le nez au vent.
+	if not _crew:
+		_crew = true
+		_trail.clear()
+		_path.clear()
+		_jump.clear()
+		_goal = Vector2.INF
+		state = Etat.SUIT
+		_still = 0.0
+		bete.look_away()
+		bete.joy = 1.0
+	_still += delta
+	var m := boat.global_transform
+	global_position = m * PROUE
+	dir = Vector2(m.basis.z.x, m.basis.z.z).normalized()
+	rotation.y = atan2(dir.x, dir.y)
+	speed = 0.0
+	bete.speed = 0.0
+	bete.pose = Bete.Pose.ASSIS if _still < 60.0 else Bete.Pose.COUCHE
 
 
 func _step(to: Vector2, v: float, delta: float) -> bool:

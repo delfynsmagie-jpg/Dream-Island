@@ -122,6 +122,13 @@ const PAS := {
 	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque mercredi et chaque samedi. Chacun a besoin de sa maison. Ceux de Belle-Étoile peuvent venir aussi, si tu les invites.", "tete", "visiteur"],
 	"voyage": ["Partir en voyage", "À partir du niveau 10, Nérée t'emmène sur trois îles pleines de ressources, contre une perle de rêve. Le port en vend.", "gare", "port"],
 
+	"bateau": ["Avoir ton propre bateau", "Au bout du ponton, un petit bateau attend un vrai marin. Touche-le, ou demande « Le petit bateau » à Nérée. Il faut du bois, de la fibre, du minerai et des piécettes.", "ancre", "ponton"],
+	"en_mer": ["Naviguer 200 mètres", "Au bout du ponton, touche ton bateau, puis « Prendre la mer ». Il se dirige comme quand tu marches. Pour descendre, approche-toi d'un rivage et touche « Débarquer ».", "vent", "ponton"],
+	"deux_ilots": ["Découvrir deux îlots", "Cinq îlots se cachent autour de l'île. Sur la carte, une loupe montre chacun d'eux. Va jusque-là en bateau, et débarque.", "ile", "ilot"],
+	"peche_large": ["Pêcher un poisson du large", "Loin du bord, arrête ton bateau et touche « Pêcher ». D'autres poissons vivent là-bas, qui ne viennent jamais près de la plage.", "canne", "ponton"],
+	"tour_ile": ["Faire le tour de l'île", "Huit bouées à cloche flottent autour de l'île. Passe tout près de chacune, dans l'ordre que tu veux : elles jouent une petite gamme.", "chrono", "ponton"],
+	"vieux_phare": ["Rallumer le vieux phare", "Il est sur un îlot, au sud-est. Pour refaire sa lampe, il faut six verres polis : la mer en laisse sur sa grève, et dans les bouteilles qui flottent.", "ampoule", "phare"],
+
 	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 15, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "paquebot", "grand_port"],
 	"citadins": ["Faire connaissance avec trois citadins", "À Belle-Étoile, tout le monde a quelque chose à raconter. Approche-toi et parle-leur.", "parler", "grand_port"],
 	"achat_ville": ["Faire les boutiques en ville", "Meubles de tous les styles, haute couture, fleurs rares, instruments : achète quelque chose dans une boutique de Belle-Étoile.", "boutique", "grand_port"],
@@ -198,6 +205,7 @@ const CHAPITRES := [
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
+	["large", "Prendre le large", "ancre", ["cloche_bord", 1], ["bateau", "en_mer", "deux_ilots", "peche_large", "tour_ile", "vieux_phare"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 	["recre", "À la récré", "jeu", ["tapis_couleurs", 1], ["jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions"]],
 	["scene", "La Scène des Étoiles", "note", ["micro_scene", 1], ["concert", "deux_etoiles", "trois_instruments"]],
@@ -211,7 +219,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -425,6 +433,18 @@ static func ok(id: String) -> bool:
 			return EN_VILLE.any(func(b: String) -> bool: return _stat("achats_" + b) > 0)
 		"roue", "fete_ville", "invite_ville", "pierre_ciel", "grand_soleil", "grande_nuit":
 			return _stat(id) > 0
+		"bateau":
+			return Navigation.owned()
+		"en_mer":
+			return _stat("mer") >= 200
+		"deux_ilots":
+			return Navigation.found() >= 2
+		"peche_large":
+			return _stat("peche_large") > 0
+		"tour_ile":
+			return _stat("tours_mer") > 0
+		"vieux_phare":
+			return Navigation.lit()
 		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions":
 			return _stat("gagne_" + id.trim_prefix("jeu_")) > 0
 		"concert":

@@ -91,6 +91,14 @@ s("champilune_1", "Cueillette de minuit", "Cueillir 60 champilunes.", "champigno
 s("echo_1", "Question, réponse", "Apprendre 7 chansons de l'écho.", "note", "stat:chansons", 7, 500, "Voix de la grotte")
 s("fresque_1", "Une histoire en trois morceaux", "Compléter la fresque du vestibule.", "livre", "stat:fresques", 1, 800, "Gardien de la fresque")
 s("dragon_1", "Cent ans de sieste", "Faire éclore l'œuf de la grotte.", "coeur", "stat:dragonnets", 1, 800, "Ami des dragons")
+s("mer_1", "Larguez les amarres !", "Prendre la mer dans ton propre bateau.", "ancre", "stat:mer", 10, 400)
+s("mer_2", "Au long cours", "Naviguer dix kilomètres.", "vent", "stat:mer", 10000, 3000, "Capitaine au long cours")
+s("mer_ilots", "Cinq points sur la carte", "Poser le pied sur les cinq îlots.", "ile", "calc:ilots", 5, 2500, "Explorateur d'îlots")
+s("mer_phare", "Quelqu'un veille", "Rallumer le vieux phare.", "ampoule", "stat:phare", 1, 1500, "Gardien du phare")
+s("mer_large", "Ceux du large", "Remonter les huit poissons du large.", "poisson", "calc:large", 8, 3500, "Loup de mer")
+s("mer_tours", "La gamme complète", "Faire dix fois le tour de l'île en bateau.", "chrono", "stat:tours_mer", 10, 2000, "Ami des bouées")
+s("mer_bouteilles", "Courrier salé", "Repêcher quinze bouteilles à la mer.", "lettre", "stat:bouteilles", 15, 1500, "Facteur des vagues")
+s("mer_mamie", "Deux cents ans de sieste", "Écouter cinq confidences de Mamie Écaille.", "coeur", "stat:mamie", 5, 1200, "Petit de Mamie Écaille")
 s("recre_1", "Un, deux, trois… partez !", "Finir une partie au kiosque de la récré.", "jeu", "stat:recres", 1, 300)
 s("recre_2", "Introuvable", "Rester caché jusqu'au bout, cinq fois.", "oeil", "stat:gagne_cache", 5, 1500, "As de la cachette")
 s("recre_3", "Esprit d'équipe", "Gagner vingt parties à la récré.", "equipe", "stat:recres_gagnees", 20, 3000, "Capitaine de Belle-Étoile")
@@ -119,7 +127,7 @@ s("belle_nuit", "La plus belle nuit", "Réunir toute l'île sous l'arbre de lumi
 JOUR = [["champilunes", 2, 4, "Cueillir {n} champilunes", 13, "champilune"], ["cristaux", 3, 5, "Extraire {n} cristaux dans la grotte", 13, "quartz"], ["caresses", 1, 3, "Câliner {n} fois ton compagnon", 4, "patte"], ["oeufs", 2, 4, "Ramasser {n} œufs", 7, "oeuf"], ["picked", 8, 15, "Ramasser {n} trouvailles", 1, "main"], ["talks", 3, 5, "Discuter {n} fois", 1, "parler"], ["gifts", 1, 2, "Offrir {n} cadeau(x)", 1, "cadeau"], ["poses", 3, 6, "Poser {n} objets", 2, "meuble"],
         ["fabriques", 1, 3, "Fabriquer {n} objet(s)", 2, "marteau"], ["poissons", 2, 4, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 2, 3, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 3, 6, "Récolter {n} légumes", 5, "graine"],
         ["arrosages", 4, 8, "Arroser {n} plantes", 4, "arrosoir"], ["fossiles", 1, 2, "Déterrer {n} fossile(s)", 8, "fossile"], ["vendus", 5, 10, "Vendre {n} objets", 3, "vendre"], ["demandes", 1, 2, "Rendre {n} service(s)", 3, "quete"], ["danses", 1, 3, "Danser {n} fois", 1, "danse"],
-        ["bouchees", 2, 3, "Manger {n} fois", 2, "manger"], ["courses", 1, 2, "Finir {n} course(s) de rollers", 2, "roller"], ["ombres", 30, 60, "Faire éclater {n} ombres", 2, "eclat"], ["coton_ciel", 4, 8, "Récolter {n} cotons de nuage", 18, "coton_nuage"]]
+        ["bouchees", 2, 3, "Manger {n} fois", 2, "manger"], ["courses", 1, 2, "Finir {n} course(s) de rollers", 2, "roller"], ["ombres", 30, 60, "Faire éclater {n} ombres", 2, "eclat"], ["coton_ciel", 4, 8, "Récolter {n} cotons de nuage", 18, "coton_nuage"], ["mer", 200, 400, "Naviguer {n} mètres", 14, "ancre"], ["peche_large", 1, 2, "Pêcher {n} poisson(s) au large", 14, "canne"]]
 SEMAINE = [["picked", 50, 80, "Ramasser {n} trouvailles", 1, "main"], ["poissons", 12, 18, "Pêcher {n} poissons", 5, "poisson"], ["insectes", 8, 12, "Attraper {n} insectes", 6, "insecte"], ["recoltes", 18, 30, "Récolter {n} légumes", 5, "graine"],
            ["gifts", 5, 8, "Offrir {n} cadeaux", 1, "cadeau"], ["fabriques", 6, 12, "Fabriquer {n} objets", 2, "marteau"], ["poses", 15, 25, "Poser {n} objets", 2, "meuble"], ["songes_gagnes", 1500, 3000, "Gagner {n} piécettes", 2, "songe"], ["demandes", 4, 6, "Rendre {n} services", 3, "quete"]]
 

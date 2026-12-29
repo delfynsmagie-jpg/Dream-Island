@@ -182,6 +182,9 @@ func tick(delta: float) -> void:
 	_t += delta
 	if main.inside or Nuages.here():         # au bord d'un nuage, il n'y a que du vide
 		return
+	if water.afloat != main.player.floats():
+		water.afloat = main.player.floats()
+		clear()                              # d'autres poissons, là-bas
 	_spawn -= delta
 	if _spawn <= 0.0:
 		_spawn = 0.8
@@ -207,6 +210,13 @@ func _populate() -> void:
 			s.node.queue_free()
 			_shadows.remove_at(k)
 	if _shadows.size() >= SHADOWS or not Jeu.open("peche"):
+		return
+	if water.afloat and water.high_sea(p):
+		# au large, il y en a partout sous la coque
+		var at := p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(NEAR + 0.6, FAR - 4.0)
+		var who := pick(_rng, pool("large", Saison.of(), Clock.hour, Saison.weather()))
+		if who != "" and water.kind(at) == "large":
+			_add(who, "large", at)
 		return
 	var near := []
 	for kind: String in water.points:
@@ -265,7 +275,7 @@ func _swim(s: Dictionary, delta: float) -> void:
 		s.dir = s.dir.slerp(d.normalized(), 1.0 - exp(-delta * 4.5)) if absf(s.dir.angle_to(d)) < 3.0 else s.dir.rotated(0.2)
 		s.p += s.dir * minf(float(s.vite) * (3.2 if s.gone else 1.0) * delta, d.length())
 	var node: MeshInstance3D = s.node
-	node.position = Vector3(s.p.x, water.level(s.p) + (0.075 if s.kind == "mer" else 0.03), s.p.y)
+	node.position = Vector3(s.p.x, water.level(s.p) + (0.075 if s.kind in ["mer", "large"] else 0.03), s.p.y)
 	node.rotation.y = atan2(-s.dir.y, s.dir.x)
 	s.mat.set_shader_parameter("force", s.k)
 
@@ -284,6 +294,8 @@ func _water_ahead() -> bool:
 	if main.inside or main.player.swimming or not Jeu.has_tool("canne") or Jeu.right() < Protocole.Droit.RAMASSER:
 		return false
 	var p := main.player.pos2()
+	if main.player.floats():
+		return main.player.speed < 0.8 and _overboard(p)
 	var deck := main.walk.floor_at(p.x, p.y) > main.walk.data.height(p.x, p.y) + 0.1
 	var q := water.shore(p, main.player.dir, AU_BORD if deck else 2.2)
 	if q == Vector2.INF:
@@ -292,6 +304,18 @@ func _water_ahead() -> bool:
 	_place.pos = Vector3(at.x, main.player.global_position.y, at.y)
 	_place.data["eau"] = q
 	return true
+
+
+func _overboard(p: Vector2) -> bool:
+	## Du bateau presque arrêté, on pêche devant soi, par-dessus bord.
+	for a: float in [0.0, 0.5, -0.5, 1.1, -1.1]:
+		var d := main.player.dir.rotated(a)
+		var q := p + d * 4.0
+		if water.kind(q) != "" and water.depth(q) > 0.4 and water.open_sky(q):
+			_place.pos = Vector3(p.x + d.x, 0.35, p.y + d.y)
+			_place.data["eau"] = q
+			return true
+	return false
 
 
 func extras(i: Interactable) -> Array:
@@ -344,6 +368,7 @@ func cast(target: Vector2) -> void:
 			return
 	step = Etape.LANCE
 	spot = target
+	main.player.ride.busy = main.player.floats()      # à bord, on se lève pour lancer
 	fish = {}
 	_lure = {}
 	main.mode = Main.Mode.CINEMATIQUE
@@ -391,6 +416,9 @@ func _shot() -> void:
 	var mid := p.lerp(Vector3(spot.x, water.level(spot), spot.y), 0.55)
 	var at := mid + side * 4.2 - d * 2.1
 	at.y = maxf(p.y, 0.0) + 2.7
+	if main.player.floats():
+		at = mid + side * 5.6 - d * 2.3          # la coque tient dans l'image
+		at.y = 3.5
 	at.y = maxf(at.y, main.walk.height(at.x, at.z) + 0.9)
 	main.cam.set_shot(at, mid + Vector3(0, 0.25, 0), 40.0)
 	main.cam.stage([p, Vector3(spot.x, 0, spot.y)], [main.player])
@@ -599,6 +627,8 @@ func _catch() -> void:
 	var old := float(Jeu.state.collection.get(id, {}).get("max", 0.0))
 	var first := Jeu.discover(id, cm)
 	Jeu.stat("poissons")
+	if fish.get("kind", "") == "large":
+		Jeu.stat("peche_large")
 	Jeu.gain(3 + int(Db.items[id].rarete) * 4 + (10 if first else 0))
 	await main.celebrate(id, "%s cm" % _cm(cm), first, not first and cm > old)
 	Jeu.add_item(id, 1, true)
@@ -630,7 +660,8 @@ func _end(id: String) -> void:
 		ui = null
 	main.player.avatar.hold_tool("")
 	main.player.avatar.stop_action()
-	main.player.avatar.play_loop("idle", 0.25)
+	main.player.ride.busy = false
+	main.player.avatar.play_loop("idle" if not main.player.floats() else "sit", 0.25)
 	main.cam.clear_shot()
 	main._busy = false
 	main.refresh_action()

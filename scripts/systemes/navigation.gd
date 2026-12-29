@@ -14,6 +14,7 @@ const BOUTEILLES := 3                ## bouteilles à la mer, à chaque tour de 
 const VERRES := 6                    ## verres polis pour réparer la lampe du phare
 const PRIME := 80                    ## piécettes pour un tour complet, une fois par demi-heure
 const DECOUVERTE := 150
+const A_BORD := ["debarquer", "eau_peche", "ami"]          ## les seules actions qui répondent, une fois en mer
 const ESPECES := ["p_volant", "p_bonite", "p_calmar", "p_coryphene", "p_espadon", "p_marteau", "p_manta", "p_ruban"]
 ## ce que la mer dépose sur chaque îlot : objet -> poids
 const EPAVES := {
@@ -96,7 +97,7 @@ static func why_not() -> String:
 	for id: String in fiche().mat:
 		var left := int(fiche().mat[id]) - Jeu.total(id)
 		if left > 0:
-			return "Il manque %s" % Db.count_name(id, left)
+			return "Il manque %s" % Besoins.some(id, left)
 	var short := int(fiche().prix) - int(Jeu.state.songes)
 	return "Il manque %d piécettes" % short if short > 0 else ""
 
@@ -115,7 +116,7 @@ static func buy(color: int) -> String:
 	if no != "":
 		return no
 	for id: String in fiche().mat:
-		Jeu.take_total(id, int(fiche().mat[id]))
+		Jeu.use(id, int(fiche().mat[id]))
 	Jeu.spend(int(fiche().prix))
 	Vehicules.store().a[ID] = color
 	Jeu.exploit.emit("v", ID, color)
@@ -214,6 +215,8 @@ func _setup() -> void:
 
 
 func clear() -> void:
+	if main.inter.only == A_BORD:
+		main.inter.only = []             # on change d'île ou de partie sans être descendu du bateau
 	for i in _acts:
 		main.inter.remove(i)
 	_acts.clear()
@@ -465,6 +468,24 @@ func act(i: Interactable) -> bool:
 	return true
 
 
+func extras(i: Interactable) -> Array:
+	return [["carnet", "Carnet de bord", "carnet"]] if i == _boat_i and owned() else []
+
+
+func second(i: Interactable, k: String) -> bool:
+	if i != _boat_i or k != "carnet":
+		return false
+	main._open_panel(BateauPanel.new("carnet"))
+	return true
+
+
+static func toward(id: String) -> String:
+	## De quel côté de l'île se trouve cet îlot : « au sud-ouest ».
+	var c := Large.center(id)
+	var k := posmod(roundi(atan2(c.x, -c.y) / (TAU / 8.0)), 8)
+	return ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"][k]
+
+
 func _for_sale() -> void:
 	if not open():
 		main._narrate(["Un petit bateau tout neuf. Sur la pancarte : « À vendre. Voir Nérée, au port. »", "Et, dessous, en plus petit : « À un vrai marin. Niveau %d. »" % level()])
@@ -491,6 +512,7 @@ func board() -> void:
 	main.player.dir = Vector2(sin(yaw), cos(yaw))
 	main.player.rotation.y = yaw
 	main.player.mount(ID, Vehicules.color_of(ID))
+	main.inter.only = A_BORD
 	_moor()
 	Son.play("plouf", -9.0, 1.2)
 	main.fx.burst("eau", Vector3(at.x, 0.1, at.y), 12)
@@ -516,6 +538,7 @@ func land(q: Vector2) -> void:
 	store().ou = [] if home else [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(main.player.rotation.y, 0.01)]
 	main.player.face_toward(Vector3(q.x, 0, q.y))
 	main.player.dismount()
+	main.inter.only = []
 	_moor()
 	Son.play("saut", -6.0)
 	await main.player.hop(q, main.walk.height(q.x, q.y), 0.5, 0.46)
@@ -668,7 +691,7 @@ func _message() -> void:
 		Jeu.earn(coins)
 	else:
 		Jeu.add_item(gift[0], gift[1], true)
-	main.news.push("Une bouteille à la mer", Db.icon("verre_poli"), [[null, MESSAGES[n % MESSAGES.size()]], [Style.icon("songe"), Besoins.coins(coins)] if gift.is_empty() else [Db.icon(gift[0]), Db.count_name(gift[0], gift[1])]], Style.CIEL)
+	main.news.push("Une bouteille à la mer", Db.icon("verre_poli"), [[null, MESSAGES[n % MESSAGES.size()]], [Style.icon("songe"), Besoins.coins(coins)] if gift.is_empty() else [Db.icon(gift[0]), Besoins.some(gift[0], gift[1])]], Style.CIEL)
 
 
 # --- sur les îlots ---------------------------------------------------------------------------------------------------------------------
@@ -719,7 +742,7 @@ func _pick(i: Interactable) -> void:
 	if not _may_take():
 		return
 	var id: String = i.data.objet
-	if not Jeu.has_room(id):
+	if not Jeu.can_add(id):
 		Son.play("refus", -6.0)
 		main.hud.toast("Ton sac est plein", Style.icon("sac"))
 		return
@@ -893,9 +916,9 @@ func _chest(i: Interactable) -> void:
 	Jeu.earn(coins)
 	var gift: Array = [["perle_mer", 2], ["minerai", 4], ["cristal", 1], ["coquillage_nacre", 3], ["corail", 4]][randi() % 5]
 	Jeu.add_item(gift[0], gift[1], true)
-	Jeu.stat("coffres")
+	Jeu.stat("coffres_mer")
 	Jeu.gain(15)
-	var l := [[Style.icon("songe"), Besoins.coins(coins)], [Db.icon(gift[0]), Db.count_name(gift[0], gift[1])]]
+	var l := [[Style.icon("songe"), Besoins.coins(coins)], [Db.icon(gift[0]), Besoins.some(gift[0], gift[1])]]
 	if first:
 		Jeu.add_stock("maquette_bateau", 1)
 		l.append([Db.icon("maquette_bateau"), "La Belle-Aurore, en tout petit"])
@@ -907,7 +930,7 @@ func _puffins() -> void:
 	if int(store().nourris) == Clock.tour:
 		main._narrate([["Ils digèrent. L'un d'eux s'est endormi debout.", "Ils discutent entre eux. Tu crois reconnaître ton prénom.", "Ils te saluent d'un hochement de bec. C'est rare."][randi() % 3]])
 		return
-	var l := Jeu.state.bag.map(func(b: Array) -> String: return b[0]).filter(func(id: String) -> bool: return Db.items.has(id) and Db.items[id].type == "poisson")
+	var l: Array = Jeu.state.bag.map(func(b: Array) -> String: return b[0]).filter(func(id: String) -> bool: return Db.items.has(id) and Db.items[id].type == "poisson")
 	if l.is_empty():
 		main._narrate(["Cinq macareux. Ils regardent ton sac, puis toi, puis ton sac.", "Un poisson leur ferait plaisir. N'importe lequel : ils ne sont difficiles qu'en public."])
 		return
@@ -939,6 +962,30 @@ func dialogue(n: String) -> bool:
 		return false
 	main.dialogue_panel(BateauPanel.new(), "Il attend au bout du ponton. Et il a hâte, ça se voit à sa façon de flotter !" if owned() else "Je l'ai construit moi-même. Deux fois : la première, il est parti sans moi !")
 	return true
+
+
+func known() -> bool:
+	## A-t-on une raison de regarder la carte marine ?
+	return main.data.id() == "" and (open() or owned() or aboard() or islet() != "")
+
+
+func spot_of(what: String) -> Vector2:
+	## Où mène la flèche des quêtes : le bateau, le phare, ou l'îlot inconnu le plus proche.
+	if main.data == null or main.data.id() != "":
+		return Vector2.INF
+	match what:
+		"phare":
+			var d: Array = Large.plan().ilots.phare.porte
+			return Large.center("phare") + Vector2(d[0], d[1])
+		"ilot":
+			var best := Vector2.INF
+			for id: String in Large.plan().ilots:
+				var c := Large.center(id)
+				if int(Jeu.state.stats.get("ilot_" + id, 0)) == 0 and (best == Vector2.INF or main.player.pos2().distance_to(c) < main.player.pos2().distance_to(best)):
+					best = c
+			if aboard() or best == Vector2.INF:
+				return best
+	return Vector2.INF if aboard() else where()[0]
 
 
 func on_map() -> Array:

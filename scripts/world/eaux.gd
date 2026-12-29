@@ -2,11 +2,14 @@ class_name Eaux
 extends RefCounted
 ## Eaux de l'île : mer, rivière, lac (bassin de la cascade) et étang (source du plateau). Sorte et niveau en tout point.
 
-const NOMS := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang"}
+const NOMS := {"mer": "la mer", "riviere": "la rivière", "lac": "le lac", "etang": "l'étang", "large": "le large"}
+
+const LARGE := -2.3                  ## profondeur à partir de laquelle ce n'est plus le bord de mer
 
 var data: IslandData
 var points := {"mer": [], "riviere": [], "lac": [], "etang": []}      ## endroits assez profonds pour un poisson
 var cover := Callable()              ## y a-t-il un plancher, un pont ou un bateau au-dessus de ce point d'eau ?
+var afloat := false                  ## on regarde la mer depuis son bateau : loin du bord, c'est le large, et d'autres poissons
 
 var _spring := Vector2(-3.8, -32.2)
 var _pools: Array = []               ## îles rêvées : [centre, rayon, sorte]
@@ -47,7 +50,7 @@ func kind(p: Vector2) -> String:
 		for q: Array in _pools:
 			if p.distance_to(q[0]) < q[1]:
 				return q[2]                  # un lagon communique avec la mer
-		return "mer"
+		return "large" if afloat and high_sea(p) else "mer"
 	if data.id() != "":
 		for q: Array in _pools:
 			if p.distance_to(q[0]) < q[1]:
@@ -58,6 +61,14 @@ func kind(p: Vector2) -> String:
 	if w < 2.0 and p.distance_to(Vector2(data.layout.bassin[0], data.layout.bassin[1])) < 6.4:
 		return "lac"
 	return "riviere" if data.current(p.x, p.y).length() > 0.09 else "etang"
+
+
+func high_sea(p: Vector2) -> bool:
+	## Loin de tout rivage : là où le fond descend, et au-delà de la carte.
+	if data.id() != "":
+		return false
+	var half := data.size * 0.5 - 1.0
+	return absf(p.x) > half or absf(p.y) > half or data.height(p.x, p.y) < LARGE
 
 
 func level(p: Vector2) -> float:

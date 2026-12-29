@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit"]
+	"ventre", "panneau", "patins", "minuit", "mer"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -19,6 +19,7 @@ const GROUPS := {
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
+	"mer": ["direct", "mer"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
@@ -6483,3 +6484,318 @@ func e_belle_nuit() -> void:
 	await shot("nuage_chevauche")
 	main.wheels.step_off()
 	await check("et l'on en descend", not main.wheels.riding())
+
+
+# --- le petit bateau ---------------------------------------------------------------------------------------------------------
+
+func sail_to(p: Vector2, r := 2.5, timeout := 70.0) -> bool:
+	## Tient la barre comme un joueur : le joystick vise l'endroit voulu, d'où que regarde la caméra.
+	var t := 0.0
+	while t < timeout and main.player.pos2().distance_to(p) > r and main.player.floats():
+		var d := (p - main.player.pos2()).normalized()
+		var f := main.cam.forward2()
+		main.hud.stick = Vector2(d.dot(Vector2(-f.y, f.x)), -d.dot(f))
+		await get_tree().process_frame
+		t += minf(get_process_delta_time(), 0.1)
+	main.hud.stick = Vector2.ZERO
+	return main.player.pos2().distance_to(p) <= r + 0.6
+
+
+func _float_at(p: Vector2, face: Vector2) -> void:
+	## Porte le bateau ailleurs en mer, sans faire tout le trajet.
+	main.player.global_position = Vector3(p.x, 0.0, p.y)
+	main.player.dir = face.normalized()
+	main.player.rotation.y = atan2(main.player.dir.x, main.player.dir.y)
+	main.player._roll = 0.0
+	main.cam.snap()
+	await pause(0.4)
+
+
+func _go_ashore(id: String) -> bool:
+	## Arrive au large d'un îlot, s'en approche à la barre, s'arrête et débarque.
+	var c := Large.center(id)
+	var S := main.sea
+	var out: Array = S._berth(id)
+	var from := Vector2(out[0], out[1])
+	await _float_at(c + (from - c).normalized() * (from.distance_to(c) + 6.0), c - from)
+	await sail_to(from, 0.8, 25.0)
+	var ok_ := await wait(func(): return S._land.enabled and main.current == S._land, 6.0)
+	if not ok_:
+		# l'endroit de mouillage est un peu loin de la grève : on s'approche encore, doucement
+		await sail_to(c, from.distance_to(c) - 2.0, 6.0)
+		ok_ = await wait(func(): return S._land.enabled and main.current == S._land, 6.0)
+	if not ok_:
+		return false
+	await act()
+	return await wait(func(): return playing() and not main.player.floats() and S.islet() == id, 12.0)
+
+
+func _back_aboard() -> bool:
+	var S := main.sea
+	var b := Vector2(S._boat.position.x, S._boat.position.z)
+	var at := Vector2.INF
+	for r: float in [1.6, 2.2, 2.8, 3.4, 4.0]:
+		for k in 24:
+			var q := b + Vector2.from_angle(k * TAU / 24.0) * r
+			if at == Vector2.INF and not main.walk.blocked(q, 0.22) and main.walk.height(q.x, q.y) > 0.05:
+				at = q
+	main.player.teleport(at, (b - at).normalized())
+	if not await wait(func(): return main.current == S._boat_i, 4.0):
+		return false
+	await act()
+	return await wait(func(): return main.player.floats() and playing(), 10.0)
+
+
+func e_mer() -> void:
+	## Le petit bateau : l'acheter, prendre la barre, pêcher au large, sonner les huit bouées, visiter les cinq îlots, rentrer.
+	await wait(playing, 8.0)
+	var S := main.sea
+	var P := Large.plan()
+	Jeu.state.eclats = Jeu.threshold(13) + 5
+	Jeu.state.songes = 500
+	Jeu.set_flag("rencontre_neree")
+	Settings.set_v("easy", false)
+	Clock.hour = 10.0
+	main.day.apply(10.0)
+	var pier := Vector2(main.places.pier.x, main.places.pier.y)
+	await check("il attend au bout du ponton, avec sa pancarte", is_instance_valid(S._boat) and is_instance_valid(S._sign) and S._boat_i.enabled)
+	main.player.teleport(pier + Vector2(-0.2, 8.0), Vector2(-0.5, 1))
+	main.cam.yaw = 0.5
+	main.cam.snap()
+	await pause(0.8)
+	await check("on peut le regarder de pres", await wait(func(): return main.current != null and main.current.kind in ["bateau", "eau_peche", "assise"], 4.0))
+	await shot("mer_ponton")
+	main._act(S._boat_i)
+	await check("trop tot : Neree le garde", await wait(func(): return main.box.is_open(), 5.0))
+	await talk_through([], 4)
+	Jeu.state.eclats = Jeu.threshold(14) + 5
+	await wait(playing, 8.0)
+	main._act(S._boat_i)
+	await check("au niveau 14, on peut l'acheter", await wait(func(): return main.panel is BateauPanel, 5.0))
+	await pause(0.5)
+	await shot("mer_prix")
+	await check("sans de quoi payer, on dit ce qu'il manque", Navigation.why_not().begins_with("Il manque"))
+	for id: String in Navigation.fiche().mat:
+		Jeu.add_item(id, int(Navigation.fiche().mat[id]), true)
+	Jeu.state.songes = int(Navigation.fiche().prix) + 700
+	main.panel.choose("1")
+	await pause(0.3)
+	await press_text("Acheter")
+	await check("il est a nous, et tout est paye", Navigation.owned() and int(Jeu.state.songes) == 700 and Jeu.total("minerai") == 0 and Vehicules.color_of("bateau") == 1)
+	await pause(0.4)
+	await shot("mer_achete")
+	main.panel.show_tab("carnet")
+	await pause(0.4)
+	await shot("mer_carnet_vide")
+	await check("le carnet montre cinq ilots et huit poissons a trouver", main.panel.entries("carnet").size() == 13)
+	main.panel.close()
+	await wait(playing, 5.0)
+	# prendre la mer
+	main.player.teleport(pier + Vector2(-0.2, 9.2), Vector2(-1, 0.3))
+	await check("« Prendre la mer »", await wait(func(): return main.current == S._boat_i and S._boat_i.label == "Prendre la mer", 5.0))
+	await act()
+	await check("a bord", await wait(func(): return main.player.floats() and playing(), 8.0))
+	await pause(1.2)
+	await shot("mer_a_bord")
+	await check("le bouton du velo laisse la place", not main.hud._ride.visible)
+	var buoy: Array = P.bouees[0]
+	var clear_ := await sail_to(Vector2(buoy[0], buoy[1]), 3.0, 40.0)
+	await check("on file jusqu'a la premiere bouee, et elle sonne", clear_ and S._rung.has(0))
+	await shot("mer_bouee")
+	await check("le chemin en mer est compte (%d m)" % int(Jeu.state.stats.get("mer", 0)), int(Jeu.state.stats.get("mer", 0)) >= 10)
+	# on ne monte pas sur la plage : la coque glisse le long du bord
+	await _float_at(Vector2(18.0, 50.0), Vector2(0, -1))
+	await drive(Vector2(0, -1), 0.1)
+	await sail_to(Vector2(18.0, 20.0), 1.0, 9.0)
+	await check("la plage arrete le bateau, sans l'echouer (%.1f)" % main.player.pos2().y, Navigation.deep(main.walk, main.player.pos2(), 0.6) and main.player.pos2().y > 34.0)
+	# la mer a une fin
+	await _float_at(Vector2(98.0, 10.0), Vector2(1, 0))
+	await sail_to(Vector2(130.0, 10.0), 1.0, 6.0)
+	await check("au-dela, c'est l'ocean : on ne s'y perd pas (%.0f)" % main.player.pos2().x, main.player.pos2().x <= float(P.large.x) + 0.1)
+	# pêcher au large
+	await _float_at(Vector2(72.0, 40.0), Vector2(1, 0.4))
+	main.cam.yaw = 0.7
+	main.cam.snap()
+	await check("arrete au large : « Pecher »", await wait(func(): return main.current != null and main.current.kind == "eau_peche", 5.0) and Navigation.offshore(main.walk, main.player.pos2()))
+	await wait(func(): return main.fishing._shadows.any(func(s: Dictionary) -> bool: return s.kind == "large"), 6.0)
+	await check("d'autres ombres nagent ici", main.fishing._shadows.any(func(s: Dictionary) -> bool: return s.kind == "large" and "large" in Db.items[s.id].eaux))
+	main.fishing.lucky = "p_manta"
+	await act()
+	await check("la ligne est a l'eau", await wait(func(): return main.fishing.step == Peche.Etape.ATTENTE, 6.0))
+	await pause(0.8)
+	await shot("mer_peche")
+	await check("ca mord", await wait(func(): return main.fishing.step == Peche.Etape.TOUCHE, 25.0))
+	var mid := get_viewport().get_visible_rect().size * 0.5
+	touch(mid, true)
+	var down := [true]
+	await wait(func():
+		if main.fishing.step != Peche.Etape.REMONTE:
+			return true
+		var want: bool = main.fishing.tension < (0.40 if not down[0] else 0.72)
+		if want != down[0]:
+			down[0] = want
+			touch(mid, want)
+		return false, 60.0)
+	touch(mid, false)
+	await pause(1.0)
+	await shot("mer_prise")
+	await wait(playing, 12.0)
+	main.fishing.lucky = ""
+	await check("une raie manta, comptee comme poisson du large", Jeu.count("p_manta") == 1 and int(Jeu.state.stats.get("peche_large", 0)) == 1 and Navigation.species() == 1)
+	await check("et l'on s'est rassis", not main.player.ride.busy and main.player.floats())
+	# le tour de l'île
+	for k in range(1, P.bouees.size()):
+		var q := Vector2(P.bouees[k][0], P.bouees[k][1])
+		await _float_at(q + Vector2(0, 7.5), Vector2(0, -1))
+		await sail_to(q, 4.5, 12.0)
+		await wait(func(): return S._rung.has(k) or S._rung.is_empty(), 2.0)
+		if k == 3:
+			S._run += 61.0
+	await check("huit cloches : le tour est fait", int(Jeu.state.stats.get("tours_mer", 0)) == 1 and float(Navigation.store().record) > 60.0)
+	await wait(func(): return main.news.busy(), 6.0)
+	await pause(0.4)
+	await shot("mer_tour")
+	# une bouteille
+	await check("trois bouteilles flottent", S._bottles.size() == Navigation.BOUTEILLES)
+	var bk: int = S._bottles.keys()[0]
+	var bp: Vector2 = S._bottles[bk]
+	var side := Vector2.ZERO
+	for k in 8:
+		var d := Vector2.from_angle(k * TAU / 8.0)
+		if side == Vector2.ZERO and Navigation.deep(main.walk, bp + d * 6.0, 1.2) and Navigation.deep(main.walk, bp + d * 3.0, 1.2):
+			side = d
+	await _float_at(bp + side * 6.0, -side)
+	await shot("mer_bouteille")
+	await sail_to(bp, 1.2, 10.0)
+	await check("repechee, et son message lu", int(Jeu.state.stats.get("bouteilles", 0)) == 1 and not S._bottles.has(bk))
+	main.sea.decor.dolphins(main.player.pos2(), main.player.dir)
+	await check("des dauphins", await wait(func(): return S.decor._dolphins.any(func(s: Dictionary) -> bool: return s.up), 6.0))
+	await pause(0.45)
+	await shot("mer_dauphins")
+	# en mer, la partie s'enregistre au ponton
+	main.save()
+	await check("enregistre en mer : on reprendra au ponton", Vector2(Jeu.state.pos[0], Jeu.state.pos[1]).distance_to(S.shore_pos()) < 0.1)
+	# les palmiers
+	await check("on accoste chez les palmiers", await _go_ashore("palmiers"))
+	await pause(0.8)
+	await shot("mer_palmiers")
+	await check("l'ilot est ecrit dans le carnet", int(Jeu.state.stats.get("ilot_palmiers", 0)) == 1 and Navigation.found() == 1 and Navigation.store().ou.size() == 3)
+	var palm := _any_kind("cocotier")
+	var nuts := _nuts()
+	await _stand_at(palm, 1.0)
+	main._act(palm)
+	await check("un palmier secoue : deux noix tombent", await wait(func(): return _nuts() == nuts + 2, 6.0))
+	var shell := _any_kind("greve")
+	var what: String = shell.data.objet
+	var had := Jeu.count(what)
+	main._act(shell)
+	await check("un tresor de greve dans le sac (%s)" % what, await wait(func(): return Jeu.count(what) == had + 1, 5.0))
+	await check("on remonte a bord", await _back_aboard())
+	# le phare
+	await check("on accoste au phare", await _go_ashore("phare"))
+	await wait(playing, 6.0)
+	var door := _any_kind("phare")
+	await _stand_at(door, 1.2)
+	main._act(door)
+	await check("il manque du verre poli", await wait(func(): return main.box.is_open(), 5.0))
+	await talk_through([], 5)
+	Jeu.add_item("verre_poli", Navigation.VERRES, true)
+	Clock.hour = 21.4
+	main.day.apply(21.4)
+	await wait(playing, 6.0)
+	main._act(door)
+	await talk_through(["Réparer la lampe"], 4)
+	await check("la lampe se rallume", await wait(func(): return Navigation.lit(), 10.0))
+	await pause(1.6)
+	await shot("mer_phare")
+	await wait(playing, 15.0)
+	await check("la veilleuse rejoint la reserve", Jeu.in_stock("veilleuse_phare") == 1 and Jeu.count("verre_poli") == 0)
+	await wait(func(): return not main.news.busy(), 12.0)
+	main._act(door)
+	await talk_through(["Monter"], 3)
+	await check("tout en haut", await wait(func(): return not main.player.visible, 6.0))
+	await pause(1.8)
+	await shot("mer_la_haut")
+	await wait(playing, 40.0)
+	await check("redescendu", main.player.visible)
+	Clock.hour = 10.5
+	main.day.apply(10.5)
+	await check("on remonte a bord, au phare", await _back_aboard())
+	# Mamie Écaille
+	await check("on accoste sur un ilot qui respire", await _go_ashore("tortue"))
+	await wait(playing, 6.0)
+	await wait(func(): return not main.news.busy(), 12.0)
+	var head := _any_kind("mamie")
+	await _stand_at(head, 1.0)
+	main._act(head)
+	await wait(func(): return main.box.is_open(), 6.0)
+	await pause(1.2)
+	await shot("mer_mamie")
+	await talk_through([], 8)
+	await check("elle nous a parle, et offert un tabouret", await wait(func(): return int(Jeu.state.stats.get("mamie", 0)) == 1, 5.0) and Jeu.in_stock("tabouret_tortue") == 1)
+	await wait(playing, 6.0)
+	await check("on remonte a bord, pres de Mamie", await _back_aboard())
+	# l'épave
+	await check("on accoste a l'epave", await _go_ashore("epave"))
+	await wait(playing, 6.0)
+	await wait(func(): return not main.news.busy(), 12.0)
+	var chest := _any_kind("coffre_epave")
+	await _stand_at(chest, 1.1)
+	await shot("mer_epave")
+	var purse := int(Jeu.state.songes)
+	main._act(chest)
+	await check("le coffre s'ouvre une fois par jour", await wait(func(): return int(Jeu.state.songes) > purse, 5.0) and int(Navigation.store().coffre) == Clock.today() and Jeu.in_stock("maquette_bateau") == 1)
+	await wait(func(): return not main.news.busy(), 12.0)
+	await wait(playing, 6.0)
+	main._act(chest)
+	await check("vide jusqu'a demain", await wait(func(): return main.box.is_open(), 5.0))
+	await talk_through([], 4)
+	await wait(playing, 6.0)
+	await check("on remonte a bord, a l'epave", await _back_aboard())
+	# les macareux
+	await check("on accoste chez les macareux", await _go_ashore("macareux"))
+	await wait(playing, 6.0)
+	await wait(func(): return not main.news.busy(), 12.0)
+	await pause(0.5)
+	await shot("mer_macareux")
+	Jeu.add_item("p_sardine", 1, true)
+	var birds := _any_kind("macareux")
+	main._act(birds)
+	await talk_through(["Bon appétit"], 3)
+	await check("un poisson contre trois plumes", await wait(func(): return Jeu.count("plume_macareux") >= 3, 6.0) and Jeu.count("p_sardine") == 0)
+	await check("cinq ilots sur cinq", Navigation.found() == 5)
+	await wait(playing, 6.0)
+	# la carte marine et le carnet
+	main._open_map()
+	await wait(func(): return main.panel is CartePanel, 5.0)
+	await pause(0.6)
+	await check("la carte marine s'ouvre toute seule en mer", main.panel.marine and main.panel.sea.size() >= 6)
+	await shot("mer_carte")
+	await press_text("L'île")
+	await pause(0.4)
+	await check("et l'on revient a l'ile", not main.panel.marine)
+	await shot("mer_carte_ile")
+	main.panel.close()
+	await wait(playing, 6.0)
+	main._open_panel(BateauPanel.new("carnet"))
+	await pause(0.7)
+	await shot("mer_carnet")
+	main.panel.close()
+	await wait(playing, 6.0)
+	# retour au ponton
+	await check("on repart", await _back_aboard())
+	await _float_at(pier + Vector2(-5.5, 15.0), Vector2(0.4, -1))
+	await sail_to(pier + Vector2(-2.6, 10.4), 0.9, 15.0)
+	await check("« Amarrer au ponton »", await wait(func(): return S._land.enabled and S._land.label == "Amarrer au ponton", 6.0))
+	await act()
+	await check("de retour sur les planches", await wait(func(): return playing() and not main.player.floats() and main.player.pos2().distance_to(S.shore_pos()) < 6.0, 10.0))
+	await check("le bateau est a sa place", Navigation.store().ou.is_empty() and is_instance_valid(S._boat) and not is_instance_valid(S._sign))
+	await pause(0.6)
+	await shot("mer_retour")
+	await check("le chapitre avance", Guide.store().has("bateau") and Guide.store().has("tour_ile") and Guide.store().has("vieux_phare"))
+	await check("toutes les autres actions repondent de nouveau", main.inter.only.is_empty())
+
+
+func _nuts() -> int:
+	## Noix de coco par terre, autour du joueur.
+	return main.inter._cells.values().reduce(func(n: int, c: Array) -> int: return n + c.filter(func(i: Interactable) -> bool: return i.enabled and i.kind == "objet" and String(i.data.get("id", "")) == "noix_coco" and Vector2(i.pos.x, i.pos.z).distance_to(main.player.pos2()) < 12.0).size(), 0)

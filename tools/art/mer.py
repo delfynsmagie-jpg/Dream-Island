@@ -85,7 +85,7 @@ LONG, LARGE = 1.42, 0.66                # demi-longueur, demi-largeur
 
 def coque():
     """Un canot tout rond, l'avant releve. Origine : le milieu, a la ligne de flottaison ; l'avant vers +z."""
-    n, k = 25, 11; ms = []
+    n, k = 25, 21; ms = []
     def larg(t): return LARGE * np.sqrt(max(1 - abs((t + 0.06) / 1.06) ** (2.3 if t > 0 else 4.2), 0.0)) * (1 if t > 0 else 0.98) + 0.008
     def haut(t): return 0.235 + 0.20 * max(t, 0) ** 2.2 + 0.035 * max(-t, 0) ** 2
     def bas(t): return -0.245 + 0.30 * max(t, 0) ** 3.2 + 0.03 * max(-t, 0) ** 3
@@ -102,8 +102,9 @@ def coque():
         if dedans: m.c[:, :3] = H("#F3DDB4"); ms.append(z2(m))
         else:
             # la coque se partage : couleur, bande claire, puis un lisere
-            for lo, hi, zone in ((-9, 0.02, 1), (0.02, 0.115, 2), (0.115, 9, 1)):
-                fy = (y - (bord - 0.235))[m.f].mean(1); sel = (fy >= lo) & (fy < hi)
+            rang_ = np.abs((m.f % k) / (k - 1) * 2 - 1).mean(1)                              # de la quille (0) au plat-bord (1), rang par rang
+            for lo, hi, zone in ((-1, 0.70, 1), (0.70, 0.90, 2), (0.90, 9, 1)):
+                sel = (rang_ >= lo) & (rang_ < hi)
                 if sel.any(): u, inv = np.unique(m.f[sel], return_inverse=True); p = Mesh(m.v[u], inv.reshape(-1, 3), m.n[u]); p.c[:, :3] = 1.0; ms.append(z2(p, zone))
         if not dedans:                                                                # le tableau arriere ferme la coque
             R_ = rang(-1.0); c = (0, -0.02, -LONG); V = [c] + R_ + [(x, y_, -LONG + 0.055) for x, y_, _ in R_] + [(0, -0.02, -LONG + 0.055)]; f = []
