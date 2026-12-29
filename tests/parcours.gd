@@ -5162,6 +5162,8 @@ func e_ville() -> void:
 func _kiosk(g: String, hard := "Facile") -> PartieRecre:
 	## Au kiosque : on ouvre la fenêtre, on choisit le jeu et la difficulté avec de vraies touches, et l'on attend le départ.
 	await wait(playing, 8.0)
+	main.bugs.clear()                      # un insecte posé là passerait devant : « Jouer » irait sur le petit bouton d'à côté
+	main.bugs._spawn = 1e6
 	main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
 	await pause(0.4)
 	await act()
@@ -5259,9 +5261,10 @@ func e_recre() -> void:
 		await check("et il nous attrape", await wait(func(): return c.caught, 12.0))
 		await check("le resultat s'affiche", await wait(func(): return main.panel is ConcertPanel, 12.0))
 		await _recess_end(true)
-		await wait(func(): return main.recess.step == "jeu" and main.recess.game is CacheCache and main.recess.game != c, 14.0)
+		c = null
+		await wait(func(): return main.recess.step == "jeu" and main.recess.game is CacheCache, 14.0)
 		var d := main.recess.game as CacheCache
-		if await check("« Encore » relance une partie", d != null and d != c and not d.caught):
+		if await check("« Encore » relance une partie", d != null and not d.caught):
 			d.limit = 9.0
 			free = range(d.spots.size()).filter(func(n: int) -> bool: return not d.hiders().any(func(o: Copain) -> bool: return int(o.job.n) == n))
 			free.sort_custom(func(a: int, b: int) -> bool: return d.spots[a].p.distance_to(d.seeker.at) > d.spots[b].p.distance_to(d.seeker.at))
@@ -5314,11 +5317,19 @@ func e_recre() -> void:
 		await shot("recre_fanion_pris")
 		main.player.teleport(Vector2(main.walk.nearest_free(JeuEquipe.CAMPS[0] + Vector2(0.8, 0.4))))
 		await check("rapporte au camp, il donne un point", await wait(func(): return f.points[0] >= 1, 3.0) and f.carried == 1 and f.flags[1].by == "")
-		# se faire toucher chez eux
+		# leur cercle est un abri tant que l'on n'a pas pris le fanion
 		f._safe[str(main.recess.me())] = 0.0
 		var foe: Copain = f.pals.filter(func(o: Copain) -> bool: return o.team == 1)[0]
-		await wait(func(): return Fanions.ground(foe.at) == 1 and foe.frozen <= 0.0, 10.0)
-		main.player.teleport(foe.at + Vector2(0.3, 0.0))
+		var nook: Vector2 = JeuEquipe.CAMPS[1] + Vector2(-1.25, 0.5)
+		main.player.teleport(nook)
+		for q in 12:
+			foe.at = nook + Vector2(-0.75, 0.1)
+			await pause(0.08)
+		await check("dans leur cercle, on est a l'abri", main.player.pos2().distance_to(nook) < 0.4 and f.flags[1].by == "")
+		await shot("recre_abri")
+		# se faire toucher chez eux
+		await wait(func(): return Fanions.ground(foe.at) == 1 and foe.frozen <= 0.0 and not Fanions.sheltered(foe.at, 1), 10.0)
+		main.player.teleport(foe.at + (foe.at - (JeuEquipe.CAMPS[1] as Vector2)).normalized() * 0.35)
 		await check("touche chez eux : on repart du camp", await wait(func(): return main.player.pos2().distance_to(f.my_start()[0]) < 1.2, 3.0))
 		await check("et l'on peut vite rejouer", await wait(func(): return not main.player.locked, 3.0))
 		f.limit = f.t + 12.0
