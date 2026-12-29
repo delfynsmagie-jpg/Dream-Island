@@ -11,7 +11,7 @@ var _t := 0.0
 
 
 func _init(m: Main, which := "") -> void:
-	super("Événements", Vector2(1330, 684))
+	super("Les jeux de Belle-Étoile" if Jeu.in_town() else "Événements", Vector2(1330, 684))
 	main_ = m
 	side_w = 500.0
 	sel = which
@@ -22,7 +22,7 @@ func _init(m: Main, which := "") -> void:
 
 func _read() -> void:
 	_all.clear()
-	for e: Dictionary in main_.board.list():
+	for e: Dictionary in (main_.board.here() if Jeu.in_town() else main_.board.list()):
 		_all[e.id] = e
 
 
@@ -44,7 +44,13 @@ func sheet(id: String) -> Dictionary:
 	var l := [[Style.icon("chrono"), x.s[0], true, Style.MENTHE if x.s[1] else Style.CORAIL]]
 	l.append_array(x.lignes)
 	var b := []
-	if x.lieu != Vector2.INF and Jeu.own() and not main_.inside:
+	var o := main_.recess.offer() if Jeu.in_town() and id in ["cherche", "couleurs", "fanions"] and Recre.open_to_me() else {}
+	if not o.is_empty() and ("cherche" if o.g == "cache" else String(o.g)) == id:
+		l.push_front([Style.icon("amis"), "%s attend des joueurs" % main_.recess._name(o.id), true, Style.MENTHE])
+		b.append(["Rejoindre", Style.MENTHE, "amis", func() -> void:
+			close()
+			main_.recess.join_soon(), true])
+	if x.lieu != Vector2.INF and (Jeu.own() or Jeu.in_town()) and not main_.inside:
 		b.append(["Voir sur la carte", Style.CIEL, "carte", func() -> void:
 			close()
 			show_place.emit.call_deferred(x.lieu, x.nom, x.repere), true])

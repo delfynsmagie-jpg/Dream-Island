@@ -55,5 +55,5 @@ static func lines(id: String) -> Array:
 	if not c.is_empty() and it.type in ["poisson", "insecte", "fossile"]:
 		if c.has("max") and it.type == "poisson":
 			out.append([Style.icon("coupe"), "Ton record : %s cm" % str(c.max).replace(".", ",")])
-		out.append([Style.icon("main"), "%d trouvé%s, le premier au jour %d" % [int(c.n), "s" if int(c.n) > 1 else "", int(c.j)]])
+		out.append([Style.icon("main"), "%d trouvé%s, le premier %s" % [int(c.n), "s" if int(c.n) > 1 else "", Saison.when(int(c.j))]])
 	return out

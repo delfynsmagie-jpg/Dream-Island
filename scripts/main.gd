@@ -634,6 +634,8 @@ func _show_title() -> void:
 	t.showcase.connect(_visit_showcase)
 	layer.add_child(t)
 	panel = t
+	if _then == "" and NeufPanel.due():
+		t.tell_news()
 	if _then != "":
 		# le personnage vient d'être créé pour rejoindre un ami : on reprend là où l'on en était
 		var page := _then
@@ -2204,7 +2206,10 @@ func _open_map(mark := []) -> void:
 			var o: Dictionary = Jeu.monde.batiments[id]
 			if not String(o.b).begins_with("imm_"):
 				p.places.append([Db.batiments[o.b].nom, Vector2(o.x, o.z), Db.batiments[o.b].get("icone", "maison")])
+		p.places.push_front(["La récré : cache-cache et jeux", Recre.KIOSQUE, "jeu"])
+		p.places.append(["La tournée du courrier", Metiers.CHARIOT, "lettre"])
 		p.places.append(["Le paquebot", Vector2(0.0, 47.5), "paquebot"])
+		p.mark = mark
 		p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 		p.player_dir = player.dir
 		p.friends = share.on_map() + folk.on_map()

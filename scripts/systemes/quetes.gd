@@ -404,6 +404,8 @@ static func place(id: String, main: Main) -> Vector2:
 			return main.batiments.threshold(k)
 		"pas":
 			var where: String = Guide.PAS[k][3]
+			if main.data.town() and where == "grand_port":
+				return _in_town(k, main)
 			match where:
 				"":
 					return Vector2.INF
@@ -436,6 +438,22 @@ static func place(id: String, main: Main) -> Vector2:
 				var l := Guide.farms(where.trim_prefix("ferme:"))
 				return Vector2(l[0].x, l[0].z) if not l.is_empty() else Vector2.INF
 			return main.batiments.threshold(where)
+	return Vector2.INF
+
+
+static func _in_town(step: String, main: Main) -> Vector2:
+	## Déjà à Belle-Étoile : l'endroit précis où cette étape se fait, plutôt que le port d'où l'on vient.
+	match step:
+		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions":
+			return Recre.KIOSQUE
+		"concert", "deux_etoiles", "trois_instruments":
+			return Groupe.FRONT
+		"service":
+			return main.batiments.threshold("casserole")
+		"bouquets":
+			return main.batiments.threshold("verriere")
+		"tournee":
+			return Metiers.CHARIOT
 	return Vector2.INF
 
 

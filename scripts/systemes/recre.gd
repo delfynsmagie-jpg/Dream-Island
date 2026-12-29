@@ -38,6 +38,7 @@ var _hidden: Array[Villager] = []
 var _hush := 0.0
 var _used: Array = []
 var _said_offer := {}
+var _invite: InviteRecre
 
 
 # --- ce que l'on a déjà fait ---------------------------------------------------------------------------------------------------------------
@@ -76,6 +77,7 @@ func clear() -> void:
 	_stand = null
 	_node = null
 	_offer = {}
+	_drop_invite()
 
 
 func load_world() -> void:
@@ -92,6 +94,7 @@ func load_world() -> void:
 	m.layers = 1 | 4
 	m.visibility_range_end = 75.0
 	_node.add_child(m)
+	_node.add_child(Enseigne.make("recre"))      # sans elle, on ne devinait pas que le cache-cache était là
 	main.walk.add_circle(KIOSQUE.x, KIOSQUE.y, 1.32)
 	var side := _node.transform * Vector3(-1.62, 0, 0.62)
 	main.walk.add_circle(side.x, side.z, 0.40)
@@ -118,6 +121,42 @@ func act(i: Interactable) -> bool:
 		return true
 	open()
 	return true
+
+
+func _spread(from: int, g: String) -> void:
+	## Quelqu'un cherche des joueurs : tous ceux qui sont en ville l'apprennent, et peuvent le rejoindre d'où ils sont.
+	Son.play("message", -7.0)
+	if not _free():
+		_said_offer[from] = Time.get_ticks_msec() + 25000      # occupé : on le redira tout à l'heure
+		main.hud.toast("%s ouvre une partie au kiosque : %s" % [_name(from), JEUX[g].nom], Style.icon("jeu"))
+		return
+	_said_offer[from] = Time.get_ticks_msec() + 90000
+	_drop_invite()
+	_invite = InviteRecre.new(_name(from), "%s, %s" % [JEUX[g].nom, String(DUR[_offer.r]).to_lower()], JEUX[g].icone)
+	_invite.answered.connect(func(yes: bool) -> void:
+		_drop_invite()
+		if yes:
+			_join())
+	main.layer.add_child(_invite)
+	main.layer.move_child(_invite, main.hud.get_index() + 1)
+
+
+func _free() -> bool:
+	## Rien d'autre en cours : on peut lui montrer une invitation.
+	return step == "" and main.mode == Main.Mode.JEU and main.panel == null and not main._busy and not main.inside and main.band.step == "" and main.jobs.step == ""
+
+
+func _drop_invite() -> void:
+	if is_instance_valid(_invite):
+		_invite.queue_free()
+	_invite = null
+
+
+func join_soon() -> void:
+	## Depuis le panneau des jeux : on le referme, puis on rejoint.
+	await get_tree().process_frame
+	if step == "" and not main._busy:
+		_join()
 
 
 func offer() -> Dictionary:
@@ -162,6 +201,7 @@ func _open_room(g: String, r: int, against: bool) -> void:
 
 
 func _join() -> void:
+	_drop_invite()
 	var o := offer()
 	if o.is_empty():
 		main.hud.toast("Cette partie vient de commencer sans toi", Style.icon("amis"))
@@ -349,6 +389,11 @@ func _process(delta: float) -> void:
 		_offer.t = float(_offer.t) - delta
 		if float(_offer.t) <= 0.0:
 			_offer = {}
+	if is_instance_valid(_invite):
+		if step != "" or main.inside or offer().is_empty():
+			_drop_invite()
+		else:
+			_invite.visible = main.mode == Main.Mode.JEU and main.panel == null
 	if step == "attente":
 		_wait_turn(delta)
 	elif step in ["entree", "jeu", "fin"]:
@@ -540,8 +585,7 @@ func hears(from: int, d: Dictionary) -> void:
 				room.eq = eq
 				_show_wait()
 			elif step == "" and open_to_me() and Time.get_ticks_msec() > int(_said_offer.get(from, 0)):
-				_said_offer[from] = Time.get_ticks_msec() + 90000
-				main.hud.toast("%s ouvre une partie au kiosque : %s" % [_name(from), JEUX[g].nom], Style.icon("jeu"))
+				_spread(from, g)
 		"viens":
 			if step == "attente" and room.chef == me() and Protocole.num(d.get("a"), 0, 1 << 30) == me() and from not in room.eq and room.eq.size() < int(EQUIPIERS[room.g]):
 				room.eq.append(from)
@@ -622,6 +666,7 @@ func leave() -> void:
 	## Plus de liaison.
 	_offer = {}
 	_said_offer = {}
+	_drop_invite()
 	if step == "attente":
 		_end_wait()
 	elif game and not game.alone() and step in ["entree", "jeu"]:

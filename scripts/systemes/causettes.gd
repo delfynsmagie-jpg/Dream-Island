@@ -4,6 +4,12 @@ extends Systeme
 ## les autres, leurs souvenirs). Elle les rapproche, et finit souvent par un projet qu'ils font ensemble aussitôt.
 
 const NEAR := 13.0                   ## au-delà, on ne lit pas ce qu'ils disent
+## ce que les gens de la ville racontent quand on passe : à quoi l'on joue ici, et où. Clé -> phrases
+const ANNONCES := {
+	"recre": ["Un cache-cache ? C'est au kiosque, sur la place !", "Je connais une cachette incroyable. Viens au kiosque !", "Les Soleils contre les Lunes ! On joue au kiosque.", "Il manque quelqu'un pour les fanions. Tu viens ?"],
+	"scene": ["La Scène des Étoiles cherche un batteur !", "Tu joues de la guitare ? Monte sur scène, devant la tour !"],
+	"metiers": ["Cumin cherche quelqu'un pour servir, au restaurant.", "Églantine a trop de bouquets à faire. Va la voir !", "Le vélo du courrier attend un facteur, près du quai."],
+}
 const POIDS := {"joueur": 3.0, "souvenir": 2.2, "temps": 1.8, "inviter": 2.6, "bonjour": 1.4, "autre": 1.6, "blague": 1.0, "dispute": 0.4, "manie": 1.5}
 
 static var _book := {}
@@ -13,6 +19,7 @@ var _said: Array = []                ## scènes déjà entendues : on ne se rép
 var _met := {}                       ## paires qui se sont déjà saluées : jusqu'à quand
 var _t := 0.0
 var _room := 4.0
+var _ad := 9.0                       ## avant qu'un habitant de la ville ne parle d'un jeu
 
 
 static func book() -> Dictionary:
@@ -57,6 +64,9 @@ static func _learn() -> void:
 			_shape(String(l[1]))
 	_shape("Salut, {b} !")
 	_shape("Coucou, {b} !")
+	for l: Array in ANNONCES.values():
+		for t: String in l:
+			_shape(t)
 	for l: Array in [Db.items.keys().map(func(id: String) -> String: return Db.item_name(id)), Db.batiments.values().map(func(b: Dictionary) -> String: return String(b.get("nom", ""))),
 			Db.habitants.values().map(func(h: Dictionary) -> String: return String(h.nom)), Db.wardrobe.items.map(func(w: Dictionary) -> String: return String(w.name)), Esprit.NOMS.values(), ["se promène", "une belle tenue"]]:
 		for w: String in l:
@@ -376,11 +386,37 @@ func tick(delta: float) -> void:
 		_t = 1.2
 		if not main.inside:
 			_greet()
+	if Jeu.in_town() and not main.inside:
+		_ad -= delta
+		if _ad <= 0.0:
+			_ad = randf_range(26.0, 44.0) if _tell_games() else 3.0
 	if main.inside:
 		_room -= delta
 		if _room <= 0.0:
 			_room = randf_range(5.0, 9.0)
 			_chat_inside()
+
+
+func _tell_games() -> bool:
+	## Un habitant, tout près, fait signe au joueur et lui parle d'un des jeux de la ville.
+	if main.mode != Main.Mode.JEU or main.recess.step != "" or main.band.step != "" or main.jobs.step != "":
+		return false
+	var open_ := ANNONCES.keys().filter(func(k: String) -> bool: return Jeu.open(k) or Jeu.loose())
+	if open_.is_empty():
+		return false
+	var me := main.player.pos2()
+	for v: Villager in main.folk.all.values():
+		if not v is Voisin or not v.visible or (v as Voisin).away or not v.duty.is_empty() or Citadins.keeper(v.id) or busy(v) or (v as Voisin).rolling() or (v as Voisin).words_left > 0.0 or main.talk_with == v:
+			continue
+		var d := v.pos2().distance_to(me)
+		if d < 2.2 or d > 8.5:
+			continue
+		var l: Array = ANNONCES["recre" if open_.has("recre") and randf() < 0.6 else open_.pick_random()]
+		if not (v as Voisin)._is_seated():
+			v.rig.play_action("wave")
+		(v as Voisin).say(l.pick_random(), 4.6)
+		return true
+	return false
 
 
 func _greet() -> void:

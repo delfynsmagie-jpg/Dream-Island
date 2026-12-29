@@ -71,7 +71,7 @@ func sheet(id: String) -> Dictionary:
 		"succes":
 			var s: Dictionary = Db.succes[id]
 			var ok: bool = Jeu.state.succes.has(id)
-			var l := [[Style.icon("valider"), "Gagné au jour %d" % int(Jeu.state.succes[id])] if ok else [Style.icon("chrono"), "%d / %d" % [mini(Progres.value(s.mesure), int(s.n)), int(s.n)]], [Style.icon("songe"), "%d piécettes" % int(s.songes)]]
+			var l := [[Style.icon("valider"), "Gagné %s" % Saison.when(int(Jeu.state.succes[id]))] if ok else [Style.icon("chrono"), "%d / %d" % [mini(Progres.value(s.mesure), int(s.n)), int(s.n)]], [Style.icon("songe"), "%d piécettes" % int(s.songes)]]
 			if s.titre != "":
 				l.append([Style.icon("profil"), "Titre : %s" % s.titre])
 			return {"tex": Style.icon(s.icone), "teinte": Color("#f2b33d") if ok else Color("#b9b3cc"), "nom": s.nom, "desc": s.desc, "lignes": l}

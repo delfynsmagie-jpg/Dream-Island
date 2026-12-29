@@ -5,6 +5,78 @@ extends Systeme
 
 ## objet, bâtiment près duquel il se plaît
 const POSES := [["panneau_fetes", ["mairie", "maison"]], ["portail_rollers", ["loisirs", "salle_fetes", "mairie", "maison"]]]
+## à Belle-Étoile, un panneau attend au bout du quai : on passe devant en descendant du paquebot
+const EN_VILLE := Vector2(3.5, 38.0)
+## les lettres qui annoncent ce qui vient de s'ouvrir : [clé, qui écrit, titre, texte]. La récré d'abord : c'est elle que l'on ne trouvait pas
+const LETTRES := [
+	["recre", "pepin", "On joue à cache-cache ?", "{nom},\n\nJ'enquête sur une affaire sérieuse : qui se cache le mieux, à Belle-Étoile ? Pour le savoir, on a ouvert la récré.\n\nC'est le kiosque à la grande casquette, sur la place, à gauche de la fontaine quand on arrive du bateau. On y joue à cache-cache, à la bataille des couleurs et aux fanions.\n\nTout seul, on joue avec toi. Avec tes amis, c'est encore mieux : vous venez en ville, l'un ouvre la partie, les autres touchent « Rejoindre ».\n\nJe me cache déjà.\n\nPépin"],
+	["bateau", "neree", "Un bateau cherche son capitaine", "{nom},\n\nIl est arrivé avec la marée : un petit bateau, tout rond, tout propre. Je l'ai amarré au bout de mon ponton.\n\nAvec lui, on fait le tour de l'île, on pêche au large, et on trouve des îlots qui ne sont sur aucune carte.\n\nViens le voir, je te ferai un prix. Enfin, un prix.\n\nNérée"],
+	["scene", "ondine", "Il manque quelqu'un sur scène", "{nom},\n\nLa Scène des Étoiles cherche des musiciens. Batterie, basse, guitare, clavier ou flûte : tu choisis, et on joue ensemble, devant toute la ville.\n\nC'est au pied de la grande tour, derrière la fontaine. Tes amis peuvent prendre les autres instruments.\n\nPas besoin de savoir jouer. Moi, j'ai commencé par la casserole.\n\nOndine"],
+	["metiers", "cumin", "On embauche !", "{nom},\n\nJ'ai douze tables, une louche et deux bras. Viens servir à La Casserole d'Étoiles : tu gagnes des piécettes, et les pourboires sont pour toi.\n\nÉglantine cherche aussi quelqu'un pour ses bouquets, et Nougat prête son vélo pour la tournée du courrier.\n\nOn apprend sur place. Le tablier est fourni.\n\nCumin"],
+]
+
+var _stand: Node3D
+var _read: Interactable
+var _post := 4.0
+
+
+func load_world() -> void:
+	if not Jeu.in_town():
+		return
+	_stand = Node3D.new()
+	_stand.name = "PanneauDesJeux"
+	main.world.add_child(_stand)
+	_stand.position = main.world.ground_pos(EN_VILLE.x, EN_VILLE.y)
+	_stand.add_child(Modeles.show("panneau_fetes"))
+	var b: Array = Db.items.panneau_fetes.boite
+	main.walk.add_box(EN_VILLE.x, EN_VILLE.y, float(b[0]), float(b[1]), 0.0)
+	_read = main.inter.add(Interactable.make("evenements", _stand.position + Vector3(0, 0.9, 0.35), 2.0, "Les jeux de la ville", "jeu", {}, 1))
+
+
+func clear() -> void:
+	if _read:
+		main.inter.remove(_read)
+	_read = null
+	if is_instance_valid(_stand):
+		_stand.queue_free()
+	_stand = null
+
+
+func tick(delta: float) -> void:
+	_post -= delta
+	if _post <= 0.0:
+		_post = 6.0
+		if not Jeu.dream() and not Jeu.guest() and not Jeu.loose() and not main.inside:
+			announce()
+
+
+static func announce() -> String:
+	## Une nouveauté vient de s'ouvrir : quelqu'un l'écrit. Une lettre par demi-heure au plus, et rien si l'on connaît déjà.
+	if int(Jeu.state.get("annonce", -9)) == Clock.tour:
+		return ""
+	for l: Array in LETTRES:
+		if Jeu.flag("lettre_" + l[0]) or not Jeu.open(l[0]):
+			continue
+		Jeu.set_flag("lettre_" + l[0])
+		if _knows(l[0]):
+			continue
+		Jeu.state["annonce"] = Clock.tour
+		Courrier.deliver(l[1], l[2], Courrier.fill(l[3]))
+		return l[0]
+	return ""
+
+
+static func _knows(what: String) -> bool:
+	match what:
+		"recre":
+			return Recre.total() > 0
+		"bateau":
+			return Navigation.owned()
+		"scene":
+			return Groupe.total() > 0
+		"metiers":
+			return Metiers.total() > 0
+	return false
 
 
 func world_ready() -> void:
@@ -116,6 +188,36 @@ static func _say(h: Array, now: float) -> Array:
 	return ["En ce moment, encore %s" % wait_text(m[1]) if m[0] else "Dans %s" % wait_text(m[1]), m[0], 0.0 if m[0] else m[1]]
 
 
+func here() -> Array:
+	## À Belle-Étoile : à quoi l'on joue, et où c'est. Mêmes lignes que « list ».
+	var out := []
+	var R := main.batiments
+	var add := func(id: String, nom: String, icon: String, col: Color, where: String, key: String, at: Vector2, desc: String, lines: Array) -> void:
+		var ok: bool = key == "" or Jeu.open(key) or Jeu.loose()
+		out.append({"id": id, "nom": nom, "tex": Style.icon(icon), "couleur": col, "heures": where, "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles[key]), ok, 0.0], "desc": desc, "lignes": lines, "lieu": at, "repere": icon})
+	var stars := [Style.icon("etoile"), "%d étoile%s de récré sur 36" % [Recre.total(), "s" if Recre.total() > 1 else ""]]
+	var kiosk := "Au kiosque, sur la grande place"
+	add.call("cherche", "Cache-cache", "oeil", Color("#6cc9a8"), kiosk, "recre", Recre.KIOSQUE, "Tu cherches les habitants cachés dans le parc, ou c'est toi qui te caches et l'un d'eux te cherche.", [[Style.icon("amis"), "Tout seul ou avec tes amis"], stars])
+	add.call("couleurs", "La bataille des couleurs", "pinceau", Color("#ff8d78"), kiosk, "recre", Recre.KIOSQUE, "Deux équipes, une place à peindre avec les pieds. La couleur qui couvre le plus gagne.", [[Style.icon("amis"), "Avec tes amis, ou contre eux"], stars])
+	add.call("fanions", "Les fanions", "drapeau", Color("#8f7be0"), kiosk, "recre", Recre.KIOSQUE, "Va prendre le fanion d'en face et rapporte-le dans ton camp, sans te faire toucher.", [[Style.icon("amis"), "Avec tes amis, ou contre eux"], stars])
+	var x := _stage()
+	x.merge({"heures": "Sur la Scène des Étoiles", "lieu": Groupe.FRONT, "repere": "guitare"}, true)
+	out.append(x)
+	add.call("palais", "Le Palais des Jeux", "jeu", Color("#e0679a"), "Chez Pistache, au bout de la rue", "", R.threshold("palais_jeux"), "Quatre petits jeux, toujours gratuits : Coucou chapeau, la mélodie d'Octave, la pluie d'étoiles et les paires de l'île.", [[Style.icon("etoile"), "Des étoiles d'or à échanger contre des lots"]])
+	var pay := [Style.icon("songe"), "Jusqu'à %d piécettes, plus les pourboires" % Metiers.PAIE[2], true, Besoins.OR]
+	add.call("service", "Servir au restaurant", "manger", Color("#f0955a"), "À La Casserole d'Étoiles", "metiers", R.threshold("casserole"), "Regarde ce que veut chaque client, et apporte le bon plat avant qu'il ne s'impatiente.", [pay])
+	add.call("bouquets", "Composer des bouquets", "fleur", Color("#e58aa8"), "À La Verrière, chez Églantine", "metiers", R.threshold("verriere"), "Regarde le bouquet demandé, et fais le même, fleur par fleur.", [[Style.icon("songe"), "Jusqu'à %d piécettes" % Metiers.PAIE[2], true, Besoins.OR]])
+	add.call("tournee", "La tournée du courrier", "lettre", Color("#6cb6e8"), "Au chariot, près du quai", "metiers", Metiers.CHARIOT, "Quatre colis à livrer à vélo avant la fin du temps. Suis la flèche.", [[Style.icon("songe"), "Jusqu'à %d piécettes" % Metiers.PAIE[2], true, Besoins.OR]])
+	x = _town(Clock.hour)
+	x.merge({"heures": "Devant la tour, de 20 h à 1 h", "lieu": Plaisirs.FLOOR_, "repere": "joie"}, true)
+	out.append(x)
+	add.call("roue", "La Grande Roue", "etoile", Color("#ffb648"), "Dans les jardins, au nord", "", Vector2(41.0, -26.0), "Une cabine, un tour, et toute la ville à tes pieds.", [])
+	var got: int = (Plaisirs.hunt().l as Array).size()
+	add.call("chasse", "Les étoiles d'or", "eclat", Style.SOLEIL.darkened(0.06), "Cachées dans toute la ville", "", Vector2.INF, "Huit étoiles d'or se cachent en ville chaque jour. Ouvre l'œil : elles brillent un peu.", [[Style.icon("etoile"), "%d sur %d aujourd'hui" % [got, Plaisirs.STARS]]])
+	# ce que l'on peut déjà faire, puis le reste
+	return out.filter(func(e: Dictionary) -> bool: return e.s[1]) + out.filter(func(e: Dictionary) -> bool: return not e.s[1])
+
+
 func list() -> Array:
 	## Tous les rendez-vous, ceux qui sont ouverts d'abord, puis du plus proche au plus lointain :
 	## {id, nom, tex, couleur, heures, etat, ouvert, dans, desc, lignes, lieu, repere}
@@ -209,8 +311,8 @@ func _town(now: float) -> Dictionary:
 
 func _recess() -> Dictionary:
 	var ok := Recre.open_to_me()
-	return {"id": "recre", "nom": "La récré", "tex": Style.icon("jeu"), "couleur": Color("#ff8d78"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.recre), ok, 29.0],
-		"desc": "Au kiosque à la grande casquette, au bord de la place : cache-cache dans le parc, bataille des couleurs et fanions. Des habitants complètent les équipes, et tes amis aussi s'ils sont là.",
+	return {"id": "recre", "nom": "Cache-cache et jeux d'équipe", "tex": Style.icon("jeu"), "couleur": Color("#ff8d78"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.recre), ok, 29.0],
+		"desc": "La récré, au kiosque à la grande casquette, au bord de la place : cache-cache dans le parc, bataille des couleurs et fanions. Des habitants complètent les équipes, et tes amis aussi s'ils sont là.",
 		"lignes": [[Style.icon("etoile"), "%d étoile%s de récré sur 36" % [Recre.total(), "s" if Recre.total() > 1 else ""]], [Style.icon("cadeau"), "Des cadeaux à 5, 12, 21 et 32 étoiles"]],
 		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
 

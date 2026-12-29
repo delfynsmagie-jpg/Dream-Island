@@ -9,6 +9,7 @@ var looked := 0
 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
+	NeufPanel.muted = true               # ni lire « Quoi de neuf ? » à chaque passage par le titre
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	alone = true
 	var w := 1600
@@ -82,6 +83,10 @@ func _ready() -> void:
 		"metier_service": func() -> Panneau: return main.jobs.ranks("service", {}), "metier_bouquets": func() -> Panneau: return main.jobs.ranks("bouquets", {}), "metier_tournee": func() -> Panneau: return main.jobs.ranks("tournee", {}),
 		"bouquets": func() -> Panneau: return BouquetsPanel.new(2),
 		"affiche": func() -> Panneau: return AffichePanel.new(main, ""),
+		"neuf": func() -> Panneau: return NeufPanel.new(),
+		"lettre_recre": func() -> Panneau:
+			Courrier.deliver(Affiche.LETTRES[0][1], Affiche.LETTRES[0][2], Courrier.fill(Affiche.LETTRES[0][3]))
+			return CourrierPanel.new(),
 		"bateau_prix": func() -> Panneau:
 			Vehicules.store().a.erase("bateau")
 			return BateauPanel.new(),

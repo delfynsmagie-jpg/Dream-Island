@@ -16,7 +16,7 @@ func entries(t: String) -> Array:
 	if t == "recu":
 		for k in Jeu.state.courrier.size():
 			var c: Dictionary = Jeu.state.courrier[k]
-			out.append({"id": str(k), "tex": face(c.de), "teinte": Color.WHITE if Db.habitants.has(c.de) else Style.LAVANDE, "marque": "cadeau" if c.objet != "" else ("lettre" if not c.lu else ""), "verrou": c.lu and c.objet == "", "cap": "Jour %d" % int(c.jour)})
+			out.append({"id": str(k), "tex": face(c.de), "teinte": Color.WHITE if Db.habitants.has(c.de) else Style.LAVANDE, "marque": "cadeau" if c.objet != "" else ("lettre" if not c.lu else ""), "verrou": c.lu and c.objet == "", "cap": Saison.brief(int(c.jour))})
 	else:
 		for who: String in Habitants.present():
 			if Jeu.flag("rencontre_" + who):

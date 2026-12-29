@@ -6,6 +6,7 @@ extends "res://tests/parcours.gd"
 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
+	NeufPanel.muted = true               # ni lire « Quoi de neuf ? » à chaque passage par le titre
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	var file := ""
 	var place := ""

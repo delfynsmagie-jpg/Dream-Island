@@ -118,7 +118,7 @@ func go() -> void:
 	_free()
 	if first:
 		Jeu.gain(40)
-	main.news.push(NOM, Style.icon("ile"), [[Style.icon("boutique"), "Des boutiques dans chaque rue"], [Style.icon("joie"), "La fête commence à 20 h, devant la tour"], [Style.icon("ancre"), "Le paquebot te ramène quand tu veux"]], Style.CIEL, 5.0)
+	main.news.push(NOM, Style.icon("ile"), ([[Style.icon("jeu"), "Cache-cache et jeux au kiosque, sur la place"]] if Recre.open_to_me() else []) + [[Style.icon("boutique"), "Des boutiques dans chaque rue"], [Style.icon("joie"), "La fête commence à 20 h, devant la tour"], [Style.icon("ancre"), "Le paquebot te ramène quand tu veux"]], Style.CIEL, 5.0)
 	_busy = false
 	_ask_web()
 

@@ -20,7 +20,7 @@ const DEFAULTS := {
 	"text_scale": 1.0, "reduce_motion": false, "show_fps": false, "easy": false, "faim": true, "guide": true, "allees": true, "createur": false,
 	"moi": "", "ecrire": true, "dessins": true, "accueil": 2, "accueil_multi": 3, "amis": {}, "bloques": [],
 	"multi": true, "ville_multi": true, "ville_internet": true, "ville_internet_vu": false, "salon_internet": true, "net14": false, "code_famille": "",
-	"nouveautes": true, "version_vue": "", "version_quand": 0.0,
+	"nouveautes": true, "version_vue": "", "version_quand": 0.0, "neuf_lu": "",
 }
 
 var values := DEFAULTS.duplicate()

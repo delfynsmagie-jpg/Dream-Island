@@ -123,6 +123,13 @@ func _tell_version() -> void:
 		_layout.call_deferred()
 
 
+func tell_news() -> void:
+	## Une fois le voile levé et le logo en place, on dit ce qui a changé.
+	await get_tree().create_timer(1.6).timeout
+	if _want and is_inside_tree():
+		add_child(NeufPanel.new())
+
+
 func _offer() -> void:
 	## Rien ne se supprime : la nouvelle version prend la place de l'ancienne, la partie reste.
 	var p := Question.new("Une nouvelle version est prête", "Elle s'installe par-dessus celle-ci, sans rien supprimer : ta partie reste en place. Le fichier arrive par ton navigateur ; touche-le ensuite pour l'installer.", "Télécharger", "Plus tard")

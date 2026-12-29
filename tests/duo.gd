@@ -15,6 +15,7 @@ var guests := 1                      ## combien d'amis jouent, pour les scènes 
 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
+	NeufPanel.muted = true               # ni lire « Quoi de neuf ? » à chaque passage par le titre
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	on_day(AVRIL, 10.0)
 	var args := Array(OS.get_cmdline_user_args())
@@ -2881,9 +2882,13 @@ func ami_recre() -> void:
 	await _embark()
 	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
 	var r := main.recess
-	# --- cache-cache
+	# --- cache-cache : Zoé est loin du kiosque, elle l'apprend et rejoint d'un seul toucher
+	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(20.0, 30.0))))
 	await until("a_ouvre", 90.0)
-	await _open_kiosk("cherche", "Mika")
+	if await check("l'invitation de Mika s'affiche", await real_wait(func(): return is_instance_valid(r._invite) and r._invite.modulate.a > 0.9, 20.0)):
+		await shot("recre_invitation")
+		await press_node(r._invite.find_child("Rejoindre", true, false))
+	await check("un toucher, et Zoe est inscrite", await real_wait(func(): return r.step == "attente" and r.room.chef == 1 and not is_instance_valid(r._invite), 6.0))
 	await must("la partie de Mika commence", await real_wait(func(): return r.step == "jeu" and r.game is CacheCache, 60.0))
 	var c := r.game as CacheCache
 	await check("Zoe se cache, Mika cherche", not c.seeking and not c.boss and c.crew[0] == 1 and c.spots.size() == 12)

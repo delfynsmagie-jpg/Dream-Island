@@ -90,7 +90,7 @@ func sheet(id: String) -> Dictionary:
 	if not done:
 		l.append([Style.icon("songe"), "%d piécettes" % int(p.prix), int(Jeu.state.songes) >= int(p.prix), Color("#f7b531")])
 	else:
-		l.append([Style.icon("valider"), "Voté au jour %d" % int(Jeu.home.projets[id]), true, Style.MENTHE])
+		l.append([Style.icon("valider"), "Voté %s" % Saison.when(int(Jeu.home.projets[id])), true, Style.MENTHE])
 	return {"tex": Style.icon(_ic(id)), "teinte": Style.MENTHE if done else Style.LAVANDE, "nom": p.nom, "desc": p.desc, "lignes": l,
 		"boutons": [] if done else [["Voter le projet", Style.MENTHE, "valider", func() -> void:
 			if await Mairie.launch(id, share):

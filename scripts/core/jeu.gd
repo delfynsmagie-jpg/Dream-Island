@@ -267,6 +267,11 @@ func slot_exists(s: String) -> bool:
 	return FileAccess.file_exists(PATH.replace(".json", s + ".json")) or FileAccess.file_exists(BACKUP.replace(".bak", s + ".bak"))
 
 
+func other_saves() -> bool:
+	## A-t-on déjà joué autrement qu'en solo sur ce téléphone ?
+	return ["_commune", "_creatif", GUEST, GUEST + "_creatif"].any(slot_exists)
+
+
 func peek(s: String) -> Dictionary:
 	## Regarde une autre partie sans l'ouvrir : {} si elle n'existe pas encore.
 	var was := slot

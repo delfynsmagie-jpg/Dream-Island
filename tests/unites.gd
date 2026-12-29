@@ -4798,6 +4798,48 @@ func t_sieges() -> void:
 			check("%s : on est bien assis (%.2f)" % [id, gap], absf(gap) < 0.10)
 
 
+func t_annonces() -> void:
+	## On apprend les jeux : une lettre à la fois quand ils s'ouvrent, des phrases d'habitants que le réseau reconnaît, et « Quoi de neuf ? » une seule fois.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.name = "Mika"
+	for l: Array in Affiche.LETTRES:
+		check("lettre %s : une clé, quelqu'un, et son nom en bas" % l[0], Db.cles.has(l[0]) and Db.habitants.has(l[1]) and String(l[3]).ends_with(String(Db.habitants[l[1]].nom)))
+	var tour := Clock.tour
+	check("rien au premier matin", Affiche.announce() == "" and Jeu.state.courrier.is_empty())
+	Jeu.state.eclats = Jeu.threshold(15) + 1
+	check("au niveau 15, la récré d'abord", Affiche.announce() == "recre" and Jeu.state.courrier.size() == 1 and String(Jeu.state.courrier[0].texte).begins_with("Mika,"))
+	check("pas deux lettres d'un coup", Affiche.announce() == "" and Jeu.state.courrier.size() == 1)
+	Clock.tour = tour + 1
+	check("une demi-heure plus tard, le bateau", Affiche.announce() == "bateau")
+	Clock.tour = tour + 2
+	check("puis plus rien", Affiche.announce() == "" and Jeu.state.courrier.size() == 2)
+	Jeu.state.eclats = Jeu.threshold(17) + 1
+	Groupe.mine().etoiles["essai"] = 2
+	check("qui joue déjà n'est pas prévenu", Affiche.announce() == "metiers" and Jeu.flag("lettre_scene"))
+	Clock.tour = tour
+	Jeu.state = was
+	for l: Array in Causettes.ANNONCES.values():
+		for t: String in l:
+			check("le réseau reconnaît « %s »" % t, Causettes.known(t, []) and t.length() <= 62)
+	var v: String = NeufPanel.news().version
+	check("« Quoi de neuf ? » parle de cette version (%s)" % v, String(ProjectSettings.get_setting("application/config/version")).begins_with(v + "."))
+	for l: Array in NeufPanel.news().lignes:
+		check("« %s » : un dessin, un texte" % l[1], ResourceLoader.exists("res://assets/icons/%s.png" % l[0]) and String(l[2]).length() > 20 and Color.html_is_valid(l[3]))
+	var quiet := NeufPanel.muted
+	var saved := Jeu.has_save
+	var read: Variant = Settings.get_v("neuf_lu")
+	NeufPanel.muted = false
+	Jeu.has_save = true
+	Settings.values.neuf_lu = ""
+	check("on la montre à qui jouait déjà", NeufPanel.due())
+	Settings.values.neuf_lu = v
+	check("et une seule fois", not NeufPanel.due())
+	NeufPanel.muted = quiet
+	Jeu.has_save = saved
+	Settings.values.neuf_lu = read
+
+
 func t_poignet() -> void:
 	## L'outil part du bon côté : la canne vers l'eau, la hache, la pioche, le marteau et le filet devant soi au moment du coup, et jamais à travers la tête.
 	for geste: String in Poignet.GESTES:

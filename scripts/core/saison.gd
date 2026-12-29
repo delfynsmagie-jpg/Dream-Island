@@ -105,6 +105,12 @@ static func when(n: int) -> String:
 	return "aujourd'hui" if ago <= 0 else ("hier" if ago == 1 else "le " + words(n))
 
 
+static func brief(n: int) -> String:
+	## Le plus court, sous une vignette : « 29 déc. ».
+	var d := Clock.date(n)
+	return "%d %s" % [int(d.day), ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][int(d.month) - 1]]
+
+
 static func ahead(n: int) -> String:
 	## Un jour à venir : « aujourd'hui », « demain », « samedi », puis « dimanche 10 janvier ».
 	var d := n - Clock.civil()

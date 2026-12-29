@@ -41,6 +41,7 @@ var _t0 := 0
 
 func _ready() -> void:
 	Porte.web_off = true                 # un essai ne va jamais frapper au vrai serveur
+	NeufPanel.muted = true               # ni lire « Quoi de neuf ? » à chaque passage par le titre
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	on_day(AVRIL, 10.0)
 	for a in OS.get_cmdline_user_args():
@@ -5188,12 +5189,32 @@ func _recess_end(again := false) -> void:
 func e_recre() -> void:
 	## La récré : on cherche, on se cache, on peint la place, on rapporte un fanion. Le joueur modèle se sert des vraies touches.
 	await _to_town(15.0)
+	# au bout du quai, un panneau dit à quoi l'on joue, et montre où
+	main.player.teleport(Vector2(main.walk.nearest_free(Affiche.EN_VILLE + Vector2(0, 1.4))), Vector2(0, -1))
+	await pause(0.5)
+	await steady()
+	if await check("un panneau des jeux attend au bout du quai", main.current != null and main.current.kind == "evenements"):
+		await act()
+		if await check("il s'ouvre, le cache-cache en premier", await wait(func(): return main.panel is AffichePanel, 5.0) and (main.panel as AffichePanel)._all.keys()[0] == "cherche" and (main.panel as AffichePanel)._all.size() >= 11):
+			await pause(0.7)
+			await shot("ville_panneau_des_jeux")
+			await press_text("Voir sur la carte")
+			await check("la carte montre le kiosque", await wait(func(): return main.panel is CartePanel, 6.0) and (main.panel as CartePanel).mark.size() == 3 and (main.panel as CartePanel).mark[1] == Recre.KIOSQUE and (main.panel as CartePanel).places.any(func(p: Array) -> bool: return p[1] == Recre.KIOSQUE))
+			await pause(0.7)
+			await shot("ville_carte_kiosque")
+			await shut()
+	var who: Voisin = main.folk.all.values().filter(func(v: Villager) -> bool: return v is Voisin and v.visible and not (v as Voisin).away and v.duty.is_empty() and not Citadins.keeper(v.id) and not (v as Voisin).rolling() and not main.chats.busy(v))[0]
+	main.player.teleport(Vector2(main.walk.nearest_free(who.pos2() + Vector2(3.2, 0.6))))
+	await check("un habitant parle des jeux quand on passe", await wait(func(): return main.chats._tell_games(), 12.0) and main.folk.all.values().any(func(v: Villager) -> bool: return v is Voisin and Causettes.ANNONCES.values().any(func(l: Array) -> bool: return (v as Voisin).words in l)))
+	await pause(0.5)
+	await shot("ville_habitant_annonce")
 	var i := _any_kind("recre")
 	if not await check("le kiosque est au bord de la place", i != null):
 		return
 	main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
 	await pause(0.4)
 	await check("on peut s'approcher du comptoir", main.current != null and main.current.kind == "recre")
+	await check("son enseigne dit « Cache-cache »", main.recess._node.has_node("Enseigne"))
 	await shot("recre_kiosque")
 	# --- je cherche
 	var c := await _kiosk("cherche") as CacheCache
