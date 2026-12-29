@@ -1069,19 +1069,23 @@ func _extras(i: Interactable) -> Array:
 		out.append(["bois", "Couper du bois", "hache"])
 	for s in systems:
 		out.append_array(s.extras(i))
-	var o := _beside(i) if inside and out.size() < 3 and i.kind != "debout" else null
+	var o := _beside(i) if out.size() < 3 and i.kind != "debout" else null
 	if o:
 		out.append([o.kind, o.label, o.icon])
 	return out
 
 
-const AUSSI := ["lampe", "mairie"]   ## ce que le gros bouton cache souvent, dans une pièce : un petit bouton pour lui aussi
+const AUSSI := ["lampe", "mairie"]   ## ce que le gros bouton cache souvent, dans une pièce : un petit bouton pour lui aussi.
+									 ## Au bord de l'eau, c'est quelqu'un que « Pêcher » cache
 
 
 func _beside(i: Interactable) -> Interactable:
 	## La lampe ou le registre à portée de main, quand l'action proposée est une autre.
+	var kinds: Array = AUSSI if inside else (["habitant"] if i.kind == "eau_peche" else [])
+	if kinds.is_empty():
+		return null
 	for o in _spots()._near(player.global_position):
-		if o != i and o.enabled and o.kind in AUSSI and Vector2(o.pos.x, o.pos.z).distance_to(player.pos2()) <= o.radius:
+		if o != i and o.enabled and o.kind in kinds and Vector2(o.pos.x, o.pos.z).distance_to(player.pos2()) <= o.radius:
 			return o
 	return null
 
@@ -1106,7 +1110,7 @@ func _on_second(kind: String) -> void:
 
 func second_on(i: Interactable, kind: String) -> void:
 	## Une action secondaire, sur ce que l'on a devant soi.
-	if kind in AUSSI and i.kind != kind:
+	if (kind in AUSSI or kind == "habitant") and i.kind != kind:
 		var o := _beside(i)
 		if o:
 			_act(o)

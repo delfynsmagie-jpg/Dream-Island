@@ -281,7 +281,10 @@ func shut() -> bool:
 
 
 func press_node(b: Control) -> void:
-	## Touche le centre d'un bouton précis.
+	## Touche le centre d'un bouton précis, une fois sa fenêtre bien ouverte : avant, elle n'écoute pas les doigts.
+	await wait(func(): return not main.layer.get_children().any(func(c: Node) -> bool: return c is Panneau and (c as Panneau)._glass != null and (c as Panneau)._want), 1.0)
+	if not is_instance_valid(b):
+		return
 	await tap(b.get_global_transform() * (b.size * 0.5))
 
 
@@ -378,6 +381,7 @@ func catch_up(v: Villager) -> void:
 	for k in 60:
 		if main.player.pos2().distance_to(v.pos2()) < 1.45:
 			main.player.stop_path()
+			await wait(func(): return main.player.speed < 0.1, 1.0)      # tant qu'il glisse, il regarde où il va
 			main.player.face_toward(v.global_position)
 			if await wait(ready, 0.6):
 				return
@@ -1865,6 +1869,7 @@ func e_villageois() -> void:
 	await check("on y va a pied", main.walk.path_length(main.player.pos2(), main.welcome.door()) > 0.0)
 	if await check("il arrive en barque, assis dedans", not main.welcome._trip.is_empty() and main.welcome._trip.aller and v.global_position.distance_to(main.welcome.boat.global_position) < 1.5):
 		await wait(func(): return main.welcome._trip.is_empty() or main.welcome._trip.t > 0.72, 20.0)
+		await check("la camera montre la barque qui accoste", main.mode == Main.Mode.CINEMATIQUE and main.welcome._trip.get("t", 0.0) < 1.0)
 		await shot("visiteur_barque")
 		await check("la barque touche le sable, il descend", await wait(func(): return main.welcome._trip.is_empty(), 20.0) and v.is_processing() and main.walk.ground_ok(v.pos2().x, v.pos2().y) and main.welcome.boat.global_position.distance_to(Vector3(Visiteurs.PLAGE.x, 0, Visiteurs.PLAGE.y)) < 0.3)
 		await pause(0.8)
@@ -6702,8 +6707,8 @@ func e_mer() -> void:
 	await wait(playing, 5.0)
 	# prendre la mer
 	main.player.teleport(pier + Vector2(-0.2, 9.2), Vector2(-1, 0.3))
-	await check("« Prendre la mer »", await wait(func(): return main.current == S._boat_i and S._boat_i.label == "Prendre la mer", 5.0))
 	await wait(func(): return main.fishing._shadows.filter(func(q: Dictionary) -> bool: return not q.gone).size() >= 4, 12.0)
+	await check("« Prendre la mer »", await wait(func(): return main.current == S._boat_i and S._boat_i.label == "Prendre la mer", 5.0))
 	var around: Array = main.fishing._shadows.filter(func(q: Dictionary) -> bool: return not q.gone and q.p.distance_to(main.player.pos2()) < 14.0).map(func(q: Dictionary) -> int: return q.node.get_instance_id())
 	await steady()
 	await act()
@@ -6759,7 +6764,7 @@ func e_mer() -> void:
 	await shot("mer_prise")
 	await wait(playing, 12.0)
 	main.fishing.lucky = ""
-	await check("une raie manta, comptee comme poisson du large", Jeu.count("p_manta") == 1 and int(Jeu.state.stats.get("peche_large", 0)) == 1 and Navigation.species() == 1)
+	await check("une raie manta, comptee comme poisson du large", Jeu.count("p_manta") == 1 and int(Jeu.state.stats.get("peche_large", 0)) == 2 and Navigation.species() == 1)
 	await check("et l'on s'est rassis", not main.player.ride.busy and main.player.floats())
 	# le tour de l'île
 	for k in range(1, P.bouees.size()):

@@ -228,10 +228,12 @@ func _ashore(v: Voisin, p: Vector2) -> void:
 	v.force_near(p, Vector2(0.2, 1.0))
 
 
-func tick(delta: float) -> void:
-	_t += delta
-	if not is_instance_valid(boat):
+func _process(delta: float) -> void:
+	## Pas dans « tick » : pendant la petite scène de l'arrivée, le jeu se fige, mais la barque, elle, avance.
+	if main == null or not is_instance_valid(boat):
 		return
+	delta = minf(delta, 0.1)
+	_t += delta
 	if _trip.is_empty():
 		_steer(1.0, deg_to_rad(CAP))
 		_look -= delta
@@ -277,7 +279,9 @@ func tick(delta: float) -> void:
 
 
 func _film() -> void:
-	## La caméra va voir la barque accoster, si le joueur a les mains libres.
+	## La caméra va voir la barque accoster, si le joueur a les mains libres et ne bouge pas. Près de la plage, il la voit de ses yeux.
+	if main.player.pos2().distance_to(PLAGE) < 24.0 or main.player.speed > 0.1:
+		return
 	if main.mode != Main.Mode.JEU or main._busy or main.panel != null or main.player.locked or main.player.path.size() > 0 or main.hud.stick != Vector2.ZERO or main.sea.aboard() or main.inter.only.size() > 0:
 		return
 	main._busy = true
@@ -285,7 +289,7 @@ func _film() -> void:
 	main.player.locked = true
 	main.hud.set_visible_hud(false)
 	main.cam.set_shot(Vector3(0.6, 2.9, 46.6), Vector3(4.9, 0.9, 36.9), 40.0)
-	Son.play("cloche", -10.0, 1.2)
+	Son.play("corne", -12.0, 1.25)
 	var t0 := Time.get_ticks_msec()
 	while not _trip.is_empty() and Time.get_ticks_msec() - t0 < 25000:      # sur un téléphone lent, la barque met plus longtemps
 		await main.get_tree().process_frame

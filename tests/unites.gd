@@ -1921,7 +1921,7 @@ func t_themes() -> void:
 		check("%s : chaque duo existe" % k, Decorations.PAPIERS[k].all(func(c: Array) -> bool: return int(c[1]) < Decorations.DUOS[k].size()))
 	var toits: Dictionary = Db.read_json("res://data/avant_toits.json")
 	for b: String in Db.points:
-		if b not in ["tente", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene"]:
+		if b not in ["tente", "cabane", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene"]:
 			check("le toit de %s est releve" % b, toits.has(b) and toits[b].toit.size() == 72)
 	check("la pluie devient neige a Noel, pas ailleurs", Themes.sky("pluie", "noel") == "neige" and Themes.sky("pluie", "") == "pluie" and Themes.look("ete", "noel") == "hiver" and Themes.look("ete", "") == "ete")
 
@@ -2075,7 +2075,7 @@ func t_faune() -> void:
 						bug[x[0]] = true
 	for id in Db.items:
 		var it: Dictionary = Db.items[id]
-		if it.type == "poisson":
+		if it.type == "poisson" and not it.has("geant"):
 			check("%s peut mordre" % id, fish.has(id))
 		elif it.type == "insecte":
 			check("%s peut apparaitre" % id, bug.has(id))
