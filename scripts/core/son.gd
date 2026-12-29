@@ -11,6 +11,7 @@ const TRACKS := [
 ]
 ## airs joués sans pause ; les autres laissent respirer l'île entre deux passages
 const SANS_PAUSE := ["ocarina", "musique_titre", "musique_boutique", "musique_musee", "musique_cafe", "musique_fete", "musique_course", "musique_ville", "musique_ville_nuit", "musique_ville_fete"]
+const PISTES := ["Musique", "Ambiance", "Effets"]
 const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent"]
 
 var chosen := ""                     ## air choisi au gramophone : il remplace la musique du lieu
@@ -33,11 +34,12 @@ var _duck := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for b in ["Musique", "Ambiance", "Effets"]:
-		if AudioServer.get_bus_index(b) < 0:
-			AudioServer.add_bus()
-			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
-			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	# D'un seul coup, et surtout pas avec « add_bus » : dans un navigateur, il range chaque nouvelle piste devant la piste
+	# principale. Elles se renvoient alors le son en rond, et plus rien ne s'entend (vérifié dans la version iPhone).
+	AudioServer.bus_count = PISTES.size() + 1
+	for i in PISTES.size():
+		AudioServer.set_bus_name(i + 1, PISTES[i])
+		AudioServer.set_bus_send(i + 1, "Master")
 	for i in 14:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Effets"

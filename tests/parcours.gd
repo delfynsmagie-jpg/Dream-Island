@@ -5894,6 +5894,11 @@ func e_panneau() -> void:
 	await check("le portail des rollers aussi", Affiche.spot_of("portail_rollers") != Vector2.INF)
 	await view(p + Vector2(0.2, 1.15), 0.0, 6.0, 0.3)
 	main.player.face_toward(Vector3(p.x, main.player.global_position.y, p.y))
+	if await wait(func(): return main.current != null and main.current.kind in Interactions.POSES, 1.5):
+		await act()                        # une fleur a poussé juste devant : on la cueille, puis le bouton revient au panneau
+		await pause(0.5)
+		await wait(playing, 6.0)
+		main.player.face_toward(Vector3(p.x, main.player.global_position.y, p.y))
 	await check("on peut le lire", await wait(func(): return main.current != null and main.current.kind == "evenements", 3.0))
 	await shot("panneau")
 	await act()
@@ -6269,6 +6274,7 @@ func e_ciel() -> void:
 		await check("on peut y aller a pied", main.walk.path_length(main.player.pos2(), Vector2(drop.pos.x, drop.pos.z)) > 0.0)
 		await _at(drop, 0.6)
 		await act()
+		await wait(func(): return Guide._stat("gouttes_ciel") > 0, 4.0)
 		await pause(0.6)
 		await check("une goutte de plus", Guide._stat("gouttes_ciel") == 1)
 	await _at(_sky_act("coussin_nuage"))
