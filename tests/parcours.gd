@@ -150,13 +150,13 @@ func check(what: String, cond: bool) -> bool:
 
 
 func wait(cond: Callable, timeout := 20.0) -> bool:
-	## Délai compté en temps de jeu : le résultat est le même sur une machine lente.
+	## Délai compté en temps de jeu : le résultat est le même sur une machine lente (une image très longue y compte pour 0,1 s, comme dans les jeux).
 	var t := 0.0
 	while t < timeout:
 		if cond.call():
 			return true
 		await get_tree().process_frame
-		t += get_process_delta_time()
+		t += minf(get_process_delta_time(), 0.1)
 	return cond.call()
 
 
