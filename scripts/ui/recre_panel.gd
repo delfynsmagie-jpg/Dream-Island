@@ -117,7 +117,7 @@ func _refresh() -> void:
 	_help.text = String(Recre.JEUX[what].aide)
 	if _teams:
 		_teams.visible = what in ["couleurs", "fanions"]
-		_teams.text = "Tes amis : contre toi" if against else "Tes amis : dans ton équipe"
+		_teams.set_text("Tes amis : contre toi" if against else "Tes amis : dans ton équipe")
 	_marks.queue_redraw()
 	_layout()
 

@@ -4516,6 +4516,63 @@ func t_groupe() -> void:
 	check("au départ, aucune étoile", Groupe.total() == 0 and Groupe.stars("minuit", "basse") == 0)
 
 
+func t_recre() -> void:
+	## La récré : quatre jeux, trois difficultés, des cadeaux qui existent, assez d'habitants sans magasin, et des annonces toujours vérifiées.
+	Jeu.state = Jeu.new_state()
+	check("quatre jeux, trois difficultés", Recre.JEUX.size() == 4 and Recre.DUR.size() == 3 and Recre.PAIE.size() == 4 and Recre.FOIS.size() == 3)
+	for g: String in Recre.JEUX:
+		var f: Dictionary = Recre.JEUX[g]
+		check("%s : un dessin, une phrase, une aide" % g, ResourceLoader.exists("res://assets/icons/%s.png" % f.icone) and f.dit != "" and f.aide != "" and Recre.EQUIPIERS.has(g))
+		check("%s : une étape de quête" % g, Guide.PAS.has("jeu_" + g) and not Guide.ok("jeu_" + g))
+		Jeu.stat("gagne_" + g)
+		check("%s : gagner coche l'étape" % g, Guide.ok("jeu_" + g))
+	var last := 0
+	for c: Array in Recre.CADEAUX:
+		check("cadeau %s : il existe, on ne peut pas l'acheter" % c[1], Db.items.has(c[1]) and Db.items[c[1]].get("exclu", false) and int(c[0]) > last and int(c[0]) <= 36)
+		last = c[0]
+	check("le tapis du chapitre existe", Db.items.has("tapis_couleurs"))
+	var free := Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
+	check("assez d'habitants sans magasin (%d)" % free.size(), free.size() >= 9)
+	for r in 3:
+		var f: Dictionary = CacheCache.RANGS[r]
+		check("cache-cache %d : des cachettes libres pour tout le monde" % r, int(f.places) >= int(f.copains) + 6 and int(f.copains) + 1 <= free.size())
+		check("cache-cache %d : on peut semer le chercheur" % r, float(f.v) * 1.32 < Player.RUN_SPEED + 0.1 and float(f.vue) < 9.0)
+		check("couleurs et fanions %d : les autres ne courent pas plus vite que nous" % r, float(Couleurs.RANGS[r].eux) < Player.RUN_SPEED and float(Fanions.RANGS[r].eux) < Player.RUN_SPEED)
+	check("on compte dans le parc", CacheCache.PARC.has_point(CacheCache.CAMP))
+	check("les camps sont sur la place, hors de la fontaine", JeuEquipe.CAMPS.all(func(p: Vector2) -> bool: return p.distance_to(JeuEquipe.C) < JeuEquipe.R - 1.0 and p.distance_to(JeuEquipe.C) > JeuEquipe.TROU + 1.0))
+	check("chacun chez soi", Fanions.ground(JeuEquipe.CAMPS[0]) == 0 and Fanions.ground(JeuEquipe.CAMPS[1]) == 1)
+	# une annonce venue d'un autre téléphone : bornée, vérifiée, ou refusée
+	var spots := []
+	for k in 12:
+		spots.append([-45.0 + 3.0 * k, -30.0, k % 5, 0.2])
+	var good := {"k": "cherche", "r": 1, "eq": [4, 7], "places": spots, "ou": range(12), "qui": free.slice(0, 7), "nb": 4}
+	var o := Recre.checked(4, 7, good)
+	check("une annonce juste passe", not o.is_empty() and o.places.size() == 12 and o.nb == 4 and o.r == 1)
+	check("celui qui annonce doit mener", Recre.checked(5, 7, good).is_empty())
+	check("et l'on doit en être", Recre.checked(4, 9, good).is_empty())
+	for bad: Dictionary in [{"k": "guerre"}, {"k": 12}, {"eq": "tous"}, {"eq": [4]}, {"eq": [4, "7"]}, {"places": 3}, {"places": [[1, 2], "x", null]}, {"ou": [0, 1]}, {"ou": [900, -3]}, {"qui": ["dragon", 5]}]:
+		var d := good.duplicate(true)
+		d.merge(bad, true)
+		check("annonce refusée : %s" % str(bad), Recre.checked(4, 7, d).is_empty())
+	var far := good.duplicate(true)
+	far.places[0] = [900.0, 900.0, 2, 0.0]
+	check("une cachette hors du parc ne passe pas", Recre.checked(4, 7, far).is_empty() or Recre.checked(4, 7, far).places.size() == 11)
+	far = good.duplicate(true)
+	far.r = 99
+	far.nb = -5
+	check("les nombres fous sont bornés", Recre.checked(4, 7, far).r == 2 and Recre.checked(4, 7, far).nb == 1)
+	var teams := {"k": "fanions", "r": 0, "eq": [4, 7], "camps": {4: 0, 7: 55}, "qui": free.slice(0, 8)}
+	check("les équipes aussi", Recre.checked(4, 7, teams).camps == {4: 0, 7: 1})
+	teams.camps = "rouge"
+	check("sans équipe donnée, tous chez les Soleils", Recre.checked(4, 7, teams).camps == {4: 0, 7: 0})
+	# la fenêtre du kiosque et celle du résultat s'ouvrent
+	for k in 3:
+		check("les étoiles de chaque difficulté", Recre.stars("cache", k) == 0)
+	Recre.mine().etoiles["cache:1"] = 3
+	check("elles s'additionnent", Recre.total() == 3 and Recre.stars("cache", 1) == 3)
+	Jeu.state = Jeu.new_state()
+
+
 func t_metiers() -> void:
 	## Les petits métiers : trois rangs chacun, des commandes toujours possibles, une paie qui monte, un cadeau qui existe.
 	Jeu.state = Jeu.new_state()

@@ -13,7 +13,7 @@ const JEUX := {
 	"couleurs": {"nom": "La bataille des couleurs", "icone": "pinceau", "dit": "Deux équipes, une place à peindre. La couleur qui couvre le plus gagne.",
 		"aide": "La place se peint sous tes pieds. Saute pour éclabousser. Renverse le seau quand il apparaît. Dans la peinture des autres, on avance moins vite."},
 	"fanions": {"nom": "Les fanions", "icone": "drapeau", "dit": "Prends le fanion d'en face et rapporte-le dans ton camp.",
-		"aide": "Dans ta moitié, touche ceux d'en face : ils repartent de leur camp. Dans la leur, évite-les. Trois fanions rapportés, et c'est gagné."},
+		"aide": "Chez toi, touche ceux d'en face : ils repartent de leur camp. Chez eux, évite-les : leur cercle est un abri tant que tu n'as pas pris le fanion. Le premier à trois gagne."},
 }
 const DUR := ["Facile", "Normal", "Difficile"]
 const PAIE := [15, 40, 75, 110]      ## piécettes, selon les étoiles
@@ -295,6 +295,7 @@ func _run(d: Dictionary) -> void:
 	main.inter.only = ["cachette"] if n is CacheCache else ["rien"]
 	main.refresh_action()
 	main.hud.set_visible_hud(true)
+	main.hud.set_bare(true)
 	await main.voile.open(0.4)
 	for k in [3, 2, 1]:
 		if step != "entree":
@@ -509,6 +510,7 @@ func _clear(all := true) -> void:
 			v.visible = true
 	_hidden.clear()
 	_used = []
+	main.hud.set_bare(false)
 	if all:
 		main.hud.set_visible_hud(true)
 		main._busy = false
@@ -549,7 +551,7 @@ func hears(from: int, d: Dictionary) -> void:
 		"part":
 			_gone(from)
 		"pars":
-			var o := _checked(from, Protocole.dict(d.get("d")))
+			var o := checked(from, me(), Protocole.dict(d.get("d")))
 			if _offer.get("id", 0) == from:
 				_offer = {}
 			if not o.is_empty() and step == "attente" and room.chef == from and not main._busy:
@@ -561,11 +563,11 @@ func hears(from: int, d: Dictionary) -> void:
 				game.hears(from, d)
 
 
-func _checked(from: int, d: Dictionary) -> Dictionary:
+static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 	## La partie qu'annonce celui qui mène, remise au propre. Vide si quelque chose ne va pas.
 	var g := Protocole.text(d.get("k"), 12)
 	var eq := Protocole.list(d.get("eq"), 8).filter(func(x: Variant) -> bool: return x is int)
-	if not JEUX.has(g) or eq.size() < 2 or eq[0] != from or me() not in eq:
+	if not JEUX.has(g) or eq.size() < 2 or eq[0] != from or mine_ not in eq:
 		return {}
 	var who := Protocole.list(d.get("qui"), 12).filter(func(w: Variant) -> bool: return w is String and Citadins.townie(w))
 	var o := {"k": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "qui": who}

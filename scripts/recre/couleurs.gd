@@ -143,8 +143,7 @@ func _turn(delta: float) -> void:
 			recess.tell({"e": "carte", "c": _pack()})
 		if t >= limit:
 			if not alone():
-				recess.tell({"e": "carte", "c": _pack()})
-				recess.tell({"e": "fini"})
+				recess.tell({"e": "fini", "c": _pack()})
 			over()
 	else:
 		_drift(delta)
@@ -341,7 +340,8 @@ func _pack() -> PackedByteArray:
 	return b
 
 
-func _unpack(b: PackedByteArray) -> void:
+func _unpack(b: PackedByteArray, last := false) -> void:
+	## Ce que l'on vient de peindre soi-même reste à l'écran un instant, sauf à la fin : là, un seul compte est juste.
 	@warning_ignore("integer_division")
 	if b.size() != N * N / 4:
 		return
@@ -351,7 +351,7 @@ func _unpack(b: PackedByteArray) -> void:
 			continue
 		@warning_ignore("integer_division")
 		var v := (b[q / 4] >> ((q % 4) * 2)) & 3
-		if v < 3 and (_clock - _fresh[q] > 0.9 or not running):
+		if v < 3 and (last or _clock - _fresh[q] > 0.9):
 			cells[q] = v
 		if cells[q] > 0:
 			counts[cells[q] - 1] += 1
@@ -366,10 +366,8 @@ func hears(from: int, d: Dictionary) -> void:
 			if not boss:
 				_follow_boss(d)
 		"carte":
-			if not boss and d.get("c") is PackedByteArray:
+			if not boss and running and d.get("c") is PackedByteArray:
 				_unpack(d.c)
-				if not running:
-					_show()
 		"saut":
 			var key := str(from)
 			if from in crew and p != Vector2.INF and p.distance_to(spot_of(from)) < 3.0 and float(_rest.get(key, 0.0)) <= 0.0:
@@ -385,7 +383,9 @@ func hears(from: int, d: Dictionary) -> void:
 				if p.distance_to(main.player.pos2()) < 1.6:
 					Settings.vibrate(30)
 		"fini":
-			if not boss:
+			if not boss and running:
+				if d.get("c") is PackedByteArray:
+					_unpack(d.c, true)
 				over()
 
 

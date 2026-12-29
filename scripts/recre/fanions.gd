@@ -2,12 +2,18 @@ class_name Fanions
 extends JeuEquipe
 ## Le jeu des fanions : va prendre celui de l'autre équipe, dans son camp, et rapporte-le dans le tien.
 ## Chez toi, tu peux toucher ceux d'en face ; chez eux, c'est toi qui peux être touché : on repart alors de son camp.
+## Le cercle de chaque camp est un abri : tant que l'on n'a pas pris le fanion, personne n'y touche personne.
 
-const TOUCHE := 0.86
-const PRISE := 1.15
-const ARRIVE := 1.45
+const PRISE := 0.85
+const CERCLE := 1.9                  ## rayon de l'abri
 const BUT := 3
-const RANGS := [{"eux": 3.05, "nous": 3.55, "garde": 2.6}, {"eux": 3.55, "nous": 3.5, "garde": 3.1}, {"eux": 3.95, "nous": 3.45, "garde": 3.6}]
+## facile, normal, difficile : allure de ceux d'en face, des nôtres, de leur gardien ; à quelle distance ils nous touchent ; jusqu'où il sort
+const RANGS := [
+	{"eux": 3.05, "nous": 3.5, "garde": 2.5, "touche": 0.62, "sort": 4.4},
+	{"eux": 3.5, "nous": 3.5, "garde": 2.8, "touche": 0.66, "sort": 4.8},
+	{"eux": 3.85, "nous": 3.45, "garde": 3.3, "touche": 0.76, "sort": 5.5},
+]
+const NOTRE_GARDE := 2.9
 
 var flags: Array[Dictionary] = []    ## 0 : celui des Soleils, 1 : celui des Lunes. {n, home, at, by}
 var points := [0, 0]
@@ -28,8 +34,9 @@ func _prepare(d: Dictionary) -> void:
 
 func _field(_d: Dictionary) -> void:
 	for k in 2:
-		thing(["camp_soleil", "camp_lune"][k], CAMPS[k], 0.0, 0.012)
-		var home: Vector2 = CAMPS[k] + Vector2(-0.55 if k == 0 else 0.55, -0.45)
+		var pad := thing(["camp_soleil", "camp_lune"][k], CAMPS[k], 0.0, 0.012)
+		pad.scale = Vector3(CERCLE / 1.24, 1.0, CERCLE / 1.24)
+		var home: Vector2 = CAMPS[k] + Vector2(-0.95 if k == 0 else 0.95, -0.2)
 		var n := thing(["fanion_soleil", "fanion_lune"][k], home, 0.0 if k == 0 else PI)
 		flags.append({"n": n, "home": home, "at": home, "by": ""})
 	for c in pals:
@@ -37,12 +44,12 @@ func _field(_d: Dictionary) -> void:
 	for k in 2:
 		var l := pals.filter(func(c: Copain) -> bool: return c.team == k)
 		for j in l.size():
-			(l[j] as Copain).job = {"garde": j == 0 and l.size() > 1, "t": 0.0, "cote": 1.0 if randf() < 0.5 else -1.0, "k": pals.find(l[j])}
+			(l[j] as Copain).job = {"garde": j == 0 and l.size() > 1, "t": 0.0, "cote": 1.0 if (j + k) % 2 == 0 else -1.0, "k": pals.find(l[j]), "abri": 0.0}
 	_line()
 
 
 func _start(k: int, j: int) -> Vector2:
-	return CAMPS[k] + Vector2(1.7 if k == 0 else -1.7, [0.0, -1.9, 1.9][j % 3])
+	return CAMPS[k] + Vector2(2.3 if k == 0 else -2.3, [0.0, -1.9, 1.9][j % 3])
 
 
 func _line() -> void:
@@ -72,6 +79,11 @@ func _line() -> void:
 func go() -> void:
 	super()
 	say("Va prendre le fanion %s !" % ("des Lunes" if side == 0 else "des Soleils"), 2.6, COULEURS[1 - side])
+
+
+static func sheltered(p: Vector2, k: int) -> bool:
+	## Dans le cercle de ce camp.
+	return p.distance_to(CAMPS[k]) < CERCLE
 
 
 static func ground(p: Vector2) -> int:
@@ -163,13 +175,16 @@ func name_key(key: String) -> String:
 func _rules() -> void:
 	var all := bodies()
 	# toucher : on est vulnérable chez les autres
+	var reach := float(RANGS[rank].touche)
 	for a: Array in all:
 		if ground(a[2]) == a[1] or float(_safe.get(a[0], 0.0)) > 0.0 or float(_still.get(a[0], 0.0)) > 0.0 or a[3] and (a[3] as Copain).frozen > 0.0:
 			continue
+		if sheltered(a[2], 1 - int(a[1])) and flags[1 - int(a[1])].by != a[0]:
+			continue
 		for b: Array in all:
-			if b[1] == a[1] or float(_still.get(b[0], 0.0)) > 0.0 or b[3] and (b[3] as Copain).frozen > 0.0:
+			if b[1] == a[1] or float(_still.get(b[0], 0.0)) > 0.0 or b[3] and (b[3] as Copain).frozen > 0.0 or sheltered(b[2], b[1]):
 				continue
-			if (a[2] as Vector2).distance_to(b[2]) < TOUCHE:
+			if (a[2] as Vector2).distance_to(b[2]) < (reach if int(b[1]) != side or not alone() else 0.86):
 				_tag(a, b)
 				break
 	# prendre, rapporter
@@ -178,7 +193,7 @@ func _rules() -> void:
 		var f := flags[foe]
 		if f.by == "" and (a[2] as Vector2).distance_to(f.at) < PRISE and not (a[3] and (a[3] as Copain).frozen > 0.0) and float(_still.get(a[0], 0.0)) <= 0.0:
 			_take(foe, a[0])
-		elif f.by == a[0] and (a[2] as Vector2).distance_to(CAMPS[a[1]]) < ARRIVE:
+		elif f.by == a[0] and sheltered(a[2], a[1]):
 			_score_for(int(a[1]), a[0])
 			if not running:
 				return
@@ -203,6 +218,9 @@ func _tagged(key: String, by: String) -> void:
 	var n := _body(key)
 	if n:
 		main.fx.burst("etoile", n.global_position + Vector3(0, 0.9, 0), 12)
+	if by.begins_with("b") and boss:
+		pals[int(by.trim_prefix("b"))].frozen = 1.1
+		pals[int(by.trim_prefix("b"))].say("Touché !", 1.0)
 	if by == me:
 		touched += 1
 		say("Touché !", 1.2, COULEURS[side])
@@ -289,27 +307,46 @@ func _think(c: Copain, delta: float) -> void:
 	var speed := 1.0
 	var to: Vector2
 	c.job.t = float(c.job.t) - delta
+	var hidden: bool = sheltered(c.at, foe) and theirs.by != key
+	c.job.abri = float(c.job.abri) + delta if hidden else 0.0
 	if theirs.by == key:
 		# il l'a : retour au camp, en évitant tout le monde
 		to = _round(c, CAMPS[c.team])
-		speed = 0.88
+		speed = 0.9
 	elif mine.by != "" and (c.job.garde or ground(_at(mine.by)) == c.team and c.at.distance_to(_at(mine.by)) < 7.0):
-		# on nous vole : on court après
-		to = _at(mine.by)
+		# on nous vole : on lui coupe la route
+		var p := _at(mine.by)
+		to = p + (CAMPS[foe] - p).normalized() * minf(2.4, p.distance_to(c.at) * 0.45)
 		if ground(c.at) != c.team:
 			to = _round(c, CAMPS[c.team])
 	elif c.job.garde:
 		to = _guard(c)
-		speed = float(RANGS[rank].garde) / 3.4 if c.team != side else 1.0
+		speed = (float(RANGS[rank].garde) if c.team != side else NOTRE_GARDE) / c.pace
 	elif theirs.by != "":
-		# un équipier le porte : on l'accompagne
+		# un équipier le porte : on rentre avec lui
 		to = _round(c, C + Vector2(0, 7.2 * float(c.job.cote)) if ground(c.at) == c.team else CAMPS[c.team])
+	elif hidden:
+		# à l'abri dans leur cercle : on attend que la voie soit libre, puis on prend et l'on file
+		var free := _nearest_foe(c) > 2.7 or float(c.job.abri) > 2.2 + 0.7 * int(c.job.k)
+		to = theirs.at if free else c.at
 	else:
-		to = _round(c, theirs.at)
-	var dir := (to - c.at).normalized() if to.distance_to(c.at) > 0.25 else Vector2.ZERO
-	if ground(c.at) != c.team:
+		# par le côté, jamais tout droit sur le gardien
+		var aim: Vector2 = CAMPS[foe]
+		if c.at.distance_to(aim) > 5.0:
+			aim += Vector2(0, 4.4 * float(c.job.cote))
+		to = _round(c, aim)
+	var dir := (to - c.at).normalized() if to.distance_to(c.at) > 0.2 else Vector2.ZERO
+	if ground(c.at) != c.team and not hidden:
 		dir = _dodge(c, dir)
 	c.steer(dir, speed, delta)
+
+
+func _nearest_foe(c: Copain) -> float:
+	var best := 99.0
+	for b: Array in bodies():
+		if b[1] != c.team and not (b[3] and (b[3] as Copain).frozen > 0.0):
+			best = minf(best, c.at.distance_to(b[2]))
+	return best
 
 
 func _at(key: String) -> Vector2:
@@ -337,19 +374,34 @@ func _round(c: Copain, to: Vector2) -> Vector2:
 
 
 func _guard(c: Copain) -> Vector2:
-	## Le gardien reste devant le fanion ; il sort à la rencontre de celui qui approche.
+	## Le gardien tourne autour du cercle sans y entrer. Il sort à la rencontre de celui qui approche, et guette celui qui s'y abrite.
+	var camp: Vector2 = CAMPS[c.team]
 	var best := Vector2.INF
-	var bd := 6.4 if c.team != side or rank == 0 else 7.2
+	var bd := float(RANGS[rank].sort) if c.team != side else 5.0
+	var guest := Vector2.INF
 	for b: Array in bodies():
-		if b[1] == c.team or ground(b[2]) != c.team or float(_safe.get(b[0], 0.0)) > 0.5:
+		if b[1] == c.team or ground(b[2]) != c.team or float(_safe.get(b[0], 0.0)) > 0.4:
 			continue
-		var l := (b[2] as Vector2).distance_to(CAMPS[c.team])
+		if sheltered(b[2], c.team):
+			guest = b[2]
+			continue
+		var l := (b[2] as Vector2).distance_to(camp)
 		if l < bd:
 			bd = l
 			best = b[2]
-	if best != Vector2.INF:
-		return best
-	return CAMPS[c.team] + Vector2((2.5 if c.team == 0 else -2.5), 1.9 * sin(_clock * 0.9 + c.team * 2.0))
+	var out := Vector2(1.0 if c.team == 0 else -1.0, 0.0)
+	var to := best
+	if best == Vector2.INF:
+		# personne à rattraper : il fait les cent pas ; si quelqu'un est à l'abri, il l'attend un peu plus loin
+		to = camp + out.rotated(0.75 * sin(_clock * (1.1 if guest != Vector2.INF else 0.7) + c.team * 2.0)) * (CERCLE + (2.4 if guest != Vector2.INF else 1.0))
+	# jamais à travers le cercle : on en fait le tour
+	var a := c.at - camp
+	var b_ := to - camp
+	if b_.length() < CERCLE + 0.35:
+		to = camp + b_.normalized() * (CERCLE + 0.35) if b_.length() > 0.05 else c.at
+	if absf(a.angle_to(to - camp)) > 0.9 and a.length() < CERCLE + 2.0:
+		to = camp + a.normalized().rotated(0.6 * signf(a.angle_to(to - camp))) * (CERCLE + 0.7)
+	return to
 
 
 func _dodge(c: Copain, dir: Vector2) -> Vector2:
@@ -452,5 +504,7 @@ func _paint() -> void:
 		if p.distance_to(main.player.pos2()) > 1.6:
 			_pointer(p, Color("#ff7a5c"), "ton fanion")
 	elif flags[1 - side].by == "":
+		if sheltered(main.player.pos2(), 1 - side) and _word_t <= 0.0:
+			say("À l'abri ! Prends le fanion quand la voie est libre", 0.2, Color.WHITE)
 		if flags[1 - side].at.distance_to(main.player.pos2()) > 2.4:
 			_pointer(flags[1 - side].at, COULEURS[1 - side], "fanion")

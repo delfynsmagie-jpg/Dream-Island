@@ -2768,6 +2768,177 @@ func ami_ville() -> void:
 	flag("fin")
 
 
+# --- la récré, à deux -----------------------------------------------------------------------------------------------------------------
+
+func _open_kiosk(g: String, join: String, against := false) -> void:
+	## Devant le comptoir, avec la vraie fenêtre : ouvrir une partie, ou rejoindre celle de quelqu'un.
+	var r := main.recess
+	await real_wait(playing, 15.0)
+	main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
+	await pause(0.3)
+	if join != "":
+		await check("on voit que %s attend du monde" % join, await real_wait(func(): return not r.offer().is_empty() and r._name(r.offer().id) == join and r.offer().g == g, 40.0))
+	r.open()
+	await real_wait(func(): return main.panel is RecrePanel, 5.0)
+	var p := main.panel as RecrePanel
+	if p == null:
+		return
+	if join != "":
+		await check("la fenetre propose de rejoindre %s" % join, p._wait != null and p._wait.text == "Rejoindre " + join and not p._go.visible)
+	else:
+		p.what = g
+		p.rank = 0
+		p.against = against
+		p._refresh()
+	p._wait.pressed.emit()
+	await check("on attend au kiosque", await real_wait(func(): return r.step == "attente" and r.room.g == g, 6.0))
+
+
+func hote_recre() -> void:
+	## Mika anime la ville. Il cherche Zoé ; puis c'est Zoé qui mène les fanions, et Mika la bataille des couleurs, l'un contre l'autre.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var r := main.recess
+	var zoe: int = main.share.friends.keys()[0]
+	# --- cache-cache
+	await _open_kiosk("cherche", "")
+	flag("a_ouvre")
+	await check("Zoe s'inscrit", await real_wait(func(): return zoe in r.room.get("eq", []), 30.0))
+	await check("son nom est sur la carte", r._wait_ui != null and r._wait_ui._who.text.contains("Zoé") and r._wait_ui._go.visible)
+	r._wait_ui.start.emit()
+	await must("la partie commence", await real_wait(func(): return r.step == "jeu" and r.game is CacheCache, 20.0))
+	var c := r.game as CacheCache
+	await check("Mika cherche, Zoe et quatre habitants se cachent", c.seeking and c.crew == [1, zoe] and c.hiders().size() == 4 and c.total() == 5)
+	await check("elle s'est cachee", await real_wait(func(): return int(c.where.get(zoe, -1)) >= 0, 25.0))
+	await check("on ne la voit plus", await real_wait(func(): return _see("Zoé") != null and _see("Zoé").aside and not _see("Zoé").avatar.visible, 5.0))
+	await real_wait(func(): return c.count <= 0.0, 25.0)
+	await pause(0.5)
+	await _look_in(c, c.where[zoe])
+	await check("Mika la trouve", await real_wait(func(): return c.out.has(zoe) and c.found == 1, 6.0))
+	for o: Copain in c.hiders():
+		await real_wait(func(): return c._busy <= 0.0, 3.0)
+		await _look_in(c, o.job.n)
+		await real_wait(func(): return o.job.trouve, 3.0)
+	await check("tout le monde est trouve", await real_wait(func(): return main.panel is ConcertPanel, 15.0) and int(Jeu.state.stats.get("recres_amis", 0)) == 1)
+	flag("a_fini_1")
+	await until("b_fini_1", 60.0)
+	main.panel.close()
+	await real_wait(func(): return playing() and r.step == "", 12.0)
+	# --- les fanions, menés par Zoé
+	await until("b_ouvre", 60.0)
+	await _open_kiosk("fanions", "Zoé")
+	await must("Zoe donne le depart, les fanions commencent", await real_wait(func(): return r.step == "jeu" and r.game is Fanions, 60.0))
+	var f := r.game as Fanions
+	await check("c'est Zoe qui mene ; on est face a face", not f.boss and f.side == 1 and int(f.sides[zoe]) == 0 and f.pals.size() == 4)
+	await pause(3.0)
+	var there := str_to_var(await until("b_places", 30.0)) as Array
+	var worst := 0.0
+	if there != null and there.size() == f.pals.size():
+		for k in there.size():
+			worst = maxf(worst, (there[k] as Vector2).distance_to(f.pals[k].at))
+	await check("on voit les memes habitants aux memes places (au pire %.1f m)" % worst, there != null and there.size() == 4 and worst < 2.6)
+	main.player.teleport(f.flags[0].home + Vector2(0.4, 0.5))
+	await check("Mika prend le fanion de Zoe", await real_wait(func(): return f.flags[0].by == "1", 6.0))
+	flag("a_le_fanion")
+	main.player.teleport(Vector2(main.walk.nearest_free(JeuEquipe.CAMPS[1] + Vector2(-0.6, 0.4))))
+	await check("et le rapporte : un point", await real_wait(func(): return f.points[1] == 1 and f.carried == 1, 6.0))
+	flag("a_un_point")
+	await check("la partie s'arrete en meme temps", await real_wait(func(): return main.panel is ConcertPanel, 40.0))
+	flag("a_fini_2")
+	await until("b_fini_2", 60.0)
+	main.panel.close()
+	await real_wait(func(): return playing() and r.step == "", 12.0)
+	# --- la bataille des couleurs, l'un contre l'autre
+	await _open_kiosk("couleurs", "", true)
+	flag("a_ouvre_2")
+	await check("Zoe revient", await real_wait(func(): return zoe in r.room.get("eq", []), 30.0))
+	r._wait_ui.start.emit()
+	await must("la bataille commence", await real_wait(func(): return r.step == "jeu" and r.game is Couleurs, 20.0))
+	var k := r.game as Couleurs
+	await check("quatre contre quatre", k.boss and k.pals.size() == 6 and int(k.sides[zoe]) == 1)
+	k.limit = 14.0
+	while k.running:
+		if main.player.path.is_empty():
+			main.player.go_to(k.random_spot())
+		await get_tree().process_frame
+	flag("a_score", "%d %d" % [k.counts[0], k.counts[1]])
+	await check("le resultat s'affiche", await real_wait(func(): return main.panel is ConcertPanel, 12.0))
+	await until("fin_recre", 90.0)
+	main.panel.close()
+	await real_wait(func(): return playing() and r.step == "", 12.0)
+	await check("tout est range", main.inter.only.is_empty() and main.player.avatar.visible and r.game == null)
+	flag("fin_recre_a")
+
+
+func ami_recre() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	var r := main.recess
+	# --- cache-cache
+	await until("a_ouvre", 90.0)
+	await _open_kiosk("cherche", "Mika")
+	await must("la partie de Mika commence", await real_wait(func(): return r.step == "jeu" and r.game is CacheCache, 60.0))
+	var c := r.game as CacheCache
+	await check("Zoe se cache, Mika cherche", not c.seeking and not c.boss and c.crew[0] == 1 and c.spots.size() == 12)
+	var free: Array = range(c.spots.size()).filter(func(n: int) -> bool: return not c.hiders().any(func(o: Copain) -> bool: return int(o.job.n) == n))
+	await _look_in(c, free[0])
+	await check("elle est dans sa cachette", await real_wait(func(): return c.hidden_in == free[0], 4.0) and not main.player.avatar.visible)
+	await check("Mika l'a trouvee", await real_wait(func(): return c.caught, 60.0) and main.player.avatar.visible and not main.player.locked)
+	await check("on voit les autres se faire trouver (%d)" % c.found, await real_wait(func(): return c.hiders().filter(func(o: Copain) -> bool: return o.job.trouve).size() == 4, 40.0))
+	await check("la partie de Zoe finit aussi", await real_wait(func(): return main.panel is ConcertPanel, 15.0) and int(Jeu.state.stats.get("recres", 0)) == 1)
+	flag("b_fini_1")
+	await until("a_fini_1", 60.0)
+	main.panel.close()
+	await real_wait(func(): return playing() and r.step == "", 12.0)
+	# --- les fanions : c'est elle qui mène, et la ville de Mika passe ses messages
+	await _open_kiosk("fanions", "", true)
+	flag("b_ouvre")
+	await check("Mika s'inscrit", await real_wait(func(): return 1 in r.room.get("eq", []), 40.0))
+	r._wait_ui.start.emit()
+	await must("les fanions commencent", await real_wait(func(): return r.step == "jeu" and r.game is Fanions, 20.0))
+	var f := r.game as Fanions
+	await check("Zoe mene, Mika est en face", f.boss and f.side == 0 and int(f.sides[1]) == 1)
+	f.limit = 200.0
+	f._safe["1"] = 90.0                  # l'essai vérifie que tout passe d'un téléphone à l'autre, pas l'adresse de Mika
+	await pause(3.0)
+	flag("b_places", var_to_str(f.pals.map(func(o: Copain) -> Vector2: return o.at)))
+	await until("a_le_fanion", 60.0)
+	await check("Zoe voit Mika avec son fanion", await real_wait(func(): return f.flags[0].by == "1", 5.0))
+	await until("a_un_point", 60.0)
+	await check("un point pour les Lunes", f.points[1] == 1)
+	f.limit = f.t + 2.0
+	await check("fin des fanions", await real_wait(func(): return main.panel is ConcertPanel, 20.0))
+	flag("b_fini_2")
+	await until("a_fini_2", 60.0)
+	main.panel.close()
+	await real_wait(func(): return playing() and r.step == "", 12.0)
+	# --- la bataille des couleurs
+	await until("a_ouvre_2", 60.0)
+	await _open_kiosk("couleurs", "Mika")
+	await must("la bataille de Mika commence", await real_wait(func(): return r.step == "jeu" and r.game is Couleurs, 60.0))
+	var k := r.game as Couleurs
+	await check("Zoe est chez les Lunes", k.side == 1 and not k.boss and k.pals.size() == 6)
+	while k.running:
+		if main.player.path.is_empty():
+			main.player.go_to(k.random_spot())
+		await get_tree().process_frame
+	var said := (await until("a_score", 30.0)).split(" ")
+	await pause(0.5)
+	await check("les deux telephones donnent le meme score (%d-%d, %s)" % [k.counts[0], k.counts[1], " ".join(said)], said.size() == 2 and absi(int(said[0]) - k.counts[0]) <= 4 and absi(int(said[1]) - k.counts[1]) <= 4)
+	await check("le resultat s'affiche", await real_wait(func(): return main.panel is ConcertPanel, 12.0))
+	flag("fin_recre")
+	main.panel.close()
+	await check("Zoe est revenue au kiosque", await real_wait(func(): return playing() and r.step == "", 12.0) and main.player.pos2().distance_to(Recre.door()) < 2.0)
+	await until("fin_recre_a", 60.0)
+
+
 # --- le groupe de musique, à deux ---------------------------------------------------------------------------------------------------
 
 func hote_groupe() -> void:

@@ -4,14 +4,15 @@ extends PartieRecre
 ## On se cache dans quelque chose : un buisson, un tonneau, un carton, un tas de feuilles, une petite tente. Rien n'est caché ailleurs.
 ## À plusieurs, celui qui lance la partie la mène ; les autres se cachent.
 
-const PARC := Rect2(-51.0, -42.0, 42.0, 25.0)
+const PARC := Rect2(-51.5, -43.0, 43.0, 20.0)      ## au nord des maisons : de plus près, leurs toits cacheraient tout
 const CAMP := Vector2(-24.5, -28.6)
 const SORTES := ["buisson", "tonneau", "carton", "feuilles", "tente"]
-## facile, normal, difficile : cachettes, copains cachés, durée quand on cherche, durée quand on se cache, allure du chercheur, sa vue, son angle
+## facile, normal, difficile : cachettes, copains cachés, durée quand on cherche, durée quand on se cache ; puis le chercheur : son allure, sa vue, son angle,
+## le temps qu'il réfléchit entre deux cachettes, et combien il en ouvre avant de tomber sur un vrai joueur (être trouvé d'entrée, ce n'est pas du jeu)
 const RANGS := [
-	{"places": 12, "copains": 5, "cherche": 125.0, "cache": 75.0, "v": 2.45, "vue": 5.6, "angle": 30.0},
-	{"places": 14, "copains": 6, "cherche": 120.0, "cache": 90.0, "v": 2.9, "vue": 6.8, "angle": 35.0},
-	{"places": 16, "copains": 7, "cherche": 115.0, "cache": 105.0, "v": 3.3, "vue": 8.0, "angle": 40.0},
+	{"places": 12, "copains": 5, "cherche": 125.0, "cache": 70.0, "v": 2.35, "vue": 5.4, "angle": 30.0, "pense": 1.5, "loin": 3},
+	{"places": 14, "copains": 6, "cherche": 120.0, "cache": 85.0, "v": 2.8, "vue": 6.6, "angle": 35.0, "pense": 0.8, "loin": 2},
+	{"places": 16, "copains": 7, "cherche": 115.0, "cache": 100.0, "v": 3.2, "vue": 7.8, "angle": 40.0, "pense": 0.3, "loin": 1},
 ]
 const COMPTE := [6.0, 14.0]          ## le chercheur compte : seul, il ferme les yeux six secondes ; pour se cacher, on en a quatorze
 const PRES := 1.75                   ## on ouvre une cachette de cette distance
@@ -52,6 +53,7 @@ var _limits: MeshInstance3D
 var _tell := 0.0
 var _busy := 0.0
 var _checked := 0
+var _opened := 0                     ## cachettes que l'habitant a déjà ouvertes
 
 
 func _prepare(d: Dictionary) -> void:
@@ -142,6 +144,11 @@ static func _room_around(m: Main, p: Vector2) -> bool:
 
 func _add_spot(p: Vector2, k: int, yaw: float) -> void:
 	var node := thing(SORTES[k], p, yaw)
+	# un cercle de lumière au sol : on reconnaît de loin ce dans quoi on peut se cacher
+	var light := Pickups.ring(node.position, main.data.normal(p.x, p.y))
+	light.scale = Vector3(1.75, 1.0, 1.75)
+	main.world.add_child(light)
+	marks.append(light)
 	var i := main.inter.add(Interactable.make("cachette", node.position + Vector3(0, 0.5, 0), PRES, "Regarder" if seeking else "Se cacher", "oeil", {"n": spots.size()}, 2))
 	i.enabled = false
 	spots.append({"p": p, "k": k, "n": node, "i": i, "qui": null, "vu": -99.0, "id": main.walk.add_circle(p.x, p.y, 0.46)})
@@ -560,7 +567,7 @@ func _peek(_delta: float) -> Array:
 	## Bien caché, on voit plus large : assez pour guetter celui qui cherche.
 	var p := main.player.global_position
 	var yaw := main.cam.yaw
-	return [p + Vector3(sin(yaw) * 9.6, 9.4, cos(yaw) * 9.6), p + Vector3(0, 0.3, 0), 46.0]
+	return [p + Vector3(sin(yaw) * 7.4, 12.2, cos(yaw) * 7.4), p + Vector3(0, 0.3, 0), 48.0]
 
 
 func _hide(delta: float) -> void:
@@ -683,16 +690,19 @@ func _prowl(delta: float) -> void:
 				_choose()
 			elif seeker.arrived():
 				_state = "regarde"
-				_look = 0.85
+				_look = 0.95
 				seeker.face = ((spots[_aim].p as Vector2) - seeker.at).normalized()
 				seeker.say("Hmm…", 1.0)
 		"regarde":
 			_look -= delta
-			if _look <= 0.0:
-				_check(_aim)
-				if running:
-					_aim = -1
-					_state = "va"
+			if _look <= 0.0 and _aim >= 0:
+				var n := _aim
+				_aim = -1
+				_look = float(RANGS[rank].pense)
+				_opened += 1
+				_check(n)
+			elif _look <= 0.0 and running:
+				_state = "va"
 		"court":
 			_chase(delta)
 	if running:
@@ -704,6 +714,8 @@ func _choose() -> void:
 	var best := -1
 	var bs := 1e9
 	for n in spots.size():
+		if _opened < int(RANGS[rank].loin) and where.values().has(n):
+			continue
 		var ago := t - float(spots[n].vu)
 		var s: float = (spots[n].p as Vector2).distance_to(seeker.at) + randf_range(0.0, 9.0) + (26.0 * clampf(1.0 - ago / 45.0, 0.0, 1.0) if float(spots[n].vu) > -50.0 else 0.0)
 		if s < bs:
@@ -968,7 +980,7 @@ func _paint() -> void:
 		if not Rect2(Vector2.ZERO, size).grow(-70.0).has_point(p):
 			_pointer(seeker.at, Color("#ff7a5c") if spying else Color("#ffe08a"), "%d m" % roundi(seeker.at.distance_to(main.player.pos2())))
 		if spying and _state == "court" or spying and not boss:
-			_text(Style.F_TITRE, "Il t'a vu ! Cours !", Vector2(size.x * 0.5, Style.safe_margins(self).y + 144.0), 34, Color("#ff7a5c"))
+			_text(Style.F_TITRE, "Il t'a vu ! Cours !", Vector2(size.x * 0.5, Style.safe_margins(self).y + 142.0), 36, Color("#ff7a5c"))
 	elif seeking and count <= 0.0 and _far > 0.0:
 		_pointer(CAMP, Color("#ffe08a"))
 

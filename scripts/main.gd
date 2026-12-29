@@ -980,9 +980,9 @@ func _process(delta: float) -> void:
 		_title_shot()
 		_ease_title(delta)
 		return
-	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing
+	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing or jobs.step != "" or band.step != "" or recess.step not in ["", "attente"]
 	if news.hold != quiet:
-		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation
+		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation, du service ou de la partie
 	_amb_t -= delta
 	if _amb_t <= 0.0:
 		_amb_t = 0.4
