@@ -207,16 +207,15 @@ func act(i: Interactable) -> bool:
 
 
 func _choice() -> ChoixPanel:
-	## La gare : le Monde des Nuages d'abord, puis les îles à ressources.
-	var p := main.travel._choice(true)
-	p.heading = "La gare des nuages"
-	p.note = "Tout en haut, le Monde des Nuages : le train y va autant que tu veux. " + ("Vers les îles à ressources, un aller-retour toutes les demi-heures." if Voyages.free_train() else "Vers les îles à ressources, il repasse dans %s." % Clock.after())
+	## La gare des nuages ne va qu'aux nuages. Les îles à ressources, c'est au port.
+	var p := ChoixPanel.new("La gare des nuages", "Le train y monte autant que tu veux, et il te ramène quand tu veux.", Vector2(1080, 420))
+	p.leaves = true
 	var txt: String = FICHE.desc
 	if not reached():
 		txt = "Le train n'y monte pas encore. Il attend que tu sois au niveau %d." % int(Db.cles.nuages)
 	elif lit():
 		txt = "Le Grand Soleil est debout. On t'attend là-haut."
-	p.options.push_front([NOM, txt, load("res://assets/textures/carte_nuages.png"), func() -> void: rise(), reached(), Style.SOLEIL])
+	p.options.append([NOM, txt, load("res://assets/textures/carte_nuages.png"), func() -> void: rise(), reached(), Style.SOLEIL])
 	return p
 
 

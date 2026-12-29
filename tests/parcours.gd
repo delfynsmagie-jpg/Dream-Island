@@ -6184,6 +6184,8 @@ func e_ciel() -> void:
 		return
 	await pause(0.6)
 	await shot("ciel_gare")
+	await check("la gare ne va qu'aux nuages", main.panel.options.size() == 1 and main.panel.options[0][0] == Nuages.NOM)
+	await check("les trois iles partent du port", main.travel._choice().options.map(func(o: Array) -> String: return o[0]) == Voyages.ILES.values().map(func(d: Dictionary) -> String: return d.nom))
 	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
 	await check("on est assis dans la nacelle", await wait(func(): return main.player.sitting, 8.0))
 	await pause(0.7)

@@ -56,7 +56,7 @@ func menu(who: String) -> Array:
 func dialogue(n: String) -> bool:
 	if n != "voyager":
 		return false
-	main.dialogue_panel(_choice(false), "Les vagues seront encore là demain. Moi aussi !")
+	main.dialogue_panel(_choice(), "Les vagues seront encore là demain. Moi aussi !")
 	return true
 
 
@@ -73,13 +73,10 @@ func act(i: Interactable) -> bool:
 				main._narrate(["La barque va jusqu'aux trois îles à ressources. Elle attend que tu aies le pied marin : reviens au niveau %d." % int(Db.cles.voyages)] if not reached() else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
 			else:
 				Son.play("ui_ouvrir", -5.0)
-				main._open_panel(_choice(false))
+				main._open_panel(_choice())
 		"train":
 			if not Salon.on() and (Jeu.guest() or main.share.company()):
 				main._narrate(["Le train des nuages ne prend qu'un voyageur à la fois. À plusieurs, on reste ici."])
-				return true
-			Son.play("ui_ouvrir", -5.0)
-			main._open_panel(_choice(true))
 		"stele":
 			Son.play("ui_ouvrir", -6.0)
 			var plan := Jeu.learn_from("ile:" + main.data.id())
@@ -103,39 +100,44 @@ static func reached() -> bool:
 	return Jeu.open("voyages") or int(Jeu.state.get("stats", {}).get("voyages", 0)) > 0
 
 
-static func free_train() -> bool:
+static func free_trip() -> bool:
+	## Le voyage offert de cette demi-heure n'a pas encore servi. (« train » : son nom dans les parties déjà commencées.)
 	return int(Jeu.state.calendrier.get("train", -1)) != Clock.tour
 
 
-func _choice(train: bool) -> ChoixPanel:
+func _choice() -> ChoixPanel:
+	## Au port : les trois îles à ressources. Un aller-retour est offert toutes les demi-heures ; avant, il faut une perle de rêve.
 	var pearls := Jeu.total("perle_reve")
-	var p := ChoixPanel.new("La gare des nuages" if train else "Le port", ("Un aller-retour toutes les demi-heures, offert par les nuages." if free_train() else "Le train vient de passer. Il revient dans %s." % Clock.after()) if train else "Il faut une perle de rêve pour retrouver le chemin. Tu en as %d." % pearls, Vector2(1080, 600))
+	var note := "Un aller-retour t'est offert toutes les demi-heures. Entre deux, il faut une perle de rêve."
+	if not free_trip():
+		note = "Le prochain voyage offert est dans %s. Avant, il faut une perle de rêve : tu en as %d." % [Clock.after(), pearls]
+	var p := ChoixPanel.new("Le port", note, Vector2(1080, 600))
 	p.leaves = true
 	for id: String in ILES:
 		var d: Dictionary = ILES[id]
-		var ok: bool = reached() and (free_train() if train else pearls > 0)
+		var ok: bool = reached() and (free_trip() or pearls > 0)
 		var txt: String = d.desc
 		if not reached():
 			txt = "Encore perdue dans la brume, jusqu'au niveau %d." % int(Db.cles.voyages)
 		elif Jeu.state.calendrier.get("iles", {}).get(id, {}).get("secret", false):
 			txt += " Secret trouvé !"
-		p.options.append([d.nom, txt, load("res://assets/textures/carte_%s.png" % id), func() -> void: leave_for(id, train), ok])
+		p.options.append([d.nom, txt, load("res://assets/textures/carte_%s.png" % id), func() -> void: leave_for(id), ok])
 	return p
 
 
-func leave_for(id: String, train := false) -> void:
+func leave_for(id: String) -> void:
 	## Paie le passage, puis part. Le choix peut venir d'un dialogue : on attend qu'il soit terminé.
 	if _busy:
 		return
 	_busy = true
-	if train:
+	if free_trip():
 		Jeu.state.calendrier["train"] = Clock.tour
 	elif not Jeu.use("perle_reve", 1):
 		_busy = false
 		return
 	while main.mode == Main.Mode.DIALOGUE or main.panel != null:
 		await main.get_tree().process_frame
-	await go(id, train)
+	await go(id)
 	_busy = false
 
 

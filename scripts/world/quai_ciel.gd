@@ -207,12 +207,9 @@ func _board() -> void:
 func _tell() -> void:
 	## Ce que dit le tableau : ce qui part, et ce qui attend encore un peu.
 	_lines[3].text = "à quai" if Nuages.reached() else "niveau %d" % int(Db.cles.nuages)
-	if not Voyages.reached():
-		_lines[4].text = "niveau %d" % int(Db.cles.voyages)
-	else:
-		_lines[4].text = "à quai" if Voyages.free_train() else "dans %s" % Clock.after()
-	for k: int in [3, 4]:
-		_lines[k].modulate = Color("#a8f0c8") if _lines[k].text == "à quai" else Color("#ffd28a")
+	_lines[4].text = "au port"
+	_lines[3].modulate = Color("#a8f0c8") if _lines[3].text == "à quai" else Color("#ffd28a")
+	_lines[4].modulate = Color("#ffd28a")
 
 
 # --- la vie du quai ---------------------------------------------------------------------------------------------------------------
