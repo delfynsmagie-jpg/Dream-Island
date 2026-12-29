@@ -2171,7 +2171,7 @@ func t_commerce() -> void:
 
 
 func t_musee() -> void:
-	check("83 pieces a exposer", Musee.members("poisson").size() + Musee.members("insecte").size() + Musee.members("fossile").size() == 83 and int(Musee.STEPS[-1][0]) == 83)
+	check("91 pieces a exposer", Musee.members("poisson").size() + Musee.members("insecte").size() + Musee.members("fossile").size() == 91 and int(Musee.STEPS[-1][0]) == 91)
 	for id: String in Musee.BONES:
 		check("os du Reveur : %s" % id, Db.items.has(id))
 	for s: Array in Musee.STEPS:

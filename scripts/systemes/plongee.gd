@@ -126,6 +126,8 @@ static func _try(w: WalkMap, rng: RandomNumberGenerator, out: Array) -> void:
 	var lim := w.data.size * 0.5 - 6.0
 	var p := Vector2(rng.randf_range(-lim, lim), rng.randf_range(-lim, lim))
 	var sea := w.data.level(p.x, p.y) <= IslandData.SEC
+	if w.data.id() == "" and Large.islet_at(p, 13.0) != "":
+		return                           # un îlot n'est pas une rive : on n'y va qu'en bateau
 	if not w.swimmable(p.x, p.y) or w.depth(p.x, p.y) < (0.8 if sea else 0.34) or w.touches(p, 0.6) or w.floor_at(p.x, p.y) > -100.0 or not _still_water(w, p):
 		return
 	if sea and out.filter(func(s: Array) -> bool: return s[2]).size() >= PER_DAY - 5 or out.any(func(s: Array) -> bool: return (s[1] as Vector2).distance_to(p) < (9.0 if sea else 4.0)):
