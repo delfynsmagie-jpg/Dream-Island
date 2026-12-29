@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "parcours"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "parcours", "arene", "manoir"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -20,7 +20,7 @@ const GROUPS := {
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
 	"defis": ["direct", "parcours", "arene", "manoir"],
-	"mer": ["direct", "mer"],
+	"mer": ["direct", "mer", "sifflet"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
@@ -6726,6 +6726,40 @@ func _giants_pass() -> void:
 			s.gone = true
 			await check("%s replonge" % id, await wait(func(): return not is_instance_valid(s.node), 12.0))
 	Settings.set_v("easy", false)
+
+
+func e_sifflet() -> void:
+	## Le bateau reste où on l'a laissé ; de loin, on le siffle, et il vient tout seul au port.
+	var S := main.sea
+	Vehicules.store().a[Navigation.ID] = 0
+	var pier: Vector2 = main.places.pier
+	var spot := Vector2.INF
+	for x in range(-76, -30, 3):
+		for z in range(-30, 40, 5):
+			if spot == Vector2.INF and Navigation.deep(main.walk, Vector2(x, z), 1.4) and not Navigation.deep(main.walk, Vector2(x + 7, z)):
+				spot = Vector2(x, z)
+	Navigation.store().ou = [spot.x, spot.y, 0.6]
+	S._moor()
+	main.player.teleport(Vector2(2.0, 6.0), Vector2(0, 1))
+	await pause(1.2)
+	await check("le bateau reste ou on l'a laisse (%s)" % spot, S.where()[0] == spot and is_instance_valid(S._boat) and Vector2(S._boat.position.x, S._boat.position.z).distance_to(spot) < 0.1)
+	main.save()
+	await check("et la partie s'en souvient", Jeu.state.mer.ou.size() == 3)
+	await check("de loin, le bouton du sifflet apparait", await wait(func(): return main.hud._call.is_visible_in_tree(), 4.0))
+	await shot("sifflet_bouton")
+	await press_node(main.hud._call)
+	await check("il prend la mer tout seul", await wait(func(): return not S._way.is_empty(), 8.0))
+	var dry := 0
+	for k in range(1, S._way.size() - 1):
+		dry += 0 if Navigation.deep(main.walk, S._way[k], 0.5) else 1
+	await check("sans jamais passer sur la terre (%d points, %d au sec)" % [S._way.size(), dry], dry == 0)
+	main.player.teleport(Vector2(pier.x, pier.y + 3.0), Vector2(0, 1))
+	await pause(4.0)
+	await shot("sifflet_arrive")
+	await check("il se range au port", await wait(func(): return S._way.is_empty(), 40.0) and Jeu.state.mer.ou.is_empty() and Vector2(S._boat.position.x, S._boat.position.z).distance_to(Vector2(pier.x - 1.9, pier.y + 10.8)) < 0.3)
+	await pause(0.6)
+	await check("et le bouton s'en va", not main.hud._call.visible)
+	await shot("sifflet_port")
 
 
 func _float_at(p: Vector2, face: Vector2) -> void:

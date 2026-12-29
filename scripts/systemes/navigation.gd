@@ -7,6 +7,7 @@ const ID := "bateau"
 const BOUT := 0.80                   ## rayon du bateau, pour ne rien heurter
 const FOND := -0.42                  ## il lui faut au moins cette profondeur
 const LOIN := 10.6                   ## distance de la caméra, à bord
+const LOIN_DU_BATEAU := 14.0         ## au-delà, le bouton du sifflet apparaît
 const NOTES := [0, 2, 4, 5, 7, 9, 11, 12]                 ## huit bouées, huit notes : le tour de l'île joue la gamme
 const PRES := 6.0                    ## passer à cette distance d'une bouée la fait sonner
 const PAUSE := 300.0                 ## secondes entre deux bouées avant que le tour ne recommence de zéro
@@ -66,6 +67,9 @@ var _said := 0.0
 var _shown := []                     ## ce que montre le bateau à quai : à qui il est, sa couleur, l'endroit
 var _engine: AudioStreamPlayer
 var _busy := false
+var _way := PackedVector2Array()     ## on l'a sifflé : le chemin qu'il suit tout seul
+var _gone := 0.0                     ## ce qu'il en a déjà fait, en mètres
+var _pace := 9.0
 
 
 # --- questions simples (sans affichage) ---------------------------------------------------------------------------------------
@@ -210,6 +214,7 @@ func _setup() -> void:
 	_engine.bus = "Effets" if AudioServer.get_bus_index("Effets") >= 0 else "Master"
 	add_child(_engine)
 	main.player.sail = _sail
+	main.hud.call_pressed.connect(whistle)
 	_land = Interactable.make("debarquer", Vector3.ZERO, 1.2, "Débarquer", "ancre", {}, 1)
 	_land.enabled = false
 	main.inter.add(_land, true)
@@ -230,6 +235,7 @@ func clear() -> void:
 	_boat_i = null
 	_sign = null
 	_engine.stop()
+	_way = PackedVector2Array()
 	if is_instance_valid(decor):
 		decor.queue_free()
 	decor = null
@@ -271,13 +277,13 @@ func load_world() -> void:
 
 
 func world_ready() -> void:
-	# rentré chez soi alors que le bateau attend ailleurs : sur l'île, Nérée l'a ramené ; sur un îlot, il est resté tout près
+	# le bateau attend toujours là où on l'a laissé. S'il s'est retrouvé au sec, ou loin de l'îlot où l'on ouvre les yeux, il se rapproche
 	if main.data.id() == "":
 		var here := Large.islet_at(main.player.pos2())
 		var w := where()
-		if here == "":
+		if not store().ou.is_empty() and not deep(main.walk, w[0], 0.4):
 			store().ou = []
-		elif Vector2(w[0].x, w[0].y).distance_to(Large.center(here)) > 18.0:
+		if here != "" and Vector2(w[0].x, w[0].y).distance_to(Large.center(here)) > 18.0:
 			store().ou = _berth(here)
 		_moor()
 
@@ -345,6 +351,8 @@ func _moor() -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(_boat):
+		if not _way.is_empty():
+			_follow(delta)
 		var t := Time.get_ticks_msec() * 0.001
 		_boat.position.y = sin(t * 1.3) * 0.030
 		_boat.rotation.z = sin(t * 1.05) * 0.035
@@ -373,8 +381,9 @@ func tick(delta: float) -> void:
 		_look = 0.2
 		if decor.lit != lit():
 			decor.shine(lit())           # un ami l'a rallumé
-		if _shown != _state():
-			_moor()                      # acheté, repeint, ou ramené par Nérée
+		if _shown != _state() and _way.is_empty():
+			_moor()                      # acheté, repeint, ou revenu tout seul
+		main.hud.show_call(may_call())
 		_offer()
 		if not aboard():
 			_ashore()
@@ -615,15 +624,133 @@ func _zoom(to: float) -> void:
 
 
 func _ashore() -> void:
-	## À terre : le nom de l'îlot où l'on arrive, et le bateau que Nérée ramène quand on s'en va loin de lui.
+	## À terre : le nom de l'îlot où l'on arrive. Le bateau, lui, attend sagement là où on l'a laissé.
 	var id := islet()
 	if id != _near:
 		_near = id
 		if id != "":
 			_welcome(id)
-	if id == "" and not store().ou.is_empty() and owned() and main.player.pos2().distance_to(where()[0]) > 34.0:
-		store().ou = []
+
+
+# --- siffler son bateau -------------------------------------------------------------------------------------------------------------
+
+func may_call() -> bool:
+	## Le bateau est-il resté quelque part, trop loin pour y monter ? Alors le bouton du sifflet apparaît.
+	return owned() and main.data.id() == "" and not main.inside and not aboard() and _way.is_empty() and not _busy and not store().ou.is_empty() and is_instance_valid(_boat) \
+		and main.player.pos2().distance_to(where()[0]) > LOIN_DU_BATEAU
+
+
+func whistle() -> void:
+	## Deux doigts dans la bouche : il répond d'un coup de corne et vient tout seul, au port, ou au bord de l'îlot où l'on se trouve.
+	if not may_call():
+		return
+	main.player.avatar.play_action("wave")
+	main.player.avatar.set_expression("surpris", 0.9)
+	Son.play("sifflet", -3.0)
+	Settings.vibrate(20)
+	var from: Vector2 = where()[0]
+	var here := islet()
+	var goal := _berth(here) if here != "" else []
+	store().ou = goal
+	var to: Array = where()
+	var way := await _route(from, to[0])
+	if not is_instance_valid(_boat) or aboard():
+		return
+	if _boat_i:
+		_boat_i.enabled = false
+	_way = way
+	_gone = 0.0
+	var l := 0.0
+	for k in range(1, way.size()):
+		l += way[k].distance_to(way[k - 1])
+	_pace = clampf(l / 9.0, 7.0, 26.0)
+	main.hud.show_call(false)
+	main.hud.toast("Ton bateau arrive au port" if here == "" else "Ton bateau te rejoint", Style.icon("ancre"))
+	main.save()
+	await main._wait(0.75)
+	Son.play("corne", -14.0, 1.5)
+
+
+func _follow(delta: float) -> void:
+	## Il suit son chemin, ralentit en arrivant, puis se range à sa place.
+	var l := 0.0
+	for k in range(1, _way.size()):
+		l += _way[k].distance_to(_way[k - 1])
+	var left := l - _gone
+	_gone += _pace * clampf(left / 7.0, 0.14, 1.0) * minf(delta, 0.1)
+	var at := _gone
+	for k in range(1, _way.size()):
+		var d := _way[k].distance_to(_way[k - 1])
+		if at <= d or k == _way.size() - 1:
+			var p := _way[k - 1].lerp(_way[k], clampf(at / maxf(d, 0.01), 0.0, 1.0))
+			var way := _way[k] - _way[k - 1]
+			_boat.position.x = p.x
+			_boat.position.z = p.y
+			if way.length() > 0.05:
+				_boat.rotation.y = lerp_angle(_boat.rotation.y, atan2(way.x, way.y), 1.0 - exp(-delta * 4.0))
+			break
+		at -= d
+	if left <= 0.15:
+		_way = PackedVector2Array()
 		_moor()
+		Son.play("cloche_bouee", -8.0, 1.2)
+		main.refresh_action()
+
+
+func _route(from: Vector2, to: Vector2) -> PackedVector2Array:
+	## Un chemin sur l'eau, qui contourne l'île et les îlots : on cherche de proche en proche, sur une grille de quatre mètres.
+	var w := main.walk
+	const PAS := 4.0
+	var goal := Vector2i((to / PAS).round())
+	var start := Vector2i((from / PAS).round())
+	var open_ := [[0.0, start]]
+	var cost := {start: 0.0}
+	var back := {}
+	var ok := {start: true, goal: true}
+	var seen := 0
+	while not open_.is_empty():
+		var best := 0
+		for k in range(1, open_.size()):
+			if open_[k][0] < open_[best][0]:
+				best = k
+		var c: Vector2i = open_[best][1]
+		open_[best] = open_[-1]
+		open_.pop_back()
+		if c == goal:
+			break
+		seen += 1
+		if seen % 60 == 0:
+			await main.get_tree().process_frame
+			if main.walk != w or seen > 5000:
+				break
+		for i in range(-1, 2):
+			for j in range(-1, 2):
+				var q := c + Vector2i(i, j)
+				if q == c:
+					continue
+				if not ok.has(q):
+					ok[q] = deep(w, Vector2(q) * PAS, 1.1)
+				if not ok[q]:
+					continue
+				var g: float = cost[c] + Vector2(i, j).length()
+				if g < float(cost.get(q, INF)):
+					cost[q] = g
+					back[q] = c
+					open_.append([g + Vector2(goal - q).length(), q])
+	var out := PackedVector2Array([to])
+	var at := goal
+	while back.has(at) and at != start:
+		at = back[at]
+		if at != start:
+			out.append(Vector2(at) * PAS)
+	out.append(from)
+	out.reverse()
+	for turn in 3:                       # les angles de la grille s'arrondissent
+		var s := out.duplicate()
+		for k in range(1, out.size() - 1):
+			s[k] = (out[k - 1] + out[k] * 2.0 + out[k + 1]) * 0.25
+		out = s
+	return out
 
 
 func _welcome(id: String) -> void:

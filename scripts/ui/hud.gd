@@ -8,6 +8,7 @@ signal ride_pressed(id: String)
 signal second_pressed(kind: String)
 signal open_build
 signal jump_pressed
+signal call_pressed
 signal emote(name: String)
 signal open_bag
 signal open_settings
@@ -56,6 +57,7 @@ var _clock_icon: TextureRect
 var _clock_text: Label
 var _day_text: Label
 var _ride: Bouton
+var _call: Bouton                    ## siffler son bateau, resté loin d'ici
 var _ride_panel: PanelContainer
 var _ride_box: HBoxContainer
 var _riding := false
@@ -106,6 +108,11 @@ func _ready() -> void:
 	_ride.visible = false
 	_ride.pressed.connect(_tap_ride)
 	add_child(_ride)
+	_call = Bouton.disc("sifflet", 88, Style.LAVANDE, Color.WHITE)
+	_call.silent = true
+	_call.visible = false
+	_call.pressed.connect(func() -> void: call_pressed.emit())
+	add_child(_call)
 	_emo = Bouton.disc("emote", 88, Style.SOLEIL, Color.WHITE)
 	_emo.pressed.connect(func() -> void: _toggle_emotes(not _emo_panel.visible))
 	add_child(_emo)
@@ -326,6 +333,13 @@ func show_jump(on: bool) -> void:
 	_jump.visible = on
 
 
+func show_call(on: bool) -> void:
+	## Le bateau attend ailleurs : on peut le siffler.
+	if _call.visible != on:
+		_call.visible = on
+		_layout()
+
+
 func show_leap(on: bool) -> void:
 	## Le bouton de saut change de couleur quand la rivière d'en face est à portée.
 	var c := Style.CORAIL if on else Style.CIEL
@@ -347,6 +361,7 @@ func _layout() -> void:
 	_jump.position = Vector2(ax + (148.0 if left else -100.0), ay + 60.0)
 	_emo.position = Vector2(ax + (100.0 if left else -52.0), ay - 48.0)
 	_ride.position = Vector2(ax + (230.0 if left else -190.0), ay + 78.0)
+	_call.position = Vector2(ax + (230.0 if left else -190.0) + ((92.0 if left else -92.0) if _ride.visible else 0.0), ay + (84.0 if _ride.visible else 78.0))
 	_ride_panel.reset_size()
 	# le choix des véhicules s'ouvre à côté des autres boutons, jamais dessus
 	var rx := maxf(_ride.position.x, _emo.position.x + 100.0) if left else minf(_ride.position.x + 88.0, _emo.position.x - 12.0) - _ride_panel.size.x
@@ -480,7 +495,7 @@ func set_bare(on: bool) -> void:
 	if bare == on:
 		return
 	bare = on
-	for n: Control in [_clock, _purse, gauges, goal, _bag, _map, _book, _ride]:
+	for n: Control in [_clock, _purse, gauges, goal, _bag, _map, _book, _ride, _call]:
 		n.scale = Vector2.ZERO if on else Vector2.ONE
 
 

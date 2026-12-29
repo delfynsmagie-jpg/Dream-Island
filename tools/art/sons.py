@@ -502,10 +502,22 @@ def sfx_mer():
     S["phare"] = fade(norm(echo(y, 0.27, 0.22, 3, 2200), 0.60), 0.01, 0.8); return S
 
 
+def sfx_sifflet():
+    """Deux doigts dans la bouche : on siffle son bateau. Une note qui monte, une qui redescend ; un peu de souffle autour."""
+    def note(d, ms, v):
+        q = np.arange(int(d * SR)) / SR; no = np.interp(q / d, np.linspace(0, 1, len(ms)), ms); ph = 2 * np.pi * np.cumsum(f(no) * (1 + 0.006 * np.sin(2 * np.pi * 6.5 * q))) / SR
+        e = np.minimum(q / 0.03, 1) * np.minimum((d - q) / 0.07, 1).clip(0); return (np.sin(ph) + 0.06 * np.sin(2 * ph) + 0.10 * bp(rng.normal(size=len(q)), 1500, 4200)) * e * v
+    y = np.zeros(int(1.25 * SR))
+    for o, d, ms, v in ((0.0, 0.34, (86, 91, 94, 94), 0.9), (0.42, 0.55, (95, 95, 91, 88, 87), 1.0)): s_ = note(d, ms, v); i = int(o * SR); y[i:i + len(s_)] += s_
+    return {"sifflet": fade(norm(echo(y, 0.16, 0.22, 3, 4200), 0.42), 0.003, 0.2)}
+
+
 if __name__ == "__main__":
     what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer"]
     if "mer" in what:
         for k, v in sfx_mer().items(): write(k, v, 3, True)
+    if "mer" in what or "sifflet" in what:
+        for k, v in sfx_sifflet().items(): write(k, v, 3, True)
     if "nuages" in what:
         for k, v in sfx_nuages().items(): write(k, v, 3, v.ndim == 1)
     if "aventures" in what:
