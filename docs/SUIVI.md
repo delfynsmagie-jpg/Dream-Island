@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.19 (groupe de musique, petits métiers, objets des nuages plus gros). Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.20 (récré : cache-cache et jeux d'équipe). Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -179,6 +179,13 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - À plusieurs, sans message de plus : trois bits de l'état de chaque joueur disent qui attend, qui est prêt et quel morceau se joue (`Groupe.code`). Chaque téléphone joue sa propre musique ; écart de départ mesuré entre deux copies du jeu : 0,36 s.
 - Petits métiers (`scripts/systemes/metiers.gd`), niveau 17 : service (`service.gd`, `scripts/ui/service_ui.gd`), bouquets (`scripts/ui/bouquets_panel.gd`), tournée à vélo (`tournee.gd`). Trois rangs chacun ; le suivant s'ouvre avec deux étoiles. Payés en entier un nombre de fois limité par jour, jamais d'argent réel.
 - Monde des Nuages : ce qui se ramasse est agrandi (`Pickups._ground_size`), posé dans un cercle de lumière (`Pickups.ring`) et tourne doucement.
+
+**La récré : cache-cache et jeux d'équipe (0.20)**
+- Kiosque (`scripts/systemes/recre.gd`, `scripts/ui/recre_panel.gd`, `attente_recre.gd`), niveau 15 : quatre jeux, trois difficultés, 36 étoiles, quatre cadeaux et un cinquième au bout du chapitre. Payé en entier cinq fois par jour. Seuls des habitants sans magasin y jouent.
+- Un socle commun (`scripts/recre/partie_recre.gd`, `copain.gd`) : temps, personnages menés par la partie, affichage. Cache-cache (`cache_cache.gd`) dans le parc, au nord des maisons ; bataille des couleurs (`couleurs.gd`, `shaders/peinture.gdshader`) et fanions (`fanions.gd`) sur la place, autour de la fontaine (`jeu_equipe.gd`).
+- À plusieurs : celui qui ouvre la partie la mène (habitants, points, temps) ; celui qui anime la ville passe les messages en les signant du vrai numéro de leur auteur, avec une taille et un débit bornés (`Partage._recess_pass`). Une annonce est remise au propre avant d'être jouée (`Recre.checked`, essai `t_recre`).
+- Pendant une partie, seules les actions du jeu répondent (`Interactions.only`), et l'écran ne garde que l'utile (`Hud.set_bare`).
+- Équilibre mesuré avec un joueur modèle moyen, quatre parties par difficulté : facile se gagne presque toujours, normal une fois sur deux, difficile rarement.
 
 **Autour du jeu**
 - Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1, 0.3 et 0.6 sont reprises.

@@ -2,6 +2,19 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.20
+
+- **La récré, à Belle-Étoile**, dès le niveau 15. Au bord de la place, un kiosque porte une grande casquette : c'est là que l'on choisit son jeu, seul ou à plusieurs, en facile, normal ou difficile.
+- **Cache-cache : tu cherches.** Tu fermes les yeux, ils filent se cacher dans le parc. Regarde dans les buissons, les tonneaux, les cartons, les tas de feuilles et les tentes. Froid, tiède, chaud, brûlant : le jeu te guide, et ils ont du mal à ne pas rire.
+- **Cache-cache : tu te caches.** Un habitant compte, puis te cherche. La lumière au sol montre ce qu'il regarde. S'il approche, sors et cours ailleurs.
+- **La bataille des couleurs.** Les Soleils contre les Lunes : la place se peint sous vos pieds, un saut éclabousse, un seau renversé colore tout un coin. La couleur qui couvre le plus gagne.
+- **Les fanions.** Va prendre celui d'en face et rapporte-le dans ton camp, sans te faire toucher. Leur cercle est un abri tant que tu n'as pas pris le fanion.
+- **À plusieurs, tout de suite** : l'un choisit « Jouer à plusieurs », les autres le rejoignent au kiosque. Avec tes amis ou contre eux. Des habitants complètent toujours les équipes.
+- Cinq cadeaux à gagner : le fanion des Soleils, celui des Lunes, une cabane en carton, un sifflet d'or et un tapis renversé.
+- Un nouveau chapitre de quêtes, quatre succès et une quête de niveau.
+- Pendant un concert, un petit métier ou une partie, les bonnes nouvelles attendent la fin pour s'afficher.
+- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+
 ## 0.19
 
 - **Un groupe de musique sur la Scène des Étoiles**, à Belle-Étoile, dès le niveau 16. Choisis la guitare, la basse, la batterie, le clavier ou la flûte, puis un des trois morceaux. Les notes descendent, tu touches la bonne pastille quand elles arrivent en bas. Les habitants prennent les autres instruments.

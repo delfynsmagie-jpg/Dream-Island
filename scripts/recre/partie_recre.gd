@@ -91,7 +91,7 @@ func paused() -> bool:
 
 
 func _process(delta: float) -> void:
-	delta = minf(delta, 0.05)
+	delta = minf(delta, 0.1)             # un téléphone qui peine garde quand même la bonne heure
 	_clock += delta
 	_word_t -= delta
 	if running and not paused():
@@ -194,8 +194,8 @@ func say(text: String, seconds := 1.8, col := Color.WHITE) -> void:
 func _draw() -> void:
 	if main == null or main.mode != Main.Mode.JEU and alone():
 		return
-	_paint()
 	_bubbles()
+	_paint()
 	if _word_t > 0.0:
 		_text(Style.F_TITRE, _word, Vector2(size.x * 0.5, Style.safe_margins(self).y + word_y), 36, Color(_word_col, clampf(_word_t * 3.0, 0.0, 1.0)))
 

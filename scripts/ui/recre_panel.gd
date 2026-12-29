@@ -143,9 +143,15 @@ func _layout() -> void:
 	var w := body.size.x - x
 	_title.position = Vector2(x, 0)
 	_title.size = Vector2(w, 44)
+	_hards.position = Vector2(x, body.size.y - 214)
+	# en grand texte, l'explication se resserre un peu plutôt que de passer sous les boutons
+	var space := _hards.position.y - 54.0 - (74.0 if _teams and _teams.visible else 10.0)
+	var px := 24
+	while px > 16 and Style.F_FORT.get_multiline_string_size(_help.text, HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(px)).y * 1.12 > space:
+		px -= 1
+	_help.add_theme_font_size_override("font_size", Style.ts(px))
 	_help.position = Vector2(x, 54)
 	_help.size = Vector2(w, 0)
-	_hards.position = Vector2(x, body.size.y - 214)
 	var at := 0.0
 	for b: Bouton in _hards.get_children():
 		b.size = Vector2((w - 20.0) / 3.0, 64)

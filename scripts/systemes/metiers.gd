@@ -120,9 +120,19 @@ func _propose(job: String) -> void:
 	if step != "" or main._busy:
 		return
 	Son.play("ui_ouvrir", -5.0)
+	var pick := {"r": -1}
+	var p := ranks(job, pick)
+	main._open_panel(p)
+	await p.closed
+	await get_tree().process_frame       # le choix arrive juste après la fermeture
+	if int(pick.r) >= 0:
+		await begin(job, pick.r)
+
+
+func ranks(job: String, pick: Dictionary) -> ChoixPanel:
+	## Les trois rangs d'un métier ; ce que l'on choisit va dans « pick ».
 	var f: Dictionary = LISTE[job]
 	var p := ChoixPanel.new(f.nom, f.aide, Vector2(980, 660))
-	var pick := {"r": -1}
 	for r in 3:
 		var n := stars(job, r)
 		var ok := open_rank(job, r)
@@ -130,11 +140,7 @@ func _propose(job: String) -> void:
 		var what: String = {"service": "%d clients" % Service.RANGS[r][0], "bouquets": "%d bouquets%s" % [BouquetsPanel.RANGS[r][0], ", de mémoire" if r > 0 else ""], "tournee": "%d colis" % Tournee.RANGS[r][0]}[job]
 		p.options.append([RANGS[r], "%s%s, jusqu'à %d piécettes." % [won, what, PAIE[r]] if ok else "Gagne d'abord deux étoiles au rang %s." % String(RANGS[r - 1]).to_lower(), f.icone if ok else "verrou", func() -> void: pick.r = r, ok,
 			[Style.MENTHE, Style.PECHE, Style.LAVANDE][r]])
-	main._open_panel(p)
-	await p.closed
-	await get_tree().process_frame       # le choix arrive juste après la fermeture
-	if int(pick.r) >= 0:
-		await begin(job, pick.r)
+	return p
 
 
 # --- au travail ---------------------------------------------------------------------------------------------------------------------------

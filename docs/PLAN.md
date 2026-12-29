@@ -127,14 +127,15 @@ Demande du 24 décembre : un deuxième port avec un grand bateau, une grande vil
 - [x] Ville à plusieurs (`scripts/net/assemblee.gd`) : rencontre automatique sur le même Wi-Fi, sans code
 - [x] Niveaux sans maximum, quêtes de niveau (`Progres.trials`), chapitre « Belle-Étoile »
 
-### Versions 0.14 à 0.19 — Demandes du 25 au 28 décembre
+### Versions 0.14 à 0.20 — Demandes du 25 au 28 décembre
 - [x] 0.14 : décor de Noël, d'Halloween et de Pâques à la vraie date ; partie privée où l'on fait tout à plusieurs et qui reste allumée ; une seule grande ville jusqu'à douze joueurs ; 27 coiffures ; nom des villageois ; seize insectes ; mobilier du village déplaçable ; terrain et cascades refaits ; bugs visuels
 - [x] 0.15 : faim et soif ; panneau des événements ; course de rollers et sa boutique ; lumière de minuit, vaisseau et vagues de monstres
 - [x] 0.16 : le monde des nuages par la gare (personnages, ressources, boutique, animal caché) et la suite des quêtes jusqu'à la fin du jeu
 - [x] 0.17 : tout en temps réel, pêche au bord des quais, plus personne ne tombe du Monde des Nuages
 - [x] 0.18 : gare des nuages (hall, portail, quai du ciel, train où l'on monte) ; se voir entre amis au Monde des Nuages et sur les îles à ressources (`scripts/net/rencontre.gd`)
 - [x] 0.19 : groupe de musique, petits métiers, objets du Monde des Nuages plus gros
-- [ ] Ensuite : cache-cache et jeux d'équipe, puis petit bateau
+- [x] 0.20 : cache-cache et jeux d'équipe
+- [ ] Ensuite : petit bateau
 
 ### Huit idées de plus
 Demande du 25 décembre : faire les huit idées proposées, chacune liée aux quêtes et à l'avancée du jeu. Chaque nouveauté a son chapitre, ses succès, ses quêtes de niveau, et s'ouvre à un niveau où il y avait peu à gagner.
@@ -142,6 +143,6 @@ Demande du 25 décembre : faire les huit idées proposées, chacune liée aux qu
 - [x] 0.13 : dessiner ses motifs (niveau 7) et grotte à explorer (niveau 12)
 - [ ] Ensuite : son propre bateau, tour de l'île, pêche au large et îlots (niveau 14)
 - [x] 0.19 : en ville, groupe de musique (niveau 16) et petits métiers (17)
-- [ ] Ensuite : en ville, cache-cache et jeux d'équipe (niveau 15)
+- [x] 0.20 : en ville, cache-cache et jeux d'équipe (niveau 15)
 
 Hors de portée d'ici, à faire par le propriétaire : compte Google Play et publication, compte Apple et Mac, vrais essais sur téléphone, relecture juridique.

@@ -94,6 +94,18 @@ func _layout() -> void:
 		return
 	_top.position = Vector2.ZERO
 	_top.size = Vector2(body.size.x, 190)
+	# beaucoup à dire, en grand texte : les lignes se resserrent, aucune ne se perd derrière les boutons
+	var px := 24
+	while px > 15:
+		var h := 0.0
+		for l: Array in g.lignes:
+			h += maxf(30.0, Style.F_FORT.get_multiline_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, body.size.x - 98.0, Style.ts(px)).y * 1.1) + 6.0
+		if h <= body.size.y - 290.0:
+			break
+		px -= 1
+	for r: HBoxContainer in _rows.get_children():
+		(r.get_child(0) as Control).custom_minimum_size = Vector2.ONE * (34.0 if px > 22 else 28.0)
+		(r.get_child(1) as Label).add_theme_font_size_override("font_size", Style.ts(px))
 	_rows.position = Vector2(24, 200)
 	_rows.size = Vector2(body.size.x - 48, 0)
 	_buttons.size = Vector2(body.size.x, 74)
