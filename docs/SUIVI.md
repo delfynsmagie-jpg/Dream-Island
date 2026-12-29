@@ -254,6 +254,8 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| En ville, casser un rocher du parc provoquait une erreur et rien ne tombait (vu par le joueur au hasard, graine 71) | Corrigé en 0.21 : `Pickups._loot()` |
+| Courrier, histoires, mairie, musée : « Jour 20913 » au lieu de la date | Corrigé en 0.21 : `Saison.when` et `Saison.brief` |
 | La canne à pêche pointait derrière la tête, la hache et la pioche frappaient en l'air (présent depuis le début, vu sur les photos du bateau) | Corrigé dans la 0.21 : `scripts/characters/poignet.gd`, essai `t_poignet` |
 | Quand on montrait une prise, le panneau qui la nomme passait devant | Corrigé dans la 0.21 : la prise est plus grande et au milieu de l'image, sous le panneau (`Main.celebrate`) |
 | Sur huit sièges, le personnage flottait de 16 à 27 cm | Corrigé dans la 0.21 (essai `t_sieges`) |

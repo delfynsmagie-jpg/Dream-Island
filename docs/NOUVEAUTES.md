@@ -19,7 +19,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **« Quoi de neuf ? »** : après chaque mise à jour, une petite fenêtre te dit ce qui a changé.
 - **Les outils partent enfin du bon côté** : la canne à pêche pointait derrière la tête, la hache, la pioche et le filet frappaient à côté.
 - **Quand tu montres un poisson ou un insecte, on le voit** : le panneau qui le nomme passait devant.
-- Corrigé : sur huit sièges, on flottait un peu au-dessus. Les plus gros poissons demandaient beaucoup trop de temps. Dans une partie privée, certaines étapes de quêtes faites par un ami ne comptaient pas pour l'île. Le courrier, le musée et la mairie écrivaient « Jour 20913 » au lieu de la vraie date.
+- Corrigé : sur huit sièges, on flottait un peu au-dessus. Les plus gros poissons demandaient beaucoup trop de temps. Dans une partie privée, certaines étapes de quêtes faites par un ami ne comptaient pas pour l'île. Le courrier, le musée et la mairie écrivaient « Jour 20913 » au lieu de la vraie date. En ville, casser un rocher ne donnait rien.
 - Pour jouer à plusieurs, tout le monde doit avoir la même version.
 
 ## 0.20

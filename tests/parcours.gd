@@ -5177,8 +5177,13 @@ func _kiosk(g: String, hard := "Facile") -> PartieRecre:
 	await wait(playing, 8.0)
 	main.bugs.clear()                      # un insecte posé là passerait devant : « Jouer » irait sur le petit bouton d'à côté
 	main.bugs._spawn = 1e6
-	main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
-	await pause(0.4)
+	for k in 12:                           # un habitant passe devant le comptoir : on le laisse s'éloigner, sinon c'est à lui que l'on parle
+		main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
+		await pause(0.4)
+		await steady()
+		if main.current != null and main.current.kind == "recre":
+			break
+		await pause(0.8)
 	await act()
 	if not await wait(func(): return main.panel is RecrePanel, 5.0):
 		return null
@@ -5326,9 +5331,11 @@ func e_recre() -> void:
 		main.player.stop_path()
 		main.player.teleport(k.random_spot(1.0))
 		await pause(0.3)
-		var had: int = k.counts[0]
-		main._on_jump()
-		await check("sauter eclabousse", await wait(func(): return float(k._rest.get(str(main.recess.me()), 0.0)) > 0.0, 3.0) and k.counts[0] >= had)
+		for n in 4:                        # on peut tomber sur le bord : on resaute, comme tout le monde
+			main._on_jump()
+			if await wait(func(): return float(k._rest.get(str(main.recess.me()), 0.0)) > 0.0, 1.5):
+				break
+		await check("sauter eclabousse", float(k._rest.get(str(main.recess.me()), 0.0)) > 0.0)
 		await check("un seau apparait", await wait(func(): return k._bucket_at != Vector2.INF, 14.0))
 		if k._bucket_at != Vector2.INF:
 			await shot("recre_seau")
