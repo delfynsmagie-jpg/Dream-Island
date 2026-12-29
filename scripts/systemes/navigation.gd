@@ -368,6 +368,7 @@ func tick(delta: float) -> void:
 		return
 	_look -= delta
 	_said = maxf(0.0, _said - delta)
+	_reach()
 	if _look <= 0.0:
 		_look = 0.2
 		if decor.lit != lit():
@@ -392,6 +393,18 @@ func tick(delta: float) -> void:
 		if int(Jeu.state.stats.get("dauphins", 0)) == 0:
 			main.hud.toast("Des dauphins ! Ils t'accompagnent un moment", Style.icon("goutte"))
 		Jeu.stat("dauphins")
+
+
+func _reach() -> void:
+	## Échoué sur une grève, le bateau se prend par n'importe quel bout : ce qui compte, c'est le point de la coque le plus proche.
+	## Sans cela, « Pêcher » et « Prendre la mer » se disputaient le bouton.
+	if _boat_i == null or store().ou.is_empty():
+		return
+	var w := where()
+	var ax := Vector2(sin(w[1]), cos(w[1]))
+	var q: Vector2 = w[0] + ax * clampf((main.player.pos2() - w[0]).dot(ax), -1.3, 1.3)
+	_boat_i.pos.x = q.x
+	_boat_i.pos.z = q.y
 
 
 func _offer() -> void:
@@ -918,7 +931,7 @@ func _mamie() -> void:
 	Son.play("tortue", -5.0)
 	var o := decor.head.global_position
 	main.player.face_toward(o)
-	main.cam.set_shot(o + Vector3(-3.6, 2.1, -6.6), o + Vector3(0.2, 1.15, -0.6), 44.0)
+	main.cam.set_shot(o + Vector3(-3.3, 1.9, -6.7), o + Vector3(0.1, 0.35, -0.8), 42.0)      # sa tête au-dessus du texte, qui lui cachait le sourire
 	var first := int(Jeu.state.stats.get("mamie", 0)) == 0
 	var n := int(store().get("mamie", 0))
 	var lines: Array = CONFIDENCES[n % CONFIDENCES.size()]

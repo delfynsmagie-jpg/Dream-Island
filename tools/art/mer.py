@@ -283,18 +283,36 @@ def tortue():
     return ms
 
 
+def oeil_ferme(s, X, Y, zs, trait):
+    """Le trait d'un oeil qui dort : un arc tourne vers le bas, sur la paupiere."""
+    m = Tu([(-0.150, 0.015, -0.062), (-0.075, -0.052, -0.098), (0, -0.075, -0.108), (0.075, -0.052, -0.098), (0.150, 0.015, -0.062)], [0.010, 0.019, 0.020, 0.019, 0.010], 0, trait, 6, n=14)
+    m.transform(T(s * X, Y, zs(X, Y, -0.045)) @ Ry(-s * 15)); return m
+
+
 def tete_tortue(ouverts):
     """La tete, qui sort de l'eau. Origine au ras de l'eau, au bout du cou ; elle regarde vers -z."""
     peau, peau2 = H("#7FB08A"), H("#A9CFA0"); m = Tu([(0, -0.35, 2.3), (0, 0.10, 1.5), (0, 0.62, 0.75), (0, 0.92, 0.10)], [0.80, 0.74, 0.62, 0.60], 0, peau, 16, n=16); ms = [m]
     h = ellipsoid((0.92, 0.80, 1.12), (0, 1.12, -0.42), 26, 18, color=peau); y, z = h.v[:, 1], h.v[:, 2]; h.c[:, :3] = mixc(peau, peau2, np.clip(ss(1.0, 0.55, y), 0, 1)[:, None] * 0.9); h.recompute_normals(); ms.append(z2(h))
     for x, yy, zz, r in ((0.0, 1.86, -0.30, 0.17), (0.34, 1.76, -0.10, 0.13), (-0.34, 1.76, -0.10, 0.13), (0.22, 1.80, 0.20, 0.10), (-0.22, 1.80, 0.20, 0.10)): ms.append(Sp(r, 0.05, r, x, yy, zz, 0, H("#639A78"), 10, 6))
-    ms.append(Tu([(-0.46, 0.90, -1.26), (-0.24, 0.80, -1.44), (0, 0.775, -1.50), (0.24, 0.80, -1.44), (0.46, 0.90, -1.26)], 0.024, 0, H("#4C7F66"), 6, n=14))
+    # tout le visage se pose sur la surface de la tete
+    def zs(x, y, hors=0.0): return -0.42 - 1.12 * np.sqrt(max(0.02, 1 - (x / 0.92) ** 2 - ((y - 1.12) / 0.80) ** 2)) - hors
+    def ligne(pts, r, teinte, hors=0.004, n=16): return Tu([(x, y, zs(x, y, hors)) for x, y in pts], r, 0, teinte, 6, n=n)
+    # un grand sourire, qui remonte dans les joues
+    trait = H("#4C7F66"); ms.append(ligne([(-0.56, 0.98), (-0.42, 0.85), (-0.22, 0.765), (0, 0.74), (0.22, 0.765), (0.42, 0.85), (0.56, 0.98)], [0.010, 0.022, 0.026, 0.026, 0.026, 0.022, 0.010], trait, n=22))
+    X, Y = 0.40, 1.27
     for s in (-1, 1):
-        ms.append(Sp(0.030, 0.022, 0.02, s * 0.10, 1.14, -1.545, 0, H("#4C7F66"), 6, 5)); ms.append(Sp(0.15, 0.09, 0.05, s * 0.56, 0.98, -1.20, 0, H("#F3A79A"), 12, 7))
+        ms.append(Sp(0.030, 0.022, 0.02, s * 0.10, 1.03, zs(0.10, 1.03), 0, trait, 6, 5)); ms.append(Sp(0.13, 0.085, 0.07, s * 0.60, 1.02, zs(0.60, 1.02, -0.03), 0, H("#F3A79A"), 14, 8))
+        # les sourcils : deux arcs hauts, qui tombent vers les tempes
+        ms.append(ligne([(s * 0.20, 1.640), (s * 0.33, 1.650), (s * 0.47, 1.600), (s * 0.60, 1.485)], [0.014, 0.031, 0.030, 0.012], H("#5F9777"), 0.012, 12))
+        def oeil(r, c, dz, teinte, seg=18, rings=12):      # pose sur la joue, tourne un peu vers la tempe
+            m = z2(ellipsoid(r, (0, 0, 0), seg, rings, color=teinte)); m.transform(T(s * X, Y, zs(X, Y, -0.045)) @ Ry(-s * 15) @ T(c[0] * s, c[1], dz)); return m
         if ouverts:
-            ms += [Sp(0.20, 0.225, 0.13, s * 0.50, 1.33, -1.14, 0, WHITE, 16, 11), Sp(0.13, 0.155, 0.075, s * 0.49, 1.32, -1.215, 0, H("#6B4A2F"), 14, 9), Sp(0.080, 0.100, 0.050, s * 0.485, 1.315, -1.258, 0, INK, 12, 8), Sp(0.035, 0.040, 0.022, s * 0.455, 1.375, -1.300, 0, WHITE, 8, 6)]
-            ms.append(Sp(0.225, 0.115, 0.15, s * 0.50, 1.485, -1.10, 0, peau, 14, 8))
-        else: ms += [Sp(0.21, 0.215, 0.11, s * 0.50, 1.33, -1.13, 0, H("#8FBE97"), 16, 11), Tu([(s * 0.32, 1.30, -1.225), (s * 0.42, 1.245, -1.262), (s * 0.55, 1.250, -1.240), (s * 0.66, 1.310, -1.175)], 0.020, 0, H("#4C7F66"), 6, n=12)]
+            ms += [oeil((0.180, 0.215, 0.15), (0, 0), 0.0, WHITE), oeil((0.138, 0.168, 0.075), (-0.012, -0.012), -0.090, H("#7A5636")), oeil((0.094, 0.120, 0.050), (-0.014, -0.016), -0.124, INK), oeil((0.034, 0.040, 0.018), (0.024, 0.045), -0.162, WHITE, 10, 7), oeil((0.017, 0.019, 0.010), (-0.046, -0.062), -0.164, WHITE, 8, 5)]
+            # la paupiere du haut, un peu lourde, plus basse du cote de la tempe : elle a sommeil, et elle est gentille
+            m = z2(ellipsoid((0.202, 0.236, 0.172), (0, 0, 0), 22, 14, color=H("#8FBE97"))); bas = m.v[:, 1] < 0.095; m.v[bas, 1] = 0.095 + (m.v[bas, 1] - 0.095) * 0.02; m.recompute_normals()
+            m.transform(T(s * X, Y, zs(X, Y, -0.045)) @ Ry(-s * 15) @ Rz(-s * 14)); ms.append(m)
+            ms.append(ligne([(s * 0.27, 1.035), (s * 0.40, 1.010), (s * 0.52, 1.045)], [0.006, 0.012, 0.006], H("#6FA585"), 0.0, 8))
+        else: ms += [oeil((0.185, 0.200, 0.105), (0, 0), 0.0, H("#8FBE97")), oeil_ferme(s, X, Y, zs, trait)]
     # trois brins et une fleur, oublies sur le crane
     for x, z_, h_ in ((-0.10, 0.05, 0.30), (0.02, 0.0, 0.38), (0.12, 0.08, 0.26)): ms.append(Tu([(x, 1.88, z_), (x * 1.5, 1.88 + h_ * 0.6, z_ + 0.02), (x * 2.4, 1.88 + h_, z_ + 0.05)], [0.020, 0.015, 0.004], 0, LEAF, 5, n=6))
     for i in range(5): a = i / 5 * 2 * PI; ms.append(Sp(0.050, 0.030, 0.050, 0.05 + 0.062 * np.cos(a), 2.27, 0.062 * np.sin(a), 0, H("#FFB3CF"), 8, 5))
@@ -337,7 +355,10 @@ def decor():
     G = {"bateau": bateau(), "bouee": bouee() + lampion_bouee(), "bouteille": bouteille(), "dauphin": dauphin(), "phare": phare(), "lampe": lampe_phare(), "epave": epave(), "tortue": tortue(), "tete_dort": tete_tortue(False), "tete_veille": tete_tortue(True),
          "macareux": macareux(), "nid": nid(), "pancarte": pancarte(), "rochers": rochers_bas()}; out = {}
     libre = ("bateau", "bouee", "bouteille", "dauphin", "tortue", "tete_dort", "tete_veille", "lampe")
-    for k, ms in G.items(): m = merge(ms, "objet"); vertex_ao([m], 18, 0.6 if k in ("phare", "epave", "tortue") else 0.3, 0.70, ground=None if k in libre else 0.0); g_ = m.uv2[:, 1] > 0.4; m.c[g_, 3] = 1; out[k] = m
+    for k, ms in G.items():
+        m = merge(ms, "objet")
+        if not k.startswith("tete_"): vertex_ao([m], 18, 0.6 if k in ("phare", "epave", "tortue") else 0.3, 0.70, ground=None if k in libre else 0.0)      # sur un visage, l'ombre des petits traits ferait des taches
+        g_ = m.uv2[:, 1] > 0.4; m.c[g_, 3] = 1; out[k] = m
     out["cale"] = merge(cale(), "objet")
     f = merge(faisceau(), "faisceau"); out["faisceau"] = f; st = save_static(os.path.join(ROOT, "assets/models/mer.glb"), out); print("mer.glb :", st)
     L = {k: dict(nom=c["nom"], mot=c["mot"], x=c["x"], z=c["z"], r=c["r"]) for k, c in ILOTS.items()}
