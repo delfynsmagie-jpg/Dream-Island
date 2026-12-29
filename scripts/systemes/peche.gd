@@ -540,7 +540,8 @@ var _idle := 0.0
 
 
 func _reel(delta: float) -> void:
-	## Combat : tirer fait avancer et tend la ligne ; le poisson se débat par à-coups.
+	## Combat : tirer fait avancer et tend la ligne ; le poisson se débat par à-coups. Réglé pour un joueur ordinaire : quatre
+	## secondes pour une sardine, une douzaine pour un espadon, une vingtaine pour les géants très rares.
 	var it: Dictionary = Db.items[fish.id]
 	var r := int(it.rarete)
 	var big := clampf((float(it.ombre) - 1.0) / 5.0, 0.0, 1.0)
@@ -549,7 +550,7 @@ func _reel(delta: float) -> void:
 	if _pull_in <= 0.0:
 		if _pull > 0.0:
 			_pull = 0.0
-			_pull_in = _rng.randf_range(1.0, 2.0) - 0.25 * r
+			_pull_in = _rng.randf_range(1.0, 2.0) - 0.16 * r
 		else:
 			_pull = 1.0
 			_pull_in = _rng.randf_range(0.45, 0.85)
@@ -557,15 +558,15 @@ func _reel(delta: float) -> void:
 			Settings.vibrate(25)
 	var pulling := _pull > 0.0 and not easy
 	if held or easy:
-		progress += delta * (0.40 - 0.13 * big - 0.03 * r) * (0.35 if pulling else 1.0)
-		tension += delta * ((0.34 + 0.09 * r + 0.10 * big) * (2.3 if pulling else 1.0) if not easy else 0.0)
+		progress += delta * (0.40 - 0.13 * big - 0.03 * r) * (0.40 if pulling else 1.0)
+		tension += delta * ((0.34 + 0.06 * r + 0.06 * big) * (2.1 if pulling else 1.0) if not easy else 0.0)
 		_reel_snd -= delta
 		if _reel_snd <= 0.0:
 			_reel_snd = 0.34
 			Son.play("moulinet", -12.0, 1.0 + tension * 0.35)
 	else:
 		tension -= delta * (0.95 if not pulling else 0.45)
-		progress -= delta * (0.05 if not pulling else 0.13)
+		progress -= delta * (0.05 if not pulling else 0.10)
 	tension = clampf(tension, 0.0, 1.0)
 	progress = clampf(progress, 0.0, 1.0)
 	var p := main.player.pos2()

@@ -330,6 +330,7 @@ func go_near(p: Vector2, r := 0.6, timeout := 40.0) -> bool:
 
 func act() -> void:
 	await pause(0.15)
+	await wait(func(): return main.hud._act.is_visible_in_tree(), 3.0)      # une fenêtre finit de se fermer : le bouton revient
 	await tap(main.hud._act.get_global_transform() * (main.hud._act.size * 0.5))
 
 
@@ -6501,6 +6502,12 @@ func sail_to(p: Vector2, r := 2.5, timeout := 70.0) -> bool:
 	return main.player.pos2().distance_to(p) <= r + 0.6
 
 
+func steady() -> void:
+	## Le bouton garde un instant l'action d'avant, pour le doigt déjà parti (Main._aim) : ici, on attend qu'il soit bien posé.
+	while Time.get_ticks_msec() - int(main._offered[1]) < 320:
+		await get_tree().process_frame
+
+
 func _float_at(p: Vector2, face: Vector2) -> void:
 	## Porte le bateau ailleurs en mer, sans faire tout le trajet.
 	main.player.global_position = Vector3(p.x, 0.0, p.y)
@@ -6526,6 +6533,7 @@ func _go_ashore(id: String) -> bool:
 		ok_ = await wait(func(): return S._land.enabled and main.current == S._land, 6.0)
 	if not ok_:
 		return false
+	await steady()
 	await act()
 	return await wait(func(): return playing() and not main.player.floats() and S.islet() == id, 12.0)
 
@@ -6540,9 +6548,13 @@ func _back_aboard() -> bool:
 			if at == Vector2.INF and not main.walk.blocked(q, 0.22) and main.walk.height(q.x, q.y) > 0.05:
 				at = q
 	main.player.teleport(at, (b - at).normalized())
-	if not await wait(func(): return main.current == S._boat_i, 4.0):
+	if not await wait(func(): return main.current == S._boat_i or main.current != null and main.current.extra.any(func(x: Array) -> bool: return x[0] == "bateau"), 4.0):
 		return false
-	await act()
+	await steady()
+	if main.current == S._boat_i:
+		await act()
+	else:
+		await press_text("Prendre la mer")
 	return await wait(func(): return main.player.floats() and playing(), 10.0)
 
 
@@ -6593,6 +6605,7 @@ func e_mer() -> void:
 	# prendre la mer
 	main.player.teleport(pier + Vector2(-0.2, 9.2), Vector2(-1, 0.3))
 	await check("« Prendre la mer »", await wait(func(): return main.current == S._boat_i and S._boat_i.label == "Prendre la mer", 5.0))
+	await steady()
 	await act()
 	await check("a bord", await wait(func(): return main.player.floats() and playing(), 8.0))
 	await pause(1.2)
@@ -6620,6 +6633,7 @@ func e_mer() -> void:
 	await wait(func(): return main.fishing._shadows.any(func(s: Dictionary) -> bool: return s.kind == "large"), 6.0)
 	await check("d'autres ombres nagent ici", main.fishing._shadows.any(func(s: Dictionary) -> bool: return s.kind == "large" and "large" in Db.items[s.id].eaux))
 	main.fishing.lucky = "p_manta"
+	await steady()
 	await act()
 	await check("la ligne est a l'eau", await wait(func(): return main.fishing.step == Peche.Etape.ATTENTE, 6.0))
 	await pause(0.8)
@@ -6627,6 +6641,7 @@ func e_mer() -> void:
 	await check("ca mord", await wait(func(): return main.fishing.step == Peche.Etape.TOUCHE, 25.0))
 	var mid := get_viewport().get_visible_rect().size * 0.5
 	touch(mid, true)
+	await wait(func(): return main.fishing.step == Peche.Etape.REMONTE, 2.0)
 	var down := [true]
 	await wait(func():
 		if main.fishing.step != Peche.Etape.REMONTE:
@@ -6787,6 +6802,7 @@ func e_mer() -> void:
 	await _float_at(pier + Vector2(-5.5, 15.0), Vector2(0.4, -1))
 	await sail_to(pier + Vector2(-2.6, 10.4), 0.9, 15.0)
 	await check("« Amarrer au ponton »", await wait(func(): return S._land.enabled and S._land.label == "Amarrer au ponton", 6.0))
+	await steady()
 	await act()
 	await check("de retour sur les planches", await wait(func(): return playing() and not main.player.floats() and main.player.pos2().distance_to(S.shore_pos()) < 6.0, 10.0))
 	await check("le bateau est a sa place", Navigation.store().ou.is_empty() and is_instance_valid(S._boat) and not is_instance_valid(S._sign))

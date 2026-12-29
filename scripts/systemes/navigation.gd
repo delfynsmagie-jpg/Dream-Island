@@ -63,6 +63,7 @@ var _look := 0.0
 var _escort := 60.0
 var _near := ""
 var _said := 0.0
+var _shown := []                     ## ce que montre le bateau à quai : à qui il est, sa couleur, l'endroit
 var _engine: AudioStreamPlayer
 var _busy := false
 
@@ -305,6 +306,10 @@ func where() -> Array:
 	return [Vector2(main.places.pier.x - 1.90, main.places.pier.y + 10.0), 0.0]
 
 
+func _state() -> Array:
+	return [aboard(), owned(), Vehicules.color_of(ID), store().ou.duplicate()]
+
+
 func _moor() -> void:
 	## Pose le bateau là où il attend. Tant qu'il n'est à personne, il porte une pancarte.
 	if decor == null:
@@ -315,6 +320,7 @@ func _moor() -> void:
 		_sign.queue_free()
 	_boat = null
 	_sign = null
+	_shown = _state()
 	if _boat_i:
 		_acts.erase(_boat_i)
 		main.inter.remove(_boat_i)
@@ -327,7 +333,7 @@ func _moor() -> void:
 	_boat.position = Vector3(w[0].x, 0, w[0].y)
 	_boat.rotation.y = w[1]
 	var y := main.walk.height(w[0].x + 1.2, w[0].y) if store().ou.is_empty() else 0.5
-	_boat_i = Interactable.make("bateau", Vector3(w[0].x, clampf(y, 0.0, 1.2), w[0].y), 2.6 if store().ou.is_empty() else 4.4, "Prendre la mer" if owned() else "Le petit bateau", "ancre", {}, 1)
+	_boat_i = Interactable.make("bateau", Vector3(w[0].x, clampf(y, 0.0, 1.2), w[0].y), 2.6 if store().ou.is_empty() else 4.4, "Prendre la mer" if owned() else "Le petit bateau", "ancre", {}, 3 if store().ou.is_empty() else 1)
 	_acts.append(main.inter.add(_boat_i, true))
 	if not owned():
 		_sign = decor.piece("pancarte")
@@ -366,6 +372,8 @@ func tick(delta: float) -> void:
 		_look = 0.2
 		if decor.lit != lit():
 			decor.shine(lit())           # un ami l'a rallumé
+		if _shown != _state():
+			_moor()                      # acheté, repeint, ou ramené par Nérée
 		_offer()
 		if not aboard():
 			_ashore()
@@ -468,15 +476,43 @@ func act(i: Interactable) -> bool:
 	return true
 
 
+func _at_hand(i: Interactable) -> bool:
+	return i != null and i.enabled and Vector2(i.pos.x, i.pos.z).distance_to(main.player.pos2()) < i.radius
+
+
+func _bench() -> Interactable:
+	## La place où l'on s'assoit, au bout du ponton, tout contre le bateau.
+	for i: Interactable in main.inter.all():
+		if i.kind == "assise" and i.data.get("bord", false) and _at_hand(i):
+			return i
+	return null
+
+
 func extras(i: Interactable) -> Array:
-	return [["carnet", "Carnet de bord", "carnet"]] if i == _boat_i and owned() else []
+	## Au bout du ponton, tout se touche : quoi que propose le gros bouton, le reste est juste à côté.
+	if aboard() or not is_instance_valid(_boat) or _boat_i == null:
+		return []
+	if i != _boat_i:
+		return [["bateau", _boat_i.label, "ancre"]] if _at_hand(_boat_i) and i.kind != "ami" else []
+	var out := [["carnet", "Carnet de bord", "carnet"]] if owned() else []
+	if _bench() != null:
+		out.append(["banc_mer", "S'asseoir", "assis"])
+	return out
 
 
 func second(i: Interactable, k: String) -> bool:
-	if i != _boat_i or k != "carnet":
-		return false
-	main._open_panel(BateauPanel.new("carnet"))
-	return true
+	match k:
+		"bateau":
+			return act(_boat_i)
+		"carnet":
+			main._open_panel(BateauPanel.new("carnet"))
+			return true
+		"banc_mer":
+			var b := _bench()
+			if b != null:
+				main._sit(b)
+			return true
+	return false
 
 
 static func toward(id: String) -> String:
