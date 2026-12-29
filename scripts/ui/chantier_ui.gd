@@ -7,7 +7,7 @@ const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"
 const LIBRE := ["bati", "Bâtir", "maison"]      ## troisième métier, sur une île créative
 const OUT := {
 	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"], ["ferme", "Animaux", "patte"]],
-	"ile": [["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["roche", "Rochers", "rocher"], ["pont", "Ponts", "pont"]],
+	"ile": [["forme", "Formes toutes prêtes", "formes"], ["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["roche", "Rochers", "rocher"], ["pont", "Ponts", "pont"]],
 	"bati": [["batiment", "Bâtiments", "maison"]],
 }
 const SHAPES := {
@@ -15,6 +15,8 @@ const SHAPES := {
 	"eau": [["eau", "Creuser", "Dessine une rivière ou un étang ; au bord d'une falaise, l'eau tombe en cascade"], ["terre", "Reboucher", "Passe sur l'eau pour la remplacer par de l'herbe"]],
 	"relief": [["lever", "Lever", "Garde le doigt posé pour gonfler une colline"], ["creuser", "Creuser", "Garde le doigt posé pour creuser"], ["aplanir", "Aplanir", "Garde le doigt posé pour adoucir"]],
 }
+const DESSINS := {"rampe": "rampe", "meandre": "riviere", "plaine": "plaine"}      ## les autres formes : « f_ » et leur nom
+const TAILLES := ["Petit", "Moyen", "Grand"]
 const SHAPE_ICONS := {"etage0": "plaine", "eau": "riviere", "terre": "combler"}
 const IN := [["siege", "Sièges et lits", "lit"], ["table", "Tables et rangements", "meuble"], ["deco", "Décor", "pot"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["mur", "Au mur", "cadre"], ["tapis", "Tapis", "tapis"], ["cuisine", "Cuisine et bain", "manger"], ["ferme", "Animaux", "patte"], ["papier", "Papiers peints", "palette"], ["sol", "Sols", "aplanir"]]
 const CATS := {
@@ -104,9 +106,8 @@ func _ready() -> void:
 	add_child(_left)
 	_right = _disc("fleche_d", Style.CREME, Style.NUIT, func() -> void: _spin(1), 72.0)
 	add_child(_right)
-	_size = _disc("plus", Style.SOLEIL, Color.WHITE, func() -> void:
-		chantier.brush_size = (chantier.brush_size + 1) % 3
-		_refresh(), 76.0)
+	_size = Bouton.pill(TAILLES[chantier.brush_size], Style.SOLEIL, "plus", 26)
+	_size.pressed.connect(func() -> void: chantier.next_size())
 	add_child(_size)
 	_title = Style.title("Construction", 34, Color.WHITE)
 	_title.add_theme_color_override("font_outline_color", Color(Style.NUIT, 0.75))
@@ -157,7 +158,7 @@ func tabs() -> Array:
 
 func locked_level(t: String) -> int:
 	## Niveau auquel un onglet s'ouvre, 0 s'il l'est déjà.
-	var k: String = {"chemin": "chemins", "relief": "relief", "falaise": "relief", "eau": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
+	var k: String = {"chemin": "chemins", "relief": "relief", "forme": "relief", "falaise": "relief", "eau": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
 	return 0 if k == "" or Jeu.open(k) or Jeu.loose() else int(Db.cles[k])
 
 
@@ -184,6 +185,10 @@ func show_tab(t: String) -> void:
 				b.pressed.connect(func() -> void: show_job(m[0]))
 			b.name = "Metier_" + m[0]
 			_modes.add_child(b)
+		if chantier.main.cam.free:
+			# pour modeler, on regarde l'île de plus haut : les toits ne cachent plus le sol
+			chantier.main.cam.pitch = 1.18 if job == "ile" else 0.98
+			chantier.main.cam.dist = 17.5 if job == "ile" else 13.0
 	if chantier.tool != "":
 		chantier.set_tool("")
 	_restore_look()
@@ -218,8 +223,24 @@ func _fill() -> void:
 				var c := _card(_swatch(k), func() -> void: chantier.set_tool("chemin", k), "chemin%d" % k)
 				_lock(c, int(st.niv))
 			_card(Style.icon("gomme"), func() -> void: chantier.set_tool("gomme"), "gomme").tint = Style.NUIT_DOUX
+		"forme":
+			for f: Array in Formes.LISTE:
+				var c := _card(Style.icon(DESSINS.get(f[0], "f_" + f[0])), func() -> void:
+					chantier.start_shape(f[0])
+					say(f[2], 4.0), f[0], Vector2(148, 108))
+				c.tint = Style.NUIT_DOUX
+				c.cap = f[1]
+				_lock(c, locked_level(tab))
 		"relief", "falaise", "eau":
 			for r: Array in SHAPES[tab]:
+				if r[0] == "rampe":
+					var c := _card(Style.icon("rampe"), func() -> void:
+						chantier.start_shape("rampe")
+						say(Formes.info("rampe")[2], 4.0), "rampe", Vector2(132, 108))
+					c.tint = Style.NUIT_DOUX
+					c.cap = r[1]
+					_lock(c, locked_level(tab))
+					continue
 				var c := _card(Style.icon(SHAPE_ICONS.get(r[0], r[0])), func() -> void:
 					chantier.set_tool(r[0])
 					say(r[2], 4.0), r[0], Vector2(132, 108))
@@ -480,11 +501,14 @@ func _refresh() -> void:
 	_no.visible = on
 	_keep.visible = on and g.has("id") and (g.genre != "batiment" or Jeu.creative())
 	_color.visible = on and chantier.has_colors()
-	_turn.visible = on and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur")
+	_turn.visible = on and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur") and not (g.genre == "forme" and g.item in ["butte", "etang", "rampe", "plaine", "origine"])
 	_ok.color = Style.MENTHE if trying or (on and g.ok) else Color("#c9c3d8")
 	_ok.queue_redraw()
 	_undo.enabled = chantier.can_undo()
-	_size.visible = chantier.tool != ""
+	_size.visible = chantier.tool != "" or on and g.genre == "forme"
+	if _size.text != TAILLES[chantier.brush_size]:
+		_size.set_text(TAILLES[chantier.brush_size])
+		_layout.call_deferred()
 	for c in _cards.get_children():
 		if c is Case and tab not in ["papier", "sol"]:
 			var k: String = c.get_meta("key", "")
@@ -513,6 +537,8 @@ func _refresh() -> void:
 	elif trying:
 		var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[_look[0 if tab == "papier" else 1]]
 		t = "%s : %d piécettes pour l'adopter" % [o.nom, int(o.prix)]
+	elif on and g.genre == "forme":
+		t = "%s : glisse-la où tu veux, puis touche le bouton vert" % Formes.info(g.item)[1]
 	elif on and Jeu.creative() and g.genre in ["batiment", "pont"]:
 		t = "%s : glisse, tourne, puis valide" % (Db.batiments[g.item].nom if g.genre == "batiment" else Terrain.PONTS[g.item].nom)
 	elif on and g.genre == "batiment" and not g.has("id"):
@@ -525,12 +551,14 @@ func _refresh() -> void:
 		t = "Passe le doigt pour effacer un chemin (deux doigts pour bouger)"
 	elif chantier.tool == "chemin":
 		t = "%s : dessine avec le doigt (deux doigts pour bouger)" % Terrain.STYLES[chantier.style].nom
-	elif chantier.tool == "rampe":
-		t = "Glisse du bas vers le haut de la falaise, puis lâche"
+	elif chantier.tool in ["terre", "etage0"]:
+		t = "Passe le doigt, puis lâche (deux doigts pour bouger)"
 	elif chantier.tool in Chantier.SHAPES:
-		t = "Dessine avec le doigt (deux doigts pour bouger)"
+		t = "Dessine, puis lâche. Un tour complet remplit l'intérieur (deux doigts pour bouger)"
 	elif chantier.tool != "":
 		t = "Garde le doigt posé (deux doigts pour bouger)"
+	elif tab == "forme":
+		t = "Choisis une forme en bas, glisse-la sur l'île, puis touche le bouton vert"
 	elif tab in ["relief", "falaise", "eau"]:
 		t = "Choisis un outil, puis dessine sur l'île avec le doigt"
 	elif tab == "potager":
@@ -568,7 +596,8 @@ func _layout() -> void:
 	_modes.position = Vector2(m.x, m.y)
 	_left.position = Vector2(m.x, size.y * 0.42)
 	_right.position = Vector2(m.x + 84, size.y * 0.42)
-	_size.position = Vector2(size.x - m.z - 84, size.y * 0.42)
+	_size.size = _size.custom_minimum_size
+	_size.position = Vector2(size.x - m.z - _size.size.x, size.y * 0.40)
 	_place_bar()
 
 
@@ -578,13 +607,15 @@ func _place_bar() -> void:
 	_bar.reset_size()
 	var c := chantier.ghost_screen()
 	var p := Vector2((size.x - _bar.size.x) * 0.5, _status.position.y - _bar.size.y - 8)
-	if chantier.ghost.get("genre", "") == "batiment":
-		p.x = size.x - Style.safe_margins(self).z - _bar.size.x      # à droite : le bâtiment reste bien visible
+	if chantier.ghost.get("genre", "") in ["batiment", "forme"]:
+		p.x = size.x - Style.safe_margins(self).z - _bar.size.x      # à droite : ce que l'on pose reste bien visible
 	elif c != Vector2.INF:
 		p = Vector2(c.x - _bar.size.x * 0.5, c.y + 62.0)
 		if p.y + _bar.size.y > _status.position.y - 6:
 			p.y = c.y - _bar.size.y - 120.0
 	_bar.position = Vector2(clampf(p.x, 12.0, size.x - _bar.size.x - 12.0), clampf(p.y, 96.0, _status.position.y - _bar.size.y - 6.0))
+	if chantier.ghost.get("genre", "") == "forme":
+		_size.position.y = minf(size.y * 0.40, _bar.position.y - _size.size.y - 10.0)
 
 
 func _spin(sens: int) -> void:

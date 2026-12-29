@@ -2750,6 +2750,146 @@ func t_modeler() -> void:
 	W.root.queue_free()
 
 
+func t_formes() -> void:
+	## Les formes toutes prêtes : toujours nettes, dans tous les sens et toutes les tailles, et elles s'annulent.
+	var W := _world()
+	var te: Terrain = W.terrain
+	var D: IslandData = W.world.data
+	var h0 := D.heights.duplicate()
+	var w0 := D.water.duplicate()
+	# l'endroit le plus dégagé de l'île : sol plat, loin de la côte et des bâtiments
+	var c := Vector2.ZERO
+	var room := -1.0
+	for x in range(-60, 61, 3):
+		for z in range(-36, 37, 3):
+			var q := Vector2(x, z)
+			var free := 0.0
+			for ring in range(0, 15):
+				var ok_ := true
+				for k in 16:
+					var e := q + Vector2.from_angle(TAU * k / 16.0) * ring
+					var n := te.node_at(e)
+					if n.x < 4 or n.y < 4 or n.x > D.n - 5 or n.y > D.n - 5 or not te.editable(n.y * D.n + n.x) or absf(D.height(e.x, e.y) - D.height(q.x, q.y)) > 0.35 or D.level(e.x, e.y) > IslandData.SEC or not Batiments.at(e, 1.0).is_empty():
+						ok_ = false
+						break
+				if not ok_:
+					break
+				free = ring
+			if free > room:
+				room = free
+				c = q
+	print("    place la plus libre : %s, %d m" % [c, room])
+	var spikes := 0
+	var tops := 0
+	var wet := 0
+	var bad := []
+	var done := 0
+	for f: Array in Formes.LISTE:
+		for t in 3:
+			for turn: int in [[0], [1], [3]][t]:
+				var far := 0.0
+				for l: Dictionary in Formes.layers(f[0], t, (Terrain.ETAGES[1] - D.height(c.x, c.y)) / Formes.MONTE):
+					for e: Vector2 in (l.p if l.has("p") else PackedVector2Array([l.a, l.b])):
+						far = maxf(far, e.length())
+				if far > room + (2.5 if f[0] == "rampe" else 0.8):
+					continue                 # trop grande pour cet endroit : le jeu la refuserait
+				done += 1
+				var undo := {"relief": {}, "eau": {}}
+				var keep := func(old: Dictionary) -> void:
+					for l in ["relief", "eau"]:
+						for k in old[l]:
+							if not undo[l].has(k):
+								undo[l][k] = old[l][k]
+				var ground := D.height(c.x, c.y)
+				var high := Terrain.ETAGES[1]
+				var box := Rect2(c, Vector2.ZERO)
+				if f[0] == "rampe":
+					keep.call(te.cliff(c + Vector2(-5, -5), c + Vector2(5, -5), 1, 2.8))
+					box = box.expand(c + Vector2(-9, -9)).expand(c + Vector2(9, 0))
+				var at := c if f[0] != "rampe" else c + Vector2(0, -2.2)
+				var yaw := deg_to_rad(turn * 45.0) if f[0] != "rampe" else 0.0
+				for l: Dictionary in Formes.placed(f[0], t, at, yaw, (high - ground) / Formes.MONTE):
+					for e: Vector2 in (l.p if l.has("p") else PackedVector2Array([l.a, l.b])):
+						box = box.expand(e)
+					match l.g:
+						"haut":
+							keep.call(te.raise(te.inside(l.p, 0.9), high))
+							var zone := te.inside(l.p, 0.6)
+							for k: Vector2i in zone:
+								if zone[k] < -0.5 and absf(D.heights[k.y * D.n + k.x] - high) > 0.01:
+									tops += 1
+									bad.append("%s %d %d : %s a %.2f au lieu de %.2f" % [f[0], t, turn, te.pos_of(k) - at, D.heights[k.y * D.n + k.x], high])
+						"eau":
+							var lv := high - Terrain.RETRAIT if l.has("haute") else te.water_level(l.at, 1.6)
+							keep.call(te.soak(te.inside(l.p, Formes.MARGE), lv))
+							if D.level(l.at.x, l.at.y) <= IslandData.SEC:
+								wet += 1
+						"rampe":
+							var r := te.ramp(l.a, l.b, l.r)
+							if r.has("non"):
+								bad.append("%s %d %d : %s" % [f[0], t, turn, r.non])
+							else:
+								keep.call(r)
+						"plaine":
+							keep.call(te.dry(te.inside(l.p, Formes.MARGE)))
+							keep.call(te.raise(te.inside(l.p, 0.9), Terrain.ETAGES[0]))
+						"origine":
+							keep.call(te.restore(te.inside(l.p, 0.0)))
+				keep.call(te.plane(box.grow(3.2)))
+				te.settle_water()
+				te.finish()
+				var alone := Rabot.alone(D, te._water0)
+				spikes = maxi(spikes, alone.size())
+				if not alone.is_empty():
+					bad.append("%s %d %d : pointes en %s" % [f[0], t, turn, alone.slice(0, 3).map(func(k: int) -> Vector2: return te.pos_of(Vector2i(k % D.n, k / D.n)))])
+				if f[0] == "cascade" and W.world.eaux.falls.size() < 2:
+					bad.append("cascade %d %d : l'eau ne tombe pas" % [t, turn])
+				if f[0] in ["montee", "rampe"]:
+					(W.walk as WalkMap).build_grid()
+					var up := at + (Vector2(0, -1.8) if f[0] == "rampe" else Vector2.ZERO)
+					var down := at + Vector2(0, 0)
+					for l: Dictionary in Formes.placed(f[0], t, at, yaw, (high - ground) / Formes.MONTE):
+						if l.g == "rampe":
+							down = (l.a as Vector2) + ((l.a as Vector2) - (l.b as Vector2)).normalized() * 0.8
+					if not (W.walk as WalkMap).connected(down, up):
+						bad.append("%s %d %d : on ne peut pas monter" % [f[0], t, turn])
+				for key in undo.relief:
+					te.set_height(key, int(undo.relief[key]))
+				for key in undo.eau:
+					te.set_water(key, undo.eau[key])
+				te.refresh_keys(undo.relief.keys() + undo.eau.keys())
+				te.settle_water()
+				te.finish()
+				if h0 != D.heights or w0 != D.water:
+					bad.append("%s %d %d ne s'annule pas" % [f[0], t, turn])
+	check("%d formes : pas un pic (%d), le dessus bien plat (%d), l'eau partout (%d)" % [done, spikes, tops, wet], done > 30 and spikes == 0 and tops == 0 and wet == 0)
+	check("cascades, rampes et retours en arriere %s" % str(bad.slice(0, 6)), bad.is_empty())
+	# le trait du doigt : tremblé, il ressort propre
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var line := PackedVector2Array()
+	for k in 30:
+		line.append(Vector2(k * 0.3, rng.randf_range(-0.22, 0.22)))
+	var q := Formes.clean(line)
+	check("un trait presque droit devient droit", q.p.size() == 2 and not q.rond and absf((q.p[1] - q.p[0]).angle()) < 0.01)
+	var ring := PackedVector2Array()
+	for k in 40:
+		ring.append(Vector2.from_angle(TAU * k / 41.0) * rng.randf_range(2.7, 3.3))
+	q = Formes.clean(ring)
+	check("un tour complet devient un rond plein", q.rond and Formes.closes(ring) and absf((q.p[0] as Vector2).length() - 3.0) < 0.2)
+	var bend := PackedVector2Array()
+	for k in 40:
+		bend.append(Vector2(k * 0.25, sin(k * 0.16) * 2.4 + rng.randf_range(-0.2, 0.2)))
+	q = Formes.clean(bend)
+	var rough := 0.0
+	for k in range(1, q.p.size() - 1):
+		rough = maxf(rough, absf(angle_difference((q.p[k] - q.p[k - 1]).angle(), (q.p[k + 1] - q.p[k]).angle())))
+	check("une courbe perd ses tremblements (%.2f)" % rough, not q.rond and q.p.size() > 8 and rough < 0.5)
+	for l in [line, ring, bend]:
+		check("son contour est un vrai contour", Formes.stroke(l, 1.7, Formes.closes(l)).size() > 8 and not Geometry2D.triangulate_polygon(Formes.stroke(l, 1.7, Formes.closes(l))).is_empty())
+	W.root.queue_free()
+
+
 func t_rabot() -> void:
 	## Ni pic, ni bout de falaise oublié, ni langue de terre en pointe : au chargement d'une vieille partie, puis à la fin de chaque geste.
 	var W := _world()

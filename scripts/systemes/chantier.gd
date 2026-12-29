@@ -17,7 +17,7 @@ const TILE_SPEED := 0.95             ## mètres par seconde levés ou creusés a
 var active := false
 var ui: ChantierUI
 var ghost := {}                      ## objet en cours de pose : {genre, item, x, z, r, v, h, id?, ok, why}
-var tool := ""                       ## « », « chemin », « gomme », « etage0..3 », « eau », « terre », « rampe », « lever », « creuser », « aplanir »
+var tool := ""                       ## « », « chemin », « gomme », « etage0..3 », « eau », « terre », « lever », « creuser », « aplanir »
 var style := 0
 var brush_size := 1
 var focus := Node3D.new()
@@ -27,6 +27,7 @@ var _cur := {}
 var _node: MeshInstance3D
 var _plate: MeshInstance3D
 var _plate_mat: StandardMaterial3D
+var _shape_mat: StandardMaterial3D   ## les formes transparentes de « Modeler l'île »
 var _stroke_from := Vector2.INF
 var _stroke_level := 0.0
 var _stroke_box := Rect2()
@@ -56,6 +57,13 @@ func _setup() -> void:
 	_plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_plate.visible = false
 	add_child(_plate)
+	_shape_mat = StandardMaterial3D.new()
+	_shape_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_shape_mat.vertex_color_use_as_albedo = true
+	_shape_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_shape_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_shape_mat.disable_fog = true
+	_shape_mat.render_priority = 4
 
 
 static func _frame() -> Texture2D:
@@ -166,6 +174,7 @@ func _free_player() -> void:
 
 func _begin() -> void:
 	_firm.clear()
+	_held = 0
 	_cur = {"listes": {}, "reserve": {}, "songes": int(Jeu.state.songes), "chemins": {}, "relief": {}, "eau": {}, "champs": {}}
 
 
@@ -396,6 +405,38 @@ func start_bridge(kind: String) -> void:
 	_move_to(Vector2(c.x, c.z))
 
 
+func start_shape(id: String) -> void:
+	## Une forme toute prête : elle se présente au milieu de l'écran, sur une place libre si possible.
+	drop_ghost()
+	tool = ""
+	_firm.clear()
+	var g := main.ground_under(main.get_viewport().get_visible_rect().size * Vector2(0.5, 0.40))
+	if g == Vector3.INF:
+		g = focus.global_position
+	ghost = {"genre": "forme", "item": id, "x": g.x, "z": g.z, "r": snappedf(rad_to_deg(main.cam.yaw), 45.0), "v": 0, "h": 0.0, "ok": false, "why": ""}
+	_node.material_override = _shape_mat
+	_node.visible = true
+	var c := Vector2(g.x, g.z)
+	_move_to(c)
+	if not ghost.ok and id != "rampe":
+		for ring in range(1, 9):
+			for k in 10:
+				ghost.x = snappedf(c.x + cos(TAU * k / 10.0) * ring * 1.5, GRID_OUT)
+				ghost.z = snappedf(c.y + sin(TAU * k / 10.0) * ring * 1.5, GRID_OUT)
+				if _why_shape() == "":
+					_place()
+					_glide_to(Vector2(ghost.x, ghost.z))
+					return
+		_move_to(c)
+
+
+func next_size() -> void:
+	brush_size = (brush_size + 1) % 3
+	if ghost.get("genre", "") == "forme":
+		_move_to(Vector2(ghost.x, ghost.z))
+	state_changed.emit()
+
+
 func pick(list: String, id: String) -> void:
 	## Reprend un élément déjà en place pour le déplacer.
 	drop_ghost()
@@ -548,6 +589,8 @@ func _move_to(p: Vector2, h := 0.0) -> void:
 	var g := GRID_IN if main.inside else GRID_OUT
 	ghost.x = snappedf(p.x, g)
 	ghost.z = snappedf(p.y, g)
+	if ghost.genre == "forme" and ghost.item == "rampe":
+		_lean(p)
 	if ghost.genre == "meuble":
 		var it: Dictionary = Db.items[ghost.item]
 		if it.lieu == "mur" and main.inside:
@@ -595,6 +638,10 @@ func _place() -> void:
 	## Met à jour l'affichage du fantôme et son verdict.
 	ghost.why = why()
 	ghost.ok = ghost.why == ""
+	if ghost.genre == "forme":
+		_show_shape()
+		state_changed.emit()
+		return
 	var o := Vector3(Interieur.ORIGIN.x, 0, Interieur.ORIGIN.z) if main.inside else Vector3.ZERO
 	var yaw := deg_to_rad(ghost.r)
 	var hf := _half()
@@ -636,6 +683,8 @@ func why() -> String:
 	if not fence.is_empty() and Vector2(ghost.x, ghost.z).distance_to(fence.c) > float(fence.r):
 		return "C'est hors de ton coin"
 	match ghost.genre:
+		"forme":
+			return _why_shape()
 		"meuble":
 			return poses().check(ghost.item, ghost.x, ghost.z, ghost.r, id, ghost.h)
 		"batiment":
@@ -743,6 +792,8 @@ func confirm() -> bool:
 		Son.play("refus", -6.0)
 		state_changed.emit()
 		return false
+	if ghost.genre == "forme":
+		return _confirm_shape()
 	var fresh := not ghost.has("id")
 	if fresh and ghost.genre not in ["batiment", "pont"] and Jeu.in_stock(ghost.item) <= 0:
 		return false
@@ -1238,8 +1289,6 @@ func set_tool(t: String, st := 0) -> void:
 
 
 func radius() -> float:
-	if tool == "rampe":
-		return [0.9, 1.25, 1.8][brush_size]
 	if tool in SHAPES:
 		return SHAPE_BRUSH[brush_size]
 	return (BRUSH if tool in ["chemin", "gomme"] else RELIEF_BRUSH)[brush_size]
@@ -1256,15 +1305,11 @@ func stroke(screen: Vector2, delta: float) -> void:
 		_stroke_from = p
 		_stroke_level = main.world.data.height(p.x, p.y)
 		_stroke_box = Rect2()
-		_ramp_from = p
-		_shaped = false
-	_show_brush(g)
-	if tool == "rampe":
-		_ramp_to = p                     # la rampe se pose quand le doigt se lève
-		return
+		_path = PackedVector2Array()
 	if tool in SHAPES:
-		_shape(p)
+		_trace(p)                        # rien ne bouge encore : on voit où ça va, et c'est fait quand le doigt se lève
 		return
+	_show_brush(g)
 	if tool in ["chemin", "gomme"]:
 		var n := maxi(1, ceili(_stroke_from.distance_to(p) / 0.3))
 		for k in range(1, n + 1):
@@ -1292,37 +1337,267 @@ func stroke(screen: Vector2, delta: float) -> void:
 
 
 var _t_sound := 0.0
-var _ramp_from := Vector2.INF
-var _ramp_to := Vector2.INF
-var _shaped := false
+var _path := PackedVector2Array()    ## le trait en cours, sur l'île
 
 
-func _shape(p: Vector2) -> void:
-	## Falaise ou eau le long du doigt, sans refaire deux fois le même endroit.
-	if _shaped and _stroke_from.distance_to(p) < 0.14:
+func _trace(p: Vector2) -> void:
+	## Suit le doigt et montre, en transparence, ce que le trait va donner.
+	if not _path.is_empty() and _path[-1].distance_to(p) < 0.16:
 		return
-	var steps := maxi(1, ceili(_stroke_from.distance_to(p) / 1.2))
-	var from := _stroke_from
-	for k in range(1, steps + 1):
-		var q := _stroke_from.lerp(p, float(k) / steps)
-		var old: Dictionary
+	_path.append(p)
+	_plate.visible = false
+	var loop := Formes.closes(_path)
+	var poly := Formes.stroke(_path, radius(), loop)
+	if poly.size() < 3:
+		return
+	var D := main.world.data
+	var part := {"p": poly, "y": func(e: Vector2) -> float: return maxf(D.height(e.x, e.y), D.level(e.x, e.y)) + 0.07, "c": Formes.EAU if tool == "eau" else Formes.PLAT}
+	if tool in ["etage1", "etage2", "etage3"]:
+		var low := INF
+		for e in poly:
+			low = minf(low, D.height(e.x, e.y))
+		part = {"p": poly, "y": Terrain.ETAGES[int(tool.right(1))] + 0.03, "bas": low - 0.1, "c": Formes.HERBE, "m": Formes.PAROI}
+	_node.mesh = Formes.ghost([part])
+	_node.material_override = _shape_mat
+	_node.transform = Transform3D()
+	_node.set_meta("lift", 0.0)
+	_node.visible = true
+	_shape_mat.albedo_color = Color.WHITE
+	_shape_mat.no_depth_test = tool in ["eau", "terre", "etage0"]
+
+
+func _draw_path() -> void:
+	## Le doigt se lève : le trait est remis au propre, puis la falaise ou l'eau se fait d'un seul coup.
+	_node.visible = false
+	if _path.is_empty():
+		return
+	var te := main.terrain
+	var q := Formes.clean(_path)
+	var p: PackedVector2Array = q.p
+	_path = PackedVector2Array()
+	if q.rond:
+		var poly := Formes.stroke(p, radius(), true)
+		var c := Vector2.ZERO
+		for e in poly:
+			c += e / poly.size()
+			_stroke_box = _grow(_stroke_box, e)
 		match tool:
 			"eau":
-				old = main.terrain.dig(from, q, radius(), _fixed_ground)
+				_merge(te.soak(te.inside(poly, Formes.MARGE), te.water_level(c, 1.6), _fixed_ground))
 			"terre":
-				old = main.terrain.fill(from, q, radius(), _fixed_ground)
+				_merge(te.dry(te.inside(poly, Formes.MARGE), _fixed_ground))
 			_:
-				old = main.terrain.cliff(from, q, int(tool.right(1)), radius(), _fixed_ground)
-		_merge(old)
-		if not (old.relief.is_empty() and old.eau.is_empty()):
-			_stroke_box = _grow(_stroke_box, q)
-			if _t_sound <= 0.0:
-				_t_sound = 0.30
-				Son.play("bulle" if tool == "eau" else "terrain", -8.0, randf_range(0.8, 1.0))
-				Settings.vibrate(12)
-		from = q
-	_shaped = true
-	_stroke_from = p
+				_merge(te.raise(te.inside(poly, 0.9), Terrain.ETAGES[int(tool.right(1))], _fixed_ground))
+	else:
+		var from := p[0]
+		_stroke_box = _grow(_stroke_box, from)
+		for k in maxi(1, p.size() - 1):
+			var to := p[mini(k + 1, p.size() - 1)]
+			var steps := maxi(1, ceili(from.distance_to(to) / 1.2))
+			var a := from
+			for n in range(1, steps + 1):
+				var b := from.lerp(to, float(n) / steps)
+				match tool:
+					"eau":
+						_merge(te.dig(a, b, radius(), _fixed_ground))
+					"terre":
+						_merge(te.fill(a, b, radius(), _fixed_ground))
+					_:
+						_merge(te.cliff(a, b, int(tool.right(1)), radius(), _fixed_ground))
+				a = b
+			from = to
+			_stroke_box = _grow(_stroke_box, to)
+	if not (_cur.relief.is_empty() and _cur.eau.is_empty()):
+		Son.play("bulle" if tool == "eau" else "terrain", -5.0, randf_range(0.9, 1.0))
+		Settings.vibrate(16)
+
+
+# --- les formes toutes prêtes ------------------------------------------------------------------------------------
+
+func _lean(p: Vector2) -> void:
+	## Une rampe cherche la falaise la plus proche et se tourne vers elle.
+	var D := main.world.data
+	var best := {}
+	for k in 24:
+		var dir := Vector2.from_angle(TAU * k / 24.0)
+		for n in 15:
+			var a := p + dir * (n * 0.25 - 0.5)
+			var b := a + dir * 0.8
+			var dh := D.height(b.x, b.y) - D.height(a.x, a.y)
+			if dh > 1.2 and D.level(a.x, a.y) <= IslandData.SEC:
+				if best.is_empty() or absf(n * 0.25 - 0.5) < best.d:
+					best = {"d": absf(n * 0.25 - 0.5), "at": a + dir * 0.4, "dir": dir, "low": D.height(a.x, a.y), "high": D.height(b.x, b.y)}
+				break
+	ghost.erase("run")
+	if best.is_empty():
+		return
+	var at: Vector2 = best.at
+	var way: Vector2 = best.dir
+	for turn in 2:
+		var tr := Relief.trace(D, at, best.low, best.high)
+		if tr.z == INF or absf(tr.z) > 1.2:
+			break
+		way = Vector2(tr.x, tr.y)
+		at -= way * tr.z
+	ghost.x = at.x
+	ghost.z = at.y
+	ghost.r = rad_to_deg(atan2(-way.x, -way.y))
+	ghost["run"] = clampf((float(best.high) - float(best.low)) / Formes.MONTE, 3.4, 13.0)
+
+
+func _why_shape() -> String:
+	## Une forme est posée tout entière, ou pas du tout : c'est pour ça qu'elle est toujours propre.
+	var D := main.world.data
+	var te := main.terrain
+	var c := Vector2(ghost.x, ghost.z)
+	var id: String = ghost.item
+	var ground := D.height(c.x, c.y)
+	ghost["sol"] = ground
+	if id == "rampe" and not ghost.has("run"):
+		return "Approche-la d'une falaise : elle se tournera toute seule"
+	var parts := Formes.placed(id, brush_size, c, deg_to_rad(ghost.r), float(ghost.get("run", 0.0)))
+	var gentle: bool = id in Formes.DOUCES
+	if parts[0].g == "haut":
+		var up := -1
+		for k in Terrain.ETAGES.size():
+			if Terrain.ETAGES[k] > ground + 0.9:
+				up = k
+				break
+		if up < 0:
+			return "C'est déjà tout en haut : trois étages, pas plus"
+		ghost["haut"] = Terrain.ETAGES[up]
+		ghost["run"] = (Terrain.ETAGES[up] - ground) / Formes.MONTE
+		parts = Formes.placed(id, brush_size, c, deg_to_rad(ghost.r), float(ghost.run))
+	var soft := 0
+	for l: Dictionary in parts:
+		var poly: PackedVector2Array = l.p if l.has("p") else Formes.strip(l.a, l.b, float(l.r) + 0.2)
+		var lo := poly[0]
+		var hi := poly[0]
+		for v in poly:
+			lo = lo.min(v)
+			hi = hi.max(v)
+		var c0 := te.node_at(lo)
+		var c1 := te.node_at(hi)
+		var level := te.water_level(l.at, 1.6) if l.g == "eau" and not l.has("haute") else 0.0
+		for i in range(c0.x, c1.x + 1):
+			for j in range(c0.y, c1.y + 1):
+				var q := te.pos_of(Vector2i(i, j))
+				if not Geometry2D.is_point_in_polygon(q, poly):
+					continue
+				var k := j * D.n + i
+				if i < 3 or j < 3 or i > D.n - 4 or j > D.n - 4 or not te.editable(k):
+					if gentle:
+						continue
+					return "Trop près du bord de l'île"
+				soft += 1
+				if gentle:
+					continue
+				var no := _firm_why(q)
+				if no != "":
+					return no
+				if l.g == "eau" and not l.has("haute") and D.water[k] <= IslandData.SEC and absf(D.heights[k] - level) > 1.05:
+					return "Il faut un sol à la même hauteur partout"
+	if gentle and soft == 0:
+		return "La plage garde sa forme"
+	for l: Dictionary in parts:
+		if l.g == "rampe":
+			var foot := D.height(l.a.x, l.a.y)
+			if D.level(l.a.x, l.a.y) > IslandData.SEC:
+				return "Le bas de la rampe tomberait dans l'eau"
+			if absf(foot - (ground if id == "montee" else D.height((l.a as Vector2).lerp(l.b, 0.35).x, (l.a as Vector2).lerp(l.b, 0.35).y))) > 0.5:
+				return "Il faut un peu de place devant, au pied de la falaise"
+	return ""
+
+
+func _show_shape() -> void:
+	## Le fantôme d'une forme, à la hauteur qu'elle aura.
+	var D := main.world.data
+	var c := Vector2(ghost.x, ghost.z)
+	var yaw := deg_to_rad(ghost.r)
+	var ground: float = ghost.get("sol", D.height(c.x, c.y))
+	var top: float = float(ghost.get("haut", ground + 1.9)) - ground
+	var at := func(e: Vector2) -> Vector2: return Formes.to_world(e, c, yaw)
+	var on := func(e: Vector2) -> float:
+		var w: Vector2 = at.call(e)
+		return maxf(D.height(w.x, w.y), D.level(w.x, w.y)) - ground + 0.08
+	var parts := []
+	for l: Dictionary in Formes.layers(ghost.item, brush_size, float(ghost.get("run", 0.0))):
+		match l.g:
+			"haut":
+				parts.append({"p": l.p, "y": top + 0.03, "bas": -0.6, "c": Formes.HERBE, "m": Formes.PAROI})
+			"eau":
+				if l.has("haute"):
+					var on_top: Array = Geometry2D.intersect_polygons(l.p, parts[0].p)
+					if not on_top.is_empty():
+						parts.append({"p": on_top[0], "y": top + 0.08, "c": Formes.EAU})
+				else:
+					parts.append({"p": l.p, "y": on if parts.is_empty() else 0.08, "c": Formes.EAU})
+			"rampe":
+				var a: Vector2 = l.a
+				var b: Vector2 = l.b
+				var wa: Vector2 = at.call(a)
+				var wb: Vector2 = at.call(b)
+				var ya := D.height(wa.x, wa.y) - ground
+				var yb := top if ghost.item == "montee" else D.height(wb.x, wb.y) - ground
+				parts.append({"p": Formes.strip(a, b, l.r), "y": func(e: Vector2) -> float: return lerpf(ya, yb, clampf((e - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)) + 0.06, "bas": minf(ya, yb) - 0.4, "c": Formes.SABLE, "m": Formes.PAROI})
+			_:
+				parts.append({"p": l.p, "y": on, "c": Formes.PLAT})
+	_node.mesh = Formes.ghost(parts)
+	_node.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(c.x, ground, c.y))
+	_node.set_meta("lift", 0.0)
+	_node.visible = true
+	_plate.visible = false
+	_shape_mat.albedo_color = Color.WHITE if ghost.ok else Color(1.0, 0.50, 0.46, 0.92)
+	_shape_mat.no_depth_test = parts.all(func(q: Dictionary) -> bool: return not q.has("bas"))
+
+
+func _confirm_shape() -> bool:
+	## La forme se fait d'un seul coup, telle qu'on la voyait.
+	var te := main.terrain
+	var D := main.world.data
+	var g := ghost
+	var high: float = g.get("haut", 0.0)
+	var stay := func(q: Vector2, to := INF) -> bool: return D.height(q.x, q.y) > high + 0.3 or _fixed_ground(q, to)
+	_begin()
+	_stroke_box = Rect2()
+	for l: Dictionary in Formes.placed(g.item, brush_size, Vector2(g.x, g.z), deg_to_rad(g.r), float(g.get("run", 0.0))):
+		for e: Vector2 in (l.p if l.has("p") else PackedVector2Array([l.a, l.b])):
+			_stroke_box = _grow(_stroke_box, e)
+		match l.g:
+			"haut":
+				_merge(te.raise(te.inside(l.p, 0.9), high, stay))
+			"eau":
+				_merge(te.soak(te.inside(l.p, Formes.MARGE), high - Terrain.RETRAIT if l.has("haute") else te.water_level(l.at, 1.6), _fixed_ground))
+			"rampe":
+				var r := te.ramp(l.a, l.b, l.r, _fixed_ground)
+				if not r.has("non"):
+					_merge(r)
+			"plaine":
+				_merge(te.dry(te.inside(l.p, Formes.MARGE), _fixed_ground))
+				_merge(te.raise(te.inside(l.p, 0.9), Terrain.ETAGES[0], _fixed_ground))
+			"origine":
+				_merge(te.restore(te.inside(l.p, 0.0), _fixed_ground))
+	ghost = {}
+	_node.visible = false
+	if _cur.relief.is_empty() and _cur.eau.is_empty():
+		_cur = {}
+		Son.play("refus", -6.0)
+		if ui:
+			ui.say("Ici, il n'y a rien à changer")
+		state_changed.emit()
+		return false
+	Son.play("terrain", -3.0)
+	if not _cur.eau.is_empty():
+		Son.play("bulle", -5.0, 0.9)
+	Settings.vibrate(22)
+	var c := main.world.ground_pos(g.x, g.z)
+	for k in 5:
+		main.fx.burst("poussiere", c + Vector3(cos(k * 1.26), 0.1, sin(k * 1.26)) * 2.0, 4)
+	if ui:
+		ui.say("C'est fait ! La flèche, en haut, annule si ça ne te plaît pas", 3.5)
+	_land(1.6)
+	state_changed.emit()
+	return true
 
 
 func _merge(old: Dictionary) -> void:
@@ -1365,18 +1640,18 @@ func _tidy(area: Rect2) -> int:
 	return n
 
 
-var _firm := {}                      ## réponses de _fixed_ground déjà connues pendant ce geste
+var _firm := {}                      ## réponses de _firm_why déjà connues pendant ce geste
+var _held := 0                       ## points protégés rencontrés pendant ce geste
 
 
 func _fixed_ground(q: Vector2, to := INF) -> bool:
 	## Endroits dont le sol ne bouge pas. Rien ne bouge pendant un geste : chaque point n'est regardé qu'une fois.
 	## to : la hauteur voulue. Un bout de falaise coincé contre la maison ou le pont a le droit de revenir à leur hauteur.
 	var D := main.world.data
-	var k := D.node(q.x, q.y)
-	if not _firm.has(k):
-		_firm[k] = _is_firm(q)
-	if not _firm[k]:
+	if _firm_why(q) == "":
 		return false
+	var k := D.node(q.x, q.y)
+	_held += 1
 	if to == INF or D.water[k] > IslandData.SEC:
 		return true
 	var level := _level_beside(q)
@@ -1396,23 +1671,47 @@ func _level_beside(q: Vector2) -> float:
 		var o: Dictionary = Jeu.monde.ponts[id]
 		if q.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 1.6:
 			return float(o.y) - 0.06
-	return 9999.0
+	return main.terrain._base[D.node(q.x, q.y)]          # une rue : elle a le droit de retrouver sa hauteur du début
 
 
-func _is_firm(q: Vector2) -> bool:
-	## Bâtiments, repères et abords des ponts.
+func _firm_why(q: Vector2) -> String:
+	## Bâtiments, rues, repères et abords des ponts : ce qui protège cet endroit, ou « ». Chaque point n'est regardé qu'une fois.
+	var D := main.world.data
+	var k := D.node(q.x, q.y)
+	if _firm.has(k):
+		return _firm[k]
+	var no := ""
 	if main.batiments.covers(q.x, q.y, 1.0):
-		return true
-	for z_ in main.places.keep_clear():
-		if q.distance_to(z_[0]) < float(z_[1]) + 0.9:
+		no = "Trop près d'un bâtiment : éloigne un peu la forme"
+	elif _street(k):
+		no = "Une rue passe ici : garde-la libre"
+	if no == "":
+		for z_ in main.places.keep_clear():
+			if q.distance_to(z_[0]) < float(z_[1]) + 0.9:
+				no = "Cet endroit reste comme il est : essaie un peu plus loin"
+				break
+	if no == "":
+		for id in Jeu.monde.ponts:
+			var o: Dictionary = Jeu.monde.ponts[id]
+			if q.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 1.6:
+				no = "Trop près d'un pont : éloigne un peu la forme"
+				break
+	if no == "":
+		for s in main.systems:
+			if s.has_method("covers") and not s is Fouilles and s.covers(q.x, q.y):
+				no = "Quelque chose est déjà installé ici"      # un endroit à creuser, lui, suit le sol : pas de trou au milieu d'une terrasse
+				break
+	_firm[k] = no
+	return no
+
+
+func _street(k: int) -> bool:
+	## Une rue du village passe-t-elle à cet endroit, ou juste à côté ? Elle mène aux portes : personne ne la coupe.
+	var n := main.world.data.n
+	for o: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var v := int(Jeu.monde.chemins.get("%d,%d" % [k % n + o.x, k / n + o.y], -1))
+		if v >= Voirie.AUTO or v < 0 and main.terrain._zones0[k + o.y * n + o.x] == IslandData.Zone.CHEMIN:
 			return true
-	for id in Jeu.monde.ponts:
-		var o: Dictionary = Jeu.monde.ponts[id]
-		if q.distance_to(Vector2(o.x, o.z)) < float(o.l) * 0.5 + 1.6:
-			return true
-	for s in main.systems:
-		if s.has_method("covers") and not s is Fouilles and s.covers(q.x, q.y):
-			return true                      # un endroit à creuser, lui, suit le sol : pas de trou au milieu d'une terrasse
 	return false
 
 
@@ -1421,17 +1720,6 @@ func _show_brush(g: Vector3) -> void:
 	_plate.visible = true
 	_plate_mat.no_depth_test = true
 	_plate_mat.albedo_color = Color(1.0, 0.95, 0.72, 0.85)
-	if tool == "rampe" and _ramp_from != Vector2.INF:
-		# aperçu : une bande du point de départ jusqu'au doigt
-		var a := _ramp_from
-		var b := Vector2(g.x, g.z)
-		var ha := main.world.data.height(a.x, a.y)
-		var l := maxf(a.distance_to(b), 0.2)
-		var ok_ := absf(g.y - ha) > 0.6 and absf(g.y - ha) / l <= 0.66
-		_plate_mat.albedo_color = Color(0.36, 0.86, 0.60, 0.9) if ok_ else Color(1.0, 0.72, 0.32, 0.9)
-		var mid := Vector3((a.x + b.x) * 0.5, (ha + g.y) * 0.5 + 0.12, (a.y + b.y) * 0.5)
-		_plate.transform = Transform3D(Basis(Vector3.UP, atan2(b.x - a.x, b.y - a.y)) * Basis(Vector3.RIGHT, -atan2(g.y - ha, l)) * Basis.from_scale(Vector3(r * 2, 1, l)), mid)
-		return
 	_plate.transform = Transform3D(Basis().scaled(Vector3(r * 2, 1, r * 2)), g + Vector3(0, 0.05, 0))
 
 
@@ -1440,39 +1728,36 @@ func _end_stroke() -> void:
 		return
 	_stroke_from = Vector2.INF
 	_plate.visible = false
-	if tool == "rampe":
-		var r: Dictionary = main.terrain.ramp(_ramp_from, _ramp_to, radius(), _fixed_ground) if _ramp_to != Vector2.INF else {"non": "Glisse du bas vers le haut de la falaise"}
-		_ramp_to = Vector2.INF
-		if r.has("non"):
-			_cur = {}
-			Son.play("refus", -6.0)
-			if ui:
-				ui.say(r.non)
-			return
-		_merge(r)
-		_stroke_box = Rect2(_ramp_from, Vector2(0.01, 0.01))
-		for key in _cur.relief:
-			_stroke_box = _stroke_box.expand(main.terrain.pos_of(main.terrain._ij(key)))
-		Son.play("terrain", -5.0)
+	if tool in SHAPES:
+		_draw_path()
 	if _cur.chemins.is_empty() and _cur.relief.is_empty() and _cur.eau.is_empty():
+		if _held > 0 and ui:
+			ui.say("Le sol des maisons et des rues ne bouge pas", 3.0)
 		_cur = {}
 		return
+	_land(radius())
+
+
+func _land(wide: float) -> void:
+	## La fin d'un geste : tout ce qui se trouve autour s'accorde au nouveau sol, puis le geste entre dans l'historique.
 	var land: bool = not _cur.relief.is_empty() or not _cur.eau.is_empty()
 	var away := 0
 	if land:
-		_merge(main.terrain.plane(_stroke_box.grow(radius() + 1.6)))      # ni pic ni pointe derrière le doigt
-		away = _tidy(_stroke_box.grow(radius() + 2.2))
-		_follow_ground(_stroke_box.grow(radius() + 2.2))
+		_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ni pic ni pointe derrière le doigt
+		away = _tidy(_stroke_box.grow(wide + 2.2))
+		_follow_ground(_stroke_box.grow(wide + 2.2))
 		main.terrain.settle_water()
 		if not _cur.eau.is_empty():
 			main.fishing.water_changed()
-	_settle(_stroke_box, radius() + 2.4)
+	_settle(_stroke_box, wide + 2.4)
 	var shaped: bool = land or not _cur.chemins.is_empty()
 	_commit()
 	if shaped:
 		Jeu.stat("modelages")
 	if away > 0 and ui:
 		ui.say("%d objet%s rangé%s dans ta réserve" % [away, "s" if away > 1 else "", "s" if away > 1 else ""])
+	elif land and _held > 40 and tool in SHAPES and ui:
+		ui.say("Le sol des maisons et des rues ne bouge pas", 3.0)
 	# l'île est à lui : on prévient, on ne défait rien
 	var shut := blocked_place() if land else _cut_off
 	if shut != "" and shut != _cut_off and ui:

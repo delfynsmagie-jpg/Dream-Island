@@ -118,7 +118,7 @@ const PAS := {
 	"jouer": ["Jouer une partie", "Au centre de jeux : rythme, mémoire ou pluie d'étoiles.", "chrono", "loisirs"],
 	"lire": ["Lire un livre", "La bibliothèque est ouverte à tous. Touche une étagère.", "livre", "bibliotheque"],
 
-	"modeler": ["Modeler l'île", "« Construire », puis « Modeler l'île » : falaises, rivières, collines, chemins. Dessine avec le doigt.", "relief", ""],
+	"modeler": ["Modeler l'île", "« Construire », puis « Modeler l'île ». Choisis une forme toute prête et glisse-la où tu veux, ou dessine avec le doigt.", "relief", ""],
 	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque mercredi et chaque samedi. Chacun a besoin de sa maison. Ceux de Belle-Étoile peuvent venir aussi, si tu les invites.", "tete", "visiteur"],
 	"voyage": ["Partir en voyage", "À partir du niveau 10, la barque du port t'emmène sur trois îles pleines de ressources. Un aller-retour est offert toutes les demi-heures. Entre deux, c'est une perle de rêve, et le port en vend.", "gare", "port"],
 

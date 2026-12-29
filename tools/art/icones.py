@@ -795,4 +795,52 @@ def _(k):
 def _(k): k.rect(8, 66, 30, 22, 7).rect(62, 66, 30, 22, 7); k.ring(50, 56, 27, 8, PI * 1.03, PI * 1.86); k.poly((66, 45), (87, 40), (80, 59), r=4)
 
 
+@I("formes")
+def _(k): k.dot(28, 32, 19).rect(54, 13, 36, 36, 9); k.cur((10, 78), (32, 52), (56, 102), (90, 66), w=15)
+
+
+def _table(k, y=0):
+    k.poly((12, 46 + y), (88, 46 + y), (88, 78 + y), (12, 78 + y), r=7); k.erase(); k.poly((22, 14 + y), (78, 14 + y), (98, 51 + y), (2, 51 + y), r=5); k.erase(False); k.poly((29, 18 + y), (71, 18 + y), (87, 45 + y), (13, 45 + y), r=7)
+
+
+def _onde(k, *l):
+    k.erase(); [k.cur((x, y), (x + 7, y - 7), (x + 13, y + 7), (x + 20, y), w=4.5) for x, y in l]; k.erase(False)
+
+
+@I("f_butte")
+def _(k): k.poly((15, 44), (85, 44), (80, 80), (20, 80), r=11); k.erase(); k.ell(50, 42, 42, 21); k.erase(False); k.ell(50, 38, 35, 15.5)
+
+
+@I("f_plateau")
+def _(k): _table(k)
+
+
+@I("f_terrasse")
+def _(k): k.poly((4, 56), (96, 56), (96, 78), (4, 78), r=6); k.erase(); k.poly((12, 30), (88, 30), (106, 61), (-6, 61), r=5); k.erase(False); k.poly((18, 33), (82, 33), (95, 55), (5, 55), r=6)
+
+
+@I("f_montee")
+def _(k): _table(k, -8); k.erase(); k.poly((31, 34), (69, 34), (82, 100), (18, 100), r=4); k.erase(False); k.poly((38, 36), (62, 36), (74, 92), (26, 92), r=5); k.erase(); k.line((50, 80), (50, 52), w=6).line((40, 61), (50, 51), (60, 61), w=6); k.erase(False)
+
+
+@I("f_cascade")
+def _(k): _table(k, -8); k.erase(); k.rect(33, 24, 34, 60, 3); k.ell(50, 86, 42, 15); k.erase(False); [k.line((x, 30), (x, 74), w=6) for x in (40, 50, 60)]; k.ell(50, 86, 35, 9)
+
+
+@I("f_etang")
+def _(k): k.ell(50, 52, 42, 29); _onde(k, (28, 46), (52, 60))
+
+
+@I("f_haricot")
+def _(k): k.cur((24, 66), (16, 24), (84, 24), (76, 66), w=36); _onde(k, (22, 56), (41, 33), (60, 56))
+
+
+@I("f_riviere")
+def _(k): k.rect(3, 33, 94, 36, 12); _onde(k, (12, 46), (42, 58), (68, 45))
+
+
+@I("f_origine")
+def _(k): k.ring(50, 54, 31, 10, -PI * 0.42, PI * 1.12); k.poly((46, 6), (72, 24), (46, 42), r=4); k.dot(50, 54, 9)
+
+
 print(len(os.listdir(OUT)), "icones")

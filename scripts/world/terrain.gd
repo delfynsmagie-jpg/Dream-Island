@@ -813,16 +813,48 @@ func _along(a: Vector2, b: Vector2, r: float) -> Dictionary:
 	return out
 
 
+func _band(a: Vector2, b: Vector2, radius: float, margin: float) -> Dictionary:
+	## Points le long d'un trait : point -> distance au bord de la bande, négative dedans.
+	var out := _along(a, b, radius + margin)
+	for c: Vector2i in out:
+		out[c] -= radius
+	return out
+
+
+func inside(poly: PackedVector2Array, margin: float) -> Dictionary:
+	## Points d'un contour fermé, et de ses abords : point -> distance au bord, négative dedans.
+	var out := {}
+	for k in poly.size():
+		var some := _along(poly[k], poly[(k + 1) % poly.size()], margin)
+		for c: Vector2i in some:
+			out[c] = minf(out.get(c, INF), some[c])
+	var lo := poly[0]
+	var hi := poly[0]
+	for v in poly:
+		lo = lo.min(v)
+		hi = hi.max(v)
+	var c0 := node_at(lo)
+	var c1 := node_at(hi)
+	for i in range(maxi(c0.x, 2), mini(c1.x, data.n - 3) + 1):
+		for j in range(maxi(c0.y, 2), mini(c1.y, data.n - 3) + 1):
+			var c := Vector2i(i, j)
+			if Geometry2D.is_point_in_polygon(pos_of(c), poly):
+				out[c] = -maxf(0.01, out.get(c, margin))
+	return out
+
+
 func cliff(a: Vector2, b: Vector2, level: int, radius: float, blocked := Callable()) -> Dictionary:
-	## Met une bande de terrain à la hauteur d'un étage ; ses bords tombent à pic. Un sol à peine plus haut
+	return raise(_band(a, b, radius, 0.9), ETAGES[level], blocked)
+
+
+func raise(near: Dictionary, target: float, blocked := Callable()) -> Dictionary:
+	## Met une zone à la hauteur d'un étage ; ses bords tombent à pic. Un sol à peine plus haut
 	## ou plus bas se raccorde en pente douce, et les fentes d'un seul point entre deux gestes se referment.
-	var target: float = ETAGES[level]
 	var next := {}
 	var wet := {}
-	var near := _along(a, b, radius + 0.9)
 	for c: Vector2i in near.keys():
 		var k := c.y * data.n + c.x
-		var d := maxf(near[c] - radius, 0.0)
+		var d := maxf(near[c], 0.0)
 		var h := data.heights[k]
 		if absf(h - target) < 0.0065 and data.water[k] <= IslandData.SEC:
 			continue
@@ -905,12 +937,14 @@ func water_level(p: Vector2, reach: float) -> float:
 
 
 func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
-	## Creuse une rivière ou un bassin le long du trait. Le fond descend en pente régulière depuis la rive :
+	return soak(_band(a, b, radius, 1.4), water_level(b, radius + 1.0), blocked)
+
+
+func soak(near: Dictionary, lv: float, blocked := Callable()) -> Dictionary:
+	## Creuse une rivière ou un bassin dans cette zone. Le fond descend en pente régulière depuis la rive :
 	## le bord de l'eau reste une belle courbe, sans marches.
-	var lv := water_level(b, radius + 1.0)
 	var next := {}
 	var wet := {}
-	var near := _along(a, b, radius + 1.4)
 	var after := data.water.duplicate()
 	for c: Vector2i in near.keys():
 		var k := c.y * data.n + c.x
@@ -920,7 +954,7 @@ func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictio
 		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))) or absf((old if old > IslandData.SEC else h) - lv) > (0.80 if old > IslandData.SEC else 1.05):
 			near.erase(c)
 			continue
-		if near[c] <= radius and old <= IslandData.SEC:
+		if near[c] <= 0.0 and old <= IslandData.SEC:
 			wet[c] = lv
 			after[k] = lv
 	for c: Vector2i in _around(wet, near):      # seules les rives proches de l'eau nouvelle bougent
@@ -941,13 +975,31 @@ static func _depth(s: float) -> float:
 
 
 func fill(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
-	## Rebouche l'eau le long du trait, remet le sol à hauteur de berge et redonne une belle rive à ce qui reste.
+	return dry(_band(a, b, radius, 1.4), blocked)
+
+
+func restore(near: Dictionary, blocked := Callable()) -> Dictionary:
+	## Rend à cette zone le sol et l'eau du tout début.
 	var next := {}
 	var wet := {}
-	var near := _along(a, b, radius + 1.4)
+	for c: Vector2i in near:
+		var k := c.y * data.n + c.x
+		if near[c] > 0.0 or not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c), _base[k])):
+			continue
+		if absf(data.heights[k] - _base[k]) > 0.004:
+			next[c] = _base[k]
+		if absf(data.water[k] - _water0[k]) > 0.004:
+			wet[c] = _water0[k]
+	return _apply(next, wet)
+
+
+func dry(near: Dictionary, blocked := Callable()) -> Dictionary:
+	## Rebouche l'eau de cette zone, remet le sol à hauteur de berge et redonne une belle rive à ce qui reste.
+	var next := {}
+	var wet := {}
 	var lv := IslandData.SEC
 	for c: Vector2i in near:
-		if near[c] <= radius + 0.6:
+		if near[c] <= 0.6:
 			lv = maxf(lv, data.water[c.y * data.n + c.x])
 	if lv <= IslandData.SEC:
 		return {"relief": {}, "eau": {}}
@@ -958,7 +1010,7 @@ func fill(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dicti
 		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))) or (w > IslandData.SEC and absf(w - lv) > 0.8) or Relief.bank(data.water, data.n, k).z < -1.6:
 			near.erase(c)
 			continue
-		if w > IslandData.SEC and near[c] <= radius:
+		if w > IslandData.SEC and near[c] <= 0.0:
 			wet[c] = IslandData.SEC
 			after[k] = IslandData.SEC
 	for c: Vector2i in near:
