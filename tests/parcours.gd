@@ -330,7 +330,7 @@ func go_near(p: Vector2, r := 0.6, timeout := 40.0) -> bool:
 
 func act() -> void:
 	await pause(0.15)
-	await wait(func(): return main.hud._act.is_visible_in_tree(), 3.0)      # une fenêtre finit de se fermer : le bouton revient
+	await wait(func(): return main.hud._act.is_visible_in_tree() and main.hud.modulate.a > 0.95, 3.0)      # une fenêtre finit de se fermer : les boutons reviennent
 	await tap(main.hud._act.get_global_transform() * (main.hud._act.size * 0.5))
 
 
