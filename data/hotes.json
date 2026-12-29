@@ -420,18 +420,18 @@
     "c": "#FFFFFF",
     "d": "#E0574E"
    },
-   "haut": {
-    "a": "#FFFFFF",
-    "b": "#3B3A52",
-    "c": "#E0574E",
+   "foulard": {
+    "a": "#E0574E",
+    "b": "#FFFFFF",
+    "c": "#4F8FE0",
     "p": "rayures",
-    "pc": "#3B3A52",
-    "scale": 5
+    "pc": "#FFFFFF",
+    "scale": 6
    },
-   "bas": {
-    "a": "#3B3A52",
-    "b": "#E0574E",
-    "c": "#FFFFFF"
+   "chapeau": {
+    "a": "#4F8FE0",
+    "b": "#FFFFFF",
+    "c": "#E0574E"
    }
   },
   "saisons": {}
@@ -509,17 +509,27 @@
     "d": "#8F6BD8"
    },
    "haut": {
+    "a": "#FFF4E4",
+    "b": "#E58A3C",
+    "c": "#3A2F5E"
+   },
+   "gilet": {
     "a": "#3A2F5E",
-    "b": "#FFFFFF",
-    "c": "#E58A3C",
+    "b": "#E58A3C",
+    "c": "#FFC46B",
     "p": "rayures",
     "pc": "#54448C",
     "scale": 9
    },
-   "bas": {
+   "noeud": {
+    "a": "#E58A3C",
+    "b": "#FFC46B",
+    "c": "#3A2F5E"
+   },
+   "chapeau": {
     "a": "#3A2F5E",
     "b": "#E58A3C",
-    "c": "#FFFFFF"
+    "c": "#FFC46B"
    }
   },
   "saisons": {}
@@ -604,15 +614,15 @@
     "pc": "#FFFFFF",
     "scale": 6
    },
-   "bas": {
+   "tutu": {
     "a": "#F0705E",
     "b": "#FFFFFF",
-    "c": "#4FA8E0"
+    "c": "#FFD166"
    },
-   "chaussures": {
-    "a": "#FFFFFF",
-    "b": "#F0705E",
-    "c": "#4FA8E0"
+   "chapeau": {
+    "a": "#F0705E",
+    "b": "#FFFFFF",
+    "c": "#FFD166"
    }
   },
   "saisons": {}

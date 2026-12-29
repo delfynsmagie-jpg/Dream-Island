@@ -60,10 +60,9 @@ RING = 6.0
 def ring_sol():
     """Le plancher de la salle, et au milieu le grand rond de toile : une moitie par equipe."""
     ms = []; r = np.random.default_rng(3)
-    for k in range(-13, 14):                                                # les lattes
-        x = k * 0.80; L = np.sqrt(max(0.0, 10.7 ** 2 - x * x))
-        if L < 0.5: continue
-        ms.append(plat_rect(x, 0, 0.775, 2 * L, 0.0, mixc(H("#D9A877"), H("#C48F62"), np.array([r.uniform()]))[0]))
+    for k in range(-17, 18):                                                # les lattes
+        x = k * 0.80; L = np.sqrt(max(0.0, 10.7 ** 2 - x * x)); a, b = -L, 15.0        # devant, le plancher continue jusque sous la camera
+        ms.append(plat_rect(x, (a + b) / 2, 0.775, b - a, 0.0, mixc(H("#D9A877"), H("#C48F62"), np.array([r.uniform()]))[0]))
     for s, zone in ((1, 1), (-1, 3)):
         V = [(0, 0.022, 0)] + [(s * np.sin(a) * RING, 0.022, np.cos(a) * RING) for a in np.linspace(0, PI, 40)]; m = Mesh(np.array(V), np.array([(0, k + 1, k) if s < 0 else (0, k, k + 1) for k in range(1, 40)])); m.recompute_normals()
         if m.n[0, 1] < 0: m.f = m.f[:, ::-1]; m.n = -m.n

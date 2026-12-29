@@ -130,6 +130,16 @@ func _place() -> void:
 	j.stand = P + Vector2(b.position.x - 0.75, b.position.z + 1.05)
 	inter.add(j)
 	refresh_board()
+	# des modules de mousse empilés de chaque côté de l'accueil
+	for q: Array in [[-5.6, 5.2, 0.5, 0, 0], [-5.6, 5.2, 0.42, 1, 1.0], [5.6, 5.0, 0.55, 3, 0], [5.0, 5.9, 0.36, 2, 0], [-5.7, -2.6, 0.55, 4, 0], [5.7, -2.7, 0.55, 5, 0], [5.7, -2.7, 0.42, 1, 1.1]]:
+		var m := MeshInstance3D.new()
+		m.mesh = shape(Vector3(q[2], q[2], q[2]), Color(COULS[q[3]]), 0.14)
+		m.material_override = neon()
+		m.position = Vector3(q[0], float(q[2]) + float(q[4]), q[1])
+		m.rotation.y = float(q[3]) * 0.7
+		add_child(m)
+		if float(q[4]) == 0.0:
+			walk.add_circle(P.x + float(q[0]), P.y + float(q[1]), float(q[2]) * 1.15)
 	_fosse()
 	draw_level(0)
 
@@ -184,15 +194,15 @@ func _fosse() -> void:
 	## Des centaines de cubes de mousse, tout au fond.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71
-	var many: int = [150, 260, 380][clampi(int(Settings.get_v("quality")), 0, 2)]
+	var many: int = [220, 380, 560][clampi(int(Settings.get_v("quality")), 0, 2)]
 	for c in 4:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = shape(Vector3(0.36, 0.36, 0.36), Color(COULS[[0, 1, 2, 3][c]]).lerp(Color("#cfc4ee"), 0.34), 0.10)
 		mm.instance_count = many / 4
 		for k in mm.instance_count:
-			var p := Vector3(rng.randf_range(-8.5, 8.5), FOND - 0.30 + rng.randf_range(-0.12, 0.16), rng.randf_range(-92.0, -3.6))
-			mm.set_instance_transform(k, Transform3D(Basis.from_euler(Vector3(rng.randf() * 0.7, rng.randf() * TAU, rng.randf() * 0.7)).scaled(Vector3.ONE * rng.randf_range(0.9, 1.5)), p))
+			var p := Vector3((rng.randf() + rng.randf() - 1.0) * 9.0, FOND - 0.34 + rng.randf_range(-0.12, 0.16), rng.randf_range(-92.0, -3.6))
+			mm.set_instance_transform(k, Transform3D(Basis.from_euler(Vector3(rng.randf() * 0.7, rng.randf() * TAU, rng.randf() * 0.7)).scaled(Vector3.ONE * rng.randf_range(1.0, 1.75)), p))
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = neon()
@@ -201,7 +211,7 @@ func _fosse() -> void:
 		add_child(mi)
 	var pit := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(60, 130)
+	pm.size = Vector2(420, 420)
 	pit.mesh = pm
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -290,7 +300,7 @@ func _round(r: float, h: float, col: Color) -> ArrayMesh:
 			for c: Array in [[prof[k], a0], [prof[k], a1], [prof[k + 1], a1], [prof[k + 1], a0]]:
 				quad.append([Vector3(sin(c[1]) * c[0][0], c[0][1], cos(c[1]) * c[0][0]), Vector3(sin(c[1]) * c[0][2].x, c[0][2].y, cos(c[1]) * c[0][2].x)])
 			var tint := Color.WHITE if k in [0, 2] and k == 0 else col.lightened(0.16 if prof[k][2].y > 0.9 else 0.0)
-			for n: int in [0, 2, 1, 0, 3, 2]:
+			for n: int in [0, 1, 2, 0, 2, 3]:
 				st.set_normal(quad[n][1])
 				st.set_color(Color(tint, 1.0))
 				st.add_vertex(quad[n][0])
@@ -366,18 +376,14 @@ func _draw_thing(o: Dictionary) -> Node3D:
 				a.reparent(root, false)
 			return root
 		"pendule":
-			# le portique qui le tient
-			for s: float in [-1.0, 1.0]:
-				var pole := MeshInstance3D.new()
-				pole.mesh = shape(Vector3(0.11, (float(o.p.y) - FOND) * 0.5 + 0.2, 0.11), Color("#5b4bb5"), 0.08)
-				pole.material_override = neon()
-				pole.position = Vector3(s * 4.3, (float(o.p.y) + FOND) * 0.5, o.p.z)
-				_course.add_child(pole)
-			var bar := MeshInstance3D.new()
-			bar.mesh = shape(Vector3(4.45, 0.11, 0.11), Color("#5b4bb5"), 0.08)
-			bar.material_override = neon()
-			bar.position = o.p + Vector3(0, 0.05, 0)
-			_course.add_child(bar)
+			# il pend d'un gros nuage de mousse : un portique passerait devant la caméra
+			for c: Array in [[Vector3(0, 0.30, 0), 0.62], [Vector3(-0.55, 0.22, 0.05), 0.44], [Vector3(0.56, 0.20, -0.04), 0.46]]:
+				var puff := MeshInstance3D.new()
+				puff.mesh = shape(Vector3(c[1], float(c[1]) * 0.72, c[1]), Color("#ffffff"), 0.34)
+				puff.material_override = neon()
+				puff.position = o.p + c[0]
+				puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_course.add_child(puff)
 			return _piece("pendule", o.p, 0.0, {"teinte_a": Color("#f0705e")})
 		"boule":
 			return _piece("boule_mousse", o.p, 0.0, {"teinte_a": Color("#5aaeea")})

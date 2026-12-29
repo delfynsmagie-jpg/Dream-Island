@@ -401,9 +401,10 @@ func camera(delta: float) -> Array:
 	var o := Interieur.ORIGIN
 	var c := home.sol.salles[clampi(home.here, 0, DERNIERE)].get_center()
 	var q := Vector3(lerpf(p.x, o.x + c.x, 0.22), 0, lerpf(p.z, o.z + c.y, 0.10))
+	var v := VUE * (1.16 if home.here == DERNIERE else 1.0)      # le Baron est grand : on recule un peu
 	if _eye == Vector3.INF:
-		_eye = q + VUE
-	_eye = _eye.lerp(q + VUE, 1.0 - exp(-delta * 5.0))
+		_eye = q + v
+	_eye = _eye.lerp(q + v, 1.0 - exp(-delta * 5.0))
 	return [_eye, _eye + Vector3(0, 0.5 - VUE.y, -VUE.z - 0.9), 46.0]
 
 

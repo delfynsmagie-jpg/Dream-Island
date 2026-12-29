@@ -14,6 +14,7 @@ var y := 0.0
 var vy := 0.0
 var ground := 0                      ## bloc sous les pieds, -1 : en l'air
 var last := 0                        ## dernière étape atteinte (numéro dans trace.etapes)
+var touched := 0                     ## dernier bloc touché, même un tremplin
 var falls := 0
 var finished := false
 var robot := Callable()              ## pour les essais : rend [direction, sauter]
@@ -39,10 +40,8 @@ static func clock_text(s: float) -> String:
 
 
 static func aims(k: int) -> Array:
-	## Les temps à battre : or, argent. On les tire de la longueur du tracé.
-	var o := LieuParcours.plan_of(k)
-	var l := absf(float(o.z) - LieuParcours.DEPART)
-	return [snappedf(l / [3.0, 2.75, 2.45][k] + 2.0, 1.0), snappedf(l / [2.2, 1.95, 1.65][k] + 4.0, 1.0)]
+	## Les temps à battre, trois étoiles puis deux. Un robot sans une faute met 26, 39 et 49 secondes.
+	return [[34.0, 50.0], [50.0, 75.0], [64.0, 98.0]][k]
 
 
 func _prepare(_d: Dictionary) -> void:
@@ -180,6 +179,7 @@ func _step(h: float) -> void:
 func _land(g: int) -> void:
 	var b := lieu.sol.blocs[g]
 	y = lieu.sol.top(g)
+	touched = g
 	if b.has("rebond"):
 		vy = float(b.rebond)
 		pl.avatar.play_action("jump", 0.05)
@@ -294,6 +294,7 @@ func _back(h: float) -> void:
 		y = b.y
 		vy = 0.0
 		ground = lieu.trace.etapes[last]
+		touched = ground
 		pl.jump_t = -1.0
 		pl.dir = Vector2(0, -1)
 		pl.avatar.play_loop("idle", 0.15)

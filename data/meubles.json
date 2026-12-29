@@ -18443,6 +18443,494 @@
     ]
    ],
    "exclu": true
+  },
+  "tapis_ring": {
+   "nom": "Tapis de l'arène",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    2.1,
+    2.1
+   ],
+   "h": 0.03,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Chacun sa moitié. En cas de dispute pour la télécommande, on sait où aller.",
+   "var": [
+    [
+     "#E0574E",
+     "#FFF6E2",
+     "#4F8FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#7B6CF0"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#47407E",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "plat": true
+  },
+  "sac_frappe": {
+   "nom": "Sac de mousse",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    0.86,
+    0.62
+   ],
+   "h": 2.09,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "On le pousse, il revient. On le pousse encore, il revient encore. C'est un ami fidèle.",
+   "var": [
+    [
+     "#E0574E",
+     "#FFF6E2",
+     "#4F8FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#7B6CF0"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#47407E",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "gong_salon": {
+   "nom": "Petit gong",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    1.08,
+    0.31
+   ],
+   "h": 1.21,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Pour annoncer le goûter avec toute la solennité qu'il mérite.",
+   "var": [
+    [
+     "#E0574E",
+     "#FFF6E2",
+     "#F2B84B"
+    ]
+   ],
+   "exclu": true
+  },
+  "peluche_edredon": {
+   "nom": "Peluche Édredon",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    0.6,
+    0.55
+   ],
+   "h": 0.73,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "L'arbitre, en plus petit et en plus mou. Il siffle si l'on se couche trop tard.",
+   "var": [
+    [
+     "#E0574E",
+     "#FFF6E2",
+     "#4F8FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#7B6CF0"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#47407E",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "ceinture_champion": {
+   "nom": "Ceinture des champions",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    1.14,
+    0.44
+   ],
+   "h": 1.24,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Dans sa vitrine. Elle est beaucoup trop grande pour tout le monde, même pour Édredon.",
+   "var": [
+    [
+     "#E0574E",
+     "#FFF6E2",
+     "#4F8FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#7B6CF0"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#47407E",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
+  },
+  "gants_or": {
+   "nom": "Gants d'or",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    0.6,
+    0.6
+   ],
+   "h": 1.07,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Pour ceux qui sont tombés assis cent fois, et relevés cent une.",
+   "var": [
+    [
+     "#E0574E",
+     "#FFF6E2",
+     "#4F8FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#7B6CF0"
+    ],
+    [
+     "#6FCBAA",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#47407E",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.34
+  },
+  "tapis_manoir": {
+   "nom": "Tapis du Baron",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    1.6,
+    2.0
+   ],
+   "h": 0.01,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il y tenait beaucoup. Il l'a dit. Plusieurs fois.",
+   "var": [
+    [
+     "#A83A5E",
+     "#CFC6E6",
+     "#F2BE4E"
+    ]
+   ],
+   "exclu": true,
+   "plat": true
+  },
+  "chandelier_ombre": {
+   "nom": "Chandelier violet",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    0.89,
+    0.48
+   ],
+   "h": 1.74,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Ses flammes sont froides et ne sentent rien. Elles rient tout bas.",
+   "var": [
+    [
+     "#A83A5E",
+     "#CFC6E6",
+     "#E58A3C"
+    ],
+    [
+     "#4B3B8C",
+     "#CFC6E6",
+     "#FFD45E"
+    ],
+    [
+     "#2F6F6A",
+     "#CFC6E6",
+     "#E58A3C"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.26,
+   "lum": [
+    0,
+    1.45,
+    0,
+    1.1,
+    4.0,
+    "#d9b0ff"
+   ]
+  },
+  "coffre_manoir": {
+   "nom": "Coffre du manoir",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    1.0,
+    0.88
+   ],
+   "h": 1.12,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Vide, d'après Dame Chandelle. Alors qu'est-ce qui brille ?",
+   "var": [
+    [
+     "#A83A5E",
+     "#CFC6E6",
+     "#E58A3C"
+    ],
+    [
+     "#4B3B8C",
+     "#CFC6E6",
+     "#FFD45E"
+    ],
+    [
+     "#2F6F6A",
+     "#CFC6E6",
+     "#E58A3C"
+    ]
+   ],
+   "exclu": true
+  },
+  "portrait_baron": {
+   "nom": "Portrait du Baron",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    0.84,
+    0.89
+   ],
+   "h": 1.72,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Peint par lui-même. Ses yeux suivent le plateau du goûter.",
+   "var": [
+    [
+     "#A83A5E",
+     "#CFC6E6",
+     "#E58A3C"
+    ],
+    [
+     "#4B3B8C",
+     "#CFC6E6",
+     "#FFD45E"
+    ],
+    [
+     "#2F6F6A",
+     "#CFC6E6",
+     "#E58A3C"
+    ]
+   ],
+   "exclu": true
+  },
+  "armure_peluche": {
+   "nom": "Armure en peluche",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    1.18,
+    0.72
+   ],
+   "h": 1.86,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle monte la garde, sauf quand elle dort. Elle dort beaucoup.",
+   "var": [
+    [
+     "#A83A5E",
+     "#CFC6E6",
+     "#E58A3C"
+    ],
+    [
+     "#4B3B8C",
+     "#CFC6E6",
+     "#FFD45E"
+    ],
+    [
+     "#2F6F6A",
+     "#CFC6E6",
+     "#E58A3C"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.4
+  },
+  "fontaine_coeurs": {
+   "nom": "Fontaine aux cœurs",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    1.21,
+    1.21
+   ],
+   "h": 1.51,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "On s'y assoit fatigué, on en repart content. Personne ne sait comment.",
+   "var": [
+    [
+     "#A83A5E",
+     "#CFC6E6",
+     "#E58A3C"
+    ],
+    [
+     "#4B3B8C",
+     "#CFC6E6",
+     "#FFD45E"
+    ],
+    [
+     "#2F6F6A",
+     "#CFC6E6",
+     "#E58A3C"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.62
+  },
+  "trone_baron": {
+   "nom": "Trône du Baron",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "defis",
+   "taille": [
+    1.08,
+    0.84
+   ],
+   "h": 2.0,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il l'a laissé en partant par la cheminée. Le coussin est encore froid.",
+   "var": [
+    [
+     "#A83A5E",
+     "#CFC6E6",
+     "#E58A3C"
+    ],
+    [
+     "#4B3B8C",
+     "#CFC6E6",
+     "#FFD45E"
+    ],
+    [
+     "#2F6F6A",
+     "#CFC6E6",
+     "#E58A3C"
+    ]
+   ],
+   "exclu": true,
+   "assise": [
+    [
+     0,
+     0.05,
+     0,
+     0.055
+    ]
+   ]
   }
  },
  "rythme": 2

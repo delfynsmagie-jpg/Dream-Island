@@ -6,13 +6,13 @@ extends Nuee
 signal cleared
 signal say_wave(text: String)
 
-const BARON := {"baron": {"pv": 95, "v": 1.05, "pts": 80, "r": 0.98, "h": 1.45, "mesh": "baron", "file": "defis", "k": 0.92}}
+const BARON := {"baron": {"pv": 130, "v": 1.05, "pts": 80, "r": 0.98, "h": 1.45, "mesh": "baron", "file": "defis", "k": 0.92}}
 ## salle -> vagues ; chaque vague : ce qu'on lit, et qui vient
 const VAGUES_SALLE := {
 	1: [["Des gouttes d'ombre !", {"goutte": 5}], ["Et ça vole", {"goutte": 3, "chauve": 2}]],
-	2: [["Les portraits se vident", {"chauve": 3, "goutte": 3}], ["Celles-là crachent", {"cracheur": 2, "goutte": 3}]],
-	3: [["Attention, ça pique", {"piquante": 2, "goutte": 3}], ["Gare aux flammes froides", {"cracheur": 2, "chauve": 3}]],
-	4: [["Un gros dodu !", {"dodue": 1, "goutte": 3}], ["Tout le salon !", {"piquante": 2, "chauve": 3, "cracheur": 1}]],
+	2: [["Les portraits se vident", {"chauve": 3, "goutte": 3}], ["Celles-là crachent", {"cracheur": 2, "goutte": 3}], ["Encore une petite visite", {"chauve": 2, "cracheur": 1, "goutte": 3}]],
+	3: [["Attention, ça pique", {"piquante": 2, "goutte": 3}], ["Gare aux flammes froides", {"cracheur": 2, "chauve": 3}], ["La vaisselle s'en mêle", {"piquante": 2, "cracheur": 1, "goutte": 3}]],
+	4: [["Un gros dodu !", {"dodue": 1, "goutte": 3}], ["Tout le salon !", {"piquante": 2, "chauve": 3, "cracheur": 1}], ["Et son cousin", {"dodue": 1, "chauve": 2, "goutte": 2}]],
 	5: [["Le Baron Courant-d'Air !", {"baron": 1}]],
 }
 
@@ -202,8 +202,7 @@ func other(f: Dictionary, way: Vector2, d: float, v: float) -> void:
 					f.t = 0.85
 					_ring(f.p, 3.4, 0.85, Color("#ff7f8f"))
 				else:
-					var pick := randi() % (2 + ph)
-					f.step = ["vise", "vise", "tourne", "elan"][pick + (1 if ph > 0 and pick > 0 else 0)]
+					f.step = [["vise", "tourne"], ["vise", "tourne", "elan"], ["tourne", "elan", "vise", "elan"]][ph].pick_random()
 					f.t = {"vise": 0.55, "tourne": 2.2, "elan": 0.7}[f.step]
 					f.cap = way
 

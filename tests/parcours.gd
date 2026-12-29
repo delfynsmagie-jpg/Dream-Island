@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer"]
+	"ventre", "panneau", "patins", "minuit", "mer", "parcours"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -19,6 +19,7 @@ const GROUPS := {
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit"],
+	"defis": ["direct", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
@@ -6953,15 +6954,22 @@ func _nuts() -> int:
 
 func _defi_robot(g: CourseMousse) -> Callable:
 	## Un coureur prudent : il vise le bloc suivant, attend son tour et saute au bord.
+	var seen := {"n": 0}
 	return func() -> Array:
 		var sol: SolMousse = g.lieu.sol
 		var p := g.rel()
+		if g.touched != 0 or g.ground >= 0:
+			seen.n = g.touched if g.ground < 0 else g.ground
 		if g.ground < 0:
-			var n := _next_bloc(g, p)
-			var c := Vector2(sol.blocs[n].p.x + sol.blocs[n].d.x, sol.blocs[n].p.z)
-			return [Vector2(clampf((c.x - p.x) * 1.6, -1, 1), -1.0).limit_length(1.0), false]
+			# en l'air : il vise le milieu du bloc suivant, et s'arrête dessus
+			var n := mini(int(seen.n) + 1, sol.blocs.size() - 1)
+			var c := Vector2(sol.blocs[n].p.x + sol.blocs[n].d.x + sol.blocs[n].v.x * 0.25, minf(sol.blocs[n].p.z + sol.blocs[n].h.z - 0.55, sol.blocs[int(seen.n)].p.z - sol.blocs[int(seen.n)].h.z - 0.6))
+			if sol.blocs[int(seen.n)].get("rond", false) and p.y > sol.blocs[int(seen.n)].p.z - sol.blocs[int(seen.n)].h.z + 0.3:
+				return [seen.get("dir", Vector2(0, -1)), false]
+			return [Vector2(clampf((c.x - p.x) * 2.0, -1, 1), clampf((c.y - p.y) * 1.8, -1, 0.5)).limit_length(1.0), false]
+		seen.n = g.ground
 		var b: Dictionary = sol.blocs[g.ground]
-		var edge: float = b.p.z - b.h.z
+		var edge: float = b.p.z - (sqrt(maxf(0.0, float(b.h.x) ** 2 - (p.x - float(b.p.x)) ** 2)) if b.get("rond", false) else float(b.h.z))
 		var n := mini(g.ground + 1, sol.blocs.size() - 1)
 		var t: Dictionary = sol.blocs[n]
 		var tx: float = t.p.x + t.d.x
@@ -6983,11 +6991,12 @@ func _defi_robot(g: CourseMousse) -> Callable:
 				if q.length() < 3.7:
 					# il contourne le moyeu et saute quand le bras arrive
 					var way := Vector2(signf(q.x) if absf(q.x) > 0.1 else 1.0, 0)
-					dir = Vector2(way.x * clampf(1.6 - absf(q.x), -1, 1), -1.0)
+					dir = Vector2(way.x * clampf(1.2 - absf(q.x), -1, 1), -1.0) if q.y > -0.9 else Vector2(clampf((tx - p.x) * 1.5, -1, 1), -1.0)
 					for k in int(o.n):
 						for ahead: float in [0.12, 0.22]:
 							var a := (g.lieu.t + ahead) * float(o.v) + float(o.ph) + k * PI / int(o.n)
 							if absf(q.dot(Vector2(-sin(a), -cos(a)))) < 0.55 + 0.25 * absf(float(o.v)):
+								seen["dir"] = dir.limit_length(1.0)
 								return [dir.limit_length(1.0), true]
 		if t.has("va") and absf(tx - p.x) > 0.8 and p.y - edge < 0.75:
 			return [Vector2(clampf((clampf(tx, b.p.x + b.d.x - b.h.x + 0.3, b.p.x + b.d.x + b.h.x - 0.3) - p.x) * 2.0, -1, 1), 0.0), false]
@@ -6995,24 +7004,14 @@ func _defi_robot(g: CourseMousse) -> Callable:
 		return [dir.limit_length(1.0), leap]
 
 
-func _next_bloc(g: CourseMousse, p: Vector2) -> int:
-	var sol: SolMousse = g.lieu.sol
-	for k in sol.blocs.size():
-		if sol.blocs[k].p.z - sol.blocs[k].h.z < p.y - 0.15 and sol.blocs[k].p.z - sol.blocs[k].h.z * 0.2 < p.y:
-			return k
-	return sol.blocs.size() - 1
-
-
 func e_parcours() -> void:
 	## Les trois tracés du Grand Parcours : un robot y arrive, on tombe sans rien perdre, et la cloche paie.
-	await wait(playing, 8.0)
-	if not Jeu.in_town():
-		await _to_town()
+	await _to_town()
 	main._go_in("parcours")
 	await wait(func(): return main.inside and main.room is LieuParcours and playing(), 10.0)
 	await pause(0.8)
 	await shot("parcours_accueil")
-	var had := Jeu.coins()
+	var had := int(Jeu.state.songes)
 	for k in 3:
 		main.defis.begin("parcours", k)
 		await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
@@ -7037,5 +7036,146 @@ func e_parcours() -> void:
 		await press_text("Terminer")
 		await wait(playing, 8.0)
 		await pause(0.3)
-	await check("la cloche a paye (%d piecettes)" % (Jeu.coins() - had), Jeu.coins() - had > 250)
+	await check("la cloche a paye (%d piecettes)" % (int(Jeu.state.songes) - had), int(Jeu.state.songes) - had > 250)
 	await check("on est revenu a l'accueil", main.inside and main.room is LieuParcours and main.player.pos2().distance_to(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)) < 8.0)
+
+
+
+func _boxe_robot(g: Boxe) -> Callable:
+	return func() -> Vector2:
+		var p := main.player.pos2()
+		var to := g.nearest(p, g.side)
+		if to == "":
+			return Vector2.ZERO
+		var d := g.at_of(to) - p
+		if float(g.mine().jauge) >= 1.0 and d.length() < 2.2:
+			g.boum()
+		if d.length() < Boxe.PORTEE:
+			g.strike()
+		return d.normalized() * (1.0 if d.length() > 1.2 else 0.0)
+
+
+func e_arene() -> void:
+	## L'arène : un contre un puis deux contre deux, des manches, un gagnant, des points, une boutique qui les prend.
+	await _to_town()
+	main._go_in("arene")
+	await wait(func(): return main.inside and main.room is LieuArene and playing(), 12.0)
+	await pause(1.0)
+	await shot("arene_accueil")
+	var m: Dictionary = Defis.mine().arene
+	for q: Array in [["boxe1", 0], ["boxe2", 1]]:
+		var had := int(m.pts)
+		main.defis.begin(q[0], q[1])
+		await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+		var g := main.defis.game as Boxe
+		if not await check("%s : le combat demarre" % q[0], g != null):
+			return
+		await check("%s : le bon nombre de combattants" % q[0], g.f.size() == (2 if q[0] == "boxe1" else 4))
+		await pause(0.6)
+		await shot("arene_%s_garde" % q[0])
+		g.robot = _boxe_robot(g)
+		var shots := 0
+		var far := 0.0
+		while is_instance_valid(g) and g.running and g.t < 260.0:
+			await pause(0.4)
+			if is_instance_valid(g) and g.running:
+				for key: String in g.f:
+					far = maxf(far, g.at_of(key).distance_to(g._center()))
+				if shots < 4 and int(g.t / 4.0) > shots:
+					shots += 1
+					await shot("arene_%s_%d" % [q[0], shots])
+		await check("%s : personne ne passe les cordes (%.2f m)" % [q[0], far], far < LieuArene.R + 0.5)
+		await check("%s : une equipe gagne deux manches (%s)" % [q[0], g.score if is_instance_valid(g) else "-"], is_instance_valid(g) and maxi(g.score[0], g.score[1]) == 2)
+		await wait(func(): return main.panel is ConcertPanel, 8.0)
+		await pause(1.6)
+		await shot("arene_%s_fin" % q[0])
+		await check("%s : des points d'arene (%d)" % [q[0], int(m.pts) - had], int(m.pts) > had)
+		await press_text("Terminer")
+		await wait(playing, 8.0)
+		await pause(0.3)
+	await check("les gants sont ranges", main.player.find_children("*", "Gants", true, false).is_empty() and main.player.get_node_or_null("Gants") == null)
+	m.pts = 200
+	main.defis.open_shop("arene")
+	await pause(0.8)
+	await shot("arene_boutique")
+	await check("la boutique montre six prix", main.panel is PointsPanel and main.panel.goods.size() == 6)
+	main.close_windows()
+	await wait(playing, 5.0)
+
+
+func _manoir_robot(g: Donjon) -> Callable:
+	return func() -> Vector2:
+		var p := g.rel()
+		g.pad.keys.tir.finger = 0
+		if g.war.charge >= 1.0:
+			g.war.nova()
+		if g.phase == "libre":
+			var d := LieuManoir.door_at(g.room)
+			var to := Vector2(d.x, d.y + 0.9) if absf(p.x - d.x) > 0.35 and p.y > d.y + 0.4 else Vector2(d.x, d.y - 2.4)
+			return (to - p).normalized()
+		# il recule devant ce qui approche, et saute quand un cercle le menace
+		var away := Vector2.ZERO
+		for f: Dictionary in g.war.foes:
+			if not f.dead and (f.p as Vector2).distance_to(p) < 2.6:
+				away += (p - (f.p as Vector2)).normalized()
+		var c: Vector2 = g.home.sol.salles[g.room].get_center()
+		if p.distance_to(c) > 3.4:
+			away += (c - p).normalized() * 1.2
+		if away.length() > 0.8 and randf() < 0.05:
+			main.player.jump()
+		return away.limit_length(1.0)
+
+
+func e_manoir() -> void:
+	## Le manoir : cinq salles, les portes qui s'ouvrent, le coffre, la fontaine, le Baron, le partage des points.
+	await _to_town()
+	main._go_in("manoir")
+	await wait(func(): return main.inside and main.room is LieuManoir and playing(), 12.0)
+	await pause(1.0)
+	await shot("manoir_accueil")
+	var m: Dictionary = Defis.mine().manoir
+	main.defis.begin("manoir", 0)
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	var g := main.defis.game as Donjon
+	if not await check("la visite commence", g != null):
+		return
+	var home := main.room as LieuManoir
+	await check("la premiere porte est ouverte, les autres fermees", home.portes[0][3] and not home.portes[1][3] and not home.portes[4][3])
+	g.robot = _manoir_robot(g)
+	var seen := {}
+	var lost := 0
+	while is_instance_valid(g) and g.running and g.t < 900.0:
+		await pause(0.5)
+		if not is_instance_valid(g) or not g.running:
+			break
+		if g.phase == "combat" and not seen.has(g.room) and g.war.foes.size() > 2 or g.room == 5 and not g.war.baron.is_empty() and not seen.has(5):
+			seen[g.room] = true
+			await pause(1.2)
+			await shot("manoir_salle_%d" % g.room)
+			if is_instance_valid(g) and g.running and g.phase == "combat":
+				await check("salle %d : la porte se referme derriere nous" % g.room, not home.portes[g.room - 1][3])
+		lost = g.war.lost if is_instance_valid(g) else lost
+	await check("les cinq salles sont passees (%s)" % str(seen.keys()), seen.size() == 5)
+	await check("le Baron est vaincu (%.0f s, assis %d fois)" % [g.t if is_instance_valid(g) else -1.0, lost], is_instance_valid(g) and g.won)
+	await shot("manoir_tresor")
+	await wait(func(): return main.panel is ConcertPanel, 10.0)
+	await pause(1.6)
+	await shot("manoir_fin")
+	await check("des points du manoir (%d)" % int(m.pts), int(m.pts) > 60)
+	await press_text("Terminer")
+	await wait(playing, 8.0)
+	await check("retour au vestibule, portes fermees", home.here == 0 and home.portes.all(func(d: Array) -> bool: return not d[3]))
+	# on s'arrête en route : les points gagnés restent
+	var had := int(m.pts)
+	main.defis.begin("manoir", 1)
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	g = main.defis.game as Donjon
+	g.pool = 50
+	main.defis.ask_quit()
+	await pause(0.6)
+	await shot("manoir_question")
+	await press_text("Arrêter")
+	await wait(func(): return main.panel is ConcertPanel, 10.0)
+	await press_text("Terminer")
+	await wait(playing, 8.0)
+	await check("partir avant la fin garde les points", int(m.pts) > had)

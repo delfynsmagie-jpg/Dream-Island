@@ -26,11 +26,11 @@ HOTES = {
     "zouf": dict(base="ondine", nom="Capitaine Zouf", metier="pilote le vaisseau de minuit", couleur="#3FC08A", dos="#B4F2BC", sombre="#3FA878", teintes={"#FFB9CB": "#B4F2BC", "#FFE9EF": "#F2FFDC", "#E8799B": "#3FA878", "#F598B2": "#7FDDA0"}, ciel=["#D6FF8A", "#5FE0C0", "#5A7BF0", "#B05CF0"], visage=dict(iris="#7A3FD0", sourcil="#3FA878", cil="#1f4a3a", joue="#ffd08a", bouche="#2f6a58"), echelle=0.98, voix=(0.84, 0.42),
                  tenue=dict(haut=T("#3A3570", "#8FE8FF", "#FFE08A", p="etoiles", pc="#FFE08A", scale=8))),
     "edredon": dict(base="honore", nom="Édredon", metier="arbitre de l'arène Boum", couleur="#4F8FE0", dos="#A9C6EE", sombre="#6A8FCB", teintes={"#F0D2A8": "#F4F8FF", "#C08A5C": "#6A8FCB"}, ciel=["#FFE08A", "#FF9E7A", "#E0574E", "#4F8FE0"], visage=dict(iris="#E0574E", sourcil="#4F72B0", cil="#22304f", bouche="#4a3a5e"), echelle=1.08, voix=(0.72, 0.18),
-                    tenue=dict(haut=T("#FFFFFF", "#3B3A52", "#E0574E", p="rayures", pc="#3B3A52", scale=5), bas=T("#3B3A52", "#E0574E", "#FFFFFF"))),
+                    tenue=dict(foulard=T("#E0574E", "#FFFFFF", "#4F8FE0", p="rayures", pc="#FFFFFF", scale=6), chapeau=T("#4F8FE0", "#FFFFFF", "#E0574E"))),
     "chandelle": dict(base="grisou", nom="Dame Chandelle", metier="gouvernante du manoir des Ombres", couleur="#8F6BD8", dos="#8E7CC4", sombre="#54448C", teintes={"#F6F1EC": "#E9DEFF", "#5A5F7E": "#54448C"}, ciel=["#FFC46B", "#E58A3C", "#8F6BD8", "#3A2F6E"], visage=dict(iris="#F2A03C", sourcil="#3F326E", cil="#241b45", joue="#f0a0c0"), echelle=1.02, voix=(1.08, 0.30),
-                      tenue=dict(haut=T("#3A2F5E", "#FFFFFF", "#E58A3C", p="rayures", pc="#54448C", scale=9), bas=T("#3A2F5E", "#E58A3C", "#FFFFFF"))),
+                      tenue=dict(haut=T("#FFF4E4", "#E58A3C", "#3A2F5E"), gilet=T("#3A2F5E", "#E58A3C", "#FFC46B", p="rayures", pc="#54448C", scale=9), noeud=T("#E58A3C", "#FFC46B", "#3A2F5E"), chapeau=T("#3A2F5E", "#E58A3C", "#FFC46B"))),
     "ressort": dict(base="clapotine", nom="Ressort", metier="entraîne tout ce qui saute", couleur="#F08A3C", dos="#FFC25C", sombre="#E58A3C", teintes={"#FBF3C9": "#FFF6DE", "#4F9A5E": "#E58A3C", "#6AAE5C": "#F2A046"}, ciel=["#FFF3C4", "#FFD166", "#F08A3C", "#4FA8E0"], visage=dict(iris="#4FA8E0", sourcil="#D9762E", cil="#5a3418", bouche="#8a4a2f"), echelle=1.04, voix=(1.42, 0.36),
-                    tenue=dict(haut=T("#4FA8E0", "#FFFFFF", "#F0705E", p="rayures", pc="#FFFFFF", scale=6), bas=T("#F0705E", "#FFFFFF", "#4FA8E0"), chaussures=T("#FFFFFF", "#F0705E", "#4FA8E0"))),
+                    tenue=dict(haut=T("#4FA8E0", "#FFFFFF", "#F0705E", p="rayures", pc="#FFFFFF", scale=6), tutu=T("#F0705E", "#FFFFFF", "#FFD166"), chapeau=T("#F0705E", "#FFFFFF", "#FFD166"))),
 }
 
 

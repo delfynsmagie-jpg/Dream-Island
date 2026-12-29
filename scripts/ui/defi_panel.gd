@@ -20,7 +20,7 @@ var _note: Label
 
 
 func _init(title := "", list := [], ranks_ := []) -> void:
-	super(title, Vector2(1180, 640))
+	super(title, Vector2(1180, 560))
 	cards = list
 	ranks = ranks_
 

@@ -656,9 +656,10 @@ func _paint() -> void:
 		var x := c.x - 352.0 if k == 0 else c.x + 62.0
 		var l: Array = f.values().filter(func(q: Dictionary) -> bool: return q.k == t)
 		for j in l.size():
-			var y := c.y + (-4.0 if l.size() == 1 else -26.0 + 38.0 * j)
-			draw_string(Style.F_FORT, Vector2(x, y - 6), _short(l[j].nom), HORIZONTAL_ALIGNMENT_LEFT, 180, 20, Style.NUIT)
-			_bar(Rect2(x, y, 208, 11), float(l[j].shown) / VIE, COULS[t], l[j].flash)
+			var two := l.size() > 1
+			var y := c.y + (2.0 if not two else -13.0 + 33.0 * j)
+			draw_string(Style.F_FORT, Vector2(x, y - 6), _short(l[j].nom), HORIZONTAL_ALIGNMENT_LEFT, 180, 17 if two else 21, Style.NUIT)
+			_bar(Rect2(x, y, 208, 8 if two else 12), float(l[j].shown) / VIE, COULS[t], l[j].flash)
 		for j in MANCHES:
 			draw_texture_rect(Style.icon("etoile"), Rect2(x + 222.0 + 32.0 * j, c.y - 16.0, 32, 32), false, Color("#ffc53d") if j < int(score[t]) else Color(Style.NUIT, 0.16))
 	for key: String in f:
