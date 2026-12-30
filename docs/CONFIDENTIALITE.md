@@ -1,8 +1,8 @@
 # Politique de confidentialité de World of Living Lands
 
-Dernière mise à jour : 28 décembre 2026.
+Dernière mise à jour : 30 décembre 2026.
 
-**World of Living Lands ne dresse aucun profil et ne vend rien.** Pas de compte, pas de publicité, pas de mesure d'audience. Un seul petit serveur existe. Il fait passer les messages quand on joue par internet, et il garde une copie de chaque île privée pour qu'elle reste ouverte à ceux qui ont son code. Un parent peut couper l'un et l'autre dans Réglages, Famille.
+**World of Living Lands ne dresse aucun profil et ne vend aucune donnée.** Pas de compte, pas de publicité, pas de mesure d'audience. Un seul petit serveur existe. Il fait passer les messages quand on joue par internet, et il garde une copie de chaque île privée pour qu'elle reste ouverte à ceux qui ont son code. Un parent peut couper l'un et l'autre dans Réglages, Famille.
 
 ## Ce qui reste sur ton téléphone
 
@@ -27,6 +27,16 @@ Le code de la partie est nécessaire pour entrer. Les messages écrits passent p
 
 La ville s'ouvre aussi à des joueurs que l'on ne connaît pas. Un parent peut la fermer : Réglages, Famille, « Et aussi par internet », et protéger ce choix par un code. Les téléphones se parlent alors par le petit serveur, hébergé chez Cloudflare. Il reçoit et transmet aussitôt : le prénom du personnage, son apparence, celle de son compagnon, ses déplacements, les phrases toutes faites, les cadeaux acceptés, et un signe calculé sur le téléphone qui permet seulement de reconnaître un joueur caché. Il ne garde rien et n'écrit aucun journal. Comme pour toute page visitée, Cloudflare voit l'adresse internet du téléphone ; elle n'est jamais donnée aux autres joueurs. Pour un enfant, mieux vaut choisir un prénom de personnage qui n'est pas le sien.
 
+## Achats dans la Galerie des Merveilles
+
+Dans la version du Google Play, une boutique propose des articles en euros. C'est Google qui encaisse, avec ton compte Google : le jeu ne voit ni nom, ni adresse, ni carte. Tant que la caisse n'est pas ouverte, le bouton dit « Bientôt » et rien ne part.
+
+Quand tu achètes, notre petit serveur reçoit le reçu de Google et le vérifie. Il garde : l'article, la date, le numéro de commande, le reçu, et l'empreinte d'un numéro tiré au hasard par ton téléphone, qui sert à te rendre tes articles. Rien de tout cela ne dit qui tu es. Il garde ces reçus aussi longtemps que l'article est à toi. Pour les faire effacer, écris-nous (plus bas) avec un numéro de commande : l'article sera alors perdu.
+
+Un adulte peut fermer les achats, demander un code à chaque fois et fixer un plafond : Réglages, Famille. Un remboursement se demande à Google Play.
+
+Dans les autres versions (APK, iPhone, navigateur), rien ne s'achète et rien de tout cela n'est envoyé.
+
 ## Nouvelles versions
 
 La version que l'on installe soi-même (fichier APK) demande à GitHub, quelques fois par jour au plus et seulement sur l'écran titre, le numéro de la dernière version du jeu. Rien sur le joueur n'est envoyé ; comme pour toute page visitée, GitHub voit l'adresse internet du téléphone. Cela se coupe dans Réglages, Infos. La version de Google Play ne pose pas cette question.
@@ -42,12 +52,13 @@ La version que l'on installe soi-même (fichier APK) demande à GitHub, quelques
 | Réseau et Wi-Fi | Trouver l'île d'un ami et y jouer, se retrouver en ville, savoir s'il existe une nouvelle version |
 | Empêcher la mise en veille | Garder la partie à plusieurs ouverte |
 | Vibreur | Retours au toucher, désactivables |
+| Facturation Google Play (version du Google Play seulement) | Acheter dans la Galerie des Merveilles |
 
 Le jeu ne demande ni contacts, ni position, ni micro, ni appareil photo.
 
 ## Enfants
 
-Le jeu convient à tous les âges. Il ne contient ni achat, ni publicité. Dans la grande ville, on peut croiser des inconnus par internet, mais on ne s'y parle qu'avec des phrases toutes faites, on peut cacher quelqu'un d'un geste, et un adulte peut couper ces rencontres et protéger ce choix par un code. Dans une partie privée, seuls entrent ceux à qui l'on a donné le code.
+Le jeu convient à tous les âges. Il ne contient aucune publicité. Tout le jeu se joue sans payer ; dans la version du Google Play, une boutique vend des articles décoratifs et des piécettes, protégés par un code d'adulte. Dans la grande ville, on peut croiser des inconnus par internet, mais on ne s'y parle qu'avec des phrases toutes faites, on peut cacher quelqu'un d'un geste, et un adulte peut couper ces rencontres et protéger ce choix par un code. Dans une partie privée, seuls entrent ceux à qui l'on a donné le code.
 
 ## Nous écrire
 

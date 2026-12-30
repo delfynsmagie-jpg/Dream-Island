@@ -1,6 +1,6 @@
 # Publier sur Google Play
 
-Ce que le propriétaire du jeu doit faire lui-même, et ce qui est déjà prêt. Règles vérifiées le 23 décembre 2026.
+Ce que le propriétaire du jeu doit faire lui-même, et ce qui est déjà prêt. Règles vérifiées le 23 décembre 2026 ; achats, le 30 décembre.
 
 ## Le nom
 
@@ -43,7 +43,7 @@ Déjà en règle : Android 16 visé (API 36, obligatoire depuis le 31 août 2026
 >
 > PARTAGE. Jusqu'à cinq amis sur la même île, chacun sur son téléphone, sur le même Wi-Fi ou un partage de connexion. Courses, chasse aux étoiles, concours de décoration.
 >
-> Pas de compte, pas de publicité, pas d'achat, pas d'internet obligatoire. L'île ne se fâche pas quand on l'oublie.
+> Pas de compte, pas de publicité, pas d'internet obligatoire. Tout se joue sans payer. L'île ne se fâche pas quand on l'oublie.
 
 **Catégorie** : Jeux, Simulation. **Mots-clés** : île, décoration, habitants, détente, hors ligne.
 
@@ -55,16 +55,18 @@ Déjà en règle : Android 16 visé (API 36, obligatoire depuis le 31 août 2026
 
 | Question | Réponse |
 |---|---|
-| Sécurité des données | Aucune donnée collectée, aucune donnée partagée |
+| Sécurité des données | Collecté : historique des achats (reçus de Google), seulement si l'on achète, sans lien avec une identité, pour rendre les articles. Rien d'autre n'est collecté, rien n'est partagé |
 | Publicité | Non |
-| Achats intégrés | Non |
+| Achats intégrés | Oui, de 0,50 € à 100 € par article (docs/GALERIE.md) |
 | Accès réservé (identifiant, mot de passe) | Non, tout est ouvert |
 | Classification (questionnaire IARC) | Ni violence, ni peur, ni jeu d'argent. Interaction entre joueurs : oui, seulement à proximité, avec messages filtrés |
 | Public visé | À choisir. Inclure les moins de 13 ans soumet le jeu au règlement « Familles » de Google ; il est compatible, mais l'examen est plus long |
 
 ## Argent
 
-Rien n'est vendu aujourd'hui, et rien dans le jeu n'est bloqué derrière un paiement. Si des achats arrivent un jour, règles à garder : seulement de l'apparence (vêtements, meubles, décors), prix affichés en euros, aucun tirage au sort payant, aucune offre à durée limitée qui presse, et les achats enfermés derrière le code famille. Il faudrait alors ajouter la bibliothèque de paiement de Google et un compte marchand.
+La Galerie des Merveilles vend 57 articles : cinquante de 0,50 € à 5 €, et sept packs de piécettes, de 1 € à 100 €. Sa caisse est fermée tant que le propriétaire ne l'a pas ouverte : tout est dans `docs/GALERIE.md`.
+
+Règles gardées : tout le jeu se joue sans payer, aucun article ne rend plus fort, prix en euros, aucun tirage au sort, aucune offre à durée limitée, aucun rappel qui pousse à acheter, un code d'adulte avant chaque achat. Google prend une part sur chaque vente. Vendre fait du propriétaire un vendeur : il doit déclarer ces revenus, et un mineur ne peut pas signer ce contrat lui-même.
 
 ## iPhone
 
