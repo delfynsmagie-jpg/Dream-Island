@@ -978,7 +978,7 @@ func t_camera_salles() -> void:
 		var r := LieuSpecial.create(lieu)
 		add_child(r)
 		r.build(lieu, who)
-		check("%s : en plein air ou entre quatre murs" % lieu, r.outdoors == (lieu in ["piste", "quai_ciel"]))
+		check("%s : en plein air ou entre quatre murs" % lieu, r.outdoors == (lieu in ["piste", "quai_ciel", "abysses"]))
 		for screen: Vector2i in [Vector2i(1600, 720), Vector2i(1024, 768)]:
 			get_window().size = screen
 			rig.enter_room(Interieur.ORIGIN, Vector2(r.rx, r.rz))
@@ -5520,6 +5520,131 @@ func t_galerie_tenues() -> void:
 			check("effet %s : la forme %s existe" % [k, q[0]], Eclat.SORTES.has(q[0]) or q[0] in ["halo", "bocal", "aurore", "cercle"])
 		check("effet %s : ce qu'il seme" % k, not Atours.EFFETS[k].has("pas") or Atours.PAS.has(Atours.EFFETS[k].pas))
 
+
+
+func t_abysses() -> void:
+	## Le fond de la mer : tout s'y atteint, tout y revient, et l'air dure ce que l'équipement promet.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	check("sans rien : trente secondes", Abysses.capacity() == 30.0 and not Abysses.equipped() and Abysses.tank() == "")
+	Jeu.state.outfits.append(Abysses.BOUTEILLES[0])
+	check("la petite bouteille : deux minutes", Abysses.capacity() == 120.0)
+	Jeu.state.outfits.append(Abysses.BOUTEILLES[1])
+	check("la moyenne la remplace, elle ne s'ajoute pas", Abysses.capacity() == 210.0 and Abysses.tank() == Abysses.BOUTEILLES[1])
+	Jeu.state.outfits.append_array([Abysses.BOUTEILLES[2], Abysses.CASQUE])
+	check("la grande et le casque : sept minutes", Abysses.capacity() == 420.0)
+	var last := 0
+	for w: String in [Abysses.BOUTEILLES[0], Abysses.BOUTEILLES[1], Abysses.BOUTEILLES[2]]:
+		var it := Db.wardrobe_item(w)
+		check("%s : plus chère et plus longue que la précédente" % w, int(it.prix) > last and int(it.plongeur) > 0)
+		last = int(it.prix)
+	var look := Avatar.default_look()
+	var kept := look.duplicate(true)
+	var full := Abysses.gear(look)
+	check("au fond : la combinaison, le casque, la grande bouteille", full.top[0] == Plongee.SUIT and full.hat[0] == Abysses.CASQUE and full.bag[0] == Abysses.BOUTEILLES[2])
+	check("sa tenue à lui ne change pas", look == kept)
+	Jeu.state = Jeu.new_state()
+	check("un ami, lui, est toujours montré équipé", Abysses.gear(look, true).hat[0] == Abysses.CASQUE and Abysses.gear(look).get("hat", [""]) != [Abysses.CASQUE, 0])
+	# ce qui pousse au fond : la même chose pour une même demi-heure, autre chose à la suivante, et un peu de tout
+	var d := LieuAbysses.data()
+	var kinds: Array = d.prises.keys()
+	check("cinq trésors que l'on ne trouve que là", kinds.size() == 5 and kinds.all(func(id: String) -> bool: return Db.items.has(id) and int(Db.items[id].valeur) >= 60))
+	for turn in 40:
+		var l := Abysses.finds_of(77, turn)
+		check("tour %d : %d trouvailles, au moins deux de chaque" % [turn, l.size()], l.size() == Abysses.PRISES and l == Abysses.finds_of(77, turn) and l != Abysses.finds_of(77, turn + 1) and kinds.all(func(id: String) -> bool: return l.filter(func(q: Array) -> bool: return q[1] == id).size() >= 2))
+		var p := Abysses.pearls_of(77, turn)
+		check("tour %d : trois huîtres pleines, différentes" % turn, p.size() == 3 and p[0] != p[1] and p[1] != p[2] and p[0] != p[2])
+	for shop: String in ["boutique", "port", "cafe", "jardinerie", "loisirs"]:
+		for day in 40:
+			check("%s ne vend pas les trésors des abysses" % shop, not Commerce.stock(shop, day, 60, "ete", 7).any(func(x: Dictionary) -> bool: return x.id in kinds))
+	# en nageant depuis le bateau, on arrive partout
+	var who := Node3D.new()
+	add_child(who)
+	var r := LieuSpecial.create("abysses") as LieuAbysses
+	add_child(r)
+	r.build("abysses", who)
+	var from := r.door
+	var go := func(p: Vector2, near: float) -> bool:
+		var way := r.walk.find_path(from, p)
+		return not way.is_empty() and way[-1].distance_to(p) < near
+	for id: String in kinds:
+		for q: Array in d.prises[id]:
+			check("%s en %s : on y arrive" % [id, str(q)], go.call(r._w(Vector2(q[0], q[1])), 1.6))
+	for q: Array in d.huitres:
+		check("l'huître en %s : on y arrive" % str(q), go.call(r._w(Vector2(q[0], q[1])), 2.2))
+	for q: Array in d.vents:
+		check("les bulles en %s : on y respire" % str(q), go.call(r._w(Vector2(q[0], q[1])), LieuAbysses.COURANT))
+	var temple := r._w(Vector2(d.temple[0], d.temple[1]))
+	check("le temple : on arrive devant sa porte", go.call(temple + Vector2(0, 2.2), 1.2))
+	check("on nage au-dessus de ses marches, pas dedans", r.walk.height(temple.x, temple.y) > r.walk.height(temple.x, temple.y + 5.0) + 0.9)
+	# du bateau au temple, sans équipement, il faut s'arrêter aux bulles ; avec la petite bouteille, on y va d'une traite
+	var far := 0.0
+	var at := from
+	for p: Vector2 in r.walk.find_path(from, temple + Vector2(0, 2.2)):
+		far += at.distance_to(p)
+		at = p
+	var pace := Player.RUN_SPEED * 0.58 * Abysses.ALLURE
+	check("jusqu'au temple : %.0f m, %.0f secondes à la nage" % [far, far / pace], far / pace > 27.0 and far / pace < 110.0)
+	r.free()
+	who.free()
+	# la partie qui n'a jamais plongé commence avec un carnet vide, sans rien casser
+	var s := Abysses.store()
+	check("rien de vu, rien de pris", s.vues.is_empty() and int(s.fond) == 0 and int(s.coffre) == 0)
+	(Abysses.taken().l as Array).append(4)
+	Clock.tour += 1
+	check("la demi-heure d'après, tout a repoussé", (Abysses.taken().l as Array).is_empty())
+	Clock.tour -= 1
+	Jeu.state = was
+
+
+func t_temple() -> void:
+	## Le donjon sous l'eau : cinq salles, un roi, un coffre plein, et un petit poulpe la première fois.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.world = Monde.vide(5)
+	var who := Node3D.new()
+	add_child(who)
+	var r := LieuSpecial.create("temple") as LieuTemple
+	add_child(r)
+	r.build("temple", who)
+	check("six pièces, cinq portes", LieuTemple.PIECES.size() == 6 and r.portes.size() == 5)
+	check("mêmes règles que le manoir, mais ses propres salles", LieuTemple.PIECES != LieuManoir.SALLES)
+	check("rien ne sort : une mosaïque, une porte, une sortie", ["mosaique", "porte_temple"].all(func(k: String) -> bool: return r.inter.all().any(func(i: Interactable) -> bool: return i.kind == k)))
+	r.free()
+	who.free()
+	for m: String in ["crabe", "globe", "meduse", "oursin", "homard", "bernard"]:
+		check("gardien %s : son modèle" % m, Modeles.mesh("temple", m) != null)
+	for k: String in Donjon.MOTS:
+		check("le temple a ses propres mots pour « %s »" % k, DonjonMarin.DIT.has(k) and str(DonjonMarin.DIT[k]) != str(Donjon.MOTS[k]))
+	# la récompense
+	var ab := Abysses.new()
+	var n := DonjonMarin.new()
+	n.war = GardiensMarins.new()
+	n.crew = [1]                                               # on y va seul
+	n.won = false
+	n.pool = 60
+	var out := ab.reward(n, false)
+	check("sans la victoire : seulement ce que l'on a ramassé (%d)" % int(out.piecettes), int(out.piecettes) == n.share() and not ab.waiting() and Abysses.first_time())
+	n.won = true
+	var before := int(Jeu.state.songes)
+	out = ab.reward(n, false)
+	check("la première fois : %d piécettes" % int(out.piecettes), int(out.piecettes) == Abysses.PREMIER + n.share() and int(Jeu.state.songes) == before + int(out.piecettes))
+	check("et la couronne, des perles, des cristaux, un petit poulpe", Jeu.total("couronne_bernard") == 1 and Jeu.total("perle_noire") >= 3 and Jeu.total("cristal_marin") >= 3 and ab.waiting())
+	Defis.mine().temple.vaincus = 1
+	for rank in 2:
+		n.rank = rank
+		out = ab.reward(n, false)
+		check("ensuite, marée %d : %d piécettes" % [rank, int(out.piecettes)], int(out.piecettes) == int(Abysses.CHESTS[rank]) + n.share())
+		check("jamais deux couronnes", Jeu.total("couronne_bernard") == 1)
+	var tired := ab.reward(n, true)
+	check("à la quatrième visite du jour, le coffre est moins plein, jamais vide", int(tired.piecettes) < int(out.piecettes) and int(tired.piecettes) > 300)
+	n.war.free()
+	n.free()
+	ab.free()
+	# le compagnon
+	var f := Compagnons.fiche("poulpe")
+	check("le petit poulpe existe, et ne s'achète pas", not f.is_empty() and f.get("cadeau", false) and Bete.make("poulpe", Compagnons.colors_of({"p": f.robe[0], "v": f.robe[1], "c": 0})) != null)
+	Jeu.state = was
 
 
 func t_vitrine_complete() -> void:

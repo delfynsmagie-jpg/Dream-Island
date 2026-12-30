@@ -5,11 +5,13 @@ extends Donjon
 const DIT := {
 	"porte": "La grande coquille s'ouvre…", "libre": "Salle vidée ! La coquille s'ouvre", "quitter": "Tu gardes tes %d piécettes. Le coffre, lui, reste au Roi Bernard.",
 	"victoire": "Le Roi Bernard te laisse son coffre !", "coeurs": "De l'air pur : tous tes cœurs sont revenus !", "colere": ["", "« Pas ma couronne ! Elle est toute neuve ! »", "« Là, je sors de ma coquille ! »"],
+	"assis": "Assis %d fois : un peu moins de piécettes en chemin",
 	"chef": "Le Roi Bernard", "vaincu": "Le Roi Bernard est vaincu !", "compte": "%d gardiens en étoiles", "icone": "bulles", "fini": "Temple libéré !",
 }
 
 var opened := false
 var _pal: Bete                       ## le petit poulpe sort du coffre, la première fois
+var _since := 0.0                    ## l'instant de la victoire : on laisse le temps de la savourer avant d'ouvrir
 
 
 func _army() -> OmbresManoir:
@@ -23,6 +25,7 @@ func mots() -> Dictionary:
 func _victory() -> void:
 	phase = "coffre"
 	won = true
+	_since = t
 	home.tresor.visible = true
 	Son.play("bravo", -2.0)
 	Son.music("", 1.2)
@@ -34,7 +37,7 @@ func _victory() -> void:
 
 func _around(p: Vector2) -> void:
 	super(p)
-	if phase == "coffre" and not opened and p.distance_to(Vector2(home.tresor.position.x, home.tresor.position.z)) < 1.75:
+	if phase == "coffre" and not opened and t > _since + 1.6 and p.distance_to(Vector2(home.tresor.position.x, home.tresor.position.z)) < 1.75:
 		_open()
 
 
@@ -80,7 +83,7 @@ func result() -> Dictionary:
 
 
 func _gem() -> Array:
-	return [Style.icon("songe"), Color.WHITE]
+	return [Style.icon("songe"), Color("#f7b531")]
 
 
 func _paint() -> void:
@@ -88,7 +91,8 @@ func _paint() -> void:
 	if phase == "coffre" and running:
 		var t := home.tresor.position
 		_pointer(Vector2(Interieur.ORIGIN.x + t.x, Interieur.ORIGIN.z + t.z), Color("#ffe08a"))
-		_text(Style.F_TITRE, "Va ouvrir le coffre !", Vector2(size.x * 0.5, Style.safe_margins(self).y + 150.0), 34, Color("#ffe8a8"))
+		if _word_t <= 0.0:
+			_text(Style.F_TITRE, "Va ouvrir le coffre !", Vector2(size.x * 0.5, Style.safe_margins(self).y + 150.0), 34, Color("#ffe8a8"))
 
 
 func tune() -> String:

@@ -11,6 +11,7 @@ const TRESOR := 40
 const MOTS := {
 	"porte": "La porte s'ouvre…", "libre": "Salle vidée ! La porte s'ouvre", "quitter": "Tu gardes tes points déjà gagnés : %d. Le Baron, lui, garde ses tapis.",
 	"victoire": "Le Baron a filé par la cheminée !", "coeurs": "Tous tes cœurs sont revenus !", "colere": ["", "« Mes tapis ! Mes beaux tapis ! »", "« Là, je suis TRÈS mal élevé ! »"],
+	"assis": "Assis %d fois : un peu moins de points",
 	"chef": "Le Baron Courant-d'Air", "vaincu": "Le Baron Courant-d'Air est vaincu !", "compte": "%d ombres en étoiles", "icone": "fantome", "fini": "Manoir vidé !",
 }
 
@@ -400,7 +401,7 @@ func result() -> Dictionary:
 	if crew.size() > 1:
 		l.append(["amis", "Le pot de %d points est partagé entre vous, avec un tiers en plus" % pool])
 	if war.lost > 0:
-		l.append(["coeur", "Assis %d fois : un peu moins de points" % war.lost])
+		l.append(["coeur", mots().assis % war.lost])
 	return {"etoiles": (3 if war.lost == 0 else (2 if war.lost < 3 else 1)) if won else 0, "part": 1.0, "mot": mots().fini if won else "À bientôt", "lignes": l, "gagne": won, "points": share()}
 
 
@@ -438,10 +439,14 @@ func _paint() -> void:
 	draw_texture_rect(_gem()[0], Rect2(c.x + 128.0, c.y - 22.0, 44, 44), false, _gem()[1])
 	draw_string(Style.F_TITRE, Vector2(c.x + 182.0, c.y + 13.0), str(roundi(_shown)), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.NUIT)
 	var m := Style.safe_margins(self)
+	# les cœurs à droite de la croix ; sur un écran étroit, en dessous
+	var row := Vector2(m.x + 8.0 + _close.size.x + 42.0, m.y + 46.0)
+	if row.x + 60.0 * (Nuee.COEURS - 1) + 40.0 > c.x - 280.0:
+		row = Vector2(m.x + 48.0, m.y + _close.size.y + 46.0)
 	for i in Nuee.COEURS:
 		var full := i < war.hearts
 		var z := 62.0 * (1.0 + (0.4 * _beat if i == war.hearts or i == war.hearts - 1 else 0.0))
-		var o := Vector2(m.x + 48.0 + 60.0 * i, m.y + 54.0)
+		var o := Vector2(row.x + 60.0 * i, row.y)
 		_heart(o, z * 1.16, Color(1, 1, 1, 1.0 if full else 0.42))
 		_heart(o, z * (0.92 if full else 0.80), HEART if full else Color(0.13, 0.09, 0.30, 0.95))
 	if not war.baron.is_empty() and not war.baron.dead and phase == "combat" and room == DERNIERE:

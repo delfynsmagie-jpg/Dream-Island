@@ -21,6 +21,7 @@ const GROUPS := {
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "galerie", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer", "sifflet"],
+	"abysses": ["direct", "abysses", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],

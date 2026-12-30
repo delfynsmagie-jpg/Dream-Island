@@ -32,7 +32,7 @@ var relayed := false                 ## ses nouvelles passent par celui qui anim
 var _buf: Array = []                 ## [instant, place, angle]
 var _t := 0.0
 var _turn := 0.0
-var _suit := false                   ## il nage : on le voit en combinaison
+var _suit := 0                       ## il nage : on le voit en combinaison (1), et avec un casque et une bouteille au fond de la mer (2)
 
 
 func setup(who: int, name_: String, l: Dictionary) -> void:
@@ -53,6 +53,7 @@ func setup(who: int, name_: String, l: Dictionary) -> void:
 
 func wear(l: Dictionary) -> void:
 	look = l
+	_suit = 0
 	avatar.apply_look(look)
 
 
@@ -164,9 +165,10 @@ func _animate(delta: float) -> void:
 		avatar.play_loop(pose, 0.2)
 		return
 	var wet: bool = pose in ["swim", "float"]
-	if wet != _suit:
-		_suit = wet
-		avatar.apply_look(Plongee.suit(look) if wet else look)
+	var suit := 2 if lieu == "abysses" else int(wet)
+	if suit != _suit:
+		_suit = suit
+		avatar.apply_look([look, Plongee.suit(look), Abysses.gear(look, true)][suit])
 	if wet:
 		avatar.play_loop(pose, 0.25)
 		return

@@ -25,7 +25,7 @@ var _mood := 2.0
 func _init(which := -1, born := "") -> void:
 	rank = which
 	gift = born
-	super((("Elle t'a choisi !" if Compagnons.fiche(born).genre == "f" else "Il t'a choisi !") if Compagnons.fiche(born).has("galerie") else "Il vient de naître !") if born != "" else "Un compagnon pour toi" if which < 0 else "L'allure %s" % Style.de(String(Compagnons.all()[which].n)), Vector2(1240, 690))
+	super((("Elle t'a choisi !" if Compagnons.fiche(born).genre == "f" else "Il t'a choisi !") if Compagnons.fiche(born).has("galerie") else "Il veut venir avec toi !" if born == "poulpe" else "Il vient de naître !") if born != "" else "Un compagnon pour toi" if which < 0 else "L'allure %s" % Style.de(String(Compagnons.all()[which].n)), Vector2(1240, 690))
 	if which >= 0:
 		draft = Compagnons.all()[which].duplicate()
 	else:
