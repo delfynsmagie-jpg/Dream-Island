@@ -36,7 +36,7 @@ func load_world() -> void:
 	_stand.add_child(Modeles.show("panneau_fetes"))
 	var b: Array = Db.items.panneau_fetes.boite
 	main.walk.add_box(EN_VILLE.x, EN_VILLE.y, float(b[0]), float(b[1]), 0.0)
-	_read = main.inter.add(Interactable.make("evenements", _stand.position + Vector3(0, 0.9, 0.35), 2.0, "Les jeux de la ville", "jeu", {}, 1))
+	_read = main.inter.add(Interactable.make("evenements", _stand.position + Vector3(0, 0.9, 0.35), 2.0, "Les jeux de la ville", "jeu", {}, 2))
 
 
 func clear() -> void:
