@@ -6401,6 +6401,10 @@ func _at(i: Interactable, d := 0.0) -> void:
 			break
 	main.player.teleport(best, (c - best).normalized())
 	main.refresh_action()
+	await wait(func(): return main.current == i, 2.0)
+	if main.current != i and main.current and main.current.kind == "insecte":
+		main.bugs.clear()                # une bête s'est posée là : l'action attendue est à côté, sur un plus petit bouton
+		main.refresh_action()
 	if not await wait(func(): return main.current == i, 2.0):
 		print("[parcours] devant %s, le bouton propose : %s (%s)" % [i.kind, main.current.kind if main.current else "rien", main.Mode.keys()[main.mode]])
 
