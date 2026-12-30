@@ -57,7 +57,9 @@ func _ready() -> void:
 	if "vehicules" in what:
 		await _vehicles(only)
 	if "betes" in what:
-		await _beasts()
+		await _beasts(only)
+	if "galerie" in what:
+		await _gallery(only)
 	print("VIGNETTES ", n)
 	get_tree().quit()
 
@@ -353,6 +355,8 @@ func _wardrobe() -> void:
 	for it in Db.wardrobe["items"]:
 		if only != "" and not Array(only.split(",")).any(func(w: String) -> bool: return String(it.id).contains(w)):
 			continue
+		if it.slot == "effet":
+			continue                     # voir _gallery
 		for c in bodies.get_children():
 			if c is MeshInstance3D:
 				c.visible = false
@@ -390,6 +394,9 @@ func _wardrobe() -> void:
 			y = frames[it.slot][1]
 			if it.id == "robe":
 				s = 0.52
+				y = 0.40
+			if it.mesh in ["top_royal", "top_petales"]:
+				s = 0.56
 				y = 0.40
 			if it.id == "combinaison":
 				s = 0.66
@@ -509,7 +516,97 @@ func _portraits(only: String) -> void:
 		await _shoot("res://assets/icons/portraits/%s.png" % who, 0.86 * r.scale.y, h + Vector3(0, 0.235 * r.scale.y, 0), Vector3(0.16, 0.05, 1.0), 192)
 
 
-func _beasts() -> void:
+func _gallery(only: String) -> void:
+	## Un article de la Galerie sur son socle, devant la nuit de velours : une image entière, aux coins ronds. Et, pour le dressing, une
+	## petite boule de verre par effet.
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/galerie"))
+	const W := 219
+	const H := 150
+	for e: Node in vp.get_children():
+		if e is DirectionalLight3D:
+			e.light_energy = 1.05
+	var env: Environment = (vp.get_children().filter(func(c: Node) -> bool: return c is WorldEnvironment)[0] as WorldEnvironment).environment
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("#e9e2ff")
+	env.ambient_light_energy = 0.66
+	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	cam.fov = 28.0
+	Eclat.thin = 1.0
+	for a: Dictionary in Galerie.all():
+		if only != "" and not String(a.id).contains(only):
+			continue
+		_clear()
+		vp.size = Vector2i(W, H) * 3
+		vp.transparent_bg = false
+		var hue := Color(Galerie.rarity(a.id)[1])
+		var back := Etalage.backdrop(cam, hue, float(W) / H)
+		var s := Etalage.whole(a, {"skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3} if a.has("tenue") else {})
+		s["marche"] = false
+		root.add_child(s.n)
+		if s.has("avatar"):
+			(s.avatar as Avatar).apply_look((s.avatar as Avatar).look)
+			(s.avatar as Avatar).set_expression("content")
+			(s.avatar as Avatar).play_loop("idle", 0.0)
+		if s.has("bete"):
+			(s.bete as Bete).set_process(false)
+			(s.bete as Bete)._t = 1.0
+			(s.bete as Bete)._move(0.0)
+		(s.n as Node3D).rotation.y = Etalage.facing(a) + (0.25 if a.has("piecettes") or a.has("objet") else 0.0)
+		root.add_child(Etalage.podium(float(s.w), hue))
+		Etalage.frame(s, a, cam, true)
+		if Etalage.walks(a) and s.has("avatar"):
+			# on marche vers l'appareil : ce que l'on sème se voit derrière
+			(s.avatar as Avatar).play_loop("walk", 0.0)
+			for k in 26:
+				(s.n as Node3D).position = Vector3(-1.05 + 0.042 * k, 0, -1.25 + 0.05 * k)
+				await get_tree().process_frame
+			(s.n as Node3D).position = Vector3.ZERO
+			(s.n as Node3D).rotation.y = 0.65
+		else:
+			await get_tree().create_timer(1.3).timeout
+		for k in 3:
+			await get_tree().process_frame
+		var im := vp.get_texture().get_image()
+		im.convert(Image.FORMAT_RGBA8)
+		im.resize(W, H, Image.INTERPOLATE_LANCZOS)
+		for y in H:
+			for x in W:
+				var p := (Vector2(x + 0.5, y + 0.5) - Vector2(W, H) * 0.5).abs() - Vector2(W, H) * 0.5 + Vector2.ONE * 30.0
+				var d := p.max(Vector2.ZERO).length() + minf(maxf(p.x, p.y), 0.0) - 30.0
+				if d > -0.5:
+					var c := im.get_pixel(x, y)
+					c.a = clampf(0.5 - d, 0.0, 1.0)
+					im.set_pixel(x, y, c)
+		im.save_png(ProjectSettings.globalize_path("res://assets/icons/galerie/%s.png" % a.id))
+		n += 1
+		back.free()
+	for a: Dictionary in Galerie.shelf("speciaux"):
+		if not a.has("tenue") or only != "" and not String(a.id).contains(only):
+			continue
+		_clear()
+		vp.size = Vector2i(320, 320)
+		vp.transparent_bg = false
+		var orb := Etalage.piece(a, 1.0)
+		root.add_child(orb)
+		cam.look_at_from_position(Vector3(0, 0.52, 1.62), Vector3(0, 0.40, 0))
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color.BLACK
+		await get_tree().create_timer(1.3).timeout
+		var im := vp.get_texture().get_image()
+		im.convert(Image.FORMAT_RGBA8)
+		im.resize(160, 160, Image.INTERPOLATE_LANCZOS)
+		# ce qui brille n'a pas de contour : plus c'est clair, plus c'est plein
+		for y in 160:
+			for x in 160:
+				var c := im.get_pixel(x, y)
+				var l := clampf(maxf(c.r, maxf(c.g, c.b)) * 1.5, 0.0, 1.0)
+				im.set_pixel(x, y, Color(c.r / maxf(l, 0.01), c.g / maxf(l, 0.01), c.b / maxf(l, 0.01), l) if l > 0.02 else Color(1, 1, 1, 0))
+		im.save_png(ProjectSettings.globalize_path("res://assets/icons/tenue/%s.png" % a.tenue[0]))
+		n += 1
+		env.background_mode = Environment.BG_CLEAR_COLOR
+
+
+func _beasts(only := "") -> void:
 	## Compagnons (dans leurs couleurs habituelles) et bêtes de la ferme (une vignette par robe).
 	var list := []
 	for k: String in Db.betes.especes:
@@ -520,6 +617,8 @@ func _beasts() -> void:
 			list.append(["%s_%d" % [k, i], k, Ferme.colors_of({"e": k, "c": i})])
 	list.append(["poussin", "poussin", Ferme.colors_of({"e": "poussin"})])
 	for l: Array in list:
+		if only != "" and not String(l[0]).contains(only) and not (only == "galerie" and Db.betes.especes.get(l[0], {}).has("galerie")):
+			continue
 		_clear()
 		var b := Bete.make(l[1], l[2])
 		root.add_child(b)

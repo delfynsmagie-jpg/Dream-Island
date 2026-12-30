@@ -25,7 +25,7 @@ var _mood := 2.0
 func _init(which := -1, born := "") -> void:
 	rank = which
 	gift = born
-	super("Il vient de naître !" if born != "" else "Un compagnon pour toi" if which < 0 else "L'allure %s" % Style.de(String(Compagnons.all()[which].n)), Vector2(1240, 690))
+	super(("%s t'a choisi !" % ("Elle" if Compagnons.fiche(born).genre == "f" else "Il") if Compagnons.fiche(born).has("galerie") else "Il vient de naître !") if born != "" else "Un compagnon pour toi" if which < 0 else "L'allure %s" % Style.de(String(Compagnons.all()[which].n)), Vector2(1240, 690))
 	if which >= 0:
 		draft = Compagnons.all()[which].duplicate()
 	else:
@@ -120,7 +120,7 @@ func _fill() -> void:
 				_fill()
 				_show_beast())
 			f.add_child(c)
-	_swatches(String({"dragonnet": "Ses écailles", "baleineau": "Sa peau"}.get(draft.e, "Son pelage")), Db.betes.pelages, "p")
+	_swatches(String({"dragonnet": "Ses écailles", "baleineau": "Sa peau", "axolotl": "Sa peau", "meduse": "Son ombrelle", "phenix": "Ses plumes", "licorne": "Sa robe", "herisson": "Ses piquants"}.get(draft.e, "Son pelage")), Db.betes.pelages, "p")
 	_swatches("Son ventre et ses pattes", Db.betes.ventres, "v")
 	_swatches("Son collier", Db.betes.colliers, "c")
 
@@ -189,6 +189,7 @@ func _show_beast() -> void:
 	if _beast:
 		_beast.queue_free()
 	_beast = Bete.make(draft.e, _colors(), _size())
+	_beast.shine()
 	_vp.add_child(_beast)
 	_beast.rotation.y = _turn
 	_beast.hop(1)

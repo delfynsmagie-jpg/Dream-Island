@@ -38,6 +38,8 @@ var _act_row: HBoxContainer          ## le libellé, puis ce que l'action va don
 var _act_text: Label
 var _jump: Bouton
 var _emo: Bouton
+var legend := false                  ## on porte une tenue légendaire : elle a son geste
+var _wonder: Bouton
 var _emo_panel: Control
 var _bag: Bouton
 var _gear: Bouton
@@ -206,6 +208,12 @@ func _build_emotes() -> void:
 			_toggle_emotes(false)
 			emote.emit(e[0]))
 		g.add_child(b)
+	_wonder = Bouton.disc("eclat", 82, Color("#efa02e"), Color.WHITE)      # le geste des tenues légendaires : il ne se montre qu'avec l'une d'elles
+	_wonder.name = "Merveille"
+	_wonder.pressed.connect(func() -> void:
+		_toggle_emotes(false)
+		emote.emit("merveille"))
+	g.add_child(_wonder)
 	_emo_panel.add_child(g)
 	_emo_panel.visible = false
 	add_child(_emo_panel)
@@ -255,6 +263,8 @@ func _tap_ride() -> void:
 func _toggle_emotes(on: bool) -> void:
 	if on:
 		_ride_panel.visible = false
+		_wonder.visible = legend
+		_emo_panel.reset_size()
 	_emo_panel.visible = on
 	_layout()
 

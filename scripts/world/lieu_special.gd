@@ -4,7 +4,7 @@ extends Interieur
 
 const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
 	"arene": "L'Arène Boum", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours",
-	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes", "aeroport": "L'aéroport"}
+	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes", "aeroport": "L'aéroport", "galerie": "La Galerie des Merveilles"}
 
 var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
 var hosts := {}                      ## ceux qui nous accueillent : nom -> HabitantRig
@@ -30,6 +30,8 @@ static func create(where: String) -> LieuSpecial:
 			return SalleMusee.new()
 		"aeroport":
 			return LieuAeroport.new()
+		"galerie":
+			return LieuGalerie.new()
 	return PisteEtincelle.new()
 
 

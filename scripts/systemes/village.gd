@@ -10,6 +10,7 @@ const PLACES := {
 	"port": [Places.HUT.x, Places.HUT.y, 270.0], "atelier": [-27.4, 0.0, 22.5], "salle_fetes": [28.6, 0.0, 0.0], "loisirs": [36.9, 0.0, 0.0], "garage": [45.0, -2.2, 0.0],
 	"kiosque": [44.0, 6.0, 0.0], "musee": [25.6, 12.2, 0.0], "bibliotheque": [34.6, 12.9, 0.0], "gare": [14.0, -28.6, 0.0],
 	"grand_port": [-31.6, 32.1, 0.0], "grotte": [-13.5, -13.1, 0.0], "pension": [-28.2, 12.4, 0.0],
+	"galerie": [17.2, -3.4, 0.0],
 }
 const A_L_EAU := ["port", "grand_port"]      ## les deux ports sont bâtis sur l'eau : leur place ne se discute pas
 const PLAN := 2                      ## numéro du plan du village ; « 1 » dans une partie commencée avant les rues, « 0 » : à ranger
@@ -210,11 +211,12 @@ static func _clear(main: Main, w: Dictionary) -> void:
 
 
 static func _in_front(w: Dictionary, p: Vector2) -> bool:
-	## La pension garde sa façade dégagée : pas d'arbre sauvage devant la porte.
+	## La pension et la Galerie gardent leur façade dégagée : pas d'arbre sauvage devant la porte.
 	for o: Dictionary in w.batiments.values():
-		if o.b == "pension":
+		if o.b in ["pension", "galerie"]:
 			var l := (p - Vector2(o.x, o.z)).rotated(deg_to_rad(float(o.r)))
-			return absf(l.x) < 4.4 and l.y > 0.0 and l.y < Batiments.half_of("pension").y + 5.2
+			if absf(l.x) < 4.4 and l.y > 0.0 and l.y < Batiments.half_of(o.b).y + 5.2:
+				return true
 	return false
 
 
@@ -252,16 +254,22 @@ static func cave(main: Main) -> bool:
 	return true
 
 
-static func lodge(main: Main) -> bool:
-	## 0.22 : les marchands ont une pension où rentrer le soir. Elle se pose à sa place, ou au plus près si elle est prise.
+static func lodge(main: Main) -> Array:
+	## 0.22 : les marchands ont une pension où rentrer le soir, et Opaline ouvre sa Galerie. Chacune se pose à sa place, ou au plus près
+	## si elle est prise. Rend celles qui viennent d'arriver dans une partie déjà commencée.
 	var w: Dictionary = Jeu.state.world
-	if w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == "pension") or missing(w).size() > 3 or not _place(main, w, "pension"):
-		return false
+	var out := []
+	if missing(w).size() <= 4:
+		for b: String in ["pension", "galerie"]:
+			if not w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == b) and _place(main, w, b):
+				out.append(b)
+	if out.is_empty():
+		return out
 	main.walk.build_grid()
 	if Voirie.wanted():
 		Voirie.refresh(main, w)
 		_clear(main, w)
-	return true
+	return out
 
 
 static func harbours(main: Main) -> int:

@@ -104,7 +104,9 @@ func _mount(k: int, color: int) -> void:
 
 
 func gesture(n: String) -> void:
-	if avatar.has_anim(n):
+	if n == "merveille":
+		avatar.wonder()
+	elif avatar.has_anim(n):
 		avatar.play_action(n)
 
 

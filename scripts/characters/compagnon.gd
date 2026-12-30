@@ -49,6 +49,7 @@ static func make(kind: String, colors: Array, m: Node3D, w: WalkMap, e: Effects,
 	c.mine = own
 	c.bete = Bete.make(kind, colors, SIZE)
 	c.add_child(c.bete)
+	c.bete.shine(own)
 	c.bubble = Bulle.new()
 	c.bubble.position.y = c.bete.height() + 0.30
 	c.add_child(c.bubble)

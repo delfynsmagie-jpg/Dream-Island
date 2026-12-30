@@ -22,6 +22,8 @@ var pose := Pose.DEBOUT
 var joy := 0.0                       ## 0 à 1 : la queue frétille, les ailes battent ; retombe toute seule
 var eating := false
 var wool := 1.0                      ## toison du mouton, 0 (tondu) à 1
+var magic: Node3D                    ## ce qui vole autour d'une créature de la Galerie
+var atours: Atours                   ## sa lumière, et ce qu'elle sème en marchant
 
 var _b := {}                         ## os -> numéro
 var _rest := {}                      ## os -> position de repos, par rapport à son parent
@@ -85,6 +87,22 @@ func build(kind: String) -> void:
 		if i >= 0:
 			_b[n] = i
 			_rest[n] = skeleton.get_bone_rest(i).origin
+	var f: Dictionary = Db.betes.especes.get(kind, {})
+	if f.has("magie"):
+		magic = Eclat.of_item(f.magie)
+		add_child(magic)
+
+
+func shine(lit := false) -> void:
+	## Allume ce qu'une créature légendaire sème et éclaire autour d'elle. « lit » : une vraie lumière, pour le compagnon du joueur.
+	var f: String = Db.betes.especes.get(espece, {}).get("atours", "")
+	if f == "" or atours != null:
+		return
+	atours = Atours.new()
+	atours.body = self
+	atours.lit = lit
+	add_child(atours)
+	atours.wear([f])
 
 
 func paint(colors: Array) -> void:

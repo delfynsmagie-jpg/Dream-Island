@@ -290,7 +290,7 @@
    "nom": "Tenue Galaxie",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Tunique, cape, couronne et bottines. Une nébuleuse bouge dans le tissu, des étoiles te tournent autour, et le geste « Merveille » les fait toutes s'envoler.",
+   "desc": "Tunique, cape, couronne, bottines. Des étoiles te tournent autour, et elle a son propre geste.",
    "tenue": [
     "g_galaxie_haut",
     "g_galaxie_tete",
@@ -305,7 +305,7 @@
    "nom": "Tenue Phénix",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Tunique, ailes, crête et bottines. Le tissu brûle sans brûler, les ailes battent, des braises montent, et le geste « Merveille » les embrase.",
+   "desc": "Tunique, ailes, crête, bottines. Elle brûle sans brûler, et elle a son propre geste.",
    "tenue": [
     "g_phenix_haut",
     "g_phenix_tete",
@@ -320,7 +320,7 @@
    "nom": "Tenue Cristal",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Tunique, ailes, couronne et bottines. La glace scintille, il neige autour de toi, et le geste « Merveille » fait éclater mille éclats.",
+   "desc": "Tunique, ailes, couronne, bottines. Il neige autour de toi, et elle a son propre geste.",
    "tenue": [
     "g_cristal_haut",
     "g_cristal_tete",
@@ -391,7 +391,7 @@
   {
    "id": "faon_etoile",
    "rayon": "compagnons",
-   "genre": "Créature légendaire",
+   "genre": "Créature fantastique",
    "nom": "Faon étoilé",
    "cents": 500,
    "rarete": "legendaire",
@@ -401,7 +401,7 @@
   {
    "id": "phenix",
    "rayon": "compagnons",
-   "genre": "Créature légendaire",
+   "genre": "Créature fantastique",
    "nom": "Phénix",
    "cents": 500,
    "rarete": "legendaire",
@@ -535,7 +535,7 @@
    "nom": "Piano de l'aurore",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Un piano de cristal : chaque touche a sa couleur, chaque couleur a sa note. Quand il joue, elles s'envolent.",
+   "desc": "Chaque touche a sa couleur. Quand il joue, les notes s'envolent.",
    "objet": "piano_aurore"
   },
   {
@@ -647,7 +647,7 @@
    "nom": "Automate de la lune",
    "cents": 300,
    "rarete": "epique",
-   "desc": "La lune, le soleil et trois planètes tournent sans jamais se cogner. On le remonte une fois par siècle.",
+   "desc": "Le ciel entier tourne sans se cogner. On le remonte une fois par siècle.",
    "objet": "automate_lune"
   },
   {
@@ -669,7 +669,7 @@
    "nom": "Aura dorée",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Un cercle de lumière, un voile d'or, et des étoiles qui montent. On te voit venir, et c'est bien le but.",
+   "desc": "Un voile d'or et des étoiles qui montent. On te voit venir : c'est le but.",
    "tenue": [
     "g_fx_or"
    ]

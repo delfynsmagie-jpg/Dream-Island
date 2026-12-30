@@ -38,6 +38,7 @@ var _shapes := {}
 var _mine := {}                      ## tous nos obstacles, pour les reconnaître d'un coup
 var _acts := {}
 var _extra := {}                     ## pièces animées (ailes de moulin) et flammes
+var _magic := {}                     ## merveilles de la Galerie : ce qui brille et ce qui vole autour
 var _t := 0.0
 var _look := 0.0
 
@@ -195,7 +196,7 @@ func load_store(s: Dictionary) -> void:
 
 
 func clear() -> void:
-	for id in _e.keys():
+	for id in _e.keys() + _magic.keys():
 		take_away(id)
 	lots.clear()
 	store = {}
@@ -211,16 +212,24 @@ func put(id: String) -> void:
 	var reach := 34.0 if h < 0.5 else (55.0 if h < 1.2 else 95.0)
 	if it.has("assise"):
 		reach = maxf(reach, 66.0)        # on voit les habitants jusqu'à 58 m : leur siège ne doit pas disparaître avant eux
-	var e := lots.add(Modeles.item(p.i), material(), tr, custom_of(p.i, int(p.get("v", 0)), p.get("off", false)), reach, shadows and not it.get("plat", false))
-	_e[id] = e
-	if e.lot.clear == null and h > 0.25:
-		var hf := half_of(it)
-		e.lot.half = Vector3(hf.x, h * 0.5, hf.y)
-		e.lot.clear = _mat_clear
+	if it.has("neon"):
+		material()
+	else:
+		var e := lots.add(Modeles.item(p.i), material(), tr, custom_of(p.i, int(p.get("v", 0)), p.get("off", false)), reach, shadows and not it.get("plat", false))
+		_e[id] = e
+		if e.lot.clear == null and h > 0.25:
+			var hf := half_of(it)
+			e.lot.half = Vector3(hf.x, h * 0.5, hf.y)
+			e.lot.clear = _mat_clear
 	_obstacles(id, p, it)
 	_actions(id, p, it, tr)
 	_light(id, p, it, tr)
 	_moving(id, p, it, tr)
+	if it.has("neon") or it.has("magie"):
+		var n := wonder(p.i, int(p.get("v", 0)), not p.get("off", false), reach)
+		n.transform = tr
+		add_child(n)
+		_magic[id] = n
 	if plots and it.has("parcelle"):
 		plots.put_plot(id)
 	if farm and it.has("ferme"):
@@ -335,6 +344,56 @@ func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void
 		_extra[id] = m
 
 
+static func wonder(item: String, v: int, on := true, reach := 0.0) -> Node3D:
+	## Une merveille de la Galerie : elle brille de ses propres couleurs, de jour comme de nuit, et ses effets vivent autour d'elle.
+	var it: Dictionary = Db.items[item]
+	var n := Node3D.new()
+	n.name = "Merveille"
+	if it.has("neon"):
+		var m := MeshInstance3D.new()
+		m.name = "Corps"
+		m.mesh = Modeles.item(item)
+		var c := Modeles.colors(item, v)
+		m.material_override = LieuSpecial.neon({"teinte_a": c[0], "teinte_b": c[1], "teinte_c": c[2], "lueur_jour": float(it.neon) if on else 0.0, "lueur_force": 1.0 if on else 0.12})
+		m.layers = 1 | 2
+		m.visibility_range_end = reach
+		n.add_child(m)
+	if it.has("magie") and on:
+		n.add_child(Eclat.of_item(it.magie))
+	return n
+
+
+static func display(item: String, v := 0) -> Node3D:
+	## Un exemplaire entier, hors de toute île : son corps, ce qui tourne, sa flamme et ses effets. Pour la Galerie et ses aperçus.
+	var it: Dictionary = Db.items[item]
+	var n := wonder(item, v)
+	if not it.has("neon"):
+		var m := MeshInstance3D.new()
+		m.name = "Corps"
+		m.mesh = Modeles.item(item)
+		m.material_override = Modeles.tinted(item, v, 0.8)
+		n.add_child(m)
+	if it.has("tourne"):
+		var t: Array = it.tourne
+		var m := MeshInstance3D.new()
+		m.name = "Tourne"
+		m.mesh = Modeles.mesh(it.glb, t[0])
+		m.material_override = Modeles.tinted(item, v, 1.0)
+		m.position = Vector3(t[1], t[2], t[3])
+		n.add_child(m)
+		var turn := m.create_tween().set_loops()
+		turn.tween_property(m, "rotation:y" if t.size() > 4 and t[4] == "y" else "rotation:z", TAU, TAU / absf(float(t[5]) if t.size() > 5 else 0.9)).from(0.0)
+	if it.has("flamme"):
+		var m := flame_node()
+		m.position = Vector3(it.flamme[0], it.flamme[1], it.flamme[2])
+		m.scale = Vector3.ONE * float(it.flamme[3])
+		n.add_child(m)
+		var beat := m.create_tween().set_loops()
+		beat.tween_property(m, "scale:y", float(it.flamme[3]) * 1.18, 0.21)
+		beat.tween_property(m, "scale:y", float(it.flamme[3]) * 0.92, 0.17)
+	return n
+
+
 static func flame_node() -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = Modeles.mesh("decors", "flamme")
@@ -360,9 +419,10 @@ func take_away(id: String) -> void:
 		i.data["parti"] = true           # qui était assis dessus se relève
 		inter.remove(i)
 	_acts.erase(id)
-	if _extra.has(id):
-		_extra[id].queue_free()
-		_extra.erase(id)
+	for d: Dictionary in [_extra, _magic]:
+		if d.has(id):
+			d[id].queue_free()
+			d.erase(id)
 	if lights:
 		lights.drop(prefix + id)
 	if plots:
@@ -399,8 +459,9 @@ func hide_one(id: String, on: bool) -> void:
 	lots.show_one(_e.get(id), not on)
 	for i: Interactable in _acts.get(id, []):
 		i.data["en_main"] = on           # soulevé en mode construction : personne n'y reste assis
-	if _extra.has(id):
-		_extra[id].visible = not on
+	for d: Dictionary in [_extra, _magic]:
+		if d.has(id):
+			d[id].visible = not on
 	if plots:
 		plots.hide_plot(id, on)
 	if farm:

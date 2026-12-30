@@ -449,7 +449,7 @@ func second(_i: Interactable, kind: String) -> bool:
 func _cry(db := -5.0) -> void:
 	var p := current()
 	if not p.is_empty():
-		Son.play(fiche(p.e).cri, db, 1.0 + (hash(p.n) % 15 - 7) * 0.012)
+		Son.play(fiche(p.e).cri, db, float(fiche(p.e).get("ton", 1.0)) * (1.0 + (hash(p.n) % 15 - 7) * 0.012))
 
 
 func _more(points: int) -> void:
@@ -852,7 +852,7 @@ func open_gift(kind: String, done: Callable) -> void:
 		if all().size() == had:
 			var d := p.draft
 			if Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), String(d.n)) != "":
-				Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), "Écume" if kind == "baleineau" else "Braise")
+				Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), {"baleineau": "Écume", "dragonnet": "Braise"}.get(kind, "Merveille"))
 		done.call()
 		refresh()
 		main.save()

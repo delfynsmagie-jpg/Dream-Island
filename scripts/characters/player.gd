@@ -52,6 +52,7 @@ var _roll := 0.0                     ## vitesse du véhicule
 
 func _ready() -> void:
 	avatar = Avatar.new()
+	avatar.lit = true
 	add_child(avatar)
 	ride = Monture.new()
 	ride.avatar = avatar

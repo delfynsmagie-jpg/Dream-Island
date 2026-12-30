@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "quai_cargo": "cargo", "aeroport": "avion", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "quai_cargo": "cargo", "aeroport": "avion", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot", "galerie": "eclat"}
 const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -62,6 +62,7 @@ var stalls: Marchands                ## la journée des marchands, et le marché
 var cargo: Cargo                     ## le bateau de marchandises, chaque matin à son quai
 var flight: Vol                      ## l'aéroport, et tout ce qui vole
 var riddles: Enigmes                 ## l'Îlot aux Énigmes et ses trois épreuves
+var marvels: Merveilles              ## la Galerie des Merveilles : Opaline, la vitrine et la caisse
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
@@ -310,10 +311,11 @@ func _build_systems() -> void:
 	cargo = Cargo.new()
 	flight = Vol.new()
 	riddles = Enigmes.new()
+	marvels = Merveilles.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -373,10 +375,15 @@ func load_island() -> void:
 		outside.reserved = batiments.reserved()
 	if not Jeu.away() and not Jeu.creative() and Village.cave(self):
 		outside.reserved = batiments.reserved()
-	if not Jeu.away() and not Jeu.creative() and Village.lodge(self):
-		outside.reserved = batiments.reserved()
-		if Jeu.state.started and Jeu.flag("rencontre_aubin"):
-			Courrier.deliver("aubin", "Une pension pour les marchands", Courrier.fill("{nom},\n\nDepuis le temps qu'ils dormaient derrière leur comptoir ! Les marchands ont enfin une vraie maison : la Pension des Chapeaux, à l'ouest du village.\n\nLe soir, chacun ferme sa boutique et rentre. Le matin, il revient ouvrir. Et le mercredi, le samedi et le dimanche, de 8 heures à midi, c'est le marché : ils vendent dehors, devant leur porte.\n\nPasse les voir un soir, dans la salle commune. Il y a un piano.\n\nAubin"), "", 0)
+	if not Jeu.away() and not Jeu.creative():
+		var opened := Village.lodge(self)
+		if not opened.is_empty():
+			outside.reserved = batiments.reserved()
+			if Jeu.state.started and Jeu.flag("rencontre_aubin"):
+				if "pension" in opened:
+					Courrier.deliver("aubin", "Une pension pour les marchands", Courrier.fill("{nom},\n\nDepuis le temps qu'ils dormaient derrière leur comptoir ! Les marchands ont enfin une vraie maison : la Pension des Chapeaux, à l'ouest du village.\n\nLe soir, chacun ferme sa boutique et rentre. Le matin, il revient ouvrir. Et le mercredi, le samedi et le dimanche, de 8 heures à midi, c'est le marché : ils vendent dehors, devant leur porte.\n\nPasse les voir un soir, dans la salle commune. Il y a un piano.\n\nAubin"), "", 0)
+				if "galerie" in opened:
+					Courrier.deliver("aubin", "Une boutique avec une couronne", Courrier.fill("{nom},\n\nUne boutique s'est posée cette nuit, juste après le pont. Elle a une couronne sur le toit. Ne me demande pas comment.\n\nC'est la Galerie des Merveilles. Opaline, qui la tient, garde des tenues qui brillent, des compagnons que personne n'a jamais vus et un piano qui fait des aurores.\n\nRegarder et essayer, c'est gratuit. Pour emporter, il faut de vrais euros : ça se demande à un adulte. Rien là-dedans ne te rendra plus fort, seulement plus joli.\n\nAubin"), "", 0)
 	if not Jeu.away() and not Jeu.creative():
 		var added := Village.complete(self)
 		if added > 0:
@@ -1269,7 +1276,7 @@ func _music_for(h: float) -> String:
 		return "musique_fete"
 	if inside:
 		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
-			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte"}.get(room.lieu, "")
+			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
 		if room is Grotte:
@@ -1986,6 +1993,16 @@ func _on_emote(n: String) -> void:
 	player.stop_path()
 	pending = null
 	wheels.step_off()
+	if n == "merveille":
+		if player.sitting:
+			_stand_up()
+			await _wait(0.5)
+		if player.avatar.wonder():
+			Son.play("cristal", -5.0, 1.15)
+			fx.burst("etincelle", player.global_position + Vector3(0, 0.8, 0), 16)
+			share._spread_gesture(n)
+			folk.react("happy")
+		return
 	player.avatar.set_expression(EXPR.get(n, "content"), 3.0)
 	if n == "sit_ground":
 		if player.sitting:

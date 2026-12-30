@@ -19738,7 +19738,7 @@
    "prix": 0,
    "niv": 1,
    "recette": {},
-   "desc": "La lune, le soleil et trois planètes tournent sans jamais se cogner. On le remonte une fois par siècle.",
+   "desc": "Le ciel entier tourne sans se cogner. On le remonte une fois par siècle.",
    "var": [
     [
      "#2F3A7E",
@@ -19882,7 +19882,7 @@
    "prix": 0,
    "niv": 1,
    "recette": {},
-   "desc": "Un piano de cristal : chaque touche a sa couleur, chaque couleur a sa note. Quand il joue, elles s'envolent.",
+   "desc": "Chaque touche a sa couleur. Quand il joue, les notes s'envolent.",
    "var": [
     [
      "#BFE6FF",

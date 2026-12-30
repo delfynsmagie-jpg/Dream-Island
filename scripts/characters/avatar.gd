@@ -89,6 +89,23 @@ func apply_look(l: Dictionary) -> void:
 	_apply_magic()
 
 
+func porcelain() -> void:
+	## Un mannequin de vitrine : porcelaine, cheveux de nacre, paupières closes. Personne ne le prend pour quelqu'un.
+	var c := Color("#f6ece4")
+	_skin_mat.set_shader_parameter("skin_color", c)
+	face_mat.set_shader_parameter("skin_color", c)
+	face_mat.set_shader_parameter("blush_color", Color("#f7cfd2"))
+	face_mat.set_shader_parameter("brow_color", Color("#d9c4bb"))
+	face_mat.set_shader_parameter("mouth_color", Color("#c98f92"))
+	set_expression("dort", 1.0e9)
+	var h := _head_instance("hair")
+	for k in h.mesh.get_surface_count():
+		var m := h.get_surface_override_material(k) as ShaderMaterial
+		if m and m.shader == SH_HAIR:
+			m.set_shader_parameter("hair_color", Color("#efe2ea"))
+			m.set_shader_parameter("tip_color", Color("#ffffff"))
+
+
 func _apply_face(w: Dictionary, skin: Color) -> void:
 	var e: Dictionary = w.eyes[clampi(int(look.eyes), 0, w.eyes.size() - 1)]
 	_eye = e
@@ -295,6 +312,7 @@ func _slot_of(mesh_name: String) -> String:
 
 
 var atours: Atours                   ## lumières et petites formes d'une tenue de la Galerie
+var lit := false                     ## sa tenue éclaire vraiment autour d'elle : seulement pour le joueur de ce téléphone
 var _bowl: MeshInstance3D
 
 
@@ -324,6 +342,30 @@ func magic() -> Array:
 	return out
 
 
+var _lift: Tween
+
+
+func wonder() -> bool:
+	## Le geste des tenues légendaires : on s'élève en tournant dans sa propre lumière, et l'on retombe tout doucement. Faux si ce que
+	## l'on porte n'en a pas le pouvoir.
+	if atours == null or not atours.legend():
+		return false
+	atours.burst()
+	set_expression("rieur", 2.6)
+	play_action("show")
+	var m: Node3D = skeleton.get_parent()
+	if _lift:
+		_lift.kill()
+	m.position.y = 0.0
+	m.rotation.y = 0.0
+	_lift = create_tween()
+	_lift.tween_property(m, "position:y", 0.40, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_lift.parallel().tween_property(m, "rotation:y", TAU, 1.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_lift.tween_property(m, "position:y", 0.0, 0.50).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_lift.tween_callback(func() -> void: m.rotation.y = 0.0)
+	return true
+
+
 func _apply_magic() -> void:
 	var l := magic()
 	if atours == null:
@@ -332,6 +374,7 @@ func _apply_magic() -> void:
 		atours = Atours.new()
 		atours.name = "Atours"
 		atours.body = self
+		atours.lit = lit
 		add_child(atours)
 	atours.wear(l)
 

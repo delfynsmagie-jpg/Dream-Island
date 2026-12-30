@@ -83,15 +83,25 @@ RX, FOND, AVANT = 6.6, -4.6, 4.3
 def salle():
     """Murs creme et corniche doree, trois alcoves, un sol de marbre et sa grande etoile."""
     ms = [B(2 * RX + 0.4, 0.10, AVANT - FOND + 0.4, 0, -0.10, (AVANT + FOND) / 2, 0, MARBRE, r=0.0)]
-    # le carrelage : losanges poudres, et la rosace au milieu
+    # le carrelage : un damier poudre, son filet d'or, et la rosace au milieu
     for i in range(-6, 7):
         for k in range(-4, 5):
-            if (i + k) % 2 == 0 and abs(i) * 1.02 < RX - 0.3 and FOND + 0.4 < k * 1.02 - 0.15 < AVANT - 0.3 and np.hypot(i * 1.02, k * 1.02 - 0.15) > 1.9: ms.append(B(0.44, 0.012, 0.44, 0, 0, 0, 0, H("#F3D9D6") if i % 2 else H("#E6DCF4"), 0.0, M=T(i * 1.02, 0.0, k * 1.02 - 0.15) @ Ry(45)))
+            x0, x1 = max(-RX + 0.42, i * 1.02 - 0.51), min(RX - 0.42, i * 1.02 + 0.51); z0, z1 = max(FOND + 0.42, k * 1.02 - 0.66), min(AVANT - 0.20, k * 1.02 + 0.36)
+            if (i + k) % 2 == 0 and x1 - x0 > 0.05 and z1 - z0 > 0.05: ms.append(B(x1 - x0, 0.006, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2, 0, H("#F2D9E2"), r=0.0))
+    for s in (-1, 1): ms.append(B(0.05, 0.009, AVANT - FOND - 0.62, s * (RX - 0.39), 0, (AVANT + FOND) / 2 + 0.11, 0, GOLD, r=0.0))
+    ms += [B(2 * RX - 0.78, 0.009, 0.05, 0, 0, z, 0, GOLD, r=0.0) for z in (FOND + 0.39, AVANT - 0.17)]
     ms += [La([(0, 0), (1.62, 0), (1.62, 0.014), (0, 0.014)], 0, 0, 0, 0, H("#EBDDF6"), 48), La([(1.50, 0.014), (1.56, 0.014), (1.56, 0.022), (1.50, 0.022)], 0, 0, 0, 0, GOLD, 48), St(1.34, 0, 0, 0, 0, H("#F6CFA0"), 0.012, M=T(0, 0.018, 0) @ Rx(-90)), St(0.72, 0, 0, 0, 0, H("#FFF4EC"), 0.012, M=T(0, 0.026, 0) @ Rx(-90) @ Rz(36))]
     # les murs
     h = 3.5; ms += [B(2 * RX + 0.4, h, 0.20, 0, 0, FOND - 0.10, 2, None, r=0.0)] + [B(0.20, h, AVANT - FOND, s * (RX + 0.10), 0, (AVANT + FOND) / 2, 2, None, r=0.0) for s in (-1, 1)]
     ms += [B(2 * RX, 0.62, 0.05, 0, 0.0, FOND + 0.02, 0, H("#EAD7EE"), r=0.01), B(2 * RX, 0.06, 0.09, 0, 0.62, FOND + 0.03, 0, GOLD, r=0.02), B(2 * RX, 0.16, 0.16, 0, h - 0.16, FOND + 0.06, 0, GOLD, r=0.04), B(2 * RX, 0.10, 0.24, 0, h - 0.02, FOND + 0.10, 0, MARBRE, r=0.03)]
     for s in (-1, 1): ms += [B(0.05, 0.62, AVANT - FOND, s * (RX - 0.02), 0.0, (AVANT + FOND) / 2, 0, H("#EAD7EE"), r=0.01), B(0.09, 0.06, AVANT - FOND, s * (RX - 0.03), 0.62, (AVANT + FOND) / 2, 0, GOLD, r=0.02), B(0.16, 0.16, AVANT - FOND, s * (RX - 0.06), h - 0.16, (AVANT + FOND) / 2, 0, GOLD, r=0.04)]
+    # les murs de cote : trois panneaux encadres d'or, et des appliques en coquillage entre eux
+    for s in (-1, 1):
+        for z in (-2.95, -0.25, 2.45):
+            x = s * (RX - 0.012); ms += [B(0.03, 1.95, 1.86, x, 0.92, z, 0, H("#F6E8F2"), r=0.0)] + [B(0.05, 0.05, 1.96, x, y, z, 0, GOLD, r=0.012) for y in (0.90, 2.84)] + [B(0.05, 1.99, 0.05, x, 0.90, z + t, 0, GOLD, r=0.012) for t in (-0.955, 0.955)]
+            ms += [St(0.17, 0, 0, 0, 0, OR2, 0.02, M=T(x - s * 0.02, 1.88, z) @ Ry(-90 * s)), St(0.07, 0, 0, 0, 0, OR2, 0.02, M=T(x - s * 0.02, 2.34, z) @ Ry(-90 * s)), St(0.07, 0, 0, 0, 0, OR2, 0.02, M=T(x - s * 0.02, 1.42, z) @ Ry(-90 * s))]
+        for z in (-1.60, 1.10):
+            x = s * (RX - 0.06); ms += [La([(0, 0), (0.05, 0.02), (0.12, 0.13), (0.15, 0.24), (0.13, 0.25), (0, 0.16)], x - s * 0.06, 1.62, z, 0, GOLD, 16), Sp(0.085, 0.12, 0.085, x - s * 0.06, 1.90, z, 0, H("#FFE9C0"), 14, 10, glow=1.0)]
     # les colonnes, et les rayons de lumiere sous la corniche
     for x in (-RX + 0.25, -2.25, 2.25, RX - 0.25): ms += [La([(0, 0), (0.24, 0), (0.24, 0.12), (0.17, 0.18), (0.155, 0.26), (0.145, h - 0.42), (0.17, h - 0.34), (0.25, h - 0.24), (0.25, h - 0.14), (0, h - 0.14)], x, 0, FOND + 0.22, 0, MARBRE, 20), La([(0.150, 0), (0.185, 0.02), (0.185, 0.07), (0.150, 0.09)], x, 0.24, FOND + 0.22, 0, GOLD, 20), La([(0.142, 0), (0.18, 0.02), (0.18, 0.07), (0.142, 0.09)], x, h - 0.50, FOND + 0.22, 0, GOLD, 20)]
     q = B(2 * RX - 0.6, 0.035, 0.05, 0, h - 0.24, FOND + 0.16, 0, H("#FFF0C4"), r=0.0, glow=1.0); ms.append(q)
@@ -150,7 +160,7 @@ def lustre():
 
 def miroir():
     P = [(np.cos(a) * 0.46, 1.10 + np.sin(a) * 0.78) for a in np.linspace(0, 2 * PI, 37)]
-    ms = [Tu([(x, y, 0) for x, y in P], 0.052, 0, GOLD, 9, caps=False), Ex(P[:-1], 0.03, 0, 0, 0, 0, H("#DDF1FA"), 0.0, glow=0.35), Ex([(-0.26, 0.62), (-0.14, 0.56), (0.16, 1.60), (0.04, 1.66)], 0.034, 0, 0, 0, 0, WHITE, 0.0, glow=0.4)]
+    ms = [Tu([(x, y, 0) for x, y in P], 0.052, 0, GOLD, 9, caps=False), Ex(P[:-1], 0.03, 0, 0, 0, 0, H("#A9C8E6"), 0.0), Ex([(-0.30, 0.62), (-0.12, 0.52), (0.24, 1.62), (0.06, 1.72)], 0.034, 0, 0, 0, 0, H("#D3E8F6"), 0.0), Ex([(-0.06, 0.46), (0.00, 0.43), (0.34, 1.46), (0.28, 1.50)], 0.034, 0, 0, 0, 0, H("#D3E8F6"), 0.0)]
     ms += [Tu([(s * 0.50, 1.10, 0), (s * 0.54, 0.6, 0), (s * 0.44, 0.10, 0.02), (s * 0.30, 0.03, 0.22)], 0.034, 0, GOLD, 8) for s in (-1, 1)] + [Tu([(s * 0.44, 0.10, 0.02), (s * 0.32, 0.03, -0.22)], 0.030, 0, GOLD, 8, n=3) for s in (-1, 1)] + [St(0.12, 0, 1.98, 0, 0, OR2, 0.05)]
     return ms
 

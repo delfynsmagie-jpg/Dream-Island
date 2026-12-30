@@ -7,7 +7,7 @@ signal erase_all
 signal restored                      ## une copie vient de remplacer la partie
 
 const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos"]
-const VIE_PRIVEE := "World of Living Lands ne dresse aucun profil : ni compte, ni publicité, ni mesure d'audience. Ta partie solo, tes photos et ta liste d'amis restent sur ce téléphone.\nDans une partie privée, ton prénom, ton personnage et ce que tu fais sur l'île partent vers les téléphones de la partie : directement sur le même Wi-Fi, par un petit serveur quand vous êtes loin. Ce serveur garde la dernière copie de l'île, pour qu'elle reste ouverte ; il l'efface après 200 jours sans visite. Il ne garde aucun message.\nDans la grande ville, on croise d'autres joueurs, avec des phrases toutes faites seulement.\nTout cela se coupe dans Famille.\nAutorisations demandées à Android : réseau et Wi-Fi pour jouer à plusieurs, vibreur pour les retours au toucher."
+const VIE_PRIVEE := "World of Living Lands ne dresse aucun profil : ni compte, ni publicité, ni mesure d'audience. Ta partie solo, tes photos et ta liste d'amis restent sur ce téléphone.\nDans une partie privée, ton prénom, ton personnage et ce que tu fais sur l'île partent vers les téléphones de la partie : directement sur le même Wi-Fi, par un petit serveur quand vous êtes loin. Ce serveur garde la dernière copie de l'île, pour qu'elle reste ouverte ; il l'efface après 200 jours sans visite. Il ne garde aucun message.\nUn achat dans la Galerie des Merveilles se paie à Google, jamais au jeu : ni nom, ni carte ne passent par nous. Notre serveur garde seulement le reçu, rangé sous un numéro tiré au hasard, pour te rendre tes articles.\nDans la grande ville, on croise d'autres joueurs, avec des phrases toutes faites seulement.\nTout cela se coupe dans Famille.\nAutorisations demandées à Android : réseau et Wi-Fi pour jouer à plusieurs, vibreur pour les retours au toucher."
 const NOUVEAUTES := "\nUne seule question part sur internet : quelques fois par jour au plus, l'écran titre demande à GitHub le numéro de la dernière version du jeu. Rien sur toi n'est envoyé, et cela se coupe juste au-dessus."
 const AIDE := [
 	["Le jeu saccade ou chauffe", "Le jeu s'allège tout seul au bout de quelques secondes. Pour aller plus loin : Réglages, Graphismes, un cran plus bas, 30 images par seconde, puis sans ombres."],
@@ -176,10 +176,10 @@ func _copies() -> void:
 func _family() -> void:
 	## Ce que les parents peuvent fermer, protégé ou non par un code. Le code reste en haut : on le voit sans faire défiler.
 	if Relais.url() == "":
-		_text("Rien à acheter, rien sur internet : on ne joue à plusieurs que tout près, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
+		_text("Rien sur internet : on ne joue à plusieurs que tout près, sur le même Wi-Fi. Pour entrer sur une île, il faut son code.")
 	else:
 		_list.add_theme_constant_override("separation", 8)
-		_text("Rien à acheter. Pour entrer dans une partie privée, il faut toujours son code.")
+		_text("Pour entrer dans une partie privée, il faut toujours son code.")
 	var on: bool = Settings.get_v("code_famille") != ""
 	var b := Bouton.pill("Retirer le code famille" if on else "Protéger ces choix par un code", Style.LAVANDE, "cle", 26)
 	b.pressed.connect(func() -> void:
@@ -196,6 +196,11 @@ func _family() -> void:
 				_refill())
 			add_child(p))
 	_list.add_child(b)
+	_guarded("Achats dans la Galerie des Merveilles", "achats")
+	if Settings.get_v("achats"):
+		_guarded("Demander le code à chaque achat", "achats_code")
+		_choice("Plafond des achats, sur trente jours", "achats_max", ["Aucun", "10 €", "20 €", "50 €"], [0, 10, 20, 50], "", true)
+		_text("Tout le jeu se joue sans payer. Les achats, en vrais euros, passent par Google Play." if Caisse.possible() else "Tout le jeu se joue sans payer. Ici, la caisse de la Galerie n'est pas ouverte : rien ne peut s'acheter.")
 	_guarded("Multijoueur", "multi")
 	if Relais.url() != "":
 		_guarded("Parties privées par internet", "salon_internet")
@@ -381,7 +386,7 @@ func _text(t: String) -> void:
 	_list.add_child(l)
 
 
-func _choice(t: String, key: String, names: Array, vals: Array, help := "") -> void:
+func _choice(t: String, key: String, names: Array, vals: Array, help := "", guarded := false) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	v.add_child(Style.label(t, 26, Style.NUIT, Style.F_SOUS))
@@ -394,8 +399,13 @@ func _choice(t: String, key: String, names: Array, vals: Array, help := "") -> v
 		b.color = Style.MENTHE if on else Color("#e9e2d3")
 		b.ink = Color.WHITE if on else Style.NUIT
 		b.pressed.connect(func() -> void:
-			Settings.choose(key, vals[i])
-			_refill())
+			var set_it := func() -> void:
+				Settings.choose(key, vals[i])
+				_refill()
+			if guarded:
+				_with_code(set_it)
+			else:
+				set_it.call())
 		h.add_child(b)
 	v.add_child(h)
 	_list.add_child(v)

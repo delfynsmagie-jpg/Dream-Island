@@ -67,7 +67,7 @@ const RAISONS := {
 const BOUCLES := ["idle", "walk", "run", "sit", "sit_ground", "sleep", "dance", "think", "fish", "lookout", "flute", "talk", "water", "clap", "jump", "stretch", "swim", "float", "guitare", "clavier", "batterie"]
 const OUTILS := ["", "hache", "pelle", "arrosoir", "canne", "pioche", "filet", "marteau", "lampe", "guitare", "basse", "flute", "baguettes", "hache_or", "pioche_or", "pelle_or", "canne_or", "filet_or", "arrosoir_or"]
 const VISAGES := ["neutre", "content", "rieur", "surpris", "triste", "fache", "reveur", "dort", "pensif", "gene"]
-const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint"]
+const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint", "merveille"]
 
 static var _lieux: Array = []
 

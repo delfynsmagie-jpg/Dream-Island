@@ -22,6 +22,10 @@ const EFFETS := {
 	"lucioles": {"e": [["lucioles", 0.62, 0.72, "#fff0a0", "#c8ffb0", 11]], "l": ["#ffeaa0", 0.9, 3.4]},
 	"arc": {"ruban": true, "e": [["etincelles", 0.45, 0.50, "#ffffff", "#ffe0f5", 7]]},
 	"nuee": {"e": [["papillons", 0.75, 0.78, "#ff9fd0", "#8fd0ff", 8]]},
+	# les compagnons légendaires et leur lumière
+	"c_meduse": {"petit": true, "l": ["#c8d4ff", 1.0, 3.0], "cercle": [0.34, "#9fd0ff", "#f7d0ff", 0.55, 6.0]},
+	"c_faon": {"petit": true, "l": ["#fff0b8", 0.9, 2.8], "cercle": [0.40, "#8fe8ff", "#fff3b8", 0.65, 6.0], "pas": "etoiles"},
+	"c_phenix": {"petit": true, "l": ["#ffb468", 1.2, 3.2], "cercle": [0.40, "#ff9a4a", "#ffe08a", 0.70, 8.0], "pas": "braises"},
 	"or": {"aura": [0.52, 1.25, "#ffc23a", "#fff4c8", 0.90, false], "cercle": [0.90, "#ffc94a", "#fff6d0", 1.0, 8.0], "e": [["spirale", 0.02, 0.56, "#ffe9a0", "#ffffff", 20], ["orbite", 0.95, 0.50, "#fff0b0", "#ffd45e", 6]], "halo": [0.62, 0.95, "#ffcf5a", "#fff6d8"], "l": ["#ffd878", 1.9, 5.0], "pas": "etoiles"},
 }
 ## ce qui pousse sous les pas : [forme, teinte, teinte, durée, taille]
@@ -33,6 +37,7 @@ static var _shapes := {}
 
 var list: Array = []
 var body: Node3D                     ## celui qui porte tout cela
+var lit := false                     ## une vraie lumière sur les alentours : pour le joueur de ce téléphone seulement, elle coûte cher
 var _bits: Array[Node3D] = []
 var _light: OmniLight3D
 var _seed_mm: MultiMeshInstance3D
@@ -43,6 +48,7 @@ var _last := Vector3.INF
 var _side := 1.0
 var _band: MeshInstance3D
 var _path: Array[Vector3] = []
+var _rest_t := 0.0                   ## depuis combien de temps on n'avance plus
 var _burst := 0.0
 var _shown := 1.0
 
@@ -72,6 +78,7 @@ func wear(names: Array) -> void:
 		if f.has("aura") and not _bits.any(func(n: Node3D) -> bool: return n.name.begins_with("Aura")):
 			var q: Array = f.aura
 			_put(Eclat.aura(q[0], q[1], Color(q[2]), Color(q[3]), q[4], q[5]))
+		if f.has("cercle") and not _bits.any(func(n: Node3D) -> bool: return n.name.begins_with("Cercle")):
 			var c: Array = f.cercle
 			_put(Eclat.ring(c[0], Color(c[1]), Color(c[2]), c[3], c[4]))
 		if f.has("halo"):
@@ -79,13 +86,13 @@ func wear(names: Array) -> void:
 			h.position.y = float(f.halo[0])
 			(h as MeshInstance3D).material_override.set_shader_parameter("force", 0.55)
 			_put(h)
-		if f.has("l") and _light == null and Eclat.thin > 0.55:
+		if f.has("l") and _light == null and lit and Eclat.thin > 0.55:
 			_light = OmniLight3D.new()
 			_light.light_color = Color(f.l[0])
 			_light.light_energy = float(f.l[1])
 			_light.omni_range = float(f.l[2])
 			_light.shadow_enabled = false
-			_light.position.y = 0.75
+			_light.position.y = 0.42 if f.has("petit") else 0.75
 			add_child(_light)
 		if f.get("ruban", false):
 			_make_band()
@@ -97,6 +104,11 @@ func wear(names: Array) -> void:
 func _put(n: Node3D) -> void:
 	add_child(n)
 	_bits.append(n)
+
+
+func legend() -> bool:
+	## Une tenue légendaire, ou l'aura dorée : celles qui ont leur propre geste.
+	return list.any(func(id: String) -> bool: return EFFETS.get(id, {}).has("aura"))
 
 
 func burst() -> void:
@@ -239,9 +251,11 @@ func _draw_band(p: Vector3) -> void:
 		_path.append(p)
 	elif _path[0].distance_to(p) > 0.13:
 		_path.push_front(p)
+		_rest_t = 0.0
 		if _path.size() > RUBAN:
 			_path.pop_back()
-	elif _path.size() > 1 and randf() < 0.5:
+	elif _path.size() > 1 and _rest_t > 0.30:
+		_rest_t -= 0.045
 		_path.pop_back()                 # à l'arrêt, il se replie
 	var am := _band.mesh as ArrayMesh
 	am.clear_surfaces()
@@ -296,6 +310,7 @@ func _process(delta: float) -> void:
 		if Time.get_ticks_msec() * 0.001 < _seed_until:
 			_seed_mat.set_shader_parameter("heure", _now())
 	if _band:
+		_rest_t += delta
 		_draw_band(p)
 
 

@@ -26,6 +26,7 @@ const DEFAULTS := {
 	"moi": "", "ecrire": true, "dessins": true, "accueil": 2, "accueil_multi": 3, "amis": {}, "bloques": [],
 	"multi": true, "ville_multi": true, "ville_internet": true, "ville_internet_vu": false, "salon_internet": true, "net14": false, "code_famille": "",
 	"nouveautes": true, "version_vue": "", "version_quand": 0.0, "neuf_lu": "", "discord": true,
+	"achats": true, "achats_code": true, "achats_max": 0,
 }
 
 var values := DEFAULTS.duplicate()
@@ -69,6 +70,11 @@ func me() -> String:
 func family_code(code: String) -> String:
 	## Empreinte du code famille : le code lui-même n'est écrit nulle part.
 	return ("famille|%s|%s" % [code, me()]).sha256_text() if code != "" else ""
+
+
+func fit_glitter() -> void:
+	## Moins de petites formes autour des merveilles quand le téléphone peine. Compte pour celles qui s'allument ensuite.
+	Eclat.thin = clampf(float(q().fx) * 0.72, 0.4, 1.0) if values.effects else 0.4
 
 
 func get_v(key: String) -> Variant:
@@ -122,6 +128,7 @@ func apply_viewport(vp: Viewport) -> void:
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][c.msaa]
 	vp.mesh_lod_threshold = c.lod
 	vp.texture_mipmap_bias = c.biais
+	fit_glitter()
 	RenderingServer.global_shader_parameter_set("finesse", c.finesse)
 	RenderingServer.directional_shadow_atlas_set_size(c.shadow, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(c.filter)
