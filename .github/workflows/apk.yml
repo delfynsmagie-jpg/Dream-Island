@@ -122,10 +122,10 @@ jobs:
           timeout 120 godot --headless res://tests/fermeture.tscn -- en
           timeout 120 godot --headless res://tests/fermeture.tscn -- es
 
-      # une partie de la 0.3, de la 0.4, de la 0.8, de la 0.9.1, de la 0.12 et de la 0.16 : le niveau reste et rien ne se perd
+      # une partie de la 0.3, de la 0.4, de la 0.8, de la 0.9.1, de la 0.12, de la 0.16 et de la 0.21 : le niveau reste et rien ne se perd
       - name: Anciennes parties
         run: |
-          for v in 3 4 5 6 7 8; do
+          for v in 3 4 5 6 7 8 9; do
             XDG_DATA_HOME=/tmp/ancienne_$v timeout 300 godot --headless --fixed-fps 20 res://tests/reprise.tscn -- fichier=$PWD/tests/anciennes/v$v.json > /tmp/ancienne_$v.txt 2>&1 || true
             grep -E "REPRISE|ECHEC|SCRIPT ERROR" /tmp/ancienne_$v.txt || true
             grep -q "^REPRISE .*echecs=0" /tmp/ancienne_$v.txt
