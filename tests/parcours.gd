@@ -5,7 +5,7 @@ extends Node
 
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
-	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
+	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir", "galerie"]
@@ -14,7 +14,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
-	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "corps", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
@@ -480,8 +480,30 @@ func e_creation() -> void:
 	await press_text("Nouvelle partie")
 	await wait(func(): return main._creator != null and main.voile.is_open(), 25.0)
 	await pause(0.8)
-	await shot("creation_visage")
 	var c := main._creator
+	await shot("creation_corps")
+	c._name.text = "Mika"
+	c._refresh_ok()
+	await check("on choisit d'abord un homme ou une femme", c.corps() == "" and not c._ok.enabled and c._list.find_children("Corps_*", "Case", true, false).size() == 2)
+	var pick: Case = c._list.find_child("Corps_f", true, false)
+	await tap(pick.get_global_transform() * (pick.size * 0.5))
+	await pause(0.5)
+	await check("une femme : sa silhouette, ses habits", c.corps() == "f" and c._ok.enabled and main.player.avatar._skinned["body"].mesh == Avatar._cuts["f:body"])
+	await shot("creation_femme")
+	await pause(0.8)
+	await check("puis l'on passe au visage", Createur.TABS[c._tab][0] == "visage")
+	await press_icon("corps")
+	await pause(0.3)
+	pick = c._list.find_child("Corps_h", true, false)
+	await tap(pick.get_global_transform() * (pick.size * 0.5))
+	await pause(0.5)
+	await check("un homme : on peut changer d'avis", c.corps() == "h" and main.player.avatar._skinned["body"].mesh == Avatar._cuts["h:body"])
+	await shot("creation_homme")
+	await press_icon("visage")
+	await pause(0.3)
+	await shot("creation_visage")
+	c._name.text = ""
+	c._refresh_ok()
 	var skin0: int = c.look.skin
 	var cases := c._list.find_children("*", "Case", true, false)
 	await tap(cases[3].get_global_transform() * (cases[3].size * 0.5))
@@ -515,7 +537,8 @@ func e_creation() -> void:
 		Input.parse_input_event(e)
 		await get_tree().process_frame
 	await pause(0.2)
-	c.look = Avatar.default_look().merged({"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2}, true)
+	await check("le hasard s'habille pour un homme", Avatar.SLOTS.all(func(s: String) -> bool: return c.look[s].is_empty() or Avatar.fits(Db.wardrobe_item(c.look[s][0]), "h")))
+	c.look = Avatar.first_look("h").merged({"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2}, true)
 	main.player.avatar.apply_look(c.look)
 	await check("saisie du prenom", c._name.text == "Mika")
 	c._name.release_focus()
@@ -774,6 +797,62 @@ func e_dressing() -> void:
 	await press_text("Garder")
 	await wait(playing, 6.0)
 	await check("la tenue est enregistree", Jeu.state.look.hat.size() == 2 and Jeu.state.look.hat[0] == "couronne")
+
+
+func e_corps() -> void:
+	## Une partie d'avant : le jeu demande une fois si l'on est un homme ou une femme. Le dressing et les boutiques suivent.
+	await wait(playing, 8.0)
+	var was: Dictionary = Jeu.state.look.duplicate(true)
+	Jeu.state.look.merge({"corps": "", "top": ["robe", 0]}, true)
+	Jeu.state.outfits.append("robe_lune")
+	main._asked_body = false
+	NeufPanel.muted = false
+	await check("le jeu pose la question", await wait(func(): return main.panel is CorpsPanel, 4.0))
+	NeufPanel.muted = true
+	await pause(0.7)
+	await shot("corps_question")
+	await press_text("Un homme")
+	await wait(playing, 5.0)
+	await check("c'est retenu, et rien d'autre ne bouge", Jeu.corps() == "h" and Jeu.state.look.top[0] == "robe" and Jeu.state.look.hair == was.hair)
+	await pause(0.6)
+	await check("la question ne revient pas", main.panel == null)
+	for c: String in ["h", "f"]:
+		var l: Dictionary = Jeu.state.look.duplicate(true)
+		l["corps"] = c
+		Createur.dress_for(l, c)
+		Jeu.set_look(l)
+		main._open_panel(BoutiquePanel.new("couture"))
+		await pause(0.8)
+		await shot("corps_boutique_" + c)
+		var ids: Array = (main.panel as BoutiquePanel).entries("acheter").map(func(e: Dictionary) -> String: return String(e.id).trim_prefix("tenue:"))
+		await check("chez Boreal, tout est pour %s (%d articles)" % [c, ids.size()], ids.size() >= 12 and ids.all(func(i: String) -> bool: return Avatar.fits(Db.wardrobe_item(i), c)))
+		main.panel.close()
+		await wait(playing, 5.0)
+	main._enter_room_now("maison:salon")
+	await pause(0.6)
+	await use("habits")
+	await wait(func(): return main._creator != null, 5.0)
+	await pause(0.8)
+	await press_icon("corps")
+	await pause(0.4)
+	await shot("dressing_corps")
+	var k := main._creator
+	var pick: Case = k._list.find_child("Corps_h", true, false)
+	await tap(pick.get_global_transform() * (pick.size * 0.5))
+	await pause(0.6)
+	await press_icon("haut")
+	await pause(0.6)
+	await shot("dressing_homme")
+	await check("au dressing : ses habits, et la robe achetee n'est pas perdue", k._list.find_children("*", "Label", true, false).any(func(x: Label) -> bool: return x.text == "Aussi dans ton armoire"))
+	await press_icon("visage")
+	await pause(0.4)
+	k._scroll.scroll_vertical = 9999
+	await pause(0.4)
+	await shot("dressing_barbe")
+	await press_text("Garder")
+	await wait(playing, 6.0)
+	await check("le dressing garde le choix", Jeu.corps() == "h")
+	Jeu.set_look(was)
 
 
 func e_sommeil() -> void:
@@ -1708,7 +1787,7 @@ func e_direct() -> void:
 	Jeu.state = Jeu.new_state()
 	Jeu.state.started = true
 	Jeu.state.name = "Mika"
-	Jeu.state.look = Avatar.default_look().merged({"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2}, true)
+	Jeu.state.look = Avatar.default_look().merged({"corps": "h", "skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2}, true)
 	Jeu.state.quests["pierre"] = "finie"
 	Jeu.state.eclats = Jeu.threshold(9) + 5
 	Jeu.state.songes = 900
@@ -7365,6 +7444,22 @@ func _defi_robot(g: CourseMousse) -> Callable:
 		return [dir.limit_length(1.0), leap]
 
 
+func _in_the_way(g: CourseMousse) -> bool:
+	## Une arche, une boule, un nuage ou un drapeau se trouve-t-il entre la caméra et le personnage ?
+	var eye := main.cam.cam.global_position
+	var to := main.player.global_position + Vector3(0, 0.75, 0)
+	to = to.lerp(eye, 0.14)
+	for h: Array in g.lieu._hauts:
+		if not (h[0] as Node3D).visible:
+			continue
+		for m: MeshInstance3D in (h[0] as Node3D).find_children("*", "MeshInstance3D", true, false) + ([h[0]] if h[0] is MeshInstance3D else []):
+			var inv := m.global_transform.affine_inverse()
+			if m.name != "arche" and m.get_aabb().intersects_segment(inv * eye, inv * to) != null:
+				log_line("DEVANT %s a t=%.1f" % [m.name, g.t])
+				return true
+	return false
+
+
 func e_parcours() -> void:
 	## Les trois tracés du Grand Parcours : un robot y arrive, on tombe sans rien perdre, et la cloche paie.
 	await _to_town()
@@ -7384,8 +7479,15 @@ func e_parcours() -> void:
 			await shot("parcours_depart")
 		g.robot = _defi_robot(g)
 		var last := -1
+		var behind := 0
+		var seen := 0
+		main.hud.toast("Un petit mot pendant la partie")
+		main.news.push("Une annonce pendant la partie", null)
 		while is_instance_valid(g) and g.running and g.t < 240.0:
 			await pause(0.5)
+			if is_instance_valid(g):
+				seen += 1
+				behind += int(_in_the_way(g))
 			if is_instance_valid(g) and g.ground >= 0 and g.ground != last and g.ground % 4 == 1:
 				last = g.ground
 				await shot("parcours_%d_%02d" % [k, last])
@@ -7393,6 +7495,8 @@ func e_parcours() -> void:
 			await pause(0.6)
 			await check("arrive, on reste debout sur le dernier bloc", main.player.global_position.y > Interieur.ORIGIN.y + float(g.lieu.sol.blocs[g.lieu.trace.fin].p.y) - 0.1)
 			await shot("parcours_arrivee_%d" % k)
+		await check("rien ne passe devant les yeux (%d fois sur %d)" % [behind, seen], seen > 10 and behind <= 1)
+		await check("aucun message pendant la partie", main.hud._toasts.get_child_count() == 0 and not main.news.busy())
 		await check("le robot arrive au bout du parcours %d (%.0f s, %d chutes)" % [k, g.t if is_instance_valid(g) else -1.0, g.falls if is_instance_valid(g) else -1], not is_instance_valid(g) or g.finished)
 		await wait(func(): return main.panel is ConcertPanel, 8.0)
 		await pause(1.6)

@@ -359,8 +359,10 @@ func _wardrobe() -> void:
 	av.anim.pause()
 	var only := OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""
 	for it in Db.wardrobe["items"]:
-		if only != "" and not Array(only.split(",")).any(func(w: String) -> bool: return String(it.id).contains(w)):
+		# « genre » : seulement ce qui n'est que pour un homme ou que pour une femme
+		if only == "genre" and not it.has("pour") or only not in ["", "genre"] and not Array(only.split(",")).any(func(w: String) -> bool: return String(it.id).contains(w)):
 			continue
+		av.look["corps"] = it.get("pour", "")
 		if it.slot == "effet":
 			continue                     # voir _gallery
 		for c in bodies.get_children():
@@ -391,14 +393,14 @@ func _wardrobe() -> void:
 						l.rotation_degrees.y = 28.0
 				av._back.visible = false
 				continue
-			var mi: MeshInstance3D = bodies.get_node(NodePath(it.mesh))
+			var mi := av._garment(it.mesh)
 			mi.visible = true
 			mi.material_override = Avatar.cloth_material(it, 0)
 			if it.id == Motifs.TEE:
 				Motifs.wear(mi.material_override, {"motif": Db.motifs.modeles[0].d})
 			s = frames[it.slot][0]
 			y = frames[it.slot][1]
-			if it.id == "robe":
+			if it.mesh == "top_robe":
 				s = 0.52
 				y = 0.40
 			if it.mesh == "shoes_etoile":
@@ -411,7 +413,13 @@ func _wardrobe() -> void:
 				s = 0.66
 				y = 0.33
 			if it.slot == "bag":
-				dir = Vector3(0.55, 0.2, -1.0) if it.id == "sac_dos" else Vector3(0.8, 0.2, 1.0)
+				dir = Vector3(0.55, 0.2, -1.0) if it.mesh == "acc_sac_dos" and it.id not in ["sac_etoiles", "sac_coeurs"] else Vector3(0.8, 0.2, 1.0)
+			if it.mesh in ["acc_cravate", "acc_papillon"]:
+				s = 0.27 if it.mesh == "acc_cravate" else 0.15
+				y = 0.462 if it.mesh == "acc_cravate" else 0.562
+			if it.mesh == "top_veste":
+				s = 0.48
+				y = 0.415
 			if it.slot == "shoes":
 				dir = Vector3(0.65, 0.45, 1.0)
 		elif String(it.mesh).begins_with("pads_"):
@@ -444,7 +452,11 @@ func _wardrobe() -> void:
 
 
 func _faces(only := "") -> void:
-	## « cheveux » : seulement les coiffures.
+	## « cheveux » : seulement les coiffures. « corps » : le choix homme ou femme, et les barbes.
+	if only in ["", "corps"]:
+		await _bodies()
+		if only == "corps":
+			return
 	var base := Avatar.default_look()
 	base.merge({"hat": [], "top": ["tee", 0], "hair_color": 2, "skin": 2, "eye_color": 5}, true)
 	var av := Avatar.new()
@@ -497,6 +509,32 @@ func _faces(only := "") -> void:
 			await _shoot("res://assets/icons/tenue/%s_%s.png" % [key, Db.wardrobe[part[0]][i].id], part[1], Vector3(0, part[2], 0), Vector3(0, 0, 1.0), 128)
 
 
+func _bodies() -> void:
+	for c: String in Avatar.CORPS:
+		_clear()
+		var l := Avatar.first_look(c)
+		l.merge({"h": {"hat": [], "top": ["chemise", 1], "bottom": ["jean", 1], "shoes": ["baskets", 3], "hair_color": 1, "skin": 1, "eye_color": 5},
+			"f": {"hat": [], "top": ["robe", 0], "shoes": ["ballerines", 0], "hair_color": 3, "skin": 1, "eye_color": 3}}[c], true)
+		var av := Avatar.new()
+		av.look = l
+		root.add_child(av)
+		_still(av)
+		await _shoot("res://assets/icons/tenue/corps_%s.png" % c, 1.16, Vector3(0, 0.535, 0), Vector3(0.10 if c == "h" else -0.10, 0.06, 1.0), 320)
+	for i in Db.wardrobe.beards.size():
+		_clear()
+		var l := Avatar.first_look("h")
+		l.merge({"hat": [], "hair_color": 1, "skin": 1, "barbe": i, "top": [], "bottom": [], "shoes": []}, true)
+		var av := Avatar.new()
+		av.look = l
+		root.add_child(av)
+		for c in av.skeleton.get_children():
+			if c is MeshInstance3D:
+				c.visible = false
+		_still(av)
+		await _shoot("res://assets/icons/tenue/barbe_%s.png" % Db.wardrobe.beards[i].id, 0.34, Vector3(0, 0.735, 0), Vector3(0, 0, 1.0), 128)
+	_clear()
+
+
 func _still(av: Avatar) -> void:
 	av._blink_in = 99.0
 	av._animate_face(5.0)
@@ -541,9 +579,10 @@ func _gallery(only: String) -> void:
 	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 	cam.fov = 28.0
 	Eclat.thin = 1.0
-	for a: Dictionary in Galerie.all():
-		if only != "" and not String(a.id).contains(only):
+	for a: Dictionary in Galerie.all() + Galerie._men.filter(func(m: Dictionary) -> bool: return m.has("homme")):
+		if only != "" and not String(a.get("image", a.id)).contains(only):
 			continue
+		Jeu.state.look["corps"] = "h" if a.has("image") else ""
 		_clear()
 		vp.size = Vector2i(W, H) * 3
 		vp.transparent_bg = false
@@ -586,7 +625,7 @@ func _gallery(only: String) -> void:
 					var c := im.get_pixel(x, y)
 					c.a = clampf(0.5 - d, 0.0, 1.0)
 					im.set_pixel(x, y, c)
-		im.save_png(ProjectSettings.globalize_path("res://assets/icons/galerie/%s.png" % a.id))
+		im.save_png(ProjectSettings.globalize_path("res://assets/icons/galerie/%s.png" % a.get("image", a.id)))
 		n += 1
 		back.free()
 	# au dressing, un effet se montre par le milieu de la même image

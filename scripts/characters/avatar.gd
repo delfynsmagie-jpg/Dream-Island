@@ -7,6 +7,8 @@ const HEAD_SCENE := preload("res://assets/models/avatar_head.glb")
 const PLUS_SCENE := preload("res://assets/models/avatar_plus.glb")      ## chapeaux et ailes de la maison Boréal
 const HAIR_SCENE := preload("res://assets/models/coiffures.glb")     ## toutes les coupes, mèche par mèche
 const GALERIE_SCENE := preload("res://assets/models/avatar_galerie.glb")      ## ce qui vient de la Galerie des Merveilles
+const HOMME_SCENE := preload("res://assets/models/avatar_homme.glb")          ## chapeaux d'homme et barbes
+const COUPES := {"h": preload("res://assets/models/avatar_h.glb"), "f": preload("res://assets/models/avatar_f.glb")}      ## les mêmes habits, coupés pour un homme ou pour une femme
 const SH_SKIN := preload("res://shaders/skin.gdshader")
 const SH_FACE := preload("res://shaders/face_human.gdshader")
 const SH_HAIR := preload("res://shaders/hair.gdshader")
@@ -14,12 +16,15 @@ const SH_CLOTH := preload("res://shaders/cloth.gdshader")
 const SH_MAGIE := preload("res://shaders/cloth_magie.gdshader")
 const SLOTS := ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag", "effet"]      ## tout ce qui se choisit au dressing
 const HEADWEAR := ["hat", "glasses", "jewel"]
+const CORPS := ["h", "f"]            ## homme, femme : choisi au début du jeu. « » : pas encore demandé (partie d'avant la 0.23)
 
 static var _head_meshes := {}
+static var _cuts := {}               ## « h:top_tee » -> maillage
 
 var look := {}
 
 var _skinned := {}      # nom -> MeshInstance3D du squelette
+var _plain := {}        # nom -> maillage d'origine, ni homme ni femme
 var _on_head := {}      # emplacement -> MeshInstance3D
 var _skin_mat: ShaderMaterial
 var _no_shoes := false
@@ -28,11 +33,56 @@ var _eye := {}
 
 static func default_look() -> Dictionary:
 	return {
-		"name": "", "skin": 1, "eyes": 0, "eye_color": 5, "brows": 0, "mouth": 0, "cheeks": 0,
+		"name": "", "corps": "", "barbe": 0, "skin": 1, "eyes": 0, "eye_color": 5, "brows": 0, "mouth": 0, "cheeks": 0,
 		"hair": 0, "hair_color": 2,
 		"top": ["pyjama", 0], "bottom": ["jogging", 0], "shoes": ["chaussons", 0],
 		"hat": ["bonnet_nuit", 0], "glasses": [], "jewel": [], "neck": [], "bag": [], "effet": [],
 	}
+
+
+static func first_look(corps: String) -> Dictionary:
+	## L'allure proposée quand on choisit « Homme » ou « Femme » : la même nuit de rêve, chacun à sa façon.
+	var l := default_look()
+	l.merge(Db.wardrobe.depart[corps].duplicate(true), true)
+	l["corps"] = corps
+	return l
+
+
+static func fits(it: Dictionary, corps: String) -> bool:
+	## Ce vêtement est-il pour lui, ou pour elle ? Beaucoup vont aux deux, chacun dans sa coupe.
+	return corps == "" or not it.has("pour") or it.pour == corps
+
+
+static func _load_cuts() -> void:
+	if not _cuts.is_empty():
+		return
+	for c: String in COUPES:
+		var inst: Node = (COUPES[c] as PackedScene).instantiate()
+		for m: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+			_cuts["%s:%s" % [c, m.name]] = m.mesh
+		inst.free()
+
+
+func _garment(n: String) -> MeshInstance3D:
+	## L'habit de ce nom, dans la coupe de ce personnage. Ceux qui n'existent que pour l'un ou l'autre s'ajoutent au squelette à ce moment-là.
+	_load_cuts()
+	var cut: Mesh = _cuts.get("%s:%s" % [look.get("corps", ""), n])
+	if not _skinned.has(n):
+		if cut == null:
+			cut = _cuts.get("h:" + n, _cuts.get("f:" + n))
+		if cut == null:
+			return null
+		var add := MeshInstance3D.new()
+		add.name = n
+		add.layers = 1 | 4
+		add.skin = _skinned["body"].skin
+		skeleton.add_child(add)
+		add.skeleton = NodePath("..")
+		_skinned[n] = add
+		_plain[n] = cut
+	var mi: MeshInstance3D = _skinned[n]
+	mi.mesh = cut if cut else _plain[n]
+	return mi
 
 
 func _ready() -> void:
@@ -41,6 +91,7 @@ func _ready() -> void:
 		for c in skeleton.get_children():
 			if c is MeshInstance3D:
 				_skinned[String(c.name)] = c
+				_plain[String(c.name)] = c.mesh
 				c.visible = false
 				c.layers = 1 | 4
 		_load_head_meshes()
@@ -64,7 +115,7 @@ func _ready() -> void:
 static func _load_head_meshes() -> void:
 	if not _head_meshes.is_empty():
 		return
-	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE, GALERIE_SCENE]:
+	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE, GALERIE_SCENE, HOMME_SCENE]:
 		var inst := scene.instantiate()
 		for m in inst.find_children("*", "MeshInstance3D", true, false):
 			_head_meshes[String(m.name)] = m.mesh
@@ -79,8 +130,10 @@ func apply_look(l: Dictionary) -> void:
 	var skin := Color(w.skins[clampi(int(look.skin), 0, w.skins.size() - 1)])
 	_skin_mat.set_shader_parameter("skin_color", skin)
 	face_mat.set_shader_parameter("skin_color", skin)
+	_garment("body")
 	_apply_face(w, skin)
 	_apply_hair(w)
+	_apply_beard(w)
 	for slot in ["top", "bottom", "shoes", "neck", "bag"]:
 		_apply_skinned_slot(slot)
 	for slot in HEADWEAR:
@@ -171,6 +224,22 @@ func _apply_hair(w: Dictionary) -> void:
 			mi.set_surface_override_material(i, mat)
 
 
+func _apply_beard(w: Dictionary) -> void:
+	## Seulement pour un homme : la barbe se teint comme les cheveux, un peu plus foncée.
+	var id: String = w.beards[clampi(int(look.get("barbe", 0)), 0, w.beards.size() - 1)].id
+	var mi := _head_instance("barbe")
+	mi.visible = id != "sans" and look.get("corps", "") == "h"
+	if not mi.visible:
+		return
+	mi.mesh = _head_meshes["barbe_" + id]
+	var hc := Color(w.hair_colors[clampi(int(look.hair_color), 0, w.hair_colors.size() - 1)]).darkened(0.10)
+	var mat := ShaderMaterial.new()
+	mat.shader = SH_HAIR
+	mat.set_shader_parameter("hair_color", hc)
+	mat.set_shader_parameter("tip_color", hair_tip(hc))
+	mi.material_override = mat
+
+
 static func hair_tip(c: Color) -> Color:
 	## Pointes plus claires et légèrement plus chaudes que les racines.
 	var t := c.lightened(0.20)
@@ -233,6 +302,7 @@ func show_shoes(on: bool) -> void:
 	## Les rollers remplacent les chaussures le temps d'une balade.
 	_no_shoes = not on
 	_apply_skinned_slot("shoes")
+	_apply_skinned_slot("bottom")
 	_tuck_skin()
 
 
@@ -251,13 +321,15 @@ func _apply_skinned_slot(slot: String) -> void:
 	if not it.is_empty() and String(it.mesh).begins_with("dos_"):
 		_put_on_back(it, int(v[1]))
 		return
-	if it.is_empty() or not _skinned.has(it.mesh):
+	var mi := _garment(it.mesh) if not it.is_empty() else null
+	if mi == null:
 		return
-	var mi: MeshInstance3D = _skinned[it.mesh]
 	mi.visible = true
 	var m := cloth_material(it, int(v[1]))
 	if v[0] == Motifs.TEE:
 		Motifs.wear(m, look)
+	if slot == "bottom" and not _no_shoes and look.shoes.size() == 2 and Db.wardrobe_item(look.shoes[0]).mesh in ["shoes_bottes", "shoes_etoile"]:
+		m.set_shader_parameter("rentre", 0.150)          # dans les bottes, pas par-dessus
 	mi.material_override = m
 
 

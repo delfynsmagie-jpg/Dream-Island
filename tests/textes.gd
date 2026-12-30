@@ -160,6 +160,7 @@ func _windows() -> Dictionary:
 		"bouquets": func() -> Panneau: return BouquetsPanel.new(2),
 		"affiche": func() -> Panneau: return AffichePanel.new(main, ""),
 		"neuf": func() -> Panneau: return NeufPanel.new(),
+		"corps": func() -> Panneau: return CorpsPanel.new(),
 		"lettre_recre": func() -> Panneau:
 			Courrier.deliver(Affiche.LETTRES[0][1], Affiche.LETTRES[0][2], Courrier.fill(Affiche.LETTRES[0][3]))
 			return CourrierPanel.new(),

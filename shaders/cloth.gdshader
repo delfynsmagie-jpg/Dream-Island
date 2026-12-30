@@ -15,6 +15,14 @@ uniform float velvet = 0.30;
 uniform sampler2D dessin : filter_linear_mipmap, repeat_enable;
 uniform float dessin_on = 0.0;                         // 1 : un dessin du joueur sur la poitrine ; 2 : partout
 
+uniform float rentre = 0.0;                            // un pantalon porte avec des bottes : plus bas que cette hauteur, il s'amincit dedans
+
+void vertex() {
+	if (rentre > 0.0) {
+		VERTEX -= NORMAL * 0.014 * smoothstep(rentre + 0.012, rentre - 0.004, UV.y);
+	}
+}
+
 void fragment() {
 	float ao = COLOR.a;
 	vec3 base = color_a.rgb;

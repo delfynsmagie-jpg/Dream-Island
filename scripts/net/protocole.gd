@@ -168,6 +168,9 @@ static func look(v: Variant) -> Dictionary:
 	var w := Db.wardrobe
 	for k: Array in [["skin", "skins"], ["eyes", "eyes"], ["eye_color", "eye_colors"], ["brows", "brows"], ["mouth", "mouths"], ["cheeks", "cheeks"], ["hair", "hair"], ["hair_color", "hair_colors"]]:
 		out[k[0]] = num(d.get(k[0]), 0, w[k[1]].size() - 1, int(out[k[0]]))
+	var body := text(d.get("corps"), 1)
+	out["corps"] = body if body in Avatar.CORPS else ""
+	out["barbe"] = num(d.get("barbe"), 0, w.beards.size() - 1)
 	for slot: String in Avatar.SLOTS:
 		var a := list(d.get(slot), 2)
 		out[slot] = []

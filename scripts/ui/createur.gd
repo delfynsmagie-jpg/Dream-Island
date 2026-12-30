@@ -7,7 +7,7 @@ signal cancelled
 signal turned(dx: float)
 signal look_edited(look: Dictionary, slot: String)
 
-const TABS := [["visage", "Visage"], ["cheveux", "Cheveux"], ["haut", "Hauts"], ["bas", "Bas"], ["chaussures", "Chaussures"], ["chapeau", "Chapeaux"], ["lunettes", "Accessoires"], ["cintre", "Mes tenues"]]
+const TABS := [["corps", "Homme ou femme"], ["visage", "Visage"], ["cheveux", "Cheveux"], ["haut", "Hauts"], ["bas", "Bas"], ["chaussures", "Chaussures"], ["chapeau", "Chapeaux"], ["lunettes", "Accessoires"], ["cintre", "Mes tenues"]]
 const PRIX_COUPE := 150
 const NAMES := ["Lou", "Noa", "Sasha", "Charlie", "Alix", "Camille", "Eden", "Mika", "Robin", "Sacha", "Andréa", "Maé"]
 
@@ -93,7 +93,7 @@ func _ready() -> void:
 	add_child(_back)
 	resized.connect(_layout)
 	_layout()
-	_select(1 if salon else (0 if creation else 2))
+	_select(2 if salon else (0 if creation else 3))
 	_refresh_ok()
 
 
@@ -132,7 +132,74 @@ func _layout() -> void:
 
 func _refresh_ok() -> void:
 	if creation:
-		_ok.enabled = _name.text.strip_edges() != ""
+		_ok.enabled = _name.text.strip_edges() != "" and corps() != ""
+
+
+func corps() -> String:
+	return String(look.get("corps", ""))
+
+
+func _fits(it: Dictionary) -> bool:
+	return Avatar.fits(it, corps())
+
+
+func _bodies() -> void:
+	## Le premier choix : un homme ou une femme. Tout le reste suit, le dressing comme les boutiques.
+	_head("Ton personnage est…")
+	var f := _flow()
+	f.add_theme_constant_override("h_separation", 22)
+	for c: String in Avatar.CORPS:
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		var card := Case.new(Vector2(284, 284))
+		card.name = "Corps_" + c
+		card.tex = load("res://assets/icons/tenue/corps_%s.png" % c)
+		card.selected = corps() == c
+		card.set_meta("i", c)
+		card.pressed.connect(_become.bind(c))
+		v.add_child(card)
+		var t := Style.title({"h": "Homme", "f": "Femme"}[c], 34)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(t)
+		f.add_child(v)
+	var l := Style.label("Au dressing et dans les boutiques, tu verras les vêtements faits pour ton personnage. Tu pourras changer ici quand tu veux." if creation
+		else "Le dressing et les boutiques suivent ce choix. Tout ce que tu as reste à toi.", 21, Style.NUIT_DOUX)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(l)
+
+
+func _become(c: String) -> void:
+	var was := corps()
+	if was == c:
+		return
+	if creation:
+		# une allure toute prête, que l'on change ensuite ; ce que l'on avait déjà choisi reste
+		var before := Avatar.first_look(was) if was != "" else Avatar.default_look()
+		var l := Avatar.first_look(c)
+		for k: String in ["skin", "eyes", "eye_color", "brows", "mouth", "cheeks", "hair", "hair_color"]:
+			if int(look[k]) != int(before[k]):
+				l[k] = look[k]
+		look.merge(l, true)
+	else:
+		look["corps"] = c
+		dress_for(look, c)
+	_refresh_ok()
+	_fill()
+	Son.play("ui_valider", -6.0)
+	look_edited.emit(look, "all")
+	if creation and was == "":
+		await get_tree().create_timer(0.9).timeout
+		if is_inside_tree() and _want and _tab == 0:
+			_select(1)
+
+
+static func dress_for(l: Dictionary, c: String) -> void:
+	## Ce qui n'est pas pour lui, ou pas pour elle, laisse la place à un vêtement tout simple. Rien n'est perdu.
+	for slot: String in Avatar.SLOTS:
+		var v: Array = l.get(slot, [])
+		if v.size() == 2 and not Avatar.fits(Db.wardrobe_item(v[0]), c):
+			l[slot] = {"top": ["tee", 1], "bottom": ["jean", 0], "shoes": ["baskets", 0]}.get(slot, [])
 
 
 func _select(i: int) -> void:
@@ -154,6 +221,8 @@ func _fill() -> void:
 		c.queue_free()
 	var w: Dictionary = Db.wardrobe
 	match TABS[_tab][0]:
+		"corps":
+			_bodies()
 		"visage":
 			_swatches("Peau", w.skins, "skin")
 			_images("Yeux", "eyes", w.eyes, "eyes")
@@ -161,6 +230,9 @@ func _fill() -> void:
 			_images("Sourcils", "brows", w.brows, "brows")
 			_images("Bouche", "mouth", w.mouths, "mouth")
 			_images("Joues", "cheeks", w.cheeks, "cheeks")
+			if corps() == "h":
+				look.get_or_add("barbe", 0)
+				_images("Barbe", "barbe", w.beards, "barbe")
 		"cheveux":
 			var fixed := int(w.hair_colors_maison)
 			if salon:
@@ -253,15 +325,25 @@ func _items(t: String, slot: String, optional: bool) -> void:
 			_fill_keep()
 			look_edited.emit(look, slot))
 		f.add_child(none)
-	for it in Db.wardrobe_slot(slot):
+	# d'abord ce qui est fait pour ce personnage, puis ce qu'il a déjà d'autre : on ne perd rien en changeant
+	var other: HFlowContainer
+	for it in Db.wardrobe_slot(slot).filter(_fits) + Db.wardrobe_slot(slot).filter(func(x: Dictionary) -> bool: return not _fits(x)):
 		var own: bool = Jeu.owns(it) and not (creation and it.has("verrou"))
 		if not own and (creation or it.has("prix") or it.has("galerie")):
 			continue                      # la collection de Boréal se découvre dans sa boutique
+		var worn: bool = cur.size() == 2 and cur[0] == it.id
+		if not _fits(it):
+			if not worn and (creation or not it.has("verrou")):
+				continue
+			if other == null:
+				_list.add_child(Style.label("Aussi dans ton armoire", 22, Style.NUIT_DOUX, Style.F_FORT))
+				other = _flow()
+				f = other
 		var c := Case.new(Vector2(112, 112))
 		c.tex = load("res://assets/icons/tenue/%s.png" % it.id)
 		c.locked = not own
 		c.cap = "" if own else "?"
-		c.selected = cur.size() == 2 and cur[0] == it.id
+		c.selected = worn
 		c.pressed.connect(func() -> void:
 			look[slot] = [it.id, 0]
 			if it.id == Motifs.TEE and Motifs.clean(look.get("motif")) == "":
@@ -288,7 +370,7 @@ func _items(t: String, slot: String, optional: bool) -> void:
 				_mark(g, i)
 				look_edited.emit(look, slot))
 			g.add_child(c)
-	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x) and not x.has("galerie"))
+	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x) and not x.has("galerie") and _fits(x))
 	var sold := locked.filter(func(x): return x.has("prix")).size()
 	var hints := locked.filter(func(x): return not x.has("prix")).map(func(x): return "%s (%s)" % [x.name, x.verrou])
 	if sold > 0:
@@ -359,9 +441,14 @@ func _random() -> void:
 		_fill_keep()
 		look_edited.emit(look, "all")
 		return
+	if creation and corps() == "":
+		look.merge(Avatar.first_look(Avatar.CORPS[_rng.randi_range(0, 1)]), true)
 	if creation:
 		for k in [["skin", w.skins], ["eyes", w.eyes], ["eye_color", w.eye_colors], ["brows", w.brows], ["mouth", w.mouths], ["cheeks", w.cheeks], ["hair", w.hair.filter(func(h: Dictionary) -> bool: return not h.has("salon"))], ["hair_color", w.hair_colors.slice(0, int(w.hair_colors_maison))]]:
 			look[k[0]] = _rng.randi_range(0, k[1].size() - 1)
+		var cuts: Array = range(w.hair.size()).filter(func(i: int) -> bool: return not w.hair[i].has("salon") and _fits(w.hair[i]))
+		look.hair = cuts[_rng.randi_range(0, cuts.size() - 1)]
+		look["barbe"] = _rng.randi_range(1, w.beards.size() - 1) if corps() == "h" and _rng.randf() < 0.35 else 0
 		if _name.text.strip_edges() == "":
 			_name.text = NAMES[_rng.randi_range(0, NAMES.size() - 1)]
 			_refresh_ok()
@@ -370,7 +457,7 @@ func _random() -> void:
 		if optional and _rng.randf() < (0.35 if slot == "hat" else 0.72):
 			look[slot] = []
 			continue
-		var list := Db.wardrobe_slot(slot).filter(func(x): return Jeu.owns(x) and not (creation and x.has("verrou")))
+		var list := Db.wardrobe_slot(slot).filter(func(x): return Jeu.owns(x) and not (creation and x.has("verrou")) and _fits(x))
 		if list.is_empty():      # aucun effet à soi : la case reste vide
 			look[slot] = []
 			continue

@@ -173,7 +173,16 @@
    "desc": "On y range ce que l'on aime. Il est donc toujours trop petit.",
    "tenue": [
     "g_sac"
-   ]
+   ],
+   "homme": {
+    "nom": "Sac d'aventurier",
+    "desc": "On y range tout ce qui pourrait servir. Il est donc toujours trop petit.",
+    "genre": "Dans le dos",
+    "tenue": [
+     "g_sac_aventure"
+    ],
+    "image": "sac_h"
+   }
   },
   {
    "id": "sweat",
@@ -233,7 +242,16 @@
    "desc": "Vingt-cinq pétales, cousus un par un. Il en tombe, mais il n'en manque jamais.",
    "tenue": [
     "g_robe_petales"
-   ]
+   ],
+   "homme": {
+    "nom": "Veste en pétales",
+    "desc": "Vingt-cinq pétales, cousus un par un sur les revers. Il en tombe, mais il n'en manque jamais.",
+    "genre": "Haut",
+    "tenue": [
+     "g_veste_petales"
+    ],
+    "image": "robe_petales_h"
+   }
   },
   {
    "id": "chapeau_bocal",

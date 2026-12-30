@@ -19,6 +19,8 @@ static var prices := {}              ## article -> prix écrit par Google, dans 
 static var _data := {}
 static var _by := {}
 static var _wear := {}               ## vêtement -> article qui le contient
+static var _men: Array = []          ## le même catalogue, vu par un homme
+static var _by_men := {}
 static var _mine := {}
 static var _open := false
 static var _got := {"articles": {}, "packs": []}      ## ce que dit le reçu, une fois sa signature vérifiée
@@ -31,18 +33,27 @@ static func data() -> Dictionary:
 		_data = Db.read_json("res://data/galerie.json")
 		for a: Dictionary in _data.articles:
 			_by[a.id] = a
-			for w: String in a.get("tenue", []):
+			for w: String in a.get("tenue", []) + a.get("homme", {}).get("tenue", []):
 				_wear[w] = a.id
+			var m: Dictionary = a.merged(a.homme, true) if a.has("homme") else a
+			_men.append(m)
+			_by_men[a.id] = m
 	return _data
 
 
 static func all() -> Array:
-	return data().articles
+	## Tout le catalogue. Deux articles ont une version pour homme : un seul achat donne les deux.
+	return data().articles if Jeu.corps() != "h" else _men_ready()
+
+
+static func _men_ready() -> Array:
+	data()
+	return _men
 
 
 static func fiche(id: String) -> Dictionary:
 	data()
-	return _by.get(id, {})
+	return (_by if Jeu.corps() != "h" else _by_men).get(id, {})
 
 
 static func shelf(rayon: String, rarity := "") -> Array:

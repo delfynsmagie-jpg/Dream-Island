@@ -48,7 +48,7 @@ static func prepare() -> void:
 	s.started = true
 	s.created = Time.get_datetime_string_from_system()
 	s.name = "Alix"
-	s.look = Avatar.default_look().merged({"skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3, "top": ["robe", 0], "hat": ["couronne", 0], "shoes": ["bottes", 0]}, true)
+	s.look = Avatar.default_look().merged({"corps": "f", "skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3, "top": ["robe", 0], "hat": ["couronne", 0], "shoes": ["bottes", 0]}, true)
 	s.world = Db.read_json("res://data/vitrine.json")
 	Jeu._whole_numbers(s.world)
 	Jeu._fill(s.world, Monde.vide(1))

@@ -891,6 +891,79 @@ func t_camera_toits() -> void:
 		await get_tree().process_frame
 
 
+func t_homme_femme() -> void:
+	## Chaque vêtement est pour un homme, pour une femme ou pour les deux ; chacun a sa coupe, ses boutiques, et autant de choix.
+	var was: Dictionary = Jeu.state.look.duplicate(true)
+	Avatar._load_cuts()
+	Avatar._load_head_meshes()
+	var n := {"h": 0, "f": 0}
+	for it: Dictionary in Db.wardrobe["items"]:
+		var who := String(it.get("pour", ""))
+		check("%s : pour un homme, une femme ou les deux" % it.id, who in ["", "h", "f"])
+		check("%s : son image" % it.id, ResourceLoader.exists("res://assets/icons/tenue/%s.png" % it.id))
+		if who != "":
+			n[who] += 1
+		if String(it.mesh) == "":
+			continue
+		for c: String in Avatar.CORPS:
+			if Avatar.fits(it, c):
+				check("%s : coupe %s" % [it.id, c], Avatar._cuts.has("%s:%s" % [c, it.mesh]) or Avatar._head_meshes.has(it.mesh))
+	check("autant de choix (%d hommes, %d femmes)" % [n.h, n.f], absi(n.h - n.f) <= 8 and n.h > 40)
+	check("les robes et les jupes sont pour les femmes", Db.wardrobe["items"].all(func(w: Dictionary) -> bool: return w.mesh not in ["top_robe", "bottom_jupe", "shoes_ballerines"] or w.get("pour", "") == "f"))
+	check("les costumes et les souliers sont pour les hommes", Db.wardrobe["items"].all(func(w: Dictionary) -> bool: return w.mesh not in ["top_chic", "top_veste", "shoes_souliers", "hat_haut_de_forme"] or w.get("pour", "") == "h"))
+	var points := {}
+	for c: String in Avatar.CORPS:
+		var l := Avatar.first_look(c)
+		check("%s : l'allure du debut lui va" % c, l.corps == c and Avatar.SLOTS.all(func(s: String) -> bool: return l[s].is_empty() or Avatar.fits(Db.wardrobe_item(l[s][0]), c)))
+		Jeu.state.look = l
+		for q: Array in [["top", 6], ["bottom", 4], ["shoes", 4], ["hat", 4]]:
+			var free: int = Db.wardrobe_slot(q[0]).filter(func(w: Dictionary) -> bool: return not w.has("verrou") and Jeu.suits(w)).size()
+			check("%s : de quoi s'habiller des le debut, %s (%d)" % [c, q[0], free], free >= int(q[1]))
+		for shop: String in ["couture", "paillette", "etoffes", "cargo"]:
+			var seen := {}
+			for d in 60:
+				var goods: Array = Commerce.stock(shop, d, 20, "ete", 7).filter(func(g: Dictionary) -> bool: return String(g.id).begins_with("tenue:"))
+				for g: Dictionary in goods:
+					var w := Db.wardrobe_item(String(g.id).trim_prefix("tenue:"))
+					seen[w.id] = true
+					check("%s, %s, jour %d : %s lui va" % [c, shop, d, w.id], Avatar.fits(w, c))
+				check("%s, %s, jour %d : la vitrine est pleine (%d)" % [c, shop, d, goods.size()], goods.size() >= int({"couture": 14, "paillette": 12, "etoffes": 6, "cargo": 5}[shop]))
+			if shop != "cargo":
+				check("%s, %s : en deux mois, on voit au moins %d pieces" % [c, shop, seen.size()], seen.size() >= int({"couture": 80, "paillette": 30, "etoffes": 14}[shop]))
+		points[c] = Rollers.goods().filter(func(g: Array) -> bool: return String(g[0]).begins_with("tenue:")).size()
+		check("%s : la Galerie montre ce qui lui va" % c, Galerie.shelf("vetements").all(func(a: Dictionary) -> bool: return a.tenue.all(func(w: String) -> bool: return Avatar.fits(Db.wardrobe_item(w), c) or w == "g_canotier")))
+		var all_ := Progres.members("tenues") if Db.collections.has("tenues") else []
+		check("%s : sa collection se termine" % c, all_.all(func(i: String) -> bool: return Jeu.suits(Db.wardrobe_item(i.trim_prefix("tenue:")))))
+	check("autant d'habits a gagner en rollers", points.h == points.f)
+	# un seul achat donne les deux versions
+	Jeu.state.look = Avatar.first_look("h")
+	check("la robe en petales devient une veste", Galerie.fiche("robe_petales").nom == "Veste en pétales" and Galerie.fiche("robe_petales").cents == 250 and Galerie.of_look("g_veste_petales") == "robe_petales" and Galerie.of_look("g_robe_petales") == "robe_petales")
+	check("son image", ResourceLoader.exists("res://assets/icons/galerie/%s.png" % Galerie.fiche("robe_petales").image) and ResourceLoader.exists("res://assets/icons/galerie/%s.png" % Galerie.fiche("sac").image))
+	# changer d'avis : rien ne reste qui n'irait pas
+	var m := Avatar.first_look("f").merged({"top": ["robe", 0], "shoes": ["ballerines", 1], "hat": ["noeud", 0], "neck": ["echarpe", 0]}, true)
+	Createur.dress_for(m, "h")
+	check("un homme ne garde ni robe ni ballerines", m.top[0] == "tee" and m.shoes[0] == "baskets" and m.hat.is_empty() and m.neck[0] == "echarpe")
+	# entre joueurs
+	var sent := Avatar.first_look("h").merged({"barbe": 3}, true)
+	check("la silhouette et la barbe voyagent", Protocole.look(sent).corps == "h" and Protocole.look(sent).barbe == 3)
+	check("et rien d'autre ne passe", Protocole.look({"corps": "zz", "barbe": 99}).corps == "" and Protocole.look({"corps": "zz", "barbe": 99}).barbe < Db.wardrobe.beards.size())
+	# une vieille tenue, sans ces deux mots, se porte toujours
+	var old := Avatar.default_look()
+	old.erase("corps")
+	old.erase("barbe")
+	var a := Avatar.new()
+	a.look = old
+	add_child(a)
+	check("une tenue d'avant se porte encore", a._skinned["top_pyjama"].visible and a._skinned["top_pyjama"].mesh == a._plain["top_pyjama"])
+	for c: String in Avatar.CORPS:
+		var l := Avatar.first_look(c)
+		l["barbe"] = 4
+		a.apply_look(l)
+		check("%s : sa coupe, et la barbe seulement pour un homme" % c, a._skinned["body"].mesh == Avatar._cuts[c + ":body"] and a._skinned["top_pyjama"].mesh == Avatar._cuts[c + ":top_pyjama"] and a._on_head.barbe.visible == (c == "h"))
+	a.queue_free()
+	Jeu.state.look = was
+
+
 func t_camera_salles() -> void:
 	## Dans un bâtiment, grand ou petit, on regarde à gauche, en face et à droite, jamais derrière soi ; la caméra reste entre les murs et le
 	## personnage dans l'image, sur un téléphone comme sur une tablette. Tout nouveau lieu est un bâtiment, sauf s'il dit être en plein air.

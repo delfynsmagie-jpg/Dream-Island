@@ -6,7 +6,9 @@ extends RefCounted
 static func outfit(article: String, on := {}) -> Dictionary:
 	## Une allure qui porte cet article, par-dessus « on » (notre propre allure pour l'essayer sur soi).
 	var l := Avatar.default_look()
-	l.merge({"hat": [], "top": ["tee", 1], "bottom": ["jean", 0], "shoes": ["baskets", 0]}, true)
+	l.merge({"hat": [], "top": ["tee", 1], "bottom": ["jean", 0], "shoes": ["baskets", 0], "corps": Jeu.corps()}, true)
+	if Jeu.corps() != "":
+		l["hair"] = Db.wardrobe.depart[Jeu.corps()].hair
 	l.merge(on.duplicate(true), true)
 	for id: String in Galerie.fiche(article).get("tenue", []):
 		var it := Db.wardrobe_item(id)

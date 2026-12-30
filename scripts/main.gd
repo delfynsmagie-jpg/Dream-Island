@@ -1078,6 +1078,8 @@ func _process(delta: float) -> void:
 		player.stick = drive.call() if drive.is_valid() else Vector2.ZERO
 		return
 	Jeu.state.stats.play_seconds += delta
+	if not _asked_body and Jeu.corps() == "" and not NeufPanel.muted and panel == null and not _busy and not player.locked and not box.is_open() and not hud.quiet:
+		_ask_body()
 	if chantier.active:
 		player.stick = Vector2.ZERO
 		return
@@ -1094,6 +1096,23 @@ func _process(delta: float) -> void:
 	if _save_t > SAVE_EVERY:
 		_save_t = 0.0
 		save()
+
+
+var _asked_body := false
+
+
+func _ask_body() -> void:
+	## Une partie commencée avant la 0.23 : le jeu demande une fois si son personnage est un homme ou une femme.
+	_asked_body = true
+	var p := CorpsPanel.new()
+	p.chosen.connect(func(c: String) -> void:
+		var l: Dictionary = Jeu.state.look.duplicate(true)
+		l["corps"] = c
+		Jeu.set_look(l)
+		player.avatar.play_action("happy")
+		player.avatar.set_expression("content", 2.5)
+		save())
+	_open_panel(p)
 
 
 func at_play() -> bool:

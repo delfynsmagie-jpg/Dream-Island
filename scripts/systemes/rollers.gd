@@ -29,7 +29,7 @@ static func double_now() -> bool:
 
 
 static func goods() -> Array:
-	var l: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("points")).map(func(w: Dictionary) -> Array: return ["tenue:" + String(w.id), int(w.points)])
+	var l: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("points") and Jeu.suits(w)).map(func(w: Dictionary) -> Array: return ["tenue:" + String(w.id), int(w.points)])
 	for c: Array in COUPES:
 		if Db.items.has(c[0]):
 			l.append(c)

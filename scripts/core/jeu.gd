@@ -943,6 +943,16 @@ func set_quest(q: String, step: String) -> void:
 	flag_changed.emit("quest:" + q)
 
 
+func corps() -> String:
+	## « h » : un homme, « f » : une femme, « » : pas encore choisi (partie d'avant la 0.23).
+	return String(state.get("look", {}).get("corps", ""))
+
+
+func suits(item: Dictionary) -> bool:
+	## Ce vêtement est-il fait pour notre personnage ? Les boutiques ne montrent que ceux-là.
+	return Avatar.fits(item, corps())
+
+
 func owns(item: Dictionary) -> bool:
 	## Vêtement disponible : libre, gagné, ou débloqué par l'amitié.
 	if item.has("galerie"):

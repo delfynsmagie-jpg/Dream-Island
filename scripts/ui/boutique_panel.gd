@@ -13,7 +13,7 @@ func _init(s := "boutique") -> void:
 	side_w = 390.0
 	tabs = [["acheter", "Acheter", "boutique"], ["vendre", "Vendre", "vendre"]]
 	if s in Commerce.DRAPERS:
-		tabs = [["acheter", "Acheter", "cintre"], ["vendre", "Revendre", "vendre"]]
+		tabs = [["acheter", {"h": "Pour homme", "f": "Pour femme"}.get(Jeu.corps(), "Acheter"), "cintre"], ["vendre", "Revendre", "vendre"]]
 	elif s == "jardinerie":
 		tabs = [["acheter", "Graines et plants", "graine"], ["parcelles", "Parcelles", "champ"], ["animaux", "Animaux", "patte"], ["vendre", "Vendre", "vendre"]]
 	elif s == "cargo":

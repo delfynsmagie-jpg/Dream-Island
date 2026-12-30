@@ -220,7 +220,7 @@ static func group(n: int) -> String:
 
 
 static func picture(id: String) -> Texture2D:
-	var p := "res://assets/icons/galerie/%s.png" % id
+	var p := "res://assets/icons/galerie/%s.png" % Galerie.fiche(id).get("image", id)
 	return load(p) if ResourceLoader.exists(p) else Style.icon("eclat")
 
 
