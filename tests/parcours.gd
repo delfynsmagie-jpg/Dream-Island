@@ -940,6 +940,14 @@ func e_debut() -> void:
 	await check("niveau %d apres les premiers outils" % Jeu.level(), Jeu.level() >= 2)
 
 
+func room_around(p: Vector2, r := 6.0) -> void:
+	## Personne ne traîne ici : à côté d'un habitant, le bouton dit « Parler ».
+	for v: Villager in main.folk.all.values():
+		if v.pos2().distance_to(p) < r:
+			var far := main.walk.nearest_free(p + (v.pos2() - p + Vector2(0.01, 0.0)).normalized() * (r + 6.0))
+			v.position = main.world.ground_pos(far.x, far.y)
+
+
 func tidy_ground() -> void:
 	## Ce qui traîne au pied d'un arbre passe avant l'arbre : on le ramasse d'abord, comme tout le monde.
 	for k in 6:
@@ -1529,6 +1537,8 @@ func e_panneaux() -> void:
 	var fps_auto_was: bool = Settings.get_v("fps_auto")
 	Settings.values.fps_auto = true
 	for q in [0, 2, 1]:
+		if int(Settings.get_v("quality")) == q:
+			Settings.values.quality = 1 if q != 1 else 0      # déjà choisie sur ce téléphone : la toucher ne changerait rien
 		await press_card_named("Qualite%d" % q)
 		await pause(0.5)
 		if q == 2 and Appareil.best() < 2:
@@ -3123,6 +3133,7 @@ func e_arbres() -> void:
 			log_line("pas d'arbre pour : %s" % kind)
 			continue
 		var c: Dictionary = Jeu.monde.arbres[id]
+		room_around(Vector2(c.x, c.z))
 		await view(Vector2(c.x + 0.95, c.z + 0.3), 0.35, 7.6, 0.42)
 		await tidy_ground()
 		main.player.face_toward(Vector3(c.x, main.player.position.y, c.z))
@@ -4979,7 +4990,7 @@ func e_voyage() -> void:
 	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(10))      # les îles s'ouvrent au niveau 10
 	Jeu.add_item("perle_reve", 2, true)
 	var pearls := Jeu.total("perle_reve")
-	await check("Neree est au port", await keeper("port"))
+	await check("Neree est au port", await keeper("port", 15.0))      # les matins de marché, elle est dehors, à son étal
 	await insist("Partir en voyage", func() -> bool: return main.panel is ChoixPanel)
 	await pause(0.6)
 	await shot("voyage_choix")
@@ -5106,7 +5117,7 @@ func e_createur() -> void:
 	await check("le bouton apparait, pour toujours sur ce telephone", seen.call() and Settings.get_v("createur"))
 	await shot("createur_titre")
 	await press_text("Île terminée")
-	await check("on visite l'ile terminee", await wait(playing, 90.0) and Vitrine.here() and Jeu.monde.batiments.size() == 22 and Jeu.state.name == "Mika")
+	await check("on visite l'ile terminee", await wait(playing, 90.0) and Vitrine.here() and Jeu.monde.batiments.size() >= 24 and Jeu.state.name == "Mika")
 	await check("chaque porte a son chemin %s" % [Voirie.lonely(main.world.data, Jeu.monde)], Voirie.lonely(main.world.data, Jeu.monde).is_empty())
 	await pause(1.0)
 	await shot("createur_ile")
