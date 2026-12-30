@@ -820,6 +820,27 @@ func t_camera_toits() -> void:
 		check("%s : jamais dans un batiment (%d sur %d)" % [place, inside, tries], inside <= tries / 50)      # collé à la façade d'un grand immeuble, elle frôle un balcon
 		check("%s : jamais le nez dessus (%d sur %d)" % [place, wall, tries], wall <= tries / 25)
 		if place == "village":
+			# un toit posé juste à côté du regard ne remplit pas tout un coin de l'image (vu au sud de la place : un tiers de l'écran)
+			who.position = Vector3(-7, walk.height(-7, 4), 4)
+			rig.yaw = 0.0
+			rig.pitch = 0.42
+			rig.dist = CameraRig.WALK
+			rig.snap()
+			var share_ := _roof_share(rig, solids)
+			check("au sud de la place, l'image est degagee (%.0f %%)" % (share_ * 100.0), share_ < 0.12)
+			var full := 0
+			for k in 300:
+				var p := Vector2.INF
+				while p == Vector2.INF or walk.data.height(p.x, p.y) < 0.1 or walk.blocked(p, 0.2):
+					var r: Dictionary = solids[rng.randi_range(0, solids.size() - 1)]
+					p = Vector2(r.at.x, r.at.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.4, 11.0)
+				who.position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+				rig.yaw = rng.randf() * TAU
+				rig.pitch = 0.42
+				rig.snap()
+				if _roof_share(rig, solids) > 0.25:
+					full += 1
+			check("au village, un toit ne couvre presque jamais le quart de l'image (%d sur 300)" % full, full <= 30)
 			# les derniers bâtis ont leur volume eux aussi, même l'aéroport, dont le hall est au bout de son quai
 			walk.build_grid()
 			var o := bat.suggest_sea("aeroport", Vector2(30, 40))
@@ -889,6 +910,21 @@ func t_camera_toits() -> void:
 		W.root.queue_free()
 		Jeu.visite = {}
 		await get_tree().process_frame
+
+
+func _roof_share(rig: CameraRig, solids: Array) -> float:
+	## Part de l'image prise par des bâtiments à moins de quatre mètres de la caméra.
+	var t := rig.cam.global_transform
+	var h := tan(deg_to_rad(rig.cam.fov * 0.5))
+	var w := h * rig._aspect()
+	var close := solids.filter(func(r: Dictionary) -> bool: return Vector2(r.masse.at.x - t.origin.x, r.masse.at.z - t.origin.z).length() < float(r.masse.large) + 5.0)
+	var hit := 0
+	for i in 13:
+		for j in 8:
+			var d := (t.basis * Vector3((i - 6) / 6.0 * w, (j - 3.5) / 3.5 * h, -1.0)).normalized()
+			if close.any(func(r: Dictionary) -> bool: return range(1, 14).any(func(k: int) -> bool: return Batiments.holds(r.masse, t.origin + d * (k * 0.3)))):
+				hit += 1
+	return hit / 104.0
 
 
 func t_homme_femme() -> void:
