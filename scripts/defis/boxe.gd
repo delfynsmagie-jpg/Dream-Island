@@ -219,7 +219,10 @@ func _turn(delta: float) -> void:
 	pad.keys.boum.on = float(me.jauge) >= 1.0 and not me.down
 	pad.keys.coup.on = not me.down
 	pad.keys.saut.on = not me.down
-	main.player.avatar.visible = float(me.safe) <= 0.0 or me.down or fmod(float(me.safe), 0.18) < 0.12
+	# touché, on clignote un court instant, gants compris. Pas au coup de gong : tout le monde est à l'abri, et l'on doit se voir
+	main.player.avatar.visible = float(me.safe) <= 0.0 or me.down or clock > LONG - 0.9 or fmod(float(me.safe), 0.18) < 0.12
+	if is_instance_valid(me.gants):
+		me.gants.visible = main.player.avatar.visible
 	if phase == "pause":
 		_wait -= delta
 		if boss and _wait <= 0.0:
