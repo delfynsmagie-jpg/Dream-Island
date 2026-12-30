@@ -4495,7 +4495,12 @@ func ask_keeper(choice: String) -> bool:
 
 func leave_shop() -> void:
 	await wait(playing, 8.0)
+	var b := main.room.lieu.get_slice(":", 0) if main.room else ""
 	main._leave_room_now()
+	# comme en sortant par la porte : on se retrouve devant
+	var at := main.batiments.threshold(b) if b != "" else Vector2.INF
+	if at != Vector2.INF:
+		main.player.teleport(at, main.batiments.facing_of(b))
 	await pause(0.3)
 
 
@@ -7527,8 +7532,10 @@ func e_cargo() -> void:
 	await check("la cale est ouverte", await wait(func(): return main.panel is BoutiquePanel, 6.0))
 	await pause(0.5)
 	await shot("cargo_vente")
-	var cheap := Commerce.today("cargo").filter(func(s: Dictionary) -> bool: return s.has("promo"))
-	await check("tout est moins cher qu'en ville", cheap.size() == Commerce.today("cargo").size() and cheap.all(func(s: Dictionary) -> bool: return int(s.prix) <= int(s.promo) * 0.61 + 1))
+	# un plat baisse moins (il se revend bien), et pas du tout le jour où Grisou en cherche
+	var dish := func(s: Dictionary) -> bool: return Db.items.get(s.id, {}).get("type", "") == "plat"
+	var cheap := Commerce.today("cargo").filter(func(s: Dictionary) -> bool: return s.has("promo") or dish.call(s))
+	await check("tout est moins cher qu'en ville", cheap.size() == Commerce.today("cargo").size() and cheap.all(func(s: Dictionary) -> bool: return int(s.prix) <= int(s.get("promo", s.prix)) * (1.0 if not s.has("promo") else (0.81 if dish.call(s) else 0.61)) + 1))
 	Jeu.state.songes = 5000
 	var had := Jeu.total("bois")
 	await check("on achete", Commerce.buy("cargo", "bois", 5) == "" and Jeu.total("bois") == had + 5)

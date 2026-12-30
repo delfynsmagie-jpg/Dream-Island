@@ -1,4 +1,4 @@
-// Le petit serveur d'Island Crossing. Il met les téléphones en relation quand ils ne sont pas sur le même Wi-Fi.
+// Le petit serveur de World of Living Lands. Il met les téléphones en relation quand ils ne sont pas sur le même Wi-Fi.
 //
 // 1. Belle-Étoile, la grande ville (/ville) : jusqu'à douze joueurs, sans code. Le serveur ne retient rien.
 // 2. Les parties privées (/ile) : une île, cinq joueurs, et un code que seuls ses amis connaissent. Quand tout le monde est
@@ -42,7 +42,7 @@ export default {
 		const d_ou = request.headers.get("Origin");
 		const site = d_ou !== null && (env.SITES ?? "").split(",").includes(d_ou);
 		if (url.pathname === "/") {
-			return Response.json({ jeu: "Island Crossing", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, galerie: ouverte(env) });
+			return Response.json({ jeu: "World of Living Lands", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, galerie: ouverte(env) });
 		}
 		// la Galerie des Merveilles : voir galerie.js
 		if (url.pathname === "/galerie" || url.pathname.startsWith("/galerie/")) return galerie(request, env, url);

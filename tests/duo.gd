@@ -1920,7 +1920,7 @@ func hote_creatif() -> void:
 	await pause(0.5)
 	await shot("ile_vide")
 	await check("l'ile est vide : %d batiments, %d arbres, %d objets" % [Jeu.monde.batiments.size(), Jeu.monde.arbres.size(), Jeu.monde.poses.size()], Jeu.creative() and Jeu.monde.batiments.keys() == ["grand_port"] and Jeu.monde.arbres.is_empty() and Jeu.monde.poses.is_empty())
-	await check("tout est debloque", Jeu.level() == Jeu.LEVEL_ALL and Jeu.has_tool("hache") and Jeu.in_stock("banc") == Jeu.PLENTY and Vehicules.owned().size() == Db.vehicules.size() and Quetes.todo().is_empty())
+	await check("tout est debloque", Jeu.level() == Jeu.LEVEL_ALL and Jeu.has_tool("hache") and Jeu.in_stock("banc") == Jeu.PLENTY and Db.vehicules.keys().all(func(id: String) -> bool: return Vehicules.store().a.has(id)) and Quetes.todo().is_empty())
 	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
 	await must("un ami arrive", await real_wait(func(): return main.share.company(), 160.0))
 	await pause(0.8)
