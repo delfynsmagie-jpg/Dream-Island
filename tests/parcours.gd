@@ -5204,6 +5204,7 @@ func e_langues() -> void:
 		await pause(0.6)
 		await shut()
 		await wait(playing, 6.0)
+		await wait(func(): return main.hud._act_label.visible and main.hud._more.size() >= 2, 15.0)
 		await pause(0.4)
 		await check("%s : les %d panneaux des magasins sont repeints" % [c, signs.size()], signs.size() >= 10 and signs.all(func(e: Enseigne) -> bool: return e.get_child_count() == 1 and e.get_child(0).get_child_count() == 3 and e._said == Langue.t(Enseigne.word(e._of))))
 		var h := main.hud
