@@ -120,9 +120,9 @@ func _gem() -> Array:
 
 func _paint() -> void:
 	super()
-	if running and not won:
+	var left := CHANCES - war.lost
+	if running and not won and left > 0:
 		# sous les cœurs : ce qu'il reste de chances
-		var left := maxi(0, CHANCES - war.lost)
 		var w := Langue.t("Dernière chance" if left == 1 else "%d chances" % left)
 		var px := Style.ts(22)
 		var long := Style.F_FORT.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
