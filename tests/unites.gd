@@ -5713,6 +5713,7 @@ func t_abysses() -> void:
 		check("l'huître en %s : on y arrive" % str(q), go.call(r._w(Vector2(q[0], q[1])), 2.2))
 	for q: Array in d.vents:
 		check("les bulles en %s : on y respire" % str(q), go.call(r._w(Vector2(q[0], q[1])), LieuAbysses.COURANT))
+	_solides(r, d)
 	var temple := r._w(Vector2(d.temple[0], d.temple[1]))
 	check("le temple : on arrive devant sa porte", go.call(temple + Vector2(0, 2.2), 1.2))
 	check("on nage au-dessus de ses marches, pas dedans", r.walk.height(temple.x, temple.y) > r.walk.height(temple.x, temple.y + 5.0) + 0.9)
@@ -5746,6 +5747,102 @@ func t_abysses() -> void:
 	check("la demi-heure d'après, tout a repoussé", (Abysses.taken().l as Array).is_empty())
 	Clock.tour -= 1
 	Jeu.state = was
+
+
+func _solides(r: LieuAbysses, d: Dictionary) -> void:
+	## Les objets du fond : on passe au-dessus tout droit, on les contourne en les touchant, et l'on n'est jamais dedans.
+	var w := r.sol
+	check("tous les objets du fond ont leur vraie forme (%d)" % w._blocs.size(), w._blocs.size() == 59 + 1 + d.vents.size() + 1 + 1 + 1 + 2 + 6)
+	var over := 0
+	var stopped := 0
+	for b: Dictionary in w._blocs:
+		if b.n in ["temple_facade", "porte_ronde"]:
+			continue
+		var c: Vector2 = b.c
+		var far := float(b.r) + 1.2
+		for a in 4:
+			var dir := Vector2.from_angle(a * PI * 0.5 + 0.3)
+			# par-dessus : aucune déviation
+			w.alt = maxf(float(b.haut) + 0.4, w._rest(c) + 0.2)
+			var p := c - dir * far
+			var bent := 0.0
+			for k in 400:
+				var q := w.push_out(p + dir * 0.06, Player.RADIUS)
+				bent = maxf(bent, absf((q - c).dot(dir.orthogonal())))
+				p = q
+				if (p - c).dot(dir) > far:
+					break
+			var alone := w._blocs.all(func(o: Dictionary) -> bool: return o == b or float(o.haut) < w.alt or c.distance_to(o.c) > far + float(o.r) + 1.0)
+			if alone:
+				over += 1
+				check("%s en %s : on passe par-dessus tout droit (écart %.2f)" % [b.n, str(c.snappedf(0.1)), bent], bent < 0.01 and (p - c).dot(dir) > far)
+			# à mi-hauteur : on le touche, il arrête
+			var tall := float(b.haut) - float(b.y)
+			if tall < 1.0 or b.n in ["arche_roche", "cotes", "epave"]:
+				continue
+			w.alt = float(b.y) + tall * 0.40 - AbysseWalk.VENTRE - AbysseWalk.EFFLEURE
+			p = c - dir * far
+			var near := 1e9
+			for k in 260:
+				p = w.push_out(p + (c - p).normalized() * 0.06, Player.RADIUS)
+				near = minf(near, p.distance_to(c))
+			stopped += 1
+			check("%s en %s : quand on le touche, il arrête (à %.2f m du milieu)" % [b.n, str(c.snappedf(0.1)), near], near > 0.42)
+	check("assez d'essais par-dessus (%d) et contre (%d)" % [over, stopped], over > 120 and stopped > 60)
+	# sous l'arche : au milieu, rien ne gêne
+	var ar := Vector2(Interieur.ORIGIN.x + float(d.arche[0]), Interieur.ORIGIN.z + float(d.arche[1]))
+	var p := ar + Vector2(0, 5.0)
+	for k in 200:
+		w.alt = w._rest(p)
+		p = w.push_out(p + Vector2(0, -0.06), Player.RADIUS)
+	check("sous l'arche, on passe tout droit", absf(p.x - ar.x) < 0.05 and p.y < ar.y - 5.0)
+	var te := Vector2(Interieur.ORIGIN.x + float(d.temple[0]), Interieur.ORIGIN.z + float(d.temple[1]))
+	w.alt = w._rest(te) + 12.0
+	check("on ne se glisse pas derrière le temple, même par le haut", range(-6, 7).all(func(k: int) -> bool: return w.push_out(te + Vector2(k, -3.4), Player.RADIUS).distance_to(te + Vector2(k, -3.4)) > 0.5))
+	# nager n'importe comment, longtemps : jamais dans la matière, jamais bloqué
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 24
+	var worst := 0.0
+	var jam := 0
+	var most := 0.0
+	var rubbed := 0
+	p = r.door
+	var y := w._rest(p)
+	var lift := 0.0
+	var vy := 0.0
+	var dir := Vector2(0, -1)
+	var still := 0.0
+	const H := 1.0 / 30.0
+	var t0 := Time.get_ticks_usec()
+	for k in 60000:
+		if k % 45 == 0:
+			var goal: Dictionary = w._blocs[rng.randi_range(0, w._blocs.size() - 1)]
+			dir = ((goal.c as Vector2) - p).normalized().rotated(rng.randf_range(-0.7, 0.7)) if rng.randf() < 0.75 else Vector2.from_angle(rng.randf() * TAU)
+		var top := maxf(Abysses.MONTE, w.crest(p) + 1.2 - w._rest(p))
+		if rng.randf() < 0.02 and lift < top:
+			vy = Abysses.ELAN
+		vy = move_toward(vy, -0.85 if lift > 0.0 else 0.0, H * 4.6)
+		lift = clampf(lift + vy * H, 0.0, top + 0.6)
+		var at := w.hold_at(p, y, lift)
+		lift = at.y
+		vy = maxf(vy, 0.0) if at.z < 0.0 else (minf(vy, 0.0) if at.z > 0.0 else vy)
+		y = lerpf(y, minf(at.x, LieuAbysses.SURFACE - 1.6), 1.0 - exp(-H * 5.5))
+		w.alt = y
+		var q := w.slide(p, dir * 3.3 * H, Player.RADIUS)
+		still = still + H if q.distance_to(p) < 0.01 else 0.0
+		if still > 4.0:
+			jam += 1
+			still = 0.0
+		p = q
+		most = maxf(most, lift)
+		var into := w._push(p, AbysseWalk.LARGE - 0.12, y)      # sa peau peut frôler la pierre, pas son corps
+		if into != Vector2.INF:
+			rubbed += 1
+			worst = maxf(worst, into.distance_to(p))
+	w.alt = INF
+	print("INFO nage au hasard : monté à %.1f m, %d frôlements sur 60000, au pire %.2f m, %d arrêts, %.3f ms par image" % [most, rubbed, worst, jam, (Time.get_ticks_usec() - t0) / 60000.0 * 0.001])
+	check("trente-trois minutes de nage au hasard : jamais dans la pierre (au pire %.2f m, %d fois)" % [worst, rubbed], worst < 0.12 and rubbed < 600)
+	check("jamais coincé plus de quatre secondes en poussant droit dans un mur ou une falaise (%d)" % jam, jam < 160)
 
 
 func t_temple() -> void:

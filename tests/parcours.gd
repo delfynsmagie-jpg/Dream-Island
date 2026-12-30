@@ -8274,6 +8274,9 @@ func _sail_out() -> void:
 	await pause(0.6)
 
 
+var n_over := 0                      ## photos prises au-dessus des objets du fond
+
+
 func e_abysses() -> void:
 	## Sauter du bateau, nager autour, remonter à bord, plonger, ramasser, respirer les bulles, manquer d'air, s'équiper chez Boréal.
 	await wait(playing, 8.0)
@@ -8430,6 +8433,9 @@ func e_abysses() -> void:
 	await pause(0.4)
 	await shot("abysses_bouteilles")
 	await check("ce qui est pris ne revient pas tout de suite", not L.finds.has(n) and L.finds.size() == Abysses.PRISES - 1)
+	await _dive_over(L)
+	if "dessus" in OS.get_cmdline_user_args():
+		return
 	# le temple, puis retour
 	_dive_to(L, Vector2(float(L.plan_.temple[0]), float(L.plan_.temple[1]) + 2.4))
 	await check("devant la grande porte", await wait(func(): return main.current != null and main.current.kind == "abysse_temple", 5.0))
@@ -8470,6 +8476,64 @@ func _dive_to(L: LieuAbysses, p: Vector2) -> void:
 	main.player.dir = (L._w(p) - q).normalized() if q.distance_to(L._w(p)) > 0.1 else Vector2(0, -1)
 	main.cam.yaw = 0.3
 	main.cam.snap()
+
+
+func _dive_over(L: LieuAbysses) -> void:
+	## On passe au-dessus de tout ; ce que l'on touche nous arrête.
+	var pl := main.player
+	var cross := func(at: Vector2, dir: Vector2, far: float, top: float, beyond := -1.0) -> Array:
+		# de part et d'autre de cet endroit, tout droit ; « top » : hauteur à prendre avant, dans le monde
+		pl.stop_path()
+		_dive_to(L, at - dir * far - Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z))
+		await pause(0.3)
+		var t := 0.0
+		while pl.global_position.y < top and t < 9.0:
+			main.abyss.kick()
+			await pause(0.25)
+			t += 0.25
+		var high := pl.global_position.y
+		var side := 0.0
+		t = 0.0
+		var shot_ := false
+		var end := far if beyond < 0.0 else beyond
+		while (pl.pos2() - at).dot(dir) < end and t < 9.0:
+			pl.path = PackedVector2Array([pl.pos2() + dir * 3.0])
+			pl._path_i = 0
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			side = maxf(side, absf((pl.pos2() - at).dot(dir.orthogonal())))
+			if not shot_ and (pl.pos2() - at).dot(dir) > -0.4 and top > -90.0:
+				shot_ = true
+				await shot("abysses_dessus_%d" % n_over)
+				n_over += 1
+		pl.stop_path()
+		return [(pl.pos2() - at).dot(dir) >= end, side, high]
+	var one := func(kind: String) -> Dictionary: return L.sol._blocs.filter(func(b: Dictionary) -> bool: return b.n == kind)[0]
+	for q: Array in [["rocher_2", 3.4, Vector2(0, -1)], ["epave", 5.4, Vector2(0.5, -0.86)], ["arche_roche", 4.0, Vector2(0, -1)], ["temple_facade", 5.2, Vector2(0, -1)]]:
+		var b: Dictionary = one.call(q[0])
+		if q[0] == "rocher_2":           # un rocher loin des murailles
+			b = L.sol._blocs.filter(func(x: Dictionary) -> bool: return x.n == "rocher_2" and range(-9, 10).all(func(k: int) -> bool: return range(-3, 4).all(func(j: int) -> bool: return L.sol.ground_ok(x.c.x + j * 0.5, x.c.y + k * 0.5))))[0]
+		main.abyss.air = 300.0
+		var r: Array = await cross.call(b.c, q[2], q[1], float(b.haut) + 0.15, 1.2 if q[0] == "temple_facade" else -1.0)      # derrière le temple, c'est la falaise
+		await check("%s : on nage par-dessus, tout droit (monte a %.1f m, dessus a %.1f, ecart %.2f)" % [q[0], float(r[2]), float(b.haut), float(r[1])], r[0] and float(r[1]) < 0.6)
+	main.abyss.air = 300.0
+	var a: Dictionary = one.call("arche_roche")
+	pl.global_position.y = 0.0
+	var under: Array = await cross.call(a.c, Vector2(0, -1), 4.0, -99.0)
+	await check("sous l'arche, on passe aussi (ecart %.2f)" % float(under[1]), under[0] and float(under[1]) < 0.4 and pl.global_position.y < float(a.haut) - 1.5)
+	# un gros rocher, sans s'elever : il arrete, puis on en fait le tour
+	var rock: Dictionary = one.call("colonne")
+	_dive_to(L, (rock.c as Vector2) + Vector2(0.05, 3.0) - Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z))
+	await pause(2.2)
+	var near := 1e9
+	for k in 60:
+		pl.path = PackedVector2Array([rock.c])
+		pl._path_i = 0
+		await pause(0.03)
+		near = minf(near, pl.pos2().distance_to(rock.c))
+	pl.stop_path()
+	await shot("abysses_touche")
+	await check("une colonne : quand on la touche, elle arrete (a %.2f m)" % near, near > 0.5 and near < 1.3)
 
 
 func e_temple() -> void:
