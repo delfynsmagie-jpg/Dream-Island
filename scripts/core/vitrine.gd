@@ -96,65 +96,6 @@ static func outdoors() -> Array:
 		return it.type == "meuble" and it.get("lieu", "") == "dehors" and it.get("saison", "") == "" and id not in AILLEURS)
 
 
-static func buildings() -> Array:
-	## Tous les bâtiments que l'on peut avoir sur son île (les maisons des villageois à part : l'île en accueille cinq).
-	var out: Array = Db.village.batiments.keys()
-	for b: String in Db.read_json("res://data/batiments.json"):
-		if b not in out:
-			out.append(b)
-	return out
-
-
-static func missing() -> Array:
-	## Ce qui manquerait à l'Île terminée : un bâtiment, un véhicule, un vêtement, un compagnon… Vide quand tout y est.
-	var out := []
-	var w: Dictionary = Jeu.state.world
-	var there: Array = w.batiments.values().map(func(o: Dictionary) -> String: return o.b)
-	for b: String in buildings():
-		if b not in there:
-			out.append("bâtiment %s" % b)
-	if there.filter(func(b: String) -> bool: return b.begins_with("chez_")).size() < 5:
-		out.append("cinq maisons de villageois")
-	if int(w.maison.niveau) < Plans.TRAVAUX.size() - 1:
-		out.append("la maison à son dernier agrandissement")
-	for p: String in Plans.PIECES:
-		if not w.maison.pieces.has(p):
-			out.append("pièce %s" % p)
-		elif PIECES.has(p) and (w.maison.pieces[p].poses as Dictionary).size() < 6:
-			out.append("pièce %s presque vide" % p)
-	var shown := {}
-	for o: Dictionary in w.poses.values():
-		shown[o.i] = true
-	for id: String in outdoors():
-		if not shown.has(id):
-			out.append("objet d'extérieur %s" % id)
-	for id: String in Db.vehicules:
-		if not Jeu.state.vehicules.a.has(id):
-			out.append("véhicule %s" % id)
-	for o: Dictionary in Db.wardrobe["items"]:
-		if o.has("verrou") and not Jeu.state.outfits.has(o.id):
-			out.append("vêtement %s" % o.id)
-	for r: String in Db.recettes:
-		if not Jeu.knows(r):
-			out.append("recette %s" % r)
-	for id: String in Db.items:
-		var it: Dictionary = Db.items[id]
-		if it.type == "outil" and not Jeu.state.outils.has(id) or it.type == "meuble" and int(Jeu.state.reserve.get(id, 0)) < 1 or it.type in ["poisson", "insecte", "fossile"] and not Jeu.state.musee.has(id):
-			out.append("%s %s" % [it.type, id])
-	for k: String in Db.betes.especes:
-		if Db.betes.especes[k].get("cadeau", false) and not Db.betes.especes[k].get("galerie", false) and not Jeu.state.compagnons.liste.any(func(c: Dictionary) -> bool: return c.e == k):
-			out.append("compagnon %s" % k)
-	for id: String in Large.plan().ilots:
-		if not Navigation.store().vus.has(id):
-			out.append("îlot %s" % id)
-	if int(w.get("phare", 0)) == 0 or not Nuages.lit() or not Nuages.offering_done() or Abysses.first_time():
-		out.append("le phare, le Grand Soleil ou le temple")
-	for s: String in Guide.steps():
-		if not Guide.store().has(s) and not Guide.ok(s):
-			out.append("étape %s" % s)
-	return out
-
-
 static func prepare() -> void:
 	## Écrit une île vitrine toute neuve dans l'état courant.
 	Jeu.state = Jeu.new_state()
