@@ -459,8 +459,50 @@ def cordes():
     return ms
 
 
+def etoile_au_bout(P, r=0.020):
+    from avatar import star_mesh
+    m = star_mesh(r, r * 0.5, r * 0.55); m.mat = "accent"; m.c[:, :3] = 1.0; m.transform(T(*P) @ Ry(jit(40)) @ Rz(jit(20))); return m
+
+
+def comete_f():
+    """Traine de comete : de tres longues ondes, et quatre grandes meches qui flottent derriere, une etoile au bout."""
+    on = lambda t, y1, r0, r1, a: [libre(t + 2.6 * np.sin(u * 4 * PI + t), 0.775 + (y1 - 0.775) * u, r0 + (r1 - r0) * u + a * np.sin(u * 4 * PI)) for u in np.linspace(0.12, 1, 7)]
+    ms = [crane(trou=False)]; ms += rideau(92, 146, 5, 30, 0.330, 0.214, 0.216, 0.052, LARGE, 0.03, onde=0.020, rang=19, ep=0.42, tours=2.0) + rideau(214, 268, 5, 30, 0.330, 0.214, 0.216, 0.052, LARGE, 0.03, onde=0.020, rang=19, ep=0.42, tours=2.0)
+    ms += sombre(rideau(140, 220, 6, 30, 0.640, 0.214, 0.170, 0.050, LARGE, 0.012, onde=0.010, rang=12, ep=0.40), 0.6)                          # au milieu, plus court : on voit le sac a dos
+    for s in (1, -1): ms += raie(s, 9, lambda t: on(t, 0.400 + jit(0.03), 0.252, 0.226, 0.020), 0.02, 0.050, LARGE, 0.44, 20, 0.042, 48, 152, 58, 176)
+    A = np.array([0.0, 1.000, -0.170])
+    for k, (dx, L, y, w) in enumerate(((-0.060, 0.40, 0.05, 0.044), (0.010, 0.52, 0.02, 0.052), (0.075, 0.44, -0.04, 0.046), (0.125, 0.33, -0.10, 0.038))):
+        o = A + [dx * 0.5, 0, 0]; P = [o, o + [0.045 + dx * 0.4, 0.075, -0.045], o + [0.16 + dx * 0.4, 0.065 + y * 0.4, -0.105], o + [L * 0.72, y, -0.150], o + [L, y - 0.055, -0.130]]; ms.append(meche(P, w, 0.50, LARGE, 14, 24)); ms.append(etoile_au_bout(np.array(P[-1]) + [0.012, -0.004, 0], 0.024 - 0.002 * k))
+    ms.append(elastique(A + [0.020, 0.030, -0.018], [1, 0.7, -0.4], 0.040, 0.0125))
+    return ms + sombre(frange([(8, -50, 0.862, 0.038), (8, -34, 0.892, 0.040), (8, -17, 0.914, 0.038), (4, 50, 0.862, 0.038), (4, 34, 0.892, 0.040), (4, 17, 0.914, 0.038)], 80, (0.016, 0.042, 0.034)), 0.45)
+
+
+def sombre(ms, k):
+    """Des meches qui restent de la couleur des cheveux : seule la traine s'eclaire."""
+    for m in ms: m.c[:, 0] = k + (1 - k) * m.c[:, 0]
+    return ms
+
+
+def comete_h():
+    """Sillage de comete : du front a la nuque, tout file vers l'arriere et s'effile loin derriere la tete."""
+    ms = [crane(0.0080, 0.955, 0.684)]; q = (0.0095, 0.0165, 0.0115); ms += sombre(couche(100, 260, 13, -12, -50, 0.027, q, LARGE, 0.26, 2, 1, rang=6), 0.66); ms += sombre(couche(96, 264, 13, 18, -20, 0.028, q, LARGE, 0.28, 2, 1, rang=6, dec=0.5), 0.66)
+    # les cotes : de la tempe, au-dessus de l'oreille, puis loin derriere
+    for s in (1, -1):
+        for k, (t0, p0, p1, L, dy) in enumerate(((58, 20, 16, 0.120, -0.010), (62, 34, 26, 0.155, 0.012), (60, 48, 38, 0.185, 0.034), (72, 10, 6, 0.090, -0.040))):
+            e = T3(146 * s, p1 * 0.9, 0.040); d = np.array([-0.10 * s, 0.10, -1.0]); d /= np.linalg.norm(d); ms.append(meche([T3(t0 * s, p0, 0.010), T3(94 * s, p1 + 3, 0.030), T3(122 * s, p1, 0.038), e, e + d * L * 0.55 + [0, dy * 0.4, 0], e + d * L + [0, dy, 0]], 0.036, 0.46, LARGE, 14, 8 * s))
+    # le dessus : de longues meches, du front jusque derriere, en deux couches
+    for couche_, (n, w, o, L, y) in enumerate(((9, 0.040, 0.020, 0.150, 0.020), (8, 0.042, 0.040, 0.225, 0.060), (5, 0.040, 0.058, 0.285, 0.105))):
+        for j in range(n):
+            x = (j - (n - 1) / 2) / ((n - 1) / 2) * (0.86 - 0.20 * couche_); f0 = np.radians(46 + 6 * couche_ + jit(3)); P = []
+            for f, h in ((f0, 0.010), (np.radians(74), o + 0.012), (np.radians(104), o + 0.020), (np.radians(132), o + 0.014)): c = np.sqrt(max(0.04, 1 - x * x * 0.86)); P.append(sur(HR * np.array([x, np.sin(f) * c, np.cos(f) * c]), h))
+            e = P[-1]; k = 1 - 0.45 * abs(x); P += [e + [x * 0.012, 0.004 + y * 0.35, -L * 0.50 * k], e + [-x * 0.030 + jit(0.012), y * k + jit(0.012), -L * k]]; ms.append(meche(P, w, 0.48, LARGE, 16, jit(10)))
+    for t0, t1, y1, w in ((14, 40, 0.880, 0.030), (10, 22, 0.905, 0.028)): ms += sombre(frange([(t0, t1, y1, w)], 72, (0.014, 0.040, 0.040)), 0.5)
+    for c, r in (((0.045, 1.075, -0.435), 0.022), ((-0.085, 1.010, -0.395), 0.017), ((0.115, 0.985, -0.370), 0.015)): ms.append(etoile_au_bout(np.array(c), r))
+    return ms
+
+
 COUPES = {"court": court, "carre": carre, "queue": queue, "chignons": chignons, "long": long_, "boucles": boucles, "tresses": tresses, "nuage": nuage, "epis": epis, "ras": ras, "crete": crete, "palmier": palmier, "lion": lion, "couettes": couettes,
-          "garconne": garconne, "vagues": vagues, "demi_queue": demi_queue, "couronne": couronne, "nattes": nattes, "afro": afro, "vent": vent, "plongeant": plongeant, "natte": natte, "anglaises": anglaises, "chignon_haut": chignon_haut, "degrade": degrade, "cordes": cordes}
+          "garconne": garconne, "vagues": vagues, "demi_queue": demi_queue, "couronne": couronne, "nattes": nattes, "afro": afro, "vent": vent, "plongeant": plongeant, "natte": natte, "anglaises": anglaises, "chignon_haut": chignon_haut, "degrade": degrade, "cordes": cordes, "comete_f": comete_f, "comete_h": comete_h}
 MOELLEUX = ("boucles", "nuage", "afro")
 
 

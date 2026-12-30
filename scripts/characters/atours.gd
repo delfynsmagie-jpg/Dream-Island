@@ -6,9 +6,9 @@ extends Node3D
 ## nom -> liste de ce qui s'allume. « l » : lueur sur les alentours. « pas » : ce que l'on sème en marchant.
 const EFFETS := {
 	# les tenues légendaires
-	"galaxie": {"aura": [0.52, 1.15, "#7a4dff", "#4fc3ff", 0.55, false], "cercle": [0.80, "#8a5cff", "#bfe0ff", 0.58, 6.0], "e": [["orbite", 0.70, 0.62, "#ffffff", "#c9a8ff", 12], ["etincelles", 0.62, 0.55, "#bfe6ff", "#ffc9f5", 12]], "l": ["#9a7cff", 1.25, 4.0], "pas": "etoiles"},
-	"phenix": {"aura": [0.50, 1.10, "#ff5a1f", "#ffc84e", 0.62, true], "cercle": [0.80, "#ff7a2f", "#ffd070", 0.58, 8.0], "e": [["braises", 0.10, 0.62, "#ffb24a", "#ff5a2f", 18], ["spirale", 0.02, 0.50, "#ffe08a", "#ff8a3a", 14]], "l": ["#ff9a4a", 1.6, 4.6], "pas": "braises"},
-	"cristal": {"aura": [0.50, 1.05, "#7fe3ff", "#ffffff", 0.34, false], "cercle": [0.82, "#6fd4ff", "#d8f6ff", 0.55, 6.0], "e": [["neige", 0.05, 0.75, "#ffffff", "#bff0ff", 18], ["cristaux", 0.55, 0.68, "#d8f8ff", "#9fdcff", 9]], "l": ["#a8e8ff", 1.2, 4.0], "pas": "givre"},
+	"galaxie": {"aura": [0.52, 1.15, "#7a4dff", "#4fc3ff", 0.27, false], "cercle": [0.80, "#8a5cff", "#bfe0ff", 0.42, 6.0], "e": [["orbite", 0.70, 0.62, "#ffffff", "#c9a8ff", 12], ["etincelles", 0.62, 0.55, "#bfe6ff", "#ffc9f5", 12]], "l": ["#9a7cff", 1.25, 4.0], "pas": "etoiles"},
+	"phenix": {"aura": [0.50, 1.10, "#ff5a1f", "#ffc84e", 0.17, true], "cercle": [0.80, "#ff7a2f", "#ffd070", 0.42, 8.0], "e": [["braises", 0.10, 0.62, "#ffb24a", "#ff5a2f", 18], ["spirale", 0.02, 0.50, "#ffe08a", "#ff8a3a", 14]], "l": ["#ff9a4a", 1.6, 4.6], "pas": "braises"},
+	"cristal": {"aura": [0.50, 1.05, "#7fe3ff", "#ffffff", 0.17, false], "cercle": [0.82, "#6fd4ff", "#d8f6ff", 0.40, 6.0], "e": [["neige", 0.05, 0.75, "#ffffff", "#bff0ff", 18], ["cristaux", 0.55, 0.68, "#d8f8ff", "#9fdcff", 9]], "l": ["#a8e8ff", 1.2, 4.0], "pas": "givre"},
 	# les pièces épiques
 	"papillon": {"e": [["etincelles", 0.62, 0.45, "#ffd8f5", "#bfeaff", 9]], "l": ["#ffc8f0", 0.6, 2.6]},
 	"bottes": {"e": [["etincelles", 0.10, 0.28, "#fff0b0", "#ffd45e", 7]], "pas": "etoiles"},

@@ -7,6 +7,7 @@ render_mode ambient_light_disabled, specular_disabled, cull_back;
 uniform vec4 hair_color : source_color = vec4(0.36, 0.22, 0.18, 1.0);
 uniform vec4 tip_color : source_color = vec4(0.62, 0.40, 0.30, 1.0);
 uniform float gloss = 0.55;
+uniform float eclat = 0.0;                  // une coiffure de lumiere (la Galerie des Merveilles) : pointes qui luisent, etincelles qui courent
 // Quand un chapeau est porte, les cheveux au-dessus de ce plan (espace tete) sont caches.
 uniform vec4 hat_plane = vec4(0.0, 1.0, 0.0, 10.0);
 // Sous un casque de verre, la coiffure se tasse pour tenir dans la boule : centre (espace tete) et rayon.
@@ -63,6 +64,12 @@ void fragment() {
 	vec3 ciel = hemi(wn);
 	EMISSION = col * ciel * mix(0.42, 1.0, ao) * 0.66 + (col + rim_tint.rgb * 0.18) * pow(f, 3.0) * 0.26 * smoothstep(0.2, 0.8, ao)
 		+ mix(col, vec3(1.0, 0.97, 0.90), 0.45) * anneau * ciel * 0.26;
+	if (eclat > 0.0) {
+		float bout = smoothstep(0.75, 0.0, COLOR.r) * brin;
+		float file = fract(UV.y * 1.2 - TIME * 0.35 + COLOR.g * 7.0);
+		float etincelle = smoothstep(0.10, 0.0, abs(file - 0.5)) * smoothstep(0.55, 0.0, abs(x)) * step(0.35, COLOR.g);
+		EMISSION += eclat * (tip_color.rgb * (0.10 + 0.55 * bout) + vec3(1.0, 0.98, 0.92) * etincelle * 0.55);
+	}
 }
 
 void light() {

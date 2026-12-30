@@ -950,8 +950,8 @@ func corps() -> String:
 
 
 func suits(item: Dictionary) -> bool:
-	## Ce vêtement est-il fait pour notre personnage ? Les boutiques ne montrent que ceux-là.
-	return Avatar.fits(item, corps())
+	## Ce vêtement est-il fait pour notre personnage ? Les boutiques ne montrent que ceux-là. Dans l'île terminée, elles montrent tout.
+	return Vitrine.here() or Avatar.fits(item, corps())
 
 
 func owns(item: Dictionary) -> bool:

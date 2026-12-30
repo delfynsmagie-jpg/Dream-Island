@@ -15,6 +15,7 @@ var look := {}
 var creation := true
 var salon := false                   ## chez Basile, en ville : la coiffure seulement, avec ses coupes et ses couleurs à lui
 var _came := {}                      ## l'allure en arrivant
+var _by_body := {}                   ## la tenue et la coiffure où l'on a laissé l'homme et la femme
 
 var _tab := 0
 var _panel: Control
@@ -36,6 +37,7 @@ var _rng := RandomNumberGenerator.new()
 func _init(l: Dictionary, is_creation := true) -> void:
 	look = l.duplicate(true)
 	_came = l.duplicate(true)
+	_by_body = Jeu.state.get("allures", {}).duplicate(true)
 	creation = is_creation
 
 
@@ -140,7 +142,16 @@ func corps() -> String:
 
 
 func _fits(it: Dictionary) -> bool:
-	return Avatar.fits(it, corps())
+	## Un homme ne voit que les vêtements d'homme, une femme que ceux de femme. Dans l'île terminée, on voit tout.
+	return Vitrine.here() or Avatar.fits(it, corps())
+
+
+func _cut(i: int) -> bool:
+	## Cette coiffure est-elle à montrer ?
+	var h: Dictionary = Db.wardrobe.hair[i]
+	if not _fits(h) or h.has("galerie") and not Galerie.has_look(h.galerie):
+		return false
+	return salon or not h.has("salon") or not creation and i == int(_came.get("hair", 0))
 
 
 func _bodies() -> void:
@@ -163,7 +174,7 @@ func _bodies() -> void:
 		v.add_child(t)
 		f.add_child(v)
 	var l := Style.label("Au dressing et dans les boutiques, tu verras les vêtements faits pour ton personnage. Tu pourras changer ici quand tu veux." if creation
-		else "Le dressing et les boutiques suivent ce choix. Tout ce que tu as reste à toi.", 21, Style.NUIT_DOUX)
+		else "Le dressing, le coiffeur et les boutiques suivent ce choix. Chacun garde sa tenue et ses vêtements : change quand tu veux.", 21, Style.NUIT_DOUX)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_child(l)
@@ -182,8 +193,7 @@ func _become(c: String) -> void:
 				l[k] = look[k]
 		look.merge(l, true)
 	else:
-		look["corps"] = c
-		dress_for(look, c)
+		change(look, c, _by_body)
 	_refresh_ok()
 	_fill()
 	Son.play("ui_valider", -6.0)
@@ -194,8 +204,38 @@ func _become(c: String) -> void:
 			_select(1)
 
 
+const A_SOI := ["hair", "barbe", "eyes", "brows", "mouth", "cheeks"]      ## ce que l'homme et la femme ont chacun à eux, avec leur tenue
+
+
+static func change(l: Dictionary, c: String, kept: Dictionary) -> void:
+	## D'homme à femme, ou l'inverse : chacun retrouve la coiffure et la tenue où on l'avait laissé.
+	var was := String(l.get("corps", ""))
+	if was != "":
+		var o := {}
+		for k: String in A_SOI + Avatar.SLOTS:
+			if l.has(k):
+				o[k] = l[k].duplicate() if l[k] is Array else l[k]
+		kept[was] = o
+	l["corps"] = c
+	var back: Dictionary = kept.get(c, {})
+	for k: String in back:
+		l[k] = back[k].duplicate() if back[k] is Array else back[k]
+	if back.is_empty():
+		var first: Dictionary = Db.wardrobe.depart.get(c, {})
+		for k: String in ["hair", "brows", "eyes", "mouth", "cheeks"]:
+			if first.has(k):
+				l[k] = int(first[k])
+		l["barbe"] = 0
+	dress_for(l, c)
+
+
 static func dress_for(l: Dictionary, c: String) -> void:
 	## Ce qui n'est pas pour lui, ou pas pour elle, laisse la place à un vêtement tout simple. Rien n'est perdu.
+	if Vitrine.here():
+		return                           # dans l'île terminée, chacun porte ce qu'il veut
+	var h: Dictionary = Db.wardrobe.hair[clampi(int(l.get("hair", 0)), 0, Db.wardrobe.hair.size() - 1)]
+	if not Avatar.fits(h, c) and Db.wardrobe.depart.has(c):
+		l["hair"] = int(Db.wardrobe.depart[c].hair)
 	for slot: String in Avatar.SLOTS:
 		var v: Array = l.get(slot, [])
 		if v.size() == 2 and not Avatar.fits(Db.wardrobe_item(v[0]), c):
@@ -238,7 +278,7 @@ func _fill() -> void:
 			if salon:
 				_list.add_child(Style.label("Une coupe : %d piécettes. Tu ne paies que si tu l'adoptes." % PRIX_COUPE, 22, Style.NUIT_DOUX))
 			_swatches("Couleur", w.hair_colors, "hair_color", func(i: int) -> bool: return salon or i < fixed or i == int(_came.get("hair_color", 0)))
-			_images("Coiffure", "hair", w.hair, "hair", func(i: int) -> bool: return salon or not w.hair[i].has("salon") or i == int(_came.get("hair", 0)), 142.0)
+			_images("Coiffure", "hair", w.hair, "hair", _cut, 142.0)
 		"haut":
 			_items("Hauts", "top", false)
 		"bas":
@@ -249,7 +289,7 @@ func _fill() -> void:
 			_items("Chapeaux", "hat", true)
 		"lunettes":
 			_items("Lunettes", "glasses", true)
-			_items("Bijoux", "jewel", true)
+			_items("Oreilles et bijoux", "jewel", true)
 			_items("Autour du cou", "neck", true)
 			_items("Dans le dos", "bag", true)
 			if Db.wardrobe_slot("effet").any(func(x: Dictionary) -> bool: return Jeu.owns(x)):
@@ -325,20 +365,12 @@ func _items(t: String, slot: String, optional: bool) -> void:
 			_fill_keep()
 			look_edited.emit(look, slot))
 		f.add_child(none)
-	# d'abord ce qui est fait pour ce personnage, puis ce qu'il a déjà d'autre : on ne perd rien en changeant
-	var other: HFlowContainer
-	for it in Db.wardrobe_slot(slot).filter(_fits) + Db.wardrobe_slot(slot).filter(func(x: Dictionary) -> bool: return not _fits(x)):
+	var elsewhere := Db.wardrobe_slot(slot).filter(func(x: Dictionary) -> bool: return not _fits(x) and x.has("verrou") and Jeu.owns(x)).size()
+	for it in Db.wardrobe_slot(slot).filter(_fits):
 		var own: bool = Jeu.owns(it) and not (creation and it.has("verrou"))
 		if not own and (creation or it.has("prix") or it.has("galerie")):
 			continue                      # la collection de Boréal se découvre dans sa boutique
 		var worn: bool = cur.size() == 2 and cur[0] == it.id
-		if not _fits(it):
-			if not worn and (creation or not it.has("verrou")):
-				continue
-			if other == null:
-				_list.add_child(Style.label("Aussi dans ton armoire", 22, Style.NUIT_DOUX, Style.F_FORT))
-				other = _flow()
-				f = other
 		var c := Case.new(Vector2(112, 112))
 		c.tex = load("res://assets/icons/tenue/%s.png" % it.id)
 		c.locked = not own
@@ -370,6 +402,8 @@ func _items(t: String, slot: String, optional: bool) -> void:
 				_mark(g, i)
 				look_edited.emit(look, slot))
 			g.add_child(c)
+	if not creation and elsewhere > 0:
+		_list.add_child(Style.label("Et %d vêtement%s de %s, gardé%s pour quand tu changeras." % [elsewhere, "s" if elsewhere > 1 else "", "femme" if corps() == "h" else "homme", "s" if elsewhere > 1 else ""], 19, Style.NUIT_DOUX))
 	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x) and not x.has("galerie") and _fits(x))
 	var sold := locked.filter(func(x): return x.has("prix")).size()
 	var hints := locked.filter(func(x): return not x.has("prix")).map(func(x): return "%s (%s)" % [x.name, x.verrou])
@@ -416,6 +450,7 @@ func _saved() -> void:
 			c.pressed.connect(func() -> void:
 				for k in Avatar.SLOTS:
 					look[k] = s.get(k, []).duplicate()
+				dress_for(look, corps())
 				look_edited.emit(look, "all"))
 		else:
 			c.empty = true
@@ -436,7 +471,8 @@ func _saved() -> void:
 func _random() -> void:
 	var w: Dictionary = Db.wardrobe
 	if salon:
-		look.hair = _rng.randi_range(0, w.hair.size() - 1)
+		var mine: Array = range(w.hair.size()).filter(_cut)
+		look.hair = mine[_rng.randi_range(0, mine.size() - 1)]
 		look.hair_color = _rng.randi_range(0, w.hair_colors.size() - 1)
 		_fill_keep()
 		look_edited.emit(look, "all")
@@ -446,7 +482,7 @@ func _random() -> void:
 	if creation:
 		for k in [["skin", w.skins], ["eyes", w.eyes], ["eye_color", w.eye_colors], ["brows", w.brows], ["mouth", w.mouths], ["cheeks", w.cheeks], ["hair", w.hair.filter(func(h: Dictionary) -> bool: return not h.has("salon"))], ["hair_color", w.hair_colors.slice(0, int(w.hair_colors_maison))]]:
 			look[k[0]] = _rng.randi_range(0, k[1].size() - 1)
-		var cuts: Array = range(w.hair.size()).filter(func(i: int) -> bool: return not w.hair[i].has("salon") and _fits(w.hair[i]))
+		var cuts: Array = range(w.hair.size()).filter(_cut)
 		look.hair = cuts[_rng.randi_range(0, cuts.size() - 1)]
 		look["barbe"] = _rng.randi_range(1, w.beards.size() - 1) if corps() == "h" and _rng.randf() < 0.35 else 0
 		if _name.text.strip_edges() == "":
@@ -476,6 +512,7 @@ func _finish() -> void:
 		if n == "":
 			return
 		look.name = n
+	Jeu.state["allures"] = _by_body
 	_want = false
 	done.emit(look)
 

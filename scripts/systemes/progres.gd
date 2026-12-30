@@ -486,7 +486,7 @@ static func members(id: String) -> Array:
 	## Tout ce qu'une collection peut contenir.
 	var types: Array = Db.collections[id].type
 	if types == ["tenue"]:
-		return Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return Jeu.suits(w) or Jeu.state.outfits.has(w.id)).map(func(w: Dictionary) -> String: return "tenue:" + String(w.id))
+		return Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return Jeu.suits(w)).map(func(w: Dictionary) -> String: return "tenue:" + String(w.id))
 	return Db.items.keys().filter(func(k: String) -> bool:
 		var it: Dictionary = Db.items[k]
 		return it.type in types and (it.type != "plant" or it.has("fleur")) and not it.has("cache"))

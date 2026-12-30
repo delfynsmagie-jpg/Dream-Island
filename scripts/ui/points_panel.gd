@@ -97,7 +97,7 @@ func _take(id: String, price: int) -> void:
 func _wear(id: String) -> void:
 	var w := Db.wardrobe_item(id.trim_prefix("tenue:"))
 	var l: Dictionary = Jeu.state.look.duplicate(true)
-	l[w.slot] = [w.id, 0]
+	Avatar.don(l, w.id)
 	Jeu.set_look(l)
 	Jeu.stat("tenues")
 	Son.play("ui_valider", -4.0)

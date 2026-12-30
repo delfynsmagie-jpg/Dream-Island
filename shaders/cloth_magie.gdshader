@@ -43,6 +43,30 @@ float etoiles(vec2 p, float seuil) {
 	return step(seuil, h) * smoothstep(0.16, 0.0, d) * (0.45 + 0.55 * sin(TIME * (1.5 + h * 3.0) + h * 60.0));
 }
 
+vec2 facette(vec2 p) {
+	// un dallage irregulier : .x le numero de la facette, .y la distance a son arete
+	vec2 c = floor(p);
+	vec2 f = fract(p);
+	float d1 = 8.0;
+	float d2 = 8.0;
+	float h = 0.0;
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 g = vec2(float(i), float(j));
+			vec2 r = g + vec2(hasard(c + g), hasard(c + g + 17.3)) - f;
+			float d = dot(r, r);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+				h = hasard(c + g + 4.4);
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	return vec2(h, sqrt(d2) - sqrt(d1));
+}
+
 void fragment() {
 	float ao = COLOR.a;
 	float r = step(0.5, COLOR.r);
@@ -64,18 +88,20 @@ void fragment() {
 	} else if (magie == 2) {
 		float n = texture(bruit, vec2(p.x * 1.6 + v_obj.z * 0.8, p.y * 1.1 - TIME * 0.28)).r;
 		float m = texture(bruit, vec2(p.x * 3.4 - TIME * 0.04, p.y * 2.2 - TIME * 0.55)).r;
-		float k = clamp(n * 0.75 + m * 0.55 - 0.32, 0.0, 1.0);
+		float bas = clamp((0.40 - v_obj.y) * 1.1, -0.24, 0.13);                  // la braise en haut, la flamme en bas
+		float k = clamp(n * 0.75 + m * 0.55 - 0.40 + bas, 0.0, 1.0);
 		vec3 feu = mix(color_a.rgb, magie_a.rgb, smoothstep(0.12, 0.45, k));
 		feu = mix(feu, magie_b.rgb, smoothstep(0.42, 0.78, k));
-		col = mix(col, feu, tissu + r * 0.45);
-		brille = (tissu + r * 0.6) * feu * (0.25 + 0.75 * smoothstep(0.2, 0.7, k)) + g * color_c.rgb * 0.75;
+		col = mix(col, feu, tissu + r * 0.30);
+		brille = (tissu + r * 0.6) * feu * (0.16 + 0.44 * smoothstep(0.2, 0.7, k)) + g * color_c.rgb * 0.45;
 	} else if (magie == 3) {
-		vec3 q = floor(v_obj * 26.0);
-		float h = hasard(q.xy + q.z * 3.1);
-		float s = pow(max(0.0, sin(h * 60.0 + TIME * 1.1 + dot(VIEW, vec3(9.0, 7.0, 5.0)))), 14.0);
-		vec3 glace = mix(color_a.rgb, magie_a.rgb, h * 0.55 + f * 0.35);
+		vec2 q = facette((v_obj.xy + v_obj.zx * vec2(0.7, 0.35)) * 15.0);
+		float h = q.x;
+		float s = pow(max(0.0, sin(h * 60.0 + TIME * 0.9 + dot(VIEW, vec3(7.0, 5.0, 4.0)))), 18.0);
+		float arete = smoothstep(0.075, 0.0, q.y);
+		vec3 glace = mix(color_a.rgb * (0.80 + 0.36 * h), magie_a.rgb, f * 0.45 + h * 0.22);
 		col = mix(col, glace, tissu);
-		brille = (tissu + r * 0.5 + g * 0.8) * (magie_b.rgb * (pow(f, 1.6) * 0.75 + 0.16) + vec3(s) * 0.9);
+		brille = (tissu + r * 0.35) * (magie_b.rgb * (pow(f, 1.6) * 0.60 + 0.08) + vec3(s) * 0.42 + vec3(arete) * 0.20) + g * magie_b.rgb * 0.35;
 	} else if (magie == 4) {
 		vec3 arc = 0.5 + 0.5 * cos(TAU * (f * 1.1 + p.y * 1.4 + TIME * 0.05) + vec3(0.0, 2.1, 4.2));
 		col = mix(col, mix(col, arc, 0.42), tissu);

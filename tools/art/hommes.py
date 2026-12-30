@@ -359,7 +359,7 @@ def tailler(m, coupe):
 
 
 def main():
-    neuf = {**{"top_" + k: v for k, v in hauts().items()}, **{"bottom_" + k: v for k, v in bas().items()}, "shoes_souliers": souliers(), **{"acc_" + k: v for k, v in cou().items()}}
+    neuf = {**{"top_" + k: v for k, v in hauts().items()}, **{"bottom_" + k: v for k, v in bas().items()}, "shoes_souliers": souliers(), **{"acc_" + k: v for k, v in cou().items()}, **{"top_" + k: v for k, v in __import__("tenues").hauts().items()}}
     tout = {"body": A.body_skin(), **{"top_" + k: v for k, v in A.tops().items()}, **{"bottom_" + k: v for k, v in A.bottoms().items()},
             **{"shoes_" + k: v for k, v in A.shoes().items()}, **{"acc_" + k: v for k, v in A.worn_accessories().items()}, **neuf}
     for name, ms in tout.items():

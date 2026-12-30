@@ -9,6 +9,7 @@ const HAIR_SCENE := preload("res://assets/models/coiffures.glb")     ## toutes l
 const GALERIE_SCENE := preload("res://assets/models/avatar_galerie.glb")      ## ce qui vient de la Galerie des Merveilles
 const PLONGEE_SCENE := preload("res://assets/models/avatar_plongee.glb")      ## le casque et les bouteilles du plongeur
 const HOMME_SCENE := preload("res://assets/models/avatar_homme.glb")          ## chapeaux d'homme et barbes
+const BIJOUX_SCENE := preload("res://assets/models/avatar_bijoux.glb")        ## lunettes, oreilles, casques de course, parure Comète
 const COUPES := {"h": preload("res://assets/models/avatar_h.glb"), "f": preload("res://assets/models/avatar_f.glb")}      ## les mêmes habits, coupés pour un homme ou pour une femme
 const SH_SKIN := preload("res://shaders/skin.gdshader")
 const SH_FACE := preload("res://shaders/face_human.gdshader")
@@ -116,7 +117,7 @@ func _ready() -> void:
 static func _load_head_meshes() -> void:
 	if not _head_meshes.is_empty():
 		return
-	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE, GALERIE_SCENE, HOMME_SCENE, PLONGEE_SCENE]:
+	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE, GALERIE_SCENE, HOMME_SCENE, PLONGEE_SCENE, BIJOUX_SCENE]:
 		var inst := scene.instantiate()
 		for m in inst.find_children("*", "MeshInstance3D", true, false):
 			_head_meshes[String(m.name)] = m.mesh
@@ -192,7 +193,8 @@ func _iris_base() -> float:
 
 
 func _apply_hair(w: Dictionary) -> void:
-	var id: String = w.hair[clampi(int(look.hair), 0, w.hair.size() - 1)].id
+	var cut: Dictionary = w.hair[clampi(int(look.hair), 0, w.hair.size() - 1)]
+	var id: String = cut.id
 	var mi := _head_instance("hair")
 	mi.mesh = _head_meshes["hair_" + id]
 	var hc := Color(w.hair_colors[clampi(int(look.hair_color), 0, w.hair_colors.size() - 1)])
@@ -200,6 +202,9 @@ func _apply_hair(w: Dictionary) -> void:
 	mat.shader = SH_HAIR
 	mat.set_shader_parameter("hair_color", hc)
 	mat.set_shader_parameter("tip_color", hair_tip(hc))
+	if cut.has("eclat"):                     # une coiffure de lumière : les pointes tirent sur la couleur de l'étoile
+		mat.set_shader_parameter("tip_color", hair_tip(hc).lerp(Color(cut.pointe), 0.62))
+		mat.set_shader_parameter("eclat", float(cut.eclat))
 	var hat: Array = look.hat
 	if hat.size() == 2:
 		var it := Db.wardrobe_item(hat[0])
@@ -275,7 +280,10 @@ func _apply_head_slot(slot: String) -> void:
 			_put_pads(it, int(v[1]))
 			return
 		mi.mesh = _head_meshes[it.mesh]
-		mi.material_override = cloth_material(it, int(v[1]))
+		var m := cloth_material(it, int(v[1]))
+		if it.get("peau", false):                # des oreilles d'elfe : la couleur de sa peau
+			m.set_shader_parameter("color_a", Color(Db.wardrobe.skins[clampi(int(look.skin), 0, Db.wardrobe.skins.size() - 1)]))
+		mi.material_override = m
 	if slot == "hat":
 		_glass_hat(Db.wardrobe_item(v[0]).get("verre", []) if mi.visible else [])
 
@@ -452,6 +460,19 @@ func _apply_magic() -> void:
 		atours.lit = lit
 		add_child(atours)
 	atours.wear(l)
+
+
+static func don(l: Dictionary, id: String, color := 0) -> void:
+	## Mettre un article dans une allure. Une coiffure de la Galerie (« coiffe ») se porte à la place des cheveux.
+	var it := Db.wardrobe_item(id)
+	if it.is_empty():
+		return
+	if it.slot != "coiffe":
+		l[it.slot] = [id, color]
+		return
+	for k in Db.wardrobe.hair.size():
+		if Db.wardrobe.hair[k].id == it.coiffure:
+			l["hair"] = k
 
 
 static func cloth_material(it: Dictionary, color_index: int) -> ShaderMaterial:

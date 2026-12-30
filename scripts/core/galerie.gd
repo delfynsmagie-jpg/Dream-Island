@@ -331,7 +331,7 @@ static func tidy(d: Dictionary) -> Array:
 					box.liste.remove_at(k)
 					box.avec = -1 if int(box.avec) == k else int(box.avec) - (1 if int(box.avec) > k else 0)
 	undress(d.get("look", {}))
-	for l: Variant in d.get("saved_looks", []):
+	for l: Variant in d.get("saved_looks", []) + d.get("allures", {}).values():
 		if l is Dictionary:
 			undress(l)
 	return out
@@ -343,3 +343,7 @@ static func undress(look: Dictionary) -> void:
 		var w: Variant = look.get(slot)
 		if w is Array and w.size() == 2 and Db.wardrobe_item(String(w[0])).has("galerie") and not has_look(String(w[0])):
 			look[slot] = {"top": ["tee", 0], "bottom": ["jogging", 0], "shoes": ["baskets", 0]}.get(slot, [])
+	var cuts: Array = Db.wardrobe.hair
+	var h: Dictionary = cuts[clampi(int(look.get("hair", 0)), 0, cuts.size() - 1)]
+	if h.has("galerie") and not has_look(h.galerie):
+		look["hair"] = int(Db.wardrobe.depart.get(String(look.get("corps", "f")), {"hair": 0}).hair)

@@ -53,6 +53,8 @@ func center(id: String) -> Vector2:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _t > 9.0:
+		_used = true                     # l'aide a eu le temps d'être lue
 	for k: Dictionary in keys.values():
 		k.pop = move_toward(float(k.pop), 1.0 if int(k.finger) >= 0 else 0.0, delta * 9.0)
 	queue_redraw()

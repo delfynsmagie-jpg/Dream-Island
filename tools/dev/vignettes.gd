@@ -365,6 +365,20 @@ func _wardrobe() -> void:
 		av.look["corps"] = it.get("pour", "")
 		if it.slot == "effet":
 			continue                     # voir _gallery
+		if it.slot == "coiffe":
+			var l := Avatar.first_look(it.pour)
+			l.merge({"hat": [], "hair_color": 1}, true)
+			Avatar.don(l, it.id)
+			var b := Avatar.new()
+			b.look = l
+			root.add_child(b)
+			for c in b.skeleton.get_children():
+				if c is MeshInstance3D:
+					c.visible = false
+			_still(b)
+			await _shoot("res://assets/icons/tenue/%s.png" % it.id, 0.98 if it.pour == "f" else 0.86, Vector3(0, 0.80 if it.pour == "f" else 0.92, -0.10), Vector3(1.0 if it.pour == "h" else -0.55, 0.22, 0.62))
+			b.free()
+			continue
 		for c in bodies.get_children():
 			if c is MeshInstance3D:
 				c.visible = false
@@ -406,6 +420,12 @@ func _wardrobe() -> void:
 			if it.mesh == "shoes_etoile":
 				s = 0.31
 				y = 0.10
+			if it.mesh in ["top_pilote", "top_motard", "top_cristal_h", "top_phenix_h"]:
+				s = 0.66
+				y = 0.33
+			if it.mesh in ["top_galaxie_f", "top_galaxie_h", "top_phenix_f", "top_cristal_f"]:
+				s = 0.64
+				y = 0.345
 			if it.mesh in ["top_royal", "top_petales"]:
 				s = 0.56
 				y = 0.40
@@ -439,11 +459,23 @@ func _wardrobe() -> void:
 			if it.id == "couronne" or it.id == "noeud":
 				dir = Vector3(0.2, 0.45, 1.0)
 			var at := Vector3(bb.get_center().x, y, 0)
+			if it.mesh == "acc_monocle":
+				at.z = 0.16
 			av._glass_hat(it.get("verre", []))
 			if it.slot == "jewel":
-				at = Vector3(0.236, y, 0.004)
-				s = 0.085
-				dir = Vector3(1.0, 0.1, 0.35)
+				if it.mesh == "acc_oreilles_elfe":
+					at = Vector3(0.295, y, -0.02)
+					s = 0.27
+					dir = Vector3(0.25, 0.12, 1.0)
+				elif it.mesh == "acc_cache_oreilles":
+					at = Vector3(0.28, y + 0.004, -0.004)
+					s = 0.20
+					dir = Vector3(1.0, 0.12, 0.45)
+				else:
+					# une seule oreille, vue de côté
+					at = Vector3(0.25, y, bb.get_center().z)
+					s = maxf(maxf(bb.size.y, bb.size.z) * 1.30, 0.085)
+					dir = Vector3(1.0, 0.1, 0.35 if s < 0.15 else 0.75)
 			await _shoot("res://assets/icons/tenue/%s.png" % it.id, s, at, dir)
 			mi.visible = false
 			continue
@@ -588,7 +620,7 @@ func _gallery(only: String) -> void:
 		vp.transparent_bg = false
 		var hue := Color(Galerie.rarity(a.id)[1])
 		var back := Etalage.backdrop(cam, hue, float(W) / H)
-		var s := Etalage.whole(a, {"skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3} if a.has("tenue") else {})
+		var s := Etalage.whole(a, {"skin": 2, "hair": 25 if a.has("image") else 3, "hair_color": 1, "eye_color": 3} if a.has("tenue") else {})
 		s["marche"] = false
 		root.add_child(s.n)
 		if s.has("avatar"):

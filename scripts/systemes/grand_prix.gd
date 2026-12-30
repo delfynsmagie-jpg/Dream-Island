@@ -523,6 +523,20 @@ func _place_all(delta: float) -> void:
 		ride.roll(delta)
 		if r.has("fumee"):
 			_smoke(r)
+	_clear_view()
+
+
+func _clear_view() -> void:
+	## Un concurrent qui passe tout contre la caméra boucherait l'écran : on ne le montre plus tant qu'il y est.
+	if _eye == Vector3.ZERO or _look.is_equal_approx(_eye):
+		return
+	var v := Transform3D(Basis.looking_at(_look - _eye), _eye).affine_inverse()
+	for r in racers:
+		if r.moi:
+			continue
+		var p: Vector3 = v * (r.node as Node3D).to_global(Vector3(0, 0.55, 0))
+		var near := 1.75 if kind == "roller" else 2.15
+		(r.node as Node3D).visible = -p.z > (near + 0.30 if not (r.node as Node3D).visible else near) or -p.z < -1.6
 
 
 func _smoke(r: Dictionary) -> void:

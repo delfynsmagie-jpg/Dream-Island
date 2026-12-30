@@ -11,8 +11,7 @@ static func outfit(article: String, on := {}) -> Dictionary:
 		l["hair"] = Db.wardrobe.depart[Jeu.corps()].hair
 	l.merge(on.duplicate(true), true)
 	for id: String in Galerie.fiche(article).get("tenue", []):
-		var it := Db.wardrobe_item(id)
-		l[it.slot] = [id, 0]
+		Avatar.don(l, id)
 	return l
 
 
@@ -153,6 +152,9 @@ static func frame(shown: Dictionary, a: Dictionary, cam: Camera3D, close := fals
 			"bag":
 				span = 0.96
 				mid = 0.56
+			"glasses", "jewel", "coiffe":
+				span = 0.70
+				mid = 0.86
 	var far := span * 0.5 / tan(deg_to_rad(cam.fov * 0.5)) + w * 0.30
 	cam.look_at_from_position(Vector3(0, mid + far * 0.27, far * 0.96), Vector3(0, mid, 0))
 

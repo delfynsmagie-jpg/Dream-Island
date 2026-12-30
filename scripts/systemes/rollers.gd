@@ -242,7 +242,7 @@ func rivals() -> Array:
 	var more: Array = Db.habitants.keys().filter(func(w: String) -> bool: return not here.has(w))
 	more.shuffle()
 	return (here + more).slice(0, 5).map(func(w: String) -> Dictionary:
-		return {"nom": Db.habitants[w].nom, "fiche": Db.habitants[w], "force": 0.15 + 0.85 * float(absi(hash(w + skill)) % 100) / 100.0, "couleur": absi(hash(w)) % 6})
+		return {"nom": Db.habitants[w].nom, "fiche": Db.habitants[w], "force": 0.15 + 0.85 * float(absi(hash(w + skill)) % 100) / 100.0})
 
 
 func start() -> void:
@@ -265,7 +265,10 @@ func start() -> void:
 	race.fx = main.fx
 	here.add_child(race)
 	var l := rivals()
-	l.insert(4, {"nom": Jeu.state.name, "look": Jeu.state.look, "couleur": Vehicules.color_of(sort) if sort in Vehicules.owned() else 0})
+	var mine := Vehicules.color_of(sort) if sort in Vehicules.owned() else 0
+	for k in l.size():
+		l[k]["couleur"] = (mine + 1 + k) % 6            # jamais deux engins de la même couleur
+	l.insert(4, {"nom": Jeu.state.name, "look": Jeu.state.look, "couleur": mine})
 	race.setup(here, l)
 	# les autres progressent avec nos victoires ; il en faut cent pour gagner la voiture ou la moto, alors ils progressent moins
 	race.hard = clampf(int(book(sort).victoires) / 24.0, 0.0, 1.0) * (1.0 if sort == "roller" else 0.45)
