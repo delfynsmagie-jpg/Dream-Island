@@ -6,9 +6,9 @@ extends Node3D
 ## nom -> liste de ce qui s'allume. « l » : lueur sur les alentours. « pas » : ce que l'on sème en marchant.
 const EFFETS := {
 	# les tenues légendaires
-	"galaxie": {"aura": [0.52, 1.15, "#7a4dff", "#4fc3ff", 0.55, false], "cercle": [0.80, "#8a5cff", "#bfe0ff", 0.75, 6.0], "e": [["orbite", 0.70, 0.62, "#ffffff", "#c9a8ff", 12], ["etincelles", 0.62, 0.55, "#bfe6ff", "#ffc9f5", 12]], "l": ["#9a7cff", 1.25, 4.0], "pas": "etoiles"},
-	"phenix": {"aura": [0.50, 1.10, "#ff5a1f", "#ffd45e", 0.80, true], "cercle": [0.80, "#ff7a2f", "#ffe08a", 0.80, 8.0], "e": [["braises", 0.10, 0.62, "#ffb24a", "#ff5a2f", 18], ["spirale", 0.02, 0.50, "#ffe08a", "#ff8a3a", 14]], "l": ["#ff9a4a", 1.6, 4.6], "pas": "braises"},
-	"cristal": {"aura": [0.50, 1.05, "#7fe3ff", "#ffffff", 0.45, false], "cercle": [0.82, "#8fe6ff", "#ffffff", 0.75, 6.0], "e": [["neige", 0.05, 0.75, "#ffffff", "#bff0ff", 18], ["cristaux", 0.55, 0.68, "#d8f8ff", "#9fdcff", 9]], "l": ["#a8e8ff", 1.2, 4.0], "pas": "givre"},
+	"galaxie": {"aura": [0.52, 1.15, "#7a4dff", "#4fc3ff", 0.55, false], "cercle": [0.80, "#8a5cff", "#bfe0ff", 0.58, 6.0], "e": [["orbite", 0.70, 0.62, "#ffffff", "#c9a8ff", 12], ["etincelles", 0.62, 0.55, "#bfe6ff", "#ffc9f5", 12]], "l": ["#9a7cff", 1.25, 4.0], "pas": "etoiles"},
+	"phenix": {"aura": [0.50, 1.10, "#ff5a1f", "#ffc84e", 0.62, true], "cercle": [0.80, "#ff7a2f", "#ffd070", 0.58, 8.0], "e": [["braises", 0.10, 0.62, "#ffb24a", "#ff5a2f", 18], ["spirale", 0.02, 0.50, "#ffe08a", "#ff8a3a", 14]], "l": ["#ff9a4a", 1.6, 4.6], "pas": "braises"},
+	"cristal": {"aura": [0.50, 1.05, "#7fe3ff", "#ffffff", 0.34, false], "cercle": [0.82, "#6fd4ff", "#d8f6ff", 0.55, 6.0], "e": [["neige", 0.05, 0.75, "#ffffff", "#bff0ff", 18], ["cristaux", 0.55, 0.68, "#d8f8ff", "#9fdcff", 9]], "l": ["#a8e8ff", 1.2, 4.0], "pas": "givre"},
 	# les pièces épiques
 	"papillon": {"e": [["etincelles", 0.62, 0.45, "#ffd8f5", "#bfeaff", 9]], "l": ["#ffc8f0", 0.6, 2.6]},
 	"bottes": {"e": [["etincelles", 0.10, 0.28, "#fff0b0", "#ffd45e", 7]], "pas": "etoiles"},
@@ -26,7 +26,7 @@ const EFFETS := {
 	"c_meduse": {"petit": true, "l": ["#c8d4ff", 1.0, 3.0], "cercle": [0.34, "#9fd0ff", "#f7d0ff", 0.55, 6.0]},
 	"c_faon": {"petit": true, "l": ["#fff0b8", 0.9, 2.8], "cercle": [0.40, "#8fe8ff", "#fff3b8", 0.65, 6.0], "pas": "etoiles"},
 	"c_phenix": {"petit": true, "l": ["#ffb468", 1.2, 3.2], "cercle": [0.40, "#ff9a4a", "#ffe08a", 0.70, 8.0], "pas": "braises"},
-	"or": {"aura": [0.52, 1.25, "#ffc23a", "#fff4c8", 0.90, false], "cercle": [0.90, "#ffc94a", "#fff6d0", 1.0, 8.0], "e": [["spirale", 0.02, 0.56, "#ffe9a0", "#ffffff", 20], ["orbite", 0.95, 0.50, "#fff0b0", "#ffd45e", 6]], "halo": [0.62, 0.95, "#ffcf5a", "#fff6d8"], "l": ["#ffd878", 1.9, 5.0], "pas": "etoiles"},
+	"or": {"aura": [0.52, 1.25, "#ffb52a", "#ffe9a8", 0.56, false], "cercle": [0.90, "#ffb93a", "#ffe9a8", 0.62, 8.0], "e": [["spirale", 0.02, 0.56, "#ffe9a0", "#ffffff", 20], ["orbite", 0.95, 0.50, "#fff0b0", "#ffd45e", 6]], "halo": [0.62, 0.95, "#ffcf5a", "#fff6d8"], "l": ["#ffd878", 1.9, 5.0], "pas": "etoiles"},
 }
 ## ce qui pousse sous les pas : [forme, teinte, teinte, durée, taille]
 const PAS := {"etoiles": ["etoile", "#ffe08a", "#ffffff", 1.6, 0.085], "braises": ["flamme", "#ff8a3a", "#ffd45e", 1.3, 0.10], "givre": ["flocon", "#d8f8ff", "#9fdcff", 2.2, 0.11], "fleurs": ["fleur", "#ff9ac0", "#ffe08a", 3.4, 0.13]}
@@ -77,7 +77,9 @@ func wear(names: Array) -> void:
 			_put(e)
 		if f.has("aura") and not _bits.any(func(n: Node3D) -> bool: return n.name.begins_with("Aura")):
 			var q: Array = f.aura
-			_put(Eclat.aura(q[0], q[1], Color(q[2]), Color(q[3]), q[4], q[5]))
+			var veil := Eclat.aura(q[0], q[1], Color(q[2]), Color(q[3]), q[4], q[5])
+			veil.set_meta("force", float(q[4]))
+			_put(veil)
 		if f.has("cercle") and not _bits.any(func(n: Node3D) -> bool: return n.name.begins_with("Cercle")):
 			var c: Array = f.cercle
 			_put(Eclat.ring(c[0], Color(c[1]), Color(c[2]), c[3], c[4]))
@@ -190,10 +192,12 @@ func _seeds(id: String) -> void:
 	var d: Array = PAS[id]
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true                 # sans couleur d'exemplaire, le moteur « Compatibility » dessine tout en noir
 	mm.use_custom_data = true
 	mm.mesh = shape(d[0])
 	mm.instance_count = SEMIS
 	for k in SEMIS:
+		mm.set_instance_color(k, Color.WHITE)
 		mm.set_instance_transform(k, Transform3D(Basis(), Vector3(0, -900, 0)))
 		mm.set_instance_custom_data(k, Color(0, 0, 0, 0))
 	_seed_mm = MultiMeshInstance3D.new()
@@ -294,7 +298,7 @@ func _process(delta: float) -> void:
 	var big := 1.0 + 0.55 * sin(_burst * PI)
 	for n in _bits:
 		if n.name.begins_with("Aura"):
-			(n as MeshInstance3D).material_override.set_shader_parameter("force", (0.55 if list.has("cristal") else 0.75) * _shown * (1.0 + 1.6 * _burst))
+			(n as MeshInstance3D).material_override.set_shader_parameter("force", float(n.get_meta("force", 0.6)) * _shown * (1.0 + 1.6 * _burst))
 		elif n is MultiMeshInstance3D:
 			n.scale = Vector3.ONE * big
 	if _light:

@@ -192,6 +192,12 @@ func _furniture(only: String) -> void:
 			w.rotation.z = 0.5
 			root.add_child(w)
 		var bb := mesh.get_aabb()
+		for q: Array in it.get("magie", []):
+			if q[0] == "bocal":
+				var glass := Eclat.make("bocal", float(q[4]), Color(q[5]), Color(q[6]))
+				glass.position = Vector3(q[1], q[2], q[3])
+				root.add_child(glass)
+				bb = bb.merge(AABB(glass.position - Vector3.ONE * float(q[4]), Vector3.ONE * 2.0 * float(q[4])))
 		if it.has("dessin"):
 			var art: String = Db.motifs.modeles[{"tapis_motif": 0, "tableau_motif": 6, "drapeau_motif": 1, "chevalet": 4}.get(id, 0)].d
 			var q := Motifs.quad(id, 0, art)
@@ -378,7 +384,7 @@ func _wardrobe() -> void:
 						var b2: AABB = g.global_transform * g.mesh.get_aabb()
 						bb = b2 if bb.size == Vector3.ZERO else bb.merge(b2)
 				# les ailes et les capes neuves débordent du cadre d'origine : on se règle sur leur vraie taille
-				var big: bool = it.get("nuee", false) and bb.size != Vector3.ZERO
+				var big: bool = (it.get("nuee", false) or it.get("galerie", false)) and it.mesh != "dos_sac_coeur" and bb.size != Vector3.ZERO
 				await _shoot("res://assets/icons/tenue/%s.png" % it.id, (0.70 if wide else 0.42) if not big else maxf(bb.size.x, bb.size.y) * 1.12, Vector3(0.0, 0.50 if wide else 0.47, 0) if not big else Vector3(bb.get_center().x, bb.get_center().y, 0), Vector3(-0.35, 0.18, -1.0))
 				for l in vp.get_children():
 					if l is DirectionalLight3D:
@@ -395,6 +401,9 @@ func _wardrobe() -> void:
 			if it.id == "robe":
 				s = 0.52
 				y = 0.40
+			if it.mesh == "shoes_etoile":
+				s = 0.31
+				y = 0.10
 			if it.mesh in ["top_royal", "top_petales"]:
 				s = 0.56
 				y = 0.40
@@ -422,6 +431,7 @@ func _wardrobe() -> void:
 			if it.id == "couronne" or it.id == "noeud":
 				dir = Vector3(0.2, 0.45, 1.0)
 			var at := Vector3(bb.get_center().x, y, 0)
+			av._glass_hat(it.get("verre", []))
 			if it.slot == "jewel":
 				at = Vector3(0.236, y, 0.004)
 				s = 0.085
@@ -517,8 +527,7 @@ func _portraits(only: String) -> void:
 
 
 func _gallery(only: String) -> void:
-	## Un article de la Galerie sur son socle, devant la nuit de velours : une image entière, aux coins ronds. Et, pour le dressing, une
-	## petite boule de verre par effet.
+	## Un article de la Galerie sur son socle, devant la nuit de velours : une image entière, aux coins ronds.
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/icons/galerie"))
 	const W := 219
 	const H := 150
@@ -580,30 +589,21 @@ func _gallery(only: String) -> void:
 		im.save_png(ProjectSettings.globalize_path("res://assets/icons/galerie/%s.png" % a.id))
 		n += 1
 		back.free()
+	# au dressing, un effet se montre par le milieu de la même image
 	for a: Dictionary in Galerie.shelf("speciaux"):
 		if not a.has("tenue") or only != "" and not String(a.id).contains(only):
 			continue
-		_clear()
-		vp.size = Vector2i(320, 320)
-		vp.transparent_bg = false
-		var orb := Etalage.piece(a, 1.0)
-		root.add_child(orb)
-		cam.look_at_from_position(Vector3(0, 0.52, 1.62), Vector3(0, 0.40, 0))
-		env.background_mode = Environment.BG_COLOR
-		env.background_color = Color.BLACK
-		await get_tree().create_timer(1.3).timeout
-		var im := vp.get_texture().get_image()
-		im.convert(Image.FORMAT_RGBA8)
+		var im := Image.load_from_file(ProjectSettings.globalize_path("res://assets/icons/galerie/%s.png" % a.id)).get_region(Rect2i((W - H) / 2, 0, H, H))
 		im.resize(160, 160, Image.INTERPOLATE_LANCZOS)
-		# ce qui brille n'a pas de contour : plus c'est clair, plus c'est plein
 		for y in 160:
 			for x in 160:
+				var p := (Vector2(x + 0.5, y + 0.5) - Vector2.ONE * 80.0).abs() - Vector2.ONE * 44.0
+				var d := p.max(Vector2.ZERO).length() + minf(maxf(p.x, p.y), 0.0) - 36.0
 				var c := im.get_pixel(x, y)
-				var l := clampf(maxf(c.r, maxf(c.g, c.b)) * 1.5, 0.0, 1.0)
-				im.set_pixel(x, y, Color(c.r / maxf(l, 0.01), c.g / maxf(l, 0.01), c.b / maxf(l, 0.01), l) if l > 0.02 else Color(1, 1, 1, 0))
+				c.a = clampf(0.5 - d, 0.0, 1.0)
+				im.set_pixel(x, y, c)
 		im.save_png(ProjectSettings.globalize_path("res://assets/icons/tenue/%s.png" % a.tenue[0]))
 		n += 1
-		env.background_mode = Environment.BG_CLEAR_COLOR
 
 
 func _beasts(only := "") -> void:
@@ -626,8 +626,15 @@ func _beasts(only := "") -> void:
 		b.set_process(false)
 		b._t = 1.0
 		b._move(0.0)
+		if b.magic:
+			b.magic.visible = false          # une lumière qui s'ajoute n'a pas de contour : sur un fond vide, elle ferait des carrés noirs
 		var h: float = b.infos.h
-		await _shoot("res://assets/icons/objets/bete_%s.png" % l[0], maxf(h, float(b.infos.long)) * 1.22, Vector3(0, h * 0.5, 0), Vector3(0, 0.26, 1))
+		var mid := h * 0.5
+		var s := maxf(h, float(b.infos.long)) * 1.22
+		if b.infos.has("nage") and Db.betes.especes.get(l[1], {}).has("galerie"):
+			mid = float(b.infos.hb) - (0.07 if l[1] == "meduse" else 0.0)
+			s = maxf(float(b.infos.long) * 1.12, 0.52 if l[1] == "meduse" else 0.44)
+		await _shoot("res://assets/icons/objets/bete_%s.png" % l[0], s, Vector3(0, mid, 0), Vector3(0, 0.26, 1))
 	_clear()
 	var m := MeshInstance3D.new()
 	m.mesh = Modeles.mesh("compagnie", "abeille")

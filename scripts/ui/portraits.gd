@@ -36,6 +36,8 @@ static func _take(p: Dictionary) -> SubViewport:
 	beast.rotation_degrees.y = 32.0
 	beast.set_process(false)
 	beast.settle()
+	if beast.magic:
+		beast.magic.visible = false      # une lumière qui s'ajoute n'a pas de contour : sur un fond vide, elle ferait des carrés noirs
 	# même cadrage que les vignettes du jeu
 	var h := beast.height()
 	var cam := Camera3D.new()
@@ -43,6 +45,9 @@ static func _take(p: Dictionary) -> SubViewport:
 	cam.size = maxf(h, float(beast.infos.long)) * 1.22
 	vp.add_child(cam)
 	var at := Vector3(0, h * 0.5, 0)
+	if beast.infos.has("nage") and Compagnons.fiche(p.e).has("galerie"):
+		at.y = float(beast.infos.hb) - (0.07 if p.e == "meduse" else 0.0)
+		cam.size = maxf(float(beast.infos.long) * 1.12, 0.52 if p.e == "meduse" else 0.44)
 	cam.look_at_from_position(at + Vector3(0, 0.26, 1).normalized() * 3.0, at)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()

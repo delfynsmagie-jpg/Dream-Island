@@ -176,6 +176,30 @@ def coffre_pieces():
     return ms
 
 
+def piecette(x, y, z, M=None, c=None):
+    """Une piecette d'or, son bord et son creux."""
+    return La([(0, 0), (0.085, 0), (0.085, 0.022), (0.062, 0.022), (0.060, 0.016), (0, 0.016)], 0, 0, 0, 0, GOLD if c is None else c, 16, M=T(x, y, z) @ (M if M is not None else np.eye(4)))
+
+
+def tas():
+    """Un tas de piecettes : des piles bancales, et celles qui ont roule."""
+    rng = np.random.default_rng(11); ms = []
+    for x, z, n in ((0, 0, 8), (0.17, 0.05, 5), (-0.16, 0.07, 6), (0.03, 0.18, 4), (-0.06, -0.17, 5), (0.20, -0.13, 3), (-0.24, -0.09, 2), (0.14, 0.23, 2)):
+        for k in range(n): ms.append(piecette(x + rng.uniform(-0.014, 0.014), 0.0225 * k, z + rng.uniform(-0.014, 0.014), c=GOLD if (k + n) % 3 else OR2))
+    for x, z, ax, az in ((0.36, 0.10, 6, 0), (-0.36, 0.13, 4, 8), (0.02, 0.36, 74, 0), (0.33, -0.20, 5, -6), (-0.20, 0.30, 7, 0)): ms.append(piecette(x, 0.004 if ax < 40 else 0.080, z, Rx(ax) @ Rz(az), OR2))
+    return ms
+
+
+def bourse():
+    """Une bourse de velours, son cordon d'or, et ce qui deborde."""
+    rng = np.random.default_rng(5)
+    ms = [La([(0, 0), (0.17, 0.0), (0.27, 0.07), (0.29, 0.18), (0.23, 0.31), (0.125, 0.40), (0.115, 0.43), (0.17, 0.50), (0.215, 0.55), (0.190, 0.55), (0.10, 0.46), (0, 0.44)], 0, 0, 0, 1, None, 26), La([(0.112, 0), (0.142, 0.012), (0.142, 0.034), (0.112, 0.046)], 0, 0.394, 0, 0, GOLD, 26)]
+    ms += [Tu([(0.02 * s, 0.415, 0.13), (0.09 * s, 0.36, 0.23), (0.10 * s, 0.25, 0.285)], 0.013, 0, GOLD, 7) for s in (-1, 1)] + [Sp(0.028, 0.034, 0.028, 0.10 * s, 0.235, 0.288, 0, OR2, 9, 7) for s in (-1, 1)] + [St(0.085, 0, 0, 0, 0, OR2, 0.02, M=T(0, 0.185, 0.284) @ Rx(-6))]
+    for k in range(11): a = k * 2.4; r = 0.10 * np.sqrt(rng.random()); ms.append(piecette(np.cos(a) * r, 0.49 + 0.012 * (k % 5), np.sin(a) * r, Rx(rng.uniform(-28, 28)) @ Rz(rng.uniform(-28, 28)), OR2 if k % 3 == 0 else GOLD))
+    for x, z, ax in ((0.33, 0.16, 6), (-0.31, 0.20, 5), (0.20, 0.33, 8)): ms.append(piecette(x, 0.004, z, Rx(ax), OR2))
+    return ms
+
+
 def fauteuil():
     """Une bergere de velours, pour ceux qui attendent."""
     ms = [B(0.92, 0.20, 0.78, 0, 0.26, 0.02, 1, None, r=0.08), B(0.96, 0.10, 0.82, 0, 0.18, 0.02, 0, GOLD, r=0.03)] + [La([(0, 0), (0.035, 0), (0.055, 0.12), (0.03, 0.20), (0, 0.20)], x, 0, z, 0, GOLD, 10) for x in (-0.38, 0.38) for z in (-0.28, 0.34)]
@@ -198,7 +222,7 @@ def main(what):
     if "bat" in what: b.main(["galerie"])
     if "salle" in what:
         out = {}
-        for k, f, sol in (("salle", salle, None), ("rideau_g", lambda: rideau(1), None), ("rideau_d", lambda: rideau(-1), None), ("comptoir", comptoir, 0.0), ("socle", socle_, 0.0), ("anneau", anneau, None), ("estrade", estrade, 0.0), ("lustre", lustre, None), ("miroir", miroir, 0.0), ("coffre_pieces", coffre_pieces, 0.0), ("fauteuil", fauteuil, 0.0), ("tapis", tapis, None), ("plaque", panneau_rayon, 0.0)):
+        for k, f, sol in (("salle", salle, None), ("rideau_g", lambda: rideau(1), None), ("rideau_d", lambda: rideau(-1), None), ("comptoir", comptoir, 0.0), ("socle", socle_, 0.0), ("anneau", anneau, None), ("estrade", estrade, 0.0), ("lustre", lustre, None), ("miroir", miroir, 0.0), ("coffre_pieces", coffre_pieces, 0.0), ("tas", tas, 0.0), ("bourse", bourse, 0.0), ("fauteuil", fauteuil, 0.0), ("tapis", tapis, None), ("plaque", panneau_rayon, 0.0)):
             m = merge(f(), "objet"); 
             if k not in ("anneau", "tapis"): vertex_ao([m], 20, 0.8, 0.75, ground=sol)
             g = m.uv2[:, 1] > 0.3; m.c[g, 3] = 1; out[k] = m
