@@ -262,7 +262,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Plus simple (0.23)**
 
-- `Main._knock` : une boutique fermée est fermée, on ne réveille plus son marchand. La mairie garde sa sonnette de nuit, pour Aubin. La Pension des Chapeaux est devenue la Maison des marchands, avec son panneau.
+- `Main._knock` : une boutique fermée est fermée, on ne réveille plus son marchand. Depuis la petite mise à jour du 30 décembre au soir, la mairie aussi, de 22 h à 7 h : plus de sonnette. `Missions.opens_at` donne l'heure à la page des quêtes. La Pension des Chapeaux est devenue la Maison des marchands, avec son panneau.
 - Aéroport, musée, Galerie, défis, Maison des marchands : la même caméra que dans les maisons, à gauche, en face, à droite (`CameraRig.TURN`, essai `t_camera_salles`).
 - Parcours : rien ne reste entre la caméra et le personnage. Une croix rouge, en haut à gauche, arrête chaque jeu après une question.
 - Accueil : un seul bouton de réglages.
@@ -316,7 +316,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet, les personnages qui flottent et les parties abîmées | Plus de 83 000 gestes sur 75 parties, dont trois dans la grande ville et deux lâchées dans la grotte, 0 erreur après corrections |
 | De deux à cinq joueurs au hasard sur la même île (`tests/duo.gd`, scène `hasard`) | Chacun touche à tout de son côté, puis toutes les îles sont comparées élément par élément, quatre fois par partie | Neuf parties, dont une à cinq : 2 100 éléments identiques à chaque fois |
 | Tour de l'île et des pièces en images (`tools/dev/tour.tscn`) | Photos sous des angles tirés au hasard : promenade, construction, 29 pièces, dialogues, trouvailles, longue-vue, regardées une à une | 330 images le 23 décembre, six défauts trouvés et corrigés |
-| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 15 332 textes en français, 15 457 en anglais, 15 346 en espagnol, le 30 décembre : un seul problème (« Homme ou femme ? », en très grande taille de texte), corrigé dans la version qui suit la 0.23 |
+| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 15 332 textes en français, 15 457 en anglais, 15 346 en espagnol, le 30 décembre : un seul problème (« Homme ou femme ? », en très grande taille de texte), corrigé dans la petite mise à jour de la 0.23 |
 | Le jeu entier en anglais et en espagnol (`tests/parcours.gd`, `langue=en`, `langue=es`) | Dix groupes d'étapes joués dans chaque langue : aucune phrase ne reste en français, et les phrases composées pendant le jeu (1 570) sont relues | Réussi le 30 décembre |
 | Fermer le jeu dans une autre langue (`tests/fermeture.tscn`) | Le programme se ferme sans erreur | Réussi le 30 décembre, à chaque version depuis |
 | Toute la chaîne d'achat, avec un faux magasin (`tests/caisse.tscn`, `serveur/essai/galerie.mjs`, étape `galerie` du parcours) | Prix, code d'un adulte, plafond, achat, reçu signé ou falsifié, deuxième envoi du même achat, coupure, remboursement, achats retrouvés | Réussi le 30 décembre. **Aucun vrai paiement n'a jamais été essayé** : il faut le compte Google Play |
@@ -358,7 +358,9 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Au manoir, la croix cachait le premier cœur | Corrigé dans la 0.23 : `Donjon._paint` |
 | À la deuxième plongée, le personnage s'enfonçait dans le sable | Corrigé avant la sortie de la 0.23 : `Abysses.dive` |
 | Sous le casque de plongée, les grandes coiffures traversaient le verre | Corrigé avant la sortie de la 0.23 : `hair.gdshader`, `bocal` |
-| « Homme ou femme ? » dépassait un peu de son cadre, seulement en très grande taille de texte | Trouvé le soir de la sortie de la 0.23, corrigé dans la 0.23.1 : `CorpsPanel` |
+| Un toit tout proche de la caméra pouvait remplir un tiers de l'image (au sud de la place) | Corrigé dans la petite mise à jour de la 0.23 : `CameraRig._make_room`, essai `t_camera_toits`. Au village, un toit couvre plus d'un cinquième de l'image dans 7 à 8 % des positions essayées autour des bâtiments, contre 18 à 22 % avant |
+| En quittant l'île d'un ami, l'île se construisait deux fois avant l'accueil | Corrigé dans la petite mise à jour de la 0.23 : `Main._back_to_title` choisit d'abord la partie, puis construit son île une seule fois |
+| « Homme ou femme ? » dépassait un peu de son cadre, seulement en très grande taille de texte | Trouvé le soir de la sortie de la 0.23, corrigé dans la petite mise à jour de la 0.23 : `CorpsPanel` |
 | En ville, casser un rocher du parc provoquait une erreur et rien ne tombait (vu par le joueur au hasard, graine 71) | Corrigé en 0.21 : `Pickups._loot()` |
 | Courrier, histoires, mairie, musée : « Jour 20913 » au lieu de la date | Corrigé en 0.21 : `Saison.when` et `Saison.brief` |
 | La canne à pêche pointait derrière la tête, la hache et la pioche frappaient en l'air (présent depuis le début, vu sur les photos du bateau) | Corrigé dans la 0.21 : `scripts/characters/poignet.gd`, essai `t_poignet` |

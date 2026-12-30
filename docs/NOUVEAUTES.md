@@ -2,6 +2,17 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.23, petite mise à jour
+
+Elle joue avec la 0.23 de tes amis, et ta partie en cours est gardée.
+
+- **La mairie aussi ferme la nuit**, de 22 h à 7 h. Il n'y a plus de sonnette : on attend le matin, comme pour les magasins. La page des quêtes dit à quelle heure revenir voir Aubin.
+- **La caméra ne laisse plus un toit remplir un coin de l'écran.** On le voyait au sud de la place, avec le grand toit rouge de la boutique.
+- Quand tu quittes l'île d'un ami, tu reviens plus vite à l'accueil.
+- La question « Homme ou femme ? » tient dans son cadre, même en très grande taille de texte.
+
+Tu n'avais pas encore la 0.23 ? Tout ce qu'elle apporte est là aussi : les abysses et le temple englouti, homme ou femme, les parcours dégagés.
+
 ## 0.23
 
 **Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.
