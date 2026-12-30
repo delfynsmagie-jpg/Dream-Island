@@ -234,6 +234,7 @@ func move(p: Vector2, rel: Vector2, i := 0) -> void:
 func tap(p: Vector2, i := 0) -> void:
 	# une fenêtre qui s'ouvre n'écoute pas encore les doigts
 	await wait(func(): return not main.layer.get_children().any(func(c: Node) -> bool: return c is Panneau and (c as Panneau)._glass != null and (c as Panneau)._want), 1.0)
+	Bouton._last[0] = -9999          # l'essai va parfois dix fois plus vite que la montre : ses touchers ne sont pas ceux d'un doigt qui tremble
 	touch(p, true, i)
 	await get_tree().process_frame
 	await get_tree().process_frame
