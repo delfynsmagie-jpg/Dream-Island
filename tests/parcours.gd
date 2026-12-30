@@ -7832,8 +7832,8 @@ func e_galerie() -> void:
 	await shot("galerie")
 	var kinds := {}
 	for x: Interactable in main.room.inter.all():
-		kinds[x.kind if x.kind != "rayon" else "rayon_" + String(x.data.rayon)] = main.room.walk.connected(main.player.pos2(), x.stand)
-	await check("tout s'atteint : Opaline, le miroir, les cinq rayons et la porte", kinds.size() == 8 and kinds.values().all(func(v: bool) -> bool: return v))
+		kinds[x.kind if x.kind != "rayon" else "rayon_" + String(x.data.rayon)] = not main.room.walk.blocked(x.stand, 0.18) and not main.room.walk.find_path(main.player.pos2(), x.stand).is_empty()
+	await check("tout s'atteint : Opaline, le miroir, les cinq rayons et la porte (%s)" % ", ".join(kinds.keys().filter(func(k: String) -> bool: return not kinds[k])), kinds.size() == 8 and kinds.values().all(func(v: bool) -> bool: return v))
 	var i := _in_room("hote")
 	main.player.teleport(i.stand, Vector2(0, -1))
 	await pause(0.5)

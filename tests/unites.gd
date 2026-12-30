@@ -63,13 +63,13 @@ func t_contenu() -> void:
 
 func t_modeles() -> void:
 	var names := {}
-	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures"]:
+	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures", "avatar_galerie"]:
 		var n: Node = load("res://assets/models/%s.glb" % f).instantiate()
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			names[String(m.name)] = true
 		n.free()
 	for it in Db.wardrobe["items"]:
-		check("modele de %s (%s)" % [it.id, it.mesh], names.has(it.mesh))
+		check("modele de %s (%s)" % [it.id, it.mesh], names.has(it.mesh) or it.slot == "effet" and it.mesh == "" and Atours.EFFETS.has(it.fx))
 	for h in Db.wardrobe.hair:
 		check("coiffure %s" % h.id, names.has("hair_" + h.id))
 
@@ -5188,3 +5188,165 @@ func t_compteurs() -> void:
 		check("l'étape %s voyage" % id, known.has(id))
 	for id: String in Guide.MOISSON:
 		check("la moisson %s voyage" % id, known.has(Guide.MOISSON[id][0]))
+
+
+# --- la Galerie des Merveilles ----------------------------------------------------------------------------------------------------------
+
+func t_galerie() -> void:
+	## Le catalogue : chaque article existe pour de bon, à un prix que Google accepte, et le serveur vend la même chose.
+	var seen := {}
+	var worn := {}
+	var server_: Dictionary = Db.read_json("res://serveur/src/articles.json")
+	var name_ := RegEx.create_from_string("^[a-z0-9][a-z0-9_]{0,39}$")
+	for a: Dictionary in Galerie.all():
+		check("article %s : une seule fois, un nom que Google accepte" % a.id, not seen.has(a.id) and name_.search(a.id) != null)
+		seen[a.id] = true
+		check("%s : son prix" % a.id, int(a.cents) >= 50 and int(a.cents) <= (10000 if a.rayon == "pieces" else 500) and int(a.cents) % 50 == 0)
+		check("%s : sa rarete, son rayon, sa description" % a.id, Galerie.data().raretes.has(a.rarete) and Galerie.data().rayons.any(func(r: Array) -> bool: return r[0] == a.rayon) and String(a.desc).length() in range(8, 96))
+		check("%s : son image" % a.id, ResourceLoader.exists("res://assets/icons/galerie/%s.png" % a.id))
+		check("%s : le serveur dit pareil" % a.id, server_.has(a.id) and int(server_[a.id]) == int(a.get("piecettes", 0)))
+		check("%s : une seule sorte de bien" % a.id, ["piecettes", "tenue", "bete", "objet"].filter(func(k: String) -> bool: return a.has(k)).size() == 1)
+		for w: String in a.get("tenue", []):
+			check("%s : la piece %s existe, et n'est qu'ici" % [a.id, w], Db.wardrobe_item(w).get("galerie", false) and not worn.has(w) and Galerie.of_look(w) == a.id)
+			worn[w] = true
+		if a.has("bete"):
+			var f := Compagnons.fiche(a.bete)
+			check("%s : le compagnon existe, et ne s'adopte pas chez Brume" % a.id, f.has("galerie") and f.has("cadeau") and ResourceLoader.exists("res://assets/icons/objets/bete_%s.png" % a.bete) and ResourceLoader.exists(Son.path_of(f.cri)))
+			Jeu.state.eclats = Jeu.threshold(40)
+			check("%s : ni au refuge" % a.id, a.bete not in Compagnons.open_kinds())
+		if a.has("objet"):
+			check("%s : le meuble existe, et ne se vend nulle part" % a.id, Db.items[a.objet].get("exclu", false) and Db.items[a.objet].get("galerie", false) and int(Db.items[a.objet].valeur) == 0 and not Db.recettes.has(a.objet))
+	check("le serveur ne vend rien de plus", server_.size() == seen.size())
+	for it: Dictionary in Db.wardrobe["items"]:
+		if it.get("galerie", false):
+			check("%s : dans un article" % it.id, worn.has(it.id))
+			check("%s : son effet existe" % it.id, not it.has("fx") or Atours.EFFETS.has(it.fx))
+	for id: String in Db.items:
+		if Db.items[id].get("galerie", false):
+			check("meuble %s : dans un article" % id, Galerie.all().any(func(a: Dictionary) -> bool: return a.get("objet", "") == id))
+	for k: String in Db.betes.especes:
+		if Db.betes.especes[k].get("galerie", false):
+			check("compagnon %s : dans un article" % k, Galerie.all().any(func(a: Dictionary) -> bool: return a.get("bete", "") == k))
+	# les cinq rayons du cahier des charges, et les sept packs
+	check("sept packs : 1, 2, 5, 10, 20, 50 et 100 euros", Galerie.shelf("pieces").map(func(a: Dictionary) -> int: return int(a.cents)) == [100, 200, 500, 1000, 2000, 5000, 10000])
+	var before := 0.0
+	for a: Dictionary in Galerie.shelf("pieces"):
+		var per := float(a.piecettes) / float(a.cents)
+		check("%s : un plus gros pack n'est jamais moins avantageux, ni beaucoup plus" % a.id, per >= before and per <= 13.5)
+		before = per
+	for r: Array in Galerie.data().rayons:
+		check("rayon %s : quatre raretes" % r[0], Galerie.data().raretes.keys().all(func(q: String) -> bool: return not Galerie.shelf(r[0], q).is_empty()))
+	check("les euros s'ecrivent a la francaise", Galerie.euros(50) == "0,50\u00a0€" and Galerie.euros(10000) == "100,00\u00a0€")
+	check("les milliers aussi", GaleriePanel.group(1000) == "1\u202f000" and GaleriePanel.group(130000) == "130\u202f000")
+	# ce qui est expose change, et ce sont de vrais articles
+	var days := {}
+	for d in 12:
+		var o := LieuGalerie.of_day(20900 + d)
+		days[JSON.stringify(o)] = true
+		check("jour %d : deux tenues, trois betes, trois meubles, trois objets" % d, o.tenues.size() == 2 and o.betes.size() == 3 and o.meubles.size() == 3 and o.speciaux.size() == 3)
+		for id: String in o.tenues + o.betes + o.meubles + o.speciaux:
+			check("expose : %s" % id, not Galerie.fiche(id).is_empty())
+	check("et cela change tous les jours", days.size() >= 11)
+
+
+func t_galerie_compte() -> void:
+	## Rien n'est a nous sans un recu signe, et une partie ne recoit ses affaires qu'une fois.
+	Galerie.path = "user://galerie_unites.json"
+	var wipe := func() -> void:
+		if FileAccess.file_exists(Galerie.path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(Galerie.path))
+		Galerie.forget()
+	wipe.call()
+	Galerie.key = ""
+	check("rien au depart", not Galerie.has("licorne") and not Galerie.has_look("g_tee") and Galerie.history().is_empty() and Galerie.waiting().is_empty())
+	check("et aucun fichier n'est ecrit pour rien", not FileAccess.file_exists(Galerie.path))
+	check("un vetement de la Galerie n'est pas a nous", not Jeu.owns(Db.wardrobe_item("g_tee")) and Jeu.owns(Db.wardrobe_item("tee")))
+	var c := Caisse.new()
+	add_child(c)
+	c.start()
+	check("sans Google Play, la caisse est absente", c.state == Caisse.Etat.ABSENTE and not Caisse.possible())
+	c.queue_free()
+	var key := Crypto.new().generate_rsa(2048)
+	var pub := key.save_to_string(true)
+	var make := func(arts: Array, packs: Array, who := "", when := 1000) -> Array:
+		var r := JSON.stringify({"v": 1, "compte": who if who != "" else Galerie.number(), "emis": when, "articles": arts, "pieces": packs})
+		return [r, Marshalls.raw_to_base64(Crypto.new().sign(HashingContext.HASH_SHA256, r.sha256_buffer(), key))]
+	var r: Array = make.call([["licorne", 5, "GPA.1", "paye"], ["tee", 6, "GPA.2", "annule"]], [["p1", 5500, "pieces_5", 7, "GPA.3"]])
+	check("sans la cle du serveur, un recu ne vaut rien", not Galerie.accept(r[0], r[1]))
+	Galerie.key = pub
+	check("un recu signe par un autre non plus", not Galerie.accept(r[0], Marshalls.raw_to_base64(Crypto.new().sign(HashingContext.HASH_SHA256, r[0].sha256_buffer(), Crypto.new().generate_rsa(2048)))))
+	var alien: Array = make.call([["phenix", 5, "GPA.9", "paye"]], [], "f".repeat(64))
+	check("ni le recu d'un autre telephone", not Galerie.accept(alien[0], alien[1]) and not Galerie.has("phenix"))
+	check("le bon recu, oui", Galerie.accept(r[0], r[1]) and Galerie.paid("licorne") and not Galerie.paid("tee") and Galerie.refunded("tee"))
+	var old: Array = make.call([], [], "", 10)
+	check("un vieux recu ne remplace pas le nouveau", not Galerie.accept(old[0], old[1]) and Galerie.paid("licorne"))
+	Galerie.forget()
+	check("il se relit apres un redemarrage", Galerie.paid("licorne") and Galerie.history().size() == 3)
+	check("l'historique, du plus recent au plus ancien", Galerie.history().map(func(h: Array) -> String: return h[1]) == ["pieces_5", "tee", "licorne"])
+	# livrer
+	Jeu.state.started = true
+	var had := int(Jeu.state.songes)
+	check("un pack et un compagnon attendent", Galerie.waiting().size() == 2)
+	var pack: Array = Galerie.waiting()[0]
+	check("la partie ne s'enregistre pas : le pack reste au compte", Galerie.receive(pack, func() -> bool: return false) and int(Jeu.state.songes) == had + 5500 and not Galerie.mine().verses.has("p1"))
+	check("mais il n'est pas verse deux fois ici", not Galerie.receive(pack, func() -> bool: return true) and int(Jeu.state.songes) == had + 5500)
+	Galerie.waiting()
+	check("la partie s'en souvient, et le compte l'apprend", Galerie.mine().verses.has("p1"))
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	check("une autre partie ne le recoit pas", not Galerie.waiting().any(func(w: Array) -> bool: return w[0] == "pack"))
+	Jeu.visite = {"chez": "ami"}
+	check("chez un ami, rien ne se livre", Galerie.waiting().is_empty())
+	Jeu.visite = {}
+	# ce que les parents ont decide
+	var keep := [Settings.values.achats, Settings.values.achats_max]
+	Settings.values.achats = false
+	check("achats fermes", Merveilles.why_not("tee") != "")
+	Settings.values.achats = true
+	Settings.values.achats_max = 10
+	var now := int(Time.get_unix_time_from_system() * 1000.0)
+	r = make.call([["licorne", now, "GPA.1", "paye"], ["phenix", now, "GPA.4", "paye"], ["tenue_galaxie", now - 40 * 86400000, "GPA.5", "paye"]], [], "", 2000)
+	Galerie.accept(r[0], r[1])
+	check("8 euros ce mois-ci, le reste est plus vieux", Galerie.spent() == 800)
+	check("le plafond de 10 euros laisse passer 2 euros, pas 3", Merveilles.why_not("axolotl") == "" and Merveilles.why_not("chapeau_bocal") != "")
+	Settings.values.achats_max = 0
+	check("sans plafond, tout passe", Merveilles.why_not("pieces_100") == "")
+	Settings.values.achats = keep[0]
+	Settings.values.achats_max = keep[1]
+	# une allure avec des pieces qui ne sont pas a nous se range toute seule
+	var look := Avatar.default_look().merged({"top": ["g_veste", 0], "hat": ["g_galaxie_tete", 1], "effet": ["g_fx_or", 0], "shoes": ["bottes", 0]}, true)
+	Galerie.undress(look)
+	check("ce qui est a nous reste, le reste part", look.top == ["tee", 0] and look.hat == ["g_galaxie_tete", 1] and look.effet == [] and look.shoes == ["bottes", 0])
+	# l'ile terminee du createur : tout s'essaie, rien n'est achete
+	Jeu.slot = Vitrine.SLOT
+	check("sur l'ile terminee, tout s'essaie", Galerie.has("phenix") and Galerie.has_look("g_fx_or") and Galerie.waiting().is_empty())
+	Jeu.slot = ""
+	check("et seulement la", not Galerie.has("faon_etoile"))
+	wipe.call()
+	Galerie.path = Galerie.PATH
+	Galerie.key = "?"
+	Galerie.forget()
+
+
+func t_galerie_tenues() -> void:
+	## Ce qui se porte : le reseau l'accepte, les effets s'allument et s'eteignent, le geste ne marche qu'avec une tenue legendaire.
+	var a := Avatar.new()
+	add_child(a)
+	for x: Dictionary in Galerie.all():
+		if not x.has("tenue"):
+			continue
+		var l := Etalage.outfit(x.id)
+		for w: String in x.tenue:
+			check("%s : %s est mise" % [x.id, w], l[Db.wardrobe_item(w).slot] == [w, 0])
+		check("%s : un ami la voit telle quelle" % x.id, Protocole.look(l) == l or Protocole.look(l).top == l.top)
+		a.apply_look(l)
+		check("%s : ses effets" % x.id, a.magic().is_empty() or a.atours != null and a.atours.list == a.magic())
+		check("%s : le geste « Merveille »" % x.id, a.wonder() == (x.rarete == "legendaire"))
+	a.apply_look(Avatar.default_look())
+	check("on se change : tout s'eteint", a.magic().is_empty() and a.atours.list.is_empty() and a.atours._bits.is_empty() and not a.wonder())
+	a.queue_free()
+	for k: String in Atours.EFFETS:
+		for q: Array in Atours.EFFETS[k].get("e", []):
+			check("effet %s : la forme %s existe" % [k, q[0]], Eclat.SORTES.has(q[0]) or q[0] in ["halo", "bocal", "aurore", "cercle"])
+		check("effet %s : ce qu'il seme" % k, not Atours.EFFETS[k].has("pas") or Atours.PAS.has(Atours.EFFETS[k].pas))
+

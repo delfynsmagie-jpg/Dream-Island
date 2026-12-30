@@ -347,9 +347,9 @@ func cheer() -> void:
 	## C'est à nous : l'aperçu fait la fête.
 	var e := Eclat.make("gerbe", 0.7, Color("#ffe08a"), Color("#ff9fd0"), 30)
 	_vp.add_child(e)
-	get_tree().create_timer(3.0).timeout.connect(func() -> void:
-		if is_instance_valid(e):
-			e.queue_free())
+	var t := e.create_tween()
+	t.tween_interval(3.0)
+	t.tween_callback(e.queue_free)
 	if _shown.has("avatar"):
 		(_shown.avatar as Avatar).play_action("happy")
 	if _shown.has("bete"):
