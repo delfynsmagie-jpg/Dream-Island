@@ -178,10 +178,10 @@ func _paint() -> void:
 		_zone.draw_style_box(b, r.grow(6.0 * on))
 		var u := minf(r.size.x, r.size.y) * (0.46 + 0.06 * on)
 		_zone.draw_texture_rect(Style.icon(SIGNES[k]), Rect2(r.get_center() - Vector2.ONE * u * 0.5, Vector2.ONE * u), false, Color(1, 1, 1, 0.70 + 0.30 * on))
-	_zone.draw_string(Style.F_TITRE, Vector2(6, 44), _say, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Style.NUIT)
+	_zone.draw_string(Style.F_TITRE, Vector2(6, 44), Langue.t(_say), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Style.NUIT)
 	var txt := "%d note%s" % [song.size(), "s" if song.size() > 1 else ""]
-	var w := Style.F_TITRE.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	_zone.draw_string(Style.F_TITRE, Vector2(_zone.size.x - w - 8, 42), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.NUIT_DOUX)
+	var w := Style.F_TITRE.get_string_size(Langue.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	_zone.draw_string(Style.F_TITRE, Vector2(_zone.size.x - w - 8, 42), Langue.t(txt), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.NUIT_DOUX)
 	if step == Etape.JOUE:
 		for k in song.size():
 			_zone.draw_circle(Vector2(_zone.size.x * 0.5 + (k - (song.size() - 1) * 0.5) * 20.0, 34), 6.0, Style.CORAIL if k < _i else Color(Style.NUIT_DOUX, 0.35))
@@ -193,5 +193,5 @@ func _paint() -> void:
 
 
 func _center(t: String, y: float, fs: int) -> void:
-	var w := Style.F_TITRE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	_zone.draw_string(Style.F_TITRE, Vector2((_zone.size.x - w) * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+	var w := Style.F_TITRE.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	_zone.draw_string(Style.F_TITRE, Vector2((_zone.size.x - w) * 0.5, y), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)

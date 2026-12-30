@@ -77,7 +77,7 @@ func _draw() -> void:
 	for b: Array in _todo:
 		var r: Rect2 = b[0]
 		draw_style_box(Style.box(Color(Style.CREME, 0.97 * b[3]), 22, 0, 8), r)
-		draw_multiline_string(Style.F_TEXTE, r.position + Vector2(18, 10 + Style.F_TEXTE.get_ascent(b[4])), b[2], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 36.0, b[4], -1, Color(Style.NUIT, b[3]))
+		draw_multiline_string(Style.F_TEXTE, r.position + Vector2(18, 10 + Style.F_TEXTE.get_ascent(b[4])), Langue.t(b[2]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 36.0, b[4], -1, Color(Style.NUIT, b[3]))
 
 
 func _draw_folk(cam: Camera3D) -> void:
@@ -111,14 +111,14 @@ func _draw_names(cam: Camera3D) -> void:
 			p.y = minf(p.y, cam.unproject_position(v.bubble.global_position + Vector3(0, 0.16, 0)).y)      # au-dessus de sa petite icône
 		var fs := Style.ts(23)
 		var t: String = Db.habitants[w].nom
-		var wide := Style.F_FORT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
+		var wide := Style.F_FORT.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
 		var r := stack(Rect2(p + Vector2(-wide * 0.5, -fs * 1.6), Vector2(wide, fs * 1.6)), _placed, 88.0)
 		if r.size == Vector2.ZERO or not Rect2(Vector2.ZERO, size).intersects(r):
 			continue
 		_placed.append(r.grow(3.0))
 		var k: float = _near[w]
 		draw_style_box(Style.box(Color(Style.CREME, 0.94 * k), 15, 0, 5 if k > 0.9 else 0), r)
-		draw_string(Style.F_FORT, Vector2(r.position.x + 14.0, r.end.y - fs * 0.47), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Style.NUIT, k))
+		draw_string(Style.F_FORT, Vector2(r.position.x + 14.0, r.end.y - fs * 0.47), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Style.NUIT, k))
 
 
 func _draw_friends(cam: Camera3D) -> void:
@@ -142,7 +142,7 @@ func _draw_friends(cam: Camera3D) -> void:
 
 func _name(p: Vector2, a: Ami, fade: float) -> void:
 	var fs := Style.ts(22)
-	var w := Style.F_FORT.get_string_size(a.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var w := Style.F_FORT.get_string_size(Langue.t(a.nom), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var ic := ""
 	if int(a.state.get("etat", 0)) & Ami.Etat.CHANTIER:
 		ic = "marteau"
@@ -151,7 +151,7 @@ func _name(p: Vector2, a: Ami, fade: float) -> void:
 	var iw := 28.0 if ic != "" else 0.0
 	var r := Rect2(p + Vector2(-(w + iw) * 0.5 - 12.0, -fs * 1.55), Vector2(w + iw + 24.0, fs * 1.55))
 	draw_style_box(Style.box(Color(Style.NUIT, 0.62 * fade), 16, 0, 0), r)
-	draw_string(Style.F_FORT, Vector2(r.position.x + 12.0, r.end.y - fs * 0.44), a.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, fade))
+	draw_string(Style.F_FORT, Vector2(r.position.x + 12.0, r.end.y - fs * 0.44), Langue.t(a.nom), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, fade))
 	if ic != "":
 		draw_texture_rect(Style.icon(ic), Rect2(Vector2(r.end.x - 34.0, r.get_center().y - 12.0), Vector2(24, 24)), false, Color(1, 1, 1, fade))
 
@@ -166,7 +166,7 @@ func _bubble(cam: Camera3D, who: Vector3, t: String, left: float, always := true
 		return false                     # on ne voit pas celui qui parle
 	var fs := Style.ts(24)
 	var room := minf(360.0, size.x * 0.4)
-	var s := Style.F_TEXTE.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, room, fs)
+	var s := Style.F_TEXTE.get_multiline_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_CENTER, room, fs)
 	s.x = minf(room, maxf(s.x, 40.0))
 	var k := clampf(left / 0.25, 0.0, 1.0)
 	var r := Rect2(p + Vector2(-s.x * 0.5 - 18.0, -s.y - 34.0), s + Vector2(36, 22))

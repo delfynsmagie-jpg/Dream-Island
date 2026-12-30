@@ -1022,7 +1022,8 @@
   "icone": "etal",
   "mesure": "stat:achats_marche",
   "n": 10,
-  "songes": 400
+  "songes": 400,
+  "titre": ""
  },
  "marche_2": {
   "nom": "Pilier du marché",
@@ -1039,7 +1040,8 @@
   "icone": "cargo",
   "mesure": "stat:achats_cargo",
   "n": 20,
-  "songes": 1200
+  "songes": 1200,
+  "titre": ""
  },
  "geants_1": {
   "nom": "Plus gros que le bateau",
@@ -1056,7 +1058,8 @@
   "icone": "recherche",
   "mesure": "stat:coffres_enigmes",
   "n": 1,
-  "songes": 1500
+  "songes": 1500,
+  "titre": "Ami des trois lampes"
  },
  "enigmes_2": {
   "nom": "Maître des énigmes",
@@ -1073,7 +1076,8 @@
   "icone": "gant",
   "mesure": "stat:combats_gagnes",
   "n": 5,
-  "songes": 800
+  "songes": 800,
+  "titre": ""
  },
  "arene_2": {
   "nom": "Champion de l'arène",
@@ -1090,7 +1094,8 @@
   "icone": "fantome",
   "mesure": "stat:barons",
   "n": 1,
-  "songes": 1000
+  "songes": 1000,
+  "titre": "Chasseur de baron"
  },
  "manoir_2": {
   "nom": "Terreur des Ombres",
@@ -1116,7 +1121,8 @@
   "icone": "avion",
   "mesure": "stat:vols",
   "n": 1,
-  "songes": 600
+  "songes": 600,
+  "titre": "Tête dans les nuages"
  },
  "vol_2": {
   "nom": "As du ciel",

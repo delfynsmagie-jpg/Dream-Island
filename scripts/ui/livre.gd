@@ -233,7 +233,7 @@ func _need(l: Array) -> Control:
 	tx.mouse_filter = MOUSE_FILTER_IGNORE
 	# une ligne trop longue passe à la suite au lieu d'élargir la fiche
 	var room_ := side_w - (62.0 if l[0] else 10.0)
-	if tx.get_theme_font("font").get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, tx.get_theme_font_size("font_size")).x > room_:
+	if tx.get_theme_font("font").get_string_size(Langue.t(l[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, tx.get_theme_font_size("font_size")).x > room_:
 		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tx.custom_minimum_size.x = room_
 	h.add_child(tx)

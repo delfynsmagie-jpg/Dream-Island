@@ -423,9 +423,9 @@ func _paint() -> void:
 	_emblem(Vector2(c.x - w * 0.5 + 38, c.y), 0, 24.0)
 	_emblem(Vector2(c.x + w * 0.5 - 38, c.y), 1, 24.0)
 	var s := "%d %%" % roundi(a * 100.0)
-	draw_string(Style.F_TITRE, Vector2(bar.position.x + 4, bar.position.y - 6), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.NUIT)
+	draw_string(Style.F_TITRE, Vector2(bar.position.x + 4, bar.position.y - 6), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.NUIT)
 	s = "%d %%" % roundi(b * 100.0)
-	draw_string(Style.F_TITRE, Vector2(bar.end.x - 4 - Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, bar.position.y - 6), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.NUIT)
+	draw_string(Style.F_TITRE, Vector2(bar.end.x - 4 - Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, bar.position.y - 6), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Style.NUIT)
 	if ended_at < 0.0:
 		draw_circle(c, 39, Style.CREME, true, -1.0, true)
 		_dial(c)

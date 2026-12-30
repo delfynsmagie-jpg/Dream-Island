@@ -5,12 +5,14 @@ extends Control
 signal start_new
 signal resume
 signal settings
+signal tongue                        ## choisir sa langue
 signal local
 signal showcase
 
 var _logo: TextureRect
 var _box: VBoxContainer
 var _gear: Bouton
+var _globe: Bouton
 var _ver: Label
 var _new: Bouton                     ## une version plus récente existe
 var _talk: Bouton                    ## le Discord du jeu
@@ -64,6 +66,12 @@ func _ready() -> void:
 	_gear.sound = "ui_ouvrir"
 	_gear.pressed.connect(func() -> void: settings.emit())
 	add_child(_gear)
+	if Langue.ready_ones().size() > 1:
+		_globe = Bouton.disc("globe_net", 88)
+		_globe.name = "Langue"
+		_globe.sound = "ui_ouvrir"
+		_globe.pressed.connect(func() -> void: tongue.emit())
+		add_child(_globe)
 	_ver = Style.label("Version %s" % ProjectSettings.get_setting("application/config/version"), 20, Color(1, 1, 1, 0.85), Style.F_FORT)
 	_ver.add_theme_color_override("font_outline_color", Color(0.18, 0.14, 0.36, 0.55))
 	_ver.add_theme_constant_override("outline_size", 6)
@@ -90,6 +98,11 @@ func _ready() -> void:
 	if m.due():
 		m.answered.connect(func(_ok: bool) -> void: _tell_version())
 		m.ask()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _ver != null:
+		_layout.call_deferred()
 
 
 func _add_showcase() -> void:
@@ -179,6 +192,8 @@ func _layout() -> void:
 	_box.size = Vector2(col, bh)
 	_box.position = Vector2(cx - col * 0.5, minf(top + maxf(0.0, (size.y - m.w - 24.0 - top - bh) * 0.5), size.y - m.w - 24.0 - bh))
 	_gear.position = Vector2(size.x - m.z - 88, m.y)
+	if _globe:
+		_globe.position = _gear.position + Vector2(0, 104)
 	_ver.size = Vector2(230, 70)         # plus haut que le texte : cinq touchers de suite tombent juste
 	_ver.position = Vector2(m.x, size.y - m.w + 4 - _ver.size.y)
 	if _done:

@@ -413,8 +413,8 @@ func camera(delta: float) -> Array:
 func _paint() -> void:
 	var c := _plate(560.0)
 	var nom: String = LieuManoir.SALLES[clampi(home.here, 0, DERNIERE)][0]
-	draw_string(Style.F_FORT, Vector2(c.x - 250.0, c.y - 8.0), "Salle %d sur %d" % [clampi(home.here, 1, DERNIERE), DERNIERE], HORIZONTAL_ALIGNMENT_LEFT, 300, 21, Style.NUIT_DOUX)
-	draw_string(Style.F_TITRE, Vector2(c.x - 250.0, c.y + 24.0), nom, HORIZONTAL_ALIGNMENT_LEFT, 330, 26, Style.NUIT)
+	draw_string(Style.F_FORT, Vector2(c.x - 250.0, c.y - 8.0), Langue.t("Salle %d sur %d" % [clampi(home.here, 1, DERNIERE), DERNIERE]), HORIZONTAL_ALIGNMENT_LEFT, 300, 21, Style.NUIT_DOUX)
+	draw_string(Style.F_TITRE, Vector2(c.x - 250.0, c.y + 24.0), Langue.t(nom), HORIZONTAL_ALIGNMENT_LEFT, 330, 26, Style.NUIT)
 	draw_texture_rect(Style.icon("etoile"), Rect2(c.x + 128.0, c.y - 22.0, 44, 44), false, Style.LAVANDE)
 	draw_string(Style.F_TITRE, Vector2(c.x + 182.0, c.y + 13.0), str(roundi(_shown)), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.NUIT)
 	var m := Style.safe_margins(self)

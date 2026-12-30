@@ -778,19 +778,19 @@ class Tableau extends Control:
 		for id: int in games.crew:
 			var points := "" if games.kind == "deco" else str(int(games.score.get(id, 0)))
 			var t := games.name_of(id) + ("  " + points if points != "" else "")
-			var tw := Style.F_FORT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var tw := Style.F_FORT.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			chips.append([t, tw, games.color_of(id)])
 			w += tw + 44.0
 		var x := (size.x - w) * 0.5
 		for c: Array in chips:
 			var r := Rect2(x, y, c[1] + 34.0, fs + 18.0)
 			draw_style_box(Style.box(c[2], 18, 0, 4), r)
-			draw_string(Style.F_FORT, Vector2(r.position.x + 17.0, r.end.y - fs * 0.42 - 2.0), c[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+			draw_string(Style.F_FORT, Vector2(r.position.x + 17.0, r.end.y - fs * 0.42 - 2.0), Langue.t(c[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 			x += c[1] + 44.0
 		if games.left > 0.0 and games.step != "vote":
 			var big := Style.ts(44)
 			var t := "%d:%02d" % [int(ceilf(games.left)) / 60, int(ceilf(games.left)) % 60]
-			var tw := Style.F_TITRE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+			var tw := Style.F_TITRE.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 			var p := Vector2((size.x - tw) * 0.5, y + fs + 24.0 + big * 0.85)
-			draw_string_outline(Style.F_TITRE, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 14, Style.NUIT)
-			draw_string(Style.F_TITRE, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color.WHITE if games.left > 10.0 else Style.SOLEIL)
+			draw_string_outline(Style.F_TITRE, p, Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, big, 14, Style.NUIT)
+			draw_string(Style.F_TITRE, p, Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color.WHITE if games.left > 10.0 else Style.SOLEIL)

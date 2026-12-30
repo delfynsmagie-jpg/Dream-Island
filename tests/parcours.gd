@@ -54,6 +54,10 @@ func _ready() -> void:
 			quality = int(a.trim_prefix("qualite="))
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
+		elif a.begins_with("langue="):
+			# dans une autre langue ; « xx » met entre crochets tout ce qui est retrouvé. Le reste est noté dans manque.json
+			Langue.choose(a.trim_prefix("langue="))
+			Langue.watch = true
 		elif a == "palier=1":
 			get_tree().change_scene_to_file.call_deferred("res://tests/palier.tscn")
 			return
@@ -97,6 +101,13 @@ func _ready() -> void:
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	for r in report:
 		log_line(r)
+	if Langue.watch:
+		for n: String in [Jeu.state.name, Mairie.island_name()]:
+			Langue.misses.erase(n)
+		var f := FileAccess.open(out.path_join("manque.json"), FileAccess.WRITE)
+		f.store_string(JSON.stringify(Langue.misses.keys(), " "))
+		f.close()
+		log_line("LANGUE %s : %d phrases restees en francais" % [Langue.code(), Langue.misses.size()])
 	log_line("PARCOURS_FINI")
 	await get_tree().create_timer(0.5).timeout
 	get_tree().quit(1 if ko > 0 else 0)

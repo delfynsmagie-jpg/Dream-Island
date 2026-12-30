@@ -113,6 +113,6 @@ func _draw() -> void:
 	draw_polyline(pts, col, 7.0, true)
 	if k > 0.72:
 		var t := "Relâche !"
-		var tw := Style.F_TITRE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
-		draw_string_outline(Style.F_TITRE, Vector2((size.x - tw) * 0.5, y - 22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, 12, Color.WHITE)
-		draw_string(Style.F_TITRE, Vector2((size.x - tw) * 0.5, y - 22), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#e4503c"))
+		var tw := Style.F_TITRE.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+		draw_string_outline(Style.F_TITRE, Vector2((size.x - tw) * 0.5, y - 22), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, 12, Color.WHITE)
+		draw_string(Style.F_TITRE, Vector2((size.x - tw) * 0.5, y - 22), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#e4503c"))

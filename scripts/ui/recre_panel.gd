@@ -147,7 +147,7 @@ func _layout() -> void:
 	# en grand texte, l'explication se resserre un peu plutôt que de passer sous les boutons
 	var space := _hards.position.y - 54.0 - (74.0 if _teams and _teams.visible else 10.0)
 	var px := 24
-	while px > 16 and Style.F_FORT.get_multiline_string_size(_help.text, HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(px)).y * 1.12 > space:
+	while px > 16 and Style.F_FORT.get_multiline_string_size(Langue.t(_help.text), HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(px)).y * 1.12 > space:
 		px -= 1
 	_help.add_theme_font_size_override("font_size", Style.ts(px))
 	_help.position = Vector2(x, 54)

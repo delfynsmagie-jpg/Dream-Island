@@ -91,7 +91,7 @@ func _place_choices() -> void:
 static func text_height(t: String, w: float) -> float:
 	## Hauteur d'une réplique une fois passée à la ligne, avec l'écart entre les lignes.
 	var fs := Style.ts(32)
-	var h := Style.F_TEXTE.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
+	var h := Style.F_TEXTE.get_multiline_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
 	return h + 4.0 * maxf(0.0, roundf(h / Style.F_TEXTE.get_height(fs)) - 1.0)
 
 
@@ -187,7 +187,7 @@ func _process(delta: float) -> void:
 	if _typing:
 		_t += delta * 44.0
 		var n := int(_t)
-		if n >= _text.text.length():
+		if n >= _text.get_total_character_count():
 			_finish_line()
 		else:
 			_text.visible_characters = n
@@ -229,7 +229,7 @@ func _draw_panel() -> void:
 	if _name.text == "":
 		return
 	var fs := Style.ts(32)
-	var w := Style.F_TITRE.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 52
+	var w := Style.F_TITRE.get_string_size(Langue.t(_name.text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 52
 	_panel.draw_style_box(Style.box(_name_col, 26, 0, 6), Rect2(26, -26, w, 56))
 
 

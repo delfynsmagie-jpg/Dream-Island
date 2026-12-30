@@ -69,7 +69,7 @@ func _layout() -> void:
 	_note.position = Vector2.ZERO
 	_note.size = Vector2(body.size.x, 0)
 	_note.custom_minimum_size = Vector2(body.size.x, 0)
-	var y := Style.F_TEXTE.get_multiline_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, body.size.x, _note.get_theme_font_size("font_size")).y + 14.0
+	var y := Style.F_TEXTE.get_multiline_string_size(Langue.t(_note.text), HORIZONTAL_ALIGNMENT_LEFT, body.size.x, _note.get_theme_font_size("font_size")).y + 14.0
 	var tall := 0.0
 	for c: Tuile in _rows.get_children():
 		c.custom_minimum_size = Vector2(body.size.x - 14.0, maxf(100.0, c.needed(body.size.x - 14.0)))

@@ -26,7 +26,7 @@ const DEFAULTS := {
 	"moi": "", "ecrire": true, "dessins": true, "accueil": 2, "accueil_multi": 3, "amis": {}, "bloques": [],
 	"multi": true, "ville_multi": true, "ville_internet": true, "ville_internet_vu": false, "salon_internet": true, "net14": false, "code_famille": "",
 	"nouveautes": true, "version_vue": "", "version_quand": 0.0, "neuf_lu": "", "discord": true,
-	"achats": true, "achats_code": true, "achats_max": 0,
+	"achats": true, "achats_code": true, "achats_max": 0, "langue": "",
 }
 
 var values := DEFAULTS.duplicate()
@@ -57,6 +57,12 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	apply_fps()
+	if not Langue.LANGUES.has(values.langue):
+		# premier lancement : la langue du téléphone, si le jeu la parle. Une partie déjà commencée reste en français
+		var phone := OS.get_locale_language()
+		var fresh := not FileAccess.file_exists(PATH) and (OS.has_feature("mobile") or OS.has_feature("web")) and not OS.has_feature("essai")
+		values.langue = phone if fresh and phone in Langue.ready_ones() else "fr"
+	Langue.choose(values.langue)
 
 
 func me() -> String:

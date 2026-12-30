@@ -226,12 +226,12 @@ func _draw_order() -> void:
 	_order.draw_style_box(Style.box(Color("#e6f0fb"), 28, 0, 4), r)
 	_order.draw_texture_rect(_face, Rect2(14, 10, 74, 74), false)
 	var f := Style.F_TITRE
-	_order.draw_string(f, Vector2(94, 44), String(Db.habitants[_who].nom), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104, Style.ts(27), Style.NUIT)
-	_order.draw_string(Style.F_FORT, Vector2(94, 72), "voudrait ce bouquet", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104, Style.ts(20), Style.NUIT_DOUX)
+	_order.draw_string(f, Vector2(94, 44), Langue.t(String(Db.habitants[_who].nom)), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104, Style.ts(27), Style.NUIT)
+	_order.draw_string(Style.F_FORT, Vector2(94, 72), Langue.t("voudrait ce bouquet"), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 104, Style.ts(20), Style.NUIT_DOUX)
 	if not running and wait > 0.0:
 		var s := str(ceili(wait))
-		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 120).x
-		_order.draw_string(f, Vector2((r.size.x - w) * 0.5, r.size.y * 0.66), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 120, Style.CORAIL)
+		var w := f.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 120).x
+		_order.draw_string(f, Vector2((r.size.x - w) * 0.5, r.size.y * 0.66), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 120, Style.CORAIL)
 		return
 	if seen():
 		_bunch(_order, want, Vector2(r.size.x * 0.5, r.size.y - 26.0), r.size.y - 130.0, PAPIERS[_paper])
@@ -240,8 +240,8 @@ func _draw_order() -> void:
 	else:
 		_order.draw_texture_rect(Style.icon("oeil"), Rect2(r.size.x * 0.5 - 52, r.size.y * 0.5 - 40, 104, 104), false, Color(Style.LAVANDE, 0.85))
 		var tt := "Revoir (%d secondes)" % int(REVOIR)
-		var w := Style.F_FORT.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(22)).x
-		_order.draw_string(Style.F_FORT, Vector2((r.size.x - w) * 0.5, r.size.y * 0.5 + 100), tt, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(22), Style.NUIT_DOUX)
+		var w := Style.F_FORT.get_string_size(Langue.t(tt), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(22)).x
+		_order.draw_string(Style.F_FORT, Vector2((r.size.x - w) * 0.5, r.size.y * 0.5 + 100), Langue.t(tt), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(22), Style.NUIT_DOUX)
 
 
 func _draw_mine() -> void:
@@ -255,9 +255,9 @@ func _draw_mine() -> void:
 	_bunch(_mine, mine, o, (r.size.y - 74.0) * (1.0 + 0.10 * sin(clampf(_yes / 0.75, 0.0, 1.0) * PI)), PAPIERS[_paper], n)
 	if _yes > 0.0:
 		var s := "Magnifique !" if _here == 0 else "C'est ça !"
-		var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
-		_mine.draw_string_outline(Style.F_TITRE, Vector2((r.size.x - w) * 0.5, 58), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, 10, Color.WHITE)
-		_mine.draw_string(Style.F_TITRE, Vector2((r.size.x - w) * 0.5, 58), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Style.CORAIL)
+		var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+		_mine.draw_string_outline(Style.F_TITRE, Vector2((r.size.x - w) * 0.5, 58), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, 10, Color.WHITE)
+		_mine.draw_string(Style.F_TITRE, Vector2((r.size.x - w) * 0.5, 58), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Style.CORAIL)
 	# le temps, et combien de bouquets
 	var c := Vector2(r.size.x - 62, 62)
 	var left := maxf(0.0, duration() - t)
@@ -265,8 +265,8 @@ func _draw_mine() -> void:
 	_mine.draw_circle(c, 48, Color(1, 1, 1, 0.94), true, -1, true)
 	_mine.draw_arc(c, 41, -PI * 0.5, -PI * 0.5 + TAU * clampf(left / duration(), 0.0, 1.0), 56, Style.CORAIL if hurry else Style.LAVANDE, 8.0, true)
 	var ts := str(ceili(left))
-	var tw := Style.F_TITRE.get_string_size(ts, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-	_mine.draw_string(Style.F_TITRE, c + Vector2(-tw * 0.5, 11), ts, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Style.CORAIL if hurry else Style.NUIT)
+	var tw := Style.F_TITRE.get_string_size(Langue.t(ts), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	_mine.draw_string(Style.F_TITRE, c + Vector2(-tw * 0.5, 11), Langue.t(ts), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Style.CORAIL if hurry else Style.NUIT)
 	for k in total():
 		_mine.draw_circle(Vector2(28 + 26 * (k % 5), 30 + 26 * (k / 5)), 9, Style.CORAIL if k < done else Color(Style.NUIT, 0.16), true, -1, true)
 
@@ -276,8 +276,8 @@ func _draw_bucket(c: Case, f: String) -> void:
 	c.draw_circle(Vector2(s.x * 0.5, 58), 50.0, Color("#e6f0fb"), true, -1.0, true)
 	c.draw_texture_rect(tex(f), Rect2(s.x * 0.5 - 52, 6, 104, 104), false)
 	var px := Style.ts(19)
-	var w := Style.F_FORT.get_string_size(NOMS[f], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	c.draw_string(Style.F_FORT, Vector2((s.x - w) * 0.5, s.y - 18), NOMS[f], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Style.NUIT)
+	var w := Style.F_FORT.get_string_size(Langue.t(NOMS[f]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	c.draw_string(Style.F_FORT, Vector2((s.x - w) * 0.5, s.y - 18), Langue.t(NOMS[f]), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Style.NUIT)
 
 
 func _layout() -> void:

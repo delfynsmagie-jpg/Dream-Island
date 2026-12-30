@@ -420,8 +420,8 @@ func _draw_code(on: Control, digits: String, n: int) -> void:
 		on.draw_style_box(Style.box(Color.WHITE, 26, 0, 6, 4, Style.LAVANDE if k < digits.length() else Style.SABLE), r)
 		if k < digits.length():
 			var fs := 64 if n < 5 else 48
-			var w := Style.F_TITRE.get_string_size(digits[k], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			on.draw_string(Style.F_TITRE, Vector2(r.get_center().x - w * 0.5, r.get_center().y + fs * 0.35), digits[k], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
+			var w := Style.F_TITRE.get_string_size(Langue.t(digits[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			on.draw_string(Style.F_TITRE, Vector2(r.get_center().x - w * 0.5, r.get_center().y + fs * 0.35), Langue.t(digits[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
 
 
 func _page_appel() -> void:
@@ -569,8 +569,8 @@ func _player(nom: String, col: Color, id: Variant) -> Control:
 	d.draw.connect(func() -> void:
 		d.draw_circle(Vector2(28, 28), 27, col, true, -1, true)
 		var s := nom.left(1).to_upper()
-		var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		d.draw_string(Style.F_TITRE, Vector2(28 - w * 0.5, 39), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE))
+		var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		d.draw_string(Style.F_TITRE, Vector2(28 - w * 0.5, 39), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE))
 	h.add_child(d)
 	var l := Style.title(nom, 28)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER

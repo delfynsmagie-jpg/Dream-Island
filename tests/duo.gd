@@ -4662,7 +4662,8 @@ func hote_nouveau() -> void:
 	await check("et il rentre", await real_wait(func(): return main.flight.step == "" and playing(), 60.0))
 	flag("a_pose")
 	await until("b_achete", 60.0)
-	await check("ce que Zoe a pris au bateau manque aussi chez Mika", await real_wait(func(): return int(Commerce.today("cargo").filter(func(x: Dictionary) -> bool: return x.id == "bois")[0].reste) <= 37, 8.0))
+	# comme dans les magasins, chacun a sa part : ce que prend Zoé ne manque pas à Mika
+	await check("la part de Mika au bateau n'a pas bouge", Commerce.today("cargo").filter(func(x: Dictionary) -> bool: return x.id == "bois").all(func(x: Dictionary) -> bool: return int(x.reste) == int(x.n)))
 	await until("fin", 60.0)
 
 

@@ -122,7 +122,7 @@ func _plate(k: String) -> void:
 	l.font = Style.F_FORT
 	l.font_size = 72
 	l.line_spacing = -26.0
-	l.pixel_size = minf(0.0026, 0.60 / Style.F_FORT.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x) * (0.72 if k == "speciaux" else 1.0)
+	l.pixel_size = minf(0.0026, 0.60 / Style.F_FORT.get_multiline_string_size(Langue.t(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x) * (0.72 if k == "speciaux" else 1.0)
 	l.outline_size = 0
 	l.shaded = false
 	l.modulate = Color("#fff3d0")

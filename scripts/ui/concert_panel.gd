@@ -80,12 +80,12 @@ func _draw_top() -> void:
 	var s := Style.ts(34)
 	var coins := "+%d" % int(g.piecettes)
 	var pct := (String(g.gros) if g.has("gros") else "%d %% %s" % [roundi(float(g.part) * 100.0), g.get("mot", "juste")]) + (", ton record" if g.record else "")
-	var w := f.get_string_size(pct, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
-	var w2 := f.get_string_size(coins, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+	var w := f.get_string_size(Langue.t(pct), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+	var w2 := f.get_string_size(Langue.t(coins), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 	var x := c - (w + w2 + 84.0) * 0.5
-	_top.draw_string(f, Vector2(x, 172), pct, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Style.NUIT)
+	_top.draw_string(f, Vector2(x, 172), Langue.t(pct), HORIZONTAL_ALIGNMENT_LEFT, -1, s, Style.NUIT)
 	_top.draw_texture_rect(Style.icon("etoile" if g.get("points", false) else "songe"), Rect2(x + w + 34, 139, 42, 42), false, Style.LAVANDE if g.get("points", false) else Besoins.OR)
-	_top.draw_string(f, Vector2(x + w + 84, 172), coins, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Style.CORAIL)
+	_top.draw_string(f, Vector2(x + w + 84, 172), Langue.t(coins), HORIZONTAL_ALIGNMENT_LEFT, -1, s, Style.CORAIL)
 
 
 func _layout() -> void:
@@ -99,7 +99,7 @@ func _layout() -> void:
 	while px > 15:
 		var h := 0.0
 		for l: Array in g.lignes:
-			h += maxf(30.0, Style.F_FORT.get_multiline_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, body.size.x - 98.0, Style.ts(px)).y * 1.1) + 6.0
+			h += maxf(30.0, Style.F_FORT.get_multiline_string_size(Langue.t(l[1]), HORIZONTAL_ALIGNMENT_LEFT, body.size.x - 98.0, Style.ts(px)).y * 1.1) + 6.0
 		if h <= body.size.y - 290.0:
 			break
 		px -= 1

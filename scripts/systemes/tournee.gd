@@ -158,9 +158,9 @@ func lines() -> Array:
 
 
 func _text(f: Font, s: String, at: Vector2, px: int, col: Color) -> void:
-	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	draw_string_outline(f, at - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 9, Color(0.16, 0.13, 0.32, 0.85 * col.a))
-	draw_string(f, at - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	var w := f.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px, 9, Color(0.16, 0.13, 0.32, 0.85 * col.a))
+	draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
 
 func _draw() -> void:
@@ -173,10 +173,10 @@ func _draw() -> void:
 	draw_style_box(Style.box(Color(Style.CREME, 0.96), 40, 0, 6), Rect2(c.x - 128, m.y + 10, 256, 88))
 	draw_arc(c - Vector2(78, 2), 30, -PI * 0.5, -PI * 0.5 + TAU * clampf(left / limit, 0.0, 1.0), 48, Style.CORAIL if hurry else Style.LAVANDE, 8.0, true)
 	var ts := str(ceili(left))
-	var tw := Style.F_TITRE.get_string_size(ts, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
-	draw_string(Style.F_TITRE, c - Vector2(78 + tw * 0.5, -7), ts, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.CORAIL if hurry else Style.NUIT)
+	var tw := Style.F_TITRE.get_string_size(Langue.t(ts), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+	draw_string(Style.F_TITRE, c - Vector2(78 + tw * 0.5, -7), Langue.t(ts), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.CORAIL if hurry else Style.NUIT)
 	draw_texture_rect(Style.icon("cadeau"), Rect2(c.x - 34, m.y + 32, 44, 44), false, Style.CORAIL)
-	draw_string(Style.F_TITRE, Vector2(c.x + 20, m.y + 66), "%d/%d" % [done, doors.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.NUIT)
+	draw_string(Style.F_TITRE, Vector2(c.x + 20, m.y + 66), Langue.t("%d/%d" % [done, doors.size()]), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.NUIT)
 	if _word_t > 0.0:
 		_text(Style.F_TITRE, _word, Vector2(size.x * 0.5, m.y + 150.0), 34, Color(1, 1, 1, clampf(_word_t * 3.0, 0.0, 1.0)))
 	var d := nearest()

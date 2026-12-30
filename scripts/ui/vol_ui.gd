@@ -110,9 +110,9 @@ func _process(delta: float) -> void:
 
 
 func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := false) -> void:
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
-	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80))
-	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
+	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80))
+	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 
 func _draw_face() -> void:
@@ -124,10 +124,10 @@ func _draw_face() -> void:
 		var left := maxf(0.0, game.time - game.t) if game.kind != "anneaux" else game.t
 		_face.draw_style_box(Style.box(Color(Style.CREME, 0.94), 26, 0, 6), Rect2(c - 190, m.y + 6, 380, 60))
 		_face.draw_texture_rect(Style.icon(Vol.ICONES[game.kind]), Rect2(c - 172, m.y + 17, 38, 38), false, Style.LAVANDE)
-		_face.draw_string(Style.F_TITRE, Vector2(c - 126, m.y + 46), game.score_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.NUIT)
+		_face.draw_string(Style.F_TITRE, Vector2(c - 126, m.y + 46), Langue.t(game.score_text()), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.NUIT)
 		var hot := game.kind != "anneaux" and left < 10.0 or game.kind == "anneaux" and left > game.time
 		_face.draw_texture_rect(Style.icon("chrono"), Rect2(c + 24, m.y + 19, 34, 34), false, Style.CORAIL if hot else Style.NUIT_DOUX)
-		_face.draw_string(Style.F_TITRE, Vector2(c + 66, m.y + 46), RollerUI.clock(left), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.CORAIL if hot else Style.NUIT)
+		_face.draw_string(Style.F_TITRE, Vector2(c + 66, m.y + 46), Langue.t(RollerUI.clock(left)), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.CORAIL if hot else Style.NUIT)
 		if game.kind == "anneaux" and game.running:
 			_text(Style.F_FORT, "À battre : %s" % RollerUI.clock(game.time), Vector2(c, m.y + 96), 23, Color("#ffe9a8"), true)
 		elif game.kind == "ballons" and game.running:
@@ -136,10 +136,10 @@ func _draw_face() -> void:
 			_arrow(game.target)
 	if _note_t > 0.0 and _note != "":
 		var a := clampf(_note_t * 2.0, 0.0, 1.0)
-		var w := minf(Style.F_FORT.get_string_size(_note, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 44.0, size.x - 80.0)
+		var w := minf(Style.F_FORT.get_string_size(Langue.t(_note), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 44.0, size.x - 80.0)
 		var lines := 2 if w >= size.x - 81.0 else 1
 		_face.draw_style_box(Style.box(Color(Style.NUIT, 0.72 * a), 22, 0, 0), Rect2(c - w * 0.5, m.y + (108 if game else 84), w, 26 + 32 * lines))
-		_face.draw_multiline_string(Style.F_FORT, Vector2(c - w * 0.5 + 22, m.y + (108 if game else 84) + 37), _note, HORIZONTAL_ALIGNMENT_CENTER, w - 44, 25, lines, Color(1, 1, 1, a))
+		_face.draw_multiline_string(Style.F_FORT, Vector2(c - w * 0.5 + 22, m.y + (108 if game else 84) + 37), Langue.t(_note), HORIZONTAL_ALIGNMENT_CENTER, w - 44, 25, lines, Color(1, 1, 1, a))
 	if _big_t > 0.0 and _big != "":
 		var a := clampf(_big_t * 4.0, 0.0, 1.0)
 		_text(Style.F_TITRE, _big, Vector2(c, size.y * 0.36), int(86 * (1.0 + 0.22 * clampf(_big_t - 0.6, 0.0, 1.0))), Color(_big_col, a), true)

@@ -93,11 +93,11 @@ func _draw_frame() -> void:
 	var ink := Color.WHITE if dark else Style.NUIT
 	var n: String = Jeu.state.name
 	var fs := 32
-	var w := Style.F_TITRE.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	_frame.draw_string(Style.F_TITRE, Vector2((r.size.x - w) * 0.5, r.size.y - 46), n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+	var w := Style.F_TITRE.get_string_size(Langue.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	_frame.draw_string(Style.F_TITRE, Vector2((r.size.x - w) * 0.5, r.size.y - 46), Langue.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 	var t := title_of()
-	w = Style.F_FORT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	_frame.draw_string(Style.F_FORT, Vector2((r.size.x - w) * 0.5, r.size.y - 18), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(ink, 0.85))
+	w = Style.F_FORT.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	_frame.draw_string(Style.F_FORT, Vector2((r.size.x - w) * 0.5, r.size.y - 18), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(ink, 0.85))
 
 
 static func title_of() -> String:

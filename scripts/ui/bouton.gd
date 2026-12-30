@@ -24,6 +24,7 @@ var enabled := true:
 var _down := false
 var _k := 0.0
 var _finger := -1
+var _wide := 0.0                     ## la largeur que demande le texte
 
 
 static func pill(t: String, col := Style.CORAIL, ic := "", size := 30) -> Bouton:
@@ -52,8 +53,9 @@ static func disc(ic: String, d := 92.0, col := Style.CREME, ink_ := Style.NUIT) 
 static var _last := [0, Vector2.INF, 0, 0]      ## dernier bouton lâché : instant, endroit, lequel, à quelle image
 
 func _fit() -> Vector2:
-	var w := Style.F_TITRE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(font_size)).x
-	return Vector2(w + 64.0 + (icon_size + 8.0 if icon else 0.0), maxf(72.0, Style.ts(font_size) * 2.25))
+	var w := Style.F_TITRE.get_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(font_size)).x
+	_wide = w + 64.0 + (icon_size + 8.0 if icon else 0.0)
+	return Vector2(_wide, maxf(72.0, Style.ts(font_size) * 2.25))
 
 
 func set_text(t: String) -> void:
@@ -111,6 +113,10 @@ func _release(inside: bool) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and text != "" and is_inside_tree():
+		if _wide > 0.0 and is_equal_approx(custom_minimum_size.x, _wide):      # la largeur venait du texte : elle le suit
+			custom_minimum_size = _fit()
+		queue_redraw()
 	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		_down = false
 		_finger = -1
@@ -145,18 +151,18 @@ func _draw() -> void:
 	else:
 		var fs := Style.ts(font_size)
 		var f := Style.F_TITRE
-		var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var tw := f.get_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var total := tw + (icon_size + 8.0 if icon else 0.0)
 		var x := c.x - total * 0.5
 		if icon:
 			draw_texture_rect(icon, Rect2(Vector2(x, c.y - icon_size * 0.5), Vector2.ONE * icon_size), false, ink)
 			x += icon_size + 8.0
-		draw_string(f, Vector2(x, c.y + f.get_ascent(fs) * 0.5 - f.get_descent(fs) * 0.42), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		draw_string(f, Vector2(x, c.y + f.get_ascent(fs) * 0.5 - f.get_descent(fs) * 0.42), Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 	if badge > 0:
 		# en dernier : la pastille reste devant l'icône et devant le texte
 		var p := Vector2(r.size.x - 13, 13) + off
 		draw_circle(p, 17.5, Color.WHITE, true, -1, true)
 		draw_circle(p, 15, Style.CORAIL, true, -1, true)
 		var bs := str(badge) if badge < 100 else "99"
-		var bw := Style.F_TITRE.get_string_size(bs, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
-		draw_string(Style.F_TITRE, p + Vector2(-bw * 0.5, 7), bs, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)
+		var bw := Style.F_TITRE.get_string_size(Langue.t(bs), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+		draw_string(Style.F_TITRE, p + Vector2(-bw * 0.5, 7), Langue.t(bs), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)

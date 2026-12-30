@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var fs := Style.ts(26)
-	draw_string(Style.F_SOUS, Vector2(2, size.y * 0.5 + fs * 0.34), label, HORIZONTAL_ALIGNMENT_LEFT, size.x - 120, fs, Style.NUIT)
+	draw_string(Style.F_SOUS, Vector2(2, size.y * 0.5 + fs * 0.34), Langue.t(label), HORIZONTAL_ALIGNMENT_LEFT, size.x - 120, fs, Style.NUIT)
 	var r := Rect2(size.x - 104, size.y * 0.5 - 23, 86, 46)
 	draw_style_box(Style.box(Color("#d9d1c2").lerp(Style.MENTHE, _k), 23, 0, 0), r)
 	draw_circle(r.position + Vector2(23 + 40 * _k, 24), 19, Color(0.2, 0.15, 0.35, 0.18), true, -1, true)

@@ -111,7 +111,7 @@ func _draw_map() -> void:
 		_map.draw_texture_rect(ic, Rect2(p - Vector2(s, s + 6.0) * 0.5, Vector2(s, s)), false, Color.WHITE if known else Color("#a99bd0"))
 		var t: String = Grotte.info(k).nom if known else "?"
 		var fs := Style.ts(19)
-		var wide := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var wide := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var q := Vector2(clampf(p.x - wide * 0.5, 14.0, _map.size.x - wide - 14.0), p.y + r + 25.0)
-		_map.draw_string_outline(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 14, Color("#2a2147"))      # les pointillés passent derrière les noms
-		_map.draw_string(f, q, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#f3ecff") if known else Color("#a99bd0"))
+		_map.draw_string_outline(f, q, Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 14, Color("#2a2147"))      # les pointillés passent derrière les noms
+		_map.draw_string(f, q, Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#f3ecff") if known else Color("#a99bd0"))

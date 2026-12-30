@@ -22,7 +22,7 @@ func _init(s := Vector2(400, 118), t := "", d := "", ic: Texture2D = null, c := 
 func needed(w: float) -> float:
 	## Hauteur qu'il faut pour tout écrire sur cette largeur : les textes peuvent être agrandis dans les réglages.
 	var room := w - (124.0 if tex else 26.0) - 18.0
-	var lines := Style.F_TEXTE.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, room, Style.ts(20), 3).y if text != "" else 0.0
+	var lines := Style.F_TEXTE.get_multiline_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, room, Style.ts(20), 3).y if text != "" else 0.0
 	return Style.ts(26) * 1.15 + lines + 20.0
 
 
@@ -44,11 +44,11 @@ func _draw() -> void:
 		var w := r.end.x - x - 14.0
 		var fs := Style.ts(26)
 		var ts_ := Style.ts(20)
-		var lines := Style.F_TEXTE.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3).y if text != "" else 0.0
+		var lines := Style.F_TEXTE.get_multiline_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3).y if text != "" else 0.0
 		var y := r.position.y + (r.size.y - fs * 1.15 - lines) * 0.5 + fs * 0.92
-		draw_string(Style.F_TITRE, Vector2(x, y), title, HORIZONTAL_ALIGNMENT_LEFT, w, fs, ink)
+		draw_string(Style.F_TITRE, Vector2(x, y), Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, w, fs, ink)
 		if text != "":
-			draw_multiline_string(Style.F_TEXTE, Vector2(x, y + ts_ * 1.25), text, HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3, Color(tone, 1.0 if on else 0.6))
+			draw_multiline_string(Style.F_TEXTE, Vector2(x, y + ts_ * 1.25), Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3, Color(tone, 1.0 if on else 0.6))
 		if mark != "":
 			draw_circle(b.position + Vector2(8, 8), 17, Style.MENTHE if mark == "valider" else Style.CORAIL, true, -1, true)
 			draw_texture_rect(Style.icon(mark), Rect2(b.position + Vector2(-4, -4), Vector2(24, 24)), false, Color.WHITE)
@@ -62,11 +62,11 @@ func _draw() -> void:
 				draw_texture_rect(tex, Rect2(c - Vector2.ONE * d * 0.30, Vector2.ONE * d * 0.60), false, Color.WHITE)
 			else:
 				draw_texture_rect(tex, Rect2(c - Vector2.ONE * d * 0.55, Vector2.ONE * d * 1.1), false, Color.WHITE)
-		var w := Style.F_TITRE.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(Style.F_TITRE, Vector2(c.x - w * 0.5, r.end.y - 16.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		var w := Style.F_TITRE.get_string_size(Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(Style.F_TITRE, Vector2(c.x - w * 0.5, r.end.y - 16.0), Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 	if badge > 0:
 		var p := Vector2(r.end.x - 14, r.position.y + 14)
 		draw_circle(p, 17, Style.CORAIL, true, -1, true)
 		var s := str(badge)
-		var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-		draw_string(Style.F_TITRE, p + Vector2(-w * 0.5, 7), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+		var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		draw_string(Style.F_TITRE, p + Vector2(-w * 0.5, 7), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)

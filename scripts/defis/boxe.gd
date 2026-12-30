@@ -649,7 +649,7 @@ func _paint() -> void:
 	var hurry := clock < 12.0 and phase == "combat"
 	draw_arc(c, 30, -PI * 0.5, -PI * 0.5 + TAU * clampf(clock / LONG, 0.0, 1.0), 48, Style.CORAIL if hurry else Style.LAVANDE, 8.0, true)
 	var s := str(maxi(0, ceili(clock)))
-	draw_string(Style.F_TITRE, c + Vector2(-Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x * 0.5, 9), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.CORAIL if hurry else Style.NUIT)
+	draw_string(Style.F_TITRE, c + Vector2(-Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x * 0.5, 9), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.CORAIL if hurry else Style.NUIT)
 	for k in 2:
 		# mon équipe à gauche
 		var t := side if k == 0 else 1 - side
@@ -658,7 +658,7 @@ func _paint() -> void:
 		for j in l.size():
 			var two := l.size() > 1
 			var y := c.y + (2.0 if not two else -13.0 + 33.0 * j)
-			draw_string(Style.F_FORT, Vector2(x, y - 6), _short(l[j].nom), HORIZONTAL_ALIGNMENT_LEFT, 180, 17 if two else 21, Style.NUIT)
+			draw_string(Style.F_FORT, Vector2(x, y - 6), Langue.t(_short(l[j].nom)), HORIZONTAL_ALIGNMENT_LEFT, 180, 17 if two else 21, Style.NUIT)
 			_bar(Rect2(x, y, 208, 8 if two else 12), float(l[j].shown) / VIE, COULS[t], l[j].flash)
 		for j in MANCHES:
 			draw_texture_rect(Style.icon("etoile"), Rect2(x + 222.0 + 32.0 * j, c.y - 16.0, 32, 32), false, Color("#ffc53d") if j < int(score[t]) else Color(Style.NUIT, 0.16))

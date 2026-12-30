@@ -334,8 +334,8 @@ func _draw_level() -> void:
 	if k > 0.01:
 		_level.draw_arc(c, 20.0, -PI * 0.5, -PI * 0.5 + TAU * k, 48, Style.LAVANDE, 5.0, true)
 	var s := str(l)
-	var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	_level.draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 8.5), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Style.NUIT)
+	var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	_level.draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 8.5), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Style.NUIT)
 
 
 func show_jump(on: bool) -> void:
@@ -535,7 +535,7 @@ func toast(text: String, ic: Texture2D = null, col := Style.NUIT) -> void:
 		h.add_child(t)
 	var l := Style.label(text, 24, col, Style.F_FORT)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if Style.F_FORT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(24)).x > 600.0:
+	if Style.F_FORT.get_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(24)).x > 600.0:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 600.0
 	h.add_child(l)

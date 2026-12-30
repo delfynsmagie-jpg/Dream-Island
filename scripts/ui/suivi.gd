@@ -101,7 +101,7 @@ func refit() -> void:
 func _write(l: Label, t: String) -> void:
 	l.text = t
 	l.visible = t != ""
-	var w := l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+	var w := l.get_theme_font("font").get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if w > WIDE else TextServer.AUTOWRAP_OFF
 	l.custom_minimum_size.x = WIDE if w > WIDE else 0.0
 

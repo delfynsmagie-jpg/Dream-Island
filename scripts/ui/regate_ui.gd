@@ -47,9 +47,9 @@ func _process(delta: float) -> void:
 
 
 func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := false) -> void:
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
-	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80))
-	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
+	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80))
+	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 
 func _draw_face() -> void:
@@ -62,8 +62,8 @@ func _draw_face() -> void:
 	_text(Style.F_TITRE, RollerUI.nth(n), Vector2(x, m.y + 66.0), 74, Color("#ffd45e") if n == 1 else Color.WHITE)
 	_text(Style.F_FORT, "sur %d" % race.racers.size(), Vector2(x + 4.0, m.y + 96.0), 24, Color(1, 1, 1, 0.92))
 	_face.draw_style_box(Style.box(Color(Style.CREME, 0.94), 26, 0, 6), Rect2(c - 180, m.y + 6, 360, 58))
-	_face.draw_string(Style.F_TITRE, Vector2(c - 156, m.y + 45), "Porte %d/%d" % [mini(int(race.racers[0].k) + 1, race.gates.size()), race.gates.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.NUIT)
-	_face.draw_string(Style.F_TITRE, Vector2(c + 50, m.y + 45), RollerUI.clock(race.time), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.CORAIL)
+	_face.draw_string(Style.F_TITRE, Vector2(c - 156, m.y + 45), Langue.t("Porte %d/%d" % [mini(int(race.racers[0].k) + 1, race.gates.size()), race.gates.size()]), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.NUIT)
+	_face.draw_string(Style.F_TITRE, Vector2(c + 50, m.y + 45), Langue.t(RollerUI.clock(race.time)), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.CORAIL)
 	# qui est juste devant, ou juste derrière
 	var l := race.order()
 	var i := l.find(race.racers[0])

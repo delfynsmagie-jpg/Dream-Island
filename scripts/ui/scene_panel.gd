@@ -106,8 +106,8 @@ func _draw_part(c: Case, p: String) -> void:
 	c.draw_style_box(Style.box(COULEURS[p], 20, 0, 0), Rect2(o, Vector2(z, z)))
 	c.draw_texture_rect(Style.icon(p), Rect2(o + Vector2(z, z) * 0.12, Vector2(z, z) * 0.76), false, Color.WHITE)
 	var fs := Style.ts(21)
-	var w := Style.F_TITRE.get_string_size(Musicien.NOMS[p], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	c.draw_string(Style.F_TITRE, Vector2((c.size.x - w) * 0.5, c.size.y + 24), Musicien.NOMS[p], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Style.NUIT, 0.4 if gone else 1.0))
+	var w := Style.F_TITRE.get_string_size(Langue.t(Musicien.NOMS[p]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	c.draw_string(Style.F_TITRE, Vector2((c.size.x - w) * 0.5, c.size.y + 24), Langue.t(Musicien.NOMS[p]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Style.NUIT, 0.4 if gone else 1.0))
 	var n := Groupe.stars(song, p)
 	for k in 3:
 		c.draw_texture_rect(Style.icon("etoile"), Rect2(c.size.x * 0.5 - 39 + k * 27, c.size.y + 34, 24, 24), false, Color("#ffc53d") if k < n else Color(Style.NUIT, 0.16))

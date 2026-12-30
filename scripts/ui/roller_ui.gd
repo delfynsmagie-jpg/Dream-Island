@@ -98,9 +98,9 @@ static func nth(n: int) -> String:
 
 
 func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := false) -> void:
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
-	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80))
-	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
+	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80))
+	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 
 func _draw_face() -> void:
@@ -115,8 +115,8 @@ func _draw_face() -> void:
 	# tour et temps
 	var c := size.x * 0.5
 	_face.draw_style_box(Style.box(Color(Style.CREME, 0.94), 26, 0, 6), Rect2(c - 170, m.y + 6, 340, 58))
-	_face.draw_string(Style.F_TITRE, Vector2(c - 148, m.y + 45), "Tour %d/%d" % [race.lap_of(race.me), GrandPrix.TOURS], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.NUIT)
-	_face.draw_string(Style.F_TITRE, Vector2(c + 34, m.y + 45), clock(race.me.end if race.me.end >= 0.0 else race.time), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.CORAIL)
+	_face.draw_string(Style.F_TITRE, Vector2(c - 148, m.y + 45), Langue.t("Tour %d/%d" % [race.lap_of(race.me), GrandPrix.TOURS]), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.NUIT)
+	_face.draw_string(Style.F_TITRE, Vector2(c + 34, m.y + 45), Langue.t(clock(race.me.end if race.me.end >= 0.0 else race.time)), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.CORAIL)
 	# étoiles attrapées
 	_face.draw_style_box(Style.box(Color(Style.NUIT, 0.55), 20, 0, 0), Rect2(x, m.y + 108, 96, 40))
 	_face.draw_texture_rect(Style.icon("etoile"), Rect2(x + 8, m.y + 112, 32, 32), false, Color("#ffd45e"))

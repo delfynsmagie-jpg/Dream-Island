@@ -56,7 +56,7 @@ func _layout() -> void:
 		_tallest = card_size.y
 	var hh := 0.0
 	if note != "":
-		hh = Style.F_TEXTE.get_multiline_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, body.size.x - 24, Style.ts(22)).y + 14.0
+		hh = Style.F_TEXTE.get_multiline_string_size(Langue.t(note), HORIZONTAL_ALIGNMENT_LEFT, body.size.x - 24, Style.ts(22)).y + 14.0
 	var c := _list.columns
 	var w := (body.size.x - 14.0 - 10.0 * (c - 1)) / c
 	var tall := 0.0

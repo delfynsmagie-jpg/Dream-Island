@@ -2275,6 +2275,7 @@ func t_objectifs() -> void:
 	check("compteur plafonne", Progres.progress(o) == int(o.n))
 	for id: String in Db.succes:
 		var s: Dictionary = Db.succes[id]
+		check("succes %s : rien ne manque a sa fiche" % id, s.has_all(["nom", "desc", "icone", "mesure", "n", "songes", "titre"]))
 		check("succes %s mesurable" % id, Progres.value(s.mesure) >= 0 and int(s.n) > 0 and ResourceLoader.exists("res://assets/icons/%s.png" % s.icone))
 	for id: String in Db.collections:
 		var c := Progres.count_of(id)

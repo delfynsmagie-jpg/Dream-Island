@@ -122,9 +122,9 @@ func _process(delta: float) -> void:
 
 
 func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := true) -> void:
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
-	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.85 * col.a))
-	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
+	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.85 * col.a))
+	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 
 func _draw_face() -> void:
@@ -177,14 +177,14 @@ func _draw_face() -> void:
 	_face.draw_arc(o2, 43, 0, TAU, 64, Color(Style.NUIT, 0.12), 8.0, true)
 	_face.draw_arc(o2, 43, -PI * 0.5, -PI * 0.5 + TAU * clampf(1.0 - game.t / game.duration(), 0.0, 1.0), 64, Style.CORAIL if hurry else Style.LAVANDE, 8.0, true)
 	var tt := str(s)
-	var w := Style.F_TITRE.get_string_size(tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
-	_face.draw_string(Style.F_TITRE, o2 + Vector2(-w * 0.5, 13), tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.CORAIL if hurry else Style.NUIT)
+	var w := Style.F_TITRE.get_string_size(Langue.t(tt), HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
+	_face.draw_string(Style.F_TITRE, o2 + Vector2(-w * 0.5, 13), Langue.t(tt), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.CORAIL if hurry else Style.NUIT)
 	# clients et pourboires
 	var x := size.x - m.z - 214.0
 	_face.draw_style_box(Style.box(Color(Style.CREME, 0.95), 34, 0, 6), Rect2(x, m.y + 8.0, 206, 70))
 	_face.draw_texture_rect(Style.icon("songe"), Rect2(x + 14, m.y + 24, 38, 38), false, Besoins.OR)
 	_face.draw_string(Style.F_TITRE, Vector2(x + 58, m.y + 54), str(roundi(_purse)), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Style.NUIT)
 	var d := "%d/%d" % [game.done, game.total()]
-	_face.draw_string(Style.F_TITRE, Vector2(x + 192 - Style.F_TITRE.get_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x, m.y + 53), d, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.CORAIL)
+	_face.draw_string(Style.F_TITRE, Vector2(x + 192 - Style.F_TITRE.get_string_size(Langue.t(d), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x, m.y + 53), Langue.t(d), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Style.CORAIL)
 	if _big_t > 0.0:
 		_text(Style.F_TITRE, _big, Vector2(size.x * 0.5, size.y * 0.42), 84, Color(1, 1, 1, clampf(_big_t * 4.0, 0.0, 1.0)))

@@ -126,9 +126,9 @@ static func known() -> Array:
 func _draw_grid() -> void:
 	var w := _grid.size.x
 	var title := "%s %d" % [Saison.cap(Saison.MOIS[month % 12]), month / 12]
-	_grid.draw_string(Style.F_TITRE, Vector2(0, 44), title, HORIZONTAL_ALIGNMENT_CENTER, w, 34, Style.NUIT)
+	_grid.draw_string(Style.F_TITRE, Vector2(0, 44), Langue.t(title), HORIZONTAL_ALIGNMENT_CENTER, w, 34, Style.NUIT)
 	for k in 7:
-		_grid.draw_string(Style.F_FORT, Vector2(k * w / 7.0, HAUT + 22.0), Saison.cap(String(Saison.JOURS[k]).left(3)), HORIZONTAL_ALIGNMENT_CENTER, w / 7.0, 19, Style.NUIT_DOUX)
+		_grid.draw_string(Style.F_FORT, Vector2(k * w / 7.0, HAUT + 22.0), Langue.t(Saison.cap(String(Saison.JOURS[k]).left(3))), HORIZONTAL_ALIGNMENT_CENTER, w / 7.0, 19, Style.NUIT_DOUX)
 	var now := Clock.civil()
 	var a := first_of(month)
 	for n in range(a, a + length(month)):

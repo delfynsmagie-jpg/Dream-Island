@@ -490,8 +490,8 @@ func _paint() -> void:
 		var s := -1.0 if k == 0 else 1.0
 		_emblem(c + Vector2(s * 166.0, 0), k, 25.0)
 		var n := str(points[k])
-		var w := Style.F_TITRE.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
-		draw_string(Style.F_TITRE, c + Vector2(s * 98.0 - w * 0.5, 17), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, COULEURS[k].darkened(0.25) if k == 0 else COULEURS[k])
+		var w := Style.F_TITRE.get_string_size(Langue.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+		draw_string(Style.F_TITRE, c + Vector2(s * 98.0 - w * 0.5, 17), Langue.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 46, COULEURS[k].darkened(0.25) if k == 0 else COULEURS[k])
 	if not running:
 		return
 	var me := str(recess.me())

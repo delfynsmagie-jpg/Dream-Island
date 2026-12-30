@@ -201,9 +201,9 @@ func _draw() -> void:
 
 
 func _text(f: Font, s: String, p: Vector2, px: int, col: Color) -> void:
-	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	draw_string_outline(f, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 10, Color(0.16, 0.13, 0.32, 0.85 * col.a))
-	draw_string(f, p - Vector2(w * 0.5, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	var w := f.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	draw_string_outline(f, p - Vector2(w * 0.5, 0), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px, 10, Color(0.16, 0.13, 0.32, 0.85 * col.a))
+	draw_string(f, p - Vector2(w * 0.5, 0), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
 
 func _plate(w: float) -> Vector2:
@@ -219,14 +219,14 @@ func _dial(c: Vector2) -> void:
 	var hurry := left() < 12.0 and running
 	draw_arc(c, 30, -PI * 0.5, -PI * 0.5 + TAU * clampf(left() / limit, 0.0, 1.0), 48, Style.CORAIL if hurry else Style.LAVANDE, 8.0, true)
 	var s := str(ceili(left()))
-	var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
-	draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 9), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.CORAIL if hurry else Style.NUIT)
+	var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+	draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 9), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.CORAIL if hurry else Style.NUIT)
 
 
 func _count(at: Vector2, icon: String, s: String, col := Style.CORAIL) -> float:
 	draw_texture_rect(Style.icon(icon), Rect2(at.x, at.y - 22, 44, 44), false, col)
-	draw_string(Style.F_TITRE, at + Vector2(54, 13), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.NUIT)
-	return 54.0 + Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
+	draw_string(Style.F_TITRE, at + Vector2(54, 13), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.NUIT)
+	return 54.0 + Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
 
 
 func _pointer(to: Vector2, col: Color, text := "", from := 128.0) -> void:
@@ -266,8 +266,8 @@ func _bubble(p: Vector2, s: String, fade := 1.0) -> void:
 	if not Rect2(Vector2.ZERO, size).grow(40.0).has_point(p):
 		return
 	var px := Style.ts(23)
-	var w := Style.F_FORT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w := Style.F_FORT.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var r := Rect2(p.x - w * 0.5 - 16, p.y - px - 26, w + 32, px + 20)
 	draw_style_box(Style.box(Color(Style.CREME, 0.97 * fade), 18, 0, 4), r)
 	draw_colored_polygon(PackedVector2Array([Vector2(p.x - 9, r.end.y - 1), Vector2(p.x + 9, r.end.y - 1), Vector2(p.x, r.end.y + 11)]), Color(Style.CREME, 0.97 * fade))
-	draw_string(Style.F_FORT, Vector2(r.position.x + 16, r.end.y - 14), s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Style.NUIT, fade))
+	draw_string(Style.F_FORT, Vector2(r.position.x + 16, r.end.y - 14), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(Style.NUIT, fade))

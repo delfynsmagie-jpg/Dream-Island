@@ -186,10 +186,10 @@ func _draw_frame() -> void:
 			for r: Rect2 in [Rect2(0, 0, s.x, m), Rect2(0, 0, m, s.y), Rect2(s.x - m, 0, m, s.y), Rect2(0, s.y - foot, s.x, foot)]:
 				_deco.draw_rect(r, Color("#fffaf0"))
 			var fs := int(s.y * 0.062)
-			_deco.draw_string(Style.F_TITRE, Vector2(m * 1.8, s.y - foot * 0.36), Mairie.island_name() if not Jeu.guest() else String(Jeu.visite.get("nom", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
+			_deco.draw_string(Style.F_TITRE, Vector2(m * 1.8, s.y - foot * 0.36), Langue.t(Mairie.island_name() if not Jeu.guest() else String(Jeu.visite.get("nom", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
 			var d := Saison.label()
-			var w := Style.F_FORT.get_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7)).x
-			_deco.draw_string(Style.F_FORT, Vector2(s.x - w - m * 1.8, s.y - foot * 0.38), d, HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7), Style.NUIT_DOUX)
+			var w := Style.F_FORT.get_string_size(Langue.t(d), HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7)).x
+			_deco.draw_string(Style.F_FORT, Vector2(s.x - w - m * 1.8, s.y - foot * 0.38), Langue.t(d), HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7), Style.NUIT_DOUX)
 		2:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 5

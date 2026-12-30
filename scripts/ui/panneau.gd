@@ -96,8 +96,8 @@ func _draw_card() -> void:
 	card.draw_style_box(Style.box(Style.CREME, 48, 0, 22), r)
 	if heading != "":
 		var fs := Style.ts(38)
-		card.draw_string(Style.F_TITRE, Vector2(44, 62), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
-		var w := Style.F_TITRE.get_string_size(heading, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		card.draw_string(Style.F_TITRE, Vector2(44, 62), Langue.t(heading), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
+		var w := Style.F_TITRE.get_string_size(Langue.t(heading), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		card.draw_style_box(Style.box(Style.PECHE, 4, 0, 0), Rect2(44, 73, w * 0.55, 7))
 
 

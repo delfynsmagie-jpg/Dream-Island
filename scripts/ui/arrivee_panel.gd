@@ -69,10 +69,10 @@ func _row(r: Array) -> Control:
 		c.draw_circle(Vector2(40, y), 23, medal, true, -1, true)
 		var w := Style.F_TITRE.get_string_size(str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 		c.draw_string(Style.F_TITRE, Vector2(40 - w * 0.5, y + 10), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE if n <= 3 else Style.NUIT)
-		c.draw_string(Style.F_TITRE, Vector2(80, y + 9), String(r[1]) + (" (toi)" if r[3] else ""), HORIZONTAL_ALIGNMENT_LEFT, c.size.x - 220, 26, Style.NUIT)
+		c.draw_string(Style.F_TITRE, Vector2(80, y + 9), Langue.t(String(r[1]) + (" (toi)" if r[3] else "")), HORIZONTAL_ALIGNMENT_LEFT, c.size.x - 220, 26, Style.NUIT)
 		var t := RollerUI.clock(float(r[2]))
-		var tw := Style.F_FORT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		c.draw_string(Style.F_FORT, Vector2(c.size.x - tw - 22, y + 9), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Style.NUIT_DOUX))
+		var tw := Style.F_FORT.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		c.draw_string(Style.F_FORT, Vector2(c.size.x - tw - 22, y + 9), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Style.NUIT_DOUX))
 	return c
 
 

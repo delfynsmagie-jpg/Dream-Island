@@ -173,9 +173,9 @@ func _process(delta: float) -> void:
 # --- dessin ------------------------------------------------------------------------------------------------------------------
 
 func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := true) -> void:
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
-	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80 * col.a))
-	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
+	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.16, 0.13, 0.32, 0.80 * col.a))
+	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 
 func _draw_face() -> void:
@@ -222,11 +222,11 @@ func _draw_face() -> void:
 
 func _line(t: String, at: Vector2, s: int, col: Color, f: Font) -> void:
 	var px := Style.ts(s)
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	while w > 800.0 and px > 14:
 		px -= 1
-		w = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+		w = f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
 
 func _draw_road() -> void:

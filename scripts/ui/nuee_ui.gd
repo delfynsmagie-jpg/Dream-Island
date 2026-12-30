@@ -99,9 +99,9 @@ func _process(delta: float) -> void:
 
 
 func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := false) -> void:
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
-	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.10, 0.07, 0.26, 0.85 * col.a))
-	_face.draw_string(f, at - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
+	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.10, 0.07, 0.26, 0.85 * col.a))
+	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 
 func _hearts(at: Vector2, step: float, alpha: float) -> void:
@@ -140,8 +140,8 @@ func _draw_face() -> void:
 	_face.draw_arc(o, 43, -PI * 0.5, -PI * 0.5 + TAU * k, 64, Style.CORAIL if hurry else Style.LAVANDE, 8.0, true)
 	var s := ceili(game.left())
 	var t := "%d:%02d" % [s / 60, s % 60]
-	var w := Style.F_TITRE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	_face.draw_string(Style.F_TITRE, o + Vector2(-w * 0.5, 11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.CORAIL if hurry else Style.NUIT)
+	var w := Style.F_TITRE.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	_face.draw_string(Style.F_TITRE, o + Vector2(-w * 0.5, 11), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Style.CORAIL if hurry else Style.NUIT)
 	# les cœurs : gros, sur un fond sombre, et encore plus voyants quand il n'en reste qu'un
 	_face.draw_style_box(Style.box(Color(0.10, 0.07, 0.26, 0.66), 46, 0, 0), Rect2(m.x + 92.0, m.y - 4.0, Nuee.COEURS * COEUR + 28.0, 94.0))
 	_hearts(Vector2(m.x + 106.0 + COEUR * 0.5, m.y + 43.0), COEUR, 1.0)
@@ -154,13 +154,13 @@ func _draw_face() -> void:
 	# les points
 	var r := size.x - m.z - 26.0
 	var pts := str(roundi(_shown))
-	var pw := Style.F_TITRE.get_string_size(pts, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x
+	var pw := Style.F_TITRE.get_string_size(Langue.t(pts), HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x
 	_text(Style.F_TITRE, pts, Vector2(r - pw, m.y + 56.0), 54, Color("#ffe08a"))
 	var kl := "%d ombre%s" % [game.kills, "s" if game.kills > 1 else ""]
-	_text(Style.F_FORT, kl, Vector2(r - Style.F_FORT.get_string_size(kl, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x, m.y + 88.0), 23, Color(1, 1, 1, 0.92))
+	_text(Style.F_FORT, kl, Vector2(r - Style.F_FORT.get_string_size(Langue.t(kl), HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x, m.y + 88.0), 23, Color(1, 1, 1, 0.92))
 	if game.combo >= 3:
 		var ct := "Série de %d : x%.1f" % [game.combo, game.mult()]
-		_text(Style.F_TITRE, ct, Vector2(r - Style.F_TITRE.get_string_size(ct, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x, m.y + 122.0), 27, Color("#a8ffd0"))
+		_text(Style.F_TITRE, ct, Vector2(r - Style.F_TITRE.get_string_size(Langue.t(ct), HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x, m.y + 122.0), 27, Color("#a8ffd0"))
 	# le Roi a sa barre
 	for f in game.foes:
 		if f.kind == "roi" and not f.dead:

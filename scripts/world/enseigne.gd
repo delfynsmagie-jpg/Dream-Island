@@ -29,6 +29,9 @@ const TOUT := {
 static var _wood: StandardMaterial3D
 static var _boards := {}
 
+var _of := ""
+var _said := ""                      ## le mot peint, dans la langue du moment
+
 
 static func word(b: String) -> String:
 	return TOUT[b][0] if TOUT.has(b) else ""
@@ -39,13 +42,22 @@ static func make(b: String) -> Enseigne:
 		return null
 	var e := Enseigne.new()
 	e.name = "Enseigne"
-	var t: Array = TOUT[b]
-	e._front(t)
+	e._of = b
+	e._front(TOUT[b])
 	return e
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _of != "" and _said != Langue.t(TOUT[_of][0]):
+		for c in get_children():
+			remove_child(c)
+			c.queue_free()
+		_front(TOUT[_of])            # la planche se taille à la longueur du mot
+
+
 func _front(t: Array) -> void:
-	var wide := Style.F_TITRE.get_string_size(t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT).x * LETTER
+	_said = Langue.t(t[0])
+	var wide := Style.F_TITRE.get_string_size(_said, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT).x * LETTER
 	var pic := 0.44
 	var all := wide + pic + 0.12
 	var root := Node3D.new()

@@ -163,6 +163,6 @@ func _draw() -> void:
 
 func _words(t: String, c: Vector2, s: int) -> void:
 	var f := Style.F_FORT
-	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
-	draw_string_outline(f, c + Vector2(-w * 0.5, s * 0.35), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, 9, Color(0.16, 0.13, 0.32, 0.72))
-	draw_string(f, c + Vector2(-w * 0.5, s * 0.35), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Color.WHITE)
+	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+	draw_string_outline(f, c + Vector2(-w * 0.5, s * 0.35), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, 9, Color(0.16, 0.13, 0.32, 0.72))
+	draw_string(f, c + Vector2(-w * 0.5, s * 0.35), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, Color.WHITE)

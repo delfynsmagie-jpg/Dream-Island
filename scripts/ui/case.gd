@@ -91,14 +91,14 @@ func _draw_case() -> void:
 	if count > 1:
 		var s := "×%d" % count
 		var fs := 22
-		var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var br := Rect2(r.end - Vector2(w + 18, 32), Vector2(w + 14, 28))
 		draw_style_box(Style.box(Style.NUIT, 14, 0, 0), br)
-		draw_string(Style.F_TITRE, br.position + Vector2(7, 21), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+		draw_string(Style.F_TITRE, br.position + Vector2(7, 21), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	if mark != "":
 		draw_circle(r.position + Vector2(17, 17), 15, Style.CORAIL, true, -1, true)
 		draw_texture_rect(Style.icon(mark), Rect2(r.position + Vector2(6, 6), Vector2(22, 22)), false, Color.WHITE)
 	if cap != "":
 		var fs := 18
-		var w := Style.F_FORT.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(Style.F_FORT, Vector2(size.x * 0.5 - w * 0.5, r.end.y - 9), cap, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT_DOUX)
+		var w := Style.F_FORT.get_string_size(Langue.t(cap), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(Style.F_FORT, Vector2(size.x * 0.5 - w * 0.5, r.end.y - 9), Langue.t(cap), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT_DOUX)

@@ -958,8 +958,8 @@ func _paint() -> void:
 	var c := _plate(330.0 if seeking else 356.0)
 	if count > 0.0:
 		var s := "Cache-toi !  %d" % ceili(count)
-		var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
-		draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 14), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Style.CORAIL)
+		var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+		draw_string(Style.F_TITRE, c + Vector2(-w * 0.5, 14), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Style.CORAIL)
 	elif seeking:
 		_dial(c - Vector2(112, 0))
 		_count(c - Vector2(60, 0), "oeil", "%d/%d" % [found, total()])

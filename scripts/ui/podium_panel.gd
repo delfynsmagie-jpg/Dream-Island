@@ -48,12 +48,12 @@ func _row(rank: int, id: int, nom: String, text: String) -> Control:
 		var medal: Color = [Color("#ffc53d"), Color("#b9c3d3"), Color("#e09a5f")][rank] if rank < 3 else Style.SABLE
 		c.draw_circle(Vector2(44, y), 25, medal, true, -1, true)
 		var n := str(rank + 1)
-		var w := Style.F_TITRE.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		c.draw_string(Style.F_TITRE, Vector2(44 - w * 0.5, y + 11), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE if rank < 3 else Style.NUIT)
+		var w := Style.F_TITRE.get_string_size(Langue.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		c.draw_string(Style.F_TITRE, Vector2(44 - w * 0.5, y + 11), Langue.t(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE if rank < 3 else Style.NUIT)
 		c.draw_circle(Vector2(100, y), 9, data.couleurs.get(id, Style.LAVANDE), true, -1, true)
-		c.draw_string(Style.F_TITRE, Vector2(124, y + 10), nom + (" (toi)" if me else ""), HORIZONTAL_ALIGNMENT_LEFT, c.size.x * 0.5, 28, Style.NUIT)
-		var tw := Style.F_FORT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
-		c.draw_string(Style.F_FORT, Vector2(c.size.x - tw - 26, y + 9), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.NUIT_DOUX))
+		c.draw_string(Style.F_TITRE, Vector2(124, y + 10), Langue.t(nom + (" (toi)" if me else "")), HORIZONTAL_ALIGNMENT_LEFT, c.size.x * 0.5, 28, Style.NUIT)
+		var tw := Style.F_FORT.get_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+		c.draw_string(Style.F_FORT, Vector2(c.size.x - tw - 26, y + 9), Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Style.NUIT_DOUX))
 	return c
 
 

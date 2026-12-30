@@ -6,7 +6,8 @@ signal quit_to_title
 signal erase_all
 signal restored                      ## une copie vient de remplacer la partie
 
-const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos"]
+const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos", "Langue"]
+const ORDRE := [7, 0, 1, 2, 3, 4, 5, 6]      ## du haut vers le bas : la langue d'abord, pour qui ne lit pas la nôtre
 const VIE_PRIVEE := "World of Living Lands ne dresse aucun profil : ni compte, ni publicité, ni mesure d'audience. Ta partie solo, tes photos et ta liste d'amis restent sur ce téléphone.\nDans une partie privée, ton prénom, ton personnage et ce que tu fais sur l'île partent vers les téléphones de la partie : directement sur le même Wi-Fi, par un petit serveur quand vous êtes loin. Ce serveur garde la dernière copie de l'île, pour qu'elle reste ouverte ; il l'efface après 200 jours sans visite. Il ne garde aucun message.\nUn achat dans la Galerie des Merveilles se paie à Google, jamais au jeu : ni nom, ni carte ne passent par nous. Notre serveur garde seulement le reçu, rangé sous un numéro tiré au hasard, pour te rendre tes articles.\nDans la grande ville, on croise d'autres joueurs, avec des phrases toutes faites seulement.\nTout cela se coupe dans Famille.\nAutorisations demandées à Android : réseau et Wi-Fi pour jouer à plusieurs, vibreur pour les retours au toucher."
 const NOUVEAUTES := "\nUne seule question part sur internet : quelques fois par jour au plus, l'écran titre demande à GitHub le numéro de la dernière version du jeu. Rien sur toi n'est envoyé, et cela se coupe juste au-dessus."
 const AIDE := [
@@ -19,6 +20,7 @@ const AIDE := [
 
 var company := func() -> bool: return false     ## vrai quand des amis sont sur l'île : on fait confirmer avant de les renvoyer
 var in_game := true
+var first := 0                       ## l'onglet ouvert en arrivant
 
 var _tabs: VBoxContainer
 var _sc: ScrollContainer
@@ -37,10 +39,12 @@ func _build() -> void:
 	_tabs = VBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 8)
 	body.add_child(_tabs)
-	for i in TABS.size():
-		var b := Bouton.pill(TABS[i], Color("#ece3f4"), "", 25)
+	for i: int in ORDRE:
+		var b := Bouton.pill(TABS[i], Color("#ece3f4"), "globe_net" if i == 7 else "", 25)
+		b.icon_size = 34.0
 		b.ink = Style.NUIT
-		b.custom_minimum_size = Vector2(230, 66)
+		b.custom_minimum_size = Vector2(230, 60)
+		b.set_meta("onglet", i)
 		b.pressed.connect(func() -> void: _select(i))
 		_tabs.add_child(b)
 	_sc = Panneau.scroll()
@@ -49,7 +53,7 @@ func _build() -> void:
 	_list.add_theme_constant_override("separation", 14)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sc.add_child(_list)
-	_select(0)
+	_select(first)
 
 
 func _layout() -> void:
@@ -65,8 +69,9 @@ func _select(i: int) -> void:
 	_import_armed = false
 	for k in _tabs.get_child_count():
 		var b: Bouton = _tabs.get_child(k)
-		b.color = Style.CORAIL if k == i else Color("#ece3f4")
-		b.ink = Color.WHITE if k == i else Style.NUIT
+		var on: bool = b.get_meta("onglet") == i
+		b.color = Style.CORAIL if on else Color("#ece3f4")
+		b.ink = Color.WHITE if on else Style.NUIT
 		b.queue_redraw()
 	_sc.scroll_vertical = 0
 	_fill()
@@ -103,11 +108,12 @@ func _fill() -> void:
 			_switch("Pêche et filet simplifiés", "easy")
 			_switch("Faim et soif (en solo et à plusieurs)", "faim")
 			_switch("Tracer un chemin devant chaque bâtiment", "allees")
-			_text("Langue : français. D'autres langues viendront plus tard.")
 		4:
 			_family()
 		6:
 			_infos()
+		7:
+			_languages()
 		5:
 			_text("Pas de compte à créer : ta partie s'enregistre toute seule sur ce téléphone, toutes les minutes et quand tu quittes. Une copie de secours est gardée à côté.")
 			if in_game:
@@ -411,6 +417,28 @@ func _choice(t: String, key: String, names: Array, vals: Array, help := "", guar
 	_list.add_child(v)
 	if help != "":
 		_text(help)
+
+
+func _languages() -> void:
+	## Chaque langue est écrite dans la sienne : on retrouve toujours son chemin.
+	var h := HFlowContainer.new()
+	h.add_theme_constant_override("h_separation", 12)
+	h.add_theme_constant_override("v_separation", 12)
+	for c: String in Langue.ready_ones():
+		var b := Bouton.pill(Langue.LANGUES[c], Style.MENTHE, "", 28)
+		b.name = "Langue_" + c
+		b.custom_minimum_size = Vector2(250, 80)
+		var on := c == Langue.code()
+		b.color = Style.MENTHE if on else Color("#e9e2d3")
+		b.ink = Color.WHITE if on else Style.NUIT
+		b.pressed.connect(func() -> void:
+			if c != Langue.code():
+				Settings.set_v("langue", c)
+				Langue.choose(c)
+				_refill())
+		h.add_child(b)
+	_list.add_child(h)
+	_text("Tout change tout de suite, et ta partie reste la même. Tu peux jouer avec quelqu'un qui a choisi une autre langue.")
 
 
 func _refill() -> void:

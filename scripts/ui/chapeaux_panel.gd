@@ -184,9 +184,9 @@ func _paint() -> void:
 		_zone.draw_style_box(box, Rect2(c.x - u * 1.12, c.y, u * 2.24, u * 0.66))
 		_zone.draw_rect(Rect2(c.x - u * 1.12, c.y + u * 0.20, u * 2.24, u * 0.14), col.lightened(0.45))
 	for p: Array in _pops:
-		_zone.draw_string(Style.F_TITRE, p[0] + Vector2(-24, -p[2] * 60.0), p[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color(p[3], 1.0 - p[2] / 0.8))
+		_zone.draw_string(Style.F_TITRE, p[0] + Vector2(-24, -p[2] * 60.0), Langue.t(p[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color(p[3], 1.0 - p[2] / 0.8))
 	_zone.draw_string(Style.F_TITRE, Vector2(24, 50), "%d" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color.WHITE)
-	_zone.draw_string(Style.F_TITRE, Vector2(s.x - 100, 46), "%d s" % ceili(left), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE if left > 8.0 else Color("#ffb0a0"))
+	_zone.draw_string(Style.F_TITRE, Vector2(s.x - 100, 46), Langue.t("%d s" % ceili(left)), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE if left > 8.0 else Color("#ffb0a0"))
 	if over:
 		_zone.draw_rect(Rect2(Vector2.ZERO, s), Color(0.13, 0.11, 0.26, 0.55))
 		_center("%d point%s" % [score, "s" if score > 1 else ""], s.y * 0.28, 60)
@@ -195,5 +195,5 @@ func _paint() -> void:
 
 
 func _center(t: String, y: float, fs: int) -> void:
-	var w := Style.F_TITRE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	_zone.draw_string(Style.F_TITRE, Vector2((_zone.size.x - w) * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+	var w := Style.F_TITRE.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	_zone.draw_string(Style.F_TITRE, Vector2((_zone.size.x - w) * 0.5, y), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)

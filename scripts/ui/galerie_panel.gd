@@ -69,12 +69,12 @@ class Carte:
 			draw_texture_rect(Style.icon("etoile"), Rect2(pic.position + Vector2(6 + 17 * k, 6), Vector2(16, 16)), false, hue)
 		var fs := 19
 		var w := r.size.x - 14.0
-		var lines := Style.F_FORT.get_multiline_string_size(nom, HORIZONTAL_ALIGNMENT_CENTER, w, fs, 2).y
-		draw_multiline_string(Style.F_FORT, Vector2(r.position.x + 7, pic.end.y + 2 + Style.F_FORT.get_ascent(fs) + maxf(0.0, (54.0 - lines) * 0.5)), nom, HORIZONTAL_ALIGNMENT_CENTER, w, fs, 2, Style.NUIT)
+		var lines := Style.F_FORT.get_multiline_string_size(Langue.t(nom), HORIZONTAL_ALIGNMENT_CENTER, w, fs, 2).y
+		draw_multiline_string(Style.F_FORT, Vector2(r.position.x + 7, pic.end.y + 2 + Style.F_FORT.get_ascent(fs) + maxf(0.0, (54.0 - lines) * 0.5)), Langue.t(nom), HORIZONTAL_ALIGNMENT_CENTER, w, fs, 2, Style.NUIT)
 		var tag := Rect2(r.position + Vector2(8, r.size.y - 38), Vector2(r.size.x - 16, 30))
 		draw_style_box(Style.box(Style.MENTHE if owned else hue, 15, 0, 0), tag)
 		var t := "À toi" if owned else prix
-		draw_string(Style.F_TITRE, Vector2(tag.position.x, tag.get_center().y + 7), t, HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 21, Color.WHITE)
+		draw_string(Style.F_TITRE, Vector2(tag.position.x, tag.get_center().y + 7), Langue.t(t), HORIZONTAL_ALIGNMENT_CENTER, tag.size.x, 21, Color.WHITE)
 
 
 func _init(first := "") -> void:
@@ -488,7 +488,7 @@ func _layout() -> void:
 	for b: Bouton in [_try, _buy]:
 		b.custom_minimum_size = b._fit() - Vector2(18, 6)
 		b.size = b.custom_minimum_size
-	var pw := Style.F_TITRE.get_string_size(_price.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(34)).x
+	var pw := Style.F_TITRE.get_string_size(Langue.t(_price.text), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(34)).x
 	_price.size = Vector2(pw + 6, 66)
 	var total := 0.0
 	for c: Control in row:

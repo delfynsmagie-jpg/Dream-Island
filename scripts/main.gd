@@ -671,6 +671,7 @@ func _show_title() -> void:
 	t.resume.connect(_resume)
 	t.start_new.connect(_create)
 	t.settings.connect(_open_settings)
+	t.tongue.connect(func() -> void: _open_settings(7))
 	t.local.connect(_open_friends)
 	t.showcase.connect(_visit_showcase)
 	layer.add_child(t)
@@ -2533,9 +2534,10 @@ func open_newcomer(id: String) -> void:
 	_open_panel(p)
 
 
-func _open_settings() -> void:
+func _open_settings(tab := 0) -> void:
 	if mode == Mode.TITRE:
 		var t := ReglagesPanel.new(false)
+		t.first = tab
 		t.erase_all.connect(func() -> void:
 			Jeu.erase()
 			t.close()
