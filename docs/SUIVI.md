@@ -262,7 +262,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Plus simple (0.23)**
 
-- `Main._shut` : une boutique fermée est fermée, on ne réveille plus son marchand. La mairie garde sa sonnette de nuit, pour Aubin. La Pension des Chapeaux est devenue la Maison des marchands, avec son panneau.
+- `Main._knock` : une boutique fermée est fermée, on ne réveille plus son marchand. La mairie garde sa sonnette de nuit, pour Aubin. La Pension des Chapeaux est devenue la Maison des marchands, avec son panneau.
 - Aéroport, musée, Galerie, défis, Maison des marchands : la même caméra que dans les maisons, à gauche, en face, à droite (`CameraRig.TURN`, essai `t_camera_salles`).
 - Parcours : rien ne reste entre la caméra et le personnage. Une croix rouge, en haut à gauche, arrête chaque jeu après une question.
 - Accueil : un seul bouton de réglages.
