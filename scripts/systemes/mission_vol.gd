@@ -177,7 +177,7 @@ func _lay_rafts() -> void:
 	for k in n:
 		var p := Vector2.INF
 		for tries in 30:
-			var q := _loop(lerpf(0.10, 0.93, float(k) / (n - 1)) + _rng.randf_range(-0.02, 0.02) * (1 + tries * 0.2), _rng.randf_range(0.80, 1.04))
+			var q := _loop(lerpf(0.15, 0.93, float(k) / (n - 1)) + _rng.randf_range(-0.02, 0.02) * (1 + tries * 0.2), _rng.randf_range(0.80, 1.04))
 			if Navigation.deep(vol.main.walk, q, 3.4) and Large.islet_at(q, 5.0) == "" and q.distance_to(vol.field()[0]) > 20.0 and not Places.SEA_ROOM.any(func(s: Rect2) -> bool: return s.has_point(q)):
 				p = q
 				break

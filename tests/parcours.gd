@@ -7734,11 +7734,20 @@ func e_cargo() -> void:
 	await wait(func(): return k.state == "", 90.0)
 
 
+var _off := 0.0                      ## le pilote s'éloigne tout droit, encore pour ce temps-là
+
+
 func _pilot(target: Vector3) -> Vector2:
-	## Un pouce qui vise : le manche à tenir pour aller là.
+	## Un pouce qui vise : le manche à tenir pour aller là. Trop près et de travers, on tournerait autour sans jamais l'atteindre :
+	## comme un vrai pilote, on s'éloigne d'abord un peu.
 	var f := main.flight
 	var d := target - f.pos
 	var e := angle_difference(f.yaw, atan2(d.x, d.z))
+	if _off > 0.0:
+		_off -= get_process_delta_time()
+		e = 0.0
+	elif absf(e) > 0.75 and Vector2(d.x, d.z).length() < 19.0:
+		_off = 1.5
 	return Vector2(clampf(-e * 2.2, -1.0, 1.0), clampf(-(d.y - 1.0) * 0.34, -1.0, 1.0))
 
 
