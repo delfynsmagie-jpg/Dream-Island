@@ -64,3 +64,36 @@ juil
 sept
 oct
 nov
+lilas
+orangée
+rose poudré
+de nuit
+fuchsia
+nacré
+bleu rêve
+violette
+ivoire
+jaune
+étoilée
+de lait
+mauve
+d'aurore
+Pastel
+Encre et papier
+Forêt
+Bord de mer
+Bonbons
+Volcan
+Épices
+Minéral
+Or et ombre
+Cœur
+Lune
+Champignon
+Vagues
+Feuille
+Or
+Laine
+Racine
+févr
+déc
