@@ -3262,6 +3262,10 @@ func e_nouveautes() -> void:
 		v.inter.enabled = false              # personne ne vient bavarder pendant l'essai, ni pousser le personnage
 		v.set_process(false)
 		v.visible = false
+	main.pets._drop_find()
+	main.pets._walked = -100000.0            # le compagnon ne déterre rien juste à côté du siège que l'on essaie,
+	main.bugs.clear()
+	main.bugs._spawn = 1e6                   # et aucune fourmi ne prend le bouton
 	var all := _news(["dehors", "partout", "dedans", "mur"])
 	var bare := all.filter(func(id: String) -> bool: return Modeles.item(id) == null or not ResourceLoader.exists("res://assets/icons/objets/%s.png" % id) or String(Db.items[id].desc).length() < 10)
 	await check("%d nouveaux objets, tous avec leur modele, leur image et leur description %s" % [all.size(), bare], all.size() == 106 and bare.is_empty())
@@ -4838,6 +4842,7 @@ func _decor_fete(fete: String) -> void:
 		return
 	main.player.teleport(sign.stand, (Vector2(sign.pos.x, sign.pos.z) - sign.stand).normalized())
 	await pause(0.5)
+	await wait(func(): return main.current == sign, 8.0)      # un poisson, un insecte ou un passant a pu prendre le bouton un instant
 	await act()
 	await wait(func(): return main.box.is_open(), 4.0)
 	await check("%s : la pancarte se lit" % fete, main.box.is_open())
@@ -5195,6 +5200,8 @@ func e_langues() -> void:
 		await e_vitrine()
 	var was := Langue.code()
 	main.player.teleport(main.batiments.threshold("boutique") + Vector2(1.5, 5.0), Vector2(-0.2, -1.0))
+	main.bugs.clear()
+	main.bugs._spawn = 1e6
 	await wait(func(): return playing() and main.hud._more.size() >= 2, 15.0)      # le compagnon nous rejoint : trois choses à lui dire
 	var signs := main.world.find_children("Enseigne*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is Enseigne)
 	for c: String in ["es", "en", "fr"]:

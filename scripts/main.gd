@@ -2287,6 +2287,8 @@ func _sleep(i: Interactable) -> void:
 	await voile.open(0.9)
 	if room == null:                       # chez un ami, la liaison s'est coupée pendant la nuit : on est déjà rentré chez soi
 		cam.clear_shot()
+		if player.sitting:
+			player.stand_up(player.pos2())
 		_busy = false
 		return
 	player.avatar.set_expression("content", 3.0)
