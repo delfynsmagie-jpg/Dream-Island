@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.23 (toutes les demandes du 30 décembre : abysses et temple englouti, homme ou femme, caméra des grands bâtiments, parcours dégagés et croix partout, boutiques fermées, Maison des marchands, Île terminée contrôlée à chaque version). Depuis la 0.21 : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -221,7 +221,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Vie du village (0.22)** : `scripts/systemes/marchands.gd`
 
-- Mercredi, samedi et dimanche, de 8 h à midi, chaque marchand sort son étal devant sa boutique. À la fermeture il rentre à la Pension des Chapeaux, à pied, et revient ouvrir.
+- Mercredi, samedi et dimanche, de 8 h à midi, chaque marchand sort son étal devant sa boutique. À la fermeture il rentre à la Maison des marchands (Pension des Chapeaux avant la 0.23), à pied, et revient ouvrir.
 - Or dans les rochers, plus rare ; six outils dorés inusables ; les outils classiques s'usent (`Jeu.DUREE`, `Jeu.wear`), préviennent, puis se refont à l'établi. Une partie ancienne garde ses outils, neufs.
 - Musée agrandi : galerie des poissons et serre aux insectes (`salle_musee.gd`), un emplacement par espèce.
 - En solo, on reprend dans sa maison (`Main._wake_up`), puis on sort.
@@ -244,6 +244,29 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Heure, temps et saison en direct sur toutes les cartes (`carte.gd`).
 - Discord (`communaute.gd`), à partir de 13 ans, avec une question avant d'ouvrir.
 - iPhone : le son sort enfin (`outils_web/page.html`), et la mémoire des musiques est bornée à 140 Mo (`outils_web/ranger.py`, essai `tests/web_sons.tscn`). `outils_web/ecoute.mjs` écoute le site à chaque sortie.
+
+**Les abysses et le temple englouti (0.23)** : `scripts/systemes/abysses.gd`, `scripts/world/lieu_abysses.gd`, `scripts/world/lieu_temple.gd`, `scripts/defis/donjon_marin.gd`
+
+- Au large, le bouton de saut met à l'eau (`Navigation.overboard`) : on nage à douze mètres autour du bateau, et l'on remonte à bord. Il faut la combinaison, comme pour les rivières. La partie s'enregistre au ponton, jamais en pleine mer.
+- « Plonger » mène au fond : jardin de corail, forêt de varech, plaine des lanternes, temple, trente mètres plus bas. Le relief, les plantes et les trouvailles viennent de `tools/art/abysses.py` et de `data/abysses.json` ; `AbysseWalk` lit ce relief.
+- Cinq matières que rien d'autre ne donne (corail lumineux, éponge, grande écaille, cristal marin, encre étoilée), des perles noires, un coffre d'épave rempli chaque nuit. Seize trouvailles et trois perles par demi-heure, les mêmes pour tous sur une même île, chacun la sienne. Six meubles se fabriquent avec.
+- L'air : 30 secondes ; casque +30 s (1 200 piécettes), bouteilles +1 min 30 (1 000), +3 min (2 800), +6 min (6 500), chez Boréal dès le niveau du bateau. Ils se mettent tout seuls. Sac ou réglages ouverts, l'air ne bouge pas. Vide, on remonte sans rien perdre. Les bulles des cheminées en redonnent.
+- Le temple reprend les règles du manoir (`LieuTemple` hérite de `LieuManoir`, `DonjonMarin` de `Donjon`), avec ses salles, six gardiens (`gardiens_marins.gd`) et le Roi Bernard. On ouvre soi-même le coffre : 5 000 piécettes, sa couronne, des perles, des cristaux et le petit poulpe la première fois ; 700 ou 1 200 ensuite, moins après trois visites dans la journée. Chacun a son temple : on y va seul.
+- À plusieurs, on se voit nager et plonger, casque et bouteille sur le dos (scène `abysses` de `tests/duo.gd`).
+- Guide : chapitre « Trente mètres sous le bateau », cinq succès, une lettre de Boréal.
+
+**Homme ou femme (0.23)** : `tools/contenu/homme_femme.py`, `data/wardrobe.json`
+
+- Choisi au tout début ; une partie ancienne pose la question une seule fois. On change d'avis au dressing quand on veut, et rien de ce que l'on possède ne disparaît.
+- Chaque vêtement dit pour qui il est fait (`pour` : `h`, `f`, ou les deux) et a sa coupe pour chaque corps. 41 vêtements d'homme et cinq barbes ajoutés. Le dressing, Boréal, Maison Paillette, les Étoffes du Ciel et la Galerie ne montrent que ce qui va au personnage.
+
+**Plus simple (0.23)**
+
+- `Main._shut` : une boutique fermée est fermée, on ne réveille plus son marchand. La mairie garde sa sonnette de nuit, pour Aubin. La Pension des Chapeaux est devenue la Maison des marchands, avec son panneau.
+- Aéroport, musée, Galerie, défis, Maison des marchands : la même caméra que dans les maisons, à gauche, en face, à droite (`CameraRig.TURN`, essai `t_camera_salles`).
+- Parcours : rien ne reste entre la caméra et le personnage. Une croix rouge, en haut à gauche, arrête chaque jeu après une question.
+- Accueil : un seul bouton de réglages.
+- **Île terminée** : `Vitrine.everything()` débloque tout. L'essai `t_vitrine_complete` refuse une version où il lui manque un bâtiment, un véhicule, un vêtement, une recette, un compagnon, un objet d'extérieur ou une étape. Pour la compléter : `tools/dev/batir_vitrine.tscn -- suite`, qui pose tout seul ce qui est nouveau.
 
 **Langues (0.22)** : `scripts/core/langue.gd`, `data/langues/`
 

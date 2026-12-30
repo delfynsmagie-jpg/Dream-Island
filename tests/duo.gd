@@ -4492,6 +4492,128 @@ func ami_mer() -> void:
 	flag("fin")
 
 
+# --- les abysses, à deux ----------------------------------------------------------------------------------------------------------------------
+
+func _to_sea(k: int) -> void:
+	## Sur son bateau, au large. « k » : l'un à côté de l'autre, pas l'un dans l'autre.
+	main.player.teleport(main.sea.shore_pos(), Vector2(0, 1))
+	await must("mon bateau est au ponton", await real_wait(func(): return is_instance_valid(main.sea._boat), 8.0))
+	await main.sea.board()
+	await must("a bord", main.player.floats())
+	var far := Vector2.INF
+	for r: float in [70.0, 76.0, 82.0]:
+		for a in 24:
+			var q := Vector2.from_angle(a * TAU / 24.0) * r
+			if far == Vector2.INF and Navigation.offshore(main.walk, q) and Large.islet_at(q, 16.0) == "" and Navigation.deep(main.walk, q, 13.0):
+				far = q
+	far += far.normalized().orthogonal() * 4.0 * k
+	main.player.global_position = Vector3(far.x, 0, far.y)
+	main.player.dir = -far.normalized()
+	await pause(1.0)
+
+
+func _under(l: LieuAbysses, x: float, z: float) -> void:
+	var q := l.sol.free_spot(l._w(Vector2(x, z)))
+	main.player.global_position.x = q.x
+	main.player.global_position.z = q.y
+	main.player.stop_path()
+	main.abyss._lift = 0.0
+	main.abyss._vy = 0.0
+	main.abyss._height(1.0)
+
+
+func _dive_with(nom: String, k: int) -> void:
+	## La même histoire pour les deux : sauter, se voir nager, plonger, se retrouver au fond, chacun ses trouvailles, chacun son temple.
+	var other := func() -> Ami: return friend()
+	await _to_sea(k)
+	flag(nom + "_en_mer")
+	var it := "zoe" if nom == "mika" else "mika"
+	await until(it + "_en_mer")
+	await check("je vois l'autre dans son bateau", await real_wait(func(): return other.call() != null and other.call().ride.id == "bateau", 8.0))
+	main.sea.overboard()
+	await check("je saute a l'eau", await real_wait(func(): return main.player.swimming and playing(), 8.0))
+	flag(nom + "_a_l_eau")
+	await until(it + "_a_l_eau")
+	await check("je le vois nager, en combinaison, sans son bateau", await real_wait(func(): return other.call().avatar.base_loop in ["swim", "float"] and other.call().ride.id == "" and String(other.call().avatar.look.top[0]) == Plongee.SUIT, 8.0))
+	main.abyss.dive()
+	await must("je plonge", await real_wait(func(): return main.inside and main.room is LieuAbysses and playing(), 20.0))
+	var l := main.room as LieuAbysses
+	_under(l, 1.5 * k, -4.0)
+	flag(nom + "_au_fond", ",".join(l.finds.keys()))
+	var his := await until(it + "_au_fond")
+	await check("on se retrouve au fond, casque et bouteille sur le dos", await real_wait(func(): return other.call().visible and other.call().lieu == "abysses" and String(other.call().avatar.look.hat[0]) == Abysses.CASQUE and String(other.call().avatar.look.bag[0]).begins_with("bouteille_"), 10.0))
+	await check("il nage a la bonne hauteur (%.1f)" % (other.call().global_position.y - main.player.global_position.y), await real_wait(func(): return absf(other.call().global_position.y - main.player.global_position.y) < 1.2, 6.0))
+	await check("la mer a pose les memes choses pour les deux", his == ",".join(l.finds.keys()) and l.finds.size() == Abysses.PRISES)
+	flag(nom + "_vu")
+	await until(it + "_vu")
+	# les deux prennent la même : chacun a la sienne
+	var n: int = l.finds.keys()[0]
+	var id: String = l.finds[n][1].data.id
+	var had := Jeu.total(id)
+	main._act(l.finds[n][1])
+	await check("je ramasse %s" % id, await real_wait(func(): return Jeu.total(id) == had + 1, 5.0))
+	flag(nom + "_pris")
+	await until(it + "_pris")
+	await pause(0.8)
+	await check("chacun la sienne : rien d'autre ne disparait", l.finds.size() == Abysses.PRISES - 1)
+
+
+func hote_abysses() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(16)
+	Jeu.state.day = 6
+	Clock.hour = 11.0
+	Jeu.state.outfits.append_array([Plongee.SUIT, Abysses.CASQUE, Abysses.BOUTEILLES[0]])
+	Vehicules.store().a[Navigation.ID] = 0
+	await _start_state()
+	main.sea._moor()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("prete")
+	await _dive_with("mika", 1)
+	await until("zoe_au_temple")
+	await check("elle est entree dans son temple : je ne la vois plus", await real_wait(func(): return not friend().visible, 8.0))
+	main.abyss.surface()
+	await check("je remonte, dans l'eau, a cote de mon bateau", await real_wait(func(): return not main.inside and main.player.swimming and playing(), 15.0) and is_instance_valid(main.sea._boat))
+	flag("mika_remonte")
+	await until("zoe_remontee")
+	await check("je la revois nager", await real_wait(func(): return friend() != null and friend().visible and friend().lieu == "" and friend().avatar.base_loop in ["swim", "float"], 10.0))
+	flag("vu_mika")
+	await until("fin")
+
+
+func ami_abysses() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Clock.hour = 11.0
+	Jeu.state.outfits.append(Plongee.SUIT)
+	Jeu.save_game()
+	Jeu.has_save = true
+	var why := await main.share.gate.enter({"code": await until("code", 200.0)})
+	await must("la porte s'ouvre (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	if not Jeu.state.outfits.has(Plongee.SUIT):
+		Jeu.state.outfits.append(Plongee.SUIT)
+	await check("le bateau de l'ile est aussi a moi", await real_wait(Navigation.owned, 8.0))
+	flag("prete")
+	await _dive_with("zoe", -1)
+	main.abyss.air = 200.0
+	await main._go_in("temple")
+	await check("dans le temple, je suis chez moi, seule", await real_wait(func(): return main.room is LieuTemple and playing(), 15.0) and not friend().visible)
+	flag("zoe_au_temple")
+	await until("mika_remonte")
+	main._go_out("abysses")
+	await must("je ressors du temple", await real_wait(func(): return main.room is LieuAbysses and playing(), 15.0))
+	main.abyss.surface()
+	await check("je remonte aussi", await real_wait(func(): return not main.inside and main.player.swimming and playing(), 15.0))
+	await check("on se revoit a la surface", await real_wait(func(): return friend() != null and friend().visible and friend().lieu == "", 10.0))
+	flag("zoe_remontee")
+	await until("vu_mika")
+	flag("fin")
+
+
 # --- l'arène et le manoir, à deux ------------------------------------------------------------------------------------------------------
 
 func _fight(robot: Callable) -> Array:
