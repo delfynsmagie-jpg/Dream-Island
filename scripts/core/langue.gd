@@ -27,6 +27,7 @@ static var _fait: RegEx
 static var _phrases: RegEx
 static var _article: RegEx
 static var _coeur: RegEx
+static var _rang: RegEx
 
 var _exact := {}
 var _small := {}
@@ -34,6 +35,7 @@ var _models: Array[Modele] = []
 var _words := {}                     # mot rare -> modèles où il figure
 var _loose: Array[int] = []          # modèles sans un seul mot entier
 var _done := {}
+var _tried := {}
 var _lock := Mutex.new()
 
 
@@ -90,6 +92,7 @@ static func _tools() -> void:
 	_mot = RegEx.create_from_string("[\\p{L}œŒ]+")
 	_fait = RegEx.create_from_string("\\{(\\d)(~?)(?:\\?([^|}]*)\\|([^}]*))?\\}|" + TROU)
 	_phrases = RegEx.create_from_string("(?<=[.!?…»])[  ]+(?=[\\p{Lu}«])")
+	_rang = RegEx.create_from_string("^(\\d+)(?:er|re|e)( .*| !)?$")
 	_coeur = RegEx.create_from_string("(?s)^([^\\p{L}]*)(.*?)([^\\p{L}]*)$")
 	_article = RegEx.create_from_string("^(de l['’]|de la |de |du |des |d['’]|l['’]|le |la |les |une |un |aux |au |à la |à l['’]|à )(.+)$")
 
@@ -211,7 +214,18 @@ static func _speaks(s: String) -> bool:
 
 
 func _find(s: String, depth: int) -> Array:
-	## [la phrase traduite, vrai si tout l'est]
+	## [la phrase traduite, vrai si tout l'est]. Un même morceau revient souvent dans les essais successifs : on ne le cherche qu'une fois.
+	if depth == 0:
+		_tried.clear()
+	elif _tried.has(s):
+		return _tried[s]
+	var r := _seek(s, depth)
+	if depth < 4 or r[1]:
+		_tried[s] = r
+	return r
+
+
+func _seek(s: String, depth: int) -> Array:
 	if _exact.has(s):
 		return [_exact[s], true]
 	if s == "" or not _speaks(s) or names.has(s):
@@ -221,6 +235,10 @@ func _find(s: String, depth: int) -> Array:
 		var r := _find(bare, depth)
 		var k := s.find(bare)
 		return [s.left(k) + r[0] + s.substr(k + bare.length()), r[1]]
+	var nth := _rang.search(s)
+	if nth != null and depth < 6:            # « 1er », « 5e place »
+		var r := _find(nth.get_string(2), depth + 1)
+		return [_ranked(int(nth.get_string(1))) + r[0], r[1]]
 	var rough := [s, false]
 	if depth < 6:
 		rough = _by_model(s, depth)
@@ -261,7 +279,73 @@ func _find(s: String, depth: int) -> Array:
 			var r := _find(a.get_string(2), depth + 1)
 			if r[1]:
 				return [_determined(a.get_string(1).strip_edges(), r[0], a.get_string(2)), true]
+		var p := _many(s)
+		if p != "":
+			return [p, true]
+		var c := _coloured(s)
+		if c != "":
+			return [c, true]
 	return rough
+
+
+func _ranked(n: int) -> String:
+	match locale:
+		"en":
+			var tail := "th" if n % 100 in [11, 12, 13] else String({1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
+			return str(n) + tail
+		"de":
+			return "%d." % n
+		"es":
+			return "%d.º" % n
+	return "%dº" % n
+
+
+func _many(s: String) -> String:
+	## Un nom du jeu mis au pluriel : « cailloux », « coquillages roses ».
+	var one := PackedStringArray()
+	for w in s.split(" "):
+		one.append(w.left(-1) if w.length() > 3 and w[-1] in "sx" else w)
+	var bare := " ".join(one)
+	if bare == s or not _small.has(bare.to_lower()):
+		return ""
+	var r: String = _by_letters(bare)[0]
+	var words := r.split(" ")
+	match locale:
+		"en":
+			var k := words.find("of") - 1 if words.has("of") else words.size() - 1
+			var w := words[maxi(0, k)]
+			if not w.ends_with("s"):
+				words[maxi(0, k)] = (w.left(-1) + "ies") if w.ends_with("y") and w.length() > 1 and w[-2] not in "aeiou" else w + ("es" if w.ends_with("sh") or w.ends_with("ch") or w.ends_with("x") else "s")
+		"es", "pt":
+			for k in words.size():
+				var w := words[k]
+				if w in ["de", "del", "do", "da", "con", "com", "en", "em", "a", "la", "el", "para"]:
+					break
+				if w.ends_with("s") or w == "":
+					continue
+				words[k] = w.left(-1) + "ces" if w.ends_with("z") and locale == "es" else w + ("s" if w[-1] in "aeiouáéó" else "es")
+		"it":
+			var w := words[0]
+			if w != "":
+				words[0] = w.left(-1) + ("e" if w.ends_with("a") else "i") if w[-1] in "aeo" else w
+	return " ".join(words)
+
+
+func _coloured(s: String) -> String:
+	## « Marguerite orange » : une fleur et sa couleur, collées l'une à l'autre au dernier moment.
+	var at := s.find(" ")
+	while at > 0:
+		var a := s.left(at)
+		var b := s.substr(at + 1)
+		var la := _exact.has(a) or _small.has(a.to_lower())
+		if la and (_exact.has(b) or _small.has(b.to_lower())) and a.length() > 3:
+			var ta: String = _exact[a] if _exact.has(a) else _by_letters(a)[0]
+			var tb: String = _exact[b] if _exact.has(b) else _by_letters(b)[0]
+			if locale in ["en", "de"]:
+				return tb.left(1).to_upper() + tb.substr(1) + " " + (ta.left(1).to_lower() + ta.substr(1) if locale == "en" else ta)
+			return ta + " " + tb.left(1).to_lower() + tb.substr(1)
+		at = s.find(" ", at + 1)
+	return ""
 
 
 func _by_letters(s: String) -> Array:
@@ -365,10 +449,19 @@ func _fill(m: Modele, given: Array, depth: int) -> String:
 	return out
 
 
+func _place(small: String) -> String:
+	## « au Café », « à la mairie »
+	var last := small.get_slice(" ", 0)
+	var she := last.ends_with("a") or last.ends_with("ción") or last.ends_with("ção")
+	return {"en": "at the ", "es": "en la " if she else "en el ", "it": "a ", "pt": "na " if she else "no ", "de": ""}.get(locale, "") + small
+
+
 func _determined(article: String, noun: String, src: String) -> String:
 	## Un nom et son article, dans la langue choisie. L'allemand s'en passe : on n'y devine pas le genre d'un mot.
 	var small := noun if locale == "de" or src.left(1) != src.left(1).to_lower() else noun.left(1).to_lower() + noun.substr(1)
 	var first := small.left(1).to_lower()
+	if locale == "es" and article.begins_with("a") or article.begins_with("à"):
+		return _place(small)
 	var kind := "un" if article in ["un", "une"] else ("des" if article in ["des", "du", "de la", "de l'", "de l’"] else ("de" if article in ["de", "d'", "d’"] else ("a" if article.begins_with("à") or article.begins_with("au") else "le")))
 	if src.left(1) != src.left(1).to_lower():
 		# un nom propre : « d'Aubin », « à Zoé »
@@ -383,7 +476,7 @@ func _determined(article: String, noun: String, src: String) -> String:
 				"des": return "some " + small
 				"le": return "the " + small
 				"de": return "of " + small
-				"a": return "to the " + small
+				"a": return "at the " + small
 		"es":
 			match kind:
 				"un": return ("una " if she else "un ") + small

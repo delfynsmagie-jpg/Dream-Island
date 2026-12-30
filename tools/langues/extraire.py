@@ -65,7 +65,7 @@ JETON = re.compile(r'''
 # ce qui suit ces appels n'est jamais lu par le joueur
 MUETS = {"find_child", "get_node", "get_node_or_null", "has_node", "set_meta", "get_meta", "has_meta", "remove_meta", "print", "prints", "printerr", "push_warning",
          "push_error", "assert", "preload", "load", "is_in_group", "add_to_group", "set_shader_parameter", "begins_with", "ends_with", "trim_prefix", "trim_suffix",
-         "get_nodes_in_group", "has_method", "call", "has_signal", "play", "exists", "find_children", "is_action_pressed", "get_singleton", "has_singleton", "eval", "split"}
+         "get_nodes_in_group", "has_method", "has_signal", "play", "exists", "find_children", "is_action_pressed", "get_singleton", "has_singleton", "eval", "split"}
 
 
 def decode(t):
