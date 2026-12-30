@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.22 (trois géants, cabane des visiteurs et leur bateau, audit de tout le jeu). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -212,6 +212,46 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 - Modèles : `tools/art/geants.py` (vraie taille, vus de dessus) ; matière `geant.gdshader`, dessinée après la mer. Règles dans `peche.gd` : `giant_now()` (une demi-heure sur sept, jamais plus de quatre en mer sans en voir, d'abord ceux que l'on n'a jamais vus, toujours un sur l'île terminée), trois essais, combat deux fois plus long.
 
+**Galerie des Merveilles et paiements (0.22)** : voir `docs/GALERIE.md`
+
+- Un bâtiment à part, juste après le pont, tenu par Opaline (`merveilles.gd`, `lieu_galerie.gd`, `etalage.gd`, `galerie_panel.gd`). 57 articles en cinq rayons (`data/galerie.json`) : pièces, vêtements, compagnons, meubles, objets spéciaux. Tout se regarde et s'essaie gratuitement ; rien ne rend plus fort.
+- Chaque achat est vérifié par le petit serveur auprès de Google (`serveur/src/galerie.js`), qui signe un reçu (RSA-SHA256) ; le jeu n'ouvre un article qu'avec un reçu signé par la clé inscrite dans `data/serveur.json`. Un achat ne se verse qu'une fois, se retrouve sur un autre téléphone, et le prix vient de Google.
+- **La caisse est fermée** tant que cette clé est vide : le bouton dit « Bientôt ». Il faut un compte Google Play au nom d'un adulte ; les étapes sont dans `docs/GALERIE.md`.
+- Famille (`reglages.gd`) : fermer les achats, code à chaque fois, plafond par mois.
+
+**Vie du village (0.22)** : `scripts/systemes/marchands.gd`
+
+- Mercredi, samedi et dimanche, de 8 h à midi, chaque marchand sort son étal devant sa boutique. À la fermeture il rentre à la Pension des Chapeaux, à pied, et revient ouvrir.
+- Or dans les rochers, plus rare ; six outils dorés inusables ; les outils classiques s'usent (`Jeu.DUREE`, `Jeu.wear`), préviennent, puis se refont à l'établi. Une partie ancienne garde ses outils, neufs.
+- Musée agrandi : galerie des poissons et serre aux insectes (`salle_musee.gd`), un emplacement par espèce.
+- En solo, on reprend dans sa maison (`Main._wake_up`), puis on sort.
+- « Modeler l'île » refait (`formes.gd`) : huit formes toutes prêtes, image de ce qui va être fait, annuler.
+
+**Sur l'eau et dans les airs (0.22)**
+
+- Îlot aux Énigmes (`enigmes.gd`, `regate.gd`, `symbole_panel.gd`), niveau 14 : course, question, symbole caché ; coffre chaque semaine.
+- Bateau : il reste là où l'on descend, on le siffle ; les poissons restent autour ; on pêche à bord.
+- Aéroport (`vol.gd`, `mission_vol.gd`, `lieu_aeroport.gd`), niveau 20, à poser sur l'eau : trois jeux, avion et hélicoptère à acheter, trois personnages.
+- Bateau de marchandises (`cargo.gd`), niveau 25, de 8 h à 10 h, à moitié prix. Un plat n'y perd qu'un cinquième : à moitié prix, on s'enrichirait à le revendre.
+
+**Trois maisons de défis à Belle-Étoile (0.22)** : `scripts/defis/`, `scripts/systemes/defis.gd`
+
+- Arène Boum (`boxe.gd`), Manoir des Ombres (`donjon.gd`, `ombres_manoir.gd`), Grand Parcours (`course_mousse.gd`). Seul, avec des habitants, ou avec de vrais joueurs ; au manoir, à deux ou trois, les ombres sont plus coriaces et les gains partagés. Points et boutiques propres à l'arène et au manoir, piécettes au parcours.
+
+**Réglages (0.22)**
+
+- Trois qualités (`settings.gd`, `appareil.gd`) : Économique, Normal, Ultra, conseillées selon le téléphone.
+- Heure, temps et saison en direct sur toutes les cartes (`carte.gd`).
+- Discord (`communaute.gd`), à partir de 13 ans, avec une question avant d'ouvrir.
+- iPhone : le son sort enfin (`outils_web/page.html`), et la mémoire des musiques est bornée à 140 Mo (`outils_web/ranger.py`, essai `tests/web_sons.tscn`). `outils_web/ecoute.mjs` écoute le site à chaque sortie.
+
+**Langues (0.22)** : `scripts/core/langue.gd`, `data/langues/`
+
+- Français, anglais, espagnol. Le jeu reste écrit en français partout (données, scripts, sauvegardes, messages entre téléphones) ; chaque phrase est retrouvée au moment de s'afficher. Une partie change de langue sans rien perdre, et deux joueurs de langues différentes jouent ensemble.
+- Un jeu déjà installé reste en français. Une première installation prend la langue du téléphone si le jeu la parle.
+- Après avoir ajouté ou changé des textes : `python3 tools/langues/extraire.py`, puis `python3 tools/langues/lot.py manque en` et `manque es` disent ce qu'il reste à traduire. L'essai `t_langues` échoue si une langue proposée est incomplète.
+- Ajouter une langue : traduire `data/langues/fr.json` dans `data/langues/<code>.json` (même ordre). L'allemand, l'italien et le portugais ont déjà leurs règles d'articles et de pluriels. Une langue apparaît dans les réglages dès que son fichier existe.
+
 **Annonces des jeux (0.21)**
 
 - Enseigne « Cache-cache » sur le kiosque (`enseigne.gd`), repères du kiosque et du chariot du courrier sur la carte de la ville, « Voir sur la carte » depuis une quête.
@@ -233,7 +273,10 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 ## Pas encore fait
 
 - Rencontres par internet dans la grande ville : le serveur est installé depuis le 25 décembre sur le compte Cloudflare du propriétaire (`island-crossing-ville`), et son adresse est dans `data/serveur.json`. Vide, la fonction n'apparaît pas. Reste à l'essayer entre deux vrais téléphones.
-- iPhone, autres langues, achats : à décider après les premiers essais sur de vrais téléphones.
+- Achats : tout est prêt, la caisse s'ouvrira quand le propriétaire aura son compte Google Play (`docs/GALERIE.md`). Aucun vrai paiement n'a encore été essayé.
+- IPA : jamais installée sur un vrai iPhone. Le lien web, lui, sert à un ami du propriétaire.
+- Autres langues (allemand, italien, portugais) : à la demande.
+- Les maisons encore vides de Belle-Étoile : le propriétaire décidera de ce qu'il y met.
 
 ## Essais
 

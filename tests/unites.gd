@@ -5383,8 +5383,12 @@ func t_langues() -> void:
 	var was := Langue.code()
 	var say := {
 		"en": {"Réglages": "Settings", "Pomme d'étoile": "Star apple", "deux": "two", "Argile  0 / 3": "Clay  0 / 3", "Canapé rustique": "Rustic sofa",
+			"Lundi 5 avril": "Monday 5 April", "le 21 décembre": "on 21 December", "1er mai": "1 May", "12 févr.": "12 Feb.", "Carnet de Mika": "Mika's notebook", "5e place": "Place 5",
+			"Fabriquer 1 objet": "Craft 1 item", "Fabriquer 3 objets": "Craft 3 items", "Offrir 2 cadeaux": "Give 2 gifts", "World of Living Lands": "World of Living Lands",
 			"On s'y pose cinq minutes, on y reste une heure. Du bois solide, qui sent encore la forêt.": "You sit down for five minutes, you stay for an hour. Solid wood that still smells of the forest."},
-		"es": {"Réglages": "Ajustes", "Pomme d'étoile": "Manzana de estrella", "deux": "dos", "Argile  0 / 3": "Arcilla  0 / 3", "Canapé rustique": "Sofá rústico"},
+		"es": {"Réglages": "Ajustes", "Pomme d'étoile": "Manzana de estrella", "deux": "dos", "Argile  0 / 3": "Arcilla  0 / 3", "Canapé rustique": "Sofá rústico",
+			"Lundi 5 avril": "Lunes, 5 de abril", "le 21 décembre": "el 21 de diciembre", "1er mai": "1 de mayo", "Carnet de Mika": "Cuaderno de Mika", "5e place": "Puesto 5",
+			"Fabriquer 1 objet": "Fabricar 1 objeto", "Fabriquer 3 objets": "Fabricar 3 objetos", "World of Living Lands": "World of Living Lands"},
 	}
 	for c: String in say:
 		Langue.choose(c)

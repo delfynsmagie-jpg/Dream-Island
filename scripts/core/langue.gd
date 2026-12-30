@@ -12,11 +12,13 @@ extends Translation
 ##   {0?one|many}    l'un ou l'autre, selon le nombre du trou
 
 const LANGUES := {"fr": "Français", "en": "English", "es": "Español", "de": "Deutsch", "it": "Italiano", "pt": "Português"}
+const JEU := "World of Living Lands"        # le nom du jeu reste le même partout
 const DOSSIER := "res://data/langues/"
 const TROU := "%[-+0-9.]*[sdfx]|\\{[A-Za-z_]+\\}"
 ## Les noms espagnols dont la fin trompe sur le genre.
 const ELLAS := ["luz", "flor", "red", "nube", "noche", "llave", "miel", "leche", "fuente", "torre", "calle", "tarde", "voz", "pared", "imagen", "mano", "foto", "sal", "raíz", "nuez", "clase", "vez", "piel", "carne", "nieve", "nave", "serpiente", "flores", "luces", "nubes", "redes", "llaves", "fotos", "manos", "raíces", "estatua", "nueces", "torres"]
 const ELLOS := ["mapa", "día", "planeta", "cometa", "agua", "alba", "alga", "ancla", "arpa", "hacha", "ala", "ave", "águila", "ama", "arma", "pirata", "panda", "alma"]
+const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 const RETENUES := 4000               # phrases déjà traduites, gardées sous la main
 
 static var current: Langue           # aucune en français
@@ -33,6 +35,8 @@ static var _coeur: RegEx
 static var _rang: RegEx
 static var _aparte: RegEx
 static var _lieu: RegEx
+static var _pluriel: RegEx
+static var _jour: RegEx
 
 var _exact := {}
 var _small := {}
@@ -101,6 +105,8 @@ static func _tools() -> void:
 	_rang = RegEx.create_from_string("^(\\d+)(?:er|re|e)( .*| !)?$")
 	_coeur = RegEx.create_from_string("(?s)^([^\\p{L}]*)(.*?)([^\\p{L}]*)$")
 	_aparte = RegEx.create_from_string("^(.*\\S) \\(([^()]+)\\)$")
+	_pluriel = RegEx.create_from_string("\\p{L}+\\([sx]\\)")
+	_jour = RegEx.create_from_string("^(?:([\\p{L}]+) )?(\\d+|1er) ([\\p{L}]+\\.?)$")
 	_lieu = RegEx.create_from_string(" (à |au |aux |chez |dans |sur |sous |près d)")
 	_article = RegEx.create_from_string("^(de l['’]|de la |de |du |des |d['’]|l['’]|le |la |les |une |un |aux |au |à la |à l['’]|à )(.+)$")
 
@@ -115,6 +121,7 @@ func _load(c: String) -> bool:
 		to = JSON.parse_string(FileAccess.get_file_as_string(DOSSIER + c + ".json"))
 	if not fr is Array or not to is Array:
 		return false
+	_exact[JEU] = JEU
 	var often := {}
 	var seen := []
 	for k in mini(fr.size(), to.size()):
@@ -176,11 +183,14 @@ func _model_of(src: String, dst: String) -> Array:
 		var hole := h.get_string()
 		names_.append(hole)
 		at = h.get_end()
-		pat += _escape(parts[-1]) + ("(-?\\d[\\d  ]*)" if hole[-1] == "d" else ("(-?\\d+(?:[.,]\\d+)?)" if hole[-1] == "f" else "(.*?)"))
+		pat += _maybe_many(_escape(parts[-1])) + ("(-?\\d[\\d  ]*)" if hole[-1] == "d" else ("(-?\\d+(?:[.,]\\d+)?)" if hole[-1] == "f" else "(.*?)"))
 	parts.append(src.substr(at).replace("%%", "%"))
-	pat += _escape(parts[-1]) + "$"
+	pat += _maybe_many(_escape(parts[-1])) + "$"
+	# « objet(s) » s'écrit « objet » ou « objets » : ni la fin de la phrase, ni ce mot-là ne servent à la retrouver
+	for k in parts.size():
+		parts[k] = _pluriel.sub(parts[k], " ", true)
 	m.head = parts[0]
-	m.tail = parts[-1]
+	m.tail = parts[-1] if not src.contains("(s)") and not src.contains("(x)") else ""
 	m.pattern = pat
 	for k in parts.size():
 		var p := parts[k]
@@ -210,6 +220,10 @@ func _model_of(src: String, dst: String) -> Array:
 	if at < dst.length():
 		m.out.append(dst.substr(at).replace("%%", "%"))
 	return [m, words.keys()]
+
+
+static func _maybe_many(s: String) -> String:
+	return s.replace("\\(s\\)", "(?:\\(s\\)|s)?").replace("\\(x\\)", "(?:\\(x\\)|x)?")
 
 
 static func _escape(s: String) -> String:
@@ -256,6 +270,9 @@ func _seek(s: String, depth: int) -> Array:
 		return [_exact[s], true]
 	if s == "" or not _speaks(s) or names.has(s):
 		return [s, true]
+	var day := _dated(s)
+	if day != "":
+		return [day, true]
 	var bare := s.strip_edges()
 	if bare != s:
 		var r := _find(bare, depth)
@@ -303,8 +320,10 @@ func _seek(s: String, depth: int) -> Array:
 				return r
 		var a := _article.search(s)
 		if a != null:
+			if a.get_string(1) == "le " and _dated(a.get_string(2)) != "":
+				return [{"en": "on ", "es": "el ", "it": "il ", "pt": "a ", "de": "am "}.get(locale, "") + _dated(a.get_string(2)), true]
 			var r := _find(a.get_string(2), depth + 1)
-			if r[1]:
+			if r[1] or _named(a.get_string(2)):          # « de Mika »
 				return [_determined(a.get_string(1).strip_edges(), r[0], a.get_string(2)), true]
 		var p := _many(s)
 		if p != "":
@@ -328,6 +347,19 @@ func _seek(s: String, depth: int) -> Array:
 		if c != "":
 			return [c, true]
 	return rough
+
+
+func _dated(s: String) -> String:
+	## « Lundi 5 avril », « 1er mai », « 12 janv. »
+	var d := _jour.search(s)
+	if d == null:
+		return ""
+	var month := d.get_string(3).trim_suffix(".")
+	if month not in MOIS and month not in ["janv", "févr", "avr", "juil", "sept", "oct", "nov", "déc"] or d.get_string(1) != "" and d.get_string(1).to_lower() not in Saison.JOURS:
+		return ""
+	var to: String = _find(month, 5)[0] + ("." if d.get_string(3).ends_with(".") else "")
+	var week := "" if d.get_string(1) == "" else String(_find(d.get_string(1), 5)[0]) + (", " if locale in ["es", "pt"] else " ")
+	return week + str(d.get_string(2).to_int()) + (" de " if locale in ["es", "pt"] and not to.ends_with(".") else (". " if locale == "de" else " ")) + to
 
 
 func _ranked(n: int) -> String:
@@ -459,13 +491,11 @@ func _by_model(s: String, depth: int) -> Array:
 
 func _hole(raw: String, depth: int) -> Array:
 	## Ce qui remplit un trou : un nombre, une marque de pluriel, un nom propre, ou un texte du jeu.
-	if raw in ["", "s", "x", "e", "es", "nt", "ne", "le"] or not _speaks(raw):
+	if raw in ["", "s", "x", "e", "es", "nt", "ne", "le"] or not _speaks(raw) or raw.begins_with("/"):
 		return [raw, true]
 	var r := _find(raw, depth)
 	if not r[1] and _named(raw):
 		return [r[0], true]
-	if watch and not r[1]:
-		misses["…" + raw] = true
 	return r
 
 
