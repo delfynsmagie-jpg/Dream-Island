@@ -1109,6 +1109,8 @@ func _keep_names() -> void:
 	for r: Dictionary in Ferme.store().values():
 		if r.e != "abeille":
 			l.append(r.get("n", ""))
+	for d: Dictionary in Motifs.all():
+		l.append(d.get("n", ""))
 	for f: Dictionary in share.friends.values():
 		l.append(f.get("nom", ""))
 	Langue.keep(l)
