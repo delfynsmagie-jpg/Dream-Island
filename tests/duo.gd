@@ -4545,7 +4545,7 @@ func hote_defis() -> void:
 		await check("%s : on est deux, et c'est Mika qui mene" % q[1], g.crew == [1, zoe] and not g.alone())
 		if g is Boxe:
 			var b := g as Boxe
-			await check("%s : %s" % [q[1], "l'un contre l'autre" if q[1] == "boxe1" else "ensemble contre deux habitants"], b.f.size() == (2 if q[1] == "boxe1" else 4) and int(b.f["1"].camp) == 0 and int(b.f[str(zoe)].camp) == (1 if q[1] == "boxe1" else 0))
+			await check("%s : %s" % [q[1], "l'un contre l'autre" if q[1] == "boxe1" else "ensemble contre deux habitants"], b.f.size() == (2 if q[1] == "boxe1" else 4) and int(b.f["1"].k) == 0 and int(b.f[str(zoe)].k) == (1 if q[1] == "boxe1" else 0))
 			var res := await _fight(_boxe_robot(b))
 			flag("a_score_" + q[1], var_to_str(res))
 			var other: Variant = str_to_var(await until("b_score_" + q[1], 60.0))
@@ -4672,7 +4672,9 @@ func ami_nouveau() -> void:
 	Jeu.save_game()
 	on_day(AVRIL + 2, 9.0)
 	var c := await until("code", 200.0)
-	main.share.join(_where(), 0, c)
+	Jeu.has_save = true
+	var knock := await main.share.gate.enter({"code": c})
+	await must("la porte s'ouvre (%s)" % knock, knock == "")
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 120.0))
 	await check("c'est jour de marche chez Mika aussi", Marchands.market())
 	await check("les etals sont sortis", await real_wait(func(): return _count("etal_marche") >= 4, 20.0))

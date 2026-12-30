@@ -324,8 +324,8 @@ func nearest(p: Vector2, k: int) -> String:
 
 func strike() -> void:
 	var me := mine()
-	if _cool > 0.0 or me.down or _boum > 0.0 or phase != "combat":
-		return
+	if _cool > 0.0 or me.down or _boum > 0.0 or phase != "combat" or not is_instance_valid(me.gants):
+		return                           # les gants viennent d'être rangés : l'autre joueur est parti, la partie se referme
 	var pl := main.player
 	var p := pl.pos2()
 	var to := nearest(p, side)

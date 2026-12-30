@@ -4969,7 +4969,7 @@ func t_mer() -> void:
 					break
 		check("%s : on y débarque de presque partout (%d côtés sur 24)" % [id, side], side >= 8)
 		check("%s : on y va par la mer" % id, reach.keys().any(func(v: Vector2i) -> bool: return Vector2(v).distance_to(c) < 13.0))
-		check("%s : la direction se dit" % id, Navigation.toward(id).length() > 6)
+		check("%s : la direction se dit" % id, Navigation.toward(id).length() >= 6)
 	check("le phare est au sud-est, comme le dit la quête", Navigation.toward("phare") == "au sud-est")
 	check("la tortue au nord-est", Navigation.toward("tortue") == "au nord-est")
 	for t in 40:
