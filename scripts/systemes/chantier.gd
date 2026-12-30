@@ -950,7 +950,7 @@ var _was := {}                       ## où se trouvait l'élément que l'on dé
 const GARDES := {
 	"boite_lettres": ["Garde-la dehors, où tu veux : le facteur la cherche tous les matins", "lettre"],
 	"panneau_fetes": ["Garde-le dehors, où tu veux : tout le village vient y lire les fêtes", "calendrier"],
-	"portail_rollers": ["Garde-le dehors, où tu veux : c'est l'entrée de la piste", "roller"],
+	"portail_rollers": ["Garde-le dehors, où tu veux : c'est l'entrée du circuit", "circuit"],
 }
 
 

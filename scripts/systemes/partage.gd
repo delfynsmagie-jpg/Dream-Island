@@ -550,7 +550,7 @@ func my_state() -> Dictionary:
 	elif main.mode in [Main.Mode.MENU, Main.Mode.DIALOGUE]:
 		etat |= Ami.Etat.OCCUPE
 	etat |= main.band.code() << 5            # sur scène : j'attends des musiciens, ou je joue (voir Groupe.code)
-	var wheels := pl.ride.id if main.skates.step != "course" else "roller"
+	var wheels := pl.ride.id if main.skates.step != "course" or main.skates.race == null else main.skates.race.kind
 	return {
 		"lieu": here(), "p": pl.global_position - (Interieur.ORIGIN if main.inside else Vector3.ZERO), "a": fposmod(pl.rotation.y, TAU), "v": pl.speed,
 		"pose": pl.avatar.base_loop if pl.avatar.base_loop in Protocole.BOUCLES else "idle", "outil": pl.avatar.tool_id, "visage": pl.avatar.expression,

@@ -16247,7 +16247,7 @@
    ]
   },
   "portail_rollers": {
-   "nom": "Portail des rollers",
+   "nom": "Portail du circuit",
    "genre": "m",
    "cat": "deco",
    "lieu": "dehors",
@@ -16257,7 +16257,7 @@
     4.5,
     1.87
    ],
-   "h": 3.63,
+   "h": 3.41,
    "prix": 0,
    "niv": 1,
    "recette": {},
@@ -16283,7 +16283,7 @@
      "#FFF1D6"
     ]
    ],
-   "desc": "De l'autre côté, ça roule. Et ça roule vite.",
+   "desc": "De l'autre côté, ça roule. En rollers, en voiture ou à moto.",
    "exclu": true,
    "boite": [
     1.72,

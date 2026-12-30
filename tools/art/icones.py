@@ -865,6 +865,33 @@ def _(k): k.poly((14, 14), (86, 14), (96, 40), (4, 40), r=5); [k.dot(x, 41, 11.5
 def _(k): k.poly((4, 62), (96, 62), (82, 88), (18, 88), r=5); k.rect(14, 42, 20, 16, 3); k.rect(37, 42, 20, 16, 3); k.rect(25, 23, 20, 16, 3); k.poly((64, 58), (64, 22), (84, 22), (84, 58), r=4); k.erase(); k.rect(69, 28, 10, 8, 2)
 
 
+@I("voiture")
+def _(k):
+    # une voiture de course vue de cote : un nez bas, un aileron, un casque
+    k.poly((8, 58), (22, 50), (36, 48), (62, 48), (94, 60), (94, 68), (8, 68), r=5); k.rect(3, 34, 16, 8, 3); k.line((12, 42), (14, 52), w=6); k.dot(47, 38, 12.5)
+    k.erase(); k.dot(25, 69, 18.5); k.dot(75, 69, 18.5); k.rect(48, 33, 13, 6, 3); k.erase(False); k.ring(25, 69, 10.5, 8); k.ring(75, 69, 10.5, 8)
+
+
+@I("moto")
+def _(k):
+    # une moto de course vue de cote : deux roues, une selle relevee, un guidon
+    k.ring(21, 68, 14.5, 8.5); k.ring(79, 68, 14.5, 8.5); k.poly((30, 44), (56, 40), (70, 44), (62, 60), (40, 62), r=6); k.poly((8, 30), (30, 40), (36, 48), (22, 46), r=5); k.line((66, 24), (72, 42), (79, 68), w=7.5); k.line((54, 24), (68, 24), w=8); k.line((40, 58), (21, 68), w=8)
+
+
+@I("derapage")
+def _(k):
+    # deux traces de pneus qui tournent, et une fleche
+    k.cur((14, 90), (20, 58), (44, 40), (66, 36), w=10); k.cur((38, 92), (42, 72), (56, 62), (70, 58), w=10); k.poly((66, 14), (94, 40), (66, 70), r=6)
+    k.erase(); [k.line(a, b, w=4.5) for a, b in (((8, 74), (26, 78)), ((16, 56), (31, 65)), ((31, 40), (42, 54)), ((34, 76), (50, 82)), ((47, 58), (57, 72)))]
+
+
+@I("circuit")
+def _(k):
+    # une boucle de piste, et le damier de l'arrivee
+    k.cur((20, 74), (4, 54), (10, 22), (36, 22), (56, 22), (52, 44), (66, 44), (88, 44), (98, 60), (88, 76), (78, 88), (32, 88), (20, 74), w=15)
+    [k.rect(66 + 9 * i, 10 + 9 * j, 9, 9, 0.5) for i in range(3) for j in range(3) if (i + j) % 2 == 0]
+
+
 @I("avion")
 def _(k):
     q = lambda *l: tuple((50 + ((x - 50) * 0.7071 - (y - 50) * 0.7071) * 1.02, 50 + ((x - 50) * 0.7071 + (y - 50) * 0.7071) * 1.02) for x, y in l)

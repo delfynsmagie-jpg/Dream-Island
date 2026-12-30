@@ -214,6 +214,11 @@ func _comes_back(l: Dictionary) -> bool:
 	return not l.has("chute") or can_swim or glides() or l.has("eau") or walk.way_back(l.p, pos2()) >= 0.0
 
 
+func girth() -> float:
+	## La place que l'on prend : à pied ou à vélo, presque rien ; au volant, la largeur de l'engin.
+	return maxf(RADIUS, float(ride.spec.get("large", 0.0))) if ride.id != "" else RADIUS
+
+
 func hovers() -> bool:
 	## Le nuage glisse au-dessus de l'eau comme de l'herbe.
 	return ride.id == "nuage"
@@ -339,7 +344,7 @@ func _process(delta: float) -> void:
 		if floats():
 			p = sail.call(before, _vel * delta) if sail.is_valid() else before
 		else:
-			p = walk.slide(before, _vel * delta, RADIUS) if (not can_swim or rolling) and not hovers() else walk.swim(before, _vel * delta, RADIUS, swimming and not rolling)
+			p = walk.slide(before, _vel * delta, girth() if path.is_empty() else RADIUS) if (not can_swim or rolling) and not hovers() else walk.swim(before, _vel * delta, RADIUS, swimming and not rolling)
 		global_position.x = p.x
 		global_position.z = p.y
 		if path.size() > 0 and p.distance_to(before) < _vel.length() * delta * 0.2:

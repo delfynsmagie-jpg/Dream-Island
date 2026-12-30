@@ -1075,7 +1075,7 @@ func t_camera_salles() -> void:
 		var r := LieuSpecial.create(lieu)
 		add_child(r)
 		r.build(lieu, who)
-		check("%s : en plein air ou entre quatre murs" % lieu, r.outdoors == (lieu in ["piste", "quai_ciel", "abysses"]))
+		check("%s : en plein air ou entre quatre murs" % lieu, r.outdoors == (lieu in ["piste", "circuit_auto", "circuit_moto", "quai_ciel", "abysses"]))
 		for screen: Vector2i in [Vector2i(1600, 720), Vector2i(1024, 768)]:
 			get_window().size = screen
 			rig.enter_room(Interieur.ORIGIN, Vector2(r.rx, r.rz))
@@ -4791,27 +4791,39 @@ func t_ventre() -> void:
 
 
 func t_piste() -> void:
-	## Le circuit se referme, tout y est à portée, et une course entière se finit.
-	var d := PisteEtincelle.data()
-	var l := PisteEtincelle.length()
-	check("la boucle est fermee", PisteEtincelle.at(0.0, 0.0).distance_to(PisteEtincelle.at(l, 0.0)) < 0.2 and l > 120.0)
-	var worst := 0.0
-	for k in 350:
-		var a := PisteEtincelle.at(k * l / 350.0, 0.0)
-		worst = maxf(worst, absf(a.distance_to(PisteEtincelle.at((k + 1) * l / 350.0, 0.0)) - l / 350.0))
-	check("un metre de piste fait un metre (%.3f)" % worst, worst < 0.06)
-	for list: String in ["elans", "rampes", "plots", "etoiles"]:
-		check("%s : sur la piste" % list, (d[list] as Array).all(func(x: Array) -> bool: return x[0] >= 0.0 and x[0] < l and absf(x[1]) < float(d.large)))
+	## Les trois circuits se referment, tout y est à portée, et une course entière se finit, en rollers, en voiture et à moto.
 	check("les points : premier, dernier", Rollers.POINTS.size() == 6 and Rollers.POINTS[0] == 50 and Rollers.POINTS[5] >= 5)
-	var goods := Rollers.goods()
-	check("la boutique de Rustine (%d articles)" % goods.size(), goods.size() >= 16)
-	for g: Array in goods:
-		var id := String(g[0]).trim_prefix("tenue:")
-		check("%s : un prix en points, une vignette" % id, int(g[1]) >= 20 and (Db.items.has(id) or not Db.wardrobe_item(id).is_empty() and int(Db.wardrobe_item(id).get("prix", 0)) == 0))
-	# une course jouée d'un bout à l'autre, sans image
-	var p := PisteEtincelle.new()
+	for sort: String in Rollers.SORTES:
+		var c := Circuit.of({"roller": "piste", "voiture": "circuit_auto", "moto": "circuit_moto"}[sort])
+		check("%s : la boucle est fermee" % sort, c.at(0.0, 0.0).distance_to(c.at(c.long, 0.0)) < 0.2 and c.long > 120.0)
+		var worst := 0.0
+		var steep := 0.0
+		for k in 700:
+			var a := c.at(k * c.long / 700.0, 0.0)
+			worst = maxf(worst, absf(a.distance_to(c.at((k + 1) * c.long / 700.0, 0.0)) - c.long / 700.0))
+			steep = maxf(steep, absf(c.slope(k * c.long / 700.0)))
+			# le bord intérieur d'un virage ne se replie jamais sur lui-même
+			var s_ := k * c.long / 700.0
+			check("%s : a %.0f m, le bord avance" % [sort, s_], [-1.0, 1.0].all(func(e: float) -> bool: return (c.at(s_ + 0.6, e * c.large) - c.at(s_, e * c.large)).dot(c.at(s_ + 0.6, 0.0) - c.at(s_, 0.0)) > 0.0))
+		check("%s : un metre de piste fait un metre (%.3f), pente %.2f" % [sort, worst, steep], worst < 0.06 and steep < 0.25)
+		for list: String in ["elans", "rampes", "plots", "etoiles", "huiles"]:
+			check("%s, %s : sur la piste" % [sort, list], c.list(list).all(func(x: Array) -> bool: return x[0] >= 0.0 and x[0] < c.long and absf(x[1]) < c.large - 0.3))
+			check("%s, %s : rien juste apres le depart" % [sort, list], list == "etoiles" or c.list(list).all(func(x: Array) -> bool: return x[0] > 6.0))
+		var goods := Rollers.goods(sort)
+		check("%s : la boutique (%d articles)" % [sort, goods.size()], goods.size() >= (16 if sort == "roller" else 8))
+		for g: Array in goods:
+			var id := String(g[0]).trim_prefix("tenue:")
+			check("%s : un prix en points, une vignette" % id, int(g[1]) >= 20 and (Db.items.has(id) or not Db.wardrobe_item(id).is_empty() and int(Db.wardrobe_item(id).get("prix", 0)) == 0))
+		_race(sort)
+
+
+func _race(sort: String) -> void:
+	## Une course jouée d'un bout à l'autre, sans image.
+	var p := LieuSpecial.create(Rollers.LIEUX[sort]) as LieuCircuit
 	add_child(p)
 	p._place()
+	check("%s : le bon lieu" % sort, p.sort() == sort and Db.hotes.has(p.team()[0]) and Db.hotes.has(p.team()[1]))
+	check("%s : on arrive au milieu de la place, sans rien toucher" % sort, p.walk.ground_ok(p.door.x, p.door.y) and p.walk.push_out(p.door, 0.22).distance_to(p.door) < 0.02)
 	var r := GrandPrix.new()
 	p.add_child(r)
 	var runners := [{"nom": "Mika", "look": Avatar.default_look()}]
@@ -4825,17 +4837,62 @@ func t_piste() -> void:
 	r.go()
 	var t := 0.0
 	var used := 0
+	var tricks := 0
+	var slides := 0
+	var flew := 0
 	while t < 150.0 and r.racers.any(func(x: Dictionary) -> bool: return x.end < 0.0):
+		if sort == "voiture":
+			var k := r.track.bend(r.me.s + 5.0)
+			if absf(k) > 0.05 and r.me.slide == 0.0 and not r.me.hold:
+				r.hold(true)
+				r.steer = -signf(k) * 0.5
+			elif absf(k) < 0.03 and r.me.hold:
+				slides += 1 if r.charge_of(r.me) > 0 else 0
+				r.hold(false)
+				r.steer = 0.0
+		var up: bool = r.me.air >= 0.0
 		r._step(1.0 / 45.0)
 		t += 1.0 / 45.0
+		if not up and r.me.air >= 0.0:
+			flew += 1
+			tricks += 1 if r.trick() else 0
+		if absf(r.me.u) > r.track.large:
+			check("%s : on reste sur la piste (%.1f)" % [sort, r.me.u], false)
+			break
 		if r.me.energy >= 1.0 and r.me.end < 0.0 and r.boost():
 			used += 1
-			check("l'elan dure trois secondes", absf(r.me.boost - 3.0) < 0.05 and not r.boost())
-	check("les six arrivent (%.0f s, %d elans, place %d)" % [t, used, done[0]], t < 110.0 and t > 45.0 and used >= 3 and done[0] >= 1 and done[0] <= 6)
+			check("%s : l'elan dure le temps prevu" % sort, absf(r.me.boost - float(r.rules.elan)) < 0.05 and not r.boost())
+	check("%s : les six arrivent (%.0f s, %d elans, place %d)" % [sort, t, used, done[0]], t < 110.0 and t > 45.0 and used >= 3 and done[0] >= 1 and done[0] <= 6)
+	if sort == "voiture":
+		check("voiture : des derapages qui chargent (%d)" % slides, slides >= 3)
+	if sort == "moto":
+		check("moto : des envols (%d) et des figures (%d)" % [flew, tricks], flew >= 4 and tricks >= 3 and tricks <= flew)
+	else:
+		check("%s : pas de figure" % sort, tricks == 0)
 	var places := r.racers.map(func(x: Dictionary) -> int: return int(x.place))
 	places.sort()
-	check("chacun sa place (%s)" % [places], places == [1, 2, 3, 4, 5, 6])
-	p.queue_free()
+	check("%s : chacun sa place (%s)" % [sort, places], places == [1, 2, 3, 4, 5, 6])
+	p.free()
+
+
+func t_cent_victoires() -> void:
+	## La centième victoire, et pas la quatre-vingt-dix-neuvième, donne la voiture ou la moto. Une seule fois.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	for sort: String in ["voiture", "moto"]:
+		Jeu.state.vehicules = {"a": {}, "choix": ""}
+		var m := Rollers.book(sort)
+		m.victoires = 99
+		check("%s : 99 victoires, pas encore" % sort, not Rollers.win(sort) and not Vehicules.store().a.has(sort))
+		check("%s : on le dit a l'accueil" % sort, Rollers.results(sort).contains("Encore 1 victoire,"))
+		m.victoires = 100
+		check("%s : la centieme la donne" % sort, Rollers.win(sort) and Vehicules.store().a.has(sort) and Vehicules.current() == sort)
+		check("%s : une seule fois" % sort, not Rollers.win(sort))
+		check("%s : parmi les vehicules, sans etre a vendre" % sort, sort in Vehicules.owned() and sort not in Vehicules.sold() and sort in Vehicules.earned())
+		check("%s : on peut la repeindre" % sort, Db.vehicules[sort]["var"].size() == 6)
+	Jeu.state.rollers.victoires = 500
+	check("en rollers, rien a gagner de plus", not Rollers.win("roller"))
+	Jeu.state = was
 
 
 func t_cage() -> void:
@@ -4883,7 +4940,7 @@ func t_affiche() -> void:
 		check("%s : un objet qui se deplace mais ne se range pas" % id, Db.items.has(id) and Db.items[id].lieu == "dehors" and String(Chantier.GARDES[id][0]).length() > 20)
 	for id: String in ["panneau_fetes", "portail_rollers"]:
 		check("%s ne se vend pas, et s'ouvre" % id, Db.items[id].has("exclu") and Poses.ACTIONS.has(Db.items[id].action))
-	check("la piste et la cage voyagent sur le reseau", Protocole.places().has("piste") and Protocole.places().has("cage") and Protocole.places().size() < 250)
+	check("la piste et la cage voyagent sur le reseau", ["piste", "circuit_auto", "circuit_moto"].all(func(x: String) -> bool: return Protocole.places().has(x)) and Protocole.places().has("cage") and Protocole.places().size() < 250)
 	var s := Protocole.read_state(Protocole.write_state({"lieu": "piste", "p": Vector3(1, 0, -21), "a": 1.0, "v": 8.4, "roule": Db.vehicules.keys().find("roller") + 1}))
 	check("un ami voit que l'on patine", s.lieu == "piste" and absf(s.v - 8.4) < 0.1 and Db.vehicules.keys()[int(s.roule) - 1] == "roller")
 

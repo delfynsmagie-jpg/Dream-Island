@@ -1,6 +1,6 @@
 class_name ArriveePanel
 extends Panneau
-## Fin d'une course de rollers : le classement, les points, et ce que l'on fait ensuite.
+## Fin d'une course : le classement, les points, et ce que l'on fait ensuite.
 
 signal again
 signal shop

@@ -31,10 +31,14 @@ const PAS := {
 	"vehicule": ["Acheter un véhicule", "Trottinette, vélo, rollers ou skateboard : entre dans le magasin et touche celui qui te plaît.", "velo", "garage"],
 	"rouler": ["Rouler 200 mètres", "Dehors, touche le bouton du véhicule pour monter dessus, puis en avant !", "trottinette", ""],
 
-	"voir_piste": ["Passer le portail des rollers", "Une grande arche arc-en-ciel, surmontée d'un patin à roulettes. Traverse-la entre 8 h et 22 h : de l'autre côté, c'est la Piste Étincelle.", "roller", "portail_rollers"],
-	"course_rollers": ["Finir une course", "Au comptoir rouge, inscris-toi auprès de Pirouette. Trois tours, cinq habitants, et toi. Les patins sont prêtés.", "drapeau", "portail_rollers"],
-	"elan": ["Prendre trois élans", "Pendant la course, le bouton « Élan » te fait filer trois secondes. Il se recharge tout seul, et chaque étoile ramassée le remplit un peu.", "chrono", "portail_rollers"],
-	"tenue_piste": ["Choisir un cadeau chez Rustine", "Chaque course rapporte des points, même la dernière place. Rustine les échange contre des casques, des tenues et des coupes. Le Grand Prix, de 14 h à 18 h, double tout.", "cintre", "portail_rollers"],
+	"voir_piste": ["Passer le portail du circuit", "Une grande arche arc-en-ciel, avec une étoile tout en haut. Traverse-la entre 8 h et 22 h, puis choisis ta course.", "circuit", "portail_rollers"],
+	"course_rollers": ["Finir une course", "Au comptoir, inscris-toi. Trois tours, cinq habitants, et toi. Tout est prêté.", "drapeau", "portail_rollers"],
+	"elan": ["Prendre trois élans", "Pendant la course, « Élan » ou « Turbo » te fait filer. Il se recharge tout seul, et chaque étoile ramassée le remplit un peu.", "chrono", "portail_rollers"],
+	"tenue_piste": ["Choisir un cadeau au circuit", "Chaque course rapporte des points, même la dernière place. Chaque piste a sa boutique, et les points servent dans les trois. Le Grand Prix, de 14 h à 18 h, double tout.", "cintre", "portail_rollers"],
+	"course_voiture": ["Finir une course de voitures", "Au portail du circuit, choisis les voitures. Klaxon t'inscrit, et la voiture est prêtée.", "voiture", "portail_rollers"],
+	"derapage": ["Réussir trois dérapages", "En voiture, tiens « Dérapage » en tournant, puis lâche : la voiture bondit.", "derapage", "portail_rollers"],
+	"course_moto": ["Finir une course de motos", "Au portail du circuit, choisis les motos. Béquille t'inscrit, et la moto est prêtée.", "moto", "portail_rollers"],
+	"figure": ["Réussir trois figures", "À moto, décolle sur une bosse et touche « Figure ! » pendant que tu es en l'air.", "etoile", "portail_rollers"],
 
 	"voir_port": ["Rencontrer Nérée", "La loutre du port parle fort, mais elle sait tout de la mer.", "ancre", "port"],
 	"canne": ["Fabriquer une canne à pêche", "À l'établi. Les fibres se trouvent en fouillant les buissons.", "canne", "etabli"],
@@ -219,7 +223,7 @@ const CHAPITRES := [
 	["compagnon", "Un ami à quatre pattes", "patte", ["niche", 1], ["adopter", "caliner", "balle", "panier", "flair", "deux_coeurs"]],
 	["voisin", "Un voisin de plus", "tete", ["table_pique_nique", 1], ["voisin", "maison_voisin"]],
 	["garage", "Tout ce qui roule", "velo", ["borne_etoile", 2], ["voir_garage", "vehicule", "rouler"]],
-	["piste", "La Piste Étincelle", "roller", ["cerf_volant", 1], ["voir_piste", "course_rollers", "elan", "tenue_piste"]],
+	["piste", "Le Circuit Étincelle", "circuit", ["cerf_volant", 1], ["voir_piste", "course_rollers", "elan", "tenue_piste"]],
 	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
@@ -230,6 +234,7 @@ const CHAPITRES := [
 	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
 	["or", "La ruée vers l'or", "pioche", ["coffre_tresor", 1], ["pepite", "outil_or"]],
 	["moutons", "Compter les moutons", "mouton", ["pouf_mouton", 1], ["bergerie", "premier_mouton", "tondre"]],
+	["bolides", "Pied au plancher", "voiture", ["pile_pneus", 1], ["course_voiture", "derapage", "course_moto", "figure"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
@@ -459,6 +464,14 @@ static func ok(id: String) -> bool:
 			return _stat("elans") >= 3
 		"tenue_piste":
 			return _stat("achats_piste") > 0
+		"course_voiture":
+			return _stat("courses_voiture") > 0
+		"derapage":
+			return _stat("derapages") >= 3
+		"course_moto":
+			return _stat("courses_moto") > 0
+		"figure":
+			return _stat("figures") >= 3
 		"paquebot":
 			return _stat("villes") > 0
 		"citadins":
@@ -647,7 +660,7 @@ static func hours_of(s: String) -> Array:
 	match s:
 		"lumiere", "ombres", "echange":
 			return Minuit.HEURES
-		"voir_piste", "course_rollers", "elan", "tenue_piste":
+		"voir_piste", "course_rollers", "elan", "tenue_piste", "course_voiture", "derapage", "course_moto", "figure":
 			return Rollers.HEURES
 		"fete_ville":
 			return Citadins.PARTY

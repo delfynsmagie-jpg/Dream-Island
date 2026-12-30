@@ -148,7 +148,7 @@
    "courses",
    1,
    2,
-   "Finir {n} course(s) de rollers",
+   "Finir {n} course(s) au circuit",
    1,
    "roller"
   ],
@@ -667,7 +667,7 @@
   [
    "courses",
    2,
-   "Finir {n} courses de rollers",
+   "Finir {n} courses au circuit",
    2,
    "roller",
    "piste",
@@ -676,7 +676,7 @@
   [
    "etoiles_piste",
    12,
-   "Ramasser {n} étoiles sur la piste de rollers",
+   "Ramasser {n} étoiles pendant les courses",
    2,
    "etoile",
    "piste",

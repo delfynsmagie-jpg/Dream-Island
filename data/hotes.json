@@ -1169,5 +1169,358 @@
    }
   },
   "saisons": {}
+ },
+ "klaxon": {
+  "nom": "Klaxon",
+  "metier": "inscrit les pilotes de voiture",
+  "couleur": "#E0574E",
+  "modele": "res://assets/models/biscotte.glb",
+  "echelle": 1.08,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.046
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.09,
+    0.034
+   ],
+   "bouche_style": 1,
+   "sourire": 1.3,
+   "joues": 0.6,
+   "paupiere": 0.95,
+   "iris": "#3F8FE0",
+   "cil": "#3a1f1a",
+   "sourcil": "#5e2a22",
+   "bouche": "#8a4842",
+   "joue": "#f5a09a",
+   "texture": "res://assets/textures/habitants/klaxon_visage.png",
+   "dos": "#C9684A",
+   "sombre": "#74322A"
+  },
+  "ciel_couleurs": [
+   "#FFE3A0",
+   "#FF9E6A",
+   "#F2564E",
+   "#3F8FE0"
+  ],
+  "voix": {
+   "hauteur": 0.8,
+   "variation": 0.26
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#FF9E6A",
+    "b": "#FF9E6A",
+    "c": "#FFE3A0"
+   },
+   "collier_ete": {
+    "a": "#FFE3A0",
+    "b": "#FF9E6A",
+    "c": "#FFFFFF",
+    "d": "#F2564E"
+   },
+   "haut": {
+    "a": "#3F8FE0",
+    "b": "#FFFFFF",
+    "c": "#FFC23D"
+   },
+   "chapeau": {
+    "a": "#F2564E",
+    "b": "#FFC23D",
+    "c": "#FFFFFF"
+   }
+  },
+  "saisons": {}
+ },
+ "cambouis": {
+  "nom": "Cambouis",
+  "metier": "répare les bolides, et vend de quoi piloter",
+  "couleur": "#5E6E96",
+  "modele": "res://assets/models/eucalypte.glb",
+  "echelle": 1.02,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.108,
+    0.25
+   ],
+   "oeil_taille": [
+    0.03,
+    0.038
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.02,
+    0.006,
+    0.007,
+    -0.08
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.106,
+    0.022
+   ],
+   "bouche_style": 1,
+   "sourire": 0.9,
+   "joues": 0.5,
+   "paupiere": 0.58,
+   "iris": "#F2A046",
+   "cil": "#26304a",
+   "sourcil": "#4A5A7E",
+   "bouche": "#5e4250",
+   "joue": "#efa3b0",
+   "texture": "res://assets/textures/habitants/cambouis_visage.png",
+   "dos": "#8FA6C4",
+   "sombre": "#4A5A7E"
+  },
+  "ciel_couleurs": [
+   "#D8ECFB",
+   "#8FC4EE",
+   "#F2A046",
+   "#4A5A7E"
+  ],
+  "voix": {
+   "hauteur": 0.74,
+   "variation": 0.08
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#8FC4EE",
+    "b": "#8FC4EE",
+    "c": "#D8ECFB"
+   },
+   "collier_ete": {
+    "a": "#D8ECFB",
+    "b": "#8FC4EE",
+    "c": "#FFFFFF",
+    "d": "#F2A046"
+   },
+   "haut": {
+    "a": "#FFC23D",
+    "b": "#FFFFFF",
+    "c": "#F2564E"
+   },
+   "bas": {
+    "a": "#F2564E",
+    "b": "#B8403A",
+    "c": "#FFC23D"
+   }
+  },
+  "saisons": {}
+ },
+ "bequille": {
+  "nom": "Béquille",
+  "metier": "inscrit les pilotes de moto",
+  "couleur": "#3FA38E",
+  "modele": "res://assets/models/sorbier.glb",
+  "echelle": 1.06,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.036,
+    0.047
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    -0.06
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0.0,
+    0.12,
+    0.027
+   ],
+   "bouche_style": 1,
+   "sourire": 0.8,
+   "joues": 0.5,
+   "paupiere": 0.8,
+   "iris": "#3FA38E",
+   "cil": "#3b2620",
+   "sourcil": "#6E4630",
+   "bouche": "#74403a",
+   "joue": "#f0a080",
+   "texture": "res://assets/textures/habitants/bequille_visage.png",
+   "dos": "#D9A066",
+   "sombre": "#6E4630"
+  },
+  "ciel_couleurs": [
+   "#FFE9B8",
+   "#F5B45E",
+   "#E8663F",
+   "#3FA38E"
+  ],
+  "voix": {
+   "hauteur": 0.96,
+   "variation": 0.18
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#F5B45E",
+    "b": "#F5B45E",
+    "c": "#FFE9B8"
+   },
+   "collier_ete": {
+    "a": "#FFE9B8",
+    "b": "#F5B45E",
+    "c": "#FFFFFF",
+    "d": "#E8663F"
+   },
+   "haut": {
+    "a": "#3A3F5C",
+    "b": "#F6DFB8",
+    "c": "#E8663F"
+   },
+   "bas": {
+    "a": "#4F6FA8",
+    "b": "#38507E",
+    "c": "#FFC23D"
+   },
+   "foulard": {
+    "a": "#E8663F",
+    "b": "#E8663F",
+    "c": "#FFF1DC"
+   }
+  },
+  "saisons": {}
+ },
+ "petarade": {
+  "nom": "Pétarade",
+  "metier": "fait briller les motos, et vend de quoi rouler",
+  "couleur": "#E8663F",
+  "modele": "res://assets/models/caramel.glb",
+  "echelle": 1.02,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.037,
+    0.0465
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.116,
+    0.04
+   ],
+   "bouche_style": 1,
+   "sourire": 1.4,
+   "joues": 0.5,
+   "paupiere": 1.05,
+   "iris": "#E0567E",
+   "cil": "#221e30",
+   "sourcil": "#38334C",
+   "bouche": "#7a3a34",
+   "joue": "#f29a80",
+   "texture": "res://assets/textures/habitants/petarade_visage.png",
+   "dos": "#5A5470",
+   "sombre": "#38334C"
+  },
+  "ciel_couleurs": [
+   "#FFE08A",
+   "#FF9A5C",
+   "#E0567E",
+   "#5A5470"
+  ],
+  "voix": {
+   "hauteur": 1.12,
+   "variation": 0.32
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#FF9A5C",
+    "b": "#FF9A5C",
+    "c": "#FFE08A"
+   },
+   "collier_ete": {
+    "a": "#FFE08A",
+    "b": "#FF9A5C",
+    "c": "#FFFFFF",
+    "d": "#E0567E"
+   },
+   "haut": {
+    "a": "#FFFFFF",
+    "b": "#E8663F",
+    "c": "#3A3F5C",
+    "p": "rayures",
+    "pc": "#E8663F",
+    "scale": 7
+   },
+   "bas": {
+    "a": "#3A3F5C",
+    "b": "#262A42",
+    "c": "#FFC23D"
+   },
+   "foulard": {
+    "a": "#E0567E",
+    "b": "#E0567E",
+    "c": "#FFF1DC"
+   }
+  },
+  "saisons": {}
  }
 }

@@ -116,7 +116,32 @@ def portail_rollers():
         ms.append(Tu([(s * 1.72, 0.05, 0), (s * 1.78, 1.55, 0)], 0.020, 0, METAL, 8)); ms.append(Sp(0.036, 0.036, 0.036, s * 1.782, 1.57, 0, 0, GOLD, 10, 7))
         for i in range(5):
             for j in range(4): ms.append(plat(0.092, 0.080, T(s * (1.835 + 0.092 * i), 1.22 + 0.080 * j + 0.018 * sin(i * 1.1), 0.016 * sin(i * 1.3)) @ Ry(-14 * cos(i * 1.3)), WHITE if (i + j) % 2 else DARK, True))
-    ms += tr(patin(1.35), T(-0.06, 2.74, 0))
+    # tout en haut, une etoile ; sur l'arc, trois medaillons : un patin, un volant, une moto
+    ms += [St(0.40, 0, 3.02, 0, 0, GOLD, 0.16), St(0.22, 0, 3.02, 0.10, 0, H("#FFF3C4"), 0.03, glow=0.8), St(0.22, 0, 3.02, -0.10, 0, H("#FFF3C4"), 0.03, glow=0.8)]
+    for a, z_, quoi in ((142, 3, "patin"), (90, 1, "volant"), (38, 2, "guidon")):
+        x, y = cos(np.radians(a)) * 1.40, 1.30 + sin(np.radians(a)) * 1.40; y -= 0.02 if a == 90 else 0.0
+        ms += [Cy(0.335, 0.335, 0.20, 0, 0, 0, 0, WHITE, 28, M=T(x, y, 0) @ Rx(90) @ T(0, -0.10, 0), b=0.03), Cy(0.275, 0.275, 0.232, 0, 0, 0, z_, None, 26, M=T(x, y, 0) @ Rx(90) @ T(0, -0.116, 0), b=0.01)]
+        for s_ in (-1, 1): ms += tr(embleme(quoi), T(x, y, s_ * 0.118) @ (np.eye(4) if s_ > 0 else Ry(180)))
+    return ms
+
+
+def embleme(quoi):
+    """Un petit relief blanc, de face, pour les medaillons et les fleches : un patin, un volant ou une moto. Haut d'environ 34 cm."""
+    if quoi == "patin": return tr(patin(0.50, False), T(-0.015, -0.13, 0.010) @ S(1, 1, 0.16))
+    if quoi == "volant":
+        ms = [Tu([(cos(t) * 0.155, sin(t) * 0.155, 0.012) for t in np.linspace(0, 2 * PI, 27)], 0.027, 0, WHITE, 7), Sp(0.050, 0.050, 0.026, 0, 0, 0.012, 0, WHITE, 12, 7)]
+        return ms + [Tu([(0, 0, 0.012), (cos(np.radians(t)) * 0.15, sin(np.radians(t)) * 0.15, 0.012)], 0.022, 0, WHITE, 6) for t in (180, 0, 270)]
+    ms = [Tu([(x + cos(t) * 0.072, -0.075 + sin(t) * 0.072, 0.012) for t in np.linspace(0, 2 * PI, 19)], 0.020, 0, WHITE, 6) for x in (-0.115, 0.115)]
+    return ms + [Tu([(-0.115, -0.075, 0.012), (-0.035, 0.0, 0.012), (0.055, 0.005, 0.012), (0.085, 0.085, 0.012)], 0.026, 0, WHITE, 6), Tu([(0.115, -0.075, 0.012), (0.085, 0.085, 0.012), (0.045, 0.110, 0.012)], 0.018, 0, WHITE, 6), Tu([(-0.150, 0.055, 0.012), (-0.02, 0.025, 0.012)], 0.026, 0, WHITE, 6)]
+
+
+def poteau_circuits():
+    """Au bord de chaque place : trois fleches, une par course. C'est la que l'on change de piste."""
+    ms = [La([(0, 0), (0.24, 0), (0.24, 0.05), (0.17, 0.13), (0, 0.13)], 0, 0, 0, 0, STONE, 16), Cy(0.055, 0.047, 2.05, 0, 0.10, 0, 0, WHITE, 12), Sp(0.085, 0.085, 0.085, 0, 2.20, 0, 0, GOLD, 12, 9)]
+    for k, (y, a, c, quoi) in enumerate(((1.78, -16, "#8F7BE0", "patin"), (1.36, 14, "#F2564E", "volant"), (0.94, -8, "#3FA38E", "guidon"))):
+        s_ = 1 if k % 2 == 0 else -1; p = [(-0.40, -0.175), (0.36, -0.175), (0.56, 0.0), (0.36, 0.175), (-0.40, 0.175)]; p = [(x * s_, yy) for x, yy in p]; G = T(0, y, 0) @ Ry(a)
+        ms += tr([Ex(p[:: s_], 0.075, 0, 0, 0, 0, H(c), bevel=0.014), Ex([(x * 0.93 - 0.004 * s_, yy * 0.84) for x, yy in p][:: s_], 0.090, 0, 0, 0, 0, mixc(H(c), WHITE, np.array([0.16]))[0], bevel=0.006)], G @ T(0.03 * s_, 0, 0))
+        for f in (-1, 1): ms += tr(embleme(quoi), G @ T(0.03 * s_, 0, 0) @ (np.eye(4) if f > 0 else Ry(180)) @ T(-0.02 * s_ * f, 0.0, 0.046) @ S(0.86, 0.86, 1.0))
     return ms
 
 
@@ -135,7 +160,7 @@ def coupe_rollers(k):
 
 POSES = {
     "panneau_fetes": (panneau_fetes, "Panneau des événements", "m", V1, "Tout ce qui se fête, avec l'heure. On ne rate plus rien.", F(boite=[0.95, 0.20], action="evenements", lum=[0, 1.75, 0.35, 0.7, 3.2, "#ffe6b0"])),
-    "portail_rollers": (portail_rollers, "Portail des rollers", "m", VJ, "De l'autre côté, ça roule. Et ça roule vite.", F(boite=[1.72, 0.34], action="portail", voile=["portail_voile", 0, 0, 0], lum=[0, 1.4, 0.4, 1.0, 5.0, "#d9b8ff"])),
+    "portail_rollers": (portail_rollers, "Portail du circuit", "m", VJ, "De l'autre côté, ça roule. En rollers, en voiture ou à moto.", F(boite=[1.72, 0.34], action="portail", voile=["portail_voile", 0, 0, 0], lum=[0, 1.4, 0.4, 1.0, 5.0, "#d9b8ff"])),
 }
 for k_, (n_, g_, d_) in enumerate((("Coupe de bronze des rollers", "f", "Troisième marche, premier sourire."), ("Coupe d'argent des rollers", "f", "Elle sent encore le caoutchouc chaud."), ("Coupe d'or des rollers", "f", "Pirouette l'astique en cachette, la nuit."))):
     POSES["coupe_rollers_%d" % (k_ + 1)] = ((lambda k: lambda: coupe_rollers(k))(k_), n_, g_, V1, d_, F(rond=True, rayon=0.17, lieu="partout"))
@@ -146,7 +171,7 @@ def faire_poses():
     for k, (iid, (fn, nom, gen, var, desc, ex)) in enumerate(POSES.items()):
         semer(4100 + k); m = finish(fn()); ms[iid] = m; t, h = measure(m)
         d = dict(nom=nom, genre=gen, cat="deco", lieu="dehors", style="", glb="aventures", taille=t, h=h, prix=0, niv=1, recette={}, var=var, desc=desc, exclu=True); d.update(ex); base["objets"][iid] = d
-    ms["portail_voile"] = portail_voile()
+    ms["portail_voile"] = portail_voile(); ms["poteau_circuits"] = finish(poteau_circuits())
     print("poses", save_static(os.path.join(OUT, "meubles_aventures.glb"), ms)); json.dump(base, open(p, "w"), ensure_ascii=False, indent=1)
 
 

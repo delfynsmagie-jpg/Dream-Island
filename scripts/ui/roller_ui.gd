@@ -1,6 +1,7 @@
 class_name RollerUI
 extends Control
-## L'écran de la course : place, tour, temps, petit plan, manche, élan et saut.
+## L'écran de la course : place, tour, temps, petit plan, manche, et les deux boutons de l'engin : élan et saut en rollers, turbo et
+## dérapage en voiture, turbo et saut (ou figure, une fois en l'air) à moto.
 
 signal quit
 
@@ -15,6 +16,9 @@ var _big_col := Color.WHITE
 var _close: Bouton
 var _face: Control
 var _map := PackedVector2Array()
+var _zoom := 2.55                    ## échelle du petit plan
+var _mid := Vector2.ZERO
+var _words_ := ["Élan", "Élan !"]
 var _place := 0
 var _pop := 0.0
 
@@ -26,8 +30,18 @@ func _ready() -> void:
 	pad = Manette.new()
 	pad.tip = "Glisse pour tourner"
 	add_child(pad)
-	pad.add_key("elan", "eclat", Style.CORAIL, 76, Vector2(112, 118), "Élan")
-	pad.add_key("saut", "saut", Style.CIEL, 54, Vector2(262, 92), "Saut")
+	match race.kind:
+		"voiture":
+			_words_ = ["Turbo", "Turbo !"]
+			pad.add_key("elan", "eclat", Style.CORAIL, 76, Vector2(112, 118), "Turbo")
+			pad.add_key("derape", "derapage", Style.CIEL, 62, Vector2(276, 98), "Dérapage")
+		"moto":
+			_words_ = ["Turbo", "Turbo !"]
+			pad.add_key("elan", "eclat", Style.CORAIL, 76, Vector2(112, 118), "Turbo")
+			pad.add_key("saut", "saut", Style.CIEL, 62, Vector2(276, 98), "Saut")
+		_:
+			pad.add_key("elan", "eclat", Style.CORAIL, 76, Vector2(112, 118), "Élan")
+			pad.add_key("saut", "saut", Style.CIEL, 54, Vector2(262, 92), "Saut")
 	pad.hit.connect(_on_hit)
 	_face = Control.new()
 	_face.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -37,10 +51,19 @@ func _ready() -> void:
 	_close = Bouton.cross(func() -> void: quit.emit())
 	add_child(_close)
 	# le plan : le tracé vu d'en haut, à la taille d'une vignette
-	var c: Array = PisteEtincelle.data().centre
+	var c: Array = race.track.d.centre
+	var box := Rect2(c[0][0], c[0][2], 0, 0)
+	for p: Array in c:
+		box = box.expand(Vector2(p[0], p[2]))
+	_mid = box.get_center() if race.kind != "roller" else Vector2.ZERO
+	_zoom = minf(188.0 / box.size.x, 150.0 / box.size.y) if race.kind != "roller" else 2.55
 	for k in range(0, c.size(), 3):
-		_map.append(Vector2(c[k][0], c[k][2]) * 2.55)
+		_map.append(_on_map(Vector3(c[k][0], 0, c[k][2])))
 	_map.append(_map[0])
+
+
+func _on_map(p: Vector3) -> Vector2:
+	return (Vector2(p.x, p.z) - _mid) * _zoom
 
 
 func big(text: String, col := Color.WHITE, seconds := 1.0) -> void:
@@ -57,8 +80,10 @@ func _on_hit(id: String) -> void:
 	if id == "elan":
 		if race.boost():
 			Son.play("elan", -2.0)
-	elif race.jump():
-		Son.play("saut", -5.0)
+	elif id == "saut":
+		var high: bool = race.me.air >= 0.0
+		if race.jump():
+			Son.play("saut", -5.0, 1.0 if not high else 1.45)
 
 
 func ready_now() -> bool:
@@ -78,9 +103,21 @@ func _process(delta: float) -> void:
 	var k := Input.get_axis("ui_left", "ui_right")
 	race.steer = clampf(pad.stick.x * 1.25 + k, -1.0, 1.0)
 	var b: Dictionary = pad.keys.elan
-	b.gauge = float(race.me.energy) if race.me.boost <= 0.0 else float(race.me.boost) / GrandPrix.ELAN
+	b.gauge = float(race.me.energy) if race.me.boost <= 0.0 else float(race.me.boost) / float(race.rules.elan)
 	b.on = race.me.energy >= 1.0 or not race.running
-	b.cap = "Élan !" if race.me.energy >= 1.0 else "Élan"
+	b.cap = _words_[1] if race.me.energy >= 1.0 else _words_[0]
+	if pad.keys.has("derape"):
+		race.hold(pad.held("derape") or Input.is_key_pressed(KEY_SHIFT))
+		var n := race.charge_of(race.me)
+		var g: Dictionary = pad.keys.derape
+		g.col = [Style.CIEL, Color("#5fb8f5"), Color("#ff9d3c"), Color("#f05fa8")][n]
+		g.gauge = 1.0 if race.me.slide == 0.0 or n == 3 else clampf(float(race.me.charge) / float(GrandPrix.CHARGE[n]), 0.02, 0.99)
+		g.on = race.me.slide == 0.0 or n > 0
+	if race.kind == "moto":
+		var tricky := race.can_trick(race.me)
+		var j: Dictionary = pad.keys.saut
+		j.cap = "Figure !" if tricky else "Saut"
+		j.col = Style.SOLEIL if tricky else Style.CIEL
 	var p := race.place_of(race.me)
 	if p != _place:
 		_pop = 1.0 if _place != 0 else 0.0
@@ -130,11 +167,11 @@ func _draw_face() -> void:
 	for r in race.racers:
 		if r.moi:
 			continue
-		var q := PisteEtincelle.at(r.s, r.u)
-		_face.draw_circle(o + Vector2(q.x, q.z) * 2.55, 6.0, _tint(r), true, -1, true)
-	var mine := PisteEtincelle.at(race.me.s, race.me.u)
-	_face.draw_circle(o + Vector2(mine.x, mine.z) * 2.55, 10.0, Color.WHITE, true, -1, true)
-	_face.draw_circle(o + Vector2(mine.x, mine.z) * 2.55, 7.0, Style.CORAIL, true, -1, true)
+		var q := race.track.at(r.s, r.u)
+		_face.draw_circle(o + _on_map(q), 6.0, _tint(r), true, -1, true)
+	var mine := race.track.at(race.me.s, race.me.u)
+	_face.draw_circle(o + _on_map(mine), 10.0, Color.WHITE, true, -1, true)
+	_face.draw_circle(o + _on_map(mine), 7.0, Style.CORAIL, true, -1, true)
 	# qui est devant, qui est derrière
 	var l := race.order()
 	var i := l.find(race.me)

@@ -2,7 +2,7 @@ class_name LieuSpecial
 extends Interieur
 ## Un lieu à part, derrière un portail ou au bout d'un rayon : il a son ciel, sa lumière et ses règles. Ni maison, ni grotte.
 
-const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
+const NOMS := {"piste": "La piste des rollers", "circuit_auto": "Le circuit des voitures", "circuit_moto": "Le circuit des motos", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
 	"arene": "L'Arène Boum", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours",
 	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes", "aeroport": "L'aéroport", "galerie": "La Galerie des Merveilles",
 	"abysses": "Les abysses", "temple": "Le temple englouti"}
@@ -20,6 +20,10 @@ static func create(where: String) -> LieuSpecial:
 	match where:
 		"cage":
 			return GrandeCage.new()
+		"circuit_auto":
+			return CircuitAuto.new()
+		"circuit_moto":
+			return CircuitMoto.new()
 		"quai_ciel":
 			return QuaiCiel.new()
 		"arene":

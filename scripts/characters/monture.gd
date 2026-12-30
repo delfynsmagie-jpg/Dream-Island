@@ -21,6 +21,9 @@ var busy := false                    ## à bord, il s'est levé pour pêcher : l
 var bank := 0.0                      ## en l'air : penché dans le virage…
 var nose := 0.0                      ## … et le nez levé (voir Vol)
 var power := 1.0                     ## régime de l'hélice
+var stunt: Array = []                ## à moto, une figure en l'air : [« salto » ou « vrille », où l'on en est (0 à 1), le sens]
+var wheelie := 0.0                   ## à moto, la roue avant voudrait se lever
+var _up := 0.0
 var auto := false                    ## l'appareil d'un ami : ces angles se devinent de sa route
 var _high := 0.0
 var _spins: Array = []               ## hélices et rotors : [nom, pièce]
@@ -82,6 +85,9 @@ func ride(k: String, color := 0) -> void:
 			_crank = _piece(k + "_pedalier", mat, Vector3(0, spec.pedalier[0], spec.pedalier[1]))
 			add_child(_crank)
 	_lean = 0.0
+	_up = 0.0
+	wheelie = 0.0
+	stunt = []
 	busy = false
 	if k == "bateau":
 		add_child(_piece("cale", Modeles.masque_eau()))
@@ -161,6 +167,7 @@ func roll(delta: float) -> void:
 	# vers l'intérieur du virage ; une moto se couche davantage, une voiture se penche un peu de l'autre côté
 	var most := LEAN_MAX * (1.35 if id == "moto" else 1.0)
 	_lean = lerpf(_lean, clampf(turning * k * 0.17, -most, most) * (-0.16 if id == "voiture" else 1.0), 1.0 - exp(-delta * 7.0))
+	_up = lerpf(_up, wheelie * 0.36, 1.0 - exp(-delta * (7.0 if wheelie > 0.0 else 4.5)))
 	_animate(delta, k)
 	_pose(_lean)
 	if _wake:
@@ -187,6 +194,17 @@ func _pose(lean: float) -> void:
 	if air >= 0.0:
 		# le nez se lève, puis tout se remet à plat avant de toucher le sol
 		tilt = tilt * Transform3D(Basis(Vector3.RIGHT, -0.42 * sin(minf(air * 1.5, 1.0) * PI) + 0.10 * sin(clampf(air * 1.5 - 0.5, 0.0, 1.0) * PI)), Vector3.ZERO)
+	if id == "moto":
+		if absf(_up) > 0.002:
+			# la roue avant se lève : tout bascule autour de la roue arrière
+			var back := Vector3(0, 0, float(spec.roues[1][1]))
+			tilt = tilt * Transform3D(Basis.IDENTITY, back) * Transform3D(Basis(Vector3.RIGHT, -_up), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -back)
+		if not stunt.is_empty():
+			# un salto arrière, ou une vrille sur soi-même, autour du milieu de la moto
+			var c := Vector3(0, 0.55, 0)
+			var t := smoothstep(0.0, 1.0, float(stunt[1])) * TAU
+			var b := Basis(Vector3.RIGHT, -t) if stunt[0] == "salto" else Basis(Vector3.UP, -t * float(stunt[2]))
+			tilt = Transform3D(Basis.IDENTITY, c) * Transform3D(b, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -c) * tilt
 	transform = tilt
 	avatar.transform = tilt * Transform3D(Basis.from_scale(_size), seat)
 

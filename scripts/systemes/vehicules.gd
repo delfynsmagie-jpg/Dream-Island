@@ -1,10 +1,11 @@
 class_name Vehicules
 extends Systeme
-## Trottinette, vélo, rollers et skateboard : achat chez Ventôse, couleurs, mise en selle, sonnette. Et le nuage, qui ne se vend pas.
+## Trottinette, vélo, rollers et skateboard : achat chez Ventôse, couleurs, mise en selle, sonnette. Et ceux qui ne se vendent pas : le
+## nuage, la voiture et la moto de course, que l'on gagne au Circuit Étincelle.
 ## Un véhicule tient dans la poche : on en descend tout seul dès que l'on a besoin de ses mains.
 
 const REPAINT := 30
-const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard", "nuage": "nuage"}
+const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard", "nuage": "nuage", "voiture": "voiture", "moto": "moto"}
 
 var _shown: Array[Node3D] = []
 var _spots: Array = []
@@ -14,6 +15,7 @@ var _puff := 0.0
 var _edge := 0.0
 var _look := 0.0
 var _roll: AudioStreamPlayer
+var _tune := ""                      ## ce qu'il joue : les roues, ou un moteur
 
 
 # --- règles (sans affichage) ---------------------------------------------------------------------------------
@@ -29,6 +31,11 @@ static func sold() -> Array:
 
 static func owned() -> Array:
 	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id) and not Db.vehicules[id].get("mer", false) and not Db.vehicules[id].get("air", false))
+
+
+static func earned() -> Array:
+	## Ceux qui se méritent, une fois à nous.
+	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id) and (id == "nuage" or Db.vehicules[id].get("gagne", false)))
 
 
 static func color_of(id: String) -> int:
@@ -136,7 +143,7 @@ func toggle(id := "") -> void:
 		main._stand_up()
 	main.player.mount(k, color_of(k))
 	main.fx.burst("poussiere", main.player.global_position + Vector3(0, 0.1, 0), 5)
-	Son.play({"velo": "sonnette", "trottinette": "sonnette", "nuage": "rebond"}.get(k, "poser"), -7.0)
+	Son.play({"velo": "sonnette", "trottinette": "sonnette", "nuage": "rebond", "voiture": "elan", "moto": "elan"}.get(k, "poser"), -7.0)
 	Settings.vibrate(20)
 	refresh_button()
 
@@ -199,16 +206,24 @@ func tick(delta: float) -> void:
 
 
 func _rolling_sound(v: float, delta: float) -> void:
-	if _roll.stream == null:
-		_roll.stream = Son.stream("roule", true)
-	if not _roll.playing and v > 0.3:
+	## Des roues qui roulent, ou un moteur qui ronronne, même à l'arrêt.
+	var id := main.player.ride.id
+	var engine: bool = Db.vehicules[id].get("gagne", false)
+	var what := "moteur_" + id if engine else "roule"
+	if _tune != what:
+		_tune = what
+		_roll.stop()
+		_roll.stream = Son.stream(what, true)
+	if not _roll.playing and (v > 0.3 or engine):
 		_roll.volume_db = -60.0
 		_roll.play()
 	var hard: bool = main.walk.surface(main.player.global_position.x, main.player.global_position.z) in ["terre", "bois", "pierre"]
 	var want := -60.0 if v < 0.3 or main.player.jump_t >= 0.0 or not main.player.over.is_empty() else lerpf(-32.0, -17.0, clampf(v / 6.0, 0.0, 1.0)) + (3.0 if hard else 0.0)
+	if engine:
+		want = lerpf(-33.0, -21.0, clampf(v / 9.0, 0.0, 1.0))
 	_roll.volume_db = lerpf(_roll.volume_db, want, 1.0 - exp(-delta * 9.0))
-	_roll.pitch_scale = clampf(0.72 + v * 0.075, 0.7, 1.4)
-	if _roll.volume_db < -52.0 and v < 0.3:
+	_roll.pitch_scale = clampf(0.72 + v * 0.075, 0.7, 1.4) if not engine else lerpf(_roll.pitch_scale, clampf(0.56 + v * 0.072, 0.55, 1.35), 1.0 - exp(-delta * 8.0))
+	if _roll.volume_db < -52.0 and v < 0.3 and not engine:
 		_roll.stop()
 
 

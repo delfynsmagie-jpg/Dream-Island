@@ -151,6 +151,29 @@ func burst(kind: String, at: Vector3, count := 12) -> void:
 	p.restart()
 
 
+func trail(color: Color, size := 0.34, life := 0.55, count := 12) -> CPUParticles3D:
+	## Une traînée derrière une roue : fumée ou poussière. On l'allume et on l'éteint avec « emitting » ; à l'appelant de la poser.
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.local_coords = false
+	p.mesh = _quad(size, _sprite_mat("p_doux", false))
+	p.color = color
+	p.color_ramp = _fade()
+	p.amount = maxi(4, int(count * clampf(amount, 0.5, 1.2)))
+	p.lifetime = life
+	p.direction = Vector3.UP
+	p.spread = 40.0
+	p.initial_velocity_min = 0.25
+	p.initial_velocity_max = 0.9
+	p.gravity = Vector3(0, 0.5, 0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.25
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.10
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
 func _make_butterfly(i: int) -> Node3D:
 	var n := Node3D.new()
 	var cols := [Color("#ffd25c"), Color("#ff9fb8"), Color("#9fd4ff"), Color("#ffffff"), Color("#c7a8ff")]

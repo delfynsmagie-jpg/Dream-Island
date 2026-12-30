@@ -1,7 +1,7 @@
 class_name Affiche
 extends Systeme
-## Le panneau des événements : tout ce qui se passe sur l'île et ailleurs, avec l'heure et l'endroit. Le panneau et le portail de la
-## piste s'installent d'eux-mêmes sur chaque île, la première fois ; le joueur les met ensuite où il veut.
+## Le panneau des événements : tout ce qui se passe sur l'île et ailleurs, avec l'heure et l'endroit. Le panneau et le portail du
+## circuit s'installent d'eux-mêmes sur chaque île, la première fois ; le joueur les met ensuite où il veut.
 
 ## objet, bâtiment près duquel il se plaît
 const POSES := [["panneau_fetes", ["mairie", "maison"]], ["portail_rollers", ["loisirs", "salle_fetes", "mairie", "maison"]]]
@@ -255,12 +255,13 @@ func list() -> Array:
 	# la course
 	var gate := spot_of("portail_rollers")
 	s = _say(Rollers.HEURES, now)
-	out.append({"id": "rollers", "nom": "Course de rollers", "tex": Style.icon("roller"), "couleur": Style.LAVANDE, "heures": "Tous les jours, de 8 h à 22 h", "s": s,
-		"desc": "Passe le portail des rollers, inscris-toi auprès de Pirouette, et cours trois tours contre cinq habitants. Le bouton « Élan » te fait filer pendant trois secondes.",
-		"lignes": [[Style.icon("coupe"), "Le premier gagne 50 points, le dernier 6"], [Style.icon("cintre"), "Rustine les échange contre des tenues de course"]], "lieu": gate, "repere": "roller"})
+	out.append({"id": "rollers", "nom": "Le Circuit Étincelle", "tex": Style.icon("circuit"), "couleur": Style.LAVANDE, "heures": "Tous les jours, de 8 h à 22 h", "s": s,
+		"desc": "Passe le portail et choisis ta course : rollers, voitures ou motos. Trois tours contre cinq habitants, et tout est prêté.",
+		"lignes": [[Style.icon("coupe"), "Le premier gagne 50 points, le dernier 6"], [Style.icon("cintre"), "Chaque piste a sa boutique, et les points servent dans les trois"],
+			[Style.icon("voiture"), "Cent victoires en voiture ou à moto, et l'engin est à toi"]], "lieu": gate, "repere": "circuit"})
 	s = _say(Rollers.GRAND, now)
-	out.append({"id": "grandprix", "nom": "Grand Prix de rollers", "tex": Style.icon("coupe"), "couleur": Style.SOLEIL.darkened(0.06), "heures": "Tous les jours, de 14 h à 18 h", "s": s,
-		"desc": "La même piste, les mêmes patins, mais toutes les courses comptent double.", "lignes": [[Style.icon("etoile"), "Points doublés"]], "lieu": gate, "repere": "roller"})
+	out.append({"id": "grandprix", "nom": "Le Grand Prix", "tex": Style.icon("coupe"), "couleur": Style.SOLEIL.darkened(0.06), "heures": "Tous les jours, de 14 h à 18 h", "s": s,
+		"desc": "Au Circuit Étincelle, toutes les courses comptent double.", "lignes": [[Style.icon("etoile"), "Points doublés"]], "lieu": gate, "repere": "circuit"})
 	if not Jeu.creative():
 		out.append_array(_calendar())
 		out.append(_visitor())

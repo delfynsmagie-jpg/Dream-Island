@@ -6407,7 +6407,11 @@ func e_patins() -> void:
 	await check("le portail propose d'entrer", await wait(func(): return main.current != null and main.current.kind == "portail", 3.0))
 	await shot("portail")
 	await act()
-	await check("de l'autre cote : la Piste Etincelle", await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 20.0))
+	await check("le portail propose les trois courses", await wait(func(): return main.panel is ChoixPanel and (main.panel as ChoixPanel).options.size() == 3, 5.0))
+	await pause(0.5)
+	await shot("trois_courses")
+	await press_text("Course de rollers")
+	await check("de l'autre cote : la piste des rollers", await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 20.0))
 	await pause(0.8)
 	await shot("piste")
 	var host_: HabitantRig = (main.room as LieuSpecial).hosts.pirouette

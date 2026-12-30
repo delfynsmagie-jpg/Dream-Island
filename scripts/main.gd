@@ -66,7 +66,7 @@ var marvels: Merveilles              ## la Galerie des Merveilles : Opaline, la 
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
-var skates: Rollers                  ## la Piste Étincelle
+var skates: Rollers                  ## le Circuit Étincelle : rollers, voitures et motos
 var meals: Repas                    ## faim et soif
 var works: Ouvrages                  ## chantiers en cours et temps restant
 var travel: Voyages
@@ -1338,7 +1338,7 @@ func _music_for(h: float) -> String:
 		return "musique_fete"
 	if inside:
 		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
-			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee", "abysses": "abysses", "temple": "abysses"}.get(room.lieu, "")
+			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "circuit_auto": "fete", "circuit_moto": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee", "abysses": "abysses", "temple": "abysses"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
 		if room is Grotte:
@@ -2441,7 +2441,7 @@ func _open_map(mark := []) -> void:
 	var desk := Quetes.bench(self)
 	if desk != Vector2.INF:
 		p.places.append(["Établi", desk, "marteau"])
-	for x: Array in [["Événements", Affiche.spot_of("panneau_fetes"), "calendrier"], ["Piste de rollers", Affiche.spot_of("portail_rollers"), "roller"]]:
+	for x: Array in [["Événements", Affiche.spot_of("panneau_fetes"), "calendrier"], ["Circuit Étincelle", Affiche.spot_of("portail_rollers"), "circuit"]]:
 		if x[1] != Vector2.INF:
 			p.places.append(x)
 	p.places.append_array(welcome.on_map() + cargo.on_map() + flight.on_map())

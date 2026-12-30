@@ -44,6 +44,15 @@ HOTES = {
                     tenue=dict(haut=T("#5B9BE0", "#FFFFFF", "#FFD35C"), tablier=T("#FFFFFF", "#5B9BE0", "#FFD35C"), chapeau=T("#5B9BE0", "#FFFFFF", "#FFD35C"))),
     "opaline": dict(base="truffe", nom="Opaline", metier="tient la Galerie des Merveilles", couleur="#C77BD0", dos="#F6D3EC", sombre="#C98CC0", teintes={"#F0A8A6": "#E8A6D4"}, ciel=["#FFF0C8", "#F7B6DA", "#B58CF0", "#5F6FE8"], visage=dict(iris="#8F5BE0", sourcil="#B070B0", cil="#4a2550", bouche="#a0506e"), echelle=1.04, voix=(1.16, 0.28),
                     tenue=dict(haut=T("#4A3A86", "#FFE9A8", "#F7B6DA"), bas=T("#F7B6DA", "#4A3A86", "#FFE9A8"), chapeau=T("#4A3A86", "#F7B6DA", "#FFE9A8"))),
+    # au Circuit Etincelle : les voitures, puis les motos
+    "klaxon": dict(base="biscotte", nom="Klaxon", metier="inscrit les pilotes de voiture", couleur="#E0574E", dos="#C9684A", sombre="#74322A", teintes={"#8A5B45": "#74322A", "#FBF4EA": "#F6D3B0"}, ciel=["#FFE3A0", "#FF9E6A", "#F2564E", "#3F8FE0"], visage=dict(iris="#3F8FE0", sourcil="#5e2a22", cil="#3a1f1a", cils=1), echelle=1.08, voix=(0.80, 0.26),
+                   tenue=dict(haut=T("#3F8FE0", "#FFFFFF", "#FFC23D"), chapeau=T("#F2564E", "#FFC23D", "#FFFFFF"))),
+    "cambouis": dict(base="eucalypte", nom="Cambouis", metier="répare les bolides, et vend de quoi piloter", couleur="#5E6E96", dos="#8FA6C4", sombre="#4A5A7E", teintes={"#F4F1F5": "#EAF0F8"}, ciel=["#D8ECFB", "#8FC4EE", "#F2A046", "#4A5A7E"], visage=dict(iris="#F2A046", sourcil="#4A5A7E", cil="#26304a"), echelle=1.02, voix=(0.74, 0.08),
+                     tenue=dict(haut=T("#FFC23D", "#FFFFFF", "#F2564E"), bas=T("#F2564E", "#B8403A", "#FFC23D"))),
+    "bequille": dict(base="sorbier", nom="Béquille", metier="inscrit les pilotes de moto", couleur="#3FA38E", dos="#D9A066", sombre="#6E4630", teintes={"#FCEBD3": "#FFF1DC"}, ciel=["#FFE9B8", "#F5B45E", "#E8663F", "#3FA38E"], visage=dict(iris="#3FA38E", sourcil="#6E4630", cil="#3b2620"), echelle=1.06, voix=(0.96, 0.18),
+                     tenue=dict(haut=T("#3A3F5C", "#F6DFB8", "#E8663F"), bas=T("#4F6FA8", "#38507E", "#FFC23D"), foulard=T("#E8663F", "#E8663F", "#FFF1DC"))),
+    "petarade": dict(base="caramel", nom="Pétarade", metier="fait briller les motos, et vend de quoi rouler", couleur="#E8663F", dos="#5A5470", sombre="#38334C", teintes={"#FFF3DC": "#F6E9F2"}, ciel=["#FFE08A", "#FF9A5C", "#E0567E", "#5A5470"], visage=dict(iris="#E0567E", sourcil="#38334C", cil="#221e30", cils=2), echelle=1.02, voix=(1.12, 0.32),
+                     tenue=dict(haut=T("#FFFFFF", "#E8663F", "#3A3F5C", p="rayures", pc="#E8663F", scale=7), bas=T("#3A3F5C", "#262A42", "#FFC23D"), foulard=T("#E0567E", "#E0567E", "#FFF1DC"))),
 }
 
 

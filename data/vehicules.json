@@ -461,7 +461,7 @@
   "frein": 3.4,
   "tour": 1.75,
   "h": 0.0,
-  "large": 0.44,
+  "large": 0.36,
   "rayon": 0.18,
   "roues": [
    [
@@ -532,7 +532,7 @@
   "frein": 3.6,
   "tour": 2.15,
   "h": 0.0,
-  "large": 0.3,
+  "large": 0.26,
   "rayon": 0.185,
   "roues": [
    [

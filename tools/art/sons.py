@@ -533,6 +533,24 @@ def sfx_vol():
     S["anneau"] = fade(norm(y, 0.55), 0.003, 0.3); return S
 
 
+def sfx_circuit():
+    """Au Circuit Etincelle : le moteur rond d'une petite voiture, celui, plus vif, d'une moto, et des pneus qui chantent. Trois boucles."""
+    S = {}; d = 2.0; n = int(d * SR); x = np.arange(n) / SR; g = np.random.default_rng(21)
+    def souffle(a, b):                                     # un bruit qui boucle : on le taille dans ses frequences
+        X = np.fft.rfft(g.normal(size=n)); q = np.fft.rfftfreq(n, 1 / SR); X *= np.exp(-((np.log(np.maximum(q, 1)) - np.log((a * b) ** 0.5)) / np.log((b / a) ** 0.5)) ** 2); y = np.fft.irfft(X, n); return y / np.abs(y).max()
+    # la voiture : des explosions douces et regulieres (toutes les frequences tombent juste sur deux secondes)
+    y = sum(a * np.sin(2 * np.pi * 92 * k * x + p) for k, a, p in ((0.5, 0.55, 0.3), (1, 1.0, 0), (1.5, 0.30, 1.0), (2, 0.60, 0.4), (3, 0.40, 1.1), (4, 0.24, 0.2), (5, 0.16, 2.0), (6, 0.11, 0.7), (8, 0.06, 1.3)))
+    y = np.tanh(y * 0.9) * (1 + 0.20 * np.sin(2 * np.pi * 46 * x) + 0.08 * np.sin(2 * np.pi * 7 * x)) + 0.30 * souffle(260, 1500) * (1 + 0.6 * np.sin(2 * np.pi * 46 * x)); S["moteur_voiture"] = norm(lp(np.r_[y, y], 2600)[n:], 0.42)
+    # la moto : deux cylindres qui se repondent, plus haut et plus nerveux
+    y = sum(a * np.sin(2 * np.pi * 124 * k * x + p) for k, a, p in ((0.5, 0.75, 0.0), (1, 1.0, 0.5), (1.5, 0.52, 1.7), (2, 0.62, 0.9), (2.5, 0.30, 0.1), (3, 0.36, 2.0), (4, 0.24, 0.6), (5, 0.15, 1.4), (7, 0.08, 0.3)))
+    y = np.tanh(y * 1.1) * (1 + 0.42 * np.sin(2 * np.pi * 31 * x) + 0.12 * np.sin(2 * np.pi * 62 * x + 1)) + 0.26 * souffle(500, 2800) * (1 + 0.7 * np.sin(2 * np.pi * 62 * x)); S["moteur_moto"] = norm(lp(np.r_[y, y], 3400)[n:], 0.38)
+    # les pneus : un chant voile qui hesite entre trois notes, sans jamais crier
+    m = np.cumsum(1 + 0.010 * np.sin(2 * np.pi * 5 * x) + 0.006 * np.sin(2 * np.pi * 13 * x)); m = m / m[-1] * n / SR; y = sum(a * np.sin(2 * np.pi * round(fr * d) / d * m + p) for fr, a, p in ((742, 1.0, 0), (1113, 0.42, 1.0), (1484, 0.20, 0.4)))
+    y = y * (0.6 + 0.4 * souffle(9, 30)) * 0.5 + 0.9 * souffle(900, 3200); S["derapage"] = norm(lp(np.r_[y, y], 4200)[n:], 0.36)
+    q = np.arange(int(0.55 * SR)) / SR; z = np.sin(2 * np.pi * np.cumsum(np.interp(q / 0.55, [0, 0.5, 1], [620, 980, 380])) / SR) * np.sin(np.pi * q / 0.55) ** 0.7 * 0.5 + bp(g.normal(size=len(q)), 800, 3600) * np.sin(np.pi * q / 0.55) ** 2 * 0.4
+    S["glissade"] = fade(norm(echo(z, 0.09, 0.2, 2, 3000), 0.46), 0.005, 0.15); return S
+
+
 def sfx_abysses():
     """Un coeur qui bat trop vite, et le bruit d'un battement de pieds."""
     S = {}; t = np.arange(int(0.42 * SR)) / SR; g = lambda t0, a: np.where(t > t0, np.sin(2 * np.pi * (52 * (t - t0) + 2.4 * (1 - np.exp(-(t - t0) * 34)))) * np.exp(-(t - t0) * 21), 0) * a
@@ -563,6 +581,8 @@ if __name__ == "__main__":
         for k, v in sfx_sifflet().items(): write(k, v, 3, True)
     if "nuages" in what:
         for k, v in sfx_nuages().items(): write(k, v, 3, v.ndim == 1)
+    if "circuit" in what:
+        for k, v in sfx_circuit().items(): write(k, v, 3, True)
     if "vol" in what:
         for k, v in sfx_vol().items(): write(k, v, 3, True)
     if "aventures" in what:

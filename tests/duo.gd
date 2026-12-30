@@ -4328,7 +4328,7 @@ func hote_aventure() -> void:
 	await check("l'ami a mange, pas moi (%.0f)" % Ventre.faim(), Jeu.stored("pomme") == 4)
 	# la piste, ensemble
 	await until("en_piste")
-	await check("il n'est plus sur l'ile", await real_wait(func(): return friend().lieu == Rollers.LIEU and not friend().visible, 8.0))
+	await check("il n'est plus sur l'ile", await real_wait(func(): return friend().lieu == Rollers.LIEUX.roller and not friend().visible, 8.0))
 	main.skates.enter()
 	await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 30.0)
 	await check("on se voit au bord de la piste", await real_wait(func(): return friend().visible, 8.0))
@@ -4392,7 +4392,7 @@ func ami_aventure() -> void:
 	await check("la Piste Etincelle", await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 30.0))
 	flag("en_piste")
 	await until("cote_a_cote")
-	await check("mon ami est la aussi", await real_wait(func(): return friend().visible and friend().lieu == Rollers.LIEU, 8.0))
+	await check("mon ami est la aussi", await real_wait(func(): return friend().visible and friend().lieu == Rollers.LIEUX.roller, 8.0))
 	main.skates.start()
 	await wait(func(): return main.skates.step == "course", 30.0)
 	flag("depart")
