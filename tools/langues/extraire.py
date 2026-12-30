@@ -35,11 +35,20 @@ def donnees():
                 for v in d:
                     walk(v, cle)
             elif isinstance(d, str) and cle not in CLES_SANS:
-                d = re.sub(r"(\|[a-z_0-9]*)+$", "", d)      # « Bonjour !|content|wave » : l'humeur et le geste ne se lisent pas
+                d = re.sub(r"(\|[a-z_0-9-]*)+$", "", d)      # « Bonjour !|content|wave » : l'humeur et le geste ne se lisent pas
                 if parle(d):
                     out.append((d, nom))
         walk(json.load(open(f, encoding="utf-8")), "")
     return out
+
+
+# os d'un squelette, morceaux d'un modèle, voies du son : des noms que personne ne lit
+OS = re.compile(r"^[A-Z][a-z]+([A-Z][A-Za-z]*)+\d*$")
+MUETTES = {"Chest", "Hips", "Head", "Spine", "Neck", "Master", "Racine", "Tete", "Yeux", "Queue1", "Queue2", "Laine", "Android", "Web", "iOS", "Linux", "Windows", "GET", "POST"}
+
+
+def utile(s):
+    return len(s) > 2 and not OS.match(s) and s not in MUETTES and not re.fullmatch(r"[a-z]+ %s", s)
 
 
 # --- les scripts ---------------------------------------------------------------------------------------------------------------------
@@ -218,12 +227,17 @@ def tout():
         if os.path.basename(f) == "langue.gd":
             continue
         for s, d in script(f):
-            s = re.sub(r"(\|[a-z_0-9%]*)+$", "", s)
-            if s not in vus:
+            s = re.sub(r"(\|[a-z_0-9%-]*)+$", "", s)
+            if s not in vus and utile(s):
                 vus[s] = "s:" + d
                 liste.append(s)
+    # les petits mots que rien ne distingue d'un code : plus.txt les cite un par un
+    for s in open(R + "/tools/langues/plus.txt", encoding="utf-8").read().split("\n"):
+        if s and s not in vus:
+            vus[s] = "plus"
+            liste.append(s)
     for s, d in donnees():
-        if s not in vus:
+        if s not in vus and utile(s):
             vus[s] = "d:" + d
             liste.append(s)
     return liste, vus

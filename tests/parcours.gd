@@ -1494,7 +1494,7 @@ func e_enseignes() -> void:
 	for id: String in main.batiments.nodes:
 		var b: String = main.batiments.nodes[id].b
 		var has: bool = main.batiments.nodes[id].has("enseigne")
-		if has == (b in ["maison", "grotte"] or Db.batiments[b].get("voisin", false)):
+		if has == (b in ["maison", "grotte", "pension"] or Db.batiments[b].get("voisin", false)):
 			none.append(b)
 	await check("une enseigne par magasin, aucune sur les maisons %s" % [none], none.is_empty())
 	for v: Array in [["boutique", 11.0], ["garage", 15.0], ["mairie", 21.5]]:
@@ -1712,7 +1712,7 @@ func e_direct() -> void:
 func e_vitrine() -> void:
 	Vitrine.prepare()
 	await _start_state()
-	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 22 and main.folk.all.size() == 16)
+	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 24 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
 
@@ -4353,12 +4353,14 @@ func e_demandes() -> void:
 	# un objet sur le ponton
 	var P := main.places.pier
 	await check("on peut poser un objet sur le ponton (%s)" % main.outside.check("lampadaire", P.x + 0.5, P.y + 1.0, 0.0), main.outside.check("lampadaire", P.x + 0.5, P.y + 1.0, 0.0) == "")
-	# les marchands, à toute heure
+	# les marchands, à toute heure : dans leur magasin tant qu'il est ouvert, puis à la pension (un lundi : pas de marché)
 	var out := []
 	var kept := 0
 	for h in range(6, 24, 2):
 		Clock.hour = float(h)
 		main.folk.place_all()
+		main.stalls.clear()
+		main.stalls.world_ready()        # chacun est déjà arrivé là où il va
 		await pause(0.15)
 		for w: String in main.folk.all:
 			if Habitants.stays_in(w):
@@ -4366,7 +4368,7 @@ func e_demandes() -> void:
 				var p: Vector2 = main.folk.all[w].pos2()
 				if main.folk.all[w].is_visible_in_tree() and not main.batiments.covers(p.x, p.y, 0.3):
 					out.append("%s a %d h" % [w, h])
-	await check("les marchands restent dans leur magasin (%d regards, dehors : %s)" % [kept, out], kept > 8 and out.is_empty())
+	await check("les marchands sont dans leur magasin ou a la pension (%d regards, dehors : %s)" % [kept, out], kept > 8 and out.is_empty())
 	Clock.hour = 14.0
 	main.folk.place_all()
 	# les fêtes de la vraie vie

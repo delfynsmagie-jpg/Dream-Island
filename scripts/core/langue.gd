@@ -26,6 +26,7 @@ static var _mot: RegEx
 static var _fait: RegEx
 static var _phrases: RegEx
 static var _article: RegEx
+static var _coeur: RegEx
 
 var _exact := {}
 var _small := {}
@@ -89,6 +90,7 @@ static func _tools() -> void:
 	_mot = RegEx.create_from_string("[\\p{L}œŒ]+")
 	_fait = RegEx.create_from_string("\\{(\\d)(~?)(?:\\?([^|}]*)\\|([^}]*))?\\}|" + TROU)
 	_phrases = RegEx.create_from_string("(?<=[.!?…»])[  ]+(?=[\\p{Lu}«])")
+	_coeur = RegEx.create_from_string("(?s)^([^\\p{L}]*)(.*?)([^\\p{L}]*)$")
 	_article = RegEx.create_from_string("^(de l['’]|de la |de |du |des |d['’]|l['’]|le |la |les |une |un |aux |au |à la |à l['’]|à )(.+)$")
 
 
@@ -224,10 +226,16 @@ func _find(s: String, depth: int) -> Array:
 		rough = _by_model(s, depth)
 		if rough[1]:
 			return rough
+		# « Argile  0 / 3 », « 5 avril », « (en ville) » : les chiffres et les signes du bord restent en place
+		var core := _coeur.search(s)
+		if core != null and core.get_string(2) != s and core.get_string(2) != "":
+			var r := _find(core.get_string(2), depth + 1)
+			if r[1]:
+				return [(core.get_string(1).trim_prefix(" ") if core.get_string(1) == " : " else core.get_string(1)) + r[0] + core.get_string(3), true]
 		# plusieurs lignes, plusieurs phrases, une liste : morceau par morceau
-		for sep: String in ["\n", " · ", " – ", " — "]:
+		for sep: String in ["\n", "  ·  ", " · ", "  ", " – ", " — ", " : "]:
 			if s.contains(sep):
-				var r := _pieces(s.split(sep), sep, depth)
+				var r := _pieces(s.split(sep), ": " if sep == " : " else sep, depth)
 				if r[1] or sep == "\n":
 					return r
 		var cuts := _phrases.search_all(s)
@@ -330,6 +338,8 @@ func _hole(raw: String, depth: int) -> Array:
 	var r := _find(raw, depth)
 	if not r[1] and _named(raw):
 		return [r[0], true]
+	if watch and not r[1]:
+		misses["…" + raw] = true
 	return r
 
 
