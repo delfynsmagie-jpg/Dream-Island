@@ -225,7 +225,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Or dans les rochers, plus rare ; six outils dorés inusables ; les outils classiques s'usent (`Jeu.DUREE`, `Jeu.wear`), préviennent, puis se refont à l'établi. Une partie ancienne garde ses outils, neufs.
 - Musée agrandi : galerie des poissons et serre aux insectes (`salle_musee.gd`), un emplacement par espèce.
 - En solo, on reprend dans sa maison (`Main._wake_up`), puis on sort.
-- « Modeler l'île » refait (`formes.gd`) : huit formes toutes prêtes, image de ce qui va être fait, annuler.
+- « Modeler l'île » refait (`formes.gd`) : douze formes toutes prêtes, image de ce qui va être fait, annuler.
 
 **Sur l'eau et dans les airs (0.22)**
 
@@ -267,7 +267,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 **Autour du jeu**
 - Sauvegarde automatique contrôlée, avec copie de secours. Les parties des versions 0.1, 0.3 et 0.6 sont reprises.
 - Carte de l'île avec les habitants, sac et réserve, pancartes à écrire (filtre de mots), longue-vue.
-- Réglages : 4 niveaux graphiques, ombres, effets, 30 ou 60 images par seconde, son en 4 volumes, commandes, taille du texte, mouvements réduits, activités simplifiées.
+- Réglages : 3 qualités (Économique, Normal, Ultra), ombres, effets, 30 ou 60 images par seconde, son en 4 volumes, commandes, taille du texte, mouvements réduits, activités simplifiées.
 - Écrans vérifiés de la tablette (4:3) au téléphone très allongé (21:9), encoche comprise.
 
 ## Pas encore fait

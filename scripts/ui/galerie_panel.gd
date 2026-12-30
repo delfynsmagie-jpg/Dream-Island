@@ -325,6 +325,8 @@ func _button(a: Dictionary, own: bool) -> Array:
 func _on_buy() -> void:
 	match String(_buy.get_meta("quoi", "")):
 		"acheter":
+			_said = 0.0             # la phrase d'avant (« les achats sont fermés ») ne reste pas derrière la question
+			_show_sheet()
 			wanted.emit(sel)
 		"venir":
 			fetched.emit(sel)
