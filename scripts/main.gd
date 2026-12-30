@@ -60,6 +60,7 @@ var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var board: Affiche                   ## le panneau des événements
 var stalls: Marchands                ## la journée des marchands, et le marché
 var cargo: Cargo                     ## le bateau de marchandises, chaque matin à son quai
+var flight: Vol                      ## l'aéroport, et tout ce qui vole
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
@@ -306,10 +307,11 @@ func _build_systems() -> void:
 	board = Affiche.new()
 	stalls = Marchands.new()
 	cargo = Cargo.new()
+	flight = Vol.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2360,7 +2362,7 @@ func _open_map(mark := []) -> void:
 	for x: Array in [["Événements", Affiche.spot_of("panneau_fetes"), "calendrier"], ["Piste de rollers", Affiche.spot_of("portail_rollers"), "roller"]]:
 		if x[1] != Vector2.INF:
 			p.places.append(x)
-	p.places.append_array(welcome.on_map() + cargo.on_map())
+	p.places.append_array(welcome.on_map() + cargo.on_map() + flight.on_map())
 	if midnight.shining():
 		p.places.append(midnight.mark())
 	p.mark = mark

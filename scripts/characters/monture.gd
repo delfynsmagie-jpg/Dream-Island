@@ -18,6 +18,13 @@ var pushing := false                 ## le joueur accélère
 var air := -1.0                      ## en plein saut : de 0 à 1 ; sinon -1
 var busy := false                    ## à bord, il s'est levé pour pêcher : le bateau tangue, mais ne lui dicte plus sa posture
 
+var bank := 0.0                      ## en l'air : penché dans le virage…
+var nose := 0.0                      ## … et le nez levé (voir Vol)
+var power := 1.0                     ## régime de l'hélice
+var auto := false                    ## l'appareil d'un ami : ces angles se devinent de sa route
+var _high := 0.0
+var _spins: Array = []               ## hélices et rotors : [nom, pièce]
+
 var _wheels: Array[MeshInstance3D] = []
 var _crank: MeshInstance3D
 var _boots: Array[Node3D] = []
@@ -67,6 +74,10 @@ func ride(k: String, color := 0) -> void:
 			var r := _piece(k + "_roue", mat, Vector3(0, w[0], w[1]))
 			_wheels.append(r)
 			add_child(r)
+		for p: Array in spec.get("pieces", []):
+			var r := _piece(p[0], mat, Vector3(p[1], p[2], p[3]))
+			_spins.append([p[0], r])
+			add_child(r)
 		if spec.has("pedalier"):
 			_crank = _piece(k + "_pedalier", mat, Vector3(0, spec.pedalier[0], spec.pedalier[1]))
 			add_child(_crank)
@@ -113,6 +124,7 @@ func get_off() -> void:
 		b.queue_free()
 	_boots.clear()
 	_wheels.clear()
+	_spins.clear()
 	_crank = null
 	_wake = null
 	if avatar is Avatar:
@@ -129,6 +141,20 @@ func roll(delta: float) -> void:
 	_spin += speed * delta / maxf(float(spec.get("rayon", 0.03)), 0.02)
 	for w in _wheels:
 		w.rotation.x = _spin
+	for s: Array in _spins:
+		var turn := delta * (9.0 + 26.0 * power)
+		match s[0]:
+			"helice":
+				s[1].rotation.z += turn
+			"rotor":
+				s[1].rotation.y += turn * 0.62
+			_:
+				s[1].rotation.x += turn
+	if spec.get("air", false) and auto:
+		var y := (get_parent() as Node3D).global_position.y
+		bank = lerpf(bank, clampf(turning * 0.5, -0.6, 0.6), 1.0 - exp(-delta * 4.0))
+		nose = lerpf(nose, clampf((y - _high) / maxf(delta, 0.001) * 0.07, -0.5, 0.5), 1.0 - exp(-delta * 3.0))
+		_high = y
 	var k := clampf(speed / float(spec.v), 0.0, 1.0)
 	_lean = lerpf(_lean, clampf(-turning * k * 0.17, -LEAN_MAX, LEAN_MAX), 1.0 - exp(-delta * 7.0))
 	_animate(delta, k)
@@ -151,6 +177,9 @@ func _pose(lean: float) -> void:
 		# la houle : il roule, il tangue, et il lève le nez quand il file
 		tilt = Transform3D(Basis(Vector3.BACK, lean * 1.5 + sin(_t * 1.25) * 0.034) * Basis(Vector3.RIGHT, sin(_t * 1.65 + 0.7) * 0.026 - clampf(speed / 6.5, 0.0, 1.0) * 0.055), Vector3(0, sin(_t * 1.45) * 0.022 + clampf(speed / 6.5, 0.0, 1.0) * 0.03, 0))
 		seat = Vector3(0, float(spec.h), float(spec.siege)) if not busy else Vector3(0, float(spec.h), 0.06)
+	if spec.get("air", false):
+		tilt = Transform3D(Basis(Vector3.BACK, bank + sin(_t * 1.3) * 0.012) * Basis(Vector3.RIGHT, -nose + sin(_t * 1.7 + 1.0) * 0.010), Vector3.ZERO)
+		seat = Vector3(0, float(spec.h), float(spec.siege))
 	if air >= 0.0:
 		# le nez se lève, puis tout se remet à plat avant de toucher le sol
 		tilt = tilt * Transform3D(Basis(Vector3.RIGHT, -0.42 * sin(minf(air * 1.5, 1.0) * PI) + 0.10 * sin(clampf(air * 1.5 - 0.5, 0.0, 1.0) * PI)), Vector3.ZERO)
@@ -169,7 +198,7 @@ func _animate(delta: float, k: float) -> void:
 		"velo":
 			n = "velo" if pushing or k > 0.75 else "velo_libre"
 			rate = clampf(0.45 + k * 0.75, 0.5, 1.2)
-		"bateau":
+		"bateau", "avion", "helico":
 			n = "sit"
 		"nuage":
 			n = "skate"                  # debout, comme sur une planche : c'est le nuage qui travaille

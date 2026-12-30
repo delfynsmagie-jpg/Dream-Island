@@ -173,7 +173,7 @@ func put(id: String) -> void:
 	if b == "kiosque":
 		_kiosk(r, c, yaw, y)
 	elif not pts.get("ouvert", false):
-		if b != "maison":
+		if b != "maison" and not pts.get("sansmur", false):
 			r.shapes.append(walk.add_box(c.x, c.y, hf.x, hf.y, yaw))
 		for k in pts.get("colonnes", []):
 			var q := local2(c, yaw, k[0], k[1])

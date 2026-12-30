@@ -512,6 +512,27 @@ def sfx_sifflet():
     return {"sifflet": fade(norm(echo(y, 0.16, 0.22, 3, 4200), 0.42), 0.003, 0.2)}
 
 
+
+def sfx_vol():
+    """Dans les airs : le moteur en etoile du biplan, et les pales de l'helicoptere. Deux boucles de deux secondes qui se referment juste."""
+    S = {}; d = 2.0; n = int(d * SR); x = np.arange(n) / SR; g = np.random.default_rng(12)
+    def souffle(a, b):                                     # un bruit qui boucle : on le taille dans ses frequences
+        X = np.fft.rfft(g.normal(size=n)); q = np.fft.rfftfreq(n, 1 / SR); X *= np.exp(-((np.log(np.maximum(q, 1)) - np.log((a * b) ** 0.5)) / np.log((b / a) ** 0.5)) ** 2); y = np.fft.irfft(X, n); return y / np.abs(y).max()
+    y = sum(a * np.sin(2 * np.pi * 62 * k * x + p) for k, a, p in ((1, 1.0, 0), (2, 0.72, 0.4), (3, 0.46, 1.1), (4, 0.30, 0.2), (5, 0.20, 2.0), (6, 0.14, 0.7), (8, 0.08, 1.3)))
+    y = y * (1 + 0.34 * np.sin(2 * np.pi * 31 * x) + 0.16 * np.sin(2 * np.pi * 15.5 * x + 1)) + 0.55 * souffle(180, 900) * (1 + 0.5 * np.sin(2 * np.pi * 31 * x))
+    S["moteur_avion"] = norm(y, 0.46)
+    y = np.zeros(n)
+    for k in range(24):
+        q = np.arange(int(0.12 * SR)) / SR; c = (np.sin(2 * np.pi * (58 + 46 * np.exp(-q * 55)) * q) * np.exp(-q * 30) + 0.42 * lp(np.random.default_rng(k % 4).normal(size=len(q)), 900) * np.exp(-q * 38)) * (1.0 if k % 2 == 0 else 0.82)
+        i = int(k * n / 24); idx = (i + np.arange(len(q))) % n; y[idx] += c
+    S["pales"] = norm(y + 0.10 * souffle(240, 1300) + 0.16 * np.sin(2 * np.pi * 116 * x), 0.50)
+    # traverser un anneau : trois notes de cristal qui montent, et un souffle qui passe
+    y = np.zeros(int(1.1 * SR))
+    for m, a in ((79, 0.0), (83, 0.07), (88, 0.14)): s_ = musicbox(m, 1.0, 0.8); i = int(a * SR); j = min(len(s_), len(y) - i); y[i:i + j] += s_[:j]
+    q = np.arange(int(0.42 * SR)) / SR; y[:len(q)] += bp(g.normal(size=len(q)), 700, 3800) * np.sin(np.pi * q / 0.42) ** 2 * 0.22
+    S["anneau"] = fade(norm(y, 0.55), 0.003, 0.3); return S
+
+
 if __name__ == "__main__":
     what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer"]
     if "mer" in what:
@@ -520,6 +541,8 @@ if __name__ == "__main__":
         for k, v in sfx_sifflet().items(): write(k, v, 3, True)
     if "nuages" in what:
         for k, v in sfx_nuages().items(): write(k, v, 3, v.ndim == 1)
+    if "vol" in what:
+        for k, v in sfx_vol().items(): write(k, v, 3, True)
     if "aventures" in what:
         for k, v in sfx_aventures().items(): write(k, v, 3, True)
     if "grotte" in what:

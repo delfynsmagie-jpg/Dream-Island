@@ -91,8 +91,8 @@ func _layout() -> void:
 	for t in _tiles:
 		tall = maxf(tall, t.needed(cw))
 	for k in n:
+		_tiles[k].custom_minimum_size = Vector2(cw, tall)
 		_tiles[k].size = Vector2(cw, tall)
-		_tiles[k].custom_minimum_size = _tiles[k].size
 		_tiles[k].position = Vector2(k * (cw + gap) if n > 1 else (w - cw) * 0.5, y)
 	y += tall + 22.0
 	var all := 0.0

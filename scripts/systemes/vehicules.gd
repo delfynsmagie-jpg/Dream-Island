@@ -28,7 +28,7 @@ static func sold() -> Array:
 
 
 static func owned() -> Array:
-	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id) and not Db.vehicules[id].get("mer", false))
+	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id) and not Db.vehicules[id].get("mer", false) and not Db.vehicules[id].get("air", false))
 
 
 static func color_of(id: String) -> int:
@@ -297,6 +297,8 @@ static func model(id: String, color: int) -> Node3D:
 		(root.get_child(-1) as MeshInstance3D).material_override = Modeles.masque_eau()
 	for w: Array in spec.roues:
 		add.call(id + "_roue", Vector3(0, w[0], w[1]))
+	for p: Array in spec.get("pieces", []):
+		add.call(p[0], Vector3(p[1], p[2], p[3]))
 	if spec.has("pedalier"):
 		add.call(id + "_pedalier", Vector3(0, spec.pedalier[0], spec.pedalier[1]))
 	return root

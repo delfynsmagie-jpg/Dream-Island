@@ -299,5 +299,25 @@
    24
   ],
   "desc": "Un vrai quai, sa grue et sa cabane. Chaque matin, de 8 h à 10 h, un gros bateau de marchandises vient s'y ranger et vend tout moins cher."
+ },
+ "aeroport": {
+  "nom": "Aéroport",
+  "article": "l'",
+  "chapeau": "casque d'aviateur",
+  "tenancier": "",
+  "niv": 20,
+  "prix": 12000,
+  "mat": {
+   "bois": 50,
+   "caillou": 60,
+   "minerai": 30,
+   "cristal": 3
+  },
+  "temps": 1200,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Une piste qui flotte, une tour, et le Commandant Altaïr. On y joue à trois jeux en avion, et l'on y achète de quoi survoler son île."
  }
 }

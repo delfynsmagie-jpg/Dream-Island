@@ -313,8 +313,8 @@ func _goods(b: String, n: Node3D) -> void:
 	## Les vrais articles du jour, posés sur la table.
 	var ids := []
 	if b == "garage":
-		for v: String in Db.vehicules:
-			if v not in ["bateau"] and ids.size() < 3:
+		for v: String in Vehicules.sold():
+			if ids.size() < 3:
 				ids.append("v:" + v)
 	else:
 		for s: Dictionary in Commerce.today(b):

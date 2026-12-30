@@ -7,7 +7,7 @@ const HIGH := 0.62                   ## hauteur de la planche
 const LETTER := 0.0044               ## mètres par pixel de police
 const FONT := 88
 const FAR := 52.0
-## bâtiment -> [mot, dessin, hauteur, avancée]
+## bâtiment -> [mot, dessin, hauteur, avancée, décalage de côté s'il y en a un]
 const TOUT := {
 	"boutique": ["Boutique", "boutique", 2.60, 2.90], "jardinerie": ["Jardinerie", "graine", 2.62, 3.05],
 	"port": ["Port", "ancre", 2.62, 2.80], "atelier": ["Atelier", "marteau", 2.62, 2.84],
@@ -21,6 +21,7 @@ const TOUT := {
 	"palais_jeux": ["Palais des Jeux", "jeu", 2.72, 3.23], "voisins": ["Maison des Voisins", "tete", 2.72, 3.03], "grand_port": ["Grand Port", "ancre", 2.90, 3.01],
 	"arene": ["L'Arène", "gant", 2.72, 3.13], "manoir": ["Manoir", "fantome", 2.72, 3.06], "parcours": ["Le Parcours", "sauter", 2.72, 3.13],
 	"etoffes": ["Étoffes du Ciel", "cintre", 2.46, 3.16],
+	"aeroport": ["Aéroport", "avion", 2.66, 2.88, -5.6], "quai_cargo": ["Marchandises", "cargo", 1.98, 1.98, 3.1],
 	"recre": ["Cache-cache", "jeu", 2.16, 1.96],          # le kiosque de la récré, sur la place de Belle-Étoile (voir Recre)
 }
 
@@ -48,7 +49,7 @@ func _front(t: Array) -> void:
 	var all := wide + pic + 0.12
 	var root := Node3D.new()
 	root.basis = Basis(Vector3.RIGHT, -0.16)      # un peu penchée vers le ciel : la caméra regarde d'en haut
-	root.position = Vector3(0, float(t[2]), float(t[3]))
+	root.position = Vector3(float(t[4]) if t.size() > 4 else 0.0, float(t[2]), float(t[3]))
 	add_child(root)
 	var board := MeshInstance3D.new()
 	board.mesh = _board(snappedf(all + 0.42, 0.05))

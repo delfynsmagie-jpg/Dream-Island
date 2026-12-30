@@ -44,6 +44,7 @@ func setup(who: int, name_: String, l: Dictionary) -> void:
 	avatar.apply_look(look)
 	ride = Monture.new()
 	ride.avatar = avatar
+	ride.auto = true
 	add_child(ride)
 	inter = Interactable.make("ami", Vector3.ZERO, 1.7, nom, "amis", {"ami": who}, 1)
 	inter.enabled = false

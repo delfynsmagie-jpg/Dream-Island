@@ -258,6 +258,8 @@ func _vehicles(only: String) -> void:
 					lo = minf(lo, x)
 					hi = maxf(hi, x)
 				wide = (hi - lo) * 1.10
+			elif Db.vehicules[id].get("air", false):
+				wide = maxf(bb.size.x * 0.90, bb.size.y * 1.15)
 			await _shoot("res://assets/icons/objets/veh_%s_%d.png" % [id, c], wide, bb.get_center(), Vector3(0.0, 0.42, 1.0), 176)
 
 
@@ -294,6 +296,8 @@ func _buildings(only: String) -> void:
 				var one := mi.mesh.get_aabb()
 				one.position += mi.position
 				bb = one if bb.size == Vector3.ZERO else bb.merge(one)
+		if not bridge and pts.get(b, {}).has("eau"):
+			bb = bb.intersection(AABB(Vector3(-50, -0.8, -50), Vector3(100, 60, 100)))      # les pieux plongent : on ne montre que le dessus
 		var dir := Vector3(0.42, 0.34, 1.0) if not bridge else Vector3(0.7, 0.62, 1.0)
 		var f := -dir.normalized()
 		var r := f.cross(Vector3.UP).normalized()

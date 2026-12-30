@@ -18931,6 +18931,149 @@
      0.055
     ]
    ]
+  },
+  "maquette_avion": {
+   "nom": "Maquette d'avion",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "souvenirs",
+   "taille": [
+    0.96,
+    0.82
+   ],
+   "h": 0.79,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Le premier avion du Commandant Altaïr, celui de la mare. Il en garde une odeur de nénuphar.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E6",
+     "#FFC94D"
+    ],
+    [
+     "#5B9BE0",
+     "#FFF6E6",
+     "#FF9F7A"
+    ],
+    [
+     "#6CC29A",
+     "#FFF6E6",
+     "#F7A5C4"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.24
+  },
+  "helice_bonheur": {
+   "nom": "Hélice porte-bonheur",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "souvenirs",
+   "taille": [
+    0.52,
+    0.49
+   ],
+   "h": 1.14,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Une hirondelle y a fait son nid. Boulonne l'a polie, et a gardé la paille.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E6",
+     "#FFC94D"
+    ],
+    [
+     "#5B9BE0",
+     "#FFF6E6",
+     "#E9803A"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.26
+  },
+  "globe_ciel": {
+   "nom": "Globe du ciel",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "souvenirs",
+   "taille": [
+    0.52,
+    0.43
+   ],
+   "h": 0.62,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Tous les nuages que Nuagine a connus. Le tien est tout en haut.",
+   "var": [
+    [
+     "#6FB4EE",
+     "#FFFFFF",
+     "#FFE08A"
+    ],
+    [
+     "#8F8CF0",
+     "#FFFFFF",
+     "#FFE08A"
+    ],
+    [
+     "#F2A0C0",
+     "#FFFFFF",
+     "#FFE08A"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.25
+  },
+  "chouette_or": {
+   "nom": "Chouette d'Or",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "souvenirs",
+   "taille": [
+    0.51,
+    0.51
+   ],
+   "h": 0.97,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Le trésor de l'Îlot aux Énigmes. Elle a toutes les réponses, et elle ne dit rien.",
+   "var": [
+    [
+     "#5B4A9A",
+     "#FFF6E2",
+     "#F6C64B"
+    ],
+    [
+     "#B9485B",
+     "#FFF6E2",
+     "#F6C64B"
+    ],
+    [
+     "#3E8E7E",
+     "#FFF6E2",
+     "#F6C64B"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.27
   }
  },
  "rythme": 2
