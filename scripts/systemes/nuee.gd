@@ -266,6 +266,7 @@ func _process(delta: float) -> void:
 	if _combo_t <= 0.0:
 		combo = 0
 	_safe = maxf(0.0, _safe - h)
+	main.player.floored = down > 0.0
 	if down > 0.0:
 		down -= h
 		if down <= 0.0:
@@ -732,6 +733,11 @@ func _rings_frame(h: float) -> void:
 			g.node.visible = false
 
 
+func _exit_tree() -> void:
+	if is_instance_valid(main) and is_instance_valid(main.player):
+		main.player.floored = false
+
+
 func _over() -> void:
 	## Le temps est écoulé : tout ce qui reste s'évanouit.
 	running = false
@@ -746,5 +752,6 @@ func _over() -> void:
 		b.node.visible = false
 	main.player.avatar.visible = true
 	down = 0.0
+	main.player.floored = false
 	Son.play("gong", -2.0)
 	ended.emit()

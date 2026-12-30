@@ -643,6 +643,7 @@ func _clear() -> void:
 	main.drive = Callable()
 	main.player.locked = false
 	main.player.aloft = false
+	main.player.floored = false
 	main.player.avatar.visible = true
 	main._busy = false
 

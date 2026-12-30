@@ -215,6 +215,7 @@ func _turn(delta: float) -> void:
 		if (x.kick as Vector2).length() > 0.2:
 			_shove(key, x, delta)
 	var me: Dictionary = mine()
+	main.player.floored = me.down
 	pad.keys.boum.gauge = clampf(float(me.jauge), 0.0, 1.0)
 	pad.keys.boum.on = float(me.jauge) >= 1.0 and not me.down
 	pad.keys.coup.on = not me.down
@@ -612,6 +613,7 @@ func result() -> Dictionary:
 
 func finish_scene(res: Dictionary) -> void:
 	main.player.avatar.visible = true
+	main.player.floored = false
 	if mine().down:
 		mine().down = false
 		main.player.avatar.play_loop("idle", 0.2)

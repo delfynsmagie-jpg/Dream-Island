@@ -30,6 +30,7 @@ var emote_loop := "":                ## geste en boucle (danse, réflexion) tant
 		emote_loop = v
 		emote_pace = 1.0
 var emote_pace := 1.0                ## son allure : sur scène, elle suit la musique
+var floored := false                 ## tombé assis, dans un jeu : il reste par terre jusqu'à ce que le jeu le relève
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
 
 var pace := 1.0                      ## allure : un plat léger la relève, le ventre vide la baisse
@@ -469,6 +470,9 @@ func _vertical(delta: float) -> void:
 
 func _animate(_delta: float) -> void:
 	if sitting:
+		return
+	if floored:
+		avatar.play_loop("sit_ground", 0.2)
 		return
 	if swimming:
 		if speed > 0.18 and avatar.in_action():
