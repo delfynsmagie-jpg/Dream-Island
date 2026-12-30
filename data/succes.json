@@ -730,7 +730,7 @@
  },
  "mer_ilots": {
   "nom": "Cinq points sur la carte",
-  "desc": "Poser le pied sur les cinq îlots.",
+  "desc": "Poser le pied sur cinq îlots.",
   "icone": "ile",
   "mesure": "calc:ilots",
   "n": 5,

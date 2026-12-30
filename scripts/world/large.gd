@@ -1,6 +1,6 @@
 class_name Large
 extends Node3D
-## La mer autour de l'île : ce que portent les cinq îlots, les huit bouées du tour, les bouteilles, les dauphins.
+## La mer autour de l'île : ce que portent les six îlots, les huit bouées du tour, les bouteilles, les dauphins.
 ## Les îlots eux-mêmes sont dans le relief ; ici, on pose ce qui s'y trouve. Tout vient de tools/art/mer.py (data/mer.json, mer.glb).
 
 const LUEUR := Color("#ffe9a8")

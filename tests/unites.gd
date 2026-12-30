@@ -4928,7 +4928,7 @@ func t_mer() -> void:
 	var W := await _world()
 	var w: WalkMap = W.walk
 	var P := Large.plan()
-	check("cinq îlots, huit bouées", P.ilots.size() == 5 and P.bouees.size() == 8 and Navigation.NOTES.size() == 8)
+	check("six îlots, huit bouées", P.ilots.size() == 6 and P.bouees.size() == 8 and Navigation.NOTES.size() == 8)
 	for k in P.bouees.size():
 		var b := Vector2(P.bouees[k][0], P.bouees[k][1])
 		check("bouée %d : au large, le bateau passe tout près" % (k + 1), Navigation.deep(w, b, 2.2))

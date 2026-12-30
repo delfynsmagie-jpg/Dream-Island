@@ -1,7 +1,7 @@
 class_name Navigation
 extends Systeme
 ## Le petit bateau : acheté chez Nérée, il attend au bout du ponton. On fait le tour de l'île, on pêche au large, on accoste où l'on
-## veut, et l'on découvre cinq îlots. Rien ne presse : il n'y a ni chrono obligatoire, ni naufrage.
+## veut, et l'on découvre six îlots. Rien ne presse : il n'y a ni chrono obligatoire, ni naufrage.
 
 const ID := "bateau"
 const BOUT := 0.80                   ## rayon du bateau, pour ne rien heurter
@@ -22,6 +22,7 @@ const EPAVES := {
 	"palmiers": {"coquillage_eventail": 3, "bois_flotte": 3, "coquillage_spirale": 2, "coquillage_nacre": 1},
 	"phare": {"verre_poli": 6, "bois_flotte": 2}, "tortue": {"corail": 3, "algue": 2, "coquillage_nacre": 2},
 	"epave": {"bois_flotte": 5, "coquillage_spirale": 2, "perle_mer": 1}, "macareux": {"plume_macareux": 5, "coquillage_eventail": 1},
+	"enigmes": {"verre_poli": 2, "coquillage_spirale": 3, "coquillage_nacre": 1, "bois_flotte": 1},
 }
 const PAR_ILOT := 5
 const MESSAGES := [

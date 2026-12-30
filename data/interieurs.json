@@ -1829,5 +1829,78 @@
    ]
   ],
   "actions": []
+ },
+ "enigmes": {
+  "taille": "XL",
+  "papier": 12,
+  "sol": 4,
+  "rideaux": "#6e4fb8",
+  "teintes": [
+   "#6e4fb8",
+   "#8a5a3e",
+   "#ffe08a"
+  ],
+  "fenetres": [
+   [
+    142,
+    0
+   ],
+   [
+    218,
+    0
+   ]
+  ],
+  "props": [],
+  "meubles": [
+   [
+    "bibliotheque_haute",
+    -4.35,
+    -1.75,
+    62
+   ],
+   [
+    "bibliotheque_haute",
+    4.35,
+    -1.75,
+    -62
+   ],
+   [
+    "tapis_rustique",
+    0.0,
+    0.35,
+    0
+   ],
+   [
+    "lampe_rustique",
+    -4.75,
+    0.55,
+    0
+   ],
+   [
+    "lampe_rustique",
+    4.75,
+    0.55,
+    0
+   ],
+   [
+    "globe",
+    -4.55,
+    1.75,
+    0
+   ],
+   [
+    "telescope",
+    4.45,
+    1.85,
+    30
+   ]
+  ],
+  "tenancier": [
+   0,
+   0,
+   0
+  ],
+  "clients": [],
+  "actions": []
  }
 }

@@ -61,6 +61,7 @@ var board: Affiche                   ## le panneau des événements
 var stalls: Marchands                ## la journée des marchands, et le marché
 var cargo: Cargo                     ## le bateau de marchandises, chaque matin à son quai
 var flight: Vol                      ## l'aéroport, et tout ce qui vole
+var riddles: Enigmes                 ## l'Îlot aux Énigmes et ses trois épreuves
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
@@ -308,10 +309,11 @@ func _build_systems() -> void:
 	stalls = Marchands.new()
 	cargo = Cargo.new()
 	flight = Vol.new()
+	riddles = Enigmes.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1048,7 +1050,7 @@ func _process(delta: float) -> void:
 		_title_shot()
 		_ease_title(delta)
 		return
-	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing or jobs.step != "" or band.step != "" or recess.step not in ["", "attente"] or defis.step not in ["", "attente"]
+	var quiet := box.is_open() or chantier.active or photo.active or _creator != null or finale.playing or jobs.step != "" or flight.step != "" or riddles.regatta != null or band.step != "" or recess.step not in ["", "attente"] or defis.step not in ["", "attente"]
 	if news.hold != quiet:
 		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation, du service ou de la partie
 	if not inside:
@@ -2091,7 +2093,7 @@ func _go_out(back := "") -> void:
 	_aim_voile()
 	await voile.close(0.45)
 	var b := room.lieu.get_slice(":", 0)
-	var apart := room is LieuSpecial
+	var apart := _apart(room.lieu)
 	_leave_room_now()
 	var at := batiments.threshold(b) if not apart else way_back()
 	var face := batiments.facing_of(b) if not apart else (_gate[1] as Vector2)
@@ -2104,6 +2106,11 @@ func _go_out(back := "") -> void:
 
 
 var _gate: Array = []                ## [endroit, direction] d'où l'on est parti vers un lieu à part
+
+
+static func _apart(lieu: String) -> bool:
+	## Un lieu qui n'est pas derrière la porte d'un bâtiment de l'île : on en ressort là d'où l'on est parti.
+	return LieuSpecial.is_one(lieu) or lieu == Enigmes.LIEU
 
 
 func way_back() -> Vector2:
@@ -2153,7 +2160,7 @@ func _enter_room_now(lieu: String, from := "") -> void:
 		lieu = "maison:salon"
 	var was := inside
 	wheels.step_off()
-	if LieuSpecial.is_one(lieu) and not was:
+	if _apart(lieu) and not was:
 		_gate = [player.pos2(), -player.dir]       # d'un lieu à part, on revient exactement d'où l'on est parti
 	inside = true
 	world.visible = false

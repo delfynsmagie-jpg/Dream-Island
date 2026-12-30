@@ -103,6 +103,9 @@ func _islet(id: String) -> Dictionary:
 			l.append([Style.icon("poisson"), "Un poisson contre trois plumes", true, Style.CIEL])
 		"palmiers":
 			l.append([Style.icon("arbre"), "Des noix de coco et de beaux coquillages", true, Style.MENTHE])
+		"enigmes":
+			var n := Enigmes.to_do()
+			l.append([Style.icon("coffre"), "Le coffre est ouvert. Nouvelles épreuves lundi" if Enigmes.mine().ouvert else ("Le coffre peut s'ouvrir !" if n == 0 else "Épreuves de Maître Rébus : %d sur 3" % (3 - n)), n == 0, Style.LAVANDE])
 	if int(st.get("tours_mer", 0)) > 0:
 		l.append([Style.icon("ancre"), "Tours de l'île : %d  ·  record : %s" % [int(st.tours_mer), Course.text_time(float(Navigation.store().record))], true, Style.LAVANDE])
 	if int(st.get("bouteilles", 0)) > 0:

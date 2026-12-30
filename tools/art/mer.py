@@ -369,6 +369,7 @@ def decor():
     L["tortue"].update(poses=[["tortue", 0, 0, 0, 1.0]], murs=[], tete=[0.0, -9.3])
     L["epave"].update(poses=[["epave", 0.2, -0.3, 14, 1.0]], murs=[[0.2, -0.3, 2.75, 1.02, 14], [2.4, 0.4, 0.42]], coffre=[0.6, 2.75])
     L["macareux"].update(poses=[["rochers", -2.9, -2.4, 10, 1.15], ["rochers", 3.4, 1.5, 140, 0.85]], murs=[[-2.8, -2.2, 1.0], [3.3, 1.35, 0.74]], nids=[[-0.9, 0.9], [1.3, -1.2], [0.4, 2.4], [-2.1, 1.6], [1.9, 0.6]])
+    L["enigmes"].update(poses=[["rochers", -4.9, -2.6, 40, 0.85], ["rochers", 4.6, -3.0, 210, 0.7]], murs=[[0.0, -0.7, 2.36, 2.10, 0], [-1.28, 1.72, 0.30], [2.25, 0.88, 0.30], [-1.75, 3.35, 0.36], [1.75, 3.35, 0.36], [-3.7, 0.4, 0.30], [3.75, -0.5, 0.28], [-4.85, -2.45, 0.74], [4.55, -2.85, 0.62]], maison=[0.0, -0.7, 0.0], porte=[0.0, 2.35], buis=[[-1.75, 3.35, 12], [1.75, 3.35, -12]], dalles=[[0.12, 2.75, 10], [-0.16, 3.6, 70], [0.2, 4.45, 130], [-0.1, 5.3, 200]], cerisiers=[[-3.7, 0.4, 40, 0.92], [3.75, -0.5, 190, 0.84]])
     # huit bouees tout autour de l'ile, chacune sa note
     P = [(-9.0, 53.0), (36.0, 53.0), (86.0, 22.0), (80.0, -32.0), (28.0, -56.0), (-24.0, -58.0), (-82.0, -28.0), (-86.0, 26.0)]
     J = dict(ilots=L, bouees=[[x, z] for x, z in P], large=dict(x=104.0, z=94.0)); rnd_ = lambda o: {k: rnd_(v) for k, v in o.items()} if isinstance(o, dict) else [rnd_(v) for v in o] if isinstance(o, list) else round(float(o), 2) if isinstance(o, (float, np.floating)) else o

@@ -124,7 +124,7 @@ const PAS := {
 
 	"bateau": ["Avoir ton propre bateau", "Au bout du ponton, un petit bateau attend un vrai marin. Touche-le, ou demande « Le petit bateau » à Nérée. Il faut du bois, de la fibre, du minerai et des piécettes.", "ancre", "ponton"],
 	"en_mer": ["Naviguer 200 mètres", "Au bout du ponton, touche ton bateau, puis « Prendre la mer ». Il se dirige comme quand tu marches. Pour descendre, approche-toi d'un rivage et touche « Débarquer ».", "vent", "ponton"],
-	"deux_ilots": ["Découvrir deux îlots", "Cinq îlots se cachent autour de l'île. Sur la carte, une loupe montre chacun d'eux. Va jusque-là en bateau, et débarque.", "ile", "ilot"],
+	"deux_ilots": ["Découvrir deux îlots", "Six îlots se cachent autour de l'île. Sur la carte, une loupe montre chacun d'eux. Va jusque-là en bateau, et débarque.", "ile", "ilot"],
 	"peche_large": ["Pêcher un poisson du large", "Loin du bord, arrête ton bateau et touche « Pêcher ». D'autres poissons vivent là-bas, qui ne viennent jamais près de la plage.", "canne", "ponton"],
 	"tour_ile": ["Faire le tour de l'île", "Huit bouées à cloche flottent autour de l'île. Passe tout près de chacune, dans l'ordre que tu veux : elles jouent une petite gamme.", "chrono", "ponton"],
 	"vieux_phare": ["Rallumer le vieux phare", "Il est sur un îlot, au sud-est. Pour refaire sa lampe, il faut six verres polis : la mer en laisse sur sa grève, et dans les bouteilles qui flottent.", "ampoule", "phare"],

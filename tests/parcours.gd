@@ -21,7 +21,7 @@ const GROUPS := {
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer", "sifflet"],
-	"large": ["direct", "cargo", "aeroport"],
+	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
@@ -7000,7 +7000,7 @@ func e_mer() -> void:
 	main.panel.show_tab("carnet")
 	await pause(0.4)
 	await shot("mer_carnet_vide")
-	await check("le carnet montre cinq ilots, huit poissons et trois geants a trouver", main.panel.entries("carnet").size() == 16)
+	await check("le carnet montre six ilots, huit poissons et trois geants a trouver", main.panel.entries("carnet").size() == 17)
 	main.panel.close()
 	await wait(playing, 5.0)
 	# prendre la mer
@@ -7185,7 +7185,7 @@ func e_mer() -> void:
 	main._act(birds)
 	await talk_through(["Bon appétit"], 3)
 	await check("un poisson contre trois plumes", await wait(func(): return Jeu.count("plume_macareux") >= 3, 6.0) and Jeu.count("p_sardine") == 0)
-	await check("cinq ilots sur cinq", Navigation.found() == 5)
+	await check("cinq ilots sur six", Navigation.found() == 5)
 	await wait(playing, 6.0)
 	# la carte marine et le carnet
 	main._open_map()
@@ -7570,6 +7570,138 @@ func _fly_game(g: String, rank: int) -> int:
 	await press_text("Atterrir")
 	await check("%s : de retour a l'aeroport" % g, await wait(func(): return playing() and f.step == "", 20.0) and main.player.pos2().distance_to(f.field()[0]) < 12.0)
 	return s
+
+
+func _regatta(perfect: float) -> int:
+	## Tient la barre pendant la régate ; perfect : 1 = toujours bien orienté, moins = il hésite.
+	var g := main.riddles.regatta
+	var t := 0.0
+	while is_instance_valid(g) and g._place == 0 and not g._stop and t < 240.0:
+		var k := int(g.racers[0].k)
+		if g.running and k < g.gates.size() and g.ui:
+			var to: Vector2 = g.gates[k].p
+			var d := (to - main.player.pos2()).normalized()
+			var f := Vector2(sin(g._yaw), cos(g._yaw))
+			var s := Vector2(d.dot(Vector2(-f.y, f.x)), -d.dot(f))
+			g.ui.pad.stick = s.rotated(sin(t * 0.9) * (1.0 - perfect) * 1.6) * (0.55 + 0.45 * perfect)
+		await get_tree().process_frame
+		t += minf(get_process_delta_time(), 0.05)
+	return g._place if is_instance_valid(g) else -1
+
+
+func e_enigmes() -> void:
+	## L'Îlot aux Énigmes : y aller en bateau, entrer, gagner les trois épreuves, ouvrir le coffre, ressortir devant la maison.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(14) + 5)
+	Navigation.store()
+	Vehicules.store().a[Navigation.ID] = 1
+	main.sea._moor()
+	var E := main.riddles
+	await check("la maison est la, sur son ilot", is_instance_valid(E._house) and E._door != null and main.walk.connected(E._door.stand, Large.center("enigmes") + Vector2(0, 5.0)))
+	await _float_at(Vector2(22.0, 66.0), Vector2(-1, 0))
+	main.player.mount(Navigation.ID, 1)
+	await check("on accoste a l'ilot", await _go_ashore("enigmes"))
+	await wait(func(): return not main.news.busy(), 12.0)
+	await wait(playing, 8.0)
+	await view(Large.center("enigmes") + Vector2(0.6, 6.0), 0.12, 9.5, 0.34)
+	await shot("enigmes_ilot")
+	await reach(E._door)
+	await check("la porte propose d'entrer", await wait(func(): return main.current == E._door or main.current != null and main.current.kind == "insecte", 5.0))
+	main._act(E._door)               # un papillon posé juste là passerait devant
+	await check("on entre chez Maitre Rebus", await wait(func(): return main.inside and playing() and main.room.lieu == "enigmes", 20.0))
+	await pause(0.8)
+	await shot("enigmes_piece")
+	main._act(_host_i("rebus"))
+	await check("il se presente", await wait(func(): return main.box.is_open(), 6.0))
+	await shot("enigmes_rebus")
+	await talk_through(["Plus tard"], 8)
+	await check("les trois epreuves restent a faire", await wait(playing, 8.0) and Enigmes.to_do() == 3)
+	# la question : on se trompe d'abord, puis on répond juste
+	var ask := _in_room("enigme_question")
+	main._act(ask)
+	await wait(func(): return main.box.is_open(), 6.0)
+	var q := _riddle()
+	await pause(0.6)
+	await shot("enigmes_question")
+	await talk_through([q[2], "Une autre question !"], 2)
+	var first: String = q[0]
+	await check("une mauvaise reponse : une autre question", not Enigmes.done("question") and await wait(func(): return main.box.is_open() and _riddle()[0] not in ["", first], 6.0))
+	q = _riddle()
+	await talk_through([q[1]], 6)
+	await check("la bonne reponse allume une lampe", await wait(func(): return Enigmes.done("question") and playing(), 10.0))
+	# l'image
+	main._act(_in_room("enigme_symbole"))
+	await check("l'image s'ouvre", await wait(func(): return main.panel is SymbolePanel, 8.0))
+	await pause(0.7)
+	await shot("enigmes_image")
+	var p: SymbolePanel = main.panel
+	await tap(p._pic.get_global_transform() * Vector2(p.at.x + (260.0 if p.at.x < 430.0 else -260.0), p.at.y))
+	await check("a cote : ce n'est pas lui", not p.won and p._wrong == 1)
+	p._t = 21.0
+	await pause(0.3)
+	await check("au bout d'un moment, un indice", p._hint.visible)
+	p._hint.pressed.emit()
+	await pause(0.5)
+	await shot("enigmes_indice")
+	await tap(p._pic.get_global_transform() * p.at)
+	await check("trouve !", p.won)
+	await pause(0.5)
+	await shot("enigmes_trouve")
+	await check("la deuxieme lampe s'allume", await wait(func(): return Enigmes.done("symbole") and main.box.is_open(), 10.0))
+	await talk_through([], 3)
+	# la régate : une fois en traînant, une fois pour de bon
+	await wait(playing, 10.0)
+	E.race()
+	await check("la regate se prepare", await wait(func(): return E.regatta != null and E.regatta.ui != null, 12.0))
+	await wait(func(): return E.regatta.running, 15.0)
+	await shot("enigmes_depart")
+	E.regatta.ui.quit.emit()
+	await check("on peut abandonner", await wait(func(): return main.panel is Question, 5.0))
+	await press_text("Abandonner")
+	await check("et l'on se retrouve devant la porte", await wait(func(): return E.regatta == null and playing() and not main.inside, 20.0) and main.player.pos2().distance_to(E._door.stand) < 2.5)
+	E.race()
+	await wait(func(): return E.regatta != null and E.regatta.running, 25.0)
+	get_tree().create_timer(9.0).timeout.connect(func() -> void: shot("enigmes_course"))
+	var n := await _regatta(1.0)
+	await check("bien mene, on arrive premier (%d, en %.0f s)" % [n, E.regatta.time if is_instance_valid(E.regatta) else -1.0], n == 1)
+	await shot("enigmes_arrivee")
+	await check("la troisieme lampe s'allume", await wait(func(): return Enigmes.done("course") and main.inside and main.box.is_open(), 40.0))
+	await talk_through([], 3)
+	await wait(playing, 10.0)
+	# le trésor
+	await check("les trois lampes brillent", Enigmes.ready_to_open())
+	var purse := int(Jeu.state.songes)
+	main._act(_in_room("enigme_coffre"))
+	await pause(3.4)
+	await shot("enigmes_coffre")
+	await check("le gros tresor (%d piecettes de plus)" % (int(Jeu.state.songes) - purse), await wait(func(): return playing(), 15.0) and int(Jeu.state.songes) == purse + 5000 and Jeu.in_stock("chouette_or") == 1 and Jeu.in_stock("or") >= 8)
+	await wait(func(): return main.news.busy(), 6.0)
+	await pause(0.5)
+	await shot("enigmes_tresor")
+	await wait(func(): return not main.news.busy(), 20.0)
+	main._act(_in_room("enigme_coffre"))
+	await check("il est vide jusqu'a lundi", await wait(func(): return main.box.is_open(), 5.0) and Enigmes.to_do() == 0)
+	await talk_through([], 4)
+	await wait(playing, 6.0)
+	main._go_out()
+	await check("on ressort devant la petite maison", await wait(func(): return not main.inside and playing(), 15.0) and main.player.pos2().distance_to(E._door.stand) < 2.5)
+	Enigmes.mine().semaine = Enigmes.week() - 1
+	await check("une semaine plus tard : trois nouvelles epreuves, un plus petit tresor", Enigmes.to_do() == 3 and int(Enigmes.treasure().piecettes) == 1200)
+
+
+func _in_room(kind: String) -> Interactable:
+	for x: Interactable in main.room.inter.all():
+		if x.kind == kind:
+			return x
+	return null
+
+
+func _riddle() -> Array:
+	for q: Array in Enigmes.QUESTIONS:
+		if String(q[0]) in main.box._text.text:
+			return q
+	return ["", "", "", ""]
 
 
 func e_aeroport() -> void:
