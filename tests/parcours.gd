@@ -428,6 +428,8 @@ func e_titre() -> void:
 	await pause(1.4)
 	await shot("titre")
 	await check("ecran titre affiche", main.mode == Main.Mode.TITRE)
+	var doors := main.panel.get_children().filter(func(n: Node) -> bool: return n is Bouton and n.icon in [Style.icon("reglages"), Style.icon("globe_net")])
+	await check("un seul bouton mene aux reglages (%d)" % doors.size(), doors.size() == 1)
 
 
 func e_version() -> void:

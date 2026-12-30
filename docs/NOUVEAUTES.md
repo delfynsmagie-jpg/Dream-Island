@@ -2,6 +2,11 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.22.1
+
+- **Un seul bouton de réglages sur l'accueil.** Le globe ouvrait la même fenêtre : il n'y est plus. La langue se choisit toujours dans les réglages, tout en haut.
+- Tu peux jouer avec quelqu'un qui a encore la 0.22.
+
 ## 0.22
 
 La plus grosse mise à jour depuis le début. **Pour jouer à plusieurs, tout le monde doit avoir cette version.**
@@ -35,7 +40,7 @@ La plus grosse mise à jour depuis le début. **Pour jouer à plusieurs, tout le
 
 **Réglages et téléphone**
 
-- **Trois langues** : français, anglais et espagnol. Réglages, puis « Langue », ou le petit globe de l'accueil. Tout change d'un coup, la partie reste la même, et deux joueurs peuvent avoir chacun la leur.
+- **Trois langues** : français, anglais et espagnol. Réglages, puis « Langue ». Tout change d'un coup, la partie reste la même, et deux joueurs peuvent avoir chacun la leur.
 - **Trois qualités** : Économique, Normal et Ultra. Le jeu conseille celle qui va à ton téléphone.
 - Les cartes montrent en direct l'heure, le temps et la saison.
 - **Famille** : un adulte peut fermer les achats, demander son code à chaque fois et fixer un plafond.

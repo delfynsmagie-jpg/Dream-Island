@@ -674,7 +674,6 @@ func _show_title() -> void:
 	t.resume.connect(_resume)
 	t.start_new.connect(_create)
 	t.settings.connect(_open_settings)
-	t.tongue.connect(func() -> void: _open_settings(7))
 	t.local.connect(_open_friends)
 	t.showcase.connect(_visit_showcase)
 	layer.add_child(t)
