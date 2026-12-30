@@ -7389,6 +7389,10 @@ func e_parcours() -> void:
 			if is_instance_valid(g) and g.ground >= 0 and g.ground != last and g.ground % 4 == 1:
 				last = g.ground
 				await shot("parcours_%d_%02d" % [k, last])
+		if is_instance_valid(g):
+			await pause(0.6)
+			await check("arrive, on reste debout sur le dernier bloc", main.player.global_position.y > Interieur.ORIGIN.y + float(g.lieu.sol.blocs[g.lieu.trace.fin].p.y) - 0.1)
+			await shot("parcours_arrivee_%d" % k)
 		await check("le robot arrive au bout du parcours %d (%.0f s, %d chutes)" % [k, g.t if is_instance_valid(g) else -1.0, g.falls if is_instance_valid(g) else -1], not is_instance_valid(g) or g.finished)
 		await wait(func(): return main.panel is ConcertPanel, 8.0)
 		await pause(1.6)

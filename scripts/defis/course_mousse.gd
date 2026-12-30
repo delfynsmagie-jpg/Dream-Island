@@ -118,6 +118,7 @@ func _turn(delta: float) -> void:
 
 
 func _step(h: float) -> void:
+	pl.aloft = true                      # c'est le jeu qui tient sa hauteur, même une fois arrivé : sinon, il traverserait le dernier bloc
 	lieu.move(h)
 	_safe = maxf(0.0, _safe - h)
 	_want = maxf(0.0, _want - h)
@@ -315,6 +316,7 @@ func camera(delta: float) -> Array:
 	if _eye == Vector3.INF:
 		_eye = q + VUE
 	_eye = _eye.lerp(q + VUE, 1.0 - exp(-delta * 6.5))
+	lieu.clear_view(p.z - o.z, delta)
 	return [_eye, _eye + Vector3(0, -3.95, -7.4), 50.0]
 
 
@@ -325,9 +327,18 @@ func result() -> Dictionary:
 
 
 func _paint() -> void:
-	var c := _plate(470.0)
-	_count(Vector2(c.x - 205.0, c.y), "chrono", clock_text(t), Style.LAVANDE)
-	_count(Vector2(c.x + 62.0, c.y), "drapeau", "%d / %d" % [last, (lieu.trace.etapes as Array).size()], Style.CORAIL)
+	## Le temps et les étapes se rangent dans le coin, à côté de la croix : le milieu de l'écran reste libre pour voir où l'on saute.
+	var m := Style.safe_margins(self)
+	var r := Rect2(m.x + 100.0, m.y + 8.0, 384.0, 70.0)
+	draw_style_box(Style.box(Color(Style.CREME, 0.94), 32, 0, 6), r)
+	_count(Vector2(r.position.x + 18.0, m.y + 43.0), "chrono", clock_text(t), Style.LAVANDE)
+	_count(Vector2(r.position.x + 232.0, m.y + 43.0), "drapeau", "%d / %d" % [last, (lieu.trace.etapes as Array).size()], Style.CORAIL)
+	if running and _word_t > 0.0:
+		_text(Style.F_TITRE, _word, Vector2(r.get_center().x, r.end.y + 40.0), 32, Color(_word_col, clampf(_word_t * 3.0, 0.0, 1.0)))
+
+
+func big_word() -> bool:
+	return not running                   # le décompte s'écrit en grand ; pendant la course, les mots vont dans le coin
 
 
 func tune() -> String:

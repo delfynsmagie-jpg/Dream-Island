@@ -31,6 +31,7 @@ var shown := {}                      ## bloc -> son image
 
 var _course: Node3D
 var _objets: Array = []              ## [fiche, image(s)]
+var _hauts: Array = []               ## [image, sa place, de combien il s'écarte, à quelle distance derrière nous, où il en est] : voir « clear_view »
 var _drapeaux := {}                  ## bloc d'étape -> toile
 var _cloche: Node3D
 var _sonne := 0.0
@@ -191,23 +192,24 @@ static func shape(h: Vector3, col: Color, r := 0.13) -> ArrayMesh:
 
 
 func _fosse() -> void:
-	## Des centaines de cubes de mousse, tout au fond.
+	## Des cubes de mousse, tout au fond et sur les côtés, presque de la couleur du sol : seuls les blocs où l'on saute se remarquent.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71
-	var many: int = [220, 380, 560][clampi(int(Settings.get_v("quality")), 0, 2)]
+	var many: int = [120, 200, 280][clampi(int(Settings.get_v("quality")), 0, 2)]
 	for c in 4:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = shape(Vector3(0.36, 0.36, 0.36), Color(COULS[[0, 1, 2, 3][c]]).lerp(Color("#cfc4ee"), 0.34), 0.10)
+		mm.mesh = shape(Vector3(0.36, 0.36, 0.36), Color(COULS[[0, 1, 2, 3][c]]).lerp(Color("#b4a9e4"), 0.74), 0.10)
 		mm.instance_count = many / 4
 		for k in mm.instance_count:
-			var p := Vector3((rng.randf() + rng.randf() - 1.0) * 9.0, FOND - 0.34 + rng.randf_range(-0.12, 0.16), rng.randf_range(-92.0, -3.6))
+			var side := lerpf(4.4, 10.5, rng.randf()) * (1.0 if k % 2 == 0 else -1.0)
+			var p := Vector3(side, FOND - 0.40 + rng.randf_range(-0.12, 0.10), rng.randf_range(-92.0, -3.6))
 			mm.set_instance_transform(k, Transform3D(Basis.from_euler(Vector3(rng.randf() * 0.7, rng.randf() * TAU, rng.randf() * 0.7)).scaled(Vector3.ONE * rng.randf_range(1.0, 1.75)), p))
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = neon()
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.custom_aabb = AABB(Vector3(-10, FOND - 1.5, -94), Vector3(20, 3, 92))
+		mi.custom_aabb = AABB(Vector3(-12, FOND - 1.5, -94), Vector3(24, 3, 92))
 		add_child(mi)
 	var pit := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -236,6 +238,7 @@ func draw_level(k: int) -> void:
 	add_child(_course)
 	shown.clear()
 	_objets.clear()
+	_hauts.clear()
 	_drapeaux.clear()
 	for n in sol.blocs.size():
 		var b := sol.blocs[n]
@@ -246,9 +249,26 @@ func draw_level(k: int) -> void:
 		_objets.append([o, _draw_thing(o)])
 	var f: Dictionary = sol.blocs[trace.fin]
 	_cloche = _piece("cloche_or", f.p + Vector3(0, 0, -1.1), 0.0, {"teinte_a": Color("#f0705e")})
-	_piece("arche", Vector3(f.p.x, f.p.y, f.p.z + f.h.z - 0.5), 0.0, {"teinte_a": Color("#ffc94d")})
-	_piece("arche", Vector3(0, 0, DEPART + 0.45), 0.0, {"teinte_a": Color("#f0705e")})
+	_tall(_piece("arche", Vector3(f.p.x, f.p.y, f.p.z + f.h.z - 0.5), 0.0, {"teinte_a": Color("#ffc94d")}), -5.0, 0.7)
+	_tall(_piece("arche", Vector3(0, 0, DEPART + 0.45), 0.0, {"teinte_a": Color("#f0705e")}), -5.0, 0.7)
 	move(0.0)
+
+
+func _tall(n: Node3D, away: float, behind: float) -> void:
+	_hauts.append([n, n.position, away, behind, 0.0])
+
+
+func clear_view(z: float, delta: float) -> void:
+	## Rien entre la caméra et nous : ce que l'on vient de dépasser (arche, boule et son nuage, drapeau, souffleur) s'écarte tout de suite,
+	## vers le haut ou dans la mousse, et revient si l'on retombe avant.
+	for h: Array in _hauts:
+		var n: Node3D = h[0]
+		var k := move_toward(float(h[4]), 1.0 if (h[1] as Vector3).z > z + float(h[3]) else 0.0, delta * 4.5)
+		if k == float(h[4]):
+			continue
+		h[4] = k
+		n.position.y = (h[1] as Vector3).y + float(h[2]) * k * k
+		n.visible = k < 1.0
 
 
 func _piece(n: String, at: Vector3, yaw := 0.0, tints := {}) -> MeshInstance3D:
@@ -344,9 +364,13 @@ func _arrows(root: Node3D, b: Dictionary) -> void:
 
 
 func _flag(b: Dictionary) -> Node3D:
-	var at: Vector3 = b.p + Vector3(b.h.x - 0.45, 0, 0)
-	_piece("fanion_etape", at)
-	var f := _piece("fanion_toile", at + Vector3(0, 0.35, 0), 0.0, {"teinte_a": Color("#b9b3d6")})
+	var root := Node3D.new()
+	_course.add_child(root)
+	root.position = b.p + Vector3(b.h.x - 0.45, 0, 0)
+	_piece("fanion_etape", Vector3.ZERO).reparent(root, false)
+	var f := _piece("fanion_toile", Vector3(0, 0.35, 0), 0.0, {"teinte_a": Color("#b9b3d6")})
+	f.reparent(root, false)
+	_tall(root, -3.0, 1.9)
 	return f
 
 
@@ -356,13 +380,13 @@ func raise_flag(k: int) -> void:
 	var f: MeshInstance3D = _drapeaux[k]
 	f.material_override = neon({"teinte_a": Color("#f0705e")})
 	var tw := create_tween()
-	tw.tween_property(f, "position:y", sol.blocs[k].p.y + 1.32, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(f, "position:y", 1.32, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func lower_flags() -> void:
 	for k: int in _drapeaux:
 		_drapeaux[k].material_override = neon({"teinte_a": Color("#b9b3d6")})
-		_drapeaux[k].position.y = sol.blocs[k].p.y + 0.35
+		_drapeaux[k].position.y = 0.35
 
 
 func _draw_thing(o: Dictionary) -> Node3D:
@@ -376,15 +400,21 @@ func _draw_thing(o: Dictionary) -> Node3D:
 				a.reparent(root, false)
 			return root
 		"pendule":
-			# il pend d'un gros nuage de mousse : un portique passerait devant la caméra
-			for c: Array in [[Vector3(0, 0.30, 0), 0.62], [Vector3(-0.55, 0.22, 0.05), 0.44], [Vector3(0.56, 0.20, -0.04), 0.46]]:
+			# il pend d'un petit nuage de mousse. Dès qu'on l'a dépassé, tout remonte : rien ne passe devant la caméra
+			var root := Node3D.new()
+			_course.add_child(root)
+			root.position = o.p
+			for c: Array in [[Vector3(0, 0.26, 0), 0.44], [Vector3(-0.40, 0.18, 0.05), 0.31], [Vector3(0.41, 0.17, -0.04), 0.33]]:
 				var puff := MeshInstance3D.new()
 				puff.mesh = shape(Vector3(c[1], float(c[1]) * 0.72, c[1]), Color("#ffffff"), 0.34)
 				puff.material_override = neon()
-				puff.position = o.p + c[0]
+				puff.position = c[0]
 				puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				_course.add_child(puff)
-			return _piece("pendule", o.p, 0.0, {"teinte_a": Color("#f0705e")})
+				root.add_child(puff)
+			var rope := _piece("pendule", Vector3.ZERO, 0.0, {"teinte_a": Color("#f0705e")})
+			rope.reparent(root, false)
+			_tall(root, 7.0, 0.95)
+			return rope
 		"boule":
 			return _piece("boule_mousse", o.p, 0.0, {"teinte_a": Color("#5aaeea")})
 		"vent":
@@ -400,6 +430,7 @@ func _draw_thing(o: Dictionary) -> Node3D:
 				_course.add_child(s)
 				s.set_meta("vent", k)
 				f.set_meta("trait%d" % k, s)
+			_tall(f, -6.0, 2.4)
 			return f
 	return Node3D.new()
 
@@ -478,3 +509,4 @@ func ring() -> void:
 func _process(delta: float) -> void:
 	if not sol.course:
 		move(minf(delta, 0.05))
+		clear_view(99.0, delta)

@@ -144,20 +144,20 @@ func _make_ui() -> void:
 	_label.add_theme_constant_override("outline_size", 18)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_label)
-	var b := Bouton.pill("Abandonner", Style.SABLE, "fermer", 22)
-	b.ink = Style.NUIT
-	b.name = "Stop"
-	b.pressed.connect(func() -> void:
+	_ui.add_child(Bouton.cross(func() -> void:
 		if friends:
 			main.games.gave_up()
-		stop("Une autre fois !"))
-	_ui.add_child(b)
+		stop("Une autre fois !")))
+	main.hud.set_bare(true)
 
 
 func stop(text: String) -> void:
 	if running and wheels:
 		main.wheels.step_off()
+	if running:
+		main.hud.set_bare(false)
 	running = false
+	main.hud.quiet = false
 	_clear_rings()
 	if _ui:
 		_ui.queue_free()
@@ -202,10 +202,9 @@ func tick(delta: float) -> void:
 		time += delta if friends else minf(delta, 0.05)
 		_label.text = "%s   %d/%d" % [text_time(time), next, _rings.size()]
 	_label.reset_size()
-	_label.position = Vector2((s.x - _label.size.x) * 0.5, 84)
-	var stop_b: Bouton = _ui.get_node("Stop")
-	stop_b.size = stop_b.custom_minimum_size
-	stop_b.position = Vector2((s.x - stop_b.size.x) * 0.5, s.y - stop_b.size.y - 20)
+	var m := Style.safe_margins(_ui)
+	_label.position = Vector2((s.x - _label.size.x) * 0.5, m.y + 6.0)
+	(_ui.get_node("Quitter") as Bouton).position = Vector2(m.x + 8.0, m.y + 4.0)
 	for r in _rings:
 		r.scale = Vector3.ONE * (1.0 + 0.05 * sin(time * 6.0))
 	if main.player.pos2().distance_to(_way[next]) < REACH:

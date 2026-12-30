@@ -41,8 +41,7 @@ func setup(r: Parties, d: Dictionary) -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme = Style.theme()
-	_close = Bouton.disc("fermer", 62)
-	_close.pressed.connect(func() -> void: recess.ask_quit())
+	_close = Bouton.cross(func() -> void: recess.ask_quit(), 70.0)
 	add_child(_close)
 	_prepare(d)
 

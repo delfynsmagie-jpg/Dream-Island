@@ -41,8 +41,7 @@ func _ready() -> void:
 	_face.mouse_filter = MOUSE_FILTER_IGNORE
 	_face.draw.connect(_draw_face)
 	add_child(_face)
-	_close = Bouton.disc("fermer", 72)
-	_close.pressed.connect(func() -> void: quit.emit())
+	_close = Bouton.cross(func() -> void: quit.emit())
 	add_child(_close)
 	_go = Bouton.pill("Commencer", Style.MENTHE, "note", 30)
 	_go.name = "Commencer"

@@ -75,6 +75,8 @@ func rel() -> Vector2:
 func _process(delta: float) -> void:
 	super(delta)
 	_close.visible = running
+	var m := Style.safe_margins(self)
+	_close.position = Vector2(m.x + 8.0, m.y + 4.0)      # en haut à gauche, comme dans toutes les courses
 
 
 func _draw() -> void:
@@ -82,8 +84,12 @@ func _draw() -> void:
 		return
 	_bubbles()
 	_paint()
-	if _word_t > 0.0:
+	if _word_t > 0.0 and big_word():
 		_text(Style.F_TITRE, _word, Vector2(size.x * 0.5, Style.safe_margins(self).y + word_y), 44, Color(_word_col, clampf(_word_t * 3.0, 0.0, 1.0)))
+
+
+func big_word() -> bool:
+	return true
 
 
 func tune() -> String:

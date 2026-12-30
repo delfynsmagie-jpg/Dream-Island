@@ -42,9 +42,7 @@ func _ready() -> void:
 	_home.name = "Rentrer"
 	_home.pressed.connect(func() -> void: quit.emit())
 	add_child(_home)
-	_close = Bouton.disc("fermer", 72)
-	_close.name = "Quitter"
-	_close.pressed.connect(func() -> void: quit.emit())
+	_close = Bouton.cross(func() -> void: quit.emit())
 	_close.visible = false
 	add_child(_close)
 

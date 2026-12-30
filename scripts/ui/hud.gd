@@ -531,7 +531,30 @@ func release_all() -> void:
 	_joy.queue_redraw()
 
 
+var quiet := false:                  ## une partie est en cours : les petits mots attendent la fin
+	set(v):
+		if quiet == v:
+			return
+		quiet = v
+		if quiet:
+			for c in _toasts.get_children():
+				c.queue_free()
+			clear_hint()
+			return
+		var l := _later.duplicate()
+		_later.clear()
+		for t: Array in l:
+			toast(t[0], t[1], t[2])
+var _later := []                     ## petits mots à dire après la partie
+
+
 func toast(text: String, ic: Texture2D = null, col := Style.NUIT) -> void:
+	if quiet:
+		if not _later.any(func(t: Array) -> bool: return t[0] == text):
+			_later.append([text, ic, col])
+		if _later.size() > 3:
+			_later.pop_front()
+		return
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.95), 24, 10, 8))
 	p.mouse_filter = MOUSE_FILTER_IGNORE

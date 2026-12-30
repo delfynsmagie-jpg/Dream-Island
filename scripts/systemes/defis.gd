@@ -668,7 +668,7 @@ func _gone(id: int) -> void:
 			else:
 				_home()
 		else:
-			main.hud.toast("%s est parti" % n, Style.icon("amis"))
+			game.say("%s est parti" % n, 2.0, Color("#ffe08a"))
 
 
 func drop(id: int) -> void:

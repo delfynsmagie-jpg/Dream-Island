@@ -51,6 +51,14 @@ static func disc(ic: String, d := 92.0, col := Style.CREME, ink_ := Style.NUIT) 
 	return b
 
 
+static func cross(on_press: Callable, d := 78.0) -> Bouton:
+	## La croix de tous les jeux : rouge, toujours en haut à gauche. Elle arrête la partie, après une question.
+	var b := disc("fermer", d, Style.CORAIL, Color.WHITE)
+	b.name = "Quitter"
+	b.pressed.connect(on_press)
+	return b
+
+
 static var _last := [0, Vector2.INF, 0, 0]      ## dernier bouton lâché : instant, endroit, lequel, à quelle image
 
 func _fit() -> Vector2:
