@@ -239,6 +239,9 @@ func say(s: String) -> String:
 	_lock.lock()
 	if not _done.has(s):
 		var r := _find(s, 0)
+		# l'espace devant « : », « ! » et « ? » n'existe qu'en français
+		if r[0] != s and s.contains(" "):
+			r = [String(r[0]).replace(" : ", ": ").replace(" !", "!").replace(" ?", "?").replace(" ;", ";"), r[1]]
 		if _done.size() > RETENUES:
 			_done.clear()
 		_done[s] = r[0]
