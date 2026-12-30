@@ -19,7 +19,7 @@ Ce que demandait le cahier des charges du 29 décembre : un jeu contrôlé de bo
 | Mauvais conseil | « Réglages, Image » : cette page s'appelle « Graphismes » | Le bon nom |
 | Geste interrompu | La petite scène d'arrivée d'un visiteur coupait ce qu'on faisait | Elle attend que les mains soient libres |
 
-Trouvés dans les nouveautés, avant que quiconque y joue : la caméra traversait la Galerie et l'aéroport ; la fumée de l'îlot provoquait une erreur une fois la maison partie ; un boxeur qui quittait la partie en plein coup provoquait une erreur ; des carrés noirs entouraient les compagnons lumineux dans leur portrait ; un nombre disparaissait d'une phrase en anglais.
+Trouvés dans les nouveautés, avant que quiconque y joue : la caméra traversait la Galerie et l'aéroport ; la fumée de l'îlot provoquait une erreur une fois la maison partie ; un boxeur qui quittait la partie en plein coup provoquait une erreur ; des carrés noirs entouraient les compagnons lumineux dans leur portrait ; un nombre disparaissait d'une phrase en anglais ; changer de langue en pleine partie vidait les panneaux des magasins ; un jour de marché, à midi passé, une boutique ouverte pouvait être vide, son marchand encore en chemin.
 
 ## Fonctionnalités ajoutées
 
@@ -62,7 +62,7 @@ Aucune fonctionnalité n'a été retirée, sauf deux changements demandés : la 
 | Achats, avec un faux magasin et le vrai code du serveur | 90 vérifications, 0 échec |
 | Boutons touchés deux fois très vite, dans toutes les fenêtres | 320 boutons |
 | Parties commencées avec la 0.21 | 3 parties reprises, rien de perdu |
-| Textes, en trois langues et trois tailles | 45 517 textes, 0 qui dépasse |
+| Textes, en trois langues et trois tailles | 45 513 textes, 0 qui dépasse |
 | Son de la version iPhone, dans un navigateur | Le son sort |
 
 ## Ce qui n'a pas pu être essayé

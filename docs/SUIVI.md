@@ -293,7 +293,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 | Joueur au hasard (`tests/singe.gd`) | Touche à tout, ouvre, ferme, ramasse, voyage, change de jour ; on cherche les erreurs, les blocages, les boutons sans effet, les personnages qui flottent et les parties abîmées | Plus de 49 000 gestes sur 39 parties, dont trois dans la grande ville et deux lâchées dans la grotte, 0 erreur après corrections |
 | De deux à cinq joueurs au hasard sur la même île (`tests/duo.gd`, scène `hasard`) | Chacun touche à tout de son côté, puis toutes les îles sont comparées élément par élément, quatre fois par partie | Neuf parties, dont une à cinq : 2 100 éléments identiques à chaque fois |
 | Tour de l'île et des pièces en images (`tools/dev/tour.tscn`) | Photos sous des angles tirés au hasard : promenade, construction, 29 pièces, dialogues, trouvailles, longue-vue, regardées une à une | 330 images le 23 décembre, six défauts trouvés et corrigés |
-| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 15 150 textes en français, 0 problème le 30 décembre. En anglais (15 223) et en espagnol (15 144), trois tuiles trop pleines, raccourcies depuis |
+| Tous les textes de toutes les fenêtres (`tests/textes.gd`) | Rien de coupé, rien qui dépasse, aux trois tailles de texte, sur téléphone et sur tablette | 15 150 textes en français, 15 231 en anglais, 15 132 en espagnol : 0 problème le 30 décembre |
 | Le jeu entier en anglais et en espagnol (`tests/parcours.gd`, `langue=en`, `langue=es`) | Dix groupes d'étapes joués dans chaque langue : aucune phrase ne reste en français, et les phrases composées pendant le jeu (1 570) sont relues | Réussi le 30 décembre |
 | Fermer le jeu dans une autre langue (`tests/fermeture.tscn`) | Le programme se ferme sans erreur | Réussi le 30 décembre, à chaque version depuis |
 | Toute la chaîne d'achat, avec un faux magasin (`tests/caisse.tscn`, `serveur/essai/galerie.mjs`, étape `galerie` du parcours) | Prix, code d'un adulte, plafond, achat, reçu signé ou falsifié, deuxième envoi du même achat, coupure, remboursement, achats retrouvés | Réussi le 30 décembre. **Aucun vrai paiement n'a jamais été essayé** : il faut le compte Google Play |
@@ -325,6 +325,8 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | « De Aubin », « le potager de Alix », « Boutique : c'est fermée », « Brume est rentré » | Corrigé dans la 0.22 : `Style.fill`, `Db.ELLES` |
 | Le conseil de fluidité parlait d'une page « Image », qui s'appelle « Graphismes » | Corrigé dans la 0.22 |
 | La caméra traversait la Galerie et l'aéroport ; carrés noirs autour des compagnons lumineux dans leur portrait ; joueur invisible au coup de gong de l'arène ; fermeture en erreur dans une autre langue | Trouvés et corrigés avant la sortie de la 0.22 (essais `t_camera_toits`, `tests/fermeture.tscn`) |
+| Changer de langue en pleine partie vidait les panneaux des magasins | Trouvé par le joueur au hasard sur un téléphone virtuel, corrigé avant la sortie de la 0.22 : `Enseigne._again` (essai `t_langues`) |
+| Un jour de marché, à midi passé, une boutique ouverte pouvait être vide : son marchand était encore en chemin | Corrigé avant la sortie de la 0.22 : `Marchands.hurry` (étape `marchands`) |
 | En ville, casser un rocher du parc provoquait une erreur et rien ne tombait (vu par le joueur au hasard, graine 71) | Corrigé en 0.21 : `Pickups._loot()` |
 | Courrier, histoires, mairie, musée : « Jour 20913 » au lieu de la date | Corrigé en 0.21 : `Saison.when` et `Saison.brief` |
 | La canne à pêche pointait derrière la tête, la hache et la pioche frappaient en l'air (présent depuis le début, vu sur les photos du bateau) | Corrigé dans la 0.21 : `scripts/characters/poignet.gd`, essai `t_poignet` |
@@ -476,5 +478,5 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 ## Prochaines étapes
 
 
-1. Par le propriétaire : essai sur de vrais téléphones, dont la grande ville à deux, sur le même Wi-Fi puis par internet ; choix définitif du nom ; compte Google Play (`docs/PUBLICATION.md`).
-2. Selon ces essais : réglages de fluidité, puis langues, iPhone ou nouveautés.
+1. Par le propriétaire : essai sur de vrais téléphones, dont la grande ville à deux, sur le même Wi-Fi puis par internet ; compte Google Play (`docs/PUBLICATION.md`).
+2. Selon ces essais : réglages de fluidité, puis d'autres langues ou des nouveautés (les maisons encore vides de Belle-Étoile).

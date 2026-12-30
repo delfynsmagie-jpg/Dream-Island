@@ -9,7 +9,7 @@ GROUPE=${1:-histoire}
 OUT=captures-emulateur
 VRAI=com.delfynsmagie.ile.prototype
 ESSAI=com.delfynsmagie.ile.essai
-FAUTES="linking failed|SHADER ERROR|shader failed to compile|SCRIPT ERROR|FATAL EXCEPTION|Fatal signal"
+FAUTES="linking failed|SHADER ERROR|shader failed to compile|SCRIPT ERROR|E godot *: (USER )?ERROR:|FATAL EXCEPTION|Fatal signal"
 RATES=0
 mkdir -p $OUT
 note() { echo "$1" | tee -a $OUT/appareil.txt; }

@@ -5454,6 +5454,19 @@ func t_langues() -> void:
 	Langue.names.clear()
 	Langue.choose("fr")
 	check("retour au francais", Langue.current == null and Langue.t("Réglages") == "Réglages")
+	# les panneaux des magasins se repeignent en pleine partie
+	var signs := []
+	for b: String in ["boutique", "musee", "gare"]:
+		signs.append(Enseigne.make(b))
+		add_child(signs[-1])
+	for c: String in ["en", "es", "fr"]:
+		Langue.choose(c)
+		for k in 3:
+			await get_tree().process_frame
+		var said := signs.map(func(e: Enseigne) -> String: return "%s:%d" % [e._said, e.get_child(0).get_child_count() if e.get_child_count() == 1 else -1])
+		check("%s : les panneaux des magasins se repeignent (%s)" % [c, ", ".join(said)], signs.all(func(e: Enseigne) -> bool: return e.get_child_count() == 1 and e.get_child(0).get_child_count() == 3 and e._said == Langue.t(Enseigne.word(e._of))))
+	for e: Enseigne in signs:
+		e.queue_free()
 	# lue sur un autre cœur, comme au lancement : rien ne change avant qu'elle soit prête, puis tout d'un coup
 	Langue.begin("en")
 	check("en lecture, le jeu reste en francais", Langue.code() == "fr" and Langue.t("Réglages") == "Réglages")

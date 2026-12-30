@@ -49,10 +49,17 @@ static func make(b: String) -> Enseigne:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _of != "" and _said != Langue.t(TOUT[_of][0]):
-		for c in get_children():
-			remove_child(c)
-			c.queue_free()
-		_front(TOUT[_of])            # la planche se taille à la longueur du mot
+		_again.call_deferred()       # pendant l'annonce, rien ne peut entrer ni sortir : on repeint juste après
+
+
+func _again() -> void:
+	## Une autre langue : la planche se retaille à la longueur du mot.
+	if _said == Langue.t(TOUT[_of][0]):
+		return
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	_front(TOUT[_of])
 
 
 func _front(t: Array) -> void:
