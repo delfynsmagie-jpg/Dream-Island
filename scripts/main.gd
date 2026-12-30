@@ -2277,13 +2277,18 @@ func _sleep(i: Interactable) -> void:
 	if not Jeu.away():
 		Ouvrages.rest()
 	day.apply(Clock.hour)
-	room.apply(day.night, day.sky_color)
+	if room:
+		room.apply(day.night, day.sky_color)
 	folk.place_all()
 	meteo.refresh()
 	save()
 	await voile.say("Il est %s. %s" % [Clock.label(), {"aube": "Le soleil s'étire, et l'île s'est regarnie.", "matin": "L'île s'est regarnie pendant ta sieste.", "apres_midi": "L'île s'est regarnie pendant ta sieste.",
 		"soir": "Les lampions s'allument, et l'île s'est regarnie.", "nuit": "Les étoiles veillent, et l'île s'est regarnie."}[Clock.moment()]], 1.8)
 	await voile.open(0.9)
+	if room == null:                       # chez un ami, la liaison s'est coupée pendant la nuit : on est déjà rentré chez soi
+		cam.clear_shot()
+		_busy = false
+		return
 	player.avatar.set_expression("content", 3.0)
 	player.stand_up(i.stand if not room.walk.blocked(i.stand, 0.16) else room.open_spot())
 	player.face_toward(Interieur.ORIGIN + Vector3(0.3, 0, 1.6))
