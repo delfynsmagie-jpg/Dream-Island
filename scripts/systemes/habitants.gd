@@ -397,6 +397,7 @@ func room_ready(r: Interieur) -> void:
 	if who == "aubin" and not Jeu.guest():
 		_desk(r, at, deg_to_rad(t[2]))
 		return
+	main.stalls.hurry(who)
 	inside_who = all[who]
 	if main.stalls.at_stall(who):
 		inside_who = null

@@ -100,6 +100,12 @@ func at_stall(who: String) -> bool:
 	return place_of(who) == "etal" or _way.get(who, {}).get("vers", "") == "etal"
 
 
+func hurry(who: String) -> void:
+	## On entre chez lui à l'heure où il devrait y être, alors qu'il est encore en chemin : il a pressé le pas, le voilà au comptoir.
+	if leads() and _at.has(who) and place_of(who) != "boutique" and _want(who) == "boutique":
+		_put(who, "boutique")
+
+
 func closed(b: String) -> bool:
 	## Porte close : c'est fermé, et il n'y a plus personne derrière.
 	var who := Habitants.keeper(b)

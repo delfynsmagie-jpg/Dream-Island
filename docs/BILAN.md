@@ -33,3 +33,47 @@ Trouvés dans les nouveautés, avant que quiconque y joue : la caméra traversai
 - **Partout** : heure, temps et saison en direct sur les cartes ; bouton Discord.
 
 Le détail de chaque point est dans `docs/SUIVI.md`, et celui de la boutique dans `docs/GALERIE.md`.
+
+## Fichiers
+
+822 fichiers ajoutés ou modifiés depuis la 0.21, dont plus de la moitié sont des modèles, des images et des icônes. Les principaux :
+
+| Partie | Fichiers |
+|---|---|
+| Galerie et paiements | `scripts/core/galerie.gd`, `scripts/net/caisse.gd`, `scripts/systemes/merveilles.gd`, `scripts/ui/galerie_panel.gd`, `scripts/world/lieu_galerie.gd`, `etalage.gd`, `data/galerie.json`, `serveur/src/galerie.js` |
+| Qualités d'image | `scripts/core/settings.gd`, `appareil.gd`, `scripts/ui/reglages.gd` |
+| Langues | `scripts/core/langue.gd`, `data/langues/`, `tools/langues/` |
+| Vie du village | `scripts/systemes/marchands.gd`, `visiteurs.gd`, `scripts/world/formes.gd`, `salle_musee.gd` |
+| Mer et airs | `scripts/systemes/peche.gd`, `navigation.gd`, `enigmes.gd`, `regate.gd`, `cargo.gd`, `vol.gd`, `mission_vol.gd` |
+| Défis de la ville | `scripts/defis/`, `scripts/systemes/defis.gd` |
+| iPhone | `outils_web/page.html`, `ranger.py`, `ecoute.mjs` |
+| Essais | `tests/audit.gd`, `caisse.gd`, `langue.gd`, `fermeture.gd`, et tous les anciens complétés |
+
+Aucune fonctionnalité n'a été retirée, sauf deux changements demandés : la gare des nuages ne mène plus qu'aux nuages, les trois îles se prennent au port ; et les quatre niveaux d'image sont devenus trois. Les parties commencées continuent.
+
+## Essais
+
+| Essai | Résultat |
+|---|---|
+| Règles du jeu, sauvegarde, prix, langues, caméra (`tests/unites.gd`) | 172 741 vérifications, 0 échec |
+| Tout le jeu, en français, joué par douze téléphones Android virtuels | @CI@ |
+| Tout le jeu, en anglais puis en espagnol, sur ordinateur | Aucune phrase restée en français |
+| À plusieurs, de deux à cinq joueurs, avec coupures, triche et réseau lent | 36 scènes, 0 échec |
+| Achats, avec un faux magasin et le vrai code du serveur | 90 vérifications, 0 échec |
+| Boutons touchés deux fois très vite, dans toutes les fenêtres | 320 boutons |
+| Parties commencées avec la 0.21 | 3 parties reprises, rien de perdu |
+| Textes, en trois langues et trois tailles | 45 517 textes, 0 qui dépasse |
+| Son de la version iPhone, dans un navigateur | Le son sort |
+
+## Ce qui n'a pas pu être essayé
+
+- **Un vrai achat.** Il faut le compte Google Play. Tout le reste de la chaîne est essayé avec un faux magasin.
+- **Un vrai téléphone.** La fluidité, la chauffe et la batterie se jugent en jouant. Le jeu conseille une qualité, et s'allège tout seul s'il peine.
+- **Le son sur un vrai iPhone**, depuis la correction : à demander à l'ami qui joue dessus.
+- **Le fichier IPA** : jamais installé sur un vrai iPhone. Le lien web suffit pour jouer.
+
+## Ce qui demande quelqu'un
+
+1. **Pour ouvrir la caisse** : un adulte crée un compte développeur Google Play (25 dollars, une fois), puis range une clé dans GitHub. Les étapes sont dans `docs/GALERIE.md`. D'ici là, les boutons disent « Bientôt », et tout se regarde et s'essaie gratuitement.
+2. **Les maisons encore vides de Belle-Étoile** : le propriétaire décidera de ce qu'il y met.
+3. **D'autres langues** (allemand, italien, portugais) : à la demande.

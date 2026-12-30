@@ -2040,6 +2040,10 @@ func e_marchands() -> void:
 	await leave_shop()
 	Clock.hour = 12.0
 	await check("a midi, tout est range", await wait(func(): return st.stalls.is_empty(), 5.0) and main.walk.hit(s.c, Marchands.TAILLE, s.yaw) == WalkMap.NONE)
+	main._knock("port")
+	await wait(func(): return main.inside and playing(), 20.0)
+	await check("on entre au port a midi passe : Neree est deja a son comptoir", main.inside and main.folk.inside_who == main.folk.all.neree)
+	await leave_shop()
 	await check("et Grisou est dans sa boutique", await wait(func(): return st.place_of("grisou") == "boutique" and g.away, 60.0))
 	on_day(AVRIL + 3, 9.0)
 	await pause(1.0)
