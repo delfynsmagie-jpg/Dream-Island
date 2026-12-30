@@ -333,6 +333,20 @@ var _shown := {}                     ## l'île actuellement construite à l'écr
 var _shown_day := 0
 
 
+func _clear_island() -> void:
+	## Range l'île affichée : chacun reprend ce qui était à lui, dans la partie en cours.
+	for s in systems:
+		s.clear()
+	if share.role == "":
+		JeuxAmis.tidy(Jeu.monde)
+	pickups.clear()
+	nature.clear()
+	batiments.clear()
+	outside.clear()
+	terrain.clear_bridges()
+	walk.clear_shapes()
+
+
 func load_island() -> void:
 	## (Re)construit tout ce que contient l'île affichée : sol, végétation, bâtiments, objets, ramassage.
 	# derrière le voile, et sans ami au bout du fil : le travail se fait par petits morceaux, l'écran reste animé
@@ -348,16 +362,7 @@ func load_island() -> void:
 			voile.loading(lerpf(0.45, 0.62, k))
 		elif calm and Time.get_ticks_msec() - since > 350:
 			voile.loading(k, "Le train monte encore…" if Nuages.here() else ("On accoste…" if Jeu.in_town() else "On prépare l'île…"))      # un passage plus long que prévu : on montre qu'il avance
-	for s in systems:
-		s.clear()
-	if share.role == "":
-		JeuxAmis.tidy(Jeu.monde)
-	pickups.clear()
-	nature.clear()
-	batiments.clear()
-	outside.clear()
-	terrain.clear_bridges()
-	walk.clear_shapes()
+	_clear_island()
 	stage = "sol"
 	if Souffle.due():
 		await Souffle.wait()
@@ -2680,20 +2685,22 @@ func _back_to_title(rebuild := false) -> void:
 		player.stand_up()
 	if inside:
 		_leave_room_now()
-	if Jeu.away():
-		Jeu.visite = {}
-		Clock.town = false
-		mode = Mode.CHARGEMENT
-		await travel.show_island("")
 	mode = Mode.CHARGEMENT               # l'île se remonte derrière le voile : rien ne doit vivre, ni se gagner, pendant ce temps
-	if Jeu.slot != "":
+	# d'abord la bonne partie, ensuite son île : elle ne se monte qu'une fois, même en revenant de chez un ami
+	var far := Jeu.away()
+	var other := Jeu.slot != ""
+	Jeu.visite = {}
+	if far:
+		Clock.town = false
+	if other:
+		_clear_island()                  # tant que c'est encore sa partie à elle : rien ne passe de l'une à l'autre
 		Jeu.use_slot("")
-		await load_island()
 	else:
 		Jeu.has_save = Jeu.load_game()
-	if not Jeu.has_save or rebuild:
-		# partie effacée ou remplacée : le titre montre l'île d'aujourd'hui, pas celle d'avant
-		_leave_room_now()
+	if far:
+		await travel.show_island("")
+	elif other or rebuild or not Jeu.has_save:
+		# autre partie, ou partie effacée, ou remplacée : le titre montre l'île d'aujourd'hui, pas celle d'avant
 		await load_island()
 	_show_title()
 
