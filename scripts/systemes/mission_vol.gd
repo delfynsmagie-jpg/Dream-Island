@@ -336,7 +336,8 @@ func _pop(delta: float) -> void:
 		if d < reach + (0.4 if b.k == "gris" else 0.0):
 			_touch(b, q)
 		elif b.k != "gris":
-			var e := c.distance_to(q) * (0.6 if b.k == "or" else 1.0) - vol._fwd().dot(q - c) * 0.4
+			# plutôt devant soi : un avion ne fait pas demi-tour sur place
+			var e := c.distance_to(q) * (0.6 if b.k == "or" else 1.0) * (1.6 - 0.9 * vol._fwd().dot((q - c).normalized()))
 			if e < near:
 				near = e
 				target = q

@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "parcours", "arene", "manoir"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -21,6 +21,7 @@ const GROUPS := {
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer", "sifflet"],
+	"large": ["direct", "cargo", "aeroport"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
@@ -7450,3 +7451,215 @@ func e_manoir() -> void:
 	await press_text("Terminer")
 	await wait(playing, 8.0)
 	await check("partir avant la fin garde les points", int(m.pts) > had)
+
+
+# --- sur la mer et dans les airs ---------------------------------------------------------------------------------------------------------
+
+func _at_sea_work(b: String) -> void:
+	## Bâtit un grand ouvrage comme un joueur : on le demande à la mairie, on choisit sa côte, on valide, on attend.
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(int(Db.batiments[b].niv)))
+	Jeu.state.songes = maxi(int(Jeu.state.songes), int(Db.batiments[b].prix) + 500)
+	for m: String in Db.batiments[b].mat:
+		if Jeu.total(m) < int(Db.batiments[b].mat[m]):
+			Jeu.add_stock(m, int(Db.batiments[b].mat[m]))
+	Ouvrages.pace = 0.002
+	var p := main.town._panel()
+	main._open_panel(p)
+	await pause(0.5)
+	p.show_tab("projets")
+	p.choose("mer:" + b)
+	await pause(0.4)
+	await shot("mairie_" + b)
+	await press_text("Choisir la place")
+	await check("%s : le fantome flotte contre le rivage" % b, await wait(func(): return main.chantier.active and main.chantier.ghost.get("item", "") == b, 12.0) and main.chantier.ghost.ok)
+	await pause(0.8)
+	await shot("pose_" + b)
+	var was := Vector2(main.chantier.ghost.x, main.chantier.ghost.z)
+	main.chantier.confirm()
+	await pause(0.3)
+	main.chantier.close()
+	await wait(playing, 8.0)
+	await check("%s : en chantier" % b, main.batiments.find(b) == b and Vector2(Jeu.monde.batiments[b].x, Jeu.monde.batiments[b].z).distance_to(was) < 0.1)
+	await check("%s : termine" % b, await wait(func(): return main.batiments.opened(b) and not main.batiments.nodes[b].work, 20.0))
+	var foot := Vector2(Jeu.monde.batiments[b].g[0], Jeu.monde.batiments[b].g[1])
+	await check("%s : on y va a pied" % b, main.walk.connected(main.batiments.threshold("maison"), foot) and not main.walk.find_path(foot, main.batiments.threshold(b)).is_empty())
+	Ouvrages.pace = 1.0
+
+
+func e_cargo() -> void:
+	## Le quai des marchandises, niveau 25 : le bateau arrive a 8 h, ne bouge plus, vend a moitie prix, et repart a 10 h.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 7.0)
+	await _at_sea_work("quai_cargo")
+	var k := main.cargo
+	await check("a sept heures, le quai est vide", k.state == "" and k.ship == null)
+	Clock.hour = Cargo.DE - (Cargo.VENUE - 3.0) / 3600.0
+	await check("juste avant huit heures, il arrive du large", await wait(func(): return k.state == "vient", 6.0))
+	var o: Dictionary = Jeu.monde.batiments.quai_cargo
+	view(Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), 1.0, 1.0), deg_to_rad(o.r) - 0.4, 17.0, 0.5)
+	await pause(1.0)
+	await shot("cargo_arrive")
+	await check("il se range contre le quai", await wait(func(): return k.state == "quai", 90.0))
+	var at := k.ship.position
+	await pause(2.0)
+	await check("et il ne bouge plus", k.ship.position.distance_to(at) < 0.001)
+	await shot("cargo_a_quai")
+	var i := near(func(x: Interactable) -> bool: return x.kind == "cargo")
+	if not await check("le capitaine est sur le quai", i != null):
+		return
+	main.player.teleport(i.stand, (Vector2(i.pos.x, i.pos.z) - i.stand).normalized())
+	await wait(func(): return main.current == i, 3.0)
+	await act()
+	await talk_through(["Voir la cargaison"])
+	await check("la cale est ouverte", await wait(func(): return main.panel is BoutiquePanel, 6.0))
+	await pause(0.5)
+	await shot("cargo_vente")
+	var cheap := Commerce.today("cargo").filter(func(s: Dictionary) -> bool: return s.has("promo"))
+	await check("tout est moins cher qu'en ville", cheap.size() == Commerce.today("cargo").size() and cheap.all(func(s: Dictionary) -> bool: return int(s.prix) <= int(s.promo) * 0.61 + 1))
+	Jeu.state.songes = 5000
+	var had := Jeu.total("bois")
+	await check("on achete", Commerce.buy("cargo", "bois", 5) == "" and Jeu.total("bois") == had + 5)
+	await check("les quantites valent pour la matinee", int(Commerce.today("cargo").filter(func(s: Dictionary) -> bool: return s.id == "bois")[0].reste) == 35)
+	await shut()
+	await wait(playing, 6.0)
+	Clock.hour = Cargo.A
+	await check("a dix heures, il part", await wait(func(): return k.state == "part", 6.0))
+	await check("et il disparait au large", await wait(func(): return k.state == "" and k.ship == null, 90.0))
+	Clock.hour = 9.0
+	main.cargo.refresh()
+	await check("si l'on arrive a neuf heures, il est deja la", k.state == "quai")
+	Clock.hour = 15.0
+	await wait(func(): return k.state == "", 90.0)
+
+
+func _pilot(target: Vector3) -> Vector2:
+	## Un pouce qui vise : le manche à tenir pour aller là.
+	var f := main.flight
+	var d := target - f.pos
+	var e := angle_difference(f.yaw, atan2(d.x, d.z))
+	return Vector2(clampf(-e * 2.2, -1.0, 1.0), clampf(-(d.y - 1.0) * 0.34, -1.0, 1.0))
+
+
+func _fly_game(g: String, rank: int) -> int:
+	## Joue une partie entière. Rend le nombre d'étoiles.
+	var f := main.flight
+	f.take_off("avion", g, rank)
+	if not await check("%s : on decolle" % g, await wait(func(): return f.step == "vol" and f.game != null and f.game.running, 40.0)):
+		return -1
+	var m := f.game
+	var shots := 0
+	while is_instance_valid(m) and m.running and f.step == "vol":
+		if m.target != Vector3.INF:
+			f.ui.pad.stick = _pilot(m.target)
+		if g == "colis" and m.left > 0:
+			var at := m._fall_at()
+			for r in m.rafts:
+				if int(r.best) == 0 and Vector2(at.x - r.p.x, at.z - r.p.z).length() < float(r.r) * 0.45 and m.parcels.all(func(p: Dictionary) -> bool: return Vector2(p.to.x - r.p.x, p.to.z - r.p.z).length() > float(r.r)):
+					m.drop()
+		if g == "anneaux" and f.gauge >= 1.0 and m.t > 3.0 and absf(f.turn) < 0.2:
+			f.boost()
+		if m.t > 6.0 and shots == 0 or m.t > 22.0 and shots == 1:
+			shots += 1
+			await shot("vol_%s_%d" % [g, shots])
+		await get_tree().process_frame
+	var s := m.stars() if is_instance_valid(m) else -1
+	log_line("%s, rang %d : %s, %d etoile(s), %.1f s sur %.1f" % [g, rank, m.score_text() if is_instance_valid(m) else "?", s, m.t if is_instance_valid(m) else 0.0, m.time if is_instance_valid(m) else 0.0])
+	await check("%s : le bilan" % g, await wait(func(): return main.panel is ConcertPanel, 10.0))
+	await pause(0.8)
+	await shot("bilan_" + g)
+	await press_text("Atterrir")
+	await check("%s : de retour a l'aeroport" % g, await wait(func(): return playing() and f.step == "", 20.0) and main.player.pos2().distance_to(f.field()[0]) < 12.0)
+	return s
+
+
+func e_aeroport() -> void:
+	## L'aéroport, niveau 20 : le bâtir sur l'eau, rencontrer ses trois habitants, jouer aux trois jeux, acheter, voler, se poser.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	await _at_sea_work("aeroport")
+	var f := main.flight
+	await check("l'avion-ecole attend sur la piste", await wait(func(): return f._parked.has("avion"), 6.0) and not f._parked.has("helico"))
+	main.player.teleport(main.batiments.threshold("aeroport"), Vector2(0, -1))
+	main._knock("aeroport")
+	await check("on entre dans le hall", await wait(func(): return main.inside and playing() and main.room is LieuAeroport, 20.0))
+	await pause(0.8)
+	await shot("aeroport_hall")
+	for who: String in ["altair", "boulonne", "nuagine"]:
+		var i := _host_i(who)
+		if not await check("%s est la" % who, i != null):
+			continue
+		main.player.teleport(i.stand, (Vector2(i.pos.x, i.pos.z) - i.stand).normalized())
+		await wait(func(): return main.current == i, 3.0)
+		await check("%s : a portee de main" % who, main.current == i)
+		await act()
+		await pause(1.0)
+		await shot("aeroport_" + who)
+		await talk_through(["Bavarder"])
+		await talk_through()
+		await wait(playing, 10.0)
+		await check("%s raconte un premier souvenir" % who, int(Vol.mine().get("amis", {}).get(who, {}).get("n", 0)) == 1)
+	var p := AvionPanel.new(f)
+	main._open_panel(p)
+	await pause(0.6)
+	await shot("aeroport_achat")
+	Jeu.state.songes = 100
+	await check("trop cher : on ne peut pas l'acheter", Vol.why_not("avion") != "" and Vol.buy("avion", 0) != "" and not Vol.owns("avion"))
+	await shut()
+	await wait(playing, 6.0)
+	await leave_shop()
+	# --- les trois jeux, avec l'avion-école
+	for g: String in Vol.JEUX:
+		var s := await _fly_game(g, 0)
+		await check("%s : un pilote attentif gagne au moins deux etoiles (%d)" % [g, s], s >= 2)
+	# --- acheter, décoller, se promener, rentrer
+	Jeu.state.songes = 200000
+	for k: String in ["avion", "helico"]:
+		for m: String in Db.vehicules[k].mat:
+			Jeu.add_stock(m, int(Db.vehicules[k].mat[m]))
+	await check("on achete l'avion et l'helicoptere", Vol.buy("avion", 1) == "" and Vol.buy("helico", 0) == "" and Vol.owns("avion") and Vol.owns("helico") and int(Jeu.state.songes) == 110000)
+	await check("ils attendent dehors", await wait(func(): return f._parked.has("helico"), 4.0))
+	await check("et n'encombrent pas le bouton des velos", not Vehicules.owned().has("avion") and not Vehicules.owned().has("helico"))
+	f.take_off("avion")
+	await check("l'avion decolle", await wait(func(): return f.step == "vol", 30.0))
+	var low := 1e9
+	var t0 := 0.0
+	while t0 < 26.0 and f.step == "vol":
+		f.ui.pad.stick = _pilot(Vector3(0, 0, 0) if t0 < 15.0 else Vector3(-40, 20, -20))      # droit sur l'île, en piqué
+		if absf(f.pos.x) < 79.0 and absf(f.pos.z) < 79.0 and main.data.height(f.pos.x, f.pos.z) > 0.4:
+			low = minf(low, f.pos.y - main.data.height(f.pos.x, f.pos.z))
+		t0 += get_process_delta_time()
+		if absf(t0 - 9.0) < 0.03:
+			await shot("vol_libre")
+		await get_tree().process_frame
+	await check("meme en pique, on passe au-dessus des toits (%.1f m)" % low, low > 5.0)
+	f.ask_quit()
+	await check("« Rentrer » : l'avion se pose tout seul", await wait(func(): return f.step == "" and playing(), 40.0) and main.player.pos2().distance_to(f.field()[0]) < 12.0)
+	await shot("avion_rentre")
+	# --- l'hélicoptère se pose sur l'île, puis rentre tout seul
+	f.take_off("helico")
+	await check("l'helicoptere monte", await wait(func(): return f.step == "vol", 30.0))
+	t0 = 0.0
+	var home := main.batiments.threshold("maison")
+	while t0 < 60.0 and f.step == "vol":
+		var d := Vector3(home.x, f.pos.y + 1.0, home.y + 8.0) - f.pos
+		var s := _pilot(f.pos + d)
+		f.ui.pad.stick = Vector2(s.x, -clampf(Vector2(d.x, d.z).length() * 0.12, 0.0, 1.0) * (1.0 if absf(s.x) < 0.7 else 0.1))
+		if Vector2(d.x, d.z).length() < 26.0 and not f._spot.is_empty() and not f._spot.maison:
+			break
+		t0 += get_process_delta_time()
+		await get_tree().process_frame
+	await check("il trouve ou se poser", not f._spot.is_empty())
+	await shot("helico_vol")
+	f.land()
+	await check("il se pose sur l'ile", await wait(func(): return f.step == "" and playing(), 30.0) and Vol.mine().heli.size() == 4)
+	await shot("helico_pose")
+	await check("et l'on n'est pas coince", not main.walk.blocked(main.player.pos2(), 0.2) and main.walk.connected(main.player.pos2(), home))
+	main.player.teleport(home + Vector2(60, 0) if home.x < 0.0 else home - Vector2(60, 0))
+	await check("si l'on s'eloigne, il rentre a l'aeroport", await wait(func(): return Vol.mine().heli.is_empty(), 60.0))
+
+
+func _host_i(who: String) -> Interactable:
+	for x: Interactable in main.room.inter.all():
+		if x.kind == "hote" and x.data.who == who:
+			return x
+	return null

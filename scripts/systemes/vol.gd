@@ -282,6 +282,7 @@ func take_off(k: String, jeu := "", rank := 0) -> void:
 		await main.get_tree().create_timer(0.05).timeout
 	if step != "" or main._busy or not built():
 		return
+	_t = 0.0                             # les freins restent serrés tant que la piste n'est pas en vue
 	step = "decolle"
 	kind = k
 	lent = k == "avion" and not owns("avion")
@@ -427,8 +428,8 @@ func _low() -> float:
 	## Plus bas que cela, on frôlerait un toit, un arbre ou les vagues.
 	var out := 1.7
 	var f := _fwd()
-	for d: float in [0.0, 4.5, 9.0]:
-		var q := pos + f * d * clampf(v / 9.0, 0.3, 1.6)
+	for d: float in [0.0, 5.0, 10.0, 15.0]:
+		var q := pos + f * d * clampf(v / 9.0, 0.3, 1.7)
 		if absf(q.x) < 79.0 and absf(q.z) < 79.0:
 			var h := main.data.height(q.x, q.z)
 			if h > 0.05:
@@ -455,7 +456,7 @@ func _glide(delta: float) -> void:
 	turn = lerpf(turn, s.x * 1.20, 1.0 - exp(-delta * 4.2))
 	yaw -= turn * delta
 	var up := -s.y * 6.4
-	climb = lerpf(climb, _kept(up), 1.0 - exp(-delta * 3.6))
+	climb = lerpf(climb, _kept(up), 1.0 - exp(-delta * (3.6 if pos.y > _low() - 0.5 else 8.0)))
 	v = lerpf(v, VITE.avion * (1.62 if rush > 0.0 else 1.0), 1.0 - exp(-delta * 2.2))
 	pos += _fwd() * v * delta + Vector3(0, climb * delta, 0)
 
