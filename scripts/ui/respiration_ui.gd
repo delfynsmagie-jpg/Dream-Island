@@ -107,10 +107,8 @@ func _draw() -> void:
 	var z := 54.0 * puff
 	draw_texture_rect(tex, Rect2(o - Vector2(z, z) * 0.5, Vector2(z, z)), false, PEU if low else Color("#d9f8ff"))
 	var say := Langue.t(clock(air))
-	var wide := 26
 	var room := 122.0 if total >= 60.0 else 84.0                       # « 6 min 58 » prend plus de place que « 28 s »
-	while wide > 18 and Style.F_FORT.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, wide).x > room - 8.0:
-		wide -= 1
+	var wide := _fit(Style.F_FORT, say, 26, room - 8.0)
 	var bar := Rect2(x + 76.0, y + 20.0, r.size.x - 76.0 - room - 22.0, 30.0)
 	draw_style_box(Style.box(Color(0.05, 0.10, 0.24, 0.85), 15, 0, 0), bar)
 	var w := maxf(24.0, (bar.size.x - 6.0) * _shown)
@@ -118,4 +116,12 @@ func _draw() -> void:
 	draw_style_box(Style.box(c, 12, 0, 0), Rect2(bar.position + Vector2(3, 3), Vector2(w, bar.size.y - 6.0)))
 	draw_style_box(Style.box(Color(1, 1, 1, 0.35), 5, 0, 0), Rect2(bar.position + Vector2(12, 7), Vector2(maxf(4.0, w - 20.0), 5.0)))
 	draw_string(Style.F_FORT, Vector2(bar.end.x + 10.0, y + 45.0), say, HORIZONTAL_ALIGNMENT_LEFT, room, wide, Color("#ffd0d6") if low else Color.WHITE)
-	draw_string(Style.F_TEXTE, Vector2(x + 16.0, y + 78.0), "%s  ·  %s" % [Langue.t(zone), Langue.t("%d m de fond" % depth)], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 32.0, 21, Color("#cfeaf6"))
+	var there := "%s  ·  %s" % [Langue.t(zone), Langue.t("%d m de fond" % depth)]
+	draw_string(Style.F_TEXTE, Vector2(x + 16.0, y + 78.0), there, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 32.0, _fit(Style.F_TEXTE, there, 21, r.size.x - 34.0), Color("#cfeaf6"))
+
+
+static func _fit(f: Font, t: String, px: int, room: float) -> int:
+	## La plus grande taille qui tient dans cette largeur : un même texte est plus long dans une autre langue.
+	while px > 14 and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px -= 1
+	return px

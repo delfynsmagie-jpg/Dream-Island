@@ -5629,6 +5629,18 @@ func t_abysses() -> void:
 	check("jusqu'au temple : %.0f m, %.0f secondes à la nage" % [far, far / pace], far / pace > 27.0 and far / pace < 110.0)
 	r.free()
 	who.free()
+	# la barre de respiration : tout s'y lit, dans les trois langues, même quand il reste peu de place en haut
+	var lang := Langue.code()
+	for l: String in ["fr", "en", "es"]:
+		Langue.choose(l)
+		for z: Array in LieuAbysses.ZONES:
+			var t := "%s  ·  %s" % [Langue.t(z[1]), Langue.t("%d m de fond" % 58)]
+			var px := RespirationUi._fit(Style.F_TEXTE, t, 21, RespirationUi.SERRE - 34.0)
+			check("%s : « %s » tient (%d)" % [l, t, px], px >= 15 and Style.F_TEXTE.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= RespirationUi.SERRE - 34.0)
+		for sec: float in [9.0, 59.0, 60.0, 419.0]:
+			var t := Langue.t(RespirationUi.clock(sec))
+			check("%s : « %s » tient" % [l, t], RespirationUi._fit(Style.F_FORT, t, 26, 114.0 if sec > 59.0 else 76.0) >= 18)
+	Langue.choose(lang)
 	# la partie qui n'a jamais plongé commence avec un carnet vide, sans rien casser
 	var s := Abysses.store()
 	check("rien de vu, rien de pris", s.vues.is_empty() and int(s.fond) == 0 and int(s.coffre) == 0)
