@@ -18,5 +18,9 @@ void fragment() {
 	e += smoothstep(0.035, 0.0, abs(r - s)) * 0.55;
 	e += smoothstep(0.03, 0.0, abs(fract(w * branches / TAU + 0.5) - 0.5) * r) * smoothstep(0.62, 0.70, r) * smoothstep(0.86, 0.80, r) * 0.8;
 	float doux = pow(clamp(1.0 - r, 0.0, 1.0), 1.4) * 0.45;
-	ALBEDO = mix(teinte_a.rgb, teinte_b.rgb, smoothstep(0.5, 0.9, r)) * (e * (0.8 + 0.2 * sin(TIME * 2.2)) + doux) * force * smoothstep(1.0, 0.94, r);
+	vec3 lum = mix(teinte_a.rgb, teinte_b.rgb, smoothstep(0.5, 0.9, r)) * (e * (0.8 + 0.2 * sin(TIME * 2.2)) + doux) * force * smoothstep(1.0, 0.94, r);
+	// la force de la lumière est aussi son opacité : sur un fond transparent (les portraits), pas de carré noir autour
+	float vif = clamp(max(lum.r, max(lum.g, lum.b)), 0.0, 1.0);
+	ALBEDO = lum / max(vif, 0.001);
+	ALPHA = vif;
 }

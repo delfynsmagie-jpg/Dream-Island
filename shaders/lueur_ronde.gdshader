@@ -18,5 +18,9 @@ void fragment() {
 	float a = atan(p.y, p.x);
 	float raies = pow(0.5 + 0.5 * sin(a * 7.0 + TIME * 0.30), 3.0) * 0.6 + pow(0.5 + 0.5 * sin(a * 11.0 - TIME * 0.22), 4.0) * 0.5;
 	float c = pow(clamp(1.0 - r, 0.0, 1.0), 2.4);
-	ALBEDO = mix(teinte_a.rgb, teinte_b.rgb, c) * (c * 0.75 + raies * pow(clamp(1.0 - r, 0.0, 1.0), 1.5) * 0.35) * force;
+	vec3 lum = mix(teinte_a.rgb, teinte_b.rgb, c) * (c * 0.75 + raies * pow(clamp(1.0 - r, 0.0, 1.0), 1.5) * 0.35) * force;
+	// la force de la lumière est aussi son opacité : sur un fond transparent (les portraits), pas de carré noir autour
+	float vif = clamp(max(lum.r, max(lum.g, lum.b)), 0.0, 1.0);
+	ALBEDO = lum / max(vif, 0.001);
+	ALPHA = vif;
 }

@@ -17,5 +17,9 @@ void fragment() {
 	float haut = mix(0.62 + 0.30 * n, 0.30 + 0.85 * d, flamme);
 	float a = smoothstep(haut, haut * 0.25, h) * mix(0.35 + 0.65 * d * raies, smoothstep(0.30, 0.62, d + (0.35 - h * 0.45)), flamme) * smoothstep(0.0, 0.05, h);
 	float bord = pow(abs(dot(NORMAL, VIEW)), 0.7);
-	ALBEDO = mix(teinte_b.rgb, teinte_a.rgb, clamp(h * 1.6 + (1.0 - d) * 0.4, 0.0, 1.0)) * a * force * mix(1.0, bord, 0.65);
+	vec3 lum = mix(teinte_b.rgb, teinte_a.rgb, clamp(h * 1.6 + (1.0 - d) * 0.4, 0.0, 1.0)) * a * force * mix(1.0, bord, 0.65);
+	// la force de la lumière est aussi son opacité : sur un fond transparent (les portraits), pas de carré noir autour
+	float vif = clamp(max(lum.r, max(lum.g, lum.b)), 0.0, 1.0);
+	ALBEDO = lum / max(vif, 0.001);
+	ALPHA = vif;
 }
