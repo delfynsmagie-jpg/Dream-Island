@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir", "galerie"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -19,7 +19,7 @@ const GROUPS := {
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
-	"defis": ["direct", "parcours", "arene", "manoir"],
+	"defis": ["direct", "parcours", "arene", "manoir", "galerie"],
 	"mer": ["direct", "mer", "sifflet"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
@@ -7794,4 +7794,192 @@ func _host_i(who: String) -> Interactable:
 	for x: Interactable in main.room.inter.all():
 		if x.kind == "hote" and x.data.who == who:
 			return x
+	return null
+
+
+# --- la Galerie des Merveilles ---------------------------------------------------------------------------------------------------------
+
+func _article(id: String) -> void:
+	## Choisit un article dans la vitrine, du bout du doigt s'il est à l'écran.
+	var c: Control = main.panel.find_child("Carte_" + id, true, false)
+	if c == null:
+		await check("l'article %s est la" % id, false)
+		return
+	(main.panel as GaleriePanel)._sc.ensure_control_visible(c)
+	await pause(0.3)
+	await tap(c.get_global_transform() * (c.size * 0.5))
+	await wait(func(): return main.panel is GaleriePanel and (main.panel as GaleriePanel).sel == id, 3.0)
+
+
+func _digits(code: String) -> void:
+	var s: SaisiePanel = main.panel.find_children("*", "SaisiePanel", true, false)[-1]
+	s._field.text = code
+	await pause(0.4)
+	await press_node(s.find_child("Ok", true, false))
+
+
+func e_galerie() -> void:
+	var fam: String = Settings.get_v("code_famille")
+	Settings.set_v("code_famille", "")
+	Galerie.path = "user://galerie_parcours.json"
+	if FileAccess.file_exists(Galerie.path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Galerie.path))
+	Galerie.forget()
+	await check("la Galerie est au village", main.batiments.find("galerie") != "" and main.batiments.opened("galerie"))
+	main._knock("galerie")
+	await check("on entre", await wait(func(): return main.inside and main.room is LieuGalerie and playing(), 20.0))
+	await pause(1.5)
+	await shot("galerie")
+	var kinds := {}
+	for x: Interactable in main.room.inter.all():
+		kinds[x.kind if x.kind != "rayon" else "rayon_" + String(x.data.rayon)] = main.room.walk.connected(main.player.pos2(), x.stand)
+	await check("tout s'atteint : Opaline, le miroir, les cinq rayons et la porte", kinds.size() == 8 and kinds.values().all(func(v: bool) -> bool: return v))
+	var i := _in_room("hote")
+	main.player.teleport(i.stand, Vector2(0, -1))
+	await pause(0.5)
+	main._act(i)
+	await wait(func(): return main.box.is_open(), 5.0)
+	await pause(0.8)
+	await shot("opaline")
+	var said := await talk_through(["Voir les merveilles"])
+	await check("Opaline previent : de vrais euros, avec un adulte", said.any(func(t: String) -> bool: return t.contains("vrais euros") and t.contains("adulte")))
+	await check("la vitrine s'ouvre", await wait(func(): return main.panel is GaleriePanel, 6.0))
+	var p := main.panel as GaleriePanel
+	await pause(0.8)
+	await check("les vetements sont la, avec leur prix", p.tab == "vetements" and p._grid.get_child_count() == Galerie.shelf("vetements").size() and p._price.text.contains("€"))
+	await check("sans Google Play, on ne peut rien acheter", p._buy.text == "Bientôt")
+	await press_text("Bientôt")
+	await pause(0.3)
+	await check("et on dit pourquoi", p._note.text.contains("Google Play") and p.find_children("*", "Question", true, false).is_empty())
+	await press_text("Légendaires")
+	await pause(0.4)
+	await check("le filtre trie", p._grid.get_child_count() == 3)
+	await _article("tenue_phenix")
+	await pause(1.0)
+	await shot("vitrine")
+	await press_text("Essayer")
+	await check("on l'essaie sur soi", await wait(func(): return playing() and main.marvels.trying == "tenue_phenix" and main.player.avatar.look.top[0] == "g_phenix_haut", 6.0))
+	await check("mais ce n'est pas a nous", Jeu.state.look.top[0] != "g_phenix_haut" and not Galerie.has("tenue_phenix"))
+	await pause(1.2)
+	await shot("essayage")
+	await wait(playing, 6.0)
+	await pause(1.6)
+	var m := _in_room("miroir")
+	main.player.teleport(m.stand, Vector2(0, -1))
+	await pause(0.4)
+	main._act(m)
+	await pause(0.3)
+	await check("le miroir la reprend", main.marvels.trying == "" and main.player.avatar.look.top == Jeu.state.look.top)
+	# --- la même chose avec un magasin : un faux, qui ne prend pas d'argent, et un faux reçu signé avec notre propre clé
+	var key := Crypto.new().generate_rsa(2048)
+	Galerie.key = key.save_to_string(true)
+	var shop := FauxMagasin.new()
+	add_child(shop)
+	Caisse.store = shop
+	var box: Caisse = main.marvels.caisse
+	box._connect_store()
+	await check("la caisse ouvre", await wait(func(): return box.state == Caisse.Etat.PRETE and Galerie.prices.size() == Galerie.all().size(), 6.0))
+	var c := _in_room("rayon")
+	main.player.teleport(c.stand, Vector2(0, -1))
+	main.marvels.open("speciaux")
+	await wait(func(): return main.panel is GaleriePanel, 6.0)
+	p = main.panel as GaleriePanel
+	await _article("boule_ile")
+	await pause(0.4)
+	await check("le bouton dit « Acheter »", p._buy.text == "Acheter" and p._price.text.begins_with("1,00"))
+	Settings.set_v("achats", false)
+	await press_node(p._buy)
+	await pause(0.3)
+	await check("achats fermes par un parent : rien ne s'ouvre", p._note.text.contains("fermés") and p.find_children("*", "Question", true, false).is_empty())
+	Settings.set_v("achats", true)
+	Settings.set_v("achats_max", 10)
+	await _article("oeuf_dragon")
+	await press_node(p._buy)
+	await wait(func(): return not p.find_children("*", "Question", true, false).is_empty(), 4.0)
+	await pause(0.5)
+	await shot("confirmation")
+	var q: Question = p.find_children("*", "Question", true, false)[0]
+	await check("une question, avec le prix et l'argent reel", q._text.contains("2,00") and q._text.contains("argent réel") and q._yes.contains("2,00"))
+	await press_text("Non merci")
+	await pause(0.6)
+	await check("« Non merci » : rien ne part", box.busy == "" and shop.list.is_empty())
+	await press_node(p._buy)
+	await press_text("Payer")
+	await check("au premier achat, un adulte choisit un code", await wait(func(): return not p.find_children("*", "SaisiePanel", true, false).is_empty(), 4.0) and shop.list.is_empty())
+	await pause(0.5)
+	await shot("code")
+	await _digits("12")
+	await pause(0.4)
+	await check("deux chiffres ne suffisent pas", Settings.get_v("code_famille") == "" and box.busy == "")
+	Caisse.server = "http://127.0.0.1:9"      # le serveur du jeu ne répond pas : on signera le reçu nous-mêmes
+	await _digits("4821")
+	await check("le code est garde, et le paiement part", Settings.get_v("code_famille") == Settings.family_code("4821") and await wait(func(): return shop.list.size() == 1, 6.0))
+	await check("sans l'accord du serveur, rien n'est donne", await wait(func(): return box.busy == "", 20.0) and not Galerie.paid("oeuf_dragon") and p._note.text.begins_with("C'est payé"))
+	await pause(0.3)
+	await shot("paye_pas_encore_livre")
+	var sign_ := func(ids: Array, packs: Array) -> Array:
+		var now := int(Time.get_unix_time_from_system() * 1000.0)
+		var r := JSON.stringify({"v": 1, "compte": Galerie.number(), "emis": now, "articles": ids.map(func(x: String) -> Array: return [x, now, "GPA.ESSAI", "paye"]), "pieces": packs})
+		return [r, Marshalls.raw_to_base64(Crypto.new().sign(HashingContext.HASH_SHA256, r.sha256_buffer(), key))]
+	var r: Array = sign_.call(["oeuf_dragon"], [])
+	box._judged({"recu": r[0], "signature": Marshalls.raw_to_base64(PackedByteArray([1, 2, 3]))}, 200)
+	await check("un recu mal signe ne donne rien", not Galerie.paid("oeuf_dragon") and Jeu.stored("oeuf_dragon") == 0)
+	box._judged({"recu": r[0], "signature": r[1]}, 200)
+	await pause(0.6)
+	await check("le recu du serveur donne l'article, une fois", Galerie.paid("oeuf_dragon") and Jeu.stored("oeuf_dragon") == 1)
+	await shot("a_toi")
+	await check("la case dit « À toi »", (p.find_child("Carte_oeuf_dragon", true, false) as GaleriePanel.Carte).owned and p._buy.visible == false)
+	Settings.set_v("achats_max", 10)
+	await press_node(_tab_of(p, "compagnons"))
+	await pause(0.4)
+	await _article("phenix")
+	await press_node(p._buy)
+	await press_text("Payer")
+	await wait(func(): return not p.find_children("*", "SaisiePanel", true, false).is_empty(), 4.0)
+	await pause(0.4)
+	await _digits("0000")
+	await pause(0.5)
+	await check("un mauvais code ne paie rien", box.busy == "" and shop.list.size() == 1)
+	await _digits("4821")
+	await wait(func(): return shop.list.size() == 2, 6.0)
+	await wait(func(): return box.busy == "", 20.0)
+	r = sign_.call(["oeuf_dragon", "phenix"], [["pack1", 5500, "pieces_5", 1, "GPA.PACK"]])
+	var purse := int(Jeu.state.songes)
+	box._judged({"recu": r[0], "signature": r[1]}, 200)
+	await pause(0.5)
+	await check("un pack se verse une fois", int(Jeu.state.songes) == purse + 5500 and Galerie.waiting().filter(func(w: Array) -> bool: return w[0] == "pack").is_empty())
+	await check("le plafond du mois arrete la suite", Merveilles.why_not("faon_etoile").contains("plafond"))
+	await press_node(_tab_of(p, "mes"))
+	await pause(0.5)
+	await shot("mes_achats")
+	await check("mes achats : l'historique et ses commandes", p._list.get_children().any(func(n: Node) -> bool: return n is Label and (n as Label).text.contains("GPA.PACK")))
+	await shut()
+	await check("le compagnon arrive : on lui choisit un nom", await wait(func(): return main.panel is CompagnonPanel, 8.0))
+	await pause(1.0)
+	await shot("phenix_arrive")
+	await press_text("Bienvenue")
+	await check("il est la, et il nous suit", await wait(func(): return playing() and Compagnons.current().get("e", "") == "phenix", 8.0))
+	await leave_shop()
+	await pause(1.5)
+	await check("il vole a cote de nous", main.pets.pet != null and main.pets.pet.bete.espece == "phenix" and main.pets.pet.bete.atours != null)
+	await shot("phenix_dehors")
+	# --- on remet tout comme avant
+	Caisse.store = null
+	Caisse.server = ""
+	Galerie.key = "?"
+	Galerie.prices.clear()
+	box.state = Caisse.Etat.ABSENTE
+	box._play = null
+	box._todo.clear()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Galerie.path))
+	Galerie.path = Galerie.PATH
+	Galerie.forget()
+	Settings.set_v("achats_max", 0)
+	Settings.set_v("code_famille", fam)
+
+
+func _tab_of(p: Node, t: String) -> Bouton:
+	for b: Bouton in p.find_children("*", "Bouton", true, false):
+		if b.get_meta("tab", "") == t:
+			return b
 	return null

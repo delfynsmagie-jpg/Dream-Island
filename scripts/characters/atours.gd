@@ -33,6 +33,7 @@ const PAS := {"etoiles": ["etoile", "#ffe08a", "#ffffff", 1.6, 0.085], "braises"
 const SEMIS := 18
 const RUBAN := 26
 
+static var dark := 1.0               ## 0 en plein jour, 1 la nuit et dans les pièces : la lueur se voit surtout dans le noir
 static var _shapes := {}
 
 var list: Array = []
@@ -302,7 +303,7 @@ func _process(delta: float) -> void:
 		elif n is MultiMeshInstance3D:
 			n.scale = Vector3.ONE * big
 	if _light:
-		_light.light_energy = lerpf(_light.light_energy, float(_lamp()) * _shown * (1.0 + 1.5 * _burst), 1.0 - exp(-delta * 4.0))
+		_light.light_energy = lerpf(_light.light_energy, float(_lamp()) * _shown * lerpf(0.22, 1.0, dark) * (1.0 + 1.5 * _burst), 1.0 - exp(-delta * 4.0))
 	var p := body.global_position
 	if _seed_mm:
 		var d := p - _last if _last != Vector3.INF else Vector3.ZERO

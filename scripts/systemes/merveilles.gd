@@ -45,6 +45,7 @@ func act(i: Interactable) -> bool:
 func tick(_delta: float) -> void:
 	var a := main.player.avatar.atours
 	main.hud.legend = a != null and a.legend()
+	Atours.dark = 1.0 if main.inside else main.day.night
 
 
 func room_left() -> void:
