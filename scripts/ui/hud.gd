@@ -420,6 +420,19 @@ func _touching() -> bool:
 	return _more.any(func(b: Bouton) -> bool: return b._down)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _act_label != null:
+		_resay.call_deferred()
+
+
+func _resay() -> void:
+	## Une autre langue : ce qui est déjà à l'écran reprend la taille de son nouveau texte.
+	for b in _more:
+		b.custom_minimum_size = Vector2(b._fit().x - 14.0, 64)
+	_act_text.update_minimum_size()      # une étiquette change de texte sans prévenir le cadre qui l'entoure
+	_place_label()
+
+
 func _set_more(list: Array, of: Interactable = null) -> void:
 	## Un bouton que l'on est en train de toucher ne disparaît pas sous le doigt : la nouvelle liste attend qu'il se relève.
 	## Et un bouton toujours proposé reste le même, au lieu d'être refait à chaque fois que l'on bouge.

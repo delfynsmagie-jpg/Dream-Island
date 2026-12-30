@@ -26,6 +26,7 @@ var _late := 0.0
 var _was_down := false
 var _end := 0.0
 var _shown := 0.0
+var _up := 0.0                       ## la caméra lève les yeux vers le Baron, au fond de sa salle
 
 
 func _prepare(_d: Dictionary) -> void:
@@ -405,7 +406,12 @@ func camera(delta: float) -> Array:
 	if _eye == Vector3.INF:
 		_eye = q + v
 	_eye = _eye.lerp(q + v, 1.0 - exp(-delta * 5.0))
-	return [_eye, _eye + Vector3(0, 0.5 - VUE.y, -VUE.z - 0.9), 46.0]
+	# le Baron, au fond de sa salle : on lève un peu les yeux, sinon le titre lui cache la figure
+	var far := 0.0
+	if home.here == DERNIERE and not war.baron.is_empty() and not war.baron.dead:
+		far = clampf((p.z - o.z - float(war.baron.p.y) - 3.0) / 4.0, 0.0, 1.0)
+	_up = lerpf(_up, far, 1.0 - exp(-delta * 2.0))
+	return [_eye, _eye + Vector3(0, 0.5 - VUE.y + 2.0 * _up, -VUE.z - 0.9), 46.0]
 
 
 # --- affichage ---------------------------------------------------------------------------------------------------------------------------------------------

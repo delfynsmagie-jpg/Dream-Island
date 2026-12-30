@@ -6,7 +6,7 @@ extends Node
 
 const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "coquillages", "pomme", "pierre", "couronne", "cadeau", "maison", "dressing", "sommeil", "gestes", "quetes", "banc", "etabli", "construction", "decoration", "travaux", "panneaux", "nuit", "reprise",
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
-	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages",
+	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
 	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir", "galerie"]
 
@@ -23,7 +23,7 @@ const GROUPS := {
 	"mer": ["direct", "mer", "sifflet"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
-	"loisirs": ["vitrine", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
+	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
 
 ## des lundis : aucune fête, aucun rendez-vous. Un essai ne dépend pas de la date où on le lance
@@ -5174,6 +5174,32 @@ func _toggle(p: ReglagesPanel, t: String) -> Interrupteur:
 
 func _reply(p: ReglagesPanel) -> String:
 	return p._list.get_node("Reponse").text if is_instance_valid(p) and p._list.has_node("Reponse") else ""
+
+
+func e_langues() -> void:
+	## On change de langue en pleine partie, au doigt : les panneaux des magasins et les boutons d'action suivent tout de suite.
+	if not Jeu.loose():
+		await e_vitrine()
+	var was := Langue.code()
+	main.player.teleport(main.batiments.threshold("boutique") + Vector2(1.5, 5.0), Vector2(-0.2, -1.0))
+	await wait(func(): return playing() and main.hud._more.size() >= 2, 15.0)      # le compagnon nous rejoint : trois choses à lui dire
+	var signs := main.world.find_children("Enseigne*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is Enseigne)
+	for c: String in ["es", "en", "fr"]:
+		await _settings_tab("Langue")
+		await press(func(b: Bouton) -> bool: return b.name == "Langue_" + c, c)
+		await check("%s : la langue change en pleine partie" % c, await wait(func(): return Langue.code() == c, 20.0))
+		await pause(0.6)
+		await shut()
+		await wait(playing, 6.0)
+		await pause(0.4)
+		await check("%s : les %d panneaux des magasins sont repeints" % [c, signs.size()], signs.size() >= 10 and signs.all(func(e: Enseigne) -> bool: return e.get_child_count() == 1 and e.get_child(0).get_child_count() == 3 and e._said == Langue.t(Enseigne.word(e._of))))
+		var h := main.hud
+		var l := h._act_label
+		await check("%s : le nom de l'action tient a l'ecran (« %s »)" % [c, Langue.t(h._act_text.text)], not l.visible or l.size.x < l.get_combined_minimum_size().x + 1.0 and l.position.x + l.size.x < h.size.x)
+		var tight := h._more.filter(func(b: Bouton) -> bool: return b.size.x < b._fit().x - 15.0 or b.position.x + b.size.x > h.size.x)
+		await check("%s : les autres actions aussi (%s)" % [c, ", ".join(h._more.map(func(b: Bouton) -> String: return Langue.t(b.text)))], tight.is_empty())
+		await shot("langue_" + c)
+	Langue.choose(was)
 
 
 func e_reglages() -> void:
