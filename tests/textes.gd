@@ -1,6 +1,6 @@
 extends "res://tests/singe.gd"
 ## Ouvre toutes les fenêtres, onglet par onglet, aux trois tailles de texte, et signale chaque texte coupé ou qui dépasse.
-## godot --headless --fixed-fps 20 --path . res://tests/textes.tscn [-- largeur=1600]
+## godot --headless --fixed-fps 20 --path . res://tests/textes.tscn [-- largeur=1600 langue=en]
 
 var seen := {}
 var where := ""
@@ -19,6 +19,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("largeur="):
 			w = int(a.trim_prefix("largeur="))
+		elif a.begins_with("langue="):
+			Langue.choose(a.trim_prefix("langue="))
 	_t0 = Time.get_ticks_msec()
 	Settings.values.quality = 0
 	Settings.values.quality_auto = false
@@ -58,7 +60,8 @@ func _ready() -> void:
 			var p: Panneau = windows[k].call()
 			if p == null:
 				continue
-			main._open_panel(p)
+			if p != main.panel:              # quelques fenêtres s'ouvrent elles-mêmes
+				main._open_panel(p)
 			await pause(0.7)
 			await _tabs()
 			if k == "joueur":
@@ -245,6 +248,42 @@ func _windows() -> Dictionary:
 		"date": func() -> Panneau: return DatePanel.new(), "album": func() -> Panneau: return AlbumPanel.new(),
 		"question": func() -> Panneau: return Question.new("Revenir au menu ?", "Ta partie est enregistrée. Tu retrouveras ton île telle que tu la laisses.", "Revenir au menu", "Rester sur l'île"),
 	}
+	# la Galerie des Merveilles, les maisons de défis, l'aéroport, les petits jeux, et ce qui s'ouvre une fois de temps en temps
+	var gallery: Merveilles = main.systems.filter(func(s: Systeme) -> bool: return s is Merveilles)[0]
+	for tab: String in ["pieces", "vetements", "compagnons", "meubles", "objets"]:
+		windows["galerie_" + tab] = func() -> Panneau:
+			var p := GaleriePanel.new(tab)
+			p.caisse = gallery.caisse
+			return p
+	for h: String in ["parcours", "arene", "manoir"]:
+		windows["defi_" + h] = func() -> Panneau:
+			main.defis.choose(h)
+			return main.panel
+	for h: String in ["arene", "manoir"]:
+		windows["points_" + h] = func() -> Panneau:
+			main.defis.open_shop(h)
+			return main.panel
+	windows.merge({
+		"jeux_avion": func() -> Panneau:
+			main.flight.choose()
+			return main.panel,
+		"hangar": func() -> Panneau: return AvionPanel.new(main.flight),
+		"cargo": func() -> Panneau: return BoutiquePanel.new("cargo"), "etoffes": func() -> Panneau: return BoutiquePanel.new("etoffes"), "marche_grisou": func() -> Panneau: return BoutiquePanel.new("boutique"),
+		"symbole": func() -> Panneau: return SymbolePanel.new(5), "graines": func() -> Panneau: return GrainesPanel.new(4), "repas": func() -> Panneau: return RepasPanel.new(),
+		"reveil": func() -> Panneau: return ReveilPanel.new(main), "chapeaux": func() -> Panneau: return ChapeauxPanel.new(), "melodie": func() -> Panneau: return MelodiePanel.new(),
+		"pluie": func() -> Panneau: return PluiePanel.new(), "paires": func() -> Panneau: return PairesPanel.new(), "confiance": func() -> Panneau: return ConfiancePanel.new("aurore"),
+		"offrande": func() -> Panneau: return OffrandePanel.new(main.clouds), "page": func() -> Panneau: return PagesPanel.new(String(Db.livres.keys()[0])),
+		"pancarte": func() -> Panneau: return LecturePanel.new("Pancarte", Db.dialogues.panneau), "licences": func() -> Panneau: return TextePanel.new("Licences", ReglagesPanel.licences()),
+		"code_famille": func() -> Panneau: return SaisiePanel.new("Nouveau code famille", "", "4 chiffres", 4, "Note-le : sans lui, ces choix restent comme ils sont."),
+		"reglages_langue": func() -> Panneau:
+			var p := ReglagesPanel.new()
+			p.first = 7
+			return p,
+		"reglages_famille": func() -> Panneau:
+			var p := ReglagesPanel.new()
+			p.first = 5
+			return p,
+	})
 	_crowd = crowd
 	_web = web
 	return windows
@@ -283,7 +322,7 @@ func _note(what: String, text: String) -> void:
 	var key := text.left(48)
 	if not seen.has(key):
 		seen[key] = true
-		log_line("DEBORDE %s : %s « %s »" % [where, what, text.left(80).replace("\n", " / ")])
+		log_line("DEBORDE %s : %s « %s »" % [where, what, Langue.t(text).left(80).replace("\n", " / ")])
 
 
 func scan() -> void:
@@ -302,7 +341,7 @@ func scan() -> void:
 			var f: Font = c.get_theme_font("font")
 			var fs: int = c.get_theme_font_size("font_size")
 			var wide := 0.0
-			for s: String in c.text.split("\n"):
+			for s: String in Langue.t(c.text).split("\n"):
 				wide = maxf(wide, f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 			if c.autowrap_mode == TextServer.AUTOWRAP_OFF:
 				if wide > r.size.x + 3.0 and (c.clip_text or c.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING):
@@ -317,7 +356,7 @@ func scan() -> void:
 				_note("sort en bas, %.0f > %.0f" % [low, frame.end.y], c.text)
 		elif c is Bouton and c.text != "":
 			looked += 1
-			var need: float = Style.F_TITRE.get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(c.font_size)).x + (c.icon_size + 8.0 if c.icon else 0.0)
+			var need: float = Style.F_TITRE.get_string_size(Langue.t(c.text), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(c.font_size)).x + (c.icon_size + 8.0 if c.icon else 0.0)
 			if need > r.size.x - 8.0:
 				_note("bouton trop petit, %.0f dans %.0f" % [need, r.size.x], c.text)
 			if r.end.x > frame.end.x + 3.0 and not _scrolled(c):
@@ -327,19 +366,19 @@ func scan() -> void:
 			var d := minf(c.size.y - 22.0, 92.0)
 			var w: float = c.size.x - (12.0 + d + 16.0 if c.tex else 22.0) - 14.0
 			if c.wide:
-				if Style.F_TITRE.get_string_size(c.title, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(26)).x > w + 1.0:
+				if Style.F_TITRE.get_string_size(Langue.t(c.title), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(26)).x > w + 1.0:
 					_note("titre de tuile coupe", c.title)
 				if c.text != "":
-					var h := Style.F_TEXTE.get_multiline_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(20)).y
-					if h > Style.F_TEXTE.get_multiline_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(20), 3).y + 1.0:
+					var h := Style.F_TEXTE.get_multiline_string_size(Langue.t(c.text), HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(20)).y
+					if h > Style.F_TEXTE.get_multiline_string_size(Langue.t(c.text), HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(20), 3).y + 1.0:
 						_note("tuile : plus de trois lignes", c.text)
 					elif h + Style.ts(26) * 1.15 > c.size.y - 4.0:
 						_note("tuile trop basse, %.0f dans %.0f" % [h + Style.ts(26) * 1.15, c.size.y], c.text)
-			elif Style.F_TITRE.get_string_size(c.title, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(24)).x > c.size.x - 6.0:
+			elif Style.F_TITRE.get_string_size(Langue.t(c.title), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(24)).x > c.size.x - 6.0:
 				_note("titre de tuile trop large", c.title)
 		elif c is Interrupteur:
 			looked += 1
-			if Style.F_SOUS.get_string_size(c.label, HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(26)).x > c.size.x - 120.0:
+			if Style.F_SOUS.get_string_size(Langue.t(c.label), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(26)).x > c.size.x - 120.0:
 				_note("reglage coupe", c.label)
 
 

@@ -140,6 +140,28 @@ jobs:
       - id: pages
         uses: actions/deploy-pages@v5
 
+  # On ouvre le site comme un téléphone, on touche l'écran, et on écoute. Ce contrôle ne bloque rien : il se lit dans le journal.
+  ecoute:
+    name: Écouter le site
+    needs: fabrique
+    if: ${{ github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: build
+      - run: |
+          mkdir -p build/site && tar -C build/site -xf build/artifact.tar
+          mkdir -p /tmp/ecoute && cp outils_web/ecoute.mjs /tmp/ecoute/ && cd /tmp/ecoute && npm init -y > /dev/null && npm i playwright-core@1 > /dev/null
+          (python3 $GITHUB_WORKSPACE/outils_web/serveur_essai.py $GITHUB_WORKSPACE/build/site 8099 /tmp/journal > /dev/null 2>&1 &)
+          sleep 1 && node ecoute.mjs http://127.0.0.1:8099/ 100
+
   # GitHub prête peu de Mac, et abandonne au bout d'un quart d'heure d'attente. On demande donc trois sortes de machines, l'une après l'autre.
   mac:
     name: Fabriquer l'IPA
