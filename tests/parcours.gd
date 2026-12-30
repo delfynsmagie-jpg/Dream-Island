@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir", "galerie"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -7579,7 +7579,7 @@ func _manoir_robot(g: Donjon) -> Callable:
 		if g.war.charge >= 1.0:
 			g.war.nova()
 		if g.phase == "libre":
-			var d := LieuManoir.door_at(g.room)
+			var d := g.home.door_at(g.room)
 			var to := Vector2(d.x, d.y + 0.9) if absf(p.x - d.x) > 0.35 and p.y > d.y + 0.4 else Vector2(d.x, d.y - 2.4)
 			return (to - p).normalized()
 		# il recule devant ce qui approche, et saute quand un cercle le menace
@@ -8182,3 +8182,318 @@ func _tab_of(p: Node, t: String) -> Bouton:
 		if b.get_meta("tab", "") == t:
 			return b
 	return null
+
+
+# --- sous le bateau : les abysses et leur temple ---------------------------------------------------------------------------------------------
+
+func _give_boat() -> void:
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(16) + 5)
+	Vehicules.store().a[Navigation.ID] = 0
+	main.sea._moor()
+
+
+func _sail_out() -> void:
+	## Prend la barre et se met au large, loin de tout.
+	var S := main.sea
+	if not S.aboard():
+		main.player.teleport(Vector2(main.places.pier.x - 0.4, main.places.pier.y + 9.6), Vector2(0, 1))
+		await pause(0.3)
+		main._act(S._boat_i)
+		await wait(func(): return S.aboard() and not main._busy, 6.0)
+	var far := Vector2.INF
+	for r: float in [70.0, 76.0, 82.0]:
+		for a in 24:
+			var q := Vector2.from_angle(a * TAU / 24.0) * r
+			if far == Vector2.INF and Navigation.offshore(main.walk, q) and Large.islet_at(q, 16.0) == "" and Navigation.deep(main.walk, q, 13.0):
+				far = q
+	main.player.global_position = Vector3(far.x, 0, far.y)
+	main.player.dir = -far.normalized()
+	main.cam.yaw = atan2(far.x, far.y) + 0.4
+	main.cam.snap()
+	await pause(0.6)
+
+
+func e_abysses() -> void:
+	## Sauter du bateau, nager autour, remonter à bord, plonger, ramasser, respirer les bulles, manquer d'air, s'équiper chez Boréal.
+	await wait(playing, 8.0)
+	var S := main.sea
+	var A := main.abyss
+	var worn: Dictionary = Jeu.state.look.duplicate(true)
+	Jeu.state.outfits.erase(Plongee.SUIT)
+	_give_boat()
+	await _sail_out()
+	await check("au large, sur son bateau", S.aboard() and Navigation.offshore(main.walk, main.player.pos2()))
+	main.hud._jump.pressed.emit()
+	await pause(0.6)
+	await check("sans combinaison, on reste a bord", S.aboard() and main.hud._toasts.get_child_count() > 0)
+	Jeu.state.outfits.append(Plongee.SUIT)
+	await pause(0.3)
+	main.hud._jump.pressed.emit()
+	await pause(0.35)
+	await shot("abysses_saut")
+	await check("on saute a l'eau", await wait(func(): return main.player.swimming and not main._busy, 5.0) and not S.aboard())
+	await pause(0.8)
+	var spot: Vector2 = S.where()[0]
+	await check("le bateau attend la ou on l'a laisse", is_instance_valid(S._boat) and spot.distance_to(main.player.pos2()) < 4.5 and S._boat.global_position.distance_to(Vector3(spot.x, 0, spot.y)) < 0.4)
+	await check("en combinaison, au large", String(main.player.avatar.look.top[0]) == Plongee.SUIT and S.at_sea())
+	var offers := func() -> Array: return [main.current.label if main.current else ""] + main.hud._more.map(func(b: Bouton) -> String: return b.text)
+	await wait(func(): return "Plonger" in offers.call() and "Remonter à bord" in offers.call(), 4.0)
+	await check("a cote du bateau, on peut plonger ou remonter a bord (%s)" % ", ".join(offers.call()), "Plonger" in offers.call() and "Remonter à bord" in offers.call())
+	await shot("abysses_a_l_eau")
+	# on ne s'eloigne pas au-dela d'une douzaine de metres
+	var out := (main.player.pos2() - spot).normalized()
+	main.hud.stick = Vector2.ZERO
+	for k in 60:
+		main.player.stick = out
+		main.player.path = PackedVector2Array([main.player.pos2() + out * 3.0])
+		main.player._path_i = 0
+		await pause(0.12)
+	await check("on nage autour du bateau, pas plus loin (%.1f m)" % main.player.pos2().distance_to(spot), main.player.pos2().distance_to(spot) > 8.0 and main.player.pos2().distance_to(spot) < 12.5 and main.player.swimming)
+	main.player.stop_path()
+	main.player.stick = Vector2.ZERO
+	await pause(0.5)
+	await check("loin du bateau, le grand bouton propose de plonger", await wait(func(): return main.current != null and main.current.kind == "abysse_plonger", 3.0))
+	main.save()
+	var kept := Vector2(Jeu.state.pos[0], Jeu.state.pos[1])
+	await check("la partie s'enregistre au ponton, pas en pleine mer", kept.distance_to(S.shore_pos()) < 0.1)
+	# remonter à bord, puis replonger
+	main.player.go_to(spot + out * 2.6)
+	await wait(func(): return main.player.pos2().distance_to(spot) < 3.0, 8.0)
+	await pause(0.3)
+	main._act(S._boat_i)
+	await check("on remonte a bord", await wait(func(): return S.aboard() and not main._busy, 6.0))
+	await pause(1.4)
+	await check("et l'on retrouve ses vetements", main.player.avatar.look.top == worn.top and main.player.ride.id == "bateau")
+	await shot("abysses_remonte")
+	main.hud._jump.pressed.emit()
+	await wait(func(): return main.player.swimming and not main._busy, 5.0)
+	await pause(0.4)
+	# en bas
+	main.hud.second_pressed.emit("plonger_abysse")
+	await check("on plonge dans les abysses", await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 12.0))
+	await pause(0.8)
+	var L := main.room as LieuAbysses
+	if not await check("le fond de la mer est la", L != null and is_instance_valid(A.ui) and L.finds.size() == Abysses.PRISES):
+		return
+	await check("sans equipement : trente secondes d'air (%.0f)" % Abysses.capacity(), Abysses.capacity() == Abysses.SOUFFLE and A.air > 26.0)
+	await shot("abysses_fond")
+	var a0 := A.air
+	await pause(1.5)
+	await check("l'air baisse (%.1f -> %.1f)" % [a0, A.air], A.air < a0 - 1.0 and A.air > a0 - 2.4)
+	main._open_bag()
+	await pause(0.5)
+	a0 = A.air
+	await pause(1.2)
+	await check("sac ouvert, l'air ne bouge pas", main.panel != null and is_equal_approx(A.air, a0))
+	main.panel.close()
+	await wait(playing, 4.0)
+	# ramasser
+	A.air = 30.0
+	var n: int = L.finds.keys()[0]
+	var id: String = L.finds[n][2]
+	var had := Jeu.total(id)
+	_dive_to(L, Vector2(L.finds[n][0].position.x, L.finds[n][0].position.z) + Vector2(0, 1.0))
+	await check("le bouton propose de ramasser", await wait(func(): return main.current != null and main.current.kind == "abysse_prise", 4.0))
+	await shot("abysses_prise")
+	main._act(main.current)
+	await pause(0.7)
+	await check("%s est dans le sac" % id, Jeu.total(id) == had + 1 and not L.finds.has(n) and Jeu.state.collection.has(id))
+	# un battement de pieds
+	var y0 := main.player.global_position.y
+	main.hud._jump.pressed.emit()
+	await pause(0.7)
+	await check("un battement de pieds : on s'eleve (%.1f m)" % (main.player.global_position.y - y0), main.player.global_position.y > y0 + 0.8)
+	# une huître
+	A.air = 30.0
+	var k: int = range(L.clams.size()).filter(func(i: int) -> bool: return (L.clams[i][1] as Node3D).visible)[0]
+	var pearl: Interactable = L.clams[k][2]
+	_dive_to(L, Vector2(pearl.pos.x - Interieur.ORIGIN.x, pearl.pos.z - Interieur.ORIGIN.z) + Vector2.from_angle(1.2) * 1.3)
+	await check("l'huitre geante s'ouvre", await wait(func(): return pearl.enabled, 10.0))
+	await pause(0.4)
+	await shot("abysses_huitre")
+	had = Jeu.total("perle_noire")
+	if pearl.enabled:
+		main._act(pearl)
+	else:
+		await wait(func(): return pearl.enabled, 10.0)
+		main._act(pearl)
+	await pause(0.4)
+	await check("une perle noire", Jeu.total("perle_noire") == had + 1 and not pearl.enabled)
+	# les bulles redonnent de l'air
+	A.air = 9.0
+	await pause(0.4)
+	await shot("abysses_peu_d_air")
+	_dive_to(L, Vector2(L.vents[1].x, L.vents[1].z) + Vector2(0.9, 0.0))
+	await pause(1.6)
+	await check("les bulles redonnent de l'air (%.0f s)" % A.air, A.air > 20.0)
+	await shot("abysses_bulles")
+	# le coffre de l'épave
+	A.air = 30.0
+	var gold := int(Jeu.state.songes)
+	_dive_to(L, Vector2(L.coffre.position.x, L.coffre.position.z) + Vector2(0.6, 1.4))
+	await wait(func(): return main.current != null and main.current.kind == "abysse_epave", 4.0)
+	main._act(A._chest_i())
+	await pause(0.8)
+	await shot("abysses_epave")
+	await check("le coffre de l'epave (+%d)" % (int(Jeu.state.songes) - gold), int(Jeu.state.songes) >= gold + 160 and not A._chest_i().enabled)
+	# plus d'air
+	var bag := Jeu.total("perle_noire")
+	A.air = 1.2
+	await check("sans air, on remonte tout seul", await wait(func(): return not main.inside and playing(), 14.0))
+	await pause(0.6)
+	await check("a cote du bateau, sans rien perdre", main.player.swimming and S.at_sea() and main.player.pos2().distance_to(spot) < 13.0 and Jeu.total("perle_noire") == bag and not is_instance_valid(A.ui))
+	await shot("abysses_surface")
+	# l'équipement de Boréal
+	for d in 12:
+		var ids: Array = Commerce.stock("couture", d, 16, "ete", 7).map(func(x: Dictionary) -> String: return x.id)
+		if d % 4 == 0:
+			await check("jour %d : tout l'equipement est chez Boreal" % d, ([Abysses.CASQUE] + Abysses.BOUTEILLES).all(func(w: String) -> bool: return "tenue:" + w in ids))
+	Jeu.state.outfits.append(Abysses.CASQUE)
+	await check("le casque : une minute", Abysses.capacity() == 60.0)
+	var more := [90.0, 180.0, 360.0]
+	for i in 3:
+		Jeu.state.outfits.append(Abysses.BOUTEILLES[i])
+		await check("%s : %.0f secondes" % [Abysses.BOUTEILLES[i], Abysses.capacity()], Abysses.capacity() == 60.0 + more[i])
+	A.dive()
+	await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 12.0)
+	await pause(0.8)
+	L = main.room as LieuAbysses
+	await check("casque et bouteille sont portes", main.player.avatar.look.hat[0] == Abysses.CASQUE and main.player.avatar.look.bag[0] == Abysses.BOUTEILLES[2] and A.air > 400.0)
+	main.cam.yaw = 2.6
+	main.cam.snap()
+	await pause(0.5)
+	await shot("abysses_equipement")
+	main.cam.yaw = 0.3
+	main.cam.snap()
+	await pause(0.4)
+	await shot("abysses_bouteilles")
+	await check("ce qui est pris ne revient pas tout de suite", not L.finds.has(n) and L.finds.size() == Abysses.PRISES - 1)
+	# le temple, puis retour
+	_dive_to(L, Vector2(float(L.plan_.temple[0]), float(L.plan_.temple[1]) + 2.4))
+	await check("devant la grande porte", await wait(func(): return main.current != null and main.current.kind == "abysse_temple", 5.0))
+	await pause(0.6)
+	await shot("abysses_temple")
+	main._act(main.current)
+	await check("on entre dans le temple", await wait(func(): return main.inside and main.room is LieuTemple and playing(), 14.0))
+	await pause(0.8)
+	await check("ici, on respire et on marche", not main.player.swimming and not main.player.aloft and not is_instance_valid(A.ui) and main.player.avatar.look.hat[0] == Abysses.CASQUE)
+	await shot("temple_vestibule")
+	main._go_out("abysses")
+	await check("retour devant le temple, bouteilles pleines", await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 12.0) and A.air > 400.0 and A._zone == 3)
+	await pause(0.5)
+	A.ui._up.pressed.emit()
+	await check("le bouton Remonter ramene a la surface", await wait(func(): return not main.inside and playing(), 12.0) and main.player.swimming)
+	main._act(S._boat_i)
+	await wait(func(): return S.aboard() and not main._busy, 6.0)
+	await pause(1.4)
+	await check("a bord, au sec, dans ses vetements", main.player.avatar.look.top == worn.top and (main.player.avatar.look.hat as Array) == (worn.hat as Array) and absf(main.player.avatar.rotation.x) < 0.1)
+	# retour au port
+	main.player.global_position = Vector3(S.shore_pos().x - 1.9, 0, S.shore_pos().y + 1.6)
+	await pause(0.8)
+	S.land(S.landing())
+	await wait(func(): return not S.aboard() and not main._busy, 6.0)
+	await pause(0.4)
+	await check("a terre : le bouton de saut resaute", not main.player.swimming and main.walk.raft.z == 0.0)
+
+
+func _dive_to(L: LieuAbysses, p: Vector2) -> void:
+	## Se place au fond, à cet endroit, sans quitter la nage.
+	var q := L.sol.free_spot(L._w(p))
+	main.player.global_position.x = q.x
+	main.player.global_position.z = q.y
+	main.player.stop_path()
+	main.abyss._lift = 0.0
+	main.abyss._vy = 0.0
+	main.abyss._height(1.0)
+	main.player.dir = (L._w(p) - q).normalized() if q.distance_to(L._w(p)) > 0.1 else Vector2(0, -1)
+	main.cam.yaw = 0.3
+	main.cam.snap()
+
+
+func e_temple() -> void:
+	## Le donjon sous l'eau : cinq salles, le Roi Bernard, le coffre que l'on ouvre soi-même, la récompense et le petit poulpe.
+	await wait(playing, 8.0)
+	if not Jeu.state.outfits.has(Plongee.SUIT):
+		Jeu.state.outfits.append(Plongee.SUIT)
+	_give_boat()
+	Defis.mine().temple.vaincus = 0
+	Jeu.state.flags.erase("poulpe")
+	main._gate = [Vector2(main.places.pier.x, main.places.pier.y + 4.0), Vector2(0, 1)]
+	await main._go_in("temple")
+	await wait(func(): return main.inside and main.room is LieuTemple and playing(), 12.0)
+	await pause(0.8)
+	var home := main.room as LieuTemple
+	home.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "mosaique").map(func(i: Interactable) -> void: main._act(i))
+	await check("la mosaique raconte la regle du jeu", await wait(func(): return main.box.is_open(), 5.0))
+	await talk_through([], 6)
+	await wait(playing, 6.0)
+	var door: Interactable = home.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "porte_temple")[0]
+	main._act(door)
+	await check("la grande porte propose deux marees", await wait(func(): return main.panel is DefiPanel and main.panel.cards.size() == 2, 6.0))
+	await pause(0.6)
+	await shot("temple_choix")
+	await press_text("Entrer")
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	var g := main.defis.game as DonjonMarin
+	if not await check("le donjon commence", g != null and g.war is GardiensMarins):
+		return
+	var walk_ := _manoir_robot(g)
+	g.robot = func() -> Vector2:
+		if g.phase == "coffre":
+			return (Vector2(home.tresor.position.x, home.tresor.position.z) - g.rel()).normalized()
+		return walk_.call()
+	var seen := {}
+	var lost := 0
+	var gold := int(Jeu.state.songes)
+	var pets_ := Compagnons.all().size()
+	while is_instance_valid(g) and g.running and g.t < 900.0 and g.phase != "coffre":
+		await pause(0.5)
+		if not is_instance_valid(g) or not g.running:
+			break
+		if g.phase == "combat" and not seen.has(g.room) and g.war.foes.size() > 2 or g.room == 5 and not g.war.baron.is_empty() and not seen.has(5):
+			seen[g.room] = true
+			await pause(1.2)
+			await shot("temple_salle_%d" % g.room)
+			if is_instance_valid(g) and g.running and g.phase == "combat":
+				await check("salle %d : la coquille se referme derriere nous" % g.room, not home.portes[g.room - 1][3])
+		lost = g.war.lost if is_instance_valid(g) else lost
+	await check("les cinq salles du temple sont passees (%s)" % str(seen.keys()), seen.size() == 5)
+	await check("le Roi Bernard est vaincu (%.0f s, assis %d fois), son coffre attend" % [g.t if is_instance_valid(g) else -1.0, lost], is_instance_valid(g) and g.won and g.phase == "coffre" and home.tresor.visible and not home.tresor.get_meta("ouvert"))
+	await shot("temple_coffre_ferme")
+	await check("on va l'ouvrir soi-meme", await wait(func(): return is_instance_valid(g) and g.opened, 20.0))
+	await pause(1.7)
+	await shot("temple_poulpe")
+	await wait(func(): return main.panel is ConcertPanel, 12.0)
+	await pause(1.6)
+	await shot("temple_fin")
+	await check("une grosse recompense (%d piecettes)" % (int(Jeu.state.songes) - gold), int(Jeu.state.songes) >= gold + Abysses.PREMIER and Jeu.total("couronne_bernard") >= 1 and Jeu.total("perle_noire") >= 3)
+	await press_text("Terminer")
+	await check("le petit poulpe veut un nom", await wait(func(): return main.panel is CompagnonPanel, 10.0))
+	await pause(0.8)
+	await shot("temple_compagnon")
+	main.panel.close()
+	await wait(func(): return Compagnons.all().size() == pets_ + 1, 6.0)
+	await check("il est a nous, pour toujours", Compagnons.current().get("e", "") == "poulpe" and Jeu.flag("poulpe"))
+	await wait(playing, 8.0)
+	# la fois suivante, le coffre est moins rempli, et le poulpe ne revient pas
+	await check("la premiere fois est passee", not Abysses.first_time())
+	main.defis.begin("temple", 1)
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	g = main.defis.game as DonjonMarin
+	g.pool = 40
+	gold = int(Jeu.state.songes)
+	main.defis.ask_quit()
+	await pause(0.6)
+	await shot("temple_question")
+	await press_text("Arrêter")
+	await wait(func(): return main.panel is ConcertPanel, 10.0)
+	await press_text("Terminer")
+	await wait(playing, 8.0)
+	await check("partir avant la fin garde ce que l'on a ramasse (+%d)" % (int(Jeu.state.songes) - gold), int(Jeu.state.songes) >= gold + 40)
+	main._go_out("abysses")
+	await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 12.0)
+	await main.abyss.surface()
+	await wait(func(): return not main.inside and playing(), 12.0)
+	await check("de retour sur l'ile, il nous suit", await wait(func(): return main.pets.pet != null and main.pets.pet.bete != null, 6.0))
+	await pause(1.5)
+	await shot("temple_poulpe_ile")

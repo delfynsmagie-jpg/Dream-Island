@@ -15,6 +15,7 @@ const LETTRES := [
 	["metiers", "cumin", "On embauche !", "{nom},\n\nJ'ai douze tables, une louche et deux bras. Viens servir à La Casserole d'Étoiles : tu gagnes des piécettes, et les pourboires sont pour toi.\n\nÉglantine cherche aussi quelqu'un pour ses bouquets, et Nougat prête son vélo pour la tournée du courrier.\n\nOn apprend sur place. Le tablier est fourni.\n\nCumin"],
 	["marche", "grisou", "Demain, ou après-demain, je sors", "{nom},\n\nLe mercredi, le samedi et le dimanche, de 8 h à midi, c'est jour de marché. Tous les marchands de l'île sortent leur étal devant leur boutique.\n\nOn y vend comme dedans, mais au soleil. Et on se plaint du voisin, qui a mis sa table trop près.\n\nLe soir, quand c'est fermé, c'est fermé : on rentre dormir à la Maison des marchands. Repasse le lendemain, on aura les idées claires.\n\nGrisou"],
 	["enigmes", "neree", "Une drôle de fumée", "{nom},\n\nAu sud, il y a un îlot avec une seule maison. Sa cheminée fume des points d'interrogation. J'ai mis mes lunettes : c'est bien ça.\n\nCelui qui y vit s'appelle Maître Rébus. Il a un coffre énorme, trois serrures, et trois épreuves. Dont une course de bateaux. Je ne dis pas qui l'a perdue.\n\nVas-y avec ton petit bateau.\n\nNérée"],
+	["bateau", "boreal", "Sous ton bateau, il y a quelque chose", "{nom},\n\nHier, j'ai laissé tomber mon dé à coudre du bout du ponton. Il a mis très, très longtemps à arriver.\n\nIl y a un fond, donc. Et un vrai : du corail, des algues hautes comme des maisons, des bêtes qui s'éclairent toutes seules. Nérée parle même d'un temple, mais Nérée parle beaucoup.\n\nVa au large, saute de ton bateau, et plonge. J'ai cousu un casque et trois bouteilles d'air pour ceux qui veulent rester plus longtemps.\n\nSi tu vois mon dé, garde-le.\n\nBoréal", "abysses"],
 	["defis", "pistache", "Trois maisons, trois façons d'avoir peur", "{nom},\n\nTrois maisons vides ont ouvert, à Belle-Étoile. À l'arène, on se bat avec des gants en mousse. Au manoir, il y a des ombres, et un baron. Et dans la troisième, on saute partout.\n\nLes points de l'arène et du manoir s'échangent sur place. Le parcours paie en piécettes.\n\nMoi, je reste au Palais des Jeux. J'ai le vertige, et peur du noir.\n\nPistache"],
 	["aeroport", "aubin", "Un aéroport, rien que ça", "{nom},\n\nUn pilote a laissé des plans sur mon bureau. Une piste, une tour, un hall. Et le tout flotte.\n\nSi tu veux le construire, viens à la mairie, dans « Projets ». Tu choisis où le poser, sur l'eau, contre le rivage.\n\nOn pourra jouer dans les airs. Et même, un jour, avoir son avion. J'ai vu le prix. Je me suis assis.\n\nAubin"],
 	["quai_cargo", "aubin", "Un géant voudrait se garer", "{nom},\n\nUn énorme bateau de marchandises passe au large tous les matins. Son capitaine m'a crié qu'il s'arrêterait bien, s'il y avait un quai à sa taille.\n\nIl vend de tout, à moitié prix, de 8 h à 10 h. Ensuite, il repart, et il ne discute pas.\n\nLes plans du quai sont à la mairie, dans « Projets ».\n\nAubin"],
@@ -60,14 +61,15 @@ static func announce() -> String:
 	if int(Jeu.state.get("annonce", -9)) == Clock.tour:
 		return ""
 	for l: Array in LETTRES:
-		if Jeu.flag("lettre_" + l[0]) or not Jeu.open(l[0]):
+		var what: String = l[4] if l.size() > 4 else l[0]      # deux lettres peuvent attendre le même niveau
+		if Jeu.flag("lettre_" + what) or not Jeu.open(l[0]) or what == "abysses" and not Navigation.owned():
 			continue
-		Jeu.set_flag("lettre_" + l[0])
-		if _knows(l[0]):
+		Jeu.set_flag("lettre_" + what)
+		if _knows(what):
 			continue
 		Jeu.state["annonce"] = Clock.tour
 		Courrier.deliver(l[1], l[2], Courrier.fill(l[3]))
-		return l[0]
+		return what
 	return ""
 
 
@@ -85,6 +87,8 @@ static func _knows(what: String) -> bool:
 			return int(Jeu.state.stats.get("etals", 0)) > 0
 		"enigmes":
 			return int(Jeu.state.stats.get("ilot_enigmes", 0)) > 0
+		"abysses":
+			return int(Jeu.state.stats.get("abysses", 0)) > 0
 		"defis":
 			return ["parcours", "combats", "manoirs"].any(func(k: String) -> bool: return int(Jeu.state.stats.get(k, 0)) > 0)
 		"aeroport", "quai_cargo":

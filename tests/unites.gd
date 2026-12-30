@@ -63,7 +63,7 @@ func t_contenu() -> void:
 
 func t_modeles() -> void:
 	var names := {}
-	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures", "avatar_galerie"]:
+	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures", "avatar_galerie", "avatar_h", "avatar_f", "avatar_homme", "avatar_plongee"]:
 		var n: Node = load("res://assets/models/%s.glb" % f).instantiate()
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			names[String(m.name)] = true
@@ -931,7 +931,7 @@ func t_homme_femme() -> void:
 			if shop != "cargo":
 				check("%s, %s : en deux mois, on voit au moins %d pieces" % [c, shop, seen.size()], seen.size() >= int({"couture": 80, "paillette": 30, "etoffes": 14}[shop]))
 		points[c] = Rollers.goods().filter(func(g: Array) -> bool: return String(g[0]).begins_with("tenue:")).size()
-		check("%s : la Galerie montre ce qui lui va" % c, Galerie.shelf("vetements").all(func(a: Dictionary) -> bool: return a.tenue.all(func(w: String) -> bool: return Avatar.fits(Db.wardrobe_item(w), c) or w == "g_canotier")))
+		check("%s : la Galerie montre ce qui lui va" % c, Galerie.shelf("vetements").all(func(a: Dictionary) -> bool: return a.tenue.all(func(w: String) -> bool: return Avatar.fits(Db.wardrobe_item(w), c))))
 		var all_ := Progres.members("tenues") if Db.collections.has("tenues") else []
 		check("%s : sa collection se termine" % c, all_.all(func(i: String) -> bool: return Jeu.suits(Db.wardrobe_item(i.trim_prefix("tenue:")))))
 	check("autant d'habits a gagner en rollers", points.h == points.f)
@@ -2522,10 +2522,13 @@ func Eaux_points(e: Eaux) -> Array:
 
 func t_vitrines() -> void:
 	## Chaque matin, tout est nouveau ; et tout le catalogue finit par passer.
+	var always := {}                                                      # l'équipement de plongée : toujours en vente chez Boréal
+	for w: String in [Abysses.CASQUE] + Abysses.BOUTEILLES:
+		always["tenue:" + w] = true
 	for shop: String in ["boutique", "couture", "port", "cafe"]:
 		var seen := {}
 		for d in range(1, 60):
-			var kind := func(x: Dictionary) -> bool: return not String(x.id).begins_with("style:") and x.id not in ["perle_reve", "coquillage_nacre", "bois_flotte", "bouteille", "poire", "orange", "peche", "citron", "cerise", "fraise", "tenue:combinaison"] and (String(x.id).contains(":") or Db.items[x.id].get("cat", "") != "saison")
+			var kind := func(x: Dictionary) -> bool: return not String(x.id).begins_with("style:") and x.id not in ["perle_reve", "coquillage_nacre", "bois_flotte", "bouteille", "poire", "orange", "peche", "citron", "cerise", "fraise", "tenue:combinaison"] and not always.has(x.id) and (String(x.id).contains(":") or Db.items[x.id].get("cat", "") != "saison")
 			var a: Array = Commerce.stock(shop, d, 30, "ete", 7).filter(kind).map(func(x: Dictionary) -> String: return x.id)
 			var b: Array = Commerce.stock(shop, d + 1, 30, "ete", 7).filter(kind).map(func(x: Dictionary) -> String: return x.id)
 			check("%s, jour %d : rien de la veille" % [shop, d], a.size() >= 6 and not a.any(func(id: String) -> bool: return id in b))
@@ -2533,6 +2536,8 @@ func t_vitrines() -> void:
 				seen[id] = true
 			if shop == "couture":
 				check("jour %d : la combinaison est en vitrine" % d, Commerce.stock(shop, d, 1, "ete", 7).any(func(x: Dictionary) -> bool: return x.id == "tenue:combinaison"))
+				var gear := func(level: int) -> int: return Commerce.stock(shop, d, level, "ete", 7).filter(func(x: Dictionary) -> bool: return always.has(x.id)).size()
+				check("jour %d : le casque et les trois bouteilles aussi, dès que l'on a un bateau" % d, gear.call(30) == 4 and gear.call(Navigation.level()) == 4 and gear.call(Navigation.level() - 1) == 0)
 		print("%s : %d articles differents en deux mois" % [shop, seen.size()])
 
 
@@ -5371,6 +5376,9 @@ func t_galerie() -> void:
 		for w: String in a.get("tenue", []):
 			check("%s : la piece %s existe, et n'est qu'ici" % [a.id, w], Db.wardrobe_item(w).get("galerie", false) and not worn.has(w) and Galerie.of_look(w) == a.id)
 			worn[w] = true
+		for w: String in a.get("homme", {}).get("tenue", []):
+			worn[w] = true
+			check("%s : sa version pour homme existe, avec son image" % a.id, Db.wardrobe_item(w).get("galerie", false) and Galerie.of_look(w) == a.id and ResourceLoader.exists("res://assets/icons/galerie/%s_h.png" % a.id))
 		if a.has("bete"):
 			var f := Compagnons.fiche(a.bete)
 			check("%s : le compagnon existe, et ne s'adopte pas chez Brume" % a.id, f.has("galerie") and f.has("cadeau") and ResourceLoader.exists("res://assets/icons/objets/bete_%s.png" % a.bete) and ResourceLoader.exists(Son.path_of(f.cri)))
@@ -5512,6 +5520,24 @@ func t_galerie_tenues() -> void:
 			check("effet %s : la forme %s existe" % [k, q[0]], Eclat.SORTES.has(q[0]) or q[0] in ["halo", "bocal", "aurore", "cercle"])
 		check("effet %s : ce qu'il seme" % k, not Atours.EFFETS[k].has("pas") or Atours.PAS.has(Atours.EFFETS[k].pas))
 
+
+
+func t_vitrine_complete() -> void:
+	## L'Île terminée suit chaque version : dès que le jeu gagne un bâtiment, un véhicule, un objet, un vêtement, un compagnon ou une
+	## étape, elle doit l'avoir aussi. Sinon, la version ne peut pas sortir. Pour la compléter : tools/dev/batir_vitrine.tscn -- suite
+	var was: Dictionary = Jeu.state
+	Vitrine.prepare()
+	Vitrine.quiet_day()                                                   # comme le jeu le fait : plus aucune quête à l'écran
+	var out := Vitrine.missing()
+	check("Île terminée : il n'y manque rien%s" % ("" if out.is_empty() else " (%d : %s)" % [out.size(), ", ".join(out.slice(0, 12))]), out.is_empty())
+	var w: Dictionary = Jeu.state.world
+	check("elle compte tous les bâtiments de l'île (%d)" % Vitrine.buildings().size(), Vitrine.buildings().size() >= 21)
+	for b: String in Vitrine.buildings():
+		var o: Array = w.batiments.values().filter(func(x: Dictionary) -> bool: return x.b == b)
+		check("Île terminée : %s est debout, sans échafaudage" % b, o.size() >= 1 and int(o[0].get("j", 0)) == 0)
+	check("on y conduit tout (%d véhicules)" % Db.vehicules.size(), Vehicules.store().a.size() == Db.vehicules.size() and Navigation.owned() and Vol.owns("avion") and Vol.owns("helico"))
+	check("on y plonge longtemps (%.0f s)" % Abysses.capacity(), Abysses.capacity() == 420.0)
+	Jeu.state = was
 
 
 func t_langues() -> void:

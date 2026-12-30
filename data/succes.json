@@ -1141,5 +1141,50 @@
   "n": 2,
   "songes": 6000,
   "titre": "Pilote de l'île"
+ },
+ "abysses_1": {
+  "nom": "Le grand bleu",
+  "desc": "Plonger dix fois dans les abysses.",
+  "icone": "bulles",
+  "mesure": "stat:abysses",
+  "n": 10,
+  "songes": 1200,
+  "titre": "Enfant du grand bleu"
+ },
+ "abysses_2": {
+  "nom": "Poches pleines d'eau",
+  "desc": "Remonter cent trouvailles des abysses.",
+  "icone": "cristal",
+  "mesure": "stat:abysse_prises",
+  "n": 100,
+  "songes": 3000,
+  "titre": "Jardinier des abysses"
+ },
+ "abysses_3": {
+  "nom": "Collier de nuit",
+  "desc": "Trouver vingt perles noires.",
+  "icone": "bulles",
+  "mesure": "stat:perles_noires",
+  "n": 20,
+  "songes": 3500,
+  "titre": "Ami des huîtres"
+ },
+ "temple_1": {
+  "nom": "Le roi est frileux",
+  "desc": "Vaincre le Roi Bernard.",
+  "icone": "coupe",
+  "mesure": "stat:bernards",
+  "n": 1,
+  "songes": 1500,
+  "titre": "Champion du temple"
+ },
+ "temple_2": {
+  "nom": "La couronne lui va mieux",
+  "desc": "Vaincre quinze fois le Roi Bernard.",
+  "icone": "coupe",
+  "mesure": "stat:bernards",
+  "n": 15,
+  "songes": 5000,
+  "titre": "Terreur des bernard-l'ermite"
  }
 }

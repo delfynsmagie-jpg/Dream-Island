@@ -394,6 +394,12 @@ def _(k):
     k.line(*pts, w=9)
 
 
+@I("bulles")
+def _(k):
+    for x, y, r in ((40, 58, 29), (73, 30, 17), (77, 72, 10)):
+        k.dot(x, y, r); k.erase(); k.dot(x, y, r - 7.5); k.erase(False); k.cur((x - r * 0.50, y - r * 0.10), (x - r * 0.46, y - r * 0.40), (x - r * 0.28, y - r * 0.54), (x - r * 0.08, y - r * 0.56), w=5.5 if r > 12 else 3.5)
+
+
 @I("goutte")
 def _(k): k.cur((50, 12), (62, 34), (78, 46), (78, 62), (78, 94), (22, 94), (22, 62), (22, 46), (38, 34), (50, 12), fill=True, close=True); k.erase(); k.cur((34, 62), (34, 74), (42, 80), (50, 81), w=5); k.erase(False)
 

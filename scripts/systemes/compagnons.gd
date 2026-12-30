@@ -867,7 +867,7 @@ func open_gift(kind: String, done: Callable) -> void:
 		if all().size() == had:
 			var d := p.draft
 			if Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), String(d.n)) != "":
-				Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), {"baleineau": "Écume", "dragonnet": "Braise"}.get(kind, "Merveille"))
+				Compagnons.welcome_gift(kind, int(d.p), int(d.v), int(d.c), {"baleineau": "Écume", "dragonnet": "Braise", "poulpe": "Ventouse"}.get(kind, "Merveille"))
 		done.call()
 		refresh()
 		main.save()

@@ -35,6 +35,10 @@ func kinds() -> Dictionary:
 	return _all
 
 
+func waves() -> Dictionary:
+	return VAGUES_SALLE
+
+
 func area() -> Rect2:
 	return home.sol.salles[clampi(room, 0, home.sol.salles.size() - 1)]
 
@@ -75,7 +79,7 @@ func left() -> float:
 func wake(k: int) -> void:
 	## La salle k s'éveille.
 	room = k
-	_waves = (VAGUES_SALLE.get(k, []) as Array).duplicate(true)
+	_waves = (waves().get(k, []) as Array).duplicate(true)
 	_queue.clear()
 	_call_wave()
 
@@ -111,7 +115,7 @@ func _spawns(_h: float) -> void:
 			room = 0
 			cleared.emit()
 		else:
-			donjon.tell_wave(VAGUES_SALLE[room].size() - _waves.size())
+			donjon.tell_wave(waves()[room].size() - _waves.size())
 			_call_wave()
 
 
@@ -139,7 +143,7 @@ func other(f: Dictionary, way: Vector2, d: float, v: float) -> void:
 		f.phase = ph
 		f.step = "colere"
 		f.t = 1.3
-		say_wave.emit(["", "« Mes tapis ! Mes beaux tapis ! »", "« Là, je suis TRÈS mal élevé ! »"][ph])
+		say_wave.emit(donjon.mots().colere[ph])
 		donjon.tell_word(ph)
 		Son.play("ombre_grogne", 0.0, 0.62)
 	match f.step:

@@ -406,7 +406,7 @@ func _works() -> void:
 	_roads()
 	wm.build_grid()
 	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == "arche_arc"):
-		print("SUITE déjà là")
+		_newcomers()
 		return
 	# autour de la Galerie : ses meubles qui brillent et qui bougent
 	_around("galerie", [["jardiniere_cygne", -2.0, 3.7, 0], ["jardiniere_cygne", 2.0, 3.7, 0], ["fontaine_etoiles", 6.0, 3.6, 0], ["arbre_lanternes", -5.8, 3.6, 0], ["canape_coquille", 5.4, 0.6, 300], ["table_rosace", 6.6, -1.4, 0],
@@ -453,6 +453,26 @@ func _works() -> void:
 				var at := Batiments.local2(Vector2(o.g[0], o.g[1]), deg_to_rad(o.r), i[1], i[2])
 				_put(i[0], at.x, at.y, fposmod(float(o.r) + float(i[3]), 360.0), 0, 4.0)
 	print("SUITE batiments=%d poses=%d objets=%d" % [w.batiments.size(), w.poses.size(), w.poses.values().reduce(func(a: Dictionary, o: Dictionary) -> Dictionary: return a.merged({o.i: 1}), {}).size()])
+
+
+## des endroits dégagés où un nouvel objet trouve toujours sa place : la prairie de l'est, celle de l'ouest, la plage, les abords des boutiques
+const PRES := [Vector2(56.0, 14.0), Vector2(-46.0, 14.0), Vector2(20.0, 30.0), Vector2(47.0, 12.0), Vector2(-54.0, 12.0), Vector2(8.0, 30.0), Vector2(34.0, 24.0), Vector2(-20.0, 30.0)]
+
+
+func _newcomers() -> void:
+	## Tout objet d'extérieur que l'île n'a pas encore est posé tout seul : d'abord à l'endroit choisi pour lui, sinon dans un pré.
+	var w: Dictionary = Jeu.monde
+	if not w.poses.values().any(func(o: Dictionary) -> bool: return o.i == "lanterne_abysse"):
+		# devant le port : ce que l'on fabrique avec les trésors des abysses
+		_around("port", [["statue_hippocampe", 4.6, 4.2, 0], ["statue_hippocampe", 7.0, 4.2, 0, 1], ["lanterne_abysse", 5.8, 3.2, 0], ["lanterne_abysse", 8.4, 3.0, 0, 1]])
+	for id: String in Vitrine.outdoors():
+		if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == id):
+			continue
+		for p: Vector2 in PRES:
+			if _try_put(id, p.x, p.y, 0.0, 0, 7.0) or _try_put(id, p.x, p.y, 90.0, 0, 7.0):
+				print("NOUVEAU ", id, " ", p)
+				break
+	print("SUITE batiments=%d poses=%d, sans place : %s" % [w.batiments.size(), w.poses.size(), Vitrine.outdoors().filter(func(id: String) -> bool: return not w.poses.values().any(func(o: Dictionary) -> bool: return o.i == id))])
 
 
 func _float_out(b: String, around: Vector2) -> void:

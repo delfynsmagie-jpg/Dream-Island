@@ -8,6 +8,11 @@ const HEART := Color("#ff4d74")
 const DERNIERE := 5
 const COFFRE := 15
 const TRESOR := 40
+const MOTS := {
+	"porte": "La porte s'ouvre…", "libre": "Salle vidée ! La porte s'ouvre", "quitter": "Tu gardes tes points déjà gagnés : %d. Le Baron, lui, garde ses tapis.",
+	"victoire": "Le Baron a filé par la cheminée !", "coeurs": "Tous tes cœurs sont revenus !", "colere": ["", "« Mes tapis ! Mes beaux tapis ! »", "« Là, je suis TRÈS mal élevé ! »"],
+	"chef": "Le Baron Courant-d'Air", "vaincu": "Le Baron Courant-d'Air est vaincu !", "compte": "%d ombres en étoiles", "icone": "fantome", "fini": "Manoir vidé !",
+}
 
 var home: LieuManoir
 var war: OmbresManoir
@@ -45,7 +50,7 @@ func _prepare(_d: Dictionary) -> void:
 			Son.play("refus", -14.0)
 		elif id == "saut" and war.down <= 0.0:
 			main.player.jump())
-	war = OmbresManoir.new()
+	war = _army()
 	war.home = home
 	war.donjon = self
 	war.boss = boss
@@ -65,8 +70,17 @@ func _prepare(_d: Dictionary) -> void:
 	war.hurt.connect(func(_n: int) -> void: _beat = 1.0)
 
 
+func _army() -> OmbresManoir:
+	return OmbresManoir.new()
+
+
+func mots() -> Dictionary:
+	## Ce qui se dit ici. Le temple englouti a ses propres mots.
+	return MOTS
+
+
 func start_at() -> Array:
-	var d := LieuManoir.door_at(0)
+	var d := home.door_at(0)
 	var k := maxi(0, crew.find(recess.me()))
 	return [Vector2(Interieur.ORIGIN.x + d.x + [0.0, -1.1, 1.1][k % 3], Interieur.ORIGIN.z + d.y + 2.7 + (0.7 if k > 0 else 0.0)), Vector2(0, -1)]
 
@@ -76,7 +90,7 @@ func go() -> void:
 	war.running = true
 	war.time = 0.0
 	home.open(0)
-	say("La porte s'ouvre…", 1.6, Color("#e2c8ff"))
+	say(mots().porte, 1.6, Color("#e2c8ff"))
 
 
 func over() -> void:
@@ -113,7 +127,7 @@ func keeps() -> bool:
 
 
 func quit_text() -> String:
-	return "Tu gardes tes points déjà gagnés : %d. Le Baron, lui, garde ses tapis." % share()
+	return mots().quitter % share()
 
 
 func share() -> int:
@@ -198,7 +212,7 @@ func _begin_room(n: int) -> void:
 	_late = 0.0
 	if not _inside(rel(), n):
 		# les retardataires arrivent avec les autres
-		var d := LieuManoir.door_at(n - 1)
+		var d := home.door_at(n - 1)
 		main.player.teleport(Vector2(Interieur.ORIGIN.x + d.x, Interieur.ORIGIN.z + d.y - 1.6), Vector2(0, -1))
 		home.enter(n)
 	home.shut(n - 1)
@@ -222,7 +236,7 @@ func _free_room() -> void:
 	phase = "libre"
 	home.open(room)
 	Son.play("carillon", -4.0)
-	say("Salle vidée ! La porte s'ouvre", 1.9, Color("#a8ffd0"))
+	say(mots().libre, 1.9, Color("#a8ffd0"))
 
 
 func _victory() -> void:
@@ -234,7 +248,7 @@ func _victory() -> void:
 	home.tresor.visible = true
 	home.open_box(home.tresor)
 	Son.play("bravo", -2.0)
-	say("Le Baron a filé par la cheminée !", 3.0, Color("#ffe08a"))
+	say(mots().victoire, 3.0, Color("#ffe08a"))
 	var at := Interieur.ORIGIN + home.tresor.position
 	for k in 5:
 		main.fx.burst("etoile", at + Vector3(randf_range(-1, 1), 0.9, randf_range(-1, 1)), 14)
@@ -250,7 +264,7 @@ func _around(p: Vector2) -> void:
 		war.hearts = Nuee.COEURS
 		war.hurt.emit(war.hearts)
 		Son.play("coeur", -2.0)
-		say("Tous tes cœurs sont revenus !", 1.7, Color("#ffc2d6"))
+		say(mots().coeurs, 1.7, Color("#ffc2d6"))
 		main.fx.burst("coeur", main.player.global_position + Vector3(0, 1.0, 0), 16)
 	if home.here == 3 and room == 3 and phase == "combat":
 		for b: Array in home.buses:
@@ -342,7 +356,7 @@ func hears(from: int, d: Dictionary) -> void:
 				war._call_wave()
 		"baron":
 			if chief:
-				say(["", "« Mes tapis ! Mes beaux tapis ! »", "« Là, je suis TRÈS mal élevé ! »"][Protocole.num(d.get("n"), 0, 2)], 1.8, Color("#ffe08a"))
+				say(mots().colere[Protocole.num(d.get("n"), 0, 2)], 1.8, Color("#ffe08a"))
 				Son.play("ombre_grogne", 0.0, 0.62)
 		"libre":
 			if chief and phase == "combat":
@@ -378,16 +392,16 @@ func left_by(id: int) -> void:
 # --- la fin -------------------------------------------------------------------------------------------------------------------------------------------
 
 func result() -> Dictionary:
-	var l := [["fantome", "%d ombres en étoiles" % war.kills]]
+	var l := [[mots().icone, mots().compte % war.kills]]
 	if won:
-		l.push_front(["coupe", "Le Baron Courant-d'Air est vaincu !"])
+		l.push_front(["coupe", mots().vaincu])
 	else:
-		l.push_front(["porte", "Tu es allé jusqu'à : %s" % String(LieuManoir.SALLES[clampi(room, 0, DERNIERE)][0]).to_lower()])
+		l.push_front(["porte", "Tu es allé jusqu'à : %s" % String(home.salles[clampi(room, 0, DERNIERE)][0]).to_lower()])
 	if crew.size() > 1:
 		l.append(["amis", "Le pot de %d points est partagé entre vous, avec un tiers en plus" % pool])
 	if war.lost > 0:
 		l.append(["coeur", "Assis %d fois : un peu moins de points" % war.lost])
-	return {"etoiles": (3 if war.lost == 0 else (2 if war.lost < 3 else 1)) if won else 0, "part": 1.0, "mot": "Manoir vidé !" if won else "À bientôt", "lignes": l, "gagne": won, "points": share()}
+	return {"etoiles": (3 if war.lost == 0 else (2 if war.lost < 3 else 1)) if won else 0, "part": 1.0, "mot": mots().fini if won else "À bientôt", "lignes": l, "gagne": won, "points": share()}
 
 
 func finish_scene(res: Dictionary) -> void:
@@ -418,10 +432,10 @@ func camera(delta: float) -> Array:
 
 func _paint() -> void:
 	var c := _plate(560.0)
-	var nom: String = LieuManoir.SALLES[clampi(home.here, 0, DERNIERE)][0]
+	var nom: String = home.salles[clampi(home.here, 0, DERNIERE)][0]
 	draw_string(Style.F_FORT, Vector2(c.x - 250.0, c.y - 8.0), Langue.t("Salle %d sur %d" % [clampi(home.here, 1, DERNIERE), DERNIERE]), HORIZONTAL_ALIGNMENT_LEFT, 300, 21, Style.NUIT_DOUX)
 	draw_string(Style.F_TITRE, Vector2(c.x - 250.0, c.y + 24.0), Langue.t(nom), HORIZONTAL_ALIGNMENT_LEFT, 330, 26, Style.NUIT)
-	draw_texture_rect(Style.icon("etoile"), Rect2(c.x + 128.0, c.y - 22.0, 44, 44), false, Style.LAVANDE)
+	draw_texture_rect(_gem()[0], Rect2(c.x + 128.0, c.y - 22.0, 44, 44), false, _gem()[1])
 	draw_string(Style.F_TITRE, Vector2(c.x + 182.0, c.y + 13.0), str(roundi(_shown)), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Style.NUIT)
 	var m := Style.safe_margins(self)
 	for i in Nuee.COEURS:
@@ -435,13 +449,18 @@ func _paint() -> void:
 		var r := Rect2(size.x * 0.5 - 260.0, m.y + 118.0, 520.0, 20.0)
 		draw_style_box(Style.box(Color(0.10, 0.07, 0.26, 0.72), 12, 0, 0), r.grow(5))
 		draw_style_box(Style.box(Color("#e58a3c") if part > 0.33 else Style.CORAIL, 10, 0, 0), Rect2(r.position, Vector2(maxf(20.0, r.size.x * part), r.size.y)))
-		_text(Style.F_FORT, "Le Baron Courant-d'Air", Vector2(size.x * 0.5, m.y + 135.0), 19, Color.WHITE)
+		_text(Style.F_FORT, mots().chef, Vector2(size.x * 0.5, m.y + 135.0), 19, Color.WHITE)
 	for q: Array in _pops:
 		var at := over_head(q[1])
 		_text(Style.F_TITRE, q[0], at - Vector2(0, 60.0 * float(q[2])), 30, Color("#ffe58a", clampf((0.8 - float(q[2])) * 4.0, 0.0, 1.0)))
 	if phase == "libre" and running:
-		var d := LieuManoir.door_at(room)
+		var d := home.door_at(room)
 		_pointer(d + Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z) + Vector2(0, -1.5), Color("#ffe08a"))
+
+
+func _gem() -> Array:
+	## Ce que l'on gagne ici : des points du manoir.
+	return [Style.icon("etoile"), Style.LAVANDE]
 
 
 func _heart(o: Vector2, z: float, col: Color) -> void:

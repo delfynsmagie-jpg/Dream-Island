@@ -949,6 +949,85 @@
     ]
    ],
    "atours": "c_phenix"
+  },
+  "poulpe": {
+   "nom": "Petit poulpe",
+   "genre": "m",
+   "cle": "abysses",
+   "cadeau": true,
+   "cri": "bulle",
+   "ton": 1.25,
+   "desc": "Il gardait le coffre du temple. Maintenant, c'est toi qu'il garde.",
+   "robe": [
+    21,
+    10,
+    12
+   ],
+   "aime": [
+    "biscuit_os",
+    "poisson_grille",
+    "soupe_algues",
+    "sorbet_arc"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "coquillage_nacre",
+     5,
+     0
+    ],
+    [
+     "algue",
+     5,
+     0
+    ],
+    [
+     "etoile_de_mer",
+     4,
+     0
+    ],
+    [
+     "corail",
+     4,
+     1
+    ],
+    [
+     "corail_lumineux",
+     3,
+     2
+    ],
+    [
+     "ecaille_abysse",
+     2,
+     3
+    ],
+    [
+     "cristal_marin",
+     2,
+     4
+    ],
+    [
+     "perle_noire",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "bulles",
+     0,
+     0.16,
+     0,
+     0.22,
+     "#d8f5ff",
+     "#bfeaff",
+     6
+    ]
+   ]
   }
  },
  "pelages": [
@@ -1035,6 +1114,10 @@
   [
    "Braise",
    "#E8432F"
+  ],
+  [
+   "Grenadine",
+   "#F0705E"
   ]
  ],
  "ventres": [

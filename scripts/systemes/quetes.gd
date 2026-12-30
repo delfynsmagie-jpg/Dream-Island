@@ -277,6 +277,10 @@ static func step_needs(k: String) -> Array:
 			return Besoins.rows({"prix": int(Db.wardrobe_item(Plongee.SUIT).prix)})
 		"nager":
 			return [_count("nage", "nager", "Mètres à la nage", int(Jeu.state.stats.get("nage", 0)), 60)]
+		"prises_abysses":
+			return [_count("abysse_prises", "cristal", "Trouvailles du fond", int(Jeu.state.stats.get("abysse_prises", 0)), 10)]
+		"equipement":
+			return Besoins.rows({"prix": int(Db.wardrobe_item(Abysses.BOUTEILLES[0]).prix)})
 		"plonger":
 			return [_count("plongees", "goutte", "Plongées", int(Jeu.state.stats.get("plongees", 0)), 3)]
 		"parcelle":

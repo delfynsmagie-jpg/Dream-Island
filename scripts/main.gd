@@ -77,6 +77,7 @@ var jobs: Metiers                    ## les petits métiers de la grande ville
 var recess: Recre                    ## la récré : cache-cache et jeux d'équipe
 var defis: Defis                     ## les trois maisons de défis : arène, manoir, parcours
 var sea: Navigation                 ## le petit bateau, le large et ses îlots
+var abyss: Abysses                   ## sous le bateau : le fond de la mer, l'air que l'on a, le temple englouti
 var welcome: Visiteurs               ## la cabane des visiteurs et leur barque
 var town: Mairie
 var guide: Guide
@@ -277,6 +278,7 @@ func _build_systems() -> void:
 	farm = Ferme.new()
 	caves = Cavernes.new()
 	swim = Plongee.new()
+	abyss = Abysses.new()
 	free_isle = Creatif.new()
 	chats = Causettes.new()
 	sea = Navigation.new()
@@ -318,7 +320,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1065,7 +1067,7 @@ func _process(delta: float) -> void:
 		_ease_title(delta)
 		return
 	hud.quiet = at_play()
-	var quiet := hud.quiet or box.is_open() or chantier.active or photo.active or _creator != null or jobs.step != "" or recess.step not in ["", "attente"]
+	var quiet := hud.quiet or box.is_open() or chantier.active or photo.active or _creator != null or jobs.step != "" or recess.step not in ["", "attente"] or abyss.swimming()
 	if news.hold != quiet:
 		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation, du service ou de la partie
 	if not inside:
@@ -1313,6 +1315,10 @@ func _on_jump() -> void:
 		return
 	if player.sitting:
 		_stand_up()
+	elif player.floats():
+		sea.overboard()
+	elif abyss.below():
+		abyss.kick()
 	else:
 		player.jump()
 
@@ -1327,7 +1333,7 @@ func _music_for(h: float) -> String:
 		return "musique_fete"
 	if inside:
 		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
-			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee"}.get(room.lieu, "")
+			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee", "abysses": "abysses", "temple": "abysses"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
 		if room is Grotte:
@@ -1364,6 +1370,9 @@ func _update_ambience(now: bool) -> void:
 		var soft := {"vagues": 0.10, "oiseaux": birds * 0.16, "grillons": crickets * 0.16}
 		if room is Grotte:
 			soft = caves.sounds()
+		if abyss.below():
+			Son.ambience({"sous_leau": 0.95 if abyss.swimming() else 0.30})
+			return
 		meteo.sounds(soft)
 		Son.ambience(soft)
 		return
@@ -2136,7 +2145,7 @@ func _go_in(lieu: String) -> void:
 	_busy = true
 	player.locked = true
 	hud.set_visible_hud(false)
-	Son.play("magie" if "quai_ciel" in [lieu, from] else "porte", -4.0)
+	Son.play("magie" if "quai_ciel" in [lieu, from] else ("bulle" if "abysses" in [lieu, from] else "porte"), -4.0, 0.7 if "abysses" in [lieu, from] else 1.0)
 	_aim_voile()
 	await voile.close(0.45)
 	_enter_room_now(lieu, from)
@@ -2434,7 +2443,7 @@ func _open_map(mark := []) -> void:
 		if o.b == Cargo.QUAI:
 			continue                     # il dit lui-même si son bateau est là
 		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else ("Ma maison" if not Jeu.guest() else "Maison %s" % Style.de(share.host_name)), Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
-	p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
+	p.player_pos = player.pos2() if not inside else (abyss.above() if abyss.below() else batiments.threshold(room.lieu.get_slice(":", 0)))
 	p.player_dir = player.dir
 	var desk := Quetes.bench(self)
 	if desk != Vector2.INF:
@@ -2452,7 +2461,7 @@ func _open_map(mark := []) -> void:
 		for x: Array in p.places:
 			if x[2] == "maison":
 				p.sea.push_front(x)          # de là-haut, on ne repère plus que sa maison
-		p.show_sea(sea.aboard() or sea.islet() != "" or not mark.is_empty() and not p.box.has_point(mark[1]))
+		p.show_sea(sea.aboard() or sea.at_sea() or abyss.below() or sea.islet() != "" or not mark.is_empty() and not p.box.has_point(mark[1]))
 	_open_panel(p)
 
 
@@ -3167,10 +3176,10 @@ func save() -> void:
 		if Jeu.in_town() and Jeu.state.has("quai"):
 			Jeu.state.pos = Jeu.state.quai.duplicate()         # de retour de la ville, devant l'embarcadère
 	elif not inside:
-		var p := _seat_from if player.sitting else (sea.shore_pos() if player.floats() else player.pos2())
+		var p := _seat_from if player.sitting else (sea.shore_pos() if player.floats() or sea.at_sea() else player.pos2())
 		Jeu.state.pos = [snappedf(p.x, 0.01), snappedf(p.y, 0.01)]
 	else:
-		var d := batiments.threshold(room.lieu.get_slice(":", 0)) if not room is LieuSpecial else way_back()
+		var d := sea.shore_pos() if abyss.below() else (batiments.threshold(room.lieu.get_slice(":", 0)) if not room is LieuSpecial else way_back())
 		Jeu.state.pos = [snappedf(d.x, 0.01), snappedf(d.y, 0.01)]
 	Jeu.save_game()
 

@@ -19,7 +19,7 @@ R_ = "Chez Rustine, à la Piste Étincelle"
 # --- a qui va quoi ---------------------------------------------------------------------------------------------------------------------------
 FEMME_MAILLES = ["top_robe", "top_petales", "bottom_jupe", "bottom_collant", "shoes_ballerines", "hat_noeud"]
 FEMME = ["paille_ruban", "bonnet_coeurs", "bob_fraises", "couronne_fete", "lunettes_coeur", "boucles_etoile", "sac_coeurs", "g_sac", "tee_fleuri", "tee_coeurs", "tee_fraises", "pull_coeurs", "sweat_coeurs",
-         "sweat_fraises", "salopette_fleurs", "jean_coeurs", "short_fraises", "chaussons_coeurs", "bottes_fleurs", "ailes_fee", "g_canotier"]
+         "sweat_fraises", "salopette_fleurs", "jean_coeurs", "short_fraises", "chaussons_coeurs", "bottes_fleurs", "ailes_fee"]
 MIXTE = ["collant_eclair"]                       # un collant de sport
 HOMME_MAILLES = ["top_chic", "hat_haut_de_forme"]
 HOMME = ["pantalon_carreaux", "pantalon_gala", "pantalon_minuit"]

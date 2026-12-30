@@ -15,6 +15,10 @@ const SALLES := [
 const DEVANT := 5.4                  ## bord du vestibule, côté caméra
 const TEINTES := {"teinte_a": Color("#a83a5e"), "teinte_b": Color("#cfc6e6"), "teinte_c": Color("#e58a3c")}
 
+var salles: Array = SALLES           ## le temple englouti est bâti sur le même modèle, avec ses propres salles (voir LieuTemple)
+var fichier := "defis"               ## où sont ses murs, ses portes et ses meubles
+var teintes := TEINTES
+var lueur := Color("#d6a8ff")        ## celle de ses bougies
 var sol := SallesWalk.new()
 var portes := []                     ## [battant gauche, battant droit, ouverture 0 à 1, ouverte]
 var coffre: Node3D
@@ -32,19 +36,19 @@ func mood() -> Dictionary:
 	return {"ciel": Color("#b3a4e6"), "sol": Color("#6b5596"), "bord": Color("#ffbf8a"), "soleil": Color("#d8ccff"), "force": 0.80, "fond": Color("#1c1438"), "dir": Vector3(-0.34, 0.84, 0.44)}
 
 
-static func rects() -> Array[Rect2]:
+func rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var z := DEVANT
-	for s: Array in SALLES:
+	for s: Array in salles:
 		out.append(Rect2(float(s[3]) - float(s[1]) * 0.5, z - float(s[2]), s[1], s[2]))
 		z -= float(s[2])
 	return out
 
 
-static func door_at(k: int) -> Vector2:
+func door_at(k: int) -> Vector2:
 	## La porte au fond de la salle k.
 	var r := rects()[k]
-	return Vector2(r.position.x + float(SALLES[k][4]) * 2.0 + 2.0, r.position.y)
+	return Vector2(r.position.x + float(salles[k][4]) * 2.0 + 2.0, r.position.y)
 
 
 func _place() -> void:
@@ -57,15 +61,20 @@ func _place() -> void:
 	haut = 5.0
 	front = 6.0
 	door = _w(Vector2(0, 4.0))
-	for k in SALLES.size():
+	for k in salles.size():
 		_room(k)
-	for k in SALLES.size() - 1:
+	for k in salles.size() - 1:
 		_door(k)
+	_hall()
+	_things()
+	enter(0)
+
+
+func _hall() -> void:
+	## Le vestibule : qui nous accueille, et par où l'on ressort.
 	counter(Vector3(-3.9, 0, 0.9), deg_to_rad(36), {"teinte_a": Color("#5a4590"), "teinte_b": Color("#cfc6e6"), "teinte_c": Color("#e58a3c")}, "chandelle")
 	prizes(Vector3(4.2, 0, 0.7), deg_to_rad(-36), {"teinte_a": Color("#5a4590"), "teinte_b": Color("#cfc6e6"), "teinte_c": Color("#e58a3c")})
 	way_out(Vector3(0, 0, 4.8))
-	_things()
-	enter(0)
 
 
 func _room(k: int) -> void:
@@ -79,7 +88,7 @@ func _room(k: int) -> void:
 	# le sol
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = Modeles.mesh("defis", "dalle")
+	mm.mesh = Modeles.mesh(fichier, "dalle")
 	var nx := int(r.size.x / 2.0)
 	var nz := int(r.size.y / 2.0)
 	mm.instance_count = nx * nz
@@ -92,7 +101,7 @@ func _room(k: int) -> void:
 	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rest.add_child(f)
 	# le mur du fond, avec sa porte
-	var d := int(SALLES[k][4])
+	var d := int(salles[k][4])
 	var z := r.position.y
 	var x := r.position.x
 	var n := 0
@@ -124,15 +133,15 @@ func _low(root: Node3D, a: float, b: float, z: float) -> void:
 
 
 func _wall(root: Node3D, n: String, at: Vector3, yaw := 0.0, shade := false) -> MeshInstance3D:
-	var m := show_mesh("defis", n, at, yaw, TEINTES, shade)
+	var m := show_mesh(fichier, n, at, yaw, teintes, shade)
 	m.reparent(root, false)
 	return m
 
 
 func _door(k: int) -> void:
 	var p := door_at(k)
-	var l := show_mesh("defis", "battant", Vector3(p.x - 0.98, 0, p.y))
-	var r := show_mesh("defis", "battant", Vector3(p.x + 0.98, 0, p.y), PI)
+	var l := show_mesh(fichier, "battant", Vector3(p.x - 0.98, 0, p.y))
+	var r := show_mesh(fichier, "battant", Vector3(p.x + 0.98, 0, p.y), PI)
 	portes.append([l, r, 0.0, false])
 	sol.portes.append([p.x, p.y, false])
 
@@ -150,7 +159,7 @@ func _things() -> void:
 	for q: Array in [[1, -4.2, -4.2], [1, 4.2, -4.2], [2, -5.2, 4.0], [2, 5.2, -4.2], [3, -5.2, -5.2], [3, 5.2, 4.8], [4, -4.2, -4.2], [4, 4.2, 4.0], [5, -6.2, -6.0], [5, 6.2, -6.0], [5, -6.2, 5.6], [5, 6.2, 5.6]]:
 		stuff.call(q[0], "bougies", q[1], q[2], 0.0, 0.26)
 		var c := R[q[0]].get_center()
-		lights.put("bougie%d_%.0f_%.0f" % [q[0], q[1], q[2]], ORIGIN + Vector3(c.x + q[1], 1.6, c.y + q[2]), Color("#d6a8ff"), 1.25, 5.5)
+		lights.put("bougie%d_%.0f_%.0f" % [q[0], q[1], q[2]], ORIGIN + Vector3(c.x + q[1], 1.6, c.y + q[2]), lueur, 1.25, 5.5)
 	for q: Array in [[1, -4.2, 1.0, 90], [1, 4.2, 1.0, -90], [2, -5.2, -3.6, 45], [4, 4.2, -4.0, -45], [5, -6.1, 0.0, 90], [5, 6.1, 0.0, -90]]:
 		stuff.call(q[0], "armure", q[1], q[2], q[3], 0.42)
 	for k in 3:
@@ -182,7 +191,7 @@ func _things() -> void:
 
 
 func _lid(box: Node3D) -> void:
-	var l := show_mesh("defis", "couvercle", Vector3(0, 0.46, -0.32))
+	var l := show_mesh(fichier, "couvercle", Vector3(0, 0.46, -0.32))
 	l.name = "Couvercle"
 	l.reparent(box, false)
 	box.set_meta("ouvert", false)
@@ -207,7 +216,7 @@ func reset() -> void:
 		(b.get_node("Couvercle") as Node3D).rotation.x = 0.0
 	tresor.visible = false
 	bue = false
-	fontaine.material_override = neon(TEINTES)
+	fontaine.material_override = neon(teintes)
 	enter(0)
 
 

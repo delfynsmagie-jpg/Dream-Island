@@ -606,12 +606,7 @@ func _new_mesh(file: String, n: String, k: float) -> MeshInstance3D:
 func _spit(f: Dictionary, way: Vector2) -> void:
 	var b := _spare(_balls)
 	if b.is_empty():
-		var mi := _new_mesh("cage", "boule_ombre", 1.0)
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://shaders/ombre.gdshader")
-		m.set_shader_parameter("lisere", Color("#ff8fb8"))
-		mi.material_override = m
-		b = {"node": mi}
+		b = {"node": _new_ball()}
 		_balls.append(b)
 	b.on = true
 	b.p = Vector3(f.p.x, float(f.s.h) + 0.15, f.p.y) + Vector3(way.x, 0, way.y) * float(f.s.r)
@@ -620,6 +615,15 @@ func _spit(f: Dictionary, way: Vector2) -> void:
 	b.node.visible = true
 	b.node.position = b.p
 	Son.play("bouchon", -8.0, 0.7)
+
+
+func _new_ball() -> MeshInstance3D:
+	var mi := _new_mesh("cage", "boule_ombre", 1.0)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/ombre.gdshader")
+	m.set_shader_parameter("lisere", Color("#ff8fb8"))
+	mi.material_override = m
+	return mi
 
 
 func _fly(h: float) -> void:

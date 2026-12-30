@@ -26,6 +26,7 @@ var indoor := false                 ## pièce : angle limité, la caméra vise e
 var room_center := Vector3.ZERO
 var reduce := false                 ## réduit les mouvements (réglage de confort)
 var airy := false                   ## lieu à part, en plein air
+var ground := Callable()            ## (x, z) -> hauteur du sol de ce lieu à part, s'il a du relief : la caméra passe au-dessus
 var _air_dist := WALK
 var pilot := Callable()             ## une course, une grande cage : elles tiennent la caméra elles-mêmes, (delta) -> [d'où, vers où, angle]
 var photo := false                  ## mode photo : on peut se baisser, s'approcher et tourner bien plus librement
@@ -135,6 +136,7 @@ func open_air(d := WALK, p := 0.40) -> void:
 	## Un lieu à part, en plein air : on tourne comme sur l'île, mais son relief n'est pas celui de l'île.
 	indoor = false
 	airy = true
+	ground = Callable()
 	yaw = 0.0
 	pitch = p
 	_air_dist = d
@@ -144,6 +146,7 @@ func open_air(d := WALK, p := 0.40) -> void:
 func leave_room() -> void:
 	indoor = false
 	airy = false
+	ground = Callable()
 	pilot = Callable()
 	dist = WALK
 	if _saved.size() == 2:
@@ -444,7 +447,14 @@ func _place(delta: float) -> void:
 	var dir := Vector3(sin(_yaw) * cos(p), sin(p), cos(_yaw) * cos(p))
 	var d := _dist * _near
 	var pos := _focus + dir * d
-	if walk and not indoor and not airy:
+	if airy and ground.is_valid():
+		for i in 9:
+			if pos.y >= float(ground.call(pos.x, pos.z)) + 0.55:
+				break
+			d *= 0.87
+			pos = _focus + dir * d
+		pos.y = maxf(pos.y, float(ground.call(pos.x, pos.z)) + 0.5)
+	elif walk and not indoor and not airy:
 		# reste au-dessus du sol : on se rapproche si une falaise gêne
 		var low := 0.45 if not photo else 0.14
 		for i in 8:

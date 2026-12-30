@@ -28,7 +28,7 @@ func prizes(at: Vector3, yaw: float, tints: Dictionary) -> void:
 	inter.add(i)
 
 
-func way_out(at: Vector3) -> void:
+func way_out(at: Vector3, text := "Retourner en ville", to := "") -> void:
 	## La sortie : un paillasson clair et sa flèche, du côté de la caméra.
 	var m := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -49,7 +49,7 @@ func way_out(at: Vector3) -> void:
 	s.axis = Vector3.AXIS_Y
 	s.position = at + Vector3(0, 0.040, 0)
 	add_child(s)
-	var i := Interactable.make("sortie", ORIGIN + at + Vector3(0, 0.6, 0), 1.35, "Retourner en ville", "porte", {"vers": ""}, 1)
+	var i := Interactable.make("sortie", ORIGIN + at + Vector3(0, 0.6, 0), 1.35, text, "porte", {"vers": to}, 1)
 	inter.add(i)
 
 

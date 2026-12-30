@@ -35,6 +35,12 @@ func put(key: String, p: Vector3, c: Color, e: float, r: float, jour := 0.0, fla
 	_next = 0.0
 
 
+func move(key: String, p: Vector3) -> void:
+	## Une lampe qui se promène : seule sa place change.
+	if _points.has(key):
+		_points[key].p = p
+
+
 func drop(key: String) -> void:
 	_points.erase(key)
 	_next = 0.0

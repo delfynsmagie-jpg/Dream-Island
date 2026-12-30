@@ -136,6 +136,14 @@ func stop_path() -> void:
 	path = PackedVector2Array()
 
 
+func afloat(p: Vector2, face := Vector2.ZERO) -> void:
+	## Directement à la surface de l'eau, sans éclaboussures : on remonte des profondeurs.
+	teleport(p, face)
+	swimming = true
+	_y = walk.water_y(p.x, p.y) - 0.44
+	global_position.y = _y
+
+
 func _wet(on: bool) -> void:
 	if swimming == on:
 		return

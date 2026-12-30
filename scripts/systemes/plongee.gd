@@ -128,7 +128,7 @@ static func _try(w: WalkMap, rng: RandomNumberGenerator, out: Array) -> void:
 	var sea := w.data.level(p.x, p.y) <= IslandData.SEC
 	if w.data.id() == "" and Large.islet_at(p, 13.0) != "":
 		return                           # un îlot n'est pas une rive : on n'y va qu'en bateau
-	if not w.swimmable(p.x, p.y) or w.depth(p.x, p.y) < (0.8 if sea else 0.34) or w.touches(p, 0.6) or w.floor_at(p.x, p.y) > -100.0 or not _still_water(w, p):
+	if not w.by_shore(p.x, p.y) or w.depth(p.x, p.y) < (0.8 if sea else 0.34) or w.touches(p, 0.6) or w.floor_at(p.x, p.y) > -100.0 or not _still_water(w, p):
 		return
 	if sea and out.filter(func(s: Array) -> bool: return s[2]).size() >= PER_DAY - 5 or out.any(func(s: Array) -> bool: return (s[1] as Vector2).distance_to(p) < (9.0 if sea else 4.0)):
 		return
@@ -168,13 +168,18 @@ static func suit(look: Dictionary) -> Dictionary:
 	return l
 
 
+func dressed() -> Dictionary:
+	## Ce que l'on porte dans l'eau : la combinaison, et au large tout l'équipement que l'on possède.
+	return Abysses.gear(Jeu.state.look) if main.sea.at_sea() else suit(Jeu.state.look)
+
+
 func _on_water(entered: bool) -> void:
 	var p := main.player.global_position
 	main.fx.burst("eau", Vector3(p.x, main.walk.water_y(p.x, p.z) + 0.05, p.z), 14)
 	Son.play("plouf", -6.0)
 	if entered:
 		main.player.avatar.hold_tool("")
-		main.player.avatar.apply_look(suit(Jeu.state.look))
+		main.player.avatar.apply_look(dressed())
 		_dry = 0.0
 	else:
 		_dry = 1.1
@@ -187,6 +192,9 @@ func _process(delta: float) -> void:
 	if pl == null:
 		return
 	pl.can_swim = owned() and not main.inside
+	if main.abyss.below():
+		_dry = 0.0                       # au fond de la mer, c'est lui qui s'occupe de la tenue
+		return
 	if _dry > 0.0 and not pl.swimming:
 		_dry -= delta
 		if _dry <= 0.0:

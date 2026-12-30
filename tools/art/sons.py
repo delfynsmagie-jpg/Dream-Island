@@ -533,8 +533,30 @@ def sfx_vol():
     S["anneau"] = fade(norm(y, 0.55), 0.003, 0.3); return S
 
 
+def sfx_abysses():
+    """Un coeur qui bat trop vite, et le bruit d'un battement de pieds."""
+    S = {}; t = np.arange(int(0.42 * SR)) / SR; g = lambda t0, a: np.where(t > t0, np.sin(2 * np.pi * (52 * (t - t0) + 2.4 * (1 - np.exp(-(t - t0) * 34)))) * np.exp(-(t - t0) * 21), 0) * a
+    S["coeur_bat"] = norm(lp(g(0.0, 1.0) + g(0.16, 0.72), 320), 0.9)
+    return S
+
+
+def sous_leau(dur=16):
+    """Ce que l'on entend la tete sous l'eau : un grondement tres doux qui va et vient, et des bulles."""
+    n = int((dur + 1.5) * SR); t = np.arange(n) / SR; x = lp(rng.normal(size=(n, 2)), 190, 3) * (0.72 + 0.28 * np.sin(2 * np.pi * t / dur * 2))[:, None] * 5.0; x += bp(rng.normal(size=(n, 2)), 260, 620) * 0.22 * (0.5 + 0.5 * np.sin(2 * np.pi * t / dur * 3 + 1))[:, None]; r = np.random.default_rng(12)
+    for _ in range(int(1.5 * dur)):                                                          # des grappes de bulles
+        i0 = r.integers(0, n - 30000); p = r.uniform(0.2, 0.8)
+        for k in range(r.integers(3, 8)):
+            i = i0 + int(k * r.uniform(0.03, 0.08) * SR); d = int(r.uniform(0.03, 0.08) * SR)
+            if i + d >= n: break
+            q = np.arange(d) / SR; f0 = r.uniform(280, 780); s = np.sin(2 * np.pi * (f0 * q + f0 * 4 * q * q)) * np.exp(-q * 46) * np.minimum(q / 0.004, 1) * r.uniform(0.5, 1.6); x[i:i + d, 0] += s * p; x[i:i + d, 1] += s * (1 - p)
+    return norm(loopable(lp(x, 1500), 1.5), 0.42)
+
+
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer"]
+    what = sys.argv[1:] or ["musique", "ambiance", "bruits", "bruits2", "bruits3", "roues", "ville", "betes", "grotte", "aventures", "nuages", "mer", "abysses"]
+    if "abysses" in what:
+        for k, v in sfx_abysses().items(): write(k, v, 3, True)
+        write("sous_leau", sous_leau(), 2)
     if "mer" in what:
         for k, v in sfx_mer().items(): write(k, v, 3, True)
     if "mer" in what or "sifflet" in what:

@@ -135,6 +135,13 @@ const PAS := {
 	"tour_ile": ["Faire le tour de l'île", "Huit bouées à cloche flottent autour de l'île. Passe tout près de chacune, dans l'ordre que tu veux : elles jouent une petite gamme.", "chrono", "ponton"],
 	"vieux_phare": ["Rallumer le vieux phare", "Il est sur un îlot, au sud-est. Pour refaire sa lampe, il faut six verres polis : la mer en laisse sur sa grève, et dans les bouteilles qui flottent.", "ampoule", "phare"],
 
+	"sauter_bateau": ["Sauter de ton bateau", "Au large, touche le bouton de saut : ton bateau t'attend, et tu nages tout autour. Il te faut la combinaison de Boréal.", "saut", "ponton"],
+	"plonger_abysses": ["Plonger dans les abysses", "Une fois dans l'eau, à côté de ton bateau, touche « Plonger ». La barre bleue dit combien d'air il te reste. Vide, elle te fait remonter tout seul : tu ne perds rien.", "descendre", "ponton"],
+	"prises_abysses": ["Rapporter dix trouvailles du fond", "Corail lumineux, éponges, grandes écailles, cristaux marins, encre étoilée : cela ne pousse que là. Les bulles des cheminées redonnent de l'air.", "cristal", "ponton"],
+	"equipement": ["T'équiper pour plonger", "Boréal vend un casque et trois bouteilles d'air. Ils s'ajoutent, et se mettent tout seuls quand tu plonges.", "bulles", "couture"],
+	"temple_englouti": ["Trouver le temple englouti", "Tout au fond, derrière la plaine des lanternes, deux gardiens de pierre attendent devant une grande porte ronde.", "recherche", "ponton"],
+	"roi_bernard": ["Vaincre le Roi Bernard", "Dans le temple, on respire. Vide les cinq salles, réveille le Roi Bernard, puis va ouvrir son coffre. Quelqu'un dort dedans.", "coffre", "ponton"],
+
 	"ilot_enigmes": ["Trouver l'Îlot aux Énigmes", "Au sud de l'île, une fumée monte en forme de point d'interrogation. Vas-y en bateau, et entre dans la petite maison.", "ile", "enigmes"],
 	"premiere_lampe": ["Réussir une épreuve", "Maître Rébus en a trois : une régate, une question, et un symbole caché dans une image. Chaque réussite allume une lampe sur son coffre.", "ampoule", "enigmes"],
 	"coffre_rebus": ["Ouvrir le grand coffre", "Quand les trois lampes brillent, touche le coffre. Le premier trésor est énorme. Ensuite, trois nouvelles épreuves arrivent chaque lundi.", "coffre", "enigmes"],
@@ -229,6 +236,7 @@ const CHAPITRES := [
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["large", "Prendre le large", "ancre", ["cloche_bord", 1], ["bateau", "en_mer", "deux_ilots", "peche_large", "tour_ile", "vieux_phare"]],
 	["enigmes", "Les énigmes de Maître Rébus", "recherche", ["echiquier", 1], ["ilot_enigmes", "premiere_lampe", "coffre_rebus"]],
+	["abysses", "Trente mètres sous le bateau", "bulles", ["lanterne_abysse", 2], ["sauter_bateau", "plonger_abysses", "prises_abysses", "equipement", "temple_englouti", "roi_bernard"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 	["recre", "À la récré", "jeu", ["tapis_couleurs", 1], ["jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions"]],
 	["defis", "Les trois maisons de défis", "gant", ["borne_arcade", 1], ["parcours", "arene", "manoir"]],
@@ -245,7 +253,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -485,6 +493,18 @@ static func ok(id: String) -> bool:
 			return _stat("epreuve_course") + _stat("epreuve_question") + _stat("epreuve_symbole") > 0
 		"coffre_rebus":
 			return _stat("coffres_enigmes") > 0
+		"sauter_bateau":
+			return _stat("sauts_mer") > 0
+		"plonger_abysses":
+			return _stat("abysses") > 0
+		"prises_abysses":
+			return _stat("abysse_prises") >= 10
+		"equipement":
+			return Abysses.equipped() or _stat("temples") > 0
+		"temple_englouti":
+			return _stat("abysses_fond") > 0
+		"roi_bernard":
+			return _stat("bernards") > 0
 		"arene":
 			return _stat("combats_gagnes") > 0
 		"manoir":

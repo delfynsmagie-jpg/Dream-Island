@@ -27,7 +27,7 @@ const LE_SOIR := ["ombres"]          ## jamais demandé pour un niveau : personn
 const EN_VILLE := ["villes", "etoiles_or", "annonces", "arcade", "concerts", "metiers", "recres_gagnees"]      ## quêtes de niveau qui se font à Belle-Étoile
 
 ## idées du jour que l'on ne propose qu'à ceux qui ont de quoi
-const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte", "bouchees": "faim", "courses": "piste", "ombres": "minuit", "coton_ciel": "nuages", "concerts": "scene", "metiers": "metiers", "recres_gagnees": "recre", "mer": "bateau", "peche_large": "bateau"}
+const NEEDS := {"caresses": "compagnon", "oeufs": "poules", "champilunes": "grotte", "cristaux": "grotte", "bouchees": "faim", "courses": "piste", "ombres": "minuit", "coton_ciel": "nuages", "concerts": "scene", "metiers": "metiers", "recres_gagnees": "recre", "mer": "bateau", "peche_large": "bateau", "abysse_prises": "abysses"}
 
 var _t := 2.0
 var _slow := 4.0
@@ -351,6 +351,8 @@ static func _can(what: String) -> bool:
 			return not Vehicules.owned().is_empty()
 		"combinaison":
 			return Jeu.state.outfits.has(Plongee.SUIT)
+		"abysses":
+			return Navigation.owned() and int(Jeu.state.stats.get("abysses", 0)) > 0
 		"cuisine":
 			return int(Jeu.home.maison.niveau) >= 3
 		"table":

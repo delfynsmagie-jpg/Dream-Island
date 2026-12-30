@@ -183,6 +183,14 @@
    "Pêcher {n} poisson(s) au large",
    8,
    "canne"
+  ],
+  [
+   "abysse_prises",
+   4,
+   8,
+   "Remonter {n} trouvailles des abysses",
+   14,
+   "bulles"
   ]
  ],
  "semaine": [

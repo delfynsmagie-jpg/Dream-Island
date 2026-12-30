@@ -339,7 +339,6 @@ func _draw_level() -> void:
 
 
 func show_jump(on: bool) -> void:
-	## En bateau, on ne saute pas.
 	_jump.visible = on
 
 

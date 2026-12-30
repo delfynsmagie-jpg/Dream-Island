@@ -140,9 +140,12 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			var list: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return Jeu.suits(w) and w.has("prix") and int(w.prix) > 0 and not w.has("ville") and not w.has("nuee") and (not w.has("saison") or w.saison == season))
 			if not list.is_empty():
 				out.append({"id": "tenue:" + Plongee.SUIT, "prix": int(Db.wardrobe_item(Plongee.SUIT).prix), "n": 1})      # toujours là
+				if level >= Navigation.level():
+					for w: String in [Abysses.CASQUE] + Abysses.BOUTEILLES:
+						out.append({"id": "tenue:" + w, "prix": int(Db.wardrobe_item(w).prix), "n": 1})      # et de quoi respirer au fond
 				if Jeu.open("motifs"):
 					out.append({"id": "tenue:" + Motifs.TEE, "prix": int(Db.wardrobe_item(Motifs.TEE).prix), "n": 1})
-				list = list.filter(func(w: Dictionary) -> bool: return w.id not in [Plongee.SUIT, Motifs.TEE])
+				list = list.filter(func(w: Dictionary) -> bool: return w.id not in [Plongee.SUIT, Motifs.TEE, Abysses.CASQUE] + Abysses.BOUTEILLES)
 			for id: String in deck("couture", list.map(func(w: Dictionary) -> String: return w.id), 14, day, seed_):
 				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
 		"musee":

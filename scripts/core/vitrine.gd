@@ -40,6 +40,121 @@ static func quiet_day() -> void:
 		Guide.store()[s] = 1
 
 
+static func everything(s: Dictionary) -> void:
+	## Tout ce qui se gagne ailleurs que sur l'île : les véhicules, la mer, les abysses, les nuages, la grande ville, les airs. Ce qui
+	## s'ajoute au jeu s'ajoute ici : l'essai t_vitrine_complete refuse une version où il manque quelque chose.
+	s.vehicules = {"a": {"roller": 1}, "choix": "velo"}
+	for id: String in Db.vehicules:
+		s.vehicules.a.get_or_add(id, 0)
+	# la mer : six îlots visités, le vieux phare rallumé, le tour de l'île fait
+	for id: String in Large.plan().ilots:
+		Navigation.store().vus[id] = Clock.today()
+		s.stats["ilot_" + id] = 1
+	s.world["phare"] = 1
+	Navigation.store().record = 96.0
+	s.stats.merge({"mer": 4000, "tours_mer": 3, "coffres_mer": 1, "macareux": 1, "geants_peches": 3, "sauts_mer": 5, "coffres_enigmes": 2, "ilot_enigmes": 1}, true)
+	# les abysses : tout l'équipement, tous les endroits, le Roi Bernard vaincu
+	for z: Array in LieuAbysses.ZONES:
+		Abysses.store().vues[z[0]] = Clock.today()
+	Abysses.store().fond = 60
+	s.stats.merge({"abysses": 12, "abysse_prises": 60, "abysses_fond": 3, "perles_noires": 6, "coffres_epave": 2, "temples": 3, "bernards": 2}, true)
+	Defis.mine().temple.vaincus = 2
+	# le Monde des Nuages : les trois soleils debout, l'offrande faite, le Grand Soleil allumé
+	for k: String in Nuages.SOLEILS:
+		s.stats["reveil_" + k] = 1
+	for k: String in Nuages.OFFRANDE:
+		s.stats["don_" + k] = int(Nuages.OFFRANDE[k])
+	s.stats.merge({"grand_soleil": 1, "pierre_ciel": 1, "nuages": 8, "baleineaux": 1, "dragonnets": 1}, true)
+	s.nuages.visites = 8
+	for w: String in Celestes.RARES:
+		s.flags["rencontre_" + w] = true
+	# les points à dépenser, et les étoiles qui ouvrent les niveaux difficiles
+	s.rollers.merge({"pts": 3000, "courses": 12, "victoires": 5, "vu": true}, true)
+	s.minuit.merge({"pts": 3000, "parties": 6, "ombres": 400}, true)
+	Defis.mine().arene.pts = 1500
+	Defis.mine().manoir.pts = 2500
+	s.stats.merge({"villes": 5, "parcours": 6, "combats_gagnes": 4, "barons": 2, "vols": 6, "etoiles_vol": 27, "rangs_metiers": 6, "instruments_scene": 5, "beaux_concerts": 4, "concerts": 6}, true)
+	for k in 3:
+		Defis.mine().parcours.temps[str(k)] = [28.0, 41.0, 55.0][k]
+		for j: String in Metiers.LISTE:
+			Metiers.mine().etoiles["%s:%d" % [j, k]] = 3
+		for j: String in Recre.JEUX:
+			Recre.mine().etoiles["%s:%d" % [j, k]] = 3
+		for j: String in Vol.JEUX:
+			Vol.mine().etoiles["%s:%d" % [j, k]] = 3
+	for f: String in ["poulpe", "baleineau", "temple_vu", "saut_du_bateau", "air_des_bulles", "en_mer", "saut_montre", "saut_falaise"]:
+		s.flags[f] = true
+
+
+const AILLEURS := ["tente", "boite_lettres", "panneau_fetes", "portail_rollers", "pousse_lumiere", "jeune_lumiere"]      ## ils viennent tout seuls, ou ont déjà grandi
+
+
+static func outdoors() -> Array:
+	## Tous les objets d'extérieur que l'île terminée doit montrer.
+	return Db.items.keys().filter(func(id: String) -> bool:
+		var it: Dictionary = Db.items[id]
+		return it.type == "meuble" and it.get("lieu", "") == "dehors" and it.get("saison", "") == "" and id not in AILLEURS)
+
+
+static func buildings() -> Array:
+	## Tous les bâtiments que l'on peut avoir sur son île (les maisons des villageois à part : l'île en accueille cinq).
+	var out: Array = Db.village.batiments.keys()
+	for b: String in Db.read_json("res://data/batiments.json"):
+		if b not in out:
+			out.append(b)
+	return out
+
+
+static func missing() -> Array:
+	## Ce qui manquerait à l'Île terminée : un bâtiment, un véhicule, un vêtement, un compagnon… Vide quand tout y est.
+	var out := []
+	var w: Dictionary = Jeu.state.world
+	var there: Array = w.batiments.values().map(func(o: Dictionary) -> String: return o.b)
+	for b: String in buildings():
+		if b not in there:
+			out.append("bâtiment %s" % b)
+	if there.filter(func(b: String) -> bool: return b.begins_with("chez_")).size() < 5:
+		out.append("cinq maisons de villageois")
+	if int(w.maison.niveau) < Plans.TRAVAUX.size() - 1:
+		out.append("la maison à son dernier agrandissement")
+	for p: String in Plans.PIECES:
+		if not w.maison.pieces.has(p):
+			out.append("pièce %s" % p)
+		elif PIECES.has(p) and (w.maison.pieces[p].poses as Dictionary).size() < 6:
+			out.append("pièce %s presque vide" % p)
+	var shown := {}
+	for o: Dictionary in w.poses.values():
+		shown[o.i] = true
+	for id: String in outdoors():
+		if not shown.has(id):
+			out.append("objet d'extérieur %s" % id)
+	for id: String in Db.vehicules:
+		if not Jeu.state.vehicules.a.has(id):
+			out.append("véhicule %s" % id)
+	for o: Dictionary in Db.wardrobe["items"]:
+		if o.has("verrou") and not Jeu.state.outfits.has(o.id):
+			out.append("vêtement %s" % o.id)
+	for r: String in Db.recettes:
+		if not Jeu.knows(r):
+			out.append("recette %s" % r)
+	for id: String in Db.items:
+		var it: Dictionary = Db.items[id]
+		if it.type == "outil" and not Jeu.state.outils.has(id) or it.type == "meuble" and int(Jeu.state.reserve.get(id, 0)) < 1 or it.type in ["poisson", "insecte", "fossile"] and not Jeu.state.musee.has(id):
+			out.append("%s %s" % [it.type, id])
+	for k: String in Db.betes.especes:
+		if Db.betes.especes[k].get("cadeau", false) and not Db.betes.especes[k].get("galerie", false) and not Jeu.state.compagnons.liste.any(func(c: Dictionary) -> bool: return c.e == k):
+			out.append("compagnon %s" % k)
+	for id: String in Large.plan().ilots:
+		if not Navigation.store().vus.has(id):
+			out.append("îlot %s" % id)
+	if int(w.get("phare", 0)) == 0 or not Nuages.lit() or not Nuages.offering_done() or Abysses.first_time():
+		out.append("le phare, le Grand Soleil ou le temple")
+	for s: String in Guide.steps():
+		if not Guide.store().has(s) and not Guide.ok(s):
+			out.append("étape %s" % s)
+	return out
+
+
 static func prepare() -> void:
 	## Écrit une île vitrine toute neuve dans l'état courant.
 	Jeu.state = Jeu.new_state()
@@ -91,7 +206,7 @@ static func prepare() -> void:
 		if w.has("verrou"):
 			s.outfits.append(w.id)
 	s.quests["pierre"] = "finie"
-	s.compagnons = {"liste": [{"e": "chiot", "p": 0, "v": 1, "c": 1, "n": "Biscuit", "j": 1, "a": 120}, {"e": "chaton", "p": 5, "v": 0, "c": 3, "n": "Moka", "j": 1, "a": 70}, {"e": "nuageon", "p": 11, "v": 0, "c": 2, "n": "Bulle", "j": 1, "a": 40}, {"e": "dragonnet", "p": 13, "v": 1, "c": 0, "n": "Braise", "j": 1, "a": 80}], "avec": 0}
+	s.compagnons = {"liste": [{"e": "chiot", "p": 0, "v": 1, "c": 1, "n": "Biscuit", "j": 1, "a": 120}, {"e": "chaton", "p": 5, "v": 0, "c": 3, "n": "Moka", "j": 1, "a": 70}, {"e": "nuageon", "p": 11, "v": 0, "c": 2, "n": "Bulle", "j": 1, "a": 40}, {"e": "dragonnet", "p": 13, "v": 1, "c": 0, "n": "Braise", "j": 1, "a": 80}, {"e": "baleineau", "p": 10, "v": 0, "c": 2, "n": "Écume", "j": 1, "a": 60}, {"e": "poulpe", "p": 21, "v": 10, "c": 12, "n": "Ventouse", "j": 1, "a": 60}], "avec": 0}
 	s.world["grotte"] = {"p0": Cavernes.RIGHT[0], "p1": Cavernes.RIGHT[1], "p2": Cavernes.RIGHT[2]}
 	for k: String in Cavernes.DOORS:
 		s.world.grotte[k] = Cavernes.DOORS[k]
@@ -104,7 +219,7 @@ static func prepare() -> void:
 		if Db.items[s.world.poses[id].i].has("dessin"):
 			s.world.poses[id]["m"] = Db.motifs.modeles[[0, 8, 4, 10, 6, 1][turn % 6]].d
 			turn += 1
-	s.vehicules = {"a": {"trottinette": 0, "velo": 0, "roller": 1, "skateboard": 0}, "choix": "velo"}
+	everything(s)
 	for f in ["rencontre_aubin", "tutoriel", "premieres_graines", "lettre_bienvenue", "lettre_compagnon", "dragonnet", "fresque"]:
 		s.flags[f] = true
 	for who: String in Db.habitants:

@@ -20066,6 +20066,316 @@
      7
     ]
    ]
+  },
+  "meduse_verre": {
+   "nom": "Méduse de verre",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "abysses",
+   "taille": [
+    0.4,
+    0.39
+   ],
+   "h": 0.54,
+   "prix": 620,
+   "niv": 15,
+   "recette": {
+    "corail_lumineux": 3,
+    "encre_etoile": 1
+   },
+   "desc": "Elle éclaire sans piquer. On a vérifié deux fois.",
+   "var": [
+    [
+     "#7FE3E0",
+     "#4E6C98",
+     "#FFE58F"
+    ],
+    [
+     "#FF9ACB",
+     "#5B4A78",
+     "#FFF1C4"
+    ],
+    [
+     "#B99AFF",
+     "#47407E",
+     "#8FF0E6"
+    ],
+    [
+     "#8FC7FF",
+     "#3F5E8E",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.18,
+   "petit": true,
+   "lum": [
+    0,
+    0.4,
+    0,
+    1.1,
+    4.6,
+    "#b8f2ff"
+   ]
+  },
+  "fauteuil_coquille": {
+   "nom": "Fauteuil coquille",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "abysses",
+   "taille": [
+    1.28,
+    0.76
+   ],
+   "h": 1.07,
+   "prix": 780,
+   "niv": 15,
+   "recette": {
+    "ecaille_abysse": 3,
+    "eponge_abysse": 4,
+    "perle_noire": 1
+   },
+   "desc": "Assis dedans, on entend la mer. Ou son voisin qui ronfle.",
+   "var": [
+    [
+     "#FFB3A0",
+     "#FFF3E4",
+     "#7FD0D9"
+    ],
+    [
+     "#B9A5F2",
+     "#FFFFFF",
+     "#FFD9E6"
+    ],
+    [
+     "#8FD8C8",
+     "#FFF3D6",
+     "#F2A0B8"
+    ],
+    [
+     "#F7E3C4",
+     "#E8C36A",
+     "#5B8FD0"
+    ]
+   ],
+   "assise": [
+    [
+     0,
+     0.04,
+     0,
+     0.055
+    ]
+   ]
+  },
+  "lanterne_abysse": {
+   "nom": "Lanterne des profondeurs",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "abysses",
+   "taille": [
+    1.07,
+    0.83
+   ],
+   "h": 1.63,
+   "prix": 560,
+   "niv": 15,
+   "recette": {
+    "corail_lumineux": 3,
+    "cristal_marin": 1
+   },
+   "desc": "Au fond, elle attirait les curieux. Ici aussi.",
+   "var": [
+    [
+     "#3F6F8E",
+     "#5E7FA8",
+     "#7FF0E6"
+    ],
+    [
+     "#6B4F8E",
+     "#7F6FA8",
+     "#D9A8FF"
+    ],
+    [
+     "#4E7F6B",
+     "#6F9A84",
+     "#FFE58F"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.24,
+   "lum": [
+    0,
+    1.3,
+    0,
+    1.6,
+    6.2,
+    "#a8f4ff"
+   ]
+  },
+  "table_corail": {
+   "nom": "Table de corail",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "abysses",
+   "taille": [
+    0.96,
+    0.96
+   ],
+   "h": 0.46,
+   "prix": 640,
+   "niv": 15,
+   "recette": {
+    "corail_lumineux": 2,
+    "cristal_marin": 2,
+    "bois_flotte": 3
+   },
+   "desc": "Le goûter y a un petit goût de vacances.",
+   "var": [
+    [
+     "#F2789F",
+     "#F2D9B0",
+     "#FFF7F0"
+    ],
+    [
+     "#FF9A6A",
+     "#D9C6A4",
+     "#EAFBFF"
+    ],
+    [
+     "#8F7EE6",
+     "#CFC6E6",
+     "#FFF7F0"
+    ],
+    [
+     "#5FC4B4",
+     "#F0DDB4",
+     "#FFFFFF"
+    ]
+   ],
+   "rond": true,
+   "surface": 0.46
+  },
+  "mosaique_poulpe": {
+   "nom": "Mosaïque au poulpe",
+   "genre": "f",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "abysses",
+   "taille": [
+    0.86,
+    0.1
+   ],
+   "h": 0.48,
+   "prix": 520,
+   "niv": 15,
+   "recette": {
+    "ecaille_abysse": 2,
+    "encre_etoile": 2,
+    "argile": 4
+   },
+   "desc": "Copiée sur un mur du temple. Le vrai poulpe demande des nouvelles.",
+   "var": [
+    [
+     "#E0654F",
+     "#7C9CC4",
+     "#4FA9C9"
+    ],
+    [
+     "#8F7EE6",
+     "#D9A83A",
+     "#7FD0C0"
+    ],
+    [
+     "#F2A03D",
+     "#5C6684",
+     "#5B7BE0"
+    ]
+   ]
+  },
+  "statue_hippocampe": {
+   "nom": "Gardien hippocampe",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "abysses",
+   "taille": [
+    0.55,
+    0.98
+   ],
+   "h": 1.88,
+   "prix": 680,
+   "niv": 15,
+   "recette": {
+    "cristal_marin": 2,
+    "caillou": 10,
+    "argile": 4
+   },
+   "desc": "Il monte la garde, même pendant la sieste.",
+   "var": [
+    [
+     "#A9C4E0",
+     "#6F8FBC",
+     "#6FF0E6"
+    ],
+    [
+     "#E9E1D2",
+     "#C3B69E",
+     "#FFE58F"
+    ],
+    [
+     "#8FBFA8",
+     "#5F8F7A",
+     "#FFB3D9"
+    ]
+   ],
+   "rond": true,
+   "rayon": 0.3
+  },
+  "couronne_bernard": {
+   "nom": "Couronne du Roi Bernard",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "abysses",
+   "taille": [
+    0.46,
+    0.46
+   ],
+   "h": 0.33,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il l'a donnée sans rancune : elle le grattait.",
+   "var": [
+    [
+     "#A83A5E",
+     "#F2C14E",
+     "#FFE08A"
+    ],
+    [
+     "#3F5EA8",
+     "#E9EEF7",
+     "#FFE08A"
+    ],
+    [
+     "#2F7F6B",
+     "#F2B27A",
+     "#FFF1D6"
+    ]
+   ],
+   "petit": true,
+   "exclu": true
   }
  },
  "rythme": 2

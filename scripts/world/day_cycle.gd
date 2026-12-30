@@ -201,6 +201,12 @@ func apply(h: float) -> void:
 var mood := {}                       ## salle de la grotte, lieu à part : ses propres couleurs d'ombre ; vide partout ailleurs
 
 
+func refresh() -> void:
+	## Un lieu dont la lumière change à chaque pas : les abysses.
+	if indoor:
+		_apply_indoor()
+
+
 func _apply_indoor() -> void:
 	env.fog_enabled = mood.has("brume")
 	if not mood.is_empty():

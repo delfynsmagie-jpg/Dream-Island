@@ -1835,5 +1835,59 @@
   "desc": "Il ne s'use jamais. Il pleut chic.",
   "genre": "m",
   "dore": "arrosoir"
+ },
+ "corail_lumineux": {
+  "nom": "Corail lumineux",
+  "type": "matiere",
+  "valeur": 70,
+  "mesh": "corail_lumineux",
+  "glb": "abysses_sac",
+  "desc": "Il s'allume quand on lui parle doucement. Ou quand on éteint.",
+  "genre": "m"
+ },
+ "eponge_abysse": {
+  "nom": "Éponge des abysses",
+  "type": "matiere",
+  "valeur": 60,
+  "mesh": "eponge_abysse",
+  "glb": "abysses_sac",
+  "desc": "Si on la presse, il en sort un tout petit bout d'océan.",
+  "genre": "f"
+ },
+ "ecaille_abysse": {
+  "nom": "Grande écaille",
+  "type": "matiere",
+  "valeur": 90,
+  "mesh": "ecaille_abysse",
+  "glb": "abysses_sac",
+  "desc": "Son propriétaire devait avoir une très grande brosse à dents.",
+  "genre": "f"
+ },
+ "cristal_marin": {
+  "nom": "Cristal marin",
+  "type": "matiere",
+  "valeur": 120,
+  "mesh": "cristal_marin",
+  "glb": "abysses_sac",
+  "desc": "Du sel, du temps, et beaucoup de patience.",
+  "genre": "m"
+ },
+ "encre_etoile": {
+  "nom": "Encre étoilée",
+  "type": "matiere",
+  "valeur": 110,
+  "mesh": "encre_etoile",
+  "glb": "abysses_sac",
+  "desc": "Avec elle, on n'écrit que des histoires du soir.",
+  "genre": "f"
+ },
+ "perle_noire": {
+  "nom": "Perle noire",
+  "type": "plage",
+  "valeur": 260,
+  "mesh": "perle_noire",
+  "glb": "abysses_sac",
+  "desc": "L'huître a mis cent ans à la finir. Elle dit que ce n'est qu'un brouillon.",
+  "genre": "f"
  }
 }

@@ -8,11 +8,12 @@ const TRACKS := [
 	["musique_fete", "Ronde sur la place"], ["musique_course", "À toutes jambes"], ["musique_reve", "Harpe de brume"], ["musique_grotte", "Gouttes et échos"],
 	["musique_ville", "Le boulevard des chapeaux"], ["musique_ville_nuit", "Fenêtres allumées"], ["musique_ville_fete", "La nuit danse"],
 	["musique_nuages", "Marcher sur du coton"], ["musique_nuages_nuit", "Veilleuse"], ["musique_combat", "La grande cage"], ["musique_finale", "La plus belle nuit"],
+	["musique_abysses", "Trente mètres sous le bateau"],
 ]
 ## airs joués sans pause ; les autres laissent respirer l'île entre deux passages
 const SANS_PAUSE := ["ocarina", "musique_titre", "musique_boutique", "musique_musee", "musique_cafe", "musique_fete", "musique_course", "musique_ville", "musique_ville_nuit", "musique_ville_fete"]
 const PISTES := ["Musique", "Ambiance", "Effets"]
-const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent"]
+const AMB := ["vagues", "oiseaux", "grillons", "riviere", "cascade", "feu", "pluie", "vent", "sous_leau"]
 
 var chosen := ""                     ## air choisi au gramophone : il remplace la musique du lieu
 

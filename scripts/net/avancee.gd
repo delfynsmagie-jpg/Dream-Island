@@ -337,7 +337,8 @@ static func counters() -> Dictionary:
 			_counters["metier_" + k] = true
 		# le marché, l'or, l'îlot aux énigmes, les maisons de défis, l'aéroport et le quai
 		for k: String in ["etals", "achats_marche", "achats_cargo", "pepites", "outils_or", "coffres_enigmes", "epreuve_course", "epreuve_question", "epreuve_symbole", "parcours", "combats_gagnes", "barons",
-				"vol_anneaux", "vol_colis", "vol_ballons", "etoiles_vol", "vols", "appareils", "geants_peches"]:
+				"vol_anneaux", "vol_colis", "vol_ballons", "etoiles_vol", "vols", "appareils", "geants_peches",
+				"sauts_mer", "abysses", "abysse_prises", "abysses_fond", "perles_noires", "coffres_epave", "temples", "bernards", "bernards_0", "bernards_1"]:
 			_counters[k] = true
 		for k: String in ["cherche", "cache", "couleurs", "fanions"]:
 			_counters["gagne_" + k] = true

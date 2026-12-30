@@ -195,7 +195,7 @@ func tick(delta: float) -> void:
 	_t += delta
 	if main.inside or Nuages.here():         # au bord d'un nuage, il n'y a que du vide
 		return
-	water.afloat = main.player.floats()      # on monte à bord, on en descend : les poissons d'à côté restent là, ceux du large viennent plus loin
+	water.afloat = main.player.floats() or main.sea.at_sea()      # on monte à bord, on en descend : les poissons d'à côté restent là, ceux du large viennent plus loin
 	_spawn -= delta
 	if _spawn <= 0.0:
 		_spawn = 0.8
@@ -306,7 +306,7 @@ func _dark(p: Vector2, r := 0.0) -> bool:
 
 func _look_for_giant(delta: float) -> void:
 	var pl := main.player
-	if not main.player.floats() or main.data.id() != "" or step != Etape.RIEN or not Jeu.open("peche") or not _dark(pl.pos2()):
+	if not (main.player.floats() or main.sea.at_sea()) or main.data.id() != "" or step != Etape.RIEN or not Jeu.open("peche") or not _dark(pl.pos2()):
 		return
 	if _deep_turn != Clock.tour:
 		_deep_turn = Clock.tour

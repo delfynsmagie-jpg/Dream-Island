@@ -9,11 +9,13 @@ const JEUX := {
 	"boxe1": {"lieu": "arene", "nom": "Un contre un", "icone": "gant", "max": 2},
 	"boxe2": {"lieu": "arene", "nom": "Deux contre deux", "icone": "gant", "max": 4},
 	"manoir": {"lieu": "manoir", "nom": "Le manoir des Ombres", "icone": "fantome", "max": 3},
+	"temple": {"lieu": "temple", "nom": "Le temple englouti", "icone": "bulles", "max": 1},      # au fond des abysses, pas en ville
 }
 const HOTES := {"parcours": "ressort", "arene": "edredon", "manoir": "chandelle"}
 const RANGS := ["Facile", "Normal", "Difficile"]
 const NUITS := ["Nuit calme", "Nuit de tempête"]
-const PLEINS := {"parcours": 5, "arene": 8, "manoir": 4}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
+const MAREES := ["Marée basse", "Grande marée"]
+const PLEINS := {"parcours": 5, "arene": 8, "manoir": 4, "temple": 3}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 const DIT := 1.4
 ## objet -> points
 const PRIX := {
@@ -43,6 +45,7 @@ static func mine() -> Dictionary:
 	m.get_or_add("parcours", {"temps": {}, "finis": 0, "jour": "", "n": 0})
 	m.get_or_add("arene", {"pts": 0, "gagnes": 0, "joues": 0, "jour": "", "n": 0})
 	m.get_or_add("manoir", {"pts": 0, "vaincus": 0, "visites": 0, "jour": "", "n": 0, "record": 0})
+	m.get_or_add("temple", {"vaincus": 0, "visites": 0, "jour": "", "n": 0})
 	return m
 
 
@@ -70,8 +73,16 @@ func friends_here() -> bool:
 
 # --- à l'accueil -----------------------------------------------------------------------------------------------------------------------------
 
+static func title(h: String) -> String:
+	return Db.batiments[h].nom if Db.batiments.has(h) else LieuSpecial.NOMS[h]
+
+
 func room_ready(r: Interieur) -> void:
-	if r is LieuDefi and not _met.has(r.lieu):
+	if r is LieuTemple:
+		if not Jeu.flag("temple_vu"):
+			Jeu.set_flag("temple_vu")
+			main.news.push("Le temple englouti", Style.icon("descendre"), [[Style.icon("bulles"), "Ici, on respire. Prends ton temps."], [Style.icon("porte"), "Ouvre la grande porte pour entrer dans le donjon."]], Style.CIEL)
+	elif r is LieuDefi and not _met.has(r.lieu):
 		_met[r.lieu] = true
 		main.news.push(Db.batiments[r.lieu].nom, Style.icon(Db.batiments[r.lieu].icone), [[Style.icon("parler"), "Parle à %s, au comptoir, pour jouer" % Db.hotes[HOTES[r.lieu]].nom]], Style.CORAIL)
 
@@ -92,8 +103,10 @@ func act(i: Interactable) -> bool:
 			_talk(h)
 		"etagere":
 			open_shop(h)
-		"panneau_chrono":
+		"panneau_chrono", "porte_temple":
 			choose(h)
+		"mosaique":
+			_mosaic()
 		_:
 			return false
 	return true
@@ -128,6 +141,14 @@ func _talk(h: String) -> void:
 			}[h], ["Compris !"])
 
 
+func _mosaic() -> void:
+	## La vieille mosaïque du vestibule raconte comment l'on joue.
+	main._narrate(["Mille petits carreaux racontent une histoire. Un poulpe couronné, un roi très frileux, et une grande coquille.",
+		"« Garde le doigt sur l'étoile : ta baguette vise toute seule. Vide la salle, et la coquille s'ouvre. »",
+		"« Saute par-dessus les cercles rouges, les bulles et les geysers. La fontaine rend tous les cœurs. »",
+		"« Au bout dort le Roi Bernard. Réveille-le poliment : il laisse son coffre à qui le bat. »"])
+
+
 func choose(h: String) -> void:
 	## Le panneau où l'on choisit son défi.
 	if step != "" or main._busy or main.panel != null:
@@ -152,8 +173,14 @@ func choose(h: String) -> void:
 		"manoir":
 			p = DefiPanel.new(Db.batiments[h].nom, [["Nuit calme", "Cinq salles, puis le Baron.", "fantome", Style.LAVANDE, "À deux ou à trois, les ombres sont plus nombreuses et plus coriaces, et les points se partagent."], ["Nuit de tempête", "Les mêmes, mais très énervés.", "eclat", Style.CORAIL, "Presque deux fois plus de points. Il vaut mieux connaître le chemin."]])
 			games = ["manoir", "manoir"]
+		"temple":
+			var first := Abysses.first_time()
+			p = DefiPanel.new("Le temple englouti", [["Marée basse", "Cinq salles, puis le Roi Bernard.", "bulles", Style.CIEL, "Au bout : un grand coffre%s." % (" et une surprise qui dort dedans" if first else ", avec %d piécettes" % Abysses.CHESTS[0])],
+				["Grande marée", "Des gardiens plus nombreux et plus coriaces.", "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
+			p.solo = "Entrer"
+			games = ["temple", "temple"]
 	var o := offer()
-	if h != "parcours":
+	if h not in ["parcours", "temple"]:
 		if not o.is_empty() and JEUX[o.g].lieu == h:
 			p.many = "Rejoindre %s" % _name(o.id)
 		elif friends_here():
@@ -365,7 +392,7 @@ func _run(d: Dictionary) -> void:
 	if main.player.sitting:
 		main.player.stand_up()
 	d["mene"] = d.eq[0] == me()
-	var n: PartieDefi = CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else Donjon.new())
+	var n: PartieDefi = CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else (DonjonMarin.new() if d.k == "temple" else Donjon.new()))
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
@@ -462,6 +489,9 @@ func _over(n: PartieDefi) -> void:
 	if step != "fin":
 		return
 	await _home()
+	if g == "temple" and main.abyss.waiting():
+		main.abyss.meet_octopus()        # le petit poulpe attend devant le coffre : on fait connaissance avant de rejouer
+		return
 	if next.encore and step == "" and house() == JEUX[g].lieu:
 		if eq.size() < 2:
 			await begin(g, r)
@@ -479,7 +509,7 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 	var m: Dictionary = mine()[h]
 	var nth := today(h)
 	var l: Array = res.lignes
-	var out := {"nom": Db.batiments[h].nom, "etoiles": int(res.etoiles), "record": false, "part": 1.0, "piecettes": 0, "lignes": l, "non": "Terminer", "mot": "", "gros": res.mot}
+	var out := {"nom": title(h), "etoiles": int(res.etoiles), "record": false, "part": 1.0, "piecettes": 0, "lignes": l, "non": "Terminer", "mot": "", "gros": res.mot}
 	var tired := nth > int(PLEINS[h])
 	if h == "parcours":
 		if not res.gagne:
@@ -504,6 +534,13 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 		Jeu.stat("parcours_%d" % n.rank)
 		Jeu.gain(Jeu.share(0.004 + 0.002 * n.rank, 2))
 		(place() as LieuParcours).refresh_board()
+		return out
+	if h == "temple":
+		m.visites = int(m.visites) + 1
+		var got: Dictionary = main.abyss.reward(n, tired)
+		m.vaincus = int(m.vaincus) + (1 if res.gagne else 0)
+		l.append_array(got.lignes)
+		out.piecettes = int(got.piecettes)
 		return out
 	var pts := float(res.points)
 	if tired:

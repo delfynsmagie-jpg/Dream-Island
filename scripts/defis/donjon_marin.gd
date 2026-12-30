@@ -1,0 +1,97 @@
+class_name DonjonMarin
+extends Donjon
+## Le donjon sous l'eau : le temple englouti, ses gardiens, le Roi Bernard. À la fin, c'est à nous d'aller ouvrir le coffre.
+
+const DIT := {
+	"porte": "La grande coquille s'ouvre…", "libre": "Salle vidée ! La coquille s'ouvre", "quitter": "Tu gardes tes %d piécettes. Le coffre, lui, reste au Roi Bernard.",
+	"victoire": "Le Roi Bernard te laisse son coffre !", "coeurs": "De l'air pur : tous tes cœurs sont revenus !", "colere": ["", "« Pas ma couronne ! Elle est toute neuve ! »", "« Là, je sors de ma coquille ! »"],
+	"chef": "Le Roi Bernard", "vaincu": "Le Roi Bernard est vaincu !", "compte": "%d gardiens en étoiles", "icone": "bulles", "fini": "Temple libéré !",
+}
+
+var opened := false
+var _pal: Bete                       ## le petit poulpe sort du coffre, la première fois
+
+
+func _army() -> OmbresManoir:
+	return GardiensMarins.new()
+
+
+func mots() -> Dictionary:
+	return DIT
+
+
+func _victory() -> void:
+	phase = "coffre"
+	won = true
+	home.tresor.visible = true
+	Son.play("bravo", -2.0)
+	Son.music("", 1.2)
+	say(DIT.victoire, 3.0, Color("#ffe08a"))
+	var at := Interieur.ORIGIN + home.tresor.position
+	for k in 5:
+		main.fx.burst("bulle", at + Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)), 10)
+
+
+func _around(p: Vector2) -> void:
+	super(p)
+	if phase == "coffre" and not opened and p.distance_to(Vector2(home.tresor.position.x, home.tresor.position.z)) < 1.75:
+		_open()
+
+
+func _open() -> void:
+	## Le grand coffre.
+	opened = true
+	phase = "fin"
+	_end = 3.6
+	home.open_box(home.tresor)
+	Son.play("prendre", 0.0)
+	Son.play("quete", -2.0)
+	Settings.vibrate(60)
+	main.player.face_toward(Interieur.ORIGIN + home.tresor.position)
+	main.player.avatar.set_expression("rieur", 4.0)
+	var at := Interieur.ORIGIN + home.tresor.position
+	for k in 6:
+		main.fx.burst("etoile", at + Vector3(randf_range(-0.8, 0.8), 0.9, randf_range(-0.8, 0.8)), 14)
+	if Abysses.first_time():
+		say("Quelqu'un dormait dedans…", 2.6, Color("#ffc2d6"))
+		var f := Compagnons.fiche("poulpe")
+		_pal = Bete.make("poulpe", Compagnons.colors_of({"p": f.robe[0], "v": f.robe[1], "c": 0}), 1.25)
+		home.add_child(_pal)
+		_pal.position = home.tresor.position + Vector3(0, -0.15, 0.1)
+		_pal.scale = Vector3.ONE * 0.4
+		var tw := create_tween().set_parallel()
+		tw.tween_property(_pal, "position:y", 0.95, 1.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.35)
+		tw.tween_property(_pal, "scale", Vector3.ONE * 1.25, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.35)
+	else:
+		say("Quel trésor !", 2.0, Color("#ffe08a"))
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_pal):
+		_pal.queue_free()
+	super()
+
+
+func result() -> Dictionary:
+	var r := super()
+	if not won:
+		r.lignes.append(["songe", "%d piécettes ramassées en chemin" % share()])
+	return r
+
+
+func _gem() -> Array:
+	return [Style.icon("songe"), Color.WHITE]
+
+
+func _paint() -> void:
+	super()
+	if phase == "coffre" and running:
+		var t := home.tresor.position
+		_pointer(Vector2(Interieur.ORIGIN.x + t.x, Interieur.ORIGIN.z + t.z), Color("#ffe08a"))
+		_text(Style.F_TITRE, "Va ouvrir le coffre !", Vector2(size.x * 0.5, Style.safe_margins(self).y + 150.0), 34, Color("#ffe8a8"))
+
+
+func tune() -> String:
+	if phase in ["coffre", "fin"]:
+		return "abysses"
+	return "finale" if room == DERNIERE else "combat" if phase == "combat" else "abysses"

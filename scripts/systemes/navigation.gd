@@ -8,6 +8,7 @@ const BOUT := 0.80                   ## rayon du bateau, pour ne rien heurter
 const FOND := -0.42                  ## il lui faut au moins cette profondeur
 const LOIN := 10.6                   ## distance de la caméra, à bord
 const LOIN_DU_BATEAU := 14.0         ## au-delà, le bouton du sifflet apparaît
+const AUTOUR := 12.0                 ## au large, on nage jusqu'à cette distance de son bateau
 const NOTES := [0, 2, 4, 5, 7, 9, 11, 12]                 ## huit bouées, huit notes : le tour de l'île joue la gamme
 const PRES := 6.0                    ## passer à cette distance d'une bouée la fait sonner
 const PAUSE := 300.0                 ## secondes entre deux bouées avant que le tour ne recommence de zéro
@@ -203,6 +204,12 @@ func islet() -> String:
 	return "" if main.inside or aboard() or main.data.id() != "" else Large.islet_at(main.player.pos2())
 
 
+func at_sea() -> bool:
+	## Dans l'eau, au large : seulement là où l'on n'irait pas sans son bateau.
+	var p := main.player.pos2()
+	return not main.inside and main.data.id() == "" and main.player.swimming and main.walk.by_boat(p.x, p.y) and not main.walk.by_shore(p.x, p.y)
+
+
 func shore_pos() -> Vector2:
 	## En mer, la partie s'enregistre comme si l'on était resté sur le ponton.
 	return Vector2(main.places.pier.x, main.places.pier.y + 8.4)
@@ -327,6 +334,7 @@ func _moor() -> void:
 		_sign.queue_free()
 	_boat = null
 	_sign = null
+	main.walk.raft = Vector3.ZERO
 	_shown = _state()
 	if _boat_i:
 		_acts.erase(_boat_i)
@@ -339,6 +347,8 @@ func _moor() -> void:
 	decor.add_child(_boat)
 	_boat.position = Vector3(w[0].x, 0, w[0].y)
 	_boat.rotation.y = w[1]
+	if owned() and not store().ou.is_empty():
+		main.walk.raft = Vector3(w[0].x, w[0].y, AUTOUR)
 	var y := main.walk.height(w[0].x + 1.2, w[0].y) if store().ou.is_empty() else 0.5
 	_boat_i = Interactable.make("bateau", Vector3(w[0].x, clampf(y, 0.0, 1.2), w[0].y), 2.6 if store().ou.is_empty() else 4.4, "Prendre la mer" if owned() else "Le petit bateau", "ancre", {}, 3 if store().ou.is_empty() else 1)
 	_acts.append(main.inter.add(_boat_i, true))
@@ -408,8 +418,16 @@ func tick(delta: float) -> void:
 func _reach() -> void:
 	## Échoué sur une grève, le bateau se prend par n'importe quel bout : ce qui compte, c'est le point de la coque le plus proche.
 	## Sans cela, « Pêcher » et « Prendre la mer » se disputaient le bouton.
-	if _boat_i == null or store().ou.is_empty():
+	if _boat_i == null:
 		return
+	if owned():
+		var text := "Remonter à bord" if main.player.swimming else "Prendre la mer"
+		if _boat_i.label != text:
+			_boat_i.label = text
+			main.refresh_action()
+	if store().ou.is_empty():
+		return
+	_boat_i.radius = 4.4 if not main.player.swimming else 3.2
 	var w := where()
 	var ax := Vector2(sin(w[1]), cos(w[1]))
 	var q: Vector2 = w[0] + ax * clampf((main.player.pos2() - w[0]).dot(ax), -1.3, 1.3)
@@ -552,12 +570,70 @@ func _for_sale() -> void:
 	main._open_panel(BateauPanel.new())
 
 
-func board() -> void:
-	if _busy or main._busy or _boat == null or main.player.swimming:
+func _beside() -> Vector2:
+	## De l'eau libre juste à côté du bateau, de préférence sur le côté ; INF s'il n'y en a pas assez.
+	var p := main.player.pos2()
+	var was := main.walk.raft
+	main.walk.raft = Vector3(p.x, p.y, AUTOUR)
+	var out := Vector2.INF
+	for r: float in [2.3, 2.7, 3.2]:
+		for a: float in [PI * 0.5, -PI * 0.5, 0.9, -0.9, 0.0, 2.3, -2.3]:
+			var q := p + main.player.dir.rotated(a) * r
+			if out == Vector2.INF and main.walk.depth(q.x, q.y) > 0.7 and main.walk.swimmable(q.x, q.y) and not main.walk.touches(q, 0.4):
+				out = q
+	main.walk.raft = was
+	return out
+
+
+func overboard() -> void:
+	## Sauter à l'eau : le bateau reste là, on nage tout autour, et l'on remonte quand on veut.
+	if _busy or main._busy or not aboard() or main.riddles.regatta != null:
+		return
+	if not Plongee.owned():
+		Son.play("refus", -8.0)
+		main.hud.toast("Pour sauter à l'eau, il te faut une combinaison. Boréal en a toujours une en vitrine", Style.icon("nager"))
+		return
+	var q := _beside()
+	if q == Vector2.INF:
+		main.hud.toast("Il n'y a pas assez d'eau ici", Style.icon("goutte"))
 		return
 	_busy = true
 	main._busy = true
 	main.player.locked = true
+	var at := main.player.pos2()
+	store().ou = [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(main.player.rotation.y, 0.01)]
+	main.player.face_toward(Vector3(q.x, 0, q.y))
+	main.player.dismount()
+	main.inter.only = []
+	_moor()
+	_land.enabled = false
+	Son.play("saut", -4.0, 1.1)
+	Settings.vibrate(20)
+	Jeu.stat("sauts_mer")
+	await main.player.hop(q, -0.44, 1.25, 0.66)
+	main.player.aloft = false
+	main.player.can_swim = true
+	main.player._wet(true)
+	main.fx.burst("eau", Vector3(q.x, 0.05, q.y), 22)
+	main.wheels.refresh_button()
+	main._busy = false
+	main.player.locked = false
+	_busy = false
+	_zoom(CameraRig.WALK)
+	main.refresh_action()
+	if not Jeu.flag("saut_du_bateau"):
+		Jeu.set_flag("saut_du_bateau")
+		main.hud.hint("Ton bateau t'attend. Touche « Plonger » pour descendre dans les abysses", 7.0)
+
+
+func board() -> void:
+	if _busy or main._busy or _boat == null:
+		return
+	_busy = true
+	main._busy = true
+	main.player.locked = true
+	if main.player.swimming:
+		main.player._wet(false)          # on se hisse à bord
 	main.wheels.step_off()
 	if main.player.sitting:
 		main._stand_up()

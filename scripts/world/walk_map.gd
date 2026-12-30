@@ -67,6 +67,7 @@ func clear_shapes() -> void:
 	_hash.clear()
 	floors.clear()
 	_ways.clear()
+	raft = Vector3.ZERO
 
 
 func _register(x: float, z: float, r: float, id: int) -> void:
@@ -255,8 +256,20 @@ func calm(x: float, z: float) -> bool:
 	return true
 
 
+var raft := Vector3.ZERO              ## x, z, rayon : autour de son bateau arrêté au large, on nage aussi en eau profonde
+
+
 func swimmable(x: float, z: float) -> bool:
-	## Assez d'eau pour nager ; en mer, on ne s'éloigne pas trop de la côte.
+	## Assez d'eau pour nager ; en mer, on ne s'éloigne pas trop de la côte, ni de son bateau.
+	return by_shore(x, z) or by_boat(x, z)
+
+
+func by_boat(x: float, z: float) -> bool:
+	return raft.z > 0.0 and data != null and Vector2(x - raft.x, z - raft.y).length() < raft.z and data.level(x, z) <= IslandData.SEC and depth(x, z) > 0.30
+
+
+func by_shore(x: float, z: float) -> bool:
+	## La même question, sans compter le bateau : elle a la même réponse sur tous les téléphones.
 	if data == null:
 		return false                     # dans une maison, il n'y a pas d'eau
 	if data.abyss() and data.level(x, z) <= IslandData.SEC:
