@@ -4,14 +4,49 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 
 ## 0.22
 
-- **Trois géants dans les eaux sombres** : le requin-baleine, le poisson-lune géant et le régalec géant. Loin de l'île, et seulement depuis ton bateau, on les voit nager juste sous l'eau. Ils ne passent que très rarement. Tu peux tenter de les pêcher : tu as trois essais.
-- **Les poissons restent autour de toi** quand tu montes sur ton bateau et quand tu en descends.
-- **Une cabane pour les visiteurs, au bord de l'eau** : quatre murs de planches et une vieille barque retournée en guise de toit. Chaque mercredi et chaque samedi, le visiteur arrive du large en bateau, débarque, puis repart de la même façon.
-- **Pêcher depuis ton bateau** : lâche la manette, et « Pêcher » apparaît. Le jeu te le dit maintenant.
-- Dans une pièce, une lampe que l'autre bouton cachait a maintenant le sien.
-- Corrigé : en touchant deux fois très vite « L'adopter », on adoptait deux compagnons et on payait deux fois. Un objet posé juste à côté d'un panneau ne pouvait pas se ramasser. Le bouton retour d'Android ne faisait rien devant la garde-robe et chez le coiffeur. Le jeu gardait en mémoire les meubles des endroits que l'on avait quittés.
-- **iPhone : la musique et les sons marchent enfin.** La version iPhone restait muette pour tout le monde. On l'entend maintenant, même quand le téléphone est en mode Silencieux.
-- Pour jouer à plusieurs, tout le monde doit avoir la même version.
+La plus grosse mise à jour depuis le début. **Pour jouer à plusieurs, tout le monde doit avoir cette version.**
+
+**Sur l'île**
+
+- **La Galerie des Merveilles**, une vraie boutique avec une couronne sur le toit, juste après le pont. Opaline y expose 57 articles en vrai : tenues qui brillent, compagnons rares, meubles animés, effets autour de toi. On regarde et on essaie sur soi gratuitement. La caisse n'est pas encore ouverte : le bouton dit « Bientôt », et rien ne peut s'acheter pour l'instant.
+- **Le marché**, le mercredi, le samedi et le dimanche, de 8 h à midi : les marchands sortent leur étal et vendent devant leur boutique.
+- **Les marchands rentrent chez eux** à la fermeture, à la Pension des Chapeaux, et reviennent ouvrir le matin.
+- **De l'or dans les rochers**, plus rare que le reste. Il sert à fabriquer des outils dorés. Les outils classiques s'usent maintenant avec le temps ; les dorés, jamais.
+- **Le musée a grandi** : une galerie des poissons et une serre aux insectes. Tout ce que tu donnes se voit.
+- **Une cabane pour les visiteurs, au bord de l'eau** : ils arrivent en bateau et repartent de la même façon.
+- **Modeler l'île**, refait : des formes toutes prêtes, une image de ce que l'on va faire, et « Annuler ».
+- En solo, on reprend toujours dans sa maison, puis on sort jouer.
+
+**Sur l'eau**
+
+- **L'Îlot aux Énigmes**, dès le niveau 14 : Maître Rébus te propose une course de bateaux, une question et un symbole à trouver dans une image. Les trois gagnées, un gros trésor s'ouvre.
+- **Trois géants dans les eaux sombres** : le requin-baleine, le poisson-lune géant et le régalec géant. Très rares, et visibles seulement depuis ton bateau.
+- **Pêcher depuis ton bateau** : lâche la manette, et « Pêcher » apparaît. Les poissons restent autour de toi quand tu montes et quand tu descends.
+- **Ton bateau reste là où tu descends.** Trop loin ? Un bouton le siffle, et il vient au port.
+- **L'aéroport**, dès le niveau 20, à bâtir sur l'eau : trois jeux dans les airs, un pilote et deux nouveaux personnages. L'avion et l'hélicoptère s'achètent, très cher, pour survoler ton île.
+- **Le bateau de marchandises**, dès le niveau 25 : un quai à construire, et un cargo qui vend moins cher tous les jours, de 8 h à 10 h.
+
+**À Belle-Étoile**
+
+- **L'arène** : des combats avec des gants en mousse, à un contre un ou à deux contre deux. Les points s'échangent sur place.
+- **Le manoir** : un donjon et son boss, seul, à deux ou à trois. À plusieurs c'est plus dur, et les gains se partagent.
+- **Le parcours** : des plateformes, des boules, du vent, et des piécettes à l'arrivée.
+- La gare des nuages mène seulement aux nuages. Les trois îles aux ressources se prennent au port.
+
+**Réglages et téléphone**
+
+- **Trois qualités** : Économique, Normal et Ultra. Le jeu conseille celle qui va à ton téléphone.
+- Les cartes montrent en direct l'heure, le temps et la saison.
+- **Famille** : un adulte peut fermer les achats, demander son code à chaque fois et fixer un plafond.
+- Un bouton Discord, à partir de 13 ans.
+- **iPhone : la musique et les sons marchent enfin.** Tout le monde n'entendait rien.
+
+**Corrigé**
+
+- Toucher deux fois très vite « L'adopter » faisait payer deux compagnons.
+- Un objet posé juste à côté d'un panneau ne pouvait pas se ramasser.
+- Le bouton retour d'Android ne faisait rien devant la garde-robe et chez le coiffeur.
+- Une lampe cachée par un autre bouton a maintenant le sien.
 
 ## 0.21
 

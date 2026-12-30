@@ -2,16 +2,58 @@
  "version": "0.22",
  "lignes": [
   [
+   "eclat",
+   "La Galerie des Merveilles",
+   "Une couronne sur le toit, juste après le pont. Des tenues qui brillent, des compagnons rares. Regarder et essayer, c'est gratuit.",
+   "#C77BD0"
+  ],
+  [
+   "etal",
+   "Le marché",
+   "Mercredi, samedi et dimanche, de 8 h à midi : les marchands vendent dehors, devant leur boutique.",
+   "#F0955A"
+  ],
+  [
+   "pioche",
+   "Des outils en or",
+   "Il y a de l'or dans les rochers. Les outils classiques s'usent. Ceux en or, jamais.",
+   "#E9B44C"
+  ],
+  [
+   "quete",
+   "L'Îlot aux Énigmes",
+   "En bateau, dès le niveau 14. Une course, une question, une image à fouiller : trois épreuves, et un gros trésor.",
+   "#8f7ee6"
+  ],
+  [
+   "gant",
+   "L'arène, le manoir et le parcours",
+   "Trois maisons de Belle-Étoile, dès le niveau 15. Seul ou avec tes amis.",
+   "#f0705e"
+  ],
+  [
+   "avion",
+   "L'aéroport",
+   "Dès le niveau 20, à la mairie. Trois jeux dans les airs, puis un avion et un hélicoptère rien qu'à toi.",
+   "#6cb6e8"
+  ],
+  [
+   "cargo",
+   "Le bateau de marchandises",
+   "Dès le niveau 25, à la mairie. Il vend moins cher, tous les jours de 8 h à 10 h.",
+   "#5B7BE0"
+  ],
+  [
    "poisson",
    "Trois géants dans les eaux sombres",
    "Loin de l'île, en bateau, un géant passe parfois juste sous l'eau. C'est très rare.",
    "#7FB4D6"
   ],
   [
-   "tente",
-   "La cabane des visiteurs",
-   "Au bord de l'eau. Le mercredi et le samedi, un visiteur arrive en bateau.",
-   "#F0955A"
+   "sifflet",
+   "Ton bateau t'attend",
+   "Il reste là où tu descends. Trop loin ? Touche le sifflet, il revient au port.",
+   "#6CC29A"
   ],
   [
    "canne",
@@ -20,16 +62,28 @@
    "#6CC29A"
   ],
   [
-   "oeil",
-   "Cache-cache, bataille des couleurs et fanions",
-   "Dans la grande ville, au kiosque de la place, dès le niveau 15. Tout seul, ou avec tes amis.",
-   "#6cc9a8"
+   "musee",
+   "Un musée bien plus grand",
+   "Une galerie pour les poissons, une serre pour les insectes : tout ce que tu donnes se voit.",
+   "#8cc4f4"
   ],
   [
-   "ancre",
-   "Ton petit bateau",
-   "Au bout du ponton de Nérée, dès le niveau 14. Fais le tour de l'île et trouve les cinq îlots.",
-   "#6cb6e8"
+   "tente",
+   "La cabane des visiteurs",
+   "Au bord de l'eau. Le mercredi et le samedi, un visiteur arrive en bateau.",
+   "#F0955A"
+  ],
+  [
+   "lit",
+   "La Pension des Chapeaux",
+   "Le soir, les marchands ferment et rentrent dormir. Le matin, ils reviennent ouvrir.",
+   "#9A6BE0"
+  ],
+  [
+   "aplanir",
+   "Modeler l'île, en plus simple",
+   "Huit formes toutes prêtes, une image de ce que tu vas faire, et « Annuler » si tu changes d'avis.",
+   "#7CC069"
   ]
  ]
 }
