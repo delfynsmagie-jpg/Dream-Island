@@ -85,6 +85,7 @@ func _seat_friends() -> void:
 				_let_go(a)
 			continue
 		if is_instance_valid(a.aboard) and a.aboard.guest == a and Monture.two(a.aboard.id):
+			a.inter.enabled = false      # assis derrière quelqu'un, il ne cache pas la porte devant laquelle on s'arrête
 			continue
 		a.aboard = null
 		var m := _whose(a)
@@ -103,6 +104,7 @@ func _let_go(a: Ami) -> void:
 	a.aboard = null
 	a.avatar.transform = Transform3D.IDENTITY
 	a.rotation = Vector3(0, a.rotation.y, 0)
+	a.inter.enabled = a.visible
 
 
 func _whose(a: Ami) -> Monture:
@@ -193,6 +195,7 @@ func climb(id: int) -> void:
 	Settings.vibrate(20)
 	Jeu.stat("a_deux")
 	main.share.hurry()
+	main.wheels.refresh_button()
 	main.refresh_action()
 	if not Jeu.flag("a_deux_vu"):
 		Jeu.set_flag("a_deux_vu")
@@ -259,6 +262,7 @@ func get_down(forced := false) -> void:
 	p.avatar.play_loop("idle", 0.2)
 	main.cam.snap()
 	main.share.hurry()
+	main.wheels.refresh_button()
 	main.refresh_action()
 
 

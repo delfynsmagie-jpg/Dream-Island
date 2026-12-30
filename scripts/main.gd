@@ -1208,6 +1208,8 @@ func _find_interaction() -> void:
 func _extras(i: Interactable) -> Array:
 	## Actions secondaires, selon les outils que l'on possède.
 	var out := []
+	if pair.carried():
+		return out                       # derrière un ami, on ne pêche pas et l'on n'arrose rien
 	if i.kind == "arbre" and not i.data.get("jeune", false) and (pickups.wood_left(i.data.tree) > 0 or not Bucheron.can(i.data.tree)):
 		out.append(["bois", "Couper du bois", "hache"])
 	for s in systems:

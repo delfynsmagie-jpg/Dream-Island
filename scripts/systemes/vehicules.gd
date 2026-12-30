@@ -105,8 +105,8 @@ func riding() -> bool:
 
 
 func refresh_button() -> void:
-	main.hud.set_ride("" if main.inside or main.player.floats() else current(), riding())
-	main.hud.show_jump(true)                 # à terre, on saute ; du bateau, on saute à l'eau (voir Navigation.overboard)
+	main.hud.set_ride("" if main.inside or main.player.floats() or main.pair.carried() else current(), riding())
+	main.hud.show_jump(not main.pair.carried())                 # à terre, on saute ; du bateau, on saute à l'eau (voir Navigation.overboard)
 
 
 func why_not() -> String:
