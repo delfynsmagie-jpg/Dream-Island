@@ -74,6 +74,8 @@ func dismount() -> void:
 
 
 func teleport(p: Vector2, face := Vector2.ZERO) -> void:
+	if not p.is_finite():                # un endroit qui n'existe plus : mieux vaut ne pas bouger que se perdre
+		return
 	global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
 	_y = global_position.y
 	_vel = Vector2.ZERO

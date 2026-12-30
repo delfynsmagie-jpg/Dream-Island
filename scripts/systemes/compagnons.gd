@@ -466,9 +466,18 @@ func _more(points: int) -> void:
 	main.save()
 
 
+func _lost(mine: Compagnon) -> bool:
+	## Plus de compagnon : la partie ou le lieu a changé pendant le geste. On s'arrête là, et le joueur reprend la main.
+	if is_instance_valid(mine) and mine == pet and not current().is_empty():
+		return false
+	main._free()
+	return true
+
+
 func _cuddle() -> void:
 	if pet == null:
 		return
+	var mine := pet
 	main._busy = true
 	main.player.locked = true
 	pet.hold = 2.6
@@ -479,9 +488,10 @@ func _cuddle() -> void:
 	main.player.avatar.play_action("pickup")
 	main.player.avatar.set_expression("content", 2.0)
 	await main._wait(0.42)
+	if _lost(mine):
+		return
 	_cry()
-	if pet:
-		pet.bete.hop(2)
+	pet.bete.hop(2)
 	var got := care(current(), "k", 1)
 	Jeu.stat("caresses")
 	_more(got)
@@ -517,6 +527,7 @@ func _feed(item: String) -> void:
 	var p := current()
 	if pet == null or not Jeu.use(item, 1):
 		return
+	var mine := pet
 	main._busy = true
 	main.player.locked = true
 	pet.busy(true)
@@ -525,10 +536,14 @@ func _feed(item: String) -> void:
 	main.player.face_toward(pet.global_position)
 	main.player.avatar.play_action("give")
 	await main._wait(0.5)
+	if _lost(mine):
+		return
 	main._float_icon(Db.icon(item), pet.global_position + Vector3(0, 0.55, 0))
 	pet.bete.eating = true
 	Son.play("manger", -6.0)
 	await main._wait(1.5)
+	if _lost(mine):
+		return
 	pet.bete.eating = false
 	var love := eats(p.e, item)
 	var got := care(p, "r", 5 if love == 2 else 2)

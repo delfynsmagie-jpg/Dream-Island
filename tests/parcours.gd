@@ -3506,6 +3506,19 @@ func e_compagnon() -> void:
 	await press_tile("Poisson grillé")
 	await wait(playing, 8.0)
 	await check("il adore le poisson grille (+%d)" % (int(Compagnons.current().a) - a0), int(Compagnons.current().a) == a0 + 5 and Jeu.total("poisson_grille") == 0)
+	# la partie change au milieu d'un repas : rien ne casse, et l'on reprend la main
+	var with_us := int(Compagnons.store().avec)
+	main.pets._feed("pomme")
+	await pause(0.3)
+	Compagnons.store().avec = -1
+	await check("plus de compagnon au milieu du repas : on reprend la main", await wait(func(): return not main._busy and not main.player.locked, 4.0))
+	Compagnons.store().avec = with_us
+	main.pets.bring()
+	await wait(func(): return main.pets.pet != null, 4.0)
+	# un endroit qui n'existe plus ne nous perd pas
+	var here := main.player.pos2()
+	main.player.teleport(Vector2.INF)
+	await check("on ne part jamais nulle part", main.player.pos2() == here)
 	# flair
 	main.pets._walked = 9999.0
 	main.player.stop_path()
@@ -5677,7 +5690,7 @@ func e_recre() -> void:
 		await check("un seau apparait", await wait(func(): return k._bucket_at != Vector2.INF, 14.0))
 		if k._bucket_at != Vector2.INF:
 			await shot("recre_seau")
-			main.player.teleport(k._bucket_at)
+			main.player.teleport(k._bucket_at)      # le temps de la photo, un habitant a pu le renverser avant nous
 			await check("on le renverse", await wait(func(): return k._bucket_at == Vector2.INF, 3.0))
 		while k.running:
 			if main.player.path.is_empty():
