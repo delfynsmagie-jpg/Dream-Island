@@ -310,6 +310,18 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| Toucher deux fois très vite « L'adopter » payait deux compagnons | Corrigé dans la 0.22 : une fenêtre qui s'ouvre ou se ferme ne se touche pas (`Panneau._glaze`), et un toucher en écho ne compte pas (`Bouton._echo`) |
+| Un objet posé contre un panneau ne pouvait pas se ramasser ; une lampe et un registre étaient cachés par un autre bouton | Corrigé dans la 0.22 : `Interactions.POSES`, `Main._beside` |
+| Le bouton retour d'Android ne faisait rien devant la garde-robe et chez le coiffeur | Corrigé dans la 0.22 |
+| 424 meubles restaient en mémoire à chaque tour des pièces | Corrigé dans la 0.22 : 6 au plus (`Lots._untie`) |
+| Les poissons autour du bateau disparaissaient quand on montait ou descendait (signalé le 29 décembre) | Corrigé dans la 0.22 |
+| Sur iPhone, aucun son (signalé le 29 décembre) | Corrigé dans la 0.22 : `outils_web/page.html`, à confirmer sur le téléphone de l'ami du propriétaire. La mémoire des musiques y est limitée à 140 Mo |
+| Une deuxième partie lancée à l'arène ou à la récré dans les 90 secondes n'était annoncée à personne | Corrigé dans la 0.22 |
+| En « Très grande » taille de texte, titres coupés et boutons hors du cadre dans treize fenêtres | Corrigé dans la 0.22 : `Tuile.title_size`, `Bouton.shown_size` |
+| Texte blanc illisible sur les boutons couleur sable | Corrigé dans la 0.22 : `Bouton.pill` |
+| « De Aubin », « le potager de Alix », « Boutique : c'est fermée », « Brume est rentré » | Corrigé dans la 0.22 : `Style.fill`, `Db.ELLES` |
+| Le conseil de fluidité parlait d'une page « Image », qui s'appelle « Graphismes » | Corrigé dans la 0.22 |
+| La caméra traversait la Galerie et l'aéroport ; carrés noirs autour des compagnons lumineux dans leur portrait ; joueur invisible au coup de gong de l'arène ; fermeture en erreur dans une autre langue | Trouvés et corrigés avant la sortie de la 0.22 (essais `t_camera_toits`, `tests/fermeture.tscn`) |
 | En ville, casser un rocher du parc provoquait une erreur et rien ne tombait (vu par le joueur au hasard, graine 71) | Corrigé en 0.21 : `Pickups._loot()` |
 | Courrier, histoires, mairie, musée : « Jour 20913 » au lieu de la date | Corrigé en 0.21 : `Saison.when` et `Saison.brief` |
 | La canne à pêche pointait derrière la tête, la hache et la pioche frappaient en l'air (présent depuis le début, vu sur les photos du bateau) | Corrigé dans la 0.21 : `scripts/characters/poignet.gd`, essai `t_poignet` |
