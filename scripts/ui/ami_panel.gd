@@ -36,7 +36,7 @@ func _build() -> void:
 			close()
 			share.main._open_chat.call_deferred())
 		if Visites.allowed():
-			_tile("Devenir amis", "S'il dit oui, il s'ajoute à ta liste d'amis, et toi à la sienne : vous pourrez vous rendre visite.", "amis", Style.LAVANDE, func() -> void:
+			_tile("Devenir amis", "Avec son accord, vous serez chacun dans la liste d'amis de l'autre, et vous pourrez vous rendre visite.", "amis", Style.LAVANDE, func() -> void:
 				close()
 				share.visits.town_ask(id)
 				share.main.hud.toast("On demande à %s" % share.friends[id].nom, Style.icon("amis")))

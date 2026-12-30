@@ -29,6 +29,7 @@ var aside := false:                  ## il passait devant la caméra pendant un 
 
 var slow := false                    ## il joue au bout d'internet : ses nouvelles arrivent moins souvent, on montre un passé plus lointain
 var relayed := false                 ## ses nouvelles passent par celui qui anime la ville : elles attendent son prochain envoi
+var aboard: Monture                  ## quelqu'un l'emmène : c'est le véhicule qui tient sa place (voir Equipage)
 var _buf: Array = []                 ## [instant, place, angle]
 var _t := 0.0
 var _turn := 0.0
@@ -123,6 +124,12 @@ func _process(delta: float) -> void:
 		return
 	var before := global_position
 	var was := rotation.y
+	if is_instance_valid(aboard):
+		inter.pos = global_position
+		speed = aboard.speed
+		avatar.visible = not aside
+		avatar.anim.active = true
+		return
 	_follow()
 	inter.pos = global_position
 	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length() / maxf(delta, 0.0001)

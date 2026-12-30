@@ -5,7 +5,7 @@ extends Systeme
 ## Un véhicule tient dans la poche : on en descend tout seul dès que l'on a besoin de ses mains.
 
 const REPAINT := 30
-const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard", "nuage": "nuage", "voiture": "voiture", "moto": "moto"}
+const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard", "nuage": "nuage", "voiture": "voiture", "moto": "moto", "tandem": "tandem"}
 
 var _shown: Array[Node3D] = []
 var _spots: Array = []
@@ -143,7 +143,7 @@ func toggle(id := "") -> void:
 		main._stand_up()
 	main.player.mount(k, color_of(k))
 	main.fx.burst("poussiere", main.player.global_position + Vector3(0, 0.1, 0), 5)
-	Son.play({"velo": "sonnette", "trottinette": "sonnette", "nuage": "rebond", "voiture": "elan", "moto": "elan"}.get(k, "poser"), -7.0)
+	Son.play({"velo": "sonnette", "tandem": "sonnette", "trottinette": "sonnette", "nuage": "rebond", "voiture": "elan", "moto": "elan"}.get(k, "poser"), -7.0)
 	Settings.vibrate(20)
 	refresh_button()
 
@@ -200,7 +200,7 @@ func tick(delta: float) -> void:
 		if who and (who.pos2() - main.player.pos2()).dot(main.player.dir) > 0.4:
 			# un petit coup de sonnette à l'approche, et l'on se salue
 			_bell = 7.0
-			if main.player.ride.id in ["velo", "trottinette"]:
+			if main.player.ride.id in ["velo", "tandem", "trottinette"]:
 				Son.play("sonnette", -6.0)
 			who.react("wave")
 
@@ -311,9 +311,11 @@ static func model(id: String, color: int) -> Node3D:
 		add.call("cale", Vector3.ZERO)
 		(root.get_child(-1) as MeshInstance3D).material_override = Modeles.masque_eau()
 	for w: Array in spec.roues:
-		add.call(id + "_roue", Vector3(0, w[0], w[1]))
+		add.call(id + "_roue", Vector3(w[2] if w.size() > 2 else 0.0, w[0], w[1]))
 	for p: Array in spec.get("pieces", []):
 		add.call(p[0], Vector3(p[1], p[2], p[3]))
 	if spec.has("pedalier"):
 		add.call(id + "_pedalier", Vector3(0, spec.pedalier[0], spec.pedalier[1]))
+	if spec.has("pedalier2"):
+		add.call(id + "_pedalier", Vector3(0, spec.pedalier2[0], spec.pedalier2[1]))
 	return root

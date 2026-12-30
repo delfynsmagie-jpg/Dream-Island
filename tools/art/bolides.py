@@ -148,19 +148,60 @@ def moto():
     return ms
 
 
+def voiture_place2():
+    """La place du passager : un petit baquet sur le capot du moteur, et deux poignees. On ne la monte que s'il y a quelqu'un."""
+    ms = [B(0.250, 0.060, 0.250, 0, 0.490, -0.500, 0, NOIR, 0.026, 3), B(0.235, 0.260, 0.055, 0, 0.520, -0.645, 3, None, 0.026, 3, M=None), B(0.170, 0.070, 0.062, 0, 0.700, -0.643, 0, NOIR, 0.024, 2)]
+    for s in (1, -1): ms += [Tu([(0.120 * s, 0.440, -0.420), (0.176 * s, 0.560, -0.400), (0.178 * s, 0.640, -0.440), (0.168 * s, 0.600, -0.560), (0.125 * s, 0.500, -0.620)], 0.0125, 0, INOX, 8, n=14), Tu([(0.176 * s, 0.585, -0.402), (0.179 * s, 0.638, -0.436)], 0.0175, 0, NOIR, 8, n=3), Tu([(0.085 * s, 0.470, -0.640), (0.090 * s, 0.440, -0.700)], 0.014, 0, NUIT, 6)]
+    return ms
+
+
+ECART = 0.285                                                                    # du milieu du tandem a chaque cycliste
+
+
+def selle_velo(z):
+    m = sdf_mesh(lambda p: smin(sd_ellipsoid(p, (0, 0.006, -0.030), (0.066, 0.026, 0.058)), sd_ellipsoid(p, (0, 0.002, 0.052), (0.025, 0.020, 0.066)), 0.03), (-0.09, -0.04, -0.12), (0.09, 0.06, 0.14), 0.008, 460, "objet", (1, 1, 1)); m.color(col(3, None)); m.translate(0, SELLE[1] - 0.006, SELLE[2] + z); return z2(m, 3)
+
+
+def tandem():
+    """Un velo pour deux : deux selles, deux guidons, deux pedaliers, et le panier fleuri devant."""
+    from vehicules import velo, GUIDON as G_, PEDALIER as PD
+    v, _ = velo(); E = ECART; ms = []
+    for m in v:                                                                 # l'avant et l'arriere du velo de ville, ecartes ; le milieu est neuf
+        z0, z1 = m.v[:, 2].min(), m.v[:, 2].max()
+        if z0 > 0.085: m.translate(0, 0, E); ms.append(m)
+        elif z1 < -0.155: m.translate(0, 0, -E); ms.append(m)
+    px, py, pz, pm = PD; gx, gy, gz = G_["velo"]; r = 0.172; av, ar = 0.330 + E, -0.330 - E; b1, b2 = (0, py, pz + E), (0, py, pz - E); t1, t2 = (0, 0.345, -0.092 + E), (0, 0.345, -0.092 - E)
+    ms += [Tu([(0, 0.462, 0.228 + E), (0, 0.360, 0.262 + E)], 0.0215, 1, None, 10), Tu([(0, 0.425, 0.236 + E), (0, 0.390, 0.05 + E), t1], 0.0165, 1, None, 9, n=9), Tu([t1, (0, 0.318, -0.10), t2], 0.0155, 1, None, 9, n=9), Tu([(0, 0.372, 0.254 + E), (0, 0.245, 0.150 + E), b1], 0.0165, 1, None, 9, n=9), Tu([b1, (0, py - 0.012, pz), b2], 0.0165, 1, None, 9, n=9), Tu([(0, 0.375, 0.250 + E), (0, 0.262, 0.0), b2], 0.0125, 1, None, 8, n=14)]
+    for z, b in ((E, b1), (-E, b2)):
+        ms += [Tu([(0, py, pz + z), (0, 0.345, -0.092 + z)], 0.0160, 1, None, 9), Tu([(0, 0.335, -0.090 + z), (0, SELLE[1] - 0.012, SELLE[2] + z + 0.012)], 0.0115, 0, INOX, 8), selle_velo(z), Cy(0.034, 0.034, 0.050, zone=1, seg=14, M=T(0, py, pz + z) @ Rz(90) @ T(0, -0.025, 0))]
+        ms.append(Tu([(0.052 + 0.004 * cos_, py + 0.040 * sin_, pz + z + 0.040 * cos_) for cos_, sin_ in [(np.cos(q), np.sin(q)) for q in np.linspace(0, 2 * PI, 19)]], 0.0050, 0, INOX, 5, caps=False))
+    # le guidon de derriere tient au tube de la premiere selle
+    zg = gz - E; ms += [Tu([(0, 0.352, -0.090 + E), (0, 0.430, -0.150 + E), (0, gy - 0.015, zg + 0.050)], 0.0125, 0, INOX, 8, n=9), Tu([(-gx - 0.012, gy, zg - 0.010), (-0.096, gy + 0.008, zg + 0.040), (0, gy - 0.012, zg + 0.058), (0.096, gy + 0.008, zg + 0.040), (gx + 0.012, gy, zg - 0.010)], 0.0095, 0, INOX, 8, n=17)]
+    for s in (1, -1): ms += [Tu([((gx - 0.034) * s, gy + 0.001, zg + 0.004), ((gx + 0.030) * s, gy, zg - 0.016)], 0.0150, 0, H("#8A5B45"), 9), Tu([(0.012 * s, py, pz - E), (0.034 * s, py + 0.004, -0.190 - E), (0.034 * s, r, ar)], 0.0085, 1, None, 7, n=7), Tu([(0.012 * s, 0.318, -0.094 - E), (0.034 * s, 0.250, -0.215 - E), (0.034 * s, r, ar)], 0.0080, 1, None, 7, n=7)]
+    # le carter de chaine, d'un pedalier a l'autre puis jusqu'a la roue
+    for z0, z1 in ((pz + E, pz - E), (pz - E, ar)):
+        for y in (0.030, -0.030): ms.append(Tu([(0.060, py + y, z0), (0.060, (py if z1 > -0.5 else r) + y * (1.0 if z1 > -0.5 else 0.55), z1)], 0.0042, 0, NOIR, 5))
+    ms += [Sp(0.018, 0.018, 0.018, -0.062, gy + 0.020, gz + 0.034 + E, 0, GOLD, 10, 7)]
+    return ms
+
+
 VAR_B = {
     "voiture": [["#F2564E", "#FFFFFF", "#FFD35C"], ["#3F8FE0", "#FFFFFF", "#FFB35C"], ["#FFC23D", "#3E3A56", "#F2726F"], ["#4DB98A", "#FFF6E6", "#FFE08A"], ["#8F6FEA", "#FFFFFF", "#FF9FC2"], ["#3B3858", "#F2C24E", "#F2564E"]],
+    "tandem": [["#F2849A", "#FFFFFF", "#8A5B45"], ["#7FC4B4", "#FFF3DE", "#C98A5A"], ["#F2B33D", "#FFF3DE", "#6B5B8C"], ["#5E8FD6", "#FFFFFF", "#D98C4F"], ["#B9A5EE", "#FFFFFF", "#F58FA8"], ["#4A4560", "#FFF3DE", "#E5705A"]],
     "moto": [["#F2564E", "#FFFFFF", "#FFD35C"], ["#3F8FE0", "#FFFFFF", "#FFB35C"], ["#FF9A3D", "#3E3A56", "#FFE08A"], ["#4DB98A", "#FFF6E6", "#F7A5C4"], ["#FF86B4", "#FFFFFF", "#8F6FEA"], ["#3B3858", "#F2C24E", "#6FE3F0"]],
 }
 FICHES_B = {
-    "voiture": dict(nom="Voiture de course", article="la", prix=0, niv=1, exclu=True, gagne=True, fichier="bolides", v=9.6, acc=3.6, frein=3.4, tour=1.75, h=0.0, large=0.44, rayon=R_AUTO, roues=[[R_AUTO, z, x * s] for x, z in AXES_AUTO for s in (1, -1)],
-                    desc="Cent victoires, et elle est à toi. Elle ne connaît que deux allures : vite, et très vite."),
-    "moto": dict(nom="Moto de course", article="la", prix=0, niv=1, exclu=True, gagne=True, fichier="bolides", v=10.2, acc=4.2, frein=3.6, tour=2.15, h=0.0, large=0.30, rayon=R_MOTO, roues=[[R_MOTO, z] for z in AXES_MOTO],
-                 desc="Cent victoires, et elle est à toi. Elle penche dans les virages, et elle adore ça."),
+    "tandem": dict(nom="Tandem", article="le", prix=4200, niv=11, fichier="bolides", v=7.8, acc=3.4, frein=3.0, tour=1.95, h=0.0, large=0.24, rayon=0.172, roues=[[0.172, 0.330 + ECART], [0.172, -0.330 - ECART]], pedalier=[0.165, -0.015 + ECART], pedalier2=[0.165, -0.015 - ECART],
+                   place=[0, 0, ECART], place2=[0, 0, -ECART, "velo"], desc="Un vélo pour deux. Celui de derrière jure qu'il pédale."),
+    "voiture": dict(nom="Voiture de course", article="la", prix=0, niv=1, exclu=True, gagne=True, fichier="bolides", v=9.6, acc=3.6, frein=3.4, tour=1.75, h=0.0, large=0.36, rayon=R_AUTO, roues=[[R_AUTO, z, x * s] for x, z in AXES_AUTO for s in (1, -1)],
+                    place2=[0, 0.290, -0.500, "sit"], desc="Cent victoires, et elle est à toi. Elle ne connaît que deux allures : vite, et très vite."),
+    "moto": dict(nom="Moto de course", article="la", prix=0, niv=1, exclu=True, gagne=True, fichier="bolides", v=10.2, acc=4.2, frein=3.6, tour=2.15, h=0.0, large=0.26, rayon=R_MOTO, roues=[[R_MOTO, z] for z in AXES_MOTO],
+                 place2=[0, 0.040, -0.235, "moto_arret"], desc="Cent victoires, et elle est à toi. Elle penche dans les virages, et elle adore ça."),
 }
 
 if __name__ == "__main__":
-    R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."); out = {"voiture": merge(voiture(), "objet"), "voiture_roue": merge(roue_large(R_AUTO, 0.170), "objet"), "moto": merge(moto(), "objet"), "moto_roue": merge(roue_large(R_MOTO, 0.096, crans=True, seg=28), "objet")}
+    R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."); from vehicules import roue as vr_, pedalier as pd_
+    out = {"tandem": merge(tandem(), "objet"), "tandem_roue": merge(vr_(0.172, 0.0175, 0, 10, flanc=True), "objet"), "tandem_pedalier": merge(pd_(), "objet"), "voiture_place2": merge(voiture_place2(), "objet"), "voiture": merge(voiture(), "objet"), "voiture_roue": merge(roue_large(R_AUTO, 0.170), "objet"), "moto": merge(moto(), "objet"), "moto_roue": merge(roue_large(R_MOTO, 0.096, crans=True, seg=28), "objet")}
     for k, m in out.items(): vertex_ao([m], 22, 0.34, 0.60 if "roue" not in k else 0.35, ground=0.0 if "roue" not in k else None); m.c[m.uv2[:, 1] > 0.4, 3] = 1.0
     st = save_static(os.path.join(R, "assets", "models", "bolides.glb"), out); print(st, sum(st.values()), "triangles")
     p = os.path.join(R, "data", "vehicules.json"); D = json.load(open(p))

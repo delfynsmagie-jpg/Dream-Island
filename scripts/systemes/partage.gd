@@ -577,23 +577,40 @@ func recess_say(d: Dictionary) -> void:
 	if not town.on or link == null:
 		return
 	if hosting():
-		if not _to_one(me, d):
-			link.send_all(Protocole.M.JEU, d.merged({"de": me}), _playing())
+		link.send_all(Protocole.M.JEU, d.merged({"de": me}), _playing())
+	elif role == "ami" and stage == "joue":
+		link.send(1, Protocole.M.JEU, d)
+
+
+func one_word(d: Dictionary) -> void:
+	## Un mot pour un seul joueur (« a » : son numéro) : devenir amis, monter à bord.
+	if hosting():
+		_to_one(me, d)
 	elif role == "ami" and stage == "joue":
 		link.send(1, Protocole.M.JEU, d)
 
 
 func _to_one(from: int, d: Dictionary) -> bool:
-	## Une demande d'amitié ne regarde que celui à qui elle s'adresse : elle ne passe pas à toute la ville.
+	## Ce qui ne regarde qu'un seul joueur ne passe pas à tout le monde.
 	if not d.has("j"):
 		return false
 	var to := Protocole.num(d.get("a"), 0, 1 << 30)
 	if to == me:
 		if from != me:
-			visits.town_hears(from, d)
-	elif to in _playing():
+			_word_for_me(from, d)
+	elif to in _playing() and var_to_bytes(d).size() < 400:
 		link.send(to, Protocole.M.JEU, d.merged({"de": from}, true))
 	return true
+
+
+func _word_for_me(from: int, d: Dictionary) -> void:
+	match Protocole.text(d.get("j"), 8):
+		"ami":
+			if town.on:
+				visits.town_hears(from, d)
+		"place":
+			if not town.on:
+				main.pair.hears(from, d)
 
 
 func _recess_pass(id: int, d: Dictionary) -> void:
@@ -630,6 +647,8 @@ func my_state() -> Dictionary:
 	elif main.mode in [Main.Mode.MENU, Main.Mode.DIALOGUE]:
 		etat |= Ami.Etat.OCCUPE
 	etat |= main.band.code() << 5            # sur scène : j'attends des musiciens, ou je joue (voir Groupe.code)
+	if main.pair.carried():                  # un ami nous emmène : tout le monde nous voit derrière lui
+		return {"lieu": "", "p": pl.global_position, "a": fposmod(pl.rotation.y, TAU), "v": pl.speed, "pose": "sit", "outil": "", "visage": pl.avatar.expression, "roule": Equipage.PASSAGER, "teinte": main.pair.driver % 12, "etat": 0}
 	var wheels := pl.ride.id if main.skates.step != "course" or main.skates.race == null else main.skates.race.kind
 	return {
 		"lieu": here(), "p": pl.global_position - (Interieur.ORIGIN if main.inside else Vector3.ZERO), "a": fposmod(pl.rotation.y, TAU), "v": pl.speed,
@@ -911,7 +930,8 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		Protocole.M.TROC:
 			_trades.host_hears(id, Protocole.dict(data))
 		Protocole.M.JEU:
-			main.games.host_hears(id, Protocole.dict(data))
+			if not _to_one(id, Protocole.dict(data)):
+				main.games.host_hears(id, Protocole.dict(data))
 
 
 func _hold(f: Dictionary, who: String, on: bool) -> void:
@@ -1819,7 +1839,9 @@ func _guest_hears(kind: int, data: Variant) -> void:
 		Protocole.M.TROC:
 			_trades.guest_hears(d)
 		Protocole.M.JEU:
-			if town.on:
+			if d.has("j"):
+				_word_for_me(Protocole.num(d.get("de"), 0, 1 << 30), d)
+			elif town.on:
 				main.recess.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
 			elif stage == "joue":
 				main.games.hears(1, d)

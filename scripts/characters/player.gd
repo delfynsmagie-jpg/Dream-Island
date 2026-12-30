@@ -32,6 +32,7 @@ var emote_loop := "":                ## geste en boucle (danse, réflexion) tant
 var emote_pace := 1.0                ## son allure : sur scène, elle suit la musique
 var floored := false                 ## tombé assis, dans un jeu : il reste par terre jusqu'à ce que le jeu le relève
 var ride: Monture                    ## véhicule sous ses pieds (ride.id vaut « » à pied)
+var aboard: Monture                  ## le véhicule d'un ami qui nous emmène (voir Equipage) : c'est lui qui tient notre place
 
 var pace := 1.0                      ## allure : un plat léger la relève, le ventre vide la baisse
 var sway := 1.0                      ## ce qu'un jeu y change : la peinture des autres, un fanion à l'épaule
@@ -310,6 +311,12 @@ func stand_up(p := Vector2.INF) -> void:
 
 func _process(delta: float) -> void:
 	delta = minf(delta, 0.05)
+	if aboard:
+		_vel = Vector2.ZERO
+		speed = aboard.speed
+		dir = Vector2(sin(rotation.y), cos(rotation.y))
+		RenderingServer.global_shader_parameter_set("player_pos", global_position)
+		return
 	if not over.is_empty():
 		_fly(delta)
 		ride.speed = speed

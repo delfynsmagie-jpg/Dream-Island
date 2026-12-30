@@ -312,6 +312,12 @@
     "#FFF3DE",
     "#F2849A"
    ]
+  ],
+  "place2": [
+   0,
+   -0.1,
+   0.42,
+   "sit"
   ]
  },
  "avion": {
@@ -376,6 +382,12 @@
     "#FFF3DE",
     "#F2849A"
    ]
+  ],
+  "place2": [
+   0,
+   0.55,
+   -0.88,
+   "sit"
   ]
  },
  "helico": {
@@ -446,6 +458,17 @@
     "#FFF3DE",
     "#6CC9AD"
    ]
+  ],
+  "place1": [
+   0.21,
+   0,
+   0
+  ],
+  "place2": [
+   -0.21,
+   0.72,
+   0.24,
+   "sit"
   ]
  },
  "voiture": {
@@ -484,6 +507,12 @@
     -0.56,
     -0.455
    ]
+  ],
+  "place2": [
+   0,
+   0.29,
+   -0.5,
+   "sit"
   ],
   "desc": "Cent victoires, et elle est à toi. Elle ne connaît que deux allures : vite, et très vite.",
   "var": [
@@ -544,6 +573,12 @@
     -0.41
    ]
   ],
+  "place2": [
+   0,
+   0.04,
+   -0.235,
+   "moto_arret"
+  ],
   "desc": "Cent victoires, et elle est à toi. Elle penche dans les virages, et elle adore ça.",
   "var": [
    [
@@ -575,6 +610,82 @@
     "#3B3858",
     "#F2C24E",
     "#6FE3F0"
+   ]
+  ]
+ },
+ "tandem": {
+  "nom": "Tandem",
+  "article": "le",
+  "prix": 4200,
+  "niv": 11,
+  "fichier": "bolides",
+  "v": 7.8,
+  "acc": 3.4,
+  "frein": 3.0,
+  "tour": 1.95,
+  "h": 0.0,
+  "large": 0.24,
+  "rayon": 0.172,
+  "roues": [
+   [
+    0.172,
+    0.615
+   ],
+   [
+    0.172,
+    -0.615
+   ]
+  ],
+  "pedalier": [
+   0.165,
+   0.26999999999999996
+  ],
+  "pedalier2": [
+   0.165,
+   -0.3
+  ],
+  "place": [
+   0,
+   0,
+   0.285
+  ],
+  "place2": [
+   0,
+   0,
+   -0.285,
+   "velo"
+  ],
+  "desc": "Un vélo pour deux. Celui de derrière jure qu'il pédale.",
+  "var": [
+   [
+    "#F2849A",
+    "#FFFFFF",
+    "#8A5B45"
+   ],
+   [
+    "#7FC4B4",
+    "#FFF3DE",
+    "#C98A5A"
+   ],
+   [
+    "#F2B33D",
+    "#FFF3DE",
+    "#6B5B8C"
+   ],
+   [
+    "#5E8FD6",
+    "#FFFFFF",
+    "#D98C4F"
+   ],
+   [
+    "#B9A5EE",
+    "#FFFFFF",
+    "#F58FA8"
+   ],
+   [
+    "#4A4560",
+    "#FFF3DE",
+    "#E5705A"
    ]
   ]
  }

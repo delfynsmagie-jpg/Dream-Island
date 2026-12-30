@@ -234,7 +234,7 @@ func act(i: Interactable) -> bool:
 			if i.data.k == "avion":
 				_plane_menu()
 			else:
-				take_off("helico")
+				_heli_menu()
 			return true
 		"hote":
 			if place() is LieuAeroport:
@@ -247,11 +247,35 @@ func act(i: Interactable) -> bool:
 
 
 func _plane_menu() -> void:
-	main._ask("Ton avion est prêt. Où va-t-on ?", [{"t": "Se promener au-dessus de l'île"}, {"t": "Jouer dans les airs"}, {"t": "Rester au sol"}], func(k: int) -> void:
+	var with := main.pair.here().slice(0, 3)
+	var l := [{"t": "Se promener au-dessus de l'île"}, {"t": "Jouer dans les airs"}]
+	for id: int in with:
+		l.append({"t": "Emmener %s" % main.share.friends[id].nom})
+	main._ask("Ton avion est prêt. Où va-t-on ?", l + [{"t": "Rester au sol"}], func(k: int) -> void:
 		if k == 0:
 			take_off("avion")
 		elif k == 1:
-			choose())
+			choose()
+		elif k - 2 < with.size() and k >= 2:
+			main.pair.invite(with[k - 2], "avion")
+			take_off("avion"))
+
+
+func _heli_menu() -> void:
+	## Seul, on décolle tout de suite ; avec des amis sur l'île, on peut en emmener un.
+	var with := main.pair.here().slice(0, 3)
+	if with.is_empty():
+		take_off("helico")
+		return
+	var l := [{"t": "Décoller"}]
+	for id: int in with:
+		l.append({"t": "Emmener %s" % main.share.friends[id].nom})
+	main._ask("Les pales sont prêtes.", l + [{"t": "Rester au sol"}], func(k: int) -> void:
+		if k == 0:
+			take_off("helico")
+		elif k - 1 < with.size() and k >= 1:
+			main.pair.invite(with[k - 1], "helico")
+			take_off("helico"))
 
 
 func room_ready(r: Interieur) -> void:
@@ -345,6 +369,16 @@ func take_off(k: String, jeu := "", rank := 0) -> void:
 			if step != "decolle":
 				return
 		ui.big("En piste !", Color("#a8ffd0"), 1.0)
+	if main.pair.awaited != 0:
+		# un ami a dit oui : on l'attend au bout de la piste, moteur en marche
+		var t := main.pair.ATTENTE
+		ui.big("On attend %s" % main.share.friends.get(main.pair.awaited, {}).get("nom", "ton ami"), Color("#ffe08a"), 2.0)
+		while t > 0.0 and not main.pair.aboard_yet():
+			await main.get_tree().process_frame
+			if step != "decolle":
+				return
+			t -= main.get_process_delta_time()
+		main.pair.awaited = 0
 	_t = 0.001                           # les freins sont lâchés
 	Jeu.stat("vols")
 	mine().vols = int(mine().vols) + 1

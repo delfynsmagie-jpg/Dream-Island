@@ -26,9 +26,9 @@ const OU := {"ville": "est à Belle-Étoile", "nuages": "est dans les nuages", "
 const DIT := {
 	"internet": "Internet ne répond pas. Réessaie dans un instant.",
 	"absent": "%s ne joue pas en ce moment.",
-	"silence": "%s n'a pas répondu. Il faut parfois attendre qu'il ait fini ce qu'il fait.",
+	"silence": "%s n'a pas répondu. Il faut parfois attendre un peu.",
 	"tard": "%s préfère plus tard.",
-	"occupe": "%s est occupé en ce moment. Réessaie dans un instant.",
+	"occupe": "%s ne peut pas répondre en ce moment. Réessaie dans un instant.",
 	"inconnu": "Tu n'es pas encore dans la liste d'amis de %s.",
 	"version": "%s n'a pas la même version du jeu. Mettez-le à jour tous les deux.",
 	"complet": "Il y a déjà cinq joueurs sur l'île de %s."}
@@ -389,10 +389,10 @@ func _show_next(delta: float) -> void:
 	if c.veut == "ami":
 		_card = CarteDemande.new("%s voudrait être ton ami" % c.nom, "Vous pourrez demander à vous rendre visite.", "amis", "D'accord")
 	elif Jeu.multi():
-		_card = CarteDemande.new("%s voudrait venir jouer" % c.nom, "Il entrera dans votre partie privée, avec son code.", "amis", "D'accord")
+		_card = CarteDemande.new("%s voudrait venir jouer" % c.nom, "Dans votre partie privée, comme avec le code.", "amis", "D'accord")
 	else:
 		var l := right_of(c.moi)
-		_card = CarteDemande.new("%s voudrait venir sur ton île" % c.nom, ["Il pourra se promener, sans rien prendre ni déplacer.", "Il pourra ramasser, pêcher et arroser.", "Il pourra ramasser, et construire avec ta réserve."][l - 1], "ile", "D'accord")
+		_card = CarteDemande.new("%s voudrait venir sur ton île" % c.nom, ["Pour se promener, sans rien prendre ni déplacer.", "Pour se promener, ramasser, pêcher et arroser.", "Pour se promener, ramasser, et construire avec ta réserve."][l - 1], "ile", "D'accord")
 	_card.answered.connect(func(yes: bool) -> void:
 		_drop_card()
 		_queue.erase(id)
@@ -466,7 +466,7 @@ func words(what: String, d := {}) -> String:
 	## La réponse, en français.
 	var who := String(asking.get("nom", "")) if asking.get("nom", "") != "" else "Ce joueur"
 	if what == "ailleurs":
-		return "%s %s. Réessaie quand il sera rentré sur son île." % [who, OU.get(String(d.get("ou", "")), "n'est pas sur son île")]
+		return "%s %s. Réessaie un peu plus tard." % [who, OU.get(String(d.get("ou", "")), "n'est pas sur son île")]
 	var t: String = DIT.get(what, DIT.silence)
 	return t % who if "%s" in t else t
 
@@ -558,7 +558,7 @@ func _go(a: Dictionary, salle: String, code: String, partie: String) -> void:
 func town_ask(id: int) -> void:
 	## À Belle-Étoile : proposer à ce joueur de devenir amis. Son code ne nous arrive que s'il est d'accord.
 	_town[id] = Time.get_ticks_msec() + 60000
-	share.recess_say({"j": "ami", "a": id, "cle": key()})
+	share.one_word({"j": "ami", "a": id, "cle": key()})
 
 
 func town_hears(from: int, d: Dictionary) -> void:
@@ -594,4 +594,4 @@ func town_hears(from: int, d: Dictionary) -> void:
 
 
 func _town_yes(id: int) -> void:
-	share.recess_say({"j": "ami", "a": id, "oui": true, "cle": key()})
+	share.one_word({"j": "ami", "a": id, "oui": true, "cle": key()})

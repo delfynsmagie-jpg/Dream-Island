@@ -37,6 +37,7 @@ var meteo: Meteo
 var folk: Habitants
 var residents: Residents
 var wheels: Vehicules
+var pair: Equipage                   ## monter à deux : derrière un ami, ou un voisin derrière soi
 var garden: Potager
 var pets: Compagnons
 var farm: Ferme
@@ -318,11 +319,12 @@ func _build_systems() -> void:
 	flight = Vol.new()
 	riddles = Enigmes.new()
 	hall = Palmares.new()
+	pair = Equipage.new()
 	marvels = Merveilles.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1164,7 +1166,7 @@ func _control() -> void:
 	if s != Vector2.ZERO:
 		pending = null
 		_hide_marker()
-		if player.sitting and not _busy:
+		if player.sitting and not _busy and not pair.carried():
 			_stand_up()
 	var f := cam.forward2()
 	player.stick = (Vector2(-f.y, f.x) * s.x - f * s.y) if s != Vector2.ZERO else Vector2.ZERO
@@ -1278,7 +1280,7 @@ func _stand_interaction() -> Interactable:
 	if _stand_i == null:
 		_stand_i = Interactable.make("debout", Vector3.ZERO, 1.0, "Se lever", "fleche_g", {}, 0)
 		_stand_i.icon = "saut"
-	_stand_i.label = "Descendre" if fun != null and fun.perch != "" else "Se lever"
+	_stand_i.label = "Descendre" if fun != null and fun.perch != "" or pair.carried() else "Se lever"
 	return _stand_i
 
 
@@ -2047,6 +2049,9 @@ var _seat_from := Vector2.ZERO
 
 
 func _stand_up() -> void:
+	if pair.carried():
+		pair.get_down()
+		return
 	if fun and fun.perch != "":
 		fun.step_down()                  # assis dans la Grande Roue ou tout en haut de la tour : on redescend
 		return
@@ -2064,6 +2069,9 @@ func _stand_up() -> void:
 
 func _on_emote(n: String) -> void:
 	if mode != Mode.JEU or _busy:
+		return
+	if pair.carried():
+		player.avatar.set_expression(EXPR.get(n, "content"), 3.0)      # derrière un ami, on garde les mains sur la poignée
 		return
 	player.stop_path()
 	pending = null

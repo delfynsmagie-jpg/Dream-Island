@@ -732,7 +732,7 @@ func _page_carnet() -> void:
 	var open_ := Visites.allowed()
 	if open_ and not Settings.get_v("porte_vue"):
 		Settings.set_v("porte_vue", true)             # à partir de maintenant, on écoute à sa porte
-	_text(_error if _error != "" else ("Donne-lui ton code d'ami, ou tape le sien." if open_ else "Les visites entre amis sont fermées. Elles se rouvrent dans Réglages, Famille."), Vector2(4, 0), 430, 23, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
+	_text(_error if _error != "" else ("Donne ton code à un ami, ou tape le sien." if open_ else "Les visites entre amis sont fermées. Elles se rouvrent dans Réglages, Famille."), Vector2(4, 0), 430, 23, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
 	_error = ""
 	if open_:
 		var box := Control.new()
@@ -828,7 +828,7 @@ func _friend(k: String, f: Dictionary, open_: bool) -> Control:
 	var name_ := Style.title(f.nom, 27)
 	name_.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(name_)
-	var st := Style.label("Bloqué : il ne peut plus rien te demander" if out else "On regarde s'il joue…" if open_ else "", 20, Style.NUIT_DOUX)
+	var st := Style.label("Porte fermée : plus aucune demande" if out else "On regarde…" if open_ else "", 20, Style.NUIT_DOUX)
 	st.name = "Etat"
 	st.mouse_filter = MOUSE_FILTER_IGNORE
 	v.add_child(st)
@@ -871,12 +871,12 @@ func _friend_more(k: String) -> void:
 	var f: Dictionary = Visites.friends().get(k, {})
 	if f.is_empty():
 		return
-	var c := ChoixPanel.new(f.nom, "Quand il vient sur ton île, il peut :", Vector2(960, 640))
+	var c := ChoixPanel.new(f.nom, "En visite sur ton île, %s peut :" % f.nom, Vector2(960, 640))
 	var lv := clampi(int(f.get("droit", 1)), 1, 3)
 	for l: int in Partage.RIGHTS:
-		c.options.append([Partage.RIGHTS[l][0], ["Se promener et discuter. Il ne prend rien, il ne déplace rien.", "En plus : ramasser, pêcher et arroser.", "En plus : construire et déplacer, avec la réserve de ton île."][l - 1], "valider" if l == lv else ["profil", "panier", "construire"][l - 1], func() -> void: share.visits.set_right(k, l), true, Style.MENTHE if l == lv else Style.CIEL])
-	c.options.append(["Retirer de ma liste", "Il ne verra plus si tu joues, et ne pourra plus demander à venir.", "corbeille", func() -> void: share.visits.forget(k), true, Style.SABLE])
-	c.options.append(["Débloquer" if f.get("bloque", false) else "Bloquer", "Ses demandes ne s'affichent plus. On ne le lui dit pas.", "bloquer", func() -> void: share.visits.set_blocked(k, not f.get("bloque", false)), true, Color("#c9645a")])
+		c.options.append([Partage.RIGHTS[l][0], ["Se promener et discuter. Rien prendre, rien déplacer.", "En plus : ramasser, pêcher et arroser.", "En plus : construire et déplacer, avec la réserve de ton île."][l - 1], "valider" if l == lv else ["profil", "panier", "construire"][l - 1], func() -> void: share.visits.set_right(k, l), true, Style.MENTHE if l == lv else Style.CIEL])
+	c.options.append(["Retirer de ma liste", "Plus de demandes de visite, et plus moyen de voir si tu joues.", "corbeille", func() -> void: share.visits.forget(k), true, Style.SABLE])
+	c.options.append(["Débloquer" if f.get("bloque", false) else "Bloquer", "Ses demandes ne s'affichent plus. Personne n'est prévenu.", "bloquer", func() -> void: share.visits.set_blocked(k, not f.get("bloque", false)), true, Color("#c9645a")])
 	add_child(c)
 
 
@@ -900,9 +900,9 @@ func _page_ajouter() -> void:
 
 
 func _page_demande() -> void:
-	_status = _text("On frappe chez lui", Vector2(20, 130), body.size.x - 40, 30, Style.NUIT, true)
+	_status = _text("On frappe à sa porte", Vector2(20, 130), body.size.x - 40, 30, Style.NUIT, true)
 	_status.name = "Statut"
-	_text("Il voit ta demande sur son écran, et il touche « D'accord ».", Vector2(20, 250), body.size.x - 40, 23, Style.NUIT_DOUX, true).name = "Aide"
+	_text("Ta demande s'affiche sur son écran. Il suffit d'un « D'accord ».", Vector2(20, 250), body.size.x - 40, 23, Style.NUIT_DOUX, true).name = "Aide"
 	_button("Retour", "Annuler", Style.CREME, "fermer", func() -> void:
 		share.visits.stop_asking()
 		go("carnet"), 25).ink = Style.NUIT
@@ -917,7 +917,7 @@ func _on_told(what: String, d: Dictionary) -> void:
 	match what:
 		"attend":
 			Langue.keep([d.nom])
-			_waiting = "%s est prévenu" % d.nom if d.nom != "" else "Il est prévenu"
+			_waiting = "%s a reçu ta demande" % d.nom if d.nom != "" else "Ta demande est arrivée"
 		"oui":
 			_waiting = "C'est oui ! On y va"
 			Son.play("ui_valider", -4.0)
@@ -1043,7 +1043,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	_dots = fmod(_dots + delta * 1.6, 4.0)
 	if _status and is_instance_valid(_status) and view == "demande":
-		_status.text = (_waiting if _waiting != "" else "On frappe chez lui") + ".".repeat(int(_dots))
+		_status.text = (_waiting if _waiting != "" else "On frappe à sa porte") + ".".repeat(int(_dots))
 	if _status and is_instance_valid(_status) and view in ["rejoindre", "appel"]:
 		var base := "On regarde autour de toi" if view == "rejoindre" else "On frappe à la porte %s" % (Style.de(_found.hote) if _found.get("hote", "") != "" else "de l'île")
 		if view == "rejoindre" and _list and _list.get_child_count() > 0:

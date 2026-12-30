@@ -28,8 +28,13 @@ var auto := false                    ## l'appareil d'un ami : ces angles se devi
 var _high := 0.0
 var _spins: Array = []               ## hélices et rotors : [nom, pièce]
 
+var guest: Node3D                    ## celui que l'on emmène : son nœud…
+var guest_rig: CharacterRig          ## … et son personnage
+var _extra: MeshInstance3D           ## le siège que l'on ne monte que pour lui
+
 var _wheels: Array[MeshInstance3D] = []
 var _crank: MeshInstance3D
+var _crank2: MeshInstance3D          ## le tandem a deux pédaliers
 var _boots: Array[Node3D] = []
 var _spin := 0.0
 var _lean := 0.0
@@ -84,6 +89,10 @@ func ride(k: String, color := 0) -> void:
 		if spec.has("pedalier"):
 			_crank = _piece(k + "_pedalier", mat, Vector3(0, spec.pedalier[0], spec.pedalier[1]))
 			add_child(_crank)
+		if spec.has("pedalier2"):
+			_crank2 = _piece(k + "_pedalier", mat, Vector3(0, spec.pedalier2[0], spec.pedalier2[1]))
+			add_child(_crank2)
+	set_meta("mat", mat)
 	_lean = 0.0
 	_up = 0.0
 	wheelie = 0.0
@@ -93,6 +102,33 @@ func ride(k: String, color := 0) -> void:
 		add_child(_piece("cale", Modeles.masque_eau()))
 		_trail()
 	_pose(0.0)
+
+
+static func two(k: String) -> bool:
+	## Peut-on y monter à deux ?
+	return k != "" and Db.vehicules[k].has("place2")
+
+
+func carry(n: Node3D, rig: CharacterRig) -> void:
+	## Quelqu'un monte derrière. Tant qu'il y est, c'est le véhicule qui tient sa place.
+	if guest == n:
+		return
+	drop()
+	guest = n
+	guest_rig = rig
+	teach(rig)
+	if id == "voiture":
+		_extra = _piece("voiture_place2", get_meta("mat"))
+		add_child(_extra)
+	_pose(_lean)
+
+
+func drop() -> void:
+	guest = null
+	guest_rig = null
+	if is_instance_valid(_extra):
+		_extra.queue_free()
+	_extra = null
 
 
 func _trail() -> void:
@@ -132,7 +168,9 @@ func get_off() -> void:
 	_wheels.clear()
 	_spins.clear()
 	_crank = null
+	_crank2 = null
 	_wake = null
+	drop()
 	if avatar is Avatar:
 		(avatar as Avatar).show_shoes(true)
 	avatar.transform = Transform3D(Basis.from_scale(_size), Vector3.ZERO)
@@ -205,8 +243,16 @@ func _pose(lean: float) -> void:
 			var t := smoothstep(0.0, 1.0, float(stunt[1])) * TAU
 			var b := Basis(Vector3.RIGHT, -t) if stunt[0] == "salto" else Basis(Vector3.UP, -t * float(stunt[2]))
 			tilt = Transform3D(Basis.IDENTITY, c) * Transform3D(b, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -c) * tilt
+	var place: Array = spec.get("place", [0, 0, 0])
+	if is_instance_valid(guest) and spec.has("place1"):
+		place = spec.place1                  # à deux dans l'hélicoptère, le pilote se pousse un peu
+	seat += Vector3(place[0], place[1], place[2])
 	transform = tilt
 	avatar.transform = tilt * Transform3D(Basis.from_scale(_size), seat)
+	if is_instance_valid(guest) and is_inside_tree():
+		var q: Array = spec.place2
+		var g := (get_parent() as Node3D).global_transform * tilt * Transform3D(Basis.IDENTITY, Vector3(q[0], q[1], q[2]))
+		guest.global_transform = Transform3D(g.basis.orthonormalized(), g.origin)
 
 
 func _animate(delta: float, k: float) -> void:
@@ -217,7 +263,7 @@ func _animate(delta: float, k: float) -> void:
 	var n := ""
 	var rate := 1.0
 	match id:
-		"velo":
+		"velo", "tandem":
 			n = "velo" if pushing or k > 0.75 else "velo_libre"
 			rate = clampf(0.45 + k * 0.75, 0.5, 1.2)
 		"bateau", "avion", "helico":
@@ -240,6 +286,11 @@ func _animate(delta: float, k: float) -> void:
 			n = stem + "_pousse" if push else stem
 			rate = clampf(0.8 + k * 0.35, 0.8, 1.15) if push else 1.0
 	avatar.play_loop(n, 0.22, rate)
+	if is_instance_valid(guest_rig) and not guest_rig.in_action():
+		var q: String = spec.place2[3]
+		guest_rig.play_loop(n if q == "velo" else q, 0.22, rate if q == "velo" else 1.0)
+	if _crank2:
+		_crank2.rotation.x = _crank.rotation.x
 	if _crank and String(avatar.anim.current_animation) == "velo":
 		var l := avatar.anim.current_animation_length
 		_crank.rotation.x = lerp_angle(_crank.rotation.x, avatar.anim.current_animation_position / l * TAU, 1.0 - exp(-delta * 30.0))
