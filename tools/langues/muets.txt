@@ -50,3 +50,7 @@ rond %.2f %.2f %s
 nature et aubin
 ile du joueur
 piece et interface
+de {%s}
+que {%s}
+d'{%s}
+qu'{%s}

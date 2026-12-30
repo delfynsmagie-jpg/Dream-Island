@@ -2080,8 +2080,8 @@ func _knock(lieu: String) -> void:
 			elif stalls.closed(b):
 				Son.play("refus", -8.0)
 				var again: float = minf(float(h[0]), Marchands.DE) if Marchands.market_day(Clock.civil() + (1 if Clock.hour >= float(h[0]) else 0)) and b in Marchands.BOUTIQUES else float(h[0])
-				var shut := "fermée" if Db.batiments[b].get("article", "le") == "la" else "fermé"
-				_narrate(["%s : c'est %s. %s est rentré%s à la Pension des Chapeaux." % [Db.batiments[b].nom, shut, Db.habitants[who].nom, "e" if Db.habitants[who].get("genre", "m") == "f" else ""], "On rouvre à %d h." % int(again)])
+				var home_ := "%s : c'est fermé. %s est rentrée à la Pension des Chapeaux." if Db.habitants[who].get("genre", "m") == "f" else "%s : c'est fermé. %s est rentré à la Pension des Chapeaux."
+				_narrate([home_ % [Db.batiments[b].nom, Db.habitants[who].nom], "On rouvre à %d h." % int(again)])
 			elif who == "" or not Habitants.stays_in(who):
 				Son.play("refus", -8.0)
 				_narrate(["%s : tout est éteint. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])

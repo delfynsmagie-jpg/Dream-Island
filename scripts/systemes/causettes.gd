@@ -75,6 +75,9 @@ static func _learn() -> void:
 
 
 static func _shape(t: String) -> void:
+	for k: String in ["j", "a", "b", "o"]:       # la même phrase devant une voyelle (Style.fill)
+		if t.contains("de {%s}" % k) or t.contains("que {%s}" % k):
+			_shape(t.replace("de {%s}" % k, "d'{%s}" % k).replace("que {%s}" % k, "qu'{%s}" % k))
 	var holes := []
 	var out := "^"
 	var at := 0
@@ -284,7 +287,7 @@ func _line(c: Dictionary) -> void:
 	c.i += 1
 	var who: Voisin = c.a if l[0] == "0" else c.b
 	var other: Voisin = c.b if who == c.a else c.a
-	var text := String(l[1]).format(c.mots)
+	var text := Style.fill(String(l[1]), c.mots)
 	text = text.left(1).to_upper() + text.substr(1)
 	var secs := clampf(1.5 + text.length() * 0.055, 2.0, 5.5)
 	c.t = secs + 0.25

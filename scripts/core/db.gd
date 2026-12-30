@@ -2,6 +2,10 @@ extends Node
 ## Base de contenu : tout ce qui n'est pas du code vit dans des fichiers JSON du dossier data/.
 ## Ajouter un objet, un vêtement, une recette ou un dialogue ne demande donc pas de modifier les systèmes.
 
+## Celles dont on dit « elle » : « Brume est rentrée », « retourne la voir ». Les phrases qu'elles disent s'accordent déjà.
+const ELLES := ["brume", "neree", "kaki", "clapotine", "aurore", "lyra", "celestine", "praline", "nimbus", "truffe", "biscotte", "cannelle", "garance",
+	"eglantine", "ondine", "safran", "bergamote", "braise", "myrtille", "grenadine", "mimosa"]
+
 var wardrobe := {}
 var habitants := {}
 var hotes := {}                      ## ceux qui nous accueillent dans les lieux à part (piste, vaisseau, nuages)
@@ -52,6 +56,8 @@ func reload() -> void:
 	habitants.merge(ville.fiches)
 	var ciel: Dictionary = read_json("res://data/ciel.json")           # le Monde des Nuages : sa boutique et ceux d'en haut
 	habitants.merge(ciel.fiches)
+	for w: String in ELLES:
+		habitants[w]["genre"] = "f"
 	var looks: Dictionary = read_json("res://data/habitants_apparence.json")
 	for id in looks:
 		habitants[id].merge(looks[id], true)

@@ -141,7 +141,7 @@ func _beast(k: String) -> Dictionary:
 		return {"tex": portrait(r), "nom": where, "sous": "Un essaim très occupé", "desc": "Plus il y a de fleurs autour, plus vite le miel arrive. Dix-huit fleurs, et c'est la fête. L'hiver, elles se reposent.", "lignes": l, "boutons": []}
 	l.append(_hearts(Ferme.hearts(r)))
 	if r.e != "poussin":
-		l.append([Style.icon("epi"), "Bien nourri%s" % ("e" if f.genre == "f" else "") if Ferme.fed(r, Clock.tour) else "A un petit creux", Ferme.fed(r, Clock.tour)])
+		l.append([Style.icon("epi"), ("Bien nourrie" if f.genre == "f" else "Bien nourri") if Ferme.fed(r, Clock.tour) else "A un petit creux", Ferme.fed(r, Clock.tour)])
 	if r.e == "poule":
 		l.append([Db.icon("oeuf"), "%d œuf%s dans la paille" % [int(r.p), "s" if int(r.p) > 1 else ""]])
 	elif r.e == "poussin":

@@ -33,6 +33,14 @@ static func low(t: String) -> String:
 	return t.left(1).to_lower() + t.substr(1)
 
 
+static func fill(t: String, words: Dictionary) -> String:
+	## Remplit « {j} », « {a} »… et fait l'élision devant un prénom : « le potager d'Alix », « ce qu'Alix a posé ».
+	for k: String in words:
+		if de(String(words[k])).begins_with("d'"):
+			t = t.replace("de {%s}" % k, "d'{%s}" % k).replace("que {%s}" % k, "qu'{%s}" % k)
+	return t.format(words)
+
+
 static func de(nom: String) -> String:
 	## « de Mika », « d'Alix » : l'élision devant une voyelle.
 	return ("d'" if nom.left(1).to_lower() in "aàâeéèêiîïoôuùûyh" else "de ") + nom

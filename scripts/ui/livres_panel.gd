@@ -31,7 +31,7 @@ func sheet(id: String) -> Dictionary:
 		l.append([Style.icon("valider"), "Déjà lu", true, Style.MENTHE])
 	if not ok:
 		l.append([Style.icon("verrou"), "Sur l'étagère du haut, niveau %d" % int(b.niv), false])
-	return {"tex": Style.icon("livre"), "teinte": Color(b.couleur), "nom": b.titre, "sous": "De %s" % b.auteur, "desc": "%d page%s" % [b.pages.size(), "s" if b.pages.size() > 1 else ""], "lignes": l, "boutons": [["Lire", Style.CORAIL, "livre", func() -> void: _open_book(id), ok]]}
+	return {"tex": Style.icon("livre"), "teinte": Color(b.couleur), "nom": b.titre, "sous": ("D'%s" if Style.de(b.auteur).begins_with("d'") else "De %s") % b.auteur, "desc": "%d page%s" % [b.pages.size(), "s" if b.pages.size() > 1 else ""], "lignes": l, "boutons": [["Lire", Style.CORAIL, "livre", func() -> void: _open_book(id), ok]]}
 
 
 func _open_book(id: String) -> void:

@@ -54,7 +54,7 @@ func sheet(id: String) -> Dictionary:
 			Jeu.state.courrier.remove_at(int(id))
 			sel = ""
 			refresh()])
-	return {"tex": face(c.de), "teinte": Color.WHITE if Db.habitants.has(c.de) else Style.LAVANDE, "nom": c.titre, "sous": "De %s, %s" % [Courrier.sender(c.de), Saison.when(int(c.jour))], "desc": c.texte, "boutons": b}
+	return {"tex": face(c.de), "teinte": Color.WHITE if Db.habitants.has(c.de) else Style.LAVANDE, "nom": c.titre, "sous": ("D'%s, %s" if Style.de(Courrier.sender(c.de)).begins_with("d'") else "De %s, %s") % [Courrier.sender(c.de), Saison.when(int(c.jour))], "desc": c.texte, "boutons": b}
 
 
 func _write(who: String) -> void:

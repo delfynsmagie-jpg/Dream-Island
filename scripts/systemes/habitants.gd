@@ -794,7 +794,7 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 				return {}
 			var l: Array = Causettes.book().regarde[what]
 			Esprit.remember(v.id, "regarde")
-			return _spot_at(p, (pl.pos2() - p).normalized(), "clap" if rng.randf() < 0.3 else "idle", "content", [8, 14], {"dit": String(l[rng.randi_range(0, l.size() - 1)]).format({"j": Jeu.state.name})})
+			return _spot_at(p, (pl.pos2() - p).normalized(), "clap" if rng.randf() < 0.3 else "idle", "content", [8, 14], {"dit": Style.fill(String(l[rng.randi_range(0, l.size() - 1)]), {"j": Jeu.state.name})})
 		"aider":
 			# un coup de main au potager, si l'on s'entend bien : deux plants arrosés
 			if Jeu.hearts(v.id) < 2 or Jeu.away():

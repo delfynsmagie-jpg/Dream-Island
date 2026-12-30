@@ -341,7 +341,7 @@ func _question() -> void:
 		Son.play("bravo", -3.0)
 		win("question")
 		_light()
-		await ask("rebus", ["Exact ! C'était bien « %s ». Une lampe de plus." % String(q[1]).to_lower()], [], "rieur")
+		await ask("rebus", ["Exact ! C'était bien « %s ». Une lampe de plus." % q[1]], [], "rieur")
 		_cheer("question")
 		return
 	Son.play("rate", -5.0)

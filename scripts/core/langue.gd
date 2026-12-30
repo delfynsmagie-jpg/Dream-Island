@@ -41,6 +41,9 @@ static var _lieu: RegEx
 static var _pluriel: RegEx
 static var _jour: RegEx
 static var _heure: RegEx
+static var _virgule: RegEx
+static var _grade: RegEx
+static var _metres: RegEx
 
 var _exact := {}
 var _small := {}
@@ -60,6 +63,8 @@ class Modele:
 	var re: RegEx
 	var out := []
 	var n := 0                       # lettres écrites en toutes lettres
+	var size := 0                    # la même chose, espaces et signes compris
+	var lines := false               # écrit sur plusieurs lignes
 
 
 # --- choisir ----------------------------------------------------------------------------------------------------------------------------------
@@ -159,8 +164,11 @@ static func _tools() -> void:
 	_coeur = RegEx.create_from_string("(?s)^([^\\p{L}]*)(.*?)([^\\p{L}]*)$")
 	_aparte = RegEx.create_from_string("^(.*\\S) \\(([^()]+)\\)$")
 	_pluriel = RegEx.create_from_string("\\p{L}+\\([sx]\\)")
-	_jour = RegEx.create_from_string("^(?:([\\p{L}]+) )?(\\d+|1er) ([\\p{L}]+\\.?)$")
+	_jour = RegEx.create_from_string("^(?:([\\p{L}]+) )?(\\d+|1er) ([\\p{L}]+\\.?)( \\d{4})?$")
 	_heure = RegEx.create_from_string("(?i)\\b(at|from|until|to) (\\d{1,2}) h\\b(?! ?\\d)")
+	_grade = RegEx.create_from_string("\\b(a|de|con|en|para|por) (Comandante|Capitán|Maestro) ")
+	_virgule = RegEx.create_from_string("(\\d),(\\d)")
+	_metres = RegEx.create_from_string("^[\\d.,]+ ?(?:m|km|cm)$")
 	_lieu = RegEx.create_from_string(" (à |au |aux |chez |dans |sur |sous |près d)")
 	_article = RegEx.create_from_string("^(de l['’]|de la |de |du |des |d['’]|l['’]|le |la |les |une |un |aux |au |à la |à l['’]|à )(.+)$")
 
@@ -232,22 +240,30 @@ func _model_of(src: String, dst: String) -> Array:
 	var parts := PackedStringArray()
 	var words := {}
 	var pat := "(?s)^"
+	m.lines = src.contains("\n")
+	var cut := ""
 	for h: RegExMatch in _trou.search_all(src):
 		parts.append(src.substr(at, h.get_start() - at).replace("%%", "%"))
 		var hole := h.get_string()
 		names_.append(hole)
 		at = h.get_end()
-		pat += _maybe_many(_escape(parts[-1])) + ("(-?\\d[\\d  ]*)" if hole[-1] == "d" else ("(-?\\d+(?:[.,]\\d+)?)" if hole[-1] == "f" else "(.*?)"))
+		var before := _maybe_many(_escape(parts[-1]))
+		if hole[0] == "{" and (parts[-1].ends_with("de ") or parts[-1].ends_with("que ")):      # « le potager de Mika », « d'Alix » : Style.fill
+			before = before.left(-2) + "(?:e |['’])" if parts[-1].ends_with("de ") else before.left(-3) + "(?:ue |u['’])"
+			if parts.size() == 1:
+				cut = parts[0].left(-2 if parts[0].ends_with("de ") else -3)
+		pat += before + ("(-?\\d(?:[\\d  ]*\\d)?)" if hole[-1] == "d" else ("(-?\\d+(?:[.,]\\d+)?)" if hole[-1] == "f" else "(.*?)"))
 	parts.append(src.substr(at).replace("%%", "%"))
 	pat += _maybe_many(_escape(parts[-1])) + "$"
 	# « objet(s) » s'écrit « objet » ou « objets » : ni la fin de la phrase, ni ce mot-là ne servent à la retrouver
 	for k in parts.size():
 		parts[k] = _pluriel.sub(parts[k], " ", true)
-	m.head = parts[0]
+	m.head = parts[0] if cut == "" else cut
 	m.tail = parts[-1] if not src.contains("(s)") and not src.contains("(x)") else ""
 	m.pattern = pat
 	for k in parts.size():
 		var p := parts[k]
+		m.size += p.length()
 		for w: RegExMatch in _mot.search_all(p):
 			m.n += w.get_string().length()
 			# un mot collé à un trou n'est peut-être pas entier : « bûche%s »
@@ -296,10 +312,8 @@ func say(s: String) -> String:
 		# l'espace devant « : », « ! » et « ? » n'existe qu'en français
 		if r[0] != s and s.contains(" "):
 			r = [String(r[0]).replace(" : ", ": ").replace(" !", "!").replace(" ?", "?").replace(" ;", ";"), r[1]]
-		if locale == "en" and s.contains(" h"):
-			r = [_english_hours(r[0]), r[1]]
-		elif locale == "es" and r[0] != s:          # « a el », « de el » n'existent pas
-			r = [String(r[0]).replace(" a el ", " al ").replace(" de el ", " del "), r[1]]
+		if r[0] != s or not r[1]:
+			r = [_polished(s, r[0]), r[1]]
 		if _done.size() > RETENUES:
 			_done.clear()
 		_done[s] = r[0]
@@ -310,6 +324,28 @@ func say(s: String) -> String:
 				made[s] = r[0]
 	var out: String = _done[s]
 	_lock.unlock()
+	return out
+
+
+func _polished(src: String, s: String) -> String:
+	## Les habitudes d'écriture de chaque langue, une fois la phrase faite.
+	var out := s
+	match locale:
+		"en":
+			if out.contains("«") or out.contains("»"):
+				out = out.replace("« ", "“").replace("«", "“").replace(" »", "”").replace("»", "”")
+			if out.contains(" h"):
+				out = _english_hours(out)
+			out = _virgule.sub(out, "$1.$2", true).replace(" %", "%")       # 63.1 cm, 5.00 €, 37%
+		"es":
+			out = out.replace("« ", "«").replace(" »", "»")
+			out = out.replace(" a el ", " al ").replace(" de el ", " del ")
+			out = _grade.sub(out, "$1 el $2 ", true).replace(" a el ", " al ").replace(" de el ", " del ")      # « hablar con el Comandante »
+	# une phrase qui commençait par une majuscule la garde
+	var a := src.left(1)
+	var b := out.left(1)
+	if a != a.to_lower() and b != b.to_upper():
+		out = b.to_upper() + out.substr(1)
 	return out
 
 
@@ -361,15 +397,47 @@ func _seek(s: String, depth: int) -> Array:
 			return [_ranked(int(nth.get_string(1))) + r[0], true]
 	var rough := [s, false]
 	if depth < 6:
+		# un reste de phrase : « : à l'ombre des sapins », « , à 5 m »
+		for lead: String in [": ", ", ", "·  ", "· "]:
+			if s.begins_with(lead):
+				var r := _find(s.substr(lead.length()), depth + 1)
+				if r[1]:
+					return [lead + r[0], true]
+		# la même phrase avec d'autres majuscules passe avant toute devinette
+		var same := _by_letters(s)
+		if not same.is_empty():
+			return same
+		# plusieurs lignes : chacune a son modèle, sauf les lettres, écrites d'un bloc
+		if s.contains("\n"):
+			rough = _by_model(s, depth, true)
+			if rough[1]:
+				return rough
+			var r := _pieces(s.split("\n"), "\n", depth)
+			if r[1]:
+				return r
 		rough = _by_model(s, depth)
 		if rough[1]:
 			return rough
+		var comma := s.find(", ")
+		if comma > 0:
+			var first := _dated(s.left(comma))
+			if first != "":
+				var r := _find(s.substr(comma + 2), depth + 1)
+				if r[1]:
+					return [first + ", " + r[0], true]
 		# « Argile  0 / 3 », « 5 avril », « (en ville) » : les chiffres et les signes du bord restent en place
 		var core := _coeur.search(s)
 		if core != null and core.get_string(2) != s and core.get_string(2) != "":
 			var r: Array = [_cores[core.get_string(2)], true] if _cores.has(core.get_string(2)) and not _exact.has(core.get_string(2)) else _find(core.get_string(2), depth + 1)
 			if r[1]:
-				return [(core.get_string(1).trim_prefix(" ") if core.get_string(1) == " : " else core.get_string(1)) + r[0] + core.get_string(3), true]
+				var said := String(r[0])
+				if locale == "es" and not said.contains("¡") and not said.contains("¿"):
+					# le signe s'ouvre au début de ce qui est demandé ou crié : « Aquí va la pregunta. ¿Quién…? »
+					var from := 0
+					for stop: String in [". ", ": ", "… ", "! ", "? "]:
+						from = maxi(from, said.rfind(stop) + stop.length() if said.contains(stop) else 0)
+					said = said.left(from) + ("¡" if core.get_string(3).contains("!") else ("¿" if core.get_string(3).contains("?") else "")) + said.substr(from)
+				return [(core.get_string(1).trim_prefix(" ") if core.get_string(1) == " : " else core.get_string(1)) + said + core.get_string(3), true]
 		# plusieurs lignes, plusieurs phrases, une liste : morceau par morceau
 		for sep: String in ["\n", "  ·  ", " · ", "  ", " – ", " — ", " : "]:
 			if s.contains(sep):
@@ -387,9 +455,6 @@ func _seek(s: String, depth: int) -> Array:
 			var r := _pieces(bits, " ", depth)
 			if r[1] or rough[0] == s:
 				return r
-		var l := _by_letters(s)
-		if not l.is_empty():
-			return l
 		if s.contains(", ") or s.contains(" et "):
 			var r := _listed(s, depth)
 			if r[1]:
@@ -427,11 +492,14 @@ func _seek(s: String, depth: int) -> Array:
 		var c := _coloured(s)
 		if c != "":
 			return [c, true]
+		var last := _by_model(s, depth, false, true)
+		if last[1]:
+			return last
 	return rough
 
 
 func _dated(s: String) -> String:
-	## « Lundi 5 avril », « 1er mai », « 12 janv. »
+	## « Lundi 5 avril », « 1er mai », « 12 janv. », « 30 décembre 2026 »
 	var d := _jour.search(s)
 	if d == null:
 		return ""
@@ -440,7 +508,7 @@ func _dated(s: String) -> String:
 		return ""
 	var to: String = _find(month, 5)[0] + ("." if d.get_string(3).ends_with(".") else "")
 	var week := "" if d.get_string(1) == "" else String(_find(d.get_string(1), 5)[0]) + (", " if locale in ["es", "pt"] else " ")
-	return week + str(d.get_string(2).to_int()) + (" de " if locale in ["es", "pt"] and not to.ends_with(".") else (". " if locale == "de" else " ")) + to
+	return week + str(d.get_string(2).to_int()) + (" de " if locale in ["es", "pt"] and not to.ends_with(".") else (". " if locale == "de" else " ")) + to + d.get_string(4).replace(" ", " de " if locale in ["es", "pt"] else " ")
 
 
 func _ranked(n: int) -> String:
@@ -492,7 +560,7 @@ func _coloured(s: String) -> String:
 	while at > 0:
 		var a := s.left(at)
 		var b := s.substr(at + 1)
-		var la := _exact.has(a) or _small.has(a.to_lower())
+		var la := a.to_lower() in ["tulipe", "cosmos", "jacinthe", "marguerite"] and (_exact.has(a) or _small.has(a.to_lower()))
 		if la and (_exact.has(b) or _small.has(b.to_lower())) and a.length() > 3:
 			var ta: String = _exact[a] if _exact.has(a) else _by_letters(a)[0]
 			var tb: String = _exact[b] if _exact.has(b) else _by_letters(b)[0]
@@ -512,7 +580,7 @@ func _by_letters(s: String) -> Array:
 	if s == s.to_upper() and s.length() > 1:
 		return [out.to_upper(), true]
 	if s.left(1) != s.left(1).to_upper():
-		return [out if locale == "de" or _titled(out) else out.left(1).to_lower() + out.substr(1), true]
+		return [out if locale == "de" or _titled(out, s) else out.left(1).to_lower() + out.substr(1), true]
 	return [out.left(1).to_upper() + out.substr(1), true]
 
 
@@ -537,18 +605,23 @@ func _listed(s: String, depth: int) -> Array:
 	return [and_.join(out), true]
 
 
-func _by_model(s: String, depth: int) -> Array:
+func _by_model(s: String, depth: int, lines := false, loose := false) -> Array:
+	## « lines » : seulement les modèles écrits sur plusieurs lignes. « loose » : seulement ceux qui n'ont aucun mot, « {b} ! ».
 	var ids := {}
-	for w: RegExMatch in _mot.search_all(s):
-		for k: int in _words.get(w.get_string(), []):
+	if loose:
+		for k in _loose:
 			ids[k] = true
-	for k in _loose:
-		ids[k] = true
+	else:
+		for w: RegExMatch in _mot.search_all(s):
+			for k: int in _words.get(w.get_string(), []):
+				ids[k] = true
 	var order := ids.keys()
-	order.sort_custom(func(a: int, b: int) -> bool: return _models[a].n > _models[b].n)
+	order.sort_custom(func(a: int, b: int) -> bool: return _models[a].n > _models[b].n or _models[a].n == _models[b].n and _models[a].size > _models[b].size)
 	var rough := []
 	for k: int in order:
 		var m := _models[k]
+		if lines and not m.lines:
+			continue
 		if s.length() < m.head.length() + m.tail.length() or not s.begins_with(m.head) or not s.ends_with(m.tail):
 			continue
 		if m.re == null:
@@ -620,21 +693,29 @@ func _she(word: String) -> bool:
 	return word.ends_with("a") or word.ends_with("as") or word.ends_with("ção") or (locale == "es" and word.ends_with("dad"))
 
 
-static func _titled(noun: String) -> bool:
-	## « Garden Shop », « Café del Oso » : un nom à plusieurs majuscules les garde toutes.
+static func _titled(noun: String, src: String) -> bool:
+	## « Garden Shop », « Café del Oso » : un nom propre à plusieurs majuscules les garde toutes. « Meet Grisou » n'en est pas un.
 	var words := noun.split(" ", false)
-	if words.is_empty() or words[0].to_lower() in ["the", "a", "an", "el", "la", "los", "las", "un", "una", "unos", "unas", "il", "lo", "gli", "le", "o", "os", "as", "um", "uma"]:
+	var verb := src.get_slice(" ", 0)
+	if words.size() < 2 or verb.ends_with("er") or verb.ends_with("ir") or verb.ends_with("re"):
 		return false
+	if words[0].to_lower() in ["the", "a", "an", "el", "la", "los", "las", "un", "una", "unos", "unas", "il", "lo", "gli", "le", "o", "os", "as", "um", "uma"]:
+		return false
+	# tous les mots qui comptent ont leur majuscule : « Café del Oso », mais pas « Ferris wheel of Belle-Étoile »
 	for k in range(1, words.size()):
-		if words[k].left(1) != words[k].left(1).to_lower():
-			return true
-	return false
+		if words[k].left(1) == words[k].left(1).to_lower() and words[k] not in ["of", "the", "de", "del", "la", "las", "los", "el", "and", "y", "a"]:
+			return false
+	return words[words.size() - 1].left(1) != words[words.size() - 1].left(1).to_lower()
 
 
 func _determined(article: String, noun: String, src: String) -> String:
 	## Un nom et son article, dans la langue choisie. L'allemand s'en passe : on n'y devine pas le genre d'un mot.
-	var small := noun if locale == "de" or src.left(1) != src.left(1).to_lower() or _titled(noun) else noun.left(1).to_lower() + noun.substr(1)
+	var small := noun if locale == "de" or src.left(1) != src.left(1).to_lower() or _titled(noun, src) else noun.left(1).to_lower() + noun.substr(1)
 	var first := small.left(1).to_lower()
+	if article == "à" and _metres.search(src) != null and locale == "en":       # « à 5 m »
+		return small + " away"
+	if article == "à" and src.left(1).is_valid_int():                   # « trophée d'or à 40 »
+		return {"en": "at ", "es": "a ", "it": "a ", "pt": "a ", "de": "bei "}.get(locale, "") + small
 	if article == "à" and src.left(1) != src.left(1).to_lower():        # « à Grisou »
 		return {"en": "to ", "es": "a ", "it": "a ", "pt": "a ", "de": "zu "}.get(locale, "") + small
 	if article.begins_with("au") or article.begins_with("à"):
