@@ -66,7 +66,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	Langue.settle()                      # on ne ferme pas le jeu au milieu d'une lecture
+	Langue.close()
 
 
 func speak(c: String, after := Callable()) -> void:

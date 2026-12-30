@@ -115,6 +115,14 @@ static func settle() -> void:
 	_next = null
 
 
+static func close() -> void:
+	## Le jeu se ferme. Une langue écrite en script doit partir avant les scripts : sinon le moteur s'arrête en erreur.
+	settle()
+	if current != null:
+		TranslationServer.remove_translation(current)
+		current = null
+
+
 static func _put(l: Langue) -> void:
 	if current != null:
 		TranslationServer.remove_translation(current)
