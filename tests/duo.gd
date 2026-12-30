@@ -4490,3 +4490,241 @@ func ami_mer() -> void:
 	flag("phare")
 	await until("vu")
 	flag("fin")
+
+
+# --- l'arène et le manoir, à deux ------------------------------------------------------------------------------------------------------
+
+func _fight(robot: Callable) -> Array:
+	## Joue la partie en cours jusqu'au bout. Rend [score ou points, gagné].
+	var d := main.defis
+	var g := d.game
+	g.set("robot", robot)
+	var last := []
+	while is_instance_valid(g) and g.running and g.t < 900.0:
+		if g is Boxe:
+			last = (g as Boxe).score.duplicate()
+		await get_tree().process_frame
+	if is_instance_valid(g):
+		if g is Boxe:
+			last = (g as Boxe).score.duplicate()
+		elif g is Donjon:
+			last = [(g as Donjon).won, (g as Donjon).room]
+	await check("le resultat s'affiche", await real_wait(func(): return main.panel is ConcertPanel, 20.0))
+	return last
+
+
+func _done() -> void:
+	if main.panel:
+		main.panel.close()
+	await real_wait(func(): return playing() and main.defis.step == "", 15.0)
+
+
+func hote_defis() -> void:
+	## Mika ouvre un combat à l'arène et Zoé le rejoint d'un seul toucher : l'un contre l'autre, puis ensemble. Ensuite, le manoir à deux.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var zoe: int = main.share.friends.keys()[0]
+	var d := main.defis
+	for q: Array in [["arene", "boxe1", 1], ["arene", "boxe2", 0], ["manoir", "manoir", 0]]:
+		if d.house() != q[0]:
+			if main.inside:
+				await main._go_out("")
+				await real_wait(playing, 15.0)
+			await main._go_in(q[0])
+		await must("%s : dans la maison" % q[1], await real_wait(func(): return d.house() == q[0] and playing(), 25.0))
+		d._open_room(q[1], q[2])
+		flag("a_ouvre_" + q[1])
+		await check("%s : Zoe s'inscrit" % q[1], await real_wait(func(): return zoe in d.room.get("eq", []), 60.0))
+		d._start_room()
+		await must("%s : la partie commence" % q[1], await real_wait(func(): return d.game != null and d.game.running, 30.0))
+		var g := d.game
+		await check("%s : on est deux, et c'est Mika qui mene" % q[1], g.crew == [1, zoe] and not g.alone())
+		if g is Boxe:
+			var b := g as Boxe
+			await check("%s : %s" % [q[1], "l'un contre l'autre" if q[1] == "boxe1" else "ensemble contre deux habitants"], b.f.size() == (2 if q[1] == "boxe1" else 4) and int(b.f["1"].camp) == 0 and int(b.f[str(zoe)].camp) == (1 if q[1] == "boxe1" else 0))
+			var res := await _fight(_boxe_robot(b))
+			flag("a_score_" + q[1], var_to_str(res))
+			var other: Variant = str_to_var(await until("b_score_" + q[1], 60.0))
+			await check("%s : le meme score sur les deux telephones (%s, %s)" % [q[1], res, other], other == res and maxi(res[0], res[1]) == 2)
+		else:
+			var had := int(Defis.mine().manoir.pts)
+			var res := await _fight(_manoir_robot(g as Donjon))
+			await check("manoir : a deux, on va jusqu'au Baron (%s)" % str(res), not res.is_empty() and int(res[1]) == 5)
+			var got := int(Defis.mine().manoir.pts) - had
+			flag("a_points", str(got))
+			var hers := int(await until("b_points", 60.0))
+			await check("manoir : les gains sont partages (%d et %d)" % [got, hers], got > 0 and absi(got - hers) <= maxi(3, got / 6))
+		await _done()
+		flag("a_fini_" + q[1])
+		await until("b_fini_" + q[1], 60.0)
+	await check("tout est range", d.game == null and main.player.find_children("*", "Gants", true, false).is_empty())
+
+
+func ami_defis() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	var d := main.defis
+	for q: Array in [["arene", "boxe1"], ["arene", "boxe2"], ["manoir", "manoir"]]:
+		await until("a_ouvre_" + q[1], 200.0)
+		# dehors, une invitation ; déjà dans la maison, elle s'affiche aussi
+		if await check("%s : l'invitation s'affiche" % q[1], await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 40.0)):
+			await press_node(d._invite.find_child("Rejoindre", true, false))
+		await check("%s : un toucher, et Zoe est inscrite" % q[1], await real_wait(func(): return d.step == "attente" and int(d.room.chef) == 1, 25.0))
+		await must("%s : la partie de Mika commence" % q[1], await real_wait(func(): return d.game != null and d.game.running, 60.0))
+		var g := d.game
+		await check("%s : Zoe suit Mika" % q[1], g.crew.size() == 2 and g.crew[0] == 1 and not g.alone())
+		if g is Boxe:
+			var b := g as Boxe
+			await check("%s : elle voit Mika, ses gants aux mains" % q[1], b.f.size() == (2 if q[1] == "boxe1" else 4) and _see("Mika") != null)
+			var res := await _fight(_boxe_robot(b))
+			flag("b_score_" + q[1], var_to_str(res))
+		else:
+			var had := int(Defis.mine().manoir.pts)
+			var res := await _fight(_manoir_robot(g as Donjon))
+			await check("manoir : Zoe voit la meme fin (%s)" % str(res), not res.is_empty() and int(res[1]) == 5)
+			flag("b_points", str(int(Defis.mine().manoir.pts) - had))
+		await _done()
+		flag("b_fini_" + q[1])
+		await until("a_fini_" + q[1], 60.0)
+
+
+# --- le nouveau village, à deux ----------------------------------------------------------------------------------------------------------
+
+func hote_nouveau() -> void:
+	## Un mercredi matin sur l'île de Mika : le marché, le bateau de marchandises, l'aéroport et la Galerie. Zoé voit tout, et sa tenue.
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(26)
+	Jeu.state.songes = 9000
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
+	on_day(AVRIL + 2, 9.0)
+	await _start_state()
+	on_day(AVRIL + 2, 9.0)
+	for b: String in ["aeroport", "quai_cargo"]:
+		var o := main.batiments.suggest_sea(b, Vector2(30, 20) if b == "aeroport" else Vector2(-20, 40))
+		await must("une place en mer pour %s" % b, not o.is_empty())
+		Jeu.monde.batiments[b] = {"b": b, "x": o.x, "z": o.z, "r": o.r, "v": 0, "j": 0}
+		main.batiments.put(b)
+	main.walk.build_grid()
+	Vehicules.store().a["avion"] = 1
+	main.flight.refresh()
+	main.cargo.refresh()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("b_regarde", 90.0)
+	# --- une tenue légendaire et son compagnon
+	var l: Dictionary = Jeu.state.look.duplicate(true)
+	for w: String in Galerie.fiche("tenue_phenix").tenue:
+		l[Db.wardrobe_item(w).slot] = [w, 0]
+	Jeu.state.look = l
+	main.player.avatar.apply_look(l)
+	var f: Dictionary = Db.betes.especes.phenix
+	Compagnons.store()["liste"] = [{"e": "phenix", "p": f.robe[0], "v": f.robe[1], "c": f.robe[2], "n": "Braise", "j": 1, "a": 0}]
+	Compagnons.store()["avec"] = 0
+	main.pets.refresh()
+	Jeu.look_changed.emit()
+	flag("a_tenue")
+	await until("b_vu_tenue", 40.0)
+	main._on_emote("merveille")
+	flag("a_merveille")
+	await until("b_vu_merveille", 30.0)
+	await real_wait(playing, 6.0)
+	await pause(1.5)
+	# --- la Galerie : Zoé y est entrée avec sa propre partie
+	await until("b_galerie", 60.0)
+	await main._go_in("galerie")
+	await must("Mika entre a la Galerie", await real_wait(func(): return main.inside and main.room is LieuGalerie and playing(), 20.0))
+	await check("il y trouve Zoe", await real_wait(func(): return friend() != null and friend().visible, 10.0))
+	flag("a_galerie")
+	await until("b_sort", 60.0)
+	await main._go_out("")
+	await real_wait(playing, 15.0)
+	# --- en avion au-dessus de l'île
+	main.flight.take_off("avion")
+	await must("Mika decolle", await real_wait(func(): return main.flight.step == "vol", 40.0))
+	flag("a_vole")
+	var t := 0.0
+	while t < 40.0 and not FileAccess.file_exists(common + "/b_vu_vol"):
+		main.flight.ui.pad.stick = _pilot(Vector3(0, 18, 0))
+		t += get_process_delta_time()
+		await get_tree().process_frame
+	main.flight.ask_quit()
+	await check("et il rentre", await real_wait(func(): return main.flight.step == "" and playing(), 60.0))
+	flag("a_pose")
+	await until("b_achete", 60.0)
+	await check("ce que Zoe a pris au bateau manque aussi chez Mika", await real_wait(func(): return int(Commerce.today("cargo").filter(func(x: Dictionary) -> bool: return x.id == "bois")[0].reste) <= 37, 8.0))
+	await until("fin", 60.0)
+
+
+func ami_nouveau() -> void:
+	state_of("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.songes = 4000
+	Jeu.save_game()
+	on_day(AVRIL + 2, 9.0)
+	var c := await until("code", 200.0)
+	main.share.join(_where(), 0, c)
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 120.0))
+	await check("c'est jour de marche chez Mika aussi", Marchands.market())
+	await check("les etals sont sortis", await real_wait(func(): return _count("etal_marche") >= 4, 20.0))
+	await check("le bateau de marchandises est a quai", await real_wait(func(): return main.cargo.state == "quai", 60.0))
+	await check("l'aeroport est la, son avion devant", main.batiments.find("aeroport") != "" and await real_wait(func(): return main.flight._parked.has("avion"), 8.0))
+	flag("b_regarde")
+	# --- la tenue de Mika
+	await until("a_tenue", 60.0)
+	await check("la tenue de Mika brille chez moi", await real_wait(func(): return friend() != null and friend().avatar.atours != null and friend().avatar.atours.list == ["phenix"], 12.0))
+	await check("sans vraie lumiere : elle coute trop cher a plusieurs", friend().avatar.atours._light == null)
+	await check("son phenix le suit", await real_wait(func(): return main.pets.pals.size() == 1 and (main.pets.pals.values()[0] as Compagnon).bete.espece == "phenix", 12.0))
+	flag("b_vu_tenue")
+	await until("a_merveille", 30.0)
+	await check("je vois son geste", await real_wait(func(): return friend().avatar.atours._burst > 0.0, 6.0))
+	flag("b_vu_merveille")
+	# --- la Galerie, chez un ami
+	await main._go_in("galerie")
+	await must("j'entre a la Galerie", await real_wait(func(): return main.inside and main.room is LieuGalerie and playing(), 20.0))
+	flag("b_galerie")
+	await until("a_galerie", 60.0)
+	await check("Mika est la, avec sa tenue", await real_wait(func(): return friend() != null and friend().visible, 10.0))
+	main.marvels.open("vetements")
+	await check("la vitrine s'ouvre chez un ami", await real_wait(func(): return main.panel is GaleriePanel, 6.0))
+	(main.panel as GaleriePanel).choose("tenue_cristal")
+	(main.panel as GaleriePanel).tried.emit("tenue_cristal")
+	await real_wait(playing, 8.0)
+	await check("j'essaie une tenue, rien que pour moi", main.marvels.trying == "tenue_cristal" and Jeu.state.look.top[0] != "g_cristal_haut")
+	await pause(2.5)
+	await main._go_out("")
+	await real_wait(playing, 15.0)
+	await check("je la rends en sortant", main.player.avatar.look.top == Jeu.state.look.top)
+	flag("b_sort")
+	# --- l'avion de Mika
+	await until("a_vole", 90.0)
+	await check("je le vois passer au-dessus de l'ile (%.0f m)" % (friend().global_position.y if friend() else 0.0), await real_wait(func(): return friend() != null and friend().ride.id == "avion" and friend().global_position.y > 6.0, 25.0))
+	flag("b_vu_vol")
+	await until("a_pose", 90.0)
+	await check("il est redescendu", await real_wait(func(): return friend() != null and friend().ride.id != "avion" and friend().global_position.y < 6.0, 15.0))
+	# --- j'achète au bateau de marchandises de Mika
+	var had := int(Jeu.state.songes)
+	var why := Commerce.buy("cargo", "bois", 3)
+	await check("j'achete a son bateau (%s)" % why, why == "" and int(Jeu.state.songes) < had)
+	flag("b_achete")
+	await pause(3.0)
+	flag("fin")
+
+
+func _count(kind: String) -> int:
+	var n := 0
+	for list: Array in main.inter._cells.values():
+		for i: Interactable in list:
+			if i.kind == kind:
+				n += 1
+	return n
+
