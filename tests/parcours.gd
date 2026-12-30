@@ -13,8 +13,8 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
-	"voisins": ["rues", "direct", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
-	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "corps", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"voisins": ["rues", "direct", "corps", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
+	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
@@ -854,6 +854,8 @@ func e_corps() -> void:
 	await wait(playing, 6.0)
 	await check("le dressing garde le choix", Jeu.corps() == "h")
 	Jeu.set_look(was)
+	main._go_out()
+	await wait(func(): return not main.inside and playing(), 8.0)
 
 
 func e_sommeil() -> void:
@@ -1807,7 +1809,7 @@ func e_direct() -> void:
 func e_vitrine() -> void:
 	Vitrine.prepare()
 	await _start_state()
-	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 24 and main.folk.all.size() == 16)
+	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 26 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
 
@@ -4123,7 +4125,7 @@ func e_grotte() -> void:
 func e_animaux() -> void:
 	## L'île terminée a ses compagnons et sa ferme ; la page du carnet les montre tous, chacun avec ses couleurs.
 	await e_vitrine()
-	await check("quatre compagnons, onze betes", Compagnons.all().size() == 4 and Ferme.store().size() == 11)
+	await check("six compagnons, onze betes", Compagnons.all().size() == 6 and Ferme.store().size() == 11)
 	await wait(func(): return main.pets.pet != null, 5.0)
 	await check("Biscuit nous suit", main.pets.pet != null and main.pets.pet.bete.espece == "chiot")
 	await view(Vector2(-43.5, 16.5), 0.0, 9.0, 0.4)
@@ -4139,7 +4141,7 @@ func e_animaux() -> void:
 	await pause(0.6)
 	await shot("animaux_compagnons")
 	var p := main.panel as AnimauxPanel
-	await check("quatre portraits, et une place a prendre", p.entries("compagnons").size() == 5)
+	await check("un portrait chacun, et une place a prendre (%d)" % p.entries("compagnons").size(), p.entries("compagnons").size() == Compagnons.all().size() + 1)
 	p.choose("c:1")
 	await pause(0.4)
 	await press_text("Viens avec moi")
