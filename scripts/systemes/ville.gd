@@ -90,14 +90,24 @@ func departures() -> ChoixPanel:
 	return p
 
 
-func go() -> void:
-	## Vers la ville.
+func rush(near := "", word := "") -> bool:
+	## Un ami nous y attend : on y va tout de suite, sans la promenade en bateau. Faux si l'on ne peut pas partir d'ici.
+	if here():
+		return true
+	if _busy or main._busy or not reachable() or main.data.id() != "" or Jeu.guest() and not Jeu.partner() or main.share.company() and not Salon.on():
+		return false
+	await go(near, word)
+	return here()
+
+
+func go(near := "", quick := "") -> void:
+	## Vers la ville. « quick » : ce que l'on lit pendant un voyage éclair (voir rush) ; vide : la vraie traversée.
 	if _busy or here():
 		return
 	_busy = true
 	while main.mode == Main.Mode.DIALOGUE or main.panel != null:
 		await main.get_tree().process_frame
-	await _cast_off()
+	await _cast_off(quick != "")
 	main.share.gate.step_out()
 	Jeu.state["quai"] = [snappedf(dock(main).x, 0.01), snappedf(dock(main).y, 0.01)]
 	main.save()
@@ -108,8 +118,11 @@ func go() -> void:
 	await _show(true)
 	store()["n"] = int(store().get("n", 0)) + 1
 	Jeu.stat("villes")
-	main.share.town.enter()              # d'autres joueurs sont peut-être là : on écoute pendant que le voile se lève
-	await main.voile.say("Belle-Étoile. Même le port a mis un chapeau." if first else "Te revoilà en ville.", 1.8)
+	main.share.town.enter(near)          # d'autres joueurs sont peut-être là : on écoute pendant que le voile se lève
+	if quick != "":
+		await main.voile.say(quick, 1.0)
+	else:
+		await main.voile.say("Belle-Étoile. Même le port a mis un chapeau." if first else "Te revoilà en ville.", 1.8)
 	var t := 0.0
 	while main.share.town.waiting() and t < 4.0:
 		await main.get_tree().process_frame
@@ -118,6 +131,9 @@ func go() -> void:
 	_free()
 	if first:
 		Jeu.gain(40)
+	if quick != "":
+		_busy = false
+		return
 	main.news.push(NOM, Style.icon("ile"), ([[Style.icon("jeu"), "Cache-cache et jeux au kiosque, sur la place"]] if Recre.open_to_me() else []) + [[Style.icon("boutique"), "Des boutiques dans chaque rue"], [Style.icon("joie"), "La fête commence à 20 h, devant la tour"], [Style.icon("ancre"), "Le paquebot te ramène quand tu veux"]], Style.CIEL, 5.0)
 	_busy = false
 	_ask_web()
@@ -176,7 +192,7 @@ func _free() -> void:
 	main.refresh_action()
 
 
-func _cast_off() -> void:
+func _cast_off(quick := false) -> void:
 	## On monte à bord : le bateau s'éloigne du quai, puis le voile se ferme.
 	main.mode = Main.Mode.CINEMATIQUE
 	main._busy = true
@@ -193,7 +209,7 @@ func _cast_off() -> void:
 	await main.voile.close(0.4)
 	if main.inside:
 		main._leave_room_now()
-	if ship == null:
+	if ship == null or quick:
 		return
 	var base: Transform3D = ship.get_meta("base")
 	main.player.sit_at(base * Vector3(7.0, 2.55, 0.0), Vector2(1, 0).rotated(-base.basis.get_euler().y))

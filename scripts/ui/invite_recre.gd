@@ -11,7 +11,9 @@ var _left := RESTE
 var _k := 0.0
 
 
-func _init(who: String, what: String, icon: String) -> void:
+func _init(who: String, what: String, icon: String, for_me := false) -> void:
+	if for_me:
+		_left = RESTE * 2.0
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme = Style.theme()
@@ -34,7 +36,7 @@ func _init(who: String, what: String, icon: String) -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 0)
 	h.add_child(v)
-	var a := Style.title("%s cherche des joueurs" % who, 26)
+	var a := Style.title(("%s t'invite !" if for_me else "%s cherche des joueurs") % who, 26)
 	v.add_child(a)
 	v.add_child(Style.label(what, 22, Style.NUIT_DOUX, Style.F_FORT))
 	var no := Bouton.pill("Plus tard", Style.SABLE, "", 23)

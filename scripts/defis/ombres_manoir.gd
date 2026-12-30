@@ -25,8 +25,60 @@ var lost := 0                        ## fois où l'on s'est assis
 var baron := {}
 
 var _waves: Array = []
+var _wands := {}                     ## joueur -> sa baguette, dans sa main, vue d'ici
 var _next_id := 1
 var _all := {}
+
+
+func setup(m: Main, p: LieuSpecial) -> void:
+	super(m, p)
+	for id: int in donjon.crew:
+		var a := donjon.friend(id) if id != donjon.recess.me() else null
+		if a and a.avatar:
+			_wands[id] = _give_wand(a.avatar)
+
+
+func leave() -> void:
+	for id: int in _wands.keys():
+		drop_wand(id)
+	super()
+
+
+func drop_wand(id: int) -> void:
+	if _wands.has(id) and is_instance_valid(_wands[id]):
+		_wands[id].get_parent().queue_free()
+	_wands.erase(id)
+
+
+func fired(from: Vector3, dir: Vector3) -> void:
+	donjon.tell_shot(from, dir)
+
+
+func shot_of(id: int, from: Vector3, dir: Vector3) -> void:
+	## Un ami vient de tirer : son étoile part de sa baguette, telle qu'on la voit ici.
+	var at := from
+	if _wands.has(id) and is_instance_valid(_wands[id]):
+		var w: Vector3 = _wands[id].global_position - Interieur.ORIGIN
+		if w.distance_to(from) < 2.5:
+			at = w
+	if running:
+		_star(at, dir, true)
+		Son.play("tir", -17.0, randf_range(0.80, 0.92))
+
+
+func nova() -> bool:
+	var ok := super()
+	if ok:
+		donjon.tell_nova()
+	return ok
+
+
+func nova_of(p: Vector2) -> void:
+	## L'étoile géante d'un ami.
+	if running and p.length() < 400.0:
+		_ring(p, 5.6, 0.45, Color("#ffe58a"), true)
+		main.fx.burst("etoile", Interieur.ORIGIN + Vector3(p.x, 0.9, p.y), 26)
+		Son.play("etoile_geante", -9.0)
 
 
 func kinds() -> Dictionary:

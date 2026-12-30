@@ -74,17 +74,23 @@ func setup(m: Main, p: LieuSpecial) -> void:
 	place = p
 	_rng.randomize()
 	_star_mat = LieuSpecial.neon()
+	_wand = _give_wand(main.player.avatar)
+
+
+func _give_wand(who: CharacterRig) -> MeshInstance3D:
+	## La baguette, dans la main droite.
 	var hand := BoneAttachment3D.new()
 	hand.name = "Baguette"
-	main.player.avatar.skeleton.add_child(hand)
+	who.skeleton.add_child(hand)
 	hand.bone_name = "RightHand"
-	_wand = MeshInstance3D.new()
-	_wand.mesh = Modeles.mesh("cage", "baguette")
-	_wand.material_override = _star_mat
-	_wand.layers = 1 | 4
-	_wand.rotation_degrees = Vector3(70, 0, 0)
-	_wand.position = Vector3(-0.012, -0.045, 0.018)
-	hand.add_child(_wand)
+	var w := MeshInstance3D.new()
+	w.mesh = Modeles.mesh("cage", "baguette")
+	w.material_override = _star_mat
+	w.layers = 1 | 4
+	w.rotation_degrees = Vector3(70, 0, 0)
+	w.position = Vector3(-0.012, -0.045, 0.018)
+	hand.add_child(w)
+	return w
 
 
 func leave() -> void:
@@ -198,6 +204,12 @@ func _shoot(delta: float) -> void:
 		if main.player.speed < 0.3:
 			main.player.face_toward(Interieur.ORIGIN + to)
 	Son.play("tir", -9.0, _rng.randf_range(0.94, 1.08))
+	_star(from, dir, false)
+	fired(from, dir)
+
+
+func _star(from: Vector3, dir: Vector3, theirs: bool) -> void:
+	## Une étoile part de la baguette. « theirs » : celle d'un autre joueur ; on la voit filer, c'est chez lui qu'elle compte.
 	var s := _spare(_shots)
 	if s.is_empty():
 		s = {"node": _new_mesh("piste", "etoile_bonus", 0.42)}
@@ -206,8 +218,14 @@ func _shoot(delta: float) -> void:
 	s.p = from
 	s.d = dir
 	s.left = PORTEE + 3.0
+	s.vue = theirs
 	s.node.visible = true
 	s.node.position = from
+
+
+func fired(_from: Vector3, _dir: Vector3) -> void:
+	## À plusieurs, on le dit aux autres (voir OmbresManoir).
+	pass
 
 
 func nova() -> bool:
@@ -644,8 +662,9 @@ func _fly(h: float) -> void:
 			var c := Vector3(f.p.x, float(f.y) + float(f.s.h), f.p.y)
 			var q := Geometry3D.get_closest_point_to_segment(c, a, s.p)
 			if q.distance_to(c) < float(f.s.r) + 0.20:
-				f.kick += Vector2(s.d.x, s.d.z) * 2.6
-				_hit(f, 1)
+				if not s.vue:
+					f.kick += Vector2(s.d.x, s.d.z) * 2.6
+					_hit(f, 1)
 				main.fx.burst("etincelle", Interieur.ORIGIN + q, 5)
 				gone = true
 		if gone:

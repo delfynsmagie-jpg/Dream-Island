@@ -53,12 +53,27 @@ func _build() -> void:
 	_go.name = "Jouer"
 	_go.pressed.connect(func() -> void: _choose("seul"))
 	body.add_child(_go)
-	if many != "":
-		_with = Bouton.pill(many, Style.CIEL, "amis", 28)
-		_with.name = "Ensemble"
-		_with.pressed.connect(func() -> void: _choose("rejoindre" if many.begins_with("Rejoindre") else "ouvrir"))
-		body.add_child(_with)
+	_with = Bouton.pill(many if many != "" else "Jouer à plusieurs", Style.CIEL, "amis", 28)
+	_with.name = "Ensemble"
+	_with.visible = many != ""
+	_with.pressed.connect(func() -> void: _choose("rejoindre" if many.begins_with("Rejoindre") else "ouvrir"))
+	body.add_child(_with)
 	_show()
+
+
+func together(text: String, reason: String) -> void:
+	## Jouer à plusieurs devient possible (ou ne l'est plus) pendant que le panneau est ouvert.
+	if text == many and reason == why:
+		return
+	many = text
+	why = reason
+	if _with == null:
+		return
+	_with.visible = many != ""
+	if many != "":
+		_with.set_text(many)
+	_show()
+	_layout()
 
 
 func _choose(how: String) -> void:
@@ -113,11 +128,11 @@ func _layout() -> void:
 		y += _pills[0].size.y + 16.0
 	_go.size = _go.custom_minimum_size
 	var bw := _go.size.x
-	if _with:
+	if _with.visible:
 		_with.size = _with.custom_minimum_size
 		bw += _with.size.x + 20.0
 	_go.position = Vector2((w - bw) * 0.5, body.size.y - _go.size.y - 4.0)
-	if _with:
+	if _with.visible:
 		_with.position = Vector2(_go.position.x + _go.size.x + 20.0, _go.position.y)
 	_note.position = Vector2(20, y)
 	_note.size = Vector2(w - 40, maxf(30.0, _go.position.y - y - 10.0))

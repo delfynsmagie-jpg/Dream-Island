@@ -66,6 +66,7 @@ var _silence := 0.0
 var _broken := 0                     ## la liaison est tombée pendant que l'île se construisait : raison à donner
 var _trades := Trocs.new()
 var trip := Rencontre.new()          ## les amis de la partie que l'on croise pendant un voyage
+var calls := Appels.new()            ## les amis de la partie, où qu'ils soient : on peut les inviter
 var refused_why := ""                ## partie privée : pourquoi la porte est restée fermée
 var refused_for := 0
 var _done := {}                      ## réponses à nos ordres : numéro -> fait, ou non
@@ -80,6 +81,7 @@ func _setup() -> void:
 	town.setup(self)
 	gate.setup(self)
 	trip.setup(self)
+	calls.setup(self)
 	main.tags.share = self
 	main.pickups.shaken.connect(func(kind: String, id: String) -> void: _spread_effect(kind, id))
 	main.player.avatar.action_started.connect(func(n: String) -> void: _spread_gesture(n))
@@ -299,6 +301,7 @@ func _process(delta: float) -> void:
 	town.frame(delta)
 	gate.frame(delta)
 	trip.frame(delta)
+	calls.frame(delta)
 	night.frame(delta)
 	if not link.active() and stage != "retour" or gate.busy and stage == "retour" and not link.active():
 		return

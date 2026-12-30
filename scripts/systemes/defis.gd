@@ -17,6 +17,8 @@ const NUITS := ["Nuit calme", "Nuit de tempête"]
 const MAREES := ["Marée basse", "Grande marée"]
 const PLEINS := {"parcours": 5, "arene": 8, "manoir": 4, "temple": 3}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 const DIT := 1.4
+const OFFRE := 6500                  ## millisecondes : sans nouvelles depuis ce temps-là, une partie n'est plus ouverte
+const PATIENCE := 26000              ## et l'on cherche ce temps-là, en ville, l'ami qui nous attend
 ## objet -> points
 const PRIX := {
 	"arene": [["tapis_ring", 45], ["sac_frappe", 60], ["gong_salon", 85], ["peluche_edredon", 130], ["ceinture_champion", 210], ["gants_or", 320]],
@@ -28,11 +30,18 @@ var step := ""                       ## « », attente, entree, jeu, fin, sortie
 var game: PartieDefi
 var room := {}                       ## partie ouverte où j'attends : {g, r, chef, eq, titre, attend}
 
-var _offer := {}                     ## partie ouverte par un autre : {id, g, r, eq, t}
+var _offers := {}                    ## parties ouvertes par d'autres : numéro -> {id, g, r, eq, vue}. L'heure est celle de la montre : une maison
+                                     ## lourde à charger fige l'image plusieurs secondes, et l'on croyait la partie refermée
+var _call := {}                      ## quelqu'un m'invite, moi : {id, fil, nom, signe, g, r, ville, fin}
+var _way := {}                       ## l'invitation que j'ai acceptée : je suis en route
+var _sent := {}                      ## ceux que j'ai invités : signe -> [« invite », « arrive » ou « non », jusqu'à quand]
 var _wait_ui: AttenteRecre
 var _invite: InviteRecre
+var _ring: InviteRecre               ## l'invitation pour moi seul
+var _choice: DefiPanel
 var _tell := 0.0
 var _silent := 0.0
+var _show_t := 0.0
 var _said_offer := {}
 var _asked := false
 var _met := {}
@@ -180,18 +189,14 @@ func choose(h: String) -> void:
 				["Grande marée", "Des gardiens plus nombreux et plus coriaces.", "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
 			p.solo = "Entrer"
 			games = ["temple", "temple"]
-	var o := offer()
 	if h not in ["parcours", "temple"]:
-		if not o.is_empty() and JEUX[o.g].lieu == h:
-			p.many = "Rejoindre %s" % _name(o.id)
-		elif friends_here():
-			p.many = "Jouer à plusieurs"
-		else:
-			p.why = "Pour jouer à plusieurs, il faut un autre joueur en ville en ce moment."
+		p.together(_together(h)[0], _together(h)[1])
+		_choice = p
 	var got := {}
 	p.chosen.connect(func(k: int, r: int, how: String) -> void: got.merge({"k": k, "r": r, "h": how}))
 	main._open_panel(p)
 	await p.closed
+	_choice = null
 	if got.is_empty() or place() == null:
 		return
 	await get_tree().process_frame
@@ -203,7 +208,21 @@ func choose(h: String) -> void:
 		"ouvrir":
 			_open_room(g, r)
 		"rejoindre":
-			_join()
+			_join(int(offer(0, h).get("id", 0)))
+
+
+func _together(h: String) -> Array:
+	## Ce que propose le bouton « à plusieurs » en ce moment, et sinon pourquoi il n'y est pas.
+	var o := offer(0, h)
+	if not o.is_empty():
+		return ["Rejoindre %s" % _name(o.id), ""]
+	if main.share.role != "" and Jeu.in_town():
+		return ["Jouer à plusieurs", ""]
+	if not Settings.get_v("multi") or not Settings.get_v("ville_multi"):
+		return ["", "Pour jouer à plusieurs, un parent peut rouvrir les rencontres dans Réglages, Famille."]
+	if not Assemblee.allowed():
+		return ["", "Pour jouer à plusieurs, il faut du Wi-Fi ou internet."]
+	return ["", "On cherche les autres joueurs de la ville… Un petit instant."]
 
 
 func open_shop(h: String) -> void:
@@ -226,14 +245,32 @@ func open_shop(h: String) -> void:
 
 # --- attendre les autres --------------------------------------------------------------------------------------------------------------------------
 
-func offer() -> Dictionary:
-	## La partie qu'un autre joueur a ouverte, si l'on peut encore la rejoindre.
-	return _offer if not _offer.is_empty() and (_offer.eq as Array).size() < int(JEUX[_offer.g].max) else {}
+func offer(from := 0, h := "") -> Dictionary:
+	## Une partie que l'on peut encore rejoindre : celle de ce joueur, ou la première venue, celle d'un ami d'abord. « h » : dans cette maison.
+	var now := Time.get_ticks_msec()
+	var best := {}
+	for id: int in _offers.keys():
+		var o: Dictionary = _offers[id]
+		if now - int(o.vue) > OFFRE or not main.share.friends.has(id):
+			_offers.erase(id)
+		elif (from == 0 or id == from) and (h == "" or JEUX[o.g].lieu == h) and (o.eq as Array).size() < int(JEUX[o.g].max):
+			if best.is_empty() or _dear(id) and not _dear(best.id) or _dear(id) == _dear(best.id) and id < int(best.id):
+				best = o
+	return best
+
+
+func _sign_of(id: int) -> String:
+	return String(main.share.friends.get(id, {}).get("signe", ""))
+
+
+func _dear(id: int) -> bool:
+	## Un ami de ma partie privée, croisé en ville.
+	return main.share.calls.knows(_sign_of(id))
 
 
 func _titled(d: Dictionary) -> Dictionary:
 	d["titre"] = JEUX[d.g].nom if d.g != "manoir" else "Le manoir, %s" % NUITS[clampi(d.r, 0, 1)].to_lower()
-	d["attend"] = "Les joueurs de la ville sont prévenus. Tu peux partir quand tu veux%s." % (" : des habitants complètent" if d.g != "manoir" else "")
+	d["attend"] = "Invite tes amis, ou pars quand tu veux%s. Les joueurs de la ville sont prévenus." % (" : des habitants complètent" if d.g != "manoir" else "")
 	return d
 
 
@@ -250,23 +287,213 @@ func join_soon() -> void:
 		_join()
 
 
-func _join() -> void:
+func _join(from := 0) -> void:
 	_drop_invite()
-	var o := offer()
+	var o := offer(from)
 	if o.is_empty():
 		main.hud.toast("Cette partie vient de commencer sans toi", Style.icon("amis"))
 		return
+	from = int(o.id)
 	var where: String = JEUX[o.g].lieu
+	tell({"e": "arrive", "a": from})     # il voit que l'on arrive, et il nous attend
 	if house() != where:
+		if main.inside:                  # d'un magasin, on ressort d'abord : après la partie, on se retrouvera devant sa porte
+			await main._go_out("")
 		await main._go_in(where)
-		await main._wait(0.2)
-		if house() != where or offer().is_empty() or step != "":
-			return
-		o = offer()
+	# la maison peut mettre plusieurs secondes à s'ouvrir : on attend qu'il redise que sa partie est ouverte
+	var late := Time.get_ticks_msec() + 9000
+	while Time.get_ticks_msec() < late and (main._busy or offer(from).is_empty()):
+		await main.get_tree().process_frame
+	o = offer(from)
+	if house() != where or step != "":
+		return
+	if o.is_empty():
+		main.hud.toast("%s a commencé sans toi" % _name(from) if main.share.friends.has(from) else "La partie n'est plus ouverte", Style.icon("amis"))
+		return
+	_sit(o)
+
+
+func _sit(o: Dictionary) -> void:
+	## On prend place dans la partie d'un autre.
 	step = "attente"
 	room = _titled({"g": o.g, "r": o.r, "chef": o.id, "eq": o.eq})
 	_silent = 0.0
 	_show_wait()
+
+
+func _twin(from: int) -> void:
+	## Deux amis ont ouvert une partie en même temps, dans la même maison : chacun attendait l'autre, et personne ne partait. Le dernier
+	## arrivé en ville rejoint le premier. S'ils n'ont pas choisi le même jeu, le panneau propose de le rejoindre.
+	var o := offer(from, JEUX[room.g].lieu)
+	if o.is_empty() or o.g != room.g:
+		return
+	var since: int = room.get_or_add("deux", Time.get_ticks_msec())
+	if from < me() or Time.get_ticks_msec() - since > 5000:      # un jeu d'une version d'avant ne sait pas nous rejoindre : on y va
+		_swap(from)
+		main.hud.toast("%s avait ouvert la même partie : vous voilà ensemble" % _name(from), Style.icon("amis"))
+
+
+func _swap(from: int) -> void:
+	## On laisse sa propre partie pour celle d'un autre.
+	var o := offer(from)
+	if step != "attente" or o.is_empty():
+		return
+	tell({"e": "part"})
+	_end_wait()
+	_sit(o)
+
+
+# --- inviter, être invité ----------------------------------------------------------------------------------------------------------------------------
+
+func _people() -> Array:
+	## Ceux que l'on peut inviter : d'abord les amis de la partie privée, où qu'ils soient, puis les autres joueurs de la ville.
+	## [{signe, id, fil, nom, ou, ami, etat}]
+	var calls := main.share.calls
+	var seen := {}
+	var out := []
+	var now := Time.get_ticks_msec()
+	var put := func(x: Dictionary) -> void:
+		var s: Array = _sent.get(x.signe, ["", 0])
+		x["etat"] = s[0] if now < int(s[1]) else String(x.get("etat", ""))
+		out.append(x)
+	for id: int in main.share.town.others():
+		seen[_sign_of(id)] = true
+		if id not in room.eq:
+			put.call({"signe": _sign_of(id), "id": id, "fil": false, "nom": _name(id), "ou": "ville", "ami": _dear(id)})
+	for id: int in calls.online():
+		var f: Dictionary = calls.friends[id]
+		if not seen.has(f.signe):
+			put.call({"signe": f.signe, "id": id, "fil": true, "nom": f.nom, "ou": f.ou, "ami": true, "etat": "" if int(f.sig) == Protocole.common() else "version"})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.ami and not b.ami)
+	return out.slice(0, 6)
+
+
+func invite(sign_: String) -> void:
+	if step != "attente" or room.chef != me():
+		return
+	for x: Dictionary in _people():
+		if x.signe == sign_ and x.etat in ["", "non"]:
+			var d := {"e": "invite", "g": room.g, "r": room.r}
+			if x.fil:
+				main.share.calls.say(x.id, d.merged({"ou": main.share.web.ville}))
+			else:
+				tell(d.merged({"a": x.id}))
+			_sent[sign_] = ["invite", Time.get_ticks_msec() + 25000]
+			Son.play("message", -8.0)
+			_show_t = 0.0
+			return
+
+
+func called(from: int, f: Dictionary, d: Dictionary, far: bool) -> void:
+	## Un mot pour moi seul, venu de la ville ou du fil des amis (voir Appels) : une invitation, ou la réponse à la mienne.
+	var now := Time.get_ticks_msec()
+	var e := Protocole.text(d.get("e"), 12)
+	match e:
+		"invite":
+			var g := Protocole.text(d.get("g"), 12)
+			if not JEUX.has(g) or int(JEUX[g].max) < 2:
+				return
+			var c := {"id": from, "fil": far, "nom": String(f.nom), "signe": String(f.get("signe", "")), "g": g, "r": Protocole.num(d.get("r"), 0, 2), "ville": Protocole.text(d.get("ou"), 16), "fin": now + 90000}
+			if step in ["entree", "jeu", "fin"] or not _way.is_empty():
+				_reply(c, "non")
+			elif _call.is_empty() or _call.signe == c.signe:
+				_call = c
+				Son.play("message", -5.0)
+				Settings.vibrate(25)
+		"arrive", "non":
+			_sent[String(f.get("signe", ""))] = [e, now + (60000 if e == "arrive" else 9000)]
+			_show_t = 0.0
+			if step == "attente":
+				Son.play("message" if e == "arrive" else "refus", -8.0)
+
+
+func _reply(c: Dictionary, e: String) -> void:
+	if c.fil:
+		main.share.calls.say(c.id, {"e": e})
+	else:
+		tell({"e": e, "a": c.id})
+
+
+func _what(g: String) -> String:
+	return "%s, à l'arène" % JEUX[g].nom if g != "manoir" else String(JEUX[g].nom)
+
+
+func _answer_frame() -> void:
+	## L'invitation attend que l'on soit disponible : elle ne se met jamais devant une course, un dialogue ou un panneau.
+	if _call.is_empty():
+		if is_instance_valid(_ring):
+			_ring.queue_free()
+		_ring = null
+		return
+	var free := step in ["", "attente"] and _way.is_empty() and main.recess.step in ["", "attente"] and main.mode == Main.Mode.JEU and main.panel == null and not main._busy and main.jobs.step == "" and not main.at_play()
+	if is_instance_valid(_ring):
+		_ring.visible = free
+		return
+	if Time.get_ticks_msec() > int(_call.fin):
+		_call = {}
+		return
+	if not free:
+		return
+	if not Jeu.in_town() and main.data.id() != "":
+		if not _call.has("dit"):
+			_call["dit"] = true
+			_call.fin = Time.get_ticks_msec() + 240000
+			main.hud.toast("%s t'attend à Belle-Étoile. Rentre sur ton île pour le rejoindre" % _call.nom, Style.icon("amis"))
+		return
+	if not Jeu.in_town() and not Ville.reachable():
+		main.hud.toast("%s t'invite à Belle-Étoile, mais le paquebot n'embarque qu'au niveau %d" % [_call.nom, Ville.open_level()], Style.icon("amis"))
+		_reply(_call, "non")
+		_call = {}
+		return
+	_drop_invite()
+	_ring = InviteRecre.new(_call.nom, _what(_call.g), JEUX[_call.g].icone, true)
+	_ring.answered.connect(func(yes: bool) -> void:
+		var c := _call
+		_call = {}
+		if is_instance_valid(_ring):
+			_ring.queue_free()
+		_ring = null
+		if c.is_empty():
+			return
+		if yes:
+			_accept(c)
+		else:
+			_reply(c, "non"))
+	main.layer.add_child(_ring)
+	main.layer.move_child(_ring, main.hud.get_index() + 1)
+
+
+func _accept(c: Dictionary) -> void:
+	## On y va : du magasin d'à côté, ou de son île, tout droit. Puis on prend place dans la partie de celui qui nous attend.
+	if step == "attente":
+		_leave_room()
+	if main.recess.step == "attente":
+		main.recess._leave_room()
+	_way = c
+	_reply(c, "arrive")
+	_said_offer.clear()
+	if not Jeu.in_town() and not await main.city.rush(c.ville, "%s t'attend %s…" % [c.nom, "à l'arène" if c.g != "manoir" else "au manoir"]):
+		_way = {}
+		main.hud.toast("Pas moyen de partir en ville maintenant", Style.icon("ancre"))
+		return
+	var late := Time.get_ticks_msec() + PATIENCE
+	var id := _host_of(c.signe)
+	while id == 0 and Time.get_ticks_msec() < late and Jeu.in_town():
+		await main.get_tree().process_frame
+		id = _host_of(c.signe)
+	_way = {}
+	if id == 0 or step != "":
+		if step == "" and Jeu.in_town():
+			main.hud.toast("%s n'attend plus de joueurs" % c.nom, Style.icon("amis"))
+		return
+	await _join(id)
+
+
+func _host_of(sign_: String) -> int:
+	for id: int in _offers.keys():
+		if sign_ != "" and _sign_of(id) == sign_ and not offer(id).is_empty():
+			return id
+	return 0
 
 
 func _show_wait() -> void:
@@ -275,9 +502,22 @@ func _show_wait() -> void:
 		_wait_ui = AttenteRecre.new()
 		_wait_ui.leave.connect(_leave_room)
 		_wait_ui.start.connect(_start_room)
+		_wait_ui.invited.connect(invite)
+		_wait_ui.swapped.connect(_swap)
 		main.layer.add_child(_wait_ui)
 		main.layer.move_child(_wait_ui, main.hud.get_index() + 1)
 	_wait_ui.show_room(room, room.chef == me(), room.eq.map(_name))
+	_show_t = 0.0
+
+
+func _list_people() -> void:
+	## Qui est là, qui arrive, qui l'on peut encore appeler.
+	if not is_instance_valid(_wait_ui) or room.chef != me():
+		return
+	var other := {}
+	if room.eq.size() == 1:
+		other = offer(0, JEUX[room.g].lieu)
+	_wait_ui.show_people(_people() if room.eq.size() < int(JEUX[room.g].max) else [], [] if other.is_empty() or other.g == room.g else [other.id, "%s : %s" % [_name(other.id), JEUX[other.g].nom]])
 
 
 func _name(id: int) -> String:
@@ -310,6 +550,10 @@ func _wait_turn(delta: float) -> void:
 	if house() != JEUX[room.g].lieu or main.share.role == "":
 		_leave_room()
 		return
+	_show_t -= delta
+	if _show_t <= 0.0:
+		_show_t = 0.6
+		_list_people()
 	if room.chef == me():
 		if _tell <= 0.0:
 			_tell = DIT
@@ -326,8 +570,10 @@ func _wait_turn(delta: float) -> void:
 
 func _spread(from: int, g: String) -> void:
 	## Quelqu'un cherche des joueurs : tous ceux qui sont en ville l'apprennent.
+	if not _call.is_empty() or is_instance_valid(_choice):
+		return                           # une invitation pour moi seul passe avant ; et le panneau ouvert, lui, propose déjà « Rejoindre »
 	Son.play("message", -7.0)
-	var what: String = "%s, à l'arène" % JEUX[g].nom if g != "manoir" else JEUX[g].nom
+	var what := _what(g)
 	if not _free():
 		_said_offer[from] = Time.get_ticks_msec() + 25000
 		main.hud.toast("%s cherche des joueurs : %s" % [_name(from), what], Style.icon(JEUX[g].icone))
@@ -338,7 +584,7 @@ func _spread(from: int, g: String) -> void:
 	_invite.answered.connect(func(yes: bool) -> void:
 		_drop_invite()
 		if yes:
-			_join())
+			_join(from))
 	main.layer.add_child(_invite)
 	main.layer.move_child(_invite, main.hud.get_index() + 1)
 
@@ -358,6 +604,7 @@ func _drop_invite() -> void:
 func begin(g: String, r: int, eq: Array = []) -> void:
 	if step not in ["", "attente"] or main._busy or house() != JEUX[g].lieu:
 		return
+	_sent.clear()
 	eq = eq.duplicate() if not eq.is_empty() else [me()]
 	var d := {"k": g, "r": r, "eq": eq, "gr": randi() % 100000}
 	if g.begins_with("boxe"):
@@ -424,15 +671,15 @@ func _run(d: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if main == null:
 		return
-	if not _offer.is_empty():
-		_offer.t = float(_offer.t) - delta
-		if float(_offer.t) <= 0.0:
-			_offer = {}
 	if is_instance_valid(_invite):
 		if step != "" or offer().is_empty():
 			_drop_invite()
 		else:
 			_invite.visible = main.mode == Main.Mode.JEU and main.panel == null
+	_answer_frame()
+	if is_instance_valid(_choice) and house() != "":
+		var l := _together(house())
+		_choice.together(l[0], l[1])     # un ami arrive en ville pendant que l'on choisit : le bouton apparaît
 	if step == "attente":
 		_wait_turn(delta)
 
@@ -504,8 +751,8 @@ func _over(n: PartieDefi) -> void:
 		else:
 			_said_offer.erase(eq[0])
 			await main._wait(1.6)
-			if step == "" and not offer().is_empty():
-				_join()
+			if step == "" and not offer(eq[0]).is_empty():
+				_join(eq[0])
 
 
 func _shut_out(n: DonjonMarin) -> void:
@@ -664,18 +911,27 @@ func hears(from: int, d: Dictionary) -> void:
 			var eq := Protocole.list(d.get("eq"), 4).filter(func(x: Variant) -> bool: return x is int)
 			if not JEUX.has(g) or int(JEUX[g].max) < 2 or from not in eq:
 				return
-			_offer = {"id": from, "g": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "t": DIT * 3.0}
+			var o := {"id": from, "g": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "vue": Time.get_ticks_msec()}
+			_offers[from] = o
 			if step == "attente" and room.chef == from:
 				_silent = 0.0
 				if g == room.g:
-					room.r = _offer.r
+					var same: bool = room.eq == eq and int(room.r) == int(o.r)
+					room.r = o.r
 					room.eq = eq
-					_show_wait()
-			elif step == "" and Time.get_ticks_msec() > int(_said_offer.get(from, 0)):
+					if not same:
+						_show_wait()
+			elif step == "attente" and room.chef == me() and room.eq.size() == 1:
+				_twin(from)
+			elif step == "" and _way.is_empty() and Time.get_ticks_msec() > int(_said_offer.get(from, 0)):
 				_spread(from, g)
+		"invite", "arrive", "non":
+			if Protocole.num(d.get("a"), 0, 1 << 30) == me():
+				called(from, main.share.friends[from], d, false)
 		"viens":
 			if step == "attente" and room.chef == me() and Protocole.num(d.get("a"), 0, 1 << 30) == me() and from not in room.eq and room.eq.size() < int(JEUX[room.g].max):
 				room.eq.append(from)
+				_sent.erase(_sign_of(from))
 				_tell = 0.0
 				Son.play("message", -6.0)
 				_show_wait()
@@ -684,8 +940,7 @@ func hears(from: int, d: Dictionary) -> void:
 		"pars":
 			_said_offer.erase(from)      # sa partie commence : la prochaine qu'il ouvrira sera une nouvelle invitation
 			var o := checked(from, me(), Protocole.dict(d.get("d")))
-			if _offer.get("id", 0) == from:
-				_offer = {}
+			_offers.erase(from)
 			if step == "attente" and room.chef == from:
 				if not o.is_empty() and not main._busy and house() == JEUX[o.k].lieu:
 					_run(o)
@@ -717,8 +972,7 @@ static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 
 func _gone(id: int) -> void:
 	_said_offer.erase(id)
-	if _offer.get("id", 0) == id:
-		_offer = {}
+	_offers.erase(id)
 	if step == "attente":
 		if room.chef == id:
 			main.hud.toast("La partie n'est plus ouverte", Style.icon("amis"))
@@ -747,8 +1001,11 @@ func drop(id: int) -> void:
 
 func leave() -> void:
 	## Plus de liaison.
-	_offer = {}
+	_offers.clear()
 	_said_offer = {}
+	_sent.clear()
+	if not _call.is_empty() and not _call.fil:
+		_call = {}
 	_drop_invite()
 	if step == "attente":
 		_end_wait()

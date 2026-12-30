@@ -201,6 +201,19 @@ func _join() -> void:
 	_show_wait()
 
 
+func _twin(from: int) -> void:
+	## Deux amis ont ouvert une partie en même temps : le dernier arrivé en ville rejoint le premier, sinon chacun attendrait l'autre.
+	var o := offer()
+	if o.is_empty() or int(o.id) != from:
+		return
+	var since: int = room.get_or_add("deux", Time.get_ticks_msec())
+	if from < me() or Time.get_ticks_msec() - since > 5000:
+		tell({"e": "part"})
+		_end_wait()
+		_join()
+		main.hud.toast("%s avait ouvert une partie : vous voilà ensemble" % _name(from), Style.icon("amis"))
+
+
 func _show_wait() -> void:
 	_tell = 0.0
 	if _wait_ui == null:
@@ -576,6 +589,8 @@ func hears(from: int, d: Dictionary) -> void:
 				room.r = _offer.r
 				room.eq = eq
 				_show_wait()
+			elif step == "attente" and room.chef == me() and room.eq.size() == 1:
+				_twin(from)
 			elif step == "" and open_to_me() and Time.get_ticks_msec() > int(_said_offer.get(from, 0)):
 				_spread(from, g)
 		"viens":

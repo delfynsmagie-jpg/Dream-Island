@@ -12,7 +12,7 @@ var _size := Vector3.ONE               ## taille du pilote : chaque habitant a l
 var id := ""
 var spec := {}
 var speed := 0.0
-var turning := 0.0                   ## vitesse de rotation, en radians par seconde
+var turning := 0.0                   ## vitesse de rotation, en radians par seconde : positive quand on tourne à droite
 var pushing := false                 ## le joueur accélère
 
 var air := -1.0                      ## en plein saut : de 0 à 1 ; sinon -1
@@ -156,7 +156,7 @@ func roll(delta: float) -> void:
 		nose = lerpf(nose, clampf((y - _high) / maxf(delta, 0.001) * 0.07, -0.5, 0.5), 1.0 - exp(-delta * 3.0))
 		_high = y
 	var k := clampf(speed / float(spec.v), 0.0, 1.0)
-	_lean = lerpf(_lean, clampf(-turning * k * 0.17, -LEAN_MAX, LEAN_MAX), 1.0 - exp(-delta * 7.0))
+	_lean = lerpf(_lean, clampf(turning * k * 0.17, -LEAN_MAX, LEAN_MAX), 1.0 - exp(-delta * 7.0))      # vers l'intérieur du virage
 	_animate(delta, k)
 	_pose(_lean)
 	if _wake:
