@@ -240,6 +240,11 @@ def tout():
         if s not in vus and utile(s):
             vus[s] = "d:" + d
             liste.append(s)
+    # une description faite de deux phrases déjà connues (« … on y reste une heure. Du bois solide… ») se recompose toute seule
+    connus = set(liste)
+    def double(s):
+        return any(s[:m.start()] in connus and s[m.end():] in connus for m in re.finditer(r"(?<=[.!?…]) (?=[A-ZÀ-Ý])", s))
+    liste = [s for s in liste if not double(s)]
     return liste, vus
 
 
