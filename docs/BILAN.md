@@ -55,8 +55,9 @@ Aucune fonctionnalité n'a été retirée, sauf deux changements demandés : la 
 
 | Essai | Résultat |
 |---|---|
-| Règles du jeu, sauvegarde, prix, langues, caméra (`tests/unites.gd`) | 172 741 vérifications, 0 échec |
-| Tout le jeu, en français, joué par douze téléphones Android virtuels | @CI@ |
+| Règles du jeu, sauvegarde, prix, langues, caméra (`tests/unites.gd`) | 172 739 vérifications, 0 échec |
+| Tout le jeu, en français, joué par douze téléphones Android virtuels | 1 188 contrôles, 0 échec, aucune erreur du moteur |
+| Un treizième joue à deux avec un ordinateur, puis en ville par le vrai serveur ; un quatorzième touche à tout au hasard | Réussi |
 | Tout le jeu, en anglais puis en espagnol, sur ordinateur | Aucune phrase restée en français |
 | À plusieurs, de deux à cinq joueurs, avec coupures, triche et réseau lent | 36 scènes, 0 échec |
 | Achats, avec un faux magasin et le vrai code du serveur | 90 vérifications, 0 échec |
