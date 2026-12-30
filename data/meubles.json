@@ -20376,6 +20376,441 @@
    ],
    "petit": true,
    "exclu": true
+  },
+  "drapeau_damier": {
+   "nom": "Drapeau à damier",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    1.59,
+    0.41
+   ],
+   "h": 1.7,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2564E",
+     "#FFD35C",
+     "#FFFFFF"
+    ],
+    [
+     "#3F8FE0",
+     "#FFC24D",
+     "#FFFFFF"
+    ],
+    [
+     "#4DB98A",
+     "#FFE08A",
+     "#FFFFFF"
+    ],
+    [
+     "#8F6FEA",
+     "#FFD0E2",
+     "#FFFFFF"
+    ],
+    [
+     "#33304A",
+     "#F2C24E",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "Il annonce l'arrivée. Même celle du facteur.",
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.16
+  },
+  "pile_pneus": {
+   "nom": "Pile de pneus",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    0.89,
+    0.68
+   ],
+   "h": 1.07,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2564E",
+     "#FFD35C",
+     "#FFFFFF"
+    ],
+    [
+     "#3F8FE0",
+     "#FFC24D",
+     "#FFFFFF"
+    ],
+    [
+     "#4DB98A",
+     "#FFE08A",
+     "#FFFFFF"
+    ],
+    [
+     "#8F6FEA",
+     "#FFD0E2",
+     "#FFFFFF"
+    ],
+    [
+     "#33304A",
+     "#F2C24E",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "Trois pneus et trois pâquerettes : on appelle ça un jardin rapide.",
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.34
+  },
+  "fauteuil_pneu": {
+   "nom": "Fauteuil pneu",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    0.87,
+    0.89
+   ],
+   "h": 0.9,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2564E",
+     "#FFD35C",
+     "#FFFFFF"
+    ],
+    [
+     "#3F8FE0",
+     "#FFFFFF",
+     "#FFC24D"
+    ],
+    [
+     "#FFC24D",
+     "#33304A",
+     "#FFFFFF"
+    ],
+    [
+     "#4DB98A",
+     "#FFF1D6",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "On s'y enfonce. Il a déjà cent mille kilomètres, il ne craint plus rien.",
+   "exclu": true,
+   "assise": [
+    [
+     0,
+     0.06,
+     0,
+     0.06
+    ]
+   ]
+  },
+  "lit_bolide": {
+   "nom": "Lit bolide",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    1.45,
+    2.31
+   ],
+   "h": 1.12,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2564E",
+     "#FFD35C",
+     "#FFFFFF"
+    ],
+    [
+     "#3F8FE0",
+     "#FFC24D",
+     "#D9ECFF"
+    ],
+    [
+     "#8F6FEA",
+     "#FFD0E2",
+     "#F0E6FF"
+    ],
+    [
+     "#33304A",
+     "#F2C24E",
+     "#E8E6F2"
+    ],
+    [
+     "#4DB98A",
+     "#FFF1D6",
+     "#DDF5E6"
+    ]
+   ],
+   "desc": "Zéro à cent en un seul ronflement.",
+   "exclu": true,
+   "action": "lit",
+   "lit": 0.56,
+   "lum": [
+    0,
+    0.42,
+    1.05,
+    0.7,
+    3.2,
+    "#ffe9b8"
+   ]
+  },
+  "volant_or": {
+   "nom": "Volant d'or",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    0.43,
+    0.35
+   ],
+   "h": 0.63,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#7A5AC8",
+     "#F2C14E",
+     "#F2564E"
+    ],
+    [
+     "#33304A",
+     "#F2C14E",
+     "#3F8FE0"
+    ],
+    [
+     "#F4EFE6",
+     "#F2C14E",
+     "#4DB98A"
+    ],
+    [
+     "#A8443C",
+     "#DDE4F0",
+     "#33304A"
+    ]
+   ],
+   "desc": "Il ne conduit rien, mais il indique toujours la bonne direction.",
+   "exclu": true,
+   "petit": true,
+   "rond": true,
+   "rayon": 0.17
+  },
+  "borne_essence": {
+   "nom": "Vieille pompe à essence",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    0.73,
+    0.42
+   ],
+   "h": 1.68,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2564E",
+     "#FFD35C",
+     "#FFFFFF"
+    ],
+    [
+     "#3F8FE0",
+     "#FFC24D",
+     "#FFFFFF"
+    ],
+    [
+     "#4DB98A",
+     "#FFE08A",
+     "#FFFFFF"
+    ],
+    [
+     "#8F6FEA",
+     "#FFD0E2",
+     "#FFFFFF"
+    ],
+    [
+     "#33304A",
+     "#F2C24E",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "À sec depuis longtemps. Elle sert encore de la limonade.",
+   "exclu": true,
+   "lum": [
+    0,
+    1.5,
+    0.1,
+    0.9,
+    4.2,
+    "#ffeec0"
+   ]
+  },
+  "enseigne_moto": {
+   "nom": "Néon du canyon",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    0.92,
+    0.13
+   ],
+   "h": 0.31,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#33304A",
+     "#FF9A3D",
+     "#6FE3F0"
+    ],
+    [
+     "#5B2E4A",
+     "#FF7FA8",
+     "#FFE08A"
+    ],
+    [
+     "#1F3F4A",
+     "#7FF0C8",
+     "#FFD35C"
+    ],
+    [
+     "#3F3560",
+     "#B99AFF",
+     "#FF9ACB"
+    ]
+   ],
+   "desc": "Il grésille un peu. C'est sa façon de ronronner.",
+   "exclu": true,
+   "lum": [
+    0,
+    0.0,
+    0.3,
+    0.9,
+    3.4,
+    "#ffc890"
+   ],
+   "neon": 0.85
+  },
+  "tabouret_piston": {
+   "nom": "Tabouret piston",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    0.44,
+    0.44
+   ],
+   "h": 0.51,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#F2564E",
+     "#DDE4F0",
+     "#FFFFFF"
+    ],
+    [
+     "#FF9A3D",
+     "#AEB8CC",
+     "#33304A"
+    ],
+    [
+     "#3FA9A3",
+     "#DDE4F0",
+     "#FFE08A"
+    ],
+    [
+     "#33304A",
+     "#F2C24E",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "Il monte et il descend, mais seulement quand personne ne regarde.",
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.21,
+   "assise": [
+    [
+     0,
+     0,
+     0,
+     0.105
+    ]
+   ]
+  },
+  "moto_or": {
+   "nom": "Moto d'or",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "circuit",
+   "taille": [
+    0.73,
+    0.48
+   ],
+   "h": 0.51,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "var": [
+    [
+     "#7A5AC8",
+     "#F2C14E",
+     "#F2564E"
+    ],
+    [
+     "#33304A",
+     "#F2C14E",
+     "#3F8FE0"
+    ],
+    [
+     "#F4EFE6",
+     "#F2C14E",
+     "#4DB98A"
+    ],
+    [
+     "#A8443C",
+     "#DDE4F0",
+     "#33304A"
+    ]
+   ],
+   "desc": "Elle a fait le tour du canyon. En rêve, et en première.",
+   "exclu": true,
+   "petit": true,
+   "rond": true,
+   "rayon": 0.22
   }
  },
  "rythme": 2
