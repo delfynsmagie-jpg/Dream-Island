@@ -16,6 +16,8 @@ func _init(s := "boutique") -> void:
 		tabs = [["acheter", "Acheter", "cintre"], ["vendre", "Revendre", "vendre"]]
 	elif s == "jardinerie":
 		tabs = [["acheter", "Graines et plants", "graine"], ["parcelles", "Parcelles", "champ"], ["animaux", "Animaux", "patte"], ["vendre", "Vendre", "vendre"]]
+	elif s == "cargo":
+		tabs = [["ressources", "Ressources", "coffre"], ["meubles", "Meubles", "meuble"], ["habits", "Vêtements", "cintre"], ["vivres", "À manger, à planter", "manger"]]
 	elif s in ["marche", "octave"]:
 		tabs = [["acheter", "Acheter", "boutique"]]
 
@@ -53,6 +55,8 @@ func entries(t: String) -> Array:
 		for s: Dictionary in Commerce.today(shop):
 			if shop == "jardinerie" and {"potager": "parcelles", "ferme": "animaux"}.get(Db.items[s.id].get("cat", ""), "acheter") != t:
 				continue
+			if shop == "cargo" and hold(s.id) != t:
+				continue
 			if s.has("niv"):
 				out.append({"id": s.id, "tex": Commerce.icon_of(s.id), "verrou": true, "cap": "Niv. %d" % int(s.niv)})
 				continue
@@ -74,6 +78,14 @@ func entries(t: String) -> Array:
 			var good: bool = Db.items[id].type in Commerce.SHOPS[shop].aime or Db.items[id].type == hot
 			out.append({"id": id, "tex": Db.icon(id), "n": Commerce.spare(id), "marque": "plus" if good else ""})
 	return out
+
+
+static func hold(id: String) -> String:
+	## Dans quel coin de la cale se range cet article.
+	if id.begins_with("tenue:"):
+		return "habits"
+	var type: String = Db.items[id].type
+	return "meubles" if type == "meuble" else ("vivres" if type in ["plat", "fruit", "legume", "produit", "graine", "pousse", "plant"] or id == "engrais" else "ressources")
 
 
 func _keeper() -> String:

@@ -16,12 +16,18 @@ func place() -> LieuSpecial:
 	return main.room as LieuSpecial if main.inside and main.room is LieuSpecial else null
 
 
+func rig_of(id: String) -> HabitantRig:
+	## Le personnage à qui l'on parle. Dehors (sur un quai…), le système dit lui-même où il se tient.
+	var where := place()
+	return where.hosts.get(id) as HabitantRig if where else null
+
+
 func ask(id: String, lines: Array, options := [], expr := "content") -> int:
 	## L'hôte dit ces phrases, l'une après l'autre ; les réponses viennent avec la dernière. Rend le numéro choisi, -1 s'il n'y en a pas.
 	var where := place()
-	if where == null or not where.hosts.has(id) or main.mode != Main.Mode.JEU and main.mode != Main.Mode.DIALOGUE:
+	var rig := rig_of(id)
+	if rig == null or main.mode != Main.Mode.JEU and main.mode != Main.Mode.DIALOGUE:
 		return -1
-	var rig: HabitantRig = where.hosts[id]
 	var f: Dictionary = Db.hotes[id]
 	main.mode = Main.Mode.DIALOGUE
 	main.player.locked = true
@@ -46,7 +52,7 @@ func ask(id: String, lines: Array, options := [], expr := "content") -> int:
 		_speaker = rig
 		Son.babble(f.voix, clampi(int(t.length() / 3.4), 3, 26))
 		pick = await main.box.advanced
-		if place() != where:
+		if place() != where or not is_instance_valid(rig):
 			break                        # le lieu s'est refermé pendant la conversation
 	if is_instance_valid(rig):
 		rig.set_talking(false)

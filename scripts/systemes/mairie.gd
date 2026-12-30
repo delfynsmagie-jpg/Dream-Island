@@ -213,7 +213,21 @@ func _panel() -> MairiePanel:
 			Jeu.state.calendrier["artifice"] = Clock.today()
 		else:
 			Jeu.refund(ARTIFICE))
+	p.works.connect(_at_sea)
 	return p
+
+
+func _at_sea(b: String) -> void:
+	## On sort de la mairie, et l'on choisit la côte : l'ouvrage est déjà en main.
+	if main.inside:
+		main._go_out()
+	for k in 80:
+		if main.mode == Main.Mode.JEU and not main._busy and not main.inside:
+			break
+		await main.get_tree().create_timer(0.1).timeout
+	if not main.inside and main.chantier.open("batiment"):
+		main.chantier.start_building(b)
+		main.chantier.ui.say("Glisse le long de la côte : il se range tout seul contre le rivage. Puis valide", 7.0)
 
 
 # --- feu d'artifice ------------------------------------------------------------------------------------------------

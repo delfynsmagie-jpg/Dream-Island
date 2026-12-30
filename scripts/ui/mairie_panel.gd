@@ -5,6 +5,7 @@ extends LivrePanel
 var share: Partage
 
 signal lit                           ## feu d'artifice commandé
+signal works(b: String)              ## un grand ouvrage à poser sur la mer
 
 const POINTS := {
 	"batiments": ["Bâtiments", "maison", 130.0, "Chaque lieu ouvert donne une raison de passer."],
@@ -59,6 +60,10 @@ func entries(t: String) -> Array:
 			var ok := Mairie.has(p)
 			out.append({"id": p, "tex": Style.icon(_ic(p)), "teinte": Style.MENTHE if ok else Style.LAVANDE, "marque": "valider" if ok else "", "cap": "" if ok else str(int(Mairie.PROJETS[p].prix))})
 		out.append({"id": "artifice", "tex": Style.icon("eclat"), "teinte": Style.CORAIL, "cap": str(Mairie.ARTIFICE)})
+		for b: String in ChantierUI.EN_MER:
+			if Db.points.has(b):
+				var up := _built(b)
+				out.append({"id": "mer:" + b, "tex": Db.icon("bat_" + b), "teinte": Style.MENTHE if up else Style.LAVANDE, "marque": "valider" if up else "", "verrou": not up and Jeu.level() < int(Db.batiments[b].niv) and not Jeu.loose(), "cap": "" if up else str(int(Db.batiments[b].prix))})
 	return out
 
 
@@ -74,6 +79,8 @@ func sheet(id: String) -> Dictionary:
 		var r := Progres.reputation()
 		var d: Array = POINTS[id]
 		return {"tex": Style.icon(d[1]), "teinte": Style.LAVANDE, "nom": d[0], "sous": "%d points sur %d" % [int(r.parts[id]), int(d[2])], "desc": d[3], "lignes": [[Style.icon("message"), "Conseil d'Aubin : %s" % r.conseil]]}
+	if id.begins_with("mer:"):
+		return _sea_sheet(id.substr(4))
 	if id == "artifice":
 		var on: bool = int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today()
 		return {"tex": Style.icon("eclat"), "teinte": Style.CORAIL, "nom": "Feu d'artifice ce soir", "desc": "De 21 h à 23 h, au-dessus de la mer. Apporte une couverture.", "lignes": [[Style.icon("songe"), "%d piécettes" % Mairie.ARTIFICE, int(Jeu.state.songes) >= Mairie.ARTIFICE, Color("#f7b531")]],
@@ -98,6 +105,30 @@ func sheet(id: String) -> Dictionary:
 			else:
 				Son.play("refus", -6.0)
 			refresh(), true, true]]}
+
+
+static func _built(b: String) -> bool:
+	return Jeu.monde.batiments.values().any(func(o: Dictionary) -> bool: return o.b == b)
+
+
+func _sea_sheet(b: String) -> Dictionary:
+	## L'aéroport et le quai des marchandises : on les bâtit une fois, à l'endroit de la côte que l'on veut.
+	var d: Dictionary = Db.batiments[b]
+	var up := _built(b)
+	var ready_ := Jeu.level() >= int(d.niv) or Jeu.loose()
+	var l := []
+	if up:
+		l.append([Style.icon("valider"), "Déjà bâti. Pour le changer de côte : Bâtir, puis touche-le", true, Style.MENTHE])
+	else:
+		l.append([Style.icon("etoile" if ready_ else "verrou"), "Niveau %d" % int(d.niv), ready_])
+		l.append([Style.icon("songe"), "%d piécettes" % int(d.prix), int(Jeu.state.songes) >= int(d.prix), Color("#f7b531")])
+		l.append_array(LivrePanel.need_lines(d.mat))
+		l.append([Style.icon("chrono"), "Travaux : %s" % Ouvrages.text(Ouvrages.seconds_for(d)), true])
+	var can: bool = Jeu.own() and ready_ and (Jeu.loose() or int(Jeu.state.songes) >= int(d.prix) and Jeu.has_all(d.mat))
+	return {"tex": Db.icon("bat_" + b), "teinte": Style.MENTHE if up else Style.LAVANDE, "nom": d.nom, "sous": "Sur la mer, contre le rivage", "desc": d.desc, "lignes": l,
+		"boutons": [] if up or not Jeu.own() else [["Choisir la place", Style.MENTHE, "marteau", func() -> void:
+			closed.connect(func() -> void: works.emit(b), CONNECT_ONE_SHOT)
+			close(), can, true]]}
 
 
 func _rename() -> void:

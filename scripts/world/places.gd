@@ -9,6 +9,8 @@ const STEPS := Vector2(-23.6, 26.5)  ## au pied de son escalier
 const JETTY := 0.62                  ## hauteur du premier ponton
 const HUT := Vector2(-5.5, 32.55)    ## maison du port, sur ses pilotis, collée au ponton et à la mer
 ## ce que les deux ports occupent : grand quai, escalier, maison du port
+## sur la mer : le grand paquebot, le ponton et son bateau, la barque des visiteurs
+const SEA_ROOM := [Rect2(-42.0, 28.0, 28.0, 22.0), Rect2(-16.0, 28.0, 26.0, 24.0)]
 const ROOM := [Rect2(-35.3, 29.1, 15.6, 9.4), Rect2(-27.0, 26.7, 6.8, 2.6), Rect2(-8.2, 29.4, 5.5, 6.3)]
 
 var world: IslandWorld

@@ -18,6 +18,8 @@ const SHOPS := {
 	"casserole": {"titre": "La Casserole d'Étoiles", "aime": ["legume", "poisson", "produit", "plat"], "phrase": "Il n'y a que des grandes portions."},
 	"octave": {"titre": "Chez Octave", "aime": [], "phrase": "Tout ce qui fait du bruit gentiment."},
 	"verriere": {"titre": "La Verrière", "aime": ["fleur", "plant", "graine", "pousse"], "phrase": "Des couleurs que l'on ne trouve pas dehors."},
+	# le bateau de marchandises (voir Cargo)
+	"cargo": {"titre": "La Bonne Affaire", "aime": [], "phrase": "Monté du bateau ce matin. Moitié prix, ou presque."},
 	# le Monde des Nuages
 	"etoffes": {"titre": "Les Étoffes du Ciel", "aime": [], "phrase": "Tissé là-haut, cousu à la main, et cher : il n'y en a pas deux dans le ciel."},
 }
@@ -186,6 +188,35 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 			var sky: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("nuee")).map(func(w: Dictionary) -> String: return w.id)
 			for id: String in deck("etoffes", sky, 8, day, seed_):
 				out.append({"id": "tenue:" + id, "prix": int(Db.wardrobe_item(id).prix), "n": 1})
+		"cargo":
+			# en gros, et à moitié prix. Les quantités sont pour toute la matinée : le bateau ne revient que demain.
+			var half := func(id: String, n: int, k := 0.5) -> void:
+				var full: int = Db.price(id)
+				out.append({"id": id, "prix": maxi(1, int(full * k)), "n": n, "promo": full})
+			for m: Array in [["bois", 40], ["caillou", 40], ["fibre", 40], ["argile", 25], ["minerai", 15], ["or", 2]]:
+				half.call(m[0], m[1])
+			var rare := [["cristal", 3], ["quartz", 4], ["amethyste", 3], ["poussiere_etoile", 2], ["plume_macareux", 4], ["coquillage_nacre", 3], ["bois_flotte", 12], ["engrais", 15]]
+			for k in 4:
+				var m: Array = _pull(r, rare)
+				half.call(m[0], m[1])
+			var wares := Db.items.keys().filter(func(id: String) -> bool:
+				var it: Dictionary = Db.items[id]
+				return it.type == "meuble" and int(it.niv) <= level + 6 and it.cat not in ["saison", "potager", "ferme"] and common(it))
+			for id: String in deck("cargo", wares, 9, day, seed_):
+				half.call(id, 3, 0.6)
+			var clothes: Array = Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and int(w.prix) > 0 and not w.has("ville") and not w.has("nuee") and not w.has("saison") and w.id not in [Plongee.SUIT, Motifs.TEE])
+			for id: String in deck("cargo_habits", clothes.map(func(w: Dictionary) -> String: return w.id), 5, day, seed_):
+				var full := int(Db.wardrobe_item(id).prix)
+				out.append({"id": "tenue:" + id, "prix": int(full * 0.6), "n": 1, "promo": full})
+			var grains := Potager.seeds_open(level)
+			for k in 4:
+				if not grains.is_empty():
+					half.call("graine_" + String(_pull(r, grains)), 20)
+			for id: String in deck("cargo_vivres", Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "plat" and common(Db.items[x])), 4, day, seed_):
+				var full := maxi(30, int(Db.items[id].valeur * 1.6))
+				out.append({"id": id, "prix": int(full * 0.5), "n": 6, "promo": full})
+			for id: String in deck("cargo_arbres", Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "pousse"), 3, day, seed_):
+				half.call(id, 4)
 		"casserole":
 			var menu := Db.items.keys().filter(func(id: String) -> bool: return Db.items[id].type == "plat" and common(Db.items[id]))
 			for id: String in deck("casserole", menu, 10, day, seed_):
@@ -269,6 +300,13 @@ static func offer(id: String, shop: String) -> int:
 
 static func bought(shop: String) -> Dictionary:
 	## Quantités déjà achetées dans cette boutique. La vitrine change chaque vrai jour ; les rayons, eux, se remplissent à chaque tour.
+	if shop == "cargo":
+		# la cale ne se remplit pas toutes les demi-heures : une matinée, une cargaison
+		var c: Dictionary = Jeu.state.get_or_add("cargo", {})
+		if int(c.get("jour", -1)) != Clock.civil():
+			c["jour"] = Clock.civil()
+			c["pris"] = {}
+		return c.pris
 	var b: Dictionary = Jeu.state.boutique
 	if int(b.get("jour", -1)) != Clock.tour:
 		b.clear()
@@ -306,7 +344,7 @@ static func buy(shop: String, id: String, n := 1) -> String:
 		if s.has("niv"):
 			return "Ce sera au niveau %d" % int(s.niv)
 		if int(s.reste) < n:
-			return "Il n'y en a plus. On en remet dans %s" % Clock.after()
+			return "Il n'y en a plus. On en remet dans %s" % Clock.after() if shop != "cargo" else "Il n'y en a plus ce matin. Demain, la cale sera pleine"
 		if not Jeu.spend(int(s.prix) * n):
 			return "Il te manque %d piécettes" % (int(s.prix) * n - int(Jeu.state.songes))
 		var got := bought(shop)

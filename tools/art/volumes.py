@@ -44,7 +44,7 @@ def ensemble(*l):
 def main():
     pts = json.load(open(os.path.join(ROOT, "data/batiments_points.json"))); out = {}; glb = lambda n: meshes(os.path.join(ROOT, "assets/models/%s.glb" % n))
     for b in pts:
-        if b in ("tente", "chantier", "grande_roue", "fontaine_etoile"): continue
+        if b in ("tente", "chantier", "grande_roue", "fontaine_etoile") or "eau" in pts[b]: continue      # un quai est plat : rien a eviter
         m = glb("maison" if b == "maison" else "bat_" + b); out[b] = slices(*(ensemble(m["grotte"], m["grotte_roche"]) if b == "grotte" else m[b]))
         if pts[b].get("ouvert"): out[b] = [[0] * K if y * PAS < 2.1 else l for y, l in enumerate(out[b])]      # ouvert a tous les vents : seul son toit compte
     # la maison du joueur, a chaque agrandissement ; et le paquebot a quai
@@ -52,7 +52,7 @@ def main():
     for n in range(2, 20):
         if "plus%d" % n not in plus: break
         m = ensemble(m, plus["plus%d" % n]); out["maison_%d" % n] = slices(*m)
-    out["paquebot"] = slices(*glb("ville_decor")["paquebot"])
+    out["paquebot"] = slices(*glb("ville_decor")["paquebot"]); out["cargo"] = slices(*glb("ouvrages")["cargo"])
     for b, l in out.items(): print("%-16s %2d tranches, rayon %.2f au sol, %.2f au plus large" % (b, len(l), max(l[2]) / 100, max(map(max, l)) / 100))
     json.dump(out, open(os.path.join(ROOT, "data/volumes.json"), "w"), separators=(",", ":"))
 

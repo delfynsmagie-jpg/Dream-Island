@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "quai_cargo": "cargo", "aeroport": "avion", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot"}
 const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -59,6 +59,7 @@ var wood: Bucheron
 var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var board: Affiche                   ## le panneau des événements
 var stalls: Marchands                ## la journée des marchands, et le marché
+var cargo: Cargo                     ## le bateau de marchandises, chaque matin à son quai
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
@@ -304,10 +305,11 @@ func _build_systems() -> void:
 	midnight = Minuit.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
+	cargo = Cargo.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2347,6 +2349,8 @@ func _open_map(mark := []) -> void:
 	p.places = [["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"]]
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
+		if o.b == Cargo.QUAI:
+			continue                     # il dit lui-même si son bateau est là
 		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else ("Ma maison" if not Jeu.guest() else "Maison %s" % Style.de(share.host_name)), Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
 	p.player_pos = player.pos2() if not inside else batiments.threshold(room.lieu.get_slice(":", 0))
 	p.player_dir = player.dir
@@ -2356,7 +2360,7 @@ func _open_map(mark := []) -> void:
 	for x: Array in [["Événements", Affiche.spot_of("panneau_fetes"), "calendrier"], ["Piste de rollers", Affiche.spot_of("portail_rollers"), "roller"]]:
 		if x[1] != Vector2.INF:
 			p.places.append(x)
-	p.places.append_array(welcome.on_map())
+	p.places.append_array(welcome.on_map() + cargo.on_map())
 	if midnight.shining():
 		p.places.append(midnight.mark())
 	p.mark = mark

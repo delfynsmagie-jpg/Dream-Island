@@ -125,6 +125,8 @@ static func door_of(o: Dictionary) -> Vector2:
 		return Places.STEPS              # son quai descend sur la plage par un escalier : le chemin arrive au pied
 	if o.b == "port" and Batiments.at_sea(Vector2(o.x, o.z)):
 		return Vector2(-9.0, 26.6)       # au début du ponton, qui passe devant sa porte
+	if o.has("g"):
+		return Vector2(o.g[0], o.g[1])   # un ouvrage sur la mer : au pied de sa passerelle
 	var s := Batiments.threshold_of(o.b)
 	return Batiments.local2(Vector2(o.x, o.z), deg_to_rad(float(o.r)), s.x, s.y)
 

@@ -4,6 +4,7 @@ extends Control
 
 ## dehors, deux métiers : poser des objets et modeler l'île. Les maisons se demandent à la mairie, qui ouvre « bati »
 const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"]]
+const EN_MER := ["aeroport", "quai_cargo"]      ## les grands ouvrages : ils se posent sur la mer, contre le rivage
 const LIBRE := ["bati", "Bâtir", "maison"]      ## troisième métier, sur une île créative
 const OUT := {
 	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"], ["ferme", "Animaux", "patte"]],
@@ -254,8 +255,8 @@ func _fill() -> void:
 		"batiment":
 			if Jeu.creative():
 				# tout le village est au choix : chaque bâtiment se pose une fois
-				for b: String in ["maison"] + Quetes.ORDRE + Residents.ids().map(func(w: String) -> String: return Db.habitants[w].lieu):
-					if Db.points.has(b) and not Quetes.built(b):
+				for b: String in ["maison"] + Quetes.ORDRE + Residents.ids().map(func(w: String) -> String: return Db.habitants[w].lieu) + EN_MER:
+					if Db.points.has(b) and not Quetes.built(b) and chantier.main.batiments.find(b) == "":
 						var c := _card(Db.icon("bat_" + b), func() -> void:
 							chantier.start_building(b)
 							say(Db.batiments[b].nom, 3.0), b, Vector2(124, 108))
@@ -273,6 +274,15 @@ func _fill() -> void:
 				var b: String = Db.habitants[w].lieu
 				var c := _card(Db.icon("bat_" + b), func() -> void: chantier.start_building(b), b, Vector2(124, 108))
 				_price_tag(c, Plans.cost(b), b)
+			# et les grands ouvrages sur la mer
+			for b: String in EN_MER:
+				if Db.points.has(b) and chantier.main.batiments.find(b) == "":
+					var c := _card(Db.icon("bat_" + b), func() -> void:
+						chantier.start_building(b)
+						say("%s : glisse le long de la côte, il se range tout seul" % Db.batiments[b].nom, 5.0), b, Vector2(124, 108))
+					c.set_meta("nom", Db.batiments[b].nom)
+					_price_tag(c, Plans.cost(b), b)
+					_lock(c, int(Db.batiments[b].niv))
 			if _cards.get_child_count() == 0:
 				empty = "Aucune maison à bâtir pour l'instant. Touche une maison pour la déplacer."
 		"papier", "sol":
@@ -501,7 +511,7 @@ func _refresh() -> void:
 	_no.visible = on
 	_keep.visible = on and g.has("id") and (g.genre != "batiment" or Jeu.creative())
 	_color.visible = on and chantier.has_colors()
-	_turn.visible = on and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur") and not (g.genre == "forme" and g.item in ["butte", "etang", "rampe", "plaine", "origine"])
+	_turn.visible = on and not (g.genre == "batiment" and Batiments.on_water(g.item)) and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur") and not (g.genre == "forme" and g.item in ["butte", "etang", "rampe", "plaine", "origine"])
 	_ok.color = Style.MENTHE if trying or (on and g.ok) else Color("#c9c3d8")
 	_ok.queue_redraw()
 	_undo.enabled = chantier.can_undo()

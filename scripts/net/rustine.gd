@@ -208,6 +208,9 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 			var b := {"b": String(v.b), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "j": Protocole.num(v.get("j"), 0, 999999)}
 			if v.has("v"):
 				b["v"] = Protocole.num(v.v, 0, 63)
+			var g := Protocole.list(v.get("g"), 2)
+			if g.size() == 2:
+				b["g"] = [Protocole.real(g[0], -80, 80), Protocole.real(g[1], -80, 80)]      # pied de la passerelle d'un ouvrage en mer
 			return _works(v, b)
 		"ponts":
 			if not v is Dictionary or not v.get("s") is String or not Terrain.PONTS.has(v.s):

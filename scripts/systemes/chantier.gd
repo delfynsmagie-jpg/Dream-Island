@@ -374,6 +374,15 @@ func start_building(b: String) -> void:
 	drop_ghost()
 	tool = ""
 	main.cam.dist = maxf(main.cam.dist, 18.5)      # un peu de recul pour voir où va le bâtiment
+	if Batiments.on_water(b):
+		main.cam.dist = maxf(main.cam.dist, 26.0)
+		var o := main.batiments.suggest_sea(b, Vector2(focus.global_position.x, focus.global_position.z))
+		var at := Vector2(o.get("x", focus.global_position.x), o.get("z", focus.global_position.z))
+		ghost = {"genre": "batiment", "item": b, "x": at.x, "z": at.y, "r": o.get("r", 0.0), "v": 0, "h": 0.0, "ok": false, "why": ""}
+		_dress()
+		_place()
+		_glide_to(at)
+		return
 	var r := snappedf(rad_to_deg(main.cam.yaw), 22.5)
 	# le fantôme se présente d'emblée sur une place libre, la plus proche possible
 	var from := Vector2(focus.global_position.x, focus.global_position.z)
@@ -591,6 +600,8 @@ func _move_to(p: Vector2, h := 0.0) -> void:
 	ghost.z = snappedf(p.y, g)
 	if ghost.genre == "forme" and ghost.item == "rampe":
 		_lean(p)
+	if ghost.genre == "batiment" and Batiments.on_water(ghost.item):
+		ghost.merge(main.batiments.berth(ghost.item, p, ghost.get("id", "")), true)      # il se range tout seul contre le rivage
 	if ghost.genre == "meuble":
 		var it: Dictionary = Db.items[ghost.item]
 		if it.lieu == "mur" and main.inside:
@@ -758,7 +769,7 @@ func _afford(c: Dictionary) -> bool:
 
 
 func turn(sens := 1) -> void:
-	if ghost.is_empty() or (ghost.genre == "meuble" and Db.items[ghost.item].lieu == "mur"):
+	if ghost.is_empty() or (ghost.genre == "meuble" and Db.items[ghost.item].lieu == "mur") or ghost.genre == "batiment" and Batiments.on_water(ghost.item):
 		return
 	var step: float = {"batiment": 22.5, "pont": 15.0}.get(ghost.genre, 45.0)
 	ghost.r = fposmod(ghost.r + step * sens, 360.0)
@@ -858,6 +869,9 @@ func confirm() -> bool:
 		rec["x"] = snappedf(ghost.x, 0.01)
 		rec["z"] = snappedf(ghost.z, 0.01)
 		rec["r"] = snappedf(ghost.r, 0.1)
+		if ghost.genre == "batiment" and Batiments.on_water(ghost.item):
+			var way := main.batiments.gangway(ghost.item, Vector2(rec.x, rec.z), deg_to_rad(rec.r))
+			rec["g"] = [snappedf(way.bout.x, 0.1), snappedf(way.bout.y, 0.1)]      # le pied de sa passerelle : la rue y va
 	# paiement
 	if fresh:
 		if ghost.genre in ["batiment", "pont"]:
@@ -1208,7 +1222,7 @@ func tap(screen: Vector2) -> void:
 static func movable(b: String) -> bool:
 	## Sa maison et celles des villageois se déplacent. Les boutiques et les lieux publics restent où le village les a mis,
 	## sauf sur une île créative, où c'est le joueur qui les a posés.
-	return b != "grand_port" and (Jeu.creative() or b == "maison" or Db.batiments[b].get("voisin", false))
+	return b != "grand_port" and (Jeu.creative() or b == "maison" or Db.batiments[b].get("voisin", false) or Batiments.on_water(b))
 
 
 func _shop_under(screen: Vector2) -> bool:

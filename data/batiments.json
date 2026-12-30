@@ -279,5 +279,25 @@
    0,
    24
   ]
+ },
+ "quai_cargo": {
+  "nom": "Quai des marchandises",
+  "article": "le",
+  "chapeau": "suroît",
+  "tenancier": "",
+  "niv": 25,
+  "prix": 15000,
+  "mat": {
+   "bois": 60,
+   "minerai": 24,
+   "fibre": 30,
+   "cristal": 2
+  },
+  "temps": 1500,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Un vrai quai, sa grue et sa cabane. Chaque matin, de 8 h à 10 h, un gros bateau de marchandises vient s'y ranger et vend tout moins cher."
  }
 }

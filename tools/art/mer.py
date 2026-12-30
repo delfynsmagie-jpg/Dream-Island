@@ -1,4 +1,4 @@
-"""La mer autour de l'ile : cinq ilots, et tout ce que l'on y croise avec le petit bateau.
+"""La mer autour de l'ile : six ilots, et tout ce que l'on y croise avec le petit bateau.
 
 python3 tools/art/mer.py            tout refaire
 python3 tools/art/mer.py relief     les ilots dans le relief de l'ile (data/ile_*.bin, ile_sol.glb, ile_sols.png, ile_eau.png)
@@ -27,6 +27,7 @@ ILOTS = {
     "tortue": dict(x=61.0, z=-58.0, r=7.4, haut=2.25, g=7, nom="L'Îlot qui respire", mot="Le sol est tiède. On jurerait qu'il vient de soupirer."),
     "epave": dict(x=-61.0, z=-57.0, r=7.6, haut=0.98, g=19, nom="La Crique de l'Épave", mot="Un bateau s'est posé là un jour. Il n'est jamais reparti."),
     "macareux": dict(x=3.0, z=-68.0, r=7.0, haut=1.95, g=5, nom="Le Rocher aux Macareux", mot="Ils sont cinq. Ils font semblant de ne pas t'avoir vu."),
+    "enigmes": dict(x=6.0, z=68.0, r=8.2, haut=1.10, g=13, nom="L'Îlot aux Énigmes", mot="Une seule maison, et une fumée en forme de point d'interrogation."),
 }
 
 
@@ -49,12 +50,12 @@ def ajoute(g):
         e = rivage(c, X, Z); ici = e > -7.0
         assert H0[e > -9.0].max() < -2.0, "l'ilot %s touche l'ile" % k
         base = np.interp(e, [-7.0, -3.6, -1.5, 0.0, 1.5, 3.0], [-3.4, -2.2, -0.80, 0.0, 0.32, 0.66]); top = c["haut"]
-        if k in ("palmiers", "epave"): h = base + (top - 0.66) * ss(2.6, 5.4, e) + 0.05 * I.vnoise(c["g"], 5, 2) * ss(2, 4, e)
+        if k in ("palmiers", "epave", "enigmes"): h = base + (top - 0.66) * ss(2.6, 5.4, e) + 0.05 * I.vnoise(c["g"], 5, 2) * ss(2, 4, e)
         elif k == "tortue": h = np.where(e > 0, np.maximum(base * (e < 3), 0) * (1 - ss(0.0, 2.6, e)) + ss(0.0, 2.6, e) * dome(c, e), base)
         else: h = base + (top - 0.66) * ss(1.5, 5.2, e) + 0.10 * I.vnoise(c["g"], 4, 2) * ss(2.4, 4.4, e)
         H = np.where(ici, np.maximum(H, h), H); d = np.where(ici, np.maximum(d, np.where(e > -7.0, e, -99)), d); pris |= ici
         if k == "tortue": s = 1.15 - e
-        else: s = {"palmiers": 4.1, "epave": 5.0}.get(k, 2.3) - e + 0.5 * I.vnoise(c["g"] + 40, 3, 2)
+        else: s = {"palmiers": 4.1, "epave": 5.0, "enigmes": 2.6}.get(k, 2.3) - e + 0.5 * I.vnoise(c["g"] + 40, 3, 2)
         sand = np.where(ici, s, sand); pd = np.where(ici, 9.0, pd)
         # une bande de roche au pied du phare et chez les macareux
         ro = -3.0 + 0 * e

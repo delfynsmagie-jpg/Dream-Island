@@ -71,8 +71,15 @@ static func material(b: String, v: int) -> ShaderMaterial:
 	return Modeles.objet({"teinte_a": c[0], "teinte_b": c[1], "teinte_c": c[2], "lueur": Color("#ffcf7a")})
 
 
+static func on_water(b: String) -> bool:
+	## Un ouvrage qui se pose sur la mer : l'aéroport, le quai des marchandises.
+	return Db.points.get(b, {}).has("eau")
+
+
 func level_y(b: String, c: Vector2, yaw: float) -> float:
 	## Hauteur du plancher : celle du sol devant la porte, pour qu'on entre de plain-pied.
+	if on_water(b):
+		return float(Db.points[b].eau)
 	if b == "maison":
 		return world.data.height(c.x, c.y)
 	if b == "grand_port" and not world.data.town():
@@ -124,6 +131,16 @@ func put(id: String) -> void:
 	var pts: Dictionary = Db.points[b]
 	var r := {"node": root, "b": b, "at": root.position, "yaw": yaw, "shapes": [], "acts": [], "floors": [], "lights": [], "work": work}
 	nodes[id] = r
+	if on_water(b):
+		_gangway(r, b, c, yaw)
+	if work and on_water(b):
+		# des pieux, les premières planches, et un ponton-grue
+		var site := _mesh(root, "ouvrages", "chantier_mer", world.objet_mat)
+		site.position.z = hf.y - 2.0
+		var way := gangway(b, c, yaw)
+		var foot: Vector2 = way.get("bout", c)
+		r.acts.append(inter.add(Interactable.make("chantier", world.ground_pos(foot.x, foot.y) + Vector3(0, 0.5, 0), 2.7, "Voir le chantier", "marteau", {"id": id}, 1)))
+		return
 	if work:
 		r["mat"] = Modeles.tinted_building("chantier", 0)
 		_mesh(root, "bat_chantier", "chantier", r.mat)
@@ -473,6 +490,11 @@ func reserved(ignore := "") -> Array:
 		if id != ignore:
 			var o: Dictionary = Jeu.monde.batiments[id]
 			var s := threshold_of(o.b)
+			if on_water(o.b):
+				var way := gangway(o.b, Vector2(o.x, o.z), deg_to_rad(o.r))
+				if not way.is_empty():
+					out.append([way.bout, 1.5])      # le pied de la passerelle
+				continue
 			out.append([local2(Vector2(o.x, o.z), deg_to_rad(o.r), s.x, s.y), DOOR_FREE])
 	return out
 
@@ -486,7 +508,7 @@ static func at(p: Vector2, margin := 0.55) -> Dictionary:
 	## La fiche du bâtiment qui occupe cet endroit, vide s'il n'y en a pas.
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
-		if absf(p.x - float(o.x)) > 9.0 or absf(p.y - float(o.z)) > 9.0:
+		if absf(p.x - float(o.x)) > 13.0 or absf(p.y - float(o.z)) > 13.0:
 			continue
 		var hf := half_of(o.b) + Vector2(margin, margin)
 		var l := (p - Vector2(o.x, o.z)).rotated(deg_to_rad(o.r))
@@ -499,6 +521,8 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 	## Peut-on construire ici ? « » si oui, sinon la raison en clair.
 	var c := Vector2(x, z)
 	var yaw := deg_to_rad(r)
+	if on_water(b):
+		return _check_sea(b, c, yaw, ignore)
 	var hf := half_of(b)
 	var lo := INF
 	var hi := -INF
@@ -552,6 +576,9 @@ func suggest(b: String, around: Vector2, r: float) -> Vector2:
 	## Place libre la plus proche pour ce bâtiment ; l'endroit demandé s'il n'y en a pas.
 	## On essaie les positions de la grille du chantier : le fantôme s'y aimante, un quart de mètre peut tout changer.
 	var grid := Vector2.ONE * Chantier.GRID_OUT
+	if on_water(b):
+		var o := suggest_sea(b, around)
+		return Vector2(o.x, o.z) if not o.is_empty() else around.snapped(grid)
 	for ring in 16:
 		var n := 1 if ring == 0 else 6 + ring * 2
 		for k in n:
@@ -559,6 +586,166 @@ func suggest(b: String, around: Vector2, r: float) -> Vector2:
 			if check(b, c.x, c.y, r) == "":
 				return c
 	return around.snapped(grid)
+
+
+# --- sur la mer ---------------------------------------------------------------------------------------
+
+func _sea(q: Vector2) -> bool:
+	## De l'eau de mer, et pas une rivière.
+	return world.data.level(q.x, q.y) <= IslandData.SEC and world.data.height(q.x, q.y) < -0.08
+
+
+func coast(p: Vector2, reach := 30.0) -> Array:
+	## Le rivage le plus proche de ce point : [endroit, direction du large]. Vide s'il est trop loin.
+	var best := reach
+	var s := Vector2.INF
+	var was := _sea(p)
+	for k in 48:
+		var d := Vector2.from_angle(k * TAU / 48.0)
+		var t := 1.0
+		while t < best:
+			if _sea(p + d * t) != was:
+				if _sea(p + d * (t - 0.5)) != was:
+					t -= 0.5
+				if t < best:
+					best = t
+					s = p + d * (t if was else t - 0.5)
+				break
+			t += 1.0
+	if s == Vector2.INF:
+		return []
+	var n := Vector2.ZERO
+	for k in 24:
+		var d := Vector2.from_angle(k * TAU / 24.0)
+		for m: float in [2.5, 5.0, 8.0]:
+			n += d * (1.0 if _sea(s + d * m) else -1.0)
+	return [s, n.normalized()] if n.length() > 0.5 else []
+
+
+func gangway(b: String, c: Vector2, yaw: float) -> Dictionary:
+	## La passerelle qui part du bord de l'ouvrage, côté île, jusqu'au premier sol où poser le pied : {l, y, bout}.
+	var px := float(Db.points[b].get("passerelle", 0.0))
+	var edge := half_of(b).y
+	var t := 0.0
+	while t < 14.0:
+		var q := local2(c, yaw, px, edge + t)
+		if world.data.is_ground(q.x, q.y) and world.data.height(q.x, q.y) > 0.30:
+			q = local2(c, yaw, px, edge + t + 0.6)
+			return {"l": t + 0.6, "y": world.data.height(q.x, q.y) + 0.03, "bout": local2(c, yaw, px, edge + t + 1.3)}
+		t += 0.25
+	return {}
+
+
+func _gangway(r: Dictionary, b: String, c: Vector2, yaw: float) -> void:
+	var way := gangway(b, c, yaw)
+	if way.is_empty():
+		return
+	var y0 := float(Db.points[b].eau)
+	var y1: float = way.y
+	var l: float = way.l
+	var px := float(Db.points[b].get("passerelle", 0.0))
+	var edge := half_of(b).y
+	var n := maxi(1, roundi(l))
+	for k in n:
+		var t := (k + 0.5) / n
+		var mi := _mesh(r.node, "ouvrages", "passerelle", world.objet_mat)
+		mi.position = Vector3(px, lerpf(y0, y1, t) - y0, edge + l * t)
+		mi.rotation.x = atan2(y0 - y1, l)
+		mi.scale = Vector3(1, 1, l / n / cos(mi.rotation.x))
+		if k % 2 == 0 and k < n - 1:
+			_mesh(r.node, "ouvrages", "pilots", world.objet_mat).position = Vector3(px, lerpf(y0, y1, float(k + 1) / n) - y0, edge + l * (k + 1) / n)
+	var m := local2(c, yaw, px, edge + l * 0.5)
+	r.floors.append(walk.add_floor(m.x, m.y, 0.78, l * 0.5 + 0.05, yaw, func(_x: float, z: float) -> float: return lerpf(y0, y1, clampf(z / l + 0.5, 0.0, 1.0))))
+
+
+func _check_sea(b: String, c: Vector2, yaw: float, ignore := "") -> String:
+	## Peut-on poser cet ouvrage ici ? « » si oui, sinon la raison en clair.
+	var own: Dictionary = nodes.get(ignore, {})
+	var zones := [[Vector2.ZERO, half_of(b) + Vector2(0.4, 0.4)]]
+	var d: Array = Db.points[b].get("degage", [])
+	if d.size() == 4:
+		zones.append([Vector2(d[0], d[1]), Vector2(d[2], d[3])])      # la place du bateau, ou l'air devant la piste
+	for z: Array in zones:
+		var n := ceili(z[1].x * 2.0 / 1.7)
+		var m := ceili(z[1].y * 2.0 / 1.7)
+		for i in n + 1:
+			for j in m + 1:
+				var q := local2(c, yaw, z[0].x + z[1].x * (2.0 * i / n - 1.0), z[0].y + z[1].y * (2.0 * j / m - 1.0))
+				if absf(q.x) > 78.5 or absf(q.y) > 78.5:
+					return "C'est trop loin de l'île"
+				if not _sea(q):
+					return "Il faut de l'eau tout autour : cherche une côte plus droite"
+				if Places.SEA_ROOM.any(func(s: Rect2) -> bool: return s.has_point(q)):
+					return "Les bateaux du port ont besoin de cette place"
+				for f in walk.floors:
+					if f not in own.get("floors", []) and q.distance_to(f.c) < f.r:
+						var l: Vector2 = (q - f.c).rotated(f.rot)
+						if absf(l.x) <= f.hw + 0.3 and absf(l.y) <= f.hd + 0.3:
+							return "Un autre quai occupe déjà la place"
+		var o := local2(c, yaw, z[0].x, z[0].y)
+		for k: Array in Large.plan().bouees:
+			var l := (Vector2(k[0], k[1]) - o).rotated(yaw)
+			if absf(l.x) < z[1].x + 2.5 and absf(l.y) < z[1].y + 2.5:
+				return "Une bouée à musique flotte ici"
+		var ign := {}
+		for k in own.get("shapes", []):
+			ign[k] = true
+		if walk.hit(o, z[1], yaw, ign) != WalkMap.NONE:
+			return "Quelque chose gêne ici"
+	var way := gangway(b, c, yaw)
+	if way.is_empty() or float(way.l) > 12.5:
+		return "La plage est trop loin pour la passerelle"
+	if float(way.y) > float(Db.points[b].eau) + 0.55:
+		return "Le rivage est trop haut ici : cherche une plage"
+	if Large.islet_at(way.bout, 3.0) != "":
+		return "Il doit toucher ton île, pas un îlot"
+	var ign2 := {}
+	for k in own.get("shapes", []):
+		ign2[k] = true
+	if walk.hit(way.bout, Vector2(0.85, 0.75), yaw, ign2) != WalkMap.NONE:
+		return "Quelque chose gêne au pied de la passerelle"
+	if not walk.connected(threshold("maison"), way.bout):
+		return "On ne pourrait pas y aller à pied"
+	return ""
+
+
+func berth(b: String, p: Vector2, ignore := "") -> Dictionary:
+	## Où poser cet ouvrage quand le doigt montre cet endroit : tout contre le rivage, tourné vers l'île. {x, z, r}
+	var s := coast(p)
+	if s.is_empty():
+		return {}
+	var n: Vector2 = s[1]
+	var yaw := atan2(-n.x, -n.y)
+	var px := float(Db.points[b].get("passerelle", 0.0))
+	var first := {}
+	var l := 2.0
+	while l <= 10.0:
+		var c: Vector2 = (s[0] as Vector2) + n * (half_of(b).y + l) - Vector2(cos(yaw), -sin(yaw)) * px
+		var o := {"x": snappedf(c.x, 0.05), "z": snappedf(c.y, 0.05), "r": snappedf(fposmod(rad_to_deg(yaw), 360.0), 0.1)}
+		if first.is_empty():
+			first = o
+		if _check_sea(b, Vector2(o.x, o.z), deg_to_rad(o.r), ignore) == "":
+			return o
+		l += 1.0
+	return first
+
+
+func suggest_sea(b: String, around: Vector2) -> Dictionary:
+	## La bonne place la plus proche, tout le long de la côte.
+	var spots := []
+	for k in 60:
+		var d := Vector2.from_angle(k * TAU / 60.0) * Vector2(1.55, 1.0)
+		var t := 58.0
+		while t > 4.0 and _sea(d * t):
+			t -= 1.0
+		if t > 4.0:
+			spots.append(d * t)
+	spots.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_to(around) < q.distance_to(around))
+	for p: Vector2 in spots:
+		var o := berth(b, p)
+		if not o.is_empty() and _check_sea(b, Vector2(o.x, o.z), deg_to_rad(o.r)) == "":
+			return o
+	return {}
 
 
 # --- animation ----------------------------------------------------------------------------------------

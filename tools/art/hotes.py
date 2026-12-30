@@ -31,6 +31,19 @@ HOTES = {
                       tenue=dict(haut=T("#FFF4E4", "#E58A3C", "#3A2F5E"), gilet=T("#3A2F5E", "#E58A3C", "#FFC46B", p="rayures", pc="#54448C", scale=9), noeud=T("#E58A3C", "#FFC46B", "#3A2F5E"), chapeau=T("#3A2F5E", "#E58A3C", "#FFC46B"))),
     "ressort": dict(base="clapotine", nom="Ressort", metier="entraîne tout ce qui saute", couleur="#F08A3C", dos="#FFC25C", sombre="#E58A3C", teintes={"#FBF3C9": "#FFF6DE", "#4F9A5E": "#E58A3C", "#6AAE5C": "#F2A046"}, ciel=["#FFF3C4", "#FFD166", "#F08A3C", "#4FA8E0"], visage=dict(iris="#4FA8E0", sourcil="#D9762E", cil="#5a3418", bouche="#8a4a2f"), echelle=1.04, voix=(1.42, 0.36),
                     tenue=dict(haut=T("#4FA8E0", "#FFFFFF", "#F0705E", p="rayures", pc="#FFFFFF", scale=6), tutu=T("#F0705E", "#FFFFFF", "#FFD166"), chapeau=T("#F0705E", "#FFFFFF", "#FFD166"))),
+    # sur la mer, sur l'ilot aux enigmes, a l'aeroport et a la boutique
+    "bourlingue": dict(base="colvert", nom="Capitaine Bourlingue", metier="commande La Bonne Affaire", couleur="#2F7F86", dos="#F3F5FA", sombre="#F2963C", teintes={"#2A7058": "#DCE6F2"}, ciel=["#FFE0A0", "#F2A65C", "#2F9AA8", "#24507A"], visage=dict(iris="#2F7F86", sourcil="#8FA3BE", cil="#22304f"), echelle=1.12, voix=(0.66, 0.26),
+                       tenue=dict(manteau=T("#24507A", "#FFD35C", "#FFFFFF"), noeud=T("#E8566A", "#FFFFFF", "#FFD35C"), chapeau=T("#24507A", "#FFFFFF", "#FFD35C"))),
+    "rebus": dict(base="pepin", nom="Maître Rébus", metier="garde l'Îlot aux Énigmes", couleur="#8F6BD8", dos="#A78BD6", sombre="#5E4A96", teintes={"#FFC83D": "#EADFFB"}, ciel=["#FFD98A", "#F08AB0", "#8F6BD8", "#3A2F6E"], visage=dict(iris="#F2A03C", sourcil="#5E4A96", cil="#241b45", joue="#f0a0c0"), echelle=1.10, voix=(0.88, 0.32),
+                  tenue=dict(foulard=T("#F2C94C", "#5E4A96", "#FFFFFF", p="etoiles", pc="#5E4A96", scale=6), chapeau=T("#3A2F5E", "#F2C94C", "#FFFFFF"))),
+    "altair": dict(base="sirius", nom="Commandant Altaïr", metier="pilote, et instructeur de l'aéroport", couleur="#C0713C", dos="#E9D2AC", sombre="#A5714A", teintes={"#383F5E": "#A5714A", "#EEF1F8": "#FFF8EA"}, ciel=["#FFE2A8", "#F6A85C", "#5FB6D6", "#3E6FB0"], visage=dict(iris="#3E8FD0", sourcil="#8A5A38", cil="#4a2f20"), echelle=1.06, voix=(0.80, 0.22),
+                   tenue=dict(haut=T("#A8653E", "#F3E2C0", "#FFD35C"), bas=T("#5B4B3E", "#3E342C", "#FFD35C"), foulard=T("#FFF8EA", "#FFF8EA", "#E8566A"))),
+    "boulonne": dict(base="samare", nom="Boulonne", metier="répare tout ce qui vole", couleur="#3FA38E", dos="#7CC7B6", sombre="#3E8577", teintes={"#FFEBD2": "#F2FFFA"}, ciel=["#D6FFF0", "#7CD8C0", "#F2A046", "#C8553D"], visage=dict(iris="#F08A3C", sourcil="#3E8577", cil="#1f4a42"), echelle=1.00, voix=(1.22, 0.34),
+                     tenue=dict(haut=T("#F08A3C", "#FFFFFF", "#FFD35C"), bas=T("#F08A3C", "#C86A28", "#FFD35C"), chaussures=T("#4A4766", "#FFFFFF", "#FFD35C"), chapeau=T("#F08A3C", "#FFFFFF", "#4A4766"))),
+    "nuagine": dict(base="brume", nom="Nuagine", metier="parle aux avions, dans la tour", couleur="#5B9BE0", dos="#FBE3EC", sombre="#E8B4C8", teintes={"#E0D4E4": "#F3BFD2"}, ciel=["#FFF3C4", "#FFC4D6", "#8CC4F4", "#6E7FE0"], visage=dict(iris="#5B6FE0", sourcil="#D98FA8", cil="#5a3448"), echelle=1.02, voix=(1.30, 0.26),
+                    tenue=dict(haut=T("#5B9BE0", "#FFFFFF", "#FFD35C"), tablier=T("#FFFFFF", "#5B9BE0", "#FFD35C"), chapeau=T("#5B9BE0", "#FFFFFF", "#FFD35C"))),
+    "opaline": dict(base="truffe", nom="Opaline", metier="tient la Galerie des Merveilles", couleur="#C77BD0", dos="#F6D3EC", sombre="#C98CC0", teintes={"#F0A8A6": "#E8A6D4"}, ciel=["#FFF0C8", "#F7B6DA", "#B58CF0", "#5F6FE8"], visage=dict(iris="#8F5BE0", sourcil="#B070B0", cil="#4a2550", bouche="#a0506e"), echelle=1.04, voix=(1.16, 0.28),
+                    tenue=dict(haut=T("#4A3A86", "#FFE9A8", "#F7B6DA"), bas=T("#F7B6DA", "#4A3A86", "#FFE9A8"), chapeau=T("#4A3A86", "#F7B6DA", "#FFE9A8"))),
 }
 
 
