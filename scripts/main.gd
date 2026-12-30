@@ -1100,9 +1100,8 @@ var _names_t := 0.0
 
 
 func _keep_names() -> void:
-	## Dans une autre langue, les noms choisis par les joueurs restent les leurs.
-	if Langue.current == null:
-		return
+	## Dans une autre langue, les noms choisis par les joueurs restent les leurs. On les note aussi en français : la langue peut changer
+	## d'un instant à l'autre, et tout se traduit d'un coup.
 	var l: Array = [Jeu.state.get("name", ""), Jeu.home.get("nom", ""), Jeu.monde.get("nom", ""), share.host_name]
 	for p: Dictionary in Compagnons.all():
 		l.append(p.n)

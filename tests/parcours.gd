@@ -5196,6 +5196,7 @@ func e_langues() -> void:
 		var h := main.hud
 		var l := h._act_label
 		await check("%s : le nom de l'action tient a l'ecran (« %s »)" % [c, Langue.t(h._act_text.text)], not l.visible or l.size.x < l.get_combined_minimum_size().x + 1.0 and l.position.x + l.size.x < h.size.x)
+		await check("%s : le compagnon garde son nom" % c, h._act_text.text.contains("Biscuit") and l.visible and h._act_text.atr(h._act_text.text).contains("Biscuit"))
 		var tight := h._more.filter(func(b: Bouton) -> bool: return b.size.x < b._fit().x - 15.0 or b.position.x + b.size.x > h.size.x)
 		await check("%s : les autres actions aussi (%s)" % [c, ", ".join(h._more.map(func(b: Bouton) -> String: return Langue.t(b.text)))], tight.is_empty())
 		await shot("langue_" + c)
