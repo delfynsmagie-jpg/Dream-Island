@@ -3211,14 +3211,14 @@ func t_village() -> void:
 	var w := Monde.nouveau(7)
 	for b: String in Village.PLACES:
 		check("%s : deja construit" % b, w.batiments.has(b) and not Batiments.building(w.batiments[b]))
-		check("%s : son enseigne" % b, (Enseigne.word(b) != "") != (b in ["grotte", "pension"]))      # un casque de mineur suffit, et la pension ne vend rien
+		check("%s : son enseigne" % b, (Enseigne.word(b) != "") != (b == "grotte"))      # un casque de mineur suffit
 		if not w.batiments.has(b):
 			continue
 		var o: Dictionary = w.batiments[b]
 		check("%s : rien dessous" % b, Village.in_the_way(w, b, Vector2(o.x, o.z), o.r).is_empty())
 	for id: String in Db.batiments:
 		var bare: bool = Db.batiments[id].get("ville", false) and Db.batiments[id].tenancier == "" and id not in ["grand_port", "arene", "manoir", "parcours"]      # immeubles, tour, fontaine : personne n'y vend rien
-		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id in ["maison", "grotte", "pension"] or bare or Db.batiments[id].get("voisin", false)))
+		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id in ["maison", "grotte"] or bare or Db.batiments[id].get("voisin", false)))
 	for a: String in w.batiments:
 		for b: String in w.batiments:
 			if a < b:

@@ -2,7 +2,8 @@ extends Node
 ## Meuble « l'île terminée » : le village et ses rues (data/village.json), cinq maisons de villageois, un grand potager et du
 ## décor partout, en respectant les vraies règles de pose. Résultat : data/vitrine.json. À relancer après batir_village.
 ## godot --headless --path . res://tools/dev/batir_vitrine.tscn
-## Avec « -- ferme », « -- grotte » ou « -- dessins », garde l'île telle qu'elle est et n'ajoute que cela (déjà là : ce n'est pas posé deux fois).
+## Avec « -- ferme », « -- grotte », « -- dessins » ou « -- suite », garde l'île telle qu'elle est et n'ajoute que cela (déjà là : ce n'est
+## pas posé deux fois). À chaque version : tout nouveau bâtiment et tout nouvel objet d'extérieur entrent dans « suite » (essai t_vitrine_complete).
 
 const PLAN := [
 	["chez_caramel", 53.6, -1.2, 0.0, 0], ["chez_truffe", 60.4, -0.8, 0.0, 0], ["chez_praline", -44.0, 0.4, 0.0, 0], ["chez_sirius", -37.4, 2.6, 0.0, 0], ["chez_colvert", -51.6, 4.6, 45.0, 0],
@@ -43,6 +44,14 @@ func _ready() -> void:
 		_farm()
 		_write()
 		return
+	if "suite" in OS.get_cmdline_user_args():
+		Jeu.state.world = Db.read_json("res://data/vitrine.json")
+		Jeu._whole_numbers(Jeu.state.world)
+		_mount()
+		wm.build_grid()
+		_works()
+		_write()
+		return
 	if "dessins" in OS.get_cmdline_user_args():
 		Jeu.state.world = Db.read_json("res://data/vitrine.json")
 		Jeu._whole_numbers(Jeu.state.world)
@@ -72,6 +81,7 @@ func _ready() -> void:
 	_farm()
 	_cave()
 	_flags()
+	_works()
 	var w: Dictionary = Jeu.state.world
 	print("VITRINE batiments=%d poses=%d fleurs=%d arbres=%d chemins=%d champs=%d" % [w.batiments.size(), w.poses.size(), w.fleurs.size(), w.arbres.size(), w.chemins.size(), w.champs.size()])
 	wm.build_grid()
@@ -378,3 +388,84 @@ func _house() -> void:
 	for k: String in Plans.PIECES:
 		if not Jeu.monde.maison.pieces.has(k):
 			Plans.open_piece(k)
+
+
+# --- la suite, de la 0.13 à aujourd'hui ----------------------------------------------------------------------------------------------------------------
+
+func _works() -> void:
+	## La Maison des marchands et la Galerie, l'aéroport et le quai des marchandises sur l'eau, puis un coin pour les objets de chaque nouveauté.
+	var w: Dictionary = Jeu.monde
+	Jeu.state.eclats = Jeu.threshold(30)
+	for q: Array in [["pension", -27.5, 21.25, 0.0, 0], ["galerie", 17.2, -3.4, 0.0, 0]]:
+		if not w.batiments.has(q[0]):
+			_build(q)
+	wm.build_grid()
+	for q: Array in [["quai_cargo", Vector2(-60.0, 24.0)], ["aeroport", Vector2(52.0, 32.0)]]:
+		_float_out(q[0], q[1])
+	wm.build_grid()
+	_roads()
+	wm.build_grid()
+	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == "arche_arc"):
+		print("SUITE déjà là")
+		return
+	# autour de la Galerie : ses meubles qui brillent et qui bougent
+	_around("galerie", [["jardiniere_cygne", -2.0, 3.7, 0], ["jardiniere_cygne", 2.0, 3.7, 0], ["fontaine_etoiles", 6.0, 3.6, 0], ["arbre_lanternes", -5.8, 3.6, 0], ["canape_coquille", 5.4, 0.6, 300], ["table_rosace", 6.6, -1.4, 0],
+		["chaise_papillon", 6.6, -2.6, 0], ["chaise_papillon", 7.8, -1.4, 270], ["lampe_meduse", 4.6, -1.8, 0], ["piano_aurore", -6.2, -0.8, 60], ["automate_lune", -4.9, 1.6, 20], ["bocal_galaxie", -4.4, -2.6, 0],
+		["plante_cristal", 4.2, 2.4, 0], ["oeuf_dragon", -7.2, 1.8, 20], ["boule_ile", -4.0, 4.9, 0]])
+	# près de la gare : un salon de nuages, la baleine et l'arbre de lumière devenu grand
+	_around("gare", [["arche_arc", 0.0, 7.0, 0], ["lanterne_nuage", -2.6, 6.2, 0], ["lanterne_nuage", 2.6, 6.2, 0], ["fontaine_lumiere", -7.0, 6.0, 0], ["balancelle_nuage", 7.0, 5.4, 330], ["canape_nuage", -8.2, 1.6, 70], ["table_arc", -6.8, 1.8, 0],
+		["fauteuil_nuee", -6.8, -0.2, 0], ["globe_nuages", -5.0, 3.6, 0], ["trone_soleil", -10.4, 4.0, 60], ["pouf_nuage", 5.6, 2.2, 0], ["pouf_nuage", 6.9, 1.4, 0, 1], ["lampe_soleil", 5.2, 0.4, 0], ["mobile_etoiles", 7.8, -1.0, 0],
+		["statue_baleine", 10.4, 3.4, 330], ["arbre_lumiere", 11.4, -1.8, 0]])
+	_around("grotte", [["arche_cristal", 0.0, 6.4, 0], ["bassin_lune", -9.6, 4.6, 0], ["fauteuil_cristal", 6.9, 5.4, 330]])
+	# les coupes et les trophées, devant le musée et le magasin de véhicules
+	_around("musee", [["trophee_musee", 0.0, 5.7, 0], ["trophee_poisson_3", -1.8, 5.5, 0], ["trophee_insecte_3", 1.8, 5.5, 0], ["trophee_fossile_3", 5.2, 3.2, 0]])
+	_around("garage", [["coupe_rollers_1", 5.0, 2.5, 0], ["coupe_rollers_3", 5.9, 2.9, 0], ["coupe_rollers_2", 6.8, 2.5, 0], ["comete_5", -5.9, 2.8, 0]])
+	# la scène du groupe, à côté du kiosque
+	_around("kiosque", [["micro_scene", -7.0, 6.6, 0], ["guitare_etoile", -8.3, 6.2, 20], ["basse_lune", -5.7, 6.2, 340], ["ampli_etoile", -9.4, 5.2, 30], ["ampli_etoile", -4.6, 5.2, 330]])
+	_around("cafe", [["four_pierre", 5.8, 1.4, 320]])
+	_around("loisirs", [["trampoline", -7.0, 6.4, 0], ["bascule", 6.6, 5.6, 30]])
+	_put("statue_or", 3.8, 2.6, 0.0, 0, 5.0)
+	# le coin de la mer, sur la plage, à côté de la cabane des visiteurs
+	for q: Array in [["rose_vents", 17.4, 32.8, 0.0, 0], ["girouette_macareux", 14.6, 33.6, 0.0, 0], ["carillon_verre", 20.2, 33.0, 20.0, 0], ["tabouret_tortue", 16.2, 34.9, 200.0, 0], ["tabouret_tortue", 18.6, 34.9, 160.0, 1],
+			["pouf_macareux", 17.4, 35.9, 180.0, 0], ["lampe_verre", 14.8, 35.4, 0.0, 0], ["cloche_bord", 21.2, 34.8, 340.0, 0], ["maquette_bateau", 22.4, 33.2, 0.0, 0], ["veilleuse_phare", 13.4, 34.8, 0.0, 0],
+			["table_tropical", 25.6, 32.2, 0.0, 0], ["chaise_tropical", 24.5, 32.2, 90.0, 0], ["chaise_tropical", 26.7, 32.2, 270.0, 0], ["lampe_tropical", 25.6, 30.8, 0.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 4.0)
+	# la prairie de l'est : le coin des champions, et celui du Baron
+	for q: Array in [["sac_frappe", 51.0, 9.6, 0.0, 0], ["gong_salon", 53.2, 9.0, 0.0, 0], ["ceinture_champion", 49.4, 10.4, 0.0, 0], ["gants_or", 52.2, 11.0, 0.0, 0],
+			["trone_baron", 67.0, 12.0, 270.0, 0], ["armure_peluche", 66.4, 10.2, 270.0, 0], ["armure_peluche", 66.4, 13.8, 270.0, 0], ["chandelier_ombre", 65.0, 9.8, 0.0, 0], ["chandelier_ombre", 65.0, 14.2, 0.0, 0],
+			["coffre_manoir", 64.6, 12.0, 270.0, 0], ["portrait_baron", 66.6, 15.6, 250.0, 0], ["fontaine_coeurs", 62.6, 7.0, 0.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 5.0)
+	# des parcelles de toutes les tailles dans la prairie de l'ouest, derrière une clôture fleurie
+	for q: Array in [["parcelle_1", -52.0, 21.0, 0.0, 0], ["parcelle_2", -49.4, 21.0, 0.0, 0], ["parcelle_rang", -46.4, 21.0, 0.0, 0], ["parcelle_3", -42.6, 21.4, 0.0, 0], ["parcelle_4", -37.8, 22.4, 0.0, 0], ["table_jardinier", -53.8, 22.6, 90.0, 0]]:
+		_put(q[0], q[1], q[2], q[3], q[4], 5.0)
+	for k in 7:
+		_try_put("cloture_fleurie", -53.4 + k * float(Db.items["cloture_fleurie"].taille[0]), 18.8, 0.0, 0, 0.5)
+	for q: Array in [["muret", 55.8, -5.0], ["cloture_blanche", -47.0, -3.4], ["cloture_bambou", -36.6, -1.6], ["cloture_fer", 24.0, 18.4], ["cloture_corde", 31.6, 22.8]]:
+		for k in 4:
+			_try_put(q[0], float(q[1]) + k * float(Db.items[q[0]].taille[0]), q[2], 0.0, 0, 0.5)
+	_put("rocher_moussu", -56.6, 1.0, 20.0, 0, 5.0)
+	# au pied des deux passerelles
+	for q: Array in [["aeroport", [["maquette_avion", -2.4, 1.6, 20], ["helice_bonheur", 2.4, 1.8, 0], ["globe_ciel", 3.8, 0.8, 0], ["banc", -3.8, 2.6, 180], ["lampadaire", 1.6, 3.4, 0]]],
+			["quai_cargo", [["caisse", -2.2, 1.2, 12], ["caisse", -3.2, 1.8, 40], ["tonneau", 2.2, 1.2, 0], ["tonneau", 3.0, 1.9, 0], ["casiers", 3.6, 0.4, 20], ["lampadaire", -1.6, 3.2, 0]]]]:
+		var o: Dictionary = w.batiments.get(q[0], {})
+		if o.has("g"):
+			for i: Array in q[1]:
+				var at := Batiments.local2(Vector2(o.g[0], o.g[1]), deg_to_rad(o.r), i[1], i[2])
+				_put(i[0], at.x, at.y, fposmod(float(o.r) + float(i[3]), 360.0), 0, 4.0)
+	print("SUITE batiments=%d poses=%d objets=%d" % [w.batiments.size(), w.poses.size(), w.poses.values().reduce(func(a: Dictionary, o: Dictionary) -> Dictionary: return a.merged({o.i: 1}), {}).size()])
+
+
+func _float_out(b: String, around: Vector2) -> void:
+	## Un ouvrage sur l'eau, à la bonne place la plus proche de cet endroit, comme la mairie la propose.
+	var w: Dictionary = Jeu.monde
+	if w.batiments.has(b):
+		return
+	var o := ba.suggest_sea(b, around)
+	if o.is_empty():
+		print("ECHEC ", b)
+		return
+	var foot: Vector2 = ba.gangway(b, Vector2(o.x, o.z), deg_to_rad(o.r)).bout
+	w.batiments[b] = {"b": b, "x": o.x, "z": o.z, "r": o.r, "v": 0, "j": 0, "g": [snappedf(foot.x, 0.1), snappedf(foot.y, 0.1)]}
+	ba.put(b)
+	_reserve()
+	print("%s posé en %s, au pied : %s" % [b, Vector2(o.x, o.z), foot])

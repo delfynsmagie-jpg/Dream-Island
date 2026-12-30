@@ -1,4 +1,4 @@
-"""La Pension des Chapeaux : fiche du batiment et plan de la salle commune. Se relance sans rien doubler.
+"""La Maison des marchands (« pension » dans les fichiers) : fiche du batiment et plan de la salle commune. Se relance sans rien doubler.
   python3 tools/contenu/pension.py"""
 import json, os
 
@@ -7,7 +7,7 @@ lire = lambda n: json.load(open(os.path.join(D, n), encoding="utf-8"))
 def ecrire(n, d): open(os.path.join(D, n), "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1))
 
 B, I = lire("batiments.json"), lire("interieurs.json")
-B["pension"] = dict(nom="Pension des Chapeaux", article="la", chapeau="trois chapeaux empilés", tenancier="", niv=1, prix=0, mat={},
+B["pension"] = dict(nom="Maison des marchands", article="la", chapeau="trois chapeaux empilés", tenancier="", niv=1, prix=0, mat={},
                     desc="Les marchands y rentrent le soir. Chacun a sa chambre, sa boîte aux lettres, et son crochet pour le chapeau.", heures=[0, 24])
 I["pension"] = {
     "taille": "XL", "papier": 4, "sol": 1, "rideaux": "#e8566a", "teintes": ["#c8794a", "#c79a6b", "#ffe3a0"], "fenetres": [[150, 1], [210, 1]], "props": [],

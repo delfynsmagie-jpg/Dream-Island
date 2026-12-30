@@ -270,7 +270,7 @@ func _windows() -> Dictionary:
 		"hangar": func() -> Panneau: return AvionPanel.new(main.flight),
 		"cargo": func() -> Panneau: return BoutiquePanel.new("cargo"), "etoffes": func() -> Panneau: return BoutiquePanel.new("etoffes"), "marche_grisou": func() -> Panneau: return BoutiquePanel.new("boutique"),
 		"symbole": func() -> Panneau: return SymbolePanel.new(5), "graines": func() -> Panneau: return GrainesPanel.new(4), "repas": func() -> Panneau: return RepasPanel.new(),
-		"reveil": func() -> Panneau: return ReveilPanel.new(main), "chapeaux": func() -> Panneau: return ChapeauxPanel.new(), "melodie": func() -> Panneau: return MelodiePanel.new(),
+		"registre": func() -> Panneau: return RegistrePanel.new(main), "chapeaux": func() -> Panneau: return ChapeauxPanel.new(), "melodie": func() -> Panneau: return MelodiePanel.new(),
 		"pluie": func() -> Panneau: return PluiePanel.new(), "paires": func() -> Panneau: return PairesPanel.new(), "confiance": func() -> Panneau: return ConfiancePanel.new("aurore"),
 		"offrande": func() -> Panneau: return OffrandePanel.new(main.clouds), "page": func() -> Panneau: return PagesPanel.new(String(Db.livres.keys()[0])),
 		"pancarte": func() -> Panneau: return LecturePanel.new("Pancarte", Db.dialogues.panneau), "licences": func() -> Panneau: return TextePanel.new("Licences", ReglagesPanel.licences()),

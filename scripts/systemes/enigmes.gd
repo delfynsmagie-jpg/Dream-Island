@@ -33,7 +33,7 @@ const QUESTIONS := [
 	["Combien de mois ont vingt-huit jours ?", "Tous les douze", "Un seul", "Deux"],
 	["Qu'est-ce qui pèse le plus lourd : un kilo de plumes, ou un kilo de cailloux ?", "C'est pareil", "Les cailloux", "Les plumes"],
 	["Qu'est-ce qu'une baleine n'est pas ?", "Un poisson", "Un animal", "Un très bon nageur"],
-	["Elle porte trois chapeaux, et elle ne dit jamais bonjour.", "La pension", "La mairie", "La girafe"],
+	["Elle porte trois chapeaux, et elle ne dit jamais bonjour.", "La maison des marchands", "La mairie", "La girafe"],
 	["Quand je suis debout, ils sont couchés. Quand je suis couché, ils sont debout.", "Mes pieds", "Mes cheveux", "Mes parents"],
 	["Qui voyage autour du monde en restant dans son coin ?", "Un timbre", "Un pirate", "Un nuage"],
 	["Quel est le jour du marché ?", "Le samedi", "Le lundi", "Le jeudi"],

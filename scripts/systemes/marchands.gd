@@ -1,6 +1,6 @@
 class_name Marchands
 extends Systeme
-## La journée des marchands de l'île. La nuit, ils dorment à la Pension des Chapeaux ; le matin, chacun marche jusqu'à sa porte et
+## La journée des marchands de l'île. La nuit, ils dorment à la Maison des marchands ; le matin, chacun marche jusqu'à sa porte et
 ## ouvre ; à la fermeture, il tourne la clé et rentre. Le mercredi, le samedi et le dimanche, de 8 h à midi, c'est le marché : les
 ## boutiques sortent un étal devant leur porte, et l'on achète dehors. Seulement sur l'île : en ville, chacun a sa vie.
 
@@ -37,6 +37,13 @@ static func market(hour := -1.0, n := -1) -> bool:
 static func hours(b: String) -> Array:
 	var h: Array = Db.batiments[b].get("heures", [0, 24])
 	return [float(h[0]), float(h[1])]
+
+
+static func opens(b: String) -> int:
+	## L'heure à laquelle on y vend de nouveau : un jour de marché, c'est parfois plus tôt que d'habitude.
+	var h := hours(b)
+	var day := Clock.civil() + (1 if Clock.hour >= h[0] else 0)
+	return int(minf(h[0], DE)) if b in BOUTIQUES and market_day(day) else int(h[0])
 
 
 static func phase(b: String, hour: float, market_: bool) -> String:
@@ -397,9 +404,8 @@ func _shout() -> void:
 
 
 func act(i: Interactable) -> bool:
-	if i.kind == "cloche_nuit":
-		Son.play("sonnette", -4.0)
-		main._open_panel(ReveilPanel.new(main))
+	if i.kind == "registre_marchands":
+		main._open_panel(RegistrePanel.new(main))
 		return true
 	if i.kind != "etal_marche":
 		return false
@@ -445,7 +451,7 @@ func room_ready(r: Interieur) -> void:
 
 
 func _front_desk(r: Interieur) -> void:
-	## L'accueil, le registre, les clés, et la cloche de laiton.
+	## L'accueil, le registre et les clés. Le registre dit où est chacun, et quand il rouvre.
 	var a: Array = r.plan.accueil
 	var yaw := deg_to_rad(float(a[2]))
 	var at := Interieur.ORIGIN + Vector3(a[0], 0, a[1])
@@ -456,18 +462,9 @@ func _front_desk(r: Interieur) -> void:
 	mi.rotation.y = yaw
 	r.add_child(mi)
 	r.walk.add_box(at.x, at.z, 0.66, 0.30, yaw)
-	var i := Interactable.make("cloche_nuit", at + Vector3(sin(yaw), 0, cos(yaw)) * 0.3 + Vector3(0, 0.95, 0), 1.35, "Sonner la cloche", "cloche", {}, 3)
+	var i := Interactable.make("registre_marchands", at + Vector3(sin(yaw), 0, cos(yaw)) * 0.3 + Vector3(0, 0.95, 0), 1.35, "Lire le registre", "livre", {}, 3)
 	i.stand = Vector2(at.x, at.z) + Vector2(sin(yaw), cos(yaw)) * 0.85
 	r.inter.add(i)
-
-
-func wake(who: String) -> void:
-	## Il descend, encore un peu endormi, et vend de la main à la main.
-	Son.play("porte", -6.0)
-	var v: Voisin = main.folk.all[who]
-	var b: String = Db.habitants[who].lieu
-	var words := ["Des pas dans l'escalier. %s descend, un chapeau de travers.", "Une porte grince au premier. « J'arrive, j'arrive… » C'est %s, en pantoufles.", "Le parquet craque. %s apparaît, son carnet de commandes sous le bras."]
-	main._narrate([words[randi() % words.size()] % Db.habitants[who].nom], func(_k: int) -> void: main._open_panel(BoutiquePanel.new(b)))
 
 
 static func _awake(v: Voisin) -> bool:

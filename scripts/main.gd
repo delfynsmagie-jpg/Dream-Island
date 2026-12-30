@@ -384,7 +384,7 @@ func load_island() -> void:
 			outside.reserved = batiments.reserved()
 			if Jeu.state.started and Jeu.flag("rencontre_aubin"):
 				if "pension" in opened:
-					Courrier.deliver("aubin", "Une pension pour les marchands", Courrier.fill("{nom},\n\nDepuis le temps qu'ils dormaient derrière leur comptoir ! Les marchands ont enfin une vraie maison : la Pension des Chapeaux, à l'ouest du village.\n\nLe soir, chacun ferme sa boutique et rentre. Le matin, il revient ouvrir. Et le mercredi, le samedi et le dimanche, de 8 heures à midi, c'est le marché : ils vendent dehors, devant leur porte.\n\nPasse les voir un soir, dans la salle commune. Il y a un piano.\n\nAubin"), "", 0)
+					Courrier.deliver("aubin", "Une maison pour les marchands", Courrier.fill("{nom},\n\nDepuis le temps qu'ils dormaient derrière leur comptoir ! Les marchands ont enfin un vrai toit : la Maison des marchands, à l'ouest du village.\n\nLe soir, chacun ferme sa boutique et rentre. Le matin, il revient ouvrir. Et le mercredi, le samedi et le dimanche, de 8 heures à midi, c'est le marché : ils vendent dehors, devant leur porte.\n\nPasse les voir un soir, dans la salle commune. Il y a un piano.\n\nAubin"), "", 0)
 				if "galerie" in opened:
 					Courrier.deliver("aubin", "Une boutique avec une couronne", Courrier.fill("{nom},\n\nUne boutique s'est posée cette nuit, juste après le pont. Elle a une couronne sur le toit. Ne me demande pas comment.\n\nC'est la Galerie des Merveilles. Opaline, qui la tient, garde des tenues qui brillent, des compagnons que personne n'a jamais vus et un piano qui fait des aurores.\n\nRegarder et essayer, c'est gratuit. Pour emporter, il faut de vrais euros : ça se demande à un adulte. Rien là-dedans ne te rendra plus fort, seulement plus joli.\n\nAubin"), "", 0)
 	if not Jeu.away() and not Jeu.creative():
@@ -2074,26 +2074,24 @@ func _knock(lieu: String) -> void:
 			_narrate(["%s range encore ses cartons. Repasse dans un petit moment." % Db.habitants[who].nom])
 			return
 		if not Batiments.open_now(b) and not Jeu.state.get("vitrine", false):
+			# fermé, c'est fermé : on ne réveille aucun marchand. La mairie n'est pas un magasin : Aubin dort sur place, et il a une sonnette
+			if who == "aubin" and Habitants.stays_in(who):
+				_ring(lieu, who, int(h[0]))
+				return
+			Son.play("refus", -8.0)
 			if stalls.at_stall(who):
-				Son.play("refus", -8.0)
 				_narrate(["C'est encore fermé. Mais %s est là, dehors, à son étal : c'est jour de marché !" % Db.habitants[who].nom])
 			elif stalls.closed(b):
-				Son.play("refus", -8.0)
-				var again: float = minf(float(h[0]), Marchands.DE) if Marchands.market_day(Clock.civil() + (1 if Clock.hour >= float(h[0]) else 0)) and b in Marchands.BOUTIQUES else float(h[0])
-				var home_ := "%s : c'est fermé. %s est rentrée à la Pension des Chapeaux." if Db.habitants[who].get("genre", "m") == "f" else "%s : c'est fermé. %s est rentré à la Pension des Chapeaux."
-				_narrate([home_ % [Db.batiments[b].nom, Db.habitants[who].nom], "On rouvre à %d h." % int(again)])
-			elif who == "" or not Habitants.stays_in(who):
-				Son.play("refus", -8.0)
-				_narrate(["%s : tout est éteint. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])
+				var home_ := "%s : c'est fermé. %s est rentrée à la Maison des marchands." if Db.habitants[who].get("genre", "m") == "f" else "%s : c'est fermé. %s est rentré à la Maison des marchands."
+				_narrate([home_ % [Db.batiments[b].nom, Db.habitants[who].nom], "On rouvre à %d h." % Marchands.opens(b)])
 			else:
-				_ring(lieu, who, int(h[0]))
+				_narrate(["%s : tout est éteint. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])
 			return
 	_go_in(lieu)
 
 
 func _ring(lieu: String, who: String, opens: int) -> void:
-	## Un magasin fermé n'est jamais vide : son marchand y habite. On sonne, une lumière s'allume, et il ouvre. À l'heure réelle, on ne
-	## fait attendre personne jusqu'au lendemain matin.
+	## La mairie, la nuit : Aubin y habite. On sonne, une lumière s'allume, et il ouvre.
 	_ask("C'est fermé jusqu'à %d h. Mais %s habite ici, et il y a une sonnette." % [opens, Db.habitants[who].nom], [{"t": "Sonner"}, {"t": "Le laisser dormir"}], func(k: int) -> void:
 		if k != 0:
 			return

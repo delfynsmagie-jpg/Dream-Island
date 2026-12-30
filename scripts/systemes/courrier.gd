@@ -60,7 +60,23 @@ static func sender(from: String) -> String:
 	return {"songes": "Les gens des rêves", "ile": "Le bureau des fêtes"}.get(from, from)
 
 
+const REDIT := [                     ## ce qui a changé de nom depuis : les lettres déjà reçues le disent aussi
+	["Une pension pour les marchands", "Une maison pour les marchands"],
+	["Les marchands ont enfin une vraie maison : la Pension des Chapeaux,", "Les marchands ont enfin un vrai toit : la Maison des marchands,"],
+	["Le soir, si c'est fermé, il y a une cloche à la Pension des Chapeaux. Sonne. Doucement.", "Le soir, quand c'est fermé, c'est fermé : on rentre dormir à la Maison des marchands. Repasse le lendemain, on aura les idées claires."],
+]
+
+
+static func reword() -> void:
+	for l: Dictionary in Jeu.state.courrier:
+		if String(l.texte).contains("Pension des Chapeaux"):
+			for r: Array in REDIT:
+				l.titre = String(l.titre).replace(r[0], r[1])
+				l.texte = String(l.texte).replace(r[0], r[1])
+
+
 func load_world() -> void:
+	reword()
 	if not Jeu.flag("lettre_bienvenue") and Jeu.state.started:
 		Jeu.set_flag("lettre_bienvenue")
 		deliver("songes", "Bienvenue", Db.dialogues.lettre)

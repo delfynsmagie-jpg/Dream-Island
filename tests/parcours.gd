@@ -1507,7 +1507,7 @@ func e_enseignes() -> void:
 	for id: String in main.batiments.nodes:
 		var b: String = main.batiments.nodes[id].b
 		var has: bool = main.batiments.nodes[id].has("enseigne")
-		if has == (b in ["maison", "grotte", "pension"] or Db.batiments[b].get("voisin", false)):
+		if has == (b in ["maison", "grotte"] or Db.batiments[b].get("voisin", false)):
 			none.append(b)
 	await check("une enseigne par magasin, aucune sur les maisons %s" % [none], none.is_empty())
 	for v: Array in [["boutique", 11.0], ["garage", 15.0], ["mairie", 21.5]]:
@@ -1982,28 +1982,25 @@ func e_marchands() -> void:
 	await shot("boutique_fermee")
 	await talk_through()
 	await wait(playing, 6.0)
-	# --- la salle commune, et la cloche
+	# --- la salle commune, et le registre
 	main._knock("pension")
-	await check("la pension reste ouverte", await wait(func(): return main.inside and playing(), 20.0))
+	await check("la maison des marchands reste ouverte", await wait(func(): return main.inside and playing(), 20.0))
 	await pause(0.8)
 	await shot("pension_soir")
 	await check("les marchands s'y retrouvent (%d)" % main.folk.guests.size(), main.folk.guests.size() >= 4)
-	var bell: Interactable = null
+	var book: Interactable = null
 	for i: Interactable in main.room.inter.all():
-		if i.kind == "cloche_nuit":
-			bell = i
-	if await check("une cloche a l'accueil", bell != null):
-		main.player.teleport(bell.stand, (Vector2(bell.pos.x, bell.pos.z) - bell.stand).normalized())
-		await wait(func(): return main.current == bell, 3.0)
-		await check("a portee de main", main.current == bell)
+		if i.kind == "registre_marchands":
+			book = i
+	if await check("un registre a l'accueil", book != null):
+		main.player.teleport(book.stand, (Vector2(book.pos.x, book.pos.z) - book.stand).normalized())
+		await wait(func(): return main.current == book, 3.0)
+		await check("a portee de main", main.current == book)
 		await act()
-		await check("la liste des marchands", await wait(func(): return main.panel is ReveilPanel, 4.0))
+		await check("la liste des marchands", await wait(func(): return main.panel is RegistrePanel, 4.0))
 		await pause(0.5)
-		await shot("pension_cloche")
-		await press_text("Sonner")
-		await wait(func(): return main.box.is_open(), 5.0)
-		await talk_through()
-		await check("reveille, il vend quand meme", await wait(func(): return main.panel is BoutiquePanel, 6.0))
+		await shot("pension_registre")
+		await check("on n'y reveille personne", button(func(b): return b.text.begins_with("Sonner")) == null)
 		await shut()
 	await leave_shop()
 	# --- mercredi, huit heures : le marché
@@ -2053,7 +2050,7 @@ func e_marchands() -> void:
 
 
 func e_sonnette() -> void:
-	## La mairie a gardé sa sonnette : Aubin dort sur place. Les marchands, eux, sont à la pension.
+	## La nuit, une boutique fermée est fermée : personne ne se réveille, et l'on reste dehors.
 	await wait(playing, 6.0)
 	for w: String in Habitants.order():
 		Jeu.set_flag("rencontre_" + w)
@@ -4283,6 +4280,8 @@ func e_courrier() -> void:
 	await wait(playing, 6.0)
 	_aside()
 	Courrier.deliver("aubin", "Un petit mot", "Cher Mika,\n\nLe vent sent la brioche.\n\nAubin", "pomme", 2)
+	# la veille d'un marché ou d'un jeu, une autre lettre peut arriver juste après, et s'ouvrir la première
+	Jeu.state.courrier = Jeu.state.courrier.filter(func(l: Dictionary) -> bool: return l.titre == "Un petit mot")
 	await use("lettre")
 	await wait(func(): return main.panel is CourrierPanel, 4.0)
 	await pause(0.6)

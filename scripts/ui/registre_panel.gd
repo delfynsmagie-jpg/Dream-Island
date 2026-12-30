@@ -1,14 +1,14 @@
-class_name ReveilPanel
+class_name RegistrePanel
 extends LivrePanel
-## L'accueil de la pension : la nuit, on sonne la cloche et l'on appelle un marchand. Il descend en pantoufles et sort son carnet de
-## commandes. Personne n'est obligé d'attendre le matin pour jouer.
+## Le registre de la Maison des marchands : qui tient quoi, à quelles heures, et où chacun se trouve en ce moment.
+## On n'y réveille personne : une boutique fermée est fermée.
 
 var main: Main
 
 
 func _init(m: Main) -> void:
 	main = m
-	super("Pension des Chapeaux", Vector2(1140, 640))
+	super("Maison des marchands", Vector2(1140, 640))
 	side_w = 420.0
 	cell = Vector2(150, 150)
 
@@ -22,19 +22,16 @@ func sheet(id: String) -> Dictionary:
 	var h: Dictionary = Db.habitants[id]
 	var b: String = h.lieu
 	var hours := Marchands.hours(b)
-	var in_ := main.stalls.home(id)
 	var l := [[Style.icon("chrono"), "Boutique ouverte de %d h à %s" % [int(hours[0]), "minuit" if int(hours[1]) == 24 else "%d h" % (int(hours[1]) % 24)], true]]
 	if b in Marchands.BOUTIQUES:
 		l.append([Style.icon("boutique"), "Au marché le mercredi, le samedi et le dimanche, de 8 h à midi", true])
-	return {"tex": CourrierPanel.face(id), "teinte": Color(h.get("couleur", "#8f7ee6")), "nom": h.nom, "sous": Db.batiments[b].nom,
-		"desc": "Rentré pour la nuit. Un coup de cloche, et il descend avec son carnet de commandes." if in_ else ("À son étal, devant sa boutique." if main.stalls.at_stall(id) else "Au travail, dans sa boutique."),
-		"lignes": l, "boutons": [["Sonner", Style.MENTHE, "cloche", _ring.bind(id), true]] if in_ else []}
+	var now := "Au travail, dans sa boutique."
+	if main.stalls.home(id):
+		now = "De retour ici pour la nuit. Sa boutique rouvre à %d h." % Marchands.opens(b)
+	elif main.stalls.at_stall(id):
+		now = "À son étal, devant sa boutique."
+	return {"tex": CourrierPanel.face(id), "teinte": Color(h.get("couleur", "#8f7ee6")), "nom": h.nom, "sous": Db.batiments[b].nom, "desc": now, "lignes": l, "boutons": []}
 
 
 func empty_text(_t: String) -> String:
 	return "Personne n'a encore pris de chambre ici."
-
-
-func _ring(id: String) -> void:
-	closed.connect(func() -> void: main.stalls.wake(id), CONNECT_ONE_SHOT)
-	close()
