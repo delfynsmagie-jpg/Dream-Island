@@ -1,95 +1,53 @@
 {
- "version": "0.22",
+ "version": "0.23",
  "lignes": [
   [
-   "eclat",
-   "La Galerie des Merveilles",
-   "Une couronne sur le toit, juste après le pont. Des tenues qui brillent, des compagnons rares. Regarder et essayer, c'est gratuit.",
-   "#C77BD0"
+   "bulles",
+   "Les abysses",
+   "Au large, saute de ton bateau et plonge. Du corail, des bêtes qui brillent, et des trésors qui ne poussent que là.",
+   "#4FA8D8"
   ],
   [
-   "etal",
-   "Le marché",
-   "Mercredi, samedi et dimanche, de 8 h à midi : les marchands vendent dehors, devant leur boutique.",
-   "#F0955A"
+   "chrono",
+   "La barre de respiration",
+   "Trente secondes sans rien. Vide, elle te fait remonter tout seul : tu ne perds rien.",
+   "#6cb6e8"
   ],
   [
-   "pioche",
-   "Des outils en or",
-   "Il y a de l'or dans les rochers. Les outils classiques s'usent. Ceux en or, jamais.",
+   "boutique",
+   "Un casque et trois bouteilles",
+   "Chez Boréal, pour rester plus longtemps au fond. Ils se mettent tout seuls quand tu plonges.",
    "#E9B44C"
   ],
   [
-   "quete",
-   "L'Îlot aux Énigmes",
-   "En bateau, dès le niveau 14. Une course, une question, une image à fouiller : trois épreuves, et un gros trésor.",
+   "coffre",
+   "Le temple englouti",
+   "Tout au fond : cinq salles, des gardiens marins, le Roi Bernard, et un grand coffre où quelqu'un dort.",
    "#8f7ee6"
   ],
   [
-   "gant",
-   "L'arène, le manoir et le parcours",
-   "Trois maisons de Belle-Étoile, dès le niveau 15. Seul ou avec tes amis.",
+   "corps",
+   "Homme ou femme",
+   "Tu choisis au début du jeu. Les vêtements suivent, au dressing et dans les boutiques. Rien de ce que tu as ne disparaît.",
    "#f0705e"
   ],
   [
-   "avion",
-   "L'aéroport",
-   "Dès le niveau 20, à la mairie. Trois jeux dans les airs, puis un avion et un hélicoptère rien qu'à toi.",
-   "#6cb6e8"
-  ],
-  [
-   "cargo",
-   "Le bateau de marchandises",
-   "Dès le niveau 25, à la mairie. Il vend moins cher, tous les jours de 8 h à 10 h.",
-   "#5B7BE0"
-  ],
-  [
-   "poisson",
-   "Trois géants dans les eaux sombres",
-   "Loin de l'île, en bateau, un géant passe parfois juste sous l'eau. C'est très rare.",
-   "#7FB4D6"
-  ],
-  [
-   "sifflet",
-   "Ton bateau t'attend",
-   "Il reste là où tu descends. Trop loin ? Touche le sifflet, il revient au port.",
-   "#6CC29A"
-  ],
-  [
-   "canne",
-   "Pêcher depuis ton bateau",
-   "Lâche la manette, puis touche « Pêcher ». Les poissons restent autour de toi.",
-   "#6CC29A"
-  ],
-  [
-   "musee",
-   "Un musée bien plus grand",
-   "Une galerie pour les poissons, une serre pour les insectes : tout ce que tu donnes se voit.",
-   "#8cc4f4"
-  ],
-  [
-   "tente",
-   "La cabane des visiteurs",
-   "Au bord de l'eau. Le mercredi et le samedi, un visiteur arrive en bateau.",
+   "fermer",
+   "Une croix pour arrêter",
+   "Elle est dans tous les jeux. Et dans les parcours, plus rien ne passe devant toi.",
    "#F0955A"
   ],
   [
-   "lit",
-   "La maison des marchands",
-   "Le soir, les marchands ferment et rentrent dormir. Le matin, ils reviennent ouvrir.",
-   "#9A6BE0"
+   "camera",
+   "Les grands bâtiments",
+   "À l'aéroport et partout ailleurs, la caméra reste devant toi, comme dans les maisons.",
+   "#6CC29A"
   ],
   [
-   "aplanir",
-   "Modeler l'île, en plus simple",
-   "Douze formes toutes prêtes, une image de ce que tu vas faire, et « Annuler » si tu changes d'avis.",
-   "#7CC069"
-  ],
-  [
-   "globe_net",
-   "Plusieurs langues",
-   "Français, anglais ou espagnol : Réglages, puis « Langue ». Tout change d'un coup, et ta partie reste la même.",
-   "#6cb6e8"
+   "lune",
+   "Fermé, c'est fermé",
+   "La nuit, les marchands dorment à la Maison des marchands. Leurs boutiques rouvrent le matin.",
+   "#5B7BE0"
   ]
  ]
 }

@@ -2,10 +2,32 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
-## 0.22.1
+## 0.23
 
-- **Un seul bouton de réglages sur l'accueil.** Le globe ouvrait la même fenêtre : il n'y est plus. La langue se choisit toujours dans les réglages, tout en haut.
-- Tu peux jouer avec quelqu'un qui a encore la 0.22.
+**Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.
+
+**Sous la mer**
+
+- **Saute de ton bateau.** Au large, le bouton de saut te met à l'eau. « Remonter à bord » te ramène dans le bateau. Il faut la combinaison de Boréal.
+- **Les abysses.** Une fois dans l'eau, touche « Plonger » : un jardin de corail, une forêt de varech, puis une plaine où tout ce qui vit fait sa propre lumière. On y ramasse cinq trésors qui ne poussent que là, des perles noires, et le coffre d'une épave, rempli chaque nuit.
+- **La barre de respiration.** Trente secondes sans rien. Vide, elle te fait remonter tout seul, et tu gardes tout. Les bulles des cheminées redonnent de l'air.
+- **Un casque et trois bouteilles**, chez Boréal : 30 secondes, 1 minute 30, 3 minutes ou 6 minutes de plus. Ils se mettent tout seuls quand tu plonges.
+- **Le temple englouti**, tout au fond : cinq salles, des gardiens marins et le Roi Bernard. À la fin, tu ouvres son grand coffre. La première fois, un petit poulpe en sort, et il te suit partout.
+- Six meubles à fabriquer avec les trésors du fond.
+
+**Ton personnage**
+
+- **Homme ou femme**, au tout début du jeu. Dans une partie déjà commencée, le jeu te le demande une seule fois.
+- Les vêtements sont coupés pour chacun, et rangés : dans le dressing et dans les boutiques, tu vois ceux de ton personnage. Il y a 41 nouveaux vêtements d'homme et cinq barbes. Rien de ce que tu as ne disparaît.
+
+**Plus simple**
+
+- **Une boutique fermée est fermée** : on ne sonne plus chez les marchands la nuit.
+- La Pension des Chapeaux s'appelle maintenant **la Maison des marchands**, avec un panneau devant.
+- Dans l'aéroport et tous les grands bâtiments, la caméra regarde à gauche, en face et à droite, comme dans les maisons.
+- **Dans les parcours, plus rien ne passe devant toi**, et une croix rouge permet d'arrêter. Elle est dans tous les jeux.
+- Un seul bouton de réglages sur l'accueil.
+- L'Île terminée a tout : les 26 bâtiments, tous les véhicules, tous les objets. À chaque version, un contrôle vérifie qu'il n'y manque rien.
 
 ## 0.22
 
