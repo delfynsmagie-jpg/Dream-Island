@@ -2,6 +2,20 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.23, deuxième petite mise à jour
+
+Elle joue avec la 0.23 de tes amis, et ta partie en cours est gardée. Pour s'inviter à l'arène, il faut que tes amis la prennent aussi.
+
+- **L'arène à plusieurs marche enfin.** Quand vous touchiez tous les deux « Jouer à plusieurs », chacun attendait l'autre sans fin. Maintenant, vous vous retrouvez dans la même partie. C'est corrigé aussi pour le manoir, le Grand Parcours et l'Heure de jeu.
+- **Invite tes amis.** À l'arène ou au manoir, « Jouer à plusieurs » montre la liste de tes amis connectés, avec un bouton « Inviter » à côté de leur nom. Ton ami touche « Rejoindre » et il arrive tout seul, même s'il est dans un magasin. Dans une partie privée, tu peux aussi inviter un ami resté sur l'île : le bateau l'amène tout de suite.
+- Si ton ami a ouvert un autre combat que le tien, un bouton te propose d'aller dans le sien.
+- **Au manoir, on voit les tirs des autres**, et leur baguette dans la main. Leurs étoiles sont bleues, les tiennes sont jaunes.
+- **Au fond de la mer, les objets sont enfin de vrais objets.** Tu nages par-dessus un rocher ou l'épave, tu passes sous l'arche, et tout autour. Tu ne les traverses plus.
+- **À vélo, à trottinette, en skateboard et en rollers, on se penche du bon côté** dans les virages. C'était à l'envers depuis longtemps.
+- Au retour de la ville dans une partie privée, les habitants attendent que ton île soit là avant de bouger.
+
+La mise à jour d'avant avait déjà apporté : la mairie fermée la nuit, trois chutes et l'on recommence le donjon sous l'eau, et les trois poissons géants un peu moins durs.
+
 ## 0.23, petite mise à jour
 
 Elle joue avec la 0.23 de tes amis, et ta partie en cours est gardée.

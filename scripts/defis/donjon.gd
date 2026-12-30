@@ -327,6 +327,17 @@ func tell_hit(id: int, n: int) -> void:
 	recess.tell({"e": "pan", "i": id, "n": n})
 
 
+func tell_shot(p: Vector3, d: Vector3) -> void:
+	## Mon tir, pour que les autres le voient.
+	if not alone():
+		recess.tell({"e": "tir", "p": [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)], "d": [snappedf(d.x, 0.01), snappedf(d.y, 0.01), snappedf(d.z, 0.01)]})
+
+
+func tell_nova() -> void:
+	if not alone():
+		recess.tell({"e": "nova"})
+
+
 static func _point(v: Variant) -> Vector2:
 	var l := Protocole.list(v, 2)
 	return Vector2(Protocole.real(l[0], -60, 60), Protocole.real(l[1], -80, 20)) if l.size() == 2 else Vector2.INF
@@ -344,6 +355,15 @@ func hears(from: int, d: Dictionary) -> void:
 					war._hit(f, Protocole.num(d.get("n"), 1, 5))
 		"coffre":
 			_chest()
+		"tir":
+			var p := Protocole.list(d.get("p"), 3)
+			var v := Protocole.list(d.get("d"), 3)
+			if p.size() == 3 and v.size() == 3:
+				var way := Vector3(Protocole.real(v[0], -1, 1), Protocole.real(v[1], -1, 1), Protocole.real(v[2], -1, 1))
+				if way.length() > 0.5:
+					war.shot_of(from, Vector3(Protocole.real(p[0], -60, 60), Protocole.real(p[1], 0, 4), Protocole.real(p[2], -80, 20)), way.normalized())
+		"nova":
+			war.nova_of(spot_rel(from))
 		"suite":
 			if chief:
 				pool = Protocole.num(d.get("p"), 0, 100000)
@@ -389,6 +409,7 @@ func hears(from: int, d: Dictionary) -> void:
 func left_by(id: int) -> void:
 	super(id)
 	_down.erase(id)
+	war.drop_wand(id)
 
 
 # --- la fin -------------------------------------------------------------------------------------------------------------------------------------------

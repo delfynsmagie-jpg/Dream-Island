@@ -867,6 +867,11 @@ func _pair(a: Voisin, b: Voisin) -> void:
 			return
 
 
+func between() -> bool:
+	## Vrai quand on a quitté un lieu et que l'autre n'est pas encore monté, derrière le voile : personne ne bouge en attendant.
+	return main.data.id() != String(Jeu.visite.get("reve", ""))
+
+
 func _hubs() -> Array:
 	## Lieux de passage : maison, camp, ponton, bâtiments ouverts.
 	if Nuages.here():

@@ -260,6 +260,12 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Choisi au tout début ; une partie ancienne pose la question une seule fois. On change d'avis au dressing quand on veut, et rien de ce que l'on possède ne disparaît.
 - Chaque vêtement dit pour qui il est fait (`pour` : `h`, `f`, ou les deux) et a sa coupe pour chaque corps. 39 vêtements d'homme et cinq barbes ajoutés. Le dressing, Boréal, Maison Paillette, les Étoffes du Ciel et la Galerie ne montrent que ce qui va au personnage.
 
+**S'inviter (deuxième petite mise à jour de la 0.23)** : `scripts/net/appels.gd`, `scripts/systemes/defis.gd`, `scripts/ui/attente_recre.gd`
+
+- À l'arène, au manoir et au Grand Parcours, « Jouer à plusieurs » montre les amis connectés et un bouton « Inviter » par nom : ceux de la même ville, et les membres de la partie privée où qu'ils soient (île, nuages, voyage).
+- L'ami invité touche « Rejoindre » : il sort de son magasin, ou prend le bateau tout de suite, et s'inscrit en arrivant. « Plus tard » prévient celui qui invite.
+- La ligne entre les membres d'une partie privée passe par le même petit serveur, dans une salle à part tirée du code de la partie (`Rencontre.door("appels")`). Rien de nouveau n'est installé sur le serveur. Elle ne s'ouvre que si les rencontres sont permises dans Réglages, Famille.
+
 **Plus simple (0.23)**
 
 - `Main._knock` : une boutique fermée est fermée, on ne réveille plus son marchand. Depuis la petite mise à jour du 30 décembre au soir, la mairie aussi, de 22 h à 7 h : plus de sonnette. `Missions.opens_at` donne l'heure à la page des quêtes. La Pension des Chapeaux est devenue la Maison des marchands, avec son panneau.
@@ -363,6 +369,12 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | Un toit tout proche de la caméra pouvait remplir un tiers de l'image (au sud de la place) | Corrigé dans la petite mise à jour de la 0.23 : `CameraRig._make_room`, essai `t_camera_toits`. Au village, un toit couvre plus d'un cinquième de l'image dans 7 à 8 % des positions essayées autour des bâtiments, contre 18 à 22 % avant |
 | En quittant l'île d'un ami, l'île se construisait deux fois avant l'accueil | Corrigé dans la petite mise à jour de la 0.23 : `Main._back_to_title` choisit d'abord la partie, puis construit son île une seule fois |
 | « Homme ou femme ? » dépassait un peu de son cadre, seulement en très grande taille de texte | Trouvé le soir de la sortie de la 0.23, corrigé dans la petite mise à jour de la 0.23 : `CorpsPanel` |
+| À l'arène, jouer à plusieurs ne marchait pas : chacun ouvrait sa partie et attendait l'autre sans fin (signalé par le joueur) | Corrigé dans la deuxième petite mise à jour de la 0.23 : la dernière partie ouverte rejoint la première (`Defis._twin`, `Recre._twin`). Essai à deux « ensemble » |
+| Une invitation se perdait si la maison mettait longtemps à s'ouvrir, et la suivante n'arrivait qu'une minute et demie plus tard | Corrigé dans la deuxième petite mise à jour de la 0.23 : `Defis._offers`, `Defis._join`. L'essai « ensemble » gèle l'ouverture pendant cinq secondes |
+| Au manoir, on ne voyait pas les tirs des autres joueurs (signalé par le joueur) | Corrigé dans la deuxième petite mise à jour de la 0.23 : `Donjon.tell_shot`, `OmbresManoir.shot_of` ; leurs étoiles sont bleues |
+| Au fond de la mer, on traversait les objets par-dessus, et l'on butait loin d'eux sur les côtés (signalé par le joueur) | Corrigé dans la deuxième petite mise à jour de la 0.23 : la vraie forme de chaque objet (`data/abysses_solides.json`, `AbysseWalk.hold_at`), essai `t_abysses` |
+| À vélo, à trottinette, en skateboard et en rollers, on se penchait vers l'extérieur des virages, depuis la 0.5 | Corrigé dans la deuxième petite mise à jour de la 0.23 : `Monture._lean`, essai `t_penche` |
+| Au retour de la ville dans une partie privée, les habitants de la ville calculaient avec le plan de l'île, pas encore montée : erreurs dans le journal, rien de visible | Corrigé dans la deuxième petite mise à jour de la 0.23 : `Habitants.between` |
 | En ville, casser un rocher du parc provoquait une erreur et rien ne tombait (vu par le joueur au hasard, graine 71) | Corrigé en 0.21 : `Pickups._loot()` |
 | Courrier, histoires, mairie, musée : « Jour 20913 » au lieu de la date | Corrigé en 0.21 : `Saison.when` et `Saison.brief` |
 | La canne à pêche pointait derrière la tête, la hache et la pioche frappaient en l'air (présent depuis le début, vu sur les photos du bateau) | Corrigé dans la 0.21 : `scripts/characters/poignet.gd`, essai `t_poignet` |

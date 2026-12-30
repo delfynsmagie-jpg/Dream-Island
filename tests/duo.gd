@@ -4717,6 +4717,260 @@ func ami_defis() -> void:
 		await until("a_fini_" + q[1], 60.0)
 
 
+# --- jouer ensemble à l'arène : s'attendre, s'inviter, venir de loin ------------------------------------------------------------------------
+
+func _to_arena() -> void:
+	if main.defis.house() != "arene":
+		if main.inside:
+			await main._go_out("")
+			await real_wait(playing, 15.0)
+		await main._go_in("arene")
+	await must("dans l'arene", await real_wait(func(): return main.defis.house() == "arene" and playing(), 25.0))
+
+
+func _invite_button(nom: String) -> Bouton:
+	var d := main.defis
+	if not is_instance_valid(d._wait_ui):
+		return null
+	for b: Node in d._wait_ui.find_children("Inviter", "", true, false):
+		if d._people().any(func(x: Dictionary) -> bool: return x.nom == nom and x.signe == b.get_meta("signe")):
+			return b as Bouton
+	return null
+
+
+func _both_play(kind: String, first: int) -> void:
+	## La partie démarre des deux côtés, avec les deux joueurs ; puis on arrête là.
+	var d := main.defis
+	await must("%s : la partie commence" % kind, await real_wait(func(): return d.game != null and d.game.running, 40.0))
+	await check("%s : on est deux, menes par le joueur %d" % [kind, first], d.game.kind == kind and d.game.crew.size() == 2 and d.game.crew[0] == first and not d.game.alone())
+
+
+func hote_ensemble() -> void:
+	## Mika (numéro 1 en ville) et Zoé, à l'arène.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	var d := main.defis
+	await _to_arena()
+	# personne encore : le bouton est là quand même, et l'on peut attendre
+	await check("seul en ville, on peut deja ouvrir une partie (%s)" % str(d._together("arene")), d._together("arene")[0] == "Jouer à plusieurs")
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var zoe: int = main.share.friends.keys()[0]
+	# 1. chacun ouvre sa partie, au même moment : on se retrouve quand même
+	await until("b_arene", 90.0)
+	d._open_room("boxe1", 1)
+	flag("a_ouvre_1")
+	await check("tous les deux ont ouvert : Zoe me rejoint toute seule", await real_wait(func(): return zoe in d.room.get("eq", []), 15.0))
+	d._start_room()
+	await _both_play("boxe1", 1)
+	await pause(2.0)
+	flag("a_vu_1")
+	await until("b_vu_1", 30.0)
+	d.tell({"e": "part"})
+	await d._home()
+	await real_wait(playing, 15.0)
+	# 2. Zoé est dans un magasin : je l'invite, elle vient
+	await until("b_magasin", 90.0)
+	d._open_room("boxe2", 1)
+	await must("Zoe est dans la liste", await real_wait(func(): return _invite_button("Zoé") != null, 10.0))
+	await pause(0.5)
+	await shot("arene_inviter")
+	await press_node(_invite_button("Zoé"))
+	await check("l'invitation est partie", d._people().any(func(x: Dictionary) -> bool: return x.nom == "Zoé" and x.etat == "invite"))
+	await check("on voit qu'elle arrive", await real_wait(func(): return d._people().any(func(x: Dictionary) -> bool: return x.nom == "Zoé" and x.etat == "arrive"), 40.0))
+	await pause(0.7)
+	await shot("arene_elle_arrive")
+	await must("elle est inscrite", await real_wait(func(): return zoe in d.room.get("eq", []), 40.0))
+	d._start_room()
+	await _both_play("boxe2", 1)
+	await check("dans la meme equipe, contre deux habitants", (d.game as Boxe).sides[1] == (d.game as Boxe).sides[zoe] and (d.game as Boxe).pals.size() == 2)
+	flag("a_vu_2")
+	await until("b_vu_2", 30.0)
+	d.tell({"e": "part"})
+	await d._home()
+	await real_wait(playing, 15.0)
+	# 3. deux jeux différents : le bouton propose de changer
+	await until("b_libre_3", 60.0)
+	d._open_room("boxe2", 0)
+	flag("a_ouvre_3")
+	await check("Zoe prefere ma partie", await real_wait(func(): return zoe in d.room.get("eq", []), 40.0))
+	d._leave_room()
+	flag("a_fini_3")
+	# 4. refuser
+	await until("b_dehors", 60.0)
+	d._open_room("boxe1", 0)
+	await real_wait(func(): return _invite_button("Zoé") != null, 10.0)
+	d.invite(main.share.friends[zoe].signe)
+	await check("elle ne peut pas venir : on le voit", await real_wait(func(): return d._people().any(func(x: Dictionary) -> bool: return x.nom == "Zoé" and x.etat == "non"), 40.0))
+	d._leave_room()
+	# 5. au manoir, on voit les tirs de l'autre
+	await main._go_out("")
+	await real_wait(playing, 15.0)
+	await main._go_in("manoir")
+	await must("au manoir", await real_wait(func(): return d.house() == "manoir" and playing(), 25.0))
+	d._open_room("manoir", 0)
+	flag("a_ouvre_5")
+	await must("Zoe vient", await real_wait(func(): return zoe in d.room.get("eq", []), 60.0))
+	d._start_room()
+	await _both_play("manoir", 1)
+	var n := d.game as Donjon
+	await check("Zoe a sa baguette dans la main", n.war._wands.has(zoe) and is_instance_valid(n.war._wands[zoe]))
+	n.robot = _manoir_robot(n)
+	await check("je vois les etoiles que tire Zoe", await real_wait(func(): return n.war._shots.any(func(s: Dictionary) -> bool: return s.on and s.vue), 60.0))
+	await shot("manoir_tirs_ami")
+	await check("les miennes comptent toujours", await real_wait(func(): return n.war.kills > 2, 60.0))
+	flag("a_tire")
+	await until("b_a_vu", 60.0)
+	n.over()
+	await real_wait(func(): return main.panel is ConcertPanel, 20.0)
+	await _done()
+	await check("plus de baguette une fois sorti", main.share.friends[zoe].noeud.avatar.skeleton.find_children("Baguette*", "", false, false).is_empty())
+
+
+func ami_ensemble() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	var d := main.defis
+	await _to_arena()
+	flag("b_arene")
+	d._open_room("boxe1", 1)
+	await until("a_ouvre_1", 60.0)
+	await check("je rejoins Mika sans rien toucher", await real_wait(func(): return d.step == "attente" and int(d.room.chef) == 1, 15.0))
+	await _both_play("boxe1", 1)
+	await until("a_vu_1", 30.0)
+	flag("b_vu_1")
+	await check("Mika s'en va : on revient a l'accueil", await real_wait(func(): return d.step == "" and playing(), 25.0))
+	# 2. dans un magasin
+	await main._go_out("")
+	await real_wait(playing, 15.0)
+	await main._go_in("mille_tiroirs")
+	await must("dans un magasin", await real_wait(func(): return main.inside and main.room.lieu == "mille_tiroirs" and playing(), 25.0))
+	d._said_offer[1] = Time.get_ticks_msec() + 600000      # l'annonce à tous ne compte pas : c'est l'invitation qui doit arriver
+	flag("b_magasin")
+	await must("Mika m'invite, meme au magasin", await real_wait(func(): return is_instance_valid(d._ring) and d._ring.visible and d._ring.modulate.a > 0.9, 40.0))
+	await shot("arene_invitation")
+	# la maison met très longtemps à s'ouvrir, comme sur un petit téléphone
+	get_tree().create_timer(3.2).timeout.connect(func() -> void: OS.delay_msec(5200))
+	await press_node(d._ring.find_child("Rejoindre", true, false))
+	await must("je suis inscrite, meme si l'arene a mis cinq secondes a s'ouvrir", await real_wait(func(): return d.step == "attente" and int(d.room.chef) == 1 and d.house() == "arene", 40.0))
+	await _both_play("boxe2", 1)
+	await until("a_vu_2", 30.0)
+	flag("b_vu_2")
+	await real_wait(func(): return d.step == "" and playing(), 25.0)
+	# 3. un autre jeu
+	d._open_room("boxe1", 2)
+	flag("b_libre_3")
+	await until("a_ouvre_3", 60.0)
+	await must("on me propose la partie de Mika", await real_wait(func(): return is_instance_valid(d._wait_ui) and d._wait_ui._swap.visible, 15.0))
+	await pause(0.4)
+	await shot("arene_autre_partie")
+	await press_node(d._wait_ui._swap)
+	await check("je change pour la sienne", await real_wait(func(): return d.step == "attente" and int(d.room.chef) == 1 and d.room.g == "boxe2", 10.0))
+	await until("a_fini_3", 60.0)
+	await real_wait(func(): return d.step == "", 15.0)
+	# 4. dehors, je dis non
+	await main._go_out("")
+	await real_wait(playing, 15.0)
+	d._said_offer[1] = Time.get_ticks_msec() + 600000
+	flag("b_dehors")
+	await must("une autre invitation", await real_wait(func(): return is_instance_valid(d._ring) and d._ring.modulate.a > 0.9, 40.0))
+	await press_node(d._ring.find_child("PlusTard", true, false))
+	await check("elle s'en va", await real_wait(func(): return not is_instance_valid(d._ring) and d._call.is_empty(), 5.0))
+	# 5. le manoir
+	d._said_offer.clear()
+	await until("a_ouvre_5", 90.0)
+	await must("l'annonce du manoir", await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9, 40.0))
+	await press_node(d._invite.find_child("Rejoindre", true, false))
+	await _both_play("manoir", 1)
+	var n := d.game as Donjon
+	await check("Mika a sa baguette dans la main", n.war._wands.has(1) and is_instance_valid(n.war._wands[1]))
+	n.robot = _manoir_robot(n)
+	await check("je vois les etoiles que tire Mika", await real_wait(func(): return n.war._shots.any(func(s: Dictionary) -> bool: return s.on and s.vue), 60.0))
+	await shot("manoir_tirs_ami_b")
+	await until("a_tire", 90.0)
+	flag("b_a_vu")
+	await real_wait(func(): return main.panel is ConcertPanel or d.step == "", 30.0)
+	await _done()
+
+
+func hote_appel() -> void:
+	## Une partie privée par internet. Mika part à l'arène ; Zoé est restée sur l'île : il l'invite, elle le rejoint d'un toucher.
+	Porte.wifi_off = true
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(18)
+	Jeu.state.day = 6
+	Clock.hour = 15.0
+	Settings.set_v("ville_internet", true)
+	Settings.set_v("ville_internet_vu", true)
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	await must("la porte d'internet s'ouvre", await real_wait(func(): return main.share.tress.web.active() and main.share.tress.web.hosting, 15.0))
+	flag("code", main.share.code)
+	await must("une amie arrive par internet", await real_wait(func(): return main.share.company(), 120.0))
+	var calls := main.share.calls
+	await must("le fil des amis est la", await real_wait(func(): return calls.online().size() == 1, 20.0))
+	await check("Zoe est sur l'ile (%s)" % str(calls.friends.values().map(func(f: Dictionary) -> String: return "%s %s" % [f.nom, f.ou])), calls.friends[calls.online()[0]].nom == "Zoé" and calls.friends[calls.online()[0]].ou == "ile")
+	await until("b_prete", 90.0)
+	await main.city.go()
+	await must("en ville", await real_wait(func(): return Jeu.in_town() and playing(), 120.0))
+	await must("la ville m'a recu", await real_wait(func(): return main.share.role != "", 30.0))
+	await must("je suis toujours relie a Zoe", await real_wait(func(): return calls.online().size() == 1, 30.0))
+	var d := main.defis
+	await _to_arena()
+	d._open_room("boxe2", 1)
+	await must("Zoe est dans la liste, sur l'ile", await real_wait(func(): return _invite_button("Zoé") != null and d._people()[0].ou == "ile" and d._people()[0].fil, 15.0))
+	await pause(0.5)
+	await shot("arene_inviter_loin")
+	flag("a_invite")
+	await press_node(_invite_button("Zoé"))
+	await check("elle dit qu'elle arrive", await real_wait(func(): return d._people().any(func(x: Dictionary) -> bool: return x.nom == "Zoé" and x.etat == "arrive"), 60.0))
+	await must("elle est dans l'arene avec moi", await real_wait(func(): return d.room.get("eq", []).size() == 2, 90.0))
+	d._start_room()
+	await _both_play("boxe2", d.me())
+	flag("a_vu")
+	await until("b_vu", 40.0)
+	d.tell({"e": "part"})
+	await d._home()
+	await real_wait(playing, 15.0)
+	await main.city.leave()
+	await must("je rentre sur l'ile", await real_wait(func(): return main.data.id() == "" and playing(), 90.0))
+	flag("a_rentre")
+	await until("fini_ami1", 120.0)
+
+
+func ami_appel() -> void:
+	Porte.wifi_off = true
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Settings.set_v("ville_internet", true)
+	Settings.set_v("ville_internet_vu", true)
+	Jeu.save_game()
+	Jeu.has_save = true
+	var why := await main.share.gate.enter({"code": await until("code", 200.0)})
+	await must("on entre par internet (%s)" % why, why == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 60.0))
+	await must("le fil des amis est la", await real_wait(func(): return main.share.calls.online().size() == 1, 25.0))
+	flag("b_prete")
+	await until("a_invite", 200.0)
+	var d := main.defis
+	await must("Mika m'invite depuis l'arene", await real_wait(func(): return is_instance_valid(d._ring) and d._ring.visible and d._ring.modulate.a > 0.9, 40.0))
+	await shot("invitation_sur_l_ile")
+	await press_node(d._ring.find_child("Rejoindre", true, false))
+	await must("me voila en ville, puis dans l'arene", await real_wait(func(): return Jeu.in_town() and d.step == "attente" and d.house() == "arene", 120.0))
+	await _both_play("boxe2", int(d.room.get("chef", d.game.crew[0] if d.game else 1)))
+	await until("a_vu", 40.0)
+	flag("b_vu")
+	await real_wait(func(): return d.step == "" and playing(), 40.0)
+	await check("de retour a l'accueil", d.step == "" and main.inside)
+	await until("a_rentre", 120.0)
+
+
 # --- le nouveau village, à deux ----------------------------------------------------------------------------------------------------------
 
 func hote_nouveau() -> void:

@@ -79,13 +79,17 @@ func can_trade(id: int) -> bool:
 
 # --- arriver, repartir -------------------------------------------------------------------------------------------------------
 
-func enter() -> void:
+func enter(near := "") -> void:
+	## « near » : la ville où un ami nous attend, « 51234-2 ». On ne s'arrête pas dans celles d'avant, même s'il y reste de la place.
 	if on or not Jeu.in_town() or not allowed():
 		return
 	share.close()
 	on = true
 	token = Crypto.new().generate_random_bytes(8).hex_encode()
 	_avoid.clear()
+	var n := near.get_slice("-", 1).to_int() if near.get_slice_count("-") == 2 and near.get_slice("-", 0).to_int() == Relais.room() else 1
+	for k in range(1, clampi(n, 1, 60)):
+		_avoid["r:%d-%d" % [Relais.room(), k]] = Time.get_ticks_msec() + int(AVOID * 1000.0)
 	_web_after = 0
 	_web_fails = 0
 	_seek(0.05 if web_allowed() else SEEK)      # par internet d'abord : tous les joueurs du jeu sont dans la même ville
