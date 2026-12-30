@@ -4,7 +4,7 @@ extends LieuSpecial
 ## et, trente mètres plus bas, le temple englouti. Le relief vient de data/abysses.json, le même que celui des modèles.
 ## Ici, il n'y a que le lieu ; l'air que l'on a, ce que l'on ramasse et le retour à la surface sont dans Abysses.
 
-const NAGE := 1.25                   ## on nage à cette hauteur au-dessus du fond
+const NAGE := AbysseWalk.REPOS       ## on nage à cette hauteur au-dessus du fond
 const SURFACE := 8.5
 const VUE := 50.0                    ## au-delà, l'eau a tout caché
 const TRANCHE := 22.0                ## les plantes sont dessinées par bandes de cette longueur
@@ -199,18 +199,22 @@ func _plants() -> void:
 				lights.put("%s%d" % [n, i], ORIGIN + on_floor(q[0], q[1], 1.3 * float(q[3])), LAMPES[n], 1.5, 6.5)
 
 
+func _solid(file: String, n: String, at: Vector3, yaw := 0.0, tint := {}, k := 1.0) -> MeshInstance3D:
+	## Un objet que l'on ne traverse pas : il arrête là où il est vraiment, et l'on passe au-dessus.
+	var mi := show_mesh(file, n, at, yaw, tint)
+	mi.scale = Vector3.ONE * k
+	sol.add_solid(n, ORIGIN + at, yaw, k)
+	return mi
+
+
 func _rocks() -> void:
 	var m := neon()
-	var P := Vector2(ORIGIN.x, ORIGIN.z)
 	for n: String in plan_.roches:
 		_crowd(n, plan_.roches[n], m, [], true)
 		for q: Array in plan_.roches[n]:
-			walk.add_circle(P.x + float(q[0]), P.y + float(q[1]), float({"rocher_1": 0.80, "rocher_2": 1.55, "rocher_3": 0.42, "rocher_noir": 1.05}[n]) * float(q[3]))
+			sol.add_solid(n, ORIGIN + on_floor(q[0], q[1], -0.05), deg_to_rad(float(q[2])), float(q[3]))
 	var a: Array = plan_.arche
-	show_mesh("abysses", "arche_roche", on_floor(a[0], a[1], -0.3), 0.16)
-	for x: float in [-3.6, 3.6]:
-		var c := Vector2(x, 0).rotated(-0.16)
-		walk.add_circle(P.x + float(a[0]) + c.x, P.y + float(a[1]) + c.y, 1.35)
+	_solid("abysses", "arche_roche", on_floor(a[0], a[1], -0.3), 0.16)
 
 
 func _vents() -> void:
@@ -222,8 +226,7 @@ func _vents() -> void:
 	for i in plan_.vents.size():
 		var q: Array = plan_.vents[i]
 		var at := on_floor(q[0], q[1], -0.08)
-		show_mesh("abysses", "cheminee", at, i * 1.3)
-		walk.add_circle(ORIGIN.x + at.x, ORIGIN.z + at.z, 0.62)
+		_solid("abysses", "cheminee", at, i * 1.3)
 		vents.append(at + Vector3(0, 2.5, 0))
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -249,18 +252,12 @@ func _vents() -> void:
 func _wreck() -> void:
 	## La Belle-Aurore avait une petite sœur. Elle dort dans la forêt de varech, avec son coffre.
 	var e: Array = plan_.epave
-	var ship := show_mesh("mer", "epave", on_floor(e[0], e[1], -0.35), 0.55, {"teinte_a": Color("#d9506a"), "teinte_b": Color("#e9d3a6"), "teinte_c": Color("#8a5a44")})
-	ship.scale = Vector3.ONE * 1.55
-	var P := Vector2(ORIGIN.x + float(e[0]), ORIGIN.z + float(e[1]))
-	for x: float in [-4.2, -2.4, -0.6, 1.2, 3.0]:
-		var c := Vector2(x, 0).rotated(-0.55)
-		walk.add_circle(P.x + c.x, P.y + c.y, 1.75)
+	_solid("mer", "epave", on_floor(e[0], e[1], -0.35), 0.55, {"teinte_a": Color("#d9506a"), "teinte_b": Color("#e9d3a6"), "teinte_c": Color("#8a5a44")}, 1.55)
 	var b := Vector2(0.6, 3.3).rotated(-0.55)
-	coffre = show_mesh("temple", "coffre", on_floor(float(e[0]) + b.x, float(e[1]) + b.y, -0.04), 0.35)
+	coffre = _solid("temple", "coffre", on_floor(float(e[0]) + b.x, float(e[1]) + b.y, -0.04), 0.35)
 	var l := show_mesh("temple", "couvercle", Vector3(0, 0.46, -0.32))
 	l.name = "Couvercle"
 	l.reparent(coffre, false)
-	walk.add_circle(P.x + b.x, P.y + b.y, 0.55)
 	inter.add(Interactable.make("abysse_epave", ORIGIN + coffre.position + Vector3(0, 0.9, 0), 1.9, "Ouvrir le coffre", "coffre", {}, 2))
 	lights.put("epave", ORIGIN + coffre.position + Vector3(0.6, 1.8, 0.8), Color("#ffd98a"), 1.2, 6.0)
 
@@ -268,38 +265,21 @@ func _wreck() -> void:
 func _whale() -> void:
 	## Une très vieille baleine. On passe entre ses côtes.
 	var b: Array = plan_.baleine
-	var yaw := 0.9
 	var at := on_floor(b[0], b[1], -0.1)
-	show_mesh("abysses", "cotes", at, yaw)
-	var P := Vector2(ORIGIN.x + at.x, ORIGIN.z + at.z)
-	var put := func(x: float, z: float, r: float) -> void:
-		var c := Vector2(x, z).rotated(-yaw)
-		walk.add_circle(P.x + c.x, P.y + c.y, r)
-	put.call(-7.6, 0.0, 1.35)
-	put.call(-6.4, 0.0, 1.10)
-	for i in 9:
-		var h := 1.2 + 2.3 * sin((i + 1.2) / 10.4 * PI)
-		for s: float in [-1.0, 1.0]:
-			put.call(-4.32 + i * 1.12, s * h * 0.92, 0.24)
+	_solid("abysses", "cotes", at, 0.9)
 	lights.put("baleine", ORIGIN + at + Vector3(0, 1.6, 0), Color("#b99aff"), 1.4, 8.0)
 
 
 func _temple() -> void:
 	var t: Array = plan_.temple
 	var at := on_floor(t[0], t[1], -0.05)
-	show_mesh("abysses", "temple_facade", at)
-	porte = show_mesh("abysses", "porte_ronde", at + Vector3(0, 2.78, -1.02))
+	_solid("abysses", "temple_facade", at)
+	porte = _solid("abysses", "porte_ronde", at + Vector3(0, 2.78, -1.02))
 	var P := Vector2(ORIGIN.x + at.x, ORIGIN.z + at.z)
 	for k in 3:
 		var h := at.y + 0.34 * (k + 1)
 		walk.add_floor(P.x, P.y - 0.4 * k, 6.5 - 0.55 * k, 3.5 - 0.55 * k, 0.0, func(_x: float, _z: float) -> float: return h)
-	walk.add_box(P.x, P.y - 1.7, 5.6, 0.62)
-	for x: float in [-4.6, -2.75, 2.75, 4.6]:
-		walk.add_circle(P.x + x, P.y + 0.9, 0.52)
-	walk.add_circle(P.x - 5.9, P.y + 2.9, 0.52)
-	walk.add_box(P.x + 4.6, P.y + 3.1, 1.35, 0.45)
-	for s: float in [-1.0, 1.0]:
-		walk.add_circle(P.x + s * 3.7, P.y + 3.1, 0.60)
+	walk.add_box(P.x, P.y - 4.5, 6.9, 2.2)        # il est adossé à la falaise : on se pose sur son toit, on ne se glisse pas derrière
 	var i := Interactable.make("abysse_temple", ORIGIN + at + Vector3(0, 1.9, 0.7), 2.5, "Entrer dans le temple", "porte", {}, 3)
 	i.stand = P + Vector2(0, 0.9)
 	inter.add(i)
@@ -307,11 +287,8 @@ func _temple() -> void:
 	for s: float in [-1.0, 1.0]:
 		lights.put("fronton%d" % int(s), ORIGIN + at + Vector3(s * 3.8, 2.4, 4.6), Color("#7fe8ff"), 1.3, 7.0)
 	# l'allée : deux gardiens de pierre, et des colonnes que l'on n'a jamais relevées
-	for q: Array in [["hippocampe", -4.4, 10.5, 0.5, 0.62], ["hippocampe", 4.4, 10.5, -0.5, 0.62], ["colonne", -7.6, 7.4, 0.3, 0.52], ["colonne_cassee", 7.8, 8.2, 1.0, 0.52], ["colonne_cassee", -5.0, 15.4, 0.4, 0.52], ["colonne", 6.4, 14.2, 0.0, 0.52]]:
-		var x := float(t[0]) + float(q[1])
-		var z := float(t[1]) + float(q[2])
-		show_mesh("abysses", q[0], on_floor(x, z, -0.10), q[3])
-		walk.add_circle(ORIGIN.x + x, ORIGIN.z + z, q[4])
+	for q: Array in [["hippocampe", -4.4, 10.5, 0.5], ["hippocampe", 4.4, 10.5, -0.5], ["colonne", -7.6, 7.4, 0.3], ["colonne_cassee", 7.8, 8.2, 1.0], ["colonne_cassee", -5.0, 15.4, 0.4], ["colonne", 6.4, 14.2, 0.0]]:
+		_solid("abysses", q[0], on_floor(float(t[0]) + float(q[1]), float(t[1]) + float(q[2]), -0.10), q[3])
 
 
 func _oysters() -> void:
@@ -327,7 +304,6 @@ func _oysters() -> void:
 		pearl.reparent(low, false)
 		pearl.visible = false
 		var c := at + Basis(Vector3.UP, yaw) * Vector3(0, 0, 0.70)
-		walk.add_circle(ORIGIN.x + c.x, ORIGIN.z + c.z, 0.62)
 		var i := Interactable.make("abysse_huitre", ORIGIN + c + Vector3(0, 0.8, 0), 2.0, "Prendre la perle", "main", {"n": k}, 2)
 		i.enabled = false
 		inter.add(i)

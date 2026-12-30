@@ -292,7 +292,7 @@ func kick() -> void:
 	## Le bouton de saut, au fond de la mer : un battement de pieds, et l'on monte.
 	if _place == null or main.player.locked:
 		return
-	if _lift < MONTE:
+	if _lift < _most():
 		_vy = ELAN
 	Son.play("bulle", -7.0, randf_range(0.8, 1.0))
 	main.fx.burst("bulle", main.player.global_position + Vector3(0, -0.1, 0), 7)
@@ -329,17 +329,31 @@ func _process(delta: float) -> void:
 		main.fx.burst("bulle", main.player.global_position + Vector3(main.player.dir.x * 0.4, 0.55, main.player.dir.y * 0.4), 4)
 
 
+func _most() -> float:
+	## Jusqu'où l'on s'élève : un peu au-dessus de ce qui se dresse là, même du fronton du temple.
+	var p := main.player.pos2()
+	return maxf(MONTE, _place.sol.crest(p) + 1.2 - _place.sol.height(p.x, p.y) - LieuAbysses.NAGE)
+
+
 func _height(delta: float) -> void:
-	## On nage à bonne hauteur au-dessus du fond ; un battement de pieds élève, puis l'eau nous laisse redescendre.
+	## On nage à bonne hauteur au-dessus du fond ; un battement de pieds élève, puis l'eau nous laisse redescendre. Un rocher sous le ventre
+	## nous porte : on passe par-dessus, et l'on redescend doucement de l'autre côté.
 	var pl := main.player
 	if not pl.aloft:
 		return
-	_vy = move_toward(_vy, -0.85 if _lift > 0.0 else 0.0, delta * 4.6)
-	_lift = clampf(_lift + _vy * delta, 0.0, MONTE + 0.6)
-	var y := pl.walk.height(pl.global_position.x, pl.global_position.z) + LieuAbysses.NAGE + _lift
-	y = minf(y, LieuAbysses.SURFACE - 1.6)
+	var p := pl.pos2()
 	var was := pl.global_position.y
+	_vy = move_toward(_vy, -0.85 if _lift > 0.0 else 0.0, delta * 4.6)
+	_lift = clampf(_lift + _vy * delta, 0.0, _most() + 0.6)
+	var y := _place.sol.height(p.x, p.y) + LieuAbysses.NAGE + _lift
+	if delta < 1.0:
+		var at := _place.sol.hold_at(p, was, _lift)
+		y = at.x
+		_lift = at.y
+		_vy = maxf(_vy, 0.0) if at.z < 0.0 else (minf(_vy, 0.0) if at.z > 0.0 else _vy)
+	y = minf(y, LieuAbysses.SURFACE - 1.6)
 	pl.global_position.y = y if delta >= 1.0 else lerpf(was, y, 1.0 - exp(-delta * 5.5)) + sin(Time.get_ticks_msec() * 0.0016) * 0.0022
+	_place.sol.alt = pl.global_position.y
 	var climb := (pl.global_position.y - was) / maxf(delta, 0.001) if delta < 1.0 else 0.0
 	pl.avatar.rotation.x = lerp_angle(pl.avatar.rotation.x, clampf(-climb * 0.16, -0.45, 0.45) if pl.speed > 0.3 else 0.0, 1.0 - exp(-delta * 4.0))
 
