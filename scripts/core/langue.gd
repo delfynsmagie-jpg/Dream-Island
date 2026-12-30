@@ -22,6 +22,8 @@ const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 const RETENUES := 4000               # phrases déjà traduites, gardées sous la main
 
 static var current: Langue           # aucune en français
+static var _task := -1                 ## la langue qui se lit en ce moment sur un autre cœur
+static var _next: Langue
 static var watch := false            # pour les essais : retenir ce qui reste en français
 static var misses := {}
 static var names := {}               # les noms donnés par les joueurs ne se traduisent pas
@@ -67,18 +69,53 @@ static func ready_ones() -> Array:
 
 
 static func choose(code: String) -> void:
-	if current != null:
-		if current.locale == code:
-			return
-		TranslationServer.remove_translation(current)
-		current = null
+	settle()
+	if code == Langue.code():
+		return
+	var l: Langue = null
 	if code != "fr":
-		var l := Langue.new()
+		l = Langue.new()
 		l.locale = code
-		if l._load(code):
-			current = l
-			TranslationServer.add_translation(l)
-	TranslationServer.set_locale(code if current != null else "fr")
+		if not l._load(code):
+			l = null
+	_put(l)
+
+
+static func begin(code: String) -> void:
+	## La même chose sans arrêter l'image : la langue se lit sur un autre cœur, puis settle() la met en place.
+	settle()
+	if code == Langue.code():
+		return
+	if code == "fr":
+		_put(null)
+		return
+	_tools()
+	_next = Langue.new()
+	_next.locale = code
+	var l := _next
+	_task = WorkerThreadPool.add_task(func() -> void: l._load(code), true, "Langue")
+
+
+static func reading() -> bool:
+	return _task >= 0 and not WorkerThreadPool.is_task_completed(_task)
+
+
+static func settle() -> void:
+	if _task < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	_put(_next if not _next._exact.is_empty() else null)
+	_next = null
+
+
+static func _put(l: Langue) -> void:
+	if current != null:
+		TranslationServer.remove_translation(current)
+	current = l
+	if l != null:
+		TranslationServer.add_translation(l)
+	TranslationServer.set_locale(code())
 
 
 static func t(s: String) -> String:

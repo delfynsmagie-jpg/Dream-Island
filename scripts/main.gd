@@ -154,6 +154,9 @@ func _build() -> void:
 	Souffle.start()
 	get_viewport().disable_3d = true
 	await Modeles.fetch(Modeles.needed(Jeu.monde), ["res://assets/models/ile_sol.glb", Son.path_of("musique_titre")], func(k: float) -> void: voile.loading(lerpf(0.03, 0.30, k), "On réveille l'île…"))
+	while Langue.reading():
+		await get_tree().process_frame
+	Langue.settle()
 	mark.call("modeles")
 	day = DayCycle.new()
 	add_child(day)

@@ -50,7 +50,7 @@ func _enter_tree() -> void:
 
 
 	if not values.qualite3:
-		# 0.23 : trois qualités au lieu de quatre. « Élevé » devient « Normal », « Ultra » reste « Ultra »
+		# 0.22 : trois qualités au lieu de quatre. « Élevé » devient « Normal », « Ultra » reste « Ultra »
 		values.quality = [0, 1, 1, 2][clampi(int(values.quality), 0, 3)]
 		values.qualite3 = true
 
@@ -62,7 +62,24 @@ func _ready() -> void:
 		var phone := OS.get_locale_language()
 		var fresh := not FileAccess.file_exists(PATH) and (OS.has_feature("mobile") or OS.has_feature("web")) and not OS.has_feature("essai")
 		values.langue = phone if fresh and phone in Langue.ready_ones() else "fr"
-	Langue.choose(values.langue)
+	Langue.begin(values.langue)          # Main la met en place avant d'afficher le premier mot
+
+
+func _exit_tree() -> void:
+	Langue.settle()                      # on ne ferme pas le jeu au milieu d'une lecture
+
+
+func speak(c: String, after := Callable()) -> void:
+	## Changer de langue sans figer l'image : tout change d'un coup, quand elle est lue.
+	if c == Langue.code() or Langue.reading():
+		return
+	set_v("langue", c)
+	Langue.begin(c)
+	while Langue.reading():
+		await get_tree().process_frame
+	Langue.settle()
+	if after.is_valid():
+		after.call()
 
 
 func me() -> String:

@@ -432,10 +432,13 @@ func _languages() -> void:
 		b.color = Style.MENTHE if on else Color("#e9e2d3")
 		b.ink = Color.WHITE if on else Style.NUIT
 		b.pressed.connect(func() -> void:
-			if c != Langue.code():
-				Settings.set_v("langue", c)
-				Langue.choose(c)
-				_refill())
+			if c == Langue.code() or Langue.reading():
+				return
+			for other: Bouton in h.get_children():       # le choix se voit tout de suite, la page suit
+				other.color = Style.MENTHE if other == b else Color("#e9e2d3")
+				other.ink = Color.WHITE if other == b else Style.NUIT
+				other.queue_redraw()
+			Settings.speak(c, _refill))
 		h.add_child(b)
 	_list.add_child(h)
 	_text("Tout change tout de suite, et ta partie reste la même. Tu peux jouer avec quelqu'un qui a choisi une autre langue.")
