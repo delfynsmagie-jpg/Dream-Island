@@ -6060,3 +6060,29 @@ func t_langues() -> void:
 	Langue.settle()
 	check("une langue inconnue laisse le francais", Langue.code() == "fr")
 	Langue.choose(was)
+
+
+func t_penche() -> void:
+	## Dans un virage, on se penche vers l'intérieur : à droite quand on tourne à droite.
+	for kind: String in ["velo", "trottinette", "skateboard", "moto"]:
+		var root := Node3D.new()
+		add_child(root)
+		var av := Avatar.new()
+		root.add_child(av)
+		var m := Monture.new()
+		m.avatar = av
+		root.add_child(m)
+		m.ride(kind)
+		m.speed = float(Db.vehicules[kind].v)
+		m.pushing = true
+		for side: float in [1.0, -1.0]:
+			# on avance vers +z ; la droite est vers -x
+			var was := Vector2(0, 1)
+			for k in 40:
+				var dir := was.rotated(0.05 * side)
+				m.turning = was.angle_to(dir) / 0.03
+				m.roll(0.03)
+				was = dir
+			var right := -1.0 if Vector2(0, 1).rotated(0.05 * side).x < 0.0 else 1.0
+			check("%s : on se penche vers l'interieur du virage (%.2f)" % [kind, av.transform.basis.y.x], av.transform.basis.y.x * right > 0.05)
+		root.free()

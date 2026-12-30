@@ -12,7 +12,7 @@ var _size := Vector3.ONE               ## taille du pilote : chaque habitant a l
 var id := ""
 var spec := {}
 var speed := 0.0
-var turning := 0.0                   ## vitesse de rotation, en radians par seconde
+var turning := 0.0                   ## vitesse de rotation, en radians par seconde : positive quand on tourne à droite
 var pushing := false                 ## le joueur accélère
 
 var air := -1.0                      ## en plein saut : de 0 à 1 ; sinon -1
@@ -39,7 +39,7 @@ var _foam := 0.0
 static func teach(a: CharacterRig) -> void:
 	## Ajoute les postures de conduite aux animations de l'avatar (une seule fois : la bibliothèque est partagée).
 	var lib := a.anim.get_animation_library("")
-	if _taught and lib.has_animation("trott"):
+	if _taught and lib.has_animation("volant"):
 		return
 	var inst: Node = load("res://assets/models/conduite.glb").instantiate()
 	var from: AnimationLibrary = (inst.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer).get_animation_library("")
@@ -71,7 +71,7 @@ func ride(k: String, color := 0) -> void:
 	else:
 		add_child(_piece(k, mat))
 		for w: Array in spec.roues:
-			var r := _piece(k + "_roue", mat, Vector3(0, w[0], w[1]))
+			var r := _piece(k + "_roue", mat, Vector3(w[2] if w.size() > 2 else 0.0, w[0], w[1]))      # une voiture a ses quatre roues
 			_wheels.append(r)
 			add_child(r)
 		for p: Array in spec.get("pieces", []):
@@ -141,6 +141,8 @@ func roll(delta: float) -> void:
 	_spin += speed * delta / maxf(float(spec.get("rayon", 0.03)), 0.02)
 	for w in _wheels:
 		w.rotation.x = _spin
+		if id == "voiture" and w.position.z > 0.0:
+			w.rotation.y = lerpf(w.rotation.y, clampf(-turning * 0.16, -0.45, 0.45), 1.0 - exp(-delta * 10.0))      # les roues avant tournent
 	for s: Array in _spins:
 		var turn := delta * (9.0 + 26.0 * power)
 		match s[0]:
@@ -156,7 +158,9 @@ func roll(delta: float) -> void:
 		nose = lerpf(nose, clampf((y - _high) / maxf(delta, 0.001) * 0.07, -0.5, 0.5), 1.0 - exp(-delta * 3.0))
 		_high = y
 	var k := clampf(speed / float(spec.v), 0.0, 1.0)
-	_lean = lerpf(_lean, clampf(-turning * k * 0.17, -LEAN_MAX, LEAN_MAX), 1.0 - exp(-delta * 7.0))
+	# vers l'intérieur du virage ; une moto se couche davantage, une voiture se penche un peu de l'autre côté
+	var most := LEAN_MAX * (1.35 if id == "moto" else 1.0)
+	_lean = lerpf(_lean, clampf(turning * k * 0.17, -most, most) * (-0.16 if id == "voiture" else 1.0), 1.0 - exp(-delta * 7.0))
 	_animate(delta, k)
 	_pose(_lean)
 	if _wake:
@@ -200,6 +204,12 @@ func _animate(delta: float, k: float) -> void:
 			rate = clampf(0.45 + k * 0.75, 0.5, 1.2)
 		"bateau", "avion", "helico":
 			n = "sit"
+		"voiture":
+			n = "volant"
+			rate = 0.7 + k
+		"moto":
+			n = "moto" if speed > 0.5 else "moto_arret"      # arrêté, il se redresse
+			rate = 0.7 + k if speed > 0.5 else 1.0
 		"nuage":
 			n = "skate"                  # debout, comme sur une planche : c'est le nuage qui travaille
 		"roller":

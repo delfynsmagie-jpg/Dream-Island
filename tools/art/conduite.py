@@ -1,4 +1,4 @@
-"""Postures de conduite de l'avatar : trottinette, velo, rollers, skateboard.
+"""Postures de conduite de l'avatar : trottinette, velo, rollers, skateboard, voiture et moto de course.
 
 Les mains tiennent le guidon et les pieds suivent les pedales grace a une petite resolution numerique
 (cinematique inverse), image par image. Sortie : assets/models/conduite.glb (squelette + animations, sans modele).
@@ -17,6 +17,7 @@ import anims  # noqa: E402
 from anims import PI2, Pose, bump  # noqa: E402
 from avatar import RIG, HE, WR, mx  # noqa: E402
 from vehicules import GUIDON, PEDALIER, PLATEAU, SELLE  # noqa: E402
+from bolides import ASSISE, CALE, GUIDON_M, R_MOTO, SELLE_M, VOLANT  # noqa: E402
 
 PALM = (HE - WR) * 0.55
 
@@ -148,9 +149,31 @@ def stepw(p, side, target, start, yaw):
 def pitch0(p): return p.get("Hips", (0, 0, 0))[0]
 
 
+def volant(t, T):
+    """Au fond du baquet : les jambes devant, les deux mains sur le volant, la tete qui suit la route."""
+    p = Pose(); s = np.sin(PI2 * t / T)
+    p.hips(0.002 * s, ASSISE[0] - 0.300 + 0.048 + 0.0025 * np.cos(2 * PI2 * t / T), ASSISE[1]); p.add("Hips", -10); p.add("Spine", 4); p.add("Chest", 5, 0, 0.8 * s); p.add("Head", 1, 2.0 * s, 0.8 * s)
+    for sd, k in (("Left", 1), ("Right", -1)):
+        warm("w" + sd, lambda q: step(p, sd, np.array([0.062 * k, 0.190, 0.115]), q, -46, 4), (84, 34, 0)); warm("wa" + sd, lambda q: reach(p, sd, np.array([VOLANT[0] * k, VOLANT[1] + 0.012, VOLANT[2] - 0.008]), q), (60, -24, 0, 30, 4))
+    p.tail(24, 5 * s); return p
+
+
+def moto(t, T, arret=False):
+    """Couche sur le reservoir, les genoux serres. A l'arret, on se redresse et l'on regarde autour de soi."""
+    p = Pose(); s = np.sin(PI2 * t / T); c = np.cos(2 * PI2 * t / T)
+    p.hips(0.0, SELLE_M[0] - 0.300 + 0.030 + 0.0020 * c, SELLE_M[1])
+    if arret: anims.breathe(p, t, T); p.add("Hips", 8); p.add("Spine", 6); p.add("Chest", 5); p.add("Head", -14, 7 * s)
+    else: p.add("Hips", 24, 0, 0.7 * s); p.add("Spine", 13); p.add("Chest", 9, 0, -0.6 * s); p.add("Head", -40, 0, 0.5 * s)
+    for sd, k in (("Left", 1), ("Right", -1)):
+        warm("m" + sd, lambda q: step(p, sd, np.array([CALE[0] * k, CALE[1] + ANK + 0.012, CALE[2] - 0.004]), q, 22, 6), (62, 92, 6))
+        warm("mb" + sd, lambda q: reach(p, sd, np.array([GUIDON_M[0] * k, GUIDON_M[1], GUIDON_M[2]]), q), (58, -26, 0, 26, 4))
+    p.tail(14, 7 * s); return p
+
+
 CLIPS = {
     "trott-loop": (trott, 2.4, 10), "trott_pousse-loop": (lambda t, T: trott(t, T, 1.0), 0.72, 24), "velo-loop": (velo, 0.80, 24), "velo_libre-loop": (lambda t, T: velo(t, T, False), 2.4, 8),
     "patin-loop": (patin, 1.10, 24), "patin_repos-loop": (patin_repos, 2.6, 10), "skate-loop": (skate, 2.0, 12), "skate_pousse-loop": (lambda t, T: skate(t, T, 1.0), 0.80, 24),
+    "volant-loop": (volant, 1.6, 10), "moto-loop": (moto, 1.6, 10), "moto_arret-loop": (lambda t, T: moto(t, T, True), 2.6, 8),
 }
 
 if __name__ == "__main__":

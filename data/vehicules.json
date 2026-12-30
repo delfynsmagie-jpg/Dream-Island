@@ -447,5 +447,135 @@
     "#6CC9AD"
    ]
   ]
+ },
+ "voiture": {
+  "nom": "Voiture de course",
+  "article": "la",
+  "prix": 0,
+  "niv": 1,
+  "exclu": true,
+  "gagne": true,
+  "fichier": "bolides",
+  "v": 9.6,
+  "acc": 3.6,
+  "frein": 3.4,
+  "tour": 1.75,
+  "h": 0.0,
+  "large": 0.44,
+  "rayon": 0.18,
+  "roues": [
+   [
+    0.18,
+    0.56,
+    0.455
+   ],
+   [
+    0.18,
+    0.56,
+    -0.455
+   ],
+   [
+    0.18,
+    -0.56,
+    0.455
+   ],
+   [
+    0.18,
+    -0.56,
+    -0.455
+   ]
+  ],
+  "desc": "Cent victoires, et elle est à toi. Elle ne connaît que deux allures : vite, et très vite.",
+  "var": [
+   [
+    "#F2564E",
+    "#FFFFFF",
+    "#FFD35C"
+   ],
+   [
+    "#3F8FE0",
+    "#FFFFFF",
+    "#FFB35C"
+   ],
+   [
+    "#FFC23D",
+    "#3E3A56",
+    "#F2726F"
+   ],
+   [
+    "#4DB98A",
+    "#FFF6E6",
+    "#FFE08A"
+   ],
+   [
+    "#8F6FEA",
+    "#FFFFFF",
+    "#FF9FC2"
+   ],
+   [
+    "#3B3858",
+    "#F2C24E",
+    "#F2564E"
+   ]
+  ]
+ },
+ "moto": {
+  "nom": "Moto de course",
+  "article": "la",
+  "prix": 0,
+  "niv": 1,
+  "exclu": true,
+  "gagne": true,
+  "fichier": "bolides",
+  "v": 10.2,
+  "acc": 4.2,
+  "frein": 3.6,
+  "tour": 2.15,
+  "h": 0.0,
+  "large": 0.3,
+  "rayon": 0.185,
+  "roues": [
+   [
+    0.185,
+    0.43
+   ],
+   [
+    0.185,
+    -0.41
+   ]
+  ],
+  "desc": "Cent victoires, et elle est à toi. Elle penche dans les virages, et elle adore ça.",
+  "var": [
+   [
+    "#F2564E",
+    "#FFFFFF",
+    "#FFD35C"
+   ],
+   [
+    "#3F8FE0",
+    "#FFFFFF",
+    "#FFB35C"
+   ],
+   [
+    "#FF9A3D",
+    "#3E3A56",
+    "#FFE08A"
+   ],
+   [
+    "#4DB98A",
+    "#FFF6E6",
+    "#F7A5C4"
+   ],
+   [
+    "#FF86B4",
+    "#FFFFFF",
+    "#8F6FEA"
+   ],
+   [
+    "#3B3858",
+    "#F2C24E",
+    "#6FE3F0"
+   ]
+  ]
  }
 }

@@ -372,7 +372,7 @@ func _place_all(delta: float) -> void:
 		var ride: Monture = r.ride
 		ride.speed = r.v
 		ride.pushing = r.v > 0.6 and r.air < 0.0 and r.boost <= 0.0
-		ride.turning = lerpf(ride.turning, angle_difference(r.was, yaw) / maxf(delta, 0.004) * 0.5 + r.vu * 0.28, 1.0 - exp(-delta * 9.0)) if r.was != 0.0 else 0.0
+		ride.turning = lerpf(ride.turning, angle_difference(yaw, r.was) / maxf(delta, 0.004) * 0.5 + r.vu * 0.28, 1.0 - exp(-delta * 9.0)) if r.was != 0.0 else 0.0
 		ride.air = r.air
 		r.was = yaw if yaw != 0.0 else 0.0001
 		ride.roll(delta)
