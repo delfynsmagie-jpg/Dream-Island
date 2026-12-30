@@ -47,6 +47,9 @@ def main():
         if b in ("tente", "chantier", "grande_roue", "fontaine_etoile") or "eau" in pts[b]: continue      # un quai est plat : rien a eviter
         m = glb("maison" if b == "maison" else "bat_" + b); out[b] = slices(*(ensemble(m["grotte"], m["grotte_roche"]) if b == "grotte" else m[b]))
         if pts[b].get("ouvert"): out[b] = [[0] * K if y * PAS < 2.1 else l for y, l in enumerate(out[b])]      # ouvert a tous les vents : seul son toit compte
+    # l'aeroport est un grand quai plat : seuls son hall et sa tour montent, et ils sont a un bout (Batiments.HORS_MILIEU)
+    V, F = glb("bat_aeroport")["aeroport"]; mid = V[F].mean(1); c = np.array([-4.9, 0.0, 0.85])
+    out["aeroport"] = slices(V - c, F[(mid[:, 0] > -8.8) & (mid[:, 0] < -0.7) & (mid[:, 2] > -1.2) & (mid[:, 2] < 3.0) & (mid[:, 1] > 0.3)])
     # la maison du joueur, a chaque agrandissement ; et le paquebot a quai
     m, plus = glb("maison")["maison"], glb("maison_plus")
     for n in range(2, 20):

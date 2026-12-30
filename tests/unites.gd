@@ -819,6 +819,44 @@ func t_camera_toits() -> void:
 		print("camera au-dessus des toits (%s) : dedans %d, le nez dessus %d sur %d ; redressement moyen %.2f ; %.2f ms par recherche" % [place, inside, wall, tries, steep / maxf(tries, 1), spent / maxf(tries, 1) / 1000.0])
 		check("%s : jamais dans un batiment (%d sur %d)" % [place, inside, tries], inside <= tries / 50)      # collé à la façade d'un grand immeuble, elle frôle un balcon
 		check("%s : jamais le nez dessus (%d sur %d)" % [place, wall, tries], wall <= tries / 25)
+		if place == "village":
+			# les derniers bâtis ont leur volume eux aussi, même l'aéroport, dont le hall est au bout de son quai
+			walk.build_grid()
+			var o := bat.suggest_sea("aeroport", Vector2(30, 40))
+			check("aeroport : une place le long de la cote", not o.is_empty())
+			if not o.is_empty():
+				o.merge({"b": "aeroport", "v": 0, "j": 0})
+				Jeu.monde.batiments["essai_air"] = o
+				bat.put("essai_air")
+			for b: String in ["galerie", "pension", "cabane", "aeroport"]:
+				var r: Dictionary = {}
+				for x: Dictionary in bat.nodes.values():
+					if x.b == b:
+						r = x
+				if b == "cabane" and r.is_empty():
+					continue
+				var known: bool = not r.is_empty() and not r.get("masse", {}).is_empty()
+				check("%s : la camera connait son volume" % b, known)
+				if not known:
+					continue
+				var hits := 0
+				var seen := 0
+				for k in 900:
+					if seen >= 150:
+						break
+					var p := Vector2(r.at.x, r.at.z) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(1.0, 10.0)
+					if walk.blocked(p, 0.2) or walk.height(p.x, p.y) < 0.3:
+						continue
+					seen += 1
+					who.position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+					rig.yaw = rng.randf() * TAU
+					rig.pitch = rng.randf_range(0.20, 0.80)
+					rig.dist = CameraRig.WALK
+					rig.snap()
+					if Batiments.holds(r.masse, rig.cam.global_position, 0.0, 0.05):
+						hits += 1
+				check("%s : la camera n'y entre pas (%d sur %d)" % [b, hits, seen], seen >= 60 and hits <= 1)
+			Jeu.monde.batiments.erase("essai_air")
 		# une promenade derrière une rangée de maisons : la caméra monte et redescend sans à-coup, et ne tremble jamais
 		rig.yaw = 0.0
 		rig.pitch = 0.42

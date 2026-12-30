@@ -750,6 +750,7 @@ func suggest_sea(b: String, around: Vector2) -> Dictionary:
 
 # --- animation ----------------------------------------------------------------------------------------
 
+const HORS_MILIEU := {"aeroport": Vector2(-4.9, 0.85)}      ## ce qui monte n'est pas au milieu du modèle : son hall et sa tour (tools/art/volumes.py)
 static var _volumes := {}
 
 
@@ -774,7 +775,8 @@ static func solid(b: String, at: Vector3, yaw: float) -> Dictionary:
 	for row: Array in vol:
 		for r in row:
 			wide = maxf(wide, float(r) * 0.01)
-	return {"vol": vol, "at": at, "cos": cos(yaw), "sin": sin(yaw), "large": wide}
+	var off: Vector2 = HORS_MILIEU.get(b, Vector2.ZERO)
+	return {"vol": vol, "at": at + Vector3(off.x, 0, off.y).rotated(Vector3.UP, yaw), "cos": cos(yaw), "sin": sin(yaw), "large": wide}
 
 
 static func holds(s: Dictionary, p: Vector3, wide := 0.0, up := 0.0) -> bool:
