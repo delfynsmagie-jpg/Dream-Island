@@ -12,6 +12,7 @@ Elle joue avec la 0.23 de tes amis, et ta partie en cours est gardée. Pour s'in
 - **Au manoir, on voit les tirs des autres**, et leur baguette dans la main. Leurs étoiles sont bleues, les tiennes sont jaunes.
 - **Au fond de la mer, les objets sont enfin de vrais objets.** Tu nages par-dessus un rocher ou l'épave, tu passes sous l'arche, et tout autour. Tu ne les traverses plus.
 - **À vélo, à trottinette, en skateboard et en rollers, on se penche du bon côté** dans les virages. C'était à l'envers depuis longtemps.
+- **Au kiosque de la récré, le bouton dit toujours « Jouer ».** Quand un habitant flânait devant, il disait « Parler », et la partie ne se lançait pas.
 - Au retour de la ville dans une partie privée, les habitants attendent que ton île soit là avant de bouger.
 
 La mise à jour d'avant avait déjà apporté : la mairie fermée la nuit, trois chutes et l'on recommence le donjon sous l'eau, et les trois poissons géants un peu moins durs.

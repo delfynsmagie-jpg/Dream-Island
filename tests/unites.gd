@@ -6178,3 +6178,23 @@ func t_avancement() -> void:
 	Jeu.state["vitrine"] = true
 	check("ni l'ile terminee, ni l'ile creative", not Avancement.ready())
 	Jeu.state = was
+
+
+func t_kiosque_devant() -> void:
+	## Un habitant planté devant le kiosque de la récré n'empêche plus de jouer ; un peu plus loin, c'est bien à lui que l'on parle.
+	var c := (Recre.door() - Recre.KIOSQUE) * 0.62
+	var stand := Interactable.make("recre", Vector3(Recre.KIOSQUE.x + c.x, 0.8, Recre.KIOSQUE.y + c.y), 2.1, "Jouer à la récré", "jeu", {}, 3)
+	var at := Recre.door()
+	var ahead := (Recre.KIOSQUE - at).normalized()
+	for turn: float in [-1.2, -0.6, 0.0, 0.6, 1.2]:
+		for far: float in [0.5, 0.9, 1.3, 1.7]:
+			var l := Interactions.new()
+			l.add(stand)
+			var p := at + ahead.rotated(turn) * far
+			l.add(Interactable.make("habitant", Vector3(p.x, 0, p.y), 1.75, "Parler", "parler", {"who": "x"}, 1), true)
+			check("quelqu'un a %.1f m : on peut jouer" % far, l.best(Vector3(at.x, 0.8, at.y), ahead).kind == "recre")
+	var l := Interactions.new()
+	l.add(stand)
+	var q := at - ahead * 3.0
+	l.add(Interactable.make("habitant", Vector3(q.x, 0, q.y) + Vector3(0.6, 0, 0), 1.75, "Parler", "parler", {"who": "x"}, 1), true)
+	check("a trois metres du kiosque, on parle a celui qui est la", l.best(Vector3(q.x, 0.8, q.y), ahead).kind == "habitant")

@@ -79,7 +79,7 @@ func load_world() -> void:
 	m.visibility_range_end = 60.0
 	_cart.add_child(m)
 	main.walk.add_circle(CHARIOT.x, CHARIOT.y, 0.62)
-	_stand = main.inter.add(Interactable.make("metier", _cart.position + Vector3(0, 0.6, 0), 1.9, LISTE.tournee.bouton, "lettre", {"m": "tournee"}, 1))
+	_stand = main.inter.add(Interactable.make("metier", _cart.position + Vector3(0, 0.6, 0), 1.9, LISTE.tournee.bouton, "lettre", {"m": "tournee"}, 2))
 
 
 func room_ready(r: Interieur) -> void:

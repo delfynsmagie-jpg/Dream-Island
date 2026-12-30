@@ -72,7 +72,7 @@ func load_world() -> void:
 	if not Jeu.in_town():
 		return
 	_y = main.data.height(0.0, -16.0)
-	_spot = main.inter.add(Interactable.make("groupe", Vector3(0, _y + 0.5, -18.6), 3.6, "Monter sur scène", "note", {}, 1))
+	_spot = main.inter.add(Interactable.make("groupe", Vector3(0, _y + 0.5, -18.6), 3.6, "Monter sur scène", "note", {}, 3))
 
 
 func act(i: Interactable) -> bool:

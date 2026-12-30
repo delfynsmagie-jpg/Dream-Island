@@ -96,7 +96,11 @@ func load_world() -> void:
 	main.walk.add_circle(side.x, side.z, 0.40)
 	side = _node.transform * Vector3(1.42, 0, 0.42)
 	main.walk.add_circle(side.x, side.z, 0.36)
-	_stand = main.inter.add(Interactable.make("recre", _node.position + Vector3(0, 0.8, 0), 2.6, "Jouer à la récré", "jeu", {}, 1))
+	# au comptoir, et devant les passants : quand un habitant flânait là, le bouton disait « Parler », et l'on ne pouvait plus jouer
+	var c := (door() - KIOSQUE) * 0.62
+	_stand = Interactable.make("recre", _node.position + Vector3(c.x, 0.8, c.y), 2.1, "Jouer à la récré", "jeu", {}, 3)
+	_stand.stand = door()
+	main.inter.add(_stand)
 
 
 static func door() -> Vector2:
