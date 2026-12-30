@@ -19,7 +19,7 @@ Ce que demandait le cahier des charges du 29 décembre : un jeu contrôlé de bo
 | Mauvais conseil | « Réglages, Image » : cette page s'appelle « Graphismes » | Le bon nom |
 | Geste interrompu | La petite scène d'arrivée d'un visiteur coupait ce qu'on faisait | Elle attend que les mains soient libres |
 
-Trouvés dans les nouveautés, avant que quiconque y joue : la caméra traversait la Galerie et l'aéroport ; la fumée de l'îlot provoquait une erreur une fois la maison partie ; un boxeur qui quittait la partie en plein coup provoquait une erreur ; des carrés noirs entouraient les compagnons lumineux dans leur portrait ; un nombre disparaissait d'une phrase en anglais ; changer de langue en pleine partie vidait les panneaux des magasins ; un jour de marché, à midi passé, une boutique ouverte pouvait être vide, son marchand encore en chemin.
+Trouvés dans les nouveautés, avant que quiconque y joue : la caméra traversait la Galerie et l'aéroport ; la fumée de l'îlot provoquait une erreur une fois la maison partie ; un boxeur qui quittait la partie en plein coup provoquait une erreur ; des carrés noirs entouraient les compagnons lumineux dans leur portrait ; un nombre disparaissait d'une phrase en anglais ; changer de langue en pleine partie vidait les panneaux des magasins, coupait le nom de l'action et traduisait le prénom du compagnon ; un jour de marché, à midi passé, une boutique ouverte pouvait être vide, son marchand encore en chemin ; le titre de la salle cachait la figure du Baron, au manoir. Deux blocages possibles aussi, très rares : nourrir son compagnon, ou dormir chez un ami, au moment précis où la partie se coupe.
 
 ## Fonctionnalités ajoutées
 
