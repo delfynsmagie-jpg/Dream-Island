@@ -366,7 +366,7 @@ func scan() -> void:
 			var d := minf(c.size.y - 22.0, 92.0)
 			var w: float = c.size.x - (12.0 + d + 16.0 if c.tex else 22.0) - 14.0
 			if c.wide:
-				if Style.F_TITRE.get_string_size(Langue.t(c.title), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(26)).x > w + 1.0:
+				if Style.F_TITRE.get_string_size(Langue.t(c.title), HORIZONTAL_ALIGNMENT_LEFT, -1, c.title_size(Style.ts(26), w)).x > w + 1.0:
 					_note("titre de tuile coupe", c.title)
 				if c.text != "":
 					var h := Style.F_TEXTE.get_multiline_string_size(Langue.t(c.text), HORIZONTAL_ALIGNMENT_LEFT, w, Style.ts(20)).y
@@ -374,7 +374,7 @@ func scan() -> void:
 						_note("tuile : plus de trois lignes", c.text)
 					elif h + Style.ts(26) * 1.15 > c.size.y - 4.0:
 						_note("tuile trop basse, %.0f dans %.0f" % [h + Style.ts(26) * 1.15, c.size.y], c.text)
-			elif Style.F_TITRE.get_string_size(Langue.t(c.title), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(24)).x > c.size.x - 6.0:
+			elif Style.F_TITRE.get_string_size(Langue.t(c.title), HORIZONTAL_ALIGNMENT_LEFT, -1, c.title_size(Style.ts(24), c.size.x - 18.0)).x > c.size.x - 6.0:
 				_note("titre de tuile trop large", c.title)
 		elif c is Interrupteur:
 			looked += 1

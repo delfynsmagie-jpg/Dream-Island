@@ -26,6 +26,12 @@ func needed(w: float) -> float:
 	return Style.ts(26) * 1.15 + lines + 20.0
 
 
+func title_size(base: int, w: float) -> int:
+	## Un titre trop long pour sa tuile s'écrit un peu plus petit, jamais coupé tant que c'est lisible.
+	var full := Style.F_TITRE.get_string_size(Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, base).x
+	return base if full <= w else maxi(int(base * 0.72), int(floorf(base * w / full)))
+
+
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size).grow(-4)
 	var ink := Style.NUIT if on else Color(Style.NUIT, 0.45)
@@ -46,7 +52,7 @@ func _draw() -> void:
 		var ts_ := Style.ts(20)
 		var lines := Style.F_TEXTE.get_multiline_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3).y if text != "" else 0.0
 		var y := r.position.y + (r.size.y - fs * 1.15 - lines) * 0.5 + fs * 0.92
-		draw_string(Style.F_TITRE, Vector2(x, y), Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, w, fs, ink)
+		draw_string(Style.F_TITRE, Vector2(x, y), Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, w, title_size(fs, w), ink)
 		if text != "":
 			draw_multiline_string(Style.F_TEXTE, Vector2(x, y + ts_ * 1.25), Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, w, ts_, 3, Color(tone, 1.0 if on else 0.6))
 		if mark != "":
@@ -62,8 +68,12 @@ func _draw() -> void:
 				draw_texture_rect(tex, Rect2(c - Vector2.ONE * d * 0.30, Vector2.ONE * d * 0.60), false, Color.WHITE)
 			else:
 				draw_texture_rect(tex, Rect2(c - Vector2.ONE * d * 0.55, Vector2.ONE * d * 1.1), false, Color.WHITE)
+		fs = title_size(fs, r.size.x - 10.0)
 		var w := Style.F_TITRE.get_string_size(Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(Style.F_TITRE, Vector2(c.x - w * 0.5, r.end.y - 16.0), Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+		if mark != "":
+			draw_circle(r.position + Vector2(26, 26), 17, Style.MENTHE if mark == "valider" else Style.CORAIL, true, -1, true)
+			draw_texture_rect(Style.icon(mark), Rect2(r.position + Vector2(14, 14), Vector2(24, 24)), false, Color.WHITE)
 	if badge > 0:
 		var p := Vector2(r.end.x - 14, r.position.y + 14)
 		draw_circle(p, 17, Style.CORAIL, true, -1, true)

@@ -7,7 +7,7 @@ var who := ""
 
 func _init(w: String) -> void:
 	var h: Dictionary = Db.habitants[w]
-	super("La confiance %s" % Style.de(h.nom), "Pour qu'%s vienne vivre sur ton île, il faut les cinq. Rien ne presse : ce qui est fait reste fait." % ("elle" if w in ["aurore", "lyra"] else "il"), Vector2(1260, 700))
+	super("La confiance %s" % Style.de(h.nom), "Pour qu'elle vienne vivre sur ton île, il faut les cinq. Rien ne presse : ce qui est fait reste fait." if w in ["aurore", "lyra"] else "Pour qu'il vienne vivre sur ton île, il faut les cinq. Rien ne presse : ce qui est fait reste fait.", Vector2(1260, 700))
 	who = w
 	stay = true
 	for t: Dictionary in Celestes.terms(w):

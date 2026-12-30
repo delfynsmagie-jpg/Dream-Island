@@ -463,13 +463,24 @@ func _draw_stage() -> void:
 	_stage.draw_style_box(Style.box(hue.lerp(Color.WHITE, 0.35), 36, 0, 0), r)
 
 
+static func _tall(l: Label, w: float) -> float:
+	return l.get_theme_font("font").get_multiline_string_size(Langue.t(l.text), HORIZONTAL_ALIGNMENT_LEFT, w, l.get_theme_font_size("font_size")).y
+
+
 func _layout() -> void:
 	super()
 	if _grid == null:
 		return
 	var w := 452.0
 	var h := body.size.y
-	var sh := minf(312.0, h - 262.0)
+	# les textes peuvent être agrandis dans les réglages, ou plus longs dans une autre langue : l'image leur laisse la place
+	var k := Style.ts(100) / 100.0
+	var name_h := 38.0 * k
+	var what_h := 28.0 * k
+	var desc_h := maxf(58.0, _tall(_desc, w - 12.0))
+	var note_y := h + 8.0 - maxf(56.0, _tall(_note, w - 8.0))
+	var by := note_y - 68.0
+	var sh := clampf(by - name_h - what_h - desc_h - 8.0, 150.0, 312.0)
 	_stage.position = Vector2(0, -10)
 	_stage.size = Vector2(w, sh)
 	_view.position = Vector2(8, -2)
@@ -477,12 +488,11 @@ func _layout() -> void:
 	_round.set_shader_parameter("taille", _view.size)
 	var y := sh - 6.0
 	_name.position = Vector2(0, y)
-	_name.size = Vector2(w, 38)
-	_what.position = Vector2(0, y + 38)
-	_what.size = Vector2(w, 27)
-	_desc.position = Vector2(6, y + 66)
-	_desc.size = Vector2(w - 12, 58)
-	var by := h - 116.0
+	_name.size = Vector2(w, name_h)
+	_what.position = Vector2(0, y + name_h)
+	_what.size = Vector2(w, what_h)
+	_desc.position = Vector2(6, y + name_h + what_h)
+	_desc.size = Vector2(w - 12, desc_h)
 	_price.visible = _price.text != ""
 	var row: Array = [_price, _try, _buy].filter(func(c: Control) -> bool: return c.visible)
 	for b: Bouton in [_try, _buy]:
@@ -497,8 +507,8 @@ func _layout() -> void:
 	for c: Control in row:
 		c.position = Vector2(x, by)
 		x += c.size.x + 14.0
-	_note.position = Vector2(4, h - 48.0)
-	_note.size = Vector2(w - 8, 56)
+	_note.position = Vector2(4, note_y)
+	_note.size = Vector2(w - 8, h + 8.0 - note_y)
 	var gx := w + 26.0
 	_tabs.position = Vector2(gx, -10)
 	_filters.position = Vector2(gx, 62)

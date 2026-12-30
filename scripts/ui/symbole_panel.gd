@@ -116,6 +116,7 @@ func _fill() -> void:
 			c.queue_free()
 	var l := Style.label("Trouve ce symbole", 26, Style.NUIT, Style.F_FORT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_side.add_child(l)
 	var box := Control.new()
 	box.custom_minimum_size = Vector2(150, 150)

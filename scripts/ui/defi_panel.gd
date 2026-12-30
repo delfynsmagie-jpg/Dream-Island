@@ -30,6 +30,7 @@ func _build() -> void:
 		var c: Array = cards[k]
 		var t := Tuile.new(Vector2(500, 128), c[0], c[1], Style.icon(c[2]), c[3])
 		t.name = "Defi%d" % k
+		t.wide = cards.size() < 3            # à trois, l'image et le nom ; la règle du jeu choisi s'écrit dessous
 		t.pressed.connect(func() -> void:
 			pick = k
 			Son.ui()
@@ -75,7 +76,11 @@ func _show() -> void:
 		_pills[k].ink = Color.WHITE if k == rank else Style.NUIT
 		_pills[k].queue_redraw()
 	var c: Array = cards[pick]
-	_note.text = (c[4] if c.size() > 4 else "") + ("" if why == "" else ("\n" if c.size() > 4 and c[4] != "" else "") + why)
+	var lines := PackedStringArray()
+	for x: String in [String(c[1]) if cards.size() > 2 else "", String(c[4]) if c.size() > 4 else "", why]:
+		if x != "":
+			lines.append(x)
+	_note.text = "\n".join(lines)
 
 
 func _layout() -> void:
@@ -87,9 +92,10 @@ func _layout() -> void:
 	var y := 6.0
 	var gap := 18.0
 	var cw := (w - gap * (n - 1)) / n if n > 1 else minf(w, 760.0)
-	var tall := 128.0
+	var tall := 128.0 if n < 3 else 166.0
 	for t in _tiles:
-		tall = maxf(tall, t.needed(cw))
+		if t.wide:
+			tall = maxf(tall, t.needed(cw))
 	for k in n:
 		_tiles[k].custom_minimum_size = Vector2(cw, tall)
 		_tiles[k].size = Vector2(cw, tall)

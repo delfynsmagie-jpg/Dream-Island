@@ -1055,7 +1055,7 @@ static func quest_here() -> String:
 func goal_text() -> String:
 	## Le rappel, en haut de l'écran, quand aucune quête n'occupe déjà la place.
 	if awake() < 3:
-		return "%d petit%s soleil%s dor%s encore" % [3 - awake(), "s" if awake() < 2 else "", "s" if awake() < 2 else "", "ment" if awake() < 2 else "t"]
+		return "Un petit soleil dort encore" if awake() == 2 else "%d petits soleils dorment encore" % (3 - awake())
 	if not lit():
 		var left := OFFRANDE.keys().filter(func(k: String) -> bool: return given(k) < int(OFFRANDE[k]))
 		return "Le Grand Soleil attend encore %s" % ", ".join(left.map(func(k: String) -> String: return "%d %s" % [int(OFFRANDE[k]) - given(k), Db.item_name(k).to_lower()]))
