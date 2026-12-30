@@ -37,6 +37,14 @@ static func start(main: Node) -> void:
 	if DisplayServer.is_touchscreen_available():
 		main.get_viewport().gui_focus_changed.connect(_on_focus)
 	p.call("prete")
+	speak(String(Settings.get_v("langue")))
+
+
+static func speak(code: String) -> void:
+	## La page parlera la même langue que le jeu, la prochaine fois qu'elle s'ouvrira.
+	var p := page()
+	if p != null:
+		p.call("garde", "langue", code)
 
 
 # --- écrire ----------------------------------------------------------------------------------------------------------------------
@@ -57,7 +65,7 @@ static func _write(l: LineEdit) -> void:
 			l.text = String(a[0]).left(l.max_length) if l.max_length > 0 else String(a[0])
 			l.text_changed.emit(l.text)
 		l.release_focus())
-	page().call("demande", l.placeholder_text if l.placeholder_text != "" else "Écris ici", l.text, l.max_length, cb)
+	page().call("demande", Langue.t(l.placeholder_text if l.placeholder_text != "" else "Écris ici"), l.text, l.max_length, cb)
 
 
 # --- fichiers ---------------------------------------------------------------------------------------------------------------------
@@ -69,7 +77,7 @@ static func save_file(nom: String, data: PackedByteArray, mime: String) -> void:
 
 static func open_file(titre: String, done: Callable) -> void:
 	## « done » reçoit le contenu du fichier choisi, vide si le joueur a renoncé.
-	page().call("fichier", titre, _callback("fichier", func(a: Array) -> void:
+	page().call("fichier", Langue.t(titre), _callback("fichier", func(a: Array) -> void:
 		var js := _js()
 		var b := PackedByteArray()
 		if a.size() > 0 and a[0] is Object and js.call("is_js_buffer", a[0]):

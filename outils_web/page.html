@@ -55,19 +55,19 @@ $GODOT_HEAD_INCLUDE
 <div id="accueil" class="voile">
 	<img id="logo" src="logo.png" alt="$GODOT_PROJECT_NAME" width="560" height="560">
 	<div id="barre"><b></b></div>
-	<div id="etat">On prépare le voyage…</div>
+	<div id="etat" data-mot>On prépare le voyage…</div>
 </div>
 
 <div id="iphone" class="voile" hidden>
 	<div class="carte">
-		<h1>Mets le jeu sur ton écran d'accueil</h1>
+		<h1 data-mot>Mets le jeu sur ton écran d'accueil</h1>
 		<ol>
-			<li>Touche <svg viewBox="0 0 24 24" fill="none" stroke="#4a7de0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H5v12h14V9h-3M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg> <b>Partager</b>, en bas ou en haut de Safari.</li>
-			<li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
-			<li>Ouvre le jeu avec sa nouvelle icône.</li>
+			<li><span data-mot>Touche</span> <svg viewBox="0 0 24 24" fill="none" stroke="#4a7de0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H5v12h14V9h-3M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg> <span data-mot><b>Partager</b>, en bas ou en haut de Safari.</span></li>
+			<li data-mot>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
+			<li data-mot>Ouvre le jeu avec sa nouvelle icône.</li>
 		</ol>
-		<p>Le jeu prendra tout l'écran, et ta partie sera bien gardée. Une partie commencée ici, dans Safari, ne suivra pas dans l'icône.</p>
-		<div class="boutons"><button id="ici" class="bouton doux">Jouer ici quand même</button></div>
+		<p data-mot>Le jeu prendra tout l'écran, et ta partie sera bien gardée. Une partie commencée ici, dans Safari, ne suivra pas dans l'icône.</p>
+		<div class="boutons"><button id="ici" class="bouton doux" data-mot>Jouer ici quand même</button></div>
 	</div>
 </div>
 
@@ -75,10 +75,10 @@ $GODOT_HEAD_INCLUDE
 
 <div id="tourne" class="voile">
 	<svg viewBox="0 0 100 100" fill="none" stroke="#fff8ec" stroke-width="5" stroke-linejoin="round"><rect x="30" y="10" width="40" height="80" rx="9"/><path d="M45 81h10" stroke-linecap="round"/></svg>
-	Tourne ton téléphone
+	<span data-mot>Tourne ton téléphone</span>
 </div>
 
-<noscript><div class="voile" style="z-index:12;background:#231e41">Le jeu a besoin de JavaScript.</div></noscript>
+<noscript><div class="voile" style="z-index:12;background:#231e41">Le jeu a besoin de JavaScript. This game needs JavaScript.</div></noscript>
 
 <script src="$GODOT_URL"></script>
 <script>
@@ -90,6 +90,44 @@ const $ = (id) => document.getElementById(id);
 const pomme = /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const enIcone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
 let moteur = null;
+
+// --- les mots de la page : la langue du jeu, et la première fois celle du téléphone ---------------------------------------------
+const MOTS = {
+	"On prépare le voyage…": ["Getting the trip ready…", "Preparamos el viaje…"],
+	"Mets le jeu sur ton écran d'accueil": ["Put the game on your Home Screen", "Pon el juego en tu pantalla de inicio"],
+	"Touche": ["Tap", "Toca"],
+	"<b>Partager</b>, en bas ou en haut de Safari.": ["<b>Share</b>, at the bottom or the top of Safari.", "<b>Compartir</b>, abajo o arriba en Safari."],
+	"Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.": ["Choose <b>Add to Home Screen</b>, then <b>Add</b>.", "Elige <b>Añadir a pantalla de inicio</b> y luego <b>Añadir</b>."],
+	"Ouvre le jeu avec sa nouvelle icône.": ["Open the game with its new icon.", "Abre el juego con su nuevo icono."],
+	"Le jeu prendra tout l'écran, et ta partie sera bien gardée. Une partie commencée ici, dans Safari, ne suivra pas dans l'icône.": ["The game will fill the whole screen, and your progress will be kept safe. A game started here, in Safari, won't move to the icon.", "El juego ocupará toda la pantalla y tu partida quedará bien guardada. Una partida empezada aquí, en Safari, no pasará al icono."],
+	"Jouer ici quand même": ["Play here anyway", "Jugar aquí de todos modos"],
+	"Tourne ton téléphone": ["Turn your phone", "Gira el teléfono"],
+	"Valider": ["Confirm", "Confirmar"],
+	"Annuler": ["Cancel", "Cancelar"],
+	"Choisir le fichier": ["Choose the file", "Elegir el archivo"],
+	"Touche le bouton, puis choisis où le garder.": ["Tap the button, then choose where to keep it.", "Toca el botón y elige dónde guardarlo."],
+	"Enregistrer": ["Save", "Guardar"],
+	"Fermer": ["Close", "Cerrar"],
+	"Réessayer": ["Try again", "Reintentar"],
+	"Le téléphone manque de mémoire": ["The phone is short of memory", "Al teléfono le falta memoria"],
+	"Ta partie est gardée. Ferme les autres onglets et les autres applis, puis réessaie.": ["Your game is saved. Close the other tabs and apps, then try again.", "Tu partida está guardada. Cierra las otras pestañas y aplicaciones, y vuelve a intentarlo."],
+	"Ce navigateur est trop ancien": ["This browser is too old", "Este navegador es demasiado antiguo"],
+	"Le jeu demande un iPhone à jour (iOS 15 ou plus récent), ou Chrome, Firefox, Edge ou Safari récents.": ["The game needs an up-to-date iPhone (iOS 15 or later), or a recent Chrome, Firefox, Edge or Safari.", "El juego necesita un iPhone actualizado (iOS 15 o posterior), o un Chrome, Firefox, Edge o Safari reciente."],
+	"Le jeu arrive : # Mo sur #": ["Loading the game: # MB of #", "El juego está llegando: # MB de #"],
+	"On réveille l'île…": ["Waking the island up…", "Despertando la isla…"],
+	"Le jeu n'a pas pu s'ouvrir": ["The game couldn't open", "El juego no se ha podido abrir"],
+	"Il faut internet la première fois. Vérifie ta connexion.": ["You need internet the first time. Check your connection.", "La primera vez hace falta internet. Comprueba tu conexión."],
+	"La connexion a peut-être sauté. Réessaie dans un instant.": ["The connection may have dropped. Try again in a moment.", "Quizá se ha cortado la conexión. Inténtalo de nuevo en un momento."],
+};
+const LANGUE = (() => {
+	let l = null;
+	try { l = localStorage.getItem('langue'); } catch { /* pas de réserve ici */ }
+	l = l || (navigator.language || 'fr').slice(0, 2).toLowerCase();
+	return ['en', 'es'].includes(l) ? l : 'fr';
+})();
+const dit = (s, ...n) => { const t = LANGUE === 'fr' || !MOTS[s] ? s : MOTS[s][LANGUE === 'en' ? 0 : 1]; return n.reduce((a, x) => a.replace('#', x), t); };
+document.documentElement.lang = LANGUE;
+for (const e of document.querySelectorAll('[data-mot]')) e.innerHTML = dit(e.innerHTML.trim());
 
 // --- le son ---------------------------------------------------------------------------------------------------------------------
 // Sur iPhone, une page se tait quand le téléphone est en mode Silencieux, sauf si elle annonce qu'elle est là pour jouer du son.
@@ -139,7 +177,7 @@ window.ile = {
 		let r = null;
 		try { r = window.prompt(titre, valeur); } catch { r = null; }
 		if (r !== null || Date.now() - t > 150) { rappel(r); return; }
-		const c = carte(`<h1>${propre(titre)}</h1><input type="text" maxlength="${longueur || 200}" autocomplete="off" autocapitalize="sentences"><div class="boutons"><button class="bouton">Valider</button><button class="bouton doux">Annuler</button></div>`);
+		const c = carte(`<h1>${propre(titre)}</h1><input type="text" maxlength="${longueur || 200}" autocomplete="off" autocapitalize="sentences"><div class="boutons"><button class="bouton">${dit("Valider")}</button><button class="bouton doux">${dit("Annuler")}</button></div>`);
 		const champ = c.querySelector('input'), [oui, non] = c.querySelectorAll('button');
 		champ.value = valeur;
 		const fin = (v) => { champ.blur(); ferme(); rappel(v); };
@@ -150,7 +188,7 @@ window.ile = {
 	},
 	fichier(titre, rappel) {
 		// Un vrai bouton de la page : le navigateur n'ouvre ses fichiers que sous le doigt.
-		const c = carte(`<h1>${propre(titre)}</h1><div class="boutons"><span class="bouton">Choisir le fichier<input type="file"></span><button class="bouton doux">Annuler</button></div>`);
+		const c = carte(`<h1>${propre(titre)}</h1><div class="boutons"><span class="bouton">${dit("Choisir le fichier")}<input type="file"></span><button class="bouton doux">${dit("Annuler")}</button></div>`);
 		c.querySelector('button').onclick = () => { ferme(); rappel(null); };
 		c.querySelector('input').onchange = async (e) => {
 			const f = e.target.files[0];
@@ -161,7 +199,7 @@ window.ile = {
 	remets(nom, texte, sorte) {
 		const donnees = Uint8Array.from(atob(texte), (c) => c.charCodeAt(0));
 		const u = URL.createObjectURL(new Blob([donnees], { type: sorte }));
-		const c = carte(`<h1>${propre(nom)}</h1><p>Touche le bouton, puis choisis où le garder.</p><div class="boutons"><a class="bouton" download="${propre(nom)}" href="${u}">Enregistrer</a><button class="bouton doux">Fermer</button></div>`);
+		const c = carte(`<h1>${propre(nom)}</h1><p>${dit("Touche le bouton, puis choisis où le garder.")}</p><div class="boutons"><a class="bouton" download="${propre(nom)}" href="${u}">${dit("Enregistrer")}</a><button class="bouton doux">${dit("Fermer")}</button></div>`);
 		const fin = () => { ferme(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
 		c.querySelector('button').onclick = fin;
 		c.querySelector('a').onclick = (e) => {
@@ -199,7 +237,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('touchend', () => { if (moteur) eveille(); }, { passive: true });
 
 function panne(titre, texte) {
-	const c = carte(`<h1>${propre(titre)}</h1><p>${propre(texte)}</p><div class="boutons"><button class="bouton">Réessayer</button></div>`);
+	const c = carte(`<h1>${propre(dit(titre))}</h1><p>${propre(dit(texte))}</p><div class="boutons"><button class="bouton">${dit("Réessayer")}</button></div>`);
 	c.querySelector('button').onclick = () => location.reload();
 }
 $('canvas').addEventListener('webglcontextlost', () => {
@@ -255,7 +293,7 @@ async function demarre() {
 		if (MORCEAUX) {
 			const jeu = prends(MORCEAUX, (n, t) => {
 				barre.style.width = `${(100 * n) / t}%`;
-				$('etat').textContent = n < t ? `Le jeu arrive : ${Mo(n)} Mo sur ${Mo(t)}` : 'On réveille l\'île…';
+				$('etat').textContent = n < t ? dit('Le jeu arrive : # Mo sur #', Mo(n), Mo(t)) : dit("On réveille l'île…");
 			});
 			await Promise.all([moteur.init(CONFIG.executable), jeu.then((b) => moteur.preloadFile(b, 'jeu.pck'))]);
 			await moteur.start({ args: ['--main-pack', 'jeu.pck', ...args] });

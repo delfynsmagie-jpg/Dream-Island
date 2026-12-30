@@ -78,6 +78,7 @@ func speak(c: String, after := Callable()) -> void:
 	while Langue.reading():
 		await get_tree().process_frame
 	Langue.settle()
+	Navigateur.speak(c)
 	if after.is_valid():
 		after.call()
 
