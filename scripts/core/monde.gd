@@ -198,6 +198,23 @@ static func liberer(w: Dictionary) -> void:
 	boite(w)
 
 
+static func degager(w: Dictionary) -> int:
+	## Rien sur la passerelle d'un ouvrage posé sur l'eau : un rocher ou un buisson du rivage qui barrait le passage s'en va. Rend combien.
+	var n := 0
+	for o: Dictionary in w.get("batiments", {}).values():
+		if not o.has("g") or not Db.points.has(o.b):
+			continue
+		var from := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), float(Db.points[o.b].get("passerelle", 0.0)), float(Db.points[o.b].taille[1]))
+		var to := Vector2(o.g[0], o.g[1])
+		for k: String in ["rochers", "buissons", "arbres"]:
+			for id: String in w.get(k, {}).keys():
+				var at := Vector2(w[k][id].x, w[k][id].z)
+				if at.distance_to(Geometry2D.get_closest_point_to_segment(at, from, to)) < 1.36:
+					w[k].erase(id)
+					n += 1
+	return n
+
+
 static func boite(w: Dictionary) -> String:
 	## La boîte aux lettres, devant la maison. Rend son numéro, ou « » s'il n'y a pas encore de maison.
 	for id: String in w.poses:

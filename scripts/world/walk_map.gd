@@ -28,6 +28,11 @@ var _ways := {}                         ## retours déjà mesurés : case d'arri
 var _late: Array = []                   ## endroits retouchés pendant le calcul : [centre, rayon]
 
 
+var ways := {}                          ## allées plus étroites qu'une case, à travers un ouvrage : clef -> points que l'on relie l'un à l'autre
+var _way_ids := {}                      ## clef -> [premier numéro dans le graphe, combien]
+var _next := 0
+
+
 func setup(d: IslandData) -> void:
 	data = d
 
@@ -67,6 +72,7 @@ func clear_shapes() -> void:
 	_hash.clear()
 	floors.clear()
 	_ways.clear()
+	ways.clear()
 	raft = Vector3.ZERO
 
 
@@ -428,6 +434,7 @@ func build_aside() -> void:
 	twin._boxes = _boxes.duplicate(true)
 	twin._hash = _hash.duplicate(true)
 	twin.floors = floors.duplicate()
+	twin.ways = ways.duplicate()
 	_blank()
 	_late.clear()
 	building = true
@@ -446,10 +453,17 @@ func build_aside() -> void:
 	_hs = twin._hs
 	_kind = twin._kind
 	_soft = twin._soft
+	_way_ids = twin._way_ids
+	_next = twin._next
 	building = false
 	for l: Array in _late:
 		rebuild_area(l[0], l[1])
 	_late.clear()
+	for key: String in _way_ids.keys() + ways.keys():      # ce qui a été bâti ou enlevé pendant le calcul
+		if not ways.has(key):
+			_lift(key)
+		elif not _way_ids.has(key):
+			_lay(key)
 
 
 func _blank() -> void:
@@ -463,6 +477,8 @@ func _blank() -> void:
 	_kind.resize(_width * _width)
 	_soft = PackedByteArray()
 	_soft.resize(_width * _width)
+	_way_ids.clear()
+	_next = 0
 
 
 func build_grid() -> void:
@@ -476,6 +492,57 @@ func build_grid() -> void:
 	for i in range(-_half, _half + 1):
 		for j in range(-_half, _half + 1):
 			_link_node(i, j)
+	for key: String in ways:
+		_lay(key)
+
+
+# --- les allées étroites ------------------------------------------------------------------------------------------------------
+
+func add_way(key: String, pts: PackedVector2Array) -> void:
+	## Une allée dont on connaît le milieu, entre deux obstacles : le graphe d'une case par mètre pourrait la manquer selon
+	## l'orientation de l'ouvrage. On la suit alors pas à pas.
+	remove_way(key)
+	var fine := PackedVector2Array([pts[0]])
+	for k in range(1, pts.size()):
+		var n := maxi(1, ceili(pts[k - 1].distance_to(pts[k]) / 0.8))
+		for m in range(1, n + 1):
+			fine.append(pts[k - 1].lerp(pts[k], float(m) / n))
+	ways[key] = fine
+	if _width > 1 and not building:
+		_lay(key)
+
+
+func remove_way(key: String) -> void:
+	ways.erase(key)
+	_lift(key)
+
+
+func _lift(key: String) -> void:
+	if not _way_ids.has(key) or building:
+		return
+	for k in int(_way_ids[key][1]):
+		if _astar.has_point(int(_way_ids[key][0]) + k):
+			_astar.remove_point(int(_way_ids[key][0]) + k)
+	_way_ids.erase(key)
+
+
+func _lay(key: String) -> void:
+	_lift(key)
+	var pts: PackedVector2Array = ways[key]
+	var first := _width * _width + _next
+	_next += pts.size()
+	_way_ids[key] = [first, pts.size()]
+	for k in pts.size():
+		var p := pts[k]
+		_astar.add_point(first + k, p, 1.0)
+		var h := height(p.x, p.y)
+		if k > 0 and _edge_ok(p, pts[k - 1], h):
+			_astar.connect_points(first + k, first + k - 1)
+		var c := Vector2i(p.round())
+		for i in range(c.x - 1, c.x + 2):
+			for j in range(c.y - 1, c.y + 2):
+				if maxi(absi(i), absi(j)) <= _half and _astar.has_point(_id(i, j)) and _edge_ok(p, Vector2(i, j), h):
+					_astar.connect_points(first + k, _id(i, j))
 
 
 func rebuild_area(center: Vector2, radius: float) -> void:
@@ -499,6 +566,9 @@ func rebuild_area(center: Vector2, radius: float) -> void:
 	for i in range(maxi(a.x - 1, -_half), mini(b.x + 1, _half) + 1):
 		for j in range(maxi(a.y - 1, -_half), mini(b.y + 1, _half) + 1):
 			_link_node(i, j)
+	for key: String in ways:
+		if Array(ways[key]).any(func(p: Vector2) -> bool: return p.distance_to(center) < radius + 3.0):
+			_lay(key)
 
 
 func _make_node(i: int, j: int) -> void:

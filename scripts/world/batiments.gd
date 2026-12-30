@@ -129,7 +129,7 @@ func put(id: String) -> void:
 	root.rotation.y = yaw
 	add_child(root)
 	var pts: Dictionary = Db.points[b]
-	var r := {"node": root, "b": b, "at": root.position, "yaw": yaw, "shapes": [], "acts": [], "floors": [], "lights": [], "work": work}
+	var r := {"node": root, "b": b, "at": root.position, "yaw": yaw, "shapes": [], "acts": [], "floors": [], "ways": [], "lights": [], "work": work}
 	nodes[id] = r
 	if on_water(b):
 		_gangway(r, b, c, yaw)
@@ -206,6 +206,10 @@ func put(id: String) -> void:
 		var q := local2(c, yaw, k[0], k[1])
 		var fy: float = y + float(k[4])
 		r.floors.append(walk.add_floor(q.x, q.y, k[2], k[3], yaw, func(_x: float, _z: float) -> float: return fy))
+	for k: Array in pts.get("allees", []):
+		var key := "%s:%d" % [id, r.ways.size()]
+		walk.add_way(key, PackedVector2Array(k.map(func(q: Array) -> Vector2: return local2(c, yaw, q[0], q[1]))))
+		r.ways.append(key)
 	_extras(id, o, r, pts)
 	for k in pts.get("lum", []).size():
 		var l: Array = pts.lum[k]
@@ -376,6 +380,8 @@ func _drop(r: Dictionary) -> void:
 		walk.remove_shape(s)
 	for f in r.floors:
 		walk.remove_floor(f)
+	for k in r.get("ways", []):
+		walk.remove_way(k)
 	for i in r.acts:
 		inter.remove(i)
 	for l in r.lights:
@@ -704,6 +710,8 @@ func _check_sea(b: String, c: Vector2, yaw: float, ignore := "") -> String:
 		ign2[k] = true
 	if walk.hit(way.bout, Vector2(0.85, 0.75), yaw, ign2) != WalkMap.NONE:
 		return "Quelque chose gêne au pied de la passerelle"
+	if walk.hit(local2(c, yaw, float(Db.points[b].get("passerelle", 0.0)), half_of(b).y + float(way.l) * 0.5), Vector2(0.80, float(way.l) * 0.5), yaw, ign2) != WalkMap.NONE:
+		return "Quelque chose gêne la passerelle : décale un peu"
 	if not walk.connected(threshold("maison"), way.bout):
 		return "On ne pourrait pas y aller à pied"
 	return ""

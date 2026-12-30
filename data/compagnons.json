@@ -953,7 +953,7 @@
   "poulpe": {
    "nom": "Petit poulpe",
    "genre": "m",
-   "cle": "abysses",
+   "cle": "bateau",
    "cadeau": true,
    "cri": "bulle",
    "ton": 1.25,

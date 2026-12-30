@@ -145,6 +145,11 @@ static func where(id: String) -> String:
 				return "en mer. Il te faut un petit bateau : Nérée en vend un" + ("" if Navigation.open() else ", au niveau %d" % Navigation.level())
 			return {"verre_poli": "au Rocher du Phare, sur la grève, et parfois dans les bouteilles à la mer", "bois_flotte": "sur la grève des îlots, surtout près de l'épave",
 				"plume_macareux": "au Rocher aux Macareux. Contre un poisson, ils t'en laissent trois"}[id]
+		"corail_lumineux", "eponge_abysse", "ecaille_abysse", "cristal_marin", "encre_etoile", "perle_noire":
+			if not Navigation.owned():
+				return "tout au fond de la mer. Il te faut un petit bateau : Nérée en vend un" + ("" if Navigation.open() else ", au niveau %d" % Navigation.level())
+			return "au fond de la mer, dans " + String({"corail_lumineux": "le jardin de corail", "eponge_abysse": "la forêt de varech", "ecaille_abysse": "la plaine des lanternes", "cristal_marin": "la plaine des lanternes",
+				"encre_etoile": "la plaine des lanternes et près du temple", "perle_noire": "les grandes huîtres violettes"}[id]) + ". Va au large, saute de ton bateau et plonge"
 		"@fruit":
 			return "secoue les arbres"
 		"@poisson":

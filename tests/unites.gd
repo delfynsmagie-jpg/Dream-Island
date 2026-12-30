@@ -3461,6 +3461,48 @@ func t_besoins() -> void:
 		check("aucun « songe » oublie : %s" % t, not JSON.stringify(Db.batiments.get(t, Db.dialogues.get(t, {}))).contains(" songes"))
 
 
+func t_passerelles() -> void:
+	## Partout où la mairie propose l'aéroport ou le quai des marchandises, on y entre à pied. Et un rocher resté sur la passerelle d'une
+	## partie plus ancienne s'en va.
+	Vitrine.prepare()
+	for b: String in ["aeroport", "quai_cargo"]:
+		Jeu.monde.batiments.erase(b)
+	var W := _world()
+	var bat: Batiments = W.batiments
+	var walk: WalkMap = W.walk
+	walk.build_grid()
+	var from: Vector2 = bat.threshold("maison")
+	for b: String in ["aeroport", "quai_cargo"]:
+		var spots := {}
+		for k in 12:
+			var o := bat.suggest_sea(b, Vector2.from_angle(k * TAU / 12.0) * Vector2(66.0, 44.0))
+			if not o.is_empty():
+				spots["%.1f %.1f" % [o.x, o.z]] = o
+		check("%s : plusieurs places le long de la côte (%d)" % [b, spots.size()], spots.size() >= 3)
+		for k: String in spots:
+			var o: Dictionary = spots[k]
+			o.merge({"b": b, "v": 0, "j": 0})
+			Jeu.monde.batiments["essai"] = o
+			bat.put("essai")
+			walk.build_grid()
+			var door: Vector2 = bat.threshold(b)
+			var way := walk.find_path(from, door)
+			check("%s en %s : on y entre à pied" % [b, k], not way.is_empty() and way[-1].distance_to(door) < 0.35)
+			bat.take_away("essai")
+			Jeu.monde.batiments.erase("essai")
+			walk.build_grid()
+	W.root.queue_free()
+	await get_tree().process_frame
+	# une partie de la 0.22 : un rocher et un buisson sur la passerelle, un arbre à côté
+	var w := Monde.vide(1)
+	w.batiments["a"] = {"b": "aeroport", "x": 59.6, "z": 38.8, "r": 200.0, "g": [55.1, 29.0], "v": 0, "j": 0}
+	var there := func(x: float, z: float) -> Dictionary: return {"x": x, "z": z, "r": 0, "s": 1.0, "t": "rocher3"}
+	w.rochers = {"r1": there.call(57.24, 33.66), "r2": there.call(48.0, 20.0)}
+	w.buissons = {"b1": there.call(55.6, 30.4)}
+	w.arbres = {"a1": there.call(60.4, 28.0)}
+	check("la passerelle se dégage, le reste ne bouge pas", Monde.degager(w) == 2 and w.rochers.keys() == ["r2"] and w.buissons.is_empty() and w.arbres.size() == 1 and Monde.degager(w) == 0)
+
+
 func t_ouvrages() -> void:
 	## Le temps des travaux avance avec la vraie heure ; dormir le termine ; l'accélérer coûte cher et se paie en piécettes.
 	Jeu.state.started = true

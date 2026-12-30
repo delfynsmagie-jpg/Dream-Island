@@ -92,7 +92,8 @@ def fiche():
     p = os.path.join(ROOT, "data/batiments_points.json"); d = json.load(open(p, encoding="utf-8")); X, Z = HALL
     d["aeroport"].update(eau=0.85, passerelle=0.9, porte=[X, Z + 1.72], seuil=[X, Z + 2.45], planchers=[[0, 0, RX, RZ, 0]], sansmur=True,
                          obstacles=[[X, Z, 2.80, 1.68], [-8.82, 1.70, 0.42, 0.36], [-7.55, 3.55, 0.60, 0.24], [-3.42, 3.85, 0.42, 0.30]], ronds=[[TOUR[0], TOUR[1], 0.98], [-0.37, 1.28, 0.42], [4.35, 4.15, 0.14]],
-                         avion=[2.9, 1.15, 180], heli=[HELI[0], HELI[1], 90], piste=[0.0, PZ])
+                         avion=[2.9, 1.15, 180], heli=[HELI[0], HELI[1], 90], piste=[0.0, PZ],
+                         allees=[[[0.9, 5.3], [0.9, 4.2], [0.2, 3.4], [-1.2, 3.1], [-2.4, 3.09], [-3.42, 3.09], [-4.4, 3.1], [-5.6, 3.4]]])      # de la passerelle a la porte, entre le hall et les valises
     json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 

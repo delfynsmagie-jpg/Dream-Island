@@ -265,7 +265,7 @@ def poulpe():
     return b.dur("Collier", collier((0, y0 - 0.046, 0.004), 0.094, 0.090, 0.0))
 
 
-BETE = {"nom": "Petit poulpe", "genre": "m", "cle": "abysses", "cadeau": True, "cri": "bulle", "ton": 1.25, "desc": "Il gardait le coffre du temple. Maintenant, c'est toi qu'il garde.", "robe": [21, 10, 12], "aime": ["biscuit_os", "poisson_grille", "soupe_algues", "sorbet_arc"], "mange": ["plat", "poisson", "fruit"],
+BETE = {"nom": "Petit poulpe", "genre": "m", "cle": "bateau", "cadeau": True, "cri": "bulle", "ton": 1.25, "desc": "Il gardait le coffre du temple. Maintenant, c'est toi qu'il garde.", "robe": [21, 10, 12], "aime": ["biscuit_os", "poisson_grille", "soupe_algues", "sorbet_arc"], "mange": ["plat", "poisson", "fruit"],
         "trouve": [["coquillage_nacre", 5, 0], ["algue", 5, 0], ["etoile_de_mer", 4, 0], ["corail", 4, 1], ["corail_lumineux", 3, 2], ["ecaille_abysse", 2, 3], ["cristal_marin", 2, 4], ["perle_noire", 1, 5]], "magie": [["bulles", 0, 0.16, 0, 0.22, "#d8f5ff", "#bfeaff", 6]]}
 PELAGE = ["Grenadine", "#F0705E"]
 
