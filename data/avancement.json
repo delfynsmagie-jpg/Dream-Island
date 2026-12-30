@@ -5,105 +5,105 @@
    "id": "quetes",
    "nom": "Quêtes",
    "icone": "quete",
-   "max": 0,
+   "max": 164,
    "pts": 20
   },
   {
    "id": "chapitres",
    "nom": "Chapitres finis",
    "icone": "livre",
-   "max": 0,
+   "max": 44,
    "pts": 60
   },
   {
    "id": "batiments",
    "nom": "Bâtiments",
    "icone": "construire",
-   "max": 0,
+   "max": 20,
    "pts": 80
   },
   {
    "id": "maison",
    "nom": "Ta maison",
    "icone": "maison",
-   "max": 0,
+   "max": 8,
    "pts": 60
   },
   {
    "id": "voisins",
    "nom": "Voisins",
    "icone": "amis",
-   "max": 0,
+   "max": 5,
    "pts": 80
   },
   {
    "id": "coeurs",
    "nom": "Cœurs gagnés",
    "icone": "coeur",
-   "max": 0,
+   "max": 235,
    "pts": 6
   },
   {
    "id": "especes",
    "nom": "Trouvailles différentes",
    "icone": "recherche",
-   "max": 0,
+   "max": 230,
    "pts": 12
   },
   {
    "id": "musee",
    "nom": "Dons au musée",
    "icone": "musee",
-   "max": 0,
+   "max": 94,
    "pts": 12
   },
   {
    "id": "objets",
    "nom": "Meubles différents",
    "icone": "meuble",
-   "max": 0,
+   "max": 450,
    "pts": 5
   },
   {
    "id": "tenues",
    "nom": "Vêtements",
    "icone": "cintre",
-   "max": 0,
+   "max": 94,
    "pts": 5
   },
   {
    "id": "succes",
    "nom": "Succès",
    "icone": "medaille",
-   "max": 0,
+   "max": 140,
    "pts": 40
   },
   {
    "id": "compagnons",
    "nom": "Compagnons",
    "icone": "patte",
-   "max": 0,
+   "max": 16,
    "pts": 50
   },
   {
    "id": "vehicules",
    "nom": "Véhicules",
    "icone": "velo",
-   "max": 0,
+   "max": 10,
    "pts": 60
   },
   {
    "id": "courses",
    "nom": "Courses gagnées",
    "icone": "coupe",
-   "max": 0,
+   "max": 300,
    "pts": 6
   },
   {
    "id": "etoiles",
    "nom": "Étoiles des jeux",
    "icone": "etoile",
-   "max": 0,
+   "max": 135,
    "pts": 10
   }
  ]

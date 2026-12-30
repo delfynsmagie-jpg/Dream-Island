@@ -32,12 +32,24 @@ class Circuit:
         C = catmull(pts); C2 = np.vstack([C, C[:1]]); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C2, axis=0), axis=1))]); n = int(round(L[-1])); s = np.arange(n) * L[-1] / n
         P = np.stack([np.interp(s, L, C2[:, 0]), np.interp(s, L, C2[:, 1])], 1)
         for _ in range(4): P = (np.roll(P, 1, 0) + P * 2 + np.roll(P, -1, 0)) / 4
+
+        def rayons(P):
+            t = np.roll(P, -1, 0) - np.roll(P, 1, 0); t /= np.linalg.norm(t, axis=1, keepdims=True); a = np.unwrap(np.arctan2(t[:, 0], t[:, 1])); a = np.concatenate([a, a[:1] + np.round((a[-1] - a[0]) / (2 * PI)) * 2 * PI])
+            d = np.linalg.norm(np.roll(P, -1, 0) - P, axis=1); return d / np.maximum(np.abs(np.diff(a)), 1e-6)
+        # aucun virage plus serre que la piste n'est large : sinon le bord interieur se replierait. On arrondit seulement la ou il faut
+        for _ in range(400):
+            r = rayons(P); serre = r < W + 1.3
+            if not serre.any(): break
+            m = serre.astype(float)
+            for _k in range(6): m = np.maximum(m, (np.roll(m, 1) + np.roll(m, -1)) / 2)
+            P = P + ((np.roll(P, 1, 0) + np.roll(P, -1, 0)) / 2 - P) * (0.5 * m)[:, None]
+        # un point tous les metres, pour de bon
+        P2 = np.vstack([P, P[:1]]); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P2, axis=0), axis=1))]); n = int(round(L[-1])); s = np.arange(n) * L[-1] / n; P = np.stack([np.interp(s, L, P2[:, 0]), np.interp(s, L, P2[:, 1])], 1)
         y = relief(P[:, 0], P[:, 1])
         for _ in range(4): y = np.mean([np.roll(y, k) for k in range(-5, 6)], 0)
         t = np.roll(P, -1, 0) - np.roll(P, 1, 0); t /= np.linalg.norm(t, axis=1, keepdims=True)
         self.P, self.Y, self.T, self.pas = P, y, t, L[-1] / n; self.N = np.stack([-t[:, 1], t[:, 0]], 1); self.long = self.pas * n
-        a = np.unwrap(np.arctan2(t[:, 0], t[:, 1])); a = np.concatenate([a, a[:1] + np.round((a[-1] - a[0]) / (2 * PI)) * 2 * PI]); k = np.abs(np.diff(a)) / self.pas; k = np.convolve(np.concatenate([k[-3:], k, k[:3]]), np.ones(7) / 7, "valid")
-        print("  longueur %.0f m, virage le plus serre : rayon %.1f m (demi-largeur %.1f), pente %.2f" % (self.long, 1 / k.max(), W, np.abs(np.diff(y)).max() / self.pas))
+        print("  longueur %.0f m, virage le plus serre : rayon %.1f m (demi-largeur %.1f), pente %.2f" % (self.long, rayons(P).min(), W, np.abs(np.diff(y)).max() / self.pas))
 
     def point(self, s, u, dy=0.0):
         k = (s / self.pas) % len(self.P); i = int(k); f = k - i; j = (i + 1) % len(self.P); p = self.P[i] * (1 - f) + self.P[j] * f; n = self.N[i] * (1 - f) + self.N[j] * f

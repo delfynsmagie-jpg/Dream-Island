@@ -21,11 +21,13 @@ static func totals() -> Dictionary:
 	for id: String in Db.collections:
 		if id not in ["meubles", "vetements"]:
 			found += Db.items.keys().filter(func(k: String) -> bool: return _in(id, k)).size()
+	# trois étoiles au plus par jeu et par difficulté, au kiosque de la récré, dans les métiers, dans les airs et sur scène
+	var stars := 3 * (Recre.JEUX.size() * Recre.DUR.size() + Metiers.LISTE.size() * Metiers.RANGS.size() + Vol.JEUX.size() * Vol.RANGS.size()) + int(Db.succes.scene_4.n)
 	return {
-		"quetes": Guide.steps().size(), "chapitres": Guide.CHAPITRES.size(), "batiments": kinds().size(), "maison": 8,
-		"voisins": 10, "coeurs": Db.habitants.size() * 5, "especes": found, "musee": Musee.members("poisson").size() + Musee.members("insecte").size() + Musee.members("fossile").size(),
-		"objets": Db.items.keys().filter(func(k: String) -> bool: return _in("meubles", k)).size(), "tenues": 120, "succes": Db.succes.size(),
-		"compagnons": 12, "vehicules": Db.vehicules.size(), "courses": 300, "etoiles": 220,
+		"quetes": Guide.steps().size(), "chapitres": Guide.CHAPITRES.size(), "batiments": kinds().size(), "maison": int(Db.succes.maison_2.n),
+		"voisins": Residents.MAX, "coeurs": Db.habitants.size() * 5, "especes": found, "musee": Musee.members("poisson").size() + Musee.members("insecte").size() + Musee.members("fossile").size(),
+		"objets": Db.items.keys().filter(func(k: String) -> bool: return _in("meubles", k)).size(), "tenues": Db.wardrobe["items"].filter(func(w: Dictionary) -> bool: return w.has("prix") and not w.has("pour")).size(), "succes": Db.succes.size(),
+		"compagnons": Db.betes.places.size() + Db.betes.especes.values().filter(func(e: Dictionary) -> bool: return e.get("cadeau", false)).size(), "vehicules": Db.vehicules.size(), "courses": 300, "etoiles": stars,
 	}
 
 
@@ -57,7 +59,7 @@ static func counts() -> Dictionary:
 		"batiments": open.size(), "maison": int(Jeu.home.maison.niveau), "voisins": Residents.count(),
 		"coeurs": Db.habitants.keys().reduce(func(a: int, w: String) -> int: return a + mini(5, Jeu.hearts(w)), 0),
 		"especes": found, "musee": Jeu.state.musee.size(), "objets": Db.items.keys().filter(func(k: String) -> bool: return _in("meubles", k) and Progres.known(k)).size(),
-		"tenues": Jeu.state.outfits.size(), "succes": Jeu.state.succes.keys().filter(func(s: String) -> bool: return Db.succes.has(s)).size(),
+		"tenues": Jeu.state.outfits.filter(func(w: String) -> bool: return Db.wardrobe_item(w).has("prix")).size(), "succes": Jeu.state.succes.keys().filter(func(s: String) -> bool: return Db.succes.has(s)).size(),
 		"compagnons": Compagnons.store().liste.size(), "vehicules": Vehicules.store().a.size(),
 		"courses": Rollers.SORTES.reduce(func(a: int, s: String) -> int: return a + mini(100, int(Rollers.book(s).victoires)), 0), "etoiles": stars,
 	}
