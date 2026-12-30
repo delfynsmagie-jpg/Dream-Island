@@ -2159,7 +2159,7 @@ func refuse(i: Interactable) -> bool:
 	var words: String = {
 		"lettre": "C'est le courrier %s. Même les îles ont droit à leurs secrets." % Style.de(host_name),
 		"lit": "Le lit %s a l'air très moelleux. On ne s'endort pas chez les gens, ils finissent par éteindre la lumière." % Style.de(host_name),
-		"mairie": "Le registre de l'île appartient %s." % ("à " + host_name),
+		"mairie": "Le registre de l'île appartient à %s." % host_name,
 		"fete": "Les fêtes d'ici, c'est %s qui les organise. Glisse-lui l'idée !" % host_name,
 		"borne": "La borne de course attend l'habitant de l'île. Demande à %s de lancer un départ." % host_name,
 	}.get(i.kind, "")

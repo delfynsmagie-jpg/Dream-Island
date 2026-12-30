@@ -262,6 +262,7 @@ func _on_found() -> void:
 			continue                     # des joueurs à Belle-Étoile : on les retrouve en prenant le paquebot
 		var same := Protocole.same_version(f.version)
 		var full: bool = f.joueurs >= Protocole.JOUEURS
+		Langue.keep([f.nom, f.hote])
 		var t := Tuile.new(Vector2(300, 108), f.nom, "Chez %s, %d joueur%s sur 5" % [f.hote, f.joueurs, "s" if f.joueurs > 1 else ""] if same else "Version %s du jeu : installez la même APK des deux côtés" % f.version, Style.icon("ile"), Style.MENTHE)
 		t.on = same and not full
 		t.set_meta("id", k)
@@ -306,6 +307,7 @@ func _by_hand() -> void:
 func _page_code() -> void:
 	var w := body.size.x
 	var lost: bool = _found.get("hote", "") == ""
+	Langue.keep([_found.get("nom", ""), _found.get("hote", "")])
 	_text(_error if _error != "" else ("%s : demande son code à %s" % [_found.nom, _found.hote] if not lost else "Tape le code écrit sur l'écran de ton ami"), Vector2(20, 0), w * 0.5 - 30, 25, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
 	_error = ""
 	var boxes := Control.new()

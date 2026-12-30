@@ -17,7 +17,7 @@ const DOSSIER := "res://data/langues/"
 const TROU := "%[-+0-9.]*[sdfx]|\\{[A-Za-z_]+\\}"
 ## Les noms espagnols dont la fin trompe sur le genre.
 const ELLAS := ["luz", "flor", "red", "nube", "noche", "llave", "miel", "leche", "fuente", "torre", "calle", "tarde", "voz", "pared", "imagen", "mano", "foto", "sal", "raíz", "nuez", "clase", "vez", "piel", "carne", "nieve", "nave", "serpiente", "flores", "luces", "nubes", "redes", "llaves", "fotos", "manos", "raíces", "estatua", "nueces", "torres"]
-const ELLOS := ["mapa", "día", "planeta", "cometa", "agua", "alba", "alga", "ancla", "arpa", "hacha", "ala", "ave", "águila", "ama", "arma", "pirata", "panda", "alma"]
+const ELLOS := ["avión", "camión", "gorrión", "mapa", "día", "planeta", "cometa", "agua", "alba", "alga", "ancla", "arpa", "hacha", "ala", "ave", "águila", "ama", "arma", "pirata", "panda", "alma"]
 const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 const RETENUES := 4000               # phrases déjà traduites, gardées sous la main
 
@@ -116,6 +116,20 @@ static func _put(l: Langue) -> void:
 	if l != null:
 		TranslationServer.add_translation(l)
 	TranslationServer.set_locale(code())
+
+
+static func keep(given: Array) -> void:
+	## Les noms que les joueurs ont choisis (eux, leur île, leurs compagnons) s'affichent tels quels : un chien appelé Filou reste Filou.
+	var fresh := false
+	for n: Variant in given:
+		var s := String(n).strip_edges()
+		if s.length() > 1 and not names.has(s):
+			names[s] = true
+			fresh = true
+	if fresh and current != null:
+		current._lock.lock()
+		current._done.clear()
+		current._lock.unlock()
 
 
 static func t(s: String) -> String:
@@ -283,6 +297,8 @@ func say(s: String) -> String:
 			r = [String(r[0]).replace(" : ", ": ").replace(" !", "!").replace(" ?", "?").replace(" ;", ";"), r[1]]
 		if locale == "en" and s.contains(" h"):
 			r = [_english_hours(r[0]), r[1]]
+		elif locale == "es" and r[0] != s:          # « a el », « de el » n'existent pas
+			r = [String(r[0]).replace(" a el ", " al ").replace(" de el ", " del "), r[1]]
 		if _done.size() > RETENUES:
 			_done.clear()
 		_done[s] = r[0]
@@ -320,9 +336,11 @@ func _find(s: String, depth: int) -> Array:
 
 
 func _seek(s: String, depth: int) -> Array:
+	if s == "" or names.has(s):
+		return [s, true]
 	if _exact.has(s):
 		return [_exact[s], true]
-	if s == "" or not _speaks(s) or names.has(s):
+	if not _speaks(s):
 		return [s, true]
 	var day := _dated(s)
 	if day != "":
@@ -373,8 +391,8 @@ func _seek(s: String, depth: int) -> Array:
 			if r[1]:
 				return r
 		var a := _article.search(s)
-		# « de 7 h à 22 h » : la même phrase, sans la majuscule du début
-		if s.left(1) != s.left(1).to_upper():
+		# « de 7 h à 22 h » : la même phrase que « De 7 h à 22 h »
+		if s.begins_with("de ") and s.substr(3, 1).is_valid_int():
 			var up := _by_model(s.left(1).to_upper() + s.substr(1), depth + 1)
 			if up[1]:
 				return [String(up[0]).left(1).to_lower() + String(up[0]).substr(1), true]
@@ -490,7 +508,7 @@ func _by_letters(s: String) -> Array:
 	if s == s.to_upper() and s.length() > 1:
 		return [out.to_upper(), true]
 	if s.left(1) != s.left(1).to_upper():
-		return [out if locale == "de" else out.left(1).to_lower() + out.substr(1), true]
+		return [out if locale == "de" or _titled(out) else out.left(1).to_lower() + out.substr(1), true]
 	return [out.left(1).to_upper() + out.substr(1), true]
 
 
@@ -584,6 +602,8 @@ func _place(small: String) -> String:
 	## « au Café », « à la mairie »
 	var last := small.get_slice(" ", 0)
 	var she := _she(last)
+	if locale == "es" and last.ends_with("s"):
+		return ("en las " if she else "en los ") + small
 	return {"en": "at the ", "es": "en la " if she else "en el ", "it": "a ", "pt": "na " if she else "no ", "de": ""}.get(locale, "") + small
 
 
@@ -591,14 +611,29 @@ func _she(word: String) -> bool:
 	## Un nom féminin ? En espagnol, « el agua » et « la flor » se retiennent, le reste se devine à la dernière lettre.
 	if locale == "es" and (word in ELLAS or word in ELLOS):
 		return word in ELLAS
-	return word.ends_with("a") or word.ends_with("as") or word.ends_with("ción") or word.ends_with("ção") or (locale == "es" and word.ends_with("dad"))
+	if locale == "es" and word.ends_with("ión"):
+		return word not in ["avión", "camión", "gorrión"]
+	return word.ends_with("a") or word.ends_with("as") or word.ends_with("ção") or (locale == "es" and word.ends_with("dad"))
+
+
+static func _titled(noun: String) -> bool:
+	## « Garden Shop », « Café del Oso » : un nom à plusieurs majuscules les garde toutes.
+	var words := noun.split(" ", false)
+	if words.is_empty() or words[0].to_lower() in ["the", "a", "an", "el", "la", "los", "las", "un", "una", "unos", "unas", "il", "lo", "gli", "le", "o", "os", "as", "um", "uma"]:
+		return false
+	for k in range(1, words.size()):
+		if words[k].left(1) != words[k].left(1).to_lower():
+			return true
+	return false
 
 
 func _determined(article: String, noun: String, src: String) -> String:
 	## Un nom et son article, dans la langue choisie. L'allemand s'en passe : on n'y devine pas le genre d'un mot.
-	var small := noun if locale == "de" or src.left(1) != src.left(1).to_lower() else noun.left(1).to_lower() + noun.substr(1)
+	var small := noun if locale == "de" or src.left(1) != src.left(1).to_lower() or _titled(noun) else noun.left(1).to_lower() + noun.substr(1)
 	var first := small.left(1).to_lower()
-	if locale == "es" and article.begins_with("a") or article.begins_with("à"):
+	if article == "à" and src.left(1) != src.left(1).to_lower():        # « à Grisou »
+		return {"en": "to ", "es": "a ", "it": "a ", "pt": "a ", "de": "zu "}.get(locale, "") + small
+	if article.begins_with("au") or article.begins_with("à"):
 		return _place(small)
 	var kind := "un" if article in ["un", "une"] else ("des" if article in ["des", "du", "de la", "de l'", "de l’"] else ("de" if article in ["de", "d'", "d’"] else ("a" if article.begins_with("à") or article.begins_with("au") else "le")))
 	if src.left(1) != src.left(1).to_lower():

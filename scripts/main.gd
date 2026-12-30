@@ -1049,6 +1049,10 @@ func _wait(s: float) -> void:
 func _process(delta: float) -> void:
 	if mode == Mode.CHARGEMENT:
 		return
+	_names_t -= delta
+	if _names_t <= 0.0:
+		_names_t = 1.0
+		_keep_names()
 	_day_t -= delta
 	if _day_t <= 0.0 and mode != Mode.TITRE and mode != Mode.CREATION:
 		_day_t = 0.25
@@ -1090,6 +1094,24 @@ func _process(delta: float) -> void:
 	if _save_t > SAVE_EVERY:
 		_save_t = 0.0
 		save()
+
+
+var _names_t := 0.0
+
+
+func _keep_names() -> void:
+	## Dans une autre langue, les noms choisis par les joueurs restent les leurs.
+	if Langue.current == null:
+		return
+	var l: Array = [Jeu.state.get("name", ""), Jeu.home.get("nom", ""), Jeu.monde.get("nom", ""), share.host_name]
+	for p: Dictionary in Compagnons.all():
+		l.append(p.n)
+	for r: Dictionary in Ferme.store().values():
+		if r.e != "abeille":
+			l.append(r.get("n", ""))
+	for f: Dictionary in share.friends.values():
+		l.append(f.get("nom", ""))
+	Langue.keep(l)
 
 
 func _control() -> void:
@@ -1851,9 +1873,9 @@ func _tool_worn(tool: String, left: int) -> void:
 		Son.play("eboulis", -6.0, 1.5)
 		Settings.vibrate(60)
 		player.avatar.set_expression("surpris", 1.8)
-		news.push("%s %s est %s" % ["Ta" if her else "Ton", n, "cassée" if her else "cassé"], Db.icon(tool), [[Style.icon("marteau"), "L'établi sait en refaire %s" % ("une" if her else "un")], [Db.icon("or"), "En or, %s ne s'userait jamais" % ("elle" if her else "il")]], Style.CORAIL)
+		news.push(("Ta %s est cassée" if her else "Ton %s est cassé") % n, Db.icon(tool), [[Style.icon("marteau"), "L'établi sait en refaire une" if her else "L'établi sait en refaire un"], [Db.icon("or"), "En or, elle ne s'userait jamais" if her else "En or, il ne s'userait jamais"]], Style.CORAIL)
 	elif left in [10, 3]:
-		hud.toast("%s %s s'use : encore %d fois" % ["Ta" if her else "Ton", n, left], Db.icon(tool))
+		hud.toast(("Ta %s s'use : encore %d fois" if her else "Ton %s s'use : encore %d fois") % [n, left], Db.icon(tool))
 
 
 func _rummage(i: Interactable) -> void:

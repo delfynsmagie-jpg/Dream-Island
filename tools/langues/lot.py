@@ -11,6 +11,7 @@ R = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 D = R + "/data/langues/"
 TROU = re.compile(r"%[-+0-9.]*[sdfx]|\{[A-Za-z_]+\}")
 LIBRE = re.compile(r"\{(\d)(~?)(?:\?[^}]*)?\}")
+ACCORD = re.compile(r"\{(\d)~?\?")                       # « {1?|s} » : un mot qui s'accorde avec le nombre du trou 1
 
 
 def lire(c):
@@ -36,6 +37,11 @@ def faute(src, dst):
     b = [re.sub(r"[-+0-9.]", "", h) if h[0] == "%" else h for h in TROU.findall(dst.replace("%%", ""))]
     libres = [int(m[1]) for m in LIBRE.finditer(dst)]
     if libres:
+        if any(int(m[1]) < len(a) and a[int(m[1])] not in ("%d", "%f") and a[int(m[1])][0] == "%" for m in ACCORD.finditer(dst)):
+            return "accord avec un trou qui n'est pas un nombre"
+        ecrits = {int(m[1]) for m in LIBRE.finditer(dst) if "?" not in m[0]}
+        if not [h for h in b if h[0] == "%"] and [k for k, h in enumerate(a) if h == "%d" and k not in ecrits]:
+            return "un nombre s'est perdu"
         return "" if max(libres) < len(a) and len([h for h in b if h[0] == "%"]) <= len([h for h in a if h[0] == "%"]) else "trou numéroté"
     if collections.Counter(b) != collections.Counter(a):
         return "trous %s au lieu de %s" % (b, a)

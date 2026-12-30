@@ -5423,11 +5423,13 @@ func t_langues() -> void:
 		"en": {"Réglages": "Settings", "Pomme d'étoile": "Star apple", "deux": "two", "Argile  0 / 3": "Clay  0 / 3", "Canapé rustique": "Rustic sofa",
 			"Lundi 5 avril": "Monday 5 April", "le 21 décembre": "on 21 December", "1er mai": "1 May", "12 févr.": "12 Feb.", "Carnet de Mika": "Mika's notebook", "5e place": "Place 5",
 			"de 7 h à 22 h": "from 7 am to 10 pm", "De 18 h à minuit": "From 6 pm to midnight", "Mairie, de 7 h à 22 h": "Town Hall, from 7 am to 10 pm", "Dans 4 h": "In 4 h",
+			"à la mairie": "at the Town Hall", "Retourner voir Grisou à la boutique": "Go back and see Grisou at the shop",
 			"Fabriquer 1 objet": "Craft 1 item", "Fabriquer 3 objets": "Craft 3 items", "Offrir 2 cadeaux": "Give 2 gifts", "World of Living Lands": "World of Living Lands",
 			"On s'y pose cinq minutes, on y reste une heure. Du bois solide, qui sent encore la forêt.": "You sit down for five minutes, you stay for an hour. Solid wood that still smells of the forest."},
 		"es": {"Réglages": "Ajustes", "Pomme d'étoile": "Manzana de estrella", "deux": "dos", "Argile  0 / 3": "Arcilla  0 / 3", "Canapé rustique": "Sofá rústico",
 			"Lundi 5 avril": "Lunes, 5 de abril", "le 21 décembre": "el 21 de diciembre", "1er mai": "1 de mayo", "Carnet de Mika": "Cuaderno de Mika", "5e place": "Puesto 5",
 			"Mairie, de 7 h à 22 h": "Ayuntamiento, de 7 h a 22 h",
+			"à la mairie": "en el ayuntamiento", "Retourner voir Grisou à la boutique": "Volver a ver a Grisou en la tienda",
 			"Fabriquer 1 objet": "Fabricar 1 objeto", "Fabriquer 3 objets": "Fabricar 3 objetos", "World of Living Lands": "World of Living Lands"},
 	}
 	for c: String in say:
@@ -5443,6 +5445,13 @@ func t_langues() -> void:
 		add_child(b)
 		check("%s : une etiquette se traduit seule, et garde son texte" % c, b.atr(b.text) == say[c]["Réglages"] and b.text == "Réglages")
 		b.queue_free()
+	Langue.choose("en")
+	check("en : le nombre reste dans sa phrase (%s)" % Langue.t("Aubin et toi : 3 cœurs"), Langue.t("Aubin et toi : 3 cœurs") == "Aubin and you: 3 hearts" and Langue.t("Aubin et toi : 1 cœur") == "Aubin and you: 1 heart")
+	# un nom choisi par un joueur n'est pas un mot du jeu
+	check("en : « Rose » est une couleur (%s)" % Langue.t("Rose"), Langue.t("Rose") != "Rose")
+	Langue.keep(["Rose", "Filou", ""])
+	check("en : quand c'est un prenom, il reste lui-meme", Langue.t("Rose") == "Rose" and Langue.t("Câliner Filou") == "Cuddle Filou" and Langue.t("L'allure de Filou") == "Filou's look")
+	Langue.names.clear()
 	Langue.choose("fr")
 	check("retour au francais", Langue.current == null and Langue.t("Réglages") == "Réglages")
 	# lue sur un autre cœur, comme au lancement : rien ne change avant qu'elle soit prête, puis tout d'un coup

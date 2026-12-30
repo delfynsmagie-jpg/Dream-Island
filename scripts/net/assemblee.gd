@@ -333,7 +333,7 @@ func arrive(d: Dictionary) -> void:
 	var who := others().map(func(id: int) -> String: return share.friends[id].nom)
 	if not who.is_empty():
 		Son.play("visite", -5.0)
-		share.main.hud.toast("%s %s en ville !" % [_and(who), "est" if who.size() == 1 else "sont"], Style.icon("amis"))
+		share.main.hud.toast(("%s est en ville !" if who.size() == 1 else "%s sont en ville !") % _and(who), Style.icon("amis"))
 	share._tell()
 
 

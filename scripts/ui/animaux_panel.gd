@@ -106,7 +106,7 @@ func _pet(k: int) -> Dictionary:
 	var l := [_hearts(Compagnons.hearts(p)), [Style.icon("manger"), "Il aime %s" % Compagnons._tastes(p.e)]]
 	var left := Compagnons.finds_left(p)
 	l.append([Style.icon("recherche"), "Encore %d trouvaille%s à flairer" % [left, "s" if left > 1 else ""] if left > 0 else "Son flair se repose encore %s" % Clock.after()])
-	l.append([Style.icon("calendrier"), "Avec toi depuis %s" % ("aujourd'hui" if Clock.today() <= int(p.j) else "%d jour%s" % [Clock.today() - int(p.j), "s" if Clock.today() - int(p.j) > 1 else ""])])
+	l.append([Style.icon("calendrier"), "Avec toi depuis aujourd'hui" if Clock.today() <= int(p.j) else "Avec toi depuis %d jour%s" % [Clock.today() - int(p.j), "s" if Clock.today() - int(p.j) > 1 else ""]])
 	var b := []
 	if with_me:
 		b.append(["Reste à la maison", Style.PECHE, "maison", func() -> void: _follow(-1)])
