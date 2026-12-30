@@ -103,7 +103,7 @@ static func _section(o: Dictionary, kind: String, p: Dictionary) -> void:
 # --- l'image ----------------------------------------------------------------------------------------------------------------------------
 
 func _place() -> void:
-	view = [8.8, 0.44]
+	view = [6.4, 0.42]
 	walk = sol
 	sol.origin = Vector2(ORIGIN.x, ORIGIN.z)
 	rx = 6.4

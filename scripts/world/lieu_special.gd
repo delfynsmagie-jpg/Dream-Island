@@ -7,6 +7,7 @@ const NOMS := {"piste": "La Piste Étincelle", "cage": "La grande cage", "quai_c
 	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes", "aeroport": "L'aéroport", "galerie": "La Galerie des Merveilles"}
 
 var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
+var outdoors := false                ## en plein air, avec un décor tout autour : on tourne librement. Un bâtiment se regarde comme une maison
 var hosts := {}                      ## ceux qui nous accueillent : nom -> HabitantRig
 
 
@@ -55,6 +56,15 @@ func build(where: String, who: Node3D) -> void:
 	poses.load_store(_store())
 	_people()
 	walk.build_grid()
+
+
+func frame(cam: CameraRig) -> void:
+	## Le regard, en arrivant ou en y revenant après une partie : dans un bâtiment, on tourne à gauche et à droite, jamais derrière soi.
+	if outdoors:
+		cam.open_air(view[0], view[1])
+	else:
+		cam.enter_room(ORIGIN, Vector2(rx, rz), true)
+		cam.enter_hall(view[0], view[1])
 
 
 func furniture() -> Array:

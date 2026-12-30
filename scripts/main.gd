@@ -2214,7 +2214,7 @@ func _enter_room_now(lieu: String, from := "") -> void:
 	player.teleport(a[0], a[1])
 	cam.enter_room(Interieur.ORIGIN, Vector2(room.rx, room.rz), was)
 	if room is LieuSpecial:
-		cam.open_air((room as LieuSpecial).view[0], (room as LieuSpecial).view[1])
+		(room as LieuSpecial).frame(cam)
 	cam.snap()
 	cam.step_in()
 	room.apply(day.night, day.sky_color)

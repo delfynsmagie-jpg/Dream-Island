@@ -12,6 +12,8 @@ const ABOVE := 1.13                  ## derrière un bâtiment, elle passe au-de
 const AHEAD := 3.3                   ## mètres de vide qu'il lui faut devant elle : un toit ne remplit jamais l'image
 const LEAST := 0.50                  ## contre un immeuble trop haut pour elle, au plus près : part de sa distance normale
 const IN_DIST := 3.9                 ## dans une pièce : distance du personnage, pour une petite pièce et un écran large
+const TURN := 0.62                   ## dans une pièce, on tourne la tête jusque-là, à gauche et à droite : jamais derrière soi
+const LOW := 0.22                    ## et on ne regarde pas de plus bas que cela
 
 var cam: Camera3D
 var target: Node3D
@@ -61,6 +63,9 @@ func enter_room(center: Vector3, half := Vector2(2.75, 2.53), already := false) 
 	if not already:
 		_saved = [yaw, pitch]
 	indoor = true
+	airy = false
+	_hall = false
+	_low = LOW
 	room_center = center
 	_room_half = half
 	_room_k = pow(half.y / 2.53, 0.75)
@@ -98,7 +103,24 @@ func _indoor_goal(p: Vector3) -> Vector3:
 	var lat := off.dot(across)
 	var room_for := seen * (1.0 - ahead * cos(pitch) / dist) * 0.80     # plus il est près de la caméra, moins l'image est large autour de lui
 	q += across * (lat - clampf(lat, -room_for, room_for))
+	if _hall:
+		# grande salle : contre un mur, c'est l'image qui glisse, la caméra ne passe pas derrière le mur
+		var eye := q.x - room_center.x + sin(yaw) * cos(pitch) * dist
+		q -= across * ((eye - clampf(eye, 0.35 - _room_half.x, _room_half.x - 0.35)) / across.x)
+		lat = (p - q).dot(across)
+		q += across * (lat - clampf(lat, -room_for * 1.12, room_for * 1.12))
 	return q
+
+
+func enter_hall(d: float, p: float) -> void:
+	## Une grande salle (aéroport, Galerie, musée, manoir…) : on la voit d'un peu plus loin qu'une maison, mais avec le même regard,
+	## à gauche, en face et à droite. Derrière soi, il n'y a rien à voir : c'est de là qu'on la regarde.
+	yaw = 0.0
+	pitch = p
+	_hall = true
+	_low = minf(LOW, p)
+	_room_dist = d
+	dist = usual()
 
 
 func step_in() -> void:
@@ -186,8 +208,14 @@ func rotate_by(dx: float, dy: float) -> void:
 		yaw = clampf(yaw, -0.95, 0.95)
 		pitch = clampf(pitch, 0.0, 1.20)
 	elif indoor:
-		yaw = clampf(yaw, -0.62, 0.62)
-		pitch = clampf(pitch, 0.22, 0.95 if not free else 1.12)
+		yaw = clampf(yaw, -most(), most())
+		pitch = clampf(pitch, _low, 0.95 if not free else 1.12)
+
+
+func most() -> float:
+	## Jusqu'où l'on tourne dans une pièce. Dans une grande salle, sur un écran presque carré, un peu moins : contre un mur, le personnage
+	## doit rester dans l'image sans que la caméra passe derrière le mur.
+	return minf(TURN, atan(0.90 * tan(deg_to_rad(_fov * 0.5)) * _aspect()) + 0.05) if _hall else TURN
 
 
 func zoom_by(f: float) -> void:
@@ -445,6 +473,8 @@ var _room_half := Vector2(2.75, 2.53)
 var _room_dist := 3.9
 var _glide := 0.0                    ## la caméra s'approche doucement pendant ce temps-là
 var _hold := 0.62
+var _low := LOW
+var _hall := false                   ## une grande salle : les murs sont loin, la caméra pourrait passer derrière
 var _last := Transform3D()
 var _last_fov := 34.0
 

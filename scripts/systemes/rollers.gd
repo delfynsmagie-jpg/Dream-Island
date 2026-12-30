@@ -353,7 +353,7 @@ func _finish(next: String) -> void:
 		await start()
 		return
 	main.player.teleport(place()._w(Vector2(-3.6, -8.6)), Vector2(-0.4, -1).normalized())
-	main.cam.open_air(place().view[0], place().view[1])
+	place().frame(main.cam)
 	main.cam.snap()
 	main._busy = false
 	await main.voile.open(0.45)

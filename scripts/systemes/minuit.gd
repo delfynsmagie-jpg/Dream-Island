@@ -372,7 +372,7 @@ func _on_ended() -> void:
 	if not place() is GrandeCage:
 		return
 	main._busy = false
-	main.cam.open_air(place().view[0], place().view[1])
+	place().frame(main.cam)
 	main._start_controls()
 	main.save()
 	main.news.push("%d ombres en étoiles" % kills, Style.icon("etoile"), [[Style.icon("songe"), "%d points à échanger%s" % [pts, ", nouveau record !" if better else ""]], [Style.icon("eclat"), "Ta plus belle série : %d" % serie], [Style.icon("echange"), "La machine et le Capitaine Zouf t'attendent"]], Color("#8fb8ff"), 7.0)

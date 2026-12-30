@@ -891,6 +891,56 @@ func t_camera_toits() -> void:
 		await get_tree().process_frame
 
 
+func t_camera_salles() -> void:
+	## Dans un bâtiment, grand ou petit, on regarde à gauche, en face et à droite, jamais derrière soi ; la caméra reste entre les murs et le
+	## personnage dans l'image, sur un téléphone comme sur une tablette. Tout nouveau lieu est un bâtiment, sauf s'il dit être en plein air.
+	var was := get_window().size
+	var rig := CameraRig.new()
+	add_child(rig)
+	rig.set_process(false)
+	var who := Node3D.new()
+	add_child(who)
+	rig.target = who
+	for lieu: String in LieuSpecial.NOMS:
+		var r := LieuSpecial.create(lieu)
+		add_child(r)
+		r.build(lieu, who)
+		check("%s : en plein air ou entre quatre murs" % lieu, r.outdoors == (lieu in ["piste", "quai_ciel"]))
+		for screen: Vector2i in [Vector2i(1600, 720), Vector2i(1024, 768)]:
+			get_window().size = screen
+			rig.enter_room(Interieur.ORIGIN, Vector2(r.rx, r.rz))
+			r.frame(rig)
+			if r.outdoors:
+				rig.rotate_by(PI, 0.0)
+				check("%s : en plein air, on tourne tout autour de soi" % lieu, absf(rig.yaw) > 3.0)
+				continue
+			var behind := 0
+			var through := 0
+			var lost := 0
+			for i in 9:
+				for j in 7:
+					var o := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+					var at := r.walk.free_spot(o + Vector2(lerpf(-r.rx + 0.7, r.rx - 0.7, i / 8.0), lerpf(-r.rz + 0.9, r.front - 0.5, j / 6.0))) - o
+					who.position = Interieur.ORIGIN + Vector3(at.x, 0, at.y)
+					for turn: float in [-20.0, 20.0, 0.0]:
+						rig.yaw = 0.0
+						rig.rotate_by(turn, 0.0)
+						rig.snap()
+						var eye := rig.cam.global_position - Interieur.ORIGIN
+						behind += int(absf(rig.yaw) > CameraRig.TURN + 0.001 or eye.z < at.y + 1.0)
+						if absf(eye.x) > r.rx:      # elle dépasse le mur du côté : le regard, lui, passe-t-il devant ou à travers ?
+							through += int(lerpf(at.y, eye.z, (signf(eye.x) * r.rx - at.x) / (eye.x - at.x)) < r.front)
+						for up: float in [0.1, 1.1]:
+							lost += int(not rig.cam.is_position_in_frustum(who.position + Vector3(0, up, 0)))
+			check("%s, %s : jamais derriere soi (%d fois)" % [lieu, screen, behind], behind == 0)
+			check("%s, %s : jamais a travers un mur (%d fois)" % [lieu, screen, through], through == 0)
+			check("%s, %s : toujours dans l'image (%d fois dehors)" % [lieu, screen, lost], lost == 0)
+		r.free()
+	rig.queue_free()
+	who.queue_free()
+	get_window().size = was
+
+
 func t_camera_falaise() -> void:
 	## Au pied d'une falaise, la caméra passe au-dessus : le relief ne cache jamais le joueur.
 	var data := IslandData.load_default()

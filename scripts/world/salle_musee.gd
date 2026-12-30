@@ -30,7 +30,7 @@ func _place() -> void:
 	var w := SallesWalk.new()
 	walk = w
 	w.origin = Vector2(ORIGIN.x, ORIGIN.z)
-	view = [8.4, 0.20] if lieu == "musee_mer" else [7.6, 0.40]
+	view = [6.2, 0.24] if lieu == "musee_mer" else [6.0, 0.42]
 	haut = 6.0
 	if lieu == "musee_mer":
 		w.salles = [Rect2(-10.6, -3.2, 21.2, 9.6)]

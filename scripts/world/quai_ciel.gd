@@ -41,6 +41,7 @@ func furniture() -> Array:
 
 func _place() -> void:
 	view = [8.0, 0.33]
+	outdoors = true
 	rx = 8.5
 	rz = 4.2
 	haut = 8.0

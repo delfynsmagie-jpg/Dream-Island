@@ -19,7 +19,7 @@ func mood() -> Dictionary:
 
 
 func _place() -> void:
-	view = [9.4, 0.50]
+	view = [7.0, 0.46]
 	rx = 10.0
 	rz = 10.0
 	haut = 6.0

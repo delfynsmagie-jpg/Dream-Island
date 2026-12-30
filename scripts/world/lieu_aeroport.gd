@@ -19,7 +19,7 @@ func _place() -> void:
 	walk = w
 	w.origin = Vector2(ORIGIN.x, ORIGIN.z)
 	w.salles = [Rect2(-6.5, -4.3, 13.0, 8.4)]
-	view = [8.1, 0.30]
+	view = [6.3, 0.30]
 	rx = 6.5
 	rz = 4.3
 	haut = 5.0

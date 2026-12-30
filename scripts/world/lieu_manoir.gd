@@ -48,7 +48,7 @@ static func door_at(k: int) -> Vector2:
 
 
 func _place() -> void:
-	view = [8.8, 0.52]
+	view = [6.3, 0.46]
 	walk = sol
 	sol.origin = Vector2(ORIGIN.x, ORIGIN.z)
 	sol.salles = rects()

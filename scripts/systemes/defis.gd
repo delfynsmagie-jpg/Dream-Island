@@ -551,7 +551,7 @@ func _home() -> void:
 	main._busy = true
 	var P := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
 	main.player.teleport(here.walk.free_spot(here.door - Vector2(0, 1.2)) if here.door.distance_to(P) < 40.0 else here.door, Vector2(0, -1))
-	main.cam.open_air(here.view[0], here.view[1])
+	here.frame(main.cam)
 	main.cam.snap()
 	await main._frames(2)
 	await main.voile.open(0.4)

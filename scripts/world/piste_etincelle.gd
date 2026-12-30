@@ -39,6 +39,7 @@ func furniture() -> Array:
 
 func _place() -> void:
 	var d := data()
+	outdoors = true
 	rx = 9.2
 	rz = 9.2
 	haut = 6.0
