@@ -1392,7 +1392,7 @@ func _watch_fps(delta: float) -> void:
 		# c'est le joueur qui a choisi : on ne change rien à sa place, on le lui dit une fois
 		if q > 0 and not _hot_said:
 			_hot_said = true
-			hud.toast("Ton téléphone peine un peu. Réglages, Image : « %s » serait plus fluide" % Settings.QUALITY_NAMES[q - 1], Style.icon("reglages"))
+			hud.toast("Ton téléphone peine un peu. Réglages, Graphismes : « %s » serait plus fluide" % Settings.QUALITY_NAMES[q - 1], Style.icon("reglages"))
 		return
 	if q > 0:
 		Settings.allege.reset()

@@ -26,6 +26,7 @@ static var _task := -1                 ## la langue qui se lit en ce moment sur 
 static var _next: Langue
 static var watch := false            # pour les essais : retenir ce qui reste en français
 static var misses := {}
+static var made := {}                # pour les essais : les phrases composées, que personne n'a relues telles quelles
 static var names := {}               # les noms donnés par les joueurs ne se traduisent pas
 
 static var _trou: RegEx
@@ -302,8 +303,11 @@ func say(s: String) -> String:
 		if _done.size() > RETENUES:
 			_done.clear()
 		_done[s] = r[0]
-		if watch and not r[1]:
-			misses[s] = true
+		if watch:
+			if not r[1]:
+				misses[s] = true
+			elif not _exact.has(s) and _speaks(s):
+				made[s] = r[0]
 	var out: String = _done[s]
 	_lock.unlock()
 	return out

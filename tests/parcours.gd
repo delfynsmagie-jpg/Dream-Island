@@ -106,6 +106,8 @@ func _ready() -> void:
 			Langue.misses.erase(n)
 		var f := FileAccess.open(out.path_join("manque.json"), FileAccess.WRITE)
 		f.store_string(JSON.stringify(Langue.misses.keys(), " "))
+		var g := FileAccess.open(out.path_join("compose.json"), FileAccess.WRITE)
+		g.store_string(JSON.stringify(Langue.made, " "))
 		f.close()
 		log_line("LANGUE %s : %d phrases restees en francais" % [Langue.code(), Langue.misses.size()])
 	log_line("PARCOURS_FINI")
