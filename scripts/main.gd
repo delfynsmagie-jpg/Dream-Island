@@ -1641,7 +1641,7 @@ func _act(i: Interactable) -> void:
 		"ami":
 			if i.data.has("voyage"):
 				share.trip.meet(i.data.ami)
-			else:
+			elif not pair.act(i):            # arrêté sur un engin à deux places : on monte derrière lui
 				share.meet(i.data.ami)
 		"rocher":
 			if _lacks("pioche", "casser ce rocher"):

@@ -247,35 +247,46 @@ func act(i: Interactable) -> bool:
 
 
 func _plane_menu() -> void:
-	var with := main.pair.here().slice(0, 3)
-	var l := [{"t": "Se promener au-dessus de l'île"}, {"t": "Jouer dans les airs"}]
-	for id: int in with:
-		l.append({"t": "Emmener %s" % main.share.friends[id].nom})
-	main._ask("Ton avion est prêt. Où va-t-on ?", l + [{"t": "Rester au sol"}], func(k: int) -> void:
+	main._ask("Ton avion est prêt. Où va-t-on ?", [{"t": "Se promener au-dessus de l'île"}, {"t": "Jouer dans les airs"}] + _seats() + [{"t": "Rester au sol"}], func(k: int) -> void:
 		if k == 0:
 			take_off("avion")
 		elif k == 1:
 			choose()
-		elif k - 2 < with.size() and k >= 2:
-			main.pair.invite(with[k - 2], "avion")
-			take_off("avion"))
+		else:
+			_with(k - 2, "avion"))
 
 
 func _heli_menu() -> void:
-	## Seul, on décolle tout de suite ; avec des amis sur l'île, on peut en emmener un.
-	var with := main.pair.here().slice(0, 3)
-	if with.is_empty():
+	## Seul au monde, on décolle tout de suite ; sinon, on peut emmener quelqu'un.
+	if _seats().is_empty():
 		take_off("helico")
 		return
-	var l := [{"t": "Décoller"}]
-	for id: int in with:
-		l.append({"t": "Emmener %s" % main.share.friends[id].nom})
-	main._ask("Les pales sont prêtes.", l + [{"t": "Rester au sol"}], func(k: int) -> void:
+	main._ask("Les pales sont prêtes.", [{"t": "Décoller"}] + _seats() + [{"t": "Rester au sol"}], func(k: int) -> void:
 		if k == 0:
 			take_off("helico")
-		elif k - 1 < with.size() and k >= 1:
-			main.pair.invite(with[k - 1], "helico")
-			take_off("helico"))
+		else:
+			_with(k - 1, "helico"))
+
+
+func _seats() -> Array:
+	## À qui proposer la deuxième place : les amis présents ou, en solo, les voisins.
+	var l := []
+	for id: int in main.pair.here().slice(0, 3):
+		l.append({"t": "Emmener %s" % main.share.friends[id].nom})
+	for w: String in main.pair.neighbours():
+		l.append({"t": "Emmener %s" % Db.habitants[w].nom})
+	return l
+
+
+func _with(n: int, k: String) -> void:
+	var friends := main.pair.here().slice(0, 3)
+	var folk := main.pair.neighbours()
+	if n < friends.size():
+		main.pair.invite(friends[n], k)
+		take_off(k)
+	elif n - friends.size() < folk.size():
+		main.pair.fellow = folk[n - friends.size()]
+		take_off(k)
 
 
 func room_ready(r: Interieur) -> void:
@@ -396,6 +407,7 @@ func _seat() -> void:
 	p.set_process(false)
 	p.mount(kind, ECOLE if lent else Vehicules.color_of(kind))
 	p.avatar.play_loop("sit", 0.0)
+	main.pair.strap_in()
 
 
 func _board() -> void:

@@ -105,7 +105,7 @@ func avatars(opt: Dictionary) -> void:
 
 
 func montures(opt: Dictionary) -> void:
-	## Avatars sur leurs véhicules : {"v": [["velo", "velo", t], …], "yaw": 30}
+	## Avatars sur leurs véhicules : {"v": [["velo", "velo", t], …], "yaw": 30}. « avec » : quelqu'un derrière, "" un autre joueur, "grisou" un voisin.
 	var list: Array = opt.get("v", [])
 	var gap: float = opt.get("gap", 1.1)
 	for i in list.size():
@@ -126,6 +126,26 @@ func montures(opt: Dictionary) -> void:
 		av.anim.pause()
 		if m._crank and list[i][1] == "velo":
 			m._crank.rotation.x = float(list[i][2]) / av.anim.current_animation_length * TAU
+		if opt.has("avec") and Monture.two(m.id):
+			var g := Node3D.new()
+			add_child(g)
+			var who: CharacterRig
+			if String(opt.avec) == "":
+				who = Avatar.new()
+				(who as Avatar).look = Avatar.default_look().merged(opt.get("look2", {"top": ["pull", 0], "hat": [], "hair": 3, "hair_color": 4}), true)
+				g.add_child(who)
+			else:
+				who = HabitantRig.new()
+				g.add_child(who)
+				(who as HabitantRig).build(Db.habitants[opt.avec])
+			m.carry(g, who)
+			who.play_loop(m.spec.place2[3], 0.0)
+			who.anim.play(m.spec.place2[3], 0.0)
+			who.anim.seek(float(list[i][2]), true)
+			who.anim.pause()
+			if m._crank2:
+				m._crank2.rotation.x = m._crank.rotation.x
+			root.force_update_transform()
 		m._pose(float(opt.get("lean", 0.0)))
 	var pitch := deg_to_rad(opt.get("cpitch", 9.0))
 	var at := Vector3(opt.get("cx", 0.0), opt.get("ty", 0.55), 0)

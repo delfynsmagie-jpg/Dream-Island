@@ -609,8 +609,7 @@ func _word_for_me(from: int, d: Dictionary) -> void:
 			if town.on:
 				visits.town_hears(from, d)
 		"place":
-			if not town.on:
-				main.pair.hears(from, d)
+			main.pair.hears(from, d)
 
 
 func _recess_pass(id: int, d: Dictionary) -> void:

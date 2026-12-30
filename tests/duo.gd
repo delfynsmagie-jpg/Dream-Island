@@ -5212,6 +5212,202 @@ func ami_nouveau() -> void:
 	flag("fin")
 
 
+# --- monter à deux -------------------------------------------------------------------------------------------------------------------
+
+func _ready_to_ride(nom: String, look: Dictionary, wheels: Dictionary) -> void:
+	state_of(nom, look)
+	Jeu.state.eclats = Jeu.threshold(26)
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
+	Jeu.state["vehicules"] = {"a": wheels, "choix": wheels.keys()[0]}
+
+
+func _drive_to(there: Vector2, seconds := 14.0) -> void:
+	## Au manche, tout droit vers ce point.
+	var t0 := Time.get_ticks_msec()
+	while main.player.pos2().distance_to(there) > 1.2 and Time.get_ticks_msec() - t0 < seconds * 1000.0 * slow:
+		var d := (there - main.player.pos2()).normalized()
+		var f := main.cam.forward2()
+		main.hud.stick = Vector2(d.dot(Vector2(-f.y, f.x)), -d.dot(f)) * 0.9
+		await get_tree().process_frame
+	main.hud.stick = Vector2.ZERO
+
+
+func hote_balade() -> void:
+	## Mika a une moto et un avion : Zoé monte derrière, puis c'est elle qui emmène Mika en tandem.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"moto": 1, "avion": 1, "helico": 0})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	await _start_state()
+	var o := main.batiments.suggest_sea("aeroport", Vector2(30, 20))
+	await must("une place en mer pour l'aeroport", not o.is_empty())
+	Jeu.monde.batiments["aeroport"] = {"b": "aeroport", "x": o.x, "z": o.z, "r": o.r, "v": 0, "j": 0}
+	main.batiments.put("aeroport")
+	main.walk.build_grid()
+	main.flight.refresh()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var id: int = main.share.friends.keys()[0]
+	await until("b_la", 90.0)
+	# --- à moto
+	main.player.teleport(Vector2(-7.0, 1.0), Vector2(1, 0))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	main.wheels.toggle("moto")
+	await must("Mika est sur sa moto", main.player.ride.id == "moto")
+	flag("a_moto")
+	await until("b_monte", 60.0)
+	await must("Zoe est derriere moi", await real_wait(func(): return main.pair.passenger() == id, 8.0))
+	var a := friend(id)
+	await pause(0.4)
+	await check("elle est bien assise sur la moto (%.2f m)" % a.global_position.distance_to(main.player.global_position), a.global_position.distance_to(main.player.global_position) < 0.6 and a.aboard == main.player.ride)
+	await shot("a_moto_a_deux")
+	var from := main.player.pos2()
+	_drive_to(Vector2(3.0, 4.5))
+	await pause(1.2)
+	await shot("en_roulant")
+	await real_wait(func(): return main.hud.stick == Vector2.ZERO, 14.0)
+	await check("on a roule ensemble (%.1f m)" % from.distance_to(main.player.pos2()), from.distance_to(main.player.pos2()) > 4.0 and main.pair.passenger() == id and a.global_position.distance_to(main.player.global_position) < 0.7)
+	flag("a_roule")
+	await until("b_descend", 60.0)
+	await check("elle est descendue", await real_wait(func(): return main.pair.passenger() == 0 and a.aboard == null, 8.0))
+	await real_wait(func(): return a.global_position.distance_to(main.player.global_position) > 0.6, 5.0)
+	await check("elle est debout a cote, les pieds au sol (%.2f, %.2f m, %s)" % [a.global_position.y - main.walk.height(a.global_position.x, a.global_position.z), a.global_position.distance_to(main.player.global_position), a.avatar.transform], a.global_position.distance_to(main.player.global_position) > 0.4 and absf(a.global_position.y - main.walk.height(a.global_position.x, a.global_position.z)) < 0.15 and a.avatar.transform.is_equal_approx(Transform3D.IDENTITY))
+	main.wheels.step_off()
+	# --- Zoé m'emmène sur son tandem
+	await until("b_tandem", 60.0)
+	await must("je vois son tandem", await real_wait(func(): return a.ride.id == "tandem", 8.0))
+	main.player.teleport(a.pos2() + Vector2(0.0, 1.2), Vector2(0, -1))
+	await must("le bouton dit « %s »" % a.inter.label, await real_wait(func(): return a.inter.label == "Monter avec Zoé", 6.0))
+	await check("et l'action proposee est la", await real_wait(func(): return main.current == a.inter, 4.0))
+	main._act(a.inter)
+	await check("je suis en selle derriere elle", main.pair.driver == id and main.player.aboard == a.ride and main.player.sitting)
+	flag("a_monte")
+	await pause(1.5)
+	await shot("en_tandem")
+	var start := main.player.pos2()
+	await until("b_roule", 60.0)
+	await check("elle m'a emmene (%.1f m)" % start.distance_to(main.player.pos2()), start.distance_to(main.player.pos2()) > 3.0 and main.player.global_position.distance_to(a.global_position) < 0.9)
+	await check("le manche ne me fait pas tomber", await _stick_does_nothing())
+	flag("a_vu_tandem")
+	await check("elle range son tandem : je me retrouve debout", await real_wait(func(): return main.pair.driver == 0 and not main.player.sitting and playing(), 20.0))
+	await check("sur la terre ferme", not main.walk.blocked(main.player.pos2(), 0.15) and main.player.avatar.transform.is_equal_approx(Transform3D.IDENTITY))
+	# --- en avion
+	var home := main.player.pos2()
+	main.pair.invite(id, "avion")
+	main.flight.take_off("avion")
+	await must("on decolle", await real_wait(func(): return main.flight.step == "vol", 60.0))
+	await must("Zoe est a la place arriere", main.pair.passenger() == id)
+	flag("a_vole")
+	var t0 := Time.get_ticks_msec()
+	var seen := 0.0
+	while Time.get_ticks_msec() - t0 < 60000 and not FileAccess.file_exists(common + "/b_vu_vol"):
+		main.flight.ui.pad.stick = _pilot(Vector3(0, 18, 0))
+		seen = maxf(seen, a.global_position.distance_to(main.player.global_position))
+		if Time.get_ticks_msec() - t0 > 5000 and not has_meta("photo_vol"):
+			set_meta("photo_vol", true)
+			await shot("en_avion_a_deux")
+		await get_tree().process_frame
+	await check("elle est restee a sa place tout le vol (%.2f m)" % seen, seen < 1.4)
+	main.flight.ask_quit()
+	await check("on se pose", await real_wait(func(): return main.flight.step == "" and playing(), 60.0))
+	flag("a_pose")
+	await until("b_pose", 60.0)
+	await check("chacun retrouve ses pieds", main.pair.passenger() == 0 and a.aboard == null and home != Vector2.INF)
+	flag("fini_hote")
+
+
+func _stick_does_nothing() -> bool:
+	main.hud.stick = Vector2(1, 0)
+	await pause(0.4)
+	main.hud.stick = Vector2.ZERO
+	return main.pair.carried() and main.player.sitting
+
+
+func ami_balade() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"tandem": 0})
+	Jeu.save_game()
+	var c := await until("code", 200.0)
+	Jeu.has_save = true
+	var knock := await main.share.gate.enter({"code": c})
+	await must("la porte s'ouvre (%s)" % knock, knock == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 120.0))
+	await must("je vois Mika", await real_wait(func(): return friend(1) != null and friend(1).visible, 30.0))
+	var a := friend(1)
+	flag("b_la")
+	# --- derrière Mika, à moto
+	await until("a_moto", 60.0)
+	await must("je vois sa moto", await real_wait(func(): return a.ride.id == "moto" and a.pos2().distance_to(Vector2(-7.0, 1.0)) < 0.5, 12.0))
+	main.player.teleport(a.pos2() + Vector2(-0.2, 1.3), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await must("le bouton dit « %s »" % a.inter.label, await real_wait(func(): return a.inter.label == "Monter avec Mika" and main.current == a.inter, 8.0))
+	await shot("monter_avec")
+	main._act(a.inter)
+	await must("je suis derriere lui", main.pair.driver == 1 and main.player.aboard == a.ride and main.player.sitting)
+	flag("b_monte")
+	await pause(0.6)
+	await check("le bouton dit « Descendre »", main.current != null and main.current.label == "Descendre")
+	await shot("derriere_mika")
+	var from := main.player.pos2()
+	await until("a_roule", 60.0)
+	await pause(0.6)
+	await check("il m'a emmenee (%.1f m)" % from.distance_to(main.player.pos2()), from.distance_to(main.player.pos2()) > 4.0 and main.player.global_position.distance_to(a.global_position) < 0.7)
+	await shot("arrivee_a_moto")
+	await check("la moto s'est arretee (%.1f m/s)" % a.speed, await real_wait(func(): return a.speed < 1.0, 6.0))
+	main._act(main.current)
+	await check("je descends (%s, %.1f)" % [main.pair.high(), a.speed], main.pair.driver == 0 and not main.player.sitting and main.player.aboard == null)
+	await check("a cote, sur la terre ferme", not main.walk.blocked(main.player.pos2(), 0.15) and main.player.pos2().distance_to(a.pos2()) > 0.4 and main.player.avatar.transform.is_equal_approx(Transform3D.IDENTITY))
+	flag("b_descend")
+	await pause(1.0)
+	await shot("descendue")
+	# --- mon tandem
+	await real_wait(func(): return a.ride.id == "", 10.0)
+	main.player.teleport(Vector2(3.0, 5.0), Vector2(-1, 0))
+	Vehicules.store().a["tandem"] = 0            # dans une partie à plusieurs, chacun a ses propres affaires
+	Vehicules.store()["choix"] = "tandem"
+	main.wheels.toggle("tandem")
+	await must("je suis sur mon tandem", main.player.ride.id == "tandem")
+	flag("b_tandem")
+	await until("a_monte", 60.0)
+	await must("Mika est derriere moi", await real_wait(func(): return main.pair.passenger() == 1, 8.0))
+	await pause(0.4)
+	await shot("mon_tandem_a_deux")
+	await _drive_to(Vector2(-7.0, 1.0))
+	flag("b_roule")
+	await until("a_vu_tandem", 30.0)
+	main.wheels.step_off()
+	await check("Mika n'est plus accroche", await real_wait(func(): return main.pair.passenger() == 0 and a.aboard == null, 8.0))
+	# --- l'avion
+	await must("Mika m'invite a bord", await real_wait(func(): return is_instance_valid(main.pair._card), 60.0))
+	await pause(0.7)
+	await shot("invitation")
+	await press_node(main.pair._card.find_child("Oui", true, false))
+	await must("me voila a la place arriere", await real_wait(func(): return main.pair.driver == 1 and a.ride.id == "avion", 40.0))
+	await until("a_vole", 60.0)
+	await check("je vole (%.1f m)" % main.player.global_position.y, await real_wait(func(): return main.player.global_position.y > 6.0, 20.0))
+	await pause(3.0)
+	await shot("passagere")
+	await check("la camera suit l'avion", main.cam.pilot.is_valid() and main.cam.cam.global_position.distance_to(main.player.global_position) < 16.0)
+	await check("on ne saute pas en plein vol", _stays_seated())
+	await pause(1.0)
+	await shot("passagere_2")
+	flag("b_vu_vol")
+	await until("a_pose", 90.0)
+	await check("je retrouve mes pieds", await real_wait(func(): return main.pair.driver == 0 and not main.player.sitting and playing(), 20.0))
+	await check("sur la terre ferme (%s)" % main.player.pos2(), not main.walk.blocked(main.player.pos2(), 0.12) and not main.cam.pilot.is_valid())
+	await pause(0.8)
+	await shot("apres_le_vol")
+	flag("b_pose")
+	await until("fini_hote", 60.0)
+
+
+func _stays_seated() -> bool:
+	main.pair.get_down()
+	return main.pair.driver == 1 and main.player.sitting
+
+
 func _count(kind: String) -> int:
 	var n := 0
 	for list: Array in main.inter._cells.values():
