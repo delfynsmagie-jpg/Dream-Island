@@ -37,6 +37,7 @@ static var _aparte: RegEx
 static var _lieu: RegEx
 static var _pluriel: RegEx
 static var _jour: RegEx
+static var _heure: RegEx
 
 var _exact := {}
 var _small := {}
@@ -107,6 +108,7 @@ static func _tools() -> void:
 	_aparte = RegEx.create_from_string("^(.*\\S) \\(([^()]+)\\)$")
 	_pluriel = RegEx.create_from_string("\\p{L}+\\([sx]\\)")
 	_jour = RegEx.create_from_string("^(?:([\\p{L}]+) )?(\\d+|1er) ([\\p{L}]+\\.?)$")
+	_heure = RegEx.create_from_string("(?i)\\b(at|from|until|to) (\\d{1,2}) h\\b(?! ?\\d)")
 	_lieu = RegEx.create_from_string(" (à |au |aux |chez |dans |sur |sous |près d)")
 	_article = RegEx.create_from_string("^(de l['’]|de la |de |du |des |d['’]|l['’]|le |la |les |une |un |aux |au |à la |à l['’]|à )(.+)$")
 
@@ -242,6 +244,8 @@ func say(s: String) -> String:
 		# l'espace devant « : », « ! » et « ? » n'existe qu'en français
 		if r[0] != s and s.contains(" "):
 			r = [String(r[0]).replace(" : ", ": ").replace(" !", "!").replace(" ?", "?").replace(" ;", ";"), r[1]]
+		if locale == "en" and s.contains(" h"):
+			r = [_english_hours(r[0]), r[1]]
 		if _done.size() > RETENUES:
 			_done.clear()
 		_done[s] = r[0]
@@ -249,6 +253,16 @@ func say(s: String) -> String:
 			misses[s] = true
 	var out: String = _done[s]
 	_lock.unlock()
+	return out
+
+
+static func _english_hours(s: String) -> String:
+	## « from 7 h to 22 h » s'écrit « from 7 am to 10 pm ». Une durée (« in 4 h ») reste comme elle est.
+	var out := s
+	for m: RegExMatch in _heure.search_all(s):
+		var n := m.get_string(2).to_int() % 24
+		var said := "midnight" if n == 0 else ("noon" if n == 12 else "%d %s" % [n if n < 12 else n - 12, "am" if n < 12 else "pm"])
+		out = out.replace(m.get_string(), m.get_string(1) + " " + said)
 	return out
 
 
@@ -322,6 +336,11 @@ func _seek(s: String, depth: int) -> Array:
 			if r[1]:
 				return r
 		var a := _article.search(s)
+		# « de 7 h à 22 h » : la même phrase, sans la majuscule du début
+		if s.left(1) != s.left(1).to_upper():
+			var up := _by_model(s.left(1).to_upper() + s.substr(1), depth + 1)
+			if up[1]:
+				return [String(up[0]).left(1).to_lower() + String(up[0]).substr(1), true]
 		if a != null:
 			if a.get_string(1) == "le " and _dated(a.get_string(2)) != "":
 				return [{"en": "on ", "es": "el ", "it": "il ", "pt": "a ", "de": "am "}.get(locale, "") + _dated(a.get_string(2)), true]
