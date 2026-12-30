@@ -65,6 +65,7 @@ var _rings: Array[Dictionary] = []
 var _lifes: Array[Dictionary] = []   ## cœurs à ramasser
 var _asleep := {}                    ## corps d'ombres prêts à resservir : sorte -> liste
 var _star_mat: ShaderMaterial
+var _far_star: ArrayMesh             ## l'étoile des autres joueurs : la même, en bleu
 var _wand: MeshInstance3D
 var _rng := RandomNumberGenerator.new()
 
@@ -219,8 +220,22 @@ func _star(from: Vector3, dir: Vector3, theirs: bool) -> void:
 	s.d = dir
 	s.left = PORTEE + 3.0
 	s.vue = theirs
+	s.node.mesh = _far_star if theirs and _far_star else Modeles.mesh("piste", "etoile_bonus")
 	s.node.visible = true
 	s.node.position = from
+
+
+static func blue(m: Mesh) -> ArrayMesh:
+	## La même forme, le jaune devenu bleu.
+	var out := ArrayMesh.new()
+	for i in m.get_surface_count():
+		var a := m.surface_get_arrays(i)
+		var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		for k in c.size():
+			c[k] = Color(c[k].b, c[k].g, c[k].r, c[k].a)
+		a[Mesh.ARRAY_COLOR] = c
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return out
 
 
 func fired(_from: Vector3, _dir: Vector3) -> void:

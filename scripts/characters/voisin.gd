@@ -288,6 +288,8 @@ func leave_room() -> void:
 
 
 func _process(delta: float) -> void:
+	if chief and chief.between():
+		return
 	words_left = maxf(0.0, words_left - delta)
 	mind.pass_time(delta / 60.0)
 	if in_room:

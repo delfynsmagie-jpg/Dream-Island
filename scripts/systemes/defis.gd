@@ -438,7 +438,7 @@ func _answer_frame() -> void:
 		if not _call.has("dit"):
 			_call["dit"] = true
 			_call.fin = Time.get_ticks_msec() + 240000
-			main.hud.toast("%s t'attend à Belle-Étoile. Rentre sur ton île pour le rejoindre" % _call.nom, Style.icon("amis"))
+			main.hud.toast("%s t'attend à Belle-Étoile. Rentre sur ton île pour y aller" % _call.nom, Style.icon("amis"))
 		return
 	if not Jeu.in_town() and not Ville.reachable():
 		main.hud.toast("%s t'invite à Belle-Étoile, mais le paquebot n'embarque qu'au niveau %d" % [_call.nom, Ville.open_level()], Style.icon("amis"))

@@ -36,6 +36,8 @@ func setup(m: Main, p: LieuSpecial) -> void:
 		var a := donjon.friend(id) if id != donjon.recess.me() else null
 		if a and a.avatar:
 			_wands[id] = _give_wand(a.avatar)
+	if donjon.crew.size() > 1:
+		_far_star = blue(Modeles.mesh("piste", "etoile_bonus"))
 
 
 func leave() -> void:

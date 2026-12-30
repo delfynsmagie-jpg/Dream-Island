@@ -121,7 +121,7 @@ func _row(x: Dictionary) -> Control:
 		b.pressed.connect(func() -> void: invited.emit(x.signe))
 		h.add_child(b)
 	else:
-		var t := Style.label({"invite": "Invité…", "arrive": "Il arrive !", "version": "Jeu à mettre à jour"}.get(x.etat, ""), 20, Color("#2f8a68") if x.etat == "arrive" else Style.NUIT_DOUX, Style.F_FORT)
+		var t := Style.label({"invite": "En attente…", "arrive": "En route !", "version": "Jeu à mettre à jour"}.get(x.etat, ""), 20, Color("#2f8a68") if x.etat == "arrive" else Style.NUIT_DOUX, Style.F_FORT)
 		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(t)
 	return p
