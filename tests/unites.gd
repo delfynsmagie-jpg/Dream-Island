@@ -5395,6 +5395,9 @@ func t_langues() -> void:
 		check("%s : choisie" % c, Langue.code() == c and TranslationServer.get_locale().begins_with(c))
 		for s: String in say[c]:
 			check("%s : « %s » donne « %s »" % [c, s, Langue.t(s)], Langue.t(s) == say[c][s])
+		# un personnage garde son nom partout : « Brume » n'est pas de la brume
+		var folk := Db.habitants.keys().filter(func(w: String) -> bool: return Langue.t(String(Db.habitants[w].nom)) != String(Db.habitants[w].nom) and not String(Db.habitants[w].nom).contains(" "))
+		check("%s : les personnages gardent leur nom %s" % [c, str(folk)], folk.is_empty() and Db.habitants.size() > 40)
 		var b := Label.new()
 		b.text = "Réglages"
 		add_child(b)

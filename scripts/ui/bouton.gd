@@ -31,6 +31,7 @@ static func pill(t: String, col := Style.CORAIL, ic := "", size := 30) -> Bouton
 	var b := Bouton.new()
 	b.text = t
 	b.color = col
+	b.ink = Style.NUIT if col.get_luminance() > 0.72 else Color.WHITE      # du blanc sur du sable ne se lit pas
 	b.font_size = size
 	if ic != "":
 		b.icon = Style.icon(ic)
