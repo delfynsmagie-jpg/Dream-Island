@@ -927,6 +927,67 @@ func _roof_share(rig: CameraRig, solids: Array) -> float:
 	return hit / 104.0
 
 
+func t_combat_peche() -> void:
+	## Chaque poisson se remonte, même par un joueur ordinaire : il voit la ligne avec un temps de retard, et relâche quand elle rougit.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var slowest := ["", 0.0]
+	for id: String in Db.items:
+		if Db.items[id].type != "poisson":
+			continue
+		var won := 0
+		var spent := 0.0
+		for n in 12:
+			var r := _fight(id, rng)
+			if r > 0.0:
+				won += 1
+				spent += r
+		var mean := spent / maxf(won, 1)
+		check("%s : un joueur ordinaire le remonte (%d fois sur 12, %.0f s)" % [id, won, mean], won >= 11 and mean < 26.0)
+		if id in Peche.GEANTS:
+			check("%s : un géant se débat plus longtemps que les autres (%.0f s)" % [id, mean], mean > 13.0)
+		elif mean > slowest[1]:
+			slowest = [id, mean]
+	print("combat le plus long, hors géants : ", slowest)
+
+
+func _fight(id: String, rng: RandomNumberGenerator) -> float:
+	## Une prise jouée avec les règles du jeu. Le temps qu'il a fallu, ou -1 si le poisson s'est sauvé.
+	var step := 1.0 / 30.0
+	var tension := 0.18
+	var progress := 0.18
+	var pulling := false
+	var next := 0.8
+	var over := 0.0
+	var slack := 0.0
+	var held := true
+	var seen := []
+	var late := rng.randi_range(8, 13)              # entre un quart et une demi-seconde
+	var red := rng.randf_range(0.72, 0.88)
+	var low := rng.randf_range(0.30, 0.46)
+	for k in 30 * 70:
+		next -= step
+		if next <= 0.0:
+			pulling = not pulling
+			next = rng.randf_range(0.45, 0.85) if pulling else Peche.calm(id, rng)
+		seen.append([tension, pulling])
+		var eye: Array = seen[maxi(0, seen.size() - late)]
+		if held and (eye[0] > red or eye[1] and eye[0] > low + 0.1):
+			held = false
+		elif not held and eye[0] < low and not eye[1]:
+			held = true
+		var go := Peche.pace(id, held, pulling, false)
+		progress = clampf(progress + go.x * step, 0.0, 1.0)
+		tension = clampf(tension + go.y * step, 0.0, 1.0)
+		over = over + step if tension >= 1.0 else 0.0
+		slack = slack + step if progress <= 0.0 and not held else 0.0
+		if over > Peche.snaps(id) or slack > 1.6:
+			return -1.0
+		if progress >= 1.0:
+			return k * step
+	return -1.0
+
+
 func t_homme_femme() -> void:
 	## Chaque vêtement est pour un homme, pour une femme ou pour les deux ; chacun a sa coupe, ses boutiques, et autant de choix.
 	var was: Dictionary = Jeu.state.look.duplicate(true)

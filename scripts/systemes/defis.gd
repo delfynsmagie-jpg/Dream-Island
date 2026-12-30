@@ -146,6 +146,7 @@ func _mosaic() -> void:
 	main._narrate(["Mille petits carreaux racontent une histoire. Un poulpe couronné, un roi très frileux, et une grande coquille.",
 		"« Garde le doigt sur l'étoile : ta baguette vise toute seule. Vide la salle, et la coquille s'ouvre. »",
 		"« Saute par-dessus les cercles rouges, les bulles et les geysers. La fontaine rend tous les cœurs. »",
+		"« Trois chutes, et la grande porte se referme. Il faut alors tout reprendre depuis la première salle. »",
 		"« Au bout dort le Roi Bernard. Réveille-le poliment : il laisse son coffre à qui le bat. »"])
 
 
@@ -175,7 +176,7 @@ func choose(h: String) -> void:
 			games = ["manoir", "manoir"]
 		"temple":
 			var first := Abysses.first_time()
-			p = DefiPanel.new("Le temple englouti", [["Marée basse", "Cinq salles, puis le Roi Bernard.", "bulles", Style.CIEL, "Au bout : un grand coffre%s." % (" et une surprise qui dort dedans" if first else ", avec %d piécettes" % Abysses.CHESTS[0])],
+			p = DefiPanel.new("Le temple englouti", [["Marée basse", "Cinq salles, puis le Roi Bernard. Trois chutes, et l'on recommence.", "bulles", Style.CIEL, "Au bout : un grand coffre%s." % (" et une surprise qui dort dedans" if first else ", avec %d piécettes" % Abysses.CHESTS[0])],
 				["Grande marée", "Des gardiens plus nombreux et plus coriaces.", "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
 			p.solo = "Entrer"
 			games = ["temple", "temple"]
@@ -467,6 +468,9 @@ func ask_quit() -> void:
 
 func _over(n: PartieDefi) -> void:
 	step = "fin"
+	if n is DonjonMarin and (n as DonjonMarin).failed:
+		await _shut_out(n)
+		return
 	var res := n.result()
 	n.finish_scene(res)
 	Son.play("bravo" if res.gagne else "gong", -3.0)
@@ -502,6 +506,30 @@ func _over(n: PartieDefi) -> void:
 			await main._wait(1.6)
 			if step == "" and not offer().is_empty():
 				_join()
+
+
+func _shut_out(n: DonjonMarin) -> void:
+	## Trop de chutes dans le donjon sous l'eau : il se referme. On se retrouve devant sa grande porte, et un message le dit.
+	var g := n.kind
+	var r := n.rank
+	var coins := int(main.abyss.reward(n, true).piecettes)      # ce que l'on a ramassé en chemin est à nous ; la visite ne compte pas
+	main.save()
+	var d := (place() as LieuTemple).door_at(0)
+	await _home(Vector2(Interieur.ORIGIN.x + d.x, Interieur.ORIGIN.z + d.y + 1.6))
+	if step != "" or place() == null:
+		return
+	main.player.avatar.set_expression("pensif", 3.0)
+	var word := "Trois chutes : le donjon s'est refermé. On repart de la première salle. Tu gardes tes %d piécettes." % coins if coins > 0 else "Trois chutes : le donjon s'est refermé. On repart de la première salle."
+	var q := Question.new("Il faut recommencer", word, "Recommencer", "Plus tard")
+	var said := {"ok": false}
+	q.answered.connect(func(ok: bool) -> void: said.ok = ok)
+	main._open_panel(q)
+	await q.closed
+	if not said.ok:
+		return
+	await get_tree().process_frame
+	if step == "" and house() == JEUX[g].lieu:
+		await begin(g, r)
 
 
 func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
@@ -571,8 +599,8 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 	return out
 
 
-func _home() -> void:
-	## Retour à l'accueil.
+func _home(at := Vector2.INF) -> void:
+	## Retour à l'accueil, près du comptoir, ou à l'endroit demandé.
 	step = "sortie"
 	main.mode = Main.Mode.CINEMATIQUE
 	main._busy = true
@@ -587,7 +615,10 @@ func _home() -> void:
 		return
 	main._busy = true
 	var P := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
-	main.player.teleport(here.walk.free_spot(here.door - Vector2(0, 1.2)) if here.door.distance_to(P) < 40.0 else here.door, Vector2(0, -1))
+	if at != Vector2.INF:
+		main.player.teleport(here.walk.free_spot(at), Vector2(0, -1))
+	else:
+		main.player.teleport(here.walk.free_spot(here.door - Vector2(0, 1.2)) if here.door.distance_to(P) < 40.0 else here.door, Vector2(0, -1))
 	here.frame(main.cam)
 	main.cam.snap()
 	await main._frames(2)

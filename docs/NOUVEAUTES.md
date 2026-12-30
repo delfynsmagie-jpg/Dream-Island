@@ -7,6 +7,8 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 Elle joue avec la 0.23 de tes amis, et ta partie en cours est gardée.
 
 - **La mairie aussi ferme la nuit**, de 22 h à 7 h. Il n'y a plus de sonnette : on attend le matin, comme pour les magasins. La page des quêtes dit à quelle heure revenir voir Aubin.
+- **Dans le donjon sous l'eau, trois chutes et l'on recommence.** Un message le dit, et tu te retrouves devant la grande porte. Sous tes cœurs, tu vois combien de chances il te reste. Tu gardes les piécettes ramassées, et tu te relèves avec quatre cœurs au lieu de trois.
+- **Les trois poissons géants se laissent enfin remonter.** Ils étaient presque impossibles : dès que tu relâchais la ligne, ils reprenaient tout. Ils se débattent toujours plus longtemps que les autres, une vingtaine de secondes. Les plus gros des poissons rares sont un peu plus faciles aussi.
 - **La caméra ne laisse plus un toit remplir un coin de l'écran.** On le voyait au sud de la place, avec le grand toit rouge de la boutique.
 - Quand tu quittes l'île d'un ami, tu reviens plus vite à l'accueil.
 - La question « Homme ou femme ? » tient dans son cadre, même en très grande taille de texte.

@@ -2153,6 +2153,7 @@ func e_sonnette() -> void:
 		if main.inside or not main.box.is_open() or main.box.find_children("*", "Bouton", true, false).any(func(x: Bouton) -> bool: return x.is_visible_in_tree() and x.text != ""):
 			wrong.append(b)                      # on est entré, personne n'a répondu, ou l'on propose de réveiller quelqu'un
 		if b == "mairie":
+			await pause(0.8)
 			await shot("mairie_fermee")
 		await talk_through()
 		await wait(playing, 6.0)
@@ -7049,14 +7050,26 @@ func _giants_pass() -> void:
 			await check("la ligne tombe pres de lui, il s'approche", await wait(func(): return f.step == Peche.Etape.ATTENTE and f._lure == s, 8.0))
 			await check("il mord", await wait(func(): return f.step in [Peche.Etape.TOUCHE, Peche.Etape.REMONTE], 30.0))
 			await shot("mer_geant_mord")
+			# sans la pêche facile : on tient la ligne, et on relâche quand elle rougit ou quand il tire
+			Settings.set_v("easy", false)
 			var mid := get_viewport().get_visible_rect().size * 0.5
 			touch(mid, true)
-			await pause(0.2)
-			touch(mid, false)
 			await wait(func(): return f.step == Peche.Etape.REMONTE, 2.0)
-			await pause(3.0)
+			var down := [true]
+			var fight := func() -> bool:
+				if f.step != Peche.Etape.REMONTE:
+					return true
+				var want: bool = f.tension < (0.40 if not down[0] else (0.76 if f._pull <= 0.0 else 0.50))
+				if want != down[0]:
+					down[0] = want
+					touch(mid, want)
+				return false
+			await wait(fight, 3.0)
 			await shot("mer_geant_combat")
-			await check("on le remonte", await wait(func(): return Jeu.count(id) == 1 or main.mode == Main.Mode.CINEMATIQUE and f.step == Peche.Etape.FIN, 60.0))
+			await wait(fight, 60.0)
+			touch(mid, false)
+			await check("on le remonte, sans aide", await wait(func(): return Jeu.count(id) == 1 or main.mode == Main.Mode.CINEMATIQUE and f.step == Peche.Etape.FIN, 6.0) and int(Jeu.state.stats.get("geants_peches", 0)) == 1)
+			Settings.set_v("easy", true)
 			await pause(1.2)
 			await shot("mer_geant_prise")
 			await wait(playing, 20.0)
@@ -8472,26 +8485,59 @@ func e_temple() -> void:
 	var g := main.defis.game as DonjonMarin
 	if not await check("le donjon commence", g != null and g.war is GardiensMarins):
 		return
-	var walk_ := _manoir_robot(g)
-	g.robot = func() -> Vector2:
-		if g.phase == "coffre":
-			return (Vector2(home.tresor.position.x, home.tresor.position.z) - g.rel()).normalized()
-		return walk_.call()
+	# trois chutes, et tout est à refaire : un message le dit, et l'on se retrouve devant la grande porte
+	g.pool = 35
+	var purse := int(Jeu.state.songes)
+	var paid := int(Defis.mine().temple.n)
+	for k in 3:
+		await wait(func(): return g.war.down <= 0.0, 6.0)
+		g.war.hearts = 1
+		g.war._safe = 0.0
+		g.war._wound(g.rel() + Vector2(1.0, 0.0))
+		await pause(0.7)
+		if k == 0:
+			await shot("temple_chute")
+	await check("a la troisieme chute, le donjon s'arrete", g.failed and g.war.lost == 3)
+	await shot("temple_troisieme_chute")
+	await check("un message dit qu'il faut recommencer", await wait(func(): return main.panel is Question, 14.0))
+	var gate: Vector2 = home.door_at(0) + Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+	await check("on est devant la porte du donjon (a %.1f m), elle est refermee" % main.player.pos2().distance_to(gate), main.player.pos2().distance_to(gate) < 2.2 and not home.portes[0][3])
+	await check("ce que l'on a ramasse reste a nous (+%d), et la visite ne compte pas" % (int(Jeu.state.songes) - purse), int(Jeu.state.songes) > purse and int(Defis.mine().temple.n) == paid)
+	await pause(0.6)
+	await shot("temple_recommencer")
+	await press_text("Recommencer")
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	g = main.defis.game as DonjonMarin
+	await check("et l'on repart de la premiere salle, avec trois chances", g != null and not g.failed and g.room == 0 and g.war.lost == 0 and g.war.hearts == Nuee.COEURS)
 	var seen := {}
 	var lost := 0
 	var gold := int(Jeu.state.songes)
 	var pets_ := Compagnons.all().size()
-	while is_instance_valid(g) and g.running and g.t < 900.0 and g.phase != "coffre":
-		await pause(0.5)
-		if not is_instance_valid(g) or not g.running:
+	for turn in 6:
+		var walk_ := _manoir_robot(g)
+		var me_ := g
+		g.robot = func() -> Vector2:
+			if me_.phase == "coffre":
+				return (Vector2(home.tresor.position.x, home.tresor.position.z) - me_.rel()).normalized()
+			return walk_.call()
+		while is_instance_valid(g) and g.running and g.t < 900.0 and g.phase != "coffre":
+			await pause(0.5)
+			if not is_instance_valid(g) or not g.running:
+				break
+			if g.phase == "combat" and not seen.has(g.room) and g.war.foes.size() > 2 or g.room == 5 and not g.war.baron.is_empty() and not seen.has(5):
+				seen[g.room] = true
+				await pause(1.2)
+				await shot("temple_salle_%d" % g.room)
+				if is_instance_valid(g) and g.running and g.phase == "combat":
+					await check("salle %d : la coquille se referme derriere nous" % g.room, not home.portes[g.room - 1][3])
+			lost = g.war.lost if is_instance_valid(g) else lost
+		if is_instance_valid(g) and g.phase == "coffre":
 			break
-		if g.phase == "combat" and not seen.has(g.room) and g.war.foes.size() > 2 or g.room == 5 and not g.war.baron.is_empty() and not seen.has(5):
-			seen[g.room] = true
-			await pause(1.2)
-			await shot("temple_salle_%d" % g.room)
-			if is_instance_valid(g) and g.running and g.phase == "combat":
-				await check("salle %d : la coquille se referme derriere nous" % g.room, not home.portes[g.room - 1][3])
-		lost = g.war.lost if is_instance_valid(g) else lost
+		log_line("trois chutes : le joueur d'essai recommence (%d)" % (turn + 1))
+		await wait(func(): return main.panel is Question, 14.0)
+		await press_text("Recommencer")
+		await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+		g = main.defis.game as DonjonMarin
 	await check("les cinq salles du temple sont passees (%s)" % str(seen.keys()), seen.size() == 5)
 	await check("le Roi Bernard est vaincu (%.0f s, assis %d fois), son coffre attend" % [g.t if is_instance_valid(g) else -1.0, lost], is_instance_valid(g) and g.won and g.phase == "coffre" and home.tresor.visible and not home.tresor.get_meta("ouvert"))
 	await shot("temple_coffre_ferme")

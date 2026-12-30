@@ -33,6 +33,7 @@ var _was_down := false
 var _end := 0.0
 var _shown := 0.0
 var _up := 0.0                       ## la caméra lève les yeux vers le Baron, au fond de sa salle
+var _row := Vector2.ZERO             ## où sont dessinés les cœurs
 
 
 func _prepare(_d: Dictionary) -> void:
@@ -443,6 +444,7 @@ func _paint() -> void:
 	var row := Vector2(m.x + 8.0 + _close.size.x + 42.0, m.y + 46.0)
 	if row.x + 60.0 * (Nuee.COEURS - 1) + 40.0 > c.x - 280.0:
 		row = Vector2(m.x + 48.0, m.y + _close.size.y + 46.0)
+	_row = row
 	for i in Nuee.COEURS:
 		var full := i < war.hearts
 		var z := 62.0 * (1.0 + (0.4 * _beat if i == war.hearts or i == war.hearts - 1 else 0.0))

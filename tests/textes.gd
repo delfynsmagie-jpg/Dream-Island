@@ -252,6 +252,7 @@ func _windows() -> Dictionary:
 		"phrases": func() -> Panneau: return PhrasesPanel.new(main.share), "amis": func() -> Panneau: return AmisPanel.new(main.share),
 		"vehicules": func() -> Panneau: return VehiculesPanel.new(), "reglages": func() -> Panneau: return ReglagesPanel.new(),
 		"date": func() -> Panneau: return DatePanel.new(), "album": func() -> Panneau: return AlbumPanel.new(),
+		"donjon_ferme": func() -> Panneau: return Question.new("Il faut recommencer", "Trois chutes : le donjon s'est refermé. On repart de la première salle. Tu gardes tes %d piécettes." % 148, "Recommencer", "Plus tard"),
 		"question": func() -> Panneau: return Question.new("Revenir au menu ?", "Ta partie est enregistrée. Tu retrouveras ton île telle que tu la laisses.", "Revenir au menu", "Rester sur l'île"),
 	}
 	# la Galerie des Merveilles, les maisons de défis, l'aéroport, les petits jeux, et ce qui s'ouvre une fois de temps en temps

@@ -672,7 +672,7 @@ func _step(delta: float) -> void:
 					var r := int(Db.items[fish.id].rarete)
 					_bite = [1.35, 1.15, 0.95, 0.85][r] + (0.5 if Effets.on("patience") else 0.0) + (1.6 if Settings.get_v("easy") else 0.0)
 					if fish.has("geant"):
-						_bite += 0.7                # si rare : on lui laisse le temps
+						_bite += 1.0                # si rare : on lui laisse le temps
 					else:
 						fish.p = spot
 						fish.to = spot
@@ -708,37 +708,60 @@ var _reel_snd := 0.0
 var _idle := 0.0
 
 
-func _reel(delta: float) -> void:
-	## Combat : tirer fait avancer et tend la ligne ; le poisson se débat par à-coups. Réglé pour un joueur ordinaire : quatre
-	## secondes pour une sardine, une douzaine pour un espadon, une vingtaine pour les géants très rares.
-	var it: Dictionary = Db.items[fish.id]
+static func soft(id: String) -> float:
+	## De 0 à 1, ce que la ligne pardonne. Les géants, et un peu les plus gros des poissons rares, se débattent si longtemps que, sans
+	## cela, ils reprenaient tout le fil que l'on avait remonté.
+	if id in GEANTS:
+		return 1.0
+	var it: Dictionary = Db.items[id]
+	return 0.55 * clampf((float(it.ombre) - 1.0) / 5.0, 0.0, 1.0) if int(it.rarete) >= 3 else 0.0
+
+
+static func pace(id: String, held_: bool, pulling: bool, easy: bool) -> Vector2:
+	## Par seconde : ce que l'on remonte, et ce que la ligne se tend. Négatif : ce que l'on perd, et ce qu'elle se détend.
+	var it: Dictionary = Db.items[id]
 	var r := int(it.rarete)
 	var big := clampf((float(it.ombre) - 1.0) / 5.0, 0.0, 1.0)
+	var s := soft(id)
+	if held_ or easy:
+		var up := (0.40 - 0.13 * big - 0.03 * r) * (0.40 if pulling else 1.0) * (0.74 if id in GEANTS else 1.0)      # un géant, ça se mérite
+		return Vector2(up, (0.34 + 0.06 * r + 0.06 * big) * (2.1 if pulling else 1.0) * (1.0 - 0.15 * s) if not easy else 0.0)
+	return Vector2(-(0.05 if not pulling else 0.10) * (1.0 - 0.5 * s), -(0.95 if not pulling else 0.45))
+
+
+static func calm(id: String, rng: RandomNumberGenerator) -> float:
+	## Le temps qu'il reste tranquille entre deux à-coups.
+	return rng.randf_range(1.0, 2.0) - 0.16 * int(Db.items[id].rarete) + 0.40 * soft(id)
+
+
+static func snaps(id: String) -> float:
+	## Combien de temps la ligne tient quand elle est toute rouge.
+	return 0.45 + 0.35 * soft(id)
+
+
+func _reel(delta: float) -> void:
+	## Combat : tirer fait avancer et tend la ligne ; le poisson se débat par à-coups. Réglé pour un joueur ordinaire (essai
+	## t_combat_peche) : quatre secondes pour une sardine, une douzaine pour un espadon, une vingtaine pour les géants très rares.
 	var easy: bool = Settings.get_v("easy")
 	_pull_in -= delta
 	if _pull_in <= 0.0:
 		if _pull > 0.0:
 			_pull = 0.0
-			_pull_in = _rng.randf_range(1.0, 2.0) - 0.16 * r
+			_pull_in = calm(fish.id, _rng)
 		else:
 			_pull = 1.0
 			_pull_in = _rng.randf_range(0.45, 0.85)
 			main.fx.burst("eau", _bob.global_position, 6)
 			Settings.vibrate(25)
 	var pulling := _pull > 0.0 and not easy
-	var slow := 0.52 if fish.has("geant") else 1.0      # un géant, ça se mérite
+	var go := pace(fish.id, held, pulling, easy)
 	if held or easy:
-		progress += delta * (0.40 - 0.13 * big - 0.03 * r) * (0.40 if pulling else 1.0) * slow
-		tension += delta * ((0.34 + 0.06 * r + 0.06 * big) * (2.1 if pulling else 1.0) if not easy else 0.0)
 		_reel_snd -= delta
 		if _reel_snd <= 0.0:
 			_reel_snd = 0.34
 			Son.play("moulinet", -12.0, 1.0 + tension * 0.35)
-	else:
-		tension -= delta * (0.95 if not pulling else 0.45)
-		progress -= delta * (0.05 if not pulling else 0.10)
-	tension = clampf(tension, 0.0, 1.0)
-	progress = clampf(progress, 0.0, 1.0)
+	progress = clampf(progress + go.x * delta, 0.0, 1.0)
+	tension = clampf(tension + go.y * delta, 0.0, 1.0)
 	var p := main.player.pos2()
 	var near := water.shore(p, (spot - p).normalized(), 3.4)
 	if near == Vector2.INF:
@@ -753,7 +776,7 @@ func _reel(delta: float) -> void:
 	_bob.global_position = Vector3(spot.x, water.level(spot) - 0.05 + sin(_t * 19.0) * 0.02 * (1.0 + _pull), spot.y)
 	if tension >= 1.0:
 		_over += delta
-		if _over > 0.45:
+		if _over > snaps(fish.id):
 			_flee("La ligne était trop tendue. Il s'est décroché.")
 			return
 	else:

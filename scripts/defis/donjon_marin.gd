@@ -1,6 +1,9 @@
 class_name DonjonMarin
 extends Donjon
 ## Le donjon sous l'eau : le temple englouti, ses gardiens, le Roi Bernard. À la fin, c'est à nous d'aller ouvrir le coffre.
+## On n'y tombe pas sans fin : à la troisième chute, il se referme, et l'on recommence depuis sa grande porte (Defis._shut_out).
+
+const CHANCES := 3                   ## chutes avant de devoir recommencer
 
 const DIT := {
 	"porte": "La grande coquille s'ouvre…", "libre": "Salle vidée ! La coquille s'ouvre", "quitter": "Tu gardes tes %d piécettes. Le coffre, lui, reste au Roi Bernard.",
@@ -10,6 +13,8 @@ const DIT := {
 }
 
 var opened := false
+var failed := false                  ## trop de chutes : tout est à refaire
+var _falls := 0
 var _pal: Bete                       ## le petit poulpe sort du coffre, la première fois
 var _since := 0.0                    ## l'instant de la victoire : on laisse le temps de la savourer avant d'ouvrir
 
@@ -20,6 +25,33 @@ func _army() -> OmbresManoir:
 
 func mots() -> Dictionary:
 	return DIT
+
+
+func _turn(delta: float) -> void:
+	super(delta)
+	if war.lost == _falls or phase not in ["combat", "libre"]:
+		return
+	_falls = war.lost
+	var left := CHANCES - _falls
+	if left <= 0:
+		_fail()
+	else:
+		say("Dernière chance !" if left == 1 else "Encore %d chances" % left, 2.2, Color("#ffc2d6"))
+
+
+func _fail() -> void:
+	## La chute de trop. Le temps de souffler, et le donjon se referme.
+	failed = true
+	phase = "fin"
+	_end = 2.6
+	Son.music("", 1.0)
+	Son.play("gong", -3.0, 0.8)
+	say("Trois chutes : on recommence !", 2.6, Color("#ffc2d6"))
+
+
+func _on_cleared() -> void:
+	if not failed:
+		super()
 
 
 func _victory() -> void:
@@ -88,6 +120,15 @@ func _gem() -> Array:
 
 func _paint() -> void:
 	super()
+	if running and not won:
+		# sous les cœurs : ce qu'il reste de chances
+		var left := maxi(0, CHANCES - war.lost)
+		var w := Langue.t("Dernière chance" if left == 1 else "%d chances" % left)
+		var px := Style.ts(22)
+		var long := Style.F_FORT.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var at := _row + Vector2(-26.0, 38.0)
+		draw_style_box(Style.box(Color(0.13, 0.09, 0.30, 0.62), 15, 0, 0), Rect2(at, Vector2(long + 28.0, px + 14.0)))
+		draw_string(Style.F_FORT, at + Vector2(14.0, px + 3.0), w, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color("#ffc2d6") if left <= 1 else Color.WHITE)
 	if phase == "coffre" and running:
 		var t := home.tresor.position
 		_pointer(Vector2(Interieur.ORIGIN.x + t.x, Interieur.ORIGIN.z + t.z), Color("#ffe08a"))

@@ -20,6 +20,10 @@ const TROUPES := {
 }
 
 
+func _init() -> void:
+	anew = 4                             # ici, trois chutes suffisent à tout recommencer : on se relève un peu plus solide
+
+
 func kinds() -> Dictionary:
 	return BETES
 

@@ -45,6 +45,7 @@ var kills := 0
 var combo := 0
 var best := 0
 var hearts := COEURS
+var anew := 3                        ## cœurs que l'on a en se relevant
 var charge := 0.0                    ## étoile géante : pleine à 1
 var firing := false
 var hard := 0.0
@@ -268,7 +269,7 @@ func _process(delta: float) -> void:
 	if down > 0.0:
 		down -= h
 		if down <= 0.0:
-			hearts = 3
+			hearts = anew
 			_safe = 2.0
 			hurt.emit(hearts)
 			main.player.avatar.play_loop("idle", 0.2)
