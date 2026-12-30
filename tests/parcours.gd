@@ -98,6 +98,8 @@ func _ready() -> void:
 	log_line("DEMARRAGE %d ms, construction %s" % [Time.get_ticks_msec() - _t0, main.build_ms])
 	for s in steps:
 		log_line("--- " + s)
+		if main.box.is_open():           # une étape ratée peut laisser quelqu'un parler : la suivante repart sur de bonnes bases
+			await talk_through(["À bientôt"])
 		await call("e_" + s)
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	for r in report:
@@ -5632,6 +5634,22 @@ func e_ville() -> void:
 	await leave_shop()
 
 
+func stand(at: Vector2, face: Vector2, kinds: Array) -> bool:
+	## Se met à cet endroit jusqu'à ce que le bouton propose ce que l'on attend : un habitant ou un insecte peut passer juste devant.
+	for k in 14:
+		if main.box.is_open():
+			await talk_through(["À bientôt"])
+			await wait(playing, 8.0)
+		main.player.teleport(at, face)
+		await pause(0.4)
+		await steady()
+		if main.current != null and main.current.kind in kinds:
+			return true
+		main.bugs.clear()
+		await pause(0.8)
+	return false
+
+
 func _kiosk(g: String, hard := "Facile") -> PartieRecre:
 	## Au kiosque : on ouvre la fenêtre, on choisit le jeu et la difficulté avec de vraies touches, et l'on attend le départ.
 	await wait(playing, 8.0)
@@ -5879,9 +5897,7 @@ func e_groupe() -> void:
 	var i := _any_kind("groupe")
 	if not await check("la scene attend des musiciens", i != null):
 		return
-	main.player.teleport(Vector2(1.2, -16.4), Vector2(-0.3, -1))
-	await pause(0.4)
-	await check("le bouton propose de monter", main.current != null and main.current.kind == "groupe")
+	await check("le bouton propose de monter", await stand(Vector2(1.2, -16.4), Vector2(-0.3, -1), ["groupe"]))
 	await shot("groupe_scene")
 	await act()
 	if not await check("la fenetre du concert s'ouvre", await wait(func(): return main.panel is ScenePanel, 5.0)):
@@ -5947,9 +5963,7 @@ func e_metiers() -> void:
 	# la tournée du courrier
 	var i := _any_kind("metier")
 	await check("le chariot du courrier est en ville", i != null)
-	main.player.teleport(Metiers.CHARIOT + Vector2(0.4, 1.7), Vector2(-0.1, -1))
-	await pause(0.4)
-	await check("on peut faire la tournee", main.current != null and main.current.kind == "metier")
+	await check("on peut faire la tournee", await stand(Metiers.CHARIOT + Vector2(0.4, 1.7), Vector2(-0.1, -1), ["metier"]))
 	await shot("metier_chariot")
 	await act()
 	await check("trois rangs, un seul ouvert", await wait(func(): return main.panel is ChoixPanel, 5.0) and main.panel.find_children("*", "Tuile", true, false).filter(func(t: Tuile) -> bool: return t.on).size() == 1)
