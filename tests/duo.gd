@@ -4971,6 +4971,119 @@ func ami_appel() -> void:
 	await until("a_rentre", 120.0)
 
 
+# --- la liste d'amis : demander à venir, sans code de partie ------------------------------------------------------------------------------
+
+func _card_of(v: Visites) -> bool:
+	return is_instance_valid(v._card) and v._card.visible and v._card.modulate.a > 0.9
+
+
+func _friend_button(p: AmisPanel, n: String) -> Bouton:
+	return p.find_child(n, true, false) as Bouton if is_instance_valid(p) else null
+
+
+func hote_visite() -> void:
+	## Deux parties solo. Zoé s'ajoute à la liste de Mika avec son code d'ami, demande à venir, et Mika dit oui.
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.state.eclats = Jeu.threshold(6)
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
+	Visites.seul = 6.0
+	await _start_state()
+	var v := main.share.visits
+	await check("sans ami, personne n'ecoute a la porte", not v.wanted())
+	var p := AmisPanel.new(main.share, "carnet")
+	main._open_panel(p)
+	await pause(0.8)
+	await shot("mes_amis_vide")
+	p.close()
+	await pause(0.6)
+	await must("ma porte est ouverte", await real_wait(func(): return v._me == 1, 20.0))
+	flag("cle_a", Visites.key())
+	await must("quelqu'un veut etre mon ami", await real_wait(func(): return _card_of(v), 120.0))
+	await shot("demande_ami")
+	await press_node(v._card.find_child("Oui", true, false))
+	await check("Zoe est dans ma liste", await real_wait(func(): return Visites.friends().size() == 1 and Visites.friends().values()[0].nom == "Zoé", 5.0))
+	await must("Zoe demande a venir", await real_wait(func(): return _card_of(v), 120.0))
+	await check("je suis toujours seul sur mon ile", main.share.role == "")
+	await shot("demande_visite")
+	await press_node(v._card.find_child("Oui", true, false))
+	await must("elle arrive", await real_wait(func(): return main.share.company(), 90.0))
+	var id: int = main.share.friends.keys()[0]
+	await check("elle peut se promener, rien d'autre", int(main.share.friends[id].droit) == 1 and main.share.link == main.share.bridge)
+	await check("ma partie est toujours la mienne", Jeu.slot == "" and not Jeu.multi())
+	await until("b_vu", 90.0)
+	p = AmisPanel.new(main.share)
+	main._open_panel(p)
+	await pause(0.8)
+	await shot("ami_en_visite")
+	var ok_: Array = p.find_children("*", "Bouton", true, false).filter(func(b: Bouton) -> bool: return b.has_meta("droit") and int(b.get_meta("droit")) == 2)
+	await must("je peux lui permettre de ramasser", ok_.size() == 1)
+	await press_node(ok_[0])
+	p.close()
+	await until("b_ramasse", 60.0)
+	await check("son droit est retenu", Visites.right_of(main.share.friends[id].moi) == 2)
+	await until("b_partie", 60.0)
+	await check("elle est repartie", await real_wait(func(): return not main.share.company(), 30.0))
+	await check("l'ile se referme toute seule", await real_wait(func(): return main.share.role == "", 30.0))
+	await check("je joue toujours", playing())
+	# elle redemande : plus tard
+	var again := await real_wait(func(): return _card_of(v), 90.0)
+	await must("Zoe redemande (%s, %s, libre %s, panneau %s, mode %s)" % [v._me, v._queue, v._free(), main.panel, main.mode], again)
+	await press_node(v._card.find_child("PlusTard", true, false))
+	await until("fini_ami1", 120.0)
+
+
+func ami_visite() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Jeu.state.eclats = Jeu.threshold(9)
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
+	Jeu.add_item("bois", 7, true)
+	await _start_state()
+	var code := await until("cle_a", 200.0)
+	var wood := Jeu.total("bois")
+	var p := AmisPanel.new(main.share, "ajouter")
+	main._open_panel(p)
+	await pause(0.6)
+	for c in code.left(6):
+		await press_node(p.find_child("T" + c, true, false))
+	await shot("ajouter_un_ami")
+	for c in code.substr(6):
+		await press_node(p.find_child("T" + c, true, false))
+	await must("on frappe chez lui", await real_wait(func(): return p.view == "demande", 5.0))
+	await pause(1.5)
+	await shot("on_frappe")
+	await must("Mika a dit oui : il est dans ma liste", await real_wait(func(): return p.view == "carnet" and Visites.known(code), 60.0))
+	await must("il joue en ce moment", await real_wait(func(): return _friend_button(p, "Rejoindre") != null and _friend_button(p, "Rejoindre").enabled, 20.0))
+	await shot("mes_amis")
+	await press_node(_friend_button(p, "Rejoindre"))
+	await must("me voila chez lui", await real_wait(func(): return main.share.stage == "joue" and playing(), 120.0))
+	await check("en visite : rien a prendre", Jeu.guest() and not Jeu.partner() and Jeu.right() == 1 and main.share.host_name == "Mika")
+	await must("je le vois", await real_wait(func(): return friend(1) != null and friend(1).visible, 30.0))
+	await pause(1.0)
+	await shot("chez_mika")
+	flag("b_vu")
+	await check("il me permet de ramasser", await real_wait(func(): return Jeu.right() == 2, 60.0))
+	flag("b_ramasse")
+	await pause(1.0)
+	main.share.go_back()
+	await must("je rentre droit chez moi", await real_wait(func(): return Jeu.slot == "" and not Jeu.away() and main.share.role == "" and playing(), 150.0))
+	await check("mes affaires n'ont pas bouge", Jeu.total("bois") == wood and Jeu.state.name == "Zoé")
+	await shot("de_retour_chez_moi")
+	flag("b_partie")
+	await pause(9.0)
+	p = AmisPanel.new(main.share, "carnet")
+	main._open_panel(p)
+	await must("il joue encore", await real_wait(func(): return _friend_button(p, "Rejoindre") != null and _friend_button(p, "Rejoindre").enabled, 30.0))
+	await press_node(_friend_button(p, "Rejoindre"))
+	var said := await real_wait(func(): return p.view == "carnet" and "plus tard" in (p._page.get_node("Aide") as Label).text, 60.0)
+	await check("il prefere plus tard : on me le dit (%s : %s)" % [p.view, (p._page.get_node("Aide") as Label).text], said)
+	await shot("plus_tard")
+	p.close()
+	await pause(0.5)
+	await check("je suis toujours chez moi", playing() and Jeu.slot == "")
+
+
 # --- le nouveau village, à deux ----------------------------------------------------------------------------------------------------------
 
 func hote_nouveau() -> void:

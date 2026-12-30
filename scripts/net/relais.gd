@@ -34,6 +34,7 @@ static var address := "?"            ## « wss://… » ; vide : les rencontres 
 static var apart := 0                ## des villes à part, pour les essais : ils ne croisent pas de vrais joueurs
 
 var private := false                 ## vrai : une partie privée ; faux : la grande ville
+var calm := false                    ## une ligne où l'on attend, sans jouer : moins de signes de vie (le serveur en veut un toutes les neuf secondes)
 var mute := MUTE                     ## combien de temps celui qui anime peut se taire (voir Appels, où il parle peu)
 var garde := {}                      ## ce que le serveur a en réserve pour cette île : {rev, taille, tour, v, maj}, vide s'il n'a rien
 var ville := ""                      ## nom de la ville où l'on est, pour pouvoir l'éviter
@@ -280,10 +281,10 @@ func poll() -> void:
 			if now - _since > int(KNOCK * 1000.0):
 				_end(PERDU)
 		WebSocketPeer.STATE_OPEN:
-			if now - _asked > int(PING * 1000.0):
+			if now - _asked > int((PING * 2.0 if calm else PING) * 1000.0):
 				_asked = now
 				_w.send_text("ping")
-			if now - _heard > int(DEAF * 1000.0) or _me == 0 and now - _since > int(KNOCK * 1000.0) or _me > 1 and now - _lead_heard > int(mute * 1000.0):
+			if now - _heard > int((DEAF * 2.0 if calm else DEAF) * 1000.0) or _me == 0 and now - _since > int(KNOCK * 1000.0) or _me > 1 and now - _lead_heard > int(mute * 1000.0):
 				_end(PERDU)
 		WebSocketPeer.STATE_CLOSED:
 			_end(_w.get_close_code() if _w.get_close_code() >= 4000 else PERDU)

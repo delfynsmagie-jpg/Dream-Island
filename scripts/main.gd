@@ -965,6 +965,14 @@ func host_from_title(which: String) -> void:
 	(panel as Titre)._leave((panel as Titre).resume)
 
 
+func resume_home() -> void:
+	## Le titre vient de s'afficher au retour d'une visite : on reprend sa partie sans rien avoir à toucher.
+	while not voile.is_open():
+		await get_tree().process_frame
+	if panel is Titre and Jeu.has_save and mode == Mode.TITRE:
+		(panel as Titre)._leave((panel as Titre).resume)
+
+
 func host_from_game(which: String) -> void:
 	## Depuis une partie en cours : elle est enregistrée, puis l'on passe à l'île à plusieurs.
 	save()
@@ -3187,6 +3195,8 @@ func _notification(what: int) -> void:
 			if mode != Mode.CHARGEMENT:
 				save()
 				share.gate.paused()
+				if what == NOTIFICATION_APPLICATION_PAUSED:
+					share.visits.sleep()
 			AudioServer.set_bus_mute(0, true)
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			Son.apply_volumes()

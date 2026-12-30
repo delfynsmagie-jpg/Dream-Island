@@ -211,6 +211,9 @@ func _family() -> void:
 	if Relais.url() != "":
 		_guarded("Parties privées par internet", "salon_internet")
 		_text("Avec le code seulement. L'île est gardée sur le serveur du jeu ; sinon, même Wi-Fi.")
+		if Settings.get_v("salon_internet"):
+			_guarded("Visites entre amis", "ile_amis")
+			_text("Un ami peut demander à venir sur l'île. Personne n'entre sans un « D'accord », et il ne peut rien prendre.")
 	_guarded("Messages écrits entre amis", "ecrire")
 	_text("Un filtre de mots veille. Sans eux, il reste les phrases toutes faites.")
 	_guarded("Dessins des amis", "dessins")

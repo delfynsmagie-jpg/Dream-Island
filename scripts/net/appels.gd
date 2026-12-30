@@ -138,7 +138,7 @@ func _cut(code: int) -> void:
 
 
 func _card() -> Dictionary:
-	return {"nom": String(Jeu.state.name), "moi": Salon.mask(Settings.me()), "signe": Assemblee.mask(Settings.me()), "sig": Protocole.common(), "ou": where()}
+	return {"nom": String(Jeu.state.name), "moi": Salon.mask(Settings.me()), "signe": Assemblee.mask(Settings.me()), "sig": Protocole.common(), "ou": where(), "cle": Visites.key() if Visites.allowed() else ""}
 
 
 static func read(d: Dictionary) -> Dictionary:
@@ -147,7 +147,7 @@ static func read(d: Dictionary) -> Dictionary:
 	var who := Protocole.text(d.get("moi"), 40)
 	if nom == "" or Filtre.refuse(nom) != "" or who == "" or who in Salon.card().get("bannis", []) or Settings.get_v("bloques").any(func(x: String) -> bool: return Salon.mask(x) == who):
 		return {}
-	return {"nom": nom, "moi": who, "signe": Protocole.text(d.get("signe"), 16), "sig": Protocole.num(d.get("sig"), 0, 1 << 20), "ou": place(d.get("ou"))}
+	return {"nom": nom, "moi": who, "signe": Protocole.text(d.get("signe"), 16), "sig": Protocole.num(d.get("sig"), 0, 1 << 20), "ou": place(d.get("ou")), "cle": Visites.clean(d.get("cle"))}
 
 
 static func place(v: Variant) -> String:
@@ -201,6 +201,7 @@ func _hears(from: int, kind: int, data: Variant) -> void:
 			var c := read(d)
 			if id > 0 and id != _me and not c.is_empty() and friends.size() < Protocole.JOUEURS + 2:
 				friends[id] = c
+				share.visits.learn(c.cle, c.nom)      # ceux d'une partie privée se retrouvent dans la liste d'amis
 		M.DEPART:
 			friends.erase(id)
 		M.MOI:
@@ -221,6 +222,7 @@ func _welcome(id: int, d: Dictionary) -> void:
 			friends.erase(k)
 			web.send_all(M.DEPART, {"id": k}, online())
 	friends[id] = c
+	share.visits.learn(c.cle, c.nom)
 	var mine := _card()
 	mine["id"] = 1
 	web.send(id, M.ARRIVEE, mine)

@@ -27,6 +27,7 @@ var stage := ""                      ## côté ami : « appel », « ile », « 
 var wifi := Liaison.new()            ## d'un téléphone à l'autre
 var web := Relais.new()              ## par internet, seulement pour la grande ville
 var tress := Tresse.new()            ## Wi-Fi et internet à la fois, pour une partie privée
+var bridge := Relais.new(true)       ## par internet, le temps qu'un ami vienne en visite sur l'île solo (voir Visites)
 var link: Liaison = wifi             ## celui qui sert en ce moment
 var search := Recherche.new()
 var gate := Porte.new()              ## entrer dans une partie privée, y revenir, prendre la suite
@@ -67,13 +68,17 @@ var _broken := 0                     ## la liaison est tombée pendant que l'îl
 var _trades := Trocs.new()
 var trip := Rencontre.new()          ## les amis de la partie que l'on croise pendant un voyage
 var calls := Appels.new()            ## les amis de la partie, où qu'ils soient : on peut les inviter
+var visits := Visites.new()          ## la liste d'amis : demander à venir, dire oui ou plus tard
+var far_room := ""                   ## la porte tirée au hasard où l'ami invité nous rejoint
+var _far_tries := 0
+var _from_far := false               ## on est en visite chez un ami de la liste : au retour, on reprend sa partie là où elle en était
 var refused_why := ""                ## partie privée : pourquoi la porte est restée fermée
 var refused_for := 0
 var _done := {}                      ## réponses à nos ordres : numéro -> fait, ou non
 
 
 func _setup() -> void:
-	for l: Liaison in [wifi, web, tress]:
+	for l: Liaison in [wifi, web, tress, bridge]:
 		l.joined.connect(_on_joined)
 		l.left.connect(_on_left)
 		l.message.connect(_on_message)
@@ -82,6 +87,8 @@ func _setup() -> void:
 	gate.setup(self)
 	trip.setup(self)
 	calls.setup(self)
+	visits.setup(self)
+	bridge.cut.connect(_bridge_cut)
 	main.tags.share = self
 	main.pickups.shaken.connect(func(kind: String, id: String) -> void: _spread_effect(kind, id))
 	main.player.avatar.action_started.connect(func(n: String) -> void: _spread_gesture(n))
@@ -167,6 +174,58 @@ func open_island() -> bool:
 		gate.early.clear()
 	_tell()
 	return true
+
+
+func open_far() -> bool:
+	## Ouvre l'île solo à un ami de la liste, par internet, derrière une porte tirée au hasard que lui seul reçoit. Elle se referme
+	## toute seule après son départ (voir Visites).
+	if role != "" or not Jeu.state.started or Jeu.away() or Jeu.multi() or Vitrine.here():
+		return false
+	far_room = Crypto.new().generate_random_bytes(20).hex_encode()
+	use(bridge)
+	if bridge.knock_at(far_room) == OK:
+		var t := 0.0
+		while t < 8.0 and bridge.active() and not bridge.hosting and role == "":
+			await get_tree().process_frame
+			t += minf(get_process_delta_time(), 0.12)
+	if role != "" or not bridge.hosting:
+		bridge.close()
+		if role == "":
+			use(wifi)
+		return false
+	role = "hote"
+	me = 1
+	_far_tries = 0
+	host_name = Jeu.state.name
+	code = "%04d" % randi_range(1000, 9999)
+	_key = Crypto.new().generate_random_bytes(6).hex_encode()
+	welcome = 1                          # rien prendre, rien déplacer, tant qu'on ne l'a pas permis
+	_patch.forget()
+	_patch.learn(_sections(), _read)
+	Clock.shared = true
+	DisplayServer.screen_set_keep_on(true)
+	_tell()
+	return true
+
+
+func _bridge_cut(code_: int) -> void:
+	## La ligne d'une visite est tombée. Celui qui reçoit rouvre la même porte ; l'ami y refrappe tout seul.
+	if link != bridge:
+		return
+	if role == "ami":
+		_on_left(1, code_ - Relais.RENVOI if code_ >= Relais.RENVOI else 0)
+		return
+	if role != "hote":
+		return
+	for id: int in friends.keys():
+		_say_bye(id)
+	_far_tries += 1
+	if _far_tries > 5 or code_ in [Relais.FERME, Relais.TROP]:
+		close("La liaison a sauté")
+		return
+	await get_tree().create_timer(1.2 * _far_tries).timeout
+	if role == "hote" and link == bridge and not bridge.active():
+		bridge.knock_at(far_room)
 
 
 func _sign() -> Dictionary:
@@ -266,7 +325,7 @@ func _pace() -> void:
 
 func by_web() -> bool:
 	## Vrai si nos nouvelles viennent d'internet. Celui qui anime une partie privée, lui, a les deux fils (voir Tresse).
-	return link == web or link == tress and not tress.hosting and tress.far(1)
+	return link in [web, bridge] or link == tress and not tress.hosting and tress.far(1)
 
 
 func _slow(id: int, f: Dictionary) -> bool:
@@ -298,10 +357,12 @@ func _process(delta: float) -> void:
 	search.poll(delta)
 	web.sweep()
 	tress.web.sweep()
+	bridge.sweep()
 	town.frame(delta)
 	gate.frame(delta)
 	trip.frame(delta)
 	calls.frame(delta)
+	visits.frame(delta)
 	night.frame(delta)
 	if not link.active() and stage != "retour" or gate.busy and stage == "retour" and not link.active():
 		return
@@ -516,9 +577,23 @@ func recess_say(d: Dictionary) -> void:
 	if not town.on or link == null:
 		return
 	if hosting():
-		link.send_all(Protocole.M.JEU, d.merged({"de": me}), _playing())
+		if not _to_one(me, d):
+			link.send_all(Protocole.M.JEU, d.merged({"de": me}), _playing())
 	elif role == "ami" and stage == "joue":
 		link.send(1, Protocole.M.JEU, d)
+
+
+func _to_one(from: int, d: Dictionary) -> bool:
+	## Une demande d'amitié ne regarde que celui à qui elle s'adresse : elle ne passe pas à toute la ville.
+	if not d.has("j"):
+		return false
+	var to := Protocole.num(d.get("a"), 0, 1 << 30)
+	if to == me:
+		if from != me:
+			visits.town_hears(from, d)
+	elif to in _playing():
+		link.send(to, Protocole.M.JEU, d.merged({"de": from}, true))
+	return true
 
 
 func _recess_pass(id: int, d: Dictionary) -> void:
@@ -532,6 +607,8 @@ func _recess_pass(id: int, d: Dictionary) -> void:
 		f["recre_n"] = 0
 	f["recre_n"] = int(f.get("recre_n", 0)) + 1
 	if int(f.recre_n) > RECRE_DEBIT:
+		return
+	if _to_one(id, d):
 		return
 	d = d.duplicate()
 	d["de"] = id
@@ -907,6 +984,8 @@ func _greet(id: int, d: Dictionary) -> void:
 	friends[id].merge({"nom": nom, "look": Protocole.look(d.get("look")), "moi": who, "droit": clampi(int(known.get("droit_multi" if Jeu.multi() else "droit", welcome)), 1, 3), "etat": "charge"}, true)
 	if link == tress:
 		friends[id].droit = Salon.right_of(who)
+	elif link == bridge:
+		friends[id].droit = Visites.right_of(who)
 	_send_island(id)
 
 
@@ -973,6 +1052,10 @@ func set_right(id: int, level: int) -> void:
 
 func _remember(f: Dictionary) -> void:
 	## Le carnet d'amis reste sur ce téléphone, à part des parties : trente personnes au plus.
+	if link == bridge:
+		visits.learn(Visites.key_of(f.moi), f.nom, f.moi)
+		visits.set_right(Visites.key_of(f.moi), int(f.droit))
+		return
 	var all: Dictionary = Settings.get_v("amis").duplicate()
 	var card: Dictionary = all.get(f.moi, {}).duplicate()
 	card.merge({"nom": f.nom, "droit" if not Jeu.multi() else "droit_multi": int(f.droit), "vu": int(Time.get_unix_time_from_system())}, true)
@@ -1598,6 +1681,28 @@ func _apply_news(k: String, v: Variant) -> void:
 
 # --- côté ami -----------------------------------------------------------------------------------------------------------------
 
+func join_far(salle: String, with_code: String, nom: String) -> void:
+	## En visite chez un ami de la liste, qui vient de dire oui.
+	if salle.length() != 40 or with_code == "":
+		return
+	close()
+	host_name = nom
+	use(bridge)
+	role = "ami"
+	stage = "appel"
+	_call = {"salle": salle, "adresse": "", "port": 0, "code": with_code, "t": 14.0, "essais": 0}
+	if main.mode == Main.Mode.JEU:
+		main.hud.toast("On largue les amarres…", Style.icon("ancre"))
+	if _dial() != OK:
+		_go_home(Protocole.Raison.PERDUE)
+		return
+	changed.emit()
+
+
+func _dial() -> Error:
+	return bridge.knock_at(_call.salle, true) if link == bridge else link.join(_call.adresse, _call.port)
+
+
 func join(address: String, port: int, with_code: String) -> void:
 	close()
 	if with_code.length() == Salon.LONG:
@@ -1800,6 +1905,7 @@ func _arrive(d: Dictionary) -> void:
 	if Filtre.refuse(host_name) != "":
 		host_name = "ton ami"
 	var private := Salon.clean_card(d.get("salon")) if link == tress else {}
+	_from_far = link == bridge
 	var w := Monde.vide(Protocole.num(d.get("graine"), 0, 1 << 30, 1))
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
 	var all := Protocole.dict(d.get("monde"))
@@ -1949,7 +2055,7 @@ func _lost() -> void:
 	if stage == "retour" and int(_call.essais) < 4 or stage == "appel" and int(_call.essais) < CALLS - 1:
 		_call.essais = int(_call.essais) + 1
 		_call.t = QUIET / 5.0 if stage == "retour" else WAIT
-		link.join(_call.adresse, _call.port)
+		_dial()
 		return
 	_go_home(Protocole.Raison.PERDUE)
 
@@ -1965,7 +2071,7 @@ func _reach_again() -> void:
 	for f: Dictionary in friends.values():
 		if f.get("noeud"):
 			f.noeud.visible = false
-	if link.join(_call.adresse, _call.port) != OK:
+	if _dial() != OK:
 		_go_home(Protocole.Raison.PERDUE)
 	changed.emit()
 
@@ -1989,6 +2095,8 @@ func _go_home(why: int) -> void:
 	if there:
 		main.hud.clear_hint()
 		await leave_visit(text)
+	elif main.mode == Main.Mode.JEU:
+		main.hud.toast(text, Style.icon("ancre"))
 
 
 func ask_leave() -> void:
@@ -2025,7 +2133,11 @@ func leave_visit(text: String) -> void:
 	main._busy = false
 	if text != "":
 		await main.voile.say(text, 2.4)
+	var far := _from_far
+	_from_far = false
 	await main._back_to_title()
+	if far:
+		await main.resume_home()         # d'une visite, on rentre droit chez soi
 
 
 # --- demander à l'hôte ------------------------------------------------------------------------------------------------------------

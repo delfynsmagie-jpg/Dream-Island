@@ -13,6 +13,8 @@ var _digits := ""
 var _list: VBoxContainer
 var _status: Label
 var _error := ""
+var _asked := ""                     ## l'ami à qui l'on demande de venir
+var _waiting := ""
 var _dots := 0.0
 
 
@@ -44,7 +46,7 @@ func go(v: String) -> void:
 	body.add_child(_page)
 	_list = null
 	_status = null
-	heading = {"creer": "Créer une partie privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "mes": "Mes parties privées", "appel": "On frappe à la porte…", "hote": Mairie.island_name() if share.role == "hote" else "Mon île est ouverte", "ami": Mairie.island_name() if Salon.on() else "Chez %s" % share.host_name, "carnet": "Mes amis", "jeux": "Jouer ensemble"}.get(v, "Multijoueur")
+	heading = {"creer": "Créer une partie privée", "rejoindre": "Rejoindre une île", "code": "Le code de l'île", "adresse": "Le code de l'île", "mes": "Mes parties privées", "appel": "On frappe à la porte…", "hote": Mairie.island_name() if share.role == "hote" else "Mon île est ouverte", "ami": Mairie.island_name() if Salon.on() else "Chez %s" % share.host_name, "carnet": "Mes amis", "ajouter": "Ajouter un ami", "demande": "Chez un ami", "jeux": "Jouer ensemble"}.get(v, "Multijoueur")
 	if v != "rejoindre" and share.role == "":
 		share.search.stop()
 	call("_page_" + v)
@@ -145,7 +147,7 @@ func _page_accueil() -> void:
 	if not Salon.slots().is_empty() and not on_ours:
 		_button("Mes", "Mes parties privées", Style.LAVANDE, "ile", func() -> void: go("mes"), 27)
 	_button("Palmares", "Classement mondial", Style.SOLEIL.darkened(0.04), "coupe", func() -> void: add_child(PalmaresPanel.new(share.main.hall)), 25)
-	if not Settings.get_v("amis").is_empty():
+	if _ready_to_play() or not Settings.get_v("amis").is_empty():
 		_button("Carnet", "Mes amis", Style.CREME, "profil", func() -> void: go("carnet"), 25).ink = Style.NUIT
 
 
@@ -349,7 +351,9 @@ func _page_code() -> void:
 
 
 func _long() -> int:
-	## Une partie privée a six signes ; une île prêtée pour une visite, quatre chiffres.
+	## Une partie privée a six signes ; une île prêtée pour une visite, quatre chiffres ; un code d'ami, dix.
+	if view == "ajouter":
+		return Visites.LONG
 	if _found.has("court"):
 		return 4 if _found.court else Salon.LONG
 	return 4 if _found.get("hote", "") != "" and _found.get("salon", "") == "" else Salon.LONG
@@ -371,7 +375,7 @@ func _letters() -> void:
 		b.pressed.connect(func() -> void: _key(k))
 		pad.add_child(b)
 	_page.add_child(pad)
-	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("rejoindre"), 25).ink = Style.NUIT
+	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("carnet" if view == "ajouter" else "rejoindre"), 25).ink = Style.NUIT
 
 
 func enter(p: Dictionary) -> void:
@@ -405,6 +409,22 @@ func _key(k: String) -> void:
 
 
 func _knock() -> void:
+	if view == "ajouter":
+		var k := Visites.clean(_digits)
+		_digits = ""
+		if k == Visites.key():
+			_error = "C'est ton propre code. Demande le sien à ton ami."
+			go("ajouter")
+			return
+		if Visites.known(k):
+			_error = "%s est déjà ton ami." % Visites.friends()[k].nom
+			go("carnet")
+			return
+		_asked = k
+		_waiting = ""
+		go("demande")
+		share.visits.ask(k, "ami")
+		return
 	if _long() == Salon.LONG and not _found.has("court"):
 		var c := _digits
 		_digits = ""
@@ -417,12 +437,12 @@ func _knock() -> void:
 
 
 func _draw_code(on: Control, digits: String, n: int) -> void:
-	var s := Vector2(96, 118) if n < 5 else Vector2(62, 92)
+	var s := Vector2(96, 118) if n < 5 else (Vector2(62, 92) if n < 8 else Vector2(41, 66))
 	for k in n:
-		var r := Rect2(Vector2(k * (s.x + (14.0 if n < 5 else 8.0)) + (10.0 if n > 5 and k > 2 else 0.0), 0), s)
+		var r := Rect2(Vector2(k * (s.x + (14.0 if n < 5 else (8.0 if n < 8 else 5.0))) + (10.0 if n > 5 and k > n / 2 - 1 else 0.0), 0), s)
 		on.draw_style_box(Style.box(Color.WHITE, 26, 0, 6, 4, Style.LAVANDE if k < digits.length() else Style.SABLE), r)
 		if k < digits.length():
-			var fs := 64 if n < 5 else 48
+			var fs := 64 if n < 5 else (48 if n < 8 else 34)
 			var w := Style.F_TITRE.get_string_size(Langue.t(digits[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			on.draw_string(Style.F_TITRE, Vector2(r.get_center().x - w * 0.5, r.get_center().y + fs * 0.35), Langue.t(digits[k]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
 
@@ -488,6 +508,9 @@ func _ask_presence(t: Tuile, text: String, room: String) -> void:
 # --- mon île est ouverte ----------------------------------------------------------------------------------------------------------------
 
 func _page_hote() -> void:
+	if share.link == share.bridge:
+		_page_visite()
+		return
 	var boxes := Control.new()
 	boxes.name = "Chiffres"
 	boxes.mouse_filter = MOUSE_FILTER_IGNORE
@@ -526,6 +549,32 @@ func _page_hote() -> void:
 		_list.add_child(l)
 	if not Salon.on() or Salon.boss():
 		_list.add_child(_welcome_row())
+
+
+func _page_visite() -> void:
+	## Un ami de la liste est en visite sur l'île solo : ici, on choisit ce qu'il peut faire, ou on le raccompagne.
+	_text("Tes amis en visite", Vector2(4, 0), 440, 25, Style.NUIT).name = "Aide"
+	_text("Choisis ici ce que chacun peut faire. Quand le dernier s'en va, ton île redevient toute à toi.", Vector2(4, 50), 430, 22).name = "Ou"
+	_button("Fermer", "Fermer l'île", Style.CORAIL, "fermer", _ask_close, 25)
+	if share.company():
+		_button("Jeux", "Jouer ensemble", Style.MENTHE, "coupe", func() -> void: go("jeux"), 25)
+	var sc := Panneau.scroll()
+	sc.name = "Defilement"
+	_page.add_child(sc)
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 14)
+	sc.add_child(_inset(_list))
+	var n := 0
+	for id: int in share.friends:
+		var f: Dictionary = share.friends[id]
+		if f.etat in ["charge", "joue"]:
+			n += 1
+			_list.add_child(_player(f.nom + ("" if f.etat == "joue" else ", en route…"), [Style.MENTHE, Style.LAVANDE, Style.CIEL, Style.PECHE][n % 4], id))
+	if n == 0:
+		var l := Style.label("Personne pour l'instant. Ton ami est en route, ou il vient de repartir.", 23, Style.NUIT_DOUX)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.mouse_filter = MOUSE_FILTER_IGNORE
+		_list.add_child(l)
 
 
 func _leave_button() -> void:
@@ -675,30 +724,212 @@ func _page_ami() -> void:
 		_list.add_child(i)
 
 
-# --- carnet d'amis ----------------------------------------------------------------------------------------------------------------------------
+# --- mes amis -------------------------------------------------------------------------------------------------------------------------------
 
 func _page_carnet() -> void:
-	_text("Les joueurs déjà venus sur ton île. Le droit choisi pour chacun est retenu ; un joueur bloqué ne peut plus entrer.", Vector2(4, 0), body.size.x - 8, 23).name = "Aide"
+	## La liste d'amis : qui joue en ce moment, et un bouton pour lui demander de venir chez lui.
+	var v := share.visits
+	var open_ := Visites.allowed()
+	if open_ and not Settings.get_v("porte_vue"):
+		Settings.set_v("porte_vue", true)             # à partir de maintenant, on écoute à sa porte
+	_text(_error if _error != "" else ("Donne-lui ton code d'ami, ou tape le sien." if open_ else "Les visites entre amis sont fermées. Elles se rouvrent dans Réglages, Famille."), Vector2(4, 0), 430, 23, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
+	_error = ""
+	if open_:
+		var box := Control.new()
+		box.name = "MonCode"
+		box.mouse_filter = MOUSE_FILTER_IGNORE
+		box.size = Vector2(430, 118)
+		box.draw.connect(func() -> void:
+			box.draw_style_box(Style.box(Color.WHITE, 26, 0, 6, 4, Style.LAVANDE), Rect2(0, 0, 430, 118))
+			box.draw_string(Style.F_FORT, Vector2(24, 36), Langue.t("Mon code d'ami"), HORIZONTAL_ALIGNMENT_LEFT, 382, 22, Style.NUIT_DOUX)
+			box.draw_string(Style.F_TITRE, Vector2(0, 90), Visites.show(Visites.key()), HORIZONTAL_ALIGNMENT_CENTER, 430, 46, Style.NUIT))
+		_page.add_child(box)
+		_button("Copier", "Copier mon code", Style.LAVANDE, "carnet", func() -> void:
+			DisplayServer.clipboard_set(Visites.show(Visites.key()))
+			share.main.hud.toast("Ton code est copié. Colle-le dans un message à ton ami", Style.icon("valider")), 24)
+		_button("Ajouter", "Ajouter un ami", Style.MENTHE, "amis", func() -> void:
+			_digits = ""
+			if not _ready_to_play():
+				share.main.create_for("carnet")
+			else:
+				go("ajouter"), 26)
 	var sc := Panneau.scroll()
 	sc.name = "Defilement"
 	_page.add_child(sc)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 10)
 	sc.add_child(_list)
-	var all: Dictionary = Settings.get_v("amis")
-	var ids := all.keys()
-	ids.sort_custom(func(a: String, b: String) -> bool: return int(all[a].vu) > int(all[b].vu))
+	var all := Visites.friends()
+	for k: String in Visites.list():
+		_list.add_child(_friend(k, all[k], open_))
+	if all.is_empty():
+		var l := Style.label("Ta liste est vide pour l'instant. Les joueurs de tes parties privées s'y ajoutent tout seuls. En ville, touche un joueur, puis « Devenir amis ».", 23, Style.NUIT_DOUX)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.mouse_filter = MOUSE_FILTER_IGNORE
+		_list.add_child(l)
+	# ceux d'un même Wi-Fi, d'avant les codes d'ami : on ne peut que leur ouvrir ou leur fermer la porte
+	var old: Dictionary = Settings.get_v("amis")
+	var ids := old.keys().filter(func(w: String) -> bool: return Visites.key_of(w) == "")
+	ids.sort_custom(func(x: String, y: String) -> bool: return int(old[x].vu) > int(old[y].vu))
+	if not ids.is_empty():
+		_list.add_child(Style.label("Déjà venus sur une de tes îles", 22, Style.NUIT_DOUX, Style.F_FORT))
 	for who: String in ids:
-		var f: Dictionary = all[who]
+		var f: Dictionary = old[who]
 		var out: bool = who in Settings.get_v("bloques")
+		Langue.keep([f.nom])
 		var date := Time.get_date_dict_from_unix_time(int(f.vu))
-		var t := Tuile.new(Vector2(300, 100), f.nom, "Porte fermée. Touche pour la rouvrir." if out else "Dernière visite le %02d/%02d. Peut : %s. Touche pour bloquer." % [date.day, date.month, String(Partage.RIGHTS[clampi(int(f.droit), 1, 3)][0]).to_lower()], Style.icon("bloquer" if out else "profil"), Color("#c9645a") if out else Style.MENTHE)
+		var t := Tuile.new(Vector2(300, 92), f.nom, "Porte fermée. Touche pour la rouvrir." if out else "Dernière visite le %02d/%02d. Touche pour lui fermer la porte." % [date.day, date.month], Style.icon("bloquer" if out else "profil"), Color("#c9645a") if out else Style.SABLE)
 		t.set_meta("id", who)
 		t.pressed.connect(func() -> void:
 			Partage.block(who, f.nom, not out)
 			go("carnet"))
 		_list.add_child(t)
 	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("accueil"), 25).ink = Style.NUIT
+	if open_ and not v.changed.is_connected(_on_list):
+		v.changed.connect(_on_list)
+
+
+func _on_list() -> void:
+	if view == "carnet" and is_inside_tree():
+		go("carnet")
+
+
+func _friend(k: String, f: Dictionary, open_: bool) -> Control:
+	## Un ami : son prénom, s'il joue en ce moment, et ce que l'on peut faire.
+	var out: bool = f.get("bloque", false)
+	Langue.keep([f.nom])
+	var card_ := PanelContainer.new()
+	card_.add_theme_stylebox_override("panel", Style.box(Color.WHITE if not out else Color("#efe6e0"), 26, 12, 3))
+	card_.set_meta("ami", k)
+	card_.mouse_filter = MOUSE_FILTER_PASS
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	h.mouse_filter = MOUSE_FILTER_IGNORE
+	card_.add_child(h)
+	var dot := Control.new()
+	dot.custom_minimum_size = Vector2(60, 60)
+	dot.mouse_filter = MOUSE_FILTER_IGNORE
+	dot.set_meta("la", false)
+	dot.draw.connect(func() -> void:
+		dot.draw_circle(Vector2(30, 32), 27, Style.LAVANDE if not out else Color("#b9b2cc"), true, -1, true)
+		var s := String(f.nom).left(1).to_upper()
+		var w := Style.F_TITRE.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		dot.draw_string(Style.F_TITRE, Vector2(30 - w * 0.5, 43), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
+		if dot.get_meta("la"):
+			dot.draw_circle(Vector2(52, 52), 11, Color.WHITE, true, -1, true)
+			dot.draw_circle(Vector2(52, 52), 8, Color("#4fbf7a"), true, -1, true))
+	h.add_child(dot)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.mouse_filter = MOUSE_FILTER_IGNORE
+	h.add_child(v)
+	var name_ := Style.title(f.nom, 27)
+	name_.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(name_)
+	var st := Style.label("Bloqué : il ne peut plus rien te demander" if out else "On regarde s'il joue…" if open_ else "", 20, Style.NUIT_DOUX)
+	st.name = "Etat"
+	st.mouse_filter = MOUSE_FILTER_IGNORE
+	v.add_child(st)
+	if open_ and not out:
+		var j := Bouton.pill("Rejoindre", Style.MENTHE, "ile", 24)
+		j.name = "Rejoindre"
+		j.enabled = false
+		j.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		j.pressed.connect(func() -> void: see(k))
+		h.add_child(j)
+		_presence(k, dot, st, j)
+	var more := Bouton.disc("reglages", 60, Style.SABLE, Style.NUIT)
+	more.name = "Plus"
+	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	more.pressed.connect(func() -> void: _friend_more(k))
+	h.add_child(more)
+	return card_
+
+
+func _presence(k: String, dot: Control, st: Label, j: Bouton) -> void:
+	## Joue-t-il en ce moment ? Le serveur dit seulement si quelqu'un écoute derrière sa porte.
+	var r := HTTPRequest.new()
+	r.timeout = 7.0
+	_page.add_child(r)
+	r.request_completed.connect(func(_ok: int, code: int, _h: PackedStringArray, b: PackedByteArray) -> void:
+		r.queue_free()
+		if not is_instance_valid(st):
+			return
+		var d := Protocole.dict(JSON.parse_string(b.get_string_from_utf8()) if code == 200 and b.size() < 400 else null)
+		var here := Protocole.num(d.get("ici"), 0, 99) > 0
+		dot.set_meta("la", here)
+		dot.queue_redraw()
+		st.text = "Joue en ce moment" if here else ("Ne joue pas en ce moment" if code == 200 else "Internet ne répond pas")
+		j.enabled = here
+		j.queue_redraw())
+	r.request("%s/ile?n=%s&etat=1" % [Relais.base().replace("wss://", "https://").replace("ws://", "http://"), Visites.room(k)])
+
+
+func _friend_more(k: String) -> void:
+	var f: Dictionary = Visites.friends().get(k, {})
+	if f.is_empty():
+		return
+	var c := ChoixPanel.new(f.nom, "Quand il vient sur ton île, il peut :", Vector2(960, 640))
+	var lv := clampi(int(f.get("droit", 1)), 1, 3)
+	for l: int in Partage.RIGHTS:
+		c.options.append([Partage.RIGHTS[l][0], ["Se promener et discuter. Il ne prend rien, il ne déplace rien.", "En plus : ramasser, pêcher et arroser.", "En plus : construire et déplacer, avec la réserve de ton île."][l - 1], "valider" if l == lv else ["profil", "panier", "construire"][l - 1], func() -> void: share.visits.set_right(k, l), true, Style.MENTHE if l == lv else Style.CIEL])
+	c.options.append(["Retirer de ma liste", "Il ne verra plus si tu joues, et ne pourra plus demander à venir.", "corbeille", func() -> void: share.visits.forget(k), true, Style.SABLE])
+	c.options.append(["Débloquer" if f.get("bloque", false) else "Bloquer", "Ses demandes ne s'affichent plus. On ne le lui dit pas.", "bloquer", func() -> void: share.visits.set_blocked(k, not f.get("bloque", false)), true, Color("#c9645a")])
+	add_child(c)
+
+
+func see(k: String) -> void:
+	## Demander à cet ami si l'on peut venir.
+	_asked = k
+	_waiting = ""
+	go("demande")
+	share.visits.ask(k, "venir")
+
+
+func _page_ajouter() -> void:
+	_text(_error if _error != "" else "Tape le code d'ami écrit chez ton ami : Multijoueur, Mes amis.", Vector2(20, 0), body.size.x * 0.5 - 30, 24, Color("#d65a4e") if _error != "" else Style.NUIT_DOUX).name = "Aide"
+	_error = ""
+	var boxes := Control.new()
+	boxes.name = "Chiffres"
+	boxes.mouse_filter = MOUSE_FILTER_IGNORE
+	boxes.draw.connect(func() -> void: _draw_code(boxes, _digits, Visites.LONG))
+	_page.add_child(boxes)
+	_letters()
+
+
+func _page_demande() -> void:
+	_status = _text("On frappe chez lui", Vector2(20, 130), body.size.x - 40, 30, Style.NUIT, true)
+	_status.name = "Statut"
+	_text("Il voit ta demande sur son écran, et il touche « D'accord ».", Vector2(20, 250), body.size.x - 40, 23, Style.NUIT_DOUX, true).name = "Aide"
+	_button("Retour", "Annuler", Style.CREME, "fermer", func() -> void:
+		share.visits.stop_asking()
+		go("carnet"), 25).ink = Style.NUIT
+	if not share.visits.told.is_connected(_on_told):
+		share.visits.told.connect(_on_told)
+
+
+func _on_told(what: String, d: Dictionary) -> void:
+	## Où en est notre demande.
+	if view != "demande" or not is_inside_tree():
+		return
+	match what:
+		"attend":
+			Langue.keep([d.nom])
+			_waiting = "%s est prévenu" % d.nom if d.nom != "" else "Il est prévenu"
+		"oui":
+			_waiting = "C'est oui ! On y va"
+			Son.play("ui_valider", -4.0)
+			close()
+		"ami":
+			Son.play("succes", -6.0)
+			share.main.hud.toast("%s est maintenant ton ami" % d.nom, Style.icon("amis"))
+			go("carnet")
+		_:
+			_error = String(d.get("texte", ""))
+			Son.play("refus", -6.0)
+			go("carnet")
 
 
 # --- mise en page ---------------------------------------------------------------------------------------------------------------------------------
@@ -769,9 +1000,9 @@ func _layout() -> void:
 			f.position = Vector2(0, s.y - f.size.y)
 			if _page.has_node("Chiffres"):
 				_page.get_node("Chiffres").position = Vector2(2, 42)
-				var j := _page.get_node_or_null("Jeux") as Bouton
-				if j:
-					j.position = Vector2(0, f.position.y - j.size.y - 14.0)
+			var j := _page.get_node_or_null("Jeux") as Bouton
+			if j:
+				j.position = Vector2(0, f.position.y - j.size.y - 14.0)
 			_page.get_node("Defilement").position = Vector2(466, 0)
 			_page.get_node("Defilement").size = Vector2(s.x - 466, s.y)
 		"jeux":
@@ -780,7 +1011,25 @@ func _layout() -> void:
 			g.position = Vector2(0, 48)
 			for t: Tuile in g.get_children():
 				t.custom_minimum_size = Vector2((s.x - 14.0) * 0.5, 170)
-		"carnet", "mes":
+		"carnet":
+			var own := _page.get_node_or_null("MonCode") as Control
+			if own:
+				own.position = Vector2(0, 76)
+				var cp := _page.get_node("Copier") as Bouton
+				cp.position = Vector2(0, 208)
+				var add := _page.get_node("Ajouter") as Bouton
+				add.position = Vector2(0, 208 + cp.size.y + 14.0)
+			_page.get_node("Defilement").position = Vector2(456, 0)
+			_page.get_node("Defilement").size = Vector2(s.x - 456, s.y)
+		"ajouter":
+			help.size.x = s.x - 7 * 96.0 - 30.0
+			_page.get_node("Chiffres").position = Vector2(4, 150)
+			_page.get_node("Clavier").position = Vector2(s.x - 7 * 96.0 + 8.0, maxf(0.0, (s.y - 4 * 98.0) * 0.5))
+		"demande":
+			_status.size.x = s.x - 40
+			help.size.x = s.x - 40
+			back.position.x = (s.x - back.size.x) * 0.5
+		"mes":
 			help.size.x = s.x - 8
 			_page.get_node("Defilement").position = Vector2(0, 78)
 			_page.get_node("Defilement").size = Vector2(s.x, s.y - 170)
@@ -793,6 +1042,8 @@ func _layout() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_dots = fmod(_dots + delta * 1.6, 4.0)
+	if _status and is_instance_valid(_status) and view == "demande":
+		_status.text = (_waiting if _waiting != "" else "On frappe chez lui") + ".".repeat(int(_dots))
 	if _status and is_instance_valid(_status) and view in ["rejoindre", "appel"]:
 		var base := "On regarde autour de toi" if view == "rejoindre" else "On frappe à la porte %s" % (Style.de(_found.hote) if _found.get("hote", "") != "" else "de l'île")
 		if view == "rejoindre" and _list and _list.get_child_count() > 0:

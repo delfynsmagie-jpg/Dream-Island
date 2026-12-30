@@ -35,6 +35,11 @@ func _build() -> void:
 		_tile("Dire quelque chose", "Des phrases toutes faites, pour se comprendre sans rien dire de soi.", "message", Style.CIEL, func() -> void:
 			close()
 			share.main._open_chat.call_deferred())
+		if Visites.allowed():
+			_tile("Devenir amis", "S'il dit oui, il s'ajoute à ta liste d'amis, et toi à la sienne : vous pourrez vous rendre visite.", "amis", Style.LAVANDE, func() -> void:
+				close()
+				share.visits.town_ask(id)
+				share.main.hud.toast("On demande à %s" % share.friends[id].nom, Style.icon("amis")))
 		_tile("Ne plus voir %s" % share.friends[id].nom, "Vous disparaissez chacun des yeux de l'autre, aujourd'hui et les prochaines fois. Personne n'est prévenu.", "bloquer", Color("#c9645a"), func() -> void: _vanish())
 	elif Salon.boss() if Salon.on() else share.hosting():
 		_rows.add_child(rights(share, id))

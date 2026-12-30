@@ -28,6 +28,7 @@ const DEFAULTS := {
 	"nouveautes": true, "version_vue": "", "version_quand": 0.0, "neuf_lu": "", "discord": true,
 	"achats": true, "achats_code": true, "achats_max": 0, "langue": "",
 	"classement": 0, "cle_classement": "",
+	"ile_amis": true, "porte": "", "porte_vue": false, "contacts": {}, "retires": [],
 }
 
 var values := DEFAULTS.duplicate()
