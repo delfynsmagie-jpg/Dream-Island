@@ -144,6 +144,7 @@ func _page_accueil() -> void:
 	_error = ""
 	if not Salon.slots().is_empty() and not on_ours:
 		_button("Mes", "Mes parties privées", Style.LAVANDE, "ile", func() -> void: go("mes"), 27)
+	_button("Palmares", "Classement mondial", Style.SOLEIL.darkened(0.04), "coupe", func() -> void: add_child(PalmaresPanel.new(share.main.hall)), 25)
 	if not Settings.get_v("amis").is_empty():
 		_button("Carnet", "Mes amis", Style.CREME, "profil", func() -> void: go("carnet"), 25).ink = Style.NUIT
 
@@ -721,8 +722,11 @@ func _layout() -> void:
 	if back:
 		back.position = Vector2(0 if view != "appel" else (s.x - back.size.x) * 0.5, s.y - back.size.y)
 	var c := _page.get_node_or_null("Carnet") as Bouton
+	var h := _page.get_node_or_null("Palmares") as Bouton
+	if h:
+		h.position = Vector2((s.x - h.size.x - (c.size.x + 16.0 if c else 0.0)) * 0.5, s.y - h.size.y)
 	if c:
-		c.position = Vector2((s.x - c.size.x) * 0.5, s.y - c.size.y)
+		c.position = Vector2(h.position.x + h.size.x + 16.0 if h else (s.x - c.size.x) * 0.5, s.y - c.size.y)
 	var m := _page.get_node_or_null("Mes") as Bouton
 	if m:
 		m.position = Vector2((s.x - m.size.x) * 0.5, 340)

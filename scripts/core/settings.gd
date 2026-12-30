@@ -27,6 +27,7 @@ const DEFAULTS := {
 	"multi": true, "ville_multi": true, "ville_internet": true, "ville_internet_vu": false, "salon_internet": true, "net14": false, "code_famille": "",
 	"nouveautes": true, "version_vue": "", "version_quand": 0.0, "neuf_lu": "", "discord": true,
 	"achats": true, "achats_code": true, "achats_max": 0, "langue": "",
+	"classement": 0, "cle_classement": "",
 }
 
 var values := DEFAULTS.duplicate()

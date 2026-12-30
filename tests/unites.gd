@@ -6143,3 +6143,38 @@ func t_penche() -> void:
 			var right := -1.0 if Vector2(0, 1).rotated(0.05 * side).x < 0.0 else 1.0
 			check("%s : on se penche vers l'interieur du virage (%.2f)" % [kind, av.transform.basis.y.x], av.transform.basis.y.x * right > 0.05)
 		root.free()
+
+
+func t_avancement() -> void:
+	## Les points d'aventure : rien n'y dépasse ce que le jeu contient, le serveur du classement a la même table, et avancer fait monter.
+	var all := Avancement.totals()
+	var r := Avancement.rules()
+	for s: Dictionary in r.sortes:
+		check("%s : %d au plus dans la table, %d dans le jeu" % [s.id, int(s.max), int(all[s.id])], int(s.max) == int(all[s.id]) and int(s.pts) > 0)
+		check("%s : une icone" % s.id, ResourceLoader.exists("res://assets/icons/%s.png" % s.icone))
+	check("toutes les sortes y sont", r.sortes.size() == all.size())
+	var there := FileAccess.get_file_as_string("res://serveur/src/avancement.json")
+	if there != "":
+		check("le serveur a la meme table", JSON.parse_string(there) == JSON.parse_string(FileAccess.get_file_as_string("res://data/avancement.json")))
+		check("et la meme liste de gros mots", JSON.parse_string(FileAccess.get_file_as_string("res://serveur/src/filtre.json")) == JSON.parse_string(FileAccess.get_file_as_string("res://data/filtre.json")))
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	var c := Avancement.counts()
+	check("une partie neuve : %d points, %d %%" % [Avancement.points(c), Avancement.percent(c)], Avancement.points(c) < 400 and Avancement.percent(c) <= 2)
+	var last := Avancement.points(c)
+	Jeu.state.eclats = Jeu.threshold(10)
+	check("dix niveaux, neuf cents points de plus", Avancement.points(c) == last + 900)
+	last = Avancement.points(c)
+	for s: String in Guide.steps():
+		Jeu.state.get_or_add("guide", {})[s] = 1
+	c = Avancement.counts()
+	check("toutes les quetes : %d points" % Avancement.points(c), Avancement.points(c) == last + Guide.steps().size() * 20 + Guide.CHAPITRES.size() * 60)
+	c = {}
+	for s: Dictionary in r.sortes:
+		c[s.id] = 99999
+	check("tout fait : cent pour cent, pas plus", Avancement.percent(c) == 100)
+	check("l'ile terminee ne compte pas", Avancement.ready())
+	Jeu.state["vitrine"] = true
+	check("ni l'ile terminee, ni l'ile creative", not Avancement.ready())
+	Jeu.state = was

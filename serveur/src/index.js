@@ -4,7 +4,9 @@
 // 2. Les parties privées (/ile) : une île, cinq joueurs, et un code que seuls ses amis connaissent. Quand tout le monde est
 //    parti, l'île attend ici, pour que celui qui a le code puisse y revenir, même si celui qui l'a créée a éteint son téléphone.
 //
-// Dans les deux cas il ne connaît rien au jeu : il fait passer les messages sans les lire. Le premier arrivé porte le numéro 1 :
+// 3. Le classement mondial (/classement) : voir classement.js.
+//
+// Pour les deux premiers, il ne connaît rien au jeu : il fait passer les messages sans les lire. Le premier arrivé porte le numéro 1 :
 // c'est son téléphone qui anime. S'il s'en va, tout le monde est prié de revenir (code 4001), et le premier revenu prend la suite.
 //
 // Connexion : wss://…/ville?p=<version>&evite=<villes à éviter, séparées par des virgules>&cle=<clé de la dernière fois>
@@ -22,8 +24,10 @@
 //   il efface   {"t":"oublie"}     le code vient de changer, ou la partie est supprimée
 
 import { DurableObject } from "cloudflare:workers";
+import { classement } from "./classement.js";
 import { galerie, ouverte } from "./galerie.js";
 
+export { Classement } from "./classement.js";
 export { Caisse } from "./galerie.js";
 
 const VILLES = 60; //              villes ouvertes en même temps, au plus
@@ -42,10 +46,14 @@ export default {
 		const d_ou = request.headers.get("Origin");
 		const site = d_ou !== null && (env.SITES ?? "").split(",").includes(d_ou);
 		if (url.pathname === "/") {
-			return Response.json({ jeu: "World of Living Lands", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, galerie: ouverte(env) });
+			return Response.json({ jeu: "World of Living Lands", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, classement: true, galerie: ouverte(env) });
 		}
 		// la Galerie des Merveilles : voir galerie.js
 		if (url.pathname === "/galerie" || url.pathname.startsWith("/galerie/")) return galerie(request, env, url);
+		// le classement mondial : voir classement.js. On le regarde depuis le jeu, ou depuis sa page web, pas depuis un autre site
+		if (url.pathname === "/classement" || url.pathname.startsWith("/classement/")) {
+			return d_ou !== null && !site ? new Response("On vient ici depuis le jeu.", { status: 403 }) : classement(request, env, url, d_ou);
+		}
 		if (url.pathname !== "/ville" && url.pathname !== "/ile") return new Response("Rien par ici.", { status: 404 });
 		// une page web dit toujours d'où elle vient, l'appli jamais : aucun autre site que celui du jeu n'entre ici
 		if (d_ou !== null && !site) return new Response("On vient ici depuis le jeu.", { status: 403 });
