@@ -106,7 +106,9 @@ def main():
     elif cmd == "manque":
         l = lire(sys.argv[2])
         l.extend([""] * (len(fr) - len(l)))
-        r = [i for i in range(len(fr)) if fr[i] != "" and l[i] == ""]
+        # muets.txt : ce qui ne s'affiche jamais (codes, prénoms proposés, morceaux de phrases)
+        muets = {relief(x) for x in open(R + "/tools/langues/muets.txt", encoding="utf-8").read().split("\n")}
+        r = [i for i in range(len(fr)) if fr[i] != "" and l[i] == "" and fr[i] not in muets]
         print(len(r), "sur", len(fr))
         for i in r[:int(sys.argv[3]) if len(sys.argv) > 3 else 10]:
             print("#%d %s" % (i, plat(fr[i])))

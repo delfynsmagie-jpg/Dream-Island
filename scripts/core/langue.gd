@@ -14,6 +14,9 @@ extends Translation
 const LANGUES := {"fr": "Français", "en": "English", "es": "Español", "de": "Deutsch", "it": "Italiano", "pt": "Português"}
 const DOSSIER := "res://data/langues/"
 const TROU := "%[-+0-9.]*[sdfx]|\\{[A-Za-z_]+\\}"
+## Les noms espagnols dont la fin trompe sur le genre.
+const ELLAS := ["luz", "flor", "red", "nube", "noche", "llave", "miel", "leche", "fuente", "torre", "calle", "tarde", "voz", "pared", "imagen", "mano", "foto", "sal", "raíz", "nuez", "clase", "vez", "piel", "carne", "nieve", "nave", "serpiente", "flores", "luces", "nubes", "redes", "llaves", "fotos", "manos", "raíces", "estatua", "nueces", "torres"]
+const ELLOS := ["mapa", "día", "planeta", "cometa", "agua", "alba", "alga", "ancla", "arpa", "hacha", "ala", "ave", "águila", "ama", "arma", "pirata", "panda", "alma"]
 const RETENUES := 4000               # phrases déjà traduites, gardées sous la main
 
 static var current: Langue           # aucune en français
@@ -28,9 +31,12 @@ static var _phrases: RegEx
 static var _article: RegEx
 static var _coeur: RegEx
 static var _rang: RegEx
+static var _aparte: RegEx
+static var _lieu: RegEx
 
 var _exact := {}
 var _small := {}
+var _cores := {}                     # sans les chiffres ni les signes du bord : « ·  ton record ! » donne « ton record »
 var _models: Array[Modele] = []
 var _words := {}                     # mot rare -> modèles où il figure
 var _loose: Array[int] = []          # modèles sans un seul mot entier
@@ -94,6 +100,8 @@ static func _tools() -> void:
 	_phrases = RegEx.create_from_string("(?<=[.!?…»])[  ]+(?=[\\p{Lu}«])")
 	_rang = RegEx.create_from_string("^(\\d+)(?:er|re|e)( .*| !)?$")
 	_coeur = RegEx.create_from_string("(?s)^([^\\p{L}]*)(.*?)([^\\p{L}]*)$")
+	_aparte = RegEx.create_from_string("^(.*\\S) \\(([^()]+)\\)$")
+	_lieu = RegEx.create_from_string(" (à |au |aux |chez |dans |sur |sous |près d)")
 	_article = RegEx.create_from_string("^(de l['’]|de la |de |du |des |d['’]|l['’]|le |la |les |une |un |aux |au |à la |à l['’]|à )(.+)$")
 
 
@@ -116,9 +124,7 @@ func _load(c: String) -> bool:
 		if dst == "" or src == "":
 			continue
 		if _trou.search(src) == null:
-			src = src.replace("%%", "%")
-			_exact[src] = dst.replace("%%", "%")
-			_small[src.to_lower()] = src
+			_know(src.replace("%%", "%"), dst.replace("%%", "%"))
 			continue
 		var m := _model_of(src, dst)
 		_models.append(m[0])
@@ -136,6 +142,26 @@ func _load(c: String) -> bool:
 		else:
 			_words.get_or_add(best, []).append(k)
 	return true
+
+
+func _know(src: String, dst: String) -> void:
+	## Une phrase et sa traduction. Écrite sur plusieurs lignes, chaque ligne se retrouve aussi toute seule.
+	_exact[src] = dst
+	_small[src.to_lower()] = src
+	if src.contains("\n"):
+		var a := src.split("\n", false)
+		var b := dst.split("\n", false)
+		if a.size() == b.size():
+			for k in a.size():
+				var line := a[k].strip_edges()
+				if line != "" and not _exact.has(line):
+					_exact[line] = b[k].strip_edges()
+					_small[line.to_lower()] = line
+	elif src.length() < 60:
+		var ca := _coeur.search(src)
+		var cb := _coeur.search(dst)
+		if ca.get_string(2) != src and ca.get_string(2) != "" and cb.get_string(2) != "":
+			_cores[ca.get_string(2)] = cb.get_string(2)
 
 
 func _model_of(src: String, dst: String) -> Array:
@@ -238,7 +264,8 @@ func _seek(s: String, depth: int) -> Array:
 	var nth := _rang.search(s)
 	if nth != null and depth < 6:            # « 1er », « 5e place »
 		var r := _find(nth.get_string(2), depth + 1)
-		return [_ranked(int(nth.get_string(1))) + r[0], r[1]]
+		if r[1]:
+			return [_ranked(int(nth.get_string(1))) + r[0], true]
 	var rough := [s, false]
 	if depth < 6:
 		rough = _by_model(s, depth)
@@ -247,7 +274,7 @@ func _seek(s: String, depth: int) -> Array:
 		# « Argile  0 / 3 », « 5 avril », « (en ville) » : les chiffres et les signes du bord restent en place
 		var core := _coeur.search(s)
 		if core != null and core.get_string(2) != s and core.get_string(2) != "":
-			var r := _find(core.get_string(2), depth + 1)
+			var r: Array = [_cores[core.get_string(2)], true] if _cores.has(core.get_string(2)) and not _exact.has(core.get_string(2)) else _find(core.get_string(2), depth + 1)
 			if r[1]:
 				return [(core.get_string(1).trim_prefix(" ") if core.get_string(1) == " : " else core.get_string(1)) + r[0] + core.get_string(3), true]
 		# plusieurs lignes, plusieurs phrases, une liste : morceau par morceau
@@ -282,6 +309,21 @@ func _seek(s: String, depth: int) -> Array:
 		var p := _many(s)
 		if p != "":
 			return [p, true]
+		if _cores.has(s):
+			return [_cores[s], true]
+		# « Secouer (plus rien) », « Aubin à la mairie » : deux textes du jeu mis bout à bout
+		var side := _aparte.search(s)
+		if side != null:
+			var r1 := _find(side.get_string(1), depth + 1)
+			var r2 := _find(side.get_string(2), depth + 1)
+			if r1[1] and r2[1]:
+				return ["%s (%s)" % [r1[0], r2[0]], true]
+		var where := _lieu.search(s)
+		if where != null:
+			var r1 := _find(s.left(where.get_start()), depth + 1)
+			var r2 := _find(s.substr(where.get_start() + 1), depth + 1)
+			if r2[1] and (r1[1] or _named(s.left(where.get_start()))):
+				return [r1[0] + " " + r2[0], true]
 		var c := _coloured(s)
 		if c != "":
 			return [c, true]
@@ -452,8 +494,15 @@ func _fill(m: Modele, given: Array, depth: int) -> String:
 func _place(small: String) -> String:
 	## « au Café », « à la mairie »
 	var last := small.get_slice(" ", 0)
-	var she := last.ends_with("a") or last.ends_with("ción") or last.ends_with("ção")
+	var she := _she(last)
 	return {"en": "at the ", "es": "en la " if she else "en el ", "it": "a ", "pt": "na " if she else "no ", "de": ""}.get(locale, "") + small
+
+
+func _she(word: String) -> bool:
+	## Un nom féminin ? En espagnol, « el agua » et « la flor » se retiennent, le reste se devine à la dernière lettre.
+	if locale == "es" and (word in ELLAS or word in ELLOS):
+		return word in ELLAS
+	return word.ends_with("a") or word.ends_with("as") or word.ends_with("ción") or word.ends_with("ção") or (locale == "es" and word.ends_with("dad"))
 
 
 func _determined(article: String, noun: String, src: String) -> String:
@@ -468,7 +517,7 @@ func _determined(article: String, noun: String, src: String) -> String:
 		return small if kind != "de" else {"en": "of ", "es": "de ", "it": "di ", "pt": "de ", "de": "von "}.get(locale, "") + small
 	var last := small.get_slice(" ", 0)
 	var many := last.ends_with("s") if locale != "it" else (last.ends_with("i") or (last.ends_with("e") and kind == "des"))
-	var she := last.ends_with("a") or last.ends_with("as") or last.ends_with("ción") or last.ends_with("ção") or (locale == "it" and last.ends_with("e") and many)
+	var she := _she(last) or (locale == "it" and last.ends_with("e") and many)
 	match locale:
 		"en":
 			match kind:

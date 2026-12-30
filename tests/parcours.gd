@@ -19,7 +19,7 @@ const GROUPS := {
 	"animaux": ["direct", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
-	"defis": ["direct", "parcours", "arene", "manoir", "galerie"],
+	"defis": ["direct", "galerie", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer", "sifflet"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],

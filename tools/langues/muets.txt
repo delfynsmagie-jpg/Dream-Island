@@ -1,0 +1,52 @@
+(TM) 
+de l'
+aàâeéèêiîoôuûh
+de la 
+du 
+une 
+un 
+BELLE-ETOILE
+Content-Type: application/json
+^/releases/tag/v([0-9]{1,4}(?:\\.[0-9]{1,6}){2,3})$
+User-Agent: WorldOfLivingLands/%s
+ILE?
+ILE!
+%s?p=%d%s
+%s/ile?n=%s&p=%d%s
+BCDFGHJKMNPQRSTVWXZ23456789
+s rangées
+ rangée
+à la 
+au 
+à l'
+etoiles d'or %s
+NOM
+Refaire%d
+T%s
+%s/ile?n=%s&etat=1
+Lou
+Noa
+Sasha
+Charlie
+Alix
+Camille
+Eden
+Mika
+Robin
+Sacha
+Andréa
+Maé
+aàâeéèêiîïoôuùûyh
+de 
+Label
+Panel
+VScrollBar
+HSlider
+Sol
+Pres
+Loin
+Ombre
+rond %.2f %.2f %s
+nature et aubin
+ile du joueur
+piece et interface

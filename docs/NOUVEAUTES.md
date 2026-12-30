@@ -35,6 +35,7 @@ La plus grosse mise à jour depuis le début. **Pour jouer à plusieurs, tout le
 
 **Réglages et téléphone**
 
+- **Trois langues** : français, anglais et espagnol. Réglages, puis « Langue », ou le petit globe de l'accueil. Tout change d'un coup, la partie reste la même, et deux joueurs peuvent avoir chacun la leur.
 - **Trois qualités** : Économique, Normal et Ultra. Le jeu conseille celle qui va à ton téléphone.
 - Les cartes montrent en direct l'heure, le temps et la saison.
 - **Famille** : un adulte peut fermer les achats, demander son code à chaque fois et fixer un plafond.

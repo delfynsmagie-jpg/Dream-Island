@@ -5351,3 +5351,51 @@ func t_galerie_tenues() -> void:
 			check("effet %s : la forme %s existe" % [k, q[0]], Eclat.SORTES.has(q[0]) or q[0] in ["halo", "bocal", "aurore", "cercle"])
 		check("effet %s : ce qu'il seme" % k, not Atours.EFFETS[k].has("pas") or Atours.PAS.has(Atours.EFFETS[k].pas))
 
+
+
+func t_langues() -> void:
+	## Une langue proposée dans les réglages est une langue complète : toutes les phrases, avec tous leurs trous.
+	var fr: Array = JSON.parse_string(FileAccess.get_file_as_string(Langue.DOSSIER + "fr.json"))
+	var mute := {}
+	for x in FileAccess.get_file_as_string("res://tools/langues/muets.txt").split("\n"):
+		mute[x.c_unescape()] = true
+	var hole := RegEx.create_from_string(Langue.TROU)
+	var free := RegEx.create_from_string("\\{\\d")
+	var ready := Langue.ready_ones()
+	check("le jeu parle plusieurs langues (%s)" % ", ".join(ready), ready.size() >= 3 and ready[0] == "fr")
+	for c: String in ready:
+		if c == "fr":
+			continue
+		var l: Array = JSON.parse_string(FileAccess.get_file_as_string(Langue.DOSSIER + c + ".json"))
+		var none := []
+		var wrong := []
+		for k in fr.size():
+			var s := String(fr[k])
+			var d := String(l[k]) if k < l.size() else ""
+			if s == "" or mute.has(s):
+				continue
+			if d == "":
+				none.append(s)
+			elif free.search(d) == null and hole.search_all(s.replace("%%", "")).size() != hole.search_all(d.replace("%%", "")).size():
+				wrong.append(s)
+		check("%s : tout est traduit (%d phrases) %s" % [c, fr.size(), str(none.slice(0, 3))], none.is_empty())
+		check("%s : les trous y sont tous %s" % [c, str(wrong.slice(0, 3))], wrong.is_empty())
+	var was := Langue.code()
+	var say := {
+		"en": {"Réglages": "Settings", "Pomme d'étoile": "Star apple", "deux": "two", "Argile  0 / 3": "Clay  0 / 3", "Canapé rustique": "Rustic sofa",
+			"On s'y pose cinq minutes, on y reste une heure. Du bois solide, qui sent encore la forêt.": "You sit down for five minutes, you stay for an hour. Solid wood that still smells of the forest."},
+		"es": {"Réglages": "Ajustes", "Pomme d'étoile": "Manzana de estrella", "deux": "dos", "Argile  0 / 3": "Arcilla  0 / 3", "Canapé rustique": "Sofá rústico"},
+	}
+	for c: String in say:
+		Langue.choose(c)
+		check("%s : choisie" % c, Langue.code() == c and TranslationServer.get_locale().begins_with(c))
+		for s: String in say[c]:
+			check("%s : « %s » donne « %s »" % [c, s, Langue.t(s)], Langue.t(s) == say[c][s])
+		var b := Label.new()
+		b.text = "Réglages"
+		add_child(b)
+		check("%s : une etiquette se traduit seule, et garde son texte" % c, b.atr(b.text) == say[c]["Réglages"] and b.text == "Réglages")
+		b.queue_free()
+	Langue.choose("fr")
+	check("retour au francais", Langue.current == null and Langue.t("Réglages") == "Réglages")
+	Langue.choose(was)
