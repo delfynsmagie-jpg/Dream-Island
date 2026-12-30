@@ -210,6 +210,14 @@ static func where_is(who: String) -> String:
 	return " " + String(AU[b.article]) + String(b.nom).left(1).to_lower() + String(b.nom).substr(1)
 
 
+static func opens_at(who: String) -> int:
+	## Sa porte est fermée en ce moment : l'heure où elle s'ouvre. -1 quand on peut le voir tout de suite.
+	var b := "mairie" if who == "aubin" else String(Db.habitants.get(who, {}).get("lieu", ""))
+	if not Db.batiments.has(b) or not Habitants.stays_in(who) or Batiments.open_now(b):
+		return -1
+	return int(Db.batiments[b].get("heures", [0, 24])[0])
+
+
 static func ready_(id: String) -> bool:
 	var p := progress(id)
 	return not p.is_empty() and p.all(func(x: Array) -> bool: return x[2] >= x[3])

@@ -2108,10 +2108,7 @@ func _knock(lieu: String) -> void:
 			_narrate(["%s range encore ses cartons. Repasse dans un petit moment." % Db.habitants[who].nom])
 			return
 		if not Batiments.open_now(b) and not Jeu.state.get("vitrine", false):
-			# fermé, c'est fermé : on ne réveille aucun marchand. La mairie n'est pas un magasin : Aubin dort sur place, et il a une sonnette
-			if who == "aubin" and Habitants.stays_in(who):
-				_ring(lieu, who, int(h[0]))
-				return
+			# fermé, c'est fermé : on ne réveille personne, ni les marchands, ni Aubin à la mairie
 			Son.play("refus", -8.0)
 			if stalls.at_stall(who):
 				_narrate(["C'est encore fermé. Mais %s est là, dehors, à son étal : c'est jour de marché !" % Db.habitants[who].nom])
@@ -2122,15 +2119,6 @@ func _knock(lieu: String) -> void:
 				_narrate(["%s : tout est éteint. On t'attend de %d h à %s." % [Db.batiments[b].nom, int(h[0]), "minuit" if int(h[1]) == 24 else "%d h" % (int(h[1]) % 24)]])
 			return
 	_go_in(lieu)
-
-
-func _ring(lieu: String, who: String, opens: int) -> void:
-	## La mairie, la nuit : Aubin y habite. On sonne, une lumière s'allume, et il ouvre.
-	_ask("C'est fermé jusqu'à %d h. Mais %s habite ici, et il y a une sonnette." % [opens, Db.habitants[who].nom], [{"t": "Sonner"}, {"t": "Le laisser dormir"}], func(k: int) -> void:
-		if k != 0:
-			return
-		Son.play("sonnette", -4.0)
-		_narrate([["Des pas. Une lumière. La porte s'ouvre.", "Une fenêtre s'allume. « J'arrive, j'arrive… »", "On entend quelqu'un chercher ses pantoufles. Puis la porte s'ouvre."][randi() % 3]], func(_k: int) -> void: _go_in(lieu)))
 
 
 func _go_in(lieu: String) -> void:

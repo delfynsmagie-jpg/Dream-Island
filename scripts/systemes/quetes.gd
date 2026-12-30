@@ -181,8 +181,10 @@ static func info(id: String) -> Dictionary:
 				return q
 			var who := Missions.who_of(k)
 			var ok := Missions.ready_(k)
+			var late := Missions.opens_at(who)
+			var back := "Tout est prêt : retourne voir %s%s." % [Db.habitants[who].nom, Missions.where_is(who)] if late < 0 else "Tout est prêt. C'est fermé pour l'instant : %s t'attend%s à partir de %d h." % [Db.habitants[who].nom, Missions.where_is(who), late]
 			q.merge({"tex": CourrierPanel.face(who), "teinte": Color.WHITE, "nom": "%s : %s" % [Db.habitants[who].nom, Style.low(Missions.title(k))], "sous": "Service promis", "besoins": mission_needs(k),
-				"desc": "Tout est prêt : retourne voir %s%s." % [Db.habitants[who].nom, Missions.where_is(who)] if ok else "Rien ne presse. %s attendra le temps qu'il faut." % Db.habitants[who].nom}, true)
+				"desc": back if ok else "Rien ne presse. %s attendra le temps qu'il faut." % Db.habitants[who].nom}, true)
 			var g := Missions.gain_of(k)
 			if int(g.get("songes", 0)) > 0:
 				q.gain.append([Style.icon("songe"), Besoins.coins(int(g.songes)), true, Besoins.OR])
@@ -199,7 +201,9 @@ static func info(id: String) -> Dictionary:
 			q.teinte = Style.tint_of(q.tex)
 			q.besoins[0].tex = q.tex
 		"parler":
-			q.merge({"tex": CourrierPanel.face(k), "teinte": Color.WHITE, "nom": "%s a quelque chose à te demander" % Db.habitants[k].nom, "sous": "Un habitant t'attend", "desc": "Va lui parler%s et choisis « Je peux aider ? ». Il y a une récompense à la clé." % Missions.where_is(k)}, true)
+			var late := Missions.opens_at(k)
+			var go := "Va lui parler%s et choisis « Je peux aider ? ». Il y a une récompense à la clé." % Missions.where_is(k) if late < 0 else "C'est fermé pour l'instant. Va lui parler%s à partir de %d h, et choisis « Je peux aider ? »." % [Missions.where_is(k), late]
+			q.merge({"tex": CourrierPanel.face(k), "teinte": Color.WHITE, "nom": "%s a quelque chose à te demander" % Db.habitants[k].nom, "sous": "Un habitant t'attend", "desc": go}, true)
 		"niveau":
 			var l := int(k)
 			var a := Jeu.threshold(l - 1)

@@ -2139,19 +2139,31 @@ func e_sonnette() -> void:
 	Clock.hour = 4.0
 	main.folk.place_all()
 	main.stalls.world_ready()
+	var tale: Variant = Jeu.state.quests.get("pierre")
+	Jeu.state.quests["pierre"] = "finie"      # l'histoire d'Aubin est terminée : il s'installe à la mairie, qui ferme la nuit comme les autres
 	var wrong := []
+	var tried := []
 	for b: String in Village.PLACES:
 		var who := Habitants.keeper(b)
-		if who == "" or who == "aubin" or not Habitants.stays_in(who):
+		if who == "" or not Habitants.stays_in(who):
 			continue
+		tried.append(b)
 		main._knock(b)
 		await wait(func(): return main.box.is_open(), 4.0)
-		if main.inside or not main.box.is_open():
-			wrong.append(b)
+		if main.inside or not main.box.is_open() or main.box.find_children("*", "Bouton", true, false).any(func(x: Bouton) -> bool: return x.is_visible_in_tree() and x.text != ""):
+			wrong.append(b)                      # on est entré, personne n'a répondu, ou l'on propose de réveiller quelqu'un
+		if b == "mairie":
+			await shot("mairie_fermee")
 		await talk_through()
 		await wait(playing, 6.0)
-	await check("a quatre heures, tout est ferme (sauf : %s)" % [wrong], wrong.is_empty())
+	await check("a quatre heures, tout est ferme, la mairie aussi (sauf : %s)" % [wrong], wrong.is_empty() and "mairie" in tried and tried.size() >= 5)
+	await check("la page des quetes dit quand revenir voir Aubin (%d h)" % Missions.opens_at("aubin"), Missions.opens_at("aubin") == 7)
+	if tale == null:
+		Jeu.state.quests.erase("pierre")
+	else:
+		Jeu.state.quests["pierre"] = tale
 	Clock.hour = 10.0
+	await check("a dix heures, on peut le voir tout de suite", Missions.opens_at("aubin") == -1)
 	main.folk.place_all()
 	main.stalls.world_ready()
 
@@ -4429,10 +4441,15 @@ func e_demandes() -> void:
 	await check("toucher l'ecran ne fait pas marcher (%.2f m)" % main.player.pos2().distance_to(from), main.player.pos2().distance_to(from) < 0.05)
 	# les noms, de près seulement (un visiteur peut repartir pendant l'essai : on ne garde que son nom, jamais son personnage)
 	var who := ""
-	for w: String in main.folk.all:
-		var f: Villager = main.folk.all[w]
-		if f.visible and not f.aside and f is Voisin and (who == "" or f.pos2().distance_to(from) < main.folk.all[who].pos2().distance_to(from)):
-			who = w
+	for turn in 10:
+		for w: String in main.folk.all:
+			var f: Villager = main.folk.all[w]
+			if f.visible and not f.aside and f is Voisin and (who == "" or f.pos2().distance_to(from) < main.folk.all[who].pos2().distance_to(from)):
+				who = w
+		if who != "":
+			break
+		main.folk.place_all()                # le seul du jour est au café ou chez quelqu'un : une autre occupation
+		await pause(0.5)
 	if await check("un villageois se promene", who != ""):
 		main.player.teleport(main.walk.nearest_free(main.folk.all[who].pos2() + Vector2(0.0, 2.2)), Vector2(0, -1))
 		main.cam.snap()
