@@ -69,3 +69,7 @@ func find_path(_a: Vector2, b: Vector2) -> PackedVector2Array:
 
 func free_spot(p: Vector2) -> Vector2:
 	return push_out(p, 0.25)
+
+
+func nearest_free(p: Vector2) -> Vector2i:
+	return Vector2i(((push_out(p, 0.25) - origin) / STEP).round())      # pas de quadrillage ici : la case où tombe l'endroit libre

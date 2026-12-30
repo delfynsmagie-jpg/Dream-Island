@@ -16,7 +16,10 @@ func _ready() -> void:
 	Themes.force = "aucun"               # ni dépendre de la date du jour
 	alone = true
 	var w := 1600
+	var only := ""                       # « fenetre=corps » : seulement les fenêtres dont le nom contient ce mot
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("fenetre="):
+			only = a.trim_prefix("fenetre=")
 		if a.begins_with("largeur="):
 			w = int(a.trim_prefix("largeur="))
 		elif a.begins_with("langue="):
@@ -56,6 +59,8 @@ func _ready() -> void:
 	for e: float in [1.0, 1.15, 1.3]:
 		_size(e)
 		for k: String in windows:
+			if only != "" and only not in k:
+				continue
 			where = "%s x%.2f" % [k, e]
 			var p: Panneau = windows[k].call()
 			if p == null:

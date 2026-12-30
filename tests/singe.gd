@@ -1,7 +1,7 @@
 extends "res://tests/parcours.gd"
 ## Un joueur qui touche à tout, au hasard, pendant des heures de jeu : il ouvre, ferme, ramasse, construit, voyage, change de
 ## jour. On cherche les erreurs de script, les situations sans issue et les sauvegardes abîmées. Chaque hasard se rejoue.
-## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine|en_ville|souterrain]
+## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine|en_ville|souterrain|sous_la_mer]
 ## avec un écran : photos=8 dossier=/tmp/x prend une image toutes les huit secondes, à regarder ensuite
 ## depart=reprise continue la partie déjà enregistrée (celle d'une ancienne version, par exemple) après l'avoir comparée au fichier.
 
@@ -432,3 +432,18 @@ func _sign_of_life() -> Array:
 	## Ce qui change quand un bouton a servi à quelque chose : fenêtre, dialogue, geste, petit message, partie, lumière…
 	var a := main.player.avatar
 	return [main.mode, main.panel != null, main.box.is_open(), main.inside, main._busy, main.player.sitting, main.chantier.active, a.in_action(), a.tool_id, a.base_loop, main.hud._toasts.get_child_count(), int(Jeu.state.songes), Jeu.state.bag.size(), Jeu.monde.poses.hash(), main.current != null, Son.chosen, main.fishing != null and main.fishing.get("active") == true]
+
+
+func e_sous_la_mer() -> void:
+	## Au hasard au fond de la mer : trouvailles, épave, temple, retour à la surface, bateau.
+	await e_direct()
+	Jeu.state.outfits.append_array([Plongee.SUIT, Abysses.CASQUE, Abysses.BOUTEILLES[rng.randi_range(0, 2)]])
+	_give_boat()
+	await _sail_out()
+	main.sea.overboard()
+	await wait(func(): return main.player.swimming and not main._busy, 6.0)
+	main.abyss.dive()
+	await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 12.0)
+	if rng.randi() % 2 == 0:
+		await main._go_in("temple")
+		await wait(func(): return main.room is LieuTemple and playing(), 12.0)

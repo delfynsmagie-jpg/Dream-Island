@@ -22,7 +22,8 @@ func _build() -> void:
 	for c: String in Avatar.CORPS:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 8)
-		var card_ := Case.new(Vector2(290, 290))
+		var side := 290.0 if Style.ts(100) <= 105 else 222.0      # en grande taille de texte, les images laissent la place aux mots
+		var card_ := Case.new(Vector2(side, side))
 		card_.tex = load("res://assets/icons/tenue/corps_%s.png" % c)
 		card_.pressed.connect(_pick.bind(c))
 		v.add_child(card_)
