@@ -206,6 +206,8 @@ func _apply_hair(w: Dictionary) -> void:
 		if it.has("plane"):
 			var p: Array = it.plane
 			mat.set_shader_parameter("hat_plane", Vector4(p[0], p[1], p[2], p[3]))
+		elif it.has("plongeur") and it.has("verre"):
+			mat.set_shader_parameter("bocal", Vector4(0.0, float(it.verre[0]), 0.0, float(it.verre[1])))      # tout tient dans le casque
 	for i in mi.mesh.get_surface_count():
 		var sm: Material = mi.mesh.surface_get_material(i)
 		if sm and sm.resource_name == "accent":
@@ -215,7 +217,7 @@ func _apply_hair(w: Dictionary) -> void:
 			am.set_shader_parameter("color_b", Color("#ffcf5c"))
 			am.set_shader_parameter("color_c", Color("#ffcf5c"))
 			am.set_shader_parameter("color_d", Color("#ffcf5c"))
-			if hat.size() == 2 and Db.wardrobe_item(hat[0]).has("plane"):
+			if hat.size() == 2 and (Db.wardrobe_item(hat[0]).has("plane") or Db.wardrobe_item(hat[0]).has("plongeur")):
 				# sous un chapeau, la barrette se cache comme les cheveux
 				am = mat.duplicate()
 				am.set_shader_parameter("hair_color", Color("#ffcf5c"))

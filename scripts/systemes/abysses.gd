@@ -188,6 +188,7 @@ func dive() -> void:
 	pl.stop_path()
 	pl.diving = true
 	pl.avatar.apply_look(gear(Jeu.state.look))
+	main.hud.clear_hint()
 	pl.avatar.play_loop("swim", 0.15, 1.6)
 	main.fx.burst("eau", pl.global_position + Vector3(0, 0.45, 0), 20)
 	Son.play("plouf", -2.0, 0.85)
@@ -400,6 +401,7 @@ func _show(fresh := false) -> void:
 	ui.depth = metres()
 	ui.zone = LieuAbysses.ZONES[maxi(_zone, 0)][1]
 	ui.visible = main.mode == Main.Mode.JEU
+	ui.set_band(main.hud.free_band())
 
 
 # --- ce que l'on trouve --------------------------------------------------------------------------------------------------------------------------------
@@ -589,4 +591,4 @@ func surface(out_of_air := false) -> void:
 	if out_of_air:
 		main.hud.toast("Plus d'air : tu es remonté. Tu gardes tout ce que tu as trouvé", Style.icon("bulles"))
 		if not equipped():
-			main.hud.hint("Boréal vend un casque et trois bouteilles : avec eux, tu restes bien plus longtemps au fond", 8.0)
+			main.hud.hint("Pour rester plus longtemps au fond : un casque et des bouteilles, chez Boréal", 8.0)

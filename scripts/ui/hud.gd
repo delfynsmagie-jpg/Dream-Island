@@ -415,6 +415,16 @@ func _place_purse() -> void:
 	gauges.position = Vector2(_purse.position.x + _purse.size.x + 12.0, _clock.position.y)
 
 
+func free_band() -> Vector2:
+	## La place libre en haut de l'écran, entre les jauges et les boutons ronds : de quel x à quel x.
+	var a := (gauges.position.x + gauges.size.x) if gauges.visible else (_purse.position.x + _purse.size.x)
+	var b := size.x
+	for n: Control in [_build, _bag, _map, _book, _gear]:
+		if n.visible:
+			b = minf(b, n.position.x)
+	return Vector2(a, b)
+
+
 func _touching() -> bool:
 	return _more.any(func(b: Bouton) -> bool: return b._down)
 
@@ -595,7 +605,7 @@ var _hint_tw: Tween
 
 
 func hint(text: String, seconds := 5.0) -> void:
-	_hint_text.text = text
+	_hint_text.text = _short_lines(text)
 	_hint.reset_size()
 	_hint.position = Vector2((size.x - _hint.size.x) * 0.5, size.y - _hint.size.y - Style.safe_margins(self).w - 14.0)
 	if _hint_tw:
@@ -604,6 +614,28 @@ func hint(text: String, seconds := 5.0) -> void:
 	_hint_tw.tween_property(_hint, "modulate:a", 1.0, 0.25)
 	_hint_tw.tween_interval(seconds)
 	_hint_tw.tween_property(_hint, "modulate:a", 0.0, 0.5)
+
+
+func _short_lines(text: String) -> String:
+	## Un long conseil passe sur deux lignes plutôt que de recouvrir le bouton pour sauter.
+	var say := Langue.t(text)
+	var room := (absf(_jump.position.x + _jump.size.x * 0.5 - size.x * 0.5) - _jump.size.x * 0.5 - 14.0) * 2.0 - 32.0
+	var f := _hint_text.get_theme_font("font")
+	var px := _hint_text.get_theme_font_size("font_size")
+	if "\n" in say or f.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room:
+		return text
+	var best := -1
+	var gap := INF
+	var at := say.find(" ")
+	while at > 0:
+		# pas de ligne qui commence par « : », « ? » ou « ! », ni qui finisse par « « »
+		if at + 1 < say.length() and say[at + 1] not in [":", "?", "!", "»", "·"] and say[at - 1] != "«":
+			var d := absf(f.get_string_size(say.left(at), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x - f.get_string_size(say.substr(at + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+			if d < gap:
+				gap = d
+				best = at
+		at = say.find(" ", at + 1)
+	return text if best < 0 else say.left(best) + "\n" + say.substr(best + 1)
 
 
 func clear_hint() -> void:

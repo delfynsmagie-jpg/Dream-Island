@@ -39,7 +39,17 @@ func height(x: float, z: float) -> float:
 	var u := clampf(p.x - i, 0.0, 1.0)
 	var v := clampf(p.y - j, 0.0, 1.0)
 	var k := i * nz + j
-	return lerpf(lerpf(_hs[k], _hs[k + nz], u), lerpf(_hs[k + 1], _hs[k + nz + 1], u), v)
+	return maxf(lerpf(lerpf(_hs[k], _hs[k + nz], u), lerpf(_hs[k + 1], _hs[k + nz + 1], u), v), _steps(x, z))
+
+
+func _steps(x: float, z: float) -> float:
+	## Les marches du temple : la plus haute de celles où l'on se trouve.
+	var y := -INF
+	for f: Dictionary in floors:
+		var l := Vector2(x, z) - (f.c as Vector2)
+		if absf(l.x) <= f.hw and absf(l.y) <= f.hd:
+			y = maxf(y, f.y.call(l.x, l.y))
+	return y
 
 
 func ground_ok(x: float, z: float) -> bool:

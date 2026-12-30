@@ -8356,7 +8356,7 @@ func e_abysses() -> void:
 		await check("%s : %.0f secondes" % [Abysses.BOUTEILLES[i], Abysses.capacity()], Abysses.capacity() == 60.0 + more[i])
 	A.dive()
 	await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 12.0)
-	await pause(0.8)
+	await pause(2.6)
 	L = main.room as LieuAbysses
 	await check("casque et bouteille sont portes", main.player.avatar.look.hat[0] == Abysses.CASQUE and main.player.avatar.look.bag[0] == Abysses.BOUTEILLES[2] and A.air > 400.0)
 	main.cam.yaw = 2.6

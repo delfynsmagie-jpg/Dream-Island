@@ -9,6 +9,8 @@ uniform vec4 tip_color : source_color = vec4(0.62, 0.40, 0.30, 1.0);
 uniform float gloss = 0.55;
 // Quand un chapeau est porte, les cheveux au-dessus de ce plan (espace tete) sont caches.
 uniform vec4 hat_plane = vec4(0.0, 1.0, 0.0, 10.0);
+// Sous un casque de verre, la coiffure se tasse pour tenir dans la boule : centre (espace tete) et rayon.
+uniform vec4 bocal = vec4(0.0);
 
 varying vec3 hp;
 
@@ -23,6 +25,15 @@ void vertex() {
 		float t = smoothstep(-0.075, -0.016, s);
 		if (r > 1.0) {
 			VERTEX.xz = mix(q, q / r, t) + vec2(0.0, 0.004);
+		}
+	}
+	if (bocal.w > 0.0) {
+		vec3 v = VERTEX - bocal.xyz;
+		float d = length(v);
+		float dedans = bocal.w * 0.80;
+		float marge = bocal.w * 0.155;
+		if (d > dedans) {
+			VERTEX = bocal.xyz + v / d * (dedans + marge * (1.0 - exp(-(d - dedans) / marge)));
 		}
 	}
 	hp = VERTEX;
