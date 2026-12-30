@@ -6,10 +6,13 @@ const BODY_SCENE := preload("res://assets/models/avatar_body.glb")
 const HEAD_SCENE := preload("res://assets/models/avatar_head.glb")
 const PLUS_SCENE := preload("res://assets/models/avatar_plus.glb")      ## chapeaux et ailes de la maison Boréal
 const HAIR_SCENE := preload("res://assets/models/coiffures.glb")     ## toutes les coupes, mèche par mèche
+const GALERIE_SCENE := preload("res://assets/models/avatar_galerie.glb")      ## ce qui vient de la Galerie des Merveilles
 const SH_SKIN := preload("res://shaders/skin.gdshader")
 const SH_FACE := preload("res://shaders/face_human.gdshader")
 const SH_HAIR := preload("res://shaders/hair.gdshader")
 const SH_CLOTH := preload("res://shaders/cloth.gdshader")
+const SH_MAGIE := preload("res://shaders/cloth_magie.gdshader")
+const SLOTS := ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag", "effet"]      ## tout ce qui se choisit au dressing
 const HEADWEAR := ["hat", "glasses", "jewel"]
 
 static var _head_meshes := {}
@@ -28,7 +31,7 @@ static func default_look() -> Dictionary:
 		"name": "", "skin": 1, "eyes": 0, "eye_color": 5, "brows": 0, "mouth": 0, "cheeks": 0,
 		"hair": 0, "hair_color": 2,
 		"top": ["pyjama", 0], "bottom": ["jogging", 0], "shoes": ["chaussons", 0],
-		"hat": ["bonnet_nuit", 0], "glasses": [], "jewel": [], "neck": [], "bag": [],
+		"hat": ["bonnet_nuit", 0], "glasses": [], "jewel": [], "neck": [], "bag": [], "effet": [],
 	}
 
 
@@ -61,7 +64,7 @@ func _ready() -> void:
 static func _load_head_meshes() -> void:
 	if not _head_meshes.is_empty():
 		return
-	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE]:
+	for scene: PackedScene in [HEAD_SCENE, PLUS_SCENE, HAIR_SCENE, GALERIE_SCENE]:
 		var inst := scene.instantiate()
 		for m in inst.find_children("*", "MeshInstance3D", true, false):
 			_head_meshes[String(m.name)] = m.mesh
@@ -83,6 +86,7 @@ func apply_look(l: Dictionary) -> void:
 	for slot in HEADWEAR:
 		_apply_head_slot(slot)
 	_tuck_skin()
+	_apply_magic()
 
 
 func _apply_face(w: Dictionary, skin: Color) -> void:
@@ -183,6 +187,8 @@ func _apply_head_slot(slot: String) -> void:
 			return
 		mi.mesh = _head_meshes[it.mesh]
 		mi.material_override = cloth_material(it, int(v[1]))
+	if slot == "hat":
+		_glass_hat(Db.wardrobe_item(v[0]).get("verre", []) if mi.visible else [])
 
 
 static var _cover := {}
@@ -288,10 +294,65 @@ func _slot_of(mesh_name: String) -> String:
 	return ""
 
 
+var atours: Atours                   ## lumières et petites formes d'une tenue de la Galerie
+var _bowl: MeshInstance3D
+
+
+func _glass_hat(v: Array) -> void:
+	## Le verre du chapeau-bocal : il suit la tête.
+	if v.is_empty():
+		if _bowl:
+			_bowl.visible = false
+		return
+	if _bowl == null:
+		_bowl = Eclat.make("bocal", float(v[1]), Color("#d8f2ff"), Color.WHITE) as MeshInstance3D
+		_bowl.layers = 1 | 4
+		head_pivot.add_child(_bowl)
+	_bowl.position = Vector3(0, float(v[0]), 0)
+	_bowl.visible = true
+
+
+func magic() -> Array:
+	## Les effets de ce que l'on porte, dans l'ordre : la tenue d'abord, puis l'objet spécial.
+	var out := []
+	for slot: String in SLOTS:
+		var v: Array = look.get(slot, [])
+		if v.size() == 2:
+			var f: String = Db.wardrobe_item(v[0]).get("fx", "")
+			if f != "" and not out.has(f):
+				out.append(f)
+	return out
+
+
+func _apply_magic() -> void:
+	var l := magic()
+	if atours == null:
+		if l.is_empty():
+			return
+		atours = Atours.new()
+		atours.name = "Atours"
+		atours.body = self
+		add_child(atours)
+	atours.wear(l)
+
+
 static func cloth_material(it: Dictionary, color_index: int) -> ShaderMaterial:
 	var c: Dictionary = it.colors[clampi(color_index, 0, it.colors.size() - 1)]
 	var m := ShaderMaterial.new()
 	m.shader = SH_CLOTH
+	if it.has("magie") or it.has("bat"):
+		m.shader = SH_MAGIE
+		var g: Array = it.get("magie", [0, "#ffffff", "#ffffff", 0.0])
+		var t: Array = c.get("m", [g[1], g[2]])
+		m.set_shader_parameter("magie", int(g[0]))
+		m.set_shader_parameter("magie_a", Color(t[0]))
+		m.set_shader_parameter("magie_b", Color(t[1]))
+		m.set_shader_parameter("force", float(g[3]))
+		m.set_shader_parameter("bruit", Eclat.BRUIT)
+		if it.has("bat"):
+			m.set_shader_parameter("battement", float(it.bat[0]))
+			m.set_shader_parameter("bat_vite", float(it.bat[1]))
+			m.set_shader_parameter("bat_axe", float(it.bat[2]))
 	m.set_shader_parameter("color_a", Color(c.a))
 	m.set_shader_parameter("color_b", Color(c.b))
 	m.set_shader_parameter("color_c", Color(c.c))

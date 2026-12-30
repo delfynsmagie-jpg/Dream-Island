@@ -944,6 +944,8 @@ func set_quest(q: String, step: String) -> void:
 
 func owns(item: Dictionary) -> bool:
 	## Vêtement disponible : libre, gagné, ou débloqué par l'amitié.
+	if item.has("galerie"):
+		return Galerie.has_look(item.id)
 	if not item.has("verrou") or state.outfits.has(item.id):
 		return true
 	return item.has("coeurs") and hearts(item.coeurs[0]) >= int(item.coeurs[1])

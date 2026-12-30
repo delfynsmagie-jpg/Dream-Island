@@ -49,6 +49,12 @@ static func phase(b: String, hour: float, market_: bool) -> String:
 	return "boutique" if hour >= h[0] and hour < h[1] else "pension"
 
 
+static func when() -> String:
+	## Quel jour se tient le prochain marché, s'il n'est pas pour aujourd'hui : « samedi, ».
+	var d := next_market() - Clock.civil()
+	return "" if d == 0 else ("demain, " if d == 1 else "%s, " % ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"][Clock.weekday(next_market()) - 1])
+
+
 static func next_market(n := -1) -> int:
 	## Le prochain jour de marché, aujourd'hui compris s'il n'est pas fini.
 	var d := n if n >= 0 else Clock.civil()
@@ -392,6 +398,7 @@ func act(i: Interactable) -> bool:
 	if i.kind != "etal_marche":
 		return false
 	var b: String = i.data.b
+	Jeu.stat("etals")
 	Son.play("ui_ouvrir", -6.0)
 	var p: Panneau = VehiculesPanel.new() if b == "garage" else BoutiquePanel.new(b)
 	p.closed.connect(func() -> void: _restock(b))

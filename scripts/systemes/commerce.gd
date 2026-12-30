@@ -213,8 +213,12 @@ static func stock(shop: String, day: int, level: int, season: String, seed_: int
 				if not grains.is_empty():
 					half.call("graine_" + String(_pull(r, grains)), 20)
 			for id: String in deck("cargo_vivres", Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "plat" and common(Db.items[x])), 4, day, seed_):
+				# un plat se revend bien : à moitié prix, on s'enrichirait à ne rien faire. Moins un cinquième, sauf le jour où Grisou en cherche
 				var full := maxi(30, int(Db.items[id].valeur * 1.6))
-				out.append({"id": id, "prix": int(full * 0.5), "n": 6, "promo": full})
+				if hot(day, seed_) == "plat":
+					out.append({"id": id, "prix": full, "n": 6})
+				else:
+					out.append({"id": id, "prix": int(full * 0.8), "n": 6, "promo": full})
 			for id: String in deck("cargo_arbres", Db.items.keys().filter(func(x: String) -> bool: return Db.items[x].type == "pousse"), 3, day, seed_):
 				half.call(id, 4)
 		"casserole":
@@ -359,6 +363,8 @@ static func buy(shop: String, id: String, n := 1) -> String:
 			Jeu.add_item(id, n, true)
 		Jeu.stat("achats", n)
 		Jeu.stat("achats_" + shop, n)          # les quêtes demandent d'essayer chaque magasin
+		if shop in Marchands.BOUTIQUES and Marchands.market() and not Clock.town:
+			Jeu.stat("achats_marche", n)       # ces matins-là, tout se vend dehors
 		Jeu.stat("depenses", int(s.prix) * n)
 		return ""
 	return "Cet article n'est pas en vitrine"

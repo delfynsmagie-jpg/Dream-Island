@@ -1,0 +1,678 @@
+{
+ "rayons": [
+  [
+   "pieces",
+   "Pièces",
+   "songe"
+  ],
+  [
+   "vetements",
+   "Vêtements",
+   "cintre"
+  ],
+  [
+   "compagnons",
+   "Compagnons",
+   "patte"
+  ],
+  [
+   "meubles",
+   "Meubles",
+   "meuble"
+  ],
+  [
+   "speciaux",
+   "Objets spéciaux",
+   "eclat"
+  ]
+ ],
+ "raretes": {
+  "classique": [
+   "Classique",
+   "#7F9CC4"
+  ],
+  "rare": [
+   "Rare",
+   "#3FA9C8"
+  ],
+  "epique": [
+   "Épique",
+   "#9A6BE0"
+  ],
+  "legendaire": [
+   "Légendaire",
+   "#EFA02E"
+  ]
+ },
+ "articles": [
+  {
+   "id": "pieces_1",
+   "rayon": "pieces",
+   "genre": "Piécettes",
+   "nom": "Pack découverte",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Une petite bourse, pour voir.",
+   "piecettes": 1000
+  },
+  {
+   "id": "pieces_2",
+   "rayon": "pieces",
+   "genre": "Piécettes",
+   "nom": "Petit pack",
+   "cents": 200,
+   "rarete": "classique",
+   "desc": "De quoi remplir un coin du salon.",
+   "piecettes": 2100
+  },
+  {
+   "id": "pieces_5",
+   "rayon": "pieces",
+   "genre": "Piécettes",
+   "nom": "Pack standard",
+   "cents": 500,
+   "rarete": "classique",
+   "desc": "Une bourse bien ronde.",
+   "piecettes": 5500
+  },
+  {
+   "id": "pieces_10",
+   "rayon": "pieces",
+   "genre": "Piécettes",
+   "nom": "Pack avancé",
+   "cents": 1000,
+   "rarete": "rare",
+   "desc": "Un coffret plein.",
+   "piecettes": 11500
+  },
+  {
+   "id": "pieces_20",
+   "rayon": "pieces",
+   "genre": "Piécettes",
+   "nom": "Pack premium",
+   "cents": 2000,
+   "rarete": "rare",
+   "desc": "Un coffre qui ferme à peine.",
+   "piecettes": 24000
+  },
+  {
+   "id": "pieces_50",
+   "rayon": "pieces",
+   "genre": "Piécettes",
+   "nom": "Pack supérieur",
+   "cents": 5000,
+   "rarete": "epique",
+   "desc": "Un grand coffre, et la clé.",
+   "piecettes": 62000
+  },
+  {
+   "id": "pieces_100",
+   "rayon": "pieces",
+   "genre": "Piécettes",
+   "nom": "Grand pack",
+   "cents": 10000,
+   "rarete": "legendaire",
+   "desc": "Le coffre du roi. Il a dit oui.",
+   "piecettes": 130000
+  },
+  {
+   "id": "tee",
+   "rayon": "vetements",
+   "genre": "Haut",
+   "nom": "T-shirt Merveille",
+   "cents": 50,
+   "rarete": "classique",
+   "desc": "Celui que tout le monde regarde en premier. Et il est doux.",
+   "tenue": [
+    "g_tee"
+   ]
+  },
+  {
+   "id": "pantalon",
+   "rayon": "vetements",
+   "genre": "Pantalon",
+   "nom": "Pantalon à galons",
+   "cents": 50,
+   "rarete": "classique",
+   "desc": "Un galon d'or sur chaque jambe. On marche plus droit, c'est prouvé.",
+   "tenue": [
+    "g_pantalon"
+   ]
+  },
+  {
+   "id": "canotier",
+   "rayon": "vetements",
+   "genre": "Chapeau",
+   "nom": "Canotier à ruban",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Celui d'Opaline, à ta taille. Le nœud se porte du côté du cœur.",
+   "tenue": [
+    "g_canotier"
+   ]
+  },
+  {
+   "id": "baskets",
+   "rayon": "vetements",
+   "genre": "Chaussures",
+   "nom": "Baskets éclair",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Elles ne courent pas plus vite. Elles en ont juste l'air.",
+   "tenue": [
+    "g_baskets"
+   ]
+  },
+  {
+   "id": "sac",
+   "rayon": "vetements",
+   "genre": "Dans le dos",
+   "nom": "Sac cœur",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "On y range ce que l'on aime. Il est donc toujours trop petit.",
+   "tenue": [
+    "g_sac"
+   ]
+  },
+  {
+   "id": "sweat",
+   "rayon": "vetements",
+   "genre": "Haut",
+   "nom": "Sweat d'aurore",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "La couleur du ciel cinq minutes avant le petit déjeuner.",
+   "tenue": [
+    "g_sweat"
+   ]
+  },
+  {
+   "id": "echarpe",
+   "rayon": "vetements",
+   "genre": "Accessoire",
+   "nom": "Écharpe de nacre",
+   "cents": 150,
+   "rarete": "rare",
+   "desc": "Elle change de couleur quand on tourne la tête. Alors on tourne la tête.",
+   "tenue": [
+    "g_echarpe"
+   ]
+  },
+  {
+   "id": "bottines",
+   "rayon": "vetements",
+   "genre": "Chaussures",
+   "nom": "Bottines ailées",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Une petite aile sur chaque cheville. Elles servent surtout à être regardées.",
+   "tenue": [
+    "g_bottines"
+   ]
+  },
+  {
+   "id": "veste",
+   "rayon": "vetements",
+   "genre": "Veste",
+   "nom": "Veste royale",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Des épaulettes, un plastron, une étoile à la ceinture. Le trône n'est pas compris.",
+   "tenue": [
+    "g_veste"
+   ]
+  },
+  {
+   "id": "robe_petales",
+   "rayon": "vetements",
+   "genre": "Haut",
+   "nom": "Robe en pétales",
+   "cents": 250,
+   "rarete": "rare",
+   "desc": "Vingt-cinq pétales, cousus un par un. Il en tombe, mais il n'en manque jamais.",
+   "tenue": [
+    "g_robe_petales"
+   ]
+  },
+  {
+   "id": "chapeau_bocal",
+   "rayon": "vetements",
+   "genre": "Chapeau",
+   "nom": "Chapeau-bocal",
+   "cents": 300,
+   "rarete": "epique",
+   "desc": "Le poisson voit du pays. Il dit que tu te balances un peu.",
+   "tenue": [
+    "g_chapeau_bocal"
+   ]
+  },
+  {
+   "id": "bottes_etoile",
+   "rayon": "vetements",
+   "genre": "Chaussures",
+   "nom": "Bottes des étoiles",
+   "cents": 300,
+   "rarete": "epique",
+   "desc": "Chaque pas laisse une étoile. Personne ne se perd derrière toi.",
+   "tenue": [
+    "g_bottes_etoile"
+   ]
+  },
+  {
+   "id": "ailes_papillon",
+   "rayon": "vetements",
+   "genre": "Dans le dos",
+   "nom": "Ailes de papillon",
+   "cents": 350,
+   "rarete": "epique",
+   "desc": "Elles battent toutes seules. Elles attendent juste le bon vent.",
+   "tenue": [
+    "g_ailes_papillon"
+   ]
+  },
+  {
+   "id": "cape_aurore",
+   "rayon": "vetements",
+   "genre": "Dans le dos",
+   "nom": "Cape d'aurore",
+   "cents": 350,
+   "rarete": "epique",
+   "desc": "On l'a taillée dans un ciel du nord. Le ciel n'a rien dit.",
+   "tenue": [
+    "g_cape_aurore"
+   ]
+  },
+  {
+   "id": "tenue_galaxie",
+   "rayon": "vetements",
+   "genre": "Tenue complète",
+   "nom": "Tenue Galaxie",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Tunique, cape, couronne et bottines. Une nébuleuse bouge dans le tissu, des étoiles te tournent autour, et le geste « Merveille » les fait toutes s'envoler.",
+   "tenue": [
+    "g_galaxie_haut",
+    "g_galaxie_tete",
+    "g_galaxie_dos",
+    "g_galaxie_pieds"
+   ]
+  },
+  {
+   "id": "tenue_phenix",
+   "rayon": "vetements",
+   "genre": "Tenue complète",
+   "nom": "Tenue Phénix",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Tunique, ailes, crête et bottines. Le tissu brûle sans brûler, les ailes battent, des braises montent, et le geste « Merveille » les embrase.",
+   "tenue": [
+    "g_phenix_haut",
+    "g_phenix_tete",
+    "g_phenix_dos",
+    "g_phenix_pieds"
+   ]
+  },
+  {
+   "id": "tenue_cristal",
+   "rayon": "vetements",
+   "genre": "Tenue complète",
+   "nom": "Tenue Cristal",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Tunique, ailes, couronne et bottines. La glace scintille, il neige autour de toi, et le geste « Merveille » fait éclater mille éclats.",
+   "tenue": [
+    "g_cristal_haut",
+    "g_cristal_tete",
+    "g_cristal_dos",
+    "g_cristal_pieds"
+   ]
+  },
+  {
+   "id": "herisson",
+   "rayon": "compagnons",
+   "genre": "Petit animal",
+   "nom": "Hérisson",
+   "cents": 50,
+   "rarete": "classique",
+   "desc": "Il roule en boule quand il est content. Il est souvent content.",
+   "bete": "herisson"
+  },
+  {
+   "id": "renardeau",
+   "rayon": "compagnons",
+   "genre": "Petit animal",
+   "nom": "Renardeau",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Il a toujours l'air d'avoir une idée. En général, c'est une bêtise.",
+   "bete": "renardeau"
+  },
+  {
+   "id": "panda_roux",
+   "rayon": "compagnons",
+   "genre": "Animal rare",
+   "nom": "Panda roux",
+   "cents": 150,
+   "rarete": "rare",
+   "desc": "Il marche comme s'il portait des pantoufles. Il aimerait bien, d'ailleurs.",
+   "bete": "panda_roux"
+  },
+  {
+   "id": "axolotl",
+   "rayon": "compagnons",
+   "genre": "Animal rare",
+   "nom": "Axolotl",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Il nage dans l'air, et il sourit même en dormant. On n'a jamais su pourquoi.",
+   "bete": "axolotl"
+  },
+  {
+   "id": "licorne",
+   "rayon": "compagnons",
+   "genre": "Créature magique",
+   "nom": "Petite licorne",
+   "cents": 300,
+   "rarete": "epique",
+   "desc": "Sa corne éclaire quand elle réfléchit. Elle réfléchit surtout au goûter.",
+   "bete": "licorne"
+  },
+  {
+   "id": "meduse",
+   "rayon": "compagnons",
+   "genre": "Créature magique",
+   "nom": "Méduse de lune",
+   "cents": 350,
+   "rarete": "epique",
+   "desc": "Elle flotte sans bruit, et elle éclaire la chambre. Elle ne pique que les bonbons.",
+   "bete": "meduse"
+  },
+  {
+   "id": "faon_etoile",
+   "rayon": "compagnons",
+   "genre": "Créature légendaire",
+   "nom": "Faon étoilé",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Il est né une nuit où toutes les étoiles tombaient. Il en a gardé quelques-unes.",
+   "bete": "faon_etoile"
+  },
+  {
+   "id": "phenix",
+   "rayon": "compagnons",
+   "genre": "Créature légendaire",
+   "nom": "Phénix",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Il a mille ans, et il a peur des souris. Ne le dis à personne.",
+   "bete": "phenix"
+  },
+  {
+   "id": "table_rosace",
+   "rayon": "meubles",
+   "genre": "Table",
+   "nom": "Table en rosace",
+   "cents": 50,
+   "rarete": "classique",
+   "desc": "Douze pétales de bois, posés à la main. Interdiction d'y couper le pain.",
+   "objet": "table_rosace"
+  },
+  {
+   "id": "chaise_papillon",
+   "rayon": "meubles",
+   "genre": "Chaise",
+   "nom": "Chaise papillon",
+   "cents": 50,
+   "rarete": "classique",
+   "desc": "Deux ailes dans le dos. Tiens-toi droit, elle te regarde.",
+   "objet": "chaise_papillon"
+  },
+  {
+   "id": "etagere_lune",
+   "rayon": "meubles",
+   "genre": "Étagère",
+   "nom": "Étagère croissant de lune",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Trois planches dans un quartier de lune. Le reste de la lune est ailleurs.",
+   "objet": "etagere_lune"
+  },
+  {
+   "id": "jardiniere_cygne",
+   "rayon": "meubles",
+   "genre": "Jardin",
+   "nom": "Jardinière cygne",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Il ne vole pas, il ne nage pas : il jardine.",
+   "objet": "jardiniere_cygne"
+  },
+  {
+   "id": "canape_coquille",
+   "rayon": "meubles",
+   "genre": "Canapé",
+   "nom": "Canapé coquillage",
+   "cents": 150,
+   "rarete": "classique",
+   "desc": "On s'y assoit comme une perle. On en ressort un peu plus précieux.",
+   "objet": "canape_coquille"
+  },
+  {
+   "id": "plante_cristal",
+   "rayon": "meubles",
+   "genre": "Plante",
+   "nom": "Plante de cristal",
+   "cents": 150,
+   "rarete": "rare",
+   "desc": "Elle ne boit que la lumière. Ses feuilles tintent quand on passe.",
+   "objet": "plante_cristal"
+  },
+  {
+   "id": "vitrail_colibri",
+   "rayon": "meubles",
+   "genre": "Décoration murale",
+   "nom": "Vitrail au colibri",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Le soleil y passe toute la journée. La nuit, il en reste.",
+   "objet": "vitrail_colibri"
+  },
+  {
+   "id": "lampe_meduse",
+   "rayon": "meubles",
+   "genre": "Lampe",
+   "nom": "Lampe méduse",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Elle ne pique pas. Elle éclaire, et elle danse un peu quand on ne regarde pas.",
+   "objet": "lampe_meduse"
+  },
+  {
+   "id": "lit_carrosse",
+   "rayon": "meubles",
+   "genre": "Lit",
+   "nom": "Lit carrosse",
+   "cents": 250,
+   "rarete": "rare",
+   "desc": "À minuit, il redevient un lit. C'est déjà un lit. Tout va bien.",
+   "objet": "lit_carrosse"
+  },
+  {
+   "id": "bocal_galaxie",
+   "rayon": "meubles",
+   "genre": "Objet lumineux",
+   "nom": "Bocal à galaxie",
+   "cents": 300,
+   "rarete": "epique",
+   "desc": "Une vraie galaxie, format salon. À remuer une fois par an, pas plus.",
+   "objet": "bocal_galaxie"
+  },
+  {
+   "id": "cheminee_dragon",
+   "rayon": "meubles",
+   "genre": "Cheminée",
+   "nom": "Cheminée au dragon",
+   "cents": 350,
+   "rarete": "epique",
+   "desc": "Un dragon endormi garde le feu. C'est lui qui l'allume, quand il éternue.",
+   "objet": "cheminee_dragon"
+  },
+  {
+   "id": "arbre_lanternes",
+   "rayon": "meubles",
+   "genre": "Jardin",
+   "nom": "Arbre aux lanternes",
+   "cents": 350,
+   "rarete": "epique",
+   "desc": "Ses fruits s'allument le soir. On ne les mange pas, on les remercie.",
+   "objet": "arbre_lanternes"
+  },
+  {
+   "id": "piano_aurore",
+   "rayon": "meubles",
+   "genre": "Piano",
+   "nom": "Piano de l'aurore",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Un piano de cristal : chaque touche a sa couleur, chaque couleur a sa note. Quand il joue, elles s'envolent.",
+   "objet": "piano_aurore"
+  },
+  {
+   "id": "fontaine_etoiles",
+   "rayon": "meubles",
+   "genre": "Jardin",
+   "nom": "Fontaine des étoiles",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Il n'y coule pas de l'eau, mais de la lumière. La nuit, on la voit depuis la plage.",
+   "objet": "fontaine_etoiles"
+  },
+  {
+   "id": "fx_bulles",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "Bulles de savon",
+   "cents": 50,
+   "rarete": "classique",
+   "desc": "Une dizaine de bulles te suivent partout. Elles ne piquent pas les yeux.",
+   "tenue": [
+    "g_fx_bulles"
+   ]
+  },
+  {
+   "id": "fx_notes",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "En musique",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Des notes s'échappent de tes poches. C'est ton humeur que l'on entend.",
+   "tenue": [
+    "g_fx_notes"
+   ]
+  },
+  {
+   "id": "fx_poussiere",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "Poussière d'étoile",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Ça brille autour de toi, et ça brille encore où tu es passé.",
+   "tenue": [
+    "g_fx_poussiere"
+   ]
+  },
+  {
+   "id": "boule_ile",
+   "rayon": "speciaux",
+   "genre": "Objet de saison",
+   "nom": "Boule à neige « Mon île »",
+   "cents": 100,
+   "rarete": "classique",
+   "desc": "Toute ton île, sous la neige. Si tu regardes bien, tu te fais coucou.",
+   "objet": "boule_ile"
+  },
+  {
+   "id": "fx_fleurs",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "Pas fleuris",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Une fleur pousse à chacun de tes pas. Elle s'en va avant l'heure de l'arrosage.",
+   "tenue": [
+    "g_fx_fleurs"
+   ]
+  },
+  {
+   "id": "fx_lucioles",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "Escorte de lucioles",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Elles t'ont élu. La nuit, plus besoin de lampe.",
+   "tenue": [
+    "g_fx_lucioles"
+   ]
+  },
+  {
+   "id": "oeuf_dragon",
+   "rayon": "speciaux",
+   "genre": "Objet de collection",
+   "nom": "Œuf de dragon",
+   "cents": 200,
+   "rarete": "rare",
+   "desc": "Il est tiède. Personne ne sait ce qu'il attend. Toi peut-être ?",
+   "objet": "oeuf_dragon"
+  },
+  {
+   "id": "fx_nuee",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "Nuée de papillons",
+   "cents": 300,
+   "rarete": "epique",
+   "desc": "Huit papillons, toujours les mêmes. Ils ont chacun leur caractère.",
+   "tenue": [
+    "g_fx_nuee"
+   ]
+  },
+  {
+   "id": "automate_lune",
+   "rayon": "speciaux",
+   "genre": "Objet de collection",
+   "nom": "Automate de la lune",
+   "cents": 300,
+   "rarete": "epique",
+   "desc": "La lune, le soleil et trois planètes tournent sans jamais se cogner. On le remonte une fois par siècle.",
+   "objet": "automate_lune"
+  },
+  {
+   "id": "fx_arc",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "Traîne arc-en-ciel",
+   "cents": 350,
+   "rarete": "epique",
+   "desc": "Un ruban de sept couleurs flotte derrière toi. Plus tu cours, plus il est long.",
+   "tenue": [
+    "g_fx_arc"
+   ]
+  },
+  {
+   "id": "fx_or",
+   "rayon": "speciaux",
+   "genre": "Effet autour de toi",
+   "nom": "Aura dorée",
+   "cents": 500,
+   "rarete": "legendaire",
+   "desc": "Un cercle de lumière, un voile d'or, et des étoiles qui montent. On te voit venir, et c'est bien le but.",
+   "tenue": [
+    "g_fx_or"
+   ]
+  }
+ ]
+}

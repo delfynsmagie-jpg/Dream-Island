@@ -179,7 +179,9 @@ func _fill() -> void:
 			_items("Lunettes", "glasses", true)
 			_items("Bijoux", "jewel", true)
 			_items("Autour du cou", "neck", true)
-			_items("Sacs", "bag", true)
+			_items("Dans le dos", "bag", true)
+			if Db.wardrobe_slot("effet").any(func(x: Dictionary) -> bool: return Jeu.owns(x)):
+				_items("Autour de toi", "effet", true)
 		"cintre":
 			_saved()
 
@@ -253,7 +255,7 @@ func _items(t: String, slot: String, optional: bool) -> void:
 		f.add_child(none)
 	for it in Db.wardrobe_slot(slot):
 		var own: bool = Jeu.owns(it) and not (creation and it.has("verrou"))
-		if not own and (creation or it.has("prix")):
+		if not own and (creation or it.has("prix") or it.has("galerie")):
 			continue                      # la collection de Boréal se découvre dans sa boutique
 		var c := Case.new(Vector2(112, 112))
 		c.tex = load("res://assets/icons/tenue/%s.png" % it.id)
@@ -286,7 +288,7 @@ func _items(t: String, slot: String, optional: bool) -> void:
 				_mark(g, i)
 				look_edited.emit(look, slot))
 			g.add_child(c)
-	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x))
+	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x) and not x.has("galerie"))
 	var sold := locked.filter(func(x): return x.has("prix")).size()
 	var hints := locked.filter(func(x): return not x.has("prix")).map(func(x): return "%s (%s)" % [x.name, x.verrou])
 	if sold > 0:
@@ -330,7 +332,7 @@ func _saved() -> void:
 		if s is Dictionary and s.get("top", []).size() == 2:
 			c.tex = load("res://assets/icons/tenue/%s.png" % s.top[0])
 			c.pressed.connect(func() -> void:
-				for k in ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag"]:
+				for k in Avatar.SLOTS:
 					look[k] = s.get(k, []).duplicate()
 				look_edited.emit(look, "all"))
 		else:
@@ -341,7 +343,7 @@ func _saved() -> void:
 		b.sound = "ui_valider"
 		b.pressed.connect(func() -> void:
 			var o := {}
-			for k in ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag"]:
+			for k in Avatar.SLOTS:
 				o[k] = look[k].duplicate()
 			Jeu.state.saved_looks[i] = o
 			_fill_keep())
@@ -363,8 +365,8 @@ func _random() -> void:
 		if _name.text.strip_edges() == "":
 			_name.text = NAMES[_rng.randi_range(0, NAMES.size() - 1)]
 			_refresh_ok()
-	for slot in ["top", "bottom", "shoes", "hat", "glasses", "jewel", "neck", "bag"]:
-		var optional: bool = slot in ["hat", "glasses", "jewel", "neck", "bag"]
+	for slot in Avatar.SLOTS:
+		var optional: bool = slot in ["hat", "glasses", "jewel", "neck", "bag", "effet"]
 		if optional and _rng.randf() < (0.35 if slot == "hat" else 0.72):
 			look[slot] = []
 			continue

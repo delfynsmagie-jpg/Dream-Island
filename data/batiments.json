@@ -319,5 +319,19 @@
    24
   ],
   "desc": "Une piste qui flotte, une tour, et le Commandant Altaïr. On y joue à trois jeux en avion, et l'on y achète de quoi survoler son île."
+ },
+ "galerie": {
+  "nom": "Galerie des Merveilles",
+  "article": "la",
+  "chapeau": "une couronne",
+  "tenancier": "",
+  "niv": 1,
+  "prix": 0,
+  "mat": {},
+  "desc": "La boutique d'Opaline. Des merveilles que l'on ne trouve nulle part ailleurs. Regarder est gratuit.",
+  "heures": [
+   0,
+   24
+  ]
  }
 }

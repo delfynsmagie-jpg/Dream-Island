@@ -226,7 +226,7 @@ func t_donnees() -> void:
 			check("%s : matiere %s" % [b, m], Db.items.has(m))
 	for k in Db.interieurs:
 		var p: Dictionary = Db.interieurs[k]
-		check("plan %s : batiment connu" % k, Db.batiments.has(k))
+		check("plan %s : batiment connu" % k, Db.batiments.has(k) or k == Enigmes.LIEU)
 		for m in p.meubles:
 			check("plan %s : %s" % [k, m[0]], Db.items.has(m[0]))
 		for m in p.props:
@@ -1367,14 +1367,23 @@ func t_reprise_dates() -> void:
 	check("une seconde fois ne change plus rien", int(again.musee.p_carpe) == t - 2 and int(again.habitants.grisou.jour) == t - 37)
 
 
+func _market_day() -> void:
+	## Le premier jour de marché du printemps : deux étapes l'attendent.
+	var n := AVRIL
+	while not Marchands.market_day(n):
+		n += 1
+	on_day(n)
+
+
 func t_heures_quetes() -> void:
 	## Une étape du soir ne bloque jamais la suite : en journée, on propose autre chose.
 	Jeu.set_flag("rencontre_aubin")
 	Jeu.set_quest("pierre", "finie")
 	Jeu.state.eclats = Jeu.threshold(40)
 	Jeu.state.world.batiments["mairie"] = {"b": "mairie", "x": 0.0, "z": 0.0, "r": 0.0, "v": 0, "j": 0}
+	_market_day()
 	var timed := Guide.steps().filter(func(s: String) -> bool: return not Guide.hours_of(s).is_empty())
-	check("les etapes a heure fixe (%s)" % ", ".join(timed), timed.size() == 10)
+	check("les etapes a heure fixe (%s)" % ", ".join(timed), timed.size() == 13)
 	for s: String in timed:
 		var h := Guide.hours_of(s)
 		for x: String in Guide.steps():
@@ -1519,14 +1528,14 @@ func t_abattre() -> void:
 
 func t_vehicules() -> void:
 	## Achat, couleur, niveau, et vitesse utile de chaque véhicule.
-	check("quatre vehicules a vendre, un nuage qui se merite, et un bateau pour la mer", Vehicules.sold().size() == 4 and Db.vehicules.size() == 6 and Vehicules.owned().is_empty() and Vehicules.current() == "")
+	check("quatre vehicules a vendre, un nuage qui se merite, un bateau pour la mer, un avion et un helicoptere pour le ciel", Vehicules.sold().size() == 4 and Db.vehicules.size() == 8 and Vehicules.owned().is_empty() and Vehicules.current() == "")
 	for id: String in Db.vehicules:
 		var v: Dictionary = Db.vehicules[id]
 		check("%s : plus rapide que la course" % id, float(v.v) > Player.RUN_SPEED + 0.8)
 		check("%s : icone et couleurs" % id, ResourceLoader.exists("res://assets/icons/%s.png" % (id if not v.get("mer", false) else "ancre")) and v["var"].size() == 6)
 		for c in 6:
 			check("%s : vignette %d" % [id, c], ResourceLoader.exists("res://assets/icons/objets/veh_%s_%d.png" % [id, c]))
-		check("%s : modele" % id, Modeles.mesh(String(v.get("fichier", "vehicules")), id) != null and (id in ["roller", "nuage", "bateau"] or Modeles.mesh("vehicules", id + "_roue") != null))
+		check("%s : modele" % id, Modeles.mesh(String(v.get("fichier", "vehicules")), id) != null and (id in ["roller", "nuage", "bateau"] or v.get("air", false) or Modeles.mesh("vehicules", id + "_roue") != null))
 	Jeu.state.songes = 5000
 	check("trop tot au niveau 1", Vehicules.buy("trottinette", 0) != "" and Vehicules.owned().is_empty())
 	check("le nuage ne se vend pas", Vehicules.buy("nuage", 0) != "" and Vehicules.owned().is_empty() and int(Jeu.state.songes) == 5000)
@@ -1800,7 +1809,7 @@ func t_creatif() -> void:
 	check("rien ne s'epuise", Jeu.in_stock("banc") == Jeu.PLENTY)
 	for id: String in Db.recettes:
 		check("recette connue : %s" % id, Jeu.knows(id))
-	check("tous les vetements, tous les vehicules", Vehicules.owned().size() == Db.vehicules.size() - 1 and Navigation.owned() and Jeu.owns(Db.wardrobe_item("combinaison")))
+	check("tous les vetements, tous les vehicules", Vehicules.owned().size() == Db.vehicules.size() - 3 and ["avion", "helico"].all(func(v: String) -> bool: return Vehicules.store().a.has(v)) and Navigation.owned() and Jeu.owns(Db.wardrobe_item("combinaison")))
 	check("pas de quete", Quetes.todo().is_empty() and Avancee.view().is_empty())
 	var copy: Dictionary = JSON.parse_string(JSON.stringify(Jeu.state))
 	Jeu.state = Jeu._migrate(copy)
@@ -1941,7 +1950,7 @@ func t_themes() -> void:
 		check("%s : chaque duo existe" % k, Decorations.PAPIERS[k].all(func(c: Array) -> bool: return int(c[1]) < Decorations.DUOS[k].size()))
 	var toits: Dictionary = Db.read_json("res://data/avant_toits.json")
 	for b: String in Db.points:
-		if b not in ["tente", "cabane", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene"]:
+		if b not in ["tente", "cabane", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene"] and not Batiments.on_water(b):
 			check("le toit de %s est releve" % b, toits.has(b) and toits[b].toit.size() == 72)
 	check("la pluie devient neige a Noel, pas ailleurs", Themes.sky("pluie", "noel") == "neige" and Themes.sky("pluie", "") == "pluie" and Themes.look("ete", "noel") == "hiver" and Themes.look("ete", "") == "ete")
 
@@ -2168,6 +2177,7 @@ func t_commerce() -> void:
 				check("%s : piece unique jamais en vente (%s)" % [shop, s.id], not Db.items.get(s.id, {}).has("exclu"))
 				seen[s.id] = true
 	# personne ne gagne d'argent en achetant pour revendre
+	Jeu.home.graine = 3
 	for shop: String in Commerce.SHOPS:
 		for day in range(AVRIL, AVRIL + 364, 13):
 			on_day(day)
@@ -3162,14 +3172,14 @@ func t_village() -> void:
 	var w := Monde.nouveau(7)
 	for b: String in Village.PLACES:
 		check("%s : deja construit" % b, w.batiments.has(b) and not Batiments.building(w.batiments[b]))
-		check("%s : son enseigne" % b, (Enseigne.word(b) != "") != (b == "grotte"))      # un casque de mineur suffit : ce n'est pas un magasin
+		check("%s : son enseigne" % b, (Enseigne.word(b) != "") != (b in ["grotte", "pension"]))      # un casque de mineur suffit, et la pension ne vend rien
 		if not w.batiments.has(b):
 			continue
 		var o: Dictionary = w.batiments[b]
 		check("%s : rien dessous" % b, Village.in_the_way(w, b, Vector2(o.x, o.z), o.r).is_empty())
 	for id: String in Db.batiments:
-		var bare: bool = Db.batiments[id].get("ville", false) and Db.batiments[id].tenancier == "" and id != "grand_port"      # immeubles, tour, fontaine : personne n'y vend rien
-		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id in ["maison", "grotte"] or bare or Db.batiments[id].get("voisin", false)))
+		var bare: bool = Db.batiments[id].get("ville", false) and Db.batiments[id].tenancier == "" and id not in ["grand_port", "arene", "manoir", "parcours"]      # immeubles, tour, fontaine : personne n'y vend rien
+		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id in ["maison", "grotte", "pension"] or bare or Db.batiments[id].get("voisin", false)))
 	for a: String in w.batiments:
 		for b: String in w.batiments:
 			if a < b:
@@ -3350,6 +3360,7 @@ func t_ouverture_des_iles() -> void:
 
 func t_quetes() -> void:
 	## Il y a toujours une prochaine étape, elle dit ce qu'il manque, et aucune ne bloque la suite.
+	_market_day()
 	check("d'abord, rencontrer Aubin", Quetes.todo() == ["rencontre"] and Quetes.goal().t != "")
 	Jeu.set_flag("rencontre_aubin")
 	check("puis la hache", Quetes.main_one() == "pas:hache" and Quetes.goal().besoins.size() == 2)
@@ -3361,7 +3372,7 @@ func t_quetes() -> void:
 			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
 			seen[s] = true
 			var where: String = Guide.PAS[s][3]
-			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot"] or where.begins_with("ciel:") or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Village.PLACES.has(where))
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot", "enigmes"] or where.begins_with("ciel:") or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Db.batiments.has(where))
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
@@ -4583,7 +4594,7 @@ func t_chapitres() -> void:
 	check("aucune etape oubliee (%d)" % seen.size(), seen.size() == Guide.PAS.size())
 	for s: String in Guide.PAS:
 		var where: String = Guide.PAS[s][3]
-		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot"] or where.begins_with("ciel:") or where.begins_with("ferme:") or Db.batiments.has(where))
+		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot", "enigmes"] or where.begins_with("ciel:") or where.begins_with("ferme:") or Db.batiments.has(where))
 		check("%s : pas encore faite dans une partie neuve" % s, not Guide.ok(s))
 	var gifts := Guide.CHAPITRES.map(func(c: Array) -> String: return c[3][0])
 	for g: String in gifts:
@@ -5076,7 +5087,10 @@ func t_annonces() -> void:
 	Clock.tour = tour + 1
 	check("une demi-heure plus tard, le bateau", Affiche.announce() == "bateau")
 	Clock.tour = tour + 2
-	check("puis plus rien", Affiche.announce() == "" and Jeu.state.courrier.size() == 2)
+	for k: String in ["marche", "enigmes", "defis"]:
+		check("ensuite : %s" % k, Affiche.announce() == k)
+		Clock.tour += 1
+	check("puis plus rien", Affiche.announce() == "" and Jeu.state.courrier.size() == 5)
 	Jeu.state.eclats = Jeu.threshold(17) + 1
 	Groupe.mine().etoiles["essai"] = 2
 	check("qui joue déjà n'est pas prévenu", Affiche.announce() == "metiers" and Jeu.flag("lettre_scene"))

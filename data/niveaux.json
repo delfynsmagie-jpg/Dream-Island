@@ -43,7 +43,14 @@
   "ruches": 11,
   "grotte": 12,
   "motifs": 7,
-  "nuages": 18
+  "nuages": 18,
+  "pension": 1,
+  "marche": 2,
+  "enigmes": 14,
+  "defis": 15,
+  "aeroport": 20,
+  "quai_cargo": 25,
+  "galerie": 1
  },
  "liste": [
   {
@@ -64,6 +71,10 @@
     {
      "i": "trottinette",
      "t": "Trottinette, rollers et skateboard, chez Ventôse"
+    },
+    {
+     "i": "etal",
+     "t": "Le marché, le mercredi, le samedi et le dimanche matin, devant chaque boutique"
     },
     {
      "i": "style",
@@ -242,6 +253,10 @@
      "t": "Ton petit bateau, au bout du ponton : le tour de l'île, la pêche au large et six îlots à découvrir"
     },
     {
+     "i": "recherche",
+     "t": "L'Îlot aux Énigmes : trois épreuves et un gros trésor"
+    },
+    {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
     },
@@ -261,6 +276,10 @@
     {
      "i": "jeu",
      "t": "La récré, au bord de la grande place : cache-cache, bataille des couleurs et fanions"
+    },
+    {
+     "i": "gant",
+     "t": "L'arène, le manoir et le Grand Parcours, trois maisons de défis à Belle-Étoile"
     }
    ]
   },
@@ -323,6 +342,10 @@
   {
    "titre": "Traceur de chemins",
    "gains": [
+    {
+     "i": "avion",
+     "t": "Un aéroport à poser sur l'eau : trois jeux dans les airs, un avion et un hélicoptère"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
@@ -392,6 +415,10 @@
   {
    "titre": "Jardinier d'étoiles",
    "gains": [
+    {
+     "i": "cargo",
+     "t": "Le quai des marchandises : un gros bateau, chaque matin de 8 h à 10 h, à moitié prix"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"

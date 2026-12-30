@@ -18928,7 +18928,7 @@
      0,
      0.05,
      0,
-     0.055
+     0.165
     ]
    ]
   },
@@ -19074,6 +19074,998 @@
    "exclu": true,
    "rond": true,
    "rayon": 0.27
+  },
+  "canape_coquille": {
+   "nom": "Canapé coquillage",
+   "genre": "m",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    2.02,
+    1.11
+   ],
+   "h": 1.04,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "On s'y assoit comme une perle. On en ressort un peu plus précieux.",
+   "var": [
+    [
+     "#F7B7C6",
+     "#FFE3DC",
+     "#8FD0E8"
+    ],
+    [
+     "#8FD0E8",
+     "#E3F5FB",
+     "#F7B7C6"
+    ],
+    [
+     "#C9B2F2",
+     "#F0E6FC",
+     "#FFD98A"
+    ],
+    [
+     "#FFF1E0",
+     "#F7D9B4",
+     "#F0805E"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "assise": [
+    [
+     -0.36,
+     0.05,
+     0,
+     0.068
+    ],
+    [
+     0.36,
+     0.05,
+     0,
+     0.068
+    ]
+   ]
+  },
+  "table_rosace": {
+   "nom": "Table en rosace",
+   "genre": "f",
+   "cat": "table",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    1.1,
+    1.1
+   ],
+   "h": 0.52,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Douze pétales de bois, posés à la main. Interdiction d'y couper le pain.",
+   "var": [
+    [
+     "#C73E6B",
+     "#F6C9A0",
+     "#5B4A9A"
+    ],
+    [
+     "#3E8E7E",
+     "#F6E3A0",
+     "#C8703C"
+    ],
+    [
+     "#5B7BE0",
+     "#F7E9D0",
+     "#E9B44C"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "surface": 0.51
+  },
+  "chaise_papillon": {
+   "nom": "Chaise papillon",
+   "genre": "f",
+   "cat": "assise",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.64,
+    0.49
+   ],
+   "h": 1.13,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Deux ailes dans le dos. Tiens-toi droit, elle te regarde.",
+   "var": [
+    [
+     "#F7A24B",
+     "#FFD98A",
+     "#5B4A9A"
+    ],
+    [
+     "#6FB4EE",
+     "#BFE3F7",
+     "#FFFFFF"
+    ],
+    [
+     "#F58FD0",
+     "#FAD0EC",
+     "#C73E6B"
+    ],
+    [
+     "#7CC069",
+     "#CFEBB0",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "assise": [
+    [
+     0,
+     0.05,
+     0,
+     0.198
+    ]
+   ]
+  },
+  "etagere_lune": {
+   "nom": "Étagère croissant de lune",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    1.24,
+    0.33
+   ],
+   "h": 1.37,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Trois planches dans un quartier de lune. Le reste de la lune est ailleurs.",
+   "var": [
+    [
+     "#FFE9B0",
+     "#C08A5E",
+     "#8F7EE6"
+    ],
+    [
+     "#CFC6F2",
+     "#8A6FD0",
+     "#FFD45E"
+    ],
+    [
+     "#BFE3F7",
+     "#5B7BE0",
+     "#F58FA8"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true
+  },
+  "jardiniere_cygne": {
+   "nom": "Jardinière cygne",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    1.87,
+    0.92
+   ],
+   "h": 1.1,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Il ne vole pas, il ne nage pas : il jardine.",
+   "var": [
+    [
+     "#F58FA8",
+     "#FFF4EC",
+     "#C9A2F5"
+    ],
+    [
+     "#FFD45E",
+     "#FF9F7A",
+     "#FFF4EC"
+    ],
+    [
+     "#8FB6F5",
+     "#C9B2F2",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "boite": [
+    0.72,
+    0.42
+   ]
+  },
+  "lampe_meduse": {
+   "nom": "Lampe méduse",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.68,
+    0.48
+   ],
+   "h": 1.48,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Elle ne pique pas. Elle éclaire, et elle danse un peu quand on ne regarde pas.",
+   "var": [
+    [
+     "#F7A8E0",
+     "#9FE0FF",
+     "#C9B2F2"
+    ],
+    [
+     "#7FD8F0",
+     "#F7C6E8",
+     "#9FF0D0"
+    ],
+    [
+     "#B9A2FF",
+     "#FFD0F0",
+     "#7FD8F0"
+    ],
+    [
+     "#9FF0C0",
+     "#E8FFD0",
+     "#7FD8F0"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 0.3,
+   "lum": [
+    0.1,
+    1.05,
+    0,
+    1.5,
+    4.6,
+    "#d8c8ff"
+   ],
+   "neon": 0.7,
+   "magie": [
+    [
+     "bulles",
+     0.1,
+     0.55,
+     0,
+     0.55,
+     "#bfeaff",
+     "#f7c6ff",
+     10
+    ]
+   ]
+  },
+  "vitrail_colibri": {
+   "nom": "Vitrail au colibri",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.94,
+    0.11
+   ],
+   "h": 0.94,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Le soleil y passe toute la journée. La nuit, il en reste.",
+   "var": [
+    [
+     "#FFC97A",
+     "#F7A24B",
+     "#F0567A"
+    ],
+    [
+     "#9FD8F5",
+     "#5FA8E8",
+     "#F58FD0"
+    ],
+    [
+     "#D9C2F7",
+     "#A88BE8",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "lum": [
+    0,
+    0.47,
+    0.25,
+    0.7,
+    3.0,
+    "#ffd9a0"
+   ],
+   "neon": 0.75
+  },
+  "plante_cristal": {
+   "nom": "Plante de cristal",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.76,
+    0.78
+   ],
+   "h": 0.98,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Elle ne boit que la lumière. Ses feuilles tintent quand on passe.",
+   "var": [
+    [
+     "#7FE0F0",
+     "#5B4A9A",
+     "#C9F5FF"
+    ],
+    [
+     "#F7A8E0",
+     "#3E6F8E",
+     "#FFE0F5"
+    ],
+    [
+     "#9FF0B0",
+     "#8A5A9A",
+     "#F0FFD0"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 0.24,
+   "lum": [
+    0,
+    0.55,
+    0,
+    0.8,
+    2.8,
+    "#c8f5ff"
+   ],
+   "neon": 0.6,
+   "magie": [
+    [
+     "etincelles",
+     0,
+     0.55,
+     0,
+     0.42,
+     "#ffffff",
+     "#bff5ff",
+     9
+    ]
+   ]
+  },
+  "lit_carrosse": {
+   "nom": "Lit carrosse",
+   "genre": "m",
+   "cat": "lit",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    1.54,
+    2.11
+   ],
+   "h": 1.81,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "À minuit, il redevient un lit. C'est déjà un lit. Tout va bien.",
+   "var": [
+    [
+     "#F0954B",
+     "#FFC27A",
+     "#FFF4EC"
+    ],
+    [
+     "#F58FB4",
+     "#FFD0DE",
+     "#FFF4EC"
+    ],
+    [
+     "#6F86F0",
+     "#B9C6FA",
+     "#FFF4EC"
+    ],
+    [
+     "#8A6FD0",
+     "#D0C2F5",
+     "#FFF4EC"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "action": "lit",
+   "lit": 0.57,
+   "lum": [
+    0,
+    1.05,
+    0.05,
+    0.8,
+    3.0,
+    "#ffe0a0"
+   ]
+  },
+  "bocal_galaxie": {
+   "nom": "Bocal à galaxie",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.5,
+    0.5
+   ],
+   "h": 0.83,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Une vraie galaxie, format salon. À remuer une fois par an, pas plus.",
+   "var": [
+    [
+     "#B9A2FF",
+     "#FFFFFF",
+     "#FFE08A"
+    ],
+    [
+     "#7FD8F0",
+     "#FFFFFF",
+     "#F7A8E0"
+    ],
+    [
+     "#F7A8C4",
+     "#FFFFFF",
+     "#9FE0FF"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 0.26,
+   "petit": true,
+   "lum": [
+    0,
+    0.45,
+    0,
+    1.1,
+    3.4,
+    "#c0b0ff"
+   ],
+   "neon": 1.0,
+   "tourne": [
+    "coeur_galaxie",
+    0,
+    0.445,
+    0,
+    "y",
+    0.7
+   ],
+   "magie": [
+    [
+     "orbite",
+     0,
+     0.45,
+     0,
+     0.215,
+     "#ffffff",
+     "#ffd8ff",
+     12
+    ],
+    [
+     "bocal",
+     0,
+     0.45,
+     0,
+     0.285,
+     "#8f7ee6",
+     "#4fc3e8",
+     1
+    ]
+   ]
+  },
+  "cheminee_dragon": {
+   "nom": "Cheminée au dragon",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    1.46,
+    1.02
+   ],
+   "h": 1.53,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Un dragon endormi garde le feu. C'est lui qui l'allume, quand il éternue.",
+   "var": [
+    [
+     "#4E9A7E",
+     "#BFE0A0",
+     "#E9B44C"
+    ],
+    [
+     "#C0485E",
+     "#F7B78A",
+     "#FFE08A"
+    ],
+    [
+     "#5B7BE0",
+     "#BFD6FA",
+     "#E9B44C"
+    ],
+    [
+     "#7A55B8",
+     "#DCC2F7",
+     "#FFE08A"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "lum": [
+    0,
+    0.42,
+    0.35,
+    1.9,
+    5.4,
+    "#ffb060"
+   ],
+   "jour": 0.8,
+   "flamme": [
+    0,
+    0.12,
+    0.05,
+    0.62
+   ],
+   "son": "feu",
+   "magie": [
+    [
+     "braises",
+     0,
+     0.3,
+     0.12,
+     0.42,
+     "#ffc24a",
+     "#ff6a3a",
+     12
+    ]
+   ]
+  },
+  "arbre_lanternes": {
+   "nom": "Arbre aux lanternes",
+   "genre": "m",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    2.71,
+    2.61
+   ],
+   "h": 2.48,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Ses fruits s'allument le soir. On ne les mange pas, on les remercie.",
+   "var": [
+    [
+     "#7CC069",
+     "#A8D67E",
+     "#FFFFFF"
+    ],
+    [
+     "#F7A8C4",
+     "#FFD0DE",
+     "#FFFFFF"
+    ],
+    [
+     "#F0954B",
+     "#FFC27A",
+     "#FFFFFF"
+    ],
+    [
+     "#6FA8D8",
+     "#B4DCF2",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 0.34,
+   "lum": [
+    0,
+    1.35,
+    0,
+    2.2,
+    7.0,
+    "#ffd08a"
+   ],
+   "neon": 0.9,
+   "magie": [
+    [
+     "lucioles",
+     0,
+     1.25,
+     0,
+     1.25,
+     "#ffe9a0",
+     "#c8ffb0",
+     16
+    ]
+   ]
+  },
+  "automate_lune": {
+   "nom": "Automate de la lune",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.68,
+    0.62
+   ],
+   "h": 0.83,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "La lune, le soleil et trois planètes tournent sans jamais se cogner. On le remonte une fois par siècle.",
+   "var": [
+    [
+     "#2F3A7E",
+     "#FFFFFF",
+     "#FFE08A"
+    ],
+    [
+     "#7E2F4E",
+     "#FFFFFF",
+     "#FFE08A"
+    ],
+    [
+     "#2F6A5E",
+     "#FFFFFF",
+     "#FFE08A"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 0.34,
+   "tourne": [
+    "ronde_lune",
+    0,
+    0.83,
+    0,
+    "y",
+    0.55
+   ],
+   "magie": [
+    [
+     "etincelles",
+     0,
+     0.9,
+     0,
+     0.4,
+     "#fff0c0",
+     "#ffd45e",
+     7
+    ]
+   ]
+  },
+  "fontaine_etoiles": {
+   "nom": "Fontaine des étoiles",
+   "genre": "f",
+   "cat": "nature",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    2.08,
+    2.08
+   ],
+   "h": 1.8,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Il n'y coule pas de l'eau, mais de la lumière. La nuit, on la voit depuis la plage.",
+   "var": [
+    [
+     "#7FD8FF",
+     "#D8F5FF",
+     "#F7A8E0"
+    ],
+    [
+     "#C9A2FF",
+     "#F0E0FF",
+     "#FFD45E"
+    ],
+    [
+     "#FFD87A",
+     "#FFF4C8",
+     "#F58FA8"
+    ],
+    [
+     "#8FF0C0",
+     "#E0FFE8",
+     "#9FD8FF"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 1.06,
+   "action": "boire",
+   "son": "riviere",
+   "lum": [
+    0,
+    1.25,
+    0,
+    3.0,
+    9.0,
+    "#cfeaff"
+   ],
+   "neon": 1.0,
+   "magie": [
+    [
+     "gerbe",
+     0,
+     1.02,
+     0,
+     0.95,
+     "#ffffff",
+     "#ffe08a",
+     26
+    ],
+    [
+     "etincelles",
+     0,
+     0.55,
+     0,
+     1.05,
+     "#ffffff",
+     "#bfeaff",
+     18
+    ],
+    [
+     "halo",
+     0,
+     1.54,
+     0,
+     0.85,
+     "#fff0b0",
+     "#ffd45e",
+     1
+    ]
+   ]
+  },
+  "piano_aurore": {
+   "nom": "Piano de l'aurore",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    1.61,
+    2.47
+   ],
+   "h": 1.83,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Un piano de cristal : chaque touche a sa couleur, chaque couleur a sa note. Quand il joue, elles s'envolent.",
+   "var": [
+    [
+     "#BFE6FF",
+     "#F7D0F5",
+     "#C73E6B"
+    ],
+    [
+     "#FFD8E6",
+     "#FFF0C0",
+     "#5B4A9A"
+    ],
+    [
+     "#D0C6FF",
+     "#C0F5E8",
+     "#F0805E"
+    ],
+    [
+     "#3A3C86",
+     "#8A6FD0",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "action": "musique",
+   "lum": [
+    0,
+    1.15,
+    0,
+    1.6,
+    5.0,
+    "#e8d8ff"
+   ],
+   "neon": 0.85,
+   "magie": [
+    [
+     "notes",
+     0.0,
+     1.05,
+     0.1,
+     0.8,
+     "#ffd45e",
+     "#8fd8ff",
+     9
+    ],
+    [
+     "aurore",
+     0,
+     0.95,
+     -0.2,
+     0.95,
+     "#7fe8c8",
+     "#c08cff",
+     1
+    ]
+   ]
+  },
+  "boule_ile": {
+   "nom": "Boule à neige « Mon île »",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.49,
+    0.49
+   ],
+   "h": 0.35,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Toute ton île, sous la neige. Si tu regardes bien, tu te fais coucou.",
+   "var": [
+    [
+     "#5B4A9A",
+     "#FFFFFF",
+     "#FFE08A"
+    ],
+    [
+     "#C73E6B",
+     "#FFFFFF",
+     "#FFE08A"
+    ],
+    [
+     "#2F7F7A",
+     "#FFFFFF",
+     "#FFE08A"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 0.25,
+   "petit": true,
+   "neon": 0.8,
+   "magie": [
+    [
+     "neige",
+     0,
+     0.34,
+     0,
+     0.17,
+     "#ffffff",
+     "#e8f5ff",
+     16
+    ],
+    [
+     "bocal",
+     0,
+     0.32,
+     0,
+     0.205,
+     "#dff2ff",
+     "#ffffff",
+     1
+    ]
+   ]
+  },
+  "oeuf_dragon": {
+   "nom": "Œuf de dragon",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "galerie",
+   "taille": [
+    0.55,
+    0.56
+   ],
+   "h": 0.53,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Il est tiède. Personne ne sait ce qu'il attend. Toi peut-être ?",
+   "var": [
+    [
+     "#7A2F4E",
+     "#C0485E",
+     "#FF9F4A"
+    ],
+    [
+     "#2F4E7A",
+     "#4F7FC0",
+     "#7FE8FF"
+    ],
+    [
+     "#3A6A3E",
+     "#6CB06A",
+     "#E8FF8A"
+    ],
+    [
+     "#4E2F7A",
+     "#8A5FC8",
+     "#FF9FF0"
+    ]
+   ],
+   "exclu": true,
+   "galerie": true,
+   "rond": true,
+   "rayon": 0.24,
+   "petit": true,
+   "lum": [
+    0,
+    0.35,
+    0,
+    0.6,
+    2.2,
+    "#ffc08a"
+   ],
+   "neon": 0.9,
+   "magie": [
+    [
+     "braises",
+     0,
+     0.2,
+     0,
+     0.3,
+     "#ffd08a",
+     "#ff8a5a",
+     7
+    ]
+   ]
   }
  },
  "rythme": 2

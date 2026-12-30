@@ -5,7 +5,7 @@ extends RefCounted
 ## Une quête se nomme « genre:nom » : pierre, pas:hache, bat:musee, travaux:boutique, maison:3, mission:grisou_1, parler:grisou, niveau.
 
 
-const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "grotte", "bibliotheque", "gare", "kiosque", "grand_port"]
+const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "grotte", "bibliotheque", "gare", "kiosque", "grand_port", "galerie", "pension", "aeroport", "quai_cargo"]
 
 
 static func todo() -> Array:
@@ -145,7 +145,7 @@ static func info(id: String) -> Dictionary:
 			q.teinte = Style.tint_of(q.tex)
 			q.besoins = step_needs(k)
 			if Guide.asleep(k) and not q.fait:
-				q.sous += "  ·  à partir de %d h" % int(Guide.hours_of(k)[0])
+				q.sous += "  ·  %sà partir de %d h" % [Marchands.when() if k in ["etal", "achat_marche"] else "", int(Guide.hours_of(k)[0])]
 		"chapitre":
 			var c: Array = Guide.CHAPITRES[int(k)]
 			var n := Guide.chapter_done(int(k))
@@ -429,8 +429,10 @@ static func place(id: String, main: Main) -> Vector2:
 				return Nuages.spot_of(where.trim_prefix("ciel:"), main)
 			if Nuages.here():
 				return Vector2.INF           # le reste se passe en bas, sur l'île
-			if where in ["ponton", "phare", "ilot"]:
+			if where in ["ponton", "phare", "ilot", "enigmes"]:
 				return main.sea.spot_of(where)
+			if where in ["aeroport", "quai_cargo"] and not Jeu.home.batiments.values().any(func(o: Dictionary) -> bool: return o.b == where):
+				return main.batiments.threshold("mairie")
 			if where == "arbre_lumiere":
 				var t := Nuages.tree_of_light()
 				return Vector2(Jeu.home.poses[t].x, Jeu.home.poses[t].z) if t != "" else Vector2.INF
@@ -448,6 +450,8 @@ static func _in_town(step: String, main: Main) -> Vector2:
 			return Recre.KIOSQUE
 		"concert", "deux_etoiles", "trois_instruments":
 			return Groupe.FRONT
+		"parcours", "arene", "manoir":
+			return main.batiments.threshold(step)
 		"service":
 			return main.batiments.threshold("casserole")
 		"bouquets":

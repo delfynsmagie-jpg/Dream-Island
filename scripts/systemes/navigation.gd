@@ -1157,6 +1157,10 @@ func spot_of(what: String) -> Vector2:
 		"phare":
 			var d: Array = Large.plan().ilots.phare.porte
 			return Large.center("phare") + Vector2(d[0], d[1])
+		"enigmes":
+			var d: Array = Large.plan().ilots.enigmes.porte
+			if aboard() or islet() == "enigmes":
+				return Large.center("enigmes") + Vector2(d[0], d[1])
 		"ilot":
 			var best := Vector2.INF
 			for id: String in Large.plan().ilots:

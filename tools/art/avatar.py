@@ -632,6 +632,8 @@ def tops():
                  "Hips": ((0, 0.24, 0), (0, 0.40, 0), 0.115)}
     bowb = [ellipsoid((0.030, 0.019, 0.012), (0.027 * s, 0.430, -0.092), 10, 6, "cloth", TRIM) for s in (1, -1)] + [ellipsoid((0.011, 0.012, 0.011), (0, 0.430, -0.096), 8, 6, "cloth", TRIM)]
     G["robe"] = [garment(robe, 2200, segs=seg_dress, power=3.0), ring(0.432, 0.0905, 0.079, 0.0095, TRIM)] + [skin(b, RIG, SEG_TORSO, 4) for b in bowb]
+    from galerie_habits import hauts
+    G.update(hauts((sleeve, neck_hole, seg_dress, garment, ring, cuff, button)))      # la Galerie des Merveilles
     return G
 
 
@@ -747,6 +749,8 @@ def shoes():
         a = np.linspace(-1, 1, 9)
         return [sweep(np.stack([0.063 * s + np.sin(a * 1.5) * 0.041, 0.058 + np.cos(a * 1.5) * 0.020, np.full(9, 0.012)], 1), 0.0055, 5, "cloth", TRIM)]
     G["ballerines"] = pair(ballerine, sole, 480, sole=TRIM, extra=strap)
+    from galerie_habits import bottines
+    G["etoile"] = bottines(pair, botte, sole)
     return G
 
 
@@ -945,6 +949,7 @@ def main(tete_seule=False):
     build_animations(g, RIG, base, scale=1.0)
     g.save(os.path.join(OUT, "avatar_body.glb"))
     cover["bottom_jupe"][1] = cover["top_robe"][1] = 0.55                         # une jupe cache le haut des jambes sans les suivre
+    cover["top_royal"][1] = cover["top_petales"][1] = 0.55
     json.dump(cover, open(os.path.join(OUT, "..", "..", "data", "couvertures.json"), "w"), indent=1)
 
     head(GLB(), stats)

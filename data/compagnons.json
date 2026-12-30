@@ -377,6 +377,578 @@
      5
     ]
    ]
+  },
+  "herisson": {
+   "nom": "Hérisson",
+   "genre": "m",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "couine",
+   "ton": 1.15,
+   "desc": "Il roule en boule quand il est content. Il est souvent content.",
+   "robe": [
+    1,
+    1,
+    10
+   ],
+   "aime": [
+    "biscuit_os",
+    "pomme",
+    "poire",
+    "champignon"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "branche",
+     5,
+     0
+    ],
+    [
+     "caillou",
+     5,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     4,
+     0
+    ],
+    [
+     "argile",
+     4,
+     1
+    ],
+    [
+     "minerai",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     4
+    ],
+    [
+     "poussiere_etoile",
+     1,
+     5
+    ]
+   ]
+  },
+  "renardeau": {
+   "nom": "Renardeau",
+   "genre": "m",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "jappe",
+   "ton": 1.25,
+   "desc": "Il a toujours l'air d'avoir une idée. En général, c'est une bêtise.",
+   "robe": [
+    14,
+    0,
+    4
+   ],
+   "aime": [
+    "biscuit_os",
+    "brochette",
+    "poisson_grille",
+    "fraise"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "branche",
+     5,
+     0
+    ],
+    [
+     "caillou",
+     5,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     4,
+     0
+    ],
+    [
+     "argile",
+     4,
+     1
+    ],
+    [
+     "minerai",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     4
+    ],
+    [
+     "poussiere_etoile",
+     1,
+     5
+    ]
+   ]
+  },
+  "panda_roux": {
+   "nom": "Panda roux",
+   "genre": "m",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "ronron",
+   "ton": 1.3,
+   "desc": "Il marche comme s'il portait des pantoufles. Il aimerait bien, d'ailleurs.",
+   "robe": [
+    15,
+    8,
+    7
+   ],
+   "aime": [
+    "biscuit_os",
+    "pomme",
+    "the_fleurs",
+    "salade_composee"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "branche",
+     5,
+     0
+    ],
+    [
+     "caillou",
+     5,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     4,
+     0
+    ],
+    [
+     "argile",
+     4,
+     1
+    ],
+    [
+     "minerai",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     4
+    ],
+    [
+     "poussiere_etoile",
+     1,
+     5
+    ]
+   ]
+  },
+  "axolotl": {
+   "nom": "Axolotl",
+   "genre": "m",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "bulle",
+   "ton": 1.0,
+   "desc": "Il nage dans l'air, et il sourit même en dormant. On n'a jamais su pourquoi.",
+   "robe": [
+    16,
+    3,
+    11
+   ],
+   "aime": [
+    "biscuit_os",
+    "poisson_grille",
+    "soupe_algues",
+    "madeleines"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "branche",
+     5,
+     0
+    ],
+    [
+     "caillou",
+     5,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     4,
+     0
+    ],
+    [
+     "argile",
+     4,
+     1
+    ],
+    [
+     "minerai",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     4
+    ],
+    [
+     "poussiere_etoile",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "bulles",
+     0,
+     0.16,
+     0,
+     0.2,
+     "#d8f5ff",
+     "#ffe0f0",
+     5
+    ]
+   ]
+  },
+  "licorne": {
+   "nom": "Petite licorne",
+   "genre": "f",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "cristal",
+   "ton": 1.2,
+   "desc": "Sa corne éclaire quand elle réfléchit. Elle réfléchit surtout au goûter.",
+   "robe": [
+    17,
+    9,
+    6
+   ],
+   "aime": [
+    "biscuit_os",
+    "sorbet_arc",
+    "tarte_fraise",
+    "carotte"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "branche",
+     5,
+     0
+    ],
+    [
+     "caillou",
+     5,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     4,
+     0
+    ],
+    [
+     "argile",
+     4,
+     1
+    ],
+    [
+     "minerai",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     4
+    ],
+    [
+     "poussiere_etoile",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "etincelles",
+     0,
+     0.46,
+     0.04,
+     0.27,
+     "#fff0c0",
+     "#ffc8f0",
+     8
+    ]
+   ]
+  },
+  "meduse": {
+   "nom": "Méduse de lune",
+   "genre": "f",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "goutte",
+   "ton": 0.9,
+   "desc": "Elle flotte sans bruit, et elle éclaire la chambre. Elle ne pique que les bonbons.",
+   "robe": [
+    18,
+    10,
+    12
+   ],
+   "aime": [
+    "biscuit_os",
+    "soupe_algues",
+    "sirop_lune",
+    "glace"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "poussiere_etoile",
+     5,
+     0
+    ],
+    [
+     "cristal",
+     4,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     3,
+     0
+    ],
+    [
+     "minerai",
+     3,
+     1
+    ],
+    [
+     "perle_reve",
+     1,
+     4
+    ],
+    [
+     "or",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "bulles",
+     0,
+     0.1,
+     0,
+     0.24,
+     "#d8f5ff",
+     "#ffd8f5",
+     6
+    ]
+   ],
+   "atours": "c_meduse"
+  },
+  "faon_etoile": {
+   "nom": "Faon étoilé",
+   "genre": "m",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "cristal",
+   "ton": 0.85,
+   "desc": "Il est né une nuit où toutes les étoiles tombaient. Il en a gardé quelques-unes.",
+   "robe": [
+    19,
+    11,
+    13
+   ],
+   "aime": [
+    "biscuit_os",
+    "gateau_etoile",
+    "pomme",
+    "sorbet_arc"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "poussiere_etoile",
+     5,
+     0
+    ],
+    [
+     "cristal",
+     4,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     3,
+     0
+    ],
+    [
+     "minerai",
+     3,
+     1
+    ],
+    [
+     "perle_reve",
+     1,
+     4
+    ],
+    [
+     "or",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "etincelles",
+     0,
+     0.46,
+     0.02,
+     0.36,
+     "#fff3b8",
+     "#8fe8ff",
+     10
+    ],
+    [
+     "orbite",
+     0,
+     0.62,
+     0.12,
+     0.17,
+     "#ffffff",
+     "#8fe8ff",
+     5
+    ]
+   ],
+   "atours": "c_faon"
+  },
+  "phenix": {
+   "nom": "Phénix",
+   "genre": "m",
+   "cle": "galerie",
+   "cadeau": true,
+   "galerie": true,
+   "cri": "piou",
+   "ton": 0.7,
+   "desc": "Il a mille ans, et il a peur des souris. Ne le dis à personne.",
+   "robe": [
+    20,
+    12,
+    14
+   ],
+   "aime": [
+    "biscuit_os",
+    "brochette",
+    "gateau_etoile",
+    "tarte_fraise"
+   ],
+   "mange": [
+    "plat",
+    "poisson",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "poussiere_etoile",
+     5,
+     0
+    ],
+    [
+     "cristal",
+     4,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     3,
+     0
+    ],
+    [
+     "minerai",
+     3,
+     1
+    ],
+    [
+     "perle_reve",
+     1,
+     4
+    ],
+    [
+     "or",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "braises",
+     0,
+     0.24,
+     -0.16,
+     0.2,
+     "#ffc24a",
+     "#ff6a3a",
+     11
+    ],
+    [
+     "spirale",
+     0,
+     0.16,
+     0,
+     0.26,
+     "#ffe9a0",
+     "#ff9a4a",
+     9
+    ]
+   ],
+   "atours": "c_phenix"
   }
  },
  "pelages": [
@@ -435,6 +1007,34 @@
   [
    "Mousse",
    "#8DAF6A"
+  ],
+  [
+   "Renard",
+   "#F0803E"
+  ],
+  [
+   "Cuivre",
+   "#C8603A"
+  ],
+  [
+   "Dragée",
+   "#F9B4C8"
+  ],
+  [
+   "Perle",
+   "#FFFFFF"
+  ],
+  [
+   "Améthyste",
+   "#B9A2FF"
+  ],
+  [
+   "Nuit étoilée",
+   "#4E4A9A"
+  ],
+  [
+   "Braise",
+   "#E8432F"
   ]
  ],
  "ventres": [
@@ -469,6 +1069,26 @@
   [
    "Nuit",
    "#5B5470"
+  ],
+  [
+   "Réglisse",
+   "#4A2E32"
+  ],
+  [
+   "Lilas pâle",
+   "#E8D8F5"
+  ],
+  [
+   "Guimauve",
+   "#FFC8F0"
+  ],
+  [
+   "Crépuscule",
+   "#C9D6FF"
+  ],
+  [
+   "Flamme",
+   "#FF9A3A"
   ]
  ],
  "colliers": [
@@ -511,6 +1131,26 @@
   [
    "Nuit",
    "#3E3A52"
+  ],
+  [
+   "Noisette",
+   "#C79A6B"
+  ],
+  [
+   "Framboise",
+   "#E0567E"
+  ],
+  [
+   "Lagon",
+   "#7FE0F5"
+  ],
+  [
+   "Glacier",
+   "#8FE8FF"
+  ],
+  [
+   "Or",
+   "#FFE08A"
   ]
  ],
  "noms": [

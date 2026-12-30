@@ -8,6 +8,7 @@ const NEAR := 13.0                   ## au-delà, on ne lit pas ce qu'ils disent
 const ANNONCES := {
 	"recre": ["Un cache-cache ? C'est au kiosque, sur la place !", "Je connais une cachette incroyable. Viens au kiosque !", "Les Soleils contre les Lunes ! On joue au kiosque.", "Il manque quelqu'un pour les fanions. Tu viens ?"],
 	"scene": ["La Scène des Étoiles cherche un batteur !", "Tu joues de la guitare ? Monte sur scène, devant la tour !"],
+	"defis": ["À l'arène, les gants sont en mousse. Les cris sont vrais.", "Un baron habite le manoir. Il déteste la lumière !", "Tu as déjà fini le Grand Parcours ? Moi, je suis tombé."],
 	"metiers": ["Cumin cherche quelqu'un pour servir, au restaurant.", "Églantine a trop de bouquets à faire. Va la voir !", "Le vélo du courrier attend un facteur, près du quai."],
 }
 const POIDS := {"joueur": 3.0, "souvenir": 2.2, "temps": 1.8, "inviter": 2.6, "bonjour": 1.4, "autre": 1.6, "blague": 1.0, "dispute": 0.4, "manie": 1.5}

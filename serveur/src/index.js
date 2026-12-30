@@ -22,6 +22,9 @@
 //   il efface   {"t":"oublie"}     le code vient de changer, ou la partie est supprimée
 
 import { DurableObject } from "cloudflare:workers";
+import { galerie, ouverte } from "./galerie.js";
+
+export { Caisse } from "./galerie.js";
 
 const VILLES = 60; //              villes ouvertes en même temps, au plus
 const OCTETS = 48 * 1024; //       le plus gros message accepté
@@ -39,8 +42,10 @@ export default {
 		const d_ou = request.headers.get("Origin");
 		const site = d_ou !== null && (env.SITES ?? "").split(",").includes(d_ou);
 		if (url.pathname === "/") {
-			return Response.json({ jeu: "Island Crossing", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true });
+			return Response.json({ jeu: "Island Crossing", ville: "Belle-Étoile", ouvert: env.OUVERT !== "non", iles: true, galerie: ouverte(env) });
 		}
+		// la Galerie des Merveilles : voir galerie.js
+		if (url.pathname === "/galerie" || url.pathname.startsWith("/galerie/")) return galerie(request, env, url);
 		if (url.pathname !== "/ville" && url.pathname !== "/ile") return new Response("Rien par ici.", { status: 404 });
 		// une page web dit toujours d'où elle vient, l'appli jamais : aucun autre site que celui du jeu n'entre ici
 		if (d_ou !== null && !site) return new Response("On vient ici depuis le jeu.", { status: 403 });

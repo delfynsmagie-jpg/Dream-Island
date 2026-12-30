@@ -24,6 +24,9 @@ const PAS := {
 	"ombres": ["Faire éclater 60 ombres", "Dans la grande cage, garde le doigt sur l'étoile : la baguette vise toute seule. Toi, tu bouges. Tu n'as pas fini ? La lumière revient chaque nuit.", "etoile", ""],
 	"echange": ["Échanger tes points", "Après les trois minutes, va voir la machine ou le Capitaine Zouf : chaque point devient une piécette, et tu rentres chez toi.", "echange", ""],
 
+	"etal": ["Aller au marché", "Le mercredi, le samedi et le dimanche, de 8 h à midi, tous les marchands de l'île sortent leur étal devant leur boutique. Approche-toi de l'un d'eux.", "etal", "boutique"],
+	"achat_marche": ["Faire tes courses au marché", "Achète trois choses aux étals. Les marchands y vendent la même chose que dedans, mais on se croise, et on bavarde.", "panier", "boutique"],
+
 	"voir_garage": ["Rencontrer Ventôse", "La tortue la plus rapide de l'île vend tout ce qui roule.", "ventose", "garage"],
 	"vehicule": ["Acheter un véhicule", "Trottinette, vélo, rollers ou skateboard : entre dans le magasin et touche celui qui te plaît.", "velo", "garage"],
 	"rouler": ["Rouler 200 mètres", "Dehors, touche le bouton du véhicule pour monter dessus, puis en avant !", "trottinette", ""],
@@ -122,12 +125,19 @@ const PAS := {
 	"trois_voisins": ["Accueillir trois villageois", "Un nouveau visiteur arrive chaque mercredi et chaque samedi. Chacun a besoin de sa maison. Ceux de Belle-Étoile peuvent venir aussi, si tu les invites.", "tete", "visiteur"],
 	"voyage": ["Partir en voyage", "À partir du niveau 10, la barque du port t'emmène sur trois îles pleines de ressources. Un aller-retour est offert toutes les demi-heures. Entre deux, c'est une perle de rêve, et le port en vend.", "gare", "port"],
 
+	"pepite": ["Trouver une pépite d'or", "Les rochers en cachent, mais c'est rare. Frappe-les tous : ils se regarnissent toutes les demi-heures.", "or", ""],
+	"outil_or": ["Fabriquer un outil doré", "À l'établi, avec des pépites. Un outil ordinaire finit par casser. Un outil doré, jamais.", "hache_or", "etabli"],
+
 	"bateau": ["Avoir ton propre bateau", "Au bout du ponton, un petit bateau attend un vrai marin. Touche-le, ou demande « Le petit bateau » à Nérée. Il faut du bois, de la fibre, du minerai et des piécettes.", "ancre", "ponton"],
 	"en_mer": ["Naviguer 200 mètres", "Au bout du ponton, touche ton bateau, puis « Prendre la mer ». Il se dirige comme quand tu marches. Pour descendre, approche-toi d'un rivage et touche « Débarquer ».", "vent", "ponton"],
 	"deux_ilots": ["Découvrir deux îlots", "Six îlots se cachent autour de l'île. Sur la carte, une loupe montre chacun d'eux. Va jusque-là en bateau, et débarque.", "ile", "ilot"],
 	"peche_large": ["Pêcher un poisson du large", "Loin du bord, arrête ton bateau et touche « Pêcher ». D'autres poissons vivent là-bas, qui ne viennent jamais près de la plage.", "canne", "ponton"],
 	"tour_ile": ["Faire le tour de l'île", "Huit bouées à cloche flottent autour de l'île. Passe tout près de chacune, dans l'ordre que tu veux : elles jouent une petite gamme.", "chrono", "ponton"],
 	"vieux_phare": ["Rallumer le vieux phare", "Il est sur un îlot, au sud-est. Pour refaire sa lampe, il faut six verres polis : la mer en laisse sur sa grève, et dans les bouteilles qui flottent.", "ampoule", "phare"],
+
+	"ilot_enigmes": ["Trouver l'Îlot aux Énigmes", "Au sud de l'île, une fumée monte en forme de point d'interrogation. Vas-y en bateau, et entre dans la petite maison.", "ile", "enigmes"],
+	"premiere_lampe": ["Réussir une épreuve", "Maître Rébus en a trois : une régate, une question, et un symbole caché dans une image. Chaque réussite allume une lampe sur son coffre.", "ampoule", "enigmes"],
+	"coffre_rebus": ["Ouvrir le grand coffre", "Quand les trois lampes brillent, touche le coffre. Le premier trésor est énorme. Ensuite, trois nouvelles épreuves arrivent chaque lundi.", "coffre", "enigmes"],
 
 	"paquebot": ["Prendre le paquebot", "Il est amarré au Grand Port, au bout de la plage, à l'ouest. À partir du niveau 15, il t'emmène à Belle-Étoile, la grande ville, autant de fois que tu veux.", "paquebot", "grand_port"],
 	"citadins": ["Faire connaissance avec trois citadins", "À Belle-Étoile, tout le monde a quelque chose à raconter. Approche-toi et parle-leur.", "parler", "grand_port"],
@@ -138,6 +148,9 @@ const PAS := {
 	"jeu_cache": ["Rester introuvable", "Au kiosque de la récré, choisis « Je me cache ». La lumière au sol montre ce que le chercheur regarde : tiens jusqu'au bout.", "tente", "grand_port"],
 	"jeu_couleurs": ["Gagner la bataille des couleurs", "Au kiosque de la récré. La place se peint sous tes pieds : cours, saute, renverse le seau. L'équipe qui couvre le plus gagne.", "pinceau", "grand_port"],
 	"jeu_fanions": ["Gagner aux fanions", "Au kiosque de la récré. Prends le fanion d'en face et rapporte-le dans ton camp, sans te faire toucher.", "drapeau", "grand_port"],
+	"parcours": ["Finir le Grand Parcours", "À Belle-Étoile, une maison entière est devenue une course d'obstacles. Saute, glisse, tiens l'équilibre : à l'arrivée, des piécettes.", "sauter", "grand_port"],
+	"arene": ["Gagner un combat à l'arène", "À Belle-Étoile, on se bat avec des gants en mousse, à un contre un ou à deux contre deux. Les points s'échangent sur place.", "gant", "grand_port"],
+	"manoir": ["Battre le baron du manoir", "Le Manoir des Ombres est à Belle-Étoile. Suis le couloir, fais éclater les ombres, et tout au bout, le baron t'attend. Seul, ou à deux ou trois.", "fantome", "grand_port"],
 	"concert": ["Jouer un morceau en entier", "La Scène des Étoiles est devant la grande tour. Monte dessus, choisis un morceau et un instrument, puis frappe les grosses touches quand les notes arrivent dessus.", "note", "grand_port"],
 	"deux_etoiles": ["Gagner deux étoiles", "Deux étoiles sur un même morceau. Commence par « Facile » : plus tu frappes au bon moment, plus les étoiles se remplissent.", "etoile", "grand_port"],
 	"trois_instruments": ["Essayer trois instruments", "Batterie, basse, guitare, clavier ou flûte : chacun joue ses notes à lui. Avec des amis, chacun prend le sien.", "guitare", "grand_port"],
@@ -146,6 +159,13 @@ const PAS := {
 	"tournee": ["Faire la tournée du courrier", "Un chariot plein de colis attend près du quai, à côté de la Maison des Voisins. On te prête un vélo : suis la flèche, passe sur chaque étoile.", "lettre", "grand_port"],
 	"rang_confirme": ["Passer au rang suivant", "Deux étoiles dans un métier, et le rang « Confirmé » s'ouvre : plus de monde, et une meilleure paie.", "medaille", "grand_port"],
 	"invite_ville": ["Inviter un citadin sur ton île", "Six habitants de Belle-Étoile rêvent d'une île. Deviens leur ami, puis choisis « Viens habiter sur mon île ».", "tente", "grand_port"],
+
+	"aeroport": ["Construire l'aéroport", "Aubin a les plans, à la mairie, dans « Projets ». Tu choisis où le poser, sur l'eau, contre le rivage.", "avion", "aeroport"],
+	"jeu_vol": ["Jouer dans les airs", "Dans le hall de l'aéroport, le Commandant Altaïr propose trois jeux : les anneaux, les colis et les ballons. L'avion est prêté.", "avion", "aeroport"],
+	"etoiles_vol": ["Gagner cinq étoiles de vol", "Chaque jeu en donne jusqu'à trois, dans chaque difficulté. Boulonne et Nuagine ont de bons conseils.", "etoile", "aeroport"],
+
+	"quai_cargo": ["Construire le quai des marchandises", "Aubin a les plans, à la mairie, dans « Projets ». Il se pose sur l'eau, contre le rivage.", "cargo", "quai_cargo"],
+	"achat_cargo": ["Acheter au gros bateau", "Chaque matin de 8 h à 10 h, le Capitaine Bourlingue vend sa cargaison à moitié prix. À 10 h pile, il repart.", "songe", "quai_cargo"],
 
 	"train_ciel": ["Monter au Monde des Nuages", "Entre dans la gare des nuages, en haut de la falaise, et passe le grand portail au fond. Sur le quai, monte dans le train : à partir du niveau 18, il t'emmène au Monde des Nuages, autant de fois que tu veux.", "gare", "gare"],
 	"voir_celestine": ["Rencontrer Célestine", "Elle coud des habits en nuage aux Étoffes du Ciel, la boutique à l'ouest de la grande place. Suis le pont depuis le quai du train.", "cintre", "ciel:celestine"],
@@ -196,20 +216,26 @@ const CHAPITRES := [
 	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
+	["marche", "Jour de marché", "etal", ["panier_moisson", 1], ["etal", "achat_marche"]],
 	["poules", "Cot cot !", "poule", ["abreuvoir", 1], ["poulailler", "premiere_poule", "nourrir", "cinq_oeufs"]],
 	["dessin", "Un coup de pinceau", "palette", ["chevalet", 1], ["dessiner", "porter_dessin", "poser_dessin", "mur_dessin"]],
 	["potager", "Un vrai potager", "champ", ["epouvantail", 1], ["deux_parcelles", "cinq_cultures", "table_jardin", "transformer"]],
 	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
+	["or", "La ruée vers l'or", "pioche", ["coffre_tresor", 1], ["pepite", "outil_or"]],
 	["moutons", "Compter les moutons", "mouton", ["pouf_mouton", 1], ["bergerie", "premier_mouton", "tondre"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["large", "Prendre le large", "ancre", ["cloche_bord", 1], ["bateau", "en_mer", "deux_ilots", "peche_large", "tour_ile", "vieux_phare"]],
+	["enigmes", "Les énigmes de Maître Rébus", "recherche", ["echiquier", 1], ["ilot_enigmes", "premiere_lampe", "coffre_rebus"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 	["recre", "À la récré", "jeu", ["tapis_couleurs", 1], ["jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions"]],
+	["defis", "Les trois maisons de défis", "gant", ["borne_arcade", 1], ["parcours", "arene", "manoir"]],
 	["scene", "La Scène des Étoiles", "note", ["micro_scene", 1], ["concert", "deux_etoiles", "trois_instruments"]],
 	["metiers", "Un métier pour de vrai", "sac_dos", ["cloche_service", 1], ["service", "bouquets", "tournee", "rang_confirme"]],
+	["airs", "Par-dessus la mer", "avion", ["malle_voyage", 1], ["aeroport", "jeu_vol", "etoiles_vol"]],
+	["marchandises", "Moitié prix, avant dix heures", "cargo", ["gouvernail", 1], ["quai_cargo", "achat_cargo"]],
 	["train", "Le train des nuages", "nuage", ["lanterne_nuage", 2], ["train_ciel", "voir_celestine", "rencontre_rares"]],
 	["soleils", "Trois soleils endormis", "soleil", ["lampe_soleil", 1], ["soleil_1", "soleil_2", "soleil_3"]],
 	["moisson", "La moisson d'en haut", "panier", ["pouf_nuage", 2], ["coton_ciel", "eclat_ciel", "plume_ciel", "goutte_ciel", "fil_ciel", "atelier_ciel"]],
@@ -219,7 +245,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -445,6 +471,30 @@ static func ok(id: String) -> bool:
 			return _stat("tours_mer") > 0
 		"vieux_phare":
 			return Navigation.lit()
+		"etal":
+			return _stat("etals") > 0
+		"achat_marche":
+			return _stat("achats_marche") >= 3
+		"pepite":
+			return _stat("pepites") > 0
+		"outil_or":
+			return _stat("outils_or") > 0
+		"ilot_enigmes", "parcours", "achat_cargo":
+			return _stat("achats_cargo" if id == "achat_cargo" else id) > 0
+		"premiere_lampe":
+			return _stat("epreuve_course") + _stat("epreuve_question") + _stat("epreuve_symbole") > 0
+		"coffre_rebus":
+			return _stat("coffres_enigmes") > 0
+		"arene":
+			return _stat("combats_gagnes") > 0
+		"manoir":
+			return _stat("barons") > 0
+		"aeroport", "quai_cargo":
+			return w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == id)
+		"jeu_vol":
+			return _stat("vol_anneaux") + _stat("vol_colis") + _stat("vol_ballons") > 0
+		"etoiles_vol":
+			return _stat("etoiles_vol") >= 5
 		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions":
 			return _stat("gagne_" + id.trim_prefix("jeu_")) > 0
 		"concert":
@@ -583,6 +633,10 @@ static func hours_of(s: String) -> Array:
 			return Citadins.PARTY
 		"fil_ciel":
 			return CielDecor.NUIT
+		"etal", "achat_marche":
+			return [Marchands.DE, Marchands.A]
+		"achat_cargo":
+			return [Cargo.DE, Cargo.A]
 		"grande_nuit":
 			return Finale.HEURES
 	return []
@@ -591,6 +645,8 @@ static func hours_of(s: String) -> Array:
 static func asleep(s: String) -> bool:
 	## Cette étape attend-elle son heure ?
 	var h := hours_of(s)
+	if s in ["etal", "achat_marche"] and not Marchands.market_day():
+		return true
 	return not h.is_empty() and not Clock.is_between(float(h[0]), float(h[1]))
 
 

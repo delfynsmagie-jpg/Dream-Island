@@ -13,6 +13,11 @@ const LETTRES := [
 	["bateau", "neree", "Un bateau cherche son capitaine", "{nom},\n\nIl est arrivé avec la marée : un petit bateau, tout rond, tout propre. Je l'ai amarré au bout de mon ponton.\n\nAvec lui, on fait le tour de l'île, on pêche au large, et on trouve des îlots qui ne sont sur aucune carte.\n\nViens le voir, je te ferai un prix. Enfin, un prix.\n\nNérée"],
 	["scene", "ondine", "Il manque quelqu'un sur scène", "{nom},\n\nLa Scène des Étoiles cherche des musiciens. Batterie, basse, guitare, clavier ou flûte : tu choisis, et on joue ensemble, devant toute la ville.\n\nC'est au pied de la grande tour, derrière la fontaine. Tes amis peuvent prendre les autres instruments.\n\nPas besoin de savoir jouer. Moi, j'ai commencé par la casserole.\n\nOndine"],
 	["metiers", "cumin", "On embauche !", "{nom},\n\nJ'ai douze tables, une louche et deux bras. Viens servir à La Casserole d'Étoiles : tu gagnes des piécettes, et les pourboires sont pour toi.\n\nÉglantine cherche aussi quelqu'un pour ses bouquets, et Nougat prête son vélo pour la tournée du courrier.\n\nOn apprend sur place. Le tablier est fourni.\n\nCumin"],
+	["marche", "grisou", "Demain, ou après-demain, je sors", "{nom},\n\nLe mercredi, le samedi et le dimanche, de 8 h à midi, c'est jour de marché. Tous les marchands de l'île sortent leur étal devant leur boutique.\n\nOn y vend comme dedans, mais au soleil. Et on se plaint du voisin, qui a mis sa table trop près.\n\nLe soir, si c'est fermé, il y a une cloche à la Pension des Chapeaux. Sonne. Doucement.\n\nGrisou"],
+	["enigmes", "neree", "Une drôle de fumée", "{nom},\n\nAu sud, il y a un îlot avec une seule maison. Sa cheminée fume des points d'interrogation. J'ai mis mes lunettes : c'est bien ça.\n\nCelui qui y vit s'appelle Maître Rébus. Il a un coffre énorme, trois serrures, et trois épreuves. Dont une course de bateaux. Je ne dis pas qui l'a perdue.\n\nVas-y avec ton petit bateau.\n\nNérée"],
+	["defis", "pistache", "Trois maisons, trois façons d'avoir peur", "{nom},\n\nTrois maisons vides ont ouvert, à Belle-Étoile. À l'arène, on se bat avec des gants en mousse. Au manoir, il y a des ombres, et un baron. Et dans la troisième, on saute partout.\n\nLes points de l'arène et du manoir s'échangent sur place. Le parcours paie en piécettes.\n\nMoi, je reste au Palais des Jeux. J'ai le vertige, et peur du noir.\n\nPistache"],
+	["aeroport", "aubin", "Un aéroport, rien que ça", "{nom},\n\nUn pilote a laissé des plans sur mon bureau. Une piste, une tour, un hall. Et le tout flotte.\n\nSi tu veux le construire, viens à la mairie, dans « Projets ». Tu choisis où le poser, sur l'eau, contre le rivage.\n\nOn pourra jouer dans les airs. Et même, un jour, avoir son avion. J'ai vu le prix. Je me suis assis.\n\nAubin"],
+	["quai_cargo", "aubin", "Un géant voudrait se garer", "{nom},\n\nUn énorme bateau de marchandises passe au large tous les matins. Son capitaine m'a crié qu'il s'arrêterait bien, s'il y avait un quai à sa taille.\n\nIl vend de tout, à moitié prix, de 8 h à 10 h. Ensuite, il repart, et il ne discute pas.\n\nLes plans du quai sont à la mairie, dans « Projets ».\n\nAubin"],
 ]
 
 var _stand: Node3D
@@ -76,6 +81,14 @@ static func _knows(what: String) -> bool:
 			return Groupe.total() > 0
 		"metiers":
 			return Metiers.total() > 0
+		"marche":
+			return int(Jeu.state.stats.get("etals", 0)) > 0
+		"enigmes":
+			return int(Jeu.state.stats.get("ilot_enigmes", 0)) > 0
+		"defis":
+			return ["parcours", "combats", "manoirs"].any(func(k: String) -> bool: return int(Jeu.state.stats.get(k, 0)) > 0)
+		"aeroport", "quai_cargo":
+			return Jeu.home.batiments.values().any(func(o: Dictionary) -> bool: return o.b == what)
 	return false
 
 
@@ -208,6 +221,10 @@ func here() -> Array:
 	add.call("service", "Servir au restaurant", "manger", Color("#f0955a"), "À La Casserole d'Étoiles", "metiers", R.threshold("casserole"), "Regarde ce que veut chaque client, et apporte le bon plat avant qu'il ne s'impatiente.", [pay])
 	add.call("bouquets", "Composer des bouquets", "fleur", Color("#e58aa8"), "À La Verrière, chez Églantine", "metiers", R.threshold("verriere"), "Regarde le bouquet demandé, et fais le même, fleur par fleur.", [[Style.icon("songe"), "Jusqu'à %d piécettes" % Metiers.PAIE[2], true, Besoins.OR]])
 	add.call("tournee", "La tournée du courrier", "lettre", Color("#6cb6e8"), "Au chariot, près du quai", "metiers", Metiers.CHARIOT, "Quatre colis à livrer à vélo avant la fin du temps. Suis la flèche.", [[Style.icon("songe"), "Jusqu'à %d piécettes" % Metiers.PAIE[2], true, Besoins.OR]])
+	var mine := Defis.mine()
+	add.call("arene", "L'Arène Boum", "gant", Color("#f0705e"), "La maison au gros casque rouge", "defis", R.threshold("arene"), "Des gants en mousse, un ring, et une cloche. À un contre un ou à deux contre deux, contre des habitants ou avec tes amis.", [[Style.icon("amis"), "Tout seul ou avec tes amis"], [Style.icon("etoile"), "%d point%s d'arène à échanger sur place" % [int(mine.arene.pts), "s" if int(mine.arene.pts) > 1 else ""]]])
+	add.call("manoir", "Le Manoir des Ombres", "fantome", Color("#8f7be0"), "La haute maison au chapeau de sorcier", "defis", R.threshold("manoir"), "Un couloir, des ombres à faire éclater, et tout au bout, le baron. Seul, à deux ou à trois : plus on est, plus c'est difficile.", [[Style.icon("amis"), "Seul, ou à deux ou trois"], [Style.icon("etoile"), "%d point%s du manoir à échanger sur place" % [int(mine.manoir.pts), "s" if int(mine.manoir.pts) > 1 else ""]]])
+	add.call("parcours", "Le Grand Parcours", "sauter", Color("#6cc9ad"), "La maison à la casquette à hélice", "defis", R.threshold("parcours"), "Une maison entière est devenue une course d'obstacles. Tomber ne coûte rien : on repart du dernier drapeau.", [[Style.icon("songe"), "Des piécettes à chaque arrivée", true, Besoins.OR]])
 	x = _town(Clock.hour)
 	x.merge({"heures": "Devant la tour, de 20 h à 1 h", "lieu": Plaisirs.FLOOR_, "repere": "joie"}, true)
 	out.append(x)
@@ -249,8 +266,13 @@ func list() -> Array:
 		out.append({"id": "tour", "nom": "L'île se regarnit", "tex": Style.icon("feuille"), "couleur": Style.MENTHE, "heures": "Toutes les demi-heures", "s": ["Dans %s" % Clock.after(), false, Clock.next_in() / 60.0],
 			"desc": "À l'heure pile et à la demie, même quand tu ne joues pas : les arbres et les rochers se regarnissent, le potager pousse, les poules pondent, et les magasins remplissent leurs rayons.",
 			"lignes": [[Style.icon("lune"), "Une sieste dans ton lit, et c'est tout de suite"]], "lieu": Vector2.INF, "repere": ""})
+		out.append(_market(now))
+	out.append(_ship(now))
+	out.append(_riddles())
+	out.append(_flights())
 	out.append(_town(now))
 	out.append(_recess())
+	out.append(_houses())
 	out.append(_stage())
 	out.append(_jobs())
 	out.append_array(_real_feasts())
@@ -297,6 +319,60 @@ func _visitor() -> Dictionary:
 		s = ["Bientôt" if n <= Clock.today() else Saison.cap(Saison.ahead(n)), false, maxf(0.5, (n - Clock.today()) * 24.0 - fposmod(Clock.hour - Clock.MORNING, 24.0))]
 	return {"id": "visiteur", "nom": "Le visiteur", "tex": CourrierPanel.face(who) if who != "" else Style.icon("tente"), "couleur": Color("#f0955a"), "heures": "Chaque mercredi et chaque samedi", "s": s,
 		"desc": "Quelqu'un de nouveau arrive en bateau et loge à la cabane, au bord de l'eau, pour quelques jours. Fais connaissance, rends-lui service, et demande-lui de rester.", "lignes": [], "lieu": at, "repere": "tente"}
+
+
+func _market(now: float) -> Dictionary:
+	## Le marché : devant chaque boutique, trois matins par semaine.
+	var day := Marchands.next_market()
+	var s := _say([Marchands.DE, Marchands.A], now)
+	if not Marchands.market():
+		var wait := (day - Clock.civil()) * 24.0 + Marchands.DE - now
+		s = ["Dans %s" % wait_text(wait) if wait < 12.0 else "%s, à 8 h" % ("Demain" if day == Clock.civil() + 1 else ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"][Clock.weekday(day) - 1]), false, wait]
+	return {"id": "marche", "nom": "Le marché", "tex": Style.icon("etal"), "couleur": Color("#f0955a"), "heures": "Mercredi, samedi et dimanche, de 8 h à midi", "s": s,
+		"desc": "Tous les marchands de l'île sortent vendre devant leur boutique. À midi, ils rangent tout et rentrent à leur comptoir.",
+		"lignes": [[Style.icon("boutique"), "Un étal devant chaque boutique"]], "lieu": main.batiments.threshold("boutique") if Marchands.market() else Vector2.INF, "repere": "etal"}
+
+
+func _ship(now: float) -> Dictionary:
+	## Le bateau de marchandises, s'il a son quai.
+	var built := main.batiments.threshold(Cargo.QUAI) != Vector2.INF
+	var s := _say([Cargo.DE, Cargo.A], now)
+	if not built:
+		var ok := Jeu.open("quai_cargo") or Jeu.loose()
+		s = ["Quai à construire, à la mairie" if ok else "Au niveau %d" % int(Db.cles.quai_cargo), false, 26.0 if ok else 60.0]
+	return {"id": "cargo", "nom": "Le bateau de marchandises", "tex": Style.icon("cargo"), "couleur": Color("#5b9be0"), "heures": "Tous les matins, de 8 h à 10 h", "s": s,
+		"desc": "Il se range à son quai, il ne bouge plus pendant deux heures, et il vend des ressources, des meubles, des habits et des vivres à moitié prix. À 10 h, il repart.",
+		"lignes": [[Style.icon("songe"), "Tout à moitié prix", true, Besoins.OR]], "lieu": main.batiments.threshold(Cargo.QUAI) if built else Vector2.INF, "repere": "cargo"}
+
+
+func _riddles() -> Dictionary:
+	var ok := Navigation.owned()
+	var n := Enigmes.to_do()
+	var e: Dictionary = Enigmes.mine()
+	var s := ["Quand tu veux" if ok else ("Il te faut un bateau" if Jeu.open("bateau") else "Au niveau %d" % int(Db.cles.bateau)), ok, 28.0 if ok else 50.0]
+	if ok and e.ouvert:
+		s = ["Nouvelles épreuves lundi", false, 48.0]
+	return {"id": "enigmes", "nom": "Les énigmes de Maître Rébus", "tex": Style.icon("recherche"), "couleur": Color("#8f7be0"), "heures": "Trois épreuves chaque semaine", "s": s,
+		"desc": "Sur un îlot, au sud, une petite maison. Dedans, trois épreuves : une course de bateaux, une question, et un symbole caché dans une image. Les trois réussies, un gros trésor.",
+		"lignes": [[Style.icon("ampoule"), "%d lampe%s sur 3" % [3 - n, "s" if 3 - n > 1 else ""]]], "lieu": Large.center("enigmes") if ok else Vector2.INF, "repere": "recherche"}
+
+
+func _flights() -> Dictionary:
+	var built := main.batiments.threshold("aeroport") != Vector2.INF
+	var ok := Jeu.open("aeroport") or Jeu.loose()
+	var s := ["Quand tu veux" if built else ("À construire, à la mairie" if ok else "Au niveau %d" % int(Db.cles.aeroport)), built, 29.0 if built else (27.0 if ok else 55.0)]
+	return {"id": "aeroport", "nom": "Les jeux de l'aéroport", "tex": Style.icon("avion"), "couleur": Color("#6cb6e8"), "heures": "À toute heure, à l'aéroport", "s": s,
+		"desc": "Dans le hall, le Commandant Altaïr propose trois jeux dans les airs : les anneaux, les colis et les ballons. L'avion est prêté.",
+		"lignes": [[Style.icon("etoile"), "%d étoile%s de vol gagnée%s" % [int(Jeu.state.stats.get("etoiles_vol", 0)), "s" if int(Jeu.state.stats.get("etoiles_vol", 0)) > 1 else "", "s" if int(Jeu.state.stats.get("etoiles_vol", 0)) > 1 else ""]]],
+		"lieu": main.batiments.threshold("aeroport") if built else Vector2.INF, "repere": "avion"}
+
+
+func _houses() -> Dictionary:
+	var ok := Jeu.open("defis") or Jeu.loose()
+	return {"id": "defis", "nom": "Arène, manoir et parcours", "tex": Style.icon("gant"), "couleur": Color("#f0705e"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.defis), ok, 32.0],
+		"desc": "Trois maisons de Belle-Étoile. L'arène et ses gants en mousse, à un contre un ou deux contre deux. Le manoir, ses ombres et son baron, seul ou à trois au plus. Et le Grand Parcours, plein d'obstacles.",
+		"lignes": [[Style.icon("etoile"), "Des points à échanger sur place"], [Style.icon("songe"), "Des piécettes au bout du parcours", true, Besoins.OR]],
+		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
 
 
 func _town(now: float) -> Dictionary:

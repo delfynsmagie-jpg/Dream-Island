@@ -91,7 +91,7 @@ MEUBLES = {
     "portrait_baron": (portrait_baron, "Portrait du Baron", "m", "deco", "partout", N, "Peint par lui-même. Ses yeux suivent le plateau du goûter.", dict()),
     "armure_peluche": (armure_peluche, "Armure en peluche", "f", "deco", "partout", N, "Elle monte la garde, sauf quand elle dort. Elle dort beaucoup.", dict(rond=True, rayon=0.40)),
     "fontaine_coeurs": (fontaine_coeurs, "Fontaine aux cœurs", "f", "deco", "partout", N, "On s'y assoit fatigué, on en repart content. Personne ne sait comment.", dict(rond=True, rayon=0.62)),
-    "trone_baron": (trone_baron, "Trône du Baron", "m", "assise", "partout", N, "Il l'a laissé en partant par la cheminée. Le coussin est encore froid.", dict(assise=[[0, 0.05, 0, 0.055]])),
+    "trone_baron": (trone_baron, "Trône du Baron", "m", "assise", "partout", N, "Il l'a laissé en partant par la cheminée. Le coussin est encore froid.", dict(assise=[[0, 0.05, 0, 0.165]])),
 }
 
 
