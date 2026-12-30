@@ -356,7 +356,7 @@ func scan() -> void:
 				_note("sort en bas, %.0f > %.0f" % [low, frame.end.y], c.text)
 		elif c is Bouton and c.text != "":
 			looked += 1
-			var need: float = Style.F_TITRE.get_string_size(Langue.t(c.text), HORIZONTAL_ALIGNMENT_LEFT, -1, Style.ts(c.font_size)).x + (c.icon_size + 8.0 if c.icon else 0.0)
+			var need: float = Style.F_TITRE.get_string_size(Langue.t(c.text), HORIZONTAL_ALIGNMENT_LEFT, -1, c.shown_size()).x + (c.icon_size + 8.0 if c.icon else 0.0)
 			if need > r.size.x - 8.0:
 				_note("bouton trop petit, %.0f dans %.0f" % [need, r.size.x], c.text)
 			if r.end.x > frame.end.x + 3.0 and not _scrolled(c):

@@ -59,6 +59,14 @@ func _fit() -> Vector2:
 	return Vector2(_wide, maxf(72.0, Style.ts(font_size) * 2.25))
 
 
+func shown_size() -> int:
+	## La taille du texte telle qu'elle s'écrit : un peu plus petite quand le bouton est plus étroit que ses mots (une autre langue, souvent).
+	var fs := Style.ts(font_size)
+	var room := size.x - 18.0 - (icon_size + 8.0 if icon else 0.0)
+	var w := Style.F_TITRE.get_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	return fs if w <= room or room <= 0.0 else maxi(int(fs * 0.68), int(floorf(fs * room / w)))
+
+
 func set_text(t: String) -> void:
 	text = t
 	custom_minimum_size = _fit()
@@ -150,7 +158,7 @@ func _draw() -> void:
 		if icon:
 			draw_texture_rect(icon, Rect2(c - Vector2.ONE * icon_size * 0.5, Vector2.ONE * icon_size), false, ink)
 	else:
-		var fs := Style.ts(font_size)
+		var fs := shown_size()
 		var f := Style.F_TITRE
 		var tw := f.get_string_size(Langue.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var total := tw + (icon_size + 8.0 if icon else 0.0)
