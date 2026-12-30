@@ -1,0 +1,32 @@
+name: Articles du Google Play
+
+# À lancer à la main par le propriétaire du dépôt, une fois l'appli créée sur Google Play et la clé du compte de service rangée dans les
+# secrets sous le nom GOOGLE_PLAY_COMPTE (docs/GALERIE.md). Crée les 57 articles de la Galerie avec leurs noms et leurs prix.
+on:
+  workflow_dispatch:
+    inputs:
+      envoyer:
+        description: "Les mettre vraiment en vente (sinon, il montre seulement la liste)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  articles:
+    name: Les articles de la Galerie
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Préparer les articles
+        env:
+          GOOGLE: ${{ secrets.GOOGLE_PLAY_COMPTE }}
+          ENVOYER: ${{ inputs.envoyer }}
+        run: node serveur/outils/articles.mjs $([ "$ENVOYER" = true ] && echo --envoyer)

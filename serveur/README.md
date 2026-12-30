@@ -7,7 +7,8 @@ Il permet à des joueurs qui ne sont pas sur le même Wi-Fi de se retrouver, dan
 - Il met jusqu'à douze joueurs dans la même ville, puis il en ouvre une autre.
 - Il fait passer leurs messages d'un téléphone à l'autre, sans les lire.
 - Pour une partie privée, il garde la dernière copie de l'île (1,2 Mo au plus), rangée sous un nom calculé à partir de son code, et la rend à celui qui a ce code. Personne n'y est venu depuis 200 jours : elle s'efface.
-- Il ne garde rien d'autre : ni adresse, ni message, ni partie solo, et n'écrit aucun journal.
+- Il ne garde ni adresse, ni message, ni partie solo, et n'écrit aucun journal.
+- Il tient la caisse de la Galerie des Merveilles : il demande à Google si un achat est vrai, et signe un reçu (voir `docs/GALERIE.md`). Il garde pour cela le numéro de commande et le reçu, sous un numéro de compte tiré au hasard. Ni nom, ni carte.
 
 Le jeu, lui, vérifie tout ce qu'il reçoit : un autre joueur ne peut toucher ni à la partie, ni à l'île, ni au sac de personne. En ville, on se parle seulement avec des phrases toutes faites.
 
@@ -49,6 +50,8 @@ Dans Cloudflare, page du Worker, réglages, variables : mettre `OUVERT` à `non`
 npm install
 npx wrangler dev --port 8787
 node essai/essai.mjs
+node essai/galerie.mjs     # la caisse, avec un faux Google ; il lance son propre serveur
+node essai/articles.mjs
 ```
 
 Puis, avec le jeu : `godot --headless --path .. res://tests/duo.tscn -- role=hote scene=ville relais=ws://127.0.0.1:8787/ville …`

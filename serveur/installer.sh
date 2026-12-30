@@ -12,6 +12,7 @@ if [ -z "${CLE:-}" ]; then echo "Pas encore de clé : rien à installer."; exit 
 if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "ECHEC : le secret CLOUDFLARE ne contient pas une clé de Cloudflare."; exit 1; fi
 [ -z "${GITHUB_ACTIONS:-}" ] || echo "::add-mask::$CLOUDFLARE_API_TOKEN"
 unset CLE
+GOOGLE_CLE=${GOOGLE:-}; unset GOOGLE
 export CLOUDFLARE_API_TOKEN
 
 demander() { curl -sS --max-time 40 --retry 3 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
@@ -39,6 +40,14 @@ fi
 
 WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true npx --no-install wrangler deploy || { echo "ECHEC : Cloudflare a refusé le serveur."; exit 1; }
 
+# la caisse de la Galerie : elle n'ouvre qu'avec la clé du compte de service de Google
+if [ -n "$GOOGLE_CLE" ]; then
+  if ! jq -e '.client_email and .private_key' <<< "$GOOGLE_CLE" > /dev/null 2>&1; then echo "ECHEC : le secret GOOGLE_PLAY_COMPTE n'est pas le fichier JSON d'un compte de service de Google."; exit 1; fi
+  printf '%s' "$GOOGLE_CLE" | WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true npx --no-install wrangler secret put GOOGLE_COMPTE > /dev/null || { echo "ECHEC : la clé de Google n'a pas pu être rangée chez Cloudflare."; exit 1; }
+  echo "La clé de Google est rangée chez Cloudflare."
+fi
+unset GOOGLE_CLE
+
 HOTE=$NOM.$SOUS.workers.dev
 echo "ADRESSE https://$HOTE"
 [ -z "${SANS_ESSAI:-}" ] || exit 0
@@ -48,4 +57,11 @@ for essai in $(seq 1 60); do
   [ "$essai" = 60 ] && { echo "ECHEC : le serveur ne répond pas après dix minutes."; exit 1; }
   sleep 10
 done
-node essai/essai.mjs "wss://$HOTE" || { sleep 20; node essai/essai.mjs "wss://$HOTE"; }
+node essai/essai.mjs "wss://$HOTE" || { sleep 20; node essai/essai.mjs "wss://$HOTE"; } || exit 1
+
+# la caisse : dit si elle est ouverte, et montre sa clé publique. Elle n'a rien de secret : le jeu s'en sert pour reconnaître un vrai reçu
+ETAT=$(curl -fsS --max-time 20 --retry 3 "https://$HOTE/galerie") || { echo "ECHEC : la caisse de la Galerie ne répond pas."; exit 1; }
+[ "$(jq -r '.cle | startswith("-----BEGIN PUBLIC KEY-----")' <<< "$ETAT")" = true ] || { echo "ECHEC : la caisse n'a pas donné sa clé."; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST -d '{}' "https://$HOTE/galerie/valider")" = 400 ] || { echo "ECHEC : la caisse accepte n'importe quoi."; exit 1; }
+echo "CAISSE ouverte=$(jq -r .ouverte <<< "$ETAT")"
+echo "CLE_PUBLIQUE $(jq -r .cle <<< "$ETAT" | base64 -w0)"

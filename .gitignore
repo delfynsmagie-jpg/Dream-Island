@@ -17,6 +17,9 @@ __pycache__/
 # modèle de fabrication Android, installé sur la machine de GitHub
 /android/
 
+# module de paiement de Google Play, ajouté sur la machine de GitHub (outils_android/paiement.sh)
+/addons/GodotGooglePlayBilling/
+
 # petit serveur : bibliothèques installées sur place
 /serveur/node_modules/
 /serveur/.wrangler/

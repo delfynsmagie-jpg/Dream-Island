@@ -42,7 +42,7 @@ var _magic := {}                     ## merveilles de la Galerie : ce qui brille
 var _t := 0.0
 var _look := 0.0
 
-const TINTS := 448                   ## couleurs différentes de tous les meubles réunis (taille du tableau du shader)
+const TINTS := 640                   ## couleurs différentes de tous les meubles réunis (taille du tableau du shader)
 
 
 func setup(w: WalkMap, it: Interactions, l: Lumieres, r: Interieur = null) -> void:

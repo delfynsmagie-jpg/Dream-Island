@@ -32,7 +32,14 @@ jobs:
         working-directory: serveur
         run: npm ci --no-audit --no-fund
 
+      # la caisse s'essaie avec un faux Google avant de partir : aucun argent, aucune clé
+      - name: Essayer la caisse
+        working-directory: serveur
+        run: node essai/galerie.mjs && node essai/articles.mjs
+
       - name: Installer le serveur
         env:
           CLE: ${{ secrets.CLOUDFLARE }}
+          # facultatif : la clé du compte de service de Google, pour ouvrir la caisse de la Galerie (docs/GALERIE.md)
+          GOOGLE: ${{ secrets.GOOGLE_PLAY_COMPTE }}
         run: bash serveur/installer.sh

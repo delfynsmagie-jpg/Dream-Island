@@ -1,8 +1,13 @@
 name: Google Play
 
 # À lancer à la main par le propriétaire du dépôt, une fois sa clé rangée dans les secrets (docs/PUBLICATION.md).
+# Quand ce qui sert à fabriquer ce paquet change, il se fabrique aussi tout seul, avec une clé d'un jour : on vérifie qu'il se fait, et
+# que le module de paiement est dedans. Ce paquet d'essai ne part nulle part.
 on:
   workflow_dispatch:
+  push:
+    branches: [main, "verif-**"]
+    paths: [".github/workflows/google-play.yml", "outils_android/paiement.sh", "export_presets.cfg"]
 
 permissions:
   contents: read
@@ -18,6 +23,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: La clé est-elle là ?
+        if: github.event_name == 'workflow_dispatch'
         env:
           CLE: ${{ secrets.CLE_ENVOI }}
         run: |
@@ -39,15 +45,24 @@ jobs:
           sudo install -m 755 Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME_17_X64" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
 
+      - name: Ajouter le module de paiement
+        run: bash outils_android/paiement.sh
+
+      - name: Une clé d'un jour, pour l'essai
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/essai.jks" -alias essai -keyalg RSA -keysize 2048 -validity 2 -storepass essai-essai -keypass essai-essai -dname "CN=Essai" 2>/dev/null
+          echo "ESSAI=$(base64 -w0 "$RUNNER_TEMP/essai.jks")" >> "$GITHUB_ENV"
+
       - name: Fabriquer et signer
         env:
-          CLE: ${{ secrets.CLE_ENVOI }}
+          CLE: ${{ github.event_name == 'workflow_dispatch' && secrets.CLE_ENVOI || '' }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/envoi.jks
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.CLE_ENVOI_ALIAS }}
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.CLE_ENVOI_MOT_DE_PASSE }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ github.event_name == 'workflow_dispatch' && secrets.CLE_ENVOI_ALIAS || 'essai' }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && secrets.CLE_ENVOI_MOT_DE_PASSE || 'essai-essai' }}
         run: |
           umask 077
-          echo "$CLE" | base64 -d > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          echo "${CLE:-$ESSAI}" | base64 -d > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
           # le numéro doit augmenter à chaque envoi : on compte les minutes depuis 2026
           CODE=$(( ($(date +%s) - 1767225600) / 60 ))
           sed -i "s|^version/code=.*|version/code=$CODE|" export_presets.cfg
@@ -58,7 +73,17 @@ jobs:
           rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
           test -s build/island-crossing.aab
 
+      - name: Le paiement est-il dedans ?
+        run: |
+          mkdir -p /tmp/aab && unzip -q -o build/island-crossing.aab 'base/dex/*' 'base/manifest/*' -d /tmp/aab
+          grep -rqa "com/android/billingclient" /tmp/aab/base/dex || { echo "::error::La bibliothèque de paiement manque."; exit 1; }
+          grep -rqa "googleplaybilling" /tmp/aab/base/dex || { echo "::error::Le module de Godot manque."; exit 1; }
+          grep -qa "com.android.vending.BILLING" /tmp/aab/base/manifest/AndroidManifest.xml || { echo "::error::L'autorisation d'acheter manque."; exit 1; }
+          grep -qa "GodotGooglePlayBilling" /tmp/aab/base/manifest/AndroidManifest.xml || { echo "::error::Le module n'est pas déclaré."; exit 1; }
+          ls -l build/island-crossing.aab
+
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: island-crossing-google-play
           path: build/island-crossing.aab
