@@ -18,7 +18,7 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 **Ton personnage**
 
 - **Homme ou femme**, au tout début du jeu. Dans une partie déjà commencée, le jeu te le demande une seule fois.
-- Les vêtements sont coupés pour chacun, et rangés : dans le dressing et dans les boutiques, tu vois ceux de ton personnage. Il y a 41 nouveaux vêtements d'homme et cinq barbes. Rien de ce que tu as ne disparaît.
+- Les vêtements sont coupés pour chacun, et rangés : dans le dressing et dans les boutiques, tu vois ceux de ton personnage. Il y a 39 nouveaux vêtements d'homme et cinq barbes. Rien de ce que tu as ne disparaît.
 
 **Plus simple**
 
@@ -28,6 +28,12 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Dans les parcours, plus rien ne passe devant toi**, et une croix rouge permet d'arrêter. Elle est dans tous les jeux.
 - Un seul bouton de réglages sur l'accueil.
 - L'Île terminée a tout : les 26 bâtiments, tous les véhicules, tous les objets. À chaque version, un contrôle vérifie qu'il n'y manque rien.
+
+**Corrigé**
+
+- Selon l'endroit où l'on posait l'aéroport, un rocher pouvait barrer sa passerelle, et toucher la porte n'y menait pas. Dans une partie déjà commencée, le rocher s'en va tout seul.
+- Un long conseil, en bas de l'écran, pouvait recouvrir le bouton pour sauter.
+- Au manoir, la croix cachait le premier cœur.
 
 ## 0.22
 
