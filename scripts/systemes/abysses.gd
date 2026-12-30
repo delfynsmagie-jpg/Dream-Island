@@ -197,6 +197,7 @@ func dive() -> void:
 	for k in 3:
 		await main._wait(0.22)
 		main.fx.burst("bulle", pl.global_position + Vector3(randf_range(-0.3, 0.3), 0.42, randf_range(-0.3, 0.3)), 8)
+	tw.kill()                            # sinon il finirait de l'enfoncer après coup
 	pl.diving = false
 	pl.avatar.position.y = 0.0
 	main._busy = false

@@ -8362,6 +8362,7 @@ func e_abysses() -> void:
 	await pause(2.6)
 	L = main.room as LieuAbysses
 	await check("casque et bouteille sont portes", main.player.avatar.look.hat[0] == Abysses.CASQUE and main.player.avatar.look.bag[0] == Abysses.BOUTEILLES[2] and A.air > 400.0)
+	await check("il nage au-dessus du fond, pas dedans", absf(main.player.avatar.position.y) < 0.3 and main.player.global_position.y > L.sol.height(main.player.global_position.x, main.player.global_position.z) + 0.8)
 	main.cam.yaw = 2.6
 	main.cam.snap()
 	await pause(0.5)
