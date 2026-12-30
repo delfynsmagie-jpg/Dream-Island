@@ -5619,15 +5619,20 @@ func _kiosk(g: String, hard := "Facile") -> PartieRecre:
 	await wait(playing, 8.0)
 	main.bugs.clear()                      # un insecte posé là passerait devant : « Jouer » irait sur le petit bouton d'à côté
 	main.bugs._spawn = 1e6
-	for k in 12:                           # un habitant passe devant le comptoir : on le laisse s'éloigner, sinon c'est à lui que l'on parle
-		main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
-		await pause(0.4)
-		await steady()
-		if main.current != null and main.current.kind == "recre":
+	for again in 4:
+		for k in 12:                       # un habitant passe devant le comptoir : on le laisse s'éloigner, sinon c'est à lui que l'on parle
+			main.player.teleport(Vector2(main.walk.nearest_free(Recre.door())), Vector2(-0.3, -1))
+			await pause(0.4)
+			await steady()
+			if main.current != null and main.current.kind == "recre":
+				break
+			await pause(0.8)
+		await act()
+		if await wait(func(): return main.panel is RecrePanel, 5.0):
 			break
-		await pause(0.8)
-	await act()
-	if not await wait(func(): return main.panel is RecrePanel, 5.0):
+		await talk_through(["À bientôt"])      # il est passé au tout dernier moment : on le salue, et l'on revient au comptoir
+		await wait(playing, 8.0)
+	if not main.panel is RecrePanel:
 		return null
 	var p: RecrePanel = main.panel
 	await pause(0.4)
