@@ -153,7 +153,7 @@ func _garden(mesh: String, p: Vector2, a: float, k: float, down: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if is_instance_valid(_smoke) and _house.is_visible_in_tree():
+	if is_instance_valid(_house) and is_instance_valid(_smoke) and _house.is_visible_in_tree():
 		# un point d'interrogation qui monte, se dandine et s'efface
 		var k := fposmod(_t / 5.5, 1.0)
 		_smoke.position = Vector3(-0.9 + sin(_t * 0.9) * 0.18, 3.7 + k * 2.6, -0.9)
