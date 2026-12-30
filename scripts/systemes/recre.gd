@@ -587,6 +587,7 @@ func hears(from: int, d: Dictionary) -> void:
 		"part":
 			_gone(from)
 		"pars":
+			_said_offer.erase(from)      # sa partie commence : la prochaine qu'il ouvrira sera une nouvelle invitation
 			var o := checked(from, me(), Protocole.dict(d.get("d")))
 			if _offer.get("id", 0) == from:
 				_offer = {}

@@ -35,6 +35,27 @@ moteur = "moteur-" + empreinte(os.path.join(d, "index.wasm"))
 for s in [".js", ".wasm", ".audio.worklet.js", ".audio.position.worklet.js"]:
 	os.rename(os.path.join(d, "index" + s), os.path.join(d, moteur + s))
 
+# Les sons déjà joués restent dépliés dans la mémoire du navigateur, et le moteur n'en rend jamais un seul : après quelques heures, un iPhone
+# fermait la page. Ici, chaque son n'existe plus qu'une fois au lieu d'être recopié à chaque lecture, et au-delà de 140 Mo les musiques
+# les plus anciennes s'en vont. Le moteur les redemande tout seul quand on les rejoue. Si une version de Godot change ce code, on s'arrête
+# ici plutôt que de publier autre chose.
+MEMOIRE = 140 * 1000 * 1000
+pj = os.path.join(d, moteur + ".js")
+js = open(pj, encoding="utf-8").read()
+for avant, apres in [
+	("getAudioBuffer(){return this._duplicateAudioBuffer()}", "getAudioBuffer(){this._vu=performance.now();return this._audioBuffer}"),
+	("GodotAudio.samples.set(params.id,sample);return sample}static delete(id){GodotAudio.samples.delete(id)}",
+		"GodotAudio.samples.set(params.id,sample);GodotAudio.Sample.ranger(sample);return sample}static delete(id){GodotAudio.samples.delete(id)}"
+		"static poids(s){return s._audioBuffer?s._audioBuffer.length*s._audioBuffer.numberOfChannels*4:0}"
+		"static ranger(neuf){neuf._vu=performance.now();let total=0;for(const s of GodotAudio.samples.values())total+=GodotAudio.Sample.poids(s);"
+		"if(total>%d){const pris=new Set;for(const n of GodotAudio.sampleNodes.values())pris.add(n.streamObjectId);"
+		"const vieux=[...GodotAudio.samples.values()].filter(s=>s!==neuf&&!pris.has(s.id)&&s._audioBuffer&&s._audioBuffer.duration>6).sort((a,b)=>(a._vu??0)-(b._vu??0));"
+		"for(const s of vieux){if(total<=%d)break;total-=GodotAudio.Sample.poids(s);s.clear()}}globalThis.memoire_sons=total}" % (MEMOIRE, MEMOIRE)),
+]:
+	assert js.count(avant) == 1, "le moteur a changé : revoir la mémoire des sons (%s…)" % avant[:60]
+	js = js.replace(avant, apres)
+open(pj, "w", encoding="utf-8").write(js)
+
 p = os.path.join(d, "index.html")
 t = open(p, encoding="utf-8").read()
 t = t.replace('src="index.js"', f'src="{moteur}.js"').replace('"executable":"index"', f'"executable":"{moteur}"')

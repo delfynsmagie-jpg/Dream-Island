@@ -435,6 +435,7 @@ func _migrate(d: Dictionary) -> Dictionary:
 	if int(d.get("version", 1)) < 9:
 		_real_dates(d)                   # 0.17 : l'île suit la vraie date
 	d.version = VERSION
+	Galerie.tidy(d)                      # un achat remboursé repart d'où il vient
 	return d
 
 

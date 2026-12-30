@@ -344,7 +344,7 @@ func _saved() -> void:
 		b.pressed.connect(func() -> void:
 			var o := {}
 			for k in Avatar.SLOTS:
-				o[k] = look[k].duplicate()
+				o[k] = look.get(k, []).duplicate()
 			Jeu.state.saved_looks[i] = o
 			_fill_keep())
 		v.add_child(b)
@@ -371,6 +371,9 @@ func _random() -> void:
 			look[slot] = []
 			continue
 		var list := Db.wardrobe_slot(slot).filter(func(x): return Jeu.owns(x) and not (creation and x.has("verrou")))
+		if list.is_empty():      # aucun effet à soi : la case reste vide
+			look[slot] = []
+			continue
 		var it: Dictionary = list[_rng.randi_range(0, list.size() - 1)]
 		var col := _rng.randi_range(0, it.colors.size() - 1)
 		look[slot] = [it.id, col]
