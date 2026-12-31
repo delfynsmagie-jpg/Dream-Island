@@ -5140,7 +5140,7 @@ func hote_carnet() -> void:
 	flag("a_nuages")
 	await until("b_nuages", 90.0)
 	await check("rien ne s'est affiche", not _card_of(v))
-	await main.travel.go("")
+	await main.travel.go("", true)
 	await real_wait(func(): return main.data.id() == "" and playing(), 90.0)
 	# bloquée, puis retirée : ses demandes ne s'affichent plus
 	var k: String = Visites.list()[0]

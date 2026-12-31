@@ -73,7 +73,7 @@ func _crossings() -> void:
 	put("ponton", Vector3(start.x, py, start.y - 0.8), 0.0)
 	var end := Vector3(start.x, py, start.y - 0.8 + 11.0)
 	# la barque attend à l'ouest du ponton : à l'est, c'est la maison du port
-	var boat := put("barque", Vector3(start.x - 2.05, 0.10, start.y + 6.6), deg_to_rad(-6.0))
+	var boat := put("barque", Vector3(start.x - 2.05, 0.28, start.y + 6.6), deg_to_rad(-6.0))
 	boat.set_meta("base", boat.position)
 	boat.set_meta("cote", -1.0)
 	boat.name = "Barque"

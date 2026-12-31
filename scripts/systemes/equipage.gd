@@ -138,7 +138,7 @@ func _labels() -> void:
 			continue
 		_named[id] = on
 		a.inter.label = "Monter avec %s" % a.nom if on else a.nom
-		a.inter.icon = a.ride.id if on else "amis"
+		a.inter.icon = "amis" if not on else "ancre" if a.ride.id == Navigation.ID else a.ride.id
 		a.inter.radius = PRES if on else 1.7
 
 

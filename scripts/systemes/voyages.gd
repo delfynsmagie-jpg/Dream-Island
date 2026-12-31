@@ -223,7 +223,12 @@ func go(id: String, train := false) -> void:
 
 func _sail() -> void:
 	## La barque s'éloigne du ponton, puis le voile se ferme.
-	var boat: Node3D = (main.places.get_node("Barque") if Jeu.own() else _node.get_node("Barque"))
+	var quay: Node3D = main.places if Jeu.own() else _node
+	var boat := quay.get_node_or_null("Barque") as Node3D if quay else null
+	if boat == null:                     # aucune barque ne part d'ici
+		main.voile.aim(Vector2(0.5, 0.5))
+		await main.voile.close(0.8)
+		return
 	var base: Vector3 = boat.get_meta("base")
 	main.voile.aim(Vector2(0.5, 0.5))
 	await main.voile.close(0.35)
@@ -340,7 +345,7 @@ func load_world() -> void:
 	main.walk.add_floor(P.x, P.y - 0.8 + 5.5, 1.02, 5.55, 0.0, func(_x: float, _z: float) -> float: return py)
 	main.walk.add_box(P.x - 0.62, P.y - 0.8 + 7.6, 0.27, 0.27, deg_to_rad(14.0))
 	main.walk.add_circle(P.x - 0.66, P.y + 8.8, 0.18)
-	var boat := _put("decors", "barque", Vector3(P.x + 2.05, 0.10, P.y + 6.6), deg_to_rad(6.0))
+	var boat := _put("decors", "barque", Vector3(P.x + 2.05, 0.28, P.y + 6.6), deg_to_rad(6.0))
 	boat.name = "Barque"
 	boat.set_meta("base", boat.position)
 	_act(Interactable.make("barque", Vector3(P.x + 1.0, py, P.y + 6.6), 1.35, "Rentrer", "ancre", {}, 0))

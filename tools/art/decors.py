@@ -76,7 +76,7 @@ def boat():
         q = p.copy(); t = np.clip(q[:, 2] / 1.75, -1, 1); w = 0.70 * np.sqrt(np.maximum(1 - np.abs(t) ** 2.6, 0.0)) + 0.02 + g; rise = 0.22 * t ** 2
         y = q[:, 1] - rise; k = np.clip((y + 0.42) / 0.42, 0, 1); half = w * (0.55 + 0.45 * np.sqrt(k)); return np.maximum((np.abs(q[:, 0]) - half) * 0.8, np.maximum(-(y + 0.42 + g), (np.abs(q[:, 2]) - 1.75 - g) * 0.8)).astype(F32)
     out = sdf_mesh(lambda p: smax(smax(hull(p), p[:, 1] - 0.22 * (p[:, 2] / 1.75) ** 2, 0.02), -hull(p + np.array([0, -0.09, 0], F32), -0.085), 0.02).astype(F32), (-0.85, -0.55, -1.9), (0.85, 0.35, 1.9), 0.045, 900, "objet", hexc("#F4F0E6"), project=1, ao=0.25)
-    out.c[:, :3] = np.where(out.v[:, 1:2] - 0.22 * (out.v[:, 2:3] / 1.75) ** 2 < -0.16, hexc("#5FA9C4"), hexc("#FBF3E2")); ms = [z2(out)]
+    out.c[:, :3] = np.where(out.v[:, 1:2] - 0.22 * (out.v[:, 2:3] / 1.75) ** 2 < -0.16, hexc("#5FA9C4"), hexc("#FBF3E2")); out.c[(out.n[:, 1] > 0.12) & (out.c[:, 2] > out.c[:, 0] + 0.15), :3] = hexc("#D6AC7C"); ms = [z2(out)]      # dedans, un fond de bois : bleu, on croyait voir la mer au travers
     rim = [(np.sign(s) * 0.0 + s * (0.70 * np.sqrt(max(1 - abs(t) ** 2.6, 0)) + 0.02), 0.22 * t * t + 0.005, t * 1.75) for s, t in [(1, q) for q in np.linspace(-1, 1, 15)] + [(-1, q) for q in np.linspace(1, -1, 15)][1:-1]]; rim.append(rim[0]); ms.append(z2(sweep(rim, 0.052, 6, color=WOOD, caps=False)))
     for z in (-0.75, 0.55): ms.append(plank(1.22, 0.06, 0.28, WOOD_L, T(0, -0.10, z)))
     for s in (-1, 1): oar = [z2(sweep([(0, 0, -0.9), (0, 0, 0.6)], 0.026, 6, color=WOOD_L, n=2)), z2(ellipsoid((0.09, 0.018, 0.24), (0, 0, 0.80), 8, 5, color=hexc("#F27C5E")))]; [m.transform(T(0.34 * s, 0.05, 0.0) @ Ry(6 * s) @ Rx(-4)) for m in oar]; ms += oar
