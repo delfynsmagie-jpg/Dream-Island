@@ -230,7 +230,7 @@ func _run() -> void:
 		"vol":
 			main.flight.start_together(room.a)
 		"arcade":
-			main.cabin.play_together(room.a)
+			main.treehouse.play_together(room.a)
 		"minuit":
 			main.midnight.play_together()
 		"concours":
