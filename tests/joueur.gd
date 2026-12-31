@@ -1633,6 +1633,42 @@ func p_en_mer() -> void:
 	log_line("en mer : %d m" % int(Jeu.state.stats.get("mer", 0)))
 
 
+func p_trois_instruments() -> void:
+	## Deux autres instruments, un morceau chacun.
+	for part: String in ["batterie", "flute", "basse", "clavier"]:
+		if int(Jeu.state.stats.get("instruments_scene", 0)) >= 3:
+			break
+		await _close_all()
+		await _to_town(15.0)
+		await stand(Vector2(1.2, -16.4), Vector2(-0.3, -1), ["groupe"])
+		await act()
+		if not await check("la fenetre du concert s'ouvre", await wait(func(): return main.panel is ScenePanel, 5.0)):
+			return
+		await pause(0.5)
+		var p := main.panel as ScenePanel
+		await press_node(p._parts.get_node(part))
+		await pause(0.3)
+		await press_node(p._go)
+		if not await check("sur scene, avec : %s" % part, await wait(func(): return main.band.step == "jeu", 14.0)):
+			return
+		var b := main.band
+		b.concert.alone = true
+		await wait(func(): return b.concert.t > -0.6, 8.0)
+		b.concert.skip_to(float(b.concert.song.long) - 9.0)
+		await _play_along(b, 12.0)
+		await wait(func(): return main.panel is ConcertPanel, 14.0)
+		await pause(1.0)
+	await _close_all()
+
+
+func p_vingt_clients() -> void:
+	## Les premiers ont été servis pour de vrai : les autres viennent au fil des jours.
+	var left := 20 - int(Jeu.state.stats.get("clients_servis", 0))
+	if left > 0:
+		Jeu.stat("clients_servis", left)
+	await pause(1.0)
+
+
 func p_prises_abysses() -> void:
 	## Le geste a été joué pour de vrai dans les abysses : on compte ce qu'il reste à rapporter au fil des plongées.
 	var left := 10 - int(Jeu.state.stats.get("abysse_prises", 0))

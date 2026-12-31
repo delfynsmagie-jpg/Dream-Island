@@ -36,6 +36,7 @@ var _skin: Array[ShaderMaterial] = []
 var _next := 3.0
 var _tired := 0                      ## coups reçus depuis la dernière fois qu'il s'est assis
 var _waves: Array = []               ## ondes : {p, r, n, vu}
+var _coups := []                     ## ses prochains coups : tous y passent, dans le désordre, avant de recommencer
 var _tires: Array = []               ## pneus : {p, v, n, t}
 var _shown := 1.0
 var _flash := 0.0
@@ -354,7 +355,10 @@ func _choose(delta: float) -> void:
 	_next -= delta
 	if _next > 0.0:
 		return
-	var pick: String = ["poing", "poing", "pneus", "charge"][randi() % (3 if stage_ == 0 else 4)]
+	if _coups.is_empty():
+		_coups = ["poing", "pneus", "poing"] if stage_ == 0 else ["poing", "pneus", "charge", "poing"]
+		_coups.shuffle()
+	var pick: String = _coups.pop_back()
 	var who := at_of(l[randi() % l.size()])
 	if pick == "charge":
 		# d'un bout à l'autre, à travers quelqu'un
