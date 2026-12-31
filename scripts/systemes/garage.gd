@@ -180,7 +180,13 @@ func act(i: Interactable) -> bool:
 	if i.kind != "place_garage":
 		return false
 	var id: String = i.data.id
-	if visiting():
+	if visiting() and i.data["la"]:
+		# toute son île est à nous le temps de la visite : ses véhicules aussi. On ne les repeint pas, c'est tout.
+		main._ask("%s te prête %s. On sort avec ?" % [main.share.host_name if main.share.host_name != "" else "Ton ami", String(Db.vehicules[id].nom).to_lower()], [{"t": "Oui, en route !"}, {"t": "Pas maintenant"}], func(k: int) -> void:
+			if k == 0:
+				Vehicules.store().a[id] = int(fleet().get(id, 0))
+				leave(id))
+	elif visiting():
 		Son.play("ui_ouvrir", -8.0)
 		main.hud.toast("C'est à %s. On regarde avec les yeux" % main.share.host_name if main.share.host_name != "" else "On regarde avec les yeux", Style.icon(Vehicules.ICONS[id]))
 	elif not i.data["la"]:

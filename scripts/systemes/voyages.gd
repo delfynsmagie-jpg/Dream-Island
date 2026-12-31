@@ -86,9 +86,7 @@ func act(i: Interactable) -> bool:
 			if Expo.here():
 				main.expo.ask_leave()
 			elif Jeu.guest() and not Jeu.partner():
-				main.share.ask_leave()
-			elif main.share.company() and not Salon.on():
-				main._narrate(["Tes amis sont encore sur l'île. On ne largue pas les amarres sans eux."])
+				_visitor_quay()
 			elif not Jeu.own():
 				_ask_return()
 			elif not reached() or not main.batiments.opened("port"):
@@ -97,8 +95,8 @@ func act(i: Interactable) -> bool:
 				Son.play("ui_ouvrir", -5.0)
 				main._open_panel(_choice())
 		"train":
-			if not Salon.on() and (Jeu.guest() or main.share.company()):
-				main._narrate(["Le train des nuages ne prend qu'un voyageur à la fois. À plusieurs, on reste ici."])
+			if Jeu.guest() and not Jeu.partner():
+				_visitor_quay()
 		"stele":
 			Son.play("ui_ouvrir", -6.0)
 			var plan := Jeu.learn_from("ile:" + main.data.id())
@@ -156,15 +154,43 @@ func _choice() -> ChoixPanel:
 	return p
 
 
-func leave_for(id: String) -> void:
-	## Paie le passage, puis part. Le choix peut venir d'un dialogue : on attend qu'il soit terminé.
+func _visitor_quay() -> void:
+	## Chez un ami, la barque ramène à la maison, ou part en voyage avec tout le monde.
+	main._ask("On largue les amarres ?", [{"t": "Partir en voyage, tous ensemble"}, {"t": "Rentrer chez moi"}, {"t": "Encore un peu"}] if main.duel.can() else [{"t": "Rentrer chez moi"}, {"t": "Encore un peu"}], func(k: int) -> void:
+		if not main.duel.can():
+			k += 1
+		if k == 0:
+			_ask_where()
+		elif k == 1:
+			main.share.go_back())
+
+
+func _ask_where() -> void:
+	while main.mode == Main.Mode.DIALOGUE or main.panel != null or main._busy:
+		await main.get_tree().process_frame
+	var p := ChoixPanel.new("Partir ensemble", "%s reçoit une carte, et vient d'un toucher. Vous vous retrouvez là-bas." % Duel.names(main.duel.pals().map(main.duel.name_of)), Vector2(1080, 600))
+	p.leaves = true
+	for id: String in ILES.keys() + [Nuages.ID, Ensemble.VILLE]:
+		var need := main.both.lacks(id)
+		p.options.append([Ensemble.name_of(id), "Au niveau %d de ta partie." % need if need > 0 else "On y va ensemble.", load("res://assets/textures/carte_%s.png" % id) if id != Ensemble.VILLE else load("res://assets/textures/carte_ville.png"), func() -> void: main.duel.open("voyage", id), need == 0])
+	Son.play("ui_ouvrir", -5.0)
+	main._open_panel(p)
+
+
+func leave_for(id: String, now := false) -> void:
+	## Paie le passage, puis part. Le choix peut venir d'un dialogue : on attend qu'il soit terminé. « now » : tout est déjà décidé (voir Ensemble).
 	if _busy:
+		return
+	if not now and main.duel.can() and not Jeu.dream():
+		while main.mode == Main.Mode.DIALOGUE or main.panel != null:
+			await main.get_tree().process_frame
+		main.both.ask(id, func() -> void: leave_for(id, true))
 		return
 	_busy = true
 	if free_trip():
 		Jeu.state.calendrier["train"] = Clock.tour
-	elif not Jeu.use("perle_reve", 1):
-		_busy = false
+	elif not Jeu.use("perle_reve", 1) and main.share.trip.pass_key == "":
+		_busy = false                    # quand un ami nous emmène, le passage est offert
 		return
 	while main.mode == Main.Mode.DIALOGUE or main.panel != null:
 		await main.get_tree().process_frame

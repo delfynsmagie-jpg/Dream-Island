@@ -157,6 +157,7 @@ func _enter_tree() -> void:
 		if FileAccess.file_exists(p):    # l'île modèle n'existe plus depuis la 0.8.1 : sa partie à part s'en va avec elle
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	has_save = load_game()
+	_collect_mine()
 
 
 # --- sauvegarde -----------------------------------------------------------------------------
@@ -290,7 +291,10 @@ func peek(s: String) -> Dictionary:
 
 
 var guest_copy := false              ## essais : l'invité part avec une copie de sa partie
-const GUEST := "_invite"             ## partie de l'invité : son sac et ses piécettes chez les autres, à part de son solo
+const GUEST := "_invite"             ## partie de l'invité : l'île de l'ami y passe, sans jamais toucher à son solo
+## Ce qui est à soi, et que l'on emporte partout : en visite, on a ses piécettes, son sac, ses tenues et ses compagnons, ceux de sa partie. Tout le
+## reste (niveau, outils, véhicules, bâtiments…) est celui de l'île où l'on se trouve.
+const PERSO := ["songes", "bag", "bag_size", "look", "outfits", "saved_looks", "ventre", "effets", "profil", "fards", "compagnons", "allures", "motifs"]
 
 
 func multi() -> bool:
@@ -310,6 +314,8 @@ func fresh(nom: String, look: Dictionary) -> void:
 
 func guest_look(creatif := false) -> Dictionary:
 	## La tenue que porte notre invité : celle de sa dernière visite, ou celle du solo.
+	if not creatif and slot == "" and state.get("started", false):
+		return state.look                # en visite, on garde ses vêtements
 	var was := slot
 	var here := state
 	var has := has_save
@@ -322,9 +328,12 @@ func guest_look(creatif := false) -> Dictionary:
 
 
 func be_guest(creatif: bool) -> void:
-	## On accoste chez un ami : on laisse sa partie solo où elle en est, et l'on prend ses affaires d'invité.
+	## On accoste chez un ami : on laisse sa partie solo où elle en est, et l'on emporte ce qui est à soi (voir PERSO, et _collect_mine au retour).
 	var nom: String = state.name
 	var look: Dictionary = state.look
+	var own_ := {}
+	if slot == "" and state.get("started", false) and not creatif and not state.world.has("creatif"):
+		own_ = _personal(state)
 	slot = GUEST + ("_creatif" if creatif else "")
 	var mine: Dictionary = state.duplicate(true) if guest_copy else {}
 	has_save = load_game()
@@ -332,11 +341,68 @@ func be_guest(creatif: bool) -> void:
 		fresh(nom, look)
 		if guest_copy:
 			state = mine
+	elif not own_.is_empty() and not state.has("sien"):
+		# les visites d'avant avaient un sac à part : ce qu'il contenait revient à son propriétaire
+		own_.songes = int(own_.songes) + maxi(0, int(state.songes) - 100)
+		own_["ancien"] = [state.bag.duplicate(true), state.reserve.duplicate(true)]
+	if not own_.is_empty():
+		var old: Array = own_.get("ancien", [[], {}])
+		own_.erase("ancien")
+		state.merge(own_, true)
+		state.reserve = old[1]
+		for s: Array in old[0]:
+			state.reserve[s[0]] = int(state.reserve.get(s[0], 0)) + int(s[1])
+		state["sien"] = "%d_%d" % [int(Time.get_unix_time_from_system()), randi() % 100000]
 	state.name = nom
 	for f in ["rencontre_aubin", "tutoriel"]:
 		state.flags[f] = true
 	inventory_changed.emit()
 	songes_changed.emit(int(state.songes), 0)
+
+
+static func _personal(s: Dictionary) -> Dictionary:
+	var out := {}
+	for k: String in PERSO:
+		if s.has(k):
+			out[k] = s[k].duplicate(true) if s[k] is Dictionary or s[k] is Array else s[k]
+	return out
+
+
+func _collect_mine() -> void:
+	## Retour d'une visite, ou jeu fermé pendant une visite : ce que l'on portait revient dans sa partie, avec ce que l'on a ramassé là-bas.
+	## Chaque visite a son billet : même si le téléphone s'éteint au mauvais moment, rien n'est compté deux fois.
+	if slot != "" or not has_save or not slot_exists(GUEST):
+		return
+	var here := state
+	slot = GUEST
+	var there := load_game()
+	var g := state
+	slot = ""
+	state = here
+	has_save = true
+	if not there or not g.has("sien"):
+		return
+	var tour_ := Clock.guided
+	Clock.guided = true                  # chaque fichier garde ses propres tours : ce n'est pas le moment de les recompter
+	if String(here.get("repris", "")) != String(g.sien):
+		var suit: bool = here.outfits.has(Plongee.SUIT)
+		here.merge(_personal(g), true)
+		if not suit:
+			here.outfits.erase(Plongee.SUIT)      # la combinaison était celle de l'île
+		for id: String in g.reserve:
+			here.reserve[id] = int(here.reserve.get(id, 0)) + int(g.reserve[id])
+		here["repris"] = g.sien
+		save_game()
+	g.erase("sien")
+	g.reserve = {}
+	g.bag = []
+	g.songes = 100
+	slot = GUEST
+	state = g
+	save_game()
+	Clock.guided = tour_
+	slot = ""
+	state = here
 
 
 func join_salon(id: String, creatif: bool) -> void:
@@ -384,6 +450,7 @@ func use_slot(s: String) -> void:
 	## Passe d'une partie à l'autre (la sienne, l'île commune) sans mélanger les fichiers.
 	slot = s
 	has_save = load_game()
+	_collect_mine()
 	if has_save:
 		read_clock()                     # tout de suite : une sauvegarde faite pendant le changement garderait sinon les tours de l'autre partie
 

@@ -72,6 +72,7 @@ var calls := Appels.new()            ## les amis de la partie, où qu'ils soient
 var visits := Visites.new()          ## la liste d'amis : demander à venir, dire oui ou plus tard
 var far_room := ""                   ## la porte tirée au hasard où l'ami invité nous rejoint
 var _far_tries := 0
+var own_level := 0                   ## mon niveau à moi, dans ma partie : en visite, Jeu.level() est celui de l'île
 var _from_far := false               ## on est en visite chez un ami de la liste : au retour, on reprend sa partie là où elle en était
 var refused_why := ""                ## partie privée : pourquoi la porte est restée fermée
 var refused_for := 0
@@ -2079,7 +2080,8 @@ func _arrive(d: Dictionary) -> void:
 			Salon.hear(k, state_[k])
 		Jeu.state.merge({"visiteurs": {"qui": "", "jour": 0, "prochain": 0, "vus": {}}})
 	elif not again:
-		# son solo reste où il en est : ici, il a son sac d'invité, et l'avancée de l'île
+		# son solo reste où il en est : il emporte ses piécettes, son sac et ses tenues, et trouve l'avancée de l'île
+		own_level = Jeu.level()
 		Jeu.be_guest(w.has("creatif"))
 	if w.has("creatif"):
 		Avancee.unlock(Jeu.state)
@@ -2228,6 +2230,13 @@ func go_back() -> void:
 			main.save()                  # avec l'île de tous, telle qu'elle est à cet instant
 	close()
 	leave_visit("")
+
+
+func go_home_first() -> void:
+	## On quitte l'île de l'ami pour repartir aussitôt de chez soi : la partie se rouvre toute seule.
+	_from_far = true
+	go_back()
+	_from_far = true
 
 
 func leave_visit(text: String) -> void:

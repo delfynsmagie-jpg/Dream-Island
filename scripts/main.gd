@@ -73,6 +73,7 @@ var contest: Champions               ## le concours des compagnons
 var dive: SousMarin                  ## la visite des abysses en sous-marin
 var rally: Rallye                    ## les courses du circuit contre ses amis
 var duel: Duel                       ## les petits jeux de l'île, à deux ou plus
+var both: Ensemble                   ## partir en voyage à plusieurs
 var alive: Vivants                   ## poissons et insectes, les mêmes pour tous ceux qui sont là
 var expo: Expo                       ## le concours de la plus belle île, chaque semaine
 var avent: Avent                     ## le calendrier de l'Avent, en décembre
@@ -353,6 +354,7 @@ func _build_systems() -> void:
 	dive = SousMarin.new()
 	rally = Rallye.new()
 	duel = Duel.new()
+	both = Ensemble.new()
 	alive = Vivants.new()
 	expo = Expo.new()
 	avent = Avent.new()
@@ -370,7 +372,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, duel, alive, expo, avent, treehouse, gears, eatery]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, duel, both, alive, expo, avent, treehouse, gears, eatery]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)

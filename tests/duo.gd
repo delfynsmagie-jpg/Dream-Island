@@ -5466,7 +5466,7 @@ func _ready_to_ride(nom: String, look: Dictionary, wheels: Dictionary) -> void:
 	Jeu.state.eclats = Jeu.threshold(26)
 	for w: String in Habitants.order():
 		Jeu.set_flag("rencontre_" + w)
-	Jeu.state["vehicules"] = {"a": wheels, "choix": wheels.keys()[0]}
+	Jeu.state["vehicules"] = {"a": wheels, "choix": "" if wheels.is_empty() else wheels.keys()[0]}
 
 
 func _drive_to(there: Vector2, seconds := 14.0) -> void:
@@ -6091,6 +6091,48 @@ func _cost(seconds := 3.0) -> float:
 	return t / maxf(n, 1.0) * 1000.0
 
 
+func _what_weighs() -> void:
+	## Ce qui travaille pendant que l'on court : on endort chaque chose à son tour, et l'on regarde ce que l'on gagne.
+	var base := await _cost(1.5)
+	log_line("poids total : %.1f ms" % base)
+	var l := []
+	for c: Node in main.world.get_children() + main.get_children().filter(func(n: Node) -> bool: return n != main.world):
+		if c.process_mode == Node.PROCESS_MODE_DISABLED:
+			continue
+		var was := c.process_mode
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+		var now := await _cost(0.5)
+		c.process_mode = was
+		if base - now > 0.4:
+			l.append([base - now, "%s (%s)" % [c.name, c.get_script().resource_path.get_file() if c.get_script() else c.get_class()]])
+	l.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+	for q: Array in l.slice(0, 14):
+		log_line("   poids %.1f ms : %s" % q)
+
+
+func hote_poids() -> void:
+	## Mesure seulement : une course seul, puis avec une amie sur l'île.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0, "voiture": 2})
+	await _start_state()
+	var k := main.skates
+	k.go("voiture")
+	await _solo_race("voiture", "seul")
+	await pause(1.0)
+	await _what_weighs()
+	await _open_visit()
+	await must("Zoe arrive pendant la course", await real_wait(func(): return main.share.company(), 150.0))
+	await pause(3.0)
+	await _what_weighs()
+	flag("a_fini")
+
+
+func ami_poids() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _start_state()
+	await _go_visit()
+	await until("a_fini", 200.0)
+
+
 func _solo_race(sort: String, what: String) -> void:
 	## Une course contre les habitants, seul, alors que l'autre est là.
 	var k := main.skates
@@ -6552,3 +6594,69 @@ func ami_cimes2() -> void:
 	await until("volcan_a", 200.0)
 	await _far_isle("volcan", "forge", "b", "a")
 	await _far_isle("froid", "glacier", "b", "a")
+
+
+# --- partir ensemble, avec ses propres affaires ---------------------------------------------------------------------------------------------
+
+func hote_partir() -> void:
+	## Zoé est en visite avec ses piécettes à elle. Elle prend le vélo de Mika au garage, puis ils partent ensemble au Volcan.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0, "bateau": 1})
+	Jeu.state.songes = 4321
+	await _start_state()
+	await _open_visit()
+	await must("Zoe arrive", await real_wait(func(): return main.share.company(), 150.0))
+	await until("b_garage", 120.0)
+	# au port : une carte par île ; on choisit d'y aller avec elle
+	main.travel._ask_where()
+	await _pick_tile("L'île du Volcan")
+	await must("on attend Zoe", await real_wait(func(): return main.duel.step == "attente", 10.0))
+	await must("elle s'inscrit", await real_wait(func(): return main.duel.room.get("eq", []).size() == 2, 90.0))
+	await shot("partir_attente")
+	await press_node(main.duel._wait_ui._go)
+	await must("me voila sur l'ile du Volcan", await real_wait(func(): return Jeu.dream() and main.data.id() == "volcan" and playing(), 200.0))
+	await must("on s'y retrouve", await real_wait(func(): return main.share.trip.here().size() == 1 and main.share.trip.here()[0].noeud.visible, 90.0))
+	await check("c'est bien Zoe", main.share.trip.here()[0].nom == "Zoé")
+	await shot("partir_volcan")
+	flag("a_vu")
+	await until("b_vu", 120.0)
+	await check("mes piecettes sont toujours a moi (%d pour 4321)" % int(Jeu.state.songes), int(Jeu.state.songes) in range(4321, 5400))
+	await main.travel.go("")
+	await must("de retour chez moi", await real_wait(func(): return Jeu.own() and main.data.id() == "" and playing(), 120.0))
+	await check("la porte du rendez-vous est oubliee", main.share.trip.pass_key == "" and not main.share.trip.on)
+
+
+func ami_partir() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {})
+	Jeu.state["vehicules"] = {"a": {}, "choix": ""}
+	Jeu.state.songes = 777
+	Jeu.state.bag = [["pomme", 3]]
+	Jeu.state.outfits = Jeu.state.outfits + ["marinier"] if not Jeu.state.outfits.has("marinier") else Jeu.state.outfits
+	var clothes: Array = Jeu.state.outfits.duplicate()
+	await _start_state()
+	await _go_visit()
+	var purse := int(Jeu.state.songes)      # la première visite est un succès : il rapporte quelques piécettes
+	await check("chez Mika, j'ai mes piecettes a moi (%d pour 777)" % purse, purse in range(777, 1200))
+	await check("mon sac aussi", Jeu.total("pomme") == 3)
+	await check("et mes tenues", clothes.all(func(c: String) -> bool: return Jeu.state.outfits.has(c)))
+	await check("le niveau est celui de son ile", Jeu.level() == 26)
+	await check("ses vehicules sont a nous deux", "velo" in Vehicules.wheels())
+	# je gagne et je ramasse quelque chose ici
+	Jeu.earn(50)
+	Jeu.add_item("pomme", 2, true)
+	flag("b_garage")
+	var d := main.duel
+	await must("l'invitation de Mika", await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 120.0))
+	await shot("partir_invitation")
+	await press_node(d._invite.find_child("Rejoindre", true, false))
+	await must("inscrite", await real_wait(func(): return d.step == "attente", 20.0))
+	await must("me voila sur l'ile du Volcan", await real_wait(func(): return Jeu.dream() and main.data.id() == "volcan" and playing(), 200.0))
+	await check("partie de chez moi, avec ma partie a moi", Jeu.slot == "" and not Jeu.guest())
+	await check("mes piecettes sont revenues avec moi (%d)" % int(Jeu.state.songes), int(Jeu.state.songes) >= purse + 50)
+	await check("et ce que j'ai ramasse (%d pommes)" % Jeu.total("pomme"), Jeu.total("pomme") == 5)
+	await check("son velo est reste chez lui", not "velo" in Vehicules.wheels())
+	await must("on s'y retrouve", await real_wait(func(): return main.share.trip.here().size() == 1 and main.share.trip.here()[0].noeud.visible, 90.0))
+	flag("b_vu")
+	await until("a_vu", 120.0)
+	await main.travel.go("")
+	await must("de retour chez moi", await real_wait(func(): return Jeu.own() and main.data.id() == "" and playing(), 120.0))
+	await check("rien n'est compte deux fois (%d pommes)" % Jeu.total("pomme"), Jeu.total("pomme") == 5)

@@ -14,6 +14,7 @@ const SHY := 6.0                     ## quelqu'un qui ne se présente pas n'entr
 const M := Protocole.M
 
 var share: Partage
+var pass_key := ""                   ## partis d'une simple visite : le mot de passe que l'on s'est donné avant de quitter l'île (voir Ensemble)
 var web := Relais.new(true)
 var on := false
 var friends := {}                    ## numéro -> {nom, look, moi, noeud, rythme, quand, parle}
@@ -42,7 +43,11 @@ static func door(where: String) -> String:
 
 
 static func allowed() -> bool:
-	return Salon.on() and not Porte.web_off and Relais.url() != "" and Settings.get_v("multi") and Settings.get_v("salon_internet")
+	return Salon.on() and web_ok()
+
+
+static func web_ok() -> bool:
+	return not Porte.web_off and Relais.url() != "" and Settings.get_v("multi") and Settings.get_v("salon_internet")
 
 
 func here() -> Array:
@@ -54,10 +59,12 @@ func here() -> Array:
 
 func enter(where: String) -> void:
 	leave()
-	if where == "" or not allowed():
+	if where == "":
+		pass_key = ""                    # de retour chez soi : la promenade à plusieurs est finie
+	if where == "" or not (allowed() or pass_key != "" and web_ok()):
 		return
 	on = true
-	_room = door(where)
+	_room = door(where) if pass_key == "" else ("ensemble|%s|%s" % [pass_key, where]).sha1_text()
 	_tries = 0
 	_wait = 0.2
 

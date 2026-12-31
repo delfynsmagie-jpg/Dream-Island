@@ -27,7 +27,12 @@ var _going := false
 static func games() -> Dictionary:
 	## jeu -> [nom, pictogramme]
 	return {"skate": ["Le skatepark", "skateboard"], "saut": ["Le grand saut", "parachute"], "vol": ["Les jeux de l'aéroport", "avion"], "arcade": ["La borne d'arcade", "jeu"],
-		"minuit": ["La lumière de minuit", "lune"], "regate": ["La régate", "ancre"], "concours": ["Le concours des animaux", "coupe"]}
+		"minuit": ["La lumière de minuit", "lune"], "regate": ["La régate", "ancre"], "concours": ["Le concours des animaux", "coupe"], "voyage": ["Partir en voyage", "ancre"]}
+
+
+static func label(g: String, a: String) -> Array:
+	## Le nom et le pictogramme de ce que l'on propose ; pour un voyage, l'endroit où l'on va.
+	return ["%s, tous ensemble" % Ensemble.name_of(a), Ensemble.icon_of(a)] if g == "voyage" else games()[g]
 
 
 func me() -> int:
@@ -76,17 +81,17 @@ func ask(g: String, alone: Callable, plus := "") -> void:
 		alone.call()
 
 
-func who(title: String) -> int:
+func who(title: String, line := "", alone := "Comme d'habitude.") -> int:
 	## 1 : avec les amis ; 0 : tout seul ; -1 : on ferme la page.
 	while main.panel != null or main._busy:
 		await main.get_tree().process_frame
 	var l := pals().map(name_of)
 	var together_ := "Avec %s" % (l[0] if l.size() == 1 else "mes amis")
 	var said := {"n": -1}
-	var p := ChoixPanel.new(title, "%s %s là. Vous pouvez jouer ensemble : tout le monde part en même temps, et l'on voit le score de chacun." % [names(l), "est" if l.size() == 1 else "sont"], Vector2(960, 520))
+	var p := ChoixPanel.new(title, ("%s %s là. " % [names(l), "est" if l.size() == 1 else "sont"]) + (line if line != "" else "Vous pouvez jouer ensemble : tout le monde part en même temps, et l'on voit le score de chacun."), Vector2(960, 520))
 	p.leaves = true
 	p.options.append([together_, "On l'invite, et l'on part ensemble." if l.size() == 1 else "On les invite, et l'on part ensemble.", "amis", func() -> void: said.n = 1, true, Style.MENTHE])
-	p.options.append(["Tout seul", "Comme d'habitude.", "profil", func() -> void: said.n = 0, true, Style.CIEL])
+	p.options.append(["Tout seul", alone, "profil", func() -> void: said.n = 0, true, Style.CIEL])
 	main._open_panel(p)
 	await p.closed
 	await main.get_tree().process_frame
@@ -110,7 +115,7 @@ func _show() -> void:
 		_wait_ui.start.connect(_start)
 		main.layer.add_child(_wait_ui)
 		main.layer.move_child(_wait_ui, main.hud.get_index() + 1)
-	_wait_ui.show_room({"titre": "%s, à plusieurs" % games()[room.g][0], "attend": "On prévient tes amis. Touche « C'est parti ! » quand tout le monde est inscrit."}, room.chef == me(), room.eq.map(name_of))
+	_wait_ui.show_room({"titre": "%s, à plusieurs" % games()[room.g][0] if room.g != "voyage" else label(room.g, room.a)[0], "attend": "On prévient tes amis. Touche « C'est parti ! » quand tout le monde est inscrit."}, room.chef == me(), room.eq.map(name_of))
 
 
 func leave() -> void:
@@ -150,7 +155,7 @@ func _spread(from: int) -> void:
 	_said[from] = Time.get_ticks_msec() + 60000
 	Son.play("message", -6.0)
 	_drop()
-	_invite = InviteRecre.new(name_of(from), games()[offer.g][0], games()[offer.g][1], true)
+	_invite = InviteRecre.new(name_of(from), label(offer.g, offer.a)[0], label(offer.g, offer.a)[1], true)
 	_invite.answered.connect(func(yes: bool) -> void:
 		_drop()
 		if yes:
@@ -165,6 +170,9 @@ func join(from: int) -> void:
 		return
 	if offer.g == "concours" and Compagnons.current().is_empty():
 		main.hud.toast("Viens avec un compagnon qui te suit : c'est lui qui participe", Style.icon("patte"))
+		return
+	if offer.g == "voyage" and main.both.lacks(offer.a) > 0:
+		main.hud.toast("%s s'ouvre au niveau %d : continue ton aventure, tu y es presque" % [Ensemble.name_of(offer.a), main.both.lacks(offer.a)], Style.icon("verrou"))
 		return
 	step = "attente"
 	_silent = 0.0
@@ -182,11 +190,19 @@ func _start() -> void:
 	if room.eq.size() < 2:
 		main.hud.toast("Personne n'est encore inscrit. Patiente un peu, ou annule", Style.icon("amis"))
 		return
-	_tell_all({"e": "pars", "g": room.g, "a": room.a, "eq": room.eq})
+	if room.g == "voyage":
+		room["cle"] = Crypto.new().generate_random_bytes(16).hex_encode()      # le mot de passe de notre rendez-vous, là-bas
+	_tell_all({"e": "pars", "g": room.g, "a": room.a, "eq": room.eq, "cle": room.get("cle", "")})
 	_run()
 
 
 func _run() -> void:
+	if room.g == "voyage":
+		var to: String = room.a
+		var key := String(room.get("cle", ""))
+		_end()
+		main.both.depart(to, key)
+		return
 	step = "jeu"
 	scores = {}
 	_last = -1
@@ -360,7 +376,10 @@ func hears(from: int, d: Dictionary) -> void:
 			var eq := Protocole.list(d.get("eq"), MAX).filter(func(x: Variant) -> bool: return x is int)
 			if not games().has(g) or from not in eq:
 				return
-			offer = {"id": from, "g": g, "a": Protocole.text(d.get("a"), 24), "eq": eq, "t": DIT * 3.0}
+			var about := Protocole.text(d.get("a"), 24)
+			if g == "voyage" and about != Ensemble.VILLE and about != Nuages.ID and not Voyages.ILES.has(about):
+				return
+			offer = {"id": from, "g": g, "a": about, "eq": eq, "t": DIT * 3.0}
 			if step == "attente" and room.chef == from:
 				_silent = 0.0
 				if room.eq != eq:
@@ -395,6 +414,7 @@ func hears(from: int, d: Dictionary) -> void:
 				var eq := Protocole.list(d.get("eq"), MAX).filter(func(x: Variant) -> bool: return x is int)
 				if me() in eq and from in eq and not main._busy:
 					room.eq = eq
+					room["cle"] = Protocole.text(d.get("cle"), 40)
 					_run()
 				else:
 					_end()

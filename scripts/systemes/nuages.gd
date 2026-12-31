@@ -173,8 +173,8 @@ func act(i: Interactable) -> bool:
 		"chef_quai":
 			_duvet()
 		"train":
-			if not Salon.on() and (Jeu.guest() or main.share.company()):
-				return false             # Voyages explique pourquoi on ne part pas
+			if Jeu.guest() and not Jeu.partner():
+				return false             # chez un ami, Voyages propose de partir tous ensemble
 			Son.play("ui_ouvrir", -5.0)
 			main._open_panel(_choice())
 		"train_ciel":
@@ -240,8 +240,13 @@ func train_music(on: bool) -> void:
 		Son.play("train_ciel", -9.0)
 
 
-func rise() -> void:
+func rise(now := false) -> void:
 	if _busy:
+		return
+	if not now and main.duel.can() and not Jeu.dream():
+		while main.mode == Main.Mode.DIALOGUE or main.panel != null:
+			await main.get_tree().process_frame
+		main.both.ask(ID, func() -> void: rise(true))
 		return
 	_busy = true
 	while main.mode == Main.Mode.DIALOGUE or main.panel != null:

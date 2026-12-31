@@ -70,9 +70,7 @@ func act(i: Interactable) -> bool:
 					if k == 0:
 						leave())
 			elif Jeu.guest() and not Jeu.partner():
-				main._narrate(["C'est le bateau %s. Pour aller en ville, il faut partir de sa propre île." % Style.de(main.share.host_name)])
-			elif main.share.company() and not Salon.on():
-				main._narrate(["Tes amis sont encore sur l'île. On ne largue pas les amarres sans eux."])
+				main.travel._visitor_quay()
 			elif not reachable():
 				main._narrate(["Le paquebot pour Belle-Étoile, la grande ville. Il n'embarque que les habitués de la mer : reviens au niveau %d." % open_level()])
 			else:
@@ -86,7 +84,7 @@ func departures() -> ChoixPanel:
 	## Au guichet du paquebot.
 	var p := ChoixPanel.new("L'Étoile des Mers", "Le paquebot est toujours gratuit. Il fait l'aller-retour aussi souvent que tu veux.", Vector2(1000, 520))
 	p.leaves = true
-	p.options.append([NOM, "La grande ville : des boutiques, des habitants à rencontrer, la fête chaque soir. Les joueurs s'y retrouvent.", load("res://assets/textures/carte_ville.png"), go, true])
+	p.options.append([NOM, "La grande ville : des boutiques, des habitants à rencontrer, la fête chaque soir. Les joueurs s'y retrouvent.", load("res://assets/textures/carte_ville.png"), func() -> void: main.both.ask(Ensemble.VILLE, go), true])
 	return p
 
 
