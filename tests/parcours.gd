@@ -7644,7 +7644,8 @@ func e_baleineau() -> void:
 
 func e_graine() -> void:
 	## De retour : la graine a germé, on la plante, et elle grandit deux nuits de suite.
-	if Nuages.here():
+	var above := Nuages.here()
+	if above:
 		# par le même train : on s'assied, il s'en va par le ciel, et l'on descend à la gare
 		main.clouds.leave()
 		await check("au retour aussi, on monte dans le train", await wait(func(): return main.player.sitting, 12.0))
@@ -7652,7 +7653,7 @@ func e_graine() -> void:
 		await shot("train_retour")
 	if not await check("retour sur l'ile", await wait(func(): return not Jeu.away() and playing(), 90.0)):
 		return
-	await check("on descend a la gare", main.player.pos2().distance_to(main.batiments.threshold("gare")) < 2.5)
+	await check("on descend a la gare", not above or main.player.pos2().distance_to(main.batiments.threshold("gare")) < 2.5)
 	if Jeu.count("graine_lumiere") == 0 and Jeu.in_stock("pousse_lumiere") == 0:
 		Jeu.add_item("graine_lumiere", 1, true)
 		main.clouds.at_home()
@@ -8424,6 +8425,8 @@ func e_manoir() -> void:
 
 func _at_sea_work(b: String) -> void:
 	## Bâtit un grand ouvrage comme un joueur : on le demande à la mairie, on choisit sa côte, on valide, on attend.
+	if main.batiments.opened(b):
+		return
 	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(int(Db.batiments[b].niv)))
 	Jeu.state.songes = maxi(int(Jeu.state.songes), int(Db.batiments[b].prix) + 500)
 	for m: String in Db.batiments[b].mat:
@@ -10081,9 +10084,12 @@ func _ask_hermit(who: String) -> void:
 	await talk_through(["Viens habiter"], 14)
 
 
+var hermits := ["escarbille", "gresil"]
+
+
 func e_ermites() -> void:
 	## Trois séries de cinq questions : on se trompe, on attend, on réussit, et il fait ses valises.
-	for who: String in ["escarbille", "gresil"]:
+	for who: String in hermits:
 		var id := Ermites.isle(who)
 		await wait(playing, 8.0)
 		Jeu.state.calendrier["train"] = -1

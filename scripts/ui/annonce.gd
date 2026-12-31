@@ -49,6 +49,11 @@ func _next() -> void:
 	_data = d
 	_since = Time.get_ticks_msec()
 	var widest := size.x - 300.0             # tablette et grands caractères : une longue phrase passe à la ligne
+	if hud:
+		# la nouvelle se range à droite de la quête et de « Me guider » : ses longues phrases passent à la ligne pour y tenir
+		var room := hud.beside_goal()
+		if room.y - room.x > 470.0:
+			widest = minf(widest, room.y - room.x - 215.0)
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", Style.box(Style.CREME, 36, 18, 16, 5, Style.SOLEIL))
 	var h := HBoxContainer.new()
@@ -70,6 +75,9 @@ func _next() -> void:
 	v.mouse_filter = MOUSE_FILTER_IGNORE
 	var ti := Style.title(d[0], 31)
 	ti.mouse_filter = MOUSE_FILTER_IGNORE
+	if ti.get_minimum_size().x > widest + 39.0:
+		ti.custom_minimum_size.x = widest + 39.0
+		ti.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ti)
 	for l: Array in d[2]:
 		var r := HBoxContainer.new()
@@ -98,21 +106,42 @@ func _next() -> void:
 			_leave())
 	add_child(_card)
 	_card.reset_size()
-	_at = Vector2((size.x - _card.size.x) * 0.5, Style.safe_margins(self).y + 92.0)
-	if hud:
-		# le rappel de quête reste lisible : la nouvelle passe à sa droite quand il y a la place
-		var free := hud.beside_goal()
-		if _at.x < free.x and free.x + _card.size.x <= free.y:
-			_at += Vector2(free.x - _at.x, 12.0)
+	_card.minimum_size_changed.connect(_card.reset_size)
+	_at = _spot()
 	_card.position = Vector2(_at.x, -_card.size.y - 20.0)
 	# tant qu'elle glisse, elle ne prend pas le doigt : le bouton qu'elle survole répond toujours
 	var card := _card
 	card.mouse_filter = MOUSE_FILTER_IGNORE
 	_tw = _card.create_tween()
 	_tw.tween_property(_card, "position:y", _at.y, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tw.tween_callback(func() -> void: card.mouse_filter = MOUSE_FILTER_STOP)
+	_tw.tween_callback(func() -> void:
+		card.mouse_filter = MOUSE_FILTER_STOP
+		card.set_meta("la", true))
 	_tw.tween_interval(d[4])
 	_tw.tween_callback(_leave)
+
+
+func _spot() -> Vector2:
+	## Au milieu, en haut. Le rappel de quête et « Me guider » restent visibles : la nouvelle passe à leur droite, ou juste dessous.
+	var at := Vector2((size.x - _card.size.x) * 0.5, Style.safe_margins(self).y + 92.0)
+	if hud == null:
+		return at
+	var free := hud.beside_goal()
+	if at.x >= free.x and at.x + _card.size.x <= free.y:
+		return at
+	if free.x + _card.size.x <= free.y:
+		return Vector2(clampf(at.x, free.x, free.y - _card.size.x), at.y + 12.0)
+	return Vector2(at.x, maxf(at.y, hud.below_goal()))
+
+
+func _process(_delta: float) -> void:
+	## La quête vient de changer, son rappel a grandi : la nouvelle se pousse.
+	if _card == null or _card.has_meta("part") or not _card.has_meta("la") or Engine.get_process_frames() % 10 != 0:
+		return
+	var to := _spot()
+	if to.distance_to(_at) > 3.0:
+		_at = to
+		_card.create_tween().tween_property(_card, "position", _at, 0.22).set_trans(Tween.TRANS_SINE)
 
 
 func _leave() -> void:

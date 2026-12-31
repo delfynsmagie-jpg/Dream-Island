@@ -784,6 +784,11 @@ func beside_goal() -> Vector2:
 	return Vector2(a, b)
 
 
+func below_goal() -> float:
+	## Sous le rappel et sous « Me guider » : la place d'une nouvelle trop large pour passer à côté.
+	return maxf(_under_goal(), _lead_text.position.y + _lead_text.size.y + 8.0 if _lead_text.visible else 0.0)
+
+
 func _under_goal() -> float:
 	## Les petits messages se rangent sous le rappel, quelle que soit sa hauteur.
 	return goal.position.y + goal.size.y + 10.0 if goal.visible else Style.safe_margins(self).y + 84.0

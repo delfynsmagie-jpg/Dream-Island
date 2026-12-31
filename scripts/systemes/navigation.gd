@@ -457,6 +457,7 @@ func _reach() -> void:
 		q = p + (q - p).normalized() * 2.4      # dans l'eau, on peut toujours remonter à bord : on nagera jusqu'à lui
 	_boat_i.pos.x = q.x
 	_boat_i.pos.z = q.y
+	_boat_i.priority = 3 if p.distance_to(q) < 1.9 else 1      # tout contre la coque, c'est le bateau que l'on veut, pas la canne à pêche
 
 
 func _hull() -> Vector2:

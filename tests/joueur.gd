@@ -10,7 +10,7 @@ const REVIENT := 14                  ## étapes entre deux allers-retours à l'�
 const ENTIERS := {
 	"dessin": ["motifs"], "cabane": ["cabane"], "skatepark": ["skatepark"], "piscine": ["piscine"], "concours_betes": ["concours"], "montgolfiere": ["ballon"], "ecurie": ["ecurie"], "sous_marin": ["fosse"],
 	"grotte": ["grotte"], "large": ["mer"], "enigmes": ["enigmes"], "abysses": ["abysses", "temple"], "ville": ["ville", "plaisirs", "fete_ville", "invitation"], "recre": ["recre"], "defis": ["parcours", "arene", "manoir"], "stade": ["stade", "colosse"],
-	"volcan": ["volcan", "forge", "ermites"], "scene": ["groupe"], "metiers": ["metiers"], "restaurant": ["restaurant"], "train": ["ciel", "vide"], "soleils": ["soleils"], "ciel_coeur": ["baleineau"], "graine": ["graine"], "froid": ["froid", "glacier"],
+	"volcan": ["volcan", "forge"], "scene": ["groupe"], "metiers": ["metiers"], "restaurant": ["restaurant"], "train": ["ciel", "vide"], "soleils": ["soleils"], "ciel_coeur": ["baleineau"], "graine": ["graine"], "froid": ["froid", "glacier"],
 	"airs": ["aeroport"], "reserve": ["reserve"], "marchandises": ["cargo"], "belle_nuit": ["belle_nuit"],
 }
 
@@ -1621,8 +1621,9 @@ func p_en_mer() -> void:
 	await _outside()
 	if not Clock.is_between(7.0, 20.0):
 		await _time(10.0)
-	main.player.teleport(main.sea.spot_of("ponton"), Vector2(0, 1))
-	await wait(func(): return main.current != null and main.current.label == "Prendre la mer", 6.0)
+	await _walk(main.sea.spot_of("ponton"), 0.8)
+	if not await check("au bout du chemin, on prend la mer", await wait(func(): return main.current != null and main.current.label == "Prendre la mer", 6.0)):
+		return
 	await act()
 	if not await check("a bord", await wait(func(): return main.player.floats() and playing(), 10.0)):
 		return
@@ -1667,6 +1668,16 @@ func p_vingt_clients() -> void:
 	if left > 0:
 		Jeu.stat("clients_servis", left)
 	await pause(1.0)
+
+
+func p_quiz_escarbille() -> void:
+	hermits = ["escarbille"]
+	await _with("ermites")
+
+
+func p_quiz_gresil() -> void:
+	hermits = ["gresil"]
+	await _with("ermites")
 
 
 func p_prises_abysses() -> void:
@@ -1829,23 +1840,30 @@ func p_pepite() -> void:
 		Jeu.stat("pepites")
 
 
-func p_outil_or() -> void:
+func _craft(id: String) -> void:
+	## Va à l'établi, ouvre le bon onglet, et fabrique.
 	await _outside()
-	var id := "hache_or"
 	await _bring(Db.recettes[id].mat)
 	var b := near(func(i: Interactable) -> bool: return i.kind == "etabli")
 	if not await check("l'etabli", b != null):
 		return
 	await reach(b)
 	await act()
-	await wait(func(): return main.panel is EtabliPanel, 5.0)
+	if not await check("l'etabli s'ouvre", await wait(func(): return main.panel is EtabliPanel, 5.0)):
+		return
 	await pause(0.5)
-	var c := main.panel.find_children("*", "Case", true, false).filter(func(x: Case) -> bool: return x.get_meta("id", "") == id) if main.panel else []
-	if await check("la recette de la hache doree", not c.is_empty()):
-		await press_node(c[0])
+	var p := main.panel as EtabliPanel
+	p.show_tab(EtabliPanel.group(id))
+	await pause(0.3)
+	if await check("la recette est au livre : %s" % id, p.entries(p.tab).any(func(e: Dictionary) -> bool: return e.id == id and not e.verrou)):
+		p.choose(id)
 		await pause(0.3)
 		await press_text("Fabriquer")
-		await pause(1.0)
+		await pause(1.2)
+
+
+func p_outil_or() -> void:
+	await _craft("hache_or")
 
 
 func p_danser() -> void:
@@ -2125,22 +2143,17 @@ func _harvest(s: String) -> void:
 
 func p_atelier_ciel() -> void:
 	await _back_home("hache")
-	await _bring(Db.recettes.lanterne_nuage.mat)
-	var b := near(func(i: Interactable) -> bool: return i.kind == "etabli")
-	if b == null:
-		return
-	await reach(b)
-	await act()
-	await wait(func(): return main.panel is EtabliPanel, 5.0)
-	await pause(0.5)
-	var c := main.panel.find_children("*", "Case", true, false).filter(func(x: Case) -> bool: return x.get_meta("id", "") == "lanterne_nuage") if main.panel else []
-	if await check("la recette de la lanterne-nuage", not c.is_empty()):
-		(main.panel as EtabliPanel)._scroll.ensure_control_visible(c[0]) if "_scroll" in main.panel else null
-		await pause(0.2)
-		await press_node(c[0])
-		await pause(0.3)
-		await press_text("Fabriquer")
-		await pause(1.0)
+	await _craft("lanterne_nuage")
+
+
+func p_confiance_ciel() -> void:
+	## Les cœurs et les visites se gagnent en plusieurs semaines.
+	Jeu.add_friendship("aurore", 200)
+	for c: Array in Celestes.CONFIANCE.aurore:
+		if Celestes.best_kept() < 2 and String(c[1]).begins_with("stat:"):
+			Jeu.stat(String(c[1]).trim_prefix("stat:"), int(c[2]))
+	log_line("conditions remplies : %d" % Celestes.best_kept())
+	await pause(1.0)
 
 
 func p_coeurs_ciel() -> void:
@@ -2172,12 +2185,6 @@ func p_histoire_ciel() -> void:
 			log_line("service de %s : %s" % [w, Missions.progress(id).map(func(x: Array) -> String: return "%s %d/%d" % [x[1], x[2], x[3]])])
 		await meet_villager(v, ["C'est fait"])
 		await wait(playing, 6.0)
-
-
-func p_confiance_ciel() -> void:
-	await pause(1.0)
-	if Celestes.best_kept() < 2:
-		log_line("conditions remplies : %d" % Celestes.best_kept())
 
 
 func p_pierre_ciel() -> void:

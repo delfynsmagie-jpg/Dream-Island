@@ -3790,6 +3790,41 @@ func t_passerelles() -> void:
 	check("la passerelle se dégage, le reste ne bouge pas", Monde.degager(w) == 2 and w.rochers.keys() == ["r2"] and w.buissons.is_empty() and w.arbres.size() == 1 and Monde.degager(w) == 0)
 
 
+func t_acces_ouvrages() -> void:
+	## Chaque grand ouvrage, posé dans tous les sens au milieu de l'herbe : de son entrée, on arrive à pied à tout ce que l'on peut y faire.
+	Jeu.state.started = true
+	var W := _world()
+	Jeu.monde.maison.niveau = 3
+	(W.walk as WalkMap).build_grid()
+	for b: String in Db.points:
+		var acts: Array = Db.points[b].get("actes", [])
+		if acts.is_empty() or Batiments.on_water(b) or not Db.batiments.has(b):
+			continue
+		var bad := []
+		var tried := 0
+		for turn in 16:
+			var r := turn * 22.5
+			var c: Vector2 = W.batiments.suggest(b, Vector2(52 + turn % 3 * 0.25, 2 + turn % 2 * 0.25), r, true)
+			if W.batiments.check(b, c.x, c.y, r) != "":
+				continue
+			tried += 1
+			var id := "essai"
+			Jeu.monde.batiments[id] = {"b": b, "x": c.x, "z": c.y, "r": r, "j": 0}
+			W.batiments.put(id)
+			W.walk.rebuild_area(c, 12.0)
+			var s := Batiments.threshold_of(b)
+			var door := Batiments.local2(c, deg_to_rad(r), s.x, s.y)
+			for i: Interactable in W.batiments.nodes[id].acts:
+				var q := Vector2(i.pos.x, i.pos.z)
+				var way: PackedVector2Array = W.walk.find_path(door, q)
+				if way.is_empty() or way[-1].distance_to(q) >= i.radius:
+					bad.append([i.kind, r])
+			W.batiments.take_away(id)
+			Jeu.monde.batiments.erase(id)
+			W.walk.rebuild_area(c, 12.0)
+		check("%s : tout est accessible dans les %d sens essayes (%s)" % [b, tried, bad], bad.is_empty() and tried >= 12)
+
+
 func t_ouvrages() -> void:
 	## Le temps des travaux avance avec la vraie heure ; dormir le termine ; l'accélérer coûte cher et se paie en piécettes.
 	Jeu.state.started = true
