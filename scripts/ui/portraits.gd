@@ -63,4 +63,13 @@ static func _take(p: Dictionary) -> SubViewport:
 	sun.rotation_degrees = Vector3(-38, 34, 0)
 	vp.add_child(sun)
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(vp)
+	_again(vp)
 	return vp
+
+
+static func _again(vp: SubViewport) -> void:
+	## Une seconde photo, un instant plus tard : la toute première peut être prise avant que la bête ait fini de prendre la pose.
+	for k in 5:
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	if is_instance_valid(vp):
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE

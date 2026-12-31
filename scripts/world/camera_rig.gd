@@ -320,6 +320,11 @@ func _sweep() -> void:
 		_aside = _aside or who.aside
 
 
+func on_shot() -> bool:
+	## Un plan choisi, comme au cinéma.
+	return not _shot.is_empty()
+
+
 func clear_shot(now := false) -> void:
 	_shot = {}
 	if now:

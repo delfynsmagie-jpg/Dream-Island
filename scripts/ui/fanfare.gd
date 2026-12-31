@@ -2,6 +2,8 @@ class_name Fanfare
 extends Control
 ## Un très grand moment, en haut de l'écran : un titre et une phrase, sur un ruban. Rien à toucher.
 
+static var alive := 0                ## combien à l'écran : les petites nouvelles attendent leur tour
+
 var _title := ""
 var _line := ""
 var _t := 0.0
@@ -11,6 +13,14 @@ var _out := false
 func _init(title := "", line := "") -> void:
 	_title = title
 	_line = line
+
+
+func _enter_tree() -> void:
+	alive += 1
+
+
+func _exit_tree() -> void:
+	alive -= 1
 
 
 func _ready() -> void:

@@ -1147,7 +1147,8 @@ func _process(delta: float) -> void:
 		_ease_title(delta)
 		return
 	hud.quiet = at_play()
-	var quiet := hud.quiet or box.is_open() or chantier.active or photo.active or _creator != null or jobs.step != "" or recess.step not in ["", "attente"] or abyss.swimming() or NouvelAn.minute
+	var quiet := hud.quiet or box.is_open() or chantier.active or photo.active or _creator != null or jobs.step != "" or recess.step not in ["", "attente"] or abyss.swimming() or NouvelAn.minute \
+		or Fanfare.alive > 0 or mode == Mode.CINEMATIQUE and cam.on_shot()
 	if news.hold != quiet:
 		news.hold = quiet                # les bonnes nouvelles attendent la fin de la conversation, du service ou de la partie
 	if not inside:

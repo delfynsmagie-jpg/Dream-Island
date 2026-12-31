@@ -4714,7 +4714,7 @@ func e_grotte() -> void:
 func e_animaux() -> void:
 	## L'île terminée a ses compagnons et sa ferme ; la page du carnet les montre tous, chacun avec ses couleurs.
 	await e_vitrine()
-	await check("six compagnons, onze betes", Compagnons.all().size() == 6 and Ferme.store().size() == 11)
+	await check("huit compagnons, onze betes", Compagnons.all().size() == 8 and Ferme.store().size() == 11)
 	await wait(func(): return main.pets.pet != null, 5.0)
 	await check("Biscuit nous suit", main.pets.pet != null and main.pets.pet.bete.espece == "chiot")
 	await view(Vector2(-43.5, 16.5), 0.0, 9.0, 0.4)

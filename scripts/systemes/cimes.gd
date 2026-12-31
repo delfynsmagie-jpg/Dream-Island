@@ -206,7 +206,8 @@ func _gate(id: String, p: Vector2, y: float, glow: ShaderMaterial) -> void:
 	## La façade, ses deux battants et ses trois lumières.
 	_put(id, "facade", Vector3(p.x, y, p.y), 0.0, glow)
 	for s: float in [-1.0, 1.0]:
-		_doors.append(_put(id, "battant", Vector3(p.x + s * 1.36, y, p.y + 0.18), 0.0 if s < 0.0 else PI, glow))
+		# le battant de droite est l'image de celui de gauche dans un miroir : ses ferrures et son anneau sont du bon côté
+		_doors.append(_put(id, "battant", Vector3(p.x + s * 1.36, y, p.y + 0.18), 0.0, glow, Vector3(-s, 1.0, 1.0)))
 		main.walk.add_circle(p.x + s * 2.1, p.y + 0.15, 0.80)
 	_walls.append(main.walk.add_box(p.x, p.y - 0.10, 1.5, 0.35))
 	for k in CLES:
@@ -233,7 +234,7 @@ func _mark(k: int, on: bool) -> void:
 func _swing() -> void:
 	var a := smoothstep(0.0, 1.0, _open) * deg_to_rad(104.0)
 	_doors[0].rotation.y = a
-	_doors[1].rotation.y = PI - a
+	_doors[1].rotation.y = -a
 
 
 func _keys_of(id: String, L: Dictionary, glow: ShaderMaterial) -> void:
