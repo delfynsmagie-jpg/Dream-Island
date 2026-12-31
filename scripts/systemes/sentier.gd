@@ -3,7 +3,7 @@ extends Systeme
 ## « Me guider » : des pas de lumière au sol, du joueur jusqu'à l'endroit de la quête suivie, et une étoile qui flotte au-dessus. On ne se
 ## perd plus. Le bouton est à côté du rappel de la quête ; le choix reste d'une fois sur l'autre.
 
-const PAS_ := 0.95                   ## écart entre deux lumières
+const PAS_ := 1.05                   ## écart entre deux lumières
 const LOIN := 17.0                   ## on n'éclaire que le bout de chemin devant soi
 const N := 18
 ## une étape sans lieu précis : ce qu'il faut toucher pour la faire. On montre le plus proche.
@@ -64,18 +64,20 @@ func _setup() -> void:
 
 
 static func _step_mesh() -> ArrayMesh:
-	## Un chevron tout rond : on voit d'un coup d'œil dans quel sens aller.
+	## Un chevron bien rond, cerné d'orange : on voit d'un coup d'œil dans quel sens aller, sur l'herbe comme sur les pavés.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for s: float in [-1.0, 1.0]:
-		var a := Vector3(0.0, 0.0, 0.20)
-		var b := Vector3(0.0, 0.0, 0.05)
-		var c := Vector3(s * 0.21, 0.0, -0.03)
-		var d := Vector3(s * 0.21, 0.0, -0.18)
-		for v: Vector3 in [a, c, b, b, c, d]:
-			st.set_normal(Vector3.UP)
-			st.set_color(Color.WHITE)
-			st.add_vertex(v)
+	for layer: Array in [[0.075, 0.0, Color(0.92, 0.42, 0.10, 0.85)], [0.0, 0.012, Color.WHITE]]:
+		var g: float = layer[0]
+		for s: float in [-1.0, 1.0]:
+			var a := Vector3(0.0, layer[1], 0.27 + g)
+			var b := Vector3(0.0, layer[1], 0.06 - g * 0.9)
+			var c := Vector3(s * (0.27 + g * 0.8), layer[1], -0.02 + g * 0.55)
+			var d := Vector3(s * (0.27 + g * 0.8), layer[1], -0.23 - g * 0.75)
+			for v: Vector3 in [a, c, b, b, c, d]:
+				st.set_normal(Vector3.UP)
+				st.set_color(layer[2])
+				st.add_vertex(v)
 	return st.commit()
 
 
@@ -231,7 +233,7 @@ func _draw(_delta: float) -> void:
 			var dir := (b - a) / d
 			while at <= done + d and n < N and at < LOIN:
 				var p := a + dir * (at - done)
-				var y := maxf(main.walk.height(p.x, p.y), main.walk.water_y(p.x, p.y) if main.walk.depth(p.x, p.y) > 0.05 else -100.0) + 0.07
+				var y := maxf(main.walk.height(p.x, p.y), main.walk.water_y(p.x, p.y) if main.walk.depth(p.x, p.y) > 0.05 else -100.0) + 0.15
 				var u := clampf((at - 1.1) / (LOIN - 1.1), 0.0, 1.0)
 				var s := 1.0 + 0.16 * sin((at - _k * 2.0) * 1.3)
 				mm.set_instance_transform(n, Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.y)).scaled(Vector3.ONE * s), Vector3(p.x, y, p.y)))

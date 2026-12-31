@@ -210,6 +210,15 @@ func put(id: String) -> void:
 		var key := "%s:%d" % [id, r.ways.size()]
 		walk.add_way(key, PackedVector2Array(k.map(func(q: Array) -> Vector2: return local2(c, yaw, q[0], q[1]))))
 		r.ways.append(key)
+	# ce que l'on peut y faire : [x, hauteur, z, rayon, genre, mot, pictogramme] (la piscine, le skatepark, la réserve…)
+	for k: Array in pts.get("actes", []):
+		var q := local2(c, yaw, k[0], k[2])
+		r.acts.append(inter.add(Interactable.make(k[4], Vector3(q.x, y + float(k[1]), q.y), float(k[3]), k[5], k[6], {"id": id, "lieu": b}, 2)))
+	r["mobiles"] = {}
+	for k: Array in pts.get("mobiles", []):
+		var piece := _mesh(root, "bat_" + b, k[0], r.mat)
+		piece.position = Vector3(k[1], k[2], k[3])
+		r.mobiles[k[0]] = piece
 	_extras(id, o, r, pts)
 	for k in pts.get("lum", []).size():
 		var l: Array = pts.lum[k]
@@ -457,6 +466,21 @@ func remove_tent(who: String) -> void:
 
 
 # --- questions utiles aux autres systèmes ---------------------------------------------------------------
+
+func spot(b: String, x: float, z: float) -> Vector2:
+	## Un point de ce bâtiment (dans son repère), sur l'île ; INF s'il n'est pas bâti.
+	var id := find(b)
+	if id == "" or not nodes.has(id) or nodes[id].work:
+		return Vector2.INF
+	var r: Dictionary = nodes[id]
+	return local2(Vector2(r.at.x, r.at.z), r.yaw, x, z)
+
+
+func ready_node(b: String) -> Dictionary:
+	## Tout ce que l'on sait d'un bâtiment terminé et affiché ; vide sinon.
+	var id := find(b)
+	return nodes[id] if id != "" and nodes.has(id) and not nodes[id].work else {}
+
 
 func find(b: String) -> String:
 	## Numéro du bâtiment de ce type, ou vide. En ville, où les immeubles se ressemblent, on peut donner le numéro lui-même.

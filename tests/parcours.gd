@@ -9497,3 +9497,181 @@ func e_fards() -> void:
 		await shot("fard_" + id)
 	Jeu.state.look["fard"] = ""
 	main.player.avatar.paint("")
+
+
+func _raise(b: String, near_ := Vector2(38, 8)) -> bool:
+	## Bâtit d'un coup un des grands ouvrages, là où il y a de la place.
+	await wait(playing, 8.0)
+	if main.batiments.find(b) != "":
+		return true
+	var c := Vector2.INF
+	for at: Vector2 in [near_, Vector2(30, 6), Vector2(44, 4), Vector2(-34, 8), Vector2(24, 14), Vector2(52, 2), Vector2(36, -6), Vector2(-20, 14)]:
+		var q := main.batiments.suggest(b, at, 0.0)
+		if main.batiments.check(b, q.x, q.y, 0.0) == "":
+			c = q
+			break
+	if not await check("une place pour %s" % b, c != Vector2.INF):
+		return false
+	Jeu.monde.batiments[b] = {"b": b, "x": c.x, "z": c.y, "r": 0.0, "v": 0, "j": 0}
+	main.batiments.put(b)
+	main.world.refresh_grass(c, 9.0)
+	var th := main.batiments.threshold(b)
+	main.player.teleport(th, Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.6)
+	await check("%s : on arrive devant a pied" % b, not main.walk.find_path(Main.START, th).is_empty())
+	return true
+
+
+func e_skatepark() -> void:
+	if not await _raise("skatepark"):
+		return
+	main.cam.dist = 13.0
+	await pause(1.0)
+	await shot("skate_parc")
+	main.skate.play("skate")
+	await wait(func(): return main.skate.running, 14.0)
+	await pause(0.3)
+	await shot("skate_depart")
+	var t0 := Time.get_ticks_msec()
+	var seen := {}
+	var g := main.skate
+	var way := 1.0
+	var last := 0
+	while g.running and Time.get_ticks_msec() - t0 < 190000:
+		# un joueur moyen : il va d'une rampe à l'autre, et tente une figure dès qu'il est en l'air
+		if absf(g.p.x) > 3.2:
+			way = -signf(g.p.x) if g.ground and g.v.x * g.p.x < 0.0 else signf(g.p.x)
+		g.ui.pad.stick = Vector2(way, clampf(-g.p.z * 0.6, -0.5, 0.5))
+		if not g.ground and not g.rail and g.v.y > 1.2 and g.trick.is_empty():
+			g.ui.pad.stick = [Vector2.ZERO, Vector2(0, -1), Vector2(1, 0), Vector2(0, 1)][last % 4]
+			last += 1
+			g._hit("figure")
+		var k: String = "air" if not g.ground and g.trick.is_empty() else (String(g.trick.id) if not g.trick.is_empty() else ("rampe" if absf(g.p.x) > 4.4 else "sol"))
+		if not seen.has(k) and (k in ["rampe", "sol"] or g.p.y > 1.2 and (g.trick.is_empty() or float(g.trick.t) > 0.15)):
+			seen[k] = 1
+			await shot("skate_" + k)
+		await get_tree().process_frame
+	log_line("skate : %d points, %s, meilleur enchainement %d" % [g.score, str(g.done), g.best_chain])
+	await check("la partie s'arrete toute seule, avec des figures (%s)" % str(seen.keys()), seen.size() >= 4)
+	await wait(func(): return main.panel is ConcertPanel, 8.0)
+	await pause(1.2)
+	await shot("skate_fin")
+	await check("le record est garde (%d)" % int(JeuIle.mine("skate").record), int(JeuIle.mine("skate").record) > 0)
+	await press_text("Terminer")
+	await wait(playing, 10.0)
+	await check("on ressort a pied, devant le parc", main.player.ride.id == "" and main.player.pos2().distance_to(main.batiments.threshold("skatepark")) < 1.5)
+	await pause(0.5)
+	await shot("skate_sortie")
+
+
+func e_piscine() -> void:
+	## Se baigner, sortir, le grand toboggan, le plongeoir.
+	if not await _raise("piscine"):
+		return
+	main.cam.dist = 14.0
+	await pause(1.4)
+	await check("l'eau et le canard sont la", is_instance_valid(main.pool._water) and is_instance_valid(main.pool._duck))
+	await shot("piscine")
+	var r := main.batiments.ready_node("piscine")
+	var spots_ := {}
+	for i: Interactable in r.acts:
+		spots_[i.kind] = i
+	await check("trois choses a y faire (%s)" % str(spots_.keys()), spots_.has("baignade") and spots_.has("toboggan") and spots_.has("plongeoir"))
+	for k: String in spots_:
+		var q: Interactable = spots_[k]
+		var way := main.walk.find_path(main.batiments.threshold("piscine"), Vector2(q.pos.x, q.pos.z))
+		await check("on arrive a pied : %s" % k, not way.is_empty() and way[-1].distance_to(Vector2(q.pos.x, q.pos.z)) < q.radius)
+	main.pool.act(spots_.baignade)
+	await check("dans l'eau", await wait(func(): return main.pool.state == "bain", 6.0))
+	main.hud.stick = Vector2(0.7, -0.6)
+	await pause(1.2)
+	await shot("piscine_nage")
+	main.hud.stick = Vector2.ZERO
+	await pause(0.4)
+	await check("le bouton propose de sortir", await wait(func(): return main.current != null and main.current.kind == "sortie_bain", 4.0))
+	await act()
+	await check("on ressort habille, sur la margelle", await wait(func(): return main.pool.state == "" and playing(), 6.0) and not main.walk.blocked(main.player.pos2(), 0.1))
+	await pause(0.4)
+	main.pool.act(spots_.toboggan)
+	await wait(func(): return main.pool.state == "glisse", 8.0)
+	await wait(func(): return main.pool._k > 9.0 or main.pool.state != "glisse", 6.0)
+	await shot("toboggan_haut")
+	await wait(func(): return main.pool._k > 27.0 or main.pool.state != "glisse", 6.0)
+	await shot("toboggan_bas")
+	await check("plouf", await wait(func(): return main.pool.state == "bain", 8.0) and int(Jeu.state.stats.get("glissades", 0)) >= 1)
+	await pause(0.25)
+	await shot("toboggan_plouf")
+	await pause(0.5)
+	main.pool._leave()
+	await wait(func(): return main.pool.state == "" and playing(), 6.0)
+	main.pool.act(spots_.plongeoir)
+	await pause(1.75)
+	await shot("plongeoir_saut")
+	await check("plongeon", await wait(func(): return main.pool.state == "bain", 8.0) and int(Jeu.state.stats.get("plongeons_piscine", 0)) >= 1)
+	await pause(0.3)
+	await shot("plongeoir_eau")
+	main.pool._leave()
+	await check("tout est fini, on marche", await wait(func(): return main.pool.state == "" and playing(), 6.0))
+	var seats := main.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "assise" and i.label == "S'allonger")
+	await check("deux transats", seats.size() == 2)
+
+
+func e_ballon() -> void:
+	## La montgolfière : une balade, puis le grand saut dans les anneaux.
+	if not await _raise("montgolfiere"):
+		return
+	main.cam.dist = 15.0
+	main.cam.pitch = 0.30
+	await pause(1.2)
+	await shot("ballon")
+	var b := main.balloon
+	b._begin(true)
+	await wait(func(): return b.running, 14.0)
+	b.ui.pad.keys.bruleur.finger = 3
+	await wait(func(): return b.pos.y > 14.0, 40.0)
+	await shot("ballon_monte")
+	b.ui.pad.stick = Vector2(0.2, -1.0)
+	await wait(func(): return b.pos.y > 24.0, 40.0)
+	await shot("ballon_haut")
+	b.ui.pad.stick = Vector2.ZERO
+	b._hit("saut")
+	await wait(func(): return b.fell > 2.5 or b.phase != "chute", 10.0)
+	await shot("ballon_chute")
+	await wait(func(): return b.phase == "voile" and b._open_k > 0.9, 14.0)
+	await pause(0.5)
+	await shot("ballon_voile")
+	await check("la balade finit au sol", await wait(playing, 60.0) and int(Jeu.state.stats.get("balades_ballon", 0)) == 1)
+	await check("a pied, sur la terre ferme", not main.walk.blocked(main.player.pos2(), 0.1))
+	await pause(0.6)
+	b._begin(false)
+	await wait(func(): return b.running, 14.0)
+	await wait(func(): return b.pos.y > 28.0, 30.0)
+	await shot("saut_haut")
+	b._hit("saut")
+	await wait(func(): return b.fell > 5.0 or b.phase != "chute", 8.0)
+	b._hit("saut")
+	var t0 := Time.get_ticks_msec()
+	var pics := 0
+	while b.running and Time.get_ticks_msec() - t0 < 90000:
+		# il vise l'anneau suivant, puis la cible
+		var goal: Vector3 = b.target
+		for x: Array in b._rings:
+			if not x[2] and x[1].y < b.pos.y + 0.6:
+				goal = x[1]
+				break
+		var want := Vector2(goal.x - b.pos.x, goal.z - b.pos.z)
+		var a := angle_difference(b.yaw, atan2(want.x, want.y))
+		b.ui.pad.stick = Vector2(clampf(-a * 1.6, -1, 1), clampf(-(want.length() * 0.35) * maxf(0.0, cos(a)) + 0.35, -1.0, 0.7))
+		if b.phase == "voile" and pics < 2 and (pics == 0 or b.pos.y < 7.0):
+			pics += 1
+			await shot("saut_voile_%d" % pics)
+		await get_tree().process_frame
+	log_line("saut : %d points, %d anneaux, a %.1f m" % [b.score, b.through, b.landed])
+	await wait(func(): return main.panel is ConcertPanel, 10.0)
+	await pause(1.0)
+	await shot("saut_fin")
+	await check("on compte les points", int(JeuIle.mine("saut").record) == b.score and b.score > 0)
+	await press_text("Terminer")
+	await check("on est a pied", await wait(playing, 10.0) and not main.walk.blocked(main.player.pos2(), 0.1))

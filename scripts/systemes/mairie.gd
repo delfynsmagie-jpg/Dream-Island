@@ -234,7 +234,7 @@ func _at_sea(b: String) -> void:
 		await main.get_tree().create_timer(0.1).timeout
 	if not main.inside and main.chantier.open("batiment"):
 		main.chantier.start_building(b)
-		main.chantier.ui.say("Glisse le long de la côte : il se range tout seul contre le rivage. Puis valide" if b in ChantierUI.EN_MER else "Glisse ton garage où tu veux, tourne-le, puis valide", 7.0)
+		main.chantier.ui.say("Glisse le long de la côte : il se range tout seul contre le rivage. Puis valide" if b in ChantierUI.EN_MER else "Glisse, tourne, puis valide. La flèche montre l'entrée", 7.0)
 
 
 # --- feu d'artifice ------------------------------------------------------------------------------------------------

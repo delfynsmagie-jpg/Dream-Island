@@ -5,7 +5,7 @@ extends Control
 ## dehors, deux métiers : poser des objets et modeler l'île. Les maisons se demandent à la mairie, qui ouvre « bati »
 const MODES := [["decor", "Décorer", "meuble"], ["ile", "Modeler l'île", "ile"]]
 const EN_MER := ["aeroport", "quai_cargo"]      ## les grands ouvrages : ils se posent sur la mer, contre le rivage
-const OUVRAGES := ["remise"] + EN_MER              ## ce que l'on commande à la mairie, pièce par pièce : son garage, l'aéroport, le quai
+const OUVRAGES := ["remise", "cabane", "skatepark", "piscine", "montgolfiere", "ecurie", "restaurant", "reserve"] + EN_MER              ## ce que l'on commande à la mairie, pièce par pièce : son garage, l'aéroport, le quai
 const LIBRE := ["bati", "Bâtir", "maison"]      ## troisième métier, sur une île créative
 const OUT := {
 	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"], ["ferme", "Animaux", "patte"]],

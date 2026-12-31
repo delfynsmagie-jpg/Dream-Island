@@ -29,6 +29,7 @@ func _build() -> void:
 	var n := Bouton.pill(_no, Color("#e9e2d3"), "", 28)
 	n.ink = Style.NUIT
 	n.name = "Non"
+	n.visible = _no != ""                # une bonne nouvelle n'attend qu'un « Merci »
 	n.pressed.connect(func() -> void:
 		answered.emit(false)
 		close())

@@ -352,5 +352,140 @@
    24
   ],
   "desc": "Une grande porte, des outils au mur, et un plateau pour chaque véhicule. On y range tout ce qui roule, et l'on repart avec celui que l'on veut."
+ },
+ "cabane": {
+  "nom": "Cabane dans les arbres",
+  "article": "la",
+  "chapeau": "cupule de gland",
+  "tenancier": "",
+  "niv": 7,
+  "prix": 2600,
+  "mat": {
+   "bois": 34,
+   "branche": 20,
+   "fibre": 16
+  },
+  "temps": 540,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Une échelle, un plancher rond, et une petite pièce rien qu'à toi, tout en haut. Tu la meubles comme tu veux. Il y a même une balançoire."
+ },
+ "skatepark": {
+  "nom": "Skatepark",
+  "article": "le",
+  "chapeau": "casque",
+  "tenancier": "",
+  "niv": 8,
+  "prix": 3200,
+  "mat": {
+   "caillou": 40,
+   "bois": 14,
+   "minerai": 8
+  },
+  "temps": 600,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Deux grandes rampes, une bosse et une barre. Prends ta planche, enchaîne les figures, et bats ton record."
+ },
+ "piscine": {
+  "nom": "Piscine",
+  "article": "la",
+  "chapeau": "chapeau de paille",
+  "tenancier": "",
+  "niv": 9,
+  "prix": 4200,
+  "mat": {
+   "caillou": 44,
+   "argile": 26,
+   "minerai": 6
+  },
+  "temps": 720,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Un bassin, un plongeoir, des transats, et surtout un très grand toboggan. L'eau est toujours à la bonne température."
+ },
+ "montgolfiere": {
+  "nom": "Montgolfière",
+  "article": "la",
+  "chapeau": "haut-de-forme",
+  "tenancier": "",
+  "niv": 12,
+  "prix": 6500,
+  "mat": {
+   "fibre": 60,
+   "bois": 26,
+   "cristal": 1
+  },
+  "temps": 900,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Une nacelle en osier et un ballon rayé. On monte au-dessus de l'île, et l'on redescend en parachute."
+ },
+ "ecurie": {
+  "nom": "Écurie",
+  "article": "l'",
+  "chapeau": "chapeau de cow-boy",
+  "tenancier": "",
+  "niv": 13,
+  "prix": 7000,
+  "mat": {
+   "bois": 56,
+   "caillou": 24,
+   "fibre": 24
+  },
+  "temps": 900,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Un poney à monter, et un coin bien chaud pour les bébés animaux. Ça sent le foin et la carotte."
+ },
+ "restaurant": {
+  "nom": "Mon restaurant",
+  "article": "le",
+  "chapeau": "toque",
+  "tenancier": "",
+  "niv": 17,
+  "prix": 12000,
+  "mat": {
+   "bois": 48,
+   "caillou": 40,
+   "argile": 30,
+   "minerai": 12
+  },
+  "temps": 1200,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Six tables, une cuisine, et ta carte à toi. Les habitants viennent manger ce que tu sais cuisiner."
+ },
+ "reserve": {
+  "nom": "Réserve",
+  "article": "la",
+  "chapeau": "casque d'explorateur",
+  "tenancier": "",
+  "niv": 21,
+  "prix": 16000,
+  "mat": {
+   "bois": 80,
+   "caillou": 50,
+   "fibre": 40,
+   "cristal": 2
+  },
+  "temps": 1500,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Un grand enclos, une mare et un abri. Remplis la mangeoire : des animaux sauvages viennent s'installer, l'un après l'autre."
  }
 }
