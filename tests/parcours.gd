@@ -8355,7 +8355,7 @@ func e_arene() -> void:
 		var was := [main.share.role, main.share.me, main.defis.me()]
 		main.share.role = "ami"
 		main.share.me = 9
-		var still := main.defis.me() == was[2] and not g.mine().is_empty()
+		var still: bool = main.defis.me() == was[2] and not g.mine().is_empty()
 		main.share.role = was[0]
 		main.share.me = was[1]
 		await check("%s : si la ligne tombe, je reste le meme joueur" % q[0], still)
