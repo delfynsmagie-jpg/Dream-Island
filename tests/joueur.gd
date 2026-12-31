@@ -2090,10 +2090,14 @@ func p_balade() -> void:
 		await _time(11.0)
 	Vehicules.store().choix = "tandem"
 	var v: Voisin
-	for w: String in Residents.settled():
-		var x := main.folk.all.get(w) as Voisin
-		if x and x.visible and not x.away:
-			v = x
+	for turn in 2:
+		for w: String in Residents.settled():
+			var x := main.folk.all.get(w) as Voisin
+			if x and x.visible and not x.away:
+				v = x
+		if v == null:
+			_neighbour_out()
+			await pause(0.5)
 	if not await check("un voisin est dehors", v != null):
 		return
 	v.force_near(Vector2(main.walk.nearest_free(Vector2(1.5, 5.5))), Vector2(0, 1))

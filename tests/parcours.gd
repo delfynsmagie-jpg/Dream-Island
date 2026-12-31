@@ -1828,6 +1828,12 @@ func press_tile(title: String) -> void:
 	## Touche une grande tuile de la fenêtre ouverte.
 	for t in main.panel.find_children("*", "Tuile", true, false):
 		if t.get_meta("id", "") == title:
+			var up: Node = t.get_parent()
+			while up and not up is ScrollContainer:
+				up = up.get_parent()
+			if up:
+				(up as ScrollContainer).ensure_control_visible(t)      # tout en bas : on fait défiler, comme un vrai joueur
+				await pause(0.15)
 			await tap(t.get_global_transform() * (t.size * 0.5))
 			return
 	await check("trouver la tuile « %s »" % title, false)
@@ -8784,7 +8790,9 @@ func e_aeroport() -> void:
 	await shot("avion_rentre")
 	# --- l'hélicoptère se pose sur l'île, puis rentre tout seul ; un voisin est à la deuxième place
 	_settle_one()
-	await wait(func(): return not main.pair.neighbours().is_empty(), 25.0)
+	if not await wait(func(): return not main.pair.neighbours().is_empty(), 25.0):
+		_neighbour_out()                 # ils sont tous chez eux, ou au travail : l'un d'eux sort prendre l'air
+		await pause(0.5)
 	var pals := main.pair.neighbours()
 	await check("des voisins veulent bien monter (%s)" % str(pals), pals.size() > 0)
 	if pals.size() > 0:
@@ -8813,6 +8821,18 @@ func e_aeroport() -> void:
 	await check("et l'on n'est pas coince", not main.walk.blocked(main.player.pos2(), 0.2) and main.walk.connected(main.player.pos2(), home))
 	main.player.teleport(home + Vector2(60, 0) if home.x < 0.0 else home - Vector2(60, 0))
 	await check("si l'on s'eloigne, il rentre a l'aeroport", await wait(func(): return Vol.mine().heli.is_empty(), 60.0))
+
+
+func _neighbour_out() -> void:
+	for w: String in Residents.settled():
+		var x := main.folk.all.get(w) as Voisin
+		if x == null:
+			continue
+		x.away = false
+		x.duty = {}
+		x.visible = true
+		x.force_near(Vector2(main.walk.nearest_free(main.batiments.threshold("maison") + Vector2(1.5, 2.0))), Vector2(0, 1))
+		return
 
 
 func _settle_one() -> String:
