@@ -7439,7 +7439,9 @@ func e_ciel() -> void:
 		await check("%s est la" % w, main.folk.all.has(w))
 	var v: Voisin = main.folk.all.get("azur")
 	if v:
-		v.force_near(Vector2(main.walk.nearest_free(v.pos2())), Vector2(0, 1))
+		# devant le quai, où l'on a la place : ailleurs, il pouvait être en train de passer un pont
+		var quay: Array = main.data.layout.lieux.quai
+		v.force_near(Vector2(main.walk.nearest_free(Vector2(quay[0], float(quay[1]) + 4.6))), Vector2(0, 1))
 		v._timer = 60.0
 		main.player.teleport(_beside(v.pos2()), Vector2(-0.2, -1))
 		await meet_villager(v)
