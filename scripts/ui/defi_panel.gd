@@ -10,6 +10,7 @@ var pick := 0
 var rank := 1
 var solo := "Jouer"
 var many := ""                       ## « Jouer à plusieurs », « Rejoindre Zoé » ; vide : pas possible
+var shut: Array = []                 ## cartes que l'on montre sans pouvoir les choisir
 var why := ""                        ## ce qui s'écrit à la place quand ce n'est pas possible
 
 var _tiles: Array[Tuile] = []
@@ -77,6 +78,8 @@ func together(text: String, reason: String) -> void:
 
 
 func _choose(how: String) -> void:
+	if pick in shut:
+		return
 	chosen.emit(pick, rank, how)
 	close()
 
@@ -96,6 +99,8 @@ func _show() -> void:
 		if x != "":
 			lines.append(x)
 	_note.text = "\n".join(lines)
+	for b: Bouton in [_go, _with]:
+		b.enabled = pick not in shut
 
 
 func _layout() -> void:

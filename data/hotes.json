@@ -1522,5 +1522,95 @@
    }
   },
   "saisons": {}
+ },
+ "crampon": {
+  "nom": "Crampon",
+  "metier": "arbitre du Stade, et tient le sifflet",
+  "couleur": "#4F8FE0",
+  "modele": "res://assets/models/boreal.glb",
+  "echelle": 1.02,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.033,
+    0.044
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.02,
+    0.006,
+    0.006,
+    0.1
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.095,
+    0.004
+   ],
+   "bouche_style": 0,
+   "sourire": 0.4,
+   "joues": 0.5,
+   "paupiere": 0.74,
+   "iris": "#4F8FE0",
+   "cil": "#232c47",
+   "sourcil": "#2A2E4E",
+   "bouche": "#f2a23a",
+   "joue": "#f7a3b0",
+   "texture": "res://assets/textures/habitants/crampon_visage.png",
+   "dos": "#3A3F66",
+   "sombre": "#2A2E4E"
+  },
+  "ciel_couleurs": [
+   "#FFF0C8",
+   "#8FD08A",
+   "#4F8FE0",
+   "#F0705E"
+  ],
+  "voix": {
+   "hauteur": 1.16,
+   "variation": 0.16
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#8FD08A",
+    "b": "#8FD08A",
+    "c": "#FFF0C8"
+   },
+   "collier_ete": {
+    "a": "#FFF0C8",
+    "b": "#8FD08A",
+    "c": "#FFFFFF",
+    "d": "#4F8FE0"
+   },
+   "noeud": {
+    "a": "#F0705E",
+    "b": "#F0705E",
+    "c": "#FFD35C"
+   },
+   "monocle": {
+    "a": "#FFD35C",
+    "b": "#FFD35C",
+    "c": "#FFD35C"
+   },
+   "chapeau": {
+    "a": "#4F8FE0",
+    "b": "#FFFFFF",
+    "c": "#FFD35C"
+   }
+  },
+  "saisons": {}
  }
 }

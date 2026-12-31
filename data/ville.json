@@ -224,6 +224,22 @@
    "ville": true,
    "icone": "gant"
   },
+  "stade": {
+   "nom": "Le Stade",
+   "article": "le",
+   "chapeau": "ballon",
+   "tenancier": "",
+   "niv": 15,
+   "prix": 0,
+   "mat": {},
+   "desc": "Une pelouse, des buts, et un ballon plus grand que le gardien. Le dimanche, il y a quelqu'un de plus grand encore.",
+   "heures": [
+    0,
+    24
+   ],
+   "ville": true,
+   "icone": "foot"
+  },
   "manoir": {
    "nom": "Le Manoir des Ombres",
    "article": "le",

@@ -28,6 +28,7 @@ lieu("palais_jeux", "Le Palais des Jeux", "le", "bonnet de fou", "Trois jeux, z�
 lieu("voisins", "La Maison des Voisins", "la", "bonnet à pompon", "C'est ici que l'on se trouve une île, un voisin, ou les deux.", "tamaris", (8, 22), "tete")
 for k, n in (("melon", "melon"), ("canotier", "canotier"), ("pointu", "chapeau pointu"), ("haut", "haut-de-forme"), ("beret", "béret")): lieu("imm_" + k, "Immeuble", "l'", n, "Des fenêtres, des balcons, et des voisins derrière.")
 lieu("arene", "L'Arène Boum", "", "casque de mousse", "Des gants gros comme des oreillers, un rond de cordes, et zéro bobo. On y boxe en riant.", "", (0, 24), "gant")
+lieu("stade", "Le Stade", "le", "ballon", "Une pelouse, des buts, et un ballon plus grand que le gardien. Le dimanche, il y a quelqu'un de plus grand encore.", "", (0, 24), "foot")
 lieu("manoir", "Le Manoir des Ombres", "le", "chapeau de sorcier", "Cinq salles, beaucoup d'ombres, et quelqu'un qui n'aime pas qu'on sonne chez lui.", "", (0, 24), "fantome")
 lieu("parcours", "Le Grand Parcours", "le", "casquette à hélice", "Des blocs de mousse, des gouffres de mousse, et une cloche tout au bout. Pas en mousse.", "", (0, 24), "sauter")
 lieu("grande_tour", "La Tour du Chapeau", "la", "trois hauts-de-forme", "Trois chapeaux l'un sur l'autre. De là-haut, on voit presque demain.", "", (0, 24), "monter")

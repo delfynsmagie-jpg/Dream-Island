@@ -19,7 +19,7 @@ const TOUT := {
 	"mille_tiroirs": ["Mille Tiroirs", "meuble", 2.72, 3.33], "paillette": ["Haute couture", "cintre", 2.72, 3.08], "coiffeur": ["Coiffeur", "cheveux", 2.72, 2.98],
 	"casserole": ["Restaurant", "manger", 2.72, 3.13], "octave": ["Musique et jouets", "note", 2.72, 3.03], "verriere": ["Fleuriste", "fleur", 2.72, 3.13],
 	"palais_jeux": ["Palais des Jeux", "jeu", 2.72, 3.23], "voisins": ["Maison des Voisins", "tete", 2.72, 3.03], "grand_port": ["Grand Port", "ancre", 2.90, 3.01],
-	"arene": ["L'Arène", "gant", 2.72, 3.13], "manoir": ["Manoir", "fantome", 2.72, 3.06], "parcours": ["Le Parcours", "sauter", 2.72, 3.13],
+	"arene": ["L'Arène", "gant", 2.72, 3.13], "stade": ["Le Stade", "foot", 2.72, 3.13], "manoir": ["Manoir", "fantome", 2.72, 3.06], "parcours": ["Le Parcours", "sauter", 2.72, 3.13],
 	"etoffes": ["Étoffes du Ciel", "cintre", 2.46, 3.16],
 	"aeroport": ["Aéroport", "avion", 2.66, 2.88, -5.6], "quai_cargo": ["Marchandises", "cargo", 1.98, 1.98, 3.1],
 	"remise": ["Garage", "voiture", 2.80, 3.20], "restaurant": ["Mon restaurant", "restaurant", 2.86, 3.24], "ecurie": ["Écurie", "fer", 2.92, 2.62],

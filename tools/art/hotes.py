@@ -53,6 +53,9 @@ HOTES = {
                      tenue=dict(haut=T("#3A3F5C", "#F6DFB8", "#E8663F"), bas=T("#4F6FA8", "#38507E", "#FFC23D"), foulard=T("#E8663F", "#E8663F", "#FFF1DC"))),
     "petarade": dict(base="caramel", nom="Pétarade", metier="fait briller les motos, et vend de quoi rouler", couleur="#E8663F", dos="#5A5470", sombre="#38334C", teintes={"#FFF3DC": "#F6E9F2"}, ciel=["#FFE08A", "#FF9A5C", "#E0567E", "#5A5470"], visage=dict(iris="#E0567E", sourcil="#38334C", cil="#221e30", cils=2), echelle=1.02, voix=(1.12, 0.32),
                      tenue=dict(haut=T("#FFFFFF", "#E8663F", "#3A3F5C", p="rayures", pc="#E8663F", scale=7), bas=T("#3A3F5C", "#262A42", "#FFC23D"), foulard=T("#E0567E", "#E0567E", "#FFF1DC"))),
+    # au Stade : l'arbitre
+    "crampon": dict(base="boreal", nom="Crampon", metier="arbitre du Stade, et tient le sifflet", couleur="#4F8FE0", dos="#3A3F66", sombre="#2A2E4E", teintes={}, ciel=["#FFF0C8", "#8FD08A", "#4F8FE0", "#F0705E"], visage=dict(iris="#4F8FE0", sourcil="#2A2E4E"), echelle=1.02, voix=(1.16, 0.16),
+                    tenue=dict(noeud=T("#F0705E", "#F0705E", "#FFD35C"), monocle=T("#FFD35C", "#FFD35C", "#FFD35C"), chapeau=T("#4F8FE0", "#FFFFFF", "#FFD35C"))),
 }
 
 

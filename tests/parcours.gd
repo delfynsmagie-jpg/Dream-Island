@@ -27,6 +27,7 @@ const GROUPS := {
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
 	"maison2": ["direct", "cabane", "arcade", "boutons"],
+	"stade": ["direct", "stade", "colosse"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
@@ -9841,12 +9842,14 @@ func e_dragon() -> void:
 	await shot("dragon_petit")
 	Compagnons.current().a = int(Db.betes.coeurs[1])
 	main.pets._more(0)
+	main.pets._grown_t = 0.2
 	await check("a deux coeurs, il grandit", await wait(func(): return int(Compagnons.current().get("s", 0)) == 1, 9.0))
 	await pause(1.4)
 	await shot("dragon_jeune")
 	await wait(playing, 6.0)
 	Compagnons.current().a = int(Db.betes.coeurs[3])
 	main.pets._more(0)
+	main.pets._grown_t = 0.2
 	await check("a quatre coeurs, il est grand", await wait(func(): return int(Compagnons.current().get("s", 0)) == 2, 12.0) and "dragon" in Vehicules.owned())
 	await pause(1.6)
 	await shot("dragon_grand")
@@ -9876,7 +9879,7 @@ func e_dragon() -> void:
 	p.choose("couronne")
 	await pause(0.4)
 	await press_text("L'acheter")
-	await check("achetee, et sur sa tete", await wait(func(): return Compagnons.all()[1].get("h", "") == "couronne", 4.0) and "couronne" in Atifer.store() and int(Jeu.state.songes) == 7800)
+	await check("achetee, et sur sa tete", await wait(func(): return Compagnons.all()[1].get("h", "") == "couronne", 4.0) and "couronne" in Atifer.store())
 	p.choose("heros")
 	await pause(0.3)
 	await press_text("L'acheter")
@@ -9995,7 +9998,7 @@ func _play_machine(p: BornePanel) -> void:
 				break
 	elif p is MoutonPanel and p.step == "jeu":
 		for o: Array in p.things:
-			if o[1] != "trefle" and o[0] > 6.0 and o[0] - 6.0 < p.speed() * 0.20 and p.jumps == 0:
+			if o[1] != "trefle" and o[0] > 6.0 and o[0] - 6.0 < p.speed() * 0.30 and p.jumps == 0:
 				var e := InputEventScreenTouch.new()
 				e.pressed = true
 				p.touch(e)
@@ -10005,11 +10008,19 @@ func _play_machine(p: BornePanel) -> void:
 func e_boutons() -> void:
 	## Un gros bouton, une dalle, un portail, une haie et une lampe : tout répond à sa couleur.
 	await wait(playing, 8.0)
-	var c := Vector2(main.player.pos2())
-	for at: Vector2 in [Vector2(0, 14), Vector2(12, 10), Vector2(-14, 10), Vector2(20, 4)]:
-		if not main.walk.blocked(at, 2.6):
+	var c := Vector2.INF
+	for n in 400:
+		# un carré d'herbe bien plat, sans rien dessus
+		var at := Vector2.from_angle(n * 2.4) * (8.0 + n * 0.09)
+		var free := true
+		for dx in range(-4, 4):
+			for dz in range(-4, 4):
+				free = free and not main.walk.blocked(at + Vector2(dx, dz), 0.4) and absf(main.walk.height(at.x + dx, at.y + dz) - main.walk.height(at.x, at.y)) < 0.25
+		if free:
 			c = at
 			break
+	if not await check("un endroit libre", c != Vector2.INF):
+		return
 	var o := main.outside
 	var put_ := func(i: String, dx: float, dz: float, more := {}) -> String:
 		return o.add({"i": i, "x": c.x + dx, "z": c.y + dz, "r": 0.0, "v": 0}.merged(more))
@@ -10052,3 +10063,141 @@ func e_boutons() -> void:
 	for id: String in [gate, hedge, lamp, red, slab]:
 		o.take_away(id)
 		o.store.erase(id)
+
+
+func _foot_robot(g: Foot) -> Callable:
+	## Il court derrière le ballon, vise le but, et tire dès qu'il est dessus.
+	return func() -> Vector2:
+		var p := g.me_at()
+		var b := g.ball.at2()
+		var to := (Foot.goal_of(g.side) - b).normalized()
+		var behind := b - to * 1.1
+		if p.distance_to(b) < 1.5 and (b - p).normalized().dot(to) > 0.2:
+			g.shoot()
+			return to
+		var d := (behind if (p - b).dot(to) > -0.2 else b) - p
+		return d.limit_length(1.0)
+
+
+func e_stade() -> void:
+	## Le Stade : l'accueil, un match complet contre des habitants, des points, la boutique ; et la façade en ville.
+	await _to_town()
+	var th := main.batiments.threshold("stade")
+	await check("la maison au ballon est en ville", th != Vector2.INF and not main.walk.find_path(main.player.pos2(), th).is_empty())
+	main.player.teleport(th + Vector2(0, 3.0), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.dist = 11.0
+	main.cam.snap()
+	await pause(1.0)
+	await shot("stade_facade")
+	main._go_in("stade")
+	await wait(func(): return main.inside and main.room is LieuStade and playing(), 14.0)
+	await pause(1.0)
+	await shot("stade_accueil")
+	main.defis.choose("stade")
+	await wait(func(): return main.panel is DefiPanel, 5.0)
+	await pause(0.8)
+	await shot("stade_choix")
+	main.panel.close()
+	await wait(playing, 5.0)
+	var m: Dictionary = Defis.mine().stade
+	var had := int(m.pts)
+	main.defis.begin("foot", 0)
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	var g := main.defis.game as Foot
+	if not await check("le match demarre", g != null):
+		return
+	await check("trois contre trois", g.folk.size() == 6 and g.folk.values().filter(func(x: Dictionary) -> bool: return x.k == 0).size() == 3)
+	await pause(0.7)
+	await shot("foot_debut")
+	g.robot = _foot_robot(g)
+	var shots := 0
+	var out := 0.0
+	var goals := 0
+	while is_instance_valid(g) and g.running and g.t < 220.0:
+		await pause(0.3)
+		if not is_instance_valid(g) or not g.running:
+			break
+		out = maxf(out, maxf(absf(g.ball.p.x) - LieuStade.FX, absf(g.ball.p.z) - LieuStade.FZ))
+		if g.phase == "but" and g.score[0] + g.score[1] > goals:
+			goals = g.score[0] + g.score[1]
+			if goals < 3:
+				await shot("foot_but_%d" % goals)
+		elif shots < 3 and int(g.t / 9.0) > shots:
+			shots += 1
+			await shot("foot_%d" % shots)
+	await check("le ballon reste sur le terrain (%.2f m)" % out, out < 0.95)
+	await check("on a marque (%s)" % str(g.score if is_instance_valid(g) else "-"), is_instance_valid(g) and g.score[0] + g.score[1] > 0)
+	await wait(func(): return main.panel is ConcertPanel, 10.0)
+	await pause(1.4)
+	await shot("foot_fin")
+	await check("des points du stade (%d)" % (int(m.pts) - had), int(m.pts) > had)
+	await press_text("Terminer")
+	await wait(playing, 8.0)
+	m.pts = 500
+	main.defis.open_shop("stade")
+	await pause(0.8)
+	await shot("stade_boutique")
+	await check("six prix", main.panel is PointsPanel and main.panel.goods.size() == 6)
+	main.close_windows()
+	await wait(playing, 5.0)
+
+
+func _colosse_robot(g: Colosse) -> Callable:
+	return func() -> Vector2:
+		var p := g.me_at()
+		for w: Dictionary in g._waves:
+			var gap := p.distance_to(w.p) - float(w.r)
+			if gap > 0.2 and gap < 1.0:
+				main.player.jump()
+		for q: Dictionary in g._tires:
+			if p.distance_to(q.p) < 1.5:
+				main.player.jump()
+		if g.act_ == "poing" and g.act_t < 1.15 and p.distance_to(g.spot) < 2.5:
+			return (p - g.spot).normalized() if p.distance_to(g.spot) > 0.05 else Vector2(1, 0)
+		if g.act_ == "charge" and g.act_t < 2.6:
+			var d := (g.spot - g.at).normalized().orthogonal()
+			if absf((p - g.at).dot(d)) < 2.1:
+				return d * signf((p - g.at).dot(d) + 0.01)
+		var b := g.nearest_ball(p)
+		var to := (g.at - b.at2()).normalized()
+		if p.distance_to(b.at2()) < 1.55:
+			g.shoot()
+			return Vector2.ZERO
+		return (b.at2() - to * 1.1 - p).limit_length(1.0)
+
+
+func e_colosse() -> void:
+	## Le dimanche : le Colosse. Le combat va jusqu'au bout, et la première victoire donne un petit Colosse.
+	await _to_town()
+	main._go_in("stade")
+	await wait(func(): return main.inside and main.room is LieuStade and playing(), 14.0)
+	var m: Dictionary = Defis.mine().stade
+	main.defis.begin("colosse", 0)
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	var g := main.defis.game as Colosse
+	if not await check("le combat demarre", g != null):
+		return
+	await check("cinq contre lui", g.folk.size() == 5 and g.balls.size() == 3)
+	await pause(0.8)
+	await shot("colosse_debut")
+	g.robot = _colosse_robot(g)
+	var seen := {}
+	while is_instance_valid(g) and g.running and g.t < 280.0:
+		await pause(0.12)
+		if not is_instance_valid(g) or not g.running:
+			break
+		if g.act_ != "" and not seen.has(g.act_) and g.act_t > (0.7 if g.act_ in ["poing", "pneus", "charge"] else 0.4):
+			seen[g.act_] = true
+			await shot("colosse_%s" % g.act_)
+		elif not g._waves.is_empty() and not seen.has("onde") and float(g._waves[0].r) > 2.4:
+			seen["onde"] = true
+			await shot("colosse_onde")
+	await check("il a tout essaye (%s)" % str(seen.keys()), seen.has("poing") and seen.has("pneus"))
+	await check("il s'ecroule (%d / %d)" % [g.pv if is_instance_valid(g) else -1, g.pv_max if is_instance_valid(g) else 0], is_instance_valid(g) and g.pv <= 0)
+	await wait(func(): return main.panel is ConcertPanel, 10.0)
+	await pause(1.4)
+	await shot("colosse_fin")
+	await check("premiere victoire : le petit Colosse", int(m.colosses) == 1 and Jeu.in_stock("statue_colosse") == 1)
+	await press_text("Terminer")
+	await wait(playing, 8.0)

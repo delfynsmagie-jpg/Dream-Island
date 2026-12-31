@@ -1,6 +1,6 @@
 class_name Defis
 extends Parties
-## Les trois maisons de défis de Belle-Étoile : l'arène Boum, le manoir des Ombres et le Grand Parcours.
+## Les maisons de défis de Belle-Étoile : l'arène Boum, le manoir des Ombres, le Grand Parcours et le Stade.
 ## On y joue seul, ou avec les joueurs de la ville : l'un ouvre, les autres le rejoignent d'où ils sont. Celui qui ouvre mène la partie.
 ## L'arène et le manoir donnent des points, à échanger sur place. Le parcours donne des piécettes.
 
@@ -8,6 +8,8 @@ const JEUX := {
 	"parcours": {"lieu": "parcours", "nom": "Le Grand Parcours", "icone": "sauter", "max": 1},
 	"boxe1": {"lieu": "arene", "nom": "Un contre un", "icone": "gant", "max": 2},
 	"boxe2": {"lieu": "arene", "nom": "Deux contre deux", "icone": "gant", "max": 4},
+	"foot": {"lieu": "stade", "nom": "Le foot géant", "icone": "foot", "max": 6},
+	"colosse": {"lieu": "stade", "nom": "Le Colosse du dimanche", "icone": "couronne", "max": 5},
 	"manoir": {"lieu": "manoir", "nom": "Le manoir des Ombres", "icone": "fantome", "max": 3},
 	"temple": {"lieu": "temple", "nom": "Le temple englouti", "icone": "bulles", "max": 1},      # au fond des abysses, pas en ville
 	"forge": {"lieu": "forge", "nom": "La Forge du volcan", "icone": "braise", "max": 1},      # au bout du monde, chez Nérée
@@ -20,20 +22,21 @@ const ENTREES := {
 	"forge": ["Feu doux", "Cinq salles, puis Sire Fournaise. Trois chutes, et l'on recommence.", "Feu d'enfer", "Des braises plus nombreuses et plus coriaces."],
 	"glacier": ["Temps frais", "Cinq salles, puis le Roi Glaglagla. Trois chutes, et l'on recommence.", "Grand froid", "Des monstres plus nombreux et plus coriaces."],
 }
-const HOTES := {"parcours": "ressort", "arene": "edredon", "manoir": "chandelle"}
+const HOTES := {"parcours": "ressort", "arene": "edredon", "manoir": "chandelle", "stade": "crampon"}
 const RANGS := ["Facile", "Normal", "Difficile"]
 const NUITS := ["Nuit calme", "Nuit de tempête"]
 const MAREES := ["Marée basse", "Grande marée"]
-const PLEINS := {"parcours": 5, "arene": 8, "manoir": 4, "temple": 3, "forge": 3, "glacier": 3}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
+const PLEINS := {"parcours": 5, "arene": 8, "stade": 7, "manoir": 4, "temple": 3, "forge": 3, "glacier": 3}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 const DIT := 1.4
 const OFFRE := 6500                  ## millisecondes : sans nouvelles depuis ce temps-là, une partie n'est plus ouverte
 const PATIENCE := 26000              ## et l'on cherche ce temps-là, en ville, l'ami qui nous attend
 ## objet -> points
 const PRIX := {
 	"arene": [["tapis_ring", 45], ["sac_frappe", 60], ["gong_salon", 85], ["peluche_edredon", 130], ["ceinture_champion", 210], ["gants_or", 320]],
+	"stade": [["echarpe_stade", 40], ["ballon_geant", 80], ["banc_touche", 110], ["tableau_score", 150], ["coupe_stade", 260], ["statue_colosse", 420]],
 	"manoir": [["tapis_manoir", 60], ["chandelier_ombre", 90], ["coffre_manoir", 140], ["portrait_baron", 190], ["armure_peluche", 260], ["fontaine_coeurs", 380], ["trone_baron", 520]],
 }
-const RAYONS := {"arene": ["Les prix de l'arène", "points d'arène"], "manoir": ["Les trésors du manoir", "points du manoir"]}
+const RAYONS := {"arene": ["Les prix de l'arène", "points d'arène"], "stade": ["Les prix du stade", "points du stade"], "manoir": ["Les trésors du manoir", "points du manoir"]}
 
 var step := ""                       ## « », attente, entree, jeu, fin, sortie
 var game: PartieDefi
@@ -62,10 +65,16 @@ static func mine() -> Dictionary:
 	var m: Dictionary = Ville.store().get_or_add("defis", {})
 	m.get_or_add("parcours", {"temps": {}, "finis": 0, "jour": "", "n": 0})
 	m.get_or_add("arene", {"pts": 0, "gagnes": 0, "joues": 0, "jour": "", "n": 0})
+	m.get_or_add("stade", {"pts": 0, "gagnes": 0, "joues": 0, "colosses": 0, "jour": "", "n": 0})
 	m.get_or_add("manoir", {"pts": 0, "vaincus": 0, "visites": 0, "jour": "", "n": 0, "record": 0})
 	for h: String in SEULS:
 		m.get_or_add(h, {"vaincus": 0, "visites": 0, "jour": "", "n": 0})
 	return m
+
+
+static func colosse_day() -> bool:
+	## Le Colosse vient le dimanche, toute la journée. Dans l'île terminée, il est toujours là.
+	return Jeu.creative() or Jeu.state.get("vitrine", false) or Clock.weekday() == 7
 
 
 static func today(house: String) -> int:
@@ -144,6 +153,7 @@ func _talk(h: String) -> void:
 	mine()[h]["vus"] = 1
 	var hello: Array = {
 		"parcours": ["Boing ! Ressort, professeur de sauts. Tout est en mousse ici, même les murs, même mon petit déjeuner." if first else "Boing ! Te revoilà. La mousse a gardé la forme de tes fesses.", "On part ?"],
+		"stade": ["Tuuut ! Crampon, arbitre. Règle numéro un : le ballon est plus gros que toi, alors c'est lui qui a raison." if first else "Tuuut ! Te revoilà. Tu as %d points du stade." % int(mine().stade.pts), "C'est dimanche. Le Colosse s'échauffe derrière les vestiaires. Tu l'entends ?" if colosse_day() else "On joue ?"],
 		"arene": ["Bienvenue à l'arène Boum ! Moi, c'est Édredon, l'arbitre. Les gants sont en mousse : on tombe assis, jamais mal." if first else "Ah, mon champion ! Tu as %d points d'arène." % int(mine().arene.pts), "On enfile les gants ?"],
 		"manoir": ["Bonsoir. Dame Chandelle, gouvernante. Le Baron Courant-d'Air a encore invité ses ombres, et elles ne s'essuient pas les pieds." if first else "Bonsoir. Tu as %d points du manoir. Les ombres, elles, ont recommencé." % int(mine().manoir.pts), "Veux-tu les chasser jusqu'à la dernière porte ?"],
 	}[h]
@@ -159,6 +169,7 @@ func _talk(h: String) -> void:
 		"Comment ça marche ?":
 			await ask(who, {
 				"parcours": ["Cours, et touche « Saute ! » au bord de chaque bloc. Un bloc qui tremble va tomber : n'y reste pas.", "Saute par-dessus les boudins qui tournent. Passe quand le gros coussin s'éloigne.", "Si tu tombes, la mousse te renvoie au dernier drapeau. Au bout, sonne la cloche : tu gagnes des piécettes."],
+				"stade": ["Cours dans le ballon, il roule devant toi. « Tirer » l'envoie fort, et s'il est à peu près dans l'axe du but, il y va tout seul.", "« En cloche », il passe par-dessus tout le monde. Trois joueurs par équipe : des habitants complètent. Cinq buts, et c'est gagné.", "Le dimanche, le Colosse prend le terrain. À cinq, on lui tire des ballons dessus. Quand il s'assoit, étourdi, ça compte double !"],
 				"arene": ["Approche-toi et touche le gros gant : ça part tout seul dans la bonne direction. Au troisième coup de suite, il s'envole !", "Saute au bon moment et tu évites le coup. Quand l'étoile est pleine, touche-la : c'est le Grand Boum.", "Plus de cœurs, et l'on s'assoit. La première équipe à deux manches gagne, et reçoit le plus de points."],
 				"manoir": ["Garde le doigt sur l'étoile : ta baguette vise toute seule. Vide la salle, et la porte s'ouvre.", "Saute par-dessus les cercles rouges et les boules. La fontaine au milieu du chemin rend tous les cœurs.", "Au bout, le Baron. À deux ou à trois, il est plus coriace, mais il lâche bien plus de points, et vous partagez."],
 			}[h], ["Compris !"])
@@ -190,6 +201,13 @@ func choose(h: String) -> void:
 		"arene":
 			p = DefiPanel.new(Db.batiments[h].nom, [["Un contre un", "Toi, un adversaire, et tout le public.", "gant", Style.CORAIL, "Seul, tu affrontes un habitant. À plusieurs, un vrai joueur de la ville."], ["Deux contre deux", "En équipe, dos à dos ou coude à coude.", "amis", Style.CIEL, "Des habitants complètent les équipes. Avec tes amis, c'est encore mieux."]], RANGS)
 			games = ["boxe1", "boxe2"]
+		"stade":
+			var today_ := colosse_day()
+			p = DefiPanel.new(Db.batiments[h].nom, [["Le foot géant", "Trois contre trois, un ballon plus grand que toi.", "foot", Style.MENTHE, "Cinq buts pour gagner. Des habitants complètent les équipes. Avec tes amis, c'est encore mieux."],
+				["Le Colosse", "Un géant de quatre mètres, et cinq contre lui." if today_ else "Il ne vient que le dimanche.", "couronne", Style.CORAIL, "Tire des ballons sur lui, saute les ondes de choc, et relève tes coéquipiers." if today_ else "Il se repose dans les vestiaires. Reviens dimanche : il aura faim de victoire."]], RANGS)
+			if not today_:
+				p.shut = [1]
+			games = ["foot", "colosse"]
 		"manoir":
 			p = DefiPanel.new(Db.batiments[h].nom, [["Nuit calme", "Cinq salles, puis le Baron.", "fantome", Style.LAVANDE, "À deux ou à trois, les ombres sont plus nombreuses et plus coriaces, et les points se partagent."], ["Nuit de tempête", "Les mêmes, mais très énervés.", "eclat", Style.CORAIL, "Presque deux fois plus de points. Il vaut mieux connaître le chemin."]])
 			games = ["manoir", "manoir"]
@@ -213,7 +231,7 @@ func choose(h: String) -> void:
 		return
 	await get_tree().process_frame
 	var g: String = games[got.k]
-	var r: int = got.k if h != "arene" else got.r
+	var r: int = got.k if h not in ["arene", "stade"] else got.r
 	match got.h:
 		"seul":
 			await begin(g, r)
@@ -625,6 +643,13 @@ func begin(g: String, r: int, eq: Array = []) -> void:
 			camps[eq[k]] = k if g == "boxe1" else k / 2
 		d["camps"] = camps
 		d["qui"] = players(4)
+	elif g in ["foot", "colosse"]:
+		# à deux ou trois amis, on est dans la même équipe ; à partir de quatre, on se partage
+		var camps := {}
+		for k in eq.size():
+			camps[eq[k]] = 0 if eq.size() <= 3 or g == "colosse" else k % 2
+		d["camps"] = camps
+		d["qui"] = players(6)
 	if eq.size() > 1:
 		tell({"e": "pars", "d": d})
 	await _run(d)
@@ -652,7 +677,7 @@ func _run(d: Dictionary) -> void:
 	if main.player.sitting:
 		main.player.stand_up()
 	d["mene"] = d.eq[0] == me()
-	var n: PartieDefi = CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else (DonjonMarin.new() if d.k == "temple" else (DonjonCime.new() if d.k in SEULS else Donjon.new())))
+	var n: PartieDefi = CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else Foot.new() if d.k == "foot" else Colosse.new() if d.k == "colosse" else (DonjonMarin.new() if d.k == "temple" else (DonjonCime.new() if d.k in SEULS else Donjon.new())))
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
@@ -840,7 +865,26 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 	out["points"] = true
 	out.piecettes = roundi(pts)
 	l.append(["sac_dos", "Tu as maintenant %d %s" % [int(m.pts), RAYONS[h][1]]])
-	if h == "arene":
+	if h == "stade":
+		m.joues = int(m.joues) + 1
+		if n is Colosse:
+			Jeu.stat("combats_colosse")
+			if res.gagne:
+				m.colosses = int(m.colosses) + 1
+				Jeu.stat("colosses")
+				if int(m.colosses) == 1:
+					Jeu.add_stock("statue_colosse", 1)
+					l.append(["cadeau", "Ta première victoire : un petit Colosse à poser chez toi !"])
+			Jeu.gain(Jeu.share(0.006 + (0.014 if res.gagne else 0.0), 3))
+		else:
+			m.gagnes = int(m.gagnes) + (1 if res.gagne else 0)
+			Jeu.stat("matchs")
+			if res.gagne:
+				Jeu.stat("matchs_gagnes")
+			if int((n as Foot).mine().but) > 0:
+				Jeu.stat("buts", int((n as Foot).mine().but))
+			Jeu.gain(Jeu.share(0.004 + (0.004 if res.gagne else 0.0), 2))
+	elif h == "arene":
 		m.joues = int(m.joues) + 1
 		m.gagnes = int(m.gagnes) + (1 if res.gagne else 0)
 		Jeu.stat("combats")

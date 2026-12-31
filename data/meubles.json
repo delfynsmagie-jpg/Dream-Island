@@ -22081,6 +22081,268 @@
      0.02
     ]
    ]
+  },
+  "echarpe_stade": {
+   "nom": "Écharpe de supporter",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    1.5,
+    0.3
+   ],
+   "h": 1.33,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "À tendre très haut les soirs de match. Et les autres soirs aussi.",
+   "var": [
+    [
+     "#F0705E",
+     "#4F8FE0",
+     "#FFD166"
+    ],
+    [
+     "#4F8FE0",
+     "#FFD166",
+     "#F0705E"
+    ],
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#8F7EE6"
+    ],
+    [
+     "#8F7EE6",
+     "#FFD166",
+     "#63B98D"
+    ]
+   ],
+   "exclu": true
+  },
+  "ballon_geant": {
+   "nom": "Ballon géant",
+   "genre": "m",
+   "cat": "jeux",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    0.91,
+    0.91
+   ],
+   "h": 0.9,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il ne passe pas la porte. On l'a gonflé dedans.",
+   "var": [
+    [
+     "#F0705E",
+     "#4F8FE0",
+     "#FFD166"
+    ],
+    [
+     "#4F8FE0",
+     "#FFD166",
+     "#F0705E"
+    ],
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#8F7EE6"
+    ],
+    [
+     "#8F7EE6",
+     "#FFD166",
+     "#63B98D"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.42
+  },
+  "banc_touche": {
+   "nom": "Banc de touche",
+   "genre": "m",
+   "cat": "mobilier",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    1.78,
+    0.78
+   ],
+   "h": 1.52,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "La meilleure place pour donner des conseils que personne n'a demandés.",
+   "var": [
+    [
+     "#F0705E",
+     "#4F8FE0",
+     "#FFD166"
+    ],
+    [
+     "#4F8FE0",
+     "#FFD166",
+     "#F0705E"
+    ],
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#8F7EE6"
+    ],
+    [
+     "#8F7EE6",
+     "#FFD166",
+     "#63B98D"
+    ]
+   ],
+   "exclu": true,
+   "assise": [
+    [
+     -0.36,
+     0.08,
+     0,
+     0.43
+    ],
+    [
+     0.3,
+     0.08,
+     0,
+     0.43
+    ]
+   ]
+  },
+  "tableau_score": {
+   "nom": "Tableau des scores",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    1.2,
+    0.34
+   ],
+   "h": 1.43,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Trois à deux. Il est coincé, mais c'était un beau match.",
+   "var": [
+    [
+     "#F0705E",
+     "#4F8FE0",
+     "#FFD166"
+    ],
+    [
+     "#4F8FE0",
+     "#FFD166",
+     "#F0705E"
+    ],
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#8F7EE6"
+    ],
+    [
+     "#8F7EE6",
+     "#FFD166",
+     "#63B98D"
+    ]
+   ],
+   "exclu": true,
+   "lum": [
+    0,
+    1.0,
+    0.2,
+    0.8,
+    3.2,
+    "#ffd84a"
+   ]
+  },
+  "coupe_stade": {
+   "nom": "Coupe du Stade",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    0.71,
+    0.47
+   ],
+   "h": 0.96,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle contient deux litres de limonade. C'est écrit dessous.",
+   "var": [
+    [
+     "#F0705E",
+     "#4F8FE0",
+     "#FFD166"
+    ],
+    [
+     "#4F8FE0",
+     "#FFD166",
+     "#F0705E"
+    ],
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#8F7EE6"
+    ],
+    [
+     "#8F7EE6",
+     "#FFD166",
+     "#63B98D"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "statue_colosse": {
+   "nom": "Petit Colosse",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    1.33,
+    1.0
+   ],
+   "h": 1.46,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Pour ceux qui l'ont fait tomber. Celui-ci ne tape pas du poing.",
+   "var": [
+    [
+     "#7A66C2",
+     "#FFB35C",
+     "#FFD84A"
+    ],
+    [
+     "#D9453F",
+     "#FFF1D6",
+     "#FFD166"
+    ],
+    [
+     "#4F8FE0",
+     "#FFD166",
+     "#F0705E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.46
   }
  },
  "rythme": 2

@@ -2,7 +2,7 @@ class_name LieuDefi
 extends LieuSpecial
 ## Une maison de défis de Belle-Étoile : un accueil et son hôte, une étagère de récompenses, une porte, et derrière, le jeu.
 
-const TOUS := ["arene", "manoir", "parcours"]
+const TOUS := ["arene", "manoir", "parcours", "stade"]
 
 
 func counter(at: Vector3, yaw: float, tints: Dictionary, who: String) -> void:

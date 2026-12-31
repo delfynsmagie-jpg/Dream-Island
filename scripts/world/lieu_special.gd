@@ -3,7 +3,7 @@ extends Interieur
 ## Un lieu à part, derrière un portail ou au bout d'un rayon : il a son ciel, sa lumière et ses règles. Ni maison, ni grotte.
 
 const NOMS := {"piste": "La piste des rollers", "circuit_auto": "Le circuit des voitures", "circuit_moto": "Le circuit des motos", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
-	"arene": "L'Arène Boum", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours",
+	"arene": "L'Arène Boum", "stade": "Le Stade", "pre": "Le Pré des champions", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours",
 	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes", "aeroport": "L'aéroport", "galerie": "La Galerie des Merveilles",
 	"abysses": "Les abysses", "temple": "Le temple englouti", "forge": "La Forge du volcan", "glacier": "Le Palais de glace"}
 
@@ -28,6 +28,10 @@ static func create(where: String) -> LieuSpecial:
 			return QuaiCiel.new()
 		"arene":
 			return LieuArene.new()
+		"stade":
+			return LieuStade.new()
+		"pre":
+			return LieuPre.new()
 		"manoir":
 			return LieuManoir.new()
 		"parcours":

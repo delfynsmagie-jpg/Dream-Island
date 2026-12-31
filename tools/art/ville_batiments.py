@@ -341,6 +341,25 @@ def arene():
     return ms, dict(taille=[rx + 0.14, rz + 0.16], lum=[[-1.05, 1.36, rz + 0.30], [1.05, 1.36, rz + 0.30]], ombre=(rx, rz, h, 1.9, 0.6))
 
 
+def stade():
+    """Le Stade : un ballon plus grand que la maison en guise de chapeau, un petit but dans chaque vitrine, et des fanions."""
+    from stade import pastille
+    rx, rz, h = 2.85, 2.35, 4.7; ms = corps_ville(rx, rz, h, (2.45, 4.6), 47)
+    but_ = [Tu([(-0.42, 0.10, 0.06), (-0.42, 0.62, 0.06), (0.42, 0.62, 0.06), (0.42, 0.10, 0.06)], 0.030, 0, WHITE, 7)] + [Tu([(x, 0.10, 0.02), (x, 0.60, 0.02)], 0.007, 0, WHITE, 4) for x in np.linspace(-0.34, 0.34, 6)] + [Tu([(-0.42, y, 0.02), (0.42, y, 0.02)], 0.007, 0, WHITE, 4) for y in (0.24, 0.38, 0.52)] + [Sp(0.15, 0.15, 0.15, 0.13, 0.25, 0.14, 1, None, 14, 10)]
+    for x in (-1.78, 1.78): ms += pose(vitrine(1.05, 1.40, objets=(but_,)), au_mur(rx, rz, 0.72, x))
+    ms += etages(rx, rz, (2.85,), (-1.60, 1.60), 1.0, seed=93) + store(1.75, 2.32, rz + 0.02, 0.70, 5, 1, 3) + lanterne(-1.05, 1.36, rz + 0.30) + lanterne(1.05, 1.36, rz + 0.30)
+    R = 2.62; g = (1 + 5 ** 0.5) / 2; V = [np.array(v, float) / np.linalg.norm(v) for v in [(0, s, t * g) for s in (-1, 1) for t in (-1, 1)] + [(s, t * g, 0) for s in (-1, 1) for t in (-1, 1)] + [(s * g, 0, t) for s in (-1, 1) for t in (-1, 1)]]
+    hat = [Sp(R, R, R, 0, R * 0.62, 0, 0, WHITE, 44, 28)]
+    for i, n in enumerate(V):
+        if n[1] > -0.55: q = pastille(n, R, 0.40, 1 + i % 3); q.transform(T(0, R * 0.62, 0)); hat.append(q)
+    for i in range(12):
+        for j in range(i):
+            if abs(np.linalg.norm(V[i] - V[j]) - 1.0514) < 0.01 and V[i][1] + V[j][1] > -0.7: a, b_ = V[i], V[j]; P = [a * (1 - t) + b_ * t for t in np.linspace(0.34, 0.66, 7)]; hat.append(Tu([tuple(p / np.linalg.norm(p) * R * 1.0 + np.array([0, R * 0.62, 0])) for p in P], 0.045, 0, H("#AAB4D0"), 5))
+    hat += [Tu([(np.sin(a) * rx * 0.98, 0.10, np.cos(a) * rz * 0.98) for a in np.linspace(0, 2 * PI, 41)], 0.30, 1, None, 9)] + [Tu([(np.sin(a) * rx * 1.00, 0.44, np.cos(a) * rz * 1.00) for a in np.linspace(0, 2 * PI, 41)], 0.16, 3, None, 8)]
+    ms += coiffe(hat, rx, rz, T(0, h + 0.05, 0) @ Rz(-4), 0.4, 1.2)
+    return ms, dict(taille=[rx + 0.14, rz + 0.16], lum=[[-1.05, 1.36, rz + 0.30], [1.05, 1.36, rz + 0.30]], ombre=(rx, rz, h, 2.4, 0.6))
+
+
 def manoir():
     """Le manoir des Ombres : une haute maison grise sous un chapeau de sorcier tout tordu, et des yeux derriere les vitres."""
     rx, rz, h = 2.70, 2.30, 6.3; ms = corps_ville(rx, rz, h, (2.45, 4.45, 6.2), 43); VIOLET_ = H("#6B4FC0"); ORANGE = H("#FFC46B")
@@ -624,11 +643,11 @@ def fontaine_etoile():
     return ms, dict(taille=[2.95, 2.95], lum=[[0, 1.2, 2.2], [0, 3.6, 0.3]], ouvert=True, ronds=[[0, 0, 2.95]], jets=[[0, 3.05, 0]])
 
 
-LISTE = dict(mille_tiroirs=mille_tiroirs, paillette=paillette, coiffeur=coiffeur, casserole=casserole, octave=octave, verriere=verriere, palais_jeux=palais_jeux, voisins=voisins, arene=arene, manoir=manoir, parcours=parcours, imm_melon=imm_melon, imm_canotier=imm_canotier, imm_pointu=imm_pointu, imm_haut=imm_haut, imm_beret=imm_beret, grande_tour=grande_tour, grand_port=grand_port, scene=scene, grande_roue=grande_roue, fontaine_etoile=fontaine_etoile)
+LISTE = dict(mille_tiroirs=mille_tiroirs, paillette=paillette, coiffeur=coiffeur, casserole=casserole, octave=octave, verriere=verriere, palais_jeux=palais_jeux, voisins=voisins, arene=arene, stade=stade, manoir=manoir, parcours=parcours, imm_melon=imm_melon, imm_canotier=imm_canotier, imm_pointu=imm_pointu, imm_haut=imm_haut, imm_beret=imm_beret, grande_tour=grande_tour, grand_port=grand_port, scene=scene, grande_roue=grande_roue, fontaine_etoile=fontaine_etoile)
 IMM = [["#5E73D6", "#FFE9D2", "#F08A7A"], ["#D9584F", "#FFF3DC", "#4FA38B"], ["#4FA38B", "#FBE3E8", "#8F7EE6"], ["#8F7EE6", "#E3F0E2", "#E9A23C"], ["#E9A23C", "#E4EEF8", "#D9709A"], ["#D9709A", "#FFF6E0", "#5FA9C8"], ["#3E8E86", "#F6E4F2", "#E9806E"], ["#B5654A", "#E9F1F4", "#6E5FA8"]]
 COULEURS_VILLE = dict(
     mille_tiroirs=[["#5A4A8E", "#FFF0DC", "#E9806E"]], paillette=[["#E9709F", "#FFF0F4", "#8F7EE6"]], coiffeur=[["#F28CB4", "#E6F3F7", "#5FB6D6"]], casserole=[["#D9584F", "#FFF1D6", "#3E8E86"]], octave=[["#D9584F", "#F3EDF8", "#5E73D6"]],
-    verriere=[["#EBCB86", "#EAF4E2", "#6CB98A"]], palais_jeux=[["#6E5FC8", "#FFF3DE", "#FF8D78"]], voisins=[["#4FA3B8", "#FFF3E0", "#F08A7A"]], arene=[["#D9584F", "#FFF1DC", "#F2B84B"]], manoir=[["#4B3B8C", "#CFC6E6", "#E58A3C"]], parcours=[["#4FA8E0", "#FFF6E0", "#F0705E"]], imm_melon=IMM, imm_canotier=IMM, imm_pointu=IMM, imm_haut=IMM, imm_beret=IMM,
+    verriere=[["#EBCB86", "#EAF4E2", "#6CB98A"]], palais_jeux=[["#6E5FC8", "#FFF3DE", "#FF8D78"]], voisins=[["#4FA3B8", "#FFF3E0", "#F08A7A"]], arene=[["#D9584F", "#FFF1DC", "#F2B84B"]], stade=[["#4F8FE0", "#FFF6E0", "#F2B84B"]], manoir=[["#4B3B8C", "#CFC6E6", "#E58A3C"]], parcours=[["#4FA8E0", "#FFF6E0", "#F0705E"]], imm_melon=IMM, imm_canotier=IMM, imm_pointu=IMM, imm_haut=IMM, imm_beret=IMM,
     grande_tour=[["#3F4C8C", "#FFF3DE", "#E9A23C"]], grand_port=[["#FBFBFF", "#E4F0F8", "#3F5E9E"], ["#FBFBFF", "#FFF0DA", "#C9485B"]], scene=[["#6E5FA8", "#FFE9C4", "#F08A7A"]], grande_roue=[["#F08A7A", "#FFF3DE", "#6CC9AD"]], fontaine_etoile=[["#FFFFFF", "#FFFFFF", "#FFFFFF"]])
 
 

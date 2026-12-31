@@ -4,6 +4,7 @@ extends BornePanel
 
 const MOUTON := [["..www.www...", ".wwwwwwwwkk.", "wwwwwwwwwkok", "wwwwwwwwwkkk", ".wwwwwwww...", "..k.k..k.k..", "..k....k...."], ["..www.www...", ".wwwwwwwwkk.", "wwwwwwwwwkok", "wwwwwwwwwkkk", ".wwwwwwww...", "...kk..kk...", "...k....k..."]]
 const TREFLE := [".gg.gg.", "ggggggg", ".ggggg.", "ggggggg", ".gg.gg.", "...g...", "..g...."]
+const LUNE := ["..####..", ".##o....", "##o.....", "##o.....", "##o.....", "##oo..#.", ".##oo##.", "..####.."]
 const SOL := 13.0
 
 var y := 0.0                         ## hauteur au-dessus de l'herbe
@@ -55,7 +56,7 @@ func play(delta: float) -> void:
 	safe = maxf(0.0, safe - delta)
 	var s := speed()
 	way += s * delta
-	v -= (30.0 if held and v > 0.0 else 46.0) * delta
+	v -= (28.0 if held and v > 0.0 else 40.0) * delta
 	y += v * delta
 	if y <= 0.0:
 		y = 0.0
@@ -76,7 +77,7 @@ func play(delta: float) -> void:
 				add(15, Vector2(6, SOL - o[2]), Color("#8fe0c0"))
 				Son.play("borne_ok", -9.0, 1.2)
 				things.remove_at(i)
-		elif near < 0.62 + o[3] * 0.5 and y < o[2] - 0.18 and safe <= 0.0:
+		elif near < 0.42 + o[3] * 0.5 and y < o[2] - 0.35 and safe <= 0.0:
 			burst(Vector2(6, SOL - 0.6), Color.WHITE, 14)
 			lose()
 			return
@@ -107,8 +108,10 @@ func _more() -> void:
 
 func paint() -> void:
 	# la lune, les collines, l'herbe
-	box(Vector2(27, 4.2), Vector2(2.2, 2.2), Color("#fff6d0"))
-	box(Vector2(27.6, 3.8), Vector2(1.7, 1.7), FOND)
+	pic(sprite("lune", LUNE, {"#": "#fff6d0", "o": "#ffe9a0"}), Vector2(27, 4.4), 2.6)
+	for k in 14:
+		if fmod(t + k * 0.37, 2.4) > 0.3:
+			box(Vector2(fposmod(k * 6.1 + 2.0, size_.x), 3.0 + fposmod(k * 2.9, 5.0)), Vector2.ONE * 0.12, Color(1, 1, 1, 0.45))
 	for k in 6:
 		var x := fposmod(k * 7.0 - way * 0.18, size_.x + 8.0) - 4.0
 		box(Vector2(x, SOL - 0.6 - (k % 3) * 0.5), Vector2(6.0, 3.2 + (k % 3)), Color("#2c2a66"))
