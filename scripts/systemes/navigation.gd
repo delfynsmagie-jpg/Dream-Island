@@ -51,7 +51,7 @@ const CONFIDENCES := [
 var decor: Large
 
 var _boat: Node3D                    ## le bateau, quand personne n'est à bord
-var _behind := false                 ## un ami occupe le bout du ponton : le nôtre attend juste derrière
+var _east := false                   ## un ami est à notre place, au ponton : le nôtre attend de l'autre côté
 var _boat_i: Interactable
 var _sign: Node3D
 var _land: Interactable
@@ -318,31 +318,31 @@ func where() -> Array:
 	var o: Array = store().ou
 	if o.size() == 3:
 		return [Vector2(o[0], o[1]), float(o[2])]
-	return [_berth_at(_behind), 0.0]
+	return [_berth_at(_east), 0.0]
 
 
-func _berth_at(behind: bool) -> Vector2:
-	## Les deux places du ponton : tout au bout, et juste derrière.
-	return Vector2(main.places.pier.x - 1.90, main.places.pier.y + (7.5 if behind else 10.8))
+func _berth_at(east: bool) -> Vector2:
+	## Les deux places du bout du ponton : à l'ouest, la nôtre, et en face. Plus près de la plage, c'est la barque des voyages.
+	return Vector2(main.places.pier.x + (1.90 if east else -1.90), main.places.pier.y + 10.8)
 
 
-func _crowded(behind: bool) -> bool:
+func _crowded(east: bool) -> bool:
 	## Un ami est arrêté là, assis dans son bateau.
 	return main.share.friends.values().any(func(f: Dictionary) -> bool:
 		var a := f.get("noeud") as Ami
-		return a != null and a.ride.id == ID and a.speed < 1.0 and a.pos2().distance_to(_berth_at(behind)) < 2.2)
+		return a != null and a.ride.id == ID and a.speed < 1.0 and a.pos2().distance_to(_berth_at(east)) < 1.9)
 
 
 func _choose_berth() -> void:
-	## La place est prise : le nôtre se range à l'autre, et chacun peut monter où il veut. Il ne revient au bout que loin de nos yeux.
-	if _crowded(_behind) and not _crowded(not _behind):
-		_behind = not _behind
-	elif _behind and not aboard() and main.player.pos2().distance_to(shore_pos()) > 16.0 and not _crowded(false):
-		_behind = false
+	## La place est prise : le nôtre se range de l'autre côté, et chacun peut monter où il veut. Il ne revient que loin de nos yeux.
+	if _crowded(_east) and not _crowded(not _east):
+		_east = not _east
+	elif _east and not aboard() and main.player.pos2().distance_to(shore_pos()) > 16.0 and not _crowded(false):
+		_east = false
 
 
 func _state() -> Array:
-	return [aboard(), owned(), Vehicules.color_of(ID), store().ou.duplicate(), _behind]
+	return [aboard(), owned(), Vehicules.color_of(ID), store().ou.duplicate(), _east]
 
 
 func _moor() -> void:
@@ -370,7 +370,7 @@ func _moor() -> void:
 	_boat.rotation.y = w[1]
 	if owned() and not store().ou.is_empty():
 		main.walk.raft = Vector3(w[0].x, w[0].y, AUTOUR)
-	var y := main.walk.height(w[0].x + 1.2, w[0].y) if store().ou.is_empty() else 0.5
+	var y := main.walk.height(w[0].x + (-1.2 if _east else 1.2), w[0].y) if store().ou.is_empty() else 0.5
 	_boat_i = Interactable.make("bateau", Vector3(w[0].x, clampf(y, 0.0, 1.2), w[0].y), 2.6 if store().ou.is_empty() else 4.4, "Prendre la mer" if owned() else "Le petit bateau", "ancre", {}, 3 if store().ou.is_empty() else 1)
 	_acts.append(main.inter.add(_boat_i, true))
 	if not owned():

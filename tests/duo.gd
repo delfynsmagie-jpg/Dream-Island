@@ -5304,7 +5304,11 @@ func ami_enville() -> void:
 	await must("sa fiche s'ouvre", await real_wait(func(): return main.panel is AmiPanel, 5.0))
 	await pause(0.6)
 	await shot("ville_fiche_joueur")
-	await press_text("Devenir amis")
+	for t: Control in main.panel.find_children("*", "Tuile", true, false):
+		if t.get_meta("id", "") == "Devenir amis":
+			(main.panel as AmiPanel)._sc.ensure_control_visible(t)      # tout en bas : on fait défiler
+	await pause(0.3)
+	await tap_tile("Devenir amis")
 	await check("il a dit oui : il est dans ma liste", await real_wait(func(): return Visites.friends().size() == 1 and Visites.friends().values()[0].nom == "Mika", 40.0))
 	await until("a_moto", 60.0)
 	await must("je vois sa moto", await real_wait(func(): return _see("Mika") != null and _see("Mika").ride.id == "moto", 12.0))
