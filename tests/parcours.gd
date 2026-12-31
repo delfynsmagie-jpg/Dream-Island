@@ -7684,9 +7684,14 @@ func e_belle_nuit() -> void:
 		return
 	var o: Dictionary = Jeu.monde.poses[id]
 	var i: Interactable = main.outside._acts[id].filter(func(x: Interactable) -> bool: return x.kind == "grande_nuit")[0]
-	await _at(i, 1.3)
-	await act()
-	await check("l'arbre ouvre sa page", await wait(func(): return main.panel is FinalePanel, 4.0))
+	for k in 3:                          # une trouvaille tombée tout près passe avant l'arbre : on la ramasse, et l'on recommence
+		await _at(i, 1.3)
+		await act()
+		if await wait(func(): return main.panel is FinalePanel, 4.0):
+			break
+		await wait(playing, 6.0)
+	if not await check("l'arbre ouvre sa page", main.panel is FinalePanel):
+		return
 	await pause(0.5)
 	await shot("belle_nuit_page")
 	var row := func(k: int) -> Tuile: return main.panel.find_children("*", "Tuile", true, false)[k]

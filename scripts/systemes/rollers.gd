@@ -320,6 +320,8 @@ func start(grid: Array = []) -> void:
 	Son.music("musique_course", 0.6)
 	_start_engine(sort)
 	await main.voile.open(0.5)
+	if not grid.is_empty():
+		await main.rally.all_ready()     # entre amis, on part tous au même instant
 	for k in 5:
 		if race == null:
 			return

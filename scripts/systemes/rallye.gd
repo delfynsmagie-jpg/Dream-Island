@@ -23,6 +23,7 @@ var _silent := 0.0
 var _said := {}
 var _first := -1.0                   ## depuis combien de temps le premier joueur est arrivé
 var _going := false
+var _there := {}                     ## ceux dont la piste est déjà affichée
 
 
 func me() -> int:
@@ -91,6 +92,7 @@ func _end() -> void:
 	_first = -1.0
 	_race = null
 	_going = false
+	_there = {}
 	if is_instance_valid(_wait_ui):
 		_wait_ui.queue_free()
 	_wait_ui = null
@@ -184,6 +186,23 @@ func _runners() -> Array:
 
 func bind(r: GrandPrix) -> void:
 	_race = r
+
+
+func all_ready() -> void:
+	## Un téléphone affiche la piste plus vite qu'un autre : chacun dit qu'il est prêt et attend les autres, dix secondes au plus. Les
+	## feux s'allument alors en même temps pour tout le monde.
+	_there[me()] = true
+	var t0 := Time.get_ticks_msec()
+	var next := t0
+	while racing() and Time.get_ticks_msec() - t0 < 10000 and not grid.all(func(q: Array) -> bool: return not q[0] is int or _there.has(q[0]) or not main.share.friends.has(q[0])):
+		if Time.get_ticks_msec() >= next:
+			next += 400
+			say({"c": "pret"})
+			if next - t0 > 1500 and main.skates.ui:
+				main.skates.ui.big("On attend les autres…", Color.WHITE, 0.5)
+		await main.get_tree().process_frame
+	if racing():
+		say({"c": "pret"})
 
 
 func checked(from: int, d: Dictionary) -> Array:
@@ -407,6 +426,9 @@ func hears(from: int, d: Dictionary) -> void:
 					_end()
 				else:
 					_run(l)
+		"pret":
+			if step != "":
+				_there[from] = true
 		"la":
 			if racing():
 				_hear_place(from, d)

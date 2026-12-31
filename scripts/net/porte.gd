@@ -478,6 +478,8 @@ func _take_over() -> void:
 	var main := share.main
 	while main._busy:
 		await main.get_tree().process_frame
+	if _stop or Jeu.dream() or main.mode == Main.Mode.TITRE:
+		return                           # parti en voyage, ou en ville, pendant que l'on cherchait : l'île se retrouvera au retour
 	await _curtain(true)
 	var late := Ouvrages.skew
 	Salon.settle()

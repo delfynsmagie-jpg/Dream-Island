@@ -530,10 +530,8 @@ func ami_base() -> void:
 	await check("retour chez soi", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 	await shot("retour_titre")
 	await check("notre partie est intacte : tour %d, %s" % [int(Jeu.state.day), Jeu.state.name], int(Jeu.state.day) == 12 and Clock.tour == 12 and not Jeu.away())
-	await check("notre sac du solo n'a pas bouge", Jeu.count("coquillage_nacre") == 0 and Jeu.count("pomme") == 5 and Jeu.count("cristal") == 1)
-	Jeu.use_slot(Jeu.GUEST)
-	await check("notre sac d'invite garde ce que l'on a recu", Jeu.count("coquillage_nacre") >= 2 and Jeu.count("pomme") >= 3)
-	Jeu.use_slot("")
+	# nos affaires sont les nôtres partout : ce que l'on a donné et reçu là-bas reste vrai chez soi
+	await check("notre sac nous a suivi (%d coquillages, %d pommes, %d cristal)" % [Jeu.count("coquillage_nacre"), Jeu.count("pomme"), Jeu.count("cristal")], Jeu.count("coquillage_nacre") >= 2 and Jeu.count("pomme") >= 3 and Jeu.count("cristal") == 0)
 	flag("rentre")
 	log_line(health())
 
@@ -4281,7 +4279,10 @@ func _one_night() -> int:
 	await pause(0.5)
 	await check("chacun sa cage : on ne s'y voit pas", friend() != null and not friend().visible and friend().lieu == Minuit.LIEU)
 	await talk_through(["Je suis prêt"], 8)
-	await check("ca commence", await wait(func(): return m.game != null and m.game.running, 30.0))
+	if await real_wait(func(): return main.panel is ChoixPanel, 6.0):      # avec un ami sur l'île, on demande d'abord avec qui
+		await pause(0.4)
+		await tap_tile("Tout seul")
+	await must("ca commence", await wait(func(): return m.game != null and m.game.running, 30.0))
 	var g := m.game
 	await wait(func(): return g.foes.any(func(f: Dictionary) -> bool: return f.born > 1.0), 12.0)
 	for f: Dictionary in g.foes.duplicate().slice(0, 3):
@@ -5856,7 +5857,11 @@ func _whole_race(mine_: String, hers: String) -> void:
 	var k := main.skates
 	await must("la course demarre", await real_wait(func(): return k.race != null and k.race.running, 40.0))
 	var r := k.race
+	var gone := Time.get_unix_time_from_system()
+	flag(mine_ + "_go", str(gone))
 	_race_robot(r)
+	var early := absf(gone - float(await until(hers + "_go", 20.0)))
+	await check("on part au meme instant (%.2f s d'ecart)" % early, early < 0.7)
 	var other: Dictionary = r.racers.filter(func(q: Dictionary) -> bool: return int(q.qui) > 0 and not q.moi)[0]
 	await check("six sur la grille, dont l'autre joueur (%s)" % other.nom, r.racers.size() == 6 and other.loin)
 	await pause(5.0)
