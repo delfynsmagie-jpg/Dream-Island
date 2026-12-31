@@ -114,12 +114,13 @@ func _hide() -> void:
 
 
 func toggle() -> void:
+	var lost := target == Vector2.INF    # le chemin n'était pas à l'écran : le bouton le montre, il ne l'éteint pas
 	_t = 0.0
 	look()
 	if target == Vector2.INF and not main.inside:
 		explain()
 		return
-	Settings.set_v("sentier", not on())
+	Settings.set_v("sentier", not on() or lost)
 	look()
 	if on() and target == Vector2.INF:
 		main.hud.toast(why(), Style.icon("guide"), Style.NUIT)
