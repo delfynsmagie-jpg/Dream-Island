@@ -34,12 +34,19 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - **Les trois tenues de légende sont refaites**, en deux dessins : une robe et une armure, ou un manteau. Tu as les deux.
 - **La parure Comète** : lunettes, boucles d'oreilles, coiffure et sac à dos de lumière, en fille et en garçon.
 - **Trente nouveaux accessoires** : douze paires de lunettes, et dix-huit choses à mettre à ses oreilles.
+- Six habits d'homme de plus chez Boréal : il y a maintenant autant de choix pour chacun. Et la couronne qu'Aubin t'offre existe en laurier.
 - **Un homme voit les vêtements d'homme, une femme ceux de femme**, dans toutes les boutiques et au dressing. L'Île terminée montre tout. Tu changes quand tu veux, au dressing ou dans Réglages, Partie, et chacun garde sa tenue.
+
+**La nuit du 31 décembre**
+
+- À minuit, on compte les dix dernières secondes de l'année, puis un grand feu d'artifice éclate, sur l'île et à Belle-Étoile.
+- La première semaine de janvier, 365 piécettes t'attendent : une pour chaque jour de l'année.
 
 **Et aussi**
 
 - Deux nouveaux chapitres de quêtes, quinze missions et des succès, pour tout ce qui est nouveau.
 - Dans l'hélicoptère, on voit enfin le pilote.
+- Dans « Mes amis », tu peux changer ton code d'ami : l'ancien ne mène plus à toi.
 - Le jeu entier est traduit en anglais et en espagnol, nouveautés comprises.
 
 ## 0.23, deuxième petite mise à jour

@@ -298,9 +298,13 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 
 **Habits (0.24)** : `tools/contenu/bijoux.py`, `homme_femme.py`
 
-- Douze paires de lunettes, dix-huit choses pour les oreilles, dix tenues de course dans les boutiques du circuit, six habits d'homme de plus : chez Boréal, autant de choix pour chacun.
+- Douze paires de lunettes, dix-huit choses pour les oreilles, dix tenues de course dans les boutiques du circuit, six habits d'homme de plus : chez Boréal, autant de choix pour chacun. La couronne offerte par Aubin a sa version en laurier (`jumelle`, `Jeu.twin`).
 - Les trois tenues à 5 € ont deux dessins, donnés ensemble ; parure Comète (lunettes, boucles, coiffure, sac), en fille et en garçon.
 - Un homme ne voit que les vêtements d'homme et ceux des deux, une femme les siens (`Jeu.suits`). L'Île terminée montre tout. On change au dressing ou dans Réglages, Partie ; chacun garde sa tenue (`Main.switch_body`).
+
+**La nuit du 31 décembre (0.24)** : `scripts/systemes/nouvel_an.gd`, `scripts/ui/compte_rebours.gd`
+
+- À la vraie heure : annonce dès midi, dix secondes comptées, un quart d'heure de feu d'artifice (celui de la mairie), puis une piécette par jour de l'année, une fois par partie, jusqu'au 7 janvier.
 
 **Plus simple (0.23)**
 

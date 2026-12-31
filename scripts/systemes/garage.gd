@@ -49,7 +49,7 @@ static func how(id: String) -> String:
 	## Comment avoir celui qui manque.
 	match id:
 		"voiture", "moto":
-			return "%d victoires sur %d au Circuit Étincelle, et elle est à toi" % [mini(int(Rollers.book(id).victoires), Rollers.CENT), Rollers.CENT]
+			return "Elle se gagne au Circuit Étincelle, avec %d victoires. Tu en as %d" % [Rollers.CENT, mini(int(Rollers.book(id).victoires), Rollers.CENT)]
 		"nuage":
 			return "Un cadeau du Grand Soleil, tout en haut du Monde des Nuages"
 	var v: Dictionary = Db.vehicules[id]
