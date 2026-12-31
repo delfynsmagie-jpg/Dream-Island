@@ -2666,5 +2666,121 @@
    "hauteur": 0.7,
    "variation": 0.22
   }
+ },
+ "escarbille": {
+  "modele": "res://assets/models/escarbille.glb",
+  "echelle": 0.98,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.126,
+    0.262
+   ],
+   "oeil_taille": [
+    0.036,
+    0.042
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 2,
+   "sourcils": [
+    0.026,
+    0.009,
+    0.01,
+    0.3
+   ],
+   "sourcils_pos": [
+    0.126,
+    0.33
+   ],
+   "bouche_pos": [
+    0,
+    0.158,
+    0.056
+   ],
+   "bouche_style": 1,
+   "sourire": 0.5,
+   "joues": 0.55,
+   "paupiere": 0.66,
+   "iris": "#F2762E",
+   "cil": "#17121c",
+   "sourcil": "#FFA63E",
+   "bouche": "#8a2f2a",
+   "joue": "#ff8a5a",
+   "texture": "res://assets/textures/habitants/escarbille_visage.png",
+   "dos": "#3B3444",
+   "sombre": "#231D2B"
+  },
+  "ciel_couleurs": [
+   "#FFE08A",
+   "#FF9A3E",
+   "#E2452B",
+   "#4A2A4A"
+  ],
+  "voix": {
+   "hauteur": 0.96,
+   "variation": 0.16
+  }
+ },
+ "gresil": {
+  "modele": "res://assets/models/gresil.glb",
+  "echelle": 1.16,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.102,
+    0.243
+   ],
+   "oeil_taille": [
+    0.033,
+    0.039
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 0,
+   "sourcils": [
+    0.03,
+    0.011,
+    0.012,
+    0.26
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.092,
+    0.034
+   ],
+   "bouche_style": 1,
+   "sourire": 0.35,
+   "joues": 0.5,
+   "paupiere": 0.6,
+   "iris": "#5FA8D8",
+   "cil": "#2a2228",
+   "sourcil": "#F7F3F0",
+   "bouche": "#5a3f48",
+   "joue": "#e59a9a",
+   "texture": "res://assets/textures/habitants/gresil_visage.png",
+   "dos": "#6A5B62",
+   "sombre": "#43383F"
+  },
+  "ciel_couleurs": [
+   "#EAF6FF",
+   "#A9D4F2",
+   "#6F8FD0",
+   "#3F4A8E"
+  ],
+  "voix": {
+   "hauteur": 0.6,
+   "variation": 0.1
+  }
  }
 }
