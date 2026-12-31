@@ -2382,6 +2382,14 @@ func e_plaines() -> void:
 				main.cam.dist = 16.0
 				await pause(0.5)
 				await shot("plaines_mer_%s" % ("ouest" if q.x < 0.0 else "est"))
+		# le tour fini, on descend au ponton : la suite se passe à terre
+		var pier: Vector2 = main.places.pier
+		await _float_at(pier + Vector2(-5.5, 15.0), Vector2(0.4, -1))
+		await sail_to(pier + Vector2(-2.6, 10.4), 0.9, 15.0)
+		await check("« Amarrer au ponton »", await wait(func(): return S._land.enabled and S._land.label == "Amarrer au ponton", 6.0))
+		await steady()
+		await act()
+		await check("de retour sur les planches", await wait(func(): return playing() and not main.player.floats(), 10.0))
 
 
 func _reached(p: Vector2) -> bool:
@@ -11432,9 +11440,11 @@ func _tale_talk(who: String, choice: String, was: int, id: String) -> bool:
 		if main.inside:
 			await leave_shop()
 		var v: Villager = main.folk.all[who]
+		# les autres s'écartent, là où il n'est pas : au même endroit, on parlerait à n'importe lequel des deux
+		var away_ := Vector2(20, 14) if v.pos2().distance_to(Vector2(20, 14)) > 8.0 else Vector2(-14, 10)
 		for w: String in main.folk.all:
 			if w != who:
-				main.folk.all[w].force_near(Vector2(20, 14), Vector2(0, 1))
+				main.folk.all[w].force_near(away_, Vector2(0, 1))
 		main.player.teleport(v.pos2() + Vector2(1.1, 0.5), Vector2(-1, -0.4).normalized())
 		await pause(0.6)
 	await insist(choice, done_)
