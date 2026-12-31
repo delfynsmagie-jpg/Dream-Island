@@ -123,6 +123,20 @@ SCORES["abysses"] = dict(bpm=54, m=4, acc=[(38, (57, 62, 64, 69)), (43, (55, 59,
                          ch=[[(81, 3), (78, 1)], [(74, 2), (78, 2)], [(76, 1), (78, 1), (74, 2)], [(None, 4)], [(79, 3), (78, 1)], [(74, 2), (71, 2)], [(73, 1), (76, 1), (81, 2)], [(None, 4)], [(78, 2), (81, 1), (86, 1)], [(83, 2), (81, 2)], [(79, 1), (76, 1), (71, 2)], [(74, 1), (76, 1), (69, 2)]])
 
 
+SCORES["volcan"] = dict(bpm=96, m=4, acc=[(45, (57, 60, 64, 69)), (41, (57, 60, 65, 69)), (38, (57, 62, 65, 69)), (40, (56, 59, 64, 68)), (45, (57, 60, 64, 69)), (43, (55, 59, 62, 67)), (41, (57, 60, 65, 69)), (40, (56, 59, 64, 68)),
+                                           (38, (57, 62, 65, 69)), (45, (57, 60, 64, 69)), (41, (57, 60, 65, 69)), (40, (56, 59, 64, 68)), (45, (57, 60, 64, 69)), (43, (55, 59, 62, 67)), (41, (57, 60, 65, 69)), (40, (56, 59, 64, 68))],
+                        # L'ile du Volcan : le marteau d'Escarbille donne le pas, la mineur
+                        ch=[[(69, 1), (72, 1), (76, 1.5), (74, .5)], [(72, 1), (69, 1), (77, 1.5), (76, .5)], [(74, 1), (77, 1), (81, 2)], [(80, 1.5), (76, .5), (71, 1), (None, 1)],
+                            [(69, 1), (72, 1), (76, 1.5), (79, .5)], [(79, 1), (74, 1), (71, 1), (74, 1)], [(77, 1), (76, .5), (74, .5), (72, 1), (69, 1)], [(71, 2), (68, 1), (None, 1)],
+                            [(77, 1), (74, 1), (81, 1), (77, 1)], [(76, 1), (72, 1), (84, 1.5), (83, .5)], [(81, 1), (77, 1), (72, 1), (77, 1)], [(76, 1), (80, 1), (83, 2)],
+                            [(81, 1), (76, 1), (72, 1), (76, 1)], [(74, 1), (79, 1), (83, 1), (79, 1)], [(77, 1.5), (76, .5), (72, 1), (69, 1)], [(71, 1), (68, 1), (71, 1), (None, 1)]])
+SCORES["froid"] = dict(bpm=66, m=4, acc=[(40, (55, 59, 64, 66)), (48, (55, 59, 64, 67)), (43, (55, 59, 62, 67)), (38, (57, 62, 66, 69)), (45, (55, 60, 64, 67)), (40, (55, 59, 64, 67)), (48, (55, 60, 64, 67)), (47, (57, 59, 63, 66)),
+                                          (48, (55, 59, 64, 67)), (38, (57, 62, 66, 69)), (47, (55, 59, 62, 67)), (40, (55, 59, 64, 66))],
+                       # L'ile du Grand Froid : du verre, du vent et un choeur dans la montagne, mi mineur
+                       ch=[[(83, 2), (78, 1), (79, 1)], [(76, 3), (None, 1)], [(74, 1), (79, 1), (83, 2)], [(81, 2), (78, 2)], [(76, 1), (79, 1), (84, 2)], [(83, 3), (None, 1)],
+                           [(79, 1.5), (76, .5), (72, 2)], [(75, 2), (78, 2)], [(79, 1), (83, 1), (88, 2)], [(86, 1), (81, 1), (78, 2)], [(79, 1), (74, 1), (71, 2)], [(76, 3), (None, 1)]])
+
+
 SCORES["combat"] = dict(bpm=148, m=4, acc=[(40, (55, 59, 64, 67)), (48, (55, 60, 64, 67)), (45, (57, 60, 64, 69)), (47, (57, 59, 63, 66)), (40, (55, 59, 64, 67)), (43, (55, 59, 62, 67)), (38, (57, 62, 66, 69)), (47, (57, 59, 63, 66)),
                                             (48, (55, 60, 64, 67)), (38, (57, 62, 66, 69)), (40, (55, 59, 64, 67)), (40, (55, 59, 64, 67)), (45, (57, 60, 64, 69)), (48, (55, 60, 64, 67)), (47, (57, 59, 63, 66)), (47, (57, 59, 63, 66))],
                         # La grande cage : trois minutes d'ombres qui rebondissent, mi mineur, plus espiegle que mechant
@@ -164,6 +178,17 @@ def baleine(m, dur, v=1.0):
     n = int(dur * SR); t = np.arange(n) / SR; u = t / dur; h_ = m + 7 * np.sin(np.pi * u) ** 1.5 - 3 * u; ph = 2 * np.pi * np.cumsum(f(h_) * (1 + 0.006 * np.sin(2 * np.pi * 3.1 * t))) / SR; return lp(np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph), 900) * np.sin(np.pi * u) ** 0.8 * 0.32 * v
 
 
+def enclume(v=1.0):
+    """Un coup de marteau sur l'enclume, au loin."""
+    n = int(0.9 * SR); t = np.arange(n) / SR; x = sum(g * np.sin(2 * np.pi * h * t + p) * np.exp(-t * k) for h, g, k, p in ((1318, 1.0, 9, 0.0), (2093, 0.7, 13, 1.0), (3411, 0.5, 19, 2.0), (4978, 0.3, 27, 0.5)))
+    c = int(0.012 * SR); x[:c] += bp(rng.normal(size=c), 1500, 7000) * np.exp(-np.arange(c) / SR * 300) * 1.2; return x * 0.30 * v
+
+
+def souffle(dur, v=1.0):
+    """Une longue bouffee de vent, qui monte et qui s'en va."""
+    n = int(dur * SR); u = np.arange(n) / n; x = bp(rng.normal(size=n), 260, 1300); return x * np.sin(np.pi * u) ** 1.6 * 0.5 * v
+
+
 def check(name):
     """Mesures completes, et notes appuyees qui tombent dans l'accord (ou sur une couleur douce : 9e, 6te, 7e majeure)."""
     S = SCORES[name]; bad = []
@@ -182,7 +207,7 @@ def check(name):
 
 def perform(name):
     S = SCORES[name]; bpm, m = S["bpm"], S["m"]; B = 60 / bpm; acc = S["acc"]; mel = seq(S["ch"]); L = len(acc) * m
-    turns = {"course": 2, "fete": 2, "boutique": 2, "cafe": 2, "ete": 2, "automne": 2, "ville": 2, "ville_nuit": 2, "ville_fete": 2, "combat": 2, "nuages": 2, "finale": 3}.get(name, 1); M = Mix(L * B * turns); jit = lambda k=0.010: rng.uniform(0, k)
+    turns = {"course": 2, "fete": 2, "boutique": 2, "cafe": 2, "ete": 2, "automne": 2, "ville": 2, "ville_nuit": 2, "ville_fete": 2, "combat": 2, "nuages": 2, "finale": 3, "volcan": 2, "froid": 2}.get(name, 1); M = Mix(L * B * turns); jit = lambda k=0.010: rng.uniform(0, k)
     for r in range(turns):
         o = r * L * B
         for i, (bs, ch) in enumerate(acc):
@@ -255,6 +280,19 @@ def perform(name):
                 if i % 4 == 3:
                     for q, k in ((2, 57), (2.5, 55), (3, 50), (3.5, 45)): M.add(tom(k - 12), t0 + q * B, 0.24, -0.4 + 0.25 * (q - 2) * 2, 0.15)
                 M.add(pad(ch, m * B + 0.3, 0.9, 1250), t0, 0.34, 0, 0.4)
+            elif name == "volcan":
+                M.add(pad(ch, m * B + 1.4, 1.0, 640), t0, 0.62, 0, 0.6); M.add(bass(bs - 12 if bs > 41 else bs, 1.3 * B, 1.0), t0, 0.50, 0, 0.05); M.add(bass(bs, 0.7 * B, 0.8), t0 + 1.5 * B, 0.40, 0, 0.05); M.add(bass(bs + 7, 0.9 * B, 0.7), t0 + 2.5 * B, 0.36, 0, 0.05)
+                for q, k, g in ((0, 45, 1.0), (.75, 50, .55), (1.5, 45, .8), (2, 43, .9), (2.75, 50, .5), (3.5, 47, .7)): M.add(tom(k - 5, g), t0 + q * B, 0.26, -0.35 + 0.2 * (q % 3), 0.25)
+                for q in (1, 3): M.add(enclume(1.0 if q == 1 else 0.7), t0 + q * B + jit(0.006), 0.13, 0.34, 0.55)
+                for q in range(8): M.add(shaker(70 if q % 2 else 105), t0 + q * .5 * B, 0.034 if q % 2 else 0.018, -0.3, 0.12)
+                for q, k in ((.5, 0), (1, 1), (1.5, 2), (2.5, 3), (3, 2), (3.5, 1)): M.add(pluck(ch[k] - (0 if r else 12), 0.9, 0.5), t0 + q * B + jit(0.006), 0.17, -0.34 + 0.1 * k, 0.3)
+                if r or i % 4 == 3: M.add(choeur(ch[1] - 12, m * B + 0.6), t0, 0.50, -0.25, 0.7); M.add(choeur(ch[2] - 12, m * B + 0.6), t0, 0.50, 0.25, 0.7)
+            elif name == "froid":
+                M.add(pad(ch, m * B + 2.6, 1.0, 900), t0, 0.80, 0, 0.75); M.add(bass(bs, 3.6 * B, 0.6), t0, 0.38, 0, 0.15)
+                for q, k in ((0, 0), (.5, 2), (1, 3), (1.5, 1), (2.5, 3), (3, 2), (3.5, 1)): M.add(musicbox(ch[k] + 12, 2.2, 0.55), t0 + q * B + jit(0.012), 0.12, 0.42 - 0.2 * k, 0.85)
+                if i % 2 == 0: M.add(souffle(m * B * 1.9), t0, 0.050, -0.5 if i % 4 == 0 else 0.5, 0.5); n = int(0.6 * SR); tt = np.arange(n) / SR; M.add(sum(np.sin(2 * np.pi * h * tt) for h in (4870, 6410, 7930)) * np.exp(-tt * 8), t0, 0.012, 0.5, 0.7)
+                if r: M.add(choeur(ch[1], m * B + 0.8), t0, 0.52, -0.3, 0.85); M.add(choeur(ch[2], m * B + 0.8), t0 + 0.5 * B, 0.46, 0.3, 0.85)
+                if i % 4 == 0: M.add(tom(33, 0.9), t0, 0.24, 0, 0.6)
             elif name == "reve":
                 M.add(pad(ch, m * B + 2.0, 1.0, 1000), t0, 0.86, 0, 0.7); M.add(bass(bs, 3.6 * B, 0.55), t0, 0.36, 0, 0.12)
                 for q in range(8): M.add(harp(ch[(0, 1, 2, 3, 3, 2, 1, 2)[q]] + (12 if q in (3, 4) else 0), 2.8, 0.8), t0 + q * .5 * B + jit(0.014), 0.17, -0.4 + 0.11 * q, 0.65)
@@ -334,6 +372,12 @@ def perform(name):
                 M.add(kalimba(n, 0.9, v), at, 0.40, 0.12, 0.25)
                 if r: M.add(flute(n, d * B * 0.85, 0.8 * v, breath=0.03), at, 0.24, -0.12, 0.35); M.add(musicbox(n + 12, 0.9, 0.5), at, 0.12, 0.35, 0.4)
                 else: M.add(clarinet(n - 12, d * B * 0.85, 0.95 * v), at, 0.32, -0.1, 0.25)
+            elif name == "volcan":
+                M.add(clarinet(n - 12, d * B * 0.94, 0.95 * v), at, 0.34, 0.12, 0.4); M.add(kalimba(n - (12 if r == 0 else 0), 1.3, 0.8 * v), at + jit(0.006), 0.24, -0.15, 0.35)
+                if r: M.add(accordion(n, d * B * 0.88, 0.7 * v), at, 0.17, -0.22, 0.4)
+            elif name == "froid":
+                M.add(vibes(n, 3.6, 0.95 * v), at + jit(0.012), 0.32, 0.12, 0.8); M.add(musicbox(n, 2.8, 0.6 * v), at + 0.01, 0.16, -0.2, 0.85)
+                if r: M.add(flute(n - 12, d * B * 0.97, 0.7 * v, 4.4, 0.06), at, 0.24, -0.08, 0.75)
             elif name == "ville": (M.add(clarinet(n, d * B * 0.90, 0.9 * v), at, 0.30, 0.14, 0.32) if r else M.add(accordion(n, d * B * 0.90, 0.95 * v), at, 0.33, 0.12, 0.3)); r and M.add(vibes(n, 1.4, 0.7), at + 0.01, 0.20, -0.2, 0.45)
             elif name == "ville_nuit": M.add(vibes(n, 2.8, v), at + (0.05 * B if t % 1 else 0), 0.36, 0.22, 0.65); r and M.add(clarinet(n - 12, d * B * 0.95, 0.5 * v), at, 0.17, -0.18, 0.5)
             elif name == "ville_fete": M.add(musicbox(n, 0.9, v), at, 0.30, 0.12, 0.3); M.add(accordion(n - (0 if r else 12), d * B * 0.80, 0.9 * v), at, 0.26, -0.08, 0.25); r and M.add(flute(n + 12, d * B * 0.75, 0.5, breath=0.03), at, 0.13, 0.3, 0.35)
@@ -348,7 +392,7 @@ def perform(name):
                 elif r == 1: M.add(clarinet(n - 12, d * B * 0.96, 0.95 * v), at, 0.34, 0.1, 0.45); M.add(kalimba(n, 1.8, 0.8 * v), at, 0.26, 0.25, 0.4)
                 else: M.add(accordion(n - 12, d * B * 0.95, 0.8 * v), at, 0.24, -0.12, 0.35); M.add(flute(n, d * B * 0.97, 0.95 * v, breath=0.03), at, 0.34, 0.08, 0.5); M.add(musicbox(n + 12, 1.8, 0.6), at, 0.15, 0.35, 0.7)
             elif name == "reve": M.add(flute(n, d * B * 0.98, 0.75 * v, 4.4, 0.05), at, 0.26, 0.05, 0.8); M.add(musicbox(n, 2.8, 0.6), at + 0.01, 0.16, 0.3, 0.9)
-    return M.render({"musee": 3.0, "reve": 3.0, "grotte": 3.4, "abysses": 3.8, "hiver": 2.6, "matin": 2.2, "soir": 1.9, "pluie": 1.6, "ville_nuit": 2.0, "nuages": 3.0, "nuages_nuit": 3.6, "finale": 2.0}.get(name, 1.3))
+    return M.render({"musee": 3.0, "reve": 3.0, "grotte": 3.4, "abysses": 3.8, "hiver": 2.6, "matin": 2.2, "soir": 1.9, "pluie": 1.6, "ville_nuit": 2.0, "nuages": 3.0, "nuages_nuit": 3.6, "finale": 2.0, "volcan": 1.9, "froid": 3.2}.get(name, 1.3))
 
 
 def loudness(x):

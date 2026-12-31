@@ -1460,6 +1460,8 @@ func _music_for(h: float) -> String:
 		return Plaisirs.music(player.pos2(), h)
 	if Nuages.here():
 		return "musique_nuages_nuit" if CielDecor.night() else "musique_nuages"
+	if Cimes.here() != "":
+		return "musique_volcan" if Cimes.here() == "volcan" else "musique_froid"
 	if Jeu.dream():
 		return "musique_reve"
 	if h >= 20.4 or h < 5.0:
