@@ -11424,7 +11424,7 @@ func e_fosse() -> void:
 		var taken := {}
 		var deep := 0
 		# les arches : on passe dessous, et la roche ne se met jamais entre la caméra et nous
-		var rocks: Array = g.place_.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and String(n.name).begins_with("arche_roche")).map(func(n: MeshInstance3D) -> Array: return [n, n.mesh.generate_triangle_mesh()])
+		var rocks: Array = g.place_.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and (n as MeshInstance3D).mesh == Modeles.mesh("abysses", "arche_roche")).map(func(n: MeshInstance3D) -> Array: return [n, n.mesh.generate_triangle_mesh()])
 		var hid := 0
 		var arches := {}
 		while g.playing == "fosse" and g.running and g.t < 200.0:
@@ -11444,7 +11444,7 @@ func e_fosse() -> void:
 			else:
 				await get_tree().process_frame
 		log_line("fosse %d : %s, %d s, billet et gains %d" % [r + 1, str(g.shots), roundi(g.t), int(Jeu.state.songes) - had])
-		await check("aucune arche ne nous a caches (%d arches, %d images)" % [rocks.size(), hid], hid == 0)
+		await check("aucune arche ne nous a caches (%d arches, %d images)" % [rocks.size(), hid], hid == 0 and rocks.size() == g.place_._arches.size())
 		await check("les cinq betes photographiees (%s)" % str(g.shots.keys()), g.shots.size() == 5)
 		await check("la page de fin", await wait(func(): return main.panel is ConcertPanel, 10.0))
 		await pause(1.1)
