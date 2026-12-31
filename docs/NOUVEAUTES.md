@@ -47,6 +47,8 @@ La première partie de ce fichier accompagne chaque version mise en télécharge
 - Deux nouveaux chapitres de quêtes, quinze missions et des succès, pour tout ce qui est nouveau.
 - Dans l'hélicoptère, on voit enfin le pilote.
 - Dans « Mes amis », tu peux changer ton code d'ami : l'ancien ne mène plus à toi.
+- Dans le donjon sous l'eau et au manoir, on ne passe plus à travers le grand coffre.
+- Au ponton, il n'y a plus d'eau au fond de la barque.
 - Le jeu entier est traduit en anglais et en espagnol, nouveautés comprises.
 
 ## 0.23, deuxième petite mise à jour

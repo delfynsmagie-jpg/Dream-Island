@@ -388,6 +388,10 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 | À vélo et à trottinette, on se penchait du mauvais côté | Corrigé dans la deuxième petite mise à jour de la 0.23 |
 | Le pilote de l'hélicoptère ne se voyait pas | Corrigé dans la 0.24 : la cabine était pleine |
 | En visite, le garage d'un ami était vide | Trouvé et corrigé avant la mise en ligne de la 0.24 |
+| Une visite chez un ami se coupait quand son île mettait plus de sept secondes à s'afficher | Trouvé et corrigé avant la mise en ligne de la 0.24 : pendant le chargement, le silence de celui qui reçoit ne compte plus (`Partage.LOADING`) |
+| On passait à travers le grand coffre du temple et du manoir, et à travers le gong de l'arène | Corrigé dans la 0.24 : `LieuManoir.show_prize`, essai `t_temple` |
+| De l'eau au fond de la barque du ponton | Corrigé dans la 0.24 : fond de bois, et la barque flotte un peu plus haut |
+| Au ponton, le bateau d'un ami recouvrait le nôtre | Corrigé dans la 0.24 : deux places, chacun la sienne (`Navigation._choose_berth`) |
 | Toucher deux fois très vite « L'adopter » payait deux compagnons | Corrigé dans la 0.22 : une fenêtre qui s'ouvre ou se ferme ne se touche pas (`Panneau._glaze`), et un toucher en écho ne compte pas (`Bouton._echo`) |
 | Un objet posé contre un panneau ne pouvait pas se ramasser ; une lampe et un registre étaient cachés par un autre bouton | Corrigé dans la 0.22 : `Interactions.POSES`, `Main._beside` |
 | Le bouton retour d'Android ne faisait rien devant la garde-robe et chez le coiffeur | Corrigé dans la 0.22 |
