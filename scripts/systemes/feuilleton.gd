@@ -423,6 +423,17 @@ func _small_view() -> void:
 	_s = Vector3(_f.z, 0, -_f.x)
 
 
+func _open_view() -> void:
+	## Un réverbère en plein milieu de l'image gâcherait la scène : ce qui est grand, du côté de la caméra, se range le temps de la jouer.
+	for id: String in main.outside.store.keys():
+		var p: Dictionary = main.outside.store[id]
+		var d := Vector3(float(p.x) - _c.x, 0.0, float(p.z) - _c.z)
+		var ahead := d.dot(_f)
+		if float(Db.items[p.i].h) > 1.0 and ahead > 0.9 and ahead < 10.5 and absf(d.dot(_s)) < 1.4 + ahead * 0.8:
+			main.outside.hide_one(id, true)
+			_put_by.append(id)
+
+
 func _dress_set(s: Dictionary) -> void:
 	## Pendant que le voile est fermé : la place se vide, chacun prend la sienne, le décor arrive.
 	_t = 0.0
@@ -436,6 +447,7 @@ func _dress_set(s: Dictionary) -> void:
 		_hidden.append([v, v.visible])
 		v.visible = false
 		v.set_process(false)
+	_open_view()
 	_set = Node3D.new()
 	main.world.add_child(_set)
 	var there: Array = s.avec.duplicate()

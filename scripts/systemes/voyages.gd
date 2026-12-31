@@ -140,7 +140,7 @@ func _choice() -> ChoixPanel:
 	var note := "Un aller-retour t'est offert toutes les demi-heures. Entre deux, il faut une perle de rêve."
 	if not free_trip():
 		note = "Le prochain voyage offert est dans %s. Avant, il faut une perle de rêve : tu en as %d." % [Clock.after(), pearls]
-	var p := ChoixPanel.new("Le port", note, Vector2(1080, 600))
+	var p := ChoixPanel.new("Le port", note, Vector2(1080, 670))      # cinq îles : la dernière se voit en entier
 	p.leaves = true
 	for id: String in ILES:
 		var d: Dictionary = ILES[id]
@@ -168,7 +168,7 @@ func _visitor_quay() -> void:
 func _ask_where() -> void:
 	while main.mode == Main.Mode.DIALOGUE or main.panel != null or main._busy:
 		await main.get_tree().process_frame
-	var p := ChoixPanel.new("Partir ensemble", "%s reçoit une carte, et vient d'un toucher. Vous vous retrouvez là-bas." % Duel.names(main.duel.pals().map(main.duel.name_of)), Vector2(1080, 600))
+	var p := ChoixPanel.new("Partir ensemble", "%s reçoit une carte, et vient d'un toucher. Vous vous retrouvez là-bas." % Duel.names(main.duel.pals().map(main.duel.name_of)), Vector2(1080, 670))
 	p.leaves = true
 	for id: String in ILES.keys() + [Nuages.ID, Ensemble.VILLE]:
 		var need := main.both.lacks(id)

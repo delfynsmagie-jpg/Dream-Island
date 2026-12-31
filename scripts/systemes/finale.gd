@@ -46,6 +46,7 @@ var _shot := []                      ## [départ, arrivée, depuis, durée]
 var _t := 0.0
 var _next := 1e9                     ## prochaine fusée
 var _hidden: Array = []
+var _put_by: Array = []              ## objets rangés le temps de la scène, parce qu'ils passeraient devant l'objectif
 
 
 # --- où l'on en est ----------------------------------------------------------------------------------------------------------------
@@ -414,6 +415,10 @@ func _strike() -> void:
 			h[0].visible = h[1]
 			h[0].set_process(true)
 	_hidden.clear()
+	for id: String in _put_by:
+		if main.outside.store.has(id):
+			main.outside.hide_one(id, false)
+	_put_by.clear()
 	main.player.avatar.stop_action()
 	main.player.avatar.play_loop("idle", 0.0)
 	Son.music("", 1.5)

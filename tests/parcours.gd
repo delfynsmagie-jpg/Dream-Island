@@ -11498,6 +11498,8 @@ func _tale(id: String, skip := false) -> void:
 				await act()
 				await check("la scene commence", await wait(func(): return main.tales.playing and main.voile.is_open() and is_instance_valid(main.tales.ui), 15.0))
 				await check("%d personnes sont la" % main.tales._cast.size(), main.tales._cast.size() >= s.avec.size() + 2)
+				var aside: Array = main.tales._put_by.duplicate()
+				log_line("rangés le temps de la scène : %s" % str(aside.map(func(x: String) -> String: return main.outside.store[x].i)))
 				if skip:
 					await pause(3.0)
 					await press_text("Passer")
@@ -11509,6 +11511,7 @@ func _tale(id: String, skip := false) -> void:
 							await shot("conte_%s_scene_%02d" % [id, n])
 						await pause(3.4)
 				await check("la scene se termine, et l'on rejoue", await wait(func(): return not main.tales.playing and playing(), 60.0))
+				await check("ce qui genait la vue est revenu (%d)" % aside.size(), main.tales._put_by.is_empty() and aside.all(func(x: String) -> bool: return not main.outside._e.has(x) or not main.outside._e[x].hidden))
 		else:
 			if s.k == "apporte":
 				for i: String in Jeu.state.reserve.keys() + Db.items.keys():
