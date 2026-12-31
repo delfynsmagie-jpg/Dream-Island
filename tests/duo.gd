@@ -5233,6 +5233,108 @@ func _ask_again() -> String:
 	return _last_word
 
 
+func hote_enville() -> void:
+	## À Belle-Étoile, entre deux joueurs qui ne se connaissent pas : devenir amis, puis demander à monter derrière. D'abord non, puis oui.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Settings.set_v("contacts", {})
+	Settings.set_v("retires", [])
+	Vehicules.store().a["moto"] = 1
+	Vehicules.store().choix = "moto"
+	await _embark()
+	var s := main.share
+	await must("Mika est en ville", await real_wait(func(): return s.role == "hote" and s.town.step == "anime", 40.0))
+	main.player.teleport(Vector2(0, 21), Vector2(0, -1))
+	flag("a_en_ville")
+	await must("Zoe arrive", await real_wait(func(): return s.players() == 2 and _see("Zoé") != null and _see("Zoé").visible, 200.0))
+	await must("elle propose de devenir amis", await real_wait(func(): return _card_of(s.visits), 90.0))
+	await shot("ville_devenir_amis")
+	await press_node(s.visits._card.find_child("Oui", true, false))
+	await check("Zoe est dans ma liste, elle peut seulement se promener", await real_wait(func(): return Visites.friends().size() == 1 and Visites.friends().values()[0].nom == "Zoé" and int(Visites.friends().values()[0].droit) == 1, 6.0))
+	flag("a_ami")
+	main.wheels.toggle("moto")
+	await must("sur ma moto, en ville", await real_wait(func(): return main.player.ride.id == "moto", 6.0))
+	flag("a_moto")
+	var e := main.pair
+	await must("elle demande a monter", await real_wait(func(): return is_instance_valid(e._card) and e._card.modulate.a > 0.9, 60.0))
+	await pause(0.7)
+	await shot("ville_monter_derriere")
+	await press_node(e._card.find_child("PlusTard", true, false))
+	await check("non merci : personne derriere moi", await real_wait(func(): return not is_instance_valid(e._card), 5.0) and e.passenger() == 0)
+	await until("b_refusee", 40.0)
+	flag("a_redemande")
+	await until("b_redemande", 40.0)
+	await pause(1.5)
+	await check("elle insiste : la question ne revient pas", not is_instance_valid(e._card))
+	e._deaf.clear()
+	flag("a_oui")
+	await must("plus tard, elle redemande", await real_wait(func(): return is_instance_valid(e._card) and e._card.modulate.a > 0.9, 60.0))
+	await pause(0.7)
+	await press_node(e._card.find_child("Oui", true, false))
+	await must("Zoe est derriere moi", await real_wait(func(): return e.passenger() != 0, 15.0))
+	var from := main.player.pos2()
+	main.cam.yaw = PI
+	main.cam.snap()
+	for k in 3:
+		main.hud.stick = Vector2(0, -1)
+		await pause(0.7)
+	await shot("ville_a_deux")
+	main.hud.stick = Vector2.ZERO
+	await pause(1.4)
+	await check("on a roule ensemble (%.1f m)" % from.distance_to(main.player.pos2()), from.distance_to(main.player.pos2()) > 3.0 and e.passenger() != 0)
+	flag("a_roule")
+	await until("b_descend", 60.0)
+	await check("elle est descendue", await real_wait(func(): return e.passenger() == 0, 8.0))
+	main.wheels.step_off()
+	await until("fini_ami1", 60.0)
+
+
+func ami_enville() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Settings.set_v("contacts", {})
+	Settings.set_v("retires", [])
+	await until("a_en_ville", 200.0)
+	await _embark()
+	var s := main.share
+	await must("on rejoint Mika", await real_wait(func(): return s.role == "ami" and s.stage == "joue", 30.0))
+	await must("on le voit", await real_wait(func(): return _see("Mika") != null and _see("Mika").visible, 20.0))
+	main.player.teleport(Vector2(1.3, 21.2), Vector2(-1, 0))
+	await pause(1.0)
+	var a := _see("Mika")
+	s.meet(a.id)
+	await must("sa fiche s'ouvre", await real_wait(func(): return main.panel is AmiPanel, 5.0))
+	await pause(0.6)
+	await shot("ville_fiche_joueur")
+	await press_text("Devenir amis")
+	await check("il a dit oui : il est dans ma liste", await real_wait(func(): return Visites.friends().size() == 1 and Visites.friends().values()[0].nom == "Mika", 40.0))
+	await until("a_moto", 60.0)
+	await must("je vois sa moto", await real_wait(func(): return _see("Mika") != null and _see("Mika").ride.id == "moto", 12.0))
+	a = _see("Mika")
+	main.player.teleport(a.pos2() + Vector2(1.2, 0.2), Vector2(-1, 0))
+	await must("le bouton dit « %s »" % a.inter.label, await real_wait(func(): return a.inter.label == "Monter avec Mika", 8.0))
+	main._act(a.inter)
+	await check("on demande d'abord", not main.pair.carried() and main.pair._asked.has(a.id))
+	await check("il prefere rouler seul", await real_wait(func(): return main.hud.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "préfère rouler seul" in l.text), 30.0))
+	await shot("ville_non_merci")
+	flag("b_refusee")
+	await until("a_redemande", 40.0)
+	main.pair._asked.clear()
+	main._act(a.inter)
+	await pause(1.0)
+	flag("b_redemande")
+	await until("a_oui", 40.0)
+	await pause(1.0)
+	main.pair._asked.clear()
+	main._act(a.inter)
+	await must("oui : je suis derriere lui", await real_wait(func(): return main.pair.carried() and main.player.aboard == a.ride, 40.0))
+	await until("a_roule", 60.0)
+	await check("je le suis partout (%.2f m)" % main.player.global_position.distance_to(a.global_position), main.player.global_position.distance_to(a.global_position) < 0.9)
+	await shot("ville_derriere_lui")
+	await real_wait(func(): return a.speed < 1.0, 8.0)
+	main.pair.get_down()
+	await check("je descends", await real_wait(func(): return not main.pair.carried() and not main.player.sitting, 6.0))
+	flag("b_descend")
+
+
 # --- le nouveau village, à deux ----------------------------------------------------------------------------------------------------------
 
 func hote_nouveau() -> void:
