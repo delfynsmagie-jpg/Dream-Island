@@ -10075,6 +10075,10 @@ func _donjon_cime(lieu: String) -> void:
 	await wait(playing, 10.0)
 	var L: Dictionary = main.data.layout
 	await check(lieu + " : on ressort devant la grande porte, avec lui", not main.inside and main.player.pos2().distance_to(Vector2(L.porte[0], L.porte[1])) < 4.5 and main.pets.pet != null)
+	var from := main.player.pos2()
+	for q: Array in [["le ponton", Vector2(L.depart[0], L.depart[1])], ["l'ermite", Quetes.place("pas:quiz_" + Ermites.of(id), main)]]:
+		var way := main.walk.find_path(from, q[1])
+		await check("%s : de la, on va a pied jusqu'a %s (%s, %s, bloque %s, %d pas)" % [lieu, q[0], from.snappedf(0.1), (q[1] as Vector2).snappedf(0.1), main.walk.blocked(from, 0.2), way.size()], not way.is_empty() and way[-1].distance_to(q[1]) < 3.0)
 	await pause(1.5)
 	await shot(lieu + "_dehors")
 

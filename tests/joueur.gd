@@ -1538,8 +1538,10 @@ func p_nourrir() -> void:
 		log_line("poulailler : %s, a cote : %s" % [home.label, main.hud._more.map(func(b: Bouton) -> String: return b.text)])
 		if home.label.begins_with("Nourrir"):
 			await act()
-		elif not await press_text("Nourrir"):
-			await act()
+		elif main.hud._more.any(func(b: Bouton) -> bool: return b.is_visible_in_tree() and b.text.begins_with("Nourrir")):
+			await press_text("Nourrir")
+		else:
+			await act()                      # un œuf attend : on le ramasse d'abord
 		await pause(1.0)
 		await wait(playing, 6.0)
 		Clock.shift += 1900.0

@@ -68,8 +68,16 @@ func log_line(s: String) -> void:
 	print("[%s%d] " % [role, num], s)
 
 
-func _where() -> String:
+func _address() -> String:
 	return address if address != "" else "127.0.0.1"
+
+
+func _where() -> String:
+	## Avec la liaison en plus : c'est souvent elle qui explique.
+	if main == null or main.share == null:
+		return super()
+	var s := main.share
+	return super() + " ; role « %s », etape « %s », %d joueurs, porte occupee %s, invite %s, lieu « %s »" % [s.role, s.stage, s.players() if s.role != "" else 0, s.gate.busy, Jeu.guest(), main.data.id()]
 
 
 # --- santé de la liaison : états reçus, silences, images trop longues ----------------------------------------------
@@ -630,7 +638,7 @@ func ami_cinq() -> void:
 		await get_tree().create_timer(num * 0.7).timeout
 	var why := [""]
 	main.share.failed.connect(func(t: String) -> void: why[0] = t)
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	if num == 5:
 		await real_wait(func(): return why[0] != "", 15.0)
 		await check("le sixieme est refuse : %s" % why[0], why[0].contains("pleine"))
@@ -744,7 +752,7 @@ func ami_coupure() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	var pid := await until("pid")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	main.player.teleport(Vector2(-6.0, 3.0), Vector2(0, 1))
 	await pause(1.0)
@@ -800,7 +808,7 @@ func ami_retard() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	var pid := await until("pid")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("debut")
 	var k: String = main.pickups.ground.keys()[0]
@@ -847,7 +855,7 @@ func ami_fige() -> void:
 	## Un téléphone qui se fige reçoit d'un coup « d'accord » et « l'objet n'est plus là » : l'objet doit quand même arriver dans le sac.
 	state_of("Zoé", {"skin": 6, "hair": 2})
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("debut")
 	var won := 0
@@ -913,7 +921,7 @@ func ami_triche() -> void:
 	var c := (await until("code", 200.0)).split("|")
 	var L: Liaison = main.share.link
 	# avant même de se présenter : des octets au hasard
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("vas_y")
 	var M := Protocole.M
@@ -1215,7 +1223,7 @@ func ami_atelier() -> void:
 	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await compare("depart")
 	main.player.teleport(Vector2(-13.5, 8.5), Vector2(0, 1))
@@ -1342,7 +1350,7 @@ func ami_tenue() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	log_line("envoye : %s" % str(Jeu.state.look))
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("place")
 	main.player.teleport(Vector2(-6.0, 1.0), Vector2(0, 1))
@@ -1436,7 +1444,7 @@ func ami_droits() -> void:
 	Clock.tour = 5
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("promener")
 	await check("on ne peut que se promener", Jeu.right() == 1)
@@ -1495,14 +1503,14 @@ func ami_droits() -> void:
 	await until("reviens")
 	var why := [""]
 	main.share.failed.connect(func(t: String) -> void: why[0] = t)
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive encore", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	flag("arrive_2")
 	await check("on est renvoye", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
 	flag("rentre_2")
 	await until("essaie")
 	why[0] = ""
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await real_wait(func(): return why[0] != "", 15.0)
 	await check("la porte est fermee : %s" % why[0], why[0] != "" and main.share.role == "")
 	flag("bloque")
@@ -1633,7 +1641,7 @@ func ami_nature() -> void:
 			Jeu.state.outils.append(t)
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await pause(1.5)
 	var tramp := await until("trampoline")
@@ -1732,7 +1740,7 @@ func ami_nage() -> void:
 	Jeu.state.outfits.append(Plongee.SUIT)
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await pause(1.0)
 	await check("seize bulles chez l'ami", main.swim._spots.size() == Plongee.PER_DAY)
@@ -1818,7 +1826,7 @@ func ami_avancee() -> void:
 	Jeu.save_game()
 	Jeu.has_save = true
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await pause(1.0)
 	var m: Dictionary = JSON.parse_string(await until("moment"))
@@ -1947,7 +1955,7 @@ func ami_creatif() -> void:
 	Jeu.save_game()
 	Jeu.has_save = true
 	var c := (await until("code", 240.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await check("chez l'ami aussi tout est debloque", Jeu.creative() and Jeu.level() == Jeu.LEVEL_ALL and Jeu.right() == 3 and Jeu.in_stock("banc") == Jeu.PLENTY)
 	await until("boutique")
@@ -2047,7 +2055,7 @@ func ami_village() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	var t0 := Time.get_ticks_msec()
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	log_line("ile recue et construite en %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	var h: Array = JSON.parse_string(await until("habitants"))
@@ -2304,7 +2312,7 @@ func ami_jeux() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	await get_tree().create_timer(num * 0.6).timeout
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	if num == 1:                                                    # la partie à plusieurs a ses propres véhicules
 		Jeu.state["vehicules"] = {"a": {"velo": 1}, "choix": "velo"}
@@ -2440,7 +2448,7 @@ func ami_arret() -> void:
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
 	for turn in [1, 2, 3]:
-		main.share.join(_where(), int(c[1]), c[0])
+		main.share.join(_address(), int(c[1]), c[0])
 		await must("arrive (%d)" % turn, await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 		flag("la_%d" % turn)
 		await real_wait(func(): return main.panel is Question, 30.0)
@@ -2555,7 +2563,7 @@ func ami_hasard() -> void:
 	Jeu.state.outils = ["hache", "pelle", "arrosoir", "canne", "pioche", "filet"]
 	Jeu.save_game()
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	rng.seed = num * 100000 + int(Time.get_unix_time_from_system()) % 99991
 	log_line("graine %d" % rng.seed)
@@ -3528,7 +3536,7 @@ func ami_grotte() -> void:
 	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "top": ["tee", 1]})
 	_cave_state("Zoé")
 	var c := (await until("code", 200.0)).split("|")
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("la")
 	await check("on arrive au meme niveau, avec les outils de l'ile", Jeu.level() == 13 and Jeu.has_tool("lampe") and Jeu.has_tool("pioche"))
@@ -3650,7 +3658,7 @@ func ami_motifs() -> void:
 	Settings.set_v("dessins", true)
 	var c := (await until("code", 200.0)).split("|")
 	var rug := c[2]
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("la")
 	var heart: String = Db.motifs.modeles[1].d
@@ -3780,7 +3788,7 @@ func ami_betes() -> void:
 	var c := (await until("code", 200.0)).split("|")
 	var hens := c[2]
 	var barn := c[3]
-	main.share.join(_where(), int(c[1]), c[0])
+	main.share.join(_address(), int(c[1]), c[0])
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
 	await until("la")
 	await check("le lapin de Mika est la", await real_wait(func(): return _pet_of(1) != null and _pet_of(1).bete.espece == "lapin", 12.0))
@@ -4242,7 +4250,10 @@ func ami_sortie() -> void:
 	# une ile a ressources
 	Jeu.add_item("perle_reve", 1, true)
 	var isle: String = Voyages.ILES.keys()[0]
-	await main.travel.leave_for(isle)
+	main.travel.leave_for(isle)
+	await must("avec un ami ici, on demande d'abord avec qui", await real_wait(func(): return main.panel is ChoixPanel, 12.0))
+	await pause(0.5)
+	await tap_tile("Tout seul")
 	await must("sur l'ile a ressources", await real_wait(func(): return main.data.id() == isle and playing(), 90.0))
 	await check("chez soi, avec son sac", not Jeu.guest() and Jeu.state.name == "Zoé")
 	flag("en_mer")
