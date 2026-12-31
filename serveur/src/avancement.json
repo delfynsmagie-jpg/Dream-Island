@@ -5,21 +5,21 @@
    "id": "quetes",
    "nom": "Quêtes",
    "icone": "quete",
-   "max": 168,
+   "max": 205,
    "pts": 20
   },
   {
    "id": "chapitres",
    "nom": "Chapitres finis",
    "icone": "livre",
-   "max": 46,
+   "max": 60,
    "pts": 60
   },
   {
    "id": "batiments",
    "nom": "Grands ouvrages",
    "icone": "construire",
-   "max": 3,
+   "max": 10,
    "pts": 200
   },
   {
@@ -40,14 +40,14 @@
    "id": "coeurs",
    "nom": "Cœurs gagnés",
    "icone": "coeur",
-   "max": 235,
+   "max": 245,
    "pts": 6
   },
   {
    "id": "especes",
    "nom": "Trouvailles différentes",
    "icone": "recherche",
-   "max": 230,
+   "max": 238,
    "pts": 12
   },
   {
@@ -61,7 +61,7 @@
    "id": "objets",
    "nom": "Meubles différents",
    "icone": "meuble",
-   "max": 459,
+   "max": 503,
    "pts": 5
   },
   {
@@ -75,21 +75,21 @@
    "id": "succes",
    "nom": "Succès",
    "icone": "medaille",
-   "max": 144,
+   "max": 152,
    "pts": 40
   },
   {
    "id": "compagnons",
    "nom": "Compagnons",
    "icone": "patte",
-   "max": 16,
+   "max": 18,
    "pts": 50
   },
   {
    "id": "vehicules",
    "nom": "Véhicules",
    "icone": "velo",
-   "max": 11,
+   "max": 13,
    "pts": 60
   },
   {

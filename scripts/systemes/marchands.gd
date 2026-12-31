@@ -403,6 +403,25 @@ func _shout() -> void:
 		best.say(MARCHE[randi() % MARCHE.size()], 2.6)
 
 
+func extras(i: Interactable) -> Array:
+	## Derrière son étal, un marchand bavarde aussi : pour un service, une histoire, ou juste pour dire bonjour.
+	return [["parler_etal", "Parler", "parler"]] if i.kind == "etal_marche" and _at_stall(i.data.b) != null else []
+
+
+func second(i: Interactable, k: String) -> bool:
+	if k != "parler_etal":
+		return false
+	var v := _at_stall(i.data.b)
+	if v != null:
+		main._talk(v)
+	return true
+
+
+func _at_stall(b: String) -> Voisin:
+	var v: Voisin = main.folk.all.get(Habitants.keeper(b)) as Voisin
+	return v if v != null and v.visible and v.global_position.x < 300.0 else null
+
+
 func act(i: Interactable) -> bool:
 	if i.kind == "registre_marchands":
 		main._open_panel(RegistrePanel.new(main))

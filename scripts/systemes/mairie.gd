@@ -74,19 +74,57 @@ func menu(who: String) -> Array:
 		out.push_front({"t": "Je voudrais agrandir ma maison", "vers": "action:agrandir"})
 		if not Residents.homeless().is_empty():
 			out.push_front({"t": "Je voudrais bâtir une maison", "vers": "action:batir"})
-		if Jeu.open(Garage.LIEU) and main.batiments.find(Garage.LIEU) == "":
-			out.push_front({"t": "Je voudrais bâtir mon garage", "vers": "action:garage"})
+		var l := to_build()
+		if l.size() == 1:
+			out.push_front({"t": "Je voudrais bâtir %s" % named(l[0]), "vers": "action:ouvrage:" + l[0]})
+		elif l.size() > 1:
+			out.push_front({"t": "Je voudrais bâtir quelque chose", "vers": "action:ouvrages"})
 	return out
+
+
+static func to_build() -> Array:
+	## Les grands ouvrages que l'on peut demander maintenant, celui du guide d'abord.
+	var l := Guide.PROJETS.filter(func(b: String) -> bool: return Jeu.open(b) and not Quetes.built(b))
+	var now := Guide.next()
+	if now in l:
+		l.erase(now)
+		l.push_front(now)
+	return l
+
+
+static func named(b: String) -> String:
+	## « la piscine », « l'écurie », « mon garage », « mon restaurant ».
+	var n := Style.low(String(Db.batiments[b].nom))
+	if b in ["remise", "restaurant"]:
+		return "mon " + n.trim_prefix("mon ")
+	var a: String = Db.batiments[b].article
+	return a + n if a.ends_with("'") else "%s %s" % [a, n]
+
+
+func _works_talk() -> Dictionary:
+	## Trois propositions à la fois ; le reste est dans le registre des projets.
+	var c := []
+	var l := to_build()
+	for b: String in l.slice(0, 3):
+		c.append({"t": Saison.cap(named(b)), "vers": "action:ouvrage:" + b})
+	if l.size() > 3:
+		c.append({"t": "Montre-moi tous les plans", "vers": "action:ouvrage:"})
+	c.append({"t": "Plus tard"})
+	return {"id": "ouvrages", "priorite": 0, "si": {}, "une_fois": false, "papote": false, "noeuds": {"debut": {"dit": "Bâtir ! Mon mot préféré, après « goûter ». J'ai les plans. Qu'est-ce qu'on construit ?", "expr": "rieur", "anim": "happy", "choix": c}}}
 
 
 func dialogue(n: String) -> bool:
 	if n == "batir":
 		main.dlg._open(_homes_talk())
 		return true
-	if n == "garage":
+	if n == "ouvrages":
+		main.dlg._open(_works_talk())
+		return true
+	if n.begins_with("ouvrage:"):
+		var b := n.trim_prefix("ouvrage:")
 		var g := _panel()
-		g.show_works(Garage.LIEU)
-		main.dialogue_panel(g, "Choisis un endroit bien plat. Et pense à la largeur de la porte.")
+		g.show_works(b if b != "" else String(to_build()[0]))
+		main.dialogue_panel(g, "Choisis un endroit bien plat. Et pense à la largeur de la porte." if b == Garage.LIEU else "Prends ton temps pour choisir l'endroit. Un ouvrage, ça se regarde longtemps.")
 		return true
 	if n.begins_with("batir:"):
 		main.residents._place_house.call_deferred(n.trim_prefix("batir:"))

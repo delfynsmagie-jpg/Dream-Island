@@ -36,8 +36,8 @@ func shining() -> bool:
 
 
 func available() -> bool:
-	## Une seule visite par nuit, chez soi ou dans une partie privée ; pas en ville, ni sur une île de voyage, ni sur l'île vide.
-	return hour_now() and Jeu.flag("tutoriel") and Jeu.quest("pierre") != "rencontre" and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.today() and Jeu.own()
+	## Une seule visite par nuit, chez soi ou chez un ami ; pas en ville, ni sur une île de voyage, ni sur l'île vide.
+	return hour_now() and Jeu.flag("tutoriel") and Jeu.quest("pierre") != "rencontre" and not Jeu.in_town() and main.data.id() == "" and int(mine().jour) != Clock.today() and not Jeu.dream()
 
 
 func clear() -> void:
@@ -71,7 +71,7 @@ func tick(delta: float) -> void:
 func find_spot() -> Vector2:
 	## Un endroit dégagé, à pied, tiré au sort avec le numéro du jour : le même pour tous les joueurs de l'île.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("minuit|%d|%d" % [int(Jeu.home.get("graine", 1)), Clock.today()])
+	rng.seed = hash("minuit|%d|%d" % [int(Jeu.monde.get("graine", 1)), Clock.today()])
 	var from := main.batiments.threshold("mairie")
 	if from == Vector2.INF:
 		from = Main.START

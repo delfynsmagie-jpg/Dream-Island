@@ -23,6 +23,8 @@ static func apps() -> Array:
 	]
 	if Jeu.open("concours_iles") or Jeu.loose():
 		out.append(["concours", "Concours", "vote", "#f0955a", 0])
+	if Jeu.guest() and not Jeu.partner():
+		return out.filter(func(a: Array) -> bool: return a[0] not in ["quetes", "concours"])      # celles-là se passent sur sa propre île
 	return out
 
 

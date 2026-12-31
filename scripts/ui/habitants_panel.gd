@@ -13,14 +13,20 @@ func _init() -> void:
 		if tabs.is_empty():
 			tabs = [["ile", "Sur l'île", "maison"]]
 		tabs.append(["ciel", "Là-haut  %d / 5" % Db.habitants.keys().filter(func(w: String) -> bool: return Celestes.is_one(w) and Jeu.flag("rencontre_" + w)).size(), "nuage"])
+	var hermits := Db.habitants.keys().filter(Ermites.is_one)
+	var met := hermits.filter(func(w: String) -> bool: return Jeu.flag("rencontre_" + w)).size()
+	if met > 0 or Cimes.here() != "":
+		if tabs.is_empty():
+			tabs = [["ile", "Sur l'île", "maison"]]
+		tabs.append(["loin", "Au bout du monde  %d / %d" % [met, hermits.size()], "braise"])
 	if not tabs.is_empty():
-		tab = "ville" if Jeu.in_town() else ("ciel" if Nuages.here() else "ile")
+		tab = "ville" if Jeu.in_town() else ("ciel" if Nuages.here() else ("loin" if Cimes.here() != "" else "ile"))
 
 
 func entries(t: String) -> Array:
 	var out := []
-	if t in ["ville", "ciel"]:
-		for id: String in Db.habitants.keys().filter(Citadins.townie if t == "ville" else Celestes.is_one):
+	if t in ["ville", "ciel", "loin"]:
+		for id: String in Db.habitants.keys().filter({"ville": Citadins.townie, "ciel": Celestes.is_one, "loin": Ermites.is_one}[t]):
 			var met := Jeu.flag("rencontre_" + id)
 			out.append({"id": id, "tex": CourrierPanel.face(id), "ombre": not met, "cap": Db.habitants[id].nom if met else "À rencontrer"})
 		return out
@@ -35,6 +41,8 @@ func sheet(id: String) -> Dictionary:
 	var h: Dictionary = Db.habitants[id]
 	if not Jeu.flag("rencontre_" + id) and Celestes.is_one(id):
 		return {"tex": Style.icon("nuage"), "teinte": Style.CIEL, "nom": "Quelqu'un d'en haut", "desc": "Au Monde des Nuages, chacun a son îlot. Passe les ponts, regarde bien : ils sont toujours là, mais ils n'appellent pas."}
+	if not Jeu.flag("rencontre_" + id) and Ermites.is_one(id):
+		return {"tex": Style.icon("braise" if Ermites.isle(id) == "volcan" else "neige"), "teinte": Style.CORAIL if Ermites.isle(id) == "volcan" else Style.CIEL, "nom": "Quelqu'un, tout là-bas", "desc": "%s a son habitant, un seul, et il ne quitte jamais sa maison. Au port, demande à Nérée de partir en voyage." % Voyages.ILES[Ermites.isle(id)].nom}
 	if not Jeu.flag("rencontre_" + id) and Citadins.is_one(id):
 		return {"tex": Style.icon("recherche"), "teinte": Style.LAVANDE, "nom": "Quelqu'un de la ville", "desc": "Il y a du monde à Belle-Étoile. Promène-toi, pousse les portes des boutiques, sonne aux immeubles : vous finirez par vous croiser."}
 	if not Jeu.flag("rencontre_" + id) and Residents.is_one(id):
@@ -52,6 +60,9 @@ func sheet(id: String) -> Dictionary:
 			l.append([Style.icon(b.get("icone", "maison")), "%s, %s" % [b.nom, Fiche.hours(b.get("heures", [0, 24])).to_lower()]])
 		elif Residents.awaited() == id:
 			l.append([Style.icon("ancre"), "Débarque dans %s sur ton île" % Clock.after()])
+		elif Ermites.is_one(id):
+			l.append([Style.icon("braise" if Ermites.isle(id) == "volcan" else "neige"), "Vit sur %s" % Style.low(Voyages.ILES[Ermites.isle(id)].nom)])
+			l.append([Style.icon("quete"), "Questions : %d série%s sur 3" % [Ermites.done(id), "s" if Ermites.done(id) > 1 else ""]])
 		elif Celestes.rare(id):
 			l.append([Style.icon("nuage"), "Vit au Monde des Nuages"])
 			l.append([Style.icon("etoile"), "Confiance : %d condition%s sur 5" % [Celestes.kept(id), "s" if Celestes.kept(id) > 1 else ""]])

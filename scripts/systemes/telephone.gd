@@ -10,8 +10,8 @@ const FIL := 30                      ## lignes gardées par habitant
 const PAR_JOUR := 5
 
 var _t := 8.0
-var _note: Interactable
-var _paper: Node3D
+var _notes: Array[Interactable] = []
+var _papers: Array[Node3D] = []
 var _coming := {}                    ## celui que l'on a appelé : {v, t}
 
 
@@ -175,16 +175,17 @@ static func enter_code(typed: String) -> Dictionary:
 # --- le petit papier de l'endroit ------------------------------------------------------------------------------------------------------------
 
 func clear() -> void:
-	if _note:
-		main.inter.remove(_note)
-		_note = null
-	if is_instance_valid(_paper):
-		_paper.queue_free()
-	_paper = null
+	for i in _notes:
+		main.inter.remove(i)
+	_notes.clear()
+	for n in _papers:
+		if is_instance_valid(n):
+			n.queue_free()
+	_papers.clear()
 
 
 func world_ready() -> void:
-	main.hud.show_phone(open_() and not Jeu.guest())
+	main.hud.show_phone(open_())
 
 
 func load_world() -> void:
@@ -192,6 +193,21 @@ func load_world() -> void:
 		return
 	var id := main.data.id()
 	_hide_paper(id if id != "" else "ile")
+	if id == "":
+		_hide_paper("enigmes")
+
+
+func room_ready(r: Interieur) -> void:
+	## Tout au fond de la mer, un papier attend devant la grande porte, sous un galet.
+	if not r is LieuAbysses or int(store().papiers.get("abysses", 0)) > 0 or Jeu.guest() and not Jeu.partner():
+		return
+	var t: Array = r.plan_.temple
+	var at: Vector3 = r.on_floor(float(t[0]) + 5.6, float(t[1]) + 4.4, 0.05)
+	var n := _sheet_of_paper()
+	n.scale = Vector3.ONE * 1.8
+	n.position = at
+	r.add_child(n)
+	r.inter.add(Interactable.make("papier", Interieur.ORIGIN + at + Vector3(0, 0.9, 0), 1.9, "Ramasser le papier", "lire", {"ou": "abysses", "n": n}, 2))
 
 
 func _hide_paper(where: String) -> void:
@@ -202,10 +218,11 @@ func _hide_paper(where: String) -> void:
 	if at == Vector2.INF:
 		return
 	var q := Vector3(at.x, main.walk.height(at.x, at.y), at.y)
-	_paper = _sheet_of_paper()
-	_paper.position = q
-	main.world.add_child(_paper)
-	_note = main.inter.add(Interactable.make("papier", q + Vector3(0, 0.1, 0), 1.35, "Ramasser le papier", "lire", {"ou": where}, 2))
+	var n := _sheet_of_paper()
+	n.position = q
+	main.world.add_child(n)
+	_papers.append(n)
+	_notes.append(main.inter.add(Interactable.make("papier", q + Vector3(0, 0.1, 0), 1.35, "Ramasser le papier", "lire", {"ou": where, "n": n}, 2)))
 
 
 func _spot(where: String) -> Vector2:
@@ -218,6 +235,17 @@ func _spot(where: String) -> Vector2:
 			return _near(Vector2(46.5, -36.5))
 		"nuages":
 			return _near(Vector2(L.lieux.lyra[0], L.lieux.lyra[1]) + Vector2(3.0, -2.0))
+		"enigmes":
+			# derrière la maison de Maître Rébus
+			if not Large.plan().ilots.has("enigmes"):
+				return Vector2.INF
+			var house: Array = Large.plan().ilots.enigmes.maison
+			var o := Large.center("enigmes") + Vector2(house[0], house[1])
+			for k in 24:
+				var q := o + Vector2(0, -1).rotated((float(k / 2) * 0.26) * (1.0 if k % 2 == 0 else -1.0)) * 3.0
+				if main.walk.ground_ok(q.x, q.y) and not main.walk.blocked(q, 0.3) and main.walk.connected(q, Large.center("enigmes") + Vector2(Large.plan().ilots.enigmes.porte[0], Large.plan().ilots.enigmes.porte[1])):
+					return q
+			return Vector2.INF
 	var from := Vector2(L.depart[0], L.depart[1])
 	var spots: Array = (L.trouvailles as Array).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
 	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(from) > b.distance_to(from))
@@ -262,7 +290,13 @@ func act(i: Interactable) -> bool:
 		return false
 	var p := paper(i.data.ou)
 	store().papiers[i.data.ou] = 1
-	clear()
+	if main.inside:
+		main.room.inter.remove(i)
+	else:
+		main.inter.remove(i)
+		_notes.erase(i)
+	if is_instance_valid(i.data.n):
+		i.data.n.queue_free()
 	main.player.avatar.play_action("pickup")
 	Son.play("decouverte", -4.0)
 	Jeu.stat("papiers")
@@ -322,7 +356,7 @@ func where_text(who: String) -> String:
 
 func can_come(who: String) -> String:
 	## « oui », « boutique » (il tient un magasin) ou « loin ».
-	if far(who) or not main.folk.all.has(who) or main.inside:
+	if far(who) or not main.folk.all.has(who) or main.inside or Jeu.guest():
 		return "loin"
 	return "boutique" if Habitants.stays_in(who) or who == "aubin" and Clock.is_between(7.0, 22.0) else "oui"
 

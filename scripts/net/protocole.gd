@@ -237,5 +237,5 @@ static func read_state(b: PackedByteArray, at := 0) -> Dictionary:
 		"a": b[at + 7] / 256.0 * TAU, "v": b[at + 8] / 20.0,
 		"pose": BOUCLES[mini(b[at + 9], BOUCLES.size() - 1)], "outil": OUTILS[mini(b[at + 10], OUTILS.size() - 1)],
 		"visage": VISAGES[mini(b[at + 11], VISAGES.size() - 1)],
-		"roule": b[at + 12] if b[at + 12] == Equipage.PASSAGER else mini(b[at + 12], Db.vehicules.size()), "teinte": b[at + 13] % 12, "etat": b[at + 14],
+		"roule": b[at + 12] if b[at + 12] in [Equipage.PASSAGER, Ballon.NACELLE, Ballon.TOILE] else mini(b[at + 12], Db.vehicules.size()), "teinte": b[at + 13] % 12, "etat": b[at + 14],
 	}

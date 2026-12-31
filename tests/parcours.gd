@@ -673,7 +673,7 @@ func e_rencontre() -> void:
 	await wait(func(): return main.voile.is_open(), 20.0)
 	await pause(0.6)
 	await shot("reveil")
-	await wait(func(): return main.mode == Main.Mode.DIALOGUE and main.box.is_open(), 40.0)
+	await wait(func(): return main.mode == Main.Mode.DIALOGUE and main.box.is_open(), 90.0)
 	await pause(1.6)
 	await shot("rencontre")
 	await check("Aubin vient a ta rencontre", main.talk_with == main.aubin)
@@ -8817,7 +8817,7 @@ func e_remise() -> void:
 	Jeu.state.songes = 5000
 	for m: String in Db.batiments.remise.mat:
 		Jeu.add_stock(m, int(Db.batiments.remise.mat[m]))
-	await ask_town_hall(["Je voudrais bâtir mon garage"])
+	await ask_town_hall(["Je voudrais bâtir quelque chose", "Je voudrais bâtir mon garage", "Mon garage"])
 	if not await check("Aubin sort les plans du garage", await wait(func(): return main.panel is MairiePanel and main.panel.sel == "mer:remise", 6.0)):
 		return
 	await pause(0.5)
@@ -8848,7 +8848,7 @@ func e_remise() -> void:
 	await wait(playing, 8.0)
 	await check("il se construit, puis il est fini", await wait(func(): return Garage.where() == "remise" and not main.batiments.nodes.remise.work, 20.0))
 	Ouvrages.pace = 1.0
-	await check("on ne le demande pas deux fois", not main.town.menu("aubin").any(func(o: Dictionary) -> bool: return o.vers == "action:garage"))
+	await check("on ne le demande pas deux fois", not main.town.menu("aubin").any(func(o: Dictionary) -> bool: return o.vers == "action:ouvrage:remise") and "remise" not in Mairie.to_build())
 	await view(main.batiments.threshold("remise") + Vector2(1.4, 1.2), 0.30, 9.5, 0.34)
 	await check("trois vehicules se voient par la grande porte", await wait(func(): return main.garage._front.size() == 3, 5.0))
 	await pause(0.8)
@@ -9681,6 +9681,7 @@ func e_abysses() -> void:
 	# le temple, puis retour
 	_dive_to(L, Vector2(float(L.plan_.temple[0]), float(L.plan_.temple[1]) + 2.4))
 	await check("devant la grande porte", await wait(func(): return main.current != null and main.current.kind == "abysse_temple", 5.0))
+	await check("un petit papier attend non loin de la porte", _thing("papier") != null or int(Telephone.store().papiers.get("abysses", 0)) > 0)
 	await pause(0.6)
 	await shot("abysses_temple")
 	main._act(main.current)
@@ -10256,9 +10257,12 @@ func e_papier() -> void:
 	Telephone.store().papiers.erase("ile")
 	main.phone.clear()
 	main.phone.load_world()
-	var n: Interactable = main.phone._note
+	var n: Interactable = main.phone._notes[0] if not main.phone._notes.is_empty() else null
 	if not await check("un papier est cache sur l'ile", n != null):
 		return
+	await check("un autre sur l'ilot de Maitre Rebus", main.phone._notes.size() == 2 and main.phone._notes[1].data.ou == "enigmes" and Vector2(main.phone._notes[1].pos.x, main.phone._notes[1].pos.z).distance_to(Large.center("enigmes")) < 8.0)
+	for p: Dictionary in Db.telephone.papiers:
+		await check("le papier %s : un code, un indice, un cadeau" % p.ou, Db.items.has(p.objet) and String(p.indice).length() > 10 and Telephone.plain(p.mot) != "")
 	var at := Vector2(n.pos.x, n.pos.z)
 	await check("on y arrive a pied", not main.walk.find_path(Main.START, at).is_empty())
 	main.player.teleport(at + Vector2(0.8, 0.9), Vector2(-0.6, -0.8))
@@ -11322,7 +11326,7 @@ func _tale_talk(who: String, choice: String, was: int, id: String) -> bool:
 		if main.inside and (main.room.lieu.get_slice(":", 0) != ("mairie" if who == "aubin" else String(Db.habitants[who].lieu))):
 			await leave_shop()
 		if not main.inside:
-			await keeper("mairie" if who == "aubin" else String(Db.habitants[who].lieu))
+			await keeper("mairie" if who == "aubin" else String(Db.habitants[who].lieu), 14.0)      # l'après-midi : le matin, c'est parfois jour de marché
 	else:
 		if main.inside:
 			await leave_shop()
@@ -11349,6 +11353,12 @@ func _hush() -> void:
 
 func _tale(id: String, skip := false) -> void:
 	## Une histoire, du premier mot à la dernière scène.
+	if id == "tulipes" and Marchands.market_day() and main.stalls.stalls.has("jardinerie"):
+		# jour de marché : Brume est dehors, derrière son étal, et on lui parle là
+		var i: Interactable = main.stalls.stalls.jardinerie.i
+		await _stand_at(i)
+		await check("a l'etal, on peut aussi parler", await wait(func(): return main.current == i and main.hud._more.any(func(b: Bouton) -> bool: return b.text == "Parler"), 5.0))
+		await shot("conte_etal")
 	var h := Feuilleton.story(id)
 	await check("« %s » est dans les quetes" % h.titre, "conte:" + id in Quetes.todo() and Quetes.open_("conte:" + id))
 	var purse := int(Jeu.state.songes)

@@ -98,7 +98,17 @@ func push(s: Dictionary, ago := 0.0) -> void:
 	state = s
 
 
+var _sail: MeshInstance3D            ## il redescend en parachute
+
+
 func _mount(k: int, color: int) -> void:
+	if (k == Ballon.TOILE) != (_sail != null and _sail.visible):
+		if _sail == null:
+			_sail = MeshInstance3D.new()
+			_sail.mesh = Modeles.mesh("domaines", "parachute")
+			_sail.material_override = Modeles.objet({"teinte_a": Color("#ff8d78"), "teinte_b": Color("#fff6e4"), "teinte_c": Color("#ffd166")})
+			add_child(_sail)
+		_sail.visible = k == Ballon.TOILE
 	var want: String = Db.vehicules.keys()[k - 1] if k > 0 and k <= Db.vehicules.size() else ""
 	if want == ride.id and (want == "" or int(ride.get_meta("teinte", 0)) == color):
 		return

@@ -724,7 +724,7 @@ func my_state() -> Dictionary:
 	return {
 		"lieu": here(), "p": pl.global_position - (Interieur.ORIGIN if main.inside else Vector3.ZERO), "a": fposmod(pl.rotation.y, TAU), "v": pl.speed,
 		"pose": pl.avatar.base_loop if pl.avatar.base_loop in Protocole.BOUCLES else "idle", "outil": pl.avatar.tool_id, "visage": pl.avatar.expression,
-		"roule": Db.vehicules.keys().find(wheels) + 1, "teinte": Vehicules.color_of(wheels) if wheels != "" else 0, "etat": etat,
+		"roule": main.balloon.carried() if main.balloon.carried() > 0 else Db.vehicules.keys().find(wheels) + 1, "teinte": Vehicules.color_of(wheels) if wheels != "" else 0, "etat": etat,
 	}
 
 

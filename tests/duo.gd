@@ -6660,3 +6660,136 @@ func ami_partir() -> void:
 	await main.travel.go("")
 	await must("de retour chez moi", await real_wait(func(): return Jeu.own() and main.data.id() == "" and playing(), 120.0))
 	await check("rien n'est compte deux fois (%d pommes)" % Jeu.total("pomme"), Jeu.total("pomme") == 5)
+
+
+# --- les petits jeux, à deux ---------------------------------------------------------------------------------------------------------------------
+
+const PETITS := [["arcade", "casse"], ["skate", ""], ["saut", ""], ["vol", "ballons:0"], ["minuit", ""], ["regate", ""]]
+
+
+func _game_on(g: String) -> bool:
+	match g:
+		"arcade":
+			return main.panel is BornePanel
+		"skate":
+			return main.skate.playing != "" and main.skate.running
+		"saut":
+			return main.balloon.playing != "" and main.balloon.running
+		"vol":
+			return main.flight.step == "vol" and main.flight.game != null and main.flight.game.running
+		"minuit":
+			return main.midnight.step == "jeu" and is_instance_valid(main.midnight.game) and main.midnight.game.running
+		"regate":
+			return is_instance_valid(main.riddles.regatta) and main.riddles.regatta.running
+	return false
+
+
+func _add_points(g: String, n: int) -> void:
+	## Quelques points, sans attendre que le robot sache jouer à tout.
+	match g:
+		"arcade":
+			(main.panel as BornePanel)._start()
+			(main.panel as BornePanel).add(n)
+		"skate":
+			main.skate.score += n
+		"saut":
+			main.balloon.score += n
+		"vol":
+			main.flight.game.pts += n / 40
+		"minuit":
+			main.midnight.game.points += n
+
+
+func _stop_game(g: String) -> void:
+	match g:
+		"arcade":
+			(main.panel as BornePanel).lives = 1
+			(main.panel as BornePanel).lose()
+		"skate":
+			main.skate.finish()
+		"saut":
+			main.balloon.finish()
+		"vol":
+			main.flight.game.t = main.flight.game.time + 0.5
+		"minuit":
+			main.midnight.game.time = 100000.0
+
+
+func _little_game(g: String, plus: String, chef: bool, mine_: int) -> void:
+	## Un petit jeu à deux, de l'invitation au résultat. « mine_ » : les points que je marque.
+	var d := main.duel
+	var other := main.share.pals().keys()[0] as int if not main.share.pals().is_empty() else 0
+	if chef:
+		d.open(g, plus)
+		if not await check("%s : l'autre s'inscrit" % g, await real_wait(func(): return d.room.get("eq", []).size() == 2, 90.0)):
+			d.leave()
+			return
+		await press_node(d._wait_ui._go)
+	else:
+		if not await check("%s : la carte d'invitation" % g, await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 120.0)):
+			return
+		await press_node(d._invite.find_child("Rejoindre", true, false))
+		await check("%s : un toucher, et je suis inscrit" % g, await real_wait(func(): return d.step == "attente", 20.0))
+	if not await check("%s : la partie commence des deux cotes" % g, await real_wait(func(): return d.step == "jeu" and _game_on(g), 90.0)):
+		return
+	if g == "regate":
+		await shot("jeu_%s" % g)
+		await _regatta(1.0 if chef else 0.8)
+		await check("regate : le resultat (%s)" % d.step, await real_wait(func(): return d.step == "" and playing(), 120.0))
+		return
+	_add_points(g, mine_)
+	await check("%s : je vois ses points (%s)" % [g, d.scores], await real_wait(func(): return d.step == "jeu" and int(d.scores.get(other, [0])[0]) > 0, 40.0))
+	await pause(1.0)
+	await shot("jeu_%s" % g)
+	flag("vu_%s_%s" % [g, "a" if chef else "b"])
+	await until("vu_%s_%s" % [g, "b" if chef else "a"], 60.0)
+	_stop_game(g)
+	if g == "arcade":
+		await check("arcade : le resultat s'affiche", await real_wait(func(): return main.panel is BornePanel and not (main.panel as BornePanel)._others.is_empty(), 60.0))
+		var l: Array = (main.panel as BornePanel)._others
+		await shot("jeu_arcade_fin")
+		await check("arcade : %s" % (l[0][1] if not l.is_empty() else "rien"), not l.is_empty() and (String(l[0][1]).begins_with("Tu gagnes") if chef else String(l[0][1]).contains("gagne cette fois")))
+		main.panel.close()
+	elif g == "minuit":
+		await check("minuit : la partie se termine", await real_wait(func(): return main.midnight.step == "fini" and d.step == "", 90.0))
+		await pause(1.0)
+		await main.midnight._home()
+	else:
+		await check("%s : la page de fin" % g, await real_wait(func(): return main.panel is ConcertPanel, 90.0))
+		await pause(0.6)
+		await shot("jeu_%s_fin" % g)
+		await press_text("Terminer")
+	await check("%s : de retour sur l'ile" % g, await real_wait(func(): return playing() and not main.inside and d.step == "" and main.world.visible, 60.0))
+
+
+func hote_petits() -> void:
+	## Mika invite Zoé à tous les petits jeux de son île, puis Zoé invite Mika.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0, "bateau": 1, "avion": 0})
+	await _start_state()
+	for b: String in ["skatepark", "montgolfiere"]:
+		await _raise(b)
+	await _at_sea_work("aeroport")
+	await _open_visit()
+	await must("Zoe arrive", await real_wait(func(): return main.share.company(), 150.0))
+	await must("je la vois", await real_wait(func(): return friend() != null and friend().visible, 60.0))
+	await until("b_prete", 120.0)
+	for k in PETITS.size():
+		if PETITS[k][0] == "minuit":
+			Clock.hour = 22.5
+		await _little_game(PETITS[k][0], PETITS[k][1], k % 2 == 0, 300)
+		flag("a_%d" % k)
+		await until("b_%d" % k, 120.0)
+	flag("fin")
+
+
+func ami_petits() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _start_state()
+	await _go_visit()
+	await must("je vois Mika", await real_wait(func(): return friend(1) != null and friend(1).visible, 60.0))
+	flag("b_prete")
+	for k in PETITS.size():
+		await _little_game(PETITS[k][0], PETITS[k][1], k % 2 == 1, 120)
+		flag("b_%d" % k)
+		await until("a_%d" % k, 120.0)
+	await until("fin", 60.0)

@@ -469,8 +469,8 @@ static func place(id: String, main: Main) -> Vector2:
 
 
 ## une étape sans adresse : ce qu'il faut toucher pour la faire. On montre le plus proche
-const PRES := {"bois": "pres:arbre", "roche": "pres:rocher", "poisson": "pres:eau_peche", "insecte": "pres:insecte", "boire": "pres:boire", "caliner": "pres:compagnon", "balle": "pres:compagnon", "flair": "pres:compagnon", "pepite": "pres:rocher",
-	"plonger": "pres:plonge", "plume_ciel": "pres:objet", "panier": "etabli", "transformer": "pose:table_jardinier", "lumiere": "minuit", "ombres": "minuit", "echange": "minuit", "manger": "pres:objet"}
+const PRES := {"bois": "pres:arbre", "roche": "pres:rocher", "poisson": "pres:eau_peche", "insecte": "pres:insecte", "boire": "pres:boire", "caliner": "pres:compagnon", "balle": "pres:compagnon", "flair": "pres:compagnon", "deux_coeurs": "pres:compagnon", "pepite": "pres:rocher",
+	"plonger": "pres:plonge", "nager": "ponton", "plume_ciel": "pres:objet", "panier": "etabli", "transformer": "pose:table_jardinier", "lumiere": "minuit", "ombres": "minuit", "echange": "minuit", "manger": "pres:objet"}
 ## où se font les quêtes de niveau
 const OU := {"picked": "pres:objet", "poissons": "pres:eau_peche", "insectes": "pres:insecte", "fossiles": "fouille", "fouilles": "fouille", "bois": "pres:arbre", "roches": "pres:rocher", "pepites": "pres:rocher", "fabriques": "etabli", "fabriques_ciel": "etabli",
 	"recoltes": "potager", "semis": "potager", "arrosages": "potager", "talks": "pres:habitant", "gifts": "pres:habitant", "demandes": "service", "vendus": "boutique", "songes_gagnes": "boutique", "achats": "boutique", "achats_marche": "boutique",
@@ -479,7 +479,7 @@ const OU := {"picked": "pres:objet", "poissons": "pres:eau_peche", "insectes": "
 	"courses": "portail_rollers", "etoiles_piste": "portail_rollers", "courses_voiture": "portail_rollers", "courses_moto": "portail_rollers", "derapages": "portail_rollers", "figures": "portail_rollers", "ombres": "minuit",
 	"nuages": "gare", "coton_ciel": "gare", "eclats_ciel": "gare", "plumes_ciel": "gare", "fils_ciel": "gare", "mer": "ponton", "peche_large": "ponton", "accostages": "ilot", "bouteilles": "ponton", "abysse_prises": "ponton", "bernards": "ponton",
 	"recres_gagnees": "grand_port", "concerts": "grand_port", "metiers": "grand_port", "combats_gagnes": "grand_port", "barons": "grand_port", "parcours": "grand_port", "vols": "aeroport", "etoiles_vol": "aeroport", "achats_cargo": "quai_cargo",
-	"fournaises": "port", "glaglaglas": "port", "bains_chauds": "port", "nage": "pres:plonge", "fleurs_plantees": "jardinerie"}
+	"fournaises": "port", "glaglaglas": "port", "bains_chauds": "port", "nage": "ponton", "fleurs_plantees": "jardinerie"}
 
 
 static func _at(where: String, step: String, main: Main) -> Vector2:

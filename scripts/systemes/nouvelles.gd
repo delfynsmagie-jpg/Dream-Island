@@ -66,7 +66,7 @@ func say(title: String, text: String, icon: String, where := "", col := Style.CO
 
 func refresh() -> void:
 	## La pastille rouge du téléphone.
-	main.hud.show_phone(Telephone.open_() and not Jeu.guest())
+	main.hud.show_phone(Telephone.open_())
 	main.hud.set_phone(Telephone.badge())
 
 
@@ -88,7 +88,8 @@ func tick(delta: float) -> void:
 	_t = 5.0
 	if not Jeu.state.started or not Jeu.flag("rencontre_aubin") or Jeu.creative() or main.at_play():
 		return
-	_openings()
+	if not Jeu.guest() or Jeu.partner():
+		_openings()                      # chez un ami, le niveau est celui de son île : il n'ouvre rien sur la nôtre
 	_dates()
 	refresh()
 

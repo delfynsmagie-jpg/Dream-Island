@@ -294,7 +294,8 @@ var guest_copy := false              ## essais : l'invité part avec une copie d
 const GUEST := "_invite"             ## partie de l'invité : l'île de l'ami y passe, sans jamais toucher à son solo
 ## Ce qui est à soi, et que l'on emporte partout : en visite, on a ses piécettes, son sac, ses tenues et ses compagnons, ceux de sa partie. Tout le
 ## reste (niveau, outils, véhicules, bâtiments…) est celui de l'île où l'on se trouve.
-const PERSO := ["songes", "bag", "bag_size", "look", "outfits", "saved_looks", "ventre", "effets", "profil", "fards", "compagnons", "allures", "motifs"]
+const PERSO := ["songes", "bag", "bag_size", "look", "outfits", "saved_looks", "ventre", "effets", "profil", "fards", "compagnons", "allures", "motifs", "atifer", "galerie",
+	"rollers", "minuit", "vol", "parties", "duos", "fosse", "concours", "cocardes", "records", "tel", "nouvelles", "courrier"]      # ses points, ses records, son téléphone et ses lettres aussi
 
 
 func multi() -> bool:

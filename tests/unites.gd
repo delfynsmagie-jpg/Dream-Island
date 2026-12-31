@@ -3868,10 +3868,13 @@ func t_quetes() -> void:
 			check("etape %s : une seule fois" % s, Guide.PAS.has(s) and not seen.has(s))
 			seen[s] = true
 			var where: String = Guide.PAS[s][3]
-			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot", "enigmes"] or where.begins_with("ciel:") or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Db.batiments.has(where))
+			check("etape %s : lieu « %s » connu" % [s, where], where in ["", "etabli", "visiteur", "fouille", "maison", "potager", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot", "enigmes"] or where.begins_with("ciel:") or where.begins_with("cime:") or where.begins_with("ferme:") and Db.betes.ferme.has(where.get_slice(":", 1)) or Db.batiments.has(where))
 	check("aucune etape oubliee", seen.size() == Guide.PAS.size())
 	# on coche tout, une par une : la quête principale ne manque jamais
 	for s: String in Guide.steps():
+		if s == "colosse":
+			while Clock.weekday() != 7 or not Marchands.market_day():
+				on_day(Clock.today() + 1)
 		if Guide.waits(s):
 			# certaines étapes attendent un niveau : d'ici là, d'autres étapes passent devant, sinon les quêtes de niveau montrent le chemin
 			var at := Guide.level_of(s)
@@ -5208,11 +5211,25 @@ func t_chapitres() -> void:
 	check("aucune etape oubliee (%d)" % seen.size(), seen.size() == Guide.PAS.size())
 	for s: String in Guide.PAS:
 		var where: String = Guide.PAS[s][3]
-		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot", "enigmes"] or where.begins_with("ciel:") or where.begins_with("ferme:") or Db.batiments.has(where))
+		check("%s : endroit « %s »" % [s, where], where in ["", "etabli", "potager", "visiteur", "fouille", "panneau_fetes", "portail_rollers", "arbre_lumiere", "ponton", "phare", "ilot", "enigmes"] or where.begins_with("ciel:") or where.begins_with("cime:") or where.begins_with("ferme:") or Db.batiments.has(where))
 		check("%s : pas encore faite dans une partie neuve" % s, not Guide.ok(s))
 	var gifts := Guide.CHAPITRES.map(func(c: Array) -> String: return c[3][0])
 	for g: String in gifts:
 		check("%s n'est offert qu'une fois" % g, gifts.count(g) == 1)
+	# l'histoire suit les niveaux : on ne revient jamais en arrière, sauf pour la toute dernière nuit
+	var level := 0
+	for c: Array in Guide.CHAPITRES.slice(0, -1):
+		var at := Guide.level_of(c[4][0]) if c[0] != "reve" else 0
+		check("chapitre %s : niveau %d, apres le niveau %d" % [c[0], at, level], at == 0 or at >= level)
+		level = maxi(level, at)
+	check("la plus belle nuit ferme l'histoire", Guide.CHAPITRES[-1][0] == "belle_nuit")
+	# chaque étape montre un endroit, ou un bouton
+	for s: String in Guide.PAS:
+		check("%s : on sait ou aller, ou quoi toucher" % s, Guide.PAS[s][3] != "" or Quetes.PRES.has(s) or Sentier.BOUTONS.has(s) or s in ["nager"])
+	for o: Array in Db.objectifs.niveau:
+		check("quete de niveau %s : on sait ou aller, ou quoi toucher" % o[0], Quetes.OU.has(o[0]) or Sentier.BOUTONS.has(o[0]))
+	for s: String in Guide.PROJETS:
+		check("%s se demande a la mairie, avec ses besoins" % s, Db.batiments.has(s) and Guide.PAS.has(s) and not Quetes.step_needs(s).is_empty())
 	for x: Array in [["panneau", "panneau", 1], ["lumiere", "nuits", 1], ["ombres", "ombres", 60], ["echange", "piecettes_minuit", 1], ["voir_piste", "piste", 1], ["course_rollers", "courses", 1], ["elan", "elans", 3], ["tenue_piste", "achats_piste", 1]]:
 		Jeu.stat(x[1], int(x[2]) - 1) if int(x[2]) > 1 else null
 		var before := Guide.ok(x[0])

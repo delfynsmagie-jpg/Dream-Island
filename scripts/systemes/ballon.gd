@@ -7,6 +7,9 @@ const PLAFOND := 36.0
 const VOILE := 2.6                   ## descente sous le parachute, mètres par seconde
 const ANNEAUX := 6
 const CADEAU := 1.95                 ## rayon où l'on compte un anneau
+## ce que les autres joueurs voient de moi, à la place du véhicule (voir Partage.my_state) : dans la nacelle, ou sous la toile
+const NACELLE := 251
+const TOILE := 252
 
 var phase := ""                      ## « », nacelle, chute, voile, sol
 var free_ := false                   ## une simple balade : pas de score
@@ -40,11 +43,46 @@ func act(i: Interactable) -> bool:
 	if _coming:
 		main.hud.toast("Le ballon revient, encore un instant", Style.icon("ballon"))
 		return true
+	if _lent != Vector3.INF:
+		main.hud.toast("Un ami est en l'air avec le ballon. Il revient bientôt", Style.icon("ballon"))
+		return true
 	var c := ChoixPanel.new("La montgolfière", "Le ballon se guide avec le manche, et le brûleur le fait monter. En haut, on peut sauter : le parachute s'ouvre toujours.", Vector2(1060, 520))
 	c.options.append(["Une balade", "Au-dessus de ton île, aussi longtemps que tu veux.", "ballon", func() -> void: _begin.call_deferred(true), true, Style.CIEL])
 	c.options.append(["Le grand saut", "Six anneaux, une cible. Record : %d points." % int(mine("saut").record), "parachute", func() -> void: main.duel.ask("saut", _begin.bind(false)), true, Style.CORAIL])
 	main._open_panel(c)
 	return true
+
+
+func carried() -> int:
+	## Comment les autres me voient en ce moment : 0, dans la nacelle, ou sous le parachute.
+	return 0 if playing == "" else (NACELLE if phase == "nacelle" else (TOILE if phase == "voile" else 0))
+
+
+var _lent := Vector3.INF             ## la place du ballon, pendant qu'un ami est dedans
+
+
+func tick(delta: float) -> void:
+	## Un ami est dans la nacelle : on voit le ballon de l'île s'envoler avec lui.
+	super(delta)
+	if playing != "" or main.inside or not main.share.together() and _lent == Vector3.INF:
+		return
+	var r := main.batiments.ready_node("montgolfiere")
+	if r.is_empty() or not is_instance_valid(r.mobiles.get("ballon")):
+		_lent = Vector3.INF
+		return
+	var b: Node3D = r.mobiles.ballon
+	for f: Dictionary in main.share.pals().values():
+		var a: Ami = f.get("noeud") if is_instance_valid(f.get("noeud")) else null
+		if a != null and a.lieu == "" and int(a.state.get("roule", 0)) == NACELLE:
+			if _lent == Vector3.INF:
+				_lent = b.global_position
+			b.global_position = a.global_position - Vector3(0, 0.09, 0)
+			return
+	if _lent != Vector3.INF:
+		b.global_position = b.global_position.move_toward(_lent, delta * 9.0)
+		if b.global_position.distance_to(_lent) < 0.05:
+			b.global_position = _lent
+			_lent = Vector3.INF
 
 
 func _begin(ride: bool) -> void:

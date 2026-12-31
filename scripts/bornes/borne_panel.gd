@@ -90,6 +90,12 @@ func restart() -> void:
 	_bits.clear()
 	_new = false
 	_gain = []
+	_others = []
+	if duel != null and not duel.racing():
+		if duel.replay():                    # « Encore », à plusieurs : la page se ferme, et l'on se retrouve
+			close()
+			return
+		duel = null
 	begin()
 
 
@@ -265,6 +271,8 @@ func _paint() -> void:
 		_card(Langue.t(String(JEUX[game][0])), Langue.t(help()), Langue.t("Touche l'écran"))
 	elif step == "fin":
 		_card(Langue.t("Nouveau record !") if _new else Langue.t("Partie terminée"), Langue.t("%d points") % score, "   ".join(_gain.map(func(g: Array) -> String: return Langue.t(g[1]))))
+		for k in mini(_others.size(), 3):    # à plusieurs : qui a gagné, et les points de chacun
+			word(Langue.t(_others[k][1]), Vector2(size_.x * 0.5, s.y * (0.685 + 0.062 * k) / u), 22, Color("#ffe27a") if k == 0 else Color.WHITE)
 	# les lignes du tube
 	for y in range(0, int(s.y), 4):
 		_zone.draw_rect(Rect2(0, y, s.x, 1), Color(0, 0, 0, 0.13))

@@ -31,7 +31,7 @@ const PAS := {
 	"vehicule": ["Acheter un véhicule", "Trottinette, vélo, rollers ou skateboard : entre dans le magasin et touche celui qui te plaît.", "velo", "garage"],
 	"rouler": ["Rouler 200 mètres", "Dehors, touche le bouton du véhicule pour monter dessus, puis en avant !", "trottinette", ""],
 
-	"remise": ["Construire ton garage", "Aubin a les plans, à la mairie : « Je voudrais bâtir mon garage ». Tu choisis où le poser, et tous tes véhicules y ont leur place.", "voiture", "remise"],
+	"remise": ["Construire ton garage", "Aubin a les plans, à la mairie : choisis « Je voudrais bâtir… », puis ton garage. Tu le poses où tu veux, et tous tes véhicules y ont leur place.", "voiture", "remise"],
 	"sortie_garage": ["Repartir de ton garage", "Entre, approche-toi d'un véhicule, et choisis « Sortir avec ». La grande porte s'ouvre, et tu es déjà en selle.", "velo", "remise"],
 	"engin_deux": ["Avoir un engin à deux places", "Le tandem est chez Ventôse. La voiture et la moto du Circuit Étincelle, ton bateau, ton avion et ton hélicoptère ont aussi une deuxième place.", "tandem", "garage"],
 	"balade": ["Emmener quelqu'un", "Choisis ton engin à deux places, parle à un voisin et propose-lui « Tu viens faire un tour ? ». Un ami en visite, lui, monte tout seul derrière toi.", "amis", ""],
@@ -186,49 +186,51 @@ const PAS := {
 	"roi_glaglagla": ["Vaincre le Roi Glaglagla", "Passe la grande porte de la montagne. Vide les cinq salles du Palais de glace, bats le Roi Glaglagla, puis va ouvrir son coffre. Quelqu'un dort dedans.", "coffre", "cime:porte"],
 	"quiz_gresil": ["Convaincre Grésil", "Dis-lui « Viens habiter sur mon île ! ». Il pose trois séries de cinq questions. La dernière est sur lui : il grogne, mais il raconte tout.", "gresil", "cime:ermite"],
 
-	"aeroport": ["Construire l'aéroport", "Aubin a les plans, à la mairie, dans « Projets ». Tu choisis où le poser, sur l'eau, contre le rivage.", "avion", "aeroport"],
+	"aeroport": ["Construire l'aéroport", "À la mairie, choisis « Je voudrais bâtir… », puis l'aéroport. Il se pose sur l'eau, contre le rivage.", "avion", "aeroport"],
 	"jeu_vol": ["Jouer dans les airs", "Dans le hall de l'aéroport, le Commandant Altaïr propose trois jeux : les anneaux, les colis et les ballons. L'avion est prêté.", "avion", "aeroport"],
 	"etoiles_vol": ["Gagner cinq étoiles de vol", "Chaque jeu en donne jusqu'à trois, dans chaque difficulté. Boulonne et Nuagine ont de bons conseils.", "etoile", "aeroport"],
 
-	"quai_cargo": ["Construire le quai des marchandises", "Aubin a les plans, à la mairie, dans « Projets ». Il se pose sur l'eau, contre le rivage.", "cargo", "quai_cargo"],
+	"quai_cargo": ["Construire le quai des marchandises", "À la mairie, choisis « Je voudrais bâtir… », puis le quai. Il se pose sur l'eau, contre le rivage.", "cargo", "quai_cargo"],
 	"achat_cargo": ["Acheter au gros bateau", "Chaque matin de 8 h à 10 h, le Capitaine Bourlingue vend sa cargaison à moitié prix. À 10 h pile, il repart.", "songe", "quai_cargo"],
 
 	"telephone": ["Ouvrir ton téléphone", "Le petit téléphone, à droite de l'écran. Tes messages, les nouveautés, les événements et tes photos sont dedans.", "telephone", ""],
 	"appel": ["Appeler un habitant", "Dans le téléphone, touche « Appels », puis choisis quelqu'un. Il décroche, et il peut même venir te voir.", "parler", ""],
 	"photo": ["Prendre une photo", "Dans le téléphone, touche « Photo ». Cadre, puis appuie. Tes photos restent dans l'album.", "camera", ""],
 
-	"cabane": ["Construire ta cabane", "Aubin a les plans, à la mairie : « Je voudrais bâtir la cabane ». Tu choisis où la poser, dans l'herbe.", "cabane", "cabane"],
+	"cabane": ["Construire ta cabane", "À la mairie, choisis « Je voudrais bâtir… », puis la cabane. Tu la poses où tu veux, dans l'herbe.", "cabane", "cabane"],
 	"balancoire": ["Faire de la balançoire", "Elle pend sous ta cabane. Touche-la, et laisse-toi aller.", "joie", "cabane"],
 
-	"skatepark": ["Construire le skatepark", "Aubin a les plans, à la mairie. Deux grandes rampes, une bosse, une barre : tu choisis où.", "skateboard", "skatepark"],
+	"skatepark": ["Construire le skatepark", "À la mairie, choisis « Je voudrais bâtir… », puis le skatepark. Deux grandes rampes, une bosse, une barre : tu choisis où.", "skateboard", "skatepark"],
 	"figures_skate": ["Réussir dix figures", "Au skatepark, choisis « À planche » : on te la prête. Prends ton élan sur une rampe, décolle, et fais une figure tant que tu es en l'air.", "etoile", "skatepark"],
 
-	"piscine": ["Construire la piscine", "Aubin a les plans, à la mairie. Un bassin, un plongeoir, et un très grand toboggan.", "piscine", "piscine"],
+	"piscine": ["Construire la piscine", "À la mairie, choisis « Je voudrais bâtir… », puis la piscine. Un bassin, un plongeoir, et un très grand toboggan.", "piscine", "piscine"],
 	"glissade": ["Descendre le grand toboggan", "Approche-toi de son échelle, monte, et laisse-toi glisser.", "nager", "piscine"],
 
 	"salle_jeux": ["Ajouter la salle de jeux", "C'est une pièce de plus chez toi, avec trois bornes d'arcade. À la mairie, choisis « Je voudrais agrandir ma maison ».", "borne", "mairie"],
 	"borne": ["Jouer sur une borne", "Chez toi, dans la salle de jeux, touche une borne d'arcade. Chacune a son jeu et son record.", "borne", "maison"],
 
+	"habiller": ["Habiller ton compagnon", "Brume a cousu des chapeaux et des capes, à la jardinerie. Achète ce qui lui va, puis mets-le-lui.", "chapeau", "jardinerie"],
 	"concours_betes": ["Inscrire ton compagnon au concours", "Brume l'organise à la jardinerie : la course, les sauts et la grâce. Demande-lui « Le concours des compagnons ».", "coupe", "jardinerie"],
 
-	"montgolfiere": ["Construire la montgolfière", "Aubin a les plans, à la mairie. Il lui faut un coin bien dégagé.", "ballon", "montgolfiere"],
+	"montgolfiere": ["Construire la montgolfière", "À la mairie, choisis « Je voudrais bâtir… », puis la montgolfière. Il lui faut un coin bien dégagé.", "ballon", "montgolfiere"],
 	"balade_ballon": ["Monter au-dessus de l'île", "Touche la nacelle, et laisse-toi porter. Tout en haut, on voit la mer des quatre côtés.", "ballon", "montgolfiere"],
 	"parachute": ["Sauter en parachute", "De là-haut, saute. Dirige-toi vers la cible : plus on se pose près du milieu, plus on gagne.", "parachute", "montgolfiere"],
 
-	"ecurie": ["Construire l'écurie", "Aubin a les plans, à la mairie. Trois places pour des poneys, et un coin bien chaud pour les petits.", "fer", "ecurie"],
+	"ecurie": ["Construire l'écurie", "À la mairie, choisis « Je voudrais bâtir… », puis l'écurie. Trois places pour des poneys, et un coin bien chaud pour les petits.", "fer", "ecurie"],
 	"poney": ["Accueillir un poney", "Touche l'écurie, choisis sa robe et son nom. Brosse-le, donne-lui à manger : quand il te fait confiance, il te porte partout.", "poney", "ecurie"],
 	"petit": ["Accueillir un bébé animal", "Un poulain, un agneau, un caneton : choisis-le à l'écurie, et donne-lui ses biberons. Il grandira.", "biberon", "ecurie"],
 
 	"sous_marin": ["Visiter les abysses en sous-marin", "Au port, demande à Nérée « Visiter les abysses en sous-marin ». La première visite est offerte, et il y a deux places.", "sousmarin", "port"],
+	"fosse_entiere": ["Photographier toute une fosse", "Chaque profondeur a ses animaux. Quand tu les as tous en photo, Nérée t'offre un souvenir.", "camera", "port"],
 
 	"foot": ["Jouer au foot géant", "Au stade de Belle-Étoile, à trois contre trois. Cours dans le ballon, il roule devant toi. « Tirer » l'envoie fort.", "foot", "grand_port"],
 	"colosse": ["Affronter le Colosse", "Il ne vient que le dimanche, au stade de Belle-Étoile. À cinq, on lui tire des ballons géants dessus.", "couronne", "grand_port"],
 
-	"restaurant": ["Construire ton restaurant", "Aubin a les plans, à la mairie. Six tables, une cuisine, et ta carte à toi.", "restaurant", "restaurant"],
+	"restaurant": ["Construire ton restaurant", "À la mairie, choisis « Je voudrais bâtir… », puis ton restaurant. Six tables, une cuisine, et ta carte à toi.", "restaurant", "restaurant"],
 	"service_maison": ["Faire ton premier service", "Entre dans ton restaurant et touche la caisse. Écris ta carte avec les plats que tu sais cuisiner, puis lance un petit service.", "manger", "restaurant"],
 	"vingt_clients": ["Servir vingt clients", "Un service après l'autre. Chaque client content parle de toi aux autres.", "medaille", "restaurant"],
 
-	"reserve": ["Construire la réserve", "Aubin a les plans, à la mairie. Un grand enclos, une mare, un abri, et beaucoup de calme.", "patte", "reserve"],
+	"reserve": ["Construire la réserve", "À la mairie, choisis « Je voudrais bâtir… », puis la réserve. Un grand enclos, une mare, un abri, et beaucoup de calme.", "patte", "reserve"],
 	"mangeoire": ["Remplir la mangeoire", "Dans la réserve, touche la mangeoire et partage ce que tu as récolté. Les animaux sauvages le sentent de loin.", "pomme", "reserve"],
 	"trois_sauvages": ["Voir arriver trois animaux sauvages", "Ils s'installent tout seuls, l'un après l'autre, tant que la mangeoire est pleine. Approche-toi doucement.", "oeil", "reserve"],
 
@@ -301,11 +303,11 @@ const CHAPITRES := [
 	["arcade", "Encore une petite partie", "borne", ["flipper", 1], ["salle_jeux", "borne"]],
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["a_deux", "En route, à deux !", "tandem", ["tabouret_piston", 2], ["engin_deux", "balade"]],
-	["concours_betes", "Le plus beau, c'est le tien", "coupe", ["arbre_chat", 1], ["concours_betes"]],
+	["concours_betes", "Le plus beau, c'est le tien", "coupe", ["arbre_chat", 1], ["habiller", "concours_betes"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["montgolfiere", "Plus haut que les arbres", "ballon", ["girouette_macareux", 1], ["montgolfiere", "balade_ballon", "parachute"]],
 	["ecurie", "Au petit trot", "poney", ["cheval_bascule", 1], ["ecurie", "poney", "petit"]],
-	["sous_marin", "Un sous-marin tout jaune", "sousmarin", ["bocal_poisson", 1], ["sous_marin"]],
+	["sous_marin", "Un sous-marin tout jaune", "sousmarin", ["bocal_poisson", 1], ["sous_marin", "fosse_entiere"]],
 	["large", "Prendre le large", "ancre", ["cloche_bord", 1], ["bateau", "en_mer", "deux_ilots", "peche_large", "tour_ile", "vieux_phare"]],
 	["enigmes", "Les énigmes de Maître Rébus", "recherche", ["echiquier", 1], ["ilot_enigmes", "premiere_lampe", "coffre_rebus"]],
 	["abysses", "Trente mètres sous le bateau", "bulles", ["lanterne_abysse", 2], ["sauter_bateau", "plonger_abysses", "prises_abysses", "equipement", "temple_englouti", "roi_bernard"]],
@@ -641,6 +643,10 @@ static func ok(id: String) -> bool:
 			return _stat("petits") > 0
 		"sous_marin":
 			return _stat("visites_fosse") > 0
+		"habiller":
+			return _stat("atours_compagnons") > 0
+		"fosse_entiere":
+			return _stat("fosses_completes") > 0
 		"foot":
 			return _stat("matchs") > 0
 		"colosse":
