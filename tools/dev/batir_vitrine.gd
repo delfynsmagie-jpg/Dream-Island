@@ -489,6 +489,9 @@ func _set_down(b: String, spots: Array) -> void:
 			if ba.check(b, c.x, c.y, r) == "" and c.distance_to(p) < 14.0 and not wm.touches(d, 1.2) and D.is_ground(d.x, d.y):
 				w.batiments[b] = {"b": b, "x": c.x, "z": c.y, "r": r, "v": 0, "j": 0}
 				ba.put(b)
+				for f: String in w.fleurs.keys():        # comme en jeu : ce qui poussait dessous, ou collé au mur, s'en va
+					if Vector2(w.fleurs[f].x, w.fleurs[f].z).distance_to(c) < Batiments.half_of(b).length() + 0.3:
+						w.fleurs.erase(f)
 				_reserve()
 				print("%s posé en %s, tourné de %d" % [b, c, int(r)])
 				return

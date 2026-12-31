@@ -14,7 +14,7 @@ def lire(n): return json.load(open(os.path.join(R, n), encoding="utf-8"))
 
 
 B, P, N, G = "Chez Boréal", "Maison Paillette, à Belle-Étoile", "Les Étoffes du Ciel, au Monde des Nuages", "La Galerie des Merveilles"
-R_ = "Chez Rustine, à la Piste Étincelle"
+R_ = "Chez Rustine, au Circuit Étincelle"
 
 # --- a qui va quoi ---------------------------------------------------------------------------------------------------------------------------
 FEMME_MAILLES = ["top_robe", "top_petales", "bottom_jupe", "bottom_collant", "shoes_ballerines", "hat_noeud"]
@@ -62,6 +62,12 @@ NEUFS = {
     "bermuda_poissons": ("bottom", "Bermuda aux poissons", "Été", "bottom_bermuda", 8.0, 250, B, "Ils nagent dans le sens de la marche.", [C("#F0D9A8", "#B07A3A", "#FFFFFF", p="poissons", pc="#5AA9C8"), C("#4F6E8E", "#2F4660", "#FFFFFF", p="poissons", pc="#A8D0EC"), C("#E9A06A", "#A85F30", "#FFFFFF", p="poissons", pc="#FFF1DC")], {}),
     "cargo": ("bottom", "Pantalon à poches", "Quotidien", "bottom_cargo", 7.0, 340, B, "Six poches. On cherche encore ce qu'il y a dans la cinquième.", [C("#7F7A55", "#56522F", "#FFFFFF"), C("#4A4E5E", "#2F323E", "#FFFFFF"), C("#A8875A", "#75592F", "#FFFFFF"), C("#33303F", "#5E5A70", "#FFFFFF")], {}),
     "cargo_feuilles": ("bottom", "Pantalon d'explorateur", "Nature", "bottom_cargo", 7.0, 380, B, "Accroupi dans un buisson, on ne voit plus que toi au-dessus.", [C("#6E7F4E", "#47552F", "#FFFFFF", p="feuilles", pc="#566638"), C("#8A7A5A", "#5E5236", "#FFFFFF", p="feuilles", pc="#6F6042"), C("#4E6A78", "#30444E", "#FFFFFF", p="feuilles", pc="#3C545F")], {}),
+    "jean_garage": ("bottom", "Jean de garagiste", "Quotidien", "bottom_jean", 7.0, 320, B, "Fait pour se glisser sous une voiture. Ou sous une table.", [C("#3F6288", "#27405C", "#FFFFFF", p="rayures", pc="#56799F"), C("#4A4E5E", "#2F323E", "#FFFFFF", p="rayures", pc="#626779"), C("#7A5A3E", "#523A26", "#FFFFFF", p="rayures", pc="#946F4F")], {}),
+    "pantalon_golf": ("bottom", "Pantalon de golfeur", "Élégant", "bottom_jean", 9.0, 420, B, "Trois trous dans la journée, et aucun dans le pantalon.", [C("#F0E3C4", "#B07A3A", "#FFFFFF", p="losanges", pc="#C98A5A"), C("#3E5E57", "#253A36", "#FFFFFF", p="losanges", pc="#D9B24A"), C("#5B6BA8", "#38437A", "#FFFFFF", p="losanges", pc="#A9C4F0")], {}),
+    "cargo_montagne": ("bottom", "Pantalon de montagne", "Nature", "bottom_cargo", 7.0, 380, B, "Il connaît tous les raccourcis. Ils montent.", [C("#4F6E8E", "#2F4660", "#FFFFFF", p="zigzag", pc="#6C8DAF"), C("#8E5A3E", "#5E3826", "#FFFFFF", p="zigzag", pc="#AA7352"), C("#565A48", "#383B2E", "#FFFFFF", p="zigzag", pc="#72775F")], {}),
+    "bermuda_matelot": ("bottom", "Bermuda de matelot", "Été", "bottom_bermuda", 7.0, 260, B, "Une rayure par vague rencontrée. Il lui en manque quelques-unes.", [C("#F8F6EE", "#2F4F7E", "#FFFFFF", p="rayures", pc="#3F68A3"), C("#2F4F7E", "#F8F6EE", "#FFFFFF", p="rayures", pc="#6E93C8"), C("#F8F6EE", "#B23A3A", "#FFFFFF", p="rayures", pc="#D0605A")], {}),
+    "bermuda_jungle": ("bottom", "Bermuda de la jungle", "Nature", "bottom_bermuda", 7.0, 260, B, "Les perroquets te prennent pour un buisson bien élevé.", [C("#2F7F5E", "#1E5A41", "#FFFFFF", p="feuilles", pc="#7FCB9A"), C("#E0A83A", "#A8761F", "#FFFFFF", p="feuilles", pc="#3F7F55"), C("#25405E", "#172A40", "#FFFFFF", p="feuilles", pc="#4FA8A0")], {}),
+    "sac_expedition": ("bag", "Sac d'expédition", "Nature", "acc_sac_dos", 8.0, 420, B, "Douze poches. La clé est toujours dans la treizième.", [C("#5E6B45", "#3B452A", "#FFE08A", p="zigzag", pc="#79885C"), C("#8A5A3E", "#5B3826", "#FFE08A", p="zigzag", pc="#A87452"), C("#34507A", "#213557", "#FFE08A", p="zigzag", pc="#4F6F9E")], {}),
     "souliers_bicolores": ("shoes", "Souliers bicolores", "Fantaisie", "shoes_souliers", 7.0, 380, B, "Le pied gauche danse le jazz. Le droit suit.", [C("#F6F1E4", "#7A4A30", "#3A241A"), C("#F6F1E4", "#2B2F45", "#17192A"), C("#E9C98E", "#B8323F", "#5B1F28")], {}),
     "souliers_ville": ("shoes", "Souliers cirés", "Élégant", "shoes_souliers", 7.0, 360, B, "On les entend penser sur le parquet.", [C("#4A2A1C", "#8E5E3A", "#1F1310"), C("#2B2B38", "#7F7F9A", "#121218"), C("#6B2F36", "#A8606A", "#2A1216")], {}),
     "feutre": ("hat", "Chapeau de feutre", "Élégant", "hat_feutre", 7.0, 480, B, "Incliné, il pose des questions. Droit, il y répond.", [C("#6B5648", "#3A2A22", "#FFFFFF"), C("#3E4456", "#1F2330", "#FFFFFF"), C("#A08A6A", "#6B2F36", "#FFFFFF"), C("#3F5248", "#C9A24B", "#FFFFFF")], {"plane": [0, 1, 0, 0.325]}),
@@ -105,16 +111,18 @@ def main():
         if k in par: par[k].clear(); par[k].update(o)
         else: w["items"].append(o); par[k] = o
     for i in w["items"]:
-        i.pop("pour", None)
+        avant = i.pop("pour", None)
         if i["id"] in MIXTE: continue
         if i["mesh"] in FEMME_MAILLES or i["id"] in FEMME: i["pour"] = "f"
         elif i["mesh"] in HOMME_MAILLES or i["id"] in HOMME or i["id"] in NEUFS: i["pour"] = "h"
+        elif avant: i["pour"] = avant                # range par un autre outil (tools/contenu/bijoux.py)
     for k in FEMME + MIXTE + HOMME:
         assert k in par, k
     for h in w["hair"]:
-        h.pop("pour", None)
+        avant = h.pop("pour", None)
         for c, l in COIFFURES.items():
             if h["id"] in l: h["pour"] = c
+        if avant and "pour" not in h: h["pour"] = avant      # celles de tools/contenu/bijoux.py
     w["beards"] = [{"id": a, "name": b} for a, b in BARBES]
     w["depart"] = DEPART
     json.dump(w, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
