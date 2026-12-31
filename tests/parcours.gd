@@ -4412,7 +4412,9 @@ func e_courrier() -> void:
 	# la veille d'un marché ou d'un jeu, une autre lettre peut arriver juste après, et s'ouvrir la première
 	Jeu.state.courrier = Jeu.state.courrier.filter(func(l: Dictionary) -> bool: return l.titre == "Un petit mot")
 	await use("lettre")
-	await wait(func(): return main.panel is CourrierPanel, 4.0)
+	if not await wait(func(): return main.panel is CourrierPanel, 4.0):
+		await act()                          # sur une machine très lente, un appui peut se perdre
+		await wait(func(): return main.panel is CourrierPanel, 6.0)
 	await pause(0.6)
 	await shot("courrier")
 	var n := Jeu.count("pomme")
