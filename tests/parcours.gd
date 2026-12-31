@@ -9988,7 +9988,7 @@ func _donjon_cime(lieu: String) -> void:
 	Defis.mine()[lieu].vaincus = 0
 	Jeu.state.flags.erase(kind)
 	var gate: Array = main.data.layout.porte
-	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(gate[0], gate[1]))), Vector2(0, -1))      # on entre par la grande porte : c'est là que l'on ressortira
+	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(gate[0], gate[1] + 1.8))), Vector2(0, -1))      # on entre par la grande porte : c'est là que l'on ressortira
 	await pause(0.3)
 	await main._go_in(lieu)
 	await wait(func(): return main.inside and main.room is LieuTemple and playing(), 12.0)
