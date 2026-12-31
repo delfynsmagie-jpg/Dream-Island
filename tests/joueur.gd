@@ -239,9 +239,13 @@ func _come_back() -> void:
 	await press_text("Solo")
 	await check("il revient : la partie reprend", await wait(func(): return playing() and not main.inside, 240.0))
 	var now := [int(Jeu.state.songes), Jeu.level(), Guide.done_count(), JSON.stringify(Jeu.state.bag), JSON.stringify(Jeu.state.reserve), Jeu.monde.poses.size(), Jeu.monde.batiments.size()]
+	var lost := false                    # ce qui traînait par terre est rangé pour nous : la réserve peut gagner, jamais perdre
 	for id: String in stock.keys() + Jeu.state.reserve.keys():
 		if int(stock.get(id, 0)) != int(Jeu.state.reserve.get(id, 0)):
 			log_line("reserve, %s : %s -> %s" % [id, stock.get(id, 0), Jeu.state.reserve.get(id, 0)])
+			lost = lost or int(stock.get(id, 0)) > int(Jeu.state.reserve.get(id, 0))
+	if not lost:
+		was[4] = now[4]
 	await check("rien n'a bouge (%s)" % ", ".join(range(7).filter(func(k: int) -> bool: return was[k] != now[k]).map(func(k: int) -> String: return "%s : %s -> %s" % [["piecettes", "niveau", "etapes", "sac", "reserve", "poses", "batiments"][k], str(was[k]).left(120), str(now[k]).left(120)])), range(7).all(func(k: int) -> bool: return was[k] == now[k]))
 
 
