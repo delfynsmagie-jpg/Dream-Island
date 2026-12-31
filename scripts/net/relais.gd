@@ -35,7 +35,11 @@ static var apart := 0                ## des villes à part, pour les essais : il
 
 var private := false                 ## vrai : une partie privée ; faux : la grande ville
 var calm := false                    ## une ligne où l'on attend, sans jouer : moins de signes de vie (le serveur en veut un toutes les neuf secondes)
-var mute := MUTE                     ## combien de temps celui qui anime peut se taire (voir Appels, où il parle peu)
+var mute := MUTE:                    ## combien de temps celui qui anime peut se taire (voir Appels, où il parle peu)
+	set(v):
+		if v != mute:
+			mute = v
+			_lead_heard = Time.get_ticks_msec()      # on recompte à partir de maintenant
 var garde := {}                      ## ce que le serveur a en réserve pour cette île : {rev, taille, tour, v, maj}, vide s'il n'a rien
 var ville := ""                      ## nom de la ville où l'on est, pour pouvoir l'éviter
 var sent := 0                        ## messages envoyés depuis le début : le serveur gratuit en accepte beaucoup, pas une infinité

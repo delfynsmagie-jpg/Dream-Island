@@ -19,6 +19,7 @@ const CALLS := 3                     ## appels avant de renoncer : un téléphon
 const QUIET := 20.0                  ## on tente de se retrouver pendant ce temps-là après une coupure
 const TRIES := 5                     ## codes faux avant une pause
 const REACH := 7.0                   ## distance maximale entre un ami et ce qu'il ramasse
+const LOADING := 60.0                ## le temps d'afficher son île, celui qui nous reçoit n'a rien à nous dire : se taire n'est pas partir
 const PATIENCE := 4.0                ## secondes d'attente d'une réponse de l'hôte, sans compter les images trop longues
 const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "divers", "progres", "garage"]
 
@@ -366,6 +367,8 @@ func _process(delta: float) -> void:
 	night.frame(delta)
 	if not link.active() and stage != "retour" or gate.busy and stage == "retour" and not link.active():
 		return
+	for r: Relais in [web, tress.web, bridge]:
+		r.mute = Relais.MUTE if stage == "joue" else LOADING
 	link.poll()
 	if role == "hote":
 		_host_frame(delta)
