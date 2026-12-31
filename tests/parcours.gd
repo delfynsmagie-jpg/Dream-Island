@@ -20,7 +20,7 @@ const GROUPS := {
 	"grotte": ["direct", "motifs", "grotte", "nouvel_an"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "galerie", "parcours", "arene", "manoir"],
-	"mer": ["direct", "mer", "sifflet"],
+	"mer": ["direct", "mer", "sifflet", "bulles"],
 	"abysses": ["direct", "abysses", "remonter", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"plaines": ["direct", "plaines", "expo", "vraies_fetes"],
@@ -10457,12 +10457,56 @@ func e_sentier() -> void:
 	Quetes.follow("")
 
 
+func e_bulles() -> void:
+	## Au-dessus de chaque bouillon de bulles, « Plonger » se propose, quel que soit le tour, même avec un compagnon à côté.
+	await wait(playing, 6.0)
+	var had := Plongee.owned()
+	if not had:
+		Jeu.state.outfits.append(Plongee.SUIT)
+	await pause(0.3)
+	if Compagnons.current().is_empty():
+		Compagnons.welcome_gift("chaton", 4, 1, 2, "Moka")
+		Compagnons.choose(0)
+		main.pets.refresh()
+	var bad := []
+	var n := 0
+	for turn in 12:
+		await main.swim.load_world()
+		await pause(0.3)
+		for k: int in main.swim._spots.keys():
+			var at := main.swim.where(k)
+			if at == Vector2.INF:
+				continue
+			n += 1
+			var ok := false
+			var seen := ""
+			for d: Vector2 in [Vector2(0.4, 0.4), Vector2(-0.4, 0.4), Vector2(-0.4, -0.4), Vector2(0.4, -0.4)]:
+				if main.walk.swimmable(at.x + d.x, at.y + d.y):
+					main.player.teleport(at + d, -d.normalized())
+					ok = await wait(func(): return main.current != null and main.current.kind == "plonge", 1.5)
+					seen = main.current.kind if main.current else "rien"
+					break
+			if not ok:
+				bad.append("%s : %s, nage %s" % [at.snapped(Vector2.ONE * 0.1), seen, main.player.swimming])
+		Clock.rest()
+		await pause(0.2)
+	log_line("%d bouillons essayes" % n)
+	await check("au-dessus des bulles, on peut toujours plonger %s" % [bad], n > 20 and bad.is_empty())
+	if not had:
+		Jeu.state.outfits.erase(Plongee.SUIT)
+	main.player.teleport(Main.START)
+	await pause(0.5)
+
+
 func e_duos() -> void:
 	## Se taper dans la main, un câlin, une danse à deux, avec un habitant tout proche.
 	await _known()
 	var who := await _settle_one()
 	var v: Voisin = main.folk.all.get(who)
-	if not await check("un habitant est dehors", v != null and await wait(func(): return is_instance_valid(v) and v.visible and not v.is_sleeping(), 30.0)):
+	if v != null and not await wait(func(): return is_instance_valid(v) and v.visible and not v.is_sleeping(), 20.0):
+		_neighbour_out()                 # il est chez lui, ou au travail : il sort prendre l'air
+		await pause(0.5)
+	if not await check("un habitant est dehors", v != null and await wait(func(): return is_instance_valid(v) and v.visible and not v.is_sleeping(), 12.0)):
 		return
 	for k: Array in [["tape", 0.52], ["calin", 1.5], ["danse", 2.6]]:
 		v.force_near(main.player.pos2() + Vector2(1.2, 0.2), Vector2(-1, 0))

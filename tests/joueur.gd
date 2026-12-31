@@ -230,6 +230,7 @@ func _back_home(s: String) -> void:
 		return
 	await _outside()
 	if Jeu.in_town():
+		Clock.base = Clock.shift         # la montre de l'essai reste à cette heure-là en rentrant
 		await main.city.leave()          # par le paquebot, comme un vrai joueur : ceux que l'on a croisés en ville y restent
 	else:
 		await main.travel.go("")
@@ -424,9 +425,15 @@ func _meet(b: String) -> void:
 	if not await _in(b):
 		return
 	if await check("%s : quelqu'un est au comptoir" % b, await _face_keeper()):
-		await act()
-		await wait(func(): return main.box.is_open(), 5.0)
-		await talk_through()
+		var who: String = main.folk.inside_who.id if main.folk.inside_who != null else ""
+		for k in 4:
+			await act()
+			await wait(func(): return main.box.is_open(), 5.0)
+			await talk_through()
+			if who == "" or Jeu.flag("rencontre_" + who):
+				break
+			await pause(6.0)                 # il bavardait avec quelqu'un d'autre : chacun son tour
+			await _face_keeper()
 
 
 func _shop(b: String, tab := "") -> BoutiquePanel:

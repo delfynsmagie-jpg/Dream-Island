@@ -82,7 +82,7 @@ func load_world() -> void:
 			continue
 		var p: Vector2 = s[1]
 		var y := main.walk.water_y(p.x, p.y)
-		var i := Interactable.make("plonge", Vector3(p.x, y, p.y), 1.35, "Plonger", "nager", {"n": s[0], "mer": s[2]}, 2)
+		var i := Interactable.make("plonge", Vector3(p.x, y, p.y), 1.35, "Plonger", "nager", {"n": s[0], "mer": s[2]}, 4)      # avant le bateau amarré juste à côté, qui garde son petit bouton
 		_spots[s[0]] = [main.inter.add(i), Vector3(p.x, y, p.y), randf() * 2.0, _froth(Vector3(p.x, y, p.y))]
 
 
