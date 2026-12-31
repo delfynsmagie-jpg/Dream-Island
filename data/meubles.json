@@ -21585,6 +21585,502 @@
     2.8,
     "#d9efff"
    ]
+  },
+  "borne_casse": {
+   "nom": "Borne Casse-nuages",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "arcade",
+   "taille": [
+    0.67,
+    0.68
+   ],
+   "h": 1.53,
+   "prix": 680,
+   "niv": 10,
+   "recette": {
+    "minerai": 7,
+    "bois": 6,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#8CC4F4",
+     "#FFFFFF",
+     "#F2849A"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#3E3A56",
+     "#8CC4F4",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "Une raquette, une balle, et un ciel à dégager avant le goûter.",
+   "action": "borne_jeu",
+   "lum": [
+    0,
+    1.0,
+    0.45,
+    0.7,
+    2.8,
+    "#b9a5ff"
+   ],
+   "jeu": "casse"
+  },
+  "borne_train": {
+   "nom": "Borne Le petit train",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "arcade",
+   "taille": [
+    0.67,
+    0.68
+   ],
+   "h": 1.53,
+   "prix": 680,
+   "niv": 10,
+   "recette": {
+    "minerai": 7,
+    "bois": 6,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#FFF1D6",
+     "#6CC9AD"
+    ],
+    [
+     "#6CC9AD",
+     "#FFF1D6",
+     "#FF8D78"
+    ],
+    [
+     "#3E3A56",
+     "#FFB25F",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "Prochain arrêt : le record. Attention à la fermeture des wagons.",
+   "action": "borne_jeu",
+   "lum": [
+    0,
+    1.0,
+    0.45,
+    0.7,
+    2.8,
+    "#b9a5ff"
+   ],
+   "jeu": "train"
+  },
+  "borne_mouton": {
+   "nom": "Borne Saute-mouton",
+   "genre": "f",
+   "cat": "jeux",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "arcade",
+   "taille": [
+    0.67,
+    0.68
+   ],
+   "h": 1.53,
+   "prix": 680,
+   "niv": 10,
+   "recette": {
+    "minerai": 7,
+    "bois": 6,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#8FD08A",
+     "#FFF1D6",
+     "#FFD166"
+    ],
+    [
+     "#F7A5C4",
+     "#FFFFFF",
+     "#8FD08A"
+    ],
+    [
+     "#3E3A56",
+     "#8FD08A",
+     "#FFFFFF"
+    ]
+   ],
+   "desc": "On les compte pour dormir. Ici, on les compte pour gagner.",
+   "action": "borne_jeu",
+   "lum": [
+    0,
+    1.0,
+    0.45,
+    0.7,
+    2.8,
+    "#b9a5ff"
+   ],
+   "jeu": "mouton"
+  },
+  "interrupteur": {
+   "nom": "Interrupteur",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "boutons",
+   "taille": [
+    0.2,
+    0.12
+   ],
+   "h": 0.13,
+   "prix": 60,
+   "niv": 5,
+   "recette": {
+    "minerai": 1,
+    "bois": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Clic. Toute la pièce t'écoute.",
+   "action": "bouton"
+  },
+  "gros_bouton": {
+   "nom": "Gros bouton",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "boutons",
+   "taille": [
+    0.43,
+    0.43
+   ],
+   "h": 0.5,
+   "prix": 160,
+   "niv": 5,
+   "recette": {
+    "caillou": 4,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "Il est rouge, il est gros, et personne ne lui résiste.",
+   "rond": true,
+   "rayon": 0.2,
+   "action": "bouton",
+   "bouge": [
+    "gros_bouton_tete",
+    0,
+    0.494,
+    0
+   ]
+  },
+  "dalle_magique": {
+   "nom": "Dalle magique",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "boutons",
+   "taille": [
+    0.92,
+    0.92
+   ],
+   "h": 0.04,
+   "prix": 180,
+   "niv": 5,
+   "recette": {
+    "caillou": 5,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#FF8D78",
+     "#6CC9AD",
+     "#FFD166"
+    ],
+    [
+     "#8CC4F4",
+     "#FFB25F",
+     "#FFFFFF"
+    ],
+    [
+     "#B98CF2",
+     "#FFD166",
+     "#8CC4F4"
+    ],
+    [
+     "#6CC9AD",
+     "#FF8D78",
+     "#FFF1D6"
+    ]
+   ],
+   "desc": "On marche dessus, et quelque chose s'ouvre quelque part.",
+   "plat": true,
+   "dalle": true,
+   "bouge": [
+    "dalle_magique_etoile",
+    0,
+    0.042,
+    0
+   ],
+   "action": "dalle"
+  },
+  "grand_portail": {
+   "nom": "Grand portail",
+   "genre": "m",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "boutons",
+   "taille": [
+    2.38,
+    0.34
+   ],
+   "h": 2.39,
+   "prix": 420,
+   "niv": 5,
+   "recette": {
+    "bois": 10,
+    "caillou": 12,
+    "minerai": 3
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Il s'ouvre tout seul. Enfin, avec un bouton.",
+   "action": "porte_auto",
+   "porte": "battants",
+   "piliers": [
+    [
+     -1.02,
+     0
+    ],
+    [
+     1.02,
+     0
+    ]
+   ],
+   "barre": [
+    0.9,
+    0.08
+   ],
+   "bouge": [
+    [
+     "grand_portail_g",
+     -0.88,
+     0,
+     0
+    ],
+    [
+     "grand_portail_d",
+     0.88,
+     0,
+     0
+    ]
+   ],
+   "lum": [
+    0,
+    1.95,
+    0.1,
+    0.6,
+    3.4,
+    "#ffe6a0"
+   ]
+  },
+  "haie_secrete": {
+   "nom": "Haie secrète",
+   "genre": "f",
+   "cat": "cloture",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "boutons",
+   "taille": [
+    1.1,
+    0.46
+   ],
+   "h": 1.15,
+   "prix": 260,
+   "niv": 5,
+   "recette": {
+    "fibre": 10,
+    "caillou": 4,
+    "minerai": 2
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Une haie comme les autres. Juste avec un petit secret.",
+   "action": "porte_auto",
+   "porte": "descend",
+   "plat": false,
+   "piliers": [],
+   "barre": [
+    0.5,
+    0.18
+   ],
+   "bouge": [
+    [
+     "haie_secrete_bloc",
+     0,
+     0.03,
+     0
+    ]
+   ]
+  },
+  "bibliotheque_secrete": {
+   "nom": "Bibliothèque secrète",
+   "genre": "f",
+   "cat": "rangement",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "boutons",
+   "taille": [
+    1.34,
+    0.4
+   ],
+   "h": 1.85,
+   "prix": 520,
+   "niv": 5,
+   "recette": {
+    "bois": 16,
+    "minerai": 3,
+    "cristal": 1
+   },
+   "var": [
+    [
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
+    ],
+    [
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
+    ],
+    [
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
+    ],
+    [
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
+    ]
+   ],
+   "desc": "Tirer le livre bleu. Non, l'autre bleu.",
+   "action": "porte_auto",
+   "porte": "glisse",
+   "piliers": [
+    [
+     -0.64,
+     0
+    ],
+    [
+     0.64,
+     0
+    ]
+   ],
+   "barre": [
+    0.6,
+    0.15
+   ],
+   "bouge": [
+    [
+     "bibliotheque_secrete_rayons",
+     0,
+     0.03,
+     0.02
+    ]
+   ]
   }
  },
  "rythme": 2

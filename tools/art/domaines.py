@@ -98,10 +98,12 @@ def cabane():
     # les feuillages, derriere et au-dessus, jamais devant la porte
     for i, (x, y, z, r) in enumerate(((-1.75, 4.15, -1.35, 0.92), (1.75, 4.20, -1.25, 0.95), (-0.95, 5.05, -1.55, 0.98), (0.75, 5.20, -1.55, 1.04), (-0.05, 5.85, -1.35, 0.92), (-2.15, 3.35, -0.75, 0.52), (2.15, 3.35, -0.7, 0.54), (0.0, 4.55, -2.05, 1.05))): ms.append(boule(x, y, z, r, ("#6DB56A", "#7FC476", "#5EA75F", "#8ED07E")[i % 4], i))
     # la balancoire, la lanterne, un nid et un panneau
-    ms += [Tu([(-1.32 + s * 0.17, Y - 0.05, 0.92), (-1.32 + s * 0.17, 0.52, 0.92)], 0.014, 0, CORDE, 5, n=2) for s in (-1, 1)] + [B(0.48, 0.05, 0.22, -1.32, 0.47, 0.92, 3, None, r=0.02)] + lanterne(0.62, Y + 0.95, R - 0.05, 0.9) + [Tu([(0.62, Y + 0.62, R - 0.06), (0.62, Y + 1.14, R - 0.06), (0.62, Y + 1.12, R - 0.30)], 0.022, 0, WOOD, 6)]
+    # (la balancoire est une piece a part, accrochee par le haut : elle se balance pour de vrai)
+    bal = [Tu([(s * 0.17, 0, 0), (s * 0.17, 0.52 - Y + 0.05, 0)], 0.014, 0, CORDE, 5, n=2) for s in (-1, 1)] + [B(0.48, 0.05, 0.22, 0, 0.47 - Y + 0.05, 0, 3, None, r=0.02)]
+    ms += lanterne(0.62, Y + 0.95, R - 0.05, 0.9) + [Tu([(0.62, Y + 0.62, R - 0.06), (0.62, Y + 1.14, R - 0.06), (0.62, Y + 1.12, R - 0.30)], 0.022, 0, WOOD, 6)]
     ms += [La([(0.0, 0.0), (0.16, 0.02), (0.20, 0.11), (0.15, 0.12), (0.10, 0.05), (0, 0.04)], 1.55, 4.06, -0.35, 0, H("#A97B4F"), 14)] + [Sp(0.05, 0.06, 0.05, 1.55 + d, 4.15, -0.35 + e, 0, H("#BFE3F2"), 7, 5) for d, e in ((-0.05, 0.03), (0.06, 0.0), (0.0, -0.06))]
     JEU["cabane"] = dict(echelle=[0.0, R + 0.78], haut=Y + 0.05, balancoire=[-1.32, 0.92, 0.47])
-    return ms, dict(taille=[1.65, 1.65], sansmur=True, ronds=[[0, -0.1, 0.78], [-0.24, 2.42, 0.10], [0.24, 2.42, 0.10], [0, 2.30, 0.20]], porte=[0.0, 2.5], seuil=[0.0, 3.05], lum=[[0.62, Y + 0.95, 1.9], [0.0, Y + 0.7, 1.3]])
+    return ms, dict(taille=[1.65, 1.65], sansmur=True, ronds=[[0, -0.1, 0.78], [-0.24, 2.42, 0.10], [0.24, 2.42, 0.10], [0, 2.30, 0.20]], porte=[0.0, 2.5], seuil=[0.0, 3.05], lum=[[0.62, Y + 0.95, 1.9], [0.0, Y + 0.7, 1.3]], actes=[[-1.32, 0.6, 1.35, 1.0, "balancelle", "Se balancer", "joie"]], mobiles=[["balancoire", -1.32, Y - 0.05, 0.92]], pieces=dict(balancoire=bal))
 
 
 def round_window(M, r, bac, seed): return b.round_window(M, r, bac, seed)

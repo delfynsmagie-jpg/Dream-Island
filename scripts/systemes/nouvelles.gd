@@ -145,7 +145,7 @@ func _dates() -> void:
 		_was[e.id] = now
 	if not on.is_empty() and int(store().get("accueil", -1)) != Clock.today():
 		store()["accueil"] = Clock.today()
-		main.news.push("En ce moment", Style.icon("calendrier"), on.slice(0, 3).map(func(e: Dictionary) -> Array: return [e.tex, "%s : %s" % [e.nom, Style.low(String(e.s[0]).replace("En ce moment, encore", "encore"))]]), Style.CIEL, 7.0)
+		main.news.push("En ce moment", Style.icon("calendrier"), on.slice(0, 3).map(func(e: Dictionary) -> Array: return [e.tex, "%s : %s" % [e.nom, String(e.s[0]) if e.id == "visiteur" else Style.low(String(e.s[0]).replace("En ce moment, encore", "encore"))]]), Style.CIEL, 7.0)
 
 
 static func _name_of(e: Dictionary) -> String:

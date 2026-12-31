@@ -188,6 +188,9 @@ func put(id: String) -> void:
 		if b == "grotte":
 			i.icon = "grotte"
 			i.label = "Entrer dans la grotte"
+		elif b == "cabane":
+			i.label = "Grimper"
+			i.icon = "monter"
 		elif not Db.interieurs.has(b) and b != "maison" and not LieuSpecial.is_one(b):
 			# un immeuble de la ville : on sonne, on n'entre pas chez les gens. L'embarcadère et la tour ont leur propre porte.
 			var way: Array = {"grand_port": ["paquebot", "Embarquer", "ancre"], "grande_tour": ["tour", "Monter tout en haut", "monter"]}.get(b, ["sonnette", "Sonner", "note"])
@@ -255,7 +258,7 @@ func _house(_id: String, _o: Dictionary, r: Dictionary, c: Vector2, yaw: float) 
 	_mesh(root, "maison", "maison_ombre", world.objet_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	r.shapes.append(walk.add_box(c.x, c.y, 2.38, 2.10, yaw))
 	var level := int(Jeu.monde.maison.niveau)
-	for k in range(2, level + 1):
+	for k in range(2, mini(level, 8) + 1):         # la salle de jeux est sous la maison : on ne la voit pas de dehors
 		_mesh(root, "maison_plus", "plus%d" % k, r.mat)
 		for w: Array in WINGS.get(k, []):
 			var at := local2(c, yaw, w[0], w[1])
@@ -795,6 +798,7 @@ static func volume_of(b: String) -> Array:
 
 static func house_volume(level: int) -> String:
 	## La maison du joueur s'agrandit : chaque niveau a son volume.
+	level = mini(level, 8)
 	return "maison_%d" % level if level > 1 and not volume_of("maison_%d" % level).is_empty() else "maison"
 
 

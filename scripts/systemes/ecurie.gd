@@ -311,7 +311,7 @@ func _open_pony() -> void:
 		if not _may():
 			main.hud.toast("La stalle est encore vide", Style.icon("patte"))
 			return
-		main._narrate(["Un poney passe la tête par-dessus la porte. Il n'était pas là ce matin.", "Il a trouvé l'écurie tout seul. Il a l'air de la trouver à son goût. Comment s'appelle-t-il ?"], func() -> void: _name_pony("poney:0"))
+		main._narrate(["Un poney passe la tête par-dessus la porte. Il n'était pas là ce matin.", "Il a trouvé l'écurie tout seul. Il a l'air de la trouver à son goût. Comment s'appelle-t-il ?"], func(_k: int) -> void: _name_pony("poney:0"))
 		return
 	if not _may():
 		await _pat(k)

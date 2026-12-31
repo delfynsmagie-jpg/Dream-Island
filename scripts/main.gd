@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "quai_cargo": "cargo", "aeroport": "avion", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "remise": "voiture", "grand_port": "paquebot", "galerie": "eclat"}
+const BAT_ICONS := {"cabane": "cabane", "skatepark": "skateboard", "piscine": "piscine", "montgolfiere": "ballon", "ecurie": "fer", "restaurant": "restaurant", "reserve": "reserve", "maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "quai_cargo": "cargo", "aeroport": "avion", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "remise": "voiture", "grand_port": "paquebot", "galerie": "eclat"}
 const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -64,6 +64,8 @@ var board: Affiche                   ## le panneau des événements
 var phone: Telephone                 ## le téléphone du joueur : messages, appels, codes
 var nouvelles: Nouvelles             ## ce qui vient de s'ouvrir ou de commencer
 var balloon: Ballon                  ## la montgolfière et le parachute
+var gears: Mecanismes                ## boutons, dalles, portails et portes secrètes
+var treehouse: Cabane                 ## la cabane, sa balançoire, et les bornes de la salle de jeux
 var stable: Ecurie                   ## l'écurie, ses poneys et ses petits
 var wild: Reserve                    ## la réserve d'animaux sauvages
 var pool: Piscine                    ## la piscine et son toboggan
@@ -335,6 +337,8 @@ func _build_systems() -> void:
 	skate = Skatepark.new()
 	pool = Piscine.new()
 	stable = Ecurie.new()
+	treehouse = Cabane.new()
+	gears = Mecanismes.new()
 	wild = Reserve.new()
 	balloon = Ballon.new()
 	board = Affiche.new()
@@ -350,7 +354,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, treehouse, gears]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2181,6 +2185,8 @@ func _go_in(lieu: String) -> void:
 		return
 	if lieu == "maison":
 		lieu = "maison:salon"
+	elif lieu == "cabane":
+		lieu = "maison:cabane"
 	elif lieu == "grotte":
 		lieu = "grotte:" + Cavernes.START
 	var from := room.lieu if inside else ""
@@ -2209,7 +2215,7 @@ func _go_out(back := "") -> void:
 	Son.play("porte", -4.0)
 	_aim_voile()
 	await voile.close(0.45)
-	var b := room.lieu.get_slice(":", 0)
+	var b := room.lieu.get_slice(":", 0) if room.lieu != "maison:cabane" else "cabane"
 	var apart := _apart(room.lieu)
 	_leave_room_now()
 	var at := batiments.threshold(b) if not apart else way_back()
@@ -2275,6 +2281,8 @@ func _drop_room() -> void:
 func _enter_room_now(lieu: String, from := "") -> void:
 	if lieu.begins_with("maison:") and not Plans.has_piece(lieu.get_slice(":", 1)):
 		lieu = "maison:salon"
+	if lieu == "maison:cabane":
+		Plans.open_piece("cabane")
 	var was := inside
 	wheels.step_off()
 	if _apart(lieu) and not was:

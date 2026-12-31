@@ -329,6 +329,8 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 			o["fixe"] = 1
 		if v.has("off"):
 			o["off"] = bool(v.off)
+		if v.has("b"):
+			o["b"] = Protocole.num(v.b, 0, Poses.CANAUX.size() - 1)
 		if v.has("pret") and s == "poses":
 			o["pret"] = Protocole.num(v.pret, 1, 1 << 30, 1)      # objet prêté pendant un concours
 		if v.has("txt"):

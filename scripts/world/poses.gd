@@ -9,7 +9,7 @@ const MAX_ROOM := 120
 const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
 	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "boire": ["Boire", "goutte", 1], "evenements": ["Lire les événements", "calendrier", 2], "portail": ["Aller à la Piste Étincelle", "roller", 2], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
-	"lettre": ["Courrier", "lettre", 1], "trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "dessin": ["Choisir le dessin", "palette", 1],
+	"lettre": ["Courrier", "lettre", 1], "trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "borne_jeu": ["Jouer", "borne", 1], "bouton": ["Appuyer", "bouton", 1], "porte_auto": ["Ouvrir", "porte", 1], "dalle": ["Choisir sa couleur", "palette", -1], "dessin": ["Choisir le dessin", "palette", 1],
 	"grande_nuit": ["L'arbre de lumière", "etoile", 1], "livre_or": ["Lire", "livre", 1],
 }
 
@@ -27,6 +27,8 @@ var prefix := "p"                    ## préfixe des lumières, pour ne pas mél
 var reserved: Array = []             ## zones à laisser libres (portes) : [centre, rayon]
 var lots: Lots
 var shadows := true
+var _slabs: Array = []               ## dalles magiques posées
+var _doors := {}                     ## porte -> où elle en est (0 fermée, 1 ouverte), pour qu'elle bouge au lieu de sauter
 var decor := false                   ## décor de fête : on le lit, on s'y assoit, mais on n'y change rien
 var viewer: Node3D                   ## le joueur, que les meubles ne doivent pas cacher
 var plots: Potager = null            ## le potager, prévenu quand une parcelle arrive, part ou change de place
@@ -221,6 +223,8 @@ func put(id: String) -> void:
 			var hf := half_of(it)
 			e.lot.half = Vector3(hf.x, h * 0.5, hf.y)
 			e.lot.clear = _mat_clear
+	if it.get("dalle", false) and id not in _slabs:
+		_slabs.append(id)
 	_obstacles(id, p, it)
 	_actions(id, p, it, tr)
 	_light(id, p, it, tr)
@@ -244,7 +248,13 @@ func _obstacles(id: String, p: Dictionary, it: Dictionary) -> void:
 	var c := Vector2(p.x, p.z) + origin
 	var yaw := deg_to_rad(p.r)
 	var out := []
-	if it.has("arche"):
+	if it.has("porte"):
+		for k: Array in it.piliers:
+			var q := local2(c, yaw, k[0], k[1])
+			out.append(walk.add_circle(q.x, q.y, 0.14))
+		if not p.get("off", false):
+			out.append(walk.add_box(c.x, c.y, it.barre[0], it.barre[1], yaw))
+	elif it.has("arche"):
 		for s in [-1, 1]:
 			var q := local2(c, yaw, float(it.arche) * s, 0.0)
 			out.append(walk.add_circle(q.x, q.y, 0.10))
@@ -281,6 +291,8 @@ func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> voi
 	if ACTIONS.has(a):
 		var front := local2(c, yaw, 0.0, half_of(it).y + 0.42)
 		var i := Interactable.make(a, g + Vector3(0, minf(float(it.h) * 0.5, 0.8), 0), half_of(it).y + 1.15, ACTIONS[a][0], ACTIONS[a][1], {"pose": id, "de": self, "yaw": yaw, "item": p.i}, ACTIONS[a][2])
+		if a == "porte_auto" and p.get("off", false):
+			i.label = "Fermer"
 		if a == "lit":
 			front = local2(c, yaw, half_of(it).x + 0.32, 0.4)
 			if walk.blocked(front, 0.18):
@@ -310,6 +322,9 @@ func _light(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void:
 
 
 func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void:
+	if it.has("bouge"):
+		_mecha(id, p, it, tr)
+		return
 	if it.has("tourne"):
 		var m := MeshInstance3D.new()
 		m.mesh = Modeles.mesh(it.glb, it.tourne[0])
@@ -342,6 +357,75 @@ func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void
 		m.set_meta("k", float(it.flamme[3]))
 		add_child(m)
 		_extra[id] = m
+
+
+const CANAUX := ["#b9b2cc", "#e8504a", "#ffc83a", "#5fbf6a", "#4f93ea", "#9a6fe0", "#ffffff"]      ## la couleur qui relie un bouton à ce qu'il commande
+
+
+static func canal(p: Dictionary) -> int:
+	## Un bouton ou une porte sont rouges tant que l'on n'a rien choisi ; une lampe n'écoute personne.
+	return int(p.get("b", 1 if Db.items[p.i].get("action", "") in ["bouton", "porte_auto"] or Db.items[p.i].get("dalle", false) else 0))
+
+
+func _mecha(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void:
+	## Ce qui bouge : la tête d'un bouton, les battants d'un portail, une haie qui descend, une étagère qui glisse.
+	var g := Node3D.new()
+	g.transform = tr
+	var parts: Array = it.bouge if it.bouge[0] is Array else [it.bouge]
+	var mat: Material = Modeles.tinted(p.i, int(p.get("v", 0)))
+	if not it.has("porte"):
+		mat = Modeles.objet({"teinte_c": Color(CANAUX[canal(p)]), "lueur_jour": 0.4})
+	for k: Array in parts:
+		var m := MeshInstance3D.new()
+		m.mesh = Modeles.mesh(it.glb, k[0])
+		m.material_override = mat
+		m.position = Vector3(k[1], k[2], k[3])
+		m.set_meta("base", m.position)
+		m.layers = 1 | 2
+		m.visibility_range_end = 80.0
+		g.add_child(m)
+	add_child(g)
+	_extra[id] = g
+	if not it.has("porte"):
+		return
+	var goal := 1.0 if p.get("off", false) else 0.0
+	var from: float = _doors.get(id, goal)
+	_doors[id] = goal
+	_door(g, it.porte, from)
+	if absf(goal - from) > 0.01 and is_inside_tree():
+		var tw := g.create_tween()
+		tw.tween_method(func(k: float) -> void: _door(g, it.porte, k), from, goal, 0.9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+static func _door(g: Node3D, kind: String, k: float) -> void:
+	for n in g.get_child_count():
+		var m: Node3D = g.get_child(n)
+		var base: Vector3 = m.get_meta("base")
+		match kind:
+			"battants":
+				m.rotation.y = (-1.75 if n == 0 else 1.75) * k
+			"descend":
+				m.position = base - Vector3(0, 1.22 * k, 0)
+				m.visible = k < 0.98
+			"glisse":
+				m.position = base + Vector3(1.12 * k, 0, 0.16 * minf(1.0, k * 6.0))
+
+
+func slabs() -> Array:
+	## Les dalles posées ici, tenues à jour par put et take_away : on les regarde plusieurs fois par seconde.
+	return _slabs
+
+
+func press(id: String) -> void:
+	## La tête du bouton s'enfonce, puis remonte.
+	var g: Node3D = _extra.get(id)
+	if g == null or g.get_child_count() == 0:
+		return
+	var m: Node3D = g.get_child(0)
+	var base: Vector3 = m.get_meta("base", m.position)
+	var tw := m.create_tween()
+	tw.tween_property(m, "position", base - Vector3(0, 0.034, 0), 0.07)
+	tw.tween_property(m, "position", base, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 static func wonder(item: String, v: int, on := true, reach := 0.0) -> Node3D:
@@ -411,6 +495,7 @@ func take_away(id: String) -> void:
 	## Retire l'affichage d'un objet (la partie est modifiée par l'appelant).
 	lots.remove(_e.get(id))
 	_e.erase(id)
+	_slabs.erase(id)
 	for s in _shapes.get(id, []):
 		walk.remove_shape(s)
 		_mine.erase(s)

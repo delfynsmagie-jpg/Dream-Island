@@ -25,6 +25,8 @@ const GROUPS := {
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"volcan": ["direct", "volcan", "forge"],
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
+	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
+	"maison2": ["direct", "cabane", "arcade", "boutons"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
@@ -9675,3 +9677,378 @@ func e_ballon() -> void:
 	await check("on compte les points", int(JeuIle.mine("saut").record) == b.score and b.score > 0)
 	await press_text("Terminer")
 	await check("on est a pied", await wait(playing, 10.0) and not main.walk.blocked(main.player.pos2(), 0.1))
+
+
+func e_ecurie() -> void:
+	## Le poney arrive, on le soigne, on le monte ; un poulain boit son biberon et grandit.
+	if not await _raise("ecurie"):
+		return
+	Jeu.state.songes = 20000
+	Jeu.add_item("carotte", 6, true)
+	main.cam.dist = 9.0
+	await pause(1.2)
+	var acts := {}
+	for i: Interactable in main.batiments.ready_node("ecurie").acts:
+		acts[i.kind] = i
+	await check("deux choses a y faire", acts.has("poney") and acts.has("bebes"))
+	for k: String in acts:
+		var q: Interactable = acts[k]
+		var way := main.walk.find_path(main.batiments.threshold("ecurie"), Vector2(q.pos.x, q.pos.z))
+		await check("on y arrive a pied : %s" % k, not way.is_empty() and way[-1].distance_to(Vector2(q.pos.x, q.pos.z)) < q.radius)
+	main.stable.act(acts.poney)
+	for t in 4:
+		await pause(0.6)
+		if main.panel is PoneyPanel:
+			break
+		await tap(size_of_screen() * 0.5)
+		await pause(0.8)
+	await check("il faut lui trouver un nom", await wait(func(): return main.panel is PoneyPanel, 8.0))
+	await pause(1.0)
+	await shot("poney_nom")
+	await press_text("C'est parfait")
+	await check("le poney est la", await wait(func(): return Ecurie.ponies().size() == 1 and is_instance_valid(main.stable._shown.get("poney:0")), 6.0))
+	await pause(1.2)
+	await shot("ecurie")
+	await check("on ne le monte pas encore", not Ecurie.rideable())
+	for what: String in ["Lui donner à manger", "Le brosser", "Le caresser"]:
+		await wait(playing, 8.0)
+		main.stable.act(acts.poney)
+		await wait(func(): return main.panel is ChoixPanel, 5.0)
+		await pause(0.6)
+		if what == "Lui donner à manger":
+			await shot("poney_choix")
+		await press_tile(what)
+		await pause(0.7)
+		if what == "Lui donner à manger":
+			await shot("poney_mange")
+		await wait(playing, 8.0)
+	await check("un repas, une brosse, une caresse : un coeur (%d)" % int(Ecurie.row("poney:0").a), Ecurie.hearts(Ecurie.row("poney:0")) == 1 and Ecurie.rideable())
+	main.stable.act(acts.poney)
+	await wait(func(): return main.panel is ChoixPanel, 5.0)
+	await pause(0.5)
+	await press_tile("Monter")
+	await check("en selle", await wait(func(): return main.player.ride.id == "poney" and playing(), 6.0) and is_instance_valid(main.player.ride.beast))
+	main.cam.dist = 8.0
+	await pause(0.6)
+	await shot("poney_selle")
+	main.hud.stick = Vector2(0.9, 0.25)
+	await pause(1.6)
+	await shot("poney_galop")
+	main.hud.stick = Vector2.ZERO
+	await pause(0.6)
+	main.vehicles.toggle()
+	await check("on descend", await wait(func(): return main.player.ride.id == "", 4.0))
+	await check("il est revenu dans sa stalle", await wait(func(): return is_instance_valid(main.stable._shown.get("poney:0")), 4.0))
+	# un poulain
+	main.player.teleport(main.batiments.threshold("ecurie"), Vector2(0, -1))
+	await check("un poulain vient vivre ici", Ecurie.adopt_kid("poulain", 2, "Pistache") == "" and int(Jeu.state.songes) == 17400)
+	Ecurie.adopt_kid("agneau", 0, "Coton")
+	await wait(func(): return main.stable._shown.size() == 3, 4.0)
+	await pause(0.5)
+	main.cam.dist = 7.5
+	main.cam.snap()
+	await pause(0.5)
+	await shot("ecurie_petits")
+	main.stable.act(acts.bebes)
+	await wait(func(): return main.panel is ChoixPanel, 5.0)
+	await pause(0.6)
+	await shot("petits_choix")
+	await press_tile("Le biberon de Pistache")
+	await wait(playing, 8.0)
+	await check("il a bu", int(Ecurie.row("petit:0").r) == 1 and not Ecurie.bottle("petit:0"))
+	for t in 4:
+		Clock.tour += 1
+		Ecurie.bottle("petit:0")
+	await check("cinq biberons : il est grand", Ecurie.grown("petit:0"))
+	main.stable._leave("petit:0")
+	await wait(playing, 6.0)
+	await check("il est devenu un poney", Ecurie.ponies().size() == 2 and Ecurie.kids().size() == 1)
+	await pause(1.0)
+	await shot("ecurie_deux")
+
+
+func size_of_screen() -> Vector2:
+	return get_viewport().get_visible_rect().size
+
+
+func e_reserve() -> void:
+	## La mangeoire, un animal qui s'installe, une caresse, le carnet ; puis tout le monde.
+	if not await _raise("reserve"):
+		return
+	main.cam.dist = 13.0
+	Jeu.add_item("ble", 3, true)
+	await pause(1.0)
+	await shot("reserve_vide")
+	main.wild._open_manger()
+	await wait(func(): return main.panel is ChoixPanel, 5.0)
+	await pause(0.6)
+	await shot("mangeoire_choix")
+	await press_tile("Blé")
+	await wait(playing, 6.0)
+	await check("la mangeoire est pleine", int(Reserve.manger().q) == 3)
+	Clock.tour += 1
+	main.wild.renew()
+	await check("le cerf est venu pour le ble (%s)" % str(Reserve.here()), Reserve.here() == ["cerf"])
+	await wait(func(): return main.wild._lives.has("cerf"), 4.0)
+	await pause(1.4)
+	await shot("reserve_cerf")
+	for e: String in Reserve.ESPECES:
+		if not Annexes.store().has("sauvage:" + e):
+			Annexes.store()["sauvage:" + e] = {"j": Clock.tour, "a": 0, "k": -9}
+	main.wild.refresh()
+	await check("les huit sont la", await wait(func(): return main.wild._lives.size() == 8, 4.0))
+	var q := main.batiments.spot("reserve", 0.0, 1.2)
+	main.player.teleport(q, Vector2(0, -1))
+	main.cam.dist = 9.0
+	main.cam.snap()
+	await pause(5.0)
+	await shot("reserve_tous")
+	var out := 0
+	for e: String in main.wild._lives:
+		var p: Vector2 = main.wild._lives[e].p
+		out += int(absf(p.x) > 4.85 or absf(p.y) > 3.65)
+	await check("personne ne traverse la cloture", out == 0)
+	var l: Dictionary = main.wild._lives.capybara
+	var at: Vector3 = l.b.global_position
+	main.player.teleport(Vector2(at.x + 0.7, at.z + 0.5))
+	await pause(0.3)
+	main.wild._caress("capybara")
+	await pause(0.7)
+	await shot("reserve_caresse")
+	await wait(playing, 6.0)
+	await check("il s'en souvient", int(Reserve.row("capybara").a) >= 1)
+	main._open_panel(ReservePanel.new())
+	await pause(1.0)
+	await shot("carnet_pattes")
+	main.panel.close()
+	await wait(playing, 6.0)
+
+
+func e_dragon() -> void:
+	## Le dragonnet grandit avec l'affection, puis nous porte, au-dessus de l'eau aussi. Et les compagnons s'habillent.
+	await wait(playing, 8.0)
+	Jeu.state.songes = 9000
+	Compagnons.store().liste = []
+	Compagnons.welcome_gift("dragonnet", 13, 1, 3, "Flamme")
+	Compagnons.welcome_gift("chaton", 4, 1, 2, "Moka")
+	Compagnons.choose(0)
+	main.pets.refresh()
+	main.player.teleport(Main.START + Vector2(0, 1.5), Vector2(0, 1))
+	main.cam.dist = 6.5
+	main.cam.snap()
+	await pause(1.0)
+	await check("tout petit", Compagnons.stage(Compagnons.current()) == 0 and main.pets.pet.bete.espece == "dragonnet")
+	await shot("dragon_petit")
+	Compagnons.current().a = int(Db.betes.coeurs[1])
+	main.pets._more(0)
+	await check("a deux coeurs, il grandit", await wait(func(): return int(Compagnons.current().get("s", 0)) == 1, 9.0))
+	await pause(1.4)
+	await shot("dragon_jeune")
+	await wait(playing, 6.0)
+	Compagnons.current().a = int(Db.betes.coeurs[3])
+	main.pets._more(0)
+	await check("a quatre coeurs, il est grand", await wait(func(): return int(Compagnons.current().get("s", 0)) == 2, 12.0) and "dragon" in Vehicules.owned())
+	await pause(1.6)
+	await shot("dragon_grand")
+	await wait(playing, 10.0)
+	await pause(1.0)
+	main.vehicles.toggle("dragon")
+	await check("il nous porte", await wait(func(): return main.player.ride.id == "dragon", 4.0) and is_instance_valid(main.player.ride.beast))
+	await pause(0.5)
+	await check("et il n'est plus derriere", not main.pets.pet.visible)
+	await shot("dragon_monte")
+	main.hud.stick = Vector2(0.95, 0.3)
+	await pause(1.8)
+	await shot("dragon_vole")
+	main.hud.stick = Vector2.ZERO
+	await pause(0.5)
+	main.vehicles.toggle()
+	await check("on descend, il nous suit de nouveau", await wait(func(): return main.player.ride.id == "" and main.pets.pet.visible, 5.0))
+	# les tenues
+	Compagnons.choose(1)
+	main.pets.refresh()
+	await pause(0.6)
+	main.pets.wardrobe(1)
+	await wait(func(): return main.panel is AtiferPanel, 5.0)
+	await pause(1.0)
+	await shot("atifer")
+	var p: AtiferPanel = main.panel
+	p.choose("couronne")
+	await pause(0.4)
+	await press_text("L'acheter")
+	await check("achetee, et sur sa tete", await wait(func(): return Compagnons.all()[1].get("h", "") == "couronne", 4.0) and "couronne" in Atifer.store() and int(Jeu.state.songes) == 7800)
+	p.choose("heros")
+	await pause(0.3)
+	await press_text("L'acheter")
+	await pause(0.6)
+	await shot("atifer_mis")
+	p.close()
+	await wait(playing, 6.0)
+	await pause(1.2)
+	await shot("chaton_habille")
+	await check("ses amis le voient habille", Compagnons.dressed(Avatar.default_look()).compagnon == [Compagnons._ranks().find("chaton"), 4, 1, 2, 0, Atifer.rank("couronne"), Atifer.rank("heros")])
+
+
+func e_cabane() -> void:
+	## Grimper, regarder la pièce, redescendre ; puis la balançoire.
+	if not await _raise("cabane"):
+		return
+	main.cam.dist = 11.0
+	await pause(1.0)
+	await shot("cabane")
+	await check("on propose de grimper", await wait(func(): return main.current != null and main.current.label == "Grimper", 5.0))
+	await act()
+	await check("dans la cabane", await wait(func(): return main.inside and main.room != null and main.room.lieu == "maison:cabane" and playing(), 12.0))
+	await pause(1.0)
+	await shot("cabane_dedans")
+	await check("quelques meubles y sont deja", Jeu.monde.maison.pieces.cabane.poses.size() == 4)
+	main._go_out("")
+	await check("on redescend au pied de l'arbre", await wait(func(): return not main.inside and playing(), 12.0) and main.player.pos2().distance_to(main.batiments.threshold("cabane")) < 1.2)
+	var r := main.batiments.ready_node("cabane")
+	var bal: Interactable = r.acts.filter(func(i: Interactable) -> bool: return i.kind == "balancelle")[0]
+	var way := main.walk.find_path(main.batiments.threshold("cabane"), Vector2(bal.pos.x, bal.pos.z))
+	await check("on arrive a la balancoire", not way.is_empty() and way[-1].distance_to(Vector2(bal.pos.x, bal.pos.z)) < bal.radius)
+	main.treehouse.act(bal)
+	await check("assis", main.player.sitting and main.treehouse._on)
+	main.cam.dist = 7.0
+	for n in 14:
+		await wait(func(): return absf(main.treehouse._a) < 0.3 and absf(main.treehouse._w) > 0.3, 3.0)
+		main.treehouse.world_tap(Vector2.ZERO, Vector3.ZERO)
+		await pause(0.35)
+	await check("on monte haut (%.2f)" % main.treehouse._best, main.treehouse._best > 0.7)
+	await wait(func(): return absf(main.treehouse._a) > 0.6, 4.0)
+	await shot("balancoire")
+	main.hud.stick = Vector2(0, 0.9)
+	await pause(0.5)
+	main.hud.stick = Vector2.ZERO
+	await check("on descend", await wait(func(): return not main.player.sitting and playing(), 5.0) and main.player.avatar.rotation.x == 0.0 and not main.walk.blocked(main.player.pos2(), 0.1))
+
+
+func e_arcade() -> void:
+	## La salle de jeux : une pièce de plus, trois bornes, trois jeux qui se jouent vraiment.
+	await wait(playing, 8.0)
+	Jeu.monde.maison.niveau = 9
+	for k: String in Plans.PIECES:
+		if k != "cabane":
+			Plans.open_piece(k)
+	main._go_in("maison:arcade")
+	await check("dans la salle de jeux", await wait(func(): return main.inside and main.room.lieu == "maison:arcade" and playing(), 12.0))
+	await pause(1.0)
+	await shot("salle_jeux")
+	var bornes := main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "borne_jeu")
+	await check("trois bornes", bornes.size() == 3)
+	for i: Interactable in bornes:
+		var way := main.room.walk.find_path(main.player.pos2(), i.stand)
+		await check("on arrive devant", not way.is_empty())
+	for g: String in ["casse", "train", "mouton"]:
+		var b: Interactable = bornes.filter(func(i: Interactable) -> bool: return i.data.item == "borne_" + g)[0]
+		main.treehouse.act(b)
+		await check("%s s'ouvre" % g, await wait(func(): return main.panel is BornePanel and main.panel.game == g, 5.0))
+		var p: BornePanel = main.panel
+		await pause(0.8)
+		await shot("borne_%s_titre" % g)
+		p._start()
+		var t0 := p.t
+		var shots := 0
+		while p.step != "fin" and p.t - t0 < 26.0:
+			_play_machine(p)
+			if shots == 0 and p.t - t0 > 7.0:
+				shots = 1
+				await shot("borne_%s" % g)
+			await get_tree().process_frame
+		await check("%s : des points (%d)" % [g, p.score], p.score > 0)
+		while p.step != "fin":
+			p.lives = 1
+			p.lose()
+		await pause(0.6)
+		await shot("borne_%s_fin" % g)
+		await check("%s : le record est garde" % g, int(Jeu.state.records.get("borne_" + g, 0)) == p.score)
+		await press_text("Encore une fois")
+		await check("%s : on recommence" % g, await wait(func(): return p.step in ["pret", "jeu"] and p.score == 0 and p.lives == 3, 4.0))
+		p.close()
+		await wait(playing, 5.0)
+	main._go_out(main.room.plan.retour)
+	await wait(playing, 10.0)
+	main._go_out("maison:salon")
+	await wait(playing, 10.0)
+	main._go_out("")
+	await wait(func(): return not main.inside and playing(), 12.0)
+
+
+func _play_machine(p: BornePanel) -> void:
+	## Un joueur correct : il vise la balle, il tourne vers le voyageur, il saute à temps.
+	if p is CassePanel:
+		if p.stuck and p.step == "jeu":
+			var e := InputEventScreenTouch.new()
+			e.pressed = false
+			e.position = Vector2(p.pad * p.u, 200)
+			p.touch(e)
+		elif not p.balls.is_empty():
+			p.goal = clampf(p.balls[0][0].x + sin(p.t * 3.0) * 1.2, p.half(), 32.0 - p.half())
+	elif p is TrainPanel:
+		var h: Vector2i = p.body_[0]
+		var goal: Vector2i = p.gare if p.gare.x >= 0 else (p.folk.keys()[0] if not p.folk.is_empty() else h)
+		var d := goal - h
+		for w: Vector2i in [Vector2i(signi(d.x), 0), Vector2i(0, signi(d.y)), Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			if w != Vector2i.ZERO and w != -p.dir and h + w not in p.body_:
+				p.next = w
+				break
+	elif p is MoutonPanel and p.step == "jeu":
+		for o: Array in p.things:
+			if o[1] != "trefle" and o[0] > 6.0 and o[0] - 6.0 < p.speed() * 0.20 and p.jumps == 0:
+				var e := InputEventScreenTouch.new()
+				e.pressed = true
+				p.touch(e)
+				break
+
+
+func e_boutons() -> void:
+	## Un gros bouton, une dalle, un portail, une haie et une lampe : tout répond à sa couleur.
+	await wait(playing, 8.0)
+	var c := Vector2(main.player.pos2())
+	for at: Vector2 in [Vector2(0, 14), Vector2(12, 10), Vector2(-14, 10), Vector2(20, 4)]:
+		if not main.walk.blocked(at, 2.6):
+			c = at
+			break
+	var o := main.outside
+	var put_ := func(i: String, dx: float, dz: float, more := {}) -> String:
+		return o.add({"i": i, "x": c.x + dx, "z": c.y + dz, "r": 0.0, "v": 0}.merged(more))
+	var gate: String = put_.call("grand_portail", 0.0, -2.0)
+	var hedge: String = put_.call("haie_secrete", -2.6, -2.0, {"b": 4})
+	var lamp: String = put_.call("lampadaire", 2.4, -1.8, {"b": 1})
+	var red: String = put_.call("gros_bouton", 1.2, 0.2)
+	var slab: String = put_.call("dalle_magique", -1.8, 0.6, {"b": 4})
+	main.player.teleport(c + Vector2(0.4, 1.4), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.dist = 8.0
+	main.cam.snap()
+	await pause(0.8)
+	await shot("boutons_fermes")
+	await check("ferme : on ne passe pas", main.walk.blocked(c + Vector2(0, -2.0), 0.15) and main.walk.blocked(c + Vector2(-2.6, -2.0), 0.15))
+	main.gears._press(o, red)
+	await check("le rouge ouvre le portail et eteint la lampe, ou l'inverse", Mecanismes.linked(o.store, 1).size() == 2)
+	if not Mecanismes.active(o.store[gate]):
+		main.gears._press(o, red)
+	await pause(1.2)
+	await check("ouvert : on passe", not main.walk.blocked(c + Vector2(0, -2.0), 0.15) and Mecanismes.active(o.store[lamp]))
+	await shot("boutons_ouvert")
+	main.player.teleport(c + Vector2(-1.8, 1.6), Vector2(0, -1))
+	await pause(0.3)
+	main.player.teleport(c + Vector2(-1.8, 0.6), Vector2(0, -1))
+	await check("la dalle ouvre la haie bleue", await wait(func(): return Mecanismes.active(o.store[hedge]), 3.0) and not main.walk.blocked(c + Vector2(-2.6, -2.0), 0.1))
+	await pause(1.1)
+	await shot("dalle_haie")
+	var i: Interactable = o._acts[lamp][0]
+	await check("la lampe propose de la relier", main.gears.extras(i).size() == 1)
+	main.gears.second(i, "canal")
+	await wait(func(): return main.panel is ChoixPanel, 4.0)
+	await pause(0.6)
+	await shot("canaux")
+	await press_tile("Bleu")
+	await wait(playing, 5.0)
+	await check("la lampe est passee au bleu", Poses.canal(o.store[lamp]) == 4 and Mecanismes.linked(o.store, 4).size() == 2)
+	var sent: Dictionary = Rustine.clean({"poses": {gate: o.store[gate], lamp: o.store[lamp]}}).get("poses", {})
+	await check("tout voyage entre deux telephones", sent.has(gate) and sent[gate].get("off", false) == true and sent.has(lamp) and int(sent[lamp].get("b", 0)) == 4)
+	for id: String in [gate, hedge, lamp, red, slab]:
+		o.take_away(id)
+		o.store.erase(id)
