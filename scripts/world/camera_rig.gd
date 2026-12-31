@@ -476,6 +476,14 @@ func _pass_over(list: Array, least: float) -> void:
 	if _clear_of(list, from, 1.0, AHEAD):
 		return
 	var p := from
+	if list.all(func(s: Dictionary) -> bool: return s.get("arbre", false)):
+		# un arbre : on se promène dessous. Elle reste devant lui, sans jamais entrer dans ses feuilles
+		while p < ABOVE:
+			if _clear_of(list, p, 1.0, 1.4):
+				_roof[0] = p - _pitch
+				return
+			p = minf(p + 0.08, ABOVE)
+		p = from
 	while p < ABOVE:
 		p = minf(p + 0.08, ABOVE)
 		if _clear_of(list, p, 1.0, AHEAD):

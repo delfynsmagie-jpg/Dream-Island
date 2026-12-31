@@ -861,7 +861,7 @@ static func solid(b: String, at: Vector3, yaw: float) -> Dictionary:
 		for r in row:
 			wide = maxf(wide, float(r) * 0.01)
 	var off: Vector2 = HORS_MILIEU.get(b, Vector2.ZERO)
-	return {"vol": vol, "at": at + Vector3(off.x, 0, off.y).rotated(Vector3.UP, yaw), "cos": cos(yaw), "sin": sin(yaw), "large": wide}
+	return {"vol": vol, "at": at + Vector3(off.x, 0, off.y).rotated(Vector3.UP, yaw), "cos": cos(yaw), "sin": sin(yaw), "large": wide, "arbre": b == "cabane"}
 
 
 static func holds(s: Dictionary, p: Vector3, wide := 0.0, up := 0.0) -> bool:

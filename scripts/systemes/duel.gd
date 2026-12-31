@@ -253,11 +253,12 @@ func _watch() -> void:
 # --- pendant et après ------------------------------------------------------------------------------------------------------------------------------
 
 func points(n: int) -> void:
-	## Mon score, tel qu'il est maintenant. Les autres l'apprennent deux fois par seconde.
+	## Mon score, tel qu'il est maintenant. Les autres l'apprennent deux fois par seconde, et je le redis de temps en temps : celui qui
+	## entre en jeu un peu après les autres le voit aussi.
 	if step != "jeu":
 		return
 	scores[me()] = [n, false]
-	if _tell <= 0.0 and n != _last:
+	if _tell <= 0.0 and n != _last or _tell < -2.5 and n != 0:
 		_tell = 0.5
 		_last = n
 		_tell_all({"e": "pts", "n": n})
