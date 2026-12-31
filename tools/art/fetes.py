@@ -320,9 +320,10 @@ def sapin_points():
 
 
 def main():
+    import fetes25 as plus                                          # Saint-Valentin, Carnaval, 14 Juillet, Avent
     parts, dims = {}, {}
-    for k, fn in MODELES.items():
-        ms = fn(); wings = [m for m in ms if m.mat == "aile"]; body = finish([m for m in ms if m.mat != "aile"], wall=k in MUR); size, h = measure(body); parts[k] = [body] + ([merge(wings, "aile")] if wings else []); dims[k] = size + [h]
+    for k, fn in {**MODELES, **plus.PLUS}.items():
+        ms = fn(); wings = [m for m in ms if m.mat == "aile"]; body = finish([m for m in ms if m.mat != "aile"], wall=k in MUR or k in plus.MUR_PLUS); size, h = measure(body); parts[k] = [body] + ([merge(wings, "aile")] if wings else []); dims[k] = size + [h]
     r = save_static(os.path.join(ROOT, "assets/models/fetes.glb"), parts); print(r, sum(r.values())); json.dump({"tailles": dims, "sapin": sapin_points()}, open(os.path.join(ROOT, "data/fetes.json"), "w"), separators=(",", ":"))
 
 

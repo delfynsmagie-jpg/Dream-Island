@@ -22597,6 +22597,195 @@
    ],
    "rond": true,
    "rayon": 0.3
+  },
+  "lampe_coeur": {
+   "nom": "Lampe cœur",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "fetes",
+   "taille": [
+    0.39,
+    0.3
+   ],
+   "h": 0.48,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Elle s'allume toute seule quand on pense à quelqu'un. Ou quand on touche le bouton.",
+   "var": [
+    [
+     "#FF7F9E",
+     "#FFF1F4",
+     "#FFD166"
+    ],
+    [
+     "#FF8A5C",
+     "#FFF1D6",
+     "#FFD166"
+    ],
+    [
+     "#B98CFF",
+     "#FFF1FF",
+     "#FFD166"
+    ],
+    [
+     "#5FC7E8",
+     "#F1FBFF",
+     "#FFD166"
+    ]
+   ],
+   "exclu": true,
+   "petit": true,
+   "lum": [
+    0,
+    0.34,
+    0,
+    0.9,
+    3.6,
+    "#ffb0c4"
+   ]
+  },
+  "masque_mural": {
+   "nom": "Masque de carnaval",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "mur",
+   "style": "",
+   "glb": "fetes",
+   "taille": [
+    1.03,
+    0.26
+   ],
+   "h": 0.67,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Personne ne te reconnaîtra. Sauf ta mère, le facteur, et tout le village.",
+   "var": [
+    [
+     "#8F5BD6",
+     "#F4C430",
+     "#3FBF8A"
+    ],
+    [
+     "#3FBF8A",
+     "#F06AA8",
+     "#F4C430"
+    ],
+    [
+     "#E0453F",
+     "#F4C430",
+     "#3FA3E8"
+    ],
+    [
+     "#2B3A78",
+     "#C9D3E6",
+     "#F4C430"
+    ]
+   ],
+   "exclu": true
+  },
+  "lampion_bal": {
+   "nom": "Lampion du bal",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "fetes",
+   "taille": [
+    0.86,
+    0.38
+   ],
+   "h": 1.29,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Il a vu danser tout le village. Il ne dira pas qui a marché sur les pieds de qui.",
+   "var": [
+    [
+     "#E5484D",
+     "#3D6FD0",
+     "#6A4A34"
+    ],
+    [
+     "#3D6FD0",
+     "#E5484D",
+     "#6A4A34"
+    ],
+    [
+     "#FFF1D6",
+     "#E5484D",
+     "#6A4A34"
+    ],
+    [
+     "#F6C64B",
+     "#E5484D",
+     "#6A4A34"
+    ]
+   ],
+   "exclu": true,
+   "lum": [
+    0.24,
+    0.92,
+    0,
+    1.0,
+    4.2,
+    "#ffd9a8"
+   ]
+  },
+  "boule_neige": {
+   "nom": "Boule à neige de l'île",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "fetes",
+   "taille": [
+    0.47,
+    0.47
+   ],
+   "h": 0.39,
+   "prix": 0,
+   "niv": 1,
+   "recette": {},
+   "desc": "Toute l'île tient dedans. Si tu la secoues, ne t'étonne pas s'il neige.",
+   "var": [
+    [
+     "#C9443E",
+     "#F6C64B",
+     "#FFFFFF"
+    ],
+    [
+     "#3E8A5A",
+     "#F6C64B",
+     "#FFFFFF"
+    ],
+    [
+     "#3D6FD0",
+     "#F6C64B",
+     "#FFFFFF"
+    ],
+    [
+     "#8A5230",
+     "#F6C64B",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "petit": true,
+   "magie": [
+    [
+     "bocal",
+     0,
+     0.275,
+     0,
+     0.185,
+     "#EAF8FF",
+     "#FFFFFF"
+    ]
+   ]
   }
  },
  "rythme": 2
