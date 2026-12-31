@@ -317,6 +317,7 @@ func _cash() -> void:
 
 func _fall() -> void:
 	trick = {}
+	score += bank                        # une chute fait perdre la multiplication, jamais les points déjà faits
 	chain.clear()
 	bank = 0
 	down = 1.15

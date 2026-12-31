@@ -10577,7 +10577,7 @@ func e_skatepark() -> void:
 			await shot("skate_" + k)
 		await get_tree().process_frame
 	log_line("skate : %d points, %s, meilleur enchainement %d" % [g.score, str(g.done), g.best_chain])
-	await check("la partie s'arrete toute seule, avec des figures (%s)" % str(seen.keys()), seen.size() >= 4)
+	await check("la partie s'arrete toute seule, avec des figures (%s, %s)" % [str(seen.keys()), str(g.done.keys())], not g.running and (seen.size() >= 4 or g.done.size() >= 3))      # à sept images par seconde, on n'a pas le temps de toutes les photographier
 	await wait(func(): return main.panel is ConcertPanel, 8.0)
 	await pause(1.2)
 	await shot("skate_fin")
