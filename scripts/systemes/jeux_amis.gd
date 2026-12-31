@@ -689,7 +689,7 @@ func _end(d: Dictionary) -> void:
 	for id: int in crew:
 		colors[id] = color_of(id)
 	stop("")
-	if rows.is_empty():
+	if rows.is_empty() or not GAMES.has(k):
 		return
 	var rank := 0
 	for i in rows.size():

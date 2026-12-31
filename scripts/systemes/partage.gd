@@ -1001,7 +1001,7 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		Protocole.M.TROC:
 			_trades.host_hears(id, Protocole.dict(data))
 		Protocole.M.JEU:
-			if Protocole.dict(data).has("c"):
+			if Protocole.dict(data).get("c") is String:
 				_race_pass(id, Protocole.dict(data))
 			elif Protocole.dict(data).has("m"):
 				_recess_pass(id, Protocole.dict(data))
@@ -1932,7 +1932,7 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				_word_for_me(Protocole.num(d.get("de"), 0, 1 << 30), d)
 			elif town.on:
 				main.recess.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
-			elif d.has("c"):
+			elif d.get("c") is String:       # « c » écrit : un mot de la course au circuit ; une liste, c'est l'équipe d'un jeu entre amis
 				main.rally.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
 			elif d.has("m"):
 				if stage == "joue":
