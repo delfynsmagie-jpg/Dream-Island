@@ -13047,7 +13047,7 @@
 "Prends ce fauteuil. Il a porté le courrier pendant vingt ans. Il a mérité de s'asseoir. Toi aussi.",
 "La quarante-deuxième",
 "Hrmf. J'ai envie de remonter. Une dernière fois. Mais mes genoux ont voté contre.",
-"Alors on va la faire ici. En petit. Quatre glaces bleues et deux perles de givre, et je te construis la montagne dans le jardin.",
+"sur l'île du Volcan. Nérée t'y emmène au niveau %d",
 "Quatre glaces bleues et deux perles de givre. Je m'occupe de la vue.",
 "Voilà. Dix centimètres de haut. … On voit tout, d'ici. On voit même toi.",
 "La quarante-deuxième, {nom}. Et c'est la première fois que je ne la fais pas tout seul.",
@@ -14041,5 +14041,15 @@
 "Au musée, l'eau, la lumière et les poissons sont refaits. Et dans l'eau, « Remonter » te sort toujours.",
 "Tison",
 "J'ai laissé refroidir la forge pour venir. Ça n'arrive jamais. Voilà.",
-"Hrmf. J'ai signé avec mes moufles. C'est bien moi quand même."
+"Hrmf. J'ai signé avec mes moufles. C'est bien moi quand même.",
+"sur l'île du Grand Froid. Nérée t'y emmène au niveau %d",
+"de petits cailloux sombres qui luisent, un peu partout par terre",
+"par terre, sur la plage, et dans les rochers, à la pioche",
+"elles poussent un peu partout dans la cendre",
+"très rare, par terre ou dans les rochers",
+"elles poussent un peu partout dans la neige",
+"par terre, dans la neige et sur la plage",
+"sur l'île du Volcan : %s",
+"sur l'île du Grand Froid : %s",
+"Alors on la fait ici, en petit. Quatre glaces bleues, deux perles de givre, et je construis la montagne dans ton jardin."
 ]

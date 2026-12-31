@@ -13047,7 +13047,7 @@
 "Take this armchair. It carried the mail for twenty years. It's earned a sit-down. So have you.",
 "The forty-second",
 "Hrmf. I feel like climbing again. One last time. But my knees voted against it.",
-"So we'll do it here. In miniature. Four blue ices and two frost pearls, and I'll build you the mountain in the garden.",
+"on Volcano Island. Nérée takes you there from level %d",
 "Four blue ices and two frost pearls. I'll take care of the view.",
 "There. Ten centimetres high. … You can see everything from here. You can even see yourself.",
 "The forty-second, {nom}. And it's the first time I haven't done it alone.",
@@ -14041,5 +14041,15 @@
 "At the museum, the water, the light and the fish have been redone. And in the water, “Go up” always gets you out.",
 "",
 "I let the forge go cold to come here. That never happens. There.",
-"Hrmf. I signed with my mittens on. It's still me, though."
+"Hrmf. I signed with my mittens on. It's still me, though.",
+"on the Far North island. Nérée takes you there from level %d",
+"small dark pebbles that glow, all over the ground",
+"on the ground, on the beach, and in the rocks, with a pickaxe",
+"they grow all over the ash",
+"very rare, on the ground or in the rocks",
+"they grow all over the snow",
+"on the ground, in the snow and on the beach",
+"on Volcano Island: %s",
+"on the Far North island: %s",
+"Then we'll do it here, small. Four blue ices, two frost pearls, and I'll build the mountain in your garden."
 ]
