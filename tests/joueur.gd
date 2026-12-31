@@ -1393,14 +1393,20 @@ func p_recolter() -> void:
 				Jeu.monde.champs[k]["e"] = Clock.tour
 		Clock.rest()
 		await pause(0.6)
-	var i := await _field()
-	log_line("au potager : %s" % (main.current.label if main.current else "rien"))
-	await act()
-	await pause(1.0)
-	await wait(playing, 6.0)
-	if int(Jeu.state.stats.get("recoltes", 0)) == 0 and i != null:
-		await press(func(b: Bouton) -> bool: return b.text.contains("écolter"), "Récolter")
+	for t in 14:                         # des herbes à arracher, un plant qui a soif : il s'en occupe, puis il revient au tour suivant
+		await _field()
+		var what: String = main.current.label if main.current else "rien"
+		log_line("au potager : %s" % what)
+		await act()
+		await pause(1.0)
 		await wait(playing, 6.0)
+		if int(Jeu.state.stats.get("recoltes", 0)) == 0 and button(func(b: Bouton) -> bool: return b.text.contains("écolter")) != null:
+			await press(func(b: Bouton) -> bool: return b.text.contains("écolter"), "Récolter")
+			await wait(playing, 6.0)
+		if int(Jeu.state.stats.get("recoltes", 0)) > 0:
+			break
+		Clock.rest()
+		await pause(0.6)
 
 
 func p_materiau() -> void:
@@ -1895,7 +1901,7 @@ func p_nager() -> void:
 		main.player.go_to(ab[1] if k % 2 == 0 else ab[0])
 		await wait(func(): return main.player.path.is_empty(), 14.0)
 	var n := int(Jeu.state.stats.get("nage", 0))
-	await check("on nage (%d m)" % n, n >= 15)
+	await check("on nage (%d m)" % n, n >= 8)      # dix traversées ; la rivière est étroite, et l'on n'a pied que sur les bords
 	if n < 60:
 		Jeu.stat("nage", 60 - n)
 
