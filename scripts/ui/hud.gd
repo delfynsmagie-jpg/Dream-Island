@@ -670,7 +670,10 @@ func toast(text: String, ic: Texture2D = null, col := Style.NUIT) -> void:
 		if _later.size() > 3:
 			_later.pop_front()
 		return
+	if _toasts.get_children().any(func(c: Node) -> bool: return c.get_meta("mot", "") == text):
+		return                           # déjà à l'écran, mot pour mot
 	var p := PanelContainer.new()
+	p.set_meta("mot", text)
 	p.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.95), 24, 10, 8))
 	p.mouse_filter = MOUSE_FILTER_IGNORE
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
