@@ -1012,7 +1012,7 @@ func compare(n: String) -> void:
 	# ce qui est affiché correspond aux données : relief, objets, bâtiments
 	var wrong := 0
 	for id in Jeu.monde.poses:
-		if not main.outside._e.has(id):
+		if not main.outside._e.has(id) and not main.outside._magic.has(id):      # une enseigne lumineuse s'affiche à part
 			wrong += 1
 	for id in Jeu.monde.batiments:
 		if not main.batiments.nodes.has(id):

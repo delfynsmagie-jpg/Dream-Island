@@ -93,10 +93,10 @@ static func everything(s: Dictionary) -> void:
 	s.stats.merge({"cles_cimes": 6, "forges": 1, "glaciers": 1, "fournaises": 1, "glaglaglas": 1, "rois_cimes": 2}, true)
 	# l'écurie, la réserve, le restaurant, les jeux de l'île
 	for k in Annexes.PONEYS:
-		Annexes.store()["poney:%d" % k] = {"c": [0, 2, 5][k], "n": Ecurie.NOMS[k], "a": [96, 34, 8][k], "m": -9, "r": 0, "b": -9, "k": -9}
-	Annexes.store()["petit:0"] = {"e": "poulain", "c": 4, "n": Ecurie.NOMS_PETITS[0], "r": 2, "m": -9}
+		Annexes.store()["poney:%d" % k] = {"c": [0, 2, 5][k], "n": Ecurie.NOMS[k], "a": [96, 34, 8][k], "m": 0, "r": 0, "b": 0, "k": 0}
+	Annexes.store()["petit:0"] = {"e": "poulain", "c": 4, "n": Ecurie.NOMS_PETITS[0], "r": 2, "m": 0}
 	for e: String in Reserve.ESPECES:
-		Annexes.store()["sauvage:" + e] = {"j": 1, "a": Reserve.COEURS[-1], "k": -9}
+		Annexes.store()["sauvage:" + e] = {"j": 1, "a": Reserve.COEURS[-1], "k": 0}
 	Annexes.store()["mangeoire"] = {"i": "pomme", "q": Reserve.REPAS, "m": Clock.tour, "n": 24}
 	Restaurant.store().merge({"avis": float(Restaurant.AVIS[-1]), "clients": 160, "caisse": Clock.tour - 4}, true)
 	for g: Array in [["skate", 3200], ["saut", 1500]]:
