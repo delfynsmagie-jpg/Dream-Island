@@ -628,6 +628,43 @@ func _sea(q: Vector2) -> bool:
 	return world.data.level(q.x, q.y) <= IslandData.SEC and world.data.height(q.x, q.y) < -0.08
 
 
+func refloat() -> Array:
+	## L'île a grandi : un ouvrage en mer qui se retrouverait au sec suit la côte, à la place libre la plus proche. Le pied des
+	## passerelles est remis à jour pour tous. Rend ceux qui ont bougé.
+	var moved := []
+	for id: String in Jeu.monde.batiments.keys():
+		var o: Dictionary = Jeu.monde.batiments[id]
+		if not on_water(o.b):
+			continue
+		if not _floats(o.b, Vector2(o.x, o.z), deg_to_rad(o.r)):
+			take_away(id)
+			walk.build_grid()
+			var to := suggest_sea(o.b, Vector2(o.x, o.z))
+			if not to.is_empty():
+				o.merge(to, true)
+				moved.append(o.b)
+			put(id)
+			walk.build_grid()
+		var way := gangway(o.b, Vector2(o.x, o.z), deg_to_rad(o.r))
+		if not way.is_empty() and (not o.has("g") or way.bout.distance_to(Vector2(o.g[0], o.g[1])) > 0.3):
+			o["g"] = [snappedf(way.bout.x, 0.1), snappedf(way.bout.y, 0.1)]
+	return moved
+
+
+func _floats(b: String, c: Vector2, yaw: float) -> bool:
+	## A-t-il toujours la mer sous lui, et la place de son bateau ?
+	var zones := [[Vector2.ZERO, half_of(b)]]
+	var d: Array = Db.points[b].get("degage", [])
+	if d.size() == 4:
+		zones.append([Vector2(d[0], d[1]), Vector2(d[2], d[3])])
+	for z: Array in zones:
+		for i in 9:
+			for j in 7:
+				if not _sea(local2(c, yaw, z[0].x + z[1].x * (i / 4.0 - 1.0), z[0].y + z[1].y * (j / 3.0 - 1.0))):
+					return false
+	return true
+
+
 func coast(p: Vector2, reach := 30.0) -> Array:
 	## Le rivage le plus proche de ce point : [endroit, direction du large]. Vide s'il est trop loin.
 	var best := reach
@@ -739,6 +776,8 @@ func _check_sea(b: String, c: Vector2, yaw: float, ignore := "") -> String:
 		return "Quelque chose gêne au pied de la passerelle"
 	if walk.hit(local2(c, yaw, float(Db.points[b].get("passerelle", 0.0)), half_of(b).y + float(way.l) * 0.5), Vector2(0.80, float(way.l) * 0.5), yaw, ign2) != WalkMap.NONE:
 		return "Quelque chose gêne la passerelle : décale un peu"
+	if walk.blocked(way.bout, 0.3):
+		return "Le rivage est trop raide ici : cherche une plage"
 	if not walk.connected(threshold("maison"), way.bout):
 		return "On ne pourrait pas y aller à pied"
 	return ""

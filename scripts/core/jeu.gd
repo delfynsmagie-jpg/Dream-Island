@@ -434,6 +434,10 @@ func _migrate(d: Dictionary) -> Dictionary:
 		Monde.liberer(d.world)           # 0.14 : le camp et la boîte aux lettres se déplacent
 	if int(d.get("version", 1)) < 9:
 		_real_dates(d)                   # 0.17 : l'île suit la vraie date
+	if not d.world.has("nord"):
+		Monde.elargir(d.world)           # 0.25 : deux plaines de plus au nord de l'île
+		if d.get("started", false):
+			d.flags["ile_nord"] = 1
 	d.version = VERSION
 	Monde.degager(d.get("world", {}))    # 0.23 : un rocher sur la passerelle empêchait d'entrer à l'aéroport
 	Galerie.tidy(d)                      # un achat remboursé repart d'où il vient

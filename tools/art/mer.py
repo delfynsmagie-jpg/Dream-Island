@@ -5,7 +5,7 @@ python3 tools/art/mer.py relief     les ilots dans le relief de l'ile (data/ile_
 python3 tools/art/mer.py decor      le bateau, le phare, l'epave, la tortue, les macareux (assets/models/mer.glb, data/mer.json)
 
 Les ilots sont de la vraie terre : on y marche, on y peche, l'herbe et la neige y poussent toutes seules. L'ile elle-meme n'y perd
-pas un grain de sable : le relief d'origine est recalcule, verifie, puis complete la ou il n'y avait que le large.
+pas un grain de sable : le relief d'origine est recalcule, agrandi au nord (island.grandir), puis complete la ou il n'y avait que le large.
 """
 import json
 import os
@@ -71,10 +71,10 @@ def ajoute(g):
 
 
 def relief():
-    g = I.build(); G = ajoute(g); G["H"].astype("<f4").tofile(os.path.join(ROOT, "data/ile_relief.bin")); G["zones"].tofile(os.path.join(ROOT, "data/ile_zones.bin"))
+    g = I.grandir(I.build()); G = ajoute(g); G["H"].astype("<f4").tofile(os.path.join(ROOT, "data/ile_relief.bin")); G["zones"].tofile(os.path.join(ROOT, "data/ile_zones.bin"))
     I.save_textures(G); I.save_water(dict(G, d=np.where(G["pris"], np.minimum(G["d"], 6.0), g["d"])))
     # le sol : les dalles de l'ile, telles quelles, puis une dalle par ilot
-    dalles = I.dalles(g); plus = I.dalles(dict(G, d=np.where(G["pris"], 0.0, -99.0)), 7000, big=1.6)
+    dalles = I.dalles(g, 41000); plus = I.dalles(dict(G, d=np.where(G["pris"], 0.0, -99.0)), 7000, big=1.6)
     for i, m in enumerate(plus.values()): dalles["ilot_%d" % i] = m
     st = save_static(os.path.join(ROOT, "assets/models/ile_sol.glb"), dalles); print("sol :", sum(st.values()), "triangles, dont ilots", sum(v for k, v in st.items() if k.startswith("ilot")))
     return G

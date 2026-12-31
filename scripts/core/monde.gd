@@ -62,6 +62,7 @@ static func nouveau(graine: int, nu := false) -> Dictionary:
 	liberer(w)
 	if not nu:
 		_village(w)
+	w["nord"] = 1                        # née avec les plaines du nord (voir elargir)
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
 	for m in CHAMBRE:
 		poser(w.maison.pieces.salon.poses, w, m[0], m[1], m[2], m[3], m[4], m[5])
@@ -73,6 +74,7 @@ static func creative(graine: int) -> Dictionary:
 	var w := vide(graine)
 	w["creatif"] = 1
 	w["libre"] = 1
+	w["nord"] = 1
 	w["plan"] = Village.PLAN
 	w["ports"] = 1
 	w.batiments["grand_port"] = {"b": "grand_port", "x": Village.PLACES.grand_port[0], "z": Village.PLACES.grand_port[1], "r": 0.0, "v": 0, "j": 0}
@@ -121,6 +123,8 @@ static func agrandir(w: Dictionary) -> void:
 				w[k].erase(id)               # il poussait sur l'ancienne plage
 			elif i >= int(L.get("avant2", {}).get(k, 1 << 30)):
 				continue                     # ce qui est venu plus tard : voir enrichir()
+			elif i >= int(L.avant3[k]):
+				continue                     # les plaines du nord : voir elargir()
 			elif i >= int(L.avant[k]):
 				w[k][id] = {"t": t.t, "c": int(t.c), "x": t.x, "z": t.z} if k == "fleurs" else {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
 			elif k == "rochers" and i >= int(L.avant[k]) - 4 and w[k].has(id) and Vector2(w[k][id].x, w[k][id].z).distance_to(Vector2(t.x, t.z)) < 6.0:
@@ -131,6 +135,20 @@ static func agrandir(w: Dictionary) -> void:
 static func enrichir(w: Dictionary) -> int:
 	## Une île d'avant l'abondance (0.8.1) reçoit des arbres, des buissons et des rochers à casser, là où la place est libre :
 	## rien ne pousse sur ce que le joueur a posé, bâti, tracé, cultivé ou remodelé. Rend le nombre de nouveaux venus.
+	return _semer(w, Db.ile.avant2, Db.ile.avant3, ["arbres", "buissons", "rochers"])
+
+
+static func elargir(w: Dictionary) -> int:
+	## 0.25 : l'île a gagné deux plaines au nord. Une partie commencée y reçoit ses arbres, ses rochers et ses fleurs ; rien d'autre ne
+	## bouge. Une île nue le reste. Rend le nombre de nouveaux venus.
+	if w.has("nord"):
+		return 0
+	w["nord"] = 1
+	return 0 if w.has("creatif") else _semer(w, Db.ile.avant3, {}, ["arbres", "buissons", "rochers", "fleurs"])
+
+
+static func _semer(w: Dictionary, from: Dictionary, to: Dictionary, lists: Array) -> int:
+	## Ajoute à cette île ce qui est venu plus tard dans le plan d'origine (du numéro « from » au numéro « to »), là où la place est libre.
 	var L: Dictionary = Db.ile
 	var busy := []                       # [x, z, rayon]
 	for id: String in w.batiments:
@@ -146,13 +164,13 @@ static func enrichir(w: Dictionary) -> int:
 		for k: String in w[l]:
 			busy.append([float(k.get_slice(",", 0)) * float(L.pas) - float(L.taille) * 0.5, float(k.get_slice(",", 1)) * float(L.pas) - float(L.taille) * 0.5, 0.9])
 	var n := 0
-	for k: String in ["arbres", "buissons", "rochers"]:
-		for i in range(int(L.avant2[k]), L[k].size()):
+	for k: String in lists:
+		for i in range(int(from[k]), int(to.get(k, L[k].size()))):
 			var t: Dictionary = L[k][i]
 			var id := "%s%d" % [k.left(1), i]
-			if w[k].has(id) or busy.any(func(b: Array) -> bool: return Vector2(b[0], b[1]).distance_squared_to(Vector2(t.x, t.z)) < b[2] * b[2]):
+			if t.t == "-" or w[k].has(id) or busy.any(func(b: Array) -> bool: return Vector2(b[0], b[1]).distance_squared_to(Vector2(t.x, t.z)) < b[2] * b[2]):
 				continue
-			w[k][id] = {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
+			w[k][id] = {"t": t.t, "c": int(t.c), "x": t.x, "z": t.z} if k == "fleurs" else {"t": t.t, "x": t.x, "z": t.z, "r": t.r, "s": t.s}
 			n += 1
 	return n
 

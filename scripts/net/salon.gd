@@ -342,7 +342,7 @@ static func mirror() -> Dictionary:
 	## Côté animation : l'état de l'île que les autres rustines ne racontent pas, morceau par morceau (seul ce qui change voyage).
 	var s: Dictionary = Jeu.state
 	var w: Dictionary = Jeu.monde
-	var out := {"carte": public(), "visiteurs": Residents.store(), "projets": w.get("projets", {}), "travaux": w.maison.get("travaux", {}), "plan": int(w.get("plan", 0)), "ports": int(w.get("ports", 0)), "trophees": s.get("trophees", {}), "liens": s.get("liens", {})}
+	var out := {"carte": public(), "visiteurs": Residents.store(), "projets": w.get("projets", {}), "travaux": w.maison.get("travaux", {}), "plan": int(w.get("plan", 0)), "ports": int(w.get("ports", 0)), "nord": int(w.get("nord", 0)), "trophees": s.get("trophees", {}), "liens": s.get("liens", {})}
 	if not Partage.party.is_empty():
 		out["fete"] = Partage.party
 	for k: String in DATES:
@@ -392,7 +392,7 @@ static func hear(k: String, v: Variant) -> void:
 				Jeu.visite["fete_ici"] = v
 			else:
 				Jeu.visite.erase("fete_ici")
-		"plan", "ports":
+		"plan", "ports", "nord":
 			Jeu.visite[k] = Protocole.num(v, 0, 99)
 
 

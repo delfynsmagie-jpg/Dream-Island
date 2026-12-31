@@ -3429,6 +3429,109 @@ func t_agrandissement() -> void:
 	check("numeros differents pour chaque genre", not d.world.arbres.has("f150") and d.world.fleurs.has("f150"))
 
 
+func t_plaines_nord() -> void:
+	## 0.25 : deux plaines de plus au nord. Le sol où l'on bâtissait déjà n'a pas bougé d'un millimètre, une partie commencée garde tout,
+	## et les plaines sont de vraies plaines : on y va à pied, et l'on y bâtit.
+	var D := IslandData.load_default()
+	var L: Dictionary = Db.ile
+	var sums: Dictionary = Db.read_json("res://tests/anciennes/relief_avant.json").sommes
+	var bad := []
+	for k: String in sums:
+		var total := 0
+		for j in 8:
+			for i in 8:
+				total += floori(D.heights[(int(k.get_slice(",", 1)) + j) * D.n + int(k.get_slice(",", 0)) + i] * 1000.0 + 0.5) * (j * 8 + i + 1)
+		if absi(total - int(sums[k])) > 40:
+			bad.append(k)
+	check("le sol d'avant n'a pas bouge (%d carres verifies, ecarts : %s)" % [sums.size(), str(bad.slice(0, 6))], sums.size() > 200 and bad.is_empty())
+	var plains := [Vector2(-46.5, -21.5), Vector2(46.5, -22.5)]
+	for p: Vector2 in plains:
+		var dry := 0
+		for i in 13:
+			for j in 9:
+				var q := p + Vector2(i - 6, j - 4) * 2.4
+				if D.unfit(q.x, q.y) == "" and D.slope(q.x, q.y) < 0.25 and D.zone(q.x, q.y) == IslandData.Zone.HERBE:
+					dry += 1
+		check("plaine %s : de l'herbe plate (%d sur 117)" % [p, dry], dry >= 70)
+	# une partie de la 0.24, avec des affaires posées sur l'ancienne plage du nord et un ouvrage au large
+	var old := Jeu.new_state()
+	old.version = 9
+	old.started = true
+	old.world = Monde.nouveau(1)
+	old.world.erase("nord")
+	for k: String in ["arbres", "buissons", "rochers", "fleurs"]:
+		for id: String in old.world[k].keys():
+			if int(id.substr(1)) >= int(L.avant3[k]):
+				old.world[k].erase(id)
+	old.world.arbres.erase("a4")
+	var t0: Dictionary = L.arbres[int(L.avant3.arbres)]
+	Monde.poser(old.world.poses, old.world, "banc", t0.x, t0.z, 0.0)
+	old.world.chemins["200,100"] = 2
+	old.world.relief["180,150"] = 40
+	var before: Dictionary = JSON.parse_string(JSON.stringify(old))
+	Jeu._whole_numbers(before)
+	var d := Jeu._migrate(JSON.parse_string(JSON.stringify(old)))
+	var moved := []
+	for s: String in ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "chemins", "relief", "eau", "champs", "betes"]:
+		for id: String in before.world[s]:
+			if not d.world[s].has(id) or JSON.stringify(d.world[s][id]) != JSON.stringify(before.world[s][id]):
+				moved.append("%s %s" % [s, id])
+	check("rien n'a bouge, rien n'a disparu : %s" % str(moved.slice(0, 5)), moved.is_empty())
+	var fresh := 0
+	for k: String in ["arbres", "buissons", "rochers", "fleurs"]:
+		fresh += d.world[k].size() - before.world[k].size()
+	check("les plaines sont garnies (%d)" % fresh, fresh > 50)
+	check("rien ne pousse sur un banc deja pose", not d.world.arbres.has("a%d" % int(L.avant3.arbres)))
+	check("un arbre abattu ne revient pas", not d.world.arbres.has("a4"))
+	check("la nouvelle est annoncee", d.flags.has("ile_nord") and int(d.world.nord) == 1)
+	var cut := "a%d" % (int(L.avant3.arbres) + 3)
+	d.world.arbres.erase(cut)
+	var again := Jeu._migrate(JSON.parse_string(JSON.stringify(d)))
+	check("une seule fois", again.world.arbres.size() == d.world.arbres.size() and not again.world.arbres.has(cut))
+	var bare := Monde.creative(3)
+	bare.erase("nord")
+	check("une ile nue reste nue", Monde.elargir(bare) == 0 and bare.arbres.is_empty() and bare.fleurs.is_empty())
+	check("une partie neuve les a d'avance", Monde.nouveau(5).arbres.has("a%d" % (int(L.avant3.arbres) + 1)) and int(Monde.nouveau(5).nord) == 1)
+	# sur place
+	Jeu.state = d
+	var W := _world()
+	var bat: Batiments = W.batiments
+	W.walk.build_grid()
+	var from: Vector2 = bat.threshold("maison")
+	for p: Vector2 in plains:
+		check("plaine %s : on y va a pied" % p, _reach(W.walk, from, p, 1.2))
+		var room := 0
+		for i in 9:
+			for j in 7:
+				if bat.check("chez_caramel", p.x + (i - 4) * 4.0, p.y + (j - 3) * 4.0, 0.0) == "":
+					room += 1
+		check("plaine %s : de la place pour batir (%d essais bons sur 63)" % [p, room], room >= 12)
+	W.root.queue_free()
+	await get_tree().process_frame
+	# un aeroport ou un quai deja pose au nord suit la cote, et l'on y entre toujours a pied
+	for o: Array in [["aeroport", -67.4, -17.45, 40.0], ["aeroport", -50.0, -27.0, 30.0], ["aeroport", 57.8, -27.6, 340.0], ["aeroport", 43.85, -28.25, 10.0], ["quai_cargo", -48.15, -25.55, 30.0], ["quai_cargo", 64.15, -22.55, 325.0],
+			["aeroport", 59.6, 38.8, 200.0], ["quai_cargo", -61.55, 32.7, 157.5]]:
+		Vitrine.prepare()
+		for b: String in ["aeroport", "quai_cargo"]:
+			Jeu.monde.batiments.erase(b)
+		Jeu.monde.batiments["essai"] = {"b": o[0], "x": o[1], "z": o[2], "r": o[3], "v": 0, "j": 0}
+		W = _world()
+		bat = W.batiments
+		W.walk.build_grid()
+		var went := bat.refloat()
+		W.walk.build_grid()
+		var now: Dictionary = Jeu.monde.batiments["essai"]
+		var south: bool = o[2] > 0.0
+		var far := Vector2(now.x, now.z).distance_to(Vector2(o[1], o[2]))
+		check("%s en %.0f,%.0f : %s (%.0f m plus loin)" % [o[0], o[1], o[2], "ne bouge pas" if south else "suit la cote", far], went.is_empty() and far < 0.01 if south else went == [o[0]] and far > 0.5 and far < 34.0)
+		check("%s en %.0f,%.0f : a sa place" % [o[0], now.x, now.z], bat.check(o[0], now.x, now.z, now.r, "essai") == "")
+		var door := bat.threshold(o[0])
+		check("%s en %.0f,%.0f : on y entre a pied" % [o[0], now.x, now.z], _reach(W.walk, bat.threshold("maison"), door, 0.4))
+		check("rien a refaire la fois d'apres", bat.refloat().is_empty())
+		W.root.queue_free()
+		await get_tree().process_frame
+
+
 # --- village, quêtes, chantiers -------------------------------------------------------------------
 
 func t_village() -> void:

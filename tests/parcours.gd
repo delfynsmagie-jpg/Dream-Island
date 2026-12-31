@@ -23,6 +23,7 @@ const GROUPS := {
 	"mer": ["direct", "mer", "sifflet"],
 	"abysses": ["direct", "abysses", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
+	"plaines": ["direct", "plaines"],
 	"volcan": ["direct", "volcan", "forge"],
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
@@ -1854,6 +1855,112 @@ func e_vitrine() -> void:
 	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 27 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
+
+
+func e_plaines() -> void:
+	## 0.25 : une partie de la 0.24, avec un banc et un aéroport sur la côte nord, s'ouvre sur l'île agrandie : rien ne manque, l'aéroport a
+	## suivi la côte, on va sur les deux plaines à pied, on y pose, on y bâtit, on les voit sur la carte, et le bateau en fait le tour.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	var L: Dictionary = Db.ile
+	Jeu.state.eclats = Jeu.threshold(26)
+	Jeu.state.songes = 20000
+	Jeu.set_flag("rencontre_neree")
+	Jeu.set_flag("saut_du_bateau")
+	Jeu.state["vehicules"] = {"a": {"bateau": 1, "velo": 1}, "choix": "velo"}
+	var w: Dictionary = Jeu.monde
+	w.erase("nord")
+	for k: String in ["arbres", "buissons", "rochers", "fleurs"]:
+		for id: String in w[k].keys():
+			if int(id.substr(1)) >= int(L.avant3[k]):
+				w[k].erase(id)
+	Monde.poser(w.poses, w, "banc", -47.0, -15.5, 0.0)
+	w.batiments["aeroport"] = {"b": "aeroport", "x": -50.0, "z": -27.0, "r": 30.0, "g": [-46.6, -18.4], "v": 0, "j": 0}
+	var had: Dictionary = w.duplicate(true)
+	Jeu.state = Jeu._migrate(Jeu.state.duplicate(true))
+	Jeu.state.pos = [-7.6, -0.4]
+	await _start_state()
+	await pause(1.5)
+	await shot("plaines_annonce")
+	w = Jeu.monde
+	var gone := []
+	for s: String in ["arbres", "buissons", "rochers", "fleurs", "poses", "ponts", "chemins", "relief", "batiments"]:
+		for id: String in had[s]:
+			if not w[s].has(id) or had[s][id] is int and w[s][id] != had[s][id] or had[s][id] is Dictionary and id != "aeroport" and (w[s][id].x != had[s][id].x or w[s][id].z != had[s][id].z):
+				gone.append(s + " " + id)
+	await check("rien n'a bouge, rien n'a disparu %s" % str(gone.slice(0, 4)), gone.is_empty())
+	await check("Aubin l'ecrit", Jeu.state.courrier.any(func(l: Dictionary) -> bool: return l.titre == "Deux plaines de plus"))
+	var air: Dictionary = w.batiments.aeroport
+	await check("l'aeroport a suivi la cote (%.0f m, en %.1f %.1f)" % [Vector2(air.x, air.z).distance_to(Vector2(-50, -27)), air.x, air.z], Vector2(air.x, air.z).distance_to(Vector2(-50, -27)) > 3.0)
+	await check("il flotte, tout entier", main.batiments._floats("aeroport", Vector2(air.x, air.z), deg_to_rad(air.r)))      # l'avion-école est déjà garé dessus : « check » le verrait
+	var foot := Vector2(air.g[0], air.g[1])
+	await view(foot + (foot - Vector2(air.x, air.z)).normalized() * 3.0, atan2(foot.x - air.x, foot.y - air.z), 15.0, 0.5)
+	await shot("plaines_aeroport")
+	await check("on y entre a pied", _reached(main.batiments.threshold("aeroport")))
+	# à pied, depuis la place du village
+	for p: Array in [["ouest", Vector2(-46.0, -22.0), Vector2(-14.0, -1.0), 0.5], ["est", Vector2(47.0, -23.0), Vector2(20.0, -4.0), -0.5]]:
+		main.player.teleport(main.walk.nearest_free(p[2]), Vector2(0, -1))
+		main.cam.yaw = p[3]
+		main.cam.snap()
+		await pause(0.3)
+		await check("plaine de l'%s : on y va a pied" % p[0], await go_near(p[1], 1.2, 60.0))
+		await check("plaine de l'%s : de l'herbe seche" % p[0], main.data.zone(main.player.pos2().x, main.player.pos2().y) == IslandData.Zone.HERBE)
+		main.cam.dist = 13.0
+		main.cam.pitch = 0.42
+		await pause(0.8)
+		await shot("plaine_" + p[0])
+		for k in 3:
+			await view(main.walk.nearest_free(p[1] + Vector2.from_angle(k * TAU / 3.0 + 0.4) * 7.0), k * TAU / 3.0 + p[3], 16.0, 0.62)
+			await shot("plaine_%s_%d" % [p[0], k + 1])
+	await view(Vector2(-46.5, -21.0), 0.0, 13.0, 0.5)
+	await check("un banc se pose sur la plaine", _place_out("banc", Vector2(-46.0, -23.0)) != "")
+	# un vrai chantier, sur la plaine de l'est
+	await view(Vector2(46.0, -20.0), 0.0, 13.0, 0.5)
+	for m: String in Db.batiments.remise.mat:
+		Jeu.add_stock(m, int(Db.batiments.remise.mat[m]))
+	Ouvrages.pace = 0.002
+	var c := main.batiments.suggest("remise", Vector2(46.0, -26.0), 0.0)
+	await check("la mairie accepte la plaine de l'est", main.batiments.check("remise", c.x, c.y, 0.0) == "" and c.y < -18.0)
+	if await check("le mode construction s'ouvre", main.chantier.open("batiment")):
+		main.chantier.start_building("remise")
+		main.chantier._move_to(c)
+		await pause(0.5)
+		await shot("plaines_pose")
+		await check("l'endroit convient %s" % main.chantier.ghost.get("why", ""), main.chantier.ghost.get("ok", false))
+		main.chantier.confirm()
+		await pause(0.3)
+		main.chantier.close()
+		await wait(playing, 8.0)
+	await check("bati", await wait(func(): return main.batiments.opened("remise") and not main.batiments.nodes.remise.work, 20.0))
+	Ouvrages.pace = 1.0
+	await view(c + Vector2(2.0, 7.0), 0.25, 14.0, 0.45)
+	await shot("plaines_batiment")
+	main._open_panel(CartePanel.new())
+	await pause(0.9)
+	await shot("plaines_carte")
+	await shut()
+	await wait(playing, 6.0)
+	# le tour en bateau, par les passes du nord
+	var S := main.sea
+	main.player.teleport(Vector2(main.places.pier.x, main.places.pier.y) + Vector2(-0.2, 9.2), Vector2(-1, 0.3))
+	await wait(func(): return main.current == S._boat_i, 8.0)
+	await steady()
+	await act()
+	if await check("a bord", await wait(func(): return main.player.floats() and playing(), 10.0)):
+		for q: Vector2 in [Vector2(-14, 60), Vector2(-40, 52), Vector2(-76, 40), Vector2(-84, 10), Vector2(-84, -26), Vector2(-76, -42), Vector2(-46, -50), Vector2(-14, -56), Vector2(14, -54), Vector2(44, -50), Vector2(76, -44), Vector2(85, -26), Vector2(85, 12), Vector2(76, 40), Vector2(36, 54), Vector2(2, 56)]:
+			if not await check("en bateau par %.0f, %.0f" % [q.x, q.y], await sail_to(q, 3.5, 40.0)):
+				break
+			if q.y < -48.0 and absf(q.x) > 40.0:
+				main.cam.yaw = PI
+				main.cam.pitch = 0.5
+				main.cam.dist = 16.0
+				await pause(0.5)
+				await shot("plaines_mer_%s" % ("ouest" if q.x < 0.0 else "est"))
+
+
+func _reached(p: Vector2) -> bool:
+	var way := main.walk.find_path(main.player.pos2(), p)
+	return not way.is_empty() and way[-1].distance_to(p) < 0.6
 
 
 func view(at: Vector2, yaw: float, dist := 13.0, pitch := 0.42) -> void:

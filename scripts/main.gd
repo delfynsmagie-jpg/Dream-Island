@@ -389,6 +389,12 @@ func _clear_island() -> void:
 	walk.clear_shapes()
 
 
+const FOLLOWS := {                    ## l'île a grandi : ce que l'on dit d'un ouvrage en mer qui a dû suivre la côte
+	"aeroport": ["avion", "L'aéroport a suivi la côte : il est toujours au bord de l'eau, un peu plus loin"],
+	"quai_cargo": ["cargo", "Le quai des marchandises a suivi la côte : il est toujours au bord de l'eau, un peu plus loin"],
+}
+
+
 func load_island() -> void:
 	## (Re)construit tout ce que contient l'île affichée : sol, végétation, bâtiments, objets, ramassage.
 	# derrière le voile, et sans ami au bout du fil : le travail se fait par petits morceaux, l'écran reste animé
@@ -422,6 +428,10 @@ func load_island() -> void:
 	await outside.load_store(Jeu.monde.poses)
 	step.call(0.6)
 	outside.reserved = batiments.reserved()
+	if not Jeu.away() and Jeu.own():
+		for b: String in batiments.refloat():
+			outside.reserved = batiments.reserved()
+			news.push("L'île a grandi !", Style.icon(FOLLOWS[b][0]), [[null, FOLLOWS[b][1]]])
 	if not Jeu.away() and not Jeu.monde.has("ports"):
 		harbours_news(Village.harbours(self))
 		outside.reserved = batiments.reserved()
