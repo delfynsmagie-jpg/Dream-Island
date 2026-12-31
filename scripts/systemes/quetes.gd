@@ -342,7 +342,7 @@ static func step_needs(k: String) -> Array:
 		"vingt_clients":
 			return [_count("clients", "medaille", "Clients servis", Guide._stat("clients_servis"), 20)]
 		"trois_sauvages":
-			return [_count("sauvages", "oeil", "Animaux arrivés", Guide._stat("sauvages"), 3)]
+			return [_count("sauvages", "oeil", "Animaux arrivés", maxi(Guide._stat("sauvages"), Reserve.here().size()), 3)]
 		"engin_deux":
 			return Besoins.rows({"prix": int(Db.vehicules.tandem.prix), "niv": int(Db.vehicules.tandem.niv)})
 		"maison_voisin":

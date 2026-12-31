@@ -658,7 +658,7 @@ static func ok(id: String) -> bool:
 		"mangeoire":
 			return _stat("mangeoires") > 0
 		"trois_sauvages":
-			return _stat("sauvages") >= 3
+			return maxi(_stat("sauvages"), Reserve.here().size()) >= 3
 		"aeroport", "quai_cargo", "remise", "cabane", "skatepark", "piscine", "montgolfiere", "ecurie", "restaurant", "reserve":
 			return w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == id)
 		"jeu_vol":

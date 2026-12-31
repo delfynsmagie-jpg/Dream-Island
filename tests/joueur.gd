@@ -2129,7 +2129,8 @@ func _harvest(s: String) -> void:
 			break
 		var i := near(func(x: Interactable) -> bool: return x.kind == kind and (kind != "objet" or String(x.data.id) == m[2]))
 		if i == null:
-			break
+			await pause(2.0)             # les fils de lumière descendent un peu après la tombée de la nuit
+			continue
 		await _walk(Vector2(i.pos.x, i.pos.z), 1.0)
 		await reach(i)
 		if main.current != i:
