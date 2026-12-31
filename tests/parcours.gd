@@ -8051,6 +8051,9 @@ func e_aeroport() -> void:
 	await check("« Rentrer » : l'avion se pose tout seul", await wait(func(): return f.step == "" and playing(), 40.0) and main.player.pos2().distance_to(f.field()[0]) < 12.0)
 	await shot("avion_rentre")
 	# --- l'hélicoptère se pose sur l'île, puis rentre tout seul ; un voisin est à la deuxième place
+	if main.pair.neighbours().is_empty():
+		on_day(AVRIL + 1, 20.0)          # en pleine journée, les marchands sont à leur comptoir : on attend le soir
+		await wait(func(): return not main.pair.neighbours().is_empty(), 25.0)
 	var pals := main.pair.neighbours()
 	await check("des voisins veulent bien monter (%s)" % str(pals), pals.size() > 0)
 	if pals.size() > 0:
