@@ -135,6 +135,8 @@ func room_ready(r: Interieur) -> void:
 func room_left() -> void:
 	if race != null:
 		_clear()
+	if main.rally.step != "":
+		main.rally.leave()
 
 
 # --- ceux qui accueillent ------------------------------------------------------------------------------------------------------
@@ -182,10 +184,12 @@ func _talk() -> void:
 		elif int(m.dernier) > 0:
 			last = "%s place la dernière fois. La prochaine marche est juste au-dessus." % RANGS[int(m.dernier) - 1]
 		hello = [last + (" Et c'est l'heure du Grand Prix : tout compte double !" if double_now() else "")]
-	var pick := await ask(who, hello, ["M'inscrire à la course", "Comment on joue ?", "Mes résultats", "Changer de course"])
+	var pick := await ask(who, hello, ["M'inscrire à la course", "Comment on joue ?", "Mes résultats", "Changer de course"] + (["Courir contre mes amis"] if main.rally.can() else []))
 	match pick:
 		0:
 			start()
+		4:
+			main.rally.open(sort)
 		1:
 			await ask(who, a.regles, ["Compris !"])
 			_talk()
@@ -245,7 +249,8 @@ func rivals() -> Array:
 		return {"nom": Db.habitants[w].nom, "fiche": Db.habitants[w], "force": 0.15 + 0.85 * float(absi(hash(w + skill)) % 100) / 100.0})
 
 
-func start() -> void:
+func start(grid: Array = []) -> void:
+	## « grid » : les coureurs d'une course entre amis (voir Rallye) ; sinon, cinq habitants et nous.
 	if step != "" or track() == null:
 		return
 	step = "depart"
@@ -264,12 +269,15 @@ func start() -> void:
 	race = GrandPrix.new()
 	race.fx = main.fx
 	here.add_child(race)
-	var l := rivals()
-	var mine := Vehicules.color_of(sort) if sort in Vehicules.owned() else 0
-	for k in l.size():
-		l[k]["couleur"] = (mine + 1 + k) % 6            # jamais deux engins de la même couleur
-	l.insert(4, {"nom": Jeu.state.name, "look": Jeu.state.look, "couleur": mine})
+	var l := rivals() if grid.is_empty() else grid
+	if grid.is_empty():
+		var mine := Vehicules.color_of(sort) if sort in Vehicules.owned() else 0
+		for k in l.size():
+			l[k]["couleur"] = (mine + 1 + k) % 6            # jamais deux engins de la même couleur
+		l.insert(4, {"nom": Jeu.state.name, "look": Jeu.state.look, "couleur": mine})
 	race.setup(here, l)
+	if not grid.is_empty():
+		main.rally.bind(race)
 	# les autres progressent avec nos victoires ; il en faut cent pour gagner la voiture ou la moto, alors ils progressent moins
 	race.hard = clampf(int(book(sort).victoires) / 24.0, 0.0, 1.0) * (1.0 if sort == "roller" else 0.45)
 	race.help = Settings.get_v("easy")
@@ -409,6 +417,9 @@ func _on_bump(what: String) -> void:
 
 func _on_crossed(n: int) -> void:
 	step = "arrivee"
+	var party := main.rally.racing()
+	if party:
+		main.rally.home(float(race.me.end))
 	var here := track()
 	here.joy = 1.0
 	ui.pad.frozen = true
@@ -419,6 +430,11 @@ func _on_crossed(n: int) -> void:
 	await main._wait(2.7)
 	if race == null:
 		return
+	if party:
+		await main.rally.settle()
+		if race == null:
+			return
+		n = int(race.me.place)
 	race.close_ranks()
 	await _podium(n)
 
@@ -457,6 +473,12 @@ func _score(n: int) -> Dictionary:
 			Jeu.stat("victoires_" + sort)
 			won = win(sort)
 	Jeu.gain(Jeu.share(0.012 if n == 1 else 0.007, 2))
+	var pals := race.racers.filter(func(r: Dictionary) -> bool: return int(r.qui) > 0 and not r.moi)
+	if not pals.is_empty():
+		Jeu.stat("courses_amis")
+		if pals.all(func(r: Dictionary) -> bool: return int(r.place) > n):
+			Jeu.stat("victoires_amis")
+			l.append(["amis", "Devant %s !" % ("ton ami" if pals.size() == 1 else "tous tes amis")])
 	l.append(["sac_dos", "Tu as maintenant %d points" % int(bank.pts)])
 	if won:
 		l.push_front([sort, "Cent victoires : %s est à toi !" % ("la voiture de course" if sort == "voiture" else "la moto de course")])
@@ -568,13 +590,16 @@ func _hand_over(here: LieuCircuit, c: Vector3) -> void:
 
 func _finish(next: String) -> void:
 	## On range la course et l'on se retrouve devant le comptoir, ou de nouveau sur la ligne.
+	var party := main.rally.step == "course"
+	var boss := party and int(main.rally.room.chef) == main.rally.me()
 	main.voile.aim(Vector2(0.5, 0.5))
 	await main.voile.close(0.4)
 	_clear()
+	main.rally.over()
 	main.save()
 	if place() == null:
 		return
-	if next == "encore":
+	if next == "encore" and not party:
 		await start()
 		return
 	var d := track().desk()
@@ -588,6 +613,8 @@ func _finish(next: String) -> void:
 	Son.music("musique_fete", 1.0)
 	if next == "boutique":
 		open_shop()
+	elif next == "encore":
+		main.rally.again(boss)
 
 
 func _clear() -> void:

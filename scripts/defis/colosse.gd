@@ -6,7 +6,7 @@ extends PartieStade
 
 const EQUIPE := 5
 const VIES := 6                      ## six demi-cœurs
-const PVS := [58, 84, 118]
+const PVS := [90, 130, 185]
 const PAIE := [45, 65, 95]
 const LONG := 260.0
 const ONDE := 7.4                    ## vitesse de l'onde de choc, et jusqu'où elle va

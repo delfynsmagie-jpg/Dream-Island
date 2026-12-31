@@ -578,6 +578,9 @@ func hears(from: int, d: Dictionary) -> void:
 	if d.has("m"):
 		main.defis.hears(from, d)        # cela concerne les maisons de défis
 		return
+	if d.has("c"):
+		main.rally.hears(from, d)        # une course entre amis, sur l'île
+		return
 	if not main.share.friends.has(from) or not Jeu.in_town():
 		return
 	match Protocole.text(d.get("e"), 12):

@@ -5,8 +5,8 @@ extends JeuIle
 
 const EPREUVES := ["course", "grace", "rapporte"]
 const NOMS := {"course": "La course de haies", "grace": "La grâce", "rapporte": "Le lancer de balle"}
-const TOUR := Vector2(8.3, 4.3)      ## l'ovale de la course : demi-axes de la corde
-const COULOIR := 0.62
+const TOUR := Vector2(7.4, 3.4)      ## l'ovale de la course : demi-axes de la corde
+const COULOIR := 0.80
 const HAIES := 8
 const TOURS := 1.5
 const VITE := 3.5
@@ -155,7 +155,7 @@ func _stage() -> void:
 	_eye = Vector3.INF
 	ui.icon = {"course": "saut", "grace": "etoile", "rapporte": "balle"}[step]
 	for g: Dictionary in gang:
-		var b := Bete.make(g.e, g.c, 1.25)
+		var b := Bete.make(g.e, g.c, 1.75)
 		Atifer.dress(b, g.w)
 		pre.add_child(b)
 		g["b"] = b
@@ -168,7 +168,7 @@ func _stage() -> void:
 		g["p"] = Vector2.ZERO
 	for h in pre.hurdles:
 		h.visible = false
-	main.player.teleport(pre.at_field(Vector2(0, 2.4) if step == "course" else (Vector2(-3.6, 0.6) if step == "grace" else Vector2(-8.6, 1.0))), Vector2(0, 1))
+	main.player.teleport(pre.at_field(Vector2(0, 2.4) if step == "course" else (Vector2(-3.4, -0.6) if step == "grace" else Vector2(-8.6, 1.0))), Vector2(0, 1))
 	main.player.avatar.play_loop("idle", 0.0)
 	match step:
 		"course":
@@ -245,7 +245,7 @@ func _stand(k: int, lane: int, down: float) -> void:
 	var p := track(a, lane)
 	var d := (track(a + 0.004, lane) - p).normalized()
 	var yaw := atan2(d.x, d.y)
-	_hurdles.multimesh.set_instance_transform(k * 4 + lane, Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, down * 1.45) * Basis.from_scale(Vector3(0.42, 0.92, 0.9)), _w(p)))
+	_hurdles.multimesh.set_instance_transform(k * 4 + lane, Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, down * 1.45) * Basis.from_scale(Vector3(0.54, 1.05, 1.0)), _w(p)))
 
 
 func _run_at(g: Dictionary, delta: float) -> void:
@@ -259,7 +259,7 @@ func _run_at(g: Dictionary, delta: float) -> void:
 		if float(g.hop) >= 1.0:
 			g.hop = -1.0
 		else:
-			y = sin(float(g.hop) * PI) * 0.62
+			y = sin(float(g.hop) * PI) * 0.80
 	b.position = _w(p, y)
 	b.rotation.y = atan2(d.x, d.y)
 	b.rotation.x = -0.35 * cos(float(g.hop) * PI) if float(g.hop) >= 0.0 else (0.22 if float(g.trip) > 0.0 else 0.0)
@@ -629,15 +629,15 @@ func _camera(delta: float) -> Array:
 	match step:
 		"course":
 			var p := track(gang[0].s, 0) if not gang.is_empty() else Vector2.ZERO
-			look = o + _w(Vector2(p.x * 0.86, p.y * 0.62), 0.3)
-			eye = look + Vector3(0, 6.4, 7.6)
+			look = o + _w(Vector2(p.x * 0.92, p.y * 0.80), 0.35)
+			eye = look + Vector3(0, 4.5, 5.6)
 		"grace":
-			look = o + LieuStade.C + Vector3(-5.6, 0.45, -1.7)
-			eye = look + Vector3(0.6, 2.7, 5.4)
+			look = o + LieuStade.C + Vector3(-5.9, 0.42, -1.7)
+			eye = look + Vector3(0.5, 1.7, 3.9)
 		_:
 			var x: float = clampf((gang[0].p as Vector2).x * 0.5 + (_ball.position.x - LieuStade.C.x) * 0.5 if is_instance_valid(_ball) else -6.0, -6.2, 5.0)
 			look = o + _w(Vector2(x + 1.6, 0.6), 0.4)
-			eye = look + Vector3(-0.6, 4.6, 7.4)
+			eye = look + Vector3(-0.5, 3.6, 6.0)
 	if _eye == Vector3.INF:
 		_eye = eye
 	_eye = _eye.lerp(eye, 1.0 - exp(-delta * 4.0))

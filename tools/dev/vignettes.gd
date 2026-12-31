@@ -60,6 +60,8 @@ func _ready() -> void:
 		await _beasts(only)
 	if "galerie" in what:
 		await _gallery(only)
+	if "fosse" in what:
+		await _trench(only)
 	print("VIGNETTES ", n)
 	get_tree().quit()
 
@@ -749,3 +751,40 @@ func _atifer(only := "") -> void:
 		b._t = 1.0
 		b._move(0.0)
 		await _shoot("res://assets/icons/objets/atifer_%s.png" % id, float(b.infos.h) * 1.16, Vector3(0, float(b.infos.h) * 0.50, 0), Vector3(0, 0.55, 1))
+
+
+func _trench(only := "") -> void:
+	## Les bêtes de la grande fosse, pour le carnet des abysses.
+	for e: String in LieuFosse.CORPS:
+		if only != "" and not e.contains(only):
+			continue
+		_clear()
+		var c: Array = LieuFosse.CORPS[e]
+		var mesh := Modeles.mesh(c[0], c[1])
+		var m := Modeles.objet({"lueur_jour": 0.55})
+		var spots := [Vector3.ZERO]
+		if e == "lanternes_nuee":
+			spots = [Vector3(0, 0, 0), Vector3(0.42, 0.26, -0.2), Vector3(-0.40, 0.22, 0.1), Vector3(0.30, -0.28, 0.1), Vector3(-0.34, -0.24, -0.2)]
+			m.set_shader_parameter("teinte_a", Color("#9af0ff"))
+		var bb := AABB()
+		for k in spots.size():
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.material_override = m
+			mi.position = spots[k]
+			root.add_child(mi)
+			bb = mi.transform * mesh.get_aabb() if k == 0 else bb.merge(mi.transform * mesh.get_aabb())
+		var dir: Vector3 = {"raie_lune": Vector3(0.6, 0.9, 0.6), "tortue_luth": Vector3(0.6, 0.6, 0.8), "meduse_reine": Vector3(1, 0.10, 0.15), "pieuvre_dumbo": Vector3(1, 0.15, 0.45), "crabe_geant": Vector3(1, 0.35, 0.35), "sourire": Vector3(1, 0.0, 0.05),
+			"baudroie": Vector3(0.55, 0.1, 0.9), "nautile": Vector3(0.45, 0.1, 1.0), "requin_baleine": Vector3(0.7, 0.55, 0.7), "calmar_geant": Vector3(0.5, 0.35, 0.8), "cachalot": Vector3(0.75, 0.05, 0.75)}.get(e, Vector3(0.35, 0.15, 1.0))
+		var f := -dir.normalized()
+		var r := f.cross(Vector3.UP).normalized()
+		var u := r.cross(f)
+		var lo := Vector2(INF, INF)
+		var hi := -lo
+		for k in 8:
+			var q := Vector2(bb.get_endpoint(k).dot(r), bb.get_endpoint(k).dot(u))
+			lo = lo.min(q)
+			hi = hi.max(q)
+		var mid := (lo + hi) * 0.5
+		cam.far = 60.0
+		await _shoot("res://assets/icons/objets/fosse_%s.png" % e, maxf(hi.x - lo.x, hi.y - lo.y) * 1.02, r * mid.x + u * mid.y + f * (bb.get_center().dot(f) - 10.0), dir)

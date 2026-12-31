@@ -88,7 +88,7 @@ func _add(k: int, d: Dictionary) -> void:
 	ride.ride(kind, int(d.get("couleur", k)))
 	var g: Array = rules.grille
 	var r := {"nom": d.nom, "k": k, "node": node, "rig": rig, "ride": ride, "s": -float(g[0]) - float(g[1]) * k, "u": [-float(g[2]), 0.0, float(g[2])][k % 3] * (1.0 if k < 3 else 0.8) + (0.0 if k < 3 else 0.35), "v": 0.0, "vu": 0.0, "energy": 0.0, "boost": 0.0,
-		"pad": 0.0, "trip": 0.0, "air": -1.0, "air_t": 0.6, "y0": 0.0, "h": 0.65, "lift": 0.0, "lap": 0, "end": -1.0, "place": 0, "moi": d.has("look"), "skill": float(d.get("force", 0.5)), "want": 0.0, "think": 0.0, "side": _rng.randf_range(-1.2, 1.2) * track.large / 3.6, "was": 0.0,
+		"pad": 0.0, "trip": 0.0, "air": -1.0, "air_t": 0.6, "y0": 0.0, "h": 0.65, "lift": 0.0, "lap": 0, "end": -1.0, "place": 0, "moi": d.get("moi", d.has("look")), "qui": int(d.get("qui", 0)), "loin": d.get("loin", false), "net": {}, "skill": float(d.get("force", 0.5)), "want": 0.0, "think": 0.0, "side": _rng.randf_range(-1.2, 1.2) * track.large / 3.6, "was": 0.0,
 		"hold": false, "slide": 0.0, "charge": 0.0, "yaw": 0.0, "head": 0.0, "tilt": 0.0, "trick": -1.0, "figure": "", "sens": 1.0}
 	racers.append(r)
 	if r.moi:
@@ -208,7 +208,9 @@ func _step(h: float) -> void:
 	if running:
 		time += h
 	for r in racers:
-		if running:
+		if running and r.loin:
+			_drive_far(r, h)
+		elif running:
 			_drive(r, h)
 	if running:
 		_bump(h)
@@ -243,7 +245,7 @@ func _drive(r: Dictionary, h: float) -> void:
 	var top: float = rules.v if r.moi else float(rules.eux) * lerpf(0.955, 1.045, r.skill) * lerpf(1.0, 1.055, hard)
 	if not r.moi:
 		# les autres nous attendent un peu, ou s'accrochent : la course reste serrée
-		var gap: float = me.s - r.s
+		var gap: float = _pack() - r.s
 		top *= 1.0 + clampf(gap / 60.0, -0.045, 0.060)
 	if r.boost > 0.0:
 		top *= rules.turbo
@@ -281,6 +283,58 @@ func _drive(r: Dictionary, h: float) -> void:
 			_finish(r)
 		elif r.moi:
 			lap_done.emit(lap + 1)
+
+
+func _pack() -> float:
+	## Où en sont les joueurs : à plusieurs, les habitants se règlent sur leur peloton.
+	var l := racers.filter(func(o: Dictionary) -> bool: return int(o.qui) > 0 and not o.get("parti", false))
+	return float(me.s) if l.size() < 2 else l.reduce(func(a: float, o: Dictionary) -> float: return a + float(o.s), 0.0) / l.size()
+
+
+func far(r: Dictionary, l: Array) -> void:
+	## Ce qu'un autre téléphone dit de ce coureur : distance, écart, vitesse, et ce qu'il fait.
+	if l.size() != 4:
+		return
+	r.net = {"s": Protocole.real(l[0], -40.0, _long * (TOURS + 2)), "u": Protocole.real(l[1], -track.large, track.large), "v": Protocole.real(l[2], 0.0, 60.0)}
+	var f := Protocole.num(l[3], 0, 127)
+	r.boost = maxf(r.boost, 0.3) if f & 1 else 0.0
+	r.pad = maxf(r.pad, 0.3) if f & 2 else 0.0
+	r.trip = maxf(r.trip, 0.3) if f & 4 else 0.0
+	r.slide = -1.0 if f & 8 else (1.0 if f & 16 else 0.0)
+	if f & 32 and r.air < 0.0 and not rules.saut.is_empty() and not _on_ramp(r):
+		_hop(r, rules.saut[0], rules.saut[1])
+	if f & 64 and r.air >= 0.0 and r.trick < 0.0 and can_trick(r):
+		_show_off(r, 1.0)
+
+
+func _on_ramp(r: Dictionary) -> bool:
+	return track.list("rampes").any(func(p: Array) -> bool: return absf(track.ahead(r.s, float(p[0]))) < float(rules.rampe[0]) * 2.2)
+
+
+func _drive_far(r: Dictionary, h: float) -> void:
+	## Un coureur conduit ailleurs : on prolonge ce que l'on sait de lui, et l'on rattrape l'écart en douceur.
+	for q: String in ["boost", "pad", "trip"]:
+		r[q] = maxf(0.0, r[q] - h)
+	if r.net.is_empty():
+		return
+	var n: Dictionary = r.net
+	n.s = float(n.s) + float(n.v) * h
+	r.v = lerpf(r.v, float(n.v), 1.0 - exp(-h * 8.0))
+	r.s += r.v * h
+	r.s = float(n.s) if absf(float(n.s) - r.s) > 14.0 else lerpf(r.s, float(n.s), 1.0 - exp(-h * 5.0))
+	var u: float = r.u
+	r.u = lerpf(r.u, float(n.u), 1.0 - exp(-h * 9.0))
+	r.vu = lerpf(r.vu, (r.u - u) / maxf(h, 0.001), 0.2)
+	_ground(r, h)
+	r.lap = maxi(r.lap, int(floorf(r.s / _long)))
+	if r.end < 0.0 and int(r.qui) == 0 and r.s >= TOURS * _long:
+		_finish(r)
+
+
+func stop_me() -> void:
+	## La course est finie pour tout le monde : même si je n'ai pas passé la ligne, je m'arrête là.
+	if me.end < 0.0:
+		_finish(me)
 
 
 func _slide(r: Dictionary, turn: float, h: float) -> float:
@@ -447,6 +501,8 @@ func _bump(h: float) -> void:
 			a.u -= way * push * (0.35 if a.moi else 1.0)
 			b.u += way * push * (0.35 if b.moi else 1.0)
 			var behind := a if ds > 0.0 else b
+			if behind.loin:
+				continue
 			if absf(du) < W * 0.52 and absf(ds) > L * 0.33:
 				behind.v = minf(behind.v, (b if ds > 0.0 else a).v + 0.25)
 

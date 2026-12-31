@@ -71,6 +71,7 @@ var stable: Ecurie                   ## l'écurie, ses poneys et ses petits
 var wild: Reserve                    ## la réserve d'animaux sauvages
 var contest: Champions               ## le concours des compagnons
 var dive: SousMarin                  ## la visite des abysses en sous-marin
+var rally: Rallye                    ## les courses du circuit contre ses amis
 var pool: Piscine                    ## la piscine et son toboggan
 var skate: Skatepark                 ## le skatepark à bâtir sur son île
 var duos: Duos                       ## les gestes à deux
@@ -346,6 +347,7 @@ func _build_systems() -> void:
 	wild = Reserve.new()
 	contest = Champions.new()
 	dive = SousMarin.new()
+	rally = Rallye.new()
 	balloon = Ballon.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
@@ -360,7 +362,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, treehouse, gears, eatery]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, treehouse, gears, eatery]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
