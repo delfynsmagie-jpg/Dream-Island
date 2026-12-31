@@ -43,6 +43,7 @@ func _place() -> void:
 	prizes(Vector3(5.7, 0, 4.0), deg_to_rad(-44), {"teinte_a": Color("#4f8fe0"), "teinte_b": Color("#fff6e0"), "teinte_c": Color("#ffd166")})
 	way_out(Vector3(0, 0, 6.1))
 	_gong = show_mesh("defis", "gong", C + Vector3(0, 0, -6.86), 0.0)
+	walk.add_box(P.x, P.y - 6.86, 0.82, 0.20)
 	_crowd()
 	for k in 4:
 		lights.put("spot%d" % k, ORIGIN + C + Vector3([-4.0, 4.0, -2.4, 2.4][k], 3.9, [-3.0, -3.0, 2.0, 2.0][k]), Color("#ffe6b8"), 1.0, 7.5)

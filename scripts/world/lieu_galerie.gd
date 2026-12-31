@@ -117,6 +117,8 @@ func _plate(k: String) -> void:
 	p.scale = Vector3.ONE * 1.22
 	if c[0].y == 0.0:
 		walk.add_circle(ORIGIN.x + c[0].x, ORIGIN.z + c[0].z, 0.17)
+	else:                                # celle des pièces dépasse derrière le coffre, à hauteur d'épaules
+		walk.add_box(ORIGIN.x + c[0].x, ORIGIN.z + c[0].z, 0.70, 0.18, c[1])
 	var l := Label3D.new()
 	l.text = "Objets\nspéciaux" if k == "speciaux" else r[1]
 	l.font = Style.F_FORT
