@@ -23,3 +23,6 @@ __pycache__/
 # petit serveur : bibliothèques installées sur place
 /serveur/node_modules/
 /serveur/.wrangler/
+
+# journaux des essais à plusieurs
+/captures-duos/
