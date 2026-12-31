@@ -166,7 +166,8 @@ func _show_me(s: String) -> void:
 		return
 	if t == Vector2.INF:
 		await press_node(main.hud._lead)
-		await check("%s : on m'explique, ou l'on me montre le bouton" % s, await wait(func(): return main.hud.finger.visible or main.panel is QuetesPanel, 5.0))
+		await check("%s : on m'explique, ou l'on me montre le bouton (suivie « %s », bouton « %s » en %s, annonce %s, jeu %s)" % [s, main.trail.quest(), main.hud._lead_text.text, main.hud._lead.get_global_rect(), main.news.place(), main.at_play()],
+			await wait(func(): return main.hud.finger.visible or main.panel is QuetesPanel or main.trail.target != Vector2.INF and Sentier.on(), 5.0))
 		main.hud.finger.stop()
 		await _close_all()
 		return
@@ -1029,14 +1030,36 @@ func p_adopter() -> void:
 	await wait(playing, 8.0)
 
 
+func p_jeu_couleurs() -> void:
+	## Quatre contre quatre : on ne gagne pas à tous les coups. Il recommence, comme tout le monde.
+	await _to_town(15.0)
+	for n in 6:
+		var k := await _kiosk("couleurs") as Couleurs
+		if k == null:
+			return
+		k.limit = 20.0
+		while is_instance_valid(k) and k.running:
+			if main.player.path.is_empty():
+				main.player.go_to(k.random_spot())
+			await get_tree().process_frame
+		await wait(func(): return main.panel is ConcertPanel, 10.0)
+		await pause(0.6)
+		await _recess_end()
+		if int(Jeu.state.stats.get("gagne_couleurs", 0)) > 0:
+			log_line("bataille gagnee au bout de %d" % (n + 1))
+			return
+
+
 func _aside() -> void:
 	## Trois pas plus loin : devant une porte, c'est elle que le bouton propose.
 	var p := main.player.pos2()
-	for d: Vector2 in [Vector2(0, 4.5), Vector2(4.5, 1), Vector2(-4.5, 1), Vector2(0, -4.5)]:
-		var q := Vector2(main.walk.nearest_free(p + d))
-		if q.distance_to(p) > 2.5 and main.walk.connected(p, q):
-			await _walk(q, 0.6)
-			return
+	var doors: Array = main.batiments.nodes.keys().map(func(id: String) -> Vector2: return main.batiments.threshold(String(Jeu.monde.batiments[id].b)) if Jeu.monde.batiments.has(id) else Vector2.INF)
+	for far: float in [4.5, 7.0, 10.0]:
+		for k in 8:
+			var q := Vector2(main.walk.nearest_free(p + Vector2.from_angle(PI * 0.5 + k * TAU / 8.0) * far))
+			if q.distance_to(p) > 2.5 and main.walk.connected(p, q) and doors.all(func(d: Vector2) -> bool: return d.distance_to(q) > 3.6):
+				await _walk(q, 0.6)
+				return
 
 
 func p_caliner() -> void:

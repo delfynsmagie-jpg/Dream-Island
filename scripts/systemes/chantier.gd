@@ -137,12 +137,12 @@ func open(tab := "") -> bool:
 		ui.show_tab(tab)
 	_begin()
 	var back := free_stuck()
-	if back.is_empty():
+	if back.is_empty() and _aside.is_empty():
 		_cur = {}
 	else:
 		_settle(Rect2(-50, -50, 100, 100))
 		_commit()
-		ui.say(back_words(back), 5.0)
+		ui.say(_back_now(back), 5.0)
 	return true
 
 
@@ -698,7 +698,10 @@ func _place() -> void:
 	# place libre : le cadre reste au sol ; place prise : il passe devant tout, en rouge
 	_plate_mat.no_depth_test = not ghost.ok or main.inside
 	_plate_mat.albedo_color = (Color(0.36, 0.86, 0.60, 0.85) if _away.is_empty() else Color(1.0, 0.80, 0.34, 0.85)) if ghost.ok else Color(1.0, 0.36, 0.32, 0.72)
-	ghost["note"] = back_words(_away.map(func(q: Array) -> String: return _store(q[0])[q[1]].i if q[0] == "poses" else item_of(_kind_of_list(q[0]), _store(q[0])[q[1]])), true)
+	var away := _away.filter(func(q: Array) -> bool: return not _needed(q))
+	ghost["note"] = back_words(away.map(func(q: Array) -> String: return _store(q[0])[q[1]].i if q[0] == "poses" else item_of(_kind_of_list(q[0]), _store(q[0])[q[1]])), true)
+	if away.size() < _away.size() and ghost.note == "":
+		ghost["note"] = "L'établi fera un petit pas de côté"
 	if ghost.genre == "batiment":
 		hf += Vector2(0.32, 0.32)
 	_plate.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(hf.x * 2.0, 1, hf.y * 2.0)), Vector3(ghost.x, y + 0.03, ghost.z) + o)
@@ -713,6 +716,7 @@ func _place() -> void:
 const TAILLES := {"arbres": 0.42, "buissons": 0.50, "rochers": 0.52, "fleurs": 0.12}
 
 var _away: Array = []                ## ce qui gêne là où l'on veut poser : [[liste, identifiant], …]
+var _aside: Array = []               ## ce qui vient de faire un pas de côté, au lieu d'aller dans la réserve
 
 
 func why() -> String:
@@ -804,11 +808,27 @@ func _loose_things() -> Array:
 	var out := []
 	var P := poses()
 	for id: String in P.store:
-		if Db.items.has(P.store[id].i) and not stays(id, P.store[id]):
+		if Db.items.has(P.store[id].i) and not stays(id, P.store[id]) and not _needed(["poses", id]):
 			out.append(["poses", id])
 	for list: String in TAILLES:
 		for id: String in Jeu.monde[list]:
 			out.append([list, id])
+	return out
+
+
+func _needed(q: Array) -> bool:
+	## Le seul établi de l'île : sans lui, plus rien ne se fabrique. Il se décale, il ne va jamais tout seul dans la réserve.
+	if q[0] != "poses" or main.inside or not fence.is_empty() or main.outside.store.get(q[1], {}).get("i", "") != "etabli":
+		return false
+	return main.outside.store.values().filter(func(o: Dictionary) -> bool: return o.i == "etabli").size() == 1
+
+
+func _back_now(back: Array) -> String:
+	## Ce qui est revenu dans la réserve, et ce qui s'est seulement décalé.
+	var out := back_words(back)
+	if not _aside.is_empty():
+		out += ("" if out == "" else ". ") + "%s : un petit pas de côté, ça gênait" % Db.items[_aside[0]].nom
+	_aside = []
 	return out
 
 
@@ -995,7 +1015,9 @@ func confirm() -> bool:
 	var area := _grow(Rect2(), Vector2(ghost.x, ghost.z))
 	if fresh:
 		id = Monde.numero(Jeu.monde) if ghost.genre != "batiment" else String(ghost.item)
-	var back := put_away(_away)          # ce qui gênait nous revient
+	var steps := _away.filter(_needed)   # l'établi se décalera, une fois la place prise
+	var back := put_away(_away.filter(func(q: Array) -> bool: return q not in steps))      # le reste nous revient
+	_aside = []
 	_note(list, id)
 	var rec := {}
 	_was = {}
@@ -1080,6 +1102,12 @@ func confirm() -> bool:
 	if post != "":
 		poses().put(post)
 		area = _grow(area, Vector2(src_poses()[post].x, src_poses()[post].z))
+	for q: Array in steps:
+		if _step_aside(q[1]):
+			_aside.append(main.outside.store[q[1]].i)
+			area = _grow(area, Vector2(main.outside.store[q[1]].x, main.outside.store[q[1]].z))
+		else:
+			back.append_array(put_away([q]))
 	_settle(area)
 	# dans la maison, rien ne doit condamner une porte. Dehors, chacun pose ses affaires où il veut.
 	var shut := blocked_place() if main.inside else ""
@@ -1106,8 +1134,8 @@ func confirm() -> bool:
 		picked += _alley(Voirie.door_of({"b": ghost.item, "x": _was.x, "z": _was.z, "r": _was.r}) if not fresh else Vector2.INF)
 	_commit()
 	_away = []
-	if not back.is_empty() and ui:
-		ui.say(back_words(back), 4.0)
+	if not (back.is_empty() and _aside.is_empty()) and ui:
+		ui.say(_back_now(back), 4.0)
 	elif picked > 0 and ui:
 		ui.say("%d fleur%s dans ta réserve" % [picked, "s rangées" if picked > 1 else " rangée"], 3.0)
 	Son.play("poser" if ghost.genre != "batiment" else "marteau", -2.0, randf_range(0.95, 1.05))
@@ -1460,14 +1488,16 @@ func free_stuck() -> Array:
 func _set_free(l: Array) -> Array:
 	## La boîte aux lettres, le panneau et la maison des bêtes ne vont pas dans la réserve : ils font un pas de côté.
 	var out := []
-	var gone := []
+	_aside = []
 	for q: Array in l:
-		if q[0] == "poses" and stays(q[1], main.outside.store[q[1]]):
+		if q[0] == "poses" and (stays(q[1], main.outside.store[q[1]]) or _needed(q)):
 			if _step_aside(q[1]):
-				gone.append(main.outside.store[q[1]].i)
+				_aside.append(main.outside.store[q[1]].i)
+			elif not stays(q[1], main.outside.store[q[1]]):
+				out.append(q)
 		else:
 			out.append(q)
-	return put_away(out) + gone
+	return put_away(out)
 
 
 func _step_aside(id: String) -> bool:
@@ -2057,8 +2087,8 @@ func _land(wide: float) -> void:
 	_commit()
 	if shaped:
 		Jeu.stat("modelages")
-	if not away.is_empty() and ui:
-		ui.say(back_words(away), 4.0)
+	if not (away.is_empty() and _aside.is_empty()) and ui:
+		ui.say(_back_now(away), 4.0)
 	elif land and _held > 40 and tool in SHAPES and ui:
 		ui.say("Le sol des maisons et des rues ne bouge pas", 3.0)
 	# l'île est à lui : on prévient, on ne défait rien

@@ -62,6 +62,7 @@ var _painting := false
 var _finger := Vector2.ZERO
 var _message := ""
 var _message_t := 0.0
+var _soft := false                   ## ce message n'est qu'une description
 var _gone := false
 var _look := []                      ## papier et sol en cours d'essai
 static var _swatches := {}
@@ -383,12 +384,14 @@ static func _swatch(k: int) -> Texture2D:
 
 func _hint_item(id: String) -> void:
 	say("%s : %s" % [Db.item_name(id), Db.items[id].desc], 3.4)
+	_soft = true
 
 
 func say(text: String, seconds := 2.6) -> void:
 	_asked = ""
 	_message = text
 	_message_t = seconds
+	_soft = false
 	_refresh()
 
 
@@ -634,8 +637,8 @@ func _refresh() -> void:
 		_needs.add_child(Besoins.chips(rows, true, 23))
 	if _asked != "":
 		t = "%s : %s" % [bill.nom, Besoins.sentence(rows).left(1).to_lower() + Besoins.sentence(rows).substr(1)]
-	elif _message_t > 0.0:
-		t = _message
+	elif _message_t > 0.0 and not (_soft and on and (g.why != "" or g.get("note", "") != "")):
+		t = _message                     # la description d'un objet s'efface devant un avertissement
 	elif on and g.why != "":
 		t = g.why
 	elif on and g.get("note", "") != "":

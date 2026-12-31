@@ -131,6 +131,11 @@ func explain() -> void:
 	var id := quest()
 	var step := id.get_slice(":", 1)
 	Son.play("tic", -8.0, 1.2)
+	if Guide.PAS.has(step) and Guide.PAS[step][3] == "etabli" and Quetes.bench(main) == Vector2.INF and Jeu.stored("etabli") > 0 and Jeu.own():
+		# l'établi a été rangé : on dit où il est, et comment le ressortir
+		main.news.push("Ton établi est dans ta réserve", Db.icon("etabli"), [[Style.icon("construire"), "Touche « Construire », puis pose-le où tu veux, dehors"]], Style.LAVANDE, 8.0)
+		main.hud.point_at("construire")
+		return
 	if BOUTONS.get(step, "") != "" and main.hud.point_at(BOUTONS[step]):
 		var q := Quetes.info(id)
 		main.news.push(q.nom, q.tex, [[null, Guide.PAS[step][1] if Guide.PAS.has(step) else q.desc]], Style.LAVANDE, 8.0)

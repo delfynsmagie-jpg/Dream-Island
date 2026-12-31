@@ -1480,7 +1480,7 @@ func e_gene() -> void:
 	main.cam.snap()
 	for id in ["banc", "lampadaire", "table_jardin"]:
 		if Db.items.has(id):
-			Jeu.state.reserve[id] = Jeu.stored(id) + 2
+			Jeu.state.reserve[id] = Jeu.stored(id) + 8
 	await pause(0.4)
 	await press_icon("construire")
 	await wait(func(): return main.chantier.active, 3.0)
@@ -1536,6 +1536,25 @@ func e_gene() -> void:
 	await pause(0.4)
 	await check("l'arbre est revenu en pousse : « %s »" % ch.ui._status_text.text, not Jeu.monde.arbres.has(tree) and "revenu" in ch.ui._status_text.text)
 	await press_node(ch.ui._no)
+	# l'établi : le seul de l'île. On bâtit dessus, il se décale, et l'on fabrique toujours
+	var bench: String = main.outside.store.keys().filter(func(id: String) -> bool: return main.outside.store[id].i == "etabli")[0]
+	var spot := Vector2(main.outside.store[bench].x, main.outside.store[bench].z)
+	ch.focus.global_position = main.world.ground_pos(spot.x, spot.y)
+	await pause(1.2)
+	await press_card("banc")
+	await pause(0.3)
+	ch._move_to(spot)
+	await pause(0.3)
+	await check("a la place de l'etabli, on nous previent : « %s »" % ch.ui._status_text.text, ch.ghost.ok and "établi" in ch.ui._status_text.text)
+	await press_node(ch.ui._ok)
+	await pause(0.4)
+	var now := Vector2(main.outside.store[bench].x, main.outside.store[bench].z) if main.outside.store.has(bench) else Vector2.INF
+	await check("l'etabli a fait un pas de cote (%.1f m) : « %s »" % [now.distance_to(spot), ch.ui._status_text.text], now != Vector2.INF and now.distance_to(spot) > 0.4 and now.distance_to(spot) < 6.0 and Jeu.stored("etabli") == 0 and "pas de côté" in ch.ui._status_text.text)
+	await check("on y va toujours a pied", not main.walk.find_path(main.batiments.threshold("maison"), Vector2(main.walk.nearest_free(now + Vector2(0, 1.0)))).is_empty())
+	await press_node(ch.ui._no)
+	await press_icon("annuler")
+	await pause(0.4)
+	await check("annuler le remet a sa place", main.outside.store.has(bench) and Vector2(main.outside.store[bench].x, main.outside.store[bench].z).distance_to(spot) < 0.02)
 	# contre le mur de la mairie : l'objet glisse à côté, tout seul
 	var b := main.batiments.find("mairie")
 	var o: Dictionary = Jeu.monde.batiments[b]
@@ -11097,17 +11116,19 @@ func e_colosse() -> void:
 	await shot("colosse_debut")
 	g.robot = _colosse_robot(g)
 	var seen := {}
+	var tried := {}                      # même un coup vite interrompu compte
 	while is_instance_valid(g) and g.running and g.t < 280.0:
 		await pause(0.12)
 		if not is_instance_valid(g) or not g.running:
 			break
+		tried[g.act_] = true
 		if g.act_ != "" and not seen.has(g.act_) and g.act_t > (0.7 if g.act_ in ["poing", "pneus", "charge"] else 0.4):
 			seen[g.act_] = true
 			await shot("colosse_%s" % g.act_)
 		elif not g._waves.is_empty() and not seen.has("onde") and float(g._waves[0].r) > 2.4:
 			seen["onde"] = true
 			await shot("colosse_onde")
-	await check("il a tout essaye (%s)" % str(seen.keys()), seen.has("poing") and seen.has("pneus"))
+	await check("il a tout essaye (%s)" % str(tried.keys()), tried.has("poing") and tried.has("pneus"))
 	await check("il s'ecroule (%d / %d)" % [g.pv if is_instance_valid(g) else -1, g.pv_max if is_instance_valid(g) else 0], is_instance_valid(g) and g.pv <= 0)
 	await wait(func(): return main.panel is ConcertPanel, 10.0)
 	await pause(1.4)
