@@ -403,7 +403,7 @@ func _items(t: String, slot: String, optional: bool) -> void:
 				look_edited.emit(look, slot))
 			g.add_child(c)
 	if not creation and elsewhere > 0:
-		_list.add_child(Style.label("Et %d vêtement%s de %s, gardé%s pour quand tu changeras." % [elsewhere, "s" if elsewhere > 1 else "", "femme" if corps() == "h" else "homme", "s" if elsewhere > 1 else ""], 19, Style.NUIT_DOUX))
+		_list.add_child(Style.label(("Et %d vêtement%s de femme, gardé%s pour quand tu changeras." if corps() == "h" else "Et %d vêtement%s d'homme, gardé%s pour quand tu changeras.") % [elsewhere, "s" if elsewhere > 1 else "", "s" if elsewhere > 1 else ""], 19, Style.NUIT_DOUX))
 	var locked := Db.wardrobe_slot(slot).filter(func(x): return not Jeu.owns(x) and not x.has("galerie") and _fits(x))
 	var sold := locked.filter(func(x): return x.has("prix")).size()
 	var hints := locked.filter(func(x): return not x.has("prix")).map(func(x): return "%s (%s)" % [x.name, x.verrou])

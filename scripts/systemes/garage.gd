@@ -49,7 +49,7 @@ static func how(id: String) -> String:
 	## Comment avoir celui qui manque.
 	match id:
 		"voiture", "moto":
-			return "%d victoires sur %d au Circuit Étincelle, et %s est à toi" % [mini(int(Rollers.book(id).victoires), Rollers.CENT), Rollers.CENT, "elle"]
+			return "%d victoires sur %d au Circuit Étincelle, et elle est à toi" % [mini(int(Rollers.book(id).victoires), Rollers.CENT), Rollers.CENT]
 		"nuage":
 			return "Un cadeau du Grand Soleil, tout en haut du Monde des Nuages"
 	var v: Dictionary = Db.vehicules[id]
@@ -184,7 +184,7 @@ func act(i: Interactable) -> bool:
 	var id: String = i.data.id
 	if visiting():
 		Son.play("ui_ouvrir", -8.0)
-		main.hud.toast("%s de %s. On regarde avec les yeux" % [Db.vehicules[id].nom, main.share.host_name] if main.share.host_name != "" else "On regarde avec les yeux", Style.icon(Vehicules.ICONS[id]))
+		main.hud.toast("C'est à %s. On regarde avec les yeux" % main.share.host_name if main.share.host_name != "" else "On regarde avec les yeux", Style.icon(Vehicules.ICONS[id]))
 	elif not i.data["la"]:
 		Son.play("refus", -9.0)
 		main.hud.toast(how(id), Style.icon(Vehicules.ICONS[id]))

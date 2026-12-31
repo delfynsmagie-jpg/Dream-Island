@@ -127,7 +127,7 @@ func room_ready(r: Interieur) -> void:
 		m.vu = true
 		var who := track().team()
 		main.news.push(NOMS[sort], Style.icon(sort), [[Style.icon("parler"), "Parle à %s, au comptoir, pour t'inscrire" % Db.hotes[who[0]].nom], [Style.icon("boutique"), "%s échange tes points contre des tenues" % Db.hotes[who[1]].nom],
-			[Style.icon("coupe"), "De 14 h à 18 h, le Grand Prix double les points"] if sort == "roller" else [Style.icon("coupe"), "Cent victoires, et %s de course est à toi" % ("la voiture" if sort == "voiture" else "la moto")]])
+			[Style.icon("coupe"), "De 14 h à 18 h, le Grand Prix double les points"] if sort == "roller" else [Style.icon("coupe"), "Cent victoires, et la voiture de course est à toi" if sort == "voiture" else "Cent victoires, et la moto de course est à toi"]])
 	else:
 		main.hud.toast("Grand Prix ! Les points comptent double" if double_now() else NOMS[sort], Style.icon(sort))
 
@@ -201,7 +201,7 @@ static func results(sort: String) -> String:
 	var t := "%d course%s, %d victoire%s, %d point%s en poche.%s" % [int(m.courses), "s" if int(m.courses) > 1 else "", int(m.victoires), "s" if int(m.victoires) > 1 else "", int(mine().pts), "s" if int(mine().pts) > 1 else "", " Ton meilleur temps : %s." % RollerUI.clock(float(m.record)) if float(m.record) > 0.0 else " Pas encore de temps, mais ça viendra."]
 	if sort != "roller" and not Vehicules.store().a.has(sort):
 		var left := CENT - int(m.victoires)
-		t += " Encore %d victoire%s, et %s de course est à toi." % [left, "s" if left > 1 else "", "la voiture" if sort == "voiture" else "la moto"]
+		t += (" Encore %d victoire%s, et la voiture de course est à toi." if sort == "voiture" else " Encore %d victoire%s, et la moto de course est à toi.") % [left, "s" if left > 1 else ""]
 	return t
 
 

@@ -5,6 +5,7 @@ extends Panneau
 signal quit_to_title
 signal erase_all
 signal restored                      ## une copie vient de remplacer la partie
+signal body_chosen(corps: String)    ## homme ou femme, quand on veut
 
 const TABS := ["Graphismes", "Son", "Commandes", "Confort", "Famille", "Partie", "Infos", "Langue"]
 const ORDRE := [7, 0, 1, 2, 3, 4, 5, 6]      ## du haut vers le bas : la langue d'abord, pour qui ne lit pas la nôtre
@@ -116,6 +117,8 @@ func _fill() -> void:
 			_languages()
 		5:
 			_text("Pas de compte à créer : ta partie s'enregistre toute seule sur ce téléphone, toutes les minutes et quand tu quittes. Une copie de secours est gardée à côté.")
+			if in_game and Jeu.state.get("started", false):
+				_who_am_i()
 			if in_game:
 				var b := Bouton.pill("Retour à l'écran titre", Style.LAVANDE, "maison", 26)
 				var sure := [false]
@@ -420,6 +423,29 @@ func _choice(t: String, key: String, names: Array, vals: Array, help := "", guar
 	_list.add_child(v)
 	if help != "":
 		_text(help)
+
+
+func _who_am_i() -> void:
+	## Son personnage : un homme ou une femme. On change quand on veut, et l'on retrouve sa tenue de chaque côté.
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.add_child(Style.label("Ton personnage", 26, Style.NUIT, Style.F_SOUS))
+	var h := HFlowContainer.new()
+	h.add_theme_constant_override("h_separation", 10)
+	for c: String in Avatar.CORPS:
+		var b := Bouton.pill({"h": "Un homme", "f": "Une femme"}[c], Style.MENTHE, "", 24)
+		b.name = "Corps_" + c
+		var on := Jeu.corps() == c
+		b.color = Style.MENTHE if on else Color("#e9e2d3")
+		b.ink = Color.WHITE if on else Style.NUIT
+		b.pressed.connect(func() -> void:
+			if Jeu.corps() != c:
+				body_chosen.emit(c)
+				_refill())
+		h.add_child(b)
+	v.add_child(h)
+	_list.add_child(v)
+	_text("Change quand tu veux. Ta coiffure et ta tenue t'attendent de chaque côté, et tu ne vois que les vêtements faits pour ton personnage.")
 
 
 func _languages() -> void:

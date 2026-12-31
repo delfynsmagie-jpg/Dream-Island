@@ -187,13 +187,13 @@ func _mine(d: Dictionary) -> void:
 			refresh(), 23)
 	elif not (d.get("moi", []) as Array).is_empty():
 		line.call("%s sur %d" % [RollerUI.nth(int(d.moi[1])), int(d.joueurs)], 34, Style.CORAIL, Style.F_TITRE)
-		line.call("%s points, avec ta partie %s" % [Progres._thousands(int(d.moi[5])), "solo" if tab == "solo" else "à plusieurs"], 22, Style.NUIT)
+		line.call(("%s points, avec ta partie solo" if tab == "solo" else "%s points, avec ta partie à plusieurs") % Progres._thousands(int(d.moi[5])), 22, Style.NUIT)
 	else:
 		line.call("Cette liste montre les parties solo. Joue ta partie solo pour y monter." if tab == "solo" else "Cette liste montre les îles à plusieurs. Crée une partie privée, ou rejoins celle d'un ami.", 22, Style.NUIT_DOUX)
 	if not Palmares.possible():
 		line.call("Le classement passe par internet. Un parent peut l'autoriser dans Réglages, Famille.", 21, Color("#d65a4e"))
 	elif not Palmares.joined():
-		line.call("Pour y apparaître, touche « Participer ». Les autres verront seulement %s, le niveau, l'avancement et les points." % ("le nom de ton personnage" if tab == "solo" else "le nom de l'île"), 21, Style.NUIT_DOUX)
+		line.call("Pour y apparaître, touche « Participer ». Les autres verront seulement le nom de ton personnage, le niveau, l'avancement et les points." if tab == "solo" else "Pour y apparaître, touche « Participer ». Les autres verront seulement le nom de l'île, le niveau, l'avancement et les points.", 21, Style.NUIT_DOUX)
 		put.call("Participer", "Participer", Style.MENTHE, "valider", func() -> void:
 			chief.join(true)
 			if not here:

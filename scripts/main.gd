@@ -2635,6 +2635,7 @@ func _open_settings(tab := 0) -> void:
 	if mode != Mode.JEU or _busy:
 		return
 	var p := ReglagesPanel.new(true)
+	p.first = tab
 	p.company = share.company
 	p.quit_to_title.connect(func() -> void:
 		save()
@@ -2642,7 +2643,20 @@ func _open_settings(tab := 0) -> void:
 	p.erase_all.connect(func() -> void:
 		Jeu.erase()
 		_back_to_title())
+	p.body_chosen.connect(switch_body)
 	_open_panel(p)
+
+
+func switch_body(c: String) -> void:
+	## Homme ou femme, quand on veut : chacun retrouve la coiffure et la tenue où on l'avait laissé.
+	var l: Dictionary = Jeu.state.look.duplicate(true)
+	var kept: Dictionary = Jeu.state.get("allures", {}).duplicate(true)
+	Createur.change(l, c, kept)
+	Jeu.state["allures"] = kept
+	Jeu.set_look(l)
+	player.avatar.play_action("happy")
+	player.avatar.set_expression("content", 2.5)
+	save()
 
 
 func _open_friends(page := "") -> void:
