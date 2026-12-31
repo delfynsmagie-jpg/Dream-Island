@@ -8165,10 +8165,16 @@ func _nuts() -> int:
 
 func _defi_robot(g: CourseMousse) -> Callable:
 	## Un coureur prudent : il vise le bloc suivant, attend son tour et saute au bord.
-	var seen := {"n": 0}
+	var seen := {"n": 0, "chutes": 0, "repos": 0.0}
 	return func() -> Array:
 		var sol: SolMousse = g.lieu.sol
 		var p := g.rel()
+		if g.falls != int(seen.chutes):
+			# tombé : il repart un peu plus tard, jamais au même instant, sinon il retombe sans fin au même endroit
+			seen.chutes = g.falls
+			seen.repos = g.t + randf_range(0.0, 0.5 + 0.35 * minf(g.falls, 6.0))
+		if g.t < float(seen.repos) and g.ground >= 0:
+			return [Vector2.ZERO, false]
 		if g.touched != 0 or g.ground >= 0:
 			seen.n = g.touched if g.ground < 0 else g.ground
 		if g.ground < 0:
@@ -8269,6 +8275,10 @@ func e_parcours() -> void:
 		await check("rien ne passe devant les yeux (%d fois sur %d)" % [behind, seen], seen > 10 and behind <= 1)
 		await check("aucun message pendant la partie", main.hud._toasts.get_child_count() == 0 and not main.news.busy())
 		await check("le robot arrive au bout du parcours %d (%.0f s, %d chutes)" % [k, g.t if is_instance_valid(g) else -1.0, g.falls if is_instance_valid(g) else -1], not is_instance_valid(g) or g.finished)
+		if is_instance_valid(g) and not g.finished:
+			await main.defis._home()             # la suite se joue quand même
+			await wait(playing, 8.0)
+			continue
 		await wait(func(): return main.panel is ConcertPanel, 8.0)
 		await pause(1.6)
 		await shot("parcours_resultat_%d" % k)
