@@ -363,7 +363,7 @@ func _in(b: String) -> bool:
 		await _time(13.0)                # jour de marché : on attend qu'il rentre
 	var th := main.batiments.threshold(b)
 	await _walk(th, 0.5)
-	var ready_ := func() -> bool: return main.current != null and main.current.kind == "porte" and main.current.data.get("b", "") == b
+	var ready_ := func() -> bool: return main.current != null and main.current.kind == "porte" and String(main.current.data.get("lieu", "")).get_slice(":", 0) == b
 	if not await wait(ready_, 2.0):
 		room_around(th, 2.5)
 		main.player.teleport(th, -main.batiments.facing_of(b))

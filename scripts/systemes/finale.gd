@@ -20,6 +20,7 @@ const SIGNATURES := {
 	"truffe": "Enfin une fête à ma hauteur.", "sirius": "Je savais que tu y arriverais. Je l'avais lu dans une flaque.", "biscotte": "Reprends un biscuit. Et reviens me voir.",
 	"celestine": "J'ai cousu une étoile dans ta poche. Cherche bien.", "aurore": "Merci d'avoir réveillé le matin. Tout doucement.", "lyra": "J'ai recompté les étoiles, ce soir. Il y en avait une de plus.",
 	"cendre": "J'ai ri si fort que j'ai rallumé les bougies !", "azur": "Huit cents ans, et voilà ma plus belle nuit.",
+	"escarbille": "J'ai laissé refroidir la forge pour venir. Ça n'arrive jamais. Voilà.", "gresil": "Hrmf. J'ai signé avec mes moufles. C'est bien moi quand même.",
 }
 const AUTRE := "Une nuit comme celle-là, ça ne rentre pas dans une valise. Alors je reste."
 const REPONSES := [
