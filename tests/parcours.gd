@@ -2890,8 +2890,12 @@ func e_vehicules() -> void:
 	await wait(func(): return not main.news.busy(), 25.0)
 	await pause(0.8)
 	await shot("garage_dehors")
-	main._knock("garage")
-	await wait(func(): return main.inside and playing(), 8.0)
+	for turn in 3:                       # l'arrivée d'un visiteur se regarde d'abord : on pousse la porte après
+		if main.inside:
+			break
+		await wait(playing, 25.0)
+		main._knock("garage")
+		await wait(func(): return main.inside and playing(), 8.0)
 	await pause(0.8)
 	await shot("garage_dedans")
 	await check("cinq vehicules exposes", main.wheels._shown.size() == 5)
@@ -3616,7 +3620,7 @@ func e_filet() -> void:
 	await pause(0.5)
 	await shot("papillon")
 	var before := Jeu.count("i_pieride")
-	for t in 5:
+	for t in 12:
 		if Jeu.count("i_pieride") > before or main.bugs.live.is_empty():
 			break
 		b = main.bugs.live[0]

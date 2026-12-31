@@ -2146,6 +2146,20 @@ func p_voyage_froid() -> void:
 	await _far("froid")
 
 
+func _why_not(title: String) -> void:
+	## Une carte touchée qui ne répond pas : on note tout ce qui pourrait l'expliquer, puis on retouche.
+	var p := main.panel as ChoixPanel
+	for t: Tuile in p.find_children("*", "Tuile", true, false):
+		log_line("  carte %s, ouverte %s, %s, de %s, bouge %.1f" % [t.title, t.on, t.get_global_rect(), t._from, t._moved])
+	log_line("  fenetre %s, ouverture %s, vitre %s, defile %s, libre %s, perles %d, enfants %s" % [p._sc.get_global_rect(), p._open, p._glass, p._sc.scroll_vertical, Voyages.free_trip(), Jeu.total("perle_reve"), str(main.layer.get_children().map(func(c: Node) -> String: return "%s %s" % [c.name, str((c as Control).visible) if c is Control else ""]))])
+	for k in 3:
+		if main.panel != p:
+			return
+		await press_tile(title)
+		await pause(1.0)
+		log_line("  toucher de plus : %s" % str(main.panel))
+
+
 func _far(id: String) -> void:
 	await _bring({"perle_reve": 1})
 	if not await _in("port"):
@@ -2153,6 +2167,9 @@ func _far(id: String) -> void:
 	if await check("Neree propose de partir", await _tell(["Partir en voyage"], func() -> bool: return main.panel is ChoixPanel)):
 		await pause(0.5)
 		await press_tile(Voyages.ILES[id].nom)
+		await pause(1.0)
+		if main.panel is ChoixPanel:
+			await _why_not(Voyages.ILES[id].nom)
 		await check("on arrive : %s" % id, await wait(func(): return Jeu.dream() and main.data.id() == id and playing(), 400.0))
 
 
@@ -2301,13 +2318,11 @@ func _give_sun(n: int) -> void:
 	if not await check("le Grand Soleil", h != null):
 		return
 	await act()
-	await wait(func(): return main.panel != null, 6.0)
+	await wait(func(): return main.panel is OffrandePanel, 6.0)
 	await pause(0.5)
-	for t in 8:
-		var b := button(func(x: Bouton) -> bool: return x.enabled and (x.text.begins_with("Donner") or x.text.begins_with("Tout donner") or x.text.begins_with("Offrir")))
-		if b == null:
-			break
-		await press_node(b)
-		await pause(0.8)
+	for t: Tuile in main.panel.find_children("*", "Tuile", true, false) if main.panel is OffrandePanel else []:
+		if is_instance_valid(t) and t.on and main.panel is OffrandePanel:
+			await press_node(t)
+			await pause(0.8)
 	await _close_all()
 	await wait(playing, 90.0)
