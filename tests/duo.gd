@@ -6759,7 +6759,7 @@ func _little_game(g: String, plus: String, chef: bool, mine_: int) -> void:
 		await check("arcade : %s" % (l[0][1] if not l.is_empty() else "rien"), not l.is_empty() and (String(l[0][1]).begins_with("Tu gagnes") if chef else String(l[0][1]).contains("gagne cette fois")))
 		main.panel.close()
 	elif g == "minuit":
-		await check("minuit : la partie se termine", await real_wait(func(): return main.midnight.step == "fini" and d.step == "", 90.0))
+		await check("minuit : la partie se termine", await real_wait(func(): return d.step == "" and main.midnight.game == null, 90.0))
 		await pause(1.0)
 		await main.midnight._home()
 	else:

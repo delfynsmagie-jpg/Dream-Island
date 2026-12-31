@@ -125,13 +125,13 @@ func _process(delta: float) -> void:
 		for k in n:
 			if step == "jeu":
 				play(delta / n)
+	if duel != null and duel.racing() and step != "fin":
+		duel.points(score)
 	_zone.queue_redraw()
 
 
 func add(n: int, at := Vector2.INF, col := Color("#ffe27a")) -> void:
 	score += n
-	if duel != null:
-		duel.points(score)
 	if at != Vector2.INF:
 		_pops.append([at, "+%d" % n, 0.0, col])
 
