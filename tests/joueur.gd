@@ -92,6 +92,12 @@ func _jump_to(chapter: String) -> void:
 		Compagnons.welcome_gift("chaton", 4, 1, 2, "Moka")
 		Compagnons.choose(0)
 		main.pets.refresh()
+	if _rank(chapter) > _rank("garage") and Vehicules.wheels().is_empty():
+		Vehicules.store().a["trottinette"] = 0
+		Vehicules.store().choix = "trottinette"
+	if _rank(chapter) > _rank("jardin") and Potager.plots().is_empty():
+		Jeu.add_stock("parcelle_1", 1)
+		await _set_down("parcelle_1", Vector2(-21.0, 14.0))
 	Jeu.state["vu_niveau"] = Jeu.level()
 	Progres.refresh_trials()
 	main.nouvelles.refresh()
@@ -108,7 +114,7 @@ func _one(s: String) -> void:
 	log_line("ETAPE %s : chapitre %d « %s », niveau %d, %d piecettes, %s" % [s, k + 1, Guide.CHAPITRES[k][1], Jeu.level(), int(Jeu.state.songes), Clock.label()])
 	main.news._queue.clear()
 	main._refresh_goal()
-	await check("%s : c'est la quete a l'ecran" % s, Quetes.main_one() == "pas:" + s and await wait(func(): return main.hud.goal.text().contains(String(Guide.PAS[s][0])), 6.0))
+	await check("%s : c'est la quete a l'ecran (%s, « %s »)" % [s, Quetes.main_one(), main.hud.goal.text().replace("\n", " / ").left(60)], Quetes.main_one() == "pas:" + s and await wait(func(): return main.hud.goal.text().contains(String(Guide.PAS[s][0])), 6.0))
 	if ENTIERS.has(c) and not played.has(c) and not has_method("p_" + s):
 		played[c] = true
 		await _show_me(s)
@@ -1031,9 +1037,14 @@ func p_panier() -> void:
 func p_flair() -> void:
 	await _outside()
 	main.pets.bring()
-	main.pets._walked = 9999.0           # il a déjà beaucoup marché
-	main.player.stop_path()
-	if not await check("il a senti quelque chose", await wait(func(): return not main.pets._find.is_empty(), 10.0)):
+	# on se promène : au milieu des maisons il n'y a rien à renifler, un peu plus loin si
+	for q: Vector2 in [Vector2(-14, 6), Vector2(-20, 12), Vector2(12, 14), Vector2(-26, 4), Vector2(18, -8)]:
+		await _walk(main.walk.nearest_free(q), 1.5)
+		main.player.stop_path()
+		main.pets._walked = 9999.0       # il a déjà beaucoup marché
+		if await wait(func(): return not main.pets._find.is_empty(), 3.0):
+			break
+	if not await check("il a senti quelque chose", not main.pets._find.is_empty()):
 		return
 	await wait(func(): return main.pets._find.get("stage", "") == "la", 12.0)
 	var f: Interactable = main.pets._find.get("i")
@@ -1803,7 +1814,7 @@ func p_jouer() -> void:
 func p_lire() -> void:
 	if not await _in("bibliotheque"):
 		return
-	var i := _thing("etagere")
+	var i := _thing("lire")
 	if await check("une etagere", i != null and await _stand_by(i)):
 		await act()
 		if await wait(func(): return main.panel is LivresPanel, 5.0):

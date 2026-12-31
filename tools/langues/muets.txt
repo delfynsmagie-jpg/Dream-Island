@@ -63,3 +63,12 @@ Le soir, quand c'est fermé, c'est fermé : on rentre dormir à la Maison des ma
 Content-Type: text/plain
 Palmares
 Detail
+
+?v=%d%s
+!titre
+!surprise
+!coeurs
+!cloches
+!petales
+!clap
+!danse

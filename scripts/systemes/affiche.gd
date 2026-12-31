@@ -399,13 +399,13 @@ func _giant() -> Dictionary:
 
 
 func _islands() -> Dictionary:
-	## Le concours de la plus belle île : on vote toute la semaine, le résultat tombe le dimanche soir.
+	## Le concours de la plus belle île : on vote du lundi au dimanche, le résultat tombe le lundi.
 	var ok := Jeu.open("concours_iles") or Jeu.loose()
 	var s := ["Au niveau %d" % int(Db.cles.concours_iles), false, 51.0]
 	if ok:
-		s = ["Dernier jour pour voter", true, 0.0] if Clock.weekday() == 7 else ["Résultat dimanche", false, (7 - Clock.weekday()) * 24.0 + 24.0 - fposmod(Clock.hour, 24.0)]
+		s = ["Dernier jour pour voter", true, 0.0] if Clock.weekday() == 7 else ["Résultat lundi", false, (8 - Clock.weekday()) * 24.0 - fposmod(Clock.hour, 24.0)]
 	return {"id": "concours", "nom": "Le concours de la plus belle île", "tex": Style.icon("vote"), "couleur": Color("#f0955a"), "heures": "Chaque semaine, dans ton téléphone", "s": s,
-		"desc": "Inscris ton île, puis visite celles des autres joueurs et donne-leur des cœurs. Les trois plus belles gagnent un trophée, chaque dimanche.",
+		"desc": "Inscris ton île, puis visite celles des autres joueurs et donne-leur des cœurs. Chaque lundi, les trois plus belles gagnent une coupe.",
 		"lignes": [[Style.icon("telephone"), "Dans ton téléphone, touche « Concours »"]], "lieu": Vector2.INF, "repere": ""}
 
 

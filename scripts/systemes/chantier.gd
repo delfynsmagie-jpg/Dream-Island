@@ -401,6 +401,16 @@ func start_building(b: String) -> void:
 			break
 		r += turn                        # pas de place dans ce sens : on essaie en tournant la maison
 		c = main.batiments.suggest(b, from, r)
+	if main.batiments.check(b, c.x, c.y, r) != "":
+		# rien de tout à fait libre : la place la plus proche où seuls des arbres ou des objets gênent. Ils reviendront dans la réserve.
+		r = snappedf(rad_to_deg(main.cam.yaw), 22.5)
+		_pretend(_loose_things())
+		for turn: float in [0.0, 45.0, 45.0, 45.0]:
+			r += turn
+			c = main.batiments.suggest(b, from, r, true)
+			if main.batiments.check(b, c.x, c.y, r) == "":
+				break
+		_pretend([])
 	ghost = {"genre": "batiment", "item": b, "x": c.x, "z": c.y, "r": r, "v": 0, "h": 0.0, "ok": false, "why": ""}
 	_dress()
 	_move_to(c)
@@ -786,6 +796,19 @@ func _in_the_way() -> Array:
 				var at := Vector2(o.x, o.z)
 				if id != me and at.distance_to(f[0]) < far + r * 1.5 and WalkMap.boxes_touch(f[0], f[1], f[2], at, Vector2(r, r), 0.0) and not out.has([list, id]):
 					out.append([list, id])
+	return out
+
+
+func _loose_things() -> Array:
+	## Tout ce qui peut revenir dans la réserve, sur toute l'île.
+	var out := []
+	var P := poses()
+	for id: String in P.store:
+		if Db.items.has(P.store[id].i) and not stays(id, P.store[id]):
+			out.append(["poses", id])
+	for list: String in TAILLES:
+		for id: String in Jeu.monde[list]:
+			out.append([list, id])
 	return out
 
 

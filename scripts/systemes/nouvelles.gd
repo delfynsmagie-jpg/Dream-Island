@@ -15,7 +15,7 @@ const OUVERTURES := {
 	"atours": ["Chapeaux et capes pour compagnons", "Brume a cousu de quoi habiller tes compagnons, à la jardinerie.", "chapeau", ""],
 	"cabane": ["La cabane dans les arbres", "Aubin a les plans, à la mairie. On y monte par une échelle.", "cabane", ""],
 	"skatepark": ["Le skatepark", "Une rampe, des bosses et un score à battre. Aubin a les plans, à la mairie.", "skateboard", ""],
-	"concours_iles": ["Le concours de la plus belle île", "Prends trois photos de ton île, envoie-les, et vote pour celles des autres. Un gagnant chaque dimanche.", "vote", "concours"],
+	"concours_iles": ["Le concours de la plus belle île", "Inscris ton île, visite celles des autres joueurs, et donne-leur des cœurs. Résultat chaque lundi.", "vote", "concours"],
 	"piscine": ["La piscine", "Avec son grand toboggan. Aubin a les plans, à la mairie.", "piscine", ""],
 	"arcade": ["La salle de jeux", "Une pièce de plus chez toi, avec trois bornes d'arcade. Demande à Aubin, à la mairie.", "borne", ""],
 	"concours_betes": ["Le concours des compagnons", "Brume organise trois épreuves, à la jardinerie : la course, les sauts et la grâce.", "coupe", ""],

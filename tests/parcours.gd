@@ -10784,6 +10784,7 @@ func e_cabane() -> void:
 	main.cam.dist = 11.0
 	await pause(1.0)
 	await shot("cabane")
+	main.bugs.clear()                    # un papillon devant l'échelle passerait avant elle
 	await check("on propose de grimper", await wait(func(): return main.current != null and main.current.label == "Grimper", 5.0))
 	await act()
 	await check("dans la cabane", await wait(func(): return main.inside and main.room != null and main.room.lieu == "maison:cabane" and playing(), 12.0))

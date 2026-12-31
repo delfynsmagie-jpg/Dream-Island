@@ -218,7 +218,7 @@ const PAS := {
 
 	"ecurie": ["Construire l'écurie", "À la mairie, choisis « Je voudrais bâtir… », puis l'écurie. Trois places pour des poneys, et un coin bien chaud pour les petits.", "fer", "ecurie"],
 	"poney": ["Accueillir un poney", "Touche l'écurie, choisis sa robe et son nom. Brosse-le, donne-lui à manger : quand il te fait confiance, il te porte partout.", "poney", "ecurie"],
-	"petit": ["Accueillir un bébé animal", "Un poulain, un agneau, un caneton : choisis-le à l'écurie, et donne-lui ses biberons. Il grandira.", "biberon", "ecurie"],
+	"petit": ["Accueillir un bébé animal", "Un poulain, un agneau, un poussin : choisis-le à l'écurie, et donne-lui ses biberons. Il grandira.", "biberon", "ecurie"],
 
 	"sous_marin": ["Visiter les abysses en sous-marin", "Au port, demande à Nérée « Visiter les abysses en sous-marin ». La première visite est offerte, et il y a deux places.", "sousmarin", "port"],
 	"fosse_entiere": ["Photographier toute une fosse", "Chaque profondeur a ses animaux. Quand tu les as tous en photo, Nérée t'offre un souvenir.", "camera", "port"],

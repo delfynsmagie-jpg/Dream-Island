@@ -5,7 +5,8 @@ extends RefCounted
 ## pièces de la maison, dans l'ordre où elles s'ouvrent : nom, niveau de maison, d'où l'on y entre
 const PIECES := {
 	"salon": {"nom": "Salon", "niveau": 1, "icone": "maison"},
-	"cuisine": {"nom": "Cuisine", "niveau": 3, "de": "salon", "a": 242.0, "icone": "manger", "papier": 23, "sol": 6},
+	# la cuisine est livrée avec ses fourneaux : on peut y cuisiner tout de suite
+	"cuisine": {"nom": "Cuisine", "niveau": 3, "de": "salon", "a": 242.0, "icone": "manger", "papier": 23, "sol": 6, "m": [["cuisiniere", 0.15, -2.1, 0, 0]]},
 	"chambre": {"nom": "Chambre", "niveau": 4, "de": "salon", "a": 118.0, "icone": "lit", "papier": 0, "sol": 0},
 	"bain": {"nom": "Salle de bain", "niveau": 5, "de": "chambre", "a": 118.0, "icone": "goutte", "papier": 23, "sol": 7},
 	"bureau": {"nom": "Bureau", "niveau": 6, "de": "cuisine", "a": 242.0, "icone": "livre", "papier": 1, "sol": 2},
@@ -17,6 +18,8 @@ const PIECES := {
 	"cabane": {"nom": "Cabane", "niveau": 0, "ouvrage": "cabane", "icone": "cabane", "papier": 17, "sol": 0, "m": [
 		["tapis_reve", 0.0, 0.15, 0, 0], ["coussins", -1.15, -1.25, 30, 0], ["lanterne_papier", 1.45, -1.25, 0, 0], ["globe", 1.55, 0.35, -40, 0]]},
 }
+const FOURNEAUX := ["cuisiniere", "four_pierre", "barbecue"]      ## ce qui sert à cuisiner
+
 ## agrandissements demandés à la mairie : niveau de maison -> piécettes, matériaux, niveau d'île, texte
 const TRAVAUX := [
 	{}, {},
@@ -88,6 +91,12 @@ static func open_piece(p: String) -> void:
 		if l[k].size() > 5:
 			poses["d%d" % k]["h"] = l[k][5]
 	Jeu.monde.maison.pieces[p] = {"papier": int(PIECES[p].get("papier", 0)), "sol": int(PIECES[p].get("sol", 0)), "poses": poses}
+
+
+static func stove() -> bool:
+	## A-t-on de quoi cuisiner, chez soi ou dehors ?
+	var on := func(l: Dictionary) -> bool: return l.values().any(func(o: Dictionary) -> bool: return o.i in FOURNEAUX)
+	return on.call(Jeu.monde.poses) or Jeu.monde.maison.pieces.values().any(func(r: Dictionary) -> bool: return on.call(r.poses))
 
 
 static func label(lieu: String) -> String:

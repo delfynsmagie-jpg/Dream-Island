@@ -1874,6 +1874,8 @@ func finish_house(level: int) -> void:
 
 func _tell_house(level: int, pushed: int) -> void:
 	var l := [[Style.icon("porte"), "Une porte s'est ouverte : %s" % Plans.PIECES[_piece_of(level)].nom.to_lower()]] if _piece_of(level) != "" else [[Style.icon("plus"), "Ton salon a pris ses aises"]]
+	if _piece_of(level) == "cuisine":
+		l.append([Db.icon("cuisiniere"), "Une cuisinière t'y attend déjà"])
 	if pushed > 0:
 		l.append([Style.icon("deplacer"), "%d meuble%s poussé%s pour laisser le passage" % [pushed, "s" if pushed > 1 else "", "s" if pushed > 1 else ""]])
 	Son.play("succes", -4.0)

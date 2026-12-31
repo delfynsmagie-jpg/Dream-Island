@@ -288,7 +288,7 @@ func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> voi
 		var face := yaw + deg_to_rad(s[2])
 		out.append(Interactable.make("assise", Vector3(at.x, g.y, at.y), 1.05, "S'asseoir", "assis", {"face": Vector2(sin(face), cos(face)), "y": g.y + float(s[3]), "at": at, "sol": false, "pose": id}, 0))
 	var a: String = it.get("action", "")
-	if p.i == "cuisiniere" or p.i == "four_pierre" or p.i == "barbecue":
+	if p.i in Plans.FOURNEAUX:
 		a = "cuisine"
 	if ACTIONS.has(a):
 		var front := local2(c, yaw, 0.0, half_of(it).y + 0.42)

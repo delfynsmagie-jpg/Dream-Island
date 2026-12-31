@@ -610,15 +610,15 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 	return ""
 
 
-func suggest(b: String, around: Vector2, r: float) -> Vector2:
-	## Place libre la plus proche pour ce bâtiment ; l'endroit demandé s'il n'y en a pas.
+func suggest(b: String, around: Vector2, r: float, everywhere := false) -> Vector2:
+	## Place libre la plus proche pour ce bâtiment ; l'endroit demandé s'il n'y en a pas. « everywhere » : on cherche sur toute l'île.
 	## On essaie les positions de la grille du chantier : le fantôme s'y aimante, un quart de mètre peut tout changer.
 	var grid := Vector2.ONE * Chantier.GRID_OUT
 	if on_water(b):
 		var o := suggest_sea(b, around)
 		return Vector2(o.x, o.z) if not o.is_empty() else around.snapped(grid)
-	for ring in 16:
-		var n := 1 if ring == 0 else 6 + ring * 2
+	for ring in 40 if everywhere else 16:
+		var n := 1 if ring == 0 else 6 + ring * (4 if everywhere else 2)
 		for k in n:
 			var c := (around + Vector2.from_angle(k * TAU / n) * ring * 2.2).snapped(grid)
 			if check(b, c.x, c.y, r) == "":

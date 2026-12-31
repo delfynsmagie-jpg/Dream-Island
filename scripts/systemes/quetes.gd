@@ -338,6 +338,12 @@ static func step_needs(k: String) -> Array:
 			var out := Besoins.rows({"niv": int(Db.cles.cuisine)})
 			if int(Jeu.home.maison.niveau) < 3:
 				out.append(_count("cuisine", "manger", "Cuisine", 0, 1))
+			elif not Plans.stove():
+				# il l'a rangée ou vendue : la poser suffit, sinon la boutique en vend
+				var one := Jeu.in_stock("cuisiniere")
+				out.append({"id": "cuisiniere", "tex": Db.icon("cuisiniere"), "nom": "Cuisinière à poser", "a": 0, "n": 1, "teinte": Color.WHITE, "compte": true})
+				if one == 0:
+					out.append_array(Besoins.rows({"prix": Db.price("cuisiniere"), "niv": int(Db.items.cuisiniere.niv)}))
 			return out
 		"voyage":
 			return Besoins.rows({"niv": int(Db.cles.voyages), "mat": {"perle_reve": 1}} if Guide.waits("voyage") else {"mat": {"perle_reve": 1}})
