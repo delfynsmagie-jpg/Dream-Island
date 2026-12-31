@@ -803,7 +803,7 @@ func _process(delta: float) -> void:
 	modulate.a = _show
 	visible = _show > 0.01
 	if _toasts.get_child_count() > 0:
-		var top := maxf(_under_goal(), Style.safe_margins(self).y + 232.0 if banner and banner.busy() else 0.0)
+		var top := maxf(_under_goal(), banner.place().end.y + 10.0 if banner and banner.busy() else 0.0)
 		_toasts.position.y = move_toward(_toasts.position.y, top, delta * 900.0)
 	_clock_text.text = Clock.label()
 	_sky_t -= delta
