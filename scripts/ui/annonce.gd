@@ -105,8 +105,12 @@ func _next() -> void:
 		if _at.x < free.x and free.x + _card.size.x <= free.y:
 			_at += Vector2(free.x - _at.x, 12.0)
 	_card.position = Vector2(_at.x, -_card.size.y - 20.0)
+	# tant qu'elle glisse, elle ne prend pas le doigt : le bouton qu'elle survole répond toujours
+	var card := _card
+	card.mouse_filter = MOUSE_FILTER_IGNORE
 	_tw = _card.create_tween()
 	_tw.tween_property(_card, "position:y", _at.y, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw.tween_callback(func() -> void: card.mouse_filter = MOUSE_FILTER_STOP)
 	_tw.tween_interval(d[4])
 	_tw.tween_callback(_leave)
 

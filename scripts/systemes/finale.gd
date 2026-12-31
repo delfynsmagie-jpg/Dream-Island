@@ -267,12 +267,25 @@ func _walls(eye: Vector3, at: Vector3, wide := 0.35) -> int:
 
 
 func _clear(eye: Vector3, at: Vector3) -> Vector3:
-	## Ce point de vue, rapproché tant qu'un mur le bouche.
+	## Ce point de vue, rapproché tant qu'un mur le bouche ou qu'un toit tout proche mange un bord de l'image.
 	for t: float in [1.0, 0.88, 0.76, 0.64, 0.52, 0.42]:
 		var q := at.lerp(eye, t)
-		if _walls(q, at, 0.25) == 0:
+		if _walls(q, at, 0.25) == 0 and (t < 0.6 or not _edges(q, at)):
 			return q
 	return eye
+
+
+func _edges(eye: Vector3, at: Vector3) -> bool:
+	## Y a-t-il un bâtiment juste devant la caméra, sur les côtés ?
+	var d := (at - eye).normalized()
+	for turn: float in [-0.62, -0.42, 0.42, 0.62]:
+		var way := d.rotated(Vector3.UP, turn)
+		var all := main.batiments.along(eye, eye + way * 4.0, 0.5)
+		for k in 9 if not all.is_empty() else 0:
+			var q := eye + way * (0.4 + 0.45 * k)
+			if all.any(func(s: Dictionary) -> bool: return Batiments.holds(s, q, 0.15, 0.1)):
+				return true
+	return false
 
 
 func _seat_everyone() -> void:

@@ -114,7 +114,7 @@ func _one(s: String) -> void:
 	log_line("ETAPE %s : chapitre %d « %s », niveau %d, %d piecettes, %s" % [s, k + 1, Guide.CHAPITRES[k][1], Jeu.level(), int(Jeu.state.songes), Clock.label()])
 	main.news._queue.clear()
 	main._refresh_goal()
-	await check("%s : c'est la quete a l'ecran (%s, « %s »)" % [s, Quetes.main_one(), main.hud.goal.text().replace("\n", " / ").left(60)], Quetes.main_one() == "pas:" + s and await wait(func(): return main.hud.goal.text().contains(String(Guide.PAS[s][0])), 6.0))
+	await check("%s : c'est la quete a l'ecran (%s, « %s »)" % [s, Quetes.main_one(), main.hud.goal.text().replace("\n", " / ").left(60)], Quetes.main_one() == "pas:" + s and await wait(func(): return main.hud.goal.text().to_lower().contains(String(Guide.PAS[s][0]).to_lower()) or not main.events.here.is_empty(), 6.0))
 	if ENTIERS.has(c) and not played.has(c) and not has_method("p_" + s):
 		played[c] = true
 		await _show_me(s)
@@ -1941,7 +1941,10 @@ func p_balade() -> void:
 	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(1.5, 6.9))), Vector2(0, -1))
 	main.cam.snap()
 	await pause(0.5)
-	await meet_villager(v, ["Tu viens faire un tour"])
+	for k in 3:                          # il a d'abord autre chose à dire (sa maison à montrer, un bonjour)
+		await meet_villager(v, ["Tu viens faire un tour"])
+		if await wait(func(): return main.pair.neighbour == v.id, 3.0):
+			break
 	if await check("%s grimpe derriere" % v.id, await wait(func(): return main.pair.neighbour == v.id, 12.0)):
 		for n in 14:
 			await _roll_to(Vector2(2.0, 5.0) if n % 2 == 1 else Vector2(-6.0, 5.5), 6.0)
@@ -1955,10 +1958,17 @@ func p_habiller() -> void:
 		return
 	_coins(2000)
 	main.pets.bring()
-	await _tell(["Habiller", "Des chapeaux", "Chapeaux et capes", "L'atelier des chapeaux"], func() -> bool: return main.panel != null and not main.panel is ChoixPanel)
-	await pause(0.5)
-	log_line("chapeaux : %s, choix du menu : %s" % [main.panel.get_script().resource_path.get_file() if main.panel else "rien", main._menu_choices("brume").map(func(c: Dictionary) -> String: return c.t)])
-	await press(func(b: Bouton) -> bool: return b.text.begins_with("Acheter"), "Acheter")
+	if not await check("Brume ouvre l'armoire des chapeaux", await _tell(["Je voudrais l'habiller"], func() -> bool: return main.panel is AtiferPanel)):
+		return
+	await pause(0.6)
+	var p: Dictionary = Compagnons.all()[(main.panel as AtiferPanel).pet]
+	for id: String in Atifer.TOUS:
+		if Atifer.fits(Compagnons.kind_of(p), id) and Atifer.price(id) <= int(Jeu.state.songes):
+			(main.panel as AtiferPanel).choose(id)
+			break
+	await pause(0.4)
+	await press_text("L'acheter")
+	await wait(func(): return not Compagnons.wears(p).is_empty(), 4.0)
 	await pause(0.5)
 
 

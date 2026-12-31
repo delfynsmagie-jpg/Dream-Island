@@ -10627,7 +10627,8 @@ func e_ecurie() -> void:
 	await check("il est revenu dans sa stalle", await wait(func(): return is_instance_valid(main.stable._shown.get("poney:0")), 4.0))
 	# un poulain
 	main.player.teleport(main.batiments.threshold("ecurie"), Vector2(0, -1))
-	await check("un poulain vient vivre ici", Ecurie.adopt_kid("poulain", 2, "Pistache") == "" and int(Jeu.state.songes) == 17400)
+	var purse := int(Jeu.state.songes)
+	await check("un poulain vient vivre ici, et on le paie", Ecurie.adopt_kid("poulain", 2, "Pistache") == "" and int(Jeu.state.songes) == purse - 2600)
 	Ecurie.adopt_kid("agneau", 0, "Coton")
 	await wait(func(): return main.stable._shown.size() == 3, 4.0)
 	await pause(0.5)

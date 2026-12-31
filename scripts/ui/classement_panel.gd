@@ -22,7 +22,7 @@ func _build() -> void:
 	body.add_child(_list)
 	for i in _rows.size():
 		_list.add_child(_row(i, _rows[i]))
-	_go = Bouton.pill(_next, Style.MENTHE, "fleche", 28)
+	_go = Bouton.pill(_next, Style.MENTHE, "fleche_d", 28)
 	_go.pressed.connect(close)
 	body.add_child(_go)
 
