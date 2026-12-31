@@ -43,6 +43,7 @@ func _ready() -> void:
 	_edge.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_edge.mouse_filter = MOUSE_FILTER_IGNORE
 	_edge.modulate.a = 0.0
+	_edge.z_index = -1                   # le bord rouge reste derrière les boutons du jeu
 	add_child(_edge)
 	_up = Bouton.pill("Remonter", Style.CIEL, "monter", 24)
 	_up.icon_size = 34.0

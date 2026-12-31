@@ -1393,6 +1393,8 @@ func _on_jump() -> void:
 		sea.overboard()
 	elif abyss.below():
 		abyss.kick()
+	elif player.swimming:
+		swim.hop_out()
 	else:
 		player.jump()
 

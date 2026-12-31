@@ -15,6 +15,9 @@ var _m := 0.0                        ## mètres nagés, pas encore comptés
 var _dry := 0.0
 var _was := Vector2.ZERO
 var _told := false
+var _bank: Interactable              ## « Sortir de l'eau », dès qu'une rive ou un ponton est à portée de bras
+var _dry_spot := Vector2.INF
+var _seek := 0.0
 
 
 func _setup() -> void:
@@ -31,6 +34,9 @@ func _setup() -> void:
 	m.albedo_color = Color(0.93, 0.99, 1.0, 0.72)
 	m.rim_enabled = false
 	_ball.material = m
+	_bank = Interactable.make("berge", Vector3.ZERO, 1.0, "Sortir de l'eau", "haut", {}, 0)
+	_bank.enabled = false
+	main.inter.add(_bank, true)
 
 
 func clear() -> void:
@@ -228,10 +234,95 @@ func _process(delta: float) -> void:
 
 
 func act(i: Interactable) -> bool:
-	if i.kind != "plonge":
-		return false
-	_dive(i)
+	match i.kind:
+		"plonge":
+			_dive(i)
+		"berge":
+			climb()
+		_:
+			return false
 	return true
+
+
+# --- sortir de l'eau ---------------------------------------------------------------------------------------------------------------
+
+func tick(delta: float) -> void:
+	_seek -= delta
+	if _seek > 0.0:
+		return
+	_seek = 0.15
+	var was := _bank.enabled
+	_dry_spot = bank() if not main.inside and main.player.swimming and not main.player.locked else Vector2.INF
+	_bank.enabled = _dry_spot != Vector2.INF
+	if _bank.enabled:
+		_bank.pos = main.player.global_position + Vector3(main.player.dir.x, 0, main.player.dir.y) * 0.4
+	if was != _bank.enabled:
+		main.refresh_action()
+
+
+func bank(reach := 2.6) -> Vector2:
+	## L'endroit au sec le plus proche où l'on peut se hisser d'ici : une rive, un quai, un ponton. De préférence devant soi. INF s'il n'y en a pas.
+	var w := main.walk
+	var p := main.player.pos2()
+	if w == null or w.data == null:
+		return Vector2.INF
+	var y0 := w.water_y(p.x, p.y)
+	var best := Vector2.INF
+	var bs := 1e9
+	for r: float in [0.8, 1.2, 1.6, 2.1, 2.6, 3.2]:
+		if r > reach + 0.01:
+			break
+		for k in 16:
+			var d := Vector2.from_angle(k * TAU / 16.0)
+			var q := p + d * r
+			var s := r + (1.0 - main.player.dir.dot(d)) * 0.5
+			if s >= bs or w.blocked(q, 0.24):
+				continue
+			var deck := w.floor_at(q.x, q.y)
+			var h := w.height(q.x, q.y)
+			if h < y0 + 0.02 or h > y0 + 1.5 or deck < -100.0 and w.depth(q.x, q.y) > 0.05:
+				continue
+			bs = s
+			best = q
+	return best
+
+
+func climb(q := Vector2.INF) -> void:
+	## On se hisse au sec d'un petit bond.
+	var pl := main.player
+	if q == Vector2.INF:
+		q = bank(3.2)
+	if q == Vector2.INF or not pl.swimming or main._busy or pl.locked or main.inside:
+		return
+	main._busy = true
+	pl.locked = true
+	pl.stop_path()
+	pl.face_toward(Vector3(q.x, 0, q.y))
+	var from := pl.pos2()
+	pl._wet(false)
+	Son.play("saut", -5.0)
+	await pl.hop(q, main.walk.height(q.x, q.y), 0.5, 0.44)
+	pl.aloft = false
+	pl.teleport(q, (q - from).normalized())
+	Son.play("poser", -7.0)
+	pl.locked = false
+	main._busy = false
+	_bank.enabled = false
+	main.refresh_action()
+
+
+func hop_out() -> void:
+	## Le bouton de saut, dans l'eau : on remonte sur son bateau s'il est tout près, sinon sur la rive, sinon on nage vers le bateau.
+	var S := main.sea
+	var near: float = main.player.pos2().distance_to(S._hull()) if S._boat_i != null and S.owned() and not S.store().ou.is_empty() else INF
+	var q := bank(3.2)
+	if near < 3.2 or q == Vector2.INF and near < INF and S.at_sea():
+		S.board()
+	elif q != Vector2.INF:
+		climb(q)
+	else:
+		main.fx.burst("eau", main.player.global_position + Vector3(0, 0.4, 0), 8)
+		main.hud.hint("Nage vers le bord : le bouton te fera sortir de l'eau", 3.0)
 
 
 func _dive(i: Interactable) -> void:

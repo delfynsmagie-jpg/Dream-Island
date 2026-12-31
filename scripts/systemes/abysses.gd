@@ -15,6 +15,9 @@ const BOUTEILLES := ["bouteille_petite", "bouteille_moyenne", "bouteille_grande"
 const ALLURE := 1.34                 ## avec des palmes, on nage mieux au fond qu'à la surface
 const ELAN := 4.6
 const MONTE := 5.5                   ## en battant des pieds, on s'élève au plus de cela au-dessus du fond
+const CLAIR := -9.0                  ## là où le fond n'est pas plus bas, on nage jusqu'à la surface
+const AFFLEURE := LieuAbysses.SURFACE - 2.0      ## à cette hauteur, la tête sort de l'eau
+const INSISTE := 3                   ## plus bas, il faut autant de battements de pieds tout en haut pour remonter
 
 var ui: RespirationUi
 var air := SOUFFLE
@@ -29,6 +32,7 @@ var _puff := 0.0
 var _beat := 0.0
 var _busy := false
 var _deepest := 0.0
+var _ups := 0                        ## battements de pieds donnés alors que l'on ne peut pas monter plus haut
 
 
 # --- l'équipement -----------------------------------------------------------------------------------------------------------------------
@@ -263,7 +267,8 @@ func _begin() -> void:
 	ui = RespirationUi.new()
 	ui.rise.connect(func() -> void: surface())
 	main.layer.add_child(ui)
-	main.layer.move_child(ui, main.hud.get_index())
+	main.layer.move_child(ui, main.hud.get_index() + 1)      # devant l'écran de jeu : derrière, il prenait tous les doigts, et « Remonter » ne répondait pas
+	_ups = 0
 	_show()
 	main.cam.snap()
 
@@ -289,13 +294,22 @@ func renew(_quiet := false) -> void:
 
 
 func kick() -> void:
-	## Le bouton de saut, au fond de la mer : un battement de pieds, et l'on monte.
+	## Le bouton de saut, au fond de la mer : un battement de pieds, et l'on monte. Arrivé à la surface, on sort de l'eau. Dans les grands
+	## fonds, il suffit d'insister : on ne reste jamais coincé en bas.
 	if _place == null or main.player.locked:
 		return
-	if _lift < _most():
-		_vy = ELAN
 	Son.play("bulle", -7.0, randf_range(0.8, 1.0))
 	main.fx.burst("bulle", main.player.global_position + Vector3(0, -0.1, 0), 7)
+	if _lift < _most() - 0.5:
+		_ups = 0
+		_vy = ELAN
+		return
+	_vy = maxf(_vy, ELAN * 0.6)
+	_ups += 1
+	if _ups >= INSISTE:
+		surface()
+	elif _ups == 1:
+		main.hud.hint("Continue de monter : tu vas sortir de l'eau", 3.0)
 
 
 func tick(delta: float) -> void:
@@ -323,6 +337,9 @@ func _process(delta: float) -> void:
 	_height(minf(delta, 0.06))
 	main.day.mood = _place.mood()
 	main.day.refresh()
+	if _vy > 0.0 and main.player.global_position.y > AFFLEURE and main.mode == Main.Mode.JEU:
+		surface()                        # la tête hors de l'eau : on y est
+		return
 	_puff -= delta
 	if _puff <= 0.0:
 		_puff = randf_range(1.6, 2.8)
@@ -332,7 +349,8 @@ func _process(delta: float) -> void:
 func _most() -> float:
 	## Jusqu'où l'on s'élève : un peu au-dessus de ce qui se dresse là, même du fronton du temple.
 	var p := main.player.pos2()
-	return maxf(MONTE, _place.sol.crest(p) + 1.2 - _place.sol.height(p.x, p.y) - LieuAbysses.NAGE)
+	var h := _place.sol.height(p.x, p.y)
+	return maxf(MONTE, maxf(_place.sol.crest(p) + 1.2, LieuAbysses.SURFACE - 1.6 if h > CLAIR else -INF) - h - LieuAbysses.NAGE)
 
 
 func _height(delta: float) -> void:

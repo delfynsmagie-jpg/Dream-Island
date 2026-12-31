@@ -70,6 +70,7 @@ var _said := 0.0
 var _shown := []                     ## ce que montre le bateau à quai : à qui il est, sa couleur, l'endroit
 var _engine: AudioStreamPlayer
 var _busy := false
+var _coming := false                 ## on nage vers lui pour y remonter
 var _way := PackedVector2Array()     ## on l'a sifflé : le chemin qu'il suit tout seul
 var _gone := 0.0                     ## ce qu'il en a déjà fait, en mètres
 var _pace := 9.0
@@ -450,11 +451,19 @@ func _reach() -> void:
 	if store().ou.is_empty():
 		return
 	_boat_i.radius = 4.4 if not main.player.swimming else 3.2
-	var w := where()
-	var ax := Vector2(sin(w[1]), cos(w[1]))
-	var q: Vector2 = w[0] + ax * clampf((main.player.pos2() - w[0]).dot(ax), -1.3, 1.3)
+	var q := _hull()
+	var p := main.player.pos2()
+	if main.player.swimming and p.distance_to(q) > 2.6 and at_sea():
+		q = p + (q - p).normalized() * 2.4      # dans l'eau, on peut toujours remonter à bord : on nagera jusqu'à lui
 	_boat_i.pos.x = q.x
 	_boat_i.pos.z = q.y
+
+
+func _hull() -> Vector2:
+	## Le point de la coque le plus proche de nous.
+	var w := where()
+	var ax := Vector2(sin(w[1]), cos(w[1]))
+	return w[0] + ax * clampf((main.player.pos2() - w[0]).dot(ax), -1.3, 1.3)
 
 
 func _offer() -> void:
@@ -648,8 +657,28 @@ func overboard() -> void:
 		main.hud.hint("Ton bateau t'attend. Touche « Plonger » pour descendre dans les abysses", 7.0)
 
 
+func _swim_back() -> bool:
+	## Le bateau est à quelques brasses : on nage jusqu'à lui. Bouger la manette arrête tout.
+	var pl := main.player
+	if _coming:
+		return false
+	_coming = true
+	var boat := _boat
+	var t := 0.0
+	var way := (pl.pos2() - _hull()).normalized()
+	pl.follow(PackedVector2Array([_hull() + way * 1.5]))
+	while t < 12.0 and is_instance_valid(boat) and boat == _boat and pl.swimming and not main._busy and pl.pos2().distance_to(_hull()) > 2.4 and not pl.path.is_empty():
+		await main.get_tree().process_frame
+		t += main.get_process_delta_time()
+	pl.stop_path()
+	_coming = false
+	return is_instance_valid(boat) and boat == _boat and pl.swimming and not main._busy and pl.pos2().distance_to(_hull()) < 3.4
+
+
 func board() -> void:
 	if _busy or main._busy or _boat == null:
+		return
+	if main.player.swimming and main.player.pos2().distance_to(_hull()) > 3.2 and not await _swim_back():
 		return
 	_busy = true
 	main._busy = true

@@ -211,7 +211,86 @@ func pause(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
 
+func under_finger(p: Vector2) -> Control:
+	## Ce qui recevrait un doigt posé là : la même recherche que celle du moteur, du dessus vers le dessous.
+	var l := main.find_children("*", "CanvasLayer", true, false).filter(func(c: CanvasLayer) -> bool: return c.visible)
+	l.sort_custom(func(a: CanvasLayer, b: CanvasLayer) -> bool: return a.layer < b.layer)
+	l.reverse()
+	for c: CanvasLayer in l:
+		var kids := c.get_children()
+		kids.reverse()
+		for k in kids:
+			if k is CanvasItem:
+				var got := _finger_under(k, p, Transform2D.IDENTITY)
+				if got != null:
+					return got
+	return null
+
+
+func _finger_under(n: CanvasItem, p: Vector2, x: Transform2D) -> Control:
+	if not n.visible:
+		return null
+	var at := x * n.get_transform()
+	if is_zero_approx(at.determinant()):
+		return null
+	var c := n as Control
+	var inside := c != null and c._has_point(at.affine_inverse() * p) if c != null and c.has_method("_has_point") else c != null and Rect2(Vector2.ZERO, c.size).has_point(at.affine_inverse() * p)
+	if c == null or not c.clip_contents or inside:
+		var kids := n.get_children()
+		kids.reverse()
+		for k in kids:
+			if k is CanvasItem and not (k as CanvasItem).top_level:
+				var got := _finger_under(k, p, at)
+				if got != null:
+					return got
+	return c if c != null and c.mouse_filter != Control.MOUSE_FILTER_IGNORE and inside else null
+
+
+func buried() -> Array:
+	## Les boutons que l'on voit, mais que le doigt n'atteindrait pas : quelque chose passe devant eux.
+	var out := []
+	var room: Node = main.panel if is_instance_valid(main.panel) else main.layer
+	for b: Bouton in room.find_children("*", "Bouton", true, false):
+		if not b.is_visible_in_tree() or not b.enabled or b.size.x < 4.0:
+			continue
+		var p := b.get_global_transform() * (b.size * 0.5)
+		if not main.hud.get_viewport_rect().has_point(p) or absf(b.get_global_transform().determinant()) < 0.2:
+			continue                         # hors de l'écran, ou replié
+		var seen := true
+		var up: Node = b
+		var alpha := 1.0
+		while up is CanvasItem:
+			alpha *= (up as CanvasItem).modulate.a
+			if up is Control and up != b and (up as Control).clip_contents and not Rect2(Vector2.ZERO, (up as Control).size).has_point((up as Control).get_global_transform().affine_inverse() * p):
+				seen = false                 # plus bas dans une liste
+			up = up.get_parent()
+		if not seen or alpha < 0.6:
+			continue
+		var top := under_finger(p)
+		if top != b and (top == null or not b.is_ancestor_of(top)):
+			out.append("%s, sous %s" % [b.text if b.text != "" else String(b.name) + " " + (b.icon.resource_path.get_file() if b.icon else ""), top.name if top else "rien"])
+	return out
+
+
+func _reachable(n: String) -> void:
+	## À chaque photo : tout bouton que l'on voit doit répondre au doigt.
+	if n.begins_with("echec") or main == null or main.mode != Main.Mode.JEU or main._busy or not main.voile.is_open() or main.hud.modulate.a < 0.95:
+		return
+	var l := buried()
+	if l.is_empty():
+		return
+	await pause(0.35)
+	if main.mode != Main.Mode.JEU or main._busy or not main.voile.is_open() or main.hud.modulate.a < 0.95:
+		return
+	l = buried()
+	if not l.is_empty():
+		ko += 1
+		report.append("ECHEC boutons hors d'atteinte (%s) : %s" % [n, " ; ".join(l)])
+		log_line(report[-1])
+
+
 func shot(n: String) -> void:
+	await _reachable(n)
 	if DisplayServer.get_name() == "headless":
 		return                               # sans écran, on ne garde que les vérifications : bien plus rapide
 	await RenderingServer.frame_post_draw
@@ -8994,6 +9073,92 @@ func _sail_out() -> void:
 
 
 var n_over := 0                      ## photos prises au-dessus des objets du fond
+
+
+func e_remonter() -> void:
+	## Sortir de l'eau, avec de vrais doigts : le bouton « Remonter », en nageant jusqu'à la surface, de loin vers son bateau, et contre un ponton.
+	await wait(playing, 8.0)
+	var S := main.sea
+	var A := main.abyss
+	if not Jeu.state.outfits.has(Plongee.SUIT):
+		Jeu.state.outfits.append(Plongee.SUIT)
+	_give_boat()
+	await _sail_out()
+	await tap(main.hud._jump.get_global_transform() * (main.hud._jump.size * 0.5))
+	await check("on saute du bateau", await wait(func(): return main.player.swimming and not main._busy, 5.0))
+	await pause(0.6)
+	A.dive()
+	await check("au fond", await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 14.0))
+	await pause(0.8)
+	await shot("remonter_au_fond")
+	await press_text("Remonter")
+	await check("le doigt sur « Remonter » : on sort de l'eau", await wait(func(): return not main.inside and playing(), 9.0) and main.player.swimming)
+	if main.inside:
+		await A.surface()
+	await pause(0.5)
+	# en nageant vers le haut
+	A.dive()
+	await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 14.0)
+	await pause(0.8)
+	var n := 0
+	while main.inside and playing() and n < 16:
+		await tap(main.hud._jump.get_global_transform() * (main.hud._jump.size * 0.5))
+		await pause(0.45)
+		n += 1
+	await check("on nage jusqu'a la surface, et l'on sort tout seul (%d battements)" % n, await wait(func(): return not main.inside and playing(), 8.0) and main.player.swimming)
+	if main.inside:
+		await A.surface()
+	await pause(0.5)
+	# au plus profond : on insiste, et l'on remonte aussi
+	A.dive()
+	await wait(func(): return main.inside and main.room is LieuAbysses and playing(), 14.0)
+	A.air = 30.0
+	_dive_to(main.room as LieuAbysses, Vector2(float((main.room as LieuAbysses).plan_.temple[0]), float((main.room as LieuAbysses).plan_.temple[1]) + 5.0))
+	await pause(0.8)
+	n = 0
+	while main.inside and playing() and n < 16:
+		await tap(main.hud._jump.get_global_transform() * (main.hud._jump.size * 0.5))
+		await pause(0.45)
+		n += 1
+	await check("devant le temple aussi, on remonte en insistant (%d battements)" % n, await wait(func(): return not main.inside and playing(), 8.0) and main.player.swimming)
+	if main.inside:
+		await A.surface()
+	await pause(0.5)
+	# loin du bateau
+	var spot: Vector2 = S.where()[0]
+	var out := (main.player.pos2() - spot).normalized()
+	main.player.follow(PackedVector2Array([spot + out * 9.0]))
+	await wait(func(): return main.player.pos2().distance_to(spot) > 8.0, 9.0)
+	await pause(0.6)
+	await shot("remonter_loin_du_bateau")
+	await press_text("Remonter à bord")
+	await check("de loin, « Remonter à bord » : on nage jusqu'au bateau et l'on monte", await wait(func(): return S.aboard() and not main._busy, 14.0))
+	if not S.aboard():
+		return
+	await pause(1.2)
+	# contre le ponton : trop haut pour y marcher, on se hisse
+	main.player.dismount()
+	S.store().ou = []
+	main.inter.only = []
+	S._moor()
+	var P := main.places.pier
+	main.player.can_swim = true
+	var wet := Vector2.INF
+	for k in 16:
+		for x: float in [1.7, 2.1, 2.5]:
+			var q := Vector2(P.x + x, P.y + 10.0 - k * 0.5)
+			if wet == Vector2.INF and main.walk.swimmable(q.x, q.y) and not main.walk.touches(q, 0.3) and main.walk.floor_at(q.x, q.y) < -100.0:
+				wet = q
+	main.player.afloat(wet, Vector2(-1, 0))
+	await pause(0.8)
+	await check("a cote du ponton, dans l'eau %s" % wet, main.player.swimming)
+	await check("on propose de sortir de l'eau", await wait(func(): return main.current != null and main.current.kind == "berge" or button(func(b): return b.text == "Sortir de l'eau") != null, 4.0))
+	await shot("remonter_ponton")
+	await tap(main.hud._jump.get_global_transform() * (main.hud._jump.size * 0.5))
+	await check("le bouton de saut hisse sur le ponton", await wait(func(): return not main.player.swimming and playing(), 5.0) and main.walk.height(main.player.pos2().x, main.player.pos2().y) > 0.2)
+	await pause(1.4)
+	await check("au sec, dans ses vetements", String(main.player.avatar.look.get("top", ["", 0])[0]) != Plongee.SUIT or String(Jeu.state.look.top[0]) == Plongee.SUIT)
+	await shot("remonter_au_sec")
 
 
 func e_abysses() -> void:
