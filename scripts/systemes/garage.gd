@@ -80,8 +80,6 @@ func tick(delta: float) -> void:
 	if now == _seen:
 		return
 	_seen = now
-	if id != "" and not visiting() and Jeu.home.get("garage", {}) != f:
-		Jeu.home["garage"] = f.duplicate()      # ceux qui viendront en visite les verront aussi
 	for n in _front:
 		if is_instance_valid(n):
 			n.queue_free()

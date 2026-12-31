@@ -4988,7 +4988,11 @@ func hote_visite() -> void:
 	for w: String in Habitants.order():
 		Jeu.set_flag("rencontre_" + w)
 	Visites.seul = 6.0
+	Jeu.state["vehicules"] = {"a": {"velo": 3, "moto": 1, "trottinette": 2}, "choix": "velo"}
 	await _start_state()
+	var g := main.batiments.suggest("remise", Vector2(52, 2), 0.0)
+	Jeu.monde.batiments["remise"] = {"b": "remise", "x": g.x, "z": g.y, "r": 0.0, "v": 0, "j": 0}
+	main.batiments.put("remise")
 	var v := main.share.visits
 	await check("sans ami, personne n'ecoute a la porte", not v.wanted())
 	var p := AmisPanel.new(main.share, "carnet")
@@ -5022,6 +5026,9 @@ func hote_visite() -> void:
 	p.close()
 	await until("b_ramasse", 60.0)
 	await check("son droit est retenu", Visites.right_of(main.share.friends[id].moi) == 2)
+	# un véhicule de plus pendant sa visite : elle le voit aussi
+	Vehicules.store().a["tandem"] = 0
+	flag("a_tandem")
 	await until("b_partie", 60.0)
 	await check("elle est repartie", await real_wait(func(): return not main.share.company(), 30.0))
 	await check("l'ile se referme toute seule", await real_wait(func(): return main.share.role == "", 30.0))
@@ -5065,6 +5072,25 @@ func ami_visite() -> void:
 	flag("b_vu")
 	await check("il me permet de ramasser", await real_wait(func(): return Jeu.right() == 2, 60.0))
 	flag("b_ramasse")
+	# son garage : ses véhicules, pas les miens
+	await must("son garage est la", await real_wait(func(): return Garage.where() == "remise", 10.0))
+	await until("a_tandem", 30.0)
+	await check("ses quatre vehicules (%s)" % str(Garage.fleet()), await real_wait(func(): return Garage.fleet().size() == 4 and Garage.fleet().get("velo") == 3 and not Garage.fleet().has("skateboard"), 10.0))
+	main.player.teleport(main.batiments.threshold("remise") + Vector2(0.4, 1.4), Vector2(0, -1))
+	await check("on les voit par la grande porte", await real_wait(func(): return main.garage._front.size() == 3, 8.0))
+	await pause(0.8)
+	await shot("garage_de_mika")
+	await main._go_in("remise")
+	await must("j'entre dans son garage", await real_wait(func(): return main.inside and playing() and main.room.lieu == "remise", 20.0))
+	var spots: Array = main.room.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "place_garage")
+	await check("quatre places, toutes prises (%d)" % spots.size(), spots.size() == 4 and spots.all(func(i: Interactable) -> bool: return i.data["la"]))
+	await pause(0.8)
+	await shot("dans_le_garage_de_mika")
+	main._act(spots[0])
+	await pause(0.4)
+	await check("on regarde, on ne prend pas", main.panel == null and main.player.ride.id == "")
+	await main._go_out("")
+	await real_wait(playing, 15.0)
 	await pause(1.0)
 	main.share.go_back()
 	await must("je rentre droit chez moi", await real_wait(func(): return Jeu.slot == "" and not Jeu.away() and main.share.role == "" and playing(), 150.0))

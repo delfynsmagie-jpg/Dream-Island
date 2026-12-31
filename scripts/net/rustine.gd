@@ -249,6 +249,8 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 			return at if a.size() == 2 else at + [1]
 		"fete":
 			return record("poses", k, v)
+		"garage":
+			return Protocole.num(v, 0, 31) if k in Garage.RANG else null
 	if s.begins_with("pris:"):
 		return Protocole.num(v, 0, 99, 1)
 	if s.begins_with("piece:") and not Plans.PIECES.has(s.trim_prefix("piece:")):

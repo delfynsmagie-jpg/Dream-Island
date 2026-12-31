@@ -20,7 +20,7 @@ const QUIET := 20.0                  ## on tente de se retrouver pendant ce temp
 const TRIES := 5                     ## codes faux avant une pause
 const REACH := 7.0                   ## distance maximale entre un ami et ce qu'il ramasse
 const PATIENCE := 4.0                ## secondes d'attente d'une réponse de l'hôte, sans compter les images trop longues
-const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "divers", "progres"]
+const EXTRAS := ["reserve", "habitants", "musee", "sol", "fentes", "fete", "divers", "progres", "garage"]
 
 var role := ""                       ## « », « hote » ou « ami »
 var stage := ""                      ## côté ami : « appel », « ile », « joue », « retour »
@@ -501,6 +501,8 @@ func _read(section: String) -> Dictionary:
 				return main.digs.cracks()
 			"fete":
 				return main.events.scenery()
+			"garage":
+				return Garage.fleet()
 			"divers":
 				return {"creatif": Jeu.creative(), "saison": Saison.of(), "meteo": Saison.weather(), "date": Saison.label(), "nom": Jeu.monde.get("nom", ""), "pierre": Jeu.quest("pierre") in ["reveillee", "finie"], "etoiles": str(Pickups.star_line()), "phare": int(Jeu.monde.get("phare", 0)) > 0}
 	return Rustine.view(Jeu.monde, section)
@@ -1606,6 +1608,11 @@ func _apply_rest(s: String, k: String, v: Variant) -> void:
 			else:
 				Jeu.visite.fete.erase(k)
 			main.events.show_scenery.call_deferred()
+		"garage":
+			if v != null:
+				Jeu.visite.garage[k] = v
+			else:
+				Jeu.visite.garage.erase(k)
 		"etat":
 			Salon.hear(k, v)
 			if k.begins_with("h:") or k in ["projets", "travaux", "visiteurs"]:
@@ -1943,6 +1950,7 @@ func _arrive(d: Dictionary) -> void:
 	w["maire"] = Protocole.text(d.get("maire"), Protocole.NOM_MAX)
 	for k: String in ["habitants", "musee", "sol", "fentes", "fete"]:
 		w[k] = Protocole.dict(plus.get(k)).duplicate(true)
+	w["garage"] = Rustine.clean_host({"garage": plus.get("garage")}).get("garage", {})
 	if w.droit >= Protocole.Droit.CONSTRUIRE or w.has("chez"):
 		w["reserve"] = _clean_reserve(plus.get("reserve"), w.has("chez"))
 	var more := Protocole.dict(plus.get("divers"))
