@@ -38,6 +38,7 @@ var folk: Habitants
 var residents: Residents
 var wheels: Vehicules
 var garage: Garage                   ## le garage du joueur, où ses véhicules sont rangés
+var new_year: NouvelAn               ## la nuit du 31 décembre, à minuit
 var pair: Equipage                   ## monter à deux : derrière un ami, ou un voisin derrière soi
 var garden: Potager
 var pets: Compagnons
@@ -322,11 +323,12 @@ func _build_systems() -> void:
 	hall = Palmares.new()
 	pair = Equipage.new()
 	garage = Garage.new()
+	new_year = NouvelAn.new()
 	marvels = Merveilles.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)

@@ -240,6 +240,8 @@ func _at_sea(b: String) -> void:
 # --- feu d'artifice ------------------------------------------------------------------------------------------------
 
 func _firing() -> bool:
+	if NouvelAn.sky:
+		return not main.inside               # la nuit du 31 décembre, pour tout le monde
 	if Jeu.in_town():
 		return not main.inside and Clock.is_between(22.0, 23.0) and not Saison.raining()      # chaque soir, au cœur de la fête
 	return not main.inside and (not Jeu.guest() or Jeu.visite.has("chez")) and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today() and Clock.is_between(21.0, 23.0)
@@ -249,7 +251,7 @@ func tick(_delta: float) -> void:
 	var on := _firing()
 	if on:
 		_sky.pos = main.player.global_position + Vector3(main.player.dir.x, 0, main.player.dir.y) * 0.7
-		if _told != Clock.today():
+		if _told != Clock.today() and not NouvelAn.sky:
 			_told = Clock.today()
 			main.hud.toast("Le feu d'artifice commence : lève les yeux !", Style.icon("eclat"))
 	if on != _sky.enabled:
@@ -330,7 +332,7 @@ func _process(delta: float) -> void:
 	_next -= delta
 	if _next > 0.0:
 		return
-	_next = randf_range(0.45, 1.5) if _gaze != Vector2.ZERO else randf_range(1.4, 3.2)
+	_next = (randf_range(0.45, 1.5) if _gaze != Vector2.ZERO else randf_range(1.4, 3.2)) * (0.6 if NouvelAn.sky else 1.0)
 	var p := main.player.global_position
 	if Jeu.in_town() and _gaze == Vector2.ZERO:
 		_next *= 0.55                        # c'est la fête : les bouquets se suivent

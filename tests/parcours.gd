@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -17,7 +17,7 @@ const GROUPS := {
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "remise", "balade", "palmares", "compagnon", "ferme", "animaux"],
-	"grotte": ["direct", "motifs", "grotte"],
+	"grotte": ["direct", "motifs", "grotte", "nouvel_an"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "galerie", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer", "sifflet"],
@@ -8260,6 +8260,49 @@ func e_palmares() -> void:
 	Porte.web_off = true
 	Caisse.server = ""
 	await shut()
+
+
+func e_nouvel_an() -> void:
+	## La nuit du 31 décembre : on l'annonce à midi, on compte les dix dernières secondes, le ciel s'ouvre, et chaque jour vaut une piécette.
+	await wait(playing, 8.0)
+	var at := func(mo: int, y: int, d: int, h: int, mi: int, s: int) -> void:
+		Clock.shift += float(Time.get_unix_time_from_datetime_dict({"year": y, "month": mo, "day": d, "hour": h, "minute": mi, "second": s})) - Clock.now()
+		Clock.count()
+	Jeu.state.calendrier.erase("an")
+	Jeu.state.calendrier.erase("an_dit")
+	at.call(12, 2026, 31, 15, 0, 0)
+	await check("on l'annonce dans l'apres-midi", await wait(func(): return int(Jeu.state.calendrier.get("an_dit", 0)) == 2027, 25.0))
+	await pause(0.8)
+	await shot("nouvel_an_annonce")
+	await wait(func(): return not main.news.busy(), 25.0)
+	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(2.0, 6.0))), Vector2(0, -1))
+	main.cam.snap()
+	at.call(12, 2026, 31, 23, 59, 47)
+	await check("le compte a rebours", await wait(func(): return is_instance_valid(main.new_year._sign) and main.new_year._sign.n <= 9, 12.0))
+	await shot("nouvel_an_neuf")
+	await wait(func(): return is_instance_valid(main.new_year._sign) and main.new_year._sign.n <= 2, 12.0)
+	await shot("nouvel_an_deux")
+	await check("minuit : bonne annee", await wait(func(): return is_instance_valid(main.new_year._card) and NouvelAn.sky, 12.0))
+	await pause(1.0)
+	await check("le compte s'efface", not is_instance_valid(main.new_year._sign))
+	await shot("nouvel_an_minuit")
+	await check("on peut regarder le ciel", await wait(func(): return main.town._sky.enabled, 4.0))
+	main.town._look_up()
+	await pause(4.0)
+	await shot("nouvel_an_ciel")
+	await pause(2.5)
+	await shot("nouvel_an_ciel_2")
+	await talk_through([], 6)
+	await wait(playing, 8.0)
+	var purse := int(Jeu.state.songes)
+	at.call(1, 2027, 1, 0, 0, 25)
+	await check("365 piecettes, une seule fois", await wait(func(): return int(Jeu.state.songes) == purse + 365, 25.0))
+	await pause(0.8)
+	await shot("nouvel_an_cadeau")
+	await pause(3.0)
+	await check("pas deux fois", int(Jeu.state.songes) == purse + 365)
+	at.call(1, 2027, 1, 0, 20, 0)
+	await check("un quart d'heure plus tard, le ciel se repose", await wait(func(): return not NouvelAn.sky and not main.town._sky.enabled, 6.0))
 
 
 func e_balade() -> void:

@@ -4626,6 +4626,25 @@ func t_liaison_lente() -> void:
 
 
 
+func t_nouvel_an() -> void:
+	## La nuit du 31 décembre : le bon instant, la bonne année, le nombre de jours.
+	var was := [Clock.shift, Clock.base]
+	var at := func(y: int, mo: int, d: int, h: int, mi: int, s: int) -> void:
+		Clock.shift += float(Time.get_unix_time_from_datetime_dict({"year": y, "month": mo, "day": d, "hour": h, "minute": mi, "second": s})) - Clock.now()
+	at.call(2026, 12, 31, 23, 59, 50)
+	check("dix secondes avant 2027 (%.1f)" % NouvelAn.left(), NouvelAn.year() == 2027 and absf(NouvelAn.left() - 10.0) < 0.6 and NouvelAn.days() == 365)
+	at.call(2027, 1, 1, 0, 5, 0)
+	check("cinq minutes apres, c'est toujours 2027 (%.0f)" % NouvelAn.left(), NouvelAn.year() == 2027 and absf(NouvelAn.left() + 300.0) < 1.0)
+	at.call(2027, 1, 6, 9, 0, 0)
+	check("la premiere semaine", NouvelAn.left() > -NouvelAn.SEMAINE and NouvelAn.left() < -5.0 * 86400.0)
+	at.call(2027, 7, 14, 12, 0, 0)
+	check("l'ete, on attend 2028, une annee de 366 jours", NouvelAn.year() == 2028 and NouvelAn.left() > 100.0 * 86400.0 and NouvelAn.days() == 366)
+	at.call(2027, 6, 1, 12, 0, 0)
+	check("au printemps, rien", NouvelAn.year() == 2027 and NouvelAn.left() < -NouvelAn.SEMAINE)
+	Clock.shift = was[0]
+	Clock.base = was[1]
+
+
 func t_visites() -> void:
 	## La liste d'amis : codes, ajouts, retraits, portes fermées, et un ami qui change de code.
 	var kept := {}
