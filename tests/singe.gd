@@ -1,7 +1,7 @@
 extends "res://tests/parcours.gd"
 ## Un joueur qui touche à tout, au hasard, pendant des heures de jeu : il ouvre, ferme, ramasse, construit, voyage, change de
 ## jour. On cherche les erreurs de script, les situations sans issue et les sauvegardes abîmées. Chaque hasard se rejoue.
-## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine|en_ville|souterrain|sous_la_mer]
+## godot --headless --fixed-fps 20 --path . res://tests/singe.tscn -- graine=1 duree=600 [depart=vitrine|en_ville|souterrain|sous_la_mer|aux_circuits|au_garage]
 ## avec un écran : photos=8 dossier=/tmp/x prend une image toutes les huit secondes, à regarder ensuite
 ## depart=reprise continue la partie déjà enregistrée (celle d'une ancienne version, par exemple) après l'avoir comparée au fichier.
 
@@ -448,3 +448,37 @@ func e_sous_la_mer() -> void:
 	if rng.randi() % 2 == 0:
 		await main._go_in("temple")
 		await wait(func(): return main.room is LieuTemple and playing(), 12.0)
+
+
+func e_aux_circuits() -> void:
+	## Au hasard dans les trois courses : l'accueil, la boutique, la course elle-même, et la centième victoire à portée de roue.
+	await e_direct()
+	Jeu.state.eclats = Jeu.threshold(14)
+	Rollers.mine().pts = 900
+	for k: String in ["voiture", "moto"]:
+		Rollers.book(k)["victoires"] = Rollers.CENT - 1
+	main.skates.go(Rollers.SORTES[rng.randi_range(0, 2)])
+	await wait(func(): return main.inside and main.room is LieuCircuit and playing(), 20.0)
+
+
+func e_au_garage() -> void:
+	## Un garage plein, et tout ce qui roule à deux : on entre, on repeint, on repart, on emmène un voisin.
+	await e_direct()
+	on_day(AVRIL + 1, 11.0)
+	Jeu.state.eclats = Jeu.threshold(21)
+	Jeu.state.songes = 9000
+	for k: String in Garage.RANG:
+		Vehicules.store().a[k] = rng.randi_range(0, 5)
+	for k: String in ["bateau", "avion", "helico"]:
+		Vehicules.store().a[k] = 1
+	Vehicules.store().choix = ["moto", "voiture", "tandem"][rng.randi_range(0, 2)]
+	var c := main.batiments.suggest("remise", Vector2(38, 10), 0.0)
+	Jeu.monde.batiments["remise"] = {"b": "remise", "x": c.x, "z": c.y, "r": 0.0, "v": 0, "j": 0}
+	main.batiments.put("remise")
+	main.walk.build_grid()
+	if rng.randi() % 2 == 0:
+		main._go_in("remise")
+		await wait(func(): return main.inside and playing(), 12.0)
+	else:
+		main.player.teleport(main.batiments.threshold("remise"), Vector2(0, 1))
+		main.wheels.toggle(Vehicules.current())
