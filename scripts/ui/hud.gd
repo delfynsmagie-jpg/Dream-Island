@@ -51,6 +51,7 @@ var _bag: Bouton
 var _gear: Bouton
 var _build: Bouton
 var _more: Array[Bouton] = []        ## actions secondaires, au-dessus de l'action principale
+var _acting := false                 ## une action est proposée
 var more_of: Interactable            ## ce à quoi ces actions-là se rapportent
 var _late := []                      ## [liste, pour quoi] qui attend que le doigt se relève
 var _purse: PanelContainer
@@ -320,6 +321,8 @@ func _build_emotes() -> void:
 	_ride_panel.add_child(_ride_box)
 	_ride_panel.visible = false
 	add_child(_ride_panel)
+	_emo_panel.visibility_changed.connect(_tuck)
+	_ride_panel.visibility_changed.connect(_tuck)
 
 
 func show_duos(who: Dictionary) -> void:
@@ -508,7 +511,7 @@ func _place_label() -> void:
 	# un long libellé passe au-dessus du bouton des gestes
 	if Rect2(_act_label.position, _act_label.size).intersects(Rect2(_emo.position, _emo.size).grow(4)):
 		_act_label.position.y = _emo.position.y - _act_label.size.y - 8.0
-	var y := _act_label.position.y if _act_label.visible else _act.position.y
+	var y := _act_label.position.y if _acting else _act.position.y
 	for b in _more:
 		b.size = b.custom_minimum_size
 		y -= b.size.y + 8.0
@@ -548,6 +551,14 @@ func _resay() -> void:
 	_place_label()
 
 
+func _tuck() -> void:
+	## La carte des gestes, ou celle des véhicules, s'ouvre par-dessus ce coin de l'écran : ce qu'elle couvrirait s'efface tant qu'elle est là.
+	var open := _emo_panel != null and _emo_panel.visible or _ride_panel != null and _ride_panel.visible
+	_act_label.visible = _acting and not open
+	for b in _more:
+		b.visible = not open
+
+
 func _set_more(list: Array, of: Interactable = null) -> void:
 	## Un bouton que l'on est en train de toucher ne disparaît pas sous le doigt : la nouvelle liste attend qu'il se relève.
 	## Et un bouton toujours proposé reste le même, au lieu d'être refait à chaque fois que l'on bouge.
@@ -577,6 +588,7 @@ func _set_more(list: Array, of: Interactable = null) -> void:
 	for b: Bouton in old.values():
 		remove_child(b)
 		b.queue_free()
+	_tuck()
 
 
 func say_empty() -> void:
@@ -592,7 +604,7 @@ func set_action(i: Interactable, gives: Array[String] = []) -> void:
 	_act.color = {"parler": Style.LAVANDE, "arbre": Style.MENTHE, "porte": Style.PECHE.darkened(0.05), "etoile": Style.SOLEIL.darkened(0.04)}.get(i.icon, Style.CORAIL) if on else Color("#d9d2e6")
 	_act.enabled = on
 	_act.queue_redraw()
-	_act_label.visible = on
+	_acting = on
 	_set_more(i.extra if on else [], i)
 	while _act_row.get_child_count() > 1:
 		var old := _act_row.get_child(1)
