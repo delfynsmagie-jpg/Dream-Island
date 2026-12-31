@@ -114,7 +114,7 @@ func room_ready(r: Interieur) -> void:
 		if not Jeu.flag("temple_vu"):
 			Jeu.set_flag("temple_vu")
 			main.news.push("Le temple englouti", Style.icon("descendre"), [[Style.icon("bulles"), "Ici, on respire. Prends ton temps."], [Style.icon("porte"), "Ouvre la grande porte pour entrer dans le donjon."]], Style.CIEL)
-	elif r is LieuDefi and not _met.has(r.lieu):
+	elif r is LieuDefi and not r is LieuPre and not _met.has(r.lieu):
 		_met[r.lieu] = true
 		main.news.push(Db.batiments[r.lieu].nom, Style.icon(Db.batiments[r.lieu].icone), [[Style.icon("parler"), "Parle à %s, au comptoir, pour jouer" % Db.hotes[HOTES[r.lieu]].nom]], Style.CORAIL)
 

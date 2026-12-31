@@ -29,6 +29,7 @@ const GROUPS := {
 	"maison2": ["direct", "cabane", "arcade", "boutons"],
 	"stade": ["direct", "stade", "colosse"],
 	"concours": ["direct", "concours"],
+	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
@@ -9437,13 +9438,9 @@ func e_sentier() -> void:
 func e_duos() -> void:
 	## Se taper dans la main, un câlin, une danse à deux, avec un habitant tout proche.
 	await _known()
-	var v: Voisin = null
-	for w: String in main.folk.all:
-		var o := main.folk.all[w] as Voisin
-		if o and o.visible and not o.is_sleeping():
-			v = o
-			break
-	if not await check("un habitant est dehors", v != null):
+	var who := await _settle_one()
+	var v: Voisin = main.folk.all.get(who)
+	if not await check("un habitant est dehors", v != null and await wait(func(): return is_instance_valid(v) and v.visible and not v.is_sleeping(), 30.0)):
 		return
 	for k: Array in [["tape", 0.52], ["calin", 1.5], ["danse", 2.6]]:
 		v.force_near(main.player.pos2() + Vector2(1.2, 0.2), Vector2(-1, 0))
@@ -10047,7 +10044,9 @@ func e_boutons() -> void:
 	main.player.teleport(c + Vector2(-1.8, 1.6), Vector2(0, -1))
 	await pause(0.3)
 	main.player.teleport(c + Vector2(-1.8, 0.6), Vector2(0, -1))
-	await check("la dalle ouvre la haie bleue", await wait(func(): return Mecanismes.active(o.store[hedge]), 3.0) and not main.walk.blocked(c + Vector2(-2.6, -2.0), 0.1))
+	var opened := await wait(func(): return Mecanismes.active(o.store[hedge]), 3.0)
+	log_line("dalle : %s, ouverte %s, dalles %s, on est a %s, dalle a %s, sous nos pieds « %s », bloque %s" % [slab, opened, str(o.slabs()), str(main.player.pos2()), str(c + Vector2(-1.8, 0.6)), main.gears._slab, main.walk.blocked(c + Vector2(-2.6, -2.0), 0.1)])
+	await check("la dalle ouvre la haie bleue", opened and not main.walk.blocked(c + Vector2(-2.6, -2.0), 0.1))
 	await pause(1.1)
 	await shot("dalle_haie")
 	var i: Interactable = o._acts[lamp][0]
@@ -10206,9 +10205,12 @@ func e_colosse() -> void:
 
 func e_concours() -> void:
 	## Le concours des compagnons : on s'inscrit chez Brume, trois épreuves, un podium, une cocarde.
-	Jeu.state["compagnons"] = Jeu.state.get("compagnons", {})
-	if Compagnons.all().is_empty():
-		main.pets.adopt("chaton", "Moka") if main.pets.has_method("adopt") else null
+	await wait(playing, 8.0)
+	Jeu.state.eclats = Jeu.threshold(12)
+	Compagnons.store().liste = []
+	Compagnons.welcome_gift("chaton", 4, 1, 2, "Moka")
+	Compagnons.choose(0)
+	main.pets.refresh()
 	await check("le concours est ouvert", Champions.open_())
 	await check("on a un compagnon", not Compagnons.current().is_empty())
 	await check("la proposition se fait chez Brume", main.contest.menu(Habitants.keeper(Compagnons.SHOP)).size() == 1)
@@ -10276,3 +10278,78 @@ func e_concours() -> void:
 	await shot("concours_apres")
 	await main._go_out("")
 	await check("retour sur l'ile", await wait(func(): return not main.inside and playing(), 12.0))
+
+
+func e_restaurant() -> void:
+	## Mon restaurant : la carte, un plat du jour, un petit service avec les habitants de l'ile, la paie, la caisse.
+	Jeu.state.eclats = Jeu.threshold(18)
+	Jeu.state.songes = 3000
+	for r: String in Db.recettes:
+		if Db.recettes[r].get("lieu", "") == "cuisine" and int(Db.recettes[r].get("niv", 0)) <= 12 and r not in Jeu.state.recettes:
+			Jeu.state.recettes.append(r)
+	if not await _raise("restaurant"):
+		return
+	await pause(0.5)
+	await shot("restaurant_dehors")
+	main._go_in("restaurant")
+	if not await check("on entre", await wait(func(): return main.inside and main.room.lieu == "restaurant" and playing(), 14.0)):
+		return
+	await pause(0.8)
+	await shot("restaurant_dedans")
+	var e := main.eatery
+	await check("une carte de trois plats au moins (%s)" % str(Restaurant.card()), Restaurant.card().size() >= 3)
+	await check("des habitants viendront (%d)" % Restaurant.guests().size(), Restaurant.guests().size() >= 6)
+	e.open()
+	await pause(0.7)
+	await shot("restaurant_menu")
+	main.panel.close()
+	await wait(playing, 5.0)
+	e._open_card()
+	await pause(0.7)
+	await shot("restaurant_carte")
+	main.panel.close()
+	await wait(playing, 5.0)
+	var dish: String = Restaurant.card()[0]
+	Jeu.add_item(dish, 2)
+	e._open_day()
+	await wait(func(): return main.panel is ChoixPanel, 4.0)
+	await pause(0.5)
+	await press_node(main.panel.find_children("*", "Tuile", true, false)[0])
+	await check("le plat du jour est choisi", await wait(func(): return Restaurant.store().jour == dish, 4.0) and Jeu.total(dish) == 1)
+	await wait(playing, 5.0)
+	var had := int(Jeu.state.songes)
+	e.serve(0)
+	if not await check("le service commence", await wait(func(): return e.game != null and e.game.running, 16.0)):
+		return
+	var g := e.game
+	var u := e.ui
+	await wait(func(): return g.clients.size() >= 2, 20.0)
+	await shot("restaurant_service")
+	var guard := 0
+	while is_instance_valid(g) and g.running and guard < 9000:
+		guard += 1
+		if g.jobs.is_empty():
+			var hungry: Array = g.clients.filter(func(c: Dictionary) -> bool: return c.pas == Service.Pas.ATTEND)
+			if not hungry.is_empty():
+				var c: Dictionary = hungry[0]
+				if c.plat not in g.tray:
+					if g.tray.size() >= g.room_on_tray():
+						g.drop(0)
+					u.tap(u.plates().filter(func(l: Array) -> bool: return l[0] == c.plat)[0][1].get_center())
+				u.tap(u.bubble(c))
+				if g.done == 2:
+					await pause(0.3)
+					await shot("restaurant_plateau")
+		await get_tree().process_frame
+	await check("la page de fin", await wait(func(): return main.panel is ConcertPanel, 10.0))
+	await pause(1.2)
+	await shot("restaurant_fin")
+	await press_text("Terminer")
+	await wait(playing, 8.0)
+	await check("des clients contents, des piecettes (+%d), une etoile (%d)" % [int(Jeu.state.songes) - had, Restaurant.stars()], int(Jeu.state.songes) > had and int(Restaurant.store().clients) >= 4)
+	Restaurant.store()["caisse"] = Clock.tour - 5
+	had = int(Jeu.state.songes)
+	e._collect()
+	await check("la caisse se vide une fois", int(Jeu.state.songes) > had and Restaurant.takings() == 0)
+	await main._go_out("")
+	await check("on ressort devant", await wait(func(): return not main.inside and playing(), 12.0))

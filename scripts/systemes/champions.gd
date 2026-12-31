@@ -173,14 +173,12 @@ func _stage() -> void:
 	match step:
 		"course":
 			_set_race()
-			ui.pad.tip = ""
 			ui.pad.add_key("saut", "saut", Style.CORAIL, 92, Vector2(134, 134), "Saute !")
 		"grace":
 			_set_grace()
 		"rapporte":
-			_set_fetch()
-			ui.pad.tip = ""
 			ui.pad.add_key("lance", "balle", Style.CORAIL, 92, Vector2(134, 134), "Lancer")
+			_set_fetch()
 	ui.pad.stick_off = true
 	if not ui.pad.hit.is_connected(_hit):
 		ui.pad.hit.connect(_hit)

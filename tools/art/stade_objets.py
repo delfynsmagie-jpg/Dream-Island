@@ -55,15 +55,15 @@ def statue_colosse():
 
 def cocarde(metal):
     """Une cocarde plissee, avec sa patte au milieu et ses deux rubans, sur un petit chevalet."""
-    P = T(0, 0.30, 0.02) @ Rx(-0.20); ms = []
+    P = T(0, 0.30, 0.02) @ Rx(-12); ms = []
     for k in range(20):
-        a = k / 20 * 2 * PI; ms.append(B(0.050, 0.075, 0.020, 0, 0.098, 0.004 * (k % 2), 1 if k % 2 == 0 else 2, None, r=0.004).transform(P @ Rz(a)))
+        a = k * 18; ms.append(B(0.050, 0.075, 0.020, 0, 0.098, 0.004 * (k % 2), 1 if k % 2 == 0 else 2, None, r=0.004).transform(P @ Rz(a)))
     for k in range(16):
-        a = (k + 0.5) / 16 * 2 * PI; ms.append(B(0.040, 0.045, 0.018, 0, 0.072, 0.016, 2 if k % 2 == 0 else 1, None, r=0.004).transform(P @ Rz(a)))
-    ms += [Cy(0.082, 0.078, 0.030, zone=0, c=H(metal), seg=28).transform(P @ T(0, 0, 0.012) @ Rx(PI / 2)), Cy(0.066, 0.064, 0.010, zone=0, c=H("#FFF6E0"), seg=24).transform(P @ T(0, 0, 0.040) @ Rx(PI / 2))]
+        a = (k + 0.5) * 22.5; ms.append(B(0.040, 0.045, 0.018, 0, 0.072, 0.016, 2 if k % 2 == 0 else 1, None, r=0.004).transform(P @ Rz(a)))
+    ms += [Cy(0.082, 0.078, 0.030, zone=0, c=H(metal), seg=28).transform(P @ T(0, 0, 0.012) @ Rx(90)), Cy(0.066, 0.064, 0.010, zone=0, c=H("#FFF6E0"), seg=24).transform(P @ T(0, 0, 0.040) @ Rx(90))]
     ms += [Sp(0.024, 0.019, 0.008, 0, -0.012, 0.050, 0, H(metal), 14, 9).transform(P)] + [Sp(0.0095, 0.012, 0.007, x, y, 0.050, 0, H(metal), 10, 7).transform(P) for x, y in ((-0.030, 0.012), (-0.011, 0.028), (0.011, 0.028), (0.030, 0.012))]
     for s_ in (-1, 1):
-        ms += [B(0.052, 0.17, 0.010, 0, -0.17, -0.006, 1, None, r=0.003).transform(P @ T(s_ * 0.030, -0.03, 0) @ Rz(s_ * 0.24)), B(0.018, 0.165, 0.004, 0, -0.168, 0.001, 2, None, r=0.001).transform(P @ T(s_ * 0.030, -0.03, 0) @ Rz(s_ * 0.24))]
+        ms += [B(0.052, 0.17, 0.010, 0, -0.17, -0.006, 1, None, r=0.003).transform(P @ T(s_ * 0.030, -0.03, 0) @ Rz(s_ * 14)), B(0.018, 0.165, 0.004, 0, -0.168, 0.001, 2, None, r=0.001).transform(P @ T(s_ * 0.030, -0.03, 0) @ Rz(s_ * 14))]
     wood = H("#A87B55")
     return ms + [B(0.24, 0.022, 0.15, 0, 0, 0, 0, wood, r=0.008), Tu([(-0.085, 0.02, 0.05), (0, 0.42, -0.055)], 0.008, 0, wood, 8, n=6), Tu([(0.085, 0.02, 0.05), (0, 0.42, -0.055)], 0.008, 0, wood, 8, n=6), Tu([(0, 0.02, -0.065), (0, 0.42, -0.055)], 0.008, 0, wood, 8, n=6), B(0.20, 0.018, 0.022, 0, 0.055, 0.048, 0, wood, r=0.005)]
 
