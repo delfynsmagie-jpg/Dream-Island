@@ -100,6 +100,7 @@ func _ready() -> void:
 	l.sort_custom(func(a: String, b: String) -> bool: return _slow[a][1] > _slow[b][1])
 	for k: String in l.slice(0, 12):
 		print("[lent] %4.0f ms, %d fois : %s" % [_slow[k][1], _slow[k][0], k])
+	await wait(func(): return not main._busy and main.voile.is_open(), 60.0)      # une île se charge peut-être encore : on n'efface pas la partie sous ses pieds
 	Jeu.erase()
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	log_line("PARCOURS_FINI")

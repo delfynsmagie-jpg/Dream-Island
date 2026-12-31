@@ -10,6 +10,7 @@ const VEILLE := 43200.0              ## on l'annonce dès midi, la veille
 const SEMAINE := 7.0 * 86400.0
 
 static var sky := false              ## le ciel de minuit est en fête
+static var minute := false           ## le compte, puis « Bonne année », tiennent l'écran : les autres nouvelles attendent leur tour
 
 var _sign: CompteRebours
 var _look := 1.0
@@ -49,6 +50,7 @@ func _process(delta: float) -> void:
 	_look = 0.05 if absf(l) < 30.0 else 1.0
 	sky = l <= 0.0 and l > -FEU
 	var seen: bool = main.mode in [Main.Mode.JEU, Main.Mode.DIALOGUE] and Jeu.state.get("started", false)      # une course garde tout l'écran
+	minute = seen and l < COMPTE + 2.0 and l > -8.5
 	if seen and l > 0.0 and l <= COMPTE:
 		_count(ceili(l))
 	elif is_instance_valid(_sign):
@@ -129,3 +131,4 @@ func clear() -> void:
 	if is_instance_valid(_sign):
 		_sign.queue_free()
 	_sign = null
+	minute = false
