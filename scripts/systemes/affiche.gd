@@ -282,6 +282,11 @@ func list() -> Array:
 	out.append(_town(now))
 	out.append(_recess())
 	out.append(_houses())
+	out.append(_giant())
+	out.append(_islands())
+	out.append(_beasts())
+	if Feuilleton.current() != "":
+		out.append(_tale(Feuilleton.current()))
 	out.append(_stage())
 	out.append(_jobs())
 	out.append_array(_real_feasts())
@@ -382,6 +387,42 @@ func _houses() -> Dictionary:
 		"desc": "Trois maisons de Belle-Étoile. L'arène et ses gants en mousse, à un contre un ou deux contre deux. Le manoir, ses ombres et son baron, seul ou à trois au plus. Et le Grand Parcours, plein d'obstacles.",
 		"lignes": [[Style.icon("etoile"), "Des points à échanger sur place"], [Style.icon("songe"), "Des piécettes au bout du parcours", true, Besoins.OR]],
 		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _giant() -> Dictionary:
+	## Le boss du dimanche.
+	var ok := Jeu.open("colosse") or Jeu.loose()
+	var s := Colosse.when() if ok else ["Au niveau %d" % int(Db.cles.colosse), false, 52.0]
+	return {"id": "colosse", "nom": "Le Colosse du dimanche", "tex": Style.icon("couronne"), "couleur": Color("#d9453f"), "heures": "Tous les dimanches, à Belle-Étoile", "s": s,
+		"desc": "Un géant de quatre mètres prend le terrain du Stade. À cinq, on lui tire des ballons géants dessus jusqu'à ce qu'il s'écroule. Le reste de la semaine, on y joue au foot, à trois contre trois.",
+		"lignes": [[Style.icon("amis"), "Cinq joueurs : tes amis, et des habitants pour compléter"]], "lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _islands() -> Dictionary:
+	## Le concours de la plus belle île : on vote toute la semaine, le résultat tombe le dimanche soir.
+	var ok := Jeu.open("concours_iles") or Jeu.loose()
+	var s := ["Au niveau %d" % int(Db.cles.concours_iles), false, 51.0]
+	if ok:
+		s = ["Dernier jour pour voter", true, 0.0] if Clock.weekday() == 7 else ["Résultat dimanche", false, (7 - Clock.weekday()) * 24.0 + 24.0 - fposmod(Clock.hour, 24.0)]
+	return {"id": "concours", "nom": "Le concours de la plus belle île", "tex": Style.icon("vote"), "couleur": Color("#f0955a"), "heures": "Chaque semaine, dans ton téléphone", "s": s,
+		"desc": "Inscris ton île, puis visite celles des autres joueurs et donne-leur des cœurs. Les trois plus belles gagnent un trophée, chaque dimanche.",
+		"lignes": [[Style.icon("telephone"), "Dans ton téléphone, touche « Concours »"]], "lieu": Vector2.INF, "repere": ""}
+
+
+func _beasts() -> Dictionary:
+	## Le concours des compagnons, chez Brume.
+	var ok := Champions.open_()
+	return {"id": "betes", "nom": "Le concours des compagnons", "tex": Style.icon("coupe"), "couleur": Color("#63b98d"), "heures": "À la jardinerie, aux heures d'ouverture", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.concours_betes), ok, 33.0],
+		"desc": "Trois épreuves pour ton compagnon : la course de haies, la grâce, et la balle rapportée. Demande à Brume.",
+		"lignes": [[Style.icon("coupe"), "Des cocardes d'or, d'argent et de bronze"]], "lieu": main.batiments.threshold("jardinerie") if ok and main.data.id() == "" else Vector2.INF, "repere": "coupe"}
+
+
+func _tale(id: String) -> Dictionary:
+	## L'histoire du moment entre deux habitants.
+	var h := Feuilleton.story(id)
+	var q := Quetes.info("conte:" + id)
+	return {"id": "conte", "nom": h.titre, "tex": Style.icon(h.icone), "couleur": Style.CORAIL, "heures": "En ce moment, sur ton île", "s": ["En ce moment", true, 0.0], "desc": String(h.annonce) + "\n\nMaintenant : " + String(q.desc), "lignes": [[Style.icon("quete"), String(q.sous)]] + q.gain,
+		"lieu": Quetes.place("conte:" + id, main), "repere": "coeur"}
 
 
 func _town(now: float) -> Dictionary:

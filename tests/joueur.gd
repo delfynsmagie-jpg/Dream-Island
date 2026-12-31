@@ -94,6 +94,7 @@ func _jump_to(chapter: String) -> void:
 		main.pets.refresh()
 	Jeu.state["vu_niveau"] = Jeu.level()
 	Progres.refresh_trials()
+	main.nouvelles.refresh()
 	main._refresh_goal()
 	await pause(1.0)
 

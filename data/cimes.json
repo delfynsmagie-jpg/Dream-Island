@@ -433,8 +433,8 @@
    "rencontre": [
     "Halte. Qui a posé le pied sur mon île sans prévenir ?|pensif",
     "Escarbille. Forgeronne. Cette forge a trois cents ans, et elle est encore droite. Moi aussi.|content|nod",
-    "Là-haut, Sire Fournaise s'est installé dans le volcan. Il fait un bruit de casserole toutes les nuits. Il m'a même pris mon soufflet.|triste",
-    "Les trois braseros de l'île ouvraient sa porte. Il les a éteints. Rallume-les avec des pierres de feu, et on verra ce que tu vaux.|content"
+    "Là-haut, Sire Fournaise s'est installé dans le volcan. Il fait un bruit de casserole la nuit. Il m'a même pris mon soufflet.|triste",
+    "Les trois braseros de l'île ouvraient sa porte. Il les a éteints. Rallume-les avec des pierres de feu, et on verra.|content"
    ],
    "attente": [
     "C'est donc ça, ton île. C'est vert. C'est très vert. On s'habitue ?|surpris",
@@ -523,7 +523,7 @@
    ],
    "coeur5": [
     "J'ai retrouvé la cuillère. La première. Tordue, noire, pas présentable.|content",
-    "Je l'ai regardée, et je me suis dit : elle a servi tous les jours pendant des années, et personne n'a jamais remarqué qu'elle était tordue.|pensif",
+    "Je l'ai regardée, et je me suis dit : elle a servi tous les jours, et personne n'a jamais remarqué qu'elle était tordue.|pensif",
     "Sauf moi.|triste",
     "Alors voilà. J'ai décidé d'arrêter de te parler de ce qui est tordu. Assieds-toi, {nom}. Le chocolat est chaud.|content|happy"
    ],
@@ -595,7 +595,7 @@
    "rencontre": [
     "Qui va là ? Parle doucement : la neige écoute.|pensif",
     "Grésil. Je garde la grande montagne. Elle ne risque pas de s'envoler, mais on ne sait jamais.|content|nod",
-    "Le Roi Glaglagla s'est enfermé dedans, dans son palais. Il a pris les trois cloches du Nord dans la glace, pour qu'on ne le réveille plus.|triste",
+    "Le Roi Glaglagla s'est enfermé dedans. Il a pris les trois cloches du Nord dans la glace, pour qu'on ne le réveille plus.|triste",
     "Un peu de feu, et la glace fondra. Libère les cloches, elles sonneront, et sa porte s'ouvrira. Si tu y arrives, on discutera.|content"
    ],
    "attente": [
@@ -679,7 +679,7 @@
    ],
    "coeur3": [
     "Je vais te dire pourquoi je garde cette montagne.|pensif",
-    "Un hiver, un petit s'y est perdu. J'ai marché toute la nuit. Je l'ai trouvé au matin, assis, qui chantait pour ne pas avoir peur.|triste",
+    "Un hiver, un petit s'y est perdu. J'ai marché toute la nuit. Je l'ai trouvé au matin, qui chantait pour ne pas avoir peur.|triste",
     "Depuis, je reste. Au cas où quelqu'un chanterait.|content|nod"
    ],
    "coeur5": [
