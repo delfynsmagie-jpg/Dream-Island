@@ -229,7 +229,10 @@ func _back_home(s: String) -> void:
 	if Jeu.in_town() and Guide.PAS[s][3] == "grand_port" and s != "paquebot" or there == Nuages.ID and String(Guide.PAS[s][3]).begins_with("ciel:") or there == c:
 		return
 	await _outside()
-	await main.travel.go("")
+	if Jeu.in_town():
+		await main.city.leave()          # par le paquebot, comme un vrai joueur : ceux que l'on a croisés en ville y restent
+	else:
+		await main.travel.go("")
 	await check("de retour sur mon ile", await wait(func(): return main.data.id() == "" and playing(), 200.0))
 
 
@@ -2149,6 +2152,7 @@ func p_voyage_froid() -> void:
 func _why_not(title: String) -> void:
 	## Une carte touchée qui ne répond pas : on note tout ce qui pourrait l'expliquer, puis on retouche.
 	var p := main.panel as ChoixPanel
+	log_line("  page « %s » (%s), ensemble %s, amis %s, role « %s », ville %s, voyage %s, duel « %s »" % [p.heading, p.note, main.duel.can(), str(main.share.pals().keys()), main.share.role, main.share.town.on, main.share.trip.on, main.duel.step])
 	for t: Tuile in p.find_children("*", "Tuile", true, false):
 		log_line("  carte %s, ouverte %s, %s, de %s, bouge %.1f" % [t.title, t.on, t.get_global_rect(), t._from, t._moved])
 	log_line("  fenetre %s, ouverture %s, vitre %s, defile %s, libre %s, perles %d, enfants %s" % [p._sc.get_global_rect(), p._open, p._glass, p._sc.scroll_vertical, Voyages.free_trip(), Jeu.total("perle_reve"), str(main.layer.get_children().map(func(c: Node) -> String: return "%s %s" % [c.name, str((c as Control).visible) if c is Control else ""]))])
