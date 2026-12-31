@@ -32,10 +32,10 @@ jobs:
           - { nom: modes, scenes: "avancee creatif village jeux:2 arret" }
           - { nom: ville, scenes: "ville:2 recre groupe grotte motifs betes" }
           - { nom: aventures, scenes: "aventure mer abysses defis ensemble intrus" }
-          - { nom: internet, scenes: "ws:prive ws:sortie ws:voyage ws:loin ville:internet ville:villes ville:rencontre" }
+          - { nom: internet, scenes: "ws:prive ws:sortie ws:voyage ws:loin relais:internet relais:villes relais:rencontre" }
           - { nom: visites, scenes: "ws:appel ws:visite ws:carnet deux:enville ws:nouveau" }
           - { nom: promenades, scenes: "ws:balade ws:barque ws:rallye ws:fosse ws:gestes ws:vivants" }
-          - { nom: courses, scenes: "ws:stade ws:piste ws:petits" }
+          - { nom: courses, scenes: "ws:stade ws:piste ws:petits ws:conte" }
           - { nom: donjons, scenes: "ws:donjons ws:cimes2 ws:partir" }
     steps:
       - uses: actions/checkout@v7

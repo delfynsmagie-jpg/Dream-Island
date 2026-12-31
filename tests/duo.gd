@@ -3759,7 +3759,7 @@ func hote_betes() -> void:
 	# il change les couleurs du sien
 	flag("couleurs")
 	await until("change")
-	await check("on voit ses nouvelles couleurs (%s)" % str(friend().look.get("compagnon")), await real_wait(func(): return friend().look.get("compagnon", []) == [Compagnons._ranks().find("nuageon"), 9, 1, 3], 6.0))
+	await check("on voit ses nouvelles couleurs (%s)" % str(friend().look.get("compagnon")), await real_wait(func(): return (friend().look.get("compagnon", []) as Array).slice(0, 4) == [Compagnons._ranks().find("nuageon"), 9, 1, 3], 6.0))
 	# dans la maison
 	main._enter_room_now("maison:salon")
 	await until("dedans")

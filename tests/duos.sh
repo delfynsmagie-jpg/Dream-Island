@@ -1,7 +1,7 @@
 #!/bin/bash
 # Plusieurs copies du jeu se parlent sur cette machine, sans image, chacune avec sa partie.
-#   bash tests/duos.sh [ws:|ville:|deux:]scène[:amis] …
-# sans préfixe : par le réseau local ; « ws: » : par le petit serveur (dossier serveur, port 8787) ; « ville: » : ses rencontres en ville ;
+#   bash tests/duos.sh [ws:|relais:|deux:]scène[:amis] …
+# sans préfixe : par le réseau local ; « ws: » : par le petit serveur (dossier serveur, port 8787) ; « relais: » : ses rencontres en ville ;
 # « deux: » : les deux à la fois.
 # Une scène ratée est rejouée une fois : deux jeux au même instant se gênent parfois. Deux échecs de suite, et l'essai échoue.
 OUT=${OUT:-captures-duos}
@@ -30,7 +30,7 @@ un() { # scène, amis, réglage du serveur, dossier
 
 for x in "$@"; do
   srv=""
-  case "$x" in ws:*) srv="serveur=$SERVEUR"; x=${x#ws:} ;; ville:*) srv="relais=$SERVEUR"; x=${x#ville:} ;; deux:*) srv="serveur=$SERVEUR relais=$SERVEUR"; x=${x#deux:} ;; esac
+  case "$x" in ws:*) srv="serveur=$SERVEUR"; x=${x#ws:} ;; relais:*) srv="relais=$SERVEUR"; x=${x#relais:} ;; deux:*) srv="serveur=$SERVEUR relais=$SERVEUR"; x=${x#deux:} ;; esac
   s=${x%%:*}; n=1; [ "$x" != "$s" ] && n=${x#*:}
   bon=non
   for essai in 1 2; do
