@@ -265,6 +265,8 @@ func _hears(from: int, kind: int, data: Variant) -> void:
 				friends[from].look = Protocole.look(d.get("l"))
 				friends[from].noeud.wear(friends[from].look)
 				web.send_all(M.TENUE, {"id": from, "l": friends[from].look}, _known(from))
+			M.JEU:
+				_pass(from, d)
 		return
 	var id := Protocole.num(d.get("id"), 0, 1 << 30)
 	match kind:
@@ -287,6 +289,10 @@ func _hears(from: int, kind: int, data: Variant) -> void:
 			_gesture(id, Protocole.text(d.get("n"), 12))
 		M.PHRASE:
 			_words(id, d)
+		M.JEU:
+			var who := Protocole.num(d.get("de"), 0, 1 << 30)
+			if friends.get(who, {}).has("noeud"):
+				share.live_hears(who, d)
 		M.TENUE:
 			if friends.has(id):
 				friends[id].look = Protocole.look(d.get("l"))
@@ -360,6 +366,34 @@ func _tell(kind: int, d: Dictionary) -> void:
 	else:
 		d["id"] = 1
 		web.send_all(kind, d, _known())
+
+
+func play(d: Dictionary) -> void:
+	## Un mot d'un jeu à plusieurs, ou de ce qui vit autour de nous (voir Partage.live_say).
+	if not on or _me == 0:
+		return
+	if _me > 1:
+		web.send(1, M.JEU, d)
+	else:
+		web.send_all(M.JEU, d.merged({"de": 1}), _known())
+
+
+func _pass(id: int, d: Dictionary) -> void:
+	## Le numéro 1 le passe aux autres, signé du vrai numéro de son auteur ; ni pavés, ni rafales.
+	var f: Dictionary = friends[id]
+	if not d.has("m") or var_to_bytes(d).size() > Partage.RECRE_MAX:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(f.get("jeu_t", 0)) > 1000:
+		f["jeu_t"] = now
+		f["jeu_n"] = 0
+	f["jeu_n"] = int(f.get("jeu_n", 0)) + 1
+	if int(f.jeu_n) > Partage.RECRE_DEBIT:
+		return
+	d = d.duplicate()
+	d["de"] = id
+	web.send_all(M.JEU, d, _known(id))
+	share.live_hears(id, d)
 
 
 func on_map() -> Array:

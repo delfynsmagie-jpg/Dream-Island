@@ -407,6 +407,13 @@ func _finish() -> void:
 
 # --- le bilan -----------------------------------------------------------------------------------------------------------------------------------------
 
+func tally() -> int:
+	## Un seul nombre, pour comparer deux pilotes : le plus grand gagne.
+	if kind != "anneaux":
+		return pts
+	return pts * 100 + (maxi(0, roundi((time * 2.0 - t) * 10.0)) if pts == total else 0)
+
+
 func mark() -> float:
 	return t if kind == "anneaux" else float(pts)
 

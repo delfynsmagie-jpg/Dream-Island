@@ -19,6 +19,7 @@ var guided := false                  ## chez un ami : c'est son téléphone qui 
 var town := false                    ## dans la grande ville
 var shift := 0.0                     ## écart avec l'horloge du téléphone, en secondes : celui de l'hôte, ou celui d'un essai
 var base := 0.0                      ## pour les essais : une montre que l'on a réglée le reste en rentrant chez soi. Zéro dans le jeu
+var skew := 0.0                      ## chez quelqu'un : le petit écart entre sa montre et la nôtre, pour ce qui bouge en même temps sur les deux écrans
 
 ## l'heure qu'il est, de 0 à 24. Dans le jeu, personne ne la règle : l'écrire ne sert qu'aux essais, qui reculent ou avancent la montre.
 var hour: float:
@@ -46,6 +47,20 @@ func _read_zone() -> void:
 func now() -> float:
 	## Secondes écoulées depuis 1970, à l'heure d'ici.
 	return Time.get_unix_time_from_system() + _bias + shift
+
+
+func live() -> float:
+	## L'instant partagé : le même, à une fraction de seconde près, sur tous les téléphones réunis ici (voir Ronde).
+	return now() + skew
+
+
+func tune(host: float) -> void:
+	## Sa montre à lui, telle qu'elle nous arrive : toujours un peu en retard, du temps du voyage. La nouvelle la plus rapide est la plus juste.
+	var d := host - now()
+	if absf(d - skew) > 1.5:
+		skew = d
+	else:
+		skew = lerpf(skew, d, 0.5 if d > skew else 0.004)
 
 
 func world() -> float:
@@ -172,11 +187,14 @@ func follow(host: float) -> void:
 	if absf(d) > 2.0:
 		shift = clampf(shift + d, -ECART, ECART)
 		_hour = fposmod(now() / 3600.0, 24.0)
+		skew = 0.0
+	tune(host)
 
 
 func home() -> void:
 	## De retour chez soi, à l'heure de son téléphone.
 	shift = base
+	skew = 0.0
 	_hour = fposmod(now() / 3600.0, 24.0)
 
 

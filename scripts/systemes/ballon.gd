@@ -42,7 +42,7 @@ func act(i: Interactable) -> bool:
 		return true
 	var c := ChoixPanel.new("La montgolfière", "Le ballon se guide avec le manche, et le brûleur le fait monter. En haut, on peut sauter : le parachute s'ouvre toujours.", Vector2(1060, 520))
 	c.options.append(["Une balade", "Au-dessus de ton île, aussi longtemps que tu veux.", "ballon", func() -> void: _begin.call_deferred(true), true, Style.CIEL])
-	c.options.append(["Le grand saut", "Six anneaux, une cible. Record : %d points." % int(mine("saut").record), "parachute", func() -> void: _begin.call_deferred(false), true, Style.CORAIL])
+	c.options.append(["Le grand saut", "Six anneaux, une cible. Record : %d points." % int(mine("saut").record), "parachute", func() -> void: main.duel.ask("saut", _begin.bind(false)), true, Style.CORAIL])
 	main._open_panel(c)
 	return true
 

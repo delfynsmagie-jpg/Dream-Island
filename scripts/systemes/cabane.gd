@@ -34,10 +34,19 @@ func act(i: Interactable) -> bool:
 			_up(i)
 		"borne_jeu":
 			Son.play("ui_ouvrir", -6.0)
-			main._open_panel(BornePanel.create(Db.items.get(i.data.de.store.get(i.data.pose, {}).get("i", ""), {}).get("jeu", "casse")))
+			var id: String = Db.items.get(i.data.de.store.get(i.data.pose, {}).get("i", ""), {}).get("jeu", "casse")
+			main.duel.ask("arcade", func() -> void: main._open_panel(BornePanel.create(id)), id)
 		_:
 			return false
 	return true
+
+
+func play_together(id: String) -> void:
+	## La même borne que mes amis : chacun son écran, et l'on compare à la fin.
+	if BornePanel.JEUX.has(id) and main.panel == null:
+		var p := BornePanel.create(id)
+		p.duel = main.duel
+		main._open_panel(p)
 
 
 func _up(i: Interactable) -> void:

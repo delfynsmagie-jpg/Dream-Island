@@ -304,8 +304,15 @@ func choose() -> void:
 		return [NOMS[g], REGLES[g], ICONES[g], {"anneaux": Color("#ffc94d"), "colis": Color("#6cc9ad"), "ballons": Color("#f0705e")}[g], "%d étoile%s sur 3" % [best, "s" if best > 1 else ""]])
 	var p := DefiPanel.new("Jouer dans les airs", cards, RANGS)
 	p.solo = "Décoller"
-	p.chosen.connect(func(k: int, r: int, _how: String) -> void: take_off("avion", JEUX[k], r))
+	p.chosen.connect(func(k: int, r: int, _how: String) -> void: main.duel.ask("vol", take_off.bind("avion", JEUX[k], r), "%s:%d" % [JEUX[k], r]))
 	main._open_panel(p)
+
+
+func start_together(what: String) -> void:
+	## La même mission que mes amis, au même moment, chacun dans son avion.
+	var jeu := what.get_slice(":", 0)
+	if jeu in JEUX:
+		take_off("avion", jeu, clampi(int(what.get_slice(":", 1)), 0, 2))
 
 
 # --- décoller --------------------------------------------------------------------------------------------------------------------------------
@@ -429,6 +436,8 @@ func _process(delta: float) -> void:
 				_t += delta
 				_rise(delta)
 		"vol":
+			if game != null and game.running:
+				main.duel.points(game.tally())
 			if not _asked:
 				if kind == "avion":
 					_glide(delta)
@@ -833,7 +842,11 @@ func _over() -> void:
 	await main._wait(1.8)
 	if step != "vol" or game != g:
 		return
+	var others := await main.duel.settle(g.tally())
+	if step != "vol" or game != g:
+		return
 	var card := _score(g)
+	card.lignes = others + card.lignes
 	var jeu := g.kind
 	var rank := g.rank
 	_asked = true
@@ -848,6 +861,8 @@ func _over() -> void:
 	if step != "vol":
 		return
 	await _get_off(true)
+	if next.encore and main.duel.replay():
+		return
 	if next.encore and step == "":
 		await take_off("avion", jeu, rank)
 

@@ -34,6 +34,10 @@ var _buf: Array = []                 ## [instant, place, angle]
 var _t := 0.0
 var _turn := 0.0
 var _suit := 0                       ## il nage : on le voit en combinaison (1), et avec un casque et une bouteille au fond de la mer (2)
+var _float: MeshInstance3D           ## il pêche : son bouchon, et le fil jusqu'à sa canne
+var _wire: MeshInstance3D
+var _bob_at := Vector3.INF
+var _bob_t := 0.0
 
 
 func setup(who: int, name_: String, l: Dictionary) -> void:
@@ -108,6 +112,60 @@ func _mount(k: int, color: int) -> void:
 		ride.ride(want, color)
 
 
+func cast_line(p: Vector2, y := 0.0) -> void:
+	## Il a lancé sa ligne ici ; INF : il l'a rangée.
+	if p == Vector2.INF:
+		_bob_at = Vector3.INF
+		if _float:
+			_float.visible = false
+			_wire.visible = false
+		return
+	if _float == null:
+		_float = MeshInstance3D.new()
+		_float.mesh = Modeles.mesh("outils", "bouchon")
+		_float.material_override = Modeles.objet()
+		_float.top_level = true
+		add_child(_float)
+		_wire = MeshInstance3D.new()
+		_wire.mesh = ImmediateMesh.new()
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(1, 1, 1, 0.85)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_wire.material_override = m
+		_wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_wire.top_level = true
+		add_child(_wire)
+	if _bob_at == Vector3.INF:
+		_float.global_position = global_position + Vector3(0, 1.2, 0)
+	_bob_at = Vector3(p.x, y, p.y)
+	_bob_t = 60.0
+
+
+func _draw_wire(delta: float) -> void:
+	_bob_t -= delta
+	var on := _bob_at != Vector3.INF and visible and avatar.visible and _bob_t > 0.0 and lieu == ""
+	_float.visible = on
+	_wire.visible = on
+	if not on:
+		return
+	_float.global_position = _float.global_position.lerp(_bob_at + Vector3(0, sin(_t * 2.1) * 0.012, 0), 1.0 - exp(-delta * 8.0))
+	var a := global_position + Vector3(0, 1.4, 0)
+	var rod: MeshInstance3D = avatar._tool
+	if rod != null and rod.mesh != null and avatar.tool_id == "canne":
+		var bb := rod.mesh.get_aabb()
+		a = rod.global_transform * Vector3(bb.get_center().x, bb.end.y, bb.get_center().z)
+	var b := _float.global_position + Vector3(0, 0.05, 0)
+	var im: ImmediateMesh = _wire.mesh
+	im.clear_surfaces()
+	im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	for k in 9:
+		var f := k / 8.0
+		im.surface_add_vertex(a.lerp(b, f) - Vector3(0, sin(f * PI) * 0.22, 0))
+	im.surface_end()
+	_wire.global_transform = Transform3D()
+
+
 func gesture(n: String) -> void:
 	if n == "merveille":
 		avatar.wonder()
@@ -123,6 +181,8 @@ func say(t: String) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	words_left = maxf(0.0, words_left - delta)
+	if _float != null:
+		_draw_wire(delta)
 	if state.is_empty():
 		return
 	var before := global_position

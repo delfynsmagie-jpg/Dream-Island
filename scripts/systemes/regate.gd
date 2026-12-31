@@ -13,6 +13,7 @@ var lost := 0                        ## régates déjà perdues : les autres ral
 var gates: Array[Dictionary] = []    ## {p, a, n: [bouée, bouée]}
 var racers: Array[Dictionary] = []   ## {moi, nom, n, p, a, v, k, fin, off}
 var time := 0.0
+var took := 0.0                      ## notre temps, une fois la ligne passée
 var running := false
 var ui: RegateUI
 var _place := 0
@@ -227,6 +228,8 @@ func _process(delta: float) -> void:
 				main.fx.burst("eau", main.player.global_position, 8)
 			if int(r.k) >= gates.size():
 				r.fin = time
+				if r.moi:
+					took = time
 				if r.moi:
 					_place = place_of(r)
 

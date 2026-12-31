@@ -39,7 +39,7 @@ func act(i: Interactable) -> bool:
 	if i.kind != "skate":
 		return false
 	var c := ChoixPanel.new("Le skatepark", "Soixante secondes. Prends de l'élan sur une rampe, envole-toi, et touche « Figure ». Record : %d points." % int(mine("skate").record), Vector2(1000, 420))
-	c.options.append(["À planche", "On te la prête si tu n'en as pas. Élan, rampes, barre et figures.", "skateboard", func() -> void: play.call_deferred("skate"), true, Style.MENTHE])
+	c.options.append(["À planche", "On te la prête si tu n'en as pas. Élan, rampes, barre et figures.", "skateboard", func() -> void: main.duel.ask("skate", play.bind("skate")), true, Style.MENTHE])
 	c.options.append(["Plus tard", "Le parc ne ferme jamais.", "fermer", func() -> void: pass, true, Style.SABLE.darkened(0.12)])
 	main._open_panel(c)
 	return true

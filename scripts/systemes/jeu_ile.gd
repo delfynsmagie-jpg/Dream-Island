@@ -45,6 +45,10 @@ func _strike() -> void:
 	pass                                 ## on range tout
 
 
+func _tally() -> int:
+	return score                         ## à plusieurs : le nombre que l'on compare
+
+
 func _title() -> String:
 	return ""
 
@@ -112,6 +116,7 @@ func _process(delta: float) -> void:
 			var h := minf(rest, 0.034)
 			_frame(h)
 			rest -= h
+		main.duel.points(_tally())
 		if ui:
 			ui.score = score
 			ui.left = maxf(0.0, limit - t) if limit > 0.0 else -1.0
@@ -148,6 +153,7 @@ func _ask_quit() -> void:
 		_asking = false
 		if yes and playing != "":
 			running = false
+			main.duel.quit()
 			_home())
 	q.closed.connect(func() -> void: _asking = false)
 	main.layer.add_child(q)
@@ -178,7 +184,10 @@ func reward(game: String, points: int, l: Array) -> Dictionary:
 
 
 func _result(game: String) -> void:
-	var g := reward(game, score, _lines())
+	var others := await main.duel.settle(_tally())      # à plusieurs : les scores de chacun, et qui a gagné
+	if playing != game:
+		return
+	var g := reward(game, score, others + _lines())
 	ui.visible = false
 	var p := ConcertPanel.new(g)
 	var next := {"encore": false}
@@ -190,7 +199,7 @@ func _result(game: String) -> void:
 	main.save()
 	if playing != game:
 		return
-	if next.encore:
+	if next.encore and not main.duel.replay():
 		_tidy()
 		main._busy = false
 		await play(game)
@@ -222,5 +231,6 @@ func _home() -> void:
 
 func clear() -> void:
 	if playing != "":
+		main.duel.quit()
 		_tidy()
 		main._busy = false

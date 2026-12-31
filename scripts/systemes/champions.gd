@@ -84,10 +84,10 @@ func _panel() -> ChoixPanel:
 	var ready: bool = not here.is_empty()
 	var who: String = here.get("n", "")
 	p.options = [
-		["Le grand concours", "Avec %s : la course, la grâce et le lancer. Environ trois minutes" % who if ready else "Viens avec un compagnon qui te suit", "coupe", func() -> void: start(EPREUVES), ready, Style.CORAIL],
-		["S'entraîner à la course", "Un tour et demi, huit haies", "saut", func() -> void: start(["course"]), ready, Style.MENTHE],
-		["S'entraîner à la grâce", "Regarde, retiens, refais", "etoile", func() -> void: start(["grace"]), ready, Style.LAVANDE],
-		["S'entraîner au lancer", "Trois balles, et un compagnon qui court", "balle", func() -> void: start(["rapporte"]), ready, Style.SOLEIL],
+		["Le grand concours", "Avec %s : la course, la grâce et le lancer. Environ trois minutes" % who if ready else "Viens avec un compagnon qui te suit", "coupe", func() -> void: main.duel.ask("concours", start.bind(EPREUVES), "course,grace,rapporte"), ready, Style.CORAIL],
+		["S'entraîner à la course", "Un tour et demi, huit haies", "saut", func() -> void: main.duel.ask("concours", start.bind(["course"]), "course"), ready, Style.MENTHE],
+		["S'entraîner à la grâce", "Regarde, retiens, refais", "etoile", func() -> void: main.duel.ask("concours", start.bind(["grace"]), "grace"), ready, Style.LAVANDE],
+		["S'entraîner au lancer", "Trois balles, et un compagnon qui court", "balle", func() -> void: main.duel.ask("concours", start.bind(["rapporte"]), "rapporte"), ready, Style.SOLEIL],
 	]
 	return p
 
@@ -109,6 +109,10 @@ func start(list: Array) -> void:
 	alone_ = list.size() == 1
 	_line_up()
 	await _next_one()
+
+
+func _tally() -> int:
+	return int(totals[0]) + (score if running else 0)
 
 
 func _line_up() -> void:
@@ -784,6 +788,9 @@ func _podium() -> void:
 	Jeu.earn(coins)
 	Jeu.stat("concours_betes")
 	Jeu.gain(Jeu.share(0.03, 18))
+	l = await main.duel.settle(int(totals[0])) + l
+	if playing == "":
+		return
 	ui.visible = false
 	var p := ConcertPanel.new({"nom": "Le concours des compagnons", "etoiles": 3 - place, "record": best and int(b.n) > 1, "part": clampf(int(totals[0]) / 330.0, 0.0, 1.0), "piecettes": coins, "lignes": l, "non": "Terminer"})
 	var next := {"encore": false}

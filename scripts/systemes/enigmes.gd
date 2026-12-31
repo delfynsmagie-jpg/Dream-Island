@@ -316,7 +316,7 @@ func _start(what: String) -> void:
 		"course":
 			var k := await ask("rebus", ["Quatre bateaux, huit portes, une seule place qui compte : la première.", "Passe entre les deux bouées de chaque porte. La flèche te montre la suivante."], ["À l'eau !", "Plus tard"])
 			if k == 0:
-				await race()
+				await main.duel.ask("regate", race)
 
 
 func _question() -> void:
@@ -378,7 +378,8 @@ func _cheer(what: String) -> void:
 
 # --- la régate ----------------------------------------------------------------------------------------------------------------------------------
 
-func race() -> void:
+func race(fun := false) -> void:
+	## « fun » : une amie m'invite à courir avec elle ; cela ne compte pas pour mes épreuves à moi.
 	if regatta or main._busy:
 		return
 	regatta = Regate.new()
@@ -387,10 +388,17 @@ func race() -> void:
 	main.add_child(regatta)
 	var place_ := await regatta.run()
 	var first := place_ == 1
+	var took := regatta.took if is_instance_valid(regatta) else 0.0
 	if is_instance_valid(regatta):
 		regatta.queue_free()
 	regatta = null
 	if place_ <= 0:
+		main.duel.quit()
+		return
+	var others := await main.duel.settle(maxi(0, 6000 - roundi(took * 10.0)))
+	if not others.is_empty():
+		main.news.push("La régate", Style.icon("ancre"), others.slice(0, 1).map(func(o: Array) -> Array: return [Style.icon(o[0]), o[1]]), Style.CIEL, 6.0)
+	if fun:
 		return
 	if first:
 		win("course")

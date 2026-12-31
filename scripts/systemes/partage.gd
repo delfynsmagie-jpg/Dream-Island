@@ -108,6 +108,20 @@ func hosting() -> bool:
 	return role == "hote"
 
 
+func pals() -> Dictionary:
+	## Ceux avec qui l'on joue en ce moment, où que l'on soit : sur l'île, en ville, ou croisés en voyage. numéro -> {nom, noeud, …}
+	return trip.friends if role == "" and trip.on else friends
+
+
+func my_number() -> int:
+	return trip._me if role == "" and trip.on else me
+
+
+func together() -> bool:
+	## Quelqu'un d'autre est là, en chair et en os.
+	return pals().values().any(func(f: Dictionary) -> bool: return f.has("noeud"))
+
+
 func company() -> bool:
 	## Vrai quand au moins un ami est sur l'île que l'on héberge.
 	return role == "hote" and friends.values().any(func(f: Dictionary) -> bool: return f.etat == "joue")
@@ -577,9 +591,27 @@ func _knows(f: Dictionary, patch: Dictionary) -> void:
 const RECRE_MAX := 2600              ## octets : une partie de cache-cache annoncée tient largement dedans
 const RECRE_DEBIT := 30              ## messages par seconde et par joueur
 
+func live_say(d: Dictionary) -> void:
+	## Un mot à tous ceux qui sont là, sur l'île, en ville ou en voyage : ce qui bouge, un donjon, un jeu à plusieurs (voir live_hears).
+	if role == "" and trip.on:
+		trip.play(d)
+	else:
+		recess_say(d)
+
+
+func live_hears(from: int, d: Dictionary) -> void:
+	match Protocole.text(d.get("m"), 8):
+		"defi":
+			main.defis.hears(from, d)
+		"vif":
+			main.alive.hears(from, d)
+		"duel":
+			main.duel.hears(from, d)
+
+
 func recess_say(d: Dictionary) -> void:
-	## Un mot de la récré à tous ceux de la ville : celui qui l'anime le passe aux autres.
-	if not town.on or link == null:
+	## Un mot à tous ceux de la ville, ou de l'île : celui qui l'anime le passe aux autres.
+	if role == "" or link == null:
 		return
 	if hosting():
 		link.send_all(Protocole.M.JEU, d.merged({"de": me}), _playing())
@@ -968,6 +1000,8 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		Protocole.M.JEU:
 			if Protocole.dict(data).has("c"):
 				_race_pass(id, Protocole.dict(data))
+			elif Protocole.dict(data).has("m"):
+				_recess_pass(id, Protocole.dict(data))
 			elif not _to_one(id, Protocole.dict(data)):
 				main.games.host_hears(id, Protocole.dict(data))
 
@@ -1897,6 +1931,9 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				main.recess.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
 			elif d.has("c"):
 				main.rally.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
+			elif d.has("m"):
+				if stage == "joue":
+					live_hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
 			elif stage == "joue":
 				main.games.hears(1, d)
 

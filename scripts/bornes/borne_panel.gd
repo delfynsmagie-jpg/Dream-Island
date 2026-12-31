@@ -19,6 +19,9 @@ var t := 0.0
 var u := 1.0                         ## combien de points d'écran vaut une case du jeu
 var size_ := Vector2(32, 16)         ## l'écran du jeu, en cases
 
+var duel: Duel                       ## à plusieurs : on se dit les scores
+var _others: Array = []              ## et ce que cela donne, à la fin
+
 var _zone: Control
 var _again: Bouton
 var _wait := 0.0
@@ -121,6 +124,8 @@ func _process(delta: float) -> void:
 
 func add(n: int, at := Vector2.INF, col := Color("#ffe27a")) -> void:
 	score += n
+	if duel != null:
+		duel.points(score)
 	if at != Vector2.INF:
 		_pops.append([at, "+%d" % n, 0.0, col])
 
@@ -148,6 +153,10 @@ func lose() -> void:
 		Jeu.state.records["borne_" + game] = score
 		Son.play("bravo", -4.0)
 	_gain = Loisirs.pay(clampi(prize(), 0, 220))
+	if duel != null and duel.racing():
+		_others = await duel.settle(score)
+		if not is_inside_tree():
+			return
 	_again.visible = true
 	_layout()
 

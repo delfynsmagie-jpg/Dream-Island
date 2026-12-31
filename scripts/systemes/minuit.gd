@@ -275,7 +275,7 @@ func _welcome() -> void:
 		var pick := await ask("zouf", ["Zip ! Un volontaire ! Capitaine Zouf, collecteur d'ombres. N'aie pas peur : elles éclatent, et ça fait des étoiles.", "Trois minutes dans ma grande cage. Plus tu en fais éclater, plus tu gagnes de points. Et moi, les points, je les échange contre des piécettes."] if first else ["Te revoilà ! Les ombres ont grogné ton nom toute la journée. Record à battre : %d points." % int(m.record)], ["Je suis prêt !", "Comment on joue ?", "Je préfère rentrer"])
 		match pick:
 			0:
-				await play()
+				main.duel.ask("minuit", play)
 				return
 			1:
 				first = false
@@ -294,6 +294,32 @@ func act(i: Interactable) -> bool:
 		_trade()
 		return true
 	return false
+
+
+func play_together() -> void:
+	## Mes amis y vont aussi : si la lumière ne m'a pas encore emporté, elle me prend là où je suis.
+	if not place() is GrandeCage:
+		if step != "" or not shining():
+			main.duel.quit()
+			return
+		step = "monte"
+		main.mode = Main.Mode.CINEMATIQUE
+		main._busy = true
+		main.player.stop_path()
+		main.wheels.step_off()
+		main.hud.set_visible_hud(false)
+		Son.play("rayon", -2.0)
+		main.voile.aim(Vector2(0.5, 0.3))
+		await main.voile.close(0.6)
+		mine().jour = Clock.today()
+		Jeu.stat("nuits")
+		main._gate = [spot, Vector2(0, 1)]
+		main._enter_room_now(LIEU)
+		await main._frames(2)
+		await main.voile.open(0.5)
+		step = ""
+		main._busy = false
+	await play()
 
 
 func play() -> void:
@@ -332,6 +358,11 @@ func play() -> void:
 	game.go()
 
 
+func _process(_delta: float) -> void:
+	if step == "jeu" and is_instance_valid(game) and game.running:
+		main.duel.points(game.points)
+
+
 func _drive() -> Vector2:
 	## Le manche, dans le sens de l'écran : la caméra regarde toujours vers le fond de la cage.
 	if game == null or game.down > 0.0:
@@ -368,6 +399,7 @@ func _on_ended() -> void:
 	var pts := game.points
 	var serie := game.best
 	await main._wait(2.3)
+	var others := await main.duel.settle(pts)
 	_clear()
 	if not place() is GrandeCage:
 		return
@@ -375,7 +407,7 @@ func _on_ended() -> void:
 	place().frame(main.cam)
 	main._start_controls()
 	main.save()
-	main.news.push("%d ombres en étoiles" % kills, Style.icon("etoile"), [[Style.icon("songe"), "%d points à échanger%s" % [pts, ", nouveau record !" if better else ""]], [Style.icon("eclat"), "Ta plus belle série : %d" % serie], [Style.icon("echange"), "La machine et le Capitaine Zouf t'attendent"]], Color("#8fb8ff"), 7.0)
+	main.news.push("%d ombres en étoiles" % kills, Style.icon("etoile"), [[Style.icon("songe"), "%d points à échanger%s" % [pts, ", nouveau record !" if better else ""]], [Style.icon("eclat"), "Ta plus belle série : %d" % serie], [Style.icon("echange"), "La machine et le Capitaine Zouf t'attendent"]] + others.map(func(o: Array) -> Array: return [Style.icon(o[0]), o[1]]), Color("#8fb8ff"), 7.0)
 
 
 func _clear() -> void:

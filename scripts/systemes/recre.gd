@@ -576,7 +576,7 @@ func tell(d: Dictionary) -> void:
 func hears(from: int, d: Dictionary) -> void:
 	## Un mot d'un autre joueur de la ville. Rien n'est cru sur parole : chaque nombre est borné, chaque nom vérifié.
 	if d.has("m"):
-		main.defis.hears(from, d)        # cela concerne les maisons de défis
+		main.share.live_hears(from, d)   # cela concerne un donjon, un jeu à deux, ou ce qui vit autour de nous
 		return
 	if not main.share.friends.has(from) or not Jeu.in_town():
 		return

@@ -6049,3 +6049,318 @@ func _join_mika() -> void:
 	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 120.0))
 	await must("je vois Mika", await real_wait(func(): return friend(1) != null and friend(1).visible, 30.0))
 	flag("b_la")
+
+
+# --- quelqu'un est sur mon île : tout doit marcher, pour lui comme pour moi ------------------------------------------------------------
+
+func _open_visit() -> void:
+	## L'île solo s'ouvre à une amie par le petit serveur, comme quand on dit oui à sa demande.
+	Visites.seul = 90.0
+	await must("l'ile solo s'ouvre a une amie", await main.share.open_far())
+	flag("salle", "%s|%s" % [main.share.far_room, main.share.code])
+
+
+func _go_visit() -> void:
+	var s := (await until("salle", 240.0)).split("|")
+	main.share.join_far(s[0], s[1], "Mika")
+	await must("me voila chez Mika", await real_wait(func(): return main.share.stage == "joue" and playing(), 150.0))
+
+
+func _pick_tile(t: String) -> void:
+	## Touche une carte de la page de choix, d'après son titre.
+	await must("la page de choix", await real_wait(func(): return main.panel is ChoixPanel, 12.0))
+	await pause(0.6)
+	var l: Array = main.panel.find_children("*", "Tuile", true, false).filter(func(x: Tuile) -> bool: return String(x.get_meta("id", "")).begins_with(t))
+	if await check("la carte « %s » est la" % t, l.size() == 1):
+		await press_node(l[0])
+
+
+func _in_front() -> Array:
+	## Ce qui se dessine par-dessus la course : cartes, bannières, panneaux. Il ne doit rien y avoir.
+	var out := []
+	var from := main.skates.ui.get_index() if is_instance_valid(main.skates.ui) else main.hud.get_index()
+	for c in main.layer.get_children():
+		if c is Control and c.get_index() > from and c.is_visible_in_tree() and (c as Control).modulate.a > 0.1 and c != main.skates.ui:
+			var on: Array = c.find_children("*", "Control", true, false).filter(func(x: Control) -> bool: return x.is_visible_in_tree() and x.size.x > 20.0)
+			if c is Bouton or not on.is_empty() or c.has_method("busy") and c.busy():
+				out.append("%s (%s)" % [c.get_script().resource_path.get_file() if c.get_script() else c.get_class(), c.name])
+	return out
+
+
+func _solo_race(sort: String, what: String) -> void:
+	## Une course contre les habitants, seul, alors que l'autre est là.
+	var k := main.skates
+	await must("%s : au circuit (%s)" % [what, sort], await real_wait(func(): return k.track() != null and k.sort_here() == sort and playing(), 40.0))
+	k.start()
+	await must("%s : la course part" % what, await real_wait(func(): return k.race != null and k.race.running, 40.0))
+	_race_robot(k.race)
+
+
+func _end_of_race(what: String) -> void:
+	var k := main.skates
+	await check("%s : le podium" % what, await real_wait(func(): return main.panel is ArriveePanel, 170.0))
+	if main.panel:
+		main.panel.close()
+	await check("%s : retour au comptoir" % what, await real_wait(func(): return playing() and k.step == "" and main.rally.step == "" and main.player.visible and main.hud.active, 25.0))
+
+
+func hote_piste() -> void:
+	## Mika court en voiture quand Zoé débarque sur son île. Puis ils courent ensemble, à l'invitation de l'un, puis de l'autre.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0, "voiture": 2})
+	await _start_state()
+	var k := main.skates
+	k.go("voiture")
+	await _solo_race("voiture", "seul")
+	var r := k.race
+	await _open_visit()
+	await must("Zoe arrive pendant la course", await real_wait(func(): return main.share.company(), 150.0))
+	var s0: float = r.me.s if is_instance_valid(r) else 0.0
+	await pause(2.5)
+	await check("la course continue (%.0f -> %.0f m)" % [s0, r.me.s if is_instance_valid(r) else -1.0], is_instance_valid(r) and k.step in ["course", "arrivee", "podium"] and (float(r.me.s) > s0 + 12.0 or float(r.me.end) >= 0.0))
+	await check("rien devant la course (%s)" % ", ".join(_in_front()), _in_front().is_empty())
+	await check("l'ile ne se dessine pas pendant la course", not main.world.visible)
+	await _end_of_race("seul")
+	await check("Zoe est toujours la", main.share.company())
+	flag("a_libre")
+	# de retour sur l'île, on se voit
+	await main._go_out("")
+	await must("sur mon ile", await real_wait(func(): return not main.inside and playing(), 25.0))
+	await check("je vois Zoe", await real_wait(func(): return friend() != null and friend().visible, 25.0))
+	# le portail propose de courir à deux
+	k.choose()
+	await shot("piste_choix")
+	await _pick_tile("Course de voitures")
+	await shot("piste_avec_qui")
+	await _pick_tile("Avec Zoé")
+	await must("au circuit, on attend Zoe", await real_wait(func(): return main.rally.step == "attente", 60.0))
+	await must("Zoe s'inscrit", await real_wait(func(): return main.rally.room.get("eq", []).size() == 2, 90.0))
+	await press_node(main.rally._wait_ui._go)
+	await _whole_race("a", "b")
+	flag("a_fini_1")
+	# à moto : c'est Zoé qui ouvre, la visiteuse
+	await must("l'annonce de Zoe", await real_wait(func(): return is_instance_valid(main.rally._invite) and main.rally._invite.modulate.a > 0.9, 120.0))
+	await press_node(main.rally._invite.find_child("Rejoindre", true, false))
+	await check("je suis inscrit chez elle", await real_wait(func(): return main.rally.step == "attente" and int(main.rally.room.chef) != main.share.me, 40.0))
+	await _whole_race("a2", "b2")
+	flag("a_fini_2")
+	# elle court seule, je me promène ; puis je pars en rollers pendant qu'elle rentre chez elle
+	await main._go_out("")
+	await real_wait(func(): return not main.inside and playing(), 25.0)
+	await until("b_seule", 240.0)
+	await check("mon ile tourne toujours", playing() and main.share.company() and not main.inside)
+	k.go("roller")
+	await _solo_race("roller", "rollers")
+	flag("a_roule")
+	await check("Zoe rentre chez elle pendant ma course", await real_wait(func(): return not main.share.company(), 60.0))
+	await pause(1.5)
+	await check("ma course continue", k.race != null and k.step in ["course", "arrivee", "podium"])
+	await check("rien devant la course (%s)" % ", ".join(_in_front()), _in_front().is_empty())
+	await _end_of_race("rollers")
+	await main._go_out("")
+	await check("et mon ile est la", await real_wait(func(): return not main.inside and playing(), 25.0) and main.world.visible)
+
+
+func ami_piste() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _start_state()
+	await _go_visit()
+	await check("en visite, sans droit de prendre", Jeu.guest() and Jeu.right() == 1)
+	await until("a_libre", 240.0)
+	await must("je vois Mika", await real_wait(func(): return friend(1) != null and friend(1).visible, 60.0))
+	await must("l'annonce de Mika, au bas de l'ecran", await real_wait(func(): return is_instance_valid(main.rally._invite) and main.rally._invite.modulate.a > 0.9, 120.0))
+	await shot("piste_annonce")
+	await press_node(main.rally._invite.find_child("Rejoindre", true, false))
+	await check("un toucher, et je suis au circuit, inscrite", await real_wait(func(): return main.rally.step == "attente" and main.skates.track() != null, 40.0))
+	await _whole_race("b", "a")
+	await until("a_fini_1", 90.0)
+	# la visiteuse aussi peut proposer
+	main.skates.choose()
+	await _pick_tile("Course de motos")
+	await _pick_tile("Avec Mika")
+	await must("au circuit moto, on attend Mika", await real_wait(func(): return main.rally.step == "attente", 60.0))
+	await check("Mika s'inscrit", await real_wait(func(): return main.rally.room.get("eq", []).size() == 2, 90.0))
+	main.rally._start()
+	await _whole_race("b2", "a2")
+	await until("a_fini_2", 90.0)
+	# toute seule, chez lui
+	main.skates.go("voiture")
+	await _solo_race("voiture", "seule chez lui")
+	await _end_of_race("seule chez lui")
+	flag("b_seule")
+	await until("a_roule", 90.0)
+	await pause(1.0)
+	main.share.close()
+	await check("je rentre chez moi", await real_wait(func(): return main.share.role == "" and not Jeu.guest(), 60.0))
+
+
+# --- tout est en direct : les mêmes poissons, les mêmes insectes, la ligne de l'autre, les géants ----------------------------------------
+
+func _seen_fish() -> Dictionary:
+	## Ce que je vois nager : numéro -> [x, z, sorte].
+	var out := {}
+	for s: Dictionary in main.fishing._shadows:
+		if not s.gone and not s.has("geant"):
+			out[str(int(s.cle))] = [snappedf(s.p.x, 0.01), snappedf(s.p.y, 0.01), s.id]
+	return out
+
+
+func _seen_bugs() -> Dictionary:
+	var out := {}
+	for b: Dictionary in main.bugs.live:
+		if b.gone == 0.0:
+			out[str(int(b.cle))] = [snappedf(b.at2.x, 0.01), snappedf(b.at2.y, 0.01), b.id]
+	return out
+
+
+func _same(what: String, mine_: Dictionary, theirs: Dictionary, reach: float, tol: float) -> void:
+	## Tout ce qui est près de moi, l'autre le voit aussi, à la même place.
+	var me := main.player.pos2()
+	var near: Array = mine_.keys().filter(func(k: String) -> bool: return Vector2(mine_[k][0], mine_[k][1]).distance_to(me) < reach)
+	var miss: Array = near.filter(func(k: String) -> bool: return not theirs.has(k))
+	var far := 0.0
+	for k: String in near:
+		if theirs.has(k):
+			far = maxf(far, Vector2(mine_[k][0], mine_[k][1]).distance_to(Vector2(theirs[k][0], theirs[k][1])))
+			if String(theirs[k][2]) != String(mine_[k][2]):
+				miss.append(k + " autre sorte")
+	await check("%s : les memes chez l'autre (%d vus, %d en trop, ecart %.2f m)" % [what, near.size(), miss.size(), far], near.size() >= 3 and miss.is_empty() and far < tol)
+
+
+func _side_by_side(n: String, tol := 0.8) -> void:
+	## Les deux joueurs relèvent au même instant ce qu'ils voient, puis comparent.
+	flag("%s_pret_%s" % [n, role])
+	await until("%s_pret_%s" % [n, "ami" if role == "hote" else "hote"], 60.0)
+	var at := ceili(Clock.live() / 2.0) * 2.0 + 2.0
+	if role == "hote":
+		flag(n + "_quand", str(at))
+	else:
+		at = float(await until(n + "_quand", 20.0))
+	while Clock.live() < at:
+		await get_tree().process_frame
+	var f := _seen_fish()
+	var b := _seen_bugs()
+	flag("%s_vu_%s" % [n, role], JSON.stringify([f, b]))
+	var other: Array = JSON.parse_string(await until("%s_vu_%s" % [n, "ami" if role == "hote" else "hote"], 30.0))
+	if not f.is_empty():
+		await _same(n + ", poissons", f, other[0], 15.0, tol)
+	if not b.is_empty():
+		await _same(n + ", insectes", b, other[1], 12.0, tol)
+	log_line("    %s : %d poissons, %d insectes ici" % [n, f.size(), b.size()])
+
+
+func _bank_spot() -> Array:
+	## Un endroit au bord de la rivière d'où l'on peut lancer sa ligne : [où, vers où]. Toujours le même pour les deux joueurs.
+	var W := main.fishing.water
+	for z in range(-4, 24):
+		for x in range(-30, 30):
+			var p := Vector2(x, z)
+			if main.walk.blocked(p, 0.35) or not main.walk.ground_ok(p.x, p.y) or main.batiments.covers(p.x, p.y, 1.0):
+				continue
+			for k in 8:
+				var d := Vector2.from_angle(k * TAU / 8.0)
+				var q := W.shore(p, d, 2.0)
+				if q != Vector2.INF and W.kind(q) == "riviere" and W.depth(q + d) > 0.35:
+					return [p, d]
+	return []
+
+
+func hote_vivants() -> void:
+	## Mika et Zoé au bord de la même rivière, puis chacun dans son bateau : ils voient les mêmes poissons et les mêmes insectes.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0, "bateau": 1})
+	await _start_state()
+	Clock.hour = 11.0
+	await _open_visit()
+	await must("Zoe arrive", await real_wait(func(): return main.share.company(), 150.0))
+	var s := _bank_spot()
+	await must("un bord de riviere", s.size() == 2)
+	flag("rive", "%s %s %s %s" % [s[0].x, s[0].y, s[1].x, s[1].y])
+	main.player.teleport(s[0], s[1])
+	main.cam.snap()
+	await pause(9.0)
+	await _side_by_side("rive")
+	await pause(6.0)
+	await _side_by_side("rive plus tard")
+	# je pêche : elle voit ma ligne, et le poisson disparaît chez elle aussi
+	Jeu.wear("canne")
+	main.refresh_action()
+	await pause(1.0)
+	var W := main.fishing
+	W.cast(s[0] + s[1] * 2.6)
+	await must("ma ligne est dans l'eau", await real_wait(func(): return W.step == Peche.Etape.ATTENTE, 10.0))
+	await must("un poisson vient", await real_wait(func(): return not W._lure.is_empty(), 25.0))
+	flag("a_ligne", str(int(W._lure.cle)))
+	await until("b_ligne", 40.0)
+	var key: int = W._lure.cle
+	await must("il mord", await real_wait(func(): return W.step == Peche.Etape.TOUCHE, 60.0))
+	W.press(true)
+	while W.step == Peche.Etape.REMONTE:
+		W.held = W.tension < 0.7
+		await get_tree().process_frame
+	flag("a_peche", str(key))
+	await real_wait(playing, 40.0)
+	await until("b_peche", 40.0)
+	# en mer, chacun son bateau
+	var P := main.sea.shore_pos()
+	main.sea.board()
+	await must("a bord", await real_wait(func(): return main.sea.aboard() and playing(), 20.0))
+	main.player.global_position = Vector3(P.x + 6.0, 0, P.y + 26.0)
+	flag("a_mer", "%s %s" % [P.x + 6.0, P.y + 26.0])
+	await until("b_mer", 60.0)
+	await pause(9.0)
+	await _side_by_side("en mer")
+	# un géant : il tourne autour de mon bateau, elle le voit aussi
+	var q := main.player.pos2() + Vector2(0, 12.0)
+	for k in 24:
+		var t := main.player.pos2() + Vector2.from_angle(k * TAU / 24.0) * 12.0
+		if W._dark(t, 5.0):
+			q = t
+	W._add_giant("p_lune_geante", q)
+	flag("a_geant")
+	await pause(5.0)
+	var g := W.giant()
+	flag("a_geant_ou", "%s %s" % [g.p.x, g.p.y] if not g.is_empty() else "")
+	await until("b_geant", 60.0)
+	flag("a_fin")
+	await until("fini_ami1", 60.0)
+
+
+func ami_vivants() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _start_state()
+	await _go_visit()
+	var l := (await until("rive", 60.0)).split(" ")
+	var at := Vector2(float(l[0]), float(l[1]))
+	var d := Vector2(float(l[2]), float(l[3]))
+	var side := Vector2(main.walk.nearest_free(at + d.orthogonal() * 1.6))
+	main.player.teleport(side, d)
+	main.cam.snap()
+	await pause(9.0)
+	await _side_by_side("rive")
+	await pause(6.0)
+	await _side_by_side("rive plus tard")
+	var key := int(await until("a_ligne", 120.0))
+	await check("je vois son bouchon et sa ligne", await real_wait(func(): return friend(1) != null and friend(1)._float != null and friend(1)._float.visible, 10.0))
+	await check("et le poisson qui s'en approche", await real_wait(func(): return main.fishing._known(key).get("libre", false), 10.0))
+	await shot("vivants_ligne")
+	flag("b_ligne")
+	await until("a_peche", 120.0)
+	await check("il l'a peche : je ne le vois plus", await real_wait(func(): return main.fishing._known(key).is_empty() or main.fishing._known(key).gone, 8.0))
+	await check("sa ligne est rangee", await real_wait(func(): return not friend(1)._float.visible, 10.0))
+	flag("b_peche")
+	l = (await until("a_mer", 90.0)).split(" ")
+	await check("chez lui, je prends son bateau", Navigation.owned())
+	main.sea.board()
+	await must("a bord", await real_wait(func(): return main.sea.aboard() and playing(), 20.0))
+	main.player.global_position = Vector3(float(l[0]) + 4.0, 0, float(l[1]))
+	flag("b_mer")
+	await pause(9.0)
+	await _side_by_side("en mer")
+	await until("a_geant", 90.0)
+	await check("le geant tourne aussi chez moi", await real_wait(func(): return not main.fishing.giant().is_empty(), 12.0))
+	l = (await until("a_geant_ou", 30.0)).split(" ")
+	var g := main.fishing.giant()
+	if l.size() == 2 and not g.is_empty():
+		await check("au meme endroit (%.1f m)" % (g.p as Vector2).distance_to(Vector2(float(l[0]), float(l[1]))), (g.p as Vector2).distance_to(Vector2(float(l[0]), float(l[1]))) < 4.0)
+	await shot("vivants_geant")
+	flag("b_geant")
+	await until("a_fin", 60.0)

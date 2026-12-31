@@ -12,6 +12,8 @@ const WEIGHT := [60.0, 24.0, 8.0, 2.2]
 ## un peu plus grands que nature : on les voit de loin
 const SIZES := {"tronc": 2.9, "sol": 2.7, "fleur": 1.6, "eau": 1.6, "nuit": 1.6, "pluie": 1.8}
 const GLINT := 3.4                   ## secondes entre deux éclats
+const MOTS := 7                      ## nombres pour décrire un insecte à un ami : numéro, sorte, x, z, hauteur, sur un tronc ?, naissance
+const FOULE := 34                    ## jamais plus que cela, ceux que voient les amis compris
 ## comment chacun s'échappe ; les autres ont des ailes et s'envolent
 const WAYS := {"i_escargot": "coquille", "i_cloporte": "coquille", "i_phasme": "grimpe", "i_charancon": "grimpe", "i_punaise": "grimpe", "i_mante": "file", "i_gendarme": "file",
 	"i_fourmi": "file", "i_bousier": "file", "i_millepattes": "file", "i_carabe": "file", "i_perce_oreille": "file", "i_sauterelle": "bond", "i_grillon": "bond", "i_boree": "bond"}
@@ -87,7 +89,7 @@ func _populate() -> void:
 		if b.at2.distance_to(p) > FAR + 8.0 or not Peche.awake(it.heures, Clock.hour) and b.at2.distance_to(p) > 9.0:
 			_forget(b)
 			live.remove_at(k)
-	if not Jeu.open("insectes") or Jeu.right() < Protocole.Droit.RAMASSER:
+	if not Jeu.open("insectes") or live.size() >= FOULE:
 		return
 	if lucky != "":
 		if live.size() < 4:
@@ -98,7 +100,8 @@ func _populate() -> void:
 	# le milieu qui en manque le plus d'abord
 	var n := {}
 	for b: Dictionary in live:
-		n[b.vie] = int(n.get(b.vie, 0)) + 1
+		if b.at2.distance_to(p) < FAR + 2.0:
+			n[b.vie] = int(n.get(b.vie, 0)) + 1
 	var ways: Array = QUOTA.keys().filter(func(v: String) -> bool: return int(n.get(v, 0)) < int(QUOTA[v]))
 	ways.sort_custom(func(a: String, b: String) -> bool: return float(n.get(a, 0)) / QUOTA[a] < float(n.get(b, 0)) / QUOTA[b])
 	for vie: String in ways:
@@ -174,8 +177,115 @@ func _bank(q: Vector2) -> Vector2:
 	return Vector2.INF
 
 
-func add(id: String, home: Dictionary) -> Dictionary:
+func _roam(rng: RandomNumberGenerator, from: Vector2, vie: String, home: Dictionary) -> Vector2:
+	## Où va-t-il ensuite ? Ne regarde que l'île : tous les téléphones répondent pareil (voir Ronde).
+	var c: Vector2 = home.p
+	match vie:
+		"fleur":
+			# il visite une autre fleur de son massif
+			var l: Array = home.fleurs
+			var k := rng.randi_range(0, l.size() * 2)
+			return l[k] if k < l.size() else c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.3, 1.2)
+		"nuit":
+			return c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.5, 2.0)
+		"eau":
+			for n in 6:
+				var q := c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.4, 2.4)
+				if main.fishing.water.kind(q) != "" and _bank(q) != Vector2.INF:
+					return q
+		"sol", "pluie":
+			var q := c + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.2, 0.9)
+			if not main.walk.blocked(q, 0.12):
+				return q
+	return Vector2.INF
+
+
+func _bed(c: Vector2) -> Array:
+	## Les fleurs du massif, toujours dans le même ordre.
+	var ids: Array = Jeu.monde.fleurs.keys().filter(func(f: String) -> bool:
+		var o: Dictionary = Jeu.monde.fleurs[f]
+		return Vector2(o.x, o.z).distance_to(c) < 4.5 and Saison.suits(Db.fleurs[o.t].saisons))
+	ids.sort()
+	return ids.map(func(f: String) -> Vector2: return Vector2(Jeu.monde.fleurs[f].x, Jeu.monde.fleurs[f].z))
+
+
+func _high(b: Dictionary, q: Vector2) -> float:
+	## À quelle hauteur il se tient, là.
+	var D := main.world.data
+	match b.vie:
+		"fleur":
+			return D.height(q.x, q.y) + 0.50
+		"nuit":
+			return D.height(q.x, q.y) + 0.80 + 0.25 * sin(float(b.s) + q.x * 1.7 + q.y)
+		"eau":
+			return main.fishing.water.level(q) + 0.55
+		"tronc":
+			return float(b.home.y)
+	return D.height(q.x, q.y)            # au ras du sol, même en pente
+
+
+# --- les mêmes pour tous (voir Vivants) ---
+
+func pack() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for b: Dictionary in live:
+		if b.gone > 0.0 or out.size() >= 34 * MOTS:
+			continue
+		out.append_array([int(b.cle), Vivants.number(b.id), roundi(b.home.p.x * 100.0), roundi(b.home.p.y * 100.0), roundi(float(b.home.y) * 100.0), roundi(float(b.home.mur) * 1000.0) if b.home.has("mur") else 99999, Vivants.clock_in(b.ne0)])
+	return out
+
+
+func _known(cle: int) -> Dictionary:
+	for b: Dictionary in live:
+		if int(b.cle) == cle:
+			return b
+	return {}
+
+
+func meet(l: PackedInt32Array) -> void:
+	## Ceux que voit un ami : on les voit aussi, au même endroit.
+	for at in range(0, l.size() - MOTS + 1, MOTS):
+		var id := Vivants.named(l[at + 1])
+		if l[at] <= 0 or id == "" or Db.items[id].type != "insecte" or main.alive.is_lost(l[at]) or live.size() >= FOULE or not _known(l[at]).is_empty():
+			continue
+		var home := {"p": Vector2(l[at + 2], l[at + 3]) / 100.0, "y": clampf(l[at + 4] / 100.0, -2.0, 60.0)}
+		if (home.p as Vector2).distance_to(main.player.pos2()) > FAR + 6.0:
+			continue
+		if l[at + 5] != 99999:
+			home["mur"] = l[at + 5] / 1000.0
+			home["stand"] = (home.p as Vector2) + Vector2(sin(home.mur), cos(home.mur)) * 0.69
+		add(id, home, l[at], Vivants.clock_out(l[at + 6]))
+
+
+func _share(b: Dictionary, what: String) -> void:
+	if main.alive.company():
+		main.alive.tell({"e": "i", "k": int(b.cle), "f": what})
+
+
+func hears(_from: int, d: Dictionary) -> void:
+	var k := Protocole.num(d.get("k"), 0, 1 << 30)
+	var b := _known(k)
+	match Protocole.text(d.get("f"), 6):
+		"peur":
+			if b.is_empty() or b.gone > 0.0 or b.has("cache"):
+				return
+			scare(b, false)
+		"pris":
+			main.alive.lost(k)
+			if not b.is_empty() and b.gone == 0.0:
+				b.node.visible = false
+				b.gone = 9.0
+				main.fx.burst("etoile", b.at, 9)
+
+
+func add(id: String, home: Dictionary, cle := 0, born := -1.0) -> Dictionary:
+	if cle == 0:
+		cle = Vivants.fresh()
+	if born < 0.0:
+		born = Clock.live()
 	var it: Dictionary = Db.items[id]
+	if it.vie == "fleur":
+		home["fleurs"] = _bed(home.p)
 	var node := Node3D.new()
 	var mi := Modeles.show(id, main.world.objet_mat)
 	var size: float = SIZES[it.vie]
@@ -196,7 +306,12 @@ func add(id: String, home: Dictionary) -> Dictionary:
 	star.visible = false
 	node.add_child(star)
 	var b := {"id": id, "vie": it.vie, "node": node, "mesh": mi, "home": home, "at": Vector3(home.p.x, home.y, home.p.y), "at2": home.p, "to": Vector3(home.p.x, home.y, home.p.y),
-		"yaw": _rng.randf() * TAU, "t": _rng.randf_range(1.0, 4.0), "gone": 0.0, "peur": 0.0, "s": _rng.randf() * 20.0, "hop": 0.0, "ne": 0.0, "k": size, "star": star}
+		"yaw": float(cle % 628) / 100.0, "gone": 0.0, "peur": 0.0, "s": float(cle % 2000) / 100.0, "hop": 0.0, "ne": 0.0, "k": size, "star": star, "cle": cle, "ne0": born}
+	b["ronde"] = Ronde.new(cle, born, home.p, _roam.bind(it.vie, home), Vector2.ONE * (0.75 if _flying(b) else (0.05 if it.vie == "pluie" else 0.30)), Vector2(1.0, 3.8))
+	if not home.has("mur"):
+		var now: Array = b.ronde.at(Clock.live())
+		b.at = Vector3(now[0].x, _high(b, now[0]), now[0].y)
+		b.at2 = now[0]
 	if home.has("mur"):
 		# collé au tronc, la tête vers le haut
 		mi.rotation = Vector3(-PI * 0.5, 0, 0)
@@ -247,21 +362,20 @@ func _move(b: Dictionary, delta: float) -> void:
 			scare(b)
 		if b.gone > 0.0:
 			return
-	b.t -= delta
 	var fly := _flying(b)
-	if b.t <= 0.0:
-		b.t = _rng.randf_range(1.6, 5.0)
-		_wander(b)
-	var to: Vector3 = b.to
-	var g: Vector3 = to - b.at
-	if g.length() > 0.03 and not b.has("cache"):
-		var v := (0.75 if fly else (0.05 if b.vie == "pluie" else 0.30)) * delta
-		b.at += g.normalized() * minf(v, g.length())
-		if not b.home.has("mur"):
-			b.yaw = lerp_angle(b.yaw, atan2(g.x, g.z), 1.0 - exp(-delta * 5.0))
-	b.at2 = Vector2(b.at.x, b.at.z)
-	if b.vie in ["sol", "pluie"]:
-		b.at.y = main.world.data.height(b.at.x, b.at.z)      # au ras du sol, même en pente
+	if not b.home.has("mur") and not b.has("cache"):
+		# sa promenade à lui, la même sur tous les téléphones
+		var leg: int = b.ronde.leg
+		var w: Array = b.ronde.at(Clock.live())
+		var gap: Vector2 = (w[0] as Vector2) - b.at2
+		b.at2 += gap.limit_length(maxf(1.2, gap.length() * 2.0) * delta) if gap.length() > 0.3 else gap * (1.0 - exp(-delta * 10.0))
+		b.at = Vector3(b.at2.x, lerpf(b.at.y, _high(b, b.at2), 1.0 - exp(-delta * 7.0)) if fly else _high(b, b.at2), b.at2.y)
+		if w[2]:
+			b.yaw = lerp_angle(b.yaw, atan2(w[1].x, w[1].y), 1.0 - exp(-delta * 5.0))
+			if b.ronde.leg != leg and WAYS.get(b.id, "") == "bond":
+				b.hop = 1.0
+				if d < 7.0 and b.id == "i_grillon":
+					Son.play("tic", -20.0, 2.0)
 	var lift := 0.0
 	if fly:
 		lift = sin(_t * 2.6 + b.s) * 0.07 + sin(_t * 6.1 + b.s * 2.0) * 0.025
@@ -295,43 +409,9 @@ func _name(b: Dictionary) -> void:
 	var known: bool = Jeu.state.collection.has(b.id)
 	i.label = "Attraper" if Jeu.has_tool("filet") else "Observer"
 	i.icon = "filet" if Jeu.has_tool("filet") else "oeil"
+	i.enabled = Jeu.right() >= Protocole.Droit.RAMASSER      # en simple visite, on les voit, sans pouvoir les prendre
 	if known and Jeu.has_tool("filet"):
 		i.label = "Attraper : %s" % Db.items[b.id].nom.to_lower()
-
-
-func _wander(b: Dictionary) -> void:
-	match b.vie:
-		"fleur":
-			# il visite une autre fleur, pas trop loin de son massif
-			var ids: Array = Jeu.monde.fleurs.keys()
-			for n in 8:
-				if ids.is_empty():
-					break
-				var o: Dictionary = Jeu.monde.fleurs[ids[_rng.randi_range(0, ids.size() - 1)]]
-				var q := Vector2(o.x, o.z)
-				if q.distance_to(b.home.p) < 4.5 and Saison.suits(Db.fleurs[o.t].saisons):
-					b.to = Vector3(q.x, main.world.data.height(q.x, q.y) + 0.50, q.y)
-					return
-			var a := Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.2)
-			b.to = Vector3(b.home.p.x + a.x, b.home.y, b.home.p.y + a.y)
-		"nuit":
-			var a := Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.5, 2.0)
-			var q: Vector2 = b.home.p + a
-			b.to = Vector3(q.x, main.world.data.height(q.x, q.y) + _rng.randf_range(0.55, 1.05), q.y)
-		"eau":
-			for n in 6:
-				var q: Vector2 = b.home.p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.4, 2.4)
-				if main.fishing.water.kind(q) != "" and _bank(q) != Vector2.INF:
-					b.to = Vector3(q.x, main.fishing.water.level(q) + _rng.randf_range(0.42, 0.70), q.y)
-					return
-		"sol", "pluie":
-			var q: Vector2 = b.home.p + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.2, 0.9)
-			if not main.walk.blocked(q, 0.12):
-				b.to = Vector3(q.x, main.world.data.height(q.x, q.y), q.y)
-				if WAYS.get(b.id, "") == "bond":
-					b.hop = 1.0
-					if b.at2.distance_to(main.player.pos2()) < 7.0 and b.id == "i_grillon":
-						Son.play("tic", -20.0, 2.0)
 
 
 func _escape(b: Dictionary, delta: float) -> void:
@@ -360,11 +440,14 @@ func _escape(b: Dictionary, delta: float) -> void:
 	b.node.rotation.y = atan2(b.fuite.x, b.fuite.y)
 
 
-func scare(b: Dictionary) -> void:
+func scare(b: Dictionary, say := true) -> void:
+	if say:
+		_share(b, "peur")
 	if WAYS.get(b.id, "vol") == "coquille":
 		b["cache"] = 5.0                 # un escargot ne s'enfuit pas : il ferme la porte
 		return
 	b.gone = 0.01
+	main.alive.lost(int(b.cle))
 	main.fx.burst("feuille" if b.vie == "tronc" else "poussiere", b.at, 4)
 
 
@@ -433,6 +516,8 @@ func _swing(b: Dictionary) -> void:
 		var id: String = b.id
 		b.node.visible = false
 		b.gone = 9.0
+		main.alive.lost(int(b.cle))
+		_share(b, "pris")
 		main.fx.burst("etoile", b.at, 9)
 		var first := Jeu.discover(id)
 		Jeu.stat("insectes")

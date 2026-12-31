@@ -107,14 +107,40 @@ func choose() -> void:
 	for k: String in SORTES:
 		if k == here:
 			continue
-		p.options.append([NOMS[k], word_of(k), k, func() -> void: go(k), true, {"roller": Style.LAVANDE, "voiture": Style.CORAIL, "moto": Style.MENTHE}[k]])
+		p.options.append([NOMS[k], word_of(k), k, func() -> void: _with_whom(k), true, {"roller": Style.LAVANDE, "voiture": Style.CORAIL, "moto": Style.MENTHE}[k]])
 	main._open_panel(p)
 
 
-func go(sort: String) -> void:
+func _with_whom(sort: String) -> void:
+	## Un ami est là : on court ensemble, ou tout seul ?
+	if not main.rally.can():
+		go(sort)
+		return
+	match await main.duel.who(NOMS[sort]):
+		1:
+			go(sort, true)
+		0:
+			go(sort)
+
+
+func go(sort: String, with_friends := false) -> void:
 	Son.play("magie", -5.0)
 	Jeu.stat("piste")
-	main._go_in(LIEUX[sort])
+	await main._go_in(LIEUX[sort])
+	if with_friends and track() != null and sort_here() == sort:
+		main.rally.open(sort)            # la course est ouverte : les amis reçoivent leur carte
+
+
+func _enlist() -> void:
+	## Au comptoir : on s'inscrit, seul ou avec ses amis.
+	if not main.rally.can():
+		start()
+		return
+	match await main.duel.who(NOMS[sort_here()]):
+		1:
+			main.rally.open(sort_here())
+		0:
+			start()
 
 
 func room_ready(r: Interieur) -> void:
@@ -184,12 +210,10 @@ func _talk() -> void:
 		elif int(m.dernier) > 0:
 			last = "%s place la dernière fois. La prochaine marche est juste au-dessus." % RANGS[int(m.dernier) - 1]
 		hello = [last + (" Et c'est l'heure du Grand Prix : tout compte double !" if double_now() else "")]
-	var pick := await ask(who, hello, ["M'inscrire à la course", "Comment on joue ?", "Mes résultats", "Changer de course"] + (["Courir contre mes amis"] if main.rally.can() else []))
+	var pick := await ask(who, hello, ["M'inscrire à la course", "Comment on joue ?", "Mes résultats", "Changer de course"])
 	match pick:
 		0:
-			start()
-		4:
-			main.rally.open(sort)
+			_enlist()
 		1:
 			await ask(who, a.regles, ["Compris !"])
 			_talk()
