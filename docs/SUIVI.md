@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.23 (toutes les demandes du 30 décembre : abysses et temple englouti, homme ou femme, caméra des grands bâtiments, parcours dégagés et croix partout, boutiques fermées, Maison des marchands, Île terminée contrôlée à chaque version). Depuis la 0.21 : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.24 (les demandes du 30 décembre au soir : Circuit Étincelle et ses trois courses, monter à deux, garage, rejoindre l'île d'un ami, classement mondial, tenues de légende refaites, lunettes et boucles d'oreilles, homme et femme séparés). Avant elle, la 0.23 (toutes les demandes du 30 décembre : abysses et temple englouti, homme ou femme, caméra des grands bâtiments, parcours dégagés et croix partout, boutiques fermées, Maison des marchands, Île terminée contrôlée à chaque version). Depuis la 0.21 : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -266,6 +266,42 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - L'ami invité touche « Rejoindre » : il sort de son magasin, ou prend le bateau tout de suite, et s'inscrit en arrivant. « Plus tard » prévient celui qui invite.
 - La ligne entre les membres d'une partie privée passe par le même petit serveur, dans une salle à part tirée du code de la partie (`Rencontre.door("appels")`). Rien de nouveau n'est installé sur le serveur. Elle ne s'ouvre que si les rencontres sont permises dans Réglages, Famille.
 
+**Le Circuit Étincelle (0.24)** : `scripts/systemes/rollers.gd`, `grand_prix.gd`, `scripts/world/lieu_circuit.gd`, `circuit_auto.gd`, `circuit_moto.gd`
+
+- L'ancienne Piste Étincelle devient un portail et trois courses : rollers, voitures, motos. Chacune a sa piste, ses deux hôtes (`data/hotes.json`), sa boutique et ses règles (`GrandPrix.REGLES`) ; les points sont communs (`Jeu.state.rollers.pts`).
+- Voitures : dérapages tenus, puis relance selon la charge. Motos : bosses, saltos et vrilles. Trois tours, cinq habitants, chacun avec sa force.
+- À la centième victoire, l'engin est à nous (`Rollers.win`, `Rollers.CENT`) : on roule avec sur l'île.
+- Modèles et tracés : `tools/art/circuits.py`, `bolides.py` ; contenu : `tools/contenu/circuit.py`.
+
+**Monter à deux (0.24)** : `scripts/systemes/equipage.gd`
+
+- Véhicules à deux places : tandem (chez Ventôse, niveau 11), voiture et moto du circuit, bateau, avion, hélicoptère (champ `place2` de `data/vehicules.json`).
+- Avec un ami : « Monter avec… » quand il est presque arrêté. Dans la grande ville, on demande d'abord, et l'autre répond sur une carte. Au réseau, l'état dit seulement « passager » et de qui.
+- En solo : « Tu viens faire un tour ? » dans la conversation d'un voisin installé, l'amitié monte une fois par jour.
+
+**Ton garage (0.24)** : `scripts/systemes/garage.gd`, bâtiment `remise`
+
+- Niveau 6, plans chez Aubin, 3 000 piécettes et des matériaux ; on le pose et on le déplace. Trois véhicules se voient par la grande porte, tous sont dedans, avec une silhouette pour ceux qui manquent. « Sortir avec » repart en selle.
+- Chez un ami, on y voit les siens (section « garage » de l'île, envoyée par l'hôte).
+
+**Rejoindre l'île d'un ami (0.24)** : `scripts/net/visites.gd`, `scripts/ui/carte_demande.gd`
+
+- Chacun a un code d'ami de dix signes. Son téléphone écoute derrière une salle du serveur tirée de ce code ; on y frappe, une carte s'affiche, et rien ne s'ouvre sans « D'accord ».
+- Un visiteur se promène, sans rien prendre ni déplacer, sauf droit donné ami par ami. L'île se referme seule après son départ. Retirer, bloquer, changer de code.
+- Réglages, Famille : « Visites entre amis » ferme tout.
+
+**Classement mondial (0.24)** : `scripts/systemes/palmares.gd`, `scripts/core/avancement.gd`, `serveur/src/classement.js`
+
+- Points d'aventure : 100 par niveau, et ce que vaut chaque chose faite (`data/avancement.json`, refait par `tools/contenu/avancement.py`). Le téléphone envoie ce qu'il a fait, le serveur compte, borne et limite la vitesse de montée.
+- On n'y est que si l'on touche « Participer ». Seuls le nom du personnage, le niveau, le pourcentage et les points se voient. « Ne plus participer » efface la ligne. Un nom signalé par trois joueurs est caché.
+- L'Île terminée et l'île créative ne comptent pas.
+
+**Habits (0.24)** : `tools/contenu/bijoux.py`, `homme_femme.py`
+
+- Douze paires de lunettes, dix-huit choses pour les oreilles, dix tenues de course dans les boutiques du circuit, six habits d'homme de plus : chez Boréal, autant de choix pour chacun.
+- Les trois tenues à 5 € ont deux dessins, donnés ensemble ; parure Comète (lunettes, boucles, coiffure, sac), en fille et en garçon.
+- Un homme ne voit que les vêtements d'homme et ceux des deux, une femme les siens (`Jeu.suits`). L'Île terminée montre tout. On change au dressing ou dans Réglages, Partie ; chacun garde sa tenue (`Main.switch_body`).
+
 **Plus simple (0.23)**
 
 - `Main._knock` : une boutique fermée est fermée, on ne réveille plus son marchand. Depuis la petite mise à jour du 30 décembre au soir, la mairie aussi, de 22 h à 7 h : plus de sonnette. `Missions.opens_at` donne l'heure à la page des quêtes. La Pension des Chapeaux est devenue la Maison des marchands, avec son panneau.
@@ -342,6 +378,12 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 | Problème | État |
 |---|---|
+| À l'arène, au manoir, à la récré, « Jouer à plusieurs » attendait sans fin (signalé le 30 décembre) | Corrigé dans la deuxième petite mise à jour de la 0.23 |
+| Au manoir, on ne voyait pas les tirs de l'autre (signalé le 30 décembre) | Corrigé dans la deuxième petite mise à jour de la 0.23 |
+| Au fond de la mer, on traversait les objets (signalé le 30 décembre) | Corrigé dans la deuxième petite mise à jour de la 0.23 : `AbysseWalk` lit la vraie forme des objets |
+| À vélo et à trottinette, on se penchait du mauvais côté | Corrigé dans la deuxième petite mise à jour de la 0.23 |
+| Le pilote de l'hélicoptère ne se voyait pas | Corrigé dans la 0.24 : la cabine était pleine |
+| En visite, le garage d'un ami était vide | Trouvé et corrigé avant la mise en ligne de la 0.24 |
 | Toucher deux fois très vite « L'adopter » payait deux compagnons | Corrigé dans la 0.22 : une fenêtre qui s'ouvre ou se ferme ne se touche pas (`Panneau._glaze`), et un toucher en écho ne compte pas (`Bouton._echo`) |
 | Un objet posé contre un panneau ne pouvait pas se ramasser ; une lampe et un registre étaient cachés par un autre bouton | Corrigé dans la 0.22 : `Interactions.POSES`, `Main._beside` |
 | Le bouton retour d'Android ne faisait rien devant la garde-robe et chez le coiffeur | Corrigé dans la 0.22 |
