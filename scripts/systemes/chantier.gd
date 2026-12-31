@@ -135,6 +135,14 @@ func open(tab := "") -> bool:
 	main.layer.add_child(ui)
 	if tab != "":
 		ui.show_tab(tab)
+	_begin()
+	var back := free_stuck()
+	if back.is_empty():
+		_cur = {}
+	else:
+		_settle(Rect2(-50, -50, 100, 100))
+		_commit()
+		ui.say(back_words(back), 5.0)
 	return true
 
 
@@ -679,7 +687,8 @@ func _place() -> void:
 			_node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3.ONE * s), Vector3(ghost.x, y, ghost.z))
 	# place libre : le cadre reste au sol ; place prise : il passe devant tout, en rouge
 	_plate_mat.no_depth_test = not ghost.ok or main.inside
-	_plate_mat.albedo_color = Color(0.36, 0.86, 0.60, 0.85) if ghost.ok else Color(1.0, 0.36, 0.32, 0.72)
+	_plate_mat.albedo_color = (Color(0.36, 0.86, 0.60, 0.85) if _away.is_empty() else Color(1.0, 0.80, 0.34, 0.85)) if ghost.ok else Color(1.0, 0.36, 0.32, 0.72)
+	ghost["note"] = back_words(_away.map(func(q: Array) -> String: return _store(q[0])[q[1]].i if q[0] == "poses" else item_of(_kind_of_list(q[0]), _store(q[0])[q[1]])), true)
 	if ghost.genre == "batiment":
 		hf += Vector2(0.32, 0.32)
 	_plate.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(hf.x * 2.0, 1, hf.y * 2.0)), Vector3(ghost.x, y + 0.03, ghost.z) + o)
@@ -689,8 +698,145 @@ func _place() -> void:
 	state_changed.emit()
 
 
+# --- faire de la place : ce qui gêne revient dans la réserve ----------------------------------------------------------------------------
+
+const TAILLES := {"arbres": 0.42, "buissons": 0.50, "rochers": 0.52, "fleurs": 0.12}
+
+var _away: Array = []                ## ce qui gêne là où l'on veut poser : [[liste, identifiant], …]
+
+
 func why() -> String:
-	## Raison pour laquelle on ne peut pas valider ici, ou « ».
+	## Raison pour laquelle on ne peut pas valider ici, ou « ». Un objet, une plante ou un rocher n'empêche rien : il reviendra dans la réserve.
+	_away = []
+	var no := _why_as_it_is()
+	if no == "" or ghost.genre in ["forme", "pont"] or not fence.is_empty():
+		return no
+	var l := _in_the_way()
+	if l.is_empty():
+		return no
+	_pretend(l)
+	var again := _why_as_it_is()
+	_pretend([])
+	if again == "":
+		_away = l
+	return again
+
+
+func _pretend(l: Array) -> void:
+	## La vérification fait comme si tout cela était déjà rangé.
+	var ids := {}
+	var shapes := {}
+	for q: Array in l:
+		ids[q[1]] = true
+		if q[0] == "poses":
+			for s in poses()._shapes.get(q[1], []):
+				shapes[s] = true
+		elif main.nature._shape.has(q[1]):
+			shapes[main.nature._shape[q[1]]] = true
+	poses().passing = ids
+	poses().passing_shapes = shapes
+	main.batiments.passing = ids
+	main.batiments.passing_shapes = shapes
+
+
+func _footprints() -> Array:
+	## La place que va prendre ce que l'on tient : [[centre, demi-tailles, angle], …].
+	var c := Vector2(ghost.x, ghost.z)
+	var yaw := deg_to_rad(ghost.r)
+	match ghost.genre:
+		"meuble":
+			var it: Dictionary = Db.items[ghost.item]
+			return [] if it.lieu == "mur" or ghost.has("s") else [[c, Poses._solid_half(it) + Vector2(0.02, 0.02), yaw]]
+		"batiment":
+			if Batiments.on_water(ghost.item):
+				return []
+			var s := Batiments.threshold_of(ghost.item)
+			return [[c, Batiments.half_of(ghost.item) + Vector2(0.27, 0.27), yaw], [Batiments.local2(c, yaw, s.x, s.y), Vector2(0.62, 0.62), yaw]]
+		"arbre":
+			return [[c, Vector2(1.1, 1.1), 0.0]]
+		"buisson", "rocher":
+			return [[c, Vector2(0.56, 0.56), 0.0]]
+	return [[c, Vector2(0.24, 0.24), 0.0]]
+
+
+func _in_the_way() -> Array:
+	var out := []
+	var P := poses()
+	var me: String = ghost.get("id", "")
+	var flat: bool = ghost.genre == "meuble" and Db.items[ghost.item].get("plat", false)
+	for f: Array in _footprints():
+		var far: float = (f[1] as Vector2).length()
+		for id: String in P.store:
+			var o: Dictionary = P.store[id]
+			if id == me or me != "" and o.get("s", "") == me or not Db.items.has(o.i) or out.has(["poses", id]):
+				continue
+			var it: Dictionary = Db.items[o.i]
+			if it.lieu == "mur" or it.get("plat", false) != flat and ghost.genre != "batiment" or o.get("s", "") != "" or stays(id, o):
+				continue
+			var hf := Poses._solid_half(it)
+			var at := Vector2(o.x, o.z)
+			if at.distance_to(f[0]) < far + hf.length() and WalkMap.boxes_touch(f[0], f[1], f[2], at, hf.max(Vector2(0.05, 0.05)), deg_to_rad(o.r)):
+				out.append(["poses", id])
+		if main.inside or flat:
+			continue
+		for list: String in TAILLES:
+			var r: float = TAILLES[list]
+			for id: String in Jeu.monde[list]:
+				var o: Dictionary = Jeu.monde[list][id]
+				var at := Vector2(o.x, o.z)
+				if id != me and at.distance_to(f[0]) < far + r * 1.5 and WalkMap.boxes_touch(f[0], f[1], f[2], at, Vector2(r, r), 0.0) and not out.has([list, id]):
+					out.append([list, id])
+	return out
+
+
+func stays(id: String, o: Dictionary) -> bool:
+	## Ce que l'on ne range jamais tout seul : la boîte aux lettres, le panneau, la maison des bêtes, la tente d'Aubin.
+	if main.inside:
+		return false
+	return o.i in GARDES or o.i == "tente" or main.farm.why_stay(id) != ""
+
+
+func put_away(l: Array) -> Array:
+	## Range tout cela dans la réserve, avec ce qui est posé dessus. Rien n'est perdu, et l'on peut annuler. Rend les noms.
+	var names := []
+	for q: Array in l:
+		var src := _store(q[0])
+		if not src.has(q[1]):
+			continue
+		var ids := [q[1]]
+		if q[0] == "poses":
+			ids.append_array(poses().passengers(q[1]))
+		for k: String in ids:
+			var item: String = src[k].i if q[0] == "poses" else item_of(_kind_of_list(q[0]), src[k])
+			_note(q[0], k)
+			_note_reserve(item)
+			if q[0] == "poses" and not main.inside and Potager.is_plot(item):
+				_keep_crops(k)
+			_hide(q[0], k)
+			src.erase(k)
+			Jeu.add_stock(item, 1)
+			names.append(item)
+	if not names.is_empty():
+		Jeu.inventory_changed.emit()
+	return names
+
+
+static func back_words(names: Array, soon := false) -> String:
+	## « Ton banc gênait : il est revenu dans ta réserve. »
+	if names.is_empty():
+		return ""
+	var kinds := {}
+	for n: String in names:
+		kinds[n] = int(kinds.get(n, 0)) + 1
+	var said := "%d objets" % names.size()
+	if kinds.size() <= 2:
+		said = " et ".join(kinds.keys().map(func(k: String) -> String: return Db.items[k].nom if int(kinds[k]) == 1 else "%s ×%d" % [Db.items[k].nom, kinds[k]]))
+	if soon:
+		return "Pour faire de la place, ceci reviendra dans ta réserve : %s" % said
+	return "%s : revenu dans ta réserve, ça gênait" % said if names.size() == 1 else "%s : revenus dans ta réserve, ça gênait" % said
+
+
+func _why_as_it_is() -> String:
 	var id: String = ghost.get("id", "")
 	if not fence.is_empty() and Vector2(ghost.x, ghost.z).distance_to(fence.c) > float(fence.r):
 		return "C'est hors de ton coin"
@@ -741,7 +887,8 @@ func _why_nature(id: String) -> String:
 	if main.batiments.covers(p.x, p.y, 0.7):
 		return "Un bâtiment est trop près"
 	var r := {"arbre": 0.42, "buisson": 0.50, "rocher": 0.52, "fleur": 0.10}[ghost.genre] as float
-	var ign := {}
+	var ign := poses().passing_shapes.duplicate()
+	var gone := poses().passing
 	if main.nature._shape.has(id):
 		ign[main.nature._shape[id]] = true
 	if main.walk.hit(p, Vector2(r, r), 0.0, ign) != WalkMap.NONE:
@@ -750,15 +897,24 @@ func _why_nature(id: String) -> String:
 		if p.distance_to(z_[0]) < float(z_[1]) + r * 0.6:
 			return "Laisse le passage libre ici"
 	for f in Jeu.monde.fleurs:
-		if f != id and Vector2(Jeu.monde.fleurs[f].x, Jeu.monde.fleurs[f].z).distance_to(p) < (0.32 if ghost.genre == "fleur" else r + 0.15):
+		if f != id and not gone.has(f) and Vector2(Jeu.monde.fleurs[f].x, Jeu.monde.fleurs[f].z).distance_to(p) < (0.32 if ghost.genre == "fleur" else r + 0.15):
 			return "Une fleur pousse déjà ici"
-	if main.garden.covers(p.x, p.y):
+	if gone.is_empty() and main.garden.covers(p.x, p.y):
 		return "Il y a un potager ici"
 	if ghost.genre == "arbre":
 		for k in Jeu.monde.arbres:
-			if k != id and Vector2(Jeu.monde.arbres[k].x, Jeu.monde.arbres[k].z).distance_to(p) < 1.5:
+			if k != id and not gone.has(k) and Vector2(Jeu.monde.arbres[k].x, Jeu.monde.arbres[k].z).distance_to(p) < 1.5:
 				return "Un arbre a besoin de place"
 	return ""
+
+
+func free_for(kind: String, item: String, p: Vector2, id := "") -> bool:
+	## Cette plante, cet arbre ou ce rocher peut-il aller là ?
+	var held := ghost
+	ghost = {"genre": kind, "item": item, "x": p.x, "z": p.y, "r": 0.0}
+	var no := _why_nature(id)
+	ghost = held
+	return no == ""
 
 
 static func cost_of(b: String) -> Dictionary:
@@ -816,6 +972,7 @@ func confirm() -> bool:
 	var area := _grow(Rect2(), Vector2(ghost.x, ghost.z))
 	if fresh:
 		id = Monde.numero(Jeu.monde) if ghost.genre != "batiment" else String(ghost.item)
+	var back := put_away(_away)          # ce qui gênait nous revient
 	_note(list, id)
 	var rec := {}
 	_was = {}
@@ -925,7 +1082,10 @@ func confirm() -> bool:
 	if ghost.genre == "batiment" and fence.is_empty():
 		picked += _alley(Voirie.door_of({"b": ghost.item, "x": _was.x, "z": _was.z, "r": _was.r}) if not fresh else Vector2.INF)
 	_commit()
-	if picked > 0 and ui:
+	_away = []
+	if not back.is_empty() and ui:
+		ui.say(back_words(back), 4.0)
+	elif picked > 0 and ui:
 		ui.say("%d fleur%s dans ta réserve" % [picked, "s rangées" if picked > 1 else " rangée"], 3.0)
 	Son.play("poser" if ghost.genre != "batiment" else "marteau", -2.0, randf_range(0.95, 1.05))
 	Settings.vibrate(18)
@@ -1185,6 +1345,127 @@ func drag_ghost(screen: Vector2) -> void:
 	var g := point(screen)
 	if not g.is_empty():
 		_move_to(g.p, g.h)
+
+
+const GLISSE := {"forme": [9.0, 0.75], "batiment": [8.0, 0.75], "arbre": [3.0, 0.5], "pont": [5.0, 0.5]}      ## jusqu'où cela glisse, et par quels pas
+
+
+func let_go() -> void:
+	## Le doigt se lève sur une place prise : ce que l'on tient glisse tout seul jusqu'à la place libre la plus proche. Le bouton vert marche toujours.
+	if ghost.is_empty() or ghost.ok or ghost.genre == "batiment" and Batiments.on_water(ghost.item):
+		return
+	if ghost.genre == "forme" and ghost.item == "rampe" or ghost.genre == "meuble" and Db.items[ghost.item].lieu == "mur":
+		return
+	var c := Vector2(ghost.x, ghost.z)
+	var h: float = ghost.get("h", 0.0)
+	var was: String = ghost.why
+	var from := _node.transform
+	var g := GRID_IN if main.inside else GRID_OUT
+	var way: Array = GLISSE.get(ghost.genre, [2.0, 0.25])
+	if main.inside:
+		way = [1.6, 0.2]
+	if ghost.genre == "meuble":
+		ghost.h = 0.0
+		ghost.erase("s")
+	for ring in range(1, int(way[0] / way[1]) + 1):
+		var n := maxi(8, mini(24, ring * 6))
+		for k in n:
+			var q := (c + Vector2.from_angle(TAU * k / n) * ring * float(way[1])).snapped(Vector2(g, g))
+			ghost.x = q.x
+			ghost.z = q.y
+			if why() != "":
+				continue
+			_move_to(q)
+			if not ghost.ok:
+				continue
+			_slide_from(from)
+			if ui and String(ghost.get("note", "")) == "":
+				ui.say(aside_words(was), 3.2)      # ce qui va revenir dans la réserve est plus important : il passe devant
+			elif ui:
+				ui.hush()
+			return
+	_move_to(c, h)
+
+
+static func aside_words(was: String) -> String:
+	## « Je l'ai décalé un peu : un bâtiment est trop près. »
+	var no := was.get_slice(" : ", 0)
+	return "Je l'ai décalé un peu : %s" % (no.left(1).to_lower() + no.substr(1))
+
+
+func _slide_from(from: Transform3D) -> void:
+	## On voit l'objet glisser vers sa nouvelle place, au lieu de sauter.
+	Son.play("tourner", -6.0, 0.9)
+	var to := _node.transform
+	_node.transform = from
+	var t := _node.create_tween()
+	t.tween_method(func(k: float) -> void:
+		if not ghost.is_empty() and _node.visible:
+			_node.position = from.origin.lerp(to.origin, k)
+			_node.set_meta("lift", 0.0), 0.0, 1.0, 0.16).set_trans(Tween.TRANS_SINE)
+	t.tween_callback(func() -> void:
+		if not ghost.is_empty():
+			_node.position = to.origin
+			_node.set_meta("lift", 0.0))
+
+
+# --- rien ne reste coincé -------------------------------------------------------------------------------------------------------------
+
+func free_stuck() -> Array:
+	## Ce qui est coincé dans un mur, sous l'eau ou contre une falaise nous revient. Rend les noms.
+	if main.inside or not fence.is_empty() or Jeu.right() < Protocole.Droit.CONSTRUIRE:
+		return []
+	var D := main.world.data
+	var l := []
+	var ground := func(x: float, z: float) -> bool:
+		var w := D.level(x, z)
+		return w > IslandData.SEC and w - D.height(x, z) > 0.04 or D.slope(x, z) > 0.95
+	for id: String in main.outside.store:
+		var o: Dictionary = main.outside.store[id]
+		if not Db.items.has(o.i) or o.get("s", "") != "" or main.walk.floor_at(o.x, o.z) > -100.0:
+			continue
+		if ground.call(o.x, o.z) or main.batiments.covers(o.x, o.z, -0.10):
+			l.append(["poses", id])
+	for list: String in TAILLES:
+		for id: String in Jeu.monde[list]:
+			var o: Dictionary = Jeu.monde[list][id]
+			if main.batiments.covers(o.x, o.z, -0.10) or list != "rochers" and ground.call(o.x, o.z):
+				l.append([list, id])
+	return _set_free(l)
+
+
+func _set_free(l: Array) -> Array:
+	## La boîte aux lettres, le panneau et la maison des bêtes ne vont pas dans la réserve : ils font un pas de côté.
+	var out := []
+	var gone := []
+	for q: Array in l:
+		if q[0] == "poses" and stays(q[1], main.outside.store[q[1]]):
+			if _step_aside(q[1]):
+				gone.append(main.outside.store[q[1]].i)
+		else:
+			out.append(q)
+	return put_away(out) + gone
+
+
+func _step_aside(id: String) -> bool:
+	var o: Dictionary = main.outside.store[id]
+	var home := main.batiments.threshold("maison")
+	if home == Vector2.INF:
+		home = Main.START
+	for ring in range(1, 40):
+		var n := mini(28, 6 + ring * 2)
+		for k in n:
+			var q := (Vector2(o.x, o.z) + Vector2.from_angle(TAU * k / n) * ring * 0.5).snapped(Vector2(GRID_OUT, GRID_OUT))
+			if main.outside.check(o.i, q.x, q.y, o.r, id) != "" or not main.walk.connected(home, q + Vector2(0, 0.9)):
+				continue
+			_note("poses", id)
+			_hide("poses", id)
+			o.x = q.x
+			o.z = q.y
+			_show("poses", id)
+			main.outside.refresh(id)
+			return true
+	return false
 
 
 func ghost_screen() -> Vector2:
@@ -1622,37 +1903,20 @@ func _merge(old: Dictionary) -> void:
 				_cur[list][key] = old[list][key]
 
 
-func _tidy(area: Rect2) -> int:
-	## Ce qui se retrouve dans l'eau ou contre une falaise part dans la réserve.
+func _tidy(area: Rect2) -> Array:
+	## Ce qui se retrouve dans l'eau ou contre une falaise nous revient. Rend les noms.
 	var D := main.world.data
-	var n := 0
 	var lost := func(x: float, z: float) -> bool:
 		var w := D.level(x, z)
 		return w > IslandData.SEC and w - D.height(x, z) > 0.04 or D.slope(x, z) > 0.95
+	var l := []
 	for list: String in ["poses", "arbres", "buissons", "rochers", "fleurs"]:
 		var src: Dictionary = main.outside.store if list == "poses" else Jeu.monde[list]
-		for id: String in src.keys():
-			if not src.has(id):
-				continue
+		for id: String in src:
 			var o: Dictionary = src[id]
-			if not area.has_point(Vector2(o.x, o.z)) or not lost.call(o.x, o.z):
-				continue
-			var ids := [id]
-			if list == "poses":
-				ids.append_array(main.outside.passengers(id))
-			for k: String in ids:
-				var item: String = src[k].i if list == "poses" else item_of(_kind_of_list(list), src[k])
-				_note(list, k)
-				_note_reserve(item)
-				if list == "poses" and Potager.is_plot(item):
-					_keep_crops(k)
-				_hide(list, k)
-				src.erase(k)
-				Jeu.add_stock(item, 1)
-				n += 1
-	if n > 0:
-		Jeu.inventory_changed.emit()
-	return n
+			if (list != "poses" or o.get("s", "") == "") and area.has_point(Vector2(o.x, o.z)) and lost.call(o.x, o.z):
+				l.append([list, id])
+	return _set_free(l)
 
 
 var _firm := {}                      ## réponses de _firm_why déjà connues pendant ce geste
@@ -1713,19 +1977,19 @@ func _firm_why(q: Vector2) -> String:
 				break
 	if no == "":
 		for s in main.systems:
-			if s.has_method("covers") and not s is Fouilles and s.covers(q.x, q.y):
-				no = "Quelque chose est déjà installé ici"      # un endroit à creuser, lui, suit le sol : pas de trou au milieu d'une terrasse
+			if s.has_method("covers") and not s is Fouilles and not s is Potager and s.covers(q.x, q.y):
+				no = "Tes animaux habitent ici : déplace d'abord leur maison"      # un endroit à creuser suit le sol ; un potager aussi, ou revient dans la réserve
 				break
 	_firm[k] = no
 	return no
 
 
 func _street(k: int) -> bool:
-	## Une rue du village passe-t-elle à cet endroit, ou juste à côté ? Elle mène aux portes : personne ne la coupe.
+	## La grand-rue du village passe-t-elle à cet endroit, ou juste à côté ? Personne ne la coupe. Les allées, elles, savent passer ailleurs (_reroute).
 	var n := main.world.data.n
 	for o: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		var v := int(Jeu.monde.chemins.get("%d,%d" % [k % n + o.x, k / n + o.y], -1))
-		if v >= Voirie.AUTO or v < 0 and main.terrain._zones0[k + o.y * n + o.x] == IslandData.Zone.CHEMIN:
+		if v < 0 and main.terrain._zones0[k + o.y * n + o.x] == IslandData.Zone.CHEMIN:
 			return true
 	return false
 
@@ -1756,7 +2020,7 @@ func _end_stroke() -> void:
 func _land(wide: float) -> void:
 	## La fin d'un geste : tout ce qui se trouve autour s'accorde au nouveau sol, puis le geste entre dans l'historique.
 	var land: bool = not _cur.relief.is_empty() or not _cur.eau.is_empty()
-	var away := 0
+	var away := []
 	if land:
 		_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ni pic ni pointe derrière le doigt
 		away = _tidy(_stroke_box.grow(wide + 2.2))
@@ -1764,13 +2028,14 @@ func _land(wide: float) -> void:
 		main.terrain.settle_water()
 		if not _cur.eau.is_empty():
 			main.fishing.water_changed()
+		_reroute(_stroke_box.grow(wide + 2.2))
 	_settle(_stroke_box, wide + 2.4)
 	var shaped: bool = land or not _cur.chemins.is_empty()
 	_commit()
 	if shaped:
 		Jeu.stat("modelages")
-	if away > 0 and ui:
-		ui.say("%d objet%s rangé%s dans ta réserve" % [away, "s" if away > 1 else "", "s" if away > 1 else ""])
+	if not away.is_empty() and ui:
+		ui.say(back_words(away), 4.0)
 	elif land and _held > 40 and tool in SHAPES and ui:
 		ui.say("Le sol des maisons et des rues ne bouge pas", 3.0)
 	# l'île est à lui : on prévient, on ne défait rien
@@ -1778,6 +2043,29 @@ func _land(wide: float) -> void:
 	if shut != "" and shut != _cut_off and ui:
 		ui.say("À pied, on ne peut plus aller vers %s : pense à un pont ou à une rampe" % shut, 5.0)
 	_cut_off = shut
+
+
+func _reroute(area: Rect2) -> int:
+	## Les allées suivent le nouveau relief : ce qui tombe à l'eau ou contre une falaise s'efface, et chaque porte retrouve un chemin.
+	if not Voirie.wanted():
+		return 0
+	var D := main.world.data
+	var cut := false
+	for key: String in Jeu.monde.chemins.keys():
+		if int(Jeu.monde.chemins[key]) < Voirie.AUTO:
+			continue
+		var p := main.terrain.pos_of(main.terrain._ij(key))
+		if not area.has_point(p) or not _cur.relief.has(key) and not _cur.eau.has(key) and D.unfit(p.x, p.y) == "" and D.slope(p.x, p.y) < 0.75:
+			continue
+		if not _cur.chemins.has(key):
+			_cur.chemins[key] = int(Jeu.monde.chemins[key])
+		main.terrain.set_cell(key, -1)
+		cut = true
+	if not cut:
+		return 0
+	main.terrain.repaint_all()
+	main.walk.build_grid()
+	return _alley(Vector2.INF)
 
 
 var _cut_off := ""                   ## lieu que l'on ne peut plus rejoindre à pied, déjà signalé

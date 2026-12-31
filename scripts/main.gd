@@ -1158,6 +1158,9 @@ func _process(delta: float) -> void:
 	Jeu.state.stats.play_seconds += delta
 	if not _asked_body and Jeu.corps() == "" and not NeufPanel.muted and panel == null and not _busy and not player.locked and not box.is_open() and not hud.quiet:
 		_ask_body()
+	elif not _offered_tidy and _play_t > 6.0 and panel == null and not _busy and not player.locked and not box.is_open() and not hud.quiet and not chantier.active and not news.busy() and not inside:
+		_offer_tidy()
+	_play_t += delta
 	if chantier.active:
 		player.stick = Vector2.ZERO
 		return
@@ -1177,6 +1180,35 @@ func _process(delta: float) -> void:
 
 
 var _asked_body := false
+var _offered_tidy := false
+var _play_t := 0.0                   ## temps passé à jouer depuis que cette partie est ouverte
+
+
+func _offer_tidy() -> void:
+	## Une fois par partie : quand il y a du bazar autour de sa maison, le jeu propose de tout ranger.
+	_offered_tidy = true
+	if Jeu.flag("ranger_propose") or Jeu.guest() or Jeu.dream() or Jeu.creative() or NeufPanel.muted or not Jeu.open("construire"):
+		return
+	var r := Rangement.new(self)
+	if r.why_not() != "":
+		return
+	var n := r.things().size()
+	if n < 10:
+		return
+	Jeu.set_flag("ranger_propose")
+	var p := ChoixPanel.new("Je range ton île ?", "Il y a %d objets autour de ta maison. Je peux les ranger par coins : salon dehors, potager, animaux, statues, jeux et lumières. Rien n'est vendu ni perdu, et tu peux tout remettre comme avant." % n, Vector2(980, 520))
+	p.options.append(["Oui, range autour de ma maison", "Tu regardes, puis tu choisis de garder ou non", "eclat", func() -> void: _tidy_now(), true, Style.MENTHE])
+	p.options.append(["Pas maintenant", "Tu le retrouveras dans Construire, en haut : « Ranger mon île »", "chrono", func() -> void: pass, true, Style.CIEL])
+	_open_panel(p)
+
+
+func _tidy_now() -> void:
+	while panel != null or _busy or mode != Mode.JEU:
+		await get_tree().process_frame
+	if chantier.open():
+		await get_tree().create_timer(0.4).timeout
+		if chantier.ui:
+			chantier.ui.tidy(false)
 
 
 func _ask_body() -> void:

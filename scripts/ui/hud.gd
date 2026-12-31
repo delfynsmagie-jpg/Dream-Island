@@ -681,6 +681,8 @@ func toast(text: String, ic: Texture2D = null, col := Style.NUIT) -> void:
 	sp.custom_minimum_size.x = 6
 	h.add_child(sp)
 	p.add_child(h)
+	for n: Control in p.find_children("*", "Control", true, false):
+		n.mouse_filter = MOUSE_FILTER_IGNORE      # un message ne bloque jamais le bouton qui est dessous
 	_toasts.add_child(p)
 	while _toasts.get_child_count() > 4:
 		var old := _toasts.get_child(0)

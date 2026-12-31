@@ -38,6 +38,8 @@ var whole := false                   ## plan choisi exprès (on dort) : aucun me
 var _e := {}
 var _shapes := {}
 var _mine := {}                      ## tous nos obstacles, pour les reconnaître d'un coup
+var passing := {}                    ## objets que l'on va ranger : la vérification fait comme s'ils n'étaient déjà plus là
+var passing_shapes := {}             ## et les arbres, rochers et buissons, par numéro d'obstacle
 var _acts := {}
 var _extra := {}                     ## pièces animées (ailes de moulin) et flammes
 var _magic := {}                     ## merveilles de la Galerie : ce qui brille et ce qui vole autour
@@ -661,7 +663,7 @@ func check(item: String, x: float, z: float, r: float, ignore := "", h := 0.0) -
 		var p: Dictionary = store[id]
 		if absf(float(p.x) - x) > far or absf(float(p.z) - z) > far:
 			continue
-		if id == ignore or p.get("s", "") == ignore and ignore != "" or not Db.items.has(p.i):
+		if id == ignore or p.get("s", "") == ignore and ignore != "" or not Db.items.has(p.i) or passing.has(id) or passing.has(p.get("s", "")):
 			continue
 		var o: Dictionary = Db.items[p.i]
 		if o.lieu == "mur":
@@ -687,7 +689,7 @@ func check(item: String, x: float, z: float, r: float, ignore := "", h := 0.0) -
 		if many != "":
 			return many
 	if room == null and not plat and sup.is_empty():
-		if walk.hit(c, _solid_half(it), yaw, _mine) != WalkMap.NONE:       # les nôtres sont déjà vérifiés juste au-dessus
+		if walk.hit(c, _solid_half(it), yaw, _mine if passing_shapes.is_empty() else _mine.merged(passing_shapes)) != WalkMap.NONE:       # les nôtres sont déjà vérifiés juste au-dessus
 			return "Un arbre, un rocher ou un bâtiment gêne"
 	if not plat and sup.is_empty():
 		for z_ in reserved:

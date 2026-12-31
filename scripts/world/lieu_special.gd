@@ -83,7 +83,7 @@ func frame(cam: CameraRig) -> void:
 		cam.open_air(view[0], view[1])
 	else:
 		cam.enter_room(ORIGIN, Vector2(rx, rz), true)
-		cam.enter_hall(view[0], view[1])
+		cam.enter_hall(view[0], view[1], view[2] if view.size() > 2 else 0.0)
 
 
 func furniture() -> Array:

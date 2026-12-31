@@ -550,6 +550,10 @@ static func at(p: Vector2, margin := 0.55) -> Dictionary:
 	return {}
 
 
+var passing := {}                    ## ce que l'on va ranger pour faire de la place : la vérification l'ignore (voir Chantier)
+var passing_shapes := {}
+
+
 func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 	## Peut-on construire ici ? « » si oui, sinon la raison en clair.
 	var c := Vector2(x, z)
@@ -590,6 +594,7 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 	if b == "maison" and mates.is_valid():
 		for k in mates.call():
 			ign[k] = true                    # sa boîte aux lettres suivra : elle ne gêne pas sa propre maison
+	ign.merge(passing_shapes)
 	if walk.hit(c, hf + Vector2(0.25, 0.25), yaw, ign) != WalkMap.NONE:
 		return "Un arbre, un objet ou un bâtiment gêne"
 	if walk.hit(d, Vector2(0.55, 0.55), yaw, ign) != WalkMap.NONE:
@@ -600,7 +605,7 @@ func check(b: String, x: float, z: float, r: float, ignore := "") -> String:
 			return "Laisse le passage libre devant la porte"
 	for id: String in Potager.plots():
 		var o: Dictionary = Jeu.monde.poses[id]
-		if WalkMap.boxes_touch(c, hf + Vector2(0.2, 0.2), yaw, Vector2(o.x, o.z), Poses.half_of(Db.items[o.i]), deg_to_rad(o.r)):
+		if not passing.has(id) and WalkMap.boxes_touch(c, hf + Vector2(0.2, 0.2), yaw, Vector2(o.x, o.z), Poses.half_of(Db.items[o.i]), deg_to_rad(o.r)):
 			return "Il y a un potager ici"
 	return ""
 

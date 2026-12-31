@@ -4,7 +4,7 @@ extends LivrePanel
 
 signal works(level: int)
 
-const ICONES := ["maison", "maison", "maison", "manger", "lit", "goutte", "livre", "descendre", "monter"]
+const ICONES := ["maison", "maison", "maison", "manger", "lit", "goutte", "livre", "descendre", "monter", "jeu"]
 
 
 func _init() -> void:
@@ -19,7 +19,7 @@ func entries(_t: String) -> Array:
 	var now := int(Jeu.monde.maison.niveau)
 	var busy := int(Jeu.monde.maison.get("travaux", {}).get("l", 0))
 	for l in range(2, Plans.TRAVAUX.size()):
-		out.append({"id": "travaux%d" % l, "tex": Style.icon(ICONES[l]), "teinte": Style.MENTHE if l <= now else (Style.LAVANDE if l == now + 1 else Style.NUIT_DOUX), "verrou": l > now + 1,
+		out.append({"id": "travaux%d" % l, "tex": Style.icon(ICONES[l] if l < ICONES.size() else "maison"), "teinte": Style.MENTHE if l <= now else (Style.LAVANDE if l == now + 1 else Style.NUIT_DOUX), "verrou": l > now + 1,
 			"cap": "Fait" if l <= now else ("Travaux" if l == busy else ("" if l == now + 1 else "Ensuite"))})
 	return out
 

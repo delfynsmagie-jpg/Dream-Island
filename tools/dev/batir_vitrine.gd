@@ -50,6 +50,8 @@ func _ready() -> void:
 		_mount()
 		wm.build_grid()
 		_works()
+		wm.build_grid()
+		_roads()
 		_write()
 		return
 	if "dessins" in OS.get_cmdline_user_args():

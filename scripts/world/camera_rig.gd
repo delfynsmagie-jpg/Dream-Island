@@ -74,6 +74,7 @@ func enter_room(center: Vector3, half := Vector2(2.75, 2.53), already := false) 
 	airy = false
 	_hall = false
 	_low = LOW
+	_aim_up = 0.0
 	room_center = center
 	_room_half = half
 	_room_k = pow(half.y / 2.53, 0.75)
@@ -117,16 +118,18 @@ func _indoor_goal(p: Vector3) -> Vector3:
 		q -= across * ((eye - clampf(eye, 0.35 - _room_half.x, _room_half.x - 0.35)) / across.x)
 		lat = (p - q).dot(across)
 		q += across * (lat - clampf(lat, -room_for * 1.12, room_for * 1.12))
+		q.y += _aim_up
 	return q
 
 
-func enter_hall(d: float, p: float) -> void:
+func enter_hall(d: float, p: float, up := 0.0) -> void:
 	## Une grande salle (aéroport, Galerie, musée, manoir…) : on la voit d'un peu plus loin qu'une maison, mais avec le même regard,
 	## à gauche, en face et à droite. Derrière soi, il n'y a rien à voir : c'est de là qu'on la regarde.
 	yaw = 0.0
 	pitch = p
 	_hall = true
 	_low = minf(LOW, p)
+	_aim_up = up
 	_room_dist = d
 	dist = usual()
 
@@ -561,6 +564,7 @@ var _room_dist := 3.9
 var _glide := 0.0                    ## la caméra s'approche doucement pendant ce temps-là
 var _hold := 0.62
 var _low := LOW
+var _aim_up := 0.0                   ## la caméra vise plus haut que le visiteur : ce qu'il regarde tient toute l'image
 var _hall := false                   ## une grande salle : les murs sont loin, la caméra pourrait passer derrière
 var _last := Transform3D()
 var _last_fov := 34.0

@@ -8,20 +8,20 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple", "volcan", "forge", "froid", "glacier", "ermites"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple", "volcan", "forge", "froid", "glacier", "ermites", "gene", "remonter", "ranger", "aquarium"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
-	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "decoration", "panneaux", "reprise"],
+	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "gene", "ranger", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "corps", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
-	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
+	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "aquarium", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "remise", "balade", "palmares", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte", "nouvel_an"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "galerie", "parcours", "arene", "manoir"],
 	"mer": ["direct", "mer", "sifflet"],
-	"abysses": ["direct", "abysses", "temple"],
+	"abysses": ["direct", "abysses", "remonter", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"plaines": ["direct", "plaines", "expo", "vraies_fetes"],
 	"volcan": ["direct", "volcan", "forge"],
@@ -116,7 +116,10 @@ func _ready() -> void:
 		log_line("--- " + s)
 		if main.box.is_open():           # une étape ratée peut laisser quelqu'un parler : la suivante repart sur de bonnes bases
 			await talk_through(["À bientôt"])
-		await call("e_" + s)
+		if has_method("e_" + s):
+			await call("e_" + s)
+		else:
+			await check("l'étape « %s » existe" % s, false)
 	log_line("RESULTAT reussis=%d echecs=%d duree=%d s" % [ok, ko, (Time.get_ticks_msec() - _t0) / 1000])
 	for r in report:
 		log_line(r)
@@ -182,8 +185,18 @@ func check(what: String, cond: bool) -> bool:
 		ko += 1
 		report.append("ECHEC " + what)
 		log_line("ECHEC " + what)
+		log_line("   " + _where())
 		await shot("echec_%d" % ko)
 	return cond
+
+
+func _where() -> String:
+	## Où en est le jeu quand un essai échoue : de quoi comprendre sans tout rejouer.
+	if main == null or main.player == null:
+		return "pas encore de partie"
+	var c: Interactable = main.current
+	return "mode %s, %s, page %s, action %s, joueur %s%s, heure %s, bulle %s, bandeau « %s » et %d apres, message « %s »" % [Main.Mode.find_key(main.mode), ("dedans (%s)" % main._where if main.inside else "dehors") if "_where" in main else ("dedans" if main.inside else "dehors"),
+		main.panel.get_script().get_global_name() if main.panel else "aucune", c.kind + " " + c.label if c else "aucune", main.player.pos2(), " bloqué" if main.player.locked else "", Clock.label(), main.box.is_open(), main.news._data[0] if main.news.busy() else "", main.news._queue.size(), main.chantier.ui._status_text.text if main.chantier.ui else ""]
 
 
 func wait(cond: Callable, timeout := 20.0) -> bool:
@@ -1384,6 +1397,8 @@ func e_construction() -> void:
 	await pause(0.6)
 	await shot("chantier_falaise")
 	await check("falaise dessinee (%d points)" % (Jeu.monde.relief.size() - h0), Jeu.monde.relief.size() > h0 + 30)
+	await press_icon("formes")
+	await pause(0.4)
 	await press_card("rampe")
 	await pause(0.4)
 	await check("la rampe se tourne vers la falaise", ch.ghost.get("item", "") == "rampe" and ch.ghost.has("run"))
@@ -1394,7 +1409,7 @@ func e_construction() -> void:
 	else:
 		await press_node(ch.ui._no)
 	await pause(0.6)
-	await press_icon("goutte")
+	await press_icon("falaise")
 	await pause(0.4)
 	await press_card("eau")
 	await pause(0.3)
@@ -1405,8 +1420,6 @@ func e_construction() -> void:
 	# colline, loin des rues et des maisons
 	ch.focus.global_position = main.world.ground_pos(-45.0, 0.0)
 	await pause(1.2)
-	await press_icon("relief")
-	await pause(0.4)
 	await press_card("lever")
 	await pause(0.2)
 	h0 = Jeu.monde.relief.size()
@@ -1456,6 +1469,312 @@ func e_construction() -> void:
 	await check("retour au jeu", playing() and not main.chantier.active)
 	await pause(0.4)
 	await shot("apres_chantier")
+
+
+func e_gene() -> void:
+	## Modeler sans jamais être bloqué : ce qui gêne revient dans la réserve, ce que l'on tient glisse à côté d'un mur, et un message le dit.
+	await wait(playing, 6.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(16))
+	main.player.teleport(Vector2(-13.5, 8.5), Vector2(0, 1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	for id in ["banc", "lampadaire", "table_jardin"]:
+		if Db.items.has(id):
+			Jeu.state.reserve[id] = Jeu.stored(id) + 2
+	await pause(0.4)
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	await pause(0.8)
+	var ch := main.chantier
+	# un banc, puis un autre exactement au même endroit
+	await press_card("banc")
+	await pause(0.3)
+	var here := _free_screen()
+	await tap(here)
+	await pause(0.3)
+	await press_node(ch.ui._ok)
+	await pause(0.4)
+	await press_node(ch.ui._no)
+	var one: String = main.outside.store.keys()[-1]
+	var held := Jeu.in_stock("banc")
+	await press_icon("ampoule")
+	await pause(0.4)
+	await press_card("lampadaire")
+	await pause(0.3)
+	await tap(main.cam.cam.unproject_position(main.outside.transform_of(main.outside.store[one]).origin))
+	await pause(0.4)
+	await check("on peut poser la ou il y a deja un banc", ch.ghost.get("ok", false) and not ch._away.is_empty())
+	await check("un message previent avant : « %s »" % ch.ui._status_text.text, "Banc" in ch.ui._status_text.text and "réserve" in ch.ui._status_text.text)
+	await shot("gene_avant")
+	await press_node(ch.ui._ok)
+	await pause(0.4)
+	await shot("gene_apres")
+	await check("le banc est revenu dans la reserve", not main.outside.store.has(one) and Jeu.in_stock("banc") == held + 1)
+	await check("un message le dit : « %s »" % ch.ui._status_text.text, "Banc" in ch.ui._status_text.text and "revenu" in ch.ui._status_text.text)
+	await press_node(ch.ui._no)
+	await press_icon("annuler")
+	await pause(0.4)
+	await check("annuler remet le banc, et reprend le lampadaire", main.outside.store.has(one) and Jeu.in_stock("banc") == held)
+	# un arbre
+	var tree := ""
+	for id: String in Jeu.monde.arbres:
+		var o: Dictionary = Jeu.monde.arbres[id]
+		if tree == "" or Vector2(o.x, o.z).distance_to(Vector2(-13.5, 6.0)) < Vector2(Jeu.monde.arbres[tree].x, Jeu.monde.arbres[tree].z).distance_to(Vector2(-13.5, 6.0)):
+			if main.world.data.slope(o.x, o.z) < 0.2:
+				tree = id
+	var at := Vector2(Jeu.monde.arbres[tree].x, Jeu.monde.arbres[tree].z)
+	ch.focus.global_position = main.world.ground_pos(at.x, at.y)
+	await pause(1.2)
+	await press_text("Mobilier")
+	await pause(0.4)
+	await press_card("banc")
+	await pause(0.3)
+	ch._move_to(at)
+	await pause(0.3)
+	await check("un arbre ne bloque pas %s" % ch.ghost.why, ch.ghost.ok)
+	await press_node(ch.ui._ok)
+	await pause(0.4)
+	await check("l'arbre est revenu en pousse : « %s »" % ch.ui._status_text.text, not Jeu.monde.arbres.has(tree) and "revenu" in ch.ui._status_text.text)
+	await press_node(ch.ui._no)
+	# contre le mur de la mairie : l'objet glisse à côté, tout seul
+	var b := main.batiments.find("mairie")
+	var o: Dictionary = Jeu.monde.batiments[b]
+	ch.focus.global_position = main.world.ground_pos(o.x, o.z + 3.0)
+	await pause(1.2)
+	await press_card("banc")
+	await pause(0.3)
+	var side := Batiments.local2(Vector2(o.x, o.z), deg_to_rad(o.r), Batiments.half_of("mairie").x - 0.3, 0.0)
+	var from := main.cam.cam.unproject_position(ch._node.global_position + Vector3(0, 0.35, 0))
+	var to := main.cam.cam.unproject_position(main.world.ground_pos(side.x, side.y)) + Vector2(0, 26)
+	touch(from, true)
+	for k in 12:
+		move(from.lerp(to, (k + 1) / 12.0), (to - from) / 12.0)
+		await pause(0.04)
+	await check("sous le doigt, la place est prise : « %s »" % ch.ghost.why, not ch.ghost.ok)
+	await shot("gene_mur_avant")
+	touch(to, false)
+	await pause(0.4)
+	await shot("gene_mur_apres")
+	await check("il a glisse a cote : « %s »" % ch.ui._status_text.text, ch.ghost.ok and "décalé" in ch.ui._status_text.text)
+	await check("tout pres (%.1f m)" % Vector2(ch.ghost.x, ch.ghost.z).distance_to(side), Vector2(ch.ghost.x, ch.ghost.z).distance_to(side) < 3.2)
+	await press_node(ch.ui._no)
+	# une forme lâchée sur la mairie : elle aussi glisse
+	await press_text("Modeler l'île")
+	await pause(0.3)
+	ch.brush_size = 0
+	var t0 := Time.get_ticks_msec()
+	await press_card("butte")
+	await pause(0.5)
+	ch._move_to(Vector2(o.x, o.z))
+	await check("une butte sur la mairie : non", not ch.ghost.ok)
+	t0 = Time.get_ticks_msec()
+	ch.let_go()
+	await check("elle glisse a cote en %d ms : « %s »" % [Time.get_ticks_msec() - t0, ch.ui._status_text.text], ch.ghost.ok)
+	await shot("gene_forme")
+	await press_node(ch.ui._no)
+	# une rivière sur la boîte aux lettres et sur un banc : la boîte se range à côté, le banc revient
+	var box := ""
+	for id: String in main.outside.store:
+		if main.outside.store[id].i == "boite_lettres":
+			box = id
+	if await check("la boite aux lettres est dehors", box != ""):
+		var was := Vector2(main.outside.store[box].x, main.outside.store[box].z)
+		ch._begin()
+		var moved := ch._set_free([["poses", box], ["poses", one]])
+		ch._commit()
+		await check("la boite fait un pas de cote, le banc revient %s" % str(moved), main.outside.store.has(box) and Vector2(main.outside.store[box].x, main.outside.store[box].z).distance_to(was) > 0.3 and not main.outside.store.has(one))
+		ch.undo()
+		await check("et l'on peut annuler", Vector2(main.outside.store[box].x, main.outside.store[box].z).distance_to(was) < 0.02 and main.outside.store.has(one))
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+	# un objet coincé dans un mur revient dès que l'on ouvre le mode construction
+	var stuck := Monde.numero(Jeu.monde)
+	main.outside.store[stuck] = {"i": "banc", "v": 0, "x": o.x, "z": o.z, "r": 0.0, "h": 0.0}
+	main.outside.put(stuck)
+	held = Jeu.in_stock("banc")
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	await pause(0.5)
+	await check("coince dans un mur : il est revenu tout seul (« %s »)" % ch.ui._status_text.text, not main.outside.store.has(stuck) and Jeu.in_stock("banc") == held + 1 and "revenu" in ch.ui._status_text.text)
+	await shot("gene_coince")
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+	await check("retour au jeu", playing() and not ch.active)
+
+
+const BAZAR := ["table_jardin", "chaise_jardin", "chaise_jardin", "chaise_jardin", "chaise_jardin", "table_rustique", "chaise_rustique", "chaise_rustique", "table_pique_nique", "parasol", "barbecue", "banc", "banc", "canape_rustique", "table_basse",
+	"parcelle_1", "parcelle_1", "parcelle_2", "parcelle_2", "parcelle_rang", "epouvantail", "brouette", "poulailler", "ruche", "abreuvoir", "botte_foin", "niche", "fontaine", "statue_etoile", "statue_lune", "puits", "totem", "trophee_musee",
+	"cabine_plage", "ancre", "tonneau", "caisse", "telescope", "jardiniere", "jardiniere", "pot_fleurs", "pot_fleurs", "buis_boules", "buis_boules", "balancoire", "toboggan", "bac_sable", "trampoline", "tourniquet", "panier_basket",
+	"lampadaire", "lampadaire", "lampadaire", "lampadaire", "reverbere", "reverbere", "lanterne_pierre", "lanterne_pierre", "borne_etoile", "lampe_champi", "feu", "service_the", "bouquet", "gateau", "pile_livres",
+	"cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture", "cloture_blanche", "cloture_blanche", "cloture_blanche", "cloture_blanche", "cloture_blanche", "cloture_blanche"]
+
+
+func _scatter(seed_ := 7) -> int:
+	## Le bazar autour de la maison : tout est posé n'importe où, n'importe comment.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var o: Dictionary = Jeu.monde.batiments[main.batiments.find("maison")]
+	var c := Vector2(o.x, o.z)
+	var n := 0
+	for item: String in BAZAR:
+		if not Db.items.has(item):
+			log_line("inconnu : " + item)
+			continue
+		for turn in 80:
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * (3.0 + sqrt(rng.randf()) * 11.0)
+			var r := snappedf(rng.randf() * 360.0, 1.0)
+			if main.outside.check(item, p.x, p.y, r, "x") == "":
+				main.outside.add({"i": item, "v": rng.randi() % maxi(1, Db.items[item]["var"].size()), "x": snappedf(p.x, 0.01), "z": snappedf(p.y, 0.01), "r": r, "h": 0.0})
+				n += 1
+				break
+	for k in 22:
+		for turn in 40:
+			var p := c + Vector2.from_angle(rng.randf() * TAU) * (3.0 + rng.randf() * 7.0)
+			var f: String = ["fl_tulipe_1", "fl_tulipe_3", "fl_rose_2", "fl_marguerite_1"][k % 4]
+			if Db.items.has(f) and main.chantier.free_for("fleur", f, p):
+				var id := Monde.numero(Jeu.monde)
+				Jeu.monde.fleurs[id] = {"t": Db.items[f].fleur, "c": int(Db.items[f].c), "x": p.x, "z": p.y, "p": 1}
+				main.nature.put("fleur", id)
+				break
+	return n
+
+
+func e_ranger() -> void:
+	## « Ranger mon île » : tout le bazar rejoint son coin, rien n'est perdu, et l'on peut revenir en arrière.
+	await wait(playing, 6.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(24))
+	Jeu.set_flag("ranger_propose")
+	var seed_ := 7
+	var quick := false
+	var id_ := main.batiments.find("maison")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("graine="):
+			seed_ = int(a.trim_prefix("graine="))
+		elif a == "vite":
+			quick = true
+		elif a.begins_with("maison="):
+			# la même chose, avec la maison ailleurs : x, z, angle
+			var v := a.trim_prefix("maison=").split_floats(",")
+			var free := main.batiments.suggest("maison", Vector2(v[0], v[1]), v[2])
+			main.batiments.take_away(id_)
+			Jeu.monde.batiments[id_].merge({"x": free.x, "z": free.y, "r": v[2]}, true)
+			main.batiments.put(id_)
+			main.outside.reserved = main.batiments.reserved()
+			log_line("maison en %s" % free)
+	var o: Dictionary = Jeu.monde.batiments[id_]
+	var c := Vector2(o.x, o.z)
+	var door := main.batiments.threshold("maison")
+	main.player.teleport(door + Vector2(0, 1.2), Vector2(0, 1))
+	main.cam.snap()
+	var n := _scatter(seed_)
+	log_line("%d objets poses en vrac" % n)
+	await pause(1.0)
+	if not quick:
+		await shot("ranger_1_avant")
+	await press_icon("construire")
+	await wait(func(): return main.chantier.active, 3.0)
+	await pause(0.6)
+	var ch := main.chantier
+	var high := func() -> void:
+		ch.focus.global_position = main.world.ground_pos(c.x, c.y)
+		main.cam.dist = 46.0
+		main.cam.pitch = 1.35
+	if not quick:
+		high.call()
+		ch.ui.visible = false
+		await pause(1.0)
+		await shot("ranger_2_avant_haut")
+		ch.ui.visible = true
+	var had := _census()
+	var were := _spots_now()
+	var r := Rangement.new(main)
+	var got: Dictionary
+	if quick:
+		var t0 := Time.get_ticks_msec()
+		got = await r.run()
+		log_line("range en %d ms : %s" % [Time.get_ticks_msec() - t0, str(got)])
+	else:
+		await press_node(ch.ui._modes.find_child("Ranger", true, false))
+		await pause(0.6)
+		await shot("ranger_3_question")
+		for q: Tuile in ch.ui.find_children("*", "Tuile", true, false):
+			if q.get_meta("id", "") == "Autour de ma maison":
+				await tap(q.get_global_transform() * (q.size * 0.5))
+				break
+		await check("le jeu range tout seul", await wait(func(): return is_instance_valid(ch.ui._verdict), 40.0))
+		await pause(0.8)
+		await shot("ranger_4_reponse")
+		r._look()
+	ch.ui.visible = false
+	high.call()
+	await pause(1.0)
+	await shot("ranger_5_apres_haut")
+	await check("rien n'est perdu ni invente", _census() == had)
+	if quick:
+		await check("presque tout a trouve sa place (%d dans la reserve : %s)" % [got.reserve.size(), str(got.reserve)], got.reserve.size() <= 2)
+	var wrong := []
+	for id: String in main.outside.store:
+		var q: Dictionary = main.outside.store[id]
+		if were.has(id) and Rangement.ours(q) and main.outside.check(q.i, q.x, q.z, q.r, id, float(q.get("h", 0.0))) != "":
+			wrong.append("%s : %s" % [q.i, main.outside.check(q.i, q.x, q.z, q.r, id)])
+	await check("chaque objet est a une place permise %s" % str(wrong.slice(0, 5)), wrong.is_empty())
+	for m: Dictionary in r._done:
+		var mid := r.at(m.u, m.v)
+		ch.focus.global_position = main.world.ground_pos(mid.x, mid.y)
+		main.cam.dist = 14.0
+		main.cam.pitch = 0.85
+		await pause(1.0)
+		await shot("ranger_6_" + String(m.nom))
+	ch.ui.visible = true
+	if quick:
+		ch.close()
+		await wait(playing, 5.0)
+		await pause(0.8)
+		await check("on sort toujours de chez soi", main.walk.connected(door, Main.START))
+		for m: Dictionary in r._done:
+			var front := r.at(m.u, float(m.v) + float(m.eh) * 0.5 + 0.4)
+			await check("on va a pied au coin %s" % m.nom, main.walk.connected(door, front))
+		await press_icon("construire")
+		await wait(func(): return main.chantier.active, 3.0)
+		var back := Rangement.new(main).go_back()
+		await pause(0.6)
+		await check("tout revient comme avant (%d)" % back, _spots_now() == were and _census() == had)
+	else:
+		await press_text("Remettre comme avant")
+		await pause(1.0)
+		await check("tout revient comme avant", _spots_now() == were and _census() == had)
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+
+
+func _census() -> Dictionary:
+	## Combien de chaque objet, posé ou dans la réserve.
+	var out := {}
+	for o: Dictionary in main.outside.store.values():
+		out[o.i] = int(out.get(o.i, 0)) + 1
+	for o: Dictionary in Jeu.monde.fleurs.values():
+		var f := "fl_%s_%d" % [o.t, int(o.c)]
+		out[f] = int(out.get(f, 0)) + 1
+	for o: Dictionary in Jeu.monde.arbres.values():
+		out["pousse_" + String(o.t)] = int(out.get("pousse_" + String(o.t), 0)) + 1
+	for o: Dictionary in Jeu.monde.buissons.values() + Jeu.monde.rochers.values():
+		out["nat_" + String(o.t)] = int(out.get("nat_" + String(o.t), 0)) + 1
+	for k: String in Jeu.stock:
+		if Jeu.in_stock(k) > 0:
+			out[k] = int(out.get(k, 0)) + Jeu.in_stock(k)
+	return out
+
+
+func _spots_now() -> Dictionary:
+	var out := {}
+	for id: String in main.outside.store:
+		var o: Dictionary = main.outside.store[id]
+		out[id] = [snappedf(o.x, 0.01), snappedf(o.z, 0.01), snappedf(o.r, 0.1)]
+	for id: String in Jeu.monde.fleurs:
+		out["f" + id] = [snappedf(Jeu.monde.fleurs[id].x, 0.01), snappedf(Jeu.monde.fleurs[id].z, 0.01)]
+	for id: String in Jeu.monde.arbres:
+		out["a" + id] = [snappedf(Jeu.monde.arbres[id].x, 0.01), snappedf(Jeu.monde.arbres[id].z, 0.01)]
+	return out
 
 
 func draw_line_(a: Vector2, b: Vector2, n := 16) -> void:
@@ -1858,7 +2177,7 @@ func e_rues() -> void:
 	var home: Dictionary = w.batiments.maison.duplicate()
 	await _start_state()
 	await check("dans l'ancien plan, des boutiques sans chemin ou en travers (%d)" % Voirie.lonely(main.world.data, Jeu.monde).size(), Village.astray())
-	await check("Aubin propose les rues", await wait(func(): return main.panel is Question, 20.0))
+	await check("Aubin propose les rues", await wait(func(): return main.panel is Question, 70.0))      # après les bandeaux de l'arrivée
 	await pause(0.5)
 	await shot("rues_question")
 	await press_text("Ranger le village")
@@ -1934,7 +2253,7 @@ func e_direct() -> void:
 func e_vitrine() -> void:
 	Vitrine.prepare()
 	await _start_state()
-	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 27 and main.folk.all.size() == 16)
+	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 34 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
 
@@ -5000,6 +5319,40 @@ func page(what: String, n := "") -> void:
 	await shot("carnet_" + (n if n != "" else what))
 
 
+func e_aquarium() -> void:
+	## La galerie des poissons, quand on a tout donné : l'eau, la lumière, et chaque poisson qui nage.
+	await wait(playing, 8.0)
+	for id in Musee.members("poisson"):
+		Jeu.state.musee[id] = Clock.today()
+	await main._go_in("musee_mer")
+	await check("on entre dans la galerie des poissons", await wait(func(): return main.inside and main.room.lieu == "musee_mer" and playing(), 12.0))
+	var o := Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+	var hall: SalleMusee = main.room
+	main.news.clear()
+	for k in 3:
+		main.player.teleport(o + Vector2([0.0, -7.0, 6.5][k], [1.0, -1.7, -1.7][k]), Vector2(0, -1))
+		await pause(2.0)
+		main.news.clear()
+		await pause(0.4)
+		await shot("aquarium_%d" % k)
+	main.player.teleport(o + Vector2(-3.4, 3.6), Vector2(-0.6, -1))
+	await pause(1.5)
+	main.news.clear()
+	await pause(0.4)
+	await shot("aquarium_vasque")
+	# chacun nage : sur trois secondes, presque tous ont bougé, et personne ne sort du bassin
+	var were := hall.fish.map(func(f: Dictionary) -> Vector3: return (f.n as Node3D).position)
+	await pause(3.0)
+	var moved := range(hall.fish.size()).filter(func(k: int) -> bool: return (hall.fish[k].n as Node3D).position.distance_to(were[k]) > 0.10).size()
+	await check("les poissons nagent (%d sur %d)" % [moved, hall.fish.size()], moved > hall.fish.size() * 0.6)
+	var seen := {}
+	for f: Dictionary in hall.fish:
+		seen[f.id] = true
+	await check("tous ceux que l'on a donnes sont la (%d)" % seen.size(), seen.size() == Musee.members("poisson").size())
+	await main._go_out()
+	await wait(playing, 8.0)
+
+
 func e_carnet() -> void:
 	## Toutes les pages du carnet.
 	await wait(playing, 6.0)
@@ -5384,6 +5737,9 @@ func e_course() -> void:
 
 func e_photo() -> void:
 	## Mode photo : pose, humeur, filtre, cadre, déclencheur, album.
+	if DisplayServer.get_name() == "headless":
+		log_line("pas d'image sans ecran : la photo se joue avec")
+		return
 	await wait(playing, 6.0)
 	for n in Album.all():
 		Album.remove(n)
@@ -5468,7 +5824,7 @@ func e_voyage() -> void:
 	var here := [Saison.of(), Saison.label(), Saison.weather()]
 	var t: Array = main.panel.find_children("*", "Tuile", true, false)
 	t.sort_custom(func(a: Tuile, b: Tuile) -> bool: return a.global_position.y < b.global_position.y or a.global_position.y == b.global_position.y and a.global_position.x < b.global_position.x)
-	await check("trois iles au choix", t.size() == 3)
+	await check("cinq iles au choix (%d)" % t.size(), t.size() == 5)
 	await press_node(t[0])
 	await check("arrivee sur l'ile aux Palmes", await wait(func(): return Jeu.dream() and playing(), 400.0) and main.data.id() == "palmes")
 	await check("le premier voyage est offert, la maison est intacte", Jeu.total("perle_reve") == pearls and not Voyages.free_trip() and Jeu.state.world.arbres.size() == home)
@@ -6455,7 +6811,8 @@ func e_plaisirs() -> void:
 	var i := _any_kind("roue")
 	await check("on monte dans la Grande Roue", await _touch(i, func(): return main.fun.perch == "roue" and playing(), 1.2))
 	var y0 := main.player.global_position.y
-	await pause(9.0)
+	await pause(6.0)
+	await wait_clock(func(): return main.player.global_position.y > y0 + 0.8, 25.0)      # la roue suit la vraie horloge
 	await shot("ville_grande_roue")
 	await check("la nacelle s'eleve (%.1f m)" % (main.player.global_position.y - y0), main.player.global_position.y > y0 + 0.8)
 	await act()
@@ -6902,6 +7259,7 @@ func e_minuit() -> void:
 	await check("la ou brillait la lumiere (%.1f m)" % main.player.pos2().distance_to(spot), main.player.pos2().distance_to(spot) < 6.0)
 	await pause(1.0)
 	await shot("retour_au_village")
+	await wait_clock(func(): return Clock.hour < 5.0, 75.0)
 	await check("minuit a sonne pendant le combat, et la lumiere s'est eteinte (%s)" % Clock.label(), Clock.hour < 5.0 and Clock.today() == night and Clock.civil() == night + 1 and not m.shining())
 	Clock.hour = 22.6
 	await pause(1.2)
@@ -8753,7 +9111,7 @@ func e_nouvel_an() -> void:
 	Jeu.state.calendrier.erase("an")
 	Jeu.state.calendrier.erase("an_dit")
 	at.call(12, 2026, 31, 15, 0, 0)
-	await check("on l'annonce dans l'apres-midi", await wait(func(): return int(Jeu.state.calendrier.get("an_dit", 0)) == 2027, 25.0))
+	await check("on l'annonce dans l'apres-midi", await wait(func(): return int(Jeu.state.calendrier.get("an_dit", 0)) == 2027, 70.0))      # les autres bandeaux passent d'abord
 	await pause(0.8)
 	await shot("nouvel_an_annonce")
 	await wait(func(): return not main.news.busy(), 25.0)
@@ -9625,6 +9983,9 @@ func _donjon_cime(lieu: String) -> void:
 	Cimes.store(id)["faits"] = [0, 1, 2]
 	Defis.mine()[lieu].vaincus = 0
 	Jeu.state.flags.erase(kind)
+	var gate: Array = main.data.layout.porte
+	main.player.teleport(Vector2(main.walk.nearest_free(Vector2(gate[0], gate[1]))), Vector2(0, -1))      # on entre par la grande porte : c'est là que l'on ressortira
+	await pause(0.3)
 	await main._go_in(lieu)
 	await wait(func(): return main.inside and main.room is LieuTemple and playing(), 12.0)
 	await pause(0.8)
@@ -10370,7 +10731,7 @@ func e_dragon() -> void:
 	Compagnons.current().a = int(Db.betes.coeurs[3])
 	main.pets._more(0)
 	main.pets._grown_t = 0.2
-	await check("a quatre coeurs, il est grand", await wait(func(): return int(Compagnons.current().get("s", 0)) == 2, 12.0) and "dragon" in Vehicules.owned())
+	await check("a quatre coeurs, il est grand", await wait(func(): return int(Compagnons.current().get("s", 0)) == 2 and "dragon" in Vehicules.owned(), 12.0))
 	await pause(1.6)
 	await shot("dragon_grand")
 	await wait(playing, 10.0)

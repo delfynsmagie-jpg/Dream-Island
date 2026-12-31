@@ -114,7 +114,9 @@ func _build() -> void:
 	var from := main.batiments.threshold("maison")
 	if from == Vector2.INF:
 		from = Main.START
-	at = main.deco._site(from, 1.15)
+	at = main.deco._site(from, 1.15, 2.7)
+	if at == Vector2.INF:
+		at = main.deco._site(from, 1.15)
 	if at == Vector2.INF:
 		return                           # une île pleine à craquer : on le retrouve dans le téléphone, page Événements
 	var look := (from - at).normalized()

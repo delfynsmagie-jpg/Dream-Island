@@ -9,13 +9,13 @@ const OUVRAGES := ["remise", "cabane", "skatepark", "piscine", "montgolfiere", "
 const LIBRE := ["bati", "Bâtir", "maison"]      ## troisième métier, sur une île créative
 const OUT := {
 	"decor": [["mobilier", "Mobilier", "meuble"], ["deco", "Décor", "fontaine"], ["jeux", "Jeux", "jeu"], ["lumiere", "Lumières", "ampoule"], ["cloture", "Clôtures", "cloture"], ["nature", "Plantes", "fleur"], ["potager", "Potager", "champ"], ["ferme", "Animaux", "patte"]],
-	"ile": [["forme", "Formes toutes prêtes", "formes"], ["falaise", "Falaises", "falaise"], ["eau", "Eau", "goutte"], ["chemin", "Sols et chemins", "chemin"], ["relief", "Collines", "relief"], ["roche", "Rochers", "rocher"], ["pont", "Ponts", "pont"]],
+	"ile": [["forme", "Formes toutes prêtes", "formes"], ["dessin", "Dessiner au doigt", "falaise"], ["chemin", "Sols et chemins", "chemin"], ["roche", "Rochers", "rocher"], ["pont", "Ponts", "pont"]],
 	"bati": [["batiment", "Bâtiments", "maison"]],
 }
 const SHAPES := {
-	"falaise": [["etage0", "Plaine", "Ramène le sol à la hauteur de la plaine"], ["etage1", "Étage 1", "Dessine une falaise d'un étage"], ["etage2", "Étage 2", "Dessine une falaise de deux étages"], ["etage3", "Étage 3", "Dessine une falaise de trois étages"], ["rampe", "Rampe", "Glisse du bas vers le haut d'une falaise pour y monter à pied"]],
-	"eau": [["eau", "Creuser", "Dessine une rivière ou un étang ; au bord d'une falaise, l'eau tombe en cascade"], ["terre", "Reboucher", "Passe sur l'eau pour la remplacer par de l'herbe"]],
-	"relief": [["lever", "Lever", "Garde le doigt posé pour gonfler une colline"], ["creuser", "Creuser", "Garde le doigt posé pour creuser"], ["aplanir", "Aplanir", "Garde le doigt posé pour adoucir"]],
+	"dessin": [["etage1", "Falaise", "Dessine une falaise d'un étage : un tour complet remplit l'intérieur"], ["etage2", "2 étages", "Dessine une falaise de deux étages"], ["etage3", "3 étages", "Dessine une falaise de trois étages"],
+		["etage0", "Plaine", "Ramène le sol à la hauteur de la plaine"], ["eau", "Eau", "Dessine une rivière ou un étang ; au bord d'une falaise, l'eau tombe en cascade"], ["terre", "Reboucher", "Passe sur l'eau pour la remplacer par de l'herbe"],
+		["lever", "Colline", "Garde le doigt posé pour gonfler une colline"], ["creuser", "Creuser", "Garde le doigt posé pour creuser"], ["aplanir", "Adoucir", "Garde le doigt posé pour adoucir"]],
 }
 const DESSINS := {"rampe": "rampe", "meandre": "riviere", "plaine": "plaine"}      ## les autres formes : « f_ » et leur nom
 const TAILLES := ["Petit", "Moyen", "Grand"]
@@ -160,7 +160,7 @@ func tabs() -> Array:
 
 func locked_level(t: String) -> int:
 	## Niveau auquel un onglet s'ouvre, 0 s'il l'est déjà.
-	var k: String = {"chemin": "chemins", "relief": "relief", "forme": "relief", "falaise": "relief", "eau": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
+	var k: String = {"chemin": "chemins", "dessin": "relief", "forme": "relief", "pont": "ponts", "batiment": "boutique"}.get(t, "")
 	return 0 if k == "" or Jeu.open(k) or Jeu.loose() else int(Db.cles[k])
 
 
@@ -187,6 +187,12 @@ func show_tab(t: String) -> void:
 				b.pressed.connect(func() -> void: show_job(m[0]))
 			b.name = "Metier_" + m[0]
 			_modes.add_child(b)
+		if not Jeu.guest() and Rangement.new(chantier.main).why_not() == "":
+			var tidy := Bouton.pill("Ranger mon île", Style.CREME, "eclat", 24)
+			tidy.ink = Style.NUIT
+			tidy.name = "Ranger"
+			tidy.pressed.connect(ask_tidy)
+			_modes.add_child(tidy)
 		if chantier.main.cam.free:
 			# pour modeler, on regarde l'île de plus haut : les toits ne cachent plus le sol
 			chantier.main.cam.pitch = 1.18 if job == "ile" else 0.98
@@ -197,13 +203,15 @@ func show_tab(t: String) -> void:
 	for c in _tabs.get_children():
 		_tabs.remove_child(c)
 		c.queue_free()
+	var named: bool = tabs().size() < 9      # chaque onglet dit son nom quand il y a la place
 	for d in tabs():
 		var on: bool = d[0] == tab
-		var b := Bouton.pill(d[1], Style.LAVANDE, d[2], 22) if on else Bouton.disc(d[2], 62.0, Style.SABLE, Style.NUIT_DOUX)
-		if on:
-			b.icon_size = 32.0
+		var b := Bouton.pill(d[1], Style.LAVANDE if on else Style.SABLE, d[2], 22 if on else 20) if on or named else Bouton.disc(d[2], 62.0, Style.SABLE, Style.NUIT_DOUX)
+		if on or named:
+			b.icon_size = 32.0 if on else 27.0
 			b.custom_minimum_size = Vector2(b._fit().x - 12, 62)
-		else:
+		if not on:
+			b.ink = Style.NUIT_DOUX
 			b.pressed.connect(func() -> void: show_tab(d[0]))
 		_tabs.add_child(b)
 	_fill()
@@ -233,19 +241,11 @@ func _fill() -> void:
 				c.tint = Style.NUIT_DOUX
 				c.cap = f[1]
 				_lock(c, locked_level(tab))
-		"relief", "falaise", "eau":
+		"dessin":
 			for r: Array in SHAPES[tab]:
-				if r[0] == "rampe":
-					var c := _card(Style.icon("rampe"), func() -> void:
-						chantier.start_shape("rampe")
-						say(Formes.info("rampe")[2], 4.0), "rampe", Vector2(132, 108))
-					c.tint = Style.NUIT_DOUX
-					c.cap = r[1]
-					_lock(c, locked_level(tab))
-					continue
 				var c := _card(Style.icon(SHAPE_ICONS.get(r[0], r[0])), func() -> void:
 					chantier.set_tool(r[0])
-					say(r[2], 4.0), r[0], Vector2(132, 108))
+					say(r[2], 4.0), r[0], Vector2(148, 108))
 				c.tint = Style.NUIT_DOUX
 				c.cap = r[1]
 				_lock(c, locked_level(tab))
@@ -392,6 +392,97 @@ func say(text: String, seconds := 2.6) -> void:
 	_refresh()
 
 
+func hush() -> void:
+	## Le message en cours laisse la place à l'aide du moment.
+	_message_t = 0.0
+	_refresh()
+
+
+# --- ranger mon île ----------------------------------------------------------------------------------------------------------------
+
+var _tidying := false                ## le jeu range : les doigts attendent
+var _verdict: PanelContainer         ## « Garder » ou « Remettre comme avant »
+
+
+func ask_tidy() -> void:
+	if _tidying:
+		return
+	chantier.drop_ghost()
+	chantier.set_tool("")
+	var r := Rangement.new(chantier.main)
+	var near := r.things().size()
+	var all := r.things(true).size()
+	var p := ChoixPanel.new("Ranger mon île", "Je range tes affaires par coins : salon dehors, potager, animaux, statues, jeux et lumières. Rien n'est vendu ni perdu, et tu pourras tout remettre comme avant.", Vector2(1000, 600))
+	p.options.append(["Autour de ma maison", "%d objets à ranger" % near if near > 1 else "Il n'y a presque rien à ranger ici", "maison", func() -> void: tidy(false), near > 0, Style.MENTHE])
+	if all > near:
+		p.options.append(["Toute mon île", "%d objets : ceux qui sont loin reviennent aussi près de ta maison" % all, "ile", func() -> void: tidy(true), true, Style.LAVANDE])
+	if Rangement.can_go_back():
+		p.options.append(["Remettre comme avant", "Chaque objet retrouve la place qu'il avait avant le dernier rangement", "annuler", untidy, true, Style.PECHE])
+	add_child(p)
+
+
+func tidy(everywhere: bool) -> void:
+	_tidying = true
+	_drop_verdict()
+	say("Je range…", 60.0)
+	var m := chantier.main
+	var r := Rangement.new(m)
+	r._look()
+	# on regarde la maison de haut pendant que tout se met en place
+	var c := r.at(0.0, 2.5)
+	m.cam.pitch = 1.05
+	m.cam.dist = 25.0
+	create_tween().tween_property(chantier.focus, "global_position", m.world.ground_pos(c.x, c.y), 0.5).set_trans(Tween.TRANS_SINE)
+	await get_tree().create_timer(0.55).timeout
+	var got: Dictionary = await r.run(everywhere)
+	for d: Dictionary in r._done:
+		var q := r.at(d.u, d.v)
+		m.fx.burst("eclats", m.world.ground_pos(q.x, q.y) + Vector3(0, 0.6, 0), 10)
+	Son.play("fanfare", -8.0)
+	Settings.vibrate(30)
+	_tidying = false
+	_message_t = 0.0
+	var back: Array = got.reserve
+	say("C'est rangé : %d objets%s. Tu peux encore tout déplacer" % [int(got.n) - back.size(), "" if back.is_empty() else ", et %d dans ta réserve" % back.size()], 9.0)
+	_ask_verdict()
+	_fill()
+
+
+func _ask_verdict() -> void:
+	_drop_verdict()
+	_verdict = PanelContainer.new()
+	_verdict.add_theme_stylebox_override("panel", Style.box(Color(Style.CREME, 0.97), 34, 14, 10))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	var keep := Bouton.pill("Garder", Style.MENTHE, "valider", 26)
+	keep.pressed.connect(func() -> void:
+		Rangement.new(chantier.main).keep()
+		_drop_verdict()
+		say("Ton île est rangée. Touche un objet pour le déplacer", 4.0))
+	h.add_child(keep)
+	var no := Bouton.pill("Remettre comme avant", Style.PECHE, "annuler", 26)
+	no.pressed.connect(untidy)
+	h.add_child(no)
+	_verdict.add_child(h)
+	add_child(_verdict)
+	_verdict.reset_size()
+	_verdict.position = Vector2((size.x - _verdict.size.x) * 0.5, _status.position.y - _verdict.size.y - 12.0)
+
+
+func _drop_verdict() -> void:
+	if is_instance_valid(_verdict):
+		_verdict.queue_free()
+	_verdict = null
+
+
+func untidy() -> void:
+	_drop_verdict()
+	var n := Rangement.new(chantier.main).go_back()
+	Son.play("ui_fermer", -4.0)
+	say("Tout est revenu comme avant" if n > 0 else "Il n'y a rien à remettre", 4.0)
+	_fill()
+
+
 # --- papiers peints ---------------------------------------------------------------------------------------
 
 func _owned(k: int) -> bool:
@@ -486,6 +577,8 @@ func _restore_look() -> void:
 
 func _leave_mode() -> void:
 	## « Terminer » avec quelque chose en main : on prévient une fois, au lieu de l'abandonner en silence.
+	if _tidying:
+		return
 	if not chantier.ghost.is_empty() and chantier.ghost != _warned:
 		_warned = chantier.ghost
 		Son.play("refus", -8.0)
@@ -545,6 +638,8 @@ func _refresh() -> void:
 		t = _message
 	elif on and g.why != "":
 		t = g.why
+	elif on and g.get("note", "") != "":
+		t = g.note
 	elif trying:
 		var o: Dictionary = (Db.papiers.papiers if tab == "papier" else Db.papiers.sols)[_look[0 if tab == "papier" else 1]]
 		t = "%s : %d piécettes pour l'adopter" % [o.nom, int(o.prix)]
@@ -570,7 +665,7 @@ func _refresh() -> void:
 		t = "Garde le doigt posé (deux doigts pour bouger)"
 	elif tab == "forme":
 		t = "Choisis une forme en bas, glisse-la sur l'île, puis touche le bouton vert"
-	elif tab in ["relief", "falaise", "eau"]:
+	elif tab == "dessin":
 		t = "Choisis un outil, puis dessine sur l'île avec le doigt"
 	elif tab == "potager":
 		t = "Choisis une parcelle, pose-la où tu veux, puis sème dedans"
@@ -669,7 +764,7 @@ func _limit() -> Rect2:
 
 
 func _gui_input(e: InputEvent) -> void:
-	if _gone:
+	if _gone or _tidying:
 		return
 	if e is InputEventScreenTouch:
 		_down(e.index, e.position) if e.pressed else _up(e.index, e.position)
@@ -740,6 +835,9 @@ func _up(i: int, p: Vector2) -> void:
 			chantier.end_stroke()
 		elif _moved < 14.0:
 			chantier.tap(p)
+			chantier.let_go()
+		elif _dragging:
+			chantier.let_go()
 	_touches.erase(i)
 	if _touches.is_empty():
 		_dragging = false

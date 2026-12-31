@@ -591,11 +591,16 @@ func _middle() -> void:
 	main.lights.put("fete", g + Vector3(back.x * 1.2, 1.7, back.y * 1.2), Color({"noel": "#ffdca0", "halloween": "#ff9a4a", "paques": "#ffe6c0", "valentin": "#ffc4cf", "carnaval": "#ffe0a0", "juillet": "#ffe6b8"}[theme]), {"noel": 1.7, "halloween": 1.6, "paques": 0.8, "valentin": 1.5, "carnaval": 1.5, "juillet": 1.9}[theme], 8.0)
 
 
-func _site(from: Vector2, r: float) -> Vector2:
-	## Place dégagée la plus proche de la porte, à l'écart de l'allée.
+func _site(from: Vector2, r: float, apart := 0.0) -> Vector2:
+	## Place dégagée la plus proche de la porte, à l'écart de l'allée. « apart » : loin de tout ce que l'on touche déjà (boîte aux lettres, banc…),
+	## pour que le bouton ne se trompe pas.
+	var others := main.inter.all().filter(func(i: Interactable) -> bool: return i.enabled and i.kind not in ["objet", "fleur", "insecte"] and Vector2(i.pos.x, i.pos.z).distance_to(from) < 22.0) if apart > 0.0 else []
 	for ring in 14:
 		for k in 16:
 			var c := from + Vector2.from_angle(k * TAU / 16.0 + 0.3) * (4.2 + ring * 0.9)
+			var front := c + (from - c).normalized() * 1.4
+			if others.any(func(i: Interactable) -> bool: return Vector2(i.pos.x, i.pos.z).distance_to(front) < apart):
+				continue
 			if _free(c, r) and main.world.data.zone(c.x, c.y) != IslandData.Zone.CHEMIN and main.world.data.slope(c.x, c.y) < 0.18:
 				return c
 	return Vector2.INF

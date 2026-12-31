@@ -13,7 +13,7 @@ from aventures import B, Cy, Sp, Tu, Ex, St, La, semer, OUT, INK, ROSE, CYAN, MI
 from defis import plat_rect, couronne, arc_plein, cercle  # noqa: E402
 
 BOIS = H("#C99566"); BOIS_F = H("#8E6244"); CREME = H("#FFF4DF"); OR = H("#F2BE4E"); PIERRE = H("#D8D2E6"); PIERRE_F = H("#A79FC4"); SABLE = H("#F0DDB0"); VERT = H("#6DBB7A"); VERT_F = H("#4A9468"); BLANC = H("#FFFFFF"); NUIT_ = H("#2B3A74")
-BL, BH, BP = 21.0, 4.3, 3.6          # le grand bassin : longueur, hauteur, profondeur
+BL, BH, BP = 21.0, 4.7, 6.4          # le grand bassin : longueur, hauteur, profondeur
 
 
 def porte_galerie():
@@ -31,29 +31,56 @@ def dalle():
 
 
 def bassin():
-    """Le Grand Bassin, sans l'eau ni la vitre : socle, montants, corniche, fond peint, sable, rochers et coraux."""
-    L, Ht, P = BL, BH, BP; g = np.random.default_rng(9); ms = [B(L + 0.5, 0.62, 0.42, 0, 0, P / 2, 0, PIERRE, 0.05), B(L + 0.7, 0.10, 0.60, 0, 0.60, P / 2, 0, CREME, 0.03), B(L + 0.6, 0.46, 0.50, 0, Ht, P / 2, 1, None, 0.06), B(L + 0.8, 0.10, 0.66, 0, Ht + 0.44, P / 2, 0, CREME, 0.03)]
-    ms += [B(0.34, Ht + 0.2, 0.46, s * (L / 2 + 0.06), 0, P / 2, 0, PIERRE, 0.05) for s in (-1, 1)] + [B(0.13, Ht - 0.7, 0.20, x, 0.70, P / 2, 0, CREME, 0.03) for x in np.linspace(-L / 2, L / 2, 5)[1:-1]]
-    # le fond : un degrade peint sur un mur courbe
-    n, m_ = 41, 9; V = []
+    """Le Grand Bassin, sans l'eau ni la vitre : le socle, la corniche et les deux montants. Une seule vitre, d'un bout a l'autre."""
+    L, Ht, P = BL, BH, BP
+    ms = [B(L + 0.5, 0.62, 0.42, 0, 0, P / 2, 0, PIERRE, 0.05), B(L + 0.7, 0.10, 0.60, 0, 0.60, P / 2, 0, CREME, 0.03), B(L + 0.6, 0.46, 0.50, 0, Ht, P / 2, 1, None, 0.06), B(L + 0.8, 0.10, 0.66, 0, Ht + 0.44, P / 2, 0, CREME, 0.03)]
+    ms += [B(0.34, Ht + 0.2, 0.46, s * (L / 2 + 0.06), 0, P / 2, 0, PIERRE, 0.05) for s in (-1, 1)]
+    # un jonc dore tout autour de la vitre, et une frise de coquilles sur la corniche
+    ms.append(Tu([(-L / 2 + 0.16, 0.78, P / 2 + 0.24), (L / 2 - 0.16, 0.78, P / 2 + 0.24), (L / 2 - 0.16, Ht - 0.08, P / 2 + 0.24), (-L / 2 + 0.16, Ht - 0.08, P / 2 + 0.24), (-L / 2 + 0.16, 0.78, P / 2 + 0.24)], 0.030, 0, OR, 8, n=5))
+    for k in range(15):
+        x = -L / 2 + 0.75 + k * (L - 1.5) / 14
+        ms.append(Ex([(0, 0)] + [(np.cos(a) * 0.15, np.sin(a) * 0.15) for a in np.linspace(0.35, np.pi - 0.35, 11)], 0.03, x, Ht + 0.13, P / 2 + 0.265, 0, OR, 0.008))
+    return ms
+
+
+def contour(n=81):
+    """Le bord arriere du bassin, vu de dessus : tout droit au milieu, arrondi dans les angles."""
+    out = []
+    for k in range(n):
+        a = np.pi * k / (n - 1); c, s = np.cos(a), np.sin(a); e = 0.34
+        out.append((-np.sign(c) * abs(c) ** e * (BL / 2 + 0.02), BP / 2 - abs(s) ** e * BP))
+    return out
+
+
+def fond_mer():
+    """Le mur du fond et les cotes, d'un seul tenant. Le jeu y peint l'eau, les rayons et les recifs lointains."""
+    q = contour(); m_ = 10; V = [(x, 0.45 + (BH + 1.75) * j / (m_ - 1), z) for x, z in q for j in range(m_)]      # plus haut que la vitre : meme en levant les yeux, il y a de l'eau
+    f = Mesh(np.array(V), grid_faces(len(q), m_)); f.recompute_normals()
+    if f.n[len(q) // 2 * m_, 2] < 0: f.f = f.f[:, ::-1]; f.n = -f.n
+    f.c[:, :3] = np.array(H("#2C7FC4")); f.mat = "objet"; return [z2(f)]
+
+
+def dune(x, z):
+    """Hauteur du sable. Contre la vitre il redescend sous le cadre : on ne voit jamais dessous. La meme regle est dans salle_musee.gd (sand)."""
+    y = 0.70 + 0.10 * np.sin(x * 0.9 + z * 0.7) + 0.05 * np.sin(x * 2.3 - z * 1.7) + 0.55 * min(1.0, max(0.0, (3.2 - z) / 6.4)) ** 2 + 0.16 * np.exp(-((x + 6.5) ** 2 + (z + 1.2) ** 2) / 5.0)
+    k = min(1.0, max(0.0, (3.1 - z) / 0.7)); return 0.60 + (y - 0.60) * k * k * (3 - 2 * k)
+
+
+def sable_mer():
+    """Le sable, en dunes douces, un peu plus haut vers le fond ; des petits galets."""
+    g = np.random.default_rng(9); n, m_ = 85, 27; V = []
+    q = contour(181); qx = np.array([a[0] for a in q]); qz = np.array([a[1] for a in q])
     for i in range(n):
-        x = -L / 2 + L * i / (n - 1); z = -P / 2 - 0.25 * np.cos(np.pi * x / L)
-        for j in range(m_): V.append((x, 0.5 + (Ht - 0.3) * j / (m_ - 1), z))
-    f = Mesh(np.array(V), grid_faces(n, m_)); f.recompute_normals()
-    if f.n[:, 2].mean() < 0: f.f = f.f[:, ::-1]; f.n = -f.n
-    h = (f.v[:, 1] - 0.5) / (Ht - 0.3); f.c[:, :3] = mixc(H("#1E4E9C"), H("#5FC6EC"), np.clip(h, 0, 1) ** 1.1); f.mat = "objet"; ms.append(z2(f, 0, 0.45))
-    # les cotes
-    for s in (-1, 1): ms.append(B(0.10, Ht, P, s * (L / 2 + 0.02), 0.3, 0, 0, H("#2C66B4"), 0.0))
-    # le sable, en dunes
-    n, m_ = 61, 11; V = []
-    for i in range(n):
+        x = -BL / 2 + BL * i / (n - 1); back = float(np.interp(x, qx, qz))
         for j in range(m_):
-            x = -L / 2 + L * i / (n - 1); z = -P / 2 - 0.2 + (P + 0.1) * j / (m_ - 1); V.append((x, 0.72 + 0.10 * np.sin(x * 1.1 + z) + 0.05 * np.sin(x * 2.7 - z * 2.0) + 0.22 * (1 - j / (m_ - 1)) ** 2, z))
+            z = back - 0.05 + (BP / 2 - back + 0.02) * j / (m_ - 1); far = (BP / 2 - z) / BP
+            V.append((x, dune(x, z), z))
     f = Mesh(np.array(V), grid_faces(n, m_)); f.recompute_normals()
     if f.n[:, 1].mean() < 0: f.f = f.f[:, ::-1]; f.n = -f.n
-    f.c[:, :3] = mixc(SABLE, H("#CDB98E"), np.clip((0.9 - f.v[:, 1]) * 2, 0, 1)); f.mat = "objet"; ms.append(z2(f))
-    for x, z, r in ((-8.6, -1.1, 0.72), (-7.7, -1.3, 0.46), (-3.2, -1.2, 0.62), (2.2, -1.35, 0.52), (4.9, -1.0, 0.80), (5.8, -1.3, 0.50), (9.2, -0.9, 0.62)):
-        ms.append(Sp(r * 1.15, r * 0.80, r * 0.85, x, 0.80 + r * 0.30, z, 0, mixc(H("#7E8FBF"), H("#5D6FA6"), np.array([g.uniform()]))[0], 16, 10))
+    f.c[:, :3] = mixc(H("#F7E8CF"), H("#DDC4A4"), np.clip(0.5 + 0.5 * np.sin(f.v[:, 0] * 2.3 - f.v[:, 2] * 1.7), 0, 1) * 0.7); f.mat = "objet"; ms = [z2(f)]
+    for _ in range(46):
+        x, z = g.uniform(-10.0, 10.0), g.uniform(-2.2, 3.0); r = g.uniform(0.04, 0.12)
+        ms.append(Sp(r * 1.2, r * 0.6, r, x, dune(x, z) + 0.01, z, 0, mixc(H("#C9B7D8"), H("#8FA6C8"), np.array([g.uniform()]))[0], 9, 6))
     return ms
 
 
@@ -107,7 +134,10 @@ def epave():
 def vasque():
     """Un bassin rond, a hauteur d'yeux d'enfant : on regarde par-dessus."""
     ms = [La([(2.02, 0.10), (2.02, 0.92), (2.10, 1.00), (2.36, 1.00), (2.44, 0.92), (2.36, 0.80), (2.30, 0.20), (2.42, 0.0), (0, 0.0)], 0, 0, 0, 0, PIERRE, 56), Tu(cercle(2.33, 0.52, 57), 0.055, 1, None, 7)]
-    c = Cy(2.04, 2.04, 0.03, 0, 0.14, 0, 0, H("#8FC6D8"), 48); ms.append(c); g = np.random.default_rng(6)
+    # l'interieur : un carrelage turquoise, plus profond vers le bas
+    p = ms[0]; r = np.hypot(p.v[:, 0], p.v[:, 2]); dedans = (r < 2.09) & (p.v[:, 1] > 0.05)
+    p.c[dedans, :3] = mixc(H("#2F8FC0"), H("#A6ECF0"), np.clip((p.v[dedans, 1] - 0.10) / 0.85, 0, 1))
+    c = Cy(2.04, 2.04, 0.03, 0, 0.14, 0, 0, H("#3E9FC9"), 48); ms.append(c); g = np.random.default_rng(6)
     for _ in range(34): a, r = g.uniform(0, 2 * PI), g.uniform(0.2, 1.9); s = g.uniform(0.07, 0.17); ms.append(Sp(s * 1.2, s * 0.55, s, np.cos(a) * r, 0.18, np.sin(a) * r, 0, mixc(H("#B9A98C"), H("#8D9AA8"), np.array([g.uniform()]))[0], 9, 6))
     return ms
 
@@ -166,8 +196,8 @@ def fossile_socle():
     return [B(0.92, 0.10, 0.92, 0, 0, 0, 0, PIERRE_F, 0.03), B(0.80, 0.48, 0.80, 0, 0.09, 0, 0, PIERRE, 0.03), B(0.92, 0.08, 0.92, 0, 0.56, 0, 0, CREME, 0.03), Ex([(-0.20, -0.06), (0.20, -0.06), (0.20, 0.06), (-0.20, 0.06)], 0.02, 0, 0.34, 0.41, 0, OR, 0.006)]
 
 
-PIECES = dict(porte_galerie=porte_galerie, dalle=dalle, bassin=bassin, murs_mer=murs_mer, corail_a=corail_a, corail_b=corail_b, eponge=eponge, algue=algue, epave=epave, vasque=vasque, nenuphar=nenuphar, pupitre=pupitre, serre=serre, haie=haie, socle_fleur=socle_fleur, arbre_serre=arbre_serre, fossile_socle=fossile_socle)
-NUS = ("dalle", "bassin", "murs_mer")
+PIECES = dict(porte_galerie=porte_galerie, dalle=dalle, bassin=bassin, fond_mer=fond_mer, sable_mer=sable_mer, murs_mer=murs_mer, corail_a=corail_a, corail_b=corail_b, eponge=eponge, algue=algue, epave=epave, vasque=vasque, nenuphar=nenuphar, pupitre=pupitre, serre=serre, haie=haie, socle_fleur=socle_fleur, arbre_serre=arbre_serre, fossile_socle=fossile_socle)
+NUS = ("dalle", "bassin", "fond_mer", "sable_mer", "murs_mer")
 
 
 def main():

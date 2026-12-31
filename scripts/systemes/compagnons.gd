@@ -535,6 +535,8 @@ func _grow_up() -> void:
 		_grown_t = 1.5                   # dehors, quand on a le temps de le regarder
 		return
 	p["s"] = stage(p)
+	if stage(p) == 2:
+		give_wings(p)                    # tout de suite : quoi qu'il arrive pendant la surprise, le dragon est bien à nous
 	pet.hold = 2.0
 	main.fx.burst("etoile", pet.global_position + Vector3(0, 0.6, 0), 26)
 	Son.play("magie", -3.0)
@@ -549,7 +551,6 @@ func _grow_up() -> void:
 	Jeu.stat("dragons_grandis")
 	Jeu.gain(Jeu.share(0.08, 40))
 	if stage(p) == 2:
-		give_wings(p)
 		Son.play("bravo", -2.0)
 		_shout("%s a grandi !" % p.n, "Maintenant, c'est lui qui te porte.")
 		await main._wait(3.2)
