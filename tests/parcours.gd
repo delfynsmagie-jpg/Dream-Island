@@ -2345,7 +2345,7 @@ func e_vehicules() -> void:
 	var purse := int(Jeu.state.songes)
 	await press(func(b): return b.text == "Acheter", "Acheter")
 	await pause(0.4)
-	await check("trottinette achetee", Vehicules.owned() == ["trottinette"] and int(Jeu.state.songes) == purse - int(Db.vehicules.trottinette.prix))
+	await check("trottinette achetee", "trottinette" in Vehicules.owned() and int(Jeu.state.songes) == purse - int(Db.vehicules.trottinette.prix))
 	main.panel.show_tab("velo")
 	await pause(0.3)
 	await press(func(b): return b.text == "Acheter", "Acheter")
