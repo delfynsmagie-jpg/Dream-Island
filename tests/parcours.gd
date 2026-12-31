@@ -8351,6 +8351,14 @@ func e_arene() -> void:
 		if not await check("%s : le combat demarre" % q[0], g != null):
 			return
 		await check("%s : le bon nombre de combattants" % q[0], g.f.size() == (2 if q[0] == "boxe1" else 4))
+		# la ville me donne un autre numéro en plein combat (la ligne est tombée, puis revenue) : je reste le même boxeur
+		var was := [main.share.role, main.share.me, main.defis.me()]
+		main.share.role = "ami"
+		main.share.me = 9
+		var still := main.defis.me() == was[2] and not g.mine().is_empty()
+		main.share.role = was[0]
+		main.share.me = was[1]
+		await check("%s : si la ligne tombe, je reste le meme joueur" % q[0], still)
 		await pause(0.6)
 		await shot("arene_%s_garde" % q[0])
 		g.robot = _boxe_robot(g)
@@ -8373,6 +8381,7 @@ func e_arene() -> void:
 		await press_text("Terminer")
 		await wait(playing, 8.0)
 		await pause(0.3)
+	await check("la partie finie, mon numero est rendu", main.defis.seat == 0)
 	await check("les gants sont ranges", main.player.find_children("*", "Gants", true, false).is_empty() and main.player.get_node_or_null("Gants") == null)
 	m.pts = 200
 	main.defis.open_shop("arene")

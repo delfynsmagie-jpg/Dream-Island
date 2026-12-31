@@ -695,6 +695,7 @@ func begin(g: String, r: int, eq: Array = []) -> void:
 
 
 func _run(d: Dictionary) -> void:
+	seat = int(d.eq[0]) if d.eq.size() == 1 else me()
 	if is_instance_valid(_wait_ui):
 		_wait_ui.queue_free()
 	_wait_ui = null
@@ -976,6 +977,7 @@ func _home(at := Vector2.INF) -> void:
 
 func _clear() -> void:
 	step = ""
+	seat = 0
 	room = {}
 	if is_instance_valid(_wait_ui):
 		_wait_ui.queue_free()
