@@ -51,7 +51,7 @@ const CONFIDENCES := [
 var decor: Large
 
 var _boat: Node3D                    ## le bateau, quand personne n'est à bord
-var _behind := false                 ## un ami occupe le bout du ponton : le nôtre attend derrière lui
+var _behind := false                 ## un ami occupe le bout du ponton : le nôtre attend juste derrière
 var _boat_i: Interactable
 var _sign: Node3D
 var _land: Interactable
@@ -318,18 +318,27 @@ func where() -> Array:
 	var o: Array = store().ou
 	if o.size() == 3:
 		return [Vector2(o[0], o[1]), float(o[2])]
-	return [_end_of_pier() - Vector2(0, 3.3 if _behind else 0.0), 0.0]
+	return [_berth_at(_behind), 0.0]
 
 
-func _end_of_pier() -> Vector2:
-	return Vector2(main.places.pier.x - 1.90, main.places.pier.y + 10.8)
+func _berth_at(behind: bool) -> Vector2:
+	## Les deux places du ponton : tout au bout, et juste derrière.
+	return Vector2(main.places.pier.x - 1.90, main.places.pier.y + (7.5 if behind else 10.8))
 
 
-func _crowded() -> bool:
-	## Un ami est assis dans son bateau, au bout du ponton : le nôtre se range juste derrière, et chacun peut monter où il veut.
+func _crowded(behind: bool) -> bool:
+	## Un ami est arrêté là, assis dans son bateau.
 	return main.share.friends.values().any(func(f: Dictionary) -> bool:
 		var a := f.get("noeud") as Ami
-		return a != null and a.ride.id == ID and a.pos2().distance_to(_end_of_pier()) < 2.6)
+		return a != null and a.ride.id == ID and a.speed < 1.0 and a.pos2().distance_to(_berth_at(behind)) < 2.2)
+
+
+func _choose_berth() -> void:
+	## La place est prise : le nôtre se range à l'autre, et chacun peut monter où il veut. Il ne revient au bout que loin de nos yeux.
+	if _crowded(_behind) and not _crowded(not _behind):
+		_behind = not _behind
+	elif _behind and not aboard() and main.player.pos2().distance_to(shore_pos()) > 16.0 and not _crowded(false):
+		_behind = false
 
 
 func _state() -> Array:
@@ -404,7 +413,7 @@ func tick(delta: float) -> void:
 		_look = 0.2
 		if decor.lit != lit():
 			decor.shine(lit())           # un ami l'a rallumé
-		_behind = _crowded() or _behind and not aboard() and main.player.pos2().distance_to(shore_pos()) < 16.0      # il ne change pas de place sous nos yeux
+		_choose_berth()
 		if _shown != _state() and _way.is_empty():
 			_moor()                      # acheté, repeint, ou revenu tout seul
 		main.hud.show_call(may_call())
