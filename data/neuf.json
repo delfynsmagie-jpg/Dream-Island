@@ -1,52 +1,52 @@
 {
- "version": "0.23",
+ "version": "0.24",
  "lignes": [
   [
-   "bulles",
-   "Les abysses",
-   "Au large, saute de ton bateau et plonge. Du corail, des bêtes qui brillent, et des trésors qui ne poussent que là.",
-   "#4FA8D8"
+   "circuit",
+   "Le Circuit Étincelle",
+   "Le même portail, et trois courses : rollers, voitures ou motos. Chacune a sa piste et sa boutique, et tout est prêté.",
+   "#f0705e"
   ],
   [
-   "chrono",
-   "La barre de respiration",
-   "Trente secondes sans rien. Vide, elle te fait remonter tout seul : tu ne perds rien.",
-   "#6cb6e8"
-  ],
-  [
-   "boutique",
-   "Un casque et trois bouteilles",
-   "Chez Boréal, pour rester plus longtemps au fond. Ils se mettent tout seuls quand tu plonges.",
+   "medaille",
+   "Cent victoires",
+   "Gagne cent courses de voitures, et la voiture de course est à toi, sur ton île. Pareil avec la moto.",
    "#E9B44C"
   ],
   [
-   "coffre",
-   "Le temple englouti",
-   "Tout au fond : cinq salles, des gardiens marins, le Roi Bernard, et un grand coffre où quelqu'un dort.",
+   "tandem",
+   "À deux",
+   "Tandem, voiture, moto, bateau, avion, hélicoptère : un ami ou un voisin s'assoit derrière toi.",
+   "#4FA8D8"
+  ],
+  [
+   "voiture",
+   "Ton garage",
+   "Dès le niveau 6, Aubin a les plans. Chaque véhicule y a sa place, et tu repars avec celui que tu veux.",
    "#8f7ee6"
+  ],
+  [
+   "amis",
+   "L'île de tes amis",
+   "Dans « Mes amis », demande à venir. Personne n'entre sans un « D'accord », et rien ne se prend sans permission.",
+   "#6CC29A"
+  ],
+  [
+   "coupe",
+   "Le classement mondial",
+   "Tout ce que tu fais dans l'aventure donne des points. Tu choisis d'y être, ou pas.",
+   "#F0955A"
+  ],
+  [
+   "lunettes",
+   "Lunettes et boucles d'oreilles",
+   "Trente nouveaux accessoires. Et les trois tenues de légende sont refaites, en fille et en garçon.",
+   "#d97fc0"
   ],
   [
    "corps",
    "Homme ou femme",
-   "Tu choisis au début du jeu. Les vêtements suivent, au dressing et dans les boutiques. Rien de ce que tu as ne disparaît.",
-   "#f0705e"
-  ],
-  [
-   "fermer",
-   "Une croix pour arrêter",
-   "Elle est dans tous les jeux. Et dans les parcours, plus rien ne passe devant toi.",
-   "#F0955A"
-  ],
-  [
-   "camera",
-   "Les grands bâtiments",
-   "À l'aéroport et partout ailleurs, la caméra reste devant toi, comme dans les maisons.",
-   "#6CC29A"
-  ],
-  [
-   "lune",
-   "Fermé, c'est fermé",
-   "La nuit, les marchands dorment à la Maison des marchands, et la mairie est fermée. Tout rouvre le matin.",
+   "Chacun voit les vêtements faits pour lui. Tu changes quand tu veux, au dressing ou dans les réglages.",
    "#5B7BE0"
   ]
  ]

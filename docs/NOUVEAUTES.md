@@ -2,6 +2,46 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.24
+
+**Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.
+
+**Le Circuit Étincelle**
+
+- Le portail des rollers mène maintenant à **trois courses** : les rollers, les voitures et les motos. Chacune a sa piste, ses cinq adversaires et sa boutique. Tout est prêté, et les points servent dans les trois boutiques.
+- **En voiture**, tiens « Dérapage » dans un virage, puis lâche : la voiture bondit. **À moto**, décolle sur une bosse et touche « Figure ! ».
+- **Cent victoires en voiture, et la voiture de course est à toi.** Pour de vrai : tu roules avec sur ton île. Pareil avec la moto.
+
+**À deux**
+
+- **On peut monter à deux** dans la voiture, sur la moto, dans ton bateau, ton avion et ton hélicoptère. Un ami en visite s'approche, touche « Monter avec », et le voilà derrière toi.
+- **Le tandem**, un vélo pour deux, est chez Ventôse au niveau 11.
+- Un voisin peut venir aussi. Choisis ton engin, parle-lui, puis « Tu viens faire un tour ? ».
+
+**Ton garage**
+
+- Au niveau 6, Aubin a les plans, à la mairie. Tu le poses où tu veux, et tu peux le déplacer.
+- Chaque véhicule y a sa place. Entre, choisis « Sortir avec », et tu repars en selle.
+
+**Tes amis**
+
+- **Va sur l'île d'un ami.** Dans Multijoueur, « Mes amis », échangez vos codes d'ami, puis touche « Rejoindre » à côté de son nom. Il voit ta demande et répond « D'accord ».
+- Un ami en visite ne peut rien prendre et rien déplacer, sauf si tu l'autorises. Tu peux aussi le retirer de ta liste, ou lui fermer la porte.
+- **Le classement mondial.** Tout ce que tu fais dans l'aventure donne des points. Touche « Participer » si tu veux y être : les autres voient seulement le nom de ton personnage, ton niveau, ton avancement et tes points.
+
+**Habits**
+
+- **Les trois tenues de légende sont refaites**, en deux dessins : une robe et une armure, ou un manteau. Tu as les deux.
+- **La parure Comète** : lunettes, boucles d'oreilles, coiffure et sac à dos de lumière, en fille et en garçon.
+- **Trente nouveaux accessoires** : douze paires de lunettes, et dix-huit choses à mettre à ses oreilles.
+- **Un homme voit les vêtements d'homme, une femme ceux de femme**, dans toutes les boutiques et au dressing. L'Île terminée montre tout. Tu changes quand tu veux, au dressing ou dans Réglages, Partie, et chacun garde sa tenue.
+
+**Et aussi**
+
+- Deux nouveaux chapitres de quêtes, quinze missions et des succès, pour tout ce qui est nouveau.
+- Dans l'hélicoptère, on voit enfin le pilote.
+- Le jeu entier est traduit en anglais et en espagnol, nouveautés comprises.
+
 ## 0.23, deuxième petite mise à jour
 
 Elle joue avec la 0.23 de tes amis, et ta partie en cours est gardée. Pour s'inviter à l'arène, il faut que tes amis la prennent aussi.
