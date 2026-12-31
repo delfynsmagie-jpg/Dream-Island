@@ -5110,6 +5110,129 @@ func ami_visite() -> void:
 	await check("je suis toujours chez moi", playing() and Jeu.slot == "")
 
 
+func hote_carnet() -> void:
+	## La liste d'amis, la suite : on me rejoint dans ma partie privée ; je suis en voyage ; je bloque, je retire, je change de code.
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(19)
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
+	flag("cle_a", Visites.key())
+	var v := main.share.visits
+	v.learn(await until("cle_b", 200.0), "Zoé", "", true)
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	await must("ma porte est ouverte", await real_wait(func(): return v._me == 1, 30.0))
+	flag("a_pret")
+	await must("Zoe demande a venir jouer", await real_wait(func(): return _card_of(v), 120.0))
+	await shot("demande_partie_privee")
+	await press_node(v._card.find_child("Oui", true, false))
+	await must("elle entre dans ma partie", await real_wait(func(): return main.share.company(), 120.0))
+	await until("b_dedans", 90.0)
+	await check("elle y joue comme avec le code", Salon.on() and int(main.share.friends.values()[0].droit) == 3)
+	await until("b_sortie", 120.0)
+	await must("elle est repartie", await real_wait(func(): return not main.share.company(), 60.0))
+	# en voyage : on le lui dit
+	await main.travel.go("nuages", true)
+	await must("dans les nuages", await real_wait(func(): return Nuages.here() and playing(), 60.0))
+	await must("ma porte ecoute la-haut aussi", await real_wait(func(): return v._me == 1, 40.0))
+	flag("a_nuages")
+	await until("b_nuages", 90.0)
+	await check("rien ne s'est affiche", not _card_of(v))
+	await main.travel.go("")
+	await real_wait(func(): return main.data.id() == "" and playing(), 90.0)
+	# bloquée, puis retirée : ses demandes ne s'affichent plus
+	var k: String = Visites.list()[0]
+	v.set_blocked(k, true)
+	await must("ma porte est de nouveau ouverte", await real_wait(func(): return v._me == 1, 40.0))
+	flag("a_bloque")
+	await until("b_bloquee", 90.0)
+	await check("bloquee : rien ne s'affiche", not _card_of(v) and v._queue.is_empty())
+	v.set_blocked(k, false)
+	v.forget(k)
+	await check("ma liste est vide", Visites.friends().is_empty())
+	Settings.set_v("porte_vue", true)
+	flag("a_retire")
+	await until("b_retiree", 90.0)
+	await check("retiree : rien ne s'affiche", not _card_of(v) and v._queue.is_empty())
+	v.renew()
+	await check("un code neuf", Visites.key() != FileAccess.get_file_as_string(common + "/cle_a.flag"))
+	await must("ma porte s'ouvre ailleurs", await real_wait(func(): return v._me == 1, 40.0))
+	flag("a_code_neuf")
+	await until("fini_ami1", 120.0)
+
+
+func ami_carnet() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Jeu.state.eclats = Jeu.threshold(9)
+	for w: String in Habitants.order():
+		Jeu.set_flag("rencontre_" + w)
+	flag("cle_b", Visites.key())
+	var v := main.share.visits
+	v.learn(await until("cle_a", 200.0), "Mika", "", true)
+	await _start_state()
+	await until("a_pret", 200.0)
+	var p := AmisPanel.new(main.share, "carnet")
+	main._open_panel(p)
+	await must("il joue en ce moment", await real_wait(func(): return _friend_button(p, "Rejoindre") != null and _friend_button(p, "Rejoindre").enabled, 40.0))
+	await press_node(_friend_button(p, "Rejoindre"))
+	await must("me voila dans sa partie privee", await real_wait(func(): return main.share.stage == "joue" and playing() and Jeu.partner(), 180.0))
+	await check("avec lui", await real_wait(func(): return friend(1) != null and friend(1).visible, 30.0))
+	await shot("dans_sa_partie")
+	flag("b_dedans")
+	await pause(2.0)
+	main.save()
+	await main._back_to_title()
+	await must("retour a l'accueil", await real_wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0))
+	await check("la partie est dans mes parties", not Salon.mine().is_empty())
+	flag("b_sortie")
+	# depuis l'accueil, la liste marche aussi
+	await until("a_nuages", 200.0)
+	await check("en voyage : on me le dit (%s)" % await _ask_again(), "nuages" in _last_word)
+	await shot("il_est_dans_les_nuages")
+	flag("b_nuages")
+	await until("a_bloque", 200.0)
+	await check("bloquee : une reponse polie (%s)" % await _ask_again(), "plus tard" in _last_word)
+	flag("b_bloquee")
+	await until("a_retire", 60.0)
+	await check("retiree : on me le dit (%s)" % await _ask_again(), "pas encore dans la liste" in _last_word)
+	flag("b_retiree")
+	await until("a_code_neuf", 90.0)
+	var q := AmisPanel.new(main.share, "carnet")
+	main.layer.add_child(q)
+	await check("il a change de code : je ne vois plus s'il joue", await real_wait(func(): return _state_word(q) == "Ne joue pas en ce moment", 30.0))
+	await shot("il_a_change_de_code")
+	q.close()
+
+
+var _last_word := ""
+
+
+func _state_word(p: AmisPanel) -> String:
+	var l := p.find_child("Etat", true, false) as Label if is_instance_valid(p) else null
+	return l.text if l else ""
+
+
+func _ask_again() -> String:
+	## Ouvre « Mes amis », touche « Rejoindre », et rend la réponse que l'on lit.
+	_last_word = ""
+	var p := AmisPanel.new(main.share, "carnet")
+	main.layer.add_child(p)
+	if not await real_wait(func(): return _friend_button(p, "Rejoindre") != null and _friend_button(p, "Rejoindre").enabled, 40.0):
+		_last_word = "(bouton eteint : %s)" % _state_word(p)
+		p.close()
+		return _last_word
+	await press_node(_friend_button(p, "Rejoindre"))
+	await real_wait(func(): return p.view == "demande", 5.0)
+	await real_wait(func(): return p.view == "carnet", 60.0)
+	var l := p._page.get_node_or_null("Aide") as Label
+	_last_word = l.text if l else ""
+	p.close()
+	await pause(0.6)
+	return _last_word
+
+
 # --- le nouveau village, à deux ----------------------------------------------------------------------------------------------------------
 
 func hote_nouveau() -> void:

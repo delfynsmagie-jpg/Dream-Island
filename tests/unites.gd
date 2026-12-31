@@ -4626,6 +4626,48 @@ func t_liaison_lente() -> void:
 
 
 
+func t_visites() -> void:
+	## La liste d'amis : codes, ajouts, retraits, portes fermées, et un ami qui change de code.
+	var kept := {}
+	for k: String in ["porte", "contacts", "retires"]:
+		kept[k] = Settings.get_v(k).duplicate(true) if Settings.get_v(k) is Dictionary or Settings.get_v(k) is Array else Settings.get_v(k)
+	Settings.set_v("porte", "")
+	Settings.set_v("contacts", {})
+	Settings.set_v("retires", [])
+	var v := Visites.new()
+	var mine := Visites.key()
+	check("mon code a dix signes, et il reste le meme", mine.length() == Visites.LONG and Visites.key() == mine)
+	check("un code tape avec un tiret est remis au propre", Visites.clean(Visites.show(mine).to_lower()) == mine and Visites.clean("ABC") == "" and Visites.clean(12) == "")
+	check("le serveur ne voit jamais le code", Visites.room(mine).length() == 40 and not Visites.room(mine).contains(mine.to_lower()))
+	var a := "BCDFGHJKMN"
+	var b := "NMKJHGFDCB"
+	v.learn(mine, "Moi")
+	check("on ne s'ajoute pas soi-meme", Visites.friends().is_empty())
+	v.learn(a, "Zoé", "zoe-1", true)
+	check("Zoe est dans la liste, et elle peut seulement se promener", Visites.known(a) and Visites.right_of("zoe-1") == 1 and Visites.right_of("inconnu") == 1)
+	v.set_right(a, 3)
+	v.set_right(a, 9)
+	check("son droit est retenu, sans depasser", Visites.right_of("zoe-1") == 3)
+	v.learn(b, "Zoé", "zoe-1")
+	check("elle a change de code : une seule ligne, le meme droit", Visites.friends().size() == 1 and Visites.known(b) and Visites.right_of("zoe-1") == 3)
+	v.set_blocked(b, true)
+	check("bloquee : elle n'est plus connue, et reste au bas de la liste", Visites.blocked(b) and not Visites.known(b) and Visites.list() == [b])
+	v.learn(a, "Zoé", "zoe-1")
+	check("changer de code ne rouvre pas la porte", Visites.blocked(a) and Visites.friends().size() == 1)
+	v.set_blocked(a, false)
+	v.forget(a)
+	v.learn(a, "Zoé")
+	check("retiree : elle ne revient pas toute seule", Visites.friends().is_empty())
+	v.learn(a, "Zoé", "", true)
+	check("sauf si je l'ajoute moi-meme", Visites.known(a) and Settings.get_v("retires").is_empty())
+	v.renew()
+	check("un code tout neuf", Visites.key() != mine and Visites.key().length() == Visites.LONG and Visites.known(a))
+	check("ce qui arrive est verifie", Visites.read({"nom": "Zoé", "cle": a, "veut": "venir"}).cle == a and Visites.read({"nom": "Zoé", "cle": "court", "veut": "venir"}).is_empty() and Visites.read({"nom": "", "cle": a, "veut": "ami"}).is_empty() and Visites.read({"nom": "Zoé", "cle": a, "veut": "voler"}).is_empty())
+	check("les véhicules d'un ami aussi", Rustine.clean_host({"garage": {"velo": 3, "fusee": 1, "moto": "x"}}).get("garage", {}).keys() == ["velo", "moto"] or Rustine.clean_host({"garage": {"velo": 3, "fusee": 1}}).garage == {"velo": 3})
+	for k: String in kept:
+		Settings.set_v(k, kept[k])
+
+
 func t_salon() -> void:
 	## Les parties privées : code, droits, journal, copie entière de l'île.
 	var seen := {}

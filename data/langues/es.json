@@ -11410,7 +11410,7 @@
 "Además: recoger, pescar y regar.",
 "Además: construir y mover cosas, con el almacén de tu isla.",
 "Quitar de mi lista",
-"No más peticiones de visita, ni forma de ver si estás jugando.",
+"Cambiar mi código de amigo",
 "Desbloquear",
 "Sus peticiones ya no aparecen. No se avisa a nadie.",
 "Escribe el código de amigo que aparece en casa de tu amigo: Multijugador, Mis amigos.",
@@ -11648,5 +11648,9 @@
 "Mochila Propulsor",
 "Dos tubos de luz y un corazón de estrella. No vuela: se muere de ganas.",
 " {0} victoria{0?|s} más, y el coche de carreras es tuyo.",
-" {0} victoria{0?|s} más, y la moto de carreras es tuya."
+" {0} victoria{0?|s} más, y la moto de carreras es tuya.",
+"¿Cambiar tu código de amigo?",
+"El antiguo ya no lleva hasta ti: nadie puede llamar a tu puerta, ni ver cuándo juegas. Dales el nuevo a tus amigos.",
+"Tu nuevo código está listo",
+"No más peticiones de visita. Para que no vea cuándo juegas, cambia también tu código de amigo."
 ]

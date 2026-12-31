@@ -11410,7 +11410,7 @@
 "Also: pick things up, fish and water plants.",
 "Also: build and move things, with your island's storage.",
 "Remove from my list",
-"No more visit requests, and no way to see if you're playing.",
+"Change my friend code",
 "Unblock",
 "Their requests no longer show up. Nobody is told.",
 "Type the friend code shown on your friend's side: Multiplayer, My friends.",
@@ -11648,5 +11648,9 @@
 "Booster Backpack",
 "Two tubes of light and the heart of a star. It doesn't fly: it would really like to.",
 " {0} more win{0?|s}, and the racing car is yours.",
-" {0} more win{0?|s}, and the racing bike is yours."
+" {0} more win{0?|s}, and the racing bike is yours.",
+"Change your friend code?",
+"The old one no longer leads to you: nobody can knock at your door, or see when you're playing. Give the new one to your friends.",
+"Your new code is ready",
+"No more visit requests. So they can't see when you're playing, change your friend code too."
 ]

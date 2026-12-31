@@ -784,6 +784,18 @@ func _page_carnet() -> void:
 			Partage.block(who, f.nom, not out)
 			go("carnet"))
 		_list.add_child(t)
+	if open_ and not all.is_empty():
+		var b := Bouton.pill("Changer mon code d'ami", Style.SABLE, "cle", 23)
+		b.ink = Style.NUIT
+		b.name = "NouveauCode"
+		b.pressed.connect(func() -> void:
+			var q := Question.new("Changer ton code d'ami ?", "L'ancien ne mène plus à toi : personne ne peut plus frapper chez toi, ni voir quand tu joues. Donne le nouveau à tes amis.", "Changer", "Garder")
+			q.answered.connect(func(ok: bool) -> void:
+				if ok:
+					v.renew()
+					share.main.hud.toast("Ton nouveau code est prêt", Style.icon("cle")))
+			add_child(q))
+		_list.add_child(b)
 	_button("Retour", "Retour", Style.CREME, "fleche_g", func() -> void: go("accueil"), 25).ink = Style.NUIT
 	if open_ and not v.changed.is_connected(_on_list):
 		v.changed.connect(_on_list)
@@ -875,7 +887,7 @@ func _friend_more(k: String) -> void:
 	var lv := clampi(int(f.get("droit", 1)), 1, 3)
 	for l: int in Partage.RIGHTS:
 		c.options.append([Partage.RIGHTS[l][0], ["Se promener et discuter. Rien prendre, rien déplacer.", "En plus : ramasser, pêcher et arroser.", "En plus : construire et déplacer, avec la réserve de ton île."][l - 1], "valider" if l == lv else ["profil", "panier", "construire"][l - 1], func() -> void: share.visits.set_right(k, l), true, Style.MENTHE if l == lv else Style.CIEL])
-	c.options.append(["Retirer de ma liste", "Plus de demandes de visite, et plus moyen de voir si tu joues.", "corbeille", func() -> void: share.visits.forget(k), true, Style.SABLE])
+	c.options.append(["Retirer de ma liste", "Plus de demandes de visite. Pour qu'il ne voie plus quand tu joues, change aussi ton code d'ami.", "corbeille", func() -> void: share.visits.forget(k), true, Style.SABLE])
 	c.options.append(["Débloquer" if f.get("bloque", false) else "Bloquer", "Ses demandes ne s'affichent plus. Personne n'est prévenu.", "bloquer", func() -> void: share.visits.set_blocked(k, not f.get("bloque", false)), true, Color("#c9645a")])
 	add_child(c)
 

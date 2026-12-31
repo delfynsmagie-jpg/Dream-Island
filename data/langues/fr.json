@@ -11410,7 +11410,7 @@
 "En plus : ramasser, pêcher et arroser.",
 "En plus : construire et déplacer, avec la réserve de ton île.",
 "Retirer de ma liste",
-"Plus de demandes de visite, et plus moyen de voir si tu joues.",
+"Changer mon code d'ami",
 "Débloquer",
 "Ses demandes ne s'affichent plus. Personne n'est prévenu.",
 "Tape le code d'ami écrit chez ton ami : Multijoueur, Mes amis.",
@@ -11648,5 +11648,9 @@
 "Sac à dos Propulseur",
 "Deux tubes de lumière et un cœur d'étoile. Il ne vole pas : il en a très envie.",
 " Encore %d victoire%s, et la voiture de course est à toi.",
-" Encore %d victoire%s, et la moto de course est à toi."
+" Encore %d victoire%s, et la moto de course est à toi.",
+"Changer ton code d'ami ?",
+"L'ancien ne mène plus à toi : personne ne peut plus frapper chez toi, ni voir quand tu joues. Donne le nouveau à tes amis.",
+"Ton nouveau code est prêt",
+"Plus de demandes de visite. Pour qu'il ne voie plus quand tu joues, change aussi ton code d'ami."
 ]

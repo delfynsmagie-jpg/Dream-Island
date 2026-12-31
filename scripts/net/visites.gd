@@ -142,8 +142,14 @@ func learn(k: String, nom: String, moi := "", by_hand := false) -> void:
 	if k in out and not by_hand:
 		return
 	out.erase(k)
+	var before := key_of(moi)
+	if before != "" and before != k and all.has(before):
+		all[k] = all[before]             # il a changé de code : c'est toujours lui
+		all.erase(before)
 	var c: Dictionary = all.get(k, {"droit": 1, "bloque": false})
 	var was := c.duplicate()
+	if before != "" and before != k:
+		was.erase("nom")                 # à retenir, même si rien d'autre n'a bougé
 	c["nom"] = nom
 	if moi != "":
 		c["moi"] = moi
