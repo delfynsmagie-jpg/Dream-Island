@@ -518,13 +518,14 @@ func e_creation() -> void:
 	await press_icon("cheveux")
 	await pause(0.3)
 	cases = c._list.find_children("*", "Case", true, false)
-	for pick_: Case in [cases[4], cases[int(Db.wardrobe.hair_colors_maison) + 5]]:      # les couleurs d'abord, puis les coiffures
+	var cuts := cases.filter(func(x: Case) -> bool: return x.tex != null and "hair_" in x.tex.resource_path and not x.selected)
+	for pick_: Case in [cases[4], cuts[2]]:      # une couleur, puis une coiffure
 		c._scroll.ensure_control_visible(pick_)
 		await pause(0.2)
 		await tap(pick_.get_global_transform() * (pick_.size * 0.5))
 	await pause(1.2)
 	await shot("creation_cheveux")
-	await check("coiffure et couleur modifiables", c.look.hair == 5 and c.look.hair_color == 4)
+	await check("coiffure et couleur modifiables (%d, %d)" % [c.look.hair, c.look.hair_color], c.look.hair == int(cuts[2].get_meta("i")) and c.look.hair_color == 4)
 	await press_icon("haut")
 	await pause(1.0)
 	await shot("creation_hauts")
@@ -792,17 +793,19 @@ func e_dressing() -> void:
 	await pause(0.5)
 	await shot("dressing")
 	var c := main._creator
-	var i := Db.wardrobe_slot("hat").map(func(x): return x.id).find("couronne")
-	var cases := c._list.find_children("*", "Case", true, false)
-	c._scroll.ensure_control_visible(cases[i + 1])
+	var crown := Jeu.twin("couronne")     # des fleurs pour une femme, du laurier pour un homme
+	var cases := c._list.find_children("*", "Case", true, false).filter(func(x: Case) -> bool: return x.tex != null and x.tex.resource_path.ends_with("/%s.png" % crown))
+	if not await check("la couronne d'Aubin est dans le dressing (%s)" % crown, cases.size() == 1 and not cases[0].locked):
+		return
+	c._scroll.ensure_control_visible(cases[0])
 	await pause(0.3)
-	await tap(cases[i + 1].get_global_transform() * (cases[i + 1].size * 0.5))
+	await tap(cases[0].get_global_transform() * (cases[0].size * 0.5))
 	await pause(1.2)
 	await shot("dressing_couronne")
-	await check("porter la couronne", c.look.hat.size() == 2 and c.look.hat[0] == "couronne")
+	await check("porter la couronne", c.look.hat.size() == 2 and c.look.hat[0] == crown)
 	await press_text("Garder")
 	await wait(playing, 6.0)
-	await check("la tenue est enregistree", Jeu.state.look.hat.size() == 2 and Jeu.state.look.hat[0] == "couronne")
+	await check("la tenue est enregistree", Jeu.state.look.hat.size() == 2 and Jeu.state.look.hat[0] == crown)
 
 
 func e_corps() -> void:
@@ -8050,9 +8053,8 @@ func e_aeroport() -> void:
 	await check("« Rentrer » : l'avion se pose tout seul", await wait(func(): return f.step == "" and playing(), 40.0) and main.player.pos2().distance_to(f.field()[0]) < 12.0)
 	await shot("avion_rentre")
 	# --- l'hélicoptère se pose sur l'île, puis rentre tout seul ; un voisin est à la deuxième place
-	if main.pair.neighbours().is_empty():
-		on_day(AVRIL + 1, 20.0)          # en pleine journée, les marchands sont à leur comptoir : on attend le soir
-		await wait(func(): return not main.pair.neighbours().is_empty(), 25.0)
+	_settle_one()
+	await wait(func(): return not main.pair.neighbours().is_empty(), 25.0)
 	var pals := main.pair.neighbours()
 	await check("des voisins veulent bien monter (%s)" % str(pals), pals.size() > 0)
 	if pals.size() > 0:
@@ -8081,6 +8083,24 @@ func e_aeroport() -> void:
 	await check("et l'on n'est pas coince", not main.walk.blocked(main.player.pos2(), 0.2) and main.walk.connected(main.player.pos2(), home))
 	main.player.teleport(home + Vector2(60, 0) if home.x < 0.0 else home - Vector2(60, 0))
 	await check("si l'on s'eloigne, il rentre a l'aeroport", await wait(func(): return Vol.mine().heli.is_empty(), 60.0))
+
+
+func _settle_one() -> String:
+	## Un villageois installé, avec sa maison. Les marchands, eux, sont à leur comptoir du matin au soir.
+	for w: String in Residents.ids():
+		if Habitants.state(w) == "installe":
+			return w
+	var who: String = Residents.ids().filter(func(w: String) -> bool: return Habitants.state(w) == "" and not Citadins.is_one(w))[0]
+	var b: String = Db.habitants[who].lieu
+	var c := main.batiments.suggest(b, Vector2(52, 2), 0.0)
+	Jeu.monde.batiments[b] = {"b": b, "x": c.x, "z": c.y, "r": 0.0, "v": 0, "j": 0}
+	main.batiments.put(b)
+	main.walk.build_grid()
+	Jeu.state.habitants[who] = {"etat": "installe", "jour": 1}
+	Jeu.set_flag("rencontre_" + who)
+	Jeu.set_flag("emmenage_" + who)
+	main.folk._spawn(who).place_for_hour()
+	return who
 
 
 func _host_i(who: String) -> Interactable:
@@ -8427,13 +8447,13 @@ func e_galerie() -> void:
 	await check("et on dit pourquoi", p._note.text.contains("Google Play") and p.find_children("*", "Question", true, false).is_empty())
 	await press_text("Légendaires")
 	await pause(0.4)
-	await check("le filtre trie", p._grid.get_child_count() == 3)
+	await check("le filtre trie", p._grid.get_child_count() == Galerie.shelf("vetements", "legendaire").size())
 	await _article("tenue_phenix")
 	await pause(1.0)
 	await shot("vitrine")
 	await press_text("Essayer")
-	await check("on l'essaie sur soi", await wait(func(): return playing() and main.marvels.trying == "tenue_phenix" and main.player.avatar.look.top[0] == "g_phenix_haut", 6.0))
-	await check("mais ce n'est pas a nous", Jeu.state.look.top[0] != "g_phenix_haut" and not Galerie.has("tenue_phenix"))
+	await check("on l'essaie sur soi", await wait(func(): return playing() and main.marvels.trying == "tenue_phenix" and main.player.avatar.look.top[0] == Galerie.fiche("tenue_phenix").tenue[0], 6.0))
+	await check("mais ce n'est pas a nous", not Jeu.state.look.top[0].begins_with("g_phenix") and not Galerie.has("tenue_phenix"))
 	await pause(1.2)
 	await shot("essayage")
 	await wait(playing, 6.0)

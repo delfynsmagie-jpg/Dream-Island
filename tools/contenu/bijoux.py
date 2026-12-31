@@ -133,6 +133,10 @@ def galerie(w):
     json.dump({a["id"]: a.get("piecettes", 0) for a in g["articles"]}, open(R.replace(os.path.join("data", "wardrobe.json"), os.path.join("serveur", "src", "articles.json")), "w", encoding="utf-8"), indent="\t")
 
 
+# la couronne qu'Aubin tresse a sa version pour un homme : qui a l'une a l'autre (« jumelle », voir Jeu.owns et Jeu.twin)
+LAURIER = {"id": "laurier", "slot": "hat", "name": "Couronne de laurier", "cat": "Nature", "mesh": "hat_laurier", "scale": 7.0, "verrou": "Cadeau d'Aubin", "jumelle": "couronne", "pour": "h",
+           "colors": [C("#5E9A5A", "#8CC07A", "#F2C14E", "#6B4A2E"), C("#E0A83A", "#F6D77A", "#FFF1C9", "#A8761F"), C("#C9683A", "#E8A04E", "#8E2F3A", "#6B4A2E"), C("#7F9FBE", "#CFE0EA", "#5E86C6", "#5A6672")]}
+
 # ce qui a un motif de fille n'est plus propose a un homme
 FEMME = ["short_fleurs", "salopette_fraises", "corne_doree", "couronne", "couronne_lune"]
 _g = open(R.replace("wardrobe.json", "galerie.json"), encoding="utf-8").read()
@@ -140,9 +144,10 @@ FORME = {"separators": (",", ":")} if "\n" not in _g.strip() else {"indent": len
 
 
 def main():
-    w = json.load(open(R, encoding="utf-8")); ids = {x["id"] for x in NEUFS}; w["items"] = [x for x in w["items"] if x["id"] not in ids]
+    w = json.load(open(R, encoding="utf-8")); ids = {x["id"] for x in NEUFS + [LAURIER]}; w["items"] = [x for x in w["items"] if x["id"] not in ids]
     for x in w["items"]:
         if x["id"] in FEMME: x["pour"] = "f"
+    w["items"].insert(next(k for k, x in enumerate(w["items"]) if x["id"] == "couronne") + 1, LAURIER)
     for x in NEUFS:
         x["colors"] = [{k: v for k, v in c.items() if v is not None} for c in x["colors"]]
     for x in NEUFS:

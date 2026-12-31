@@ -5442,7 +5442,7 @@ func ami_nouveau() -> void:
 	(main.panel as GaleriePanel).choose("tenue_cristal")
 	(main.panel as GaleriePanel).tried.emit("tenue_cristal")
 	await real_wait(playing, 8.0)
-	await check("j'essaie une tenue, rien que pour moi", main.marvels.trying == "tenue_cristal" and Jeu.state.look.top[0] != "g_cristal_haut")
+	await check("j'essaie une tenue, rien que pour moi", main.marvels.trying == "tenue_cristal" and not Jeu.state.look.top[0].begins_with("g_cristal"))
 	await pause(2.5)
 	await main._go_out("")
 	await real_wait(playing, 15.0)

@@ -487,6 +487,20 @@ def comete_sac_h():
 
 
 # --------------------------------------------------------------------------- diademes et dos des tenues de legende
+def laurier():
+    """Deux branches de laurier qui se rejoignent sur le front, et des baies d'or : la couronne d'Aubin, pour un homme."""
+    a = np.linspace(0, 2 * PI, 33); ms = [sweep(np.stack([sin(a) * 0.227, 0.982 + cos(a) * 0.012, cos(a) * 0.206 - 0.002], 1), 0.0080, 6, "cloth", DARK, caps=False)]
+    feuille = [(0, 0), (0.014, -0.017), (0.040, -0.0225), (0.066, -0.012), (0.082, 0.0), (0.066, 0.012), (0.040, 0.0225), (0.014, 0.017)]
+    for s in (1, -1):
+        for k in range(11):
+            t = np.radians(172 - 15.4 * k) * s; c = np.array([sin(t) * 0.234, 0.987 + cos(t) * 0.012, cos(t) * 0.213 - 0.002])
+            for h in (1, -1):
+                r = (180 - 27 * h) if s > 0 else 27 * h
+                ms.append(plaque(feuille, 0.0085, MAIN if (k + (h > 0)) % 2 else TRIM, T(*c) @ Ry(np.degrees(t)) @ Rz(r) @ Ry(-16) @ T(0.002, 0, 0.004 + 0.003 * (h > 0)), 0.0026))
+            if k % 3 == 1: ms.append(ellipsoid((0.0125,) * 3, c * [1.07, 1, 1.07], 9, 6, "cloth", LIGHT))
+    return ms + [ellipsoid((0.0150,) * 3, (0, 1.000, 0.222), 10, 7, "cloth", LIGHT)]
+
+
 def diademe_galaxie():
     """Un croissant de lune dresse sur le front, et une roue d'etoiles qui tourne derriere la tete."""
     ms = [ring_at(0.214, 0.990, 0.006, 0.0085, TRIM)]; m = lune(0.068, 0.022, LIGHT, T(0, 1.074, 0.206) @ Rx(-8) @ Rz(-90), 0.42, 2.35); ms += [m, star_on(0, 1.082, 0.204, 0.0310, 0, TRIM)]
@@ -577,7 +591,7 @@ PIECES = {
     "acc_boucles_perles": b_perles, "acc_boucles_creoles": creoles, "acc_boucles_lunes": b_lunes, "acc_boucles_fleurs": b_fleurs, "acc_boucles_cerises": cerises, "acc_boucles_papillons": b_papillons, "acc_boucles_coeurs": b_coeurs, "acc_fleur_oreille": fleur_oreille,
     "acc_cache_oreilles": cache_oreilles, "acc_oreilles_elfe": oreilles_elfe, "acc_ecouteurs": ecouteurs, "hat_casque_bolide": casque_bolide, "hat_casque_moto": casque_moto,
     "acc_comete_yeux_f": comete_yeux_f, "acc_comete_yeux_h": comete_yeux_h, "acc_comete_oreilles_f": comete_oreilles_f, "acc_comete_oreilles_h": comete_oreilles_h, "dos_comete_f": comete_sac_f, "dos_comete_h": comete_sac_h,
-    "hat_diademe_galaxie": diademe_galaxie, "hat_diademe_phenix": diademe_phenix, "hat_diademe_cristal": diademe_cristal, "dos_galaxie": dos_galaxie, "dos_phenix": dos_phenix, "dos_cristal": dos_cristal,
+    "hat_laurier": laurier, "hat_diademe_galaxie": diademe_galaxie, "hat_diademe_phenix": diademe_phenix, "hat_diademe_cristal": diademe_cristal, "dos_galaxie": dos_galaxie, "dos_phenix": dos_phenix, "dos_cristal": dos_cristal,
 }
 
 

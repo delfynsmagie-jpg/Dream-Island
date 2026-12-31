@@ -247,7 +247,7 @@ func _apply(e: Dictionary) -> void:
 			"tenue":
 				if not Jeu.state.outfits.has(v):
 					Jeu.state.outfits.append(v)
-				action.emit("tenue:" + str(v))
+				action.emit("tenue:" + Jeu.twin(v))
 			"prend":
 				for id in v:
 					_take_like(id, int(v[id]))

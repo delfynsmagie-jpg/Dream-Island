@@ -795,6 +795,22 @@
     }
    },
    {
+    "id": "p_laurier",
+    "priorite": 10,
+    "si": {
+     "porte": "laurier"
+    },
+    "une_fois": false,
+    "papote": true,
+    "noeuds": {
+     "debut": {
+      "dit": "Du laurier ! Te voilà champion de l'île. De quoi ? On trouvera.",
+      "expr": "rieur",
+      "anim": "happy"
+     }
+    }
+   },
+   {
     "id": "p_lunettes",
     "priorite": 10,
     "si": {

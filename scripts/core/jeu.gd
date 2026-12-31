@@ -954,11 +954,21 @@ func suits(item: Dictionary) -> bool:
 	return Vitrine.here() or Avatar.fits(item, corps())
 
 
+func twin(id: String) -> String:
+	## Certains cadeaux ont deux dessins, un pour chacun : celui qui va à notre personnage.
+	if suits(Db.wardrobe_item(id)):
+		return id
+	for w: Dictionary in Db.wardrobe["items"]:
+		if w.get("jumelle", "") == id and suits(w):
+			return w.id
+	return id
+
+
 func owns(item: Dictionary) -> bool:
 	## Vêtement disponible : libre, gagné, ou débloqué par l'amitié.
 	if item.has("galerie"):
 		return Galerie.has_look(item.id)
-	if not item.has("verrou") or state.outfits.has(item.id):
+	if not item.has("verrou") or state.outfits.has(item.id) or item.has("jumelle") and state.outfits.has(item.jumelle):
 		return true
 	return item.has("coeurs") and hearts(item.coeurs[0]) >= int(item.coeurs[1])
 
