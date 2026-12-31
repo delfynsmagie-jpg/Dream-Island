@@ -22,25 +22,32 @@ func _build() -> void:
 	body.add_child(list)
 	for r: Array in rows:
 		list.add_child(_row(r))
+	var sc := Panneau.scroll()           # en très grand texte, la fin se fait glisser
+	sc.name = "Gains"
+	body.add_child(sc)
 	var side := VBoxContainer.new()
-	side.name = "Gains"
-	side.add_theme_constant_override("separation", 12)
-	body.add_child(side)
+	side.add_theme_constant_override("separation", 10)
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.mouse_filter = MOUSE_FILTER_PASS
+	sc.add_child(side)
 	var big := Style.title("+%d points" % int(gain.pts), 44, Style.CORAIL)
 	side.add_child(big)
 	for l: Array in gain.lignes:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
+		h.mouse_filter = MOUSE_FILTER_PASS
 		var t := TextureRect.new()
 		t.texture = Style.icon(l[0])
 		t.modulate = Style.LAVANDE
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(34, 34)
+		t.mouse_filter = MOUSE_FILTER_PASS
 		h.add_child(t)
 		var x := Style.label(l[1], 23, Style.NUIT, Style.F_FORT)
 		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		x.custom_minimum_size.x = 350
+		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		x.mouse_filter = MOUSE_FILTER_PASS
 		h.add_child(x)
 		side.add_child(h)
 	var a := Bouton.pill("Rejouer", Style.MENTHE, "tourner", 27)
@@ -82,12 +89,12 @@ func _layout() -> void:
 	if list == null:
 		return
 	list.size = Vector2(body.size.x * 0.58, 0)
-	var side := body.get_node("Gains") as Control
-	side.position = Vector2(body.size.x * 0.58 + 26, 4)
-	side.size = Vector2(body.size.x * 0.42 - 26, 0)
 	var a := body.get_node("Rejouer") as Bouton
 	var b := body.get_node("Boutique") as Bouton
 	a.size = a.custom_minimum_size
 	b.size = b.custom_minimum_size
 	a.position = Vector2(body.size.x - a.size.x, body.size.y - a.size.y)
 	b.position = Vector2(a.position.x - b.size.x - 14.0, a.position.y)
+	var side := body.get_node("Gains") as Control
+	side.position = Vector2(body.size.x * 0.58 + 26, 0)
+	side.size = Vector2(body.size.x * 0.42 - 26, a.position.y - 14.0)
