@@ -10038,6 +10038,30 @@ func e_froid() -> void:
 	await _cime("froid")
 
 
+func e_cartes() -> void:
+	## Les cartes des îles, chez Nérée : la toute dernière se voit, et elle répond au doigt.
+	await wait(playing, 8.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(24))
+	Jeu.state.calendrier["train"] = -1
+	main._go_in("port")
+	await wait(func(): return main.inside and playing(), 12.0)
+	main._open_panel(main.travel._choice())
+	await pause(0.6)
+	await shot("voyages_choix")
+	var p := main.panel as ChoixPanel
+	if not await check("les cartes des iles s'ouvrent", p != null):
+		return
+	var view_ := p._sc.get_global_rect()
+	var all: Array = p.find_children("*", "Tuile", true, false)
+	for t: Tuile in all:
+		var r := t.get_global_rect()
+		print("[parcours] carte « %s » %s, ouverte %s ; fenetre %s" % [t.title, r, t.on, view_])
+	await check("cinq iles", all.size() == Voyages.ILES.size())
+	await press_tile(Voyages.ILES["froid"].nom)
+	await check("la derniere carte nous emmene", await wait(func(): return Jeu.dream() and main.data.id() == "froid" and playing(), 60.0))
+	await shot("voyages_froid")
+
+
 func _donjon_cime(lieu: String) -> void:
 	## La Forge ou le Palais de glace, du vestibule au familier que l'on baptise.
 	var id := Cimes.isle_of(lieu)
