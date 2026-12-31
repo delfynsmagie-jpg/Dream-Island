@@ -1,7 +1,8 @@
 class_name DonjonMarin
 extends Donjon
 ## Le donjon sous l'eau : le temple englouti, ses gardiens, le Roi Bernard. À la fin, c'est à nous d'aller ouvrir le coffre.
-## On n'y tombe pas sans fin : à la troisième chute, il se referme, et l'on recommence depuis sa grande porte (Defis._shut_out).
+## On n'y tombe pas sans fin : à la troisième chute, il se referme, et l'on recommence depuis sa grande porte (Defis._shut_out). À plusieurs,
+## les chances sont à toute l'équipe : trois pour chacun, dans le même pot. Et chacun ouvre son propre coffre.
 
 const CHANCES := 3                   ## chutes avant de devoir recommencer
 
@@ -15,6 +16,7 @@ const DIT := {
 var opened := false
 var failed := false                  ## trop de chutes : tout est à refaire
 var _falls := 0
+var _theirs := {}                    ## joueur -> ses chutes à lui
 var _pal: Bete                       ## le petit poulpe sort du coffre, la première fois
 var _since := 0.0                    ## l'instant de la victoire : on laisse le temps de la savourer avant d'ouvrir
 
@@ -46,20 +48,55 @@ func sparks() -> String:
 	return "bulle"
 
 
+func left_() -> int:
+	## Les chances qu'il reste à l'équipe.
+	var n := CHANCES * crew.size() - war.lost
+	for id: int in _theirs:
+		if id in crew:
+			n -= int(_theirs[id])
+	return n
+
+
 func _turn(delta: float) -> void:
 	super(delta)
 	if war.lost == _falls or phase not in ["combat", "libre"]:
 		return
 	_falls = war.lost
-	var left := CHANCES - _falls
+	if not alone():
+		recess.tell({"e": "chute", "n": war.lost})
+	_tally_falls()
+
+
+func _tally_falls() -> void:
+	var left := left_()
 	if left <= 0:
+		if boss and not alone():
+			recess.tell({"e": "ferme"})
 		_fail()
 	else:
 		say("Dernière chance !" if left == 1 else "Encore %d chances" % left, 2.2, Color("#ffc2d6"))
 
 
+func hears(from: int, d: Dictionary) -> void:
+	match Protocole.text(d.get("e"), 12):
+		"chute":
+			_theirs[from] = Protocole.num(d.get("n"), 0, 99)
+			if phase in ["combat", "libre"] and not failed:
+				_tally_falls()
+		"ferme":
+			if from == crew[0] and not boss and not failed and not won:
+				_fail()
+		"pluie":
+			if from == crew[0] and not boss and war is BetesCimes:
+				(war as BetesCimes).rain_from(Protocole.list(d.get("l"), 12))
+		_:
+			super(from, d)
+
+
 func _fail() -> void:
 	## La chute de trop. Le temps de souffler, et le donjon se referme.
+	if failed:
+		return
 	failed = true
 	phase = "fin"
 	_end = 2.6
@@ -139,7 +176,7 @@ func _gem() -> Array:
 
 func _paint() -> void:
 	super()
-	var left := CHANCES - war.lost
+	var left := left_()
 	if running and not won and left > 0:
 		# sous les cœurs : ce qu'il reste de chances
 		var w := Langue.t("Dernière chance" if left == 1 else "%d chances" % left)

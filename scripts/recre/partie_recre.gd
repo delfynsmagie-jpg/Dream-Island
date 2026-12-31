@@ -164,7 +164,7 @@ func ring(col: Color, r := 0.5) -> MeshInstance3D:
 
 
 func friend(id: int) -> Ami:
-	var a: Variant = main.share.friends.get(id, {}).get("noeud")
+	var a: Variant = main.share.pals().get(id, {}).get("noeud")
 	return a if a is Ami and is_instance_valid(a) else null
 
 
@@ -179,7 +179,7 @@ func spot_of(id: int) -> Vector2:
 func name_of(id: int) -> String:
 	if id == recess.me():
 		return Jeu.state.name
-	return String(main.share.friends.get(id, {}).get("nom", "?"))
+	return String(main.share.pals().get(id, {}).get("nom", "?"))
 
 
 func say(text: String, seconds := 1.8, col := Color.WHITE) -> void:

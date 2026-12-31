@@ -1,6 +1,7 @@
 class_name Defis
 extends Parties
-## Les maisons de défis de Belle-Étoile : l'arène Boum, le manoir des Ombres, le Grand Parcours et le Stade.
+## Les maisons de défis de Belle-Étoile (l'arène Boum, le manoir des Ombres, le Grand Parcours et le Stade), et les donjons du bout du monde :
+## le temple englouti, la Forge du volcan, le Palais de glace. Partout où l'on est avec un ami, sur l'île, en ville ou en voyage, on y joue ensemble.
 ## On y joue seul, ou avec les joueurs de la ville : l'un ouvre, les autres le rejoignent d'où ils sont. Celui qui ouvre mène la partie.
 ## L'arène et le manoir donnent des points, à échanger sur place. Le parcours donne des piécettes.
 
@@ -11,11 +12,11 @@ const JEUX := {
 	"foot": {"lieu": "stade", "nom": "Le foot géant", "icone": "foot", "max": 6},
 	"colosse": {"lieu": "stade", "nom": "Le Colosse du dimanche", "icone": "couronne", "max": 5},
 	"manoir": {"lieu": "manoir", "nom": "Le manoir des Ombres", "icone": "fantome", "max": 3},
-	"temple": {"lieu": "temple", "nom": "Le temple englouti", "icone": "bulles", "max": 1},      # au fond des abysses, pas en ville
-	"forge": {"lieu": "forge", "nom": "La Forge du volcan", "icone": "braise", "max": 1},      # au bout du monde, chez Nérée
-	"glacier": {"lieu": "glacier", "nom": "Le Palais de glace", "icone": "neige", "max": 1},
+	"temple": {"lieu": "temple", "nom": "Le temple englouti", "icone": "bulles", "max": 3},      # au fond des abysses, pas en ville
+	"forge": {"lieu": "forge", "nom": "La Forge du volcan", "icone": "braise", "max": 3},      # au bout du monde, chez Nérée
+	"glacier": {"lieu": "glacier", "nom": "Le Palais de glace", "icone": "neige", "max": 3},
 }
-const SEULS := ["temple", "forge", "glacier"]      ## ces donjons-là se visitent seul, et donnent des piécettes et un coffre
+const SEULS := ["temple", "forge", "glacier"]      ## ces donjons-là donnent des piécettes et un coffre : chacun le sien, même à plusieurs
 ## le panneau du départ : [facile, ce qu'on y trouve, difficile, ce que ça change]
 const ENTREES := {
 	"temple": ["Marée basse", "Cinq salles, puis le Roi Bernard. Trois chutes, et l'on recommence.", "Grande marée", "Des gardiens plus nombreux et plus coriaces."],
@@ -95,8 +96,23 @@ func house() -> String:
 	return place().lieu if place() is LieuDefi else ""
 
 
+func mates() -> Dictionary:
+	## Ceux qui sont là : les joueurs de la ville, les amis sur l'île, ou ceux que l'on a retrouvés en voyage.
+	return main.share.pals()
+
+
 func friends_here() -> bool:
-	return main.share.role != "" and main.share.friends.size() > 0 and Jeu.in_town()
+	return main.share.together()
+
+
+func same_visit(id: int) -> bool:
+	## Pendant la visite d'un donjon, on ne voit que ceux de son équipe : les autres y sont pour leur propre visite.
+	return house() not in SEULS or not is_instance_valid(game) or step not in ["entree", "jeu", "fin"] or id in game.crew
+
+
+func _shared(h: String) -> bool:
+	## Cette maison-là se joue-t-elle à plusieurs, ici et maintenant ?
+	return h != "parcours" and (Jeu.in_town() or h in SEULS and friends_here())
 
 
 # --- à l'accueil -----------------------------------------------------------------------------------------------------------------------------
@@ -219,7 +235,7 @@ func choose(h: String) -> void:
 				[e[2], e[3], "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
 			p.solo = "Entrer"
 			games = [h, h]
-	if h != "parcours" and h not in SEULS:
+	if _shared(h):
 		p.together(_together(h)[0], _together(h)[1])
 		_choice = p
 	var got := {}
@@ -246,7 +262,10 @@ func _together(h: String) -> Array:
 	var o := offer(0, h)
 	if not o.is_empty():
 		return ["Rejoindre %s" % _name(o.id), ""]
-	if main.share.role != "" and Jeu.in_town():
+	if not Jeu.in_town():
+		var l := mates().keys().filter(func(id: int) -> bool: return mates()[id].has("noeud")).map(_name)
+		return ["Avec %s" % l[0] if l.size() == 1 else "Avec mes amis", ""] if not l.is_empty() else ["", ""]
+	if main.share.role != "":
 		return ["Jouer à plusieurs", ""]
 	if not Settings.get_v("multi") or not Settings.get_v("ville_multi"):
 		return ["", "Pour jouer à plusieurs, un parent peut rouvrir les rencontres dans Réglages, Famille."]
@@ -281,7 +300,7 @@ func offer(from := 0, h := "") -> Dictionary:
 	var best := {}
 	for id: int in _offers.keys():
 		var o: Dictionary = _offers[id]
-		if now - int(o.vue) > OFFRE or not main.share.friends.has(id):
+		if now - int(o.vue) > OFFRE or not mates().has(id):
 			_offers.erase(id)
 		elif (from == 0 or id == from) and (h == "" or JEUX[o.g].lieu == h) and (o.eq as Array).size() < int(JEUX[o.g].max):
 			if best.is_empty() or _dear(id) and not _dear(best.id) or _dear(id) == _dear(best.id) and id < int(best.id):
@@ -290,7 +309,7 @@ func offer(from := 0, h := "") -> Dictionary:
 
 
 func _sign_of(id: int) -> String:
-	return String(main.share.friends.get(id, {}).get("signe", ""))
+	return String(mates().get(id, {}).get("signe", ""))
 
 
 func _dear(id: int) -> bool:
@@ -300,6 +319,11 @@ func _dear(id: int) -> bool:
 
 func _titled(d: Dictionary) -> Dictionary:
 	d["titre"] = JEUX[d.g].nom if d.g != "manoir" else "Le manoir, %s" % NUITS[clampi(d.r, 0, 1)].to_lower()
+	if d.g in SEULS:
+		d["titre"] = "%s, %s" % [JEUX[d.g].nom, String(ENTREES[d.g][0 if int(d.r) == 0 else 2]).to_lower()]
+	if not Jeu.in_town():
+		d["attend"] = "On prévient tes amis. Touche « C'est parti ! » quand tout le monde est là."
+		return d
 	d["attend"] = "Invite tes amis, ou pars quand tu veux%s. Les joueurs de la ville sont prévenus." % (" : des habitants complètent" if d.g != "manoir" else "")
 	return d
 
@@ -338,7 +362,7 @@ func _join(from := 0) -> void:
 	if house() != where or step != "":
 		return
 	if o.is_empty():
-		main.hud.toast("%s a commencé sans toi" % _name(from) if main.share.friends.has(from) else "La partie n'est plus ouverte", Style.icon("amis"))
+		main.hud.toast("%s a commencé sans toi" % _name(from) if mates().has(from) else "La partie n'est plus ouverte", Style.icon("amis"))
 		return
 	_sit(o)
 
@@ -386,6 +410,11 @@ func _people() -> Array:
 		var s: Array = _sent.get(x.signe, ["", 0])
 		x["etat"] = s[0] if now < int(s[1]) else String(x.get("etat", ""))
 		out.append(x)
+	if not Jeu.in_town():
+		for id: int in mates():
+			if id not in room.eq and mates()[id].has("noeud"):
+				put.call({"signe": "n%d" % id, "id": id, "fil": false, "nom": _name(id), "ou": "ici", "ami": true})
+		return out.slice(0, 6)
 	for id: int in main.share.town.others():
 		seen[_sign_of(id)] = true
 		if id not in room.eq:
@@ -431,7 +460,7 @@ func called(from: int, f: Dictionary, d: Dictionary, far: bool) -> void:
 				Son.play("message", -5.0)
 				Settings.vibrate(25)
 		"arrive", "non":
-			_sent[String(f.get("signe", ""))] = [e, now + (60000 if e == "arrive" else 9000)]
+			_sent[String(f.get("signe", "")) if Jeu.in_town() or far else "n%d" % from] = [e, now + (60000 if e == "arrive" else 9000)]
 			_show_t = 0.0
 			if step == "attente":
 				Son.play("message" if e == "arrive" else "refus", -8.0)
@@ -445,7 +474,7 @@ func _reply(c: Dictionary, e: String) -> void:
 
 
 func _what(g: String) -> String:
-	return "%s, à l'arène" % JEUX[g].nom if g != "manoir" else String(JEUX[g].nom)
+	return "%s, à l'arène" % JEUX[g].nom if g.begins_with("boxe") else ("%s, au stade" % JEUX[g].nom if g == "foot" else String(JEUX[g].nom))
 
 
 func _answer_frame() -> void:
@@ -464,13 +493,13 @@ func _answer_frame() -> void:
 		return
 	if not free:
 		return
-	if not Jeu.in_town() and main.data.id() != "":
+	if _call.g not in SEULS and not Jeu.in_town() and main.data.id() != "":
 		if not _call.has("dit"):
 			_call["dit"] = true
 			_call.fin = Time.get_ticks_msec() + 240000
 			main.hud.toast("%s t'attend à Belle-Étoile. Rentre sur ton île pour y aller" % _call.nom, Style.icon("amis"))
 		return
-	if not Jeu.in_town() and not Ville.reachable():
+	if _call.g not in SEULS and not Jeu.in_town() and not Ville.reachable():
 		main.hud.toast("%s t'invite à Belle-Étoile, mais le paquebot n'embarque qu'au niveau %d" % [_call.nom, Ville.open_level()], Style.icon("amis"))
 		_reply(_call, "non")
 		_call = {}
@@ -502,6 +531,14 @@ func _accept(c: Dictionary) -> void:
 	_way = c
 	_reply(c, "arrive")
 	_said_offer.clear()
+	if c.g in SEULS:
+		var t := Time.get_ticks_msec() + 9000
+		while offer(c.id).is_empty() and Time.get_ticks_msec() < t:
+			await main.get_tree().process_frame
+		_way = {}
+		if step == "":
+			await _join(c.id)
+		return
 	if not Jeu.in_town() and not await main.city.rush(c.ville, "%s t'attend %s…" % [c.nom, "à l'arène" if c.g != "manoir" else "au manoir"]):
 		_way = {}
 		main.hud.toast("Pas moyen de partir en ville maintenant", Style.icon("ancre"))
@@ -551,7 +588,7 @@ func _list_people() -> void:
 
 
 func _name(id: int) -> String:
-	return Jeu.state.name if id == me() else String(main.share.friends.get(id, {}).get("nom", "?"))
+	return Jeu.state.name if id == me() else String(mates().get(id, {}).get("nom", "?"))
 
 
 func _leave_room() -> void:
@@ -577,8 +614,10 @@ func _start_room() -> void:
 
 func _wait_turn(delta: float) -> void:
 	_tell -= delta
-	if house() != JEUX[room.g].lieu or main.share.role == "":
+	if house() != JEUX[room.g].lieu or not friends_here() and not Jeu.in_town():
 		_leave_room()
+		if not friends_here():
+			main.hud.toast("Ton ami est reparti", Style.icon("amis"))
 		return
 	_show_t -= delta
 	if _show_t <= 0.0:
@@ -620,7 +659,7 @@ func _spread(from: int, g: String) -> void:
 
 
 func _free() -> bool:
-	return step == "" and main.recess.step == "" and main.mode == Main.Mode.JEU and main.panel == null and not main._busy and (not main.inside or house() != "") and main.band.step == "" and main.jobs.step == ""
+	return step == "" and main.recess.step == "" and main.mode == Main.Mode.JEU and main.panel == null and not main._busy and (not main.inside or house() != "" or not Jeu.in_town()) and not main.at_play() and main.band.step == "" and main.jobs.step == ""
 
 
 func _drop_invite() -> void:
@@ -957,17 +996,19 @@ func _clear() -> void:
 # --- à plusieurs ----------------------------------------------------------------------------------------------------------------------------------------
 
 func tell(d: Dictionary) -> void:
-	main.share.recess_say(d.merged({"m": "defi"}))
+	main.share.live_say(d.merged({"m": "defi"}))
 
 
 func hears(from: int, d: Dictionary) -> void:
 	## Un mot d'un autre joueur de la ville. Rien n'est cru sur parole.
-	if not main.share.friends.has(from) or not Jeu.in_town():
+	if not mates().has(from):
 		return
 	match Protocole.text(d.get("e"), 12):
 		"ouvert":
 			var g := Protocole.text(d.get("g"), 12)
-			var eq := Protocole.list(d.get("eq"), 4).filter(func(x: Variant) -> bool: return x is int)
+			if g not in SEULS and not Jeu.in_town():
+				return
+			var eq := Protocole.list(d.get("eq"), 6).filter(func(x: Variant) -> bool: return x is int)
 			if not JEUX.has(g) or int(JEUX[g].max) < 2 or from not in eq:
 				return
 			var o := {"id": from, "g": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "vue": Time.get_ticks_msec()}
@@ -986,7 +1027,7 @@ func hears(from: int, d: Dictionary) -> void:
 				_spread(from, g)
 		"invite", "arrive", "non":
 			if Protocole.num(d.get("a"), 0, 1 << 30) == me():
-				called(from, main.share.friends[from], d, false)
+				called(from, mates()[from], d, false)
 		"viens":
 			if step == "attente" and room.chef == me() and Protocole.num(d.get("a"), 0, 1 << 30) == me() and from not in room.eq and room.eq.size() < int(JEUX[room.g].max):
 				room.eq.append(from)
@@ -1013,11 +1054,11 @@ func hears(from: int, d: Dictionary) -> void:
 static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 	## La partie qu'annonce celui qui mène, remise au propre. Vide si quelque chose ne va pas.
 	var g := Protocole.text(d.get("k"), 12)
-	var eq := Protocole.list(d.get("eq"), 4).filter(func(x: Variant) -> bool: return x is int)
+	var eq := Protocole.list(d.get("eq"), 6).filter(func(x: Variant) -> bool: return x is int)
 	if not JEUX.has(g) or eq.size() < 2 or eq.size() > int(JEUX[g].max) or eq[0] != from or mine_ not in eq:
 		return {}
 	var o := {"k": g, "r": Protocole.num(d.get("r"), 0, 2), "eq": eq, "gr": Protocole.num(d.get("gr"), 0, 100000)}
-	if g.begins_with("boxe"):
+	if g.begins_with("boxe") or g in ["foot", "colosse"]:
 		var camps := {}
 		var given := Protocole.dict(d.get("camps"))
 		for id: int in eq:

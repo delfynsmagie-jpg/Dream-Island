@@ -165,12 +165,15 @@ func _gone(id: int) -> void:
 	if f.has("noeud"):
 		_remove(f.noeud)
 		share.main.hud.toast("%s continue sa route" % f.nom, Style.icon("amis"))
+	share.main.defis.drop(id)            # il quitte aussi le donjon où l'on était ensemble
 	_changed()
 
 
 func _remove(a: Ami) -> void:
 	if is_instance_valid(a):
 		share.main.inter.remove(a.inter)
+		if share.main.room:
+			share.main.room.inter.remove(a.inter)
 		a.queue_free()
 
 
@@ -191,8 +194,7 @@ func _changed() -> void:
 # --- les nouvelles ---------------------------------------------------------------------------------------------------------------
 
 func _send_state() -> void:
-	var s := Protocole.write_state(share.my_state())
-	s[0] = 0                             # nos lieux sont les mêmes : dehors, sur la même île
+	var s := Protocole.write_state(share.my_state())      # dehors, sur la même île, ou dans le même donjon
 	if _me > 1:
 		if s != _last or _quiet > STILL:
 			_last = s
@@ -235,13 +237,9 @@ func _push(id: int, b: PackedByteArray, at: int) -> void:
 	var ago: float = f.rythme.late(stamp, Time.get_ticks_msec() / 1000.0)
 	if s.is_empty() or ago < 0.0:
 		return
-	s.lieu = ""
 	var a: Ami = f.noeud
 	a.push(s, ago)
-	if not a.visible:
-		a.visible = true
-		a.inter.enabled = true
-		share.main.inter.add(a.inter, true)
+	share._place_friends()
 
 
 func _hears(from: int, kind: int, data: Variant) -> void:

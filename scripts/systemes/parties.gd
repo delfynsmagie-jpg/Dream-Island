@@ -4,7 +4,7 @@ extends Accueil
 
 
 func me() -> int:
-	return main.share.me if main.share.role != "" else 1
+	return maxi(1, main.share.my_number()) if main.share.role != "" or main.share.trip.on else 1
 
 
 func players(n: int) -> Array:

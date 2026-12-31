@@ -821,11 +821,11 @@ func _push(f: Dictionary, s: Dictionary, stamp: int, now: float, relayed: bool) 
 func _place_friends() -> void:
 	## Seuls les amis qui sont au même endroit que nous sont affichés.
 	var h := here()
-	for f: Dictionary in friends.values():
+	for f: Dictionary in pals().values():
 		var a: Ami = f.get("noeud")
 		if a == null:
 			continue
-		var show: bool = a.lieu == h and h != Minuit.LIEU and h not in Defis.SEULS and not a.state.is_empty() and main.mode != Main.Mode.TITRE      # chacun sa cage, chacun son temple
+		var show: bool = a.lieu == h and h != Minuit.LIEU and main.defis.same_visit(a.id) and not a.state.is_empty() and main.mode != Main.Mode.TITRE      # chacun sa cage ; au donjon, on ne voit que son équipe
 		var where := main.room.get_instance_id() if main.inside else 0
 		if show != a.visible or show and int(a.get_meta("salle", -1)) != where:
 			a.visible = show

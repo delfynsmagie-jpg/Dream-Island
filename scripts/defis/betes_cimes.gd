@@ -127,10 +127,25 @@ func other(f: Dictionary, way: Vector2, d: float, v: float) -> void:
 
 func _pour(n: int) -> void:
 	## Des braises, ou des glaçons, tombent du plafond : chaque ombre au sol prévient où.
-	Son.play("ombre_grogne", -2.0, 1.15 if ice else 0.8)
+	var l := []
+	var up: Array = donjon.standing()
 	for k in n:
-		var p := me() if k == 0 else hold_in(me() + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(1.2, 4.6), 0.8)
-		var wait := 0.95 + k * 0.20
+		var c: Vector2 = me() if up.is_empty() else up[k % up.size()]      # à plusieurs, il vise tout le monde
+		var p := c if k < maxi(1, up.size()) else hold_in(c + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(1.2, 4.6), 0.8)
+		l.append([snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(0.95 + k * 0.20, 0.01)])
+	if not donjon.alone():
+		donjon.recess.tell({"e": "pluie", "l": l})
+	rain_from(l)
+
+
+func rain_from(l: Array) -> void:
+	## La même averse, chez tous ceux qui sont dans la salle : [[x, z, dans combien de temps], …].
+	Son.play("ombre_grogne", -2.0, 1.15 if ice else 0.8)
+	for q: Variant in l:
+		if not q is Array or q.size() != 3:
+			continue
+		var p := Vector2(Protocole.real(q[0], -60, 60), Protocole.real(q[1], -80, 20))
+		var wait := Protocole.real(q[2], 0.3, 6.0)
 		_ring(p, 1.25, wait, Color("#ff7f8f"))
 		var node := MeshInstance3D.new()
 		if ice:

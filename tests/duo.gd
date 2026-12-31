@@ -6087,6 +6087,18 @@ func _in_front() -> Array:
 	return out
 
 
+func _cost(seconds := 3.0) -> float:
+	## Le travail du processeur par image, en millièmes de seconde, dessin non compris.
+	var t := 0.0
+	var n := 0
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+		t += Performance.get_monitor(Performance.TIME_PROCESS)
+		n += 1
+	return t / maxf(n, 1.0) * 1000.0
+
+
 func _solo_race(sort: String, what: String) -> void:
 	## Une course contre les habitants, seul, alors que l'autre est là.
 	var k := main.skates
@@ -6112,6 +6124,8 @@ func hote_piste() -> void:
 	k.go("voiture")
 	await _solo_race("voiture", "seul")
 	var r := k.race
+	await pause(1.0)
+	var light := await _cost()
 	await _open_visit()
 	await must("Zoe arrive pendant la course", await real_wait(func(): return main.share.company(), 150.0))
 	var s0: float = r.me.s if is_instance_valid(r) else 0.0
@@ -6119,6 +6133,8 @@ func hote_piste() -> void:
 	await check("la course continue (%.0f -> %.0f m)" % [s0, r.me.s if is_instance_valid(r) else -1.0], is_instance_valid(r) and k.step in ["course", "arrivee", "podium"] and (float(r.me.s) > s0 + 12.0 or float(r.me.end) >= 0.0))
 	await check("rien devant la course (%s)" % ", ".join(_in_front()), _in_front().is_empty())
 	await check("l'ile ne se dessine pas pendant la course", not main.world.visible)
+	var heavy := await _cost()
+	await check("la course reste aussi legere (%.1f ms par image seul, %.1f ms avec elle)" % [light, heavy], heavy < light + 4.0)
 	await _end_of_race("seul")
 	await check("Zoe est toujours la", main.share.company())
 	flag("a_libre")
@@ -6189,8 +6205,8 @@ func ami_piste() -> void:
 	flag("b_seule")
 	await until("a_roule", 90.0)
 	await pause(1.0)
-	main.share.close()
-	await check("je rentre chez moi", await real_wait(func(): return main.share.role == "" and not Jeu.guest(), 60.0))
+	main.share.go_back()
+	await check("je rentre chez moi", await real_wait(func(): return main.share.role == "" and not Jeu.guest() and playing(), 120.0))
 
 
 # --- tout est en direct : les mêmes poissons, les mêmes insectes, la ligne de l'autre, les géants ----------------------------------------
@@ -6364,3 +6380,180 @@ func ami_vivants() -> void:
 	await shot("vivants_geant")
 	flag("b_geant")
 	await until("a_fin", 60.0)
+
+
+# --- tous les donjons, à deux ------------------------------------------------------------------------------------------------------------
+
+func _deep_robot(g: DonjonMarin) -> Callable:
+	## Le robot du manoir, qui va aussi ouvrir le coffre à la fin.
+	var walk_ := _manoir_robot(g)
+	return func() -> Vector2:
+		if g.phase == "coffre":
+			return (Vector2(g.home.tresor.position.x, g.home.tresor.position.z) - g.rel()).normalized()
+		return walk_.call()
+
+
+func _whole_dungeon(h: String, mine_: String, hers: String) -> void:
+	## La visite entière à deux, jusqu'au coffre de chacun. Si l'équipe tombe trop, on recommence ensemble.
+	var d := main.defis
+	var saw := false
+	var shots := 0
+	for turn in 4:
+		await must("%s : la visite commence (essai %d)" % [h, turn + 1], await real_wait(func(): return d.game is DonjonMarin and d.game.running, 90.0))
+		var g := d.game as DonjonMarin
+		if turn == 0:
+			await check("%s : on est deux, avec %d chances pour l'equipe" % [h, g.left_()], g.crew.size() == 2 and not g.alone() and g.left_() == 6)
+			var a := friend_here()
+			await check("%s : je vois l'autre a cote de moi" % h, a != null and await real_wait(func(): return a.visible, 6.0))
+		g.robot = _deep_robot(g)
+		while is_instance_valid(g) and g.running and g.phase != "coffre" and not g.failed:
+			if g.phase == "combat" and g.war.foes.size() > 2 and not saw:
+				saw = true
+				await pause(1.0)
+				await shot("donjon_%s_%s" % [h, mine_])
+			shots = maxi(shots, g.war.kills)
+			await get_tree().process_frame
+		if is_instance_valid(g) and g.won:
+			await check("%s : le roi est vaincu, des deux cotes (%d monstres en etoiles)" % [h, g.war.kills], g.room == 5)
+			await real_wait(func(): return not is_instance_valid(g) or g.opened, 40.0)
+			await check("%s : j'ouvre mon coffre" % h, is_instance_valid(g) and g.opened)
+			flag("%s_%s_fini" % [h, mine_])
+			await check("%s : la page des recompenses" % h, await real_wait(func(): return main.panel is ConcertPanel, 30.0))
+			main.panel.close()
+			await until("%s_%s_fini" % [h, hers], 200.0)
+			return
+		log_line("    %s : l'equipe est tombee, on recommence (salle %d)" % [h, g.room if is_instance_valid(g) else -1])
+		await must("%s : le donjon se referme pour nous deux" % h, await real_wait(func(): return main.panel is Question, 40.0))
+		main.panel.find_child("Non", true, false).pressed.emit()
+		await real_wait(func(): return playing() and d.step == "", 20.0)
+		flag("%s_%s_encore%d" % [h, mine_, turn])
+		await until("%s_%s_encore%d" % [h, hers, turn], 60.0)
+		if role == "hote":
+			d._open_room(h, 0)
+			await must("%s : on se rassemble" % h, await real_wait(func(): return d.room.get("eq", []).size() == 2, 60.0))
+			d._start_room()
+		elif d.step != "attente":
+			await must("%s : je rejoins" % h, await real_wait(func(): return not d.offer().is_empty(), 60.0))
+			d._join()
+	await check("%s : fini en quatre essais" % h, false)
+
+
+func friend_here() -> Ami:
+	for f: Dictionary in main.share.pals().values():
+		if f.get("noeud"):
+			return f.noeud
+	return null
+
+
+func _by_the_door(h: String) -> void:
+	## Devant la grande porte, avec de vrais doigts : « Avec Zoé ».
+	var home := main.room as LieuTemple
+	var door: Interactable = home.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "porte_temple")[0]
+	main._act(door)
+	await must("%s : la grande porte" % h, await real_wait(func(): return main.panel is DefiPanel, 8.0))
+	await pause(0.8)
+	await shot("donjon_porte_" + h)
+	await press_text("Avec Zoé")
+	await must("%s : on attend Zoe" % h, await real_wait(func(): return main.defis.step == "attente", 10.0))
+	await must("%s : elle s'inscrit" % h, await real_wait(func(): return main.defis.room.get("eq", []).size() == 2, 120.0))
+	await shot("donjon_attente_" + h)
+	await press_node(main.defis._wait_ui._go)
+
+
+func hote_donjons() -> void:
+	## Le temple englouti à deux : Zoé est en simple visite, elle rejoint Mika d'un toucher, d'où elle est.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0, "bateau": 1})
+	await _start_state()
+	await _open_visit()
+	await must("Zoe arrive", await real_wait(func(): return main.share.company(), 150.0))
+	await until("b_la", 90.0)
+	main._gate = [Vector2(main.places.pier.x, main.places.pier.y + 4.0), Vector2(0, 1)]
+	await main._go_in("temple")
+	await must("au temple", await real_wait(func(): return main.inside and main.room is LieuTemple and playing(), 40.0))
+	await _by_the_door("temple")
+	var gold := int(Jeu.state.songes)
+	await _whole_dungeon("temple", "a", "b")
+	await check("temple : mon coffre est a moi (+%d)" % (int(Jeu.state.songes) - gold), int(Jeu.state.songes) - gold >= 5000)
+	await _name_the_pet()
+	await until("b_temple", 120.0)
+
+
+func _name_the_pet() -> void:
+	## La première fois, quelqu'un dormait dans le coffre : on lui choisit un nom.
+	await real_wait(func(): return main.panel != null or playing() and main.defis.step == "", 25.0)
+	await pause(1.5)
+	if main.panel != null:
+		await shot("donjon_cadeau")
+		main.panel.close()
+	await real_wait(playing, 15.0)
+
+
+func ami_donjons() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _start_state()
+	await _go_visit()
+	flag("b_la")
+	var d := main.defis
+	await must("l'invitation de Mika", await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 150.0))
+	await shot("donjon_invitation")
+	await press_node(d._invite.find_child("Rejoindre", true, false))
+	await must("un toucher, et me voila au temple, inscrite", await real_wait(func(): return main.room is LieuTemple and d.step == "attente", 60.0))
+	var gold := int(Jeu.state.songes)
+	await _whole_dungeon("temple", "b", "a")
+	await check("temple : mon coffre est a moi aussi (+%d)" % (int(Jeu.state.songes) - gold), int(Jeu.state.songes) - gold >= 5000)
+	await _name_the_pet()
+	await main.abyss.surface() if main.room is LieuAbysses else main._go_out("")
+	await check("je ressors du temple", await real_wait(func(): return playing() and not main.room is LieuTemple, 40.0))
+	flag("b_temple")
+	await pause(1.0)
+
+
+func _far_isle(id: String, h: String, mine_: String, hers: String) -> void:
+	var trip := main.share.trip
+	await main.travel.go(id)
+	await must("%s : j'y suis" % id, await real_wait(func(): return Jeu.dream() and main.data.id() == id and playing(), 120.0))
+	flag("%s_%s" % [id, mine_])
+	await until("%s_%s" % [id, hers], 150.0)
+	await must("%s : on se voit" % id, await real_wait(func(): return trip.here().size() == 1 and trip.here()[0].noeud.visible, 60.0))
+	var d := main.defis
+	if role == "hote":
+		await main._go_in(h)
+		await must("%s : j'entre" % h, await real_wait(func(): return main.room is LieuTemple and playing(), 40.0))
+		await check("%s : elle n'est pas dedans" % h, not trip.here()[0].noeud.visible)
+		await _by_the_door(h)
+	else:
+		await must("%s : l'invitation de Mika" % h, await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 150.0))
+		await press_node(d._invite.find_child("Rejoindre", true, false))
+		await must("%s : me voila dedans, inscrite" % h, await real_wait(func(): return main.room is LieuTemple and d.step == "attente", 60.0))
+	var gold := int(Jeu.state.songes)
+	await _whole_dungeon(h, mine_, hers)
+	await check("%s : mon coffre est a moi (+%d)" % [h, int(Jeu.state.songes) - gold], int(Jeu.state.songes) - gold >= 1500)
+	await _name_the_pet()
+	await main._go_out("")
+	await check("%s : on ressort, sur la meme ile" % h, await real_wait(func(): return not main.inside and main.data.id() == id and playing(), 40.0))
+	flag("%s_%s_dehors" % [h, mine_])
+	await until("%s_%s_dehors" % [h, hers], 90.0)
+	await check("%s : et l'on se revoit dehors" % h, await real_wait(func(): return trip.here().size() == 1 and trip.here()[0].noeud.visible, 30.0))
+
+
+func hote_cimes2() -> void:
+	## La Forge du volcan, puis le Palais de glace, à deux, dans une partie privée.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(30)
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("b_la", 90.0)
+	await _far_isle("volcan", "forge", "a", "b")
+	await _far_isle("froid", "glacier", "a", "b")
+
+
+func ami_cimes2() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _join_mika()
+	await until("volcan_a", 200.0)
+	await _far_isle("volcan", "forge", "b", "a")
+	await _far_isle("froid", "glacier", "b", "a")
