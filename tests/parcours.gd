@@ -10613,7 +10613,7 @@ func e_skatepark() -> void:
 	var g := main.skate
 	var way := 1.0
 	var last := 0
-	while g.running and Time.get_ticks_msec() - t0 < 190000:
+	while g.running and Time.get_ticks_msec() - t0 < 420000:      # à cinq images par seconde, une minute de jeu en dure plus de trois
 		# un joueur moyen : il va d'une rampe à l'autre, et tente une figure dès qu'il est en l'air
 		if absf(g.p.x) > 3.2:
 			way = -signf(g.p.x) if g.ground and g.v.x * g.p.x < 0.0 else signf(g.p.x)

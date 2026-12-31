@@ -4008,8 +4008,10 @@ func hote_prive() -> void:
 	main.share.set_process(false)
 	main.share.search.stop()             # un téléphone éteint libère ses portes
 	main.share.gate.scout.stop()
+	main.process_mode = Node.PROCESS_MODE_DISABLED      # éteint pour de bon : même les habitants se taisent (leurs mots partaient encore)
 	flag("eteint")
 	await until("a_la_suite", 120.0)
+	main.process_mode = Node.PROCESS_MODE_INHERIT
 	# je le rallume : j'y retourne depuis le titre
 	main.share.tress.close()
 	main.share.role = ""
