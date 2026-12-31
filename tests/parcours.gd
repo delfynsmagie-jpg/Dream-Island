@@ -28,6 +28,7 @@ const GROUPS := {
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
 	"maison2": ["direct", "cabane", "arcade", "boutons"],
 	"stade": ["direct", "stade", "colosse"],
+	"concours": ["direct", "concours"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
@@ -10201,3 +10202,77 @@ func e_colosse() -> void:
 	await check("premiere victoire : le petit Colosse", int(m.colosses) == 1 and Jeu.in_stock("statue_colosse") == 1)
 	await press_text("Terminer")
 	await wait(playing, 8.0)
+
+
+func e_concours() -> void:
+	## Le concours des compagnons : on s'inscrit chez Brume, trois épreuves, un podium, une cocarde.
+	Jeu.state["compagnons"] = Jeu.state.get("compagnons", {})
+	if Compagnons.all().is_empty():
+		main.pets.adopt("chaton", "Moka") if main.pets.has_method("adopt") else null
+	await check("le concours est ouvert", Champions.open_())
+	await check("on a un compagnon", not Compagnons.current().is_empty())
+	await check("la proposition se fait chez Brume", main.contest.menu(Habitants.keeper(Compagnons.SHOP)).size() == 1)
+	seed(7)
+	main.contest.start(Champions.EPREUVES)
+	var g := main.contest
+	if not await check("la course demarre", await wait(func(): return g.playing == "course" and g.running, 20.0)):
+		return
+	await shot("concours_depart")
+	var shots := 0
+	while g.playing == "course" and g.running and g.t < 60.0:
+		var me: Dictionary = g.gang[0]
+		var h := Champions.hurdle_at(int(me.next) % Champions.HAIES) + floorf(float(int(me.next)) / Champions.HAIES)
+		var gap := (h - float(me.s)) * g._length(1)
+		if gap < 1.08 and gap > 0.5:
+			g._hit("saut")
+		if shots < 3 and g.t > 3.0 + shots * 4.0:
+			shots += 1
+			await shot("concours_course_%d" % shots)
+		else:
+			await get_tree().process_frame
+	await check("huit haies passees sur douze (%d)" % g._clean, g._clean >= 8)
+	await check("le classement s'affiche", await wait(func(): return main.panel is ClassementPanel, 10.0))
+	await pause(0.9)
+	await shot("concours_classement")
+	main.panel.close()
+	await check("la grace demarre", await wait(func(): return g.playing == "grace" and g.running, 14.0))
+	shots = 0
+	while g.playing == "grace" and g.running and g.t < 90.0:
+		if g._show < 0.0 and g._rest <= 0.0 and g._at < g._seq.size() and g._act_t < 0.35:
+			g._hit(g._seq[g._at])
+			if shots == 1:
+				shots = 2
+				await pause(0.2)
+				await shot("concours_grace_geste")
+		elif g._show >= 0.0 and shots == 0 and g._show > 1.3:
+			shots = 1
+			await shot("concours_grace_regarde")
+		await get_tree().process_frame
+	await check("sans faute a la grace (%d sur %d)" % [g._good, g._tries], g._good == g._tries and g._good == 18)
+	await wait(func(): return main.panel is ClassementPanel, 10.0)
+	main.panel.close()
+	await check("le lancer demarre", await wait(func(): return g.playing == "rapporte" and g.running, 14.0))
+	shots = 0
+	while g.playing == "rapporte" and g.running and g.t < 90.0:
+		if g._fly.is_empty():
+			var want := (g._goal_x() + 5.4) / 14.2
+			if absf(g._power - want) < 0.03:
+				g._hit("lance")
+				if shots == 0:
+					shots = 1
+					await pause(0.5)
+					await shot("concours_lancer")
+		await get_tree().process_frame
+	await check("la balle rapportee trois fois (%s)" % str(g._dist), g._dist.size() == 3 and g.score >= 75)
+	var had := int(Jeu.state.songes)
+	await check("la page de fin", await wait(func(): return main.panel is ConcertPanel, 26.0))
+	await pause(1.2)
+	await shot("concours_fin")
+	await check("on a gagne (%s)" % str(g.totals), int(g.totals[0]) == int(g.totals.max()))
+	await check("la cocarde d'or est rangee", Jeu.in_stock("cocarde_or") == 1 and int(Jeu.state.songes) > had)
+	await press_text("Terminer")
+	await wait(playing, 10.0)
+	await check("on est au bord du pre, et l'on peut sortir", main.inside and main.room is LieuPre)
+	await shot("concours_apres")
+	await main._go_out("")
+	await check("retour sur l'ile", await wait(func(): return not main.inside and playing(), 12.0))

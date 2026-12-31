@@ -11,7 +11,7 @@ const HAIES := 8
 const TOURS := 1.5
 const VITE := 3.5
 const GESTES := ["assis", "saut", "tourne", "couche"]
-const DITS := {"assis": ["Assis", "assis"], "saut": ["Saute", "saut"], "tourne": ["Tourne", "tourner"], "couche": ["Couché", "lune"]}
+const DITS := {"assis": ["Assis", "bete_assise"], "saut": ["Saute", "bete_saute"], "tourne": ["Tourne", "bete_tourne"], "couche": ["Couché", "bete_couchee"]}
 ## qui se présente : habitant, espèce, robe, ventre, collier, nom de l'animal, adresse
 const RIVAUX := [
 	["kaki", "lapin", 17, 1, 5, "Boulette", 0.62], ["quasar", "chaton", 9, 1, 8, "Comète", 0.74], ["honore", "chiot", 4, 1, 1, "Gros-Loup", 0.55],
@@ -435,7 +435,7 @@ func _do_pose(b: Bete, id: String, left_: float) -> void:
 	b.rotation.y = TAU * smoothstep(0.0, 1.0, 1.0 - left_ / 0.75) if id == "tourne" else 0.0
 
 
-func _paint_seq(face: Control, _f: Font) -> void:
+func _paint_seq(face: Control) -> void:
 	## La suite à retenir : une image après l'autre, puis des ronds qui se remplissent.
 	var c := Vector2(face.size.x * 0.5, face.size.y * 0.24)
 	if _show >= 0.0:

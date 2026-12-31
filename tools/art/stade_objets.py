@@ -53,7 +53,25 @@ def statue_colosse():
     return c + [Cy(0.46, 0.50, 0.15, zone=0, c=H("#C9C2D6"), seg=30), B(0.34, 0.07, 0.02, 0, 0.045, 0.475, 0, GOLD, r=0.004)]
 
 
+def cocarde(metal):
+    """Une cocarde plissee, avec sa patte au milieu et ses deux rubans, sur un petit chevalet."""
+    P = T(0, 0.30, 0.02) @ Rx(-0.20); ms = []
+    for k in range(20):
+        a = k / 20 * 2 * PI; ms.append(B(0.050, 0.075, 0.020, 0, 0.098, 0.004 * (k % 2), 1 if k % 2 == 0 else 2, None, r=0.004).transform(P @ Rz(a)))
+    for k in range(16):
+        a = (k + 0.5) / 16 * 2 * PI; ms.append(B(0.040, 0.045, 0.018, 0, 0.072, 0.016, 2 if k % 2 == 0 else 1, None, r=0.004).transform(P @ Rz(a)))
+    ms += [Cy(0.082, 0.078, 0.030, zone=0, c=H(metal), seg=28).transform(P @ T(0, 0, 0.012) @ Rx(PI / 2)), Cy(0.066, 0.064, 0.010, zone=0, c=H("#FFF6E0"), seg=24).transform(P @ T(0, 0, 0.040) @ Rx(PI / 2))]
+    ms += [Sp(0.024, 0.019, 0.008, 0, -0.012, 0.050, 0, H(metal), 14, 9).transform(P)] + [Sp(0.0095, 0.012, 0.007, x, y, 0.050, 0, H(metal), 10, 7).transform(P) for x, y in ((-0.030, 0.012), (-0.011, 0.028), (0.011, 0.028), (0.030, 0.012))]
+    for s_ in (-1, 1):
+        ms += [B(0.052, 0.17, 0.010, 0, -0.17, -0.006, 1, None, r=0.003).transform(P @ T(s_ * 0.030, -0.03, 0) @ Rz(s_ * 0.24)), B(0.018, 0.165, 0.004, 0, -0.168, 0.001, 2, None, r=0.001).transform(P @ T(s_ * 0.030, -0.03, 0) @ Rz(s_ * 0.24))]
+    wood = H("#A87B55")
+    return ms + [B(0.24, 0.022, 0.15, 0, 0, 0, 0, wood, r=0.008), Tu([(-0.085, 0.02, 0.05), (0, 0.42, -0.055)], 0.008, 0, wood, 8, n=6), Tu([(0.085, 0.02, 0.05), (0, 0.42, -0.055)], 0.008, 0, wood, 8, n=6), Tu([(0, 0.02, -0.065), (0, 0.42, -0.055)], 0.008, 0, wood, 8, n=6), B(0.20, 0.018, 0.022, 0, 0.055, 0.048, 0, wood, r=0.005)]
+
+
 MEUBLES = {
+    "cocarde_or": (lambda: cocarde("#F2B630"), "Cocarde d'or", "f", "deco", "partout", [["#4F8FE0", "#FFF1D6", "#FFD166"], ["#D9453F", "#FFF1D6", "#FFD166"], ["#63B98D", "#FFF1D6", "#FFD166"], ["#8F7EE6", "#FFF1D6", "#FFD166"]], "Premier prix du concours. Ton compagnon passe devant très lentement, exprès.", dict(petit=True)),
+    "cocarde_argent": (lambda: cocarde("#B9C3D3"), "Cocarde d'argent", "f", "deco", "partout", [["#D9453F", "#FFF1D6", "#B9C3D3"], ["#4F8FE0", "#FFF1D6", "#B9C3D3"], ["#63B98D", "#FFF1D6", "#B9C3D3"], ["#8F7EE6", "#FFF1D6", "#B9C3D3"]], "Deuxième prix du concours. Le jury a longtemps hésité, puis il a pris un goûter.", dict(petit=True)),
+    "cocarde_bronze": (lambda: cocarde("#CF8A50"), "Cocarde de bronze", "f", "deco", "partout", [["#63B98D", "#FFF1D6", "#CF8A50"], ["#4F8FE0", "#FFF1D6", "#CF8A50"], ["#D9453F", "#FFF1D6", "#CF8A50"], ["#8F7EE6", "#FFF1D6", "#CF8A50"]], "Troisième prix du concours. La plus jolie des trois, selon celui qui la porte.", dict(petit=True)),
     "echarpe_stade": (echarpe_stade, "Écharpe de supporter", "f", "deco", "partout", V, "À tendre très haut les soirs de match. Et les autres soirs aussi.", dict()),
     "ballon_geant": (ballon_geant, "Ballon géant", "m", "jeux", "partout", V, "Il ne passe pas la porte. On l'a gonflé dedans.", dict(rond=True, rayon=0.42)),
     "banc_touche": (banc_touche, "Banc de touche", "m", "mobilier", "dehors", V, "La meilleure place pour donner des conseils que personne n'a demandés.", dict(assise=[[-0.36, 0.08, 0, 0.43], [0.30, 0.08, 0, 0.43]])),

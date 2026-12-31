@@ -22343,6 +22343,129 @@
    "exclu": true,
    "rond": true,
    "rayon": 0.46
+  },
+  "cocarde_or": {
+   "nom": "Cocarde d'or",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    0.24,
+    0.25
+   ],
+   "h": 0.47,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Premier prix du concours. Ton compagnon passe devant très lentement, exprès.",
+   "var": [
+    [
+     "#4F8FE0",
+     "#FFF1D6",
+     "#FFD166"
+    ],
+    [
+     "#D9453F",
+     "#FFF1D6",
+     "#FFD166"
+    ],
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#FFD166"
+    ],
+    [
+     "#8F7EE6",
+     "#FFF1D6",
+     "#FFD166"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "cocarde_argent": {
+   "nom": "Cocarde d'argent",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    0.24,
+    0.25
+   ],
+   "h": 0.47,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Deuxième prix du concours. Le jury a longtemps hésité, puis il a pris un goûter.",
+   "var": [
+    [
+     "#D9453F",
+     "#FFF1D6",
+     "#B9C3D3"
+    ],
+    [
+     "#4F8FE0",
+     "#FFF1D6",
+     "#B9C3D3"
+    ],
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#B9C3D3"
+    ],
+    [
+     "#8F7EE6",
+     "#FFF1D6",
+     "#B9C3D3"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "cocarde_bronze": {
+   "nom": "Cocarde de bronze",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "stade",
+   "taille": [
+    0.24,
+    0.25
+   ],
+   "h": 0.47,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Troisième prix du concours. La plus jolie des trois, selon celui qui la porte.",
+   "var": [
+    [
+     "#63B98D",
+     "#FFF1D6",
+     "#CF8A50"
+    ],
+    [
+     "#4F8FE0",
+     "#FFF1D6",
+     "#CF8A50"
+    ],
+    [
+     "#D9453F",
+     "#FFF1D6",
+     "#CF8A50"
+    ],
+    [
+     "#8F7EE6",
+     "#FFF1D6",
+     "#CF8A50"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
   }
  },
  "rythme": 2

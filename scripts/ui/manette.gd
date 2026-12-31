@@ -9,6 +9,7 @@ const R := 96.0
 
 var stick := Vector2.ZERO
 var tip := ""                        ## ce qui s'écrit à côté du manche tant que l'on n'y a pas touché
+var stick_off := false               ## pas de manche dans cette épreuve : que des boutons
 var keys := {}                       ## nom -> {tex, col, r, at, on, gauge, finger, pop, cap}
 var frozen := false:
 	set(v):
@@ -96,7 +97,7 @@ func _down(i: int, p: Vector2) -> void:
 			hit.emit(best)
 		return
 	var side := p.x / size.x
-	if _finger < 0 and (side > 0.45 if Settings.get_v("left_handed") else side < 0.55):
+	if not stick_off and _finger < 0 and (side > 0.45 if Settings.get_v("left_handed") else side < 0.55):
 		_finger = i
 		_from = p
 		_now = p
@@ -127,7 +128,9 @@ func _up(i: int) -> void:
 
 func _draw() -> void:
 	var m := Style.safe_margins(self)
-	if _finger < 0:
+	if stick_off:
+		pass
+	elif _finger < 0:
 		var c := Vector2(m.x + 150.0 if not Settings.get_v("left_handed") else size.x - m.z - 150.0, size.y - m.w - 140.0)
 		draw_circle(c, R * 0.95, Color(1, 1, 1, 0.13), true, -1, true)
 		draw_arc(c, R * 0.95, 0, TAU, 64, Color(1, 1, 1, 0.38), 4.0, true)
