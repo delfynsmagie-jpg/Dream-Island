@@ -544,6 +544,8 @@ static func _here(where: String, step: String, main: Main) -> Vector2:
 		return _in_town(step, main)
 	if where.begins_with("pres:"):
 		var i := main.inter.nearest(main.player.global_position, where.trim_prefix("pres:"))
+		if i == null and where == "pres:insecte":
+			i = main.inter.nearest(main.player.global_position, "arbre")      # aucun en vue : ils viennent sur les fleurs et sur les troncs
 		return Vector2(i.pos.x, i.pos.z) if i != null else Vector2.INF
 	match where:
 		"":
