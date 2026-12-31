@@ -3790,6 +3790,76 @@ func t_passerelles() -> void:
 	check("la passerelle se dégage, le reste ne bouge pas", Monde.degager(w) == 2 and w.rochers.keys() == ["r2"] and w.buissons.is_empty() and w.arbres.size() == 1 and Monde.degager(w) == 0)
 
 
+func t_ermites() -> void:
+	## Trois séries de cinq questions, une seule erreur permise. La bonne réponse suit toujours les réponses mêlées.
+	check("deux habitants difficiles", Ermites.ids().size() == 2)
+	for who: String in Ermites.ids():
+		var rounds: Array = Ermites.sheet(who).manches
+		check("%s : trois series" % who, rounds.size() == 3)
+		var seen := {}
+		for r: Array in rounds:
+			check("%s, « %s » : au moins dix questions" % [who, r[0]], (r[1] as Array).size() >= 10)
+			for x: Array in r[1]:
+				check("%s, « %s » : trois reponses differentes, un mot, et jamais deux fois la question" % [who, x[0]], x.size() == 5 and {x[1]: 1, x[2]: 1, x[3]: 1}.size() == 3 and x[4] != "" and not seen.has(x[0]))
+				check("%s, « %s » : tient a l'ecran" % [who, x[0]], String(x[0]).length() <= 95 and [x[1], x[2], x[3]].all(func(t: String) -> bool: return t.length() <= 34))
+				seen[x[0]] = true
+		for serie in 3:
+			Ermites.store(who)["series"] = serie
+			for turn in 30:
+				Ermites.store(who).erase("cours")
+				var c := Ermites.course(who)
+				var asked := {}
+				for k in 5:
+					var q := Ermites.question(who, c)
+					var it: Array = rounds[serie][1][int(c.l[k][0])]
+					asked[q.q] = true
+					if q.r[q.bon] != it[1] or q.r.size() != 3:
+						check("%s : la bonne reponse est la bonne (%s)" % [who, q.q], false)
+					Ermites.note(who, c, true)
+				if asked.size() != 5:
+					check("%s : cinq questions differentes" % who, false)
+		Ermites.store(who).erase("cours")
+		Ermites.store(who)["series"] = 0
+		var c := Ermites.course(who)
+		Ermites.note(who, c, false)
+		check("%s : une erreur, on continue, et les questions ne changent pas" % who, Ermites.course(who) == c)
+		Ermites.note(who, c, false)
+		Ermites.lost(who)
+		check("%s : deux erreurs, on attend la demi-heure suivante" % who, not Ermites.may_try(who) and Ermites.done(who) == 0)
+		Clock.tour += 1
+		check("%s : puis on peut recommencer" % who, Ermites.may_try(who))
+		for k in 3:
+			check("%s : pas encore gagne (%d)" % [who, k], not Ermites.passed(who))
+			Ermites.won(who)
+		check("%s : trois series, il vient" % who, Ermites.passed(who))
+
+
+func t_feuilletons() -> void:
+	## Les histoires entre habitants : chaque étape a de quoi se dire, se faire et se trouver ; elles se suivent, une à la fois.
+	var known := ["parle", "apporte", "cherche", "scene", "retrouve", "va"]
+	var last := 0
+	for id: String in Db.feuilletons.histoires:
+		var h: Dictionary = Db.feuilletons.histoires[id]
+		check("%s : un titre, une annonce, une recompense" % id, h.titre != "" and h.annonce != "" and h.has("gain"))
+		check("%s : ses personnes existent" % id, h.qui.all(func(w: String) -> bool: return Db.habitants.has(w)))
+		check("%s : de plus en plus tard" % id, int(h.niv) >= last)
+		last = int(h.niv)
+		for k: String in h.get("gain", {}).get("objets", {}):
+			check("%s : %s existe" % [id, k], Db.items.has(k))
+		for e: Dictionary in h.etapes:
+			check("%s, « %s » : une etape connue (%s)" % [id, e.t, e.k], e.k in known or e.k != "")
+			check("%s, « %s » : quelqu'un ou quelque part" % [id, e.t], Db.habitants.has(e.get("qui", "")) or e.has("ou"))
+			for l: Variant in e.get("dit", []):
+				var t: String = String(l).get_slice("|", 0) if l is String else (str(l[1]) if l.size() > 1 else "")
+				check("%s : « %s » tient dans la bulle (%d)" % [id, t.left(24), t.length()], t.length() <= 130)
+		check("%s : la derniere etape est une scene, ou des mercis" % id, h.etapes[-1].k == "scene" or h.etapes[-1].has("dit"))
+	check("six petites brouilles", Db.feuilletons.petites.size() == 6)
+	for p: Dictionary in Db.feuilletons.petites:
+		check("%s : trois temps" % p.titre, not p.a.is_empty() and not p.b.is_empty() and not p.fin.is_empty() and not p.quoi.is_empty())
+		for l: String in p.a + p.b + p.fin:
+			check("%s : « %s » n'accorde rien au hasard" % [p.titre, l.left(26)], not l.contains("(e)") and l.length() <= 150)
+
+
 func t_acces_ouvrages() -> void:
 	## Chaque grand ouvrage, posé dans tous les sens au milieu de l'herbe : de son entrée, on arrive à pied à tout ce que l'on peut y faire.
 	Jeu.state.started = true

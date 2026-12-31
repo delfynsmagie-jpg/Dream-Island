@@ -1017,8 +1017,19 @@ func p_adopter() -> void:
 	await wait(playing, 8.0)
 
 
+func _aside() -> void:
+	## Trois pas plus loin : devant une porte, c'est elle que le bouton propose.
+	var p := main.player.pos2()
+	for d: Vector2 in [Vector2(0, 4.5), Vector2(4.5, 1), Vector2(-4.5, 1), Vector2(0, -4.5)]:
+		var q := Vector2(main.walk.nearest_free(p + d))
+		if q.distance_to(p) > 2.5 and main.walk.connected(p, q):
+			await _walk(q, 0.6)
+			return
+
+
 func p_caliner() -> void:
 	await _outside()
+	await _aside()
 	main.pets.bring()
 	await pause(0.8)
 	await check("mon compagnon est la", await _want("compagnon"))
@@ -1029,6 +1040,7 @@ func p_caliner() -> void:
 
 func p_balle() -> void:
 	await _outside()
+	await _aside()
 	main.pets.bring()
 	await pause(0.8)
 	await _want("compagnon")
