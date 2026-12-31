@@ -73,6 +73,7 @@ var contest: Champions               ## le concours des compagnons
 var dive: SousMarin                  ## la visite des abysses en sous-marin
 var rally: Rallye                    ## les courses du circuit contre ses amis
 var expo: Expo                       ## le concours de la plus belle île, chaque semaine
+var avent: Avent                     ## le calendrier de l'Avent, en décembre
 var pool: Piscine                    ## la piscine et son toboggan
 var skate: Skatepark                 ## le skatepark à bâtir sur son île
 var duos: Duos                       ## les gestes à deux
@@ -350,6 +351,7 @@ func _build_systems() -> void:
 	dive = SousMarin.new()
 	rally = Rallye.new()
 	expo = Expo.new()
+	avent = Avent.new()
 	balloon = Ballon.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
@@ -364,7 +366,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, expo, treehouse, gears, eatery]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, expo, avent, treehouse, gears, eatery]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2158,6 +2160,8 @@ func _on_emote(n: String) -> void:
 			fx.burst("note", player.global_position + Vector3(0, 1.35, 0), 4)
 	else:
 		player.avatar.play_action(n)
+	if Themes.now() == "carnaval":
+		fx.burst("confettis", player.global_position + Vector3(0, 1.7, 0), 26)      # c'est Carnaval : tout le monde en a plein les poches
 	if n == "dance":
 		Jeu.stat("danses")
 		if data.town() and Citadins.party() and not inside and player.pos2().distance_to(Plaisirs.FLOOR_) < 11.0:

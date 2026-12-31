@@ -50,6 +50,14 @@ func sheet(id: String) -> Dictionary:
 		b.append(["Rejoindre", Style.MENTHE, "amis", func() -> void:
 			close()
 			main_.recess.join_soon(), true])
+	if id == "avent" and Avent.open_() and main_.avent.here():
+		b.append(["Ouvrir les portes", Style.MENTHE, "calendrier", func() -> void:
+			close()
+			main_.avent.open_panel.call_deferred(), true])
+	if x.get("apercu", "") != "" and (Jeu.own() or Jeu.in_town()) and not Jeu.dream() or x.get("apercu", "") != "" and Jeu.in_town():
+		b.append(["Voir en avance, 2 minutes", Style.LAVANDE, "oeil", func() -> void:
+			close()
+			main_.deco.preview(x.apercu), not main_.inside and main_.share.role == ""])
 	if x.lieu != Vector2.INF and (Jeu.own() or Jeu.in_town()) and not main_.inside:
 		b.append(["Voir sur la carte", Style.CIEL, "carte", func() -> void:
 			close()

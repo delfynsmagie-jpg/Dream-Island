@@ -10,18 +10,29 @@ const TEINTES := {
 	"noel": ["#ff5a4e", "#ffc94a", "#5ed07a", "#5aa8ff", "#ff8ad0", "#fff0c8"],
 	"halloween": ["#ff9a3c", "#b06cff", "#ffb84a", "#8cf06a"],
 	"paques": ["#f7a8c0", "#8ccbf0", "#fbe08a", "#a8dda0", "#c9b2f2", "#ffc79a"],
+	"valentin": ["#ff6f91", "#ffb3c7", "#fff0f3", "#ff4f6d", "#ffc4a8"],
+	"carnaval": ["#f4c430", "#8f5bd6", "#3fbf8a", "#f2622e", "#3fa3e8", "#f06aa8"],
+	"juillet": ["#5b8cff", "#fff6e8", "#ff5a5f"],
 }
 ## papier et ruban des cadeaux, coquille et motifs des œufs : couleur principale, puis le numéro du duo
 const PAPIERS := {
 	"noel": [["#e0453f", 1], ["#3fa66a", 1], ["#5e8fe0", 0], ["#f6c64b", 3], ["#f29ab4", 0], ["#fffdf6", 3], ["#8e6bd6", 1]],
 	"halloween": [["#7a55b8", 1], ["#e8763a", 0]],
 	"paques": [["#f7a8c0", 0], ["#8ccbf0", 1], ["#fbe08a", 2], ["#a8dda0", 3], ["#c9b2f2", 4], ["#ffc79a", 5], ["#ff8fa6", 1], ["#6fc3b8", 0]],
+	"valentin": [["#e8506b", 0], ["#f58fae", 1], ["#fff1f4", 2], ["#ff8a7a", 0], ["#ffd3df", 3]],
+	"carnaval": [["#f4c430", 0], ["#8f5bd6", 1], ["#3fbf8a", 2], ["#f2622e", 3], ["#3fa3e8", 4], ["#f06aa8", 5]],
+	"juillet": [["#3d6fd0", 0], ["#fffdf6", 1], ["#e5484d", 2]],
 }
 const DUOS := {
 	"noel": [["#fffdf6", "#f6c64b"], ["#f6c64b", "#fffdf6"], ["#3fa66a", "#fffdf6"], ["#e0453f", "#fffdf6"]],
 	"halloween": [["#fff1d6", "#7a55b8"], ["#f6c64b", "#3a3048"]],
 	"paques": [["#fffdf6", "#fbe08a"], ["#fffdf6", "#f7a8c0"], ["#f7a8c0", "#fffdf6"], ["#fffdf6", "#c9b2f2"], ["#fbe08a", "#fffdf6"], ["#fffdf6", "#8ccbf0"]],
+	"valentin": [["#fff1f4", "#ffd166"], ["#fff1f4", "#e8506b"], ["#e8506b", "#fff1f4"], ["#f58fae", "#e8506b"]],
+	"carnaval": [["#8f5bd6", "#3fbf8a"], ["#f4c430", "#f06aa8"], ["#f2622e", "#fff6e0"], ["#3fa3e8", "#f4c430"], ["#f06aa8", "#fff6e0"], ["#3fbf8a", "#f4c430"]],
+	"juillet": [["#fffdf6", "#e5484d"], ["#3d6fd0", "#e5484d"], ["#fffdf6", "#3d6fd0"]],
 }
+const CABLES := {"noel": "#2f6b4c", "halloween": "#3a3048", "paques": "#f4ead6", "valentin": "#ffe3ea", "carnaval": "#fff1c8", "juillet": "#f4ead6"}
+const FANIONS := ["paques", "carnaval", "juillet"]      ## des fanions sur les toits, au lieu d'ampoules
 const POSTES := ["reverbere", "lampadaire"]
 
 var theme := ""                      ## fête affichée en ce moment, « » le reste de l'année
@@ -44,6 +55,7 @@ var _look := 4.0
 var _t := 0.0
 var _mats := {}
 var _center := Vector2.INF
+var _tried := ""                     ## fête montrée pour voir, avant l'heure
 
 static var _toits := {}
 static var _infos := {}
@@ -68,6 +80,15 @@ func load_world() -> void:
 
 func world_ready() -> void:
 	_greet()
+
+
+func preview(id: String) -> void:
+	## L'île s'habille tout de suite, pour deux minutes : juste pour voir. Ni lettre, ni cadeau, ni bonus.
+	if not Themes.TOUS.has(id) or Themes.really() != "" or main.world.data.id() not in ["", "ville"]:
+		return
+	Themes.try_on(id)
+	_look = 0.05
+	main.hud.toast("%s, en avance, pour deux minutes" % Themes.TOUS[id].nom, Style.icon(Themes.TOUS[id].icone))
 
 
 func touch() -> void:
@@ -121,14 +142,15 @@ func _change() -> void:
 	main.meteo.refresh()
 	main.folk.dress()
 	if theme != "":
+		_tried = theme if Themes.trying() else ""
 		_greet()
 	elif was != "":
-		main.news.push("Les décorations sont rangées", Style.icon("cadeau"), [[null, "%s est passé. L'île a retrouvé son allure de tous les jours, à l'année prochaine !" % Themes.TOUS[was].nom]], Style.LAVANDE, 5.0)
+		main.news.push("Les décorations sont rangées", Style.icon("cadeau"), [[null, "La fête est finie. L'île a retrouvé son allure de tous les jours, à l'année prochaine !" if _tried != was else "C'était un aperçu. Pour de vrai, c'est %s." % Themes.TOUS[was].dates]], Style.LAVANDE, 5.0)
 
 
 func _greet() -> void:
 	## Une lettre et un petit cadeau, une seule fois par fête et par an.
-	if theme == "" or not Jeu.own() or Jeu.creative() or not Jeu.flag("rencontre_aubin") or Jeu.in_town():
+	if theme == "" or theme != Themes.really() or not Jeu.own() or Jeu.creative() or not Jeu.flag("rencontre_aubin") or Jeu.in_town():
 		return
 	var y := int(Clock.date(Clock.civil()).year)
 	var key := "fete_" + theme
@@ -137,7 +159,10 @@ func _greet() -> void:
 	Jeu.state.records[key] = y
 	var f: Dictionary = Themes.TOUS[theme]
 	Courrier.deliver("ile", f.titre, Courrier.fill(f.mot), f.cadeau, 1)
-	main.news.push(f.titre, Style.icon(f.icone), [[null, "L'île s'est décorée toute seule, %s." % f.dates], [Style.icon("cadeau"), "Un cadeau t'attend dans ta boîte aux lettres."]], Color(f.couleur), 6.0)
+	var lines := [[null, "L'île s'est décorée toute seule, %s." % f.dates], [Style.icon("cadeau"), "Un cadeau t'attend dans ta boîte aux lettres."]]
+	for x: Array in f.get("plus", []):
+		lines.append([Style.icon(x[0]), x[1]])
+	main.news.push(f.titre, Style.icon(f.icone), lines, Color(f.couleur), 6.0)
 	main.save()
 
 
@@ -198,18 +223,23 @@ static func model(n: String) -> Mesh:
 	return Modeles.mesh("fetes", n)
 
 
+static func paint(t: String) -> ShaderMaterial:
+	## La matière des décors de cette fête, avec ses duos de couleurs.
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/fete.gdshader")
+	var l := PackedColorArray()
+	for d: Array in DUOS[t]:
+		l.append(Color(d[0]))
+		l.append(Color(d[1]))
+	while l.size() < 12:
+		l.append(Color.WHITE)
+	m.set_shader_parameter("duo", l)
+	return m
+
+
 func _material() -> ShaderMaterial:
 	if not _mats.has(theme):
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://shaders/fete.gdshader")
-		var l := PackedColorArray()
-		for d: Array in DUOS[theme]:
-			l.append(Color(d[0]))
-			l.append(Color(d[1]))
-		while l.size() < 12:
-			l.append(Color.WHITE)
-		m.set_shader_parameter("duo", l)
-		_mats[theme] = m
+		_mats[theme] = paint(theme)
 	return _mats[theme]
 
 
@@ -314,7 +344,7 @@ func _string() -> void:
 	mi.mesh = st.commit()
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/cable.gdshader")
-	m.set_shader_parameter("teinte", Color({"noel": "#2f6b4c", "halloween": "#3a3048", "paques": "#f4ead6"}[theme]))
+	m.set_shader_parameter("teinte", Color(CABLES[theme]))
 	_glass.append(m)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -347,7 +377,9 @@ func _hang(line: PackedVector3Array, sag: float, k0: int) -> void:
 		swag.append(pts[i] - Vector3(0, sag * sin(PI * fposmod(i, 4.0) / 4.0), 0))
 	_cables.append([swag, _bearer])
 	for i in n - 1:
-		if theme == "paques":
+		if theme == "valentin" and i % 3 == 1:
+			_add("petit_coeur", Transform3D(Basis(Vector3.UP, atan2((swag[i + 1] - swag[i]).z, -(swag[i + 1] - swag[i]).x)), swag[i] - Vector3(0, 0.02, 0)), i / 3 + k0)
+		elif theme in FANIONS:
 			var d := swag[i + 1] - swag[i]
 			d.y = 0.0
 			d = d.normalized()
@@ -399,6 +431,12 @@ func _doors() -> void:
 					_put("citrouille_" + ["a", "b", "c"][_rng.randi() % 3], p, face, 0.20, _rng.randf_range(0.85, 1.25))
 				"paques":
 					_put("panier_oeufs" if side < 0.0 else "moulinet", p, face, 0.20 if side < 0.0 else 0.06, 0.8 if side < 0.0 else 1.25)
+				"valentin":
+					_put("bouquet_roses", p, r.yaw, 0.17, 1.05)
+				"carnaval":
+					_put("ballons", p, face, 0.14, 0.95)
+				"juillet":
+					_put("drapeaux", p, r.yaw, 0.16, 1.05)
 			# contre le mur, un peu plus loin
 			var q := Batiments.local2(Vector2(r.at.x, r.at.z), r.yaw, s.x + side * 1.62, Batiments.half_of(r.b).y + 0.42)
 			match theme:
@@ -408,6 +446,12 @@ func _doors() -> void:
 					_put("bougies" if side > 0.0 else "citrouille_b", q, face, 0.16, 0.85)
 				"paques":
 					_put("oeuf_" + ["a", "b", "c", "d"][_rng.randi() % 4], q, face, 0.13, _rng.randf_range(1.1, 1.5))
+				"valentin":
+					_put("ballon_coeur" if side > 0.0 else "enveloppe", q, r.yaw, 0.16, 1.0)
+				"carnaval":
+					_put("tambour" if side > 0.0 else "beignets", q, face, 0.22, 0.95)
+				"juillet":
+					_put("lampion_pied" if side > 0.0 else "fusees", q, r.yaw, 0.16 if side > 0.0 else 0.26, 1.0)
 
 
 # --- les rues ---------------------------------------------------------------------------------------------------------------------
@@ -457,6 +501,12 @@ func _lamps() -> void:
 				_put("citrouille_" + ["a", "b", "c"][_rng.randi() % 3], best, yaw, 0.20, _rng.randf_range(0.8, 1.15))
 			"paques":
 				_put("oeuf_" + ["a", "b", "c", "d"][_rng.randi() % 4], best, yaw, 0.12, _rng.randf_range(1.0, 1.4))
+			"valentin":
+				_put("ballon_coeur", best, yaw, 0.12, _rng.randf_range(0.9, 1.1))
+			"carnaval":
+				_put("ballons", best, yaw, 0.13, _rng.randf_range(0.9, 1.1))
+			"juillet":
+				_put("drapeaux", best, yaw, 0.14, _rng.randf_range(0.95, 1.15))
 
 
 func _clear_line(a: Vector2, b: Vector2) -> bool:
@@ -481,7 +531,7 @@ func _middle() -> void:
 		from = Vector2(L.esplanade[0], L.esplanade[1]) if L.has("esplanade") else Vector2.ZERO
 	elif from == Vector2.INF:
 		from = Main.START
-	_center = _site(from, 1.95 if theme == "noel" else 1.35)
+	_center = _site(from, {"noel": 1.95, "valentin": 1.75, "carnaval": 1.55, "juillet": 1.65}.get(theme, 1.35))
 	if _center == Vector2.INF:
 		return
 	var g := main.world.ground_pos(_center.x, _center.y)
@@ -517,7 +567,28 @@ func _middle() -> void:
 				var s := _near(_center, 2.6, 4.6, 0.35)
 				if s != Vector2.INF:
 					_put("lapin_buis", s, atan2(_center.x - s.x, _center.y - s.y), 0.28, 1.15)
-	main.lights.put("fete", g + Vector3(back.x * 1.2, 1.7, back.y * 1.2), Color({"noel": "#ffdca0", "halloween": "#ff9a4a", "paques": "#ffe6c0"}[theme]), {"noel": 1.7, "halloween": 1.6, "paques": 0.8}[theme], 8.0)
+		"valentin":
+			_put("grand_coeur", _center, yaw, 0.0, 1.0)
+			for side: float in [-1.16, 1.16]:
+				_solid(_center + Vector2(cos(yaw), -sin(yaw)) * side, 0.28)
+			for k in 8:
+				var a := yaw + (k - 3.5) * 0.50
+				_put(["bouquet_roses", "ballon_coeur", "enveloppe"][k % 3], _center + Vector2(sin(a), cos(a)) * _rng.randf_range(1.75, 2.15), yaw + _rng.randf_range(-0.4, 0.4), 0.17, _rng.randf_range(0.95, 1.2), k)
+			for k in 2:
+				var s := _near(_center, 2.8, 4.8, 0.35)
+				if s != Vector2.INF:
+					_put("coeur_buis", s, yaw, 0.28, 1.1)
+		"carnaval":
+			_put("grand_masque", _center, yaw, 1.10, 1.0)
+			for k in 10:
+				var a := yaw + (k - 4.5) * 0.55
+				_put(["ballons", "confettis", "tambour", "beignets", "confettis"][k % 5], _center + Vector2(sin(a), cos(a)) * _rng.randf_range(1.6, 2.2), a, 0.20 if k % 5 != 1 and k % 5 != 4 else 0.05, _rng.randf_range(0.95, 1.2), k)
+		"juillet":
+			_put("grand_bal", _center, yaw, 0.16, 1.0)
+			for k in 7:
+				var a := yaw + (k - 3) * 0.72
+				_put(["lampion_pied", "table_fete", "drapeaux", "fusees"][k % 4], _center + Vector2(sin(a), cos(a)) * _rng.randf_range(1.75, 2.35), yaw + _rng.randf_range(-0.5, 0.5), [0.16, 0.36, 0.16, 0.28][k % 4], _rng.randf_range(0.95, 1.1), k)
+	main.lights.put("fete", g + Vector3(back.x * 1.2, 1.7, back.y * 1.2), Color({"noel": "#ffdca0", "halloween": "#ff9a4a", "paques": "#ffe6c0", "valentin": "#ffc4cf", "carnaval": "#ffe0a0", "juillet": "#ffe6b8"}[theme]), {"noel": 1.7, "halloween": 1.6, "paques": 0.8, "valentin": 1.5, "carnaval": 1.5, "juillet": 1.9}[theme], 8.0)
 
 
 func _site(from: Vector2, r: float) -> Vector2:
@@ -602,6 +673,9 @@ func _ground() -> void:
 		"noel": [["renne", 5, 0.28, 1.0], ["bonhomme", 8, 0.32, 1.15], ["sucre", 12, 0.10, 1.0], ["paquet_a", 7, 0.22, 1.0], ["paquet_c", 7, 0.20, 0.95]],
 		"halloween": [["citrouille_a", 14, 0.22, 1.1], ["citrouille_b", 12, 0.22, 1.0], ["citrouille_c", 14, 0.22, 1.15], ["bougies", 9, 0.16, 1.0], ["chaudron", 3, 0.38, 1.0]],
 		"paques": [["oeuf_a", 14, 0.12, 1.2], ["oeuf_b", 14, 0.12, 1.1], ["oeuf_c", 14, 0.12, 1.15], ["oeuf_d", 14, 0.12, 1.2], ["lapin_buis", 7, 0.28, 1.05], ["panier_oeufs", 6, 0.24, 0.9], ["moulinet", 14, 0.05, 1.2]],
+		"valentin": [["coeur_buis", 7, 0.28, 1.0], ["ballon_coeur", 12, 0.14, 1.05], ["enveloppe", 12, 0.18, 1.05], ["bouquet_roses", 12, 0.16, 1.05]],
+		"carnaval": [["confettis", 16, 0.05, 1.15], ["ballons", 13, 0.14, 1.05], ["tambour", 7, 0.24, 1.0], ["beignets", 5, 0.26, 1.0]],
+		"juillet": [["drapeaux", 10, 0.16, 1.05], ["lampion_pied", 11, 0.15, 1.05], ["fusees", 6, 0.28, 1.0], ["table_fete", 4, 0.40, 1.0]],
 	}[theme]
 	for l: Array in list:
 		var left := roundi(int(l[1]) * few)

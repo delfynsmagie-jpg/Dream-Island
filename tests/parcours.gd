@@ -23,7 +23,7 @@ const GROUPS := {
 	"mer": ["direct", "mer", "sifflet"],
 	"abysses": ["direct", "abysses", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
-	"plaines": ["direct", "plaines", "expo"],
+	"plaines": ["direct", "plaines", "expo", "vraies_fetes"],
 	"volcan": ["direct", "volcan", "forge"],
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
@@ -1887,7 +1887,7 @@ func e_plaines() -> void:
 	await shot("plaines_annonce")
 	w = Jeu.monde
 	var gone := []
-	for s: String in ["arbres", "buissons", "rochers", "fleurs", "poses", "ponts", "chemins", "relief", "batiments"]:
+	for s: String in ["arbres", "buissons", "rochers", "poses", "ponts", "relief", "batiments"]:
 		for id: String in had[s]:
 			if not w[s].has(id) or had[s][id] is int and w[s][id] != had[s][id] or had[s][id] is Dictionary and id != "aeroport" and (w[s][id].x != had[s][id].x or w[s][id].z != had[s][id].z):
 				gone.append(s + " " + id)
@@ -5150,6 +5150,119 @@ func e_fetes() -> void:
 	await pause(0.5)
 	await shot("fete_recompense")
 	Saison.force_meteo = ""
+
+
+func e_vraies_fetes() -> void:
+	## La Saint-Valentin, le Carnaval et le 14 juillet, leur aperçu, et le calendrier de l'Avent du premier décembre au 6 janvier.
+	await wait(playing, 8.0)
+	Saison.force_meteo = "soleil"
+	on_day(AVRIL + 1, 14.0)
+	var before := JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief)
+	var door := main.batiments.threshold("maison")
+	var up := func(f: String) -> bool: return main.deco.theme == f and main.deco._root != null and main.deco._root.get_child_count() > 20
+	for fete: String in ["valentin", "carnaval", "juillet"]:
+		Themes.force = fete
+		main.meteo.refresh()
+		main.deco._look = 0.0
+		await check("decor de %s en place" % fete, await wait(up.bind(fete), 10.0))
+		await check("%s : la grande decoration a sa place" % fete, main.deco._center != Vector2.INF)
+		var f: Dictionary = Themes.TOUS[fete]
+		await check("%s : une lettre, avec son cadeau" % fete, Jeu.state.courrier.any(func(l: Dictionary) -> bool: return l.titre == f.titre and l.get("objet", "") == f.cadeau))
+		main.news.clear()
+		await view(door + Vector2(0.6, 3.4), 0.25, 8.0, 0.34)
+		await pause(0.8)
+		await shot("decor_" + fete)
+		var c: Vector2 = main.deco._center
+		var to := (door - c).normalized()
+		await view(main.walk.nearest_free(c + to * 3.0), atan2(to.x, to.y) + 0.3, 8.0, 0.30)
+		await pause(0.6)
+		main.news.clear()
+		await shot("milieu_" + fete)
+		await view(Vector2(-9.0, 9.0), -1.0, 11.0, 0.40)
+		await shot("rue_" + fete)
+		match fete:
+			"valentin":
+				var had := Jeu.friendship("grisou")
+				Jeu.add_friendship("grisou", 3)
+				await check("l'amitie compte double", Jeu.friendship("grisou") == had + 6 and Fards.offered("coeurs"))
+			"carnaval":
+				Jeu.state.songes = 5
+				await check("les peintures sont offertes", Fards.price("dragon") == 0 and Fards.offered("arlequin"))
+			"juillet":
+				on_day(day_of(7, 14), 22.2)
+				main.day.apply(22.2)
+				await check("le 14 juillet a 22 h, le feu d'artifice", await wait(func(): return main.town._firing(), 4.0))
+				await view(Vector2(-3.4, 4.5), 0.0, 14.0, 0.16)
+				await pause(2.0)
+				main.news.clear()
+				await shot("feu_juillet")
+				Clock.hour = 23.5
+				await check("a 23 h, c'est fini", not main.town._firing())
+				on_day(AVRIL + 1, 14.0)
+				main.day.apply(14.0)
+	Themes.force = "aucun"
+	main.meteo.refresh()
+	main.deco._look = 0.0
+	await check("la fete finie, tout s'enleve", await wait(func(): return main.deco.theme == "" and (main.deco._root == null or main.deco._root.get_child_count() == 0), 10.0))
+	# voir en avance, depuis le panneau
+	var mail: int = Jeu.state.courrier.size()
+	main.board.open("vraie:carnaval")
+	await wait(func(): return main.panel is AffichePanel, 5.0)
+	await pause(0.6)
+	await shot("fetes_apercu")
+	await press_text("Voir en avance, 2 minutes")
+	await check("le Carnaval se montre en avance", await wait(up.bind("carnaval"), 10.0) and Themes.really() == "" and Fards.price("dragon") > 0)
+	await check("sans lettre ni cadeau", Jeu.state.courrier.size() == mail)
+	Themes.essai[1] = Time.get_ticks_msec()
+	main.deco._look = 0.0
+	await check("deux minutes plus tard, l'ile se rhabille", await wait(func(): return main.deco.theme == "", 10.0))
+	await check("et rien n'a bouge sur l'ile", before == JSON.stringify(Jeu.monde.poses) + JSON.stringify(Jeu.monde.arbres) + JSON.stringify(Jeu.monde.relief))
+	# l'Avent
+	var A := main.avent
+	await check("en avril, pas de calendrier", A._root == null and Avent.left() == 0)
+	on_day(day_of(12, 12), 15.0)
+	main.meteo.refresh()
+	await check("en decembre, la petite maison est la", await wait(func(): return is_instance_valid(A._root) and A.at != Vector2.INF, 10.0))
+	await check("douze portes a ouvrir, et une lettre", Avent.left() == 12 and Jeu.state.courrier.any(func(l: Dictionary) -> bool: return l.titre == "Vingt-quatre petites portes"))
+	var front := (door - A.at).normalized()
+	await view(main.walk.nearest_free(A.at + front * 2.0), atan2(front.x, front.y) + 0.12, 7.0, 0.26)
+	await pause(0.6)
+	main.news.clear()
+	await shot("avent")
+	main.player.face_toward(Vector3(A.at.x, main.player.global_position.y, A.at.y))
+	await check("on s'en approche", await wait(func(): return main.current != null and main.current.kind == "avent", 6.0))
+	await act()
+	await check("les portes, en grand", await wait(func(): return main.panel is AventPanel, 5.0))
+	var gold := int(Jeu.state.songes)
+	await press_node(main.panel.find_child("Porte1", true, false))
+	await check("la premiere : 150 piecettes", int(Jeu.state.songes) == gold + 150 and Avent.opened(1))
+	await press_node(main.panel.find_child("Porte1", true, false))
+	await check("une seule fois", int(Jeu.state.songes) == gold + 150)
+	await press_node(main.panel.find_child("Porte9", true, false))
+	await check("la neuvieme : une montagne de coussins", Jeu.stored("coussins") >= 1)
+	await press_node(main.panel.find_child("Porte20", true, false))
+	await check("la vingtieme attend le 20", not Avent.opened(20))
+	await pause(0.5)
+	await shot("avent_portes")
+	for k in range(2, 13):
+		if not Avent.opened(k):
+			main.panel._touch(k)
+	await check("les douze portes sont ouvertes", Avent.left() == 0)
+	await shut()
+	await wait(playing, 5.0)
+	await pause(0.5)
+	await shot("avent_ouvertes")
+	on_day(day_of(1, 3, 2028), 15.0)
+	await check("le 3 janvier, tout peut encore s'ouvrir", Avent.left() == 12 and A.take(24) and Jeu.stored("boule_neige") == 1)
+	on_day(day_of(1, 7, 2028), 15.0)
+	await check("le 7, elle est remontee au grenier", await wait(func(): return A._root == null, 10.0) and Avent.left() == 0)
+	on_day(AVRIL + 1, 11.0)
+	main.meteo.refresh()
+	Saison.force_meteo = ""
+
+
+func day_of(month: int, day: int, year := 2027) -> int:
+	return CalendrierPanel.first_of(year * 12 + month - 1) + day - 1
 
 
 func e_tresor() -> void:

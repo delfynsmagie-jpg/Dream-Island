@@ -920,6 +920,8 @@ func hearts_max() -> int:
 
 
 func add_friendship(who: String, pts: int) -> void:
+	if pts > 0 and Themes.really() == "valentin":
+		pts *= 2                         # à la Saint-Valentin, l'amitié compte double
 	var b := friendship(who)
 	state.friends[who] = clampi(b + pts, 0, hearts_max() * 20)
 	if state.friends[who] != b:

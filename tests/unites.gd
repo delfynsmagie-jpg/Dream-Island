@@ -2200,7 +2200,26 @@ func t_themes() -> void:
 	for k in 365:
 		var t := Time.get_date_dict_from_unix_time(1798761600 + k * 86400 + 43200)
 		days += 1 if Themes.on(t) != "" else 0
-	check("23 jours de fete en 2027 (%d)" % days, days == 23)
+	check("38 jours de fete en 2027 (%d)" % days, days == 38)
+	# Mardi gras 2027 : le 9 février ; 2024 : le 13, la veille de la Saint-Valentin
+	check("Carnaval 2027 : du 4 au 9 fevrier", range(4, 10).all(func(j: int) -> bool: return Themes.on(d.call(2027, 2, j)) == "carnaval") and Themes.on(d.call(2027, 2, 3)) == "" and Themes.on(d.call(2027, 2, 10)) == "")
+	check("la Saint-Valentin : du 11 au 14 fevrier", range(11, 15).all(func(j: int) -> bool: return Themes.on(d.call(2027, 2, j)) == "valentin") and Themes.on(d.call(2027, 2, 15)) == "")
+	check("mardi gras le 13 fevrier 2029, Saint-Valentin le lendemain", Themes.on(d.call(2029, 2, 13)) == "carnaval" and Themes.on(d.call(2029, 2, 14)) == "valentin")
+	check("le 14 juillet : du 10 au 14", range(10, 15).all(func(j: int) -> bool: return Themes.on(d.call(2030, 7, j)) == "juillet") and Themes.on(d.call(2030, 7, 9)) == "" and Themes.on(d.call(2030, 7, 15)) == "")
+	for k: String in Themes.TOUS:
+		for y in [2027, 2028, 2029]:
+			var f0 := Themes.first(k, y)
+			var eve := Time.get_datetime_dict_from_unix_time(Themes._days(f0) * 86400 - 43200)
+			check("%s %d : le premier jour est le bon" % [k, y], Themes.on(f0) == k and Themes.on(eve) != k)
+			check("%s %d : le panneau compte juste" % [k, y], Affiche.days_to(k, eve) == 1)
+	# un aperçu : on voit, on ne gagne rien
+	Themes.force = "aucun"
+	Themes.try_on("carnaval")
+	check("l'apercu se voit, sans rien offrir", Themes.now() == "carnaval" and Themes.really() == "" and not Fards.offered("arlequin") and Fards.price("chat") == 120)
+	Themes.essai = []
+	# l'Avent
+	check("l'Avent : le 1er decembre, une porte ; le 24, toutes ; le 6 janvier encore ; le 7, fini", Avent.doors(d.call(2027, 12, 1)) == 1 and Avent.doors(d.call(2027, 12, 24)) == 24 and Avent.doors(d.call(2027, 12, 31)) == 24 and Avent.doors(d.call(2028, 1, 6)) == 24 and not Avent.open_(d.call(2028, 1, 7)) and not Avent.open_(d.call(2027, 11, 30)))
+	check("vingt-quatre surprises, toutes connues", Avent.CADEAUX.size() == 24 and Avent.CADEAUX.all(func(g: Array) -> bool: return g[0] == "songes" or Db.items.has(g[0])))
 	for k: String in Themes.TOUS:
 		var f: Dictionary = Themes.TOUS[k]
 		check("%s : cadeau et image connus" % k, Db.items.has(f.cadeau) and ResourceLoader.exists("res://assets/icons/%s.png" % f.icone))
@@ -2208,7 +2227,7 @@ func t_themes() -> void:
 		check("%s : chaque duo existe" % k, Decorations.PAPIERS[k].all(func(c: Array) -> bool: return int(c[1]) < Decorations.DUOS[k].size()))
 	var toits: Dictionary = Db.read_json("res://data/avant_toits.json")
 	for b: String in Db.points:
-		if b not in ["tente", "cabane", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene"] and not Batiments.on_water(b):
+		if b not in ["tente", "cabane", "chantier", "grotte", "grande_roue", "fontaine_etoile", "scene", "skatepark", "piscine", "montgolfiere", "reserve"] and not Batiments.on_water(b):
 			check("le toit de %s est releve" % b, toits.has(b) and toits[b].toit.size() == 72)
 	check("la pluie devient neige a Noel, pas ailleurs", Themes.sky("pluie", "noel") == "neige" and Themes.sky("pluie", "") == "pluie" and Themes.look("ete", "noel") == "hiver" and Themes.look("ete", "") == "ete")
 
@@ -3427,6 +3446,26 @@ func t_agrandissement() -> void:
 	var again := Jeu._migrate(d.duplicate(true))
 	check("une seule fois", again.world.arbres.size() == d.world.arbres.size() and again.world.poses.size() == d.world.poses.size())
 	check("numeros differents pour chaque genre", not d.world.arbres.has("f150") and d.world.fleurs.has("f150"))
+
+
+func t_gerbes() -> void:
+	## Chaque gerbe demandée quelque part existe : un nom mal écrit ne montrait rien, sans rien dire.
+	var known := []
+	for m in RegEx.create_from_string('"([a-z_]+)": \\["p_').search_all(FileAccess.get_file_as_string("res://scripts/world/effects.gd")):
+		known.append(m.get_string(1))
+	check("les gerbes connues (%d)" % known.size(), known.size() >= 13 and "confettis" in known)
+	var bad := []
+	var todo := ["res://scripts"]
+	while not todo.is_empty():
+		var dir: String = todo.pop_back()
+		for d in DirAccess.get_directories_at(dir):
+			todo.append(dir + "/" + d)
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd"):
+				for m in RegEx.create_from_string('burst\\("([a-z_]+)"').search_all(FileAccess.get_file_as_string(dir + "/" + f)):
+					if m.get_string(1) not in known:
+						bad.append("%s : %s" % [f, m.get_string(1)])
+	check("aucune gerbe inconnue %s" % str(bad), bad.is_empty())
 
 
 func t_plaines_nord() -> void:

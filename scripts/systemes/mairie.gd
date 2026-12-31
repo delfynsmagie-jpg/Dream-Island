@@ -244,6 +244,8 @@ func _firing() -> bool:
 		return not main.inside               # la nuit du 31 décembre, pour tout le monde
 	if Jeu.in_town():
 		return not main.inside and Clock.is_between(22.0, 23.0) and not Saison.raining()      # chaque soir, au cœur de la fête
+	if Themes.really() == "juillet" and int(Clock.date(Clock.civil()).day) >= 13 and not Jeu.dream():
+		return not main.inside and Clock.is_between(22.0, 23.0)      # le 13 et le 14 juillet, sur toutes les îles
 	return not main.inside and (not Jeu.guest() or Jeu.visite.has("chez")) and int(Jeu.state.calendrier.get("artifice", -1)) == Clock.today() and Clock.is_between(21.0, 23.0)
 
 

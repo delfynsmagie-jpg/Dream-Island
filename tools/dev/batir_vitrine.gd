@@ -151,7 +151,7 @@ func _build(p: Array) -> void:
 			for turn in [0.0, 22.5, -22.5]:
 				var c := Vector2(p[1], p[2]) + Vector2.from_angle(k * TAU / 16.0) * ring * 0.4
 				var gone := _clear_for(b, c, float(p[3]) + turn)
-				if gone.size() <= 8 and ba.check(b, c.x, c.y, float(p[3]) + turn) == "":
+				if gone.size() <= (26 if c.y < -10.0 and absf(c.x) > 30.0 else 8) and ba.check(b, c.x, c.y, float(p[3]) + turn) == "":
 					Jeu.monde.batiments[b] = {"b": b, "x": snappedf(c.x, 0.01), "z": snappedf(c.y, 0.01), "r": fposmod(float(p[3]) + turn, 360.0), "v": p[4], "j": 0}
 					ba.put(b)
 					_reserve()
@@ -405,6 +405,7 @@ func _works() -> void:
 	wm.build_grid()
 	_set_down("remise", [Vector2(-38.0, 12.0), Vector2(-46.0, 14.0), Vector2(47.0, 12.0), Vector2(56.0, 14.0), Vector2(34.0, 24.0), Vector2(20.0, 30.0)])
 	wm.build_grid()
+	_north()
 	_roads()
 	wm.build_grid()
 	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == "arche_arc"):
@@ -457,8 +458,24 @@ func _works() -> void:
 	print("SUITE batiments=%d poses=%d objets=%d" % [w.batiments.size(), w.poses.size(), w.poses.values().reduce(func(a: Dictionary, o: Dictionary) -> Dictionary: return a.merged({o.i: 1}), {}).size()])
 
 
+func _north() -> void:
+	## 0.25 : les deux plaines du nord. À l'ouest, on s'amuse : skatepark, piscine, montgolfière, cabane. À l'est, on accueille : le
+	## restaurant, l'écurie et la réserve.
+	var w: Dictionary = Jeu.monde
+	if Monde.elargir(w) > 0:
+		for l: Array in [["arbres", "arbre"], ["buissons", "buisson"], ["rochers", "rocher"], ["fleurs", "fleur"]]:
+			for id: String in w[l[0]]:
+				na.put(l[1], id)
+	wm.build_grid()
+	for q: Array in [["skatepark", -44.5, -30.0, 0.0, 0], ["piscine", -56.5, -23.0, 0.0, 0], ["montgolfiere", -46.0, -17.6, 0.0, 0], ["cabane", -57.5, -12.5, 0.0, 0],
+			["reserve", 56.0, -28.0, 0.0, 0], ["ecurie", 42.0, -29.0, 0.0, 0], ["restaurant", 40.0, -17.5, 0.0, 0]]:
+		if not w.batiments.has(q[0]):
+			_build(q)
+			wm.build_grid()
+
+
 ## des endroits dégagés où un nouvel objet trouve toujours sa place : la prairie de l'est, celle de l'ouest, la plage, les abords des boutiques
-const PRES := [Vector2(56.0, 14.0), Vector2(-46.0, 14.0), Vector2(20.0, 30.0), Vector2(47.0, 12.0), Vector2(-54.0, 12.0), Vector2(8.0, 30.0), Vector2(34.0, 24.0), Vector2(-20.0, 30.0)]
+const PRES := [Vector2(64.0, -18.0), Vector2(-64.0, -30.0), Vector2(50.0, -14.0), Vector2(56.0, 14.0), Vector2(-46.0, 14.0), Vector2(20.0, 30.0), Vector2(47.0, 12.0), Vector2(-54.0, 12.0), Vector2(8.0, 30.0), Vector2(34.0, 24.0), Vector2(-20.0, 30.0)]
 
 
 func _newcomers() -> void:

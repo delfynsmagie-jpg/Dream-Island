@@ -144,7 +144,7 @@ func _through() -> void:
 			streak += 1
 			Son.play("anneau", -3.0, 1.0 + minf(streak, 12) * 0.035)
 			Settings.vibrate(12)
-			vol.main.fx.burst("etoiles", g.p, 14)
+			vol.main.fx.burst("etoile", g.p, 14)
 			vol.gauge = minf(1.0, vol.gauge + 0.34)
 			_advance()
 		elif q.distance_to(g.p) < 26.0:
@@ -266,7 +266,7 @@ func _delivered(at: Vector3) -> void:
 		bulls += 1 if s == 3 else 0
 		r.best = maxi(int(r.best), s)
 		Son.play("succes" if s == 3 else "poser", -4.0, 1.0 if s == 3 else 1.2)
-		vol.main.fx.burst("etoiles" if s == 3 else "poussiere", r.p, 16)
+		vol.main.fx.burst("etoile" if s == 3 else "poussiere", r.p, 16)
 		vol.ui.big(["", "Livré !", "Bien visé !", "En plein centre !"][s], Color("#a8ffd0") if s == 3 else Color("#ffe08a"), 1.0)
 		if rafts.all(func(x: Dictionary) -> bool: return int(x.best) > 0) and parcels.is_empty() and (left <= 0 or rafts.all(func(x: Dictionary) -> bool: return int(x.best) == 3)):
 			_finish()
@@ -363,7 +363,7 @@ func _touch(b: Dictionary, q: Vector3) -> void:
 	pts += gain
 	Son.play("ombre_eclate", -3.0, 1.15 + minf(streak, 14) * 0.03)
 	Settings.vibrate(10)
-	vol.main.fx.burst("confettis" if b.k == "or" else "etoiles", q, 16)
+	vol.main.fx.burst("confettis" if b.k == "or" else "etoile", q, 16)
 	vol.gauge = minf(1.0, vol.gauge + 0.10)
 	if b.k == "or":
 		vol.ui.big("+5", Color("#ffe08a"), 0.8)

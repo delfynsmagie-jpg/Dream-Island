@@ -92,8 +92,22 @@ func _ambient(tex: String, n: int, life: float, ext: Vector3, col: Color, size: 
 	return p
 
 
+static var _colors: Gradient
+
+
+static func _party() -> Gradient:
+	## Six couleurs franches, sans mélange entre elles.
+	if _colors == null:
+		_colors = Gradient.new()
+		_colors.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+		var l := ["#f4c430", "#8f5bd6", "#3fbf8a", "#f2622e", "#3fa3e8", "#f06aa8"]
+		_colors.offsets = PackedFloat32Array(range(l.size()).map(func(k: int) -> float: return k / float(l.size())))
+		_colors.colors = PackedColorArray(l.map(func(c: String) -> Color: return Color(c)))
+	return _colors
+
+
 func burst(kind: String, at: Vector3, count := 12) -> void:
-	## Gerbe unique : etoile, feuille, petale, coeur, poussiere, eau, bulle, etincelle, terre, neige, note, coton.
+	## Gerbe unique : etoile, feuille, petale, coeur, poussiere, eau, bulle, etincelle, terre, neige, note, coton, confettis.
 	var cfg: Array = {
 		"etoile": ["p_etoile", Color("#ffe58a"), 0.20, 1.9, Vector3(0, -1.6, 0), 0.75, true],
 		"feuille": ["p_feuille", Color("#8fd06a"), 0.15, 1.2, Vector3(0, -2.2, 0), 1.5, false],
@@ -107,6 +121,7 @@ func burst(kind: String, at: Vector3, count := 12) -> void:
 		"neige": ["p_doux", Color(1, 1, 1, 0.95), 0.12, 0.9, Vector3(0, -1.2, 0), 0.9, false],
 		"note": ["p_note", Color("#fff3c4"), 0.24, 0.5, Vector3(0, 0.45, 0), 1.9, false],
 		"coton": ["p_doux", Color(1.0, 0.93, 0.97, 0.85), 0.30, 0.8, Vector3(0, -0.35, 0), 1.3, false],
+		"confettis": ["p_petale", Color.WHITE, 0.13, 3.0, Vector3(0, -2.6, 0), 2.1, false],
 	}.get(kind, [])
 	if cfg.is_empty():
 		return
@@ -127,6 +142,8 @@ func burst(kind: String, at: Vector3, count := 12) -> void:
 			p.local_coords = false
 			p.mesh = _quad(cfg[2], _sprite_mat(cfg[0], cfg[6]))
 			p.color = cfg[1]
+			if kind == "confettis":
+				p.color_initial_ramp = _party()
 			p.color_ramp = _fade()
 			p.lifetime = cfg[5]
 			p.gravity = cfg[4]

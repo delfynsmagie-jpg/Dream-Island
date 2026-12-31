@@ -336,6 +336,7 @@ func _settle(area: Rect2, extra := 5.0) -> void:
 	main.world.refresh_grass(c, r)
 	main.outside.reserved = main.batiments.reserved()
 	main.deco.touch()
+	main.avent.touch()
 
 
 # --- fantôme -------------------------------------------------------------------------------------------------

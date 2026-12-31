@@ -47,10 +47,10 @@ def coeur_rond(k, zone=0, c=FRAISE, ep=0.42, glow=0.0, n=34, r=13):
 # ------------------------------------------------------------------------------------------------ Saint-Valentin
 def rose_(x, y, z, r, c, M=None, riche=False):
     """Une rose vue de dessus : un bouton et des petales qui s'ouvrent. Legere : il y en a des centaines."""
-    ms = [Sp(r * 0.40, r * 0.40, r * 0.40, 0, r * 0.16, 0, 0, c * 0.82, 6, 4)]
+    ms = [Sp(r * 0.40, r * 0.40, r * 0.40, 0, r * 0.16, 0, 0, c * 0.82, 5, 3)]
     for k in range(3 if riche else 2):
         n = 4 + k
-        for j in range(n): a = j * 2 * PI / n + k * 0.6; q = r * (0.36 + 0.28 * k); m = Sp(r * (0.36 + 0.10 * k), r * (0.38 - 0.08 * k), r * 0.13, 0, 0, 0, 0, c * (0.90 + 0.09 * k), 5, 4); m.transform(T(np.cos(a) * q, r * (0.12 - 0.07 * k), np.sin(a) * q) @ Ry(90 - np.degrees(a)) @ Rx(16 + 20 * k)); ms.append(m)
+        for j in range(n): a = j * 2 * PI / n + k * 0.6; q = r * (0.36 + 0.28 * k); m = Sp(r * (0.36 + 0.10 * k), r * (0.38 - 0.08 * k), r * 0.13, 0, 0, 0, 0, c * (0.90 + 0.09 * k), 5, 3); m.transform(T(np.cos(a) * q, r * (0.12 - 0.07 * k), np.sin(a) * q) @ Ry(90 - np.degrees(a)) @ Rx(16 + 20 * k)); ms.append(m)
     for m in ms:
         if M is not None: m.transform(M)
         m.translate(x, y, z)
@@ -59,11 +59,11 @@ def rose_(x, y, z, r, c, M=None, riche=False):
 
 def grand_coeur():
     """La grande arche en coeur, couverte de roses, avec un banc dessous pour deux."""
-    P = np.array(coeur_pts(2.6, 52, 0.02)); ms = [Tu([(x, y, 0) for x, y in P] + [(P[0][0], P[0][1], 0)], 0.075, 0, H("#6FAE68"), 9)]; r = np.random.default_rng(3); cs = [FRAISE, ROSE, H("#FFF1F4"), CORAIL, H("#D93A5E")]
+    P = np.array(coeur_pts(2.6, 36, 0.02)); ms = [Tu([(x, y, 0) for x, y in P] + [(P[0][0], P[0][1], 0)], 0.075, 0, H("#6FAE68"), 9)]; r = np.random.default_rng(3); cs = [FRAISE, ROSE, H("#FFF1F4"), CORAIL, H("#D93A5E")]
     for j, (x, y) in enumerate(P):
         if y < 0.42: continue
-        a = r.uniform(0, 2 * PI); k = r.uniform(0.11, 0.17); ms += rose_(x + r.uniform(-0.05, 0.05), y + r.uniform(-0.04, 0.04), r.uniform(0.02, 0.10), k, cs[j % 5], Rx(74) @ Ry(np.degrees(a)))
-        if j % 2: ms += rose_(x, y, -0.07, k * 0.9, cs[(j + 2) % 5], Rx(-80) @ Ry(np.degrees(a)))
+        a = r.uniform(0, 2 * PI); k = r.uniform(0.155, 0.215); ms += rose_(x + r.uniform(-0.05, 0.05), y + r.uniform(-0.04, 0.04), r.uniform(0.02, 0.10), k, cs[j % 5], Rx(74) @ Ry(np.degrees(a)))
+        if j % 3 == 0: ms += rose_(x, y, -0.07, k * 0.9, cs[(j + 2) % 5], Rx(-80) @ Ry(np.degrees(a)))
         for q in range(2): m = ellipsoid((0.030, 0.085, 0.012), (0, 0.07, 0), 5, 3, color=H("#5FA85A") if q else H("#8CCB6E")); m.transform(T(x, y, 0) @ Rz(r.uniform(-180, 180)) @ Rx(r.uniform(-50, 50))); ms.append(z2(m))
     ms += [B(1.12, 0.07, 0.38, 0, 0.36, 0.30, 0, H("#FFF1F4"), 0.03, 2), *[B(0.08, 0.36, 0.34, x, 0, 0.30, 0, ROSE, 0.02) for x in (-0.46, 0.46)], coeur(0.24, 0.05, 0, FRAISE, 0.012, 0, T(0, 0.10, 0.44))]
     for s in (-1, 1): ms += [Cy(0.20, 0.26, 0.34, s * 1.16, 0, 0.02, 0, H("#FFF1F4"), 20), Tu(ring(0.255, 22, 0.31), 0.026, 0, ROSE, 7)[0:0] if False else Tu([(s * 1.16 + np.cos(q) * 0.255, 0.31, 0.02 + np.sin(q) * 0.255) for q in np.linspace(0, 2 * PI, 23)], 0.026, 0, ROSE, 7)]; ms += [q for j in range(7) for q in rose_(s * 1.16 + 0.15 * np.cos(j * 0.9), 0.37 + 0.04 * (j % 2), 0.02 + 0.15 * np.sin(j * 0.9), 0.10, cs[(j + (s > 0)) % 5])]
@@ -105,7 +105,7 @@ def coeur_buis():
     return ms
 
 
-def petit_coeur(): return [coeur_rond(0.155, 1, None, 0.40, 0.55, n=18, r=6).transform(T(0, -0.17, 0))]
+def petit_coeur(): return [coeur_rond(0.155, 1, None, 0.40, 0.55, n=14, r=4).transform(T(0, -0.17, 0))]
 
 
 # ------------------------------------------------------------------------------------------------ Carnaval
@@ -177,8 +177,8 @@ def cocarde3(k, ep=0.03):
 
 
 def lampion(x, y, z, r, zone=1, c=None, glow=0.7, kk=0.9):
-    ms = [La([(r * 0.30, -r * kk), (r * 0.72, -r * 0.62), (r, 0), (r * 0.72, r * 0.62), (r * 0.30, r * kk)], x, y, z, zone, c, 18, glow=glow)] + [Cy(r * 0.34, r * 0.34, r * 0.14, x, y + q, z, 0, H("#3A3048"), 12) for q in (-r * kk - r * 0.12, r * kk - r * 0.02)]
-    return ms + [Tu([(x + np.cos(a) * rr_, y + q, z + np.sin(a) * rr_) for a in np.linspace(0, 2 * PI, 19)], r * 0.028, 0, BLANC, 4) for q, rr_ in ((-r * 0.42, r * 0.86), (0, r * 1.005), (r * 0.42, r * 0.86))]
+    ms = [La([(r * 0.30, -r * kk), (r * 0.72, -r * 0.62), (r, 0), (r * 0.72, r * 0.62), (r * 0.30, r * kk)], x, y, z, zone, c, 13, glow=glow)] + [Cy(r * 0.34, r * 0.34, r * 0.14, x, y + q, z, 0, H("#3A3048"), 12) for q in (-r * kk - r * 0.12, r * kk - r * 0.02)]
+    return ms + [Tu([(x + np.cos(a) * rr_, y + q, z + np.sin(a) * rr_) for a in np.linspace(0, 2 * PI, 14)], r * 0.028, 0, BLANC, 3) for q, rr_ in ((-r * 0.42, r * 0.86), (0, r * 1.005), (r * 0.42, r * 0.86))]
 
 
 def grand_bal():
@@ -255,12 +255,17 @@ def porte_avent():
     return [B(0.235, 0.255, 0.022, 0.1175, 0, 0.011, 1, None, 0.006), B(0.185, 0.205, 0.008, 0.1175, 0.025, 0.024, 2, None, 0.004), Sp(0.014, 0.014, 0.014, 0.200, 0.128, 0.032, 0, OR, 7, 5, glow=0.4)]
 
 
+def case_avent():
+    """Ce que l'on voit derriere une porte ouverte : le noir du bois, et une petite etoile."""
+    return [B(0.222, 0.242, 0.006, 0.1175, 0.006, 0.004, 0, H("#4A2C20"), 0.002), St(0.052, 0.1175, 0.128, 0.012, 0, OR, 0.010, glow=0.8)]
+
+
 PLUS = {
     "couronne_valentin": couronne_valentin, "grand_coeur": grand_coeur, "ballon_coeur": ballon_coeur, "bouquet_roses": bouquet_roses, "enveloppe": enveloppe, "coeur_buis": coeur_buis, "petit_coeur": petit_coeur,
     "couronne_carnaval": couronne_carnaval, "grand_masque": grand_masque, "ballons": ballons, "confettis": confettis, "tambour": tambour, "beignets": beignets,
-    "couronne_juillet": couronne_juillet, "grand_bal": grand_bal, "lampion_pied": lampion_pied, "drapeaux": drapeaux, "fusees": fusees, "table_fete": table_fete, "calendrier_avent": calendrier_avent, "porte_avent": porte_avent,
+    "couronne_juillet": couronne_juillet, "grand_bal": grand_bal, "lampion_pied": lampion_pied, "drapeaux": drapeaux, "fusees": fusees, "table_fete": table_fete, "calendrier_avent": calendrier_avent, "porte_avent": porte_avent, "case_avent": case_avent,
 }
-MUR_PLUS = ("couronne_valentin", "couronne_carnaval", "couronne_juillet", "petit_coeur", "porte_avent")
+MUR_PLUS = ("couronne_valentin", "couronne_carnaval", "couronne_juillet", "petit_coeur", "porte_avent", "case_avent")
 
 
 # ------------------------------------------------------------------------------------------------ les cadeaux

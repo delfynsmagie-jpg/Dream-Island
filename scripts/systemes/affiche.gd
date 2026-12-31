@@ -419,16 +419,22 @@ func _jobs() -> Dictionary:
 
 
 static func _real_feasts() -> Array:
-	## Noël, Halloween et Pâques : le calendrier du téléphone.
+	## Les fêtes de la vraie vie : le calendrier du téléphone.
 	var out := []
 	var today := Clock.date(Clock.civil())
-	var on := Themes.now()
+	var on := Themes.really()
+	if not Jeu.creative():
+		var many := Avent.left()
+		var wait := Themes._days({"year": int(today.year), "month": 12, "day": 1}) - Themes._days(today)
+		out.append({"id": "avent", "nom": "Le calendrier de l'Avent", "tex": Style.icon("calendrier"), "couleur": Color("#e0453f"), "heures": "Du 1er décembre au 6 janvier",
+			"s": [("%d portes à ouvrir" % many if many > 1 else ("Une porte à ouvrir" if many == 1 else "La prochaine porte s'ouvre demain")) if Avent.doors() < 24 or many > 0 else "Toutes les portes sont ouvertes", many > 0, 0.0 if many > 0 else 20.0] if Avent.open_() else ["Dans %d jour%s" % [wait, "s" if wait > 1 else ""], false, 1000.0 + wait],
+			"desc": "Une petite maison de bois à vingt-quatre portes, tout près de chez toi. On ouvre celle du jour, et toutes celles d'avant : un jour manqué n'est jamais perdu.", "lignes": [[Style.icon("cadeau"), "Vingt-quatre surprises"]], "lieu": Vector2.INF, "repere": ""})
 	for id: String in Themes.TOUS:
 		var f: Dictionary = Themes.TOUS[id]
 		var left := days_to(id, today)
 		var s := ["En ce moment : toute l'île est décorée", true, 0.0] if on == id else ["Dans %d jour%s" % [left, "s" if left > 1 else ""], false, 1000.0 + left]
 		out.append({"id": "vraie:" + id, "nom": f.nom, "tex": Style.icon(f.icone), "couleur": Color(f.couleur), "heures": "En vrai, %s" % f.dates, "s": s,
-			"desc": "L'île se décore toute seule le premier jour, et tout s'enlève le dernier soir. Tes affaires ne bougent pas. Un petit cadeau t'attend dans la boîte aux lettres.", "lignes": [[Style.icon("calendrier"), "C'est la date de ton téléphone qui compte"]], "lieu": Vector2.INF, "repere": ""})
+			"desc": "L'île se décore toute seule le premier jour, et tout s'enlève le dernier soir. Tes affaires ne bougent pas. Un petit cadeau t'attend dans la boîte aux lettres.", "lignes": [[Style.icon("calendrier"), "C'est la date de ton téléphone qui compte"]] + f.get("plus", []).map(func(x: Array) -> Array: return [Style.icon(x[0]), x[1]]), "lieu": Vector2.INF, "repere": "", "apercu": id if on == "" else ""})
 	return out
 
 
@@ -436,13 +442,7 @@ static func days_to(id: String, d: Dictionary) -> int:
 	## Jours entre cette date et le premier jour de la prochaine fête de ce nom.
 	var y := int(d.year)
 	for k in 2:
-		var first := {"noel": {"year": y + k, "month": 12, "day": 25}, "halloween": {"year": y + k, "month": 10, "day": 25}}.get(id, {}) as Dictionary
-		var n := 0
-		if first.is_empty():
-			var e := Themes.easter(y + k)
-			n = Themes._days({"year": y + k, "month": e[0], "day": e[1]}) - 7 - Themes._days(d)
-		else:
-			n = Themes._days(first) - Themes._days(d)
+		var n := Themes._days(Themes.first(id, y + k)) - Themes._days(d)
 		if n > 0:
 			return n
 	return 0

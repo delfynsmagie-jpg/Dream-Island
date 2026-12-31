@@ -56,7 +56,12 @@ static func offered(id: String) -> bool:
 		return true
 	if need.begins_with("ile:"):
 		return Jeu.flag("vu_" + need.trim_prefix("ile:")) or Jeu.creative()
-	return Themes.now() == need.trim_prefix("fete:")
+	return Themes.really() == need.trim_prefix("fete:")
+
+
+static func price(id: String) -> int:
+	## Pendant le Carnaval, c'est offert.
+	return 0 if Themes.really() == "carnaval" else int(TOUS[id][1])
 
 
 static func when(id: String) -> String:
@@ -98,9 +103,9 @@ func learn(id: String) -> bool:
 	## Paie et apprend. Rend faux si ce n'est pas possible.
 	if known(id):
 		return true
-	if not offered(id) or int(Jeu.state.songes) < int(TOUS[id][1]):
+	if not offered(id) or int(Jeu.state.songes) < price(id):
 		return false
-	Jeu.spend(int(TOUS[id][1]))
+	Jeu.spend(price(id))
 	store()[id] = 1
 	Jeu.stat("maquillages")
 	return true

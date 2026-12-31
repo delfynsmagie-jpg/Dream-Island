@@ -433,7 +433,7 @@ func _chest() -> void:
 	await main._wait(0.8)
 	for e: String in EPREUVES:
 		Son.play("declic", -2.0, 0.9 + 0.12 * EPREUVES.find(e))
-		main.fx.burst("etoiles", Interieur.ORIGIN + (_lamps[e] as MeshInstance3D).position, 6)
+		main.fx.burst("etoile", Interieur.ORIGIN + (_lamps[e] as MeshInstance3D).position, 6)
 		await main._wait(0.35)
 	Son.play("cadeau", -1.0)
 	var tw := create_tween()
