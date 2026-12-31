@@ -105,8 +105,23 @@ func _jump_to(chapter: String) -> void:
 	await pause(1.0)
 
 
+var _step := ""
+
+
+func act() -> void:
+	## Un insecte posé juste là prend parfois le gros bouton : ce que l'on venait faire est alors sur le petit bouton d'à côté.
+	if _step != "insecte" and main.current != null and main.current.kind == "insecte":
+		await steady()
+		var more := main.hud._more.filter(func(b: Bouton) -> bool: return b.get_meta("quoi")[0] == "dessous" and b.is_visible_in_tree())
+		if main.current != null and main.current.kind == "insecte" and not more.is_empty():
+			await press_node(more[0])
+			return
+	await super()
+
+
 func _one(s: String) -> void:
 	## Une étape, comme un joueur : on lit la quête, on suit le chemin, on fait, et l'on regarde si elle se coche.
+	_step = s
 	var k := Guide.chapter_of(s)
 	var c: String = Guide.CHAPITRES[k][0]
 	await _close_all()
