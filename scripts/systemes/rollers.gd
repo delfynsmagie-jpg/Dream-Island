@@ -341,7 +341,7 @@ func _start_engine(sort: String) -> void:
 		for a: AudioStreamPlayer in [_engine, _skid]:
 			a.bus = "Effets" if AudioServer.get_bus_index("Effets") >= 0 else "Master"
 			add_child(a)
-	_engine.stream = Son.stream("moteur_" + sort, true)
+	_engine.stream = Son.stream({"voiture": "moteur_voiture", "moto": "moteur_moto"}[sort], true)
 	_engine.volume_db = -40.0
 	_engine.pitch_scale = 0.6
 	_engine.play()

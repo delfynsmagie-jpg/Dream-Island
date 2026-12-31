@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -16,7 +16,7 @@ const GROUPS := {
 	"voisins": ["rues", "direct", "corps", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
-	"animaux": ["direct", "remise", "balade", "compagnon", "ferme", "animaux"],
+	"animaux": ["direct", "remise", "balade", "palmares", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "galerie", "parcours", "arene", "manoir"],
@@ -33,6 +33,7 @@ const LUNDIS := {"printemps": AVRIL, "ete": 21004, "automne": 21095, "hiver": 21
 
 var main: Main
 var out := "user://captures"
+var ranking := ""                    ## « http://… » : le serveur d'essai du classement (serveur/essai/classement.mjs --garder)
 var steps: Array = ALL
 var quality := 1
 var ok := 0
@@ -53,6 +54,8 @@ func _ready() -> void:
 			out = a.trim_prefix("dossier=")
 		elif a.begins_with("qualite="):
 			quality = int(a.trim_prefix("qualite="))
+		elif a.begins_with("classement="):
+			ranking = a.trim_prefix("classement=")
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
 		elif a.begins_with("langue="):
@@ -1811,7 +1814,7 @@ func e_direct() -> void:
 func e_vitrine() -> void:
 	Vitrine.prepare()
 	await _start_state()
-	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 26 and main.folk.all.size() == 16)
+	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 27 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
 
@@ -8175,6 +8178,70 @@ func _beside_spot(x: Interactable) -> Vector2:
 			if not main.room.walk.blocked(q, 0.2) and not way.is_empty() and way[-1].distance_to(q) < 0.4:
 				return q
 	return Vector2.INF
+
+
+func e_palmares() -> void:
+	## Le classement mondial. Sans internet, on dit pourquoi ; avec le serveur d'essai, on regarde, on participe, on se voit, on s'en va.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	Settings.set_v("classement", 0)
+	main._open_friends()
+	if not await check("la page Amis s'ouvre", await wait(func(): return main.panel is AmisPanel, 6.0)):
+		return
+	await pause(0.6)
+	await shot("amis_classement")
+	Porte.web_off = ranking == ""
+	Settings.set_v("salon_internet", true)
+	Caisse.server = ranking
+	await press_text("Classement mondial")
+	var p: PalmaresPanel = null
+	for c in main.panel.get_children():
+		if c is PalmaresPanel:
+			p = c
+	if not await check("le classement s'ouvre", p != null):
+		return
+	await pause(0.8)
+	if ranking == "":
+		await check("sans internet, on dit pourquoi (%s)" % p._note.text, "internet" in p._note.text and p.find_child("Participer", true, false) == null)
+		await shot("classement_sans_internet")
+		p.close()
+		await pause(0.4)
+		await shut()
+		return
+	await check("la liste arrive (%s)" % main.hall.trouble, await wait(func(): return not main.hall.lists.get("solo", {}).is_empty(), 15.0))
+	await pause(0.5)
+	await shot("classement")
+	var d: Dictionary = main.hall.lists.solo
+	var many := int(d.joueurs)
+	await check("douze joueurs, du plus avance au moins avance", many >= 12 and d.moi.is_empty() and range(1, d.tete.size()).all(func(k: int) -> bool: return d.tete[k][5] <= d.tete[k - 1][5]))
+	await check("rien n'est parti sans que je le demande", not Palmares.joined())
+	await press_node(p.find_child("Participer", true, false))
+	await check("me voila dans la liste", await wait(func(): return not main.hall.lists.get("solo", {}).get("moi", []).is_empty(), 15.0))
+	d = main.hall.lists.solo
+	var mine := Avancement.points(Avancement.counts())
+	await check("le serveur compte comme le telephone (%d, %d) : niveau %d, %d %%" % [int(d.moi[5]), mine, int(d.moi[3]), int(d.moi[4])], int(d.moi[5]) == mine and int(d.moi[3]) == Jeu.level() and int(d.moi[4]) == Avancement.percent(Avancement.counts()) and d.moi[2] == Jeu.state.name and int(d.joueurs) == many + 1)
+	await pause(0.6)
+	await shot("classement_moi")
+	await press_node(p.find_child("Detail", true, false))
+	await pause(0.5)
+	await shot("classement_detail")
+	await press_node(p.find_child("Detail", true, false))
+	await press_node(p.find_child("Liste_ile", true, false))
+	await wait(func(): return main.hall.lists.has("ile"), 10.0)
+	await pause(0.5)
+	await shot("classement_iles")
+	await press_node(p.find_child("Liste_solo", true, false))
+	await wait(func(): return not main.hall.busy, 10.0)
+	await press_node(p.find_child("Quitter", true, false))
+	await pause(0.5)
+	await shot("classement_quitter")
+	await press_text("Effacer ma ligne")
+	await check("ma ligne est effacee", await wait(func(): return main.hall.lists.has("solo") and main.hall.lists.solo.moi.is_empty() and int(main.hall.lists.solo.joueurs) == many, 15.0) and not Palmares.joined())
+	p.close()
+	await pause(0.4)
+	Porte.web_off = true
+	Caisse.server = ""
+	await shut()
 
 
 func e_balade() -> void:

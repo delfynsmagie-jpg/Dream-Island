@@ -37,8 +37,9 @@ static func _in(col: String, k: String) -> bool:
 
 
 static func kinds() -> Array:
-	## Les bâtiments du village qui comptent : ceux que l'on construit une fois. Les maisons des voisins sont comptées avec eux.
-	return Quetes.ORDRE
+	## Les bâtiments qui comptent : ceux que l'on construit soi-même. Le reste du village est là dès le premier jour, et les maisons des
+	## voisins sont comptées avec eux.
+	return ChantierUI.OUVRAGES
 
 
 static func counts() -> Dictionary:

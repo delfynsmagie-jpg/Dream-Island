@@ -148,7 +148,7 @@
   "desc": "Découvrir tous les insectes.",
   "icone": "insecte",
   "mesure": "calc:insectes",
-  "n": 24,
+  "n": 40,
   "songes": 1500,
   "titre": "Entomologiste rêveur"
  },
@@ -1258,5 +1258,41 @@
   "n": 50,
   "songes": 600,
   "titre": "Acrobate"
+ },
+ "garage_1": {
+  "nom": "Un toit pour tes roues",
+  "desc": "Bâtir ton garage.",
+  "icone": "voiture",
+  "mesure": "calc:garage",
+  "n": 1,
+  "songes": 400,
+  "titre": ""
+ },
+ "garage_2": {
+  "nom": "Tous les plateaux allumés",
+  "desc": "Ranger les huit véhicules dans ton garage.",
+  "icone": "voiture",
+  "mesure": "calc:vehicules",
+  "n": 8,
+  "songes": 5000,
+  "titre": "Collectionneur de roues"
+ },
+ "deux_1": {
+  "nom": "Accroche-toi !",
+  "desc": "Emmener quelqu'un avec toi, ou te laisser emmener.",
+  "icone": "tandem",
+  "mesure": "stat:a_deux",
+  "n": 1,
+  "songes": 300,
+  "titre": ""
+ },
+ "deux_2": {
+  "nom": "Taxi de l'île",
+  "desc": "Faire quarante balades à deux.",
+  "icone": "tandem",
+  "mesure": "stat:a_deux",
+  "n": 40,
+  "songes": 2500,
+  "titre": "Taxi de l'île"
  }
 }

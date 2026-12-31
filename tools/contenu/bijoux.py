@@ -82,13 +82,13 @@ G = "La Galerie des Merveilles"
 LEGENDES = {
     "galaxie": (("Robe de la galaxie", "Trois volants taillés en étoile, une étoile à chaque pointe. La nébuleuse a accepté d'être repassée."), ("Manteau de la galaxie", "Un manteau d'officier des étoiles : revers d'or, épaulettes à franges, et la nuit entière dans le dos."),
                 ("Diadème de la lune", "Un croissant sur le front, une roue d'étoiles derrière la tête. On ne passe plus les portes de profil."), ("Cape des planètes", "Ta cape, et quatre planètes qui tournent derrière tes épaules. Elles connaissent le chemin."),
-                "Une robe à trois volants, un diadème de lune, une cape où tournent les planètes, des bottines. Elle a son propre geste.", "Un manteau d'officier des étoiles, une couronne de planètes, une cape, des bottes. Elle a son propre geste."),
+                "Robe à volants, diadème de lune, cape aux planètes, bottines. Elle a son propre geste.", "Manteau d'officier des étoiles, couronne, cape aux planètes, bottes. Elle a son propre geste."),
     "phenix": (("Robe du phénix", "Quatre rangs de plumes de feu, cousues une par une. La couturière portait des gants."), ("Armure du phénix", "Un plastron d'or, trois rangs de plumes aux épaules, une traîne de flammes. Il fait toujours beau autour."),
                ("Diadème du phénix", "Deux ailes de feu ouvertes sur les tempes. Quand tu as une idée, elles battent."), ("Ailes du phénix", "Quatre rangs de flammes et cinq longues plumes. Elles brûlent, mais elles ne brûlent rien."),
-               "Une robe de plumes de feu, un diadème ailé, de grandes ailes, des bottines. Elle brûle sans brûler, et elle a son propre geste.", "Un plastron d'or, des épaules de plumes, de grandes ailes, une crête, des bottes. Elle brûle sans brûler, et elle a son propre geste."),
+               "Robe de plumes de feu, diadème ailé, grandes ailes, bottines. Elle a son propre geste.", "Plastron d'or, épaules de plumes, grandes ailes, crête, bottes. Elle a son propre geste."),
     "cristal": (("Robe de cristal", "Deux jupes à facettes, douze glaçons, un flocon sur le cœur. Elle tinte quand tu danses."), ("Armure de cristal", "Des épaules en éclats, un plastron taillé comme un diamant. Le froid te salue en passant."),
                 ("Diadème de givre", "Treize aiguilles de glace, un grand flocon, et des pendants qui ne fondent pas."), ("Ailes de cristal", "Deux rangs d'éclats et une rosace de givre. Elles flottent dans ton dos, sans jamais se toucher."),
-                "Une robe taillée dans la glace, une haute couronne de givre, de grandes ailes, des bottines. Il neige autour de toi, et elle a son propre geste.", "Une armure à facettes, des épaules en éclats, de grandes ailes, une couronne, des bottes. Il neige autour de toi, et elle a son propre geste."),
+                "Robe taillée dans la glace, couronne de givre, ailes, bottines. Elle a son propre geste.", "Armure à facettes, épaules en éclats, ailes, couronne, bottes. Elle a son propre geste."),
 }
 SOMBRES = {"galaxie": ((None, "#17143A"), (None, "#2A0F38"), (None, "#0A2338")), "phenix": ((None, "#5A1210"), (None, "#33104E"), (None, "#0A3550")), "cristal": (("#4A94CE", "#2F6CA8"), ("#8F62D8", "#5E3EA0"), ("#4FC090", "#2F8A66"))}      # le dessous de l'habit d'homme
 COMETE_C = [dict(C("#2A2F78", "#FFD98A", "#FFFFFF"), m=["#5f7bff", "#57e0ff"]), dict(C("#6B2C86", "#FFC4E8", "#FFFFFF"), m=["#ff5fc0", "#ffb46b"]), dict(C("#0F5560", "#C9FFF0", "#FFFFFF"), m=["#1fd8a8", "#7fd0ff"])]
@@ -116,18 +116,21 @@ def galerie(w):
     ids = {x["id"] for x in COMETES} | {"g_%s_%s" % (k, s) for k in LEGENDES for s in ("habit", "diademe")}; w["items"] = [x for x in w["items"] if x["id"] not in ids]; par = {x["id"]: x for x in w["items"]}
     for k, (rf, rh, di, do, tf, th) in LEGENDES.items():
         f = par["g_%s_haut" % k]; f.update(name=rf[0], desc=rf[1], mesh="top_%s_f" % k, pour="f"); h = json.loads(json.dumps(f)); h.update(id="g_%s_habit" % k, name=rh[0], desc=rh[1], mesh="top_%s_h" % k, pour="h")
-        for c, (a, d) in zip(h["colors"], SOMBRES[k]): c.update({"d": d}, **({"a": a} if a else {})); w["items"].insert(w["items"].index(f) + 1, h)
+        for c, (a, d) in zip(h["colors"], SOMBRES[k]): c.update({"d": d}, **({"a": a} if a else {}))
+        w["items"].insert(w["items"].index(f) + 1, h)
         t = par["g_%s_tete" % k]; t["pour"] = "h"; d = json.loads(json.dumps(t)); d.update(id="g_%s_diademe" % k, name=di[0], desc=di[1], mesh="hat_diademe_%s" % k, pour="f"); d.pop("plane", None); w["items"].insert(w["items"].index(t), d); par["g_%s_dos" % k].update(name=do[0], desc=do[1], mesh="dos_%s" % k)
     i = max(k for k, x in enumerate(w["items"]) if x["id"].startswith("g_cristal")) + 1; w["items"][i:i] = COMETES
     w["hair"] = [h for h in w["hair"] if h["id"] not in ("comete_f", "comete_h")] + COIFFES
     p = R.replace("wardrobe.json", "galerie.json"); g = json.load(open(p, encoding="utf-8")); g["articles"] = [a for a in g["articles"] if a["id"] != "parure_comete"]
     for a in g["articles"]:
-        k = a["id"].replace("tenue_", "")
+        k = a["id"].removeprefix("tenue_") if a["id"].startswith("tenue_") else ""      # « phenix » tout court, c'est l'oiseau
         if k in LEGENDES: a["desc"] = LEGENDES[k][4]; a["tenue"] = ["g_%s_%s" % (k, s) for s in ("haut", "diademe", "dos", "pieds")]; a["homme"] = {"nom": a["nom"], "desc": LEGENDES[k][5], "genre": a["genre"], "tenue": ["g_%s_%s" % (k, s) for s in ("habit", "tete", "dos", "pieds")], "image": "tenue_%s_h" % k}
     i = next(k for k, a in enumerate(g["articles"]) if a["id"] == "tenue_galaxie")
-    g["articles"].insert(i, {"id": "parure_comete", "rayon": "vetements", "genre": "Parure complète", "nom": "Parure Comète", "cents": 500, "rarete": "legendaire", "desc": "Lunettes, boucles d'oreilles, coiffure et sac à dos : quatre pièces de lumière, à porter ensemble ou une par une.", "tenue": [x["id"] for x in COMETES[:4]],
-                             "homme": {"nom": "Parure Comète", "desc": "Visière, boucles d'oreilles, coiffure et sac à dos : quatre pièces de lumière, à porter ensemble ou une par une.", "genre": "Parure complète", "tenue": [x["id"] for x in COMETES[4:]], "image": "parure_comete_h"}})
+    g["articles"].insert(i, {"id": "parure_comete", "rayon": "vetements", "genre": "Parure complète", "nom": "Parure Comète", "cents": 500, "rarete": "legendaire", "desc": "Lunettes, boucles, coiffure et sac à dos : quatre pièces de lumière, ensemble ou une par une.", "tenue": [x["id"] for x in COMETES[:4]],
+                             "homme": {"nom": "Parure Comète", "desc": "Visière, boucles, coiffure et sac à dos : quatre pièces de lumière, ensemble ou une par une.", "genre": "Parure complète", "tenue": [x["id"] for x in COMETES[4:]], "image": "parure_comete_h"}})
     json.dump(g, open(p, "w", encoding="utf-8"), ensure_ascii=False, **FORME)
+    # la caisse vend exactement la meme chose
+    json.dump({a["id"]: a.get("piecettes", 0) for a in g["articles"]}, open(R.replace(os.path.join("data", "wardrobe.json"), os.path.join("serveur", "src", "articles.json")), "w", encoding="utf-8"), indent="\t")
 
 
 # ce qui a un motif de fille n'est plus propose a un homme

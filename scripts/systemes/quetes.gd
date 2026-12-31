@@ -5,7 +5,7 @@ extends RefCounted
 ## Une quête se nomme « genre:nom » : pierre, pas:hache, bat:musee, travaux:boutique, maison:3, mission:grisou_1, parler:grisou, niveau.
 
 
-const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "grotte", "bibliotheque", "gare", "kiosque", "grand_port", "galerie", "pension", "aeroport", "quai_cargo"]
+const ORDRE := ["boutique", "port", "couture", "musee", "mairie", "garage", "jardinerie", "atelier", "cafe", "salle_fetes", "loisirs", "grotte", "bibliotheque", "gare", "kiosque", "grand_port", "galerie", "pension", "aeroport", "quai_cargo", "remise"]
 
 
 static func todo() -> Array:
@@ -275,6 +275,10 @@ static func step_needs(k: String) -> Array:
 			return Besoins.rows(best)
 		"maison":
 			return Besoins.rows(Plans.TRAVAUX[2])
+		"remise":
+			return Besoins.rows(Db.batiments.remise)
+		"engin_deux":
+			return Besoins.rows({"prix": int(Db.vehicules.tandem.prix), "niv": int(Db.vehicules.tandem.niv)})
 		"maison_voisin":
 			return Besoins.rows(Plans.MAISONS[0])
 		"combinaison":
@@ -439,7 +443,7 @@ static func place(id: String, main: Main) -> Vector2:
 				return Vector2.INF           # le reste se passe en bas, sur l'île
 			if where in ["ponton", "phare", "ilot", "enigmes"]:
 				return main.sea.spot_of(where)
-			if where in ["aeroport", "quai_cargo"] and not Jeu.home.batiments.values().any(func(o: Dictionary) -> bool: return o.b == where):
+			if where in ["aeroport", "quai_cargo", "remise"] and not Jeu.home.batiments.values().any(func(o: Dictionary) -> bool: return o.b == where):
 				return main.batiments.threshold("mairie")
 			if where == "arbre_lumiere":
 				var t := Nuages.tree_of_light()

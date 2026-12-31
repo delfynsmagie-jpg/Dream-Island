@@ -807,6 +807,141 @@
    "sac_dos",
    "metiers",
    10
+  ],
+  [
+   "courses_voiture",
+   1,
+   "Finir {n} courses de voitures",
+   5,
+   "voiture",
+   "voitures",
+   14
+  ],
+  [
+   "courses_moto",
+   1,
+   "Finir {n} courses de motos",
+   5,
+   "moto",
+   "motos",
+   14
+  ],
+  [
+   "derapages",
+   4,
+   "Réussir {n} dérapages en course",
+   5,
+   "derapage",
+   "voitures",
+   80
+  ],
+  [
+   "figures",
+   3,
+   "Réussir {n} figures à moto",
+   5,
+   "moto",
+   "motos",
+   60
+  ],
+  [
+   "pepites",
+   1,
+   "Trouver {n} pépites d'or dans les rochers",
+   6,
+   "or",
+   "pepite",
+   10
+  ],
+  [
+   "achats_marche",
+   3,
+   "Acheter {n} articles au marché",
+   3,
+   "etal",
+   "etal",
+   40
+  ],
+  [
+   "a_deux",
+   1,
+   "Emmener quelqu'un {n} fois sur ton engin",
+   11,
+   "tandem",
+   "deux",
+   12
+  ],
+  [
+   "abysse_prises",
+   4,
+   "Remonter {n} trouvailles des abysses",
+   14,
+   "bulles",
+   "abysses",
+   90
+  ],
+  [
+   "bernards",
+   1,
+   "Vaincre {n} fois le Roi Bernard",
+   15,
+   "coffre",
+   "temple",
+   5
+  ],
+  [
+   "combats_gagnes",
+   1,
+   "Gagner {n} combats à l'arène",
+   15,
+   "gant",
+   "arene",
+   12
+  ],
+  [
+   "barons",
+   1,
+   "Battre {n} fois le Baron du manoir",
+   15,
+   "fantome",
+   "manoir",
+   5
+  ],
+  [
+   "parcours",
+   1,
+   "Finir {n} fois le Grand Parcours",
+   15,
+   "sauter",
+   "parcours",
+   8
+  ],
+  [
+   "vols",
+   1,
+   "Décoller {n} fois",
+   20,
+   "avion",
+   "vols",
+   14
+  ],
+  [
+   "etoiles_vol",
+   2,
+   "Gagner {n} étoiles dans les airs",
+   20,
+   "etoile",
+   "vols",
+   30
+  ],
+  [
+   "achats_cargo",
+   2,
+   "Acheter {n} articles au bateau de marchandises",
+   25,
+   "cargo",
+   "cargo",
+   30
   ]
  ]
 }

@@ -20,8 +20,9 @@ const SORTES = ["solo", "ile", "essai"]; //     les joueurs, les îles à plusie
 const TETE = 100; //                            lignes montrées en haut
 const AUTOUR = 3; //                            et de chaque côté de soi
 const NAISSANCE = Date.UTC(2026, 11, 20); //    le jeu est né ce jour-là
-const PAR_JOUR = 15000; //                      éclats que l'on peut gagner en une journée, en comptant large
-const DEPART = 8000;
+const PAR_JOUR = 6000; //                       éclats que l'on peut gagner en une journée, en comptant large
+const DEPART = 6000;
+const ELAN = 400; //                            et d'un seul coup, entre deux envois (le jeu en laisse au moins quatre minutes)
 const LIGNES = 200000;
 const OUBLI = 400 * 86400e3; //                 une ligne que personne n'a mise à jour depuis plus d'un an s'efface
 const CACHE = 3; //                             signalements de joueurs différents avant de cacher un nom
@@ -149,7 +150,8 @@ export class Classement extends DurableObject {
 		const avant = this.lire("SELECT * FROM lignes WHERE id = ? AND sorte = ?", id, sorte)[0];
 		if (!avant && this.lire("SELECT COUNT(*) AS n FROM lignes")[0].n >= LIGNES) return { refus: "plus_tard" };
 		// ce que l'on peut avoir gagné, au plus : depuis la dernière fois, ou depuis que le jeu existe
-		const plafond = avant ? avant.eclats + DEPART / 4 + ((t - avant.maj) / 86400e3) * PAR_JOUR : DEPART + ((t - NAISSANCE) / 86400e3) * PAR_JOUR;
+		let plafond = DEPART + ((t - NAISSANCE) / 86400e3) * PAR_JOUR;
+		if (avant) plafond = Math.min(plafond, avant.eclats + Math.min(ELAN, ((t - avant.maj) / 240e3) * ELAN) + ((t - avant.maj) / 86400e3) * PAR_JOUR);
 		const e = Math.max(entier(eclats, Math.floor(plafond)), 0);
 		const c = compter(e, comptes);
 		// à égalité de points, le premier arrivé reste devant

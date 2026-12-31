@@ -63,5 +63,8 @@ node essai/essai.mjs "wss://$HOTE" || { sleep 20; node essai/essai.mjs "wss://$H
 ETAT=$(curl -fsS --max-time 20 --retry 3 "https://$HOTE/galerie") || { echo "ECHEC : la caisse de la Galerie ne répond pas."; exit 1; }
 [ "$(jq -r '.cle | startswith("-----BEGIN PUBLIC KEY-----")' <<< "$ETAT")" = true ] || { echo "ECHEC : la caisse n'a pas donné sa clé."; exit 1; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST -d '{}' "https://$HOTE/galerie/valider")" = 400 ] || { echo "ECHEC : la caisse accepte n'importe quoi."; exit 1; }
+# le classement mondial : il répond, et il refuse ce qui n'est pas du jeu
+curl -fsS --max-time 20 --retry 3 "https://$HOTE/classement?sorte=essai" | jq -e '.tete | type == "array"' > /dev/null || { echo "ECHEC : le classement ne répond pas."; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST -d '{}' "https://$HOTE/classement")" = 400 ] || { echo "ECHEC : le classement accepte n'importe quoi."; exit 1; }
 echo "CAISSE ouverte=$(jq -r .ouverte <<< "$ETAT")"
 echo "CLE_PUBLIQUE $(jq -r .cle <<< "$ETAT" | base64 -w0)"

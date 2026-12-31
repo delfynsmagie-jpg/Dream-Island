@@ -171,6 +171,10 @@ static func value(m: String) -> int:
 			return Navigation.found()
 		"large":
 			return Navigation.species()
+		"garage":
+			return int(Garage.where() != "")
+		"vehicules":
+			return Vehicules.owned().size() if Garage.where() != "" else 0
 	return 0
 
 
@@ -328,7 +332,8 @@ static func trial_text(g: Dictionary) -> String:
 			var t := String(o[2]).replace("{n}", _thousands(n))
 			if n == 1:
 				# « Partir 1 fois », « Déterrer 1 fossile » : au singulier, le nom perd son s
-				for w: Array in [["œufs", "œuf"], ["pots de miel", "pot de miel"], ["fossiles", "fossile"], ["cristaux", "cristal"], ["champilunes", "champilune"], ["chansons", "chanson"], ["larmes", "larme"], ["dessins sur des objets", "dessin sur un objet"], ["dessins", "dessin"], ["étoiles d'or", "étoile d'or"], ["petites annonces", "petite annonce"], ["cadeaux", "cadeau"], ["services", "service"], ["plats", "plat"], ["parties", "partie"], ["photos", "photo"], ["cachées", "cachée"]]:
+				for w: Array in [["œufs", "œuf"], ["pots de miel", "pot de miel"], ["fossiles", "fossile"], ["cristaux", "cristal"], ["champilunes", "champilune"], ["chansons", "chanson"], ["larmes", "larme"], ["dessins sur des objets", "dessin sur un objet"], ["dessins", "dessin"], ["étoiles d'or", "étoile d'or"], ["petites annonces", "petite annonce"], ["cadeaux", "cadeau"], ["services", "service"], ["plats", "plat"], ["parties", "partie"], ["photos", "photo"], ["cachées", "cachée"], ["courses", "course"],
+						["dérapages", "dérapage"], ["figures", "figure"], ["pépites", "pépite"], ["articles", "article"], ["trouvailles", "trouvaille"], ["combats", "combat"], ["étoiles", "étoile"]]:
 					t = t.replace(w[0], w[1])
 			return t
 	return ""
@@ -395,6 +400,11 @@ static func _can(what: String) -> bool:
 			return int(Jeu.state.stats.get("metiers", 0)) > 0
 		"nuages":
 			return int(Jeu.state.stats.get("nuages", 0)) > 0
+		"deux":
+			return Vehicules.owned().any(Monture.two)
+		"voitures", "motos", "pepite", "etal", "temple", "arene", "manoir", "parcours", "vols", "cargo":
+			# déjà fait au moins une fois : on sait où c'est, et comment y aller
+			return int(Jeu.state.stats.get({"voitures": "courses_voiture", "motos": "courses_moto", "pepite": "pepites", "etal": "achats_marche", "temple": "temples", "arene": "combats", "manoir": "manoirs", "cargo": "achats_cargo"}.get(what, what), 0)) > 0
 	return true
 
 

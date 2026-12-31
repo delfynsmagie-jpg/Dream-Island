@@ -318,7 +318,7 @@ static func counters() -> Dictionary:
 		for k: String in Missions.LABELS:
 			_counters[k] = true
 		for k: String in ["dessins_portes", "dessins_murs", "passages", "secrets_grotte", "prismes", "coffres", "oeuf_trouve", "chaleurs", "larmes", "compagnons", "gateries", "betes", "calins", "poussins", "oeufs_dores", "accueil_poule", "accueil_mouton", "bois", "roches", "vendus", "achats_boutique", "poses", "roule", "poissons", "achats_port", "achats_couture", "tenues", "insectes", "fouilles", "achats_jardinerie", "nage", "plongees", "semis", "arrosages", "transformes", "recoltes",
-				"achats_atelier", "achats_cafe", "plats", "danses", "parties", "livres", "modelages", "voyages", "trous", "fossiles", "dons", "songes_gagnes", "talks", "picked", "gifts", "demandes", "histoires", "vehicules", "recettes", "fabriques", "objectifs"]:
+				"achats_atelier", "achats_cafe", "plats", "danses", "parties", "livres", "modelages", "voyages", "trous", "fossiles", "dons", "songes_gagnes", "talks", "picked", "gifts", "demandes", "histoires", "vehicules", "recettes", "fabriques", "objectifs", "sorties_garage"]:
 			_counters[k] = true
 		# le Monde des Nuages et la dernière fête : ce qui est réveillé, donné ou posé sur la table l'est pour tout le monde
 		for k: String in ["nuages", "grand_soleil", "ilot_oublie", "pierre_ciel", "longue_vue_ciel", "bonds_ciel", "gouttes_ciel", "invitations", "grande_nuit"]:

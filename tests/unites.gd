@@ -63,13 +63,13 @@ func t_contenu() -> void:
 
 func t_modeles() -> void:
 	var names := {}
-	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures", "avatar_galerie", "avatar_h", "avatar_f", "avatar_homme", "avatar_plongee"]:
+	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures", "avatar_galerie", "avatar_h", "avatar_f", "avatar_homme", "avatar_plongee", "avatar_bijoux"]:
 		var n: Node = load("res://assets/models/%s.glb" % f).instantiate()
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			names[String(m.name)] = true
 		n.free()
 	for it in Db.wardrobe["items"]:
-		check("modele de %s (%s)" % [it.id, it.mesh], names.has(it.mesh) or it.slot == "effet" and it.mesh == "" and Atours.EFFETS.has(it.fx))
+		check("modele de %s (%s)" % [it.id, it.mesh], names.has(it.mesh) or it.slot == "effet" and it.mesh == "" and Atours.EFFETS.has(it.fx) or it.slot == "coiffe" and names.has("hair_" + String(it.coiffure)))
 	for h in Db.wardrobe.hair:
 		check("coiffure %s" % h.id, names.has("hair_" + h.id))
 
@@ -1641,7 +1641,7 @@ func t_heures_quetes() -> void:
 	Jeu.state.world.batiments["mairie"] = {"b": "mairie", "x": 0.0, "z": 0.0, "r": 0.0, "v": 0, "j": 0}
 	_market_day()
 	var timed := Guide.steps().filter(func(s: String) -> bool: return not Guide.hours_of(s).is_empty())
-	check("les etapes a heure fixe (%s)" % ", ".join(timed), timed.size() == 13)
+	check("les etapes a heure fixe (%s)" % ", ".join(timed), timed.size() == 17)
 	for s: String in timed:
 		var h := Guide.hours_of(s)
 		for x: String in Guide.steps():
@@ -1786,14 +1786,14 @@ func t_abattre() -> void:
 
 func t_vehicules() -> void:
 	## Achat, couleur, niveau, et vitesse utile de chaque véhicule.
-	check("quatre vehicules a vendre, un nuage qui se merite, un bateau pour la mer, un avion et un helicoptere pour le ciel", Vehicules.sold().size() == 4 and Db.vehicules.size() == 8 and Vehicules.owned().is_empty() and Vehicules.current() == "")
+	check("cinq vehicules a vendre, un nuage, une voiture et une moto qui se meritent, un bateau pour la mer, un avion et un helicoptere pour le ciel", Vehicules.sold().size() == 5 and Db.vehicules.size() == 11 and Vehicules.owned().is_empty() and Vehicules.current() == "")
 	for id: String in Db.vehicules:
 		var v: Dictionary = Db.vehicules[id]
 		check("%s : plus rapide que la course" % id, float(v.v) > Player.RUN_SPEED + 0.8)
 		check("%s : icone et couleurs" % id, ResourceLoader.exists("res://assets/icons/%s.png" % (id if not v.get("mer", false) else "ancre")) and v["var"].size() == 6)
 		for c in 6:
 			check("%s : vignette %d" % [id, c], ResourceLoader.exists("res://assets/icons/objets/veh_%s_%d.png" % [id, c]))
-		check("%s : modele" % id, Modeles.mesh(String(v.get("fichier", "vehicules")), id) != null and (id in ["roller", "nuage", "bateau"] or v.get("air", false) or Modeles.mesh("vehicules", id + "_roue") != null))
+		check("%s : modele" % id, Modeles.mesh(String(v.get("fichier", "vehicules")), id) != null and (id in ["roller", "nuage", "bateau"] or v.get("air", false) or Modeles.mesh(String(v.get("fichier", "vehicules")), id + "_roue") != null))
 	Jeu.state.songes = 5000
 	check("trop tot au niveau 1", Vehicules.buy("trottinette", 0) != "" and Vehicules.owned().is_empty())
 	check("le nuage ne se vend pas", Vehicules.buy("nuage", 0) != "" and Vehicules.owned().is_empty() and int(Jeu.state.songes) == 5000)
@@ -5703,11 +5703,12 @@ func t_galerie_tenues() -> void:
 			continue
 		var l := Etalage.outfit(x.id)
 		for w: String in x.tenue:
-			check("%s : %s est mise" % [x.id, w], l[Db.wardrobe_item(w).slot] == [w, 0])
+			var it := Db.wardrobe_item(w)
+			check("%s : %s est mise" % [x.id, w], l[it.slot] == [w, 0] if it.slot != "coiffe" else String(Db.wardrobe.hair[int(l.hair)].id) == String(it.coiffure))
 		check("%s : un ami la voit telle quelle" % x.id, Protocole.look(l) == l or Protocole.look(l).top == l.top)
 		a.apply_look(l)
 		check("%s : ses effets" % x.id, a.magic().is_empty() or a.atours != null and a.atours.list == a.magic())
-		check("%s : le geste « Merveille »" % x.id, a.wonder() == (x.rarete == "legendaire"))
+		check("%s : le geste « Merveille »" % x.id, a.wonder() == (x.rarete == "legendaire" and x.id != "parure_comete"))
 	a.apply_look(Avatar.default_look())
 	check("on se change : tout s'eteint", a.magic().is_empty() and a.atours.list.is_empty() and a.atours._bits.is_empty() and not a.wonder())
 	a.queue_free()

@@ -215,3 +215,4 @@ func leave(id: String) -> void:
 		await main.get_tree().process_frame
 	if not main.inside and not main.wheels.riding():
 		main.wheels.toggle(id)
+		Jeu.stat("sorties_garage")

@@ -33,9 +33,9 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       # la caisse s'essaie avec un faux Google avant de partir : aucun argent, aucune clé
-      - name: Essayer la caisse
+      - name: Essayer la caisse et le classement
         working-directory: serveur
-        run: node essai/galerie.mjs && node essai/articles.mjs
+        run: node essai/galerie.mjs && node essai/articles.mjs && node essai/classement.mjs
 
       - name: Installer le serveur
         env:

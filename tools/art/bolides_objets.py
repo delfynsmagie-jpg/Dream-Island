@@ -175,7 +175,7 @@ M_OBJ = {
     "volant_or": (volant_or, "Volant d'or", "m", "deco", "partout", VO, "Il ne conduit rien, mais il indique toujours la bonne direction.", dict(petit=True, rond=True, rayon=0.17)),
     "borne_essence": (borne_essence, "Vieille pompe à essence", "f", "lumiere", "partout", V1_, "À sec depuis longtemps. Elle sert encore de la limonade.", dict(lum=[0, 1.50, 0.10, 0.9, 4.2, "#ffeec0"])),
     "enseigne_moto": (enseigne_moto, "Néon du canyon", "m", "mur", "mur", [["#33304A", "#FF9A3D", "#6FE3F0"], ["#5B2E4A", "#FF7FA8", "#FFE08A"], ["#1F3F4A", "#7FF0C8", "#FFD35C"], ["#3F3560", "#B99AFF", "#FF9ACB"]], "Il grésille un peu. C'est sa façon de ronronner.", dict(lum=[0, 0.0, 0.30, 0.9, 3.4, "#ffc890"], neon=0.85)),
-    "tabouret_piston": (tabouret_piston, "Tabouret piston", "m", "assise", "partout", [["#F2564E", "#DDE4F0", "#FFFFFF"], ["#FF9A3D", "#AEB8CC", "#33304A"], ["#3FA9A3", "#DDE4F0", "#FFE08A"], ["#33304A", "#F2C24E", "#FFFFFF"]], "Il monte et il descend, mais seulement quand personne ne regarde.", dict(rond=True, rayon=0.21, assise=[[0, 0, 0, 0.105]])),
+    "tabouret_piston": (tabouret_piston, "Tabouret piston", "m", "assise", "partout", [["#F2564E", "#DDE4F0", "#FFFFFF"], ["#FF9A3D", "#AEB8CC", "#33304A"], ["#3FA9A3", "#DDE4F0", "#FFE08A"], ["#33304A", "#F2C24E", "#FFFFFF"]], "Il monte et il descend, mais seulement quand personne ne regarde.", dict(rond=True, rayon=0.21, assise=[[0, 0, 0, 0.245]])),
     "moto_or": (moto_or, "Moto d'or", "f", "deco", "partout", VO, "Elle a fait le tour du canyon. En rêve, et en première.", dict(petit=True, rond=True, rayon=0.22)),
 }
 

@@ -31,6 +31,11 @@ const PAS := {
 	"vehicule": ["Acheter un véhicule", "Trottinette, vélo, rollers ou skateboard : entre dans le magasin et touche celui qui te plaît.", "velo", "garage"],
 	"rouler": ["Rouler 200 mètres", "Dehors, touche le bouton du véhicule pour monter dessus, puis en avant !", "trottinette", ""],
 
+	"remise": ["Construire ton garage", "Aubin a les plans, à la mairie : « Je voudrais bâtir mon garage ». Tu choisis où le poser, et tous tes véhicules y ont leur place.", "voiture", "remise"],
+	"sortie_garage": ["Repartir de ton garage", "Entre, approche-toi d'un véhicule, et choisis « Sortir avec ». La grande porte s'ouvre, et tu es déjà en selle.", "velo", "remise"],
+	"engin_deux": ["Avoir un engin à deux places", "Le tandem est chez Ventôse. La voiture et la moto du Circuit Étincelle, ton bateau, ton avion et ton hélicoptère ont aussi une deuxième place.", "tandem", "garage"],
+	"balade": ["Emmener quelqu'un", "Choisis ton engin à deux places, parle à un voisin et propose-lui « Tu viens faire un tour ? ». Un ami en visite, lui, monte tout seul derrière toi.", "amis", ""],
+
 	"voir_piste": ["Passer le portail du circuit", "Une grande arche arc-en-ciel, avec une étoile tout en haut. Traverse-la entre 8 h et 22 h, puis choisis ta course.", "circuit", "portail_rollers"],
 	"course_rollers": ["Finir une course", "Au comptoir, inscris-toi. Trois tours, cinq habitants, et toi. Tout est prêté.", "drapeau", "portail_rollers"],
 	"elan": ["Prendre trois élans", "Pendant la course, « Élan » ou « Turbo » te fait filer. Il se recharge tout seul, et chaque étoile ramassée le remplit un peu.", "chrono", "portail_rollers"],
@@ -227,6 +232,7 @@ const CHAPITRES := [
 	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
+	["remise", "Un toit pour tes roues", "voiture", ["borne_essence", 1], ["remise", "sortie_garage"]],
 	["marche", "Jour de marché", "etal", ["panier_moisson", 1], ["etal", "achat_marche"]],
 	["poules", "Cot cot !", "poule", ["abreuvoir", 1], ["poulailler", "premiere_poule", "nourrir", "cinq_oeufs"]],
 	["dessin", "Un coup de pinceau", "palette", ["chevalet", 1], ["dessiner", "porter_dessin", "poser_dessin", "mur_dessin"]],
@@ -238,6 +244,7 @@ const CHAPITRES := [
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
+	["a_deux", "En route, à deux !", "tandem", ["tabouret_piston", 2], ["engin_deux", "balade"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
 	["large", "Prendre le large", "ancre", ["cloche_bord", 1], ["bateau", "en_mer", "deux_ilots", "peche_large", "tour_ile", "vieux_phare"]],
 	["enigmes", "Les énigmes de Maître Rébus", "recherche", ["echiquier", 1], ["ilot_enigmes", "premiere_lampe", "coffre_rebus"]],
@@ -258,7 +265,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"remise": "remise", "a_deux": "tandem", "compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -522,7 +529,13 @@ static func ok(id: String) -> bool:
 			return _stat("combats_gagnes") > 0
 		"manoir":
 			return _stat("barons") > 0
-		"aeroport", "quai_cargo":
+		"sortie_garage":
+			return _stat("sorties_garage") > 0
+		"engin_deux":
+			return Vehicules.store().a.keys().any(Monture.two)
+		"balade":
+			return _stat("a_deux") > 0
+		"aeroport", "quai_cargo", "remise":
 			return w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == id)
 		"jeu_vol":
 			return _stat("vol_anneaux") + _stat("vol_colis") + _stat("vol_ballons") > 0

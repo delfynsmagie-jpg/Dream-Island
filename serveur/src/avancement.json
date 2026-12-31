@@ -5,22 +5,22 @@
    "id": "quetes",
    "nom": "Quêtes",
    "icone": "quete",
-   "max": 164,
+   "max": 168,
    "pts": 20
   },
   {
    "id": "chapitres",
    "nom": "Chapitres finis",
    "icone": "livre",
-   "max": 44,
+   "max": 46,
    "pts": 60
   },
   {
    "id": "batiments",
-   "nom": "Bâtiments",
+   "nom": "Grands ouvrages",
    "icone": "construire",
-   "max": 20,
-   "pts": 80
+   "max": 3,
+   "pts": 200
   },
   {
    "id": "maison",
@@ -61,21 +61,21 @@
    "id": "objets",
    "nom": "Meubles différents",
    "icone": "meuble",
-   "max": 450,
+   "max": 459,
    "pts": 5
   },
   {
    "id": "tenues",
    "nom": "Vêtements",
    "icone": "cintre",
-   "max": 94,
+   "max": 105,
    "pts": 5
   },
   {
    "id": "succes",
    "nom": "Succès",
    "icone": "medaille",
-   "max": 140,
+   "max": 144,
    "pts": 40
   },
   {
@@ -89,7 +89,7 @@
    "id": "vehicules",
    "nom": "Véhicules",
    "icone": "velo",
-   "max": 10,
+   "max": 11,
    "pts": 60
   },
   {

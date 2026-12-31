@@ -403,6 +403,8 @@ func _works() -> void:
 	for q: Array in [["quai_cargo", Vector2(-60.0, 24.0)], ["aeroport", Vector2(52.0, 32.0)]]:
 		_float_out(q[0], q[1])
 	wm.build_grid()
+	_set_down("remise", [Vector2(-38.0, 12.0), Vector2(-46.0, 14.0), Vector2(47.0, 12.0), Vector2(56.0, 14.0), Vector2(34.0, 24.0), Vector2(20.0, 30.0)])
+	wm.build_grid()
 	_roads()
 	wm.build_grid()
 	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == "arche_arc"):
@@ -473,6 +475,24 @@ func _newcomers() -> void:
 				print("NOUVEAU ", id, " ", p)
 				break
 	print("SUITE batiments=%d poses=%d, sans place : %s" % [w.batiments.size(), w.poses.size(), Vitrine.outdoors().filter(func(id: String) -> bool: return not w.poses.values().any(func(o: Dictionary) -> bool: return o.i == id))])
+
+
+func _set_down(b: String, spots: Array) -> void:
+	## Un bâtiment à terre, à la première place libre qui a de l'espace devant sa porte.
+	var w: Dictionary = Jeu.monde
+	if w.batiments.has(b):
+		return
+	for p: Vector2 in spots:
+		for r: float in [0.0, 45.0, 315.0, 90.0, 270.0]:
+			var c := ba.suggest(b, p, r)
+			var d := Batiments.local2(c, deg_to_rad(r), 0.0, Batiments.half_of(b).y + 2.6)
+			if ba.check(b, c.x, c.y, r) == "" and c.distance_to(p) < 14.0 and not wm.touches(d, 1.2) and D.is_ground(d.x, d.y):
+				w.batiments[b] = {"b": b, "x": c.x, "z": c.y, "r": r, "v": 0, "j": 0}
+				ba.put(b)
+				_reserve()
+				print("%s posé en %s, tourné de %d" % [b, c, int(r)])
+				return
+	print("ECHEC ", b)
 
 
 func _float_out(b: String, around: Vector2) -> void:

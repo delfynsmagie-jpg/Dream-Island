@@ -308,7 +308,7 @@
    "nom": "Parure Comète",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Lunettes, boucles d'oreilles, coiffure et sac à dos : quatre pièces de lumière, à porter ensemble ou une par une.",
+   "desc": "Lunettes, boucles, coiffure et sac à dos : quatre pièces de lumière, ensemble ou une par une.",
    "tenue": [
     "g_comete_yeux_f",
     "g_comete_oreilles_f",
@@ -317,7 +317,7 @@
    ],
    "homme": {
     "nom": "Parure Comète",
-    "desc": "Visière, boucles d'oreilles, coiffure et sac à dos : quatre pièces de lumière, à porter ensemble ou une par une.",
+    "desc": "Visière, boucles, coiffure et sac à dos : quatre pièces de lumière, ensemble ou une par une.",
     "genre": "Parure complète",
     "tenue": [
      "g_comete_yeux_h",
@@ -335,7 +335,7 @@
    "nom": "Tenue Galaxie",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Une robe à trois volants, un diadème de lune, une cape où tournent les planètes, des bottines. Elle a son propre geste.",
+   "desc": "Robe à volants, diadème de lune, cape aux planètes, bottines. Elle a son propre geste.",
    "tenue": [
     "g_galaxie_haut",
     "g_galaxie_diademe",
@@ -344,7 +344,7 @@
    ],
    "homme": {
     "nom": "Tenue Galaxie",
-    "desc": "Un manteau d'officier des étoiles, une couronne de planètes, une cape, des bottes. Elle a son propre geste.",
+    "desc": "Manteau d'officier des étoiles, couronne, cape aux planètes, bottes. Elle a son propre geste.",
     "genre": "Tenue complète",
     "tenue": [
      "g_galaxie_habit",
@@ -362,7 +362,7 @@
    "nom": "Tenue Phénix",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Une robe de plumes de feu, un diadème ailé, de grandes ailes, des bottines. Elle brûle sans brûler, et elle a son propre geste.",
+   "desc": "Robe de plumes de feu, diadème ailé, grandes ailes, bottines. Elle a son propre geste.",
    "tenue": [
     "g_phenix_haut",
     "g_phenix_diademe",
@@ -371,7 +371,7 @@
    ],
    "homme": {
     "nom": "Tenue Phénix",
-    "desc": "Un plastron d'or, des épaules de plumes, de grandes ailes, une crête, des bottes. Elle brûle sans brûler, et elle a son propre geste.",
+    "desc": "Plastron d'or, épaules de plumes, grandes ailes, crête, bottes. Elle a son propre geste.",
     "genre": "Tenue complète",
     "tenue": [
      "g_phenix_habit",
@@ -389,7 +389,7 @@
    "nom": "Tenue Cristal",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Une robe taillée dans la glace, une haute couronne de givre, de grandes ailes, des bottines. Il neige autour de toi, et elle a son propre geste.",
+   "desc": "Robe taillée dans la glace, couronne de givre, ailes, bottines. Elle a son propre geste.",
    "tenue": [
     "g_cristal_haut",
     "g_cristal_diademe",
@@ -398,7 +398,7 @@
    ],
    "homme": {
     "nom": "Tenue Cristal",
-    "desc": "Une armure à facettes, des épaules en éclats, de grandes ailes, une couronne, des bottes. Il neige autour de toi, et elle a son propre geste.",
+    "desc": "Armure à facettes, épaules en éclats, ailes, couronne, bottes. Elle a son propre geste.",
     "genre": "Tenue complète",
     "tenue": [
      "g_cristal_habit",
@@ -486,26 +486,8 @@
    "nom": "Phénix",
    "cents": 500,
    "rarete": "legendaire",
-   "desc": "Une robe de plumes de feu, un diadème ailé, de grandes ailes, des bottines. Elle brûle sans brûler, et elle a son propre geste.",
-   "bete": "phenix",
-   "tenue": [
-    "g_phenix_haut",
-    "g_phenix_diademe",
-    "g_phenix_dos",
-    "g_phenix_pieds"
-   ],
-   "homme": {
-    "nom": "Phénix",
-    "desc": "Un plastron d'or, des épaules de plumes, de grandes ailes, une crête, des bottes. Elle brûle sans brûler, et elle a son propre geste.",
-    "genre": "Créature fantastique",
-    "tenue": [
-     "g_phenix_habit",
-     "g_phenix_tete",
-     "g_phenix_dos",
-     "g_phenix_pieds"
-    ],
-    "image": "tenue_phenix_h"
-   }
+   "desc": "Il a mille ans, et il a peur des souris. Ne le dis à personne.",
+   "bete": "phenix"
   },
   {
    "id": "table_rosace",

@@ -256,7 +256,7 @@ func _fill() -> void:
 		"batiment":
 			if Jeu.creative():
 				# tout le village est au choix : chaque bâtiment se pose une fois
-				for b: String in ["maison"] + Quetes.ORDRE + Residents.ids().map(func(w: String) -> String: return Db.habitants[w].lieu) + OUVRAGES:
+				for b: String in ["maison"] + Quetes.ORDRE + Residents.ids().map(func(w: String) -> String: return Db.habitants[w].lieu):
 					if Db.points.has(b) and not Quetes.built(b) and chantier.main.batiments.find(b) == "":
 						var c := _card(Db.icon("bat_" + b), func() -> void:
 							chantier.start_building(b)

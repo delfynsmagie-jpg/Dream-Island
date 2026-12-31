@@ -10,6 +10,8 @@ Il permet à des joueurs qui ne sont pas sur le même Wi-Fi de se retrouver, dan
 - Il ne garde ni adresse, ni message, ni partie solo, et n'écrit aucun journal.
 - Il tient la caisse de la Galerie des Merveilles : il demande à Google si un achat est vrai, et signe un reçu (voir `docs/GALERIE.md`). Il garde pour cela le numéro de commande et le reçu, sous un numéro de compte tiré au hasard. Ni nom, ni carte.
 
+- Il tient le classement mondial, pour ceux qui l'ont demandé : le nom du personnage, son niveau, son avancement et ses points, sous un numéro tiré au hasard. Il compte les points lui-même, avec la même table que le jeu (`src/avancement.json`), refuse les noms qui ne vont pas, et cache un nom que trois joueurs ont signalé. On s'en va d'un geste : la ligne s'efface. Une ligne que personne n'a mise à jour depuis 400 jours s'efface aussi.
+
 Le jeu, lui, vérifie tout ce qu'il reçoit : un autre joueur ne peut toucher ni à la partie, ni à l'île, ni au sac de personne. En ville, on se parle seulement avec des phrases toutes faites.
 
 ## L'installer (une fois)
@@ -52,6 +54,7 @@ npx wrangler dev --port 8787
 node essai/essai.mjs
 node essai/galerie.mjs     # la caisse, avec un faux Google ; il lance son propre serveur
 node essai/articles.mjs
+node essai/classement.mjs  # le classement mondial ; il lance aussi son propre serveur
 ```
 
 Puis, avec le jeu : `godot --headless --path .. res://tests/duo.tscn -- role=hote scene=ville relais=ws://127.0.0.1:8787/ville …`
