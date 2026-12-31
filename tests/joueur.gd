@@ -1575,6 +1575,8 @@ func p_nourrir() -> void:
 			await act()                      # un œuf attend : on le ramasse d'abord
 		await pause(1.0)
 		await wait(playing, 6.0)
+		if home.label.begins_with("Nourrir") and int(Jeu.state.stats.get("repas", 0)) == 0:
+			continue                         # l'œuf est dans le sac : on peut la nourrir tout de suite
 		Clock.shift += 1900.0
 		await pause(1.2)
 

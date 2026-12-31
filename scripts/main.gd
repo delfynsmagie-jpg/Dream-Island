@@ -120,6 +120,7 @@ var news: Annonce
 var dlg := Dialogue.new()
 var talk_with: Villager
 var current: Interactable
+var _said := ""                       ## ce que disait son bouton quand on l'a affiché
 var _aimed: Interactable             ## ce que proposait le bouton quand le doigt s'est posé
 var _offered := [null, 0]            ## l'action d'avant, et l'instant où elle a changé (ms)
 var pending: Interactable
@@ -1284,6 +1285,7 @@ func _find_interaction() -> void:
 		_offered = [current, Time.get_ticks_msec()]
 	if i != current or (i and i.kind == "habitant"):
 		current = i
+		_said = i.label if i else ""
 		if i:
 			i.extra = _extras(i)
 		if i and i.kind == "arbre" and not i.data.get("jeune", false):
@@ -1294,7 +1296,8 @@ func _find_interaction() -> void:
 				hud.say_empty()
 		else:
 			hud.set_action(i)
-	elif i and i.kind == "insecte":
+	elif i and (i.kind == "insecte" or i.label != _said):
+		_said = i.label                  # l'action a changé sous nos yeux (un œuf vient d'être pondu) : les boutons d'à côté aussi
 		var more := _extras(i)           # l'arbre où il s'est posé est arrivé à portée de main, ou n'y est plus
 		if more != i.extra:
 			i.extra = more
