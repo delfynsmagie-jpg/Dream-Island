@@ -184,6 +184,16 @@ func wait(cond: Callable, timeout := 20.0) -> bool:
 	return cond.call()
 
 
+func wait_clock(cond: Callable, seconds := 20.0) -> bool:
+	## Délai compté à la vraie horloge, pour ce qui suit l'heure du téléphone : sans écran, le jeu va bien plus vite qu'elle.
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < end:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return cond.call()
+
+
 func pause(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
@@ -8298,16 +8308,16 @@ func e_nouvel_an() -> void:
 	main.cam.snap()
 	var purse := int(Jeu.state.songes)       # sur une machine lente, le cadeau arrive pendant que l'on regarde le ciel
 	at.call(12, 2026, 31, 23, 59, 47)
-	await check("le compte a rebours", await wait(func(): return is_instance_valid(main.new_year._sign) and main.new_year._sign.n <= 9, 12.0))
+	await check("le compte a rebours", await wait_clock(func(): return is_instance_valid(main.new_year._sign) and main.new_year._sign.n <= 9))
 	await shot("nouvel_an_neuf")
-	await wait(func(): return is_instance_valid(main.new_year._sign) and main.new_year._sign.n <= 2, 12.0)
+	await wait_clock(func(): return is_instance_valid(main.new_year._sign) and main.new_year._sign.n <= 2)
 	await check("aucune autre nouvelle devant", not main.news.busy())
 	await shot("nouvel_an_deux")
-	await check("minuit : bonne annee", await wait(func(): return is_instance_valid(main.new_year._card) and NouvelAn.sky, 12.0))
+	await check("minuit : bonne annee", await wait_clock(func(): return is_instance_valid(main.new_year._card) and NouvelAn.sky))
 	await pause(1.0)
 	await check("le compte s'efface", not is_instance_valid(main.new_year._sign) and not main.news.busy())
 	await shot("nouvel_an_minuit")
-	await check("on peut regarder le ciel", await wait(func(): return main.town._sky.enabled, 4.0))
+	await check("on peut regarder le ciel", await wait_clock(func(): return main.town._sky.enabled, 8.0))
 	main.town._look_up()
 	await pause(4.0)
 	await shot("nouvel_an_ciel")
