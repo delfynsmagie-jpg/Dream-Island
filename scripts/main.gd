@@ -64,6 +64,7 @@ var board: Affiche                   ## le panneau des événements
 var phone: Telephone                 ## le téléphone du joueur : messages, appels, codes
 var nouvelles: Nouvelles             ## ce qui vient de s'ouvrir ou de commencer
 var balloon: Ballon                  ## la montgolfière et le parachute
+var eatery: Restaurant               ## mon restaurant
 var gears: Mecanismes                ## boutons, dalles, portails et portes secrètes
 var treehouse: Cabane                 ## la cabane, sa balançoire, et les bornes de la salle de jeux
 var stable: Ecurie                   ## l'écurie, ses poneys et ses petits
@@ -339,6 +340,7 @@ func _build_systems() -> void:
 	stable = Ecurie.new()
 	treehouse = Cabane.new()
 	gears = Mecanismes.new()
+	eatery = Restaurant.new()
 	wild = Reserve.new()
 	balloon = Ballon.new()
 	board = Affiche.new()
@@ -354,7 +356,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, treehouse, gears]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, treehouse, gears, eatery]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)

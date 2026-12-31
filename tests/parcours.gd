@@ -9736,7 +9736,7 @@ func e_ecurie() -> void:
 	await shot("poney_galop")
 	main.hud.stick = Vector2.ZERO
 	await pause(0.6)
-	main.vehicles.toggle()
+	main.wheels.toggle()
 	await check("on descend", await wait(func(): return main.player.ride.id == "", 4.0))
 	await check("il est revenu dans sa stalle", await wait(func(): return is_instance_valid(main.stable._shown.get("poney:0")), 4.0))
 	# un poulain
@@ -9852,7 +9852,7 @@ func e_dragon() -> void:
 	await shot("dragon_grand")
 	await wait(playing, 10.0)
 	await pause(1.0)
-	main.vehicles.toggle("dragon")
+	main.wheels.toggle("dragon")
 	await check("il nous porte", await wait(func(): return main.player.ride.id == "dragon", 4.0) and is_instance_valid(main.player.ride.beast))
 	await pause(0.5)
 	await check("et il n'est plus derriere", not main.pets.pet.visible)
@@ -9862,7 +9862,7 @@ func e_dragon() -> void:
 	await shot("dragon_vole")
 	main.hud.stick = Vector2.ZERO
 	await pause(0.5)
-	main.vehicles.toggle()
+	main.wheels.toggle()
 	await check("on descend, il nous suit de nouveau", await wait(func(): return main.player.ride.id == "" and main.pets.pet.visible, 5.0))
 	# les tenues
 	Compagnons.choose(1)
@@ -9891,7 +9891,7 @@ func e_dragon() -> void:
 
 func e_cabane() -> void:
 	## Grimper, regarder la pièce, redescendre ; puis la balançoire.
-	if not await _raise("cabane"):
+	if not await _raise("cabane", Vector2(-34, 8)):
 		return
 	main.cam.dist = 11.0
 	await pause(1.0)

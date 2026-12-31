@@ -376,7 +376,7 @@ func _pour(id: String) -> void:
 		Son.play("semer", -4.0)
 		main._float_icon(Db.icon(id), main.player.global_position + Vector3(0, 1.2, 0))
 		var left := ESPECES.size() - here().size()
-		main.hud.toast("La mangeoire est pleine. %s" % ("Quelqu'un viendra peut-être %s" % Clock.after() if left > 0 else "Ils sont tous là, et ils ont bon appétit"), Style.icon("epi"))
+		main.hud.toast("La mangeoire est pleine. %s" % ("Quelqu'un viendra peut-être dans %s" % Clock.after() if left > 0 else "Ils sont tous là, et ils ont bon appétit"), Style.icon("epi"))
 		for e: String in _lives:
 			if likes(e, id):
 				_lives[e].b.hop(2)

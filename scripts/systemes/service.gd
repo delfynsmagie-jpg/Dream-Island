@@ -62,6 +62,14 @@ func duration() -> float:
 	return RANGS[rank][1]
 
 
+func patience() -> float:
+	return float(RANGS[rank][2])
+
+
+func tip_for(_c: Dictionary, q: float) -> int:
+	return roundi(q * 4.0)
+
+
 func menu() -> Array:
 	return PLATS.slice(0, RANGS[rank][3])
 
@@ -105,7 +113,7 @@ func _enter() -> void:
 	var d := room.door
 	r.global_position = Vector3(d.x, room.walk.height(d.x, d.y), d.y)
 	var pts := room.walk.find_path(d, room.walk.free_spot(i.data.at))
-	clients.append({"rig": r, "inter": i, "qui": w, "plat": menu()[_rng.randi() % menu().size()], "pas": Pas.ENTRE, "t": 0.0, "max": float(RANGS[rank][2]), "chemin": pts, "k": 0})
+	clients.append({"rig": r, "inter": i, "qui": w, "plat": menu()[_rng.randi() % menu().size()], "pas": Pas.ENTRE, "t": 0.0, "max": patience(), "chemin": pts, "k": 0})
 	came += 1
 
 
@@ -259,7 +267,7 @@ func _work(delta: float) -> void:
 	var q := clampf(0.55 + left * 0.75, 0.0, 1.0)
 	points += q
 	done += 1
-	var tip := roundi(q * 4.0)
+	var tip := tip_for(c, q)
 	tips += tip
 	c.pas = Pas.MANGE
 	c.t = 0.0

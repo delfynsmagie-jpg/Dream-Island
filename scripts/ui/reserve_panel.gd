@@ -27,5 +27,5 @@ func sheet(e: String) -> Dictionary:
 		[Style.icon("manger"), "Il adore : %s" % ", ".join(f.aime.map(func(id: String) -> String: return "les fleurs" if id == "fleur" else Db.item_name(id).to_lower()))],
 		[Style.icon("soleil" if float(h[0]) < float(h[1]) else "lune"), "Réveillé de %d h à %d h" % [int(h[0]), int(h[1])]]]
 	if int(Reserve.row(e).get("k", -9)) == Clock.tour:
-		l.append([Style.icon("chrono"), "Une autre caresse comptera %s" % Clock.after()])
+		l.append([Style.icon("chrono"), "Une autre caresse comptera dans %s" % Clock.after()])
 	return {"tex": Db.icon("bete_" + e), "nom": f.nom, "sous": "Il vit ici, et le portail est ouvert" if e != "tortue" else "Elle vit ici, et le portail est ouvert", "desc": f.sait, "lignes": l}

@@ -15,7 +15,7 @@ const PIECES := {
 	"arcade": {"nom": "Salle de jeux", "niveau": 9, "de": "cave", "a": 118.0, "icone": "borne", "papier": 13, "sol": 14, "m": [
 		["borne_casse", -1.35, -1.62, 22, 0], ["borne_train", -0.32, -1.98, 6, 0], ["borne_mouton", 0.72, -1.90, -12, 0], ["pouf", -0.95, 0.35, 0, 1], ["pouf", 0.55, 0.55, 0, 2]]},
 	"cabane": {"nom": "Cabane", "niveau": 0, "ouvrage": "cabane", "icone": "cabane", "papier": 17, "sol": 0, "m": [
-		["tapis_reve", 0.0, 0.15, 0, 0], ["coussins", -1.15, -1.25, 30, 0], ["lanterne_papier", 1.45, -1.25, 0, 0], ["telescope", 1.55, 0.35, -40, 0]]},
+		["tapis_reve", 0.0, 0.15, 0, 0], ["coussins", -1.15, -1.25, 30, 0], ["lanterne_papier", 1.45, -1.25, 0, 0], ["globe", 1.55, 0.35, -40, 0]]},
 }
 ## agrandissements demandés à la mairie : niveau de maison -> piécettes, matériaux, niveau d'île, texte
 const TRAVAUX := [

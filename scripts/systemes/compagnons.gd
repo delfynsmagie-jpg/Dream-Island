@@ -551,14 +551,23 @@ func _grow_up() -> void:
 	if stage(p) == 2:
 		give_wings(p)
 		Son.play("bravo", -2.0)
-		main.hud.get_parent().add_child(Fanfare.new("%s a grandi !" % p.n, "Maintenant, c'est lui qui te porte."))
+		_shout("%s a grandi !" % p.n, "Maintenant, c'est lui qui te porte.")
+		await main._wait(3.2)
 		main.news.push("Un dragon à monter !", Style.icon("dragon"), [[Style.icon("dragon"), "Touche le bouton des véhicules, puis le dragon"], [Style.icon("goutte"), "Il vole au-dessus de l'eau, et galope sur l'herbe"]], Style.MENTHE, 8.0)
-		main.vehicles.refresh_button()
+		main.wheels.refresh_button()
 	else:
 		main.news.push("%s grandit !" % p.n, Style.icon("dragon"), [[Style.icon("coeur"), "Plus tu l'aimes, plus il grandit"], [Style.icon("dragon"), "À %d cœurs, il pourra te porter" % CROISSANCE[1]]], Style.MENTHE, 6.0)
 	main.nouvelles.write("%s a grandi" % p.n, "Il te porte sur son dos, partout sur l'île." if stage(p) == 2 else "Encore un peu d'affection, et il pourra te porter.", "dragon", "")
 	main.goals.check_all()
 	main.save()
+
+
+func _shout(title: String, line: String) -> void:
+	var f := Fanfare.new(title, line)
+	main.layer.add_child(f)
+	await main._wait(3.0)
+	if is_instance_valid(f):
+		f.leave()
 
 
 static func give_wings(p: Dictionary) -> void:

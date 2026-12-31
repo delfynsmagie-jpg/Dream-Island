@@ -323,7 +323,7 @@ func _open_pony() -> void:
 	var food := meal()
 	var full: bool = int(r.get("m", -9)) == Clock.tour and int(r.get("r", 0)) >= 2
 	var what: String = "Une friandise" if food == "" else Db.item_name(food)
-	p.options.append(["Lui donner à manger", "Il n'a plus faim. Il aura de nouveau un creux %s" % Clock.after() if full else ("%s, il adore" % what if food != "" or Jeu.creative() else "Il faut une carotte, une pomme, du blé ou de la salade"), Db.icon(food) if food != "" else Style.icon("manger"), func() -> void: _feed(k), not full and (food != "" or Jeu.creative()), Style.PECHE])
+	p.options.append(["Lui donner à manger", "Il n'a plus faim. Il aura de nouveau un creux dans %s" % Clock.after() if full else ("%s, il adore" % what if food != "" or Jeu.creative() else "Il faut une carotte, une pomme, du blé ou de la salade"), Db.icon(food) if food != "" else Style.icon("manger"), func() -> void: _feed(k), not full and (food != "" or Jeu.creative()), Style.PECHE])
 	var brushed: bool = int(r.get("b", -9)) == Clock.tour
 	p.options.append(["Le brosser", "Il brille déjà" if brushed else "Il ferme les yeux quand on passe derrière les oreilles", "brosse", func() -> void: _brush(k), not brushed, Style.CIEL])
 	p.options.append(["Le caresser", "Entre les deux yeux, c'est là qu'il préfère", "coeur", func() -> void: _pat(k), true, Style.CORAIL])
@@ -405,7 +405,7 @@ func _first_ride(r: Dictionary) -> void:
 	Jeu.gain(Jeu.share(0.06, 30))
 	Son.play("bravo", -3.0)
 	main.news.push("%s te laisse monter !" % r.n, Style.icon("poney"), [[Style.icon("poney"), "Touche « Monter », ou le bouton des véhicules, partout sur l'île"], [Style.icon("saut"), "Au galop, il saute les rivières"]], Style.MENTHE, 6.0)
-	main.vehicles.refresh_button()
+	main.wheels.refresh_button()
 
 
 func _feed(k: String) -> void:
@@ -460,8 +460,8 @@ func _mount(k: String) -> void:
 	if not Vehicules.store().a.has("poney"):
 		_first_ride(row(k))
 	Vehicules.store().a["poney"] = int(row(k).c)
-	main.vehicles.step_off()
-	main.vehicles.toggle("poney")
+	main.wheels.step_off()
+	main.wheels.toggle("poney")
 	_look = 0.0
 
 
@@ -485,7 +485,7 @@ func _open_kids() -> void:
 			p.options.append(["%s est grand !" % r.n, _where_to(r, ready), "etoile", func() -> void: _leave(k), ready, Style.SOLEIL])
 		else:
 			var fed: bool = int(r.get("m", -9)) == Clock.tour
-			p.options.append(["Le biberon de %s" % r.n, "%s, %d sur %d. %s" % [f.nom, int(r.r), int(f.repas), "Il digère : le prochain %s" % Clock.after() if fed else "Il a faim !"], "biberon", func() -> void: _bottle(k), not fed, Style.PECHE])
+			p.options.append(["Le biberon de %s" % r.n, "%s, %d sur %d. %s" % [f.nom, int(r.r), int(f.repas), "Il digère : le prochain dans %s" % Clock.after() if fed else "Il a faim !"], "biberon", func() -> void: _bottle(k), not fed, Style.PECHE])
 	if kids().size() < Annexes.PETITS:
 		p.options.append(["Accueillir un petit", "Un poussin, un agneau ou un poulain", "patte", _choose_kid, true, Style.MENTHE])
 	main._open_panel(p)
