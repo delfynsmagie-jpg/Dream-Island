@@ -50,6 +50,8 @@ func _hall() -> void:
 
 func _things() -> void:
 	super()
+	var c := rects()[5].get_center()
+	walk.add_box(ORIGIN.x + c.x, ORIGIN.z + c.y - 6.25, 1.46, 1.05)      # le lit de nacre du Roi Bernard est bien plus large que le trône du Baron
 	for k in 3:
 		lights.put("vestibule%d" % k, ORIGIN + Vector3([-4.0, 4.2, 0.0][k], 2.2, [0.4, 0.4, -3.6][k]), Color("#bff2ff"), 1.3, 6.5)
 	lights.put("fontaine", ORIGIN + Vector3(rects()[4].get_center().x, 1.6, rects()[4].get_center().y), Color("#a8f4ff"), 1.5, 6.0)

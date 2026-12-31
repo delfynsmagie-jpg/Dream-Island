@@ -222,8 +222,16 @@ func _along() -> void:
 		get_down(true)
 
 
+func quay() -> Vector2:
+	## Assis dans le bateau d'un ami : où sauter à terre d'ici. Vector2.INF si la terre est trop loin.
+	var a := _ami(driver)
+	return main.sea.landing() if a and a.ride.id == Navigation.ID else Vector2.INF
+
+
 func high() -> bool:
 	## Trop haut, ou au-dessus de l'eau : on ne descend pas là.
+	if quay() != Vector2.INF:
+		return false
 	var p := main.player.global_position
 	return p.y > main.data.height(p.x, p.z) + 1.6 or main.walk.nearest_free(Vector2(p.x, p.z)).x > 999 or main.data.height(p.x, p.z) < IslandData.SEA_LEVEL - 0.3 and main.walk.floor_at(p.x, p.z) < -100.0
 
@@ -237,6 +245,7 @@ func get_down(forced := false) -> void:
 		Son.play("refus", -8.0)
 		main.hud.toast("Attends que l'on soit arrêté, sur la terre ferme", Style.icon("ancre"))
 		return
+	var land := quay()
 	if a and a.ride.guest == main.player:
 		a.ride.drop()
 	driver = 0
@@ -249,9 +258,9 @@ func get_down(forced := false) -> void:
 	main.cam.pilot = Callable()
 	var at := p.pos2()
 	var side := Vector2(cos(yaw), -sin(yaw))
-	var spot := Vector2.INF
+	var spot := land
 	for c: Vector2 in [at - side * 0.8, at + side * 0.8, at - Vector2(sin(yaw), cos(yaw)) * 0.95, at]:
-		if not main.walk.blocked(c, 0.2):
+		if spot == Vector2.INF and not main.walk.blocked(c, 0.2):
 			spot = c
 			break
 	if spot == Vector2.INF:

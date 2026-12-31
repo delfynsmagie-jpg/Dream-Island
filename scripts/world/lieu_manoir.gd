@@ -23,6 +23,7 @@ var sol := SallesWalk.new()
 var portes := []                     ## [battant gauche, battant droit, ouverture 0 à 1, ouverte]
 var coffre: Node3D
 var tresor: Node3D
+var _prize := 0                      ## l'obstacle du grand coffre, une fois qu'il est là
 var fontaine: Node3D
 var bue := false                     ## la fontaine a servi
 var buses: Array = []                ## [endroit, flamme, décalage]
@@ -206,6 +207,16 @@ func open_box(box: Node3D) -> void:
 	tw.tween_property(l, "rotation:x", -1.9, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+func show_prize(who: Node3D) -> void:
+	## Le grand coffre apparaît. On ne passe pas au travers : qui se tenait là recule d'un pas.
+	tresor.visible = true
+	if _prize == 0:
+		_prize = sol.add_box(ORIGIN.x + tresor.position.x, ORIGIN.z + tresor.position.z + 0.05, 0.76, 0.56)
+	var q := sol.push_out(Vector2(who.global_position.x, who.global_position.z), Player.RADIUS)
+	who.global_position.x = q.x
+	who.global_position.z = q.y
+
+
 func reset() -> void:
 	## Tout se referme : le manoir est prêt pour une nouvelle visite.
 	for k in portes.size():
@@ -215,6 +226,9 @@ func reset() -> void:
 		b.set_meta("ouvert", false)
 		(b.get_node("Couvercle") as Node3D).rotation.x = 0.0
 	tresor.visible = false
+	if _prize != 0:
+		sol.remove_shape(_prize)
+		_prize = 0
 	bue = false
 	fontaine.material_override = neon(teintes)
 	enter(0)

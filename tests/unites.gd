@@ -5976,6 +5976,27 @@ func t_temple() -> void:
 	r.build("temple", who)
 	check("six pièces, cinq portes", LieuTemple.PIECES.size() == 6 and r.portes.size() == 5)
 	check("mêmes règles que le manoir, mais ses propres salles", LieuTemple.PIECES != LieuManoir.SALLES)
+	# le grand coffre n'apparaît qu'à la fin : il arrête, comme le reste, et repousse qui se tenait là
+	for place: String in ["temple", "manoir"]:
+		var l := r if place == "temple" else LieuSpecial.create("manoir") as LieuManoir
+		if place == "manoir":
+			add_child(l)
+			l.build("manoir", who)
+		var at := Vector2(Interieur.ORIGIN.x + l.tresor.position.x, Interieur.ORIGIN.z + l.tresor.position.z)
+		var hero := Node3D.new()
+		add_child(hero)
+		hero.position = Vector3(at.x, 0, at.y + 0.1)
+		check("%s : pas encore de coffre, on passe" % place, not l.tresor.visible and not l.sol.touches(at, 0.1))
+		l.show_prize(hero)
+		var here := Vector2(hero.position.x, hero.position.z)
+		var far := here.distance_to(at)
+		check("%s : le coffre arrive, on ne reste pas dedans (%.2f m)" % [place, far], l.tresor.visible and l.sol.touches(at, 0.1) and far > 0.70 and far < 1.4 and not l.sol.touches(here, Player.RADIUS - 0.03))
+		l.reset()
+		check("%s : à la visite suivante, la place est libre" % place, not l.tresor.visible and not l.sol.touches(at, 0.1))
+		hero.free()
+		if place == "manoir":
+			l.free()
+	check("on ne marche pas sur le lit du Roi Bernard", r.sol.touches(Vector2(Interieur.ORIGIN.x + r.rects()[5].get_center().x + 1.2, Interieur.ORIGIN.z + r.rects()[5].get_center().y - 6.0), 0.1))
 	check("rien ne sort : une mosaïque, une porte, une sortie", ["mosaique", "porte_temple"].all(func(k: String) -> bool: return r.inter.all().any(func(i: Interactable) -> bool: return i.kind == k)))
 	r.free()
 	who.free()

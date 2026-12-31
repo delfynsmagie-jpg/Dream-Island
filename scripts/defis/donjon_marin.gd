@@ -58,7 +58,7 @@ func _victory() -> void:
 	phase = "coffre"
 	won = true
 	_since = t
-	home.tresor.visible = true
+	home.show_prize(main.player)
 	Son.play("bravo", -2.0)
 	Son.music("", 1.2)
 	say(DIT.victoire, 3.0, Color("#ffe08a"))

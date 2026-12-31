@@ -247,7 +247,7 @@ func _victory() -> void:
 	_end = 3.4
 	if boss:
 		pool += TRESOR * crew.size()
-	home.tresor.visible = true
+	home.show_prize(main.player)
 	home.open_box(home.tresor)
 	Son.play("bravo", -2.0)
 	say(mots().victoire, 3.0, Color("#ffe08a"))
