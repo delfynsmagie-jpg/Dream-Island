@@ -204,6 +204,9 @@ func dialogue(n: String) -> bool:
 			if Celestes.rare(who) and awaited() != who and not Celestes.trusted(who):
 				main.dialogue_panel(ConfiancePanel.new(who), String({"aurore": "Prends ton temps. Moi, j'ai tous les matins du monde.", "lyra": "Reviens quand ce sera fait. Je saurai.", "cendre": "Je bous d'impatience ! Littéralement !", "azur": "Rien ne presse, petit. J'attends depuis huit cents ans."}.get(who, "")))
 				return true
+			if Ermites.is_one(who) and awaited() != who and not Ermites.passed(who):
+				_quiz(who)
+				return true
 			main.dlg._open(_ask_in_town(who))
 			return true
 		"inviter:oui":
@@ -261,7 +264,7 @@ func _ask_in_town(who: String) -> Dictionary:
 		return _word("Ma valise est prête. Je l'ai refaite trois fois. J'arrive dans %s, sans faute !" % Clock.after())
 	if awaited() != "":
 		return _word("Tu attends déjà %s, non ? Chacun son bateau. Reparle-m'en après." % Db.habitants[awaited()].nom)
-	if not ready_to_stay(who):
+	if not Ermites.is_one(who) and not ready_to_stay(who):
 		var c := main.quests.conversation(who)
 		if Missions.status(who) != "":
 			return c
@@ -269,6 +272,20 @@ func _ask_in_town(who: String) -> Dictionary:
 	if count() >= MAX:
 		return _word("Cinq villageois, cinq maisons : ton île est au complet. Si une place se libère un jour, pense à moi.")
 	return _chain_yes(who, "Marché conclu !", "inviter:oui")
+
+
+func _quiz(who: String) -> void:
+	## « Tu veux que je vienne ? » : trois séries de cinq questions.
+	var f := Ermites.sheet(who)
+	if not Ermites.may_try(who):
+		main.dlg._open(_word(String(f.attend).replace("{temps}", Clock.after())))
+		return
+	var p := QuizPanel.new(who, f.intro if Ermites.done(who) == 0 and not Jeu.flag("quiz_" + who) else f.encore)
+	p.set_meta("suite", func() -> void:
+		# les trois séries sont réussies : il se décide tout de suite
+		main.dlg._open(_ask_in_town(who) if p.get_meta("gagne", false) else _word(f.conseil if Ermites.done(who) == 2 else "Reviens quand tu veux. Je ne bouge pas.")))
+	main.dialogue_panel(p, "")
+	Jeu.set_flag("quiz_" + who)
 
 
 func _ask(who: String) -> Dictionary:

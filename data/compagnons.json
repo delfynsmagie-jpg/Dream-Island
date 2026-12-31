@@ -309,7 +309,8 @@
      1,
      5
     ]
-   ]
+   ],
+   "grandit": "dragonnet_grand"
   },
   "baleineau": {
    "nom": "Baleineau",
@@ -1028,6 +1029,170 @@
      6
     ]
    ]
+  },
+  "dragon_feu": {
+   "nom": "Dragon de feu",
+   "genre": "m",
+   "cle": "volcan",
+   "cadeau": true,
+   "cri": "ronron",
+   "ton": 0.86,
+   "desc": "Il gardait le trésor de Sire Fournaise. Il s'ennuyait beaucoup.",
+   "robe": [
+    20,
+    12,
+    14
+   ],
+   "aime": [
+    "biscuit_os",
+    "brochette",
+    "pizza",
+    "tomate"
+   ],
+   "mange": [
+    "plat",
+    "legume",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "minerai",
+     5,
+     0
+    ],
+    [
+     "caillou",
+     4,
+     0
+    ],
+    [
+     "obsidienne",
+     4,
+     1
+    ],
+    [
+     "pierre_feu",
+     3,
+     2
+    ],
+    [
+     "fleur_braise",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     3
+    ],
+    [
+     "or",
+     1,
+     4
+    ],
+    [
+     "opale_feu",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "braises",
+     0,
+     0.2,
+     -0.16,
+     0.18,
+     "#ffc24a",
+     "#ff6a3a",
+     9
+    ]
+   ],
+   "grandit": "dragon_feu_grand"
+  },
+  "yeti": {
+   "nom": "Yéti de neige",
+   "genre": "m",
+   "cle": "froid",
+   "cadeau": true,
+   "cri": "ronron",
+   "ton": 0.62,
+   "desc": "Il a essayé de te faire peur. Il s'est fait peur tout seul.",
+   "robe": [
+    17,
+    13,
+    0
+   ],
+   "aime": [
+    "biscuit_os",
+    "sorbet_arc",
+    "gateau_carotte",
+    "carotte"
+   ],
+   "mange": [
+    "plat",
+    "legume",
+    "fruit"
+   ],
+   "trouve": [
+    [
+     "branche",
+     5,
+     0
+    ],
+    [
+     "pomme_de_pin",
+     5,
+     0
+    ],
+    [
+     "champilune",
+     3,
+     0
+    ],
+    [
+     "glace_bleue",
+     4,
+     1
+    ],
+    [
+     "fleur_givre",
+     3,
+     2
+    ],
+    [
+     "plume_neige",
+     3,
+     2
+    ],
+    [
+     "cristal",
+     2,
+     3
+    ],
+    [
+     "larme_lune",
+     1,
+     4
+    ],
+    [
+     "perle_givre",
+     1,
+     5
+    ]
+   ],
+   "magie": [
+    [
+     "neige",
+     0,
+     0.3,
+     0,
+     0.26,
+     "#ffffff",
+     "#cfe8ff",
+     9
+    ]
+   ]
   }
  },
  "pelages": [
@@ -1172,6 +1337,10 @@
   [
    "Flamme",
    "#FF9A3A"
+  ],
+  [
+   "Glacier",
+   "#8CC8F0"
   ]
  ],
  "colliers": [

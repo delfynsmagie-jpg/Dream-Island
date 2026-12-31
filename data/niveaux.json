@@ -52,7 +52,27 @@
   "quai_cargo": 25,
   "galerie": 1,
   "remise": 6,
-  "tandem": 11
+  "tandem": 11,
+  "telephone": 2,
+  "maquillage": 3,
+  "gestes": 4,
+  "boutons": 5,
+  "atours": 6,
+  "cabane": 7,
+  "skatepark": 8,
+  "concours_iles": 8,
+  "piscine": 9,
+  "arcade": 10,
+  "concours_betes": 11,
+  "montgolfiere": 12,
+  "ecurie": 13,
+  "sous_marin": 13,
+  "foot": 15,
+  "colosse": 15,
+  "volcan": 16,
+  "restaurant": 17,
+  "froid": 19,
+  "reserve": 21
  },
  "liste": [
   {
@@ -62,6 +82,10 @@
   {
    "titre": "Bricoleur du dimanche",
    "gains": [
+    {
+     "i": "telephone",
+     "t": "Ton téléphone : messages, photos, appels, codes secrets et toutes les nouveautés"
+    },
     {
      "i": "maison",
      "t": "Ta maison peut s'agrandir : va voir Aubin à la mairie"
@@ -84,6 +108,10 @@
    "titre": "Sculpteur de collines",
    "gains": [
     {
+     "i": "maquillage",
+     "t": "Les peintures de visage, chez Boréal"
+    },
+    {
      "i": "pont",
      "t": "Les ponts : enjambe la rivière où tu veux"
     },
@@ -100,6 +128,10 @@
   {
    "titre": "Pêcheur patient",
    "gains": [
+    {
+     "i": "tape",
+     "t": "Les gestes à deux : se taper dans la main, danser, se faire un câlin"
+    },
     {
      "i": "manger",
      "t": "La cuisine et ses recettes"
@@ -118,6 +150,10 @@
    "titre": "Gardien des clés",
    "gains": [
     {
+     "i": "bouton",
+     "t": "Des boutons qui ouvrent les portes et allument les lumières, chez Kaki"
+    },
+    {
      "i": "recherche",
      "t": "La chasse au trésor de Kaki"
     },
@@ -134,6 +170,10 @@
   {
    "titre": "Voisin rêvé",
    "gains": [
+    {
+     "i": "chapeau",
+     "t": "Des chapeaux et des capes pour tes compagnons, chez Brume"
+    },
     {
      "i": "style",
      "t": "Le style japonais"
@@ -156,6 +196,10 @@
    "titre": "Grand voyageur",
    "gains": [
     {
+     "i": "cabane",
+     "t": "La cabane dans les arbres : Aubin a les plans, à la mairie"
+    },
+    {
      "i": "perle",
      "t": "Les perles de rêve, à l'établi : gardes-en une pour les îles du petit port, au niveau 10"
     },
@@ -168,6 +212,14 @@
   {
    "titre": "Premier citoyen",
    "gains": [
+    {
+     "i": "vote",
+     "t": "Le concours de la plus belle île, chaque semaine, dans ton téléphone"
+    },
+    {
+     "i": "skateboard",
+     "t": "Le skatepark à bâtir sur ton île : des figures, et un score à battre"
+    },
     {
      "i": "style",
      "t": "Le style moderne"
@@ -190,6 +242,10 @@
    "titre": "Roi de la fête",
    "gains": [
     {
+     "i": "piscine",
+     "t": "La piscine et son grand toboggan : Aubin a les plans, à la mairie"
+    },
+    {
      "i": "style",
      "t": "Le style fantaisie"
     },
@@ -202,6 +258,10 @@
   {
    "titre": "Champion du tour de l'île",
    "gains": [
+    {
+     "i": "borne",
+     "t": "La salle de jeux : une pièce de plus chez toi, avec trois bornes d'arcade"
+    },
     {
      "i": "ancre",
      "t": "Les trois îles à ressources : Nérée t'y emmène depuis le petit port, avec une perle de rêve"
@@ -220,6 +280,10 @@
    "titre": "Ami de tout le monde",
    "gains": [
     {
+     "i": "coupe",
+     "t": "Le concours des compagnons, chez Brume : trois épreuves"
+    },
+    {
      "i": "coeur",
      "t": "L'amitié peut atteindre six cœurs"
     },
@@ -237,6 +301,10 @@
    "titre": "Lecteur du soir",
    "gains": [
     {
+     "i": "ballon",
+     "t": "La montgolfière : on monte au-dessus de l'île, et on saute en parachute"
+    },
+    {
      "i": "grotte",
      "t": "La Grotte des échos, au pied de la falaise : prends ta pioche"
     },
@@ -249,6 +317,14 @@
   {
    "titre": "Passager des nuages",
    "gains": [
+    {
+     "i": "sousmarin",
+     "t": "La visite des abysses en sous-marin, avec Nérée"
+    },
+    {
+     "i": "fer",
+     "t": "L'écurie : un poney à monter, et des bébés animaux"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
@@ -292,6 +368,14 @@
    "titre": "Jardinier du ciel",
    "gains": [
     {
+     "i": "couronne",
+     "t": "Le grand boss du dimanche, à cinq, à Belle-Étoile"
+    },
+    {
+     "i": "foot",
+     "t": "Le foot géant à trois contre trois, à Belle-Étoile"
+    },
+    {
      "i": "ancre",
      "t": "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"
     },
@@ -309,6 +393,10 @@
    "titre": "Chef d'orchestre des saisons",
    "gains": [
     {
+     "i": "braise",
+     "t": "L'île du Volcan, chez Nérée : un donjon, et un dragon de feu"
+    },
+    {
      "i": "note",
      "t": "La Scène des Étoiles, à Belle-Étoile : prends un instrument et joue avec le groupe"
     },
@@ -321,6 +409,10 @@
   {
    "titre": "Légende locale",
    "gains": [
+    {
+     "i": "restaurant",
+     "t": "Ton restaurant : les habitants viennent y manger ce que tu cuisines"
+    },
     {
      "i": "manger",
      "t": "Trois petits métiers à Belle-Étoile : le service, les bouquets et la tournée du courrier"
@@ -352,6 +444,10 @@
    "titre": "Oreille des coquillages",
    "gains": [
     {
+     "i": "neige",
+     "t": "L'île du Grand Froid, chez Nérée : un donjon dans la montagne, et un yéti"
+    },
+    {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"
     },
@@ -381,6 +477,10 @@
   {
    "titre": "Chasseur de papillons",
    "gains": [
+    {
+     "i": "reserve",
+     "t": "La réserve : cerfs, renards, hérissons et panda roux, en liberté sur ton île"
+    },
     {
      "i": "cadeau",
      "t": "Une surprise dans la boîte aux lettres"

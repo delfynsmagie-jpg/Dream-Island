@@ -27,6 +27,25 @@ func mots() -> Dictionary:
 	return DIT
 
 
+func first() -> bool:
+	## Le coffre du roi n'a encore jamais été ouvert.
+	return Abysses.first_time()
+
+
+func pal() -> String:
+	## Celui qui dort dans le coffre, la première fois.
+	return "poulpe"
+
+
+func air() -> String:
+	## La musique des salles calmes.
+	return "abysses"
+
+
+func sparks() -> String:
+	return "bulle"
+
+
 func _turn(delta: float) -> void:
 	super(delta)
 	if war.lost == _falls or phase not in ["combat", "libre"]:
@@ -61,10 +80,10 @@ func _victory() -> void:
 	home.show_prize(main.player)
 	Son.play("bravo", -2.0)
 	Son.music("", 1.2)
-	say(DIT.victoire, 3.0, Color("#ffe08a"))
+	say(mots().victoire, 3.0, Color("#ffe08a"))
 	var at := Interieur.ORIGIN + home.tresor.position
 	for k in 5:
-		main.fx.burst("bulle", at + Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)), 10)
+		main.fx.burst(sparks(), at + Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)), 10)
 
 
 func _around(p: Vector2) -> void:
@@ -87,10 +106,10 @@ func _open() -> void:
 	var at := Interieur.ORIGIN + home.tresor.position
 	for k in 6:
 		main.fx.burst("etoile", at + Vector3(randf_range(-0.8, 0.8), 0.9, randf_range(-0.8, 0.8)), 14)
-	if Abysses.first_time():
+	if first():
 		say("Quelqu'un dormait dedans…", 2.6, Color("#ffc2d6"))
-		var f := Compagnons.fiche("poulpe")
-		_pal = Bete.make("poulpe", Compagnons.colors_of({"p": f.robe[0], "v": f.robe[1], "c": 0}), 1.25)
+		var f := Compagnons.fiche(pal())
+		_pal = Bete.make(pal(), Compagnons.colors_of({"p": f.robe[0], "v": f.robe[1], "c": 0}), 1.25)
 		home.add_child(_pal)
 		_pal.position = home.tresor.position + Vector3(0, -0.15, 0.1)
 		_pal.scale = Vector3.ONE * 0.4
@@ -138,5 +157,5 @@ func _paint() -> void:
 
 func tune() -> String:
 	if phase in ["coffre", "fin"]:
-		return "abysses"
-	return "finale" if room == DERNIERE else "combat" if phase == "combat" else "abysses"
+		return air()
+	return "finale" if room == DERNIERE else "combat" if phase == "combat" else air()

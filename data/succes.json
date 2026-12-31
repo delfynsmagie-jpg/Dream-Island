@@ -1294,5 +1294,77 @@
   "n": 40,
   "songes": 2500,
   "titre": "Taxi de l'île"
+ },
+ "volcan_1": {
+  "nom": "Trois feux dans la cendre",
+  "desc": "Ouvrir la porte du volcan.",
+  "icone": "braise",
+  "mesure": "calc:porte_volcan",
+  "n": 1,
+  "songes": 900,
+  "titre": ""
+ },
+ "volcan_2": {
+  "nom": "Coup de froid sur la Forge",
+  "desc": "Vaincre Sire Fournaise.",
+  "icone": "braise",
+  "mesure": "stat:fournaises",
+  "n": 1,
+  "songes": 3000,
+  "titre": "Éteint les volcans"
+ },
+ "volcan_3": {
+  "nom": "Fournaise, encore !",
+  "desc": "Vaincre dix fois Sire Fournaise.",
+  "icone": "braise",
+  "mesure": "stat:fournaises",
+  "n": 10,
+  "songes": 9000,
+  "titre": "Dompte les flammes"
+ },
+ "froid_1": {
+  "nom": "Les cloches du Nord",
+  "desc": "Ouvrir la porte de la grande montagne.",
+  "icone": "neige",
+  "mesure": "calc:porte_froid",
+  "n": 1,
+  "songes": 1200,
+  "titre": ""
+ },
+ "froid_2": {
+  "nom": "Un peu de silence",
+  "desc": "Vaincre le Roi Glaglagla.",
+  "icone": "neige",
+  "mesure": "stat:glaglaglas",
+  "n": 1,
+  "songes": 4000,
+  "titre": "Ami du grand froid"
+ },
+ "froid_3": {
+  "nom": "Rappel ! Rappel !",
+  "desc": "Vaincre dix fois le Roi Glaglagla.",
+  "icone": "neige",
+  "mesure": "stat:glaglaglas",
+  "n": 10,
+  "songes": 11000,
+  "titre": "Chef d'orchestre des glaciers"
+ },
+ "ermite_1": {
+  "nom": "Quinze bonnes réponses",
+  "desc": "Convaincre Escarbille ou Grésil de venir vivre sur ton île.",
+  "icone": "tete",
+  "mesure": "calc:ermites",
+  "n": 1,
+  "songes": 3000,
+  "titre": ""
+ },
+ "ermite_2": {
+  "nom": "Trente bonnes réponses",
+  "desc": "Convaincre Escarbille et Grésil.",
+  "icone": "tete",
+  "mesure": "calc:ermites",
+  "n": 2,
+  "songes": 8000,
+  "titre": "Incollable"
  }
 }

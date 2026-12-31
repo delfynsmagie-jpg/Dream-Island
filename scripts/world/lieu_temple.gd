@@ -15,11 +15,39 @@ const COULEURS := {"teinte_a": Color("#ff9f8a"), "teinte_b": Color("#cfeaf6"), "
 
 
 func _place() -> void:
-	salles = PIECES
-	fichier = "temple"
-	teintes = COULEURS
-	lueur = Color("#ffe6a0")
-	super()
+	set_look(PIECES, "temple", COULEURS, Color("#ffe6a0"))
+	_raise()
+
+
+func set_look(rooms: Array, file: String, tints: Dictionary, light: Color) -> void:
+	salles = rooms
+	fichier = file
+	teintes = tints
+	lueur = light
+
+
+func _raise() -> void:
+	## Les murs, les portes et les meubles, comme au manoir.
+	super._place()
+
+
+func tale() -> Array:
+	## Ce que raconte la vieille image du vestibule : comment l'on joue.
+	return ["Mille petits carreaux racontent une histoire. Un poulpe couronné, un roi très frileux, et une grande coquille.",
+		"« Garde le doigt sur l'étoile : ta baguette vise toute seule. Vide la salle, et la coquille s'ouvre. »",
+		"« Saute par-dessus les cercles rouges, les bulles et les geysers. La fontaine rend tous les cœurs. »",
+		"« Trois chutes, et la grande porte se referme. Il faut alors tout reprendre depuis la première salle. »",
+		"« Au bout dort le Roi Bernard. Réveille-le poliment : il laisse son coffre à qui le bat. »"]
+
+
+func words() -> Array:
+	## L'image à lire, la sortie, et où elle mène.
+	return ["Lire la mosaïque", "Retourner dans les abysses", "abysses"]
+
+
+func glow_colors() -> Array:
+	## Vestibule, fontaine, trône.
+	return [Color("#bff2ff"), Color("#a8f4ff"), Color("#ffd98a")]
 
 
 func mood() -> Dictionary:
@@ -34,7 +62,7 @@ func _hall() -> void:
 	var m := show_mesh(fichier, "pan_portrait", at, yaw, teintes)
 	m.scale = Vector3(0.86, 0.80, 0.86)
 	walk.add_box(P.x + at.x, P.y + at.z, 0.90, 0.20, yaw)
-	var i := Interactable.make("mosaique", ORIGIN + at + Basis(Vector3.UP, yaw) * Vector3(0, 0.9, 0.4), 1.9, "Lire la mosaïque", "lire", {}, 2)
+	var i := Interactable.make("mosaique", ORIGIN + at + Basis(Vector3.UP, yaw) * Vector3(0, 0.9, 0.4), 1.9, words()[0], "lire", {}, 2)
 	var s := at + Basis(Vector3.UP, yaw) * Vector3(0, 0, 1.2)
 	i.stand = P + Vector2(s.x, s.z)
 	inter.add(i)
@@ -45,7 +73,7 @@ func _hall() -> void:
 	var go := Interactable.make("porte_temple", ORIGIN + Vector3(d.x, 1.0, d.y + 0.5), 2.1, "Ouvrir la grande porte", "porte", {}, 3)
 	go.stand = P + d + Vector2(0, 1.3)
 	inter.add(go)
-	way_out(Vector3(0, 0, 4.8), "Retourner dans les abysses", "abysses")
+	way_out(Vector3(0, 0, 4.8), words()[1], words()[2])
 
 
 func _things() -> void:
@@ -53,6 +81,6 @@ func _things() -> void:
 	var c := rects()[5].get_center()
 	walk.add_box(ORIGIN.x + c.x, ORIGIN.z + c.y - 6.25, 1.46, 1.05)      # le lit de nacre du Roi Bernard est bien plus large que le trône du Baron
 	for k in 3:
-		lights.put("vestibule%d" % k, ORIGIN + Vector3([-4.0, 4.2, 0.0][k], 2.2, [0.4, 0.4, -3.6][k]), Color("#bff2ff"), 1.3, 6.5)
-	lights.put("fontaine", ORIGIN + Vector3(rects()[4].get_center().x, 1.6, rects()[4].get_center().y), Color("#a8f4ff"), 1.5, 6.0)
-	lights.put("trone", ORIGIN + Vector3(rects()[5].get_center().x, 2.6, rects()[5].position.y + 2.0), Color("#ffd98a"), 1.7, 8.5)
+		lights.put("vestibule%d" % k, ORIGIN + Vector3([-4.0, 4.2, 0.0][k], 2.2, [0.4, 0.4, -3.6][k]), glow_colors()[0], 1.3, 6.5)
+	lights.put("fontaine", ORIGIN + Vector3(rects()[4].get_center().x, 1.6, rects()[4].get_center().y), glow_colors()[1], 1.5, 6.0)
+	lights.put("trone", ORIGIN + Vector3(rects()[5].get_center().x, 2.6, rects()[5].position.y + 2.0), glow_colors()[2], 1.7, 8.5)

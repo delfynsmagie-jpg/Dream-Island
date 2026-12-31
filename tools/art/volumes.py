@@ -56,6 +56,7 @@ def main():
         if "plus%d" % n not in plus: break
         m = ensemble(m, plus["plus%d" % n]); out["maison_%d" % n] = slices(*m)
     out["paquebot"] = slices(*glb("ville_decor")["paquebot"]); out["cargo"] = slices(*glb("ouvrages")["cargo"])
+    for k in ("volcan", "froid"): out["cime_" + k] = slices(*glb(k)["cime"])      # les deux montagnes du bout du monde
     for b, l in out.items(): print("%-16s %2d tranches, rayon %.2f au sol, %.2f au plus large" % (b, len(l), max(l[2]) / 100, max(map(max, l)) / 100))
     json.dump(out, open(os.path.join(ROOT, "data/volumes.json"), "w"), separators=(",", ":"))
 

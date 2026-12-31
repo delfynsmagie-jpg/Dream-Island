@@ -46,8 +46,8 @@ func in_town() -> bool:
 
 
 func abroad() -> bool:
-	## Vrai là où vivent d'autres gens que ceux de l'île : la grande ville, ou le Monde des Nuages.
-	return visite.get("reve", "") in ["ville", "nuages"]
+	## Vrai là où vivent d'autres gens que ceux de l'île : la grande ville, le Monde des Nuages, ou les deux îles du bout du monde.
+	return visite.get("reve", "") in ["ville", "nuages", "volcan", "froid"]
 
 
 func guest() -> bool:

@@ -176,6 +176,16 @@ const PAS := {
 	"rang_confirme": ["Passer au rang suivant", "Deux étoiles dans un métier, et le rang « Confirmé » s'ouvre : plus de monde, et une meilleure paie.", "medaille", "grand_port"],
 	"invite_ville": ["Inviter un citadin sur ton île", "Six habitants de Belle-Étoile rêvent d'une île. Deviens leur ami, puis choisis « Viens habiter sur mon île ».", "tente", "grand_port"],
 
+	"voyage_volcan": ["Aller sur l'île du Volcan", "Au port, demande à Nérée de partir en voyage : une quatrième île est sortie de la brume. Un aller-retour est offert toutes les demi-heures.", "braise", "cime:port"],
+	"trois_braseros": ["Rallumer les trois braseros", "Il faut une pierre de feu pour chacun : de petits cailloux sombres qui luisent, partout sur l'île du Volcan. La carte montre les braseros.", "pierre_feu", "cime:cles"],
+	"sire_fournaise": ["Vaincre Sire Fournaise", "Passe la grande porte du volcan. Vide les cinq salles de la Forge, bats Sire Fournaise, puis va ouvrir son coffre. Quelqu'un dort dedans.", "coffre", "cime:porte"],
+	"quiz_escarbille": ["Convaincre Escarbille", "Dis-lui « Viens habiter sur mon île ! ». Elle pose trois séries de cinq questions. La dernière est sur elle : bavarde un peu avant, elle raconte tout.", "escarbille", "cime:ermite"],
+
+	"voyage_froid": ["Aller sur l'île du Grand Froid", "Au port, demande à Nérée de partir en voyage. C'est la cinquième île, avec l'énorme montagne.", "neige", "cime:port"],
+	"trois_cloches": ["Libérer les trois cloches", "Elles sont prises dans de gros blocs de glace. Une pierre de feu pour chacune, et la glace fond. Huit bûches marchent aussi. La carte montre les blocs.", "cloche", "cime:cles"],
+	"roi_glaglagla": ["Vaincre le Roi Glaglagla", "Passe la grande porte de la montagne. Vide les cinq salles du Palais de glace, bats le Roi Glaglagla, puis va ouvrir son coffre. Quelqu'un dort dedans.", "coffre", "cime:porte"],
+	"quiz_gresil": ["Convaincre Grésil", "Dis-lui « Viens habiter sur mon île ! ». Il pose trois séries de cinq questions. La dernière est sur lui : il grogne, mais il raconte tout.", "gresil", "cime:ermite"],
+
 	"aeroport": ["Construire l'aéroport", "Aubin a les plans, à la mairie, dans « Projets ». Tu choisis où le poser, sur l'eau, contre le rivage.", "avion", "aeroport"],
 	"jeu_vol": ["Jouer dans les airs", "Dans le hall de l'aéroport, le Commandant Altaïr propose trois jeux : les anneaux, les colis et les ballons. L'avion est prêté.", "avion", "aeroport"],
 	"etoiles_vol": ["Gagner cinq étoiles de vol", "Chaque jeu en donne jusqu'à trois, dans chaque difficulté. Boulonne et Nuagine ont de bons conseils.", "etoile", "aeroport"],
@@ -254,6 +264,8 @@ const CHAPITRES := [
 	["defis", "Les trois maisons de défis", "gant", ["borne_arcade", 1], ["parcours", "arene", "manoir"]],
 	["scene", "La Scène des Étoiles", "note", ["micro_scene", 1], ["concert", "deux_etoiles", "trois_instruments"]],
 	["metiers", "Un métier pour de vrai", "sac_dos", ["cloche_service", 1], ["service", "bouquets", "tournee", "rang_confirme"]],
+	["volcan", "Au pays des braises", "braise", ["torche_volcan", 2], ["voyage_volcan", "trois_braseros", "sire_fournaise", "quiz_escarbille"]],
+	["froid", "Le grand silence blanc", "neige", ["bonhomme_eternel", 1], ["voyage_froid", "trois_cloches", "roi_glaglagla", "quiz_gresil"]],
 	["airs", "Par-dessus la mer", "avion", ["malle_voyage", 1], ["aeroport", "jeu_vol", "etoiles_vol"]],
 	["marchandises", "Moitié prix, avant dix heures", "cargo", ["gouvernail", 1], ["quai_cargo", "achat_cargo"]],
 	["train", "Le train des nuages", "nuage", ["lanterne_nuage", 2], ["train_ciel", "voir_celestine", "rencontre_rares"]],
@@ -265,7 +277,7 @@ const CHAPITRES := [
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"remise": "remise", "a_deux": "tandem", "compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"volcan": "volcan", "froid": "froid", "remise": "remise", "a_deux": "tandem", "compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -525,6 +537,18 @@ static func ok(id: String) -> bool:
 			return _stat("abysses_fond") > 0
 		"roi_bernard":
 			return _stat("bernards") > 0
+		"voyage_volcan", "voyage_froid":
+			return Jeu.state.calendrier.get("iles", {}).has(id.trim_prefix("voyage_"))
+		"trois_braseros":
+			return Cimes.opened("volcan")
+		"trois_cloches":
+			return Cimes.opened("froid")
+		"sire_fournaise":
+			return _stat("fournaises") > 0
+		"roi_glaglagla":
+			return _stat("glaglaglas") > 0
+		"quiz_escarbille", "quiz_gresil":
+			return Ermites.passed(id.trim_prefix("quiz_"))
 		"arene":
 			return _stat("combats_gagnes") > 0
 		"manoir":

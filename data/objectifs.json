@@ -942,6 +942,33 @@
    "cargo",
    "cargo",
    30
+  ],
+  [
+   "fournaises",
+   1,
+   "Vaincre {n} fois Sire Fournaise",
+   16,
+   "braise",
+   "forge",
+   4
+  ],
+  [
+   "glaglaglas",
+   1,
+   "Vaincre {n} fois le Roi Glaglagla",
+   19,
+   "neige",
+   "glacier",
+   4
+  ],
+  [
+   "bains_chauds",
+   1,
+   "Tremper tes pieds {n} fois dans la source chaude",
+   16,
+   "goutte",
+   "volcan",
+   6
   ]
  ]
 }

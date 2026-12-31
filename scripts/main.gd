@@ -81,6 +81,7 @@ var jobs: Metiers                    ## les petits métiers de la grande ville
 var recess: Recre                    ## la récré : cache-cache et jeux d'équipe
 var defis: Defis                     ## les trois maisons de défis : arène, manoir, parcours
 var sea: Navigation                 ## le petit bateau, le large et ses îlots
+var cimes: Cimes                     ## les deux îles du bout du monde : le Volcan et le Grand Froid
 var abyss: Abysses                   ## sous le bateau : le fond de la mer, l'air que l'on a, le temple englouti
 var welcome: Visiteurs               ## la cabane des visiteurs et leur barque
 var town: Mairie
@@ -283,6 +284,7 @@ func _build_systems() -> void:
 	caves = Cavernes.new()
 	swim = Plongee.new()
 	abyss = Abysses.new()
+	cimes = Cimes.new()
 	free_isle = Creatif.new()
 	chats = Causettes.new()
 	sea = Navigation.new()
@@ -328,7 +330,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2449,6 +2451,10 @@ func _open_map(mark := []) -> void:
 	if data.id() != "":
 		p.show_dream(data.id())
 		p.places = [["Ponton", Vector2(L.ponton.x, float(L.ponton.z) + 4.0), "ancre"], ["Pierre du Rêveur", Vector2(L.stele[0], L.stele[1]), "livre"]]
+		if Cimes.is_one(data.id()):
+			p.places += cimes.on_map()
+			p.friends = folk.on_map() + share.on_map()
+		p.mark = mark
 		p.player_pos = player.pos2()
 		p.player_dir = player.dir
 		_open_panel(p)
@@ -2909,7 +2915,10 @@ func dialogue_panel(p: Panneau, after: String) -> void:
 			dlg._finish()                # on part jouer ou voyager : la conversation s'arrête là
 			return
 		_open_box()
-		dlg.say_once(after, "content", "nod")
+		if p.has_meta("suite"):
+			(p.get_meta("suite") as Callable).call()      # la suite dépend de ce qui vient de se passer dans la fenêtre
+		else:
+			dlg.say_once(after, "content", "nod")
 		_show_node())
 	panel = p
 	layer.add_child(p)

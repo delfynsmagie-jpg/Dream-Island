@@ -38,15 +38,15 @@ def cime_volcan():
     """Le cone : des cotes de lave figee, une bouche rouge, et l'entree creusee dans son flanc."""
     H0 = 17.5
     def fn(p):
-        r = np.hypot(p[:, 0], p[:, 2]); a = np.arctan2(p[:, 2], p[:, 0]); y = np.clip(p[:, 1] / H0, 0, 1.2); R = 13.2 * np.clip(1 - y, 0, None) ** 1.35 + 3.3 + 0.75 * np.sin(a * 7 + 1.2 * np.sin(a * 2)) * (1 - y * 0.7) + 0.35 * np.sin(a * 13 + y * 5)
+        r = np.hypot(p[:, 0], p[:, 2]); a = np.arctan2(p[:, 2], p[:, 0]); y = np.clip(p[:, 1] / H0, 0, 1.2); R = 8.3 * np.clip(1 - y, 0, None) ** 1.22 + 3.2 + 0.75 * np.sin(a * 7 + 1.2 * np.sin(a * 2)) * (1 - y * 0.7) + 0.35 * np.sin(a * 13 + y * 5)
         d = (r - R) * 0.62; d = smax(d, p[:, 1] - H0 + 0.5 * np.sin(a * 3 + 0.8) + 0.3 * np.sin(a * 5), 0.5); d = smax(d, -(np.hypot(r / 2.7, (p[:, 1] - H0 - 0.7) / 3.3) - 1) * 2.4, 0.35)
-        d = d + bosses(p, 1.5, 4, 0.55); return smax(d, -sd_box(p, (0, 1.2, 12.4), (1.75, 2.3, 4.2), 0.5), 0.35)
-    m = sdf_mesh(fn, (-18.5, -1.5, -18.5), (18.5, 18.8, 18.5), 0.62, 6400, "objet", BLANC, ao=1.1, project=3); v = m.v; r = np.hypot(v[:, 0], v[:, 2]); a = np.arctan2(v[:, 2], v[:, 0]); y = np.clip(v[:, 1] / H0, 0, 1)
+        d = d + bosses(p, 1.5, 4, 0.55); return smax(d, -sd_box(p, (0, 1.2, 10.9), (1.75, 2.3, 4.2), 0.5), 0.35)
+    m = sdf_mesh(fn, (-13.6, -1.5, -13.6), (13.6, 18.8, 13.6), 0.50, 6400, "objet", BLANC, ao=1.1, project=3); v = m.v; r = np.hypot(v[:, 0], v[:, 2]); a = np.arctan2(v[:, 2], v[:, 0]); y = np.clip(v[:, 1] / H0, 0, 1)
     c = mixc(BASALTE_F, BASALTE_C, np.clip(0.25 + 0.75 * m.n[:, 1:2] + 0.25 * np.sin(a[:, None] * 9 + y[:, None] * 6), 0, 1)); c = mixc(c, A("#8C4A44"), np.clip((y[:, None] - 0.62) * 1.7, 0, 0.75)); m.c[:, :3] = c * m.c[:, :3] if m.c[:, :3].mean() < 0.99 else c
     ms = [z2(m)]
-    R = lambda y_, a_: 13.2 * max(1 - y_, 0.0) ** 1.35 + 3.3 + 0.75 * np.sin(a_ * 7 + 1.2 * np.sin(a_ * 2)) * (1 - y_ * 0.7) + 0.35 * np.sin(a_ * 13 + y_ * 5)
+    R = lambda y_, a_: 8.3 * max(1 - y_, 0.0) ** 1.22 + 3.2 + 0.75 * np.sin(a_ * 7 + 1.2 * np.sin(a_ * 2)) * (1 - y_ * 0.7) + 0.35 * np.sin(a_ * 13 + y_ * 5)
     # les coulees : elles debordent du cratere et suivent la pente, de plus en plus fines
-    for a0, bas, w in ((2.18, 0.02, 0.62), (0.75, 0.30, 0.46), (3.6, 0.22, 0.42), (5.2, 0.35, 0.40), (1.35, 0.55, 0.30)):
+    for a0, bas, w in ((2.36, 0.0, 0.62), (0.75, 0.30, 0.46), (3.6, 0.22, 0.42), (5.2, 0.35, 0.40), (1.35, 0.55, 0.30)):
         P = [];
         for t in np.linspace(0, 1, 26): y_ = 0.985 + (bas - 0.985) * t; q = a0 + 0.10 * np.sin(t * 9 + a0) + 0.05 * t; g = R(y_, q) + 0.10; P.append((np.cos(q) * g, y_ * H0, np.sin(q) * g))
         ms.append(Tu(P, list(np.interp(np.linspace(0, 1, 9), [0, 0.6, 1], [w, w * 0.7, w * 0.35])), 0, LAVE, 7, n=30, glow=1.0)); ms.append(Tu([(x * 1.012, y_ + 0.10, z * 1.012) for x, y_, z in P], list(np.interp(np.linspace(0, 1, 9), [0, 0.6, 1], [w * 0.55, w * 0.36, w * 0.15])), 0, LAVE_C, 6, n=30, glow=1.0))
@@ -520,8 +520,23 @@ def roi_glaglagla():
     q = np.linspace(0, 2 * PI, 29); return ms + [Tu([(cos(a) * 0.53, 2.90 - 0.03 * cos(a * 2), sin(a) * 0.40 - 0.02) for a in q], 0.065, 0, OR, 7, caps=False)]
 
 
+def roc(k):
+    """Les rochers du volcan : du basalte, et le feu qui dort encore dans leurs fentes."""
+    dims = (((0.54, 0.44, 0.52), 0.20), ((0.50, 0.58, 0.42), 0.26), ((0.58, 0.36, 0.47), 0.14))[k - 1]; (rx, ry, rz), cy = dims; R = np.random.default_rng(20 + k); D = R.normal(size=(9, 3)); D[:, 1] = np.abs(D[:, 1]) * 0.8; D /= np.linalg.norm(D, axis=1)[:, None]; q = R.uniform(0.72, 0.94, 9)
+    def fn(p):
+        o = (p - np.array([0, cy, 0], F32)) / np.array([rx, ry, rz], F32); d = np.linalg.norm(o, axis=1) - 1
+        for a, c in zip(D, q): d = smax(d, o @ a.astype(F32) - F32(c), 0.07)
+        return d * min(rx, ry, rz)
+    m = sdf_mesh(fn, (-0.75, -0.25, -0.70), (0.75, 1.0, 0.70), 0.045, 300, "objet", BLANC, ao=0.12); t = np.clip(0.30 + 0.70 * m.n[:, 1:2], 0, 1); m.c[:, :3] = mixc(BASALTE_F, mixc(BASALTE, BASALTE_C, 0.35), t) * np.clip(m.c[:, :3], 0.55, 1); ms = [z2(m)]
+    for j in range(3):
+        a, b = R.uniform(0, 6.28), R.uniform(0.1, 0.7); L = []
+        for _ in range(4): u = np.array([cos(a) * cos(b), sin(b), sin(a) * cos(b)]); f = [min(1.0, q[i] / max(1e-3, float(u @ D[i]))) if u @ D[i] > 0 else 1.0 for i in range(9)]; r_ = min(f) * 0.985; L.append((u[0] * rx * r_, cy + u[1] * ry * r_, u[2] * rz * r_)); a += R.uniform(-0.5, 0.5); b += R.uniform(-0.42, 0.1)
+        ms.append(Tu(L, [0.010, 0.019, 0.008], 0, LAVE, 5, n=7, glow=1.0))
+    return ms
+
+
 DEHORS = {
-    "volcan": {"cime": cime_volcan, "cratere": cratere, "facade": facade_volcan, "rune": rune, "battant": lambda: battant_pierre(BASALTE, BASALTE_C, BRONZE), "pont": pont_basalte, "brasero": brasero, "flamme": flamme, "colonnes_1": lambda: colonnes(1, 13, 1.0, 0.6, 2.7), "colonnes_2": lambda: colonnes(2, 19, 1.35, 0.8, 3.9), "colonnes_3": lambda: colonnes(3, 8, 0.72, 0.3, 1.3),
+    "volcan": {"roc_1": lambda: roc(1), "roc_2": lambda: roc(2), "roc_3": lambda: roc(3), "cime": cime_volcan, "cratere": cratere, "facade": facade_volcan, "rune": rune, "battant": lambda: battant_pierre(BASALTE, BASALTE_C, BRONZE), "pont": pont_basalte, "brasero": brasero, "flamme": flamme, "colonnes_1": lambda: colonnes(1, 13, 1.0, 0.6, 2.7), "colonnes_2": lambda: colonnes(2, 19, 1.35, 0.8, 3.9), "colonnes_3": lambda: colonnes(3, 8, 0.72, 0.3, 1.3),
                "arbre_brule_1": lambda: arbre_brule(1, 2.3), "arbre_brule_2": lambda: arbre_brule(5, 3.0), "fumerolle": fumerolle, "forge": forge_dehors},
     "froid": {"cime": cime_froid, "facade": facade_froid, "etoile": etoile_porte, "battant": lambda: battant_pierre(GLACE, NEIGE, OR), "bloc": bloc_glace, "cloche": cloche_nord, "stalagmites_1": lambda: stalagmites(1, 7, 0.8, 2.2), "stalagmites_2": lambda: stalagmites(2, 11, 1.2, 3.4), "stalagmites_3": lambda: stalagmites(5, 5, 0.55, 1.1),
               "arche": arche_glace, "bonhomme": bonhomme, "igloo": igloo, "traineau": traineau},

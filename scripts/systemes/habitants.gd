@@ -293,7 +293,7 @@ func _spawn(who: String) -> Voisin:
 	else:
 		v.home = Citadins.home_of(who) if Jeu.abroad() else String(Db.habitants[who].lieu)
 		if Jeu.abroad() and v.home == "":
-			v.tent = Celestes.nook(who)
+			v.tent = Ermites.nook(who) if Ermites.is_one(who) else Celestes.nook(who)
 	v.setup(who, main.walk, main.player, main.fx)
 	main.inter.add(v.inter, true)
 	v.rig.dress(Themes.look(Saison.of(), main.deco.theme))
@@ -577,6 +577,8 @@ func activity(v: Voisin) -> Dictionary:
 	## Choisit l'occupation suivante selon le caractère, la météo, l'heure et la fête du jour.
 	if Nuages.here():
 		return Celestes.activity(self, v)
+	if Cimes.here() != "":
+		return Ermites.activity(self, v)
 	if Jeu.in_town():
 		return Citadins.activity(self, v)
 	if party() and v._rng.randf() < 0.85:
@@ -876,6 +878,8 @@ func _hubs() -> Array:
 	## Lieux de passage : maison, camp, ponton, bâtiments ouverts.
 	if Nuages.here():
 		return [Celestes.nook("celestine"), Vector2(0, 19)]
+	if Cimes.here() != "":
+		return [Ermites.nook(Ermites.of(Cimes.here())), Vector2(main.data.layout.depart[0], main.data.layout.depart[1])]
 	if Jeu.in_town():
 		return Citadins.HUBS
 	var L: Dictionary = main.data.layout

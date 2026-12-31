@@ -43,13 +43,13 @@ def volcan():
     s = Cime("volcan", 640, 37.5, ((2, 2.2, 0.3), (3, 1.9, 1.3), (5, 1.3, -0.7)), -7.0)
     s.terrasse([(-1, -15, 16.5, 1.25), (15, -11, 8.5, 1.0), (-17, -9, 7.5, 1.0)], 3.4); s.terrasse([(0, -22, 11.5, 1.35), (9, -18, 6.5, 1.0)], 6.8)
     s.pond(-21.5, 8.5, 3.6, 0.92)                                                     # la source chaude
-    s.lit([(-7.5, -19.0), (-7.2, -14.6), (-3.2, -9.6), (-0.4, -5.6), (1.6, -1.2), (6.0, 3.0), (13.0, 5.2), (21.0, 5.6), (29.0, 8.2), (40.0, 11.0)])
     s.path([(-7, 34), (-7.4, 27), (-5.5, 19), (-6.5, 12)])
     s.rampe([(-6.5, 12), (-12.5, 9.5), (-18.0, 3.6), (-18.6, -2.8), (-13.5, -6.4), (-7.0, -7.2)], [(0, 1.2), (0.22, 1.25), (0.72, 3.5), (1, 3.5)])
     s.path([(-7.0, -7.2), (-1.9, -7.6), (4.5, -7.8), (10.5, -8.6)])
     s.rampe([(10.5, -8.6), (16.8, -9.0), (18.6, -13.4), (14.4, -17.2), (7.5, -16.2), (1.2, -14.9)], [(0, 3.5), (0.16, 3.5), (0.66, 6.85), (1, 6.9)])
     s.path([(-5.5, 19), (2.5, 16.5), (10.5, 13.0), (13.0, 9.4), (13.4, 1.4), (19.0, -2.6), (26.5, -4.8)]); s.path([(-6.5, 12), (-13, 14.5), (-18.8, 14.0)])
     s.level(-6.2, 15, 2.0, 4.2, 1.2); s.level(1.0, -15.1, 2.6, 4.6, 6.9); s.level(-19.5, 14.6, 1.8, 3.4, 1.2); s.level(27.0, -5.0, 2.0, 3.8, 1.35); s.level(-20.5, -10.0, 1.8, 3.4, 3.5)
+    s.lit([(-7.5, -19.0), (-7.2, -14.6), (-3.2, -9.6), (-0.4, -5.6), (1.6, -1.2), (6.0, 3.0), (13.0, 5.2), (21.0, 5.6), (29.0, 8.2), (40.0, 11.0)], 1.62, 1.22)
     g = s.finish()
     L = dict(nom="L'île du Volcan", saison="ete", climat="chaud", portee=58, depart=[-7, 26], ponton=dict(x=-7.0, z=34), secret=[25.0, 15.5, 235], stele=[-9.2, 19.6, 0], bassin=[-21.5, 8.5, 3.6], niveau_bassin=0.92,
              porte=[1.0, -16.0], cime=[1.0, -27.0], braseros=[[27.0, -5.0], [-20.5, -10.0], [4.5, 21.5]], maison=[-19.5, 14.6], lave=s.lave, ponts=[[-1.95, -7.6, 90, 3.55], [13.25, 5.25, 0, 1.25]])
@@ -85,6 +85,8 @@ def main(noms):
         while float(sample(g["H"], L["ponton"]["x"], z)[0]) > 0.56 and z < 50: z += 0.25
         L["ponton"]["z"] = round(z, 2); L["depart"][1] = round(z - 2.4, 2); big = lambda e=27: rng.uniform(-e * 1.32, e * 1.32, 2)
         L.update(scatter(g, L, rng, **sc) if False else semer(g, L, rng, big, **sc)); L.update(id=s.id, taille=SIZE, pas=STEP, n=N, chemins=[[[round(float(a), 2), round(float(b), 2)] for a, b in p[::3]] for p in s.paths])
+        if "lave" in L:                                                                  # la lave suit le vrai fond, une fois tout lisse
+            f = np.array([float(sample(g["H"], a, b)[0]) for a, b, _ in L["lave"]]); f = np.maximum(np.minimum.accumulate(f + 0.05), f - 0.10); L["lave"] = [[a, b, round(float(q), 2)] for (a, b, _), q in zip(L["lave"], f)]
         clairs = [(L["cime"][0], L["cime"][1], 14.6), (L["porte"][0], L["porte"][1] + 2.5, 3.2), (L["maison"][0], L["maison"][1], 3.6)] + [(a, b, 2.4) for a, b in L.get("braseros", L.get("blocs", []))] + [(a, b, 1.9) for a, b, _ in L.get("lave", [])[::4]]
         if s.id == "froid": clairs.append((-4.5, 10.5, 7.2))
         garder(L, clairs)

@@ -131,5 +131,37 @@
   "ry": 0.15,
   "h": 0.552,
   "long": 0.315
+ },
+ "dragon_feu": {
+  "genre": "m",
+  "vole": 1,
+  "hb": 0.172,
+  "ry": 0.084,
+  "h": 0.505,
+  "long": 0.553
+ },
+ "yeti": {
+  "genre": "m",
+  "deux": 1,
+  "h": 0.506,
+  "long": 0.233
+ },
+ "dragonnet_grand": {
+  "genre": "m",
+  "vole": 1,
+  "grand": 1,
+  "hb": 0.18,
+  "ry": 0.078,
+  "h": 0.498,
+  "long": 0.75
+ },
+ "dragon_feu_grand": {
+  "genre": "m",
+  "vole": 1,
+  "grand": 1,
+  "hb": 0.18,
+  "ry": 0.078,
+  "h": 0.537,
+  "long": 0.751
  }
 }

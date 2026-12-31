@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple", "volcan", "forge", "froid", "glacier", "ermites"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -23,6 +23,8 @@ const GROUPS := {
 	"mer": ["direct", "mer", "sifflet"],
 	"abysses": ["direct", "abysses", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
+	"volcan": ["direct", "volcan", "forge"],
+	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
 }
@@ -9011,3 +9013,255 @@ func e_temple() -> void:
 	await check("de retour sur l'ile, il nous suit", await wait(func(): return main.pets.pet != null and main.pets.pet.bete != null, 6.0))
 	await pause(1.5)
 	await shot("temple_poulpe_ile")
+
+
+# --- les deux îles du bout du monde (0.25) -----------------------------------------------------------------------------------------------------
+
+func _cime_act(kind: String, k := -1) -> Interactable:
+	var l := main.inter.all().filter(func(i: Interactable) -> bool: return i.kind == kind and (k < 0 or int(i.data.get("k", -1)) == k))
+	return null if l.is_empty() else l[0]
+
+
+func _cime(id: String) -> void:
+	## Une île du bout du monde : on y arrive, on voit tout, on ouvre la grande porte avec trois pierres de feu.
+	await wait(playing, 8.0)
+	Jeu.state.calendrier["train"] = -1
+	Cimes.store(id)["faits"] = []
+	Jeu.state.calendrier.get_or_add("iles", {}).erase(id)
+	await main.travel.go(id)
+	await check("%s : on y est" % id, await wait(func(): return playing() and main.data.id() == id, 60.0))
+	await pause(1.2)
+	await shot("%s_arrivee" % id)
+	var L: Dictionary = main.data.layout
+	var from := Vector2(L.depart[0], L.depart[1])
+	var gate := Vector2(L.porte[0], L.porte[1] + 1.6)
+	for q: Array in [["la grande porte", gate], ["la maison", Ermites.nook(Ermites.of(id))], ["le secret", Vector2(L.secret[0], L.secret[1])], ["la pierre", Vector2(L.stele[0], L.stele[1] + 1.4)]] + range(3).map(func(k: int) -> Array: return ["point %d" % k, Vector2(L[Cimes.ILES[id].points][k][0], L[Cimes.ILES[id].points][k][1])]):
+		var way := main.walk.find_path(from, q[1])
+		await check("%s : on peut marcher jusqu'a %s (%d pas, a %.1f m)" % [id, q[0], way.size(), way[-1].distance_to(q[1]) if not way.is_empty() else -1.0], not way.is_empty() and way[-1].distance_to(q[1]) < 1.9)
+	await check("%s : %d decors poses" % [id, int(main.cimes.get_meta("decors", 0))], int(main.cimes.get_meta("decors", 0)) > 14)
+	for v: Array in [[gate + Vector2(0, 5.5), 0.0, 15.0, 0.30, "porte"], [Vector2(L.cime[0], L.cime[1]) + Vector2(0, 42), 0.0, 24.0, 0.34, "montagne"], [Vector2(L.maison[0] + 1.5, L.maison[1] + 4.2), 0.2, 11.0, 0.40, "maison"], [Vector2(L.bassin[0] + 5.0, L.bassin[1] + 6.0), -0.4, 13.0, 0.5, "bassin"], [Vector2(L.secret[0] - 1.6, L.secret[1] + 2.0), 0.3, 11.0, 0.45, "secret"]]:
+		await view(v[0] if not main.walk.blocked(v[0], 0.25) else Vector2(main.walk.nearest_free(v[0])), v[1], v[2], v[3])
+		await shot("%s_%s" % [id, v[4]])
+	var w := Ermites.of(id)
+	await check("%s : %s est la" % [id, w], main.folk.all.has(w) and main.folk.all[w].visible)
+	# la porte d'abord fermée
+	main.player.teleport(gate, Vector2(0, -1))
+	await pause(0.6)
+	main._act(_cime_act("porte_cime"))
+	await check("%s : la porte dit ce qu'il faut" % id, await wait(func(): return main.box.is_open(), 5.0))
+	await talk_through([], 6)
+	await wait(playing, 6.0)
+	Jeu.home.sac.erase("pierre_feu") if Jeu.home.has("sac") else null
+	for k in 3:
+		var i := _cime_act("cle_cime", k)
+		var p := Vector2(i.pos.x, i.pos.z)
+		main.player.teleport(p + Vector2(0, 1.7) if not main.walk.blocked(p + Vector2(0, 1.7), 0.25) else Vector2(main.walk.nearest_free(p + Vector2(0, 1.7))), Vector2(0, -1))
+		await pause(0.5)
+		if k == 0:
+			await shot("%s_cle_avant" % id)
+		Jeu.add_item("pierre_feu", 1, true)
+		var had := Jeu.total("pierre_feu")
+		main._act(i)
+		await check("%s : point %d fait, une pierre de feu en moins" % [id, k], await wait(func(): return Cimes.lit(id) == k + 1, 9.0) and Jeu.total("pierre_feu") == had - 1)
+		await pause(1.9)
+		await shot("%s_porte_%d" % [id, k + 1])
+		await wait(playing, 16.0)
+		if k == 0:
+			await shot("%s_cle_apres" % id)
+	await check("%s : la porte est ouverte" % id, Cimes.opened(id) and main.cimes._open >= 0.99)
+	await view(gate + Vector2(0, 3.0), 0.0, 10.0, 0.30)
+	await shot("%s_porte_ouverte" % id)
+	await main._open_map()
+	await pause(0.8)
+	await shot("%s_carte" % id)
+	await shut()
+
+
+func e_volcan() -> void:
+	await _cime("volcan")
+
+
+func e_froid() -> void:
+	await _cime("froid")
+
+
+func _donjon_cime(lieu: String) -> void:
+	## La Forge ou le Palais de glace, du vestibule au familier que l'on baptise.
+	var id := Cimes.isle_of(lieu)
+	var kind: String = Cimes.ILES[id].bete
+	await wait(playing, 8.0)
+	if main.data.id() != id:
+		Jeu.state.calendrier["train"] = -1
+		await main.travel.go(id)
+		await wait(func(): return playing() and main.data.id() == id, 60.0)
+	Cimes.store(id)["faits"] = [0, 1, 2]
+	Defis.mine()[lieu].vaincus = 0
+	Jeu.state.flags.erase(kind)
+	await main._go_in(lieu)
+	await wait(func(): return main.inside and main.room is LieuTemple and playing(), 12.0)
+	await pause(0.8)
+	await shot(lieu + "_vestibule")
+	var home := main.room as LieuTemple
+	main._act(home.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "mosaique")[0])
+	await check(lieu + " : l'image du vestibule raconte la regle du jeu", await wait(func(): return main.box.is_open(), 5.0))
+	await talk_through([], 6)
+	await wait(playing, 6.0)
+	main._act(home.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "porte_temple")[0])
+	await check(lieu + " : la porte propose deux niveaux", await wait(func(): return main.panel is DefiPanel and main.panel.cards.size() == 2, 6.0))
+	await pause(0.6)
+	await shot(lieu + "_choix")
+	await press_text("Entrer")
+	await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+	var g := main.defis.game as DonjonCime
+	if not await check(lieu + " : le donjon commence", g != null and g.war is BetesCimes):
+		return
+	var seen := {}
+	var gold := int(Jeu.state.songes)
+	var pets_ := Compagnons.all().size()
+	for turn in 8:
+		var walk_ := _manoir_robot(g)
+		var me_ := g
+		g.robot = func() -> Vector2:
+			if me_.phase == "coffre":
+				return (Vector2(home.tresor.position.x, home.tresor.position.z) - me_.rel()).normalized()
+			return walk_.call()
+		while is_instance_valid(g) and g.running and g.t < 900.0 and g.phase != "coffre":
+			await pause(0.5)
+			if not is_instance_valid(g) or not g.running:
+				break
+			if g.phase == "combat" and not seen.has(g.room) and g.war.foes.size() > 2 or g.room == 5 and not g.war.baron.is_empty() and not seen.has(5):
+				seen[g.room] = true
+				await pause(1.4)
+				await shot("%s_salle_%d" % [lieu, g.room])
+			if g.room == 5 and is_instance_valid(g.war) and (g.war as BetesCimes)._rain.size() > 2 and not seen.has("pluie"):
+				seen["pluie"] = true
+				await shot(lieu + "_pluie")
+			if g.room == 5 and g.war.baron.get("step", "") == "glisse" and not seen.has("glisse"):
+				seen["glisse"] = true
+				await shot(lieu + "_glisse")
+		if is_instance_valid(g) and g.phase == "coffre":
+			break
+		log_line("trois chutes : le joueur d'essai recommence (%d)" % (turn + 1))
+		await wait(func(): return main.panel is Question, 14.0)
+		await press_text("Recommencer")
+		await wait(func(): return main.defis.game != null and main.defis.game.running, 14.0)
+		g = main.defis.game as DonjonCime
+	await check("%s : les cinq salles sont passees (%s)" % [lieu, str(seen.keys())], range(1, 6).all(func(k: int) -> bool: return seen.has(k)))
+	await check("%s : %s est vaincu (%.0f s), son coffre attend" % [lieu, Cimes.ILES[id].chef, g.t if is_instance_valid(g) else -1.0], is_instance_valid(g) and g.won and g.phase == "coffre" and home.tresor.visible)
+	await check(lieu + " : on va l'ouvrir soi-meme", await wait(func(): return is_instance_valid(g) and g.opened, 20.0))
+	await pause(1.7)
+	await shot(lieu + "_coffre")
+	await wait(func(): return main.panel is ConcertPanel, 12.0)
+	await pause(1.6)
+	await shot(lieu + "_fin")
+	var dot: Array = Cimes.DOTS[id]
+	await check("%s : une grosse recompense (%d piecettes) et tout le butin" % [lieu, int(Jeu.state.songes) - gold], int(Jeu.state.songes) >= gold + Cimes.PREMIER[id] and dot.all(func(d: Array) -> bool: return Jeu.stored(d[0]) + Jeu.count(d[0]) >= int(d[1])))
+	await press_text("Terminer")
+	await check(lieu + " : le nouveau familier veut un nom", await wait(func(): return main.panel is CompagnonPanel, 10.0))
+	await pause(0.8)
+	await shot(lieu + "_familier")
+	main.panel.close()
+	await wait(playing, 10.0)
+	await check("%s : %s nous suit" % [lieu, kind], Compagnons.all().size() == pets_ + 1 and Compagnons.all().any(func(p: Dictionary) -> bool: return p.e == kind))
+	await main._go_out()
+	await wait(playing, 10.0)
+	var L: Dictionary = main.data.layout
+	await check(lieu + " : on ressort devant la grande porte, avec lui", not main.inside and main.player.pos2().distance_to(Vector2(L.porte[0], L.porte[1])) < 4.5 and main.pets.pet != null)
+	await pause(1.5)
+	await shot(lieu + "_dehors")
+
+
+func e_forge() -> void:
+	await _donjon_cime("forge")
+
+
+func e_glacier() -> void:
+	await _donjon_cime("glacier")
+
+
+func _ask_hermit(who: String) -> void:
+	## « Viens habiter sur mon île ! », comme un vrai joueur : on s'approche, on parle, on choisit.
+	var v: Voisin = main.folk.all[who]
+	v.force_near(Vector2(main.walk.nearest_free(v.pos2())), Vector2(0, 1))
+	v._timer = 60.0
+	main.player.teleport(_beside(v.pos2()), Vector2(-0.2, -1))
+	await catch_up(v)
+	await act()
+	await wait(func(): return main.box.is_open(), 6.0)
+	await talk_through(["Viens habiter"], 14)
+
+
+func e_ermites() -> void:
+	## Trois séries de cinq questions : on se trompe, on attend, on réussit, et il fait ses valises.
+	for who: String in ["escarbille", "gresil"]:
+		var id := Ermites.isle(who)
+		await wait(playing, 8.0)
+		Jeu.state.calendrier["train"] = -1
+		if main.data.id() != id:
+			await main.travel.go(id)
+			await wait(func(): return playing() and main.data.id() == id, 60.0)
+		Jeu.state.get_or_add("ermites", {}).erase(who)
+		Jeu.state.habitants.erase(who)
+		Jeu.state.flags.erase("rencontre_" + who)
+		Residents.store().erase("attendu")
+		await pause(1.0)
+		await _ask_hermit(who)
+		await wait(playing, 8.0)
+		await check("%s : on a fait connaissance" % who, Jeu.flag("rencontre_" + who))
+		await _ask_hermit(who)
+		await check("%s : les questions commencent" % who, await wait(func(): return main.panel is QuizPanel, 8.0))
+		var p := main.panel as QuizPanel
+		if p == null:
+			continue
+		await pause(0.7)
+		await shot("quiz_%s_debut" % who)
+		await press_text("C'est parti")
+		await pause(0.4)
+		await shot("quiz_%s_question" % who)
+		# deux erreurs : la série est perdue jusqu'au prochain tour
+		for k in 2:
+			var x := Ermites.question(who, p.course)
+			p._answer((int(x.bon) + 1) % 3)
+			await pause(0.4)
+			if k == 0:
+				await shot("quiz_%s_erreur" % who)
+			await press_node(p._next)
+			await pause(0.4)
+		await check("%s : deux erreurs, et l'on attend" % who, Ermites.done(who) == 0 and not Ermites.may_try(who) and p._step == "bilan")
+		await shot("quiz_%s_rate" % who)
+		await press_text("D'accord")
+		await talk_through([], 8)
+		await wait(playing, 8.0)
+		await _ask_hermit(who)
+		await check("%s : pas deux essais dans la meme demi-heure" % who, not main.panel is QuizPanel)
+		await wait(playing, 8.0)
+		Ermites.store(who)["rate"] = -1
+		await _ask_hermit(who)
+		await wait(func(): return main.panel is QuizPanel, 6.0)
+		p = main.panel as QuizPanel
+		if p == null:
+			await check("%s : la fenetre revient" % who, false)
+			continue
+		await pause(0.6)
+		await press_text("C'est parti")
+		await pause(0.4)
+		for serie in 3:
+			for k in 5:
+				p._answer(int(Ermites.question(who, p.course).bon))
+				await pause(0.3)
+				if serie == 0 and k == 1:
+					await shot("quiz_%s_bonne" % who)
+				await press_node(p._next)
+				await pause(0.3)
+			await check("%s : serie %d reussie" % [who, serie + 1], Ermites.done(who) == serie + 1)
+			if serie < 2:
+				await press_text("Continuer")
+				await pause(0.3)
+		await shot("quiz_%s_gagne" % who)
+		await press_text("Alors, tu viens")
+		await wait(func(): return main.panel == null and main.box.is_open(), 6.0)
+		await pause(0.8)
+		await shot("quiz_%s_accepte" % who)
+		await talk_through(["Marché"], 10)
+		await check("%s : la valise est prete, il arrive au prochain tour" % who, await wait(func(): return Residents.awaited() == who, 6.0))
+		await wait(playing, 8.0)

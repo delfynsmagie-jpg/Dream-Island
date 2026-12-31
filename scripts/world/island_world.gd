@@ -120,6 +120,12 @@ func _build_ground() -> void:
 			nuage_mat.set_shader_parameter("matiere", load("res://assets/textures/nuages_sol.png"))
 		mat = nuage_mat
 	mat.set_shader_parameter("zones", _map_of("sols"))
+	if mat == sol_mat:
+		# la cendre du volcan ; ailleurs, les couleurs du dessin d'origine
+		var tones: Dictionary = Cimes.ILES[data.id()].sol if Cimes.is_one(data.id()) else {}
+		for k: String in ["herbe_a", "herbe_b", "sable_a", "sable_b", "terre", "roche_a", "roche_b"]:
+			sol_mat.set_shader_parameter(k, tones.get(k))
+		_tint_grass(tones)
 	for m: MeshInstance3D in sol.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = mat
 		m.layers = 1 | 2
@@ -127,6 +133,13 @@ func _build_ground() -> void:
 		if m.mesh.get_aabb().size.y < 3.0:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sol)
+
+
+func _tint_grass(tones: Dictionary) -> void:
+	## Dans la cendre, l'herbe est rousse.
+	if _grass_mat:
+		for k: String in ["herbe_a", "herbe_b", "pointe"]:
+			_grass_mat.set_shader_parameter(k, tones.get("brin_" + k))
 
 
 func _build_water() -> void:
@@ -225,6 +238,7 @@ func build_grass(density: float) -> void:
 		_grass_mat.shader = SH_HERBE
 		_grass_mat.set_shader_parameter("zones", _map_of("sols"))
 		_grass_mat.set_shader_parameter("detail", TEX_DETAIL)
+		_tint_grass(Cimes.ILES[data.id()].sol if Cimes.is_one(data.id()) else {})
 	for cx in GRASS_CELLS:
 		for cz in GRASS_CELLS:
 			_grass_cell(Vector2i(cx, cz))

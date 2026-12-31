@@ -332,6 +332,12 @@ static func step_needs(k: String) -> Array:
 			return [_count("oeufs", "oeuf", "Œufs ramassés", Guide._stat("oeufs"), 5)]
 		"fleurs_ruche":
 			return [_count("fleurs", "fleur", "Fleurs autour", Guide.hive_flowers(), Guide.HIVE_FLOWERS)]
+		"trois_braseros":
+			return [_count("braseros", "braise", "Braseros rallumés", Cimes.lit("volcan"), Cimes.CLES)]
+		"trois_cloches":
+			return [_count("cloches", "cloche", "Cloches libérées", Cimes.lit("froid"), Cimes.CLES)]
+		"quiz_escarbille", "quiz_gresil":
+			return [_count("series", "quete", "Séries réussies", Ermites.done(k.trim_prefix("quiz_")), 3)]
 		"rencontre_rares":
 			return [_count("rares", "tete", "Êtres rares rencontrés", Celestes.met(), Celestes.RARES.size())]
 		"soleil_1":
@@ -439,7 +445,9 @@ static func place(id: String, main: Main) -> Vector2:
 					return best
 			if where.begins_with("ciel:"):
 				return Nuages.spot_of(where.trim_prefix("ciel:"), main)
-			if Nuages.here():
+			if where.begins_with("cime:"):
+				return Cimes.spot_of(where.trim_prefix("cime:"), main) if Cimes.here() in ["", String(Guide.CHAPITRES[Guide.chapter_of(k)][0])] else Vector2.INF
+			if Nuages.here() or Cimes.here() != "":
 				return Vector2.INF           # le reste se passe en bas, sur l'île
 			if where in ["ponton", "phare", "ilot", "enigmes"]:
 				return main.sea.spot_of(where)

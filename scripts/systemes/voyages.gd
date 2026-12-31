@@ -3,6 +3,7 @@ extends Systeme
 ## Îles rêvées : on y part du port, une perle de rêve à la main, ou de la gare des nuages une fois par jour.
 ## La saison, l'heure et le temps y sont ceux de chez soi ; chacune garde toute l'année ses poissons, ses cristaux, une vieille pierre à
 ## lire et un secret. « saison » : celle qu'elle aime, dont les bêtes et les fleurs s'y trouvent toujours (Saison.climate).
+## Les deux dernières, le Volcan et le Grand Froid, s'ouvrent plus tard : leurs portes et leurs donjons sont dans Cimes.
 
 const ILES := {
 	"palmes": {
@@ -29,9 +30,25 @@ const ILES := {
 		"indice": "Tout à l'est, passé les collines",
 		"butin": {"rivage_n": 10, "rivage": [["bois_flotte", 50], ["coquillage_eventail", 30], ["bouteille", 20]], "trouvailles_n": 18, "trouvailles": [["branche", 34], ["fibre", 26], ["argile", 24], ["poussiere_etoile", 16]], "champignons_n": 16, "rochers": [["minerai", 40], ["caillou", 30], ["argile", 14], ["cristal", 16], ["or", 9]]},
 	},
+	"volcan": {
+		"nom": "L'île du Volcan", "saison": "ete", "secret": "relique_salamandre", "cle": "volcan",
+		"desc": "De la cendre, une rivière de lave, et un volcan qui ronchonne. Quelqu'un s'est installé dedans.",
+		"arrivee": "Le sable est noir et tiède. Tout là-haut, quelqu'un donne des coups de marteau.",
+		"pierre": "Un Rêveur avait toujours froid aux pieds.\nIl a posé ici son dernier feu de camp, et le feu a tellement grandi qu'on l'appelle volcan.\nPrès de la plage de l'est, loin de la lave, un œuf attend que quelqu'un le trouve encore tiède.",
+		"indice": "Près de la plage de l'est, passé la lave",
+		"butin": {"rivage_n": 16, "rivage": [["bois_flotte", 26], ["obsidienne", 22], ["coquillage_nacre", 16], ["coquillage_spirale", 14], ["pierre_feu", 14], ["bouteille", 8]], "trouvailles_n": 22, "trouvailles": [["fleur_braise", 34], ["pierre_feu", 31], ["obsidienne", 22], ["argile", 8], ["opale_feu", 5]], "champignons_n": 0, "rochers": [["obsidienne", 34], ["minerai", 24], ["caillou", 16], ["pierre_feu", 12], ["or", 9], ["cristal", 7], ["opale_feu", 3]]},
+	},
+	"froid": {
+		"nom": "L'île du Grand Froid", "saison": "hiver", "secret": "relique_cloche", "cle": "froid",
+		"desc": "Une énorme montagne, un lac gelé, et de la neige toute l'année. Prends une écharpe.",
+		"arrivee": "Tes pas craquent. Quelque part dans la montagne, quelqu'un chante. Très faux.",
+		"pierre": "La plus vieille des Rêveuses aimait tant le silence qu'elle a planté cette montagne pour le ranger.\nTrois cloches le gardaient. Une quatrième, la toute première, est restée à l'ouest, au bord de la falaise.\nElle attend qu'on la fasse sonner une dernière fois.",
+		"indice": "À l'ouest, au bord de la falaise",
+		"butin": {"rivage_n": 14, "rivage": [["bois_flotte", 30], ["glace_bleue", 26], ["coquillage_eventail", 18], ["plume_neige", 16], ["bouteille", 10]], "trouvailles_n": 22, "trouvailles": [["fleur_givre", 33], ["glace_bleue", 22], ["plume_neige", 17], ["flocon", 18], ["poussiere_etoile", 5], ["perle_givre", 5]], "champignons_n": 0, "rochers": [["glace_bleue", 34], ["cristal", 20], ["minerai", 18], ["caillou", 16], ["or", 9], ["perle_givre", 3]]},
+	},
 }
 
-const EAUX := {"palmes": ["mer", "lac"], "givre": ["mer", "lac"], "feuilles": ["mer", "lac", "etang"]}      ## les eaux de chaque île
+const EAUX := {"palmes": ["mer", "lac"], "givre": ["mer", "lac"], "feuilles": ["mer", "lac", "etang"], "volcan": ["mer"], "froid": ["mer"]}      ## les eaux de chaque île
 
 var late := 0                        ## tours passés sur l'île pendant l'absence
 var _home: IslandData
@@ -73,7 +90,7 @@ func act(i: Interactable) -> bool:
 			elif not Jeu.own():
 				_ask_return()
 			elif not reached() or not main.batiments.opened("port"):
-				main._narrate(["La barque va jusqu'aux trois îles à ressources. Elle attend que tu aies le pied marin : reviens au niveau %d." % int(Db.cles.voyages)] if not reached() else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
+				main._narrate(["La barque va jusqu'aux îles à ressources. Elle attend que tu aies le pied marin : reviens au niveau %d." % int(Db.cles.voyages)] if not reached() else ["La barque t'attend. Il ne manque qu'un port, pour savoir d'où l'on part."])
 			else:
 				Son.play("ui_ouvrir", -5.0)
 				main._open_panel(_choice())
@@ -103,13 +120,22 @@ static func reached() -> bool:
 	return Jeu.open("voyages") or int(Jeu.state.get("stats", {}).get("voyages", 0)) > 0
 
 
+static func opens(id: String) -> bool:
+	## Cette île-là est-elle ouverte ? Les trois premières le sont ensemble ; le Volcan et le Grand Froid ont chacun leur niveau.
+	return reached() and (not ILES[id].has("cle") or Jeu.open(ILES[id].cle) or int(Jeu.state.calendrier.get("iles", {}).get(id, {}).get("n", 0)) > 0)
+
+
+static func how_many() -> int:
+	return ILES.keys().filter(opens).size()
+
+
 static func free_trip() -> bool:
 	## Le voyage offert de cette demi-heure n'a pas encore servi. (« train » : son nom dans les parties déjà commencées.)
 	return int(Jeu.state.calendrier.get("train", -1)) != Clock.tour
 
 
 func _choice() -> ChoixPanel:
-	## Au port : les trois îles à ressources. Un aller-retour est offert toutes les demi-heures ; avant, il faut une perle de rêve.
+	## Au port : les îles à ressources. Un aller-retour est offert toutes les demi-heures ; avant, il faut une perle de rêve.
 	var pearls := Jeu.total("perle_reve")
 	var note := "Un aller-retour t'est offert toutes les demi-heures. Entre deux, il faut une perle de rêve."
 	if not free_trip():
@@ -118,10 +144,10 @@ func _choice() -> ChoixPanel:
 	p.leaves = true
 	for id: String in ILES:
 		var d: Dictionary = ILES[id]
-		var ok: bool = reached() and (free_trip() or pearls > 0)
+		var ok: bool = opens(id) and (free_trip() or pearls > 0)
 		var txt: String = d.desc
-		if not reached():
-			txt = "Encore perdue dans la brume, jusqu'au niveau %d." % int(Db.cles.voyages)
+		if not opens(id):
+			txt = "Encore perdue dans la brume, jusqu'au niveau %d." % int(Db.cles[d.get("cle", "voyages")])
 		elif Jeu.state.calendrier.get("iles", {}).get(id, {}).get("secret", false):
 			txt += " Secret trouvé !"
 		p.options.append([d.nom, txt, load("res://assets/textures/carte_%s.png" % id), func() -> void: leave_for(id), ok])
@@ -186,7 +212,7 @@ func go(id: String, train := false) -> void:
 			main.share.gate.step_out()
 			main.save()
 		Jeu.visite = world_of(id)
-		if id == Nuages.ID:
+		if id == Nuages.ID or Cimes.is_one(id):
 			Citadins.refresh()
 	else:
 		Jeu.visite = {}
@@ -218,6 +244,10 @@ func go(id: String, train := false) -> void:
 	if id != "" and id != Nuages.ID:
 		if int(_note(id).n) == 1:
 			Jeu.gain(25)
+		if Cimes.is_one(id):
+			var w := Ermites.of(id)
+			main.news.push(ILES[id].nom, Style.icon("ile"), [[Style.icon("porte"), "%s : trois %s, et la grande porte s'ouvre" % ["Le volcan" if id == "volcan" else "La montagne", "braseros à rallumer" if id == "volcan" else "cloches à libérer"]], [CourrierPanel.face(w), "%s vit ici. Parle-lui, tu verras" % Db.habitants[w].nom], [Style.icon("sac_dos"), "Des ressources partout, et nulle part ailleurs"]], Style.CORAIL if id == "volcan" else Style.CIEL)
+			return
 		main.news.push(ILES[id].nom, Style.icon("ile"), [[Style.icon("calendrier"), "Même saison et même temps que chez toi"], [Style.icon("poisson"), "Ses bêtes et ses fleurs y sont toute l'année"], [Style.icon("ancre"), "La barque te ramène quand tu veux"]], Style.CIEL)
 
 
@@ -412,6 +442,8 @@ func goal_text() -> String:
 	var id := main.data.id()
 	if id == Nuages.ID:
 		return main.clouds.goal_text()
+	if Cimes.is_one(id) and main.cimes.goal_text() != "":
+		return main.cimes.goal_text()
 	if id == "" or _note(id).get("secret", false) or not _note(id).get("pierre", false):
 		return ""
 	return "Un secret t'attend. %s" % ILES[id].indice

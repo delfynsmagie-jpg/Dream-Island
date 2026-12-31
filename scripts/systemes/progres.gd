@@ -167,6 +167,10 @@ static func value(m: String) -> int:
 			return Celestes.RARES.filter(func(w: String) -> bool: return Residents.at_home(w) == "installe").size()
 		"confiances":
 			return Celestes.RARES.filter(Celestes.trusted).size()
+		"porte_volcan", "porte_froid":
+			return int(Cimes.opened(k.trim_prefix("porte_")))
+		"ermites":
+			return Ermites.ids().filter(func(w: String) -> bool: return Residents.at_home(w) == "installe").size()
 		"ilots":
 			return Navigation.found()
 		"large":
@@ -402,6 +406,10 @@ static func _can(what: String) -> bool:
 			return int(Jeu.state.stats.get("nuages", 0)) > 0
 		"deux":
 			return Vehicules.owned().any(Monture.two)
+		"forge", "glacier":
+			return int(Jeu.state.stats.get(what + "s" if what == "forge" else "glaciers", 0)) > 0
+		"volcan":
+			return Jeu.state.calendrier.get("iles", {}).has("volcan")
 		"voitures", "motos", "pepite", "etal", "temple", "arene", "manoir", "parcours", "vols", "cargo":
 			# déjà fait au moins une fois : on sait où c'est, et comment y aller
 			return int(Jeu.state.stats.get({"voitures": "courses_voiture", "motos": "courses_moto", "pepite": "pepites", "etal": "achats_marche", "temple": "temples", "arene": "combats", "manoir": "manoirs", "cargo": "achats_cargo"}.get(what, what), 0)) > 0

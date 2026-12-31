@@ -4,7 +4,7 @@ extends Node
 
 ## Celles dont on dit « elle » : « Brume est rentrée », « retourne la voir ». Les phrases qu'elles disent s'accordent déjà.
 const ELLES := ["brume", "neree", "kaki", "clapotine", "aurore", "lyra", "celestine", "praline", "nimbus", "truffe", "biscotte", "cannelle", "garance",
-	"eglantine", "ondine", "safran", "bergamote", "braise", "myrtille", "grenadine", "mimosa"]
+	"eglantine", "ondine", "safran", "bergamote", "braise", "myrtille", "grenadine", "mimosa", "escarbille"]
 
 var wardrobe := {}
 var habitants := {}
@@ -37,6 +37,7 @@ var livres := {}                     ## livres de la bibliothèque
 var cultures := {}                   ## légumes : jours de croissance, récolte, saisons préférées
 var niveaux := []
 var sommets := []                    ## titres des niveaux qui suivent le trentième
+var questions := {}                  ## celles des habitants difficiles : qui -> {intro, manches…}
 var cles := {}                        ## système -> niveau qui l'ouvre
 
 var _wardrobe_by_id := {}
@@ -56,6 +57,9 @@ func reload() -> void:
 	habitants.merge(ville.fiches)
 	var ciel: Dictionary = read_json("res://data/ciel.json")           # le Monde des Nuages : sa boutique et ceux d'en haut
 	habitants.merge(ciel.fiches)
+	var cimes: Dictionary = read_json("res://data/cimes.json")         # les deux îles du bout du monde : Escarbille, Grésil et leurs questions
+	habitants.merge(cimes.fiches)
+	questions = cimes.questions
 	for w: String in ELLES:
 		habitants[w]["genre"] = "f"
 	var looks: Dictionary = read_json("res://data/habitants_apparence.json")
@@ -70,6 +74,7 @@ func reload() -> void:
 	batiments.merge(more.batiments)
 	batiments.merge(ville.batiments)
 	batiments.merge(ciel.batiments)
+	batiments.merge(cimes.batiments)
 	points = read_json("res://data/batiments_points.json")
 	props = read_json("res://data/props.json")
 	papiers = read_json("res://data/papiers.json")
@@ -77,6 +82,7 @@ func reload() -> void:
 	interieurs.merge(more.interieurs)
 	interieurs.merge(ville.interieurs)
 	interieurs.merge(ciel.interieurs)
+	interieurs.merge(cimes.interieurs)
 	var nv: Dictionary = read_json("res://data/niveaux.json")
 	niveaux = nv.liste
 	sommets = nv.sommets
@@ -89,6 +95,7 @@ func reload() -> void:
 	missions.histoires.merge(more.histoires)
 	missions.histoires.merge(ville.histoires)
 	missions.histoires.merge(ciel.histoires)
+	missions.histoires.merge(cimes.histoires)
 	cultures = read_json("res://data/cultures.json")
 	succes = read_json("res://data/succes.json")
 	objectifs = read_json("res://data/objectifs.json")
@@ -103,6 +110,7 @@ func reload() -> void:
 	_expand_talks(more.paroles)
 	_expand_talks(ville.paroles)
 	_expand_talks(ciel.paroles)
+	_expand_talks(cimes.paroles)
 	items = read_json("res://data/objets.json")
 	items.merge(read_json("res://data/faune.json"))
 	for t in fleurs:

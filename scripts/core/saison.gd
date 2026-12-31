@@ -50,6 +50,11 @@ static func slot(hour := -1.0) -> int:
 
 
 static func weather(n := -1, s := -1) -> String:
+	## Le temps qu'il fait là où l'on est. Au Volcan et au Grand Froid, le ciel est le même, mais ce qui en tombe change (voir Cimes.sky).
+	return Cimes.sky(_weather(n, s))
+
+
+static func _weather(n: int, s: int) -> String:
 	if force_meteo != "":
 		return force_meteo
 	if n < 0 and Jeu.visite.has("meteo"):

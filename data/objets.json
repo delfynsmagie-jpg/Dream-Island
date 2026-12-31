@@ -1889,5 +1889,77 @@
   "glb": "abysses_sac",
   "desc": "L'huître a mis cent ans à la finir. Elle dit que ce n'est qu'un brouillon.",
   "genre": "f"
+ },
+ "obsidienne": {
+  "nom": "Obsidienne",
+  "type": "matiere",
+  "valeur": 80,
+  "mesh": "obsidienne",
+  "glb": "cimes_sac",
+  "desc": "Du verre noir, soufflé par un volcan qui n'a jamais pris de cours.",
+  "genre": "f"
+ },
+ "pierre_feu": {
+  "nom": "Pierre de feu",
+  "type": "matiere",
+  "valeur": 95,
+  "mesh": "pierre_feu",
+  "glb": "cimes_sac",
+  "desc": "Elle a gardé la chaleur pour plus tard. C'est peut-être maintenant.",
+  "genre": "f"
+ },
+ "fleur_braise": {
+  "nom": "Fleur de braise",
+  "type": "matiere",
+  "valeur": 70,
+  "mesh": "fleur_braise",
+  "glb": "cimes_sac",
+  "desc": "Ne la mets pas dans l'eau. Elle le prendrait très mal.",
+  "genre": "f"
+ },
+ "opale_feu": {
+  "nom": "Opale de feu",
+  "type": "plage",
+  "valeur": 240,
+  "mesh": "opale_feu",
+  "glb": "cimes_sac",
+  "desc": "Un coucher de soleil, format poche.",
+  "genre": "f"
+ },
+ "glace_bleue": {
+  "nom": "Glace bleue",
+  "type": "matiere",
+  "valeur": 80,
+  "mesh": "glace_bleue",
+  "glb": "cimes_sac",
+  "desc": "Elle a mille ans, et elle n'a toujours pas fondu. Quel caractère.",
+  "genre": "f"
+ },
+ "fleur_givre": {
+  "nom": "Fleur de givre",
+  "type": "matiere",
+  "valeur": 70,
+  "mesh": "fleur_givre",
+  "glb": "cimes_sac",
+  "desc": "Elle s'ouvre quand il gèle. Le reste du temps, elle boude.",
+  "genre": "f"
+ },
+ "plume_neige": {
+  "nom": "Plume de harfang",
+  "type": "matiere",
+  "valeur": 90,
+  "mesh": "plume_neige",
+  "glb": "cimes_sac",
+  "desc": "Elle tombe si lentement qu'on a le temps de faire un vœu.",
+  "genre": "f"
+ },
+ "perle_givre": {
+  "nom": "Perle de givre",
+  "type": "plage",
+  "valeur": 240,
+  "mesh": "perle_givre",
+  "glb": "cimes_sac",
+  "desc": "Il neige dedans toute l'année. Personne n'a pensé à dégager.",
+  "genre": "f"
  }
 }

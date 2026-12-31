@@ -905,5 +905,129 @@ def _(k):
 @I("helico")
 def _(k): k.ell(38, 58, 30, 21); k.poly((60, 48), (96, 36), (97, 45), (62, 64), r=3); k.dot(93, 40, 9); k.line((4, 24), (76, 24), w=7); k.line((40, 24), (40, 40), w=7); k.line((16, 90), (66, 90), w=6); k.line((28, 76), (26, 90), w=5); k.line((50, 76), (54, 90), w=5); k.erase(); k.cur((13, 56), (16, 46), (24, 42), (34, 42), (34, 50), (34, 54), (34, 57), fill=True)
 
+# --- les nouveautes de la 0.25 ---------------------------------------------------------------------------------------------------------
+
+@I("braise")
+def _(k):
+    # une flamme, et son coeur
+    k.cur((50, 10), (56, 28), (82, 40), (80, 64), (78, 84), (62, 92), (50, 92), (36, 92), (20, 82), (20, 62), (20, 48), (30, 42), (33, 30), (40, 34), (42, 40), (43, 46), (50, 38), (52, 24), (50, 10), fill=True, close=True)
+    k.erase(); k.cur((51, 54), (54, 62), (64, 66), (62, 76), (60, 84), (54, 86), (50, 86), (44, 86), (37, 82), (38, 74), (39, 66), (48, 64), (51, 54), fill=True, close=True); k.erase(False)
+
+
+@I("telephone")
+def _(k): k.rect(27, 8, 46, 84, 11); k.erase(); k.rect(34, 20, 32, 52, 4); k.dot(50, 82, 4.6); k.line((44, 14), (56, 14), w=3.6); k.erase(False); k.heart(50, 47, 10)
+
+
+@I("ballon")
+def _(k):
+    # une montgolfiere
+    k.cur((50, 6), (76, 6), (86, 26), (84, 40), (82, 54), (68, 62), (62, 70), (38, 70), (38, 70), (38, 70), (32, 62), (18, 54), (16, 40), (14, 26), (24, 6), (50, 6), fill=True, close=True); k.rect(40, 80, 20, 14, 4)
+    k.erase(); k.cur((40, 12), (30, 26), (32, 50), (44, 66), w=4.5); k.cur((60, 12), (70, 26), (68, 50), (56, 66), w=4.5); k.erase(False); k.line((40, 70), (43, 82), w=4); k.line((60, 70), (57, 82), w=4)
+
+
+@I("parachute")
+def _(k):
+    k.cur((10, 44), (10, 4), (90, 4), (90, 44), (82, 36), (74, 36), (68, 44), (60, 36), (40, 36), (32, 44), (26, 36), (18, 36), (10, 44), fill=True, close=True)
+    for x in (12, 34, 66, 88): k.line((x, 44), (50, 74), w=4)
+    k.dot(50, 74, 7.5); k.line((50, 80), (50, 92), w=8)
+
+
+@I("piscine")
+def _(k):
+    # un toboggan qui plonge dans l'eau
+    k.line((22, 12), (22, 62), w=7); k.line((38, 12), (38, 50), w=7); [k.line((22, y), (38, y), w=5.5) for y in (24, 38)]; k.cur((38, 16), (58, 18), (56, 50), (84, 54), w=10)
+    for y in (72, 88): k.cur((8, y), (16, y - 8), (24, y - 8), (32, y), (40, y + 8), (48, y + 8), (56, y), (64, y - 8), (72, y - 8), (80, y), (84, y + 4), (88, y + 5), (93, y + 5), w=7)
+
+
+@I("cabane")
+def _(k):
+    # une cabane perchee dans un arbre
+    k.rect(44, 58, 13, 34, 3); k.dot(20, 40, 15).dot(80, 40, 15).dot(28, 58, 11).dot(72, 58, 11); k.erase(); k.poly((22, 38), (50, 10), (78, 38), (78, 66), (22, 66), r=4); k.erase(False)
+    k.poly((26, 36), (50, 13), (74, 36), r=6); k.rect(31, 38, 38, 25, 3); k.erase(); k.rect(43, 44, 14, 19, 5); k.erase(False)
+
+
+@I("restaurant")
+def _(k):
+    # une cloche de service sur son plateau
+    k.ring(50, 24, 5, 5); k.cur((14, 68), (16, 20), (84, 20), (86, 68), fill=True, close=True); k.rect(8, 74, 84, 11, 5); k.erase(); k.cur((28, 58), (30, 44), (40, 38), (48, 38), w=5.5); k.erase(False)
+
+
+@I("borne")
+def _(k):
+    # une borne d'arcade
+    k.poly((26, 12), (70, 12), (70, 40), (80, 56), (72, 62), (72, 90), (26, 90), r=7); k.erase(); k.rect(33, 20, 30, 22, 4); k.line((44, 56), (44, 49), w=4.5); k.dot(44, 48, 4.6); k.dot(58, 56, 3.8); k.dot(66, 54, 3.2); k.line((36, 74), (62, 74), w=5); k.erase(False)
+
+
+@I("maquillage")
+def _(k):
+    # un visage peint en tigre
+    k.dot(50, 52, 36).dot(20, 24, 12).dot(80, 24, 12); k.erase(); k.dot(37, 50, 4.6).dot(63, 50, 4.6); k.cur((38, 66), (44, 74), (56, 74), (62, 66), w=5)
+    [k.line(a, b, w=5) for a, b in (((50, 20), (50, 34)), ((38, 23), (41, 34)), ((62, 23), (59, 34)), ((16, 56), (28, 58)), ((19, 68), (30, 66)), ((84, 56), (72, 58)), ((81, 68), (70, 66)))]; k.erase(False)
+
+
+@I("tape")
+def _(k):
+    # deux mains qui se tapent
+    for s in (-1, 1):
+        x = lambda v: 50 + s * v; k.poly((x(6), 50), (x(26), 44), (x(32), 62), (x(24), 80), (x(10), 78), r=8); [k.line((x(a), 50), (x(b), c), w=7.5) for a, b, c in ((9, 8, 24), (17, 19, 22), (25, 30, 28))]; k.line((x(28), 66), (x(40), 54), w=7.5)
+    k.line((50, 4), (50, 14), w=5); k.line((34, 8), (38, 16), w=5); k.line((66, 8), (62, 16), w=5)
+
+
+@I("sousmarin")
+def _(k):
+    k.ell(48, 60, 36, 23); k.rect(38, 26, 22, 20, 6); k.line((50, 26), (50, 12), (64, 12), w=6.5); k.poly((84, 46), (94, 42), (94, 78), (84, 74), r=4); k.erase(); k.ring(34, 58, 7.5, 5); k.dot(56, 58, 5).dot(70, 58, 4); k.erase(False); k.dot(78, 22, 4).dot(88, 12, 3)
+
+
+@I("foot")
+def _(k):
+    k.dot(50, 50, 40); k.erase(); k.poly(*[(50 + 13 * math.cos(-PI / 2 + i * 2 * PI / 5), 50 + 13 * math.sin(-PI / 2 + i * 2 * PI / 5)) for i in range(5)], r=3)
+    for i in range(5): a = -PI / 2 + i * 2 * PI / 5; k.line((50 + 17 * math.cos(a), 50 + 17 * math.sin(a)), (50 + 29 * math.cos(a), 50 + 29 * math.sin(a)), w=4.5); k.dot(50 + 36 * math.cos(a), 50 + 36 * math.sin(a), 7.5)
+    k.erase(False); k.ring(50, 50, 38.5, 4)
+
+
+@I("couronne")
+def _(k): k.poly((12, 30), (32, 50), (50, 16), (68, 50), (88, 30), (80, 74), (20, 74), r=6); k.rect(18, 80, 64, 10, 4); k.dot(12, 26, 6).dot(50, 12, 6).dot(88, 26, 6)
+
+
+@I("vote")
+def _(k):
+    # une urne, et un bulletin avec un coeur
+    k.rect(12, 50, 76, 40, 7); k.erase(); k.line((32, 58), (68, 58), w=5.5); k.erase(False); k.rect(30, 8, 40, 46, 4); k.erase(); k.heart(50, 32, 12); k.rect(26, 52, 48, 4, 1); k.erase(False)
+
+
+@I("bouton")
+def _(k):
+    # un gros bouton sur son socle
+    k.poly((16, 78), (24, 62), (76, 62), (84, 78), (84, 88), (16, 88), r=5); k.cur((28, 56), (30, 34), (70, 34), (72, 56), fill=True, close=True); k.line((50, 8), (50, 22), w=6); k.line((24, 16), (31, 28), w=6); k.line((76, 16), (69, 28), w=6)
+
+
+@I("fer")
+def _(k):
+    # un fer a cheval
+    k.cur((26, 86), (4, 50), (14, 14), (50, 14), (86, 14), (96, 50), (74, 86), w=17); k.erase(); [k.dot(x, y, 3.3) for x, y in ((24, 68), (19, 46), (30, 26), (50, 18), (70, 26), (81, 46), (76, 68))]; k.erase(False)
+
+
+@I("reserve")
+def _(k):
+    # des jumelles
+    for x in (29, 71): k.dot(x, 64, 21); k.poly((x - 9, 28), (x + 9, 28), (x + 15, 60), (x - 15, 60), r=5); k.rect(x - 10, 16, 20, 10, 3)
+    k.rect(42, 42, 16, 18, 4); k.erase(); [k.ring(x, 64, 12, 4.5) for x in (29, 71)]; k.erase(False)
+
+
+@I("code")
+def _(k):
+    # un cadenas, et ses chiffres
+    k.ring(50, 36, 19, 10, PI, 2 * PI); k.line((31, 36), (31, 48), w=10); k.line((69, 36), (69, 48), w=10); k.rect(16, 46, 68, 42, 9); k.erase(); [k.dot(x, 67, 5.2) for x in (32, 50, 68)]; k.erase(False)
+
+
+@I("alliance")
+def _(k): k.ring(36, 60, 24, 9); k.ring(64, 60, 24, 9); k.poly((50, 6), (60, 16), (50, 28), (40, 16), r=4)
+
+
+@I("guide")
+def _(k):
+    # des pas qui menent quelque part
+    k.poly((78, 8), (92, 22), (78, 36), (78, 28), (60, 28), (60, 16), (78, 16), r=3); [k.dot(x, y, r) for x, y, r in ((48, 26, 6), (36, 38, 6.5), (30, 54, 7), (36, 70, 7.5), (50, 82, 8), (68, 84, 8))]
+
 
 print(len(os.listdir(OUT)), "icones")

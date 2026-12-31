@@ -82,8 +82,9 @@ func refresh() -> void:
 	_slot = Saison.slot()
 	season = Saison.of()
 	var w := Themes.sky(Saison.weather(), theme)
-	if Themes.look(season, theme) != look or _first:
-		look = Themes.look(season, theme)
+	var seen := Cimes.look(Themes.look(season, theme))
+	if seen != look or _first:
+		look = seen
 		_season_look()
 	if w != now or _first:
 		now = w
@@ -105,12 +106,18 @@ func _season_look() -> void:
 
 
 func gentle() -> bool:
-	## À Noël, quelques flocons tombent toujours, même par beau temps.
-	return main.deco.theme == "noel" and now not in ["pluie", "orage", "neige"]
+	## À Noël et au Grand Froid, quelques flocons tombent toujours, même par beau temps ; au Volcan, ce sont des étincelles qui montent.
+	return (main.deco.theme == "noel" or Cimes.here() != "") and now not in ["pluie", "orage", "neige"]
 
 
 func _precipitation() -> void:
-	if now == "neige" or gentle():
+	if gentle() and Cimes.here() == "volcan":
+		_mat.set_shader_parameter("genre", 1.0)
+		_mat.set_shader_parameter("chute", Vector3(0.45, 0.62, 0.20))
+		_mat.set_shader_parameter("taille", Vector2(0.020, 0.020))
+		_mat.set_shader_parameter("teinte", Color(1.0, 0.62, 0.24, 0.95))
+		_mat.set_shader_parameter("teinte_b", Color(0.55, 0.48, 0.52, 0.80))
+	elif now == "neige" or gentle():
 		_mat.set_shader_parameter("genre", 1.0)
 		_mat.set_shader_parameter("chute", Vector3(0.5, -1.35, 0.25))
 		_mat.set_shader_parameter("taille", Vector2(0.034, 0.034))
@@ -132,7 +139,7 @@ func _ease(k: float) -> void:
 	haze = lerpf(haze, maxf(a[1], 0.34 * main.day.night if main.deco.theme == "halloween" else 0.0), k)
 	wind = lerpf(wind, a[2], k)
 	fall = lerpf(fall, 0.34 if gentle() else a[3], k)
-	snow = lerpf(snow, (0.94 if now == "neige" else (0.88 if main.deco.theme == "noel" else 0.78)) if look == "hiver" else 0.0, k)
+	snow = lerpf(snow, ((0.86 if Cimes.here() == "froid" else 0.94) if now == "neige" else (0.86 if main.deco.theme == "noel" or Cimes.here() == "froid" else 0.78)) if look == "hiver" else 0.0, k)
 
 
 func _process(delta: float) -> void:

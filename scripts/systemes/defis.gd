@@ -10,12 +10,21 @@ const JEUX := {
 	"boxe2": {"lieu": "arene", "nom": "Deux contre deux", "icone": "gant", "max": 4},
 	"manoir": {"lieu": "manoir", "nom": "Le manoir des Ombres", "icone": "fantome", "max": 3},
 	"temple": {"lieu": "temple", "nom": "Le temple englouti", "icone": "bulles", "max": 1},      # au fond des abysses, pas en ville
+	"forge": {"lieu": "forge", "nom": "La Forge du volcan", "icone": "braise", "max": 1},      # au bout du monde, chez Nérée
+	"glacier": {"lieu": "glacier", "nom": "Le Palais de glace", "icone": "neige", "max": 1},
+}
+const SEULS := ["temple", "forge", "glacier"]      ## ces donjons-là se visitent seul, et donnent des piécettes et un coffre
+## le panneau du départ : [facile, ce qu'on y trouve, difficile, ce que ça change]
+const ENTREES := {
+	"temple": ["Marée basse", "Cinq salles, puis le Roi Bernard. Trois chutes, et l'on recommence.", "Grande marée", "Des gardiens plus nombreux et plus coriaces."],
+	"forge": ["Feu doux", "Cinq salles, puis Sire Fournaise. Trois chutes, et l'on recommence.", "Feu d'enfer", "Des braises plus nombreuses et plus coriaces."],
+	"glacier": ["Temps frais", "Cinq salles, puis le Roi Glaglagla. Trois chutes, et l'on recommence.", "Grand froid", "Des monstres plus nombreux et plus coriaces."],
 }
 const HOTES := {"parcours": "ressort", "arene": "edredon", "manoir": "chandelle"}
 const RANGS := ["Facile", "Normal", "Difficile"]
 const NUITS := ["Nuit calme", "Nuit de tempête"]
 const MAREES := ["Marée basse", "Grande marée"]
-const PLEINS := {"parcours": 5, "arene": 8, "manoir": 4, "temple": 3}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
+const PLEINS := {"parcours": 5, "arene": 8, "manoir": 4, "temple": 3, "forge": 3, "glacier": 3}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 const DIT := 1.4
 const OFFRE := 6500                  ## millisecondes : sans nouvelles depuis ce temps-là, une partie n'est plus ouverte
 const PATIENCE := 26000              ## et l'on cherche ce temps-là, en ville, l'ami qui nous attend
@@ -54,7 +63,8 @@ static func mine() -> Dictionary:
 	m.get_or_add("parcours", {"temps": {}, "finis": 0, "jour": "", "n": 0})
 	m.get_or_add("arene", {"pts": 0, "gagnes": 0, "joues": 0, "jour": "", "n": 0})
 	m.get_or_add("manoir", {"pts": 0, "vaincus": 0, "visites": 0, "jour": "", "n": 0, "record": 0})
-	m.get_or_add("temple", {"vaincus": 0, "visites": 0, "jour": "", "n": 0})
+	for h: String in SEULS:
+		m.get_or_add(h, {"vaincus": 0, "visites": 0, "jour": "", "n": 0})
 	return m
 
 
@@ -87,7 +97,11 @@ static func title(h: String) -> String:
 
 
 func room_ready(r: Interieur) -> void:
-	if r is LieuTemple:
+	if r is LieuTemple and r.lieu != "temple":
+		if not Jeu.flag(r.lieu + "_vu"):
+			Jeu.set_flag(r.lieu + "_vu")
+			main.news.push(LieuSpecial.NOMS[r.lieu], Style.icon(JEUX[r.lieu].icone), [[Style.icon("lire"), "%s, près de l'entrée, explique tout" % ("La fresque" if r.lieu == "forge" else "Le vitrail")], [Style.icon("porte"), "Ouvre la grande porte pour entrer dans le donjon."]], Style.CORAIL if r.lieu == "forge" else Style.CIEL)
+	elif r is LieuTemple:
 		if not Jeu.flag("temple_vu"):
 			Jeu.set_flag("temple_vu")
 			main.news.push("Le temple englouti", Style.icon("descendre"), [[Style.icon("bulles"), "Ici, on respire. Prends ton temps."], [Style.icon("porte"), "Ouvre la grande porte pour entrer dans le donjon."]], Style.CIEL)
@@ -152,11 +166,7 @@ func _talk(h: String) -> void:
 
 func _mosaic() -> void:
 	## La vieille mosaïque du vestibule raconte comment l'on joue.
-	main._narrate(["Mille petits carreaux racontent une histoire. Un poulpe couronné, un roi très frileux, et une grande coquille.",
-		"« Garde le doigt sur l'étoile : ta baguette vise toute seule. Vide la salle, et la coquille s'ouvre. »",
-		"« Saute par-dessus les cercles rouges, les bulles et les geysers. La fontaine rend tous les cœurs. »",
-		"« Trois chutes, et la grande porte se referme. Il faut alors tout reprendre depuis la première salle. »",
-		"« Au bout dort le Roi Bernard. Réveille-le poliment : il laisse son coffre à qui le bat. »"])
+	main._narrate((place() as LieuTemple).tale())
 
 
 func choose(h: String) -> void:
@@ -183,13 +193,15 @@ func choose(h: String) -> void:
 		"manoir":
 			p = DefiPanel.new(Db.batiments[h].nom, [["Nuit calme", "Cinq salles, puis le Baron.", "fantome", Style.LAVANDE, "À deux ou à trois, les ombres sont plus nombreuses et plus coriaces, et les points se partagent."], ["Nuit de tempête", "Les mêmes, mais très énervés.", "eclat", Style.CORAIL, "Presque deux fois plus de points. Il vaut mieux connaître le chemin."]])
 			games = ["manoir", "manoir"]
-		"temple":
-			var first := Abysses.first_time()
-			p = DefiPanel.new("Le temple englouti", [["Marée basse", "Cinq salles, puis le Roi Bernard. Trois chutes, et l'on recommence.", "bulles", Style.CIEL, "Au bout : un grand coffre%s." % (" et une surprise qui dort dedans" if first else ", avec %d piécettes" % Abysses.CHESTS[0])],
-				["Grande marée", "Des gardiens plus nombreux et plus coriaces.", "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
+		"temple", "forge", "glacier":
+			var first := Abysses.first_time() if h == "temple" else Cimes.first_time(Cimes.isle_of(h))
+			var chest: int = Abysses.CHESTS[0] if h == "temple" else Cimes.COFFRES[Cimes.isle_of(h)][0]
+			var e: Array = ENTREES[h]
+			p = DefiPanel.new(LieuSpecial.NOMS[h], [[e[0], e[1], JEUX[h].icone, Style.CORAIL if h == "forge" else Style.CIEL, "Au bout : un grand coffre%s." % (" et une surprise qui dort dedans" if first else ", avec %d piécettes" % chest)],
+				[e[2], e[3], "eclat", Style.LAVANDE, "Au bout : le grand coffre, bien plus rempli."]])
 			p.solo = "Entrer"
-			games = ["temple", "temple"]
-	if h not in ["parcours", "temple"]:
+			games = [h, h]
+	if h != "parcours" and h not in SEULS:
 		p.together(_together(h)[0], _together(h)[1])
 		_choice = p
 	var got := {}
@@ -640,7 +652,7 @@ func _run(d: Dictionary) -> void:
 	if main.player.sitting:
 		main.player.stand_up()
 	d["mene"] = d.eq[0] == me()
-	var n: PartieDefi = CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else (DonjonMarin.new() if d.k == "temple" else Donjon.new()))
+	var n: PartieDefi = CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else (DonjonMarin.new() if d.k == "temple" else (DonjonCime.new() if d.k in SEULS else Donjon.new())))
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
@@ -743,6 +755,9 @@ func _over(n: PartieDefi) -> void:
 	if g == "temple" and main.abyss.waiting():
 		main.abyss.meet_octopus()        # le petit poulpe attend devant le coffre : on fait connaissance avant de rejouer
 		return
+	if g in ["forge", "glacier"] and main.cimes.waiting(g):
+		main.cimes.meet(g)               # et de même pour le dragon de feu et le yéti
+		return
 	if next.encore and step == "" and house() == JEUX[g].lieu:
 		if eq.size() < 2:
 			await begin(g, r)
@@ -759,7 +774,7 @@ func _shut_out(n: DonjonMarin) -> void:
 	## Trop de chutes dans le donjon sous l'eau : il se referme. On se retrouve devant sa grande porte, et un message le dit.
 	var g := n.kind
 	var r := n.rank
-	var coins := int(main.abyss.reward(n, true).piecettes)      # ce que l'on a ramassé en chemin est à nous ; la visite ne compte pas
+	var coins := int((main.abyss.reward(n, true) if g == "temple" else main.cimes.reward(n, true)).piecettes)      # ce que l'on a ramassé en chemin est à nous ; la visite ne compte pas
 	main.save()
 	var d := (place() as LieuTemple).door_at(0)
 	await _home(Vector2(Interieur.ORIGIN.x + d.x, Interieur.ORIGIN.z + d.y + 1.6))
@@ -810,9 +825,9 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 		Jeu.gain(Jeu.share(0.004 + 0.002 * n.rank, 2))
 		(place() as LieuParcours).refresh_board()
 		return out
-	if h == "temple":
+	if h in SEULS:
 		m.visites = int(m.visites) + 1
-		var got: Dictionary = main.abyss.reward(n, tired)
+		var got: Dictionary = main.abyss.reward(n, tired) if h == "temple" else main.cimes.reward(n, tired)
 		m.vaincus = int(m.vaincus) + (1 if res.gagne else 0)
 		l.append_array(got.lignes)
 		out.piecettes = int(got.piecettes)

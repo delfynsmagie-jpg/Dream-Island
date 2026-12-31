@@ -100,7 +100,7 @@ func put(kind: String, id: String) -> void:
 			_inter[id] = inter.add(Interactable.make("buisson", p, 1.1, "Fouiller", "main", {"id": id}, 0))
 		"rocher":
 			var b := Basis(Vector3.UP, deg_to_rad(o.r)).scaled(Vector3.ONE * float(o.s))
-			_rock[id] = rocks.add(world.meshes[o.t], world.objet_mat, Transform3D(b, p - Vector3(0, 0.08 * o.s, 0)), Color.WHITE, 90.0)
+			_rock[id] = rocks.add(Cimes.rock(o.t, world), world.objet_mat, Transform3D(b, p - Vector3(0, 0.08 * o.s, 0)), Color.WHITE, 90.0)
 			if p.y > -0.12:
 				_inter[id] = inter.add(Interactable.make("rocher", p, 0.75 + 0.5 * float(o.s), "Frapper", "pioche", {"id": id}, 0))
 		"fleur":

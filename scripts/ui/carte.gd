@@ -29,7 +29,7 @@ func _init() -> void:
 func show_dream(id: String) -> void:
 	## Carte d'une île rêvée, plus petite et dessinée à part.
 	dream = id
-	box = Rect2(-36, -36, 72, 72)
+	box = Rect2(-36, -36, 72, 72) if not Cimes.is_one(id) else Rect2(-46, -46, 92, 92)
 	card_size = Vector2(1000, 684)
 
 
