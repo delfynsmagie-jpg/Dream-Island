@@ -587,6 +587,34 @@ func recess_say(d: Dictionary) -> void:
 		link.send(1, Protocole.M.JEU, d)
 
 
+func race_say(d: Dictionary) -> void:
+	## Un mot d'une course entre amis, à tous ceux qui sont sur l'île (voir Rallye).
+	if town.on or link == null:
+		return
+	if hosting():
+		link.send_all(Protocole.M.JEU, d.merged({"de": me}), _playing())
+	elif role == "ami" and stage == "joue":
+		link.send(1, Protocole.M.JEU, d)
+
+
+func _race_pass(id: int, d: Dictionary) -> void:
+	## L'hôte le passe aux autres, signé du vrai numéro de son auteur ; ni pavés, ni rafales.
+	var f: Dictionary = friends.get(id, {})
+	if f.get("etat", "") != "joue" or var_to_bytes(d).size() > 900:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(f.get("recre_t", 0)) > 1000:
+		f["recre_t"] = now
+		f["recre_n"] = 0
+	f["recre_n"] = int(f.get("recre_n", 0)) + 1
+	if int(f.recre_n) > RECRE_DEBIT:
+		return
+	d = d.duplicate()
+	d["de"] = id
+	link.send_all(Protocole.M.JEU, d, _playing(id))
+	main.rally.hears(id, d)
+
+
 func one_word(d: Dictionary) -> void:
 	## Un mot pour un seul joueur (« a » : son numéro) : devenir amis, monter à bord.
 	if hosting():
@@ -938,7 +966,9 @@ func _host_hears(id: int, kind: int, data: Variant) -> void:
 		Protocole.M.TROC:
 			_trades.host_hears(id, Protocole.dict(data))
 		Protocole.M.JEU:
-			if not _to_one(id, Protocole.dict(data)):
+			if Protocole.dict(data).has("c"):
+				_race_pass(id, Protocole.dict(data))
+			elif not _to_one(id, Protocole.dict(data)):
 				main.games.host_hears(id, Protocole.dict(data))
 
 
@@ -1865,6 +1895,8 @@ func _guest_hears(kind: int, data: Variant) -> void:
 				_word_for_me(Protocole.num(d.get("de"), 0, 1 << 30), d)
 			elif town.on:
 				main.recess.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
+			elif d.has("c"):
+				main.rally.hears(Protocole.num(d.get("de"), 0, 1 << 30), d)
 			elif stage == "joue":
 				main.games.hears(1, d)
 

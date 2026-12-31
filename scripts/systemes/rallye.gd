@@ -43,7 +43,7 @@ func racing() -> bool:
 
 
 func say(d: Dictionary) -> void:
-	main.share.recess_say(d)
+	main.share.race_say(d)
 
 
 func _name(id: int) -> String:

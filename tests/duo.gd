@@ -5775,3 +5775,277 @@ func _count(kind: String) -> int:
 				n += 1
 	return n
 
+
+
+# --- 0.25 : le stade, à deux --------------------------------------------------------------------------------------------------------------
+
+func hote_stade() -> void:
+	## Mika et Zoé dans la même équipe au foot, puis contre le Colosse du dimanche : même score, même fin sur les deux téléphones.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var zoe: int = main.share.friends.keys()[0]
+	var d := main.defis
+	await main._go_in("stade")
+	await must("au stade", await real_wait(func(): return d.house() == "stade" and playing(), 25.0))
+	for q: Array in [["foot", 0], ["colosse", 0]]:
+		d._open_room(q[0], q[1])
+		flag("a_ouvre_" + q[0])
+		await check("%s : Zoe s'inscrit" % q[0], await real_wait(func(): return zoe in d.room.get("eq", []), 60.0))
+		d._start_room()
+		await _both_play(q[0], 1)
+		var g := d.game
+		g.set("robot", _foot_robot(g as Foot) if g is Foot else _colosse_robot(g as Colosse))
+		await pause(4.0)
+		await shot("%s_a_deux" % q[0])
+		if g is Foot:
+			await check("foot : on est six sur le terrain, et l'on se voit", (g as Foot).folk.size() == 6 and (g as Foot).folk.has(str(zoe)) or (g as Foot).folk.has(zoe))
+		var last := []
+		while is_instance_valid(g) and g.running and g.t < 400.0:
+			last = (g as Foot).score.duplicate() if g is Foot else [(g as Colosse).pv]
+			await get_tree().process_frame
+		if is_instance_valid(g):
+			last = (g as Foot).score.duplicate() if g is Foot else [(g as Colosse).pv]
+		await check("%s : le resultat s'affiche" % q[0], await real_wait(func(): return main.panel is ConcertPanel, 20.0))
+		flag("a_score_" + q[0], var_to_str(last))
+		var other: Variant = str_to_var(await until("b_score_" + q[0], 60.0))
+		await check("%s : la meme fin sur les deux telephones (%s, %s)" % [q[0], last, other], other == last or q[0] == "colosse" and int(last[0]) <= 0 and int(other[0]) <= 0)
+		await _done()
+		flag("a_fini_" + q[0])
+		await until("b_fini_" + q[0], 60.0)
+	await check("des points pour tous", int(Defis.mine().stade.pts) > 0)
+
+
+func ami_stade() -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	var d := main.defis
+	for k: String in ["foot", "colosse"]:
+		await until("a_ouvre_" + k, 200.0)
+		if await check("%s : l'invitation s'affiche" % k, await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 40.0)):
+			await press_node(d._invite.find_child("Rejoindre", true, false))
+		await _both_play(k, 1)
+		var g := d.game
+		g.set("robot", _foot_robot(g as Foot) if g is Foot else _colosse_robot(g as Colosse))
+		await pause(4.0)
+		await shot("%s_a_deux_b" % k)
+		var last := []
+		while is_instance_valid(g) and g.running and g.t < 400.0:
+			last = (g as Foot).score.duplicate() if g is Foot else [(g as Colosse).pv]
+			await get_tree().process_frame
+		if is_instance_valid(g):
+			last = (g as Foot).score.duplicate() if g is Foot else [(g as Colosse).pv]
+		await check("%s : le resultat s'affiche" % k, await real_wait(func(): return main.panel is ConcertPanel, 20.0))
+		flag("b_score_" + k, var_to_str(last))
+		await _done()
+		flag("b_fini_" + k)
+		await until("a_fini_" + k, 60.0)
+
+
+# --- 0.25 : sur l'île, à deux : la course, le sous-marin, les gestes ------------------------------------------------------------------------
+
+func _race_robot(r: GrandPrix) -> void:
+	## Il suit la bonne trajectoire et lance son turbo dès qu'il est prêt.
+	while is_instance_valid(r) and float(r.me.end) < 0.0:
+		r.steer = clampf((r._line(r.me, r.track.bend(r.me.s)) - float(r.me.u)) * 0.6 - float(r.me.vu) * 0.10, -1.0, 1.0)
+		if r.running and float(r.me.energy) >= 1.0:
+			r.boost()
+		await get_tree().process_frame
+
+
+func _whole_race(mine_: String, hers: String) -> void:
+	## La course, du feu vert au podium, et la même arrivée des deux côtés.
+	var k := main.skates
+	await must("la course demarre", await real_wait(func(): return k.race != null and k.race.running, 40.0))
+	var r := k.race
+	_race_robot(r)
+	var other: Dictionary = r.racers.filter(func(q: Dictionary) -> bool: return int(q.qui) > 0 and not q.moi)[0]
+	await check("six sur la grille, dont l'autre joueur (%s)" % other.nom, r.racers.size() == 6 and other.loin)
+	await pause(5.0)
+	await shot("course_" + mine_)
+	flag(mine_ + "_s", str(r.me.s))
+	var said := float(await until(hers + "_s", 20.0))
+	await check("je le vois a sa place (%.1f m la, il disait %.1f)" % [other.s, said], absf(float(other.s) - said) < 45.0 and float(other.s) > 20.0)
+	await check("il avance vraiment", await real_wait(func(): return float(other.s) > said + 20.0, 15.0))
+	await check("le podium", await real_wait(func(): return main.panel is ArriveePanel, 150.0))
+	var l: Array = r.order().map(func(q: Dictionary) -> String: return q.nom)
+	flag(mine_ + "_ordre", " ".join(l))
+	var theirs := await until(hers + "_ordre", 60.0)
+	await check("le meme podium pour tous (%s)" % " ".join(l), theirs == " ".join(l))
+	await pause(0.6)
+	await shot("course_podium_" + mine_)
+	main.panel.close()
+	await check("retour au comptoir", await real_wait(func(): return playing() and k.step == "" and main.rally.step == "", 20.0))
+
+
+func hote_rallye() -> void:
+	## Mika ouvre une course de voitures, Zoé la rejoint d'un seul toucher ; puis Zoé ouvre la suivante.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("b_la", 90.0)
+	main.skates.go("voiture")
+	await must("au circuit", await real_wait(func(): return main.skates.track() != null and playing(), 25.0))
+	await check("le comptoir propose de courir entre amis", main.rally.can())
+	main.rally.open("voiture")
+	await check("Zoe s'inscrit", await real_wait(func(): return main.rally.room.get("eq", []).size() == 2, 60.0))
+	await pause(0.4)
+	await shot("course_attente")
+	await press_node(main.rally._wait_ui._go)
+	await _whole_race("a", "b")
+	flag("a_fini_1")
+	# la suivante, c'est Zoé qui l'ouvre
+	await must("l'annonce de Zoe", await real_wait(func(): return is_instance_valid(main.rally._invite) and main.rally._invite.modulate.a > 0.9, 60.0))
+	await press_node(main.rally._invite.find_child("Rejoindre", true, false))
+	await check("je suis inscrit chez elle", await real_wait(func(): return main.rally.step == "attente" and int(main.rally.room.chef) != main.share.me, 25.0))
+	await _whole_race("a2", "b2")
+	await check("deux courses entre amis", int(Jeu.state.stats.get("courses_amis", 0)) == 2)
+	flag("a_fini_2")
+	await until("b_fini_2", 60.0)
+
+
+func ami_rallye() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _join_mika()
+	await must("l'annonce de Mika, au bas de l'ecran", await real_wait(func(): return is_instance_valid(main.rally._invite) and main.rally._invite.modulate.a > 0.9, 90.0))
+	await shot("course_annonce")
+	await press_node(main.rally._invite.find_child("Rejoindre", true, false))
+	await check("un toucher, et je suis au circuit, inscrite", await real_wait(func(): return main.rally.step == "attente" and main.skates.track() != null, 25.0))
+	await _whole_race("b", "a")
+	await until("a_fini_1", 60.0)
+	await pause(1.0)
+	main.rally.open("voiture")
+	await check("Mika s'inscrit", await real_wait(func(): return main.rally.room.get("eq", []).size() == 2, 60.0))
+	main.rally._start()
+	await _whole_race("b2", "a2")
+	flag("b_fini_2")
+	await until("a_fini_2", 60.0)
+
+
+func hote_fosse() -> void:
+	## Mika conduit le sous-marin, Zoé tient l'appareil photo.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	await _start_state()
+	Jeu.state["fosse"] = {"vus": {"nautile": 1, "raie_lune": 1, "tortue_luth": 1}, "n": 1, "sans": [2, 2, 2], "dons": []}
+	Jeu.state.songes = 500
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var id: int = main.share.friends.keys()[0]
+	await until("b_la", 90.0)
+	var g := main.dive
+	await check("on peut l'inviter", g._company().any(func(q: Array) -> bool: return q[0] == "ami" and q[1] == id))
+	g._invite(id, 1)
+	await must("on plonge ensemble", await real_wait(func(): return g.playing == "fosse" and g.running, 60.0))
+	await check("je conduis, elle photographie", g.pilot and g.mate == id and not g.ui.pad.keys.has("photo") and g.ui.pad.keys.has("phare"))
+	await check("deux passagers dans la bulle", g._folk.size() == 2)
+	g.robot = _dive_robot(g)
+	await pause(6.0)
+	await shot("fosse_a_deux")
+	await real_wait(func(): return not g.running, 200.0)
+	await check("ses photos sont aussi dans mon carnet (%s)" % str(g.shots), g.shots.size() >= 4)
+	flag("a_photos", " ".join(g.shots.keys()))
+	await check("la page de fin", await real_wait(func(): return main.panel is ConcertPanel, 20.0))
+	main.panel.close()
+	await check("retour sur l'ile", await real_wait(func(): return not main.inside and playing() and main.player.visible, 25.0))
+	flag("a_remonte")
+	await until("b_remonte", 60.0)
+	await check("on se revoit, chacun debout", await real_wait(func(): return friend(id) != null and friend(id).visible, 15.0))
+
+
+func ami_fosse() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _join_mika()
+	var g := main.dive
+	await must("l'invitation", await real_wait(func(): return is_instance_valid(g._card) and g._card.modulate.a > 0.9, 90.0))
+	await shot("fosse_invitation")
+	await press_node(g._card.find_child("Oui", true, false))
+	await must("on plonge ensemble", await real_wait(func(): return g.playing == "fosse" and g.running, 60.0))
+	await check("je tiens l'appareil photo", not g.pilot and g.ui.pad.keys.has("photo") and not g.ui.pad.keys.has("phare") and LieuFosse.route == 1)
+	var far := 0.0
+	var t0 := Time.get_ticks_msec()
+	while g.playing == "fosse" and g.running and Time.get_ticks_msec() - t0 < 200000:
+		if g.target != "" and g._wait <= 0.0 and int(g.shots.get(g.target, 0)) < 3 and g.quality > 0.5:
+			g._hit("photo")
+		far = maxf(far, g.d)
+		if far > 30.0 and not has_meta("vu"):
+			set_meta("vu", true)
+			await shot("fosse_a_deux_b")
+		await get_tree().process_frame
+	await check("j'ai suivi tout le voyage (%d m)" % int(far), far > 170.0)
+	await check("des betes photographiees (%s)" % str(g.shots), g.shots.size() >= 4)
+	var theirs := (await until("a_photos", 30.0)).split(" ")
+	await check("les memes que chez Mika", Array(theirs).all(func(e: String) -> bool: return g.shots.has(e)) and theirs.size() == g.shots.size())
+	await check("la page de fin", await real_wait(func(): return main.panel is ConcertPanel, 20.0))
+	main.panel.close()
+	await check("retour sur l'ile", await real_wait(func(): return not main.inside and playing() and main.player.visible, 25.0))
+	flag("b_remonte")
+	await until("a_remonte", 60.0)
+
+
+func hote_gestes() -> void:
+	## Se taper dans la main, un câlin, une danse : l'un demande, l'autre accepte, et chacun voit les deux moitiés du geste.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	await _start_state()
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	var id: int = main.share.friends.keys()[0]
+	await until("b_la", 90.0)
+	main.player.teleport(Main.START + Vector2(-0.7, 2.0), Vector2(1, 0))
+	flag("a_place")
+	await until("b_place", 30.0)
+	await pause(1.0)
+	for k: String in ["tape", "calin", "danse"]:
+		await must("%s : elle est a portee" % k, await real_wait(func(): return int(main.duos.partner().get("qui", 0)) == id and playing(), 15.0))
+		var had := int(Jeu.state.stats.get("gestes_deux", 0))
+		main.duos.ask(k)
+		await check("%s : c'est parti" % k, await real_wait(func(): return main.duos.busy, 30.0))
+		await pause(0.9)
+		await shot("geste_%s_a_deux" % k)
+		await check("%s : fait a deux" % k, await real_wait(func(): return not main.duos.busy and int(Jeu.state.stats.get("gestes_deux", 0)) == had + 1, 20.0))
+		flag("a_fait_" + k)
+		await until("b_fait_" + k, 40.0)
+		await pause(0.5)
+
+
+func ami_gestes() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _join_mika()
+	await until("a_place", 60.0)
+	main.player.teleport(Main.START + Vector2(0.7, 2.0), Vector2(-1, 0))
+	flag("b_place")
+	for k: String in ["tape", "calin", "danse"]:
+		await must("%s : la demande de Mika" % k, await real_wait(func(): return is_instance_valid(main.duos._card) and main.duos._card.modulate.a > 0.9, 60.0))
+		var had := int(Jeu.state.stats.get("gestes_deux", 0))
+		if k == "calin":
+			await shot("geste_demande")
+		await press_node(main.duos._card.find_child("Oui", true, false))
+		await check("%s : fait a deux" % k, await real_wait(func(): return not main.duos.busy and int(Jeu.state.stats.get("gestes_deux", 0)) == had + 1, 25.0))
+		flag("b_fait_" + k)
+		await until("a_fait_" + k, 40.0)
+
+
+func _join_mika() -> void:
+	Jeu.save_game()
+	var c := await until("code", 200.0)
+	Jeu.has_save = true
+	var knock := await main.share.gate.enter({"code": c})
+	await must("la porte s'ouvre (%s)" % knock, knock == "")
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 120.0))
+	await must("je vois Mika", await real_wait(func(): return friend(1) != null and friend(1).visible, 30.0))
+	flag("b_la")
