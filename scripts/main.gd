@@ -61,6 +61,9 @@ var goals: Progres
 var wood: Bucheron
 var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var board: Affiche                   ## le panneau des événements
+var phone: Telephone                 ## le téléphone du joueur : messages, appels, codes
+var nouvelles: Nouvelles             ## ce qui vient de s'ouvrir ou de commencer
+var trail: Sentier                   ## « Me guider » : le chemin de lumière jusqu'à la quête
 var stalls: Marchands                ## la journée des marchands, et le marché
 var cargo: Cargo                     ## le bateau de marchandises, chaque matin à son quai
 var flight: Vol                      ## l'aéroport, et tout ce qui vole
@@ -317,6 +320,9 @@ func _build_systems() -> void:
 	meals = Repas.new()
 	skates = Rollers.new()
 	midnight = Minuit.new()
+	phone = Telephone.new()
+	nouvelles = Nouvelles.new()
+	trail = Sentier.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
 	cargo = Cargo.new()
@@ -330,7 +336,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -500,6 +506,7 @@ func _build_ui() -> void:
 	hud.open_build.connect(func() -> void: chantier.open())
 	hud.open_friends.connect(_open_friends)
 	hud.open_chat.connect(_open_chat)
+	hud.open_phone.connect(func() -> void: phone.open())
 	hud.tapped.connect(_on_tap)
 	hud.cam_drag.connect(func(rel: Vector2) -> void:
 		var k: float = 0.0052 * float(Settings.get_v("cam_speed"))

@@ -48,6 +48,7 @@ func _build() -> void:
 	_q = Style.label("", 31, Style.NUIT, Style.F_FORT)
 	_q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_q.size = Vector2(860, 100)          # sa largeur d'abord : sinon la première phrase se plie mot par mot, et sort de la page
 	body.add_child(_q)
 	_word = Style.label("", 24, Style.NUIT_DOUX)
 	_word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -76,6 +77,7 @@ func _build() -> void:
 	_next.set_text("C'est parti !")
 	for b in _answers:
 		b.visible = false
+	_layout.call_deferred()
 
 
 func _show() -> void:
@@ -178,8 +180,8 @@ func _layout() -> void:
 		return
 	var w := body.size.x
 	var f := 104.0
-	_face.position = Vector2(0, -4)
-	_face.size = Vector2(f, f)
+	_face.position = Vector2(-22, -26)
+	_face.size = Vector2(f + 42.0, f + 42.0)
 	_dots.position = Vector2(w - 250.0, -58.0)
 	_dots.size = Vector2(170, 30)
 	var bilan := _step == "bilan"

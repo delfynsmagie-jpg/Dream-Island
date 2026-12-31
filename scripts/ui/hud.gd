@@ -17,6 +17,8 @@ signal open_book
 signal open_quests
 signal open_friends
 signal open_chat
+signal open_phone
+signal guide_pressed
 signal tapped(pos: Vector2)
 signal cam_drag(rel: Vector2)
 
@@ -71,6 +73,9 @@ var goal: Suivi                      ## l'étape en cours et ce qu'il manque ; o
 var _fps: Label
 var _friends: Bouton                 ## joueurs présents, pendant une partie à plusieurs
 var _chat: Bouton
+var _phone: Bouton                   ## le téléphone : messages, nouveautés, codes…
+var _lead: Bouton                    ## « Me guider », à côté du rappel de la quête
+var _lead_text: Label
 var bare := false                    ## pendant un jeu : voir « set_bare »
 var _show := 1.0
 var _time := 0.0
@@ -148,6 +153,11 @@ func _ready() -> void:
 	_chat.pressed.connect(func() -> void: open_chat.emit())
 	_chat.visible = false
 	add_child(_chat)
+	_phone = Bouton.disc("telephone", 76, Style.CIEL, Color.WHITE)
+	_phone.silent = true
+	_phone.pressed.connect(func() -> void: open_phone.emit())
+	_phone.visible = false
+	add_child(_phone)
 	_build_emotes()
 	_build_clock()
 	_build_purse()
@@ -169,6 +179,18 @@ func _ready() -> void:
 	goal.name = "Suivi"
 	goal.pressed.connect(func() -> void: open_quests.emit())
 	add_child(goal)
+	_lead = Bouton.disc("guide", 68, Style.MENTHE, Color.WHITE)
+	_lead.silent = true
+	_lead.visible = false
+	_lead.pressed.connect(func() -> void: guide_pressed.emit())
+	add_child(_lead)
+	_lead_text = Style.label("", 18, Color.WHITE, Style.F_FORT)
+	_lead_text.add_theme_color_override("font_outline_color", Color(0.12, 0.10, 0.24, 0.85))
+	_lead_text.add_theme_constant_override("outline_size", 8)
+	_lead_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lead_text.mouse_filter = MOUSE_FILTER_IGNORE
+	_lead_text.visible = false
+	add_child(_lead_text)
 	_fps = Style.label("", 20, Color.WHITE, Style.F_FORT)
 	_fps.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	_fps.add_theme_constant_override("outline_size", 6)
@@ -193,6 +215,42 @@ func set_new(n: int) -> void:
 	if n != _book.badge:
 		_book.badge = n
 		_book.queue_redraw()
+
+
+func set_phone(n: int) -> void:
+	## Pastille rouge sur le téléphone.
+	if n != _phone.badge:
+		_phone.badge = n
+		_phone.queue_redraw()
+
+
+func show_phone(on: bool) -> void:
+	if on != _phone.visible:
+		_phone.visible = on
+		_layout()
+
+
+func show_guide(can: bool, on: bool, far: float) -> void:
+	## « Me guider » n'apparaît que si la quête suivie se passe quelque part ; allumé, il dit combien de pas il reste.
+	var seen := can and goal.visible and goal.enabled
+	_lead.visible = seen
+	_lead_text.visible = seen
+	if not seen:
+		return
+	var t := "%d m" % maxi(1, roundi(far)) if on and far > 0.0 else ("Me guider" if not on else "")
+	if _lead_text.text != t:
+		_lead_text.text = t
+	var col: Color = Style.SOLEIL.darkened(0.05) if on else Style.MENTHE
+	if _lead.color != col:
+		_lead.color = col
+		_lead.queue_redraw()
+	_place_lead()
+
+
+func _place_lead() -> void:
+	_lead.position = Vector2(goal.position.x + goal.size.x + 14.0, goal.position.y + 2.0)
+	_lead_text.reset_size()
+	_lead_text.position = Vector2(_lead.position.x + _lead.size.x * 0.5 - _lead_text.size.x * 0.5, _lead.position.y + _lead.size.y + 2.0).max(Vector2(goal.position.x + goal.size.x + 6.0, 0.0))
 
 
 func _build_emotes() -> void:
@@ -382,12 +440,14 @@ func _layout() -> void:
 	_map.position = _book.position - Vector2(100, 0)
 	_bag.position = _map.position - Vector2(100, 0)
 	_build.position = _bag.position - Vector2(100, 0)
-	_friends.position = _gear.position + Vector2(12, 98)
+	_phone.position = _gear.position + Vector2(12, 98)
+	_friends.position = _phone.position - Vector2(90 if _phone.visible else 0, 0)
 	_chat.position = _friends.position - Vector2(90, 0)
 	_place_purse()
 	_clock.position = Vector2(m.x, m.y)
 	goal.refit()
 	goal.position = Vector2(m.x, m.y + 78)
+	_place_lead()
 	_toasts.position = Vector2(m.x, _under_goal())
 	_toasts.size = Vector2(420, 300)
 	_fps.position = Vector2(m.x + 4, h - m.w - 26)
@@ -527,7 +587,7 @@ func set_bare(on: bool) -> void:
 	if bare == on:
 		return
 	bare = on
-	for n: Control in [_clock, _purse, gauges, goal, _bag, _map, _book, _ride, _call]:
+	for n: Control in [_clock, _purse, gauges, goal, _bag, _map, _book, _ride, _call, _phone, _lead, _lead_text]:
 		n.scale = Vector2.ZERO if on else Vector2.ONE
 
 
@@ -650,12 +710,13 @@ func set_goal(g: Dictionary, can_open := true) -> void:
 	goal.enabled = can_open
 	goal.visible = can_open or g.t != ""
 	goal.show_goal(g)
+	_place_lead.call_deferred()
 
 
 func covered() -> Array[Rect2]:
 	## Ce qui occupe le haut de l'écran : les bulles de texte passent à côté ou dessous.
 	var out: Array[Rect2] = []
-	for c: Control in [goal, _friends, _chat]:
+	for c: Control in [goal, _friends, _chat, _phone, _lead, _lead_text]:
 		if c.visible:
 			out.append(Rect2(c.position, c.size).grow(6.0))
 	if banner and banner.busy():
@@ -665,7 +726,14 @@ func covered() -> Array[Rect2]:
 
 func beside_goal() -> Vector2:
 	## Largeur libre, en haut, entre le rappel et les boutons : [gauche, droite].
-	return Vector2(goal.position.x + goal.size.x + 14.0 if goal.visible else 0.0, minf(_friends.position.x - 12.0, size.x) if _friends.visible else size.x)
+	var a := goal.position.x + goal.size.x + 14.0 if goal.visible else 0.0
+	if _lead.visible:
+		a = maxf(_lead.position.x + _lead.size.x, _lead_text.position.x + _lead_text.size.x) + 12.0
+	var b := size.x
+	for n: Control in [_friends, _chat, _phone]:
+		if n.visible:
+			b = minf(b, n.position.x - 12.0)
+	return Vector2(a, b)
 
 
 func _under_goal() -> float:

@@ -24,6 +24,7 @@ const GROUPS := {
 	"abysses": ["direct", "abysses", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"volcan": ["direct", "volcan", "forge"],
+	"poche": ["direct", "telephone", "papier", "sentier"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
@@ -9265,3 +9266,165 @@ func e_ermites() -> void:
 		await talk_through(["Marché"], 10)
 		await check("%s : la valise est prete, il arrive au prochain tour" % who, await wait(func(): return Residents.awaited() == who, 6.0))
 		await wait(playing, 8.0)
+
+
+# --- 0.25 -----------------------------------------------------------------------------------------------------------------------
+
+func _known(n := 12) -> void:
+	## Une île où l'on connaît déjà du monde, pour essayer le téléphone et la suite.
+	await wait(playing, 8.0)
+	for w: String in ["aubin", "grisou", "brume", "neree", "kaki", "quasar", "honore", "boreal", "clapotine", "samare", "ventose"].slice(0, n):
+		Jeu.set_flag("rencontre_" + w)
+	Jeu.state["started"] = true
+
+
+func e_telephone() -> void:
+	## Le téléphone : l'écran d'accueil, un message et sa réponse, un appel, les nouveautés, un papier caché et son code, la météo.
+	await _known()
+	main.nouvelles.refresh()
+	await check("le bouton du telephone est a l'ecran", await wait(func(): return main.hud._phone.visible, 8.0))
+	Telephone.store().fils.clear()
+	Telephone.store().att.clear()
+	Telephone.store().faits.clear()
+	for w: String in ["grisou", "neree", "brume"]:
+		await check("%s ecrit" % w, Telephone.receive(w) == w)
+	Nouvelles.write("La piscine", "Avec son grand toboggan. Aubin a les plans, à la mairie.", "piscine")
+	main.nouvelles.refresh()
+	await check("la pastille compte ce qui attend (%d)" % main.hud._phone.badge, main.hud._phone.badge >= 4)
+	await pause(0.4)
+	await shot("tel_ecran")
+	await press_node(main.hud._phone)
+	if not await check("le telephone s'ouvre", await wait(func(): return main.panel is TelephonePanel, 6.0)):
+		return
+	await pause(0.6)
+	await shot("tel_accueil")
+	await press_card_app("messages")
+	if await check("les messages s'ouvrent", await wait(func(): return main.panel is MessagesPanel, 6.0)):
+		var p := main.panel as MessagesPanel
+		p.choose("grisou")
+		await pause(0.6)
+		await shot("tel_messages")
+		var t := Telephone.text_of(Telephone.store().att.grisou)
+		await press_text(t.r[0][0])
+		await check("on repond, et il reagit", await wait(func(): return (Telephone.store().fils.grisou as Array).size() == 3 and not Telephone.store().att.has("grisou"), 6.0))
+		await pause(0.6)
+		await shot("tel_reponse")
+		await shut()
+	for page: Array in [["nouvelles", "nouveautes"], ["codes", "codes"], ["meteo", "meteo"], ["appels", "appels"]]:
+		await wait(playing, 6.0)
+		main.phone.open(page[0])
+		await pause(0.8)
+		await shot("tel_" + page[1])
+		if page[0] != "appels":
+			await shut()
+	var a := main.panel as AppelsPanel
+	if await check("le carnet d'adresses s'ouvre", a != null):
+		a.choose("kaki" if a.tab == "ile" else a.sel)
+		await pause(0.3)
+		await press_text("Appeler")
+		await check("ça sonne", await wait(func(): return main.panel is AppelPanel, 6.0))
+		await pause(0.8)
+		await shot("tel_sonne")
+		var q := main.panel as AppelPanel
+		if q:
+			await wait(func(): return q._state != "sonne", 8.0)
+			await pause(1.6)
+			await shot("tel_appel")
+			if q._state == "parle":
+				await press_text("Raconte une blague")
+				await pause(1.0)
+				await press_text("Je donne ma langue")
+				await pause(1.4)
+				await shot("tel_blague")
+				await press_text("Viens me voir")
+				await pause(1.4)
+				await shot("tel_viens")
+				if not main.phone._coming.is_empty():
+					await press_text("À tout de suite")
+					await wait(playing, 6.0)
+					var who: String = main.phone._coming.v
+					await check("%s vient nous trouver" % who, await wait(func(): return main.folk.all[who].pos2().distance_to(main.player.pos2()) < 3.2, 70.0))
+					await pause(0.8)
+					await shot("tel_arrive")
+				else:
+					await shut()
+			else:
+				await shut()
+	await wait(playing, 8.0)
+
+
+func press_card_app(id: String) -> void:
+	## Touche une application du téléphone.
+	for c: Case in main.panel.find_children("*", "Control", true, false).filter(func(n: Node) -> bool: return n is TelephonePanel.AppliCase):
+		if c.get_meta("id", "") == id:
+			await tap(c.get_global_transform() * (c.size * 0.5))
+			return
+	await check("l'application « %s »" % id, false)
+
+
+func e_papier() -> void:
+	## Le petit papier caché sur l'île : on le trouve à pied, et son code donne un cadeau.
+	await _known()
+	Telephone.store().papiers.erase("ile")
+	main.phone.clear()
+	main.phone.load_world()
+	var n: Interactable = main.phone._note
+	if not await check("un papier est cache sur l'ile", n != null):
+		return
+	var at := Vector2(n.pos.x, n.pos.z)
+	await check("on y arrive a pied", not main.walk.find_path(Main.START, at).is_empty())
+	main.player.teleport(at + Vector2(0.8, 0.9), Vector2(-0.6, -0.8))
+	main.cam.snap()
+	await pause(1.0)
+	await shot("papier")
+	main.phone.act(n)
+	await pause(0.8)
+	await shot("papier_lu")
+	await talk_through([], 8)
+	await wait(playing, 8.0)
+	await check("le code est note", int(Telephone.store().papiers.get("ile", 0)) == 1)
+	var gold := int(Jeu.state.songes)
+	main.phone.open("codes")
+	await wait(func(): return main.panel is CodesPanel, 6.0)
+	await press_text("Taper un code")
+	await wait(func(): return main.find_child("Ok", true, false) != null, 5.0)
+	var f := main.panel.find_children("*", "LineEdit", true, false)
+	if await check("la case pour ecrire", f.size() == 1):
+		(f[0] as LineEdit).text = "aube 77"
+		await pause(0.3)
+		await shot("code_tape")
+		await press_text("Valider")
+		await pause(1.2)
+		await shot("code_bon")
+		await check("le cadeau est la (%d piecettes)" % (int(Jeu.state.songes) - gold), int(Jeu.state.songes) >= gold + 600 and int(Telephone.store().papiers.ile) == 2)
+		await press_text("Merci")
+		await check("un code ne sert qu'une fois", not Telephone.enter_code("AUBE-77").ok)
+	await pause(0.5)
+	await shut()
+	await wait(playing, 8.0)
+
+
+func e_sentier() -> void:
+	## « Me guider » : le chemin de lumière jusqu'à la quête suivie.
+	await _known()
+	Settings.set_v("sentier", false)
+	Quetes.follow("lieu:musee" if Quetes.open_("lieu:musee") else "")
+	main._refresh_goal()
+	await check("le bouton « Me guider » est la", await wait(func(): return main.hud._lead.visible, 8.0))
+	await pause(0.4)
+	await shot("guide_bouton")
+	await press_node(main.hud._lead)
+	await check("le chemin s'allume", await wait(func(): return main.trail._mm.multimesh.visible_instance_count > 3, 6.0))
+	await pause(0.8)
+	await shot("guide_chemin")
+	var goal := main.trail.target
+	var way := main.walk.find_path(main.player.pos2(), goal)
+	await check("il mene bien a la quete (%.0f m)" % main.trail.far, not way.is_empty() and way[-1].distance_to(goal) < 3.0)
+	if not way.is_empty():
+		main.player.teleport(way[maxi(0, way.size() - 2)], (goal - way[maxi(0, way.size() - 2)]).normalized())
+		main.cam.snap()
+		await pause(1.4)
+		await shot("guide_etoile")
+	await press_node(main.hud._lead)
+	await check("on l'eteint pareil", await wait(func(): return main.trail._mm.multimesh.visible_instance_count == 0, 4.0))
+	Quetes.follow("")

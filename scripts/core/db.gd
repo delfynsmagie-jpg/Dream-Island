@@ -39,6 +39,7 @@ var niveaux := []
 var sommets := []                    ## titres des niveaux qui suivent le trentième
 var questions := {}                  ## celles des habitants difficiles : qui -> {intro, manches…}
 var cles := {}                        ## système -> niveau qui l'ouvre
+var telephone := {}                  ## messages, appels, blagues et petits papiers du téléphone
 
 var _wardrobe_by_id := {}
 var _icons := {}
@@ -60,6 +61,7 @@ func reload() -> void:
 	var cimes: Dictionary = read_json("res://data/cimes.json")         # les deux îles du bout du monde : Escarbille, Grésil et leurs questions
 	habitants.merge(cimes.fiches)
 	questions = cimes.questions
+	telephone = read_json("res://data/telephone.json")
 	for w: String in ELLES:
 		habitants[w]["genre"] = "f"
 	var looks: Dictionary = read_json("res://data/habitants_apparence.json")

@@ -558,6 +558,40 @@ def sfx_abysses():
     return S
 
 
+def sfx_v025():
+    """0.25 : la sonnerie du telephone, deux mains qui se tapent, le poney, le sonar, le ballon geant, les bornes d'arcade, la montgolfiere, le dragon."""
+    o = {}
+    n = int(0.9 * SR); ring = np.zeros(int(1.9 * SR))
+    for k, (m, t0) in enumerate([(79, 0.0), (84, 0.13), (88, 0.26), (84, 0.62), (88, 0.75), (91, 0.88)]):
+        x = kalimba(m, 0.9, 0.8); i = int(t0 * SR); ring[i:i + len(x)] += x[:len(ring) - i]
+    o["sonnerie"] = norm(fade(ring, 0.002, 0.2), 0.62)
+    t = np.arange(int(0.22 * SR)) / SR
+    o["tape"] = norm(fade(bp(rng.normal(0, 1, len(t)), 700, 5200) * np.exp(-t * 60) + 0.5 * np.sin(2 * np.pi * 240 * t) * np.exp(-t * 45), 0.001, 0.05), 0.7)
+    n = int(1.15 * SR); t = np.arange(n) / SR
+    fr = 620 + 260 * np.sin(np.pi * np.minimum(t / 0.35, 1)) - 330 * np.clip(t - 0.35, 0, 1); fr = fr + 38 * np.sin(2 * np.pi * 13 * t)
+    ph = 2 * np.pi * np.cumsum(fr) / SR; x = sum(np.sin(ph * k) / k ** 1.1 for k in range(1, 9)) * (0.7 + 0.3 * np.sin(2 * np.pi * 13 * t + 1)) + rng.normal(0, 0.22, n)
+    o["hennit"] = norm(fade(bp(x, 420, 3600) * env(n, 0.03, 0.5, 0.0, hold=0.45), 0.01, 0.2), 0.5)
+    g = np.zeros(int(1.2 * SR))
+    for t0, v in [(0.0, 1.0), (0.13, 0.8), (0.26, 0.9), (0.60, 1.0), (0.73, 0.8), (0.86, 0.9)]:
+        k = int(0.09 * SR); u = np.arange(k) / SR; hit = (np.sin(2 * np.pi * (190 - 500 * u) * u) * np.exp(-u * 55) + 0.35 * bp(rng.normal(0, 1, k), 500, 2400) * np.exp(-u * 90)) * v; i = int(t0 * SR); g[i:i + k] += hit
+    o["sabots"] = norm(g, 0.42)
+    n = int(2.2 * SR); t = np.arange(n) / SR; x = np.sin(2 * np.pi * 880 * t) * np.exp(-t * 3.2); o["sonar"] = norm(fade(echo(x, 0.42, 0.45, 3)[:n], 0.004, 0.3), 0.4)
+    t = np.arange(int(0.3 * SR)) / SR; o["frappe"] = norm(fade(np.sin(2 * np.pi * (150 * t - 130 * t * t)) * np.exp(-t * 16) + 0.25 * bp(rng.normal(0, 1, len(t)), 300, 1800) * np.exp(-t * 60), 0.001, 0.05), 0.8)
+    def bip(ms, d, v=0.45):
+        out = []
+        for m in ms:
+            t = np.arange(int(d * SR)) / SR; q = lp(np.sign(np.sin(2 * np.pi * f(m) * t)), 5200) * np.exp(-t * 6); out.append(fade(q, 0.002, 0.01))
+        return norm(np.concatenate(out), v)
+    o["borne_ok"] = bip([84, 88, 91], 0.07); o["borne_rate"] = bip([64, 60, 55], 0.12); o["borne_jeu"] = bip([72, 76, 79, 84, 79, 84], 0.09); o["borne_bip"] = bip([88], 0.05, 0.3)
+    n = int(1.5 * SR); t = np.arange(n) / SR; x = lp(rng.normal(0, 1, n), 900) + 0.4 * bp(rng.normal(0, 1, n), 1200, 3800); o["bruleur"] = norm(fade(x * env(n, 0.08, 0.35, 0.0, hold=0.75), 0.02, 0.3), 0.5)
+    n = int(0.7 * SR); t = np.arange(n) / SR; x = lp(rng.normal(0, 1, n), 1500) * np.exp(-((t - 0.12) / 0.07) ** 2) * 2 + lp(rng.normal(0, 1, n), 500) * np.exp(-t * 5) * 0.7; o["toile"] = norm(fade(x, 0.004, 0.2), 0.62)
+    n = int(1.3 * SR); t = np.arange(n) / SR; fr = 150 - 46 * t + 9 * np.sin(2 * np.pi * 21 * t); ph = 2 * np.pi * np.cumsum(fr) / SR; x = sum(np.sin(ph * k + 0.3 * k) / k for k in range(1, 12)) * (0.75 + 0.25 * np.sin(2 * np.pi * 27 * t)) + rng.normal(0, 0.35, n)
+    o["dragon"] = norm(fade(bp(x, 110, 1700) * env(n, 0.09, 0.35, 0.0, hold=0.5), 0.02, 0.3), 0.6)
+    n = int(1.1 * SR); t = np.arange(n) / SR; x = lp(rng.normal(0, 1, n), 700) * (0.55 + 0.45 * np.sin(2 * np.pi * 1.8 * t - 1.2)); o["ailes"] = norm(fade(x * np.sin(np.pi * t / t[-1]), 0.05, 0.2), 0.45)
+    n = int(1.6 * SR); t = np.arange(n) / SR; x = bp(rng.normal(0, 1, n), 500, 2600) * (0.4 + 0.6 * t / t[-1]); o["toboggan"] = norm(fade(x, 0.05, 0.25), 0.4)
+    return o
+
+
 def sous_leau(dur=16):
     """Ce que l'on entend la tete sous l'eau : un grondement tres doux qui va et vient, et des bulles."""
     n = int((dur + 1.5) * SR); t = np.arange(n) / SR; x = lp(rng.normal(size=(n, 2)), 190, 3) * (0.72 + 0.28 * np.sin(2 * np.pi * t / dur * 2))[:, None] * 5.0; x += bp(rng.normal(size=(n, 2)), 260, 620) * 0.22 * (0.5 + 0.5 * np.sin(2 * np.pi * t / dur * 3 + 1))[:, None]; r = np.random.default_rng(12)
@@ -579,6 +613,8 @@ if __name__ == "__main__":
         for k, v in sfx_mer().items(): write(k, v, 3, True)
     if "mer" in what or "sifflet" in what:
         for k, v in sfx_sifflet().items(): write(k, v, 3, True)
+    if "v025" in what:
+        for k, v in sfx_v025().items(): write(k, v, 3, True)
     if "nuages" in what:
         for k, v in sfx_nuages().items(): write(k, v, 3, v.ndim == 1)
     if "circuit" in what:

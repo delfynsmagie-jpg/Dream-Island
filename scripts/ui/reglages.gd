@@ -108,6 +108,7 @@ func _fill() -> void:
 			_switch("Réduire les mouvements de caméra", "reduce_motion")
 			_switch("Pêche et filet simplifiés", "easy")
 			_switch("Faim et soif (en solo et à plusieurs)", "faim")
+			_switch("Me guider : des lumières jusqu'à la quête", "sentier")
 			_switch("Tracer un chemin devant chaque bâtiment", "allees")
 		4:
 			_family()
