@@ -1,15 +1,19 @@
 class_name VehiculesPanel
 extends LivrePanel
-## La vitrine de Ventôse : un onglet par véhicule, une case par couleur.
+## La vitrine de Ventôse : un onglet par véhicule, une case par couleur. Dans son garage, rien que les siens, et l'on repart avec.
 
+signal taken(id: String)             ## dans son garage : « Sortir avec »
+
+var home := false
 var _purse: Label
 
 
-func _init(first := "") -> void:
-	super("La Tortue pressée", Vector2(1220, 680))
+func _init(first := "", at_home := false) -> void:
+	super("Ton garage" if at_home else "La Tortue pressée", Vector2(1220, 680))
+	home = at_home
 	side_w = 400.0
 	cell = Vector2(150, 150)
-	for id: String in Vehicules.sold() + Vehicules.earned():
+	for id: String in Vehicules.owned() if home else Vehicules.sold() + Vehicules.earned():
 		tabs.append([id, Db.vehicules[id].nom, Vehicules.ICONS[id]])
 	tab = first if first != "" else Vehicules.current()
 	if tab == "":
@@ -55,7 +59,10 @@ func sheet(k: String) -> Dictionary:
 	var lock := Vehicules.locked(tab)
 	if mine and Vehicules.color_of(tab) == c:
 		l.append([Style.icon("valider"), "À toi", true, Style.MENTHE])
-		b.append(["Rouler avec", Style.LAVANDE, Vehicules.ICONS[tab], func() -> void: _choose_ride()])
+		if home:
+			b.append(["Sortir avec", Style.MENTHE, Vehicules.ICONS[tab], _take_out])
+		else:
+			b.append(["Rouler avec", Style.LAVANDE, Vehicules.ICONS[tab], func() -> void: _choose_ride()])
 	elif mine:
 		l.append([Style.icon("songe"), "Repeindre : %d piécettes" % Vehicules.REPAINT, int(Jeu.state.songes) >= Vehicules.REPAINT, Color("#f7b531")])
 		b.append(["Choisir cette couleur", Style.PECHE, "palette", func() -> void: _buy(c), true, true])
@@ -80,13 +87,20 @@ func _buy(c: int) -> void:
 	Son.play("songes", -3.0)
 	Settings.vibrate(15)
 	refresh()
-	_note("Il est dans ta poche. Dehors, touche son bouton pour rouler." if Vehicules.store().choix == tab else "C'est repeint !")
+	_note("Il est dans ta poche. Dehors, touche son bouton pour rouler." if Vehicules.store().choix == tab and not home else "C'est repeint !")
 
 
 func _choose_ride() -> void:
 	Vehicules.store().choix = tab
 	Son.play("ui_valider", -4.0)
 	_note("Choisi ! Dehors, touche son bouton pour rouler.")
+
+
+func _take_out() -> void:
+	var id := tab
+	Son.play("ui_valider", -4.0)
+	closed.connect(func() -> void: taken.emit(id), CONNECT_ONE_SHOT)
+	close()
 
 
 func _note(t: String) -> void:

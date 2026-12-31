@@ -22,6 +22,7 @@ const TOUT := {
 	"arene": ["L'Arène", "gant", 2.72, 3.13], "manoir": ["Manoir", "fantome", 2.72, 3.06], "parcours": ["Le Parcours", "sauter", 2.72, 3.13],
 	"etoffes": ["Étoffes du Ciel", "cintre", 2.46, 3.16],
 	"aeroport": ["Aéroport", "avion", 2.66, 2.88, -5.6], "quai_cargo": ["Marchandises", "cargo", 1.98, 1.98, 3.1],
+	"remise": ["Garage", "voiture", 2.80, 3.20],
 	"galerie": ["Merveilles", "eclat", 2.74, 3.02], "pension": ["Maison des marchands", "lit", 2.74, 3.30],
 	"recre": ["Cache-cache", "jeu", 2.16, 1.96],          # le kiosque de la récré, sur la place de Belle-Étoile (voir Recre)
 }

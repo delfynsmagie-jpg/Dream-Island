@@ -74,12 +74,19 @@ func menu(who: String) -> Array:
 		out.push_front({"t": "Je voudrais agrandir ma maison", "vers": "action:agrandir"})
 		if not Residents.homeless().is_empty():
 			out.push_front({"t": "Je voudrais bâtir une maison", "vers": "action:batir"})
+		if Jeu.open(Garage.LIEU) and main.batiments.find(Garage.LIEU) == "":
+			out.push_front({"t": "Je voudrais bâtir mon garage", "vers": "action:garage"})
 	return out
 
 
 func dialogue(n: String) -> bool:
 	if n == "batir":
 		main.dlg._open(_homes_talk())
+		return true
+	if n == "garage":
+		var g := _panel()
+		g.show_works(Garage.LIEU)
+		main.dialogue_panel(g, "Choisis un endroit bien plat. Et pense à la largeur de la porte.")
 		return true
 	if n.begins_with("batir:"):
 		main.residents._place_house.call_deferred(n.trim_prefix("batir:"))
@@ -218,7 +225,7 @@ func _panel() -> MairiePanel:
 
 
 func _at_sea(b: String) -> void:
-	## On sort de la mairie, et l'on choisit la côte : l'ouvrage est déjà en main.
+	## On sort de la mairie, et l'on choisit la place : l'ouvrage est déjà en main.
 	if main.inside:
 		main._go_out()
 	for k in 80:
@@ -227,7 +234,7 @@ func _at_sea(b: String) -> void:
 		await main.get_tree().create_timer(0.1).timeout
 	if not main.inside and main.chantier.open("batiment"):
 		main.chantier.start_building(b)
-		main.chantier.ui.say("Glisse le long de la côte : il se range tout seul contre le rivage. Puis valide", 7.0)
+		main.chantier.ui.say("Glisse le long de la côte : il se range tout seul contre le rivage. Puis valide" if b in ChantierUI.EN_MER else "Glisse ton garage où tu veux, tourne-le, puis valide", 7.0)
 
 
 # --- feu d'artifice ------------------------------------------------------------------------------------------------

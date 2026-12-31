@@ -1,7 +1,11 @@
 """Ton garage : une grande porte ouverte, ses outils au mur, et une casquette de mecanicien en guise de toit, lunettes relevees.
+Et ce qu'il y a dedans : les plateaux lumineux ou sont ranges les vehicules, l'etabli, la servante a tiroirs, l'enseigne au neon.
 
-Usage : python tools/art/remise.py          -> assets/models/bat_remise.glb et sa fiche dans data/batiments_points.json
+Usage : python tools/art/remise.py [bati|pieces]
+  bati   -> assets/models/bat_remise.glb et sa fiche dans data/batiments_points.json
+  pieces -> assets/models/remise.glb, et leurs dimensions dans data/props.json
 """
+import json
 import os
 import sys
 
@@ -110,5 +114,67 @@ b.LISTE.clear(); b.LISTE["remise"] = remise
 b.COULEURS["remise"] = [["#3E78B8", "#FFF3DE", "#F0704E"], ["#D9584F", "#F1F4FA", "#FFC94D"], ["#4FA38B", "#FFF6E2", "#7A66F2"], ["#4B4A66", "#FBEBD3", "#6CC9AD"]]
 b.OMBRES["remise"] = (3.30, 2.60, 2.5, 1.5, 0.4)
 
+
+
+# ------------------------------------------------------------------------------------------------ dedans
+def plateau(plein=True):
+    """Un plateau rond, un metre de rayon : on le met a la taille du vehicule. Son bord s'allume quand la place est prise."""
+    q = np.linspace(0, 2 * PI, 49); neon = H("#FFD98A") if plein else H("#8C86B8")
+    ms = [La([(0, 0), (0.99, 0), (1.02, 0.035), (1.01, 0.085), (0.96, 0.10), (0.92, 0.10), (0.90, 0.085), (0, 0.085)], 0, 0, 0, 0, H("#4C4A72") if plein else H("#6B688C"), 44)]
+    ms += [Tu([(np.sin(a) * 0.935, 0.103, np.cos(a) * 0.935) for a in q], 0.018, 0, neon, 6, caps=False, glow=1.0 if plein else 0.45)]
+    c = H("#6F6DA6") if plein else H("#7D7AA0")
+    ms += [incline([Ex([(np.sin(k * PI / 5) * (0.62 if k % 2 == 0 else 0.27), np.cos(k * PI / 5) * (0.62 if k % 2 == 0 else 0.27)) for k in range(10)][::-1], 0.010, 0, 0, 0, 0, c, 0.002)], T(0, 0.088, 0) @ Rx(-90))[0]]
+    return ms
+
+
+def etabli_meca():
+    """Deux metres de plan de travail : l'etau, la caisse a outils, la burette, et une lampe a bras."""
+    ms = [B(2.0, 0.10, 0.74, 0, 0.80, 0, 0, WOOD_L, r=0.025), B(1.86, 0.10, 0.64, 0, 0.70, 0, 0, H("#D9584F"), r=0.02), B(1.80, 0.05, 0.58, 0, 0.22, 0, 0, WOOD, r=0.015)]
+    ms += [B(0.09, 0.72, 0.09, sx * 0.88, 0, sz * 0.27, 0, H("#D9584F"), r=0.02) for sx in (-1, 1) for sz in (-1, 1)] + [B(0.40, 0.09, 0.02, x, 0.705, 0.325, 0, CREAM, r=0.01) for x in (-0.55, 0.0, 0.55)] + [Sp(0.022, 0.022, 0.022, x, 0.75, 0.345, 0, GOLD, 8, 6) for x in (-0.55, 0.0, 0.55)]
+    ms += [B(0.20, 0.06, 0.24, -0.72, 0.90, 0.12, 0, FER, r=0.02), B(0.16, 0.13, 0.08, -0.72, 0.96, 0.04, 0, ACIER, r=0.02), B(0.16, 0.13, 0.08, -0.72, 0.96, 0.20, 0, ACIER, r=0.02), Tu([(-0.72, 1.00, 0.20), (-0.72, 1.00, 0.42)], 0.020, 0, ACIER, 8, n=2), Tu([(-0.82, 1.00, 0.40), (-0.62, 1.00, 0.40)], 0.012, 0, ACIER, 6, n=2)]      # l'etau
+    ms += [B(0.50, 0.21, 0.26, 0.10, 0.90, -0.08, 0, H("#5B9BE0"), r=0.03), B(0.52, 0.05, 0.28, 0.10, 1.09, -0.08, 0, H("#3E78B8"), r=0.02), Tu([(-0.05, 1.13, -0.08), (-0.03, 1.21, -0.08), (0.23, 1.21, -0.08), (0.25, 1.13, -0.08)], 0.014, 0, FER, 6), St(0.05, 0.10, 0.995, 0.055, 0, GOLD, 0.012)]
+    ms += [La([(0, 0), (0.085, 0), (0.09, 0.05), (0.03, 0.15), (0, 0.15)], 0.62, 0.90, 0.16, 0, GOLD, 16), Tu([(0.62, 1.03, 0.16), (0.70, 1.12, 0.18), (0.80, 1.10, 0.20)], [0.012, 0.006], 0, GOLD, 6), Tu([(0.55, 0.95, 0.16), (0.50, 1.00, 0.16), (0.56, 1.04, 0.16)], 0.009, 0, GOLD, 5)]
+    ms += [Cy(0.10, 0.11, 0.03, 0.80, 0.90, -0.22, 0, FER, 14), Tu([(0.80, 0.92, -0.22), (0.92, 1.32, -0.24), (0.60, 1.62, -0.12)], 0.018, 0, FER, 7), La([(0.03, 0.10), (0.16, 0), (0.15, -0.01), (0.025, 0.07)], 0.55, 1.50, -0.09, 0, H("#D9584F"), 16), Sp(0.07, 0.06, 0.07, 0.55, 1.50, -0.09, 0, H("#FFE6A8"), 10, 7, glow=1.0)]
+    for i, c in enumerate(("#FFD35C", "#6CC9AD", "#F58FA8", "#8CC4F4")): ms += bidon(-0.60 + i * 0.36, 0.27, 0.02, c)
+    return ms
+
+
+def servante():
+    ms = [B(0.70, 0.82, 0.48, 0, 0.12, 0, 0, H("#D9584F"), r=0.03), B(0.74, 0.05, 0.52, 0, 0.93, 0, 0, FER, r=0.02)]
+    for k, h in enumerate((0.13, 0.13, 0.18, 0.22)): y = 0.72 - (0, 0.16, 0.37, 0.62)[k] + 0.02; ms += [B(0.62, h, 0.02, 0, y, 0.245, 0, H("#F3837A"), r=0.01), Tu([(-0.18, y + h - 0.035, 0.262), (0.18, y + h - 0.035, 0.262)], 0.014, 0, CREAM, 6, n=2)]
+    ms += [incline([La([(0, -0.02), (0.055, -0.02), (0.06, 0), (0.055, 0.02), (0, 0.02)], 0, 0, 0, 0, FER, 14)], T(sx * 0.28, 0.06, sz * 0.17) @ Rz(90))[0] for sx in (-1, 1) for sz in (-1, 1)]
+    return ms + incline(cle(0, 0, 0, 1.1, 0), T(-0.10, 1.00, 0.05) @ Rx(-90) @ Rz(70)) + incline(cle(0, 0, 0, 0.8, 0), T(0.12, 1.00, -0.06) @ Rx(-90) @ Rz(40)) + bidon(0.24, 0.98, 0.10, "#FFD35C")
+
+
+def neon_roue():
+    """L'enseigne : une roue, une etoile dedans, et deux ailes. Rien que de la lumiere."""
+    q = np.linspace(0, 2 * PI, 41); ms = [Tu([(np.sin(a) * r, np.cos(a) * r, 0) for a in q], e, 0, H(c), 7, caps=False, glow=1.0) for r, e, c in ((0.62, 0.030, "#FF8D78"), (0.50, 0.016, "#FFE08A"))]
+    P = [(np.sin(k * PI / 5) * (0.36 if k % 2 == 0 else 0.16), np.cos(k * PI / 5) * (0.36 if k % 2 == 0 else 0.16), 0) for k in range(11)]; ms += [Tu([P[k], P[k + 1]], 0.020, 0, H("#FFE08A"), 6, n=2, glow=1.0) for k in range(10)]
+    for s in (-1, 1): ms += [Tu([(s * 0.72, 0.22 - k * 0.20, 0), (s * (1.10 - k * 0.10), 0.40 - k * 0.19, 0), (s * (1.62 - k * 0.24), 0.42 - k * 0.24, 0)], 0.024, 0, H("#8CE0F0"), 6, glow=1.0) for k in range(3)]
+    ms += [Cy(0.02, 0.02, 0.06, x, y, -0.05, 0, FER, 6) for x, y in ((0, 0.62), (0, -0.62), (-1.2, 0.3), (1.2, 0.3))]
+    return ms
+
+
+def ratelier():
+    """Des pneus de rechange, debout dans leur ratelier."""
+    ms = [Tu([(-0.75, y, z), (0.75, y, z)], 0.028, 0, H("#5B9BE0"), 8, n=2) for y, z in ((0.18, -0.16), (0.18, 0.16), (0.62, -0.20))] + [Tu([(s * 0.75, 0, -0.24), (s * 0.75, 0.66, -0.20)], 0.030, 0, H("#5B9BE0"), 8, n=2) for s in (-1, 1)] + [Tu([(s * 0.75, 0, 0.22), (s * 0.75, 0.20, 0.16), (s * 0.75, 0.20, -0.18)], 0.028, 0, H("#5B9BE0"), 8) for s in (-1, 1)]
+    for k in range(5): ms += incline([pneu(0, 0, 0, 0.34, 0.085)], T(-0.54 + k * 0.27, 0.44, 0) @ Rz(90))
+    return ms
+
+
+PIECES = {"plateau": (plateau, None), "plateau_vide": (lambda: plateau(False), None),
+          "etabli_meca": (etabli_meca, dict(taille=[2.0, 0.74], h=1.65)), "servante": (servante, dict(taille=[0.74, 0.52], h=1.0)), "neon_roue": (neon_roue, dict(taille=[3.2, 0.1], h=1.3, mur=True)), "ratelier": (ratelier, dict(taille=[1.6, 0.60], h=0.80))}
+
+
+def pieces():
+    out = {}; p = os.path.join(ROOT, "data/props.json"); d = json.load(open(p, encoding="utf-8"))
+    for k, (f, fiche) in PIECES.items():
+        m = merge(f(), "objet"); vertex_ao([m], 20, 0.7, 0.55, ground=None if k == "neon_roue" else 0.0); g = m.uv2[:, 1] > 0.4; m.c[g, 3] = 1; m.uv2[:, 0] = 0; out[k] = m
+        if fiche: d["objets"][k] = dict(fiche, glb="remise", piece=k)
+    print("remise.glb", save_static(os.path.join(ROOT, "assets/models/remise.glb"), out)); json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 if __name__ == "__main__":
-    b.main(["remise"])
+    quoi = sys.argv[1:] or ["bati", "pieces"]
+    if "bati" in quoi: b.main(["remise"])
+    if "pieces" in quoi: pieces()

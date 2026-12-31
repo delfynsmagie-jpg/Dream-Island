@@ -372,7 +372,8 @@ func dialogue(n: String) -> bool:
 
 func take(who: String) -> void:
 	## On sort l'engin, et le voisin grimpe derrière.
-	for n in 60:                         # la conversation finit de se fermer
+	main.dlg._finish()
+	for n in 90:                         # la conversation finit de se fermer
 		if main.mode == Main.Mode.JEU and not main._busy:
 			break
 		await main.get_tree().process_frame

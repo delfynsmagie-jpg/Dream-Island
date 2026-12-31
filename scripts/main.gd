@@ -6,7 +6,7 @@ enum Mode { CHARGEMENT, TITRE, CREATION, CINEMATIQUE, JEU, DIALOGUE, MENU }
 
 const SAVE_EVERY := 60.0
 const EXPR := {"wave": "content", "dance": "rieur", "happy": "rieur", "surprise": "surpris", "think": "pensif", "sit_ground": "content"}
-const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "quai_cargo": "cargo", "aeroport": "avion", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "grand_port": "paquebot", "galerie": "eclat"}
+const BAT_ICONS := {"maison": "maison", "boutique": "boutique", "jardinerie": "graine", "port": "ancre", "atelier": "marteau", "musee": "musee", "cafe": "manger", "couture": "cintre", "mairie": "mairie", "grotte": "grotte", "pension": "lit", "quai_cargo": "cargo", "aeroport": "avion", "salle_fetes": "cadeau", "loisirs": "chrono", "bibliotheque": "livre", "gare": "gare", "kiosque": "kiosque", "garage": "velo", "remise": "voiture", "grand_port": "paquebot", "galerie": "eclat"}
 const START := Vector2(-8.2, 0.9)      ## clairière fleurie et ensoleillée, à deux pas de la maison
 
 var mode := Mode.CHARGEMENT
@@ -37,6 +37,7 @@ var meteo: Meteo
 var folk: Habitants
 var residents: Residents
 var wheels: Vehicules
+var garage: Garage                   ## le garage du joueur, où ses véhicules sont rangés
 var pair: Equipage                   ## monter à deux : derrière un ami, ou un voisin derrière soi
 var garden: Potager
 var pets: Compagnons
@@ -320,11 +321,12 @@ func _build_systems() -> void:
 	riddles = Enigmes.new()
 	hall = Palmares.new()
 	pair = Equipage.new()
+	garage = Garage.new()
 	marvels = Merveilles.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1351,7 +1353,7 @@ func _music_for(h: float) -> String:
 	if games.playing():
 		return "musique_fete"
 	if inside:
-		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
+		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "remise": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
 			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "circuit_auto": "fete", "circuit_moto": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee", "abysses": "abysses", "temple": "abysses"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
@@ -2455,7 +2457,12 @@ func _open_map(mark := []) -> void:
 		var o: Dictionary = Jeu.monde.batiments[id]
 		if o.b == Cargo.QUAI:
 			continue                     # il dit lui-même si son bateau est là
-		p.places.append([Db.batiments[o.b].nom if o.b != "maison" else ("Ma maison" if not Jeu.guest() else "Maison %s" % Style.de(share.host_name)), Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
+		var of: String = Db.batiments[o.b].nom
+		if o.b == "maison":
+			of = "Ma maison" if not Jeu.guest() else "Maison %s" % Style.de(share.host_name)
+		elif o.b == Garage.LIEU:
+			of = "Mon garage" if not Garage.visiting() else "Garage %s" % Style.de(share.host_name)
+		p.places.append([of, Vector2(o.x, o.z), BAT_ICONS.get(o.b, "maison")])
 	p.player_pos = player.pos2() if not inside else (abyss.above() if abyss.below() else batiments.threshold(room.lieu.get_slice(":", 0)))
 	p.player_dir = player.dir
 	var desk := Quetes.bench(self)

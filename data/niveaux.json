@@ -50,7 +50,8 @@
   "defis": 15,
   "aeroport": 20,
   "quai_cargo": 25,
-  "galerie": 1
+  "galerie": 1,
+  "remise": 6
  },
  "liste": [
   {
@@ -69,10 +70,6 @@
      "t": "Une parcelle de terre et tes premières graines"
     },
     {
-     "i": "trottinette",
-     "t": "Trottinette, rollers et skateboard, chez Ventôse"
-    },
-    {
      "i": "etal",
      "t": "Le marché, le mercredi, le samedi et le dimanche matin, devant chaque boutique"
     },
@@ -88,10 +85,6 @@
     {
      "i": "pont",
      "t": "Les ponts : enjambe la rivière où tu veux"
-    },
-    {
-     "i": "velo",
-     "t": "Le vélo, chez Ventôse"
     },
     {
      "i": "style",
@@ -113,6 +106,10 @@
     {
      "i": "sac_dos",
      "t": "Un plus grand sac, à l'établi"
+    },
+    {
+     "i": "skateboard",
+     "t": "Le skateboard, chez Ventôse"
     }
    ]
   },
@@ -126,6 +123,10 @@
     {
      "i": "style",
      "t": "Les styles méditerranéen et minimaliste"
+    },
+    {
+     "i": "roller",
+     "t": "Les rollers, chez Ventôse"
     }
    ]
   },
@@ -139,6 +140,14 @@
     {
      "i": "poule",
      "t": "Les poules et leurs œufs : le poulailler est chez Brume"
+    },
+    {
+     "i": "trottinette",
+     "t": "La trottinette, chez Ventôse"
+    },
+    {
+     "i": "voiture",
+     "t": "Ton garage : Aubin a les plans, à la mairie"
     }
    ]
   },
@@ -169,6 +178,10 @@
     {
      "i": "mouton",
      "t": "Les moutons, la laine et la bergerie"
+    },
+    {
+     "i": "velo",
+     "t": "Le vélo, chez Ventôse"
     }
    ]
   },
@@ -212,6 +225,10 @@
     {
      "i": "abeille",
      "t": "Les abeilles et le miel"
+    },
+    {
+     "i": "tandem",
+     "t": "Le tandem, chez Ventôse : un vélo pour deux"
     }
    ]
   },

@@ -333,5 +333,24 @@
    0,
    24
   ]
+ },
+ "remise": {
+  "nom": "Garage",
+  "article": "le",
+  "chapeau": "casquette de mécanicien",
+  "tenancier": "",
+  "niv": 6,
+  "prix": 3000,
+  "mat": {
+   "bois": 26,
+   "caillou": 22,
+   "minerai": 6
+  },
+  "temps": 600,
+  "heures": [
+   0,
+   24
+  ],
+  "desc": "Une grande porte, des outils au mur, et un plateau pour chaque véhicule. On y range tout ce qui roule, et l'on repart avec celui que l'on veut."
  }
 }

@@ -401,6 +401,8 @@ func _props() -> void:
 		for s in o.get("assise", []):
 			var at := Poses.local2(c, yaw, s[0], s[1])
 			inter.add(Interactable.make("assise", Vector3(at.x, 0, at.y), 1.05, "S'asseoir", "assis", {"face": Vector2(sin(yaw), cos(yaw)), "y": float(s[3]), "at": at, "sol": false}, 0))
+	for p: Array in plan.get("places", []):      # le garage : un plateau rond par véhicule (voir Garage)
+		walk.add_circle(ORIGIN.x + float(p[1]), ORIGIN.z + float(p[2]), float(p[3]) * 0.96)
 	for a in plan.get("actions", []):
 		var i := Interactable.make(a[0], ORIGIN + Vector3(a[1], 0.6, a[2]), a[3], a[4], a[5], a[6] if a.size() > 6 else {}, 2)
 		inter.add(i)

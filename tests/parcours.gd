@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "parcours", "arene", "manoir", "galerie", "abysses", "temple"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -16,7 +16,7 @@ const GROUPS := {
 	"voisins": ["rues", "direct", "corps", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
-	"animaux": ["direct", "compagnon", "ferme", "animaux"],
+	"animaux": ["direct", "remise", "balade", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte"],
 	"aventures": ["direct", "ventre", "panneau", "patins", "minuit", "marchands", "dorures"],
 	"defis": ["direct", "galerie", "parcours", "arene", "manoir"],
@@ -2227,7 +2227,7 @@ func e_villageois() -> void:
 	await check("il attend sa maison", Residents.homeless() == [who])
 	Jeu.state.songes = maxi(int(Jeu.state.songes), 400)
 	Jeu.state.reserve.merge({"bois": 40, "caillou": 40}, true)
-	await ask_town_hall(["Je voudrais bâtir", "La maison"])
+	await ask_town_hall(["Je voudrais bâtir une maison", "La maison"])
 	if not await check("le mode construction s'ouvre avec sa maison", await wait(func(): return main.chantier.active and not main.chantier.ghost.is_empty(), 10.0) and main.chantier.ghost.item == Db.habitants[who].lieu):
 		return
 	await check("une place libre est proposee d'emblee", main.chantier.ghost.ok)
@@ -2306,13 +2306,14 @@ func e_vehicules() -> void:
 	main.folk.place_all()
 	main.player.teleport(main.batiments.threshold("garage") + Vector2(0.2, 1.4), Vector2(0, -1))
 	main.cam.snap()
+	await wait(func(): return not main.news.busy(), 25.0)
 	await pause(0.8)
 	await shot("garage_dehors")
 	main._knock("garage")
 	await wait(func(): return main.inside and playing(), 8.0)
 	await pause(0.8)
 	await shot("garage_dedans")
-	await check("quatre vehicules exposes", main.wheels._shown.size() == 4)
+	await check("cinq vehicules exposes", main.wheels._shown.size() == 5)
 	var i := spot("vehicule")
 	await use("vehicule")
 	if not await check("la vitrine s'ouvre (%s)" % i.label, await wait(func(): return main.panel is VehiculesPanel, 5.0)):
@@ -8031,7 +8032,11 @@ func e_aeroport() -> void:
 	f.ask_quit()
 	await check("« Rentrer » : l'avion se pose tout seul", await wait(func(): return f.step == "" and playing(), 40.0) and main.player.pos2().distance_to(f.field()[0]) < 12.0)
 	await shot("avion_rentre")
-	# --- l'hélicoptère se pose sur l'île, puis rentre tout seul
+	# --- l'hélicoptère se pose sur l'île, puis rentre tout seul ; un voisin est à la deuxième place
+	var pals := main.pair.neighbours()
+	await check("des voisins veulent bien monter (%s)" % str(pals), pals.size() > 0)
+	if pals.size() > 0:
+		main.pair.fellow = pals[0]
 	f.take_off("helico")
 	await check("l'helicoptere monte", await wait(func(): return f.step == "vol", 30.0))
 	t0 = 0.0
@@ -8045,9 +8050,13 @@ func e_aeroport() -> void:
 		t0 += get_process_delta_time()
 		await get_tree().process_frame
 	await check("il trouve ou se poser", not f._spot.is_empty())
+	if pals.size() > 0:
+		await check("%s est a bord (%.2f m)" % [pals[0], main.folk.all[pals[0]].global_position.distance_to(main.player.global_position)], main.pair.neighbour == pals[0] and main.folk.all[pals[0]].global_position.distance_to(main.player.global_position) < 1.0)
 	await shot("helico_vol")
 	f.land()
 	await check("il se pose sur l'ile", await wait(func(): return f.step == "" and playing(), 30.0) and Vol.mine().heli.size() == 4)
+	if pals.size() > 0:
+		await check("et il descend avec nous", await wait(func(): return main.pair.neighbour == "" and main.folk.all[pals[0]].is_processing(), 4.0) and main.folk.all[pals[0]].pos2().distance_to(main.player.pos2()) < 4.0)
 	await shot("helico_pose")
 	await check("et l'on n'est pas coince", not main.walk.blocked(main.player.pos2(), 0.2) and main.walk.connected(main.player.pos2(), home))
 	main.player.teleport(home + Vector2(60, 0) if home.x < 0.0 else home - Vector2(60, 0))
@@ -8059,6 +8068,180 @@ func _host_i(who: String) -> Interactable:
 		if x.kind == "hote" and x.data.who == who:
 			return x
 	return null
+
+
+func _wheels(l: Dictionary, choice: String) -> void:
+	Jeu.state["vehicules"] = {"a": l, "choix": choice}
+	main.wheels.refresh_button()
+
+
+func e_remise() -> void:
+	## Ton garage, niveau 6 : le demander à Aubin, choisir sa place, attendre, voir ses véhicules par la grande porte, entrer, repartir en tandem.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	_wheels({"skateboard": 1, "trottinette": 2, "velo": 3, "tandem": 0, "moto": 1}, "velo")
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(9))
+	Jeu.state.songes = 5000
+	for m: String in Db.batiments.remise.mat:
+		Jeu.add_stock(m, int(Db.batiments.remise.mat[m]))
+	await ask_town_hall(["Je voudrais bâtir mon garage"])
+	if not await check("Aubin sort les plans du garage", await wait(func(): return main.panel is MairiePanel and main.panel.sel == "mer:remise", 6.0)):
+		return
+	await pause(0.5)
+	await shot("garage_plans")
+	Ouvrages.pace = 0.002
+	await press_text("Choisir la place")
+	await talk_through([], 4)
+	if not await check("le garage est en main", await wait(func(): return main.chantier.active and main.chantier.ghost.get("item", "") == "remise", 14.0)):
+		return
+	await check("une place libre est proposee d'emblee (%s)" % main.chantier.ghost.why, main.chantier.ghost.ok)
+	await pause(0.8)
+	await shot("garage_pose")
+	var c := Vector2.INF
+	for at: Vector2 in [Vector2(30, 6), Vector2(38, 10), Vector2(24, 14), Vector2(44, 4), Vector2(52, 2), Vector2(36, -4)]:
+		var q := main.batiments.suggest("remise", at, 0.0)
+		if main.batiments.check("remise", q.x, q.y, 0.0) == "" and range(8).all(func(k: int) -> bool: return main.data.level(q.x, q.y + 3.0 + k) <= IslandData.SEC):
+			c = q                        # pas de lac devant la porte : la photo est plus belle
+			break
+	if c == Vector2.INF:
+		c = main.batiments.suggest("remise", Vector2(52, 2), 0.0)
+	main.chantier.focus.global_position = Vector3(c.x, main.chantier.focus.global_position.y, c.y)
+	main.chantier.ghost.r = 0.0
+	main.chantier._move_to(c)
+	await pause(0.6)
+	await check("je le pose sur la plaine", main.chantier.confirm())
+	await check("il a coute son prix", int(Jeu.state.songes) < 2300)
+	main.chantier.close()
+	await wait(playing, 8.0)
+	await check("il se construit, puis il est fini", await wait(func(): return Garage.where() == "remise" and not main.batiments.nodes.remise.work, 20.0))
+	Ouvrages.pace = 1.0
+	await check("on ne le demande pas deux fois", not main.town.menu("aubin").any(func(o: Dictionary) -> bool: return o.vers == "action:garage"))
+	await view(main.batiments.threshold("remise") + Vector2(1.4, 1.2), 0.30, 9.5, 0.34)
+	await check("trois vehicules se voient par la grande porte", await wait(func(): return main.garage._front.size() == 3, 5.0))
+	await pause(0.8)
+	await shot("garage_dehors")
+	await check("on y va a pied", main.walk.connected(main.batiments.threshold("maison"), main.batiments.threshold("remise")))
+	main._knock("remise")
+	await check("on entre", await wait(func(): return main.inside and playing() and main.room.lieu == "remise", 12.0))
+	await wait(func(): return not main.news.busy(), 25.0)
+	await pause(1.0)
+	await shot("garage_dedans")
+	var l := []
+	for x: Interactable in main.room.inter.all():
+		if x.kind == "place_garage":
+			l.append(x)
+	await check("huit places, cinq prises", l.size() == 8 and l.filter(func(x: Interactable) -> bool: return x.data["la"]).size() == 5)
+	for x: Interactable in l:
+		await check("on peut s'approcher : %s" % x.data.id, _beside_spot(x) != Vector2.INF)
+	var car: Interactable = l.filter(func(x: Interactable) -> bool: return x.data.id == "voiture")[0]
+	main.player.teleport(_beside_spot(car), Vector2(0, -1))
+	await wait(func(): return main.current == car, 3.0)
+	await check("la voiture n'est pas encore a moi, et l'on me dit comment l'avoir (%s)" % car.label, main.current == car and "100" in Garage.how("voiture"))
+	await act()
+	await pause(0.6)
+	await shot("garage_place_vide")
+	var t: Interactable = l.filter(func(x: Interactable) -> bool: return x.data.id == "tandem")[0]
+	main.player.teleport(_beside_spot(t), Vector2(0, -1))
+	await wait(func(): return main.current == t, 3.0)
+	await act()
+	await check("la fiche du tandem s'ouvre", await wait(func(): return main.panel is VehiculesPanel and main.panel.tab == "tandem", 5.0))
+	await pause(0.5)
+	await shot("garage_fiche")
+	await check("rien que mes vehicules", main.panel.tabs.size() == 5)
+	var purse := int(Jeu.state.songes)
+	main.panel.choose("2")
+	await press_text("Choisir cette couleur")
+	await check("repeint pour trente piecettes", Vehicules.color_of("tandem") == 2 and int(Jeu.state.songes) == purse - Vehicules.REPAINT)
+	await pause(0.4)
+	await press_text("Sortir avec")
+	await check("dehors, et deja en selle", await wait(func(): return not main.inside and playing() and main.player.ride.id == "tandem", 20.0))
+	await check("la grande porte montre les autres", await wait(func(): return main.garage._seen.size() == 4 and main.garage._seen[3] == "tandem", 4.0))
+	await pause(0.6)
+	await shot("garage_sortie")
+	main.wheels.step_off()
+	# le déplacer, comme sa maison
+	await check("il se deplace", Chantier.movable("remise"))
+
+
+func _beside_spot(x: Interactable) -> Vector2:
+	## Un endroit où l'on tient debout, à portée de cette place, et où l'on peut aller depuis la porte.
+	var c := Vector2(x.pos.x, x.pos.z)
+	for r: float in [x.radius - 0.25, x.radius - 0.1]:
+		for k in 24:
+			var q := c + Vector2.from_angle(k * TAU / 24.0) * r
+			if main.room.inter.all().any(func(o: Interactable) -> bool: return o != x and o.enabled and Vector2(o.pos.x, o.pos.z).distance_to(q) < o.radius):
+				continue                     # à portée d'un autre : on ne saurait pas lequel est proposé
+			var way := main.room.walk.find_path(main.room.door, q)
+			if not main.room.walk.blocked(q, 0.2) and not way.is_empty() and way[-1].distance_to(q) < 0.4:
+				return q
+	return Vector2.INF
+
+
+func e_balade() -> void:
+	## En solo : emmener un voisin derrière soi, en tandem, à moto, en voiture.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	_wheels({"tandem": 0, "moto": 1, "voiture": 0, "skateboard": 0}, "tandem")
+	var v: Voisin
+	for w: String in main.folk.all:
+		var x := main.folk.all[w] as Voisin
+		if x and w != "aubin" and Habitants.state(w) == "installe" and x.visible and not x.away:
+			v = x
+	if not await check("un voisin est dehors", v != null):
+		return
+	var spot_ := Vector2(1.5, 5.5)
+	v.force_near(Vector2(main.walk.nearest_free(spot_)), Vector2(0, 1))
+	main.player.teleport(Vector2(main.walk.nearest_free(spot_ + Vector2(0, 1.4))), Vector2(0, -1))
+	main.cam.yaw = 0.3
+	main.cam.dist = 8.0
+	main.cam.snap()
+	Vehicules.store().choix = "skateboard"
+	await check("en skateboard, personne ne monte", main.pair.menu(v.id).is_empty())
+	Vehicules.store().choix = "tandem"
+	await check("en tandem, on peut proposer", main.pair.menu(v.id).size() == 1)
+	var heart := Jeu.friendship(v.id)
+	Jeu.set_flag("rencontre_" + v.id)
+	Jeu.set_flag("emmenage_" + v.id)
+	main._talk(v)
+	await talk_through(["Tu viens faire un tour"])
+	await check("%s grimpe derriere" % v.id, await wait(func(): return main.pair.neighbour == v.id and main.player.ride.id == "tandem" and main.player.ride.guest == v, 12.0))
+	await pause(0.8)
+	await shot("tandem_voisin")
+	var from := main.player.pos2()
+	for n in 12:
+		await _roll_to(Vector2(2.0, 5.0) if n % 2 == 1 else Vector2(-6.0, 5.5), 6.0)
+		if main.pair._run > 42.0:
+			break
+	await shot("tandem_roule")
+	await check("il est toujours la (%.2f m)" % v.global_position.distance_to(main.player.global_position), main.player.ride.guest == v and v.global_position.distance_to(main.player.global_position) < 0.9 and main.pair._run > 40.0)
+	main.wheels.toggle("moto")
+	await check("changer d'engin le depose", await wait(func(): return main.pair.neighbour == "" and v.is_processing() and main.player.ride.id == "moto", 4.0))
+	await check("il est debout a cote, plus ami qu'avant (%d, %d)" % [heart, Jeu.friendship(v.id)], v.inter.enabled and not main.walk.blocked(v.pos2(), 0.12) and Jeu.friendship(v.id) > heart and from != Vector2.INF)
+	for k: String in ["moto", "voiture"]:
+		main.wheels.step_off()
+		await pause(0.3)
+		main.wheels.toggle(k)
+		main.pair._sit_behind(v)
+		await pause(0.4)
+		await _roll_to(main.player.pos2() + Vector2(4.0, 0.0))
+		await shot(k + "_voisin")
+		await check("%s : il tient bon" % k, main.player.ride.guest == v)
+	main.wheels.step_off()
+	await check("et l'on descend", await wait(func(): return main.pair.neighbour == "" and v.is_processing(), 4.0))
+	await pause(1.0)
+	await shot("balade_finie")
+
+
+func _roll_to(there: Vector2, seconds := 9.0) -> void:
+	## Au manche, tout droit.
+	var t := 0.0
+	while main.player.pos2().distance_to(there) > 1.3 and t < seconds:
+		var d := (there - main.player.pos2()).normalized()
+		var f := main.cam.forward2()
+		main.hud.stick = Vector2(d.dot(Vector2(-f.y, f.x)), -d.dot(f)) * 0.9
+		t += get_process_delta_time()
+		await get_tree().process_frame
+	main.hud.stick = Vector2.ZERO
 
 
 # --- la Galerie des Merveilles ---------------------------------------------------------------------------------------------------------

@@ -1220,9 +1220,9 @@ func tap(screen: Vector2) -> void:
 
 
 static func movable(b: String) -> bool:
-	## Sa maison et celles des villageois se déplacent. Les boutiques et les lieux publics restent où le village les a mis,
+	## Sa maison, son garage et les maisons des villageois se déplacent. Les boutiques et les lieux publics restent où le village les a mis,
 	## sauf sur une île créative, où c'est le joueur qui les a posés.
-	return b != "grand_port" and (Jeu.creative() or b == "maison" or Db.batiments[b].get("voisin", false) or Batiments.on_water(b))
+	return b != "grand_port" and (Jeu.creative() or b in ["maison", Garage.LIEU] or Db.batiments[b].get("voisin", false) or Batiments.on_water(b))
 
 
 func _shop_under(screen: Vector2) -> bool:

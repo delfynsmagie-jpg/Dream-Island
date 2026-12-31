@@ -104,6 +104,11 @@ func riding() -> bool:
 	return main.player.ride.id != ""
 
 
+static func riding_now(m: Main) -> String:
+	## Celui que l'on conduit en ce moment, « » à pied.
+	return m.player.ride.id if m.player and m.player.ride else ""
+
+
 func refresh_button() -> void:
 	main.hud.set_ride("" if main.inside or main.player.floats() or main.pair.carried() else current(), riding())
 	main.hud.show_jump(not main.pair.carried())                 # à terre, on saute ; du bateau, on saute à l'eau (voir Navigation.overboard)
