@@ -1684,6 +1684,29 @@ func p_quiz_gresil() -> void:
 	await _with("ermites")
 
 
+func p_achat_cargo() -> void:
+	## Le matin, quand le bateau est là : on parle au capitaine, et l'on achète.
+	await _outside()
+	if not Clock.is_between(Cargo.DE + 0.1, Cargo.A - 0.3):
+		await _time(Cargo.DE + 0.4)
+	if not await check("le bateau est a quai", await wait(func(): return main.cargo.state == "quai", 120.0)):
+		return
+	var i := near(func(x: Interactable) -> bool: return x.kind == "cargo")
+	if not await check("le capitaine est sur le quai", i != null):
+		return
+	await _walk(i.stand, 0.6)
+	await _stand_by(i)
+	await act()
+	await talk_through(["Voir la cargaison"])
+	if not await check("la cale est ouverte", await wait(func(): return main.panel is BoutiquePanel, 6.0)):
+		return
+	_coins(3000)
+	await pause(0.5)
+	await press_text("Acheter")
+	await wait(func(): return int(Jeu.state.stats.get("achats_cargo", 0)) > 0, 4.0)
+	await pause(0.4)
+
+
 func p_prises_abysses() -> void:
 	## Le geste a été joué pour de vrai dans les abysses : on compte ce qu'il reste à rapporter au fil des plongées.
 	var left := 10 - int(Jeu.state.stats.get("abysse_prises", 0))
