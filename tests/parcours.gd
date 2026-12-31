@@ -5196,10 +5196,13 @@ func keeper(lieu: String, hour := 11.0) -> bool:
 	return main.current != null and main.current.kind == "habitant" and main.current.data.who == v.id
 
 
-func insist(choice: String, done: Callable) -> void:
-	## Parle jusqu'à ce que le menu propose ce choix : les premières fois, chacun se présente d'abord.
+func insist(choice: String, done: Callable, who := "") -> void:
+	## Parle jusqu'à ce que le menu propose ce choix : les premières fois, chacun se présente d'abord. « who » : dehors, on le rattrape s'il marche.
 	for k in 4:
 		await wait(playing, 6.0)
+		if who != "" and not main.inside and main.folk.all.has(who) and (main.current == null or k > 0):
+			main.player.teleport((main.folk.all[who] as Villager).pos2() + Vector2(1.1, 0.5), Vector2(-1, -0.4).normalized())
+			await pause(0.5)
 		await act()
 		await wait(func(): return main.box.is_open(), 5.0)
 		await talk_through([choice])
@@ -11479,7 +11482,7 @@ func _tale_talk(who: String, choice: String, was: int, id: String) -> bool:
 				main.folk.all[w].force_near(away_, Vector2(0, 1))
 		main.player.teleport(v.pos2() + Vector2(1.1, 0.5), Vector2(-1, -0.4).normalized())
 		await pause(0.6)
-	await insist(choice, done_)
+	await insist(choice, done_, who)
 	return done_.call()
 
 
