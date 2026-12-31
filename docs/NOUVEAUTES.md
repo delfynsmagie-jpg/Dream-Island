@@ -2,6 +2,64 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.25
+
+**Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.
+
+**Ton île**
+
+- **Elle est plus grande** : deux plaines de plus, au nord, à gauche et à droite de la falaise. Rien de ce que tu avais posé n'a bougé.
+- **« Ranger mon île »**, dans Construire, en haut. Tes objets se rangent par coins autour de ta maison : salon dehors, potager, animaux, statues, jeux et lumières. Tu regardes, puis tu gardes, ou tu remets comme avant.
+- **Modeler l'île est plus simple**, et plus rien ne coince : ce qui gêne revient dans ta réserve, et un message le dit.
+- **Huit ouvrages à demander à Aubin**, à la mairie : la cabane dans les arbres (niveau 7), le skatepark (8), la piscine et son grand toboggan (9), la salle de jeux avec trois bornes d'arcade (10), la montgolfière et son parachute (12), l'écurie, son poney et ses bébés animaux (13), ton restaurant (17) et la réserve d'animaux sauvages (21).
+- **Des boutons** ouvrent les portes et allument les lumières. Kaki les vend.
+
+**On ne se perd plus dans les quêtes**
+
+- Douze nouveaux chapitres, rangés dans l'ordre des niveaux.
+- **« Me guider »** montre le chemin de chaque quête. Si elle se fait avec un bouton de l'écran, il te montre lequel. En ville et sur les îles, le rappel suit la quête qui se joue là où tu es.
+- **Ton téléphone** (niveau 2), à droite de l'écran : messages, appels aux habitants, photos, événements, nouveautés et codes secrets. Dix petits papiers sont cachés dans le jeu, avec chacun un code et un cadeau.
+- Le panneau des événements annonce le boss du dimanche, les concours et l'histoire du moment.
+
+**Deux nouvelles îles, chez Nérée**
+
+- **L'île du Volcan** (niveau 16). Rallume les trois braseros, entre dans le volcan, et bats Sire Fournaise. Il garde un coffre et un petit dragon de feu.
+- **L'île du Grand Froid** (niveau 19). Libère les trois cloches, entre dans la montagne, et bats le Roi Glaglagla. Il garde un coffre et un yéti de neige.
+- Sur chacune, des ressources que l'on ne trouve que là, et un habitant difficile. Il viendra chez toi si tu réponds bien à ses questions.
+
+**Belle-Étoile**
+
+- **Le Stade** : le foot géant, trois contre trois, avec un ballon plus grand que toi.
+- **Le Colosse**, chaque dimanche : un géant de quatre mètres, et cinq joueurs contre lui.
+
+**Tes compagnons**
+
+- Des chapeaux et des capes, chez Brume.
+- **Un concours** à trois épreuves : la course de haies, la grâce et la balle rapportée.
+- **Le dragonnet grandit.** Aime-le beaucoup, et un jour il te porte sur son dos, même au-dessus de l'eau.
+
+**À plusieurs**
+
+- **Tout est pareil pour tous, en direct** : poissons, insectes, animaux, objets, bateau, ballon.
+- **Chacun garde ses affaires** : piécettes, sac, habits, compagnons, quêtes. Le reste de l'île, on le partage.
+- **Les courses se font à deux**, et tous les autres jeux du même genre aussi : skatepark, bornes, parachute, concours des compagnons, régate.
+- **Tous les donjons se font à deux.**
+- **On peut partir en voyage ensemble** depuis l'île d'un ami.
+- **Des gestes à deux** : se taper dans la main, danser, se faire un câlin.
+- **Le concours de la plus belle île**, chaque semaine. On visite l'île des autres, on donne des cœurs, et les trois plus belles gagnent une coupe.
+
+**Et la vie de l'île**
+
+- **Des histoires entre habitants** : une brouille, une fête surprise, des tulipes écrasées, et un mariage.
+- **La visite des abysses en sous-marin**, à deux places, avec quinze animaux à photographier.
+- Les peintures de visage, chez Boréal.
+- Trois vraies fêtes de plus : la Saint-Valentin, le Carnaval et le 14 juillet. Et le calendrier de l'Avent, avec ses vingt-quatre portes.
+- **L'aquarium du musée est refait** : l'eau, la lumière, le décor et les poissons.
+- Quand tu manges ou que tu bois, tu vois ta faim et ta soif dans la même fenêtre.
+- **Le bouton « Remonter » marche partout dans l'eau** : dès que tu es à la surface, tu peux sortir.
+- Ta cuisine toute neuve arrive avec une cuisinière.
+- Le jeu entier est traduit en anglais et en espagnol, nouveautés comprises.
+
 ## 0.24
 
 **Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.

@@ -1,53 +1,83 @@
 {
- "version": "0.24",
+ "version": "0.25",
  "lignes": [
   [
-   "circuit",
-   "Le Circuit Étincelle",
-   "Le même portail, et trois courses : rollers, voitures ou motos. Chacune a sa piste et sa boutique, et tout est prêté.",
-   "#f0705e"
-  ],
-  [
-   "medaille",
-   "Cent victoires",
-   "Gagne cent courses de voitures, et la voiture de course est à toi, sur ton île. Pareil avec la moto.",
-   "#E9B44C"
-  ],
-  [
-   "tandem",
-   "À deux",
-   "Tandem, voiture, moto, bateau, avion, hélicoptère : un ami ou un voisin s'assoit derrière toi.",
-   "#4FA8D8"
-  ],
-  [
-   "voiture",
-   "Ton garage",
-   "Dès le niveau 6, Aubin a les plans. Chaque véhicule y a sa place, et tu repars avec celui que tu veux.",
-   "#8f7ee6"
-  ],
-  [
-   "amis",
-   "L'île de tes amis",
-   "Dans « Mes amis », demande à venir. Personne n'entre sans un « D'accord », et rien ne se prend sans permission.",
+   "ile",
+   "Ton île est plus grande",
+   "Deux plaines de plus, au nord, de chaque côté de la falaise. Rien de ce que tu avais posé n'a bougé.",
    "#6CC29A"
   ],
   [
-   "coupe",
-   "Le classement mondial",
-   "Tout ce que tu fais dans l'aventure donne des points. Tu choisis d'y être, ou pas.",
+   "ranger",
+   "Ranger mon île",
+   "Dans Construire, en haut : tout se range par coins, autour de ta maison. Tu peux remettre comme avant.",
+   "#8f7ee6"
+  ],
+  [
+   "guide",
+   "On ne se perd plus",
+   "Douze nouveaux chapitres, dans l'ordre. « Me guider » montre le chemin, ou le bouton à toucher.",
    "#F0955A"
   ],
   [
-   "lunettes",
-   "Lunettes et boucles d'oreilles",
-   "Trente nouveaux accessoires. Et les trois tenues de légende sont refaites, en fille et en garçon.",
+   "telephone",
+   "Ton téléphone",
+   "Messages, appels, photos, événements, nouveautés et codes secrets. Il est à droite de l'écran.",
+   "#4FA8D8"
+  ],
+  [
+   "braise",
+   "L'île du Volcan",
+   "Niveau 16, chez Nérée. Un donjon, un dragon de feu, et une forgeronne à convaincre.",
+   "#f0705e"
+  ],
+  [
+   "neige",
+   "L'île du Grand Froid",
+   "Niveau 19, chez Nérée. Un donjon dans la montagne, un yéti, et un vieux yack à convaincre.",
+   "#5B9BE0"
+  ],
+  [
+   "foot",
+   "Le Stade",
+   "À Belle-Étoile : le foot géant, et chaque dimanche, le Colosse à battre à cinq.",
+   "#63b98d"
+  ],
+  [
+   "marteau",
+   "Huit ouvrages à bâtir",
+   "Cabane, skatepark, piscine, montgolfière, écurie, restaurant, réserve, et une salle de jeux chez toi.",
+   "#E9B44C"
+  ],
+  [
+   "vote",
+   "La plus belle île",
+   "Inscris ton île dans ton téléphone, visite celles des autres, et donne tes cœurs.",
+   "#f0955a"
+  ],
+  [
+   "patte",
+   "Tes compagnons",
+   "Chapeaux, capes, et un concours chez Brume. Le dragonnet grandit, et un jour il te porte.",
    "#d97fc0"
   ],
   [
-   "corps",
-   "Homme ou femme",
-   "Chacun voit les vêtements faits pour lui. Tu changes quand tu veux, au dressing ou dans les réglages.",
-   "#5B7BE0"
+   "coeur",
+   "Des histoires entre habitants",
+   "Une brouille, une fête surprise, des tulipes écrasées… et un mariage.",
+   "#e0679a"
+  ],
+  [
+   "amis",
+   "À plusieurs, tout marche",
+   "Mêmes poissons, mêmes véhicules, courses et donjons à deux. Et chacun garde ses piécettes.",
+   "#6CC29A"
+  ],
+  [
+   "bulles",
+   "Un bel aquarium",
+   "Au musée, l'eau, la lumière et les poissons sont refaits. Et dans l'eau, « Remonter » te sort toujours.",
+   "#4FA8D8"
   ]
  ]
 }
