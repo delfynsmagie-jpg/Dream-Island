@@ -3215,11 +3215,26 @@ func _refresh_goal() -> void:
 	if hud == null:
 		return
 	if city and data.town():
-		hud.set_goal({"t": city.goal_text()}, false)
+		# un petit boulot en cours, sinon la quête qui se joue ici, sinon celle qui attend sur l'île
+		var q := Quetes.in_town_one()
+		if fun.job_text() != "":
+			hud.set_goal({"t": fun.job_text()}, false)
+		elif q != "":
+			hud.set_goal(Quetes.goal(q))
+		elif Quetes.away_goal().t != "" and not Citadins.party():
+			hud.set_goal(Quetes.away_goal())
+		else:
+			hud.set_goal({"t": city.goal_text()}, false)
 	elif travel and data.id() == Nuages.ID and Nuages.quest_here() != "":
 		hud.set_goal(Quetes.goal(Nuages.quest_here()))
 	elif travel and data.id() != "":
-		hud.set_goal({"t": travel.goal_text()}, false)
+		var said := travel.goal_text()
+		if Cimes.quest_here() != "":
+			hud.set_goal(Quetes.goal(Cimes.quest_here()))
+		elif said != "" or Jeu.guest():
+			hud.set_goal({"t": said}, false)
+		else:
+			hud.set_goal(Quetes.away_goal())
 	elif Jeu.creative():
 		hud.set_goal({"t": "Île créative"}, false)
 	elif Jeu.guest() and Jeu.right() < Protocole.Droit.RAMASSER:

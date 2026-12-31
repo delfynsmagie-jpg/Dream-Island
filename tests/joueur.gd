@@ -231,6 +231,7 @@ func _come_back() -> void:
 		return
 	await _outside()
 	var was := [int(Jeu.state.songes), Jeu.level(), Guide.done_count(), JSON.stringify(Jeu.state.bag), JSON.stringify(Jeu.state.reserve), Jeu.monde.poses.size(), Jeu.monde.batiments.size()]
+	var stock: Dictionary = Jeu.state.reserve.duplicate()
 	main.save()
 	main._back_to_title()
 	await wait(func(): return main.mode == Main.Mode.TITRE and main.voile.is_open(), 60.0)
@@ -238,6 +239,9 @@ func _come_back() -> void:
 	await press_text("Solo")
 	await check("il revient : la partie reprend", await wait(func(): return playing() and not main.inside, 240.0))
 	var now := [int(Jeu.state.songes), Jeu.level(), Guide.done_count(), JSON.stringify(Jeu.state.bag), JSON.stringify(Jeu.state.reserve), Jeu.monde.poses.size(), Jeu.monde.batiments.size()]
+	for id: String in stock.keys() + Jeu.state.reserve.keys():
+		if int(stock.get(id, 0)) != int(Jeu.state.reserve.get(id, 0)):
+			log_line("reserve, %s : %s -> %s" % [id, stock.get(id, 0), Jeu.state.reserve.get(id, 0)])
 	await check("rien n'a bouge (%s)" % ", ".join(range(7).filter(func(k: int) -> bool: return was[k] != now[k]).map(func(k: int) -> String: return "%s : %s -> %s" % [["piecettes", "niveau", "etapes", "sac", "reserve", "poses", "batiments"][k], str(was[k]).left(120), str(now[k]).left(120)])), range(7).all(func(k: int) -> bool: return was[k] == now[k]))
 
 
@@ -1607,8 +1611,34 @@ func p_fleurs_ruche() -> void:
 		if Guide.hive_flowers() >= Guide.HIVE_FLOWERS:
 			break
 		var q := c + Vector2.from_angle(k * 2.4) * (1.2 + sqrt(k) * 0.55)
-		if main.nature.has_method("plant") and not main.walk.blocked(q, 0.2):
+		if not main.walk.blocked(q, 0.2):
 			Jeu.monde.fleurs["t%d" % k] = {"t": "tulipe", "c": 0, "x": q.x, "z": q.y}
+	await pause(1.0)
+
+
+func p_en_mer() -> void:
+	## Deux cents mètres à la barre, autour de l'île.
+	await _outside()
+	if not Clock.is_between(7.0, 20.0):
+		await _time(10.0)
+	main.player.teleport(main.sea.spot_of("ponton"), Vector2(0, 1))
+	await wait(func(): return main.current != null and main.current.label == "Prendre la mer", 6.0)
+	await act()
+	if not await check("a bord", await wait(func(): return main.player.floats() and playing(), 10.0)):
+		return
+	for q: Vector2 in [Vector2(60, 52), Vector2(92, 30), Vector2(94, -10), Vector2(92, 30), Vector2(60, 52), Vector2(92, 30), Vector2(94, -10)]:
+		if int(Jeu.state.stats.get("mer", 0)) >= 200:
+			break
+		await sail_to(q, 5.0, 22.0)
+	log_line("en mer : %d m" % int(Jeu.state.stats.get("mer", 0)))
+
+
+func p_prises_abysses() -> void:
+	## Le geste a été joué pour de vrai dans les abysses : on compte ce qu'il reste à rapporter au fil des plongées.
+	var left := 10 - int(Jeu.state.stats.get("abysse_prises", 0))
+	if left > 0:
+		given.objets += left
+		Jeu.stat("abysse_prises", left)
 	await pause(1.0)
 
 

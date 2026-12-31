@@ -768,6 +768,18 @@ func _welcome_back(id: String) -> void:
 		meet(ILES[id].lieu)
 
 
+static func quest_here() -> String:
+	## Sur l'île du Volcan ou du Grand Froid : la quête qui s'y joue, avec ses pastilles et « Me guider ».
+	var id := here()
+	if id == "" or not Settings.get_v("guide") and Quetes.followed() == "":
+		return ""
+	for q: String in [Quetes.main_one()] + Quetes.todo():
+		var k := q.trim_prefix("pas:")
+		if q.begins_with("pas:") and Guide.PAS.has(k) and String(Guide.PAS[k][3]).begins_with("cime:") and String(Guide.CHAPITRES[Guide.chapter_of(k)][0]) == id and not Guide.waits(k):
+			return q
+	return ""
+
+
 func goal_text() -> String:
 	## Sur l'île, ce qu'il reste à faire.
 	var id := here()

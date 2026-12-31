@@ -142,6 +142,10 @@ func quest() -> String:
 	## La quête que l'on suit à l'écran, là où l'on est.
 	if main.data.id() == Nuages.ID and Nuages.quest_here() != "":
 		return Nuages.quest_here()
+	if main.data.town() and Quetes.in_town_one() != "":
+		return Quetes.in_town_one()
+	if Cimes.quest_here() != "":
+		return Cimes.quest_here()
 	return Quetes.main_one()
 
 
@@ -155,8 +159,6 @@ func why() -> String:
 func find() -> Vector2:
 	## L'endroit à montrer pour la quête suivie ; INF s'il n'y en a pas.
 	if main.inside or not Jeu.state.started or Jeu.guest() and not Jeu.partner():
-		return Vector2.INF
-	if main.data.town() and main.city.goal_text() != "" and Quetes.place(Quetes.main_one(), main) == Vector2.INF:
 		return Vector2.INF
 	var id := quest()
 	if id == "":

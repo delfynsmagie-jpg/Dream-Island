@@ -6862,7 +6862,7 @@ func e_plaisirs() -> void:
 	await talk_through()
 	await leave_shop()
 	var j := Plaisirs.current()
-	await check("une annonce acceptee : %s" % main.city.goal_text(), not j.is_empty())
+	await check("une annonce acceptee : %s" % main.fun.job_text(), not j.is_empty())
 	if not j.is_empty() and int(j.e) == 1:
 		var lost := _any_kind("perdu")
 		await _stand_at(lost, 1.0)

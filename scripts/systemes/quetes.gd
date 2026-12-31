@@ -109,6 +109,46 @@ static func main_one() -> String:
 	return ""
 
 
+static func plays_in_town(id: String) -> bool:
+	## Cette quête se fait-elle à Belle-Étoile, maintenant ?
+	var k := id.get_slice(":", 1)
+	match id.get_slice(":", 0):
+		"pas":
+			return Guide.PAS.has(k) and k != "paquebot" and String(Guide.PAS[k][3]) == "grand_port" and not Guide.waits(k) and not Guide.asleep(k)
+		"defi":
+			return OU.get(k, "") == "grand_port" and k != "villes"
+		"mission", "parler":
+			var who := Missions.who_of(k) if id.begins_with("mission:") else k
+			return Citadins.is_one(who) and not Citadins.on_island(who)
+	return false
+
+
+static func in_town_one() -> String:
+	## À Belle-Étoile : la quête que l'on suit si elle s'y joue, sinon la première qui s'y joue. « » : aucune.
+	if not Settings.get_v("guide") and followed() == "":
+		return ""
+	for id: String in [main_one()] + todo():
+		if plays_in_town(id):
+			return id
+	return ""
+
+
+static func away_goal() -> Dictionary:
+	## Loin de l'île, sans rien à faire sur place : la quête qui attend à la maison, et on le dit.
+	var out := goal()
+	var id := main_one()
+	var k := id.get_slice(":", 1)
+	var where := ""
+	match id.get_slice(":", 0):
+		"pas":
+			where = String(Guide.PAS[k][3]) if Guide.PAS[k][3] != "" else String(PRES.get(k, "partout"))
+		"defi":
+			where = OU.get(k, "partout")
+	if out.t != "" and where != "partout" and not where.begins_with("pres:") and not where.begins_with("cime:"):
+		out["sur"] = "Sur ton île"
+	return out
+
+
 static func goal(which := "") -> Dictionary:
 	## Rappel à l'écran : {t, besoins, note, plus}. « plus » est le service promis le plus avancé.
 	var id := main_one() if which == "" else which
