@@ -142,14 +142,15 @@ func _labels() -> void:
 		a.inter.radius = PRES if on else 1.7
 
 
-func _can_climb(id: int) -> bool:
+func _can_climb(id: int, slow := LENT) -> bool:
 	var a := _ami(id)
-	return a != null and a.lieu == "" and a.visible and Monture.two(a.ride.id) and not is_instance_valid(a.ride.guest) and a.speed < LENT and driver == 0 and not a.ride.spec.get("air", false) \
+	return a != null and a.lieu == "" and a.visible and Monture.two(a.ride.id) and not is_instance_valid(a.ride.guest) and a.speed < slow and driver == 0 and not a.ride.spec.get("air", false) \
 		and main.mode == Main.Mode.JEU and not main.player.floats() and (main.race == null or not main.race.running)
 
 
 func act(i: Interactable) -> bool:
-	if i.kind == "ami" and not i.data.has("voyage") and _can_climb(i.data.ami):
+	# le bouton fait ce qu'il dit : « Monter avec… » reste vrai même si l'ami a bougé d'un cheveu entre-temps
+	if i.kind == "ami" and not i.data.has("voyage") and (_can_climb(i.data.ami) or _named.get(i.data.ami, false) and _can_climb(i.data.ami, LENT * 4.0)):
 		if main.share.town.on:
 			ask(i.data.ami)
 		else:

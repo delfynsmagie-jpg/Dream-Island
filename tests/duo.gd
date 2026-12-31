@@ -5539,7 +5539,7 @@ func hote_balade() -> void:
 	await must("je vois son tandem", await real_wait(func(): return a.ride.id == "tandem", 8.0))
 	main.player.teleport(a.pos2() + Vector2(0.0, 1.2), Vector2(0, -1))
 	await must("le bouton dit « %s »" % a.inter.label, await real_wait(func(): return a.inter.label == "Monter avec Zoé", 6.0))
-	await check("et l'action proposee est la", await real_wait(func(): return main.current == a.inter, 4.0))
+	await check("et l'action proposee est la (%.2f m/s)" % a.speed, await real_wait(func(): return main.current == a.inter, 4.0))
 	main._act(a.inter)
 	await check("je suis en selle derriere elle", main.pair.driver == id and main.player.aboard == a.ride and main.player.sitting)
 	flag("a_monte")
@@ -5875,11 +5875,14 @@ func _whole_race(mine_: String, hers: String) -> void:
 	await check("on part au meme instant (%.2f s d'ecart)" % early, early < 0.7)
 	var other: Dictionary = r.racers.filter(func(q: Dictionary) -> bool: return int(q.qui) > 0 and not q.moi)[0]
 	await check("six sur la grille, dont l'autre joueur (%s)" % other.nom, r.racers.size() == 6 and other.loin)
-	await pause(5.0)
-	await shot("course_" + mine_)
+	# au même instant, chacun note où il est, et où il voit l'autre
+	var at := gone + 6.0
+	await real_wait(func(): return Time.get_unix_time_from_system() >= at, 20.0)
 	flag(mine_ + "_s", str(r.me.s))
+	var seen := float(other.s)
+	await shot("course_" + mine_)
 	var said := float(await until(hers + "_s", 20.0))
-	await check("je le vois a sa place (%.1f m la, il disait %.1f)" % [other.s, said], absf(float(other.s) - said) < 45.0 and float(other.s) > 20.0)
+	await check("je le vois a sa place (%.1f m la, il disait %.1f)" % [seen, said], absf(seen - said) < 30.0 and seen > 20.0)
 	await check("il avance vraiment", await real_wait(func(): return float(other.s) > said + 20.0, 15.0))
 	await check("le podium", await real_wait(func(): return main.panel is ArriveePanel, 150.0))
 	var l: Array = r.order().map(func(q: Dictionary) -> String: return q.nom)

@@ -273,6 +273,15 @@ func rivals() -> Array:
 		return {"nom": Db.habitants[w].nom, "fiche": Db.habitants[w], "force": 0.15 + 0.85 * float(absi(hash(w + skill)) % 100) / 100.0})
 
 
+func _beat(seconds: float, until := 0) -> void:
+	## Entre deux feux : un temps de jeu quand on court seul, une heure exacte quand on court à plusieurs.
+	if until == 0:
+		await main._wait(seconds)
+		return
+	while race != null and Time.get_ticks_msec() < until:
+		await main.get_tree().process_frame
+
+
 func start(grid: Array = []) -> void:
 	## « grid » : les coureurs d'une course entre amis (voir Rallye) ; sinon, cinq habitants et nous.
 	if step != "" or track() == null:
@@ -322,17 +331,18 @@ func start(grid: Array = []) -> void:
 	await main.voile.open(0.5)
 	if not grid.is_empty():
 		await main.rally.all_ready()     # entre amis, on part tous au même instant
+	var t0 := Time.get_ticks_msec()      # entre amis, les feux suivent la montre : un téléphone qui rame ne part pas plus tard que l'autre
 	for k in 5:
 		if race == null:
 			return
-		await main._wait(0.62)
+		await _beat(0.62, 0 if grid.is_empty() else t0 + 620 * (k + 1))
 		if race == null:
 			return
 		here.light_up(k + 1, Color("#ff5a5a"))
 		Son.play("tic", -1.0, 0.9)
 		if k >= 2:
 			ui.big(str(5 - k), Color("#ffe08a"), 0.6)
-	await main._wait(0.62)
+	await _beat(0.62, 0 if grid.is_empty() else t0 + 620 * 6)
 	if race == null:
 		return
 	step = "course"
