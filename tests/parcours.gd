@@ -6989,7 +6989,7 @@ func e_invitation() -> void:
 	await pause(1.0)
 	await shot("retour_de_la_ville")
 	await check("on descend sur le grand quai", main.player.pos2().distance_to(main.batiments.threshold("grand_port")) < 3.0)
-	if Residents.visitor() != "":
+	if Residents.visitor() not in ["", who]:      # lui est peut-être déjà là : la demi-heure a pu passer pendant la traversée
 		main.residents._go(Residents.visitor())
 	Clock.hour = 10.0
 	Clock.rest()

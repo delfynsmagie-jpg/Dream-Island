@@ -176,7 +176,7 @@ func _show_me(s: String) -> void:
 	var way := main.walk.find_path(main.player.pos2(), t)
 	if main.sea.aboard() or main.walk.depth(t.x, t.y) > 0.8 or main.data.height(t.x, t.y) < -0.5:
 		# en pleine mer : pas de chemin, mais les lumières montrent au moins de quel côté aller
-		await check("%s : c'est en mer, on montre la direction (%s)" % [s, t.round()], await wait(func(): return main.trail._mm.multimesh.visible_instance_count > 0, 6.0))
+		await check("%s : c'est en mer, on montre la direction (%s)" % [s, t.round()], await wait(func(): return main.trail._mm.multimesh.visible_instance_count > 0 or main.trail._star.visible, 6.0))
 		return
 	if not await check("%s : un chemin y mene (%s, %.0f m)" % [s, t.round(), main.player.pos2().distance_to(t)], not way.is_empty() and way[-1].distance_to(t) < 4.5):
 		return
