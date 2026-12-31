@@ -28,6 +28,7 @@ var plan_ := {}
 var beasts := {}                     ## espèce -> {node, mat, d: distance, side, up, r: rayon, seen…}
 var _floor: Array[ShaderMaterial] = []
 var _snow: MeshInstance3D
+var _arches: Array[float] = []       ## à quelle distance du départ se trouve chaque arche
 
 
 static func data() -> Dictionary:
@@ -69,6 +70,14 @@ func on_way(d: float, side := 0.0, up := 0.0) -> Vector3:
 	## Une place dans le couloir : distance, côté, hauteur par rapport au chemin du sous-marin.
 	var a := axis(d)
 	return Vector3(a.x + side, a.y + HAUT + up, -d)
+
+
+func under_arch(d: float) -> float:
+	## 1 : on passe sous une arche, ou la caméra, six mètres derrière, y est encore. 0 : elle est loin. Dessous, on tient le milieu.
+	var k := 0.0
+	for a: float in _arches:
+		k = maxf(k, smoothstep(a - 17.0, a - 7.0, d) * (1.0 - smoothstep(a + 11.0, a + 18.0, d)))
+	return k
 
 
 func ahead(d: float) -> Vector3:
@@ -166,6 +175,9 @@ func _props() -> void:
 		var mi := show_mesh(q[0], q[1], Vector3(q[2], q[3], q[4]), float(q[5]), t, false)
 		mi.scale = Vector3.ONE * float(q[6])
 		mi.visibility_range_end = VUE + 16.0
+		if q[1] == "arche_roche":
+			mi.scale.z *= 0.55               # une arche, pas un tunnel : elle ne reste pas longtemps devant la caméra
+			_arches.append(-float(q[4]))
 		if q[1] == "epave":
 			mi.rotation.z = 0.16
 			mi.rotation.x = -0.10

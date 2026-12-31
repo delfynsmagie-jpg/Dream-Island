@@ -349,7 +349,7 @@ def fonds():
         if k == 0:
             o["plantes"] = {"varech_2": S_(1, 24, 8, -70, 2.6, dehors=0.5), "corail_cerf": S_(2, 30, 6, -110, 2.4, dehors=0.25), "corail_eventail": S_(3, 26, 6, -150, 2.6, dehors=0.3), "corail_tubes": S_(4, 24, 0, -170, 2.6, dehors=0.25), "corail_cerveau": S_(5, 16, 6, -90, 3.0, dehors=0.2), "anemone": S_(6, 34, 0, -196, 2.4), "touffe": S_(7, 60, 8, -120, 1.8), "lanternes": S_(8, 20, -60, -196, 4.0, dehors=0.35)}
             o["roches"] = {"rocher_1": S_(9, 16, 4, -196, 6.0, dehors=0.45), "rocher_2": S_(10, 9, -10, -190, 9.0, dehors=0.6), "rocher_3": S_(11, 22, 4, -196, 4.0, dehors=0.3)}
-            o["decor"] = [["abysses", "arche_roche", *f.sur(0, -44, -0.5), 0.0, 1.9], ["abysses", "cotes", *f.sur(7.0, -104, -0.2), 0.5, 1.2], ["abysses", "arche_roche", *f.sur(-1.0, -146, -0.6), 0.3, 2.1]]
+            o["decor"] = [["abysses", "arche_roche", *f.sur(0, -44, -0.5), 0.0, 3.4], ["abysses", "cotes", *f.sur(7.0, -104, -0.2), 0.5, 1.2], ["abysses", "arche_roche", *f.sur(-1.0, -146, -0.6), 0.3, 3.6]]
         elif k == 1:
             o["plantes"] = {"varech": S_(1, 34, 6, -90, 2.4, dehors=0.42), "varech_2": S_(2, 26, 4, -130, 2.8, dehors=0.5), "touffe": S_(3, 60, 8, -190, 1.8), "corail_tubes": S_(4, 18, -20, -190, 3.2, dehors=0.3), "anemone": S_(5, 26, -10, -190, 2.8), "lanternes_v": S_(6, 26, -70, -196, 3.8, dehors=0.3)}
             o["roches"] = {"rocher_1": S_(9, 14, 4, -196, 6.0, dehors=0.5), "rocher_3": S_(11, 22, 4, -196, 4.0, dehors=0.35), "rocher_noir": S_(12, 10, -60, -196, 6.0, dehors=0.5)}
@@ -358,7 +358,7 @@ def fonds():
         else:
             o["plantes"] = {"lanternes": S_(1, 34, 0, -196, 3.4, dehors=0.25), "lanternes_v": S_(2, 28, -20, -196, 3.6, dehors=0.3), "anemone": S_(3, 18, -10, -196, 3.6)}
             o["roches"] = {"rocher_noir": S_(9, 22, 4, -196, 5.0, dehors=0.4), "rocher_2": S_(10, 9, -10, -190, 9.0, dehors=0.6), "rocher_1": S_(11, 10, -10, -196, 6.0, dehors=0.5)}
-            o["decor"] = [["abysses", "cheminee", *f.sur(dx, z, -0.1), 0.0, q] for dx, z, q in ((-5.5, -24, 1.3), (6.0, -48, 1.6), (-6.5, -78, 1.5), (5.0, -112, 1.4), (7.0, -116, 1.9), (-6.0, -150, 1.6), (6.0, -178, 1.5))] + [["fosse", "vers_tubes", *f.sur(dx, z, -0.05), float(round(z * 0.7 % 6, 2)), q] for dx, z, q in ((-4.2, -26, 1.2), (-6.8, -22, 1.4), (4.6, -50, 1.3), (7.4, -46, 1.2), (-5.2, -80, 1.3), (-8.0, -76, 1.5), (3.8, -110, 1.2), (6.2, -119, 1.4), (-4.6, -152, 1.5), (4.8, -180, 1.4))] + [["abysses", "cotes", *f.sur(-6.0, -128, -0.3), 0.9, 1.7], ["abysses", "arche_roche", *f.sur(0.5, -66, -0.6), 0.1, 2.2]]
+            o["decor"] = [["abysses", "cheminee", *f.sur(dx, z, -0.1), 0.0, q] for dx, z, q in ((-5.5, -24, 1.3), (6.0, -48, 1.6), (-6.5, -78, 1.5), (5.0, -112, 1.4), (7.0, -116, 1.9), (-6.0, -150, 1.6), (6.0, -178, 1.5))] + [["fosse", "vers_tubes", *f.sur(dx, z, -0.05), float(round(z * 0.7 % 6, 2)), q] for dx, z, q in ((-4.2, -26, 1.2), (-6.8, -22, 1.4), (4.6, -50, 1.3), (7.4, -46, 1.2), (-5.2, -80, 1.3), (-8.0, -76, 1.5), (3.8, -110, 1.2), (6.2, -119, 1.4), (-4.6, -152, 1.5), (4.8, -180, 1.4))] + [["abysses", "cotes", *f.sur(-6.0, -128, -0.3), 0.9, 1.7], ["abysses", "arche_roche", *f.sur(0.5, -66, -0.6), 0.1, 3.6]]
         plan.append(o); print("fosse_%d" % (k + 1), sum(int(v) for v in r.values()), {a: len(b) for a, b in {**o["plantes"], **o["roches"]}.items()})
     json.dump(dict(long=LONG, pas=2.0, x0=-28.0, z0=12.0, fosses=plan), open(os.path.join(DATA, "fosse.json"), "w"), separators=(",", ":"))
 

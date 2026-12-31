@@ -99,6 +99,9 @@ func _process(delta: float) -> void:
 
 func _text(f: Font, t: String, at: Vector2, s: int, col: Color, center := false) -> void:
 	var w := f.get_string_size(Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x if center else 0.0
+	if w > size.x - 120.0:
+		s = int(s * (size.x - 120.0) / w)      # trop long pour l'écran : il s'écrit plus petit, il n'est jamais coupé
+		w = size.x - 120.0
 	_face.draw_string_outline(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(7, s / 5), Color(0.10, 0.07, 0.26, 0.85 * col.a))
 	_face.draw_string(f, at - Vector2(w * 0.5, 0), Langue.t(t), HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 

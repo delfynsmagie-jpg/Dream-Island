@@ -499,7 +499,8 @@ func _sail(delta: float) -> void:
 	_vel = _vel.lerp(Vector2(s.x, -s.y) * Vector2(3.6, 2.7), 1.0 - exp(-delta * 2.6))
 	off += _vel * delta
 	var a := place_.axis(d)
-	var wide := minf(6.2, a.z * 0.56)
+	var arch := place_.under_arch(d)
+	var wide := lerpf(minf(6.2, a.z * 0.56), 3.4, arch)
 	if absf(off.x) > wide:
 		off.x = clampf(off.x, -wide, wide)
 		if absf(_vel.x) > 1.6:
@@ -511,7 +512,7 @@ func _sail(delta: float) -> void:
 			_knock()
 		off.y = low
 		_vel.y = maxf(0.0, _vel.y)
-	off.y = minf(off.y, 4.4)
+	off.y = minf(off.y, lerpf(4.4, 0.5, arch))      # sous l'arche, il reste de la place au-dessus pour la caméra
 
 
 func _knock() -> void:

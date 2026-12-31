@@ -10046,6 +10046,22 @@ func e_froid() -> void:
 	await _cime("froid")
 
 
+func e_portes_ville() -> void:
+	## En sortant de chaque bâtiment de la grande ville, on se voit : pas d'arbre ni de poteau juste devant la caméra.
+	await _to_town()
+	for b: String in main.batiments.nodes:
+		var at := main.batiments.threshold(b)
+		if at == Vector2.INF:
+			continue
+		var face := main.batiments.facing_of(b)
+		main.player.teleport(at, face)
+		main.cam.yaw = atan2(face.x, face.y) + 0.25
+		main.cam.snap()
+		main.news.clear()
+		await pause(0.9)
+		await shot("porte_%s" % b)
+
+
 func e_cartes() -> void:
 	## Les cartes des îles, chez Nérée : la toute dernière se voit, et elle répond au doigt.
 	await wait(playing, 8.0)
@@ -11400,8 +11416,19 @@ func e_fosse() -> void:
 		g.robot = _dive_robot(g)
 		var taken := {}
 		var deep := 0
+		# les arches : on passe dessous, et la roche ne se met jamais entre la caméra et nous
+		var rocks: Array = g.place_.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and String(n.name).begins_with("arche_roche")).map(func(n: MeshInstance3D) -> Array: return [n, n.mesh.generate_triangle_mesh()])
+		var hid := 0
+		var arches := {}
 		while g.playing == "fosse" and g.running and g.t < 200.0:
-			if g.target != "" and not taken.has(g.target) and g.quality > 0.45:
+			for q: Array in rocks:
+				var inv: Transform3D = (q[0] as MeshInstance3D).global_transform.affine_inverse()
+				var hit: Dictionary = (q[1] as TriangleMesh).intersect_segment(inv * main.cam.cam.global_position, inv * (g.sub.global_position + Vector3(0, 0.4, 0)))
+				hid += 0 if hit.is_empty() else 1
+			if g.place_.under_arch(g.d) > 0.98 and not arches.has(int(g.d / 40.0)):
+				arches[int(g.d / 40.0)] = true
+				await shot("fosse_arche_%d" % g.d)
+			elif g.target != "" and not taken.has(g.target) and g.quality > 0.45:
 				taken[g.target] = true
 				await shot("fosse_%s" % g.target)
 			elif int(g.d / 60.0) > deep:
@@ -11410,6 +11437,7 @@ func e_fosse() -> void:
 			else:
 				await get_tree().process_frame
 		log_line("fosse %d : %s, %d s, billet et gains %d" % [r + 1, str(g.shots), roundi(g.t), int(Jeu.state.songes) - had])
+		await check("aucune arche ne nous a caches (%d arches, %d images)" % [rocks.size(), hid], hid == 0)
 		await check("les cinq betes photographiees (%s)" % str(g.shots.keys()), g.shots.size() == 5)
 		await check("la page de fin", await wait(func(): return main.panel is ConcertPanel, 10.0))
 		await pause(1.1)
