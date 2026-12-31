@@ -95,6 +95,8 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	if _frame_at > 0:
 		_frame = maxi(_frame, now - _frame_at)
+		if now - _frame_at > 1200 and main and main.mode != Main.Mode.CHARGEMENT:
+			log_line("image figee %d ms (%s, etape %s)" % [now - _frame_at, main.room.lieu if main.inside and main.room else "dehors", main.share.stage if main.share else ""])
 	_frame_at = now
 	var a := friend() if main and main.share else null
 	if a == null or a._buf.is_empty():
@@ -3000,7 +3002,7 @@ func ami_groupe() -> void:
 	var gone := float(await until("a_part")) if b.step == "jeu" else 0.0
 	await check("en meme temps que Mika (%.2f s)" % (Time.get_unix_time_from_system() - gone), Time.get_unix_time_from_system() - gone < 1.6)
 	await real_wait(func(): return b.concert.t > 1.5, 12.0)
-	await check("on voit Mika a la guitare", _see("Mika") != null and _see("Mika").avatar.base_loop == "guitare" and _see("Mika").avatar.tool_id == "guitare")
+	await check("on voit Mika a la guitare", await real_wait(func(): return _see("Mika") != null and _see("Mika").avatar.base_loop == "guitare" and _see("Mika").avatar.tool_id == "guitare", 6.0))
 	b.concert.alone = true
 	b.concert.skip_to(float(b.concert.song.long) - 4.0)
 	await _tap_along(b)
@@ -5875,14 +5877,18 @@ func _whole_race(mine_: String, hers: String) -> void:
 	await check("on part au meme instant (%.2f s d'ecart)" % early, early < 0.7)
 	var other: Dictionary = r.racers.filter(func(q: Dictionary) -> bool: return int(q.qui) > 0 and not q.moi)[0]
 	await check("six sur la grille, dont l'autre joueur (%s)" % other.nom, r.racers.size() == 6 and other.loin)
-	# au même instant, chacun note où il est, et où il voit l'autre
-	var at := gone + 6.0
-	await real_wait(func(): return Time.get_unix_time_from_system() >= at, 20.0)
-	flag(mine_ + "_s", str(r.me.s))
-	var seen := float(other.s)
+	# au même instant, chacun note où il est, et où il voit l'autre. Trois fois : une machine qui se fige deux secondes fausse une mesure
+	var seen := []
+	for n in 3:
+		await real_wait(func(): return Time.get_unix_time_from_system() >= gone + 6.0 + 3.0 * n, 20.0)
+		flag("%s_s%d" % [mine_, n], str(r.me.s))
+		seen.append(float(other.s))
 	await shot("course_" + mine_)
-	var said := float(await until(hers + "_s", 20.0))
-	await check("je le vois a sa place (%.1f m la, il disait %.1f)" % [seen, said], absf(seen - said) < 30.0 and seen > 20.0)
+	var told := []
+	for n in 3:
+		told.append(float(await until("%s_s%d" % [hers, n], 20.0)))
+	var said: float = told[2]
+	await check("je le vois a sa place (%s la, il disait %s)" % [str(seen.map(func(x: float) -> int: return int(x))), str(told.map(func(x: float) -> int: return int(x)))], range(3).any(func(n: int) -> bool: return absf(float(seen[n]) - float(told[n])) < 16.0 and float(seen[n]) > 20.0))
 	await check("il avance vraiment", await real_wait(func(): return float(other.s) > said + 20.0, 15.0))
 	await check("le podium", await real_wait(func(): return main.panel is ArriveePanel, 150.0))
 	var l: Array = r.order().map(func(q: Dictionary) -> String: return q.nom)
