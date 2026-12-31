@@ -2,7 +2,8 @@ class_name Missions
 extends Systeme
 ## Histoires des habitants et petites demandes du jour. Tout est facultatif : rien n'expire en punissant.
 
-const MOTS := {"@fleur": "Fleur", "@legume": "Légume", "@fruit": "Fruit", "@poisson": "Poisson", "@insecte": "Insecte"}
+const MOTS := {"@fleur": "Fleur", "@legume": "Légume", "@fruit": "Fruit", "@poisson": "Poisson", "@insecte": "Insecte", "@plat": "Plat cuisiné", "@plage": "Coquillage"}
+const ICONES := {"@poisson": "poisson", "@insecte": "insecte", "@fleur": "fleur", "@plat": "manger", "@plage": "perle"}
 
 var _t := 0.0
 var _told := {}
@@ -51,6 +52,8 @@ func _bubbles() -> void:
 		var st := status(w)
 		if st == "prete":
 			v.bubble.show_icon(Style.icon("valider"), Style.MENTHE, 1.8)
+		elif Feuilleton.wants(w):
+			v.bubble.show_icon(Style.icon("coeur"), Style.CORAIL, 1.8)
 		elif st == "propose":
 			v.bubble.show_icon(Style.icon("message"), Style.LAVANDE, 1.8)
 
@@ -160,7 +163,7 @@ static func progress(id: String) -> Array:
 				for o: String in g[k]:
 					var have := Jeu.total(o)
 					var nm: String = MOTS.get(o, Db.item_name(o) if not o.begins_with("@") else o)
-					out.append([Db.icon(o) if not o.begins_with("@") else Style.icon({"@poisson": "poisson", "@insecte": "insecte", "@fleur": "fleur"}.get(o, "pomme")), nm, mini(have, int(g[k][o])), int(g[k][o])])
+					out.append([Db.icon(o) if not o.begins_with("@") else Style.icon(ICONES.get(o, "pomme")), nm, mini(have, int(g[k][o])), int(g[k][o])])
 			"compte":
 				var n := int(Jeu.state.stats.get(g[k][0], 0)) - int(since.get(g[k][0], 0))
 				out.append([Style.icon("valider"), LABELS.get(g[k][0], g[k][0]), clampi(n, 0, int(g[k][1])), int(g[k][1])])

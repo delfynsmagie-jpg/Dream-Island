@@ -40,6 +40,9 @@ static func todo() -> Array:
 		out.append("travaux:" + String(w.id))
 	for id: String in Missions.active():
 		out.append("mission:" + id)
+	var tale := Feuilleton.current()
+	if tale != "":
+		out.append("conte:" + tale)
 	for who: String in Db.habitants:
 		if Missions.status(who) == "propose":
 			out.append("parler:" + who)
@@ -90,6 +93,8 @@ static func open_(id: String) -> bool:
 		"defi":
 			var g := Progres.trial(k)
 			return not g.is_empty() and not g.get("fait", false)
+		"conte":
+			return Feuilleton.current() == k
 	return id in todo()
 
 
@@ -200,6 +205,18 @@ static func info(id: String) -> Dictionary:
 				"gain": [[Style.icon("etoile"), "%d éclats" % int(g.prix)], [Style.icon("songe"), Besoins.coins(int(g.or)), true, Besoins.OR]]}, true)
 			q.teinte = Style.tint_of(q.tex)
 			q.besoins[0].tex = q.tex
+		"conte":
+			if Feuilleton.current() != k:
+				return q
+			var h := Feuilleton.story(k)
+			var s := Feuilleton.step(k)
+			var who: String = s.get("qui", h.qui[0])
+			var late := Missions.opens_at(who) if s.has("qui") else -1
+			var where := "" if not s.has("qui") else " %s se trouve%s%s." % [Db.habitants[who].nom, Missions.where_is(who) if Missions.where_is(who) != "" else " dehors, sur l'île", ", mais c'est fermé pour l'instant : reviens à partir de %d h" % late if late >= 0 else ""]
+			q.merge({"tex": CourrierPanel.face(who) if s.has("qui") else Style.icon(h.icone), "teinte": Color.WHITE if s.has("qui") else Style.CORAIL, "nom": h.titre, "court": s.t, "desc": "%s.%s" % [s.t, where], "sous": "Histoire entre voisins  ·  %d / %d" % [Feuilleton.done_steps(k), (h.etapes as Array).size()],
+				"gain": [[Style.icon("songe"), Besoins.coins(int(h.gain.songes)), true, Besoins.OR]] + ([[Db.icon(h.gain.objet), Db.item_name(h.gain.objet)]] if h.gain.has("objet") else [])}, true)
+			for i: String in s.get("quoi", {}):
+				q.besoins.append({"id": i, "tex": Db.icon(i) if not i.begins_with("@") else Style.icon(Missions.ICONES.get(i, "pomme")), "nom": Missions.MOTS.get(i, Db.item_name(i) if not i.begins_with("@") else i), "a": mini(Jeu.total(i), int(s.quoi[i])), "n": int(s.quoi[i]), "teinte": Color.WHITE})
 		"parler":
 			var late := Missions.opens_at(k)
 			var go := "Va lui parler%s et choisis « Je peux aider ? ». Il y a une récompense à la clé." % Missions.where_is(k) if late < 0 else "C'est fermé pour l'instant. Va lui parler%s à partir de %d h, et choisis « Je peux aider ? »." % [Missions.where_is(k), late]
@@ -275,8 +292,17 @@ static func step_needs(k: String) -> Array:
 			return Besoins.rows(best)
 		"maison":
 			return Besoins.rows(Plans.TRAVAUX[2])
-		"remise":
-			return Besoins.rows(Db.batiments.remise)
+		"remise", "cabane", "skatepark", "piscine", "montgolfiere", "ecurie", "restaurant", "reserve", "aeroport", "quai_cargo":
+			return Besoins.rows(Db.batiments[k])
+		"salle_jeux":
+			var want := int(Plans.PIECES.arcade.niveau)
+			return [_count("agrandi", "maison", "Agrandissements", int(Jeu.home.maison.niveau) - 1, want - 1)] + Besoins.rows(Plans.TRAVAUX[mini(int(Jeu.home.maison.niveau) + 1, Plans.TRAVAUX.size() - 1)])
+		"figures_skate":
+			return [_count("figures", "etoile", "Figures", Guide._stat("figures_skate"), 10)]
+		"vingt_clients":
+			return [_count("clients", "medaille", "Clients servis", Guide._stat("clients_servis"), 20)]
+		"trois_sauvages":
+			return [_count("sauvages", "oeil", "Animaux arrivés", Guide._stat("sauvages"), 3)]
 		"engin_deux":
 			return Besoins.rows({"prix": int(Db.vehicules.tandem.prix), "niv": int(Db.vehicules.tandem.niv)})
 		"maison_voisin":
@@ -418,49 +444,112 @@ static func place(id: String, main: Main) -> Vector2:
 				return main.batiments.threshold("grand_port")
 			var v: Villager = main.folk.all.get(who)
 			return v.pos2() if v != null and v.global_position.x < 300.0 else main.batiments.threshold(Db.habitants[who].lieu)
+		"conte":
+			var s := Feuilleton.step(k)
+			if s.is_empty():
+				return Vector2.INF
+			if s.has("ou"):
+				return Feuilleton.spot(main, s)
+			var tv: Villager = main.folk.all.get(s.qui)
+			return tv.pos2() if tv != null and tv.global_position.x < 300.0 and tv.visible else main.batiments.threshold("mairie" if s.qui == "aubin" else String(Db.habitants[s.qui].lieu))
 		"lieu":
 			return main.batiments.threshold(k)
 		"pas":
-			var where: String = Guide.PAS[k][3]
-			if main.data.town() and where == "grand_port":
-				return _in_town(k, main)
-			match where:
-				"":
-					return Vector2.INF
-				"etabli":
-					return bench(main)
-				"potager":
-					var p := Potager.plots()
-					return Vector2(Jeu.monde.poses[p[0]].x, Jeu.monde.poses[p[0]].z) if not p.is_empty() else Vector2.INF
-				"panneau_fetes", "portail_rollers":
-					return Affiche.spot_of(where)
-				"visiteur":
-					var w := Residents.visitor()
-					return main.folk.all[w].pos2() if w != "" and main.folk.all.has(w) else Vector2.INF
-				"fouille":
-					var best := Vector2.INF
-					for m: Array in main.digs._marks.values():
-						if best == Vector2.INF or main.player.pos2().distance_to(m[3]) < main.player.pos2().distance_to(best):
-							best = m[3]
-					return best
-			if where.begins_with("ciel:"):
-				return Nuages.spot_of(where.trim_prefix("ciel:"), main)
-			if where.begins_with("cime:"):
-				return Cimes.spot_of(where.trim_prefix("cime:"), main) if Cimes.here() in ["", String(Guide.CHAPITRES[Guide.chapter_of(k)][0])] else Vector2.INF
-			if Nuages.here() or Cimes.here() != "":
-				return Vector2.INF           # le reste se passe en bas, sur l'île
-			if where in ["ponton", "phare", "ilot", "enigmes"]:
-				return main.sea.spot_of(where)
-			if where in ["aeroport", "quai_cargo", "remise"] and not Jeu.home.batiments.values().any(func(o: Dictionary) -> bool: return o.b == where):
-				return main.batiments.threshold("mairie")
-			if where == "arbre_lumiere":
-				var t := Nuages.tree_of_light()
-				return Vector2(Jeu.home.poses[t].x, Jeu.home.poses[t].z) if t != "" else Vector2.INF
-			if where.begins_with("ferme:"):
-				var l := Guide.farms(where.trim_prefix("ferme:"))
-				return Vector2(l[0].x, l[0].z) if not l.is_empty() else Vector2.INF
-			return main.batiments.threshold(where)
+			return _at(String(Guide.PAS[k][3]) if Guide.PAS[k][3] != "" else String(PRES.get(k, "")), k, main)
+		"defi":
+			return _at(String(OU.get(k, "")), k, main)
+		"niveau":
+			# le chemin vers le niveau suivant : la première de ses quêtes que l'on peut faire quelque part
+			for g: Dictionary in Progres.trials():
+				if not g.get("fait", false):
+					var p := place("defi:" + String(g.k), main)
+					if p != Vector2.INF:
+						return p
 	return Vector2.INF
+
+
+## une étape sans adresse : ce qu'il faut toucher pour la faire. On montre le plus proche
+const PRES := {"bois": "pres:arbre", "roche": "pres:rocher", "poisson": "pres:eau_peche", "insecte": "pres:insecte", "boire": "pres:boire", "caliner": "pres:compagnon", "balle": "pres:compagnon", "flair": "pres:compagnon", "pepite": "pres:rocher",
+	"plonger": "pres:plonge", "plume_ciel": "pres:objet", "panier": "etabli", "transformer": "pose:table_jardinier", "lumiere": "minuit", "ombres": "minuit", "echange": "minuit", "manger": "pres:objet"}
+## où se font les quêtes de niveau
+const OU := {"picked": "pres:objet", "poissons": "pres:eau_peche", "insectes": "pres:insecte", "fossiles": "fouille", "fouilles": "fouille", "bois": "pres:arbre", "roches": "pres:rocher", "pepites": "pres:rocher", "fabriques": "etabli", "fabriques_ciel": "etabli",
+	"recoltes": "potager", "semis": "potager", "arrosages": "potager", "talks": "pres:habitant", "gifts": "pres:habitant", "demandes": "service", "vendus": "boutique", "songes_gagnes": "boutique", "achats": "boutique", "achats_marche": "boutique",
+	"plongees": "pres:plonge", "plats": "maison", "transformes": "pose:table_jardinier", "parties": "loisirs", "voyages": "port", "villes": "grand_port", "etoiles_or": "grand_port", "annonces": "grand_port", "arcade": "grand_port", "caresses": "pres:compagnon",
+	"balles": "pres:compagnon", "flair": "pres:compagnon", "repas": "ferme:", "oeufs": "ferme:poule", "laines": "ferme:mouton", "miels": "ferme:abeille", "cristaux": "grotte", "champilunes": "grotte", "chansons": "grotte", "larmes": "grotte",
+	"courses": "portail_rollers", "etoiles_piste": "portail_rollers", "courses_voiture": "portail_rollers", "courses_moto": "portail_rollers", "derapages": "portail_rollers", "figures": "portail_rollers", "ombres": "minuit",
+	"nuages": "gare", "coton_ciel": "gare", "eclats_ciel": "gare", "plumes_ciel": "gare", "fils_ciel": "gare", "mer": "ponton", "peche_large": "ponton", "accostages": "ilot", "bouteilles": "ponton", "abysse_prises": "ponton", "bernards": "ponton",
+	"recres_gagnees": "grand_port", "concerts": "grand_port", "metiers": "grand_port", "combats_gagnes": "grand_port", "barons": "grand_port", "parcours": "grand_port", "vols": "aeroport", "etoiles_vol": "aeroport", "achats_cargo": "quai_cargo",
+	"fournaises": "port", "glaglaglas": "port", "bains_chauds": "port", "nage": "pres:plonge", "fleurs_plantees": "jardinerie"}
+
+
+static func _at(where: String, step: String, main: Main) -> Vector2:
+	## L'endroit, à partir de son nom. Loin de l'île, une quête d'ici montre le chemin du retour.
+	var p := _here(where, step, main)
+	if p == Vector2.INF and where != "" and main.data.id() != "" and not where.begins_with("pres:") and not where.begins_with("ciel:") and not where.begins_with("cime:") and not Nuages.here():
+		for kind: String in ["paquebot", "barque", "train"]:
+			var i := main.inter.nearest(main.player.global_position, kind)
+			if i != null:
+				return Vector2(i.pos.x, i.pos.z)
+	return p
+
+
+static func _here(where: String, step: String, main: Main) -> Vector2:
+	if main.data.town() and where == "grand_port":
+		return _in_town(step, main)
+	if where.begins_with("pres:"):
+		var i := main.inter.nearest(main.player.global_position, where.trim_prefix("pres:"))
+		return Vector2(i.pos.x, i.pos.z) if i != null else Vector2.INF
+	match where:
+		"":
+			return Vector2.INF
+		"etabli":
+			return bench(main)
+		"potager":
+			var plots := Potager.plots()
+			return Vector2(Jeu.monde.poses[plots[0]].x, Jeu.monde.poses[plots[0]].z) if not plots.is_empty() and Jeu.monde.poses.has(plots[0]) else main.batiments.threshold("jardinerie")
+		"panneau_fetes", "portail_rollers":
+			return Affiche.spot_of(where) if main.data.id() == "" else Vector2.INF
+		"visiteur":
+			var w := Residents.visitor()
+			return main.folk.all[w].pos2() if w != "" and main.folk.all.has(w) else Vector2.INF
+		"service":
+			for id: String in Missions.active():
+				if Missions.ready_(id):
+					return place("mission:" + id, main)
+			for w: String in Db.habitants:
+				if Missions.status(w) == "propose":
+					return place("parler:" + w, main)
+			return Vector2.INF
+		"minuit":
+			return main.midnight.spot if main.data.id() == "" and main.midnight.shining() else Vector2.INF
+		"fouille":
+			var best := Vector2.INF
+			for m: Array in main.digs._marks.values():
+				if best == Vector2.INF or main.player.pos2().distance_to(m[3]) < main.player.pos2().distance_to(best):
+					best = m[3]
+			return best
+	if where.begins_with("ciel:"):
+		return Nuages.spot_of(where.trim_prefix("ciel:"), main)
+	if where.begins_with("cime:"):
+		return Cimes.spot_of(where.trim_prefix("cime:"), main) if Cimes.here() in ["", String(Guide.CHAPITRES[Guide.chapter_of(step)][0])] else Vector2.INF
+	if Nuages.here() or Cimes.here() != "":
+		return Vector2.INF           # le reste se passe en bas, sur l'île
+	if where in ["ponton", "phare", "ilot", "enigmes"]:
+		return main.sea.spot_of(where)
+	if where in Guide.PROJETS and not built(where):
+		return main.batiments.threshold("mairie")
+	if where == "arbre_lumiere":
+		var t := Nuages.tree_of_light()
+		return Vector2(Jeu.home.poses[t].x, Jeu.home.poses[t].z) if t != "" else Vector2.INF
+	if where.begins_with("pose:"):
+		for o: Dictionary in Jeu.monde.poses.values():
+			if o.i == where.trim_prefix("pose:"):
+				return Vector2(o.x, o.z)
+		return main.batiments.threshold("maison")
+	if where.begins_with("ferme:"):
+		var l := Guide.farms(where.trim_prefix("ferme:")) if where != "ferme:" else Guide.farms("poule") + Guide.farms("mouton")
+		return Vector2(l[0].x, l[0].z) if not l.is_empty() else main.batiments.threshold("jardinerie")
+	return main.batiments.threshold(where)
 
 
 static func _in_town(step: String, main: Main) -> Vector2:
@@ -472,6 +561,27 @@ static func _in_town(step: String, main: Main) -> Vector2:
 			return Groupe.FRONT
 		"parcours", "arene", "manoir":
 			return main.batiments.threshold(step)
+		"foot", "colosse":
+			return main.batiments.threshold("stade")
+		"combats_gagnes":
+			return main.batiments.threshold("arene")
+		"barons":
+			return main.batiments.threshold("manoir")
+		"concerts":
+			return Groupe.FRONT
+		"recres_gagnees":
+			return Recre.KIOSQUE
+		"metiers":
+			return main.batiments.threshold("casserole")
+		"arcade":
+			return main.batiments.threshold("palais_jeux")
+		"achat_ville":
+			return main.batiments.threshold("mille_tiroirs")
+		"roue":
+			return main.batiments.threshold("grande_roue")
+		"citadins", "invite_ville":
+			var i := main.inter.nearest(main.player.global_position, "habitant")
+			return Vector2(i.pos.x, i.pos.z) if i != null else Vector2.INF
 		"service":
 			return main.batiments.threshold("casserole")
 		"bouquets":

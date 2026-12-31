@@ -6,9 +6,10 @@ extends Systeme
 const PAS_ := 1.05                   ## écart entre deux lumières
 const LOIN := 17.0                   ## on n'éclaire que le bout de chemin devant soi
 const N := 18
-## une étape sans lieu précis : ce qu'il faut toucher pour la faire. On montre le plus proche.
-const PROCHES := {"bois": ["arbre"], "roche": ["rocher"], "poisson": ["eau_peche"], "insecte": ["insecte"], "boire": ["boire"], "caliner": ["compagnon"], "balle": ["compagnon"], "pepite": ["rocher"], "plonger": ["plonge"], "nager": [],
-	"plume_ciel": ["objet"], "lumiere": [], "cinq_cultures": ["champ"], "transformer": ["table"]}
+## une étape qui se fait avec un bouton de l'écran, et non quelque part : on montre lequel
+const BOUTONS := {"poser": "construire", "parcelle": "construire", "meubler": "construire", "modeler": "construire", "pont": "construire", "planter_lumiere": "construire", "mur_dessin": "construire", "telephone": "telephone", "appel": "telephone",
+	"photo": "telephone", "danser": "emote", "rouler": "vehicule", "balade": "vehicule", "manger": "jauges", "dessiner": "carnet", "talks": "", "photos": "telephone", "dessins": "carnet", "dessins_poses": "construire", "roule": "vehicule", "a_deux": "vehicule",
+	"bouchees": "jauges", "fleurs_plantees": "construire"}
 
 var target := Vector2.INF            ## où l'on va ; INF : rien à montrer
 var far := 0.0                       ## distance qu'il reste, en suivant le chemin
@@ -113,13 +114,28 @@ func _hide() -> void:
 
 
 func toggle() -> void:
-	Settings.set_v("sentier", not on())
 	_t = 0.0
-	if on():
-		look()
-		if target == Vector2.INF:
-			main.hud.toast(why(), Style.icon("guide"), Style.NUIT)
+	look()
+	if target == Vector2.INF and not main.inside:
+		explain()
+		return
+	Settings.set_v("sentier", not on())
+	look()
+	if on() and target == Vector2.INF:
+		main.hud.toast(why(), Style.icon("guide"), Style.NUIT)
 	Son.play("tic", -8.0, 1.2 if on() else 0.9)
+
+
+func explain() -> void:
+	## Cette quête ne se passe nulle part : on dit comment faire, et l'on montre le bouton à toucher.
+	var id := quest()
+	var step := id.get_slice(":", 1)
+	Son.play("tic", -8.0, 1.2)
+	if BOUTONS.get(step, "") != "" and main.hud.point_at(BOUTONS[step]):
+		var q := Quetes.info(id)
+		main.news.push(q.nom, q.tex, [[null, Guide.PAS[step][1] if Guide.PAS.has(step) else q.desc]], Style.LAVANDE, 8.0)
+	else:
+		main.open_quests("faire", id)
 
 
 func quest() -> String:
@@ -148,12 +164,6 @@ func find() -> Vector2:
 	var p := Quetes.place(id, main)
 	if p != Vector2.INF:
 		return p
-	var step := id.get_slice(":", 1)
-	if id.begins_with("pas:") and PROCHES.has(step):
-		for kind: String in PROCHES[step]:
-			var i := main.inter.nearest(main.player.global_position, kind)
-			if i != null:
-				return Vector2(i.pos.x, i.pos.z)
 	if id.begins_with("mission:"):
 		return _missing(id.get_slice(":", 1))
 	return Vector2.INF
@@ -175,7 +185,7 @@ func _missing(id: String) -> Vector2:
 
 func look() -> void:
 	target = find()
-	main.hud.show_guide(target != Vector2.INF, on(), far)
+	main.hud.show_guide(target != Vector2.INF, on(), far, not main.inside and quest() != "" and (not Jeu.guest() or Jeu.partner()))
 
 
 func tick(delta: float) -> void:

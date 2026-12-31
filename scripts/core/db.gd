@@ -27,6 +27,7 @@ var motifs := {}                       ## palettes et dessins tout prêts du car
 var grotte := {}                       ## salles de la grotte : dimensions, couleurs, lumières, récoltes et mécanismes
 var evenements := {}                 ## fêtes de l'année
 var missions := {}                   ## histoires des habitants, demandes et objectifs
+var feuilletons := {}                ## les histoires entre habitants : brouilles, surprises, mariage
 var succes := {}
 var objectifs := {}                  ## petites idées du jour et de la semaine
 var collections := {}
@@ -68,6 +69,7 @@ func reload() -> void:
 	for id in looks:
 		habitants[id].merge(looks[id], true)
 	dialogues = read_json("res://data/dialogues.json")
+	feuilletons = read_json("res://data/feuilletons.json")
 	ile = read_json("res://data/ile.json")
 	village = read_json("res://data/village.json")
 	village_avant = read_json("res://data/village_avant.json")
@@ -113,6 +115,9 @@ func reload() -> void:
 	_expand_talks(ville.paroles)
 	_expand_talks(ciel.paroles)
 	_expand_talks(cimes.paroles)
+	for who: String in feuilletons.apres:       # ce qu'ils racontent une fois mariés
+		for k in (feuilletons.apres[who] as Array).size():
+			(dialogues[who].conversations as Array).append(_chain("%s_noces%d" % [who, k], [feuilletons.apres[who][k]], {"drapeau": "conte_noces_fini"}, 0, false, {}, true))
 	items = read_json("res://data/objets.json")
 	items.merge(read_json("res://data/faune.json"))
 	for t in fleurs:

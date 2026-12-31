@@ -323,6 +323,9 @@ static func counters() -> Dictionary:
 		# le Monde des Nuages et la dernière fête : ce qui est réveillé, donné ou posé sur la table l'est pour tout le monde
 		for k: String in ["nuages", "grand_soleil", "ilot_oublie", "pierre_ciel", "longue_vue_ciel", "bonds_ciel", "gouttes_ciel", "invitations", "grande_nuit"]:
 			_counters[k] = true
+		for k: String in Db.feuilletons.histoires:
+			_counters["conte_" + k] = true
+		_counters["brouille_pas"] = true
 		for k: String in Nuages.SOLEILS:
 			_counters["reveil_" + k] = true
 		for k: String in Nuages.OFFRANDE:

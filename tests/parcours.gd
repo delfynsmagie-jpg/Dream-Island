@@ -8,7 +8,7 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple", "volcan", "forge", "froid", "glacier", "ermites", "gene", "remonter", "ranger", "aquarium"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple", "volcan", "forge", "froid", "glacier", "ermites", "gene", "remonter", "ranger", "aquarium", "histoires"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
@@ -29,7 +29,7 @@ const GROUPS := {
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
 	"maison2": ["direct", "cabane", "arcade", "boutons"],
 	"stade": ["direct", "stade", "colosse"],
-	"concours": ["direct", "concours"],
+	"concours": ["direct", "concours", "histoires"],
 	"fosse": ["direct", "fosse"],
 	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
@@ -11311,3 +11311,162 @@ func e_fosse() -> void:
 	await shot("fosse_carnet")
 	main.panel.close()
 	await wait(playing, 5.0)
+
+
+# --- les histoires entre habitants ----------------------------------------------------------------------------------------------------------
+
+func _tale_talk(who: String, choice: String, was: int, id: String) -> bool:
+	## Va trouver cette personne (à son comptoir, ou dehors) et choisit sa réponse, comme un joueur.
+	var done_ := func() -> bool: return Feuilleton.done_steps(id) != was or Feuilleton.current() != id
+	if Habitants.stays_in(who):
+		if main.inside and (main.room.lieu.get_slice(":", 0) != ("mairie" if who == "aubin" else String(Db.habitants[who].lieu))):
+			await leave_shop()
+		if not main.inside:
+			await keeper("mairie" if who == "aubin" else String(Db.habitants[who].lieu))
+	else:
+		if main.inside:
+			await leave_shop()
+		var v: Villager = main.folk.all[who]
+		for w: String in main.folk.all:
+			if w != who:
+				main.folk.all[w].force_near(Vector2(20, 14), Vector2(0, 1))
+		main.player.teleport(v.pos2() + Vector2(1.1, 0.5), Vector2(-1, -0.4).normalized())
+		await pause(0.6)
+	await insist(choice, done_)
+	return done_.call()
+
+
+func _hush() -> void:
+	## Laisse passer toutes les annonces : trois secondes de suite sans bannière.
+	var calm := 0
+	for n in 90:
+		main.news._queue.clear()
+		calm = 0 if main.news.busy() else calm + 1
+		if calm >= 3:
+			return
+		await pause(1.0)
+
+
+func _tale(id: String, skip := false) -> void:
+	## Une histoire, du premier mot à la dernière scène.
+	var h := Feuilleton.story(id)
+	await check("« %s » est dans les quetes" % h.titre, "conte:" + id in Quetes.todo() and Quetes.open_("conte:" + id))
+	var purse := int(Jeu.state.songes)
+	var love: Array = h.qui.map(func(w: String) -> int: return Jeu.friendship(w))
+	for k in (h.etapes as Array).size():
+		var s := Feuilleton.step(id)
+		var q := Quetes.info("conte:" + id)
+		var at := Quetes.place("conte:" + id, main)
+		await check("etape %d, « %s » : on sait ou aller (%s)" % [k + 1, s.t, at], at != Vector2.INF and q.court == s.t and String(q.desc).length() > 10)
+		if s.has("ou"):
+			if main.inside:
+				await leave_shop()
+			await wait(func(): return not main.tales._acts.is_empty(), 6.0)
+			var i: Interactable = main.tales._acts[0] if not main.tales._acts.is_empty() else null
+			if not await check("le rendez-vous est pose", i != null):
+				return
+			main.player.teleport(main.walk.nearest_free(at), Vector2(0, 1))
+			await pause(0.4)
+			await check("on y va a pied", await _go_to(i))
+			if s.k == "cherche":
+				await shot("conte_%s_%d" % [id, k + 1])
+				await act()
+				await talk_through()
+				await check("trouve", await wait(func(): return Feuilleton.done_steps(id) == k + 1, 5.0))
+			else:
+				await act()
+				await check("la scene commence", await wait(func(): return main.tales.playing and main.voile.is_open() and is_instance_valid(main.tales.ui), 15.0))
+				await check("%d personnes sont la" % main.tales._cast.size(), main.tales._cast.size() >= s.avec.size() + 2)
+				if skip:
+					await pause(3.0)
+					await press_text("Passer")
+				else:
+					for n in 60:
+						if not main.tales.playing:
+							break
+						if is_instance_valid(main.tales.ui):
+							await shot("conte_%s_scene_%02d" % [id, n])
+						await pause(3.4)
+				await check("la scene se termine, et l'on rejoue", await wait(func(): return not main.tales.playing and playing(), 60.0))
+		else:
+			if s.k == "apporte":
+				for i: String in Jeu.state.reserve.keys() + Db.items.keys():
+					if s.quoi.has(i) or s.quoi.keys().any(func(t: String) -> bool: return t.begins_with("@") and Db.items[i].type == t.trim_prefix("@")):
+						Jeu.remove_item(i, Jeu.count(i))
+						Jeu.state.reserve.erase(i)
+				await check("sans rien, on le dit", main.tales.menu(s.qui).size() == 1 and main.tales.menu(s.qui)[0].t == "De quoi as-tu besoin ?")
+				for t: String in s.quoi:
+					var what: String = t if not t.begins_with("@") else Db.items.keys().filter(func(i: String) -> bool: return Db.items[i].type == t.trim_prefix("@"))[0]
+					Jeu.add_item(what, int(s.quoi[t]), true)
+				await check("avec tout, c'est pret", Besoins.ready_(Quetes.info("conte:" + id).besoins))
+			await check("%s : « %s »" % [s.qui, s.choix], await _tale_talk(s.qui, s.choix, k, id))
+	await wait(playing, 8.0)
+	await check("l'histoire est finie", Feuilleton.over(id) if id != Feuilleton.BROUILLE else Jeu.state.get("brouille", {}).is_empty())
+	await check("on est recompense (%d piecettes)" % (int(Jeu.state.songes) - purse), int(Jeu.state.songes) - purse >= int(h.gain.songes))
+	await check("ils nous aiment plus", h.qui.all(func(w: String) -> bool: return Jeu.friendship(w) > int(love[h.qui.find(w)]) or Jeu.friendship(w) >= Jeu.hearts_max() * 20))
+	await pause(0.5)
+	await shot("conte_%s_fin" % id)
+
+
+func e_histoires() -> void:
+	## Honoré et Grisou, la surprise de Samare, les tulipes de Brume, le mariage de Quasar, puis une petite brouille entre voisins.
+	await wait(playing, 6.0)
+	if main.inside:
+		await leave_shop()
+	for w: String in Habitants.order():
+		Jeu.state.habitants[w] = {"etat": "installe", "jour": 1}
+		Jeu.set_flag("rencontre_" + w)
+		Jeu.set_flag("emmenage_" + w)
+	Jeu.state.quests["pierre"] = "finie"
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(15))
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(16))
+	main.folk.place_all()
+	await _hush()                        # tout ce que l'on vient d'ouvrir d'un coup s'annonce : ce n'est pas le sujet
+	var ids: Array = Db.feuilletons.histoires.keys()
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("conte="):
+			only = a.trim_prefix("conte=")
+	for id: String in ids:
+		if only != "" and id != only:
+			Jeu.state.stats["conte_" + id] = (Db.feuilletons.histoires[id].etapes as Array).size()
+			continue
+		Jeu.state.calendrier.erase("conte")
+		on_day(AVRIL + 7 + ids.find(id), 11.0)
+		await pause(6.0)                 # un nouveau jour : ce qui commence s'annonce d'abord
+		await _hush()
+		if not await check("« %s » commence toute seule" % id, await wait(func(): return Feuilleton.current() == id, 15.0)):
+			log_line("attente : « %s », en cours « %s », niveau %d, jour %s / %d, la : %s, scene %s" % [Feuilleton.waiting(), Feuilleton.current(), Jeu.level(), Jeu.state.calendrier.get("conte"), Clock.today(), Db.feuilletons.histoires[id].qui.map(func(w: String) -> String: return "%s %s %s" % [w, Habitants.state(w), Jeu.flag("rencontre_" + w)]), main.tales.playing])
+			continue
+		await pause(0.6)
+		await shot("conte_%s_debut" % id)
+		await wait(func(): return not main.news.busy(), 20.0)
+		await _tale(id, id == "tulipes" and only == "")
+		await _hush()
+		Jeu.state.calendrier[Feuilleton.BROUILLE] = Clock.today()
+		main.tales._look = 0.0
+		await pause(2.5)
+		await check("pas deux histoires le meme jour", Feuilleton.current() == "")
+	if only == "":
+		await check("Brume et Quasar en parlent", Db.dialogues.brume.conversations.any(func(c: Dictionary) -> bool: return c.id == "brume_noces0" and main.dlg.ok(c.si)))
+	if only in ["", "brouille"]:
+		var a := _settle_one()
+		var b: String = Residents.ids().filter(func(w: String) -> bool: return Habitants.state(w) == "" and not Citadins.is_one(w))[0]
+		var lb: String = Db.habitants[b].lieu
+		var c := main.batiments.suggest(lb, Vector2(44, -6), 0.0)
+		Jeu.monde.batiments[lb] = {"b": lb, "x": c.x, "z": c.y, "r": 0.0, "v": 0, "j": 0}
+		main.batiments.put(lb)
+		main.walk.build_grid()
+		Jeu.state.habitants[b] = {"etat": "installe", "jour": 1}
+		Jeu.set_flag("rencontre_" + b)
+		Jeu.set_flag("emmenage_" + b)
+		main.folk._spawn(b).place_for_hour()
+		Jeu.state.calendrier.erase(Feuilleton.BROUILLE)
+		on_day(AVRIL + 14, 11.0)
+		await pause(6.0)
+		await _hush()
+		if await check("une petite brouille entre %s et %s" % [a, b], await wait(func(): return Feuilleton.current() == Feuilleton.BROUILLE, 15.0)):
+			await wait(func(): return not main.news.busy(), 20.0)
+			await _tale(Feuilleton.BROUILLE)
+	if main.inside:
+		await leave_shop()

@@ -608,6 +608,8 @@ func live_hears(from: int, d: Dictionary) -> void:
 			main.alive.hears(from, d)
 		"duel":
 			main.duel.hears(from, d)
+		"scene":
+			main.tales.hears(d)
 
 
 func recess_say(d: Dictionary) -> void:

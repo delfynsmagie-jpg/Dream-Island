@@ -80,6 +80,7 @@ var _chat: Bouton
 var _phone: Bouton                   ## le téléphone : messages, nouveautés, codes…
 var _lead: Bouton                    ## « Me guider », à côté du rappel de la quête
 var _lead_text: Label
+var finger: Doigt                    ## montre un bouton, quand une quête se fait à l'écran
 var bare := false                    ## pendant un jeu : voir « set_bare »
 var _show := 1.0
 var _time := 0.0
@@ -195,6 +196,8 @@ func _ready() -> void:
 	_lead_text.mouse_filter = MOUSE_FILTER_IGNORE
 	_lead_text.visible = false
 	add_child(_lead_text)
+	finger = Doigt.new()
+	add_child(finger)
 	_fps = Style.label("", 20, Color.WHITE, Style.F_FORT)
 	_fps.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	_fps.add_theme_constant_override("outline_size", 6)
@@ -234,17 +237,27 @@ func show_phone(on: bool) -> void:
 		_layout()
 
 
-func show_guide(can: bool, on: bool, far: float) -> void:
-	## « Me guider » n'apparaît que si la quête suivie se passe quelque part ; allumé, il dit combien de pas il reste.
-	var seen := can and goal.visible and goal.enabled
+func point_at(which: String) -> bool:
+	## Montre du doigt le bouton qu'il faut toucher. Faux s'il n'est pas à l'écran.
+	var b: Control = {"construire": _build, "telephone": _phone, "emote": _emo, "vehicule": _ride, "carnet": _book, "sac": _bag, "carte": _map, "jauges": gauges}.get(which)
+	if b == null or not b.is_visible_in_tree():
+		return false
+	finger.show_on(b)
+	return true
+
+
+func show_guide(can: bool, on: bool, far: float, how := false) -> void:
+	## « Me guider », à côté de la quête suivie ; allumé, il dit combien de pas il reste. Une quête qui se fait n'importe où demande plutôt
+	## « Comment ? » : le bouton explique, et montre où toucher.
+	var seen := (can or how) and goal.visible and goal.enabled
 	_lead.visible = seen
 	_lead_text.visible = seen
 	if not seen:
 		return
-	var t := "%d m" % maxi(1, roundi(far)) if on and far > 0.0 else ("Me guider" if not on else "")
+	var t := "Comment ?" if not can else ("%d m" % maxi(1, roundi(far)) if on and far > 0.0 else ("Me guider" if not on else ""))
 	if _lead_text.text != t:
 		_lead_text.text = t
-	var col: Color = Style.SOLEIL.darkened(0.05) if on else Style.MENTHE
+	var col: Color = Style.LAVANDE if not can else (Style.SOLEIL.darkened(0.05) if on else Style.MENTHE)
 	if _lead.color != col:
 		_lead.color = col
 		_lead.queue_redraw()

@@ -193,6 +193,45 @@ const PAS := {
 	"quai_cargo": ["Construire le quai des marchandises", "Aubin a les plans, à la mairie, dans « Projets ». Il se pose sur l'eau, contre le rivage.", "cargo", "quai_cargo"],
 	"achat_cargo": ["Acheter au gros bateau", "Chaque matin de 8 h à 10 h, le Capitaine Bourlingue vend sa cargaison à moitié prix. À 10 h pile, il repart.", "songe", "quai_cargo"],
 
+	"telephone": ["Ouvrir ton téléphone", "Le petit téléphone, à droite de l'écran. Tes messages, les nouveautés, les événements et tes photos sont dedans.", "telephone", ""],
+	"appel": ["Appeler un habitant", "Dans le téléphone, touche « Appels », puis choisis quelqu'un. Il décroche, et il peut même venir te voir.", "parler", ""],
+	"photo": ["Prendre une photo", "Dans le téléphone, touche « Photo ». Cadre, puis appuie. Tes photos restent dans l'album.", "camera", ""],
+
+	"cabane": ["Construire ta cabane", "Aubin a les plans, à la mairie : « Je voudrais bâtir la cabane ». Tu choisis où la poser, dans l'herbe.", "cabane", "cabane"],
+	"balancoire": ["Faire de la balançoire", "Elle pend sous ta cabane. Touche-la, et laisse-toi aller.", "joie", "cabane"],
+
+	"skatepark": ["Construire le skatepark", "Aubin a les plans, à la mairie. Deux grandes rampes, une bosse, une barre : tu choisis où.", "skateboard", "skatepark"],
+	"figures_skate": ["Réussir dix figures", "Au skatepark, choisis « À planche » : on te la prête. Prends ton élan sur une rampe, décolle, et fais une figure tant que tu es en l'air.", "etoile", "skatepark"],
+
+	"piscine": ["Construire la piscine", "Aubin a les plans, à la mairie. Un bassin, un plongeoir, et un très grand toboggan.", "piscine", "piscine"],
+	"glissade": ["Descendre le grand toboggan", "Approche-toi de son échelle, monte, et laisse-toi glisser.", "nager", "piscine"],
+
+	"salle_jeux": ["Ajouter la salle de jeux", "C'est une pièce de plus chez toi, avec trois bornes d'arcade. À la mairie, choisis « Je voudrais agrandir ma maison ».", "borne", "mairie"],
+	"borne": ["Jouer sur une borne", "Chez toi, dans la salle de jeux, touche une borne d'arcade. Chacune a son jeu et son record.", "borne", "maison"],
+
+	"concours_betes": ["Inscrire ton compagnon au concours", "Brume l'organise à la jardinerie : la course, les sauts et la grâce. Demande-lui « Le concours des compagnons ».", "coupe", "jardinerie"],
+
+	"montgolfiere": ["Construire la montgolfière", "Aubin a les plans, à la mairie. Il lui faut un coin bien dégagé.", "ballon", "montgolfiere"],
+	"balade_ballon": ["Monter au-dessus de l'île", "Touche la nacelle, et laisse-toi porter. Tout en haut, on voit la mer des quatre côtés.", "ballon", "montgolfiere"],
+	"parachute": ["Sauter en parachute", "De là-haut, saute. Dirige-toi vers la cible : plus on se pose près du milieu, plus on gagne.", "parachute", "montgolfiere"],
+
+	"ecurie": ["Construire l'écurie", "Aubin a les plans, à la mairie. Trois places pour des poneys, et un coin bien chaud pour les petits.", "fer", "ecurie"],
+	"poney": ["Accueillir un poney", "Touche l'écurie, choisis sa robe et son nom. Brosse-le, donne-lui à manger : quand il te fait confiance, il te porte partout.", "poney", "ecurie"],
+	"petit": ["Accueillir un bébé animal", "Un poulain, un agneau, un caneton : choisis-le à l'écurie, et donne-lui ses biberons. Il grandira.", "biberon", "ecurie"],
+
+	"sous_marin": ["Visiter les abysses en sous-marin", "Au port, demande à Nérée « Visiter les abysses en sous-marin ». La première visite est offerte, et il y a deux places.", "sousmarin", "port"],
+
+	"foot": ["Jouer au foot géant", "Au stade de Belle-Étoile, à trois contre trois. Cours dans le ballon, il roule devant toi. « Tirer » l'envoie fort.", "foot", "grand_port"],
+	"colosse": ["Affronter le Colosse", "Il ne vient que le dimanche, au stade de Belle-Étoile. À cinq, on lui tire des ballons géants dessus.", "couronne", "grand_port"],
+
+	"restaurant": ["Construire ton restaurant", "Aubin a les plans, à la mairie. Six tables, une cuisine, et ta carte à toi.", "restaurant", "restaurant"],
+	"service_maison": ["Faire ton premier service", "Entre dans ton restaurant et touche la caisse. Écris ta carte avec les plats que tu sais cuisiner, puis lance un petit service.", "manger", "restaurant"],
+	"vingt_clients": ["Servir vingt clients", "Un service après l'autre. Chaque client content parle de toi aux autres.", "medaille", "restaurant"],
+
+	"reserve": ["Construire la réserve", "Aubin a les plans, à la mairie. Un grand enclos, une mare, un abri, et beaucoup de calme.", "patte", "reserve"],
+	"mangeoire": ["Remplir la mangeoire", "Dans la réserve, touche la mangeoire et partage ce que tu as récolté. Les animaux sauvages le sentent de loin.", "pomme", "reserve"],
+	"trois_sauvages": ["Voir arriver trois animaux sauvages", "Ils s'installent tout seuls, l'un après l'autre, tant que la mangeoire est pleine. Approche-toi doucement.", "oeil", "reserve"],
+
 	"train_ciel": ["Monter au Monde des Nuages", "Entre dans la gare des nuages, en haut de la falaise, et passe le grand portail au fond. Sur le quai, monte dans le train : à partir du niveau 18, il t'emmène au Monde des Nuages, autant de fois que tu veux.", "gare", "gare"],
 	"voir_celestine": ["Rencontrer Célestine", "Elle coud des habits en nuage aux Étoffes du Ciel, la boutique à l'ouest de la grande place. Suis le pont depuis le quai du train.", "cintre", "ciel:celestine"],
 	"rencontre_rares": ["Rencontrer les quatre êtres rares", "Aurore, Lyra, Cendre et Azur ont chacun leur îlot. Ils y sont toujours, de jour comme de nuit. La carte montre où.", "tete", "ciel:rares"],
@@ -224,17 +263,20 @@ const PAS := {
 	"buffet": ["Dresser le buffet", "Cinq plats différents, à poser sous l'arbre de lumière. Ta cuisine en fait, et le Café d'Honoré en vend.", "gateau", "arbre_lumiere"],
 	"grande_nuit": ["Vivre la plus belle nuit", "Tout est prêt. À partir de 20 h, touche l'arbre de lumière et choisis « Que la fête commence ! ».", "etoile", "arbre_lumiere"],
 }
+## ce que l'on bâtit soi-même : Aubin en a les plans, à la mairie
+const PROJETS := ["remise", "cabane", "skatepark", "piscine", "montgolfiere", "ecurie", "restaurant", "aeroport", "reserve", "quai_cargo"]
 const EN_VILLE := ["mille_tiroirs", "paillette", "casserole", "octave", "verriere"]      ## là où l'on achète, en ville
 ## [identifiant, nom, icône, cadeau de fin, étapes]
 const CHAPITRES := [
 	["outils", "Premiers outils", "marteau", ["lampadaire", 2], ["hache", "bois", "pioche", "roche"]],
 	["boutique", "La Boutique de Grisou", "boutique", ["banc", 2], ["voir_boutique", "vendre", "meuble", "poser"]],
 	["creux", "Un petit creux", "manger", ["nappe", 1], ["manger", "boire"]],
+	["telephone", "Allô, l'île ?", "telephone", ["cabine_telephone", 1], ["telephone", "appel", "photo"]],
 	["port", "L'appel de la mer", "ancre", ["telescope", 1], ["voir_port", "canne", "poisson", "achat_port"]],
-	["minuit", "La lumière de minuit", "eclat", ["lampe_lune", 1], ["panneau", "lumiere", "ombres", "echange"]],
 	["couture", "Du fil et des boutons", "cintre", ["miroir_pied", 1], ["voir_couture", "vetement", "tenue"]],
 	["musee", "Les trésors de Quasar", "musee", ["globe", 1], ["voir_musee", "filet", "insecte", "pelle", "fouille", "don"]],
 	["maison", "Une maison à toi", "maison", ["horloge_pied", 1], ["maison", "meubler"]],
+	["minuit", "La lumière de minuit", "eclat", ["lampe_lune", 1], ["panneau", "lumiere", "ombres", "echange"]],
 	["compagnon", "Un ami à quatre pattes", "patte", ["niche", 1], ["adopter", "caliner", "balle", "panier", "flair", "deux_coeurs"]],
 	["voisin", "Un voisin de plus", "tete", ["table_pique_nique", 1], ["voisin", "maison_voisin"]],
 	["garage", "Tout ce qui roule", "velo", ["borne_etoile", 2], ["voir_garage", "vehicule", "rouler"]],
@@ -242,42 +284,54 @@ const CHAPITRES := [
 	["jardin", "Le jardin de Brume", "fleur", ["arche_fleurie", 1], ["voir_jardinerie", "parcelle", "graine", "semer", "arroser", "recolter"]],
 	["atelier", "Du solide", "marteau", ["totem", 1], ["voir_atelier", "materiau", "pont"]],
 	["cafe", "À table !", "manger", ["corbeille_fruits", 1], ["voir_cafe", "gouter", "cuisiner"]],
-	["remise", "Un toit pour tes roues", "voiture", ["borne_essence", 1], ["remise", "sortie_garage"]],
 	["marche", "Jour de marché", "etal", ["panier_moisson", 1], ["etal", "achat_marche"]],
+	["remise", "Un toit pour tes roues", "voiture", ["borne_essence", 1], ["remise", "sortie_garage"]],
 	["poules", "Cot cot !", "poule", ["abreuvoir", 1], ["poulailler", "premiere_poule", "nourrir", "cinq_oeufs"]],
 	["dessin", "Un coup de pinceau", "palette", ["chevalet", 1], ["dessiner", "porter_dessin", "poser_dessin", "mur_dessin"]],
+	["cabane", "Là-haut, dans les branches", "cabane", ["nichoir", 2], ["cabane", "balancoire"]],
 	["potager", "Un vrai potager", "champ", ["epouvantail", 1], ["deux_parcelles", "cinq_cultures", "table_jardin", "transformer"]],
 	["plongee", "Sous la surface", "nager", ["planche_surf", 1], ["combinaison", "nager", "plonger"]],
 	["or", "La ruée vers l'or", "pioche", ["coffre_tresor", 1], ["pepite", "outil_or"]],
 	["moutons", "Compter les moutons", "mouton", ["pouf_mouton", 1], ["bergerie", "premier_mouton", "tondre"]],
+	["skatepark", "Ça glisse !", "skateboard", ["panier_basket", 1], ["skatepark", "figures_skate"]],
 	["bolides", "Pied au plancher", "voiture", ["pile_pneus", 1], ["course_voiture", "derapage", "course_moto", "figure"]],
+	["piscine", "Tout le monde à l'eau !", "piscine", ["ballon_plage", 1], ["piscine", "glissade"]],
 	["fete", "Rire et danser", "joie", ["gramophone", 1], ["voir_salle", "danser", "voir_loisirs", "jouer", "lire"]],
 	["reve", "Une île à ton idée", "ile", ["statue_etoile", 1], ["modeler", "trois_voisins", "voyage"]],
+	["arcade", "Encore une petite partie", "borne", ["flipper", 1], ["salle_jeux", "borne"]],
 	["abeilles", "Le secret du miel", "abeille", ["bougies_miel", 2], ["ruche", "fleurs_ruche", "miel"]],
 	["a_deux", "En route, à deux !", "tandem", ["tabouret_piston", 2], ["engin_deux", "balade"]],
+	["concours_betes", "Le plus beau, c'est le tien", "coupe", ["arbre_chat", 1], ["concours_betes"]],
 	["grotte", "Sous l'île, le rêve continue", "grotte", ["lanterne_cristal", 2], ["entrer_grotte", "lampe", "eboulis", "melodie", "miroirs", "chaleur", "eclore"]],
+	["montgolfiere", "Plus haut que les arbres", "ballon", ["girouette_macareux", 1], ["montgolfiere", "balade_ballon", "parachute"]],
+	["ecurie", "Au petit trot", "poney", ["cheval_bascule", 1], ["ecurie", "poney", "petit"]],
+	["sous_marin", "Un sous-marin tout jaune", "sousmarin", ["bocal_poisson", 1], ["sous_marin"]],
 	["large", "Prendre le large", "ancre", ["cloche_bord", 1], ["bateau", "en_mer", "deux_ilots", "peche_large", "tour_ile", "vieux_phare"]],
 	["enigmes", "Les énigmes de Maître Rébus", "recherche", ["echiquier", 1], ["ilot_enigmes", "premiere_lampe", "coffre_rebus"]],
 	["abysses", "Trente mètres sous le bateau", "bulles", ["lanterne_abysse", 2], ["sauter_bateau", "plonger_abysses", "prises_abysses", "equipement", "temple_englouti", "roi_bernard"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 	["recre", "À la récré", "jeu", ["tapis_couleurs", 1], ["jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions"]],
 	["defis", "Les trois maisons de défis", "gant", ["borne_arcade", 1], ["parcours", "arene", "manoir"]],
+	["stade", "Un ballon plus grand que toi", "foot", ["but_foot", 2], ["foot", "colosse"]],
+	["volcan", "Au pays des braises", "braise", ["torche_volcan", 2], ["voyage_volcan", "trois_braseros", "sire_fournaise", "quiz_escarbille"]],
 	["scene", "La Scène des Étoiles", "note", ["micro_scene", 1], ["concert", "deux_etoiles", "trois_instruments"]],
 	["metiers", "Un métier pour de vrai", "sac_dos", ["cloche_service", 1], ["service", "bouquets", "tournee", "rang_confirme"]],
-	["volcan", "Au pays des braises", "braise", ["torche_volcan", 2], ["voyage_volcan", "trois_braseros", "sire_fournaise", "quiz_escarbille"]],
-	["froid", "Le grand silence blanc", "neige", ["bonhomme_eternel", 1], ["voyage_froid", "trois_cloches", "roi_glaglagla", "quiz_gresil"]],
-	["airs", "Par-dessus la mer", "avion", ["malle_voyage", 1], ["aeroport", "jeu_vol", "etoiles_vol"]],
-	["marchandises", "Moitié prix, avant dix heures", "cargo", ["gouvernail", 1], ["quai_cargo", "achat_cargo"]],
+	["restaurant", "Chez toi, on mange bien", "restaurant", ["service_the", 1], ["restaurant", "service_maison", "vingt_clients"]],
 	["train", "Le train des nuages", "nuage", ["lanterne_nuage", 2], ["train_ciel", "voir_celestine", "rencontre_rares"]],
 	["soleils", "Trois soleils endormis", "soleil", ["lampe_soleil", 1], ["soleil_1", "soleil_2", "soleil_3"]],
 	["moisson", "La moisson d'en haut", "panier", ["pouf_nuage", 2], ["coton_ciel", "eclat_ciel", "plume_ciel", "goutte_ciel", "fil_ciel", "atelier_ciel"]],
 	["ciel_amis", "Ceux d'en haut", "coeur", ["balancelle_nuage", 1], ["coeurs_ciel", "histoire_ciel", "confiance_ciel"]],
 	["ciel_coeur", "Le Grand Soleil", "etoile", ["fontaine_lumiere", 1], ["pierre_ciel", "offrande", "grand_soleil"]],
 	["graine", "Une graine de lumière", "graine", ["arche_arc", 1], ["planter_lumiere", "jeune_lumiere", "arbre_lumiere"]],
+	["froid", "Le grand silence blanc", "neige", ["bonhomme_eternel", 1], ["voyage_froid", "trois_cloches", "roi_glaglagla", "quiz_gresil"]],
+	["airs", "Par-dessus la mer", "avion", ["malle_voyage", 1], ["aeroport", "jeu_vol", "etoiles_vol"]],
+	["reserve", "Les timides de la réserve", "patte", ["bain_oiseaux", 1], ["reserve", "mangeoire", "trois_sauvages"]],
+	["marchandises", "Moitié prix, avant dix heures", "cargo", ["gouvernail", 1], ["quai_cargo", "achat_cargo"]],
 	["belle_nuit", "La plus belle nuit", "scene", ["livre_or", 1], ["inviter_tous", "buffet", "grande_nuit"]],
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
-const CLES := {"volcan": "volcan", "froid": "froid", "remise": "remise", "a_deux": "tandem", "compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+const CLES := {"telephone": "telephone", "cabane": "cabane", "skatepark": "skatepark", "piscine": "piscine", "arcade": "arcade", "concours_betes": "concours_betes", "montgolfiere": "montgolfiere", "ecurie": "ecurie", "sous_marin": "sous_marin", "stade": "foot",
+	"restaurant": "restaurant", "reserve": "reserve", "volcan": "volcan", "froid": "froid", "remise": "remise", "a_deux": "tandem", "compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -559,7 +613,47 @@ static func ok(id: String) -> bool:
 			return Vehicules.store().a.keys().any(Monture.two)
 		"balade":
 			return _stat("a_deux") > 0
-		"aeroport", "quai_cargo", "remise":
+		"telephone":
+			return _stat("telephone") > 0
+		"appel":
+			return _stat("appels") > 0
+		"photo":
+			return _stat("photos") > 0
+		"balancoire":
+			return _stat("balancoires") > 0
+		"figures_skate":
+			return _stat("figures_skate") >= 10
+		"glissade":
+			return _stat("glissades") > 0
+		"salle_jeux":
+			return int(w.maison.niveau) >= int(Plans.PIECES.arcade.niveau)
+		"borne":
+			return _stat("bornes") > 0
+		"concours_betes":
+			return _stat("concours_betes") > 0
+		"balade_ballon":
+			return _stat("balades_ballon") > 0
+		"parachute":
+			return _stat("sauts_parachute") > 0
+		"poney":
+			return _stat("poneys") > 0
+		"petit":
+			return _stat("petits") > 0
+		"sous_marin":
+			return _stat("visites_fosse") > 0
+		"foot":
+			return _stat("matchs") > 0
+		"colosse":
+			return _stat("combats_colosse") > 0
+		"service_maison":
+			return _stat("services_maison") > 0
+		"vingt_clients":
+			return _stat("clients_servis") >= 20
+		"mangeoire":
+			return _stat("mangeoires") > 0
+		"trois_sauvages":
+			return _stat("sauvages") >= 3
+		"aeroport", "quai_cargo", "remise", "cabane", "skatepark", "piscine", "montgolfiere", "ecurie", "restaurant", "reserve":
 			return w.batiments.values().any(func(o: Dictionary) -> bool: return o.b == id)
 		"jeu_vol":
 			return _stat("vol_anneaux") + _stat("vol_colis") + _stat("vol_ballons") > 0
@@ -715,7 +809,7 @@ static func hours_of(s: String) -> Array:
 static func asleep(s: String) -> bool:
 	## Cette étape attend-elle son heure ?
 	var h := hours_of(s)
-	if s in ["etal", "achat_marche"] and not Marchands.market_day():
+	if s in ["etal", "achat_marche"] and not Marchands.market_day() or s == "colosse" and not Defis.colosse_day():
 		return true
 	return not h.is_empty() and not Clock.is_between(float(h[0]), float(h[1]))
 
