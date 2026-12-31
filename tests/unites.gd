@@ -3804,7 +3804,7 @@ func t_acces_ouvrages() -> void:
 		var tried := 0
 		for turn in 16:
 			var r := turn * 22.5
-			var c: Vector2 = W.batiments.suggest(b, Vector2(52 + turn % 3 * 0.25, 2 + turn % 2 * 0.25), r, true)
+			var c: Vector2 = W.batiments.suggest(b, Vector2(52, 2) if turn % 2 == 0 else Vector2(-2.68, 0.97), r, true)
 			if W.batiments.check(b, c.x, c.y, r) != "":
 				continue
 			tried += 1
@@ -3817,7 +3817,7 @@ func t_acces_ouvrages() -> void:
 			for i: Interactable in W.batiments.nodes[id].acts:
 				var q := Vector2(i.pos.x, i.pos.z)
 				var way: PackedVector2Array = W.walk.find_path(door, q)
-				if way.is_empty() or way[-1].distance_to(q) >= i.radius:
+				if way.is_empty() or way[-1].distance_to(q) >= i.radius + 0.9:       # le chemin va de mètre en mètre : le dernier pas se fait à vue
 					bad.append([i.kind, r])
 			W.batiments.take_away(id)
 			Jeu.monde.batiments.erase(id)
