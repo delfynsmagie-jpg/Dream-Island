@@ -10,7 +10,7 @@ var gain := {}                       ## {pts, etoiles, double, record, total}
 
 
 func _init(r := [], g := {}) -> void:
-	super("Classement", Vector2(980, 670))
+	super("Classement", Vector2(1140, 670))
 	rows = r
 	gain = g
 
@@ -40,7 +40,7 @@ func _build() -> void:
 		h.add_child(t)
 		var x := Style.label(l[1], 23, Style.NUIT, Style.F_FORT)
 		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		x.custom_minimum_size.x = 285
+		x.custom_minimum_size.x = 350
 		h.add_child(x)
 		side.add_child(h)
 	var a := Bouton.pill("Rejouer", Style.MENTHE, "tourner", 27)

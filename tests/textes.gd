@@ -69,6 +69,9 @@ func _ready() -> void:
 				main._open_panel(p)
 			await pause(0.7)
 			await _tabs()
+			if k.begins_with("mes_amis"):
+				Relais.address = ""
+				Porte.web_off = true
 			if k == "joueur":
 				_crowd.call(false)
 			elif k == "question_internet":
@@ -134,6 +137,14 @@ func _windows() -> Dictionary:
 		# deux joueurs de passage, au nom le plus long possible
 		main.share.town.on = yes
 		main.share.friends = {2: {"nom": "Maximilienne", "etat": "joue"}, 3: {"nom": "Léo", "etat": "joue"}} if yes else {}
+	var finish := func(l: Array, won: bool) -> Panneau:
+		return ArriveePanel.new(range(6).map(func(k: int) -> Array: return [k + 1, "Maximilienne", 72.4 + k * 0.7, k == (0 if won else 4)]), {"pts": 132, "gagne": won, "lignes": l})
+	var pals := func(view: String) -> Panneau:
+		# trois amis au nom le plus long possible ; l'adresse ne mène nulle part
+		Relais.address = "wss://essai/ville"
+		Porte.web_off = false
+		Settings.set_v("contacts", {"BCDFGHJKMN": {"nom": "Maximilienne", "droit": 1, "bloque": false, "vu": 3}, "CDFGHJKMNP": {"nom": "Bartholomée", "droit": 3, "bloque": false, "vu": 2}, "DFGHJKMNPQ": {"nom": "Léo", "droit": 1, "bloque": true, "vu": 1}})
+		return AmisPanel.new(main.share, view)
 	var web := func(yes: bool) -> void:
 		Relais.address = "wss://essai/ville" if yes else ""       # rien n'est appelé : personne n'est en ville
 	var herd := func(page: String) -> Panneau:
@@ -286,10 +297,35 @@ func _windows() -> Dictionary:
 			var p := ReglagesPanel.new()
 			p.first = 7
 			return p,
-		"reglages_famille": func() -> Panneau:
+		"reglages_partie": func() -> Panneau:
 			var p := ReglagesPanel.new()
 			p.first = 5
 			return p,
+		"reglages_famille": func() -> Panneau:
+			var p := ReglagesPanel.new()
+			p.first = 4
+			return p,
+		"reglages_infos": func() -> Panneau:
+			var p := ReglagesPanel.new()
+			p.first = 6
+			return p,
+		# --- la 0.24 : le circuit, le garage, la liste d'amis, le classement mondial
+		"circuits": func() -> Panneau:
+			main.skates.choose()
+			return main.panel,
+		"arrivee_cent": func() -> Panneau: return finish.call([["voiture", "Cent victoires : la voiture de course est à toi !"], ["coupe", "Première place : 50"], ["etoile", "12 étoiles attrapées"], ["chrono", "Nouveau record : 1:12.4, +10"], ["eclat", "Grand Prix : tout compte double"], ["sac_dos", "Tu as maintenant 12480 points"]], true),
+		"arrivee": func() -> Panneau: return finish.call([["coupe", "Cinquième place : 10"], ["etoile", "12 étoiles attrapées"], ["chrono", "Nouveau record : 1:12.4, +10"], ["eclat", "Grand Prix : tout compte double"], ["sac_dos", "Tu as maintenant 12480 points"], ["moto", "99 victoires sur 100 pour gagner la moto"]], false),
+		"garage_fiche": func() -> Panneau: return VehiculesPanel.new("tandem", true),
+		"mes_amis": func() -> Panneau: return pals.call("carnet"), "mes_amis_ajouter": func() -> Panneau: return pals.call("ajouter"), "mes_amis_demande": func() -> Panneau: return pals.call("demande"),
+		"mes_amis_fermes": func() -> Panneau: return AmisPanel.new(main.share, "carnet"),
+		"classement_monde": func() -> Panneau:
+			var one := func(k: int) -> Array: return ["%024x" % k, k, "Maximilienne", 128, 87, 20450 - k * 131]
+			main.hall.lists = {"solo": {"joueurs": 128450, "tete": range(1, 12).map(one), "moi": one.call(1204), "autour": range(1201, 1208).map(one)}, "ile": {"joueurs": 0, "tete": [], "moi": [], "autour": []}}
+			return PalmaresPanel.new(main.hall),
+		"classement_detail": func() -> Panneau:
+			var q := PalmaresPanel.new(main.hall)
+			q.detail = true
+			return q,
 	})
 	_crowd = crowd
 	_web = web

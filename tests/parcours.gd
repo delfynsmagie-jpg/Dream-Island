@@ -5639,8 +5639,7 @@ func e_ville() -> void:
 		await pause(1.0)
 		var c := main._creator
 		var cut: int = Db.wardrobe.hair.map(func(h: Dictionary) -> String: return h.id).find("lion")
-		var cases := c._list.find_children("*", "Case", true, false)
-		var box: Case = cases[Db.wardrobe.hair_colors.size() + cut]      # les couleurs d'abord, puis les coiffures
+		var box: Case = c._list.find_children("*", "Case", true, false).filter(func(x: Case) -> bool: return x.get_meta("i", -1) == cut and x.tex != null and "hair_" in x.tex.resource_path)[0]
 		c._scroll.ensure_control_visible(box)
 		await pause(0.3)
 		await tap(box.get_global_transform() * (box.size * 0.5))
@@ -6388,7 +6387,7 @@ func e_panneau() -> void:
 	a.choose("rollers")
 	await pause(0.4)
 	await press_text("Voir sur la carte")
-	await check("la carte montre la piste", await wait(func(): return main.panel is CartePanel and (main.panel as CartePanel).mark[0] == "Course de rollers", 5.0))
+	await check("la carte montre la piste", await wait(func(): return main.panel is CartePanel and (main.panel as CartePanel).mark[0] == "Le Circuit Étincelle", 5.0))
 	await pause(0.6)
 	await shot("panneau_carte")
 	await shut()
@@ -6429,7 +6428,7 @@ func e_patins() -> void:
 	await check("le portail propose les trois courses", await wait(func(): return main.panel is ChoixPanel and (main.panel as ChoixPanel).options.size() == 3, 5.0))
 	await pause(0.5)
 	await shot("trois_courses")
-	await press_text("Course de rollers")
+	await press_tile("Course de rollers")
 	await check("de l'autre cote : la piste des rollers", await wait(func(): return main.inside and main.room is PisteEtincelle and playing(), 20.0))
 	await pause(0.8)
 	await shot("piste")
