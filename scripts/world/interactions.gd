@@ -80,6 +80,19 @@ func closest(p: Vector3, kind: String) -> Interactable:
 	return res
 
 
+func nearest(p: Vector3, kind: String) -> Interactable:
+	## La plus proche de ce genre sur toute l'île, même loin.
+	var res: Interactable = null
+	var bd := 1e9
+	for i: Interactable in all():
+		if i.kind == kind and i.enabled:
+			var l := Vector2(i.pos.x - p.x, i.pos.z - p.z).length()
+			if l < bd:
+				bd = l
+				res = i
+	return res
+
+
 func at_point(p: Vector3, tolerance := 0.9) -> Interactable:
 	## Interaction la plus proche d'un point touché à l'écran.
 	var res: Interactable = null

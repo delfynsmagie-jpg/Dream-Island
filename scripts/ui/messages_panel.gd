@@ -73,6 +73,33 @@ func _show_sheet() -> void:
 	_to_end.call_deferred()
 
 
+func choose(id: String) -> void:
+	super(id)
+	for c: Case in _grid.get_children():
+		if c is Tuile and c.has_meta("id"):
+			(c as Tuile).badge = Telephone.unread_of(c.get_meta("id"))
+			c.queue_redraw()
+
+
+func refresh() -> void:
+	super()
+	if sel != "":
+		choose(sel)
+
+
+func _layout() -> void:
+	## La conversation prend toute la hauteur : pas de grande image au-dessus.
+	super()
+	if _side == null:
+		return
+	_icon.visible = false
+	var hb := _btns.get_combined_minimum_size().y if _btns.get_child_count() > 0 else 0.0
+	_btns.position = Vector2(0, _side.size.y - hb)
+	_btns.size = Vector2(side_w, hb)
+	_text_sc.position = Vector2.ZERO
+	_text_sc.size = Vector2(side_w, _side.size.y - hb - 12.0)
+
+
 func _to_end() -> void:
 	await get_tree().process_frame
 	if is_instance_valid(_text_sc):

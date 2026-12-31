@@ -251,9 +251,9 @@ static func _sheet_of_paper() -> Node3D:
 	mat.emission = Color("#fff0c0")
 	mat.emission_energy_multiplier = 0.45
 	m.material_override = mat
-	m.scale = Vector3.ONE * 1.35
+	m.scale = Vector3.ONE * 1.9
 	n.add_child(m)
-	n.add_child(Eclat.make("etincelles", 0.42, Color("#ffe9a0"), Color.WHITE, 5))
+	n.add_child(Eclat.make("etincelles", 0.55, Color("#ffe9a0"), Color.WHITE, 5))
 	return n
 
 

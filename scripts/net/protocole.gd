@@ -3,7 +3,7 @@ extends RefCounted
 ## Langue commune des téléphones en multijoueur local : messages, limites et vérification de tout ce qui arrive.
 ## Rien de ce qu'envoie un autre téléphone n'est utilisé sans passer par ici.
 
-const NUMERO := 15                   ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
+const NUMERO := 16                   ## change dès qu'un message change de forme : deux versions différentes ne jouent pas ensemble
 const PORT := 47556                  ## jeu
 const PORT_RECHERCHE := 47555        ## l'hôte y répond aux « qui est là ? »
 const PORT_ECOUTE := 47554           ## les amis y entendent les îles qui s'annoncent
@@ -64,10 +64,11 @@ const RAISONS := {
 	Raison.TROP: "Trop d'essais. Attends une minute avant de recommencer.",
 }
 
-const BOUCLES := ["idle", "walk", "run", "sit", "sit_ground", "sleep", "dance", "think", "fish", "lookout", "flute", "talk", "water", "clap", "jump", "stretch", "swim", "float", "guitare", "clavier", "batterie"]
+const BOUCLES := ["idle", "walk", "run", "sit", "sit_ground", "sleep", "dance", "think", "fish", "lookout", "flute", "talk", "water", "clap", "jump", "stretch", "swim", "float", "guitare", "clavier", "batterie",
+	"duo_danse", "glisse", "parachute", "cheval", "galop", "borne", "cuisine", "hourra"]
 const OUTILS := ["", "hache", "pelle", "arrosoir", "canne", "pioche", "filet", "marteau", "lampe", "guitare", "basse", "flute", "baguettes", "hache_or", "pioche_or", "pelle_or", "canne_or", "filet_or", "arrosoir_or"]
 const VISAGES := ["neutre", "content", "rieur", "surpris", "triste", "fache", "reveur", "dort", "pensif", "gene"]
-const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint", "merveille"]
+const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint", "merveille", "tape", "calin", "tir", "planche"]
 
 static var _lieux: Array = []
 
@@ -171,6 +172,7 @@ static func look(v: Variant) -> Dictionary:
 	var body := text(d.get("corps"), 1)
 	out["corps"] = body if body in Avatar.CORPS else ""
 	out["barbe"] = num(d.get("barbe"), 0, w.beards.size() - 1)
+	out["fard"] = Fards.clean(d.get("fard"))
 	for slot: String in Avatar.SLOTS:
 		var a := list(d.get(slot), 2)
 		out[slot] = []

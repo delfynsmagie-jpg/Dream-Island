@@ -149,7 +149,7 @@ func find() -> Vector2:
 	var step := id.get_slice(":", 1)
 	if id.begins_with("pas:") and PROCHES.has(step):
 		for kind: String in PROCHES[step]:
-			var i := main.inter.closest(main.player.global_position, kind)
+			var i := main.inter.nearest(main.player.global_position, kind)
 			if i != null:
 				return Vector2(i.pos.x, i.pos.z)
 	if id.begins_with("mission:"):
@@ -165,7 +165,7 @@ func _missing(id: String) -> Vector2:
 		var it: String = b.get("id", "")
 		var kinds := {"bois": "arbre", "caillou": "rocher", "minerai": "rocher", "argile": "rocher", "fibre": "buisson", "branche": "objet"}
 		if kinds.has(it):
-			var i := main.inter.closest(main.player.global_position, kinds[it])
+			var i := main.inter.nearest(main.player.global_position, kinds[it])
 			if i != null:
 				return Vector2(i.pos.x, i.pos.z)
 	return Vector2.INF

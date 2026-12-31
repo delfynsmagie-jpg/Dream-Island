@@ -38,7 +38,7 @@ static func default_look() -> Dictionary:
 		"name": "", "corps": "", "barbe": 0, "skin": 1, "eyes": 0, "eye_color": 5, "brows": 0, "mouth": 0, "cheeks": 0,
 		"hair": 0, "hair_color": 2,
 		"top": ["pyjama", 0], "bottom": ["jogging", 0], "shoes": ["chaussons", 0],
-		"hat": ["bonnet_nuit", 0], "glasses": [], "jewel": [], "neck": [], "bag": [], "effet": [],
+		"hat": ["bonnet_nuit", 0], "glasses": [], "jewel": [], "neck": [], "bag": [], "effet": [], "fard": "",
 	}
 
 
@@ -186,6 +186,26 @@ func _apply_face(w: Dictionary, skin: Color) -> void:
 	var c: Dictionary = w.cheeks[clampi(int(look.cheeks), 0, w.cheeks.size() - 1)]
 	face_mat.set_shader_parameter("blush_style", int(c.style))
 	base_blush = c.amount
+	paint(String(look.get("fard", "")))
+
+
+func paint(id: String, seconds := 0.0) -> void:
+	## Peint le visage : d'un coup, ou en quelques passages de pinceau. « » : visage nu.
+	var tex := Fards.image(id)
+	if _paint_tw:
+		_paint_tw.kill()
+	if tex == null:
+		face_mat.set_shader_parameter("fard_on", 0.0)
+		return
+	face_mat.set_shader_parameter("fard", tex)
+	if seconds <= 0.0 or not is_inside_tree():
+		face_mat.set_shader_parameter("fard_on", 1.0)
+		return
+	_paint_tw = create_tween()
+	_paint_tw.tween_method(func(k: float) -> void: face_mat.set_shader_parameter("fard_on", k), 0.0, 1.0, seconds)
+
+
+var _paint_tw: Tween
 
 
 func _iris_base() -> float:

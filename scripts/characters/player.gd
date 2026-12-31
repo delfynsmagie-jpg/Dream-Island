@@ -91,6 +91,11 @@ func teleport(p: Vector2, face := Vector2.ZERO) -> void:
 		rotation.y = atan2(dir.x, dir.y)
 
 
+func place(p: Vector2) -> void:
+	## Un petit pas décidé par une scène : ni saut de caméra, ni élan perdu.
+	global_position = Vector3(p.x, walk.height(p.x, p.y), p.y)
+
+
 func pos2() -> Vector2:
 	return Vector2(global_position.x, global_position.z)
 

@@ -24,7 +24,7 @@ const GROUPS := {
 	"abysses": ["direct", "abysses", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"volcan": ["direct", "volcan", "forge"],
-	"poche": ["direct", "telephone", "papier", "sentier"],
+	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
 	"loisirs": ["vitrine", "langues", "nouveautes", "nouveaux_meubles", "jeux", "fetes", "course", "photo", "voyage", "secret", "titre_retour", "createur"],
@@ -9428,3 +9428,72 @@ func e_sentier() -> void:
 	await press_node(main.hud._lead)
 	await check("on l'eteint pareil", await wait(func(): return main.trail._mm.multimesh.visible_instance_count == 0, 4.0))
 	Quetes.follow("")
+
+
+func e_duos() -> void:
+	## Se taper dans la main, un câlin, une danse à deux, avec un habitant tout proche.
+	await _known()
+	var v: Voisin = null
+	for w: String in main.folk.all:
+		var o := main.folk.all[w] as Voisin
+		if o and o.visible and not o.is_sleeping():
+			v = o
+			break
+	if not await check("un habitant est dehors", v != null):
+		return
+	for k: Array in [["tape", 0.52], ["calin", 1.5], ["danse", 2.6]]:
+		v.force_near(main.player.pos2() + Vector2(1.2, 0.2), Vector2(-1, 0))
+		main.player.dir = Vector2(1, 0)
+		main.cam.yaw = 0.15
+		await pause(0.5)
+		await press_node(main.hud._emo)
+		await pause(0.4)
+		if k[0] == "tape":
+			await shot("duo_boutons")
+		await check("les gestes a deux sont proposes", main.hud._duo_row.visible)
+		var had := int(Jeu.state.stats.get("gestes_deux", 0))
+		await press_node(main.hud.find_child("Duo_" + String(k[0]), true, false))
+		await wait(func(): return main.duos.busy, 4.0)
+		await pause(0.35 + float(k[1]))
+		await shot("duo_" + String(k[0]))
+		await check("%s : fait a deux" % k[0], await wait(func(): return not main.duos.busy and int(Jeu.state.stats.get("gestes_deux", 0)) == had + 1, 14.0))
+		await wait(playing, 6.0)
+	await pause(0.5)
+
+
+func e_fards() -> void:
+	## Boréal peint le visage : le nuancier, la peinture qui apparaît, l'armoire qui la propose, et l'on se débarbouille.
+	await _known()
+	Jeu.state.songes = maxi(int(Jeu.state.songes), 6000)
+	Jeu.state.fards = {}
+	Jeu.state.look["fard"] = ""
+	await main._go_in("couture")
+	await wait(playing, 10.0)
+	var b: Villager = main.folk.all.get("boreal")
+	if b == null or not b.visible:
+		log_line("Boreal n'est pas la a cette heure : on ouvre son nuancier directement")
+	var p := FardsPanel.new(main.fards)
+	main._open_panel(p)
+	await pause(0.8)
+	await shot("fards_nuancier")
+	await check("dix-sept peintures", p.entries("").size() == Fards.TOUS.size())
+	p.choose("tigre")
+	await pause(0.3)
+	var gold := int(Jeu.state.songes)
+	await press_text("Peindre")
+	await check("payee une fois (%d)" % (gold - int(Jeu.state.songes)), await wait(func(): return Fards.known("tigre"), 5.0) and gold - int(Jeu.state.songes) == int(Fards.TOUS.tigre[1]))
+	await wait(playing, 6.0)
+	await main._go_out()
+	await wait(playing, 10.0)
+	for id: String in ["tigre", "papillon", "heros", "dragon", "arcenciel", "panda", "pirate", "fleurs"]:
+		main.player.avatar.look["fard"] = id
+		main.player.avatar.paint(id)
+		main.player.teleport(Main.START, Vector2(0.05, 1))
+		main.cam.yaw = 0.05
+		main.cam.dist = 3.4
+		main.cam.pitch = 0.16
+		main.cam.snap()
+		await pause(0.35)
+		await shot("fard_" + id)
+	Jeu.state.look["fard"] = ""
+	main.player.avatar.paint("")

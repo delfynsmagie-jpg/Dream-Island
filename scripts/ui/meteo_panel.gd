@@ -22,11 +22,10 @@ func _build() -> void:
 		p.add_theme_stylebox_override("panel", Style.box(Color.WHITE, 34, 16, 3))
 		var v := VBoxContainer.new()
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.add_theme_constant_override("separation", 6)
+		v.add_theme_constant_override("separation", 16)
 		p.add_child(v)
 		var t := Style.title("Aujourd'hui" if d == 0 else ("Demain" if d == 1 else Saison.cap(Saison.ahead(n))), 27)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(t)
 		for m: Array in MOMENTS:
 			if d == 0 and Saison.slot() > int(m[1]) + 1:
@@ -44,11 +43,11 @@ func _line(when: String, w: String, night: bool) -> Control:
 	var t := TextureRect.new()
 	t.texture = Style.icon({"nuages": "nuage", "soleil": "lune" if night else "soleil"}.get(w, w))
 	t.modulate = Style.LAVANDE if night and w == "soleil" else Saison.color(w)
-	t.custom_minimum_size = Vector2(46, 46)
+	t.custom_minimum_size = Vector2(62, 62)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	h.add_child(t)
-	var l := Style.label("%s\n%s" % [when, "Ciel clair" if night and w == "soleil" else Saison.METEOS[w]], 21)
+	var l := Style.label("%s\n%s" % [when, "Ciel clair" if night and w == "soleil" else Saison.METEOS[w]], 22)
 	h.add_child(l)
 	return h
 

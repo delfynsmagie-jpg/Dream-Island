@@ -615,6 +615,8 @@ func _word_for_me(from: int, d: Dictionary) -> void:
 				visits.town_hears(from, d)
 		"place":
 			main.pair.hears(from, d)
+		"duo":
+			main.duos.hears(from, d)
 
 
 func _recess_pass(id: int, d: Dictionary) -> void:
@@ -761,7 +763,7 @@ func _place_friends() -> void:
 		var a: Ami = f.get("noeud")
 		if a == null:
 			continue
-		var show: bool = a.lieu == h and h not in [Minuit.LIEU, "temple"] and not a.state.is_empty() and main.mode != Main.Mode.TITRE      # chacun sa cage, chacun son temple
+		var show: bool = a.lieu == h and h != Minuit.LIEU and h not in Defis.SEULS and not a.state.is_empty() and main.mode != Main.Mode.TITRE      # chacun sa cage, chacun son temple
 		var where := main.room.get_instance_id() if main.inside else 0
 		if show != a.visible or show and int(a.get_meta("salle", -1)) != where:
 			a.visible = show

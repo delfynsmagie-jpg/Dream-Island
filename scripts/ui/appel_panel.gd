@@ -14,12 +14,14 @@ var _t := 0.0
 var _state := "sonne"
 var _said := 0
 var _next_joke := -1
+var _tex: Texture2D                  ## son visage : gardé ici, sinon il s'efface avant d'être dessiné
 
 
 func _init(t: Telephone, w: String) -> void:
 	super("", Vector2(1080, 600))
 	tel = t
 	who = w
+	_tex = CourrierPanel.face(w)
 
 
 func _build() -> void:
@@ -158,8 +160,7 @@ func _draw_face() -> void:
 		if _state in ["sonne", "parle"]:
 			_face.draw_circle(c, R * (1.05 + 0.55 * u), Color(1, 1, 1, 0.16 * (1.0 - u)), true, -1, true)
 	_face.draw_circle(c, R * 1.10, Style.CREME, true, -1, true)
-	var tex := CourrierPanel.face(who)
-	_face.draw_texture_rect(tex, Rect2(c - Vector2(R, R), Vector2(R, R) * 2.0), false)
+	_face.draw_texture_rect(_tex, Rect2(c - Vector2(R, R), Vector2(R, R) * 2.0), false)
 	var t: String = Db.habitants[who].nom
 	var fs := Style.ts(30)
 	_face.draw_string(Style.F_TITRE, Vector2(0, c.y + R * 1.10 + fs * 1.05), t, HORIZONTAL_ALIGNMENT_CENTER, _face.size.x, fs, Color.WHITE)

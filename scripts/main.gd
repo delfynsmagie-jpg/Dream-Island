@@ -63,6 +63,8 @@ var midnight: Minuit                 ## la lumière de minuit et la grande cage
 var board: Affiche                   ## le panneau des événements
 var phone: Telephone                 ## le téléphone du joueur : messages, appels, codes
 var nouvelles: Nouvelles             ## ce qui vient de s'ouvrir ou de commencer
+var duos: Duos                       ## les gestes à deux
+var fards: Fards                     ## les peintures de visage
 var trail: Sentier                   ## « Me guider » : le chemin de lumière jusqu'à la quête
 var stalls: Marchands                ## la journée des marchands, et le marché
 var cargo: Cargo                     ## le bateau de marchandises, chaque matin à son quai
@@ -323,6 +325,8 @@ func _build_systems() -> void:
 	phone = Telephone.new()
 	nouvelles = Nouvelles.new()
 	trail = Sentier.new()
+	fards = Fards.new()
+	duos = Duos.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
 	cargo = Cargo.new()
@@ -336,7 +340,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -496,6 +500,8 @@ func _build_ui() -> void:
 	hud.action_touched.connect(_aim)
 	hud.jump_pressed.connect(_on_jump)
 	hud.emote.connect(_on_emote)
+	hud.emotes_shown.connect(func() -> void: hud.show_duos(duos.partner()))
+	hud.duo.connect(func(k: String) -> void: duos.ask(k))
 	hud.open_bag.connect(func() -> void: _open_bag())
 	hud.open_settings.connect(_open_settings)
 	hud.open_map.connect(_open_map)

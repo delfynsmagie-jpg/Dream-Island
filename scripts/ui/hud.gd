@@ -10,6 +10,8 @@ signal open_build
 signal jump_pressed
 signal call_pressed
 signal emote(name: String)
+signal emotes_shown
+signal duo(kind: String)
 signal open_bag
 signal open_settings
 signal open_map
@@ -43,6 +45,8 @@ var _emo: Bouton
 var legend := false                  ## on porte une tenue légendaire : elle a son geste
 var _wonder: Bouton
 var _emo_panel: Control
+var _duo_row: VBoxContainer          ## les gestes à deux, avec celui ou celle qui est tout près
+var _duo_name: Label
 var _bag: Bouton
 var _gear: Bouton
 var _build: Bouton
@@ -272,7 +276,28 @@ func _build_emotes() -> void:
 		_toggle_emotes(false)
 		emote.emit("merveille"))
 	g.add_child(_wonder)
-	_emo_panel.add_child(g)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.add_child(g)
+	# à deux : cette rangée n'apparaît que si quelqu'un est tout près
+	_duo_row = VBoxContainer.new()
+	_duo_row.add_theme_constant_override("separation", 6)
+	_duo_name = Style.label("", 20, Style.NUIT_DOUX, Style.F_FORT)
+	_duo_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_duo_row.add_child(_duo_name)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 12)
+	for k: String in Duos.TOUS:
+		var d := Bouton.disc(Duos.TOUS[k][1], 82, Style.ROSE, Color.WHITE)
+		d.name = "Duo_" + k
+		d.pressed.connect(func() -> void:
+			_toggle_emotes(false)
+			duo.emit(k))
+		h.add_child(d)
+	_duo_row.add_child(h)
+	v.add_child(_duo_row)
+	_emo_panel.add_child(v)
 	_emo_panel.visible = false
 	add_child(_emo_panel)
 	_ride_panel = PanelContainer.new()
@@ -282,6 +307,13 @@ func _build_emotes() -> void:
 	_ride_panel.add_child(_ride_box)
 	_ride_panel.visible = false
 	add_child(_ride_panel)
+
+
+func show_duos(who: Dictionary) -> void:
+	## « À deux, avec Léa » : la rangée du bas, si quelqu'un est là.
+	_duo_row.visible = not who.is_empty()
+	if not who.is_empty():
+		_duo_name.text = "À deux, avec %s" % who.nom
 
 
 func set_ride(id: String, riding: bool) -> void:
@@ -322,6 +354,7 @@ func _toggle_emotes(on: bool) -> void:
 	if on:
 		_ride_panel.visible = false
 		_wonder.visible = legend
+		emotes_shown.emit()
 		_emo_panel.reset_size()
 	_emo_panel.visible = on
 	_layout()

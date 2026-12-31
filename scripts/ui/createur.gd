@@ -273,6 +273,8 @@ func _fill() -> void:
 			if corps() == "h":
 				look.get_or_add("barbe", 0)
 				_images("Barbe", "barbe", w.beards, "barbe")
+			if not creation:
+				_paints()
 		"cheveux":
 			var fixed := int(w.hair_colors_maison)
 			if salon:
@@ -296,6 +298,26 @@ func _fill() -> void:
 				_items("Autour de toi", "effet", true)
 		"cintre":
 			_saved()
+
+
+func _paints() -> void:
+	## Les peintures de visage que l'on connaît.
+	var l := Fards.TOUS.keys().filter(func(id: String) -> bool: return Fards.known(id))
+	if l.is_empty():
+		return
+	_head("Peinture de visage")
+	var f := _flow()
+	for id: String in [""] + l:
+		var c := Case.new(Vector2(112, 112))
+		c.tex = Style.icon("fermer") if id == "" else Fards.icon(id)
+		c.tint = Color("#b9b2cc") if id == "" else Color.WHITE
+		c.set_meta("i", (l.find(id) if id != "" else -2))
+		c.selected = String(look.get("fard", "")) == id
+		c.pressed.connect(func() -> void:
+			look["fard"] = id
+			_mark(f, int(c.get_meta("i")))
+			look_edited.emit(look, "cheeks"))
+		f.add_child(c)
 
 
 func _head(t: String) -> void:

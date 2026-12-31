@@ -87,6 +87,8 @@ func play_loop(n: String, blend := 0.2, speed := 1.0) -> void:
 	base_loop = n
 	if n in Musicien.GESTES:
 		Musicien.teach(self)
+	elif n in Gestes.TOUS:
+		Gestes.teach(self)
 	if _action == "" and has_anim(n):
 		if anim.current_animation != n:
 			anim.play(n, blend)
@@ -95,6 +97,8 @@ func play_loop(n: String, blend := 0.2, speed := 1.0) -> void:
 
 func play_action(n: String, blend := 0.12) -> void:
 	## Joue une action unique puis revient à la boucle en cours.
+	if n in Gestes.TOUS:
+		Gestes.teach(self)
 	if not has_anim(n):
 		action_finished.emit(n)
 		return
@@ -106,6 +110,8 @@ func play_action(n: String, blend := 0.12) -> void:
 
 func hold_pose(n: String, at: float) -> void:
 	## Se fige au milieu d'un geste, pour une photo. « stop_action » rend la vie.
+	if n in Gestes.TOUS:
+		Gestes.teach(self)
 	if not has_anim(n):
 		return
 	_action = "pose"

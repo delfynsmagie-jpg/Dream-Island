@@ -54,7 +54,7 @@ func _won(r: Dictionary) -> void:
 	sel = r.papier.ou
 	card.queue_redraw()
 	refresh()
-	tel.main.goals.check()
+	tel.main.goals.check_all()
 	tel.main.nouvelles.refresh()
 	add_child(Question.new("Le code est bon !", "Tu reçois %s." % r.texte, "Merci !", ""))
 	tel.main.save()
