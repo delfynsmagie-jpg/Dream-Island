@@ -232,6 +232,7 @@ func modele(opt: Dictionary) -> void:
 	for m: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 		m.visible = names.is_empty() or String(m.name) in names
 		m.material_override = mat
+		m.position.y += float(opt.get("haut", 0.0))
 		if m.visible and opt.has("gap"):
 			m.position.x = x
 			x += opt.gap

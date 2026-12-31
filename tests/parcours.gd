@@ -29,6 +29,7 @@ const GROUPS := {
 	"maison2": ["direct", "cabane", "arcade", "boutons"],
 	"stade": ["direct", "stade", "colosse"],
 	"concours": ["direct", "concours"],
+	"fosse": ["direct", "fosse"],
 	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
 	"ciel": ["direct", "ciel", "vide", "soleils", "baleineau", "graine", "belle_nuit"],
@@ -10353,3 +10354,78 @@ func e_restaurant() -> void:
 	await check("la caisse se vide une fois", int(Jeu.state.songes) > had and Restaurant.takings() == 0)
 	await main._go_out("")
 	await check("on ressort devant", await wait(func(): return not main.inside and playing(), 12.0))
+
+
+func _dive_robot(g: SousMarin) -> Callable:
+	## Il va se placer à la hauteur de la prochaine bête, éteint le phare pour les timides, et déclenche quand la photo est belle.
+	return func() -> Vector2:
+		var next := ""
+		var gap := 1e9
+		for e: String in g.there:
+			var k: float = float(g.place_.beasts[e].d) - g.d
+			if k > -2.0 and k < gap and int(g.shots.get(e, 0)) < 3:
+				gap = k
+				next = e
+		if next == "":
+			return Vector2.ZERO
+		if LieuFosse.shy(next) == g.lamp and gap < 24.0:
+			g._hit("phare")
+		if g.target == next and g._wait <= 0.0 and (g.quality >= 0.6 or gap < 5.0):
+			g._hit("photo")
+		var p: Vector3 = g.place_.beasts[next].node.position
+		var m := g.place_.on_way(g.d)
+		var to := Vector2(p.x - m.x, p.y - m.y) - g.off
+		return Vector2(clampf(to.x, -1.0, 1.0), clampf(-to.y, -1.0, 1.0)) * (0.7 if gap < 40.0 else 0.0)
+
+
+func e_fosse() -> void:
+	## La visite en sous-marin : les trois fosses, quinze bêtes, le carnet, un souvenir par fosse.
+	await wait(playing, 8.0)
+	Jeu.state.eclats = Jeu.threshold(14)
+	Jeu.state.songes = 4000
+	Jeu.state["fosse"] = {"vus": {}, "n": 0, "sans": [2, 2, 2], "dons": []}
+	var g := main.dive
+	await check("Neree propose la visite", g.menu("neree").size() == 1)
+	var p := g._panel()
+	main._open_panel(p)
+	await pause(0.7)
+	await shot("fosse_choix")
+	await check("une seule fosse ouverte, le premier billet est offert", p.options[0][4] and not p.options[1][4] and not p.options[2][4])
+	p.close()
+	await wait(playing, 5.0)
+	var who := await _settle_one()
+	for r in 3:
+		await check("fosse %d ouverte" % (r + 1), SousMarin.unlocked(r))
+		Jeu.state.fosse.sans = [2, 2, 2]
+		var had := int(Jeu.state.songes)
+		g.start(r, who if r == 0 else "")
+		if not await check("on plonge dans la fosse %d" % (r + 1), await wait(func(): return g.playing == "fosse" and g.running, 24.0)):
+			return
+		await check("cinq betes de sortie", g.there.size() == 5)
+		g.robot = _dive_robot(g)
+		var taken := {}
+		var deep := 0
+		while g.playing == "fosse" and g.running and g.t < 200.0:
+			if g.target != "" and not taken.has(g.target) and g.quality > 0.45:
+				taken[g.target] = true
+				await shot("fosse_%s" % g.target)
+			elif int(g.d / 60.0) > deep:
+				deep += 1
+				await shot("fosse_%d_%d" % [r + 1, deep])
+			else:
+				await get_tree().process_frame
+		log_line("fosse %d : %s, %d s, billet et gains %d" % [r + 1, str(g.shots), roundi(g.t), int(Jeu.state.songes) - had])
+		await check("les cinq betes photographiees (%s)" % str(g.shots.keys()), g.shots.size() == 5)
+		await check("la page de fin", await wait(func(): return main.panel is ConcertPanel, 10.0))
+		await pause(1.1)
+		await shot("fosse_%d_fin" % (r + 1))
+		await press_text("Terminer")
+		await check("on remonte sur l'ile, visible, a sa place", await wait(func(): return not main.inside and playing() and main.player.visible, 14.0))
+		await check("le souvenir est range (%s)" % SousMarin.DONS[r], Jeu.in_stock(SousMarin.DONS[r]) == 1)
+		await wait(playing, 5.0)
+	await check("quinze betes au carnet", SousMarin.seen() == 15)
+	main._open_panel(CarnetFossePanel.new())
+	await pause(0.8)
+	await shot("fosse_carnet")
+	main.panel.close()
+	await wait(playing, 5.0)

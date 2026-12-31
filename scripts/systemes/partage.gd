@@ -617,6 +617,8 @@ func _word_for_me(from: int, d: Dictionary) -> void:
 			main.pair.hears(from, d)
 		"duo":
 			main.duos.hears(from, d)
+		"fosse":
+			main.dive.hears(from, d)
 
 
 func _recess_pass(id: int, d: Dictionary) -> void:

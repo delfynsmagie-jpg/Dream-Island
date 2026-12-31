@@ -70,6 +70,7 @@ var treehouse: Cabane                 ## la cabane, sa balançoire, et les borne
 var stable: Ecurie                   ## l'écurie, ses poneys et ses petits
 var wild: Reserve                    ## la réserve d'animaux sauvages
 var contest: Champions               ## le concours des compagnons
+var dive: SousMarin                  ## la visite des abysses en sous-marin
 var pool: Piscine                    ## la piscine et son toboggan
 var skate: Skatepark                 ## le skatepark à bâtir sur son île
 var duos: Duos                       ## les gestes à deux
@@ -344,6 +345,7 @@ func _build_systems() -> void:
 	eatery = Restaurant.new()
 	wild = Reserve.new()
 	contest = Champions.new()
+	dive = SousMarin.new()
 	balloon = Ballon.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
@@ -358,7 +360,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, treehouse, gears, eatery]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, treehouse, gears, eatery]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -1389,7 +1391,7 @@ func _music_for(h: float) -> String:
 		return "musique_fete"
 	if inside:
 		var there: String = {"boutique": "boutique", "jardinerie": "boutique", "couture": "boutique", "garage": "boutique", "remise": "boutique", "atelier": "boutique", "musee": "musee", "bibliotheque": "musee", "mairie": "musee", "cafe": "cafe", "salle_fetes": "fete", "loisirs": "fete",
-			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "circuit_auto": "fete", "circuit_moto": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee", "abysses": "abysses", "temple": "abysses"}.get(room.lieu, "")
+			"mille_tiroirs": "boutique", "paillette": "boutique", "coiffeur": "boutique", "verriere": "boutique", "casserole": "cafe", "octave": "musee", "voisins": "musee", "palais_jeux": "fete", "piste": "fete", "circuit_auto": "fete", "circuit_moto": "fete", "cage": "combat", "musee_mer": "musee", "musee_serre": "musee", "arene": "fete", "parcours": "fete", "manoir": "grotte", "galerie": "musee", "abysses": "abysses", "fosse": "abysses", "temple": "abysses"}.get(room.lieu, "")
 		if there != "":
 			return "musique_" + there
 		if room is Grotte:
@@ -2197,7 +2199,7 @@ func _go_in(lieu: String) -> void:
 	_busy = true
 	player.locked = true
 	hud.set_visible_hud(false)
-	Son.play("magie" if "quai_ciel" in [lieu, from] else ("bulle" if "abysses" in [lieu, from] else "porte"), -4.0, 0.7 if "abysses" in [lieu, from] else 1.0)
+	Son.play("magie" if "quai_ciel" in [lieu, from] else ("bulle" if "abysses" in [lieu, from] or lieu == "fosse" else "porte"), -4.0, 0.7 if "abysses" in [lieu, from] or lieu == "fosse" else 1.0)
 	_aim_voile()
 	await voile.close(0.45)
 	_enter_room_now(lieu, from)

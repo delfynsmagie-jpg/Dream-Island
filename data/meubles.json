@@ -22466,6 +22466,137 @@
    ],
    "exclu": true,
    "petit": true
+  },
+  "hublot_mural": {
+   "nom": "Hublot du grand fond",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "mur",
+   "style": "",
+   "glb": "fosse",
+   "taille": [
+    0.75,
+    0.24
+   ],
+   "h": 0.38,
+   "prix": 0,
+   "niv": 13,
+   "recette": {},
+   "desc": "La mer est derrière. Enfin, le mur est derrière. Mais on y croit très fort.",
+   "var": [
+    [
+     "#F2C14E",
+     "#D98B4A",
+     "#8E5527"
+    ],
+    [
+     "#C9D3E6",
+     "#8FA3C9",
+     "#5B6E97"
+    ],
+    [
+     "#E8876B",
+     "#C9553F",
+     "#7A2E2A"
+    ],
+    [
+     "#8FD0B8",
+     "#4FA39A",
+     "#2E6A66"
+    ]
+   ],
+   "exclu": true
+  },
+  "maquette_sousmarin": {
+   "nom": "Maquette du sous-marin",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "fosse",
+   "taille": [
+    0.87,
+    0.36
+   ],
+   "h": 0.62,
+   "prix": 0,
+   "niv": 13,
+   "recette": {},
+   "desc": "Elle fait « blop » quand personne ne regarde.",
+   "var": [
+    [
+     "#FFC83D",
+     "#FF8E4F",
+     "#3FBFB0"
+    ],
+    [
+     "#F0705E",
+     "#FFF1D6",
+     "#4F8FE0"
+    ],
+    [
+     "#4F8FE0",
+     "#FFD166",
+     "#F0705E"
+    ],
+    [
+     "#8F7EE6",
+     "#FFD9A0",
+     "#63B98D"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "lampe_calmar": {
+   "nom": "Lampe calmar",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "fosse",
+   "taille": [
+    0.57,
+    0.57
+   ],
+   "h": 0.92,
+   "prix": 0,
+   "niv": 13,
+   "recette": {},
+   "desc": "Huit bras, et pas un seul pour aller changer l'ampoule.",
+   "var": [
+    [
+     "#FF9A82",
+     "#E2553F",
+     "#FFF1D6"
+    ],
+    [
+     "#9AC4FF",
+     "#4F7FD0",
+     "#FFF1D6"
+    ],
+    [
+     "#E3B5FF",
+     "#9A6FD8",
+     "#FFF1D6"
+    ],
+    [
+     "#A9F0D0",
+     "#3FA98A",
+     "#FFF1D6"
+    ]
+   ],
+   "exclu": true,
+   "lum": [
+    0,
+    0.62,
+    0,
+    1.1,
+    4.2,
+    "#ffc9a8"
+   ],
+   "rond": true,
+   "rayon": 0.3
   }
  },
  "rythme": 2
