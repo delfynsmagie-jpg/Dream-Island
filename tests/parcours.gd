@@ -8067,7 +8067,10 @@ func e_mer() -> void:
 			side = d
 	await _float_at(bp + side * 6.0, -side)
 	await shot("mer_bouteille")
-	await sail_to(bp, 1.2, 10.0)
+	for turn in 3:                       # la houle la pousse : on y revient
+		if S._bottles.has(bk):
+			await sail_to(S._bottles[bk], 0.9, 12.0)
+			await wait(func(): return not S._bottles.has(bk), 2.0)
 	await check("repechee, et son message lu", int(Jeu.state.stats.get("bouteilles", 0)) == 1 and not S._bottles.has(bk))
 	main.sea.decor.dolphins(main.player.pos2(), main.player.dir)
 	await check("des dauphins", await wait(func(): return S.decor._dolphins.any(func(s: Dictionary) -> bool: return s.up), 6.0))
