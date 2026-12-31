@@ -3523,13 +3523,61 @@ func t_plaines_nord() -> void:
 		var now: Dictionary = Jeu.monde.batiments["essai"]
 		var south: bool = o[2] > 0.0
 		var far := Vector2(now.x, now.z).distance_to(Vector2(o[1], o[2]))
-		check("%s en %.0f,%.0f : %s (%.0f m plus loin)" % [o[0], o[1], o[2], "ne bouge pas" if south else "suit la cote", far], went.is_empty() and far < 0.01 if south else went == [o[0]] and far > 0.5 and far < 34.0)
+		check("%s en %.0f,%.0f : %s (%.0f m plus loin)" % [o[0], o[1], o[2], "ne bouge pas" if south else "suit la cote", far], went.all(func(m: Array) -> bool: return not m[2]) and far < 0.01 if south else went.size() == 1 and went[0][2] and far > 0.5 and far < 34.0)
 		check("%s en %.0f,%.0f : a sa place" % [o[0], now.x, now.z], bat.check(o[0], now.x, now.z, now.r, "essai") == "")
 		var door := bat.threshold(o[0])
 		check("%s en %.0f,%.0f : on y entre a pied" % [o[0], now.x, now.z], _reach(W.walk, bat.threshold("maison"), door, 0.4))
 		check("rien a refaire la fois d'apres", bat.refloat().is_empty())
 		W.root.queue_free()
 		await get_tree().process_frame
+
+
+func t_concours_des_iles() -> void:
+	## Une île part en quelques lettres et revient telle quelle ; ni dessin ni mot écrit ne voyage, et rien d'inconnu n'entre.
+	Vitrine.prepare()
+	var w: Dictionary = Jeu.state.world
+	var one: String = w.poses.keys()[0]
+	w.poses[one]["txt"] = "Mon numéro"
+	w.poses[one]["m"] = "dessin"
+	w["annexes"] = {"poney:0": {"c": 2, "n": "Zorro", "a": 30}}
+	var t := Expo.pack(w)
+	check("une ile tient dans l'enveloppe (%d lettres)" % t.length(), t.length() > 2000 and t.length() < 60000)
+	check("ce sont des lettres et des chiffres", RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$").search(t) != null)
+	var b := Expo.unpack(t)
+	check("elle revient", not b.is_empty())
+	var bad := []
+	for s: String in Expo.SECTIONS:
+		var had: Dictionary = w.get(s, {})
+		var got: Dictionary = b.get(s, {})
+		for k: String in had:
+			if not got.has(k):
+				bad.append("%s %s perdu" % [s, k])
+			elif had[k] is Dictionary and had[k].has("x") and Vector2(had[k].x, had[k].z).distance_to(Vector2(got[k].x, got[k].z)) > 0.02:
+				bad.append("%s %s ailleurs" % [s, k])
+			elif had[k] is int and int(got[k]) != int(had[k]):
+				bad.append("%s %s autre" % [s, k])
+	check("tout y est, a la meme place : %s" % str(bad.slice(0, 5)), bad.is_empty())
+	check("ni mot, ni dessin", not b.poses[one].has("txt") and not b.poses[one].has("m") and b.annexes["poney:0"].n == "Sans nom")
+	check("l'original, lui, n'a pas change", w.poses[one].txt == "Mon numéro" and w.annexes["poney:0"].n == "Zorro")
+	check("l'interieur reste chez soi", (b.maison.pieces.salon.poses as Dictionary).is_empty() and b.maison.pieces.size() == 1)
+	for odd: String in ["", "abcd", "x".repeat(300), Marshalls.raw_to_base64(PackedByteArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]))]:
+		check("une ile abimee n'entre pas (%s)" % odd.left(8), Expo.unpack(odd).is_empty())
+	var sent := func(d: Variant) -> Dictionary: return Expo.unpack(Marshalls.raw_to_base64(JSON.stringify(d).to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE)))
+	check("sans maison, ce n'est pas une ile", sent.call({"monde": {"poses": {"p1": {"i": "banc", "x": 1, "z": 1, "r": 0}}}, "remplissage": "x".repeat(80)}).is_empty())
+	var odd_one: Dictionary = sent.call({"graine": -5, "monde": {"batiments": {"maison": {"b": "maison", "x": -13.6, "z": -3.2, "r": 0}, "k": {"b": "chateau_fort", "x": 0, "z": 0, "r": 0}}, "arbres": {"a1": {"t": "baobab", "x": 1, "z": 1}, "a2": {"t": "sapin", "x": 9999, "z": "ici", "r": 0, "s": 50}},
+		"poses": {"p1": {"i": "bombe", "x": 1, "z": 1, "r": 0}, "p2": {"i": "banc", "x": 2, "z": 2, "r": 0, "txt": "salut"}}, "relief": {"5,5": 99999, "abc": 3, "900,2": 1}, "reserve": {"or": 99}, "piece:salon": {"q": {"i": "banc", "x": 0, "z": 0, "r": 0}}}})
+	check("ce qui n'existe pas dans le jeu n'entre pas", odd_one.batiments.keys() == ["maison"] and odd_one.arbres.keys() == ["a2"] and odd_one.poses.keys() == ["p2"] and not odd_one.has("reserve") and odd_one.maison.pieces.salon.poses.is_empty())
+	check("et rien ne sort de la carte", absf(odd_one.arbres.a2.x) <= 80.0 and odd_one.arbres.a2.s <= 1.6 and int(odd_one.relief["5,5"]) <= 1500 and odd_one.relief.size() == 1 and not odd_one.poses.p2.has("txt"))
+	# ce que répond le serveur
+	var c := Expo.clean({"semaine": 2900, "fin": 1.0e12, "inscrits": -4, "moi": ["Léa", "va sur site.com", 3, 9.5, 0], "podium": [["abc", 1, "Tom", "La Cabane", 4.5, 12, 1], ["x", 2], "bonjour", [1, 2, 3, 4, 5, 6, 7]], "dernier": [2, 9, 4.1, 6]})
+	check("ce que dit le serveur est verifie", c.fin <= 700000 and c.inscrits == 0 and c.moi[0] == "Léa" and c.moi[1] == "Son île" and c.moi[3] == 5.0 and c.podium.size() == 1 and c.dernier[0] == 2)
+	check("meme une reponse vide", Expo.clean({}).podium.is_empty() and Expo.clean({"podium": 3, "moi": "a", "dernier": {}}).moi.is_empty())
+	# les prix, une seule fois
+	Jeu.state = Jeu.new_state()
+	Jeu.state.started = true
+	var e := Expo.new()
+	check("numero : jamais la cle", Expo.number().length() == 24 and not Expo.key().contains(Expo.number()))
+	e.free()
 
 
 # --- village, quêtes, chantiers -------------------------------------------------------------------

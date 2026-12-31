@@ -121,6 +121,28 @@ func _look(old: Dictionary) -> void:
 		for k: String in ow.batiments:
 			if w.batiments.has(k) and Vector2(w.batiments[k].x, w.batiments[k].z).distance_to(Vector2(ow.batiments[k].x, ow.batiments[k].z)) > 0.1 and k != "port":
 				print("  deplace : %s, de %s a %s" % [k, Vector2(ow.batiments[k].x, ow.batiments[k].z), Vector2(w.batiments[k].x, w.batiments[k].z)])
+	# --- 0.25 : deux plaines de plus au nord, et rien n'a glissé
+	if int(old.version) >= 4:
+		var slid := []
+		for l: String in ["arbres", "buissons", "rochers", "fleurs", "ponts"]:
+			if ow.get(l) is Dictionary:
+				for id: String in ow[l]:
+					if w[l].has(id) and Vector2(w[l][id].x, w[l][id].z).distance_to(Vector2(ow[l][id].x, ow[l][id].z)) > 0.02:
+						slid.append("%s %s" % [l, id])
+		note("rien n'a glisse %s" % str(slid.slice(0, 5)), slid.is_empty())
+	var green := 0
+	for l: String in ["arbres", "buissons", "rochers"]:
+		for id: String in w[l]:
+			if absf(w[l][id].x) > 30.0 and w[l][id].z < -17.0:
+				green += 1
+	note("les plaines du nord sont garnies (%d)" % green, int(w.nord) == 1 and (green >= 12 or Jeu.creative()))
+	for k: String in w.batiments:
+		if Batiments.on_water(w.batiments[k].b):
+			note("%s flotte" % k, main.batiments._floats(w.batiments[k].b, Vector2(w.batiments[k].x, w.batiments[k].z), deg_to_rad(w.batiments[k].r)))
+	if Voirie.wanted():
+		note("chaque batiment a son allee : %s" % str(Voirie.lonely(main.world.data, w)), Voirie.lonely(main.world.data, w).is_empty() or int(ow.get("plan", 0)) < Village.PLAN)
+	var said: Array = Jeu.state.courrier.filter(func(x: Dictionary) -> bool: return x.titre == "Deux plaines de plus")
+	note("une lettre annonce les plaines (%d)" % said.size(), said.size() == (1 if old.get("flags", {}).get("rencontre_aubin", false) and not ow.has("nord") else 0))
 	# --- on peut aller partout
 	if not main.inside:
 		var me := main.player.pos2()

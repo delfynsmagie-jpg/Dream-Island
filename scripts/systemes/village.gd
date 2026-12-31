@@ -272,6 +272,23 @@ static func lodge(main: Main) -> Array:
 	return out
 
 
+static func follow_coast(main: Main) -> Array:
+	## 0.25 : l'île a grandi au nord. L'aéroport ou le quai qui se retrouverait au sec suit la côte, et son allée va jusqu'à lui.
+	## Rend ceux qui ont bougé.
+	var w: Dictionary = Jeu.state.world
+	var all := main.batiments.refloat()
+	if all.is_empty():
+		return []
+	main.walk.build_grid()
+	if Voirie.wanted():
+		for m: Array in all:
+			Voirie.erase(main.terrain, w, m[1])
+		main.terrain.repaint_all()
+		Voirie.refresh(main, w)
+		_clear(main, w)
+	return all.filter(func(m: Array) -> bool: return m[2]).map(func(m: Array) -> String: return m[0])
+
+
 static func harbours(main: Main) -> int:
 	## 0.10 : le grand quai et son paquebot arrivent sur la plage, et la maison du port vient se coller à l'eau. Une partie déjà
 	## commencée garde tout : ce qui se trouvait juste là rejoint la réserve. Rend le nombre d'objets rangés.

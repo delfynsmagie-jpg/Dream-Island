@@ -9,14 +9,16 @@
 			{ "name": "VILLE", "class_name": "Ville" },
 			{ "name": "ILE", "class_name": "Ile" },
 			{ "name": "CAISSE", "class_name": "Caisse" },
-			{ "name": "CLASSEMENT", "class_name": "Classement" }
+			{ "name": "CLASSEMENT", "class_name": "Classement" },
+			{ "name": "EXPO", "class_name": "Expo" }
 		]
 	},
 	"exports": {
 		"Ville": { "type": "durable-object", "storage": "sqlite" },
 		"Ile": { "type": "durable-object", "storage": "sqlite" },
 		"Caisse": { "type": "durable-object", "storage": "sqlite" },
-		"Classement": { "type": "durable-object", "storage": "sqlite" }
+		"Classement": { "type": "durable-object", "storage": "sqlite" },
+		"Expo": { "type": "durable-object", "storage": "sqlite" }
 	},
 	// combien de fois par minute une même maison peut frapper à la porte d'une île : assez pour jouer, trop peu pour deviner un code
 	"ratelimits": [{ "name": "PORTE", "namespace_id": "4711", "simple": { "limit": 60, "period": 60 } }],

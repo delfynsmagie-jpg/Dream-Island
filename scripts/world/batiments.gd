@@ -630,25 +630,30 @@ func _sea(q: Vector2) -> bool:
 
 func refloat() -> Array:
 	## L'île a grandi : un ouvrage en mer qui se retrouverait au sec suit la côte, à la place libre la plus proche. Le pied des
-	## passerelles est remis à jour pour tous. Rend ceux qui ont bougé.
-	var moved := []
+	## passerelles est remis à jour pour tous. Rend [ouvrage, ancien pied de sa passerelle, a-t-il bougé ?] pour chaque changement.
+	var out := []
 	for id: String in Jeu.monde.batiments.keys():
 		var o: Dictionary = Jeu.monde.batiments[id]
 		if not on_water(o.b):
 			continue
+		var was := Voirie.door_of(o)
+		var moved := false
 		if not _floats(o.b, Vector2(o.x, o.z), deg_to_rad(o.r)):
 			take_away(id)
 			walk.build_grid()
 			var to := suggest_sea(o.b, Vector2(o.x, o.z))
 			if not to.is_empty():
 				o.merge(to, true)
-				moved.append(o.b)
+				moved = true
 			put(id)
 			walk.build_grid()
 		var way := gangway(o.b, Vector2(o.x, o.z), deg_to_rad(o.r))
 		if not way.is_empty() and (not o.has("g") or way.bout.distance_to(Vector2(o.g[0], o.g[1])) > 0.3):
 			o["g"] = [snappedf(way.bout.x, 0.1), snappedf(way.bout.y, 0.1)]
-	return moved
+			out.append([o.b, was, moved])
+		elif moved:
+			out.append([o.b, was, true])
+	return out
 
 
 func _floats(b: String, c: Vector2, yaw: float) -> bool:

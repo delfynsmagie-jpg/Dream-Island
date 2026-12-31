@@ -83,7 +83,9 @@ func dialogue(n: String) -> bool:
 func act(i: Interactable) -> bool:
 	match i.kind:
 		"barque":
-			if Jeu.guest() and not Jeu.partner():
+			if Expo.here():
+				main.expo.ask_leave()
+			elif Jeu.guest() and not Jeu.partner():
 				main.share.ask_leave()
 			elif main.share.company() and not Salon.on():
 				main._narrate(["Tes amis sont encore sur l'île. On ne largue pas les amarres sans eux."])

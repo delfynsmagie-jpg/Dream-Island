@@ -415,6 +415,8 @@ func go_to(page: String) -> void:
 		"amis":
 			main._open_friends()
 			return
+		"concours":
+			p = ExpoPanel.new(main.expo)
 		_:
 			p = TelephonePanel.new(self)
 	main._open_panel(p)

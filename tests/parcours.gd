@@ -23,7 +23,7 @@ const GROUPS := {
 	"mer": ["direct", "mer", "sifflet"],
 	"abysses": ["direct", "abysses", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
-	"plaines": ["direct", "plaines"],
+	"plaines": ["direct", "plaines", "expo"],
 	"volcan": ["direct", "volcan", "forge"],
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
@@ -44,6 +44,7 @@ const LUNDIS := {"printemps": AVRIL, "ete": 21004, "automne": 21095, "hiver": 21
 var main: Main
 var out := "user://captures"
 var ranking := ""                    ## « http://… » : le serveur d'essai du classement (serveur/essai/classement.mjs --garder)
+var fair := ""                       ## « http://… » : celui du Concours des Îles (serveur/essai/expo.mjs --garder)
 var steps: Array = ALL
 var quality := 1
 var ok := 0
@@ -66,6 +67,8 @@ func _ready() -> void:
 			quality = int(a.trim_prefix("qualite="))
 		elif a.begins_with("classement="):
 			ranking = a.trim_prefix("classement=")
+		elif a.begins_with("expo="):
+			fair = a.trim_prefix("expo=")
 		elif a.begins_with("etapes="):
 			steps = Array(a.trim_prefix("etapes=").split(","))
 		elif a.begins_with("langue="):
@@ -6455,11 +6458,16 @@ func e_ventre() -> void:
 	await press_node(main.hud.gauges)
 	await check("toucher les barres montre ce que l'on peut manger", await wait(func(): return main.panel is RepasPanel, 4.0))
 	await pause(0.6)
+	var bars := (main.panel as RepasPanel).bars
+	await check("la page montre la barre de faim et la barre de soif, vides", bars.is_visible_in_tree() and bars.size.x > 300.0 and float(bars.shown[0]) < 3.0 and float(bars.shown[1]) < 3.0)
 	(main.panel as RepasPanel).choose("pomme")
 	await pause(0.4)
+	await check("elles annoncent ce que la pomme apporte", bars.gain == Ventre.gives("pomme"))
 	await shot("a_table")
 	await press_text("Manger")
 	await pause(1.2)
+	await check("elles montent quand on mange (%.0f, %.0f)" % [bars.shown[0], bars.shown[1]], absf(float(bars.shown[0]) - Ventre.faim()) < 2.0 and float(bars.shown[0]) > 8.0 and float(bars.shown[1]) > 4.0)
+	await shot("a_table_mange")
 	await check("la pomme nourrit (%.0f, %.0f)" % [Ventre.faim(), Ventre.soif()], Ventre.faim() > 8.0 and Ventre.soif() > 4.0 and Jeu.total("pomme") == 2)
 	if main.panel:
 		await shut()
@@ -8350,6 +8358,134 @@ func _beside_spot(x: Interactable) -> Vector2:
 			if not main.room.walk.blocked(q, 0.2) and not way.is_empty() and way[-1].distance_to(q) < 0.4:
 				return q
 	return Vector2.INF
+
+
+func _expo_says(q: Array, ok_: Callable) -> bool:
+	main.expo.ask(q)
+	return await wait(func(): return not main.expo.busy and main.expo._queue.is_empty() and ok_.call(), 20.0)
+
+
+func e_expo() -> void:
+	## Le Concours des Îles. Sans internet, on dit pourquoi ; avec le serveur d'essai, Léa inscrit son île, Mika la visite, donne quatre
+	## cœurs et rentre ; le lundi, Léa gagne sa coupe, et son île se visite encore.
+	await wait(playing, 8.0)
+	on_day(AVRIL + 1, 11.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(12))
+	Porte.web_off = fair == ""
+	Settings.set_v("salon_internet", true)
+	Settings.set_v("cle_expo", "")
+	Caisse.server = fair
+	var X := main.expo
+	if fair == "":
+		main.phone.go_to("concours")
+		await check("la page du concours s'ouvre", await wait(func(): return main.panel is ExpoPanel, 6.0))
+		await pause(0.6)
+		await check("sans internet, on dit pourquoi", "internet" in X.why_not() and main.panel.find_child("Visiter", true, false) == null)
+		await shot("expo_sans_internet")
+		await shut()
+		return
+	# --- Léa inscrit la sienne : un banc rose au milieu de la plaine, et un mot écrit qui ne doit pas partir
+	var me: Dictionary = Jeu.state.world.duplicate(true)
+	var bench := _place_out("banc", Vector2(-4.0, 8.0))
+	await check("un banc de plus", bench != "")
+	Jeu.monde.poses[bench]["txt"] = "secret"
+	var there := Vector2(Jeu.monde.poses[bench].x, Jeu.monde.poses[bench].z)
+	Jeu.state.name = "Léa"
+	Jeu.state.world.nom = "Île Mimosa"
+	await check("Lea inscrit son ile (%s)" % X.trouble, await _expo_says(["inscrire"], func(): return not X.info.is_empty() and X.info.moi.size() == 5 and X.info.moi[1] == "Île Mimosa"))
+	var lea: String = Settings.get_v("cle_expo")
+	# --- Mika
+	Settings.set_v("cle_expo", "")
+	Jeu.state.world = me
+	Jeu.state.name = "Mika"
+	Jeu.state.world.nom = "Île aux Moules"
+	X.info = {}
+	await _start_state()
+	var mine: String = JSON.stringify(Jeu.state.world.poses)
+	main.phone.go_to("concours")
+	await check("la page du concours s'ouvre", await wait(func(): return main.panel is ExpoPanel and not X.busy and not X.info.is_empty(), 15.0))
+	await pause(0.6)
+	await shot("expo_page")
+	await check("une ile inscrite, et la mienne n'y est pas", int(X.info.inscrits) == 1 and X.info.moi.is_empty())
+	await press_node(main.panel.find_child("Inscrire", true, false))
+	await pause(0.5)
+	await shot("expo_question")
+	await press_text("Inscrire mon île")
+	await check("mon ile est inscrite (%s)" % X.trouble, await wait(func(): return X.info.get("moi", []).size() == 5 and not X.busy, 15.0) and X.info.moi[0] == "Mika")
+	await pause(0.5)
+	await shot("expo_inscrite")
+	await press_node(main.panel.find_child("Visiter", true, false))
+	if not await check("on arrive chez Lea (%s)" % X.trouble, await wait(func(): return Expo.here() and playing(), 60.0)):
+		return
+	await pause(1.2)
+	await shot("expo_arrivee")
+	await check("c'est bien son ile, avec son banc", X.guest_of.nom == "Léa" and X.guest_of.ile == "Île Mimosa" and main.outside.store.values().any(func(o: Dictionary) -> bool: return o.i == "banc" and Vector2(o.x, o.z).distance_to(there) < 0.05 and not o.has("txt")))
+	await check("on y va a pied", await go_near(main.walk.nearest_free(there + Vector2(0, 1.4)), 1.0, 40.0))
+	await shot("expo_banc")
+	await check("ni construction, ni telephone, ni cueillette", not main.hud._build.visible and Jeu.right() == 1 and not Jeu.own())
+	var bag := JSON.stringify([Jeu.state.bag, Jeu.state.reserve])
+	for i: Interactable in main.inter.all().filter(func(q: Interactable) -> bool: return q.enabled and q.kind in ["arbre", "fleur", "rocher", "buisson"]).slice(0, 3):
+		main._act(i)
+		await pause(0.3)
+	await wait(playing, 4.0)
+	await check("on ne prend rien chez elle", JSON.stringify([Jeu.state.bag, Jeu.state.reserve]) == bag and not main._busy)
+	main._knock("boutique")
+	await pause(0.4)
+	await check("les portes restent fermees", not main.inside)
+	await talk_through([], 4)
+	await wait(playing, 6.0)
+	await wait(func(): return main.expo._bar.ready_, 30.0)
+	await press_node(main.expo._bar._hearts)
+	if not await check("on donne ses coeurs", await wait(func(): return main.panel is CoeursPanel, 5.0)):
+		return
+	await press_node(main.panel.find_child("Coeur4", true, false))
+	await pause(0.4)
+	await shot("expo_coeurs")
+	var gold := int(Jeu.state.songes)
+	await press_node(main.panel.find_child("Donner", true, false))
+	await check("ils sont partis (%s)" % X.trouble, await wait(func(): return int(X.guest_of.get("vote", 0)) == 4, 15.0))
+	await wait(func(): return main.box.is_open() or main.mode == Main.Mode.DIALOGUE, 5.0)
+	await pause(0.6)
+	await shot("expo_merci")
+	await talk_through(["Rentrer chez moi"], 4)
+	await check("de retour chez moi", await wait(func(): return not Jeu.away() and playing(), 60.0))
+	await check("ma propre ile n'a pas bouge", JSON.stringify(Jeu.state.world.poses) == mine and not Expo.here() and main.expo._bar == null)
+	await check("quarante piecettes pour la visite", int(Jeu.state.songes) == gold + Expo.PAR_VISITE)
+	await check("le concours le sait", await _expo_says(["voir"], func(): return int(X.info.faites) == 1 and int(X.info.a_voir) == 0))
+	X.trouble = ""
+	X.visit()
+	await check("plus rien a voir : on le dit", await wait(func(): return X.trouble != "" and not X.busy, 15.0) and not Expo.here())
+	# --- lundi, chez Léa
+	var r := HTTPRequest.new()
+	add_child(r)
+	r.request(fair + "/expo/avance?jours=7")      # serveur tout neuf à chaque essai : son horloge ne recule pas
+	await r.request_completed
+	r.queue_free()
+	var mika: String = Settings.get_v("cle_expo")
+	Settings.set_v("cle_expo", lea)
+	Jeu.state.expo["prix"] = 0
+	gold = int(Jeu.state.songes)
+	await check("lundi : Lea est premiere (%s)" % str(X.info.get("dernier")), await _expo_says(["voir"], func(): return X.info.dernier.size() == 4 and int(X.info.dernier[0]) == 1))
+	await check("sa coupe d'or est dans la reserve, avec 3000 piecettes", Jeu.stored("coupe_ile_or") == 1 and int(Jeu.state.songes) == gold + 3000)
+	await _expo_says(["voir"], func(): return true)
+	await check("une seule fois (%d coupe, %d piecettes de plus)" % [Jeu.stored("coupe_ile_or"), int(Jeu.state.songes) - gold], Jeu.stored("coupe_ile_or") == 1 and int(Jeu.state.songes) < gold + 6000)
+	await pause(1.0)
+	await shot("expo_prix")
+	Settings.set_v("cle_expo", mika)
+	main.phone.go_to("concours")
+	await wait(func(): return main.panel is ExpoPanel and not X.busy and X.info.podium.size() >= 1, 15.0)
+	await pause(0.6)
+	await shot("expo_podium")
+	await press_node(main.panel.find_child("Rang1", true, false))
+	await check("l'ile gagnante se visite", await wait(func(): return Expo.here() and playing(), 60.0) and X.guest_of.podium)
+	await pause(1.0)
+	await shot("expo_gagnante")
+	await press_node(main.expo._bar._door)
+	await wait(func(): return main.mode == Main.Mode.DIALOGUE, 5.0)
+	await talk_through(["Oui, larguez les amarres"], 3)
+	await check("et l'on rentre par le bouton", await wait(func(): return not Jeu.away() and playing(), 60.0))
+	Caisse.server = ""
+	Porte.web_off = true
 
 
 func e_palmares() -> void:

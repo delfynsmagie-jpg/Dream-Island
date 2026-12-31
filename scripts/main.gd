@@ -72,6 +72,7 @@ var wild: Reserve                    ## la réserve d'animaux sauvages
 var contest: Champions               ## le concours des compagnons
 var dive: SousMarin                  ## la visite des abysses en sous-marin
 var rally: Rallye                    ## les courses du circuit contre ses amis
+var expo: Expo                       ## le concours de la plus belle île, chaque semaine
 var pool: Piscine                    ## la piscine et son toboggan
 var skate: Skatepark                 ## le skatepark à bâtir sur son île
 var duos: Duos                       ## les gestes à deux
@@ -348,6 +349,7 @@ func _build_systems() -> void:
 	contest = Champions.new()
 	dive = SousMarin.new()
 	rally = Rallye.new()
+	expo = Expo.new()
 	balloon = Ballon.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
@@ -362,7 +364,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, treehouse, gears, eatery]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, expo, treehouse, gears, eatery]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -429,7 +431,7 @@ func load_island() -> void:
 	step.call(0.6)
 	outside.reserved = batiments.reserved()
 	if not Jeu.away() and Jeu.own():
-		for b: String in batiments.refloat():
+		for b: String in Village.follow_coast(self):
 			outside.reserved = batiments.reserved()
 			news.push("L'île a grandi !", Style.icon(FOLLOWS[b][0]), [[null, FOLLOWS[b][1]]])
 	if not Jeu.away() and not Jeu.monde.has("ports"):
@@ -2172,6 +2174,10 @@ func _on_emote(n: String) -> void:
 func _knock(lieu: String) -> void:
 	## Porte d'un bâtiment : chaque lieu a ses horaires et son habitant.
 	var b := lieu.get_slice(":", 0)
+	if Expo.here():
+		Son.play("refus", -8.0)
+		_narrate(["Pendant le concours, on visite dehors. À travers la vitre, ça a l'air très bien rangé. Ou très bien caché."])
+		return
 	if b == "grotte" and not Cavernes.reached():
 		Son.play("refus", -8.0)
 		_narrate(["De grosses pierres bouchent encore le fond. Derrière, ça goutte, ça brille, et ça répète tout ce que tu dis.", "Les pierres bougeront au niveau %d." % int(Db.cles.grotte)])

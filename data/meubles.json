@@ -22786,6 +22786,114 @@
      "#FFFFFF"
     ]
    ]
+  },
+  "coupe_ile_or": {
+   "nom": "Coupe d'or des îles",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "expo",
+   "taille": [
+    0.69,
+    0.47
+   ],
+   "h": 0.67,
+   "prix": 0,
+   "niv": 8,
+   "recette": {},
+   "desc": "La plus belle île de la semaine. Il y en a une toute petite dedans, au cas où.",
+   "var": [
+    [
+     "#7A4E3A",
+     "#F0705E",
+     "#FFFFFF"
+    ],
+    [
+     "#4F6FB8",
+     "#FFD166",
+     "#FFFFFF"
+    ],
+    [
+     "#3F7F68",
+     "#F0955A",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "coupe_ile_argent": {
+   "nom": "Coupe d'argent des îles",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "expo",
+   "taille": [
+    0.69,
+    0.47
+   ],
+   "h": 0.67,
+   "prix": 0,
+   "niv": 8,
+   "recette": {},
+   "desc": "Deuxième du concours. L'île dedans a demandé un recomptage.",
+   "var": [
+    [
+     "#7A4E3A",
+     "#F0705E",
+     "#FFFFFF"
+    ],
+    [
+     "#4F6FB8",
+     "#FFD166",
+     "#FFFFFF"
+    ],
+    [
+     "#3F7F68",
+     "#F0955A",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "coupe_ile_bronze": {
+   "nom": "Coupe de bronze des îles",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "expo",
+   "taille": [
+    0.69,
+    0.47
+   ],
+   "h": 0.67,
+   "prix": 0,
+   "niv": 8,
+   "recette": {},
+   "desc": "Troisième du concours, et première du troisième rang.",
+   "var": [
+    [
+     "#7A4E3A",
+     "#F0705E",
+     "#FFFFFF"
+    ],
+    [
+     "#4F6FB8",
+     "#FFD166",
+     "#FFFFFF"
+    ],
+    [
+     "#3F7F68",
+     "#F0955A",
+     "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
   }
  },
  "rythme": 2
