@@ -154,6 +154,10 @@ func _show_me(s: String) -> void:
 	## « Me guider » : l'endroit montré existe et l'on y va à pied, ou bien un bouton s'allume.
 	if main.inside:
 		await _outside()
+	if main.data.id() == "" and not main.sea.aboard() and not main.walk.connected(main.player.pos2(), main.walk.nearest_free(main.batiments.threshold("maison"))):
+		main.player.teleport(main.batiments.threshold("maison"), Vector2(0, 1))      # resté sur un îlot : il rentre avant de lire la suite
+		main.cam.snap()
+		await pause(0.3)
 	main.trail._t = 0.0
 	await pause(0.3)
 	main.trail.look()
