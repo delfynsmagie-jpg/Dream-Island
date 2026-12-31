@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.24 (les demandes du 30 décembre au soir : Circuit Étincelle et ses trois courses, monter à deux, garage, rejoindre l'île d'un ami, classement mondial, tenues de légende refaites, lunettes et boucles d'oreilles, homme et femme séparés). Avant elle, la 0.23 (toutes les demandes du 30 décembre : abysses et temple englouti, homme ou femme, caméra des grands bâtiments, parcours dégagés et croix partout, boutiques fermées, Maison des marchands, Île terminée contrôlée à chaque version). Depuis la 0.21 : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.25 (les demandes du 31 décembre : vingt-six idées choisies par le propriétaire, deux îles à donjon, île agrandie, rangement de l'île, aquarium, tout à deux et en direct, quêtes qui guident, histoires entre habitants, joueur automatique ; détail plus bas). Avant elle, la 0.24 (les demandes du 30 décembre au soir : Circuit Étincelle et ses trois courses, monter à deux, garage, rejoindre l'île d'un ami, classement mondial, tenues de légende refaites, lunettes et boucles d'oreilles, homme et femme séparés). Avant elle, la 0.23 (toutes les demandes du 30 décembre : abysses et temple englouti, homme ou femme, caméra des grands bâtiments, parcours dégagés et croix partout, boutiques fermées, Maison des marchands, Île terminée contrôlée à chaque version). Depuis la 0.21 : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -301,6 +301,39 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Douze paires de lunettes, dix-huit choses pour les oreilles, dix tenues de course dans les boutiques du circuit, six habits d'homme de plus : chez Boréal, autant de choix pour chacun. La couronne offerte par Aubin a sa version en laurier (`jumelle`, `Jeu.twin`).
 - Les trois tenues à 5 € ont deux dessins, donnés ensemble ; parure Comète (lunettes, boucles, coiffure, sac), en fille et en garçon.
 - Un homme ne voit que les vêtements d'homme et ceux des deux, une femme les siens (`Jeu.suits`). L'Île terminée montre tout. On change au dressing ou dans Réglages, Partie ; chacun garde sa tenue (`Main.switch_body`).
+
+**La 0.25 (31 décembre)**
+
+*Se repérer*
+- `scripts/systemes/guide.gd` : 60 chapitres, 205 étapes, rangés par niveau. `quetes.gd` sait dire où se fait chaque étape et chaque quête de niveau (`PRES`, `OU`), et laquelle se joue là où l'on est (`in_town_one`, `Cimes.quest_here`, `away_goal`).
+- `sentier.gd` : « Me guider », des lumières au sol jusqu'à l'endroit, ou `ui/doigt.gd` qui montre le bouton à toucher.
+- `telephone.gd`, `nouvelles.gd` : le téléphone (messages, appels, photo, météo, événements, nouveautés, codes). Dix papiers cachés.
+- `affiche.gd` : le panneau des événements annonce aussi le Colosse, les deux concours et l'histoire du moment.
+
+*L'île*
+- Deux plaines de plus au nord (`tools/dev/terrains.gd`), contrôlées sur 44 anciennes parties.
+- Huit ouvrages (`data/domaines.json`, `tools/art/domaines.py`) : `cabane.gd`, `skatepark.gd`, `piscine.gd`, `ballon.gd`, `ecurie.gd`, `restaurant.gd`, `reserve.gd`, et la salle de jeux avec ses bornes (`scripts/bornes`). `mecanismes.gd` : boutons, portes, lampes.
+- `rangement.gd` : « Ranger mon île », et retour en arrière. `chantier.gd` : ce qui gêne revient dans la réserve ; une bonne place est toujours proposée.
+- `salle_musee.gd`, `shaders/aquarium*.gdshader` : l'aquarium.
+
+*Les îles*
+- `cimes.gd`, `ermites.gd`, `defis/donjon_cime.gd`, `defis/betes_cimes.gd` : l'île du Volcan (niveau 16) et l'île du Grand Froid (niveau 19), leur donjon, leur familier et leur habitant à convaincre par trois séries de cinq questions.
+- `sous_marin.gd` : la visite des abysses, trois fosses, quinze bêtes.
+
+*Belle-Étoile*
+- `defis/foot.gd`, `defis/colosse.gd`, `world/lieu_stade.gd` : le Stade, et le boss du dimanche.
+
+*Compagnons et habitants*
+- `atifer.gd` (chapeaux et capes), `champions.gd` (concours), le dragonnet qui grandit (`compagnons.gd`, `characters/monture`).
+- `feuilleton.gd`, `data/feuilletons.json` : quatre histoires et six petites brouilles, avec leurs scènes.
+- `fards.gd` (peintures de visage), `duos.gd` (gestes à deux), `avent.gd`, trois vraies fêtes de plus.
+
+*À plusieurs*
+- `ensemble.gd` : partir en voyage ensemble ; `Jeu.PERSO` dit ce qui reste à chacun (piécettes, sac, habits, compagnons, téléphone, records…). `ronde.gd` et `Clock.live()` : poissons, insectes et animaux au même endroit pour tous. `duel.gd` : tous les petits jeux se jouent à deux.
+- `expo.gd`, `serveur/src/expo.js` : le concours de la plus belle île. Une île envoyée ne contient ni dessin, ni panneau, ni intérieur de maison.
+- Protocole 17 : une 0.24 et une 0.25 ne jouent pas ensemble.
+
+*Le joueur automatique* : `tests/joueur.gd` joue l'aventure du premier matin à la dernière nuit, en suivant seulement ce que l'écran lui dit. Il lit la quête, touche « Me guider », suit le chemin, fait l'étape, et regarde si elle se coche. Toutes les quatorze étapes, il quitte la partie et revient. Ce qu'il a trouvé et qui est réparé : une cuisine sans fourneaux, « Me guider » absent en ville et sur les deux nouvelles îles, une place refusée d'emblée pour les grands ouvrages, une annonce posée sur le bouton « Me guider », un passage trop étroit autour de la piscine, une icône manquante au concours des compagnons.
 
 **La nuit du 31 décembre (0.24)** : `scripts/systemes/nouvel_an.gd`, `scripts/ui/compte_rebours.gd`
 
