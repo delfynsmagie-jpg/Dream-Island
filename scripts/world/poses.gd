@@ -286,7 +286,9 @@ func _actions(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> voi
 	for s in it.get("assise", []):
 		var at := local2(c, yaw, s[0], s[1])
 		var face := yaw + deg_to_rad(s[2])
-		out.append(Interactable.make("assise", Vector3(at.x, g.y, at.y), 1.05, "S'asseoir", "assis", {"face": Vector2(sin(face), cos(face)), "y": g.y + float(s[3]), "at": at, "sol": false, "pose": id}, 0))
+		# un canapé profond : la place du milieu se prend encore depuis le bord
+		var reach := maxf(1.05, half_of(it).y - float(s[1]) + 0.36)
+		out.append(Interactable.make("assise", Vector3(at.x, g.y, at.y), reach, "S'asseoir", "assis", {"face": Vector2(sin(face), cos(face)), "y": g.y + float(s[3]), "at": at, "sol": false, "pose": id}, 0))
 	var a: String = it.get("action", "")
 	if p.i in Plans.FOURNEAUX:
 		a = "cuisine"

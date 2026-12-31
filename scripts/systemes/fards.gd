@@ -55,7 +55,7 @@ static func offered(id: String) -> bool:
 	if need == "":
 		return true
 	if need.begins_with("ile:"):
-		return Jeu.flag("vu_" + need.trim_prefix("ile:")) or Jeu.creative()
+		return Jeu.state.calendrier.get("iles", {}).has(need.trim_prefix("ile:")) or Jeu.creative()
 	return Themes.really() == need.trim_prefix("fete:")
 
 

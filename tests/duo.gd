@@ -6667,6 +6667,14 @@ func ami_partir() -> void:
 const PETITS := [["arcade", "casse"], ["skate", ""], ["saut", ""], ["vol", "ballons:0"], ["minuit", ""], ["regate", ""]]
 
 
+func _asked_for(g: String) -> bool:
+	## « jeux=vol,minuit » : seulement ceux-là, pour rejouer un morceau.
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("jeux="):
+			return g in a.trim_prefix("jeux=").split(",")
+	return true
+
+
 func _game_on(g: String) -> bool:
 	match g:
 		"arcade":
@@ -6758,7 +6766,7 @@ func _little_game(g: String, plus: String, chef: bool, mine_: int) -> void:
 		await check("%s : la page de fin" % g, await real_wait(func(): return main.panel is ConcertPanel, 90.0))
 		await pause(0.6)
 		await shot("jeu_%s_fin" % g)
-		await press_text("Terminer")
+		await press_text("Atterrir" if g == "vol" else "Terminer")
 	await check("%s : de retour sur l'ile" % g, await real_wait(func(): return playing() and not main.inside and d.step == "" and main.world.visible, 60.0))
 
 
@@ -6774,6 +6782,8 @@ func hote_petits() -> void:
 	await must("je la vois", await real_wait(func(): return friend() != null and friend().visible, 60.0))
 	await until("b_prete", 120.0)
 	for k in PETITS.size():
+		if not _asked_for(PETITS[k][0]):
+			continue
 		if PETITS[k][0] == "minuit":
 			Clock.hour = 22.5
 		await _little_game(PETITS[k][0], PETITS[k][1], k % 2 == 0, 300)
@@ -6789,6 +6799,8 @@ func ami_petits() -> void:
 	await must("je vois Mika", await real_wait(func(): return friend(1) != null and friend(1).visible, 60.0))
 	flag("b_prete")
 	for k in PETITS.size():
+		if not _asked_for(PETITS[k][0]):
+			continue
 		await _little_game(PETITS[k][0], PETITS[k][1], k % 2 == 1, 120)
 		flag("b_%d" % k)
 		await until("a_%d" % k, 120.0)

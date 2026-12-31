@@ -437,7 +437,7 @@ func tidy(everywhere: bool) -> void:
 	var got: Dictionary = await r.run(everywhere)
 	for d: Dictionary in r._done:
 		var q := r.at(d.u, d.v)
-		m.fx.burst("eclats", m.world.ground_pos(q.x, q.y) + Vector3(0, 0.6, 0), 10)
+		m.fx.burst("etoile", m.world.ground_pos(q.x, q.y) + Vector3(0, 0.6, 0), 10)
 	Son.play("fanfare", -8.0)
 	Settings.vibrate(30)
 	_tidying = false

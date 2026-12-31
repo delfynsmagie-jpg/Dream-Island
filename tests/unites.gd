@@ -1321,6 +1321,53 @@ func t_pieces() -> void:
 	who.queue_free()
 
 
+func t_pieces_vitrine() -> void:
+	## Dans l'Île terminée, chaque pièce est meublée comme un joueur aurait pu le faire : rien ne se chevauche, rien ne traverse le mur, et
+	## l'on atteint tout.
+	var was: Dictionary = Jeu.state
+	Vitrine.prepare()
+	var who := Node3D.new()
+	add_child(who)
+	for k: String in Plans.PIECES:
+		var r := Interieur.new()
+		add_child(r)
+		r.build("maison:" + k, who)
+		check("%s : entree libre" % k, not r.walk.blocked(r.door, 0.2))
+		for id: String in r.poses.store:
+			var o: Dictionary = r.poses.store[id]
+			if not o.has("s"):
+				var why: String = r.poses.check(o.i, o.x, o.z, o.r, id, float(o.get("h", 0.0)))
+				check("%s : %s est bien pose %s" % [k, o.i, why], why == "")
+		for list in r.inter._cells.values():
+			for x in list:
+				if x.kind == "lampe":
+					continue
+				var to: Vector2 = x.stand if x.stand != Vector2.INF else Vector2(x.pos.x, x.pos.z)
+				var p := r.walk.find_path(r.door, to)
+				check("%s : %s %s a portee" % [k, x.kind, (x.pos - Interieur.ORIGIN).snapped(Vector3.ONE * 0.1)], not p.is_empty() and p[-1].distance_to(Vector2(x.pos.x, x.pos.z)) <= x.radius)
+		r.free()
+	who.queue_free()
+	Jeu.state = was
+
+
+func t_fards() -> void:
+	## Chaque peinture de visage finit par s'apprendre : partout, au retour d'une île, ou pendant sa fête.
+	var was: Dictionary = Jeu.state
+	Jeu.state = Jeu.new_state()
+	for id: String in Fards.TOUS:
+		var need: String = Fards.TOUS[id][2]
+		if need.begins_with("ile:"):
+			var isle := need.trim_prefix("ile:")
+			check("%s : pas avant d'avoir vu l'ile" % id, Voyages.ILES.has(isle) and not Fards.offered(id) and Fards.when(id) != "")
+			Voyages._note(isle)["n"] = 1
+			check("%s : une fois l'ile vue, oui" % id, Fards.offered(id))
+		elif need.begins_with("fete:"):
+			check("%s : seulement pendant sa fete" % id, Themes.TOUS.has(need.trim_prefix("fete:")) and not Fards.offered(id) and Fards.when(id) != "")
+		else:
+			check("%s : tout de suite" % id, Fards.offered(id))
+	Jeu.state = was
+
+
 func t_poses() -> void:
 	## Règles de pose, dehors et dans une pièce.
 	var W := _world()
