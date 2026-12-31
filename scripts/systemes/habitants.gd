@@ -418,7 +418,7 @@ func _bring(v: Voisin, r: Interieur, at: Vector3, yaw: float, reach: float, stan
 	v.inter.enabled = true
 	v.inter.radius = reach
 	v.inter.stand = stand
-	v.inter.priority = 2 if v == inside_who else 1      # au comptoir, on parle au marchand, pas au client d'à côté
+	v.inter.priority = 3 if v == inside_who else 1      # face au comptoir, on parle au marchand, même si un client est plus près
 	r.inter.add(v.inter, true)
 
 
@@ -492,7 +492,7 @@ func _desk(r: Interieur, at: Vector3, yaw: float) -> void:
 	v.inter.pos = at
 	v.inter.enabled = true
 	v.inter.radius = 2.35
-	v.inter.priority = 2
+	v.inter.priority = 3
 	v.inter.stand = _front(r, at, yaw)
 	r.inter.add(v.inter, true)
 	# son bureau porte aussi les dossiers : devant lui, on lui parle d'abord (toucher les dossiers les ouvre toujours)
