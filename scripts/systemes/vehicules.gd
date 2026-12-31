@@ -5,7 +5,7 @@ extends Systeme
 ## Un véhicule tient dans la poche : on en descend tout seul dès que l'on a besoin de ses mains.
 
 const REPAINT := 30
-const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard", "nuage": "nuage", "voiture": "voiture", "moto": "moto", "tandem": "tandem"}
+const ICONS := {"trottinette": "trottinette", "velo": "velo", "roller": "roller", "skateboard": "skateboard", "nuage": "nuage", "voiture": "voiture", "moto": "moto", "tandem": "tandem", "poney": "poney", "dragon": "dragon"}
 
 var _shown: Array[Node3D] = []
 var _spots: Array = []
@@ -15,6 +15,7 @@ var _puff := 0.0
 var _edge := 0.0
 var _look := 0.0
 var _roll: AudioStreamPlayer
+var _step := 0.0                     ## prochain coup de sabot, ou d'aile
 var _tune := ""                      ## ce qu'il joue : les roues, ou un moteur
 
 
@@ -31,6 +32,11 @@ static func sold() -> Array:
 
 static func owned() -> Array:
 	return Db.vehicules.keys().filter(func(id: String) -> bool: return store().a.has(id) and not Db.vehicules[id].get("mer", false) and not Db.vehicules[id].get("air", false))
+
+
+static func wheels() -> Array:
+	## Ceux que l'on range au garage. Un poney et un dragon n'y tiendraient pas longtemps.
+	return owned().filter(func(id: String) -> bool: return not Monture.alive(id))
 
 
 static func earned() -> Array:
@@ -146,9 +152,16 @@ func toggle(id := "") -> void:
 		return
 	if main.player.sitting:
 		main._stand_up()
+	main.player.ride.coat = []
+	if k == "dragon":
+		var who := Compagnons.mount_of()
+		if who.is_empty():
+			return                       # il a repris sa liberté : on ne monte pas le dragon de personne
+		store().a["dragon"] = Compagnons.saddle(who)
+		main.player.ride.coat = Compagnons.colors_of(who)
 	main.player.mount(k, color_of(k))
 	main.fx.burst("poussiere", main.player.global_position + Vector3(0, 0.1, 0), 5)
-	Son.play({"velo": "sonnette", "tandem": "sonnette", "trottinette": "sonnette", "nuage": "rebond", "voiture": "elan", "moto": "elan"}.get(k, "poser"), -7.0)
+	Son.play({"velo": "sonnette", "tandem": "sonnette", "trottinette": "sonnette", "nuage": "rebond", "voiture": "elan", "moto": "elan", "poney": "hennit", "dragon": "dragon"}.get(k, "poser"), -7.0)
 	Settings.vibrate(20)
 	refresh_button()
 
@@ -197,6 +210,8 @@ func tick(delta: float) -> void:
 		if v > 1.2 and _puff <= 0.0:
 			_puff = 0.22
 			main.fx.burst("coton", main.player.global_position + Vector3(-main.player.dir.x * 0.4, 0.22, -main.player.dir.y * 0.4), 2)
+	elif Monture.alive(main.player.ride.id):
+		_living_sound(v, delta)
 	else:
 		_rolling_sound(v, delta)
 	_bell -= delta
@@ -208,6 +223,22 @@ func tick(delta: float) -> void:
 			if main.player.ride.id in ["velo", "tandem", "trottinette"]:
 				Son.play("sonnette", -6.0)
 			who.react("wave")
+
+
+func _living_sound(v: float, delta: float) -> void:
+	## Des sabots, ou de grandes ailes : un son à chaque foulée, et rien à l'arrêt.
+	if _roll.playing:
+		_roll.stop()
+		_tune = ""
+	_step -= delta * clampf(v / 6.0, 0.0, 1.3)
+	if v < 0.6 or _step > 0.0 or main.player.jump_t >= 0.0:
+		return
+	if main.player.ride.id == "poney":
+		_step = 0.34
+		Son.play("sabots", -13.0, randf_range(0.94, 1.08))
+	else:
+		_step = 0.72
+		Son.play("ailes", -12.0, randf_range(0.92, 1.04))
 
 
 func _rolling_sound(v: float, delta: float) -> void:

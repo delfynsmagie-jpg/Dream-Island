@@ -26,7 +26,7 @@ static func vide(graine: int) -> Dictionary:
 	return {
 		"graine": graine, "n": 1000, "nom": "",
 		"arbres": {}, "fleurs": {}, "buissons": {}, "rochers": {}, "poses": {}, "batiments": {}, "ponts": {},
-		"chemins": {}, "relief": {}, "eau": {}, "champs": {}, "betes": {},
+		"chemins": {}, "relief": {}, "eau": {}, "champs": {}, "betes": {}, "annexes": {},
 		"maison": {"niveau": 1, "pieces": {}},
 		"pris": PRIS.duplicate(true),
 	}

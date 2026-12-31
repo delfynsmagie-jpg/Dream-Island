@@ -362,6 +362,8 @@ func betes(opt: Dictionary) -> void:
 			b.wool = 0.0
 		if l.size() > 5 and l[5] == "joie":
 			b.hop(3)
+		if l.size() > 6:
+			Atifer.dress(b, l[6])
 	var yaw := deg_to_rad(opt.get("cyaw", 0.0))
 	var pitch := deg_to_rad(opt.get("cpitch", 12.0))
 	var at := Vector3(0, opt.get("ty", 0.22), opt.get("cz", 0.0))

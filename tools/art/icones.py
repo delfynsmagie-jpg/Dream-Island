@@ -1030,4 +1030,49 @@ def _(k):
     k.poly((78, 8), (92, 22), (78, 36), (78, 28), (60, 28), (60, 16), (78, 16), r=3); [k.dot(x, y, r) for x, y, r in ((48, 26, 6), (36, 38, 6.5), (30, 54, 7), (36, 70, 7.5), (50, 82, 8), (68, 84, 8))]
 
 
+@I("poney")
+def _(k):
+    # une tete de cheval de profil, et sa criniere
+    k.poly((34, 92), (38, 62), (30, 58), (12, 62), (6, 50), (20, 32), (40, 20), (44, 6), (56, 18), (74, 30), (84, 52), (86, 92), r=7); k.erase(); k.dot(37, 37, 5); k.dot(14, 50, 3); k.line((56, 26), (66, 40), (70, 58), (71, 84), w=5.5); k.erase(False)
+    [k.cur(a, b, c, d, w=8) for a, b, c, d in (((66, 22), (80, 20), (90, 28), (92, 38)), ((78, 36), (92, 38), (98, 50), (97, 60)))]
+
+
+@I("dragon")
+def _(k):
+    # une tete de dragon, deux cornes, et un petit nuage de fumee
+    k.poly((30, 92), (36, 66), (18, 66), (8, 56), (12, 44), (34, 38), (44, 28), (62, 28), (80, 42), (88, 66), (88, 92), r=7); k.cur((50, 28), (54, 16), (66, 8), (80, 8), w=9); k.cur((66, 32), (74, 24), (84, 20), (94, 22), w=8); k.erase(); k.dot(46, 46, 5.2); k.dot(18, 53, 3); k.line((16, 62), (36, 61), w=4); k.erase(False); [k.dot(x, y, r) for x, y, r in ((12, 24, 7), (22, 14, 5), (6, 12, 3.4))]
+
+
+@I("biberon")
+def _(k):
+    # une tetine, une bague, et du lait jusqu'a mi-hauteur
+    k.cur((40, 22), (42, 4), (58, 4), (60, 22), fill=True, close=True); k.rect(30, 24, 40, 12, 4); k.rect(28, 40, 44, 54, 12); k.erase(); k.rect(35, 47, 30, 15, 4); [k.line((58, y), (65, y), w=3.6) for y in (70, 79)]; k.erase(False)
+
+
+@I("brosse")
+def _(k):
+    # une brosse a poney, ses poils et un eclat
+    k.rect(10, 34, 66, 22, 10); [k.line((18 + 10 * i, 60), (18 + 10 * i, 78), w=6) for i in range(6)]; k.erase(); k.cur((22, 42), (34, 38), (52, 38), (64, 42), w=4.5); k.erase(False); k.star(84, 20, 13, 5.5, 4, 0) if hasattr(k, "star") else k.poly((84, 6), (88, 16), (98, 20), (88, 24), (84, 34), (80, 24), (70, 20), (80, 16), r=2)
+
+
+@I("cape")
+def _(k):
+    # une cape qui vole, tenue par une broche
+    k.poly((34, 16), (66, 16), (84, 84), (68, 78), (56, 90), (42, 80), (28, 90), (14, 80), r=7); k.erase(); k.dot(50, 22, 7); [k.line(a, b, w=4) for a, b in (((40, 38), (32, 72)), ((52, 38), (54, 74)), ((62, 38), (70, 66)))]; k.erase(False); k.dot(50, 22, 4)
+
+
+@I("masque")
+def _(k):
+    # un loup de carnaval, et une plume
+    k.cur((6, 46), (24, 34), (40, 42), (50, 48), w=2); k.poly((8, 44), (30, 38), (50, 46), (70, 38), (92, 44), (88, 64), (70, 76), (56, 66), (50, 60), (44, 66), (30, 76), (12, 64), r=8); k.erase(); k.ell(31, 55, 9.5, 6.5, 0.25); k.ell(69, 55, 9.5, 6.5, -0.25); k.erase(False); k.cur((72, 36), (66, 20), (74, 8), (92, 6), (90, 20), (84, 32), fill=True, close=True) if False else k.poly((72, 34), (70, 18), (88, 6), (90, 20), r=6)
+
+
+@I("fusee")
+def _(k):
+    # un feu d'artifice qui s'ouvre
+    for i in range(10):
+        a = i * PI / 5; k.line((50 + 14 * math.cos(a), 40 + 14 * math.sin(a)), (50 + 28 * math.cos(a), 40 + 28 * math.sin(a)), w=6.5); k.dot(50 + 38 * math.cos(a), 40 + 38 * math.sin(a), 3.8) if i % 2 == 0 else None
+    k.dot(50, 40, 6.5); k.cur((50, 74), (52, 82), (46, 88), (50, 96), w=5)
+
+
 print(len(os.listdir(OUT)), "icones")

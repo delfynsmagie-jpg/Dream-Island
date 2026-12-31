@@ -12,6 +12,7 @@ const PER_DAY := {"k": 3, "b": 2, "r": 2}      ## ce qui compte pour l'amitié, 
 const HEARTS := 5
 const SHOP := "jardinerie"
 const NEST := Vector2(-1.62, 0.72)             ## le coin des compagnons, chez Brume
+const CROISSANCE := [2, 4]                     ## cœurs qu'il faut à un dragon pour devenir jeune, puis grand
 const SNIFF := [95.0, 210.0]                   ## secondes de promenade avant un flair : la première fois du jour, puis ensuite
 
 static var kinds := []                         ## espèces, dans l'ordre du fichier : le réseau n'envoie que leur rang
@@ -27,8 +28,10 @@ var _pup_t := 2.0
 var _walked := 0.0
 var _next := 95.0
 var _find := {}                                ## flair en cours : {p, id, t, i}
+var _carried := false                          ## notre dragon nous porte : il n'est plus derrière, il est dessous
 var _game := false                             ## une balle est en l'air
 var _look := []
+var _grown_t := -1.0                           ## dans combien de temps on montre qu'il a grandi
 
 
 # --- règles (sans affichage) -----------------------------------------------------------------------------------
@@ -129,6 +132,44 @@ static func colors_of(p: Dictionary) -> Array:
 	return [Db.betes.pelages[clampi(int(p.get("p", 0)), 0, Db.betes.pelages.size() - 1)][1], Db.betes.ventres[clampi(int(p.get("v", 0)), 0, Db.betes.ventres.size() - 1)][1], Db.betes.colliers[clampi(int(p.get("c", 0)), 0, Db.betes.colliers.size() - 1)][1]]
 
 
+static func grows(p: Dictionary) -> bool:
+	## Les dragons grandissent. Les autres sont déjà grands dans leur tête.
+	return fiche(p.get("e", "")).has("grandit")
+
+
+static func stage(p: Dictionary) -> int:
+	## 0 tout petit, 1 jeune, 2 grand : il porte son ami sur son dos. L'affection fait grandir, pas l'horloge.
+	return 0 if not grows(p) else CROISSANCE.filter(func(n: int) -> bool: return hearts(p) >= n).size()
+
+
+static func kind_of(p: Dictionary) -> String:
+	return fiche(p.e).grandit if stage(p) == 2 else String(p.e)
+
+
+static func size_of(st: int) -> float:
+	return [1.0, 1.4, 1.75][clampi(st, 0, 2)]
+
+
+static func mount_of() -> Dictionary:
+	## Le grand dragon qui nous porte : celui qui nous suit, sinon le premier à avoir grandi.
+	if stage(current()) == 2:
+		return current()
+	for p: Dictionary in all():
+		if stage(p) == 2:
+			return p
+	return {}
+
+
+static func saddle(p: Dictionary) -> int:
+	## Sa ligne dans la fiche du dragon (data/vehicules.json).
+	return maxi(0, (Db.vehicules.dragon.bete as Array).find(fiche(p.e).get("grandit", "")))
+
+
+static func wears(p: Dictionary) -> Array:
+	## Son chapeau et sa cape, « » s'il n'en porte pas.
+	return [String(p.get("h", "")), String(p.get("k2", ""))]
+
+
 static func hearts_of(points: int) -> int:
 	return Db.betes.coeurs.filter(func(n) -> bool: return points >= int(n)).size()
 
@@ -209,18 +250,21 @@ static func dressed(l: Dictionary) -> Dictionary:
 		out.erase("motif_p")
 	var p := current()
 	if not p.is_empty():
-		out["compagnon"] = [_ranks().find(p.e), int(p.p), int(p.v), int(p.c)]
+		out["compagnon"] = [_ranks().find(p.e), int(p.p), int(p.v), int(p.c), stage(p), Atifer.rank(wears(p)[0]), Atifer.rank(wears(p)[1])]
 	return out
 
 
 static func clean_look(v: Variant) -> Array:
-	var a := Protocole.list(v, 4)
-	if a.size() != 4:
+	var a := Protocole.list(v, 7)
+	if a.size() < 4:
 		return []
+	while a.size() < 7:
+		a.append(0)
 	var k := Protocole.num(a[0], -1, 99, -1)
 	if k < 0 or k >= _ranks().size():
 		return []
-	return [k, Protocole.num(a[1], 0, Db.betes.pelages.size() - 1), Protocole.num(a[2], 0, Db.betes.ventres.size() - 1), Protocole.num(a[3], 0, Db.betes.colliers.size() - 1)]
+	return [k, Protocole.num(a[1], 0, Db.betes.pelages.size() - 1), Protocole.num(a[2], 0, Db.betes.ventres.size() - 1), Protocole.num(a[3], 0, Db.betes.colliers.size() - 1),
+		Protocole.num(a[4], 0, 2) if Db.betes.especes[_ranks()[k]].has("grandit") else 0, Protocole.num(a[5], 0, Atifer.TOUS.size()), Protocole.num(a[6], 0, Atifer.TOUS.size())]
 
 
 # --- sur l'île et dans les pièces ----------------------------------------------------------------------------------
@@ -287,7 +331,9 @@ func bring() -> void:
 	var p := current()
 	if p.is_empty() or main.mode in [Main.Mode.TITRE, Main.Mode.CREATION] and not Jeu.state.started or main.inside and main.room is LieuSpecial:
 		return                           # ni sur une piste de rollers, ni au milieu des ombres : il attend dehors
-	pet = Compagnon.make(p.e, colors_of(p), main.player, main.room.walk if main.inside else main.walk, main.fx, true)
+	var k := size_of(stage(p))
+	pet = Compagnon.make(kind_of(p), colors_of(p), main.player, main.room.walk if main.inside else main.walk, main.fx, true, minf(k, 1.15) if main.inside else k)
+	Atifer.dress(pet.bete, wears(p))
 	main.add_child(pet)
 	pet.rejoin(false)
 	_listen(true)
@@ -329,7 +375,8 @@ func _settle_home(r: Interieur) -> void:
 		if k == here:
 			continue
 		var p: Dictionary = all()[k]
-		var c := Compagnon.make(p.e, colors_of(p), main.player, r.walk, main.fx)
+		var c := Compagnon.make(kind_of(p), colors_of(p), main.player, r.walk, main.fx, false, minf(size_of(stage(p)), 1.15))
+		Atifer.dress(c.bete, wears(p))
 		main.add_child(c)
 		var at := o
 		for t in 24:
@@ -357,7 +404,13 @@ func _process(delta: float) -> void:
 	if pet == null:
 		return
 	# caché quand son maître l'est (écran d'accueil, scène, dialogue où il gênerait la caméra)
-	pet.visible = main.player.visible and main.mode not in [Main.Mode.TITRE, Main.Mode.CREATION, Main.Mode.CHARGEMENT]
+	var carried: bool = main.player.ride.id == "dragon" and mount_of() == current()      # c'est lui, sous la selle
+	if carried != _carried:
+		_carried = carried
+		pet.process_mode = Node.PROCESS_MODE_DISABLED if carried else Node.PROCESS_MODE_INHERIT
+		if not carried:
+			pet.rejoin(false)
+	pet.visible = not carried and main.player.visible and main.mode not in [Main.Mode.TITRE, Main.Mode.CREATION, Main.Mode.CHARGEMENT]
 	if main.mode == Main.Mode.DIALOGUE and pet.state == Compagnon.Etat.SUIT:
 		pet.hold = 0.3
 		pet.bete.pose = Bete.Pose.ASSIS
@@ -369,6 +422,10 @@ func tick(delta: float) -> void:
 	var pl := main.player
 	_inter.pos = pet.global_position
 	var called: bool = main.pending == _inter
+	if _grown_t >= 0.0:
+		_grown_t -= delta
+		if _grown_t < 0.0:
+			_grow_up()
 	var calm: bool = pet._still > 0.7 and not pl.sitting and pl.ride.id == "" and not pl.swimming
 	_inter.radius = 1.35 if called or calm and not _game and _find.is_empty() else 0.01
 	if called:
@@ -385,7 +442,7 @@ func _follow_pals() -> void:
 		if a == null or not a.visible or main.mode == Main.Mode.TITRE:
 			continue
 		var l: Array = a.look.get("compagnon", [])
-		if l.size() != 4 or a.global_position.distance_to(main.player.global_position) > 34.0:
+		if l.size() != 7 or a.ride.id == "dragon" and int(l[4]) == 2 or a.global_position.distance_to(main.player.global_position) > 34.0:
 			continue
 		seen[id] = true
 		var where: WalkMap = main.room.walk if main.inside else main.walk
@@ -395,7 +452,8 @@ func _follow_pals() -> void:
 			c = null
 		if c == null:
 			var kind: String = _ranks()[int(l[0])]
-			c = Compagnon.make(kind, colors_of({"p": l[1], "v": l[2], "c": l[3]}), a, where, main.fx)
+			c = Compagnon.make(kind if int(l[4]) < 2 else String(fiche(kind).get("grandit", kind)), colors_of({"p": l[1], "v": l[2], "c": l[3]}), a, where, main.fx, false, minf(size_of(int(l[4])), 1.15) if main.inside else size_of(int(l[4])))
+			Atifer.dress(c.bete, [Atifer.name_of(int(l[5])), Atifer.name_of(int(l[6]))])
 			c.set_meta("allure", l.duplicate())
 			main.add_child(c)
 			c.rejoin(false)
@@ -463,7 +521,50 @@ func _more(points: int) -> void:
 		Son.play("coeur", -4.0)
 		main.news.push("%s t'aime encore plus fort" % p.n, Style.icon("coeur"), [[Style.icon("coeur"), "%d cœur%s sur %d" % [h, "s" if h > 1 else "", HEARTS]]] + ([[Style.icon("patte"), "Il peut flairer plus souvent"]] if h % 2 == 0 else [[Style.icon("etoile"), "Il connaît de nouvelles cachettes"]]), Style.PECHE)
 		Jeu.gain(Jeu.share(0.03, 12))
+	if stage(p) > int(p.get("s", 0)):
+		_grown_t = 3.2                   # la bonne nouvelle du cœur d'abord, puis la grande surprise
 	main.save()
+
+
+func _grow_up() -> void:
+	## Il a grandi : une lumière, un nuage d'étincelles, et le voilà plus grand. La deuxième fois, il nous porte.
+	var p := current()
+	if p.is_empty() or stage(p) <= int(p.get("s", 0)) or pet == null:
+		return
+	if main.mode != Main.Mode.JEU or main._busy or main.inside:
+		_grown_t = 1.5                   # dehors, quand on a le temps de le regarder
+		return
+	p["s"] = stage(p)
+	pet.hold = 2.0
+	main.fx.burst("etoile", pet.global_position + Vector3(0, 0.6, 0), 26)
+	Son.play("magie", -3.0)
+	Settings.vibrate(60)
+	await main._wait(0.35)
+	if pet == null or current().is_empty():
+		return
+	refresh()
+	if pet:
+		pet.bete.hop(3)
+		main.fx.burst("etincelle", pet.global_position + Vector3(0, 1.0, 0), 20)
+	Jeu.stat("dragons_grandis")
+	Jeu.gain(Jeu.share(0.08, 40))
+	if stage(p) == 2:
+		give_wings(p)
+		Son.play("bravo", -2.0)
+		main.hud.get_parent().add_child(Fanfare.new("%s a grandi !" % p.n, "Maintenant, c'est lui qui te porte."))
+		main.news.push("Un dragon à monter !", Style.icon("dragon"), [[Style.icon("dragon"), "Touche le bouton des véhicules, puis le dragon"], [Style.icon("goutte"), "Il vole au-dessus de l'eau, et galope sur l'herbe"]], Style.MENTHE, 8.0)
+		main.vehicles.refresh_button()
+	else:
+		main.news.push("%s grandit !" % p.n, Style.icon("dragon"), [[Style.icon("coeur"), "Plus tu l'aimes, plus il grandit"], [Style.icon("dragon"), "À %d cœurs, il pourra te porter" % CROISSANCE[1]]], Style.MENTHE, 6.0)
+	main.nouvelles.write("%s a grandi" % p.n, "Il te porte sur son dos, partout sur l'île." if stage(p) == 2 else "Encore un peu d'affection, et il pourra te porter.", "dragon", "")
+	main.goals.check_all()
+	main.save()
+
+
+static func give_wings(p: Dictionary) -> void:
+	## Le dragon rejoint les montures. Il ne se vend pas, il ne se prête pas : c'est lui qui choisit.
+	Vehicules.store().a["dragon"] = saddle(p)
+	Jeu.exploit.emit("v", "dragon", saddle(p))
 
 
 func _lost(mine: Compagnon) -> bool:
@@ -834,10 +935,28 @@ func _pen_life(delta: float) -> void:
 func menu(who: String) -> Array:
 	if who != Habitants.keeper(SHOP) or Jeu.in_town() or not Jeu.open("compagnon"):
 		return []
-	return [{"t": "Je voudrais un compagnon", "vers": "action:compagnon"}]
+	var out := [{"t": "Je voudrais un compagnon", "vers": "action:compagnon"}]
+	if Jeu.open("atours") and not all().is_empty():
+		out.append({"t": "Je voudrais l'habiller", "vers": "action:atifer"})
+	return out
+
+
+func wardrobe(k := -1) -> void:
+	## Chapeaux et capes. Sans compagnon, rien à habiller.
+	if all().is_empty():
+		return
+	Son.play("ui_ouvrir", -6.0)
+	var p := AtiferPanel.new(k)
+	p.main_ = main
+	main._open_panel(p)
 
 
 func dialogue(n: String) -> bool:
+	if n == "atifer":
+		var p := AtiferPanel.new()
+		p.main_ = main
+		main.dialogue_panel(p, "Un chapeau, c'est comme une niche, mais pour les idées. Essaie-les, il ne mord pas.")
+		return true
 	if n != "compagnon":
 		return false
 	var why := why_not()

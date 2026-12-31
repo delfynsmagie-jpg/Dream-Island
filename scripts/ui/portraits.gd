@@ -9,7 +9,7 @@ static var _shots := {}              ## « espèce:pelage:ventre:collier » -> S
 
 
 static func of(p: Dictionary) -> Texture2D:
-	var key := "%s:%d:%d:%d" % [p.e, int(p.get("p", 0)), int(p.get("v", 0)), int(p.get("c", 0))]
+	var key := "%s:%d:%d:%d:%s" % [Compagnons.kind_of(p), int(p.get("p", 0)), int(p.get("v", 0)), int(p.get("c", 0)), "+".join(Compagnons.wears(p))]
 	var shot: SubViewport = _shots.get(key)
 	if shot == null:
 		shot = _take(p)
@@ -31,8 +31,9 @@ static func _take(p: Dictionary) -> SubViewport:
 	vp.transparent_bg = true
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	var beast := Bete.make(p.e, Compagnons.colors_of(p), 1.0)
+	var beast := Bete.make(Compagnons.kind_of(p), Compagnons.colors_of(p), 1.0)
 	vp.add_child(beast)
+	Atifer.dress(beast, Compagnons.wears(p))
 	beast.rotation_degrees.y = 32.0
 	beast.set_process(false)
 	beast.settle()

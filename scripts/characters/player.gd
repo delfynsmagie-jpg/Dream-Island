@@ -227,7 +227,7 @@ func girth() -> float:
 
 func hovers() -> bool:
 	## Le nuage glisse au-dessus de l'eau comme de l'herbe.
-	return ride.id == "nuage"
+	return ride.id in ["nuage", "dragon"]
 
 
 func floats() -> bool:

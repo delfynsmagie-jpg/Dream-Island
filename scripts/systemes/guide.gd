@@ -346,7 +346,7 @@ static func ok(id: String) -> bool:
 		"poser":
 			return _stat("poses") > 0
 		"vehicule":
-			return not Vehicules.owned().is_empty()
+			return not Vehicules.wheels().is_empty()
 		"rouler":
 			return _stat("roule") >= 200
 		"poisson":

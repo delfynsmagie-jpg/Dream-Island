@@ -40,7 +40,7 @@ static func fleet() -> Dictionary:
 				out[id] = int(g[id])
 		return out
 	var mine := {}
-	for id: String in Vehicules.owned():
+	for id: String in Vehicules.wheels():
 		mine[id] = Vehicules.color_of(id)
 	return mine
 

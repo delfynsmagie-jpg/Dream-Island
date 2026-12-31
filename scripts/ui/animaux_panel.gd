@@ -4,6 +4,7 @@ extends LivrePanel
 
 signal ask_edit(rank: int)
 signal ask_newcomer(home: String)
+signal ask_dress(rank: int)
 
 var main_: Main
 var only := ""                       ## un seul bâtiment, quand on arrive de là
@@ -106,6 +107,9 @@ func _pet(k: int) -> Dictionary:
 	var l := [_hearts(Compagnons.hearts(p)), [Style.icon("manger"), "Il aime %s" % Compagnons._tastes(p.e)]]
 	var left := Compagnons.finds_left(p)
 	l.append([Style.icon("recherche"), "Encore %d trouvaille%s à flairer" % [left, "s" if left > 1 else ""] if left > 0 else "Son flair se repose encore %s" % Clock.after()])
+	if Compagnons.grows(p):
+		var st := Compagnons.stage(p)
+		l.append([Style.icon("dragon"), ["Encore tout petit : il grandira à %d cœurs" % Compagnons.CROISSANCE[0], "Un jeune dragon : à %d cœurs, il te portera" % Compagnons.CROISSANCE[1], "Un grand dragon : il te porte sur son dos"][st]])
 	l.append([Style.icon("calendrier"), "Avec toi depuis aujourd'hui" if Clock.today() <= int(p.j) else "Avec toi depuis %d jour%s" % [Clock.today() - int(p.j), "s" if Clock.today() - int(p.j) > 1 else ""]])
 	var b := []
 	if with_me:
@@ -113,6 +117,8 @@ func _pet(k: int) -> Dictionary:
 	else:
 		b.append(["Viens avec moi", Style.MENTHE, "patte", func() -> void: _follow(k)])
 	b.append(["Nom et couleurs", Style.LAVANDE, "palette", func() -> void: ask_edit.emit(k)])
+	if Jeu.open("atours"):
+		b.append(["L'habiller", Style.CIEL, "chapeau", func() -> void: ask_dress.emit(k)])
 	return {"tex": Compagnons.picture(p), "nom": p.n, "sous": "%s, %s" % [f.nom, "il te suit" if with_me else "il est à la maison"], "lignes": l, "boutons": b}
 
 

@@ -1319,6 +1319,8 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 		var home: Dictionary = _read("poses").get(Ferme.owner(k), {})
 		var had: Variant = _read(s).get(k)
 		return not home.is_empty() and v is Dictionary and Ferme.fair(had, v, right, Clock.tour) and Ferme.rank(k) < int(Ferme.home_info(home.i).get("place", 0)) and (had != null or Ferme.room_left_in(Ferme.owner(k)) > 0)
+	if s == "annexes":
+		return Annexes.fair(_read(s).get(k), v, right) or v == null and right >= Protocole.Droit.CONSTRUIRE and k.begins_with("petit:")
 	if s == "poses" and Ferme.folk_of(k).size() > 0 and not (v is Dictionary and v.get("i") == _read(s).get(k, {}).get("i")):
 		return false                     # un bâtiment habité se déplace, mais ne se range pas
 	if s == "poses" and v == null and _read(s).get(k, {}).get("i", "") in Chantier.GARDES:
@@ -1426,6 +1428,13 @@ func apply(patch: Dictionary) -> void:
 					else:
 						w.betes[k] = v
 					main.farm.refresh(k)
+				"annexes":
+					if v == null:
+						Annexes.store().erase(k)
+					else:
+						Annexes.store()[k] = v
+					main.stable.refresh(k)
+					main.wild.refresh(k)
 				"chemins":
 					main.terrain.set_cell(k, int(v) if v != null else -1)
 					area = Chantier._grow(area, main.terrain.pos_of(main.terrain._ij(k)))

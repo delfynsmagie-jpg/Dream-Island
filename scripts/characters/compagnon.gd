@@ -18,6 +18,7 @@ var master: Node3D                   ## Player ou Ami
 var walk: WalkMap
 var fx: Effects
 var mine := false
+var big := 1.0                       ## un dragon qui grandit prend de la place : il se tient un peu plus loin
 var state := Etat.SUIT
 var speed := 0.0
 var dir := Vector2(0, 1)
@@ -41,13 +42,14 @@ var _last := Vector2.INF
 var _rng := RandomNumberGenerator.new()
 
 
-static func make(kind: String, colors: Array, m: Node3D, w: WalkMap, e: Effects, own := false) -> Compagnon:
+static func make(kind: String, colors: Array, m: Node3D, w: WalkMap, e: Effects, own := false, big_ := 1.0) -> Compagnon:
 	var c := Compagnon.new()
 	c.master = m
 	c.walk = w
 	c.fx = e
 	c.mine = own
-	c.bete = Bete.make(kind, colors, SIZE)
+	c.big = big_
+	c.bete = Bete.make(kind, colors, SIZE * big_)
 	c.add_child(c.bete)
 	c.bete.shine(own)
 	c.bubble = Bulle.new()
@@ -249,7 +251,8 @@ func _follow(delta: float) -> void:
 	if far > LOST * 1.7 or _far > 1.2:
 		rejoin()
 		return
-	if far > NEAR + (0.5 if _still > 0.4 else 0.15):
+	var near := NEAR * (1.0 + (big - 1.0) * 0.55)
+	if far > near + (0.5 if _still > 0.4 else 0.15):
 		_wake()
 		# il coupe les virages quand rien ne gêne, sinon il suit la trace
 		while _trail.size() > 1 and (p.distance_to(_trail[0]) < 0.30 or p.distance_to(_trail[1]) < p.distance_to(_trail[0])):
@@ -259,7 +262,7 @@ func _follow(delta: float) -> void:
 			_leap(to)
 			return
 		_speed_max = maxf(1.0, float(ms.v) * 1.12 + 0.35)
-		_step(to, clampf((far - NEAR * 0.7) * 2.1, 0.7, _speed_max + clampf(far - 2.6, 0.0, 3.0)), delta)
+		_step(to, clampf((far - near * 0.7) * 2.1, 0.7, _speed_max + clampf(far - 2.6, 0.0, 3.0)), delta)
 		if p.distance_to(to) < 0.2 and _trail.size() > 1:
 			_trail.remove_at(0)
 		return

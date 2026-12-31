@@ -102,6 +102,9 @@ func _mount(k: int, color: int) -> void:
 		ride.get_off()
 	else:
 		ride.set_meta("teinte", color)
+		# le dragon d'un ami a les couleurs de son compagnon, si c'est bien lui qui le suit d'habitude
+		var l: Array = look.get("compagnon", [])
+		ride.coat = Compagnons.colors_of({"p": l[1], "v": l[2], "c": l[3]}) if want == "dragon" and l.size() == 7 and int(l[4]) == 2 else []
 		ride.ride(want, color)
 
 

@@ -64,6 +64,8 @@ var board: Affiche                   ## le panneau des événements
 var phone: Telephone                 ## le téléphone du joueur : messages, appels, codes
 var nouvelles: Nouvelles             ## ce qui vient de s'ouvrir ou de commencer
 var balloon: Ballon                  ## la montgolfière et le parachute
+var stable: Ecurie                   ## l'écurie, ses poneys et ses petits
+var wild: Reserve                    ## la réserve d'animaux sauvages
 var pool: Piscine                    ## la piscine et son toboggan
 var skate: Skatepark                 ## le skatepark à bâtir sur son île
 var duos: Duos                       ## les gestes à deux
@@ -332,6 +334,8 @@ func _build_systems() -> void:
 	duos = Duos.new()
 	skate = Skatepark.new()
 	pool = Piscine.new()
+	stable = Ecurie.new()
+	wild = Reserve.new()
 	balloon = Ballon.new()
 	board = Affiche.new()
 	stalls = Marchands.new()
@@ -346,7 +350,7 @@ func _build_systems() -> void:
 	clouds = Nuages.new()
 	finale = Finale.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2620,6 +2624,11 @@ func open_animals(tab := "compagnons", which := "") -> void:
 		panel = null
 		p.close()
 		pets.edit(k))
+	p.ask_dress.connect(func(k: int) -> void:
+		panel = null
+		p.close()
+		_start_controls()
+		pets.wardrobe(k))
 	p.ask_newcomer.connect(func(id: String) -> void:
 		panel = null
 		p.close()

@@ -688,5 +688,91 @@
     "#E5705A"
    ]
   ]
+ },
+ "poney": {
+  "nom": "Poney",
+  "article": "le",
+  "prix": 0,
+  "niv": 13,
+  "v": 6.5,
+  "acc": 4.2,
+  "frein": 3.6,
+  "tour": 3.3,
+  "h": 0.665,
+  "desc": "Il a son caractère. Et sa carotte.",
+  "bete": [
+   "poney"
+  ],
+  "echelle": 2.7,
+  "avance": 0.05,
+  "exclu": true,
+  "roues": [],
+  "rayon": 0.1,
+  "var": [
+   [
+    "#C98A5A",
+    "#FFF1DC",
+    "#5B9BE0"
+   ],
+   [
+    "#8A5A3E",
+    "#3E2E33",
+    "#D9584F"
+   ],
+   [
+    "#F6EFE4",
+    "#D9C6B0",
+    "#8F7EE6"
+   ],
+   [
+    "#4A4252",
+    "#E9E5F0",
+    "#F2849A"
+   ],
+   [
+    "#E8C48A",
+    "#FFFFFF",
+    "#63B98D"
+   ],
+   [
+    "#B5AFC0",
+    "#5E5868",
+    "#FFB35C"
+   ]
+  ]
+ },
+ "dragon": {
+  "nom": "Dragon",
+  "article": "le",
+  "prix": 0,
+  "niv": 10,
+  "v": 7.3,
+  "acc": 4.6,
+  "frein": 3.2,
+  "tour": 3.0,
+  "h": 0.655,
+  "desc": "Il a grandi. Beaucoup.",
+  "bete": [
+   "dragonnet_grand",
+   "dragon_feu_grand"
+  ],
+  "echelle": 3.3,
+  "avance": 0.13,
+  "exclu": true,
+  "vole": true,
+  "roues": [],
+  "rayon": 0.1,
+  "var": [
+   [
+    "#63B98D",
+    "#FFF1DC",
+    "#F2726F"
+   ],
+   [
+    "#E05A3E",
+    "#FFD9A0",
+    "#FFC94D"
+   ]
+  ]
  }
 }

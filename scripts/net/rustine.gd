@@ -4,7 +4,7 @@ extends RefCounted
 ## seules les différences voyagent, quel que soit le système qui a modifié l'île (chantier, potager, nouveau jour…).
 ## Une rustine : { section : { clé : valeur, ou null si l'élément a disparu } }.
 
-const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs", "betes", "grotte"]
+const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs", "betes", "grotte", "annexes"]
 const CELLS := ["chemins", "relief", "eau"]
 const MARKS := ["fleurs", "fruits", "bois", "rochers", "buissons", "grotte"]     ## ramassage du jour : élément -> nombre
 const SLOTS := ["rivage", "trouvailles", "champignons", "fouilles", "plongee"]    ## ramassage du jour : liste d'emplacements
@@ -271,6 +271,8 @@ static func record(s: String, k: String, v: Variant) -> Variant:
 		return Protocole.num(v, 0, 63) if k.get_slice(":", 0) in ["papier", "sol"] and Plans.PIECES.has(k.get_slice(":", 1)) else null
 	if s == "grotte":
 		return Protocole.num(v, 0, 9) if k in ["p0", "p1", "p2"] or Cavernes.DOORS.has(k) or k in Cavernes.CHESTS.values() else null
+	if s == "annexes":
+		return Annexes.clean(k, v)
 	if not v is Dictionary:
 		return null
 	if s == "champs":

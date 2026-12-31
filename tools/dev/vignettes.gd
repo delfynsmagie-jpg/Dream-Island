@@ -687,6 +687,15 @@ func _beasts(only := "") -> void:
 		for i in Db.betes.ferme[k].robes.size():
 			list.append(["%s_%d" % [k, i], k, Ferme.colors_of({"e": k, "c": i})])
 	list.append(["poussin", "poussin", Ferme.colors_of({"e": "poussin"})])
+	list.append(["agneau", "mouton", Ferme.colors_of({"e": "mouton", "c": 0})])
+	list.append(["poulain", "poulain", Ecurie.coat(0).slice(0, 2) + [""]])
+	list.append(["poney", "poney", Ecurie.coat(0)])
+	for k: String in ["dragonnet", "dragon_feu"]:
+		var r: Array = Db.betes.especes[k].robe
+		list.append([k + "_grand", k + "_grand", Compagnons.colors_of({"p": r[0], "v": r[1], "c": r[2]})])
+	for k: String in Reserve.ESPECES:
+		if not Db.betes.especes.has(k):
+			list.append([k, k, Reserve.colors_of(k)])
 	for l: Array in list:
 		if only != "" and not String(l[0]).contains(only) and not (only == "galerie" and Db.betes.especes.get(l[0], {}).has("galerie")):
 			continue
@@ -695,6 +704,7 @@ func _beasts(only := "") -> void:
 		root.add_child(b)
 		b.rotation_degrees.y = 32.0
 		b.set_process(false)
+		b.wool = 0.3 if l[0] == "agneau" else 1.0
 		b._t = 1.0
 		b._move(0.0)
 		if b.magic:
@@ -706,6 +716,7 @@ func _beasts(only := "") -> void:
 			mid = float(b.infos.hb) - (0.07 if l[1] == "meduse" else 0.0)
 			s = maxf(float(b.infos.long) * 1.12, 0.52 if l[1] == "meduse" else 0.44)
 		await _shoot("res://assets/icons/objets/bete_%s.png" % l[0], s, Vector3(0, mid, 0), Vector3(0, 0.26, 1))
+	await _atifer(only)
 	_clear()
 	var m := MeshInstance3D.new()
 	m.mesh = Modeles.mesh("compagnie", "abeille")
@@ -713,3 +724,28 @@ func _beasts(only := "") -> void:
 	m.rotation_degrees.y = 34.0
 	root.add_child(m)
 	await _shoot("res://assets/icons/objets/bete_abeille.png", 0.135, Vector3(0, 0.008, 0.006), Vector3(0, 0.30, 1))
+
+
+func _atifer(only := "") -> void:
+	## Chapeaux seuls, capes sur le dos d'un chiot tout blanc.
+	for id: String in Atifer.TOUS:
+		if only != "" and not ("atifer_" + id).contains(only):
+			continue
+		_clear()
+		if not Atifer.is_cape(id):
+			var m := MeshInstance3D.new()
+			m.mesh = Modeles.mesh("atifer", id)
+			m.material_override = Modeles.objet({"lueur_jour": 0.35})
+			m.rotation_degrees.y = 20.0
+			root.add_child(m)
+			var box := m.mesh.get_aabb()
+			await _shoot("res://assets/icons/objets/atifer_%s.png" % id, maxf(maxf(box.size.x, box.size.z), box.size.y) * 1.24, Vector3(0, box.get_center().y, 0), Vector3(0, 0.34, 1))
+			continue
+		var b := Bete.make("chiot", ["#FFF6EA", "#FFFFFF", ""])
+		Atifer.dress(b, ["", id])
+		root.add_child(b)
+		b.rotation_degrees.y = 128.0
+		b.set_process(false)
+		b._t = 1.0
+		b._move(0.0)
+		await _shoot("res://assets/icons/objets/atifer_%s.png" % id, float(b.infos.h) * 1.16, Vector3(0, float(b.infos.h) * 0.50, 0), Vector3(0, 0.55, 1))

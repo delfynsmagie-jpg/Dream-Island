@@ -21,6 +21,7 @@ var speed := 0.0                     ## mètres par seconde : les pattes suivent
 var pose := Pose.DEBOUT
 var joy := 0.0                       ## 0 à 1 : la queue frétille, les ailes battent ; retombe toute seule
 var eating := false
+var fly := 0.0                       ## un grand dragon en vol : 0 au sol, 1 les pattes repliées et les ailes ouvertes
 var wool := 1.0                      ## toison du mouton, 0 (tondu) à 1
 var magic: Node3D                    ## ce qui vole autour d'une créature de la Galerie
 var atours: Atours                   ## sa lumière, et ce qu'elle sème en marchant
@@ -33,6 +34,7 @@ var _sit := 0.0
 var _lie := 0.0
 var _sleep := 0.0
 var _go := 0.0
+var _back := 0.0
 var _run := 0.0
 var _eat := 0.0
 var _turn := 0.0                     ## tête tournée, en radians
@@ -112,6 +114,11 @@ func paint(colors: Array) -> void:
 	if _b.has("Collier"):
 		var on: bool = colors.size() < 3 or String(colors[2]) != ""
 		skeleton.set_bone_pose_scale(_b.Collier, Vector3.ONE if on else Vector3.ONE * 0.001)
+
+
+func sway() -> float:
+	## De combien son dos monte et descend en ce moment, à sa taille d'origine : son cavalier fait pareil.
+	return _back
 
 
 func height() -> float:
@@ -226,7 +233,7 @@ func _four_legs(delta: float) -> void:
 	var ry: float = infos.ry
 	var lh: float = (_rest.PatteAvG as Vector3).y + hb
 	var lz: float = (_rest.PatteAvG as Vector3).z
-	var awake := 1.0 - maxf(_sit, _lie)
+	var awake := (1.0 - maxf(_sit, _lie)) * (1.0 - fly)
 	var bond: bool = infos.has("bond")
 	# --- la marche : diagonale au pas, puis avant et arrière ensemble au galop (le lapin, lui, bondit toujours)
 	_phase = fposmod(_phase + delta * (speed * (lerpf(9.0, 5.4, _run) / maxf(lh / 0.11, 0.6)) / scale.y + 0.0001), TAU)
@@ -249,11 +256,14 @@ func _four_legs(delta: float) -> void:
 	var sit_y := lh - (lh - hb) * cos(0.56) - lz * sin(0.56)
 	var breath := sin(_t * lerpf(2.6, 1.5, _sleep)) * 0.004 * (1.0 + _sleep)
 	var y := lerpf(lerpf(hb, sit_y, _sit), ry + 0.014, _lie) + lift + breath * 0.5
-	_pos("Racine", Vector3(0, y - hb, 0))
+	if fly > 0.0:
+		y += sin(_t * 8.5 - 0.9) * 0.012 * fly
+	_back = y - hb
+	_pos("Racine", Vector3(0, _back, 0))
 	_rot("Racine", th, 0.0, sin(_phase) * 0.05 * _go * (1.0 - run) + sin(_t * 17.0) * 0.05 * joy * (1.0 - _go))
 	if _b.has("Racine"):
 		skeleton.set_bone_pose_scale(_b.Racine, Vector3(1.0 - breath, 1.0 + breath * 2.0, 1.0 - breath))
-	var fold := lerpf(0.0, -1.42, _lie)
+	var fold := lerpf(0.0, -1.42, _lie) + 0.95 * fly
 	_rot("PatteAvG", fl - th * _sit + fold, 0.0, 0.14 * _lie)
 	_rot("PatteAvD", fr - th * _sit + fold, 0.0, -0.14 * _lie)
 	var back := lerpf(-1.30 - th, 0.0, 1.0 - _sit) + fold * 0.96
@@ -272,8 +282,11 @@ func _four_legs(delta: float) -> void:
 	_rot("Queue1", 0.18 * sin(_t * 1.1) - th * 0.6 - _lie * 0.25, wag, 0.0)
 	_rot("Queue2", 0.12 * sin(_t * 1.5 + 1.0), wag * 0.8, 0.0)
 	if _b.has("AileG"):
-		var beat := sin(_t * lerpf(2.0, 26.0, maxf(joy, _run * 0.7))) * lerpf(0.10, 0.75, maxf(joy, _run * 0.6))
-		var folded := 0.55 * (1.0 - maxf(joy, _run))
+		# un petit volette ; un grand prend l'air à pleins bras
+		var big: bool = infos.has("grand")
+		var most := maxf(maxf(joy, _run * 0.6), fly)
+		var beat := sin(_t * lerpf(2.0, 26.0, maxf(joy, _run * 0.7))) * lerpf(0.10, 0.75, most) if not big else sin(_t * lerpf(1.6, 8.5, most)) * lerpf(0.05, 0.62, most) + 0.16 * fly
+		var folded := 0.55 * (1.0 - maxf(maxf(joy, _run), fly))
 		_rot("AileG", 0.0, folded * 0.8, beat - folded * 0.7)
 		_rot("AileD", 0.0, -folded * 0.8, -beat + folded * 0.7)
 	if _b.has("Laine"):

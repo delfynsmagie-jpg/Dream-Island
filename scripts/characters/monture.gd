@@ -32,6 +32,10 @@ var guest: Node3D                    ## celui que l'on emmène : son nœud…
 var guest_rig: CharacterRig          ## … et son personnage
 var _extra: MeshInstance3D           ## le siège que l'on ne monte que pour lui
 
+var beast: Bete                       ## le poney ou le dragon : pas de roues, des pattes
+var coat: Array = []                 ## sa robe, quand ce n'est pas celle de la fiche : [pelage, ventre, collier]
+var _fly := 0.0                      ## le dragon : 0 au sol, 1 en vol
+
 var _wheels: Array[MeshInstance3D] = []
 var _crank: MeshInstance3D
 var _crank2: MeshInstance3D          ## le tandem a deux pédaliers
@@ -66,7 +70,9 @@ func ride(k: String, color := 0) -> void:
 	_size = avatar.scale
 	var c: Array = spec["var"][posmod(color, spec["var"].size())]
 	var mat := Modeles.objet({"teinte_a": Color(c[0]), "teinte_b": Color(c[1]), "teinte_c": Color(c[2]), "lueur_jour": 0.35})
-	if k == "roller":
+	if spec.has("bete"):
+		_saddle_up(color, c)
+	elif k == "roller":
 		if avatar is Avatar:
 			(avatar as Avatar).show_shoes(false)
 		for bone: String in ["LeftFoot", "RightFoot"]:
@@ -102,6 +108,19 @@ func ride(k: String, color := 0) -> void:
 		add_child(_piece("cale", Modeles.masque_eau()))
 		_trail()
 	_pose(0.0)
+
+
+func _saddle_up(color: int, c: Array) -> void:
+	## Une monture vivante. Un ami peut avoir la sienne : sa robe arrive avec son allure (voir coat).
+	var kinds: Array = spec.bete
+	beast = Bete.make(kinds[posmod(color, kinds.size())], coat if coat.size() == 3 else c, float(spec.echelle))
+	add_child(beast)
+	beast.position.z = float(spec.get("avance", 0.0))
+	_fly = 0.0
+
+
+static func alive(k: String) -> bool:
+	return k != "" and Db.vehicules[k].has("bete")
 
 
 static func two(k: String) -> bool:
@@ -170,6 +189,7 @@ func get_off() -> void:
 	_crank = null
 	_crank2 = null
 	_wake = null
+	beast = null
 	drop()
 	if avatar is Avatar:
 		(avatar as Avatar).show_shoes(true)
@@ -206,6 +226,8 @@ func roll(delta: float) -> void:
 	var most := LEAN_MAX * (1.35 if id == "moto" else 1.0)
 	_lean = lerpf(_lean, clampf(turning * k * 0.17, -most, most) * (-0.16 if id == "voiture" else 1.0), 1.0 - exp(-delta * 7.0))
 	_up = lerpf(_up, wheelie * 0.36, 1.0 - exp(-delta * (7.0 if wheelie > 0.0 else 4.5)))
+	if is_instance_valid(beast):
+		_trot(delta, k)
 	_animate(delta, k)
 	_pose(_lean)
 	if _wake:
@@ -213,6 +235,22 @@ func roll(delta: float) -> void:
 		_wake.global_transform = Transform3D(g.basis.orthonormalized(), Vector3(g.origin.x, 0.055, g.origin.z)).translated_local(Vector3(0, 0, -4.1))
 		_foam = lerpf(_foam, k, 1.0 - exp(-delta * 2.4))
 		(_wake.material_override as ShaderMaterial).set_shader_parameter("force", _foam)
+
+
+func _trot(delta: float, k: float) -> void:
+	## Ses pattes suivent la vitesse. Lancé, ou au-dessus de l'eau, le dragon quitte le sol.
+	var up := 0.0
+	if spec.get("vole", false):
+		up = clampf((k - 0.62) / 0.26, 0.0, 1.0)
+		if get_parent() is Player and (get_parent() as Player).over_water():
+			up = 1.0
+		if air >= 0.0:
+			up = 1.0
+	_fly = lerpf(_fly, up, 1.0 - exp(-delta * (3.4 if up > _fly else 2.2)))
+	beast.fly = _fly
+	beast.speed = speed * (1.0 - _fly * 0.75)
+	if speed > 0.4:
+		beast.look_away()
 
 
 func _pose(lean: float) -> void:
@@ -243,6 +281,11 @@ func _pose(lean: float) -> void:
 			var t := smoothstep(0.0, 1.0, float(stunt[1])) * TAU
 			var b := Basis(Vector3.RIGHT, -t) if stunt[0] == "salto" else Basis(Vector3.UP, -t * float(stunt[2]))
 			tilt = Transform3D(Basis.IDENTITY, c) * Transform3D(b, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -c) * tilt
+	if is_instance_valid(beast):
+		# il se couche dans les virages en vol, à peine au galop ; le cavalier suit le mouvement du dos
+		var gait := beast.sway() * beast.scale.y
+		tilt = Transform3D(Basis(Vector3.BACK, lean * lerpf(0.35, 1.5, _fly)) * Basis(Vector3.RIGHT, sin(_t * 1.6) * 0.03 * _fly), Vector3(0, _fly * (0.62 + sin(_t * 2.3) * 0.05), 0)) * (Transform3D.IDENTITY if air < 0.0 else Transform3D(Basis(Vector3.RIGHT, -0.24 * sin(air * PI)), Vector3.ZERO))
+		seat.y += gait
 	var place: Array = spec.get("place", [0, 0, 0])
 	if is_instance_valid(guest) and spec.has("place1"):
 		place = spec.place1                  # à deux dans l'hélicoptère, le pilote se pousse un peu
@@ -268,6 +311,9 @@ func _animate(delta: float, k: float) -> void:
 			rate = clampf(0.45 + k * 0.75, 0.5, 1.2)
 		"bateau", "avion", "helico":
 			n = "sit"
+		"poney", "dragon":
+			n = "galop" if k > 0.45 else "cheval"
+			rate = 0.75 + k * 0.35 if k > 0.45 else 1.0
 		"voiture":
 			n = "volant"
 			rate = 0.7 + k

@@ -178,7 +178,7 @@ static func value(m: String) -> int:
 		"garage":
 			return int(Garage.where() != "")
 		"vehicules":
-			return Vehicules.owned().size() if Garage.where() != "" else 0
+			return Vehicules.wheels().size() if Garage.where() != "" else 0
 	return 0
 
 
@@ -357,7 +357,7 @@ static func _can(what: String) -> bool:
 		"potager":
 			return not Potager.plots().is_empty() if Jeu.own() else int(Jeu.state.stats.get("recoltes", 0)) > 0
 		"vehicule":
-			return not Vehicules.owned().is_empty()
+			return not Vehicules.wheels().is_empty()
 		"combinaison":
 			return Jeu.state.outfits.has(Plongee.SUIT)
 		"abysses":
