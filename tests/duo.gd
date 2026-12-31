@@ -6821,3 +6821,70 @@ func ami_petits() -> void:
 		flag("b_%d" % k)
 		await until("a_%d" % k, 120.0)
 	await until("fin", 60.0)
+
+
+# --- une histoire qui finit, un parachute, un message : tout se voit chez l'autre ----------------------------------------------------------
+
+func _tale_ready(id: String) -> void:
+	for w: String in Habitants.order():
+		Jeu.state.habitants[w] = {"etat": "installe", "jour": 1}
+		Jeu.set_flag("rencontre_" + w)
+		Jeu.set_flag("emmenage_" + w)
+	for k: String in Db.feuilletons.histoires:
+		var n := (Db.feuilletons.histoires[k].etapes as Array).size()
+		Jeu.state.stats["conte_" + k] = n - 1 if k == id else n
+	Jeu.set_flag("conte_" + id)
+	Jeu.state.calendrier["conte"] = Clock.today()
+
+
+func hote_conte() -> void:
+	## Le mariage de Quasar et Brume pendant qu'une amie est là : la fête se joue chez les deux, au même endroit. Puis Mika saute en parachute.
+	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0})
+	Jeu.slot = "_commune"
+	Jeu.has_save = true
+	Jeu.state.eclats = Jeu.threshold(22)
+	_tale_ready("noces")
+	await _start_state()
+	await _raise("montgolfiere")
+	await must("ile ouverte", main.share.open_island())
+	flag("code", main.share.code)
+	await must("une amie arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await until("b_la", 90.0)
+	await must("le mariage attend", Feuilleton.current() == "noces" and Feuilleton.step().k == "scene")
+	var end := Feuilleton.done_steps("noces")
+	main.tales.play("noces")
+	await must("la scene se joue", await real_wait(func(): return main.tales.playing and main.tales._cast.size() >= 4, 30.0))
+	flag("scene", "%.1f|%.1f|%s" % [main.tales._c.x, main.tales._c.z, ",".join(main.tales._cast.keys())])
+	await until("scene_vue", 90.0)
+	await check("la scene se termine, l'histoire est finie", await real_wait(func(): return not main.tales.playing and playing(), 200.0) and Feuilleton.over("noces") and Feuilleton.done_steps("noces") == end + 1)
+	await until("b_fini", 200.0)
+	# dans les airs : Zoé voit le ballon, puis le parachute
+	main.duel.pals()
+	main.balloon._begin(false)
+	await must("je m'envole", await real_wait(func(): return main.balloon.playing != "" and main.balloon.running, 60.0))
+	flag("en_l_air")
+	await until("b_voit", 60.0)
+	main.balloon.finish()
+	await real_wait(func(): return main.panel is ConcertPanel, 60.0)
+	await press_text("Terminer")
+	await check("de retour au sol", await real_wait(playing, 30.0))
+	flag("fin")
+
+
+func ami_conte() -> void:
+	_ready_to_ride("Zoé", {"skin": 1, "hair": 2}, {"velo": 0})
+	await _join_mika()
+	var l := (await until("scene", 150.0)).split("|")
+	await must("la meme scene commence chez moi", await real_wait(func(): return main.tales.playing and main.tales._cast.size() >= 4, 40.0))
+	await check("au meme endroit (%s, %s)" % [main.tales._c, l], Vector2(main.tales._c.x, main.tales._c.z).distance_to(Vector2(float(l[0]), float(l[1]))) < 0.4)
+	await check("avec les maries (%s)" % ",".join(main.tales._cast.keys()), "quasar" in main.tales._cast and "brume" in main.tales._cast)
+	flag("scene_vue")
+	await check("elle se termine, je rejoue", await real_wait(func(): return not main.tales.playing and playing(), 200.0))
+	await check("chez moi aussi, l'histoire est finie", await real_wait(func(): return Feuilleton.over("noces"), 15.0))
+	await check("les habitants sont revenus", await real_wait(func(): return main.folk.all.quasar.is_processing(), 10.0))
+	flag("b_fini")
+	await until("en_l_air", 120.0)
+	await check("je vois Mika dans les airs", await real_wait(func(): return friend(1) != null and friend(1).visible and friend(1).global_position.y > 6.0, 40.0))
+	flag("b_voit")
+	await until("fin", 120.0)
+	await check("il est redescendu", await real_wait(func(): return friend(1).visible and friend(1).global_position.y < 5.0, 20.0))

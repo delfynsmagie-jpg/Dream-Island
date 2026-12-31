@@ -989,6 +989,7 @@ func p_lumiere() -> void:
 	g.time = 176.0
 	await check("trois minutes", await wait(func(): return m.step in ["", "fini"] and playing(), 40.0))
 	touch(star, false)
+	await _swap_points()                     # comme on nous le dit : la machine tout de suite, puis on rentre
 
 
 func p_ombres() -> void:
@@ -996,8 +997,11 @@ func p_ombres() -> void:
 
 
 func p_echange() -> void:
-	if not (main.inside and main.room is GrandeCage):
+	if int(Jeu.state.stats.get("piecettes_minuit", 0)) == 0:
 		await p_lumiere()
+
+
+func _swap_points() -> void:
 	var o := Vector2(Interieur.ORIGIN.x + GrandeCage.MACHINE.x, Interieur.ORIGIN.z + GrandeCage.MACHINE.z)
 	main.player.teleport(o + Vector2(0, 1.7), Vector2(0, -1))
 	await wait(func(): return main.current != null and main.current.kind == "machine", 4.0)
