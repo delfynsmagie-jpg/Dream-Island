@@ -8836,8 +8836,12 @@ func e_aeroport() -> void:
 		await check("et il descend avec nous", await wait(func(): return main.pair.neighbour == "" and main.folk.all[pals[0]].is_processing(), 4.0) and main.folk.all[pals[0]].pos2().distance_to(main.player.pos2()) < 4.0)
 	await shot("helico_pose")
 	await check("et l'on n'est pas coince", not main.walk.blocked(main.player.pos2(), 0.2) and main.walk.connected(main.player.pos2(), home))
-	main.player.teleport(home + Vector2(60, 0) if home.x < 0.0 else home - Vector2(60, 0))
-	await check("si l'on s'eloigne, il rentre a l'aeroport", await wait(func(): return Vol.mine().heli.is_empty(), 60.0))
+	# à l'autre bout de l'île, vu de là où il s'est posé
+	var set_down := Vector2(Vol.mine().heli[0], Vol.mine().heli[2])
+	var ends: Array = [Vector2(-66, 6), Vector2(66, 6), Vector2(-60, -14), Vector2(60, -14)].map(func(q: Vector2) -> Vector2: return Vector2(main.walk.nearest_free(q)))
+	ends.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(set_down) > b.distance_to(set_down))
+	main.player.teleport(ends[0])
+	await check("si l'on s'eloigne (%.0f m), il rentre a l'aeroport" % ends[0].distance_to(set_down), await wait(func(): return Vol.mine().heli.is_empty(), 60.0))
 
 
 func _neighbour_out() -> void:
