@@ -5485,6 +5485,19 @@ func _any_kind(kind: String) -> Interactable:
 	return null
 
 
+func _touch(i: Interactable, done_: Callable, step := 1.0, seconds := 8.0) -> bool:
+	## S'approche et touche le bouton jusqu'à ce que cela marche : un habitant peut passer au tout dernier moment, on le salue et l'on revient.
+	for k in 4:
+		await _stand_at(i, step)
+		await act()
+		if await wait(done_, seconds):
+			return true
+		if main.box.is_open():
+			await talk_through(["À bientôt"])
+		await wait(playing, 8.0)
+	return done_.call()
+
+
 func _stand_at(i: Interactable, back := 1.0) -> bool:
 	## Se place devant une interaction, tourné vers elle.
 	var p := Vector2(i.pos.x, i.pos.z)
@@ -6129,9 +6142,7 @@ func e_plaisirs() -> void:
 	for who: String in Citadins.book():
 		Jeu.set_flag("rencontre_" + who)
 	var i := _any_kind("roue")
-	await _stand_at(i, 1.2)
-	await act()
-	await check("on monte dans la Grande Roue", await wait(func(): return main.fun.perch == "roue" and playing(), 8.0))
+	await check("on monte dans la Grande Roue", await _touch(i, func(): return main.fun.perch == "roue" and playing(), 1.2))
 	var y0 := main.player.global_position.y
 	await pause(9.0)
 	await shot("ville_grande_roue")
@@ -6139,9 +6150,7 @@ func e_plaisirs() -> void:
 	await act()
 	await check("on redescend quand on veut", await wait(func(): return main.fun.perch == "" and playing(), 8.0) and main.walk.ground_ok(main.player.pos2().x, main.player.pos2().y))
 	i = _any_kind("tour")
-	await _stand_at(i)
-	await act()
-	await check("on monte en haut de la tour", await wait(func(): return main.fun.perch == "tour" and playing(), 8.0) and main.player.global_position.y > 15.0)
+	await check("on monte en haut de la tour", await _touch(i, func(): return main.fun.perch == "tour" and playing()) and main.player.global_position.y > 15.0)
 	await pause(0.8)
 	await shot("ville_vue_de_la_tour")
 	main.cam.yaw = 0.4
@@ -6156,9 +6165,7 @@ func e_plaisirs() -> void:
 	await check("des etoiles d'or sont cachees (%d)" % main.fun._stars.size(), i != null and main.fun._stars.size() == Plaisirs.STARS)
 	await _stand_at(i, 0.9)
 	await shot("ville_etoile_or")
-	await act()
-	await pause(0.8)
-	await check("une etoile d'or attrapee", Plaisirs.gold() == n + 1 and main.fun._stars.size() == Plaisirs.STARS - 1)
+	await check("une etoile d'or attrapee", await _touch(i, func(): return Plaisirs.gold() == n + 1, 0.9) and main.fun._stars.size() == Plaisirs.STARS - 1)
 	# les jeux de Pistache
 	await check("Pistache est la", await keeper("palais_jeux", 16.0))
 	await shot("ville_palais")
