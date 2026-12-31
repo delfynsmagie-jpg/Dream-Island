@@ -485,7 +485,13 @@ func _newcomers() -> void:
 	var w: Dictionary = Jeu.monde
 	if not w.poses.values().any(func(o: Dictionary) -> bool: return o.i == "lanterne_abysse"):
 		# devant le port : ce que l'on fabrique avec les trésors des abysses
-		_around("port", [["statue_hippocampe", 4.6, 4.2, 0], ["statue_hippocampe", 7.0, 4.2, 0, 1], ["lanterne_abysse", 5.8, 3.2, 0], ["lanterne_abysse", 8.4, 3.0, 0, 1]])
+		_corner_of("lanterne_abysse", Vector2(-6.0, 32.0), [["lanterne_abysse", 0.0, 0.0, 0], ["statue_hippocampe", -1.7, 0.3, 0], ["statue_hippocampe", 1.7, 0.3, 0, 1]])
+	# 0.25 : le coin du Volcan, le coin du Grand Froid, un passage secret avec son bouton, et le banc de touche près du but
+	_corner_of("statue_salamandre", Vector2(64.0, -16.0), [["statue_salamandre", 0.0, 0.0, 0], ["torche_volcan", -1.7, 0.3, 0], ["torche_volcan", 1.7, 0.3, 0], ["cheminee_volcan", -3.5, 0.9, 25], ["table_obsidienne", 0.0, 2.9, 0], ["fauteuil_basalte", -1.7, 2.9, 90],
+		["fauteuil_basalte", 1.7, 2.9, 270], ["relique_salamandre", 3.2, 1.1, 0]])
+	_corner_of("igloo_jardin", Vector2(58.0, -14.0), [["igloo_jardin", 0.0, 0.0, 0], ["bonhomme_eternel", -2.6, 1.0, 20], ["table_banquise", 3.1, 1.2, 0], ["fauteuil_traineau", 3.1, 2.9, 180], ["relique_cloche", -2.5, 3.0, 0]])
+	_corner_of("grand_portail", Vector2(50.0, -12.0), [["grand_portail", 0.0, 0.0, 0], ["haie_secrete", -2.1, 0.0, 0], ["haie_secrete", 2.1, 0.0, 0], ["gros_bouton", 1.9, 1.3, 0]])
+	_corner_of("banc_touche", Vector2(32.0, 14.0), [["banc_touche", 0.0, 0.0, 0]])
 	for id: String in Vitrine.outdoors():
 		if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == id):
 			continue
@@ -494,6 +500,35 @@ func _newcomers() -> void:
 				print("NOUVEAU ", id, " ", p)
 				break
 	print("SUITE batiments=%d poses=%d, sans place : %s" % [w.batiments.size(), w.poses.size(), Vitrine.outdoors().filter(func(id: String) -> bool: return not w.poses.values().any(func(o: Dictionary) -> bool: return o.i == id))])
+
+
+func _corner_of(first: String, around: Vector2, items: Array) -> void:
+	## Des objets qui vont ensemble : on cherche, au plus près, l'endroit où ils tiennent tous sans se serrer, et l'on peut en faire le tour.
+	var w: Dictionary = Jeu.monde
+	if w.poses.values().any(func(o: Dictionary) -> bool: return o.i == first):
+		return
+	for ring in 40:
+		for k in (1 if ring == 0 else 16):
+			for turn: float in [0.0, 45.0, 315.0, 90.0, 270.0, 180.0]:
+				var c := around + Vector2.from_angle(k * TAU / 16.0) * ring * 0.5
+				var spots := items.map(func(i: Array) -> Vector2: return Batiments.local2(c, deg_to_rad(turn), i[1], i[2]))
+				var fine := true
+				for n in items.size():
+					var p: Vector2 = spots[n]
+					var wide: float = Poses.half_of(Db.items[items[n][0]]).length()
+					if _in_field(p) or po.check(items[n][0], p.x, p.y, fposmod(turn + float(items[n][3]), 360.0)) != "" or D.zone(p.x, p.y) != IslandData.Zone.HERBE or wm.touches(p, wide + 0.45):
+						fine = false
+						break
+				if not fine:
+					continue
+				for n in items.size():
+					_sweep(spots[n], 0.6)
+					var id := Monde.poser(w.poses, w, items[n][0], spots[n].x, spots[n].y, fposmod(turn + float(items[n][3]), 360.0), int(items[n][4]) if items[n].size() > 4 else 0)
+					po.put(id)
+				wm.build_grid()
+				print("COIN ", first, " ", c, " ", turn)
+				return
+	print("SANS COIN ", first)
 
 
 func _set_down(b: String, spots: Array) -> void:

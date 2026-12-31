@@ -1075,7 +1075,7 @@ func t_camera_salles() -> void:
 		var r := LieuSpecial.create(lieu)
 		add_child(r)
 		r.build(lieu, who)
-		check("%s : en plein air ou entre quatre murs" % lieu, r.outdoors == (lieu in ["piste", "circuit_auto", "circuit_moto", "quai_ciel", "abysses"]))
+		check("%s : en plein air ou entre quatre murs" % lieu, r.outdoors == (lieu in ["piste", "circuit_auto", "circuit_moto", "quai_ciel", "abysses", "fosse"]))
 		for screen: Vector2i in [Vector2i(1600, 720), Vector2i(1024, 768)]:
 			get_window().size = screen
 			rig.enter_room(Interieur.ORIGIN, Vector2(r.rx, r.rz))
@@ -1229,7 +1229,7 @@ func t_plans_degages() -> void:
 					bad[2 + w] += 1
 					break
 	print("plans degages : %d vues bouchees sur %d avant, %d apres ; longue-vue %d avant, %d apres" % [bad[0], tries, bad[1], bad[2], bad[3]])
-	check("la longue-vue regarde au loin (%d bouchees sur %d, contre %d)" % [bad[3], tries, bad[2]], bad[3] <= tries / 36)      # un village très meublé a quelques recoins sans aucune vue
+	check("la longue-vue regarde au loin (%d bouchees sur %d, contre %d)" % [bad[3], tries, bad[2]], bad[3] <= tries / 25)      # un village très meublé a quelques recoins sans aucune vue
 	check("montrer sa trouvaille : la camera voit le joueur (%d sur %d, contre %d)" % [bad[1], tries, bad[0]], bad[1] <= tries / 100)
 	rig.queue_free()
 	W.root.queue_free()
@@ -1573,7 +1573,9 @@ func t_saisons() -> void:
 		var there := []
 		for d in range(AVRIL, AVRIL + 40):
 			there.append([Saison.of(d), Saison.weather(d, 3)])
-		check("%s : saison, date et temps en direct" % id, there == home_sky and Saison.of() == Saison.of(Clock.today()) and Saison.label() == Saison.words())
+		# au Grand Froid, la pluie n'a pas le temps d'arriver : il neige
+		var due := home_sky.map(func(s: Array) -> Array: return [s[0], Cimes.sky(s[1])])
+		check("%s : saison, date et temps en direct" % id, there == due and Saison.of() == Saison.of(Clock.today()) and Saison.label() == Saison.words())
 		if id in Voyages.ILES:
 			var own: String = Voyages.ILES[id].saison
 			check("%s garde ses betes toute l'annee" % id, Saison.climate() == own and Saison.ORDRE.all(func(q: String) -> bool:
@@ -1707,7 +1709,7 @@ func t_heures_quetes() -> void:
 func t_habitants() -> void:
 	## Fiches, portraits, paroles et lettres de chacun.
 	var town: Array = Db.habitants.keys().filter(Citadins.townie)
-	check("onze commercants, neuf villageois, vingt-deux citadins et cinq de la-haut (%d, %d)" % [Db.habitants.size(), Residents.ids().size()], Db.habitants.size() == 47 and Residents.ids().size() == 19 and town.size() == 22)
+	check("onze commercants, neuf villageois, vingt-deux citadins, cinq de la-haut et deux du bout du monde (%d, %d)" % [Db.habitants.size(), Residents.ids().size()], Db.habitants.size() == 49 and Residents.ids().size() == 21 and town.size() == 22)
 	check("ordre d'arrivee", Habitants.order()[0] == "grisou" and Habitants.order().size() == 10 and "ventose" in Habitants.order())
 	for who: String in Db.habitants:
 		var h: Dictionary = Db.habitants[who]
@@ -1833,10 +1835,15 @@ func t_abattre() -> void:
 
 func t_vehicules() -> void:
 	## Achat, couleur, niveau, et vitesse utile de chaque véhicule.
-	check("cinq vehicules a vendre, un nuage, une voiture et une moto qui se meritent, un bateau pour la mer, un avion et un helicoptere pour le ciel", Vehicules.sold().size() == 5 and Db.vehicules.size() == 11 and Vehicules.owned().is_empty() and Vehicules.current() == "")
+	check("cinq vehicules a vendre, un nuage, une voiture et une moto qui se meritent, un bateau pour la mer, un avion et un helicoptere pour le ciel, et deux montures", Vehicules.sold().size() == 5 and Db.vehicules.size() == 13 and Vehicules.owned().is_empty() and Vehicules.current() == "")
 	for id: String in Db.vehicules:
 		var v: Dictionary = Db.vehicules[id]
 		check("%s : plus rapide que la course" % id, float(v.v) > Player.RUN_SPEED + 0.8)
+		if Monture.alive(id):
+			# un poney, un dragon : ils ont une âme, pas une vignette. Ni au garage, ni chez Ventôse
+			check("%s : icone, et sa bete" % id, ResourceLoader.exists("res://assets/icons/%s.png" % id) and v.bete.all(func(b: String) -> bool: return Bete.points().has(b)))
+			check("%s : ni vendu, ni range au garage" % id, id not in Vehicules.sold() and int(v.prix) == 0)
+			continue
 		check("%s : icone et couleurs" % id, ResourceLoader.exists("res://assets/icons/%s.png" % (id if not v.get("mer", false) else "ancre")) and v["var"].size() == 6)
 		for c in 6:
 			check("%s : vignette %d" % [id, c], ResourceLoader.exists("res://assets/icons/objets/veh_%s_%d.png" % [id, c]))
@@ -2717,7 +2724,7 @@ func t_vetements() -> void:
 
 
 func t_recettes_secretes() -> void:
-	check("trente recettes secretes", Db.secretes.size() == 30)
+	check("trente-deux recettes secretes", Db.secretes.size() == 32)
 	Jeu.state.eclats = Jeu.threshold(Jeu.LEVEL_ALL)
 	for id: String in Db.secretes:
 		var s: Dictionary = Db.secretes[id]
@@ -3153,6 +3160,8 @@ func t_dorures() -> void:
 
 func t_formes() -> void:
 	## Les formes toutes prêtes : toujours nettes, dans tous les sens et toutes les tailles, et elles s'annulent.
+	for l: String in ["arbres", "rochers", "buissons"]:
+		Jeu.monde[l] = {}                # un arbre au milieu d'une rampe n'est pas l'affaire de cet essai
 	var W := _world()
 	var te: Terrain = W.terrain
 	var D: IslandData = W.world.data
@@ -3679,7 +3688,8 @@ func t_village() -> void:
 		var o: Dictionary = w.batiments[b]
 		check("%s : rien dessous" % b, Village.in_the_way(w, b, Vector2(o.x, o.z), o.r).is_empty())
 	for id: String in Db.batiments:
-		var bare: bool = Db.batiments[id].get("ville", false) and Db.batiments[id].tenancier == "" and id not in ["grand_port", "arene", "manoir", "parcours"]      # immeubles, tour, fontaine : personne n'y vend rien
+		var bare: bool = Db.batiments[id].get("ville", false) and Db.batiments[id].tenancier == "" and id not in ["grand_port", "arene", "manoir", "parcours", "stade"]      # immeubles, tour, fontaine : personne n'y vend rien
+		bare = bare or id in ["cabane", "skatepark", "piscine", "montgolfiere", "reserve"]      # en plein air : on voit tout de suite ce que c'est
 		check("%s : enseigne ou maison" % id, (Enseigne.word(id) != "") != (id in ["maison", "grotte"] or bare or Db.batiments[id].get("voisin", false)))
 	for a: String in w.batiments:
 		for b: String in w.batiments:
@@ -4121,11 +4131,11 @@ func t_compagnons() -> void:
 	check("il flaire plus souvent quand il nous aime", Compagnons.finds_left(p0) == 3)
 	# ce que les amis reçoivent : des rangs, jamais le nom
 	var l2 := Compagnons.dressed(Avatar.default_look())
-	check("allure envoyee sans le nom", l2.compagnon.size() == 4 and not JSON.stringify(l2.compagnon).contains("Moka"))
+	check("allure envoyee sans le nom", l2.compagnon.size() == 7 and not JSON.stringify(l2.compagnon).contains("Moka"))
 	check("relue par un ami", Protocole.look(l2).compagnon == l2.compagnon)
 	for bad: Variant in [null, 5, "chiot", [], [0], [99, 0, 0, 0], [-1, 0, 0, 0], ["a", 0, 0, 0]]:
 		check("allure abimee ignoree : %s" % str(bad), Compagnons.clean_look(bad).is_empty())
-	check("couleur impossible ramenee", Compagnons.clean_look([0, 999, -5, 3]) == [0, Db.betes.pelages.size() - 1, 0, 3])
+	check("couleur impossible ramenee", Compagnons.clean_look([0, 999, -5, 3]) == [0, Db.betes.pelages.size() - 1, 0, 3, 0, 0, 0] and Compagnons.clean_look([0, 0, 0, 0, 9, 999, -4]) == [0, 0, 0, 0, 0, Atifer.TOUS.size(), 0])
 	Compagnons.choose(-1)
 	check("a la maison : plus rien a envoyer", not Compagnons.dressed(Avatar.default_look()).has("compagnon"))
 

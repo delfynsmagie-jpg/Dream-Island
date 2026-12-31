@@ -150,6 +150,14 @@ static func where(id: String) -> String:
 				return "tout au fond de la mer. Il te faut un petit bateau : Nérée en vend un" + ("" if Navigation.open() else ", au niveau %d" % Navigation.level())
 			return "au fond de la mer, dans " + String({"corail_lumineux": "le jardin de corail", "eponge_abysse": "la forêt de varech", "ecaille_abysse": "la plaine des lanternes", "cristal_marin": "la plaine des lanternes",
 				"encre_etoile": "la plaine des lanternes et près du temple", "perle_noire": "les grandes huîtres violettes"}[id]) + ". Va au large, saute de ton bateau et plonge"
+		"pierre_feu", "obsidienne", "fleur_braise", "opale_feu", "glace_bleue", "fleur_givre", "plume_neige", "perle_givre":
+			var isle := "volcan" if id in ["pierre_feu", "obsidienne", "fleur_braise", "opale_feu"] else "froid"
+			if not Voyages.opens(isle):
+				return ("sur l'île du Volcan. Nérée t'y emmène au niveau %d" if isle == "volcan" else "sur l'île du Grand Froid. Nérée t'y emmène au niveau %d") % int(Db.cles[isle])
+			var how: String = {"pierre_feu": "de petits cailloux sombres qui luisent, un peu partout par terre", "obsidienne": "par terre, sur la plage, et dans les rochers, à la pioche", "fleur_braise": "elles poussent un peu partout dans la cendre",
+				"opale_feu": "très rare, par terre ou dans les rochers", "glace_bleue": "par terre, sur la plage, et dans les rochers, à la pioche", "fleur_givre": "elles poussent un peu partout dans la neige", "plume_neige": "par terre, dans la neige et sur la plage",
+				"perle_givre": "très rare, par terre ou dans les rochers"}[id]
+			return ("sur l'île du Volcan : %s" if isle == "volcan" else "sur l'île du Grand Froid : %s") % how
 		"@fruit":
 			return "secoue les arbres"
 		"@poisson":

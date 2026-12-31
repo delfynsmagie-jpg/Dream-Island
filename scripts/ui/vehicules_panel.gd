@@ -13,11 +13,11 @@ func _init(first := "", at_home := false) -> void:
 	home = at_home
 	side_w = 400.0
 	cell = Vector2(150, 150)
-	for id: String in Vehicules.owned() if home else Vehicules.sold() + Vehicules.earned():
+	for id: String in Vehicules.wheels() if home else Vehicules.sold() + Vehicules.earned():      # ni poney ni dragon au garage
 		tabs.append([id, Db.vehicules[id].nom, Vehicules.ICONS[id]])
 	tab = first if first != "" else Vehicules.current()
-	if tab == "":
-		tab = Db.vehicules.keys()[0]
+	if not tabs.any(func(t: Array) -> bool: return t[0] == tab):
+		tab = Db.vehicules.keys()[0] if tabs.is_empty() else String(tabs[0][0])
 
 
 static func picture(id: String, c: int) -> Texture2D:

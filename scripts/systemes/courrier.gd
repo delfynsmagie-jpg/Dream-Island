@@ -26,6 +26,8 @@ const CADEAUX := {
 	"celestine": {"2": ["coton_nuage", 4], "4": ["tissu", 3], "6": ["mobile_etoiles", 1]}, "aurore": {"2": ["plume_aurore", 2], "4": ["eclat_soleil", 3], "6": ["boite_musique", 1]},
 	"lyra": {"2": ["fil_lumiere", 2], "4": ["poussiere_etoile", 1], "6": ["telescope", 1]}, "cendre": {"2": ["eclat_soleil", 2], "4": ["brasero", 1], "6": ["cheminee", 1]},
 	"azur": {"2": ["goutte_arc", 2], "4": ["globe", 1], "6": ["service_the", 1]},
+	# les deux du bout du monde : leurs lettres arrivent avec Nérée
+	"escarbille": {"2": ["pierre_feu", 2], "4": ["lampe_lave", 1], "6": ["statue_salamandre", 1]}, "gresil": {"2": ["plume_neige", 2], "4": ["lampe_aurore", 1], "6": ["bonhomme_eternel", 1]},
 }
 
 const LIFT := 1.42                   ## hauteur du logo, juste au-dessus de la boîte

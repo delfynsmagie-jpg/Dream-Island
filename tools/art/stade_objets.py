@@ -74,7 +74,7 @@ MEUBLES = {
     "cocarde_bronze": (lambda: cocarde("#CF8A50"), "Cocarde de bronze", "f", "deco", "partout", [["#63B98D", "#FFF1D6", "#CF8A50"], ["#4F8FE0", "#FFF1D6", "#CF8A50"], ["#D9453F", "#FFF1D6", "#CF8A50"], ["#8F7EE6", "#FFF1D6", "#CF8A50"]], "Troisième prix du concours. La plus jolie des trois, selon celui qui la porte.", dict(petit=True)),
     "echarpe_stade": (echarpe_stade, "Écharpe de supporter", "f", "deco", "partout", V, "À tendre très haut les soirs de match. Et les autres soirs aussi.", dict()),
     "ballon_geant": (ballon_geant, "Ballon géant", "m", "jeux", "partout", V, "Il ne passe pas la porte. On l'a gonflé dedans.", dict(rond=True, rayon=0.42)),
-    "banc_touche": (banc_touche, "Banc de touche", "m", "mobilier", "dehors", V, "La meilleure place pour donner des conseils que personne n'a demandés.", dict(assise=[[-0.36, 0.08, 0, 0.43], [0.30, 0.08, 0, 0.43]])),
+    "banc_touche": (banc_touche, "Banc de touche", "m", "mobilier", "dehors", V, "La meilleure place pour donner des conseils que personne n'a demandés.", dict(assise=[[-0.36, 0.08, 0, 0.18], [0.30, 0.08, 0, 0.18]])),
     "tableau_score": (tableau_score, "Tableau des scores", "m", "deco", "partout", V, "Trois à deux. Il est coincé, mais c'était un beau match.", dict(lum=[0, 1.0, 0.2, 0.8, 3.2, "#ffd84a"])),
     "coupe_stade": (coupe_stade, "Coupe du Stade", "f", "deco", "partout", V, "Elle contient deux litres de limonade. C'est écrit dessous.", dict(petit=True)),
     "statue_colosse": (statue_colosse, "Petit Colosse", "m", "deco", "partout", [["#7A66C2", "#FFB35C", "#FFD84A"], ["#D9453F", "#FFF1D6", "#FFD166"], ["#4F8FE0", "#FFD166", "#F0705E"]], "Pour ceux qui l'ont fait tomber. Celui-ci ne tape pas du poing.", dict(rond=True, rayon=0.46)),
