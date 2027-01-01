@@ -38,7 +38,7 @@ def globe_neige():
     ms += pose(bonhomme(0.38), T(-0.08, 0.30, 0.06)) + pose(sapin(0.24), T(0.12, 0.29, -0.04))
     for q in np.linspace(0, 2 * PI, 9)[:-1]: ms.append(Tu([(np.sin(q) * R * np.sin(t), 0.24 + R * 0.86 - R * np.cos(t) * 0.98, np.cos(q) * R * np.sin(t)) for t in np.linspace(0.55, PI - 0.05, 13)], 0.008, 0, H("#DDF1FF"), 5, glow=0.35))
     return ms + [Tu([(np.sin(q) * R, 0.24 + R * 0.86, np.cos(q) * R) for q in np.linspace(0, 2 * PI, 33)], 0.007, 0, H("#DDF1FF"), 5, glow=0.35), Sp(0.05, 0.03, 0.05, 0, 0.24 + R * 1.86, 0, 0, OR, 12, 8)] + [Sp(0.014, 0.014, 0.014, *p, 0, WHITE, 6, 5, glow=0.4) for p in ((-0.18, 0.62, 0.1), (0.15, 0.70, 0.1), (0.02, 0.78, -0.1), (0.2, 0.5, 0.12), (-0.05, 0.66, 0.2))]
-def igloo_jardin():
+def igloo_neige():
     ms = []; R = 0.98
     for i in range(5):
         t0, t1 = i * PI / 2 / 5, (i + 1) * PI / 2 / 5; n = max(5, int(round(14 * np.cos((t0 + t1) / 2))))
@@ -123,7 +123,7 @@ def bureau_inspectrice():
 def sablier_geant():
     ms = [Cy(0.26, 0.26, 0.06, 0, y, 0, 0, WOOD_D, 28, b=0.015) for y in (0.0, 0.98)] + [Cy(0.020, 0.020, 0.94, np.cos(a) * 0.21, 0.05, np.sin(a) * 0.21, 0, OR, 9) for a in np.radians((30, 150, 270))]
     return ms + [La([(0, 0.06), (0.15, 0.06), (0.165, 0.20), (0.10, 0.42), (0.018, 0.52), (0.10, 0.62), (0.165, 0.84), (0.15, 0.98), (0, 0.98)], 0, 0, 0, 0, H("#DDF3FC"), 26, glow=0.12), La([(0, 0.065), (0.148, 0.065), (0.12, 0.16), (0, 0.26)], 0, 0.0, 0, 1, None, 24, M=S(1.10, 1.0, 1.10)), La([(0.019, 0.54), (0.11, 0.66), (0.12, 0.72), (0, 0.70)], 0, 0, 0, 1, None, 24, M=S(1.06, 1.0, 1.06))]
-def bibliotheque_secrete():
+def bibliotheque_mystere():
     r = np.random.default_rng(9); ms = [B(1.30, 1.96, 0.06, 0, 0, -0.17, 0, WOOD_D, 0.01)] + [B(0.07, 2.0, 0.40, s * 0.645, 0, 0, 0, WOOD, 0.015) for s in (-1, 1)] + [B(1.24, 0.05, 0.38, 0, y, 0, 0, WOOD, 0.01) for y in (0.02, 0.50, 0.98, 1.46, 1.94)]; cs = [H(c) for c in ("#C9485B", "#4F6FA8", "#4FA38B", "#E9A23C", "#8F7EE6", "#F6E3C8", "#B5654A")]
     for y in (0.07, 0.55, 1.03, 1.51):
         x = -0.58
@@ -219,8 +219,8 @@ MEUBLES = {
     "mini_bowling": (mini_bowling, "Bowling de salon", "m", "deco", "partout", V, "Une piste à la taille du tapis. Les voisins du dessous comptent les abats.", dict()),
     "bonhomme_poche": (bonhomme_poche, "Bonhomme de poche", "m", "deco", "partout", V, "Il ne fond pas. Il a signé un papier.", dict(rond=True, rayon=0.34)),
     "globe_neige": (globe_neige, "Boule à neige", "f", "deco", "partout", V, "Secoue-la : le petit bonhomme râle, puis il rit.", dict(rond=True, rayon=0.37)),
-    "igloo_jardin": (igloo_jardin, "Igloo de jardin", "m", "deco", "partout", V, "Une chambre d'amis pour les amis qui ont trop chaud.", dict(rond=True, rayon=1.05)),
-    "boule_facettes": (boule_facettes_, "Boule à facettes", "f", "lumiere", "partout", V, "Deux cents petits miroirs, et pas un seul pour se coiffer.", dict(rond=True, rayon=0.34, lum=[0.10, 1.15, 0, 1.0, 4.2, "#f0d0ff"])),
+    "igloo_neige": (igloo_neige, "Petit igloo de neige", "m", "deco", "partout", V, "Une chambre d'amis pour les amis qui ont trop chaud.", dict(rond=True, rayon=1.05)),
+    "boule_disco": (boule_facettes_, "Boule du samedi soir", "f", "lumiere", "partout", V, "Deux cents petits miroirs, et pas un seul pour se coiffer.", dict(rond=True, rayon=0.34, lum=[0.10, 1.15, 0, 1.0, 4.2, "#f0d0ff"])),
     "dalle_disco": (dalle_disco, "Dalle disco", "f", "tapis", "partout", V, "Elle s'allume toute seule. Tes pieds aussi.", dict(plat=True)),
     "planche_legumes": (planche_legumes, "Planche du chef", "f", "deco", "partout", V, "Les légumes sont faux. Le couteau aussi. L'envie de manger est vraie.", dict(petit=True)),
     "marmite_cuivre": (marmite_cuivre, "Marmite en cuivre", "f", "deco", "partout", V, "Elle a servi à deux équipes en même temps. Elle n'en parle jamais.", dict(rond=True, rayon=0.44)),
@@ -241,7 +241,7 @@ MEUBLES = {
     "loupe_geante": (loupe_geante, "Loupe géante", "f", "deco", "partout", V, "Avec elle, une fourmi a l'air d'avoir des choses à cacher.", dict()),
     "bureau_inspectrice": (bureau_inspectrice, "Bureau de l'inspectrice", "m", "table", "partout", V, "Six tiroirs. Le septième est secret, alors on dit six.", dict()),
     "sablier_geant": (sablier_geant, "Sablier géant", "m", "deco", "partout", V, "Il mesure exactement le temps qu'il faut pour se demander combien de temps il mesure.", dict(rond=True, rayon=0.28)),
-    "bibliotheque_secrete": (bibliotheque_secrete, "Bibliothèque secrète", "f", "deco", "partout", V, "Tire le livre doré. Il ne se passe rien. Du moins, c'est ce qu'elle veut te faire croire.", dict()),
+    "bibliotheque_mystere": (bibliotheque_mystere, "Bibliothèque du mystère", "f", "deco", "partout", V, "Tire le livre doré. Il ne se passe rien. Du moins, c'est ce qu'elle veut te faire croire.", dict()),
     "coffre_enigme": (coffre_enigme, "Coffre aux énigmes", "m", "deco", "partout", V, "Quatre boutons, mille combinaisons, et à l'intérieur une petite feuille : « Bravo ».", dict()),
     "tasse_geante": (tasse_geante, "Tasse géante", "f", "deco", "partout", V, "Pour les très grosses faims de chocolat. Ou les bains de pieds.", dict(rond=True, rayon=0.58)),
     "table_damier": (table_damier, "Table à damier", "f", "table", "partout", V, "Une partie est commencée. C'est à toi de jouer.", dict()),
@@ -261,6 +261,7 @@ MEUBLES = {
 def main(only=()):
     modeles = "fiches" not in only; D = os.path.join(ROOT, "data"); meubles = json.load(open(os.path.join(D, "meubles.json"))); F, pose_ = meubles["objets"], {}
     for k, (fn, nom, gen, cat, lieu, var, desc, ex) in MEUBLES.items():
+        assert F.get(k, {}).get("glb", "maisons") == "maisons", k + " : ce nom est deja pris par un autre objet"
         d = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb="maisons")
         if modeles: semer_(k); m = mfinish([q for q in fn() if q is not None and len(q.f)]); pose_[k] = m; d["taille"], d["h"] = measure(m)
         else: d["taille"], d["h"] = F[k]["taille"], F[k]["h"]

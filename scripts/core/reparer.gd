@@ -52,8 +52,8 @@ static func world(w: Dictionary) -> void:
 		if w.get(list) is Dictionary:
 			things(w[list], CHOSES[list])
 	var B: Dictionary = Db.ile.maison
-	if w.get("batiments") is Dictionary and not (w.batiments as Dictionary).values().any(func(o: Dictionary) -> bool: return o.b == "maison"):
-		w.batiments["maison"] = {"b": "maison", "x": B.x, "z": B.z, "r": B.rot, "j": 0}      # on ne reste jamais sans maison
+	if w.get("batiments") is Dictionary and not w.has("creatif") and not (w.batiments as Dictionary).values().any(func(o: Dictionary) -> bool: return o.b == "maison"):
+		w.batiments["maison"] = {"b": "maison", "x": B.x, "z": B.z, "r": B.rot, "j": 0}      # on ne reste jamais sans maison, sauf sur une île créative
 	for list: String in ["betes", "annexes"]:
 		for id: Variant in box(w.get(list)).keys():
 			if not w[list][id] is Dictionary:

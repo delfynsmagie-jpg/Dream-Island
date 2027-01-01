@@ -364,6 +364,11 @@ static func poser(liste: Dictionary, w: Dictionary, objet: String, x: float, z: 
 	return id
 
 
+static func ponts_a_nous(w: Dictionary) -> int:
+	## Les ponts que l'on a bâtis. Celui de la rivière, « pont0 », était là avant nous.
+	return w.ponts.size() - (1 if w.ponts.has("pont0") else 0)
+
+
 static func numero(w: Dictionary) -> String:
 	## Numéro neuf. Chez un ami, il porte la marque du téléphone : deux joueurs ne donnent jamais le même.
 	w.n = int(w.n) + 1

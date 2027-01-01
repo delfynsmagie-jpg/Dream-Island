@@ -491,8 +491,6 @@ func _large() -> void:
 		for id: String in w[l[0]]:
 			if int(id.substr(1)) >= int(Db.ile.avant4[l[0]]) and not id.contains("n"):
 				na.put(l[1], id)
-	_lane([Vector2(-41.8, -25.6), Vector2(-36.5, -29.5), Vector2(-35.0, -37.5), Vector2(-37.6, -45.0), Vector2(-30.5, -49.4), Vector2(-20.0, -50.2), Vector2(-8.0, -50.0), Vector2(4.0, -52.0), Vector2(16.0, -52.5), Vector2(28.0, -50.5),
-		Vector2(39.5, -46.5), Vector2(48.0, -40.0), Vector2(49.4, -32.0), Vector2(48.8, -24.0), Vector2(50.0, -19.0)], Voirie.PAVE, 0.95)
 	_lane([Vector2(-37.6, -45.0), Vector2(-42.2, -51.5), Vector2(-42.0, -60.5), Vector2(-36.5, -66.2), Vector2(-26.0, -66.4), Vector2(-19.8, -60.5), Vector2(-19.6, -50.4)], 7, 0.62)      # le tour du lac
 	_lane([Vector2(-37.6, -45.0), Vector2(-45.0, -43.6), Vector2(-51.6, -40.6)], 0, 0.6)
 	_lane([Vector2(28.0, -50.5), Vector2(29.6, -58.0), Vector2(28.0, -65.0)], 0, 0.6)
@@ -500,6 +498,9 @@ func _large() -> void:
 	_lane([Vector2(13.3, -52.4), Vector2(13.3, -55.4)], 0, 0.6)
 	_lane([Vector2(61.2, 2.6), Vector2(66.4, -3.4), Vector2(74.0, -9.6), Vector2(84.6, -12.0)], 0, 0.6)
 	_lane([Vector2(-58.0, -8.6), Vector2(-66.0, -9.0), Vector2(-74.0, -11.0), Vector2(-84.6, -12.0)], 0, 0.6)
+	# la promenade en dernier : ses pavés passent par-dessus les sentiers
+	_lane([Vector2(-41.8, -25.6), Vector2(-36.5, -29.5), Vector2(-35.0, -37.5), Vector2(-37.6, -45.0), Vector2(-30.5, -49.4), Vector2(-20.0, -50.2), Vector2(-8.0, -50.0), Vector2(4.0, -52.0), Vector2(16.0, -52.5), Vector2(28.0, -50.5),
+		Vector2(39.5, -46.5), Vector2(48.0, -40.0), Vector2(49.4, -32.0), Vector2(48.8, -24.0), Vector2(50.0, -19.0)], Voirie.PAVE, 0.95)
 	wm.build_grid()
 	# le verger : cinq allées de fruits
 	_glade(Rect2(-68.5, -46.0, 17.0, 12.0))

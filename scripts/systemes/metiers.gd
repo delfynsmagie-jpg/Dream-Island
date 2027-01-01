@@ -4,7 +4,7 @@ extends Systeme
 ## Trois rangs par métier. Le rang suivant s'ouvre avec deux étoiles. Payé en piécettes, comme les autres jeux : entier pour les premiers de la journée.
 
 const LISTE := {
-	"service": {"nom": "Le service", "chef": "cumin", "lieu": "casserole", "icone": "manger", "aide": "Touche un plat, puis le client qui l'a commandé. Son anneau se vide : plus tu vas vite, plus il laisse de pourboire.",
+	"service": {"nom": "Le service", "chef": "cumin", "lieu": "casserole", "icone": "manger", "aide": "Passe devant le bar : les plats sautent dans tes bras. Approche-toi de celui qui a commandé, et le voilà servi. Son anneau se vide : plus tu vas vite, plus il laisse de pourboire.",
 		"invite": "Besoin d'aide en salle ?", "bouton": "Mettre le tablier"},
 	"bouquets": {"nom": "Les bouquets", "chef": "eglantine", "lieu": "verriere", "icone": "fleur", "aide": "Compose le même bouquet que sur l'image. Attention aux couleurs : une fleur en trop, et le client fait la moue.",
 		"invite": "Je peux faire des bouquets ?", "bouton": "Composer des bouquets"},

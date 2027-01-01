@@ -19,7 +19,7 @@ const INFO := {
 		"bonjour": ["Entre vite, tu laisses sortir la neige ! Flocon. Ici, c'est l'hiver, même en août.", "Ah ! Ton équipe t'attendait. L'autre aussi, mais avec des boules de neige."], "question": "Tu rejoins la bataille ?",
 		"regles": ["Deux équipes, les Rouges et les Bleus. Touche la boule de neige : elle part vers l'adversaire qui est devant toi.", "« Mur » en construit un, tout de suite. Il arrête les boules, mais pas longtemps.", "Trois boules reçues, et te voilà bonhomme de neige : tu repars de ton camp. La première équipe à trente touches gagne."],
 		"cartes": [["La grande bataille", "Six contre six, et des murs de neige.", "globe_neige", "ciel", "De 2 à 12 joueurs. Des habitants complètent les deux équipes.", "neige"]], "rangs": true,
-		"prix": [["bonhomme_poche", 45], ["globe_neige", 90], ["tenue:bonnet_flocon", 130], ["igloo_jardin", 210]],
+		"prix": [["bonhomme_poche", 45], ["globe_neige", 90], ["tenue:bonnet_flocon", 130], ["igloo_neige", 210]],
 		"rayon": ["Les prix de la Boule à Neige", "points de neige"],
 	},
 	"piste_danse": {
@@ -27,7 +27,7 @@ const INFO := {
 		"bonjour": ["Yo. Tempo. Je change de couleur avec la musique. C'est pratique, et un peu fatigant.", "Le sol s'ennuyait. Fais-lui plaisir, marche dessus en rythme."], "question": "On danse ?",
 		"regles": ["Les flèches montent. Touche la bonne quand elle arrive sur la ligne : juste à temps, c'est « Parfait ! ».", "Sans faute, ta série grandit, et tes points aussi.", "Plus on est nombreux à danser, plus le sol s'allume. Et toute la piste gagne un petit quelque chose."],
 		"cartes": [["Petit Nuage", "Doux, pour s'échauffer.", "note", "menthe", "De 1 à 12 danseurs, tous en même temps.", "danse"], ["Les Lampions", "Ça balance un peu plus.", "note", "ciel", "De 1 à 12 danseurs, tous en même temps.", "danse"], ["Minuit", "Vite, vite, vite !", "eclat", "corail", "De 1 à 12 danseurs, tous en même temps.", "danse"]],
-		"prix": [["boule_facettes", 60], ["dalle_disco", 90], ["tenue:lunettes_disco", 140]],
+		"prix": [["boule_disco", 60], ["dalle_disco", 90], ["tenue:lunettes_disco", 140]],
 		"rayon": ["Les prix de la piste", "points de danse"],
 	},
 	"cuisine_folle": {
@@ -83,7 +83,7 @@ const INFO := {
 		"bonjour": ["Chut ! Professeur Verrou. J'ai fermé la porte. Et la fenêtre. Et le tiroir où est la clé. Oups.", "Tu es revenu ! Par où ? Non, ne me dis rien, c'est l'énigme de demain."], "question": "Tu entres dans la Chambre Close ?",
 		"regles": ["La porte se referme. Pour sortir, il faut résoudre quatre mécanismes, l'un après l'autre.", "Chacun trouve des indices que les autres n'ont pas. Touche « Le dire » pour que tout le monde le sache.", "Seul, un habitant t'accompagne et te dit les siens. Tout change à chaque partie."],
 		"cartes": [["La Chambre Close", "Quatre mécanismes, et des indices cachés.", "cadenas", "lavande", "De 1 à 4 joueurs. Chacun voit un indice différent.", "mystere"]], "rangs": true,
-		"prix": [["sablier_geant", 55], ["bibliotheque_secrete", 110], ["tenue:cape_mystere", 140], ["coffre_enigme", 210]],
+		"prix": [["sablier_geant", 55], ["bibliotheque_mystere", 110], ["tenue:cape_mystere", 140], ["coffre_enigme", 210]],
 		"rayon": ["Les prix du professeur", "points de mystère"],
 	},
 	"cafe_jeux": {

@@ -12074,48 +12074,58 @@
    "cat": "lumiere",
    "lieu": "partout",
    "style": "",
-   "glb": "maisons",
+   "glb": "nouveau_salon",
    "taille": [
-    0.69,
-    0.49
+    0.33,
+    0.62
    ],
-   "h": 1.55,
-   "prix": 0,
-   "niv": 15,
-   "recette": {},
-   "desc": "Deux cents petits miroirs, et pas un seul pour se coiffer.",
+   "h": 1.18,
+   "prix": 300,
+   "niv": 8,
+   "recette": {
+    "cristal": 3,
+    "minerai": 2
+   },
    "var": [
     [
-     "#F0705E",
-     "#FFF6E2",
-     "#5B6FE0"
+     "#FF8D78",
+     "#FBF7F0",
+     "#F0C25A"
     ],
     [
-     "#F2B84B",
-     "#FFF6E2",
-     "#8F7EE6"
+     "#7FB9D9",
+     "#FFFFFF",
+     "#8E8AA0"
     ],
     [
-     "#4FA38B",
-     "#FFF6E2",
-     "#FF9DBB"
+     "#8CCFB4",
+     "#F7F3EA",
+     "#E58A72"
     ],
     [
-     "#4B3B8C",
-     "#F0EAFF",
-     "#FFD45E"
+     "#B9A5EE",
+     "#F5F1FA",
+     "#FFD35C"
     ]
    ],
-   "exclu": true,
+   "desc": "Mille petites lunes, et une seule chanson.",
    "rond": true,
-   "rayon": 0.34,
+   "rayon": 0.2,
    "lum": [
-    0.1,
-    1.15,
     0,
-    1.0,
-    4.2,
-    "#f0d0ff"
+    0.9,
+    0.25,
+    1.2,
+    4.8,
+    "#e8dcff"
+   ],
+   "tourne": [
+    "boule_miroir",
+    0,
+    0.88,
+    0,
+    "y",
+    0.8
    ]
   },
   "arbre_chat": {
@@ -21356,43 +21366,49 @@
    "nom": "Igloo de jardin",
    "genre": "m",
    "cat": "deco",
-   "lieu": "partout",
+   "lieu": "dehors",
    "style": "",
-   "glb": "maisons",
+   "glb": "cimes",
    "taille": [
-    2.14,
-    2.92
+    2.18,
+    2.3
    ],
-   "h": 1.55,
-   "prix": 0,
-   "niv": 15,
-   "recette": {},
-   "desc": "Une chambre d'amis pour les amis qui ont trop chaud.",
+   "h": 1.04,
+   "prix": 1600,
+   "niv": 20,
+   "recette": {
+    "glace_bleue": 10,
+    "plume_neige": 3,
+    "perle_givre": 1
+   },
+   "desc": "Une seule pièce, vue sur rien, très calme.",
    "var": [
     [
-     "#F0705E",
-     "#FFF6E2",
-     "#5B6FE0"
+     "#E0453F",
+     "#8A6248",
+     "#FFD35C"
     ],
     [
-     "#F2B84B",
-     "#FFF6E2",
-     "#8F7EE6"
+     "#3F8FD0",
+     "#6A5648",
+     "#FFFFFF"
     ],
     [
-     "#4FA38B",
-     "#FFF6E2",
-     "#FF9DBB"
-    ],
-    [
-     "#4B3B8C",
-     "#F0EAFF",
-     "#FFD45E"
+     "#8F7EE6",
+     "#5E4E62",
+     "#FFE08A"
     ]
    ],
-   "exclu": true,
    "rond": true,
-   "rayon": 1.05
+   "rayon": 1.02,
+   "lum": [
+    0.52,
+    0.12,
+    1.05,
+    0.9,
+    3.6,
+    "#ffd48a"
+   ]
   },
   "bonhomme_eternel": {
    "nom": "Bonhomme de neige éternel",
@@ -22002,42 +22018,69 @@
   "bibliotheque_secrete": {
    "nom": "Bibliothèque secrète",
    "genre": "f",
-   "cat": "deco",
-   "lieu": "partout",
+   "cat": "rangement",
+   "lieu": "dedans",
    "style": "",
-   "glb": "maisons",
+   "glb": "boutons",
    "taille": [
-    1.36,
-    0.63
+    1.34,
+    0.4
    ],
-   "h": 2.14,
-   "prix": 0,
-   "niv": 15,
-   "recette": {},
-   "desc": "Tire le livre doré. Il ne se passe rien. Du moins, c'est ce qu'elle veut te faire croire.",
+   "h": 1.85,
+   "prix": 520,
+   "niv": 5,
+   "recette": {
+    "bois": 16,
+    "minerai": 3,
+    "cristal": 1
+   },
    "var": [
     [
-     "#F0705E",
-     "#FFF6E2",
-     "#5B6FE0"
+     "#E58A72",
+     "#C79A6B",
+     "#FFD35C"
     ],
     [
-     "#F2B84B",
-     "#FFF6E2",
-     "#8F7EE6"
+     "#7FA9C9",
+     "#A87B55",
+     "#FFF1D6"
     ],
     [
-     "#4FA38B",
-     "#FFF6E2",
-     "#FF9DBB"
+     "#8DB87A",
+     "#E6C9A0",
+     "#FF8D78"
     ],
     [
-     "#4B3B8C",
-     "#F0EAFF",
-     "#FFD45E"
+     "#B9A5EE",
+     "#8A6248",
+     "#FFE08A"
     ]
    ],
-   "exclu": true
+   "desc": "Tirer le livre bleu. Non, l'autre bleu.",
+   "action": "porte_auto",
+   "porte": "glisse",
+   "piliers": [
+    [
+     -0.64,
+     0
+    ],
+    [
+     0.64,
+     0
+    ]
+   ],
+   "barre": [
+    0.6,
+    0.15
+   ],
+   "bouge": [
+    [
+     "bibliotheque_secrete_rayons",
+     0,
+     0.03,
+     0.02
+    ]
+   ]
   },
   "echarpe_stade": {
    "nom": "Écharpe de supporter",
@@ -24808,6 +24851,138 @@
     4.6,
     "#ffe0a8"
    ]
+  },
+  "igloo_neige": {
+   "nom": "Petit igloo de neige",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    2.14,
+    2.92
+   ],
+   "h": 1.55,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Une chambre d'amis pour les amis qui ont trop chaud.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 1.05
+  },
+  "boule_disco": {
+   "nom": "Boule du samedi soir",
+   "genre": "f",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    0.69,
+    0.49
+   ],
+   "h": 1.55,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Deux cents petits miroirs, et pas un seul pour se coiffer.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.34,
+   "lum": [
+    0.1,
+    1.15,
+    0,
+    1.0,
+    4.2,
+    "#f0d0ff"
+   ]
+  },
+  "bibliotheque_mystere": {
+   "nom": "Bibliothèque du mystère",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.36,
+    0.63
+   ],
+   "h": 2.14,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Tire le livre doré. Il ne se passe rien. Du moins, c'est ce qu'elle veut te faire croire.",
+   "var": [
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#5B6FE0"
+    ],
+    [
+     "#F2B84B",
+     "#FFF6E2",
+     "#8F7EE6"
+    ],
+    [
+     "#4FA38B",
+     "#FFF6E2",
+     "#FF9DBB"
+    ],
+    [
+     "#4B3B8C",
+     "#F0EAFF",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true
   }
  },
  "rythme": 2

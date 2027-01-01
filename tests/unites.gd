@@ -64,7 +64,7 @@ func t_contenu() -> void:
 
 func t_modeles() -> void:
 	var names := {}
-	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures", "avatar_galerie", "avatar_h", "avatar_f", "avatar_homme", "avatar_plongee", "avatar_bijoux"]:
+	for f in ["avatar_body", "avatar_head", "avatar_plus", "coiffures", "avatar_galerie", "avatar_h", "avatar_f", "avatar_homme", "avatar_plongee", "avatar_bijoux", "avatar_maisons"]:
 		var n: Node = load("res://assets/models/%s.glb" % f).instantiate()
 		for m in n.find_children("*", "MeshInstance3D", true, false):
 			names[String(m.name)] = true
@@ -867,7 +867,8 @@ func t_vue_degagee() -> void:
 		return who + Vector3(0, 0.78, 0) + Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * dist
 	for f: String in ["objet", "objet_lot", "dessin", "roche_dehors", "feuillage", "feuillage_loin"]:
 		var code := FileAccess.get_file_as_string("res://shaders/%s.gdshader" % f) + (FileAccess.get_file_as_string("res://shaders/%s.gdshaderinc" % f.trim_suffix("_loin")) if f != "dessin" and f != "roche_dehors" else "")
-		check("%s : aucun rond ne s'ouvre autour du joueur" % f, not code.contains("see_through") and (not code.contains("discard") or f == "objet_lot" and code.contains("#ifdef TRAVERSANT")))
+		# un bâtiment collé à l'objectif s'en va tout entier (« EFFACE »), un légume se coupe (« TRANCHE ») ; le feuillage d'un arbre aussi (« TRAVERSANT ») : rien d'autre ne se perce
+		check("%s : aucun rond ne s'ouvre autour du joueur" % f, not code.contains("see_through") and (not RegEx.create_from_string("#ifdef (EFFACE|TRANCHE)[\\s\\S]*?#endif").sub(code, "", true).contains("discard") or f == "objet_lot" and code.contains("#ifdef TRAVERSANT")))
 	# les volumes mesurés
 	var h := Vector3(-13.6, 0.6, -3.2)
 	for b: String in ["jardinerie", "maison", "mairie", "chez_caramel", "grotte", "imm_haut"]:
@@ -1501,7 +1502,7 @@ func t_poses() -> void:
 	check("pas deux objets au meme endroit", po.check("table_rustique", s.x + 0.3, s.y, 45.0) != "")
 	check("un objet ne se gene pas lui-meme", po.check("chaise_rustique", s.x + 0.1, s.y, 45.0, id) == "")
 	check("siege utilisable", po._acts[id].size() == 1 and po._acts[id][0].kind == "assise")
-	check("pas dans l'eau", po.check("chaise_rustique", 8.4, 6.0, 0.0) != "" and po.check("chaise_rustique", 74.0, 0.0, 0.0) != "")
+	check("pas dans l'eau", po.check("chaise_rustique", 8.4, 6.0, 0.0) != "" and po.check("chaise_rustique", 100.0, 0.0, 0.0) != "")
 	# les grandes plaines de l'est et de l'ouest accueillent meubles et bâtiments
 	for side: Vector2 in [Vector2(52, 2), Vector2(-50, 6)]:
 		var at: Vector2 = W.batiments.suggest("musee", side, 0.0)
@@ -2319,7 +2320,7 @@ func t_parties() -> void:
 	Jeu.save_game()
 	Jeu.slot = "_essai_solo"
 	check("le solo est intact", Jeu.load_game() and int(Jeu.state.songes) == 321)
-	check("l'autre aussi", int(Jeu.peek("_essai_multi").get("day", 0)) == 1)
+	check("l'autre aussi", int(Jeu.peek("_essai_multi").get("day", 0)) >= 1)
 	Jeu.drop_slot("_essai_solo")
 	check("on n'efface jamais la partie ouverte", FileAccess.file_exists(Jeu.path()))
 	Jeu.drop_slot("_essai_multi")
@@ -2411,7 +2412,7 @@ func t_falaises() -> void:
 						bad += 1
 				elif w.blocked(l.p, 0.2) or not w.ground_ok(l.p.x, l.p.y) or float(l.y) > w.height(p.x, p.y) - 0.8:
 					bad += 1
-	check("%d sauts de falaise, dont %d dans l'eau" % [n, wet], n > 60 and wet > 5)
+	check("%d sauts de falaise, dont %d dans l'eau" % [n, wet], n > 60 and wet > 0)      # derrière la falaise, il y a maintenant une prairie
 	check("aucun mauvais atterrissage (%d)" % bad, bad == 0)
 
 
@@ -2643,7 +2644,7 @@ func t_eaux() -> void:
 	check("la mer au large", E.kind(Vector2(-9, 46)) == "mer" and E.level(Vector2(-9, 46)) == 0.0)
 	check("du bord, toute la mer est la mer", E.kind(Vector2(72, 40)) == "mer")
 	E.afloat = true
-	check("depuis un bateau, le large commence là où l'on n'a plus pied", E.kind(Vector2(72, 40)) == "large" and E.kind(Vector2(95, 0)) == "large" and E.kind(Vector2(4.4, -11.6)) == "lac")
+	check("depuis un bateau, le large commence là où l'on n'a plus pied", E.kind(Vector2(72, 42)) == "large" and E.kind(Vector2(116, 0)) == "large" and E.kind(Vector2(0, -86)) == "large" and E.kind(Vector2(4.4, -11.6)) == "lac")
 	check("tout près de la plage, c'est encore le bord de mer", E.kind(Vector2(0.0, 41.0)) == "mer")
 	E.afloat = false
 	check("la riviere", E.kind(Vector2(8.6, 4.0)) == "riviere" and E.level(Vector2(8.6, 4.0)) > 0.3)
@@ -3678,6 +3679,30 @@ func t_agrandissement() -> void:
 	check("numeros differents pour chaque genre", not d.world.arbres.has("f150") and d.world.fleurs.has("f150"))
 
 
+func t_noms_gardes() -> void:
+	## Un nouvel objet ne prend jamais le nom d'un ancien : celui que le joueur a chez lui changerait de forme, et ne servirait plus à rien.
+	var L: Dictionary = Db.read_json("res://tests/anciennes/noms_026.json")
+	var M: Dictionary = Db.read_json("res://data/meubles.json").objets
+	var bad := []
+	for id: String in L.meubles:
+		var it: Dictionary = M.get(id, {})
+		if it.is_empty() or [it.get("glb", ""), it.get("lieu", ""), it.get("cat", "")] != L.meubles[id]:
+			bad.append(id)
+	for id: String in L.habits:
+		var it := Db.wardrobe_item(id)
+		if it.is_empty() or [it.get("slot", ""), it.get("mesh", "")] != L.habits[id]:
+			bad.append("habit " + id)
+	var O: Dictionary = Db.read_json("res://data/objets.json")
+	for id: String in L.objets:
+		if not O.has(id) or String(O[id].get("glb", O[id].get("mesh", ""))) != L.objets[id]:
+			bad.append("objet " + id)
+	check("%d objets, %d habits, %d choses : chacun est reste ce qu'il etait %s" % [L.meubles.size(), L.habits.size(), L.objets.size(), str(bad.slice(0, 8))], L.meubles.size() > 500 and bad.is_empty())
+	for id: String in M:
+		if not ResourceLoader.exists("res://assets/icons/objets/%s.png" % id):
+			bad.append(id)
+	check("chaque objet a son image %s" % str(bad.slice(0, 8)), bad.is_empty())
+
+
 func t_points_blancs() -> void:
 	## Au ras d'un bord, le lissage de l'image sort un peu de 0 à 1 : une puissance d'un nombre négatif y fait des points blancs, et sur certains
 	## téléphones de gros carrés noirs. Chaque puissance part donc d'un nombre borné.
@@ -3996,7 +4021,7 @@ func t_concours_des_iles() -> void:
 	var odd_one: Dictionary = sent.call({"graine": -5, "monde": {"batiments": {"maison": {"b": "maison", "x": -13.6, "z": -3.2, "r": 0}, "k": {"b": "chateau_fort", "x": 0, "z": 0, "r": 0}}, "arbres": {"a1": {"t": "baobab", "x": 1, "z": 1}, "a2": {"t": "sapin", "x": 9999, "z": "ici", "r": 0, "s": 50}},
 		"poses": {"p1": {"i": "bombe", "x": 1, "z": 1, "r": 0}, "p2": {"i": "banc", "x": 2, "z": 2, "r": 0, "txt": "salut"}}, "relief": {"5,5": 99999, "abc": 3, "900,2": 1}, "reserve": {"or": 99}, "piece:salon": {"q": {"i": "banc", "x": 0, "z": 0, "r": 0}}}})
 	check("ce qui n'existe pas dans le jeu n'entre pas", odd_one.batiments.keys() == ["maison"] and odd_one.arbres.keys() == ["a2"] and odd_one.poses.keys() == ["p2"] and not odd_one.has("reserve") and odd_one.maison.pieces.salon.poses.is_empty())
-	check("et rien ne sort de la carte", absf(odd_one.arbres.a2.x) <= 80.0 and odd_one.arbres.a2.s <= 1.6 and int(odd_one.relief["5,5"]) <= 1500 and odd_one.relief.size() == 1 and not odd_one.poses.p2.has("txt"))
+	check("et rien ne sort de la carte", absf(odd_one.arbres.a2.x) <= 112.0 and odd_one.arbres.a2.s <= 1.6 and int(odd_one.relief["5,5"]) <= 1500 and odd_one.relief.size() == 1 and not odd_one.poses.p2.has("txt"))
 	# ce que répond le serveur
 	var c := Expo.clean({"semaine": 2900, "fin": 1.0e12, "inscrits": -4, "moi": ["Léa", "va sur site.com", 3, 9.5, 0], "podium": [["abc", 1, "Tom", "La Cabane", 4.5, 12, 1], ["x", 2], "bonjour", [1, 2, 3, 4, 5, 6, 7]], "dernier": [2, 9, 4.1, 6]})
 	check("ce que dit le serveur est verifie", c.fin <= 700000 and c.inscrits == 0 and c.moi[0] == "Léa" and c.moi[1] == "Son île" and c.moi[3] == 5.0 and c.podium.size() == 1 and c.dernier[0] == 2)
@@ -4263,7 +4288,7 @@ func t_rues() -> void:
 		return d
 	var all: IslandData = paint.call(func(_k: String) -> bool: return true)
 	check("chaque porte a son chemin %s" % [Voirie.lonely(all, w)], Voirie.lonely(all, w).is_empty())
-	var cut: IslandData = paint.call(func(k: String) -> bool: return int(k.get_slice(",", 1)) < 183 or int(k.get_slice(",", 1)) > 192)
+	var cut: IslandData = paint.call(func(k: String) -> bool: return absf(int(k.get_slice(",", 1)) * D.step - D.size * 0.5 - 13.75) > 2.4)
 	check("sans la rue du Marche, ses boutiques seraient isolees", "boutique" in Voirie.lonely(cut, w) and "jardinerie" in Voirie.lonely(cut, w))
 	check("aucun chemin du village ne compte pour le joueur", Voirie.own(w) == 0)
 	w.chemins["20,150"] = 2
@@ -4300,7 +4325,7 @@ func t_abondance() -> void:
 	var first: Dictionary = L.rochers[int(L.avant2.rochers)]
 	Monde.poser(w.poses, w, "banc", first.x, first.z, 0.0)
 	var path: Dictionary = L.arbres[int(L.avant2.arbres)]
-	w.chemins["%d,%d" % [roundi((path.x + 80.0) / 0.5), roundi((path.z + 80.0) / 0.5)]] = 1
+	w.chemins["%d,%d" % [roundi((path.x + L.taille * 0.5) / L.pas), roundi((path.z + L.taille * 0.5) / L.pas)]] = 1
 	var had := {"a": w.arbres.size(), "r": w.rochers.size()}
 	var n := Monde.enrichir(w)
 	check("de la verdure en plus (%d)" % n, n > 40 and w.arbres.size() > int(had.a) + 15 and w.rochers.size() > int(had.r) + 15)

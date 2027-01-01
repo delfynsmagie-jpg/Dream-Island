@@ -14,8 +14,8 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "gene", "ranger", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "corps", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
-	"bouge": ["direct", "tout_bouge", "ports"],
-	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "aquarium", "carnet", "mairie", "biblio"],
+	"bouge": ["direct", "tout_bouge", "ports_partout", "modeler_hasard"],
+	"village": ["vitrine", "vitrine_nord", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "aquarium", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "remise", "balade", "palmares", "compagnon", "ferme", "animaux"],
 	"grotte": ["direct", "motifs", "grotte", "nouvel_an"],
@@ -26,6 +26,11 @@ const GROUPS := {
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"plaines": ["direct", "plaines", "expo", "vraies_fetes"],
 	"prairie": ["direct", "prairie"],
+	"camera": ["direct", "camera_fixe", "bords"],
+	"jeux3": ["direct", "chaises", "danse", "bowling", "neige_ville", "patinoire"],
+	"jeux4": ["direct", "minigolf", "voleur", "mode", "glisse"],
+	"jeux5": ["direct", "cuisine_folle", "mystere", "cafe_jeux", "studio_photo"],
+	"jeux6": ["direct", "hauts_forme", "grand_chantier", "grand_panneau", "croix"],
 	"volcan": ["direct", "cartes", "volcan", "lave", "forge"],
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
@@ -2540,7 +2545,10 @@ func e_vitrine() -> void:
 	await check("ile vitrine chargee : %d batiments, %d habitants" % [Jeu.monde.batiments.size(), main.folk.all.size()], Jeu.monde.batiments.size() == 34 and main.folk.all.size() == 16)
 	await pause(1.0)
 	await shot("vitrine")
-	# 0.27 : les terres neuves sont aménagées elles aussi, et l'on va partout à pied
+
+
+func e_vitrine_nord() -> void:
+	## 0.27 : sur l'île terminée, les terres neuves sont aménagées elles aussi, et l'on va partout à pied.
 	for v: Array in [["promenade", Vector2(-20.0, -50.2), 1.2, 12.0], ["lac", Vector2(-30.5, -48.8), 0.0, 13.0], ["verger", Vector2(-52.4, -40.4), 1.57, 13.0], ["foot", Vector2(-7.3, -53.2), 0.0, 14.0], ["fleurs", Vector2(13.3, -54.8), 0.0, 13.0], ["clairiere", Vector2(49.6, -55.4), 0.3, 12.0],
 			["plage", Vector2(28.0, -65.0), 0.2, 12.0], ["jardin", Vector2(64.6, -39.4), 0.0, 12.0], ["cote_est", Vector2(83.0, -11.8), -1.57, 12.0], ["cote_ouest", Vector2(-82.0, -11.8), 1.57, 12.0]]:
 		await check("%s : on y va a pied" % v[0], _reached(v[1]))
@@ -2704,10 +2712,10 @@ func e_prairie() -> void:
 	await steady()
 	await act()
 	if await check("a bord", await wait(func(): return main.player.floats() and playing(), 10.0)):
-		for q: Vector2 in [Vector2(-14, 60), Vector2(-40, 52), Vector2(-76, 40), Vector2(-101, 12), Vector2(-104, -20), Vector2(-96, -54), Vector2(-82, -74), Vector2(-62, -79), Vector2(-34, -86), Vector2(0, -86), Vector2(34, -86), Vector2(62, -79), Vector2(84, -73), Vector2(98, -52), Vector2(104, -20), Vector2(101, 12), Vector2(76, 40), Vector2(36, 54), Vector2(2, 56)]:
+		for q: Vector2 in [Vector2(-14, 60), Vector2(-40, 52), Vector2(-76, 40), Vector2(-101, 12), Vector2(-104, -20), Vector2(-96, -54), Vector2(-82, -74), Vector2(-62, -79), Vector2(-34, -86), Vector2(0, -86), Vector2(34, -86), Vector2(62, -79), Vector2(84, -74), Vector2(109, -62), Vector2(109, -32), Vector2(104, -12), Vector2(101, 12), Vector2(76, 40), Vector2(36, 54), Vector2(2, 56)]:
 			if not await check("en bateau par %.0f, %.0f" % [q.x, q.y], await sail_to(q, 3.5, 40.0)):
 				break
-			if q.x in [-96.0, -34.0, 34.0, 98.0]:
+			if q.x in [-96.0, -34.0, 34.0, 109.0]:
 				main.cam.yaw = atan2(q.x, q.y + 14.0)
 				main.cam.pitch = 0.5
 				main.cam.dist = 16.0

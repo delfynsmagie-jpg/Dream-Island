@@ -4,7 +4,7 @@ Il permet à des joueurs qui ne sont pas sur le même Wi-Fi de se retrouver, dan
 
 ## Ce qu'il fait
 
-- Il met jusqu'à douze joueurs dans la même ville, puis il en ouvre une autre.
+- Il met jusqu'à vingt joueurs dans la même ville, puis il en ouvre une autre. Il garde quatre places pour les amis de ceux qui y sont déjà.
 - Il fait passer leurs messages d'un téléphone à l'autre, sans les lire.
 - Pour une partie privée, il garde la dernière copie de l'île (1,2 Mo au plus), rangée sous un nom calculé à partir de son code, et la rend à celui qui a ce code. Personne n'y est venu depuis 200 jours : elle s'efface.
 - Il ne garde ni adresse, ni message, ni partie solo, et n'écrit aucun journal.
@@ -14,6 +14,8 @@ Il permet à des joueurs qui ne sont pas sur le même Wi-Fi de se retrouver, dan
 
 - Il tient le concours de la plus belle île, pour celles que l'on y inscrit : une copie de l'île, sans rien de personnel, gardée le temps de la semaine, et les cœurs qu'elle reçoit.
 - Il tient le marché des joueurs (`src/marche.js`) : ce que chacun pose sur son étal, à quel prix, et les colis qui attendent leur destinataire. Les prix sont bornés par `src/denrees.json`, la même table que le jeu. Ce qui n'est pas vendu en cinq jours revient à son propriétaire, et un colis reçu s'efface. On n'écrit rien : ni message, ni nom d'objet. Le nom du personnage ne reste que tant qu'il y a quelque chose sur son étal.
+
+- Il tient le grand chantier de la ville (`src/chantier.js`) : ce que chacun apporte au monument que toute la ville bâtit, avec une limite par jour et par personne, et les noms de ceux qui ont le plus donné. Un nom que trois joueurs ont signalé n'est plus montré.
 
 Le jeu, lui, vérifie tout ce qu'il reçoit : un autre joueur ne peut toucher ni à la partie, ni à l'île, ni au sac de personne. En ville, on se parle seulement avec des phrases toutes faites.
 

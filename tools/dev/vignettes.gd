@@ -328,6 +328,8 @@ func _buildings(only: String) -> void:
 		cam.near = 0.1
 		cam.size = maxf(hi.x - lo.x, hi.y - lo.y) * 0.96
 		cam.look_at_from_position(r * mid.x + u * mid.y + dir.normalized() * 40.0, r * mid.x + u * mid.y)
+		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			_studio(mi.material_override)
 		for i in 3:
 			await get_tree().process_frame
 		var im := vp.get_texture().get_image()

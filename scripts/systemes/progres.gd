@@ -557,7 +557,7 @@ static func reputation() -> Dictionary:
 		"habitants": mini(100, 10 + Residents.count() * 18),
 		"decor": mini(120, placed) + mini(60, kinds * 2),
 		"nature": mini(60, w.fleurs.size() / 5) + mini(40, w.arbres.size() / 3),
-		"chemins": mini(50, Voirie.own(w) / 12) + mini(20, w.ponts.size() * 10),
+		"chemins": mini(50, Voirie.own(w) / 12) + mini(20, Monde.ponts_a_nous(w) * 10),
 		"amitie": mini(100, Db.habitants.keys().reduce(func(a: int, h: String) -> int: return a + Jeu.hearts(h), 0) * 2),
 		"maison": int(w.maison.niveau) * 5,
 	}

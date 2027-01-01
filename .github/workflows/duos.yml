@@ -35,10 +35,15 @@ jobs:
           - { nom: foule, scenes: "foule:5 releve:2" }
           - { nom: aventures, scenes: "aventure mer abysses defis ensemble intrus" }
           - { nom: internet, scenes: "ws:prive ws:sortie ws:voyage ws:loin relais:internet relais:villes relais:rencontre" }
-          - { nom: visites, scenes: "ws:appel ws:visite ws:carnet deux:enville ws:nouveau" }
+          - { nom: visites, scenes: "ws:appel ws:visite ws:carnet deux:enville ws:nouveau ws:demenage" }
           - { nom: promenades, scenes: "ws:balade ws:barque ws:rallye ws:fosse ws:gestes ws:vivants" }
           - { nom: courses, scenes: "ws:stade ws:piste ws:petits ws:conte" }
           - { nom: donjons, scenes: "ws:donjons ws:cimes2 ws:partir" }
+          - { nom: ville-pleine, scenes: "deux:vingt" }
+          - { nom: maisons-1, scenes: "maisons1" }
+          - { nom: maisons-2, scenes: "maisons2" }
+          - { nom: maisons-3, scenes: "maisons3" }
+          - { nom: maisons-4, scenes: "maisons4" }
     steps:
       - uses: actions/checkout@v7
 

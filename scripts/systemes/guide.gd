@@ -178,7 +178,7 @@ const PAS := {
 	"concert": ["Jouer un morceau en entier", "La Scène des Étoiles est devant la grande tour. Monte dessus, choisis un morceau et un instrument, puis frappe les grosses touches quand les notes arrivent dessus.", "note", "grand_port"],
 	"deux_etoiles": ["Gagner deux étoiles", "Deux étoiles sur un même morceau. Commence par « Facile » : plus tu frappes au bon moment, plus les étoiles se remplissent.", "etoile", "grand_port"],
 	"trois_instruments": ["Essayer trois instruments", "Batterie, basse, guitare, clavier ou flûte : chacun joue ses notes à lui. Avec des amis, chacun prend le sien.", "guitare", "grand_port"],
-	"service": ["Servir au restaurant", "À Belle-Étoile, entre à La Casserole d'Étoiles et mets le tablier, près du bar. Touche un plat, puis le client qui l'a commandé.", "manger", "grand_port"],
+	"service": ["Servir au restaurant", "À Belle-Étoile, entre à La Casserole d'Étoiles et mets le tablier, près du bar. Passe devant le bar pour prendre les plats, puis approche-toi de celui qui les a commandés.", "manger", "grand_port"],
 	"bouquets": ["Composer des bouquets", "À La Verrière, Églantine a trop de commandes. Regarde le bouquet demandé, et fais le même, fleur par fleur.", "fleur", "grand_port"],
 	"tournee": ["Faire la tournée du courrier", "Un chariot plein de colis attend près du quai, à côté de la Maison des Voisins. On te prête un vélo : suis la flèche, passe sur chaque étoile.", "lettre", "grand_port"],
 	"rang_confirme": ["Passer au rang suivant", "Deux étoiles dans un métier, et le rang « Confirmé » s'ouvre : plus de monde, et une meilleure paie.", "medaille", "grand_port"],
@@ -235,7 +235,7 @@ const PAS := {
 	"colosse": ["Affronter le Colosse", "Il ne vient que le dimanche, au stade de Belle-Étoile. À cinq, on lui tire des ballons géants dessus.", "couronne", "grand_port"],
 
 	"restaurant": ["Construire ton restaurant", "À la mairie, choisis « Je voudrais bâtir… », puis ton restaurant. Six tables, une cuisine, et ta carte à toi.", "restaurant", "restaurant"],
-	"service_maison": ["Faire ton premier service", "Entre dans ton restaurant et touche la caisse. Écris ta carte avec les plats que tu sais cuisiner, puis lance un petit service.", "manger", "restaurant"],
+	"service_maison": ["Faire ton premier service", "Entre dans ton restaurant et touche la caisse. Écris ta carte avec les plats que tu sais cuisiner, puis lance un petit service : tu coupes, tu mélanges, tu fais cuire, et tu sers en t'approchant.", "manger", "restaurant"],
 	"vingt_clients": ["Servir vingt clients", "Un service après l'autre. Chaque client content parle de toi aux autres.", "medaille", "restaurant"],
 
 	"reserve": ["Construire la réserve", "À la mairie, choisis « Je voudrais bâtir… », puis la réserve. Un grand enclos, une mare, un abri, et beaucoup de calme.", "patte", "reserve"],
@@ -515,7 +515,7 @@ static func ok(id: String) -> bool:
 		"materiau":
 			return _stat("achats_atelier") > 0
 		"pont":
-			return not w.ponts.is_empty()
+			return Monde.ponts_a_nous(w) > 0
 		"gouter":
 			return _stat("achats_cafe") > 0
 		"cuisiner":
