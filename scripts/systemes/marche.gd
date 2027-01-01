@@ -21,7 +21,7 @@ const CADEAU := [25, "tirelire"]     ## à la vingt-cinquième vente
 const GARDE := 432000.0              ## cinq jours : ce qui n'est pas vendu revient
 ## la place du marché : le mien d'abord, à l'entrée ; les autres de part et d'autre de la rue. Place, et vers où il regarde
 const PLACES := [[Vector2(-28.6, 4.9), -1.0], [Vector2(-34.7, 4.9), 1.0], [Vector2(-28.6, 0.9), -1.0], [Vector2(-34.7, 0.9), 1.0], [Vector2(-28.6, -3.1), -1.0], [Vector2(-34.7, -3.1), 1.0]]
-const ENTREES := [Vector2(-31.6, 8.4), Vector2(-31.6, -6.2)]
+const ENTREES := [Vector2(-31.6, 11.4), Vector2(-31.6, -6.6)]
 const TOILES := [[Color("#f0705e"), Color("#fff6e8")], [Color("#5b9be8"), Color("#fff6e8")], [Color("#52bd92"), Color("#fff9e0")], [Color("#9a7bea"), Color("#fff2fa")], [Color("#ffc23d"), Color("#fff6e8")], [Color("#ff86b0"), Color("#fff6e8")]]
 const HABITANTS := 5                 ## habitants qui vendent aussi, chaque jour : le marché n'est jamais vide
 const HEURES := [9.0, 19.0]          ## à ces heures-là, deux d'entre eux se tiennent derrière leur étal
@@ -92,6 +92,11 @@ static func wanted(id: String, prix: int) -> bool:
 
 static func open_to_me() -> bool:
 	return Jeu.open("marche_joueurs") or Jeu.loose()
+
+
+func dealing() -> bool:
+	## Un achat ou une reprise est en route : on attend la réponse avant d'en demander un autre.
+	return busy and not _what.is_empty() and _what[0] in ["acheter", "retirer", "poser"]
 
 
 static func online() -> bool:
@@ -482,7 +487,7 @@ func load_world() -> void:
 		for s: int in [-1, 1]:
 			main.walk.add_circle(p.x + s * 2.85, p.y, 0.20)
 			var l := _words("Le marché des joueurs", 0.0042, Color("#fff6e8"))
-			l.position = Vector3(0, 2.78, 0.05 * s)
+			l.position = Vector3(0, 4.02, 0.05 * s)
 			l.rotation.y = 0.0 if s > 0 else PI
 			g.add_child(l)
 		_nodes.append(g)

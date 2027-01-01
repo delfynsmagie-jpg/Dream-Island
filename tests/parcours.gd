@@ -12058,6 +12058,7 @@ func e_marche_joueurs() -> void:
 	var l0: Array = first.lots[0]
 	Jeu.state.songes = 5000
 	mp.refresh()
+	await pause(0.3)
 	var had := Jeu.total(l0[1])
 	await press_node(mp._btns.get_child(0) as Control)
 	await pause(0.3)

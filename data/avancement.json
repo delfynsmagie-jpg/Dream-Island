@@ -5,14 +5,14 @@
    "id": "quetes",
    "nom": "Quêtes",
    "icone": "quete",
-   "max": 205,
+   "max": 213,
    "pts": 20
   },
   {
    "id": "chapitres",
    "nom": "Chapitres finis",
    "icone": "livre",
-   "max": 60,
+   "max": 63,
    "pts": 60
   },
   {
@@ -61,7 +61,7 @@
    "id": "objets",
    "nom": "Meubles différents",
    "icone": "meuble",
-   "max": 503,
+   "max": 509,
    "pts": 5
   },
   {
@@ -75,7 +75,7 @@
    "id": "succes",
    "nom": "Succès",
    "icone": "medaille",
-   "max": 152,
+   "max": 165,
    "pts": 40
   },
   {
@@ -103,7 +103,7 @@
    "id": "etoiles",
    "nom": "Étoiles des jeux",
    "icone": "etoile",
-   "max": 135,
+   "max": 171,
    "pts": 10
   }
  ]

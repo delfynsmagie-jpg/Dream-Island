@@ -24,15 +24,17 @@ var _g := RandomNumberGenerator.new()
 
 
 static func of_day(day: String, rank: int) -> Dedale:
-	## Parmi plusieurs tirages, celui dont le chemin a la longueur qui convient.
-	var best: Dedale = null
-	for k in 7:
+	## Parmi plusieurs tirages, celui dont le chemin a la longueur qui convient, et où tout trouve sa place : portes, dalles, clé, étoiles.
+	var l := []
+	for k in 14:
 		var d := Dedale.new()
 		d._draw("%s|%d|%d" % [day, rank, k], rank)
-		if best == null or absi(d.way.size() - int(TAILLES[rank].long)) < absi(best.way.size() - int(TAILLES[rank].long)):
-			best = d
-	best._furnish(rank)
-	return best
+		l.append([absi(d.way.size() - int(TAILLES[rank].long)), k, d])
+	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	for x: Array in l:
+		if (x[2] as Dedale)._furnish(rank):
+			return x[2]
+	return l[0][2]
 
 
 static func edge(a: Vector2i, b: Vector2i) -> Vector3i:
@@ -131,8 +133,11 @@ func _draw(seed_: String, rank: int) -> void:
 	way = route(start, goal)
 
 
-func _furnish(rank: int) -> void:
+func _furnish(rank: int) -> bool:
+	## Pose les portes et ce qui les ouvre. Faux si ce plan-là est trop petit : on en prendra un autre.
 	var t: Dictionary = TAILLES[rank]
+	if way.size() < 11:
+		return false
 	# les portes, régulièrement le long du chemin
 	var n: int = t.portes.size()
 	var at := []
@@ -150,6 +155,8 @@ func _furnish(rank: int) -> void:
 		var l := _quiet(zone, taken)
 		if gates[k].genre == "cle":
 			# la clé : au fond, loin de la porte
+			if l.is_empty():
+				return false
 			l.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return int(by_gate[a]) > int(by_gate[b]) if by_gate[a] != by_gate[b] else _first(a, b))
 			gates[k].cle = l[mini(_g.randi_range(0, 1), l.size() - 1)]
 			taken[gates[k].cle] = true
@@ -165,6 +172,8 @@ func _furnish(rank: int) -> void:
 				if s > bs:
 					bs = s
 					best = [l[i], l[j]]
+		if best.is_empty():
+			return false
 		gates[k].dalles = best
 		taken[best[0]] = true
 		taken[best[1]] = true
@@ -185,6 +194,7 @@ func _furnish(rank: int) -> void:
 	for k in mini(int(t.etoiles), spots.size()):
 		stars.append(spots[k])
 		taken[spots[k]] = true
+	return stars.size() >= 3
 
 
 func _all() -> Array[Vector2i]:

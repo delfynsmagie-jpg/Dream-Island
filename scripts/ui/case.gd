@@ -92,7 +92,7 @@ func _draw_case() -> void:
 		var s := "×%d" % count
 		var fs := 22
 		var w := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var br := Rect2(r.end - Vector2(w + 18, 32), Vector2(w + 14, 28))
+		var br := Rect2(r.end - Vector2(w + 18, 32) if cap == "" else Vector2(r.end.x - w - 18, r.position.y + 4), Vector2(w + 14, 28))      # jamais sur la légende
 		draw_style_box(Style.box(Style.NUIT, 14, 0, 0), br)
 		draw_string(Style.F_TITRE, br.position + Vector2(7, 21), Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 	if mark != "":

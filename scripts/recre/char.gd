@@ -20,7 +20,7 @@ const COULEURS := [
 ]
 const DEVANT := [["", "Rien", "fermer"], ["couronne", "Couronne de fleurs", "fleur"], ["grand_noeud", "Grand nœud", "style"], ["gros_yeux", "Gros yeux", "oeil"], ["coeur_avant", "Cœur", "coeur"], ["trompettes", "Trompettes", "sifflet"]]
 const DESSUS := [["", "Rien", "fermer"], ["arche_ballons", "Arche de ballons", "ballon"], ["grappe_ballons", "Ballons", "parade"], ["etoile_geante", "Étoile géante", "etoile"], ["parasol", "Parasol", "parachute"], ["arc_ciel", "Arc-en-ciel", "nuage"], ["drapeaux", "Drapeaux", "drapeau"]]
-const COTES := [["", "Rien", "fermer"], ["fanions", "Fanions", "fetes"], ["fleurs", "Fleurs", "fleur"], ["lampions", "Lampions", "lune"], ["rubans", "Rubans", "style"], ["etoiles", "Étoiles", "etoile"]]
+const COTES := [["", "Rien", "fermer"], ["fanions", "Fanions", "drapeau"], ["fleurs", "Fleurs", "fleur"], ["lampions", "Lampions", "lune"], ["rubans", "Rubans", "style"], ["etoiles", "Étoiles", "etoile"]]
 const KLAXONS := [["corne", "Corne"], ["sonnette", "Sonnette"], ["sifflet", "Sifflet"], ["couine", "Couic"], ["ocarina", "Ocarina"], ["rire", "Rire"]]
 const CONFETTIS := [["etoile", "Étoiles"], ["coeur", "Cœurs"], ["petale", "Pétales"], ["feuille", "Feuilles"], ["note", "Notes"], ["bulle", "Bulles"]]
 

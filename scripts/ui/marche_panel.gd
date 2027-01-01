@@ -12,6 +12,7 @@ var _purse: Label
 var _n := 1
 var _prix := 2                       ## lequel des cinq prix
 var _for := ""                       ## l'objet dont on règle le prix
+var _was := ""                       ## ce qui est affiché : on ne redessine que si quelque chose a changé, un doigt peut être posé dessus
 
 
 func _init(m: Marche, stall := "", first := "acheter") -> void:
@@ -35,7 +36,11 @@ func _build() -> void:
 func refresh() -> void:
 	if not is_inside_tree():
 		return
+	var now := str([tab, sel, entries(tab), market.trouble, market.dealing(), market.left, int(Jeu.state.songes), _n, _prix, _purse != null])
+	if now == _was:
+		return
 	super()
+	_was = str([tab, sel, entries(tab), market.trouble, market.dealing(), market.left, int(Jeu.state.songes), _n, _prix, _purse != null])
 	if _purse:
 		_purse.text = "%d piécettes" % int(Jeu.state.songes)
 		_layout()
@@ -43,6 +48,13 @@ func refresh() -> void:
 
 func _layout() -> void:
 	super()
+	if tab == "vendre" and _icon and sel != "":
+		# les deux réglages et le total tiennent sans faire défiler
+		var cut := _icon.size.y - 84.0
+		_icon.size = Vector2(84, 84)
+		_icon.position.x = side_w * 0.5 - 42.0
+		_text_sc.position.y -= cut
+		_text_sc.size.y += cut
 	if _purse:
 		_purse.reset_size()
 		_purse.position = Vector2(card.size.x - _purse.size.x - 100, 26)
@@ -117,14 +129,14 @@ func _buy_sheet(id: String) -> Dictionary:
 	var gold := int(Jeu.state.songes)
 	if not s.has("habitant"):
 		Langue.keep([s.nom])
-	var lines := [[Style.icon("songe"), "%d piécettes pièce" % one if n > 1 else "%d piécettes" % one, gold >= one, Besoins.OR], [Style.icon("balance"), mood(l[1], one), true, Style.LAVANDE]]
+	var lines := [[Style.icon("songe"), "%d piécettes l'unité" % one if n > 1 else "%d piécettes" % one, gold >= one, Besoins.OR], [Style.icon("balance"), mood(l[1], one), true, Style.LAVANDE]]
 	if Jeu.total(l[1]) > 0:
 		lines.append([Style.icon("coffre"), "Tu en as %d" % Jeu.total(l[1])])
 	if market.trouble != "":
 		lines.append([null, market.trouble, false])
-	var b := [["Acheter 1 : %d" % one if n > 1 else "Acheter : %d" % one, Style.MENTHE, "songe", func() -> void: _buy(s, l, 1), not market.busy and gold >= one, true]]
+	var b := [["Acheter 1 : %d" % one if n > 1 else "Acheter : %d" % one, Style.MENTHE, "songe", func() -> void: _buy(s, l, 1), not market.dealing() and gold >= one, true]]
 	if n > 1:
-		b.append(["Acheter les %d : %d" % [n, one * n], Style.CIEL, "panier", func() -> void: _buy(s, l, n), not market.busy and gold >= one * n, true])
+		b.append(["Acheter les %d : %d" % [n, one * n], Style.CIEL, "panier", func() -> void: _buy(s, l, n), not market.dealing() and gold >= one * n, true])
 	if not s.has("habitant"):
 		b.append(["Ce nom ne va pas", Style.SABLE, "drapeau", func() -> void: _report(s)])
 	return {"tex": Db.icon(l[1]), "nom": Db.item_name(l[1]), "sous": "L'étal de %s" % s.nom, "lignes": lines, "boutons": b}
@@ -153,7 +165,7 @@ func _mine_sheet(id: String) -> Dictionary:
 		lines.append([Style.icon("chrono"), "En chemin vers le marché…"])
 	else:
 		lines.append([Style.icon("chrono"), _wait(l)])
-	return {"tex": Db.icon(l[1]), "nom": Db.item_name(l[1]), "sous": "%d sur ton étal" % n, "lignes": lines, "boutons": [] if l[4] == "envoi" else [["Reprendre", Style.PECHE, "sac", func() -> void: market.take_back(l), not market.busy]]}
+	return {"tex": Db.icon(l[1]), "nom": Db.item_name(l[1]), "sous": "%d sur ton étal" % n, "lignes": lines, "boutons": [] if l[4] == "envoi" else [["Reprendre", Style.PECHE, "sac", func() -> void: market.take_back(l), not market.dealing()]]}
 
 
 func _wait(l: Array) -> String:
@@ -182,7 +194,7 @@ func _sell_sheet(id: String) -> Dictionary:
 		lines.append([Style.icon("amis"), "Les habitants l'achètent aussi", true, Style.MENTHE])
 	else:
 		lines.append([Style.icon("profil"), "Trop cher pour les habitants", true, Style.CORAIL])
-	return {"tex": Db.icon(id), "nom": Db.item_name(id), "sous": "Tu en as %d" % Jeu.total(id), "regler": true, "lignes": lines,
+	return {"tex": Db.icon(id), "nom": Db.item_name(id), "lignes": lines,
 		"boutons": [["Poser sur mon étal", Style.MENTHE, "etal", func() -> void: _sell(id), not full and (not Marche.online() or int(market.left.poses) > 0), true]]}
 
 
@@ -198,13 +210,13 @@ func _show_sheet() -> void:
 	box.add_child(_dial("Combien", "%d" % _n, "sur %d" % mini(Marche.PIECES, Jeu.total(sel)), func(s: int) -> void: _n += s, _n > 1, _n < mini(Marche.PIECES, Jeu.total(sel))))
 	box.add_child(_dial("Prix", "%d" % l[_prix], HUMEURS[_prix], func(s: int) -> void: _prix += s, _prix > 0, _prix < 4))
 	_text.add_child(box)
-	_text.move_child(box, 2)
+	_text.move_child(box, 1)
 
 
 func _dial(what: String, big: String, small: String, turn: Callable, less: bool, more: bool) -> Control:
 	var r := Control.new()
 	r.name = what
-	r.custom_minimum_size = Vector2(side_w - 16.0, 76)
+	r.custom_minimum_size = Vector2(side_w - 16.0, 74)
 	r.mouse_filter = MOUSE_FILTER_PASS
 	r.draw.connect(func() -> void:
 		var w := r.size.x
@@ -239,6 +251,7 @@ func _buy(s: Dictionary, l: Array, n: int) -> void:
 		Son.play("refus", -6.0)
 		market.trouble = why
 	else:
+		market.trouble = ""
 		Settings.vibrate(15)
 	refresh()
 

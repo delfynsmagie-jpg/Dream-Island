@@ -5547,18 +5547,19 @@ func t_groupe() -> void:
 
 
 func t_recre() -> void:
-	## La récré : quatre jeux, trois difficultés, des cadeaux qui existent, assez d'habitants sans magasin, et des annonces toujours vérifiées.
+	## La récré : huit jeux, trois difficultés, des cadeaux qui existent, assez d'habitants sans magasin, et des annonces toujours vérifiées.
 	Jeu.state = Jeu.new_state()
-	check("quatre jeux, trois difficultés", Recre.JEUX.size() == 4 and Recre.DUR.size() == 3 and Recre.PAIE.size() == 4 and Recre.FOIS.size() == 3)
+	check("huit jeux, trois difficultés", Recre.JEUX.size() == 8 and Recre.most() == 72 and Recre.DUR.size() == 3 and Recre.PAIE.size() == 4 and Recre.FOIS.size() == 3)
 	for g: String in Recre.JEUX:
 		var f: Dictionary = Recre.JEUX[g]
 		check("%s : un dessin, une phrase, une aide" % g, ResourceLoader.exists("res://assets/icons/%s.png" % f.icone) and f.dit != "" and f.aide != "" and Recre.EQUIPIERS.has(g))
 		check("%s : une étape de quête" % g, Guide.PAS.has("jeu_" + g) and not Guide.ok("jeu_" + g))
+		Jeu.stat("recre_" + g)
 		Jeu.stat("gagne_" + g)
 		check("%s : gagner coche l'étape" % g, Guide.ok("jeu_" + g))
 	var last := 0
 	for c: Array in Recre.CADEAUX:
-		check("cadeau %s : il existe, on ne peut pas l'acheter" % c[1], Db.items.has(c[1]) and Db.items[c[1]].get("exclu", false) and int(c[0]) > last and int(c[0]) <= 36)
+		check("cadeau %s : il existe, on ne peut pas l'acheter" % c[1], Db.items.has(c[1]) and Db.items[c[1]].get("exclu", false) and int(c[0]) > last and int(c[0]) <= Recre.most())
 		last = c[0]
 	check("le tapis du chapitre existe", Db.items.has("tapis_couleurs"))
 	var free := Db.habitants.keys().filter(func(w: String) -> bool: return Citadins.townie(w) and not Citadins.keeper(w))
@@ -5595,6 +5596,23 @@ func t_recre() -> void:
 	check("les équipes aussi", Recre.checked(4, 7, teams).camps == {4: 0, 7: 1})
 	teams.camps = "rouge"
 	check("sans équipe donnée, tous chez les Soleils", Recre.checked(4, 7, teams).camps == {4: 0, 7: 0})
+	# les jeux où chacun joue pour soi : douze habitants en réserve, un tirage, et selon le jeu des questions ou des chars
+	var twelve := free.slice(0, 12)
+	for g: String in Recre.CHACUN:
+		var one := {"k": g, "r": 2, "eq": [4, 7], "qui": twelve, "graine": 1234567, "q": range(GrandQuiz.TOURS), "chars": {4: [1, 2, 3, 4, 1, 1, 1], 7: "rien", 9: [1]}}
+		var back := Recre.checked(4, 7, one)
+		check("%s : une annonce juste passe, et le tirage est borné" % g, not back.is_empty() and back.graine == 999999 and back.qui.size() == 12)
+		one.qui = twelve.slice(0, 5)
+		check("%s : il faut assez d'habitants pour compléter" % g, Recre.checked(4, 7, one).is_empty())
+		check("%s : il y a de quoi faire" % g, free.size() >= 12 and int(Recre.EQUIPIERS[g]) == 12)
+	check("parade : chacun son char, remis au propre", Recre.checked(4, 7, {"k": "parade", "r": 0, "eq": [4, 7], "qui": twelve, "chars": {4: [1, 2, 3, 4, 1, 1, 1], 7: "rien", 9: [1]}}).chars == {4: [1, 2, 3, 4, 1, 1, 1], 7: [0, 0, 0, 0, 0, 0, 0]})
+	check("quiz : une question inventée, et tout est refusé", Recre.checked(4, 7, {"k": "quiz", "r": 0, "eq": [4, 7], "qui": twelve, "q": range(GrandQuiz.TOURS - 1) + [99999]}).is_empty())
+	# les heures où tout compte double : une seule à la fois, et la parade seulement le samedi
+	for a: String in Recre.HEURES:
+		check("%s : une heure, dans la journée" % a, Recre.JEUX.has(a) and float(Recre.HEURES[a][1]) - float(Recre.HEURES[a][0]) == 1.0 and Affiche.hours_of(a).contains("%d h" % int(Recre.HEURES[a][0])))
+		check("%s : pas en même temps qu'un autre" % a, Recre.HEURES.keys().all(func(b: String) -> bool: return a == b or Recre.HEURES[a][1] <= Recre.HEURES[b][0] or Recre.HEURES[b][1] <= Recre.HEURES[a][0]))
+	for c: Array in Defis.HAIES + [Marche.CADEAU]:
+		check("cadeau %s : il existe, on ne peut pas l'acheter" % c[1], Db.items.has(c[1]) and Db.items[c[1]].get("exclu", false))
 	# la fenêtre du kiosque et celle du résultat s'ouvrent
 	for k in 3:
 		check("les étoiles de chaque difficulté", Recre.stars("cache", k) == 0)
@@ -6650,3 +6668,134 @@ func t_kiosque_devant() -> void:
 	var q := at - ahead * 3.0
 	l.add(Interactable.make("habitant", Vector3(q.x, 0, q.y) + Vector3(0.6, 0, 0), 1.75, "Parler", "parler", {"who": "x"}, 1), true)
 	check("a trois metres du kiosque, on parle a celui qui est la", l.best(Vector3(q.x, 0.8, q.y), ahead).kind == "habitant")
+
+
+func t_dedale() -> void:
+	## Le labyrinthe du jour, sur des mois de tirages : on peut toujours finir, et jamais en contournant une porte.
+	var sizes := [[], [], []]
+	var same := 0
+	for day in 150:
+		var name_ := "2027-%03d" % day
+		for r in 3:
+			var d := Dedale.of_day(name_, r)
+			var t: Dictionary = Dedale.TAILLES[r]
+			var n: int = d.gates.size()
+			var bad := ""
+			if d.route(d.start, d.goal).size() < 8:
+				bad = "chemin trop court"
+			if n != t.portes.size():
+				bad = "portes"
+			if d.reach(d.start, []).size() != d.w * d.h:
+				bad = "une allee ou l'on n'arrive jamais"
+			for k in n:
+				if not d.route(d.start, d.goal, [k]).is_empty():
+					bad = "la porte %d se contourne" % k
+				var shut := range(k, n)
+				var zone := d.reach(d.start, shut)
+				var g: Dictionary = d.gates[k]
+				if g.genre == "cle":
+					if not zone.has(g.cle) or g.cle in [d.start, d.goal]:
+						bad = "la cle %d n'est pas avant sa porte" % k
+				elif g.dalles.size() != 2 or g.dalles[0] == g.dalles[1] or not zone.has(g.dalles[0]) or not zone.has(g.dalles[1]):
+					bad = "les dalles de la porte %d" % k
+			var own := {}
+			for s in d.stars:
+				own[s] = true
+			if own.size() != d.stars.size() or d.stars.size() < 3 or d.stars.any(func(s: Vector2i) -> bool: return s in [d.start, d.goal]):
+				bad = "les etoiles"
+			if bad != "":
+				check("labyrinthe du %s, taille %d : %s" % [name_, r, bad], false)
+			sizes[r].append(d.way.size())
+			if day < 6:
+				var e := Dedale.of_day(name_, r)
+				check("le meme jour, le meme plan (%s, %d)" % [name_, r], e.walls() == d.walls() and e.stars == d.stars and str(e.gates) == str(d.gates))
+				if Dedale.of_day("2028-%03d" % day, r).walls() == d.walls():
+					same += 1
+	check("quatre cent cinquante labyrinthes, tous possibles", true)
+	check("et ils changent chaque jour", same == 0)
+	for r in 3:
+		var l: Array = sizes[r]
+		l.sort()
+		check("taille %d : de %d a %d allees jusqu'a la cloche" % [r, l[0], l[-1]], absi(int(l[75]) - int(Dedale.TAILLES[r].long)) <= 8)
+
+
+func t_grands_jeux() -> void:
+	## 1, 2, 3, soleil, le quiz et la parade : des tirages partagés, des questions justes, des chars complets.
+	for r in 3:
+		for n in 40:
+			var l := UnDeuxTrois.cycles(n * 77, n % 3, r)
+			if not range(l.size()).all(func(k: int) -> bool: return l[k].a <= l[k].n[0] and l[k].n[0] < l[k].n[1] and l[k].n[1] < l[k].n[2] and l[k].n[2] < l[k].s and l[k].s + UnDeuxTrois.TOURNE + float(UnDeuxTrois.RANGS[r].grace) < l[k].b and (k == 0 or l[k].a >= l[k - 1].b)):
+				check("soleil : un, deux, trois, soleil, dans l'ordre (%d, %d)" % [r, n], false)
+			if l[-1].b < UnDeuxTrois.DUREE or l.size() < 6:
+				check("soleil : il compte jusqu'au bout de la manche (%d, %d)" % [r, n], false)
+		check("soleil : le meme tirage, le meme rythme", UnDeuxTrois.cycles(5, 1, r) == UnDeuxTrois.cycles(5, 1, r) and UnDeuxTrois.cycles(5, 1, r) != UnDeuxTrois.cycles(6, 1, r))
+	check("soleil : on va plus vite que les habitants", UnDeuxTrois.RANGS.all(func(f: Dictionary) -> bool: return float(f.eux) < Player.RUN_SPEED * UnDeuxTrois.ALLURE))
+	var seen := {}
+	var per := [0, 0, 0]
+	for q: Dictionary in Db.quiz:
+		var l: Array = q.r
+		if l.size() != 4 or l.any(func(x: Variant) -> bool: return not x is String or x == "" or String(x).length() > 26) or l.duplicate().reduce(func(a: Dictionary, x: String) -> Dictionary:
+			a[x] = 1
+			return a, {}).size() != 4:
+			check("quiz : quatre reponses courtes et differentes (%s)" % q.q, false)
+		if seen.has(q.q) or not String(q.q).ends_with("?"):
+			check("quiz : une vraie question, une seule fois (%s)" % q.q, false)
+		seen[q.q] = 1
+		per[int(q.n)] += 1
+	check("quiz : de quoi jouer longtemps (%s)" % str(per), per.all(func(n: int) -> bool: return n >= GrandQuiz.TOURS * 2))
+	# les chars
+	var g := RandomNumberGenerator.new()
+	g.seed = 3
+	for k in 40:
+		var c := Char.draw(g)
+		if Char.clean(c) != c:
+			check("char : un tirage est toujours un char", false)
+	for f: Dictionary in Char.FORMES:
+		check("char : la forme %s existe" % f.id, Modeles.mesh("parade", f.id) != null)
+	for l: Array in [Char.DEVANT, Char.DESSUS, Char.COTES]:
+		for x: Array in l:
+			check("char : %s existe" % x[1], (x[0] == "" or Modeles.mesh("parade", x[0]) != null) and ResourceLoader.exists("res://assets/icons/%s.png" % x[2]))
+	var line := Defile.line()
+	check("parade : un vrai tour de la ville (%d m)" % int(line.get_baked_length()), line.get_baked_length() > 150.0)
+
+
+func t_marche_joueurs() -> void:
+	## Le marché des joueurs : la même table de prix que le serveur, des bornes qui tiennent, et rien qui se perd.
+	var there := FileAccess.get_file_as_string("res://serveur/src/denrees.json")
+	if there != "":
+		var d: Dictionary = JSON.parse_string(there)
+		check("le serveur connait les memes denrees (%d)" % d.size(), d.size() == Marche.goods().size())
+		for id: String in d:
+			if int(d[id]) != Marche.least(id):
+				check("%s : le serveur dit %d, le jeu %d" % [id, int(d[id]), Marche.least(id)], false)
+	for id: String in Marche.goods():
+		var l := Marche.prices(id)
+		if l.size() != 5 or int(l[0]) != Marche.least(id) or int(l[4]) != 2 * Marche.least(id) or not Marche.wanted(id, l[2]) or l[2] > l[3]:
+			check("%s : cinq prix, du plus doux au plus cher" % id, false)
+		if Db.icon(id) == null:
+			check("%s : une image" % id, false)
+	check("rien de ce qui est unique ne se vend", Marche.goods().keys().all(func(id: String) -> bool: return Db.items[id].type in Marche.TYPES))
+	check("un objet inconnu ne vaut rien", Marche.least("dragon") == 0 and Marche.most("hache") == 0)
+	for day in 60:
+		var l := Marche.holders("2027-%02d" % day)
+		if l.size() != Marche.HABITANTS or l.any(func(w: String) -> bool: return not Citadins.townie(w) or Citadins.keeper(w)):
+			check("les habitants du jour (%d)" % day, false)
+	check("ils changent", range(20).map(func(k: int) -> String: return str(Marche.holders("j%d" % k))).reduce(func(a: Dictionary, x: String) -> Dictionary:
+		a[x] = 1
+		return a, {}).size() >= 15)
+	var was: Dictionary = Jeu.state
+	var slot: String = Jeu.slot
+	var cle: String = Settings.get_v("cle_marche")
+	Settings.values.cle_marche = "0".repeat(64)
+	Jeu.slot = ""
+	var one := Marche.key()
+	Jeu.slot = "_commune"
+	check("chaque partie a sa propre cle, et jamais celle du telephone", Marche.key() != one and one.length() == 64 and one != "0".repeat(64) and Marche.number().length() == 24)
+	Jeu.slot = slot
+	Settings.values.cle_marche = cle
+	# trois colis arrivent deux fois : ils ne comptent qu'une fois
+	Jeu.state = Jeu.new_state()
+	Jeu.state.songes = 100
+	check("une boite vide", Marche.clean_lots(null).is_empty() and Marche.clean_lots("x").is_empty() and Marche.clean_lots([[1, 2, 3, 4]]).is_empty())
+	Jeu.state = was
+

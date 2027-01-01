@@ -153,15 +153,15 @@ def etal():
 def portique():
     """L'entree du marche, en travers de la rue : deux mats, une banderole. Passage de 5,2 m."""
     ms = []
-    for s_ in (-1, 1): ms += [Cy(0.17, 0.15, 0.20, s_ * 2.85, 0, 0, 0, CREME, 22), Cy(0.065, 0.055, 3.50, s_ * 2.85, 0.16, 0, 0, BOIS_C, 14), Sp(0.11, 0.11, 0.11, s_ * 2.85, 3.74, 0, 0, GOLD, 16, 10)]
+    for s_ in (-1, 1): ms += [Cy(0.17, 0.15, 0.20, s_ * 2.85, 0, 0, 0, CREME, 22), Cy(0.070, 0.055, 4.72, s_ * 2.85, 0.16, 0, 0, BOIS_C, 14), Sp(0.11, 0.11, 0.11, s_ * 2.85, 4.96, 0, 0, GOLD, 16, 10)]
     V, F_ = [], []; n = 26
-    for i in range(n + 1): t = i / n; x = -2.80 + 5.60 * t; y = 3.40 - 0.42 * sin(PI * t); V += [(x, y, 0.0), (x, y - 0.52, 0.0)]
+    for i in range(n + 1): t = i / n; x = -2.80 + 5.60 * t; y = 4.62 - 0.36 * sin(PI * t); V += [(x, y, 0.0), (x, y - 0.52, 0.0)]
     for i in range(n): a = 2 * i; F_ += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
     for inv in (0, 1): ms.append(z2(facette([(x, y, z + (0.008 if not inv else -0.008)) for x, y, z in V], [(a, c, b) for a, b, c in F_] if inv else F_, WHITE), 1))
     for k in range(17):
-        t = (k + 0.5) / 17; x = -2.80 + 5.60 * t; y = 2.88 - 0.42 * sin(PI * t); ms.append(Ex([(-0.13, 0), (0.13, 0), (0, -0.24)], 0.012, 0, 0, 0, 0, [SOLEIL, MENTHE_, CORAIL_, CIEL_][k % 4], 0.003, M=T(x, y, 0)))
+        t = (k + 0.5) / 17; x = -2.80 + 5.60 * t; y = 4.10 - 0.36 * sin(PI * t); ms.append(Ex([(-0.13, 0), (0.13, 0), (0, -0.24)], 0.012, 0, 0, 0, 0, [SOLEIL, MENTHE_, CORAIL_, CIEL_][k % 4], 0.003, M=T(x, y, 0)))
     for s_ in (-1, 1):
-        for k in range(5): a = k * 72; ms.append(Sp(0.075, 0.075, 0.05, s_ * 2.85 + 0.10 * cos(np.radians(a)), 3.34 + 0.10 * sin(np.radians(a)), 0.07, 0, ROSE_ if s_ > 0 else SOLEIL_C, 9, 6))
+        for k in range(5): a = k * 72; ms.append(Sp(0.075, 0.075, 0.05, s_ * 2.85 + 0.10 * cos(np.radians(a)), 4.56 + 0.10 * sin(np.radians(a)), 0.07, 0, ROSE_ if s_ > 0 else SOLEIL_C, 9, 6))
     return ms
 
 

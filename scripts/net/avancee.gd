@@ -346,8 +346,11 @@ static func counters() -> Dictionary:
 				"vol_anneaux", "vol_colis", "vol_ballons", "etoiles_vol", "vols", "appareils", "geants_peches",
 				"sauts_mer", "abysses", "abysse_prises", "abysses_fond", "perles_noires", "coffres_epave", "temples", "bernards", "bernards_0", "bernards_1"]:
 			_counters[k] = true
-		for k: String in ["cherche", "cache", "couleurs", "fanions"]:
+		for k: String in Recre.JEUX:
 			_counters["gagne_" + k] = true
+			_counters["recre_" + k] = true
+		for k: String in ["labyrinthes", "labyrinthe_0", "labyrinthe_1", "labyrinthe_2", "lots_bazar", "achats_bazar", "ventes_bazar"]:
+			_counters[k] = true
 		for k: String in Guide.EN_VILLE:
 			_counters["achats_" + k] = true
 		for k: String in Large.plan().ilots:
