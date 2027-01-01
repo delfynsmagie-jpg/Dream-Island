@@ -398,7 +398,7 @@ static func _banks(d: IslandData, hs: PackedFloat32Array, ws: PackedFloat32Array
 		var want := h
 		if ws[k] > SEC:
 			want = minf(h, ws[k] - clampf(0.08 + 0.95 * s, 0.16, 0.58))
-		elif s > -0.8:
+		elif s > -0.8 or ws[k + 1] > SEC or ws[k - 1] > SEC or ws[k + n] > SEC or ws[k - n] > SEC:      # au bout d'une crique d'un seul point aussi
 			var up := maxf(0.04, -0.06 - 0.95 * s)
 			want = clampf(h, lv + minf(up, 0.18), lv + up)
 		if absf(want - h) > 0.0065 and not (lock.is_valid() and lock.call(k, false, want)):
@@ -478,7 +478,10 @@ static func hollow(hs: PackedFloat32Array, ws: PackedFloat32Array, n: int, k: in
 		var h := maxf(hs[q], ws[q] + 0.04)
 		high += 1 if h - hs[k] > Relief.MUR else 0
 		to = minf(to, h)
-	return to if high >= 3 and to > hs[k] + 0.01 or to > hs[k] + 0.26 else INF
+	if not (high >= 3 and to > hs[k] + 0.01 or to > hs[k] + 0.26):
+		return INF
+	var lv := _shore(ws, n, k, to)       # comblé à moitié, il laisserait l'eau d'à côté en l'air : il monte alors jusqu'à la retenir
+	return lv + 0.05 if lv > SEC and lv - to < 0.9 else to
 
 
 static func alone(d: IslandData, water0: PackedFloat32Array) -> Array[int]:

@@ -1019,7 +1019,7 @@ func soak(near: Dictionary, lv: float, blocked := Callable()) -> Dictionary:
 		var s := Relief.bank(after, data.n, k).z * data.step
 		if after[k] > IslandData.SEC:
 			next[c] = minf(data.heights[k], after[k] - _depth(s))
-		elif s > -0.8:
+		elif s > -0.8 or after[k + 1] > IslandData.SEC or after[k - 1] > IslandData.SEC or after[k + data.n] > IslandData.SEC or after[k - data.n] > IslandData.SEC:
 			# la rive : jamais plus haute que la pente voulue, ni si basse que l'eau déborderait
 			var up := maxf(0.04, -0.06 - 0.95 * s)
 			next[c] = clampf(data.heights[k], lv + minf(up, RETRAIT * 0.6), lv + up)
