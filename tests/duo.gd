@@ -7479,6 +7479,7 @@ func ami_demenage() -> void:
 
 const Faux := preload("res://tests/faux_joueur.gd")
 var crowd: Array = []
+var _count_crowd := 0
 
 
 func _walk_crowd() -> void:
@@ -7489,7 +7490,8 @@ func _walk_crowd() -> void:
 func _fill(n: int) -> void:
 	## Des joueurs sans image, répartis dans les rues, dans la même ville que nous.
 	for k in n:
-		var f: RefCounted = Faux.new("Joueur%d" % (k + 1), Vector2(-14.0 + (k % 7) * 4.6, 12.0 + (k / 7) * 7.0))
+		_count_crowd += 1
+		var f: RefCounted = Faux.new("Joueur%d" % _count_crowd, Vector2(-14.0 + (k % 7) * 4.6, 12.0 + (k / 7) * 7.0))
 		crowd.append(f)
 		f.enter({"vers": main.share.town.city})
 		await real_wait(func() -> bool:
@@ -7583,7 +7585,19 @@ func ami_vingt() -> void:
 	Settings.set_v("porte", "ZZZZZZZZZZ")
 	Settings.set_v("contacts", {"MKMKMKMKMK": {"nom": "Mika", "droit": 1, "bloque": false, "vu": 1, "moi": ""}})
 	var city := await until("en_ville", 200.0)
-	# depuis son île, avec la liste d'amis
+	# depuis son île, avec la liste d'amis ; d'abord au niveau 12 : pas encore de paquebot, et on le lui dit
+	main._open_friends()
+	await pause(0.6)
+	var early := main.panel as AmisPanel
+	early.go("carnet")
+	await pause(0.3)
+	early.see("MKMKMKMKMK")
+	await check("trop tot : on dit pourquoi, sans bouton", await real_wait(func(): return is_instance_valid(early) and early._page.has_node("Aide") and (early._page.get_node("Aide") as Label).text.contains("niveau 15") and not early._page.has_node("Ville"), 30.0))
+	await shot("trop_tot")
+	main.share.visits.stop_asking()
+	early.close()
+	await pause(0.5)
+	Jeu.state.eclats = Jeu.threshold(15)
 	await _phone_mika()
 	await must("me voila en ville", await real_wait(func(): return Jeu.in_town() and playing(), 90.0))
 	await check("dans la meme ville que lui (%s)" % main.share.town.city, await real_wait(func(): return main.share.town.city == city and _see("Mika") != null, 30.0))

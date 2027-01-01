@@ -593,6 +593,15 @@ func _go(a: Dictionary, salle: String, code: String, partie: String) -> void:
 	share.join_far(salle, code, String(a.nom))
 
 
+static func no_town() -> String:
+	## Ce qui nous empêche de prendre le paquebot, dit simplement. Vide : on peut partir.
+	if not Ville.reachable():
+		return "Le paquebot pour Belle-Étoile t'embarque à partir du niveau %d" % Ville.open_level()
+	if not Assemblee.allowed():
+		return "Ici, la ville se visite sans les autres joueurs" if Jeu.creative() else "Les rencontres en ville sont fermées. Elles se rouvrent dans Réglages, Famille"
+	return ""
+
+
 func go_town(v: String, ticket: String, who: Dictionary) -> void:
 	## Retrouver un ami à Belle-Étoile, dans sa ville à lui, d'où que l'on soit.
 	var m := share.main
@@ -604,14 +613,8 @@ func go_town(v: String, ticket: String, who: Dictionary) -> void:
 		m.hud.toast("On rejoint %s…" % who.nom, Style.icon("amis"))
 		share.town.go_to(v, ticket, who)
 		return
-	var no := ""
-	if m.mode == Main.Mode.TITRE:
-		no = "Ouvre d'abord ta partie, puis touche encore « Rejoindre »"
-	elif not Ville.reachable():
-		no = "Le paquebot pour Belle-Étoile t'embarque à partir du niveau %d" % Ville.open_level()
-	elif not Assemblee.allowed():
-		no = "Ici, la ville se visite sans les autres joueurs" if Jeu.creative() else "Les rencontres en ville sont fermées. Elles se rouvrent dans Réglages, Famille"
-	elif not await m.city.rush(v, "%s t'attend à Belle-Étoile…" % who.nom, ticket, who):
+	var no := "Ouvre d'abord ta partie, puis touche encore « Rejoindre »" if m.mode == Main.Mode.TITRE else no_town()
+	if no == "" and not await m.city.rush(v, "%s t'attend à Belle-Étoile…" % who.nom, ticket, who):
 		no = "Rentre d'abord sur ton île, puis touche encore « Rejoindre »"
 	if no != "":
 		m.hud.toast(no, Style.icon("ancre"))

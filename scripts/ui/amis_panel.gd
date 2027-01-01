@@ -928,8 +928,9 @@ func _offer_town(nom: String) -> void:
 	## Cet ami n'est pas sur son île : il se promène à Belle-Étoile. On peut l'y retrouver, dans la même ville que lui.
 	Langue.keep([nom])
 	_still = "%s est à Belle-Étoile, la grande ville" % nom
-	(_page.get_node("Aide") as Label).text = "Tu arrives directement à côté des autres joueurs, dans la même ville que lui. Ta partie est enregistrée avant de partir."
-	if _page.has_node("Ville"):
+	var no := "Ouvre d'abord ta partie, puis touche encore « Rejoindre »" if share.main.mode == Main.Mode.TITRE else Visites.no_town()
+	(_page.get_node("Aide") as Label).text = no if no != "" else "Tu arrives directement à côté des autres joueurs, dans la même ville que lui. Ta partie est enregistrée avant de partir."
+	if no != "" or _page.has_node("Ville"):
 		return
 	_button("Ville", "Le rejoindre en ville", Style.MENTHE, "ancre", func() -> void:
 		_still = ""
