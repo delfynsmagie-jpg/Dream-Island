@@ -34,6 +34,7 @@ var wins := 0                        ## manches où je suis arrivé le premier
 var _i := 0                          ## le compte en cours
 var _said := 0
 var _looks := false
+var _eyes := 0.0                     ## depuis combien de temps il regarde, sur cet écran-ci
 var _placed := true
 var _gate := false
 var _last := Vector2.INF
@@ -232,6 +233,7 @@ func _sky(x: float, delta: float) -> void:
 				Son.play("gong", -4.0, 1.5)
 				Settings.vibrate(25)
 			awake = 1.0
+	_eyes = _eyes + delta if _looks else 0.0
 	_turn_to = 0.0 if awake > 0.0 else PI
 	_head.rotation.y = move_toward(_head.rotation.y, _turn_to, delta * PI / (TOURNE if awake > 0.0 else 0.36))
 	_head.position.y = 2.62 + 0.05 * sin(_clock * 2.2) + (0.10 * sin(_clock * 21.0) * exp(-3.0 * (x - float(cycle[_i].s))) if awake > 0.0 else 0.0)
@@ -252,7 +254,9 @@ func _judge(x: float, delta: float) -> void:
 		return
 	if arrived:
 		return
-	if _looks and _spared != _i and x > float(cycle[_i].s) + TOURNE + float(RANGS[rank].grace) and (v > 0.6 or main.player.jump_t >= 0.0):
+	# bouger, c'est marcher ou sauter soi-même : qui a lâché le manche n'est jamais puni, même bousculé, même si son téléphone s'est figé
+	var walks := v > 0.6 and (main.player.stick.length() > 0.12 or not main.player.path.is_empty())
+	if _looks and _spared != _i and _eyes > TOURNE + float(RANGS[rank].grace) and (walks or main.player.jump_t >= 0.0):
 		_caught()
 		return
 	if p.distance_to(LUI) < TOUCHE:

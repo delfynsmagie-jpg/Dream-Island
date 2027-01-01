@@ -30,7 +30,8 @@ const GROUPS := {
 	"maison2": ["direct", "cabane", "arcade", "boutons", "skatepark", "piscine", "ballon"],
 	"stade": ["direct", "stade", "colosse"],
 	"concours": ["direct", "concours", "histoires"],
-	"jeux": ["direct", "soleil", "quiz", "bouchons", "labyrinthe", "parade", "marche_joueurs"],
+	"jeux": ["direct", "soleil", "quiz", "bouchons"],
+	"jeux2": ["direct", "labyrinthe", "parade", "marche_joueurs"],
 	"fosse": ["direct", "fosse"],
 	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
@@ -6676,8 +6677,26 @@ func e_soleil() -> void:
 	main.hud.stick = Vector2.ZERO
 	await check("il recule, et reste fige un instant", main.player.pos2().y > far - 6.0 and main.player.locked)
 	await check("puis il repart", await wait(func(): return not main.player.locked, 3.0))
+	# une image qui dure, juste quand il se retourne : on courait encore, et l'on n'a rien pu voir
+	main.hud.stick = Vector2(0, -0.95)
+	var edge := func() -> float: return float(g.cycle[g._i].s) - (g.t - g.t0)
+	if await wait(func(): return not g._looks and edge.call() > 0.0 and edge.call() < 0.2 and main.player.speed > 1.0, 20.0):
+		var late := g._i
+		g.t += edge.call() + UnDeuxTrois.TOURNE + float(UnDeuxTrois.RANGS[g.rank].grace) + 0.1
+		await get_tree().process_frame
+		main.hud.stick = Vector2.ZERO
+		await wait(func(): return g._i != late or not g._looks, 4.0)
+		await check("un telephone qui se fige une seconde n'est pas puni", g.seen == 1)
 	var photo := true
+	var said := -1
+	var eyes := g.seen
 	while g.running:
+		if g.round_ != said:
+			said = g.round_
+			log_line("soleil, manche %d" % (said + 1))
+		if g.seen > eyes:
+			eyes = g.seen
+			log_line("vu pour la %de fois : manche %d, %.2f s apres le demi-tour, %.1f m/s, %d i/s" % [eyes, g.round_ + 1, g.t - g.t0 - float(g.cycle[g._i].s), main.player.speed, Engine.get_frames_per_second()])
 		var ok: bool = g.t > g.t0 and not g._looks and g._i < g.cycle.size() and g.t - g.t0 < float(g.cycle[g._i].s) - 0.05 and not g.arrived
 		main.hud.stick = Vector2(clampf(-main.player.pos2().x * 0.3, -0.4, 0.4), -0.95) if ok else Vector2.ZERO
 		if photo and g._looks and g.t - g.t0 > float(g.cycle[g._i].s) + 0.5:
@@ -6720,7 +6739,11 @@ func e_quiz() -> void:
 	await wait(func(): return g.k_ == 2, 8.0)
 	main.player.teleport(Vector2(main.walk.nearest_free(GrandQuiz.MILIEU)))
 	await check("hors des dalles : un coeur de moins aussi", await wait(func(): return g._judged == 2, 20.0) and int(g.hearts[g.my_key()]) == 1)
+	var said := -1
 	while g.running:
+		if g.k_ != said:
+			said = g.k_
+			log_line("quiz, question %d, %d encore debout" % [said + 1, g.keys().filter(func(k: String) -> bool: return g.alive(k)).size()])
 		if g.k_ >= 3 and not g._shut and main.player.pos2().distance_to(GrandQuiz.DALLES[g.good()]) > 1.0:
 			main.player.teleport(GrandQuiz.DALLES[g.good()] + Vector2(0.3, -0.4))
 		await get_tree().process_frame

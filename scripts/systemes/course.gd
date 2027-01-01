@@ -199,7 +199,7 @@ func tick(delta: float) -> void:
 			main.player.locked = false
 	else:
 		# seul, le chronomètre ralentit avec le jeu si le téléphone peine ; entre amis, c'est l'heure vraie qui départage
-		time += delta if friends else minf(delta, 0.05)
+		time += delta if friends else minf(delta, 0.1)
 		_label.text = "%s   %d/%d" % [text_time(time), next, _rings.size()]
 	_label.reset_size()
 	var m := Style.safe_margins(_ui)

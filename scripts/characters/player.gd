@@ -315,7 +315,17 @@ func stand_up(p := Vector2.INF) -> void:
 
 
 func _process(delta: float) -> void:
-	delta = minf(delta, 0.05)
+	## Sous vingt images par seconde, deux petits pas au lieu d'un : sur un téléphone qui peine, on avance aussi vite qu'ailleurs, et l'on ne
+	## traverse toujours aucun mur.
+	delta = minf(delta, 0.1)
+	if delta > 0.05:
+		_advance(delta * 0.5)
+		_advance(delta * 0.5)
+	else:
+		_advance(delta)
+
+
+func _advance(delta: float) -> void:
 	if aboard:
 		_vel = Vector2.ZERO
 		speed = aboard.speed

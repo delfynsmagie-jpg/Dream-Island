@@ -158,9 +158,18 @@ func _master_state() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	## Comme son maître : deux petits pas si l'image a duré. Il ne reste jamais à la traîne sur un téléphone lent.
+	delta = minf(delta, 0.1)
+	if delta > 0.05:
+		_advance(delta * 0.5)
+		_advance(delta * 0.5)
+	else:
+		_advance(delta)
+
+
+func _advance(delta: float) -> void:
 	if walk == null or not is_instance_valid(master) or not is_visible_in_tree():
 		return
-	delta = minf(delta, 0.05)
 	hold = maxf(0.0, hold - delta)
 	if _home == Vector2.INF and state in [Etat.SUIT, Etat.VA]:
 		var boat: Monture = master.ride
