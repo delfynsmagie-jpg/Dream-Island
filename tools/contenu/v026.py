@@ -16,6 +16,9 @@ CLES = {
 }
 for l in N["liste"]: l["gains"] = [g for g in l["gains"] if g["t"] not in {v[2] for v in CLES.values()}]
 for k, (n, i, t) in CLES.items(): N["cles"][k] = n; N["liste"][n - 1]["gains"].insert(0, dict(i=i, t=t))
+# le niveau 15 ouvre la grande ville : on l'annonce dans l'ordre où l'on y va
+ORDRE = ["Le paquebot", "La récré", "Au kiosque", "L'arène", "Le labyrinthe", "Ton étal", "Le foot", "Le grand boss", "Au potager"]
+N["liste"][14]["gains"].sort(key=lambda g: next((k for k, d in enumerate(ORDRE) if g["t"].startswith(d)), 99))
 
 # [compteur, quantite au niveau 5, texte, niveau, image, ce qu'il faut avoir, maximum]
 QUETES = [["labyrinthes", 1, "Sonner {n} fois la cloche du labyrinthe", 15, "labyrinthe", "labyrinthe", 4], ["lots_bazar", 1, "Poser {n} lots sur ton étal, en ville", 15, "etal", "bazar", 8]]

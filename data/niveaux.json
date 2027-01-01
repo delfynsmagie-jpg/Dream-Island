@@ -371,26 +371,6 @@
    "titre": "Jardinier du ciel",
    "gains": [
     {
-     "i": "etal",
-     "t": "Ton étal au marché des joueurs, à Belle-Étoile"
-    },
-    {
-     "i": "labyrinthe",
-     "t": "Le labyrinthe du jour, à Belle-Étoile : il change chaque matin"
-    },
-    {
-     "i": "soleil",
-     "t": "Au kiosque de Belle-Étoile : 1, 2, 3, soleil, le grand quiz, le concours de pêche et la parade"
-    },
-    {
-     "i": "couronne",
-     "t": "Le grand boss du dimanche, à cinq, à Belle-Étoile"
-    },
-    {
-     "i": "foot",
-     "t": "Le foot géant à trois contre trois, à Belle-Étoile"
-    },
-    {
      "i": "ancre",
      "t": "Le paquebot pour Belle-Étoile, la grande ville : il t'attend au bout de la plage"
     },
@@ -399,8 +379,28 @@
      "t": "La récré, au bord de la grande place : cache-cache, bataille des couleurs et fanions"
     },
     {
+     "i": "soleil",
+     "t": "Au kiosque de Belle-Étoile : 1, 2, 3, soleil, le grand quiz, le concours de pêche et la parade"
+    },
+    {
      "i": "gant",
      "t": "L'arène, le manoir et le Grand Parcours, trois maisons de défis à Belle-Étoile"
+    },
+    {
+     "i": "labyrinthe",
+     "t": "Le labyrinthe du jour, à Belle-Étoile : il change chaque matin"
+    },
+    {
+     "i": "etal",
+     "t": "Ton étal au marché des joueurs, à Belle-Étoile"
+    },
+    {
+     "i": "foot",
+     "t": "Le foot géant à trois contre trois, à Belle-Étoile"
+    },
+    {
+     "i": "couronne",
+     "t": "Le grand boss du dimanche, à cinq, à Belle-Étoile"
     }
    ]
   },

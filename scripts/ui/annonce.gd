@@ -2,6 +2,8 @@ class_name Annonce
 extends Control
 ## Bandeau de bonne nouvelle (niveau, succès, lettre…) : il glisse du haut, puis s'efface. On peut le toucher pour passer.
 
+const LIGNES := 4                    ## au plus, par carte
+
 ## vrai pendant la construction : les nouvelles attendent leur tour au lieu de couvrir les outils
 var hold := false:
 	set(v):
@@ -36,8 +38,12 @@ func place() -> Rect2:
 
 
 func push(title: String, tex: Texture2D, lines: Array = [], tint := Color.WHITE, seconds := 0.0) -> void:
-	## lines : [[image, texte], …]
-	_queue.append([title, tex, lines, tint, seconds if seconds > 0.0 else 2.6 + 0.9 * lines.size()])
+	## lines : [[image, texte], …]. Beaucoup de lignes : plusieurs cartes à la suite, pour ne jamais cacher la moitié de l'écran et ses boutons.
+	var many := maxi(1, ceili(lines.size() / float(LIGNES)))
+	var each := ceili(lines.size() / float(many))
+	for k in many:
+		var part := lines.slice(k * each, (k + 1) * each)
+		_queue.append([title, tex, part, tint, seconds if seconds > 0.0 else 2.6 + 0.9 * part.size(), "" if many == 1 else "%d/%d" % [k + 1, many]])
 	if _card == null:
 		_next()
 
@@ -78,7 +84,19 @@ func _next() -> void:
 	if ti.get_minimum_size().x > widest + 39.0:
 		ti.custom_minimum_size.x = widest + 39.0
 		ti.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(ti)
+	if d[5] == "":
+		v.add_child(ti)
+	else:
+		# la même nouvelle en plusieurs cartes : on dit laquelle
+		var top := HBoxContainer.new()
+		top.mouse_filter = MOUSE_FILTER_IGNORE
+		top.add_theme_constant_override("separation", 14)
+		top.add_child(ti)
+		var page := Style.label(d[5], 22, Style.LAVANDE.darkened(0.12), Style.F_FORT)
+		page.mouse_filter = MOUSE_FILTER_IGNORE
+		page.size_flags_vertical = SIZE_SHRINK_CENTER
+		top.add_child(page)
+		v.add_child(top)
 	for l: Array in d[2]:
 		var r := HBoxContainer.new()
 		r.mouse_filter = MOUSE_FILTER_IGNORE
