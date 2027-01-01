@@ -83,3 +83,6 @@ MARCEL-40
 REBUS-3
 POULPE-8
 Tison
+?moi=%s
+Apres
+Plus
