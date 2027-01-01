@@ -88,9 +88,15 @@ jobs:
 
       - name: Le projet de l'application
         run: |
-          mkdir -p build/ios
-          godot --headless --export-release "iPhone" build/ios/LivingLands.ipa 2>&1 | tail -4
-          test -s build/ios/LivingLands.pck && test -s build/ios/LivingLands.xcodeproj/project.pbxproj
+          # il arrive à Godot de s'arrêter net en plein export : on recommence, trois fois au plus, et l'on ne continue jamais avec un dossier vide
+          for k in 1 2 3; do
+            rm -rf build/ios; mkdir -p build/ios
+            godot --headless --export-release "iPhone" build/ios/LivingLands.ipa 2>&1 | tail -4 || true
+            if [ -s build/ios/LivingLands.pck ] && [ -s build/ios/LivingLands.xcodeproj/project.pbxproj ]; then break; fi
+            echo "export manqué (essai $k)"
+          done
+          test -s build/ios/LivingLands.pck
+          test -s build/ios/LivingLands.xcodeproj/project.pbxproj
           tar -C build -cf build/ios.tar ios
 
       - name: Les deux mêmes, qui jouent tout seuls
