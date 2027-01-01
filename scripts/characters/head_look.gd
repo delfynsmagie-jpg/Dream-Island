@@ -6,7 +6,6 @@ const MAX_YAW := deg_to_rad(68.0)
 const MAX_PITCH := deg_to_rad(26.0)
 
 var eye_offset := Vector2.ZERO
-var weight := 0.0
 
 var _target := Vector3.ZERO
 var _has_target := false

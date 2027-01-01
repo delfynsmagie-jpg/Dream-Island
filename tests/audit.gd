@@ -90,9 +90,6 @@ func _calm(what: String) -> bool:
 			return true
 		if main._busy or not main.voile.is_open() or main.mode == Main.Mode.CINEMATIQUE or main.mode == Main.Mode.CHARGEMENT:
 			await real_(func(): return not main._busy and main.voile.is_open() and main.mode not in [Main.Mode.CINEMATIQUE, Main.Mode.CHARGEMENT], 45.0)
-		if main.current and main.current.kind == "sortie_bain":
-			await act()                      # dans la piscine : on en sort avant d'aller plus loin
-			await pause(0.6)
 		if _idle():
 			return true
 		if main.box.is_open():

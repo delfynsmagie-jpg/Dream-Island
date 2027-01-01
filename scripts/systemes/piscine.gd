@@ -25,6 +25,7 @@ var _path := PackedVector3Array()
 var _wave := -1.0
 var _t := 0.0
 var _look := 0.0
+var _was := Vector3.ZERO             ## où le bain a mis le joueur à la dernière image
 
 
 func _setup() -> void:
@@ -173,6 +174,7 @@ func _dress(on: bool) -> void:
 
 func _put_at(p: Vector3, yaw := INF) -> void:
 	main.player.global_position = _to_world(p)
+	_was = main.player.global_position
 	if yaw != INF:
 		main.player.rotation.y = yaw + float(_r.yaw)
 		main.player.dir = Vector2(sin(main.player.rotation.y), cos(main.player.rotation.y))
@@ -259,6 +261,9 @@ func _process(delta: float) -> void:
 	if main == null or _r.is_empty():
 		return
 	delta = minf(delta, 0.05)
+	if state == "bain" and not main._busy and main.player.global_position.distance_to(_was) > 1.2:
+		_let_go()                        # on l'a emmené ailleurs (rejoindre un ami, une fête, « Me débloquer ») : le bain est fini
+		return
 	match state:
 		"bain":
 			_swim(delta)

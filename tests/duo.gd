@@ -2394,9 +2394,27 @@ func ami_jeux() -> void:
 
 # --- un jeu interrompu : rien ne doit rester en travers -----------------------------------------------------------------------------------
 
+func _unlike(a: Variant, b: Variant) -> void:
+	## Écrit dans le journal ce qui distingue deux relevés de l'île.
+	var x: Variant = JSON.parse_string(a) if a is String else a
+	var y: Variant = JSON.parse_string(b) if b is String else b
+	if not x is Dictionary or not y is Dictionary:
+		log_line("releves : %s / %s" % [str(a).left(200), str(b).left(200)])
+		return
+	for k: Variant in x:
+		if not y.has(k):
+			log_line("   parti : %s %s" % [k, x[k]])
+		elif JSON.stringify(x[k]) != JSON.stringify(y[k]):
+			log_line("   change : %s %s -> %s" % [k, x[k], y[k]])
+	for k: Variant in y:
+		if not x.has(k):
+			log_line("   en plus : %s %s" % [k, y[k]])
+
+
 func hote_arret() -> void:
 	state_of("Mika", {"skin": 3, "hair": 5})
 	Jeu.state.day = 3
+	Jeu.state.flags["camp_plie"] = true   # sinon, Aubin nous donne son campement pendant l'essai, et l'île n'est plus « comme avant »
 	Clock.hour = 10.0
 	await _start_state()
 	main.share.open_island()
@@ -2426,6 +2444,8 @@ func hote_arret() -> void:
 	await check("le concours s'arrete", await real_wait(func(): return main.games.step == "" and not main.chantier.active, 20.0))
 	await pause(0.6)
 	await check("l'ile est comme avant", _same_form(Jeu.monde.poses) == poses and Jeu.malle == null and main.chantier.fence.is_empty())
+	log_line("malle %s, cloture %s" % [Jeu.malle, main.chantier.fence])
+	_unlike(poses, _same_form(Jeu.monde.poses))
 	await wait(playing, 5.0)
 	# 3. l'hôte ferme son île pendant la chasse aux étoiles
 	await must("un ami arrive une derniere fois", await real_wait(func(): return main.share.company(), 120.0))
@@ -5896,6 +5916,8 @@ func _house_together(k: String, mine_: String, hers: String) -> void:
 		flag(mine_ + "_photo")
 		await until(hers + "_photo", 30.0)
 		await real_wait(func(): return z.step_ == "pose", 8.0)
+		if DisplayServer.get_name() == "headless" and z.shots.is_empty():
+			z.shots.append("essai.jpg")  # sans écran, il n'y a pas d'image à garder : on fait comme si, pour voir la page de la fin
 		await press_node(z._close)
 		await real_wait(func(): return main.panel is Question, 4.0)
 		await pause(0.4)

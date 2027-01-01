@@ -368,7 +368,7 @@ func agenda(wide := 24.0) -> Array:
 			note = "%s, dans %s" % [what, wait_text(from)]
 		else:
 			var h := fposmod(now + from, 24.0)
-			note = "%s, %s à %s" % [what, "demain" if now + from >= 24.0 else "aujourd'hui", hour_text(h)]
+			note = ("%s, demain à %s" if now + from >= 24.0 else "%s, aujourd'hui à %s") % [what, hour_text(h)]
 		out.append({"id": id, "nom": nom, "icone": icon, "couleur": col, "note": note if ok else "Au niveau %d" % int(Db.cles[key]), "dans": maxf(from, 0.0), "reste": to, "lieu": at, "desc": desc, "ok": ok, "quoi": what})
 	# la maison de l'heure
 	for k in int(wide) + 1:

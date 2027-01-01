@@ -269,7 +269,7 @@ func _hear_push(from: int, d: Dictionary) -> void:
 	var b := balls[i]
 	b.p = b.p.lerp(to, 0.7)
 	b.v = Vector3(Protocole.real(v[0], -16, 16), Protocole.real(v[1], -9, 9), Protocole.real(v[2], -16, 16))
-	if d.get("f") == true:
+	if Protocole.yes(d.get("f")):
 		Son.play("frappe", -7.0)
 		kicked(str(from), b)
 

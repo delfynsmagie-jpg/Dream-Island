@@ -357,7 +357,7 @@ func hears(from: int, d: Dictionary) -> void:
 				return
 			mine.p = mine.p.lerp(s[0], 0.7)
 			mine.v = s[1]
-			if d.get("f") == true:
+			if Protocole.yes(d.get("f")):
 				a.avatar.play_action("tir", 0.06, 1.35)
 				Son.play("frappe", -8.0)
 			_tell(true)

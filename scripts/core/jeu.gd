@@ -336,7 +336,7 @@ func fresh(nom: String, look: Dictionary) -> void:
 	state.name = nom
 	state.look = look.duplicate(true)
 	state.started = true
-	state.created = Time.get_datetime_string_from_system()
+	state.created = Time.get_datetime_string_from_unix_time(int(Clock.now()))
 	state.songes = 100
 
 

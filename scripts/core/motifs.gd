@@ -10,7 +10,6 @@ const LEN := 1 + N * N
 const TEE := "tee_motif"
 const NAME_MAX := 16
 const KEEP := 60                     ## images gardées en mémoire
-const WALL := 0.46                   ## côté du dessin répété sur un mur, en mètres
 
 static var _tex := {}
 static var _form: RegEx

@@ -15081,7 +15081,7 @@
 "Le programme de la ville",
 "%s, encore %s",
 "%s, dans %s",
-"%s, %s à %s",
+"%s, demain à %s",
 "La maison de l'heure : pendant une heure, tous les points y comptent double. C'est la même pour tous les joueurs, alors on s'y retrouve.",
 "Tout compte double",
 "La fête du soir",
@@ -15728,5 +15728,6 @@
 "Béret du café",
 "Il sent le chocolat chaud. C'est voulu.",
 "Casque de chantier",
-"Obligatoire sur le chantier. Très à la mode partout ailleurs."
+"Obligatoire sur le chantier. Très à la mode partout ailleurs.",
+"%s, aujourd'hui à %s"
 ]

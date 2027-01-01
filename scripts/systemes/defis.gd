@@ -45,7 +45,6 @@ const ENTREES := {
 const HOTES := {"parcours": "ressort", "arene": "edredon", "manoir": "chandelle", "stade": "crampon", "labyrinthe": "romarin"}
 const RANGS := ["Facile", "Normal", "Difficile"]
 const NUITS := ["Nuit calme", "Nuit de tempête"]
-const MAREES := ["Marée basse", "Grande marée"]
 const PLEINS := {"parcours": 5, "arene": 8, "stade": 7, "manoir": 4, "temple": 3, "forge": 3, "glacier": 3, "labyrinthe": 4}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 const DIT := 1.4
 const OFFRE := 6500                  ## millisecondes : sans nouvelles depuis ce temps-là, une partie n'est plus ouverte

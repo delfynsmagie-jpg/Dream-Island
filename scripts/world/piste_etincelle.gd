@@ -2,8 +2,6 @@ class_name PisteEtincelle
 extends LieuCircuit
 ## La piste des rollers, au coucher du soleil : la première du Circuit Étincelle.
 
-const ACCUEIL := Vector3(-5.0, 0, -11.3)
-const PODIUM := Vector3(0, 0, -13.2)
 
 
 static func data() -> Dictionary:

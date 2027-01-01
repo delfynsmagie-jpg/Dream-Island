@@ -137,6 +137,14 @@ Demande du 24 décembre : un deuxième port avec un grand bateau, une grande vil
 - [x] 0.20 : cache-cache et jeux d'équipe
 - [x] 0.21 : petit bateau, pêche au large, cinq îlots
 
+### Versions 0.22 à 0.27 — Demandes du 29 décembre au 1er janvier
+- [x] 0.22 : bateau de marchandises, aéroport, îlot aux énigmes, trois géants, Galerie des Merveilles et chaîne de paiement (fermée), trois maisons de défis, langues
+- [x] 0.23 : abysses, temple englouti, vêtements homme et femme, invitations
+- [x] 0.24 : Circuit Étincelle, monter à deux, garage, visites entre amis, classement mondial
+- [x] 0.25 : vingt-six idées choisies par le propriétaire, îles du Volcan et du Grand Froid, île agrandie
+- [x] 0.26 : six jeux à plusieurs en ville
+- [x] 0.27 : île bien plus grande, quatorze maisons de la grande ville, tout se déplace, caméra immobile, cuisine et skatepark refaits, audit complet (`docs/AUDIT.md`)
+
 ### Huit idées de plus
 Demande du 25 décembre : faire les huit idées proposées, chacune liée aux quêtes et à l'avancée du jeu. Chaque nouveauté a son chapitre, ses succès, ses quêtes de niveau, et s'ouvre à un niveau où il y avait peu à gagner.
 - [x] 0.12 : compagnons (niveau 3) et ferme (poules niveau 6, moutons 8, abeilles 11)

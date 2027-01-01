@@ -931,7 +931,7 @@ func _on_created(look: Dictionary) -> void:
 	look.erase("name")
 	Jeu.state.look = look.duplicate(true)
 	Jeu.state.started = true
-	Jeu.state.created = Time.get_datetime_string_from_system()
+	Jeu.state.created = Time.get_datetime_string_from_unix_time(int(Clock.now()))
 	Jeu.state.world = Monde.nouveau(randi_range(1, 99999))
 	Jeu.state.songes = 100
 	Jeu.read_clock()

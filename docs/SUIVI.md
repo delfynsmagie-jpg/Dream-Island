@@ -2,7 +2,7 @@
 
 Document central du projet. Il est mis à jour à chaque version. Le dossier d'analyse complet (moteur, architecture, planning, coûts) est tenu à part, dans Claude. Le plan détaillé des phases est dans `docs/PLAN.md`.
 
-Version : 0.26 (jeux à plusieurs de la grande ville : 1, 2, 3, soleil, quiz, concours de pêche, parade, labyrinthe du jour et marché des joueurs). Avant elle, la 0.25 (les demandes du 31 décembre : vingt-six idées choisies par le propriétaire, deux îles à donjon, île agrandie, rangement de l'île, aquarium, tout à deux et en direct, quêtes qui guident, histoires entre habitants, joueur automatique ; détail plus bas). Avant elle, la 0.24 (les demandes du 30 décembre au soir : Circuit Étincelle et ses trois courses, monter à deux, garage, rejoindre l'île d'un ami, classement mondial, tenues de légende refaites, lunettes et boucles d'oreilles, homme et femme séparés). Avant elle, la 0.23 (toutes les demandes du 30 décembre : abysses et temple englouti, homme ou femme, caméra des grands bâtiments, parcours dégagés et croix partout, boutiques fermées, Maison des marchands, Île terminée contrôlée à chaque version). Depuis la 0.21 : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
+Version : 0.27 (tout en une seule grande version : une île bien plus grande, les quatorze maisons de la grande ville, tout se déplace, caméra immobile, cuisine et skatepark refaits, audit complet du jeu). Avant elle, la 0.26 (jeux à plusieurs de la grande ville : 1, 2, 3, soleil, quiz, concours de pêche, parade, labyrinthe du jour et marché des joueurs). Avant elle, la 0.25 (les demandes du 31 décembre : vingt-six idées choisies par le propriétaire, deux îles à donjon, île agrandie, rangement de l'île, aquarium, tout à deux et en direct, quêtes qui guident, histoires entre habitants, joueur automatique ; détail plus bas). Avant elle, la 0.24 (les demandes du 30 décembre au soir : Circuit Étincelle et ses trois courses, monter à deux, garage, rejoindre l'île d'un ami, classement mondial, tenues de légende refaites, lunettes et boucles d'oreilles, homme et femme séparés). Avant elle, la 0.23 (toutes les demandes du 30 décembre : abysses et temple englouti, homme ou femme, caméra des grands bâtiments, parcours dégagés et croix partout, boutiques fermées, Maison des marchands, Île terminée contrôlée à chaque version). Depuis la 0.21 : 0.22 (toutes les demandes du 29 décembre en une seule version : audit, Galerie des Merveilles, marché, aéroport, défis de la ville, îlot aux énigmes, trois qualités, trois langues ; détail plus bas). Depuis la 0.20 : 0.21 (petit bateau, pêche au large, cinq îlots ; logo du propriétaire ; annonces des jeux de la ville). Depuis la 0.20 : récré, cache-cache et jeux d'équipe. Depuis la 0.19 : groupe de musique, petits métiers, objets des nuages plus gros. Depuis la 0.18 : gare des nuages, cœurs de vie plus gros. Depuis la 0.17 : tout en temps réel, bords du Monde des Nuages gardés. Depuis la 0.16 : Monde des Nuages et fin de l'histoire. Depuis la 0.15 : faim et soif, panneau des événements, course de rollers, lumière de minuit, plus de rond transparent. Depuis la 0.14.1 : nouveau nom World of Living Lands, distance de caméra fixe, falaises et rives rabotées. Depuis la 0.14 : (décor de Noël, d'Halloween et de Pâques à la vraie date, partie privée qui reste allumée, terrain refait, 27 coiffures). Depuis la 0.13 : carnet à dessin au niveau 7, Grotte des échos au niveau 12. Depuis la 0.12 : compagnons au niveau 3, ferme aux niveaux 6, 8 et 11. Les îles à ressources restent au niveau 10, la grande ville au niveau 15 ; rencontres par internet depuis la 0.11.
 
 ## Avancement
 
@@ -36,7 +36,7 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Bouton d'action qui change selon ce qui est proche, actions secondaires au-dessus ; bouton retour d'Android.
 
 **Île**
-- Île de 147 m sur 83 m, moitié plus grande que dans la 0.4 (8 340 m² de terre contre 5 500), puis 9 800 m² depuis la 0.25 (deux plaines de plus au nord) : deux plaines à l'est et à l'ouest pour les magasins et les maisons. Les parties commencées avant reçoivent les nouvelles plaines sans rien perdre.
+- Île de 16 790 m² de terre depuis la 0.27 (une prairie, un lac et un bois derrière la falaise) ; elle en avait 5 500 dans la 0.4, puis 8 340, puis 9 950 depuis la 0.25 (deux plaines de plus au nord) : deux plaines à l'est et à l'ouest pour les magasins et les maisons. Les parties commencées avant reçoivent les nouvelles plaines sans rien perdre.
 - Relief, plages, rivière qui coule de marche en marche, cascade, bassin, falaises, mare, pont, ponton, belvédère, camp.
 - Tout suit le téléphone (`scripts/core/clock.gd`) : heure, date, saison. Aucun autre temps, aucun réglage. Le jour commence à 5 h ; la date affichée change à minuit. Sept temps (soleil, nuages, pluie, orage, brouillard, vent, neige) avec leurs sons, qui changent au plus toutes les deux heures.
 - Le tour : toutes les trente minutes, à l'heure pile et à la demie, l'île se renouvelle (arbres, rochers, buissons, potager, ferme, grotte, nuages, rayons des magasins, services demandés, train). Au retour d'une absence, on rattrape au plus huit tours, sans annonces. Dormir offre un tour tout de suite ; l'heure ne bouge pas.
@@ -346,6 +346,30 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Le labyrinthe du jour : `defis/dedale.gd` tire le plan (la date et la taille suffisent : tous les téléphones ont le même), `defis/labyrinthe.gd` mène la partie, `world/lieu_labyrinthe.gd` plante les haies. Essayé sur 450 tirages : aucune porte ne se contourne, et ce qui l'ouvre est toujours avant elle.
 - Le marché des joueurs : `scripts/systemes/marche.gd`, `ui/marche_panel.gd`, `serveur/src/marche.js`. Prix bornés par `serveur/src/denrees.json`, la même table que le jeu. Un envoi porte un jeton, un achat ou une vente voyage dans un colis gardé jusqu'à sa réception : rien ne se perd, rien ne compte deux fois. Chaque partie a sa clé. Sans internet, ou si un parent le refuse, les habitants achètent et vendent.
 
+**La 0.27 (2 janvier)** : tout en une seule grande version, à la demande du propriétaire. L'audit complet, point par point, est dans `docs/AUDIT.md`
+
+*Une île bien plus grande*
+- `tools/art/island.py` dessine le terrain sur une grille de 449 points par côté (224 m) au lieu de 321 (160 m). L'ancienne île est au même endroit, au centimètre près : 9 950 m² de terre, puis 16 790. Au nord de la falaise, une prairie, un lac, un bois et des plages ; à l'est et à l'ouest, des côtes plus larges.
+- `scripts/core/monde.gd` : `recadrer` renumérote les cases modelées, les chemins et l'eau d'une ancienne partie, `etendre` sème les nouvelles terres, et `Village.follow_coast` fait suivre la côte à un aéroport ou à un quai resté sur l'ancien rivage. Essais sur toutes les anciennes parties (`t_terres_neuves`).
+- Une image du sol a un point par point du terrain : chaque île a les siennes (`Terrain._fit`). La ville et les petites îles gardent leur grille de 321 points.
+
+*Tout se déplace, rien ne se pose tout seul*
+- `places.gd`, `batiments.gd` (`berth_port`) : les deux ports glissent le long de la côte. Boutiques, mairie, pont, Pierre d'aube, cabane des visiteurs : comme un meuble.
+- `menage.gd` : « Tout enlever » demande d'abord, garde la photo de l'île d'avant, et sait tout remettre. Seules les fêtes décorent, et tout repart après elles.
+- `core/reparer.gd` : relit chaque partie à l'ouverture et répare ce qu'une ancienne version avait abîmé.
+
+*Les quatorze maisons de Belle-Étoile* : `scripts/maisons/`, `scripts/systemes/maisons.gd`, `data/maisons.json`
+- `jeu_maison.gd` porte ce qui est commun : inviter, compléter avec des habitants, tenir le classement, continuer quand celui qui avait ouvert s'en va, récompenser.
+- `core/appart.gd` et `systemes/immeuble.gd` : l'appartement ; `systemes/monument.gd` et `serveur/src/chantier.js` : le grand chantier, le même pour toute la ville.
+- `ville_panel.gd`, `ecran_ville.gd` : le grand panneau. `passeport.gd` : les tampons et la clé d'or. Vingt joueurs par ville, quatre places gardées pour les amis.
+
+*Jouer sans être gêné*
+- `world/camera_rig.gd`, `world/degage.gd`, `world/decoupe.gd` : la caméra ne tourne que sous le doigt du joueur. Un bâtiment collé à l'objectif s'efface en entier, puis revient.
+- `service.gd`, `restaurant.gd` : on sert en s'approchant, et l'on cuisine étape par étape. `skatepark.gd` : on y entre en roulant, sans défi.
+- `walk_map.gd` : toute plateforme se quitte de tous les côtés. `lave.gd`, `lieu_forge.gd`, `lieu_glacier.gd` : la lave et la glace.
+
+*Contrôle* : voir `docs/AUDIT.md`. Protocole 19 : une 0.26 et une 0.27 ne jouent pas ensemble.
+
 **La nuit du 31 décembre (0.24)** : `scripts/systemes/nouvel_an.gd`, `scripts/ui/compte_rebours.gd`
 
 - À la vraie heure : annonce dès midi, dix secondes comptées, un quart d'heure de feu d'artifice (celui de la mairie), puis une piécette par jour de l'année, une fois par partie, jusqu'au 7 janvier.
@@ -389,7 +413,6 @@ Chaque ligne est jouée par le parcours automatique (`tests/parcours.gd`), avec 
 - Achats : tout est prêt, la caisse s'ouvrira quand le propriétaire aura son compte Google Play (`docs/GALERIE.md`). Aucun vrai paiement n'a encore été essayé.
 - IPA : jamais installée sur un vrai iPhone. Le lien web, lui, sert à un ami du propriétaire.
 - Autres langues (allemand, italien, portugais) : à la demande.
-- Les maisons encore vides de Belle-Étoile : le propriétaire décidera de ce qu'il y met.
 
 ## Essais
 
@@ -644,4 +667,4 @@ Une image vide, une erreur graphique ou une erreur de script fait échouer l'ess
 
 
 1. Par le propriétaire : essai sur de vrais téléphones, dont la grande ville à deux, sur le même Wi-Fi puis par internet ; compte Google Play (`docs/PUBLICATION.md`).
-2. Selon ces essais : réglages de fluidité, puis d'autres langues ou des nouveautés (les maisons encore vides de Belle-Étoile).
+2. Selon ces essais : réglages de fluidité, puis d'autres langues ou des nouveautés.

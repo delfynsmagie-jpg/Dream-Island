@@ -105,7 +105,7 @@ func _choose() -> void:
 		_held.pop_back()
 		_k.pop_back()
 	_want.clear()
-	if viewer == null:
+	if viewer == null or not viewer.is_inside_tree():
 		return
 	var at := viewer.global_position
 	var near := []

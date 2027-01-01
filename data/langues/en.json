@@ -15081,7 +15081,7 @@
 "What's on in town",
 "%s, %s left",
 "%s, in %s",
-"%s, %s at %s",
+"%s, tomorrow at %s",
 "The house of the hour: for one hour, every point there counts double. It's the same for all players, so that's where everyone meets.",
 "Everything counts double",
 "The evening party",
@@ -15728,5 +15728,6 @@
 "Café beret",
 "It smells of hot chocolate. That's on purpose.",
 "Hard hat",
-"Compulsory on the building site. Very fashionable everywhere else."
+"Compulsory on the building site. Very fashionable everywhere else.",
+"%s, today at %s"
 ]

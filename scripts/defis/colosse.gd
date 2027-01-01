@@ -748,7 +748,7 @@ func hears(from: int, d: Dictionary) -> void:
 				_fall()
 		"fini":
 			if chief and not boss:
-				lost = d.get("g") != true
+				lost = not Protocole.yes(d.get("g"))
 				over()
 
 

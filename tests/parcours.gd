@@ -11867,6 +11867,13 @@ func e_piscine() -> void:
 	await shot("plongeoir_eau")
 	main.pool._leave()
 	await check("tout est fini, on marche", await wait(func(): return main.pool.state == "" and playing(), 6.0))
+	# emmené ailleurs en plein bain (un ami, une fête, « Me débloquer ») : on y arrive pour de bon, habillé, les mains libres
+	main.pool.act(spots_.baignade)
+	await wait(func(): return main.pool.state == "bain" and not main._busy, 6.0)
+	await pause(0.3)
+	var far_ := Vector2(main.walk.nearest_free(Vector2(0, 4)))
+	main.player.teleport(far_)
+	await check("emmene ailleurs en plein bain, le bain est fini", await wait(func(): return main.pool.state == "" and main.player.pos2().distance_to(far_) < 0.6 and main.player.is_processing() and main.inter.only.is_empty(), 3.0))
 	var seats := main.inter.all().filter(func(i: Interactable) -> bool: return i.kind == "assise" and i.label == "S'allonger")
 	await check("deux transats", seats.size() == 2)
 
@@ -12583,47 +12590,66 @@ func e_absurde() -> void:
 	main.news.hold = true
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 27
-	var l: Array = ["boxe2", "foot", "manoir", "labyrinthe", "bowling", "neige", "danse", "cuisine", "palet", "chaises", "golf", "mode", "voleur", "mystere", "dames", "quatre", "memory", "portrait"]
+	var l: Array = ["boxe2", "foot", "manoir", "labyrinthe", "bowling", "neige", "danse", "cuisine", "palet", "chaises", "golf", "mode", "voleur", "mystere", "dames", "quatre", "memory", "portrait",
+		"cherche", "cache", "soleil", "quiz", "couleurs", "fanions", "peche", "parade"]
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("jeux="):
 			l = Array(a.trim_prefix("jeux=").split("+"))
 	for k: String in l:
 		for chief: bool in [true, false]:
-			if main.defis.house() != Defis.JEUX[k].lieu:
+			var hut := Defis.JEUX.has(k)
+			var door: String = Defis.JEUX[k].lieu if hut else ""
+			if main.defis.house() != door:
 				if main.inside:
 					await main._go_out("")
 					await wait(playing, 15.0)
-				await main._go_in(Defis.JEUX[k].lieu)
-				await wait(playing, 15.0)
-			main.defis.begin(k, 0, [1, 777] if chief else [777, 1])
-			if not await check("%s : la partie commence" % k, await wait(func(): return main.defis.game != null and main.defis.game.running, 25.0)):
+				if door != "":
+					await main._go_in(door)
+					await wait(playing, 15.0)
+			var eq := [1, 777] if chief else [777, 1]
+			if hut:
+				main.defis.begin(k, 0, eq)
+			else:
+				main.recess.begin(k, 0, eq)
+			var game := func() -> PartieRecre: return main.defis.game if hut else main.recess.game
+			var idle := func() -> bool: return (main.defis.step if hut else main.recess.step) == "" and playing()
+			if not await check("%s : la partie commence" % k, await wait(func(): return game.call() != null and game.call().running, 30.0)):
 				continue
-			var g: PartieRecre = main.defis.game
-			var w := _words_of(g)
-			var sent := 0
-			for f in 240:
-				if not is_instance_valid(g) or main.defis.game != g:
-					break
-				for j in 20:
-					var d: Variant = _absurd(w, rng)
-					if d is Dictionary:
-						if rng.randi() % 2 == 0:
-							d["e"] = ["etape", "suite", "points", "fait"][rng.randi() % 4] if rng.randi() % 2 == 0 else w[1][rng.randi() % w[1].size()]
-						g.hears(777, d)
-						sent += 1
-						if not is_instance_valid(g) or main.defis.game != g:
-							break
-				await get_tree().process_frame
-			log_line("%s (%s) : %d messages absurdes" % [k, "je mene" if chief else "il mene", sent])
-			if is_instance_valid(g) and main.defis.game == g and g.running:
-				await _cross(g, "%s, %s" % [k, "je mene" if chief else "il mene"], false)
+			var g: PartieRecre = game.call()
+			var called := "%s, %s" % [k, "je mene" if chief else "il mene"]
+			log_line("%s : %d messages absurdes" % [called, await _flood(g, game, rng)])
+			if is_instance_valid(g) and game.call() == g and g.running:
+				await _cross(g, called, false)
 			await pause(0.5)
-			if main.panel is ConcertPanel:
-				await pause(1.2)
-				await press_text("Terminer")
-			elif main.panel != null:
-				main.panel.close()
-			await check("%s : et l'on reprend la main" % k, await wait(func(): return main.defis.step == "" and playing(), 15.0))
+			for q in 40:                     # la page des résultats peut tarder un peu
+				if idle.call():
+					break
+				if main.panel is ConcertPanel:
+					await pause(1.2)
+					await press_text("Terminer")
+				elif main.panel != null:
+					main.panel.close()
+				await pause(0.35)
+			await check("%s : et l'on reprend la main" % k, await wait(idle, 15.0))
+
+
+func _flood(g: PartieRecre, game: Callable, rng: RandomNumberGenerator) -> int:
+	## Vingt messages absurdes par image, pendant 240 images. Rend le nombre envoyé.
+	var w := _words_of(g)
+	var sent := 0
+	for f in 240:
+		for j in 20:
+			if not is_instance_valid(g) or game.call() != g:
+				return sent
+			var d := {}
+			for i in rng.randi() % 7:
+				d[w[0][rng.randi() % w[0].size()]] = _absurd(w, rng, 1)
+			if rng.randi() % 4 > 0:
+				d["e"] = ["etape", "suite", "points", "fait"][rng.randi() % 4] if rng.randi() % 3 == 0 else w[1][rng.randi() % w[1].size()]
+			g.hears(777, d)
+			sent += 1
+		await get_tree().process_frame
+	return sent
 
 
 func _house_end(h: String, had: int) -> void:

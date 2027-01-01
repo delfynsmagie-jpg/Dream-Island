@@ -114,7 +114,6 @@ const INFO := {
 	},
 }
 const COULEURS := {"corail": "CORAIL", "menthe": "MENTHE", "ciel": "CIEL", "lavande": "LAVANDE", "rose": "ROSE"}
-const AVEC_RANG := ["golf", "danse"]      ## ici, la difficulté est dans le choix de la carte
 
 
 static func has(h: String) -> bool:

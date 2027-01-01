@@ -15081,7 +15081,7 @@
 "El programa de la ciudad",
 "%s, quedan %s",
 "%s, dentro de %s",
-"%s, %s a las %s",
+"%s, mañana a las %s",
 "La casa de la hora: durante una hora, todos los puntos cuentan doble. Es la misma para todos los jugadores, así que allí nos encontramos.",
 "Todo cuenta doble",
 "La fiesta de la noche",
@@ -15728,5 +15728,6 @@
 "Boina del café",
 "Huele a chocolate caliente. Es a propósito.",
 "Casco de obra",
-"Obligatorio en la obra. Muy de moda en todos los demás sitios."
+"Obligatorio en la obra. Muy de moda en todos los demás sitios.",
+"%s, hoy a las %s"
 ]

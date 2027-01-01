@@ -14,7 +14,6 @@ const STEPS := [
 ]
 ## pièces exposées pour gagner le trophée de bronze, d'argent et d'or de chaque salle
 const TROPHIES := {"poisson": [8, 18, 42], "insecte": [6, 18, 40], "fossile": [4, 8, 12]}
-const METALS := ["bronze", "argent", "or"]
 
 var _nodes: Array = []
 var _t2 := 0.0

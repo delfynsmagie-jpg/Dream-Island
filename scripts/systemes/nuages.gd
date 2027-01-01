@@ -23,7 +23,6 @@ const GESTES := 3                    ## gestes différents devant Veilleuse
 const OFFRANDE := {"coton_nuage": 15, "eclat_soleil": 10, "plume_aurore": 8, "goutte_arc": 5, "fil_lumiere": 6}
 
 var decor: CielDecor
-var folk_ready := false
 var _acts: Array[Interactable] = []
 var _threads := {}                   ## numéro -> [nœud, interactable]
 var _drops := {}
