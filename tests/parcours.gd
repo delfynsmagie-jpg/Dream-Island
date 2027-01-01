@@ -7299,7 +7299,7 @@ func e_plaisirs() -> void:
 	if not j.is_empty() and int(j.e) == 1:
 		var lost := _any_kind("perdu")
 		main.bugs.clear()
-		await _stand_at(lost, 1.0)
+		await _stand_at(lost, 0.5)           # tout contre : derrière un mur, la place libre la plus proche serait trop loin pour se baisser
 		await shot("ville_objet_perdu")
 		await act()
 		await pause(0.8)
