@@ -6,6 +6,7 @@ signal chosen(id: String)
 signal eaten(id: String)
 
 var gift_mode := false
+var ball: BallonOr                   ## le ballon d'or se sort d'ici
 
 
 func _init(gift := false) -> void:
@@ -82,6 +83,11 @@ func sheet(id: String) -> Dictionary:
 			else:
 				Son.play("refus", -8.0)
 			refresh(), Jeu.can_add(id)])
+	elif tab == "outils" and id == BallonOr.ID and ball != null:
+		if ball.mine:
+			b.append(["Ramasser", Style.CIEL, "sac_dos", func() -> void: close(); ball.pocket()])
+		else:
+			b.append(["Faire apparaître", Style.MENTHE, "foot", func() -> void: close(); ball.take_out.call_deferred()])
 	return {"tex": Db.icon(id), "nom": it.nom, "desc": it.desc, "sous": _under(id, it), "boutons": b}
 
 

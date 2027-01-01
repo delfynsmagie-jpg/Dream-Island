@@ -327,7 +327,7 @@ static func counters() -> Dictionary:
 			_counters["conte_" + k] = true
 		_counters["brouille_pas"] = true
 		# les nouveautés de l'île, qui ont chacune leur chapitre
-		for k: String in ["telephone", "appels", "photos", "balancoires", "figures_skate", "glissades", "bornes", "atours_compagnons", "concours_betes", "balades_ballon", "sauts_parachute", "poneys", "petits", "visites_fosse", "fosses_completes", "matchs", "combats_colosse", "services_maison", "clients_servis", "mangeoires", "sauvages"]:
+		for k: String in ["telephone", "appels", "photos", "balancoires", "figures_skate", "glissades", "bornes", "atours_compagnons", "concours_betes", "balades_ballon", "sauts_parachute", "poneys", "petits", "visites_fosse", "fosses_completes", "matchs", "matchs_gagnes", "ballons_or", "tirs_or", "buts_or", "combats_colosse", "services_maison", "clients_servis", "mangeoires", "sauvages"]:
 			_counters[k] = true
 		for k: String in Nuages.SOLEILS:
 			_counters["reveil_" + k] = true

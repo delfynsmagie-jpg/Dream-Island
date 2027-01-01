@@ -1088,6 +1088,33 @@
   "songes": 4000,
   "titre": "Champion de l'arène"
  },
+ "stade_1": {
+  "nom": "Premier sifflet",
+  "desc": "Gagner trois matchs au stade.",
+  "icone": "foot",
+  "mesure": "stat:matchs_gagnes",
+  "n": 3,
+  "songes": 800,
+  "titre": ""
+ },
+ "stade_2": {
+  "nom": "Ballon d'or",
+  "desc": "Gagner cinquante matchs au stade.",
+  "icone": "foot",
+  "mesure": "stat:matchs_gagnes",
+  "n": 50,
+  "songes": 5000,
+  "titre": "Ballon d'or"
+ },
+ "stade_3": {
+  "nom": "Lucarne",
+  "desc": "Marquer vingt buts avec le ballon d'or, sur ton île.",
+  "icone": "foot",
+  "mesure": "stat:buts_or",
+  "n": 20,
+  "songes": 1500,
+  "titre": ""
+ },
  "manoir_1": {
   "nom": "Chasseur de baron",
   "desc": "Battre le baron du manoir.",

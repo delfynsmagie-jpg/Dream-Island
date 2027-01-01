@@ -37,7 +37,7 @@ const PATIENCE := 26000              ## et l'on cherche ce temps-là, en ville, 
 ## objet -> points
 const PRIX := {
 	"arene": [["tapis_ring", 45], ["sac_frappe", 60], ["gong_salon", 85], ["peluche_edredon", 130], ["ceinture_champion", 210], ["gants_or", 320]],
-	"stade": [["echarpe_stade", 40], ["ballon_geant", 80], ["banc_touche", 110], ["tableau_score", 150], ["coupe_stade", 260], ["statue_colosse", 420]],
+	"stade": [["echarpe_stade", 40], ["ballon_geant", 80], ["banc_touche", 110], ["but_ile", 130], ["tableau_score", 150], ["coupe_stade", 260], ["statue_colosse", 420]],
 	"manoir": [["tapis_manoir", 60], ["chandelier_ombre", 90], ["coffre_manoir", 140], ["portrait_baron", 190], ["armure_peluche", 260], ["fontaine_coeurs", 380], ["trone_baron", 520]],
 }
 const RAYONS := {"arene": ["Les prix de l'arène", "points d'arène"], "stade": ["Les prix du stade", "points du stade"], "manoir": ["Les trésors du manoir", "points du manoir"]}
@@ -252,7 +252,7 @@ func _talk(h: String) -> void:
 			await ask(who, {
 				"labyrinthe": ["Au cœur des haies, il y a une cloche d'or. Trouve-la, et sonne !", "Certaines portes veulent deux personnes, chacune sur sa dalle, en même temps. Seul, quelqu'un t'accompagne. D'autres portes veulent leur clé : elle a la même couleur.", "Le plan se dessine en haut à droite. Et si tu tournes en rond, demande un indice. Demain, tout aura changé."],
 				"parcours": ["Cours, et touche « Saute ! » au bord de chaque bloc. Un bloc qui tremble va tomber : n'y reste pas.", "Saute par-dessus les boudins qui tournent. Passe quand le gros coussin s'éloigne.", "Si tu tombes, la mousse te renvoie au dernier drapeau. Au bout, sonne la cloche : tu gagnes des piécettes."],
-				"stade": ["Cours dans le ballon, il roule devant toi. « Tirer » l'envoie fort, et s'il est à peu près dans l'axe du but, il y va tout seul.", "« En cloche », il passe par-dessus tout le monde. Trois joueurs par équipe : des habitants complètent. Cinq buts, et c'est gagné.", "Le dimanche, le Colosse prend le terrain. À cinq, on lui tire des ballons dessus. Quand il s'assoit, étourdi, ça compte double !"],
+				"stade": ["Cours dans le ballon, il roule devant toi. « Tirer » l'envoie fort, et s'il est à peu près dans l'axe du but, il y va tout seul. « Courir », touché une fois, te fait filer : ton pouce reste libre pour tirer.", "« En cloche », il passe par-dessus tout le monde. Trois joueurs par équipe : des habitants complètent. Cinq buts, et c'est gagné. Cinquante matchs gagnés, et le Ballon d'or est à toi, pour jouer sur ton île.", "Le dimanche, le Colosse prend le terrain. À cinq, on lui tire des ballons dessus. Quand il s'assoit, étourdi, ça compte double !"],
 				"arene": ["Approche-toi et touche le gros gant : ça part tout seul dans la bonne direction. Au troisième coup de suite, il s'envole !", "Saute au bon moment et tu évites le coup. Quand l'étoile est pleine, touche-la : c'est le Grand Boum.", "Plus de cœurs, et l'on s'assoit. La première équipe à deux manches gagne, et reçoit le plus de points."],
 				"manoir": ["Garde le doigt sur l'étoile : ta baguette vise toute seule. Vide la salle, et la porte s'ouvre.", "Saute par-dessus les cercles rouges et les boules. La fontaine au milieu du chemin rend tous les cœurs.", "Au bout, le Baron. À deux ou à trois, il est plus coriace, mais il lâche bien plus de points, et vous partagez."],
 			}[h], ["Compris !"])
@@ -311,7 +311,7 @@ func panel_of(h: String, games: Array) -> DefiPanel:
 			games.append_array(["boxe1", "boxe2"])
 		"stade":
 			var today_ := colosse_day()
-			p = DefiPanel.new(Db.batiments[h].nom, [["Le foot géant", "Trois contre trois, un ballon plus grand que toi.", "foot", Style.MENTHE, "Cinq buts pour gagner. Des habitants complètent les équipes. Avec tes amis, c'est encore mieux."],
+			p = DefiPanel.new(Db.batiments[h].nom, [["Le foot géant", "Trois contre trois, un ballon plus grand que toi.", "foot", Style.MENTHE, "Cinq buts pour gagner. Des habitants complètent les équipes. Avec tes amis, c'est encore mieux." if BallonOr.owned() else "Cinq buts pour gagner. Des habitants complètent les équipes. Ballon d'or : %d / %d matchs gagnés." % [BallonOr.won(), BallonOr.MATCHS]],
 				["Le Colosse", "Un géant de quatre mètres, et cinq contre lui." if today_ else "Il ne vient que le dimanche.", "couronne", Style.CORAIL, "Tire des ballons sur lui, saute les ondes de choc, et relève tes coéquipiers." if today_ else "Il se repose dans les vestiaires. Reviens dimanche : il aura faim de victoire."]], RANGS)
 			if not today_:
 				p.shut = [1]
@@ -1011,6 +1011,11 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 			Jeu.stat("matchs")
 			if res.gagne:
 				Jeu.stat("matchs_gagnes")
+				if BallonOr.give():
+					l.append(["cadeau", "Cinquante matchs gagnés : le Ballon d'or est à toi !"])
+					main.golden.announce.call_deferred()
+				elif not BallonOr.owned():
+					l.append(BallonOr.line())
 			if int((n as Foot).mine().but) > 0:
 				Jeu.stat("buts", int((n as Foot).mine().but))
 			Jeu.gain(Jeu.share(0.004 + (0.004 if res.gagne else 0.0), 2))

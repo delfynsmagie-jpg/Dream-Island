@@ -92,6 +92,7 @@ var marvels: Merveilles              ## la Galerie des Merveilles : Opaline, la 
 var hall: Palmares                   ## le classement mondial
 var finale: Finale                   ## la plus belle nuit, tout au bout de l'aventure
 var scene_hour := -1.0               ## heure du ciel pendant une scène ; -1 : celle de l'île
+var golden: BallonOr                 ## le ballon des cinquante victoires, sorti sur l'île
 var clouds: Nuages                   ## le Monde des Nuages, au bout de la ligne du train
 var skates: Rollers                  ## le Circuit Étincelle : rollers, voitures et motos
 var meals: Repas                    ## faim et soif
@@ -376,8 +377,9 @@ func _build_systems() -> void:
 	marvels = Merveilles.new()
 	clouds = Nuages.new()
 	finale = Finale.new()
+	golden = BallonOr.new()
 	dlg.more = _menu_choices
-	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, duel, both, tales, alive, expo, bazaar, avent, treehouse, gears, eatery]:
+	for s: Systeme in [share, games, photo, chantier, deco, meteo, welcome, folk, residents, garden, pets, farm, caves, swim, abyss, cimes, sea, fishing, bugs, digs, quests, mail, trade, museum, events, race, leisure, goals, clouds, finale, travel, city, fun, band, jobs, recess, town, guide, wheels, wood, works, free_isle, chats, meals, skates, midnight, board, defis, stalls, cargo, flight, riddles, marvels, hall, pair, garage, new_year, phone, nouvelles, trail, fards, duos, skate, pool, balloon, stable, wild, contest, dive, rally, duel, both, tales, alive, expo, bazaar, avent, treehouse, gears, eatery, golden]:
 		systems.append(s)
 		add_child(s)
 		s.setup(self)
@@ -2477,6 +2479,7 @@ func _open_bag(tab := "sac") -> void:
 	if mode != Mode.JEU or _busy:
 		return
 	var p := SacPanel.new(false)
+	p.ball = golden
 	p.tab = tab
 	p.eaten.connect(meals.swallow)
 	_open_panel(p)

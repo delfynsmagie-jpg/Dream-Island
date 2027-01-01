@@ -28,7 +28,7 @@ const GROUPS := {
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
 	"maison2": ["direct", "cabane", "arcade", "boutons", "skatepark", "piscine", "ballon"],
-	"stade": ["direct", "stade", "colosse"],
+	"stade": ["direct", "stade", "colosse", "ballon_or"],
 	"concours": ["direct", "concours", "histoires"],
 	"jeux": ["direct", "soleil", "quiz", "bouchons"],
 	"jeux2": ["direct", "labyrinthe", "parade", "marche_joueurs"],
@@ -11559,6 +11559,48 @@ func _foot_robot(g: Foot) -> Callable:
 		return d.limit_length(1.0)
 
 
+func _foot_fingers(g: Foot) -> void:
+	## Deux pouces à la fois : le gauche court, le droit touche « Courir », puis « Tirer ». On file plus vite, le geste se voit, on ne s'arrête pas.
+	var pad: Manette = g.pad
+	var x := pad.get_global_transform()
+	for c in g.pals:
+		c.put(g.stade.at_field(Vector2(8.0, -5.2)), Vector2(-1, 0))      # les habitants nous laissent la place
+	main.player.teleport(g.stade.at_field(Vector2(-8.6, 4.6)), Vector2(1, 0))
+	g.ball.put(Vector2(-3.4, 4.6))
+	var from := x * Vector2(260, 470)
+	touch(from, true, 1)
+	await get_tree().process_frame
+	move(from + Vector2(130, 0), Vector2(130, 0), 1)
+	await pause(0.45)
+	var plain := main.player.speed
+	await tap(x * pad.center("course"), 2)
+	await pause(0.35)
+	var quick := main.player.speed
+	await check("« Courir » accelere (%.1f puis %.1f m/s), le manche tenu" % [plain, quick], plain > 3.6 and quick > plain * 1.25 and pad.stick.x > 0.9)
+	await shot("foot_course")
+	await wait(func(): return g._in_reach(g.ball), 3.0)
+	await tap(x * pad.center("tir"), 2)
+	var slow := 99.0
+	var seen := 0.0
+	for k in 7:
+		await pause(0.05)
+		slow = minf(slow, main.player.speed)
+		if main.player.avatar.on_the_run():
+			seen += 0.05
+	await check("le tir part en pleine course (ballon a %.1f m/s)" % g.ball.v.length(), g.ball.v.length() > 9.0)
+	await check("on ne s'arrete pas pour tirer (%.1f m/s), et le geste se voit (%.2f s)" % [slow, seen], slow > 3.0 and seen >= 0.2)
+	touch(from + Vector2(130, 0), false, 1)
+	await pause(0.3)
+	# « Tirer » touché un peu trop tôt : le tir attend le ballon
+	main.player.teleport(g.stade.at_field(Vector2(-6.0, 4.6)), Vector2(1, 0))
+	g.ball.put(Vector2(-3.6, 4.6))
+	g.robot = func() -> Vector2: return Vector2(1, 0)
+	await pause(0.15)
+	await tap(x * pad.center("tir"), 2)
+	await check("touche trop tot, le tir part des que le ballon est a portee", await wait(func(): return g.ball.v.length() > 9.0, 0.8))
+	await check("le souffle revient", await wait(func(): return g.breath > 0.99, 8.0))
+
+
 func e_stade() -> void:
 	## Le Stade : l'accueil, un match complet contre des habitants, des points, la boutique ; et la façade en ville.
 	await _to_town()
@@ -11590,6 +11632,7 @@ func e_stade() -> void:
 	await check("trois contre trois", g.folk.size() == 6 and g.folk.values().filter(func(x: Dictionary) -> bool: return x.k == 0).size() == 3)
 	await pause(0.7)
 	await shot("foot_debut")
+	await _foot_fingers(g)
 	g.robot = _foot_robot(g)
 	var shots := 0
 	var out := 0.0
@@ -11621,6 +11664,114 @@ func e_stade() -> void:
 	await check("six prix", main.panel is PointsPanel and main.panel.goods.size() == 6)
 	main.close_windows()
 	await wait(playing, 5.0)
+
+
+func e_ballon_or() -> void:
+	## Le ballon d'or : il arrive à la cinquantième victoire ; on le sort de son sac, on court dedans, on tire, on marque, on le ramasse. Il ne
+	## se perd ni dans l'eau, ni au loin.
+	await wait(playing, 8.0)
+	main.news.hold = true
+	Jeu.state.outils.erase("ballon_or")
+	Defis.mine().stade.gagnes = 49
+	await check("quarante-neuf victoires ne suffisent pas", not BallonOr.give())
+	Defis.mine().stade.gagnes = 50
+	main.golden.world_ready()
+	await check("la cinquantieme donne le ballon", BallonOr.owned() and not BallonOr.give())
+	main.golden.announce()
+	main.news.hold = false
+	await pause(1.2)
+	await shot("ballon_or_annonce")
+	main.news.hold = true
+	# un grand pré plat
+	var at := Vector2(50.0, 4.0)
+	for k in 200:
+		var q := Vector2(34.0 + (k % 20) * 1.2, -8.0 + (k / 20) * 2.0)
+		if range(12).all(func(n: int) -> bool: return not main.walk.blocked(q + Vector2.from_angle(n * TAU / 12.0) * 4.0, 0.4) and not main.walk.blocked(q + Vector2.from_angle(n * TAU / 12.0) * 2.0, 0.4)):
+			at = q
+			break
+	main.player.teleport(at, Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.4)
+	# depuis le sac
+	await main._open_bag("outils")
+	await pause(0.5)
+	var p := main.panel as SacPanel
+	await check("il est avec les outils", p != null and p.entries("outils").any(func(e: Dictionary) -> bool: return e.get("id", "") == "ballon_or"))
+	p.choose("ballon_or")
+	await pause(0.4)
+	await shot("ballon_or_sac")
+	await press_text("Faire apparaître")
+	await check("il apparait", await wait(func(): return main.golden.mine != null and playing(), 4.0))
+	var b: BallonOr.Balle = main.golden.mine
+	await wait(func(): return absf(b.v.y) < 0.3 and b.base() - main.walk.height(b.p.x, b.p.z) < 0.03, 4.0)
+	await check("il se pose dans l'herbe (%.2f m)" % (b.base() - main.walk.height(b.p.x, b.p.z)), absf(b.base() - main.walk.height(b.p.x, b.p.z)) < 0.06)
+	await shot("ballon_or_pose")
+	await check("le bouton dit « Tirer », et l'on peut le ramasser", await wait(func(): return main.current != null and main.current.kind == "ballon_or", 3.0))
+	# courir dedans
+	b.put(main.player.pos2() + Vector2(0, -1.1))
+	var from := b.at2()
+	main.hud.stick = Vector2(0, -1).rotated(main.cam.yaw)
+	await pause(0.8)
+	await check("on le pousse en courant (%.1f m)" % b.at2().distance_to(from), b.at2().distance_to(from) > 1.6)
+	# tirer sans s'arrêter
+	await wait(func(): return main.current != null and main.current.kind == "ballon_or", 2.0)
+	main._on_action()
+	await pause(0.12)
+	await check("on tire en courant (ballon a %.1f m/s, joueur a %.1f m/s)" % [b.v.length(), main.player.speed], b.v.length() > 7.0 and main.player.speed > 2.5)
+	await shot("ballon_or_tir")
+	main.hud.stick = Vector2.ZERO
+	await wait(func(): return b.v.length() < 0.2, 9.0)
+	# un but
+	b.put(at + Vector2(0, -1.0))
+	main.player.teleport(at, Vector2(0, -1))
+	var net := main.outside.add({"i": "but_ile", "x": at.x, "z": at.y - 3.7, "r": 0.0})
+	await pause(0.5)
+	var goals := int(Jeu.state.stats.get("buts_or", 0))
+	main.player.stick = Vector2.ZERO
+	main.golden.shoot(b, false)
+	await check("BUT dans le filet de l'ile", await wait(func(): return int(Jeu.state.stats.get("buts_or", 0)) > goals, 4.0))
+	await shot("ballon_or_but")
+	await pause(0.8)
+	await check("le filet l'arrete", b.at2().distance_to(at + Vector2(0, -3.7)) < 2.2)
+	main.outside.take_away(net)
+	# contre un mur : il rebondit, il ne traverse pas
+	var home: Dictionary = main.batiments.nodes.maison
+	var wall := main.batiments.threshold("maison")
+	b.put(wall + Vector2(0, 1.2))
+	b.v = Vector3(0, 0, -9.0)
+	await pause(0.5)
+	await check("il rebondit contre la maison", not main.batiments.covers(b.p.x, b.p.z, -0.3) and b.p.z > float(home.at.z))
+	# à l'eau : il flotte, puis il revient
+	var sea := Vector2.INF
+	for k in 60:
+		var q := Vector2(0, 30.0 + k * 0.5)
+		if main.walk.depth(q.x, q.y) > 0.6 and main.walk.floor_at(q.x, q.y) < -100.0:
+			sea = q
+			break
+	if await check("la mer n'est pas loin", sea != Vector2.INF):
+		main.player.teleport(Vector2(main.walk.nearest_free(sea)), Vector2(0, 1))
+		b.put(sea, 1.0)
+		await check("il flotte", await wait(func(): return b.wet > 0.3, 3.0) and b.p.y > IslandData.SEA_LEVEL - 0.1)
+		await shot("ballon_or_eau")
+		await check("il revient a nos pieds", await wait(func(): return b.wet == 0.0 and b.at2().distance_to(main.player.pos2()) < 2.5, 6.0))
+	# trop loin : il rentre dans la poche
+	main.player.teleport(at, Vector2(0, -1))
+	b.put(Vector2(main.walk.nearest_free(at + Vector2(-60.0, 0.0))))
+	await check("trop loin, il rentre tout seul", await wait(func(): return main.golden.mine == null, 5.0))
+	# le ramasser
+	main.golden.take_out()
+	await pause(0.9)
+	b = main.golden.mine
+	b.put(main.player.pos2() + main.player.dir * 0.7)
+	await wait(func(): return main.current != null and main.current.kind == "ballon_or", 3.0)
+	await shot("ballon_or_ramasser")
+	main._on_second("poche")
+	await check("dans la poche", await wait(func(): return main.golden.mine == null, 2.0) and BallonOr.owned())
+	await pause(0.5)
+	await check("plus de bouton", main.current == null or main.current.kind != "ballon_or")
+	# en ville, il reste dans la poche
+	await check("pas en ville, ni dedans", main.golden.why_not() == "")
 
 
 func _colosse_robot(g: Colosse) -> Callable:

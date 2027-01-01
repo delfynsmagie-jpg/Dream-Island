@@ -53,6 +53,21 @@ def statue_colosse():
     return c + [Cy(0.46, 0.50, 0.15, zone=0, c=H("#C9C2D6"), seg=30), B(0.34, 0.07, 0.02, 0, 0.045, 0.475, 0, GOLD, r=0.004)]
 
 
+def but_ile(k=0.74):
+    """Un vrai but, a la taille d'un jardin : l'ouverture devant, le filet derriere."""
+    return [m.transform(T(0, 0, 0.525 * k) @ Ry(90) @ S(k, k, k)) for m in sd.but()] + [B(0.20, 0.05, 0.20, s * sd.BUT * k, 0, 0.525 * k, 1, None, r=0.015) for s in (-1, 1)] + [Sp(0.060, 0.060, 0.060, s * sd.BUT * k, 1.95 * k + 0.05, 0.525 * k, 3, None, 12, 9) for s in (-1, 1)]
+
+
+def ballon_or(r=0.27):
+    """Le ballon des cinquante victoires : tout en or, avec une etoile sur chaque pastille."""
+    ms = sd.sphere_foot(r)
+    for m in ms:
+        z = m.uv2[:, 0].copy(); m.uv2[:, 0] = 0; c = np.asarray(m.c)
+        for k, t in ((0, "#FFC93C"), (1, "#F2A51E"), (2, "#FFE9A6"), (3, "#F2A51E")): c[z == k, :3] = np.clip(H(t)[:3] * (1.0 if k else c[z == k, :3] / max(1e-6, float(c[z == k, :3].max())) if (z == k).any() else 1.0), 0, 1)
+        m.c = c
+    return ms
+
+
 def cocarde(metal):
     """Une cocarde plissee, avec sa patte au milieu et ses deux rubans, sur un petit chevalet."""
     P = T(0, 0.30, 0.02) @ Rx(-12); ms = []
@@ -76,6 +91,7 @@ MEUBLES = {
     "ballon_geant": (ballon_geant, "Ballon géant", "m", "jeux", "partout", V, "Il ne passe pas la porte. On l'a gonflé dedans.", dict(rond=True, rayon=0.42)),
     "banc_touche": (banc_touche, "Banc de touche", "m", "mobilier", "dehors", V, "La meilleure place pour donner des conseils que personne n'a demandés.", dict(assise=[[-0.36, 0.08, 0, 0.18], [0.30, 0.08, 0, 0.18]])),
     "tableau_score": (tableau_score, "Tableau des scores", "m", "deco", "partout", V, "Trois à deux. Il est coincé, mais c'était un beau match.", dict(lum=[0, 1.0, 0.2, 0.8, 3.2, "#ffd84a"])),
+    "but_ile": (but_ile, "But de foot", "m", "jeux", "dehors", V, "Il attend un ballon. N'importe lequel, mais il a une préférence pour l'or.", dict(piliers=[[x * 1.406, 0.39] for x in (-1, 1)] + [[x * 1.406, 0.0] for x in (-1, 1)] + [[round(-1.406 + 0.2812 * i, 3), -0.37] for i in range(11)])),
     "coupe_stade": (coupe_stade, "Coupe du Stade", "f", "deco", "partout", V, "Elle contient deux litres de limonade. C'est écrit dessous.", dict(petit=True)),
     "statue_colosse": (statue_colosse, "Petit Colosse", "m", "deco", "partout", [["#7A66C2", "#FFB35C", "#FFD84A"], ["#D9453F", "#FFF1D6", "#FFD166"], ["#4F8FE0", "#FFD166", "#F0705E"]], "Pour ceux qui l'ont fait tomber. Celui-ci ne tape pas du poing.", dict(rond=True, rayon=0.46)),
 }
@@ -83,4 +99,5 @@ if __name__ == "__main__":
     p = os.path.join(OUT, "..", "..", "data", "meubles.json"); base = json.load(open(p, encoding="utf-8")); F_, pose = base["objets"], {}
     for k, (fn, nom, gen, cat, lieu, var, desc, ex) in MEUBLES.items():
         semer(k); m = finish(fn()); pose[k] = m; t, h = measure(m); d = dict(nom=nom, genre=gen, cat=cat, lieu=lieu, style="", glb="stade", taille=[max(0.12, x) for x in t], h=h, prix=0, niv=15, recette={}, desc=desc, var=var, exclu=True); d.update(ex); F_[k] = d
+    print(save_static(os.path.join(OUT, "ballon_or.glb"), {"ballon_or": finish(ballon_or())}))
     print(save_static(os.path.join(OUT, "meubles_stade.glb"), pose)); json.dump(base, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print(len(F_), "meubles")

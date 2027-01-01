@@ -1961,5 +1961,14 @@
   "glb": "cimes_sac",
   "desc": "Il neige dedans toute l'année. Personne n'a pensé à dégager.",
   "genre": "f"
+ },
+ "ballon_or": {
+  "nom": "Ballon d'or",
+  "type": "outil",
+  "valeur": 0,
+  "mesh": "ballon_or",
+  "glb": "ballon_or",
+  "desc": "Cinquante victoires tiennent dedans. Il rebondit quand même.",
+  "genre": "m"
  }
 }
