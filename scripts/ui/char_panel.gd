@@ -193,6 +193,11 @@ func _layout() -> void:
 		var free := 82.0 if k == 1 else 0.0      # la couleur se montre aussi en trois pastilles
 		n.position = Vector2(236.0 + free, 0)
 		n.size = Vector2(b.position.x - 240.0 - free, h)
+		# un nom long s'écrit un peu plus petit, il n'est jamais coupé
+		var px := Style.ts(24)
+		while px > 14 and Style.F_TITRE.get_string_size(Langue.t(n.text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > n.size.x:
+			px -= 1
+		n.add_theme_font_size_override("font_size", px)
 		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_any.size = _any.custom_minimum_size
 	_any.position = Vector2(x, body.size.y - _any.size.y)

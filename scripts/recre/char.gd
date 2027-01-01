@@ -101,6 +101,8 @@ func _piece(n: String, m: Material, at: Vector3, home: Node3D = null) -> MeshIns
 	x.mesh = Modeles.mesh("parade", n)
 	x.material_override = m
 	x.position = at
+	if n not in ["cabriolet", "gateau", "bateau", "escargot"]:
+		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # l'ombre de la caisse suffit : douze chars peuvent se suivre
 	(home if home else _body).add_child(x)
 	return x
 
@@ -111,6 +113,8 @@ func seat(who: Node3D) -> void:
 	_body.add_child(who)
 	who.position = FORMES[deco[0]].siege
 	who.rotation = Vector3.ZERO
+	for g: Node in who.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	who.call("play_loop", "sit", 0.0)
 
 

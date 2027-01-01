@@ -584,17 +584,49 @@ func _dress() -> void:
 		n.add_child(c)
 		var l: Array = all[k][1]
 		for j in mini(6, l.size()):
-			var x := -0.645 + 0.645 * (j % 3)
-			for q in mini(3, int(l[j][2])):
-				var s := Sprite3D.new()
-				s.texture = Db.icon(l[j][1])
-				s.pixel_size = 0.27 / maxf(1.0, s.texture.get_width())
-				s.shaded = false
-				s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-				s.visibility_range_end = 26.0
-				s.position = Vector3(x + (q - 1) * 0.15, (0.80 if j < 3 else 0.94) + 0.03 * (q % 2), (0.15 if j < 3 else -0.21) + 0.02 * q)
-				s.rotation.x = deg_to_rad(-24)
-				c.add_child(s)
+			var s := MeshInstance3D.new()
+			s.mesh = _pile(clampi(int(l[j][2]), 1, 3))
+			s.material_override = _goods_look(Db.icon(l[j][1]))
+			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			s.visibility_range_end = 24.0
+			s.position = Vector3(-0.645 + 0.645 * (j % 3), 0.80 if j < 3 else 0.94, 0.15 if j < 3 else -0.21)
+			c.add_child(s)
+
+
+static var _piles := {}
+static var _looks := {}
+
+
+static func _pile(n: int) -> Mesh:
+	## Une, deux ou trois images de la marchandise, penchées dans leur casier : un seul dessin par lot, l'écran n'en souffre pas.
+	if not _piles.has(n):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tilt := Basis(Vector3.RIGHT, deg_to_rad(-24))
+		for q in n:
+			var at := Vector3((q - (n - 1) * 0.5) * 0.15, 0.03 * (q % 2), 0.02 * q)
+			st.set_normal(tilt * Vector3(0, 0.5, 0.87))
+			for k: int in [0, 1, 2, 0, 2, 3]:
+				var u := Vector2([0, 1, 1, 0][k], [0, 0, 1, 1][k])
+				st.set_uv(u)
+				st.add_vertex(at + tilt * Vector3((u.x - 0.5) * 0.27, (0.5 - u.y) * 0.27, 0))
+		_piles[n] = st.commit()
+	return _piles[n]
+
+
+static func _goods_look(tex: Texture2D) -> Material:
+	if not _looks.has(tex):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = tex
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.5
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.roughness = 1.0
+		m.emission_enabled = true        # la nuit, on voit encore ce qui est à vendre
+		m.emission_texture = tex
+		m.emission_energy_multiplier = 0.45
+		_looks[tex] = m
+	return _looks[tex]
 
 
 func act(i: Interactable) -> bool:
