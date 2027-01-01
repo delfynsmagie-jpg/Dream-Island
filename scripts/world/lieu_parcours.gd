@@ -211,17 +211,8 @@ func _fosse() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.custom_aabb = AABB(Vector3(-12, FOND - 1.5, -94), Vector3(24, 3, 92))
 		add_child(mi)
-	var pit := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(420, 420)
-	pit.mesh = pm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color("#9d90d6")
-	pit.material_override = m
-	pit.position = Vector3(0, FOND - 0.62, -48)
-	pit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(pit)
+	# tout autour, jusqu'à l'horizon : une piscine de balles de toutes les couleurs
+	Alentours.round_field(self, "parcours", Vector4(0.1, 0.1, 0.1, 1.0), FOND - 0.62)
 
 
 func draw_level(k: int) -> void:

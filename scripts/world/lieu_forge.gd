@@ -18,6 +18,17 @@ func _place() -> void:
 	_raise()
 
 
+var lake: Lave
+
+
+func _outside() -> void:
+	## La Forge flotte au cœur du volcan : un lac de lave tout autour, et des orgues de basalte qui en sortent.
+	lake = Lave.new()
+	add_child(lake)
+	lake.lake(Vector2(150, 190), Vector3(0, -0.95, -26.0), Effects.here)
+	Alentours.round_field(self, "forge", grounds(), -1.10)
+
+
 func mood() -> Dictionary:
 	return {"ciel": Color("#e0a08a"), "sol": Color("#8a4a4e"), "bord": Color("#ffb27a"), "soleil": Color("#ffd2b0"), "force": 0.86, "fond": Color("#2a1018"), "dir": Vector3(-0.34, 0.84, 0.44)}
 

@@ -31,6 +31,11 @@ func _raise() -> void:
 	super._place()
 
 
+func _outside() -> void:
+	## Dehors, c'est le fond de la mer : du sable bleu, des coraux, des algues.
+	Alentours.round_field(self, "temple", grounds(), -0.45)
+
+
 func tale() -> Array:
 	## Ce que raconte la vieille image du vestibule : comment l'on joue.
 	return ["Mille petits carreaux racontent une histoire. Un poulpe couronné, un roi très frileux, et une grande coquille.",

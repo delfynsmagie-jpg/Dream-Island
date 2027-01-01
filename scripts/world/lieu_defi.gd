@@ -3,6 +3,7 @@ extends LieuSpecial
 ## Une maison de défis de Belle-Étoile : un accueil et son hôte, une étagère de récompenses, une porte, et derrière, le jeu.
 
 const TOUS := ["arene", "manoir", "parcours", "stade"]
+const MARCHE := 0.34                 ## derrière son comptoir, chacun monte sur une marche : on voit son visage, même celui d'un petit pingouin
 
 
 func counter(at: Vector3, yaw: float, tints: Dictionary, who: String) -> void:
@@ -10,7 +11,13 @@ func counter(at: Vector3, yaw: float, tints: Dictionary, who: String) -> void:
 	var P := Vector2(ORIGIN.x, ORIGIN.z)
 	walk.add_box(P.x + at.x, P.y + at.z, 1.34, 0.42, yaw)
 	var b := Basis(Vector3.UP, yaw)
-	host(who, at + b * Vector3(-0.30, 0, -0.82), yaw)
+	var step := MeshInstance3D.new()
+	step.mesh = LieuParcours.shape(Vector3(0.66, MARCHE * 0.5, 0.36), Color("#a8744a"), 0.03)
+	step.material_override = neon()
+	step.position = at + b * Vector3(-0.30, MARCHE * 0.5, -0.82)
+	step.rotation.y = yaw
+	add_child(step)
+	host(who, at + b * Vector3(-0.30, MARCHE, -0.82), yaw)
 	var i := Interactable.make("hote", ORIGIN + at + b * Vector3(-0.2, 0.7, 0.5), 2.0, "Parler à %s" % Db.hotes[who].nom, "parler", {"who": who}, 3)
 	var s := at + b * Vector3(-0.2, 0, 1.30)
 	i.stand = P + Vector2(s.x, s.z)

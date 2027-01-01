@@ -55,6 +55,7 @@ func _place() -> void:
 	dome({"zenith": Color("#2b2458"), "horizon": Color("#54408e"), "lueur": Color(1.0, 0.70, 0.86, 0.25), "nuage_clair": Color("#f7c6dc"), "nuage_ombre": Color("#8a6fb8"),
 		"soleil_dir": Vector3(-0.42, -0.2, -0.60).normalized(), "lune_dir": Vector3(0.35, 0.62, -0.70).normalized(), "etoiles": 1.0, "couverture": 0.30})
 	_piece("salle", Vector3.ZERO)
+	Alentours.round_field(self, "galerie", Vector4(6.35, 4.3, 4.05, 1.0))
 	for x: float in [-4.32, 0.0, 4.32]:
 		var half := 1.72 if x == 0.0 else 1.50
 		_piece("rideau_g", Vector3(x - half - 0.16, 0, FOND + 0.36))

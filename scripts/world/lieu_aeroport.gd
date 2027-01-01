@@ -28,6 +28,7 @@ func _place() -> void:
 	dome({"zenith": Color("#5aa6f0"), "horizon": Color("#d8f0ff"), "lueur": Color(1.0, 0.94, 0.78, 0.6), "nuage_clair": Color("#ffffff"), "nuage_ombre": Color("#c5dcf5"),
 		"soleil_dir": Vector3(-0.42, 0.55, -0.60).normalized(), "lune_dir": Vector3(0, -1, 0), "etoiles": 0.0, "couverture": 0.45})
 	_piece("salle", Vector3.ZERO)
+	Alentours.round_field(self, "aeroport", Vector4(6.55, 4.4, 4.15, 1.0))
 	_outside()
 	var P := Vector2(ORIGIN.x, ORIGIN.z)
 	# Altaïr, au milieu

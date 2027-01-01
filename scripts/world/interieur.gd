@@ -204,7 +204,7 @@ func show_look(wall: int, ground: int) -> void:
 
 
 func _back() -> void:
-	## Fond étoilé derrière la pièce.
+	## Derrière la pièce : le ciel, et tout autour un petit bout de pays à l'image du lieu (voir Alentours).
 	# une grande boîte tout autour : le dessin est calculé à l'écran, aucun bord ne se voit, où que la caméra regarde
 	var back := MeshInstance3D.new()
 	var q := BoxMesh.new()
@@ -216,6 +216,7 @@ func _back() -> void:
 	back.material_override = bm
 	back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(back)
+	Alentours.round_room(self, bm)
 
 
 # --- murs : repères -------------------------------------------------------------------------------------

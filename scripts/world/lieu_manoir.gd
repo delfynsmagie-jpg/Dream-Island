@@ -68,7 +68,21 @@ func _place() -> void:
 		_door(k)
 	_hall()
 	_things()
+	_outside()
 	enter(0)
+
+
+func _outside() -> void:
+	## Ce que l'on devine autour des murs : le vieux jardin du manoir, ses lanternes et ses citrouilles.
+	Alentours.round_field(self, "manoir", grounds(), -0.45)
+
+
+func grounds() -> Vector4:
+	## Le contour de toutes les salles, l'une derrière l'autre (voir Alentours.round_field).
+	var all := rects()[0]
+	for r in rects():
+		all = all.merge(r)
+	return Vector4(maxf(-all.position.x, all.end.x) + 0.5, -all.position.y + 0.5, all.end.y + 0.4, 1.0)
 
 
 func _hall() -> void:

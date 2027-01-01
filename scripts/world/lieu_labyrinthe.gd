@@ -69,7 +69,9 @@ func _place() -> void:
 	_mat.set_shader_parameter("feuilles", preload("res://assets/textures/haie.png"))
 	_mat.set_shader_parameter("teinte_a", FEUILLES[Saison.of()])
 	_mat.set_shader_parameter("teinte_b", FLEURS[Saison.of()])
-	_floor(Vector2(130, 130), Vector3(0, -0.05, -20), Color("#9cc878") if Saison.of() != "hiver" else Color("#e6eef8"))
+	_floor(Vector2(130, 130), Vector3(0, -0.08, -20), Color("#9cc878") if Saison.of() != "hiver" else Color("#e6eef8"))
+	if Saison.of() != "hiver":           # sous la neige, le jardin dort : plus une fleur
+		Alentours.round_field(self, "labyrinthe", Vector4(7.5, 1.0, 8.4, 1.0), -0.05)
 	_floor(Vector2(13.0, 9.4), Vector3(0, -0.02, 3.4), Color("#ead9b8"))
 	_sky = dome(heavens())
 	# la terrasse : l'arche au fond, Romarin à gauche, le tableau du jour à droite

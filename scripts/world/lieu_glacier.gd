@@ -18,6 +18,11 @@ func _place() -> void:
 	_raise()
 
 
+func _outside() -> void:
+	## La montagne est pleine de neige, même à l'intérieur.
+	Alentours.round_field(self, "glacier", grounds(), -0.45)
+
+
 func mood() -> Dictionary:
 	return {"ciel": Color("#b8d6f6"), "sol": Color("#7f9fd0"), "bord": Color("#e6f8ff"), "soleil": Color("#e4f0ff"), "force": 0.84, "fond": Color("#14244c"), "dir": Vector3(-0.34, 0.84, 0.44)}
 

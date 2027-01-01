@@ -13,8 +13,8 @@ func tints() -> Dictionary:
 	return HERBE
 
 
-func ground_color() -> Color:
-	return Color("#a8d68e")
+func land() -> String:
+	return "pre"
 
 
 func mood() -> Dictionary:

@@ -1528,7 +1528,7 @@
   "metier": "arbitre du Stade, et tient le sifflet",
   "couleur": "#4F8FE0",
   "modele": "res://assets/models/boreal.glb",
-  "echelle": 1.02,
+  "echelle": 1.18,
   "visage": {
    "taille": 0.62,
    "oeil_pos": [

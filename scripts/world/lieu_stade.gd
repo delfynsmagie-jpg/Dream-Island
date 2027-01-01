@@ -58,22 +58,12 @@ func _place() -> void:
 
 
 func _ground() -> void:
-	## Ce qu'il y a autour de la pelouse : un sol clair, qui va jusqu'au bord de l'image.
-	var m := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(70, 56)
-	m.mesh = pm
-	var sm := StandardMaterial3D.new()
-	sm.albedo_color = ground_color()
-	sm.roughness = 1.0
-	m.material_override = sm
-	m.position = Vector3(0, -0.035, -4)
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(m)
+	## Ce qu'il y a autour de la pelouse : une piste rouge, une place pavée, des buvettes, des drapeaux, puis un parc (voir Alentours).
+	Alentours.round_field(self, land(), Vector4(FX + 0.8, FZ + 0.75 - C.z, FZ + 0.75 + C.z, 1.0), -0.035)
 
 
-func ground_color() -> Color:
-	return Color("#e9d9c4")
+func land() -> String:
+	return "stade"
 
 
 func _fence() -> void:
