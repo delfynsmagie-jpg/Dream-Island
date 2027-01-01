@@ -45,6 +45,8 @@ var _seen := -999999                 ## quand on a demandé des nouvelles pour l
 var _nodes: Array[Node3D] = []
 var _acts: Array[Interactable] = []
 var _shown := ""
+var _piles := {}
+var _looks := {}
 
 static var _goods := {}
 static var _holders := ["", []]
@@ -593,11 +595,7 @@ func _dress() -> void:
 			c.add_child(s)
 
 
-static var _piles := {}
-static var _looks := {}
-
-
-static func _pile(n: int) -> Mesh:
+func _pile(n: int) -> Mesh:
 	## Une, deux ou trois images de la marchandise, penchées dans leur casier : un seul dessin par lot, l'écran n'en souffre pas.
 	if not _piles.has(n):
 		var st := SurfaceTool.new()
@@ -614,7 +612,7 @@ static func _pile(n: int) -> Mesh:
 	return _piles[n]
 
 
-static func _goods_look(tex: Texture2D) -> Material:
+func _goods_look(tex: Texture2D) -> Material:
 	if not _looks.has(tex):
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = tex
