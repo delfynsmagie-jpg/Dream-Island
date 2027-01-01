@@ -14793,6 +14793,62 @@ func _tile_holes() -> Array:
 	return out
 
 
+func e_modeler_dessins() -> void:
+	## Ce qu'un joueur dessine pour de bon : une rivière qui descend du plateau jusqu'à la plaine, un étang au bord de la falaise, un ruisseau
+	## qui tourne autour d'une butte, une terrasse à flanc de falaise. Chaque dessin est cherché à la loupe, puis photographié.
+	await wait(playing, 6.0)
+	Saison.force_meteo = "soleil"
+	var ch := main.chantier
+	await check("le mode construction s'ouvre", ch.open())
+	await pause(0.6)
+	var draw := func(tool: String, size: int, pts: Array) -> void:
+		ch.brush_size = size
+		ch.focus.global_position = Vector3(pts[0].x, main.world.data.height(pts[0].x, pts[0].y), pts[0].y)
+		ch.set_tool(tool)
+		ch._begin()
+		ch._stroke_from = pts[0]
+		ch._stroke_level = main.world.data.height(pts[0].x, pts[0].y)
+		ch._stroke_box = Rect2()
+		ch._path = PackedVector2Array()
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			for n in maxi(1, ceili(a.distance_to(b) / 0.4)):
+				ch._trace(a.lerp(b, n / maxf(1.0, ceilf(a.distance_to(b) / 0.4))))
+		ch.end_stroke()
+		ch.set_tool("")
+	var scenes := [
+		["du_plateau_a_la_plaine", [["eau", 1, [Vector2(14, -27), Vector2(18, -31), Vector2(20, -35), Vector2(24, -40), Vector2(31, -44)]]], Vector2(21, -35)],
+		["riviere_dans_la_pente", [["eau", 0, [Vector2(8, -47), Vector2(8, -40), Vector2(3, -37), Vector2(-5, -38)]]], Vector2(5, -39)],
+		["etang_au_bord", [["eau", 2, [Vector2(-14, -33), Vector2(-17, -35), Vector2(-20, -34)]]], Vector2(-18, -36)],
+		["butte_et_ruisseau", [["etage1", 2, [Vector2(-44, -48), Vector2(-40, -47)]], ["eau", 0, [Vector2(-50, -50), Vector2(-46, -43.6), Vector2(-40, -43), Vector2(-35, -47), Vector2(-36, -52)]]], Vector2(-42, -46)],
+		["terrasse_a_flanc", [["etage1", 1, [Vector2(-26, -24), Vector2(-27, -30), Vector2(-26, -36)]], ["eau", 0, [Vector2(-20, -27), Vector2(-25, -28), Vector2(-31, -28)]]], Vector2(-27, -29)],
+		["deux_rivieres", [["eau", 1, [Vector2(40, -60), Vector2(44, -50), Vector2(40, -42)]], ["eau", 1, [Vector2(34, -50), Vector2(42, -51), Vector2(52, -48)]]], Vector2(43, -50)]]
+	for s: Array in scenes:
+		for g: Array in s[1]:
+			draw.call(g[0], g[1], g[2])
+			main.terrain.finish()
+			await get_tree().process_frame
+		var l := _land_faults(Rect2((s[2] as Vector2) - Vector2(16, 16), Vector2(32, 32)))
+		await check("%s : aucun defaut %s" % [s[0], l.slice(0, 4)], l.is_empty())
+	ch.close()
+	await wait(playing, 6.0)
+	main.hud.visible = false
+	for s: Array in scenes:
+		var q: Vector2 = s[2]
+		var g3 := Vector3(q.x, main.world.data.height(q.x, q.y), q.y)
+		main.player.teleport(Vector2(main.walk.nearest_free(q + Vector2(0, 12))), Vector2(0, -1))
+		for a: float in [0.5, 2.1, 3.7, 5.3]:
+			var d := Vector2.from_angle(a)
+			main.cam.set_shot(Vector3(g3.x + d.x * 9.0, maxf(g3.y, main.world.data.height(q.x + d.x * 9.0, q.y + d.y * 9.0)) + 5.0, g3.z + d.y * 9.0), g3, 48.0)
+			main.cam.shot_now()
+			await pause(0.5)
+			await shot("%s_%d" % [s[0], int(a)])
+		main.cam.clear_shot(true)
+	main.hud.visible = true
+	Saison.force_meteo = ""
+
+
 func e_modeler_hasard() -> void:
 	## Un joueur qui remodèle son île n'importe comment : formes, traits, pinceaux, annulations, maisons déplacées. Après chaque geste, on
 	## cherche ce qui ressemblerait à un bug. « graine=3 gestes=300 ».
