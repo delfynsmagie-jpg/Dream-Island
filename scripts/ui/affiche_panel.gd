@@ -44,7 +44,7 @@ func sheet(id: String) -> Dictionary:
 	var l := [[Style.icon("chrono"), x.s[0], true, Style.MENTHE if x.s[1] else Style.CORAIL]]
 	l.append_array(x.lignes)
 	var b := []
-	var o := main_.recess.offer() if Jeu.in_town() and id in ["cherche", "couleurs", "fanions"] and Recre.open_to_me() else {}
+	var o := main_.recess.offer() if Jeu.in_town() and id in ["cherche", "couleurs", "fanions", "soleil", "quiz", "peche", "parade"] and Recre.open_to_me() else {}
 	if not o.is_empty() and ("cherche" if o.g == "cache" else String(o.g)) == id:
 		l.push_front([Style.icon("amis"), "%s attend des joueurs" % main_.recess._name(o.id), true, Style.MENTHE])
 		b.append(["Rejoindre", Style.MENTHE, "amis", func() -> void:

@@ -32,7 +32,7 @@ const PAIE := [15, 40, 75, 110]      ## piécettes, selon les étoiles
 const FOIS := [1.0, 1.25, 1.5]
 const PLEINS := 5                    ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 ## étoiles en tout -> cadeau
-const CADEAUX := [[5, "fanion_soleils"], [12, "fanion_lunes"], [21, "cabane_carton"], [32, "sifflet_or"]]
+const CADEAUX := [[5, "fanion_soleils"], [12, "fanion_lunes"], [21, "cabane_carton"], [32, "sifflet_or"], [44, "soleil_dormeur"], [58, "tapis_reponses"], [72, "char_parade"]]
 const EQUIPIERS := {"cherche": 6, "cache": 6, "couleurs": 8, "fanions": 6, "soleil": 12, "quiz": 12, "peche": 12, "parade": 12}      ## vrais joueurs au plus dans une partie
 const CHACUN := ["soleil", "quiz", "peche", "parade"]      ## chacun y joue pour soi
 const DIT := 1.4                     ## secondes entre deux annonces d'une partie ouverte

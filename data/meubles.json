@@ -17874,7 +17874,7 @@
    "prix": 0,
    "niv": 15,
    "recette": {},
-   "desc": "On ne l'obtient qu'en gagnant partout. Un seul coup, et toute la ville se met en équipe.",
+   "desc": "Il faut beaucoup jouer pour l'avoir. Un seul coup, et toute la ville se met en équipe.",
    "var": [
     [
      "#D9506A",
@@ -22890,6 +22890,268 @@
      "#3F7F68",
      "#F0955A",
      "#FFFFFF"
+    ]
+   ],
+   "exclu": true,
+   "petit": true
+  },
+  "soleil_dormeur": {
+   "nom": "Soleil dormeur",
+   "genre": "m",
+   "cat": "lumiere",
+   "lieu": "partout",
+   "style": "",
+   "glb": "jeux_ville",
+   "taille": [
+    0.54,
+    0.33
+   ],
+   "h": 0.57,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Ne bouge plus ! Ah non, tout va bien : il dort.",
+   "var": [
+    [
+     "#8F7BE0",
+     "#FFFFFF",
+     "#FFD166"
+    ],
+    [
+     "#5B9BE8",
+     "#F2F7FF",
+     "#FFC4DA"
+    ],
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#FFE08A"
+    ],
+    [
+     "#52BD92",
+     "#F1FFF6",
+     "#FFB52E"
+    ]
+   ],
+   "exclu": true,
+   "petit": true,
+   "lum": [
+    0,
+    0.32,
+    0.12,
+    0.9,
+    3.6,
+    "#ffe6a0"
+   ]
+  },
+  "tapis_reponses": {
+   "nom": "Tapis des quatre réponses",
+   "genre": "m",
+   "cat": "tapis",
+   "lieu": "dedans",
+   "style": "",
+   "glb": "jeux_ville",
+   "taille": [
+    2.0,
+    2.13
+   ],
+   "h": 0.03,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Soleil, lune, étoile ou cœur ? Dans le doute, on s'assoit au milieu.",
+   "var": [
+    [
+     "#47407E",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#F0705E",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#4FAF93",
+     "#FFF6E2",
+     "#FFD45E"
+    ],
+    [
+     "#5B9BE8",
+     "#FFF6E2",
+     "#FFD45E"
+    ]
+   ],
+   "exclu": true,
+   "plat": true
+  },
+  "char_parade": {
+   "nom": "Petit char de la parade",
+   "genre": "m",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jeux_ville",
+   "taille": [
+    0.8,
+    1.43
+   ],
+   "h": 1.46,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il ne roule plus. Le samedi, à dix-huit heures, il frémit encore un peu.",
+   "var": [
+    [
+     "#FF86B0",
+     "#FFF0F6",
+     "#7DB8F2"
+    ],
+    [
+     "#F0564F",
+     "#FFF1DC",
+     "#FFC23D"
+    ],
+    [
+     "#52BD92",
+     "#F1FFF6",
+     "#FFB52E"
+    ],
+    [
+     "#9A7BEA",
+     "#F6EFFF",
+     "#7FE0D0"
+    ]
+   ],
+   "exclu": true,
+   "lum": [
+    0,
+    1.24,
+    0.1,
+    0.7,
+    4.0,
+    "#ffe6a0"
+   ]
+  },
+  "arche_haie": {
+   "nom": "Arche de haie",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jeux_ville",
+   "taille": [
+    1.89,
+    0.45
+   ],
+   "h": 2.05,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Dessous, on hésite toujours une seconde : à gauche, ou à droite ?",
+   "var": [
+    [
+     "#C98F5C",
+     "#FF9DBB",
+     "#FFE7B0"
+    ],
+    [
+     "#C98F5C",
+     "#FFFFFF",
+     "#FFD166"
+    ],
+    [
+     "#C98F5C",
+     "#F0637F",
+     "#FFC4DA"
+    ],
+    [
+     "#C98F5C",
+     "#B9A5EE",
+     "#FFF1D6"
+    ]
+   ],
+   "exclu": true,
+   "arche": 0.72
+  },
+  "cloche_labyrinthe": {
+   "nom": "Cloche du labyrinthe",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "dehors",
+   "style": "",
+   "glb": "jeux_ville",
+   "taille": [
+    1.57,
+    1.57
+   ],
+   "h": 1.95,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Celle-ci, on la trouve du premier coup.",
+   "var": [
+    [
+     "#C98F5C",
+     "#FF9DBB",
+     "#FFE7B0"
+    ],
+    [
+     "#C98F5C",
+     "#FFFFFF",
+     "#FFD166"
+    ],
+    [
+     "#C98F5C",
+     "#F0637F",
+     "#FFC4DA"
+    ],
+    [
+     "#C98F5C",
+     "#B9A5EE",
+     "#FFF1D6"
+    ]
+   ],
+   "exclu": true,
+   "rond": true,
+   "rayon": 0.72
+  },
+  "tirelire": {
+   "nom": "Tirelire du marché",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "jeux_ville",
+   "taille": [
+    0.3,
+    0.29
+   ],
+   "h": 0.25,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Elle compte tout. Elle ne rend pas la monnaie.",
+   "var": [
+    [
+     "#C98F5C",
+     "#FFB3C7",
+     "#FF8DAB"
+    ],
+    [
+     "#8A6248",
+     "#BFE3FF",
+     "#7DB8F2"
+    ],
+    [
+     "#E6C9A0",
+     "#C9F0DC",
+     "#6FCBAA"
+    ],
+    [
+     "#5C4634",
+     "#FFE08A",
+     "#F2A65A"
     ]
    ],
    "exclu": true,

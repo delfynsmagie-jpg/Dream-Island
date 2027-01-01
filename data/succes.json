@@ -1366,5 +1366,122 @@
   "n": 2,
   "songes": 8000,
   "titre": "Incollable"
+ },
+ "soleil_1": {
+  "nom": "Comme une statue",
+  "desc": "Arriver au soleil, à 1, 2, 3, soleil.",
+  "icone": "soleil",
+  "mesure": "stat:gagne_soleil",
+  "n": 1,
+  "songes": 600,
+  "titre": ""
+ },
+ "soleil_2": {
+  "nom": "Plus calme qu'un caillou",
+  "desc": "Arriver quinze fois au soleil.",
+  "icone": "soleil",
+  "mesure": "stat:gagne_soleil",
+  "n": 15,
+  "songes": 4000,
+  "titre": "Calme comme un caillou"
+ },
+ "quiz_1": {
+  "nom": "Sur la bonne dalle",
+  "desc": "Gagner un grand quiz.",
+  "icone": "question",
+  "mesure": "stat:gagne_quiz",
+  "n": 1,
+  "songes": 800,
+  "titre": ""
+ },
+ "quiz_2": {
+  "nom": "Tête bien pleine",
+  "desc": "Gagner quinze grands quiz.",
+  "icone": "question",
+  "mesure": "stat:gagne_quiz",
+  "n": 15,
+  "songes": 5000,
+  "titre": "Tête bien pleine"
+ },
+ "concours_peche_1": {
+  "nom": "Le plus gros du quai",
+  "desc": "Gagner un concours de pêche à Belle-Étoile.",
+  "icone": "poisson",
+  "mesure": "stat:gagne_peche",
+  "n": 1,
+  "songes": 1000,
+  "titre": ""
+ },
+ "concours_peche_2": {
+  "nom": "La balance s'en souvient",
+  "desc": "Gagner dix concours de pêche.",
+  "icone": "poisson",
+  "mesure": "stat:gagne_peche",
+  "n": 10,
+  "songes": 5000,
+  "titre": "Légende du quai"
+ },
+ "parade_1": {
+  "nom": "Sous les confettis",
+  "desc": "Défiler une première fois dans la parade.",
+  "icone": "parade",
+  "mesure": "stat:recre_parade",
+  "n": 1,
+  "songes": 500,
+  "titre": ""
+ },
+ "parade_2": {
+  "nom": "Toute la ville applaudit",
+  "desc": "Défiler quinze fois.",
+  "icone": "parade",
+  "mesure": "stat:recre_parade",
+  "n": 15,
+  "songes": 4000,
+  "titre": "Étoile de la parade"
+ },
+ "labyrinthe_1": {
+  "nom": "Au cœur des haies",
+  "desc": "Sonner la cloche du labyrinthe.",
+  "icone": "labyrinthe",
+  "mesure": "stat:labyrinthes",
+  "n": 1,
+  "songes": 600,
+  "titre": ""
+ },
+ "labyrinthe_2": {
+  "nom": "On ne se perd plus",
+  "desc": "Sonner vingt fois la cloche du labyrinthe.",
+  "icone": "labyrinthe",
+  "mesure": "stat:labyrinthes",
+  "n": 20,
+  "songes": 5000,
+  "titre": "Boussole vivante"
+ },
+ "bazar_1": {
+  "nom": "Première vente",
+  "desc": "Vendre une récolte sur ton étal, à Belle-Étoile.",
+  "icone": "etal",
+  "mesure": "stat:ventes_bazar",
+  "n": 1,
+  "songes": 400,
+  "titre": ""
+ },
+ "bazar_2": {
+  "nom": "Frais du matin",
+  "desc": "Vendre cent récoltes ou plats sur ton étal.",
+  "icone": "etal",
+  "mesure": "stat:ventes_bazar",
+  "n": 100,
+  "songes": 3000,
+  "titre": "As du marché"
+ },
+ "bazar_3": {
+  "nom": "On vient de loin",
+  "desc": "Vendre mille récoltes ou plats sur ton étal.",
+  "icone": "etal",
+  "mesure": "stat:ventes_bazar",
+  "n": 1000,
+  "songes": 15000,
+  "titre": "Légende du marché"
  }
 }

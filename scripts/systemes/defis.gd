@@ -17,6 +17,7 @@ const JEUX := {
 	"glacier": {"lieu": "glacier", "nom": "Le Palais de glace", "icone": "neige", "max": 3},
 	"labyrinthe": {"lieu": "labyrinthe", "nom": "Le labyrinthe du jour", "icone": "labyrinthe", "max": 4},      # sous l'arche de verdure, au nord de la ville
 }
+const HAIES := [[3, "cloche_labyrinthe"], [12, "arche_haie"]]      ## labyrinthes terminés -> ce qu'offre Romarin
 const ARCHE := Vector2(16.4, -33.6)  ## l'entrée du jardin, au bord de l'allée qui mène à la Grande Roue
 const SEULS := ["temple", "forge", "glacier"]      ## ces donjons-là donnent des piécettes et un coffre : chacun le sien, même à plusieurs
 ## le panneau du départ : [facile, ce qu'on y trouve, difficile, ce que ça change]
@@ -201,9 +202,9 @@ func clear() -> void:
 
 func act(i: Interactable) -> bool:
 	if i.kind == "arche_labyrinthe":
-		if not (Jeu.open("defis") or Jeu.loose()):
+		if not (Jeu.open("labyrinthe") or Jeu.loose()):
 			Son.play("refus", -8.0)
-			main.hud.toast("Au niveau %d, Romarin t'ouvrira le labyrinthe" % int(Db.cles.defis), Style.icon("labyrinthe"))
+			main.hud.toast("Au niveau %d, Romarin t'ouvrira le labyrinthe" % int(Db.cles.labyrinthe), Style.icon("labyrinthe"))
 			return true
 		main._go_in("labyrinthe")
 		return true
@@ -1051,6 +1052,11 @@ func _score_maze(n: Labyrinthe, res: Dictionary, m: Dictionary, l: Array, out: D
 			m.temps[r] = snappedf(float(res.temps), 0.1)
 			out.record = had > 0.0
 		m.finis = int(m.finis) + 1
+		while int(m.get("cadeaux", 0)) < HAIES.size() and int(m.finis) >= int(HAIES[int(m.get("cadeaux", 0))][0]):
+			var id: String = HAIES[int(m.get("cadeaux", 0))][1]
+			m["cadeaux"] = int(m.get("cadeaux", 0)) + 1
+			Jeu.add_item(id, 1, true)
+			l.append(["cadeau", "Cadeau de Romarin : %s" % Db.items[id].nom])
 		Jeu.stat("labyrinthes")
 		Jeu.stat("labyrinthe_%d" % n.rank)
 		Jeu.gain(Jeu.share(0.006 + 0.003 * n.rank, 3))

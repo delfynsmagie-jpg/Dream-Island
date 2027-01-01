@@ -17,6 +17,7 @@ const RYTHME := 240.0                ## secondes entre deux nouvelles, quand j'a
 const DEMI := 43200.0                ## une demi-journée : ensuite, les habitants achètent ce qui n'est pas trop cher
 const RAISON := 1.5
 const PRIX := [1.0, 1.2, 1.4, 1.7, 2.0]
+const CADEAU := [25, "tirelire"]     ## à la vingt-cinquième vente
 const GARDE := 432000.0              ## cinq jours : ce qui n'est pas vendu revient
 ## la place du marché : le mien d'abord, à l'entrée ; les autres de part et d'autre de la rue. Place, et vers où il regarde
 const PLACES := [[Vector2(-28.6, 4.9), -1.0], [Vector2(-34.7, 4.9), 1.0], [Vector2(-28.6, 0.9), -1.0], [Vector2(-34.7, 0.9), 1.0], [Vector2(-28.6, -3.1), -1.0], [Vector2(-34.7, -3.1), 1.0]]
@@ -262,13 +263,13 @@ func _unpack(l: Array) -> void:
 				if not Jeu.spend(n * prix):
 					Jeu.spend(int(Jeu.state.songes))
 				Jeu.add_item(id, n)
-				Jeu.stat("achats_marche", n)
+				Jeu.stat("achats_bazar", n)
 				main.hud.toast("%s × %d : dans ton sac" % [Db.items[id].nom, n], Db.icon(id))
 				Son.play("prendre", -4.0)
 			"vente":
 				coins += n * prix
 				sold.append([Db.icon(id), "%s a acheté %d × %s" % [who if who != "" and Filtre.refuse(who) == "" else "Un habitant", n, String(Db.items[id].nom).to_lower()]])
-				Jeu.stat("ventes_marche", n)
+				Jeu.stat("ventes_bazar", n)
 				mine()["vendus"] = int(mine().vendus) + n
 			"retour":
 				Jeu.add_item(id, n)
@@ -289,6 +290,10 @@ func _earned(coins: int, sold: Array) -> void:
 	if sold.size() > 3:
 		l.append([Style.icon("etal"), "Et encore %d vente%s" % [sold.size() - 3, "s" if sold.size() > 4 else ""]])
 	l.append([Style.icon("songe"), "%d piécettes pour toi" % coins, true, Besoins.OR])
+	if int(mine().vendus) >= CADEAU[0] and not mine().get("cadeau", false):
+		mine()["cadeau"] = true
+		Jeu.add_item(CADEAU[1], 1, true)
+		l.append([Db.icon(CADEAU[1]), "%s : un cadeau de la ville" % Db.items[CADEAU[1]].nom])
 	main.news.push("Ton étal a vendu !", Style.icon("etal"), l, Style.CORAIL)
 	Son.play("songes", -4.0)
 
@@ -331,7 +336,7 @@ func sell(id: String, n: int, prix: int) -> bool:
 	prix = clampi(prix, least(id), most(id))
 	if not Jeu.use(id, n):
 		return false
-	Jeu.stat("lots_marche")
+	Jeu.stat("lots_bazar")
 	if online():
 		var j := Crypto.new().generate_random_bytes(8).hex_encode()
 		mine().envois[j] = [id, n, prix]
@@ -370,7 +375,7 @@ func _locals() -> void:
 		if wanted(l[1], int(l[3])):
 			coins += int(l[2]) * int(l[3])
 			sold.append([Db.icon(l[1]), "Un habitant a acheté %d × %s" % [int(l[2]), String(Db.items[l[1]].nom).to_lower()]])
-			Jeu.stat("ventes_marche", int(l[2]))
+			Jeu.stat("ventes_bazar", int(l[2]))
 			mine()["vendus"] = int(mine().vendus) + int(l[2])
 		elif age > GARDE:
 			Jeu.add_item(l[1], int(l[2]), true)
@@ -457,7 +462,7 @@ func buy(stall: Dictionary, lot: Array, n: int) -> String:
 	var k := "%s:%d" % [String(stall.id).trim_prefix("h"), int(lot[0]) - 1]
 	mine().pris[k] = int(mine().pris.get(k, 0)) + n
 	Jeu.add_item(lot[1], n)
-	Jeu.stat("achats_marche", n)
+	Jeu.stat("achats_bazar", n)
 	Son.play("songes", -4.0)
 	main.save()
 	changed.emit()

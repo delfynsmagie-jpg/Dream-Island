@@ -73,7 +73,9 @@
   "volcan": 16,
   "restaurant": 17,
   "froid": 19,
-  "reserve": 21
+  "reserve": 21,
+  "grands_jeux": 15,
+  "labyrinthe": 15
  },
  "liste": [
   {
@@ -368,6 +370,18 @@
   {
    "titre": "Jardinier du ciel",
    "gains": [
+    {
+     "i": "etal",
+     "t": "Ton étal au marché des joueurs, à Belle-Étoile"
+    },
+    {
+     "i": "labyrinthe",
+     "t": "Le labyrinthe du jour, à Belle-Étoile : il change chaque matin"
+    },
+    {
+     "i": "soleil",
+     "t": "Au kiosque de Belle-Étoile : 1, 2, 3, soleil, le grand quiz, le concours de pêche et la parade"
+    },
     {
      "i": "couronne",
      "t": "Le grand boss du dimanche, à cinq, à Belle-Étoile"

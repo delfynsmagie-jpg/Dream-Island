@@ -164,6 +164,14 @@ const PAS := {
 	"jeu_cache": ["Rester introuvable", "Au kiosque de la récré, choisis « Je me cache ». La lumière au sol montre ce que le chercheur regarde : tiens jusqu'au bout.", "tente", "grand_port"],
 	"jeu_couleurs": ["Gagner la bataille des couleurs", "Au kiosque de la récré. La place se peint sous tes pieds : cours, saute, renverse le seau. L'équipe qui couvre le plus gagne.", "pinceau", "grand_port"],
 	"jeu_fanions": ["Gagner aux fanions", "Au kiosque de la récré. Prends le fanion d'en face et rapporte-le dans ton camp, sans te faire toucher.", "drapeau", "grand_port"],
+	"jeu_soleil": ["Arriver au soleil", "Au kiosque de la récré, choisis « 1, 2, 3, soleil ». Avance quand il dort. Quand il ouvre les yeux, ne bouge plus.", "soleil", "grand_port"],
+	"jeu_quiz": ["Jouer au grand quiz", "Au kiosque de la récré. Une question, quatre dalles : cours sur la bonne réponse avant la fin du temps.", "question", "grand_port"],
+	"jeu_peche": ["Participer au concours de pêche", "Au kiosque de la récré. Cinq minutes au bout du quai, avec une canne prêtée. La balance ne garde que ta plus grosse prise.", "poisson", "grand_port"],
+	"jeu_parade": ["Défiler dans la parade", "Au kiosque de la récré. Décore ton char, puis donne au public ce qu'il demande : klaxon, confettis ou grand salut.", "parade", "grand_port"],
+	"labyrinthe": ["Sonner la cloche du labyrinthe", "Au nord de Belle-Étoile, derrière une arche de verdure. Il change chaque matin. La cloche est au milieu.", "labyrinthe", "grand_port"],
+	"labyrinthe_grand": ["Aller plus loin dans les haies", "Finis un labyrinthe normal ou difficile : une clé à trouver, et des portes à ouvrir à deux. Si tu es seul, un habitant t'accompagne.", "cle", "grand_port"],
+	"etal_ville": ["Poser un lot sur ton étal", "À Belle-Étoile, dans la rue de l'ouest, c'est le marché des joueurs. Ton étal est le premier. Poses-y ce que tu as récolté, et choisis le prix.", "etal", "grand_port"],
+	"achat_etal": ["Acheter à un autre étal", "Au même endroit, les autres joueurs et les habitants vendent leurs récoltes et leurs plats.", "panier", "grand_port"],
 	"parcours": ["Finir le Grand Parcours", "À Belle-Étoile, une maison entière est devenue une course d'obstacles. Saute, glisse, tiens l'équilibre : à l'arrivée, des piécettes.", "sauter", "grand_port"],
 	"arene": ["Gagner un combat à l'arène", "À Belle-Étoile, on se bat avec des gants en mousse, à un contre un ou à deux contre deux. Les points s'échangent sur place.", "gant", "grand_port"],
 	"manoir": ["Battre le baron du manoir", "Le Manoir des Ombres est à Belle-Étoile. Suis le couloir, fais éclater les ombres, et tout au bout, le baron t'attend. Seul, ou à deux ou trois.", "fantome", "grand_port"],
@@ -313,6 +321,9 @@ const CHAPITRES := [
 	["abysses", "Trente mètres sous le bateau", "bulles", ["lanterne_abysse", 2], ["sauter_bateau", "plonger_abysses", "prises_abysses", "equipement", "temple_englouti", "roi_bernard"]],
 	["ville", "Belle-Étoile", "paquebot", ["mini_tour", 1], ["paquebot", "citadins", "achat_ville", "roue", "fete_ville", "invite_ville"]],
 	["recre", "À la récré", "jeu", ["tapis_couleurs", 1], ["jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions"]],
+	["bazar", "Ton étal en ville", "etal", ["charrette", 1], ["etal_ville", "achat_etal"]],
+	["grands_jeux", "Toute la ville joue", "soleil", ["tourniquet", 1], ["jeu_soleil", "jeu_quiz", "jeu_peche", "jeu_parade"]],
+	["labyrinthe", "Perdu, retrouvé", "labyrinthe", ["buis_lapin", 1], ["labyrinthe", "labyrinthe_grand"]],
 	["defis", "Les trois maisons de défis", "gant", ["borne_arcade", 1], ["parcours", "arene", "manoir"]],
 	["stade", "Un ballon plus grand que toi", "foot", ["but_foot", 2], ["foot", "colosse"]],
 	["volcan", "Au pays des braises", "braise", ["torche_volcan", 2], ["voyage_volcan", "trois_braseros", "sire_fournaise", "quiz_escarbille"]],
@@ -333,7 +344,7 @@ const CHAPITRES := [
 ]
 ## chapitre -> clé de niveau : tant qu'elle est fermée, ses étapes attendent et la suite passe devant
 const CLES := {"telephone": "telephone", "cabane": "cabane", "skatepark": "skatepark", "piscine": "piscine", "arcade": "arcade", "concours_betes": "concours_betes", "montgolfiere": "montgolfiere", "ecurie": "ecurie", "sous_marin": "sous_marin", "stade": "foot",
-	"restaurant": "restaurant", "reserve": "reserve", "volcan": "volcan", "froid": "froid", "remise": "remise", "a_deux": "tandem", "compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
+	"restaurant": "restaurant", "reserve": "reserve", "volcan": "volcan", "froid": "froid", "remise": "remise", "a_deux": "tandem", "compagnon": "compagnon", "poules": "ferme", "moutons": "moutons", "abeilles": "ruches", "grotte": "grotte", "large": "bateau", "enigmes": "enigmes", "abysses": "bateau", "defis": "defis", "airs": "aeroport", "marchandises": "quai_cargo", "dessin": "motifs", "recre": "recre", "bazar": "marche_joueurs", "grands_jeux": "grands_jeux", "labyrinthe": "labyrinthe", "scene": "scene", "metiers": "metiers", "train": "nuages", "soleils": "nuages", "moisson": "nuages",
 	"ciel_amis": "nuages", "ciel_coeur": "nuages", "graine": "nuages", "belle_nuit": "nuages"}
 ## ce que l'on récolte là-haut : étape -> [ce que l'on compte, combien, objet, texte]
 const MOISSON := {
@@ -665,8 +676,18 @@ static func ok(id: String) -> bool:
 			return _stat("vol_anneaux") + _stat("vol_colis") + _stat("vol_ballons") > 0
 		"etoiles_vol":
 			return _stat("etoiles_vol") >= 5
-		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions":
+		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions", "jeu_soleil":
 			return _stat("gagne_" + id.trim_prefix("jeu_")) > 0
+		"jeu_quiz", "jeu_peche", "jeu_parade":
+			return _stat("recre_" + id.trim_prefix("jeu_")) > 0      # ceux-là comptent dès que l'on a joué
+		"labyrinthe":
+			return _stat("labyrinthes") > 0
+		"labyrinthe_grand":
+			return _stat("labyrinthe_1") + _stat("labyrinthe_2") > 0
+		"etal_ville":
+			return _stat("lots_bazar") > 0
+		"achat_etal":
+			return _stat("achats_bazar") > 0
 		"concert":
 			return _stat("concerts") > 0
 		"deux_etoiles":

@@ -1,83 +1,53 @@
 {
- "version": "0.25",
+ "version": "0.26",
  "lignes": [
   [
-   "ile",
-   "Ton île est plus grande",
-   "Deux plaines de plus, au nord, de chaque côté de la falaise. Rien de ce que tu avais posé n'a bougé.",
-   "#6CC29A"
+   "soleil",
+   "1, 2, 3, soleil",
+   "Au kiosque de Belle-Étoile. Avance quand le soleil géant dort. De un à douze joueurs.",
+   "#F2B134"
   ],
   [
-   "ranger",
-   "Ranger mon île",
-   "Dans Construire, en haut : tout se range par coins, autour de ta maison. Tu peux remettre comme avant.",
-   "#8f7ee6"
+   "question",
+   "Le grand quiz",
+   "Une question, quatre dalles : cours sur la bonne réponse. Le dernier debout gagne.",
+   "#8f7be0"
   ],
   [
-   "guide",
-   "On ne se perd plus",
-   "Douze nouveaux chapitres, dans l'ordre. « Me guider » montre le chemin, ou le bouton à toucher.",
-   "#F0955A"
-  ],
-  [
-   "telephone",
-   "Ton téléphone",
-   "Messages, appels, photos, événements, nouveautés et codes secrets. Il est à droite de l'écran.",
+   "poisson",
+   "Le concours de pêche",
+   "Cinq minutes au bout du quai. Le plus gros poisson gagne.",
    "#4FA8D8"
   ],
   [
-   "braise",
-   "L'île du Volcan",
-   "Niveau 16, chez Nérée. Un donjon, un dragon de feu, et une forgeronne à convaincre.",
+   "parade",
+   "La parade du samedi",
+   "Décore ton char, et fais le tour de la ville sous les confettis.",
    "#f0705e"
   ],
   [
-   "neige",
-   "L'île du Grand Froid",
-   "Niveau 19, chez Nérée. Un donjon dans la montagne, un yéti, et un vieux yack à convaincre.",
-   "#5B9BE0"
-  ],
-  [
-   "foot",
-   "Le Stade",
-   "À Belle-Étoile : le foot géant, et chaque dimanche, le Colosse à battre à cinq.",
+   "labyrinthe",
+   "Le labyrinthe du jour",
+   "Des haies qui changent chaque matin, et des portes à ouvrir à deux.",
    "#63b98d"
   ],
   [
-   "marteau",
-   "Huit ouvrages à bâtir",
-   "Cabane, skatepark, piscine, montgolfière, écurie, restaurant, réserve, et une salle de jeux chez toi.",
-   "#E9B44C"
-  ],
-  [
-   "vote",
-   "La plus belle île",
-   "Inscris ton île dans ton téléphone, visite celles des autres, et donne tes cœurs.",
-   "#f0955a"
-  ],
-  [
-   "patte",
-   "Tes compagnons",
-   "Chapeaux, capes, et un concours chez Brume. Le dragonnet grandit, et un jour il te porte.",
-   "#d97fc0"
-  ],
-  [
-   "coeur",
-   "Des histoires entre habitants",
-   "Une brouille, une fête surprise, des tulipes écrasées… et un mariage.",
-   "#e0679a"
+   "etal",
+   "Le marché des joueurs",
+   "Ton étal en ville : on achète tes récoltes, même quand tu n'es pas là. Les prix sont limités.",
+   "#F0955A"
   ],
   [
    "amis",
-   "À plusieurs, tout marche",
-   "Mêmes poissons, mêmes véhicules, courses et donjons à deux. Et chacun garde ses piécettes.",
+   "Jamais seul",
+   "Dans chaque jeu, des habitants complètent la partie. Tout marche seul, ou avec tes amis.",
    "#6CC29A"
   ],
   [
-   "bulles",
-   "Un bel aquarium",
-   "Au musée, l'eau, la lumière et les poissons sont refaits. Et dans l'eau, « Remonter » te sort toujours.",
-   "#4FA8D8"
+   "chrono",
+   "Chaque jeu a son heure",
+   "À son heure, tout compte double. Le panneau au bout du quai les donne toutes.",
+   "#e0679a"
   ]
  ]
 }

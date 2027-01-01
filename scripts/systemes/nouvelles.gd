@@ -24,6 +24,9 @@ const OUVERTURES := {
 	"sous_marin": ["Le sous-marin", "Nérée fait visiter les abysses, bien au sec. Il y a deux places.", "sousmarin", ""],
 	"foot": ["Le foot géant", "Trois contre trois, avec un ballon plus grand que toi. C'est à Belle-Étoile.", "foot", ""],
 	"colosse": ["Le boss du dimanche", "Chaque dimanche, un géant arrive à Belle-Étoile. À cinq, on peut le battre.", "couronne", "evenements"],
+	"grands_jeux": ["Quatre grands jeux en ville", "1, 2, 3, soleil, le grand quiz, le concours de pêche et la parade : tout se joue au kiosque de la récré, à Belle-Étoile.", "soleil", "evenements"],
+	"labyrinthe": ["Le labyrinthe du jour", "Des haies qui changent chaque matin, au nord de Belle-Étoile. Au milieu, une cloche.", "labyrinthe", "evenements"],
+	"marche_joueurs": ["Ton étal en ville", "À Belle-Étoile, rue de l'ouest : pose tes récoltes, les autres joueurs te les achètent, même quand tu n'es pas là.", "etal", "evenements"],
 	"volcan": ["L'île du Volcan", "Une quatrième île, au départ du port. Un donjon, un dragon de feu, et une forgeronne difficile.", "braise", ""],
 	"restaurant": ["Ton restaurant", "Tu cuisines, les habitants s'installent. Aubin a les plans, à la mairie.", "restaurant", ""],
 	"froid": ["L'île du Grand Froid", "Une cinquième île, avec une énorme montagne. Un donjon, un yéti, et un vieux yack bourru.", "neige", ""],
@@ -34,7 +37,7 @@ const OUVERTURES := {
 	"quai_cargo": ["Le quai des marchandises", "Aubin a les plans, à la mairie.", "cargo", ""], "grotte": ["La Grotte des échos", "Au pied de la falaise. Prends ta pioche.", "grotte", ""],
 }
 ## les rendez-vous dont on prévient quand ils commencent
-const SUIVIS := ["minuit", "grandprix", "marche", "cargo", "ville", "visiteur", "colosse", "concours", "restaurant"]
+const SUIVIS := ["minuit", "grandprix", "marche", "cargo", "ville", "visiteur", "colosse", "concours", "restaurant", "parade"]
 
 var _t := 3.0
 var _was := {}                       ## rendez-vous -> ouvert ou non, au dernier regard
@@ -117,7 +120,7 @@ func _openings() -> void:
 		for n: Dictionary in store().l:
 			n["lu"] = true
 		for k: String in fresh:
-			if k in ["telephone", "volcan", "froid", "maquillage", "gestes", "boutons", "atours", "cabane", "skatepark", "concours_iles", "piscine", "arcade", "concours_betes", "montgolfiere", "ecurie", "sous_marin", "foot", "colosse", "restaurant", "reserve"]:
+			if k in ["telephone", "volcan", "froid", "maquillage", "gestes", "boutons", "atours", "cabane", "skatepark", "concours_iles", "piscine", "arcade", "concours_betes", "montgolfiere", "ecurie", "sous_marin", "foot", "colosse", "restaurant", "reserve", "grands_jeux", "labyrinthe", "marche_joueurs"]:
 				for n: Dictionary in store().l:
 					if n.t == OUVERTURES[k][0]:
 						n["lu"] = false
@@ -144,6 +147,13 @@ func _dates() -> void:
 		elif now and not _was.has(e.id) and _was.is_empty():
 			on.append(e)
 		_was[e.id] = now
+	# à Belle-Étoile, on dit aussi quand un jeu du kiosque prend son heure double
+	for g: String in Recre.HEURES:
+		var now := Jeu.in_town() and Recre.open_to_me() and Recre.rush(g)
+		if now and _was.has("kiosque:" + g) and not _was["kiosque:" + g] and g != "parade":
+			say("C'est l'heure : %s" % Style.low(Recre.JEUX[g].nom), "Au kiosque, pendant une heure, tout y compte double.", Recre.JEUX[g].icone, "evenements", Style.LAVANDE)
+			Son.play("carillon", -8.0)
+		_was["kiosque:" + g] = now
 	if not on.is_empty() and int(store().get("accueil", -1)) != Clock.today():
 		store()["accueil"] = Clock.today()
 		main.news.push("En ce moment", Style.icon("calendrier"), on.slice(0, 3).map(func(e: Dictionary) -> Array: return [e.tex, "%s : %s" % [e.nom, String(e.s[0]) if e.id == "visiteur" else Style.low(String(e.s[0]).replace("En ce moment, encore", "encore"))]]), Style.CIEL, 7.0)
@@ -151,4 +161,4 @@ func _dates() -> void:
 
 static func _name_of(e: Dictionary) -> String:
 	## Le nom du pictogramme d'un rendez-vous, pour le garder dans la partie.
-	return {"minuit": "eclat", "grandprix": "coupe", "marche": "etal", "cargo": "cargo", "ville": "note", "visiteur": "tente", "colosse": "couronne", "concours": "vote", "restaurant": "restaurant"}.get(e.id, "calendrier")
+	return {"minuit": "eclat", "grandprix": "coupe", "marche": "etal", "cargo": "cargo", "ville": "note", "visiteur": "tente", "colosse": "couronne", "concours": "vote", "restaurant": "restaurant", "parade": "parade"}.get(e.id, "calendrier")

@@ -603,8 +603,14 @@ static func _here(where: String, step: String, main: Main) -> Vector2:
 static func _in_town(step: String, main: Main) -> Vector2:
 	## Déjà à Belle-Étoile : l'endroit précis où cette étape se fait, plutôt que le port d'où l'on vient.
 	match step:
-		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions":
+		"jeu_cherche", "jeu_cache", "jeu_couleurs", "jeu_fanions", "jeu_soleil", "jeu_quiz", "jeu_peche", "jeu_parade":
 			return Recre.KIOSQUE
+		"labyrinthe", "labyrinthe_grand", "labyrinthes":
+			return Defis.ARCHE
+		"etal_ville", "lots_bazar":
+			return Marche.PLACES[0][0]
+		"achat_etal":
+			return Marche.PLACES[Marche.PLACES.size() - 1][0]
 		"concert", "deux_etoiles", "trois_instruments":
 			return Groupe.FRONT
 		"parcours", "arene", "manoir":

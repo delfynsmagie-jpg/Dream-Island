@@ -10,6 +10,9 @@ const EN_VILLE := Vector2(3.5, 38.0)
 ## les lettres qui annoncent ce qui vient de s'ouvrir : [clé, qui écrit, titre, texte]. La récré d'abord : c'est elle que l'on ne trouvait pas
 const LETTRES := [
 	["recre", "pepin", "On joue à cache-cache ?", "{nom},\n\nJ'enquête sur une affaire sérieuse : qui se cache le mieux, à Belle-Étoile ? Pour le savoir, on a ouvert la récré.\n\nC'est le kiosque à la grande casquette, sur la place, à gauche de la fontaine quand on arrive du bateau. On y joue à cache-cache, à la bataille des couleurs et aux fanions.\n\nTout seul, on joue avec toi. Avec tes amis, c'est encore mieux : vous venez en ville, l'un ouvre la partie, les autres touchent « Rejoindre ».\n\nJe me cache déjà.\n\nPépin"],
+	["grands_jeux", "pepin", "Toute la ville joue", "{nom},\n\nUn soleil géant surveille l'avenue. Quand il dort, on avance. Quand il ouvre les yeux, on ne bouge plus. J'ai éternué. J'ai tout recommencé.\n\nAu kiosque de la récré, il y a aussi un grand quiz, un concours de pêche, et une parade avec de vrais chars.\n\nChaque jeu a son heure, et à son heure, tout compte double. Le panneau au bout du quai les donne toutes.\n\nPépin"],
+	["marche_joueurs", "cumin", "Il me faut des légumes", "{nom},\n\nJ'ai douze tables, et plus une seule carotte.\n\nRue de l'ouest, à Belle-Étoile, il y a maintenant des étals. Tu as le tien. Tu y poses ce que tu as récolté, tu choisis le prix, et tu rentres chez toi. On te l'achète même quand tu dors.\n\nPersonne ne peut demander une fortune : les prix ont une limite. J'ai essayé. Elle tient bon.\n\nCumin"],
+	["labyrinthe", "eglantine", "Mon cousin a trop de haies", "{nom},\n\nMon cousin Romarin a planté un labyrinthe, au nord de Belle-Étoile, derrière une arche toute fleurie. Chaque nuit, il le replante autrement. Je ne sais pas quand il dort.\n\nAu milieu, il y a une cloche. Certaines portes ne s'ouvrent qu'à deux : si tu viens sans ami, quelqu'un t'accompagne.\n\nPrends un goûter, on ne sait jamais.\n\nÉglantine"],
 	["bateau", "neree", "Un bateau cherche son capitaine", "{nom},\n\nIl est arrivé avec la marée : un petit bateau, tout rond, tout propre. Je l'ai amarré au bout de mon ponton.\n\nAvec lui, on fait le tour de l'île, on pêche au large, et on trouve des îlots qui ne sont sur aucune carte.\n\nViens le voir, je te ferai un prix. Enfin, un prix.\n\nNérée"],
 	["scene", "ondine", "Il manque quelqu'un sur scène", "{nom},\n\nLa Scène des Étoiles cherche des musiciens. Batterie, basse, guitare, clavier ou flûte : tu choisis, et on joue ensemble, devant toute la ville.\n\nC'est au pied de la grande tour, derrière la fontaine. Tes amis peuvent prendre les autres instruments.\n\nPas besoin de savoir jouer. Moi, j'ai commencé par la casserole.\n\nOndine"],
 	["metiers", "cumin", "On embauche !", "{nom},\n\nJ'ai douze tables, une louche et deux bras. Viens servir à La Casserole d'Étoiles : tu gagnes des piécettes, et les pourboires sont pour toi.\n\nÉglantine cherche aussi quelqu'un pour ses bouquets, et Nougat prête son vélo pour la tournée du courrier.\n\nOn apprend sur place. Le tablier est fourni.\n\nCumin"],
@@ -77,6 +80,12 @@ static func _knows(what: String) -> bool:
 	match what:
 		"recre":
 			return Recre.total() > 0
+		"grands_jeux":
+			return ["soleil", "quiz", "peche", "parade"].any(func(k: String) -> bool: return int(Jeu.state.stats.get("recre_" + k, 0)) > 0)
+		"marche_joueurs":
+			return int(Jeu.state.stats.get("lots_bazar", 0)) > 0
+		"labyrinthe":
+			return int(Jeu.state.stats.get("labyrinthes", 0)) > 0
 		"bateau":
 			return Navigation.owned()
 		"scene":
@@ -212,11 +221,28 @@ func here() -> Array:
 	var add := func(id: String, nom: String, icon: String, col: Color, where: String, key: String, at: Vector2, desc: String, lines: Array) -> void:
 		var ok: bool = key == "" or Jeu.open(key) or Jeu.loose()
 		out.append({"id": id, "nom": nom, "tex": Style.icon(icon), "couleur": col, "heures": where, "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles[key]), ok, 0.0], "desc": desc, "lignes": lines, "lieu": at, "repere": icon})
-	var stars := [Style.icon("etoile"), "%d étoile%s de récré sur 36" % [Recre.total(), "s" if Recre.total() > 1 else ""]]
+	var stars := [Style.icon("etoile"), "%d étoile%s de récré sur %d" % [Recre.total(), "s" if Recre.total() > 1 else "", Recre.most()]]
 	var kiosk := "Au kiosque, sur la grande place"
+	var many := [Style.icon("amis"), "Jusqu'à douze joueurs, et des habitants pour compléter"]
+	# les jeux qui ont leur heure : on la dit, et l'on dit quand c'est maintenant
+	var big := func(g: String, col: Color, desc: String) -> void:
+		var h: Array = Recre.HEURES[g]
+		add.call(g, Recre.JEUX[g].nom, Recre.JEUX[g].icone, col, "Au kiosque. Compte double %s" % hours_of(g), "recre", Recre.KIOSQUE, desc, [many, [Style.icon("chrono"), "Tout compte double %s" % hours_of(g)], stars])
+		if Recre.open_to_me() and Recre.rush(g):
+			out[-1].s = ["C'est l'heure : double pendant %s" % wait_text(float(h[1]) - Clock.hour), true, 0.0]
 	add.call("cherche", "Cache-cache", "oeil", Color("#6cc9a8"), kiosk, "recre", Recre.KIOSQUE, "Tu cherches les habitants cachés dans le parc, ou c'est toi qui te caches et l'un d'eux te cherche.", [[Style.icon("amis"), "Tout seul ou avec tes amis"], stars])
 	add.call("couleurs", "La bataille des couleurs", "pinceau", Color("#ff8d78"), kiosk, "recre", Recre.KIOSQUE, "Deux équipes, une place à peindre avec les pieds. La couleur qui couvre le plus gagne.", [[Style.icon("amis"), "Avec tes amis, ou contre eux"], stars])
 	add.call("fanions", "Les fanions", "drapeau", Color("#8f7be0"), kiosk, "recre", Recre.KIOSQUE, "Va prendre le fanion d'en face et rapporte-le dans ton camp, sans te faire toucher.", [[Style.icon("amis"), "Avec tes amis, ou contre eux"], stars])
+	big.call("soleil", Color("#f2b134"), "Un soleil géant surveille l'avenue. Avance quand il dort. Quand il ouvre les yeux, ne bouge plus.")
+	big.call("quiz", Color("#8f7be0"), "Une question, quatre dalles : cours sur la bonne réponse. Trois erreurs, et l'on regarde la fin.")
+	big.call("peche", Color("#4fa8d8"), "Cinq minutes au bout du quai, et la balance ne garde que ta plus grosse prise.")
+	big.call("parade", Color("#f0705e"), "Décore ton char, fais le tour de la ville, et réponds au public : klaxon, confettis ou grand salut.")
+	var maze := Defis.mine().labyrinthe as Dictionary
+	add.call("labyrinthe", "Le labyrinthe du jour", "labyrinthe", Color("#63b98d"), "Derrière l'arche de verdure, au nord", "labyrinthe", Defis.ARCHE, "Des haies qui changent chaque matin, des portes à ouvrir à deux, et une cloche au milieu.",
+		[[Style.icon("amis"), "Seul avec un habitant, ou à quatre au plus"], [Style.icon("songe"), "Un beau supplément la première fois de la journée", true, Besoins.OR]] + ([[Style.icon("labyrinthe"), "%d labyrinthe%s terminé%s" % [int(maze.finis), "s" if int(maze.finis) > 1 else "", "s" if int(maze.finis) > 1 else ""]]] if int(maze.finis) > 0 else []))
+	var shelf := main.bazaar.my_lots().size()
+	add.call("marche_joueurs", "Le marché des joueurs", "etal", Color("#f0955a"), "Rue de l'ouest", "marche_joueurs", Marche.PLACES[0][0], "Pose tes récoltes et tes plats sur ton étal : les autres joueurs te les achètent, même quand tu n'es pas là. Les prix ont une limite, pour que personne ne se fasse avoir.",
+		[[Style.icon("etal"), ("%d lot%s sur ton étal" % [shelf, "s" if shelf > 1 else ""]) if shelf > 0 else "Ton étal est vide"]])
 	var x := _stage()
 	x.merge({"heures": "Sur la Scène des Étoiles", "lieu": Groupe.FRONT, "repere": "guitare"}, true)
 	out.append(x)
@@ -239,8 +265,15 @@ func here() -> Array:
 	add.call("roue", "La Grande Roue", "etoile", Color("#ffb648"), "Dans les jardins, au nord", "", Vector2(41.0, -26.0), "Une cabine, un tour, et toute la ville à tes pieds.", [])
 	var got: int = (Plaisirs.hunt().l as Array).size()
 	add.call("chasse", "Les étoiles d'or", "eclat", Style.SOLEIL.darkened(0.06), "Cachées dans toute la ville", "", Vector2.INF, "Huit étoiles d'or se cachent en ville chaque jour. Ouvre l'œil : elles brillent un peu.", [[Style.icon("etoile"), "%d sur %d aujourd'hui" % [got, Plaisirs.STARS]]])
-	# ce que l'on peut déjà faire, puis le reste
-	return out.filter(func(e: Dictionary) -> bool: return e.s[1]) + out.filter(func(e: Dictionary) -> bool: return not e.s[1])
+	# ce qui se passe en ce moment, ce que l'on peut déjà faire, puis le reste
+	var hot := out.filter(func(e: Dictionary) -> bool: return Recre.HEURES.has(e.id) and e.s[1] and Recre.rush(e.id))
+	return hot + out.filter(func(e: Dictionary) -> bool: return e.s[1] and e not in hot) + out.filter(func(e: Dictionary) -> bool: return not e.s[1])
+
+
+static func hours_of(g: String) -> String:
+	## « de 16 h à 17 h », l'heure où ce jeu du kiosque compte double.
+	var h: Array = Recre.HEURES[g]
+	return ("le samedi, de %d h à %d h" if g == "parade" else "de %d h à %d h") % [int(h[0]), int(h[1])]
 
 
 func list() -> Array:
@@ -281,6 +314,10 @@ func list() -> Array:
 	out.append(_flights())
 	out.append(_town(now))
 	out.append(_recess())
+	out.append(_big_games(now))
+	out.append(_parade(now))
+	out.append(_maze())
+	out.append(_bazaar())
 	out.append(_houses())
 	out.append(_giant())
 	out.append(_islands())
@@ -439,8 +476,63 @@ func _recess() -> Dictionary:
 	var ok := Recre.open_to_me()
 	return {"id": "recre", "nom": "Cache-cache et jeux d'équipe", "tex": Style.icon("jeu"), "couleur": Color("#ff8d78"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.recre), ok, 29.0],
 		"desc": "La récré, au kiosque à la grande casquette, au bord de la place : cache-cache dans le parc, bataille des couleurs et fanions. Des habitants complètent les équipes, et tes amis aussi s'ils sont là.",
-		"lignes": [[Style.icon("etoile"), "%d étoile%s de récré sur 36" % [Recre.total(), "s" if Recre.total() > 1 else ""]], [Style.icon("cadeau"), "Des cadeaux à 5, 12, 21 et 32 étoiles"]],
+		"lignes": [[Style.icon("etoile"), "%d étoile%s de récré sur %d" % [Recre.total(), "s" if Recre.total() > 1 else "", Recre.most()]], [Style.icon("cadeau"), "Sept cadeaux, de 5 à 72 étoiles"]],
 		"lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _big_games(now: float) -> Dictionary:
+	## Les trois jeux du kiosque qui comptent double à leur heure, tous les jours.
+	var ok := Recre.open_to_me()
+	var s := ["Au niveau %d" % int(Db.cles.recre), false, 54.0]
+	if ok:
+		var next := ""
+		var wait := 99.0
+		for g: String in ["peche", "soleil", "quiz"]:
+			var m := moment(Recre.HEURES[g], now)
+			if m[0]:
+				s = ["En ce moment : %s, encore %s" % [Style.low(Recre.JEUX[g].nom), wait_text(m[1])], true, 0.0]
+				next = ""
+				break
+			if float(m[1]) < wait:
+				wait = float(m[1])
+				next = g
+		if next != "":
+			s = ["%s dans %s" % [Recre.JEUX[next].nom, wait_text(wait)], false, wait]
+	return {"id": "grands_jeux", "nom": "Les grands jeux de la place", "tex": Style.icon("soleil"), "couleur": Color("#f2b134"), "heures": "Pêche à 16 h, soleil à 17 h, quiz à 19 h", "s": s,
+		"desc": "Au kiosque de Belle-Étoile : 1, 2, 3, soleil, le grand quiz et le concours de pêche. On y joue à toute heure, jusqu'à douze. Chacun a son heure, et à son heure, tout compte double.",
+		"lignes": [[Style.icon("amis"), "Des habitants complètent toujours la partie"]], "lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _parade(now: float) -> Dictionary:
+	## La parade du samedi.
+	var ok := Recre.open_to_me()
+	var h: Array = Recre.HEURES.parade
+	var days := posmod(6 - Clock.weekday(), 7)
+	if days == 0 and now >= float(h[1]):
+		days = 7
+	var wait := days * 24.0 + float(h[0]) - now
+	var s := ["En ce moment, encore %s" % wait_text(float(h[1]) - now), true, 0.0] if Recre.rush("parade") else ["Dans %s" % wait_text(wait) if wait < 12.0 else ("Demain, à 18 h" if days == 1 else "Samedi, à 18 h"), false, wait]
+	if not ok:
+		s = ["Au niveau %d" % int(Db.cles.recre), false, 54.5]
+	return {"id": "parade", "nom": "La parade du samedi", "tex": Style.icon("parade"), "couleur": Color("#f0705e"), "heures": "Tous les samedis, de 18 h à 19 h, à Belle-Étoile", "s": s,
+		"desc": "Les habitants défilent sur leurs chars, sous les confettis. Décore le tien au kiosque et entre dans la parade, ou regarde-la passer depuis le trottoir.",
+		"lignes": [[Style.icon("parade"), "Tout le reste de la semaine, on peut défiler aussi"]], "lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _maze() -> Dictionary:
+	var ok := Jeu.open("labyrinthe") or Jeu.loose()
+	var n := [0, 1, 2].filter(func(r: int) -> bool: return not Defis.labyrinth_done(r)).size()
+	return {"id": "labyrinthe", "nom": "Le labyrinthe du jour", "tex": Style.icon("labyrinthe"), "couleur": Color("#63b98d"), "heures": "Nouveau chaque matin, à Belle-Étoile", "s": [("Quand tu veux" if n > 0 else "Terminé pour aujourd'hui") if ok else "Au niveau %d" % int(Db.cles.labyrinthe), ok and n > 0, 31.5 if ok else 54.0],
+		"desc": "Au nord de la ville, derrière une arche de verdure. Trois tailles, des portes à ouvrir à deux, et une cloche au milieu. Seul, un habitant t'accompagne.",
+		"lignes": [[Style.icon("songe"), "Un beau supplément la première fois de la journée", true, Besoins.OR]], "lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
+
+
+func _bazaar() -> Dictionary:
+	var ok := Marche.open_to_me()
+	var n := main.bazaar.my_lots().size()
+	return {"id": "marche_joueurs", "nom": "Le marché des joueurs", "tex": Style.icon("etal"), "couleur": Color("#f0955a"), "heures": "À toute heure, à Belle-Étoile", "s": ["Quand tu veux" if ok else "Au niveau %d" % int(Db.cles.marche_joueurs), ok, 31.6 if ok else 54.0],
+		"desc": "Rue de l'ouest, tu as ton étal. Pose tes récoltes et tes plats : les autres joueurs te les achètent, même quand tu n'es pas là. Les prix ont une limite.",
+		"lignes": [[Style.icon("etal"), ("%d lot%s sur ton étal" % [n, "s" if n > 1 else ""]) if n > 0 else "Ton étal est vide"]], "lieu": main.batiments.threshold("grand_port") if ok and not Jeu.in_town() else Vector2.INF, "repere": "paquebot"}
 
 
 func _stage() -> Dictionary:

@@ -84,7 +84,7 @@ MEUBLES = {
     "fanion_soleils": (fanion_soleils, "Fanion des Soleils", "m", "deco", "partout", [["#FFB52E", "#FFF6E2", "#C98F5C"], ["#FFB52E", "#FFF6E2", "#F4E3C8"]], "Rapporté du camp d'en face, ou presque. Il claque au vent, même quand il n'y en a pas.", dict(rond=True, rayon=0.21)),
     "fanion_lunes": (fanion_lunes, "Fanion des Lunes", "m", "deco", "partout", [["#7B6CF0", "#FFF6E2", "#C98F5C"], ["#7B6CF0", "#FFF6E2", "#F4E3C8"]], "La nuit, on jurerait que son croissant éclaire un peu.", dict(rond=True, rayon=0.21)),
     "cabane_carton": (cabane_carton, "Cabane en carton", "f", "deco", "partout", [["#FF8D78", "#FFF6E2", "#C98F5C"], ["#7DB8F2", "#FFF6E2", "#C98F5C"], ["#6FCBAA", "#FFF6E2", "#C98F5C"]], "Trois cartons, du ruban adhésif et beaucoup d'imagination. Défense d'entrer aux grandes personnes.", dict()),
-    "sifflet_or": (sifflet_or, "Sifflet d'or", "m", "deco", "partout", [["#D9506A", "#5B4A78", "#F6C64B"], ["#6F7BE0", "#47407E", "#F6C64B"], ["#4FAF93", "#5C4634", "#F6C64B"]], "On ne l'obtient qu'en gagnant partout. Un seul coup, et toute la ville se met en équipe.", dict(petit=True)),
+    "sifflet_or": (sifflet_or, "Sifflet d'or", "m", "deco", "partout", [["#D9506A", "#5B4A78", "#F6C64B"], ["#6F7BE0", "#47407E", "#F6C64B"], ["#4FAF93", "#5C4634", "#F6C64B"]], "Il faut beaucoup jouer pour l'avoir. Un seul coup, et toute la ville se met en équipe.", dict(petit=True)),
     "tapis_couleurs": (tapis_couleurs, "Tapis renversé", "m", "tapis", "dedans", V, "Quelqu'un a sauté dans tous les pots. Le tapis, lui, trouve que cela lui va bien.", dict(rond=True, plat=True)),
 }
 

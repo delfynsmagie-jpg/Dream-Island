@@ -969,6 +969,24 @@
    "goutte",
    "volcan",
    6
+  ],
+  [
+   "labyrinthes",
+   1,
+   "Sonner {n} fois la cloche du labyrinthe",
+   15,
+   "labyrinthe",
+   "labyrinthe",
+   4
+  ],
+  [
+   "lots_bazar",
+   1,
+   "Poser {n} lots sur ton étal, en ville",
+   15,
+   "etal",
+   "bazar",
+   8
   ]
  ]
 }
