@@ -68,7 +68,7 @@ const BOUCLES := ["idle", "walk", "run", "sit", "sit_ground", "sleep", "dance", 
 	"duo_danse", "glisse", "parachute", "cheval", "galop", "borne", "cuisine", "hourra", "equilibre", "patine"]
 const OUTILS := ["", "hache", "pelle", "arrosoir", "canne", "pioche", "filet", "marteau", "lampe", "guitare", "basse", "flute", "baguettes", "hache_or", "pioche_or", "pelle_or", "canne_or", "filet_or", "arrosoir_or"]
 const VISAGES := ["neutre", "content", "rieur", "surpris", "triste", "fache", "reveur", "dort", "pensif", "gene"]
-const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint", "merveille", "tape", "calin", "tir", "planche"]
+const GESTES := ["wave", "dance", "happy", "surprise", "think", "give", "show", "pickup", "shake", "hack", "dig", "water", "net", "cast", "jump", "clap", "nod", "talk", "stretch", "eat", "turn_pose", "paint", "merveille", "tape", "calin", "tir", "planche", "salto", "vrille", "retourne"]
 
 static var _lieux: Array = []
 

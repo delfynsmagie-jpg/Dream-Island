@@ -279,6 +279,120 @@ func t_sauvegarde() -> void:
 			f.close()
 
 
+func t_coupures() -> void:
+	## Le téléphone s'éteint au pire moment : quelle que soit la seconde, une partie entière se relit, et la plus récente possible.
+	var was := Jeu.slot
+	var keep: Dictionary = Jeu.state
+	Jeu.slot = "_essai_coupure"
+	Jeu.erase()
+	var put := func(p: String, txt: String) -> void:
+		var f := FileAccess.open(p, FileAccess.WRITE)
+		f.store_string(txt)
+		f.close()
+	var make := func(n: int) -> String:
+		Jeu.state = Jeu.new_state()
+		Jeu.state.started = true
+		Jeu.state.name = "N%d" % n
+		Jeu.state.look = Avatar.default_look()
+		Jeu.save_game()
+		return FileAccess.get_file_as_string(Jeu.path())
+	var v1: String = make.call(1)
+	var v2: String = make.call(2)
+	check("la copie de secours est la sauvegarde d'avant", FileAccess.get_file_as_string(Jeu.backup()) == v1 and FileAccess.get_file_as_string(Jeu.path()) == v2)
+	check("rien ne traine a cote", not FileAccess.file_exists(Jeu.fresh_path()))
+	var v3: String = make.call(3)
+	# 1. coupure pendant l'écriture : un bout de fichier, à toutes les longueurs
+	for k: float in [0.0, 0.01, 0.3, 0.7, 0.999]:
+		put.call(Jeu.path(), v2)
+		put.call(Jeu.backup(), v1)
+		put.call(Jeu.fresh_path(), v3.left(int(v3.length() * k)))
+		check("coupe a %d %% de l'ecriture : la partie d'avant est la" % int(k * 100.0), Jeu.load_game() and Jeu.state.name == "N2")
+	# 2. l'écriture est finie, rien n'est encore échangé
+	put.call(Jeu.fresh_path(), v3)
+	check("coupe juste avant l'echange : on garde la plus recente", Jeu.load_game() and Jeu.state.name == "N3")
+	# 3. le principal est devenu la copie de secours, le neuf attend encore
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Jeu.path()))
+	check("coupe entre les deux echanges : pareil", Jeu.load_game() and Jeu.state.name == "N3" and Jeu.slot_exists("_essai_coupure"))
+	# 4. le principal est abîmé : la copie de secours sert, et la sauvegarde suivante ne l'écrase pas avec le fichier abîmé
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Jeu.fresh_path()))
+	put.call(Jeu.path(), v2.left(200))
+	put.call(Jeu.backup(), v1)
+	check("principal abime : la copie de secours", Jeu.load_game() and Jeu.state.name == "N1")
+	Jeu.state.name = "N4"
+	check("on rejoue, on enregistre", Jeu.save_game() and FileAccess.get_file_as_string(Jeu.backup()) == v1)
+	check("et l'on retrouve sa partie", Jeu.load_game() and Jeu.state.name == "N4")
+	# 5. tout est abîmé : une partie neuve, sans planter
+	for p: String in [Jeu.path(), Jeu.backup(), Jeu.fresh_path()]:
+		put.call(p, "{\"data\": 5")
+	check("tout est perdu : le jeu demarre quand meme", not Jeu.load_game() and not Jeu.state.started)
+	Jeu.erase()
+	check("effacer ne laisse rien", not Jeu.slot_exists("_essai_coupure"))
+	Jeu.slot = was
+	Jeu.state = keep
+
+
+func t_parties_abimees() -> void:
+	## Des parties bricolées ou abîmées, mais bien signées : on remplace des valeurs au hasard par n'importe quoi, puis on relit. Le jeu ne
+	## plante jamais, et ce qui reste est utilisable.
+	var was := Jeu.slot
+	var keep: Dictionary = Jeu.state
+	Jeu.slot = "_essai_hasard"
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2027
+	var base: Dictionary = Jeu.new_state()
+	base.started = true
+	base.name = "Zoé"
+	base.look = Avatar.default_look()
+	base["appart"] = {"n": 1003, "papier": 1, "sol": 2, "porte": 1, "poses": {"a1": {"i": "lit_luxe", "x": 1.0, "z": 0.5, "r": 90.0, "v": 1}}, "amis": {}}
+	base["ville"] = {"n": 4, "passeport": {"bowling": "2027-01-02"}, "chantier": {"envois": [], "jour": "", "donne": [0, 0], "total": [3, 4]}, "defis": {"bowling": {"pts": 40, "joues": 3, "gagnes": 1}}}
+	var any := func() -> Variant:
+		return [null, true, -7, 1e12, 0.5, "", "n'importe quoi", [], {}, [1, "a", null], {"i": 5}, NAN][rng.randi() % 12]
+	var spoil := func(box: Variant, me: Callable, deep: int) -> void:
+		var keys: Array = box.keys() if box is Dictionary else range(box.size())
+		if keys.is_empty():
+			return
+		var k: Variant = keys[rng.randi() % keys.size()]
+		if (box[k] is Dictionary or box[k] is Array) and box[k].size() > 0 and deep < 6 and rng.randf() < 0.75:
+			me.call(box[k], me, deep + 1)
+		else:
+			box[k] = any.call()
+	var read := 0
+	var bad := []
+	for n in 220:
+		var d: Dictionary = base.duplicate(true)
+		for j in 1 + n % 6:
+			spoil.call(d, spoil, 0)
+		d.started = true
+		var txt := JSON.stringify(d)
+		var f := FileAccess.open(Jeu.path(), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"data": txt, "sum": Jeu._sum(txt)}))
+		f.close()
+		if Jeu.load_game():
+			read += 1
+			# ce que tout le jeu suppose, sans le vérifier à chaque fois
+			if Jeu.state.size() < 10:
+				bad.append(n)
+			elif not (Jeu.state.name is String and Jeu.state.bag is Array and Jeu.state.reserve is Dictionary and Jeu.state.songes is int and Jeu.state.world is Dictionary and Jeu.state.world.poses is Dictionary and Jeu.state.look is Dictionary and Jeu.level() >= 1):
+				bad.append(n)
+	check("toutes se relisent (%d sur 220)" % read, read == 220)
+	# une partie saine n'est jamais touchée : les anciennes, et l'île finie
+	var whole := 0
+	for p: String in ["v3", "v4", "v5", "v6", "v7", "v8", "v9"]:
+		var sane: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/anciennes/%s.json" % p))
+		if sane is Dictionary and sane.get("data") is String:
+			sane = JSON.parse_string(sane.data)
+		if sane is Dictionary and sane.has("world"):
+			var copy: Dictionary = (sane as Dictionary).duplicate(true)
+			Reparer.mend(copy)
+			whole += 1
+			check("%s : rien n'est enleve a une partie saine" % p, JSON.stringify(copy) == JSON.stringify(sane))
+	check("sept anciennes parties relues", whole == 7)
+	check("et restent utilisables (%s)" % [bad], bad.is_empty())
+	Jeu.erase()
+	Jeu.slot = was
+	Jeu.state = keep
+
+
 func t_copies() -> void:
 	## Copier sa partie puis la reprendre ailleurs ; un fichier douteux ne touche à rien.
 	var was := Jeu.slot
@@ -7123,6 +7237,73 @@ func t_maisons() -> void:
 		check("%s : pas un chemin de plus de quarante metres" % h, lieu.walk.path_length(lieu.door, ways.get("sortie", lieu.door)) < 40.0)
 		r.queue_free()
 	await get_tree().process_frame
+
+
+func t_messages() -> void:
+	## Les mots que les jeux s'échangent passent par le même fil que le reste. Trois clés y ont déjà un sens (« m » : à quel système on parle,
+	## « de » : qui parle, « j » : un mot pour un seul joueur) : un jeu qui s'en servirait ne serait entendu de personne, sans une seule erreur.
+	var seen := 0
+	for f in _gd_files("res://scripts"):
+		var s := FileAccess.get_file_as_string(f)
+		for word: String in ["tell({", "act({", "recess.tell({"]:
+			var i := s.find(word)
+			while i >= 0:
+				if i == 0 or not (s[i - 1].is_valid_identifier() or s[i - 1] == "_"):
+					seen += 1
+					var bad := _first_keys(s.substr(i + word.length() - 1, 600)).filter(func(k: String) -> bool: return k in ["m", "de", "j"])
+					check("%s, ligne %d : aucune cle reservee (%s)" % [f.get_file(), s.count("\n", 0, i) + 1, bad], bad.is_empty())
+				i = s.find(word, i + 1)
+	check("des messages ont ete relus (%d)" % seen, seen > 120)
+
+
+func _gd_files(d: String) -> Array:
+	var out := []
+	for f in DirAccess.get_files_at(d):
+		if f.ends_with(".gd"):
+			out.append(d.path_join(f))
+	for s in DirAccess.get_directories_at(d):
+		out.append_array(_gd_files(d.path_join(s)))
+	return out
+
+
+func _first_keys(s: String) -> Array:
+	## Les clés écrites au premier niveau d'une boîte { "a": …, "b": … }.
+	var out := []
+	var deep := 0
+	var i := 0
+	while i < s.length():
+		var c := s[i]
+		if c == "\"":
+			var j := s.find("\"", i + 1)
+			if j < 0:
+				break
+			if deep == 1 and s.substr(j + 1, 1) == ":":
+				out.append(s.substr(i + 1, j - i - 1))
+			i = j
+		elif c in ["{", "[", "("]:
+			deep += 1
+		elif c in ["}", "]", ")"]:
+			deep -= 1
+			if deep <= 0:
+				break
+		i += 1
+	return out
+
+
+func t_bowling_loin() -> void:
+	## Le carnet d'une piste, tel qu'il voyage d'un téléphone à l'autre : juste, il remet tout d'accord ; faux, il ne change rien.
+	var good := [0, 0, 7, 0, 1, 3, 1, 0, 10, 2, 0, 4]
+	check("un carnet juste", Bowling.book(good) == [[0, 0, 7], [0, 1, 3], [1, 0, 10], [2, 0, 4]] and Bowling.next_of(Bowling.book(good)) == [2, 1])
+	check("un carnet vide", Bowling.book([]) == [] and Bowling.next_of([]) == [0, 0])
+	check("apres un abat, le tour suivant", Bowling.next_of([[0, 0, 10]]) == [1, 0] and Bowling.next_of([[0, 0, 9]]) == [0, 1] and Bowling.next_of([[0, 0, 9], [0, 1, 0]]) == [1, 0])
+	for bad: Variant in [[0, 0], [0, 0, 7, 0, 1, 4], [0, 1, 3], [1, 0, 3], [0, 0, 11], [0, 0, 7, 1, 0, 2], "abat", null, [0, 0, 10, 0, 1, 0], ["a", "b", "c"], [0, 0, -4]]:
+		var b := Bowling.book(bad)
+		check("un carnet truque ne passe pas (%s)" % [bad], b.is_empty() or int(b[0][0]) == -1 or bad is Array and bad == [0, 0, -4] and int(b[0][2]) == 0 or bad is Array and bad[0] is String)
+	var full := []
+	for k in Bowling.TOURS:
+		full.append_array([k, 0, 10])
+	check("six abats, et c'est fini", Bowling.book(full).size() == 6 and Bowling.next_of(Bowling.book(full)) == [6, 0] and Bowling.score_of(Bowling.book(full)) <= 180)
+	check("pas un lancer de plus", Bowling.book(full + [6, 0, 10])[0][0] == -1)
 
 
 func t_programme() -> void:

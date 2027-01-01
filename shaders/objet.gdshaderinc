@@ -15,8 +15,22 @@ uniform float brillance = 0.0;
 #define LUEUR(c) lueur.rgb
 #endif
 uniform float enveloppe = 0.26;
+#ifdef EFFACE
+#include "res://shaders/efface.gdshaderinc"
+uniform float part = 0.0;
+varying vec3 wpos;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+#endif
 
 void fragment() {
+#ifdef EFFACE
+	if (!IN_SHADOW_PASS && mix(0.30, 0.70, part) > decoupe(wpos)) {
+		discard;
+	}
+#endif
 	float ao = COLOR.a;
 	vec3 col = COLOR.rgb;
 	int k = int(UV2.x + 0.5);

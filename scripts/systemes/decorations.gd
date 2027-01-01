@@ -41,8 +41,10 @@ var _root: Node3D
 var _lots := {}                      ## « modèle|carré » -> [modèle, [[place, couleur], …]]
 var _bulbs := {}                     ## carré -> [[place, teinte, phase], …]
 var _cables: Array = []              ## lignes à tendre : [points, sapin]
-var _bearer := 0                     ## sapin que l'on habille en ce moment (0 : aucun)
-var _bearers: Array = []             ## dans l'ordre des numéros : [place, taille] du sapin
+const PORTEURS := 128                ## sapins et bâtiments habillés, numéro 0 compris (la même taille que « fond » dans les matières de fête)
+
+var _bearer := 0                     ## sapin ou bâtiment que l'on habille en ce moment (0 : aucun)
+var _bearers: Array = []             ## dans l'ordre des numéros : [place, taille] du sapin, ou [nom du bâtiment]
 var _fades := PackedFloat32Array()   ## combien chacun s'est effacé, collé à la caméra
 var _glass: Array[ShaderMaterial] = []
 var _shapes: Array = []              ## obstacles souples, et leur place : [numéro, centre]
@@ -117,11 +119,15 @@ func _process(delta: float) -> void:
 
 
 func _follow_firs() -> void:
-	## Un sapin collé à la caméra s'efface en entier : ses boules, sa guirlande et son étoile s'en vont avec lui.
+	## Un sapin ou une maison contre la caméra s'efface en entier : ses boules, ses guirlandes et son étoile s'en vont avec lui.
 	var changed := false
 	var eye := main.cam.cam.global_position
 	for i in _bearers.size():
-		var f := IslandWorld.tree_fade(_bearers[i][0], _bearers[i][1], eye, main.player.global_position)
+		var f := 0.0
+		if _bearers[i][0] is Vector3:
+			f = IslandWorld.tree_fade(_bearers[i][0], _bearers[i][1], eye, main.player.global_position)
+		elif main.batiments.nodes.has(_bearers[i][0]):
+			f = main.batiments.degage.gone(main.batiments.nodes[_bearers[i][0]].node)
 		if absf(_fades[i + 1] - f) > 0.01:
 			_fades[i + 1] = f
 			changed = true
@@ -314,7 +320,7 @@ func _flush() -> void:
 	_glass = [_material(), lit, glow]
 	_string()
 	_fades.clear()
-	_fades.resize(64)
+	_fades.resize(PORTEURS)
 	_tell_glass()
 
 
@@ -365,7 +371,9 @@ func _roofs() -> void:
 		for p: Array in ring:
 			line.append(tr * Vector3(p[0], p[1], p[2]))
 		line.append(line[0])
+		_bear(id)
 		_hang(line, 0.11, absi(hash(id)))
+		_bearer = 0
 
 
 func _hang(line: PackedVector3Array, sag: float, k0: int) -> void:
@@ -407,6 +415,15 @@ static func _even(line: PackedVector3Array, step: float) -> PackedVector3Array:
 	return out
 
 
+func _bear(id: String) -> void:
+	## Ce que l'on accroche maintenant est porté par ce bâtiment, et s'en ira avec lui.
+	var l := _bearers.map(func(b: Array) -> bool: return b[0] is String and b[0] == id)
+	_bearer = l.find(true) + 1
+	if _bearer == 0 and _bearers.size() < PORTEURS - 1:
+		_bearers.append([id, 1.0])
+		_bearer = _bearers.size()
+
+
 func _doors() -> void:
 	## Une couronne à chaque porte, et de quoi accueillir de part et d'autre.
 	for id: String in main.batiments.nodes:
@@ -417,9 +434,11 @@ func _doors() -> void:
 		var tr := Transform3D(Basis(Vector3.UP, r.yaw), r.at)
 		var turn := atan2(float(d[3]), float(d[4]))
 		var out := Vector3(sin(turn), 0, cos(turn))
+		_bear(id)
 		_add("couronne_" + theme, tr * Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * 0.94), Vector3(d[0], 1.30, d[2]) + out * 0.03))
 		if theme == "halloween":
 			_add("toile", tr * Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * 0.8), Vector3(float(d[0]) - 0.66, 2.02, d[2]) + out * 0.05))
+		_bearer = 0
 		var s := Batiments.threshold_of(r.b)
 		for side: float in [-1.0, 1.0]:
 			var p := Batiments.local2(Vector2(r.at.x, r.at.z), r.yaw, s.x + side * 1.12, s.y - 0.30)
@@ -635,7 +654,7 @@ func _fir(g: Vector3, yaw: float) -> void:
 func _borne(g: Vector3, s: float) -> void:
 	## Ce que l'on accroche maintenant s'effacera avec ce sapin, s'il colle à la caméra.
 	_bearer = 0
-	if _bearers.size() < 63:
+	if _bearers.size() < PORTEURS - 1:
 		_bearers.append([g, s])
 		_bearer = _bearers.size()
 

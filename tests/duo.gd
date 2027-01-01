@@ -10,6 +10,7 @@ var scene := "base"
 var address := ""
 var slow := 1.0                      ## l'autre joueur est sur un émulateur : on lui laisse le temps
 var relay := ""                      ## « ws://… » : les rencontres en ville passent par ce serveur, pas par le Wi-Fi
+var only_games: Array = []                 ## jeux=bowling,palet : seulement ceux-là (scène « maisons »)
 var guests := 1                      ## combien d'amis jouent, pour les scènes qui en acceptent plusieurs
 
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 			"lent": slow = float(v)
 			"amis": guests = int(v)
 			"relais": relay = v
+			"jeux": only_games = Array(v.split(","))
 			"salle": Relais.apart = int(v)
 			"serveur":
 				Relais.address = v           # le petit serveur, lancé sur cet ordinateur
@@ -5854,6 +5856,200 @@ func ami_stade() -> void:
 		await until("a_fini_" + k, 60.0)
 
 
+# --- 0.27 : les maisons de jeux de la ville, à deux ----------------------------------------------------------------------------------------
+
+const Robots := preload("res://tests/robots.gd")
+const LONG := 420.0                  ## secondes : aucune partie ne dure plus longtemps
+
+
+func _final(g: PartieRecre) -> String:
+	## Ce que dit la fin de la partie, mot pour mot, pour comparer les deux téléphones : le score des équipes, et les points de chacun.
+	if not is_instance_valid(g):
+		return ""
+	var out := []
+	if "score" in g:
+		out.append(str(g.get("score")))
+	if "points" in g and g.get("points") is Dictionary:
+		var p: Dictionary = g.get("points")
+		var l := p.keys()
+		l.sort()
+		out.append(" ".join(l.map(func(k: String) -> String: return "%s:%d" % [k, roundi(float(p[k]))])))
+	return " | ".join(out)
+
+
+func _house_together(k: String, mine_: String, hers: String) -> void:
+	## La partie, jouée par deux mains automatiques, du départ à la page de la fin : les deux téléphones racontent la même chose.
+	await _both_play(k, 1)
+	var g: PartieRecre = main.defis.game
+	var h: String = Defis.JEUX[k].lieu
+	var had := int(Defis.mine()[h].pts)
+	Robots.play(main, g)
+	await check("%s : l'autre joueur est la" % k, await real_wait(func(): return is_instance_valid(g) and g.crew.filter(func(id: int) -> bool: return id != g.recess.me()).all(func(id: int) -> bool: return (g as Foot).folk.has(str(id)) or (g as Foot).folk.has(id) if g is Foot else (g as JeuMaison).body(str(id)) != null), 8.0))
+	if k == "portrait":
+		var z := g as StudioPhoto
+		await real_wait(func(): return z.step_ == "pose", 10.0)
+		await pause(1.5)
+		await check("portrait : on est deux devant la toile", z.keys().size() == 2)
+		if mine_ == "a":
+			z._shoot.pressed.emit()
+		await check("portrait : trois, deux, un, sur les deux telephones", await real_wait(func(): return z.step_ == "flash", 12.0))
+		flag(mine_ + "_photo")
+		await until(hers + "_photo", 30.0)
+		await real_wait(func(): return z.step_ == "pose", 8.0)
+		await press_node(z._close)
+		await real_wait(func(): return main.panel is Question, 4.0)
+		await pause(0.4)
+		await press_text("Arrêter")
+		await check("portrait : la page de la fin", await real_wait(func(): return main.panel is ConcertPanel, 12.0))
+		await check("portrait : le tampon", Passeport.has(h))
+		return
+	var last := ""
+	var early := main.defis.game
+	while is_instance_valid(g) and g.running and g.t < LONG:
+		last = _final(g)
+		await get_tree().process_frame
+	if is_instance_valid(g):
+		last = _final(g)
+		if g.t >= LONG:
+			log_line("%s dure trop longtemps : etape %s" % [k, g.get("step_")])
+	await check("%s : la partie va jusqu'au bout" % k, early != null and last != "")
+	await check("%s : la page de la fin" % k, await real_wait(func(): return main.panel is ConcertPanel, 25.0))
+	flag("%s_fin_%s" % [mine_, k], last)
+	var other := await until("%s_fin_%s" % [hers, k], 90.0)
+	await check("%s : la meme fin sur les deux telephones (%s / %s)" % [k, last, other], other == last)
+	await check("%s : des points et un tampon" % k, int(Defis.mine()[h].pts) > had and Passeport.has(h))
+
+
+func _host_houses(l: Array) -> void:
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("Zoe arrive en ville", await real_wait(func(): return main.share.players() == 2, 150.0))
+	var zoe: int = main.share.friends.keys()[0]
+	var d := main.defis
+	for k: String in l:
+		var h: String = Defis.JEUX[k].lieu
+		if d.house() != h:
+			if main.inside:
+				await main._go_out("")
+				await real_wait(playing, 15.0)
+			await main._go_in(h)
+		await must("%s : dans la maison" % k, await real_wait(func(): return d.house() == h and playing(), 25.0))
+		d._open_room(k, 1 if k in ["danse", "mystere"] else 0)
+		flag("a_ouvre_" + k)
+		await check("%s : Zoe s'inscrit" % k, await real_wait(func(): return zoe in d.room.get("eq", []), 90.0))
+		d._start_room()
+		await _house_together(k, "a", "b")
+		await _done()
+		flag("a_fini_" + k)
+		await until("b_fini_" + k, 90.0)
+
+
+func _guest_houses(l: Array) -> void:
+	await _in_town("Zoé", {"skin": 1, "hair": 2})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 200.0)
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 30.0))
+	var d := main.defis
+	for k: String in l:
+		await until("a_ouvre_" + k, 200.0)
+		await check("%s : le grand panneau le dit" % k, await real_wait(func(): return main.board.waiting().any(func(o: Dictionary) -> bool: return o.nom == Defis.JEUX[k].nom and o.qui == "Mika"), 20.0))
+		if await check("%s : l'invitation s'affiche" % k, await real_wait(func(): return is_instance_valid(d._invite) and d._invite.modulate.a > 0.9 and d._invite.visible, 40.0)):
+			await press_node(d._invite.find_child("Rejoindre", true, false))
+		await _house_together(k, "b", "a")
+		await _done()
+		flag("b_fini_" + k)
+		await until("a_fini_" + k, 90.0)
+
+
+const LOT_1 := ["bowling", "palet", "chaises", "golf", "portrait"]
+const LOT_2 := ["neige", "danse", "mode", "quatre"]
+const LOT_3 := ["cuisine", "mystere", "memory", "dames"]
+const LOT_4 := ["voleur"]
+
+
+func hote_maisons() -> void:
+	await _host_houses(only_games)
+
+
+func ami_maisons() -> void:
+	await _guest_houses(only_games)
+
+
+func hote_maisons1() -> void:
+	await _host_houses(LOT_1)
+
+
+func ami_maisons1() -> void:
+	await _guest_houses(LOT_1)
+
+
+func hote_maisons2() -> void:
+	await _host_houses(LOT_2)
+
+
+func ami_maisons2() -> void:
+	await _guest_houses(LOT_2)
+
+
+func hote_maisons3() -> void:
+	await _host_houses(LOT_3)
+
+
+func ami_maisons3() -> void:
+	await _guest_houses(LOT_3)
+
+
+func hote_maisons4() -> void:
+	## Qui a volé le chapeau, puis l'appartement : Mika achète le sien, le meuble, et Zoé vient le voir.
+	await _host_houses(LOT_4)
+	await main._go_out("")
+	await real_wait(playing, 15.0)
+	await main._go_in("hauts_forme")
+	await must("aux Hauts-de-Forme", await real_wait(func(): return main.defis.house() == "hauts_forme" and playing(), 25.0))
+	Jeu.state.songes = 9000
+	await check("Mika achete son appartement", main.flats.buy())
+	main.flats.set_door(0)
+	main.flats.go_up("moi")
+	await must("chez lui", await real_wait(func(): return main.inside and main.room.lieu == Appart.LIEU and playing(), 20.0))
+	for q: Array in [["lit_luxe", -2.0, -1.2], ["monstera", 1.6, -2.0], ["commode_luxe", 0.4, -2.6]]:
+		await check("%s existe" % q[0], Db.items.has(q[0]))
+		if Db.items.has(q[0]):
+			var id := "essai_" + String(q[0])
+			main.room.poses.store[id] = {"i": q[0], "x": q[1], "z": q[2], "r": 0.0, "v": 0}
+			main.room.poses.put(id)
+	main.room.walk.build_grid()
+	flag("a_chez_lui", str(main.room.poses.store.size()))
+	await check("Zoe entre chez moi", await real_wait(func(): return main.share.friends.values().any(func(f: Dictionary) -> bool: return f.get("noeud") != null and (f.noeud as Ami).lieu == Appart.LIEU and (f.noeud as Ami).visible), 90.0))
+	await until("b_vu_chez_lui", 60.0)
+	flag("a_fini_appart")
+	await until("b_fini_appart", 60.0)
+
+
+func ami_maisons4() -> void:
+	await _guest_houses(LOT_4)
+	var many := int(await until("a_chez_lui", 120.0))
+	if main.inside:
+		await main._go_out("")
+		await real_wait(playing, 15.0)
+	await main._go_in("hauts_forme")
+	await must("aux Hauts-de-Forme", await real_wait(func(): return main.defis.house() == "hauts_forme" and playing(), 25.0))
+	main.flats.open_lift()
+	await must("l'ascenseur s'ouvre", await real_wait(func(): return main.panel is AscenseurPanel, 6.0))
+	await check("la porte de Mika est dans la liste", await real_wait(func(): return main.flats.doors.values() == [0] and main.panel.find_children("*", "Bouton", true, false).any(func(b: Node) -> bool: return (b as Bouton).text == "Entrer"), 15.0))
+	await pause(0.5)
+	await press_text("Entrer")
+	await check("j'entre chez Mika", await real_wait(func(): return main.inside and main.room.lieu == Appart.LIEU and Appart.host != "" and playing(), 30.0))
+	await check("je vois ses meubles (%d, il en a %d)" % [main.room.poses.store.size(), many], main.room.poses.store.size() == many and many >= 2)
+	await check("et Mika lui-meme", await real_wait(func(): return main.share.friends.values().any(func(f: Dictionary) -> bool: return f.get("noeud") != null and (f.noeud as Ami).visible), 12.0))
+	flag("b_vu_chez_lui")
+	await until("a_fini_appart", 60.0)
+	flag("b_fini_appart")
+
+
 # --- 0.25 : sur l'île, à deux : la course, le sous-marin, les gestes ------------------------------------------------------------------------
 
 func _race_robot(r: GrandPrix) -> void:
@@ -6689,7 +6885,7 @@ func ami_partir() -> void:
 
 # --- les petits jeux, à deux ---------------------------------------------------------------------------------------------------------------------
 
-const PETITS := [["arcade", "casse"], ["skate", ""], ["saut", ""], ["vol", "ballons:0"], ["minuit", ""], ["regate", ""]]
+const PETITS := [["arcade", "casse"], ["saut", ""], ["vol", "ballons:0"], ["minuit", ""], ["regate", ""]]
 
 
 func _asked_for(g: String) -> bool:
@@ -6704,8 +6900,6 @@ func _game_on(g: String) -> bool:
 	match g:
 		"arcade":
 			return main.panel is BornePanel
-		"skate":
-			return main.skate.playing != "" and main.skate.running
 		"saut":
 			return main.balloon.playing != "" and main.balloon.running
 		"vol":
@@ -6723,8 +6917,6 @@ func _add_points(g: String, n: int) -> void:
 		"arcade":
 			(main.panel as BornePanel)._start()
 			(main.panel as BornePanel).add(n)
-		"skate":
-			main.skate.score += n
 		"saut":
 			main.balloon.score += n
 		"vol":
@@ -6738,8 +6930,6 @@ func _stop_game(g: String) -> void:
 		"arcade":
 			(main.panel as BornePanel).lives = 1
 			(main.panel as BornePanel).lose()
-		"skate":
-			main.skate.finish()
 		"saut":
 			main.balloon.finish()
 		"vol":
@@ -6795,6 +6985,46 @@ func _little_game(g: String, plus: String, chef: bool, mine_: int) -> void:
 	await check("%s : de retour sur l'ile" % g, await real_wait(func(): return playing() and not main.inside and d.step == "" and main.world.visible, 60.0))
 
 
+func _ride_park(chef: bool) -> void:
+	## Le skatepark à deux : chacun y entre quand il veut, et l'on voit les figures de l'autre.
+	if not _asked_for("skate"):
+		return
+	var me_ := "a" if chef else "b"
+	var him := "b" if chef else "a"
+	await real_wait(func(): return not main.batiments.ready_node("skatepark").is_empty(), 60.0)
+	var g := main.skate
+	main.player.teleport(main.batiments.threshold("skatepark") + Vector2(0.9 if chef else -0.9, 1.4), Vector2(0, -1))
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	main.player.mount("skateboard" if chef else "roller", 2)
+	await pause(0.4)
+	main.hud.stick = Vector2(0, -1)
+	await must("parc : j'entre en roulant", await real_wait(func(): return g.playing == "libre" and g.running, 30.0))
+	main.hud.stick = Vector2.ZERO
+	flag("parc_" + me_)
+	await until("parc_" + him, 60.0)
+	var f: Ami = friend() if chef else friend(1)
+	await check("parc : je vois l'autre sur ses roulettes", await real_wait(func(): return f.visible and f.ride.id == ("roller" if chef else "skateboard"), 20.0))
+	var seen := {"figure": {}, "pente": 0.0, "haut": 0.0}
+	var robot := {"fini": false}
+	(func() -> void:
+		await _park_robot(g, 26.0)
+		robot.fini = true).call()
+	while not robot.fini:
+		await get_tree().process_frame
+		if not f.ride.stunt.is_empty():
+			seen.figure[f.ride.stunt[0]] = 1
+		seen.pente = maxf(seen.pente, f.ride.plane.get_euler().abs().length())
+		seen.haut = maxf(seen.haut, f.global_position.y - float(main.batiments.ready_node("skatepark").at.y))
+	await check("parc : je vois ses figures (%s), il s'envole (%.1f m) et suit les rampes (%.2f)" % [str(seen.figure.keys()), seen.haut, seen.pente], seen.figure.size() >= 2 and seen.haut > 1.3 and seen.pente > 0.3)
+	await shot("parc_deux")
+	g.roll_out(true)
+	main.player.dismount()
+	await check("parc : je ressors", await real_wait(func(): return g.playing == "" and playing(), 20.0))
+	flag("parc_fin_" + me_)
+	await until("parc_fin_" + him, 90.0)
+
+
 func hote_petits() -> void:
 	## Mika invite Zoé à tous les petits jeux de son île, puis Zoé invite Mika.
 	_ready_to_ride("Mika", {"skin": 3, "hair": 5, "hair_color": 4}, {"velo": 0, "bateau": 1, "avion": 0})
@@ -6806,6 +7036,7 @@ func hote_petits() -> void:
 	await must("Zoe arrive", await real_wait(func(): return main.share.company(), 150.0))
 	await must("je la vois", await real_wait(func(): return friend() != null and friend().visible, 60.0))
 	await until("b_prete", 120.0)
+	await _ride_park(true)
 	for k in PETITS.size():
 		if not _asked_for(PETITS[k][0]):
 			continue
@@ -6823,6 +7054,7 @@ func ami_petits() -> void:
 	await _go_visit()
 	await must("je vois Mika", await real_wait(func(): return friend(1) != null and friend(1).visible, 60.0))
 	flag("b_prete")
+	await _ride_park(false)
 	for k in PETITS.size():
 		if not _asked_for(PETITS[k][0]):
 			continue

@@ -372,8 +372,8 @@ func _act(i: Interactable) -> Interactable:
 func _ship(base: Transform3D, gangway: Transform3D) -> void:
 	## Le paquebot à quai et sa passerelle.
 	var mat := Modeles.objet(TINTS)
-	main.batiments.others.assign([Batiments.solid("paquebot", base.origin, base.basis.get_euler().y)])      # la caméra reste du côté du quai
 	ship = Node3D.new()
+	main.batiments.others.assign([Batiments.solid("paquebot", base.origin, base.basis.get_euler().y, ship)])
 	ship.name = "Paquebot"
 	ship.transform = base
 	ship.set_meta("base", base)

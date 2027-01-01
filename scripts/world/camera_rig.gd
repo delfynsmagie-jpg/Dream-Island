@@ -1,21 +1,13 @@
 class_name CameraRig
 extends Node3D
 ## Caméra qui suit le joueur : rotation, plans de dialogue et d'essayage. Elle garde toujours la même distance ; le zoom ne sert
-## qu'en mode photo et en mode construction. Rien ne s'ouvre devant elle : derrière une maison ou un arbre, le personnage est caché.
-## C'est elle qui se redresse pour passer au-dessus des toits, au lieu de se retrouver dans les murs.
+## qu'en mode photo et en mode construction. Elle ne bouge jamais d'elle-même près d'un bâtiment : seul le joueur la tourne. C'est ce qui la
+## gênerait qui s'en va, en entier, le temps de passer (voir Degage). Seul le relief la redresse : elle ne peut pas être sous la terre.
 
 const PITCH_MIN := 0.10
 const PITCH_MAX := 1.12
 const WALK := 7.6                    ## distance du personnage en promenade, toujours la même
 const DIST_MIN := 3.4                ## en mode construction, au plus près
-const ABOVE := 1.13                  ## derrière un bâtiment, elle passe au-dessus du toit, sans regarder tout droit vers le bas
-const AHEAD := 3.3                   ## mètres de vide qu'il lui faut devant elle : un toit ne remplit jamais l'image
-const LEAST := 0.50                  ## contre un immeuble trop haut pour elle, au plus près : part de sa distance normale
-const ASIDE := 2.6                   ## de chaque côté du regard, on surveille aussi les toits jusqu'à cette distance
-const FEW := 1                       ## endroits de l'image, sur huit, qu'un toit tout proche peut couvrir ; au-delà, elle monte encore
-const OVER := 1.05                   ## mais pas plus haut que cela : on ne regarde pas le village d'avion pour un coin de toit
-const DEEP: Array[float] = [4.1, 3.1, 2.1, 1.1]      ## à ces distances de la caméra ; le personnage, lui, est deux fois plus loin
-const CORNERS: Array[Vector2] = [Vector2(-0.80, -0.62), Vector2(-0.36, -0.62), Vector2(0.36, -0.62), Vector2(0.80, -0.62), Vector2(-0.80, 0.10), Vector2(-0.36, 0.10), Vector2(0.36, 0.10), Vector2(0.80, 0.10)]
 const IN_DIST := 3.9                 ## dans une pièce : distance du personnage, pour une petite pièce et un écran large
 const TURN := 0.62                   ## dans une pièce, on tourne la tête jusque-là, à gauche et à droite : jamais derrière soi
 const LOW := 0.22                    ## et on ne regarde pas de plus bas que cela
@@ -37,7 +29,7 @@ var pilot := Callable()             ## une course, une grande cage : elles tienn
 var photo := false                  ## mode photo : on peut se baisser, s'approcher et tourner bien plus librement
 
 var crowd := func() -> Array: return []      ## tous les personnages affichés, fournis par le jeu
-var roofs := Callable()              ## (d'où, vers où, largeur) -> bâtiments que le regard frôle, fournis par le jeu (Batiments.along)
+var veil := Callable()               ## (point regardé, caméra, delta, seulement dedans ?) : écarte les bâtiments qui gênent (Batiments.clear_view)
 
 var far := 0.0                      ## distance dégagée trouvée par far_side()
 var _stage := {}                    ## scène filmée par un plan imposé : {pos, faces, cast}
@@ -51,10 +43,6 @@ var _k := 0.0
 var _fov := 42.0
 var _lift := 0.0                    ## la caméra se redresse quand une falaise ou une butte cache le joueur
 var _near := 1.0                    ## et s'approche si se redresser ne suffit pas
-var _roof := [0.0, 1.0]             ## la même chose pour les toits : [redressement, part de la distance], recherché quelques fois par seconde
-var _roof_in := 0
-var _corner := 0.0                  ## le redressement qui libère les coins de l'image
-var _turn := false
 
 
 func _ready() -> void:
@@ -343,6 +331,7 @@ func _process(delta: float) -> void:
 		var s: Array = pilot.call(delta)
 		cam.global_transform = Transform3D(Basis.IDENTITY, s[0]).looking_at(s[1])
 		cam.fov = s[2]
+		_clear_way(s[1], delta)
 		return
 	var k := 1.0 - exp(-delta * 9.0)
 	_focus = _focus.lerp(_goal(), 1.0 - exp(-delta * 11.0))
@@ -383,155 +372,19 @@ func _see_over(delta: float) -> void:
 			part = _free_part(_pitch + need, _dist)
 		if part < 1.0 and not free:          # en construction, on garde toujours la même distance
 			close = clampf(part - 0.04, 0.24, 1.0)
-	if delta >= 1.0 or _roof_in <= 0:
-		_over_roofs(need, delta >= 1.0)
-		_roof_in = 4
-	_roof_in -= 1
-	need = maxf(need, _roof[0])
-	close = minf(close, _roof[1])
 	if delta >= 1.0:
 		_lift = need
 		_near = close
 		return
-	# elle monte vite, sans jamais basculer d'un coup, et redescend lentement : entre deux maisons, elle reste en l'air
+	# elle monte vite, sans jamais basculer d'un coup, et redescend lentement
 	_lift = move_toward(_lift, lerpf(_lift, need, 1.0 - exp(-delta * (7.0 if need > _lift else 1.5))), delta * 2.6)
 	_near = move_toward(_near, lerpf(_near, close, 1.0 - exp(-delta * (7.0 if close < _near else 1.5))), delta * 1.6)
 
 
-func _over_roofs(least: float, now := false) -> void:
-	## Le plus petit redressement qui sort la caméra des bâtiments et laisse un peu de vide devant elle. Le personnage, lui, reste caché
-	## s'il est derrière. Contre un immeuble trop haut, elle reste du côté du joueur, contre le mur, et regarde de plus en plus d'en haut.
-	_roof = [0.0, 1.0]
-	if not roofs.is_valid() or indoor or airy or photo:
-		return
-	var far_ := _focus + Vector3(sin(_yaw), 0, cos(_yaw)) * _dist
-	_pass_over(roofs.call(_focus, far_, 1.4), least)
-	if free or _roof[1] < 1.0:
-		_corner = 0.0
-		return
-	_turn = not _turn
-	if now or _turn:                     # les coins de l'image : une fois sur deux, c'est bien assez pour suivre une promenade
-		_corner = _make_room(roofs.call(_focus, far_, ASIDE), least)
-	_roof[0] = maxf(_roof[0], _corner)
-
-
-func _make_room(list: Array, least: float) -> float:
-	## Un toit posé juste à côté du regard ne le barre pas, mais il peut remplir tout un coin de l'image : elle monte alors encore un peu.
-	## Le redressement qu'il lui faut.
-	var p: float = _pitch + maxf(least, _roof[0])
-	if list.is_empty() or p >= OVER:
-		return 0.0
-	# de quoi écarter d'un coup d'œil presque tous les points : l'axe de chaque bâtiment, sa largeur, son sommet
-	var bulk := PackedFloat32Array()
-	for s: Dictionary in list:
-		bulk.append_array([s.at.x, s.at.z, pow(float(s.large), 2.0), s.at.y + s.vol.size() * 0.30])
-	var n := _covered(list, bulk, p)
-	var best := p
-	while n > FEW and p < OVER:
-		var low := p
-		p = minf(p + 0.09, OVER)
-		var m := _covered(list, bulk, p)
-		if m < n:
-			n = m
-			best = p
-			if n <= FEW:
-				for i in 3:                # au degré près, pour glisser au lieu d'avancer par crans
-					var mid := (low + best) * 0.5
-					if _covered(list, bulk, mid) <= FEW:
-						best = mid
-					else:
-						low = mid
-	return best - _pitch
-
-
-func _covered(list: Array, bulk: PackedFloat32Array, p: float) -> int:
-	## Sur huit endroits de l'image, combien sont pris par un bâtiment bien plus près de la caméra que le personnage ?
-	var back := Vector3(sin(_yaw) * cos(p), sin(p), cos(_yaw) * cos(p))
-	var side := Vector3(cos(_yaw), 0, -sin(_yaw))
-	var up := back.cross(side)
-	var eye := _focus + back * _dist
-	var h := tan(deg_to_rad(_fov * 0.5))
-	var w := h * _aspect()
-	var n := 0
-	for c in CORNERS:
-		var way := side * (c.x * w) + up * (c.y * h) - back
-		if _meets(list, bulk, eye, way):
-			n += 1
-	return n
-
-
-func _meets(list: Array, bulk: PackedFloat32Array, eye: Vector3, way: Vector3) -> bool:
-	for d in DEEP:
-		var q := eye + way * d
-		for k in list.size():
-			var o := k * 4
-			if q.y < bulk[o + 3]:
-				var x := q.x - bulk[o]
-				var z := q.z - bulk[o + 1]
-				if x * x + z * z < bulk[o + 2] and Batiments.holds(list[k], q):
-					return true
-	return false
-
-
-func _pass_over(list: Array, least: float) -> void:
-	## Droit devant : hors des murs, et du vide jusqu'à AHEAD.
-	if list.is_empty():
-		return
-	var from := _pitch + least
-	if _clear_of(list, from, 1.0, AHEAD):
-		return
-	var p := from
-	if list.all(func(s: Dictionary) -> bool: return s.get("arbre", false)):
-		# un arbre : on se promène dessous. Elle reste devant lui, sans jamais entrer dans ses feuilles
-		while p < ABOVE:
-			if _clear_of(list, p, 1.0, 1.4):
-				_roof[0] = p - _pitch
-				return
-			p = minf(p + 0.08, ABOVE)
-		p = from
-	while p < ABOVE:
-		p = minf(p + 0.08, ABOVE)
-		if _clear_of(list, p, 1.0, AHEAD):
-			_roof[0] = _finest(list, p - 0.08, p, 1.0, AHEAD) - _pitch
-			return
-	# tout contre un toit qu'elle survole, il peut rester sous elle ; en construction, on vise de haut et la distance ne change jamais
-	if free or _clear_of(list, p, 1.0, 1.2):
-		_roof[0] = p - _pitch
-		return
-	# trop haut pour elle : tout le regard doit passer devant le mur. Un peu plus d'en haut, un peu plus près, jamais l'un sans l'autre
-	while true:
-		var k := 1.0
-		while k >= LEAST:
-			if _clear_of(list, p, k, _dist * k - 1.1):
-				_roof = [p - _pitch, k]
-				return
-			k -= 0.07
-		if p >= 1.42:
-			break
-		p = minf(p + 0.06, 1.42)
-	_roof = [p - _pitch, LEAST]
-
-
-func _finest(list: Array, low: float, high: float, k: float, ahead: float) -> float:
-	## Entre un angle qui bute et un angle dégagé, la limite au degré près : la caméra glisse au lieu d'avancer par crans.
-	for i in 3:
-		var mid := (low + high) * 0.5
-		if _clear_of(list, mid, k, ahead):
-			high = mid
-		else:
-			low = mid
-	return high
-
-
-func _clear_of(list: Array, p: float, k: float, ahead: float) -> bool:
-	## À cet angle, la caméra est-elle hors des bâtiments, avec « ahead » mètres de vide devant elle ?
-	var dir := Vector3(sin(_yaw) * cos(p), sin(p), cos(_yaw) * cos(p))
-	for i in 8:
-		var q := _focus + dir * (_dist * k - ahead * i / 7.0)
-		for s: Dictionary in list:
-			if Batiments.holds(s, q, 0.8 if i < 3 else 0.35, 0.5):
-				return false
-	return true
+func _clear_way(at: Vector3, delta: float) -> void:
+	## Rien ne gêne la caméra : un bâtiment collé à l'objectif, ou juste devant, s'en va en entier.
+	if veil.is_valid() and not indoor and not airy:
+		veil.call(at, cam, delta, photo)
 
 
 func _place(delta: float) -> void:
@@ -568,6 +421,7 @@ func _place(delta: float) -> void:
 		fov = lerpf(_fov, _last_fov, e)
 	cam.global_transform = tr
 	cam.fov = fov
+	_clear_way(_focus if _k < 0.5 or _shot.is_empty() else (_shot.at as Vector3), delta)
 
 
 var _saved := []

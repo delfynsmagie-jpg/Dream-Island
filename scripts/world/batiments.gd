@@ -149,7 +149,7 @@ func put(id: String) -> void:
 		r.acts.append(inter.add(i))
 		return
 	r["mat"] = material(b, int(o.get("v", 0)))
-	r["masse"] = solid(b if b != "maison" else house_volume(int(Jeu.monde.maison.niveau)), root.position, yaw)
+	r["masse"] = solid(b if b != "maison" else house_volume(int(Jeu.monde.maison.niveau)), root.position, yaw, root)
 	if b == "maison":
 		_house(id, o, r, c, yaw)
 	else:
@@ -211,6 +211,10 @@ func put(id: String) -> void:
 	for k: Array in pts.get("obstacles", []):
 		var q := local2(c, yaw, k[0], k[1])
 		r.shapes.append(walk.add_box(q.x, q.y, k[2], k[3], yaw))
+	if b == "skatepark":
+		# les rampes et la bosse sont un vrai sol : on y monte à pied comme sur roulettes (il passe avant la dalle, plus bas)
+		var park := Skatepark.park()
+		r.floors.append(walk.add_floor(c.x, c.y, 5.40, float(park.larg), yaw, func(x: float, z: float) -> float: return y + float(park.y) + Skatepark.ground_at(park, x, z)))
 	for k: Array in pts.get("planchers", []):
 		var q := local2(c, yaw, k[0], k[1])
 		var fy: float = y + float(k[4])
@@ -1010,8 +1014,9 @@ static func house_volume(level: int) -> String:
 	return "maison_%d" % level if level > 1 and not volume_of("maison_%d" % level).is_empty() else "maison"
 
 
-static func solid(b: String, at: Vector3, yaw: float) -> Dictionary:
-	## De quoi demander « ce point est-il dans ce bâtiment ? » (voir holds). Vide s'il n'a pas de volume connu.
+static func solid(b: String, at: Vector3, yaw: float, n: Node3D = null) -> Dictionary:
+	## De quoi demander « ce point est-il dans ce bâtiment ? » (voir holds). Vide s'il n'a pas de volume connu. « n » : ce que l'on voit de lui,
+	## pour qu'il s'en aille quand il gêne la caméra (voir Degage).
 	var vol := volume_of(b)
 	if vol.is_empty():
 		return {}
@@ -1020,7 +1025,7 @@ static func solid(b: String, at: Vector3, yaw: float) -> Dictionary:
 		for r in row:
 			wide = maxf(wide, float(r) * 0.01)
 	var off: Vector2 = HORS_MILIEU.get(b, Vector2.ZERO)
-	return {"vol": vol, "at": at + Vector3(off.x, 0, off.y).rotated(Vector3.UP, yaw), "cos": cos(yaw), "sin": sin(yaw), "large": wide, "arbre": b == "cabane"}
+	return {"vol": vol, "at": at + Vector3(off.x, 0, off.y).rotated(Vector3.UP, yaw), "cos": cos(yaw), "sin": sin(yaw), "large": wide, "noeud": n}
 
 
 static func holds(s: Dictionary, p: Vector3, wide := 0.0, up := 0.0) -> bool:
@@ -1041,12 +1046,12 @@ static func holds(s: Dictionary, p: Vector3, wide := 0.0, up := 0.0) -> bool:
 	return r2 < pow(lerpf(float(line[i % 16]), float(line[(i + 1) % 16]), a - i) * 0.01 + wide, 2.0)
 
 
-var others: Array[Dictionary] = []       ## d'autres grandes choses que la caméra doit éviter : le paquebot à quai…
+var others: Array[Dictionary] = []       ## d'autres grandes choses qui peuvent gêner la caméra : le paquebot à quai…
+var degage := Degage.new()               ## rien ne gêne la caméra : ce qui la bouche s'en va le temps de passer
 
 
 func along(from: Vector3, to: Vector3, wide: float) -> Array:
-	## Les bâtiments que le regard frôle entre ces deux points. Aucun ne s'ouvre pour montrer le joueur : c'est la caméra qui passe
-	## par-dessus (CameraRig._over_roofs).
+	## Les bâtiments que le regard frôle entre ces deux points.
 	var out := []
 	var o := Vector2(from.x, from.z)
 	var d := Vector2(to.x, to.z) - o
@@ -1059,6 +1064,11 @@ func along(from: Vector3, to: Vector3, wide: float) -> Array:
 		if _near_way(s, o, d, l2, wide):
 			out.append(s)
 	return out
+
+
+func clear_view(focus: Vector3, cam: Camera3D, delta: float, inside_only := false) -> void:
+	## La caméra est ici, et regarde là : ce qui la bouche s'en va (voir Degage).
+	degage.look(along(focus, cam.global_position, 2.6), focus, cam, delta, inside_only)
 
 
 static func _near_way(s: Dictionary, o: Vector2, d: Vector2, l2: float, wide: float) -> bool:

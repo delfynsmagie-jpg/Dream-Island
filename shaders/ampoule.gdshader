@@ -3,7 +3,7 @@ render_mode unshaded, cull_back;
 #include "res://shaders/efface.gdshaderinc"
 // Ampoules des guirlandes. COLOR = teinte de l'exemplaire, INSTANCE_CUSTOM.x = phase, .y = 1 si elle clignote doucement,
 // .z = numero du sapin qui la porte (0 : aucun) : elle s'efface avec lui.
-uniform float fond[64];
+uniform float fond[128];
 varying float efface;
 global uniform float night;
 varying vec3 wpos;
@@ -13,7 +13,7 @@ varying float feu;
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	teinte = COLOR.rgb;
-	efface = fond[clamp(int(INSTANCE_CUSTOM.z + 0.5), 0, 63)];
+	efface = fond[clamp(int(INSTANCE_CUSTOM.z + 0.5), 0, 127)];
 	// jamais d'eclair : une respiration lente, chacune a son tour
 	float bat = 0.5 + 0.5 * sin(TIME * 1.7 + INSTANCE_CUSTOM.x * 6.2832);
 	feu = mix(1.0, 0.45 + 0.75 * bat, INSTANCE_CUSTOM.y);

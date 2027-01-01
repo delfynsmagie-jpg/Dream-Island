@@ -19,6 +19,10 @@ var frozen := false:
 		if v:
 			release()
 
+signal empty()                       ## le doigt que l'on suivait encore après la fin vient de se lever
+
+var heir: Hud                        ## le jeu est fini et le doigt encore posé : ce qu'il fait va à l'écran de jeu, jusqu'à ce qu'il se lève
+
 var _finger := -1
 var _from := Vector2.ZERO
 var _now := Vector2.ZERO
@@ -29,6 +33,14 @@ var _t := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
+
+
+func adopt(i: int, from: Vector2, now: Vector2) -> void:
+	## Un doigt déjà posé sur le manche de l'écran de jeu conduit maintenant celui-ci, sans avoir à se relever (voir Hud.lend).
+	_finger = i
+	_from = from
+	_used = true
+	_move(i, now)
 
 
 func add_key(id: String, icon: String, col: Color, r: float, at: Vector2, cap := "") -> void:
@@ -69,6 +81,14 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if is_instance_valid(heir):
+		if e is InputEventScreenDrag:
+			heir._touch_move(e.index, e.position, e.relative)
+		elif e is InputEventScreenTouch and not e.pressed:
+			heir._touch_up(e.index, e.position)
+			empty.emit()
+		accept_event()
+		return
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			_down(e.index, e.position)

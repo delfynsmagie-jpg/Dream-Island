@@ -11,14 +11,14 @@ uniform vec4 duo[12] : source_color;
 uniform vec4 lueur : source_color = vec4(1.0, 0.80, 0.42, 1.0);
 uniform float lueur_jour = 0.45;
 uniform float voile = 0.0;          // 0 : pleine ; 1 : invisible (les fantomes vont et viennent)
-uniform float fond[64];
+uniform float fond[128];
 varying vec3 wpos;
 varying float parti;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	int n = int(INSTANCE_CUSTOM.a + 0.5);
-	parti = fond[clamp(n / 16, 0, 63)];
+	parti = fond[clamp(n / 16, 0, 127)];
 	int k = int(UV2.x + 0.5);
 	if (k == 1) {
 		COLOR.rgb *= INSTANCE_CUSTOM.rgb;

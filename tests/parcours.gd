@@ -363,6 +363,19 @@ func move(p: Vector2, rel: Vector2, i := 0) -> void:
 	Input.parse_input_event(e)
 
 
+func finger(p: Vector2, down: bool, i := 0) -> void:
+	touch(p, down, i)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func glide(p: Vector2, i := 0) -> void:
+	## Le doigt déjà posé glisse jusque-là.
+	move(p, Vector2(4, 4), i)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
 func tap(p: Vector2, i := 0) -> void:
 	# une fenêtre qui s'ouvre n'écoute pas encore les doigts
 	await wait(func(): return not main.layer.get_children().any(func(c: Node) -> bool: return c is Panneau and (c as Panneau)._glass != null and (c as Panneau)._want), 1.0)
@@ -11341,46 +11354,320 @@ func _raise(b: String, near_ := Vector2(38, 8)) -> bool:
 	return true
 
 
-func e_skatepark() -> void:
-	if not await _raise("skatepark"):
+func _push(from: Vector2, way: Vector2, sec := 1.1) -> void:
+	## Le joueur est posé là, et l'on pousse la manette droit devant lui.
+	main.hud.stick = Vector2.ZERO
+	main.player.teleport(from, way)
+	main.cam.yaw = 0.0
+	main.cam.snap()
+	await pause(0.15)
+	main.hud.stick = way
+	await pause(sec)
+	main.hud.stick = Vector2.ZERO
+	await wait(func(): return main.player.over.is_empty() and main.player.jump_t < 0.0, 3.0)
+	await pause(0.15)
+
+
+func _round(b: String, hx: float, hz: float, top: float, back := true) -> void:
+	## Tout autour d'un plancher : on en descend en marchant, de n'importe quel côté, puis l'on y remonte d'un bond.
+	var r := main.batiments.ready_node(b)
+	if not await check("%s : il est bati" % b, not r.is_empty()):
 		return
-	main.cam.dist = 13.0
-	await pause(1.0)
-	await shot("skate_parc")
-	main.skate.play("skate")
-	await wait(func(): return main.skate.running, 14.0)
-	await pause(0.3)
-	await shot("skate_depart")
-	var t0 := Time.get_ticks_msec()
-	var seen := {}
-	var g := main.skate
-	var way := 1.0
+	var c := Vector2(r.at.x, r.at.z)
+	var yes := 0
+	var tries := 0
+	var bad := []
+	var up := 0
+	var jumps := 0
+	var bad_up := []
+	for s: Array in [[Vector2(0, 1), "devant"], [Vector2(0, -1), "derriere"], [Vector2(1, 0), "a droite"], [Vector2(-1, 0), "a gauche"]]:
+		var way: Vector2 = s[0]
+		if not back and way.y < 0.0:
+			continue
+		var long := hx if way.x == 0.0 else hz
+		for k: float in [-0.8, -0.45, -0.1, 0.25, 0.6, 0.85]:
+			var edge := c + (Vector2(k * long, way.y * hz) if way.x == 0.0 else Vector2(way.x * hx, k * long)).rotated(-float(r.yaw))
+			var out := way.rotated(-float(r.yaw))
+			var from := edge - out * 0.5
+			if main.walk.blocked(from, 0.24) or main.walk.touches(edge + out * 0.35, 0.24):      # un meuble est posé là : on ne peut ni y être, ni y sauter
+				continue
+			if main.walk.height(from.x, from.y) < float(r.at.y) + top - 0.06:
+				continue                         # une marche : on descend à pied
+			tries += 1
+			await _push(from, out)
+			var q := main.player.pos2()
+			var low := main.player.global_position.y < float(r.at.y) + top - 0.15
+			if low and not main.walk.blocked(q, 0.15):
+				yes += 1
+			else:
+				bad.append("%s %.2f" % [s[1], k])
+				continue
+			if top > 0.80 or top < 0.29:
+				continue
+			jumps += 1                               # … et l'on remonte
+			main.player.teleport(edge + out * 0.55, -out)
+			await pause(0.12)
+			main.player.jump()
+			await wait(func(): return main.player.over.is_empty() and main.player.jump_t < 0.0, 3.0)
+			await pause(0.1)
+			if absf(main.player.global_position.y - float(r.at.y) - top) < 0.08:
+				up += 1
+			else:
+				bad_up.append("%s %.2f" % [s[1], k])
+	await check("%s : on descend de partout (%d sur %d%s)" % [b, yes, tries, "" if bad.is_empty() else " ; non : " + ", ".join(bad)], tries >= 6 and yes == tries)
+	if jumps > 0:
+		await check("%s : on y remonte d'un bond (%d sur %d%s)" % [b, up, jumps, "" if bad_up.is_empty() else " ; non : " + ", ".join(bad_up)], up == jumps)
+
+
+func e_bords() -> void:
+	## La terrasse de la piscine et les autres planchers : on en descend de partout, on y remonte d'un bond, et l'on sort de l'eau du bon côté.
+	if not await _raise("piscine"):
+		return
+	main.cam.dist = 12.0
+	await _round("piscine", 4.95, 3.75, 0.46)
+	var r := main.batiments.ready_node("piscine")
+	var acts_ := {}
+	for i: Interactable in r.acts:
+		acts_[i.kind] = i
+	# sortir de l'eau par le bord le plus proche, des quatre côtés
+	for s: Array in [[Vector2(-2.0, 0.6), Vector2(-1, 0), "a gauche"], [Vector2(0.6, -1.1), Vector2(0, -1), "derriere"], [Vector2(3.3, 1.9), Vector2(1, 0), "a droite"], [Vector2(0.6, 2.3), Vector2(0, 1), "devant"]]:
+		main.player.teleport(Vector2(acts_.baignade.pos.x, acts_.baignade.pos.z), Vector2(0, -1))
+		main.pool.act(acts_.baignade)
+		if not await wait(func(): return main.pool.state == "bain" and not main._busy, 6.0):
+			await check("dans l'eau (%s)" % s[2], false)
+			return
+		main.pool._p = s[0]
+		await pause(0.2)
+		main.pool._leave()
+		await wait(func(): return main.pool.state == "" and playing(), 5.0)
+		var q := main.player.pos2() - Vector2(r.at.x, r.at.z)
+		await check("on sort du bain %s (%.1f, %.1f)" % [s[2], q.x, q.y], (q - s[0]).dot(s[1]) > 0.25 and absf((q - s[0]).dot(Vector2(s[1].y, s[1].x))) < 1.2 and not main.walk.blocked(main.player.pos2(), 0.15) and absf(main.player.global_position.y - float(r.at.y) - 0.46) < 0.08)
+
+
+func _park_robot(g: Skatepark, sec: float, tag := "") -> Dictionary:
+	## Un joueur moyen dans le parc : il va d'une rampe à l'autre et tente une figure dès qu'il est en l'air. Ce qu'il a réussi.
+	var out := {"haut": 0.0, "metres": 0.0, "arret": 0.0, "vu": {}}
+	var still := 0.0
 	var last := 0
-	while g.running and Time.get_ticks_msec() - t0 < 420000:      # à cinq images par seconde, une minute de jeu en dure plus de trois
-		# un joueur moyen : il va d'une rampe à l'autre, et tente une figure dès qu'il est en l'air
-		if absf(g.p.x) > 3.2:
-			way = -signf(g.p.x) if g.ground and g.v.x * g.p.x < 0.0 else signf(g.p.x)
-		g.ui.pad.stick = Vector2(way, clampf(-g.p.z * 0.6, -0.5, 0.5))
-		if not g.ground and not g.rail and g.v.y > 1.2 and g.trick.is_empty():
+	var way := 1.0
+	var t0 := g.t
+	while g.playing != "" and g.t - t0 < sec:
+		if g.ground:
+			if absf(g.p.x) > 2.6 and g.v.x * g.p.x < 0.0:
+				way = -signf(g.p.x)              # il redescend : droit vers l'autre rampe
+			g.ui.pad.stick = Vector2(way, clampf(-g.p.z * 0.6, -0.5, 0.5))
+		elif not g.rail and g.v.y > 1.2 and g.trick.is_empty():
 			g.ui.pad.stick = [Vector2.ZERO, Vector2(0, -1), Vector2(1, 0), Vector2(0, 1)][last % 4]
 			last += 1
 			g._hit("figure")
-		var k: String = "air" if not g.ground and g.trick.is_empty() else (String(g.trick.id) if not g.trick.is_empty() else ("rampe" if absf(g.p.x) > 4.4 else "sol"))
-		if not seen.has(k) and (k in ["rampe", "sol"] or g.p.y > 1.2 and (g.trick.is_empty() or float(g.trick.t) > 0.15)):
-			seen[k] = 1
-			await shot("skate_" + k)
+			way = -signf(g.p.x) if absf(g.p.x) > 2.6 else way
+		out.haut = maxf(out.haut, g.p.y)
+		var q := g.p
+		var t1 := g.t
 		await get_tree().process_frame
-	log_line("skate : %d points, %s, meilleur enchainement %d" % [g.score, str(g.done), g.best_chain])
-	await check("la partie s'arrete toute seule, avec des figures (%s, %s)" % [str(seen.keys()), str(g.done.keys())], not g.running and (seen.size() >= 4 or g.done.size() >= 3))      # à sept images par seconde, on n'a pas le temps de toutes les photographier
-	await wait(func(): return main.panel is ConcertPanel, 8.0)
-	await pause(1.2)
-	await shot("skate_fin")
-	await check("le record est garde (%d)" % int(JeuIle.mine("skate").record), int(JeuIle.mine("skate").record) > 0)
-	await press_text("Terminer")
-	await wait(playing, 10.0)
-	await check("on ressort a pied, devant le parc", main.player.ride.id == "" and main.player.pos2().distance_to(main.batiments.threshold("skatepark")) < 1.5)
+		var d := Vector2(g.p.x - q.x, g.p.z - q.z).length()
+		out.metres += d
+		still = still + g.t - t1 if d < 0.004 and g.down <= 0.0 and g.ground else 0.0
+		out.arret = maxf(out.arret, still)
+		if still > 1.5:
+			break
+		if tag != "" and not g.trick.is_empty() and float(g.trick.t) > 0.15 and g.p.y > 1.2 and not out.vu.has(g.trick.id):
+			out.vu[g.trick.id] = 1
+			await shot("parc_%s_%s" % [tag, g.trick.id])
+	return out
+
+
+func e_skatepark() -> void:
+	## Le skatepark est libre : on y entre en roulant, on saute, on fait des figures, rien n'arrête, et l'on en ressort en roulant.
+	if not await _raise("skatepark"):
+		return
+	var g := main.skate
+	var r := main.batiments.ready_node("skatepark")
+	var c := Vector2(r.at.x, r.at.z)
+	var up := func() -> float: return main.player.global_position.y - float(r.at.y)
+	main.cam.dist = 11.0
 	await pause(0.5)
-	await shot("skate_sortie")
+	await shot("skate_parc")
+	main.cam.dist = main.cam.usual()
+	# à pied : les rampes et la bosse se grimpent, et l'on en redescend de partout
+	await _push(c + Vector2(2.6, 0.0), Vector2(1, 0), 1.6)
+	await check("a pied, on monte sur la rampe (%.2f)" % up.call(), up.call() > 0.45)
+	await shot("parc_pied_rampe")
+	await _push(c + Vector2(1.9, 0.0), Vector2(-1, 0), 0.55)
+	await check("… et sur la bosse (%.2f, x %.2f)" % [up.call(), main.player.pos2().x - c.x], up.call() > 0.3)
+	await _push(c + Vector2(0.0, 0.5), Vector2(0, 1), 1.0)
+	await check("… d'ou l'on redescend par le cote (%.2f)" % up.call(), up.call() < 0.15)
+	main.player.teleport(c + Vector2(0.0, 1.55), Vector2(0, -1))
+	await pause(0.15)
+	main.player.jump()
+	await wait(func(): return main.player.over.is_empty() and main.player.jump_t < 0.0, 3.0)
+	await check("… et l'on saute dessus (%.2f)" % up.call(), up.call() > 0.4)
+	var coins := int(Jeu.state.songes)
+	for w: String in Skatepark.ROULE:
+		main.player.teleport(main.batiments.threshold("skatepark") + Vector2(0, 1.6), Vector2(0, -1))
+		main.cam.yaw = 0.0
+		main.cam.snap()
+		main.player.mount(w, 2)
+		await pause(0.3)
+		# le doigt se pose sur le manche, et il ne se relève plus avant d'être ressorti
+		var at := Vector2(190, 560)
+		await finger(at, true, 3)
+		await glide(at + Vector2(0, -90), 3)
+		await check("%s : on entre en roulant, sans rien toucher d'autre" % w, await wait(func(): return g.playing == "libre" and g.running, 8.0))
+		await check("%s : toujours aux pieds" % w, main.player.ride.id == w)
+		await check("%s : le doigt conduit encore (%s)" % [w, g.ui.stick()], g.ui.stick().y < -0.7)
+		await glide(at + Vector2(90, 0), 3)
+		await check("%s : … et il tourne (%s)" % [w, g.ui.stick()], g.ui.stick().x > 0.6)
+		await pause(0.5)
+		await shot("parc_libre_" + w)
+		await glide(at, 3)
+		var got := await _park_robot(g, 24.0, w)
+		await check("%s : 24 secondes sans jamais rester bloque (%.0f m, arret %.1f s)" % [w, got.metres, got.arret], g.playing == "libre" and got.arret <= 1.5 and got.metres > 40.0)
+		await check("%s : on s'envole (%.1f m) et l'on fait des figures (%s)" % [w, got.haut, str(g.done)], got.haut > 1.9 and g.done.size() >= 3)
+		# droit sur la barre et sur les côtés de la bosse : on passe par-dessus
+		for s: Array in [[Vector3(0, 0, 3.0), Vector3(0, 0, -3.4), "la barre, par devant"], [Vector3(0.1, 0, 1.75), Vector3(0, 0, -3.2), "la bosse, par le cote"], [Vector3(0.1, 0, -2.3), Vector3(0, 0, 3.2), "la bosse, par derriere"]]:
+			var keep := [g.score, g.done.duplicate()]
+			g._start(s[0], s[1])
+			g.done = keep[1]
+			g.ui.pad.stick = Vector2(0, signf(s[1].z))
+			var z0: float = s[0].z
+			var ok := await wait(func(): return (g.p.z - z0) * signf(s[1].z) > 1.3, 5.0)
+			await check("%s : on passe %s (%.1f)" % [w, s[2], g.p.z - z0], ok)
+		# dehors : en roulant vers l'entrée, toujours avec le même doigt
+		g._start(Vector3(2.0, 0, 1.0), Vector3(0, 0, 2.5))
+		await glide(at + Vector2(0, 90), 3)
+		await check("%s : on ressort en roulant" % w, await wait(func(): return g.playing == "" and playing(), 6.0))
+		await check("%s : on l'a toujours aux pieds, dehors" % w, main.player.ride.id == w and not main.walk.blocked(main.player.pos2(), 0.12))
+		await pause(0.6)
+		await check("%s : le doigt conduit toujours, dehors (%s)" % [w, main.hud.stick], main.hud.stick.y > 0.7 and g.playing == "")
+		await shot("parc_sorti_" + w)
+		await finger(at + Vector2(0, 90), false, 3)
+		await pause(0.3)
+		await check("%s : on leve le doigt, on s'arrete (%s)" % [w, main.hud.stick], main.hud.stick == Vector2.ZERO)
+		main.player.dismount()
+		await pause(0.2)
+	await check("les figures rapportent (%d)" % (int(Jeu.state.songes) - coins), int(Jeu.state.songes) > coins and int(JeuIle.mine("skate").n) >= 1)
+	# à pied : un bouton prête une planche, et l'on roule aussitôt ; la croix fait sortir
+	main.player.teleport(main.batiments.threshold("skatepark") + Vector2(0, -1.0), Vector2(0, -1))
+	await check("a pied, on propose une planche", await wait(func(): return main.current != null and main.current.kind == "skate", 6.0))
+	await shot("parc_planche")
+	await act()
+	await check("la planche pretee : on roule, sans page ni chrono", await wait(func(): return g.playing == "libre" and main.player.ride.id == "skateboard", 8.0) and main.panel == null)
+	# un doigt posé sur la manette du parc, et la croix avec l'autre : le premier reprend le manche dehors
+	var at2 := Vector2(200, 560)
+	await finger(at2, true, 4)
+	await glide(at2 + Vector2(80, 0), 4)
+	await check("le manche du parc repond (%s)" % g.ui.stick(), g.ui.stick().x > 0.6)
+	main._go_back()
+	await check("la touche retour vaut la croix : a pied, dehors", await wait(func(): return g.playing == "" and playing(), 6.0) and main.player.ride.id == "")
+	await glide(at2 + Vector2(85, 5), 4)
+	await finger(at2 + Vector2(85, 5), false, 4)
+	await pause(0.4)
+	await check("plus aucun doigt ne conduit (%s)" % main.hud.stick, main.hud.stick == Vector2.ZERO and main.layer.get_children().filter(func(n: Node) -> bool: return n is JeuUI).is_empty())
+
+
+func _still_camera(where: String, turns: Array, shots := 0) -> void:
+	## Autour de chaque bâtiment : la caméra garde le même angle et la même distance, et rien ne bouche la vue.
+	var C := main.cam
+	var tries := 0
+	var moved := []
+	var blocked_ := []
+	var hills := 0
+	var hid := {}
+	var taken := 0
+	C.pitch = 0.42
+	for id: String in main.batiments.nodes:
+		var r: Dictionary = main.batiments.nodes[id]
+		if r.work or not r.has("masse") or (r.masse as Dictionary).is_empty():
+			continue
+		var half := Batiments.half_of(r.b)
+		for yaw: float in turns:
+			for k in 8:
+				var a := k * TAU / 8.0
+				var d := Vector2(sin(a), cos(a))
+				var at := Vector2(r.at.x, r.at.z) + d * (half.length() + 0.45)
+				if main.walk.blocked(at, 0.24):
+					at = Vector2(main.walk.nearest_free(at))
+					if at.distance_to(Vector2(r.at.x, r.at.z)) > half.length() + 2.5:
+						continue
+				main.player.teleport(at, d)
+				C.yaw = yaw
+				C.snap()
+				await get_tree().process_frame
+				tries += 1
+				var eye := C.cam.global_position
+				if C._lift > 0.01 or C._near < 0.99 or eye.y < main.walk.height(eye.x, eye.z) + 0.6:
+					hills += 1                   # une falaise : elle seule redresse la caméra
+					continue
+				var want := C._focus + Vector3(sin(yaw) * cos(0.42), sin(0.42), cos(yaw) * cos(0.42)) * CameraRig.WALK
+				if eye.distance_to(want) > 0.06:
+					moved.append("%s %.0f° (%.2f m)" % [r.b, rad_to_deg(a), eye.distance_to(want)])
+				for s: Dictionary in main.batiments.along(C._focus, eye, 2.6):
+					var n: Node3D = s.get("noeud")
+					var k_ := main.batiments.degage.gone(n)
+					if k_ > 0.0:
+						hid[String(n.name)] = 1
+					if k_ < 1.0 and Degage.blocks(s, C._focus, C.cam):
+						blocked_.append("%s devant %s" % [n.name, r.b])
+				if taken < shots and main.batiments.degage.gone(r.node) > 0.9 and k in [3, 4, 5]:
+					taken += 1
+					await get_tree().process_frame
+					await shot("camera_%s_%d" % [where, taken])
+	await check("%s : la camera garde son angle et sa distance (%d endroits, %d au pied d'une falaise%s)" % [where, tries, hills, "" if moved.is_empty() else " ; non : " + ", ".join(moved.slice(0, 6))], tries > 20 and moved.is_empty())
+	await check("%s : rien ne bouche la vue (%d batiments se sont effaces%s)" % [where, hid.size(), "" if blocked_.is_empty() else " ; non : " + ", ".join(blocked_.slice(0, 6))], blocked_.is_empty() and hid.size() > 2)
+	main.player.teleport(Main.START if not Jeu.in_town() else main.player.pos2(), Vector2(0, 1))
+	C.yaw = 0.0
+	C.snap()
+	await pause(0.5)
+
+
+func _walk_by(a: Vector2, b: Vector2, what: String) -> void:
+	## Marcher de là à là, caméra immobile : aucun à-coup, et le bâtiment s'en va puis revient sans clignoter.
+	var C := main.cam
+	C.yaw = 0.0
+	C.pitch = 0.42
+	main.player.teleport(a, (b - a).normalized())
+	C.snap()
+	await pause(0.3)
+	var pitch := [9.0, -9.0]
+	var dist := [99.0, -99.0]
+	var flips := {}
+	var was := {}
+	main.hud.stick = (b - a).normalized()
+	var t := 0.0
+	while t < 9.0 and (main.player.pos2() - a).dot((b - a).normalized()) < a.distance_to(b):
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		var v := C.cam.global_position - C._focus
+		pitch = [minf(pitch[0], asin(v.y / v.length())), maxf(pitch[1], asin(v.y / v.length()))]
+		dist = [minf(dist[0], v.length()), maxf(dist[1], v.length())]
+		for n: Node3D in main.batiments.degage._all:
+			var on: bool = main.batiments.degage._all[n].part
+			if was.get(n, false) != on:
+				flips[n.name] = int(flips.get(n.name, 0)) + 1
+				was[n] = on
+	main.hud.stick = Vector2.ZERO
+	await check("%s : en marchant, l'angle (%.3f a %.3f) et la distance (%.2f a %.2f) ne bougent pas, et rien ne clignote (%s)" % [what, pitch[0], pitch[1], dist[0], dist[1], str(flips)], pitch[1] - pitch[0] < 0.012 and dist[1] - dist[0] < 0.05 and flips.values().all(func(n: int) -> bool: return n <= 2))
+
+
+func e_camera_fixe() -> void:
+	## La caméra ne bouge jamais d'elle-même près d'un bâtiment, et aucun bâtiment ne bouche la vue.
+	await wait(playing, 8.0)
+	await _still_camera("ile", [0.0, 0.8, 2.4, -1.3], 4)
+	var r: Dictionary = main.batiments.nodes[main.batiments.find("boutique")]
+	var half := Batiments.half_of("boutique")
+	var c := Vector2(r.at.x, r.at.z)
+	await _walk_by(c + Vector2(-half.x - 5.0, -half.y - 0.8), c + Vector2(half.x + 5.0, -half.y - 0.8), "derriere la boutique")
+	await _to_town(14.0)
+	await _still_camera("ville", [0.0, 1.57, 3.1, -0.8], 6)
+	# en mode construction et en photo : rien ne clignote, rien ne bouche
+	await main.travel.go("")
+	await wait(func(): return Jeu.own() and main.data.id() == "" and playing(), 60.0)
+	main.chantier.open()
+	await pause(0.6)
+	await check("en construction, la camera reste libre", main.cam.free)
+	main.chantier.close()
+	await wait(playing, 5.0)
 
 
 func e_piscine() -> void:

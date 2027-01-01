@@ -112,7 +112,7 @@ func my_turn() -> bool:
 func play(m: Array) -> void:
 	## Mon coup.
 	if my_turn() and legal(m):
-		act({"a": "coup", "m": m, "n": moves})
+		act({"a": "coup", "c": m, "n": moves})
 
 
 func legal(_m: Array) -> bool:
@@ -139,7 +139,7 @@ func ponder() -> Array:
 
 func _did(key: String, d: Dictionary) -> void:
 	if Protocole.text(d.get("a"), 8) == "coup":
-		_apply(key, Protocole.list(d.get("m"), 4), Protocole.num(d.get("n"), 0, 99999))
+		_apply(key, Protocole.list(d.get("c"), 4), Protocole.num(d.get("n"), 0, 99999))
 
 
 func _apply(key: String, m: Array, n: int) -> void:
@@ -158,7 +158,7 @@ func _apply(key: String, m: Array, n: int) -> void:
 
 func _plays_for(key: String, m: Array) -> void:
 	if not alone():
-		recess.tell({"e": "joue", "q": key, "m": m, "n": moves})
+		recess.tell({"e": "joue", "q": key, "c": m, "n": moves})
 	_apply(key, m, moves)
 
 
@@ -167,7 +167,7 @@ func _more(_from: int, chief: bool, d: Dictionary) -> void:
 		return
 	match Protocole.text(d.get("e"), 12):
 		"joue":
-			_apply(Protocole.text(d.get("q"), 12), Protocole.list(d.get("m"), 4), Protocole.num(d.get("n"), 0, 99999))
+			_apply(Protocole.text(d.get("q"), 12), Protocole.list(d.get("c"), 4), Protocole.num(d.get("n"), 0, 99999))
 		"table":
 			var n := Protocole.num(d.get("n"), 0, 99999)
 			var s := Protocole.list(d.get("s"), 80)

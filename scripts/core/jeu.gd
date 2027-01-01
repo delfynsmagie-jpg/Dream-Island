@@ -170,8 +170,14 @@ func backup() -> String:
 	return BACKUP.replace(".bak", slot + ".bak")
 
 
+func fresh_path() -> String:
+	## La sauvegarde en train de s'écrire. Elle ne prend la place de l'autre qu'une fois entière et relue.
+	return path() + ".neuf"
+
+
 func load_game() -> bool:
-	for p in ["", path(), backup()]:
+	# une écriture finie mais pas encore échangée (le téléphone s'est éteint juste là) est la plus récente ; à moitié écrite, sa somme ne va pas
+	for p in ["", fresh_path(), path(), backup()]:
 		var raw := ""
 		if p == "":
 			raw = Navigateur.kept(path())      # dans un navigateur, cette copie-ci est toujours la plus fraîche
@@ -185,6 +191,8 @@ func load_game() -> bool:
 			if d is Dictionary and d.get("started", false):
 				state = _migrate(d)
 				return true
+		elif p == path():
+			_torn[p] = true              # illisible : la prochaine sauvegarde ne la rangera pas à la place de la copie de secours
 	state = new_state()
 	return false
 
@@ -199,17 +207,37 @@ func save_game() -> bool:
 		state["vu"] = int(Time.get_unix_time_from_system())
 	var data := JSON.stringify(Salon.whole())      # dans une partie privée, chacun garde l'île entière
 	var txt := JSON.stringify({"data": data, "sum": _sum(data)})
-	if FileAccess.file_exists(path()):
-		DirAccess.copy_absolute(ProjectSettings.globalize_path(path()), ProjectSettings.globalize_path(backup()))
-	var f := FileAccess.open(path(), FileAccess.WRITE)
-	if f == null:
-		push_warning("Sauvegarde impossible : %s" % error_string(FileAccess.get_open_error()))
-		return false
-	f.store_string(txt)
-	f.close()
+	full = not _write(txt.to_utf8_buffer())
+	if full:
+		return false                     # plus de place : l'ancienne partie est restée entière
 	Navigateur.keep(path(), txt)
 	has_save = true
 	return true
+
+
+var _torn := {}                      ## fichier principal abîmé -> vrai
+var full := false                    ## la dernière sauvegarde n'a pas pu s'écrire : le téléphone n'a plus de place
+
+
+func _write(b: PackedByteArray) -> bool:
+	## On écrit à côté, on vérifie la taille, puis on échange les fichiers : une coupure ne laisse jamais une partie à moitié écrite, et
+	## un fichier abîmé ne remplace jamais la copie de secours.
+	var t := fresh_path()
+	if not Fichiers.write(t, b):
+		push_warning("Sauvegarde impossible : %s" % error_string(FileAccess.get_open_error()))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(t))
+		return false
+	var f := FileAccess.open(t, FileAccess.READ)
+	var whole := f != null and f.get_length() == b.size()
+	if f:
+		f.close()
+	if not whole:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(t))
+		return false
+	if FileAccess.file_exists(path()) and not _torn.has(path()):
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(path()), ProjectSettings.globalize_path(backup()))
+	_torn.erase(path())
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(t), ProjectSettings.globalize_path(path())) == OK
 
 
 func export_bytes() -> PackedByteArray:
@@ -230,9 +258,7 @@ func import_bytes(b: PackedByteArray) -> String:
 	var d = JSON.parse_string(box.data)
 	if not d is Dictionary or not d.get("started", false) or int(d.get("version", 0)) > VERSION:
 		return "Cette partie vient d'une version plus récente du jeu" if d is Dictionary and int(d.get("version", 0)) > VERSION else "Ce fichier ne contient pas de partie commencée"
-	if FileAccess.file_exists(path()):
-		DirAccess.copy_absolute(ProjectSettings.globalize_path(path()), ProjectSettings.globalize_path(backup()))
-	if not Fichiers.write(path(), b):
+	if not _write(b):
 		return "Le téléphone n'a plus de place"
 	Navigateur.keep(path(), b.get_string_from_utf8())
 	has_save = load_game()
@@ -258,7 +284,7 @@ func days_here() -> int:
 
 func erase() -> void:
 	Navigateur.forget(path())
-	for p in [path(), backup()]:
+	for p in [path(), backup(), fresh_path()]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	state = new_state()
@@ -267,7 +293,7 @@ func erase() -> void:
 
 
 func slot_exists(s: String) -> bool:
-	return FileAccess.file_exists(PATH.replace(".json", s + ".json")) or FileAccess.file_exists(BACKUP.replace(".bak", s + ".bak"))
+	return [PATH.replace(".json", s + ".json"), PATH.replace(".json", s + ".json.neuf"), BACKUP.replace(".bak", s + ".bak")].any(FileAccess.file_exists)
 
 
 func other_saves() -> bool:
@@ -443,7 +469,7 @@ func drop_slot(s: String) -> void:
 	if s == "" or s == slot:
 		return
 	Navigateur.forget(PATH.replace(".json", s + ".json"))
-	for p in [PATH.replace(".json", s + ".json"), BACKUP.replace(".bak", s + ".bak")]:
+	for p in [PATH.replace(".json", s + ".json"), PATH.replace(".json", s + ".json.neuf"), BACKUP.replace(".bak", s + ".bak")]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
@@ -462,22 +488,27 @@ func _migrate(d: Dictionary) -> Dictionary:
 	var base := new_state()
 	base.erase("world")                # sinon un arbre retiré par le joueur reviendrait à chaque chargement
 	_whole_numbers(d)
-	if int(d.get("version", 1)) < 2:
-		d.world = Monde.depuis_v1(d.get("world", {}))
+	# sans numéro lisible, la partie est du prototype si son île n'a pas encore d'objets posés
+	var ver := Reparer.num(d.get("version"), VERSION if Reparer.box(d.get("world")).has("poses") else 1)
+	if ver < 2:
+		d.world = Monde.depuis_v1(Reparer.box(d.get("world")))
 		d.inside = "maison:salon" if d.get("inside") is bool and d.inside else ""
 		# le temps passé dans le prototype n'est pas perdu : il devient des songes et des éclats
-		d.songes = 100 + int(d.get("stats", {}).get("picked", 0)) * 2
-		d.eclats = mini(80, int(d.get("stats", {}).get("picked", 0)) + int(d.get("friends", {}).get("aubin", 0)))
+		var picked := Reparer.num(Reparer.box(d.get("stats")).get("picked"), 0)
+		d.songes = 100 + picked * 2
+		d.eclats = mini(80, picked + Reparer.num(Reparer.box(d.get("friends")).get("aubin"), 0))
+	d.version = ver
 	_fill(d, base)
 	if not d.get("world") is Dictionary:
 		d.world = Monde.nouveau(1)
 	_fill(d.world, Monde.vide(1))
+	Reparer.mend(d)
 	# un objet inconnu (fichier bricolé, objet retiré du jeu) bloquerait le sac ou la réserve
 	d.bag = d.bag.filter(func(s: Variant) -> bool: return s is Array and s.size() == 2 and s[0] is String and Db.items.has(s[0]) and s[1] is int and s[1] > 0)
 	for id: String in d.reserve.keys():
 		if not Db.items.has(id) or not d.reserve[id] is int:
 			d.reserve.erase(id)
-	if int(d.get("version", 1)) < 3:
+	if ver < 3:
 		# certaines recettes sont devenues secrètes : on ne retire rien à qui les connaissait déjà
 		var lv := 1
 		for l in range(1, LEVEL_ALL + 1):
@@ -490,18 +521,18 @@ func _migrate(d: Dictionary) -> Dictionary:
 		if d.get("started", false):
 			Monde.agrandir(d.world)
 			d.flags["ile_agrandie"] = 1
-	if int(d.get("version", 1)) < 4 and d.get("started", false):
+	if ver < 4 and d.get("started", false):
 		Monde.enrichir(d.world)
 		Monde.fixer(d.world)
-	if int(d.get("version", 1)) < 5 and d.get("started", false):
+	if ver < 5 and d.get("started", false):
 		Monde.parceller(d.world)         # 0.8.2 : les carrés bêchés deviennent des parcelles
-	if int(d.get("version", 1)) < 6 and d.get("started", false) and not d.world.has("plan"):
+	if ver < 6 and d.get("started", false) and not d.world.has("plan"):
 		d.world["plan"] = Village.PLAN if d.world.has("creatif") else 1      # 0.9.1 : les rues du village (voir Village.relier)
-	if int(d.get("version", 1)) < 7:
+	if ver < 7:
 		d.eclats = lengthen(int(d.eclats))      # 0.10 : les niveaux sont plus longs, chacun garde le sien
-	if int(d.get("version", 1)) < 8 and d.get("started", false):
+	if ver < 8 and d.get("started", false):
 		Monde.liberer(d.world)           # 0.14 : le camp et la boîte aux lettres se déplacent
-	if int(d.get("version", 1)) < 9:
+	if ver < 9:
 		_real_dates(d)                   # 0.17 : l'île suit la vraie date
 	if not d.world.has("nord"):
 		Monde.elargir(d.world)           # 0.25 : deux plaines de plus au nord de l'île
@@ -522,6 +553,10 @@ func _migrate(d: Dictionary) -> Dictionary:
 	d.version = VERSION
 	Monde.degager(d.get("world", {}))    # 0.23 : un rocher sur la passerelle empêchait d'entrer à l'aéroport
 	Galerie.tidy(d)                      # un achat remboursé repart d'où il vient
+	if d.has("appart"):
+		d.appart = Appart.clean(d.appart)
+		if d.appart.is_empty():
+			d.erase("appart")
 	return d
 
 

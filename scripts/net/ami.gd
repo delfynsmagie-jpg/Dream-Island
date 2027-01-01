@@ -176,7 +176,13 @@ func _draw_wire(delta: float) -> void:
 	_wire.global_transform = Transform3D()
 
 
+var _fig: Array = []                 ## au skatepark, la figure qu'il fait en ce moment : [laquelle, depuis combien de secondes]
+
+
 func gesture(n: String) -> void:
+	if Skatepark.FIGURES.has(n):
+		_fig = [n, 0.0]
+		return
 	if n == "merveille":
 		avatar.wonder()
 	elif avatar.has_anim(n) or n in Gestes.TOUS:
@@ -238,6 +244,12 @@ func _animate(delta: float) -> void:
 		ride.speed = speed
 		ride.turning = -_turn
 		ride.pushing = etat & Etat.POUSSE != 0
+		if not _fig.is_empty():
+			_fig[1] += delta
+			var k: float = _fig[1] / float(Skatepark.FIGURES[_fig[0]].t)
+			ride.stunt = [_fig[0], k, 1.0] if k < 1.0 else []
+			if k >= 1.0:
+				_fig = []
 		ride.roll(delta)
 		return
 	var pose: String = state.pose

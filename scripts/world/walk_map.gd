@@ -410,6 +410,53 @@ func plunge(from: Vector2, dir: Vector2, swims: bool) -> Dictionary:
 	return {}
 
 
+const DESCEND := 1.4                 ## du haut d'une terrasse, d'une scène ou d'une rampe, on saute en bas sans y penser
+const GRIMPE := 0.80                 ## et d'un bond, on monte sur ce qui n'est pas plus haut que cela
+
+
+func step_down(from: Vector2, dir: Vector2) -> Dictionary:
+	## Au bord d'un plancher (la terrasse de la piscine, une scène, une rampe) : {p, y, d, chute} de l'endroit où l'on se pose en bas. {} si l'on
+	## n'est pas au bord, si c'est trop haut, ou s'il n'y a pas la place.
+	if data == null or dir == Vector2.ZERO or data.abyss():
+		return {}
+	var y0 := height(from.x, from.y)
+	if floor_at(from.x, from.y) < y0 - 0.02:
+		return {}                        # par terre : les falaises ont leur propre saut (voir plunge)
+	var d := 0.10
+	while d <= 1.5:
+		var q := from + dir * d
+		var y := height(q.x, q.y)
+		if y > y0 + 0.30 or y < y0 - DESCEND:
+			return {}
+		if y < y0 - 0.28:
+			if ground_ok(q.x, q.y) and depth(q.x, q.y) < 0.12 and not blocked(q, 0.23):
+				return {"p": q, "y": y, "d": d, "chute": y0 - y, "elan": 1.7}
+		elif d > 0.55 or touches(q, 0.10):
+			return {}                    # le bord est encore loin, ou quelque chose est posé devant
+		d += 0.08
+	return {}
+
+
+func step_up(from: Vector2, dir: Vector2) -> Dictionary:
+	## Un bond pour monter : sur une terrasse, une bosse du skatepark, une scène. {p, y, d}, ou {} s'il n'y a rien à grimper devant soi.
+	if data == null or dir == Vector2.ZERO:
+		return {}
+	var y0 := height(from.x, from.y)
+	var d := 0.15
+	while d <= 1.25:
+		var q := from + dir * d
+		var y := height(q.x, q.y)
+		if y > y0 + GRIMPE:
+			return {}
+		if y > y0 + 0.28 and floor_at(q.x, q.y) > y - 0.02:
+			if not blocked(q, 0.20):
+				return {"p": q, "y": y, "d": d, "marche": true}
+		elif touches(q, 0.10):
+			return {}
+		d += 0.10
+	return {}
+
+
 func slide(from: Vector2, motion: Vector2, r: float) -> Vector2:
 	## Avance en glissant le long des obstacles, de l'eau et des falaises.
 	var to := push_out(from + motion, r)

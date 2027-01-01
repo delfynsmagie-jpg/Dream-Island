@@ -21,7 +21,8 @@ var busy := false                    ## à bord, il s'est levé pour pêcher : l
 var bank := 0.0                      ## en l'air : penché dans le virage…
 var nose := 0.0                      ## … et le nez levé (voir Vol)
 var power := 1.0                     ## régime de l'hélice
-var stunt: Array = []                ## à moto, une figure en l'air : [« salto » ou « vrille », où l'on en est (0 à 1), le sens]
+var stunt: Array = []                ## une figure en l'air, à moto ou au skatepark : [« salto », « vrille » ou « retourne », où l'on en est (0 à 1), le sens]
+var plane := Basis.IDENTITY          ## la pente sous les roues : une rampe du skatepark (voir Skatepark)
 var wheelie := 0.0                   ## à moto, la roue avant voudrait se lever
 var _up := 0.0
 var auto := false                    ## l'appareil d'un ami : ces angles se devinent de sa route
@@ -103,6 +104,7 @@ func ride(k: String, color := 0) -> void:
 	_up = 0.0
 	wheelie = 0.0
 	stunt = []
+	plane = Basis.IDENTITY
 	busy = false
 	if k == "bateau":
 		add_child(_piece("cale", Modeles.masque_eau()))
@@ -275,12 +277,18 @@ func _pose(lean: float) -> void:
 			# la roue avant se lève : tout bascule autour de la roue arrière
 			var back := Vector3(0, 0, float(spec.roues[1][1]))
 			tilt = tilt * Transform3D(Basis.IDENTITY, back) * Transform3D(Basis(Vector3.RIGHT, -_up), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -back)
-		if not stunt.is_empty():
-			# un salto arrière, ou une vrille sur soi-même, autour du milieu de la moto
-			var c := Vector3(0, 0.55, 0)
-			var t := smoothstep(0.0, 1.0, float(stunt[1])) * TAU
-			var b := Basis(Vector3.RIGHT, -t) if stunt[0] == "salto" else Basis(Vector3.UP, -t * float(stunt[2]))
-			tilt = Transform3D(Basis.IDENTITY, c) * Transform3D(b, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -c) * tilt
+	if not stunt.is_empty():
+		# un salto arrière, ou une vrille sur soi-même, autour du milieu de la moto ou du pilote
+		var c := Vector3(0, 0.55, 0)
+		var t := smoothstep(0.0, 1.0, float(stunt[1])) * TAU
+		var b := Basis(Vector3.RIGHT, -t)
+		if stunt[0] == "vrille":
+			b = Basis(Vector3.UP, -t * float(stunt[2]))
+		elif stunt[0] == "retourne":
+			b = Basis(Vector3.BACK, t * float(stunt[2]))
+		tilt = Transform3D(Basis.IDENTITY, c) * Transform3D(b, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -c) * tilt
+	if plane != Basis.IDENTITY:
+		tilt = Transform3D(plane, Vector3.ZERO) * tilt
 	if is_instance_valid(beast):
 		# il se couche dans les virages en vol, à peine au galop ; le cavalier suit le mouvement du dos
 		var gait := beast.sway() * beast.scale.y

@@ -209,7 +209,7 @@ const PAS := {
 	"balancoire": ["Faire de la balançoire", "Elle pend sous ta cabane. Touche-la, et laisse-toi aller.", "joie", "cabane"],
 
 	"skatepark": ["Construire le skatepark", "À la mairie, choisis « Je voudrais bâtir… », puis le skatepark. Deux grandes rampes, une bosse, une barre : tu choisis où.", "skateboard", "skatepark"],
-	"figures_skate": ["Réussir dix figures", "Au skatepark, choisis « À planche » : on te la prête. Prends ton élan sur une rampe, décolle, et fais une figure tant que tu es en l'air.", "etoile", "skatepark"],
+	"figures_skate": ["Réussir dix figures", "Entre au skatepark sur ta planche ou tes rollers, ou prends une planche à l'entrée. Élance-toi sur une rampe, et touche « Figure » en l'air.", "etoile", "skatepark"],
 
 	"piscine": ["Construire la piscine", "À la mairie, choisis « Je voudrais bâtir… », puis la piscine. Un bassin, un plongeoir, et un très grand toboggan.", "piscine", "piscine"],
 	"glissade": ["Descendre le grand toboggan", "Approche-toi de son échelle, monte, et laisse-toi glisser.", "nager", "piscine"],

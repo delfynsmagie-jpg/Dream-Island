@@ -685,8 +685,8 @@ func one_word(d: Dictionary) -> void:
 
 func _to_one(from: int, d: Dictionary) -> bool:
 	## Ce qui ne regarde qu'un seul joueur ne passe pas à tout le monde.
-	if not d.has("j"):
-		return false
+	if not d.get("j") is String:
+		return false                     # « j » dit de quel mot il s'agit ; dans un jeu, ce peut être n'importe quoi d'autre
 	var to := Protocole.num(d.get("a"), 0, 1 << 30)
 	if to == me:
 		if from != me:

@@ -153,6 +153,10 @@ static func clean(s: Variant) -> Dictionary:
 	o["porte"] = clampi(o.porte, 0, 2)
 	if not o.get("poses") is Dictionary:
 		o["poses"] = {}
+	for id: Variant in (o.poses as Dictionary).keys():
+		var p: Variant = o.poses[id]
+		if not p is Dictionary or not p.get("i") is String or not Db.items.has(p.i) or not [p.get("x"), p.get("z"), p.get("r", 0)].all(func(v: Variant) -> bool: return v is int or v is float):
+			o.poses.erase(id)
 	if not o.get("amis") is Dictionary:
 		o["amis"] = {}
 	return o

@@ -651,6 +651,32 @@ func set_bare(on: bool) -> void:
 		n.scale = Vector2.ZERO if on else Vector2.ONE
 
 
+var _pad: Manette                    ## le manche est prêté : le doigt qui s'était posé ici conduit la manette d'un jeu
+
+
+func lend(pad: Manette) -> void:
+	## Un jeu commence en pleine course (le skatepark) : le doigt posé sur le manche conduit aussitôt sa manette.
+	if _joy_finger < 0:
+		return
+	pad.adopt(_joy_finger, _joy_origin, _joy_pos)
+	_pad = pad
+
+
+func take_back(pad: Manette) -> bool:
+	## … et à la sortie, le doigt reprend le manche. Vrai si ce doigt s'était posé sur la manette du jeu : elle doit vivre jusqu'à ce qu'il se lève.
+	var mine := _pad == pad
+	_pad = null
+	if pad._finger < 0:
+		return false
+	_joy_finger = pad._finger
+	_joy_origin = pad._from
+	_joy_pos = pad._now
+	_touch_move(_joy_finger, _joy_pos, Vector2.ZERO)
+	if not mine:
+		pad.heir = self
+	return not mine
+
+
 func release_all() -> void:
 	_joy_finger = -1
 	stick = Vector2.ZERO
@@ -845,6 +871,14 @@ func _process(delta: float) -> void:
 # --- toucher ----------------------------------------------------------------------------------
 
 func _gui_input(e: InputEvent) -> void:
+	if is_instance_valid(_pad):
+		if e is InputEventScreenDrag:
+			_pad._move(e.index, e.position)
+		elif e is InputEventScreenTouch and not e.pressed:
+			_pad._up(e.index)
+			_pad = null
+		accept_event()
+		return
 	if not active:
 		return
 	if e is InputEventScreenTouch:

@@ -1,6 +1,6 @@
 class_name Duel
 extends Systeme
-## Jouer ensemble aux petits jeux de l'île : skatepark, grand saut, avion, salle de jeux, lumière de minuit… Un ami est là ? Avant de commencer,
+## Jouer ensemble aux petits jeux de l'île : grand saut, avion, salle de jeux, lumière de minuit… Un ami est là ? Avant de commencer,
 ## on choisit « Avec Léa » ou « Tout seul ». L'invité reçoit une carte, et tout le monde part en même temps, chacun sur son téléphone. Pendant la
 ## partie, on voit le score des autres ; à la fin, qui a gagné.
 
@@ -26,7 +26,7 @@ var _going := false
 
 static func games() -> Dictionary:
 	## jeu -> [nom, pictogramme]
-	return {"skate": ["Le skatepark", "skateboard"], "saut": ["Le grand saut", "parachute"], "vol": ["Les jeux de l'aéroport", "avion"], "arcade": ["La borne d'arcade", "jeu"],
+	return {"saut": ["Le grand saut", "parachute"], "vol": ["Les jeux de l'aéroport", "avion"], "arcade": ["La borne d'arcade", "jeu"],
 		"minuit": ["La lumière de minuit", "lune"], "regate": ["La régate", "ancre"], "concours": ["Le concours des animaux", "coupe"], "voyage": ["Partir en voyage", "ancre"]}
 
 
@@ -223,8 +223,6 @@ func _run() -> void:
 	if step != "jeu":
 		return
 	match String(room.g):
-		"skate":
-			main.skate.play("skate")
 		"saut":
 			main.balloon._begin(false)
 		"vol":

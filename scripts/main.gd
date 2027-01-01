@@ -265,7 +265,7 @@ func _build() -> void:
 	mark.call("nature et aubin")
 	voile.loading(0.44, "On ouvre les boutiques…")
 	cam = CameraRig.new()
-	cam.roofs = batiments.along
+	cam.veil = batiments.clear_view
 	cam.walk = walk
 	cam.target = player
 	cam.crowd = _crowd
@@ -606,6 +606,8 @@ func _warm_up() -> void:
 	meteo.warm = true
 	var froth := swim._froth(player.global_position + Vector3(0.6, 0.3, 0.4))
 	outside.set_process(false)
+	var thin := Degage.sample(player.global_position + Vector3(0.4, 0.2, 0.2))      # la matière des bâtiments qui s'en vont
+	world.add_child(thin)
 	for v in views:
 		cam.set_shot(v[0], v[1], 60.0)
 		cam.shot_now()
@@ -616,6 +618,7 @@ func _warm_up() -> void:
 	outside.set_process(true)
 	meteo.warm = false
 	froth.queue_free()
+	thin.queue_free()
 	voile.loading(0.90, "Presque prêt…")
 	day.apply(22.0)
 	await _frames(2)
@@ -3333,7 +3336,12 @@ func save() -> void:
 	else:
 		var d := sea.shore_pos() if abyss.below() else (batiments.threshold(room.lieu.get_slice(":", 0)) if not room is LieuSpecial else way_back())
 		Jeu.state.pos = [snappedf(d.x, 0.01), snappedf(d.y, 0.01)]
-	Jeu.save_game()
+	if not Jeu.save_game() and Jeu.full and Time.get_ticks_msec() > _full_t:
+		_full_t = Time.get_ticks_msec() + 300000
+		hud.toast("Ton téléphone n'a plus de place : ta partie ne s'enregistre plus. Libère un peu de mémoire", Style.icon("reglages"), Style.CORAIL)
+
+
+var _full_t := 0                     ## on ne le redit pas avant cinq minutes
 
 
 func _notification(what: int) -> void:
@@ -3367,6 +3375,15 @@ func _front_panel(p: Panneau) -> Panneau:
 	return p
 
 
+func _press_cross() -> bool:
+	## La croix du jeu en cours, s'il y en a une à l'écran.
+	for b: Bouton in get_tree().get_nodes_in_group("croix"):
+		if b.is_visible_in_tree():
+			b.pressed.emit()
+			return true
+	return false
+
+
 func _go_back() -> void:
 	## Bouton retour d'Android : ferme la fenêtre ouverte, sinon ouvre les réglages ou propose de quitter.
 	for i in range(layer.get_child_count() - 1, -1, -1):
@@ -3380,6 +3397,8 @@ func _go_back() -> void:
 		photo.close()
 	elif chantier.active:
 		chantier.close()
+	elif _press_cross():
+		pass                                 # pendant un jeu, le bouton retour vaut la croix
 	elif mode == Mode.JEU and not _busy:
 		_open_settings()
 	elif mode == Mode.TITRE:

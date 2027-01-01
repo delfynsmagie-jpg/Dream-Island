@@ -22,12 +22,14 @@ func _ready() -> void:
 	add_child(day)
 	day.indoor = true
 	for where: String in String(opt.lieu).split(","):
-		var r := LieuSpecial.create(where)
+		var r: Interieur = LieuSpecial.create(where) if LieuSpecial.is_one(where) else Interieur.new()
 		var who := Node3D.new()
 		add_child(who)
 		add_child(r)
 		r.build(where, who)
-		day.mood = r.mood()
+		var mine_: bool = r is LieuSpecial
+		if mine_:
+			day.mood = r.mood()
 		day.apply(14.0)
 		var P := Interieur.ORIGIN
 		for p: Array in JSON.parse_string(opt.get("pieces", "[]")):
@@ -44,8 +46,8 @@ func _ready() -> void:
 		add_child(cam)
 		cam.current = true
 		var d := r.door - Vector2(P.x, P.z)
-		var v := r.view
-		var all: Array = JSON.parse_string(opt.vues) if opt.has("vues") else [[d.x, 0.9 + sin(v[1]) * v[0], d.y + cos(v[1]) * v[0], d.x, 0.9, d.y, 46], [0, 7.4, 8.2, 0, 0.3, -0.6, 46], [0, r.haut + 5.0, r.front + 9.0, 0, 0.5, -1.0, 50]]
+		var v: Array = r.view if mine_ else [5.0, 0.42]
+		var all: Array = JSON.parse_string(opt.vues) if opt.has("vues") else [[d.x, 0.9 + sin(v[1]) * v[0], d.y + cos(v[1]) * v[0], d.x, 0.9, d.y, 46], [0, 7.7, 8.4, 0, 0.0, -0.5, 46], [-3.0, 7.5, -1.0, -3.0, 0, -2.6, 50]] if not mine_ else [[d.x, 0.9 + sin(v[1]) * v[0], d.y + cos(v[1]) * v[0], d.x, 0.9, d.y, 46], [0, 7.4, 8.2, 0, 0.3, -0.6, 46], [0, r.haut + 5.0, r.front + 9.0, 0, 0.5, -1.0, 50]]
 		for k in all.size():
 			var a: Array = all[k]
 			cam.fov = a[6] if a.size() > 6 else 46.0

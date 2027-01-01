@@ -14,7 +14,7 @@ const OUVERTURES := {
 	"boutons": ["Les boutons", "Ils ouvrent les portes et allument les lumières. Kaki les vend à l'atelier.", "bouton", ""],
 	"atours": ["Chapeaux et capes pour compagnons", "Brume a cousu de quoi habiller tes compagnons, à la jardinerie.", "chapeau", ""],
 	"cabane": ["La cabane dans les arbres", "Aubin a les plans, à la mairie. On y monte par une échelle.", "cabane", ""],
-	"skatepark": ["Le skatepark", "Une rampe, des bosses et un score à battre. Aubin a les plans, à la mairie.", "skateboard", ""],
+	"skatepark": ["Le skatepark", "Deux rampes, une bosse, une barre : on y entre en roulant, et l'on fait ses figures. Aubin a les plans, à la mairie.", "skateboard", ""],
 	"concours_iles": ["Le concours de la plus belle île", "Inscris ton île, visite celles des autres joueurs, et donne-leur des cœurs. Résultat chaque lundi.", "vote", "concours"],
 	"piscine": ["La piscine", "Avec son grand toboggan. Aubin a les plans, à la mairie.", "piscine", ""],
 	"arcade": ["La salle de jeux", "Une pièce de plus chez toi, avec trois bornes d'arcade. Demande à Aubin, à la mairie.", "borne", ""],

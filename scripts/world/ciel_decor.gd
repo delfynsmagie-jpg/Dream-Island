@@ -386,7 +386,7 @@ func wake_heart(at_once := false) -> void:
 
 
 func _masses() -> void:
-	## La caméra ne traverse ni le Grand Soleil ni les petits : elle les contourne, ou passe au-dessus, comme pour une maison.
+	## Le Grand Soleil et les petits ne bouchent jamais la vue : ils s'en vont quand la caméra les traverse, comme une maison.
 	var out: Array[Dictionary] = []
 	var list := [[heart, "coeur", 3.05, 0.9, 1.5 if heart.eveil else 1.0, 3.4 if heart.eveil else 0.0]]
 	for id: String in suns:
@@ -405,7 +405,7 @@ func _masses() -> void:
 			row.resize(16)
 			row.fill(wide * 100.0)
 			vol.append(row)
-		out.append({"vol": vol, "at": g, "cos": 1.0, "sin": 0.0, "large": maxf(float(l[2]), r)})
+		out.append({"vol": vol, "at": g, "cos": 1.0, "sin": 0.0, "large": maxf(float(l[2]), r), "noeud": l[0].node})
 	main.batiments.others.assign(out)
 
 

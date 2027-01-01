@@ -205,7 +205,7 @@ func _doors() -> void:
 			if on != bool(d.dalles[j].on):
 				_pressed(k, j, on)
 				if not alone():
-					recess.tell({"e": "dalle", "k": k, "j": j, "on": on})
+					recess.tell({"e": "dalle", "k": k, "i": j, "on": on})
 		if both:
 			_open(k)
 
@@ -430,7 +430,7 @@ func hears(from: int, d: Dictionary) -> void:
 				_keyed(k, Protocole.num(d.get("q"), 0, 1 << 30))
 		"dalle":
 			if not boss and not lab.doors[k].cle:
-				_pressed(k, Protocole.num(d.get("j"), 0, 1), d.get("on") == true)
+				_pressed(k, Protocole.num(d.get("i"), 0, 1), d.get("on") == true)
 		"porte":
 			if not boss and not lab.doors[k].open:
 				lab.open_door(k)

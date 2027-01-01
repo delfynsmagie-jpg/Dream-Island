@@ -172,8 +172,8 @@ def skatepark():
     ms += [B(1.5, 0.07, 0.34, 0, y + 0.36, -HZ + 0.32, 0, WOOD_L, r=0.02)] + [B(0.08, 0.36, 0.28, s * 0.58, y, -HZ + 0.32, 0, FER, r=0.02) for s in (-1, 1)] + [Cy(0.15, 0.18, 0.44, 1.15, y, -HZ + 0.34, 3, None, 12)]
     for s in (-1, 1): ms += [Cy(0.05, 0.04, 2.3, s * 2.55, y, -HZ + 0.26, 0, FER, 8), Tu([(s * 2.55, y + 2.28, -HZ + 0.26), (s * 2.55, y + 2.46, -HZ + 0.40), (s * 2.55, y + 2.40, -HZ + 0.62)], 0.03, 0, FER, 6), Sp(0.13, 0.08, 0.13, s * 2.55, y + 2.34, -HZ + 0.64, 0, H("#FFE6A8"), 10, 7, glow=1.0)]
     JEU["skatepark"] = dict(SK); W = SK["larg"] + 0.08; xm, lx = (SK["x0"] + 0.25 + HX) / 2, (HX - SK["x0"] - 0.25) / 2
-    return ms, dict(taille=[HX, HZ], ouvert=True, planchers=[[0, 0, HX, HZ, y]], seuil=[0.0, HZ + 0.7], obstacles=[[xm, 0, lx, W], [-xm, 0, lx, W], [0, 0, 1.15, 1.02], [0, 2.28, 1.45, 0.10], [0, -HZ + 0.32, 0.78, 0.20]], ronds=[[1.05, zf, 0.16], [-1.05, zf, 0.16], [1.15, -HZ + 0.34, 0.2], [2.55, -HZ + 0.26, 0.09], [-2.55, -HZ + 0.26, 0.09]],
-                    lum=[[2.55, 2.3, -2.9], [-2.55, 2.3, -2.9]], actes=[[0.0, 0.7, 2.45, 1.5, "skate", "Skater", "skateboard"]], mobiles=[["arche", 0, 0, 0]], pieces=dict(arche=arche))
+    return ms, dict(taille=[HX, HZ], ouvert=True, planchers=[[0, 0, HX, HZ, y]], seuil=[0.0, HZ + 0.7], obstacles=[[HX - 0.13, 0, 0.05, W - 0.01], [0.13 - HX, 0, 0.05, W - 0.01], [0, 2.28, 1.45, 0.10], [0, -HZ + 0.32, 0.78, 0.20]], ronds=[[1.05, zf, 0.16], [-1.05, zf, 0.16], [1.15, -HZ + 0.34, 0.2], [2.55, -HZ + 0.26, 0.09], [-2.55, -HZ + 0.26, 0.09]],
+                    lum=[[2.55, 2.3, -2.9], [-2.55, 2.3, -2.9]], actes=[[0.0, 0.7, 2.45, 1.5, "skate", "Prendre une planche", "skateboard"]], mobiles=[["arche", 0, 0, 0]], pieces=dict(arche=arche))
 
 
 # ------------------------------------------------------------------------------------------------- la piscine

@@ -12,6 +12,8 @@ const TETE := -8.55                  ## la quille de tête
 const DEPART := 2.05
 const FORCE := [7.5, 15.5]
 const ADRESSE := [0.60, 0.74, 0.86]  ## les habitants
+const VITE := 25.0                   ## à plusieurs : secondes pour viser, puis la boule part toute seule
+const PATIENCE := 60.0               ## et si plus rien ne bouge, la partie se termine avec ceux qui ont fini
 
 var lanes := {}                      ## clé -> {x, quilles, boule, …}
 var aim := 0.0                       ## l'angle du lancer
@@ -22,6 +24,8 @@ var phase := "vise"                  ## vise, roule, releve, attend, fini
 var _arrow: MeshInstance3D
 var _swing := 0.0
 var _rise := 0.0
+var _aimed := 0.0                    ## depuis combien de temps je vise
+var _quiet := 0.0                    ## depuis combien de temps plus personne ne lance
 
 
 func _prepare(d: Dictionary) -> void:
@@ -101,6 +105,11 @@ func _turn(delta: float) -> void:
 	var l := mine()
 	var k := _stick()
 	if phase == "vise":
+		_aimed += delta
+		if not alone() and _aimed > VITE and not loading:
+			power = 0.6                  # à plusieurs, on ne fait pas attendre les autres toute la vie
+			_throw()
+			return
 		if not loading:
 			at = clampf(at + k.x * delta * 0.55, -0.38, 0.38)
 			aim = clampf(aim + (-k.y if absf(k.y) > 0.4 else 0.0) * 0.0, -0.1, 0.1)
@@ -131,8 +140,13 @@ func _turn(delta: float) -> void:
 	if boss:
 		for n in pals.size():
 			_think("b%d" % n, delta)
-		if step_ != "fini" and lanes.values().all(func(x: Dictionary) -> bool: return int(x.tour) >= TOURS):
-			order("fini")
+		_quiet += delta
+		var done := lanes.values().filter(func(x: Dictionary) -> bool: return int(x.tour) >= TOURS).size()
+		if step_ != "fini" and (done == lanes.size() or done > 0 and not alone() and _quiet > PATIENCE):
+			var all := {}
+			for key: String in lanes:
+				all[key] = _flat(lanes[key])
+			order("fini", {"c": all})
 	for c in pals:
 		c.step(delta)
 
@@ -149,11 +163,12 @@ func _stick() -> Vector2:
 func _throw() -> void:
 	loading = false
 	phase = "roule"
+	_aimed = 0.0
 	var l := mine()
 	l.spin = 0.0
 	main.player.avatar.play_action("throw" if main.player.avatar.has_anim("throw") else "tir", 0.06, 1.2)
 	_launch(my_key(), at, aim, lerpf(FORCE[0], FORCE[1], maxf(0.12, power)))
-	act({"a": "lance", "x": snappedf(at, 0.001), "r": snappedf(aim, 0.0001), "f": snappedf(power, 0.001), "t": l.tour, "j": l.jet})
+	act({"a": "lance", "x": snappedf(at, 0.001), "r": snappedf(aim, 0.0001), "f": snappedf(power, 0.001), "c": _flat(l), "q": _fallen(l) if int(l.jet) == 1 else 0})
 	Settings.vibrate(20)
 
 
@@ -174,13 +189,94 @@ func _did(key: String, d: Dictionary) -> void:
 	var l: Dictionary = lanes[key]
 	match Protocole.text(d.get("a"), 8):
 		"lance":
-			if int(l.tour) != Protocole.num(d.get("t"), 0, TOURS) or int(l.jet) != Protocole.num(d.get("j"), 0, 1):
-				return
-			l.spin = 0.0
-			_launch(key, Protocole.real(d.get("x"), -0.4, 0.4), Protocole.real(d.get("r"), -0.12, 0.12), lerpf(FORCE[0], FORCE[1], maxf(0.12, Protocole.real(d.get("f"), 0.0, 1.0))))
+			_far_throw(key, l, d)
 		"tombe":
-			# le compte de celui qui a lancé fait foi : ses quilles à lui
-			l.sure = Protocole.num(d.get("q"), 0, 1023)
+			_far_count(key, l, d)
+
+
+# --- les pistes des autres ------------------------------------------------------------------------------------------------------------------
+# Chaque message porte tout le carnet de la piste : un mot perdu ou en retard ne décale rien, le suivant remet tout d'accord.
+
+static func _flat(l: Dictionary) -> Array:
+	var o := []
+	for n: Array in l.notes:
+		o.append_array(n)
+	return o
+
+
+static func _fallen(l: Dictionary) -> int:
+	var m := 0
+	for k in 10:
+		if l.pins[k].down or l.pins[k].gone:
+			m |= 1 << k
+	return m
+
+
+static func book(v: Variant) -> Array:
+	## Un carnet reçu, remis au propre : [[tour, boule, quilles]…]. [[-1, 0, 0]] s'il ne tient pas debout.
+	var l := Protocole.list(v, TOURS * 6)
+	var out := []
+	var want := [0, 0]
+	var left := 10
+	if l.size() % 3 != 0:
+		return [[-1, 0, 0]]
+	for k in range(0, l.size(), 3):
+		var n := [Protocole.num(l[k], 0, TOURS), Protocole.num(l[k + 1], 0, 2), Protocole.num(l[k + 2], 0, 11)]
+		if n[0] != want[0] or n[1] != want[1] or int(n[2]) > left or int(n[0]) >= TOURS:
+			return [[-1, 0, 0]]
+		out.append(n)
+		want = next_of(out)
+		left = 10 if want[1] == 0 else 10 - int(n[2])
+	return out
+
+
+static func next_of(notes: Array) -> Array:
+	## [tour, boule] de ce qui vient après ces lancers-là.
+	if notes.is_empty():
+		return [0, 0]
+	var n: Array = notes[-1]
+	return [int(n[0]), 1] if int(n[1]) == 0 and int(n[2]) < 10 else [int(n[0]) + 1, 0]
+
+
+func _align(key: String, l: Dictionary, notes: Array, mask: int) -> void:
+	## Cette piste en est là : on s'y met d'un coup, quoi que l'on ait vu jusqu'ici.
+	var to := next_of(notes)
+	l.notes = notes
+	points[key] = score_of(notes)
+	l.tour = to[0]
+	l.jet = to[1]
+	l.first = int(notes[-1][2]) if to[1] == 1 else 0
+	for k in 10:
+		l.pins[k].down = false
+		l.pins[k].gone = to[1] == 1 and mask & 1 << k != 0
+	l["tout"] = to[1] == 0
+	l.wait = 0.0
+	l.sure = -1
+	l.erase("carnet")
+	_reset(l, false)
+
+
+func _far_throw(key: String, l: Dictionary, d: Dictionary) -> void:
+	var notes := book(d.get("c"))
+	if not notes.is_empty() and int(notes[0][0]) < 0 or int(next_of(notes)[0]) >= TOURS:
+		return
+	if l.go or float(l.wait) > 0.0 or l.notes != notes:
+		_align(key, l, notes, Protocole.num(d.get("q"), 0, 1023))
+	l.spin = 0.0
+	_launch(key, Protocole.real(d.get("x"), -0.4, 0.4), Protocole.real(d.get("r"), -0.12, 0.12), lerpf(FORCE[0], FORCE[1], maxf(0.12, Protocole.real(d.get("f"), 0.0, 1.0))))
+
+
+func _far_count(key: String, l: Dictionary, d: Dictionary) -> void:
+	## Le compte de celui qui a lancé fait foi : ses quilles à lui.
+	var notes := book(d.get("c"))
+	if notes.is_empty() or int(notes[0][0]) < 0:
+		return
+	var mask := Protocole.num(d.get("q"), 0, 1023)
+	if l.go:
+		l.sure = mask
+		l["carnet"] = notes
+	elif l.notes != notes:
+		_align(key, l, notes, mask)      # on a manqué sa boule : on voit au moins ce qu'elle a fait
 
 
 # --- la boule et les quilles ------------------------------------------------------------------------------------------------------------------
@@ -294,10 +390,6 @@ func _count_pins(key: String, l: Dictionary) -> void:
 		for k in 10:
 			if l.pins[k].down or l.pins[k].gone:
 				mask |= 1 << k
-		if key == my_key():
-			act({"a": "tombe", "q": mask})
-		elif not alone():
-			recess.tell({"e": "habitant", "k": key, "q": mask})
 	else:
 		mask = int(l.sure)
 		for k in 10:
@@ -315,6 +407,17 @@ func _count_pins(key: String, l: Dictionary) -> void:
 	l.sure = -1
 	l.calme = 0.0
 	_note(key, l, fell, total)
+	if l.has("carnet"):
+		l.notes = l.carnet
+		l.erase("carnet")
+		points[key] = score_of(l.notes)
+	_quiet = 0.0
+	if not own:
+		return
+	if key == my_key():
+		act({"a": "tombe", "q": mask, "c": _flat(l)})
+	elif not alone():
+		recess.tell({"e": "habitant", "k": key, "a": "tombe", "q": mask, "c": _flat(l)})
 
 
 func _note(key: String, l: Dictionary, fell: int, total: int) -> void:
@@ -411,7 +514,7 @@ func _think(key: String, delta: float) -> void:
 	if b:
 		b.rig.play_action("tir", 0.06, 1.1)
 	if not alone():
-		recess.tell({"e": "habitant", "k": key, "x": x, "r": angle, "f": f})
+		recess.tell({"e": "habitant", "k": key, "a": "lance", "x": x, "r": angle, "f": f, "c": _flat(l), "q": _fallen(l) if int(l.jet) == 1 else 0})
 
 
 func _more(_from: int, chief: bool, d: Dictionary) -> void:
@@ -420,10 +523,10 @@ func _more(_from: int, chief: bool, d: Dictionary) -> void:
 	var key := Protocole.text(d.get("k"), 6)
 	if not key.begins_with("b") or not lanes.has(key):
 		return
-	if d.has("q"):
-		lanes[key].sure = Protocole.num(d.q, 0, 1023)
+	if Protocole.text(d.get("a"), 8) == "tombe":
+		_far_count(key, lanes[key], d)
 	else:
-		_launch(key, Protocole.real(d.get("x"), -0.4, 0.4), Protocole.real(d.get("r"), -0.12, 0.12), lerpf(FORCE[0], FORCE[1], Protocole.real(d.get("f"), 0.0, 1.0)))
+		_far_throw(key, lanes[key], d)
 		var b := bot(key)
 		if b:
 			b.rig.play_action("tir", 0.06, 1.1)
@@ -433,8 +536,16 @@ func hear_points(_v: Variant) -> void:
 	pass                                 # chacun recompte d'après les quilles : rien à croire sur parole
 
 
-func _begin_step(n: String, _d: Dictionary) -> void:
+func _begin_step(n: String, d: Dictionary) -> void:
 	if n == "fini":
+		if not boss:
+			# le dernier mot de celui qui mène : la même page de fin pour tout le monde
+			var all := Protocole.dict(d.get("c"))
+			for key: String in lanes:
+				var notes := book(all.get(key))
+				if not notes.is_empty() and int(notes[0][0]) >= 0:
+					lanes[key].notes = notes
+					points[key] = score_of(notes)
 		over()
 
 

@@ -55,6 +55,7 @@ static func cross(on_press: Callable, d := 78.0) -> Bouton:
 	## La croix de tous les jeux : rouge, toujours en haut à gauche. Elle arrête la partie, après une question.
 	var b := disc("fermer", d, Style.CORAIL, Color.WHITE)
 	b.name = "Quitter"
+	b.add_to_group("croix")
 	b.pressed.connect(on_press)
 	return b
 

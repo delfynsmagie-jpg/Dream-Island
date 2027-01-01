@@ -214,10 +214,18 @@ func _leave() -> void:
 	main._busy = true
 	var from := Vector3(_p.x, float(d.eau) - 0.44, _p.y)
 	var b: Array = d.bassin
-	# le bord le plus proche où l'on tient debout : devant ou à droite
+	# le bord le plus proche où l'on tient debout, des quatre côtés
 	var to := Vector3(clampf(_p.x, float(b[0]) + 0.5, float(b[1]) - 0.5), float(d.y), float(b[3]) + 0.42)
-	if float(b[1]) - _p.x < float(b[3]) - _p.y:
-		to = Vector3(float(b[1]) + 0.34, float(d.y), clampf(_p.y, 1.55, float(b[3]) - 0.4))
+	var best := INF
+	for s: Array in [[Vector2(0, 1), float(b[3])], [Vector2(0, -1), -float(b[2])], [Vector2(1, 0), float(b[1])], [Vector2(-1, 0), -float(b[0])]]:
+		var way: Vector2 = s[0]
+		var gap: float = float(s[1]) - _p.dot(way)
+		for side: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
+			var q := _p + way * (gap + 0.42) + Vector2(way.y, way.x) * side
+			var w := _to_world(Vector3(q.x, 0, q.y))
+			if gap + absf(side) * 0.8 < best and not main.walk.blocked(Vector2(w.x, w.z), 0.24):
+				best = gap + absf(side) * 0.8
+				to = Vector3(q.x, float(d.y), q.y)
 	splash(_p, false)
 	main.player.avatar.play_action("jump", 0.06)
 	var yaw := atan2(to.x - from.x, to.z - from.z)

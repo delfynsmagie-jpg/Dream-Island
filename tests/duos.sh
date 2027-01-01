@@ -16,7 +16,7 @@ un() { # scène, amis, réglage du serveur, dossier
     local d=$c/$1$2
     mkdir -p "$d/data" "$d/conf"
     XDG_DATA_HOME=$d/data XDG_CONFIG_HOME=$d/conf timeout ${T:-900} godot --headless --path . --max-fps 30 res://tests/duo.tscn -- \
-      role=$1 num=$2 $srv commun=$c scene=$s amis=$n dossier=$d/captures > "$c/$1$2.log" 2>&1
+      role=$1 num=$2 $srv commun=$c scene=$s amis=$n dossier=$d/captures $PLUS > "$c/$1$2.log" 2>&1
   }
   joueur hote 1 &
   for k in $(seq 1 $n); do sleep 1; joueur ami $k & done

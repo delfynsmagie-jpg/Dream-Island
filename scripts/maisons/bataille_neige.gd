@@ -378,7 +378,7 @@ func _hit(key: String, by: String) -> void:
 	score[sides.get(by, 1 - int(sides[key]))] += 1
 	var froze: bool = int(x.vies) <= 0
 	if not alone():
-		recess.tell({"e": "touche", "q": key, "de": by, "v": x.vies, "s": score, "n": points.get(by, 0)})
+		recess.tell({"e": "touche", "q": key, "par": by, "v": x.vies, "s": score, "n": points.get(by, 0)})
 	_show_hit(key, by, froze)
 
 
@@ -449,7 +449,7 @@ func _more(_from: int, chief: bool, d: Dictionary) -> void:
 			if not chief or boss:
 				return
 			var key := Protocole.text(d.get("q"), 12)
-			var by := Protocole.text(d.get("de"), 12)
+			var by := Protocole.text(d.get("par"), 12)
 			var s := Protocole.list(d.get("s"), 2)
 			if not folk.has(key) or not folk.has(by) or s.size() != 2:
 				return

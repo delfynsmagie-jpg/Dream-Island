@@ -181,17 +181,23 @@ func jump() -> void:
 		var l := ahead()
 		if not l.is_empty():
 			# une rivière à franchir ou une falaise à descendre : on s'élance
-			var t: float = maxf(0.42, float(l.d) / maxf(_roll, 4.4)) if not l.has("chute") else (UP + sqrt(UP * UP + 2.0 * FALL * float(l.chute))) / FALL
-			over = l.merged({"a": pos2(), "y0": _y, "t": 0.0, "T": t})
-			stop_path()
-			if ride.id == "":
-				avatar.play_action("jump", 0.06)
+			_launch(l)
 			Son.play("saut", -3.0, 1.12)
 			return
 		jump_t = 0.0
 		if ride.id == "":
 			avatar.play_action("jump", 0.06)
 		Son.play("saut", -6.0)
+
+
+func _launch(l: Dictionary) -> void:
+	## Un saut vers un endroit précis : par-dessus l'eau, en bas d'une falaise, sur une terrasse, ou de la terrasse au sol.
+	var up: float = l.get("elan", UP)
+	var t: float = maxf(0.42, float(l.d) / maxf(_roll, 4.4)) if not l.has("chute") else (up + sqrt(up * up + 2.0 * FALL * float(l.chute))) / FALL
+	over = l.merged({"a": pos2(), "y0": _y, "t": 0.0, "T": t})
+	stop_path()
+	if ride.id == "":
+		avatar.play_action("jump", 0.06)
 
 
 const UP := 3.4                      ## élan vers le haut et pesanteur d'un saut de falaise : plus doux que dans la vraie vie
@@ -202,10 +208,16 @@ func ahead() -> Dictionary:
 	## Le grand saut possible d'ici : par-dessus la rivière en roulant, ou du haut d'une falaise. {} sinon.
 	if not outside_ or sitting or swimming or floats() or not over.is_empty():
 		return {}
+	var up := walk.step_up(pos2(), dir)
+	if not up.is_empty():
+		return up
 	if glides():
 		var l := walk.leap(pos2(), dir, _roll)
 		if not l.is_empty() and _comes_back(l):
 			return l
+	var low := walk.step_down(pos2(), dir)
+	if not low.is_empty():
+		return low
 	var down := walk.plunge(pos2(), dir, can_swim)
 	return down if _comes_back(down) else {}
 
@@ -257,8 +269,8 @@ func _fly(delta: float) -> void:
 	var before := pos2()
 	var h := lerpf(over.y0, over.y, k) + sin(k * PI) * (0.42 + float(over.d) * 0.13)
 	if over.has("chute"):
-		h = maxf(float(over.y), float(over.y0) + UP * float(over.t) - FALL * 0.5 * float(over.t) * float(over.t))
-		if ride.id == "" and not avatar.in_action():
+		h = maxf(float(over.y), float(over.y0) + float(over.get("elan", UP)) * float(over.t) - FALL * 0.5 * float(over.t) * float(over.t))
+		if ride.id == "" and not avatar.in_action() and not over.has("elan"):
 			avatar.play_loop("float", 0.2, 1.5)      # les bras battent l'air
 	global_position = Vector3(q.x, h, q.y)
 	speed = q.distance_to(before) / maxf(delta, 0.0001)
@@ -266,7 +278,7 @@ func _fly(delta: float) -> void:
 	ride.air = k
 	if k >= 1.0:
 		_y = over.y
-		var hard: bool = over.has("chute") and not over.has("eau")
+		var hard: bool = over.has("chute") and not over.has("eau") and not over.has("elan")
 		var wet: bool = over.has("eau")
 		over = {}
 		ride.air = -1.0
@@ -380,6 +392,13 @@ func _advance(delta: float) -> void:
 			p = walk.slide(before, _vel * delta, girth() if path.is_empty() else RADIUS) if (not can_swim or rolling) and not hovers() else walk.swim(before, _vel * delta, RADIUS, swimming and not rolling)
 		global_position.x = p.x
 		global_position.z = p.y
+		if want != Vector2.ZERO and path.is_empty() and jump_t < 0.0 and not aloft and not floats() and p.distance_to(before) < _vel.length() * delta * 0.5:
+			# on pousse contre le vide : au bord d'une terrasse ou d'une rampe, on descend d'un petit saut, de n'importe quel côté
+			var low := walk.step_down(before, want.normalized())
+			if not low.is_empty():
+				_launch(low)
+				Son.play("saut", -9.0, 1.15)
+				return
 		if slip > 0.0 and p.distance_to(before) < _vel.length() * delta * 0.6:
 			_vel = (p - before) / maxf(delta, 0.0001)      # contre un mur, la glissade s'arrête
 		if path.size() > 0 and p.distance_to(before) < _vel.length() * delta * 0.2:

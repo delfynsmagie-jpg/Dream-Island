@@ -201,7 +201,7 @@ func _tie(quiet := false) -> void:
 	var y0 := float(Db.points[QUAI].eau)
 	var m := Batiments.local2(c, yaw, 0.0, -LARGE)
 	_shapes.append(main.walk.add_box(m.x, m.y, 7.4, 2.35, yaw))
-	_solid = Batiments.solid("cargo", ship.position, ship.rotation.y)
+	_solid = Batiments.solid("cargo", ship.position, ship.rotation.y, ship)
 	if not _solid.is_empty():
 		main.batiments.others.append(_solid)
 	# la planche, du pont au quai

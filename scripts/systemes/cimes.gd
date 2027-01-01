@@ -166,11 +166,14 @@ func load_world() -> void:
 	var gate := Vector2(L.porte[0], L.porte[1])
 	var peak := Vector2(L.cime[0], L.cime[1])
 	var y0 := main.data.height(gate.x, gate.y + 1.5)
-	# la montagne, et la caméra qui n'y entre jamais
-	_put(id, "cime", Vector3(peak.x, y0 - 0.25, peak.y), 0.0, hot if id == "volcan" else null)
+	# la montagne : si la caméra se retrouve dedans, elle s'en va en entier, avec ses coulées
+	var top := Vector3(peak.x, y0 - 0.25, peak.y)
+	var mount := _put(id, "cime", top, 0.0, hot if id == "volcan" else null)
 	if id == "volcan":
-		_put(id, "coulees", Vector3(peak.x, y0 - 0.25, peak.y), 0.0, Lave.matter("flanc")).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_solid = Batiments.solid("cime_" + id, Vector3(peak.x, y0 - 0.25, peak.y), 0.0)
+		var flow := _put(id, "coulees", top, 0.0, Lave.matter("flanc"))
+		flow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flow.reparent(mount)
+	_solid = Batiments.solid("cime_" + id, top, 0.0, mount)
 	if not _solid.is_empty():
 		main.batiments.others.append(_solid)
 	main.walk.add_circle(peak.x, peak.y, 9.2)
