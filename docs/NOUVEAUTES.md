@@ -2,6 +2,31 @@
 
 La première partie de ce fichier accompagne chaque version mise en téléchargement.
 
+## 0.26
+
+**Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.
+
+**Belle-Étoile, encore plus à plusieurs**
+
+Tout se joue seul aussi : des habitants complètent toujours la partie. Et tes amis te rejoignent d'un seul toucher.
+
+- **1, 2, 3, soleil**, au kiosque de la place. Un soleil géant surveille l'avenue. Avance quand il dort. Quand il ouvre les yeux, ne bouge plus. Jusqu'à douze joueurs.
+- **Le grand quiz**. Une question, quatre dalles : cours sur la bonne réponse. Trois cœurs chacun, et le dernier debout gagne. Cent quarante-cinq questions, en facile, normal et difficile.
+- **Le concours de pêche**, au bout du quai. Cinq minutes, et la balance ne garde que ta plus grosse prise. La canne est prêtée.
+- **La parade du samedi**. Décore ton char : quatre formes, huit couleurs, des ballons, un arc-en-ciel, un klaxon, des confettis. Puis fais le tour de la ville et réponds au public. Le samedi, de 18 h à 19 h, les habitants défilent aussi, et tu peux les regarder passer.
+- **Le labyrinthe du jour**, au nord de la ville, derrière l'arche de verdure. Il change chaque matin. Des portes ne s'ouvrent qu'à deux, chacun sur sa dalle. Seul, un habitant t'accompagne. De un à quatre joueurs.
+- **Le marché des joueurs**, rue de l'ouest. Tu as ton étal : pose tes récoltes et tes plats, choisis ton prix, et les autres joueurs te les achètent, même quand tu n'es pas là. Les prix ont une limite, en bas comme en haut : personne ne peut se faire avoir. Ce qui n'est pas vendu te revient.
+
+**Chaque jeu a son heure**
+
+- Pêche à 16 h, soleil à 17 h, parade le samedi à 18 h, quiz à 19 h. À son heure, un jeu compte double. Le reste du temps, on y joue quand même.
+- Le panneau au bout du quai, le panneau de ton île et ton téléphone les annoncent.
+
+**Et aussi**
+
+- Trois nouveaux chapitres, treize succès et six cadeaux à gagner : un soleil dormeur, le tapis du quiz, un petit char, une arche de haie, la cloche du labyrinthe et une tirelire.
+- Le jeu entier est traduit en anglais et en espagnol, questions du quiz comprises.
+
 ## 0.25
 
 **Pour jouer à plusieurs, tout le monde doit avoir cette version.** Ta partie en cours est gardée.
