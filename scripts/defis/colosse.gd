@@ -62,9 +62,10 @@ func _prepare(d: Dictionary) -> void:
 	limit = 3600.0
 	pv_max = PVS[rank]
 	pv = pv_max
-	add_pad("Glisse pour courir")
+	add_pad("Glisse pour te déplacer")
 	pad.add_key("tir", "foot", Style.CORAIL, 88, Vector2(130, 132), "Tirer")
 	pad.add_key("saut", "saut", Style.CIEL, 62, Vector2(300, 96), "Sauter")
+	add_sprint(Vector2(252, 262), 56.0)
 	pad.hit.connect(_on_key)
 	for id: int in crew:
 		_add(str(id), 1, null, id, name_of(id))
@@ -182,6 +183,8 @@ func _on_key(id: String) -> void:
 	match id:
 		"tir":
 			shoot()
+		"course":
+			sprint()
 		"saut":
 			main.player.jump()
 
@@ -189,8 +192,7 @@ func _on_key(id: String) -> void:
 # --- le temps qui passe -------------------------------------------------------------------------------------------------------------
 
 func _turn(delta: float) -> void:
-	_cool = maxf(0.0, _cool - delta)
-	_mute = maxf(0.0, _mute - delta)
+	_breathe(delta)
 	_shake = maxf(0.0, _shake - delta * 1.8)
 	_flash = maxf(0.0, _flash - delta * 5.0)
 	_shown = lerpf(_shown, float(pv) / pv_max, 1.0 - exp(-delta * 6.0))
@@ -665,7 +667,7 @@ func _think(key: String, x: Dictionary, delta: float) -> void:
 			x.envie = [1.5, 1.2, 1.0][rank] * randf_range(0.7, 1.4)
 			x.froid = 0.8
 			c.face = to
-			c.rig.play_action("tir")
+			c.rig.play_action("tir", 0.06, 1.35)
 			_kick(b, to.rotated(randf_range(-0.16, 0.16)), TIR * 0.88, randf_range(2.4, 3.8))
 			_last[b] = key
 

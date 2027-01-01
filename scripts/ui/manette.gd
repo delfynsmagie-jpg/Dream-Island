@@ -150,7 +150,7 @@ func _draw() -> void:
 		var c := center(id)
 		var r := float(b.r) * (1.0 - 0.07 * float(b.pop))
 		var full := float(b.gauge) >= 0.999
-		var live: bool = b.on and full
+		var live: bool = b.on and float(b.gauge) >= float(b.get("assez", 0.999))
 		var col: Color = b.col if live else (b.col as Color).lerp(Color("#8a84a6"), 0.62)
 		if live and id != "tir":
 			var w := 0.5 + 0.5 * sin(_t * 5.0)

@@ -509,6 +509,8 @@ func _animate(_delta: float) -> void:
 		return
 	if speed > 0.18 and jump_t < 0.0:
 		emote_loop = ""
+		if avatar.on_the_run():
+			return
 		if avatar.in_action():
 			avatar.stop_action()
 		var running := speed > 2.6

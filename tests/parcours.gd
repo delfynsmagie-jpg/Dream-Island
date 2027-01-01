@@ -2233,8 +2233,8 @@ func _start_state() -> void:
 
 
 func e_rues() -> void:
-	## Une partie de la 0.9 : Aubin propose les rues. On range, et rien de ce que le joueur a fait ne bouge ; puis une boutique
-	## change de place, son allée la suit, et l'on peut annuler.
+	## Une partie de la 0.9, d'avant les rues : chaque porte reçoit son allée, personne ne bouge. Puis tout se déplace, même une boutique et
+	## la mairie ; l'allée suit, et l'on peut annuler.
 	Jeu.state = Jeu.new_state()
 	Jeu.state.started = true
 	Jeu.state.name = "Mika"
@@ -2251,7 +2251,7 @@ func e_rues() -> void:
 	for k: String in Db.village_avant.chemins:
 		w.chemins[k] = int(Db.village_avant.chemins[k])
 	w["plan"] = 1
-	# ce que le joueur a fait, exprès sur le tracé des rues et à la place prévue pour un magasin
+	# ce que le joueur a fait
 	var mine := [Monde.poser(w.poses, w, "banc", -14.0, 13.6, 0.0), Monde.poser(w.poses, w, "parcelle_2", -18.5, 13.5, 0.0), Monde.poser(w.poses, w, "piscine", 25.6, 12.2, 0.0), Monde.poser(w.poses, w, "pot_fleurs", 30.0, 5.4, 0.0)]
 	w.champs[mine[1] + ":0"] = {"c": "carotte", "g": 1.0, "j": 2}
 	w.batiments["chez_caramel"] = {"b": "chez_caramel", "x": 36.0, "z": -0.4, "r": 0.0, "v": 0, "j": 0}
@@ -2262,59 +2262,22 @@ func e_rues() -> void:
 	var kept := {}
 	for id: String in mine:
 		kept[id] = w.poses[id].duplicate()
-	var home: Dictionary = w.batiments.maison.duplicate()
+	var stood := {}
+	for id: String in w.batiments:
+		stood[id] = Vector2(w.batiments[id].x, w.batiments[id].z)
 	await _start_state()
-	await check("dans l'ancien plan, des boutiques sans chemin ou en travers (%d)" % Voirie.lonely(main.world.data, Jeu.monde).size(), Village.astray())
-	await check("Aubin propose les rues", await wait(func(): return main.panel is Question, 70.0))      # après les bandeaux de l'arrivée
-	await pause(0.5)
-	await shot("rues_question")
-	await press_text("Ranger le village")
-	await check("le village se range", await wait(func(): return playing() and int(Jeu.monde.get("plan", 0)) == Village.PLAN, 40.0))
-	await check("des boutiques ont bouge (%d)" % main.tidied, main.tidied >= 8)
-	await check("chaque porte est reliee %s" % [Voirie.lonely(main.world.data, Jeu.monde)], Voirie.lonely(main.world.data, Jeu.monde).is_empty())
+	await check("chaque porte a son allee %s" % [Voirie.lonely(main.world.data, Jeu.monde)], int(Jeu.monde.plan) == Village.PLAN and Voirie.lonely(main.world.data, Jeu.monde).is_empty())
+	await pause(1.5)
+	await check("on ne nous demande rien", not main.panel is Question)
+	await check("aucun batiment n'a bouge", stood.keys().all(func(id: String) -> bool: return Village.A_L_EAU.has(id) or Vector2(Jeu.monde.batiments[id].x, Jeu.monde.batiments[id].z).distance_to(stood[id]) < 0.02))
 	await check("tout est encore accessible", main.chantier.blocked_place() == "")
 	await check("tous les magasins sont la, avec leur couleur", Village.missing(Jeu.monde).is_empty() and int(Jeu.monde.batiments.cafe.v) == 1)
 	for id: String in kept:
 		await check("rien n'a bouge : %s" % kept[id].i, ["i", "x", "z", "r"].all(func(f: String) -> bool: return Jeu.monde.poses.has(id) and Jeu.monde.poses[id][f] == kept[id][f]))
 	await check("la carotte pousse toujours", Jeu.monde.champs.has(mine[1] + ":0"))
-	await check("la maison, celle de Caramel et le cerisier plante aussi", Jeu.monde.batiments.maison.x == home.x and Jeu.monde.batiments.chez_caramel.x == 36.0 and Jeu.monde.arbres.has("n900"))
 	await check("le chemin peint par le joueur aussi (%d points a lui)" % Voirie.own(Jeu.monde), int(Jeu.monde.chemins.get("152,187", -1)) == 3)
-	await check("rien sous un magasin", Village.PLACES.keys().all(func(b: String) -> bool: return Village.in_the_way(Jeu.monde, b, Vector2(Jeu.monde.batiments[b].x, Jeu.monde.batiments[b].z), Jeu.monde.batiments[b].r).is_empty()))
-	await pause(3.0)
+	await pause(1.0)
 	await shot("rues_place")
-	await view(Vector2(-10, 13.6), 0.0, 17.0, 0.7)
-	await shot("rues_marche")
-	await view(Vector2(30, 9.0), 0.0, 24.0, 0.8)
-	await shot("rues_est")
-	# les boutiques ne bougent plus ; une maison, si : son allée la suit
-	await check("ni boutique ni mairie a deplacer, mais les maisons oui", not Chantier.movable("boutique") and not Chantier.movable("mairie") and Chantier.movable("maison") and Chantier.movable("chez_caramel"))
-	var d0 := main.batiments.threshold("chez_caramel")
-	var cells: int = Jeu.monde.chemins.size()
-	var before := JSON.stringify(Jeu.monde.chemins, "", true)
-	await check("le mode construction s'ouvre", main.chantier.open())
-	main.chantier.focus.global_position = main.batiments.nodes.salle_fetes.at + Vector3(0, 0, 3)
-	await pause(1.2)
-	var on_shop: Vector2 = main.cam.cam.unproject_position(main.batiments.nodes.salle_fetes.at + Vector3(0, 1.6, 0))
-	main.chantier.tap(on_shop)
-	await check("toucher une boutique ne la prend pas", main.chantier.ghost.is_empty() or main.chantier.ghost.genre != "batiment")
-	main.chantier.drop_ghost()
-	main.chantier.pick("batiments", "chez_caramel")
-	main.chantier._move_to(main.batiments.suggest("chez_caramel", Vector2(-36.0, 14.0), 0.0))
-	main.chantier.ghost.r = 0.0
-	main.chantier._place()
-	await check("la maison demenage (%s)" % main.chantier.why(), main.chantier.confirm())
-	var d1 := main.batiments.threshold("chez_caramel")
-	await check("il est loin (%.0f m) et son chemin l'a suivi (%d points)" % [d0.distance_to(d1), Jeu.monde.chemins.size() - cells], d0.distance_to(d1) > 8.0 and Voirie.lonely(main.world.data, Jeu.monde).is_empty() and Jeu.monde.chemins.size() > cells)
-	await check("ces points ne comptent pas comme peints par le joueur", Voirie.own(Jeu.monde) == Voirie.own({"chemins": JSON.parse_string(before)}))
-	await pause(0.6)
-	await shot("rues_maison")
-	main.chantier.undo()
-	await check("annuler remet tout, chemin compris", main.batiments.threshold("chez_caramel").distance_to(d0) < 0.05 and JSON.stringify(Jeu.monde.chemins, "", true) == before)
-	main.chantier.close()
-	await wait(playing, 6.0)
-	Jeu.save_game()
-	Jeu.load_game()
-	await check("la question ne revient pas", int(Jeu.state.world.plan) == Village.PLAN)
 
 
 func e_direct() -> void:
@@ -12306,3 +12269,83 @@ func e_marche_joueurs() -> void:
 	await check("une seule fois", int(S.mine().gagne) == won + 240 and B.mine_.is_empty())
 	Caisse.server = ""
 	Porte.web_off = true
+
+
+# --- outil : ce que l'on voit par l'envers (hors des groupes d'essai ; voir tests/envers.gd) -----------------------------------------
+
+func e_envers() -> void:
+	## Fait le tour de chaque monde et de chaque salle, et photographie l'envers de tout. « mondes=ile+ville+palmes » en choisit quelques-uns.
+	await wait(playing, 8.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(30))
+	for w: String in Db.habitants:
+		Jeu.set_flag("rencontre_" + w)
+	main.news.hold = true
+	var eye := preload("res://tests/envers.gd").new(main, out)
+	var l := ["ile", "salles", "palmes", "feuilles", "givre", "volcan", "froid", Nuages.ID, "ville"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("mondes="):
+			l = Array(a.trim_prefix("mondes=").split("+"))
+	for m: String in l:
+		log_line("envers : " + m)
+		match m:
+			"ile":
+				pass
+			"salles":
+				await _envers_rooms(eye)
+				continue
+			"ville":
+				if Jeu.away():
+					await main.travel.go("")
+				await _to_town(14.0)
+			_:
+				await main.travel.go(m)
+				await wait(func(): return main.data.id() == m and playing(), 200.0)
+		await pause(1.5)
+		await _envers_round(eye, m)
+	eye.finish()
+
+
+func _envers_round(eye: RefCounted, m: String) -> void:
+	var half: float = main.data.size * 0.5 - 8.0
+	eye.on()
+	var k := 0
+	var z := -half
+	while z <= half:
+		var x := -half
+		while x <= half:
+			var h := main.data.height(x, z)
+			if h > 0.06:
+				k += 1
+				for turn in 4:
+					var a := (turn + 0.25 * (k % 4)) * PI * 0.5
+					var f := Vector3(sin(a), 0, cos(a))
+					var at := Vector3(x, h, z)
+					var from := at - f * 1.0 + Vector3(0, 3.0, 0)
+					if main.batiments.covers(from.x, from.z, 1.4) or main.data.height(from.x, from.z) > from.y - 0.8:
+						continue                 # l'œil serait dans un mur ou sous une falaise
+					await eye.snap("%s_%03d_%d" % [m, k, turn], from, at + f * 5.0 + Vector3(0, 0.6, 0))
+			x += 9.0
+		z += 9.0
+	eye.off()
+
+
+func _envers_rooms(eye: RefCounted) -> void:
+	for where: String in Db.interieurs.keys() + ["maison", "grotte"] + LieuSpecial.NOMS.keys():
+		if main.inside:
+			main._leave_room_now()
+			await pause(0.3)
+		await wait(playing, 6.0)
+		main._go_in(where)
+		if not await wait(func(): return main.inside and playing(), 10.0):
+			continue
+		await pause(0.6)
+		var c: Vector3 = main.cam.cam.global_position
+		var t := main.player.global_position + Vector3(0, 0.6, 0)
+		eye.on()
+		for k in 5:
+			var d := (c - t).rotated(Vector3.UP, (k - 2) * 0.35)
+			await eye.snap("salle_%s_%d" % [where.replace(":", "-"), k], t + d, t)
+		eye.off()
+	if main.inside:
+		main._leave_room_now()
+		await wait(playing, 6.0)

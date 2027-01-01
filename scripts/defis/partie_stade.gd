@@ -6,6 +6,10 @@ extends PartieDefi
 const COULS := [Color("#f0705e"), Color("#4f8fe0")]
 const PRES := 1.65                   ## d'où l'on peut tirer
 const TIR := 12.0
+const SPRINT := 1.40                 ## « Courir » : on file plus vite que tout le monde…
+const SOUFFLE := 3.0                 ## …pendant tant de secondes,
+const REPOS := 4.5                   ## et il en faut tant pour reprendre son souffle
+const ELAN := 0.34                   ## ce que la course ajoute à un tir
 
 var stade: LieuStade
 var balls: Array[BallonGeant] = []
@@ -14,6 +18,11 @@ var side := 0
 var folk := {}                       ## clé -> {k, pal, id, nom, body, froid, assis}
 var robot := Callable()              ## pour les essais : à la place du doigt
 
+var breath := 1.0                    ## le souffle qui me reste, de 0 à 1
+var sprinting := false
+var _wish := 0.0                     ## « Tirer » touché un peu trop tôt : le tir part dès que le ballon est à portée
+var _wish_high := false
+var _dust := 0.0
 var _cool := 0.0
 var _spread_t := 0.0
 var _mute := 0.0                     ## je viens de tirer : je crois mes yeux plutôt que le réseau
@@ -75,6 +84,50 @@ func drive() -> Vector2:
 	return super()
 
 
+# --- courir -------------------------------------------------------------------------------------------------------------------------
+
+func add_sprint(at: Vector2, r := 60.0) -> void:
+	pad.add_key("course", "chaussures", Style.MENTHE, r, at, "Courir")
+	pad.keys.course["assez"] = 0.22
+
+
+func sprint() -> void:
+	## On le touche une fois, et l'on file tant qu'il reste du souffle : l'autre pouce est libre pour tirer.
+	if sprinting or breath < 0.22 or not running or not may_move():
+		return
+	sprinting = true
+	Son.play("elan", -9.0, 1.25)
+	Settings.vibrate(15)
+
+
+func _breathe(delta: float) -> void:
+	_cool = maxf(0.0, _cool - delta)
+	_mute = maxf(0.0, _mute - delta)
+	if sprinting:
+		breath = maxf(0.0, breath - delta / SOUFFLE)
+		if breath <= 0.0 or not may_move() or drive().length() < 0.2 or float(mine().assis) > 0.0:
+			sprinting = false
+		_dust -= delta
+		if _dust <= 0.0 and main.player.speed > 3.0:
+			_dust = 0.16
+			main.fx.burst("poussiere", main.player.global_position + Vector3(0, 0.05, 0), 3)
+	else:
+		breath = minf(1.0, breath + delta / REPOS)
+	main.player.sway = SPRINT if sprinting else 1.0
+	if pad.keys.has("course"):
+		pad.keys.course.gauge = breath
+		pad.keys.course.on = may_move()
+	if _wish > 0.0:
+		_wish -= delta
+		if _cool <= 0.0 and _in_reach(nearest_ball(me_at())):
+			_wish = 0.0
+			shoot(_wish_high)
+
+
+func _in_reach(b: BallonGeant) -> bool:
+	return b != null and b.p.y <= 2.0 and b.at2().distance_to(me_at()) <= PRES + main.player.speed * 0.05
+
+
 # --- pousser et tirer ---------------------------------------------------------------------------------------------------------------
 
 func _contacts(delta: float) -> void:
@@ -113,18 +166,21 @@ func shoot(high := false) -> bool:
 	## Mon tir, dans le ballon le plus proche.
 	if _cool > 0.0 or not running or not may_move() or float(mine().assis) > 0.0:
 		return false
-	_cool = 0.42
-	var p := me_at()
-	var b := nearest_ball(p)
+	var b := nearest_ball(me_at())
 	var pl := main.player
-	pl.avatar.play_action("tir")
-	if b == null or b.at2().distance_to(p) > PRES or b.p.y > 2.0:
+	pl.avatar.play_action("tir", 0.06, 1.35)
+	if not _in_reach(b):
+		_cool = 0.12
+		_wish = 0.50
+		_wish_high = high
 		Son.play("lancer", -12.0, 0.9)
 		return false
+	_cool = 0.42
+	_wish = 0.0
 	var way := aim(str(recess.me()), b, pl.dir)
 	pl.dir = way
 	pl.rotation.y = atan2(way.x, way.y)
-	_kick(b, way, TIR if not high else TIR * 0.66, 3.4 if not high else 8.2)
+	_kick(b, way, (TIR if not high else TIR * 0.66) + pl.speed * ELAN, 3.4 if not high else 8.2)
 	_mute = 0.30
 	Settings.vibrate(25)
 	if not boss:
@@ -208,7 +264,7 @@ func _hear_push(from: int, d: Dictionary) -> void:
 		return
 	var b := balls[i]
 	b.p = b.p.lerp(to, 0.7)
-	b.v = Vector3(Protocole.real(v[0], -14, 14), Protocole.real(v[1], -9, 9), Protocole.real(v[2], -14, 14))
+	b.v = Vector3(Protocole.real(v[0], -16, 16), Protocole.real(v[1], -9, 9), Protocole.real(v[2], -16, 16))
 	if d.get("f") == true:
 		Son.play("frappe", -7.0)
 		kicked(str(from), b)
@@ -218,6 +274,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(main) and is_instance_valid(main.player):
 		main.player.avatar.stop_action()
 		main.player.floored = false
+		main.player.sway = 1.0
 	super()
 
 

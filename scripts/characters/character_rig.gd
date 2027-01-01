@@ -95,7 +95,14 @@ func play_loop(n: String, blend := 0.2, speed := 1.0) -> void:
 		anim.speed_scale = speed
 
 
-func play_action(n: String, blend := 0.12) -> void:
+const EN_COURANT := ["tir"]          ## ces gestes-là se font sans s'arrêter de courir
+
+
+func on_the_run() -> bool:
+	return _action in EN_COURANT
+
+
+func play_action(n: String, blend := 0.12, rate := 1.0) -> void:
 	## Joue une action unique puis revient à la boucle en cours.
 	if n in Gestes.TOUS:
 		Gestes.teach(self)
@@ -103,7 +110,9 @@ func play_action(n: String, blend := 0.12) -> void:
 		action_finished.emit(n)
 		return
 	_action = n
-	anim.speed_scale = 1.0
+	anim.speed_scale = rate
+	if anim.current_animation == n:
+		anim.stop(true)                  # le même geste deux fois de suite : il repart du début
 	anim.play(n, blend)
 	action_started.emit(n)
 

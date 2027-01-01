@@ -179,7 +179,7 @@ func _draw_wire(delta: float) -> void:
 func gesture(n: String) -> void:
 	if n == "merveille":
 		avatar.wonder()
-	elif avatar.has_anim(n):
+	elif avatar.has_anim(n) or n in Gestes.TOUS:
 		avatar.play_action(n)
 
 
@@ -253,6 +253,8 @@ func _animate(delta: float) -> void:
 		avatar.play_loop(pose, 0.25)
 		return
 	if speed > 0.22:
+		if avatar.on_the_run():
+			return
 		if avatar.in_action():
 			avatar.stop_action()
 		var run := speed > 2.6

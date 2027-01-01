@@ -143,7 +143,7 @@ func _settle(before: Vector2, delta: float) -> void:
 			y += sin(_hop * PI) * _high
 	global_position = Vector3(at.x, y, at.y)
 	rotation.y = lerp_angle(rotation.y, atan2(face.x, face.y), 1.0 - exp(-delta * 12.0))
-	if rig.in_action() and speed < 0.5:
+	if rig.in_action() and (speed < 0.5 or rig.on_the_run()):
 		return
 	if speed > 0.35:
 		if rig.in_action():

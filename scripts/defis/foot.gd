@@ -26,10 +26,11 @@ func _prepare(d: Dictionary) -> void:
 	for id: Variant in Protocole.dict(d.get("camps")):
 		sides[int(id)] = clampi(int(d.camps[id]), 0, 1)
 	side = int(sides.get(recess.me(), 0))
-	add_pad("Glisse pour courir")
+	add_pad("Glisse pour te déplacer")
 	pad.add_key("tir", "foot", Style.CORAIL, 88, Vector2(130, 132), "Tirer")
 	pad.add_key("lob", "monter", Style.SOLEIL.darkened(0.04), 58, Vector2(300, 90), "En cloche")
-	pad.add_key("saut", "saut", Style.CIEL, 54, Vector2(104, 290), "Sauter")
+	pad.add_key("saut", "saut", Style.CIEL, 54, Vector2(104, 300), "Sauter")
+	add_sprint(Vector2(262, 246))
 	pad.hit.connect(_on_key)
 	var who: Array = d.get("qui", [])
 	var n := 0
@@ -102,13 +103,14 @@ func _on_key(id: String) -> void:
 			shoot()
 		"lob":
 			shoot(true)
+		"course":
+			sprint()
 		"saut":
 			main.player.jump()
 
 
 func _turn(delta: float) -> void:
-	_cool = maxf(0.0, _cool - delta)
-	_mute = maxf(0.0, _mute - delta)
+	_breathe(delta)
 	_shake = maxf(0.0, _shake - delta * 2.0)
 	if Input.is_key_pressed(KEY_SPACE):
 		shoot()
@@ -260,7 +262,7 @@ func _think(key: String, x: Dictionary, delta: float) -> void:
 			var miss := [0.42, 0.26, 0.13][rank] as float
 			var way := to.rotated(randf_range(-miss, miss))
 			c.face = way
-			c.rig.play_action("tir")
+			c.rig.play_action("tir", 0.06, 1.35)
 			_kick(ball, way, TIR * [0.78, 0.88, 0.98][rank], randf_range(2.2, 4.4))
 			last = key
 
@@ -274,7 +276,7 @@ func hears(from: int, d: Dictionary) -> void:
 			if chief:
 				last = str(from)
 				if folk.has(str(from)) and is_instance_valid(folk[str(from)].body) and folk[str(from)].body is Ami:
-					(folk[str(from)].body as Ami).avatar.play_action("tir")
+					(folk[str(from)].body as Ami).avatar.play_action("tir", 0.06, 1.35)
 				Son.play("frappe", -6.0)
 		"suite":
 			if chief and not boss:
