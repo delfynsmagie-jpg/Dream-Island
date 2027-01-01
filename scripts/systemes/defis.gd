@@ -1224,6 +1224,8 @@ func _gone(id: int) -> void:
 		var n := _name(id)
 		game.left_by(id)
 		if chief and not game.boss:
+			if step == "jeu" and relay(game, n):
+				return
 			main.hud.toast("%s est parti : la partie s'arrête" % n, Style.icon("amis"))
 			if game.keeps() and step == "jeu":
 				game.over()

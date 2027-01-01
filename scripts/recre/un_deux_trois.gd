@@ -41,6 +41,7 @@ var _last := Vector2.INF
 var _held := 0.0                     ## vu : on ne bouge plus un instant
 var _spared := -1                    ## le regard qui m'a déjà vu
 var _first := -1.0                   ## quand le premier l'a touché
+var _again := 0.0
 var _head: Node3D
 var _rays: Node3D
 var _lane: StandardMaterial3D
@@ -253,6 +254,11 @@ func _judge(x: float, delta: float) -> void:
 			main.player.locked = false
 		return
 	if arrived:
+		# il l'a dit une fois ; tant que ce n'est pas au tableau (celui qui menait est peut-être parti à cet instant), il le redit
+		_again -= delta
+		if not boss and my_key() not in order and _again <= 0.0:
+			_again = 1.0
+			recess.tell({"e": "touche"})
 		return
 	# bouger, c'est marcher ou sauter soi-même : qui a lâché le manche n'est jamais puni, même bousculé, même si son téléphone s'est figé
 	var walks := v > 0.6 and (main.player.stick.length() > 0.12 or not main.player.path.is_empty())
@@ -261,6 +267,7 @@ func _judge(x: float, delta: float) -> void:
 		return
 	if p.distance_to(LUI) < TOUCHE:
 		arrived = true
+		_again = 1.0
 		if boss:
 			_arrive(my_key())
 		else:
@@ -375,6 +382,14 @@ func _between(x: float) -> void:
 		for k in pals.size():
 			pals[k].put(_line_spot(crew.size() + k), Vector2(0, -1))
 			pals[k].frozen = 0.0
+
+
+func lead() -> void:
+	super()
+	_bots_ready()
+	for c in pals:
+		c.job.fini = "b%d" % int(c.job.k) in order
+	_first = t if not order.is_empty() else -1.0      # les derniers ont encore tout le temps d'arriver
 
 
 # --- les habitants --------------------------------------------------------------------------------------------------------------------------------
@@ -495,7 +510,7 @@ func _paint() -> void:
 		var mine := key == my_key()
 		var at := Vector2(lerpf(a, b - 20, k), c.y + (0.0 if mine else (keys().find(key) % 5 - 2) * 11.0))
 		draw_circle(at, 17.0 if mine else 10.0, Color.WHITE, true, -1.0, true)
-		draw_circle(at, 13.0 if mine else 8.0, TEINTES[keys().find(key) % TEINTES.size()], true, -1.0, true)
+		draw_circle(at, 13.0 if mine else 8.0, tint(key), true, -1.0, true)
 	var sun := Vector2(b + 8, c.y)
 	var on := _looks
 	for k in 10:

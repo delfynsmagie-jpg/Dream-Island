@@ -27,3 +27,13 @@ func tell(_d: Dictionary) -> void:
 
 func ask_quit() -> void:
 	pass
+
+
+func relay(g: PartieRecre, who: String) -> bool:
+	## Celui qui menait est parti. Le premier de ceux qui restent prend la suite : la liste est la même partout, chacun sait donc qui c'est.
+	if not g.running or g.crew.is_empty() or not g.may_go_on():
+		return false
+	if int(g.crew[0]) == me():
+		g.lead()
+	g.say("%s est parti, on continue !" % who, 2.4, Color("#ffe08a"))
+	return true

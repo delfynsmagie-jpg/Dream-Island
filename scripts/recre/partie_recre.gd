@@ -74,6 +74,16 @@ func left_by(id: int) -> void:
 	crew.erase(id)
 
 
+func may_go_on() -> bool:
+	## Celui qui mène s'en va : un autre téléphone peut-il prendre la suite ?
+	return false
+
+
+func lead() -> void:
+	## C'est à moi de mener, maintenant. Chaque jeu reprend ici ce que seul celui qui mène savait.
+	boss = true
+
+
 func result() -> Dictionary:
 	## {etoiles, part (0 à 1), mot, lignes, gagne}
 	return {"etoiles": 0, "part": 0.0, "mot": "", "lignes": [], "gagne": false}

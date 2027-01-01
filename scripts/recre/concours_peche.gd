@@ -23,6 +23,8 @@ var _all := []                       ## un tirage de la mer d'aujourd'hui, du pl
 var _ready_ := {}                    ## qui a rangé sa ligne
 var _scale: Node3D
 var _lead := ""
+var _own := []                       ## ma plus grosse prise, telle que je l'ai sortie : [poisson, centimètres]
+var _again := 0.0
 
 
 func _prepare(d: Dictionary) -> void:
@@ -118,6 +120,17 @@ func _turn(delta: float) -> void:
 			over()
 	else:
 		_drift(delta)
+		# ma plus grosse prise n'est toujours pas au tableau (celui qui menait est parti à cet instant) : je la montre à nouveau
+		_again -= delta
+		if _again <= 0.0 and not _own.is_empty() and roundi(float(_own[1]) * 10.0) > int(points.get(my_key(), 0)):
+			_again = 3.0
+			recess.tell({"e": "poisson", "i": _own[0], "cm": _own[1]})
+
+
+func lead() -> void:
+	super()
+	if not _own.is_empty() and roundi(float(_own[1]) * 10.0) > int(points.get(my_key(), 0)):
+		_weigh(my_key(), _own[0], _own[1])
 
 
 func _bell() -> void:
@@ -145,6 +158,9 @@ func _landed(id: String, cm: float) -> void:
 	if not running:
 		return
 	catches += 1
+	if _own.is_empty() or cm > float(_own[1]):
+		_own = [id, cm]
+		_again = 3.0
 	if boss:
 		_weigh(my_key(), id, cm)
 	else:

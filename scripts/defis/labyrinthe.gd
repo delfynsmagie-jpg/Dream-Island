@@ -29,6 +29,8 @@ var _say_in := 6.0
 var _told := {}
 var _job := {}                       ## ce que fait l'habitant : {porte, dalle}
 var _from := Vector2i(-9, -9)
+var _noted := false                  ## celui qui mène sait que j'ai sonné la cloche
+var _again := 0.0
 
 
 func _prepare(d: Dictionary) -> void:
@@ -108,6 +110,15 @@ func _turn(delta: float) -> void:
 		_follow(delta)
 	if not arrived.has(recess.me()) and p.distance_to(lab.at(maze.goal)) < 1.05:
 		_ring()
+	_again -= delta
+	if not boss and _again <= 0.0:
+		# ce que j'ai dit à l'instant où celui qui menait s'en allait s'est perdu : je le redis au suivant
+		_again = 2.0
+		for k in lab.doors.size():
+			if k not in found:
+				_told.erase("cle%d" % k)
+		if arrived.has(recess.me()) and not _noted:
+			recess.tell({"e": "sonne"})
 	if _mark_t > 0.0:
 		_mark_t -= delta
 		for k in _marks_.size():
@@ -430,15 +441,27 @@ func hears(from: int, d: Dictionary) -> void:
 				if _first < 0.0:
 					_first = t
 				_rung(from)
+			if boss and arrived.has(from):
 				recess.tell({"e": "cloche", "q": from})
 		"cloche":
 			var who := Protocole.num(d.get("q"), 0, 1 << 30)
+			if who == recess.me():
+				_noted = true
 			if not boss and who in crew and who != recess.me() and not arrived.has(who):
 				arrived[who] = t
 				_rung(who)
 		"fini":
 			if not boss and running:
 				over()
+
+
+func may_go_on() -> bool:
+	return true
+
+
+func lead() -> void:
+	super()
+	_first = arrived.values().min() if not arrived.is_empty() else -1.0
 
 
 func left_by(id: int) -> void:

@@ -8,6 +8,7 @@ const TEINTES := [Color("#ffb52e"), Color("#7db8f2"), Color("#ff8d78"), Color("#
 var full := 8                        ## combien l'on est en tout, habitants compris
 var points := {}                     ## clé -> points
 var gone := []                       ## ceux qui n'ont plus de cœur : leur ligne reste, en gris
+var _hue := {}                       ## clé -> sa couleur : elle ne change pas si quelqu'un s'en va
 var _fresh := {}                     ## clé -> instant où ses points ont changé : la ligne s'éclaire
 
 
@@ -23,14 +24,24 @@ func _fill(d: Dictionary, spot: Callable, look := Vector2(0, -1)) -> void:
 		pals.append(c)
 	for key: String in keys():
 		points[key] = 0
-	var j := 0
 	for key: String in keys():
 		var b := body(key)
 		if b:
-			var r := ring(TEINTES[j % TEINTES.size()], 0.46)
+			var r := ring(tint(key), 0.46)
 			b.add_child(r)
 			marks.append(r)
-		j += 1
+
+
+func tint(key: String) -> Color:
+	if _hue.is_empty():
+		var l := keys()
+		for k in l.size():
+			_hue[l[k]] = TEINTES[k % TEINTES.size()]
+	return _hue.get(key, TEINTES[0])
+
+
+func may_go_on() -> bool:
+	return true                      # chacun joue pour soi : la partie n'a pas besoin de celui qui l'a ouverte
 
 
 func keys() -> Array:
@@ -167,7 +178,7 @@ func _board(unit := "", rows := 5) -> void:
 		var glow := clampf(1.0 - (_clock - float(_fresh.get(key, -9.0))) / 1.2, 0.0, 1.0)
 		if key == mine or glow > 0.0:
 			draw_style_box(Style.box(Color(Style.SOLEIL, 0.28 + 0.5 * glow) if key != mine else Color(Style.LAVANDE, 0.22 + 0.5 * glow), 16, 0, 0), Rect2(at.x + 6, y + 1, w - 12, h - 2))
-		var c: Color = TEINTES[keys().find(key) % TEINTES.size()]
+		var c := tint(key)
 		draw_circle(Vector2(at.x + 24, y + h * 0.5), 8.0, c, true, -1.0, true)
 		var s := _show_points(key) + unit
 		var sw := Style.F_TITRE.get_string_size(Langue.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

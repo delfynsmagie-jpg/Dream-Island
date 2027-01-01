@@ -281,6 +281,14 @@ func left_by(id: int) -> void:
 	crew.erase(id)
 
 
+func lead() -> void:
+	super()
+	for k in rows.size():                # ce que le public demande en ce moment aux habitants a déjà été compté
+		var a := asking(k)
+		if not a.is_empty():
+			_bots["%d:%d:%d" % [k, a[0], a[1]]] = true
+
+
 # --- le résultat -------------------------------------------------------------------------------------------------------------------------------------
 
 func result() -> Dictionary:

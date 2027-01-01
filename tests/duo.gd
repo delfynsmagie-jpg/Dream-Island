@@ -7233,3 +7233,126 @@ func ami_foule() -> void:
 	await _leave_kiosk()
 	await until("fin_foule", 120.0)
 
+
+# --- celui qui a ouvert la partie s'en va : les autres continuent ------------------------------------------------------------------------
+
+func hote_releve() -> void:
+	## Mika ouvre « 1, 2, 3, soleil », un quiz, puis le labyrinthe, et s'en va à chaque fois au milieu : Zoé et Noa finissent sans lui.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Jeu.state.eclats = Jeu.threshold(17)
+	await _embark()
+	await must("Mika anime la ville", await real_wait(func(): return main.share.role == "hote" and main.share.town.step == "anime", 20.0))
+	flag("a_en_ville")
+	await must("deux amis arrivent en ville", await real_wait(func(): return main.share.players() == 3, 250.0))
+	var r := main.recess
+	for what: String in ["soleil", "quiz", "peche", "parade"]:
+		await _open_kiosk(what, "")
+		flag("a_ouvre_" + what)
+		await must("les deux s'inscrivent (%s)" % what, await real_wait(func(): return r.room.get("eq", []).size() == 3, 90.0))
+		r._wait_ui.start.emit()
+		await must("la partie commence (%s)" % what, await real_wait(func(): return r.step == "jeu" and r.game != null, 20.0))
+		await real_wait(func(): return r.game.t > 7.0, 40.0)
+		r.ask_quit()
+		await real_wait(func(): return main.panel is Question, 5.0)
+		await press_text("Arrêter")
+		await check("Mika est revenu au kiosque, sans resultat (%s)" % what, await real_wait(func(): return r.step == "" and r.game == null and playing(), 15.0) and int(Jeu.state.stats.get("recre_" + what, 0)) == 0)
+		flag("a_part_" + what)
+		for k: int in [1, 2]:
+			await until("b_fini_%s_%d" % [what, k], 300.0)
+	var d := main.defis
+	await main._go_in("labyrinthe")
+	await must("dans le jardin", await real_wait(func(): return d.house() == "labyrinthe" and playing(), 25.0))
+	d._open_room("labyrinthe", 0)
+	flag("a_ouvre_haies")
+	await must("les deux s'inscrivent (haies)", await real_wait(func(): return d.room.get("eq", []).size() == 3, 90.0))
+	d._start_room()
+	await must("la partie commence (haies)", await real_wait(func(): return d.game != null and d.game.running, 30.0))
+	await real_wait(func(): return d.game.t > 4.0, 30.0)
+	d.ask_quit()
+	await real_wait(func(): return main.panel is Question, 5.0)
+	await press_text("Arrêter")
+	await check("Mika est revenu sur la terrasse", await real_wait(func(): return d.step == "" and d.game == null and playing(), 15.0))
+	flag("a_part_haies")
+	for k: int in [1, 2]:
+		await until("b_fini_haies_%d" % k, 300.0)
+	flag("fin_a")
+
+
+func _next_leader(what: String, g: PartieRecre) -> void:
+	## Mika vient de partir : un seul des deux qui restent mène maintenant.
+	await until("a_part_" + what, 120.0)
+	await check("Mika parti, la partie continue (%s)" % what, await real_wait(func(): return g.crew.size() == 2, 15.0) and g.running)
+	flag("b_mene_%s_%d" % [what, num], "oui" if g.boss else "non")
+	var other := await until("b_mene_%s_%d" % [what, 3 - num], 30.0)
+	await check("un seul de nous deux mene (moi %s, l'autre %s)" % [g.boss, other], (other == "oui") != g.boss)
+
+
+func ami_releve() -> void:
+	await _in_town(["Zoé", "Noa"][num - 1], {"skin": num, "hair": num + 1})
+	Jeu.state.eclats = Jeu.threshold(16)
+	await until("a_en_ville", 250.0)
+	await get_tree().create_timer(num * 1.5).timeout
+	await _embark()
+	await must("la ville de Mika est trouvee", await real_wait(func(): return main.share.role == "ami" and main.share.stage == "joue", 40.0))
+	var r := main.recess
+	for what: String in ["soleil", "quiz", "peche", "parade"]:
+		await until("a_ouvre_" + what, 300.0)
+		await real_wait(func(): return not r.offer().is_empty() and r.offer().g == what, 40.0)
+		await get_tree().create_timer(num * 0.8).timeout
+		r.join_soon()
+		await must("inscrit (%s)" % what, await real_wait(func(): return r.step == "attente" and r.room.chef == 1, 40.0))
+		await must("la partie de Mika commence (%s)" % what, await real_wait(func(): return r.step == "jeu" and r.game != null, 120.0))
+		var g := r.game as JeuChacun
+		await check("trois joueurs, et Mika mene (%s)" % what, g.crew.size() == 3 and not g.boss)
+		if what == "soleil":
+			_sun_robot(g as UnDeuxTrois)      # il court pendant que l'on regarde le reste
+			await _next_leader(what, g)
+			while g.running:
+				await get_tree().process_frame
+		elif what in ["peche", "parade"]:
+			await _next_leader(what, g)
+			if what == "peche":
+				main.fishing.landed.emit("p_bar", 50.0 + 5.0 * num)      # chacun sort un poisson : celui qui a pris la suite les pèse tous les deux
+				await check("nos deux prises sont au tableau", await real_wait(func(): return int(g.points[g.my_key()]) == roundi(500 + 50 * num) and g.keys().filter(func(key: String) -> bool: return not key.begins_with("b") and int(g.points[key]) > 0).size() == 2, 25.0))
+			else:
+				await check("trois chars de joueurs encore, celui de Mika roule tout seul", (g as Parade).rows.has("1") and g.keys().size() == 5)
+				await real_wait(func(): return range(g.keys().size()).any(func(k: int) -> bool: return String((g as Parade).rows[k]).begins_with("b") and int(g.points[(g as Parade).rows[k]]) > 0), 90.0)
+			flag("b_vu_%s_%d" % [what, num])
+			await until("b_vu_%s_%d" % [what, 3 - num], 90.0)
+			if g.boss:
+				g.t = (ConcoursPeche.DUREE if what == "peche" else g.limit) - 3.0      # on ne joue pas tout : la fin approche
+			await real_wait(func(): return not g.running, 60.0)
+		else:
+			await _next_leader(what, g)
+			var q := g as GrandQuiz
+			var from := q._judged
+			while q.running and q._judged < from + 2:
+				if q.k_ >= 0 and not q._shut and main.player.pos2().distance_to(GrandQuiz.DALLES[q.good()]) > 1.0:
+					main.player.teleport(GrandQuiz.DALLES[q.good()] + Vector2(0.4 * num, 0.4))
+				await get_tree().process_frame
+			await check("deux questions de plus, jugees comme avant (%s)" % _rows(q), q._judged >= from + 2 and int(q.points[q.my_key()]) >= 2)
+			if q.boss:
+				for key: String in q.keys():
+					if key != q.my_key():
+						q.hearts[key] = 0          # plus personne d'autre debout : le quiz s'arrête au prochain bilan
+			await real_wait(func(): return not q.running, 60.0)
+		flag("b_points_%s_%d" % [what, num], _rows(g))
+		await check("les memes points des deux cotes (%s : %s)" % [what, _rows(g)], await until("b_points_%s_%d" % [what, 3 - num], 60.0) == _rows(g) and (what == "parade" or not g.points.has("1")))
+		await check("le resultat s'affiche (%s)" % what, await real_wait(func(): return main.panel is ConcertPanel, 20.0) and int(Jeu.state.stats.get("recre_" + what, 0)) == 1)
+		await _leave_kiosk()
+		flag("b_fini_%s_%d" % [what, num])
+	var d := main.defis
+	await until("a_ouvre_haies", 200.0)
+	await main._go_in("labyrinthe")
+	await must("dans le jardin", await real_wait(func(): return d.house() == "labyrinthe" and playing(), 25.0))
+	await real_wait(func(): return not d.offer().is_empty(), 40.0)
+	await get_tree().create_timer(num * 0.8).timeout
+	d.join_soon()
+	await must("la partie de Mika commence (haies)", await real_wait(func(): return d.game != null and d.game.running, 120.0))
+	await _next_leader("haies", d.game)
+	if num == 1:
+		flag("a_plan", str((d.game as Labyrinthe).maze.walls()).md5_text())
+	await _maze_two(num - 1)
+	flag("b_fini_haies_%d" % num)
+	await until("fin_a", 120.0)
+

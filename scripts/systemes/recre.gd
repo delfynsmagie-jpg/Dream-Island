@@ -754,8 +754,11 @@ func _gone(id: int) -> void:
 		var n := _name(id)
 		game.left_by(id)
 		if chief and not game.boss:
-			main.hud.toast("%s est parti : la partie s'arrête" % n, Style.icon("amis"))
-			_home()
+			if step != "jeu" or not relay(game, n):
+				main.hud.toast("%s est parti : la partie s'arrête" % n, Style.icon("amis"))
+				_home()
+		elif step == "jeu":
+			game.say("%s est parti" % n, 2.0, Color("#ffe08a"))
 
 
 # --- regarder passer la parade -----------------------------------------------------------------------------------------------------------------------

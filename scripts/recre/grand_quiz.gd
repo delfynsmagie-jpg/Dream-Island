@@ -176,8 +176,18 @@ func _ask(k: int) -> void:
 	_answers = {}
 	_mine = -1
 	Son.play("decouverte", -7.0, 1.1)
-	if not boss:
-		return
+	if boss:
+		_plan()
+
+
+func lead() -> void:
+	super()
+	if k_ >= 0 and not _shut:
+		_plan()                          # en pleine question : les habitants choisissent leur dalle maintenant
+
+
+func _plan() -> void:
+	## Où iront les habitants, et quand.
 	for c in pals:
 		if not alive("b%d" % int(c.job.k)):
 			continue

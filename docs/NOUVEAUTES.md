@@ -25,6 +25,10 @@ Tout se joue seul aussi : des habitants complètent toujours la partie. Et tes a
 **Et aussi**
 
 - Trois nouveaux chapitres, treize succès et six cadeaux à gagner : un soleil dormeur, le tapis du quiz, un petit char, une arche de haie, la cloche du labyrinthe et une tirelire.
+- Si celui qui a ouvert une partie s'en va, les autres continuent sans lui.
+- À la pêche, tu te remets face à l'eau après chaque prise : tu relances tout de suite.
+- Sur un téléphone lent, ton personnage marche à sa vraie vitesse, et son compagnon aussi.
+- Dans un jeu, le ventre vide ne ralentit plus personne : tout le monde court pareil.
 - Le jeu entier est traduit en anglais et en espagnol, questions du quiz comprises.
 
 ## 0.25
