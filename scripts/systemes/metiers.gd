@@ -61,6 +61,8 @@ func clear() -> void:
 	if _stand:
 		main.inter.remove(_stand)
 	_stand = null
+	if is_instance_valid(_cart):
+		_cart.queue_free()               # le chariot du facteur reste en ville
 	_cart = null
 
 

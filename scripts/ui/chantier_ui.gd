@@ -599,9 +599,9 @@ func _refresh() -> void:
 	var trying := not _look.is_empty()
 	_bar.visible = on or trying
 	_no.visible = on
-	_keep.visible = on and g.has("id") and (g.genre != "batiment" or Jeu.creative())
+	_keep.visible = on and g.has("id") and g.genre != "repere" and (g.genre != "batiment" or Jeu.creative())
 	_color.visible = on and chantier.has_colors()
-	_turn.visible = on and not (g.genre == "batiment" and Batiments.on_water(g.item)) and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur") and not (g.genre == "forme" and g.item in ["butte", "etang", "rampe", "plaine", "origine"])
+	_turn.visible = on and not (g.genre == "batiment" and Batiments.on_water(g.item)) and not (g.genre == "repere" and g.item in Places.DEDANS) and not (g.genre == "meuble" and Db.items[g.item].lieu == "mur") and not (g.genre == "forme" and g.item in ["butte", "etang", "rampe", "plaine", "origine"])
 	_ok.color = Style.MENTHE if trying or (on and g.ok) else Color("#c9c3d8")
 	_ok.queue_redraw()
 	_undo.enabled = chantier.can_undo()
@@ -641,8 +641,10 @@ func _refresh() -> void:
 		t = "%s : %d piécettes pour l'adopter" % [o.nom, int(o.prix)]
 	elif on and g.genre == "forme":
 		t = "%s : glisse-la où tu veux, puis touche le bouton vert" % Formes.info(g.item)[1]
-	elif on and Jeu.creative() and g.genre in ["batiment", "pont"]:
-		t = "%s : glisse, tourne, puis valide" % (Db.batiments[g.item].nom if g.genre == "batiment" else Terrain.PONTS[g.item].nom)
+	elif on and g.genre == "repere":
+		t = ("%s : glisse le long de la côte, il se range tout seul. Puis valide" if g.item in Places.DEDANS else "%s : glisse, tourne, puis valide") % Chantier.NOMS_REPERES[g.item]
+	elif on and g.genre in ["batiment", "pont"] and (Jeu.creative() or g.has("id")):
+		t = ("%s : glisse le long de la côte, il se range tout seul. Puis valide" if g.genre == "batiment" and Batiments.on_water(g.item) else "%s : glisse, tourne, puis valide") % (Db.batiments[g.item].nom if g.genre == "batiment" else Terrain.bridge_info(g.item).nom)
 	elif on and g.genre == "batiment" and not g.has("id"):
 		t = _offer(Plans.cost(g.item))
 	elif on and g.genre == "pont" and not g.has("id"):
@@ -670,7 +672,7 @@ func _refresh() -> void:
 	elif tab == "roche":
 		t = "Choisis un rocher en bas, ou touche un rocher que tu as posé"
 	else:
-		t = "Touche un de tes meubles ou %s pour le déplacer, ou choisis un objet en bas" % ("un bâtiment" if Jeu.creative() else "une maison")
+		t = "Touche ce que tu veux déplacer : meuble, bâtiment, arbre, rocher… ou choisis un objet en bas"
 	_status_text.text = t
 	_place_bar()
 

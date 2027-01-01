@@ -7354,3 +7354,122 @@ func ami_releve() -> void:
 	flag("b_fini_haies_%d" % num)
 	await until("fin_a", 120.0)
 
+
+
+# --- déménager : l'hôte déplace ses boutiques, sa mairie et ses ports ; l'ami les voit au même endroit, puis en déplace à son tour (0.27) ---
+
+func _move_thing(list: String, id: String, to: Vector2) -> String:
+	## En mode construction : prend cet élément et le pose là, ou au plus près. Rend « », ou la raison du refus.
+	var ch := main.chantier
+	ch.pick(list, id)
+	if ch.ghost.is_empty():
+		return "on ne peut pas le prendre"
+	ch._move_to(to)
+	ch.let_go()
+	for k in 240:
+		if ch.ghost.is_empty() or ch.ghost.ok:
+			break
+		await get_tree().process_frame       # une plage se cherche un bout de côte par image
+	if ch.ghost.is_empty() or not ch.ghost.ok:
+		var no := String(ch.ghost.get("why", "?"))
+		ch.drop_ghost()
+		return no
+	ch.confirm()
+	return "" if ch.ghost.is_empty() else "pas pose"
+
+
+func _around_marks() -> String:
+	## Ce que l'on peut faire près de chaque repère et de quelques maisons, et où : la même chose chez les deux joueurs.
+	var out := {}
+	for id: String in ["ponton", "quai", "pierre", "cabane"]:
+		var c := Places.at(id)
+		var l := []
+		for cell: Array in main.inter._cells.values():
+			for i: Interactable in cell:
+				if Vector2(i.pos.x, i.pos.z).distance_to(c) < 9.0 and i.kind in ["bateau", "embarquer", "pierre", "cabane", "quai", "ponton", "paquebot", "peche", "monter"]:
+					l.append("%s %.1f %.1f" % [i.kind, i.pos.x, i.pos.z])
+		l.sort()
+		out[id] = [snappedf(c.x, 0.1), snappedf(c.y, 0.1), l]
+	for b: String in ["boutique", "mairie", "cafe", "port", "grand_port"]:
+		var q := main.batiments.threshold(b)
+		out[b] = [snappedf(q.x, 0.1), snappedf(q.y, 0.1)]
+	return JSON.stringify(out, "", true)
+
+
+func hote_demenage() -> void:
+	state_of("Mika", {"skin": 3, "hair": 5, "hair_color": 4, "eye_color": 2})
+	Jeu.state.day = 3
+	Clock.hour = 10.0
+	Jeu.state.eclats = Jeu.threshold(21)
+	Settings.set_v("accueil", 3)
+	await _start_state()
+	await check("ile ouverte", main.share.open_island())
+	main.player.teleport(Vector2(-7.0, 1.6), Vector2(0, 1))
+	flag("code", "%s|%d" % [main.share.code, main.share.link.port])
+	await must("un ami arrive", await real_wait(func(): return main.share.company(), 120.0))
+	await give_digest("depart")
+	flag("autour0", _around_marks())
+	await until("pret")
+	await check("le mode construction s'ouvre", main.chantier.open())
+	await pause(0.5)
+	var n := 0
+	for m: Array in [["batiments", main.batiments.find("boutique"), Vector2(34.0, 12.0)], ["batiments", main.batiments.find("mairie"), Vector2(-38.0, 8.0)], ["reperes", "ponton", Vector2(44.0, 33.0)], ["reperes", "quai", Vector2(-50.0, 31.0)], ["reperes", "pierre", Vector2(-20.0, 4.0)], ["reperes", "cabane", Vector2(14.0, 31.0)]]:
+		var no := await _move_thing(m[0], m[1], m[2])
+		await check("%s deplace %s" % [m[1], no], no == "")
+		await pause(0.4)
+		n += 1
+	main.chantier.close()
+	await wait(playing, 6.0)
+	await pause(1.5)
+	await give_digest("demenage")
+	flag("autour1", _around_marks())
+	# l'ami déplace à son tour
+	await until("ami_demenage", 200.0)
+	await pause(1.5)
+	await give_digest("ami_demenage")
+	var his := await until("autour2")
+	await check("ce qu'il a deplace est ici au meme endroit", await real_wait(func() -> bool: return _around_marks() == his, 10.0))
+	await check("aucun chemin coupe (%s)" % [Voirie.lonely(main.world.data, Jeu.monde)], Voirie.lonely(main.world.data, Jeu.monde).is_empty())
+	# et l'hôte annule : tout revient, des deux côtés
+	flag("fin")
+	await until("fini_ami1", 60.0)
+
+
+func ami_demenage() -> void:
+	state_of("Zoé", {"skin": 6, "hair": 2, "hair_color": 1, "eye_color": 1, "top": ["tee", 1]})
+	Jeu.state.reserve = {}
+	Jeu.state.eclats = Jeu.threshold(21)
+	Clock.tour = 5
+	Jeu.save_game()
+	var c := (await until("code", 200.0)).split("|")
+	main.share.join(_address(), int(c[1]), c[0])
+	await must("arrive", await real_wait(func(): return main.share.stage == "joue" and playing(), 90.0))
+	await compare("depart")
+	var was := await until("autour0")
+	await check("au depart, tout est au meme endroit", await real_wait(func() -> bool: return _around_marks() == was, 10.0))
+	flag("pret")
+	await compare("demenage")
+	var his := await until("autour1", 200.0)
+	await check("tout a demenage ici aussi", his != was and await real_wait(func() -> bool: return _around_marks() == his, 12.0))
+	if _around_marks() != his:
+		log_line("    lui : %s" % his)
+		log_line("    ici : %s" % _around_marks())
+	# on entre dans une boutique déplacée, et l'on marche jusqu'au port
+	var door := main.batiments.threshold("boutique")
+	await check("la porte de la boutique est libre (%s)" % door, not main.walk.blocked(door, 0.2))
+	await check("a pied, on va de la boutique au ponton", main.walk.connected(door, main.batiments.threshold("port")))
+	# à notre tour
+	await check("le mode construction s'ouvre ici (%s)" % main.chantier.allowed(), main.chantier.open())
+	await pause(0.5)
+	for m: Array in [["batiments", main.batiments.find("cafe"), Vector2(50.0, -4.0)], ["reperes", "ponton", Vector2(-9.0, 30.0)], ["reperes", "pierre", Vector2(-28.0, -2.0)]]:
+		var no := await _move_thing(m[0], m[1], m[2])
+		await check("%s deplace %s" % [m[1], no], no == "")
+		await pause(0.6)
+	main.chantier.close()
+	await wait(playing, 6.0)
+	await pause(2.0)
+	flag("autour2", _around_marks())
+	flag("ami_demenage")
+	await compare("ami_demenage")
+	await check("aucun refus", not main.hud.find_children("*", "Label", true, false).any(func(l): return l.is_visible_in_tree() and l.text.contains("n'a pas pu garder")))
+	await until("fin", 60.0)

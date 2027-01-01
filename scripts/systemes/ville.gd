@@ -7,7 +7,6 @@ extends Systeme
 const ID := "ville"
 const NOM := "Belle-Étoile"
 const SHIP := Vector3(0.0, -0.05, 50.55)      ## le paquebot à quai, en ville
-const BERTH := Vector3(-28.5, -0.05, 42.55)   ## le même, à quai devant la plage de l'île
 const TINTS := {"teinte_a": Color("#3F5E9E"), "teinte_b": Color("#FFFFFF"), "teinte_c": Color("#D9584F"), "lueur": Color("#ffd58a")}
 
 var ship: Node3D                     ## le paquebot de l'île affichée
@@ -212,9 +211,16 @@ func _cast_off(quick := false) -> void:
 	await main.voile.open(0.4)
 	Son.play("corne", -3.0)
 	Son.play("depart", -8.0)
+	# il part droit devant, aussi loin que l'eau est libre : depuis la 0.27, le quai peut être n'importe où sur la côte
+	var run := 22.0
+	for d in 22:
+		var bow := base * Vector3(14.5 + d, 0, 0)
+		if not here() and main.data.height(bow.x, bow.z) > -0.45:
+			run = maxf(2.0, d - 1.0)
+			break
 	var tw := main.create_tween()
 	tw.tween_method(func(k: float) -> void:
-		var tr := base.translated_local(Vector3(k * 22.0, 0, 0))
+		var tr := base.translated_local(Vector3(k * run, 0, 0))
 		ship.set_meta("base", tr)
 		main.player.global_position = tr * Vector3(7.0, 2.55 + sin(k * 9.0) * 0.04, 0.0), 0.0, 1.0, 5.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await main._wait(1.8)
@@ -260,7 +266,7 @@ func _show(town: bool) -> void:
 static func dock(m: Main) -> Vector2:
 	## Devant l'embarcadère, sur l'île du joueur.
 	var p := m.batiments.threshold("grand_port")
-	return p if p != Vector2.INF else Vector2(m.places.pier.x, m.places.pier.y - 1.6)
+	return p if p != Vector2.INF else Places.at("ponton", Vector2(0, -1.6))
 
 
 # --- ce que contient la ville ----------------------------------------------------------------------------------------------
@@ -324,8 +330,27 @@ func load_world() -> void:
 		_wheel()
 		_fountain()
 	else:
-		# la passerelle monte un peu plus : le quai de l'île est plus bas que celui de la ville
-		_ship(Transform3D(Basis.IDENTITY, BERTH), Transform3D(Basis.from_scale(Vector3(1.0, 1.21, 1.0)), Vector3(-25.0, Places.DECK + 0.05, 37.95)))
+		moor()
+
+
+func moor() -> void:
+	## Le paquebot à quai devant l'île, le long du grand quai : il le suit quand on le déplace.
+	if _node == null or here():
+		return
+	if is_instance_valid(ship):
+		ship.queue_free()
+		_gang.queue_free()
+		for i in _acts:
+			main.inter.remove(i)
+		_acts.clear()
+	var turn := Basis(Vector3.UP, Places.yaw("quai"))
+	var s := Places.at("quai", Places.SHIP)
+	var g := Places.at("quai", Places.GANGWAY)
+	# la passerelle monte un peu plus : le quai de l'île est plus bas que celui de la ville
+	_ship(Transform3D(turn, Vector3(s.x, -0.05, s.y)), Transform3D(turn * Basis.from_scale(Vector3(1.0, 1.21, 1.0)), Vector3(g.x, Places.DECK + 0.05, g.y)))
+
+
+var _gang: MeshInstance3D            ## la passerelle du paquebot
 
 
 func _mesh(file: String, n: String, at: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:
@@ -360,6 +385,7 @@ func _ship(base: Transform3D, gangway: Transform3D) -> void:
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var g := _mesh("ville_decor", "passerelle", Vector3.ZERO, main.world.objet_mat)
 	g.transform = gangway
+	_gang = g
 	var foot := gangway * Vector3(0, 0, -0.8)
 	_act(Interactable.make("paquebot", foot, 1.9, "Embarquer", "ancre", {}, 2))
 	for k: float in [-8.0, 0.0, 8.0]:

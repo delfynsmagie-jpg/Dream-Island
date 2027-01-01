@@ -100,6 +100,8 @@ func clear() -> void:
 	if _stand:
 		main.inter.remove(_stand)
 	_stand = null
+	if is_instance_valid(_node):
+		_node.queue_free()               # sans cela, le kiosque de la ville restait planté sur l'île du joueur au retour
 	_node = null
 	_offer = {}
 	_drop_invite()

@@ -495,7 +495,7 @@ static func place(id: String, main: Main) -> Vector2:
 		"rencontre":
 			return main.aubin.pos2()
 		"pierre":
-			return Vector2(L.belvedere.x, L.belvedere.z) if Jeu.quest("pierre") == "toucher" else (main.aubin.pos2() if Jeu.quest("pierre") == "reveillee" or Jeu.quest("pierre") == "coquillages" and Dialogue.count_like("coquillage_*") >= 3 or Jeu.quest("pierre") == "pomme" and Jeu.count("pomme") > 0 else Vector2.INF)
+			return Places.at("pierre") if Jeu.quest("pierre") == "toucher" else (main.aubin.pos2() if Jeu.quest("pierre") == "reveillee" or Jeu.quest("pierre") == "coquillages" and Dialogue.count_like("coquillage_*") >= 3 or Jeu.quest("pierre") == "pomme" and Jeu.count("pomme") > 0 else Vector2.INF)
 		"travaux":
 			for w: Dictionary in Ouvrages.current():
 				if w.id == k:

@@ -11,7 +11,7 @@ signal changed                       ## des nouvelles du concours sont arrivées
 
 const PATIENCE := 25.0
 const TOUR := 15.0                   ## on regarde un peu avant de donner ses cœurs (le serveur en demande douze secondes)
-const SECTIONS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs", "betes", "annexes", "chemins", "relief", "eau"]
+const SECTIONS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "reperes", "champs", "betes", "annexes", "chemins", "relief", "eau"]
 const LOURD := 4 * 1024 * 1024
 const TROP := 200000                 ## une île écrite en lettres : le serveur n'en veut pas davantage
 const PRIX := [[3000, "coupe_ile_or"], [2000, "coupe_ile_argent"], [1200, "coupe_ile_bronze"]]

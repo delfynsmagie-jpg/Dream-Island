@@ -518,6 +518,7 @@ func _migrate(d: Dictionary) -> Dictionary:
 			Monde.lever_camp(d.world, d.reserve)
 		if d.get("started", false) and not d.world.has("creatif"):
 			d.flags["ile_nue"] = 1
+	Monde.roulettes(d.world)
 	d.version = VERSION
 	Monde.degager(d.get("world", {}))    # 0.23 : un rocher sur la passerelle empêchait d'entrer à l'aéroport
 	Galerie.tidy(d)                      # un achat remboursé repart d'où il vient

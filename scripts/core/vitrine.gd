@@ -149,6 +149,7 @@ static func prepare() -> void:
 	s.look = Avatar.default_look().merged({"corps": "f", "skin": 2, "hair": 3, "hair_color": 1, "eye_color": 3, "top": ["robe", 0], "hat": ["couronne", 0], "shoes": ["bottes", 0]}, true)
 	s.world = Db.read_json("res://data/vitrine.json")
 	s.world["nu"] = 1                    # son décor est celui d'une île finie : il reste
+	Monde.roulettes(s.world)
 	Jeu._whole_numbers(s.world)
 	Jeu._fill(s.world, Monde.vide(1))
 	Monde.parceller(s.world)

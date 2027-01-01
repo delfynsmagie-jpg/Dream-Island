@@ -222,6 +222,13 @@ static func _surface(d: IslandData, i: int, j: int) -> float:
 	return d.water[k] if d.water[k] > SEC else d.heights[k]
 
 
+static func drops(d: IslandData, i: int, j: int, o: Vector2i, w: float) -> bool:
+	## De ce côté, l'eau tombe-t-elle ? Le sol doit vraiment se dérober, pas seulement former une petite cuvette ; un ravin, lui, est bien assez creux.
+	if _surface(d, i + o.x * 3, j + o.y * 3) <= w - DROP:
+		return true
+	return _surface(d, i + o.x, j + o.y) < w - 0.9 and _surface(d, i + o.x * 2, j + o.y * 2) < w - 0.9
+
+
 static func find_falls(d: IslandData) -> Array:
 	## Bords où l'eau rencontre le vide, mis bout à bout pour former des nappes.
 	var out := []
@@ -237,8 +244,7 @@ static func find_falls(d: IslandData) -> Array:
 			var q := (j + o.y) * n + i + o.x
 			if q < 0 or q >= d.water.size() or d.heights[q] > w - 0.12 or d.water[q] > w - DROP:
 				continue
-			# le sol doit vraiment se dérober, pas seulement former une petite cuvette
-			if _surface(d, i + o.x * 3, j + o.y * 3) > w - DROP:
+			if not drops(d, i, j, o, w):
 				continue
 			var c := Vector2(i, j) + Vector2(o) * 0.5
 			var s := Vector2(-o.y, o.x) * 0.5

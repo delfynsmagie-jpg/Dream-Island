@@ -31,6 +31,8 @@ var world: IslandWorld
 var walk: WalkMap
 var data: IslandData
 var lights: Lumieres
+## le pont né avec l'île : il se déplace comme les autres, mais ne se construit pas
+const PONT_ORIGINE := "pont_origine"
 var bridges := {}
 
 var _base: PackedFloat32Array
@@ -915,9 +917,33 @@ func _planned(next: Dictionary, c: Vector2i) -> float:
 	return next[c] if next.has(c) else data.heights[c.y * data.n + c.x]
 
 
-func water_level(p: Vector2, reach: float) -> float:
-	## Niveau que prendrait l'eau creusée ici : celui de l'eau voisine, sinon juste sous l'herbe.
+func water_levels(points: PackedVector2Array, reach: float) -> PackedFloat32Array:
+	## Le niveau de l'eau tout au long d'un trait, décidé d'avance : un trait qui rejoint une rivière ou un étang prend son niveau dès le début,
+	## au lieu de finir par une marche dans l'eau. Là où le sol change vraiment de hauteur, le niveau change aussi : ce sera une cascade.
+	var out := PackedFloat32Array()
+	var known: Array[bool] = []
+	var cur := INF
+	for p in points:
+		var near := [false]
+		var own := water_level(p, reach, near)
+		var g := data.height(p.x, p.y)
+		if near[0] or cur == INF or absf(cur + RETRAIT - g) >= 0.80:
+			cur = own
+		out.append(cur)
+		known.append(near[0])
+	cur = INF
+	for k in range(points.size() - 1, -1, -1):
+		if not known[k] and cur != INF and absf(cur + RETRAIT - data.height(points[k].x, points[k].y)) < 0.80 and absf(out[k] - cur) <= EauDouce.DROP:
+			out[k] = cur
+		cur = out[k]
+	return out
+
+
+func water_level(p: Vector2, reach: float, near_one := []) -> float:
+	## Niveau que prendrait l'eau creusée ici : celui de l'eau voisine (near_one[0] devient vrai), sinon juste sous l'herbe.
 	var k := data.node(p.x, p.y)
+	if not near_one.is_empty():
+		near_one[0] = data.water[k] > IslandData.SEC
 	if data.water[k] > IslandData.SEC:
 		return data.water[k]
 	var g := data.heights[k]
@@ -933,11 +959,13 @@ func water_level(p: Vector2, reach: float) -> float:
 			found = w
 		elif w <= IslandData.SEC and absf(data.heights[q] - g) < 0.40:
 			best = minf(best, data.heights[q] - RETRAIT * 0.7)
+	if not near_one.is_empty():
+		near_one[0] = found >= 0.0
 	return best if found < 0.0 else found
 
 
-func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable()) -> Dictionary:
-	return soak(_band(a, b, radius, 1.4), water_level(b, radius + 1.0), blocked)
+func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable(), level := INF) -> Dictionary:
+	return soak(_band(a, b, radius, 1.4), water_level(b, radius + 1.0) if level == INF else level, blocked)
 
 
 func soak(near: Dictionary, lv: float, blocked := Callable()) -> Dictionary:
@@ -1110,6 +1138,23 @@ func tile_count() -> int:
 
 # --- ponts ------------------------------------------------------------------------------------------------
 
+static func bridge_info(s: String) -> Dictionary:
+	return PONTS.get(s, {"nom": "Vieux pont", "prix": 0, "mat": {"bois": 4}, "niv": 1, "temps": 0})
+
+
+static func is_bridge(s: String) -> bool:
+	return PONTS.has(s) or s == PONT_ORIGINE
+
+
+static func bridge_mesh(s: String) -> Mesh:
+	return Modeles.mesh("decors", "pont") if s == PONT_ORIGINE else Modeles.mesh("terrain", s)
+
+
+static func bridge_length(s: String) -> float:
+	## Longueur du modèle, avant qu'on l'étire jusqu'aux deux rives.
+	return 6.6 if s == PONT_ORIGINE else 6.0
+
+
 func find_crossing(p: Vector2, r_deg: float) -> Dictionary:
 	## Cherche les deux berges de part et d'autre d'un point d'eau, dans la direction demandée.
 	var yaw := deg_to_rad(r_deg)
@@ -1139,9 +1184,6 @@ func find_crossing(p: Vector2, r_deg: float) -> Dictionary:
 	if absf(ya - yb) > 0.45 or minf(ya, yb) < 0.25:
 		return {"non": "Les deux rives ne sont pas à la même hauteur"}
 	var c := (a + b) * 0.5
-	var g: Dictionary = data.layout.pont
-	if c.distance_to(Vector2(g.x, g.z)) < 5.0:
-		return {"non": "Il y a déjà un pont tout près"}
 	for id in Jeu.monde.ponts:
 		if Vector2(Jeu.monde.ponts[id].x, Jeu.monde.ponts[id].z).distance_to(c) < 3.6:
 			return {"non": "Il y a déjà un pont tout près"}
@@ -1156,13 +1198,13 @@ static func arch(x: float, l: float) -> float:
 
 
 func bridge_transform(o: Dictionary) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, deg_to_rad(o.r)).scaled_local(Vector3(float(o.l) / 6.0, 1, 1)), Vector3(o.x, o.y, o.z))
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(o.r)).scaled_local(Vector3(float(o.l) / bridge_length(o.s), 1, 1)), Vector3(o.x, o.y, o.z))
 
 
 func put_bridge(id: String) -> void:
 	var o: Dictionary = Jeu.monde.ponts[id]
 	var mi := MeshInstance3D.new()
-	mi.mesh = Modeles.mesh("terrain", o.s)
+	mi.mesh = bridge_mesh(o.s)
 	mi.material_override = world.objet_mat
 	mi.transform = bridge_transform(o)
 	mi.layers = 1 | 2

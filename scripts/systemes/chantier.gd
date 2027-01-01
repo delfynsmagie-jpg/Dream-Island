@@ -249,7 +249,9 @@ func undo() -> void:
 			var rec = u.listes[list][id]
 			if rec != null:
 				src[id] = rec
-				area = _grow(area, Vector2(rec.x, rec.z))
+			if rec != null or list == "reperes":      # un repère sans place écrite retourne là où il est né
+				var o := _record(list, id)
+				area = _grow(area, Vector2(o.x, o.z))
 				_show(list, id)
 	for item in u.reserve:
 		Jeu.add_stock(item, -int(u.reserve[item]))
@@ -292,7 +294,120 @@ func _keep_crops(id: String) -> void:
 
 
 func _store(list: String) -> Dictionary:
-	return poses().store if list == "poses" else Jeu.monde[list]
+	return poses().store if list == "poses" else Jeu.monde.get_or_add(list, {})
+
+
+func _record(list: String, id: String) -> Dictionary:
+	## Un élément de l'île. Un repère qui n'a jamais bougé n'est pas écrit dans la partie : il est là où il est né.
+	return Places.mark(id) if list == "reperes" and not _store(list).has(id) else _store(list)[id]
+
+
+# --- les repères : les deux ports, la Pierre d'aube, la cabane des visiteurs ----------------------------------------------------------
+
+const NOMS_REPERES := {"quai": "Le grand port", "ponton": "Le premier port", "pierre": "La Pierre d'aube", "cabane": "La cabane des visiteurs"}
+
+
+func _see_mark(id: String, on: bool) -> void:
+	## Montre ou cache un repère, avec ce qui fait bloc avec lui, pendant qu'on le promène.
+	for n: Node3D in main.places.own_of(id).get("nodes", []):
+		n.visible = on
+	if id == "cabane" and not main.batiments.cabin.is_empty():
+		main.batiments.cabin.node.visible = on
+	var b := _house_in(id)
+	if b != "" and main.batiments.nodes.has(b):
+		main.batiments.nodes[b].node.visible = on
+	if id == "quai" and is_instance_valid(main.city.ship):
+		main.city.ship.visible = on
+		main.city._gang.visible = on
+	if id == "ponton" and main.sea._boat != null and is_instance_valid(main.sea._boat) and Navigation.store().ou.is_empty():
+		main.sea._boat.visible = on
+
+
+func _house_in(id: String) -> String:
+	## Numéro du bâtiment qui fait bloc avec ce repère, « » s'il est ailleurs.
+	var b: String = Places.DEDANS.get(id, "")
+	var bid := main.batiments.find(b) if b != "" else ""
+	if bid == "" or b == "port" and not Batiments.at_sea(Vector2(Jeu.monde.batiments[bid].x, Jeu.monde.batiments[bid].z)):
+		return ""
+	return bid
+
+
+func _own_mark(id: String) -> Dictionary:
+	## Ses propres obstacles et planchers : ils ne se gênent pas eux-mêmes.
+	var r: Dictionary = main.places.own_of(id)
+	var b := _house_in(id)
+	var h: Dictionary = main.batiments.nodes.get(b, {})
+	return {"shapes": r.get("shapes", []) + h.get("shapes", []), "floors": r.get("floors", []) + h.get("floors", []), "bati": b}
+
+
+func move_mark(id: String) -> void:
+	## Ce repère vient de changer de place : on le rebâtit là où il est, avec ce qui fait bloc avec lui.
+	if id == "cabane":
+		main.welcome.rebuild()
+		return
+	main.places.put_mark(id)
+	var b: String = Places.DEDANS.get(id, "")
+	var bid := main.batiments.find(b) if b != "" else ""
+	if bid != "" and main.batiments.nodes.has(bid):
+		main.batiments.refresh(bid)
+	if id == "quai":
+		main.city.moor()
+	elif id == "ponton":
+		main.sea._moor()
+
+
+func _why_mark() -> String:
+	if ghost.item in Places.DEDANS:
+		return main.batiments.check_port(ghost.item, ghost, _own_mark(ghost.item))
+	var c := Vector2(ghost.x, ghost.z)
+	var D := main.world.data
+	var half := _half()
+	for i in 5:
+		for j in 5:
+			var q := Batiments.local2(c, deg_to_rad(ghost.r), half.x * (i - 2) * 0.5, half.y * (j - 2) * 0.5)
+			var no := D.unfit(q.x, q.y)
+			if no != "" or main.walk.floor_at(q.x, q.y) > -100.0:
+				return no if no != "" else "Il faut un sol bien sec"
+			if absf(D.height(q.x, q.y) - D.height(c.x, c.y)) > 0.45:
+				return "Le sol penche trop. Aplanis-le ou cherche plus loin"
+	var ign := poses().passing_shapes.duplicate()
+	for k in (main.batiments.cabin.get("shapes", []) if ghost.item == "cabane" else main.places.own_of(ghost.item).get("shapes", [])):
+		ign[k] = true
+	if main.walk.hit(c, half, deg_to_rad(ghost.r), ign) != WalkMap.NONE:
+		return "Un arbre, un objet ou un bâtiment gêne"
+	for z_ in main.batiments.reserved():
+		if c.distance_to(z_[0]) < float(z_[1]) + maxf(half.x, half.y):
+			return "Laisse le passage libre devant la porte"
+	return ""
+
+
+func _dress_mark() -> void:
+	_node.mesh = null
+	var add := func(file: String, mesh: String, at: Vector3, turn := 0.0, mat: Material = null) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = Modeles.mesh(file, mesh)
+		mi.material_override = mat if mat else main.world.objet_mat
+		mi.position = at
+		mi.rotation.y = turn
+		_node.add_child(mi)
+	var bid := _house_in(ghost.item)
+	var look: Material = Batiments.material(Places.DEDANS.get(ghost.item, ""), int(Jeu.monde.batiments[bid].get("v", 0))) if bid != "" else null
+	match ghost.item:
+		"quai":
+			add.call("ville_decor", "quai_ile", Vector3.ZERO)
+			if bid != "":
+				add.call("bat_grand_port", "grand_port", Vector3(Places.OFFICE.x, Places.DECK, Places.OFFICE.y), 0.0, look)
+			add.call("ville_decor", "paquebot", Vector3(Places.SHIP.x, -0.05, Places.SHIP.y), 0.0, Modeles.objet(Ville.TINTS))
+		"ponton":
+			add.call("decors", "ponton", Vector3(0, Places.JETTY, -0.8))
+			add.call("decors", "barque", Vector3(-2.05, 0.28, 6.6))
+			if bid != "":
+				add.call("bat_port", "port", Vector3(Places.HUT_AT.x, Places.JETTY, Places.HUT_AT.y), deg_to_rad(270.0), look)
+				add.call("ville_decor", "socle_port", Vector3(Places.HUT_AT.x, Places.JETTY, Places.HUT_AT.y), deg_to_rad(270.0))
+		"pierre":
+			add.call("decors", "pierre_aube", Vector3.ZERO, 0.3, main.places.stone_mat)
+		"cabane":
+			add.call("bat_cabane", "cabane", Vector3.ZERO, 0.0, main.batiments.cabin.get("mat", null))
 
 
 static func _kind_of_list(list: String) -> String:
@@ -307,6 +422,8 @@ func _show(list: String, id: String) -> void:
 			main.batiments.put(id)
 		"ponts":
 			main.terrain.put_bridge(id)
+		"reperes":
+			move_mark(id)
 		_:
 			main.nature.put(_kind_of_list(list), id)
 			if list == "arbres":
@@ -321,6 +438,8 @@ func _hide(list: String, id: String) -> void:
 			main.batiments.take_away(id)
 		"ponts":
 			main.terrain._drop_bridge(id)
+		"reperes":
+			pass                             # il se rebâtit d'un bloc quand il a trouvé sa place
 		_:
 			if list == "arbres":
 				main.pickups.unhang(id)
@@ -469,7 +588,7 @@ func pick(list: String, id: String) -> void:
 	## Reprend un élément déjà en place pour le déplacer.
 	drop_ghost()
 	tool = ""
-	var o: Dictionary = _store(list)[id]
+	var o: Dictionary = _record(list, id)
 	match list:
 		"poses":
 			ghost = {"genre": "meuble", "item": o.i, "x": o.x, "z": o.z, "r": o.r, "v": int(o.get("v", 0)), "h": float(o.get("h", 0.0)), "id": id}
@@ -483,6 +602,10 @@ func pick(list: String, id: String) -> void:
 		"ponts":
 			ghost = {"genre": "pont", "item": o.s, "x": o.x, "z": o.z, "r": o.r, "v": 0, "h": 0.0, "id": id}
 			main.terrain.bridges[id].node.visible = false
+		"reperes":
+			ghost = {"genre": "repere", "item": id, "x": o.x, "z": o.z, "r": o.r, "v": 0, "h": 0.0, "id": id}
+			main.cam.dist = maxf(main.cam.dist, 20.0 if id in Places.DEDANS else main.cam.dist)
+			_see_mark(id, false)
 		_:
 			var kind := _kind_of_list(list)
 			ghost = {"genre": kind, "item": item_of(kind, o), "x": o.x, "z": o.z, "r": float(o.get("r", 0.0)), "v": 0, "h": 0.0, "id": id}
@@ -507,7 +630,7 @@ static func item_of(kind: String, o: Dictionary) -> String:
 
 
 func list_of() -> String:
-	return {"meuble": "poses", "batiment": "batiments", "pont": "ponts", "arbre": "arbres", "buisson": "buissons", "rocher": "rochers", "fleur": "fleurs"}[ghost.genre]
+	return {"meuble": "poses", "batiment": "batiments", "pont": "ponts", "arbre": "arbres", "buisson": "buissons", "rocher": "rochers", "fleur": "fleurs", "repere": "reperes"}[ghost.genre]
 
 
 func drop_ghost() -> void:
@@ -528,6 +651,8 @@ func drop_ghost() -> void:
 			"pont":
 				if main.terrain.bridges.has(id):
 					main.terrain.bridges[id].node.visible = true
+			"repere":
+				_see_mark(id, true)
 			_:
 				if Jeu.monde[list_of()].has(id):
 					main.nature.hide_one(ghost.genre, id, false)
@@ -565,8 +690,10 @@ func _dress() -> void:
 				rock.material_override = Batiments._cliff_rock()
 				_node.add_child(rock)
 		"pont":
-			_node.mesh = Modeles.mesh("terrain", ghost.item)
+			_node.mesh = Terrain.bridge_mesh(ghost.item)
 			_node.material_override = main.world.objet_mat
+		"repere":
+			_dress_mark()
 		"fleur":
 			var it: Dictionary = Db.items[ghost.item]
 			_node.mesh = null
@@ -605,9 +732,14 @@ func _half() -> Vector2:
 			return Batiments.half_of(ghost.item)
 		"pont":
 			return Vector2(float(ghost.get("l", 5.0)) * 0.5, 0.95)
+		"repere":
+			return {"quai": Vector2(7.6, 4.5), "ponton": Vector2(1.1, 5.6), "pierre": Vector2(1.8, 1.8), "cabane": Vector2(1.44, 1.95)}[ghost.item]
 		"fleur":
 			return Vector2(0.22, 0.22)
 	return Vector2(0.55, 0.55)
+
+
+var _aim := Vector2.ZERO             ## ce que le doigt montre, avant que l'objet ne s'aligne
 
 
 func _move_to(p: Vector2, h := 0.0) -> void:
@@ -615,12 +747,15 @@ func _move_to(p: Vector2, h := 0.0) -> void:
 	if ghost.is_empty():
 		return
 	var g := GRID_IN if main.inside else GRID_OUT
+	_aim = p
 	ghost.x = snappedf(p.x, g)
 	ghost.z = snappedf(p.y, g)
 	if ghost.genre == "forme" and ghost.item == "rampe":
 		_lean(p)
 	if ghost.genre == "batiment" and Batiments.on_water(ghost.item):
 		ghost.merge(main.batiments.berth(ghost.item, p, ghost.get("id", "")), true)      # il se range tout seul contre le rivage
+	if ghost.genre == "repere" and ghost.item in Places.DEDANS:
+		ghost.merge(main.batiments.berth_port(ghost.item, p, _own_mark(ghost.item)), true)
 	if ghost.genre == "meuble":
 		var it: Dictionary = Db.items[ghost.item]
 		if it.lieu == "mur" and main.inside:
@@ -683,8 +818,12 @@ func _place() -> void:
 		"batiment":
 			y = main.batiments.level_y(ghost.item, Vector2(ghost.x, ghost.z), yaw)
 			_node.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(ghost.x, y, ghost.z))
+		"repere":
+			y = 0.0 if ghost.item in Places.DEDANS else y
+			_node.transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(ghost.x, y, ghost.z))
+			y = {"quai": Places.DECK, "ponton": Places.JETTY}.get(ghost.item, y)
 		"pont":
-			var k := float(ghost.get("l", 5.0)) / 6.0
+			var k := float(ghost.get("l", 5.0)) / Terrain.bridge_length(ghost.item)
 			y = float(ghost.get("y", 1.1))
 			_node.transform = Transform3D(Basis(Vector3.UP, yaw).scaled_local(Vector3(k, 1, 1)), Vector3(ghost.x, y, ghost.z))
 		_:
@@ -766,6 +905,15 @@ func _footprints() -> Array:
 				return []
 			var s := Batiments.threshold_of(ghost.item)
 			return [[c, Batiments.half_of(ghost.item) + Vector2(0.27, 0.27), yaw], [Batiments.local2(c, yaw, s.x, s.y), Vector2(0.62, 0.62), yaw]]
+		"repere":
+			if ghost.item in Places.DEDANS:
+				var out := []
+				for z: Array in Places.LAND:
+					if z[0] == ghost.item:
+						out.append([Places.from(ghost, z[1]), z[2], yaw])
+				out.append([Places.from(ghost, Places.FOOT if ghost.item == "quai" else Vector2(0, -1.3)), Vector2(0.9, 0.9), yaw])
+				return out
+			return [[c, _half() + Vector2(0.1, 0.1), yaw]]
 		"arbre":
 			return [[c, Vector2(1.1, 1.1), 0.0]]
 		"buisson", "rocher":
@@ -868,12 +1016,12 @@ static func back_words(names: Array, soon := false) -> String:
 	## « Ton banc gênait : il est revenu dans ta réserve. »
 	if names.is_empty():
 		return ""
-	var kinds := {}
+	var kinds := {}                      # par nom, comme on le lit : trois sortes de rochers, c'est « Rocher ×3 »
 	for n: String in names:
-		kinds[n] = int(kinds.get(n, 0)) + 1
+		kinds[Db.items[n].nom] = int(kinds.get(Db.items[n].nom, 0)) + 1
 	var said := "%d objets" % names.size()
 	if kinds.size() <= 2:
-		said = " et ".join(kinds.keys().map(func(k: String) -> String: return Db.items[k].nom if int(kinds[k]) == 1 else "%s ×%d" % [Db.items[k].nom, kinds[k]]))
+		said = " et ".join(kinds.keys().map(func(k: String) -> String: return k if int(kinds[k]) == 1 else "%s ×%d" % [k, kinds[k]]))
 	if soon:
 		return "Pour faire de la place, ceci reviendra dans ta réserve : %s" % said
 	return "%s : revenu dans ta réserve, ça gênait" % said if names.size() == 1 else "%s : revenus dans ta réserve, ça gênait" % said
@@ -888,13 +1036,15 @@ func _why_as_it_is() -> String:
 			return _why_shape()
 		"meuble":
 			return poses().check(ghost.item, ghost.x, ghost.z, ghost.r, id, ghost.h)
+		"repere":
+			return _why_mark()
 		"batiment":
 			if id == "" and not _afford(cost_of(ghost.item)):
 				return Besoins.sentence(Besoins.rows(cost_of(ghost.item)))
 			return main.batiments.check(ghost.item, ghost.x, ghost.z, ghost.r, id)
 		"pont":
-			if id == "" and not _afford(Terrain.PONTS[ghost.item]):
-				return Besoins.sentence(Besoins.rows(Terrain.PONTS[ghost.item]))
+			if id == "" and not _afford(Terrain.bridge_info(ghost.item)):
+				return Besoins.sentence(Besoins.rows(Terrain.bridge_info(ghost.item)))
 			var saved: Dictionary = {}
 			if id != "":
 				saved = Jeu.monde.ponts[id]
@@ -969,7 +1119,7 @@ func _afford(c: Dictionary) -> bool:
 
 
 func turn(sens := 1) -> void:
-	if ghost.is_empty() or (ghost.genre == "meuble" and Db.items[ghost.item].lieu == "mur") or ghost.genre == "batiment" and Batiments.on_water(ghost.item):
+	if ghost.is_empty() or (ghost.genre == "meuble" and Db.items[ghost.item].lieu == "mur") or ghost.genre == "batiment" and Batiments.on_water(ghost.item) or ghost.genre == "repere" and ghost.item in Places.DEDANS:
 		return
 	var step: float = {"batiment": 22.5, "pont": 15.0}.get(ghost.genre, 45.0)
 	ghost.r = fposmod(ghost.r + step * sens, 360.0)
@@ -1022,9 +1172,18 @@ func confirm() -> bool:
 	var rec := {}
 	_was = {}
 	if not fresh:
-		rec = src[id].duplicate(true)
-		_was = src[id].duplicate()
+		rec = _record(list, id).duplicate(true)
+		_was = rec.duplicate()
 		area = _grow(area, Vector2(rec.x, rec.z))
+	var door0 := Vector2.INF             # là où l'allée arrivait, avant qu'un port ne parte avec sa maison
+	if ghost.genre == "repere":
+		var bid := _house_in(ghost.item)
+		if bid != "":
+			door0 = Voirie.door_of(Jeu.monde.batiments[bid])
+			_note("batiments", bid)
+			Jeu.monde.batiments[bid].merge(Places.house_of(ghost.item, ghost), true)
+		for q: Vector2 in [Vector2(-9, -9), Vector2(9, 9)]:
+			area = _grow(_grow(area, Vector2(rec.x, rec.z) + q), Vector2(ghost.x, ghost.z) + q)
 	var riders := {}
 	if ghost.genre == "meuble" and not fresh:
 		# les petits objets posés dessus suivent le meuble
@@ -1059,6 +1218,8 @@ func confirm() -> bool:
 			rec["s"] = ghost.item
 			if fresh and not Jeu.loose():
 				Ouvrages.begin(rec, Ouvrages.seconds_for(Terrain.PONTS[ghost.item]))
+		"repere":
+			pass
 		"arbre":
 			if fresh:
 				rec = {"t": Db.items[ghost.item].arbre, "s": snappedf(randf_range(0.90, 1.08), 0.01), "j": Clock.tour}
@@ -1132,13 +1293,15 @@ func confirm() -> bool:
 		return false
 	if ghost.genre == "batiment" and fence.is_empty():
 		picked += _alley(Voirie.door_of({"b": ghost.item, "x": _was.x, "z": _was.z, "r": _was.r}) if not fresh else Vector2.INF)
+	elif door0 != Vector2.INF and fence.is_empty():
+		picked += _alley(door0)
 	_commit()
 	_away = []
 	if not (back.is_empty() and _aside.is_empty()) and ui:
 		ui.say(_back_now(back), 4.0)
 	elif picked > 0 and ui:
 		ui.say("%d fleur%s dans ta réserve" % [picked, "s rangées" if picked > 1 else " rangée"], 3.0)
-	Son.play("poser" if ghost.genre != "batiment" else "marteau", -2.0, randf_range(0.95, 1.05))
+	Son.play("poser" if ghost.genre not in ["batiment", "repere"] else "marteau", -2.0, randf_range(0.95, 1.05))
 	Settings.vibrate(18)
 	var at := _node.global_position
 	if not main.inside:
@@ -1276,7 +1439,7 @@ func store_ghost() -> void:
 	## Range l'objet sélectionné dans la réserve.
 	if ghost.is_empty():
 		return
-	if not ghost.has("id") or ghost.genre == "batiment" and not Jeu.creative():
+	if not ghost.has("id") or ghost.genre == "repere" or ghost.genre == "batiment" and not Jeu.creative():
 		drop_ghost()
 		return
 	if ghost.genre == "meuble" and not main.inside:
@@ -1308,7 +1471,7 @@ func store_ghost() -> void:
 		_hide(list, k)
 		src.erase(k)
 		if ghost.genre == "pont":
-			var c: Dictionary = Terrain.PONTS[item]
+			var c: Dictionary = Terrain.bridge_info(item)
 			for m in c.mat:
 				_note_reserve(m)
 				Jeu.add_stock(m, int(c.mat[m]))
@@ -1346,7 +1509,7 @@ func blocked_place() -> String:
 	if from == Vector2.INF:
 		from = Main.START                # île créative : la maison n'est peut-être pas encore là
 	var L := main.world.data.layout
-	var goals := {"le ponton": Vector2(L.ponton.x, 34.0), "la Pierre d'aube": Vector2(L.belvedere.x + 1.2, L.belvedere.z + 1.9)}
+	var goals := {"le ponton": Places.at("ponton", Vector2(0, 6.0)), "la Pierre d'aube": Places.at("pierre", Vector2(1.2, 1.9))}
 	for id in Jeu.monde.batiments:
 		var b: String = Jeu.monde.batiments[id].b
 		if b != "maison":
@@ -1411,6 +1574,9 @@ func let_go() -> void:
 	var h: float = ghost.get("h", 0.0)
 	var was: String = ghost.why
 	var from := _node.transform
+	if ghost.genre == "repere" and ghost.item in Places.DEDANS:
+		_seek_berth()
+		return
 	var g := GRID_IN if main.inside else GRID_OUT
 	var way: Array = GLISSE.get(ghost.genre, [2.0, 0.25])
 	if main.inside:
@@ -1436,6 +1602,25 @@ func let_go() -> void:
 				ui.hush()
 			return
 	_move_to(c, h)
+
+
+func _seek_berth() -> void:
+	## Le doigt s'est levé là où le port ne tient pas : on cherche la bonne place la plus proche, un bout de plage par image, sans à-coup.
+	var id: String = ghost.item
+	var aim := _aim
+	var own := _own_mark(id)
+	var from := _node.transform
+	for k: float in Batiments.LE_LONG:
+		if ghost.get("item", "") != id or _aim != aim or ghost.ok:
+			return                           # on l'a repris en main, ou lâché
+		var got := main.batiments.berth_along(id, aim, k, own)
+		if not got.is_empty() and got[1]:
+			ghost.merge(got[0], true)
+			_place()
+			if ghost.ok:
+				_slide_from(from)
+			return
+		await main.get_tree().process_frame
 
 
 static func aside_words(was: String) -> String:
@@ -1537,16 +1722,13 @@ func tap(screen: Vector2) -> void:
 		return
 	var hit := find_at(screen)
 	if hit.is_empty():
-		if ui and fence.is_empty() and not main.inside and _shop_under(screen):
-			Son.play("refus", -8.0)
-			ui.say("Les boutiques font partie du village : elles restent le long des rues")
 		return
 	if not fence.is_empty() and (hit[0] != "poses" or int(poses().store[hit[1]].get("pret", 0)) != int(fence.qui)):
 		Son.play("refus", -8.0)
 		if ui:
 			ui.say("Celui-là n'est pas dans ta malle")
 		return
-	if Jeu.guest() and not Jeu.creative() and not Jeu.partner() and hit[0] in ["batiments", "ponts"]:
+	if Jeu.guest() and not Jeu.creative() and not Jeu.partner() and hit[0] in ["batiments", "ponts", "reperes"]:
 		Son.play("refus", -8.0)
 		if ui:
 			ui.say("Les bâtiments et les ponts, c'est l'affaire de %s" % main.share.host_name)
@@ -1554,28 +1736,14 @@ func tap(screen: Vector2) -> void:
 	pick(hit[0], hit[1])
 
 
-static func movable(b: String) -> bool:
-	## Sa maison, les maisons des villageois et tout ce que l'on a fait bâtir soi-même (garage, piscine, écurie…) se déplacent. Les boutiques
-	## et les lieux publics restent où le village les a mis, sauf sur une île créative, où c'est le joueur qui les a posés.
-	return b != "grand_port" and (Jeu.creative() or not (Village.PLACES.has(b) or b == "etoffes" or Db.batiments[b].get("ville", false)))
-
-
-func _shop_under(screen: Vector2) -> bool:
-	var cam := main.cam.cam
-	for id: String in Jeu.monde.batiments:
-		if movable(Jeu.monde.batiments[id].b) or not main.batiments.nodes.has(id):
-			continue
-		var p: Vector3 = main.batiments.nodes[id].at
-		if p.distance_to(cam.global_position) < 50.0 and not cam.is_position_behind(p):
-			var q := Geometry2D.get_closest_point_to_segment(screen, cam.unproject_position(p + Vector3(0, 0.6, 0)), cam.unproject_position(p + Vector3(0, 2.6, 0)))
-			if q.distance_to(screen) < 110.0:
-				return true
-	return false
+static func movable(_b: String) -> bool:
+	## Tout se déplace : sa maison, les boutiques, la mairie, la gare… Les deux ports partent avec leur quai (voir « reperes »).
+	return true
 
 
 func find_at(screen: Vector2) -> Array:
-	## Élément dont le dessin passe le plus près du doigt : [liste, numéro]. Tous les meubles, ceux du village compris, les
-	## maisons et les ponts : les boutiques, la verdure et les rochers d'origine restent à leur place.
+	## Élément dont le dessin passe le plus près du doigt : [liste, numéro]. Tout se prend : les objets d'abord, puis les bâtiments, les ponts
+	## et les ports, et enfin la verdure et les rochers, pour qui vise bien.
 	var cam := main.cam.cam
 	var best := []
 	var bd := [74.0]                     # un tableau : une fonction locale ne modifie pas une variable simple
@@ -1612,15 +1780,32 @@ func find_at(screen: Vector2) -> Array:
 			continue
 		var p: Vector3 = main.batiments.nodes[id].at
 		if p.distance_to(cam.global_position) < 50.0:
-			test.call("batiments", id, p + Vector3(0, 0.6, 0), p + Vector3(0, 2.6, 0), 46.0)
-	if ui and ui.tab == "roche":
-		for id: String in Jeu.monde.rochers:
-			if id.begins_with("r"):
-				continue                 # rocher d'origine : il se casse à la pioche, il ne se déplace pas
-			var o: Dictionary = Jeu.monde.rochers[id]
-			var p := main.world.ground_pos(o.x, o.z)
-			if p.distance_to(cam.global_position) < 42.0:
-				test.call("rochers", id, p, p + Vector3(0, 0.6, 0), 34.0)
+			var block := ""
+			for m: String in Places.DEDANS:
+				if _house_in(m) == id:
+					block = m
+			test.call("batiments" if block == "" else "reperes", id if block == "" else block, p + Vector3(0, 0.6, 0), p + Vector3(0, 2.6, 0), 46.0)
+	if main.places.visible:
+		for m: Array in [["quai", Vector3(-6, 1.3, 0)], ["quai", Vector3(0, 1.3, 0)], ["quai", Vector3(6, 1.3, 0)], ["quai", Vector3(-9, 2.6, 8.85)], ["quai", Vector3(-1, 2.6, 8.85)], ["quai", Vector3(7, 2.6, 8.85)], ["ponton", Vector3(0, 0.7, 1)], ["ponton", Vector3(0, 0.7, 5)], ["ponton", Vector3(0, 0.7, 9)]]:
+			var q := Places.at(m[0], Vector2(m[1].x, m[1].z))
+			var p := Vector3(q.x, m[1].y, q.y)
+			if p.distance_to(cam.global_position) < 50.0:
+				test.call("reperes", m[0], p, p + Vector3(0, 0.4, 0), 24.0)
+		var st := Places.at("pierre")
+		var sp := main.world.ground_pos(st.x, st.y)
+		if sp.distance_to(cam.global_position) < 42.0:
+			test.call("reperes", "pierre", sp + Vector3(0, 0.2, 0), sp + Vector3(0, 1.8, 0), 34.0)
+		if not main.batiments.cabin.is_empty() and main.batiments.cabin.at.distance_to(cam.global_position) < 42.0:
+			test.call("reperes", "cabane", main.batiments.cabin.at + Vector3(0, 0.5, 0), main.batiments.cabin.at + Vector3(0, 2.2, 0), 34.0)
+	if fence.is_empty():
+		# la verdure et les rochers : il faut viser plus juste, pour ne pas les prendre à la place d'un objet
+		for l: Array in [["arbres", 1.5, -22.0], ["buissons", 0.5, -18.0], ["rochers", 0.6, -14.0 if not ui or ui.tab != "roche" else 34.0], ["fleurs", 0.25, -34.0]]:
+			for id: String in Jeu.monde[l[0]]:
+				var o: Dictionary = Jeu.monde[l[0]][id]
+				if absf(float(o.x) - cam.global_position.x) > 34.0 or absf(float(o.z) - cam.global_position.z) > 34.0:
+					continue
+				var p := main.world.ground_pos(o.x, o.z)
+				test.call(l[0], id, p + Vector3(0, 0.05, 0), p + Vector3(0, l[1], 0), l[2])
 	for id in Jeu.monde.ponts:
 		var o: Dictionary = Jeu.monde.ponts[id]
 		var p := Vector3(o.x, float(o.y), o.z)
@@ -1740,6 +1925,14 @@ func _draw_path() -> void:
 	else:
 		var from := p[0]
 		_stroke_box = _grow(_stroke_box, from)
+		var stops := PackedVector2Array()
+		for k in maxi(1, p.size() - 1):
+			var to := p[mini(k + 1, p.size() - 1)]
+			var steps := maxi(1, ceili(p[k].distance_to(to) / 1.2))
+			for n in range(1, steps + 1):
+				stops.append(p[k].lerp(to, float(n) / steps))
+		var levels := te.water_levels(stops, radius() + 1.0) if tool == "eau" else PackedFloat32Array()
+		var at := 0
 		for k in maxi(1, p.size() - 1):
 			var to := p[mini(k + 1, p.size() - 1)]
 			var steps := maxi(1, ceili(from.distance_to(to) / 1.2))
@@ -1748,7 +1941,8 @@ func _draw_path() -> void:
 				var b := from.lerp(to, float(n) / steps)
 				match tool:
 					"eau":
-						_merge(te.dig(a, b, radius(), _fixed_ground))
+						_merge(te.dig(a, b, radius(), _fixed_ground, levels[at]))
+						at += 1
 					"terre":
 						_merge(te.fill(a, b, radius(), _fixed_ground))
 					_:

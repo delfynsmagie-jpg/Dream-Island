@@ -220,7 +220,7 @@ static func tree_in_the_way(t: Node3D, eye: Vector3, who: Vector3) -> bool:
 static func tree_fade(at: Vector3, k: float, eye: Vector3, who: Vector3) -> float:
 	## Combien cet arbre s'efface, de 0 à 1 : le même calcul que dans le shader du feuillage.
 	var c := at + Vector3(0, 2.45 * k, 0)
-	return smoothstep(CROWN * k + 2.45, CROWN * k + 2.05, c.distance_to(eye)) * smoothstep(2.5, 3.1, Vector2(at.x - who.x, at.z - who.z).length())
+	return smoothstep(CROWN * k + 2.32, CROWN * k + 2.18, c.distance_to(eye)) * smoothstep(2.5, 3.1, Vector2(at.x - who.x, at.z - who.z).length())
 
 
 func build_grass(density: float) -> void:

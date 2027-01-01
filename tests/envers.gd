@@ -18,8 +18,9 @@ void fragment() { discard; }"""
 
 var main: Main
 var out := ""
-var names := {}                      ## modèle -> numéro
-var shots := {}                      ## photo -> d'où elle est prise
+var names := {}                      ## modèle -> numéro, dans la série en cours
+var series := []                     ## les séries déjà pleines : il n'y a que 4 095 numéros, et bien plus de modèles d'un monde à l'autre
+var shots := {}                      ## photo -> [d'où elle est prise, vers où, sa série]
 var cam: Camera3D
 var _was := []
 var _mats := {}
@@ -77,6 +78,10 @@ func _mark(k: int, mesh: Mesh, n: Node) -> Material:
 
 func on() -> void:
 	main.get_tree().paused = true        # plus rien ne bouge, et personne ne cherche sa matière d'origine
+	if names.size() > 0:
+		series.append(names)
+		names = {}
+		_mats = {}
 	for g: GeometryInstance3D in main.get_tree().root.find_children("*", "GeometryInstance3D", true, false):
 		if not g.is_visible_in_tree():
 			continue
@@ -143,11 +148,11 @@ func snap(n: String, from: Vector3, to: Vector3) -> void:
 	var im := main.get_viewport().get_texture().get_image()
 	im.convert(Image.FORMAT_RGB8)
 	im.resize(im.get_width() / 2, im.get_height() / 2, Image.INTERPOLATE_NEAREST)
-	shots[n] = [from.x, from.y, from.z, to.x, to.y, to.z]
+	shots[n] = [from.x, from.y, from.z, to.x, to.y, to.z, series.size()]
 	im.save_png("%s/%s.png" % [out, n])
 
 
 func finish() -> void:
 	var w := FileAccess.open(out + "/noms.json", FileAccess.WRITE)
-	w.store_string(JSON.stringify({"noms": names, "photos": shots}))
+	w.store_string(JSON.stringify({"noms": series + [names], "photos": shots}))
 	w.close()

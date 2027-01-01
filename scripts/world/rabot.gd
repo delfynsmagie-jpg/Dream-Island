@@ -168,13 +168,17 @@ static func clean(d: IslandData, water0: PackedFloat32Array, points: Dictionary,
 						seen[q] = true
 						next.append(q)
 		active = next
+	_islets(hs, ws, water0, base, n, zone, sol, eau, lock)
 	_banks(hs, ws, water0, n, zone, sol, lock)
-	# pour finir, ce qui dépasserait encore tout seul redescend
+	# pour finir, ce qui dépasserait encore tout seul redescend, et un puits d'un seul point se comble
 	for tour in 6:
 		var last := {}
 		for k in zone:
-			if absf(hs[k] - base[k]) > 0.004 or absf(ws[k] - water0[k]) > 0.004:
-				var to := lonely(hs, ws, n, k)
+			var mine := absf(hs[k] - base[k]) > 0.004 or absf(ws[k] - water0[k]) > 0.004
+			if mine or absf(hs[k + 1] - base[k + 1]) > 0.004 or absf(hs[k - 1] - base[k - 1]) > 0.004 or absf(hs[k + n] - base[k + n]) > 0.004 or absf(hs[k - n] - base[k - n]) > 0.004:
+				var to := lonely(hs, ws, n, k) if mine else INF
+				if to == INF:
+					to = hollow(hs, ws, n, k)
 				if to < INF and not (lock.is_valid() and lock.call(k, false, to)):
 					last[k] = to
 		for k: int in last:
@@ -378,6 +382,9 @@ static func _banks(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: Packe
 				dug = dug or absf(ws[q] - water0[q]) > 0.004
 		if lv <= SEC or not dug:
 			continue
+		for q: int in [k + 1, k - 1, k + n, k - n]:      # entre deux eaux presque au même niveau, la rive retient la plus haute
+			if ws[q] > lv and ws[q] - lv <= EauDouce.DROP:
+				lv = ws[q]
 		var h := hs[k]
 		if absf(h - lv) > 1.05:
 			continue                     # un autre étage : c'est la falaise qui borde l'eau
@@ -395,6 +402,31 @@ static func _banks(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: Packe
 		sol[k] = next[k]
 
 
+static func _islets(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, base: PackedFloat32Array, n: int, zone: PackedInt32Array, sol: Dictionary, eau: Dictionary, lock: Callable) -> void:
+	## Là où une rivière neuve en rejoint une autre, la vieille rive laissait un chapelet de mottes d'un seul point au milieu de l'eau : elles fondent.
+	var gone := func(k: int) -> bool: return absf(hs[k] - base[k]) > 0.004 or absf(ws[k] - water0[k]) > 0.004
+	for tour in 5:
+		var next := {}
+		for k in zone:
+			if ws[k] > SEC:
+				continue
+			var wet := 0
+			var lv := SEC
+			for q: int in [k + 1, k - 1, k + n, k - n]:
+				if ws[q] > SEC and absf(hs[k] - ws[q]) < 0.7:
+					wet += 1
+					lv = maxf(lv, ws[q])
+			if wet >= 3 and (gone.call(k) or gone.call(k + 1) or gone.call(k - 1) or gone.call(k + n) or gone.call(k - n)) and not (lock.is_valid() and lock.call(k, true, lv - 0.25)):
+				next[k] = lv
+		for k: int in next:
+			ws[k] = next[k]
+			eau[k] = next[k]
+			hs[k] = minf(hs[k], ws[k] - 0.25)
+			sol[k] = hs[k]
+		if next.is_empty():
+			break
+
+
 static func lonely(hs: PackedFloat32Array, ws: PackedFloat32Array, n: int, k: int) -> float:
 	## Un point qui dépasse seul, trois voisins sur quatre en contrebas : la hauteur où il devrait être. INF s'il tient debout.
 	if ws[k] > SEC:
@@ -406,6 +438,19 @@ static func lonely(hs: PackedFloat32Array, ws: PackedFloat32Array, n: int, k: in
 			low += 1
 			to = maxf(to, maxf(hs[q], ws[q] + 0.2))
 	return to if low >= 3 and to < hs[k] - 0.01 else INF
+
+
+static func hollow(hs: PackedFloat32Array, ws: PackedFloat32Array, n: int, k: int) -> float:
+	## Un puits d'un seul point, trois voisins sur quatre bien plus hauts, ou une petite fosse : la hauteur où il devrait être. INF s'il n'y en a pas.
+	if ws[k] > SEC:
+		return INF
+	var high := 0
+	var to := INF
+	for q: int in [k + 1, k - 1, k + n, k - n]:
+		var h := maxf(hs[q], ws[q] + 0.04)
+		high += 1 if h - hs[k] > Relief.MUR else 0
+		to = minf(to, h)
+	return to if high >= 3 and to > hs[k] + 0.01 or to > hs[k] + 0.26 else INF
 
 
 static func alone(d: IslandData, water0: PackedFloat32Array) -> Array[int]:

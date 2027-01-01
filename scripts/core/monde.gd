@@ -27,7 +27,7 @@ const CHAMBRE := [
 static func vide(graine: int) -> Dictionary:
 	return {
 		"graine": graine, "n": 1000, "nom": "",
-		"arbres": {}, "fleurs": {}, "buissons": {}, "rochers": {}, "poses": {}, "batiments": {}, "ponts": {},
+		"arbres": {}, "fleurs": {}, "buissons": {}, "rochers": {}, "poses": {}, "batiments": {}, "ponts": {}, "reperes": {},
 		"chemins": {}, "relief": {}, "eau": {}, "champs": {}, "betes": {}, "annexes": {},
 		"maison": {"niveau": 1, "pieces": {}},
 		"pris": PRIS.duplicate(true),
@@ -65,6 +65,7 @@ static func nouveau(graine: int, nu := false) -> Dictionary:
 	if not nu:
 		_village(w)
 	w["nord"] = 1                        # née avec les plaines du nord (voir elargir)
+	roulettes(w)
 	w.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
 	for m in CHAMBRE:
 		poser(w.maison.pieces.salon.poses, w, m[0], m[1], m[2], m[3], m[4], m[5])
@@ -78,6 +79,7 @@ static func creative(graine: int) -> Dictionary:
 	w["nu"] = 1
 	w["libre"] = 1
 	w["nord"] = 1
+	roulettes(w)
 	w["plan"] = Village.PLAN
 	w["ports"] = 1
 	w.batiments["grand_port"] = {"b": "grand_port", "x": Village.PLACES.grand_port[0], "z": Village.PLACES.grand_port[1], "r": 0.0, "v": 0, "j": 0}
@@ -254,6 +256,21 @@ static func fixer(w: Dictionary) -> void:
 		var o: Dictionary = w.poses[id]
 		if MOBILIER.any(func(m: Array) -> bool: return m[0] == o.i and Vector2(m[1], m[2]).distance_to(Vector2(o.x, o.z)) < 0.05):
 			o["fixe"] = 1
+
+
+static func roulettes(w: Dictionary) -> void:
+	## 0.27 : tout se déplace. Le pont né avec l'île devient un pont comme les autres ; la cabane des visiteurs devient un repère, comme les
+	## deux ports et la Pierre d'aube (voir Places).
+	if w.has("roues"):
+		return
+	w["roues"] = 1
+	var B: Dictionary = Db.ile.pont
+	w.get_or_add("ponts", {})["pont0"] = {"s": Terrain.PONT_ORIGINE, "x": float(B.x), "z": float(B.z), "r": float(B.rot), "l": 6.6, "y": 1.24}
+	var r: Dictionary = w.get_or_add("reperes", {})
+	var c: Array = w.get("cabane", [])
+	if c.size() == 3:
+		r["cabane"] = {"x": float(c[0]), "z": float(c[1]), "r": float(c[2])}
+	w.erase("cabane")
 
 
 static func degarnir(w: Dictionary, reserve: Dictionary) -> int:

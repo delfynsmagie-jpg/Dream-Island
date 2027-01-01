@@ -11,6 +11,7 @@ const CAP := 92.0                                   ## son cap, une fois échou�
 const ROUTE := [Vector2(-16.0, 82.0), Vector2(2.0, 60.0), Vector2(-4.0, 37.6)]      ## d'où elle vient, et comment elle tourne
 const TRAJET := 15.0                                ## secondes entre le large et le sable
 const BANC := Vector3(0, -0.10, -0.62)              ## la place assise, dans la barque
+const QUILLE := 0.20                                ## ce que la coque enfonce dans l'eau, ou dans le sable
 
 static var film := true                             ## les essais s'en passent : une petite scène leur prendrait la main
 
@@ -54,17 +55,28 @@ func build() -> void:
 	## Pose la cabane, une fois pour toutes, au plus près de l'eau, là où rien ne gêne. Les amis la voient au même endroit.
 	if _door != Vector2.INF:
 		return
-	var at: Array = Jeu.monde.get("cabane", [])
+	var o: Dictionary = Jeu.monde.get_or_add("reperes", {}).get("cabane", {})
+	var at := [o.x, o.z, o.r] if not o.is_empty() else []
 	if at.size() != 3 or not Jeu.guest() and not _fits(Vector2(at[0], at[1]), at[2]):
 		var c := _spot()
 		at = [snappedf(c.x, 0.01), snappedf(c.y, 0.01), PLACE[1]]
 		if not Jeu.guest():
-			Jeu.monde["cabane"] = at
+			Jeu.monde.reperes["cabane"] = {"x": at[0], "z": at[1], "r": at[2]}
 	var p := Vector2(at[0], at[1])
 	var who := lodger()
 	main.batiments.put_cabin(p, at[2], maxi(Habitants.everyone().find(who), 0), DEMI, PERRON, who != "")
 	_door = p + _front(at[2]) * 2.95
 	_act = main.inter.add(Interactable.make("cabane", Vector3(_door.x, main.data.height(_door.x, _door.y) + 0.8, _door.y) - Vector3(_front(at[2]).x, 0, _front(at[2]).y) * 0.8, 1.35, "La cabane des visiteurs", "tente", {}, -1))
+
+
+func rebuild() -> void:
+	## Elle vient d'être déplacée.
+	_door = Vector2.INF
+	if _act:
+		main.inter.remove(_act)
+		_act = null
+	main.batiments.put_cabin(Vector2.INF)
+	build()
 
 
 static func _front(r: float) -> Vector2:
@@ -145,8 +157,16 @@ func _put_boat(who: String) -> void:
 
 func _steer(u: float, yaw: float) -> void:
 	var p := (ROUTE[0] as Vector2).bezier_interpolate(ROUTE[1], ROUTE[2], PLAGE, u)
-	boat.position = Vector3(p.x, sin(_t * 1.3) * 0.028, p.y)
-	boat.rotation = Vector3(sin(_t * 1.4 + 0.6) * 0.018, yaw, sin(_t * 1.05) * 0.032)
+	# elle flotte, puis sa quille glisse sur le sable et l'avant monte : le sable ne rentre jamais dedans
+	var ahead := Vector2(sin(yaw), cos(yaw))
+	var bow := p + ahead
+	var back := p - ahead
+	var swell := sin(_t * 1.3) * 0.028
+	var y1 := maxf(swell, main.data.height(bow.x, bow.y) + QUILLE)
+	var y0 := maxf(swell, main.data.height(back.x, back.y) + QUILLE)
+	var still := clampf((y1 - swell) * 8.0, 0.0, 1.0)
+	boat.position = Vector3(p.x, (y0 + y1) * 0.5, p.y)
+	boat.rotation = Vector3(sin(_t * 1.4 + 0.6) * 0.018 * (1.0 - still) - atan2(y1 - y0, 2.0), yaw, sin(_t * 1.05) * 0.032 * (1.0 - still))
 
 
 func _yaw(u: float) -> float:

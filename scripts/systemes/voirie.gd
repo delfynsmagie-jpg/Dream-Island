@@ -71,7 +71,7 @@ static func network(D: IslandData, w: Dictionary, root := ROOT) -> PackedByteArr
 static func _bridges(D: IslandData, w: Dictionary) -> Array:
 	## Les deux bouts de chaque pont.
 	var out := []
-	if D.layout.has("pont"):
+	if D.layout.has("pont") and not w.has("roues"):      # depuis la 0.27, le pont d'origine est un pont comme les autres
 		var yaw := deg_to_rad(float(D.layout.pont.rot))
 		var c := Vector2(D.layout.pont.x, D.layout.pont.z)
 		var u := Vector2(cos(yaw), -sin(yaw))
@@ -122,9 +122,9 @@ static func near(D: IslandData, net: PackedByteArray, p: Vector2, r := DOOR) -> 
 
 static func door_of(o: Dictionary) -> Vector2:
 	if o.b == "grand_port":
-		return Places.STEPS              # son quai descend sur la plage par un escalier : le chemin arrive au pied
+		return Places.at("quai", Places.FOOT)      # son quai descend sur la plage par un escalier : le chemin arrive au pied
 	if o.b == "port" and Batiments.at_sea(Vector2(o.x, o.z)):
-		return Vector2(-9.0, 26.6)       # au début du ponton, qui passe devant sa porte
+		return Places.at("ponton", Vector2(0.0, -1.4))       # au début du ponton, qui passe devant sa porte
 	if o.has("g"):
 		return Vector2(o.g[0], o.g[1])   # un ouvrage sur la mer : au pied de sa passerelle
 	var s := Batiments.threshold_of(o.b)

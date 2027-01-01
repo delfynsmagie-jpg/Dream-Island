@@ -214,7 +214,7 @@ func at_sea() -> bool:
 
 func shore_pos() -> Vector2:
 	## En mer, la partie s'enregistre comme si l'on était resté sur le ponton.
-	return Vector2(main.places.pier.x, main.places.pier.y + 8.4)
+	return Places.at("ponton", Vector2(0, 8.4))
 
 
 # --- mise en place ---------------------------------------------------------------------------------------------------------------
@@ -319,12 +319,12 @@ func where() -> Array:
 	var o: Array = store().ou
 	if o.size() == 3:
 		return [Vector2(o[0], o[1]), float(o[2])]
-	return [_berth_at(_east), 0.0]
+	return [_berth_at(_east), Places.yaw("ponton")]
 
 
 func _berth_at(east: bool) -> Vector2:
 	## Les deux places du bout du ponton : à l'ouest, la nôtre, et en face. Plus près de la plage, c'est la barque des voyages.
-	return Vector2(main.places.pier.x + (1.90 if east else -1.90), main.places.pier.y + 10.8)
+	return Places.at("ponton", Vector2(1.90 if east else -1.90, 10.8))
 
 
 func _crowded(east: bool) -> bool:
@@ -371,13 +371,15 @@ func _moor() -> void:
 	_boat.rotation.y = w[1]
 	if owned() and not store().ou.is_empty():
 		main.walk.raft = Vector3(w[0].x, w[0].y, AUTOUR)
-	var y := main.walk.height(w[0].x + (-1.2 if _east else 1.2), w[0].y) if store().ou.is_empty() else 0.5
+	var beside := Places.at("ponton", Vector2(0.70 if _east else -0.70, 10.8))
+	var y := main.walk.height(beside.x, beside.y) if store().ou.is_empty() else 0.5
 	_boat_i = Interactable.make("bateau", Vector3(w[0].x, clampf(y, 0.0, 1.2), w[0].y), 2.6 if store().ou.is_empty() else 4.4, "Prendre la mer" if owned() else "Le petit bateau", "ancre", {}, 3 if store().ou.is_empty() else 1)
 	_acts.append(main.inter.add(_boat_i, true))
 	if not owned():
 		_sign = decor.piece("pancarte")
-		_sign.position = Vector3(main.places.pier.x - 0.80, Places.JETTY, main.places.pier.y + 9.6)
-		_sign.rotation.y = 0.5
+		var q := Places.at("ponton", Vector2(-0.80, 9.6))
+		_sign.position = Vector3(q.x, Places.JETTY, q.y)
+		_sign.rotation.y = Places.yaw("ponton") + 0.5
 
 
 # --- à chaque image ---------------------------------------------------------------------------------------------------------------

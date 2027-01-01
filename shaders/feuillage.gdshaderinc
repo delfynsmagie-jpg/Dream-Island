@@ -29,13 +29,14 @@ void vertex() {
 	VERTEX += push * gust * h * h * 0.0065 * wind.z * sway;
 	float fl = sin(TIME * (2.6 + UV.x * 1.6) + UV.x * 37.0 + VERTEX.x * 2.1 + VERTEX.z * 1.7) * UV.y;
 	VERTEX += NORMAL * fl * 0.022 * wind.z * flutter;
-	// un arbre tout pres de la camera remplirait l'ecran : il s'efface en entier, sauf si l'on est a son pied
+	// un arbre tout pres de la camera remplirait l'ecran : il s'efface en entier, sauf si l'on est a son pied. En quatorze centimetres :
+	// s'il fallait plus long, on s'arreterait souvent au milieu, devant un arbre a moitie perce
 	// (meme calcul dans IslandWorld.tree_fade, pour ses fruits et ses decorations)
 	float gene = 0.0;
 	if (couronne > 0.0) {
 		float taille = length(MODEL_MATRIX[1].xyz);
 		vec3 c = origin + vec3(0.0, 2.45 * taille, 0.0);
-		gene = smoothstep(couronne * taille + 2.45, couronne * taille + 2.05, distance(CAMERA_POSITION_WORLD, c)) * smoothstep(2.5, 3.1, distance(origin.xz, player_pos.xz)) * 1.1;
+		gene = smoothstep(couronne * taille + 2.32, couronne * taille + 2.18, distance(CAMERA_POSITION_WORLD, c)) * smoothstep(2.5, 3.1, distance(origin.xz, player_pos.xz)) * 1.1;
 	} else {
 		// un buisson colle a la camera s'en va de meme
 		gene = smoothstep(3.4, 2.7, distance(CAMERA_POSITION_WORLD, origin + vec3(0.0, 0.4, 0.0))) * 1.1;

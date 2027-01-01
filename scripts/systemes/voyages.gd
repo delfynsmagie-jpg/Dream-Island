@@ -347,7 +347,7 @@ func show_island(id: String) -> void:
 	await main.load_island()
 	main.apply_quality()
 	var L: Dictionary = d.layout
-	var at := Vector2(main.places.pier.x, main.places.pier.y - 1.6) if id == "" else Vector2(L.depart[0], L.depart[1])
+	var at := Places.at("ponton", Vector2(0, -1.6)) if id == "" else Vector2(L.depart[0], L.depart[1])
 	var face := Vector2(0, -1)
 	var gare: Vector2 = main.batiments.threshold("gare") if id == "" and _by_train else Vector2.INF
 	if gare != Vector2.INF:

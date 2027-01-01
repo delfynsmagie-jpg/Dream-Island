@@ -202,7 +202,7 @@ static func land(w: Dictionary) -> Dictionary:
 	for k: String in EN_PLUS:
 		out.erase(k)
 	var n := 1000
-	for l: String in ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts"]:
+	for l: String in ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "reperes"]:
 		for id: String in out.get(l, {}):
 			if id.begins_with("n") and id.substr(1).is_valid_int():
 				n = maxi(n, int(id.substr(1)) + 1)

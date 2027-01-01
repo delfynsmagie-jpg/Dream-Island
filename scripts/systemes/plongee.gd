@@ -54,6 +54,7 @@ func _froth(p: Vector3) -> Node3D:
 		b.visibility_range_end = 40.0
 		var a := k * 2.4
 		b.position = Vector3(cos(a), 0.0, sin(a)) * (0.08 + 0.055 * k)
+		b.scale = Vector3.ONE * 0.001        # elle gonflera dans _process : sans cela, de loin, on voyait sept boules d'un mètre sur la mer
 		n.add_child(b)
 	main.fx.add_child(n)
 	n.global_position = p
@@ -213,9 +214,10 @@ func _process(delta: float) -> void:
 			_m -= 2.0
 			Jeu.stat("nage", 2)
 	var now := Time.get_ticks_msec() * 0.001
+	var eye := main.cam.cam.global_position
 	for k in _spots:
 		var s: Array = _spots[k]
-		if pl.global_position.distance_squared_to(s[1]) < 1600.0:
+		if eye.distance_squared_to(s[1]) < 1700.0:      # d'où l'on regarde : en mode construction, la vue s'en va loin du personnage
 			for j in 7:
 				var b: MeshInstance3D = s[3].get_child(j)
 				var t := fposmod(now * 0.75 + j * 0.37 + k * 0.11, 1.0)

@@ -8,12 +8,13 @@ const ALL := ["titre", "version", "creation", "rencontre", "marche", "camera", "
 	"rues", "direct", "voisins", "sonnette", "marchands", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "dorures", "nouveautes", "nouveaux_meubles", "corps", "mission", "courrier", "demandes", "compagnon", "motifs", "grotte", "ferme", "vitrine", "animaux", "bavards", "meubles", "adaptation", "foule", "interieurs", "fond", "pieces", "saisons", "vie", "village",
 	"boutique", "musee", "carnet", "mairie", "biblio", "jeux", "fetes", "tresor", "course", "photo", "voyage", "secret", "titre_retour", "createur", "reglages", "langues",
 	"ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau",
-	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple", "volcan", "forge", "froid", "glacier", "ermites", "gene", "remonter", "ranger", "aquarium", "histoires"]
+	"ventre", "panneau", "patins", "minuit", "mer", "sifflet", "cargo", "aeroport", "remise", "balade", "palmares", "nouvel_an", "parcours", "arene", "manoir", "galerie", "abysses", "temple", "volcan", "forge", "froid", "glacier", "ermites", "gene", "remonter", "ranger", "aquarium", "histoires", "tout_bouge"]
 
 ## ce que joue chaque émulateur : ils travaillent en même temps
 const GROUPS := {
 	"histoire": ["titre", "version", "creation", "rencontre", "marche", "camera", "ramassage", "debut", "maison", "dressing", "sommeil", "gestes", "quetes", "etabli", "travaux", "construction", "gene", "ranger", "decoration", "panneaux", "reprise"],
 	"voisins": ["rues", "direct", "corps", "voisins", "sonnette", "enseignes", "villageois", "vehicules", "potager", "nage", "peche", "quai", "filet", "fouille", "arbres", "mission", "courrier", "demandes", "reglages"],
+	"bouge": ["direct", "tout_bouge", "ports"],
 	"village": ["vitrine", "bavards", "meubles", "adaptation", "foule", "saisons", "interieurs", "fond", "boutique", "musee", "aquarium", "carnet", "mairie", "biblio"],
 	"ville": ["direct", "ports", "traversee", "ville", "plaisirs", "recre", "groupe", "metiers", "fete_ville", "invitation", "quetes_niveau"],
 	"animaux": ["direct", "remise", "balade", "palmares", "compagnon", "ferme", "animaux"],
@@ -24,7 +25,7 @@ const GROUPS := {
 	"abysses": ["direct", "abysses", "remonter", "temple"],
 	"large": ["direct", "cargo", "aeroport", "enigmes"],
 	"plaines": ["direct", "plaines", "expo", "vraies_fetes"],
-	"volcan": ["direct", "cartes", "volcan", "forge"],
+	"volcan": ["direct", "cartes", "volcan", "lave", "forge"],
 	"poche": ["direct", "telephone", "papier", "sentier", "duos", "fards"],
 	"animaux2": ["direct", "ecurie", "reserve", "dragon"],
 	"maison2": ["direct", "cabane", "arcade", "boutons", "skatepark", "piscine", "ballon"],
@@ -2233,8 +2234,7 @@ func _start_state() -> void:
 
 
 func e_rues() -> void:
-	## Une partie de la 0.9, d'avant les rues : chaque porte reçoit son allée, personne ne bouge. Puis tout se déplace, même une boutique et
-	## la mairie ; l'allée suit, et l'on peut annuler.
+	## Une partie de la 0.9, d'avant les rues : chaque porte reçoit son allée, et rien de ce que le joueur a fait ne bouge.
 	Jeu.state = Jeu.new_state()
 	Jeu.state.started = true
 	Jeu.state.name = "Mika"
@@ -2278,6 +2278,176 @@ func e_rues() -> void:
 	await check("le chemin peint par le joueur aussi (%d points a lui)" % Voirie.own(Jeu.monde), int(Jeu.monde.chemins.get("152,187", -1)) == 3)
 	await pause(1.0)
 	await shot("rues_place")
+
+
+func _carry(list: String, id: String, aim: Vector3, to: Vector2) -> String:
+	## En mode construction : on amène la vue sur cet élément, on le touche du doigt, puis on touche l'endroit où l'on le veut, et l'on
+	## valide avec le bouton vert. Rend « », ou ce qui n'a pas marché.
+	var ch := main.chantier
+	if not ch.ghost.is_empty():
+		ch.drop_ghost()
+	ch.focus.global_position = Vector3(aim.x, main.world.data.height(aim.x, aim.z), aim.z + 1.0)
+	await pause(1.1)
+	await tap(screen_of(aim))
+	await pause(0.3)
+	if ch.ghost.get("id", "") != id:
+		return "touche, et c'est %s qui vient" % [ch.ghost.get("id", "rien")]
+	ch.focus.global_position = Vector3(to.x, main.world.data.height(to.x, to.y), to.y + 1.0)
+	await pause(1.1)
+	await tap(screen_of(Vector3(to.x, maxf(0.0, main.world.data.height(to.x, to.y)), to.y)) + Vector2(0, 26))
+	await pause(0.5)
+	if not ch.ghost.ok:
+		return "refus : " + String(ch.ghost.why)
+	await press_node(ch.ui._ok)
+	await pause(0.5)
+	if not ch.ghost.is_empty():
+		return "le bouton vert n'a pas pris"
+	return "" if ch._store(list).has(id) else "il a disparu"
+
+
+func e_tout_bouge() -> void:
+	## 0.27 : tout se déplace, au doigt : les boutiques, la mairie, la gare, le musée, les arbres, les rochers, les fleurs, le vieux pont,
+	## la Pierre d'aube, la cabane des visiteurs et les deux ports, le long de la côte. Les chemins suivent, on annule, on recharge.
+	await wait(playing, 6.0)
+	Saison.force_meteo = "soleil"
+	on_day(AVRIL, 11.0)
+	var ch := main.chantier
+	main.news.clear()
+	await press_icon("construire")
+	if not await check("le mode construction s'ouvre", await wait(func(): return ch.active, 4.0)):
+		return
+	await pause(1.2)
+	var W := Jeu.monde
+	var first := JSON.stringify([W.batiments, W.ponts, W.reperes, W.chemins], "", true)
+	# --- les bâtiments
+	var spot := {"boutique": Vector2(34.0, 12.0), "mairie": Vector2(-38.0, 8.0), "gare": Vector2(44.0, 6.0), "musee": Vector2(-46.0, -4.0), "cafe": Vector2(50.0, -4.0)}
+	for b: String in spot:
+		var id := main.batiments.find(b)
+		var o: Dictionary = W.batiments[id]
+		var was := Vector2(o.x, o.z)
+		var door0 := main.batiments.threshold(b)
+		var to := main.batiments.suggest(b, spot[b], float(o.r), true)
+		var no := await _carry("batiments", id, main.batiments.nodes[id].at + Vector3(0, 1.7, 0), to)
+		var now := Vector2(W.batiments[id].x, W.batiments[id].z)
+		await check("%s : deplace de %.0f m %s" % [b, was.distance_to(now), no], no == "" and was.distance_to(now) > 6.0)
+		await check("%s : son chemin l'a suivi, et l'on passe partout %s%s" % [b, Voirie.lonely(main.world.data, W), ch.blocked_place()], Voirie.lonely(main.world.data, W).is_empty() and ch.blocked_place() == "")
+		await check("%s : sa porte aussi (%.0f m)" % [b, door0.distance_to(main.batiments.threshold(b))], door0.distance_to(main.batiments.threshold(b)) > 5.0 and not main.walk.blocked(main.batiments.threshold(b), 0.2))
+		if b in ["boutique", "mairie"]:
+			await shot("bouge_" + b)
+	# --- la verdure et les rochers
+	for l: Array in [["arbres", 1.5], ["rochers", 0.35], ["buissons", 0.35], ["fleurs", 0.18]]:
+		var best := ""
+		for k: String in W[l[0]]:
+			var q := Vector2(W[l[0]][k].x, W[l[0]][k].z)
+			var alone := main.world.data.height(q.x, q.y) > 0.4 and absf(q.x) < 60.0 and absf(q.y) < 26.0 and not main.batiments.covers(q.x, q.y, 4.0)
+			for other: String in ["arbres", "rochers", "buissons", "fleurs", "poses"]:
+				for k2: String in W[other]:
+					if k2 != k and q.distance_to(Vector2(W[other][k2].x, W[other][k2].z)) < (2.6 if other != "poses" else 4.0):
+						alone = false
+			if alone and (best == "" or q.length() < Vector2(W[l[0]][best].x, W[l[0]][best].z).length()):
+				best = k
+		if best == "":
+			log_line("%s : aucun n'est assez seul" % l[0])
+			continue
+		var p0 := Vector2(W[l[0]][best].x, W[l[0]][best].z)
+		var to := p0
+		for a in 24:
+			var q := p0 + Vector2.from_angle(a * TAU / 24.0) * 3.2
+			if main.world.data.unfit(q.x, q.y) == "" and not main.walk.blocked(q, 0.9):
+				to = q
+				break
+		var no := await _carry(l[0], best, main.world.ground_pos(p0.x, p0.y) + Vector3(0, l[1], 0), to)
+		await check("%s : se deplace au doigt %s" % [l[0], no], no == "" and p0.distance_to(Vector2(W[l[0]][best].x, W[l[0]][best].z)) > 1.0)
+	# --- le vieux pont
+	var b0: Dictionary = W.ponts.pont0.duplicate()
+	await check("le vieux pont est la ou il etait (%s)" % [b0], absf(float(b0.x) - 8.4) < 0.1)
+	var span := Vector2.INF
+	for z in range(4, 30, 2):
+		for x in range(-2, 14):
+			var q := Vector2(x, z)
+			if main.world.data.zone(x, z) == IslandData.Zone.EAU and q.distance_to(Vector2(b0.x, b0.z)) > 8.0 and span == Vector2.INF:
+				if not main.terrain.find_crossing(q, float(b0.r)).is_empty():
+					span = q
+	log_line("nouvelle place du pont : %s" % span)
+	if span != Vector2.INF:
+		var no := await _carry("ponts", "pont0", Vector3(b0.x, 1.4, b0.z), span)
+		await check("le vieux pont se deplace %s" % no, no == "" and Vector2(W.ponts.pont0.x, W.ponts.pont0.z).distance_to(Vector2(b0.x, b0.z)) > 4.0)
+		await check("on passe toujours partout %s" % ch.blocked_place(), ch.blocked_place() == "")
+		await shot("bouge_pont")
+	# --- la Pierre d'aube, la cabane des visiteurs
+	for id: String in ["pierre", "cabane"]:
+		var o: Dictionary = Places.mark(id) if id == "pierre" else W.reperes.get("cabane", {})
+		if o.is_empty():
+			await check("%s : elle existe" % id, false)
+			continue
+		var p0 := Vector2(o.x, o.z)
+		var to := Vector2.INF
+		for ring in range(3, 14):
+			for a in 20:
+				var q := (p0 + Vector2.from_angle(a * TAU / 20.0) * ring).snapped(Vector2(0.25, 0.25))
+				if to == Vector2.INF and main.world.data.unfit(q.x, q.y) == "" and main.world.data.slope(q.x, q.y) < 0.12 and main.walk.hit(q, Vector2(2.4, 2.6), 0.0) == WalkMap.NONE and main.walk.connected(main.batiments.threshold("maison"), q):
+					to = q
+		var no := await _carry("reperes", id, main.world.ground_pos(p0.x, p0.y) + Vector3(0, 0.9, 0), to)
+		await check("%s : se deplace %s" % [id, no], no == "" and p0.distance_to(Places.at(id)) > 1.5)
+		await shot("bouge_" + id)
+	# --- les deux ports, avec leur maison et leurs bateaux
+	for id: String in ["ponton", "quai"]:
+		var p0 := Places.at(id)
+		var bid := ch._house_in(id)
+		var h0 := Vector2(W.batiments[bid].x, W.batiments[bid].z)
+		var aim := Vector2(44.0, 33.0) if id == "ponton" else Vector2(-50.0, 31.0)
+		var q := Places.at(id, Vector2(0, 5) if id == "ponton" else Vector2(6, 0))
+		var no := await _carry("reperes", id, Vector3(q.x, 0.9 if id == "ponton" else 1.3, q.y), aim)
+		await check("%s : se deplace le long de la cote (%.0f m) %s" % [id, p0.distance_to(Places.at(id)), no], no == "" and p0.distance_to(Places.at(id)) > 12.0)
+		await check("%s : sa maison le suit (%.0f m), son chemin aussi %s" % [id, h0.distance_to(Vector2(W.batiments[bid].x, W.batiments[bid].z)), Voirie.lonely(main.world.data, W)], h0.distance_to(Vector2(W.batiments[bid].x, W.batiments[bid].z)) > 12.0 and Voirie.lonely(main.world.data, W).is_empty() and ch._house_in(id) == bid)
+		var foot := Places.at(id, Batiments.PORTS[id].pied)
+		log_line("pied a %s : sable %.2f ; quai %.2f" % [foot, main.world.data.height(foot.x, foot.y), main.walk.floor_at(Places.at(id, Vector2(0, 2)).x, Places.at(id, Vector2(0, 2)).y)])
+		await check("%s : on y va a pied %s" % [id, ch.blocked_place()], ch.blocked_place() == "" and main.walk.connected(main.batiments.threshold("maison"), Places.at(id, Vector2(0, 2) if id == "ponton" else Vector2.ZERO)))
+		await pause(0.6)
+		await shot("bouge_" + id)
+	await check("le paquebot est le long du quai", Vector2(main.city.ship.get_meta("base").origin.x, main.city.ship.get_meta("base").origin.z).distance_to(Places.at("quai", Places.SHIP)) < 0.05)
+	# --- annuler, tout, jusqu'au début
+	var moved := JSON.stringify([W.batiments, W.ponts, W.reperes, W.chemins], "", true)
+	var steps_ := 0
+	while ch.can_undo() and steps_ < 40:
+		ch.undo()
+		steps_ += 1
+		await get_tree().process_frame
+	await check("annuler remet tout comme avant (%d pas)" % steps_, JSON.stringify([W.batiments, W.ponts, W.reperes, W.chemins], "", true) == first)
+	await check("le quai et le ponton sont revenus", not Places.moved("quai") and not Places.moved("ponton") and Batiments.at_sea(Places.HUT))
+	await pause(0.5)
+	await shot("bouge_annule")
+	# --- on recommence les deux ports, et l'on vit avec : marcher dessus, embarquer, pêcher, recharger
+	for id: String in ["ponton", "quai"]:
+		var q := Places.at(id, Vector2(0, 5) if id == "ponton" else Vector2(6, 0))
+		var no := await _carry("reperes", id, Vector3(q.x, 0.9 if id == "ponton" else 1.3, q.y), Vector2(44.0, 33.0) if id == "ponton" else Vector2(-50.0, 31.0))
+		await check("%s : encore une fois %s" % [id, no], no == "")
+	await press_text("Terminer")
+	await wait(playing, 5.0)
+	for id: String in ["ponton", "quai"]:
+		var foot := Places.at(id, Vector2(0, -1.3) if id == "ponton" else Places.FOOT)
+		var far := Places.at(id, Vector2(0, 8.5) if id == "ponton" else Vector2(-3.0, 3.0))
+		main.player.teleport(foot, (far - foot).normalized())
+		main.cam.snap()
+		await pause(0.3)
+		var there := await go_near(far, 0.9, 16.0)
+		await check("%s : on marche jusqu'au bout (a %.1f m)" % [id, main.player.pos2().distance_to(far)], there)
+		await shot("bouge_sur_" + id)
+	main.player.teleport(Places.at("quai", Places.GANGWAY + Vector2(0, -1.0)), Vector2(0, 1))
+	await pause(0.5)
+	await check("on peut embarquer sur le paquebot", await wait(func(): return main.current != null and main.current.kind == "paquebot", 3.0))
+	main.player.teleport(Places.at("ponton", Vector2(-0.5, 9.6)), Vector2(-1, 0))
+	await pause(0.5)
+	await check("et prendre la mer sur le petit bateau", await wait(func(): return main.current != null and main.current.kind == "bateau", 3.0))
+	Jeu.save_game()
+	var kept := JSON.stringify([W.batiments, W.ponts, W.reperes], "", true)
+	Jeu.load_game()
+	await _start_state()
+	var again := JSON.stringify([Jeu.monde.batiments, Jeu.monde.ponts, Jeu.monde.reperes], "", true)
+	await check("tout est garde apres un redemarrage", JSON.stringify(JSON.parse_string(kept), "", true) == JSON.stringify(JSON.parse_string(again), "", true))
+	await check("les ports sont rebatis la ou on les a mis", Places.moved("quai") and Places.moved("ponton") and main.walk.floor_at(Places.at("quai").x, Places.at("quai").y) > 0.9 and main.walk.floor_at(Places.at("ponton", Vector2(0, 5)).x, Places.at("ponton", Vector2(0, 5)).y) > 0.5)
+	await check("et plus rien a l'ancienne place", main.walk.floor_at(Places.QUAY.x, Places.QUAY.y) < 0.9 and main.walk.floor_at(Places.PIER.x, Places.PIER.y + 6.0) < 0.5)
+	log_line("avant : %d caracteres, apres : %d" % [first.length(), moved.length()])
 
 
 func e_direct() -> void:
@@ -5082,6 +5252,15 @@ func e_demandes() -> void:
 	Courrier.deliver("aubin", "Encore un mot", "Cher Mika,\n\nBonne balade.\n\nAubin", "", 0)
 	await pause(0.6)
 	var ch := main.chantier
+	# depuis la 0.27, aucun réverbère n'attend sur l'île : on en pose un, comme le ferait le joueur
+	var by := Vector2(main.walk.nearest_free(main.batiments.threshold("maison") + Vector2(4.5, 6.0)))
+	for ring in 12:
+		for a in 12:
+			var q := (by + Vector2.from_angle(a * TAU / 12.0) * ring * 0.8).snapped(Vector2(0.25, 0.25))
+			if main.outside.check("reverbere", by.x, by.y, 0.0) != "" and main.outside.check("reverbere", q.x, q.y, 0.0) == "":
+				by = q
+	main.outside.put(Monde.poser(Jeu.monde.poses, Jeu.monde, "reverbere", by.x, by.y, 0.0))
+	main.walk.rebuild_area(by, 3.0)
 	for item: String in ["boite_lettres", "reverbere"]:
 		var id := await _grab(item)
 		if not await check("%s : le toucher le prend en main" % item, id != ""):
@@ -6274,7 +6453,7 @@ func e_ports() -> void:
 	await check("chaque port est relie par une rue", Voirie.lonely(main.world.data, Jeu.monde).filter(func(b: String) -> bool: return b in ["port", "grand_port"]).is_empty())
 	await view(main.batiments.threshold("port") + Vector2(-0.2, 1.4), 0.0, 11.0, 0.42)
 	await shot("port_au_bord_de_l_eau")
-	await view(Places.STEPS + Vector2(0, -1.0), 0.0, 12.0, 0.44)
+	await view(Places.at("quai", Places.FOOT) + Vector2(0, -1.0), 0.0, 12.0, 0.44)
 	main.player.go_to(Places.QUAY + Vector2(3.9, 1.0))
 	await check("on monte sur le grand quai a pied", await wait(func(): return main.player.pos2().distance_to(Places.QUAY + Vector2(3.9, 1.0)) < 0.7, 14.0) and main.player.global_position.y > 1.0)
 	await shot("grand_quai")
@@ -10472,6 +10651,57 @@ func e_froid() -> void:
 	await _cime("froid")
 
 
+func e_lave() -> void:
+	## La coulée du volcan, vue de partout : en haut, là où elle tombe, sous les ponts, dans la plaine, à la mer, de jour puis de nuit.
+	await wait(playing, 8.0)
+	Saison.force_meteo = "soleil"
+	on_day(AVRIL, 11.0)
+	Jeu.state.calendrier["train"] = -1
+	await main.travel.go("volcan")
+	if not await check("sur l'ile du Volcan", await wait(func(): return playing() and main.data.id() == "volcan", 60.0)):
+		return
+	main.news.hold = true
+	var la: Lave = main.cimes.lava
+	await check("la coulee : ruban, bourrelets, lueur, etincelles", la != null and ["Coulee", "Bourrelets", "Lueur", "Etincelles"].all(func(n: String) -> bool: return la.get_node_or_null(n) != null))
+	var L: Dictionary = main.data.layout
+	# rien ne dépasse des ponts, et l'on y passe toujours à pied
+	for b: Array in L.ponts:
+		var yaw := deg_to_rad(float(b[2]))
+		var a1 := Vector2(b[0], b[1]) + Vector2(0, 3.6).rotated(-yaw)
+		var a2 := Vector2(b[0], b[1]) + Vector2(0, -3.6).rotated(-yaw)
+		await check("on passe le pont (%.0f, %.0f)" % [b[0], b[1]], main.walk.connected(a1, a2) and main.walk.path_length(a1, a2) < 12.0)
+	var cam := Camera3D.new()
+	cam.fov = 52.0
+	cam.near = 0.1
+	cam.far = 280.0
+	main.add_child(cam)
+	for hour: float in [11.0, 23.0]:
+		Clock.hour = hour
+		await pause(0.8)
+		for v: Array in [[3, 5.5, 2.6, "haut"], [33, 8.5, 2.2, "chute"], [47, 6.5, 3.4, "pont"], [60, 5.0, 2.4, "plaine"], [80, 7.5, 2.6, "pente"], [104, 6.5, 3.2, "bas"], [132, 7.0, 3.0, "mer"]]:
+			var k := mini(int(v[0]), la.line.size() - 3)
+			var mid: Vector3 = la.line[k]
+			var ahead := (la.line[k + 2] - la.line[maxi(k - 2, 0)]).normalized()
+			var side := ahead.cross(Vector3.UP).normalized()
+			# d'en bas de la pente, un peu de côté, à hauteur de personnage debout
+			var eye := mid + ahead * float(v[1]) + side * 2.6
+			eye.y = maxf(main.data.height(eye.x, eye.z), mid.y if float(v[2]) > 3.0 else -9.0) + float(v[2])
+			main.player.teleport(Vector2(main.walk.nearest_free(Vector2(mid.x, mid.z) + Vector2(side.x, side.z) * 3.2)), Vector2(-side.x, -side.z))
+			cam.look_at_from_position(eye, mid + Vector3(0, -0.2, 0))
+			cam.make_current()
+			main.news.clear()
+			main.hud.visible = false
+			await pause(1.6)
+			main.news.clear()
+			cam.make_current()
+			await shot("lave_%s_%s" % [v[3], "nuit" if hour > 20.0 else "jour"])
+			main.hud.visible = true
+	main.cam.cam.make_current()
+	cam.queue_free()
+	await check("des bulles gonflent", la._bubbles.size() == Lave.BULLES)
+	Saison.force_meteo = ""
+
+
 func e_portes_ville() -> void:
 	## En sortant de chaque bâtiment de la grande ville, on se voit : pas d'arbre ni de poteau juste devant la caméra.
 	await _to_town()
@@ -12424,6 +12654,47 @@ func e_marche_joueurs() -> void:
 
 # --- outil : ce que l'on voit par l'envers (hors des groupes d'essai ; voir tests/envers.gd) -----------------------------------------
 
+func e_fonds() -> void:
+	## Ce que l'on voit autour de chaque pièce : de face, puis en tournant la caméra à gauche et à droite. « salles=boutique+port » en choisit.
+	await wait(playing, 8.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(30))
+	for w: String in Db.habitants:
+		Jeu.set_flag("rencontre_" + w)
+	main.news.hold = true
+	var l: Array = Db.interieurs.keys() + ["maison"]
+	var night := false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("salles="):
+			l = Array(a.trim_prefix("salles=").split("+"))
+		night = night or a == "nuit=1"
+	var sides := "0gd"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("cotes="):
+			sides = a.trim_prefix("cotes=")
+	Clock.hour = 22.0 if night else 11.0
+	for where: String in l:
+		if main.inside:
+			main._leave_room_now()
+			await pause(0.2)
+		await wait(playing, 6.0)
+		main._go_in(where)
+		if not await check("%s : on entre" % where, await wait(func(): return main.inside and playing(), 10.0)):
+			continue
+		await check("%s : son decor est la" % where, where.get_slice(":", 0) in LieuSpecial.NOMS or main.room.get_node_or_null("Alentours") != null)
+		main.news.clear()
+		await pause(0.8)
+		for turn: Array in [["0", 0.0], ["g", -0.75], ["d", 0.75]]:
+			if not String(turn[0]) in sides:
+				continue
+			main.cam.yaw = turn[1]
+			main.cam.snap()
+			await pause(0.25)
+			await shot("fond_%s_%s%s" % [where.replace(":", "-"), turn[0], "_nuit" if night else ""])
+	if main.inside:
+		main._leave_room_now()
+	await wait(playing, 6.0)
+
+
 func e_envers() -> void:
 	## Fait le tour de chaque monde et de chaque salle, et photographie l'envers de tout. « mondes=ile+ville+palmes » en choisit quelques-uns.
 	await wait(playing, 8.0)
@@ -12454,6 +12725,349 @@ func e_envers() -> void:
 		await pause(1.5)
 		await _envers_round(eye, m)
 	eye.finish()
+
+
+func _land_faults(area: Rect2) -> Array:
+	## Ce qu'un joueur appellerait un bug, dans cette partie de l'île : pic ou trou d'un seul point, eau qui tient en l'air, sol étiré sans
+	## roche, objet ou maison qui flotte ou s'enfonce, tuile trouée. Rend une liste de phrases.
+	var D := main.world.data
+	var te := main.terrain
+	var out := []
+	var lo := te.node_at(area.position).clamp(Vector2i(4, 4), Vector2i(D.n - 5, D.n - 5))
+	var hi := te.node_at(area.end).clamp(Vector2i(4, 4), Vector2i(D.n - 5, D.n - 5))
+	var near := [1, -1, D.n, -D.n]
+	for j in range(lo.y, hi.y + 1):
+		for i in range(lo.x, hi.x + 1):
+			var k := j * D.n + i
+			var mine: bool = absf(D.heights[k] - te._base[k]) > 0.004 or absf(D.water[k] - te._water0[k]) > 0.004
+			if not mine:
+				continue
+			var h := D.heights[k]
+			var at := te.pos_of(Vector2i(i, j))
+			if not is_finite(h) or h < -5.0 or h > 13.0:
+				out.append("hauteur folle %.1f en %s" % [h, at])
+				continue
+			var above := 0
+			var below := 0
+			for o: int in near:
+				above += 1 if h - D.heights[k + o] > 0.45 else 0
+				below += 1 if D.heights[k + o] - h > 0.45 else 0
+			if above == 4:
+				out.append("pic en %s (%.2f)" % [at, h])
+			if below == 4 and D.water[k] <= IslandData.SEC:
+				out.append("trou en %s (%.2f)" % [at, h])
+			if D.water[k] > IslandData.SEC and D.water[k] > h + 0.02:
+				for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q := k + o.y * D.n + o.x
+					if D.water[q] > IslandData.SEC or D.heights[q] >= D.water[k] - 0.06:
+						continue
+					# au bord du vide, une cascade (memes conditions qu'EauDouce.find_falls) ; sinon, l'eau s'arrete en l'air
+					if D.heights[q] > D.water[k] - 0.12 or not EauDouce.drops(D, i, j, o, D.water[k]):
+						out.append("l'eau tient en l'air en %s (eau %.2f, sol voisin %.2f)" % [at, D.water[k], D.heights[q]])
+						break
+			if D.slope(at.x, at.y) > 1.9 and D.zones[k] not in [IslandData.Zone.ROCHE, IslandData.Zone.EAU, IslandData.Zone.BERGE] and D.water[k] <= IslandData.SEC:
+				out.append("pente sans roche en %s (%.1f)" % [at, D.slope(at.x, at.y)])
+	for l: Array in [["arbres", main.nature.trees], ["buissons", main.nature.bushes]]:
+		for id: String in l[1]:
+			var n: Node3D = l[1][id]
+			if area.has_point(Vector2(n.position.x, n.position.z)) and absf(n.position.y - D.height(n.position.x, n.position.z)) > 0.12:
+				out.append("%s %s ne touche pas le sol (%.2f)" % [l[0], id, n.position.y - D.height(n.position.x, n.position.z)])
+	for id: String in Jeu.monde.batiments:
+		var o: Dictionary = Jeu.monde.batiments[id]
+		var c := Vector2(o.x, o.z)
+		if Batiments.on_water(o.b) or o.b in Village.A_L_EAU or o.b == "grotte" or not area.grow(4.0).has_point(c) or not main.batiments.nodes.has(id):
+			continue                         # la grotte est adossee a sa falaise
+		var y: float = main.batiments.nodes[id].node.position.y
+		var hf := Batiments.half_of(o.b) * 0.8
+		for q: Vector2 in [Vector2.ZERO, Vector2(hf.x, 0), Vector2(-hf.x, 0), Vector2(0, hf.y), Vector2(0, -hf.y)]:
+			var w := Batiments.local2(c, deg_to_rad(o.r), q.x, q.y)
+			if absf(D.height(w.x, w.y) - y) > 0.62 or D.level(w.x, w.y) > IslandData.SEC:
+				out.append("%s : le sol a bouge dessous (%.2f en %s)" % [o.b, D.height(w.x, w.y) - y, w])
+				break
+	return out
+
+
+func _land_map(at: Vector2, h0: PackedFloat32Array, w0: PackedFloat32Array) -> void:
+	## Le terrain autour d'un defaut, avant et apres le geste : hauteurs en decimetres, l'eau entre parentheses.
+	var D := main.world.data
+	var c := main.terrain.node_at(at)
+	for j in range(c.y - 5, c.y + 6):
+		var a := ""
+		var b := ""
+		for i in range(c.x - 6, c.x + 7):
+			var k := j * D.n + i
+			a += ("(%3d)" if w0[k] > IslandData.SEC else " %3d ") % roundi((w0[k] if w0[k] > IslandData.SEC else h0[k]) * 10.0)
+			b += ("(%3d)" if D.water[k] > IslandData.SEC else " %3d ") % roundi((D.water[k] if D.water[k] > IslandData.SEC else D.heights[k]) * 10.0)
+		log_line("  %s   |   %s" % [a, b])
+
+
+func _tile_holes() -> Array:
+	## Vue du ciel, chaque tuile de sol retouchée couvre tout son carré : on la quadrille, et chaque case doit avoir de la terre.
+	var out := []
+	var grid := 32
+	var spot := Vector2(0.31, 0.57)          # jamais pile sur la diagonale d'un carreau
+	for t: Vector2i in main.terrain._tiles:
+		var mi: MeshInstance3D = main.terrain._tiles[t]
+		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			out.append("tuile %s vide" % t)
+			continue
+		var o := Vector2(t) * Terrain.TILE - Vector2.ONE * main.world.data.size * 0.5
+		var cell := float(Terrain.TILE) / grid
+		var full := PackedByteArray()
+		full.resize(grid * grid)
+		var f: PackedVector3Array = mi.mesh.get_faces()
+		for k in range(0, f.size(), 3):
+			var a := Vector2(f[k].x, f[k].z)
+			var b := Vector2(f[k + 1].x, f[k + 1].z)
+			var c := Vector2(f[k + 2].x, f[k + 2].z)
+			if absf((b - a).cross(c - a)) < 0.0001:
+				continue
+			var lo := ((a.min(b).min(c) - o) / cell - spot).ceil()
+			var hi := ((a.max(b).max(c) - o) / cell - spot).floor()
+			for y in range(maxi(int(lo.y), 0), mini(int(hi.y), grid - 1) + 1):
+				for x in range(maxi(int(lo.x), 0), mini(int(hi.x), grid - 1) + 1):
+					if full[y * grid + x] == 0 and Geometry2D.point_is_inside_triangle(o + (Vector2(x, y) + spot) * cell, a, b, c):
+						full[y * grid + x] = 1
+		var holes := full.count(0)
+		if holes > 0:
+			out.append("tuile %s : %d trous sur %d" % [t, holes, grid * grid])
+	return out
+
+
+func e_modeler_hasard() -> void:
+	## Un joueur qui remodèle son île n'importe comment : formes, traits, pinceaux, annulations, maisons déplacées. Après chaque geste, on
+	## cherche ce qui ressemblerait à un bug. « graine=3 gestes=300 ».
+	var seed_ := 1
+	var many := 160
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("graine="):
+			seed_ = int(a.trim_prefix("graine="))
+		elif a.begins_with("gestes="):
+			many = int(a.trim_prefix("gestes="))
+	await wait(playing, 6.0)
+	Saison.force_meteo = "soleil"
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var ch := main.chantier
+	await check("le mode construction s'ouvre", ch.open())
+	await pause(0.6)
+	var W := Jeu.monde
+	var relief0 := JSON.stringify([W.relief, W.eau], "", true)
+	var done := {}
+	var refused := 0
+	var bugs := []
+	var slow := 0.0
+	var seen := {}
+	for g in many:
+		var c := Vector2(rng.randf_range(-58.0, 58.0), rng.randf_range(-36.0, 27.0))
+		var h0 := main.world.data.heights.duplicate()
+		var w0 := main.world.data.water.duplicate()
+		ch.focus.global_position = Vector3(c.x, main.world.data.height(c.x, c.y), c.y)
+		ch.brush_size = rng.randi_range(0, 2)
+		var r := rng.randf()
+		var what := ""
+		var t0 := Time.get_ticks_usec()
+		if r < 0.42:
+			what = Formes.LISTE[rng.randi_range(0, Formes.LISTE.size() - 1)][0]
+			ch.start_shape(what)
+			ch.ghost.r = rng.randi_range(0, 7) * 45.0
+			ch._move_to(c)
+			if not ch.ghost.ok:
+				ch.let_go()
+			if ch.ghost.ok:
+				ch.confirm()
+			else:
+				refused += 1
+				what = ""
+				ch.drop_ghost()
+		elif r < 0.84:
+			what = ["etage0", "etage1", "etage1", "etage2", "etage3", "eau", "eau", "terre", "chemin", "gomme"][rng.randi_range(0, 9)]
+			ch.set_tool(what, rng.randi_range(0, 7))
+			# un trait qui part dans une direction et tourne un peu, comme un doigt
+			var p := c
+			var dir := rng.randf_range(0.0, TAU)
+			var bend := rng.randf_range(-0.35, 0.35) if rng.randf() < 0.7 else 0.52
+			ch._begin()
+			ch._stroke_from = p
+			ch._stroke_level = main.world.data.height(p.x, p.y)
+			ch._stroke_box = Rect2()
+			ch._path = PackedVector2Array()
+			for n in rng.randi_range(3, 26):
+				if what in Chantier.SHAPES:
+					ch._trace(p)
+				elif what in ["chemin", "gomme"]:
+					var old := main.terrain.paint(p, ch.style if what == "chemin" else -1, ch.radius())
+					for key in old:
+						if not ch._cur.chemins.has(key):
+							ch._cur.chemins[key] = old[key]
+					if not old.is_empty():
+						ch._stroke_box = ch._grow(ch._stroke_box, p)
+				p += Vector2.from_angle(dir) * 0.5
+				dir += bend
+			ch.end_stroke()
+			ch.set_tool("")
+		elif r < 0.92 and ch.can_undo():
+			what = "annuler"
+			ch.undo()
+		else:
+			var l: Array = W.batiments.keys()
+			var id: String = l[rng.randi_range(0, l.size() - 1)]
+			if not W.batiments[id].b in Village.A_L_EAU:
+				what = "deplacer " + id
+				ch.pick("batiments", id)
+				ch._move_to(c)
+				if not ch.ghost.ok:
+					ch.let_go()
+				if ch.ghost.ok:
+					ch.confirm()
+				else:
+					refused += 1
+					what = ""
+					ch.drop_ghost()
+		main.terrain.finish()
+		slow = maxf(slow, (Time.get_ticks_usec() - t0) * 0.001)
+		if g % 4 == 0:
+			await get_tree().process_frame
+		if what == "":
+			continue
+		done[what.get_slice(" ", 0)] = int(done.get(what.get_slice(" ", 0), 0)) + 1
+		var l2 := _land_faults(Rect2(c - Vector2(16, 16), Vector2(32, 32))).filter(func(m: String) -> bool: return not seen.has(m))
+		for m: String in l2:
+			seen[m] = true                   # chaque defaut n'est dit qu'une fois, au geste qui l'a fait
+		if not l2.is_empty() and bugs.size() < 40:
+			bugs.append("geste %d (%s, taille %d, en %s) : %s" % [g, what, ch.brush_size, c.snapped(Vector2.ONE * 0.1), l2.slice(0, 4)])
+			log_line(bugs[-1])
+			var spot := (l2[0] as String).get_slice("(", 1).get_slice(")", 0).split(",")
+			if spot.size() == 2:
+				_land_map(Vector2(float(spot[0]), float(spot[1])), h0, w0)
+	log_line("graine %d : %s ; refuses : %d ; au pire %.0f ms" % [seed_, done, refused, slow])
+	await pause(0.5)
+	main.terrain.finish()
+	await check("graine %d : %d gestes, aucun defaut (%d)" % [seed_, many, bugs.size()], bugs.is_empty())
+	var holes := _tile_holes()
+	await check("graine %d : %d tuiles, aucune trouee %s" % [seed_, main.terrain._tiles.size(), holes.slice(0, 4)], holes.is_empty())
+	# enregistrer, relire : la même île
+	var h1 := main.world.data.heights.duplicate()
+	var w1 := main.world.data.water.duplicate()
+	ch.close()
+	await wait(playing, 6.0)
+	Jeu.save_game()
+	Jeu.load_game()
+	await _start_state()
+	main.terrain.finish()
+	var far := 0.0
+	var wet := 0.0
+	for k in h1.size():
+		far = maxf(far, absf(h1[k] - main.world.data.heights[k]))
+		wet = maxf(wet, absf(w1[k] - main.world.data.water[k]))
+	await check("graine %d : relue a l'identique (%.3f, %.3f)" % [seed_, far, wet], far < 0.012 and wet < 0.012)
+	if relief0 == "":
+		log_line("rien")
+	Saison.force_meteo = ""
+
+
+func _world_census() -> Dictionary:
+	## Tout ce qui est accroché au monde affiché : nom -> combien. Sert à voir ce qui reste d'un voyage à l'autre.
+	var d := {}
+	for n: Node in main.world.get_children():
+		var k := String(n.name)
+		if k.begins_with("@"):
+			k = n.get_class() + (":" + String(n.get_script().resource_path.get_file()) if n.get_script() else "")
+		d[k] = int(d.get(k, 0)) + 1
+	return d
+
+
+func e_va_et_vient() -> void:
+	## On part et l'on revient, deux fois, de chaque monde : rien de là-bas ne reste sur l'île, et la mémoire ne grossit pas.
+	await wait(playing, 8.0)
+	Saison.force_meteo = "soleil"
+	on_day(AVRIL, 11.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(30))
+	for w: String in Db.habitants:
+		Jeu.set_flag("rencontre_" + w)
+	main.news.hold = true
+	var worlds: Array = ["ville", Nuages.ID, "palmes", "volcan", "froid", "feuilles", "givre"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("mondes="):
+			worlds = Array(a.trim_prefix("mondes=").split("+"))
+	# un premier aller-retour à blanc : tout ce qui se prépare une fois pour toutes est prêt
+	await main.travel.go("palmes")
+	await main.travel.go("")
+	await wait(playing, 60.0)
+	await pause(1.5)
+	var first := _world_census()
+	var nodes0 := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+	var mem0 := Performance.get_monitor(Performance.MEMORY_STATIC)
+	for turn in 2:
+		for m: String in worlds:
+			if m == "ville":
+				await _to_town(14.0)
+			else:
+				Jeu.state.calendrier["train"] = -1
+				await main.travel.go(m)
+			await wait(playing, 120.0)
+			await pause(0.6)
+			if m == "ville":
+				await main.city.leave() if main.city.has_method("leave") else await main.travel.go("")
+			await main.travel.go("") if Jeu.away() else null
+			await wait(playing, 120.0)
+			await pause(1.2)
+			var now := _world_census()
+			var extra := []
+			for k: String in now:
+				if int(now[k]) > int(first.get(k, 0)) and not k.contains("villager") and not k.contains("voisin") and not k.contains("bestiole") and not k.contains("animal"):
+					extra.append("%s ×%d" % [k, int(now[k]) - int(first.get(k, 0))])
+			await check("retour de %s : rien ne reste sur l'ile %s" % [m, extra], extra.is_empty() and not Jeu.away())
+	await pause(1.0)
+	var nodes1 := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	log_line("noeuds %d puis %d, orphelins %d, memoire %.1f puis %.1f Mo" % [nodes0, nodes1, orphans, mem0 / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	await check("le nombre de noeuds ne grossit pas (%d puis %d)" % [nodes0, nodes1], nodes1 < nodes0 * 1.04 + 120)
+
+
+func e_revoir() -> void:
+	## Reprend, en couleurs normales, des photos de la chasse aux trous : « vues=ile_103_3+ville_016_0 noms=/…/noms.json ».
+	await wait(playing, 8.0)
+	Jeu.state.eclats = maxi(int(Jeu.state.eclats), Jeu.threshold(30))
+	main.news.hold = true
+	var want := []
+	var from := {}
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("vues="):
+			want = Array(a.trim_prefix("vues=").split("+"))
+		elif a.begins_with("noms="):
+			from = Db.read_json(a.trim_prefix("noms=")).photos
+	var here := "ile"
+	var cam := Camera3D.new()
+	cam.fov = 52.0
+	cam.near = 0.1
+	cam.far = 280.0
+	main.add_child(cam)
+	for n: String in want:
+		var w := n.get_slice("_", 0)
+		if w != here:
+			if w == "ville":
+				if Jeu.away():
+					await main.travel.go("")
+				await _to_town(14.0)
+			elif w == "ile":
+				await main.travel.go("")
+			else:
+				await main.travel.go(w)
+			await wait(playing, 200.0)
+			here = w
+			await pause(1.0)
+		var p: Array = from[n]
+		cam.look_at_from_position(Vector3(p[0], p[1], p[2]), Vector3(p[3], p[4], p[5]))
+		main.player.teleport(main.walk.nearest_free(Vector2(p[0], p[2])), Vector2(0, 1))
+		cam.make_current()
+		main.hud.visible = false
+		await pause(0.6)
+		cam.make_current()
+		await shot("revoir_" + n)
+		main.hud.visible = true
+	main.cam.cam.make_current()
+	cam.queue_free()
 
 
 func _envers_round(eye: RefCounted, m: String) -> void:

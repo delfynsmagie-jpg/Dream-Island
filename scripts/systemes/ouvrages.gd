@@ -48,7 +48,7 @@ static func text(s: float) -> String:
 static func rush_price(w: Dictionary) -> int:
 	## Finir tout de suite, contre des piécettes gagnées dans le jeu. C'est cher exprès : attendre ne coûte jamais rien.
 	## Les trois quarts du prix du bâtiment (75 piécettes par minute au moins), au prorata du temps qui reste.
-	var c: Dictionary = Plans.TRAVAUX[int(w.cle)] if w.genre == "maison" else (Plans.cost(w.cle) if w.genre == "batiment" else Terrain.PONTS[w.cle])
+	var c: Dictionary = Plans.TRAVAUX[int(w.cle)] if w.genre == "maison" else (Plans.cost(w.cle) if w.genre == "batiment" else Terrain.bridge_info(w.cle))
 	var full := maxf(float(c.prix) * 0.75, seconds_for(c) * 75.0 / 60.0)
 	return maxi(50, ceili(full * clampf(float(w.reste) / maxf(float(w.dur), 1.0), 0.0, 1.0) / 10.0) * 10)
 
@@ -102,7 +102,7 @@ static func current() -> Array:
 	for id: String in w.ponts:
 		var o: Dictionary = w.ponts[id]
 		if left(o) > 0.0:
-			out.append({"genre": "pont", "id": id, "cle": o.s, "nom": Terrain.PONTS[o.s].nom, "reste": left(o), "dur": float(o.dur), "tex": Db.icon(o.s), "at": Vector2(o.x, o.z), "haut": 1.7})
+			out.append({"genre": "pont", "id": id, "cle": o.s, "nom": Terrain.bridge_info(o.s).nom, "reste": left(o), "dur": float(o.dur), "tex": Db.icon(o.s), "at": Vector2(o.x, o.z), "haut": 1.7})
 	var t: Variant = w.maison.get("travaux")
 	if t is Dictionary and left(t) > 0.0 and w.batiments.has("maison"):
 		out.append({"genre": "maison", "id": "maison", "cle": int(t.l), "nom": Plans.TRAVAUX[int(t.l)].nom, "reste": left(t), "dur": float(t.dur), "tex": Style.icon("maison"), "at": Vector2(w.batiments.maison.x, w.batiments.maison.z), "haut": 4.6})
@@ -168,7 +168,7 @@ func check() -> void:
 		o.erase("fin")
 		o.erase("dur")
 		_span(id)
-		main.hud.toast("%s : on peut traverser !" % Terrain.PONTS[o.s].nom, Db.icon(o.s))
+		main.hud.toast("%s : on peut traverser !" % Terrain.bridge_info(o.s).nom, Db.icon(o.s))
 		any = true
 	var t: Variant = w.maison.get("travaux")
 	if t is Dictionary and left(t) <= 0.0:

@@ -57,7 +57,7 @@ static func open_now(b: String) -> bool:
 
 static func at_sea(c: Vector2) -> bool:
 	## La maison du port est-elle à sa place, au bord de l'eau ?
-	return c.distance_to(Places.HUT) < 0.4
+	return c.distance_to(Places.at("ponton", Places.HUT_AT)) < 0.4
 
 
 static func colors(b: String, v: int) -> Array[Color]:
@@ -755,7 +755,7 @@ func _check_sea(b: String, c: Vector2, yaw: float, ignore := "") -> String:
 					return "C'est trop loin de l'île"
 				if not _sea(q):
 					return "Il faut de l'eau tout autour : cherche une côte plus droite"
-				if Places.SEA_ROOM.any(func(s: Rect2) -> bool: return s.has_point(q)):
+				if Places.inside_of(Places.SEA, q):
 					return "Les bateaux du port ont besoin de cette place"
 				for f in walk.floors:
 					if f not in own.get("floors", []) and q.distance_to(f.c) < f.r:
@@ -830,6 +830,159 @@ func suggest_sea(b: String, around: Vector2) -> Dictionary:
 		if not o.is_empty() and _check_sea(b, Vector2(o.x, o.z), deg_to_rad(o.r)) == "":
 			return o
 	return {}
+
+
+# --- les deux ports, le long de la côte ---------------------------------------------------------------------------------------------
+
+const PORTS := {
+	## Place de chaque port, dans le repère de son quai : pied du chemin, hauteur du sable à cet endroit (de quoi monter sans sauter), ce qui doit rester sous les planches
+	## [centre, demi-taille, plafond], mer libre pour ses bateaux [centre, demi-taille].
+	"quai": {"pied": Places.FOOT, "sable": [0.15, 0.60], "sous": [[Vector2.ZERO, Vector2(7.5, 4.3), Places.DECK - 0.05]], "mer": [Vector2(-1.0, 10.2), Vector2(12.6, 4.6)]},
+	"ponton": {"pied": Vector2(0, -0.85), "sable": [0.42, 0.80], "sous": [[Vector2(0, 5.2), Vector2(1.0, 5.0), Places.JETTY - 0.02], [Places.HUT_AT, Vector2(2.1, 2.5), Places.JETTY - 0.02]], "mer": [Vector2(0, 10.5), Vector2(4.2, 3.6)]},
+}
+const PAS_A_PIED := "On ne pourrait pas y aller à pied"
+const TROP_LOIN := "La mer s'arrête trop près de ce côté : essaie une autre plage"
+const ON_GENE := "Un arbre, un objet ou un bâtiment gêne"
+var _berthed := []                   ## dernière recherche de place : [question, réponse]
+
+
+func _port_sea(id: String, o: Dictionary) -> String:
+	## La mer, devant, pour ses bateaux : les quatre coins d'abord, ils disent « non » bien plus vite que tout le reste.
+	var sea: Array = PORTS[id].mer
+	for step in [Vector2i(1, 1), Vector2i(10, 6)]:
+		for i: int in step.x + 1:
+			for j: int in step.y + 1:
+				var q := Places.from(o, sea[0] + Vector2(sea[1].x * (2.0 * i / step.x - 1.0), sea[1].y * (2.0 * j / step.y - 1.0)))
+				if absf(q.x) > 92.0 or absf(q.y) > 92.0:
+					return TROP_LOIN
+				if world.data.height(q.x, q.y) > -0.30:
+					return "Il faut assez d'eau devant pour %s" % ("le paquebot" if id == "quai" else "les bateaux")
+	return ""
+
+
+func check_port(id: String, o: Dictionary, own := {}) -> String:
+	## Le grand quai (ou le ponton) tient-il ici, avec son bâtiment et la place de ses bateaux ? « » si oui, sinon la raison en clair.
+	## « own » : ses propres obstacles et planchers, quand il est déjà quelque part. Du contrôle le plus rapide au plus long.
+	var port: Dictionary = PORTS[id]
+	var turn := deg_to_rad(float(o.r))
+	var called := "quai" if id == "quai" else "ponton"
+	var foot := Places.from(o, port.pied)
+	var h := world.data.height(foot.x, foot.y)
+	if h < float(port.sable[0]) or h > float(port.sable[1]) or not world.data.is_ground(foot.x, foot.y):
+		return "Il faut une plage : le chemin doit arriver au pied du %s" % called
+	if Large.islet_at(foot, 3.0) != "":
+		return "Il doit toucher ton île, pas un îlot"
+	var far := world.data.reach() - 1.0
+	for d: Array in port.sous:
+		for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var q := Places.from(o, d[0] + d[1] * k)
+			if absf(q.x) > far or absf(q.y) > far:
+				return TROP_LOIN                     # on doit pouvoir marcher dessus
+	var sea: Array = port.mer
+	var mid := Places.from(o, sea[0])
+	for z: Array in Places.SEA:
+		if z[0] != id:
+			var m := Places.mark(z[0])
+			if WalkMap.boxes_touch(mid, sea[1], turn, Places.from(m, z[1]), z[2], deg_to_rad(float(m.r))):
+				return "Un autre port a besoin de cette place"
+	var mine: Array = own.get("floors", [])
+	for f in walk.floors:
+		if mid.distance_to(f.c) < f.r + 15.0 and WalkMap.boxes_touch(mid, sea[1], turn, f.c, Vector2(f.hw + 0.3, f.hd + 0.3), f.rot) and f not in mine:
+			return "Un autre quai occupe déjà la place"
+	for k: Array in Large.plan().bouees:
+		var l := (Vector2(k[0], k[1]) - mid).rotated(turn)
+		if absf(l.x) < sea[1].x + 1.5 and absf(l.y) < sea[1].y + 1.5:
+			return "Une bouée à musique flotte ici"
+	var why := _port_sea(id, o)
+	if why != "":
+		return why
+	for d: Array in port.sous:
+		for i in 7:
+			for j in 7:
+				var q := Places.from(o, d[0] + Vector2(d[1].x * (i / 3.0 - 1.0), d[1].y * (j / 3.0 - 1.0)))
+				if world.data.height(q.x, q.y) > float(d[2]):
+					return "Le rivage est trop haut ici : cherche une plage plus basse"
+	var ign := {}
+	for k in own.get("shapes", []):
+		ign[k] = true
+	ign.merge(passing_shapes)
+	for z: Array in Places.LAND:
+		if z[0] == id and walk.hit(Places.from(o, z[1]), z[2], turn, ign) != WalkMap.NONE:
+			return ON_GENE
+	if walk.hit(foot, Vector2(0.8, 0.8), turn, ign) != WalkMap.NONE:
+		return ON_GENE
+	for b: Array in reserved(String(own.get("bati", ""))):
+		for z: Array in Places.LAND:
+			if z[0] == id:
+				var l := ((b[0] as Vector2) - Places.from(o, z[1])).rotated(turn)
+				if absf(l.x) < z[2].x + 0.5 and absf(l.y) < z[2].y + 0.5:
+					return "Laisse le passage libre devant la porte"
+	if threshold("maison") != Vector2.INF and not walk.connected(threshold("maison"), foot):
+		return PAS_A_PIED
+	return ""
+
+
+const LE_LONG := [0.0, 2.5, -2.5, 5.0, -5.0, 8.0, -8.0, 11.5, -11.5, 15.0, -15.0]      ## où l'on cherche, le long du rivage, du plus près au plus loin
+
+
+func berth_port(id: String, p: Vector2, own := {}, wide := false) -> Dictionary:
+	## Où poser ce port quand le doigt montre cet endroit : face au large, son pied sur la plage. {x, z, r}
+	## « wide » : la bonne place la plus proche, jusqu'à quinze mètres le long du rivage.
+	var ask := [id, Vector2i((p * 1.6).round()), walk.version, wide]
+	if not _berthed.is_empty() and _berthed[0] == ask:
+		return _berthed[1]
+	var out := {}
+	for k: float in (LE_LONG if wide else [0.0]):
+		var got := berth_along(id, p, k, own)
+		if not got.is_empty() and (out.is_empty() or got[1]):
+			out = got[0]
+			if got[1]:
+				break
+	_berthed = [ask, out]
+	return out
+
+
+func berth_along(id: String, p: Vector2, k: float, own: Dictionary) -> Array:
+	## À « k » mètres de là, le long du rivage : [place, tient-elle ?], ou rien.
+	var s := coast(p, 46.0)
+	if not s.is_empty() and k != 0.0:
+		s = coast(s[0] + (s[1] as Vector2).orthogonal() * k, 14.0)
+	return _berth_here(id, s[0], s[1], own) if not s.is_empty() else []
+
+
+func _berth_here(id: String, shore: Vector2, n: Vector2, own: Dictionary) -> Array:
+	## Contre ce bout de rivage : [place, tient-elle ?]. À défaut d'une place libre, celle où seul un objet ou une plante gêne.
+	var port: Dictionary = PORTS[id]
+	var first := {}
+	var nearly := {}
+	for turn: float in [0.0, 14.0, -14.0, 28.0, -28.0]:
+		var r := snappedf(fposmod(rad_to_deg(atan2(n.x, n.y)) + turn, 360.0), 0.1)
+		var back := (port.pied as Vector2).rotated(-deg_to_rad(r))
+		for d in 30:
+			var at_ := shore - n * (d * 0.35 - 0.3)
+			var h := world.data.height(at_.x, at_.y)
+			if h > float(port.sable[1]):
+				break
+			if h < float(port.sable[0]):
+				continue
+			var c := at_ - back
+			var o := {"x": snappedf(c.x, 0.05), "z": snappedf(c.y, 0.05), "r": r}
+			if first.is_empty():
+				first = o
+			var why := check_port(id, o, own)
+			if why == "":
+				return [o, true]
+			if why == PAS_A_PIED or why == TROP_LOIN:
+				return [nearly if not nearly.is_empty() else o, false]                # aucun chemin n'arrive sur ce bout de plage : inutile d'y chercher encore
+			if why == ON_GENE and nearly.is_empty():
+				nearly = o
+	if not nearly.is_empty():
+		return [nearly, false]
+	if first.is_empty():
+		var r0 := snappedf(fposmod(rad_to_deg(atan2(n.x, n.y)), 360.0), 0.1)
+		var c := shore - (port.pied as Vector2).rotated(-deg_to_rad(r0))
+		first = {"x": snappedf(c.x, 0.05), "z": snappedf(c.y, 0.05), "r": r0}
+	return [first, false]
 
 
 # --- animation ----------------------------------------------------------------------------------------

@@ -1473,6 +1473,8 @@ func _update_ambience(now: bool) -> void:
 		"riviere": clampf(river, 0.0, 0.75), "cascade": smoothstep(17.0, 3.0, c) * 0.9,
 		"feu": smoothstep(8.0, 1.2, fire) * 0.9,
 	}
+	if cimes.lava:
+		amb["lave"] = smoothstep(15.0, 2.2, cimes.lava.distance_to(p)) * 0.95
 	meteo.sounds(amb)
 	Son.ambience(amb)
 	fx.near_cherry(nature.cherry_near(p))
@@ -2530,7 +2532,7 @@ func _open_map(mark := []) -> void:
 		_open_panel(p)
 		return
 	p.changes = terrain.map_image()
-	p.places = [["Pierre d'aube", Vector2(L.belvedere.x, L.belvedere.z), "etoile"]]
+	p.places = [["Pierre d'aube", Places.at("pierre"), "etoile"]]
 	for id in Jeu.monde.batiments:
 		var o: Dictionary = Jeu.monde.batiments[id]
 		if o.b == Cargo.QUAI:
@@ -3284,7 +3286,8 @@ func save() -> void:
 	var home := not Jeu.away() or Jeu.visite.has("chez")      # dans une partie privée, on reprend là où l'on s'est arrêté
 	Jeu.state.inside = room.lieu if inside and home else ""
 	if not home:
-		Jeu.state.pos = [places.pier.x, places.pier.y - 1.6]   # en voyage, on reprendra au ponton de la maison
+		var q := Places.at("ponton", Vector2(0, -1.6))
+		Jeu.state.pos = [q.x, q.y]           # en voyage, on reprendra au ponton de la maison
 		if Jeu.in_town() and Jeu.state.has("quai"):
 			Jeu.state.pos = Jeu.state.quai.duplicate()         # de retour de la ville, devant l'embarcadère
 	elif not inside:

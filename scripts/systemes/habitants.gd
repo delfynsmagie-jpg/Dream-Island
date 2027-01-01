@@ -672,7 +672,7 @@ func _make(v: Voisin, kind: String) -> Dictionary:
 			return {}
 		"plage", "vue", "observer":
 			if kind == "vue" and rng.randf() < 0.4:
-				var b := Vector2(L.belvedere.x + 1.4, L.belvedere.z + 2.2)
+				var b := Places.at("pierre", Vector2(1.4, 2.2))
 				var p := free_spot(v, b, 0.2, 1.4)
 				return _spot_at(p, Vector2(-0.6, -0.8), "lookout", "reveur", [14, 28]) if p != Vector2.INF else {}
 			if kind == "observer" and Clock.is_between(19.0, 5.0):
@@ -883,7 +883,7 @@ func _hubs() -> Array:
 	if Jeu.in_town():
 		return Citadins.HUBS
 	var L: Dictionary = main.data.layout
-	var h := [main.batiments.threshold("maison"), Vector2(L.camp.x, L.camp.z), Vector2(L.ponton.x, 25.0), Vector2(8.0, 14.0)]
+	var h := [main.batiments.threshold("maison"), Vector2(L.camp.x, L.camp.z), Places.at("ponton", Vector2(0, -3.0)), Vector2(8.0, 14.0)]
 	for id in Jeu.monde.batiments:
 		var b: String = Jeu.monde.batiments[id].b
 		if b != "maison" and Db.points.has(b):
@@ -916,7 +916,7 @@ func _shore(v: Voisin) -> Array:
 		return [Vector2(q.p[0], q.p[1]), Vector2(0, 1)] if not q.is_empty() else []
 	var L: Dictionary = main.data.layout
 	for k in 12:
-		var c := Vector2(L.ponton.x, 36.0) if k == 0 else Vector2.from_angle(v._rng.randf() * TAU) * v._rng.randf_range(20.0, 36.0)
+		var c := Places.at("ponton", Vector2(0, 8.0)) if k == 0 else Vector2.from_angle(v._rng.randf() * TAU) * v._rng.randf_range(20.0, 36.0)
 		var p := free_spot(v, c, 0.1, 2.2)
 		if p == Vector2.INF:
 			continue
@@ -933,7 +933,7 @@ func place_of(fest: Dictionary) -> Vector2:
 	var L: Dictionary = main.data.layout
 	match fest.lieu:
 		"ponton":
-			return Vector2(L.ponton.x, 25.5)
+			return Places.at("ponton", Vector2(0, -2.5))
 		"belvedere":
-			return Vector2(L.belvedere.x + 1.8, L.belvedere.z + 3.0)
+			return Places.at("pierre", Vector2(1.8, 3.0))
 	return main.batiments.door + main.batiments.facing * 6.0

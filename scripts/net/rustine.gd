@@ -4,7 +4,7 @@ extends RefCounted
 ## seules les différences voyagent, quel que soit le système qui a modifié l'île (chantier, potager, nouveau jour…).
 ## Une rustine : { section : { clé : valeur, ou null si l'élément a disparu } }.
 
-const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "champs", "betes", "grotte", "annexes"]
+const LISTS := ["arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "reperes", "champs", "betes", "grotte", "annexes"]
 const CELLS := ["chemins", "relief", "eau"]
 const MARKS := ["fleurs", "fruits", "bois", "rochers", "buissons", "grotte"]     ## ramassage du jour : élément -> nombre
 const SLOTS := ["rivage", "trouvailles", "champignons", "fouilles", "plongee"]    ## ramassage du jour : liste d'emplacements
@@ -158,7 +158,7 @@ static func clean(patch: Variant, free := false) -> Dictionary:
 				if s != "maison":
 					d[k] = null
 				continue
-			var good = record(s, k, v) if not (free and s in ["batiments", "ponts"]) else host_record(s, k, v)
+			var good = record(s, k, v) if not (free and s in ["batiments", "ponts", "reperes"]) else host_record(s, k, v)
 			if good != null:
 				d[k] = good
 		if not d.is_empty():
@@ -213,9 +213,13 @@ static func host_record(s: String, k: String, v: Variant) -> Variant:
 				b["g"] = [Protocole.real(g[0], -80, 80), Protocole.real(g[1], -80, 80)]      # pied de la passerelle d'un ouvrage en mer
 			return _works(v, b)
 		"ponts":
-			if not v is Dictionary or not v.get("s") is String or not Terrain.PONTS.has(v.s):
+			if not v is Dictionary or not v.get("s") is String or not Terrain.is_bridge(v.s):
 				return null
 			return _works(v, {"s": String(v.s), "x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720), "l": Protocole.real(v.get("l"), 1, 30, 4), "y": Protocole.real(v.get("y"), -3, 20)})
+		"reperes":
+			if not v is Dictionary or not k in Places.REPERES:
+				return null
+			return {"x": Protocole.real(v.get("x"), -80, 80), "z": Protocole.real(v.get("z"), -80, 80), "r": Protocole.real(v.get("r"), -720, 720)}
 		"maison":
 			if k == "niveau":
 				return Protocole.num(v, 1, 9, 1)

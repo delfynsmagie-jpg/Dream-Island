@@ -3836,6 +3836,141 @@ func t_ile_nue() -> void:
 	check("l'ile creative garde tout", d.world.poses.size() == had and not d.flags.has("ile_nue"))
 
 
+func t_alentours() -> void:
+	## Le décor autour de chaque pièce : tous ses modèles existent, rien n'entre dans la pièce ni ne bouche la vue, et cela reste léger.
+	var d := Alentours.data()
+	var rooms := Db.interieurs.keys() + ["maison"]
+	for h: String in Db.habitants:
+		if String(Db.habitants[h].get("lieu", "")).begins_with("chez_") and Plans.of(Db.habitants[h].lieu).size() > 0 and not Db.habitants[h].lieu in rooms and Db.batiments.has(Db.habitants[h].lieu):
+			rooms.append(Db.habitants[h].lieu)
+	for w: String in rooms:
+		check("%s : un decor a son image" % w, d.themes.has(Alentours.theme_of(w)))
+	check("une piece de la maison aussi", Alentours.theme_of("maison:cuisine") == "jardin")
+	for t: String in d.themes:
+		var th: Dictionary = d.themes[t]
+		check("%s : un sol connu" % t, t == "forge" or Alentours.SOLS.has(String(th.sol[0])) and th.sol.size() == 4 and th.ciel.size() in [2, 4])
+		for c: Array in th.get("devant", []) + th.get("semis", []) + th.get("poses", []):
+			var what := String(c[0]).trim_suffix("*")
+			check("%s : %s existe" % [t, what], Alentours.mesh_of(what) != null)
+		for c: Array in th.get("devant", []):
+			var what := String(c[0]).trim_suffix("*")
+			if Alentours.mesh_of(what):
+				check("%s : %s ne bouche pas la vue (%.2f m de haut a %d degres)" % [t, what, Alentours.height_of(what) * float(c[4]), int(c[1])], Alentours.height_of(what) * float(c[4]) < (0.62 if absf(float(c[1])) < 47.0 else (1.5 if absf(float(c[1])) < 57.0 else 9.0)))
+	for big: String in ["stade", "pre", "labyrinthe", "galerie", "aeroport", "parcours", "manoir", "temple", "forge", "glacier"]:
+		var lieu: LieuSpecial = LieuSpecial.create(big)
+		add_child(lieu)
+		lieu.build(big, Node3D.new())
+		var a: Alentours = lieu.get_node_or_null("Alentours")
+		check("%s : un decor autour" % big, a != null)
+		if a == null:
+			continue
+		var tris := 0
+		var bad := []
+		for o: Array in a.placed:
+			tris += Alentours.mesh_of(o[0]).get_faces().size() / 3
+			var p: Vector2 = o[1] + Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
+			# rien sur le terrain, ni devant les comptoirs et la sortie
+			for list in lieu.inter._cells.values():
+				for x: Interactable in list:
+					if x.stand.distance_to(p) < 0.9 and Alentours.height_of(o[0]) * float(o[2]) > 0.3:
+						bad.append([o[0], x.kind])
+		check("%s : %d choses, %d triangles, rien dans le passage %s" % [big, a.placed.size(), tris, bad], tris < 420000 and bad.is_empty())
+		lieu.queue_free()
+	for where: String in ["maison:salon", "boutique", "port", "mairie", "musee", "chez_gresil"]:
+		var r := Interieur.new()
+		r.lieu = where
+		r.plan = Plans.of(where)
+		var size_: Dictionary = Db.props.pieces[r.plan.taille]
+		r.rx = size_.rx
+		r.rz = size_.rz
+		r.front = r.rz * 0.77
+		add_child(r)
+		var a := Alentours.round_room(r, null)
+		var inside := 0
+		var n := 0
+		var tris := 0
+		for o: Array in a.placed:
+			n += 1
+			tris += Alentours.mesh_of(o[0]).get_faces().size() / 3
+			inside += 1 if r.contains(o[1]) else 0
+		check("%s : rien dans la piece (%d choses, %d familles, %d triangles)" % [where, n, a.get_child_count() - 1, tris], inside == 0 and n > 14 and a.get_child_count() < 22 and tris < 260000)
+		r.queue_free()
+
+
+func t_tout_bouge() -> void:
+	## 0.27 : les boutiques, la mairie, les deux ports, le vieux pont, la Pierre d'aube et la cabane des visiteurs se déplacent.
+	Jeu.state.world = Monde.nouveau(7)
+	var W := _world()
+	var ba: Batiments = W.batiments
+	W.walk.build_grid()
+	for b: String in Village.PLACES:
+		check("%s se deplace" % b, Chantier.movable(b))
+	check("le vieux pont est un pont comme les autres", Jeu.monde.ponts.has("pont0") and Terrain.is_bridge(Jeu.monde.ponts.pont0.s) and Terrain.bridge_info(Jeu.monde.ponts.pont0.s).nom != "")
+	check("rien n'a bouge au depart", not Places.moved("quai") and not Places.moved("ponton") and not Places.moved("pierre"))
+	check("la maison du port est contre son ponton", Batiments.at_sea(Places.HUT) and Places.at("ponton", Places.HUT_AT).distance_to(Places.HUT) < 0.02)
+	check("l'embarcadere est sur le quai", Places.at("quai", Places.OFFICE).distance_to(Vector2(Village.PLACES.grand_port[0], Village.PLACES.grand_port[1])) < 0.02)
+	# tout autour de l'île, combien de plages accueillent chaque port ?
+	for id: String in ["quai", "ponton"]:
+		var good := 0
+		var far := 0
+		var spots := []
+		var slow := 0
+		var wide := 0
+		var b := ba.find(Places.DEDANS[id])
+		var own := {"shapes": W.places.own_of(id).shapes + ba.nodes[b].shapes, "floors": W.places.own_of(id).floors + ba.nodes[b].floors, "bati": b}
+		var here := ba.check_port(id, Places.born(id), own)
+		check("%s : bien la ou il est ne %s" % [id, here], here == "")
+		var none := {}
+		for k in 40:
+			var p := Vector2.from_angle(k * TAU / 40.0) * Vector2(66.0, 48.0)
+			var t0 := Time.get_ticks_usec()
+			ba.berth_port(id, p, own)
+			slow = maxi(slow, Time.get_ticks_usec() - t0)
+			t0 = Time.get_ticks_usec()
+			var o := ba.berth_port(id, p, own, true)
+			wide = maxi(wide, Time.get_ticks_usec() - t0)
+			if o.is_empty():
+				continue
+			var why := ba.check_port(id, o, own)
+			if why == "":
+				good += 1
+				spots.append(o)
+				var sea := Places.from(o, Vector2(0, 12.0))
+				if not ba._sea(sea) or ba._sea(Places.from(o, Places.FOOT if id == "quai" else Vector2(0, -1.3))):
+					far += 1
+			else:
+				none[why] = none.get(why, 0) + 1
+		print("  %s : %d plages, au pire %.1f ms sous le doigt et %.1f ms quand il se leve ; refus %s" % [id, good, slow * 0.001, wide * 0.001, none])
+		check("%s : %d plages sur 40 l'accueillent" % [id, good], good >= (5 if id == "quai" else 8))
+		check("%s : toujours face au large" % id, far == 0)
+		# déplacé, puis lu par un ami
+		if spots.is_empty():
+			continue
+		var o: Dictionary = spots[spots.size() / 2]
+		Jeu.monde.reperes[id] = {"x": o.x, "z": o.z, "r": o.r}
+		check("%s : deplace" % id, Places.moved(id))
+		var h := Places.house_of(id, Places.mark(id))
+		if id == "ponton":
+			check("sa maison le suit, sur ses pilotis", Batiments.at_sea(Vector2(h.x, h.z)))
+		var clean: Dictionary = Rustine.clean_host({"reperes": {id: {"x": o.x, "z": o.z, "r": o.r, "pirate": "x"}, "autre": {"x": 1, "z": 1, "r": 1}}})
+		check("%s : un ami le recoit au propre" % id, clean.has("reperes") and clean.reperes.keys() == [id] and clean.reperes[id].size() == 3)
+	check("la porte de chaque port suit", Voirie.door_of({"b": "grand_port", "x": 0, "z": 0, "r": 0}).distance_to(Places.at("quai", Places.FOOT)) < 0.01)
+	# une ancienne partie : le pont et la cabane rejoignent le nouveau rangement
+	var s := Jeu.new_state()
+	s.started = true
+	s.version = Jeu.VERSION
+	s.world = Monde.nouveau(7)
+	s.world.erase("roues")
+	s.world.ponts.erase("pont0")
+	s.world.reperes.clear()
+	s.world["cabane"] = [9.1, 36.2, 270.0]
+	var d: Dictionary = Jeu._migrate(s)
+	check("l'ancien pont est repris", d.world.ponts.has("pont0") and absf(float(d.world.ponts.pont0.x) - 8.4) < 0.01)
+	check("la cabane aussi", not d.world.has("cabane") and absf(float(d.world.reperes.cabane.x) - 9.1) < 0.01)
+	d.world.ponts.erase("pont0")
+	check("un pont que l'on a enleve ne revient pas", not Jeu._migrate(d).world.ponts.has("pont0"))
+
+
 func t_rues() -> void:
 	## Sur une île neuve, un chemin mène de la place à chaque porte ; les boutiques sont alignées et rien ne compte comme l'œuvre du joueur.
 	var w := Monde.nouveau(7)
@@ -3870,7 +4005,7 @@ func t_rues() -> void:
 	check("une ancienne partie recoit la question", int(Jeu._migrate(s).world.plan) == 1)
 	# boutiques fixes, maisons mobiles
 	for b: String in Db.batiments:
-		check("%s : %s" % [b, "se deplace" if Chantier.movable(b) else "reste a sa place"], Chantier.movable(b) != (Village.PLACES.has(b) or b == "etoffes" or Db.batiments[b].get("ville", false)))
+		check("%s se deplace, comme tout le reste" % b, Chantier.movable(b))
 	check("un faux code n'ouvre pas l'ile terminee", not Vitrine.opens("") and not Vitrine.opens("CREATEUR"))
 
 

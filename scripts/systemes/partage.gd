@@ -1403,6 +1403,8 @@ func _allowed(f: Dictionary, s: String, k: String, v: Variant) -> bool:
 			return v == null or not o.is_empty() and Potager.is_plot(o.i) and Potager.rank(k) < Potager.size_of(o.i)
 		if Jeu.creative() and s in ["batiments", "ponts"]:
 			return true
+		if s == "reperes":
+			return v is Dictionary and (Jeu.creative() or link == tress)      # un port se déplace, il ne disparaît pas
 		if link == tress and s in ["batiments", "ponts", "maison"]:
 			return _may_build(s, k, v)
 		return s in Rustine.CELLS or s.begins_with("piece:") and Jeu.monde.maison.pieces.has(s.trim_prefix("piece:")) or s in ["arbres", "buissons", "rochers", "fleurs", "poses"]
@@ -1481,7 +1483,7 @@ func apply(patch: Dictionary) -> void:
 			if role == "ami":
 				_patch.note(s, k, v)     # chez l'hôte, au contraire, la différence doit repartir vers tous les amis
 			match s:
-				"arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts":
+				"arbres", "buissons", "rochers", "fleurs", "poses", "batiments", "ponts", "reperes":
 					area = _swap(s, k, v, area)
 				"champs":
 					if v == null:
@@ -1600,6 +1602,10 @@ func _swap(s: String, k: String, v: Variant, area: Rect2) -> Rect2:
 			if v is Dictionary:
 				src[k] = v
 				main.terrain.put_bridge(k)
+		"reperes":
+			if v is Dictionary:
+				src[k] = v
+				main.chantier.move_mark(k)
 		_:
 			var kind := Chantier._kind_of_list(s)
 			if src.has(k):

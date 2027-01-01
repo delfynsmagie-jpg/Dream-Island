@@ -231,7 +231,7 @@ func _spot(where: String) -> Vector2:
 	var L := main.data.layout
 	match where:
 		"ile":
-			return _near(Vector2(L.belvedere.x + 3.4, L.belvedere.z + 1.2))
+			return _near(Places.at("pierre", Vector2(3.4, 1.2)))
 		"ville":
 			return _near(Vector2(46.5, -36.5))
 		"nuages":
