@@ -5896,12 +5896,15 @@ func t_annonces() -> void:
 	check("au niveau 15, la récré d'abord", Affiche.announce() == "recre" and Jeu.state.courrier.size() == 1 and String(Jeu.state.courrier[0].texte).begins_with("Mika,"))
 	check("pas deux lettres d'un coup", Affiche.announce() == "" and Jeu.state.courrier.size() == 1)
 	Clock.tour = tour + 1
-	check("une demi-heure plus tard, le bateau", Affiche.announce() == "bateau")
-	Clock.tour = tour + 2
+	for k: String in ["grands_jeux", "marche_joueurs", "labyrinthe"]:
+		check("une demi-heure plus tard : %s" % k, Affiche.announce() == k)
+		Clock.tour += 1
+	check("puis le bateau", Affiche.announce() == "bateau")
+	Clock.tour += 1
 	for k: String in ["marche", "enigmes", "defis"]:
 		check("ensuite : %s" % k, Affiche.announce() == k)
 		Clock.tour += 1
-	check("puis plus rien", Affiche.announce() == "" and Jeu.state.courrier.size() == 5)
+	check("puis plus rien", Affiche.announce() == "" and Jeu.state.courrier.size() == 8)
 	Jeu.state.eclats = Jeu.threshold(17) + 1
 	Groupe.mine().etoiles["essai"] = 2
 	check("qui joue déjà n'est pas prévenu", Affiche.announce() == "metiers" and Jeu.flag("lettre_scene"))

@@ -272,8 +272,8 @@ func here() -> Array:
 
 static func hours_of(g: String) -> String:
 	## « de 16 h à 17 h », l'heure où ce jeu du kiosque compte double.
-	var h: Array = Recre.HEURES[g]
-	return ("le samedi, de %d h à %d h" if g == "parade" else "de %d h à %d h") % [int(h[0]), int(h[1])]
+	var when_ := Style.low(Fiche.hours(Recre.HEURES[g]))
+	return "le samedi, %s" % when_ if g == "parade" else when_
 
 
 func list() -> Array:

@@ -7,9 +7,9 @@ const NEAR := 13.0                   ## au-delà, on ne lit pas ce qu'ils disent
 ## ce que les gens de la ville racontent quand on passe : à quoi l'on joue ici, et où. Clé -> phrases
 const ANNONCES := {
 	"recre": ["Un cache-cache ? C'est au kiosque, sur la place !", "Je connais une cachette incroyable. Viens au kiosque !", "Les Soleils contre les Lunes ! On joue au kiosque.", "Il manque quelqu'un pour les fanions. Tu viens ?"],
-	"grands_jeux": ["Chut ! Le soleil dort. On avance.", "Au grand quiz, j'ai couru vers le cœur. C'était la lune.", "Hier, au concours de pêche, j'ai sorti une botte. Une belle.", "Samedi, à dix-huit heures, c'est la parade ! Tu as décoré ton char ?"],
-	"labyrinthe": ["Le labyrinthe a encore changé cette nuit. Je suis sorti par la haie.", "Il me faut quelqu'un pour ouvrir une porte à deux !"],
-	"marche_joueurs": ["Rue de l'ouest, on vend ses récoltes. Tu as vu les prix ? Ils sont sages.", "J'ai acheté des carottes à quelqu'un qui dormait. Tout est normal."],
+	"grands_jeux": ["Chut ! Le soleil dort. On avance.", "Au grand quiz, j'ai couru vers le cœur. C'était la lune.", "Hier, au concours de pêche, j'ai sorti une botte. Une belle.", "Samedi, c'est la parade ! Tu as décoré ton char ?"],
+	"labyrinthe": ["Le labyrinthe a changé cette nuit. Je suis sorti par la haie.", "Il me faut quelqu'un pour ouvrir une porte à deux !"],
+	"marche_joueurs": ["Rue de l'ouest, on vend ses récoltes. Les prix sont sages.", "J'ai acheté des carottes à quelqu'un qui dormait. Normal."],
 	"scene": ["La Scène des Étoiles cherche un batteur !", "Tu joues de la guitare ? Monte sur scène, devant la tour !"],
 	"defis": ["À l'arène, les gants sont en mousse. Les cris sont vrais.", "Un baron habite le manoir. Il déteste la lumière !", "Tu as déjà fini le Grand Parcours ? Moi, je suis tombé."],
 	"metiers": ["Cumin cherche quelqu'un pour servir, au restaurant.", "Églantine a trop de bouquets à faire. Va la voir !", "Le vélo du courrier attend un facteur, près du quai."],

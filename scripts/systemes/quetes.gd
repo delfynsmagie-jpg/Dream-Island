@@ -524,7 +524,7 @@ const OU := {"picked": "pres:objet", "poissons": "pres:eau_peche", "insectes": "
 	"balles": "pres:compagnon", "flair": "pres:compagnon", "repas": "ferme:", "oeufs": "ferme:poule", "laines": "ferme:mouton", "miels": "ferme:abeille", "cristaux": "grotte", "champilunes": "grotte", "chansons": "grotte", "larmes": "grotte",
 	"courses": "portail_rollers", "etoiles_piste": "portail_rollers", "courses_voiture": "portail_rollers", "courses_moto": "portail_rollers", "derapages": "portail_rollers", "figures": "portail_rollers", "ombres": "minuit",
 	"nuages": "gare", "coton_ciel": "gare", "eclats_ciel": "gare", "plumes_ciel": "gare", "fils_ciel": "gare", "mer": "ponton", "peche_large": "ponton", "accostages": "ilot", "bouteilles": "ponton", "abysse_prises": "ponton", "bernards": "ponton",
-	"recres_gagnees": "grand_port", "concerts": "grand_port", "metiers": "grand_port", "combats_gagnes": "grand_port", "barons": "grand_port", "parcours": "grand_port", "vols": "aeroport", "etoiles_vol": "aeroport", "achats_cargo": "quai_cargo",
+	"recres_gagnees": "grand_port", "labyrinthes": "grand_port", "lots_bazar": "grand_port", "concerts": "grand_port", "metiers": "grand_port", "combats_gagnes": "grand_port", "barons": "grand_port", "parcours": "grand_port", "vols": "aeroport", "etoiles_vol": "aeroport", "achats_cargo": "quai_cargo",
 	"fournaises": "port", "glaglaglas": "port", "bains_chauds": "port", "nage": "ponton", "fleurs_plantees": "jardinerie"}
 
 

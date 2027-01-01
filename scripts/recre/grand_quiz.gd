@@ -239,7 +239,7 @@ func _verdict() -> void:
 			gone.append(key)
 			var n := body(key)
 			if n:
-				main.fx.burst("goutte", n.global_position + Vector3(0, 1.0, 0), 14)
+				main.fx.burst("eau", n.global_position + Vector3(0, 1.0, 0), 14)
 			if key == my_key():
 				say("Plus de cœur ! Continue pour les points", 2.6, Color("#ffd0c4"))
 	for c in pals:

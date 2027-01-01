@@ -5,7 +5,7 @@ extends JeuChacun
 ## Les chars avancent tout seuls, à la même heure sur tous les téléphones (voir Defile) ; on ne s'envoie que ses gestes et ses cœurs.
 
 const GESTES := [["klaxon", "sifflet", "Klaxon"], ["confettis", "joie", "Confettis"], ["salut", "salut", "Saluer"]]
-const RECUL := 8.6                   ## la caméra suit le char à cette distance, sur le même chemin
+const RECUL := 5.2                   ## la caméra suit le char à cette distance, sur le même chemin : devant le char suivant, au-dessus de lui
 const AVANT := 7.2                   ## mètres avant le groupe où il commence à demander
 const APRES := 1.4
 const COEURS := 10
@@ -145,9 +145,9 @@ func _camera(delta: float) -> Array:
 		var q2 := l.sample_baked(1.0)
 		from -= Vector3(q2.x - q.x, 0, q2.y - q.y).normalized() * (RECUL - s)
 	var way := (p - from).normalized()
-	var to := from - Vector3(way.z, 0, -way.x) * 1.9 + Vector3(0, 4.9, 0)
+	var to := from - Vector3(way.z, 0, -way.x) * 1.5 + Vector3(0, 4.5, 0)
 	_eye = to if _eye == Vector3.INF or _eye.distance_to(to) > 14.0 else _eye.lerp(to, 1.0 - exp(-delta * 2.4))
-	return [_eye, p + d * 1.2 + Vector3(0, 1.0, 0), 52.0]
+	return [_eye, p + d * 1.5 + Vector3(0, 1.4, 0), 56.0]
 
 
 func _ride() -> void:
