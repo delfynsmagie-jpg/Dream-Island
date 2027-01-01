@@ -55,29 +55,51 @@ const autre = await new Joueur("p=6").entre(); dit(`une autre version du jeu, un
 const ailleurs = await new Joueur("p=5&evite=5-1").entre(); dit(`on peut eviter une ville (${ailleurs.ville})`, ailleurs.ville === "5-2" && ailleurs.id === 1); ailleurs.part();
 a.part(); await attendre(300);
 dit(`celui qui animait s'en va : les autres sont pries de revenir (${d.fin})`, d.fin === 4001);
-const e = await new Joueur().entre(); dit(`le premier revenu prend la suite (${e.id}, ${e.ville})`, e.id === 1 && e.ville === "5-1");
-const foule = [e]; for (let k = 0; k < 11; k++) foule.push(await new Joueur().entre());
-dit(`douze dans la meme ville`, foule.every((x) => x.ville === "5-1") && new Set(foule.map((x) => x.id)).size === 12);
-const treize = await new Joueur().entre(); dit(`le treizieme en ouvre une autre (${treize.ville})`, treize.ville === "5-2" && treize.id === 1); treize.part();
+const e = await new Joueur(`p=5&cle=${d.cle}`).entre(); dit(`le premier revenu prend la suite (${e.id}, ${e.ville})`, e.id === 1 && e.ville === "5-1");
+const foule = [e]; for (let k = 0; k < 15; k++) foule.push(await new Joueur().entre());
+dit(`seize inconnus dans la meme ville`, foule.every((x) => x.ville === "5-1") && new Set(foule.map((x) => x.id)).size === 16);
+const autres = await new Joueur().entre(); dit(`le dix-septieme en ouvre une autre (${autres.ville})`, autres.ville === "5-2" && autres.id === 1); autres.part();
+// les quatre dernieres places : pour ceux que quelqu'un attend
+const amis = []; for (let k = 0; k < 4; k++) amis.push(await new Joueur("p=5&vers=5-1").entre());
+dit(`quatre amis entrent encore (${amis.map((x) => x.ville)})`, amis.every((x) => x.ville === "5-1" && x.id > 1));
+const encore = await new Joueur("p=5&vers=5-1").entre(); dit(`a vingt, c'est plein, et on ne l'envoie pas ailleurs (${encore.fin})`, encore.fin === 4003 && encore.ville === undefined);
+const combien = await (await fetch(`${PAGE}/ville?p=5&etat=1`)).json(); dit(`on sait combien ils sont (${JSON.stringify(combien)})`, combien.joueurs === 20 && combien.villes.length === 1);
+// attendre dehors : prevenu des qu'une place se libere, et elle est retenue
+const patient = await new Joueur("p=5&vers=5-1&attend=1&jeton=aaa").entre(), second = await new Joueur("p=5&vers=5-1&attend=1&jeton=bbb").entre();
+await attendre(150); dit("on attend dehors, sans compter dans la ville", patient.fin === null && second.fin === null && (await (await fetch(`${PAGE}/ville?p=5&etat=1`)).json()).joueurs === 20);
+amis.pop().part(); const libre = await patient.dit("place"); await attendre(150);
+dit(`le premier est prevenu (${JSON.stringify(libre)}), pas le second`, libre?.ville === "5-1" && !second.textes.some((x) => x.t === "place"));
+const presse = await new Joueur("p=5&vers=5-1").entre(); dit(`la place est retenue : un autre ne la prend pas (${presse.fin})`, presse.fin === 4003);
+const arrive = await new Joueur("p=5&vers=5-1&jeton=aaa").entre(); dit(`elle est pour lui (${arrive.ville}, ${arrive.id})`, arrive.ville === "5-1" && arrive.id > 1); amis.push(arrive); patient.part(); second.part();
+// un groupe : une ville ou tout le monde tient
+const gr1 = await new Joueur("p=5&groupe=4&jeton=ile9").entre(); dit(`un groupe de quatre va ou il y a quatre places (${gr1.ville})`, gr1.ville === "5-2");
+const gr2 = []; for (let k = 0; k < 3; k++) gr2.push(await new Joueur("p=5&vers=5-2&jeton=ile9").entre()); dit("les trois autres le rejoignent", gr2.every((x) => x.ville === "5-2")); for (const x of [...gr2, gr1]) x.part();
+await attendre(300);
+// celui qui anime s'en va d'une ville pleine : chacun retrouve sa place, meme si des inconnus arrivent au meme moment
+const cles = [...foule.slice(1), ...amis].map((x) => x.cle); foule[0].part(); await attendre(400);
+const intrus1 = await new Joueur("p=5").entre(); dit(`un inconnu qui passe par la va ailleurs (${intrus1.ville})`, intrus1.ville === "5-2"); intrus1.part();
+const retour = await Promise.all(cles.map((c) => new Joueur(`p=5&vers=5-1&cle=${c}`).entre())); dit(`les dix-neuf reviennent ensemble (${retour.filter((x) => x.ville === "5-1").length})`, retour.every((x) => x.ville === "5-1") && retour.filter((x) => x.id === 1).length === 1);
+for (const x of retour) x.part(); await attendre(500);
+foule.length = 0; for (let k = 0; k < 8; k++) foule.push(await new Joueur().entre());
 foule[3].ws.send(new Uint8Array(60000)); await attendre(250); dit(`un message trop gros : raccroche (${foule[3].fin})`, foule[3].fin === 4004);
 for (let k = 0; k < 90; k++) foule[4].ws.send(new Uint8Array([1])); await attendre(400); dit(`trop de messages : raccroche (${foule[4].fin})`, foule[4].fin === 4004 && foule[5].fin === null);
 for (const x of foule) x.part(); await attendre(400);
 // silence : celui qui anime ne parle plus, un nouveau arrive
-const muet = await new Joueur().entre(), ami = await new Joueur().entre(); dit("ville rouverte", muet.id === 1 && ami.id === 2);
+const muet = await new Joueur("p=7").entre(), ami = await new Joueur("p=7").entre(); dit(`ville rouverte (${muet.id} ${muet.ville}, ${ami.id} ${ami.ville})`, muet.id === 1 && ami.id === 2);
 await attendre(9600);
-const neuf = await new Joueur().entre(); await attendre(300);
+const neuf = await new Joueur("p=7").entre(); await attendre(300);
 dit(`un telephone eteint ne garde pas la ville (${muet.fin}, ${ami.fin}, ${neuf.id})`, muet.fin === 4001 && ami.fin === 4001 && neuf.id === 1);
 // seul en ville : il ne dit rien, sinon « ping ». Personne ne doit le prendre pour un absent
 const cloche = setInterval(() => neuf.ws.send("ping"), 3000);
 await attendre(12500);
-const visite = await new Joueur().entre(); await attendre(200);
+const visite = await new Joueur("p=7").entre(); await attendre(200);
 dit(`celui qui est seul garde sa ville tant qu'il donne signe de vie (${neuf.fin}, ${visite.id})`, neuf.fin === null && visite.id === 2);
 clearInterval(cloche); visite.part();
 // son réseau change (Wi-Fi, puis 4G) : il revient avec sa clé et reprend sa ville sans attendre
-const intrus = await new Joueur("p=5&cle=nimporte").entre(); await attendre(150);
+const intrus = await new Joueur("p=7&cle=nimporte").entre(); await attendre(150);
 dit(`une fausse cle ne prend la place de personne (${intrus.id})`, intrus.id > 1 && neuf.fin === null); intrus.part(); await attendre(150);
-const revenu = await new Joueur(`p=5&cle=${neuf.cle}`).entre(); await attendre(200);
-dit(`la bonne cle rend la ville tout de suite (${neuf.fin}, ${revenu.id}, ${revenu.ville})`, neuf.fin === 4001 && revenu.id === 1 && revenu.ville === "5-1");
+const revenu = await new Joueur(`p=7&cle=${neuf.cle}`).entre(); await attendre(200);
+dit(`la bonne cle rend la ville tout de suite (${neuf.fin}, ${revenu.id}, ${revenu.ville})`, neuf.fin === 4001 && revenu.id === 1 && revenu.ville === "7-1");
 revenu.part();
 // --- les parties privées : une île gardée, un code, cinq amis -------------------------------------------------------------------
 const hasard = [...crypto.getRandomValues(new Uint8Array(20))].map((x) => x.toString(16).padStart(2, "0")).join("");

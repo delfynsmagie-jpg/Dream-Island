@@ -22,7 +22,7 @@ const REPONSE := 40.0                ## secondes laissées pour répondre
 const PAUSE := 60000                 ## après un « plus tard », le même ami attend une minute avant de redemander
 static var seul := 45.0               ## l'île ouverte pour un ami se referme un moment après le départ du dernier
 const M := Protocole.M
-const OU := {"ville": "est à Belle-Étoile", "nuages": "est dans les nuages", "voyage": "est en voyage", "visite": "est en visite chez un ami"}
+const OU := {"ville": "est à Belle-Étoile, la grande ville", "nuages": "est dans les nuages", "voyage": "est en voyage", "visite": "est en visite chez un ami"}
 const DIT := {
 	"internet": "Internet ne répond pas. Réessaie dans un instant.",
 	"absent": "%s ne joue pas en ce moment.",
@@ -31,7 +31,9 @@ const DIT := {
 	"occupe": "%s ne peut pas répondre en ce moment. Réessaie dans un instant.",
 	"inconnu": "Tu n'es pas encore dans la liste d'amis de %s.",
 	"version": "%s n'a pas la même version du jeu. Mettez-le à jour tous les deux.",
-	"complet": "Il y a déjà cinq joueurs sur l'île de %s."}
+	"complet": "Il y a déjà cinq joueurs sur l'île de %s.",
+	"wifi": "%s joue en ville, mais pas par internet. On ne peut pas le rejoindre d'ici.",
+	"reste": "%s préfère rester dans sa ville. On te prévient dès qu'une place se libère."}
 
 var share: Partage
 var door := Relais.new(true)         ## notre porte : on l'anime, les autres y frappent
@@ -318,7 +320,7 @@ static func read(d: Dictionary) -> Dictionary:
 	var nom := Protocole.text(d.get("nom"), Protocole.NOM_MAX)
 	var k := clean(d.get("cle"))
 	var veut := Protocole.text(d.get("veut"), 8)
-	if nom == "" or Filtre.refuse(nom) != "" or k == "" or not veut in ["ami", "venir"]:
+	if nom == "" or Filtre.refuse(nom) != "" or k == "" or not veut in ["ami", "venir", "ville", "plein"]:
 		return {}
 	return {"nom": nom, "cle": k, "moi": Protocole.text(d.get("moi"), 40), "v": Protocole.text(d.get("v"), 16), "veut": veut}
 
@@ -344,6 +346,10 @@ func _hears(from: int, kind: int, data: Variant) -> void:
 	elif not Protocole.same_version(c.v):
 		_no(from, "version")
 		return
+	elif c.veut in ["ville", "plein"]:
+		learn(c.cle, c.nom, c.moi)
+		_to_town(from, c)
+		return
 	else:
 		learn(c.cle, c.nom, c.moi)
 		var at := where()
@@ -356,6 +362,24 @@ func _hears(from: int, kind: int, data: Variant) -> void:
 	_queue.append(from)
 	_guests[from].t = 0.0
 	door.send(from, M.MOI, {"attend": true, "nom": String(Jeu.state.name)})
+
+
+func _to_town(id: int, c: Dictionary) -> void:
+	## Un ami veut nous retrouver à Belle-Étoile. La ville est à tout le monde : on lui dit laquelle. Si elle est pleine, c'est à nous de choisir.
+	var town := share.town
+	if not Jeu.in_town():
+		_no(id, "ailleurs", {"ou": where()})
+	elif not share.by_web() or town.city == "":
+		_no(id, "wifi")
+	elif c.veut == "ville" and share.players() < Protocole.EN_VILLE:
+		door.send(id, M.JEU, {"ville": town.city})
+		_guests.erase(id)
+	else:
+		door.send(id, M.MOI, {"attend": true, "nom": String(Jeu.state.name)})
+		town.crowded(c.nom, func(r: Dictionary) -> void:
+			if _guests.has(id):
+				door.send(id, M.JEU, {"place": r})
+				_guests.erase(id))
 
 
 func _no(id: int, why: String, plus := {}) -> void:
@@ -483,7 +507,7 @@ func _at_their_door(id: int) -> void:
 		return
 	var veut := String(asking.get("veut", "venir"))
 	# notre numéro ne se donne qu'à un ami chez qui l'on va : c'est lui qui retient ce que l'on peut y faire
-	knock.send(1, M.BONJOUR, {"nom": String(Jeu.state.name), "cle": key(), "moi": Settings.me() if veut == "venir" else "", "v": Protocole.version(), "veut": veut})
+	knock.send(1, M.BONJOUR, {"nom": String(Jeu.state.name), "cle": key(), "moi": Settings.me() if veut != "ami" else "", "v": Protocole.version(), "veut": veut})
 	if not asking.is_empty():
 		asking.t = 14.0
 
@@ -518,10 +542,11 @@ func _reply_from(_id: int, kind: int, data: Variant) -> void:
 			var nom := Protocole.text(d.get("nom"), Protocole.NOM_MAX)
 			if nom != "" and Filtre.refuse(nom) == "":
 				asking.nom = nom
-			asking.t = REPONSE + 10.0
+			asking.t = REPONSE + (26.0 if asking.veut in ["ville", "plein"] else 10.0)
 			told.emit("attend", {"nom": asking.nom})
 		M.NON:
-			_end(Protocole.text(d.get("r"), 12), {"ou": Protocole.text(d.get("ou"), 12)})
+			var where_ := Protocole.text(d.get("ou"), 12)
+			_end("en_ville" if where_ == "ville" and asking.veut == "venir" else Protocole.text(d.get("r"), 12), {"ou": where_, "nom": asking.nom})
 		M.JEU:
 			if Protocole.yes(d.get("ami")):
 				var nom := Protocole.text(d.get("nom"), Protocole.NOM_MAX)
@@ -529,6 +554,15 @@ func _reply_from(_id: int, kind: int, data: Variant) -> void:
 					asking.nom = nom
 				learn(asking.cle, asking.nom, "", true)
 				_end("ami", {"nom": nom})
+			elif asking.veut in ["ville", "plein"]:
+				var a := asking
+				if d.has("place"):
+					var r := Protocole.dict(d.get("place"))
+					_end("oui" if Assemblee.named(Protocole.text(r.get("ville"), 16)) else "reste")
+					share.town.answered(String(a.nom), r)
+				else:
+					_end("oui")
+					go_town(Protocole.text(d.get("ville"), 16), "", {"nom": a.nom, "cle": a.cle})
 			elif Protocole.yes(d.get("oui")) and asking.veut == "venir":
 				var salle := Protocole.text(d.get("salle"), 40)
 				var partie := Protocole.text(d.get("partie"), Salon.LONG)
@@ -557,6 +591,30 @@ func _go(a: Dictionary, salle: String, code: String, partie: String) -> void:
 		while not m.voile.is_open():
 			await m.get_tree().process_frame
 	share.join_far(salle, code, String(a.nom))
+
+
+func go_town(v: String, ticket: String, who: Dictionary) -> void:
+	## Retrouver un ami à Belle-Étoile, dans sa ville à lui, d'où que l'on soit.
+	var m := share.main
+	while m._busy:
+		await m.get_tree().process_frame
+	if not Assemblee.named(v):
+		return
+	if Jeu.in_town():
+		m.hud.toast("On rejoint %s…" % who.nom, Style.icon("amis"))
+		share.town.go_to(v, ticket, who)
+		return
+	var no := ""
+	if m.mode == Main.Mode.TITRE:
+		no = "Ouvre d'abord ta partie, puis touche encore « Rejoindre »"
+	elif not Ville.reachable():
+		no = "Le paquebot pour Belle-Étoile t'embarque à partir du niveau %d" % Ville.open_level()
+	elif not Assemblee.allowed():
+		no = "Ici, la ville se visite sans les autres joueurs" if Jeu.creative() else "Les rencontres en ville sont fermées. Elles se rouvrent dans Réglages, Famille"
+	elif not await m.city.rush(v, "%s t'attend à Belle-Étoile…" % who.nom, ticket, who):
+		no = "Rentre d'abord sur ton île, puis touche encore « Rejoindre »"
+	if no != "":
+		m.hud.toast(no, Style.icon("ancre"))
 
 
 # --- en ville -------------------------------------------------------------------------------------------------------------------

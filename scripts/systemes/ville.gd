@@ -81,17 +81,17 @@ func departures() -> ChoixPanel:
 	return p
 
 
-func rush(near := "", word := "") -> bool:
+func rush(near := "", word := "", ticket := "", who := {}) -> bool:
 	## Un ami nous y attend : on y va tout de suite, sans la promenade en bateau. Faux si l'on ne peut pas partir d'ici.
 	if here():
 		return true
 	if _busy or main._busy or not reachable() or main.data.id() != "" or Jeu.guest() and not Jeu.partner() or main.share.company() and not Salon.on():
 		return false
-	await go(near, word)
+	await go(near, word, ticket, who)
 	return here()
 
 
-func go(near := "", quick := "") -> void:
+func go(near := "", quick := "", ticket := "", who := {}) -> void:
 	## Vers la ville. « quick » : ce que l'on lit pendant un voyage éclair (voir rush) ; vide : la vraie traversée.
 	if _busy or here():
 		return
@@ -109,7 +109,7 @@ func go(near := "", quick := "") -> void:
 	await _show(true)
 	store()["n"] = int(store().get("n", 0)) + 1
 	Jeu.stat("villes")
-	main.share.town.enter(near)          # d'autres joueurs sont peut-être là : on écoute pendant que le voile se lève
+	main.share.town.enter(near, ticket, who)      # d'autres joueurs sont peut-être là : on écoute pendant que le voile se lève
 	if quick != "":
 		await main.voile.say(quick, 1.0)
 	else:

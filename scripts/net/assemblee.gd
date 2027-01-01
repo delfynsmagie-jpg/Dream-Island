@@ -8,6 +8,10 @@ extends RefCounted
 ## Si un adulte l'a permis (Réglages, Famille), la ville s'ouvre aussi aux joueurs qui ne sont pas là, par internet (Relais).
 ## C'est là que l'on va d'abord : tous les joueurs du jeu sont dans la même ville, et une deuxième n'ouvre que lorsqu'elle est
 ## pleine. Sans internet, ou si un adulte l'a fermé, on se retrouve entre joueurs du même Wi-Fi.
+##
+## Vingt joueurs par ville, et quatre de ces places ne vont qu'à des amis. Une partie privée arrive ensemble : le premier choisit une ville
+## où tout le monde tient, les autres l'y retrouvent. On rejoint un ami là où il est (voir Visites) ; si sa ville est pleine, il choisit :
+## en ouvrir une autre tous les deux, ou rester, et l'on est prévenu dès qu'une place se libère. En créatif, la ville n'a pas de joueurs.
 
 const CODE := "BELLE-ETOILE"         ## le même pour tous : la ville est ouverte, ce sont ses règles qui protègent
 const SEEK := 1.7                    ## on écoute ce temps-là avant d'animer la ville soi-même
@@ -18,6 +22,9 @@ const AVOID_LONG := 900.0            ## celle de quelqu'un qui ne veut plus nous
 const WEB_AGAIN := [60.0, 180.0, 600.0]                ## internet ne répond pas : on réessaie de moins en moins souvent
 const ALONE := 90.0                  ## seul dans une ville ouverte par internet : on va voir si la première a de la place
 const LOOK := 2.0                    ## celui qui anime regarde de temps en temps si une autre ville s'est ouverte à côté
+const PATIENCE := 900000             ## on attend une place devant une ville pleine un quart d'heure, pas plus (ms)
+
+signal settled(ville: String)        ## on est dans une ville, par internet : voici son nom
 
 static var anywhere := false         ## pour les essais : se retrouver même sans Wi-Fi, entre deux jeux du même appareil
 
@@ -35,18 +42,35 @@ var _web_after := 0                  ## internet n'a pas répondu : pas avant ce
 var _web_fails := 0
 var _alone := 0.0
 
+var city := ""                       ## le nom de la ville où l'on est, par internet : « 19-2 »
+var line := Relais.new()             ## la file d'attente, devant une ville pleine
+var _to := ""                        ## la ville où quelqu'un nous attend : celle-là, et aucune autre
+var _ticket := ""                    ## le signe qui nous y garde une place : celui de notre groupe, ou celui qu'un ami nous a donné
+var _band := 1                       ## combien nous arrivons ensemble
+var _who := {}                       ## celui que l'on rejoint : {nom, fil et id (un ami de la partie), ou cle (un ami de la liste)}
+var _wait := {}                      ## la place que l'on attend : {ville, jeton, nom, fin, encore}
+var _card: CarteDemande
+
 
 func setup(s: Partage) -> void:
 	share = s
 	share.web.opened.connect(_web_opened)
 	share.web.cut.connect(_web_cut)
+	line.calm = true
+	line.freed.connect(_line_free)
+	line.cut.connect(func(code: int) -> void:
+		if not _wait.is_empty():
+			if code == Relais.COMPLET:
+				_wait = {}               # déjà dix personnes devant la porte
+			else:
+				_wait.encore = 6.0)
 
 
 # --- questions simples -----------------------------------------------------------------------------------------------------
 
 static func allowed() -> bool:
 	## Ouvert par les parents (Réglages, Famille), et un Wi-Fi sous la main, ou internet s'ils l'ont permis.
-	return Settings.get_v("multi") and Settings.get_v("ville_multi") and Jeu.state.get("started", false) and not Jeu.state.get("vitrine", false) and (anywhere or web_allowed() or not Recherche.addresses().is_empty())
+	return Settings.get_v("multi") and Settings.get_v("ville_multi") and Jeu.state.get("started", false) and not Jeu.state.get("vitrine", false) and not Jeu.state.get("world", {}).get("creatif", 0) and (anywhere or web_allowed() or not Recherche.addresses().is_empty())
 
 
 static func web_allowed() -> bool:
@@ -79,20 +103,91 @@ func can_trade(id: int) -> bool:
 
 # --- arriver, repartir -------------------------------------------------------------------------------------------------------
 
-func enter(near := "") -> void:
-	## « near » : la ville où un ami nous attend, « 51234-2 ». On ne s'arrête pas dans celles d'avant, même s'il y reste de la place.
+func enter(near := "", ticket := "", who := {}) -> void:
+	## « near » : la ville où un ami nous attend, « 19-2 » ; « ticket » : ce qui nous y garde une place ; « who » : cet ami (voir _who).
 	if on or not Jeu.in_town() or not allowed():
 		return
 	share.close()
 	on = true
 	token = Crypto.new().generate_random_bytes(8).hex_encode()
 	_avoid.clear()
-	var n := near.get_slice("-", 1).to_int() if near.get_slice_count("-") == 2 and near.get_slice("-", 0).to_int() == Relais.room() else 1
-	for k in range(1, clampi(n, 1, 60)):
-		_avoid["r:%d-%d" % [Relais.room(), k]] = Time.get_ticks_msec() + int(AVOID * 1000.0)
+	_plan(near, ticket, who)
 	_web_after = 0
 	_web_fails = 0
 	_seek(0.05 if web_allowed() else SEEK)      # par internet d'abord : tous les joueurs du jeu sont dans la même ville
+
+
+static func named(v: String) -> bool:
+	## Un nom de ville où l'on peut se rendre : notre version, et un numéro raisonnable.
+	return v.get_slice_count("-") == 2 and v.get_slice("-", 0) == str(Relais.room()) and v.get_slice("-", 1).is_valid_int() and v.get_slice("-", 1).to_int() in range(1, 61)
+
+
+static func fresh_ticket() -> String:
+	return Crypto.new().generate_random_bytes(9).hex_encode()
+
+
+static func band_ticket() -> String:
+	## Le même pour tous ceux d'une partie privée, et personne d'autre ne peut le deviner.
+	var c := Salon.card()
+	return ("groupe|%s|%s" % [c.get("id", ""), c.get("code", "")]).sha256_text().left(20)
+
+
+func _plan(near := "", ticket := "", who := {}) -> void:
+	_to = near if named(near) else ""
+	_ticket = ticket
+	_who = who if _to != "" else {}
+	_band = 1
+	if _to == "" and Salon.on():
+		# ceux d'une partie privée restent ensemble : où est le premier, ou combien serons-nous ?
+		_ticket = band_ticket()
+		var f := share.calls.gathered()
+		if not f.is_empty() and named(f.v):
+			_to = f.v
+			_who = {"nom": f.nom, "fil": true, "id": f.id}
+		else:
+			_band = clampi(share.calls.online().size() + 1, 1, Protocole.JOUEURS)
+
+
+func go_to(v: String, ticket := "", who := {}) -> void:
+	## On est déjà en ville : on passe dans une autre, où quelqu'un nous attend.
+	if not on:
+		enter(v, ticket, who)
+		return
+	if not named(v) or v == city and share.by_web():
+		return
+	_leave_here()
+	_plan(v, ticket, who)
+	_seek(0.05)
+
+
+func move_together(n: int, ticket: String) -> String:
+	## On change de ville à plusieurs : une ville où tout le monde tient, et les autres places sont retenues. Rend son nom, vide si l'on n'a pas pu.
+	var was := city
+	_leave_here()
+	_avoid["r:" + was] = Time.get_ticks_msec() + int(AVOID * 1000.0)
+	_plan()
+	_to = ""
+	_who = {}
+	_band = n
+	_ticket = ticket
+	_seek(0.05)
+	var end := Time.get_ticks_msec() + 14000
+	while on and Time.get_ticks_msec() < end and not (step in ["anime", "suit"] and share.by_web()):
+		await share.get_tree().process_frame
+	return city if on and share.by_web() and city != was else ""
+
+
+func _leave_here() -> void:
+	## On s'en va de cette ville-ci sans en rentrer : ceux qui restent sur le même Wi-Fi nous suivent.
+	if share.hosting() and not share.by_web() and not share.friends.is_empty():
+		share.link.send_all(Protocole.M.FIN, {"r": Protocole.Raison.DEMENAGE}, share.friends.keys())
+		share.link.flush()
+	share.hang_up()
+	share.main.folk.recast()
+	city = ""
+	_avoid.clear()
+	_web_after = 0
+	_web_fails = 0
 
 
 func stop() -> void:
@@ -101,7 +196,11 @@ func stop() -> void:
 		return
 	on = false
 	step = ""
+	city = ""
+	_to = ""
+	_who = {}
 	_target = {}
+	_drop_card()
 	scout.stop()
 
 
@@ -130,6 +229,9 @@ func _best() -> Dictionary:
 
 
 func frame(delta: float) -> void:
+	_line_frame(delta)
+	if is_instance_valid(_card):
+		_card.visible = share.visits._free()
 	if not on:
 		return
 	scout.poll(delta)
@@ -156,8 +258,10 @@ func frame(delta: float) -> void:
 				_alone = _alone + LOOK if others().is_empty() else 0.0
 			if share.by_web():
 				# seul par internet : quelqu'un de la maison est peut-être arrivé sur le Wi-Fi, ou la première ville a de la place
-				if others().is_empty() and _alone > ALONE and not share.web.ville.ends_with("-1"):
+				if others().is_empty() and _alone > ALONE and not share.web.ville.ends_with("-1") and not is_instance_valid(_card):
 					share.hang_up()
+					_to = ""
+					_band = 1
 					_seek(0.05)
 			elif not f.is_empty() and String(f.cle) < share._key:
 				# deux villes s'étaient ouvertes en même temps : la nôtre rejoint l'autre, avec tout son monde
@@ -204,7 +308,12 @@ func _dial() -> void:
 	share.use(share.web)
 	var now := Time.get_ticks_msec()
 	var away := _avoid.keys().filter(func(k: String) -> bool: return k.begins_with("r:") and int(_avoid[k]) > now)
-	if share.web.knock(away.map(func(k: String) -> String: return k.substr(2))) != OK:
+	var more := {}
+	if _to != "":
+		more = {"vers": _to, "jeton": _ticket}
+	elif _band > 1:
+		more = {"groupe": _band, "jeton": _ticket}
+	if share.web.knock(away.map(func(k: String) -> String: return k.substr(2)), more) != OK:
 		_web_failed()
 
 
@@ -213,6 +322,12 @@ func _web_opened(id: int) -> void:
 		share.web.close()
 		return
 	_web_fails = 0
+	city = share.web.ville
+	_to = ""
+	_band = 1
+	if city == _wait.get("ville", ""):
+		stop_waiting()                   # nous y voilà
+	settled.emit(city)
 	if id == 1:
 		_lead()
 		return
@@ -237,7 +352,20 @@ func _web_cut(code: int) -> void:
 				regroup(code == Relais.REPRISE)
 		"anime":
 			share.hang_up()
+			_to = city                   # le fil est tombé, pas la ville : on y revient, notre place y est gardée un instant
+			_ticket = ""
 			_seek(AGAIN)
+		"internet" when code == Relais.COMPLET and _to != "":
+			# sa ville est pleine : on entre dans une autre en attendant, et on lui demande ce qu'il préfère
+			var full := _to
+			var who := _who
+			share.hang_up()
+			_plan()
+			_to = ""
+			_who = {}
+			_seek(0.05)
+			if not who.is_empty():
+				_ask_room(full, who)
 		"appel" when code >= Relais.RENVOI:
 			refused(code - Relais.RENVOI)
 		"appel" when code == Relais.REPRISE:
@@ -280,9 +408,121 @@ func regroup(told: bool) -> void:
 	var first: bool = ids.is_empty() or share.me < int(ids.min())
 	if told and _target.has("cle") and not share.by_web():
 		_avoid[_target.cle] = Time.get_ticks_msec() + int(AVOID * 1000.0)      # son annonce traîne peut-être encore
+	_to = city if share.by_web() else ""      # tout le monde revient dans la même ville : le serveur y garde nos places un instant
+	_ticket = ""
+	_who = {}
+	_band = 1
 	share.hang_up()
 	share.main.folk.recast()
 	_seek(0.1 if told and first else AGAIN)
+
+
+# --- une ville pleine --------------------------------------------------------------------------------------------------------------
+
+func _ask_room(v: String, who: Dictionary) -> void:
+	## La ville de cet ami est pleine. C'est lui qui choisit : en changer avec nous, ou rester.
+	share.main.hud.toast("La ville de %s est pleine. On lui demande…" % who.nom, Style.icon("amis"))
+	if who.get("fil", false):
+		share.calls.say(int(who.id), {"place": {"q": 1}})
+	elif String(who.get("cle", "")) != "":
+		share.visits.ask(who.cle, "plein", who.nom)
+	else:
+		wait_for(v, who.nom)
+
+
+func asked(from: int, f: Dictionary, d: Dictionary) -> void:
+	## Par le fil de la partie privée : un ami ne peut pas entrer dans notre ville ; ou voici la réponse de celui que l'on voulait rejoindre.
+	if d.has("q"):
+		crowded(String(f.nom), func(r: Dictionary) -> void: share.calls.say(from, {"place": r}))
+	else:
+		answered(String(f.nom), d)
+
+
+func crowded(nom: String, reply: Callable) -> void:
+	## « Léo veut te rejoindre, mais ta ville est pleine. » La réponse repart par « reply » : {ville, jeton} ou {reste}.
+	if not on or not share.by_web() or is_instance_valid(_card):
+		reply.call({"reste": city})
+		return
+	_card = CarteDemande.new("%s veut te rejoindre, mais ta ville est pleine" % nom, "Vous pouvez en ouvrir une autre, tous les deux. Ou tu restes, et il attend une place.", "amis", "On change de ville ensemble", "Je reste")
+	_card.answered.connect(func(yes: bool) -> void:
+		_drop_card()
+		if not yes or not on:
+			reply.call({"reste": city})
+			return
+		var t := fresh_ticket()
+		var was := city
+		var v: String = await move_together(2, t)
+		if v != "":
+			share.main.hud.toast("Te voilà dans une autre ville. %s arrive" % nom, Style.icon("amis"))
+		reply.call({"ville": v, "jeton": t} if v != "" else {"reste": was}))
+	share.main.layer.add_child(_card)
+	share.main.layer.move_child(_card, share.main.hud.get_index() + 1)
+	Son.play("visite", -6.0)
+
+
+func answered(nom: String, d: Dictionary) -> void:
+	## Il a choisi.
+	var v := Protocole.text(d.get("ville"), 16)
+	var stay := Protocole.text(d.get("reste"), 16)
+	if named(v):
+		share.main.hud.toast("%s change de ville avec toi : on y va !" % nom, Style.icon("amis"))
+		share.visits.go_town(v, Protocole.text(d.get("jeton"), 40), {"nom": nom})
+	elif named(stay):
+		wait_for(stay, nom)
+
+
+func wait_for(v: String, nom: String) -> void:
+	## On attend qu'une place se libère dans cette ville. On joue pendant ce temps-là, et l'on est prévenu.
+	stop_waiting()
+	if not named(v) or not web_allowed():
+		return
+	_wait = {"ville": v, "jeton": fresh_ticket(), "nom": nom, "fin": Time.get_ticks_msec() + PATIENCE, "encore": 0.0}
+	share.main.hud.toast("%s reste dans sa ville. On te prévient dès qu'une place se libère" % nom, Style.icon("chrono"))
+
+
+func stop_waiting() -> void:
+	_wait = {}
+	line.close()
+
+
+func _line_frame(delta: float) -> void:
+	line.sweep()
+	if _wait.is_empty():
+		return
+	if Time.get_ticks_msec() > int(_wait.fin) or not web_allowed():
+		stop_waiting()
+		return
+	if line.active():
+		line.poll()
+		return
+	_wait.encore = float(_wait.encore) - delta
+	if _wait.encore <= 0.0:
+		_wait.encore = 8.0
+		line.knock([], {"vers": _wait.ville, "attend": 1, "jeton": _wait.jeton})
+
+
+func _line_free(_v: String) -> void:
+	## Une place s'est libérée, et elle est à nous pendant une minute.
+	if _wait.is_empty() or is_instance_valid(_card):
+		return
+	var w := _wait
+	_card = CarteDemande.new("Une place s'est libérée dans la ville de %s" % w.nom, "Elle est gardée pour toi pendant une minute.", "amis", "J'y vais", "Plus tard")
+	_card._left = 55.0
+	_card.answered.connect(func(yes: bool) -> void:
+		_drop_card()
+		stop_waiting()
+		if yes:
+			share.visits.go_town(w.ville, w.jeton, {"nom": w.nom}))
+	share.main.layer.add_child(_card)
+	share.main.layer.move_child(_card, share.main.hud.get_index() + 1)
+	Son.play("message", -4.0)
+	Settings.vibrate(25)
+
+
+func _drop_card() -> void:
+	if is_instance_valid(_card):
+		_card.queue_free()
+	_card = null
 
 
 # --- celui qui anime ------------------------------------------------------------------------------------------------------------

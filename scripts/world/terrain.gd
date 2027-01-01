@@ -968,6 +968,21 @@ func dig(a: Vector2, b: Vector2, radius: float, blocked := Callable(), level := 
 	return soak(_band(a, b, radius, 1.4), water_level(b, radius + 1.0) if level == INF else level, blocked)
 
 
+func hillside(k: int) -> bool:
+	## Le flanc d'une colline ou d'une falaise d'origine : trop en pente pour garder de l'eau à plat. Le bord net d'un étage, lui, n'en est pas un.
+	var hs := data.heights
+	var n := data.n
+	if k < 2 * n + 2 or k >= n * n - 2 * n - 2:
+		return true
+	if Vector2(hs[k + 2] - hs[k - 2], hs[k + 2 * n] - hs[k - 2 * n]).length() < 1.05:
+		return false
+	for o: int in [1, n]:
+		for e in range(-2, 2):
+			if absf(hs[k + o * (e + 1)] - hs[k + o * e]) > Relief.MUR * 1.3:
+				return false
+	return true
+
+
 func soak(near: Dictionary, lv: float, blocked := Callable()) -> Dictionary:
 	## Creuse une rivière ou un bassin dans cette zone. Le fond descend en pente régulière depuis la rive :
 	## le bord de l'eau reste une belle courbe, sans marches.
@@ -979,12 +994,26 @@ func soak(near: Dictionary, lv: float, blocked := Callable()) -> Dictionary:
 		var h := data.heights[k]
 		var old := data.water[k]
 		# un autre étage : la falaise reste, c'est elle qui fera la cascade
-		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))) or absf((old if old > IslandData.SEC else h) - lv) > (0.80 if old > IslandData.SEC else 1.05):
+		if not editable(k) or (blocked.is_valid() and blocked.call(pos_of(c))) or absf((old if old > IslandData.SEC else h) - lv) > (0.80 if old > IslandData.SEC else 1.05) or old <= IslandData.SEC and hillside(k):
 			near.erase(c)
 			continue
 		if near[c] <= 0.0 and old <= IslandData.SEC:
 			wet[c] = lv
 			after[k] = lv
+	# près de la plage, le sol ne se remodèle pas : si la rive ne peut pas retenir l'eau, l'eau recule d'un pas
+	for tour in 8:
+		var back: Array[Vector2i] = []
+		for c: Vector2i in wet:
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q := (c.y + o.y) * data.n + c.x + o.x
+				if not near.has(c + o) and after[q] <= IslandData.SEC and data.heights[q] < lv - 0.06 and data.heights[q] > lv - 0.9:
+					back.append(c)
+					break
+		for c in back:
+			wet.erase(c)
+			after[c.y * data.n + c.x] = IslandData.SEC
+		if back.is_empty():
+			break
 	for c: Vector2i in _around(wet, near):      # seules les rives proches de l'eau nouvelle bougent
 		var k := c.y * data.n + c.x
 		var s := Relief.bank(after, data.n, k).z * data.step

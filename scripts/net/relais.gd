@@ -11,6 +11,7 @@ signal opened(id: int)               ## la porte s'ouvre : 1 anime, les autres s
 signal cut(code: int)                ## plus de fil de ce côté-ci (voir les codes ci-dessous)
 signal kept(rev: int)                ## le serveur a bien rangé l'île (-1 : il n'en a pas voulu)
 signal fetched(b: PackedByteArray)   ## l'île que gardait le serveur, vide s'il n'en a pas
+signal freed(ville: String)          ## on attendait devant une ville pleine : une place s'est libérée, et elle nous est gardée une minute
 
 const REPRISE := 4001                ## celui qui animait la ville est parti : chacun revient, le premier prend la suite
 const FERME := 4002                  ## les rencontres par internet sont fermées pour tout le monde
@@ -42,6 +43,7 @@ var mute := MUTE:                    ## combien de temps celui qui anime peut se
 			_lead_heard = Time.get_ticks_msec()      # on recompte à partir de maintenant
 var garde := {}                      ## ce que le serveur a en réserve pour cette île : {rev, taille, tour, v, maj}, vide s'il n'a rien
 var ville := ""                      ## nom de la ville où l'on est, pour pouvoir l'éviter
+var queued := false                  ## on attend dehors, devant une ville pleine : pas encore de numéro, et c'est normal
 var sent := 0                        ## messages envoyés depuis le début : le serveur gratuit en accepte beaucoup, pas une infinité
 
 var _w: WebSocketPeer
@@ -99,9 +101,15 @@ func join(_address: String, _p := 0) -> Error:
 	return ERR_UNAVAILABLE
 
 
-func knock(avoid: Array = []) -> Error:
-	## Frappe à la porte de la ville. La réponse arrive par « opened », ou « cut ».
-	return _call("%s?p=%d" % [url(), room()] + ("&evite=" + ",".join(PackedStringArray(avoid.slice(-8))) if not avoid.is_empty() else ""))
+func knock(avoid: Array = [], more := {}) -> Error:
+	## Frappe à la porte de la ville. La réponse arrive par « opened », ou « cut ». « more » : « vers » une ville et aucune autre, « groupe »
+	## et « jeton » quand on arrive à plusieurs, « attend » pour patienter dehors (voir serveur/src/index.js).
+	var to := "%s?p=%d" % [url(), room()]
+	if not avoid.is_empty():
+		to += "&evite=" + ",".join(PackedStringArray(avoid.slice(-8)))
+	for k: String in more:
+		to += "&%s=%s" % [k, str(more[k]).uri_encode()]
+	return _call(to)
 
 
 func knock_at(room_: String, visitor := false) -> Error:
@@ -140,6 +148,7 @@ func close(_why := 0) -> void:
 			_w.close(-1)
 	_w = null
 	_me = 0
+	queued = false
 	garde = {}
 	_parts.clear()
 	ville = ""
@@ -288,7 +297,7 @@ func poll() -> void:
 			if now - _asked > int((PING * 2.0 if calm else PING) * 1000.0):
 				_asked = now
 				_w.send_text("ping")
-			if now - _heard > int((DEAF * 2.0 if calm else DEAF) * 1000.0) or _me == 0 and now - _since > int(KNOCK * 1000.0) or _me > 1 and now - _lead_heard > int(mute * 1000.0):
+			if now - _heard > int((DEAF * 2.0 if calm else DEAF) * 1000.0) or _me == 0 and not queued and now - _since > int(KNOCK * 1000.0) or _me > 1 and now - _lead_heard > int(mute * 1000.0):
 				_end(PERDU)
 		WebSocketPeer.STATE_CLOSED:
 			_end(_w.get_close_code() if _w.get_close_code() >= 4000 else PERDU)
@@ -332,6 +341,10 @@ func _order(t: String, now: int) -> void:
 			kept.emit(Protocole.num(d.get("rev"), -1, 1 << 40, -1))
 		"vide":
 			fetched.emit(PackedByteArray())
+		"attend":
+			queued = true
+		"place":
+			freed.emit(Protocole.text(d.get("ville"), 16))
 
 
 func _hear(b: PackedByteArray, now: int) -> void:

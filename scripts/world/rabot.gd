@@ -110,8 +110,10 @@ static func clean(d: IslandData, water0: PackedFloat32Array, points: Dictionary,
 			if was_wet and absf(ws[k] - water0[k]) < 0.004:
 				continue                 # une rivière d'origine garde ses méandres
 			var s := _other(hs, ws, kind, thin, spiral, k, rising, was_wet and rising)
-			if s >= 0 and ws[s] > SEC and lock.is_valid() and lock.call(k, true, ws[s]):
-				s = _other(hs, ws, kind, thin, spiral, k, rising, true)      # ce qui est posé là reste au sec
+			if s >= 0 and ws[s] > SEC and (_leaks(hs, ws, watched, n, k, ws[s]) or lock.is_valid() and lock.call(k, true, ws[s])):
+				s = _other(hs, ws, kind, thin, spiral, k, rising, true)      # ce qui est posé là reste au sec, et la dernière rive avant la plage aussi
+				if s >= 0 and absf(hs[k] - hs[s]) > 0.9:
+					continue             # le premier sol sec est à l'étage du dessous : mieux vaut une rive étroite qu'un trou au bord de l'eau
 			if s < 0:
 				continue
 			var wet := ws[s] > SEC
@@ -121,6 +123,8 @@ static func clean(d: IslandData, water0: PackedFloat32Array, points: Dictionary,
 				to = ws[s] + 0.2 if hs[k] - ws[s] > 0.95 else minf(hs[k], ws[s] - 0.25)
 			elif was_wet and absf(to - ws[k]) > 1.05:
 				to = ws[k] + 0.25        # au pied d'une falaise, on rebouche à hauteur de rive
+			elif not was_wet and hs[k] - to > 0.6 and absi(s % n - k % n) + absi(s / n - k / n) > 3 and _shore(ws, n, k, to) > SEC:
+				continue                 # une rive étroite, et le sol d'en dessous est loin : la descendre ferait un puits au bord de l'eau
 			elif not was_wet and absf(to - hs[k]) < 0.0065:
 				continue
 			elif not was_wet and rising and to - hs[k] > MARCHE:
@@ -168,8 +172,8 @@ static func clean(d: IslandData, water0: PackedFloat32Array, points: Dictionary,
 						seen[q] = true
 						next.append(q)
 		active = next
-	_islets(hs, ws, water0, base, n, zone, sol, eau, lock)
-	_banks(hs, ws, water0, n, zone, sol, lock)
+	_islets(hs, ws, water0, base, watched, n, zone, sol, eau, lock)
+	_banks(d, hs, ws, water0, n, zone, sol, lock)
 	# pour finir, ce qui dépasserait encore tout seul redescend, et un puits d'un seul point se comble
 	for tour in 6:
 		var last := {}
@@ -366,12 +370,13 @@ static func _floors(hs: PackedFloat32Array, ws: PackedFloat32Array, base: Packed
 		sol[k] = next[k]
 
 
-static func _banks(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, n: int, zone: PackedInt32Array, sol: Dictionary, lock: Callable) -> void:
+static func _banks(d: IslandData, hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, n: int, zone: PackedInt32Array, sol: Dictionary, lock: Callable) -> void:
 	## Redonne une rive régulière à toute eau creusée : le fond descend en pente douce, le bord devient une courbe.
 	var next := {}
 	for k in zone:
 		var lv := SEC
 		var dug := false
+		var mine := absf(hs[k] - d.base[k]) > 0.004
 		var bd := 99
 		for j in range(-3, 4):
 			for i in range(-3, 4):
@@ -379,11 +384,12 @@ static func _banks(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: Packe
 				if ws[q] > SEC and i * i + j * j < bd:
 					bd = i * i + j * j
 					lv = ws[q]
+					mine = mine or absf(ws[q] - water0[q]) > 0.004
 				dug = dug or absf(ws[q] - water0[q]) > 0.004
-		if lv <= SEC or not dug:
+		if lv <= SEC or not dug or not mine:      # une rive d'origine, au bord d'une eau d'origine, reste comme elle est : c'est peut-être une cascade
 			continue
 		for q: int in [k + 1, k - 1, k + n, k - n]:      # entre deux eaux presque au même niveau, la rive retient la plus haute
-			if ws[q] > lv and ws[q] - lv <= EauDouce.DROP:
+			if ws[q] > lv and ws[q] - lv <= EauDouce.DROP and absf(ws[q] - water0[q]) > 0.004:
 				lv = ws[q]
 		var h := hs[k]
 		if absf(h - lv) > 1.05:
@@ -402,7 +408,24 @@ static func _banks(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: Packe
 		sol[k] = next[k]
 
 
-static func _islets(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, base: PackedFloat32Array, n: int, zone: PackedInt32Array, sol: Dictionary, eau: Dictionary, lock: Callable) -> void:
+static func _shore(ws: PackedFloat32Array, n: int, k: int, to: float) -> float:
+	## Le niveau de l'eau qui touche ce point et passerait au-dessus de lui s'il descendait là. SEC s'il n'y en a pas.
+	var lv := SEC
+	for q: int in [k + 1, k - 1, k + n, k - n]:
+		if ws[q] > to + 0.1:
+			lv = maxf(lv, ws[q])
+	return lv
+
+
+static func _leaks(hs: PackedFloat32Array, ws: PackedFloat32Array, watched: PackedByteArray, n: int, k: int, lv: float) -> bool:
+	## De l'eau à ce niveau déborderait-elle vers un sol que l'on n'a pas le droit de relever, comme la plage ?
+	for q: int in [k + 1, k - 1, k + n, k - n]:
+		if watched[q] == 0 and ws[q] <= SEC and hs[q] < lv - 0.06 and hs[q] > lv - 0.9:
+			return true
+	return false
+
+
+static func _islets(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: PackedFloat32Array, base: PackedFloat32Array, watched: PackedByteArray, n: int, zone: PackedInt32Array, sol: Dictionary, eau: Dictionary, lock: Callable) -> void:
 	## Là où une rivière neuve en rejoint une autre, la vieille rive laissait un chapelet de mottes d'un seul point au milieu de l'eau : elles fondent.
 	var gone := func(k: int) -> bool: return absf(hs[k] - base[k]) > 0.004 or absf(ws[k] - water0[k]) > 0.004
 	for tour in 5:
@@ -416,7 +439,7 @@ static func _islets(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: Pack
 				if ws[q] > SEC and absf(hs[k] - ws[q]) < 0.7:
 					wet += 1
 					lv = maxf(lv, ws[q])
-			if wet >= 3 and (gone.call(k) or gone.call(k + 1) or gone.call(k - 1) or gone.call(k + n) or gone.call(k - n)) and not (lock.is_valid() and lock.call(k, true, lv - 0.25)):
+			if wet >= 3 and (gone.call(k) or gone.call(k + 1) or gone.call(k - 1) or gone.call(k + n) or gone.call(k - n)) and not _leaks(hs, ws, watched, n, k, lv) and not (lock.is_valid() and lock.call(k, true, lv - 0.25)):
 				next[k] = lv
 		for k: int in next:
 			ws[k] = next[k]
@@ -428,16 +451,21 @@ static func _islets(hs: PackedFloat32Array, ws: PackedFloat32Array, water0: Pack
 
 
 static func lonely(hs: PackedFloat32Array, ws: PackedFloat32Array, n: int, k: int) -> float:
-	## Un point qui dépasse seul, trois voisins sur quatre en contrebas : la hauteur où il devrait être. INF s'il tient debout.
+	## Un point qui dépasse seul, trois voisins sur quatre en contrebas, ou une petite bosse : la hauteur où il devrait être. INF s'il tient debout.
 	if ws[k] > SEC:
 		return INF
 	var low := 0
 	var to := -INF
+	var all := -INF
 	for q: int in [k + 1, k - 1, k + n, k - n]:
+		var h := maxf(hs[q], ws[q] + 0.2)
+		all = maxf(all, h)
 		if hs[k] - hs[q] > Relief.MUR:
 			low += 1
-			to = maxf(to, maxf(hs[q], ws[q] + 0.2))
-	return to if low >= 3 and to < hs[k] - 0.01 else INF
+			to = maxf(to, h)
+	if low >= 3 and to < hs[k] - 0.01:
+		return to
+	return all if all < hs[k] - 0.26 else INF
 
 
 static func hollow(hs: PackedFloat32Array, ws: PackedFloat32Array, n: int, k: int) -> float:

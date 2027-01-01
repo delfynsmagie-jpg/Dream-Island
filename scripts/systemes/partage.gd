@@ -331,9 +331,29 @@ func use(l: Liaison) -> void:
 	_pace()
 
 
+func every() -> float:
+	## Le temps entre deux nouvelles. Par internet, plus on est nombreux, plus on les espace : vingt téléphones qui parlent cinq fois par seconde, c'est
+	## trop pour le petit serveur, et pour les plus vieux téléphones. Le mouvement reste lisse : il est montré avec un peu plus de retard.
+	if not by_web():
+		return STATE_EVERY
+	return WEB_EVERY if players() <= 8 else (0.28 if players() <= 14 else 0.36)
+
+
+var _paced := 0.0
+
+
+func _pace_again() -> void:
+	## On est plus nombreux, ou moins : les figurines des autres joueurs se montrent avec le bon retard.
+	if absf(every() - _paced) > 0.001 and by_web():
+		_paced = every()
+		Ami.late = 0.45 + (_paced - WEB_EVERY) * 1.8
+		Ami.calm = _paced
+
+
 func _pace() -> void:
-	Ami.late = 0.45 if by_web() else 0.14
-	Ami.calm = WEB_EVERY if by_web() else 0.0
+	_paced = every()
+	Ami.late = 0.45 + (_paced - WEB_EVERY) * 1.8 if by_web() else 0.14
+	Ami.calm = _paced if by_web() else 0.0
 	_rhythm = Cadence.new()
 	Figurant.late = 0.80 if by_web() else 0.30
 	_told.clear()
@@ -364,6 +384,7 @@ func see_off(id: int, quiet := false) -> void:
 
 
 func _tell() -> void:
+	_pace_again()
 	Recherche.keep_awake(company() or role == "ami" and stage == "joue")
 	main.hud.set_session(players())
 	changed.emit()
@@ -405,7 +426,7 @@ func _host_frame(delta: float) -> void:
 		return
 	_state_t -= delta
 	if _state_t <= 0.0 and not on.is_empty():
-		_state_t = WEB_EVERY if by_web() else STATE_EVERY
+		_state_t = every()
 		_beat += 1
 		var b := _everyone()
 		if link == tress:
@@ -449,7 +470,7 @@ func _guest_frame(delta: float) -> void:
 				_deed_t = 0.3
 				_flush_deeds()
 			if _state_t <= 0.0:
-				_state_t = WEB_EVERY if by_web() else STATE_EVERY
+				_state_t = every()
 				var b := Protocole.write_state(my_state())
 				if _worth(b):
 					link.send(1, Protocole.M.MOI, _dated(b), Protocole.Voie.VIVE)
@@ -738,7 +759,7 @@ func _everyone() -> PackedByteArray:
 	var now := Cadence.stamp()
 	b.encode_u16(8, now)
 	var n := 1
-	var rows := PackedByteArray([1])
+	var rows := PackedByteArray([1, 0])      # le numéro sur deux octets : dans une ville où il passe du monde, on dépasse vite deux cent cinquante-cinq
 	var mine := Protocole.write_state(my_state())
 	_same = mine.duplicate()
 	rows.append_array(_dated(mine, now))
@@ -747,6 +768,7 @@ func _everyone() -> PackedByteArray:
 		if a and not a.state.is_empty():
 			n += 1
 			rows.append(id & 0xFF)
+			rows.append((id >> 8) & 0xFF)
 			var s := Protocole.write_state(a.state)
 			if link.far(id):
 				s[14] = s[14] | Ami.Etat.LOIN
@@ -789,12 +811,12 @@ func _hear_states(b: PackedByteArray) -> void:
 		Clock.follow(h)
 	var at := TETE
 	for k in b[10]:
-		if at + 18 > b.size():
+		if at + 19 > b.size():
 			return
-		var id := int(b[at])
-		if id != (me & 0xFF) and friends.has(id) and friends[id].get("noeud"):
-			_push(friends[id], Protocole.read_state(b, at + 1), b.decode_u16(at + 16), now, id != 1)
-		at += 18
+		var id := b.decode_u16(at)
+		if id != me and friends.has(id) and friends[id].get("noeud"):
+			_push(friends[id], Protocole.read_state(b, at + 2), b.decode_u16(at + 17), now, id != 1)
+		at += 19
 	var names := Db.habitants.keys()
 	for k in b[11]:
 		if at + 16 > b.size():

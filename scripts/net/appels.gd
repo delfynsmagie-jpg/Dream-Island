@@ -18,7 +18,7 @@ const M := Protocole.M
 var share: Partage
 var web := Relais.new(true)
 var on := false
-var friends := {}                    ## numéro -> {nom, moi, signe (le sien, en ville), sig (sa version), ou}
+var friends := {}                    ## numéro -> {nom, moi, signe (le sien, en ville), sig (sa version), ou, v (le nom de sa ville)}
 var _room := ""
 var _me := 0
 var _wait := 0.0
@@ -42,6 +42,19 @@ static func where() -> String:
 	if Jeu.in_town():
 		return "ville"
 	return "nuages" if Nuages.here() else ("voyage" if Jeu.dream() else "ile")
+
+
+func city() -> String:
+	## La ville où je suis, parmi toutes celles qui sont ouvertes : les amis de la partie m'y retrouvent.
+	return share.web.ville if Jeu.in_town() and share.town.on else ""
+
+
+func gathered() -> Dictionary:
+	## Un ami de la partie déjà en ville, par internet ; vide s'il n'y a personne.
+	for id: int in online():
+		if friends[id].ou == "ville" and String(friends[id].get("v", "")) != "" and int(friends[id].sig) == Protocole.common():
+			return friends[id].merged({"id": id})
+	return {}
 
 
 func wanted() -> bool:
@@ -94,13 +107,14 @@ func frame(delta: float) -> void:
 					friends.erase(id)
 	_beat -= delta
 	var here := where()
-	if here != _said or _me == 1 and _beat <= 0.0:
-		_said = here
+	var v := city()
+	if here + v != _said or _me == 1 and _beat <= 0.0:
+		_said = here + v
 		_beat = BATTE
 		if _me == 1:
-			web.send_all(M.MOI, {"id": 1, "ou": here}, online())
+			web.send_all(M.MOI, {"id": 1, "ou": here, "v": v}, online())
 		else:
-			web.send(1, M.MOI, {"ou": here})
+			web.send(1, M.MOI, {"ou": here, "v": v})
 
 
 func leave() -> void:
@@ -119,7 +133,7 @@ func _later() -> void:
 func _opened(id: int) -> void:
 	_me = id
 	_tries = 0
-	_said = where()
+	_said = where() + city()
 	_beat = BATTE
 	friends.clear()
 	if id > 1:
@@ -138,7 +152,7 @@ func _cut(code: int) -> void:
 
 
 func _card() -> Dictionary:
-	return {"nom": String(Jeu.state.name), "moi": Salon.mask(Settings.me()), "signe": Assemblee.mask(Settings.me()), "sig": Protocole.common(), "ou": where(), "cle": Visites.key() if Visites.allowed() else ""}
+	return {"nom": String(Jeu.state.name), "moi": Salon.mask(Settings.me()), "signe": Assemblee.mask(Settings.me()), "sig": Protocole.common(), "ou": where(), "v": city(), "cle": Visites.key() if Visites.allowed() else ""}
 
 
 static func read(d: Dictionary) -> Dictionary:
@@ -147,7 +161,7 @@ static func read(d: Dictionary) -> Dictionary:
 	var who := Protocole.text(d.get("moi"), 40)
 	if nom == "" or Filtre.refuse(nom) != "" or who == "" or who in Salon.card().get("bannis", []) or Settings.get_v("bloques").any(func(x: String) -> bool: return Salon.mask(x) == who):
 		return {}
-	return {"nom": nom, "moi": who, "signe": Protocole.text(d.get("signe"), 16), "sig": Protocole.num(d.get("sig"), 0, 1 << 20), "ou": place(d.get("ou")), "cle": Visites.clean(d.get("cle"))}
+	return {"nom": nom, "moi": who, "signe": Protocole.text(d.get("signe"), 16), "sig": Protocole.num(d.get("sig"), 0, 1 << 20), "ou": place(d.get("ou")), "v": Protocole.text(d.get("v"), 16), "cle": Visites.clean(d.get("cle"))}
 
 
 static func place(v: Variant) -> String:
@@ -183,7 +197,8 @@ func _hears(from: int, kind: int, data: Variant) -> void:
 		match kind:
 			M.MOI:
 				f.ou = place(d.get("ou"))
-				web.send_all(M.MOI, {"id": from, "ou": f.ou}, online().filter(func(k: int) -> bool: return k != from))
+				f["v"] = Protocole.text(d.get("v"), 16)
+				web.send_all(M.MOI, {"id": from, "ou": f.ou, "v": f.v}, online().filter(func(k: int) -> bool: return k != from))
 			M.JEU:
 				var now := Time.get_ticks_msec()
 				if now - int(f.get("mot", 0)) < 250 or var_to_bytes(d).size() > 600:
@@ -207,6 +222,7 @@ func _hears(from: int, kind: int, data: Variant) -> void:
 		M.MOI:
 			if friends.has(id):
 				friends[id].ou = place(d.get("ou"))
+				friends[id]["v"] = Protocole.text(d.get("v"), 16)
 		M.JEU:
 			_ring(Protocole.num(d.get("de"), 0, 1 << 30), d)
 
@@ -233,5 +249,9 @@ func _welcome(id: int, d: Dictionary) -> void:
 
 
 func _ring(from: int, d: Dictionary) -> void:
-	if friends.get(from, {}).has("nom"):
-		share.main.defis.called(from, friends[from], d, true)
+	if not friends.get(from, {}).has("nom"):
+		return
+	if d.has("place"):                   # sa ville est pleine, il voudrait nous y rejoindre ; ou la réponse à la même question
+		share.town.asked(from, friends[from], Protocole.dict(d.get("place")))
+		return
+	share.main.defis.called(from, friends[from], d, true)

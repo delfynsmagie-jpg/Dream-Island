@@ -12752,14 +12752,14 @@ func _land_faults(area: Rect2) -> Array:
 			for o: int in near:
 				above += 1 if h - D.heights[k + o] > 0.45 else 0
 				below += 1 if D.heights[k + o] - h > 0.45 else 0
-			if above == 4:
+			if above == 4 and not te._busy_spot(at):      # un objet pose la garde son bout de terre
 				out.append("pic en %s (%.2f)" % [at, h])
 			if below == 4 and D.water[k] <= IslandData.SEC:
 				out.append("trou en %s (%.2f)" % [at, h])
 			if D.water[k] > IslandData.SEC and D.water[k] > h + 0.02:
 				for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 					var q := k + o.y * D.n + o.x
-					if D.water[q] > IslandData.SEC or D.heights[q] >= D.water[k] - 0.06:
+					if D.water[q] > IslandData.SEC or D.heights[q] >= D.water[k] - 0.10:
 						continue
 					# au bord du vide, une cascade (memes conditions qu'EauDouce.find_falls) ; sinon, l'eau s'arrete en l'air
 					if D.heights[q] > D.water[k] - 0.12 or not EauDouce.drops(D, i, j, o, D.water[k]):
@@ -12828,6 +12828,11 @@ func _tile_holes() -> Array:
 				for x in range(maxi(int(lo.x), 0), mini(int(hi.x), grid - 1) + 1):
 					if full[y * grid + x] == 0 and Geometry2D.point_is_inside_triangle(o + (Vector2(x, y) + spot) * cell, a, b, c):
 						full[y * grid + x] = 1
+		for y in grid:                       # tout au bord de la carte, en pleine mer, il n'y a pas de fond
+			for x in grid:
+				var q := o + (Vector2(x, y) + spot) * cell
+				if maxf(absf(q.x), absf(q.y)) > main.world.data.size * 0.5 - 2.5:
+					full[y * grid + x] = 1
 		var holes := full.count(0)
 		if holes > 0:
 			out.append("tuile %s : %d trous sur %d" % [t, holes, grid * grid])

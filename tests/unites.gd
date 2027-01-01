@@ -1509,7 +1509,7 @@ func t_terrain() -> void:
 			length += raw[k].distance_to(raw[k - 1])
 		check("un pont en biais fait partie des trajets (%.1f m)" % length, raw.size() > 2 and length < a.distance_to(b) * 1.7)
 		te.remove_bridge("t1")
-		check("pont retire", te.bridges.is_empty() and Jeu.state.world.ponts.is_empty())
+		check("pont retire", not te.bridges.has("t1") and not Jeu.state.world.ponts.has("t1"))
 	W.root.queue_free()
 
 

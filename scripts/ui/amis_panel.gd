@@ -15,6 +15,7 @@ var _status: Label
 var _error := ""
 var _asked := ""                     ## l'ami à qui l'on demande de venir
 var _waiting := ""
+var _still := ""                     ## ce que dit la page quand on n'attend plus rien
 var _dots := 0.0
 
 
@@ -896,6 +897,7 @@ func see(k: String) -> void:
 	## Demander à cet ami si l'on peut venir.
 	_asked = k
 	_waiting = ""
+	_still = ""
 	go("demande")
 	share.visits.ask(k, "venir")
 
@@ -922,6 +924,21 @@ func _page_demande() -> void:
 		share.visits.told.connect(_on_told)
 
 
+func _offer_town(nom: String) -> void:
+	## Cet ami n'est pas sur son île : il se promène à Belle-Étoile. On peut l'y retrouver, dans la même ville que lui.
+	Langue.keep([nom])
+	_still = "%s est à Belle-Étoile, la grande ville" % nom
+	(_page.get_node("Aide") as Label).text = "Tu arrives directement à côté des autres joueurs, dans la même ville que lui. Ta partie est enregistrée avant de partir."
+	if _page.has_node("Ville"):
+		return
+	_button("Ville", "Le rejoindre en ville", Style.MENTHE, "ancre", func() -> void:
+		_still = ""
+		_waiting = "On cherche sa ville"
+		_page.get_node("Ville").queue_free()
+		share.visits.ask(_asked, "ville"), 28)
+	_layout()
+
+
 func _on_told(what: String, d: Dictionary) -> void:
 	## Où en est notre demande.
 	if view != "demande" or not is_inside_tree():
@@ -934,6 +951,10 @@ func _on_told(what: String, d: Dictionary) -> void:
 			_waiting = "C'est oui ! On y va"
 			Son.play("ui_valider", -4.0)
 			close()
+		"en_ville":
+			_offer_town(String(d.get("nom", "")))
+		"reste":
+			close()                          # il est prévenu dès qu'une place se libère (voir Assemblee.wait_for)
 		"ami":
 			Son.play("succes", -6.0)
 			share.main.hud.toast("%s est maintenant ton ami" % d.nom, Style.icon("amis"))
@@ -1041,6 +1062,9 @@ func _layout() -> void:
 			_status.size.x = s.x - 40
 			help.size.x = s.x - 40
 			back.position.x = (s.x - back.size.x) * 0.5
+			var go_ := _page.get_node_or_null("Ville") as Bouton
+			if go_:
+				go_.position = Vector2((s.x - go_.size.x) * 0.5, back.position.y - go_.size.y - 22.0)
 		"mes":
 			help.size.x = s.x - 8
 			_page.get_node("Defilement").position = Vector2(0, 78)
@@ -1055,7 +1079,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	_dots = fmod(_dots + delta * 1.6, 4.0)
 	if _status and is_instance_valid(_status) and view == "demande":
-		_status.text = (_waiting if _waiting != "" else "On frappe à sa porte") + ".".repeat(int(_dots))
+		_status.text = _still if _still != "" else (_waiting if _waiting != "" else "On frappe à sa porte") + ".".repeat(int(_dots))
 	if _status and is_instance_valid(_status) and view in ["rejoindre", "appel"]:
 		var base := "On regarde autour de toi" if view == "rejoindre" else "On frappe à la porte %s" % (Style.de(_found.hote) if _found.get("hote", "") != "" else "de l'île")
 		if view == "rejoindre" and _list and _list.get_child_count() > 0:

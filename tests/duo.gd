@@ -7473,3 +7473,153 @@ func ami_demenage() -> void:
 	await compare("ami_demenage")
 	await check("aucun refus", not main.hud.find_children("*", "Label", true, false).any(func(l): return l.is_visible_in_tree() and l.text.contains("n'a pas pu garder")))
 	await until("fin", 60.0)
+
+
+# --- la ville à vingt : rejoindre un ami, ville pleine, changer de ville ensemble, attendre une place, arriver en groupe (0.27) ----------------
+
+const Faux := preload("res://tests/faux_joueur.gd")
+var crowd: Array = []
+
+
+func _walk_crowd() -> void:
+	for f: RefCounted in crowd:
+		f.step(get_process_delta_time())
+
+
+func _fill(n: int) -> void:
+	## Des joueurs sans image, répartis dans les rues, dans la même ville que nous.
+	for k in n:
+		var f: RefCounted = Faux.new("Joueur%d" % (k + 1), Vector2(-14.0 + (k % 7) * 4.6, 12.0 + (k / 7) * 7.0))
+		crowd.append(f)
+		f.enter({"vers": main.share.town.city})
+		await real_wait(func() -> bool:
+			_walk_crowd()
+			return f.inside or f.cut >= 0, 8.0)
+
+
+func hote_vingt() -> void:
+	## Mika est en ville. Zoé, son amie, le rejoint par la liste d'amis. Puis la ville se remplit, et Zoé revient.
+	await _in_town("Mika", {"skin": 3, "hair": 5})
+	Settings.set_v("porte", "MKMKMKMKMK")
+	Settings.set_v("contacts", {"ZZZZZZZZZZ": {"nom": "Zoé", "droit": 1, "bloque": false, "vu": 1, "moi": ""}})
+	await _embark()
+	var s := main.share
+	var town := s.town
+	await must("par internet, seul (%s)" % town.city, await real_wait(func(): return s.by_web() and s.role == "hote" and town.city != "", 20.0))
+	await must("quelqu'un ecoute a ma porte", await real_wait(func(): return s.visits._me == 1, 30.0))
+	flag("en_ville", town.city)
+	await must("Zoe arrive dans ma ville", await real_wait(func(): return _see("Zoé") != null, 120.0))
+	await until("arrivee")
+	# la ville se remplit : dix-huit joueurs de plus
+	await _fill(18)
+	var inside_ := crowd.filter(func(f: RefCounted) -> bool: return f.inside).size()
+	await check("vingt joueurs dans la meme ville (%d de plus, %d en tout)" % [inside_, s.players()], inside_ == 18 and await _crowd_wait(func(): return s.players() == 20, 10.0))
+	await check("un vingt et unieme n'entre pas", await _refused())
+	await view(Vector2(0, 21), 0.0, 13.0, 0.34)
+	var t0 := Time.get_ticks_msec()
+	var n0 := Engine.get_process_frames()
+	await _crowd_wait(func(): return Time.get_ticks_msec() - t0 > 4000, 5.0)
+	log_line("vingt joueurs : %.1f images par seconde ; rythme %.2f s ; %d messages recus par le premier" % [(Engine.get_process_frames() - n0) * 1000.0 / (Time.get_ticks_msec() - t0), s.every(), crowd[0].heard])
+	var seen := 0
+	for f: RefCounted in crowd:
+		var a := _see(f.nom)
+		seen += 1 if a and a.visible and a.pos2().distance_to(Vector2(f.at.x, f.at.z)) < 2.5 else 0
+	await check("on les voit tous marcher (%d)" % seen, seen >= 17)
+	await shot("vingt_joueurs")
+	# Zoé s'en va, quelqu'un prend sa place, et elle veut revenir : la ville est pleine
+	flag("pars")
+	await must("Zoe est repartie", await _crowd_wait(func(): return _see("Zoé") == null, 60.0))
+	await _fill(1)
+	await check("de nouveau vingt", await _crowd_wait(func(): return s.players() == 20, 8.0))
+	var was := town.city
+	flag("pleine")
+	# la première fois, je reste
+	await must("la carte s'affiche", await _crowd_wait(func(): return is_instance_valid(town._card), 60.0))
+	await shot("ville_pleine")
+	await check("elle dit qui, et pourquoi", _all_text(town._card).contains("Zoé veut te rejoindre, mais ta ville est pleine"))
+	await press_text("Je reste")
+	await until("attend")
+	crowd.pop_back().leave()             # une place se libère
+	await must("Zoe arrive a la place retenue", await _crowd_wait(func(): return _see("Zoé") != null, 60.0))
+	await until("revenue")
+	# la deuxième fois, on change de ville ensemble
+	flag("pars2")
+	await must("Zoe est repartie", await _crowd_wait(func(): return _see("Zoé") == null, 60.0))
+	await _fill(1)
+	await check("encore vingt", await _crowd_wait(func(): return s.players() == 20, 8.0))
+	flag("pleine2")
+	await must("la carte revient", await _crowd_wait(func(): return is_instance_valid(town._card), 60.0))
+	await press_text("On change de ville ensemble")
+	await check("me voila ailleurs (%s, puis %s)" % [was, town.city], await _crowd_wait(func(): return town.city != "" and town.city != was and s.by_web(), 20.0))
+	await must("et Zoe aussi", await _crowd_wait(func(): return _see("Zoé") != null, 60.0))
+	flag("fin")
+	await until("fini_ami1", 60.0)
+	for f: RefCounted in crowd:
+		f.leave()
+
+
+func _all_text(n: Node) -> String:
+	return "|".join(PackedStringArray(n.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)))
+
+
+func _crowd_wait(cond: Callable, seconds: float) -> bool:
+	return await real_wait(func() -> bool:
+		_walk_crowd()
+		return cond.call(), seconds)
+
+
+func _refused() -> bool:
+	var f: RefCounted = Faux.new("DeTrop")
+	f.enter({"vers": main.share.town.city})
+	var ok_: bool = await _crowd_wait(func() -> bool:
+		f.step(0.03)
+		return f.cut == Relais.COMPLET, 8.0)
+	f.leave()
+	return ok_
+
+
+func ami_vingt() -> void:
+	await _in_town("Zoé", {"skin": 6, "hair": 2, "hair_color": 1})
+	Settings.set_v("porte", "ZZZZZZZZZZ")
+	Settings.set_v("contacts", {"MKMKMKMKMK": {"nom": "Mika", "droit": 1, "bloque": false, "vu": 1, "moi": ""}})
+	var city := await until("en_ville", 200.0)
+	# depuis son île, avec la liste d'amis
+	await _phone_mika()
+	await must("me voila en ville", await real_wait(func(): return Jeu.in_town() and playing(), 90.0))
+	await check("dans la meme ville que lui (%s)" % main.share.town.city, await real_wait(func(): return main.share.town.city == city and _see("Mika") != null, 30.0))
+	flag("arrivee")
+	await until("pars", 200.0)
+	await main.city.leave()
+	await must("de retour chez moi", await real_wait(func(): return not Jeu.in_town() and playing(), 90.0))
+	await until("pleine", 120.0)
+	await _phone_mika()
+	await must("il reste, et l'on attend une place", await real_wait(func(): return not main.share.town._wait.is_empty() and main.share.town.line.queued, 60.0))
+	await check("on n'est parti nulle part", not Jeu.in_town())
+	flag("attend")
+	await must("une place s'est liberee", await real_wait(func(): return is_instance_valid(main.share.town._card) and main.share.town._card.visible, 60.0))
+	await shot("place_libre")
+	await press_text("J'y vais")
+	await check("j'y suis", await real_wait(func(): return Jeu.in_town() and playing() and main.share.town.city == city and _see("Mika") != null, 90.0))
+	flag("revenue")
+	await until("pars2", 60.0)
+	await main.city.leave()
+	await must("encore chez moi", await real_wait(func(): return not Jeu.in_town() and playing(), 90.0))
+	await until("pleine2", 120.0)
+	await _phone_mika()
+	await check("on a change de ville ensemble (%s)" % main.share.town.city, await real_wait(func(): return Jeu.in_town() and playing() and main.share.town.city != city and _see("Mika") != null, 120.0))
+	await until("fin", 60.0)
+
+
+func _phone_mika() -> void:
+	## Téléphone, Amis, « Rejoindre », puis « Le rejoindre en ville ».
+	main.share.visits.stop_asking()
+	main._open_friends()
+	await pause(0.6)
+	var p := main.panel as AmisPanel
+	if p == null or p.view != "carnet":
+		p.go("carnet")
+		await pause(0.3)
+	p.see("MKMKMKMKMK")
+	await must("il est en ville : on me le propose", await real_wait(func(): return is_instance_valid(p) and p._page.has_node("Ville"), 30.0))
+	await shot("rejoindre_en_ville")
+	await press_text("Le rejoindre en ville")

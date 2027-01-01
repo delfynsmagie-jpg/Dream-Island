@@ -2038,7 +2038,7 @@ func _why_shape() -> String:
 				var no := _firm_why(q)
 				if no != "":
 					return no
-				if l.g == "eau" and not l.has("haute") and D.water[k] <= IslandData.SEC and absf(D.heights[k] - level) > 1.05:
+				if l.g == "eau" and not l.has("haute") and D.water[k] <= IslandData.SEC and (absf(D.heights[k] - level) > 1.05 or te.hillside(k)):
 					return "Il faut un sol à la même hauteur partout"
 	if gentle and soft == 0:
 		return "La plage garde sa forme"
@@ -2259,6 +2259,8 @@ func _end_stroke() -> void:
 	if _cur.chemins.is_empty() and _cur.relief.is_empty() and _cur.eau.is_empty():
 		if _held > 0 and ui:
 			ui.say("Le sol des maisons et des rues ne bouge pas", 3.0)
+		elif tool == "eau" and ui:
+			ui.say("C'est trop en pente pour garder l'eau. Aplanis d'abord, ou essaie un peu plus loin", 3.5)
 		_cur = {}
 		return
 	_land(radius())
@@ -2270,7 +2272,12 @@ func _land(wide: float) -> void:
 	var away := []
 	if land:
 		_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ni pic ni pointe derrière le doigt
+		for list: String in ["relief", "eau"]:
+			for key: String in _cur[list]:      # le rabot a pu retoucher un peu plus loin que le doigt
+				_stroke_box = _stroke_box.expand(main.terrain.pos_of(main.terrain._ij(key)))
 		away = _tidy(_stroke_box.grow(wide + 2.2))
+		if not away.is_empty():
+			_merge(main.terrain.plane(_stroke_box.grow(wide + 1.6)))      # ce qui tenait un bout de terre debout n'est plus là
 		_follow_ground(_stroke_box.grow(wide + 2.2))
 		main.terrain.settle_water()
 		if not _cur.eau.is_empty():
