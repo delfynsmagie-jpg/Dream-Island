@@ -1765,6 +1765,8 @@ func _act(i: Interactable) -> void:
 			_sign(i)
 		"dessin":
 			_drawing_of(i)
+		"photo":
+			_photo_of(i)
 		"eau":
 			_wish(i)
 		_:
@@ -1910,6 +1912,28 @@ func open_drawings() -> void:
 	Son.play("ui_ouvrir", -6.0)
 	var p := DessinsPanel.new()
 	p.main_ = self
+	_open_panel(p)
+
+
+func _photo_of(i: Interactable) -> void:
+	## Un cadre : chez soi, on choisit dans son album la photo qu'il montre.
+	var from: Poses = i.data.de
+	var id: String = i.data.pose
+	if Jeu.guest() or from.decor or from.room and not from.room.editable:
+		hud.toast("Une belle photo de vacances", Style.icon("cadre"))
+		return
+	if Album.all().is_empty():
+		hud.toast("Ton album est vide : prends d'abord une photo", Style.icon("camera"))
+		return
+	Son.play("ui_ouvrir", -6.0)
+	var p := AlbumPanel.new()
+	p.pick = "Mettre dans ce cadre"
+	p.picked.connect(func(n: String) -> void:
+		if from.store.has(id):
+			Cadres.set_photo(id, n)
+			from.refresh(id)
+			Son.play("photo", -6.0)
+			save())
 	_open_panel(p)
 
 

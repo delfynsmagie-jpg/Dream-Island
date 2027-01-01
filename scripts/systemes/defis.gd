@@ -30,6 +30,8 @@ const JEUX := {
 	"dames": {"lieu": "cafe_jeux", "nom": "Les dames", "icone": "dames", "max": 2, "monde": 2},
 	"quatre": {"lieu": "cafe_jeux", "nom": "Quatre à la suite", "icone": "jeu", "max": 2, "monde": 2},
 	"memory": {"lieu": "cafe_jeux", "nom": "Le memory", "icone": "carte", "max": 4, "monde": 2},
+	"portrait": {"lieu": "studio_photo", "nom": "Le portrait", "icone": "profil", "max": 12, "monde": 1},
+	"photo": {"lieu": "studio_photo", "nom": "La photo de groupe", "icone": "camera", "max": 12, "monde": 5},
 }
 const HAIES := [[3, "cloche_labyrinthe"], [12, "arche_haie"]]      ## labyrinthes terminés -> ce qu'offre Romarin
 const ARCHE := Vector2(16.4, -33.6)  ## l'entrée du jardin, au bord de l'allée qui mène à la Grande Roue
@@ -304,17 +306,48 @@ func _talk_house(h: String, who: String, first: bool) -> void:
 		l.append("Les récompenses")
 		if not first and int(mine()[h].pts) > 0:
 			hello.insert(1, "Tu as %d %s." % [int(mine()[h].pts), i.rayon[1]])
+	if h == "studio_photo":
+		l = ["Faire une photo", "Encadrer une photo"]
 	l.append_array(["Comment ça marche ?", "Pas maintenant"])
 	var pick := await ask(who, hello, l)
 	if pick < 0 or place() == null:
 		return
 	match l[pick]:
-		"Jouer":
+		"Jouer", "Faire une photo":
 			choose(h)
+		"Encadrer une photo":
+			await _frame_photo(who)
 		"Les récompenses":
 			open_shop(h)
 		"Comment ça marche ?":
 			await ask(who, i.regles, ["Compris !"])
+
+
+func _frame_photo(who: String) -> void:
+	## Zoom encadre une photo de l'album : au mur, ou sur un chevalet. C'est payé en piécettes.
+	if Album.all().is_empty():
+		await ask(who, ["Ton album est vide. Un cadre sans photo, c'est une fenêtre qui s'ennuie. Fais d'abord une photo !"], ["D'accord !"])
+		return
+	var got := {"n": ""}
+	var p := AlbumPanel.new()
+	p.pick = "Encadrer celle-ci"
+	p.picked.connect(func(n: String) -> void: got.n = n)
+	main._open_panel(p)
+	await p.closed
+	await get_tree().process_frame
+	if got.n == "" or place() == null:
+		return
+	var l: Array = Cadres.PRIX.keys()
+	var pick := await ask(who, ["Très bon choix. Ça mérite un beau cadre."], l.map(func(id: String) -> String: return "%s : %d piécettes" % [Db.items[id].nom, int(Cadres.PRIX[id])]) + ["Finalement, non"])
+	if pick < 0 or pick >= l.size():
+		return
+	if not Jeu.spend(int(Cadres.PRIX[l[pick]])):
+		await ask(who, ["Il te manque quelques piécettes. La photo, elle, ne bougera pas. C'est son métier."], ["Je reviendrai"])
+		return
+	Cadres.order(l[pick], got.n)
+	Son.play("decouverte", -3.0)
+	main.hud.toast("%s : dans ta réserve" % Db.items[l[pick]].nom, Db.icon(l[pick]))
+	main.save()
 
 
 func _mosaic() -> void:
@@ -1051,6 +1084,11 @@ func _score(n: PartieRecre, res: Dictionary) -> Dictionary:
 		m.vaincus = int(m.vaincus) + (1 if res.gagne else 0)
 		l.append_array(got.lignes)
 		out.piecettes = int(got.piecettes)
+		return out
+	if Maisons.has(h) and not Maisons.INFO[h].has("prix"):
+		Maisons.scored(n, res, m, l)     # au studio, on ne gagne pas de points : on garde des souvenirs
+		if not n.alone():
+			Jeu.stat("defis_amis")
 		return out
 	var pts := float(res.points)
 	if tired:

@@ -97,6 +97,7 @@ const INFO := {
 	"studio_photo": {
 		"hote": "zoom", "teintes": ["#e9709f", "#fff6ec", "#4f6fc8"], "pleins": 4,
 		"bonjour": ["Ne bouge plus ! … Trop tard. Zoom, photographe. Les sourires, je les attrape au vol.", "Encore toi ? Parfait. La dernière photo était très bien, sauf que tu clignais des deux yeux."], "question": "On fait une photo ?",
+		"cartes": [["Le portrait", "Rien que toi, ou toi et tes amis.", "profil", "rose", "De 1 à 12 joueurs. Huit décors, et toutes les poses.", "portrait"], ["La photo de groupe", "Des habitants viennent poser avec toi.", "amis", "ciel", "De 1 à 12 joueurs. Des habitants complètent la photo.", "photo"]],
 		"regles": ["Choisis un décor, puis place-toi devant avec tes amis. Chacun prend la pose qu'il veut.", "N'importe qui peut lancer le compte à rebours : trois, deux, un… Souriez !", "La photo est rangée dans ton album. Tu peux aussi l'encadrer, et l'accrocher chez toi."],
 	},
 	"hauts_forme": {
@@ -181,6 +182,8 @@ static func make(g: String) -> PartieRecre:
 			return CuisineEnFolie.new()
 		"mystere":
 			return ChambreClose.new()
+		"portrait", "photo":
+			return StudioPhoto.new()
 		"quatre":
 			return QuatreSuite.new()
 		"dames":

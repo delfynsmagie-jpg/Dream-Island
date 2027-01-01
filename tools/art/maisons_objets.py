@@ -162,6 +162,20 @@ def grue_jouet():
     return ms + [B(0.18, 0.16, 0.16, 0.30, 1.66, 0, 0, METAL, 0.02), Tu([(-0.95, 1.80, 0), (-0.95, 1.06, 0)], 0.008, 0, ENCRE, 4, n=2), B(0.16, 0.14, 0.16, -0.95, 0.90, 0, 0, WOOD_L, 0.02)] + [B(0.18, 0.03, 0.18, -0.95, 0.955, 0, 0, WOOD_D, 0.006)]
 
 
+def moulure(w, h, e=0.075, p=0.05, c=1):
+    """Un cadre mouluré, avec son passe-partout ; la fenêtre du milieu attend la photo."""
+    ms = [B(w, e, p, 0, s * (h - e) / 2 - e / 2, p / 2, c, None, 0.014) for s in (-1, 1)] + [B(e, h, p, s * (w - e) / 2, -h / 2, p / 2, c, None, 0.014) for s in (-1, 1)]
+    ms += [B(w - 2 * e + 0.02, 0.014, p * 1.25, 0, s * (h / 2 - e) - 0.007, p * 0.62, 0, OR, 0.004) for s in (-1, 1)] + [B(0.014, h - 2 * e + 0.02, p * 1.25, s * (w / 2 - e), -h / 2 + e - 0.01, p * 0.62, 0, OR, 0.004) for s in (-1, 1)]
+    return ms + [B(w - 2 * e, h - 2 * e, 0.016, 0, -h / 2 + e, 0.016, 2, None, 0.0)] + [St(0.042, sx * (w - e) / 2, sy * (h - e) / 2, p + 0.002, 0, OR, 0.010) for sx in (-1, 1) for sy in (-1, 1)]
+
+
+def cadre_photo(): return moulure(1.10, 0.70)
+def cadre_pied():
+    """Un chevalet de bois, et la photo en grand."""
+    ms = [Tu([(s * 0.30, 0.0, 0.16), (s * 0.05, 1.50, -0.06)], [0.026, 0.020], 0, WOOD, 8, n=2) for s in (-1, 1)] + [Tu([(0, 0.0, -0.42), (0, 1.46, -0.07)], [0.026, 0.020], 0, WOOD_D, 8, n=2), B(0.74, 0.045, 0.10, 0, 0.56, 0.105, 0, WOOD, 0.012), B(0.44, 0.04, 0.035, 0, 0.30, 0.125, 0, WOOD_D, 0.01), Sp(0.045, 0.045, 0.045, 0, 1.53, -0.065, 0, OR, 12, 9)]
+    return ms + pose(moulure(1.14, 0.74), T(0, 0.975, 0.055) @ Rx(-8))
+
+
 def cle_ville():
     """La cle d'or de Belle-Etoile, sur son coussin. Elle est plus grande que la serrure."""
     ms = [La([(0, 0), (0.34, 0), (0.34, 0.05), (0.24, 0.10), (0.20, 0.44), (0.28, 0.52), (0.32, 0.56), (0, 0.56)], 0, 0, 0, 0, H("#4B3B8C"), 32), La([(0.325, 0.535), (0.345, 0.555), (0.325, 0.575)], 0, 0, 0, 0, OR, 32), Sp(0.33, 0.085, 0.33, 0, 0.60, 0, 1, None, 30, 11)] + [Sp(0.045, 0.045, 0.045, np.cos(a) * 0.30, 0.59, np.sin(a) * 0.30, 0, OR, 10, 7) for a in np.radians((45, 135, 225, 315))]
@@ -171,6 +185,7 @@ def cle_ville():
 
 V = [["#F0705E", "#FFF6E2", "#5B6FE0"], ["#F2B84B", "#FFF6E2", "#8F7EE6"], ["#4FA38B", "#FFF6E2", "#FF9DBB"], ["#4B3B8C", "#F0EAFF", "#FFD45E"]]
 G = [["#4FA8E0", "#FFFFFF", "#F0705E"], ["#8F7EE6", "#FFFFFF", "#7FE0C8"], ["#F28CB4", "#FFFFFF", "#4F6FC8"]]
+C_ = [["#B5714A", "#FFF8EC", "#F2C46A"], ["#4B3B8C", "#FFF8EC", "#F2C46A"], ["#F7F1E6", "#FFFDF8", "#F2C46A"], ["#E9709F", "#FFF6F8", "#F2C46A"], ["#4FA38B", "#FFFCF2", "#F2C46A"]]
 #  id: (forme, nom, genre, categorie, lieu, couleurs, description, champs en plus)
 MEUBLES = {
     "lampe_quille": (lampe_quille, "Lampe quille", "f", "lumiere", "partout", V, "Elle éclaire debout. Ne lance rien dessus, elle est susceptible.", dict(rond=True, rayon=0.25, lum=[0, 0.95, 0, 1.0, 3.6, "#ffe0a8"])),
@@ -208,6 +223,8 @@ MEUBLES = {
     "brouette_fleurie": (brouette_fleurie, "Brouette fleurie", "f", "deco", "partout", V, "Elle a porté des pierres toute sa vie. Elle a bien mérité des fleurs.", dict()),
     "panneau_chantier": (panneau_chantier, "Panneau de chantier", "m", "deco", "partout", [["#FFC23D", "#FFF6E2", "#F08A3C"], ["#FFC23D", "#FFF6E2", "#4F6FA8"]], "« Attention, travaux. » Personne n'a dit lesquels.", dict()),
     "grue_jouet": (grue_jouet, "Petite grue", "f", "deco", "partout", [["#FFC23D", "#FFF6E2", "#F08A3C"], ["#F0705E", "#FFF6E2", "#4F6FA8"], ["#4FA38B", "#FFF6E2", "#FFC23D"]], "Elle soulève une seule caisse, mais avec beaucoup de sérieux.", dict()),
+    "cadre_photo": (cadre_photo, "Cadre à photo", "m", "mur", "mur", C_, "Il garde la photo que tu choisis. Touche-le pour en changer.", dict(action="photo", photo=dict(o=[0, 0, 0.026], t=[0.90, 0.506]))),
+    "cadre_pied": (cadre_pied, "Photo sur chevalet", "f", "deco", "partout", C_, "Ta plus belle photo, en grand. Touche-la pour en changer.", dict(action="photo", photo=dict(o=[0, 0.979, 0.0805], t=[0.94, 0.529], inc=-8))),
     "cle_ville": (cle_ville, "Clé d'or de Belle-Étoile", "f", "deco", "partout", [["#8F7EE6", "#FFF6E2", "#FFD45E"]], "Quatorze tampons, une clé. Elle n'ouvre aucune porte : elles sont déjà toutes ouvertes pour toi.", dict(rond=True, rayon=0.36)),
 }
 

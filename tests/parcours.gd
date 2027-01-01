@@ -12046,7 +12046,42 @@ func _house_play(h: String, g: String, rank := 0) -> JeuMaison:
 	await wait(func(): return main.defis.game != null and main.defis.game.running, 16.0)
 	var n := main.defis.game as JeuMaison
 	await check("%s : la partie commence" % h, n != null)
+	if n:
+		await _cross(n, g)
 	return n
+
+
+func _cross(n: PartieRecre, g: String, stay := true) -> void:
+	## La croix, au vrai doigt : elle demande, et l'on continue (ou l'on arrête).
+	await wait(func(): return n._close.visible, 4.0)
+	await pause(0.1)
+	await tap(n._close.get_global_rect().get_center())
+	await check("%s : la croix repond au doigt" % g, await wait(func(): return main.panel is Question, 2.5))
+	await pause(0.35)
+	await press_text("Continuer" if stay else "Arrêter")
+	await wait(func(): return main.panel == null, 4.0)
+
+
+func e_croix() -> void:
+	## Dans chaque défi de la ville, la croix s'ouvre du premier coup, et l'on sort.
+	await _to_town()
+	for x: Array in [["arene", "boxe1"], ["stade", "foot"], ["parcours", "parcours"], ["manoir", "manoir"], ["labyrinthe", "labyrinthe"]]:
+		await main._go_in(x[0])
+		await wait(playing, 15.0)
+		main.defis.begin(x[1], 0)
+		await wait(func(): return main.defis.game != null and main.defis.game.running, 20.0)
+		if main.defis.game == null:
+			await check("%s : la partie commence" % x[1], false)
+			continue
+		await _cross(main.defis.game, x[1], false)
+		if x[1] == "manoir":
+			# ce que l'on y a gagné reste à nous : la page de la fin le dit
+			await wait(func(): return main.panel is ConcertPanel, 8.0)
+			await pause(1.0)
+			await press_text("Terminer")
+		await check("%s : et l'on en sort" % x[1], await wait(func(): return main.defis.step == "" and playing(), 12.0))
+		await main._go_out("")
+		await wait(playing, 15.0)
 
 
 func _house_end(h: String, had: int) -> void:
@@ -12414,6 +12449,93 @@ func e_mode() -> void:
 	await check("les six ont defile", seen.size() == 7)
 	await check("j'ai retrouve mes vetements, et rien de prete n'est reste", JSON.stringify(Jeu.state.look) == mine and JSON.stringify(Jeu.state.outfits) == wardrobe and main.player.visible)
 	await _house_end("podium_mode", had)
+
+
+func e_studio_photo() -> void:
+	## Le studio de Zoom : on change le décor, on prend une pose, le compte à rebours, la photo dans l'album, puis le cadre au mur de sa maison.
+	if not await _house_in("studio_photo"):
+		return
+	var before := Album.all().size()
+	var g := await _house_play("studio_photo", "photo", 1) as StudioPhoto
+	if g == null:
+		return
+	await wait(func(): return g.step_ == "pose", 6.0)
+	await check("cinq devant la toile, et moi au milieu de la photo", g.keys().size() == 5 and g.ZONE.has_point(g.me_at()))
+	await pause(1.0)
+	await shot("studio_debut")
+	for t: Array in [["decor", 3], ["pose", 2], ["humeur", 2], ["cadre", 1]]:
+		await tap((g._tools.get_node(t[0]) as Control).get_global_rect().get_center())
+		await pause(0.25)
+		var b := g._row.get_child(t[1]) as Control
+		g._scroll.ensure_control_visible(b)
+		await pause(0.15)
+		await tap(b.get_global_rect().get_center())
+		await pause(0.3)
+		if t[0] == "decor":
+			await shot("studio_decor")
+	await check("le decor, la pose et l'humeur changent au doigt", g.decor == 3 and int(g.poses[g.my_key()]) == 2 and int(g.moods[g.my_key()]) == 2)
+	await shot("studio_pose")
+	# on ne sort pas de la photo
+	g.robot = func() -> Vector2: return Vector2(-1, 0.3)
+	await pause(1.6)
+	g.robot = Callable()
+	await check("on reste devant la toile (%s)" % g.me_at(), g.ZONE.grow(0.25).has_point(g.me_at()))
+	await tap(g._shoot.get_global_rect().get_center())
+	await check("trois, deux, un", await wait(func(): return g.step_ == "compte", 2.0))
+	await pause(1.2)
+	await shot("studio_compte")
+	await wait(func(): return g.step_ == "flash", 5.0)
+	await wait(func(): return g.step_ == "pose", 5.0)
+	var seen := DisplayServer.get_name() != "headless"
+	await check("la photo est dans l'album", Album.all().size() == before + 1 or not seen)
+	for k in 7:
+		g._choose("decor", k)
+		await pause(0.35)
+		if k in [1, 4, 5, 6]:
+			await shot("studio_%s" % g.DECORS[k][0])
+	if not seen:
+		# sans écran, il n'y a pas d'image à garder : on en range une autre pour la suite
+		var im := Image.create(640, 288, false, Image.FORMAT_RGB8)
+		im.fill(Color("#7ccfa0"))
+		g.shots.append(Album.add(im))
+	await pause(0.3)
+	await tap(g._close.get_global_rect().get_center())
+	await pause(0.5)
+	await press_text("Arrêter")
+	await check("la page de la fin", await wait(func(): return main.panel is ConcertPanel, 12.0))
+	await pause(1.2)
+	await shot("studio_fin")
+	await check("le tampon du studio", Passeport.has("studio_photo"))
+	await press_text("Terminer")
+	await wait(playing, 8.0)
+	# l'encadreur
+	Jeu.state.songes = 5000
+	main.defis._talk("studio_photo")
+	await talk_through(["Encadrer une photo"])
+	await check("l'album s'ouvre pour choisir", await wait(func(): return main.panel is AlbumPanel, 6.0))
+	await pause(0.6)
+	var al := main.panel as AlbumPanel
+	await tap((al._grid.get_child(0) as Control).get_global_rect().get_center())
+	await pause(0.5)
+	await shot("studio_encadrer")
+	await press_text("Encadrer celle-ci")
+	await pause(0.4)
+	await talk_through([Db.items.cadre_photo.nom])
+	await check("le cadre est paye, et dans la reserve", await wait(func(): return Jeu.in_stock("cadre_photo") == 1, 5.0) and int(Jeu.state.songes) == 5000 - int(Cadres.PRIX.cadre_photo))
+	await wait(playing, 6.0)
+	# chez soi : posé, il montre la photo choisie
+	var id := "essai_cadre"
+	if Jeu.monde.maison.pieces.is_empty():
+		Jeu.monde.maison.pieces["salon"] = {"papier": 0, "sol": 0, "poses": {}}
+	var room_: Dictionary = Jeu.monde.maison.pieces.values()[0]
+	room_.poses[id] = {"i": "cadre_photo", "x": 0.0, "z": -2.8, "r": 0, "v": 1, "h": 1.5}
+	await check("le cadre pose prend la photo choisie", Cadres.photo_of(id) == Album.all()[0])
+	var q := Cadres.quad("cadre_photo", id)
+	await check("et il la montre", String(q.get_meta("photo")) == Album.all()[0])
+	q.queue_free()
+	room_.poses.erase(id)
+	Cadres.tidy()
+	await check("repris dans le sac, il la garde pour la prochaine fois", Cadres.store().file == [Album.all()[0]])
 
 
 func e_cafe_jeux() -> void:

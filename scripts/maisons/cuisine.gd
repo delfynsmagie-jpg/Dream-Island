@@ -546,7 +546,7 @@ func result() -> Dictionary:
 	var them: int = score[1 - side]
 	var won := us > them
 	var tie := us == them
-	var pts := float(PAIE[rank]) * (1.0 if won else (0.7 if tie else 0.45)) + us * 1.0 + int(served[my_key()]) * 1.0
+	var pts := float(PAIE[rank]) * (1.0 if won else (0.7 if tie else 0.45)) + minf(10.0, us) * 0.4 + minf(10.0, int(served[my_key()])) * 0.5
 	var l := [["toque", "%s : %d plat%s. %s : %d plat%s" % [EQUIPES_[side][0], us, "s" if us > 1 else "", EQUIPES_[1 - side][0], them, "s" if them > 1 else ""]], ["cloche", "Servis par toi : %d" % int(served[my_key()])]]
 	if not alone():
 		pts *= 1.3
@@ -592,7 +592,25 @@ func _paint() -> void:
 	for p: Dictionary in pots:
 		if p.eq == side:
 			_order_card(p)
+	for key: String in hands:
+		_carried(key)
 	_hand_hint()
+
+
+func _carried(key: String) -> void:
+	## Ce que chacun porte, dans une bulle au-dessus de sa tête : de dos, on ne verrait rien.
+	var h: String = hands[key]
+	var b := body(key)
+	if h == "" or b == null or not b.visible:
+		return
+	var p := over_head(b.global_position + Vector3(0, 1.62, 0))
+	if p.x < -9000.0:
+		return
+	var r := 27.0 if key == my_key() else 20.0
+	draw_circle(p, r, Color(Style.CREME, 0.96), true, -1, true)
+	draw_arc(p, r, 0, TAU, 40, tint(key), 4.0, true)
+	var n := "assiette" if h.begins_with("plat:") else ("coupe_" + h.trim_suffix("*") if h.ends_with("*") else h)
+	draw_texture_rect(_ingredient_icon(n), Rect2(p - Vector2(r, r) * 0.82, Vector2(r, r) * 1.64), false)
 
 
 func _order_card(p: Dictionary) -> void:

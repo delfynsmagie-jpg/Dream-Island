@@ -2,6 +2,10 @@ class_name AlbumPanel
 extends Panneau
 ## L'album : les photos prises dans le jeu. On les regarde en grand, on en copie une hors du jeu, on fait du tri.
 
+signal picked(n: String)             ## la photo choisie, quand on ouvre l'album pour en prendre une
+
+var pick := ""                       ## ce qu'écrit le bouton qui choisit ; vide : on vient seulement regarder
+
 var _sc: ScrollContainer
 var _grid: GridContainer
 var _note: Label
@@ -46,6 +50,16 @@ func _build() -> void:
 	back.ink = Style.NUIT
 	back.pressed.connect(func() -> void: _show(""))
 	_bar.add_child(back)
+	if pick != "":
+		var take := Bouton.pill(pick, Style.CORAIL, "cadre", 25)
+		take.name = "Choisir"
+		take.pressed.connect(func() -> void:
+			var n := _one
+			close()
+			picked.emit(n))
+		_bar.add_child(take)
+		_fill()
+		return
 	var out := Bouton.pill("Copier dans le téléphone", Style.MENTHE, "copier", 25)
 	out.pressed.connect(func() -> void:
 		Album.copy_out(_one, func(t: String) -> void:
@@ -74,6 +88,8 @@ func _fill() -> void:
 		c.queue_free()
 	var all := Album.all()
 	_note.text = "Aucune photo pour l'instant. Touche « Photo », cadre, puis appuie." if all.is_empty() else "%d photo%s sur %d. Elles restent sur ce téléphone." % [all.size(), "s" if all.size() > 1 else "", Album.PLACE]
+	if pick != "" and not all.is_empty():
+		_note.text = "Quelle photo ?"
 	for n in all:
 		var v := Vignette.new()
 		v.photo = n
@@ -85,7 +101,8 @@ func _fill() -> void:
 func _show(n: String) -> void:
 	_one = n
 	_sure = false
-	(_bar.get_node("Supprimer") as Bouton).set_text("Supprimer")
+	if pick == "":
+		(_bar.get_node("Supprimer") as Bouton).set_text("Supprimer")
 	_tex = Album.texture(n, false) if n != "" else null
 	_view.visible = n != ""
 	_bar.visible = n != ""

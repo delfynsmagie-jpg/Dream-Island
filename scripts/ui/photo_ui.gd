@@ -177,19 +177,23 @@ func _choose(t: String, k: int) -> void:
 
 
 func _draw_frame() -> void:
-	var s := _deco.size
-	match frame:
+	paint_frame(_deco, frame, Mairie.island_name() if not Jeu.guest() else String(Jeu.visite.get("nom", "")), Saison.label())
+
+
+static func paint_frame(on: Control, frame_: int, title: String, line: String) -> void:
+	## Le cadre d'une photo, par-dessus l'image. Il sert aussi au studio de Belle-Étoile.
+	var s := on.size
+	match frame_:
 		1:
 			# carte postale : un bord blanc, le nom de l'île et la date
 			var m := s.y * 0.045
 			var foot := s.y * 0.15
 			for r: Rect2 in [Rect2(0, 0, s.x, m), Rect2(0, 0, m, s.y), Rect2(s.x - m, 0, m, s.y), Rect2(0, s.y - foot, s.x, foot)]:
-				_deco.draw_rect(r, Color("#fffaf0"))
+				on.draw_rect(r, Color("#fffaf0"))
 			var fs := int(s.y * 0.062)
-			_deco.draw_string(Style.F_TITRE, Vector2(m * 1.8, s.y - foot * 0.36), Langue.t(Mairie.island_name() if not Jeu.guest() else String(Jeu.visite.get("nom", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
-			var d := Saison.label()
-			var w := Style.F_FORT.get_string_size(Langue.t(d), HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7)).x
-			_deco.draw_string(Style.F_FORT, Vector2(s.x - w - m * 1.8, s.y - foot * 0.38), Langue.t(d), HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7), Style.NUIT_DOUX)
+			on.draw_string(Style.F_TITRE, Vector2(m * 1.8, s.y - foot * 0.36), Langue.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.NUIT)
+			var w := Style.F_FORT.get_string_size(Langue.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7)).x
+			on.draw_string(Style.F_FORT, Vector2(s.x - w - m * 1.8, s.y - foot * 0.38), Langue.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, int(fs * 0.7), Style.NUIT_DOUX)
 		2:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 5
@@ -201,10 +205,10 @@ func _draw_frame() -> void:
 				var pts := PackedVector2Array()
 				for i in 10:
 					pts.append(p + Vector2.from_angle(i * PI / 5.0 - PI * 0.5 + rng.randf() * 0.02) * (r if i % 2 == 0 else r * 0.48))
-				_deco.draw_colored_polygon(pts, [Color("#ffd86b"), Color("#fff3cf"), Color("#ffb3d1")][k % 3])
+				on.draw_colored_polygon(pts, [Color("#ffd86b"), Color("#fff3cf"), Color("#ffb3d1")][k % 3])
 		3:
 			for y: float in [0.0, s.y * 0.88]:
-				_deco.draw_rect(Rect2(0, y, s.x, s.y * 0.12), Color("#0d0b16"))
+				on.draw_rect(Rect2(0, y, s.x, s.y * 0.12), Color("#0d0b16"))
 
 
 func _snap() -> void:

@@ -10,7 +10,7 @@ const ACTIONS := {
 	"etabli": ["Fabriquer", "marteau", 2], "reserve": ["Ouvrir la réserve", "coffre", 1], "habits": ["S'habiller", "cintre", 2], "lit": ["Dormir", "lit", 1],
 	"musique": ["Écouter", "note", 1], "telescope": ["Observer", "oeil", 1], "pancarte": ["Lire", "lire", 1], "eau": ["Puiser", "goutte", 1], "boire": ["Boire", "goutte", 1], "evenements": ["Lire les événements", "calendrier", 2], "portail": ["Aller à la Piste Étincelle", "roller", 2], "cuisine": ["Cuisiner", "manger", 2], "conserve": ["Transformer", "marteau", 2],
 	"lettre": ["Courrier", "lettre", 1], "trampoline": ["Rebondir", "saut", 1], "arcade": ["Jouer", "jeu", 1], "borne_jeu": ["Jouer", "borne", 1], "bouton": ["Appuyer", "bouton", 1], "porte_auto": ["Ouvrir", "porte", 1], "dalle": ["Choisir sa couleur", "palette", -1], "dessin": ["Choisir le dessin", "palette", 1],
-	"grande_nuit": ["L'arbre de lumière", "etoile", 1], "livre_or": ["Lire", "livre", 1],
+	"grande_nuit": ["L'arbre de lumière", "etoile", 1], "livre_or": ["Lire", "livre", 1], "photo": ["Choisir la photo", "cadre", 1],
 }
 
 static var _mat: ShaderMaterial
@@ -347,6 +347,11 @@ func _moving(id: String, p: Dictionary, it: Dictionary, tr: Transform3D) -> void
 		if code == "" or Jeu.guest() and not Motifs.shown():
 			code = Db.motifs.modeles[0].d
 		var m := Motifs.quad(p.i, int(p.get("v", 0)), code)
+		m.transform = tr * m.transform
+		add_child(m)
+		_extra[id] = m
+	elif it.has("photo"):
+		var m := Cadres.quad(p.i, id)
 		m.transform = tr * m.transform
 		add_child(m)
 		_extra[id] = m

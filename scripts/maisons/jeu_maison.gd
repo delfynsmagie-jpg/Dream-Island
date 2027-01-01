@@ -198,9 +198,15 @@ func _process(delta: float) -> void:
 	if running and not paused():
 		step_t += minf(delta, 0.1)
 	super(delta)
-	_close.visible = running
+
+
+func cross_on() -> bool:
+	return running
+
+
+func cross_at() -> Vector2:
 	var m := Style.safe_margins(self)
-	_close.position = Vector2(m.x + 8.0, m.y + 4.0)
+	return Vector2(m.x + 8.0, m.y + 4.0)
 
 
 # --- ce que la maison attend d'un jeu (voir PartieDefi) -----------------------------------------------------------------------------

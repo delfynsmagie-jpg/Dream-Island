@@ -72,11 +72,13 @@ func rel() -> Vector2:
 	return main.player.pos2() - Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z)
 
 
-func _process(delta: float) -> void:
-	super(delta)
-	_close.visible = running
+func cross_on() -> bool:
+	return running
+
+
+func cross_at() -> Vector2:
 	var m := Style.safe_margins(self)
-	_close.position = Vector2(m.x + 8.0, m.y + 4.0)      # en haut à gauche, comme dans toutes les courses
+	return Vector2(m.x + 8.0, m.y + 4.0)                 # en haut à gauche, comme dans toutes les courses
 
 
 func _draw() -> void:

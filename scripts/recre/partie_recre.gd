@@ -171,10 +171,19 @@ func _process(delta: float) -> void:
 		for c in pals:
 			if is_instance_valid(c):
 				c.step(delta)
-	_close.visible = running and main.mode == Main.Mode.JEU and not shut
+	_close.visible = cross_on()
 	_close.size = _close.custom_minimum_size
-	_close.position = Vector2(size.x * 0.5 + plate * 0.5 + 14.0, Style.safe_margins(self).y + 54.0 - _close.size.y * 0.5)
+	_close.position = cross_at()
 	queue_redraw()
+
+
+func cross_on() -> bool:
+	## La croix se voit-elle ? Il n'y a qu'une réponse par image : cachée puis remontrée, elle oublierait le doigt posé dessus.
+	return running and main.mode == Main.Mode.JEU and not shut
+
+
+func cross_at() -> Vector2:
+	return Vector2(size.x * 0.5 + plate * 0.5 + 14.0, Style.safe_margins(self).y + 54.0 - _close.size.y * 0.5)
 
 
 func over() -> void:

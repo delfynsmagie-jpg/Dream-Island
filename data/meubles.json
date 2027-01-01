@@ -24570,6 +24570,121 @@
    "exclu": true,
    "rond": true,
    "rayon": 0.36
+  },
+  "cadre_photo": {
+   "nom": "Cadre à photo",
+   "genre": "m",
+   "cat": "mur",
+   "lieu": "mur",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.1,
+    0.12
+   ],
+   "h": 0.35,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Il garde la photo que tu choisis. Touche-le pour en changer.",
+   "var": [
+    [
+     "#B5714A",
+     "#FFF8EC",
+     "#F2C46A"
+    ],
+    [
+     "#4B3B8C",
+     "#FFF8EC",
+     "#F2C46A"
+    ],
+    [
+     "#F7F1E6",
+     "#FFFDF8",
+     "#F2C46A"
+    ],
+    [
+     "#E9709F",
+     "#FFF6F8",
+     "#F2C46A"
+    ],
+    [
+     "#4FA38B",
+     "#FFFCF2",
+     "#F2C46A"
+    ]
+   ],
+   "exclu": true,
+   "action": "photo",
+   "photo": {
+    "o": [
+     0,
+     0,
+     0.026
+    ],
+    "t": [
+     0.9,
+     0.506
+    ]
+   }
+  },
+  "cadre_pied": {
+   "nom": "Photo sur chevalet",
+   "genre": "f",
+   "cat": "deco",
+   "lieu": "partout",
+   "style": "",
+   "glb": "maisons",
+   "taille": [
+    1.14,
+    0.89
+   ],
+   "h": 1.58,
+   "prix": 0,
+   "niv": 15,
+   "recette": {},
+   "desc": "Ta plus belle photo, en grand. Touche-la pour en changer.",
+   "var": [
+    [
+     "#B5714A",
+     "#FFF8EC",
+     "#F2C46A"
+    ],
+    [
+     "#4B3B8C",
+     "#FFF8EC",
+     "#F2C46A"
+    ],
+    [
+     "#F7F1E6",
+     "#FFFDF8",
+     "#F2C46A"
+    ],
+    [
+     "#E9709F",
+     "#FFF6F8",
+     "#F2C46A"
+    ],
+    [
+     "#4FA38B",
+     "#FFFCF2",
+     "#F2C46A"
+    ]
+   ],
+   "exclu": true,
+   "action": "photo",
+   "photo": {
+    "o": [
+     0,
+     0.979,
+     0.0805
+    ],
+    "t": [
+     0.94,
+     0.529
+    ],
+    "inc": -8
+   }
   }
  },
  "rythme": 2

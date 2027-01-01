@@ -61,7 +61,7 @@ func _ready() -> void:
 	if "galerie" in what:
 		await _gallery(only)
 	if "cuisine" in what:
-		await _pieces("maison_cuisine_folle", CuisineEnFolie.COULS.keys(), "cuisine")
+		await _pieces("maison_cuisine_folle", CuisineEnFolie.COULS.keys() + CuisineEnFolie.COULS.keys().map(func(k: String) -> String: return "coupe_" + k) + ["charbon", "assiette"], "cuisine")
 	if "mystere" in what:
 		await _pieces("maison_mystere", ChambreClose.SORTES, "mystere")
 	if "fosse" in what:

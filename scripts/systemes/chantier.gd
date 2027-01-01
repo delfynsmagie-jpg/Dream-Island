@@ -680,6 +680,8 @@ func _dress() -> void:
 				var rec: Dictionary = poses().store.get(ghost.get("id", ""), {})
 				var code := Motifs.clean(rec.get("m", ""))
 				_node.add_child(Motifs.quad(ghost.item, ghost.v, code if code != "" else Motifs.code_now()))
+			elif Db.items[ghost.item].has("photo"):
+				_node.add_child(Cadres.quad(ghost.item, ghost.get("id", "")))
 		"batiment":
 			var b: String = ghost.item
 			_node.mesh = Modeles.mesh("maison", "maison") if b == "maison" else Modeles.mesh("bat_" + b, b)
