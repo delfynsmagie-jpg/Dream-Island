@@ -167,7 +167,9 @@ fenetres() {
 controler() { # journal
   grep -oE "OpenGL API.*" "$1" | tail -1 | cut -c1-160 | tee -a $OUT/appareil.txt
   local n
-  n=$(grep -E "godot|AndroidRuntime|DEBUG|libc" "$1" | grep -cE "$FAUTES")
+  # « _start_success » : au lancement, Android referme parfois la fenêtre et la rouvre aussitôt ; le moteur, arrêté avant d'avoir démarré,
+  # le note, puis tout repart normalement
+  n=$(grep -E "godot|AndroidRuntime|DEBUG|libc" "$1" | grep -v '"!_start_success"' | grep -cE "$FAUTES")
   [ "$n" = 0 ] || rate "$n erreur(s) du moteur dans $(basename "$1")"
 }
 
