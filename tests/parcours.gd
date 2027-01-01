@@ -12156,14 +12156,15 @@ func e_marche_joueurs() -> void:
 	await pause(0.5)
 	await shot("marche_chez_lea")
 	n0 = Jeu.total("tomate")
+	var spent := [0]
+	var ear := func(_all: int, d: int) -> void: spent[0] -= mini(0, d)      # une étape de quête peut offrir des piécettes au même moment
+	Jeu.songes_changed.connect(ear)
 	await press_node(mp._btns.get_child(1) as Control)
 	await check("il lui achete les six (%s)" % B.trouble, await wait(func(): return not B.busy and B._queue.is_empty() and Jeu.total("tomate") == n0 + 6, 20.0))
-	# (une étape de quête peut offrir quelques piécettes au même moment)
-	await check("pour deux cent quarante piecettes, et l'etal est vide (%d)" % int(Jeu.state.songes), int(Jeu.state.songes) >= 760 and int(Jeu.state.songes) < 1000 and B.stalls.is_empty())
-	await pause(1.0)
-	var kept := int(Jeu.state.songes)
+	await check("pour deux cent quarante piecettes, et l'etal est vide (%d)" % spent[0], spent[0] == 240 and B.stalls.is_empty())
 	await _market_says(["voir"], func(): return true)
-	await check("le colis ne compte qu'une fois (%s)" % Clock.label(), Jeu.total("tomate") == n0 + 6 and int(Jeu.state.songes) == kept)
+	await check("le colis ne compte qu'une fois", Jeu.total("tomate") == n0 + 6 and spent[0] == 240)
+	Jeu.songes_changed.disconnect(ear)
 	await shut()
 	# Léa revient
 	Settings.set_v("cle_marche", lea)
