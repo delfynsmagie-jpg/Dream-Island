@@ -1612,5 +1612,100 @@
    }
   },
   "saisons": {}
+ },
+ "romarin": {
+  "nom": "Romarin",
+  "metier": "taille les haies du labyrinthe",
+  "couleur": "#5FA457",
+  "modele": "res://assets/models/quasar.glb",
+  "echelle": 1.03,
+  "visage": {
+   "taille": 0.62,
+   "oeil_pos": [
+    0.096,
+    0.244
+   ],
+   "oeil_taille": [
+    0.036,
+    0.045
+   ],
+   "oeil_forme": [
+    2.2,
+    0.52
+   ],
+   "oeil_incline": 0.0,
+   "cils": 1,
+   "sourcils": [
+    0.022,
+    0.006,
+    0.007,
+    0.02
+   ],
+   "sourcils_pos": [
+    0.096,
+    0.32
+   ],
+   "bouche_pos": [
+    0,
+    0.112,
+    0.024
+   ],
+   "bouche_style": 1,
+   "sourire": 1.0,
+   "joues": 0.5,
+   "paupiere": 1.05,
+   "iris": "#5C8F3E",
+   "cil": "#2c3a1e",
+   "sourcil": "#5C7A45",
+   "bouche": "#7a3a4a",
+   "joue": "#f29a8e",
+   "texture": "res://assets/textures/habitants/romarin_visage.png",
+   "dos": "#9DB56A",
+   "sombre": "#5C7A45"
+  },
+  "ciel_couleurs": [
+   "#FFF3C4",
+   "#BFE3A0",
+   "#6FB35C",
+   "#E8889E"
+  ],
+  "voix": {
+   "hauteur": 0.98,
+   "variation": 0.2
+  },
+  "tenue": {
+   "echarpe_hiver": {
+    "a": "#BFE3A0",
+    "b": "#BFE3A0",
+    "c": "#FFF3C4"
+   },
+   "collier_ete": {
+    "a": "#FFF3C4",
+    "b": "#BFE3A0",
+    "c": "#FFFFFF",
+    "d": "#6FB35C"
+   },
+   "haut": {
+    "a": "#6FB35C",
+    "b": "#FFF6E2",
+    "c": "#FFD35C"
+   },
+   "lunettes": {
+    "a": "#8A5B3A",
+    "b": "#8A5B3A",
+    "c": "#8A5B3A"
+   },
+   "noeud": {
+    "a": "#E8566A",
+    "b": "#E8566A",
+    "c": "#FFF6E2"
+   },
+   "chapeau": {
+    "a": "#F2D08A",
+    "b": "#E8566A",
+    "c": "#FFF6E2"
+   }
+  },
+  "saisons": {}
  }
 }

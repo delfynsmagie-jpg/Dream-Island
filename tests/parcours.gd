@@ -30,7 +30,7 @@ const GROUPS := {
 	"maison2": ["direct", "cabane", "arcade", "boutons", "skatepark", "piscine", "ballon"],
 	"stade": ["direct", "stade", "colosse"],
 	"concours": ["direct", "concours", "histoires"],
-	"jeux": ["direct", "soleil", "quiz", "bouchons"],
+	"jeux": ["direct", "soleil", "quiz", "bouchons", "labyrinthe"],
 	"fosse": ["direct", "fosse"],
 	"restaurant": ["direct", "restaurant", "duos"],
 	"froid": ["direct", "froid", "glacier", "ermites"],
@@ -6760,6 +6760,100 @@ func e_bouchons() -> void:
 	await shot("concours_resultat")
 	await _recess_end()
 	await check("tout est rendu : plus de canne pretee", await wait(playing, 10.0) and not main.fishing.lent and main.inter.only.is_empty())
+
+
+func _hedge_walk(g: Labyrinthe, to: Vector2i, last := Vector2.INF) -> void:
+	## Marche dans les haies, d'une allée à l'autre, avec le manche.
+	var l := g.maze.route(g.lab.cell(main.player.pos2()), to, g._shut())
+	var pts: Array = l.map(func(c: Vector2i) -> Vector2: return g.lab.at(c))
+	if last != Vector2.INF:
+		pts.append(last)
+	for q: Vector2 in pts:
+		var t0 := g.t
+		while g.running and main.player.pos2().distance_to(q) > 0.30 and g.t - t0 < 6.0:
+			g.pad.stick = (q - main.player.pos2()).normalized()
+			await get_tree().process_frame
+	g.pad.stick = Vector2.ZERO
+
+
+func e_labyrinthe() -> void:
+	## Le labyrinthe du jour : l'arche, Romarin, les portes à deux avec un habitant, une clé, et la cloche au bout.
+	await _to_town(15.0)
+	main.player.teleport(Vector2(main.walk.nearest_free(Defis.ARCHE + Vector2(0, 1.3))), Vector2(0, -1))
+	main.cam.snap()
+	await pause(0.5)
+	await steady()
+	await shot("labyrinthe_arche")
+	if not await check("l'arche du labyrinthe est dans les jardins", main.current != null and main.current.kind == "arche_labyrinthe"):
+		return
+	await act()
+	if not await check("derriere, un jardin et son jardinier", await wait(func(): return main.inside and main.room is LieuLabyrinthe and playing(), 14.0) and (main.room as LieuLabyrinthe).hosts.has("romarin")):
+		return
+	await pause(0.6)
+	await shot("labyrinthe_jardin")
+	var lab := main.room as LieuLabyrinthe
+	await check("hors d'une partie, l'entree est fermee", lab.walk.blocked(Vector2(Interieur.ORIGIN.x, Interieur.ORIGIN.z + LieuLabyrinthe.SUD + 0.9), 0.22))
+	main.defis.choose("labyrinthe")
+	await wait(func(): return main.panel is DefiPanel, 4.0)
+	await pause(0.5)
+	await shot("labyrinthe_choix")
+	var p := main.panel as DefiPanel
+	await press_node(p._tiles[1])
+	await press_node(p._go)
+	if not await check("la partie commence, un habitant avec moi", await wait(func(): return main.defis.step == "jeu", 14.0) and main.defis.game is Labyrinthe and is_instance_valid((main.defis.game as Labyrinthe).helper)):
+		return
+	var g := main.defis.game as Labyrinthe
+	await check("le plan est celui du jour, et le chemin passe par les deux portes", g.maze.gates.size() == 2 and g.maze.route(g.maze.start, g.maze.goal, [0]).is_empty() and g.maze.route(g.maze.start, g.maze.goal, [1]).is_empty())
+	await pause(0.5)
+	await shot("labyrinthe_entree")
+	await _hedge_walk(g, g.maze.start)
+	# un indice : des flèches vers la première dalle
+	g._hint()
+	await check("un indice montre le chemin", g.hints == Labyrinthe.INDICES - 1 and g._marks_.size() > 0)
+	await pause(0.4)
+	await shot("labyrinthe_indice")
+	# les haies arrêtent vraiment
+	var wall: Vector2i = Dedale.COTES.filter(func(d: Vector2i) -> bool: return g.maze.inside(g.maze.start + d) and not g.maze.linked(g.maze.start, g.maze.start + d))[0] if Dedale.COTES.any(func(d: Vector2i) -> bool: return g.maze.inside(g.maze.start + d) and not g.maze.linked(g.maze.start, g.maze.start + d)) else Vector2i(0, 0)
+	if wall != Vector2i(0, 0):
+		for k in 30:
+			g.pad.stick = Vector2(wall.x, -wall.y)
+			await get_tree().process_frame
+		g.pad.stick = Vector2.ZERO
+		await check("on ne traverse pas une haie", g.lab.cell(main.player.pos2()) == g.maze.start)
+	var two: int = range(2).filter(func(k: int) -> bool: return g.maze.gates[k].genre == "deux")[0]
+	await _hedge_walk(g, g.maze.gates[two].dalles[0], g.lab.at(g.maze.gates[two].dalles[0]))
+	await check("je suis sur ma dalle : elle s'enfonce, la porte attend l'autre", await wait(func(): return bool(g.lab.doors[two].dalles[0].on), 3.0) and not g.lab.doors[two].open)
+	await shot("labyrinthe_dalle")
+	await check("l'habitant court sur l'autre dalle, et la porte s'ouvre", await wait(func(): return g.lab.doors[two].open, 40.0))
+	await pause(0.5)
+	var key: int = 1 - two
+	await _hedge_walk(g, g.maze.gates[key].cle)
+	await check("je trouve la cle", await wait(func(): return key in g.found, 3.0))
+	await shot("labyrinthe_cle")
+	await _hedge_walk(g, g.maze.gates[key].a)
+	await check("et sa porte s'ouvre", await wait(func(): return g.lab.doors[key].open, 4.0))
+	await pause(0.4)
+	await shot("labyrinthe_porte")
+	# une étoile d'or en passant
+	if not g.maze.stars.is_empty():
+		await _hedge_walk(g, g.maze.stars[0])
+		await check("une etoile d'or ramassee", await wait(func(): return g.got.size() >= 1, 3.0))
+	var coins := int(Jeu.state.songes)
+	await _hedge_walk(g, g.maze.goal)
+	await check("la cloche sonne : c'est gagne", await wait(func(): return main.panel is ConcertPanel, 16.0) and int(Jeu.state.stats.get("labyrinthes", 0)) == 1 and int(Jeu.state.songes) >= coins + Labyrinthe.PREMIER[1])
+	await pause(1.6)
+	await shot("labyrinthe_resultat")
+	await _recess_end()
+	await check("retour sur la terrasse", await wait(playing, 12.0) and main.room is LieuLabyrinthe and main.defis.step == "" and not main.drive.is_valid())
+	await check("le meme jour, le meme plan", str(Dedale.of_day("2027-04-05", 2).walls()) == str(Dedale.of_day("2027-04-05", 2).walls()) and str(Dedale.of_day("2027-04-05", 2).walls()) != str(Dedale.of_day("2027-04-06", 2).walls()))
+	Clock.hour = 22.5
+	lab.apply(1.0, Color.WHITE)
+	main.day.mood = lab.mood()
+	main.day.apply(Clock.hour)
+	await pause(0.5)
+	await shot("labyrinthe_nuit")
+	main._go_out()
+	await check("on ressort devant l'arche", await wait(func(): return not main.inside and playing(), 12.0) and main.player.pos2().distance_to(Defis.ARCHE) < 4.0)
 
 
 func _look_in(c: CacheCache, n: int) -> void:

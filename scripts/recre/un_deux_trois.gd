@@ -51,7 +51,7 @@ func _prepare(d: Dictionary) -> void:
 	seed_ = int(d.get("graine", 0))
 	limit = (DUREE + 6.0) * MANCHES
 	plate = 700.0
-	word_y = 176.0
+	word_y = 292.0                   # sous le soleil : on voit toujours son visage
 	_fill(d, _line_spot)
 	_build()
 	cycle = cycles(seed_, 0, rank)

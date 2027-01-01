@@ -5,7 +5,7 @@ extends Interieur
 const NOMS := {"piste": "La piste des rollers", "circuit_auto": "Le circuit des voitures", "circuit_moto": "Le circuit des motos", "cage": "La grande cage", "quai_ciel": "Le quai du ciel",
 	"arene": "L'Arène Boum", "stade": "Le Stade", "pre": "Le Pré des champions", "manoir": "Le Manoir des Ombres", "parcours": "Le Grand Parcours",
 	"musee_mer": "La galerie des poissons", "musee_serre": "La serre aux insectes", "aeroport": "L'aéroport", "galerie": "La Galerie des Merveilles",
-	"abysses": "Les abysses", "temple": "Le temple englouti", "forge": "La Forge du volcan", "glacier": "Le Palais de glace", "fosse": "La grande fosse"}
+	"abysses": "Les abysses", "temple": "Le temple englouti", "forge": "La Forge du volcan", "glacier": "Le Palais de glace", "fosse": "La grande fosse", "labyrinthe": "Le labyrinthe du jour"}
 
 var view := [8.6, 0.30]              ## distance et hauteur de la caméra en arrivant
 var outdoors := false                ## en plein air, avec un décor tout autour : on tourne librement. Un bâtiment se regarde comme une maison
@@ -52,6 +52,8 @@ static func create(where: String) -> LieuSpecial:
 			return LieuGlacier.new()
 		"fosse":
 			return LieuFosse.new()
+		"labyrinthe":
+			return LieuLabyrinthe.new()
 	return PisteEtincelle.new()
 
 

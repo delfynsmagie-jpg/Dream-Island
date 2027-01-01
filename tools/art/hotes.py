@@ -56,6 +56,9 @@ HOTES = {
     # au Stade : l'arbitre
     "crampon": dict(base="boreal", nom="Crampon", metier="arbitre du Stade, et tient le sifflet", couleur="#4F8FE0", dos="#3A3F66", sombre="#2A2E4E", teintes={}, ciel=["#FFF0C8", "#8FD08A", "#4F8FE0", "#F0705E"], visage=dict(iris="#4F8FE0", sourcil="#2A2E4E"), echelle=1.02, voix=(1.16, 0.16),
                     tenue=dict(noeud=T("#F0705E", "#F0705E", "#FFD35C"), monocle=T("#FFD35C", "#FFD35C", "#FFD35C"), chapeau=T("#4F8FE0", "#FFFFFF", "#FFD35C"))),
+    # au jardin du labyrinthe
+    "romarin": dict(base="quasar", nom="Romarin", metier="taille les haies du labyrinthe", couleur="#5FA457", dos="#9DB56A", sombre="#5C7A45", teintes={}, ciel=["#FFF3C4", "#BFE3A0", "#6FB35C", "#E8889E"], visage=dict(iris="#5C8F3E", sourcil="#5C7A45", cil="#2c3a1e"), echelle=1.03, voix=(0.98, 0.20),
+                    tenue=dict(haut=T("#6FB35C", "#FFF6E2", "#FFD35C"), lunettes=T("#8A5B3A", "#8A5B3A", "#8A5B3A"), noeud=T("#E8566A", "#E8566A", "#FFF6E2"), chapeau=T("#F2D08A", "#E8566A", "#FFF6E2"))),
 }
 
 

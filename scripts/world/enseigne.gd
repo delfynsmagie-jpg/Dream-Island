@@ -24,6 +24,7 @@ const TOUT := {
 	"aeroport": ["Aéroport", "avion", 2.66, 2.88, -5.6], "quai_cargo": ["Marchandises", "cargo", 1.98, 1.98, 3.1],
 	"remise": ["Garage", "voiture", 2.80, 3.20], "restaurant": ["Mon restaurant", "restaurant", 2.86, 3.24], "ecurie": ["Écurie", "fer", 2.92, 2.62],
 	"galerie": ["Merveilles", "eclat", 2.74, 3.02], "pension": ["Maison des marchands", "lit", 2.74, 3.30],
+	"labyrinthe": ["Labyrinthe", "labyrinthe", 2.62, 0.60],      # sur l'arche de verdure, dans les jardins (voir Defis)
 	"recre": ["Cache-cache", "jeu", 2.16, 1.96],          # le kiosque de la récré, sur la place de Belle-Étoile (voir Recre)
 }
 

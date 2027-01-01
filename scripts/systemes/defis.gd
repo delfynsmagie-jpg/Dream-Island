@@ -15,7 +15,9 @@ const JEUX := {
 	"temple": {"lieu": "temple", "nom": "Le temple englouti", "icone": "bulles", "max": 3},      # au fond des abysses, pas en ville
 	"forge": {"lieu": "forge", "nom": "La Forge du volcan", "icone": "braise", "max": 3},      # au bout du monde, chez Nérée
 	"glacier": {"lieu": "glacier", "nom": "Le Palais de glace", "icone": "neige", "max": 3},
+	"labyrinthe": {"lieu": "labyrinthe", "nom": "Le labyrinthe du jour", "icone": "labyrinthe", "max": 4},      # sous l'arche de verdure, au nord de la ville
 }
+const ARCHE := Vector2(16.4, -33.6)  ## l'entrée du jardin, au bord de l'allée qui mène à la Grande Roue
 const SEULS := ["temple", "forge", "glacier"]      ## ces donjons-là donnent des piécettes et un coffre : chacun le sien, même à plusieurs
 ## le panneau du départ : [facile, ce qu'on y trouve, difficile, ce que ça change]
 const ENTREES := {
@@ -23,11 +25,11 @@ const ENTREES := {
 	"forge": ["Feu doux", "Cinq salles, puis Sire Fournaise. Trois chutes, et l'on recommence.", "Feu d'enfer", "Des braises plus nombreuses et plus coriaces."],
 	"glacier": ["Temps frais", "Cinq salles, puis le Roi Glaglagla. Trois chutes, et l'on recommence.", "Grand froid", "Des monstres plus nombreux et plus coriaces."],
 }
-const HOTES := {"parcours": "ressort", "arene": "edredon", "manoir": "chandelle", "stade": "crampon"}
+const HOTES := {"parcours": "ressort", "arene": "edredon", "manoir": "chandelle", "stade": "crampon", "labyrinthe": "romarin"}
 const RANGS := ["Facile", "Normal", "Difficile"]
 const NUITS := ["Nuit calme", "Nuit de tempête"]
 const MAREES := ["Marée basse", "Grande marée"]
-const PLEINS := {"parcours": 5, "arene": 8, "stade": 7, "manoir": 4, "temple": 3, "forge": 3, "glacier": 3}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
+const PLEINS := {"parcours": 5, "arene": 8, "stade": 7, "manoir": 4, "temple": 3, "forge": 3, "glacier": 3, "labyrinthe": 4}      ## parties payées en entier chaque jour ; ensuite, on joue surtout pour le plaisir
 const DIT := 1.4
 const OFFRE := 6500                  ## millisecondes : sans nouvelles depuis ce temps-là, une partie n'est plus ouverte
 const PATIENCE := 26000              ## et l'on cherche ce temps-là, en ville, l'ami qui nous attend
@@ -68,6 +70,7 @@ static func mine() -> Dictionary:
 	m.get_or_add("arene", {"pts": 0, "gagnes": 0, "joues": 0, "jour": "", "n": 0})
 	m.get_or_add("stade", {"pts": 0, "gagnes": 0, "joues": 0, "colosses": 0, "jour": "", "n": 0})
 	m.get_or_add("manoir", {"pts": 0, "vaincus": 0, "visites": 0, "jour": "", "n": 0, "record": 0})
+	m.get_or_add("labyrinthe", {"temps": {}, "du_jour": {}, "finis": 0, "joues": 0, "jour": "", "n": 0, "record": {}})
 	for h: String in SEULS:
 		m.get_or_add(h, {"vaincus": 0, "visites": 0, "jour": "", "n": 0})
 	return m
@@ -132,7 +135,7 @@ func room_ready(r: Interieur) -> void:
 			main.news.push("Le temple englouti", Style.icon("descendre"), [[Style.icon("bulles"), "Ici, on respire. Prends ton temps."], [Style.icon("porte"), "Ouvre la grande porte pour entrer dans le donjon."]], Style.CIEL)
 	elif r is LieuDefi and not r is LieuPre and not _met.has(r.lieu):
 		_met[r.lieu] = true
-		main.news.push(Db.batiments[r.lieu].nom, Style.icon(Db.batiments[r.lieu].icone), [[Style.icon("parler"), "Parle à %s, au comptoir, pour jouer" % Db.hotes[HOTES[r.lieu]].nom]], Style.CORAIL)
+		main.news.push(title(r.lieu), Style.icon(Db.batiments[r.lieu].icone if Db.batiments.has(r.lieu) else "labyrinthe"), [[Style.icon("parler"), "Parle à %s, au comptoir, pour jouer" % Db.hotes[HOTES[r.lieu]].nom]], Style.CORAIL)
 
 
 func room_left() -> void:
@@ -142,7 +145,68 @@ func room_left() -> void:
 		_clear()
 
 
+var _arch: Node3D
+var _way_in: Interactable
+
+
+func load_world() -> void:
+	## Dans les jardins de la ville, une arche de verdure : le labyrinthe est derrière.
+	if not Jeu.in_town():
+		return
+	_arch = Node3D.new()
+	_arch.name = "ArcheLabyrinthe"
+	main.world.add_child(_arch)
+	_arch.position = main.world.ground_pos(ARCHE.x, ARCHE.y)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/haie.gdshader")
+	m.set_shader_parameter("feuilles", preload("res://assets/textures/haie.png"))
+	m.set_shader_parameter("teinte_a", LieuLabyrinthe.FEUILLES[Saison.of()])
+	m.set_shader_parameter("teinte_b", LieuLabyrinthe.FLEURS[Saison.of()])
+	var put := func(n: String, at: Vector3, yaw: float) -> void:
+		var x := MeshInstance3D.new()
+		x.mesh = Modeles.mesh("lieu_labyrinthe", n)
+		x.material_override = m
+		x.position = at
+		x.rotation.y = yaw
+		x.visibility_range_end = 80.0
+		_arch.add_child(x)
+	put.call("arche", Vector3.ZERO, 0.0)
+	# quelques haies de part et d'autre, et derrière : on devine le jardin
+	for s: int in [-1, 1]:
+		main.walk.add_circle(ARCHE.x + s * 1.42, ARCHE.y, 0.46)
+		put.call("haie_a", Vector3(s * 2.95, 0, 0), 0.0)
+		put.call("boule", Vector3(s * 4.15, 0, 0), 0.0)
+		put.call("haie_b", Vector3(s * 4.15, 0, -1.15), PI * 0.5)
+		put.call("boule", Vector3(s * 4.15, 0, -2.35), 0.6)
+		put.call("haie_a", Vector3(s * 2.95, 0, -2.35), PI)
+		put.call("haie_b", Vector3(s * 1.15, 0, -2.35), 0.0)
+		put.call("boule", Vector3(s * 1.15, 0, -2.35), 1.1)
+	main.walk.add_box(ARCHE.x, ARCHE.y - 1.9, 4.5, 0.72)
+	for s: int in [-1, 1]:
+		main.walk.add_box(ARCHE.x + s * 3.1, ARCHE.y - 0.5, 1.35, 0.82)
+	_arch.add_child(Enseigne.make("labyrinthe"))
+	_way_in = Interactable.make("arche_labyrinthe", _arch.position + Vector3(0, 0.9, 0.3), 1.9, "Entrer dans le labyrinthe", "labyrinthe", {}, 2)
+	_way_in.stand = ARCHE + Vector2(0, 1.25)
+	main.inter.add(_way_in)
+
+
+func clear() -> void:
+	if _way_in:
+		main.inter.remove(_way_in)
+	_way_in = null
+	if is_instance_valid(_arch):
+		_arch.queue_free()
+	_arch = null
+
+
 func act(i: Interactable) -> bool:
+	if i.kind == "arche_labyrinthe":
+		if not (Jeu.open("defis") or Jeu.loose()):
+			Son.play("refus", -8.0)
+			main.hud.toast("Au niveau %d, Romarin t'ouvrira le labyrinthe" % int(Db.cles.defis), Style.icon("labyrinthe"))
+			return true
+		main._go_in("labyrinthe")
+		return true
 	var h := house()
 	if h == "" or step != "" and step != "attente":
 		return false
@@ -171,9 +235,10 @@ func _talk(h: String) -> void:
 		"parcours": ["Boing ! Ressort, professeur de sauts. Tout est en mousse ici, même les murs, même mon petit déjeuner." if first else "Boing ! Te revoilà. La mousse a gardé la forme de tes fesses.", "On part ?"],
 		"stade": ["Tuuut ! Crampon, arbitre. Règle numéro un : le ballon est plus gros que toi, alors c'est lui qui a raison." if first else "Tuuut ! Te revoilà. Tu as %d points du stade." % int(mine().stade.pts), "C'est dimanche. Le Colosse s'échauffe derrière les vestiaires. Tu l'entends ?" if colosse_day() else "On joue ?"],
 		"arene": ["Bienvenue à l'arène Boum ! Moi, c'est Édredon, l'arbitre. Les gants sont en mousse : on tombe assis, jamais mal." if first else "Ah, mon champion ! Tu as %d points d'arène." % int(mine().arene.pts), "On enfile les gants ?"],
+		"labyrinthe": ["Ah, de la visite ! Romarin, jardinier. Je retaille tout le labyrinthe chaque nuit. Même moi, le matin, je m'y perds." if first else "Te revoilà ! J'ai tout retaillé cette nuit. Ne me demande pas le chemin.", "On entre ?"],
 		"manoir": ["Bonsoir. Dame Chandelle, gouvernante. Le Baron Courant-d'Air a encore invité ses ombres, et elles ne s'essuient pas les pieds." if first else "Bonsoir. Tu as %d points du manoir. Les ombres, elles, ont recommencé." % int(mine().manoir.pts), "Veux-tu les chasser jusqu'à la dernière porte ?"],
 	}[h]
-	var l := ["Jouer", "Comment ça marche ?", "Pas maintenant"] if h == "parcours" else ["Jouer", "Les récompenses", "Comment ça marche ?", "Pas maintenant"]
+	var l := ["Jouer", "Comment ça marche ?", "Pas maintenant"] if h in ["parcours", "labyrinthe"] else ["Jouer", "Les récompenses", "Comment ça marche ?", "Pas maintenant"]
 	var pick := await ask(who, hello, l)
 	if pick < 0 or place() == null:
 		return
@@ -184,6 +249,7 @@ func _talk(h: String) -> void:
 			open_shop(h)
 		"Comment ça marche ?":
 			await ask(who, {
+				"labyrinthe": ["Au cœur des haies, il y a une cloche d'or. Trouve-la, et sonne !", "Certaines portes veulent deux personnes, chacune sur sa dalle, en même temps. Seul, quelqu'un t'accompagne. D'autres portes veulent leur clé : elle a la même couleur.", "Le plan se dessine en haut à droite. Et si tu tournes en rond, demande un indice. Demain, tout aura changé."],
 				"parcours": ["Cours, et touche « Saute ! » au bord de chaque bloc. Un bloc qui tremble va tomber : n'y reste pas.", "Saute par-dessus les boudins qui tournent. Passe quand le gros coussin s'éloigne.", "Si tu tombes, la mousse te renvoie au dernier drapeau. Au bout, sonne la cloche : tu gagnes des piécettes."],
 				"stade": ["Cours dans le ballon, il roule devant toi. « Tirer » l'envoie fort, et s'il est à peu près dans l'axe du but, il y va tout seul.", "« En cloche », il passe par-dessus tout le monde. Trois joueurs par équipe : des habitants complètent. Cinq buts, et c'est gagné.", "Le dimanche, le Colosse prend le terrain. À cinq, on lui tire des ballons dessus. Quand il s'assoit, étourdi, ça compte double !"],
 				"arene": ["Approche-toi et touche le gros gant : ça part tout seul dans la bonne direction. Au troisième coup de suite, il s'envole !", "Saute au bon moment et tu évites le coup. Quand l'étoile est pleine, touche-la : c'est le Grand Boum.", "Plus de cœurs, et l'on s'assoit. La première équipe à deux manches gagne, et reçoit le plus de points."],
@@ -227,6 +293,18 @@ func choose(h: String) -> void:
 		"manoir":
 			p = DefiPanel.new(Db.batiments[h].nom, [["Nuit calme", "Cinq salles, puis le Baron.", "fantome", Style.LAVANDE, "À deux ou à trois, les ombres sont plus nombreuses et plus coriaces, et les points se partagent."], ["Nuit de tempête", "Les mêmes, mais très énervés.", "eclat", Style.CORAIL, "Presque deux fois plus de points. Il vaut mieux connaître le chemin."]])
 			games = ["manoir", "manoir"]
+		"labyrinthe":
+			var l := []
+			for k in 3:
+				var z := Dedale.of_day(Plaisirs.today(), k)
+				var b := Labyrinthe.best(k)
+				var fresh := not labyrinth_done(k)
+				l.append([Labyrinthe.NOMS[k], ["Une porte à deux.", "Une porte à deux, et une clé à trouver.", "Deux portes à deux, une clé, et beaucoup d'impasses."][k], "labyrinthe", [Style.MENTHE, Style.CIEL, Style.CORAIL][k],
+					"%s Trois étoiles : moins de %s. %s" % ["Le premier passage du jour rapporte %d piécettes." % (Labyrinthe.PAIE[k] + Labyrinthe.PREMIER[k]) if fresh else "Déjà trouvé aujourd'hui.", CourseMousse.clock_text(Labyrinthe.par(z, 3)), "Ton meilleur temps : %s" % CourseMousse.clock_text(b) if b > 0.0 else ""]])
+				games.append("labyrinthe")
+			p = DefiPanel.new(title(h), l)
+			p.solo = "Entrer"
+			p.pick = clampi(mine().labyrinthe.temps.size(), 0, 2)
 		"temple", "forge", "glacier":
 			var first := Abysses.first_time() if h == "temple" else Cimes.first_time(Cimes.isle_of(h))
 			var chest: int = Abysses.CHESTS[0] if h == "temple" else Cimes.COFFRES[Cimes.isle_of(h)][0]
@@ -689,6 +767,8 @@ func begin(g: String, r: int, eq: Array = []) -> void:
 			camps[eq[k]] = 0 if eq.size() <= 3 or g == "colosse" else k % 2
 		d["camps"] = camps
 		d["qui"] = players(6)
+	elif g == "labyrinthe":
+		d["jour"] = Plaisirs.today()
 	if eq.size() > 1:
 		tell({"e": "pars", "d": d})
 	await _run(d)
@@ -717,7 +797,7 @@ func _run(d: Dictionary) -> void:
 	if main.player.sitting:
 		main.player.stand_up()
 	d["mene"] = d.eq[0] == me()
-	var n: PartieDefi = CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else Foot.new() if d.k == "foot" else Colosse.new() if d.k == "colosse" else (DonjonMarin.new() if d.k == "temple" else (DonjonCime.new() if d.k in SEULS else Donjon.new())))
+	var n: PartieDefi = Labyrinthe.new() if d.k == "labyrinthe" else CourseMousse.new() if d.k == "parcours" else (Boxe.new() if String(d.k).begins_with("boxe") else Foot.new() if d.k == "foot" else Colosse.new() if d.k == "colosse" else (DonjonMarin.new() if d.k == "temple" else (DonjonCime.new() if d.k in SEULS else Donjon.new())))
 	game = n
 	main.layer.add_child(n)
 	main.layer.move_child(n, main.hud.get_index() + 1)
@@ -890,6 +970,9 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 		Jeu.gain(Jeu.share(0.004 + 0.002 * n.rank, 2))
 		(place() as LieuParcours).refresh_board()
 		return out
+	if h == "labyrinthe":
+		_score_maze(n as Labyrinthe, res, m, l, out, tired)
+		return out
 	if h in SEULS:
 		m.visites = int(m.visites) + 1
 		var got: Dictionary = main.abyss.reward(n, tired) if h == "temple" else main.cimes.reward(n, tired)
@@ -943,6 +1026,42 @@ func _score(n: PartieDefi, res: Dictionary) -> Dictionary:
 	if not n.alone():
 		Jeu.stat("defis_amis")
 	return out
+
+
+static func labyrinth_done(r: int) -> bool:
+	## Ce jardin-là est-il déjà trouvé aujourd'hui ?
+	return mine().labyrinthe.du_jour.get(str(r), "") == Plaisirs.today()
+
+
+func _score_maze(n: Labyrinthe, res: Dictionary, m: Dictionary, l: Array, out: Dictionary, tired: bool) -> void:
+	## Le labyrinthe paie en piécettes : la cloche, les étoiles d'or, et un beau supplément la première fois de la journée.
+	m.joues = int(m.joues) + 1
+	var pay := float(n.got.size() * Labyrinthe.ETOILE)
+	if res.gagne:
+		var r := str(n.rank)
+		pay += float(Labyrinthe.PAIE[n.rank]) * (0.35 if tired else 1.0) * float([1.0, 1.0, 1.2, 1.5][int(res.etoiles)])
+		if not labyrinth_done(n.rank):
+			m.du_jour[r] = Plaisirs.today()
+			pay += Labyrinthe.PREMIER[n.rank]
+			l.append(["cadeau", "Première fois aujourd'hui : +%d piécettes" % Labyrinthe.PREMIER[n.rank]])
+		elif tired:
+			l.append(["chrono", "Beaucoup de parties aujourd'hui : on joue pour le plaisir"])
+		var had := float(m.temps.get(r, 0.0))
+		if had <= 0.0 or float(res.temps) < had:
+			m.temps[r] = snappedf(float(res.temps), 0.1)
+			out.record = had > 0.0
+		m.finis = int(m.finis) + 1
+		Jeu.stat("labyrinthes")
+		Jeu.stat("labyrinthe_%d" % n.rank)
+		Jeu.gain(Jeu.share(0.006 + 0.003 * n.rank, 3))
+	if not n.alone():
+		pay *= 1.25
+		l.append(["amis", "Entre amis : un quart de plus"])
+		Jeu.stat("defis_amis")
+	out.piecettes = roundi(pay)
+	Jeu.earn(roundi(pay))
+	if place() is LieuLabyrinthe:
+		(place() as LieuLabyrinthe).refresh_board()
 
 
 func _home(at := Vector2.INF) -> void:
@@ -1069,6 +1188,12 @@ static func checked(from: int, mine_: int, d: Dictionary) -> Dictionary:
 		if who.size() < 4:
 			return {}
 		o.merge({"camps": camps, "qui": who})
+	elif g == "labyrinthe":
+		# le jour de celui qui mène : d'un pays à l'autre, il peut être déjà demain
+		var day := Protocole.text(d.get("jour"), 10)
+		if not day.is_valid_filename() or day.length() != 10 or absf(Time.get_unix_time_from_datetime_string(day) - Time.get_unix_time_from_datetime_string(Plaisirs.today())) > 90000.0:
+			return {}
+		o["jour"] = day
 	return o
 
 
